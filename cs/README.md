@@ -25,7 +25,7 @@
 세 파일은 섞지 않는다 — 서머리 안에 질문·정답을 두면 복습할 때 정답이 눈에 들어오는 경로가 생긴다.
 **제목 아래 머리말(`>` 인용문으로 쓴 복습 안내·주제 요약·환경 설명·표식)은 두지 않는다** — 제목 다음 줄부터 바로 본문이다(2026-10-01). **[E]** 노트의 진행 단계는 같은 폴더의 `metadata.md`에 적는다(§4).
 
-- **리프 폴더에는 md만** — `1-question.md` · `2-summary.md` · `3-answer.md` · `metadata.md`. 실험 코드·출력 파일은 두지 않는다. **[E]**
+- **리프 폴더에는 md만** — `1-question.md` · `2-summary.md` · `3-answer.md` · `metadata.md`. 실험 코드·출력 파일은 두지 않는다. 예외는 실습 폴더 하나 — `practice/<번호-이름>/` 아래에만 md가 아닌 파일을 둔다(§8). **[E]**
 - **제목(H1) 형식** — 첫 줄이 H1이고 `# <cs/ 기준 폴더 경로> — …`로 시작하며(예: `database/16-mvcc`, `domain-modeling/advanced/27-ab-assign`), ` — `로 나눈 **마지막 조각**이 파일별로 `질문`·`정리`·`정답`으로 시작한다. **[E]**
   - `1-question.md`: `# database/16-mvcc — 질문`
   - `2-summary.md`: `# database/16-mvcc — <한 줄 제목> — 정리 (힌트)`
@@ -110,13 +110,34 @@
 
 | 도구 | 실행 | 하는 일 |
 |---|---|---|
-| [scripts/notes/check_notes.py](../scripts/notes/check_notes.py) | `python3 scripts/notes/check_notes.py <노트 폴더…>` · `--all` = `cs/` 아래 `1-question.md`가 있는 폴더 전부 | 위 **[E]**·**[W]** 규칙 검사 |
+| [scripts/notes/check_notes.py](../scripts/notes/check_notes.py) | `python3 scripts/notes/check_notes.py <노트 폴더…>` · `--all` = `cs/` 아래 `1-question.md`가 있는 폴더 전부(실습 폴더 안은 글로 세지 않는다) + 그 밖의 `practice/` | 위 **[E]**·**[W]** 규칙 검사 |
 | [scripts/notes/gen_area_readme.py](../scripts/notes/gen_area_readme.py) | 인자 없음 = 영역 표 재생성 · `--check` = 쓰지 않고 비교만 | 생성 문서가 생성기 출력과 다르면 실패 |
 
-- **error** — 하나라도 있으면 FAIL, exit 1. 위반이 0이거나 거의 없어 기계로 확실히 판정되는 규칙만 둔다: 3파일·리프 md만 · 제목 H1 형식·머리말 금지 · 7절 순서 · 빈 절·빈 불릿 · 상대 링크 실재 · 질문 6~10·정답 번호 일치 · 코드 펜스 언어 태그 · metadata 단계·날짜 · 생성 문서 `--check`.
+- **error** — 하나라도 있으면 FAIL, exit 1. 위반이 0이거나 거의 없어 기계로 확실히 판정되는 규칙만 둔다: 3파일·리프 md만 · 제목 H1 형식·머리말 금지 · 7절 순서 · 빈 절·빈 불릿 · 상대 링크 실재 · 질문 6~10·정답 번호 일치 · 코드 펜스 언어 태그 · metadata 단계·날짜 · 실습 폴더의 꼴(§8) · 생성 문서 `--check`.
 - **warning** — 출력만 하고 exit code에 영향이 없다: 장애 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대'. 새 기계 규칙은 warning부터 넣는다.
 - **사람 검수** — 표시 없는 규칙(작성 주체, `[?]`·사실 대조, 질문 유형 태그, 용어 풀이 형식, "(예시)", '모든', 노트 안 모순, 코드 언어 선택, 실험 내용).
-- **자동 실행** — GitHub Actions `.github/workflows/notes-check.yml`이 push·pull request마다 `check_notes.py --all`과 `gen_area_readme.py --check`를 돌린다. 실패는 빨간불로 보일 뿐 병합을 막지는 않는다. 집필 중에는 브리핑의 자기 검증으로 담당 폴더에 `check_notes.py`를 돌린다.
+- **자동 실행** — GitHub Actions `.github/workflows/notes-check.yml`이 push·pull request마다 검사기의 테스트(`python3 -m unittest discover -s scripts/notes/tests`)와 `check_notes.py --all`과 `gen_area_readme.py --check`를 돌린다. 실패는 빨간불로 보일 뿐 병합을 막지는 않는다. 집필 중에는 브리핑의 자기 검증으로 담당 폴더에 `check_notes.py`를 돌린다.
+
+### 8. 실습 폴더 — 문제 · 테스트 · 모범 답안 (2026-11-28)
+
+주제를 손으로 풀어 보는 실습 문제는 주제 폴더 안에 둔다. 사이트의 러너가 제출물 위에 `tests/`를 덮어 테스트를 돌린다. 꼴(자리·들어 있는 것·`practice.json`의 칸·겹침·크기·이름·`test_*.py`)은 **[E]**, `problem.md`의 내용과 pytest·표준 라이브러리·진입 명령은 사람 검수다.
+
+- **자리** — 주제 폴더(`1-question.md`가 있는 리프) 안의 `practice/<두 자리 번호>-<이름>/`. 이름은 소문자·숫자 조각을 하이픈으로 잇는다(예: `practice/01-two-sum/`). `practice/` 바로 아래에는 실습 폴더만 둔다. 주제 폴더가 아닌 곳의 `practice/`는 틀림이다.
+- **들어 있는 것** — 이 다섯만. 그 밖의 파일·폴더는 틀림이다.
+  - `problem.md` — 요구사항·제약·만들 것·통과의 기준. 비어 있으면 안 된다. 글 규칙(§2~§3)의 대상이 아니다.
+  - `practice.json` — 아래 칸.
+  - `starter/` — 시작 폴더. 파일 하나 이상.
+  - `tests/` — 테스트 코드와 빌드 설정. 파일 하나 이상.
+  - `solution/` — 모범 답안 폴더. `kind`가 `design`이면 필수, `code`여도 둔다.
+- **`practice.json`** — JSON 객체 하나. 모르는 칸은 틀림이다.
+  - `language` — `python` · `javascript` · `typescript` · `java` · `kotlin` · `go` · `rust` 중 하나(소문자 그대로).
+  - `kind` — `code` · `design` 중 하나.
+  - `title` — 한 줄, 1~80자(공백만으로는 안 된다).
+  - `time_limit_seconds` — 정수 1~300. 생략하면 60이다.
+- **덮어쓰기의 차례** — 실행 폴더 = 제출물(또는 `starter/`·`solution/`) 위에 `tests/`를 그대로 덮는다. 그래서 `tests/`의 경로는 `starter/`·`solution/`의 경로와 겹치지 않는다(파일과 폴더가 같은 경로인 것도 겹침이다). `solution/`은 `starter/`의 모든 파일 경로를 가진다(더 가질 수 있다).
+- **크기·이름** — 실습 폴더 하나에 파일 200개 · 파일 하나에 256KB · 합 2MB(`problem.md`·`practice.json`까지 센다). 심볼릭 링크는 두지 않는다. 경로 조각은 `.`으로 시작하지 않고 영문·숫자·`._-`만 쓴다. 파일은 전부 UTF-8.
+- **Python의 기본** — 테스트는 pytest, `tests/` 아래에 `test_*.py`가 하나 이상. 표준 라이브러리만 쓴다. 진입 명령은 언어의 기본값이고 문제가 바꾸지 못한다.
+- 지금 검사기는 `cs/` 아래의 실습 폴더만 본다.
 
 ## 주제 현황
 

@@ -1,5 +1,5 @@
 name: notes-check
-# cs 노트 형식 검사 + 생성 문서(영역 표) 드리프트 검사 — 실패는 빨간불(머지 차단 설정 없음)
+# 검사기 테스트 + cs 노트 형식 검사 + 생성 문서(영역 표) 드리프트 검사 — 실패는 빨간불(머지 차단 설정 없음)
 # 규칙: cs/README.md 「작성 규칙」 · 도구: scripts/notes/ (2026-10-08 rules-checker)
 on:
   push:
@@ -11,7 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: checker tests (practice folders)
+        run: python3 -m unittest discover -s scripts/notes/tests
       - name: check notes (error = 실패, warning = 출력만)
+        if: ${{ !cancelled() }}
         run: python3 scripts/notes/check_notes.py --all
       - name: generated area READMEs match generator
         if: ${{ !cancelled() }}
