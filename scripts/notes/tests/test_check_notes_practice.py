@@ -12,7 +12,12 @@
 - 주제 폴더가 아닌 곳의 `practice/` 는 그 `practice` 폴더의 경로(저장소 루트 기준)로 `FAIL <경로>` 가 나온다.
 - 까닭에 들어가는 낱말: 없음 → `없음` · 빔 → `비어` · 이름 → `이름` · 칸 → 그 칸의 이름 · JSON 이 아님 → `JSON` ·
   겹침 → `겹` 과 상대 쪽 폴더 이름(`starter` | `solution`) · 링크 → `링크` · 파일 수 → `200` ·
-  파일 하나의 크기 → `256KB` · 합 → `2MB` · 인코딩 → `UTF-8` · Python 테스트 파일 → `test_`.
+  파일 하나의 크기 → `256KB` · 합 → `2MB` · 인코딩 → `UTF-8` · Python 테스트 파일 → `test_` ·
+  폴더 깊이 → `깊이` 와 `32` · 같은 칸 두 번 → 그 칸의 이름과 `두 번` · title 의 제어 문자 → `제어 문자` ·
+  대소문자만 다른 경로 → `대소문자`(겹침이면 `겹` 도).
+- 폴더 깊이 = `starter/` · `tests/` · `solution/` 아래의 폴더 조각 수(`starter/a/b/file.py` 는 2). 32까지 받는다.
+  넘으면 33번째 폴더의 경로로 한 줄만 내고 그 아래로 내려가지 않는다.
+- title 의 제어 문자 = 유니코드 범주 `Cc`(U+0000~U+001F · U+007F~U+009F). 보통 공백 · 한글 · 이모지는 받는다.
 """
 import json
 import os
@@ -738,6 +743,170 @@ class EncodingTests(PracticeTestCase):
     def test_UTF_8_이_아닌_problem_md_는_틀림(self):
         self.repository.write(f'{LEAF}/{PRACTICE}/problem.md', '# 문제\n'.encode('euc-kr'))
         self.assert_rejected(f'{PRACTICE}/problem.md', 'UTF-8')
+
+
+class DepthTests(PracticeTestCase):
+    """폴더 깊이 = starter/ · tests/ · solution/ 아래의 폴더 조각 수 — 32까지."""
+
+    DEPTH_LIMIT = 32
+
+    def setUp(self):
+        super().setUp()
+        self.repository.add_practice(code_practice_files())
+
+    def nested(self, depth):
+        return '/'.join(['d'] * depth)
+
+    def depth_lines(self, output):
+        return [line for line in output.splitlines() if '깊이' in line]
+
+    def test_tests_아래_폴더가_정확히_32단이면_통과한다(self):
+        self.repository.write(f'{LEAF}/{PRACTICE}/tests/{self.nested(self.DEPTH_LIMIT)}/helper.py', 'value = 1\n')
+        self.assert_passes()
+
+    def test_tests_아래_폴더가_33단이면_그_경로로_한_줄_틀림(self):
+        self.repository.write(f'{LEAF}/{PRACTICE}/tests/{self.nested(self.DEPTH_LIMIT + 1)}/helper.py', 'value = 1\n')
+        output = self.assert_rejected(f'{PRACTICE}/tests/{self.nested(self.DEPTH_LIMIT + 1)}', '깊이', '32')
+        self.assertEqual(len(self.depth_lines(output)), 1, output)
+
+    def test_starter_아래_빈_폴더가_33단이어도_틀림(self):
+        (self.practice_path('starter') / self.nested(self.DEPTH_LIMIT + 1)).mkdir(parents=True)
+        self.assert_rejected(f'{PRACTICE}/starter/{self.nested(self.DEPTH_LIMIT + 1)}', '깊이', '32')
+
+    def test_solution_아래_폴더가_33단이면_틀림(self):
+        self.repository.write(f'{LEAF}/{PRACTICE}/solution/{self.nested(self.DEPTH_LIMIT + 1)}/extra.py', 'x = 1\n')
+        self.assert_rejected(f'{PRACTICE}/solution/{self.nested(self.DEPTH_LIMIT + 1)}', '깊이', '32')
+
+    def make_deep_chain(self, top, depth):
+        """깊은 폴더 사슬을 반복문으로 만들고(pathlib 의 parents 는 재귀라 1,000단에서 죽는다) 지우는 정리를 건다."""
+        created = []
+        current = str(self.practice_path(top))
+        for _ in range(depth):
+            current = os.path.join(current, 'd')
+            os.mkdir(current)
+            created.append(current)
+
+        def remove_chain():
+            for path in reversed(created):
+                if os.path.isdir(path):
+                    os.rmdir(path)
+        self.addCleanup(remove_chain)
+
+    def test_폴더가_1100단이어도_예외_없이_오류_줄로_끝난다(self):
+        self.make_deep_chain('tests', 1100)
+        output = self.assert_rejected(f'{PRACTICE}/tests/{self.nested(self.DEPTH_LIMIT + 1)}', '깊이', '32')
+        self.assertNotIn('RecursionError', output)
+        self.assertEqual(len(self.depth_lines(output)), 1, output[:3000])
+
+
+class DuplicateFieldTests(PracticeTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.repository.add_practice(code_practice_files())
+        self.json_path = f'{PRACTICE}/practice.json'
+
+    def write_raw_json(self, text):
+        self.repository.write(f'{LEAF}/{self.json_path}', text)
+
+    def test_같은_칸이_두_번이면_뒤의_값이_맞아도_틀림(self):
+        self.write_raw_json('{"language": "cobol", "language": "python", "kind": "code", "title": "t"}')
+        self.assert_rejected(self.json_path, 'language', '두 번')
+
+    def test_같은_칸이_같은_값으로_두_번이어도_틀림(self):
+        self.write_raw_json('{"language": "python", "kind": "code", "kind": "code", "title": "t"}')
+        self.assert_rejected(self.json_path, 'kind', '두 번')
+
+    def test_time_limit_seconds_가_두_번이면_틀림(self):
+        self.write_raw_json('{"language": "python", "kind": "code", "title": "t",'
+                            ' "time_limit_seconds": 0, "time_limit_seconds": 60}')
+        self.assert_rejected(self.json_path, 'time_limit_seconds', '두 번')
+
+    def test_중첩된_객체는_모르는_칸으로_이미_막힌다(self):
+        self.write_raw_json('{"language": "python", "kind": "code", "title": "t", "extra": {"a": 1, "a": 2}}')
+        self.assert_rejected(self.json_path, 'extra')
+
+
+class TitleControlCharacterTests(PracticeTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.repository.add_practice(code_practice_files())
+        self.json_path = f'{PRACTICE}/practice.json'
+
+    def test_title_에_NUL_이_있으면_틀림(self):
+        self.write_practice_json(self.base_json(title='두 수의\x00합'))
+        self.assert_rejected(self.json_path, 'title', '제어 문자')
+
+    def test_title_에_탭이_있으면_틀림(self):
+        self.write_practice_json(self.base_json(title='두 수의\t합'))
+        self.assert_rejected(self.json_path, 'title', '제어 문자')
+
+    def test_title_에_DEL_U007F_이_있으면_틀림(self):
+        self.write_practice_json(self.base_json(title='두 수의\x7f합'))
+        self.assert_rejected(self.json_path, 'title', '제어 문자')
+
+    def test_title_에_C1_제어_문자_U009B_가_있으면_틀림(self):
+        self.write_practice_json(self.base_json(title='두 수의\x9b합'))
+        self.assert_rejected(self.json_path, 'title', '제어 문자')
+
+    def test_title_에_U0085_가_있으면_틀림(self):
+        self.write_practice_json(self.base_json(title='두 수의\x85합'))
+        self.assert_rejected(self.json_path, 'title')
+
+    def test_한글_이모지_보통_공백_특수_공백은_통과한다(self):
+        self.write_practice_json(self.base_json(title='두 수의 합 🙂 — LRU 캐시　A-1'))
+        self.assert_passes()
+
+
+class CaseInsensitiveCollisionTests(PracticeTestCase):
+    """대소문자를 가리지 않는 파일 시스템에서 부딪히는 경로."""
+
+    def test_tests_와_starter_의_파일이_대소문자만_다르면_겹침(self):
+        files = code_practice_files()
+        files['starter/Counted.py'] = 'value = 1\n'
+        files['solution/Counted.py'] = 'value = 1\n'
+        files['tests/counted.py'] = 'value = 2\n'
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests/counted.py', '겹', '대소문자', 'starter')
+
+    def test_tests_와_solution_의_폴더_조각만_대소문자가_다르면_겹침(self):
+        files = code_practice_files()
+        files['solution/lru/x.py'] = 'value = 1\n'
+        files['tests/Lru/x.py'] = 'value = 2\n'
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests/Lru', '겹', '대소문자', 'solution')
+
+    def test_같은_폴더_안에서_대소문자만_다른_두_파일은_틀림(self):
+        files = code_practice_files()
+        for top in ('starter', 'solution'):
+            files[f'{top}/a.py'] = 'value = 1\n'
+            files[f'{top}/A.py'] = 'value = 2\n'
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/starter/', '대소문자')
+
+    def test_같은_폴더_안에서_대소문자만_다른_두_폴더는_틀림(self):
+        files = code_practice_files()
+        files['tests/pkg/test_one.py'] = 'def test_one():\n    assert True\n'
+        files['tests/Pkg/test_two.py'] = 'def test_two():\n    assert True\n'
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests/', '대소문자')
+
+    def test_정확히_같은_경로의_겹침은_지금_문구_그대로다(self):
+        files = code_practice_files()
+        files['tests/two_sum.py'] = 'overwritten = True\n'
+        self.repository.add_practice(files)
+        output = self.assert_rejected(f'{PRACTICE}/tests/two_sum.py', '겹', 'starter')
+        exact_lines = [line for line in output.splitlines() if f'{PRACTICE}/tests/two_sum.py' in line and '겹' in line]
+        self.assertTrue(all('대소문자' not in line for line in exact_lines), output)
+
+    def test_대소문자가_달라도_경로가_다르면_통과한다(self):
+        files = code_practice_files()
+        files['starter/Counter.py'] = 'value = 1\n'
+        files['solution/Counter.py'] = 'value = 1\n'
+        files['tests/test_counter.py'] = 'def test_counter():\n    assert True\n'
+        self.repository.add_practice(files)
+        self.assert_passes()
 
 
 # ---------------------------------------------------------------- 4. 조용한 실패 없음
