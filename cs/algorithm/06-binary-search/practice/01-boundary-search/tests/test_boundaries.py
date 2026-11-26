@@ -27,6 +27,16 @@ def loop_guarded_predicate(threshold, low, high):
     )
 
 
+def assert_valid_position(position, values, call):
+    """find 가 돌려준 자리를 인덱스로 쓰기 전에 본다 — -1 이거나 0 <= 자리 < len 이어야 한다.
+
+    Python 은 values[-2] 를 뒤에서 두 번째로 읽으므로, 이 검사 없이 values[자리] 로 견주면 음수 자리가 통과한다.
+    """
+    assert position == -1 or 0 <= position < len(values), (
+        f"{call} = {position} — 돌려준 자리는 -1 이거나 0 이상 {len(values)} 미만이어야 한다"
+    )
+
+
 def expected_lower_bound(values, key):
     return sum(1 for value in values if value < key)
 
@@ -100,7 +110,9 @@ def test_all_values_equal(search):
     values = [9] * 8
     assert search.lower_bound(loop_guarded(values), 9) == 0, "같은 값 구간의 첫 자리"
     assert search.upper_bound(loop_guarded(values), 9) == 8, "같은 값 구간의 바로 다음 자리"
-    assert values[search.find(loop_guarded(values), 9)] == 9
+    position = search.find(loop_guarded(values), 9)
+    assert_valid_position(position, values, "find([9] * 8, 9)")
+    assert position != -1 and values[position] == 9, f"find([9] * 8, 9) = {position} — 있는 값이다"
 
 
 def test_find_reports_missing_key_between_values(search):
@@ -134,6 +146,7 @@ def test_find_matches_membership_for_every_small_case(search):
         for values in sorted_shapes(length):
             for key in range(-1, 2 * length + 2):
                 actual = search.find(loop_guarded(values), key)
+                assert_valid_position(actual, values, f"find({values}, {key})")
                 if key in values:
                     assert actual != -1 and values[actual] == key, (
                         f"find({values}, {key}) = {actual} — 있는 값인데 그 자리의 값이 {key} 가 아니다"

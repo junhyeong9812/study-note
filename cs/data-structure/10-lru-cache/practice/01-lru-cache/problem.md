@@ -66,11 +66,11 @@ def deduplicate_stream(capacity, stream): ...  # list
    - 이미 있는 키 — 값을 바꾸고 가장 최근으로 옮긴다. 축출도 통계 변화도 없다.
    - 새 키, 자리 있음 — 가장 최근 자리에 넣는다.
    - 새 키, 꽉 참 — 가장 오래 안 쓴 것을 버리고(`evictions`를 하나 올린다) 넣는다. 용량만큼은 버리지 않고 담는다.
-7. `value`가 `None`이면 `put`은 `ValueError`를 던지고 캐시는 그대로다(`get`의 `None`이 "없음"이기 때문이다). `0` · `""` · `False`는 값이다.
+7. `value`가 `None`이면 `put`은 `ValueError`를 던지고 캐시는 그대로다 — 순서 · 길이 · 값 · 통계 모두(`get`의 `None`이 "없음"이기 때문이다). `0` · `""` · `False`는 값이다.
 8. `contains(key)`는 있는지만 본다. 순서도 통계도 바꾸지 않는다.
 9. `remove(key)`는 지운 값을, 없으면 `None`을 돌려준다. 축출이 아니므로 `evictions`를 세지 않는다.
 10. `keys_in_order()`는 키를 오래된 것부터 최근 것까지 돌려준다 — 앞에서부터 곧 버려질 차례다. `len(캐시)`와 그 길이는 언제나 같다.
-11. `get` · `put` · `contains` · `remove`와 축출은 O(1)이다(평균). 맵의 값은 값이 아니라 노드이고, 순서는 `DoublyLinkedList`가 든다.
+11. `get` · `put` · `contains` · `remove`와 축출은 O(1)이다(평균) — 넷 모두 시간 테스트가 꽉 찬 큰 캐시에서 잰다. 맵의 값은 값이 아니라 노드이고, 순서는 `DoublyLinkedList`가 든다.
 
 캐시를 쓰는 쪽 — `lru/problems.py`
 
@@ -82,8 +82,8 @@ def deduplicate_stream(capacity, stream): ...  # list
 ## 제약
 
 - 키는 해시할 수 있는 값이다(정수 · 문자열 · 튜플). 값은 `None`이 아닌 아무 값이다.
-- 용량은 1부터 10만까지, 연산 수는 30만까지다.
-- 시간: 용량 10만의 꽉 찬 캐시에 `get` · `put` 20만 번이 10초 안에 끝나야 한다. O(1) 풀이는 1초 남짓이다. 연산마다 줄이나 리스트를 훑으면 넘는다.
+- 용량은 1부터 10만까지, 테스트 하나의 연산 수는 30만까지다.
+- 시간: 용량 10만의 꽉 찬 캐시에서 (가) `get` · `put` 20만 번, (나) `contains` · `remove` · 다시 `put` 5만 바퀴가 각각 10초 안에 끝나야 한다. O(1) 풀이는 각각 1초 남짓이다. 연산마다 줄이나 리스트를 훑으면 넘는다.
 - 테스트 하나가 5초(시간 테스트는 20초) 안에 끝나지 않으면 실패한다. 줄에 고리가 생겨 훑기가 끝나지 않는 경우다.
 - 표준 라이브러리 `collections.OrderedDict` · `functools.lru_cache`를 쓰지 않는다. 맵과 줄을 직접 엮는 것이 이 문제다(테스트가 가르지 않는다).
 
@@ -92,9 +92,9 @@ def deduplicate_stream(capacity, stream): ...  # list
 `tests/`의 테스트가 전부 통과하면 된다. 실행은 `python -m pytest -q`이다.
 
 - `test_linked_list.py` — 빈 줄 · 하나 · 가운데 · 처음 · 끝에서 빼기, 떼어낸 노드의 손 놓기. 줄을 앞뒤로 훑어 서로의 역순인지 본다.
-- `test_lru_cache.py` — 용량과 축출 · `get`의 순서 갱신 · `contains` · `put`의 세 경우 · `remove`, 그리고 같은 연산을 느린 모형에도 흘려 연산마다 견주는 대조(씨앗 고정).
+- `test_lru_cache.py` — 용량과 축출 · `get`의 순서 갱신 · `contains` · `put`의 세 경우 · `None`을 거절한 뒤 그대로인 캐시 · `remove`, 그리고 같은 연산을 느린 모형에도 흘려 연산마다 견주는 대조(씨앗 고정).
 - `test_cache_problems.py` — 글의 손 추적 예 · 정수 나눗셈 · 순차 스캔 0% · 창의 크기.
-- `test_speed.py` — 큰 캐시에서의 시간.
+- `test_speed.py` — 큰 캐시에서의 시간(`get` · `put`, `contains` · `remove`, 적중률).
 - `conftest.py` — 테스트마다 거는 시간 상한.
 
 ## 글과의 연결

@@ -15,6 +15,7 @@ CAPACITY = 100_000
 OPERATIONS = 200_000
 BUDGET_SECONDS = 10.0
 CHECK_EVERY = 1_000
+REMOVE_ROUNDS = 50_000  # 한 바퀴 = contains · remove · put 세 연산
 TEST_SECONDS = 20  # conftest 의 테스트별 상한 — 위 상한보다 길게 둔다(상한을 넘는 쪽이 먼저 알맞은 메시지로 실패하게)
 
 
@@ -51,6 +52,24 @@ def test_get_and_put_on_a_full_cache_stay_constant_time():
     assert len(cache) == CAPACITY
     assert cache.hits + cache.misses == OPERATIONS
     assert cache.evictions == cache.misses, "꽉 찬 캐시에서는 미스마다 하나씩 버렸어야 한다"
+
+
+def test_contains_and_remove_on_a_full_cache_stay_constant_time():
+    generator = random.Random(20261130)
+    cache = LRUCache(CAPACITY)
+    for key in range(CAPACITY):
+        cache.put(key, key)
+    stopwatch = Stopwatch(f"용량 {CAPACITY:,} 캐시에 contains · remove · put {REMOVE_ROUNDS:,}바퀴")
+    for step in range(REMOVE_ROUNDS):
+        key = generator.randrange(CAPACITY)
+        assert cache.contains(key), f"넣어 둔 키 {key} 가 없다고 한다"
+        assert cache.remove(key) == key
+        cache.put(key, key)  # 지운 자리를 다시 채운다 — 꽉 찬 상태를 유지한다
+        if step % CHECK_EVERY == 0:
+            stopwatch.check(step)
+    stopwatch.check(REMOVE_ROUNDS)
+    assert len(cache) == CAPACITY
+    assert cache.evictions == 0, "지운 자리를 다시 채웠을 뿐인데 버렸다"
 
 
 def test_hit_ratio_over_a_long_random_trace():

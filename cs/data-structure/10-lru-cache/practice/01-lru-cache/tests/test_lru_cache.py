@@ -149,12 +149,28 @@ def test_put_existing_key_into_full_cache_does_not_evict():
     assert cache.evictions == 0
 
 
-def test_put_none_value_is_rejected_and_leaves_cache_unchanged():
-    cache = filled(2, 1)
+@pytest.mark.parametrize(
+    "case, capacity, keys, key",
+    [
+        ("full_cache_new_key", 3, [1, 2, 3], 4),
+        ("full_cache_existing_key", 3, [1, 2, 3], 1),
+        ("cache_with_room", 3, [1, 2], 9),
+    ],
+)
+def test_put_none_value_is_rejected_and_leaves_cache_unchanged(case, capacity, keys, key):
+    # 던지기 전에 축출 · 이동 · 통계를 이미 바꿨다면 예외가 나도 캐시는 망가진 채다. 검사는 바꾸기 전에 한다.
+    cache = filled(capacity, *keys)
+    cache.get(keys[-1])  # 맨 뒤의 키를 쓴다 — 있는 키(1)는 가장 오래된 자리에 남아, 옮겨지면 순서가 바뀐다
+    cache.get("missing")
+    before = (cache.keys_in_order(), len(cache), statistics(cache))
     with pytest.raises(ValueError):
-        cache.put(2, None)
-    assert cache.keys_in_order() == [1]
-    assert len(cache) == 1
+        cache.put(key, None)
+    after = (cache.keys_in_order(), len(cache), statistics(cache))
+    assert after == before, f"{case}: put({key}, None) 이 던지기 전에 (순서, 길이, 통계) 를 바꿨다 {before} → {after}"
+    for existing in keys:
+        assert cache.contains(existing), f"{case}: 있던 키 {existing} 가 사라졌다"
+    for existing in keys:
+        assert cache.get(existing) == f"value-{existing}", f"{case}: 키 {existing} 의 값이 바뀌었다"
 
 
 # --- remove 는 축출이 아니다 ---------------------------------------------------------------------
