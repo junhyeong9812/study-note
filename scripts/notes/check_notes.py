@@ -2,13 +2,15 @@
 """cs 노트 검증기 — 인자: 노트 폴더(여러 개) 또는 --all(cs/ 아래 1-question.md가 있는 폴더 전부 + 그 밖의 `practice/`).
 error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불릿 0 · 새 상대 링크 실존 · metadata.md 단계·날짜 ·
   제목 형식 · 제목 아래 머리말 없음 · 코드 펜스 언어 태그 · 리프 md만(예외: 실습 폴더 `practice/<NN-이름>/`) ·
-  실습 폴더의 꼴(들어 있는 것 · practice.json 칸 · tests/와 starter/·solution/ 경로 겹침 · solution/이 starter/ 파일을 다 가짐 ·
-  Python이면 test_*.py · 링크 없음 · 경로 조각 이름 · UTF-8 · 파일 200개·하나 256KB·합 2MB) · 주제 폴더 밖의 `practice/`.
+  실습 폴더의 꼴(들어 있는 것 · practice.json 칸(같은 칸 한 번 · title에 제어 문자 없음) ·
+  tests/와 starter/·solution/ 경로 겹침(대소문자만 다른 것 포함) · 한 폴더 안에 대소문자만 다른 이름 없음 ·
+  solution/이 starter/ 파일을 다 가짐 · Python이면 test_*.py · 링크 없음 · 경로 조각 이름 · 폴더 깊이 32단 · UTF-8 ·
+  파일 200개·하나 256KB·합 2MB) · 주제 폴더 밖의 `practice/`.
   실습 폴더의 오류 줄 = `<주제 폴더 기준 경로>: <까닭>`, 틀린 곳은 전부 낸다. 실습 폴더 안의 md는 글 규칙의 대상이 아니다.
 warning(출력만, exit code 불변): 장애 항목 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대'.
   metadata `형식 | 과제 이식`·`원고 이관` 노트는 warning 제외.
 (2026-10-08 rules-checker: docs/plans/2026-09-30/network-writing/check_new.py에서 이동)"""
-import datetime, json, os, re, stat, sys
+import datetime, json, os, re, stat, sys, unicodedata
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 
@@ -151,6 +153,7 @@ TIME_LIMIT_RANGE = (1, 300)
 FILE_COUNT_LIMIT = 200
 FILE_SIZE_LIMIT = 256 * 1024
 TOTAL_SIZE_LIMIT = 2 * 1024 * 1024
+DEPTH_LIMIT = 32   # starter/·tests/·solution/ 아래의 폴더 조각 수(`starter/a/b/file.py` = 2)
 
 def practice_tree(practice_folder, relative):
     """실습 폴더 안을 링크를 따라가지 않고 훑는다 — ({경로: 'file'|'directory'|'link'|'other'}, {파일 경로: 크기}, 오류).
@@ -175,7 +178,10 @@ def practice_tree(practice_folder, relative):
                 errors.append(f'{relative}/{path}: 심볼릭 링크 — 실습 폴더에는 둘 수 없다')
             elif stat.S_ISDIR(information.st_mode):
                 kinds[path] = 'directory'
-                visit(path)
+                if path.count('/') > DEPTH_LIMIT:   # 넘으면 내려가지 않는다 — 재귀가 이 깊이에서 멈춘다
+                    errors.append(f'{relative}/{path}: 폴더 깊이 {path.count("/")}단 — starter/·tests/·solution/ 아래 {DEPTH_LIMIT}단까지')
+                else:
+                    visit(path)
             elif stat.S_ISREG(information.st_mode):
                 kinds[path] = 'file'
                 sizes[path] = information.st_size
@@ -187,13 +193,18 @@ def practice_tree(practice_folder, relative):
 
 def practice_json_errors(text, path):
     """practice.json의 칸 검사 — (오류, 값 객체 또는 None)."""
+    repeated_per_object = []   # 객체마다 두 번 이상 나온 칸 — 안쪽 객체가 먼저 끝나므로 마지막 것이 맨 위 객체다
+    def keep_repeated(pairs):
+        names = [name for name, _ in pairs]
+        repeated_per_object.append(sorted({name for name in names if names.count(name) > 1}))
+        return dict(pairs)
     try:
-        values = json.loads(text)
+        values = json.loads(text, object_pairs_hook=keep_repeated)
     except ValueError as error:
         return [f'{path}: JSON이 아님 ({error})'], None
     if not isinstance(values, dict):
         return [f'{path}: 맨 위가 JSON 객체가 아님'], None
-    errors = []
+    errors = [f'{path}: {name} 칸이 두 번 이상 나옴 — 칸은 한 번만' for name in repeated_per_object[-1]]
     unknown = sorted(set(values) - set(PRACTICE_FIELDS))
     if unknown:
         errors.append(f'{path}: 모르는 칸 {unknown}')
@@ -211,6 +222,8 @@ def practice_json_errors(text, path):
         errors.append(f'{path}: title 이 비어 있음')
     elif title.splitlines() != [title]:
         errors.append(f'{path}: title 에 줄바꿈이 있음')
+    elif any(unicodedata.category(character) == 'Cc' for character in title):
+        errors.append(f'{path}: title 에 제어 문자가 있음 (탭·NUL 등)')
     elif len(title) > TITLE_LIMIT:
         errors.append(f'{path}: title 이 {len(title)}자 — {TITLE_LIMIT}자까지')
     if 'time_limit_seconds' in values:
@@ -229,6 +242,14 @@ def practice_folder_errors(practice_folder, relative):
             errors.append(f'{relative}/{name}: 실습 폴더에 둘 수 없음 (problem.md · practice.json · starter/ · tests/ · solution/ 만)')
         elif kind != PRACTICE_ENTRIES[name]:
             errors.append(f'{relative}/{name}: ' + ('폴더가 아님' if PRACTICE_ENTRIES[name] == 'directory' else '파일이 아님'))
+    siblings = {}
+    for path in kinds:
+        parent, _, name = path.rpartition('/')
+        siblings.setdefault((parent, name.lower()), []).append(name)
+    for (parent, _), names in sorted(siblings.items()):
+        if len(names) > 1:
+            errors.append(f'{relative}/' + (f'{parent}/' if parent else '') + f': 대소문자만 다른 이름 {sorted(names)}'
+                          ' — 대소문자를 가리지 않는 파일 시스템에서 부딪힌다')
     texts = {}
     for path, size in sizes.items():
         if size > FILE_SIZE_LIMIT:
@@ -272,9 +293,17 @@ def practice_folder_errors(practice_folder, relative):
             if other not in trees:
                 continue
             other_files, other_directories = trees[other]
+            other_by_lower = {}
+            for other_path in other_files | other_directories:
+                other_by_lower.setdefault(other_path.lower(), []).append(other_path)
             for path in sorted(test_files | test_directories):
                 if path in other_files or (path in test_files and path in other_directories):
                     errors.append(f'{relative}/tests/{path}: {other}/{path} 와 경로가 겹침 — tests/ 는 그 위에 덮어쓴다')
+                for other_path in sorted(other_by_lower.get(path.lower(), [])):
+                    # 마지막 조각만 다를 때 한 번 — 위 폴더 조각이 다르면 그 폴더에서 이미 냈다
+                    if other_path != path and other_path.rpartition('/')[0] == path.rpartition('/')[0]:
+                        errors.append(f'{relative}/tests/{path}: {other}/{other_path} 와 대소문자만 다른 경로가 겹침'
+                                      ' — 대소문자를 가리지 않는 파일 시스템에서 부딪힌다')
         if isinstance(values, dict) and values.get('language') == 'python' and not any(
                 re.fullmatch(r'test_.*\.py', path.rsplit('/', 1)[-1]) for path in test_files):
             errors.append(f'{relative}/tests: Python 테스트 파일(`test_*.py`)이 없음')
