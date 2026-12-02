@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. `Operation` 의 네 상수로 10 과 3 을 계산하면 (예측)
+1. `Operation` 의 네 상수로 10 과 3 을 계산하면 (예측)
 
 ```java
 // 질문용 발췌
@@ -18,7 +18,7 @@ for (Operation op : Operation.values()) {
 - 이 루프는 어떤 네 줄을 어떤 차례로 찍는가?
 - `%s` 자리에는 무엇이 들어가는가?
 
-### 2. 10시간 일한 월요일과 토요일의 급여 (예측)
+2. 10시간 일한 월요일과 토요일의 급여 (예측)
 
 ```java
 // 질문용 발췌
@@ -29,7 +29,7 @@ System.out.println(PayrollDay.SATURDAY.pay(hours));
 
 - 두 줄은 각각 얼마를 계산하는가?
 
-### 3. 라벨과 이름으로 `Status` 를 찾아 찍으면 (예측)
+3. 라벨과 이름으로 `Status` 를 찾아 찍으면 (예측)
 
 ```java
 // 질문용 발췌
@@ -39,27 +39,27 @@ System.out.println(Status.fromString("active").format());
 
 - 두 줄은 각각 무엇을 찍는가?
 
-### 4. 상수별 메서드가 if-else 체인보다 나은 까닭 (왜)
+4. 상수별 메서드가 if-else 체인보다 나은 까닭 (왜)
 
 - 상수마다 동작을 가를 때 if-else 체인 대신 추상 메서드 + 상수별 본문을 쓰면 무엇이 좋아지는가?
 
-### 5. `Operation` 에 새 상수를 본문 없이 추가하면 (경계)
+5. `Operation` 에 새 상수를 본문 없이 추가하면 (경계)
 
 - `Operation` 에 `MODULO,` 처럼 본문 없는 상수를 하나 더 넣으면 어디서 막히는가?
 
-### 6. enum 이 붙일 수 있는 부모의 범위 (경계)
+6. enum 이 붙일 수 있는 부모의 범위 (경계)
 
 - enum 선언에 `extends` 와 `implements` 중 무엇은 쓸 수 있고 무엇은 못 쓰는가, 그 까닭은?
 
-### 7. 두 `DIVIDE` 에 0 을 넘기면 (경계)
+7. 두 `DIVIDE` 에 0 을 넘기면 (경계)
 
 - `y` 가 0 일 때 `Operation.DIVIDE.apply` 와 `OperationLambda.DIVIDE.apply` 는 각각 어떻게 끝나는가?
 
-### 8. `PayrollDay` 에 `HOLIDAY` 를 넣고 `case` 를 깜빡하면 컴파일러가 조용한 까닭 (왜)
+8. `PayrollDay` 에 `HOLIDAY` 를 넣고 `case` 를 깜빡하면 컴파일러가 조용한 까닭 (왜)
 
 - 새 상수를 추가했는데 `pay` 의 `switch` 를 고치지 않아도 컴파일이 되는 까닭은 무엇이고, 그 상수는 어떻게 계산되는가?
 
-### 9. `OperationLambda` 와 전략 패턴 · 함수형 인터페이스의 다리 (연결)
+9. `OperationLambda` 와 전략 패턴 · 함수형 인터페이스의 다리 (연결)
 
 - `OperationLambda` 에서 「전략」은 어디에 담겨 있고, `DoubleBinaryOperator` 는 그 전략을 어떻게 부르게 해 주는가?
 

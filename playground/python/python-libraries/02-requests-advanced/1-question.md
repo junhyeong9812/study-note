@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 404 를 흉내 낸 종합 에러 처리 블록 (예측)
+1. 404 를 흉내 낸 종합 에러 처리 블록 (예측)
 
 ```python
 # 질문용 발췌
@@ -29,7 +29,7 @@ with patch("requests.get") as mock_get:
 
 - 이 블록이 찍는 줄은 무엇인가?
 
-### 2. 인증 방식 셋을 차례로 부르면 (예측)
+2. 인증 방식 셋을 차례로 부르면 (예측)
 
 ```python
 # 질문용 발췌
@@ -46,7 +46,7 @@ with patch("requests.get") as mock_get:
 - 세 줄은 각각 무엇으로 찍히는가?
 - 세 줄의 값이 서로 같거나 다른 까닭은 무엇인가?
 
-### 3. `side_effect` 에 `Timeout` 을 넣은 호출 (예측)
+3. `side_effect` 에 `Timeout` 을 넣은 호출 (예측)
 
 ```python
 # 질문용 발췌
@@ -62,23 +62,23 @@ with patch("requests.get") as mock_get:
 
 - 이 블록은 어느 `except` 절의 줄을 찍는가?
 
-### 4. `timeout` 을 늘 설정하라는 까닭 (왜)
+4. `timeout` 을 늘 설정하라는 까닭 (왜)
 - 왜 모든 요청에 `timeout` 을 주라고 하는가?
 
-### 5. 404 를 받아도 `raise_for_status()` 를 따로 부르는 까닭 (왜)
+5. 404 를 받아도 `raise_for_status()` 를 따로 부르는 까닭 (왜)
 - 왜 `requests.get` 뒤에 `raise_for_status()` 를 부르는가?
 - 시연에서 가짜 응답의 `raise_for_status` 에 `side_effect` 를 따로 달아 준 까닭은 무엇인가?
 
-### 6. 재시도를 걸어도 되는 요청의 범위 (경계)
+6. 재시도를 걸어도 되는 요청의 범위 (경계)
 - 원본 예제의 `allowed_methods=["GET", "POST"]` 에서 `POST` 를 재시도하면 어떤 일이 벌어질 수 있는가?
 
-### 7. `except` 절의 순서를 바꾸면 (경계)
+7. `except` 절의 순서를 바꾸면 (경계)
 - 종합 패턴에서 `RequestException` 절을 맨 앞으로 올리면 무엇이 달라지는가?
 
-### 8. 마운트한 재시도 정책이 닿는 곳 (경계)
+8. 마운트한 재시도 정책이 닿는 곳 (경계)
 - `session.mount("https://", adapter)` 를 한 뒤 `requests.get("https://...")` 을 부르면 재시도 정책이 붙는가?
 
-### 9. timeout 튜플의 두 칸과 예외 계층의 대응 (연결)
+9. timeout 튜플의 두 칸과 예외 계층의 대응 (연결)
 - `timeout=(3, 10)` 의 두 칸은 예외 계층의 어느 두 클래스와 짝을 이루는가?
 
 ## 실습

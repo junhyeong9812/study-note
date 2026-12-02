@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 빈 이름과 잘못된 이메일이 함께 들어오면 (예측)
+1. 빈 이름과 잘못된 이메일이 함께 들어오면 (예측)
 
 ```python
 # 질문용 발췌
@@ -16,7 +16,7 @@ service.create_user("", "invalid")
 - 어떤 메시지의 `ValueError` 가 나는가?
 - 그 메시지가 나오는 까닭은 `create_user` 의 어떤 성질 때문인가?
 
-### 2. 미리 정해 둔 반환값과 다른 입력을 넣으면 (예측)
+2. 미리 정해 둔 반환값과 다른 입력을 넣으면 (예측)
 
 ```python
 # 질문용 발췌
@@ -29,7 +29,7 @@ result = UserService(mock_repo).create_user("Zed", "zed@x.com")
 - `result.name` 은 무엇인가?
 - 이어서 `mock_repo.find_by_email.assert_called_once_with("test@test.com")` 을 부르면 어떻게 되는가?
 
-### 3. session 스코프 위에 function 스코프를 얹고 테스트 셋을 돌리면 (예측)
+3. session 스코프 위에 function 스코프를 얹고 테스트 셋을 돌리면 (예측)
 
 ```python
 # 질문용 발췌
@@ -51,39 +51,39 @@ def clean_db(database):
 - `clear_all()` 은 몇 번 불리는가?
 - `db.drop()` 은 언제 불리는가?
 
-### 4. 예외를 기대하는 `try` 안에 `assert False` 가 있는 까닭 (왜)
+4. 예외를 기대하는 `try` 안에 `assert False` 가 있는 까닭 (왜)
 
 - `service.create_user("Bob", "alice@example.com")` 바로 다음 줄에 `assert False` 를 두는 까닭은?
 - 그 `AssertionError` 가 `except ValueError` 에 잡히지 않는 것이 왜 중요한가?
 
-### 5. 가짜 저장소를 `MagicMock(spec=UserRepository)` 로 만들고 `find_by_email.return_value = None` 을 적는 까닭 (왜)
+5. 가짜 저장소를 `MagicMock(spec=UserRepository)` 로 만들고 `find_by_email.return_value = None` 을 적는 까닭 (왜)
 
 - `spec=` 없이 `MagicMock()` 으로 만들면 어떤 실수가 숨는가?
 - `find_by_email.return_value = None` 줄을 빼면 `create_user` 가 왜 실패하는가?
 
-### 6. 시뮬레이션의 중복 이메일 검사를 pytest 테스트 함수로 옮길 때 (경계)
+6. 시뮬레이션의 중복 이메일 검사를 pytest 테스트 함수로 옮길 때 (경계)
 
 - 시뮬레이션에서 `test_duplicate_email` 이 통과할 수 있었던 전제는 무엇인가?
 - 함수 스코프 `user_service` 만 받는 독립 테스트로 옮기면 그 전제가 왜 사라지는가?
 - 그 테스트가 통과하려면 무엇을 더 받거나 해야 하는가?
 
-### 7. `pytest.raises` 의 `match` 가 어디까지 걸리나 (경계)
+7. `pytest.raises` 의 `match` 가 어디까지 걸리나 (경계)
 
 - `match="이메일"` 로 `"유효하지 않은 이메일"` 예외를 잡을 수 있는가?
 - `match` 에 메시지 전체를 적지 않아도 되는 까닭은?
 - 이메일 주소가 든 메시지를 그 주소 그대로 `match` 에 넣으면 무엇이 문제가 될 수 있는가?
 
-### 8. `parametrize` 목록이 세 줄이면 (예측)
+8. `parametrize` 목록이 세 줄이면 (예측)
 
 - `test_create_user_validation` 에 붙은 세 튜플 목록으로 테스트는 몇 번 도는가?
 - 둘째 경우가 실패하면 셋째 경우는 어떻게 되는가?
 
-### 9. 생성자로 저장소를 받는 설계와 테스트 더블 (연결)
+9. 생성자로 저장소를 받는 설계와 테스트 더블 (연결)
 
 - `UserService.__init__(self, repo)` 처럼 저장소를 바깥에서 받는 설계는 fixture 사슬과 `MagicMock` 을 쓰는 데 어떤 다리가 되는가?
 - `UserService` 가 안에서 `UserRepository()` 를 직접 만들었다면 가짜를 끼우는 데 원본의 어떤 도구가 필요했겠는가?
 
-### 10. `pytest.approx` 와 부동소수점 (연결)
+10. `pytest.approx` 와 부동소수점 (연결)
 
 - `0.1 + 0.2 == 0.3` 대신 `pytest.approx(0.3)` 와 비교하는 까닭은 숫자를 컴퓨터에 담는 방식의 어떤 성질 때문인가?
 

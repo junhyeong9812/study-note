@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 시그니처를 적은 `abs` 와 `strlen` (예측)
+1. 시그니처를 적은 `abs` 와 `strlen` (예측)
 
 ```python
 # 질문용 발췌
@@ -18,7 +18,7 @@ print(libc.abs(-42), libc.strlen(b"Hello, World!"))
 
 - 찍히는 두 값은 무엇이고, 각각 어떤 Python 타입으로 손에 들어오나?
 
-### 2. `memset` 다음 `memmove` (예측)
+2. `memset` 다음 `memmove` (예측)
 
 ```python
 # 질문용 발췌
@@ -32,7 +32,7 @@ print(buffer.value)
 
 - 두 번의 `print` 는 각각 어떤 `bytes` 를 찍나?
 
-### 3. 비교 함수를 뒤집은 `qsort` (예측)
+3. 비교 함수를 뒤집은 `qsort` (예측)
 
 ```python
 # 질문용 발췌
@@ -47,27 +47,27 @@ print(list(arr))
 
 - 마지막 줄은 어떤 리스트를 찍나?
 
-### 4. `argtypes` · `restype` 를 굳이 적는 까닭 (왜)
+4. `argtypes` · `restype` 를 굳이 적는 까닭 (왜)
 
 - C 함수를 부르기 전에 왜 `argtypes` 와 `restype` 를 정해 두나?
 
-### 5. `char*` 자리에 넘길 수 있는 것 (경계)
+5. `char*` 자리에 넘길 수 있는 것 (경계)
 
 - `argtypes = [c_char_p]` 인 `strlen` 에 `"Hello"`(str) 를 넘기는 것과 `b"Hello"`(bytes) 를 넘기는 것은 어떻게 다른가?
 
-### 6. `byref()` 가 쓰일 수 있는 자리 (경계)
+6. `byref()` 가 쓰일 수 있는 자리 (경계)
 
 - `byref()` 가 돌려준 것을 변수에 담아 두었다가 역참조하는 데 쓸 수 있나?
 
-### 7. 콜백 객체 `cmp_func` 를 변수에 담는 까닭 (왜)
+7. 콜백 객체 `cmp_func` 를 변수에 담는 까닭 (왜)
 
 - `CMPFUNC(py_compare)` 로 만든 객체를 왜 `cmp_func` 라는 변수에 붙들어 두어야 하나?
 
-### 8. 가변 인자 함수 `printf` 를 부르는 방식 (경계)
+8. 가변 인자 함수 `printf` 를 부르는 방식 (경계)
 
 - `printf` 에는 왜 `argtypes` 를 적지 않았고, 원본 주석의 「첫 인자만 변환 후 나머지는 그대로 전달」이라는 설명은 어디까지 믿을 수 있나?
 
-### 9. `Structure` 와 C 의 `struct` 를 잇는 것 (연결)
+9. `Structure` 와 C 의 `struct` 를 잇는 것 (연결)
 
 - `class Point(ctypes.Structure)` 와 C 의 `struct Point { double x; double y; }` 를 같은 것으로 만들어 주는 것은 무엇이고, 그래서 `_fields_` 의 차례가 왜 중요한가?
 

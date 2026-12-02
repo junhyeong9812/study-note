@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 여섯 값을 넣고 `pop` 을 되풀이하면 (예측)
+1. 여섯 값을 넣고 `pop` 을 되풀이하면 (예측)
 
 ```rust
 // 질문용 발췌
@@ -18,7 +18,7 @@ while let Some(val) = heap.pop() { print!("{} ", val); }
 - `peek` 줄은 무엇을 찍나?
 - `while let` 이 찍는 수의 순서는?
 
-### 2. `Reverse` 로 감싼 힙의 `peek` 과 `pop` (예측)
+2. `Reverse` 로 감싼 힙의 `peek` 과 `pop` (예측)
 
 ```rust
 // 질문용 발췌
@@ -31,7 +31,7 @@ while let Some(Reverse(val)) = min_heap.pop() { print!("{} ", val); }
 - `peek` 줄은 Debug 로 어떤 꼴을 찍나?
 - 이어서 찍히는 수의 순서는?
 
-### 3. Top-K 결과의 원소와 순서 (예측)
+3. Top-K 결과의 원소와 순서 (예측)
 
 ```rust
 // 질문용 발췌
@@ -47,31 +47,31 @@ let top_k: Vec<i32> = min_heap.into_sorted_vec().into_iter().map(|Reverse(v)| v)
 
 - `top_k` 에는 어떤 세 수가 어떤 순서로 들어 있나?
 
-### 4. `peek_mut` 으로 루트를 바꾼 뒤의 새 루트 (예측)
+4. `peek_mut` 으로 루트를 바꾼 뒤의 새 루트 (예측)
 
 - `BinaryHeap::from(vec![10, 5, 8, 3])` 의 루트를 `peek_mut` 으로 1 로 바꾸고 블록을 벗어난 뒤 `peek` 하면 무엇이 나오나?
 
-### 5. Debug 로 찍은 힙이 정렬된 꼴이 아닌 까닭 (왜)
+5. Debug 로 찍은 힙이 정렬된 꼴이 아닌 까닭 (왜)
 
 - `println!("{:?}", heap)` 이 큰 순서나 작은 순서로 찍힌다고 기대할 수 없는 까닭은 무엇인가?
 
-### 6. `from` 이 하나씩 `push` 하기보다 나은 까닭 (왜)
+6. `from` 이 하나씩 `push` 하기보다 나은 까닭 (왜)
 
 - 값이 이미 `Vec` 에 다 있을 때 `BinaryHeap::from` 을 쓰는 편이 나은 까닭은 무엇인가?
 
-### 7. Top-K 에 최대 힙이 아니라 최소 힙을 쓰는 까닭 (왜)
+7. Top-K 에 최대 힙이 아니라 최소 힙을 쓰는 까닭 (왜)
 
 - 가장 큰 k 개를 고르는데 왜 크기 k 의 최소 힙을 유지하나?
 
-### 8. 힙에서 곧바로 볼 수 있는 범위 (경계)
+8. 힙에서 곧바로 볼 수 있는 범위 (경계)
 
 - 원소를 하나도 꺼내지 않고 두 번째로 큰 값을 알아낼 수 있나?
 
-### 9. `Task` 의 `Ord` 와 derive 한 `PartialEq` 가 어긋나는 자리 (경계)
+9. `Task` 의 `Ord` 와 derive 한 `PartialEq` 가 어긋나는 자리 (경계)
 
 - priority 만 비교하는 `cmp` 와 두 필드를 모두 비교하는 `==` 는 어떤 두 작업에서 서로 다른 답을 내나?
 
-### 10. Dijkstra 와 `Reverse` 의 다리 (연결)
+10. Dijkstra 와 `Reverse` 의 다리 (연결)
 
 - Dijkstra 알고리즘에 `BinaryHeap` 을 쓸 때 원소를 `Reverse` 로 감싸야 하는 까닭은 무엇인가?
 

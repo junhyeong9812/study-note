@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 원본 `demo_async` 를 `asyncio.run` 으로 돌리면 (예측)
+1. 원본 `demo_async` 를 `asyncio.run` 으로 돌리면 (예측)
 
 ```python
 # 질문용 발췌
@@ -23,7 +23,7 @@ asyncio.run(demo_async())
 
 - 제목 줄 다음에 찍히는 한 줄은 무엇인가?
 
-### 2. `base_url` 을 준 `Client` 의 상대 경로 요청 (예측)
+2. `base_url` 을 준 `Client` 의 상대 경로 요청 (예측)
 
 ```python
 # 질문용 발췌
@@ -34,7 +34,7 @@ with httpx.Client(base_url='https://api.example.com') as client:
 - 이 GET 요청이 실제로 가는 주소는 무엇인가?
 - `with` 블록이 끝나면 `client` 는 어떤 상태가 되나?
 
-### 3. 직렬 `await` 셋과 `gather` 셋의 걸리는 시간 (예측)
+3. 직렬 `await` 셋과 `gather` 셋의 걸리는 시간 (예측)
 
 ```python
 # 질문용 발췌
@@ -48,28 +48,28 @@ async def together():
 
 - `serial()` 과 `together()` 는 각각 대략 얼마쯤 걸리나?
 
-### 4. 반복문에서는 함수형 API 대신 `Client` 를 권하는 까닭 (왜)
+4. 반복문에서는 함수형 API 대신 `Client` 를 권하는 까닭 (왜)
 
 - 같은 서버에 `httpx.get` 을 여러 번 부르는 것이 왜 비효율인가?
 
-### 5. `AsyncClient` 를 `async with` 로 여는 까닭 (왜)
+5. `AsyncClient` 를 `async with` 로 여는 까닭 (왜)
 
 - 원본 팁이 `AsyncClient` 를 「반드시」 `async with` 로 쓰라고 하는 이유는 무엇인가?
 
-### 6. `http2=True` 와 큰 응답 받기의 한계 (경계)
+6. `http2=True` 와 큰 응답 받기의 한계 (경계)
 
 - 기본 설치만 한 httpx 에서 `http2=True` 를 쓰려면 무엇이 더 있어야 하나?
 - 수 GB 파일을 일반 요청으로 받으면 어디서 깨지고, 무엇으로 바꿔야 하나?
 
-### 7. 느린 API 와 기본 타임아웃 (경계)
+7. 느린 API 와 기본 타임아웃 (경계)
 
 - 응답에 수십 초 걸리는 API 를 기본 설정 그대로 부르면 어떤 일이 생길 수 있나?
 
-### 8. `Timeout` 의 `pool` 칸과 `Limits` 의 관계 (연결)
+8. `Timeout` 의 `pool` 칸과 `Limits` 의 관계 (연결)
 
 - `max_connections` 가 다 찬 상태에서 새 요청이 오면, `pool` 타임아웃은 무엇을 재나?
 
-### 9. requests 와 httpx 사이에서 고르기 (연결)
+9. requests 와 httpx 사이에서 고르기 (연결)
 
 - 원본의 비교에 따르면 어떤 조건일 때 httpx 를 고르고, 언제 requests 로도 충분한가?
 

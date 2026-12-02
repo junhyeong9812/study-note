@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 초안 글에 `publish()` 를 부르면 (예측)
+1. 초안 글에 `publish()` 를 부르면 (예측)
 
 ```python
 # 질문용 발췌 — Post 모델은 정리의 것과 같다
@@ -17,7 +17,7 @@ post.publish()
 - `publish()` 뒤 DB 의 `status` 칸에 들어 있는 두 글자는 무엇인가?
 - `created_at` · `updated_at` · `published_at` 가운데 `publish()` 때문에 값이 바뀌는 칸은 어느 것들인가?
 
-### 2. 카테고리 셋을 기본 정렬로 읽으면 (예측)
+2. 카테고리 셋을 기본 정렬로 읽으면 (예측)
 
 ```python
 # 질문용 발췌 — Category.Meta.ordering = ['order', 'name']
@@ -29,7 +29,7 @@ names = [c.name for c in Category.objects.all()]
 
 - `names` 에 이름이 담기는 차례는 어떻게 되나?
 
-### 3. 새 글의 `status` 값 (예측)
+3. 새 글의 `status` 값 (예측)
 
 ```python
 # 질문용 발췌
@@ -41,28 +41,28 @@ b = Post.Status.DRAFT.label
 - DB 에 저장된다면 `status` 칸에 들어갈 글자는 무엇인가?
 - `b` 에 담기는 것은 무엇인가?
 
-### 4. `category` 에 `SET_NULL` 과 `null=True` 를 함께 적은 까닭 (왜)
+4. `category` 에 `SET_NULL` 과 `null=True` 를 함께 적은 까닭 (왜)
 
 - `on_delete=models.SET_NULL` 을 쓰면서 `null=True` 를 빼면 왜 안 되나?
 
-### 5. `author` 에 `related_name='posts'` 를 적은 까닭 (왜)
+5. `author` 에 `related_name='posts'` 를 적은 까닭 (왜)
 
 - 작성자 쪽에서 그 작성자의 글을 찾을 때 `related_name` 이 무슨 일을 하나?
 
-### 6. `blank=True` 만 준 칸 (경계)
+6. `blank=True` 만 준 칸 (경계)
 
 - `excerpt = models.CharField(max_length=500, blank=True)` 에서 폼으로 비운 값을 받을 수 있나?
 - 같은 칸에 DB 의 NULL 을 넣는 것도 허용되나?
 
-### 7. 필드를 하나 더한 뒤 (경계)
+7. 필드를 하나 더한 뒤 (경계)
 
 - `Post` 에 필드를 더하고 `makemigrations` 만 돌렸을 때 DB 테이블에 그 칸이 생기나?
 
-### 8. `unique_slug_per_date` 제약이 막는 범위 (경계)
+8. `unique_slug_per_date` 제약이 막는 범위 (경계)
 
 - 슬러그가 같고 `published_at` 이 같은 날 오전 9시와 오후 3시인 두 글을 DB 제약이 막나?
 
-### 9. 세 관계 필드와 테이블 구조 (연결)
+9. 세 관계 필드와 테이블 구조 (연결)
 
 - `ForeignKey` 의 연결은 어느 테이블에 기록되고, `ManyToManyField` 의 연결은 어디에 기록되나?
 

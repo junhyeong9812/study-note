@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 문자열 `"25"` 를 `int` 필드에 넣으면 (예측)
+1. 문자열 `"25"` 를 `int` 필드에 넣으면 (예측)
 
 ```python
 # 질문용 발췌
@@ -21,7 +21,7 @@ print(f"타입 변환: age = {user2.age} ({type(user2.age).__name__})")
 
 - 이 `print` 는 어떤 줄을 찍는가?
 
-### 2. 이름은 빈 문자열, 가격은 음수인 `Product` (예측)
+2. 이름은 빈 문자열, 가격은 음수인 `Product` (예측)
 
 ```python
 # 질문용 발췌
@@ -40,7 +40,7 @@ except Exception as e:
 - 무엇이 찍히는가?
 - 잡힌 예외 안에는 오류가 몇 건 들어 있는가?
 
-### 3. 대소문자가 섞인 입력을 받은 `Account` (예측)
+3. 대소문자가 섞인 입력을 받은 `Account` (예측)
 
 ```python
 # 질문용 발췌
@@ -57,25 +57,25 @@ account = Account(username="Alice123", password="securepass", email="Alice@Test.
 
 - 만들어진 `account` 의 `username` · `email` 값은 각각 무엇인가?
 
-### 4. `User(name="Charlie", age="not_a_number", email="test")` 에서 걸리는 필드 (예측)
+4. `User(name="Charlie", age="not_a_number", email="test")` 에서 걸리는 필드 (예측)
 - 세 필드 중 검증에 실패하는 필드는 어느 것이고, `email="test"` 는 왜 그렇게 되는가?
 
-### 5. 검증기는 `ValueError` 를 던지는데 바깥에서 받는 예외가 다른 까닭 (왜)
+5. 검증기는 `ValueError` 를 던지는데 바깥에서 받는 예외가 다른 까닭 (왜)
 - `field_validator` 안에서 `ValueError` 를 던졌는데, 생성하는 쪽은 왜 `ValidationError` 로 받게 되는가?
 
-### 6. `start < end` 검사를 `model_validator(mode='after')` 에 두는 까닭 (왜)
+6. `start < end` 검사를 `model_validator(mode='after')` 에 두는 까닭 (왜)
 - 이 규칙은 왜 `field_validator` 로는 쓸 수 없고, `mode='after'` 여야 하는 까닭은 무엇인가?
 
-### 7. `frozen=True` 모델이 막는 것과 막지 않는 것 (경계)
+7. `frozen=True` 모델이 막는 것과 막지 않는 것 (경계)
 - `FrozenConfig(host="localhost", port=8080)` 생성과 `cfg.host = "remote"` 대입 가운데 어느 쪽이 막히는가?
 
-### 8. 값을 빼먹은 `Optional` 칸과 `exclude_none` (경계)
+8. 값을 빼먹은 `Optional` 칸과 `exclude_none` (경계)
 - `Profile(name="Alice")` 의 `bio` 는 무엇이 되고, `model_dump(exclude_none=True)` 결과에는 어떤 키가 남는가?
 
-### 9. `Field(default_factory=list)` 와 파이썬 함수의 가변 기본 인자 (연결)
+9. `Field(default_factory=list)` 와 파이썬 함수의 가변 기본 인자 (연결)
 - `def f(x=[])` 의 문제와 `default_factory=list` 는 어떻게 이어지는가?
 
-### 10. 중첩 모델 · `model_validate_json` · `model_dump_json` 의 짝 (연결)
+10. 중첩 모델 · `model_validate_json` · `model_dump_json` 의 짝 (연결)
 - JSON 문자열에서 `Employee` 를 만들 때 `address` 안쪽은 어떻게 검증되며, 이것이 `model_dump_json` 과 어떤 짝을 이루는가?
 
 ## 실습

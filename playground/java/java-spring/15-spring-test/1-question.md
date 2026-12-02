@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 서비스 단위 테스트에서 리포지토리가 빈 `Optional` 을 돌려주면 (예측)
+1. 서비스 단위 테스트에서 리포지토리가 빈 `Optional` 을 돌려주면 (예측)
 
 ```java
 // 질문용 발췌
@@ -18,7 +18,7 @@ assertThatThrownBy(() -> userService.getUser(999L))
 
 - 이 테스트가 통과하려면 `userService.getUser(999L)` 는 무엇을 해야 하나?
 
-### 2. `@WebMvcTest` 에서 `@MockBean` 줄을 지우면 (예측)
+2. `@WebMvcTest` 에서 `@MockBean` 줄을 지우면 (예측)
 
 ```java
 // 질문용 발췌
@@ -31,7 +31,7 @@ class UserControllerTest {
 
 - `UserController` 가 `UserService` 를 주입받는다면 이 테스트 클래스는 어떻게 되나?
 
-### 3. 준비한 응답의 이름을 바꾸면 (예측)
+3. 준비한 응답의 이름을 바꾸면 (예측)
 
 ```java
 // 질문용 발췌
@@ -46,27 +46,27 @@ mockMvc.perform(get("/api/v1/users/{id}", 1L))
 
 - 이 테스트는 통과하나, 실패한다면 어느 검증에서 걸리나?
 
-### 4. 서비스 테스트에서 Spring 을 전혀 쓰지 않는 까닭 (왜)
+4. 서비스 테스트에서 Spring 을 전혀 쓰지 않는 까닭 (왜)
 
 - `UserServiceTest` 가 `@SpringBootTest` 도 `@MockBean` 도 없이 `mock(...)` 과 `new UserService(...)` 만 쓰는 이유는 무엇인가?
 
-### 5. `persistAndFlush` 다음에 `clear()` 를 부르는 까닭 (왜)
+5. `persistAndFlush` 다음에 `clear()` 를 부르는 까닭 (왜)
 
 - `UserRepositoryTest` 가 저장 뒤 `findByEmail` 을 부르기 전에 1차 캐시를 비우는 이유는 무엇인가?
 
-### 6. `MockMvc` 와 `TestRestTemplate` 이 닿는 곳 (경계)
+6. `MockMvc` 와 `TestRestTemplate` 이 닿는 곳 (경계)
 
 - 두 도구는 각각 요청을 어디까지 실제로 보내나?
 
-### 7. 컨트롤러 테스트에서 404 · 400 응답이 기대대로 나오는 조건 (경계)
+7. 컨트롤러 테스트에서 404 · 400 응답이 기대대로 나오는 조건 (경계)
 
 - `getUser_NotFound` · `createUser_ValidationFail` 이 통과하려면 테스트 코드 바깥에 무엇이 있어야 하나?
 
-### 8. `@MockBean` 과 `mock(...)` 의 쓰임새 (연결)
+8. `@MockBean` 과 `mock(...)` 의 쓰임새 (연결)
 
 - 둘 다 가짜를 만드는데, 어떤 테스트에 어느 쪽을 쓰고 차이는 무엇인가?
 
-### 9. 네 테스트를 범위와 속도로 줄 세우기 (연결)
+9. 네 테스트를 범위와 속도로 줄 세우기 (연결)
 
 - 단위 · `@WebMvcTest` · `@DataJpaTest` · `@SpringBootTest` 를 띄우는 범위에 따라 어떻게 나누고, 각각 무엇을 검사하는 데 맞나?
 

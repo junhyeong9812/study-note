@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 개발 서버 오리진에서 온 요청과 수동 훅 (예측)
+1. 개발 서버 오리진에서 온 요청과 수동 훅 (예측)
 
 ```python
 # 질문용 발췌
@@ -20,27 +20,27 @@ def add_cors_headers(response):
 
 - 요청 헤더가 `Origin: http://localhost:3000` 일 때 이 훅은 응답에 `Access-Control-Allow-Origin` 을 붙이나?
 
-### 2. `Origin` 헤더가 아예 없는 요청 (예측)
+2. `Origin` 헤더가 아예 없는 요청 (예측)
 
 - 문항 1 의 훅에 `Origin` 헤더가 없는 요청이 오면 `origin` 에는 무엇이 들어가고 `if` 는 어느 쪽으로 가나?
 
-### 3. CORS 가 서버 간 통신에 적용되지 않는 까닭 (왜)
+3. CORS 가 서버 간 통신에 적용되지 않는 까닭 (왜)
 
 - CORS 헤더를 아무리 좁혀도 다른 서버가 이 API 를 직접 부르는 것을 막지 못하는 이유는 무엇인가?
 
-### 4. CSRF 쿠키는 HttpOnly 가 꺼져 있다 (왜)
+4. CSRF 쿠키는 HttpOnly 가 꺼져 있다 (왜)
 
 - 세션 쿠키는 `SESSION_COOKIE_HTTPONLY = True` 인데 CSRF 쿠키는 `CSRF_COOKIE_HTTPONLY = False` 로 둔 이유는 무엇인가?
 
-### 5. JWT API 의 `csrf_exempt` 가 안전한 범위 (경계)
+5. JWT API 의 `csrf_exempt` 가 안전한 범위 (경계)
 
 - JWT 인증 API 에 `@csrf_exempt` 를 다는 근거는 JWT 를 어디에 실어 보낼 때 무너지나?
 
-### 6. 모든 오리진 허용의 자리 (경계)
+6. 모든 오리진 허용의 자리 (경계)
 
 - `CORS_ALLOW_ALL_ORIGINS = True` 나 `origins='*'` 를 써도 되는 곳과 쓰면 안 되는 곳은 어디인가?
 
-### 7. 이 CSP 아래에서 불러온 스크립트 (예측)
+7. 이 CSP 아래에서 불러온 스크립트 (예측)
 
 ```python
 # 질문용 발췌
@@ -53,11 +53,11 @@ response.headers['Content-Security-Policy'] = (
 
 - 페이지가 `https://other.example.net/x.js` 를 `<script src>` 로 불러오고, 본문에 인라인 `<script>` 도 하나 있으면 각각 어떻게 되나?
 
-### 8. CSP 와 XSS (연결)
+8. CSP 와 XSS (연결)
 
 - CSP 헤더는 XSS 공격의 어느 단계를 끊어서 공격 표면을 줄이나?
 
-### 9. Flask `after_request` 와 Django `MIDDLEWARE` (연결)
+9. Flask `after_request` 와 Django `MIDDLEWARE` (연결)
 
 - 두 장치가 맡는 공통 역할은 무엇이고, Django 쪽에서 `CorsMiddleware` 를 최상단에 두라는 이유는 무엇인가?
 

@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. `is_ipv4` 에 다섯 입력을 넣으면 (예측)
+1. `is_ipv4` 에 다섯 입력을 넣으면 (예측)
 
 ```rust
 // 질문용 발췌
@@ -17,7 +17,7 @@ for ip in &ips {
 
 - 다섯 입력 각각에 `true` · `false` 중 무엇이 나오고, `false` 라면 어느 검사에서 걸리나?
 
-### 2. `find_numbers` 가 돌려주는 위치와 값 (예측)
+2. `find_numbers` 가 돌려주는 위치와 값 (예측)
 
 ```rust
 // 질문용 발췌
@@ -29,7 +29,7 @@ for (pos, num) in &SimpleMatcher::find_numbers(text) {
 
 - 몇 개의 (위치, 값) 쌍이 나오고, 각각의 위치와 값은 무엇인가?
 
-### 3. 경로가 없거나 `/` 뿐인 URL (예측)
+3. 경로가 없거나 `/` 뿐인 URL (예측)
 
 ```rust
 // 질문용 발췌
@@ -40,31 +40,31 @@ let c = SimpleMatcher::parse_url("localhost:3000/health");
 
 - `a` · `b` · `c` 는 각각 `Some(…)` 인가 `None` 인가, `Some` 이라면 `port` 와 `path` 는 무엇인가?
 
-### 4. `Regex::new` 를 한 번만 부르라는 까닭 (왜)
+4. `Regex::new` 를 한 번만 부르라는 까닭 (왜)
 
 - 왜 `Regex::new` 를 반복문 안이 아니라 `OnceLock` · `lazy_static!` 으로 한 번만 불러야 하나?
 
-### 5. 이름 붙은 캡처를 권하는 까닭 (왜)
+5. 이름 붙은 캡처를 권하는 까닭 (왜)
 
 - 왜 `(?P<name>...)` 처럼 그룹에 이름을 붙이는 편이 번호 그룹보다 나은가?
 
-### 6. 역추적 없이 선형 시간이라는 성질 (왜)
+6. 역추적 없이 선형 시간이라는 성질 (왜)
 
 - `regex` 크레이트가 역추적 없이 선형 시간에 동작한다는 것이 입력이 길 때 왜 중요한가?
 
-### 7. `replace_pattern` 마스킹이 덮지 못하는 입력 (경계)
+7. `replace_pattern` 마스킹이 덮지 못하는 입력 (경계)
 
 - 입력에 목록에 없는 전화번호 `010-1111-2222` 가 끼어 있으면 `replace_pattern` 의 마스킹은 어떻게 되고, 정규식 `replace_all` 이면 무엇이 다른가?
 
-### 8. 주석의 이메일 정규식과 `is_email` 의 차이 (경계)
+8. 주석의 이메일 정규식과 `is_email` 의 차이 (경계)
 
 - `"a+b@example.com"` 은 주석의 정규식 `^[\w.+-]+@[\w.-]+\.\w+$` 와 손 구현 `is_email` 에서 각각 어떻게 판정되나?
 
-### 9. 손 구현 함수와 `regex` 메서드의 짝 (연결)
+9. 손 구현 함수와 `regex` 메서드의 짝 (연결)
 
 - 예제의 `is_email` · `find_numbers` · `parse_url` · `replace_pattern` 은 각각 `regex` 크레이트의 어느 메서드 역할을 흉내 내나?
 
-### 10. ERROR 로그 필터의 `filter_map` (연결)
+10. ERROR 로그 필터의 `filter_map` (연결)
 
 - `parse_log_line` 이 `Option<LogEntry>` 를 돌려준다는 것이 ERROR 필터에서 `filter_map` 을 쓰는 까닭과 어떻게 이어지나?
 

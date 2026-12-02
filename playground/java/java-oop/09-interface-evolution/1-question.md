@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 콘솔 로거로 `info` 를 부르면 (예측)
+1. 콘솔 로거로 `info` 를 부르면 (예측)
 
 ```java
 // 질문용 발췌
@@ -16,7 +16,7 @@ logger.error("오류 발생");
 
 - 이 두 호출이 찍는 두 줄은 각각 무엇인가?
 
-### 2. 알파벳 검사 람다를 가진 `Validator` 의 세 결과 (예측)
+2. 알파벳 검사 람다를 가진 `Validator` 의 세 결과 (예측)
 
 ```java
 // 질문용 발췌
@@ -29,7 +29,7 @@ System.out.println(validator.validateLength("hello", 3, 10));
 - 세 줄에 찍히는 `true` / `false` 는 각각 무엇인가?
 - 람다에 적은 「알파벳만 통과」 규칙은 이 세 결과에 영향을 주는가?
 
-### 3. `A` 와 `B` 를 함께 구현한 `AB` 의 `hello` (예측)
+3. `A` 와 `B` 를 함께 구현한 `AB` 의 `hello` (예측)
 
 ```java
 // 질문용 발췌
@@ -38,23 +38,23 @@ return A.super.hello() + " + " + B.super.hello();
 
 - `new AB().hello()` 는 어떤 문자열을 돌려주는가?
 
-### 4. `default` 메서드가 하위 호환을 지키는 까닭 (왜)
+4. `default` 메서드가 하위 호환을 지키는 까닭 (왜)
 - 이미 구현체가 많은 인터페이스에 메서드를 추상 메서드로 더하면 무엇이 깨지고, `default` 로 더하면 왜 깨지지 않는가?
 
-### 5. `checkNotNull` 을 `private` 으로 둔 까닭 (왜)
+5. `checkNotNull` 을 `private` 으로 둔 까닭 (왜)
 - 두 `default` 메서드가 함께 쓰는 `null` 검사를 `default` 가 아니라 `private` 메서드로 둔 이유는 무엇인가?
 
-### 6. `AB` 에서 `hello` 오버라이드를 지우면 (경계)
+6. `AB` 에서 `hello` 오버라이드를 지우면 (경계)
 - `class AB implements A, B { }` 처럼 비워 두면 어떻게 되는가?
 
-### 7. `Shape` 명단 밖의 구현체와 `case` 하나가 빠진 `switch` (경계)
+7. `Shape` 명단 밖의 구현체와 `case` 하나가 빠진 `switch` (경계)
 - `permits` 명단에 없는 `class Square implements Shape` 를 만들면 어떻게 되는가?
 - `switch (s)` 에서 `case Triangle t` 가지를 지우면 어떻게 되는가?
 
-### 8. `non-sealed` 인 `Triangle` 의 자손과 `switch` (연결)
+8. `non-sealed` 인 `Triangle` 의 자손과 `switch` (연결)
 - 누군가 `class RightTriangle extends Triangle` 을 만들 수 있는가, 그리고 그 객체는 원본의 `switch` 에서 어느 `case` 로 가는가?
 
-### 9. `default` 메서드가 셋이나 있는 `Logger` 가 람다로 만들어지는 까닭 (연결)
+9. `default` 메서드가 셋이나 있는 `Logger` 가 람다로 만들어지는 까닭 (연결)
 - `consoleLogger` 가 람다 하나로 `Logger` 를 만들 수 있는 것은 함수형 인터페이스의 어떤 조건 덕분인가?
 
 ## 실습

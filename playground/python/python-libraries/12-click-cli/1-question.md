@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 원본 예제 스크립트를 돌리면 처음 나오는 세 줄 (예측)
+1. 원본 예제 스크립트를 돌리면 처음 나오는 세 줄 (예측)
 
 ```python
 # 질문용 발췌
@@ -20,7 +20,7 @@ import click
 - 출력의 첫 세 줄은 무엇인가?
 - `click` 을 쓰는 코드인데도 이 스크립트가 명령을 실행하지 않는 까닭은 무엇인가?
 
-### 2. `greet` 에 이름과 횟수를 주면 (예측)
+2. `greet` 에 이름과 횟수를 주면 (예측)
 
 ```python
 # 질문용 발췌
@@ -36,7 +36,7 @@ def greet(name, count, greeting):
 - 화면에 무엇이 몇 줄 나오는가?
 - `--name` 을 빼고 `python cli.py --count 3` 으로 부르면 본문은 도는가?
 
-### 3. `serve` 를 플래그 · 포트 · 태그 둘과 함께 부르면 (예측)
+3. `serve` 를 플래그 · 포트 · 태그 둘과 함께 부르면 (예측)
 
 ```python
 # 질문용 발췌
@@ -55,28 +55,28 @@ def serve(verbose, port, tags, password):
 - 세 줄의 `echo` 가 나오기 전에 사용자는 무엇을 하게 되는가?
 - `Tags:` 줄에는 어떤 꼴의 값이 찍히는가?
 
-### 4. 함수 이름이 `list_projects` 인 하위 명령 (예측)
+4. 함수 이름이 `list_projects` 인 하위 명령 (예측)
 
 - 터미널에서 이 명령을 부를 때 치는 이름은 무엇인가?
 
-### 5. `copy` 의 `src` 는 옵션이 아니라 인자로 받는다 (왜)
+5. `copy` 의 `src` 는 옵션이 아니라 인자로 받는다 (왜)
 
 - 원본이 복사할 경로를 `--src` 옵션이 아니라 위치 인자로 받는 까닭은 무엇인가?
 - `--all` 옵션에 `'show_all'` 이라는 이름을 하나 더 준 까닭은 무엇인가?
 
-### 6. 출력을 `print()` 가 아니라 `click.echo()` 로 한다 (왜)
+6. 출력을 `print()` 가 아니라 `click.echo()` 로 한다 (왜)
 
 - 팁은 왜 CLI 출력에 `click.echo()` 를 권하는가?
 
-### 7. `--debug` 를 놓는 자리 (경계)
+7. `--debug` 를 놓는 자리 (경계)
 
 - `python cli.py create --debug myproject` 처럼 하위 명령 뒤에 `--debug` 를 쓰면 어떻게 되는가?
 
-### 8. 검사에 걸리는 값 (경계)
+8. 검사에 걸리는 값 (경계)
 
 - `serve` 에 `--port 80` 을 주거나 `copy` 에 없는 파일 경로를 주면 함수 본문은 도는가?
 
-### 9. `pyproject.toml` 등록과 `python cli.py` (연결)
+9. `pyproject.toml` 등록과 `python cli.py` (연결)
 
 - `mytool = "mypackage.cli:cli"` 를 등록하고 설치한 뒤의 `mytool create myproject` 는 원본의 어느 실행 줄과 같은 일을 하는가?
 

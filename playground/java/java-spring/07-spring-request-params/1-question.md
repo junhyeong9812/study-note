@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 경로 변수 두 개를 다른 이름으로 받으면 (예측)
+1. 경로 변수 두 개를 다른 이름으로 받으면 (예측)
 
 ```java
 // 질문용 발췌 — 클래스에 @RequestMapping("/api/v1")
@@ -17,7 +17,7 @@ public ResponseEntity<OrderResponse> getOrder(
 
 - `GET /api/v1/users/123/orders/456` 을 보내면 `userId` 와 `id` 에는 각각 무엇이 들어가나?
 
-### 2. 쿼리에 `category` 하나만 보내면 (예측)
+2. 쿼리에 `category` 하나만 보내면 (예측)
 
 ```java
 // 질문용 발췌
@@ -31,23 +31,23 @@ public ResponseEntity<List<ProductResponse>> searchProducts(
 
 - `GET /api/v1/products?category=electronics` 를 보내면 네 매개변수의 값은 각각 무엇인가?
 
-### 3. 같은 메서드에 `category` 없이 요청하면 (예측)
+3. 같은 메서드에 `category` 없이 요청하면 (예측)
 
 - 2번의 `searchProducts` 에 `GET /api/v1/products?minPrice=1000` 을 보내면 메서드 본문까지 갈 수 있나?
 
-### 4. 경로 변수 이름을 괄호 안에 적어야 하는 때가 있는 까닭 (왜)
+4. 경로 변수 이름을 괄호 안에 적어야 하는 때가 있는 까닭 (왜)
 
 - `@PathVariable Long userId` 는 이름을 생략하는데, `@PathVariable("orderId") Long id` 는 왜 이름을 적었나?
 
-### 5. GET 요청에 `@RequestBody` 를 쓰지 않는 까닭 (왜)
+5. GET 요청에 `@RequestBody` 를 쓰지 않는 까닭 (왜)
 
 - 검색 조건을 GET 으로 받을 때 왜 `@RequestBody` 대신 다른 어노테이션을 쓰나?
 
-### 6. 쿠키가 하나도 없는 요청 (경계)
+6. 쿠키가 하나도 없는 요청 (경계)
 
 - `@CookieValue(value = "theme", defaultValue = "light")` 와 `@CookieValue(value = "sessionId", required = false)` 는 쿠키가 없을 때 어떻게 다르게 채워지나?
 
-### 7. 쿼리 일부만 보낸 `@ModelAttribute` (예측)
+7. 쿼리 일부만 보낸 `@ModelAttribute` (예측)
 
 ```java
 // 질문용 발췌 — MemberSearchCondition 에는 name, age(Integer), city 필드와 getter/setter 가 있다
@@ -58,11 +58,11 @@ public ResponseEntity<List<MemberResponse>> searchMembers(
 
 - `GET /api/v1/members?name=Kim&age=25` 를 보내면 `condition` 의 세 필드는 각각 무엇인가?
 
-### 8. 쿼리 파라미터를 받는 세 가지 꼴 (연결)
+8. 쿼리 파라미터를 받는 세 가지 꼴 (연결)
 
 - 같은 쿼리 문자열을 `@RequestParam` 낱개 · `@RequestParam List`/`Map` · `@ModelAttribute` 객체로 받는 방법은 각각 어떤 상황에 맞나?
 
-### 9. 헤더 · 쿠키 바인딩과 쿼리 바인딩의 닮은 점 (연결)
+9. 헤더 · 쿠키 바인딩과 쿼리 바인딩의 닮은 점 (연결)
 
 - `@RequestHeader` 와 `@CookieValue` 의 속성 쓰임새는 `@RequestParam` 의 어떤 속성과 같은 구조인가?
 

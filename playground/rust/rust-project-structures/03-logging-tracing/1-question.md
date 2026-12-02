@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 요청 하나를 처리하는 동안 찍히는 줄의 차례 (예측)
+1. 요청 하나를 처리하는 동안 찍히는 줄의 차례 (예측)
 
 ```rust
 // 질문용 발췌 — logger 의 min_level 은 Debug
@@ -24,7 +24,7 @@ fn handle_request(logger: &SimpleLogger, method: &str, path: &str) {
 - `handle_request(&logger, "GET", "/users")` 한 번이 찍는 네 줄은 어떤 차례인가?
 - 두 `SPAN` 줄의 `elapsed` 가운데 어느 쪽이 크거나 같은가?
 
-### 2. `min_level` 을 `Warn` 으로 둔 로거 (예측)
+2. `min_level` 을 `Warn` 으로 둔 로거 (예측)
 
 ```rust
 // 질문용 발췌 — ev(레벨, 메시지) 는 target 과 fields 를 아무렇게나 채운 LogEvent 를 만든다
@@ -36,7 +36,7 @@ logger.log(&ev(Level::Debug, "c"));
 
 - 세 이벤트 가운데 화면에 찍히는 것은 어느 것인가?
 
-### 3. `let _` 로 받은 Span (예측)
+3. `let _` 로 받은 Span (예측)
 
 ```rust
 // 질문용 발췌
@@ -49,31 +49,31 @@ fn work() {
 - `work()` 를 부르면 `SPAN [work]` 줄과 `작업 중` 줄 가운데 무엇이 먼저 찍히나?
 - `let _` 를 `let _guard` 로 바꾸면 차례는 어떻게 되나?
 
-### 4. DB 조회 Span 을 `drop` 으로 직접 닫는 까닭 (왜)
+4. DB 조회 Span 을 `drop` 으로 직접 닫는 까닭 (왜)
 
 - `handle_request` 는 왜 `_db_span` 을 함수 끝까지 두지 않고 `drop(_db_span)` 으로 그 자리에서 버리나?
 
-### 5. 값을 메시지가 아니라 필드에 두는 까닭 (왜)
+5. 값을 메시지가 아니라 필드에 두는 까닭 (왜)
 
 - `"요청 처리 완료 500"` 처럼 한 문장으로 쓰지 않고 `status=500` 을 필드로 따로 두는 것이 왜 좋은가?
 
-### 6. `Level` 의 변형 차례를 뒤집으면 (경계)
+6. `Level` 의 변형 차례를 뒤집으면 (경계)
 
 - `Level` 을 `Error, Warn, Info, Debug, Trace` 차례로 다시 선언하고 판별값도 0 부터 매기면, `min_level` 이 `Debug` 인 로거는 무엇을 찍고 무엇을 버리게 되나?
 
-### 7. 걸린 시간을 어디까지 맞힐 수 있나 (경계)
+7. 걸린 시간을 어디까지 맞힐 수 있나 (경계)
 
 - `db_query` 의 `elapsed` 값에 대해 코드만 읽고 말할 수 있는 것은 어디까지인가?
 
-### 8. 손으로 만든 `Span` 과 `#[instrument]` (연결)
+8. 손으로 만든 `Span` 과 `#[instrument]` (연결)
 
 - 이 예제의 `Span` 구조체와 `Drop` 구현이 하는 일을 `tracing` 크레이트에서는 무엇이 대신하나?
 
-### 9. `RUST_LOG` 경로와 모듈 구조 (연결)
+9. `RUST_LOG` 경로와 모듈 구조 (연결)
 
 - `RUST_LOG=info,myapp=debug` 같은 설정이 Rust 의 `mod` 구조와 맞물리는 까닭은 무엇인가?
 
-### 10. raw 문자열 속 `{{` (예측)
+10. raw 문자열 속 `{{` (예측)
 
 - `main` 마지막 `println!(r#"…"#)` 안의 `{{ version = "0.3", features = ["env-filter"] }}` 는 화면에 어떤 괄호로 찍히나?
 

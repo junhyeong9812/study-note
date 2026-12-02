@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 결제가 성공하는 Mock 으로 주문하면 (예측)
+1. 결제가 성공하는 Mock 으로 주문하면 (예측)
 
 ```python
 # 질문용 발췌
@@ -19,7 +19,7 @@ print(f"  charge 호출: {mock_payment.charge.call_args}")
 
 - 두 `print` 는 각각 무엇을 찍는가?
 
-### 2. 결제가 거절되는 Mock 으로 주문하면 (예측)
+2. 결제가 거절되는 Mock 으로 주문하면 (예측)
 
 ```python
 # 질문용 발췌
@@ -31,7 +31,7 @@ print(f"  결과: {result}")
 
 - 이 `print` 는 무엇을 찍는가?
 
-### 3. 사용자 이름만 바꿔 Factory 를 부르면 (예측)
+3. 사용자 이름만 바꿔 Factory 를 부르면 (예측)
 
 ```python
 # 질문용 발췌
@@ -46,27 +46,27 @@ admin = UserFactory(username='admin')
 
 - `admin.email` 은 무엇인가?
 
-### 4. `test_out_of_stock` 다음에 도는 테스트의 상품 (예측)
+4. `test_out_of_stock` 다음에 도는 테스트의 상품 (예측)
 - `ProductTestCase` 에서 `test_out_of_stock` 이 `stock = 0` 으로 저장한 직후 `test_product_creation` 이 돈다면, 그 테스트가 보는 `self.product.stock` 은 얼마인가?
 
-### 5. `TestCase` 에서 `tearDown` 이 보통 비어 있는 까닭 (왜)
+5. `TestCase` 에서 `tearDown` 이 보통 비어 있는 까닭 (왜)
 - 테스트가 만든 사용자 · 상품을 지우는 코드가 없는데도 다음 테스트에 남지 않는 까닭은 무엇인가?
 
-### 6. `OrderService` 가 결제 서비스를 생성자로 받는 까닭 (왜)
+6. `OrderService` 가 결제 서비스를 생성자로 받는 까닭 (왜)
 - `OrderService` 가 `__init__` 안에서 `PaymentService()` 를 직접 만들었다면 테스트에서 무엇이 어려워지는가?
 
-### 7. `spec=PaymentService` 가 막아 주는 범위 (경계)
+7. `spec=PaymentService` 가 막아 주는 범위 (경계)
 - `mock_payment.chrage(...)` 처럼 이름을 잘못 쓰면 어떻게 되는가?
 - `charge` 를 인자 개수가 틀리게 부르는 것도 `spec` 만으로 막히는가?
 
-### 8. 가격 경계값 parametrize 표 (경계)
+8. 가격 경계값 parametrize 표 (경계)
 - 4행짜리 parametrize 표를 붙인 `test_product_price_validation` 은 몇 번의 테스트로 도는가?
 - 유효한 가격 행의 기대값 `200` 은 같은 원본의 다른 생성 테스트와 비교해 어디서 어긋나는가?
 
-### 9. fixture 가 fixture 를 요구하는 사슬 (연결)
+9. fixture 가 fixture 를 요구하는 사슬 (연결)
 - `test_product_list(auth_client, products)` 가 로그인된 클라이언트를 받기까지 pytest 는 어떤 fixture 들을 어떤 관계로 준비하는가?
 
-### 10. `Client` 와 `MagicMock` 이 대신하는 것 (연결)
+10. `Client` 와 `MagicMock` 이 대신하는 것 (연결)
 - `Client` 가 흉내 내는 것과 `MagicMock` 이 바꿔 끼우는 것은 각각 무엇이며, 둘이 바깥 세계를 차단하는 방식은 어떻게 다른가?
 
 ## 실습

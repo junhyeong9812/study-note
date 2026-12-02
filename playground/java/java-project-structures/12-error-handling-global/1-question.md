@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 이름과 이메일이 둘 다 잘못된 가입 (예측)
+1. 이름과 이메일이 둘 다 잘못된 가입 (예측)
 
 ```java
 // 질문용 발췌
@@ -15,7 +15,7 @@ controller.register("", "invalid-email");
 - 이 호출 뒤 `"  응답: "` 으로 시작하는 줄은 어떤 꼴인가?
 - `details` 안에서 `name` 과 `email` 은 어느 차례로 나오나?
 
-### 2. 핸들러에 `SystemException` 을 직접 넘기면 (예측)
+2. 핸들러에 `SystemException` 을 직접 넘기면 (예측)
 
 ```java
 // 질문용 발췌
@@ -27,7 +27,7 @@ System.out.println(r);
 - 찍히는 문자열의 `message` 자리에는 무엇이 들어가나?
 - 그 결과는 「500 에서는 내부 메시지를 노출하지 않는다」는 원칙에 맞나?
 
-### 3. `riskyOperation` 을 부르면 (예측)
+3. `riskyOperation` 을 부르면 (예측)
 
 ```java
 // 질문용 발췌
@@ -37,27 +37,27 @@ controller.riskyOperation();
 - `System.err` 쪽과 `System.out` 쪽에는 각각 무엇이 찍히나?
 - 람다 안의 `System.out.println` 은 무언가를 찍나?
 
-### 4. `kim@test.com` 으로 두 번째 가입 (예측)
+4. `kim@test.com` 으로 두 번째 가입 (예측)
 
 - 정상 등록 뒤 `register("이영희", "kim@test.com")` 을 부르면 응답의 `code` · `status` · `message` 는 무엇인가?
 
-### 5. `handle` 이 `ValidationException` 을 `BaseException` 보다 먼저 검사하는 까닭 (왜)
+5. `handle` 이 `ValidationException` 을 `BaseException` 보다 먼저 검사하는 까닭 (왜)
 
 - 두 `instanceof` 검사의 순서를 바꾸면 무엇을 잃나?
 
-### 6. `BaseException` 이 `RuntimeException` 을 잇는 까닭 (왜)
+6. `BaseException` 이 `RuntimeException` 을 잇는 까닭 (왜)
 
 - 이 계층이 체크 예외였다면 서비스 메서드와 컨트롤러의 람다에서 무엇이 걸리나?
 
-### 7. `safeExecute` 의 그물이 닿지 않는 곳 (경계)
+7. `safeExecute` 의 그물이 닿지 않는 곳 (경계)
 
 - `catch (Exception e)` 로 잡히지 않아 표준 응답으로 바뀌지 않는 던짐은 어떤 갈래인가?
 
-### 8. 역할이 `USER` 인 요청에 401 (경계)
+8. 역할이 `USER` 인 요청에 401 (경계)
 
 - 권한이 모자란 요청에 401 을 주는 것은 HTTP 의 흔한 관례와 맞나?
 
-### 9. Spring 으로 옮기면 (연결)
+9. Spring 으로 옮기면 (연결)
 
 - 이 예제의 `GlobalExceptionHandler` · `handle` 안의 분기 · `safeExecute` 는 Spring 에서 각각 무엇이 맡나?
 

@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 없는 id 로 두 찾기 메서드를 부르면 (예측)
+1. 없는 id 로 두 찾기 메서드를 부르면 (예측)
 
 ```python
 # 질문용 발췌 — 페이지에 id="ghost" 인 요소는 없다
@@ -19,7 +19,7 @@ print('여기까지 오나?')
 - 첫 번째 `print` 는 무엇을 찍는가?
 - 마지막 `print` 까지 실행이 닿는가?
 
-### 2. 무한 스크롤 수집을 max_items=5 로 돌리면 (예측)
+2. 무한 스크롤 수집을 max_items=5 로 돌리면 (예측)
 
 ```python
 # 질문용 발췌 — 가정한 페이지:
@@ -32,36 +32,36 @@ print(len(result))
 - `while` 반복은 몇 바퀴 돌고, `len(result)` 는 몇인가?
 - `result` 의 차례는 A, B, C … 순서라고 믿어도 되는가?
 
-### 3. return 없는 execute_script (예측)
+3. return 없는 execute_script (예측)
 
 - `total = driver.execute_script('document.querySelectorAll(".item").length')` 처럼 `return` 을 빠뜨리면 `total` 에는 무엇이 들어가는가?
 
-### 4. 명시적 대기를 암시적 대기보다 선호하는 까닭 (왜)
+4. 명시적 대기를 암시적 대기보다 선호하는 까닭 (왜)
 
 - 동적 페이지에서 `WebDriverWait` + `EC` 가 `implicitly_wait` 이나 `time.sleep` 보다 나은 까닭은 무엇인가?
 
-### 5. 숨김 상태의 버튼과 세 가지 대기 조건 (경계)
+5. 숨김 상태의 버튼과 세 가지 대기 조건 (경계)
 
 - DOM 에는 있지만 화면에 숨겨진 버튼에 대해 `presence_of_element_located` · `visibility_of_element_located` · `element_to_be_clickable` 중 어느 것이 참이 되는가?
 
-### 6. 헤드리스에서 창 크기를 적어 주는 까닭 (왜)
+6. 헤드리스에서 창 크기를 적어 주는 까닭 (왜)
 
 - 헤드리스 모드에 `--window-size` 를 명시하지 않으면 무엇이 어긋날 수 있는가?
 
-### 7. iframe 안의 요소와 새 탭의 요소 (경계)
+7. iframe 안의 요소와 새 탭의 요소 (경계)
 
 - iframe 안의 요소를 `switch_to.frame` 없이 찾으면 어떻게 되며, 다 쓴 뒤에는 무엇을 불러야 하는가?
 - `window.open` 으로 새 탭을 연 직후의 `find_element` 는 어느 탭을 뒤지는가?
 
-### 8. 커스텀 대기 조건과 클로저 (연결)
+8. 커스텀 대기 조건과 클로저 (연결)
 
 - `element_has_class` 가 함수를 반환하는 꼴(클로저)이어야 하는 까닭은 `wait.until` 의 어떤 약속 때문인가?
 
-### 9. perform 을 빠뜨린 ActionChains (예측)
+9. perform 을 빠뜨린 ActionChains (예측)
 
 - `action.move_to_element(menu)` 까지만 쓰고 `perform()` 을 부르지 않으면 드롭다운 메뉴는 열리는가?
 
-### 10. 텍스트로 중복을 없애는 수집의 빈틈 (경계)
+10. 텍스트로 중복을 없애는 수집의 빈틈 (경계)
 
 - `scroll_and_collect` 에서 서로 다른 두 항목의 텍스트가 똑같으면 결과에 어떻게 남는가?
 

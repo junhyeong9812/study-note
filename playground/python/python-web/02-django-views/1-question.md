@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 비공개 글 번호로 상세 주소를 열면 (예측)
+1. 비공개 글 번호로 상세 주소를 열면 (예측)
 
 ```python
 # 질문용 발췌 — pk=7 인 글은 있지만 status 가 'PB' 가 아니다
@@ -19,7 +19,7 @@ def post_detail(request, pk):
 - `/posts/7/` 을 열면 사용자는 어떤 응답을 받는가?
 - 그 글의 `view_count` 는 바뀌는가?
 
-### 2. 제목을 비우고 작성 폼을 보내면 (예측)
+2. 제목을 비우고 작성 폼을 보내면 (예측)
 
 ```python
 # 질문용 발췌 — 로그인한 사용자가 POST 를 보냈고 form.is_valid() 가 False 다
@@ -37,10 +37,10 @@ def post_create(request):
 - 이 요청은 어느 `return` 에 닿는가?
 - 사용자 화면에는 무엇이 보이는가?
 
-### 3. `context_object_name` 을 지운 `ListView` (예측)
+3. `context_object_name` 을 지운 `ListView` (예측)
 - `PostListView` 에서 `context_object_name = 'posts'` 줄을 지우면, 템플릿은 글 목록을 어떤 이름으로 꺼내야 하는가?
 
-### 4. 로그인하지 않고 `PUT` 을 보내면 (예측)
+4. 로그인하지 않고 `PUT` 을 보내면 (예측)
 
 ```python
 # 질문용 발췌
@@ -52,23 +52,23 @@ def post_create(request):
 
 - 로그인하지 않은 사용자가 이 뷰에 `PUT` 요청을 보내면, 두 데코레이터 중 어느 쪽의 거절을 먼저 받는가?
 
-### 5. 저장 성공 뒤 `render` 가 아니라 `redirect` 를 하는 까닭 (왜)
+5. 저장 성공 뒤 `render` 가 아니라 `redirect` 를 하는 까닭 (왜)
 - `post_create` 가 저장에 성공했을 때 상세 페이지를 바로 그리지 않고 리다이렉트하는 까닭은 무엇인가?
 
-### 6. `success_url` 에 `reverse_lazy` 를 쓰는 까닭 (왜)
+6. `success_url` 에 `reverse_lazy` 를 쓰는 까닭 (왜)
 - `PostDeleteView` 의 `success_url` 을 `reverse_lazy('post-list')` 로 쓰는 까닭은 무엇인가?
 
-### 7. 남의 글 수정 주소를 직접 치면 (경계)
+7. 남의 글 수정 주소를 직접 치면 (경계)
 - 로그인한 사용자 A 가 사용자 B 의 글 번호로 `/posts/<번호>/edit/` 를 열면 `PostUpdateView` 는 어디서 이 요청을 막는가?
 
-### 8. `/posts/create/` 와 `/posts/abc/` (경계)
+8. `/posts/create/` 와 `/posts/abc/` (경계)
 - `posts/<int:pk>/` 패턴이 `posts/create/` 보다 먼저 적혀 있는데도 `/posts/create/` 가 작성 화면으로 가는 까닭은 무엇인가?
 - `/posts/abc/` 는 어느 패턴에 걸리는가?
 
-### 9. 인증을 붙이는 두 길 (연결)
+9. 인증을 붙이는 두 길 (연결)
 - FBV 의 `@login_required` 와 CBV 의 `LoginRequiredMixin` 은 같은 일을 각각 어떤 파이썬 문법으로 하는가?
 
-### 10. 목록 뷰의 `select_related` (연결)
+10. 목록 뷰의 `select_related` (연결)
 - `post_list` 에서 `select_related('author', 'category')` 를 빼고 템플릿이 글마다 작성자 이름을 찍으면 질의 수는 어떻게 되는가?
 
 ## 실습

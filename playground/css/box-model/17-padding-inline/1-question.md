@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 값 두 개를 준 가로 쓰기 박스 (예측)
+1. 값 두 개를 준 가로 쓰기 박스 (예측)
 
 ```css
 /* 질문용 발췌 */
@@ -14,7 +14,7 @@
 
 - 왼쪽과 오른쪽 안쪽 여백은 각각 몇 px 인가?
 
-### 2. 세로 쓰기 박스에 준 `padding-inline` (예측)
+2. 세로 쓰기 박스에 준 `padding-inline` (예측)
 
 ```css
 /* 질문용 발췌 */
@@ -23,27 +23,27 @@
 
 - 20px 여백은 박스의 어느 두 면에 붙는가?
 
-### 3. `padding-left` 와 `padding-right` 대신 쓰는 까닭 (왜)
+3. `padding-left` 와 `padding-right` 대신 쓰는 까닭 (왜)
 
 - 결과가 같아 보이는 가로 쓰기에서도 `padding-inline` 을 쓰면 무엇을 얻는가?
 
-### 4. 값을 넣을 수 있는 범위 (경계)
+4. 값을 넣을 수 있는 범위 (경계)
 
 - `padding-inline: -10px` 나 값 세 개짜리 선언은 어떻게 처리되는가?
 
-### 5. 퍼센트 값의 기준 (경계)
+5. 퍼센트 값의 기준 (경계)
 
 - `padding-inline: 10%` 의 10% 는 무엇의 10% 인가?
 
-### 6. 원본 예제가 `display: inline-block` 을 쓰는 까닭 (왜)
+6. 원본 예제가 `display: inline-block` 을 쓰는 까닭 (왜)
 
 - 이 줄을 빼고 기본 블록 `div` 로 두면 패딩을 확인하기가 왜 어려워지는가?
 
-### 7. `padding-block` 과의 관계 (연결)
+7. `padding-block` 과의 관계 (연결)
 
 - 가로 쓰기에서 `padding-inline` 과 `padding-block` 은 각각 어느 면을 맡고, 둘을 합치면 무엇이 되는가?
 
-### 8. 부모에 준 `padding-inline` 과 자식 (연결)
+8. 부모에 준 `padding-inline` 과 자식 (연결)
 
 - 부모에 `padding-inline: 40px` 를 주면 그 안의 자식 박스도 같은 패딩을 갖게 되는가?
 

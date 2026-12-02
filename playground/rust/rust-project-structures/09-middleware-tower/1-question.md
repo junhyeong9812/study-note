@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 인증 헤더 없이 `POST /users` 를 보내면 (예측)
+1. 인증 헤더 없이 `POST /users` 를 보내면 (예측)
 
 ```rust
 // 질문용 발췌
@@ -20,7 +20,7 @@ println!("  응답: {} {}\n", resp.status, resp.body);
 
 - `[CORS]` · `[AUTH]` · `[LOG]` 가운데 어느 줄이 찍히고, 응답 줄에는 무엇이 찍히는가?
 
-### 2. 토큰 `valid-token-123` 의 인증 성공 줄 (예측)
+2. 토큰 `valid-token-123` 의 인증 성공 줄 (예측)
 
 ```rust
 // 질문용 발췌 — auth 는 "Bearer valid-token-123"
@@ -29,27 +29,27 @@ println!("  [AUTH] 인증 성공: {}", &auth[7..17.min(auth.len())]);
 
 - `인증 성공:` 뒤에 찍히는 글자는 무엇인가?
 
-### 3. `Bearer token` 을 붙여 `GET /unknown` 을 보내면 (예측)
+3. `Bearer token` 을 붙여 `GET /unknown` 을 보내면 (예측)
 
 - 문항 1 과 같은 스택에 `Authorization: Bearer token` 만 붙이고 `Origin` 헤더 없이 `GET /unknown` 을 보내면, 어떤 줄이 어떤 차례로 찍히는가?
 
-### 4. 로깅 미들웨어가 `method` 와 `path` 를 먼저 복사하는 까닭 (왜)
+4. 로깅 미들웨어가 `method` 와 `path` 를 먼저 복사하는 까닭 (왜)
 
 - `LoggingMiddleware` 는 왜 `inner.call(req)` 를 부르기 전에 `req.method.clone()` 과 `req.path.clone()` 을 해 두는가?
 
-### 5. 미들웨어도 `Service` 를 구현하게 만든 까닭 (왜)
+5. 미들웨어도 `Service` 를 구현하게 만든 까닭 (왜)
 
 - 미들웨어 구조체가 스스로 `Service` 트레이트를 구현하지 않으면 스택 조립의 어디가 막히는가?
 
-### 6. 허용 목록에 없는 출처가 오면 (경계)
+6. 허용 목록에 없는 출처가 오면 (경계)
 
 - `CorsMiddleware::new(auth, vec!["http://a.com"])` 로 만든 스택에 `Origin: http://b.com` 인 요청이 오면, 그 요청은 핸들러까지 가는가?
 
-### 7. 토큰 자르기가 깨지는 입력 (경계)
+7. 토큰 자르기가 깨지는 입력 (경계)
 
 - `&auth[7..17.min(auth.len())]` 가 프로그램을 패닉시키는 `Authorization` 값은 어떤 꼴인가?
 
-### 8. 로깅을 인증 바깥으로 옮기면 (예측)
+8. 로깅을 인증 바깥으로 옮기면 (예측)
 
 ```rust
 // 질문용 발췌 — 조립 차례만 바꿨다
@@ -63,11 +63,11 @@ let resp = app.call(Request::new("POST", "/users"));
 
 - 이번에는 어떤 줄들이 어떤 차례로 찍히는가?
 
-### 9. 손 조립 차례와 `ServiceBuilder` 차례 (연결)
+9. 손 조립 차례와 `ServiceBuilder` 차례 (연결)
 
 - 이 예제의 손 조립에서 가장 바깥 층은 몇 번째 줄에 쓰고, `ServiceBuilder` 에서 가장 바깥 층은 몇 번째 `.layer` 에 쓰는가?
 
-### 10. 이 감싸기 구조와 프로젝트의 모듈 나누기 (연결)
+10. 이 감싸기 구조와 프로젝트의 모듈 나누기 (연결)
 
 - 미들웨어를 `inner` 로 감싸 기능을 덧붙이는 이 구조는 어떤 설계 패턴이라 부르는가?
 - 미들웨어가 셋으로 늘었을 때 실무 Rust 프로젝트에서는 파일과 모듈을 어떻게 나누는가?

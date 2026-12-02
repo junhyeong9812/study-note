@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. Apply 다음에 Update 를 누르면 (예측)
+1. Apply 다음에 Update 를 누르면 (예측)
 
 ```javascript
 // 질문용 발췌
@@ -23,7 +23,7 @@ function updateSheet() {
 - 마지막에 `.item` 에 걸린 규칙에는 `background: #8b5cf6` 가 남아 있는가?
 - `.item` 은 둥근 원인가, 모서리가 둥근 사각형인가?
 
-### 2. Apply 를 두 번 누른 뒤 Remove 를 누르면 (예측)
+2. Apply 를 두 번 누른 뒤 Remove 를 누르면 (예측)
 
 ```javascript
 // 질문용 발췌
@@ -35,28 +35,28 @@ document.adoptedStyleSheets =
 
 - 마지막 줄 뒤에 `document.adoptedStyleSheets` 안에 `sheet` 가 몇 개 남는가?
 
-### 3. Apply 를 누르기 전에 Update 부터 누르면 (예측)
+3. Apply 를 누르기 전에 Update 부터 누르면 (예측)
 
 - Update 만 누른 직후 `.item` 의 겉모습은 바뀌는가?
 - 이어서 Apply 를 누르면 Update 에서 넣은 규칙과 Apply 의 규칙 중 어느 것이 적용되는가?
 
-### 4. `updateSheet` 에는 할당이 없는데도 화면이 바뀌는 까닭 (왜)
+4. `updateSheet` 에는 할당이 없는데도 화면이 바뀌는 까닭 (왜)
 
 - `adoptedStyleSheets` 를 다시 할당하지 않았는데 새 규칙이 반영되는 까닭은 무엇인가?
 
-### 5. 채택할 때 기존 배열을 펼쳐 넣는 까닭 (왜)
+5. 채택할 때 기존 배열을 펼쳐 넣는 까닭 (왜)
 
 - `document.adoptedStyleSheets = [sheet]` 대신 `[...document.adoptedStyleSheets, sheet]` 로 쓰는 까닭은 무엇인가?
 
-### 6. `replace()` 를 부른 바로 다음 줄 (경계)
+6. `replace()` 를 부른 바로 다음 줄 (경계)
 
 - `sheet.replace(css)` 를 부르고 `await` 없이 다음 줄에서 새 규칙이 이미 들어갔다고 기대해도 되는가?
 
-### 7. Remove 다음에 다시 Apply (경계)
+7. Remove 다음에 다시 Apply (경계)
 
 - Remove 를 누른 뒤에도 `sheet` 객체를 다시 쓸 수 있는가, 그리고 그때 어떤 규칙이 적용되는가?
 
-### 8. 여러 Shadow DOM 컴포넌트와 한 시트 (연결)
+8. 여러 Shadow DOM 컴포넌트와 한 시트 (연결)
 
 - 컴포넌트 열 개가 같은 스타일을 쓸 때, 컴포넌트마다 `<style>` 을 넣는 대신 시트 하나를 채택하면 무엇이 달라지는가?
 

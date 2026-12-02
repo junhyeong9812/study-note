@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 여섯 개 동물 레이블을 `LabelEncoder` 로 (예측)
+1. 여섯 개 동물 레이블을 `LabelEncoder` 로 (예측)
 
 ```python
 # 질문용 발췌
@@ -16,7 +16,7 @@ encoded = le.fit_transform(['cat', 'dog', 'cat', 'bird', 'dog', 'bird'])
 - `encoded` 는 어떤 정수 배열인가?
 - `le.classes_` 에는 범주가 어떤 순서로 들어 있나?
 
-### 2. 학습 때 없던 `'yellow'` 를 넣으면 (예측)
+2. 학습 때 없던 `'yellow'` 를 넣으면 (예측)
 
 ```python
 # 질문용 발췌
@@ -28,7 +28,7 @@ result = ohe_safe.transform([['red'], ['yellow']])
 
 - `result` 의 두 행은 각각 어떤 벡터인가?
 
-### 3. 삼중 따옴표 문자열 속의 `\n` (예측)
+3. 삼중 따옴표 문자열 속의 `\n` (예측)
 
 ```python
 # 질문용 발췌
@@ -39,27 +39,27 @@ print(f"변환 전:\n{data}")
 
 - 가운데 코드 줄은 화면에 어떤 모양으로 찍히나?
 
-### 4. `fit` 을 학습 데이터에만 하는 까닭 (왜)
+4. `fit` 을 학습 데이터에만 하는 까닭 (왜)
 
 - 테스트 데이터에 `fit_transform` 을 부르면 무엇이 잘못되나?
 
-### 5. 순서 없는 범주에 `OneHotEncoder` 를 권하는 까닭 (왜)
+5. 순서 없는 범주에 `OneHotEncoder` 를 권하는 까닭 (왜)
 
 - `LabelEncoder` 의 정수를 그대로 특성으로 쓰면 모델이 무엇을 잘못 배울 수 있나?
 
-### 6. 이상치가 섞인 열의 스케일링 (경계)
+6. 이상치가 섞인 열의 스케일링 (경계)
 
 - `[1, 2, 3, 100]` 같은 열에서 `StandardScaler` 가 흔들리고 `RobustScaler` 가 덜 흔들리는 것은 각각 어떤 통계를 쓰기 때문인가?
 
-### 7. `ColumnTransformer` 에 적지 않은 열 (경계)
+7. `ColumnTransformer` 에 적지 않은 열 (경계)
 
 - `remainder='drop'` 일 때와 `'passthrough'` 일 때 목록에 없는 열은 각각 어떻게 되나?
 
-### 8. `Pipeline` 의 `fit` 과 `predict` 가 각 단계에서 하는 일 (연결)
+8. `Pipeline` 의 `fit` 과 `predict` 가 각 단계에서 하는 일 (연결)
 
 - `pipe.fit` 과 `pipe.predict` 는 스케일러 단계와 모델 단계에서 각각 어떤 메서드를 부르나?
 
-### 9. 교차 검증에 전체 `X` 를 넘겨도 되는 까닭 (연결)
+9. 교차 검증에 전체 `X` 를 넘겨도 되는 까닭 (연결)
 
 - `cross_val_score(pipe, X, y, cv=5)` 가 스케일러를 품고 있어도 누수가 생기지 않는 것은 어째서인가?
 

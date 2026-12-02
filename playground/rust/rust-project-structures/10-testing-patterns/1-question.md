@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 이름 필터를 준 `cargo test` (예측)
+1. 이름 필터를 준 `cargo test` (예측)
 
 ```text
 // 질문용 발췌 — tests 모듈 안 테스트 이름
@@ -22,7 +22,7 @@ test_multiply_by_one_is_identity
 
 - `cargo test test_money_add` 를 돌리면 위 목록에서 어느 테스트가 실행되는가?
 
-### 2. `main` 의 덧셈 두 줄 (예측)
+2. `main` 의 덧셈 두 줄 (예측)
 
 ```rust
 // 질문용 발췌
@@ -35,7 +35,7 @@ println!("다른 통화: {:?}", a.add(&c));
 
 - 두 `println!` 은 각각 어떤 줄을 찍는가?
 
-### 3. `expected` 가 붙은 패닉 테스트의 판정 (예측)
+3. `expected` 가 붙은 패닉 테스트의 판정 (예측)
 
 ```rust
 // 질문용 발췌
@@ -51,28 +51,28 @@ fn test_add_panics_on_different_currency() {
 - 이 테스트는 통과하는가, 실패하는가?
 - 두 통화를 모두 `"KRW"` 로 바꾸면 판정은 어떻게 되는가?
 
-### 4. 테스트 모듈을 `#[cfg(test)]` 로 감싸는 까닭 (왜)
+4. 테스트 모듈을 `#[cfg(test)]` 로 감싸는 까닭 (왜)
 
 - 테스트 모듈에 `#[cfg(test)]` 를 붙이면 배포 빌드에서 무엇이 달라지는가?
 - 예제의 `main` 이 `MockPriceRepo` 를 쓰지 않고 `TestRepo` 를 따로 만든 까닭은 무엇인가?
 
-### 5. `Money` 가 `Debug` · `PartialEq` · `Clone` 을 derive 한 까닭 (왜)
+5. `Money` 가 `Debug` · `PartialEq` · `Clone` 을 derive 한 까닭 (왜)
 
 - 세 derive 는 이 예제에서 각각 어떤 호출 때문에 필요한가?
 
-### 6. `PriceService` 를 제네릭 `R: PriceRepository` 로 만든 까닭 (왜)
+6. `PriceService` 를 제네릭 `R: PriceRepository` 로 만든 까닭 (왜)
 
 - 이 구조가 없으면 `calculate_total` 을 테스트할 때 무엇이 곤란한가?
 
-### 7. 통합 테스트가 닿는 범위 (경계)
+7. 통합 테스트가 닿는 범위 (경계)
 
 - `tests/integration.rs` 에서 이 예제의 `Money::new` 를 부를 수 있는가?
 
-### 8. 수동 프로퍼티 테스트가 잡지 못하는 것 (경계)
+8. 수동 프로퍼티 테스트가 잡지 못하는 것 (경계)
 
 - `test_add_is_commutative` 와 `test_multiply_by_one_is_identity` 가 `proptest` 로 쓴 테스트보다 놓치는 것은 무엇인가?
 
-### 9. 손으로 쓴 Mock 과 `#[automock]` (연결)
+9. 손으로 쓴 Mock 과 `#[automock]` (연결)
 
 - `mockall` 의 `#[automock]` 은 예제의 어느 부분을 대신해 주며, 그래도 남는 설계 조건은 무엇인가?
 

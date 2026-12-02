@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. `pytest.param` 으로 표시한 네 케이스 (예측)
+1. `pytest.param` 으로 표시한 네 케이스 (예측)
 
 ```python
 # 질문용 발췌
@@ -22,7 +22,7 @@ def test_with_param_markers(val, expected):
 - 네 케이스는 각각 어떤 판정(통과 · 건너뜀 · XFAIL · XPASS · 실패)을 받는가?
 - 이 함수 때문에 전체 테스트 실행이 실패로 끝나는가?
 
-### 2. 조건부 xfail 이 붙은 `assert True` (예측)
+2. 조건부 xfail 이 붙은 `assert True` (예측)
 
 ```python
 # 질문용 발췌
@@ -37,7 +37,7 @@ def test_platform_specific():
 - macOS 에서 돌리면 어떤 판정을 받는가?
 - Linux 에서 돌리면 어떤 판정을 받는가?
 
-### 3. 마커 조합과 `-m` 식 (예측)
+3. 마커 조합과 `-m` 식 (예측)
 
 ```python
 # 질문용 발췌
@@ -58,28 +58,28 @@ def test_plain(): assert True
 - `pytest -m "not slow"` 은 어느 테스트를 고르는가?
 - `pytest -m "slow or integration"` 은 몇 개를 고르는가?
 
-### 4. `xfail` 에 `strict=True` 를 붙이는 까닭 (왜)
+4. `xfail` 에 `strict=True` 를 붙이는 까닭 (왜)
 
 - 알려진 버그의 테스트에 `strict=True` 를 붙이면 왜 「버그가 고쳐졌다」를 자동으로 알 수 있는가?
 
-### 5. 커스텀 마커를 등록해야 하는 까닭 (왜)
+5. 커스텀 마커를 등록해야 하는 까닭 (왜)
 
 - `slow` 같은 커스텀 마커를 pyproject.toml 이나 conftest.py 에 등록하지 않으면 무엇이 문제인가?
 
-### 6. `skipif` 와 `pytest.skip()` 의 갈림 (경계)
+6. `skipif` 와 `pytest.skip()` 의 갈림 (경계)
 
 - `pytest.skip()` 을 부른 뒤의 줄은 실행되는가?
 - `skipif` 로는 판단할 수 없고 `pytest.skip()` 으로만 판단할 수 있는 조건은 어떤 것인가?
 
-### 7. `importorskip` 이 건너뛰는 경우 (경계)
+7. `importorskip` 이 건너뛰는 경우 (경계)
 
 - `pytest.importorskip("numpy", minversion="1.20")` 은 numpy 가 없을 때, 1.19 일 때, 1.20 이상일 때 각각 어떻게 동작하는가?
 
-### 8. 마커로 짜는 CI 전략 (연결)
+8. 마커로 짜는 CI 전략 (연결)
 
 - CI 와 야간 빌드에서 `-m` 을 어떻게 다르게 쓰면 빠른 피드백과 전체 검증을 둘 다 얻는가?
 
-### 9. 파일을 `python` 으로 직접 실행하면 (예측)
+9. 파일을 `python` 으로 직접 실행하면 (예측)
 
 - `python pytest-markers.py` 로 원본 파일을 실행하면 테스트 함수 중 몇 개가 불리고, 화면에는 무엇이 찍히는가?
 

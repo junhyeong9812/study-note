@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 문자열 속 `\\n` 이 찍히는 모습 (예측)
+1. 문자열 속 `\\n` 이 찍히는 모습 (예측)
 
 ```python
 # 질문용 발췌
@@ -18,7 +18,7 @@ def write_audit_log(user_id: int, action: str):
 
 - 출력의 `f.write(...)` 줄에서 `\\n` 자리는 어떤 글자로 보이나?
 
-### 2. 섹션과 섹션 사이 (예측)
+2. 섹션과 섹션 사이 (예측)
 
 ```python
 # 질문용 발췌
@@ -33,7 +33,7 @@ print("=== Middleware ===")
 
 - `return {"deleted": user_id}` 줄과 `=== Middleware ===` 줄 사이에는 빈 줄이 몇 줄 찍히나?
 
-### 3. 미들웨어 셋을 붙였을 때 요청을 처음 받는 쪽 (예측)
+3. 미들웨어 셋을 붙였을 때 요청을 처음 받는 쪽 (예측)
 
 ```python
 # 질문용 발췌
@@ -48,31 +48,31 @@ async def log_requests(request, call_next): ...
 
 - 요청 하나가 들어오면 셋 중 어느 미들웨어의 `call_next` 앞부분이 가장 먼저 실행되나?
 
-### 4. 일반 사용자의 `DELETE /users/7` (예측)
+4. 일반 사용자의 `DELETE /users/7` (예측)
 
 - 토큰은 올바르지만 `role` 이 `"user"` 인 사용자가 `delete_user` 를 부르면 응답의 상태 코드와 `detail` 은 무엇인가?
 
-### 5. `get_db` 가 `yield` 를 쓰는 까닭 (왜)
+5. `get_db` 가 `yield` 를 쓰는 까닭 (왜)
 
 - `get_db` 는 왜 `return db` 가 아니라 `try` 안에서 `yield db` 를 하나?
 
-### 6. `send_notification` 이 바로 응답하는 까닭 (왜)
+6. `send_notification` 이 바로 응답하는 까닭 (왜)
 
 - `send_email` 안에 `time.sleep(2)` 가 있는데 왜 `send_notification` 의 응답은 2초를 기다리지 않나?
 
-### 7. 모든 출처 허용과 인증 정보 허용 (경계)
+7. 모든 출처 허용과 인증 정보 허용 (경계)
 
 - `allow_origins=["*"]` 로 바꾸고 `allow_credentials=True` 를 그대로 두면 무엇이 문제가 되나?
 
-### 8. 워커를 넷으로 늘린 채팅 서버 (경계)
+8. 워커를 넷으로 늘린 채팅 서버 (경계)
 
 - 워커 넷으로 띄운 서버에서 A 와 B 가 다른 워커에 붙으면 A 의 메시지는 왜 B 에게 닿지 않나?
 
-### 9. 라우터 공통 의존성의 반환값 (경계)
+9. 라우터 공통 의존성의 반환값 (경계)
 
 - `APIRouter(dependencies=[Depends(get_current_user)])` 아래의 `list_users` 는 현재 사용자 객체를 매개변수로 받을 수 있나?
 
-### 10. 「인터셉터」 자리의 미들웨어와 `Depends` (연결)
+10. 「인터셉터」 자리의 미들웨어와 `Depends` (연결)
 
 - 요청을 가로채 앞뒤 처리를 끼운다는 점에서 미들웨어와 `Depends` 는 각각 어느 범위에 걸리고, 어떤 일에 알맞나?
 

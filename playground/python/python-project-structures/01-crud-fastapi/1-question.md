@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. `done` 필터와 `skip` · `limit` 을 함께 주면 (예측)
+1. `done` 필터와 `skip` · `limit` 을 함께 주면 (예측)
 
 ```python
 # 질문용 발췌 — db 에 id 1~5 가 이 차례로 들어 있고, done 이 True 인 것은 2, 4, 5 다
@@ -17,10 +17,10 @@ return [i.to_dict() for i in items[skip : skip + limit]]
 
 - `GET /todos?done=true&skip=1&limit=1` 의 응답에는 어느 id 가 들어 있나?
 
-### 2. 같은 제목으로 두 번 POST 하면 (예측)
+2. 같은 제목으로 두 번 POST 하면 (예측)
 - 빈 저장소에 `{"title": "장보기"}` 를 두 번 `POST /todos` 하면 두 번째 응답의 상태 코드와 `detail` 은 무엇인가?
 
-### 3. 지우고 새로 만들면 받는 id (예측)
+3. 지우고 새로 만들면 받는 id (예측)
 
 ```python
 # 질문용 발췌 — 서버를 막 띄운 빈 상태에서 차례로 요청한다
@@ -32,26 +32,26 @@ return [i.to_dict() for i in items[skip : skip + limit]]
 
 - 마지막 `POST` 응답의 `id` 는 몇인가?
 
-### 4. `done` 만 담아 PATCH 하면 (예측)
+4. `done` 만 담아 PATCH 하면 (예측)
 - `PATCH /todos/1` 에 `{"done": true}` 만 보내면 `title` · `done` · `created_at` · `updated_at` 가운데 바뀌는 것은 어느 것인가?
 
-### 5. 입력 스키마와 응답 스키마를 따로 두는 까닭 (왜)
+5. 입력 스키마와 응답 스키마를 따로 두는 까닭 (왜)
 - `TodoCreate` 에는 `title` 하나뿐이고 `TodoResponse` 에는 `id` · 시각까지 있는데, 왜 한 클래스로 합치지 않았나?
 
-### 6. `HTTPException` 을 상속한 예외 클래스를 만든 까닭 (왜)
+6. `HTTPException` 을 상속한 예외 클래스를 만든 까닭 (왜)
 - 라우터에서 `raise HTTPException(404, ...)` 을 바로 쓰지 않고 `NotFoundError` 를 만든 이로움은 무엇인가?
 
-### 7. `limit=500` 을 보내면 (경계)
+7. `limit=500` 을 보내면 (경계)
 - `GET /todos?limit=500` 요청에서 `list_todos` 함수 몸체는 실행되나?
 
-### 8. PATCH 로 막을 수 있는 것과 없는 것 (경계)
+8. PATCH 로 막을 수 있는 것과 없는 것 (경계)
 - `PATCH` 로 `title` 을 이미 다른 항목이 쓰는 제목으로 바꾸려 하면 409 가 나오나?
 - `{"title": null}` 을 보내 제목을 지우려 하면 어떻게 되나?
 
-### 9. 저장소를 실제 DB 로 바꿀 때 (연결)
+9. 저장소를 실제 DB 로 바꿀 때 (연결)
 - 전역 `db` dict 를 DB Repository 로 바꾸면 스키마 · 라우터 · 모델 가운데 어느 층이 그대로 남고 어느 층이 바뀌나?
 
-### 10. `ErrorResponse` 스키마와 실제 오류 응답 (연결)
+10. `ErrorResponse` 스키마와 실제 오류 응답 (연결)
 - `ErrorResponse` 에는 `error_code` 가 있는데, `NotFoundError` 가 났을 때 실제 응답 본문에도 `error_code` 가 들어가나?
 
 ## 실습

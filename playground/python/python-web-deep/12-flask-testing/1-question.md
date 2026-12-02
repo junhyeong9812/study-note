@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 빈 JSON 으로 POST 한 뒤 목록을 다시 보면 (예측)
+1. 빈 JSON 으로 POST 한 뒤 목록을 다시 보면 (예측)
 
 ```python
 # 질문용 발췌 — items_db 에는 'Python 책' 아이템 하나가 이미 들어 있다
@@ -18,7 +18,7 @@ print(f"  GET /api/items -> count={response['json']['count']}")
 
 - 두 `print` 는 각각 무엇을 찍나?
 
-### 2. 빈 저장소에 첫 아이템을 만들면 (예측)
+2. 빈 저장소에 첫 아이템을 만들면 (예측)
 
 ```python
 # 질문용 발췌 — 바로 앞에서 items_db.clear() 를 했다
@@ -28,7 +28,7 @@ print(f"  POST /api/items -> {response['status_code']}, item={response['json']}"
 
 - 이 `print` 는 무엇을 찍나?
 
-### 3. 결제 API 를 패치하고 결제 로직을 부르면 (예측)
+3. 결제 API 를 패치하고 결제 로직을 부르면 (예측)
 
 ```python
 # 질문용 발췌
@@ -41,32 +41,32 @@ with patch.object(ExternalPaymentAPI, 'charge') as mock_charge:
 
 - 두 `print` 는 각각 무엇을 찍나?
 
-### 4. 흉내 클라이언트로 표에 없는 요청을 보내면 (예측)
+4. 흉내 클라이언트로 표에 없는 요청을 보내면 (예측)
 
 - 원본의 `routes` 그대로 `client.delete('/api/items')` 를 부르면 무엇이 돌아오나?
 - `client.get('/api/items/2')` 는 무엇이 돌아오나?
 
-### 5. `app` 은 session, `db` 는 function 인 까닭 (왜)
+5. `app` 은 session, `db` 는 function 인 까닭 (왜)
 
 - 앱과 테이블은 한 번만 만들면서 데이터 변경은 테스트마다 되돌리도록 나눈 이유는 무엇인가?
 
-### 6. 결제 API 를 진짜로 부르지 않고 패치하는 까닭 (왜)
+6. 결제 API 를 진짜로 부르지 않고 패치하는 까닭 (왜)
 
 - 외부 결제 API 를 Mock 으로 바꿔서 테스트하는 이유는 무엇인가?
 
-### 7. `items_db.clear()` 를 빼고 기본 테스트를 두 번 돌리면 (경계)
+7. `items_db.clear()` 를 빼고 기본 테스트를 두 번 돌리면 (경계)
 
 - 두 번째 실행에서 어느 단언이 먼저 깨지고, 새 아이템의 `id` 는 어떻게 되나?
 
-### 8. 이름 키는 있는데 값이 빈 문자열이면 (경계)
+8. 이름 키는 있는데 값이 빈 문자열이면 (경계)
 
 - 흉내 `create_item` 에 `{'name': ''}` 를 보내면 검사를 통과하나, 그리고 실제 API 테스트의 기대와는 어떻게 다른가?
 
-### 9. 정상 가격 POST 의 기대 코드 (경계)
+9. 정상 가격 POST 의 기대 코드 (경계)
 
 - `test_price_validation` 의 `(1000, 200)` 묶음은 `test_create_product` 와 나란히 놓으면 어디서 깨질 수 있나?
 
-### 10. 테스트가 `auth_client` 를 요청할 때 만들어지는 차례 (연결)
+10. 테스트가 `auth_client` 를 요청할 때 만들어지는 차례 (연결)
 
 - `auth_client` 하나를 요청하면 어떤 fixture 들이 어떤 차례로 준비되고, 이것이 Given-When-Then 의 어느 칸을 대신하나?
 

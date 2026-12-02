@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 숫자만 든 이름과 한 글자 이름 (예측)
+1. 숫자만 든 이름과 한 글자 이름 (예측)
 
 ```python
 # 질문용 발췌 — ContactForm 은 원본 그대로
@@ -19,7 +19,7 @@ f1.is_valid(); f2.is_valid()
 - `f1` 과 `f2` 의 `name` 칸 오류는 각각 어느 검사 단계에서 생기나?
 - `clean_name()` 은 두 폼 가운데 어느 쪽에서 불리나?
 
-### 2. 버그 리포트를 스무 글자로 보내면 (예측)
+2. 버그 리포트를 스무 글자로 보내면 (예측)
 
 ```python
 # 질문용 발췌 — ContactForm 은 원본 그대로
@@ -30,7 +30,7 @@ ok = f.is_valid()
 
 - `ok` 의 값과, 생긴 오류가 붙는 자리(어느 칸인지 · 폼 전체인지)는 무엇인가?
 
-### 3. 대문자로 쓴 금지어와 금지어를 품은 낱말 (예측)
+3. 대문자로 쓴 금지어와 금지어를 품은 낱말 (예측)
 
 ```python
 # 질문용 발췌 — validate_no_profanity 는 원본 그대로
@@ -41,27 +41,27 @@ validate_no_profanity('hello world')
 
 - 세 호출은 각각 어떻게 끝나며, 예외가 나면 그 문구는 무엇인가?
 
-### 4. `contact_view` 에 검사를 통과하지 못한 POST 가 오면 (예측)
+4. `contact_view` 에 검사를 통과하지 못한 POST 가 오면 (예측)
 
 - 이때 `contact_view` 는 어떤 응답을 돌려주고, 그 응답의 폼에는 무엇이 들어 있나?
 
-### 5. `clean_name()` 끝의 `return` 을 지우면 (왜)
+5. `clean_name()` 끝의 `return` 을 지우면 (왜)
 
 - `return name.strip()` 을 지웠을 때 검사가 통과해도 뷰가 받는 `cleaned_data['name']` 이 망가지는 까닭은 무엇인가?
 
-### 6. `clean()` 은 `cleaned_data.get()` 으로 꺼낸다 (왜)
+6. `clean()` 은 `cleaned_data.get()` 으로 꺼낸다 (왜)
 
 - `clean_name()` 은 `self.cleaned_data['name']` 으로 꺼내도 되는데 `clean()` 은 `.get()` 과 `and message` 를 쓰는 까닭은 무엇인가?
 
-### 7. `clean_title()` 에서 자기 자신을 빼는 줄 (경계)
+7. `clean_title()` 에서 자기 자신을 빼는 줄 (경계)
 
 - `qs = qs.exclude(pk=self.instance.pk)` 를 지우면, 새 글 쓰기와 제목을 그대로 둔 글 수정 가운데 어느 쪽이 어떻게 깨지나?
 
-### 8. `commit=False` 로 저장을 미룰 때 (경계)
+8. `commit=False` 로 저장을 미룰 때 (경계)
 
 - `author` 를 `exclude` 한 `PostForm` 으로 새 글을 저장하면서 `tags` 까지 남기려면, `form.save(commit=False)` 뒤에 무엇을 어떤 차례로 해야 하나?
 
-### 9. `initial` 과 `instance`, 그리고 `Form` 과 `ModelForm` (연결)
+9. `initial` 과 `instance`, 그리고 `Form` 과 `ModelForm` (연결)
 
 - 둘 다 칸을 미리 채우는 `initial` 과 `instance` 는 어떻게 다르며, 그 차이가 `Form` 과 `ModelForm` 의 차이와 어떻게 이어지나?
 

@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 가격 7000 · 결제 ID "PAY-777" 을 돌려주는 Stub 으로 수량 3 주문 (예측)
+1. 가격 7000 · 결제 ID "PAY-777" 을 돌려주는 Stub 으로 수량 3 주문 (예측)
 
 ```python
 # 질문용 발췌
@@ -21,12 +21,12 @@ result = OrderService(inv, pay, MagicMock()).place_order("P1", 3, "u@test.com")
 - `result["payment_id"]` 는 무엇인가?
 - 이 테스트가 Stub 방식이라면 무엇을 `assert` 하고 무엇을 `assert` 하지 않나?
 
-### 2. 재고 확인이 `False` 인 주문 (예측)
+2. 재고 확인이 `False` 인 주문 (예측)
 
 - `check_stock` 이 `False` 를 돌려주도록 정하고 `place_order` 를 부르면 `get_price` · `charge` · `reduce_stock` · `send` 중 불리는 것은 무엇인가?
 - 그렇다면 알림 자리에 메서드 없는 빈 클래스 객체를 넣어도 테스트가 깨지지 않는 까닭은 무엇인가?
 
-### 3. Fake 재고로 두 번 주문 (예측)
+3. Fake 재고로 두 번 주문 (예측)
 
 ```python
 # 질문용 발췌
@@ -40,7 +40,7 @@ service.place_order("P1", 8, "a@test.com")
 - 두 번째 주문은 어떻게 끝나나?
 - 두 번째 주문 뒤 재고는 몇인가?
 
-### 4. `wraps` 로 감싼 계산기 (예측)
+4. `wraps` 로 감싼 계산기 (예측)
 
 ```python
 # 질문용 발췌
@@ -54,32 +54,32 @@ r3 = spy.add(2, 2)
 - `spy.add.call_count` 와 `spy.multiply.call_count` 는 각각 몇인가?
 - 여기서 `spy.add.assert_called_once_with(2, 2)` 를 부르면 통과하나?
 
-### 5. 상태 검증을 먼저 권하는 팁 (왜)
+5. 상태 검증을 먼저 권하는 팁 (왜)
 
 - 원본 팁은 왜 Stub(상태 검증)을 먼저 고르고 Mock(행동 검증)은 꼭 필요할 때만 쓰라고 하나?
 - 행동 검증 테스트는 어떤 종류의 코드 변경에 깨지기 쉬운가?
 
-### 6. 알림 발송은 호출로 확인한다 (왜)
+6. 알림 발송은 호출로 확인한다 (왜)
 
 - `notification.send` 가 제대로 불렸는지는 왜 `place_order` 의 반환값만 봐서는 확인할 수 없나?
 
-### 7. Fake 에 없는 상품 `"P9"` (경계)
+7. Fake 에 없는 상품 `"P9"` (경계)
 
 - `FakeInventoryDB` 의 `check_stock("P9", 1)` 은 무엇을 돌려주나?
 - `get_price("P9")` 를 바로 부르면 어떻게 되나?
 - `place_order("P9", 1, ...)` 는 어느 단계에서 어떤 예외로 끝나나?
 
-### 8. Fake 와 Stub, 그리고 통합 테스트 (연결)
+8. Fake 와 Stub, 그리고 통합 테스트 (연결)
 
 - Fake 와 Stub 은 둘 다 간접 입력을 주는데, 무엇이 다른가?
 - 원본 팁이 Fake 를 통합 테스트의 인메모리 DB 와 잇는 까닭은 무엇인가?
 
-### 9. Fake 테스트의 결제 자리 `MagicMock(return_value="PAY")` (경계)
+9. Fake 테스트의 결제 자리 `MagicMock(return_value="PAY")` (경계)
 
 - 그 테스트에서 `result["payment_id"]` 는 문자열 `"PAY"` 인가?
 - 그런데도 원본의 `test_with_fake` 가 통과하는 까닭은 무엇인가?
 
-### 10. 예제 파일을 `python` 으로 직접 실행하면 (예측)
+10. 예제 파일을 `python` 으로 직접 실행하면 (예측)
 
 - `test_` 로 시작하는 함수 다섯 개는 실행되나?
 - 화면에는 어떤 내용이 어떤 차례로 찍히나?

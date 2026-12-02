@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 블록 안과 밖에서 본 임시 디렉토리 (예측)
+1. 블록 안과 밖에서 본 임시 디렉토리 (예측)
 
 ```rust
 // 질문용 발췌
@@ -20,7 +20,7 @@ println!("밖: {}", kept.exists());
 
 - 두 줄에 찍히는 `true` / `false` 는 각각 무엇인가?
 
-### 2. 같은 접두사로 임시 파일을 여러 개 만들면 (예측)
+2. 같은 접두사로 임시 파일을 여러 개 만들면 (예측)
 
 ```rust
 // 질문용 발췌
@@ -34,7 +34,7 @@ let c = TempFile::new(parent.path(), "output")?;
 - `a` 와 `b` 의 파일 이름은 각각 무엇인가?
 - `a` 를 버린 뒤 만든 `c` 의 파일 이름은 무엇인가?
 
-### 3. `safe_write` 가 거쳐 가는 파일 (예측)
+3. `safe_write` 가 거쳐 가는 파일 (예측)
 
 ```rust
 // 질문용 발췌
@@ -45,32 +45,32 @@ safe_write(&target, r#"{"key": "value"}"#)?;
 - `safe_write` 안에서 먼저 내용이 쓰이는 파일의 이름은 무엇인가?
 - `safe_write` 가 끝난 뒤 그 파일은 디렉토리에 남아 있는가?
 
-### 4. 원본 `main` 이 끝난 뒤의 `permanent.txt` (예측)
+4. 원본 `main` 이 끝난 뒤의 `permanent.txt` (예측)
 
 - 원본 예제의 `main` 이 `Ok(())` 를 돌려준 뒤, `permanent.txt` 와 `config.json` 은 디스크에 남아 있는가?
 
-### 5. `TempFile::drop` 이 `take()` 부터 부르는 까닭 (왜)
+5. `TempFile::drop` 이 `take()` 부터 부르는 까닭 (왜)
 
 - `TempFile` 의 `drop` 은 왜 `remove_file` 보다 `self.file.take()` 를 먼저 부르는가?
 - 그 일을 하려고 `file` 필드를 왜 `Option<fs::File>` 로 두었는가?
 
-### 6. 임시 파일을 대상과 같은 디렉토리에 두는 까닭 (왜)
+6. 임시 파일을 대상과 같은 디렉토리에 두는 까닭 (왜)
 
 - `safe_write` 는 왜 임시 파일을 `std::env::temp_dir()` 이 아니라 대상 파일과 같은 디렉토리에 만드는가?
 
-### 7. `drop` 안에서 오류를 버리는 까닭 (왜)
+7. `drop` 안에서 오류를 버리는 까닭 (왜)
 
 - `TempDir::drop` 은 왜 `fs::remove_dir_all` 의 실패를 `?` 로 넘기지 않고 `let _ =` 로 버리는가?
 
-### 8. 「없으면 만든다」 방식의 한계 (경계)
+8. 「없으면 만든다」 방식의 한계 (경계)
 
 - `if !path.exists()` 로 확인한 다음 만드는 방식은 어떤 상황에서 깨지는가?
 
-### 9. 이름이 계속 겹칠 때 두 생성자의 끝 (경계)
+9. 이름이 계속 겹칠 때 두 생성자의 끝 (경계)
 
 - 후보 이름이 계속 이미 있다면 `TempDir::new` 와 `TempFile::new` 는 각각 어떻게 끝나는가?
 
-### 10. `persist()` 와 `safe_write` 의 공통점 (연결)
+10. `persist()` 와 `safe_write` 의 공통점 (연결)
 
 - tempfile 크레이트의 `NamedTempFile::persist()` 는 이 문서의 `safe_write` 와 어떤 점에서 같은 일을 하는가?
 

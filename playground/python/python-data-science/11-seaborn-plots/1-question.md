@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. Pairplot 절을 담은 스크립트를 실행하면 (예측)
+1. Pairplot 절을 담은 스크립트를 실행하면 (예측)
 
 ```python
 # 질문용 발췌
@@ -36,11 +36,11 @@ sns.pairplot(iris, vars=['sepal_length', 'petal_length'],
 - 이 발췌를 실행하면 화면에 무엇이 찍히나?
 - 실행이 끝난 뒤 `pairplot.png` 파일이 생기나?
 
-### 2. Q1=10, Q3=20 인 그룹의 값 34 와 36 (예측)
+2. Q1=10, Q3=20 인 그룹의 값 34 와 36 (예측)
 
 - 이 그룹의 boxplot 에서 34 와 36 가운데 어느 값이 수염 바깥 점으로 찍히나?
 
-### 3. x 범주 4개 × hue 범주 2개의 boxplot (예측)
+3. x 범주 4개 × hue 범주 2개의 boxplot (예측)
 
 ```python
 # 질문용 발췌 — day 에는 범주 4개, sex 에는 범주 2개가 있다고 하자
@@ -50,31 +50,31 @@ sns.boxplot(data=tips, x='day', y='total_bill',
 
 - 이 칸에 상자는 모두 몇 개 그려지나?
 
-### 4. seaborn 그림에 `plt.title()` 이 먹히는 까닭 (왜)
+4. seaborn 그림에 `plt.title()` 이 먹히는 까닭 (왜)
 
 - seaborn 함수로 그린 그림에 matplotlib 의 `plt.title()` · `plt.xlabel()` 을 그대로 쓸 수 있는 까닭은 무엇인가?
 
-### 5. 상관 히트맵에 `vmin=-1, vmax=1, center=0` 을 주는 까닭 (왜)
+5. 상관 히트맵에 `vmin=-1, vmax=1, center=0` 을 주는 까닭 (왜)
 
 - 상관 행렬을 히트맵으로 그릴 때 색 눈금을 -1 ~ 1 로 고정하고 0 을 가운데 색에 두는 까닭은 무엇인가?
 
-### 6. `.corr()` 앞의 `select_dtypes(include='number')` (경계)
+6. `.corr()` 앞의 `select_dtypes(include='number')` (경계)
 
 - 원본이 상관 행렬을 만들기 전에 수치 열만 남기는 까닭은 무엇인가?
 
-### 7. `split=True` 바이올린이 비교할 수 있는 그룹 수 (경계)
+7. `split=True` 바이올린이 비교할 수 있는 그룹 수 (경계)
 
 - `split=True` 바이올린은 hue 의 그룹을 몇 개까지 한 바이올린 안에서 나눠 보여 주게 되어 있나?
 
-### 8. heatmap 과 pairplot (연결)
+8. heatmap 과 pairplot (연결)
 
 - 둘 다 「변수 쌍의 관계」를 보는 그림인데, 한 칸에 담기는 정보는 어떻게 다른가?
 
-### 9. boxplot 대신 violinplot 을 고를 때 (연결)
+9. boxplot 대신 violinplot 을 고를 때 (연결)
 
 - 봉우리가 둘인 분포를 boxplot 과 violinplot 으로 각각 그리면 무엇이 보이고 무엇이 안 보이나?
 
-### 10. `ax=axes[2]` 를 두 함수에 같이 주면 (연결)
+10. `ax=axes[2]` 를 두 함수에 같이 주면 (연결)
 
 - violinplot 과 stripplot 에 같은 `ax=axes[2]` 를 주는 것은 matplotlib 의 서브플롯 개념으로 보면 무슨 일인가?
 

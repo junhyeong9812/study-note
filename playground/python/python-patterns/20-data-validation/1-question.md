@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 세 칸이 동시에 어긋난 `User` (예측)
+1. 세 칸이 동시에 어긋난 `User` (예측)
 
 ```python
 # 질문용 발췌
@@ -18,7 +18,7 @@ except ValidationError as e:
 
 - `User` 의 `Field` 선언을 떠올릴 때, 이 반복문은 몇 줄을 찍고 각 줄의 `loc` 은 어느 필드인가?
 
-### 2. 소문자 SKU 로 `Product` 만들기 (예측)
+2. 소문자 SKU 로 `Product` 만들기 (예측)
 
 ```python
 # 질문용 발췌
@@ -34,35 +34,35 @@ product = Product(name="  python book  ", price=30000, discount_price=25000, sku
 
 - 이 `Product(...)` 줄은 인스턴스를 만들어 내나, 만들어 낸다면 `sku` 는 무엇이 되고 못 만든다면 그다음 스크립트는 어떻게 되나?
 
-### 3. `exclude_none=True` 로 뽑은 키 (예측)
+3. `exclude_none=True` 로 뽑은 키 (예측)
 
 - 원본의 `user`(김철수)를 `model_dump()` 한 키 목록과 견주면, `model_dump(exclude_none=True)` 에서는 어느 키가 빠지나?
 
-### 4. `tags` 기본값을 `default_factory=list` 로 주는 까닭 (왜)
+4. `tags` 기본값을 `default_factory=list` 로 주는 까닭 (왜)
 
 - `tags` 의 기본값을 `[]` 값이 아니라 `default_factory=list` 라는 함수로 주는 까닭은 무엇인가?
 
-### 5. 할인가 검사를 `model_validator(mode='after')` 에 두는 까닭 (왜)
+5. 할인가 검사를 `model_validator(mode='after')` 에 두는 까닭 (왜)
 
 - 「할인가는 정가보다 낮아야 한다」는 검사를 `field_validator` 가 아니라 `model_validator(mode='after')` 에 두는 까닭은 무엇인가?
 
-### 6. 되읽은 JSON 의 날짜가 다시 `datetime` 이 되는 까닭 (왜)
+6. 되읽은 JSON 의 날짜가 다시 `datetime` 이 되는 까닭 (왜)
 
 - `model_dump_json` 이 `created_at` 을 문자열로 적었는데도 `model_validate_json` 으로 되읽으면 `datetime` 으로 돌아오는 까닭은 무엇인가?
 
-### 7. `discount_price` 가 `0.0` 일 때의 가격 검사 (경계)
+7. `discount_price` 가 `0.0` 일 때의 가격 검사 (경계)
 
 - `Product` 에 `discount_price=0.0` 을 넘기면 `validate_prices` 의 비교 `discount_price >= price` 는 평가되나?
 
-### 8. `frozen=True` 가 막는 범위 (경계)
+8. `frozen=True` 가 막는 범위 (경계)
 
 - `ImmutableConfig` 에서 `frozen=True` 가 막는 것은 무엇이고, `ImmutableConfig(host="other")` 처럼 만들 때 값을 넘기는 것도 막히나?
 
-### 9. `Field(gt=0)` 와 `PositiveInt` 의 관계 (연결)
+9. `Field(gt=0)` 와 `PositiveInt` 의 관계 (연결)
 
 - 필드마다 `Field(gt=0)` 를 적는 방식과 `PositiveInt = Annotated[int, Field(gt=0)]` 를 쓰는 방식은 어떻게 이어지고, 표준 `typing` 과 Pydantic 이 각각 맡는 몫은 무엇인가?
 
-### 10. `model_json_schema()` 와 API 문서 (연결)
+10. `model_json_schema()` 와 API 문서 (연결)
 
 - `model_json_schema()` 로 뽑은 스키마는 API 문서화와 어떻게 이어지고, 검증 규칙과 문서가 어긋나지 않는 까닭은 무엇인가?
 

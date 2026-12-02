@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 0 부터 9 까지 넣은 FixedBuffer 를 읽으면 (예측)
+1. 0 부터 9 까지 넣은 FixedBuffer 를 읽으면 (예측)
 
 ```rust
 // 질문용 발췌
@@ -18,7 +18,7 @@ println!("{:?}", buf.as_slice());
 
 - 세 `println!` 은 각각 무엇을 찍는다고 예상하나?
 
-### 2. 감사 기록 하나를 Display 로 찍으면 (예측)
+2. 감사 기록 하나를 Display 로 찍으면 (예측)
 
 ```rust
 // 질문용 발췌
@@ -34,29 +34,29 @@ println!("{}", a);
 
 - 몇 줄이 어떤 모양으로 찍힌다고 예상하나?
 
-### 3. 가득 찬 버퍼에 한 번 더 넣기 (경계)
+3. 가득 찬 버퍼에 한 번 더 넣기 (경계)
 - 256 바이트를 다 채운 `FixedBuffer` 에 `push` 를 한 번 더 부르면 무엇이 돌아오나?
 - 거기에 `.unwrap()` 까지 붙여 두었다면 프로그램은 어떻게 되나?
 
-### 4. `get_unchecked` 가 `unsafe fn` 인 까닭 (왜)
+4. `get_unchecked` 가 `unsafe fn` 인 까닭 (왜)
 - 같은 일을 하는 `get` 은 안전한 함수인데, `get_unchecked` 는 왜 `unsafe fn` 으로 표시해야 하나?
 
-### 5. 조건을 두 군데에 적는 까닭 (왜)
+5. 조건을 두 군데에 적는 까닭 (왜)
 - `/// # Safety` 문서와 `// SAFETY:` 주석은 각각 어디에 달리고, 왜 둘 다 필요한가?
 
-### 6. 릴리스 빌드의 `debug_assert!` (경계)
+6. 릴리스 빌드의 `debug_assert!` (경계)
 - 릴리스 빌드에서 `get_unchecked(300)` 처럼 조건을 어긴 호출이 들어오면 `debug_assert!` 가 막아 주나?
 
-### 7. Miri 와 cargo audit 이 보는 범위 (경계)
+7. Miri 와 cargo audit 이 보는 범위 (경계)
 - 의존성 크레이트의 알려진 취약점을 찾고 싶다면 Miri 와 `cargo audit` 중 무엇을 돌려야 하나?
 
-### 8. 바운드 없는 `unsafe impl Send` 와 자동 도출 (연결)
+8. 바운드 없는 `unsafe impl Send` 와 자동 도출 (연결)
 - `unsafe impl<T> Send for SafeWrapper<T> {}` 가 위험한 것은 auto trait 의 자동 도출 규칙과 어떻게 이어지나?
 
-### 9. unsafe 를 대신할 안전한 도구 (연결)
+9. unsafe 를 대신할 안전한 도구 (연결)
 - 전역 상태 · 내부 가변성 · 원시 포인터가 필요해 보일 때 각각 어떤 안전한 도구로 바꿀 수 있나?
 
-### 10. `copy_nonoverlapping` 의 계약과 빌림 규칙 (경계)
+10. `copy_nonoverlapping` 의 계약과 빌림 규칙 (경계)
 - 원본 `raw_utils::copy_nonoverlapping` 의 세 가지 `# Safety` 조건 가운데 호출자가 실제로 지켜야 하는 것은 무엇인가?
 
 ## 실습
