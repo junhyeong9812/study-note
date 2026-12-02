@@ -7,7 +7,7 @@
 
 ### 1. 컨테이너 자신 → 텍스트 → HTML 차례로 네 줄
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다. 원본 예제를 돌린 「실행 결과」의 같은 값과 맞는다)
 
 ```text
 Content-Type: multipart/alternative
@@ -24,7 +24,7 @@ Content-Type: multipart/alternative
 
 ### 2. `multipart/mixed` 와 `text/plain` 두 파트뿐이다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다. 원본 예제를 돌린 「실행 결과」의 같은 값과 맞는다)
 
 ```text
   파트: multipart/mixed
@@ -38,7 +38,7 @@ Content-Type: multipart/alternative
 
 ### 3. 헤더에는 Bcc 가 없고 전송 대상에는 있다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다. 원본 예제를 돌린 「실행 결과」의 같은 값과 맞는다)
 
 ```text
 To: a@ex.com, b@ex.com
@@ -355,7 +355,64 @@ print("SMTP: 587(STARTTLS) 또는 465(SSL)")
 print("BCC는 헤더에 넣지 않고, send_message의 수신자 목록에만 포함")
 ```
 
-**실행 결과** — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-12-02 · exit 0 · 두 번 돌려 출력이 같았다.
+
+````text
+$ python3 -I example.py
+=== 1. 텍스트 이메일 구조 ===
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+Content-Transfer-Encoding: base64
+Subject: =?utf-8?b?7YWM7Iqk7Yq4IOydtOuplOydvA==?=
+From: sender@example.com
+To: recipient@example.com
+
+7JWI64WV7ZWY7IS47JqULCBQeXRob27sl5DshJwg67O064K4IOydtOuplOydvOyeheuLiOuLpC4=
+
+...
+
+=== 2. HTML 이메일 구조 ===
+Content-Type: multipart/alternative
+  파트: multipart/alternative
+  파트: text/plain
+  파트: text/html
+
+=== 3. 첨부 파일 이메일 구조 ===
+  파트: multipart/mixed
+  파트: text/plain
+
+=== 4. 다중 수신자 ===
+To: a@ex.com, b@ex.com
+Cc: cc@ex.com
+실제 전송 대상: ['a@ex.com', 'b@ex.com', 'cc@ex.com', 'secret@ex.com']
+
+=== 5. SMTP 연결 패턴 ===
+
+# Gmail 예시
+with smtplib.SMTP('smtp.gmail.com', 587) as server:
+    server.ehlo()      # SMTP 인사
+    server.starttls()  # TLS 시작
+    server.login('user@gmail.com', 'app_password')  # 앱 비밀번호
+    server.send_message(msg)
+
+# SSL 직접 연결 (포트 465)
+with smtplib.SMTP_SSL('smtp.gmail.com', 465) as server:
+    server.login('user@gmail.com', 'app_password')
+    server.send_message(msg)
+
+# 네이버 예시
+with smtplib.SMTP('smtp.naver.com', 587) as server:
+    server.starttls()
+    server.login('user@naver.com', 'password')
+    server.send_message(msg)
+
+=== 핵심 정리 ===
+MIMEText: 텍스트/HTML 본문
+MIMEMultipart('alternative'): 텍스트+HTML 대체
+MIMEMultipart('mixed'): 본문+첨부
+SMTP: 587(STARTTLS) 또는 465(SSL)
+BCC는 헤더에 넣지 않고, send_message의 수신자 목록에만 포함
+````
 
 **풀이 요점**
 - 메시지는 「컨테이너(`MIMEMultipart`) + 파트(`MIMEText` · `MIMEBase`)」로 조립하고, 헤더는 사전처럼 넣는다.
@@ -369,6 +426,6 @@ print("BCC는 헤더에 넣지 않고, send_message의 수신자 목록에만 �
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 예제 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

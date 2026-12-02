@@ -28,13 +28,15 @@ pk=7 인 글은 공개가 아니라 조건에 맞지 않으므로 그 자리에�
 검증 실패 경로는 따로 `return` 이 없고, 받은 폼을 그대로 맨 아래 `render` 에 넘기는 구조다.
 근거: 2-summary 「동작 방식 (3)」 그림의 「POST & 검증 실패」 줄.
 
-### 3. `object_list`
+### 3. `object_list` 또는 `post_list`
 
 **예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
-템플릿에서 목록을 `posts` 로 부를 수 없게 되고 `object_list` 로 꺼내야 한다.
+템플릿에서 목록을 `posts` 로 부를 수 없게 되고, `object_list` 나 `post_list`(모델 이름 + `_list`)로 꺼낸다.
 
 **왜 그런가**
-원본 주석이 `context_object_name = 'posts'  # 기본: object_list` 라고 적어 두었다 — 이 속성은 기본 이름을 바꾸는 설정일 뿐이다.
+원본 주석은 `context_object_name = 'posts'  # 기본: object_list` 라고 적었지만, 실제로 `ListView` 는 `object_list` 를 **언제나** 컨텍스트에 넣는다.
+`context_object_name` 은 그 이름을 바꾸는 것이 아니라 같은 목록을 가리키는 이름을 하나 **더** 넣는다 — 주지 않으면 `<모델 이름>_list`(여기서는 `post_list`)가 그 자리를 채운다.
+출처: Django `MultipleObjectMixin.get_context_object_name` · `get_context_data`(https://docs.djangoproject.com/en/stable/ref/class-based-views/mixins-multiple-object/).
 근거: 2-summary 「동작 방식 (4)」 · 「문법 — 형태와 규칙」.
 
 ### 4. `@login_required` 의 거절 — 로그인 페이지로 보내진다

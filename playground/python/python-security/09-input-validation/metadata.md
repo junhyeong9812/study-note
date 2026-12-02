@@ -10,4 +10,4 @@
 | 원본 | study-site 항목 데이터 `data/python/security.json` 의 9번째 · `input-validation` |
 | 정답 코드 | `python/python-security/reference/input-validation.py` |
 | 장 원본 | — |
-| 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |

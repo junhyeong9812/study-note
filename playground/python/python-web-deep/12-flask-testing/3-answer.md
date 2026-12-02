@@ -406,6 +406,248 @@ print("Mock/patch: 외부 서비스 격리")
 print("Given-When-Then: 테스트 구조 패턴")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+"""Flask 테스팅: pytest, test_client, fixture"""
+import json
+from typing import Any, Dict
+from unittest.mock import patch, MagicMock
+
+# === Flask 테스트 시뮬레이션 ===
+
+# 간단한 앱과 테스트 클라이언트
+class TestClient:
+    """Flask test_client 시뮬레이션"""
+    def __init__(self, routes: dict):
+        self.routes = routes  # {(method, path): handler}
+        self.cookies = {}
+
+    def get(self, path: str, headers: dict = None) -> dict:
+        return self._request('GET', path, headers=headers)
+
+    def post(self, path: str, json: dict = None, headers: dict = None) -> dict:
+        return self._request('POST', path, json=json, headers=headers)
+
+    def put(self, path: str, json: dict = None, headers: dict = None) -> dict:
+        return self._request('PUT', path, json=json, headers=headers)
+
+    def delete(self, path: str, headers: dict = None) -> dict:
+        return self._request('DELETE', path, headers=headers)
+
+    def _request(self, method, path, json=None, headers=None):
+        handler = self.routes.get((method, path))
+        if not handler:
+            return {'status_code': 404, 'json': {'error': 'Not Found'}}
+        return handler(json=json, headers=headers or {})
+
+# 라우트 핸들러
+items_db = []
+
+def list_items(json=None, headers=None):
+    return {'status_code': 200, 'json': {'items': items_db, 'count': len(items_db)}}
+
+def create_item(json=None, headers=None):
+    if not json or 'name' not in json:
+        return {'status_code': 400, 'json': {'error': 'name is required'}}
+    item = {'id': len(items_db) + 1, **json}
+    items_db.append(item)
+    return {'status_code': 201, 'json': item}
+
+def get_item(json=None, headers=None):
+    return {'status_code': 200, 'json': items_db[0] if items_db else {}}
+
+routes = {
+    ('GET', '/api/items'): list_items,
+    ('POST', '/api/items'): create_item,
+    ('GET', '/api/items/1'): get_item,
+}
+
+# === 1. 기본 테스트 ===
+print("=== 1. Flask 테스트 기본 ===")
+
+client = TestClient(routes)
+items_db.clear()
+
+# GET 테스트
+response = client.get('/api/items')
+assert response['status_code'] == 200
+assert response['json']['count'] == 0
+print(f"  GET /api/items -> {response['status_code']}, count={response['json']['count']}")
+
+# POST 테스트
+response = client.post('/api/items', json={'name': 'Python 책', 'price': 30000})
+assert response['status_code'] == 201
+assert response['json']['name'] == 'Python 책'
+print(f"  POST /api/items -> {response['status_code']}, item={response['json']}")
+
+# 유효성 검사 실패
+response = client.post('/api/items', json={})
+assert response['status_code'] == 400
+print(f"  POST (invalid) -> {response['status_code']}, error={response['json']['error']}")
+
+# 확인
+response = client.get('/api/items')
+assert response['json']['count'] == 1
+print(f"  GET /api/items -> count={response['json']['count']}")
+
+print("\n모든 테스트 통과!")
+
+# === 2. pytest fixture 패턴 ===
+print("\n=== 2. pytest fixture 패턴 ===")
+print("""
+# conftest.py
+import pytest
+from app import create_app
+from app.extensions import db as _db
+
+@pytest.fixture(scope='session')
+def app():
+    '''테스트용 앱 생성'''
+    app = create_app('testing')
+    yield app
+
+@pytest.fixture(scope='session')
+def _database(app):
+    '''테스트 DB 초기화'''
+    with app.app_context():
+        _db.create_all()
+        yield _db
+        _db.drop_all()
+
+@pytest.fixture(scope='function')
+def db(_database):
+    '''각 테스트 후 롤백'''
+    _database.session.begin_nested()
+    yield _database
+    _database.session.rollback()
+
+@pytest.fixture
+def client(app):
+    '''테스트 클라이언트'''
+    return app.test_client()
+
+@pytest.fixture
+def auth_client(client, user):
+    '''인증된 테스트 클라이언트'''
+    response = client.post('/auth/login', json={
+        'username': user.username,
+        'password': 'testpass'
+    })
+    token = response.json['access_token']
+    client.environ_base['HTTP_AUTHORIZATION'] = f'Bearer {token}'
+    return client
+
+@pytest.fixture
+def user(db):
+    '''테스트 사용자'''
+    from app.models import User
+    user = User(username='testuser', email='test@ex.com')
+    user.set_password('testpass')
+    db.session.add(user)
+    db.session.commit()
+    return user
+""")
+
+# === 3. API 테스트 패턴 ===
+print("=== 3. API 테스트 패턴 ===")
+print("""
+# test_products.py
+import pytest
+
+class TestProductAPI:
+    def test_list_products(self, auth_client, db):
+        # Given: 상품 3개 존재
+        for i in range(3):
+            Product.create(name=f'Product {i}', price=1000 * (i+1))
+
+        # When: 목록 요청
+        response = auth_client.get('/api/products')
+
+        # Then: 200 + 3개 반환
+        assert response.status_code == 200
+        assert len(response.json['items']) == 3
+
+    def test_create_product(self, auth_client):
+        response = auth_client.post('/api/products', json={
+            'name': 'New Product',
+            'price': 15000,
+            'stock': 100
+        })
+
+        assert response.status_code == 201
+        assert response.json['name'] == 'New Product'
+        assert Product.query.count() == 1
+
+    def test_create_product_validation_error(self, auth_client):
+        response = auth_client.post('/api/products', json={
+            'name': '',  # 빈 이름
+            'price': -100  # 음수 가격
+        })
+
+        assert response.status_code == 400
+        assert 'name' in response.json['errors']
+
+    def test_unauthorized_access(self, client):
+        response = client.get('/api/products')  # 토큰 없이
+        assert response.status_code == 401
+
+    @pytest.mark.parametrize('price,expected', [
+        (1000, 200),
+        (0, 400),
+        (-1, 400),
+    ])
+    def test_price_validation(self, auth_client, price, expected):
+        response = auth_client.post('/api/products', json={
+            'name': 'Test', 'price': price
+        })
+        assert response.status_code == expected
+""")
+
+# === 4. Mock 활용 ===
+print("=== 4. Mock 활용 ===")
+
+# 외부 API 모킹
+class ExternalPaymentAPI:
+    def charge(self, amount, token):
+        raise RuntimeError("실제 API 호출")
+
+def process_payment(amount, token):
+    api = ExternalPaymentAPI()
+    result = api.charge(amount, token)
+    return {'success': result.get('ok', False)}
+
+# Mock 테스트
+with patch.object(ExternalPaymentAPI, 'charge') as mock_charge:
+    mock_charge.return_value = {'ok': True, 'transaction_id': 'tx_123'}
+
+    result = process_payment(50000, 'tok_test')
+
+    assert result['success'] == True
+    mock_charge.assert_called_once_with(50000, 'tok_test')
+    print(f"  결제 결과: {result}")
+    print(f"  mock 호출: {mock_charge.call_args}")
+
+print("\n=== 5. pytest 실행 명령 ===")
+print("""
+pytest                          # 전체 실행
+pytest tests/test_products.py   # 특정 파일
+pytest -k 'test_create'         # 이름 매칭
+pytest -x                       # 첫 실패에서 중단
+pytest -v                       # 상세 출력
+pytest --cov=app                # 커버리지
+pytest --cov=app --cov-report=html  # HTML 리포트
+""")
+
+print("=== 핵심 정리 ===")
+print("test_client(): HTTP 요청 시뮬레이션")
+print("fixture: app, client, db, user 등 재사용")
+print("scope: session(1회), function(매 테스트)")
+print("parametrize: 경계값/다양한 입력 테스트")
+print("Mock/patch: 외부 서비스 격리")
+print("Given-When-Then: 테스트 구조 패턴")
+```
+
 **실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text

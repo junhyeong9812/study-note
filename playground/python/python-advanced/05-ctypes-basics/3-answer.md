@@ -350,7 +350,205 @@ print("pointer/byref: 포인터 전달")
 print("c_char_p: 문자열은 bytes 타입 사용")
 ```
 
-**실행 결과** — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# ctypes - Python에서 C 라이브러리 호출
+
+import ctypes
+import ctypes.util
+import sys
+import struct
+
+
+# === 1. 시스템 라이브러리 로드 ===
+print("=== C 라이브러리 로드 ===")
+
+# libc 로드 (플랫폼별)
+if sys.platform == 'linux':
+    libc = ctypes.CDLL('libc.so.6')
+elif sys.platform == 'darwin':
+    libc = ctypes.CDLL('libc.dylib')
+else:
+    libc = ctypes.CDLL('msvcrt')  # Windows
+
+# 라이브러리 찾기
+lib_path = ctypes.util.find_library('c')
+print(f"libc 경로: {lib_path}")
+
+lib_m_path = ctypes.util.find_library('m')  # libm (수학)
+print(f"libm 경로: {lib_m_path}")
+
+
+# === 2. 기본 타입과 함수 호출 ===
+print("\n=== 기본 함수 호출 ===")
+
+# C 함수 호출: int abs(int)
+libc.abs.argtypes = [ctypes.c_int]    # 인자 타입
+libc.abs.restype = ctypes.c_int        # 반환 타입
+result = libc.abs(-42)
+print(f"abs(-42) = {result}")
+
+# time()
+libc.time.argtypes = [ctypes.POINTER(ctypes.c_long)]
+libc.time.restype = ctypes.c_long
+print(f"time() = {libc.time(None)}")
+
+# strlen
+libc.strlen.argtypes = [ctypes.c_char_p]  # char*
+libc.strlen.restype = ctypes.c_size_t
+result = libc.strlen(b"Hello, World!")
+print(f"strlen('Hello, World!') = {result}")
+
+# printf
+libc.printf(b"C printf: %d + %d = %d\n", 3, 4, 7)
+
+
+# === 3. ctypes 타입 매핑 ===
+print("\n=== 타입 매핑 ===")
+type_info = [
+    ('c_bool',    ctypes.c_bool,    'bool'),
+    ('c_char',    ctypes.c_char,    'char'),
+    ('c_int',     ctypes.c_int,     'int'),
+    ('c_long',    ctypes.c_long,    'long'),
+    ('c_float',   ctypes.c_float,   'float'),
+    ('c_double',  ctypes.c_double,  'double'),
+    ('c_char_p',  ctypes.c_char_p,  'char*'),
+    ('c_void_p',  ctypes.c_void_p,  'void*'),
+]
+for name, ctype, c_equiv in type_info:
+    size = ctypes.sizeof(ctype) if ctype not in (ctypes.c_char_p, ctypes.c_void_p) else 'ptr'
+    print(f"  {name:12s} -> C {c_equiv:8s} ({size} bytes)")
+
+
+# === 4. 구조체 ===
+print("\n=== C 구조체 ===")
+
+class Point(ctypes.Structure):
+    _fields_ = [
+        ('x', ctypes.c_double),
+        ('y', ctypes.c_double),
+    ]
+
+    def __repr__(self):
+        return f"Point({self.x}, {self.y})"
+
+p = Point(3.0, 4.0)
+print(f"Point: {p}")
+print(f"sizeof(Point): {ctypes.sizeof(p)} bytes")
+
+# 중첩 구조체
+class Rect(ctypes.Structure):
+    _fields_ = [
+        ('origin', Point),
+        ('width', ctypes.c_double),
+        ('height', ctypes.c_double),
+    ]
+
+    @property
+    def area(self):
+        return self.width * self.height
+
+rect = Rect(Point(0, 0), 10.0, 5.0)
+print(f"Rect: origin={rect.origin}, {rect.width}x{rect.height}, area={rect.area}")
+
+# 비트필드
+class Flags(ctypes.Structure):
+    _fields_ = [
+        ('readable', ctypes.c_uint, 1),    # 1비트
+        ('writable', ctypes.c_uint, 1),
+        ('executable', ctypes.c_uint, 1),
+    ]
+
+f = Flags(readable=1, writable=1, executable=0)
+print(f"Flags: r={f.readable}, w={f.writable}, x={f.executable}")
+
+
+# === 5. 배열 ===
+print("\n=== 배열 ===")
+
+# 정수 배열 (int[10])
+IntArray10 = ctypes.c_int * 10
+arr = IntArray10(*range(10))
+print(f"배열: {list(arr)}")
+print(f"합계: {sum(arr)}")
+
+# Point 배열
+PointArray = Point * 3
+points = PointArray(
+    Point(0, 0), Point(1, 1), Point(2, 4)
+)
+for i, p in enumerate(points):
+    print(f"  points[{i}] = {p}")
+
+
+# === 6. 포인터 ===
+print("\n=== 포인터 ===")
+
+# 포인터 생성
+i = ctypes.c_int(42)
+p = ctypes.pointer(i)          # int*
+print(f"값: {i.value}, 포인터 값: {p.contents.value}")
+
+# byref (경량 포인터, 함수 인자 전달용)
+def get_by_ref_example():
+    value = ctypes.c_int(0)
+    # libc.some_func(ctypes.byref(value))  # 출력 파라미터
+    return value.value
+
+
+# === 7. 콜백 함수 ===
+print("\n=== 콜백 함수 ===")
+
+# qsort의 비교 함수 타입: int (*)(const void*, const void*)
+CMPFUNC = ctypes.CFUNCTYPE(
+    ctypes.c_int,                 # 반환 타입
+    ctypes.POINTER(ctypes.c_int), # 인자 1
+    ctypes.POINTER(ctypes.c_int)  # 인자 2
+)
+
+def py_compare(a, b):
+    """Python 비교 함수 (C에서 콜백으로 호출)"""
+    return a[0] - b[0]
+
+cmp_func = CMPFUNC(py_compare)
+
+# qsort로 정렬
+arr = (ctypes.c_int * 5)(5, 3, 1, 4, 2)
+print(f"정렬 전: {list(arr)}")
+libc.qsort(
+    arr,                          # 배열
+    len(arr),                     # 요소 수
+    ctypes.sizeof(ctypes.c_int),  # 요소 크기
+    cmp_func                      # 비교 함수
+)
+print(f"정렬 후: {list(arr)}")
+
+
+# === 8. 메모리 직접 접근 ===
+print("\n=== 메모리 조작 ===")
+
+# memmove, memset
+buffer = ctypes.create_string_buffer(20)  # char[20]
+libc.memset(buffer, ord('A'), 10)
+print(f"memset 결과: {buffer.value}")
+
+src = ctypes.create_string_buffer(b"Hello!")
+libc.memmove(buffer, src, len(src.value))
+print(f"memmove 결과: {buffer.value}")
+
+
+print("\nctypes 핵심 정리")
+print("="*50)
+print("CDLL(): 공유 라이브러리(.so/.dll) 로드")
+print("argtypes/restype: 함수 시그니처 정의")
+print("Structure: C 구조체 매핑")
+print("CFUNCTYPE: 콜백 함수 타입 정의")
+print("pointer/byref: 포인터 전달")
+print("c_char_p: 문자열은 bytes 타입 사용")
+```
+
+**실행 결과** — 실행하지 않음 — 출력이 실행한 기계의 정보(시각 · 프로세스 번호 · 호스트의 값)를 담는 예제다 — 출력을 싣지 않았다.
 
 **풀이 요점**
 - 함수를 부르기 전에 `argtypes` · `restype` 를 먼저 적는 차례가 이 스크립트의 뼈대다.
@@ -364,6 +562,6 @@ print("c_char_p: 문자열은 bytes 타입 사용")
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 예제 실행 | 실행하지 않음 — 출력이 실행한 기계의 정보(시각 · 프로세스 번호 · 호스트의 값)를 담는 예제다 — 출력을 싣지 않았다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

@@ -2,7 +2,7 @@
 
 > 출처 — study-site 항목 `python/system-info`(항목 데이터 `data/python/networking.json`) · 정답 코드 study-practice `python/python-networking/reference/system-info.py`\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).\
-> 실행 — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+> 실행 — 실행하지 않음 — 출력이 실행한 기계의 정보(시각 · 프로세스 번호 · 호스트의 값)를 담는 예제다 — 출력을 싣지 않았다.
 
 ## 한눈에 — 쉽게 말하면
 

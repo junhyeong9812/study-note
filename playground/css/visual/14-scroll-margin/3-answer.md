@@ -152,6 +152,12 @@
 .snap-item { scroll-snap-align: start; scroll-margin: 0 16px; min-width: 180px; height: 100px; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px; font-weight: bold; flex-shrink: 0; border-radius: 8px; }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```html
+<div class="snap-container"><div class="snap-item" style="background:#06b6d4">1</div><div class="snap-item" style="background:#8b5cf6">2</div><div class="snap-item" style="background:#f59e0b">3</div></div>
+```
+
 **실행 결과** — 실행하지 않음 — 브라우저 화면에서 결과를 보는 예제다 — 글로 옮길 출력이 없다.
 
 **풀이 요점**

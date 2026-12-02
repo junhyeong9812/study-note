@@ -404,6 +404,233 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === Property-Based Testing 패턴 ===
+// 실제: proptest = "1.0" 크레이트 사용
+// 여기서는 개념과 패턴을 순수 Rust로 시뮬레이션합니다.
+
+use std::fmt;
+
+// === 간단한 프로퍼티 테스트 프레임워크 ===
+
+struct TestRunner {
+    iterations: usize,
+    seed: u64,
+}
+
+impl TestRunner {
+    fn new(iterations: usize) -> Self {
+        TestRunner { iterations, seed: 12345 }
+    }
+
+    // 간단한 의사 난수 생성기
+    fn next_u64(&mut self) -> u64 {
+        self.seed = self.seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        self.seed
+    }
+
+    fn next_i32(&mut self, min: i32, max: i32) -> i32 {
+        let range = (max - min) as u64 + 1;
+        (self.next_u64() % range) as i32 + min
+    }
+
+    fn next_string(&mut self, max_len: usize) -> String {
+        let len = (self.next_u64() % max_len as u64) as usize;
+        (0..len).map(|_| {
+            let c = (self.next_u64() % 26) as u8 + b'a';
+            c as char
+        }).collect()
+    }
+
+    // 프로퍼티 테스트 실행
+    fn run<F>(&mut self, name: &str, mut prop: F)
+    where F: FnMut(&mut TestRunner) -> Result<(), String>
+    {
+        print!("  {} ... ", name);
+        for i in 0..self.iterations {
+            match prop(self) {
+                Ok(()) => {}
+                Err(msg) => {
+                    println!("FAILED (iteration {})", i);
+                    println!("    {}", msg);
+                    return;
+                }
+            }
+        }
+        println!("OK ({} iterations)", self.iterations);
+    }
+}
+
+// === 테스트 대상 코드 ===
+
+fn reverse(s: &str) -> String {
+    s.chars().rev().collect()
+}
+
+fn sort(mut v: Vec<i32>) -> Vec<i32> {
+    v.sort();
+    v
+}
+
+fn encode_decode(data: &[u8]) -> Vec<u8> {
+    // 간단한 RLE 인코딩/디코딩
+    fn rle_encode(data: &[u8]) -> Vec<u8> {
+        if data.is_empty() { return vec![]; }
+        let mut result = Vec::new();
+        let mut count: u8 = 1;
+        let mut current = data[0];
+
+        for &byte in &data[1..] {
+            if byte == current && count < 255 {
+                count += 1;
+            } else {
+                result.push(count);
+                result.push(current);
+                current = byte;
+                count = 1;
+            }
+        }
+        result.push(count);
+        result.push(current);
+        result
+    }
+
+    fn rle_decode(encoded: &[u8]) -> Vec<u8> {
+        let mut result = Vec::new();
+        for chunk in encoded.chunks(2) {
+            if chunk.len() == 2 {
+                for _ in 0..chunk[0] {
+                    result.push(chunk[1]);
+                }
+            }
+        }
+        result
+    }
+
+    let encoded = rle_encode(data);
+    rle_decode(&encoded)
+}
+
+fn main() {
+    println!("=== Property-Based Testing ===");
+    let mut runner = TestRunner::new(100);
+
+    // === 프로퍼티 1: reverse(reverse(s)) == s ===
+    runner.run("reverse 항등성", |rng| {
+        let s = rng.next_string(20);
+        let result = reverse(&reverse(&s));
+        if result != s {
+            Err(format!("입력: '{}', reverse(reverse) = '{}'", s, result))
+        } else {
+            Ok(())
+        }
+    });
+
+    // === 프로퍼티 2: reverse 길이 보존 ===
+    runner.run("reverse 길이 보존", |rng| {
+        let s = rng.next_string(50);
+        let reversed = reverse(&s);
+        if s.len() != reversed.len() {
+            Err(format!("입력 길이: {}, 역순 길이: {}", s.len(), reversed.len()))
+        } else {
+            Ok(())
+        }
+    });
+
+    // === 프로퍼티 3: sort 결과는 정렬됨 ===
+    runner.run("sort 정렬 보장", |rng| {
+        let len = (rng.next_u64() % 20) as usize;
+        let v: Vec<i32> = (0..len).map(|_| rng.next_i32(-100, 100)).collect();
+        let sorted = sort(v.clone());
+
+        for w in sorted.windows(2) {
+            if w[0] > w[1] {
+                return Err(format!("정렬 안 됨: {:?} -> {:?}", v, sorted));
+            }
+        }
+        Ok(())
+    });
+
+    // === 프로퍼티 4: sort 길이 보존 ===
+    runner.run("sort 길이 보존", |rng| {
+        let len = (rng.next_u64() % 30) as usize;
+        let v: Vec<i32> = (0..len).map(|_| rng.next_i32(-50, 50)).collect();
+        let sorted = sort(v.clone());
+        if v.len() != sorted.len() {
+            Err(format!("길이 변경: {} -> {}", v.len(), sorted.len()))
+        } else {
+            Ok(())
+        }
+    });
+
+    // === 프로퍼티 5: sort 원소 보존 ===
+    runner.run("sort 원소 보존", |rng| {
+        let len = (rng.next_u64() % 20) as usize;
+        let v: Vec<i32> = (0..len).map(|_| rng.next_i32(-10, 10)).collect();
+        let mut sorted = sort(v.clone());
+        let mut original = v.clone();
+        sorted.sort();
+        original.sort();
+        if sorted != original {
+            Err(format!("원소 변경됨: {:?}", v))
+        } else {
+            Ok(())
+        }
+    });
+
+    // === 프로퍼티 6: encode/decode 라운드트립 ===
+    runner.run("RLE encode/decode 라운드트립", |rng| {
+        let len = (rng.next_u64() % 30) as usize;
+        let data: Vec<u8> = (0..len).map(|_| (rng.next_u64() % 4) as u8).collect();
+        let result = encode_decode(&data);
+        if data != result {
+            Err(format!("라운드트립 실패: {:?} -> {:?}", data, result))
+        } else {
+            Ok(())
+        }
+    });
+
+    // === 프로퍼티 7: 덧셈 교환법칙 ===
+    runner.run("덧셈 교환법칙", |rng| {
+        let a = rng.next_i32(-1000, 1000);
+        let b = rng.next_i32(-1000, 1000);
+        if a + b != b + a {
+            Err(format!("{} + {} != {} + {}", a, b, b, a))
+        } else {
+            Ok(())
+        }
+    });
+
+    // === 실제 proptest 사용법 ===
+    println!("\n=== 실제 proptest 코드 ===");
+    println!("// Cargo.toml: proptest = \"1.0\"");
+    println!("// ");
+    println!("// use proptest::prelude::*;");
+    println!("// ");
+    println!("// proptest! {{");
+    println!("//     #[test]");
+    println!("//     fn test_reverse(s in \"[a-z]{{0,100}}\") {{");
+    println!("//         assert_eq!(reverse(&reverse(&s)), s);");
+    println!("//     }}");
+    println!("//     ");
+    println!("//     #[test]");
+    println!("//     fn test_sort(v in prop::collection::vec(-100..100i32, 0..50)) {{");
+    println!("//         let sorted = sort(v);");
+    println!("//         for w in sorted.windows(2) {{");
+    println!("//             assert!(w[0] <= w[1]);");
+    println!("//         }}");
+    println!("//     }}");
+    println!("// }}");
+
+    println!("\n=== Shrinking 개념 ===");
+    println!("프로퍼티 테스트가 실패하면, 최소 실패 케이스를 자동으로 찾음");
+    println!("예: vec![99, -50, 77, 3] 에서 실패 -> vec![1, 0] 으로 축소");
+    println!("이를 통해 디버깅이 훨씬 쉬워짐");
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

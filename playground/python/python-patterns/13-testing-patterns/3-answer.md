@@ -364,6 +364,207 @@ def test_linux_feature(): ...
 """)
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# pytest 테스팅 패턴 시연
+# 실행: pytest test_example.py -v
+
+import pytest
+from unittest.mock import MagicMock, patch, AsyncMock
+from dataclasses import dataclass
+from typing import Optional
+
+# === 테스트 대상 코드 ===
+@dataclass
+class User:
+    id: Optional[int] = None
+    name: str = ""
+    email: str = ""
+
+class UserRepository:
+    def __init__(self):
+        self._storage: dict[int, User] = {}
+        self._next_id = 1
+
+    def add(self, user: User) -> User:
+        user.id = self._next_id
+        self._storage[self._next_id] = user
+        self._next_id += 1
+        return user
+
+    def get(self, id: int) -> Optional[User]:
+        return self._storage.get(id)
+
+    def find_by_email(self, email: str) -> Optional[User]:
+        return next((u for u in self._storage.values() if u.email == email), None)
+
+class UserService:
+    def __init__(self, repo: UserRepository):
+        self.repo = repo
+
+    def create_user(self, name: str, email: str) -> User:
+        if not name or not email:
+            raise ValueError("name과 email은 필수")
+        if "@" not in email:
+            raise ValueError("유효하지 않은 이메일")
+        if self.repo.find_by_email(email):
+            raise ValueError(f"이메일 중복: {email}")
+        return self.repo.add(User(name=name, email=email))
+
+print("=== 1. 기본 테스트 & Fixture ===")
+print("""
+# conftest.py (프로젝트 루트에 위치)
+import pytest
+
+@pytest.fixture
+def user_repo():
+    \"\"\"매 테스트마다 새 리포지토리 제공\"\"\"  
+    return UserRepository()
+
+@pytest.fixture
+def user_service(user_repo):
+    \"\"\"의존성 주입된 서비스 제공\"\"\"  
+    return UserService(user_repo)
+
+@pytest.fixture
+def sample_user(user_service):
+    \"\"\"테스트용 사용자\"\"\"  
+    return user_service.create_user("Alice", "alice@example.com")
+""")
+
+# 실제 실행 가능한 테스트 로직
+print("테스트 실행 시뮬레이션:")
+repo = UserRepository()
+service = UserService(repo)
+
+# test_create_user
+user = service.create_user("Alice", "alice@example.com")
+assert user.id is not None
+assert user.name == "Alice"
+assert user.email == "alice@example.com"
+print("  PASSED: test_create_user")
+
+# test_duplicate_email
+try:
+    service.create_user("Bob", "alice@example.com")
+    assert False, "Should raise ValueError"
+except ValueError as e:
+    assert "중복" in str(e)
+    print("  PASSED: test_duplicate_email")
+
+# test_invalid_email
+try:
+    service.create_user("Charlie", "invalid-email")
+    assert False
+except ValueError:
+    print("  PASSED: test_invalid_email")
+
+print("\n=== 2. 파라미터화 ===")
+print("""
+@pytest.mark.parametrize("name,email,expected_error", [
+    ("", "test@example.com", "필수"),
+    ("Alice", "", "필수"),
+    ("Alice", "invalid", "유효하지 않은"),
+])
+def test_create_user_validation(user_service, name, email, expected_error):
+    with pytest.raises(ValueError, match=expected_error):
+        user_service.create_user(name, email)
+
+@pytest.mark.parametrize("input_val,expected", [
+    (0, "zero"),
+    (1, "positive"),
+    (-1, "negative"),
+])
+def test_classify(input_val, expected):
+    result = classify(input_val)
+    assert result == expected
+""")
+
+print("=== 3. Mock & Patch ===")
+print("""
+from unittest.mock import MagicMock, patch
+
+def test_with_mock():
+    # Mock 리포지토리 생성
+    mock_repo = MagicMock(spec=UserRepository)
+    mock_repo.find_by_email.return_value = None  # 중복 없음
+    mock_repo.add.return_value = User(id=1, name="Alice", email="alice@test.com")
+
+    service = UserService(mock_repo)
+    user = service.create_user("Alice", "alice@test.com")
+
+    assert user.id == 1
+    mock_repo.find_by_email.assert_called_once_with("alice@test.com")
+    mock_repo.add.assert_called_once()
+
+# patch 데코레이터
+@patch("myapp.services.send_email")
+def test_notification(mock_send_email):
+    mock_send_email.return_value = True
+    result = notify_user("user@test.com", "Hello")
+    mock_send_email.assert_called_with("user@test.com", "Hello")
+""")
+
+# 실행 가능한 Mock 시연
+mock_repo = MagicMock(spec=UserRepository)
+mock_repo.find_by_email.return_value = None
+mock_repo.add.return_value = User(id=1, name="Test", email="test@test.com")
+
+test_service = UserService(mock_repo)
+result = test_service.create_user("Test", "test@test.com")
+assert result.id == 1
+mock_repo.find_by_email.assert_called_once_with("test@test.com")
+print("  PASSED: test_with_mock")
+
+print("\n=== 4. Fixture 스코프 & conftest ===")
+print("""
+# conftest.py
+@pytest.fixture(scope="session")
+def database():
+    \"\"\"세션 전체에서 1번만 생성\"\"\"  
+    db = create_test_database()
+    yield db
+    db.drop()
+
+@pytest.fixture(scope="function")  # 기본값
+def clean_db(database):
+    \"\"\"각 테스트 전 DB 초기화\"\"\"  
+    database.clear_all()
+    yield database
+
+# scope 종류:
+# function: 매 테스트 (기본)
+# class:    매 테스트 클래스
+# module:   매 모듈
+# session:  전체 테스트 세션
+""")
+
+print("=== 5. pytest 유용한 기능 ===")
+print("""
+# 예외 검증
+with pytest.raises(ValueError, match="이메일"):
+    service.create_user("name", "invalid")
+
+# 근사값 비교
+assert 0.1 + 0.2 == pytest.approx(0.3)
+
+# 마커
+@pytest.mark.slow
+def test_heavy_computation(): ...
+
+@pytest.mark.skip(reason="미구현")
+def test_future_feature(): ...
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux only")
+def test_linux_feature(): ...
+
+# 실행: pytest -m "not slow"  (slow 제외)
+# 실행: pytest -k "test_create"  (이름 필터)
+# 실행: pytest --tb=short -q  (간결한 출력)
+""")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `pytest` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

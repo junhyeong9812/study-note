@@ -145,6 +145,12 @@
 .content { display: inline-block; color: #6d28d9; font-size: 14px; font-weight: 500; padding-right: 200px; }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```html
+<div class="scroll-x"><div class="content">← 가로 스크롤 → 오버스크롤이 제한됩니다. 더 많은 콘텐츠가 이어집니다.</div></div>
+```
+
 **실행 결과** — 실행하지 않음 — 브라우저 화면에서 결과를 보는 예제다 — 글로 옮길 출력이 없다.
 
 **풀이 요점**

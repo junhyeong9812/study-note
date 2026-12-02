@@ -372,6 +372,222 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === 커스텀 이터레이터 구현 ===
+
+// 1. 피보나치 이터레이터
+struct Fibonacci {
+    a: u64,
+    b: u64,
+}
+
+impl Fibonacci {
+    fn new() -> Self {
+        Fibonacci { a: 0, b: 1 }
+    }
+}
+
+impl Iterator for Fibonacci {
+    type Item = u64;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let result = self.a;
+        let next = self.a.checked_add(self.b)?; // 오버플로우시 None
+        self.a = self.b;
+        self.b = next;
+        Some(result)
+    }
+}
+
+// 2. Range 이터레이터 (step 포함)
+struct StepRange {
+    current: i32,
+    end: i32,
+    step: i32,
+}
+
+impl StepRange {
+    fn new(start: i32, end: i32, step: i32) -> Self {
+        StepRange { current: start, end, step }
+    }
+}
+
+impl Iterator for StepRange {
+    type Item = i32;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if (self.step > 0 && self.current < self.end)
+            || (self.step < 0 && self.current > self.end) {
+            let val = self.current;
+            self.current += self.step;
+            Some(val)
+        } else {
+            None
+        }
+    }
+
+    // size_hint 구현으로 collect 최적화
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let remaining = if self.step > 0 {
+            ((self.end - self.current) as usize + self.step as usize - 1) / self.step as usize
+        } else if self.step < 0 {
+            ((self.current - self.end) as usize + (-self.step) as usize - 1) / (-self.step) as usize
+        } else {
+            0
+        };
+        (remaining, Some(remaining))
+    }
+}
+
+// 3. 윈도우 이터레이터
+struct Windowed<I: Iterator> {
+    iter: I,
+    buffer: Vec<I::Item>,
+    size: usize,
+    first: bool,
+}
+
+impl<I: Iterator> Windowed<I>
+where I::Item: Clone {
+    fn new(iter: I, size: usize) -> Self {
+        Windowed {
+            iter,
+            buffer: Vec::with_capacity(size),
+            size,
+            first: true,
+        }
+    }
+}
+
+impl<I: Iterator> Iterator for Windowed<I>
+where I::Item: Clone {
+    type Item = Vec<I::Item>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.first {
+            // 첫 윈도우: size만큼 채우기
+            for _ in 0..self.size {
+                self.buffer.push(self.iter.next()?);
+            }
+            self.first = false;
+        } else {
+            // 이후: 앞 하나 제거, 뒤 하나 추가
+            self.buffer.remove(0);
+            self.buffer.push(self.iter.next()?);
+        }
+        Some(self.buffer.clone())
+    }
+}
+
+fn main() {
+    // === 1. scan: 상태 있는 map ===
+    println!("=== scan (누적합) ===");
+    let cumsum: Vec<i32> = [1, 2, 3, 4, 5].iter()
+        .scan(0, |state, &x| {
+            *state += x;
+            Some(*state)
+        })
+        .collect();
+    println!("cumulative sum: {:?}", cumsum); // [1, 3, 6, 10, 15]
+
+    // scan으로 이동 평균
+    let data = vec![10.0, 20.0, 30.0, 25.0, 15.0, 35.0];
+    let moving_avg: Vec<f64> = data.iter()
+        .scan((0.0, 0usize), |(sum, count), &x| {
+            *sum += x;
+            *count += 1;
+            Some(*sum / *count as f64)
+        })
+        .collect();
+    println!("moving average: {:?}", moving_avg);
+
+    // === 2. inspect: 디버깅용 peek ===
+    println!("\n=== inspect ===");
+    let result: Vec<i32> = (1..=10)
+        .inspect(|x| print!("[원본:{}] ", x))
+        .filter(|x| x % 3 == 0)
+        .inspect(|x| print!("[필터후:{}] ", x))
+        .map(|x| x * x)
+        .collect();
+    println!();
+    println!("결과: {:?}", result);
+
+    // === 3. by_ref: 이터레이터 일부만 소비 ===
+    println!("\n=== by_ref ===");
+    let nums = vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    let mut iter = nums.iter();
+
+    // 처음 3개만 소비 (by_ref로 빌려서)
+    let first3: Vec<&i32> = iter.by_ref().take(3).collect();
+    println!("first 3: {:?}", first3);
+
+    // 나머지 계속 사용
+    let rest: Vec<&i32> = iter.collect();
+    println!("rest: {:?}", rest);
+
+    // === 4. fuse: None 이후 항상 None 보장 ===
+    println!("\n=== fuse ===");
+    // 일부 이터레이터는 None 반환 후 다시 Some을 줄 수 있음
+    // fuse()는 첫 None 이후 항상 None 보장
+    let data = vec![1, 2, 3];
+    let mut fused = data.into_iter().fuse();
+    println!("fuse: {:?}, {:?}, {:?}, {:?}, {:?}",
+        fused.next(), fused.next(), fused.next(),
+        fused.next(), fused.next()); // Some(1), Some(2), Some(3), None, None
+
+    // === 5. 커스텀 이터레이터: Fibonacci ===
+    println!("\n=== 커스텀: Fibonacci ===");
+    let fibs: Vec<u64> = Fibonacci::new().take(15).collect();
+    println!("피보나치 15개: {:?}", fibs);
+
+    let big_fib = Fibonacci::new()
+        .find(|&x| x > 1_000_000);
+    println!("100만 초과 첫 피보나치: {:?}", big_fib);
+
+    // === 6. 커스텀: StepRange ===
+    println!("\n=== 커스텀: StepRange ===");
+    let by2: Vec<i32> = StepRange::new(0, 20, 3).collect();
+    println!("0..20 step 3: {:?}", by2);
+
+    let countdown: Vec<i32> = StepRange::new(10, 0, -2).collect();
+    println!("10..0 step -2: {:?}", countdown);
+
+    // === 7. 커스텀: Windowed ===
+    println!("\n=== 커스텀: Windowed ===");
+    let data = vec![1, 2, 3, 4, 5, 6];
+    let windows: Vec<Vec<i32>> = Windowed::new(data.into_iter(), 3).collect();
+    println!("windows(3): {:?}", windows);
+
+    // === 8. successors / from_fn ===
+    println!("\n=== std::iter 함수들 ===");
+    // from_fn: 클로저로 이터레이터 생성
+    let mut count = 0;
+    let counter: Vec<i32> = std::iter::from_fn(|| {
+        count += 1;
+        if count <= 5 { Some(count) } else { None }
+    }).collect();
+    println!("from_fn: {:?}", counter);
+
+    // successors: 이전 값으로 다음 값 생성
+    let powers: Vec<u64> = std::iter::successors(Some(1u64), |&prev| {
+        prev.checked_mul(2)
+    }).take(10).collect();
+    println!("successors (2의 거듭제곱): {:?}", powers);
+
+    // repeat, repeat_with
+    let fives: Vec<i32> = std::iter::repeat(5).take(4).collect();
+    println!("repeat: {:?}", fives);
+
+    // once, empty
+    let with_header: Vec<&str> = std::iter::once("=== 헤더 ===")
+        .chain(["데이터1", "데이터2"].iter().cloned())
+        .collect();
+    println!("once + chain: {:?}", with_header);
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

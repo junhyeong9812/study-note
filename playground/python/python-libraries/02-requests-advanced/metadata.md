@@ -10,4 +10,4 @@
 | 원본 | study-site 항목 데이터 `data/python/libraries.json` 의 2번째 · `requests-advanced` |
 | 정답 코드 | `python/python-libraries/reference/requests-advanced.py` |
 | 장 원본 | — |
-| 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 실행 | 실행하지 않음 — 외부 라이브러리 `requests` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다 |

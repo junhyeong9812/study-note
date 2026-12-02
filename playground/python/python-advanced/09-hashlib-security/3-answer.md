@@ -335,6 +335,190 @@ print("HMAC: 메시지 무결성 + 인증")
 print("hmac.compare_digest: 타이밍 공격 방지 비교")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# hashlib - 해시 함수와 비밀번호 보안
+
+import hashlib
+import hmac
+import os
+import secrets
+import binascii
+
+
+# === 1. 기본 해시 ===
+print("=== 해시 함수 ===")
+message = "Hello, Python!".encode('utf-8')
+
+# MD5 (보안 용도 부적합, 체크섬용)
+md5_hash = hashlib.md5(message).hexdigest()
+print(f"MD5:     {md5_hash}")
+
+# SHA-1 (보안 용도 부적합)
+sha1_hash = hashlib.sha1(message).hexdigest()
+print(f"SHA-1:   {sha1_hash}")
+
+# SHA-256 (권장)
+sha256_hash = hashlib.sha256(message).hexdigest()
+print(f"SHA-256: {sha256_hash}")
+
+# SHA-512
+sha512_hash = hashlib.sha512(message).hexdigest()
+print(f"SHA-512: {sha512_hash[:64]}...")
+
+# SHA-3
+sha3_hash = hashlib.sha3_256(message).hexdigest()
+print(f"SHA3-256: {sha3_hash}")
+
+# BLAKE2 (빠름)
+blake2_hash = hashlib.blake2b(message, digest_size=32).hexdigest()
+print(f"BLAKE2b: {blake2_hash}")
+
+
+# === 2. 파일 해시 (무결성 검증) ===
+print("\n=== 파일 해시 ===")
+
+def file_hash(filepath, algorithm='sha256', chunk_size=8192):
+    """대용량 파일의 해시 계산 (메모리 효율적)"""
+    h = hashlib.new(algorithm)
+    with open(filepath, 'rb') as f:
+        while chunk := f.read(chunk_size):
+            h.update(chunk)
+    return h.hexdigest()
+
+# 사용: checksum = file_hash('big_file.zip')
+
+# 점진적 업데이트
+h = hashlib.sha256()
+h.update(b"Hello, ")
+h.update(b"Python!")
+print(f"점진적 해시: {h.hexdigest()}")
+print(f"일괄 해시:   {sha256_hash}")
+print(f"결과 동일:   {h.hexdigest() == sha256_hash}")
+
+
+# === 3. 솔트 해싱 (비밀번호) ===
+print("\n=== 솔트 해싱 ===")
+
+def hash_password_simple(password, salt=None):
+    """솔트 + SHA-256 (기본 수준)"""
+    if salt is None:
+        salt = os.urandom(32)  # 32바이트 랜덤 솔트
+    salted = salt + password.encode('utf-8')
+    hashed = hashlib.sha256(salted).hexdigest()
+    return salt.hex(), hashed
+
+salt, hashed = hash_password_simple('mypassword123')
+print(f"솔트: {salt}")
+print(f"해시: {hashed}")
+
+# 검증
+salt_bytes = bytes.fromhex(salt)
+_, verify_hash = hash_password_simple('mypassword123', salt_bytes)
+print(f"검증: {verify_hash == hashed}")
+
+
+# === 4. PBKDF2 (권장 비밀번호 해싱) ===
+print("\n=== PBKDF2 ===")
+
+def hash_password_pbkdf2(password, salt=None, iterations=600000):
+    """PBKDF2-HMAC-SHA256 (NIST 권장)"""
+    if salt is None:
+        salt = os.urandom(32)
+    dk = hashlib.pbkdf2_hmac(
+        'sha256',
+        password.encode('utf-8'),
+        salt,
+        iterations=iterations,
+        dklen=32
+    )
+    # 저장 형식: iterations$salt$hash
+    return f"{iterations}${salt.hex()}${dk.hex()}"
+
+def verify_password_pbkdf2(password, stored):
+    """PBKDF2 비밀번호 검증"""
+    iterations, salt_hex, hash_hex = stored.split('$')
+    salt = bytes.fromhex(salt_hex)
+    dk = hashlib.pbkdf2_hmac(
+        'sha256',
+        password.encode('utf-8'),
+        salt,
+        iterations=int(iterations),
+        dklen=32
+    )
+    return hmac.compare_digest(dk.hex(), hash_hex)  # 타이밍 공격 방지
+
+stored = hash_password_pbkdf2('secure_password')
+print(f"저장값: {stored[:50]}...")
+print(f"검증 (맞는 비밀번호): {verify_password_pbkdf2('secure_password', stored)}")
+print(f"검증 (틀린 비밀번호): {verify_password_pbkdf2('wrong_password', stored)}")
+
+
+# === 5. bcrypt (전용 비밀번호 해시) ===
+print("\n=== bcrypt 패턴 ===")
+# pip install bcrypt
+# import bcrypt
+# 
+# # 해싱
+# password = 'secure_password'.encode('utf-8')
+# salt = bcrypt.gensalt(rounds=12)  # cost factor
+# hashed = bcrypt.hashpw(password, salt)
+# print(f"bcrypt: {hashed}")
+# 
+# # 검증
+# is_valid = bcrypt.checkpw(password, hashed)
+# print(f"검증: {is_valid}")
+
+print("bcrypt.gensalt(rounds=12): 솔트 생성")
+print("bcrypt.hashpw(password, salt): 해싱")
+print("bcrypt.checkpw(password, hashed): 검증")
+print("rounds=12는 약 0.25초 소요 (brute-force 방지)")
+
+
+# === 6. HMAC (메시지 인증 코드) ===
+print("\n=== HMAC ===")
+
+secret_key = b'my-secret-key-for-hmac'
+message = b'중요한 메시지'
+
+# HMAC 생성
+mac = hmac.new(secret_key, message, hashlib.sha256)
+print(f"HMAC: {mac.hexdigest()}")
+
+# HMAC 검증 (타이밍 공격 방지)
+expected_mac = mac.hexdigest()
+received_mac = hmac.new(secret_key, message, hashlib.sha256).hexdigest()
+is_valid = hmac.compare_digest(expected_mac, received_mac)
+print(f"HMAC 검증: {is_valid}")
+
+# Webhook 서명 검증 패턴
+def verify_webhook_signature(payload, signature, secret):
+    expected = hmac.new(
+        secret.encode(), payload.encode(), hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(f"sha256={expected}", signature)
+
+
+# === 7. 보안 토큰 생성 ===
+print("\n=== 보안 토큰 ===")
+print(f"토큰(hex):     {secrets.token_hex(32)}")
+print(f"토큰(urlsafe): {secrets.token_urlsafe(32)}")
+print(f"토큰(bytes):   {secrets.token_bytes(16).hex()}")
+print(f"랜덤 숫자(0-99): {secrets.randbelow(100)}")
+print(f"안전한 비교: secrets.compare_digest(a, b)")
+
+
+print("\nhashlib 보안 핵심 정리")
+print("="*50)
+print("MD5/SHA-1: 보안 부적합, 체크섬에만 사용")
+print("SHA-256: 일반 해싱에 권장")
+print("PBKDF2: 비밀번호 해싱 표준 (NIST 권장)")
+print("bcrypt: 비밀번호 전용 (자동 솔트, 시간 조절)")
+print("HMAC: 메시지 무결성 + 인증")
+print("hmac.compare_digest: 타이밍 공격 방지 비교")
+```
+
 **실행 결과** — 실행하지 않음 — 예제 코드를 읽지 못했다(문법 오류) — 실행하지 않았다.
 
 **풀이 요점**

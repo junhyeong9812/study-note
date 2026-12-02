@@ -217,6 +217,86 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+use std::ffi::{CStr, CString};
+use std::os::raw::{c_char, c_int, c_double};
+
+// C 함수 선언 (링커가 libc에서 찾음)
+extern "C" {
+    fn abs(input: c_int) -> c_int;
+    fn sqrt(input: c_double) -> c_double;
+    fn strlen(s: *const c_char) -> usize;
+}
+
+// Rust 함수를 C 호출 규약으로 내보내기
+#[no_mangle]
+pub extern "C" fn rust_add(a: c_int, b: c_int) -> c_int {
+    a + b
+}
+
+// 안전한 래퍼
+fn safe_abs(n: i32) -> i32 {
+    unsafe { abs(n) }
+}
+
+fn safe_sqrt(n: f64) -> f64 {
+    unsafe { sqrt(n) }
+}
+
+fn safe_strlen(s: &str) -> usize {
+    let c_string = CString::new(s).expect("CString 생성 실패 (내부 null 바이트)");
+    unsafe { strlen(c_string.as_ptr()) }
+}
+
+fn main() {
+    // === C 함수 호출 ===
+    println!("=== C 함수 호출 ===");
+    println!("abs(-42) = {}", safe_abs(-42));     // 42
+    println!("sqrt(144) = {}", safe_sqrt(144.0));  // 12.0
+    println!("strlen(\"hello\") = {}", safe_strlen("hello")); // 5
+
+    // === CString (Rust → C) ===
+    println!("\n=== CString (Rust -> C) ===");
+    let rust_string = String::from("Hello from Rust!");
+    let c_string = CString::new(rust_string).unwrap();
+    println!("CString: {:?}", c_string);           // "Hello from Rust!" + null 종료
+    println!("as_ptr: {:?}", c_string.as_ptr());   // *const c_char
+    println!("as_bytes: {:?}", &c_string.as_bytes()[..5]); // [72, 101, 108, 108, 111]
+
+    // null 바이트가 포함되면 에러
+    let result = CString::new("hello\0world");
+    println!("null 포함: {:?}", result); // Err(NulError)
+
+    // === CStr (C → Rust) ===
+    println!("\n=== CStr (C -> Rust) ===");
+    let c_string = CString::new("Hello from C!").unwrap();
+    let c_ptr: *const c_char = c_string.as_ptr();
+
+    // 실제로는 C에서 받은 포인터를 이렇게 변환
+    unsafe {
+        let c_str: &CStr = CStr::from_ptr(c_ptr);
+        let rust_str: &str = c_str.to_str().unwrap();
+        println!("C → Rust: {}", rust_str);
+
+        // 또는 to_string_lossy (잘못된 UTF-8도 처리)
+        let lossy: std::borrow::Cow<str> = c_str.to_string_lossy();
+        println!("lossy: {}", lossy);
+    }
+
+    // === Rust 함수 내보내기 테스트 ===
+    println!("\n=== Rust extern fn ===");
+    println!("rust_add(3, 4) = {}", rust_add(3, 4)); // 7
+
+    // === 바이트 슬라이스에서 CStr ===
+    println!("\n=== 바이트에서 CStr ===");
+    let bytes = b"hello\0";
+    let c_str = CStr::from_bytes_with_nul(bytes).unwrap();
+    println!("from bytes: {:?}", c_str.to_str().unwrap()); // "hello"
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

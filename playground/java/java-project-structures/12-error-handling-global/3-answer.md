@@ -400,6 +400,238 @@ public class ErrorHandlingDemo {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```java
+// === 글로벌 에러 처리 시스템 ===
+// 예외 계층 + @ControllerAdvice 패턴 + 에러 응답 표준화
+
+import java.util.*;
+import java.time.LocalDateTime;
+
+// === 표준 에러 응답 ===
+class ErrorResponse {
+    private final String code;
+    private final String message;
+    private final int status;
+    private final String timestamp;
+    private final Map<String, String> details;
+
+    private ErrorResponse(String code, String message, int status, Map<String, String> details) {
+        this.code = code;
+        this.message = message;
+        this.status = status;
+        this.timestamp = LocalDateTime.now().toString();
+        this.details = details != null ? details : Map.of();
+    }
+
+    public static ErrorResponse of(String code, String message, int status) {
+        return new ErrorResponse(code, message, status, null);
+    }
+
+    public static ErrorResponse withDetails(String code, String message, int status,
+                                             Map<String, String> details) {
+        return new ErrorResponse(code, message, status, details);
+    }
+
+    @Override
+    public String toString() {
+        String det = details.isEmpty() ? "" : ", details=" + details;
+        return String.format("ErrorResponse{code='%s', status=%d, message='%s'%s}",
+            code, status, message, det);
+    }
+}
+
+// === 예외 계층 구조 ===
+// BaseException (최상위)
+abstract class BaseException extends RuntimeException {
+    private final String errorCode;
+    private final int httpStatus;
+
+    protected BaseException(String errorCode, String message, int httpStatus) {
+        super(message);
+        this.errorCode = errorCode;
+        this.httpStatus = httpStatus;
+    }
+
+    protected BaseException(String errorCode, String message, int httpStatus, Throwable cause) {
+        super(message, cause);
+        this.errorCode = errorCode;
+        this.httpStatus = httpStatus;
+    }
+
+    public String getErrorCode() { return errorCode; }
+    public int getHttpStatus() { return httpStatus; }
+}
+
+// 비즈니스 예외 (4xx)
+class BusinessException extends BaseException {
+    protected BusinessException(String errorCode, String message, int httpStatus) {
+        super(errorCode, message, httpStatus);
+    }
+}
+
+class EntityNotFoundException extends BusinessException {
+    public EntityNotFoundException(String entity, Long id) {
+        super("NOT_FOUND", entity + " 없음: id=" + id, 404);
+    }
+}
+
+class DuplicateResourceException extends BusinessException {
+    public DuplicateResourceException(String field, String value) {
+        super("DUPLICATE", field + " 중복: " + value, 409);
+    }
+}
+
+class ValidationException extends BusinessException {
+    private final Map<String, String> fieldErrors;
+
+    public ValidationException(Map<String, String> fieldErrors) {
+        super("VALIDATION_ERROR", "입력값 검증 실패", 400);
+        this.fieldErrors = fieldErrors;
+    }
+
+    public Map<String, String> getFieldErrors() { return fieldErrors; }
+}
+
+class UnauthorizedException extends BusinessException {
+    public UnauthorizedException(String message) {
+        super("UNAUTHORIZED", message, 401);
+    }
+}
+
+// 시스템 예외 (5xx)
+class SystemException extends BaseException {
+    public SystemException(String message, Throwable cause) {
+        super("INTERNAL_ERROR", message, 500, cause);
+    }
+}
+
+// === GlobalExceptionHandler (@ControllerAdvice 패턴) ===
+class GlobalExceptionHandler {
+
+    public ErrorResponse handle(Exception e) {
+        // 비즈니스 예외 → 클라이언트에게 상세 정보 제공
+        if (e instanceof ValidationException ve) {
+            return ErrorResponse.withDetails(
+                ve.getErrorCode(), ve.getMessage(), ve.getHttpStatus(), ve.getFieldErrors());
+        }
+
+        if (e instanceof BaseException be) {
+            return ErrorResponse.of(be.getErrorCode(), be.getMessage(), be.getHttpStatus());
+        }
+
+        // 알 수 없는 예외 → 500, 내부 메시지 숨김
+        System.err.println("[UNEXPECTED] " + e.getClass().getSimpleName() + ": " + e.getMessage());
+        return ErrorResponse.of("INTERNAL_ERROR", "서버 내부 오류가 발생했습니다", 500);
+    }
+}
+
+// === 서비스 (예외를 발생시키는 비즈니스 로직) ===
+class MemberService {
+    private final Map<Long, String> members = new HashMap<>();
+    private long seq = 0;
+
+    public String register(String name, String email) {
+        // 유효성 검증
+        Map<String, String> errors = new LinkedHashMap<>();
+        if (name == null || name.isBlank()) errors.put("name", "이름은 필수입니다");
+        if (email == null || !email.contains("@")) errors.put("email", "올바른 이메일 형식이 아닙니다");
+        if (!errors.isEmpty()) throw new ValidationException(errors);
+
+        // 중복 검사
+        if (members.containsValue(email)) throw new DuplicateResourceException("email", email);
+
+        members.put(++seq, email);
+        return "회원 가입 완료: " + name;
+    }
+
+    public String findById(Long id) {
+        String email = members.get(id);
+        if (email == null) throw new EntityNotFoundException("회원", id);
+        return "회원: " + email;
+    }
+
+    public String adminOnly(String role) {
+        if (!"ADMIN".equals(role)) throw new UnauthorizedException("관리자 권한이 필요합니다");
+        return "관리자 페이지";
+    }
+
+    public String riskyOperation() {
+        throw new RuntimeException("NullPointerException at line 42");
+    }
+}
+
+// === Controller (글로벌 핸들러 통합) ===
+class MemberController {
+    private final MemberService service;
+    private final GlobalExceptionHandler exHandler;
+
+    public MemberController(MemberService service, GlobalExceptionHandler exHandler) {
+        this.service = service;
+        this.exHandler = exHandler;
+    }
+
+    private Object safeExecute(Runnable printer) {
+        try {
+            printer.run();
+            return null;
+        } catch (Exception e) {
+            ErrorResponse error = exHandler.handle(e);
+            System.out.println("  응답: " + error);
+            return error;
+        }
+    }
+
+    public void register(String name, String email) {
+        safeExecute(() -> System.out.println("  응답: " + service.register(name, email)));
+    }
+
+    public void findById(Long id) {
+        safeExecute(() -> System.out.println("  응답: " + service.findById(id)));
+    }
+
+    public void adminOnly(String role) {
+        safeExecute(() -> System.out.println("  응답: " + service.adminOnly(role)));
+    }
+
+    public void riskyOperation() {
+        safeExecute(() -> System.out.println("  응답: " + service.riskyOperation()));
+    }
+}
+
+public class ErrorHandlingDemo {
+    public static void main(String[] args) {
+        MemberController controller = new MemberController(
+            new MemberService(), new GlobalExceptionHandler());
+
+        // 1. 정상 등록
+        System.out.println("=== 정상 등록 ===");
+        controller.register("김철수", "kim@test.com");
+
+        // 2. 유효성 검증 실패 (400)
+        System.out.println("\n=== 유효성 검증 실패 ===");
+        controller.register("", "invalid-email");
+
+        // 3. 중복 (409)
+        System.out.println("\n=== 중복 등록 ===");
+        controller.register("이영희", "kim@test.com");
+
+        // 4. 리소스 없음 (404)
+        System.out.println("\n=== 존재하지 않는 회원 ===");
+        controller.findById(99L);
+
+        // 5. 권한 없음 (401)
+        System.out.println("\n=== 권한 없음 ===");
+        controller.adminOnly("USER");
+
+        // 6. 예상치 못한 에러 (500)
+        System.out.println("\n=== 시스템 에러 ===");
+        controller.riskyOperation();
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Java 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(JDK 로 돌려 확인한다).
 
 **풀이 요점**

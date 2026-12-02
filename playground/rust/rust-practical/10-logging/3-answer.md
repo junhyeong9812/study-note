@@ -373,6 +373,226 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === 로깅 패턴: 구조화된 로그 시스템 ===
+// Cargo.toml:
+//   log = "0.4"
+//   env_logger = "0.11"
+//   tracing = "0.1"
+//   tracing-subscriber = "0.3"
+
+use std::fmt;
+use std::time::SystemTime;
+
+// ===== 1. 로그 레벨 정의 =====
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Level {
+    Trace,
+    Debug,
+    Info,
+    Warn,
+    Error,
+}
+
+impl fmt::Display for Level {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Level::Trace => write!(f, "TRACE"),
+            Level::Debug => write!(f, "DEBUG"),
+            Level::Info =>  write!(f, "INFO "),
+            Level::Warn =>  write!(f, "WARN "),
+            Level::Error => write!(f, "ERROR"),
+        }
+    }
+}
+
+// ===== 2. 로거 구현 =====
+
+struct Logger {
+    min_level: Level,
+    module_filters: Vec<(String, Level)>,
+}
+
+impl Logger {
+    fn new(min_level: Level) -> Self {
+        Logger {
+            min_level,
+            module_filters: Vec::new(),
+        }
+    }
+
+    fn with_module_level(mut self, module: &str, level: Level) -> Self {
+        self.module_filters.push((module.to_string(), level));
+        self
+    }
+
+    fn enabled(&self, level: Level, module: &str) -> bool {
+        // 모듈별 필터 확인
+        for (filter_module, filter_level) in &self.module_filters {
+            if module.starts_with(filter_module.as_str()) {
+                return level >= *filter_level;
+            }
+        }
+        level >= self.min_level
+    }
+
+    fn log(&self, level: Level, module: &str, message: &str) {
+        if !self.enabled(level, module) {
+            return;
+        }
+
+        let now = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap();
+        let secs = now.as_secs() % 86400; // 하루 내 초
+        let hours = secs / 3600;
+        let mins = (secs % 3600) / 60;
+        let s = secs % 60;
+
+        println!("{:02}:{:02}:{:02} [{}] {} - {}",
+            hours, mins, s, level, module, message);
+    }
+}
+
+// ===== 3. 구조화된 로깅 (tracing 스타일) =====
+
+#[derive(Debug)]
+struct Span {
+    name: String,
+    fields: Vec<(String, String)>,
+    start: std::time::Instant,
+}
+
+impl Span {
+    fn new(name: &str) -> Self {
+        println!("  -> {} 시작", name);
+        Span {
+            name: name.to_string(),
+            fields: Vec::new(),
+            start: std::time::Instant::now(),
+        }
+    }
+
+    fn field(mut self, key: &str, value: &str) -> Self {
+        self.fields.push((key.to_string(), value.to_string()));
+        self
+    }
+}
+
+impl Drop for Span {
+    fn drop(&mut self) {
+        let elapsed = self.start.elapsed();
+        let fields_str: Vec<String> = self.fields.iter()
+            .map(|(k, v)| format!("{}={}", k, v))
+            .collect();
+        let fields = if fields_str.is_empty() {
+            String::new()
+        } else {
+            format!(" {{{}}}", fields_str.join(", "))
+        };
+        println!("  <- {} 완료{} ({:?})", self.name, fields, elapsed);
+    }
+}
+
+// ===== 4. 로그 매크로 시뮬레이션 =====
+
+macro_rules! log_msg {
+    ($logger:expr, $level:expr, $module:expr, $($arg:tt)*) => {{
+        $logger.log($level, $module, &format!($($arg)*));
+    }};
+}
+
+// ===== 5. 실제 사용 예시 =====
+
+fn process_request(logger: &Logger, request_id: &str, path: &str) {
+    let _span = Span::new("process_request")
+        .field("request_id", request_id)
+        .field("path", path);
+
+    log_msg!(logger, Level::Info, "http::server", "요청 수신: {} {}", request_id, path);
+
+    // 인증 단계
+    log_msg!(logger, Level::Debug, "http::auth", "토큰 검증 중...");
+    log_msg!(logger, Level::Trace, "http::auth", "토큰 디코딩 세부 정보...");
+    log_msg!(logger, Level::Info, "http::auth", "인증 성공: user_42");
+
+    // DB 쿼리
+    log_msg!(logger, Level::Debug, "db::query", "SELECT * FROM users WHERE id = 42");
+    log_msg!(logger, Level::Trace, "db::pool", "커넥션 풀에서 연결 획득");
+
+    // 응답
+    log_msg!(logger, Level::Info, "http::server", "응답 전송: 200 OK");
+}
+
+fn simulate_error(logger: &Logger) {
+    log_msg!(logger, Level::Warn, "db::pool", "커넥션 풀 80% 사용 중");
+    log_msg!(logger, Level::Error, "db::query", "쿼리 실패: connection refused");
+    log_msg!(logger, Level::Error, "http::server", "내부 서버 에러: 500");
+}
+
+fn main() {
+    println!("=== 1. 기본 로깅 (모든 레벨) ===");
+    let logger = Logger::new(Level::Trace);
+    log_msg!(logger, Level::Trace, "app", "트레이스 메시지");
+    log_msg!(logger, Level::Debug, "app", "디버그 메시지");
+    log_msg!(logger, Level::Info, "app", "정보 메시지");
+    log_msg!(logger, Level::Warn, "app", "경고 메시지");
+    log_msg!(logger, Level::Error, "app", "에러 메시지");
+
+    println!("\n=== 2. 모듈별 필터링 ===");
+    let filtered_logger = Logger::new(Level::Info)
+        .with_module_level("db", Level::Debug)    // DB는 Debug부터
+        .with_module_level("http::auth", Level::Trace); // 인증은 Trace부터
+
+    println!("필터: 기본=INFO, db=DEBUG, http::auth=TRACE");
+    process_request(&filtered_logger, "req-001", "/api/users");
+
+    println!("\n=== 3. 에러 로깅 ===");
+    simulate_error(&filtered_logger);
+
+    println!("\n=== 4. 구조화된 로깅 (Span) ===");
+    {
+        let _outer = Span::new("http_request")
+            .field("method", "GET")
+            .field("path", "/api/users");
+
+        {
+            let _inner = Span::new("db_query")
+                .field("sql", "SELECT * FROM users");
+            // 쿼리 실행 시뮬레이션
+            let sum: u64 = (0..100_000).sum();
+            let _ = sum;
+        } // db_query 스팬 종료 + 소요 시간 출력
+
+    } // http_request 스팬 종료
+
+    println!("\n=== 실제 사용 코드 ===");
+    println!(r#"
+// // env_logger
+// env_logger::init();  // RUST_LOG=debug cargo run
+// log::info!("서버 시작");
+// log::debug!("설정: {{:?}}", config);
+//
+// // tracing
+// tracing_subscriber::fmt()
+//     .with_max_level(tracing::Level::DEBUG)
+//     .with_target(true)
+//     .json()  // JSON 형식 출력
+//     .init();
+//
+// #[tracing::instrument]
+// async fn handle_request(req: Request) -> Response {{
+//     tracing::info!(path = %req.path(), "요청 처리");
+//     let user = get_user(req.user_id()).await;
+//     tracing::debug!(?user, "유저 조회 완료");
+// }}
+"#);
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

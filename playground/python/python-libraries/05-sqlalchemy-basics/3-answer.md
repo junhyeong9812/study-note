@@ -308,6 +308,129 @@ with SessionLocal() as session:
     print(f"남은 사용자: {remaining}")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# SQLAlchemy 2.0 스타일 기본
+from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, text
+from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from datetime import datetime
+
+# === Engine 생성 (SQLite 인메모리) ===
+engine = create_engine(
+    "sqlite:///:memory:",  # 인메모리 DB (실행 가능!)
+    echo=False              # SQL 로그 출력 여부
+)
+# 실무에서는:
+# engine = create_engine("postgresql://user:pass@localhost/dbname", pool_size=5)
+
+# === 모델 정의 ===
+Base = declarative_base()
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(100), nullable=False)
+    email = Column(String(200), unique=True, nullable=False)
+    age = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.now)
+
+    def __repr__(self):
+        return f"User(id={self.id}, name='{self.name}', email='{self.email}')"
+
+class Product(Base):
+    __tablename__ = "products"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(200), nullable=False)
+    price = Column(Float, nullable=False)
+    stock = Column(Integer, default=0)
+
+    def __repr__(self):
+        return f"Product(id={self.id}, name='{self.name}', price={self.price})"
+
+# === 테이블 생성 ===
+Base.metadata.create_all(engine)
+print("=== 테이블 생성 완료 ===")
+print(f"생성된 테이블: {list(Base.metadata.tables.keys())}")
+
+# === Session 팩토리 ===
+SessionLocal = sessionmaker(bind=engine)
+
+# === CREATE (생성) ===
+print("\n=== CREATE ===")
+with SessionLocal() as session:
+    user1 = User(name="Alice", email="alice@example.com", age=30)
+    user2 = User(name="Bob", email="bob@example.com", age=25)
+    user3 = User(name="Charlie", email="charlie@example.com", age=35)
+
+    session.add(user1)            # 단일 추가
+    session.add_all([user2, user3])  # 여러 개 추가
+    session.commit()
+    print(f"생성: {user1}")
+    print(f"생성: {user2}")
+    print(f"생성: {user3}")
+
+# === READ (조회) ===
+print("\n=== READ ===")
+with SessionLocal() as session:
+    # 전체 조회
+    users = session.query(User).all()
+    print(f"전체 조회: {users}")
+
+    # 조건 조회
+    alice = session.query(User).filter(User.name == "Alice").first()
+    print(f"filter: {alice}")
+
+    # filter_by (간단한 == 조건)
+    bob = session.query(User).filter_by(name="Bob").first()
+    print(f"filter_by: {bob}")
+
+    # PK로 조회
+    user_by_id = session.get(User, 1)
+    print(f"get(1): {user_by_id}")
+
+    # 복합 조건
+    result = session.query(User).filter(
+        User.age >= 30,
+        User.name != "Charlie"
+    ).all()
+    print(f"age >= 30, name != Charlie: {result}")
+
+    # 정렬, 제한
+    ordered = session.query(User).order_by(User.age.desc()).limit(2).all()
+    print(f"나이 내림차순 상위 2: {ordered}")
+
+    # count
+    count = session.query(User).count()
+    print(f"총 사용자 수: {count}")
+
+# === UPDATE (수정) ===
+print("\n=== UPDATE ===")
+with SessionLocal() as session:
+    user = session.query(User).filter_by(name="Alice").first()
+    user.age = 31  # 직접 수정
+    session.commit()
+    print(f"수정 후: {user}")
+
+    # 벌크 업데이트
+    session.query(User).filter(User.age < 30).update({"age": 30})
+    session.commit()
+    print("벌크 업데이트: age < 30인 사용자 -> age = 30")
+
+# === DELETE (삭제) ===
+print("\n=== DELETE ===")
+with SessionLocal() as session:
+    user = session.query(User).filter_by(name="Charlie").first()
+    session.delete(user)
+    session.commit()
+    print(f"삭제: Charlie")
+
+    remaining = session.query(User).all()
+    print(f"남은 사용자: {remaining}")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `sqlalchemy` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

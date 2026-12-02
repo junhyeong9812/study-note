@@ -7,7 +7,7 @@
 
 ### 1. 바깥 호출이 먼저, 안쪽 호출이 나중 — `['json.load', 'open', 'list', 'data.values', 'print', 'len']`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다)
 
 ```text
 ['json.load', 'open', 'list', 'data.values', 'print', 'len']
@@ -30,7 +30,7 @@
 
 ### 3. `[DEBUG] add() 호출` 뒤에 `add(3, 4) = 7` — `multiply` 로그는 없다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (코드를 읽어 추론한 것이다 — 원본 예제를 돌린 「실행 결과」의 같은 줄과 맞는다)
 
 ```text
 [DEBUG] add() 호출
@@ -60,10 +60,10 @@ add(3, 4) = 7
 
 ### 6. `a` 는 `[1, 2, 3, (4, 5)]`, `b` 는 예외로 거부된다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다. 원본 예제를 돌린 「실행 결과」의 같은 값과 맞는다)
 - `a` 에는 리스트 `[1, 2, 3, (4, 5)]` 가 들어간다 — 안의 튜플까지 리터럴이다.
 - `b` 줄은 셸 명령을 실행하지 않고 예외로 끝난다.
-  문법은 맞고 리터럴이 아니므로 `ValueError` 쪽일 것이다(원본에 근거 없음 — 추론).
+  문법은 맞고 리터럴이 아니므로 `ValueError` 다 — 원본 예제를 돌린 「실행 결과」의 `악성 코드 차단: ValueError` 줄이 그것이다.
   원본은 이를 `except (ValueError, SyntaxError)` 로 잡아 `악성 코드 차단: <예외 이름>` 을 찍는다.
 
 **왜 그런가**
@@ -407,7 +407,297 @@ print("ast.literal_eval(): 안전한 리터럴 평가")
 print("활용: 린터, 코드 생성, 자동 리팩토링, 보안 검사")
 ```
 
-**실행 결과** — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# AST (Abstract Syntax Tree) - 코드 분석과 변환
+
+import ast
+import inspect
+import textwrap
+
+
+# === 1. 코드 파싱 ===
+print("=== AST 파싱 ===")
+code = """
+def greet(name):
+    message = f"Hello, {name}!"
+    print(message)
+    return message
+
+x = greet("World")
+"""
+
+tree = ast.parse(code)
+print(ast.dump(tree, indent=2)[:300])  # AST 구조 출력
+print("...\n")
+
+
+# === 2. NodeVisitor (코드 분석) ===
+class CodeAnalyzer(ast.NodeVisitor):
+    """코드 분석기: 함수, 클래스, 변수 사용 추출"""
+
+    def __init__(self):
+        self.functions = []
+        self.classes = []
+        self.imports = []
+        self.assignments = []
+        self.function_calls = []
+
+    def visit_FunctionDef(self, node):
+        self.functions.append({
+            'name': node.name,
+            'args': [arg.arg for arg in node.args.args],
+            'line': node.lineno,
+            'decorators': [self._get_name(d) for d in node.decorator_list],
+            'returns': self._get_annotation(node.returns),
+        })
+        self.generic_visit(node)  # 자식 노드도 방문
+
+    def visit_ClassDef(self, node):
+        bases = [self._get_name(b) for b in node.bases]
+        methods = [n.name for n in node.body if isinstance(n, ast.FunctionDef)]
+        self.classes.append({
+            'name': node.name,
+            'bases': bases,
+            'methods': methods,
+            'line': node.lineno,
+        })
+        self.generic_visit(node)
+
+    def visit_Import(self, node):
+        for alias in node.names:
+            self.imports.append(alias.name)
+
+    def visit_ImportFrom(self, node):
+        for alias in node.names:
+            self.imports.append(f"{node.module}.{alias.name}")
+
+    def visit_Call(self, node):
+        name = self._get_name(node.func)
+        if name:
+            self.function_calls.append(name)
+        self.generic_visit(node)
+
+    def _get_name(self, node):
+        if isinstance(node, ast.Name):
+            return node.id
+        if isinstance(node, ast.Attribute):
+            return f"{self._get_name(node.value)}.{node.attr}"
+        return None
+
+    def _get_annotation(self, node):
+        if node is None:
+            return None
+        return self._get_name(node) or ast.dump(node)
+
+
+analysis_code = """
+import json
+from pathlib import Path
+
+class DataProcessor:
+    def __init__(self, path: str):
+        self.path = Path(path)
+
+    def load(self) -> dict:
+        with open(self.path) as f:
+            return json.load(f)
+
+    def process(self, data: dict) -> list:
+        return list(data.values())
+
+processor = DataProcessor('data.json')
+result = processor.load()
+print(len(result))
+"""
+
+print("=== 코드 분석 ===")
+analyzer = CodeAnalyzer()
+analyzer.visit(ast.parse(analysis_code))
+print(f"함수: {analyzer.functions}")
+print(f"클래스: {analyzer.classes}")
+print(f"임포트: {analyzer.imports}")
+print(f"함수호출: {analyzer.function_calls}")
+
+
+# === 3. NodeTransformer (코드 변환) ===
+class DebugTransformer(ast.NodeTransformer):
+    """모든 함수에 디버그 로깅 추가"""
+
+    def visit_FunctionDef(self, node):
+        # 함수 시작에 print 삽입
+        log_stmt = ast.parse(
+            f'print("[DEBUG] {node.name}() 호출")'
+        ).body[0]
+
+        # 원래 함수 본문 앞에 삽입
+        node.body.insert(0, log_stmt)
+
+        # 자식 노드도 변환
+        self.generic_visit(node)
+
+        # AST 수정 후 라인 번호 수정
+        ast.fix_missing_locations(node)
+        return node
+
+
+print("\n=== 코드 변환 (디버그 주입) ===")
+source = """
+def add(a, b):
+    return a + b
+
+def multiply(a, b):
+    return a * b
+"""
+
+tree = ast.parse(source)
+transformed = DebugTransformer().visit(tree)
+ast.fix_missing_locations(transformed)
+
+# 변환된 코드 실행
+exec(compile(transformed, '<string>', 'exec'))
+result = add(3, 4)
+print(f"add(3, 4) = {result}")
+
+
+# === 4. 코드 생성 ===
+print("\n=== 코드 생성 ===")
+
+def generate_dataclass(name, fields):
+    """데이터클래스 코드 자동 생성"""
+    lines = [
+        'from dataclasses import dataclass',
+        '',
+        '@dataclass',
+        f'class {name}:',
+    ]
+    for field_name, field_type in fields.items():
+        lines.append(f'    {field_name}: {field_type}')
+
+    # __post_init__ 추가
+    lines.append('')
+    lines.append('    def __post_init__(self):')
+    for field_name, field_type in fields.items():
+        if field_type == 'str':
+            lines.append(f'        self.{field_name} = self.{field_name}.strip()')
+
+    return '\n'.join(lines)
+
+generated = generate_dataclass('User', {
+    'name': 'str',
+    'email': 'str',
+    'age': 'int',
+})
+print(generated)
+print()
+
+# 생성된 코드 실행
+exec(generated)
+user = User(name='  Alice  ', email='  alice@test.com  ', age=30)
+print(f"생성된 클래스 사용: {user}")
+
+
+# === 5. ast.literal_eval (안전한 평가) ===
+print("\n=== 안전한 리터럴 평가 ===")
+
+# eval()과 달리 리터럴만 허용 (코드 실행 불가)
+result = ast.literal_eval("{'a': 1, 'b': [2, 3]}")
+print(f"literal_eval dict: {result}")
+
+result = ast.literal_eval("[1, 2, 3, (4, 5)]")
+print(f"literal_eval list: {result}")
+
+try:
+    ast.literal_eval("__import__('os').system('ls')")
+except (ValueError, SyntaxError) as e:
+    print(f"악성 코드 차단: {type(e).__name__}")
+
+
+# === 6. 소스 코드로 역변환 (unparse) ===
+print("\n=== AST -> 소스 코드 (Python 3.9+) ===")
+code = "x = [i**2 for i in range(10) if i % 2 == 0]"
+tree = ast.parse(code)
+reconstructed = ast.unparse(tree)
+print(f"원본: {code}")
+print(f"복원: {reconstructed}")
+
+
+print("\nAST 핵심 정리")
+print("="*50)
+print("ast.parse(): 코드 -> AST 트리")
+print("NodeVisitor: 읽기 전용 트리 순회 (분석)")
+print("NodeTransformer: 트리 수정 (변환)")
+print("ast.unparse(): AST -> 소스 코드 (3.9+)")
+print("ast.literal_eval(): 안전한 리터럴 평가")
+print("활용: 린터, 코드 생성, 자동 리팩토링, 보안 검사")
+```
+
+**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-12-02 · exit 0 · 두 번 돌려 출력이 같았다.
+
+````text
+$ python3 -I example.py
+=== AST 파싱 ===
+Module(
+  body=[
+    FunctionDef(
+      name='greet',
+      args=arguments(
+        posonlyargs=[],
+        args=[
+          arg(arg='name')],
+        kwonlyargs=[],
+        kw_defaults=[],
+        defaults=[]),
+      body=[
+        Assign(
+          targets=[
+            Name(id='message', ctx=Stor
+...
+
+=== 코드 분석 ===
+함수: [{'name': '__init__', 'args': ['self', 'path'], 'line': 6, 'decorators': [], 'returns': None}, {'name': 'load', 'args': ['self'], 'line': 9, 'decorators': [], 'returns': 'dict'}, {'name': 'process', 'args': ['self', 'data'], 'line': 13, 'decorators': [], 'returns': 'list'}]
+클래스: [{'name': 'DataProcessor', 'bases': [], 'methods': ['__init__', 'load', 'process'], 'line': 5}]
+임포트: ['json', 'pathlib.Path']
+함수호출: ['Path', 'open', 'json.load', 'list', 'data.values', 'DataProcessor', 'processor.load', 'print', 'len']
+
+=== 코드 변환 (디버그 주입) ===
+[DEBUG] add() 호출
+add(3, 4) = 7
+
+=== 코드 생성 ===
+from dataclasses import dataclass
+
+@dataclass
+class User:
+    name: str
+    email: str
+    age: int
+
+    def __post_init__(self):
+        self.name = self.name.strip()
+        self.email = self.email.strip()
+
+생성된 클래스 사용: User(name='Alice', email='alice@test.com', age=30)
+
+=== 안전한 리터럴 평가 ===
+literal_eval dict: {'a': 1, 'b': [2, 3]}
+literal_eval list: [1, 2, 3, (4, 5)]
+악성 코드 차단: ValueError
+
+=== AST -> 소스 코드 (Python 3.9+) ===
+원본: x = [i**2 for i in range(10) if i % 2 == 0]
+복원: x = [i ** 2 for i in range(10) if i % 2 == 0]
+
+AST 핵심 정리
+==================================================
+ast.parse(): 코드 -> AST 트리
+NodeVisitor: 읽기 전용 트리 순회 (분석)
+NodeTransformer: 트리 수정 (변환)
+ast.unparse(): AST -> 소스 코드 (3.9+)
+ast.literal_eval(): 안전한 리터럴 평가
+활용: 린터, 코드 생성, 자동 리팩토링, 보안 검사
+````
 
 **풀이 요점**
 - 분석기와 변환기는 같은 디스패치 규칙(`visit_<종류>`)을 쓰고, 차이는 반환값이 쓰이느냐 하나다.
@@ -421,6 +711,6 @@ print("활용: 린터, 코드 생성, 자동 리팩토링, 보안 검사")
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 예제 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

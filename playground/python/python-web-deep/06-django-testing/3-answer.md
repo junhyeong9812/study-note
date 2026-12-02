@@ -385,6 +385,251 @@ print("Mock: 외부 서비스/API 격리")
 print("\n실행: pytest --reuse-db -x -v")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+"""Django 테스팅: TestCase, Client, factory_boy, pytest"""
+import json
+from typing import Any, Dict
+from unittest.mock import patch, MagicMock
+
+# === 테스팅 프레임워크 시뮬레이션 ===
+
+# === 1. Django TestCase 패턴 ===
+print("=== 1. Django TestCase 패턴 ===")
+print("""
+from django.test import TestCase, Client
+from django.urls import reverse
+from .models import Product, User
+
+class ProductTestCase(TestCase):
+    '''모델 테스트'''
+
+    def setUp(self):
+        '''각 테스트 전 실행'''
+        self.user = User.objects.create_user(
+            username='testuser', password='testpass123'
+        )
+        self.product = Product.objects.create(
+            name='테스트 상품', price=10000, stock=50
+        )
+
+    def tearDown(self):
+        '''각 테스트 후 실행 (자동 rollback되므로 보통 불필요)'''
+        pass
+
+    def test_product_creation(self):
+        self.assertEqual(self.product.name, '테스트 상품')
+        self.assertEqual(self.product.price, 10000)
+        self.assertTrue(self.product.is_available)
+
+    def test_product_str(self):
+        self.assertEqual(str(self.product), '테스트 상품 (10,000원)')
+
+    def test_product_discount(self):
+        discounted = self.product.apply_discount(0.1)
+        self.assertEqual(discounted, 9000)
+
+    def test_out_of_stock(self):
+        self.product.stock = 0
+        self.product.save()
+        self.assertFalse(self.product.is_available)
+""")
+
+# === 2. Django Client (API 테스트) ===
+print("=== 2. API 테스트 (Client) ===")
+print("""
+class ProductAPITest(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user(
+            username='testuser', password='pass123'
+        )
+        self.client.login(username='testuser', password='pass123')
+
+    def test_product_list(self):
+        Product.objects.create(name='A', price=1000)
+        Product.objects.create(name='B', price=2000)
+
+        response = self.client.get('/api/products/')
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(len(data['results']), 2)
+
+    def test_product_create(self):
+        response = self.client.post(
+            '/api/products/',
+            data=json.dumps({'name': 'New', 'price': 5000}),
+            content_type='application/json'
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Product.objects.count(), 1)
+        self.assertEqual(Product.objects.first().name, 'New')
+
+    def test_product_create_invalid(self):
+        response = self.client.post(
+            '/api/products/',
+            data=json.dumps({'name': ''}),  # 유효하지 않은 데이터
+            content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_unauthenticated_access(self):
+        self.client.logout()
+        response = self.client.get('/api/products/')
+        self.assertEqual(response.status_code, 401)
+""")
+
+# === 3. factory_boy 패턴 ===
+print("=== 3. factory_boy 패턴 ===")
+print("""
+import factory
+from factory.django import DjangoModelFactory
+from .models import User, Product, Order
+
+class UserFactory(DjangoModelFactory):
+    class Meta:
+        model = User
+
+    username = factory.Sequence(lambda n: f'user_{n}')
+    email = factory.LazyAttribute(lambda o: f'{o.username}@example.com')
+    password = factory.PostGenerationMethodCall('set_password', 'testpass')
+
+class ProductFactory(DjangoModelFactory):
+    class Meta:
+        model = Product
+
+    name = factory.Faker('word')
+    price = factory.Faker('random_int', min=1000, max=100000)
+    stock = factory.Faker('random_int', min=0, max=100)
+    category = factory.SubFactory('myapp.factories.CategoryFactory')
+
+class OrderFactory(DjangoModelFactory):
+    class Meta:
+        model = Order
+
+    customer = factory.SubFactory(UserFactory)
+    status = 'pending'
+
+    @factory.post_generation
+    def items(self, create, extracted, **kwargs):
+        if extracted:
+            for item in extracted:
+                self.items.add(item)
+
+# 사용
+user = UserFactory()                    # 기본 사용자
+admin = UserFactory(username='admin')   # 커스텀
+products = ProductFactory.create_batch(10)  # 10개 생성
+order = OrderFactory(items=[products[0], products[1]])  # 관계 포함
+""")
+
+# === 4. pytest-django 패턴 ===
+print("=== 4. pytest-django 패턴 ===")
+print("""
+import pytest
+from .factories import UserFactory, ProductFactory
+
+# pytest fixture
+@pytest.fixture
+def user(db):
+    return UserFactory()
+
+@pytest.fixture
+def auth_client(client, user):
+    client.login(username=user.username, password='testpass')
+    return client
+
+@pytest.fixture
+def products(db):
+    return ProductFactory.create_batch(5)
+
+# 테스트 함수
+def test_product_list(auth_client, products):
+    response = auth_client.get('/api/products/')
+    assert response.status_code == 200
+    assert len(response.json()['results']) == 5
+
+def test_product_create(auth_client):
+    response = auth_client.post(
+        '/api/products/',
+        data={'name': 'Test', 'price': 5000},
+        content_type='application/json'
+    )
+    assert response.status_code == 201
+
+@pytest.mark.parametrize('price,expected_status', [
+    (1000, 200),
+    (-1, 400),      # 음수 가격
+    (0, 400),       # 0원
+    (999999, 200),  # 큰 금액
+])
+def test_product_price_validation(auth_client, price, expected_status):
+    response = auth_client.post(
+        '/api/products/',
+        data={'name': 'Test', 'price': price},
+        content_type='application/json'
+    )
+    assert response.status_code == expected_status
+""")
+
+# === 5. Mock 활용 ===
+print("=== 5. Mock 활용 ===")
+
+# 외부 서비스 모킹
+class PaymentService:
+    def charge(self, amount: int, token: str) -> dict:
+        """실제로는 외부 API 호출"""
+        raise NotImplementedError("실제 API 호출")
+
+class OrderService:
+    def __init__(self, payment: PaymentService):
+        self.payment = payment
+
+    def place_order(self, amount: int, token: str) -> dict:
+        result = self.payment.charge(amount, token)
+        if result['success']:
+            return {'order_id': 1, 'status': 'completed'}
+        return {'order_id': None, 'status': 'failed'}
+
+# Mock으로 외부 서비스 테스트
+def test_place_order_success():
+    mock_payment = MagicMock(spec=PaymentService)
+    mock_payment.charge.return_value = {'success': True, 'transaction_id': 'tx123'}
+
+    service = OrderService(mock_payment)
+    result = service.place_order(50000, 'tok_test')
+
+    assert result['status'] == 'completed'
+    mock_payment.charge.assert_called_once_with(50000, 'tok_test')
+    print(f"  결과: {result}")
+    print(f"  charge 호출: {mock_payment.charge.call_args}")
+
+def test_place_order_failure():
+    mock_payment = MagicMock(spec=PaymentService)
+    mock_payment.charge.return_value = {'success': False, 'error': 'declined'}
+
+    service = OrderService(mock_payment)
+    result = service.place_order(50000, 'tok_bad')
+
+    assert result['status'] == 'failed'
+    print(f"  결과: {result}")
+
+print("Mock 테스트 실행:")
+test_place_order_success()
+test_place_order_failure()
+
+print("\n=== 핵심 정리 ===")
+print("TestCase: Django 내장, DB 자동 rollback")
+print("Client: HTTP 요청 시뮬레이션")
+print("factory_boy: 테스트 데이터 팩토리")
+print("pytest-django: fixture 기반, parametrize")
+print("Mock: 외부 서비스/API 격리")
+print("\n실행: pytest --reuse-db -x -v")
+```
+
 **실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text

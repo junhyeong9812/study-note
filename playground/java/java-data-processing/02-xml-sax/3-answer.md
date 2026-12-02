@@ -362,6 +362,220 @@ public class XmlSaxDemo {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```java
+// === XML SAX Parser: 이벤트 기반 대용량 XML 처리 ===
+
+import javax.xml.parsers.*;
+import org.xml.sax.*;
+import org.xml.sax.helpers.DefaultHandler;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+// 도서 DTO
+class Book {
+    String category;
+    String title;
+    String titleLang;
+    String author;
+    int price;
+    int year;
+
+    @Override
+    public String toString() {
+        return String.format("Book{category='%s', title='%s'(%s), author='%s', price=%d, year=%d}",
+            category, title, titleLang, author, price, year);
+    }
+}
+
+// SAX ContentHandler: 이벤트 콜백으로 XML 파싱
+class BookHandler extends DefaultHandler {
+    private final List<Book> books = new ArrayList<>();
+    private Book currentBook;
+    private StringBuilder currentText;
+    private String currentElement;
+
+    // 필터 조건
+    private final int minPrice;
+
+    public BookHandler(int minPrice) {
+        this.minPrice = minPrice;
+    }
+
+    // 1. 시작 태그를 만나면 호출
+    @Override
+    public void startElement(String uri, String localName, String qName, Attributes attributes) {
+        currentText = new StringBuilder();
+        currentElement = qName;
+
+        if ("book".equals(qName)) {
+            currentBook = new Book();
+            currentBook.category = attributes.getValue("category");
+            System.out.println("  [SAX] <book> 시작 (category=" + currentBook.category + ")");
+        } else if ("title".equals(qName) && currentBook != null) {
+            currentBook.titleLang = attributes.getValue("lang");
+        }
+    }
+
+    // 2. 텍스트 내용을 만나면 호출 (여러 번 호출될 수 있음)
+    @Override
+    public void characters(char[] ch, int start, int length) {
+        if (currentText != null) {
+            currentText.append(ch, start, length);
+        }
+    }
+
+    // 3. 종료 태그를 만나면 호출
+    @Override
+    public void endElement(String uri, String localName, String qName) {
+        if (currentBook == null) return;
+
+        String text = currentText.toString().trim();
+
+        switch (qName) {
+            case "title" -> currentBook.title = text;
+            case "author" -> currentBook.author = text;
+            case "price" -> currentBook.price = text.isEmpty() ? 0 : Integer.parseInt(text);
+            case "year" -> currentBook.year = text.isEmpty() ? 0 : Integer.parseInt(text);
+            case "book" -> {
+                // 필터링: 최소 가격 이상인 도서만 수집
+                if (currentBook.price >= minPrice) {
+                    books.add(currentBook);
+                    System.out.println("  [SAX] </book> 수집: " + currentBook.title + " (" + currentBook.price + "원)");
+                } else {
+                    System.out.println("  [SAX] </book> 스킵: " + currentBook.title + " (" + currentBook.price + "원 < " + minPrice + "원)");
+                }
+                currentBook = null;
+            }
+        }
+    }
+
+    // 4. 파싱 시작/종료 이벤트
+    @Override
+    public void startDocument() {
+        System.out.println("  [SAX] 문서 파싱 시작");
+    }
+
+    @Override
+    public void endDocument() {
+        System.out.println("  [SAX] 문서 파싱 완료 (수집: " + books.size() + "건)");
+    }
+
+    public List<Book> getBooks() { return books; }
+}
+
+// 통계 수집 핸들러: 별도의 관심사
+class StatisticsHandler extends DefaultHandler {
+    private int elementCount = 0;
+    private int textLength = 0;
+    private int attributeCount = 0;
+
+    @Override
+    public void startElement(String uri, String localName, String qName, Attributes attributes) {
+        elementCount++;
+        attributeCount += attributes.getLength();
+    }
+
+    @Override
+    public void characters(char[] ch, int start, int length) {
+        String text = new String(ch, start, length).trim();
+        textLength += text.length();
+    }
+
+    public void printStats() {
+        System.out.println("  요소 수: " + elementCount);
+        System.out.println("  속성 수: " + attributeCount);
+        System.out.println("  텍스트 길이: " + textLength + "자");
+    }
+}
+
+public class XmlSaxDemo {
+    static final String XML_DATA = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <bookstore>
+            <book category="programming">
+                <title lang="ko">이펙티브 자바</title>
+                <author>조슈아 블로크</author>
+                <price currency="KRW">36000</price>
+                <year>2018</year>
+            </book>
+            <book category="programming">
+                <title lang="en">Clean Code</title>
+                <author>로버트 마틴</author>
+                <price currency="KRW">33000</price>
+                <year>2013</year>
+            </book>
+            <book category="database">
+                <title lang="ko">Real MySQL</title>
+                <author>이성욱</author>
+                <price currency="KRW">42000</price>
+                <year>2021</year>
+            </book>
+            <book category="spring">
+                <title lang="ko">토비의 스프링</title>
+                <author>이일민</author>
+                <price currency="KRW">45000</price>
+                <year>2022</year>
+            </book>
+        </bookstore>
+        """;
+
+    public static void main(String[] args) throws Exception {
+        SAXParserFactory factory = SAXParserFactory.newInstance();
+        SAXParser saxParser = factory.newSAXParser();
+
+        // 1. 도서 파싱 (35000원 이상만 수집)
+        System.out.println("=== SAX 파싱: 35000원 이상 도서 ===");
+        BookHandler bookHandler = new BookHandler(35000);
+        saxParser.parse(
+            new ByteArrayInputStream(XML_DATA.getBytes(StandardCharsets.UTF_8)),
+            bookHandler
+        );
+
+        System.out.println("\n수집된 도서:");
+        for (Book book : bookHandler.getBooks()) {
+            System.out.println("  " + book);
+        }
+
+        // 2. 통계 수집 (같은 XML, 다른 핸들러)
+        System.out.println("\n=== XML 통계 ===");
+        StatisticsHandler statsHandler = new StatisticsHandler();
+        saxParser.parse(
+            new ByteArrayInputStream(XML_DATA.getBytes(StandardCharsets.UTF_8)),
+            statsHandler
+        );
+        statsHandler.printStats();
+
+        // SAX vs DOM 비교
+        System.out.println("\n=== SAX vs DOM ===");
+        System.out.println("  SAX: 순차 읽기, 메모리 효율적, 읽기 전용, 이벤트 기반");
+        System.out.println("  DOM: 전체 로드, 메모리 많이 사용, 읽기/쓰기, 트리 기반");
+        System.out.println("  StAX: Pull 방식, SAX보다 사용 쉬움, 읽기/쓰기 가능");
+
+        // 출력:
+        // === SAX 파싱: 35000원 이상 도서 ===
+        //   [SAX] 문서 파싱 시작
+        //   [SAX] <book> 시작 (category=programming)
+        //   [SAX] </book> 수집: 이펙티브 자바 (36000원)
+        //   [SAX] <book> 시작 (category=programming)
+        //   [SAX] </book> 스킵: Clean Code (33000원 < 35000원)
+        //   [SAX] <book> 시작 (category=database)
+        //   [SAX] </book> 수집: Real MySQL (42000원)
+        //   [SAX] <book> 시작 (category=spring)
+        //   [SAX] </book> 수집: 토비의 스프링 (45000원)
+        //   [SAX] 문서 파싱 완료 (수집: 3건)
+        //
+        // 수집된 도서:
+        //   Book{category='programming', title='이펙티브 자바'(ko), author='조슈아 블로크', price=36000, year=2018}
+        //   Book{category='database', title='Real MySQL'(ko), author='이성욱', price=42000, year=2021}
+        //   Book{category='spring', title='토비의 스프링'(ko), author='이일민', price=45000, year=2022}
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Java 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(JDK 로 돌려 확인한다).
 
 **풀이 요점**

@@ -369,7 +369,228 @@ if __name__ == '__main__':
 # (skip, xfail 등 마크 테스트)
 ```
 
-**실행 결과** — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# pytest는 별도 설치 필요: pip install pytest
+# 실행: pytest test_file.py -v
+
+# === 기본 assert ===
+print("=== pytest 기본 ===")
+
+# pytest는 단순 assert문 사용 (unittest의 assertEqual 불필요)
+def test_addition():
+    assert 1 + 1 == 2
+    assert 'hello'.upper() == 'HELLO'
+    assert [1, 2, 3] == [1, 2, 3]
+
+# 예외 테스트
+import pytest
+
+def divide(a, b):
+    if b == 0:
+        raise ValueError("Cannot divide by zero")
+    return a / b
+
+def test_divide_by_zero():
+    with pytest.raises(ValueError, match="zero"):
+        divide(10, 0)
+
+def test_divide_normal():
+    assert divide(10, 2) == 5.0
+    assert divide(10, 3) == pytest.approx(3.333, rel=1e-3)
+
+# === fixture ===
+print("\n=== fixture ===")
+
+class Database:
+    def __init__(self):
+        self.data = {}
+        self.connected = True
+    def insert(self, key, value):
+        self.data[key] = value
+    def get(self, key):
+        return self.data.get(key)
+    def close(self):
+        self.connected = False
+
+# fixture 정의
+@pytest.fixture
+def db():
+    """테스트용 DB (setup + teardown)"""
+    database = Database()
+    yield database          # yield 이전 = setup, 이후 = teardown
+    database.close()        # teardown
+
+@pytest.fixture
+def sample_data(db):
+    """fixture가 다른 fixture를 사용"""
+    db.insert('user1', {'name': 'Alice', 'age': 30})
+    db.insert('user2', {'name': 'Bob', 'age': 25})
+    return db
+
+# fixture 사용 (함수 인자로 받음)
+def test_db_insert(db):
+    db.insert('key', 'value')
+    assert db.get('key') == 'value'
+
+def test_sample_data(sample_data):
+    assert sample_data.get('user1')['name'] == 'Alice'
+    assert sample_data.get('user2')['age'] == 25
+
+# === fixture scope ===
+@pytest.fixture(scope='session')     # 전체 세션에서 1번
+def expensive_resource():
+    return {'config': 'loaded'}
+
+@pytest.fixture(scope='module')      # 모듈당 1번
+def module_resource():
+    return []
+
+@pytest.fixture(scope='class')       # 클래스당 1번
+def class_resource():
+    return {}
+
+@pytest.fixture(scope='function')    # 함수당 1번 (기본값)
+def function_resource():
+    return set()
+
+# === parametrize ===
+print("\n=== parametrize ===")
+
+@pytest.mark.parametrize("input_val,expected", [
+    (1, True),
+    (0, False),
+    (-1, False),
+    (100, True),
+])
+def test_is_positive(input_val, expected):
+    assert (input_val > 0) == expected
+
+# 여러 파라미터
+@pytest.mark.parametrize("a,b,expected", [
+    (1, 2, 3),
+    (0, 0, 0),
+    (-1, 1, 0),
+    (100, 200, 300),
+])
+def test_add(a, b, expected):
+    assert a + b == expected
+
+# ID 지정
+@pytest.mark.parametrize("text,expected", [
+    pytest.param("hello", 5, id="english"),
+    pytest.param("안녕하세요", 5, id="korean"),
+    pytest.param("", 0, id="empty"),
+])
+def test_string_length(text, expected):
+    assert len(text) == expected
+
+# === mark ===
+print("\n=== mark ===")
+
+@pytest.mark.slow
+def test_slow_operation():
+    """느린 테스트 (pytest -m 'not slow'로 제외 가능)"""
+    import time
+    time.sleep(0.01)
+    assert True
+
+@pytest.mark.skip(reason="아직 미구현")
+def test_not_implemented():
+    pass
+
+@pytest.mark.skipif(True, reason="조건부 스킵")
+def test_conditional_skip():
+    pass
+
+@pytest.mark.xfail(reason="알려진 버그")
+def test_known_bug():
+    assert 1 == 2  # 실패해도 OK
+
+# === conftest.py 패턴 ===
+print("\n=== conftest.py ===")
+conftest_example = '''
+# conftest.py (같은 디렉토리의 모든 테스트에 자동 적용)
+import pytest
+
+@pytest.fixture(autouse=True)
+def reset_state():
+    """모든 테스트 전에 자동 실행"""
+    yield
+    # 정리 코드
+
+@pytest.fixture
+def auth_token():
+    return "test-token-12345"
+
+@pytest.fixture
+def api_client(auth_token):
+    return {"headers": {"Authorization": f"Bearer {auth_token}"}}
+'''
+print(conftest_example)
+
+# === monkeypatch (mock 대안) ===
+def test_monkeypatch(monkeypatch):
+    """monkeypatch fixture로 환경 수정"""
+    # 환경 변수 설정
+    monkeypatch.setenv('API_KEY', 'test-key')
+    import os
+    assert os.environ['API_KEY'] == 'test-key'
+
+    # 함수/속성 교체
+    monkeypatch.setattr('os.path.exists', lambda x: True)
+    assert os.path.exists('/nonexistent') == True
+
+# === tmp_path fixture ===
+def test_tmp_path(tmp_path):
+    """pytest 내장 임시 디렉토리"""
+    file = tmp_path / "test.txt"
+    file.write_text("hello")
+    assert file.read_text() == "hello"
+
+# === capsys (stdout 캡처) ===
+def test_capsys(capsys):
+    print("captured output")
+    captured = capsys.readouterr()
+    assert captured.out == "captured output\n"
+
+# === 실행 예시 ===
+print("=== pytest 실행 명령어 ===")
+commands = [
+    "pytest                      # 모든 테스트 실행",
+    "pytest test_file.py         # 특정 파일",
+    "pytest -v                   # 상세 출력",
+    "pytest -k 'test_add'        # 이름 필터",
+    "pytest -m 'not slow'        # 마크 필터",
+    "pytest --tb=short           # 짧은 트레이스백",
+    "pytest -x                   # 첫 실패에서 중단",
+    "pytest --lf                 # 마지막 실패만 재실행",
+    "pytest -n 4                 # 병렬 실행 (pytest-xdist)",
+    "pytest --cov=src            # 커버리지 (pytest-cov)",
+]
+for cmd in commands:
+    print(f"  {cmd}")
+
+# 직접 실행으로 테스트
+if __name__ == '__main__':
+    # pytest 없이도 기본 테스트 가능
+    test_addition()
+    test_divide_normal()
+    print("\n모든 기본 테스트 통과!")
+
+# 출력:
+# === pytest 기본 ===
+# (assert 테스트 통과)
+# === fixture ===
+# (DB fixture 테스트 통과)
+# === parametrize ===
+# (파라미터화 테스트 통과)
+# === mark ===
+# (skip, xfail 등 마크 테스트)
+```
+
+**실행 결과** — 실행하지 않음 — 외부 라이브러리 `pytest` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**
 - 확인은 모두 `assert` 한 줄이고, 예외와 부동소수만 `pytest.raises` · `pytest.approx` 를 곁들인다.
@@ -383,6 +604,6 @@ if __name__ == '__main__':
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 예제 실행 | 실행하지 않음 — 외부 라이브러리 `pytest` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

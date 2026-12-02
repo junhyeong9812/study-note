@@ -381,6 +381,214 @@ print("구조: 기능별 디렉토리 (auth/, products/ 등)")
 print("장점: 테스트 용이, 순환 임포트 방지, 설정 분리")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+"""Flask Blueprint와 팩토리 패턴"""
+
+# === Flask 시뮬레이션 ===
+class Blueprint:
+    """Flask Blueprint 시뮬레이션"""
+    def __init__(self, name: str, import_name: str, url_prefix: str = ''):
+        self.name = name
+        self.import_name = import_name
+        self.url_prefix = url_prefix
+        self.routes = []
+        self.before_request_funcs = []
+        self.error_handlers = {}
+
+    def route(self, rule: str, methods=None):
+        methods = methods or ['GET']
+        def decorator(func):
+            full_rule = self.url_prefix + rule
+            self.routes.append((full_rule, methods, func))
+            return func
+        return decorator
+
+    def before_request(self, func):
+        self.before_request_funcs.append(func)
+        return func
+
+    def errorhandler(self, code):
+        def decorator(func):
+            self.error_handlers[code] = func
+            return func
+        return decorator
+
+class Flask:
+    def __init__(self, name: str):
+        self.name = name
+        self.blueprints = {}
+        self.config = {}
+        self.extensions = {}
+
+    def register_blueprint(self, bp: Blueprint, url_prefix: str = None):
+        if url_prefix:
+            bp.url_prefix = url_prefix
+        self.blueprints[bp.name] = bp
+        print(f"  Blueprint 등록: {bp.name} (prefix={bp.url_prefix})")
+
+# === 1. Blueprint 모듈화 ===
+print("=== 1. Blueprint 모듈화 ===")
+
+# auth 블루프린트
+auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
+
+@auth_bp.route('/login', methods=['POST'])
+def login():
+    return {'message': 'Login successful'}
+
+@auth_bp.route('/register', methods=['POST'])
+def register():
+    return {'message': 'User registered'}
+
+@auth_bp.route('/logout', methods=['POST'])
+def logout():
+    return {'message': 'Logged out'}
+
+# products 블루프린트
+products_bp = Blueprint('products', __name__, url_prefix='/api/products')
+
+@products_bp.route('/', methods=['GET'])
+def list_products():
+    return {'products': []}
+
+@products_bp.route('/<int:id>', methods=['GET'])
+def get_product(id):
+    return {'product': {'id': id}}
+
+@products_bp.route('/', methods=['POST'])
+def create_product():
+    return {'message': 'Product created'}
+
+# 라우트 확인
+print("auth_bp 라우트:")
+for rule, methods, func in auth_bp.routes:
+    print(f"  {methods[0]:>6} {rule} -> {func.__name__}")
+
+print("\nproducts_bp 라우트:")
+for rule, methods, func in products_bp.routes:
+    print(f"  {methods[0]:>6} {rule} -> {func.__name__}")
+
+# === 2. 앱 팩토리 패턴 ===
+print("\n=== 2. 앱 팩토리 패턴 ===")
+
+def create_app(config_name: str = 'development') -> Flask:
+    """Flask 앱 팩토리"""
+    app = Flask(__name__)
+
+    # 설정 로드
+    configs = {
+        'development': {'DEBUG': True, 'DATABASE_URL': 'sqlite:///dev.db'},
+        'production': {'DEBUG': False, 'DATABASE_URL': 'postgresql://...'},
+        'testing': {'DEBUG': True, 'TESTING': True, 'DATABASE_URL': 'sqlite:///test.db'},
+    }
+    app.config.update(configs.get(config_name, {}))
+    print(f"  설정: {config_name}")
+
+    # 확장 초기화
+    init_extensions(app)
+
+    # Blueprint 등록
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(products_bp)
+
+    return app
+
+def init_extensions(app: Flask):
+    """확장 초기화"""
+    app.extensions['db'] = 'SQLAlchemy initialized'
+    app.extensions['migrate'] = 'Migrate initialized'
+    app.extensions['cors'] = 'CORS initialized'
+    print(f"  확장: {list(app.extensions.keys())}")
+
+# 앱 생성
+print("\n앱 생성:")
+app = create_app('development')
+print(f"\n등록된 Blueprint: {list(app.blueprints.keys())}")
+
+# === 3. 프로젝트 구조 ===
+print("\n=== 3. 대규모 프로젝트 구조 ===")
+structure = """
+myproject/
+├── app/
+│   ├── __init__.py          # create_app() 팩토리
+│   ├── extensions.py        # db, migrate, cors 등
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── user.py
+│   │   └── product.py
+│   ├── auth/
+│   │   ├── __init__.py      # auth_bp = Blueprint('auth', ...)
+│   │   ├── routes.py        # @auth_bp.route(...)
+│   │   ├── services.py      # 비즈니스 로직
+│   │   └── schemas.py       # 마시멜로/Pydantic 스키마
+│   ├── products/
+│   │   ├── __init__.py
+│   │   ├── routes.py
+│   │   ├── services.py
+│   │   └── schemas.py
+│   ├── common/
+│   │   ├── decorators.py    # 공통 데코레이터
+│   │   └── errors.py        # 에러 핸들러
+│   └── templates/
+├── config.py                # 설정 클래스
+├── tests/
+│   ├── conftest.py          # pytest fixture
+│   ├── test_auth.py
+│   └── test_products.py
+├── migrations/
+├── requirements.txt
+└── wsgi.py                  # app = create_app()
+"""
+print(structure)
+
+# === 4. 실제 Flask 코드 패턴 ===
+print("=== 4. 실제 Flask 코드 ===")
+print("""
+# app/__init__.py
+from flask import Flask
+from .extensions import db, migrate, cors
+
+def create_app(config_name='development'):
+    app = Flask(__name__)
+    app.config.from_object(f'config.{config_name.capitalize()}Config')
+
+    # 확장 초기화
+    db.init_app(app)
+    migrate.init_app(app, db)
+    cors.init_app(app)
+
+    # Blueprint 등록
+    from .auth import auth_bp
+    from .products import products_bp
+    app.register_blueprint(auth_bp, url_prefix='/auth')
+    app.register_blueprint(products_bp, url_prefix='/api/products')
+
+    # 에러 핸들러
+    from .common.errors import register_error_handlers
+    register_error_handlers(app)
+
+    return app
+
+# extensions.py
+from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
+from flask_cors import CORS
+
+db = SQLAlchemy()
+migrate = Migrate()
+cors = CORS()
+""")
+
+print("=== 핵심 정리 ===")
+print("Blueprint: 라우트/에러핸들러를 모듈로 분리")
+print("App Factory: create_app()으로 앱 인스턴스 생성")
+print("Extensions: init_app() 패턴으로 지연 초기화")
+print("구조: 기능별 디렉토리 (auth/, products/ 등)")
+print("장점: 테스트 용이, 순환 임포트 방지, 설정 분리")
+```
+
 **실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text

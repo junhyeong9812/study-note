@@ -148,6 +148,12 @@ float 이 없으면 글이 도형을 감싸지 않으므로 임계값이 보이�
 .shape { float: left; width: 100px; height: 100px; shape-outside: linear-gradient(135deg, rgba(0,0,0,1), rgba(0,0,0,0)); shape-image-threshold: 0.5; background: linear-gradient(135deg, #06b6d4, transparent); margin-right: 12px; border-radius: 8px; }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```html
+<div class="wrap"><div class="shape"></div><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p></div>
+```
+
 **실행 결과** — 실행하지 않음 — 브라우저 화면에서 결과를 보는 예제다 — 글로 옮길 출력이 없다.
 
 **풀이 요점**

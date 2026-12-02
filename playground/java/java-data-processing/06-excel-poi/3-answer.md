@@ -356,6 +356,199 @@ public class ExcelPoiDemo {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```java
+// === Apache POI: 엑셀 읽기/쓰기 & 스타일링 ===
+// 의존성: implementation 'org.apache.poi:poi-ooxml:5.2.5'
+
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.*;
+import org.apache.poi.xssf.streaming.SXSSFWorkbook;
+import java.io.*;
+import java.util.*;
+
+public class ExcelPoiDemo {
+
+    // 엑셀 파일 생성
+    static void createExcel(String filePath) throws IOException {
+        try (XSSFWorkbook workbook = new XSSFWorkbook()) {
+
+            // === 1. 스타일 정의 ===
+            // 제목 스타일
+            CellStyle titleStyle = workbook.createCellStyle();
+            Font titleFont = workbook.createFont();
+            titleFont.setBold(true);
+            titleFont.setFontHeightInPoints((short) 16);
+            titleFont.setColor(IndexedColors.WHITE.getIndex());
+            titleStyle.setFont(titleFont);
+            titleStyle.setFillForegroundColor(IndexedColors.DARK_BLUE.getIndex());
+            titleStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            titleStyle.setAlignment(HorizontalAlignment.CENTER);
+
+            // 헤더 스타일
+            CellStyle headerStyle = workbook.createCellStyle();
+            Font headerFont = workbook.createFont();
+            headerFont.setBold(true);
+            headerStyle.setFont(headerFont);
+            headerStyle.setFillForegroundColor(IndexedColors.LIGHT_CORNFLOWER_BLUE.getIndex());
+            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            headerStyle.setBorderBottom(BorderStyle.THIN);
+
+            // 금액 스타일
+            CellStyle moneyStyle = workbook.createCellStyle();
+            moneyStyle.setDataFormat(workbook.createDataFormat().getFormat("#,##0"));
+
+            // === 2. 시트 & 데이터 작성 ===
+            XSSFSheet sheet = workbook.createSheet("직원 목록");
+
+            // 제목 (셀 병합)
+            Row titleRow = sheet.createRow(0);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("2024년 직원 현황");
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 4));
+
+            // 헤더
+            String[] headers = {"이름", "부서", "직급", "연봉(만원)", "입사년도"};
+            Row headerRow = sheet.createRow(2);
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            // 데이터
+            Object[][] data = {
+                {"홍길동", "개발팀", "시니어", 7500, 2018},
+                {"김영희", "기획팀", "주니어", 4500, 2022},
+                {"이철수", "개발팀", "리드", 9000, 2015},
+                {"박민수", "디자인팀", "미드", 6000, 2020},
+                {"최지은", "개발팀", "주니어", 5000, 2023},
+            };
+
+            for (int i = 0; i < data.length; i++) {
+                Row row = sheet.createRow(i + 3);
+                row.createCell(0).setCellValue((String) data[i][0]);
+                row.createCell(1).setCellValue((String) data[i][1]);
+                row.createCell(2).setCellValue((String) data[i][2]);
+
+                Cell salaryCell = row.createCell(3);
+                salaryCell.setCellValue((Integer) data[i][3]);
+                salaryCell.setCellStyle(moneyStyle);
+
+                row.createCell(4).setCellValue((Integer) data[i][4]);
+            }
+
+            // === 3. 수식 추가 ===
+            int lastDataRow = data.length + 2;
+            Row summaryRow = sheet.createRow(lastDataRow + 1);
+            summaryRow.createCell(2).setCellValue("합계:");
+            Cell sumCell = summaryRow.createCell(3);
+            sumCell.setCellFormula("SUM(D4:D" + (lastDataRow + 1) + ")");
+            sumCell.setCellStyle(moneyStyle);
+
+            Row avgRow = sheet.createRow(lastDataRow + 2);
+            avgRow.createCell(2).setCellValue("평균:");
+            Cell avgCell = avgRow.createCell(3);
+            avgCell.setCellFormula("AVERAGE(D4:D" + (lastDataRow + 1) + ")");
+            avgCell.setCellStyle(moneyStyle);
+
+            // 열 너비 자동 조정
+            for (int i = 0; i < headers.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            // === 4. 파일 저장 ===
+            try (FileOutputStream fos = new FileOutputStream(filePath)) {
+                workbook.write(fos);
+            }
+            System.out.println("엑셀 생성 완료: " + filePath);
+        }
+    }
+
+    // 엑셀 파일 읽기
+    static void readExcel(String filePath) throws IOException {
+        try (FileInputStream fis = new FileInputStream(filePath);
+             XSSFWorkbook workbook = new XSSFWorkbook(fis)) {
+
+            XSSFSheet sheet = workbook.getSheetAt(0);
+            System.out.println("시트 이름: " + sheet.getSheetName());
+            System.out.println("행 수: " + (sheet.getLastRowNum() + 1));
+
+            // 데이터 행 읽기 (헤더 제외)
+            for (int i = 3; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+
+                StringBuilder sb = new StringBuilder("  ");
+                for (int j = 0; j < row.getLastCellNum(); j++) {
+                    Cell cell = row.getCell(j);
+                    if (cell == null) { sb.append("null\t"); continue; }
+
+                    switch (cell.getCellType()) {
+                        case STRING -> sb.append(cell.getStringCellValue());
+                        case NUMERIC -> sb.append((int) cell.getNumericCellValue());
+                        case FORMULA -> sb.append("[수식:" + cell.getCellFormula() + "]");
+                        default -> sb.append(cell);
+                    }
+                    sb.append("\t");
+                }
+                System.out.println(sb);
+            }
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        String filePath = "employees.xlsx";
+
+        // 1. 엑셀 생성
+        System.out.println("=== 엑셀 생성 ===");
+        createExcel(filePath);
+
+        // 2. 엑셀 읽기
+        System.out.println("\n=== 엑셀 읽기 ===");
+        readExcel(filePath);
+
+        // 3. 대용량 처리 (SXSSF)
+        System.out.println("\n=== 대용량 엑셀 (SXSSF) ===");
+        // SXSSFWorkbook: 메모리에 100행만 유지, 나머지는 디스크에 임시 저장
+        try (SXSSFWorkbook sxssfWorkbook = new SXSSFWorkbook(100)) {
+            Sheet bigSheet = sxssfWorkbook.createSheet("대용량");
+            for (int i = 0; i < 10000; i++) {
+                Row row = bigSheet.createRow(i);
+                row.createCell(0).setCellValue("데이터-" + i);
+                row.createCell(1).setCellValue(Math.random() * 10000);
+            }
+            try (FileOutputStream fos = new FileOutputStream("big_data.xlsx")) {
+                sxssfWorkbook.write(fos);
+            }
+            sxssfWorkbook.dispose(); // 임시 파일 정리
+            System.out.println("10,000행 엑셀 생성 완료 (SXSSF 사용)");
+        }
+
+        // 정리
+        new File(filePath).delete();
+        new File("big_data.xlsx").delete();
+
+        // 출력:
+        // === 엑셀 생성 ===
+        // 엑셀 생성 완료: employees.xlsx
+        //
+        // === 엑셀 읽기 ===
+        // 시트 이름: 직원 목록
+        // 행 수: 11
+        //   홍길동  개발팀  시니어  7500  2018
+        //   김영희  기획팀  주니어  4500  2022
+        //   ...
+        //
+        // === 대용량 엑셀 (SXSSF) ===
+        // 10,000행 엑셀 생성 완료 (SXSSF 사용)
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Java 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(JDK 로 돌려 확인한다).
 
 **풀이 요점**

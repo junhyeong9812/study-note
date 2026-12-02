@@ -2,7 +2,7 @@
 
 > 출처 — study-site 항목 `python/ssh-remote`(항목 데이터 `data/python/networking.json`) · 정답 코드 study-practice `python/python-networking/reference/ssh-remote.py`\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).\
-> 실행 — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+> 실행 — 실행하지 않음 — 외부 라이브러리 `paramiko` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 ## 한눈에 — 쉽게 말하면
 

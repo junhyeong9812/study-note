@@ -17,13 +17,15 @@
 선의 모양이 「안 그음」이면 굵기와 색은 쓰일 데가 없다.
 근거: 2-summary 「동작 방식 (2)」, 「어디서 틀리나 1」.
 
-### 2. 중간 모양 없이 어느 순간 한 번에 실선으로 바뀐다
+### 2. 중간 모양 없이 hover 즉시 실선으로 바뀐다
 
 **예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
 
 1초 동안 파선이 점점 실선이 되는 모습은 없다.
-파선 상태로 있다가 어느 시점에 한 번에 실선으로 바뀐다.
-바뀌는 정확한 시점은 이 문서의 재료로 정할 수 없다 (원본에 근거 없음 — 추론).
+마우스를 올리는 **그 즉시** 한 번에 실선으로 바뀐다 — 1초를 기다리지 않는다.
+`transition-behavior` 의 기본값 `normal` 에서는 discrete 속성의 전환이 아예 시작되지 않기 때문이다.
+`transition-behavior: allow-discrete` 를 함께 주면 그때는 전환이 시작되어, 1초의 절반(0.5초) 지점에서 한 번에 바뀐다.
+출처: CSS Transitions Level 2 `transition-behavior` · MDN https://developer.mozilla.org/en-US/docs/Web/CSS/transition-behavior
 
 **왜 그런가**
 

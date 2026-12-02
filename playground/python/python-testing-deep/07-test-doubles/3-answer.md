@@ -335,6 +335,190 @@ if __name__ == '__main__':
     print("가능하면 Stub(상태 검증)을 선호, 꼭 필요할 때만 Mock(행동 검증)")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+from unittest.mock import MagicMock, patch, call
+import pytest
+
+# === 테스트 대상 시스템 ===
+class OrderService:
+    def __init__(self, inventory, payment, notification):
+        self.inventory = inventory
+        self.payment = payment
+        self.notification = notification
+
+    def place_order(self, product_id, quantity, user_email):
+        # 재고 확인
+        if not self.inventory.check_stock(product_id, quantity):
+            raise ValueError("재고 부족")
+
+        # 가격 조회
+        price = self.inventory.get_price(product_id)
+        total = price * quantity
+
+        # 결제
+        payment_result = self.payment.charge(user_email, total)
+
+        # 재고 차감
+        self.inventory.reduce_stock(product_id, quantity)
+
+        # 알림 발송
+        self.notification.send(user_email, f"주문 완료: {total}원")
+
+        return {"total": total, "payment_id": payment_result}
+
+# === 1. Dummy: 사용되지 않는 객체 ===
+print("=== 1. Dummy ===")
+print("목적: 파라미터를 채우기 위한 자리표시자")
+print("실제로 호출되지 않음\n")
+
+def test_with_dummy():
+    """notification은 이 테스트에서 사용되지 않지만 생성자에 필요"""
+    dummy_notification = None  # 가장 단순한 Dummy
+
+    # 또는
+    class DummyNotification:
+        pass
+
+    inventory = MagicMock()
+    inventory.check_stock.return_value = False  # 재고 없음으로 설정
+
+    service = OrderService(inventory, MagicMock(), DummyNotification())
+    with pytest.raises(ValueError):
+        service.place_order("P1", 1, "test@test.com")
+    # notification은 호출되지 않으므로 Dummy로 충분
+
+# === 2. Stub: 미리 정한 값을 반환 ===
+print("=== 2. Stub ===")
+print("목적: 테스트에 필요한 간접 입력 제공")
+print("호출 검증 안 함, 값만 반환\n")
+
+def test_with_stub():
+    """Stub: inventory가 정해진 값을 반환하도록 설정"""
+    # Stub 설정
+    stub_inventory = MagicMock()
+    stub_inventory.check_stock.return_value = True   # 항상 재고 있음
+    stub_inventory.get_price.return_value = 10000    # 가격 고정
+
+    stub_payment = MagicMock()
+    stub_payment.charge.return_value = "PAY-001"     # 결제 ID 고정
+
+    service = OrderService(stub_inventory, stub_payment, MagicMock())
+    result = service.place_order("P1", 2, "user@test.com")
+
+    # Stub 검증: 반환값(결과)만 확인, 호출 방법은 확인 안 함
+    assert result["total"] == 20000
+    assert result["payment_id"] == "PAY-001"
+
+# === 3. Mock: 행동을 검증 ===
+print("=== 3. Mock ===")
+print("목적: 올바른 메서드가 올바른 인자로 호출되었는지 검증")
+print("상호작용(행동) 검증\n")
+
+def test_with_mock():
+    """Mock: 호출 여부와 인자를 검증"""
+    mock_inventory = MagicMock()
+    mock_inventory.check_stock.return_value = True
+    mock_inventory.get_price.return_value = 5000
+
+    mock_payment = MagicMock()
+    mock_payment.charge.return_value = "PAY-002"
+
+    mock_notification = MagicMock()
+
+    service = OrderService(mock_inventory, mock_payment, mock_notification)
+    service.place_order("P1", 3, "user@test.com")
+
+    # Mock 검증: 올바르게 호출되었는지
+    mock_inventory.check_stock.assert_called_once_with("P1", 3)
+    mock_inventory.reduce_stock.assert_called_once_with("P1", 3)
+    mock_payment.charge.assert_called_once_with("user@test.com", 15000)
+    mock_notification.send.assert_called_once_with(
+        "user@test.com", "주문 완료: 15000원"
+    )
+
+# === 4. Spy: 실제 동작 + 호출 기록 ===
+print("=== 4. Spy ===")
+print("목적: 실제 로직을 실행하되 호출을 기록")
+print("실제 구현 + 검증\n")
+
+class RealCalculator:
+    def add(self, a, b):
+        return a + b
+
+    def multiply(self, a, b):
+        return a * b
+
+def test_with_spy():
+    """Spy: 실제 메서드를 호출하되 호출을 추적"""
+    calc = RealCalculator()
+
+    # wraps=calc: 실제 메서드를 호출하면서 기록
+    spy_calc = MagicMock(wraps=calc)
+
+    result = spy_calc.add(2, 3)
+    assert result == 5  # 실제 결과
+
+    spy_calc.add.assert_called_once_with(2, 3)  # 호출 검증
+    assert spy_calc.add.call_count == 1
+
+# === 5. Fake: 단순화된 실제 구현 ===
+print("=== 5. Fake ===")
+print("목적: 실제와 유사하지만 단순화된 구현")
+print("예: 인메모리 DB, 로컬 파일 캐시\n")
+
+class FakeInventoryDB:
+    """실제 DB 대신 메모리에서 동작하는 Fake"""
+    def __init__(self):
+        self._products = {
+            "P1": {"stock": 10, "price": 5000},
+            "P2": {"stock": 0, "price": 3000},
+        }
+
+    def check_stock(self, product_id, quantity):
+        product = self._products.get(product_id)
+        return product is not None and product["stock"] >= quantity
+
+    def get_price(self, product_id):
+        return self._products[product_id]["price"]
+
+    def reduce_stock(self, product_id, quantity):
+        self._products[product_id]["stock"] -= quantity
+
+def test_with_fake():
+    """Fake: 실제와 동일한 인터페이스, 단순화된 구현"""
+    fake_inventory = FakeInventoryDB()
+    service = OrderService(fake_inventory, MagicMock(return_value="PAY"), MagicMock())
+
+    # 재고가 있는 상품
+    result = service.place_order("P1", 2, "user@test.com")
+    assert result["total"] == 10000
+
+    # 재고가 감소했는지 확인
+    assert fake_inventory._products["P1"]["stock"] == 8
+
+    # 재고가 없는 상품
+    with pytest.raises(ValueError):
+        service.place_order("P2", 1, "user@test.com")
+
+if __name__ == '__main__':
+    print("=== 테스트 더블 비교 ===")
+    doubles = [
+        ("Dummy",  "사용되지 않음",     "파라미터 채우기"),
+        ("Stub",   "정해진 값 반환",    "간접 입력 제공"),
+        ("Mock",   "호출 검증",         "상호작용(행동) 검증"),
+        ("Spy",    "실제 실행 + 기록",  "실제 동작 확인 + 호출 추적"),
+        ("Fake",   "단순화된 실제 구현", "인메모리 DB 등"),
+    ]
+    for name, behavior, purpose in doubles:
+        print(f"  {name:6s}: {behavior:20s} | {purpose}")
+    print()
+    print("Stub → 상태(결과) 기반 테스트")
+    print("Mock → 행동(상호작용) 기반 테스트")
+    print("가능하면 Stub(상태 검증)을 선호, 꼭 필요할 때만 Mock(행동 검증)")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `pytest` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

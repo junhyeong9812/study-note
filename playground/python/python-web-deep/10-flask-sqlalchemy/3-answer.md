@@ -385,6 +385,242 @@ print("Query API: filter/filter_by/order_by/limit/offset")
 print("Flask-Migrate: 스키마 변경을 코드로 관리")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+"""Flask-SQLAlchemy: 모델 정의, 관계, 쿼리"""
+from datetime import datetime
+from typing import List, Optional
+
+# === SQLAlchemy 모델 패턴 (순수 Python 시뮬레이션 + 실제 코드) ===
+
+# === 1. 모델 정의 ===
+print("=== 1. 모델 정의 ===")
+print("""
+from app.extensions import db
+from datetime import datetime
+
+class User(db.Model):
+    __tablename__ = 'users'
+
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    password_hash = db.Column(db.String(256), nullable=False)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    # 관계: 1:N (User -> Orders)
+    orders = db.relationship('Order', backref='customer', lazy='dynamic')
+    # 관계: 1:1 (User -> Profile)
+    profile = db.relationship('Profile', backref='user', uselist=False)
+
+    def __repr__(self):
+        return f'<User {self.username}>'
+
+    def set_password(self, password):
+        from werkzeug.security import generate_password_hash
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        from werkzeug.security import check_password_hash
+        return check_password_hash(self.password_hash, password)
+""")
+
+# === 2. 관계 (1:N, M:N) ===
+print("=== 2. 관계 정의 ===")
+print("""
+# M:N 중간 테이블
+order_items = db.Table('order_items',
+    db.Column('order_id', db.Integer, db.ForeignKey('orders.id')),
+    db.Column('product_id', db.Integer, db.ForeignKey('products.id')),
+    db.Column('quantity', db.Integer, default=1),
+)
+
+class Product(db.Model):
+    __tablename__ = 'products'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(200), nullable=False)
+    price = db.Column(db.Integer, nullable=False)
+    stock = db.Column(db.Integer, default=0)
+    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'))
+
+    # 관계
+    category = db.relationship('Category', backref='products')
+    tags = db.relationship('Tag', secondary='product_tags', backref='products')
+
+    @property
+    def is_available(self):
+        return self.stock > 0
+
+class Order(db.Model):
+    __tablename__ = 'orders'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    status = db.Column(db.String(20), default='pending')
+    total = db.Column(db.Integer, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # M:N 관계
+    products = db.relationship('Product', secondary=order_items, backref='orders')
+
+class Category(db.Model):
+    __tablename__ = 'categories'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    parent_id = db.Column(db.Integer, db.ForeignKey('categories.id'))  # 자기참조
+
+    children = db.relationship('Category', backref=db.backref('parent', remote_side=[id]))
+""")
+
+# === 3. CRUD 쿼리 패턴 ===
+print("=== 3. CRUD 쿼리 패턴 ===")
+print("""
+# Create
+new_user = User(username='alice', email='alice@ex.com')
+new_user.set_password('secret123')
+db.session.add(new_user)
+db.session.commit()
+
+# Read
+user = User.query.get(1)                               # PK로 조회
+user = User.query.filter_by(username='alice').first()   # 조건 조회
+user = User.query.filter_by(username='alice').first_or_404()  # 없으면 404
+users = User.query.filter(User.is_active == True).all() # 필터
+users = User.query.order_by(User.created_at.desc()).limit(10).all()
+
+# 고급 필터링
+from sqlalchemy import or_, and_, func
+
+products = Product.query.filter(
+    and_(
+        Product.price.between(10000, 50000),
+        or_(Product.name.contains('Python'), Product.name.contains('Flask')),
+        Product.stock > 0
+    )
+).order_by(Product.price.asc()).all()
+
+# 집계
+from sqlalchemy import func
+stats = db.session.query(
+    func.count(Product.id),
+    func.avg(Product.price),
+    func.sum(Product.stock)
+).first()
+
+# 그룹화
+category_counts = db.session.query(
+    Category.name,
+    func.count(Product.id).label('count')
+).join(Product).group_by(Category.name).all()
+
+# Update
+user.email = 'new@example.com'
+db.session.commit()
+
+# 일괄 업데이트
+User.query.filter(User.is_active == False).update({'is_active': True})
+db.session.commit()
+
+# Delete
+db.session.delete(user)
+db.session.commit()
+
+# 일괄 삭제
+Order.query.filter(Order.status == 'cancelled').delete()
+db.session.commit()
+""")
+
+# === 4. 마이그레이션 ===
+print("=== 4. Flask-Migrate (Alembic) ===")
+print("""
+# 초기 설정
+flask db init          # migrations/ 디렉토리 생성
+flask db migrate -m "Initial migration"  # 마이그레이션 파일 생성
+flask db upgrade       # 데이터베이스에 적용
+flask db downgrade     # 롤백
+flask db history       # 마이그레이션 이력
+
+# 모델 변경 후
+# 1. 모델 수정 (컬럼 추가 등)
+# 2. flask db migrate -m "Add phone field to User"
+# 3. 생성된 마이그레이션 파일 검토
+# 4. flask db upgrade
+""")
+
+# === 5. 실행 가능한 데모 ===
+print("=== 5. ORM 패턴 데모 ===")
+
+# 간단한 ORM 시뮬레이션
+class InMemoryDB:
+    def __init__(self):
+        self.tables = {}
+        self.auto_id = {}
+
+    def create(self, table: str, data: dict) -> dict:
+        if table not in self.tables:
+            self.tables[table] = []
+            self.auto_id[table] = 0
+        self.auto_id[table] += 1
+        record = {'id': self.auto_id[table], **data}
+        self.tables[table].append(record)
+        return record
+
+    def query(self, table: str, **filters) -> list:
+        records = self.tables.get(table, [])
+        for key, value in filters.items():
+            records = [r for r in records if r.get(key) == value]
+        return records
+
+    def update(self, table: str, record_id: int, data: dict) -> dict:
+        for r in self.tables.get(table, []):
+            if r['id'] == record_id:
+                r.update(data)
+                return r
+        return None
+
+    def delete(self, table: str, record_id: int) -> bool:
+        records = self.tables.get(table, [])
+        for i, r in enumerate(records):
+            if r['id'] == record_id:
+                records.pop(i)
+                return True
+        return False
+
+db = InMemoryDB()
+
+# CRUD 데모
+print("Create:")
+u1 = db.create('users', {'name': 'Alice', 'email': 'alice@ex.com', 'active': True})
+u2 = db.create('users', {'name': 'Bob', 'email': 'bob@ex.com', 'active': True})
+print(f"  {u1}")
+print(f"  {u2}")
+
+print("\nRead:")
+active = db.query('users', active=True)
+print(f"  활성 사용자: {len(active)}명")
+
+print("\nUpdate:")
+updated = db.update('users', 1, {'email': 'alice_new@ex.com'})
+print(f"  {updated}")
+
+print("\nDelete:")
+result = db.delete('users', 2)
+print(f"  삭제 성공: {result}")
+print(f"  남은 사용자: {db.query('users')}")
+
+print("\n=== 핵심 정리 ===")
+print("db.Model: 모델 클래스 상속")
+print("db.relationship: 관계 정의 (1:1, 1:N, M:N)")
+print("db.session: add/commit/rollback/delete")
+print("Query API: filter/filter_by/order_by/limit/offset")
+print("Flask-Migrate: 스키마 변경을 코드로 관리")
+```
+
 **실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text

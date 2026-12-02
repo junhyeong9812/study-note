@@ -301,6 +301,162 @@ for values in struct.iter_unpack('>i', data):
 # Signature: BM
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+import struct
+
+# === 기본 pack / unpack ===
+print("=== 기본 pack / unpack ===")
+# pack: Python 값 -> bytes
+data = struct.pack('ihf', 42, 256, 3.14)
+print(f"packed: {data}")
+print(f"hex: {data.hex()}")
+print(f"크기: {len(data)} bytes")
+
+# unpack: bytes -> Python 값
+values = struct.unpack('ihf', data)
+print(f"unpacked: {values}")
+# (42, 256, 3.140000104904175)
+
+# === 포맷 문자 ===
+print("\n=== 포맷 문자 ===")
+formats = {
+    'b': ('signed char', 1),
+    'B': ('unsigned char', 1),
+    'h': ('short', 2),
+    'H': ('unsigned short', 2),
+    'i': ('int', 4),
+    'I': ('unsigned int', 4),
+    'q': ('long long', 8),
+    'Q': ('unsigned long long', 8),
+    'f': ('float', 4),
+    'd': ('double', 8),
+    '?': ('bool', 1),
+    's': ('char[]', 'N bytes'),
+}
+for fmt, (desc, size) in formats.items():
+    print(f"  '{fmt}': {desc} ({size} bytes)")
+
+# === 바이트 순서 (Endianness) ===
+print("\n=== 바이트 순서 ===")
+value = 0x01020304
+
+# 빅 엔디안 (네트워크 바이트 순서)
+big = struct.pack('>I', value)
+print(f"빅 엔디안:    {big.hex()}")
+
+# 리틀 엔디안 (x86/x64)
+little = struct.pack('<I', value)
+print(f"리틀 엔디안:  {little.hex()}")
+
+# 네이티브
+native = struct.pack('=I', value)
+print(f"네이티브:     {native.hex()}")
+
+print("\n바이트 순서 접두사:")
+print("  '@': 네이티브 (기본, 패딩 있음)")
+print("  '=': 네이티브 (패딩 없음)")
+print("  '<': 리틀 엔디안")
+print("  '>': 빅 엔디안 (네트워크)")
+print("  '!': 네트워크 (= 빅 엔디안)")
+
+# === 문자열 처리 ===
+print("\n=== 문자열 ===")
+# 고정 길이 문자열
+packed = struct.pack('10s', b'Hello')
+print(f"'10s' pack: {packed}")  # b'Hello\x00\x00\x00\x00\x00'
+
+unpacked = struct.unpack('10s', packed)
+print(f"unpack: {unpacked}")  # (b'Hello\x00\x00\x00\x00\x00',)
+print(f"strip: {unpacked[0].rstrip(b'\x00')}")
+
+# 숫자 + 문자열 혼합
+packet = struct.pack('>H 4s f', 1001, b'TEMP', 36.5)
+seq, tag, value = struct.unpack('>H 4s f', packet)
+print(f"\n혼합: seq={seq}, tag={tag.decode()}, value={value:.1f}")
+
+# === calcsize ===
+print("\n=== calcsize ===")
+fmt = '>HH4sf'
+print(f"'{fmt}' 크기: {struct.calcsize(fmt)} bytes")
+
+# === 네트워크 프로토콜 예제 ===
+print("\n=== 네트워크 패킷 ===")
+
+# 간단한 메시지 프로토콜
+# Header: [type(1B), length(2B)] + Body: [data(NB)]
+def create_packet(msg_type, data):
+    body = data.encode('utf-8')
+    header = struct.pack('!BH', msg_type, len(body))
+    return header + body
+
+def parse_packet(packet):
+    header_size = struct.calcsize('!BH')
+    msg_type, length = struct.unpack('!BH', packet[:header_size])
+    body = packet[header_size:header_size + length].decode('utf-8')
+    return msg_type, body
+
+# 패킷 생성
+packet = create_packet(1, 'Hello, Network!')
+print(f"패킷: {packet.hex()}")
+print(f"크기: {len(packet)} bytes")
+
+# 패킷 파싱
+msg_type, body = parse_packet(packet)
+print(f"타입: {msg_type}, 내용: '{body}'")
+
+# === BMP 파일 헤더 파싱 예제 ===
+print("\n=== BMP 헤더 구조 ===")
+# BMP 파일 헤더 (14 bytes)
+bmp_header_fmt = '<2sIHHI'
+print(f"BMP Header 크기: {struct.calcsize(bmp_header_fmt)} bytes")
+print("필드: signature(2s), filesize(I), reserved(H,H), dataoffset(I)")
+
+# 가짜 BMP 헤더 생성
+bmp_header = struct.pack(bmp_header_fmt, b'BM', 1024, 0, 0, 54)
+sig, size, r1, r2, offset = struct.unpack(bmp_header_fmt, bmp_header)
+print(f"Signature: {sig.decode()}")
+print(f"File size: {size} bytes")
+print(f"Data offset: {offset} bytes")
+
+# === struct.Struct (재사용) ===
+print("\n=== struct.Struct ===")
+point_struct = struct.Struct('>ff')  # 2D 좌표
+print(f"포맷: {point_struct.format}, 크기: {point_struct.size} bytes")
+
+# 여러 포인트 처리
+points = [(1.0, 2.0), (3.0, 4.0), (5.0, 6.0)]
+buffer = bytearray(point_struct.size * len(points))
+
+for i, (x, y) in enumerate(points):
+    point_struct.pack_into(buffer, i * point_struct.size, x, y)
+
+print(f"버퍼: {buffer.hex()}")
+
+for i in range(len(points)):
+    x, y = point_struct.unpack_from(buffer, i * point_struct.size)
+    print(f"  Point {i}: ({x}, {y})")
+
+# === iter_unpack (Python 3.4+) ===
+print("\n=== iter_unpack ===")
+data = struct.pack('>3i', 10, 20, 30)
+for values in struct.iter_unpack('>i', data):
+    print(f"  값: {values[0]}")
+
+# 출력:
+# === 기본 pack / unpack ===
+# packed: (hex 출력)
+# unpacked: (42, 256, 3.14...)
+# === 바이트 순서 ===
+# 빅 엔디안:    01020304
+# 리틀 엔디안:  04030201
+# === 네트워크 패킷 ===
+# 타입: 1, 내용: 'Hello, Network!'
+# === BMP 헤더 구조 ===
+# Signature: BM
+```
+
 **실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text

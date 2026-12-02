@@ -358,6 +358,60 @@
 .rt-code code { font-size: 11px; color: #e2e8f0; white-space: pre; line-height: 1.5; display: block; }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```html
+<div class="rt-demo">
+  <div class="rt-section">
+    <div class="rt-label">패턴 1: 가로 스크롤 (가장 간단)</div>
+    <div class="rt-scroll-wrap">
+      <table class="rt-table">
+        <thead><tr><th>이름</th><th>직급</th><th>부서</th><th>입사일</th><th>이메일</th></tr></thead>
+        <tbody>
+          <tr><td>김철수</td><td>시니어</td><td>개발</td><td>2020-03</td><td>kim@co.kr</td></tr>
+          <tr><td>이영희</td><td>주니어</td><td>디자인</td><td>2023-01</td><td>lee@co.kr</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="rt-section">
+    <div class="rt-label">패턴 2: 카드형 변환 (모바일 최적)</div>
+    <div class="rt-cards">
+      <div class="rt-card">
+        <div class="rt-row"><span class="rt-key">이름</span><span>김철수</span></div>
+        <div class="rt-row"><span class="rt-key">직급</span><span>시니어</span></div>
+        <div class="rt-row"><span class="rt-key">부서</span><span>개발</span></div>
+        <div class="rt-row"><span class="rt-key">입사일</span><span>2020-03</span></div>
+      </div>
+      <div class="rt-card">
+        <div class="rt-row"><span class="rt-key">이름</span><span>이영희</span></div>
+        <div class="rt-row"><span class="rt-key">직급</span><span>주니어</span></div>
+        <div class="rt-row"><span class="rt-key">부서</span><span>디자인</span></div>
+        <div class="rt-row"><span class="rt-key">입사일</span><span>2023-01</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="rt-code">
+    <code>/* 패턴 1: 가로 스크롤 */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 패턴 2: 카드형 변환 */
+@media (max-width: 640px) {
+  table, thead, tbody, th, td, tr {
+    display: block;
+  }
+  td::before {
+    content: attr(data-label);
+    font-weight: bold;
+  }
+}</code>
+  </div>
+</div>
+```
+
 **실행 결과** — 실행하지 않음 — 브라우저 화면에서 결과를 보는 예제다 — 글로 옮길 출력이 없다.
 
 **풀이 요점**

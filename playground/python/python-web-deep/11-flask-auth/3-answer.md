@@ -406,6 +406,249 @@ print("비밀번호: pbkdf2 + salt (werkzeug.security 권장)")
 print("Refresh Token: access 만료 시 새 토큰 발급")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+"""Flask 인증: Flask-Login, JWT, 데코레이터 보호"""
+import hashlib
+import hmac
+import json
+import time
+import base64
+from functools import wraps
+from typing import Optional
+
+# === 1. Flask-Login 세션 인증 패턴 ===
+print("=== 1. Flask-Login 패턴 ===")
+print("""
+from flask import Flask, redirect, url_for, request
+from flask_login import (
+    LoginManager, UserMixin, login_user, logout_user,
+    login_required, current_user
+)
+
+app = Flask(__name__)
+app.secret_key = 'your-secret-key'
+
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'auth.login'  # 미인증 시 리다이렉트
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True)
+    password_hash = db.Column(db.String(256))
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+@app.route('/login', methods=['POST'])
+def login():
+    user = User.query.filter_by(username=request.form['username']).first()
+    if user and user.check_password(request.form['password']):
+        login_user(user, remember=True)
+        return redirect(url_for('dashboard'))
+    return 'Invalid credentials', 401
+
+@app.route('/dashboard')
+@login_required
+def dashboard():
+    return f'Hello, {current_user.username}!'
+""")
+
+# === 2. JWT 인증 구현 ===
+print("=== 2. JWT 인증 구현 ===")
+
+class JWTAuth:
+    """간단한 JWT 인증 구현 (학습용)"""
+
+    def __init__(self, secret: str, algorithm: str = 'HS256'):
+        self.secret = secret
+        self.algorithm = algorithm
+
+    def _base64url_encode(self, data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).rstrip(b'=').decode()
+
+    def _base64url_decode(self, data: str) -> bytes:
+        padding = 4 - len(data) % 4
+        data += '=' * padding
+        return base64.urlsafe_b64decode(data)
+
+    def encode(self, payload: dict, expires_in: int = 3600) -> str:
+        """JWT 토큰 생성"""
+        header = {'alg': self.algorithm, 'typ': 'JWT'}
+        payload = {**payload, 'exp': int(time.time()) + expires_in, 'iat': int(time.time())}
+
+        header_b64 = self._base64url_encode(json.dumps(header).encode())
+        payload_b64 = self._base64url_encode(json.dumps(payload).encode())
+
+        signature_input = f"{header_b64}.{payload_b64}".encode()
+        signature = hmac.new(self.secret.encode(), signature_input, hashlib.sha256).digest()
+        signature_b64 = self._base64url_encode(signature)
+
+        return f"{header_b64}.{payload_b64}.{signature_b64}"
+
+    def decode(self, token: str) -> Optional[dict]:
+        """JWT 토큰 검증 및 디코딩"""
+        try:
+            parts = token.split('.')
+            if len(parts) != 3:
+                return None
+
+            header_b64, payload_b64, signature_b64 = parts
+
+            # 서명 검증
+            signature_input = f"{header_b64}.{payload_b64}".encode()
+            expected = hmac.new(self.secret.encode(), signature_input, hashlib.sha256).digest()
+            actual = self._base64url_decode(signature_b64)
+
+            if not hmac.compare_digest(expected, actual):
+                return None
+
+            # 페이로드 디코딩
+            payload = json.loads(self._base64url_decode(payload_b64))
+
+            # 만료 확인
+            if payload.get('exp', 0) < time.time():
+                return None  # 만료됨
+
+            return payload
+        except Exception:
+            return None
+
+# JWT 데모
+jwt = JWTAuth(secret='my-secret-key-123')
+
+# 토큰 생성
+token = jwt.encode({'user_id': 42, 'role': 'admin'}, expires_in=3600)
+print(f"생성된 JWT: {token[:50]}...")
+print(f"토큰 길이: {len(token)}")
+
+# 토큰 검증
+payload = jwt.decode(token)
+print(f"디코딩: {payload}")
+
+# 잘못된 토큰
+fake = jwt.decode(token + "tampered")
+print(f"위조 토큰: {fake}")  # None
+
+# === 3. 인증 데코레이터 ===
+print("\n=== 3. 인증 데코레이터 ===")
+
+def require_auth(f):
+    """JWT 인증 필수 데코레이터"""
+    @wraps(f)
+    def decorated(request, *args, **kwargs):
+        auth_header = request.get('headers', {}).get('Authorization', '')
+        if not auth_header.startswith('Bearer '):
+            return {'error': '토큰 필요'}, 401
+
+        token = auth_header.split(' ', 1)[1]
+        payload = jwt.decode(token)
+        if not payload:
+            return {'error': '유효하지 않은 토큰'}, 401
+
+        request['user'] = payload
+        return f(request, *args, **kwargs)
+    return decorated
+
+def require_role(*roles):
+    """역할 기반 접근 제어 데코레이터"""
+    def decorator(f):
+        @wraps(f)
+        def decorated(request, *args, **kwargs):
+            user = request.get('user', {})
+            if user.get('role') not in roles:
+                return {'error': '권한 없음'}, 403
+            return f(request, *args, **kwargs)
+        return decorated
+    return decorator
+
+# 사용
+@require_auth
+def get_profile(request):
+    return {'user_id': request['user']['user_id'], 'role': request['user']['role']}
+
+@require_auth
+@require_role('admin')
+def admin_dashboard(request):
+    return {'message': '관리자 대시보드', 'user': request['user']}
+
+# 테스트
+print("\n인증된 요청:")
+req = {'headers': {'Authorization': f'Bearer {token}'}}
+result = get_profile(req)
+print(f"  프로필: {result}")
+
+result2 = admin_dashboard(req)
+print(f"  관리자: {result2}")
+
+print("\n인증 안 된 요청:")
+result3 = get_profile({'headers': {}})
+print(f"  결과: {result3}")
+
+# === 4. 비밀번호 해싱 ===
+print("\n=== 4. 비밀번호 해싱 ===")
+
+def hash_password(password: str, salt: str = None) -> str:
+    if salt is None:
+        import os
+        salt = os.urandom(16).hex()
+    hashed = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
+    return f"{salt}${hashed.hex()}"
+
+def verify_password(password: str, stored: str) -> bool:
+    salt, _ = stored.split('$', 1)
+    return hash_password(password, salt) == stored
+
+stored = hash_password('mypassword')
+print(f"해시: {stored[:40]}...")
+print(f"검증 (맞는 비밀번호): {verify_password('mypassword', stored)}")
+print(f"검증 (틀린 비밀번호): {verify_password('wrong', stored)}")
+
+# === 5. Flask-JWT-Extended 패턴 ===
+print("\n=== 5. Flask-JWT-Extended ===")
+print("""
+from flask_jwt_extended import (
+    JWTManager, create_access_token, create_refresh_token,
+    jwt_required, get_jwt_identity, get_jwt
+)
+
+app.config['JWT_SECRET_KEY'] = 'super-secret'
+app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=1)
+jwt_manager = JWTManager(app)
+
+@app.route('/login', methods=['POST'])
+def login():
+    user = authenticate(request.json)
+    access_token = create_access_token(identity=user.id, additional_claims={'role': user.role})
+    refresh_token = create_refresh_token(identity=user.id)
+    return {'access_token': access_token, 'refresh_token': refresh_token}
+
+@app.route('/protected')
+@jwt_required()
+def protected():
+    user_id = get_jwt_identity()
+    claims = get_jwt()
+    return {'user_id': user_id, 'role': claims.get('role')}
+
+@app.route('/refresh', methods=['POST'])
+@jwt_required(refresh=True)
+def refresh():
+    identity = get_jwt_identity()
+    new_token = create_access_token(identity=identity)
+    return {'access_token': new_token}
+""")
+
+print("=== 핵심 정리 ===")
+print("Flask-Login: 세션 기반, 서버 사이드 상태")
+print("JWT: 토큰 기반, 무상태 (stateless)")
+print("데코레이터: @login_required, @jwt_required")
+print("비밀번호: pbkdf2 + salt (werkzeug.security 권장)")
+print("Refresh Token: access 만료 시 새 토큰 발급")
+```
+
 **실행 결과** — 실행하지 않음 — 돌릴 때마다 출력이 달라지는 예제다 — 출력을 싣지 않았다.
 
 **풀이 요점**

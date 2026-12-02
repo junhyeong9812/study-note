@@ -17,7 +17,7 @@ anyhow 스타일 에러 처리도 똑같은 구조다.
 |---|---|
 | 만능 상자 | `Box<dyn Error>` (실제 anyhow 에서는 `anyhow::Error`) |
 | 맨 안쪽 쪽지 | 원래 에러 (예: 숫자 파싱 실패 에러) |
-| 각 층이 덧붙이는 쪽지 | `.context("…")` · `.with_context(|| …)` |
+| 각 층이 덧붙이는 쪽지 | `.context("…")` · `.with_context(\|\| …)` |
 | 「더 볼 것도 없다, 바로 올려 보내」 | `bail!(…)` |
 | 「이 조건이 아니면 바로 올려 보내」 | `ensure!(조건, …)` |
 | 위층으로 올리는 손 | `?` 연산자 |
@@ -297,7 +297,7 @@ fn check_port(s: &str) -> Result<u16> {
 | CLI · 서버 같은 애플리케이션에서 에러를 위로 모아 찍기 | `anyhow::Result` + `context` | 함수마다 전용 에러 `enum` |
 | 남이 쓸 라이브러리의 공개 함수 | thiserror 로 만든 에러 타입 | `anyhow::Error` |
 | 입력 검증 실패 | `ensure!` · `bail!` | `assert!` · `panic!` |
-| 설명에 변수를 섞기 | `with_context(|| format!(…))` | `context(&format!(…))` |
+| 설명에 변수를 섞기 | `with_context(\|\| format!(…))` | `context(&format!(…))` |
 | `Option` 의 `None` 을 실패로 올리기 | `.context("…")?` | `unwrap()` |
 | 호출한 쪽이 에러 종류마다 다르게 처리해야 함 | 구체적인 에러 타입 | 모든 것을 하나로 감싸기 |
 

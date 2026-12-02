@@ -327,7 +327,181 @@ if __name__ == '__main__':
     print("  import os.path → patch('os.path.exists')")
 ```
 
-**실행 결과** — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+import pytest
+from unittest.mock import patch, MagicMock, PropertyMock, call, ANY
+import json
+
+# === 테스트 대상 코드 ===
+class UserService:
+    def __init__(self, db, email_client):
+        self.db = db
+        self.email_client = email_client
+
+    def register(self, name, email):
+        if self.db.find_by_email(email):
+            raise ValueError("이미 존재하는 이메일")
+        user = self.db.create_user(name, email)
+        self.email_client.send_welcome(email, name)
+        return user
+
+    def get_user(self, user_id):
+        return self.db.find_by_id(user_id)
+
+def fetch_weather(city):
+    import urllib.request
+    url = f"https://api.weather.com/{city}"
+    response = urllib.request.urlopen(url)
+    return json.loads(response.read())
+
+# === MagicMock 기본 ===
+def test_magic_mock_basics():
+    mock = MagicMock()
+
+    # 어떤 속성/메서드든 자동 생성
+    mock.some_method(1, 2, 3)
+    mock.nested.deep.call("hello")
+
+    # 호출 검증
+    mock.some_method.assert_called_once_with(1, 2, 3)
+    mock.nested.deep.call.assert_called_with("hello")
+
+    # return_value 설정
+    mock.get_data.return_value = {"key": "value"}
+    assert mock.get_data() == {"key": "value"}
+
+    # 호출 횟수
+    assert mock.some_method.call_count == 1
+
+# === side_effect ===
+def test_side_effect():
+    mock = MagicMock()
+
+    # 예외 발생
+    mock.dangerous.side_effect = ValueError("에러!")
+    with pytest.raises(ValueError):
+        mock.dangerous()
+
+    # 순차적 반환값
+    mock.next_item.side_effect = [1, 2, 3]
+    assert mock.next_item() == 1
+    assert mock.next_item() == 2
+    assert mock.next_item() == 3
+
+    # 함수로 동적 처리
+    mock.compute.side_effect = lambda x: x * 2
+    assert mock.compute(5) == 10
+    assert mock.compute(3) == 6
+
+# === patch 데코레이터 ===
+@patch('urllib.request.urlopen')
+def test_fetch_weather(mock_urlopen):
+    """외부 HTTP 호출을 mock으로 대체"""
+    # Mock 응답 설정
+    mock_response = MagicMock()
+    mock_response.read.return_value = json.dumps(
+        {"city": "Seoul", "temp": 20}
+    ).encode()
+    mock_urlopen.return_value = mock_response
+
+    # 테스트
+    result = fetch_weather("Seoul")
+    assert result["city"] == "Seoul"
+    assert result["temp"] == 20
+
+    # urlopen이 올바른 URL로 호출되었는지 검증
+    mock_urlopen.assert_called_once_with("https://api.weather.com/Seoul")
+
+# === patch를 context manager로 ===
+def test_patch_context_manager():
+    with patch('os.path.exists') as mock_exists:
+        mock_exists.return_value = True
+        import os
+        assert os.path.exists("/fake/path") is True
+        mock_exists.assert_called_once_with("/fake/path")
+
+# === 클래스의 의존성 Mock ===
+def test_user_service_register():
+    # Mock 의존성 생성
+    mock_db = MagicMock()
+    mock_email = MagicMock()
+
+    mock_db.find_by_email.return_value = None  # 중복 없음
+    mock_db.create_user.return_value = {"id": 1, "name": "Alice", "email": "a@b.com"}
+
+    service = UserService(mock_db, mock_email)
+    result = service.register("Alice", "a@b.com")
+
+    # 동작 검증
+    assert result["id"] == 1
+    mock_db.find_by_email.assert_called_once_with("a@b.com")
+    mock_db.create_user.assert_called_once_with("Alice", "a@b.com")
+    mock_email.send_welcome.assert_called_once_with("a@b.com", "Alice")
+
+def test_user_service_duplicate():
+    mock_db = MagicMock()
+    mock_email = MagicMock()
+    mock_db.find_by_email.return_value = {"id": 1}  # 이미 존재
+
+    service = UserService(mock_db, mock_email)
+    with pytest.raises(ValueError, match="이미 존재하는 이메일"):
+        service.register("Alice", "a@b.com")
+
+    # 이메일이 발송되지 않았는지 확인
+    mock_email.send_welcome.assert_not_called()
+
+# === PropertyMock ===
+def test_property_mock():
+    class Config:
+        @property
+        def debug_mode(self):
+            return False  # 실제 값
+
+    config = Config()
+    with patch.object(type(config), 'debug_mode', new_callable=PropertyMock) as mock_prop:
+        mock_prop.return_value = True
+        assert config.debug_mode is True
+
+# === call 히스토리 검증 ===
+def test_call_history():
+    mock = MagicMock()
+    mock.process(1)
+    mock.process(2)
+    mock.process(3)
+
+    # 호출 순서 검증
+    mock.process.assert_has_calls([
+        call(1), call(2), call(3)
+    ])
+
+    # ANY: 아무 값이나 매칭
+    mock.save.return_value = True
+    mock.save({"name": "Alice", "timestamp": 1234567890})
+    mock.save.assert_called_with({"name": "Alice", "timestamp": ANY})
+
+# 실행: pytest test_mock.py -v
+
+if __name__ == '__main__':
+    print("=== Mock 핵심 패턴 ===")
+    print("MagicMock():      자동 속성/메서드 생성")
+    print("return_value:     반환값 설정")
+    print("side_effect:      예외, 순차값, 함수")
+    print("assert_called*:   호출 검증")
+    print()
+    print("=== patch 사용법 ===")
+    print("@patch('모듈.객체'):  데코레이터")
+    print("with patch(...):     컨텍스트 매니저")
+    print("patch.object():      특정 객체의 속성")
+    print()
+    print("=== 주의사항 ===")
+    print("patch 경로는 '사용되는 곳' 기준!")
+    print("  from os.path import exists → patch('mymodule.exists')")
+    print("  import os.path → patch('os.path.exists')")
+```
+
+**실행 결과** — 실행하지 않음 — 외부 라이브러리 `pytest` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**
 
@@ -342,6 +516,6 @@ if __name__ == '__main__':
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 예제 실행 | 실행하지 않음 — 외부 라이브러리 `pytest` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

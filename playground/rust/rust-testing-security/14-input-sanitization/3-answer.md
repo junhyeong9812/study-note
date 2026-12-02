@@ -391,6 +391,242 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+use std::path::{Path, PathBuf};
+
+// === 1. 문자열 입력 검증 ===
+
+struct InputValidator;
+
+impl InputValidator {
+    // 이메일 기본 검증
+    fn validate_email(email: &str) -> Result<&str, String> {
+        let email = email.trim();
+        if email.is_empty() {
+            return Err("이메일이 비어있습니다".to_string());
+        }
+        if email.len() > 254 {
+            return Err("이메일이 너무 깁니다".to_string());
+        }
+        let parts: Vec<&str> = email.split('@').collect();
+        if parts.len() != 2 {
+            return Err("@ 기호가 정확히 하나 있어야 합니다".to_string());
+        }
+        if parts[0].is_empty() || parts[1].is_empty() {
+            return Err("@ 앞뒤가 비어있습니다".to_string());
+        }
+        if !parts[1].contains('.') {
+            return Err("도메인에 . 이 없습니다".to_string());
+        }
+        Ok(email)
+    }
+
+    // 사용자명 검증
+    fn validate_username(name: &str) -> Result<&str, String> {
+        let name = name.trim();
+        if name.len() < 3 {
+            return Err("사용자명은 최소 3자입니다".to_string());
+        }
+        if name.len() > 30 {
+            return Err("사용자명은 최대 30자입니다".to_string());
+        }
+        if !name.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '-') {
+            return Err("사용자명은 영숫자, _, -만 허용됩니다".to_string());
+        }
+        if name.starts_with('-') || name.starts_with('_') {
+            return Err("사용자명은 문자로 시작해야 합니다".to_string());
+        }
+        Ok(name)
+    }
+
+    // 숫자 범위 검증
+    fn validate_port(input: &str) -> Result<u16, String> {
+        let port: u16 = input.trim().parse()
+            .map_err(|_| "유효한 숫자가 아닙니다".to_string())?;
+        if port == 0 {
+            return Err("포트 0은 사용할 수 없습니다".to_string());
+        }
+        Ok(port)
+    }
+}
+
+// === 2. SQL 인젝션 방지 ===
+
+struct SafeQuery;
+
+impl SafeQuery {
+    // 위험: 문자열 직접 삽입
+    fn unsafe_query(name: &str) -> String {
+        format!("SELECT * FROM users WHERE name = '{}'", name)
+    }
+
+    // 안전: 파라미터화된 쿼리 (실제 DB 드라이버가 처리)
+    fn parameterized_query(name: &str) -> (String, Vec<String>) {
+        (
+            "SELECT * FROM users WHERE name = $1".to_string(),
+            vec![name.to_string()],
+        )
+    }
+
+    // 안전: 이스케이프 (최후의 수단)
+    fn escape_sql_string(input: &str) -> String {
+        input.replace('\\', "\\\\")
+            .replace('\'', "''")
+            .replace('"', "\\\"")
+            .replace('\0', "")
+            .replace('\n', "\\n")
+            .replace('\r', "\\r")
+    }
+}
+
+// === 3. 경로 순회 방지 ===
+
+fn safe_path_join(base: &Path, user_input: &str) -> Result<PathBuf, String> {
+    // 1. 위험한 문자/패턴 확인
+    if user_input.contains("..") {
+        return Err("경로에 '..'를 사용할 수 없습니다".to_string());
+    }
+    if user_input.starts_with('/') || user_input.starts_with('\\') {
+        return Err("절대 경로는 허용되지 않습니다".to_string());
+    }
+    if user_input.contains('\0') {
+        return Err("널 바이트 포함".to_string());
+    }
+
+    // 2. 경로 결합
+    let joined = base.join(user_input);
+
+    // 3. 정규화 후 base 내에 있는지 확인
+    // (canonicalize는 파일이 존재해야 하므로 문자열 비교로 대체)
+    let joined_str = joined.to_string_lossy();
+    let base_str = base.to_string_lossy();
+
+    if !joined_str.starts_with(base_str.as_ref()) {
+        return Err("기본 경로를 벗어났습니다".to_string());
+    }
+
+    Ok(joined)
+}
+
+// === 4. XSS 방지: HTML 이스케이프 ===
+
+fn escape_html(input: &str) -> String {
+    input
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#x27;")
+}
+
+// === 5. 입력 크기 제한 ===
+
+fn limit_input(input: &str, max_bytes: usize) -> &str {
+    if input.len() <= max_bytes {
+        input
+    } else {
+        // UTF-8 경계를 존중하며 자르기
+        let mut end = max_bytes;
+        while end > 0 && !input.is_char_boundary(end) {
+            end -= 1;
+        }
+        &input[..end]
+    }
+}
+
+fn main() {
+    // === 이메일 검증 ===
+    println!("=== 이메일 검증 ===");
+    let emails = vec![
+        "user@example.com",
+        "invalid",
+        "@example.com",
+        "user@",
+        "user@domain",
+        "",
+    ];
+    for email in emails {
+        match InputValidator::validate_email(email) {
+            Ok(e) => println!("  '{}' -> 유효", e),
+            Err(e) => println!("  '{}' -> {}", email, e),
+        }
+    }
+
+    // === 사용자명 검증 ===
+    println!("\n=== 사용자명 검증 ===");
+    let names = vec!["alice", "ab", "alice_bob", "alice!bob", "-invalid", "valid-name-123"];
+    for name in names {
+        match InputValidator::validate_username(name) {
+            Ok(n) => println!("  '{}' -> 유효", n),
+            Err(e) => println!("  '{}' -> {}", name, e),
+        }
+    }
+
+    // === SQL 인젝션 ===
+    println!("\n=== SQL 인젝션 방지 ===");
+    let malicious = "'; DROP TABLE users; --";
+
+    println!("  위험한 쿼리:");
+    println!("    {}", SafeQuery::unsafe_query(malicious));
+
+    println!("  안전한 쿼리 (파라미터화):");
+    let (query, params) = SafeQuery::parameterized_query(malicious);
+    println!("    쿼리: {}", query);
+    println!("    파라미터: {:?}", params);
+
+    println!("  이스케이프:");
+    println!("    {}", SafeQuery::escape_sql_string(malicious));
+
+    // === 경로 순회 ===
+    println!("\n=== 경로 순회 방지 ===");
+    let base = Path::new("/var/www/uploads");
+    let paths = vec![
+        "image.png",
+        "../../etc/passwd",
+        "/etc/shadow",
+        "sub/file.txt",
+        "..\\windows\\system32",
+    ];
+    for p in paths {
+        match safe_path_join(base, p) {
+            Ok(path) => println!("  '{}' -> {}", p, path.display()),
+            Err(e) => println!("  '{}' -> 거부: {}", p, e),
+        }
+    }
+
+    // === XSS 방지 ===
+    println!("\n=== XSS 방지 ===");
+    let inputs = vec![
+        "Hello, World!",
+        "<script>alert('XSS')</script>",
+        "<img src=x onerror=alert(1)>",
+        "normal & safe text",
+    ];
+    for input in inputs {
+        println!("  원본: {}", input);
+        println!("  이스케이프: {}", escape_html(input));
+    }
+
+    // === 입력 크기 제한 ===
+    println!("\n=== 입력 크기 제한 ===");
+    let long = "가나다라마바사아자차카타파하";
+    let limited = limit_input(long, 15);
+    println!("  원본: {} ({} bytes)", long, long.len());
+    println!("  제한(15b): {} ({} bytes)", limited, limited.len());
+
+    // === 체크리스트 ===
+    println!("\n=== 보안 입력 처리 체크리스트 ===");
+    println!("1. 모든 사용자 입력을 검증한다 (화이트리스트 선호)");
+    println!("2. SQL은 항상 파라미터화된 쿼리 사용");
+    println!("3. HTML 출력은 이스케이프");
+    println!("4. 경로는 base 디렉토리 내로 제한");
+    println!("5. 입력 크기를 제한한다");
+    println!("6. 널 바이트, 제어 문자를 제거한다");
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

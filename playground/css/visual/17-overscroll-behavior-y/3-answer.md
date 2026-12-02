@@ -144,6 +144,12 @@
 .scroll-y { overscroll-behavior-y: contain; overflow-y: auto; height: 100px; background: #fef3c7; padding: 16px; border-radius: 8px; width: 220px; margin: 30px auto; border: 2px solid #f59e0b; font-size: 13px; color: #92400e; line-height: 1.6; }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```html
+<div class="scroll-y"><p>세로 스크롤 영역입니다.</p><p>아래로 더 스크롤해도 바깥 페이지가 스크롤되지 않습니다.</p><p>overscroll-behavior-y: contain</p></div>
+```
+
 **실행 결과** — 실행하지 않음 — 브라우저 화면에서 결과를 보는 예제다 — 글로 옮길 출력이 없다.
 
 **풀이 요점**

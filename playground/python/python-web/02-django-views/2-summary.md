@@ -145,7 +145,7 @@ def post_create(request): …
 class PostListView(ListView)
    model = Post                  ─┐
    template_name = …             ─┤ 클래스 속성으로 설정
-   context_object_name = 'posts' ─┤ (안 주면 object_list)
+   context_object_name = 'posts' ─┤ (안 주면 post_list · object_list 는 늘 있다)
    paginate_by = 10              ─┘ 페이지네이션 자동
    def get_queryset(self):       ← 「어떤 글을 보여 줄까」 한 군데만 덮어쓴다
        super() 결과 → status='PB' → ?q= 있으면 title__icontains → select_related
@@ -270,7 +270,7 @@ urlpatterns = [
 - FBV 는 `def 이름(request, URL인자...)` 꼴이고 응답 객체를 `return` 한다.
 - CBV 는 `path` 에 `.as_view()` 로 넣는다. FBV 는 함수를 그대로 넣는다.
 - 제네릭 뷰는 클래스 속성으로 설정하고, 바꿀 단계만 메서드로 덮어쓴 뒤 `super()` 를 부른다.
-- `context_object_name` 을 주지 않으면 `ListView` 의 목록은 템플릿에서 `object_list` 다.
+- `ListView` 의 목록은 템플릿에서 언제나 `object_list` 로도 꺼낼 수 있다. `context_object_name` 은 이름을 하나 더 붙이고, 주지 않으면 `<모델 이름>_list`(`post_list`)가 붙는다(원본 주석 「기본: object_list」는 이 별칭을 빠뜨렸다 — Django `MultipleObjectMixin.get_context_object_name`).
 - FBV 에 기능을 더할 때는 데코레이터, CBV 에 더할 때는 Mixin 을 왼쪽에 상속한다.
 - 상태 코드를 바꿀 때는 `render(..., status=404)` · `JsonResponse(..., status=201)` 처럼 인자로 준다.
 
@@ -344,7 +344,7 @@ urlpatterns = [
 | 다중 상속에서 왼쪽 클래스의 메서드가 먼저 찾아진다 | 파이썬 언어 (MRO) |
 | `get_object_or_404` 는 없으면 404 를 낸다 | Django API |
 | `redirect` 는 HTTP 302 를 보낸다 | Django API (원본 주석 기준) |
-| `ListView` 의 기본 컨텍스트 이름은 `object_list` | Django API |
+| `ListView` 는 `object_list` 를 늘 넣고, `context_object_name` 이 없으면 `<모델 이름>_list` 도 넣는다 | Django API(`MultipleObjectMixin`) |
 | `JsonResponse` 는 `safe=False` 없이 리스트를 받지 않는다 | Django API |
 | `select_related` 는 JOIN 으로 가져온다 | Django ORM 구현 |
 | Django 는 WSGI 기반이다 | 원본 주석의 주장 — ASGI 도 있다 (확인 필요) |

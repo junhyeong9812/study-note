@@ -7,7 +7,7 @@
 
 ### 1. 따옴표가 닫히고 `OR '1'='1'` 이 조건이 되어 모든 행이 참이다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다. 원본 예제를 돌린 「실행 결과」의 같은 값과 맞는다)
 
 ```text
 SELECT * FROM users WHERE username = '' OR '1'='1' --'
@@ -30,7 +30,7 @@ SELECT * FROM users WHERE username = '' OR '1'='1' --'
 
 ### 3. 꺾쇠 · 큰따옴표 · `&` 가 엔티티로 바뀐다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다. 첫 줄은 원본 예제를 돌린 「실행 결과」의 `이스케이프:` 값과 같다)
 
 ```text
 &lt;script&gt;alert(&quot;XSS&quot;)&lt;/script&gt;
@@ -59,7 +59,7 @@ Tom &amp; Jerry
 
 ### 6. 사용자명은 첫째 · 넷째만, 정수는 42 · 50 만 통과한다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다. 원본 예제를 돌린 「실행 결과」의 같은 값과 맞는다)
 
 ```text
 alice_123 True
@@ -334,7 +334,64 @@ for p in test_paths:
 # [차단] 경로 탐색 공격 감지: ../../../etc/passwd
 ```
 
-**실행 결과** — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-12-02 · exit 0 · 두 번 돌려 출력이 같았다.
+
+````text
+$ python3 -I example.py
+=== SQL Injection 방지 ===
+--- 위험한 쿼리 (문자열 포맷팅) ---
+  정상: SELECT * FROM users WHERE username = 'alice'
+  공격: SELECT * FROM users WHERE username = '' OR '1'='1' --'
+  → 모든 사용자 정보가 노출됨!
+
+--- 안전한 쿼리 (파라미터 바인딩) ---
+  파라미터 바인딩 결과: []
+  정상 조회 결과: [(1, 'alice', 'alice@test.com')]
+
+=== XSS 방지 ===
+  원본 입력: <script>alert("XSS")</script>
+  이스케이프: &lt;script&gt;alert(&quot;XSS&quot;)&lt;/script&gt;
+  → <script>가 &lt;script&gt;로 변환되어 실행되지 않음
+
+  <img src=x onerror=alert(1)>   → &lt;img src=x onerror=alert(1)&gt;
+  " onmouseover="alert(1)"       → &quot; onmouseover=&quot;alert(1)&quot;
+  <a href='javascript:alert(1)'> → &lt;a href=&#x27;javascript:alert(1)&#x2
+
+=== 입력 검증 패턴 ===
+  --- 이메일 검증 ---
+    [O] 'user@test.com'
+    [X] 'invalid'
+    [X] 'a@b'
+    [O] 'user@test.co.kr'
+  --- 사용자명 검증 ---
+    [O] 'alice_123'
+    [X] 'ab'
+    [X] "admin'; DROP TABLE--"
+    [O] 'valid_user'
+  --- 정수 검증 ---
+    [O] '42'
+    [X] '0'
+    [X] '101'
+    [X] 'abc'
+    [O] '50'
+
+=== 명령어 인젝션 방지 ===
+  위험한 입력: test.txt; rm -rf /
+  위험: subprocess.run(f'cat {user_file}', shell=True)
+  → 'cat test.txt; rm -rf /' 실행됨!
+
+  안전한 방법:
+  1. subprocess.run(['cat', user_file], shell=False)
+     → 'cat' 명령에 'test.txt; rm -rf /'를 단일 인자로 전달
+  2. shlex.quote()로 이스케이프
+     shlex.quote(input) = 'test.txt; rm -rf /'
+
+=== 경로 탐색 (Path Traversal) 방지 ===
+  [허용] photo.jpg → /app/uploads/photo.jpg
+  [차단] 경로 탐색 공격 감지: ../../../etc/passwd
+  [허용] subdir/file.txt → /app/uploads/subdir/file.txt
+  [허용] ..\windows\system32 → /app/uploads/..\windows\system32
+````
 
 **풀이 요점**
 - SQL 은 f-string 쿼리를 「보여 주기만」 하고, 실제 조회는 언제나 `?` 와 값 튜플로 한다 — 값이 하나여도 `(x,)` 꼴이다.
@@ -348,6 +405,6 @@ for p in test_paths:
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 예제 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

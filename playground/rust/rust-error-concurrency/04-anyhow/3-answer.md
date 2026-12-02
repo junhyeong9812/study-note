@@ -109,11 +109,11 @@
 | 6. 조건 매크로 | `macro_rules! ensure` → `if !$cond { bail!(…); }` |
 | 7. 사용자 모델 | `struct User` · `#[derive(Debug)]` · `impl fmt::Display for User` |
 | 8. 나이 파싱 | `fn parse_age` 의 `.context("나이 파싱 실패")?` · `ensure!` 두 줄 |
-| 9. 사용자 생성 | `fn create_user` 의 `ensure!` 두 줄 · `.with_context(|| format!("'{}' 사용자 생성 중", name))?` |
+| 9. 사용자 생성 | `fn create_user` 의 `ensure!` 두 줄 · `.with_context(\|\| format!("'{}' 사용자 생성 중", name))?` |
 | 10. 사용자 검색 | `fn find_user` 의 `.find(…)` · `.context("사용자를 찾을 수 없음")` |
 | 11. 여러 단계 흐름 | `fn process_users` 의 `create_user(…)?` · `find_user(&users, "Alice")?` · `let _not_found = …` |
 | 12. 네 경우 시연 | `main` 의 `match create_user(…)` 네 블록 |
-| 13. `Option` 시연 | `items.get(5).context("인덱스 범위 초과")` · `result.map(|v| *v)` |
+| 13. `Option` 시연 | `items.get(5).context("인덱스 범위 초과")` · `result.map(\|v\| *v)` |
 | 14. 흐름 실행과 요약 | `match process_users()` · 요약 `println!` 들 |
 
 **정답 코드** — study-practice 의 줄 단위 주석판이다(코드 동작은 원본 예제와 같다).

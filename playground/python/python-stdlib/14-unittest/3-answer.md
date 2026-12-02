@@ -353,7 +353,205 @@ print(f"\n테스트 결과: {result.testsRun}개 실행, "
 # OK (skipped=2)
 ```
 
-**실행 결과** — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+import unittest
+from unittest.mock import patch, MagicMock, Mock, call
+import tempfile
+import os
+
+# === 테스트 대상 코드 ===
+class Calculator:
+    def add(self, a, b):
+        return a + b
+
+    def divide(self, a, b):
+        if b == 0:
+            raise ValueError("Cannot divide by zero")
+        return a / b
+
+    def is_positive(self, n):
+        return n > 0
+
+# === 기본 TestCase ===
+class TestCalculator(unittest.TestCase):
+
+    def setUp(self):
+        """각 테스트 전에 실행"""
+        self.calc = Calculator()
+
+    def tearDown(self):
+        """각 테스트 후에 실행"""
+        pass  # 리소스 정리
+
+    # === assert 메서드 ===
+    def test_add(self):
+        self.assertEqual(self.calc.add(2, 3), 5)
+        self.assertEqual(self.calc.add(-1, 1), 0)
+
+    def test_divide(self):
+        self.assertAlmostEqual(self.calc.divide(10, 3), 3.333, places=3)
+
+    def test_divide_by_zero(self):
+        with self.assertRaises(ValueError) as ctx:
+            self.calc.divide(10, 0)
+        self.assertIn('zero', str(ctx.exception))
+
+    def test_is_positive(self):
+        self.assertTrue(self.calc.is_positive(1))
+        self.assertFalse(self.calc.is_positive(-1))
+
+    def test_collections(self):
+        self.assertIn(3, [1, 2, 3])
+        self.assertNotIn(4, [1, 2, 3])
+        self.assertIsInstance(self.calc, Calculator)
+        self.assertIsNone(None)
+        self.assertIsNotNone(self.calc)
+
+    def test_comparisons(self):
+        self.assertGreater(5, 3)
+        self.assertLess(3, 5)
+        self.assertGreaterEqual(5, 5)
+
+# === setUpClass / tearDownClass ===
+class TestWithClassSetup(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        """클래스 전체에서 한 번 실행"""
+        cls.tmpdir = tempfile.mkdtemp()
+        cls.filepath = os.path.join(cls.tmpdir, 'test.txt')
+        with open(cls.filepath, 'w') as f:
+            f.write('test content')
+
+    @classmethod
+    def tearDownClass(cls):
+        import shutil
+        shutil.rmtree(cls.tmpdir)
+
+    def test_file_exists(self):
+        self.assertTrue(os.path.exists(self.filepath))
+
+    def test_file_content(self):
+        with open(self.filepath) as f:
+            self.assertEqual(f.read(), 'test content')
+
+# === Mock / patch ===
+def get_user_data(user_id):
+    """외부 API 호출 시뮬레이션"""
+    import urllib.request
+    response = urllib.request.urlopen(f'https://api.example.com/users/{user_id}')
+    return response.read()
+
+def process_user(user_id):
+    data = get_user_data(user_id)
+    return f"Processed: {data}"
+
+class TestWithMock(unittest.TestCase):
+
+    @patch('__main__.get_user_data')
+    def test_process_user(self, mock_get):
+        mock_get.return_value = b'{"name": "Alice"}'
+        result = process_user(123)
+        self.assertEqual(result, "Processed: b'{\"name\": \"Alice\"}'")
+        mock_get.assert_called_once_with(123)
+
+    def test_mock_basic(self):
+        mock = Mock()
+        mock.method.return_value = 42
+        self.assertEqual(mock.method(), 42)
+        mock.method.assert_called_once()
+
+    def test_magic_mock(self):
+        mock = MagicMock()
+        mock.__len__.return_value = 5
+        self.assertEqual(len(mock), 5)
+
+        mock.__getitem__.return_value = 'value'
+        self.assertEqual(mock[0], 'value')
+
+    def test_side_effect(self):
+        mock = Mock()
+        # 호출마다 다른 값 반환
+        mock.side_effect = [1, 2, 3]
+        self.assertEqual(mock(), 1)
+        self.assertEqual(mock(), 2)
+        self.assertEqual(mock(), 3)
+
+        # 예외 발생
+        mock.side_effect = ValueError("error!")
+        with self.assertRaises(ValueError):
+            mock()
+
+    def test_call_args(self):
+        mock = Mock()
+        mock(1, 2, key='value')
+        mock(3, 4)
+
+        # 마지막 호출 확인
+        mock.assert_called_with(3, 4)
+
+        # 모든 호출 확인
+        expected_calls = [call(1, 2, key='value'), call(3, 4)]
+        mock.assert_has_calls(expected_calls)
+
+        # 호출 횟수
+        self.assertEqual(mock.call_count, 2)
+
+# === subTest ===
+class TestSubTest(unittest.TestCase):
+    def test_even_numbers(self):
+        evens = [(2, True), (4, True), (5, False), (8, True)]
+        for num, expected in evens:
+            with self.subTest(num=num):
+                self.assertEqual(num % 2 == 0, expected)
+
+# === skip ===
+class TestSkip(unittest.TestCase):
+    @unittest.skip("아직 구현 안 됨")
+    def test_not_implemented(self):
+        pass
+
+    @unittest.skipIf(True, "조건부 스킵")
+    def test_conditional(self):
+        pass
+
+# 실행
+print("=== unittest 실행 ===")
+loader = unittest.TestLoader()
+suite = unittest.TestSuite()
+suite.addTests(loader.loadTestsFromTestCase(TestCalculator))
+suite.addTests(loader.loadTestsFromTestCase(TestWithClassSetup))
+suite.addTests(loader.loadTestsFromTestCase(TestWithMock))
+suite.addTests(loader.loadTestsFromTestCase(TestSubTest))
+suite.addTests(loader.loadTestsFromTestCase(TestSkip))
+
+runner = unittest.TextTestRunner(verbosity=2)
+result = runner.run(suite)
+
+print(f"\n테스트 결과: {result.testsRun}개 실행, "
+      f"{len(result.failures)}개 실패, "
+      f"{len(result.errors)}개 에러, "
+      f"{len(result.skipped)}개 스킵")
+
+# 출력:
+# test_add ... ok
+# test_divide ... ok
+# test_divide_by_zero ... ok
+# test_is_positive ... ok
+# test_collections ... ok
+# test_comparisons ... ok
+# test_file_exists ... ok
+# test_file_content ... ok
+# test_process_user ... ok
+# test_mock_basic ... ok
+# test_not_implemented ... skipped
+# Ran 15 tests in 0.01s
+# OK (skipped=2)
+```
+
+**실행 결과** — 실행하지 않음 — 돌릴 때마다 출력이 달라지는 예제다 — 출력을 싣지 않았다.
 
 **풀이 요점**
 - 준비 고리는 둘로 나뉜다 — 바뀌는 객체는 `setUp`, 비싼 자원은 `@classmethod` 를 단 `setUpClass` 에 둔다.
@@ -367,6 +565,6 @@ print(f"\n테스트 결과: {result.testsRun}개 실행, "
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 예제 실행 | 실행하지 않음 — 돌릴 때마다 출력이 달라지는 예제다 — 출력을 싣지 않았다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

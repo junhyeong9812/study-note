@@ -2,7 +2,7 @@
 
 > 출처 — study-site 항목 `python/unittest`(항목 데이터 `data/python/stdlib.json`) · 정답 코드 study-practice `python/python-stdlib/reference/unittest.py`\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).\
-> 실행 — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+> 실행 — 실행하지 않음 — 돌릴 때마다 출력이 달라지는 예제다 — 출력을 싣지 않았다.
 
 ## 한눈에 — 쉽게 말하면
 

@@ -318,6 +318,170 @@ print("model_validator:  모델 전체 교차 검증")
 print("ConfigDict:  모델 설정 (frozen, strip 등)")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+from pydantic import (
+    BaseModel, Field, field_validator, model_validator,
+    ConfigDict, EmailStr, ValidationError
+)
+from typing import Optional, Annotated
+from datetime import datetime, date
+from enum import Enum
+import json
+
+# === 1. 기본 모델 ===
+print("=== 기본 모델 ===")
+
+class UserRole(str, Enum):
+    ADMIN = "admin"
+    USER = "user"
+    GUEST = "guest"
+
+class Address(BaseModel):
+    street: str
+    city: str
+    zipcode: str = Field(pattern=r'^\d{5}$')  # 정규식 검증
+
+class User(BaseModel):
+    model_config = ConfigDict(
+        str_strip_whitespace=True,  # 문자열 앞뒤 공백 제거
+        str_min_length=1,           # 빈 문자열 금지
+    )
+
+    id: Optional[int] = None
+    name: str = Field(..., min_length=2, max_length=50)
+    email: str = Field(..., pattern=r'^[\w.-]+@[\w.-]+\.\w+$')
+    age: int = Field(..., ge=0, le=150)
+    role: UserRole = UserRole.USER
+    tags: list[str] = Field(default_factory=list, max_length=10)
+    address: Optional[Address] = None
+    created_at: datetime = Field(default_factory=datetime.now)
+
+# 유효한 데이터
+user = User(
+    name="김철수",
+    email="kim@example.com",
+    age=30,
+    tags=["developer", "python"],
+    address={"street": "강남대로 1", "city": "서울", "zipcode": "06000"}
+)
+print(f"User: {user.name} ({user.email})")
+print(f"Address: {user.address}")
+print(f"Tags: {user.tags}")
+
+# 잘못된 데이터
+print("\n유효성 검사 실패:")
+try:
+    bad_user = User(name="A", email="invalid", age=-1)
+except ValidationError as e:
+    for error in e.errors():
+        print(f"  {error['loc']}: {error['msg']}")
+
+# === 2. field_validator / model_validator ===
+print("\n=== Validator ===")
+
+class Product(BaseModel):
+    name: str
+    price: float = Field(gt=0)
+    discount_price: Optional[float] = None
+    sku: str
+
+    @field_validator('sku')
+    @classmethod
+    def validate_sku(cls, v: str) -> str:
+        if not v.startswith('PRD-'):
+            raise ValueError('SKU는 PRD-로 시작해야 합니다')
+        return v.upper()
+
+    @field_validator('name')
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        return v.strip().title()  # 변환도 가능
+
+    @model_validator(mode='after')
+    def validate_prices(self) -> 'Product':
+        if self.discount_price and self.discount_price >= self.price:
+            raise ValueError('할인가는 정가보다 낮아야 합니다')
+        return self
+
+product = Product(name="  python book  ", price=30000, discount_price=25000, sku="prd-001")
+print(f"Product: {product.name}, {product.price}, SKU: {product.sku}")
+
+try:
+    Product(name="bad", price=100, discount_price=200, sku="PRD-002")
+except ValidationError as e:
+    print(f"가격 검증 실패: {e.errors()[0]['msg']}")
+
+# === 3. 직렬화 / 역직렬화 ===
+print("\n=== 직렬화 ===")
+
+# Model -> dict
+user_dict = user.model_dump()
+print(f"model_dump: {list(user_dict.keys())}")
+
+# 특정 필드만
+partial = user.model_dump(include={'name', 'email', 'role'})
+print(f"include: {partial}")
+
+# None 제외
+no_none = user.model_dump(exclude_none=True)
+print(f"exclude_none 키: {list(no_none.keys())}")
+
+# Model -> JSON
+user_json = user.model_dump_json(indent=2)
+print(f"JSON: {user_json[:80]}...")
+
+# JSON -> Model
+user_from_json = User.model_validate_json(user_json)
+print(f"From JSON: {user_from_json.name}")
+
+# dict -> Model
+user_from_dict = User.model_validate({
+    "name": "이영희", "email": "lee@example.com", "age": 25
+})
+print(f"From dict: {user_from_dict.name}")
+
+# === 4. JSON Schema ===
+print("\n=== JSON Schema ===")
+schema = User.model_json_schema()
+print(json.dumps(schema, indent=2, ensure_ascii=False)[:300] + "...")
+
+# === 5. 고급 패턴 ===
+print("\n=== 고급 패턴 ===")
+
+# Annotated 타입
+PositiveInt = Annotated[int, Field(gt=0)]
+Percentage = Annotated[float, Field(ge=0, le=100)]
+
+class Stats(BaseModel):
+    count: PositiveInt
+    success_rate: Percentage
+
+stats = Stats(count=100, success_rate=95.5)
+print(f"Stats: count={stats.count}, rate={stats.success_rate}%")
+
+# 불변 모델
+class ImmutableConfig(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    host: str = "localhost"
+    port: int = 8080
+
+config = ImmutableConfig()
+try:
+    config.host = "other"  # 에러!
+except ValidationError as e:
+    print(f"Frozen: {e.errors()[0]['msg']}")
+
+print("\n=== Pydantic v2 핵심 정리 ===")
+print("model_dump() / model_dump_json():  직렬화")
+print("model_validate() / model_validate_json():  역직렬화")
+print("model_json_schema():  JSON Schema 생성")
+print("field_validator:  필드 단위 검증/변환")
+print("model_validator:  모델 전체 교차 검증")
+print("ConfigDict:  모델 설정 (frozen, strip 등)")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `pydantic` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

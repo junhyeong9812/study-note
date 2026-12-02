@@ -376,6 +376,212 @@ print("5. apps.py의 ready()에서 signals 모듈을 임포트해야 등록됨")
 print("6. 시그널은 동기적으로 실행됨 (비동기 필요 시 Celery)")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+"""Django 시그널: 빌트인과 커스텀 시그널"""
+from typing import Any, Callable, List
+
+# === Django 시그널 시스템 시뮬레이션 ===
+
+# === 1. 시그널 디스패처 구현 ===
+class Signal:
+    """Django의 Signal 클래스 핵심 구현"""
+    def __init__(self, providing_args=None):
+        self.receivers: List[Callable] = []
+
+    def connect(self, receiver: Callable, sender=None, **kwargs):
+        """수신자 등록"""
+        self.receivers.append((receiver, sender))
+
+    def disconnect(self, receiver: Callable, sender=None, **kwargs):
+        """수신자 제거"""
+        self.receivers = [(r, s) for r, s in self.receivers if r != receiver]
+
+    def send(self, sender, **kwargs):
+        """시그널 발송"""
+        results = []
+        for receiver, expected_sender in self.receivers:
+            if expected_sender is None or expected_sender == sender:
+                result = receiver(sender=sender, **kwargs)
+                results.append((receiver, result))
+        return results
+
+# === 2. 빌트인 시그널 시뮬레이션 ===
+# Django 내장 시그널
+pre_save = Signal()
+post_save = Signal()
+pre_delete = Signal()
+post_delete = Signal()
+
+# === 3. 모델 시뮬레이션 ===
+class Model:
+    """Django Model 시뮬레이션"""
+    def __init__(self, **kwargs):
+        self.pk = None
+        for key, value in kwargs.items():
+            setattr(self, key, value)
+
+    def save(self):
+        created = self.pk is None
+        pre_save.send(sender=type(self), instance=self)
+
+        if created:
+            self.pk = id(self)  # 자동 PK 생성
+
+        post_save.send(sender=type(self), instance=self, created=created)
+        return self
+
+    def delete(self):
+        pre_delete.send(sender=type(self), instance=self)
+        pk = self.pk
+        self.pk = None
+        post_delete.send(sender=type(self), instance=self)
+        return pk
+
+class User(Model):
+    pass
+
+class Order(Model):
+    pass
+
+class Profile(Model):
+    pass
+
+# === 4. 시그널 수신자 (receiver) ===
+print("=== 시그널 수신자 등록 ===")
+
+# 방법 1: connect() 메서드
+def create_profile(sender, instance, created, **kwargs):
+    """User 생성 시 자동으로 Profile 생성"""
+    if created:
+        profile = Profile(user_id=instance.pk, bio="")
+        profile.save()
+        print(f"  [시그널] Profile 생성: user_id={instance.pk}")
+
+post_save.connect(create_profile, sender=User)
+
+# 방법 2: 데코레이터 패턴
+def receiver(signal, sender=None, **kwargs):
+    """Django의 @receiver 데코레이터"""
+    def decorator(func):
+        signal.connect(func, sender=sender, **kwargs)
+        return func
+    return decorator
+
+@receiver(post_save, sender=Order)
+def notify_order(sender, instance, created, **kwargs):
+    """주문 생성/수정 시 알림"""
+    action = "생성" if created else "수정"
+    print(f"  [시그널] 주문 {action}: {getattr(instance, 'item', 'unknown')}")
+
+@receiver(pre_delete, sender=Order)
+def log_deletion(sender, instance, **kwargs):
+    """삭제 전 로깅"""
+    print(f"  [시그널] 주문 삭제 예정: {getattr(instance, 'item', 'unknown')}")
+
+# === 5. 시그널 실행 ===
+print("\n=== 시그널 실행 ===")
+
+# User 생성 -> Profile 자동 생성
+print("--- User 생성 ---")
+user = User(name="Alice", email="alice@example.com")
+user.save()
+
+# Order 생성
+print("\n--- Order 생성 ---")
+order = Order(item="Python 책", price=30000)
+order.save()
+
+# Order 수정
+print("\n--- Order 수정 ---")
+order.price = 25000
+order.save()
+
+# Order 삭제
+print("\n--- Order 삭제 ---")
+order.delete()
+
+# === 6. 커스텀 시그널 ===
+print("\n=== 커스텀 시그널 ===")
+
+# 커스텀 시그널 정의
+payment_completed = Signal()
+user_logged_in = Signal()
+
+@receiver(payment_completed)
+def send_receipt(sender, order_id, amount, **kwargs):
+    print(f"  [영수증] 주문 #{order_id}: {amount}원 결제 완료")
+
+@receiver(payment_completed)
+def update_inventory(sender, order_id, **kwargs):
+    print(f"  [재고] 주문 #{order_id} 재고 차감")
+
+@receiver(payment_completed)
+def notify_seller(sender, order_id, **kwargs):
+    print(f"  [알림] 판매자에게 주문 #{order_id} 통보")
+
+@receiver(user_logged_in)
+def record_login(sender, user_id, ip, **kwargs):
+    print(f"  [로그인] user_id={user_id}, ip={ip}")
+
+# 커스텀 시그널 발송
+print("--- 결제 완료 시그널 ---")
+payment_completed.send(
+    sender='PaymentService',
+    order_id=1001,
+    amount=50000
+)
+
+print("\n--- 로그인 시그널 ---")
+user_logged_in.send(
+    sender='AuthService',
+    user_id=42,
+    ip='192.168.1.1'
+)
+
+# === 7. Django 실제 코드 패턴 ===
+print("\n=== Django 실제 코드 패턴 ===")
+print("""
+# signals.py
+from django.db.models.signals import post_save, pre_delete
+from django.dispatch import receiver, Signal
+from django.contrib.auth.models import User
+
+# 빌트인 시그널
+@receiver(post_save, sender=User)
+def create_user_profile(sender, instance, created, **kwargs):
+    if created:
+        Profile.objects.create(user=instance)
+
+@receiver(post_save, sender=User)
+def save_user_profile(sender, instance, **kwargs):
+    instance.profile.save()
+
+# 커스텀 시그널
+order_completed = Signal()  # providing_args deprecated in 4.0+
+
+@receiver(order_completed)
+def handle_completion(sender, order, **kwargs):
+    send_email(order.user.email, 'Order Complete', ...)
+    update_analytics(order)
+
+# apps.py (시그널 등록)
+class MyAppConfig(AppConfig):
+    name = 'myapp'
+    def ready(self):
+        import myapp.signals  # 시그널 모듈 임포트
+""")
+
+print("=== 핵심 정리 ===")
+print("1. post_save(created=True): 새 객체 생성 시")
+print("2. post_save(created=False): 기존 객체 수정 시")
+print("3. pre_delete: 삭제 전 정리 작업")
+print("4. 커스텀 시그널: Signal() + @receiver로 비즈니스 이벤트")
+print("5. apps.py의 ready()에서 signals 모듈을 임포트해야 등록됨")
+print("6. 시그널은 동기적으로 실행됨 (비동기 필요 시 Celery)")
+```
+
 **실행 결과** — 실행하지 않음 — 돌릴 때마다 출력이 달라지는 예제다 — 출력을 싣지 않았다.
 
 **풀이 요점**

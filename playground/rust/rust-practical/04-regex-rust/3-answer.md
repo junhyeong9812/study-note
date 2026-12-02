@@ -365,6 +365,216 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === Regex 패턴: 순수 Rust 정규 표현식 시뮬레이션 ===
+// Cargo.toml: regex = "1"
+
+// regex 크레이트 없이 기본 패턴 매칭을 구현하여 사용 패턴을 보여줍니다.
+
+// ===== 간단한 패턴 매처 =====
+
+struct SimpleMatcher;
+
+impl SimpleMatcher {
+    // 이메일 패턴 검사
+    fn is_email(input: &str) -> bool {
+        let parts: Vec<&str> = input.split('@').collect();
+        if parts.len() != 2 { return false; }
+        let (local, domain) = (parts[0], parts[1]);
+        !local.is_empty()
+            && domain.contains('.')
+            && !domain.starts_with('.')
+            && !domain.ends_with('.')
+            && local.chars().all(|c| c.is_alphanumeric() || c == '.' || c == '_' || c == '-')
+    }
+
+    // 전화번호 패턴: 010-XXXX-XXXX
+    fn is_phone(input: &str) -> bool {
+        let parts: Vec<&str> = input.split('-').collect();
+        if parts.len() != 3 { return false; }
+        parts[0] == "010"
+            && parts[1].len() == 4
+            && parts[2].len() == 4
+            && parts[1].chars().all(|c| c.is_ascii_digit())
+            && parts[2].chars().all(|c| c.is_ascii_digit())
+    }
+
+    // IP 주소 패턴
+    fn is_ipv4(input: &str) -> bool {
+        let parts: Vec<&str> = input.split('.').collect();
+        if parts.len() != 4 { return false; }
+        parts.iter().all(|part| {
+            part.parse::<u8>().is_ok() && (part.len() == 1 || !part.starts_with('0'))
+        })
+    }
+
+    // URL에서 컴포넌트 추출 (캡처 그룹 시뮬레이션)
+    fn parse_url(url: &str) -> Option<UrlParts> {
+        let (scheme, rest) = url.split_once("://")?;
+        let (host_port, path) = rest.split_once('/').unwrap_or((rest, ""));
+        let (host, port) = if let Some((h, p)) = host_port.split_once(':') {
+            (h.to_string(), p.parse::<u16>().ok())
+        } else {
+            (host_port.to_string(), None)
+        };
+
+        Some(UrlParts {
+            scheme: scheme.to_string(),
+            host,
+            port,
+            path: format!("/{}", path),
+        })
+    }
+
+    // 문자열에서 모든 매치 찾기 (find_all 시뮬레이션)
+    fn find_numbers(input: &str) -> Vec<(usize, String)> {
+        let mut results = Vec::new();
+        let chars: Vec<char> = input.chars().collect();
+        let mut i = 0;
+
+        while i < chars.len() {
+            if chars[i].is_ascii_digit() || (chars[i] == '-' && i + 1 < chars.len() && chars[i + 1].is_ascii_digit()) {
+                let start = i;
+                if chars[i] == '-' { i += 1; }
+                while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '.') {
+                    i += 1;
+                }
+                let num: String = chars[start..i].iter().collect();
+                results.push((start, num));
+            } else {
+                i += 1;
+            }
+        }
+        results
+    }
+
+    // 치환 (replace 시뮬레이션)
+    fn replace_pattern(input: &str, from: &[&str], to: &str) -> String {
+        let mut result = input.to_string();
+        for pattern in from {
+            result = result.replace(pattern, to);
+        }
+        result
+    }
+}
+
+#[derive(Debug)]
+struct UrlParts {
+    scheme: String,
+    host: String,
+    port: Option<u16>,
+    path: String,
+}
+
+// ===== 로그 파서 =====
+
+#[derive(Debug)]
+struct LogEntry {
+    timestamp: String,
+    level: String,
+    message: String,
+}
+
+fn parse_log_line(line: &str) -> Option<LogEntry> {
+    // 형식: [2026-04-04 15:30:00] [INFO] 메시지
+    let line = line.trim();
+    if !line.starts_with('[') { return None; }
+
+    let ts_end = line.find(']')?;
+    let timestamp = line[1..ts_end].to_string();
+
+    let rest = &line[ts_end + 1..].trim_start();
+    if !rest.starts_with('[') { return None; }
+
+    let level_end = rest.find(']')?;
+    let level = rest[1..level_end].to_string();
+    let message = rest[level_end + 1..].trim().to_string();
+
+    Some(LogEntry { timestamp, level, message })
+}
+
+fn main() {
+    println!("=== 1. 패턴 매칭 (is_match 동작) ===");
+    let emails = vec!["user@example.com", "invalid", "a@b.c", "@bad.com", "good_name@domain.co.kr"];
+    for email in &emails {
+        println!("  '{}' -> 이메일: {}", email, SimpleMatcher::is_email(email));
+    }
+
+    println!("\n전화번호:");
+    let phones = vec!["010-1234-5678", "02-123-4567", "010-12345-678", "010-abcd-efgh"];
+    for phone in &phones {
+        println!("  '{}' -> 전화번호: {}", phone, SimpleMatcher::is_phone(phone));
+    }
+
+    println!("\nIP 주소:");
+    let ips = vec!["192.168.1.1", "256.1.1.1", "10.0.0.1", "1.2.3", "01.02.03.04"];
+    for ip in &ips {
+        println!("  '{}' -> IPv4: {}", ip, SimpleMatcher::is_ipv4(ip));
+    }
+
+    println!("\n=== 2. 캡처 그룹 (URL 파싱) ===");
+    let urls = vec![
+        "https://api.example.com:8443/v1/users",
+        "http://localhost:3000/health",
+        "https://example.com/",
+    ];
+    for url in &urls {
+        if let Some(parts) = SimpleMatcher::parse_url(url) {
+            println!("  URL: {}", url);
+            println!("    scheme={}, host={}, port={:?}, path={}",
+                parts.scheme, parts.host, parts.port, parts.path);
+        }
+    }
+
+    println!("\n=== 3. 전체 매치 찾기 (find_all) ===");
+    let text = "가격: 15000원, 할인: -3000원, 최종: 12000원 (VAT 10.5% 포함)";
+    let numbers = SimpleMatcher::find_numbers(text);
+    println!("  텍스트: {}", text);
+    for (pos, num) in &numbers {
+        println!("    위치 {}: {}", pos, num);
+    }
+
+    println!("\n=== 4. 치환 (replace) ===");
+    let input = "주문번호: 010-1234-5678, 연락처: 010-9876-5432";
+    let masked = SimpleMatcher::replace_pattern(input, &["1234", "5678", "9876", "5432"], "****");
+    println!("  원본: {}", input);
+    println!("  마스킹: {}", masked);
+
+    println!("\n=== 5. 로그 파싱 ===");
+    let logs = vec![
+        "[2026-04-04 15:30:00] [INFO] 서버 시작됨",
+        "[2026-04-04 15:30:05] [WARN] 메모리 사용량 80%",
+        "[2026-04-04 15:31:00] [ERROR] 데이터베이스 연결 실패",
+        "잘못된 형식의 로그",
+    ];
+
+    for log in &logs {
+        match parse_log_line(log) {
+            Some(entry) => println!("  {:?}", entry),
+            None => println!("  파싱 실패: {}", log),
+        }
+    }
+
+    // ERROR 로그만 필터
+    let errors: Vec<LogEntry> = logs.iter()
+        .filter_map(|line| parse_log_line(line))
+        .filter(|entry| entry.level == "ERROR")
+        .collect();
+    println!("\n  에러 로그 {}건: {:?}", errors.len(), errors);
+
+    println!("\n=== regex 크레이트 사용 시 패턴 ===");
+    println!("let re = Regex::new(r\"패턴\").unwrap();");
+    println!("re.is_match(text)        -> bool");
+    println!("re.find(text)            -> Option<Match>");
+    println!("re.find_iter(text)       -> 모든 매치 이터레이터");
+    println!("re.captures(text)        -> 캡처 그룹");
+    println!("re.replace(text, \"대체\") -> 교체");
+    println!("re.replace_all(...)      -> 전체 교체");
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

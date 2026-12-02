@@ -229,7 +229,7 @@ td.cut {
 ## 더 들어가면
 
 - 스타일이 `none` 이나 `hidden` 이면 `border-bottom-width` 의 계산된 값이 0 이 되어 상자 높이에도 선 두께가 더해지지 않는다고 알려져 있다 (확인 필요).
-- discrete 속성에 transition 을 걸면 진행 중간쯤에서 값이 바뀐다고 알려져 있으나, 브라우저와 `transition-behavior` 설정에 따라 다를 수 있다 (확인 필요).
+- discrete 속성은 `transition-behavior` 가 기본값 `normal` 이면 전환이 시작되지 않아 값이 즉시 바뀐다. `transition-behavior: allow-discrete` 를 주면 전환이 시작되고, 값은 진행의 50% 지점에서 한 번에 바뀐다(CSS Transitions Level 2 · MDN `transition-behavior`).
 - `double` 은 선 두 줄과 사이 틈이 들어갈 만큼 굵어야(대략 3px 이상) 이중선으로 보인다 (확인 필요).
 - `border-bottom: 3px solid #3b82f6;` 처럼 단축 속성 `border-bottom` 으로 굵기 · 모양 · 색을 한 번에 쓸 수 있다 (확인 필요).
 - `groove` · `ridge` · `inset` · `outset` 의 명암은 `border-bottom-color` 를 바탕으로 밝고 어둡게 계산된다 (확인 필요).

@@ -67,10 +67,10 @@
 
 ### 8. 넘침을 만들고, 「한 칸 = 한 장」이 되게 한다
 
-- `flex-shrink: 0` — flex 가 카드를 줄여 컨테이너 안에 욱여넣지 못하게 한다. 그래서 가로 넘침과 스크롤이 생긴다.
-- `min-width` = 컨테이너 너비 — 창에 카드가 한 장만 보이고, 이웃 스냅 포인트 사이가 정확히 카드 한 장이 된다.
+- `min-width` = 컨테이너 너비 — flex 아이템은 `min-width` 아래로 줄어들지 않으므로 이것만으로도 카드가 줄지 않아 가로 넘침과 스크롤이 생긴다. 창에 카드가 한 장만 보이고, 이웃 스냅 포인트 사이가 정확히 카드 한 장이 된다.
+- `flex-shrink: 0` — 같은 일을 겹쳐 막는 안전장치다. `min-width` 를 빼면 그때 비로소 이것이 카드가 줄어드는 것을 막는다.
 
-이 둘이 있어야 `always` 의 「한 포인트씩 멈춤」이 사용자 눈에 「한 번 밀면 다음 한 장」으로 보인다.
+둘 중 하나만 있어도 넘침은 생긴다 — 원본은 둘 다 걸어 두었다. 이렇게 카드 폭이 고정되어야 `always` 의 「한 포인트씩 멈춤」이 사용자 눈에 「한 번 밀면 다음 한 장」으로 보인다.
 근거: 2-summary 「동작 방식 (4)」 · 「어디서 틀리나 3」.
 
 ## 실습 정답
@@ -155,6 +155,12 @@
 ```css
 .snap-container { scroll-snap-type: x mandatory; display: flex; overflow-x: auto; border-radius: 12px; width: 180px; margin: 20px auto; }
 .snap-item { scroll-snap-align: start; scroll-snap-stop: always; min-width: 180px; height: 100px; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: bold; flex-shrink: 0; }
+```
+
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```html
+<div class="snap-container"><div class="snap-item" style="background:#ef4444">1</div><div class="snap-item" style="background:#f59e0b">2</div><div class="snap-item" style="background:#10b981">3</div></div>
 ```
 
 **실행 결과** — 실행하지 않음 — 브라우저 화면에서 결과를 보는 예제다 — 글로 옮길 출력이 없다.

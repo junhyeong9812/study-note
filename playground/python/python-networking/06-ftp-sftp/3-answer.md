@@ -7,7 +7,7 @@
 
 ### 1. 접속도 `import` 오류도 일어나지 않는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (코드를 읽어 추론한 것이다 — 원본 예제를 돌린 「실행 결과」는 오류 없이(exit 0) 끝났다)
 화면에 패턴 문자열 · 비교 표 · 정리 줄이 찍히고 끝난다.
 어떤 서버에도 접속하지 않고, `paramiko` 가 없어도 `import` 오류가 나지 않는다.
 
@@ -19,7 +19,7 @@
 
 ### 2. 44글자, `'전체 암호화'` 앞 공백 8개
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다. 원본 예제를 돌린 「실행 결과」의 같은 값과 맞는다)
 
 ```text
 '암호화' + 공백 11개      → 14
@@ -34,6 +34,7 @@
 - `:<14` 는 14글자 폭에 왼쪽 정렬, `:>14` 는 오른쪽 정렬이라 모자란 자리를 공백으로 채운다.
 - 폭은 문자 수로 세므로 한글 한 글자도 1이다 — `'전체 암호화'` 는 띄어쓰기까지 6글자라 앞에 공백 8개가 붙는다.
 - 14 + 1 + 14 + 1 + 14 = 44 라서 구분선 `"-" * 44` 와 글자 수가 같다.
+- 원본 예제를 돌린 「실행 결과」의 `암호화` 줄도 44글자다. 화면에서 `전체 암호화` 앞에 이어진 공백은 채움 8개에 구분 공백 1개를 더한 9개다.
 - 다만 터미널에서는 한글이 두 칸으로 그려지기 쉬워 화면상으로는 구분선보다 넓어 보일 수 있다(원본에 근거 없음 — 추론).
 - 근거: 2-summary 「동작 방식 (8)」 · 「어디서 틀리나 10」.
 
@@ -54,7 +55,7 @@
 
 ### 5. `/logs/a.txt` 에 놓인다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다)
 `a.txt` 는 `/` 가 아니라 `/logs/a.txt` 로 저장된다.
 
 **왜 그런가**
@@ -313,7 +314,106 @@ print("FTPS: ftplib.FTP_TLS, TLS 암호화된 FTP")
 print("실무에서는 보안상 SFTP 또는 FTPS를 사용")
 ```
 
-**실행 결과** — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-12-02 · exit 0 · 두 번 돌려 출력이 같았다.
+
+````text
+$ python3 -I example.py
+=== FTP 연산 패턴 ===
+
+    from ftplib import FTP
+
+    # 연결 + 로그인
+    with FTP('ftp.example.com') as ftp:
+        ftp.login('user', 'password')  # 익명: ftp.login()
+        print(ftp.getwelcome())
+
+        # 디렉토리 이동/목록
+        ftp.cwd('/uploads')           # 디렉토리 이동
+        files = ftp.nlst()             # 파일 목록
+        ftp.dir()                      # 상세 목록 (ls -l)
+
+        # 파일 업로드 (바이너리)
+        with open('local_file.txt', 'rb') as f:
+            ftp.storbinary('STOR remote_file.txt', f)
+
+        # 파일 다운로드 (바이너리)
+        with open('downloaded.txt', 'wb') as f:
+            ftp.retrbinary('RETR remote_file.txt', f.write)
+
+        # 텍스트 파일 업로드
+        with open('text_file.txt', 'rb') as f:
+            ftp.storlines('STOR text_remote.txt', f)
+
+        # 파일/디렉토리 관리
+        ftp.mkd('new_directory')       # 디렉토리 생성
+        ftp.rmd('old_directory')       # 디렉토리 삭제
+        ftp.delete('file_to_delete')   # 파일 삭제
+        ftp.rename('old.txt', 'new.txt')  # 이름 변경
+        ftp.size('file.txt')           # 파일 크기
+    
+
+=== 2. FTP 유틸리티 클래스 ===
+사용: with FTPClient('host', 'user', 'pass') as ftp:
+       ftp.upload('local.txt', 'remote.txt')
+
+=== 3. SFTP (paramiko) 패턴 ===
+
+import paramiko
+
+# SSH 클라이언트로 SFTP 연결
+ssh = paramiko.SSHClient()
+ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+ssh.connect('hostname', username='user', password='pass')
+# 또는 키 기반: ssh.connect('hostname', username='user', key_filename='~/.ssh/id_rsa')
+
+sftp = ssh.open_sftp()
+
+# 업로드
+sftp.put('local_file.txt', '/remote/path/file.txt')
+
+# 다운로드
+sftp.get('/remote/path/file.txt', 'local_file.txt')
+
+# 파일 목록
+files = sftp.listdir('/remote/path')
+
+# 파일 정보
+attr = sftp.stat('/remote/path/file.txt')
+print(f"크기: {attr.st_size}, 수정시간: {attr.st_mtime}")
+
+# 디렉토리 생성
+sftp.mkdir('/remote/new_dir')
+
+# 정리
+sftp.close()
+ssh.close()
+
+=== 4. FTP vs SFTP 비교 ===
+특성                        FTP           SFTP
+--------------------------------------------
+프로토콜                      FTP    SSH 위의 SFTP
+포트                         21             22
+암호화              없음 (FTPS=있음)         전체 암호화
+인증                      ID/PW      ID/PW + 키
+파이썬 모듈            ftplib (표준)  paramiko (외부)
+보안                         낮음             높음
+방화벽                 패시브 모드 필요          단일 포트
+
+=== 5. FTPS (FTP over TLS) ===
+
+from ftplib import FTP_TLS
+
+with FTP_TLS('ftp.example.com') as ftps:
+    ftps.login('user', 'password')
+    ftps.prot_p()  # 데이터 채널도 암호화
+    ftps.nlst()    # 이후 일반 FTP와 동일하게 사용
+
+=== 핵심 정리 ===
+FTP: ftplib (표준 라이브러리), storbinary/retrbinary
+SFTP: paramiko (pip install), SSH 기반 보안 전송
+FTPS: ftplib.FTP_TLS, TLS 암호화된 FTP
+실무에서는 보안상 SFTP 또는 FTPS를 사용
+````
 
 **풀이 요점**
 - 스크립트에서 실제로 실행되는 네트워크 코드는 없다 — 접속하는 코드는 모두 문자열이거나 쓰이지 않는 클래스 안에 있다.
@@ -327,6 +427,6 @@ print("실무에서는 보안상 SFTP 또는 FTPS를 사용")
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 예제 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

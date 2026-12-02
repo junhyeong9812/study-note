@@ -132,7 +132,7 @@ crate 를 바깥에서 쓰는 흐름의 시험은 `tests/` 디렉토리에 통�
 | 11. 기록 후 결과 복사 | `impl PaymentGateway for MockGateway` — `borrow_mut().push(..)`, `charge_result.clone()`, `refund_result.clone()` |
 | 12. 제네릭 서비스와 주입 | `struct PaymentService<G: PaymentGateway>`, `PaymentService::new` |
 | 13. 검증 후 위임 | `process_payment` — `amount.amount <= 0`, `card.is_empty()`, `self.gateway.charge(..)` |
-| 14. 패닉을 잡는 실행기 | `run_tests` 의 `macro_rules! test` — `catch_unwind(AssertUnwindSafe(|| $body))`, `passed += 1` / `failed += 1` |
+| 14. 패닉을 잡는 실행기 | `run_tests` 의 `macro_rules! test` — `catch_unwind(AssertUnwindSafe(\|\| $body))`, `passed += 1` / `failed += 1` |
 | 15. `Money` 검사 7개 | `test!("유효한 Money 생성", …)` ~ `test!("표시 형식", …)` |
 | 16. 서비스 검사 5개 | `test!("결제 성공", …)` ~ `test!("Mock 호출 횟수 검증", …)` |
 | 17. 총 결과와 가이드 | `println!("\n총 결과: …")`, `main` 의 가이드 `println!` 들 |

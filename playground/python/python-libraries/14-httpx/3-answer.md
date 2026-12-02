@@ -276,6 +276,133 @@ print("httpx:    동기+비동기, HTTP/2, requests 호환 API")
 print("         비동기가 필요하면 httpx, 아니면 requests도 충분")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+import asyncio
+from unittest.mock import AsyncMock, MagicMock, patch
+
+def mock_response(status=200, json_data=None, text="OK"):
+    resp = MagicMock()
+    resp.status_code = status
+    resp.json.return_value = json_data or {}
+    resp.text = text
+    resp.headers = {"content-type": "application/json"}
+    resp.is_success = True
+    return resp
+
+print("=== httpx 동기 사용 ===")
+print("""
+import httpx
+
+# 간단한 요청 (requests와 유사)
+response = httpx.get('https://api.example.com/data')
+print(response.status_code)
+print(response.json())
+
+# Client (Session과 유사 - 커넥션 풀 재사용)
+with httpx.Client(base_url='https://api.example.com') as client:
+    r = client.get('/users')       # base_url + path
+    r = client.post('/users', json={'name': 'Alice'})
+""")
+
+print("=== httpx 비동기 사용 ===")
+print("""
+import httpx
+import asyncio
+
+async def fetch_data():
+    async with httpx.AsyncClient(base_url='https://api.example.com') as client:
+        response = await client.get('/data')
+        return response.json()
+
+# 동시 요청
+async def fetch_multiple():
+    async with httpx.AsyncClient() as client:
+        urls = [
+            'https://api.example.com/users',
+            'https://api.example.com/posts',
+            'https://api.example.com/comments'
+        ]
+        tasks = [client.get(url) for url in urls]
+        responses = await asyncio.gather(*tasks)
+        return [r.json() for r in responses]
+""")
+
+# 실제 실행 가능한 비동기 데모
+async def demo_async():
+    print("\n=== 비동기 동시 요청 데모 ===")
+    # mock으로 시연
+    results = []
+    for i in range(3):
+        await asyncio.sleep(0.01)  # 네트워크 요청 시뮬레이션
+        results.append({"id": i, "data": f"response_{i}"})
+    print(f"동시에 {len(results)}개 요청 완료: {results}")
+    return results
+
+asyncio.run(demo_async())
+
+print("\n=== 스트리밍 ===")
+print("""
+# 대용량 다운로드 스트리밍
+async def download_large_file(url: str, path: str):
+    async with httpx.AsyncClient() as client:
+        async with client.stream('GET', url) as response:
+            with open(path, 'wb') as f:
+                async for chunk in response.aiter_bytes(chunk_size=8192):
+                    f.write(chunk)
+
+# 서버 이벤트 스트리밍 (SSE)
+async def stream_events():
+    async with httpx.AsyncClient() as client:
+        async with client.stream('GET', 'https://api.example.com/events') as response:
+            async for line in response.aiter_lines():
+                if line.startswith('data: '):
+                    print(f'Event: {line[6:]}')
+""")
+
+print("=== HTTP/2 지원 ===")
+print("""
+# HTTP/2 활성화 (pip install httpx[http2])
+client = httpx.AsyncClient(http2=True)
+response = await client.get('https://http2.example.com')
+print(response.http_version)  # 'HTTP/2'
+""")
+
+print("=== 고급 설정 ===")
+print("""
+import httpx
+from httpx import Timeout, Limits
+
+# 세밀한 타임아웃
+timeout = Timeout(
+    connect=5.0,    # 연결 타임아웃
+    read=10.0,      # 읽기 타임아웃
+    write=5.0,      # 쓰기 타임아웃
+    pool=10.0       # 풀 대기 타임아웃
+)
+
+# 커넥션 풀 제한
+limits = Limits(
+    max_connections=100,        # 최대 커넥션
+    max_keepalive_connections=20  # keepalive 커넥션
+)
+
+client = httpx.AsyncClient(
+    timeout=timeout,
+    limits=limits,
+    base_url='https://api.example.com',
+    headers={'Authorization': 'Bearer token'},
+    follow_redirects=True
+)
+""")
+
+print("=== requests vs httpx 비교 ===")
+print("requests: 동기만, 성숙, 넓은 생태계")
+print("httpx:    동기+비동기, HTTP/2, requests 호환 API")
+print("         비동기가 필요하면 httpx, 아니면 requests도 충분")
+```
+
 **실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text

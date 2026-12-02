@@ -337,6 +337,180 @@ else:
     print("설치: pip install pydantic")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# Pydantic v2 - 데이터 검증 라이브러리
+# pip install pydantic
+
+try:
+    from pydantic import BaseModel, Field, field_validator, model_validator
+    from pydantic import ConfigDict, EmailStr
+    from typing import Optional
+    from datetime import datetime
+    PYDANTIC_AVAILABLE = True
+except ImportError:
+    PYDANTIC_AVAILABLE = False
+    print("pydantic이 설치되지 않음. pip install pydantic")
+
+if PYDANTIC_AVAILABLE:
+    # === 기본 모델 ===
+    print("=== 기본 모델 ===")
+
+    class User(BaseModel):
+        name: str
+        age: int
+        email: str
+        is_active: bool = True
+
+    user = User(name="Alice", age=30, email="alice@test.com")
+    print(f"User: {user}")
+    print(f"dict: {user.model_dump()}")
+    print(f"json: {user.model_dump_json()}")
+
+    # 자동 타입 변환
+    user2 = User(name="Bob", age="25", email="bob@test.com")  # str -> int
+    print(f"타입 변환: age = {user2.age} ({type(user2.age).__name__})")
+
+    # 검증 실패
+    try:
+        User(name="Charlie", age="not_a_number", email="test")
+    except Exception as e:
+        print(f"검증 에러: {e}")
+
+    # === Field ===
+    print("\n=== Field ===")
+
+    class Product(BaseModel):
+        name: str = Field(min_length=1, max_length=100)
+        price: float = Field(gt=0, description="가격 (양수)")
+        quantity: int = Field(ge=0, default=0)
+        tags: list[str] = Field(default_factory=list)
+
+    product = Product(name="Widget", price=9.99, quantity=100)
+    print(f"Product: {product}")
+
+    try:
+        Product(name="", price=-10)
+    except Exception as e:
+        print(f"Field 검증: {type(e).__name__}")
+
+    # === field_validator ===
+    print("\n=== Validators ===")
+
+    class Account(BaseModel):
+        username: str
+        password: str
+        email: str
+
+        @field_validator('username')
+        @classmethod
+        def username_alphanumeric(cls, v):
+            if not v.isalnum():
+                raise ValueError('영문/숫자만 허용')
+            return v.lower()
+
+        @field_validator('password')
+        @classmethod
+        def password_strength(cls, v):
+            if len(v) < 8:
+                raise ValueError('8자 이상 필요')
+            return v
+
+        @field_validator('email')
+        @classmethod
+        def email_valid(cls, v):
+            if '@' not in v:
+                raise ValueError('유효한 이메일 필요')
+            return v.lower()
+
+    account = Account(
+        username="Alice123",
+        password="securepass",
+        email="Alice@Test.COM"
+    )
+    print(f"Account: {account}")
+
+    # === model_validator ===
+    print("\n=== Model Validator ===")
+
+    class DateRange(BaseModel):
+        start: datetime
+        end: datetime
+
+        @model_validator(mode='after')
+        def check_dates(self):
+            if self.start >= self.end:
+                raise ValueError('start는 end보다 이전이어야 함')
+            return self
+
+    dr = DateRange(
+        start=datetime(2024, 1, 1),
+        end=datetime(2024, 12, 31)
+    )
+    print(f"DateRange: {dr}")
+
+    # === 중첩 모델 ===
+    print("\n=== 중첩 모델 ===")
+
+    class Address(BaseModel):
+        city: str
+        country: str = "Korea"
+
+    class Employee(BaseModel):
+        name: str
+        age: int
+        address: Address
+        skills: list[str] = []
+
+    emp = Employee(
+        name="Alice",
+        age=30,
+        address={"city": "Seoul"},
+        skills=["Python", "SQL"]
+    )
+    print(f"Employee: {emp}")
+    print(f"city: {emp.address.city}")
+
+    # JSON에서 생성
+    json_data = '{"name": "Bob", "age": 25, "address": {"city": "Busan"}}'
+    emp2 = Employee.model_validate_json(json_data)
+    print(f"from JSON: {emp2}")
+
+    # === 불변 모델 ===
+    print("\n=== 불변 모델 ===")
+
+    class FrozenConfig(BaseModel):
+        model_config = ConfigDict(frozen=True)
+
+        host: str
+        port: int
+
+    cfg = FrozenConfig(host="localhost", port=8080)
+    try:
+        cfg.host = "remote"
+    except Exception as e:
+        print(f"frozen 에러: {type(e).__name__}")
+
+    # === Optional 필드 ===
+    print("\n=== Optional ===")
+
+    class Profile(BaseModel):
+        name: str
+        bio: Optional[str] = None
+        age: Optional[int] = None
+
+    p = Profile(name="Alice")
+    print(f"Profile: {p}")
+    print(f"dict (exclude_none): {p.model_dump(exclude_none=True)}")
+else:
+    # pydantic 없이 기본 개념 설명
+    print("\n=== Pydantic 개념 (코드만) ===")
+    print("Pydantic은 타입 힌트 기반 데이터 검증 라이브러리")
+    print("주요 기능: 자동 타입 변환, 검증, 직렬화")
+    print("설치: pip install pydantic")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `pydantic` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

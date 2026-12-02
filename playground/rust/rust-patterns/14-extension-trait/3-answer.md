@@ -135,7 +135,7 @@
 | 5. n번 반복해 구분자로 잇기 | `repeat_with_separator` — `(0..n).map(…).collect::<Vec<_>>().join(sep)` |
 | 6. 메서드별 `where` 조건 | `trait VecExt<T>` 의 세 시그니처 |
 | 7. 소비해 정렬 후 반환 | `fn sorted(mut self)` — `self.sort(); self` |
-| 8. 처음 나온 순서로 중복 제거 | `fn unique` — `HashSet::new()`, `filter(|item| seen.insert(item.clone()))` |
+| 8. 처음 나온 순서로 중복 제거 | `fn unique` — `HashSet::new()`, `filter(\|item\| seen.insert(item.clone()))` |
 | 9. 참조 키 빈도 맵 | `fn frequencies(&self)` — `*freq.entry(item).or_insert(0) += 1` |
 | 10. 모든 `Vec<T>` 에 구현 | `impl<T> VecExt<T> for Vec<T>` |
 | 11. 슈퍼트레이트 + 기본 메서드 둘 | `trait IteratorExt: Iterator + Sized` 안의 `tap_each` · `intersperse_with` 본문 |

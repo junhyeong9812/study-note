@@ -320,6 +320,158 @@ public class Main {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```java
+import java.util.function.DoubleBinaryOperator;
+
+public class Main {
+
+    // 추상 메서드를 가진 enum (상수별 메서드 구현)
+    enum Operation {
+        PLUS {
+            @Override
+            public double apply(double x, double y) { return x + y; }
+        },
+        MINUS {
+            @Override
+            public double apply(double x, double y) { return x - y; }
+        },
+        TIMES {
+            @Override
+            public double apply(double x, double y) { return x * y; }
+        },
+        DIVIDE {
+            @Override
+            public double apply(double x, double y) {
+                if (y == 0) throw new ArithmeticException("0으로 나눌 수 없음");
+                return x / y;
+            }
+        };
+
+        public abstract double apply(double x, double y);
+
+        // toString 오버라이드
+        @Override
+        public String toString() {
+            return switch (this) {
+                case PLUS -> "+";
+                case MINUS -> "-";
+                case TIMES -> "*";
+                case DIVIDE -> "/";
+            };
+        }
+    }
+
+    // 람다를 활용한 더 간결한 전략 패턴
+    enum OperationLambda {
+        PLUS("+", (x, y) -> x + y),
+        MINUS("-", (x, y) -> x - y),
+        TIMES("*", (x, y) -> x * y),
+        DIVIDE("/", (x, y) -> y != 0 ? x / y : Double.NaN);
+
+        private final String symbol;
+        private final DoubleBinaryOperator op;
+
+        OperationLambda(String symbol, DoubleBinaryOperator op) {
+            this.symbol = symbol;
+            this.op = op;
+        }
+
+        double apply(double x, double y) {
+            return op.applyAsDouble(x, y);
+        }
+
+        @Override
+        public String toString() { return symbol; }
+    }
+
+    // 인터페이스를 구현하는 enum
+    interface Printable {
+        String format();
+    }
+
+    enum Status implements Printable {
+        ACTIVE("활성", "green"),
+        INACTIVE("비활성", "gray"),
+        SUSPENDED("정지", "red");
+
+        private final String label;
+        private final String color;
+
+        Status(String label, String color) {
+            this.label = label;
+            this.color = color;
+        }
+
+        @Override
+        public String format() {
+            return "[" + color.toUpperCase() + "] " + label;
+        }
+
+        // static 팩토리 메서드
+        static Status fromString(String text) {
+            for (Status s : values()) {
+                if (s.label.equals(text) || s.name().equalsIgnoreCase(text)) {
+                    return s;
+                }
+            }
+            throw new IllegalArgumentException("Unknown status: " + text);
+        }
+    }
+
+    // 전략 패턴: 급여 계산
+    enum PayrollDay {
+        MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY,
+        SATURDAY, SUNDAY;
+
+        private static final int BASE_HOURS = 8;
+        private static final double BASE_RATE = 10_000;  // 시급
+
+        double pay(int hoursWorked) {
+            double basePay = hoursWorked * BASE_RATE;
+            double overtimePay = switch (this) {
+                case SATURDAY, SUNDAY ->
+                    hoursWorked * BASE_RATE * 0.5;  // 주말: 전체 시간에 50% 추가
+                default ->
+                    hoursWorked > BASE_HOURS
+                        ? (hoursWorked - BASE_HOURS) * BASE_RATE * 0.5  // 평일 초과근무
+                        : 0;
+            };
+            return basePay + overtimePay;
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println("=== 추상 메서드 enum ===");
+        double x = 10, y = 3;
+        for (Operation op : Operation.values()) {
+            System.out.printf("%.0f %s %.0f = %.2f%n", x, op, y, op.apply(x, y));
+        }
+
+        System.out.println();
+        System.out.println("=== 람다 활용 전략 패턴 ===");
+        for (OperationLambda op : OperationLambda.values()) {
+            System.out.printf("%.0f %s %.0f = %.2f%n", x, op, y, op.apply(x, y));
+        }
+
+        System.out.println();
+        System.out.println("=== 인터페이스 구현 enum ===");
+        for (Status status : Status.values()) {
+            System.out.println(status.format());
+        }
+        System.out.println("fromString(\"활성\"): " + Status.fromString("활성"));
+
+        System.out.println();
+        System.out.println("=== 전략 패턴: 급여 계산 ===");
+        int hours = 10;  // 10시간 근무
+        for (PayrollDay day : PayrollDay.values()) {
+            System.out.printf("%-9s %d시간 근무: %,.0f원%n", day, hours, day.pay(hours));
+        }
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Java 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(JDK 로 돌려 확인한다).
 
 **풀이 요점**

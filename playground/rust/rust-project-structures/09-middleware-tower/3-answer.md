@@ -127,13 +127,13 @@
 
 | 요구 조건 | 정답 코드 |
 |---|---|
-| 1. 이름이 같은 첫 헤더의 값 | `Request::get_header` — `iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())` |
+| 1. 이름이 같은 첫 헤더의 값 | `Request::get_header` — `iter().find(\|(k, _)\| k == key).map(\|(_, v)\| v.as_str())` |
 | 2. `call` 하나짜리 트레이트 | `trait Service { fn call(&self, req: Request) -> Response; }` |
 | 3. (메서드, 경로) 라우팅 | `impl Service for AppHandler` 의 `match (req.method.as_str(), req.path.as_str())` |
 | 4. 시각 · 복사 · 안쪽 호출 · `[LOG]` | `impl<S: Service> Service for LoggingMiddleware<S>` — `Instant::now()`, `clone()`, `self.inner.call(req)`, `println!("  [LOG] ...")` |
 | 5. 공개 경로 통과 | `AuthMiddleware::call` 의 `if self.public_paths.contains(&req.path)` |
 | 6. Bearer 검사와 401 단락 | `match req.get_header("Authorization")` 의 `Some(auth) if auth.starts_with("Bearer ")` 와 `_ => Response::error(401, "Unauthorized")` |
-| 7. Origin 확인과 거부 찍기 | `CorsMiddleware::call` 의 `unwrap_or("unknown")`, `any(|o| o == origin || o == "*")`, `if !allowed` |
+| 7. Origin 확인과 거부 찍기 | `CorsMiddleware::call` 의 `unwrap_or("unknown")`, `any(\|o\| o == origin \|\| o == "*")`, `if !allowed` |
 | 3단계 공통: `<S: Service>` 로 감싸기 | 각 미들웨어의 `inner: S` 와 `new(inner, ...)` |
 | 8. 안쪽부터 감싸기 | `main` 의 `handler` → `logging` → `auth` → `app` |
 | 9. 네 요청과 응답 줄 | `main` 의 네 `app.call(...)` 과 `println!("  응답: {} {}...")` |

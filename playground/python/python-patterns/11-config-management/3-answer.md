@@ -7,7 +7,7 @@
 
 ### 1. `"true"` 계열만 `True`, `"1"` · `"yes"` 는 `False`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다)
 
 ```text
 true True
@@ -31,7 +31,7 @@ yes False
 
 ### 3. testing 줄은 `debug=False, log=INFO`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다. 원본 예제를 돌린 「실행 결과」의 같은 값과 맞는다)
 
 ```text
   development: debug=True, log=DEBUG
@@ -47,7 +47,7 @@ development · production 은 각자 `DEBUG` 와 `LOG_LEVEL` 을 덮어쓴다.
 
 ### 4. 정의할 때의 값 `postgresql://old`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다)
 
 ```text
 postgresql://old
@@ -310,7 +310,241 @@ print("4. 환경(dev/staging/prod)마다 설정이 다름")
 print("5. .env.example 파일로 필요한 환경변수를 문서화")
 ```
 
-**실행 결과** — 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+import os
+from dataclasses import dataclass, field
+from typing import Optional
+
+# === 1. os.environ 기본 ===
+print("=== os.environ ===")
+# 환경변수 설정 (시연용)
+os.environ["APP_NAME"] = "MyApp"
+os.environ["APP_DEBUG"] = "true"
+os.environ["APP_PORT"] = "8080"
+os.environ["DATABASE_URL"] = "postgresql://user:pass@localhost/db"
+
+app_name = os.environ.get("APP_NAME", "DefaultApp")
+debug = os.environ.get("APP_DEBUG", "false").lower() == "true"
+port = int(os.environ.get("APP_PORT", "8000"))
+db_url = os.environ.get("DATABASE_URL")
+if not db_url:
+    raise ValueError("DATABASE_URL is required")
+
+print(f"APP_NAME: {app_name}")
+print(f"DEBUG: {debug}")
+print(f"PORT: {port}")
+print(f"DB: {db_url}")
+
+# === 2. dataclass 기반 설정 ===
+print("\n=== dataclass 설정 ===")
+
+@dataclass
+class DatabaseConfig:
+    url: str = "sqlite:///app.db"
+    pool_size: int = 5
+    echo: bool = False
+
+@dataclass
+class AppConfig:
+    name: str = "MyApp"
+    debug: bool = False
+    port: int = 8000
+    secret_key: str = "change-me-in-production"
+    database: DatabaseConfig = field(default_factory=DatabaseConfig)
+
+    @classmethod
+    def from_env(cls) -> 'AppConfig':
+        return cls(
+            name=os.environ.get("APP_NAME", "MyApp"),
+            debug=os.environ.get("APP_DEBUG", "false").lower() == "true",
+            port=int(os.environ.get("APP_PORT", "8000")),
+            secret_key=os.environ.get("SECRET_KEY", "change-me"),
+            database=DatabaseConfig(
+                url=os.environ.get("DATABASE_URL", "sqlite:///app.db"),
+                pool_size=int(os.environ.get("DB_POOL_SIZE", "5")),
+            )
+        )
+
+config = AppConfig.from_env()
+print(f"Config: {config}")
+
+# === 3. python-dotenv ===
+print("\n=== python-dotenv ===")
+print("""
+# .env 파일:
+# APP_NAME=MyApp
+# APP_DEBUG=true
+# DATABASE_URL=postgresql://user:pass@localhost/db
+# SECRET_KEY=super-secret-key-123
+
+from dotenv import load_dotenv
+
+# .env 파일 로드 (기존 환경변수는 덮어쓰지 않음)
+load_dotenv()  # 기본: .env
+load_dotenv(".env.local", override=True)  # override: 기존 값 덮어쓰기
+
+# 이후 os.environ으로 접근
+db_url = os.environ["DATABASE_URL"]
+""")
+
+# === 4. pydantic-settings ===
+print("=== pydantic-settings ===")
+print("""
+from pydantic_settings import BaseSettings
+from pydantic import Field
+
+class Settings(BaseSettings):
+    app_name: str = "MyApp"
+    debug: bool = False
+    port: int = 8000
+    database_url: str
+    secret_key: str = Field(..., min_length=16)
+    redis_url: str = "redis://localhost:6379"
+    allowed_hosts: list[str] = ["localhost"]
+
+    class Config:
+        env_file = ".env"               # .env 파일 자동 로드
+        env_file_encoding = "utf-8"
+        env_prefix = ""                  # 환경변수 접두사
+        case_sensitive = False           # 대소문자 구분 안 함
+
+# 사용
+settings = Settings()  # 환경변수에서 자동 로드 + 타입 검증
+print(f"DB: {settings.database_url}")
+print(f"Debug: {settings.debug}")
+
+# 중첩 설정
+class DatabaseSettings(BaseSettings):
+    url: str = "sqlite:///app.db"
+    pool_size: int = 5
+    pool_recycle: int = 3600
+
+    class Config:
+        env_prefix = "DB_"  # DB_URL, DB_POOL_SIZE로 매핑
+""")
+
+# === 5. 환경별 설정 ===
+print("\n=== 환경별 설정 ===")
+
+class BaseConfig:
+    APP_NAME = "MyApp"
+    LOG_LEVEL = "INFO"
+
+class DevelopmentConfig(BaseConfig):
+    DEBUG = True
+    DATABASE_URL = "sqlite:///dev.db"
+    LOG_LEVEL = "DEBUG"
+
+class ProductionConfig(BaseConfig):
+    DEBUG = False
+    DATABASE_URL = os.environ.get("DATABASE_URL", "")
+    LOG_LEVEL = "WARNING"
+
+class TestingConfig(BaseConfig):
+    TESTING = True
+    DATABASE_URL = "sqlite:///:memory:"
+
+def get_config():
+    env = os.environ.get("APP_ENV", "development")
+    configs = {
+        "development": DevelopmentConfig,
+        "production": ProductionConfig,
+        "testing": TestingConfig,
+    }
+    return configs.get(env, DevelopmentConfig)()
+
+for env in ["development", "production", "testing"]:
+    os.environ["APP_ENV"] = env
+    cfg = get_config()
+    print(f"  {env}: debug={getattr(cfg, 'DEBUG', False)}, log={cfg.LOG_LEVEL}")
+
+print("\n=== 12-Factor App 설정 원칙 ===")
+print("1. 설정은 환경변수로 관리 (코드에 하드코딩 X)")
+print("2. .env 파일은 개발용. 프로덕션은 OS/컨테이너 환경변수")
+print("3. 시크릿은 절대 코드/깃에 포함하지 않음")
+print("4. 환경(dev/staging/prod)마다 설정이 다름")
+print("5. .env.example 파일로 필요한 환경변수를 문서화")
+```
+
+**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-12-02 · exit 0 · 두 번 돌려 출력이 같았다.
+
+````text
+$ python3 -I example.py
+=== os.environ ===
+APP_NAME: MyApp
+DEBUG: True
+PORT: 8080
+DB: postgresql://user:pass@localhost/db
+
+=== dataclass 설정 ===
+Config: AppConfig(name='MyApp', debug=True, port=8080, secret_key='change-me', database=DatabaseConfig(url='postgresql://user:pass@localhost/db', pool_size=5, echo=False))
+
+=== python-dotenv ===
+
+# .env 파일:
+# APP_NAME=MyApp
+# APP_DEBUG=true
+# DATABASE_URL=postgresql://user:pass@localhost/db
+# SECRET_KEY=super-secret-key-123
+
+from dotenv import load_dotenv
+
+# .env 파일 로드 (기존 환경변수는 덮어쓰지 않음)
+load_dotenv()  # 기본: .env
+load_dotenv(".env.local", override=True)  # override: 기존 값 덮어쓰기
+
+# 이후 os.environ으로 접근
+db_url = os.environ["DATABASE_URL"]
+
+=== pydantic-settings ===
+
+from pydantic_settings import BaseSettings
+from pydantic import Field
+
+class Settings(BaseSettings):
+    app_name: str = "MyApp"
+    debug: bool = False
+    port: int = 8000
+    database_url: str
+    secret_key: str = Field(..., min_length=16)
+    redis_url: str = "redis://localhost:6379"
+    allowed_hosts: list[str] = ["localhost"]
+
+    class Config:
+        env_file = ".env"               # .env 파일 자동 로드
+        env_file_encoding = "utf-8"
+        env_prefix = ""                  # 환경변수 접두사
+        case_sensitive = False           # 대소문자 구분 안 함
+
+# 사용
+settings = Settings()  # 환경변수에서 자동 로드 + 타입 검증
+print(f"DB: {settings.database_url}")
+print(f"Debug: {settings.debug}")
+
+# 중첩 설정
+class DatabaseSettings(BaseSettings):
+    url: str = "sqlite:///app.db"
+    pool_size: int = 5
+    pool_recycle: int = 3600
+
+    class Config:
+        env_prefix = "DB_"  # DB_URL, DB_POOL_SIZE로 매핑
+
+
+=== 환경별 설정 ===
+  development: debug=True, log=DEBUG
+  production: debug=False, log=WARNING
+  testing: debug=False, log=INFO
+
+=== 12-Factor App 설정 원칙 ===
+1. 설정은 환경변수로 관리 (코드에 하드코딩 X)
+2. .env 파일은 개발용. 프로덕션은 OS/컨테이너 환경변수
+3. 시크릿은 절대 코드/깃에 포함하지 않음
+4. 환경(dev/staging/prod)마다 설정이 다름
+5. .env.example 파일로 필요한 환경변수를 문서화
+````
 
 **풀이 요점**
 
@@ -325,6 +559,6 @@ print("5. .env.example 파일로 필요한 환경변수를 문서화")
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 실행하지 않음 — 실행 환경 · 바깥 네트워크에 따라 달라지는 예제다 |
+| 예제 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |
