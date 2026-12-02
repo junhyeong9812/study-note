@@ -1,0 +1,534 @@
+{
+  "category": "micro-interactions",
+  "categoryName": "마이크로 인터랙션",
+  "description": "UI 요소의 작은 애니메이션 피드백과 상태 변화 효과",
+  "properties": [
+    {
+      "id": "button-hover-fill",
+      "name": "Button Hover Fill",
+      "description": "호버 시 배경색이 왼쪽에서 오른쪽으로 채워지는 버튼 효과. ::before 의사 요소와 scaleX 트랜스폼을 활용한다.",
+      "keywords": [
+        "버튼",
+        "호버",
+        "채우기",
+        "배경",
+        "스케일",
+        "::before",
+        "fill"
+      ],
+      "component": {
+        "html": "<button class=\"fill-btn\">Hover Me</button>",
+        "css": ".fill-btn {\n  position: relative;\n  padding: 14px 36px;\n  font-size: 16px;\n  font-weight: 600;\n  color: #3b82f6;\n  background: transparent;\n  border: 2px solid #3b82f6;\n  border-radius: 8px;\n  cursor: pointer;\n  overflow: hidden;\n  transition: color 0.4s ease;\n  z-index: 1;\n}\n.fill-btn::before {\n  content: '';\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 100%;\n  height: 100%;\n  background: #3b82f6;\n  transform: scaleX(0);\n  transform-origin: left;\n  transition: transform 0.4s ease;\n  z-index: -1;\n}\n.fill-btn:hover {\n  color: #ffffff;\n}\n.fill-btn:hover::before {\n  transform: scaleX(1);\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "button-ripple",
+        "button-border-draw",
+        "link-underline-slide"
+      ],
+      "tips": "scaleX(0)에서 scaleX(1)로의 전환은 width 애니메이션보다 GPU 가속을 받아 훨씬 부드럽다. transform-origin을 바꾸면 채워지는 방향을 변경할 수 있다."
+    },
+    {
+      "id": "button-ripple",
+      "name": "Button Ripple",
+      "description": "Material Design 스타일의 물결(ripple) 효과. 클릭한 위치에서 원형으로 퍼져나간다.",
+      "keywords": [
+        "버튼",
+        "리플",
+        "물결",
+        "클릭",
+        "머티리얼",
+        "Material Design"
+      ],
+      "component": {
+        "html": "<button class=\"ripple-btn\">Click Me</button>",
+        "css": ".ripple-btn {\n  position: relative;\n  padding: 14px 36px;\n  font-size: 16px;\n  font-weight: 600;\n  color: #ffffff;\n  background: #6366f1;\n  border: none;\n  border-radius: 8px;\n  cursor: pointer;\n  overflow: hidden;\n}\n.ripple-btn .ripple {\n  position: absolute;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.4);\n  transform: scale(0);\n  animation: ripple-expand 0.6s ease-out forwards;\n  pointer-events: none;\n}\n@keyframes ripple-expand {\n  to {\n    transform: scale(4);\n    opacity: 0;\n  }\n}",
+        "js": "document.querySelectorAll('.ripple-btn').forEach(btn => {\n  btn.addEventListener('click', function(e) {\n    const ripple = document.createElement('span');\n    ripple.classList.add('ripple');\n    const rect = this.getBoundingClientRect();\n    const size = Math.max(rect.width, rect.height);\n    ripple.style.width = ripple.style.height = size + 'px';\n    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';\n    ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';\n    this.appendChild(ripple);\n    ripple.addEventListener('animationend', () => ripple.remove());\n  });\n});",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "button-hover-fill",
+        "button-magnetic"
+      ],
+      "tips": "클릭 위치 계산에 getBoundingClientRect()를 사용한다. animationend 이벤트로 DOM에서 제거하여 메모리 누수를 방지한다."
+    },
+    {
+      "id": "button-border-draw",
+      "name": "Button Border Draw",
+      "description": "호버 시 테두리가 순차적으로 그려지는 효과. ::before와 ::after를 사용하여 상하좌우 테두리를 나눠 그린다.",
+      "keywords": [
+        "버튼",
+        "테두리",
+        "보더",
+        "그리기",
+        "draw",
+        "호버"
+      ],
+      "component": {
+        "html": "<button class=\"border-draw-btn\">Hover Me</button>",
+        "css": ".border-draw-btn {\n  position: relative;\n  padding: 14px 36px;\n  font-size: 16px;\n  font-weight: 600;\n  color: #10b981;\n  background: transparent;\n  border: none;\n  cursor: pointer;\n}\n.border-draw-btn::before,\n.border-draw-btn::after {\n  content: '';\n  position: absolute;\n  width: 0;\n  height: 0;\n  border: 2px solid transparent;\n  box-sizing: border-box;\n}\n.border-draw-btn::before {\n  top: 0;\n  left: 0;\n}\n.border-draw-btn::after {\n  bottom: 0;\n  right: 0;\n}\n.border-draw-btn:hover::before {\n  width: 100%;\n  height: 100%;\n  border-top-color: #10b981;\n  border-right-color: #10b981;\n  transition: width 0.25s ease-out, height 0.25s ease-out 0.25s;\n}\n.border-draw-btn:hover::after {\n  width: 100%;\n  height: 100%;\n  border-bottom-color: #10b981;\n  border-left-color: #10b981;\n  transition: border-color 0s ease-out 0.5s, width 0.25s ease-out 0.5s, height 0.25s ease-out 0.75s;\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "button-hover-fill",
+        "svg-line-draw"
+      ],
+      "tips": "::before가 상단→우측, ::after가 하단→좌측을 그린다. transition-delay를 조합하여 순차적 그리기를 구현한다. border-box가 반드시 필요하다."
+    },
+    {
+      "id": "button-magnetic",
+      "name": "Button Magnetic",
+      "description": "커서가 버튼 근처에 오면 버튼이 마치 자석처럼 커서 쪽으로 끌려오는 효과.",
+      "keywords": [
+        "버튼",
+        "자석",
+        "마그네틱",
+        "커서",
+        "따라가기",
+        "인터랙티브"
+      ],
+      "component": {
+        "html": "<div class=\"magnetic-area\">\n  <button class=\"magnetic-btn\">Magnetic</button>\n</div>",
+        "css": ".magnetic-area {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 200px;\n}\n.magnetic-btn {\n  padding: 16px 40px;\n  font-size: 16px;\n  font-weight: 600;\n  color: #ffffff;\n  background: #8b5cf6;\n  border: none;\n  border-radius: 12px;\n  cursor: pointer;\n  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);\n}",
+        "js": "document.querySelectorAll('.magnetic-btn').forEach(btn => {\n  const area = btn.parentElement;\n  area.addEventListener('mousemove', (e) => {\n    const rect = btn.getBoundingClientRect();\n    const centerX = rect.left + rect.width / 2;\n    const centerY = rect.top + rect.height / 2;\n    const deltaX = e.clientX - centerX;\n    const deltaY = e.clientY - centerY;\n    const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);\n    const maxDist = 150;\n    if (distance < maxDist) {\n      const strength = (1 - distance / maxDist) * 0.4;\n      btn.style.transform = `translate(${deltaX * strength}px, ${deltaY * strength}px)`;\n    } else {\n      btn.style.transform = 'translate(0, 0)';\n    }\n  });\n  area.addEventListener('mouseleave', () => {\n    btn.style.transform = 'translate(0, 0)';\n  });\n});",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "card-3d-tilt",
+        "button-hover-fill"
+      ],
+      "tips": "감지 영역(maxDist)과 끌림 강도(strength)를 조절하여 느낌을 바꿀 수 있다. 모바일에서는 동작하지 않으므로 터치 대체 효과를 준비해야 한다."
+    },
+    {
+      "id": "toggle-switch-elastic",
+      "name": "Toggle Switch Elastic",
+      "description": "탄성(elastic) 이징이 적용된 토글 스위치. 슬라이더가 끝에서 통통 튀는 듯한 느낌을 준다.",
+      "keywords": [
+        "토글",
+        "스위치",
+        "탄성",
+        "elastic",
+        "바운스",
+        "linear()"
+      ],
+      "component": {
+        "html": "<label class=\"toggle-switch\">\n  <input type=\"checkbox\" class=\"toggle-input\">\n  <span class=\"toggle-slider\"></span>\n</label>",
+        "css": ".toggle-switch {\n  position: relative;\n  display: inline-block;\n  width: 60px;\n  height: 32px;\n  cursor: pointer;\n}\n.toggle-input {\n  opacity: 0;\n  width: 0;\n  height: 0;\n}\n.toggle-slider {\n  position: absolute;\n  inset: 0;\n  background: #cbd5e1;\n  border-radius: 32px;\n  transition: background 0.3s ease;\n}\n.toggle-slider::before {\n  content: '';\n  position: absolute;\n  width: 26px;\n  height: 26px;\n  left: 3px;\n  bottom: 3px;\n  background: #ffffff;\n  border-radius: 50%;\n  transition: transform 0.5s linear(0, 0.218 2.1%, 0.862 6.5%, 1.114, 1.296 10.7%, 1.346, 1.37 12.9%, 1.373, 1.364 14.3%, 1.315 16.2%, 1.032 21.8%, 0.941 24%, 0.891 25.9%, 0.877, 0.869 27.8%, 0.87, 0.882 30.7%, 0.907 32.4%, 0.981 36.4%, 1.012 38.3%, 1.036, 1.046 42.7%, 1.042 44.1%, 1.037 45.7%, 0.996 53.3%, 0.988, 0.984 57.5%, 0.985 60.7%, 1.001 68.1%, 1.006 72.2%, 0.998 86.7%, 1);\n}\n.toggle-input:checked + .toggle-slider {\n  background: #3b82f6;\n}\n.toggle-input:checked + .toggle-slider::before {\n  transform: translateX(28px);\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "checkbox-animation",
+        "neumorphism-press"
+      ],
+      "tips": "linear() 이징은 바운스, 스프링 등 복잡한 커브를 정밀하게 표현할 수 있다. Safari 17.2+, Chrome 113+에서 지원된다. 폴백으로 cubic-bezier(0.68, -0.55, 0.27, 1.55)를 사용할 수 있다."
+    },
+    {
+      "id": "hamburger-morph",
+      "name": "Hamburger Morph",
+      "description": "햄버거 메뉴 아이콘(세 줄)이 X 아이콘으로 부드럽게 모핑되는 효과.",
+      "keywords": [
+        "햄버거",
+        "메뉴",
+        "X",
+        "모핑",
+        "네비게이션",
+        "토글"
+      ],
+      "component": {
+        "html": "<button class=\"hamburger\" aria-label=\"메뉴 토글\">\n  <span class=\"ham-line ham-top\"></span>\n  <span class=\"ham-line ham-mid\"></span>\n  <span class=\"ham-line ham-bot\"></span>\n</button>",
+        "css": ".hamburger {\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  align-items: center;\n  gap: 6px;\n  width: 48px;\n  height: 48px;\n  background: transparent;\n  border: 2px solid #334155;\n  border-radius: 8px;\n  cursor: pointer;\n  padding: 0;\n}\n.ham-line {\n  display: block;\n  width: 24px;\n  height: 2px;\n  background: #334155;\n  border-radius: 2px;\n  transition: transform 0.3s ease, opacity 0.3s ease;\n}\n.hamburger.active .ham-top {\n  transform: translateY(8px) rotate(45deg);\n}\n.hamburger.active .ham-mid {\n  opacity: 0;\n  transform: scaleX(0);\n}\n.hamburger.active .ham-bot {\n  transform: translateY(-8px) rotate(-45deg);\n}",
+        "js": "document.querySelectorAll('.hamburger').forEach(btn => {\n  btn.addEventListener('click', () => {\n    btn.classList.toggle('active');\n  });\n});",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "toggle-switch-elastic",
+        "dropdown-scale-fade"
+      ],
+      "tips": "translateY 값은 gap + line height에 맞춰야 정확히 교차한다. gap: 6px + height: 2px이므로 translateY(8px)이다. will-change: transform을 추가하면 더 부드럽다."
+    },
+    {
+      "id": "input-focus-float-label",
+      "name": "Input Focus Float Label",
+      "description": "입력 필드에 포커스하거나 값이 있을 때 라벨이 위로 떠오르는 플로팅 라벨 패턴.",
+      "keywords": [
+        "인풋",
+        "라벨",
+        "플로팅",
+        "포커스",
+        "입력",
+        "폼"
+      ],
+      "component": {
+        "html": "<div class=\"float-group\">\n  <input type=\"text\" class=\"float-input\" id=\"fname\" placeholder=\" \" required>\n  <label class=\"float-label\" for=\"fname\">이름</label>\n</div>",
+        "css": ".float-group {\n  position: relative;\n  width: 280px;\n}\n.float-input {\n  width: 100%;\n  padding: 16px 12px 8px;\n  font-size: 16px;\n  border: 2px solid #cbd5e1;\n  border-radius: 8px;\n  outline: none;\n  background: transparent;\n  transition: border-color 0.3s ease;\n  box-sizing: border-box;\n}\n.float-label {\n  position: absolute;\n  left: 12px;\n  top: 50%;\n  transform: translateY(-50%);\n  font-size: 16px;\n  color: #94a3b8;\n  pointer-events: none;\n  transition: all 0.3s ease;\n  background: #ffffff;\n  padding: 0 4px;\n}\n.float-input:focus {\n  border-color: #3b82f6;\n}\n.float-input:focus + .float-label,\n.float-input:not(:placeholder-shown) + .float-label {\n  top: 0;\n  font-size: 12px;\n  color: #3b82f6;\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "input-validation-shake",
+        "button-border-draw"
+      ],
+      "tips": ":placeholder-shown 셀렉터로 값 존재 여부를 감지한다. placeholder=\" \"(공백)을 넣어야 비어있어도 플레이스홀더가 보이는 상태가 된다. JS 없이 순수 CSS로 구현 가능하다."
+    },
+    {
+      "id": "input-validation-shake",
+      "name": "Input Validation Shake",
+      "description": "유효성 검사 실패 시 입력 필드가 좌우로 흔들리는 시각적 피드백 효과.",
+      "keywords": [
+        "인풋",
+        "유효성",
+        "검증",
+        "흔들림",
+        "셰이크",
+        "에러",
+        "폼"
+      ],
+      "component": {
+        "html": "<div class=\"validate-group\">\n  <input type=\"email\" class=\"validate-input\" placeholder=\"이메일을 입력하세요\">\n  <button class=\"validate-btn\">확인</button>\n  <span class=\"validate-msg\">올바른 이메일을 입력하세요</span>\n</div>",
+        "css": ".validate-group {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  width: 280px;\n}\n.validate-input {\n  padding: 12px;\n  font-size: 16px;\n  border: 2px solid #cbd5e1;\n  border-radius: 8px;\n  outline: none;\n  transition: border-color 0.3s ease;\n  box-sizing: border-box;\n}\n.validate-input.shake {\n  animation: shake 0.4s ease;\n  border-color: #ef4444;\n}\n.validate-btn {\n  padding: 10px;\n  font-size: 14px;\n  font-weight: 600;\n  color: #ffffff;\n  background: #3b82f6;\n  border: none;\n  border-radius: 8px;\n  cursor: pointer;\n}\n.validate-msg {\n  font-size: 13px;\n  color: #ef4444;\n  opacity: 0;\n  transition: opacity 0.3s ease;\n}\n.validate-input.shake ~ .validate-msg {\n  opacity: 1;\n}\n@keyframes shake {\n  0%, 100% { transform: translateX(0); }\n  20% { transform: translateX(-8px); }\n  40% { transform: translateX(8px); }\n  60% { transform: translateX(-4px); }\n  80% { transform: translateX(4px); }\n}",
+        "js": "document.querySelectorAll('.validate-btn').forEach(btn => {\n  btn.addEventListener('click', () => {\n    const input = btn.parentElement.querySelector('.validate-input');\n    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n    if (!emailRegex.test(input.value)) {\n      input.classList.remove('shake');\n      void input.offsetWidth;\n      input.classList.add('shake');\n      input.addEventListener('animationend', () => {\n        input.classList.remove('shake');\n      }, { once: true });\n    }\n  });\n});",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "input-focus-float-label",
+        "notification-badge-bounce"
+      ],
+      "tips": "같은 애니메이션을 다시 트리거하려면 classList.remove() 후 void offsetWidth로 리플로우를 강제한 다음 다시 추가해야 한다. 접근성을 위해 aria-invalid와 함께 사용하자."
+    },
+    {
+      "id": "card-hover-lift",
+      "name": "Card Hover Lift",
+      "description": "카드에 호버하면 위로 살짝 들어올리며 그림자가 확대되는 효과.",
+      "keywords": [
+        "카드",
+        "호버",
+        "리프트",
+        "그림자",
+        "떠오르기",
+        "box-shadow"
+      ],
+      "component": {
+        "html": "<div class=\"lift-card\">\n  <h3>카드 제목</h3>\n  <p>호버하면 카드가 위로 떠오르며 그림자가 커집니다.</p>\n</div>",
+        "css": ".lift-card {\n  width: 280px;\n  padding: 24px;\n  background: #ffffff;\n  border-radius: 16px;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);\n  transition: transform 0.3s ease, box-shadow 0.3s ease;\n  cursor: pointer;\n}\n.lift-card:hover {\n  transform: translateY(-8px);\n  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);\n}\n.lift-card h3 {\n  margin: 0 0 8px;\n  font-size: 18px;\n  color: #1e293b;\n}\n.lift-card p {\n  margin: 0;\n  font-size: 14px;\n  color: #64748b;\n  line-height: 1.5;\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "card-3d-tilt",
+        "glassmorphism-card",
+        "flip-card"
+      ],
+      "tips": "box-shadow 전환은 성능이 낮을 수 있다. ::after 의사 요소에 그림자를 넣고 opacity만 전환하면 더 부드럽다. will-change: transform, box-shadow를 추가하면 도움이 된다."
+    },
+    {
+      "id": "card-3d-tilt",
+      "name": "Card 3D Tilt",
+      "description": "마우스 위치에 따라 카드가 3D로 기울어지는 인터랙티브 효과.",
+      "keywords": [
+        "카드",
+        "3D",
+        "기울기",
+        "틸트",
+        "원근법",
+        "perspective",
+        "마우스"
+      ],
+      "component": {
+        "html": "<div class=\"tilt-container\">\n  <div class=\"tilt-card\">\n    <h3>3D Tilt Card</h3>\n    <p>마우스를 움직여보세요</p>\n  </div>\n</div>",
+        "css": ".tilt-container {\n  perspective: 800px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 240px;\n}\n.tilt-card {\n  width: 260px;\n  padding: 32px;\n  background: linear-gradient(135deg, #667eea, #764ba2);\n  border-radius: 16px;\n  color: #ffffff;\n  text-align: center;\n  transform-style: preserve-3d;\n  transition: transform 0.1s ease-out;\n  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);\n}\n.tilt-card h3 {\n  margin: 0 0 8px;\n  font-size: 20px;\n  transform: translateZ(30px);\n}\n.tilt-card p {\n  margin: 0;\n  font-size: 14px;\n  opacity: 0.8;\n  transform: translateZ(20px);\n}",
+        "js": "document.querySelectorAll('.tilt-card').forEach(card => {\n  const container = card.parentElement;\n  container.addEventListener('mousemove', (e) => {\n    const rect = card.getBoundingClientRect();\n    const x = e.clientX - rect.left;\n    const y = e.clientY - rect.top;\n    const centerX = rect.width / 2;\n    const centerY = rect.height / 2;\n    const rotateX = ((y - centerY) / centerY) * -15;\n    const rotateY = ((x - centerX) / centerX) * 15;\n    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;\n  });\n  container.addEventListener('mouseleave', () => {\n    card.style.transform = 'rotateX(0deg) rotateY(0deg)';\n    card.style.transition = 'transform 0.5s ease';\n    setTimeout(() => { card.style.transition = 'transform 0.1s ease-out'; }, 500);\n  });\n});",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "card-hover-lift",
+        "button-magnetic",
+        "flip-card"
+      ],
+      "tips": "perspective는 부모 요소에 적용해야 한다. 값이 작을수록 3D 효과가 과장된다. translateZ()로 자식 요소에 깊이감을 추가하면 패럴랙스 효과를 얻을 수 있다."
+    },
+    {
+      "id": "checkbox-animation",
+      "name": "Checkbox Animation",
+      "description": "체크박스 선택 시 SVG 체크마크가 그려지는 애니메이션 효과.",
+      "keywords": [
+        "체크박스",
+        "체크",
+        "SVG",
+        "그리기",
+        "stroke-dasharray",
+        "폼"
+      ],
+      "component": {
+        "html": "<label class=\"custom-checkbox\">\n  <input type=\"checkbox\">\n  <span class=\"checkmark\">\n    <svg viewBox=\"0 0 24 24\" fill=\"none\">\n      <path class=\"check-path\" d=\"M4 12.6L9.3 18L20 6\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    </svg>\n  </span>\n  <span class=\"check-label\">동의합니다</span>\n</label>",
+        "css": ".custom-checkbox {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  cursor: pointer;\n  font-size: 16px;\n  color: #334155;\n  user-select: none;\n}\n.custom-checkbox input {\n  display: none;\n}\n.checkmark {\n  width: 24px;\n  height: 24px;\n  border: 2px solid #cbd5e1;\n  border-radius: 6px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  transition: background 0.3s ease, border-color 0.3s ease;\n}\n.checkmark svg {\n  width: 16px;\n  height: 16px;\n}\n.check-path {\n  stroke-dasharray: 30;\n  stroke-dashoffset: 30;\n  transition: stroke-dashoffset 0.3s ease 0.1s;\n}\n.custom-checkbox input:checked + .checkmark {\n  background: #3b82f6;\n  border-color: #3b82f6;\n}\n.custom-checkbox input:checked + .checkmark .check-path {\n  stroke-dashoffset: 0;\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "toggle-switch-elastic",
+        "svg-line-draw"
+      ],
+      "tips": "stroke-dasharray를 경로 전체 길이로, stroke-dashoffset을 같은 값으로 설정하면 보이지 않는 상태가 된다. offset을 0으로 전환하면 경로가 그려진다. getTotalLength()로 정확한 길이를 구할 수 있다."
+    },
+    {
+      "id": "notification-badge-bounce",
+      "name": "Notification Badge Bounce",
+      "description": "알림 뱃지가 바운스 애니메이션과 함께 나타나는 효과.",
+      "keywords": [
+        "알림",
+        "뱃지",
+        "배지",
+        "바운스",
+        "카운트",
+        "노티피케이션"
+      ],
+      "component": {
+        "html": "<div class=\"notif-wrapper\">\n  <button class=\"notif-bell\">🔔\n    <span class=\"notif-badge\">3</span>\n  </button>\n  <button class=\"notif-trigger\">알림 토글</button>\n</div>",
+        "css": ".notif-wrapper {\n  display: flex;\n  align-items: center;\n  gap: 24px;\n}\n.notif-bell {\n  position: relative;\n  font-size: 28px;\n  background: none;\n  border: 2px solid #e2e8f0;\n  border-radius: 12px;\n  padding: 12px;\n  cursor: pointer;\n  line-height: 1;\n}\n.notif-badge {\n  position: absolute;\n  top: -6px;\n  right: -6px;\n  min-width: 20px;\n  height: 20px;\n  padding: 0 6px;\n  font-size: 12px;\n  font-weight: 700;\n  color: #ffffff;\n  background: #ef4444;\n  border-radius: 10px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  transform: scale(0);\n  transition: transform 0.3s ease;\n}\n.notif-badge.show {\n  animation: badge-bounce 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;\n}\n.notif-trigger {\n  padding: 10px 20px;\n  font-size: 14px;\n  font-weight: 600;\n  background: #3b82f6;\n  color: #ffffff;\n  border: none;\n  border-radius: 8px;\n  cursor: pointer;\n}\n@keyframes badge-bounce {\n  0% { transform: scale(0); }\n  50% { transform: scale(1.3); }\n  70% { transform: scale(0.9); }\n  100% { transform: scale(1); }\n}",
+        "js": "document.querySelectorAll('.notif-trigger').forEach(btn => {\n  btn.addEventListener('click', () => {\n    const badge = btn.parentElement.querySelector('.notif-badge');\n    badge.classList.toggle('show');\n  });\n});",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "input-validation-shake",
+        "tooltip-fade-slide"
+      ],
+      "tips": "cubic-bezier(0.68, -0.55, 0.27, 1.55)는 '오버슈트' 효과를 만들어 바운스 느낌을 준다. scale로 등장시키면 레이아웃에 영향을 주지 않아 성능이 좋다."
+    },
+    {
+      "id": "tooltip-fade-slide",
+      "name": "Tooltip Fade Slide",
+      "description": "툴팁이 fade + slide 조합으로 부드럽게 등장하고 퇴장하는 효과.",
+      "keywords": [
+        "툴팁",
+        "페이드",
+        "슬라이드",
+        "팝업",
+        "도움말",
+        "호버"
+      ],
+      "component": {
+        "html": "<div class=\"tooltip-wrap\">\n  <button class=\"tooltip-trigger\">마우스를 올려보세요</button>\n  <div class=\"tooltip\">이것은 툴팁입니다</div>\n</div>",
+        "css": ".tooltip-wrap {\n  position: relative;\n  display: inline-block;\n}\n.tooltip-trigger {\n  padding: 12px 24px;\n  font-size: 14px;\n  font-weight: 600;\n  background: #f1f5f9;\n  border: 2px solid #e2e8f0;\n  border-radius: 8px;\n  cursor: pointer;\n  color: #334155;\n}\n.tooltip {\n  position: absolute;\n  bottom: calc(100% + 10px);\n  left: 50%;\n  transform: translateX(-50%) translateY(8px);\n  padding: 8px 16px;\n  background: #1e293b;\n  color: #ffffff;\n  font-size: 13px;\n  border-radius: 6px;\n  white-space: nowrap;\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.25s ease, transform 0.25s ease;\n}\n.tooltip::after {\n  content: '';\n  position: absolute;\n  top: 100%;\n  left: 50%;\n  transform: translateX(-50%);\n  border: 5px solid transparent;\n  border-top-color: #1e293b;\n}\n.tooltip-wrap:hover .tooltip {\n  opacity: 1;\n  transform: translateX(-50%) translateY(0);\n  pointer-events: auto;\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "dropdown-scale-fade",
+        "popover-entry-exit"
+      ],
+      "tips": "pointer-events: none으로 숨긴 상태에서 클릭이 관통되도록 한다. 화살표(::after)는 border 트릭으로 만든다. 위치(top/bottom/left/right)를 동적으로 바꾸면 다방향 툴팁이 가능하다."
+    },
+    {
+      "id": "dropdown-scale-fade",
+      "name": "Dropdown Scale Fade",
+      "description": "드롭다운 메뉴가 scale과 fade 조합으로 열리고 닫히는 효과.",
+      "keywords": [
+        "드롭다운",
+        "메뉴",
+        "스케일",
+        "페이드",
+        "열기",
+        "닫기"
+      ],
+      "component": {
+        "html": "<div class=\"dropdown\">\n  <button class=\"dropdown-toggle\">메뉴 ▾</button>\n  <ul class=\"dropdown-menu\">\n    <li><a href=\"#\">프로필</a></li>\n    <li><a href=\"#\">설정</a></li>\n    <li><a href=\"#\">로그아웃</a></li>\n  </ul>\n</div>",
+        "css": ".dropdown {\n  position: relative;\n  display: inline-block;\n}\n.dropdown-toggle {\n  padding: 12px 24px;\n  font-size: 15px;\n  font-weight: 600;\n  background: #3b82f6;\n  color: #ffffff;\n  border: none;\n  border-radius: 8px;\n  cursor: pointer;\n}\n.dropdown-menu {\n  position: absolute;\n  top: calc(100% + 6px);\n  left: 0;\n  min-width: 160px;\n  padding: 6px 0;\n  margin: 0;\n  list-style: none;\n  background: #ffffff;\n  border-radius: 10px;\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);\n  transform: scale(0.95);\n  transform-origin: top left;\n  opacity: 0;\n  visibility: hidden;\n  transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s;\n}\n.dropdown.open .dropdown-menu {\n  transform: scale(1);\n  opacity: 1;\n  visibility: visible;\n}\n.dropdown-menu li a {\n  display: block;\n  padding: 10px 16px;\n  color: #334155;\n  text-decoration: none;\n  font-size: 14px;\n  transition: background 0.15s ease;\n}\n.dropdown-menu li a:hover {\n  background: #f1f5f9;\n}",
+        "js": "document.querySelectorAll('.dropdown-toggle').forEach(btn => {\n  btn.addEventListener('click', (e) => {\n    e.stopPropagation();\n    btn.parentElement.classList.toggle('open');\n  });\n});\ndocument.addEventListener('click', () => {\n  document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));\n});",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "tooltip-fade-slide",
+        "popover-entry-exit",
+        "accordion-smooth-height"
+      ],
+      "tips": "transform-origin을 트리거 위치에 맞추면 자연스러운 확대 느낌을 줄 수 있다. visibility를 함께 전환해야 닫힌 상태에서 키보드 포커스가 들어가지 않는다."
+    },
+    {
+      "id": "micro-interactions--skeleton-shimmer",
+      "name": "Skeleton Shimmer",
+      "description": "콘텐츠 로딩 중 스켈레톤 UI에 빛이 흐르는 쉬머(shimmer) 효과.",
+      "keywords": [
+        "스켈레톤",
+        "로딩",
+        "쉬머",
+        "플레이스홀더",
+        "로더",
+        "그래디언트"
+      ],
+      "component": {
+        "html": "<div class=\"skeleton-card\">\n  <div class=\"skeleton skeleton-img\"></div>\n  <div class=\"skeleton skeleton-title\"></div>\n  <div class=\"skeleton skeleton-text\"></div>\n  <div class=\"skeleton skeleton-text short\"></div>\n</div>",
+        "css": ".skeleton-card {\n  width: 300px;\n  padding: 20px;\n  background: #ffffff;\n  border-radius: 12px;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);\n}\n.skeleton {\n  background: #e2e8f0;\n  border-radius: 6px;\n  position: relative;\n  overflow: hidden;\n}\n.skeleton::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);\n  animation: shimmer 1.5s infinite;\n}\n.skeleton-img {\n  width: 100%;\n  height: 160px;\n  margin-bottom: 16px;\n  border-radius: 8px;\n}\n.skeleton-title {\n  width: 70%;\n  height: 20px;\n  margin-bottom: 12px;\n}\n.skeleton-text {\n  width: 100%;\n  height: 14px;\n  margin-bottom: 8px;\n}\n.skeleton-text.short {\n  width: 60%;\n}\n@keyframes shimmer {\n  0% { transform: translateX(-100%); }\n  100% { transform: translateX(100%); }\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "progress-bar-fill",
+        "pulse-breathing"
+      ],
+      "tips": "linear-gradient를 translateX로 이동시켜 빛이 흐르는 느낌을 만든다. overflow: hidden으로 그래디언트가 밖으로 삐져나오지 않게 한다. 실제 콘텐츠와 같은 레이아웃으로 만들면 CLS(Cumulative Layout Shift)를 줄일 수 있다."
+    },
+    {
+      "id": "progress-bar-fill",
+      "name": "Progress Bar Fill",
+      "description": "프로그레스 바가 지정된 비율까지 부드럽게 채워지는 애니메이션.",
+      "keywords": [
+        "프로그레스",
+        "진행률",
+        "바",
+        "채우기",
+        "로딩",
+        "퍼센트"
+      ],
+      "component": {
+        "html": "<div class=\"progress-wrap\">\n  <div class=\"progress-bar\">\n    <div class=\"progress-fill\" data-width=\"75\"></div>\n  </div>\n  <span class=\"progress-label\">75%</span>\n</div>",
+        "css": ".progress-wrap {\n  width: 300px;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n.progress-bar {\n  flex: 1;\n  height: 12px;\n  background: #e2e8f0;\n  border-radius: 6px;\n  overflow: hidden;\n}\n.progress-fill {\n  height: 100%;\n  width: 0;\n  background: linear-gradient(90deg, #3b82f6, #8b5cf6);\n  border-radius: 6px;\n  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);\n}\n.progress-label {\n  font-size: 14px;\n  font-weight: 700;\n  color: #3b82f6;\n  min-width: 40px;\n}",
+        "js": "const observer = new IntersectionObserver((entries) => {\n  entries.forEach(entry => {\n    if (entry.isIntersecting) {\n      const fill = entry.target;\n      const width = fill.dataset.width || 0;\n      fill.style.width = width + '%';\n      observer.unobserve(fill);\n    }\n  });\n}, { threshold: 0.5 });\ndocument.querySelectorAll('.progress-fill').forEach(el => observer.observe(el));",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "skeleton-shimmer",
+        "progress-bar-fill"
+      ],
+      "tips": "IntersectionObserver로 뷰포트에 들어올 때 애니메이션을 시작하면 사용자가 실제로 볼 수 있다. width 전환보다 scaleX를 쓰면 성능이 좋지만, border-radius가 깨질 수 있다."
+    },
+    {
+      "id": "image-hover-zoom",
+      "name": "Image Hover Zoom",
+      "description": "이미지에 호버하면 컨테이너 내에서 부드럽게 확대되는 효과.",
+      "keywords": [
+        "이미지",
+        "호버",
+        "줌",
+        "확대",
+        "갤러리",
+        "오버플로"
+      ],
+      "component": {
+        "html": "<div class=\"zoom-container\">\n  <img class=\"zoom-img\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23g)' width='400' height='300'/%3E%3Ctext x='200' y='160' font-size='24' fill='white' text-anchor='middle' font-family='sans-serif'%3EHover to Zoom%3C/text%3E%3C/svg%3E\" alt=\"샘플 이미지\">\n</div>",
+        "css": ".zoom-container {\n  width: 300px;\n  height: 220px;\n  border-radius: 12px;\n  overflow: hidden;\n  cursor: pointer;\n}\n.zoom-img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  transition: transform 0.5s ease;\n}\n.zoom-container:hover .zoom-img {\n  transform: scale(1.15);\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "card-hover-lift",
+        "card-3d-tilt"
+      ],
+      "tips": "부모 요소에 overflow: hidden을 주면 확대된 이미지가 밖으로 삐져나오지 않는다. object-fit: cover로 비율을 유지한다. transition 시간을 0.4~0.6s로 설정하면 우아한 느낌을 준다."
+    },
+    {
+      "id": "link-underline-slide",
+      "name": "Link Underline Slide",
+      "description": "링크에 호버하면 밑줄이 왼쪽에서 오른쪽으로 슬라이드하며 나타나는 효과.",
+      "keywords": [
+        "링크",
+        "밑줄",
+        "언더라인",
+        "슬라이드",
+        "호버",
+        "네비게이션"
+      ],
+      "component": {
+        "html": "<nav class=\"slide-nav\">\n  <a href=\"#\" class=\"slide-link\">Home</a>\n  <a href=\"#\" class=\"slide-link\">About</a>\n  <a href=\"#\" class=\"slide-link\">Contact</a>\n</nav>",
+        "css": ".slide-nav {\n  display: flex;\n  gap: 24px;\n}\n.slide-link {\n  position: relative;\n  text-decoration: none;\n  color: #334155;\n  font-size: 16px;\n  font-weight: 600;\n  padding-bottom: 4px;\n}\n.slide-link::after {\n  content: '';\n  position: absolute;\n  bottom: 0;\n  left: 0;\n  width: 100%;\n  height: 2px;\n  background: #3b82f6;\n  transform: scaleX(0);\n  transform-origin: left;\n  transition: transform 0.3s ease;\n}\n.slide-link:hover::after {\n  transform: scaleX(1);\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "button-hover-fill",
+        "button-border-draw"
+      ],
+      "tips": "transform-origin: left면 왼→오, right면 오→왼으로 나타난다. hover-off 시 반대쪽으로 사라지게 하려면 :not(:hover)에서 transform-origin을 right로 바꾸면 된다."
+    },
+    {
+      "id": "accordion-smooth-height",
+      "name": "Accordion Smooth Height",
+      "description": "아코디언 패널이 grid-template-rows를 활용하여 부드럽게 높이 애니메이션되는 효과.",
+      "keywords": [
+        "아코디언",
+        "높이",
+        "펼치기",
+        "접기",
+        "grid",
+        "grid-template-rows"
+      ],
+      "component": {
+        "html": "<div class=\"accordion\">\n  <div class=\"accordion-item\">\n    <button class=\"accordion-header\">섹션 1 — 클릭하여 펼치기</button>\n    <div class=\"accordion-body\">\n      <div class=\"accordion-content\">\n        <p>이 패널은 grid-template-rows 트랜지션으로 부드럽게 열리고 닫힙니다. auto 높이를 애니메이션할 수 있는 현대적 기법입니다.</p>\n      </div>\n    </div>\n  </div>\n  <div class=\"accordion-item\">\n    <button class=\"accordion-header\">섹션 2 — 클릭하여 펼치기</button>\n    <div class=\"accordion-body\">\n      <div class=\"accordion-content\">\n        <p>두 번째 패널 내용입니다. 높이가 auto여도 부드럽게 전환됩니다.</p>\n      </div>\n    </div>\n  </div>\n</div>",
+        "css": ".accordion {\n  width: 340px;\n}\n.accordion-item {\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  margin-bottom: 8px;\n  overflow: hidden;\n}\n.accordion-header {\n  width: 100%;\n  padding: 14px 16px;\n  font-size: 15px;\n  font-weight: 600;\n  color: #1e293b;\n  background: #f8fafc;\n  border: none;\n  text-align: left;\n  cursor: pointer;\n  transition: background 0.2s ease;\n}\n.accordion-header:hover {\n  background: #f1f5f9;\n}\n.accordion-body {\n  display: grid;\n  grid-template-rows: 0fr;\n  transition: grid-template-rows 0.35s ease;\n}\n.accordion-item.open .accordion-body {\n  grid-template-rows: 1fr;\n}\n.accordion-content {\n  overflow: hidden;\n}\n.accordion-content p {\n  padding: 0 16px 14px;\n  margin: 0;\n  font-size: 14px;\n  color: #64748b;\n  line-height: 1.6;\n}",
+        "js": "document.querySelectorAll('.accordion-header').forEach(btn => {\n  btn.addEventListener('click', () => {\n    const item = btn.parentElement;\n    item.classList.toggle('open');\n  });\n});",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "dropdown-scale-fade",
+        "popover-entry-exit"
+      ],
+      "tips": "grid-template-rows: 0fr → 1fr 전환은 height: auto를 애니메이션하는 가장 깔끔한 방법이다. 자식에 overflow: hidden이 필수다. Chrome 111+, Safari 17+에서 지원된다."
+    },
+    {
+      "id": "popover-entry-exit",
+      "name": "Popover Entry Exit",
+      "description": "@starting-style과 transition-behavior: allow-discrete를 사용한 네이티브 Popover API 진입/퇴장 애니메이션.",
+      "keywords": [
+        "팝오버",
+        "진입",
+        "퇴장",
+        "@starting-style",
+        "allow-discrete",
+        "popover"
+      ],
+      "component": {
+        "html": "<button popovertarget=\"my-popover\" class=\"popover-trigger\">팝오버 열기</button>\n<div id=\"my-popover\" popover class=\"popover-box\">\n  <p>이것은 네이티브 Popover API로 만든 팝오버입니다.</p>\n  <p>@starting-style로 진입/퇴장 애니메이션이 적용됩니다.</p>\n</div>",
+        "css": ".popover-trigger {\n  padding: 12px 28px;\n  font-size: 15px;\n  font-weight: 600;\n  background: #8b5cf6;\n  color: #ffffff;\n  border: none;\n  border-radius: 8px;\n  cursor: pointer;\n}\n.popover-box {\n  padding: 24px;\n  border: none;\n  border-radius: 16px;\n  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);\n  max-width: 320px;\n  font-size: 14px;\n  color: #334155;\n  line-height: 1.6;\n  opacity: 1;\n  transform: translateY(0) scale(1);\n  transition:\n    opacity 0.3s ease,\n    transform 0.3s ease,\n    overlay 0.3s allow-discrete,\n    display 0.3s allow-discrete;\n}\n.popover-box:not(:popover-open) {\n  opacity: 0;\n  transform: translateY(-10px) scale(0.95);\n}\n@starting-style {\n  .popover-box:popover-open {\n    opacity: 0;\n    transform: translateY(10px) scale(0.95);\n  }\n}\n.popover-box::backdrop {\n  background: rgba(0, 0, 0, 0.3);\n  opacity: 1;\n  transition: opacity 0.3s ease, display 0.3s allow-discrete, overlay 0.3s allow-discrete;\n}\n.popover-box:not(:popover-open)::backdrop {\n  opacity: 0;\n}\n@starting-style {\n  .popover-box:popover-open::backdrop {\n    opacity: 0;\n  }\n}\n.popover-box p {\n  margin: 0 0 8px;\n}\n.popover-box p:last-child {\n  margin: 0;\n}",
+        "js": "",
+        "editableProperties": [
+          "css"
+        ]
+      },
+      "relatedProperties": [
+        "tooltip-fade-slide",
+        "dropdown-scale-fade"
+      ],
+      "tips": "@starting-style은 요소가 처음 렌더링될 때의 초기 스타일을 정의한다. transition-behavior: allow-discrete는 display, overlay 같은 이산 속성도 전환할 수 있게 한다. Chrome 117+, Safari 17.4+에서 지원된다."
+    }
+  ]
+}

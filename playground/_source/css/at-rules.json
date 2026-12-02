@@ -1,0 +1,714 @@
+{
+  "category": "at-rules",
+  "categoryName": "At-규칙",
+  "description": "",
+  "properties": [
+    {
+      "id": "media",
+      "name": "@media",
+      "type": "at-rule",
+      "description": "미디어 쿼리 조건에 따라 스타일을 적용하는 조건부 at-rule. 화면 크기, 색상 지원, 사용자 선호도 등을 감지할 수 있다.",
+      "syntax": "@media <media-query> { <rules> }",
+      "values": [
+        {
+          "value": "screen",
+          "description": "화면 출력 장치"
+        },
+        {
+          "value": "print",
+          "description": "인쇄 미디어"
+        },
+        {
+          "value": "all",
+          "description": "모든 미디어 타입"
+        },
+        {
+          "value": "(max-width: <length>)",
+          "description": "최대 너비 조건"
+        },
+        {
+          "value": "(min-width: <length>)",
+          "description": "최소 너비 조건"
+        },
+        {
+          "value": "(prefers-color-scheme: dark)",
+          "description": "다크 모드 선호"
+        },
+        {
+          "value": "(prefers-reduced-motion: reduce)",
+          "description": "모션 줄이기 선호"
+        },
+        {
+          "value": "(hover: hover)",
+          "description": "호버 가능한 기기"
+        }
+      ],
+      "keywords": [
+        "미디어쿼리",
+        "반응형",
+        "화면크기",
+        "다크모드",
+        "모션",
+        "프린트"
+      ],
+      "component": {
+        "html": "<div class=\"responsive-box\">화면 크기에 따라 색이 변합니다</div>",
+        "css": ".responsive-box { padding: 20px; background: #3b82f6; color: white; border-radius: 8px; font-weight: bold; text-align: center; }\n@media (max-width: 768px) { .responsive-box { background: #ef4444; } }\n@media (max-width: 480px) { .responsive-box { background: #22c55e; font-size: 14px; } }\n@media (prefers-color-scheme: dark) { .responsive-box { background: #1e293b; } }",
+        "editableProperties": [
+          "background",
+          "font-size"
+        ]
+      },
+      "relatedProperties": [
+        "@container",
+        "@supports"
+      ],
+      "tips": "모바일 퍼스트 접근법에서는 min-width를 사용한다. prefers-reduced-motion으로 애니메이션을 비활성화하는 것은 접근성의 필수 사항이다."
+    },
+    {
+      "id": "container",
+      "name": "@container",
+      "type": "at-rule",
+      "description": "부모 컨테이너의 크기에 따라 스타일을 적용하는 컨테이너 쿼리. 뷰포트가 아닌 컴포넌트 단위의 반응형 디자인을 가능하게 한다.",
+      "syntax": "@container <name>? (<condition>) { <rules> }",
+      "values": [
+        {
+          "value": "(min-width: <length>)",
+          "description": "컨테이너 최소 너비"
+        },
+        {
+          "value": "(max-width: <length>)",
+          "description": "컨테이너 최대 너비"
+        },
+        {
+          "value": "(min-inline-size: <length>)",
+          "description": "논리적 인라인 최소 크기"
+        },
+        {
+          "value": "style(<declaration>)",
+          "description": "스타일 쿼리 (실험적)"
+        }
+      ],
+      "keywords": [
+        "컨테이너쿼리",
+        "컴포넌트반응형",
+        "부모크기"
+      ],
+      "component": {
+        "html": "<div class=\"card-container\">\n  <div class=\"cq-card\">\n    <h3>카드 제목</h3>\n    <p>컨테이너 크기에 따라 레이아웃이 변합니다.</p>\n  </div>\n</div>",
+        "css": ".card-container { container-type: inline-size; container-name: card; padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; }\n.cq-card h3 { margin: 0 0 8px; }\n.cq-card p { margin: 0; color: #6b7280; }\n@container card (min-width: 400px) { .cq-card { display: flex; gap: 16px; align-items: center; } .cq-card h3 { margin: 0; } }",
+        "editableProperties": [
+          "display",
+          "gap"
+        ]
+      },
+      "relatedProperties": [
+        "@media",
+        "container-type",
+        "container-name"
+      ],
+      "tips": "container-type: inline-size를 부모 요소에 설정해야 @container 쿼리가 동작한다. 미디어 쿼리와 달리 컴포넌트를 어디에 배치하든 적응형으로 동작한다."
+    },
+    {
+      "id": "supports",
+      "name": "@supports",
+      "type": "at-rule",
+      "description": "브라우저가 특정 CSS 기능을 지원하는지 확인하고 조건부로 스타일을 적용한다.",
+      "syntax": "@supports (<declaration>) { <rules> }",
+      "values": [
+        {
+          "value": "(<property>: <value>)",
+          "description": "속성:값 지원 여부"
+        },
+        {
+          "value": "selector(<selector>)",
+          "description": "선택자 지원 여부"
+        },
+        {
+          "value": "not (<condition>)",
+          "description": "지원하지 않을 때"
+        },
+        {
+          "value": "(<condition>) and (<condition>)",
+          "description": "모든 조건 충족"
+        },
+        {
+          "value": "(<condition>) or (<condition>)",
+          "description": "하나라도 충족"
+        }
+      ],
+      "keywords": [
+        "서포츠",
+        "기능감지",
+        "호환성",
+        "폴백"
+      ],
+      "component": {
+        "html": "<div class=\"supports-demo\">기능 감지 데모</div>",
+        "css": ".supports-demo { padding: 20px; background: #f3f4f6; border-radius: 8px; font-weight: bold; }\n@supports (backdrop-filter: blur(10px)) { .supports-demo { background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); } }\n@supports not (backdrop-filter: blur(10px)) { .supports-demo { background: rgba(243,244,246,0.95); } }",
+        "editableProperties": [
+          "backdrop-filter",
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        "@media"
+      ],
+      "tips": "새로운 CSS 기능을 점진적으로 도입할 때 필수. @supports selector(:has(*))로 선택자 지원 여부도 확인할 수 있다."
+    },
+    {
+      "id": "layer",
+      "name": "@layer",
+      "type": "at-rule",
+      "description": "캐스케이드 레이어를 정의하여 CSS 우선순위를 명시적으로 관리한다. 레이어 순서가 명시도보다 우선한다.",
+      "syntax": "@layer <name> { <rules> } 또는 @layer <name1>, <name2>;",
+      "values": [
+        {
+          "value": "<name>",
+          "description": "레이어 이름"
+        },
+        {
+          "value": "<name1>, <name2>",
+          "description": "레이어 순서 선언"
+        }
+      ],
+      "keywords": [
+        "레이어",
+        "캐스케이드",
+        "우선순위",
+        "계층"
+      ],
+      "component": {
+        "html": "<button class=\"layer-btn\">레이어 우선순위 데모</button>",
+        "css": "@layer base, components, utilities;\n\n@layer base { .layer-btn { padding: 12px 24px; background: #6b7280; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; } }\n@layer components { .layer-btn { background: #3b82f6; } }\n@layer utilities { .layer-btn { border-radius: 9999px; } }",
+        "editableProperties": [
+          "background",
+          "border-radius"
+        ]
+      },
+      "relatedProperties": [
+        "@import"
+      ],
+      "tips": "나중에 선언된 레이어가 더 높은 우선순위를 가진다. 레이어에 속하지 않은 스타일은 모든 레이어보다 우선한다. CSS 라이브러리 충돌을 해결하는 데 매우 유용하다."
+    },
+    {
+      "id": "import",
+      "name": "@import",
+      "type": "at-rule",
+      "description": "외부 CSS 파일을 현재 스타일시트에 포함한다.",
+      "syntax": "@import url(<path>) [layer(<name>)] [<media-query>];",
+      "values": [
+        {
+          "value": "url(<path>)",
+          "description": "외부 CSS 파일 경로"
+        },
+        {
+          "value": "<string>",
+          "description": "따옴표로 감싼 파일 경로"
+        },
+        {
+          "value": "layer(<name>)",
+          "description": "레이어에 할당 (선택)"
+        },
+        {
+          "value": "<media-query>",
+          "description": "미디어 쿼리 조건 (선택)"
+        }
+      ],
+      "keywords": [
+        "임포트",
+        "가져오기",
+        "외부파일",
+        "스타일시트포함"
+      ],
+      "component": {
+        "html": "<p class=\"import-demo\">@import 데모 (개념 시연)</p>",
+        "css": "/* @import url('reset.css') layer(base); */\n/* @import url('components.css') layer(components); */\n/* @import url('print.css') print; */\n\n.import-demo { padding: 16px; background: #fef3c7; border-radius: 8px; border-left: 4px solid #f59e0b; color: #92400e; }",
+        "editableProperties": [
+          "background",
+          "border-left"
+        ]
+      },
+      "relatedProperties": [
+        "@layer",
+        "@media"
+      ],
+      "tips": "@import는 다른 모든 규칙(@charset, @layer 선언 제외)보다 먼저 와야 한다. 성능 면에서 <link> 태그가 더 나으므로, 빌드 도구를 사용한다면 번들링이 권장된다."
+    },
+    {
+      "id": "font-face",
+      "name": "@font-face",
+      "type": "at-rule",
+      "description": "커스텀 폰트를 정의한다. 외부 폰트 파일을 로드하여 사용할 수 있게 한다.",
+      "syntax": "@font-face { font-family: <name>; src: url(<path>); }",
+      "values": [
+        {
+          "value": "font-family",
+          "description": "폰트 이름 지정"
+        },
+        {
+          "value": "src",
+          "description": "폰트 파일 경로 및 형식"
+        },
+        {
+          "value": "font-weight",
+          "description": "해당 폰트의 굵기 범위"
+        },
+        {
+          "value": "font-style",
+          "description": "해당 폰트의 스타일 (normal, italic)"
+        },
+        {
+          "value": "font-display",
+          "description": "폰트 로딩 동작 (swap, fallback 등)"
+        },
+        {
+          "value": "unicode-range",
+          "description": "사용할 유니코드 범위"
+        }
+      ],
+      "keywords": [
+        "폰트",
+        "글꼴",
+        "웹폰트",
+        "커스텀폰트",
+        "폰트페이스"
+      ],
+      "component": {
+        "html": "<p class=\"ff-demo\">커스텀 폰트 데모</p>",
+        "css": "/* @font-face {\n  font-family: 'MyFont';\n  src: url('/fonts/myfont.woff2') format('woff2'),\n       url('/fonts/myfont.woff') format('woff');\n  font-weight: 400;\n  font-style: normal;\n  font-display: swap;\n} */\n\n.ff-demo { font-family: Georgia, serif; font-size: 24px; padding: 16px; background: #f3f4f6; border-radius: 8px; }",
+        "editableProperties": [
+          "font-family",
+          "font-size"
+        ]
+      },
+      "relatedProperties": [
+        "font-family",
+        "font-display"
+      ],
+      "tips": "font-display: swap은 폰트 로딩 중 대체 폰트를 보여줘 FOIT(Flash of Invisible Text)를 방지한다. woff2 형식이 가장 압축률이 좋다."
+    },
+    {
+      "id": "at-rules--keyframes",
+      "name": "@keyframes",
+      "type": "at-rule",
+      "description": "애니메이션의 중간 단계를 정의한다. from/to 또는 퍼센트로 각 단계의 스타일을 지정한다.",
+      "syntax": "@keyframes <name> { from { } to { } }",
+      "values": [
+        {
+          "value": "from",
+          "description": "0%와 동일. 시작 상태"
+        },
+        {
+          "value": "to",
+          "description": "100%와 동일. 끝 상태"
+        },
+        {
+          "value": "<percentage>",
+          "description": "0%~100% 사이 중간 상태"
+        }
+      ],
+      "keywords": [
+        "키프레임",
+        "프레임",
+        "애니메이션정의",
+        "단계"
+      ],
+      "component": {
+        "html": "<div class=\"kf-box\">Bounce</div>",
+        "css": ".kf-box { display: inline-block; padding: 16px 32px; background: #8b5cf6; color: white; border-radius: 8px; font-weight: bold; animation: bounce 1s ease infinite; }\n@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }",
+        "editableProperties": [
+          "transform"
+        ]
+      },
+      "relatedProperties": [
+        "animation",
+        "animation-name"
+      ],
+      "tips": "키프레임 안에서 !important는 무시된다. 브라우저는 지정되지 않은 속성 값을 자동으로 보간한다."
+    },
+    {
+      "id": "property",
+      "name": "@property",
+      "type": "at-rule",
+      "description": "CSS 커스텀 속성(변수)의 타입, 상속 여부, 초기값을 명시적으로 정의한다. 변수의 애니메이션을 가능하게 한다.",
+      "syntax": "@property --<name> { syntax: '<type>'; inherits: <bool>; initial-value: <value>; }",
+      "values": [
+        {
+          "value": "syntax",
+          "description": "속성의 타입 (예: '<color>', '<length>', '<number>')"
+        },
+        {
+          "value": "inherits",
+          "description": "상속 여부 (true 또는 false)"
+        },
+        {
+          "value": "initial-value",
+          "description": "기본값"
+        }
+      ],
+      "keywords": [
+        "커스텀속성",
+        "변수정의",
+        "타입지정",
+        "애니메이션변수"
+      ],
+      "component": {
+        "html": "<div class=\"prop-demo\">그라디언트 애니메이션</div>",
+        "css": "@property --gradient-angle {\n  syntax: '<angle>';\n  inherits: false;\n  initial-value: 0deg;\n}\n\n.prop-demo { padding: 20px 32px; color: white; font-weight: bold; border-radius: 12px; background: linear-gradient(var(--gradient-angle), #3b82f6, #8b5cf6, #ec4899); animation: spin-gradient 3s linear infinite; }\n@keyframes spin-gradient { to { --gradient-angle: 360deg; } }",
+        "editableProperties": [
+          "--gradient-angle",
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        "var()",
+        ":root"
+      ],
+      "tips": "@property로 정의한 변수는 transition과 animation이 가능하다. 일반 커스텀 속성은 보간이 불가능하지만, @property로 타입을 지정하면 브라우저가 값을 보간할 수 있다."
+    },
+    {
+      "id": "scope",
+      "name": "@scope",
+      "type": "at-rule",
+      "description": "스타일의 적용 범위(스코프)를 명시적으로 제한한다. 시작 경계와 끝 경계를 지정하여 특정 DOM 영역에만 스타일을 적용할 수 있다.",
+      "syntax": "@scope (<start>) [to (<end>)] { <rules> }",
+      "values": [
+        {
+          "value": "(<start>)",
+          "description": "스코프 시작 선택자"
+        },
+        {
+          "value": "to (<end>)",
+          "description": "스코프 끝 선택자 (선택적)"
+        },
+        {
+          "value": ":scope",
+          "description": "스코프 루트 요소 자체 참조"
+        }
+      ],
+      "keywords": [
+        "스코프",
+        "범위제한",
+        "스타일격리",
+        "컴포넌트스코프"
+      ],
+      "component": {
+        "html": "<div class=\"card-scope\">\n  <h3>카드 제목</h3>\n  <div class=\"content\">\n    <p>카드 본문</p>\n    <div class=\"nested\">\n      <p>중첩 내용 (스코프 밖)</p>\n    </div>\n  </div>\n</div>",
+        "css": "@scope (.card-scope) to (.nested) {\n  :scope { padding: 16px; border: 2px solid #3b82f6; border-radius: 12px; }\n  h3 { color: #1e40af; margin: 0 0 8px; }\n  p { color: #3b82f6; margin: 0; }\n}\n.nested p { color: #6b7280; }",
+        "editableProperties": [
+          "border",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "@layer",
+        "@container"
+      ],
+      "tips": "@scope는 BEM이나 CSS Modules 없이 스타일 충돌을 방지할 수 있다. to 경계를 사용하면 중첩된 컴포넌트의 스타일 침투를 막을 수 있다."
+    },
+    {
+      "id": "at-rules--starting-style",
+      "name": "@starting-style",
+      "type": "at-rule",
+      "description": "요소가 처음 렌더링되거나 display: none에서 전환될 때의 시작 스타일을 정의한다. 진입 애니메이션을 가능하게 한다.",
+      "syntax": "@starting-style { <selector> { <declarations> } }",
+      "values": [
+        {
+          "value": "블록 내 CSS 선언",
+          "description": "전환 시작 시 적용할 속성 값"
+        }
+      ],
+      "keywords": [
+        "시작스타일",
+        "진입전환",
+        "디스플레이전환",
+        "팝오버애니메이션"
+      ],
+      "component": {
+        "html": "<button popovertarget=\"ss-pop\" class=\"ss-btn\">팝오버 열기</button>\n<div id=\"ss-pop\" popover class=\"ss-popover\">부드럽게 나타나는 팝오버</div>",
+        "css": ".ss-btn { padding: 10px 20px; background: #8b5cf6; color: white; border: none; border-radius: 8px; cursor: pointer; }\n.ss-popover { padding: 20px; background: white; border: 2px solid #8b5cf6; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); opacity: 1; transform: translateY(0); transition: opacity 0.3s, transform 0.3s, display 0.3s allow-discrete; }\n@starting-style { .ss-popover:popover-open { opacity: 0; transform: translateY(-10px); } }",
+        "editableProperties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "relatedProperties": [
+        "transition-behavior",
+        "transition",
+        ":popover-open",
+        ":modal"
+      ],
+      "tips": "display: none에서 전환 시 transition-behavior: allow-discrete와 함께 사용해야 한다. dialog와 popover의 진입 애니메이션에 필수적이다."
+    },
+    {
+      "id": "view-transition",
+      "name": "@view-transition",
+      "type": "at-rule",
+      "description": "문서를 View Transition API에 옵트인시킨다. 동일 문서 또는 크로스 문서 네비게이션 시 페이지 전환 애니메이션을 활성화한다.",
+      "syntax": "@view-transition { navigation: auto; }",
+      "values": [
+        {
+          "value": "navigation: auto",
+          "description": "크로스 문서 뷰 전환 활성화"
+        },
+        {
+          "value": "navigation: none",
+          "description": "뷰 전환 비활성화"
+        }
+      ],
+      "keywords": [
+        "뷰전환",
+        "페이지전환",
+        "네비게이션",
+        "SPA전환"
+      ],
+      "component": {
+        "html": "<div class=\"vt-page\">페이지 전환 효과</div>",
+        "css": "/* @view-transition { navigation: auto; } */\n\n::view-transition-old(root) { animation: slideOut 0.3s ease-in; }\n::view-transition-new(root) { animation: slideIn 0.3s ease-out; }\n@keyframes slideOut { to { transform: translateX(-100%); opacity: 0; } }\n@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } }\n.vt-page { padding: 20px; background: #eff6ff; border-radius: 8px; font-weight: bold; }",
+        "editableProperties": [
+          "animation"
+        ]
+      },
+      "relatedProperties": [
+        "::view-transition-old",
+        "::view-transition-new",
+        "::view-transition-group"
+      ],
+      "tips": "MPA(Multi-Page App)에서 @view-transition { navigation: auto; }를 추가하면 JavaScript 없이 페이지 전환 애니메이션이 가능하다."
+    },
+    {
+      "id": "counter-style",
+      "name": "@counter-style",
+      "type": "at-rule",
+      "description": "사용자 정의 카운터(목록 번호매기기) 스타일을 만든다.",
+      "syntax": "@counter-style <name> { system: <type>; symbols: <symbols>; }",
+      "values": [
+        {
+          "value": "system",
+          "description": "카운터 알고리즘 (cyclic, numeric, alphabetic 등)"
+        },
+        {
+          "value": "symbols",
+          "description": "카운터에 사용할 기호"
+        },
+        {
+          "value": "suffix",
+          "description": "카운터 뒤에 붙일 문자열"
+        },
+        {
+          "value": "prefix",
+          "description": "카운터 앞에 붙일 문자열"
+        },
+        {
+          "value": "range",
+          "description": "카운터 적용 범위"
+        }
+      ],
+      "keywords": [
+        "카운터",
+        "목록스타일",
+        "번호매기기",
+        "커스텀번호"
+      ],
+      "component": {
+        "html": "<ol class=\"custom-counter\">\n  <li>첫 번째</li>\n  <li>두 번째</li>\n  <li>세 번째</li>\n  <li>네 번째</li>\n</ol>",
+        "css": "@counter-style emoji-counter {\n  system: cyclic;\n  symbols: '🔴' '🟡' '🟢' '🔵';\n  suffix: ' ';\n}\n\n.custom-counter { list-style-type: emoji-counter; padding-left: 40px; }\n.custom-counter li { padding: 6px 0; font-size: 16px; }",
+        "editableProperties": [
+          "list-style-type"
+        ]
+      },
+      "relatedProperties": [
+        "list-style-type",
+        "::marker"
+      ],
+      "tips": "system: cyclic은 심볼을 순환 반복한다. system: fixed는 한 번만 사용하고 이후에는 폴백으로 전환된다."
+    },
+    {
+      "id": "page",
+      "name": "@page",
+      "type": "at-rule",
+      "description": "인쇄 시 페이지의 레이아웃을 설정한다. 마진, 크기, 방향 등을 지정할 수 있다.",
+      "syntax": "@page [<name>] [:<pseudo>] { <declarations> }",
+      "values": [
+        {
+          "value": "size",
+          "description": "페이지 크기 (A4, letter 또는 커스텀 크기)"
+        },
+        {
+          "value": "margin",
+          "description": "페이지 여백"
+        },
+        {
+          "value": ":first",
+          "description": "첫 번째 페이지"
+        },
+        {
+          "value": ":left",
+          "description": "왼쪽(짝수) 페이지"
+        },
+        {
+          "value": ":right",
+          "description": "오른쪽(홀수) 페이지"
+        },
+        {
+          "value": ":blank",
+          "description": "빈 페이지"
+        }
+      ],
+      "keywords": [
+        "페이지",
+        "인쇄",
+        "프린트",
+        "용지설정"
+      ],
+      "component": {
+        "html": "<div class=\"print-preview\">인쇄 미리보기 (Ctrl+P로 확인)</div>",
+        "css": "@page { size: A4; margin: 2cm; }\n@page :first { margin-top: 4cm; }\n\n.print-preview { padding: 20px; background: white; border: 2px dashed #d1d5db; border-radius: 8px; text-align: center; color: #6b7280; }\n@media print { .print-preview { border: none; } }",
+        "editableProperties": [
+          "margin",
+          "size"
+        ]
+      },
+      "relatedProperties": [
+        "@media print"
+      ],
+      "tips": "@page는 인쇄 전용이다. @media print와 함께 사용하여 인쇄 친화적 레이아웃을 만들자. break-before, break-after로 페이지 나누기를 제어할 수 있다."
+    },
+    {
+      "id": "color-profile",
+      "name": "@color-profile",
+      "type": "at-rule",
+      "description": "ICC 색상 프로파일을 정의하여 color() 함수에서 사용할 수 있게 한다. 넓은 색 영역(wide gamut)을 지원한다.",
+      "syntax": "@color-profile --<name> { src: url(<icc-file>); }",
+      "values": [
+        {
+          "value": "src",
+          "description": "ICC 프로파일 파일 경로"
+        },
+        {
+          "value": "rendering-intent",
+          "description": "색상 렌더링 방식 (relative-colorimetric, perceptual 등)"
+        }
+      ],
+      "keywords": [
+        "색상프로파일",
+        "ICC",
+        "와이드가뭇",
+        "색공간"
+      ],
+      "component": {
+        "html": "<div class=\"cp-demo\">Wide Gamut Color</div>",
+        "css": "/* @color-profile --display-p3 {\n  src: url('https://example.com/Display-P3.icc');\n} */\n\n.cp-demo { padding: 20px; background: color(display-p3 0.2 0.5 1); color: white; border-radius: 8px; font-weight: bold; }",
+        "editableProperties": [
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        "color()"
+      ],
+      "tips": "ICC 프로파일을 직접 로드하는 대신 CSS의 내장 색 공간(display-p3, srgb, rec2020 등)과 color() 함수를 사용하는 것이 더 실용적이다."
+    },
+    {
+      "id": "font-palette-values",
+      "name": "@font-palette-values",
+      "type": "at-rule",
+      "description": "컬러 폰트의 색상 팔레트를 커스터마이즈한다. 폰트에 내장된 색상을 오버라이드할 수 있다.",
+      "syntax": "@font-palette-values --<name> { font-family: <family>; override-colors: <index> <color>; }",
+      "values": [
+        {
+          "value": "font-family",
+          "description": "대상 폰트 패밀리"
+        },
+        {
+          "value": "base-palette",
+          "description": "기본 팔레트 인덱스 (0부터 시작)"
+        },
+        {
+          "value": "override-colors",
+          "description": "특정 색상 인덱스를 대체할 색상"
+        }
+      ],
+      "keywords": [
+        "폰트팔레트",
+        "컬러폰트",
+        "이모지색상",
+        "폰트색상"
+      ],
+      "component": {
+        "html": "<p class=\"fpv-demo\">🎨 컬러 폰트 팔레트</p>",
+        "css": "/* @font-palette-values --custom-palette {\n  font-family: 'Noto Color Emoji';\n  base-palette: 0;\n  override-colors: 0 #ff6b6b, 1 #4ecdc4;\n} */\n\n.fpv-demo { font-size: 24px; padding: 16px; background: #f3f4f6; border-radius: 8px; /* font-palette: --custom-palette; */ }",
+        "editableProperties": [
+          "font-palette"
+        ]
+      },
+      "relatedProperties": [
+        "@font-face",
+        "font-palette"
+      ],
+      "tips": "주로 컬러 이모지 폰트나 OpenType-SVG 폰트에서 사용된다. base-palette로 기본 팔레트를 선택하고 override-colors로 개별 색상을 변경할 수 있다."
+    },
+    {
+      "id": "charset",
+      "name": "@charset",
+      "type": "at-rule",
+      "description": "스타일시트에서 사용하는 문자 인코딩을 선언한다. 파일의 맨 첫 줄에 위치해야 한다.",
+      "syntax": "@charset \"<encoding>\";",
+      "values": [
+        {
+          "value": "\"UTF-8\"",
+          "description": "UTF-8 인코딩 (가장 일반적)"
+        }
+      ],
+      "keywords": [
+        "문자셋",
+        "인코딩",
+        "캐릭터셋",
+        "UTF8"
+      ],
+      "component": {
+        "html": "<p class=\"charset-demo\">@charset는 CSS 파일 최상단에 위치합니다.</p>",
+        "css": "/* @charset \"UTF-8\"; - 파일 맨 위에 위치해야 함 */\n\n.charset-demo { padding: 16px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 4px; color: #92400e; }",
+        "editableProperties": [
+          "background",
+          "border-left"
+        ]
+      },
+      "relatedProperties": [],
+      "tips": "대부분의 경우 HTML의 <meta charset=\"UTF-8\">과 파일 자체의 인코딩으로 충분하므로 @charset을 명시할 필요가 거의 없다. 사용한다면 반드시 파일의 첫 번째 문자여야 한다."
+    },
+    {
+      "id": "namespace",
+      "name": "@namespace",
+      "type": "at-rule",
+      "description": "CSS에서 사용할 XML 네임스페이스를 정의한다. SVG나 MathML 요소에 선택적으로 스타일을 적용할 때 사용된다.",
+      "syntax": "@namespace [<prefix>] url(<namespace-uri>);",
+      "values": [
+        {
+          "value": "url(<uri>)",
+          "description": "기본 네임스페이스 URI"
+        },
+        {
+          "value": "<prefix> url(<uri>)",
+          "description": "접두사가 있는 네임스페이스"
+        }
+      ],
+      "keywords": [
+        "네임스페이스",
+        "XML",
+        "SVG",
+        "네임스페이스분리"
+      ],
+      "component": {
+        "html": "<svg class=\"ns-demo\" width=\"100\" height=\"100\">\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n</svg>",
+        "css": "/* @namespace svg url(http://www.w3.org/2000/svg); */\n\n.ns-demo circle { fill: #3b82f6; stroke: #1d4ed8; stroke-width: 3; }\n.ns-demo circle:hover { fill: #60a5fa; }",
+        "editableProperties": [
+          "fill",
+          "stroke"
+        ]
+      },
+      "relatedProperties": [],
+      "tips": "HTML5 문서에서는 대부분 @namespace가 필요 없다. SVG와 HTML이 섞인 복잡한 문서에서 네임스페이스 충돌을 방지할 때만 사용한다."
+    }
+  ]
+}

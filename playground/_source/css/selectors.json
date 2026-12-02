@@ -1,0 +1,1680 @@
+{
+  "category": "selectors",
+  "categoryName": "선택자",
+  "description": "",
+  "properties": [
+    {
+      "id": "hover",
+      "name": ":hover",
+      "type": "pseudo-class",
+      "description": "마우스 포인터가 요소 위에 있을 때 적용되는 의사 클래스.",
+      "syntax": "selector:hover { }",
+      "values": [],
+      "keywords": [
+        "호버",
+        "마우스오버",
+        "마우스",
+        "올리기"
+      ],
+      "component": {
+        "html": "<button class=\"btn\">Hover me!</button>",
+        "css": ".btn { padding: 12px 24px; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 16px; }\n.btn:hover { background: #1d4ed8; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59,130,246,0.4); }",
+        "editableProperties": [
+          "background",
+          "transform",
+          "box-shadow"
+        ]
+      },
+      "relatedProperties": [
+        ":focus",
+        ":active",
+        ":focus-visible"
+      ],
+      "tips": "모바일에는 :hover가 불안정함. 터치 디바이스 고려 시 :active와 함께 사용. @media (hover: hover)로 호버 가능한 기기를 감지할 수 있다."
+    },
+    {
+      "id": "focus",
+      "name": ":focus",
+      "type": "pseudo-class",
+      "description": "요소가 포커스를 받았을 때 적용된다. 키보드, 마우스 등 모든 입력에 반응한다.",
+      "syntax": "selector:focus { }",
+      "values": [],
+      "keywords": [
+        "포커스",
+        "초점",
+        "탭",
+        "키보드"
+      ],
+      "component": {
+        "html": "<input class=\"input\" placeholder=\"클릭하거나 Tab 키를 누르세요\" />",
+        "css": ".input { padding: 12px 16px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 16px; width: 280px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }\n.input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }",
+        "editableProperties": [
+          "border-color",
+          "box-shadow"
+        ]
+      },
+      "relatedProperties": [
+        ":focus-visible",
+        ":focus-within",
+        ":hover"
+      ],
+      "tips": "접근성을 위해 :focus 스타일을 절대 제거하지 마라. outline: none을 쓸 때는 반드시 대체 스타일을 제공해야 한다."
+    },
+    {
+      "id": "focus-visible",
+      "name": ":focus-visible",
+      "type": "pseudo-class",
+      "description": "키보드 탐색 등 포커스가 시각적으로 표시되어야 할 때만 적용된다. 마우스 클릭 시에는 적용되지 않는다.",
+      "syntax": "selector:focus-visible { }",
+      "values": [],
+      "keywords": [
+        "포커스비저블",
+        "키보드포커스",
+        "접근성"
+      ],
+      "component": {
+        "html": "<button class=\"fv-btn\">Tab으로 포커스하세요</button>",
+        "css": ".fv-btn { padding: 12px 24px; background: #8b5cf6; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; outline: none; }\n.fv-btn:focus-visible { outline: 3px solid #c4b5fd; outline-offset: 2px; }",
+        "editableProperties": [
+          "outline",
+          "outline-offset"
+        ]
+      },
+      "relatedProperties": [
+        ":focus",
+        ":focus-within"
+      ],
+      "tips": ":focus-visible은 :focus보다 UX가 좋다. 마우스 클릭 시 불필요한 포커스 링을 숨기면서 키보드 사용자에게는 표시할 수 있다."
+    },
+    {
+      "id": "focus-within",
+      "name": ":focus-within",
+      "type": "pseudo-class",
+      "description": "요소 자체 또는 자손 요소가 포커스를 받았을 때 적용된다.",
+      "syntax": "selector:focus-within { }",
+      "values": [],
+      "keywords": [
+        "포커스위딘",
+        "내부포커스",
+        "자식포커스"
+      ],
+      "component": {
+        "html": "<div class=\"form-group\">\n  <label>이름</label>\n  <input type=\"text\" placeholder=\"입력하세요\" />\n</div>",
+        "css": ".form-group { padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; transition: border-color 0.2s, box-shadow 0.2s; }\n.form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #374151; }\n.form-group input { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; width: 100%; box-sizing: border-box; }\n.form-group:focus-within { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }",
+        "editableProperties": [
+          "border-color",
+          "box-shadow"
+        ]
+      },
+      "relatedProperties": [
+        ":focus",
+        ":focus-visible"
+      ],
+      "tips": "폼 그룹이나 검색 바처럼 부모 요소에 포커스 스타일을 적용할 때 유용하다. JavaScript 없이도 폼 하이라이트 효과를 구현할 수 있다."
+    },
+    {
+      "id": "active",
+      "name": ":active",
+      "type": "pseudo-class",
+      "description": "요소가 활성화(클릭/터치)되는 순간에 적용된다.",
+      "syntax": "selector:active { }",
+      "values": [],
+      "keywords": [
+        "액티브",
+        "활성",
+        "클릭",
+        "눌림"
+      ],
+      "component": {
+        "html": "<button class=\"active-btn\">Click me!</button>",
+        "css": ".active-btn { padding: 12px 24px; background: #ef4444; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: transform 0.1s; }\n.active-btn:active { transform: scale(0.95); background: #dc2626; }",
+        "editableProperties": [
+          "transform",
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        ":hover",
+        ":focus"
+      ],
+      "tips": "버튼의 '눌림' 효과를 만들 때 가장 적합하다. transform: scale(0.95)와 같은 미세한 크기 변화가 자연스럽다."
+    },
+    {
+      "id": "visited",
+      "name": ":visited",
+      "type": "pseudo-class",
+      "description": "사용자가 이미 방문한 링크에 적용된다.",
+      "syntax": "a:visited { }",
+      "values": [],
+      "keywords": [
+        "방문",
+        "방문한링크",
+        "링크색"
+      ],
+      "component": {
+        "html": "<a href=\"#\" class=\"link\">방문한 링크</a>",
+        "css": ".link { color: #3b82f6; text-decoration: none; font-size: 16px; transition: color 0.2s; }\n.link:visited { color: #7c3aed; }",
+        "editableProperties": [
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":link",
+        ":any-link",
+        ":hover"
+      ],
+      "tips": "보안상 :visited에서 변경할 수 있는 속성은 color, background-color, border-color 등 색상 관련 속성으로 제한된다."
+    },
+    {
+      "id": "link",
+      "name": ":link",
+      "type": "pseudo-class",
+      "description": "아직 방문하지 않은 링크에 적용된다.",
+      "syntax": "a:link { }",
+      "values": [],
+      "keywords": [
+        "링크",
+        "미방문",
+        "하이퍼링크"
+      ],
+      "component": {
+        "html": "<a href=\"https://example.com\" class=\"fresh-link\">미방문 링크</a>",
+        "css": ".fresh-link:link { color: #2563eb; text-decoration: underline; font-size: 16px; }\n.fresh-link:visited { color: #7c3aed; }",
+        "editableProperties": [
+          "color",
+          "text-decoration"
+        ]
+      },
+      "relatedProperties": [
+        ":visited",
+        ":any-link",
+        ":hover"
+      ],
+      "tips": ":link는 href 속성이 있는 <a> 요소에만 적용된다. :any-link는 방문 여부와 상관없이 모든 링크에 적용된다."
+    },
+    {
+      "id": "target",
+      "name": ":target",
+      "type": "pseudo-class",
+      "description": "URL 프래그먼트(해시)와 일치하는 id를 가진 요소에 적용된다.",
+      "syntax": "selector:target { }",
+      "values": [],
+      "keywords": [
+        "타겟",
+        "해시",
+        "앵커",
+        "프래그먼트"
+      ],
+      "component": {
+        "html": "<a href=\"#section1\">섹션 1로 이동</a>\n<div id=\"section1\" class=\"target-section\">섹션 1 콘텐츠</div>",
+        "css": ".target-section { padding: 20px; margin-top: 12px; background: #f3f4f6; border-radius: 8px; border-left: 4px solid transparent; transition: all 0.3s; }\n.target-section:target { background: #eff6ff; border-left-color: #3b82f6; }",
+        "editableProperties": [
+          "background",
+          "border-left-color"
+        ]
+      },
+      "relatedProperties": [
+        ":focus",
+        ":has()"
+      ],
+      "tips": "JavaScript 없이 탭 패널이나 아코디언을 만들 수 있다. URL 해시가 변경되므로 뒤로 가기 버튼으로 이전 상태를 복원할 수 있다."
+    },
+    {
+      "id": "checked",
+      "name": ":checked",
+      "type": "pseudo-class",
+      "description": "체크박스, 라디오 버튼, 또는 select의 option이 선택된 상태일 때 적용된다.",
+      "syntax": "input:checked { }",
+      "values": [],
+      "keywords": [
+        "체크",
+        "선택",
+        "체크박스",
+        "라디오"
+      ],
+      "component": {
+        "html": "<label class=\"toggle\">\n  <input type=\"checkbox\" />\n  <span class=\"slider\"></span>\n</label>",
+        "css": ".toggle { position: relative; display: inline-block; width: 52px; height: 28px; }\n.toggle input { opacity: 0; width: 0; height: 0; }\n.slider { position: absolute; inset: 0; background: #d1d5db; border-radius: 28px; cursor: pointer; transition: background 0.3s; }\n.slider::before { content: ''; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform 0.3s; }\n.toggle input:checked + .slider { background: #22c55e; }\n.toggle input:checked + .slider::before { transform: translateX(24px); }",
+        "editableProperties": [
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        ":disabled",
+        ":enabled",
+        ":indeterminate"
+      ],
+      "tips": "CSS-only 토글 스위치, 아코디언, 탭 인터페이스를 만들 때 핵심적으로 사용된다."
+    },
+    {
+      "id": "disabled",
+      "name": ":disabled",
+      "type": "pseudo-class",
+      "description": "비활성화된 폼 요소에 적용된다.",
+      "syntax": "selector:disabled { }",
+      "values": [],
+      "keywords": [
+        "비활성",
+        "디스에이블",
+        "사용불가"
+      ],
+      "component": {
+        "html": "<button class=\"dis-btn\" disabled>비활성 버튼</button>",
+        "css": ".dis-btn { padding: 12px 24px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }\n.dis-btn:disabled { background: #9ca3af; cursor: not-allowed; opacity: 0.6; }",
+        "editableProperties": [
+          "background",
+          "opacity"
+        ]
+      },
+      "relatedProperties": [
+        ":enabled",
+        ":read-only"
+      ],
+      "tips": "비활성 버튼에는 cursor: not-allowed와 opacity를 함께 쓰면 시각적으로 명확해진다."
+    },
+    {
+      "id": "enabled",
+      "name": ":enabled",
+      "type": "pseudo-class",
+      "description": "활성화된(disabled가 아닌) 폼 요소에 적용된다.",
+      "syntax": "selector:enabled { }",
+      "values": [],
+      "keywords": [
+        "활성",
+        "인에이블",
+        "사용가능"
+      ],
+      "component": {
+        "html": "<input class=\"en-input\" type=\"text\" placeholder=\"활성 입력\" />\n<input class=\"en-input\" type=\"text\" placeholder=\"비활성\" disabled />",
+        "css": ".en-input { padding: 10px 14px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px; margin: 4px; transition: border-color 0.2s; }\n.en-input:enabled { border-color: #3b82f6; }\n.en-input:enabled:hover { border-color: #1d4ed8; }",
+        "editableProperties": [
+          "border-color"
+        ]
+      },
+      "relatedProperties": [
+        ":disabled"
+      ],
+      "tips": ":enabled는 보통 :disabled와 대비해서 스타일을 구분할 때 사용한다."
+    },
+    {
+      "id": "required",
+      "name": ":required",
+      "type": "pseudo-class",
+      "description": "required 속성이 설정된 폼 요소에 적용된다.",
+      "syntax": "input:required { }",
+      "values": [],
+      "keywords": [
+        "필수",
+        "리콰이어드",
+        "필수입력"
+      ],
+      "component": {
+        "html": "<div class=\"form\">\n  <input class=\"req-input\" type=\"email\" placeholder=\"이메일 (필수)\" required />\n  <input class=\"req-input\" type=\"text\" placeholder=\"닉네임 (선택)\" />\n</div>",
+        "css": ".form { display: flex; flex-direction: column; gap: 8px; width: 250px; }\n.req-input { padding: 10px 14px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px; }\n.req-input:required { border-left: 4px solid #ef4444; }\n.req-input:optional { border-left: 4px solid #d1d5db; }",
+        "editableProperties": [
+          "border-left"
+        ]
+      },
+      "relatedProperties": [
+        ":optional",
+        ":valid",
+        ":invalid"
+      ],
+      "tips": "필수 필드에 시각적 표시(빨간 테두리, 별표 등)를 추가하여 사용자에게 명확하게 안내하자."
+    },
+    {
+      "id": "optional",
+      "name": ":optional",
+      "type": "pseudo-class",
+      "description": "required 속성이 없는 폼 요소에 적용된다.",
+      "syntax": "input:optional { }",
+      "values": [],
+      "keywords": [
+        "선택",
+        "옵셔널",
+        "선택입력"
+      ],
+      "component": {
+        "html": "<input class=\"opt-input\" type=\"text\" placeholder=\"선택 사항\" />",
+        "css": ".opt-input { padding: 10px 14px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px; width: 250px; }\n.opt-input:optional { background: #f9fafb; }",
+        "editableProperties": [
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        ":required"
+      ],
+      "tips": ":optional은 :required의 반대이다. required 속성이 없는 input, select, textarea에 매칭된다."
+    },
+    {
+      "id": "valid",
+      "name": ":valid",
+      "type": "pseudo-class",
+      "description": "유효성 검사를 통과한 폼 요소에 적용된다.",
+      "syntax": "input:valid { }",
+      "values": [],
+      "keywords": [
+        "유효",
+        "검증",
+        "밸리드",
+        "유효성"
+      ],
+      "component": {
+        "html": "<input class=\"val-input\" type=\"email\" placeholder=\"이메일 입력\" value=\"user@example.com\" />",
+        "css": ".val-input { padding: 10px 14px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px; width: 250px; transition: border-color 0.2s; }\n.val-input:valid { border-color: #22c55e; }\n.val-input:invalid { border-color: #ef4444; }",
+        "editableProperties": [
+          "border-color"
+        ]
+      },
+      "relatedProperties": [
+        ":invalid",
+        ":required",
+        ":user-valid"
+      ],
+      "tips": "초기 상태에서 빈 required가 아닌 input도 :valid가 적용되므로, :user-valid(사용자 인터랙션 후에만 적용)를 고려하자."
+    },
+    {
+      "id": "invalid",
+      "name": ":invalid",
+      "type": "pseudo-class",
+      "description": "유효성 검사에 실패한 폼 요소에 적용된다.",
+      "syntax": "input:invalid { }",
+      "values": [],
+      "keywords": [
+        "무효",
+        "인밸리드",
+        "유효하지않은",
+        "에러"
+      ],
+      "component": {
+        "html": "<input class=\"inv-input\" type=\"email\" placeholder=\"이메일을 입력하세요\" required />",
+        "css": ".inv-input { padding: 10px 14px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px; width: 250px; transition: border-color 0.2s; }\n.inv-input:invalid { border-color: #ef4444; background: #fef2f2; }\n.inv-input:valid { border-color: #22c55e; background: #f0fdf4; }",
+        "editableProperties": [
+          "border-color",
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        ":valid",
+        ":required",
+        ":user-invalid"
+      ],
+      "tips": "페이지 로드 시 바로 에러 스타일이 보이지 않도록 :user-invalid (사용자가 인터랙션 후 적용)을 사용하는 것이 더 좋은 UX이다."
+    },
+    {
+      "id": "placeholder-shown",
+      "name": ":placeholder-shown",
+      "type": "pseudo-class",
+      "description": "placeholder 텍스트가 표시되고 있는(아직 입력하지 않은) input/textarea에 적용된다.",
+      "syntax": "input:placeholder-shown { }",
+      "values": [],
+      "keywords": [
+        "플레이스홀더",
+        "자리표시",
+        "빈입력"
+      ],
+      "component": {
+        "html": "<div class=\"floating-label\">\n  <input type=\"text\" id=\"fl-input\" placeholder=\"이름\" />\n  <label for=\"fl-input\">이름</label>\n</div>",
+        "css": ".floating-label { position: relative; width: 250px; }\n.floating-label input { padding: 20px 14px 8px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 16px; width: 100%; box-sizing: border-box; outline: none; }\n.floating-label label { position: absolute; left: 14px; top: 14px; color: #9ca3af; font-size: 16px; transition: all 0.2s; pointer-events: none; }\n.floating-label input:placeholder-shown { padding: 14px; }\n.floating-label input:not(:placeholder-shown) + label,\n.floating-label input:focus + label { top: 4px; font-size: 12px; color: #3b82f6; }",
+        "editableProperties": [
+          "top",
+          "font-size",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "::placeholder",
+        ":empty"
+      ],
+      "tips": ":placeholder-shown과 :not()을 결합하면 CSS만으로 플로팅 라벨 패턴을 구현할 수 있다."
+    },
+    {
+      "id": "empty",
+      "name": ":empty",
+      "type": "pseudo-class",
+      "description": "자식 노드(텍스트 포함)가 없는 요소에 적용된다.",
+      "syntax": "selector:empty { }",
+      "values": [],
+      "keywords": [
+        "빈요소",
+        "엠프티",
+        "자식없음",
+        "콘텐츠없음"
+      ],
+      "component": {
+        "html": "<div class=\"card-list\">\n  <div class=\"empty-card\">콘텐츠 있음</div>\n  <div class=\"empty-card\"></div>\n</div>",
+        "css": ".card-list { display: flex; gap: 12px; }\n.empty-card { min-width: 120px; min-height: 60px; padding: 16px; background: #f3f4f6; border-radius: 8px; border: 2px dashed transparent; }\n.empty-card:empty { border-color: #d1d5db; background: #fafafa; }\n.empty-card:empty::before { content: '비어 있음'; color: #9ca3af; font-style: italic; }",
+        "editableProperties": [
+          "border-color",
+          "content"
+        ]
+      },
+      "relatedProperties": [
+        ":has()",
+        ":not()"
+      ],
+      "tips": "공백 문자만 있는 요소도 :empty에 해당하지 않는다. 빈 상태 UI를 CSS만으로 표시할 때 유용하다."
+    },
+    {
+      "id": "first-child",
+      "name": ":first-child",
+      "type": "pseudo-class",
+      "description": "형제 요소 중 첫 번째인 요소에 적용된다.",
+      "syntax": "selector:first-child { }",
+      "values": [],
+      "keywords": [
+        "첫번째",
+        "첫자식",
+        "퍼스트차일드"
+      ],
+      "component": {
+        "html": "<ul class=\"list\">\n  <li>첫 번째 항목</li>\n  <li>두 번째 항목</li>\n  <li>세 번째 항목</li>\n</ul>",
+        "css": ".list { list-style: none; padding: 0; margin: 0; width: 200px; }\n.list li { padding: 12px 16px; background: #f3f4f6; border-bottom: 1px solid #e5e7eb; }\n.list li:first-child { background: #3b82f6; color: white; border-radius: 8px 8px 0 0; font-weight: bold; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":last-child",
+        ":nth-child()",
+        ":first-of-type"
+      ],
+      "tips": ":first-child는 타입과 무관하게 첫 번째 자식이면 적용된다. 특정 타입의 첫 번째를 선택하려면 :first-of-type을 사용하자."
+    },
+    {
+      "id": "last-child",
+      "name": ":last-child",
+      "type": "pseudo-class",
+      "description": "형제 요소 중 마지막인 요소에 적용된다.",
+      "syntax": "selector:last-child { }",
+      "values": [],
+      "keywords": [
+        "마지막",
+        "마지막자식",
+        "라스트차일드"
+      ],
+      "component": {
+        "html": "<ul class=\"list2\">\n  <li>항목 1</li>\n  <li>항목 2</li>\n  <li>마지막 항목</li>\n</ul>",
+        "css": ".list2 { list-style: none; padding: 0; margin: 0; width: 200px; }\n.list2 li { padding: 12px 16px; background: #f3f4f6; border-bottom: 1px solid #e5e7eb; }\n.list2 li:last-child { border-bottom: none; border-radius: 0 0 8px 8px; background: #10b981; color: white; font-weight: bold; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":first-child",
+        ":nth-last-child()",
+        ":last-of-type"
+      ],
+      "tips": "리스트의 마지막 항목에서 border-bottom을 제거하는 용도로 자주 사용된다."
+    },
+    {
+      "id": "nth-child",
+      "name": ":nth-child()",
+      "type": "pseudo-class",
+      "description": "An+B 수식으로 형제 요소 중 특정 위치의 요소를 선택한다.",
+      "syntax": "selector:nth-child(An+B) { }",
+      "values": [
+        {
+          "value": "odd",
+          "description": "홀수 번째 (2n+1과 동일)"
+        },
+        {
+          "value": "even",
+          "description": "짝수 번째 (2n과 동일)"
+        },
+        {
+          "value": "An+B",
+          "description": "A의 배수 + B번째"
+        },
+        {
+          "value": "<number>",
+          "description": "정확히 n번째"
+        }
+      ],
+      "keywords": [
+        "엔스차일드",
+        "n번째",
+        "홀수",
+        "짝수",
+        "줄무늬"
+      ],
+      "component": {
+        "html": "<table class=\"striped\">\n  <tr><td>Row 1</td></tr>\n  <tr><td>Row 2</td></tr>\n  <tr><td>Row 3</td></tr>\n  <tr><td>Row 4</td></tr>\n  <tr><td>Row 5</td></tr>\n</table>",
+        "css": ".striped { width: 200px; border-collapse: collapse; }\n.striped td { padding: 10px 16px; border: 1px solid #e5e7eb; }\n.striped tr:nth-child(odd) { background: #f0f9ff; }\n.striped tr:nth-child(even) { background: #ffffff; }",
+        "editableProperties": [
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        ":nth-last-child()",
+        ":nth-of-type()",
+        ":first-child"
+      ],
+      "tips": "nth-child(3n)은 3의 배수마다, nth-child(-n+3)은 처음 3개만 선택한다. of <selector> 구문으로 필터링도 가능하다 (예: :nth-child(2 of .active))."
+    },
+    {
+      "id": "nth-last-child",
+      "name": ":nth-last-child()",
+      "type": "pseudo-class",
+      "description": "끝에서부터 세어 An+B 위치의 형제 요소를 선택한다.",
+      "syntax": "selector:nth-last-child(An+B) { }",
+      "values": [
+        {
+          "value": "odd",
+          "description": "끝에서 홀수 번째"
+        },
+        {
+          "value": "even",
+          "description": "끝에서 짝수 번째"
+        },
+        {
+          "value": "<number>",
+          "description": "끝에서 n번째"
+        }
+      ],
+      "keywords": [
+        "뒤에서",
+        "역순",
+        "끝에서"
+      ],
+      "component": {
+        "html": "<ul class=\"nlc-list\">\n  <li>항목 1</li>\n  <li>항목 2</li>\n  <li>항목 3</li>\n  <li>뒤에서 2번째</li>\n  <li>마지막</li>\n</ul>",
+        "css": ".nlc-list { list-style: none; padding: 0; width: 180px; }\n.nlc-list li { padding: 10px 14px; background: #f3f4f6; margin-bottom: 4px; border-radius: 6px; }\n.nlc-list li:nth-last-child(2) { background: #fbbf24; font-weight: bold; }",
+        "editableProperties": [
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        ":nth-child()",
+        ":last-child"
+      ],
+      "tips": ":nth-last-child(-n+3)으로 마지막 3개를 선택할 수 있다. 자식 개수에 따라 조건부 스타일링(quantity queries)에 활용된다."
+    },
+    {
+      "id": "nth-of-type",
+      "name": ":nth-of-type()",
+      "type": "pseudo-class",
+      "description": "같은 타입의 형제 요소 중 An+B 위치의 요소를 선택한다.",
+      "syntax": "selector:nth-of-type(An+B) { }",
+      "values": [
+        {
+          "value": "odd",
+          "description": "같은 타입 중 홀수 번째"
+        },
+        {
+          "value": "even",
+          "description": "같은 타입 중 짝수 번째"
+        },
+        {
+          "value": "<number>",
+          "description": "같은 타입 중 n번째"
+        }
+      ],
+      "keywords": [
+        "타입별",
+        "같은태그",
+        "엔스오브타입"
+      ],
+      "component": {
+        "html": "<div class=\"not-demo\">\n  <p>단락 1</p>\n  <p>단락 2</p>\n  <p>단락 3</p>\n</div>",
+        "css": ".not-demo p { padding: 8px 14px; margin: 4px 0; border-radius: 6px; background: #f3f4f6; }\n.not-demo p:nth-of-type(2) { background: #dbeafe; color: #1e40af; font-weight: bold; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":nth-child()",
+        ":first-of-type",
+        ":last-of-type"
+      ],
+      "tips": ":nth-child()와 달리 같은 태그 타입끼리만 카운트한다. 혼합된 자식 요소 중 특정 태그만 선택할 때 유용하다."
+    },
+    {
+      "id": "first-of-type",
+      "name": ":first-of-type",
+      "type": "pseudo-class",
+      "description": "같은 타입의 형제 요소 중 첫 번째를 선택한다.",
+      "syntax": "selector:first-of-type { }",
+      "values": [],
+      "keywords": [
+        "첫번째타입",
+        "퍼스트오브타입"
+      ],
+      "component": {
+        "html": "<div class=\"fot\">\n  <span>span 1</span>\n  <p>첫 번째 p</p>\n  <p>두 번째 p</p>\n</div>",
+        "css": ".fot span, .fot p { display: block; padding: 8px 14px; margin: 4px 0; border-radius: 6px; background: #f3f4f6; }\n.fot p:first-of-type { background: #dcfce7; color: #166534; font-weight: bold; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":last-of-type",
+        ":first-child",
+        ":nth-of-type()"
+      ],
+      "tips": ":first-child와 다르게 형제 중 같은 타입의 첫 번째만 선택한다. 앞에 다른 타입의 요소가 있어도 매칭된다."
+    },
+    {
+      "id": "last-of-type",
+      "name": ":last-of-type",
+      "type": "pseudo-class",
+      "description": "같은 타입의 형제 요소 중 마지막을 선택한다.",
+      "syntax": "selector:last-of-type { }",
+      "values": [],
+      "keywords": [
+        "마지막타입",
+        "라스트오브타입"
+      ],
+      "component": {
+        "html": "<div class=\"lot\">\n  <p>첫 번째 p</p>\n  <p>마지막 p</p>\n  <span>span</span>\n</div>",
+        "css": ".lot span, .lot p { display: block; padding: 8px 14px; margin: 4px 0; border-radius: 6px; background: #f3f4f6; }\n.lot p:last-of-type { background: #fef3c7; color: #92400e; font-weight: bold; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":first-of-type",
+        ":last-child"
+      ],
+      "tips": ":last-child와 다르게 뒤에 다른 타입의 요소가 있어도 같은 타입 중 마지막이면 매칭된다."
+    },
+    {
+      "id": "only-child",
+      "name": ":only-child",
+      "type": "pseudo-class",
+      "description": "형제 요소가 없는 유일한 자식 요소에 적용된다.",
+      "syntax": "selector:only-child { }",
+      "values": [],
+      "keywords": [
+        "유일",
+        "외동",
+        "온리차일드"
+      ],
+      "component": {
+        "html": "<div class=\"oc-parent\">\n  <div class=\"oc-child\">유일한 자식</div>\n</div>",
+        "css": ".oc-parent { padding: 16px; background: #f3f4f6; border-radius: 12px; }\n.oc-child { padding: 12px 20px; border-radius: 8px; background: #e5e7eb; }\n.oc-child:only-child { background: #a78bfa; color: white; text-align: center; font-weight: bold; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":only-of-type",
+        ":first-child",
+        ":last-child"
+      ],
+      "tips": ":only-child는 :first-child:last-child와 동일하다. 리스트에 항목이 하나뿐일 때 다른 레이아웃을 적용하는 데 사용할 수 있다."
+    },
+    {
+      "id": "only-of-type",
+      "name": ":only-of-type",
+      "type": "pseudo-class",
+      "description": "같은 타입의 형제가 없는 요소에 적용된다.",
+      "syntax": "selector:only-of-type { }",
+      "values": [],
+      "keywords": [
+        "유일타입",
+        "타입유일",
+        "온리오브타입"
+      ],
+      "component": {
+        "html": "<div class=\"oot\">\n  <p>유일한 p</p>\n  <span>span 1</span>\n  <span>span 2</span>\n</div>",
+        "css": ".oot p, .oot span { display: block; padding: 8px 14px; margin: 4px 0; border-radius: 6px; background: #f3f4f6; }\n.oot p:only-of-type { background: #c084fc; color: white; font-weight: bold; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":only-child",
+        ":first-of-type"
+      ],
+      "tips": "같은 태그가 하나뿐일 때 매칭된다. 다른 타입의 형제가 있어도 상관없다."
+    },
+    {
+      "id": "not",
+      "name": ":not()",
+      "type": "pseudo-class",
+      "description": "인자로 전달된 선택자에 매칭되지 않는 요소를 선택하는 부정 의사 클래스.",
+      "syntax": "selector:not(<selector-list>) { }",
+      "values": [
+        {
+          "value": "<selector>",
+          "description": "제외할 선택자"
+        }
+      ],
+      "keywords": [
+        "부정",
+        "제외",
+        "아닌것",
+        "낫"
+      ],
+      "component": {
+        "html": "<ul class=\"not-list\">\n  <li>일반</li>\n  <li class=\"special\">특별</li>\n  <li>일반</li>\n  <li>일반</li>\n</ul>",
+        "css": ".not-list { list-style: none; padding: 0; width: 180px; }\n.not-list li { padding: 10px 14px; margin: 4px 0; border-radius: 6px; background: #f3f4f6; }\n.not-list li:not(.special) { opacity: 0.5; }\n.not-list li.special { background: #fbbf24; font-weight: bold; }",
+        "editableProperties": [
+          "opacity",
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        ":is()",
+        ":where()",
+        ":has()"
+      ],
+      "tips": ":not()은 여러 선택자를 쉼표로 구분하여 전달할 수 있다 (예: :not(.a, .b)). 명시도는 인자 중 가장 높은 것을 따른다."
+    },
+    {
+      "id": "is",
+      "name": ":is()",
+      "type": "pseudo-class",
+      "description": "인자 목록 중 하나라도 매칭되는 요소를 선택한다. 선택자를 그룹화하여 코드를 줄일 수 있다.",
+      "syntax": ":is(<selector-list>) { }",
+      "values": [
+        {
+          "value": "<selector-list>",
+          "description": "쉼표로 구분된 선택자 목록"
+        }
+      ],
+      "keywords": [
+        "이즈",
+        "매칭",
+        "그룹",
+        "선택자그룹"
+      ],
+      "component": {
+        "html": "<div class=\"is-demo\">\n  <h2>제목</h2>\n  <p>단락</p>\n  <span>스팬</span>\n</div>",
+        "css": ".is-demo :is(h2, p) { color: #2563eb; margin: 8px 0; padding: 8px; background: #eff6ff; border-radius: 6px; }\n.is-demo span { display: block; padding: 8px; margin: 8px 0; color: #6b7280; }",
+        "editableProperties": [
+          "color",
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        ":where()",
+        ":not()",
+        ":has()"
+      ],
+      "tips": ":is()의 명시도는 인자 중 가장 높은 선택자의 명시도를 따른다. 명시도 0을 원하면 :where()를 사용하자."
+    },
+    {
+      "id": "where",
+      "name": ":where()",
+      "type": "pseudo-class",
+      "description": ":is()와 동일하게 동작하지만 명시도가 항상 0이다. 오버라이드하기 쉬운 기본 스타일을 만들 때 유용하다.",
+      "syntax": ":where(<selector-list>) { }",
+      "values": [
+        {
+          "value": "<selector-list>",
+          "description": "쉼표로 구분된 선택자 목록"
+        }
+      ],
+      "keywords": [
+        "웨어",
+        "명시도제로",
+        "기본스타일"
+      ],
+      "component": {
+        "html": "<article class=\"where-demo\">\n  <h3>제목</h3>\n  <p>본문 텍스트</p>\n  <a href=\"#\">링크</a>\n</article>",
+        "css": ":where(.where-demo) h3 { color: #1f2937; margin: 0 0 8px; }\n:where(.where-demo) p { color: #4b5563; margin: 0 0 8px; }\n:where(.where-demo) a { color: #3b82f6; }",
+        "editableProperties": [
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":is()",
+        ":not()"
+      ],
+      "tips": "CSS 리셋이나 기본 스타일 라이브러리를 만들 때 :where()를 사용하면 사용자가 쉽게 오버라이드할 수 있다."
+    },
+    {
+      "id": "has",
+      "name": ":has()",
+      "type": "pseudo-class",
+      "description": "인자로 전달된 상대 선택자에 매칭되는 요소를 포함하는 부모/조상 요소를 선택한다. 'CSS의 부모 선택자'라고 불린다.",
+      "syntax": "selector:has(<relative-selector>) { }",
+      "values": [
+        {
+          "value": "<relative-selector>",
+          "description": "포함해야 할 자식/자손 선택자"
+        }
+      ],
+      "keywords": [
+        "해즈",
+        "부모선택자",
+        "포함",
+        "자식기반"
+      ],
+      "component": {
+        "html": "<div class=\"has-card\">\n  <h3>이미지 없는 카드</h3>\n  <p>텍스트만 있습니다.</p>\n</div>\n<div class=\"has-card\">\n  <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Crect fill='%233b82f6' width='200' height='80'/%3E%3C/svg%3E\" alt=\"\" />\n  <h3>이미지 있는 카드</h3>\n  <p>이미지가 포함되었습니다.</p>\n</div>",
+        "css": ".has-card { padding: 16px; margin: 8px 0; border: 2px solid #e5e7eb; border-radius: 12px; }\n.has-card img { width: 100%; border-radius: 8px; margin-bottom: 8px; }\n.has-card h3 { margin: 0 0 4px; }\n.has-card p { margin: 0; color: #6b7280; }\n.has-card:has(img) { border-color: #3b82f6; background: #eff6ff; }",
+        "editableProperties": [
+          "border-color",
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        ":is()",
+        ":not()",
+        ":where()"
+      ],
+      "tips": ":has()는 매우 강력하지만 성능에 주의해야 한다. 복잡한 선택자를 :has() 안에 넣으면 렌더링 성능이 저하될 수 있다. 폼 상태에 따른 부모 스타일링에 특히 유용하다."
+    },
+    {
+      "id": "root",
+      "name": ":root",
+      "type": "pseudo-class",
+      "description": "문서 트리의 루트 요소를 선택한다. HTML에서는 <html> 요소이다.",
+      "syntax": ":root { }",
+      "values": [],
+      "keywords": [
+        "루트",
+        "최상위",
+        "HTML",
+        "전역변수"
+      ],
+      "component": {
+        "html": "<div class=\"root-demo\">CSS 변수 활용</div>",
+        "css": ":root { --primary: #3b82f6; --radius: 8px; }\n.root-demo { padding: 16px 24px; background: var(--primary); color: white; border-radius: var(--radius); font-weight: bold; font-size: 16px; }",
+        "editableProperties": [
+          "--primary",
+          "--radius"
+        ]
+      },
+      "relatedProperties": [
+        ":host",
+        "var()"
+      ],
+      "tips": "CSS 커스텀 속성(변수)을 :root에 선언하면 전역에서 사용할 수 있다. html 선택자보다 :root의 명시도가 높다."
+    },
+    {
+      "id": "lang",
+      "name": ":lang()",
+      "type": "pseudo-class",
+      "description": "요소의 언어가 인자와 일치할 때 적용된다. lang 속성이나 Content-Language 헤더 기반으로 판단한다.",
+      "syntax": "selector:lang(<language-code>) { }",
+      "values": [
+        {
+          "value": "<language-code>",
+          "description": "언어 코드 (예: ko, en, ja)"
+        }
+      ],
+      "keywords": [
+        "언어",
+        "랭",
+        "다국어",
+        "국제화"
+      ],
+      "component": {
+        "html": "<p class=\"lang-demo\" lang=\"ko\">한국어 텍스트</p>\n<p class=\"lang-demo\" lang=\"en\">English Text</p>",
+        "css": ".lang-demo { padding: 10px 14px; margin: 4px 0; border-radius: 6px; border-left: 4px solid #d1d5db; }\n.lang-demo:lang(ko) { border-left-color: #ef4444; }\n.lang-demo:lang(en) { border-left-color: #3b82f6; }",
+        "editableProperties": [
+          "border-left-color"
+        ]
+      },
+      "relatedProperties": [
+        ":dir()"
+      ],
+      "tips": ":lang(ko)는 lang=\"ko-KR\"에도 매칭된다. 다국어 사이트에서 언어별 폰트나 따옴표 스타일을 지정할 때 유용하다."
+    },
+    {
+      "id": "dir",
+      "name": ":dir()",
+      "type": "pseudo-class",
+      "description": "요소의 텍스트 방향(LTR 또는 RTL)에 따라 적용된다.",
+      "syntax": "selector:dir(ltr|rtl) { }",
+      "values": [
+        {
+          "value": "ltr",
+          "description": "왼쪽에서 오른쪽"
+        },
+        {
+          "value": "rtl",
+          "description": "오른쪽에서 왼쪽"
+        }
+      ],
+      "keywords": [
+        "방향",
+        "텍스트방향",
+        "LTR",
+        "RTL",
+        "아랍어"
+      ],
+      "component": {
+        "html": "<p class=\"dir-demo\" dir=\"ltr\">Left to Right</p>\n<p class=\"dir-demo\" dir=\"rtl\">من اليمين إلى اليسار</p>",
+        "css": ".dir-demo { padding: 10px 14px; margin: 4px 0; border-radius: 6px; background: #f3f4f6; }\n.dir-demo:dir(ltr) { border-left: 4px solid #3b82f6; text-align: left; }\n.dir-demo:dir(rtl) { border-right: 4px solid #22c55e; text-align: right; }",
+        "editableProperties": [
+          "border-left",
+          "border-right"
+        ]
+      },
+      "relatedProperties": [
+        ":lang()",
+        "direction"
+      ],
+      "tips": ":dir()는 CSS의 논리적 속성과 함께 사용하면 양방향 레이아웃을 깔끔하게 처리할 수 있다."
+    },
+    {
+      "id": "any-link",
+      "name": ":any-link",
+      "type": "pseudo-class",
+      "description": "방문 여부와 관계없이 href 속성이 있는 모든 링크 요소에 적용된다.",
+      "syntax": "selector:any-link { }",
+      "values": [],
+      "keywords": [
+        "모든링크",
+        "링크전체",
+        "애니링크"
+      ],
+      "component": {
+        "html": "<a href=\"#\" class=\"al\">링크 1</a>\n<a href=\"https://example.com\" class=\"al\">링크 2</a>\n<a class=\"al\">href 없음</a>",
+        "css": ".al { display: inline-block; padding: 8px 16px; margin: 4px; border-radius: 6px; text-decoration: none; background: #f3f4f6; color: #6b7280; }\n.al:any-link { background: #3b82f6; color: white; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":link",
+        ":visited"
+      ],
+      "tips": ":any-link는 :link와 :visited를 합친 것과 같다. 방문 여부 구분 없이 일관된 링크 스타일을 적용할 때 사용하자."
+    },
+    {
+      "id": "local-link",
+      "name": ":local-link",
+      "type": "pseudo-class",
+      "description": "현재 페이지와 같은 URL을 가리키는 링크에 적용된다 (같은 페이지 내 앵커 링크 등).",
+      "syntax": "selector:local-link { }",
+      "values": [],
+      "keywords": [
+        "로컬링크",
+        "내부링크",
+        "같은페이지"
+      ],
+      "component": {
+        "html": "<nav class=\"ll-nav\">\n  <a href=\"#section1\" class=\"ll-link\">섹션 1</a>\n  <a href=\"https://example.com\" class=\"ll-link\">외부 링크</a>\n</nav>",
+        "css": ".ll-nav { display: flex; gap: 8px; }\n.ll-link { padding: 8px 16px; border-radius: 6px; text-decoration: none; background: #f3f4f6; color: #374151; }\n.ll-link:local-link { background: #22c55e; color: white; font-weight: bold; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        ":any-link",
+        ":target"
+      ],
+      "tips": "주의: :local-link는 아직 브라우저 지원이 제한적이다. 네비게이션에서 현재 페이지 링크를 하이라이트할 때 유용하다."
+    },
+    {
+      "id": "playing",
+      "name": ":playing",
+      "type": "pseudo-class",
+      "description": "재생 가능한 요소(audio, video)가 재생 중일 때 적용된다.",
+      "syntax": "selector:playing { }",
+      "values": [],
+      "keywords": [
+        "재생중",
+        "플레이",
+        "비디오재생",
+        "오디오재생"
+      ],
+      "component": {
+        "html": "<video class=\"player\" controls width=\"280\">\n  <source src=\"\" type=\"video/mp4\" />\n  Your browser does not support video.\n</video>",
+        "css": ".player { border-radius: 12px; border: 3px solid #d1d5db; transition: border-color 0.3s; }\n.player:playing { border-color: #22c55e; box-shadow: 0 0 12px rgba(34,197,94,0.3); }",
+        "editableProperties": [
+          "border-color",
+          "box-shadow"
+        ]
+      },
+      "relatedProperties": [
+        ":paused"
+      ],
+      "tips": ":playing과 :paused를 사용하면 미디어 플레이어의 상태에 따라 커스텀 UI를 CSS로 만들 수 있다."
+    },
+    {
+      "id": "paused",
+      "name": ":paused",
+      "type": "pseudo-class",
+      "description": "재생 가능한 요소(audio, video)가 일시정지 상태일 때 적용된다.",
+      "syntax": "selector:paused { }",
+      "values": [],
+      "keywords": [
+        "일시정지",
+        "멈춤",
+        "포즈",
+        "정지"
+      ],
+      "component": {
+        "html": "<video class=\"player2\" controls width=\"280\">\n  <source src=\"\" type=\"video/mp4\" />\n  Your browser does not support video.\n</video>",
+        "css": ".player2 { border-radius: 12px; border: 3px solid #d1d5db; transition: all 0.3s; }\n.player2:paused { opacity: 0.7; border-color: #f59e0b; }",
+        "editableProperties": [
+          "opacity",
+          "border-color"
+        ]
+      },
+      "relatedProperties": [
+        ":playing"
+      ],
+      "tips": "일시정지 상태에서 오버레이를 표시하거나 투명도를 낮추는 등의 시각적 피드백을 줄 수 있다."
+    },
+    {
+      "id": "autofill",
+      "name": ":autofill",
+      "type": "pseudo-class",
+      "description": "브라우저가 자동완성으로 값을 채운 input 요소에 적용된다.",
+      "syntax": "input:autofill { }",
+      "values": [],
+      "keywords": [
+        "자동완성",
+        "오토필",
+        "자동입력"
+      ],
+      "component": {
+        "html": "<input class=\"af-input\" type=\"text\" name=\"username\" autocomplete=\"username\" placeholder=\"사용자 이름\" />",
+        "css": ".af-input { padding: 10px 14px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px; width: 250px; transition: all 0.2s; }\n.af-input:autofill { background: #fef3c7 !important; border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b; }",
+        "editableProperties": [
+          "background",
+          "border-color"
+        ]
+      },
+      "relatedProperties": [
+        ":focus",
+        "::placeholder"
+      ],
+      "tips": "Chrome 등 브라우저는 자동완성 시 기본 배경색을 강제 적용한다. 이를 제거하려면 box-shadow로 덮는 트릭을 사용할 수 있다."
+    },
+    {
+      "id": "popover-open",
+      "name": ":popover-open",
+      "type": "pseudo-class",
+      "description": "popover 속성이 있고 현재 표시(showing) 상태인 요소에 적용된다.",
+      "syntax": "selector:popover-open { }",
+      "values": [],
+      "keywords": [
+        "팝오버",
+        "팝업",
+        "열림",
+        "표시"
+      ],
+      "component": {
+        "html": "<button popovertarget=\"pop1\" class=\"pop-btn\">팝오버 열기</button>\n<div id=\"pop1\" popover class=\"pop-el\">팝오버 콘텐츠!</div>",
+        "css": ".pop-btn { padding: 10px 20px; background: #6366f1; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }\n.pop-el { padding: 20px; background: white; border: 2px solid #6366f1; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); }\n.pop-el:popover-open { animation: popIn 0.2s ease-out; }\n@keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }",
+        "editableProperties": [
+          "background",
+          "border",
+          "box-shadow"
+        ]
+      },
+      "relatedProperties": [
+        "::backdrop",
+        ":modal",
+        "@starting-style"
+      ],
+      "tips": "popover API는 JavaScript 없이도 팝오버를 만들 수 있다. @starting-style과 함께 사용하면 진입/퇴장 애니메이션을 구현할 수 있다."
+    },
+    {
+      "id": "modal",
+      "name": ":modal",
+      "type": "pseudo-class",
+      "description": "모달 상태인 요소(showModal()로 열린 dialog 등)에 적용된다. 외부 인터랙션이 차단된 상태이다.",
+      "syntax": "selector:modal { }",
+      "values": [],
+      "keywords": [
+        "모달",
+        "다이얼로그",
+        "대화상자"
+      ],
+      "component": {
+        "html": "<dialog class=\"modal-dialog\">\n  <p>모달 다이얼로그</p>\n  <button onclick=\"this.closest('dialog').close()\">닫기</button>\n</dialog>\n<button onclick=\"document.querySelector('.modal-dialog').showModal()\">모달 열기</button>",
+        "css": ".modal-dialog { padding: 24px; border: none; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); max-width: 300px; }\n.modal-dialog:modal { animation: slideDown 0.3s ease-out; }\n.modal-dialog::backdrop { background: rgba(0,0,0,0.5); }\n@keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }",
+        "editableProperties": [
+          "box-shadow",
+          "border-radius"
+        ]
+      },
+      "relatedProperties": [
+        "::backdrop",
+        ":popover-open",
+        ":fullscreen"
+      ],
+      "tips": ":modal은 showModal()로 열린 dialog에만 적용된다. show()로 열면 적용되지 않는다. ::backdrop과 함께 사용하면 배경 딤 처리를 할 수 있다."
+    },
+    {
+      "id": "fullscreen",
+      "name": ":fullscreen",
+      "type": "pseudo-class",
+      "description": "전체 화면 모드로 표시되고 있는 요소에 적용된다.",
+      "syntax": "selector:fullscreen { }",
+      "values": [],
+      "keywords": [
+        "전체화면",
+        "풀스크린",
+        "최대화"
+      ],
+      "component": {
+        "html": "<div class=\"fs-demo\" onclick=\"this.requestFullscreen()\">\n  <p>클릭하면 전체 화면</p>\n</div>",
+        "css": ".fs-demo { width: 200px; height: 120px; background: #1e293b; color: white; display: flex; align-items: center; justify-content: center; border-radius: 12px; cursor: pointer; }\n.fs-demo:fullscreen { background: #0f172a; border-radius: 0; }\n.fs-demo:fullscreen p { font-size: 32px; }",
+        "editableProperties": [
+          "background",
+          "font-size"
+        ]
+      },
+      "relatedProperties": [
+        "::backdrop",
+        ":modal"
+      ],
+      "tips": "Fullscreen API와 함께 사용한다. ::backdrop으로 전체 화면 배경 스타일도 지정할 수 있다."
+    },
+    {
+      "id": "before",
+      "name": "::before",
+      "type": "pseudo-element",
+      "description": "선택한 요소의 첫 번째 자식으로 가상 요소를 생성한다. content 속성이 필수이다.",
+      "syntax": "selector::before { content: ''; }",
+      "values": [],
+      "keywords": [
+        "비포",
+        "이전",
+        "가상요소",
+        "의사요소",
+        "장식"
+      ],
+      "component": {
+        "html": "<blockquote class=\"quote\">인생은 가까이서 보면 비극이지만, 멀리서 보면 희극이다.</blockquote>",
+        "css": ".quote { position: relative; padding: 20px 20px 20px 40px; background: #f3f4f6; border-radius: 8px; font-style: italic; color: #374151; }\n.quote::before { content: '\"'; position: absolute; left: 12px; top: 8px; font-size: 48px; color: #3b82f6; font-family: Georgia, serif; line-height: 1; }",
+        "editableProperties": [
+          "content",
+          "color",
+          "font-size"
+        ]
+      },
+      "relatedProperties": [
+        "::after",
+        "content"
+      ],
+      "tips": "content가 없으면 ::before는 렌더링되지 않는다. 접근성 측면에서 중요한 콘텐츠를 ::before에 넣지 않도록 주의하자."
+    },
+    {
+      "id": "after",
+      "name": "::after",
+      "type": "pseudo-element",
+      "description": "선택한 요소의 마지막 자식으로 가상 요소를 생성한다. content 속성이 필수이다.",
+      "syntax": "selector::after { content: ''; }",
+      "values": [],
+      "keywords": [
+        "애프터",
+        "이후",
+        "가상요소",
+        "의사요소"
+      ],
+      "component": {
+        "html": "<a href=\"#\" class=\"ext-link\">외부 링크</a>",
+        "css": ".ext-link { color: #3b82f6; text-decoration: none; font-size: 16px; }\n.ext-link::after { content: ' ↗'; font-size: 14px; }\n.ext-link:hover { text-decoration: underline; }",
+        "editableProperties": [
+          "content",
+          "font-size"
+        ]
+      },
+      "relatedProperties": [
+        "::before",
+        "content"
+      ],
+      "tips": "::after는 clearfix, 장식적 요소, 아이콘 추가 등에 널리 사용된다. content: ''로 빈 요소를 만들어 장식용으로 쓸 수 있다."
+    },
+    {
+      "id": "first-line",
+      "name": "::first-line",
+      "type": "pseudo-element",
+      "description": "블록 요소의 첫 번째 줄에만 스타일을 적용한다. 실제 렌더링된 첫 줄이 기준이다.",
+      "syntax": "selector::first-line { }",
+      "values": [],
+      "keywords": [
+        "첫줄",
+        "첫번째줄",
+        "타이포그래피"
+      ],
+      "component": {
+        "html": "<p class=\"fl-text\">이것은 첫 번째 줄입니다. 이 텍스트는 충분히 길어서 여러 줄로 나뉘어야 합니다. 두 번째 줄부터는 다른 스타일이 적용됩니다.</p>",
+        "css": ".fl-text { width: 280px; line-height: 1.8; color: #374151; font-size: 15px; }\n.fl-text::first-line { font-weight: bold; color: #1e40af; font-size: 18px; }",
+        "editableProperties": [
+          "font-weight",
+          "color",
+          "font-size"
+        ]
+      },
+      "relatedProperties": [
+        "::first-letter"
+      ],
+      "tips": "사용할 수 있는 속성이 제한적이다 (font, color, background, text-decoration 등). 뷰포트 크기에 따라 첫 줄의 범위가 달라진다."
+    },
+    {
+      "id": "first-letter",
+      "name": "::first-letter",
+      "type": "pseudo-element",
+      "description": "블록 요소의 첫 번째 글자에만 스타일을 적용한다. 드롭캡(큰 첫 글자) 효과에 사용된다.",
+      "syntax": "selector::first-letter { }",
+      "values": [],
+      "keywords": [
+        "첫글자",
+        "드롭캡",
+        "이니셜",
+        "타이포"
+      ],
+      "component": {
+        "html": "<p class=\"dropcap\">대한민국의 아름다운 계절이 돌아왔습니다. 봄바람이 불어오면 벚꽃이 만개하여 온 세상을 분홍빛으로 물들입니다.</p>",
+        "css": ".dropcap { width: 280px; line-height: 1.6; color: #374151; font-size: 15px; }\n.dropcap::first-letter { font-size: 3em; font-weight: bold; color: #dc2626; float: left; margin-right: 8px; line-height: 1; }",
+        "editableProperties": [
+          "font-size",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "::first-line"
+      ],
+      "tips": "::first-letter 앞에 ::before로 따옴표 등을 넣으면 그 문자가 첫 글자로 간주될 수 있다. float를 사용해 전통적인 드롭캡을 만들자."
+    },
+    {
+      "id": "placeholder",
+      "name": "::placeholder",
+      "type": "pseudo-element",
+      "description": "input과 textarea의 placeholder 텍스트 스타일을 지정한다.",
+      "syntax": "selector::placeholder { }",
+      "values": [],
+      "keywords": [
+        "플레이스홀더",
+        "자리표시자",
+        "힌트텍스트"
+      ],
+      "component": {
+        "html": "<input class=\"ph-input\" type=\"text\" placeholder=\"여기에 입력하세요...\" />",
+        "css": ".ph-input { padding: 12px 16px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 16px; width: 260px; }\n.ph-input::placeholder { color: #9ca3af; font-style: italic; }",
+        "editableProperties": [
+          "color",
+          "font-style"
+        ]
+      },
+      "relatedProperties": [
+        ":placeholder-shown",
+        ":focus"
+      ],
+      "tips": "::placeholder 스타일링 시 기본 opacity가 브라우저마다 다를 수 있다. opacity: 1을 명시적으로 설정하면 일관된 결과를 얻을 수 있다."
+    },
+    {
+      "id": "selection",
+      "name": "::selection",
+      "type": "pseudo-element",
+      "description": "사용자가 텍스트를 드래그하여 선택한 부분의 스타일을 지정한다.",
+      "syntax": "selector::selection { }",
+      "values": [],
+      "keywords": [
+        "선택영역",
+        "드래그선택",
+        "하이라이트",
+        "셀렉션"
+      ],
+      "component": {
+        "html": "<p class=\"sel-text\">이 텍스트를 드래그하여 선택해 보세요. 선택 영역의 색상이 변경됩니다!</p>",
+        "css": ".sel-text { font-size: 16px; line-height: 1.6; color: #374151; padding: 16px; }\n.sel-text::selection { background: #8b5cf6; color: white; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "::highlight()"
+      ],
+      "tips": "::selection에 사용할 수 있는 속성은 color, background-color, text-shadow 등으로 제한된다. 브랜드 색상과 일관되게 설정하면 좋다."
+    },
+    {
+      "id": "marker",
+      "name": "::marker",
+      "type": "pseudo-element",
+      "description": "리스트 아이템의 마커(불릿, 번호)를 스타일링한다.",
+      "syntax": "selector::marker { }",
+      "values": [],
+      "keywords": [
+        "마커",
+        "불릿",
+        "목록기호",
+        "리스트"
+      ],
+      "component": {
+        "html": "<ul class=\"marker-list\">\n  <li>첫 번째 항목</li>\n  <li>두 번째 항목</li>\n  <li>세 번째 항목</li>\n</ul>",
+        "css": ".marker-list { padding-left: 24px; }\n.marker-list li { padding: 6px 0; font-size: 15px; }\n.marker-list li::marker { color: #ef4444; font-size: 1.2em; font-weight: bold; }",
+        "editableProperties": [
+          "color",
+          "font-size"
+        ]
+      },
+      "relatedProperties": [
+        "list-style",
+        "list-style-type"
+      ],
+      "tips": "::marker에 사용할 수 있는 속성이 제한적이다 (color, font-size, content 등). content로 커스텀 마커를 만들 수 있다."
+    },
+    {
+      "id": "backdrop",
+      "name": "::backdrop",
+      "type": "pseudo-element",
+      "description": "최상위 레이어(dialog, popover, fullscreen)에 표시되는 요소의 배경 딤 처리를 스타일링한다.",
+      "syntax": "selector::backdrop { }",
+      "values": [],
+      "keywords": [
+        "배경",
+        "딤",
+        "오버레이",
+        "백드롭"
+      ],
+      "component": {
+        "html": "<dialog class=\"bd-dialog\">\n  <p>모달 내용</p>\n  <button onclick=\"this.closest('dialog').close()\">닫기</button>\n</dialog>\n<button onclick=\"document.querySelector('.bd-dialog').showModal()\">다이얼로그 열기</button>",
+        "css": ".bd-dialog { padding: 24px; border: none; border-radius: 12px; }\n.bd-dialog::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }",
+        "editableProperties": [
+          "background",
+          "backdrop-filter"
+        ]
+      },
+      "relatedProperties": [
+        ":modal",
+        ":popover-open",
+        ":fullscreen"
+      ],
+      "tips": "::backdrop에 backdrop-filter: blur()를 적용하면 모달 뒤의 콘텐츠가 흐려지는 효과를 줄 수 있다."
+    },
+    {
+      "id": "file-selector-button",
+      "name": "::file-selector-button",
+      "type": "pseudo-element",
+      "description": "파일 입력(<input type=\"file\">)의 버튼 부분을 스타일링한다.",
+      "syntax": "input[type=\"file\"]::file-selector-button { }",
+      "values": [],
+      "keywords": [
+        "파일선택",
+        "파일버튼",
+        "업로드버튼"
+      ],
+      "component": {
+        "html": "<input type=\"file\" class=\"file-input\" />",
+        "css": ".file-input { font-size: 14px; }\n.file-input::file-selector-button { padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; margin-right: 12px; transition: background 0.2s; }\n.file-input::file-selector-button:hover { background: #1d4ed8; }",
+        "editableProperties": [
+          "background",
+          "color",
+          "border-radius"
+        ]
+      },
+      "relatedProperties": [
+        "::placeholder"
+      ],
+      "tips": "기본 파일 입력 버튼은 브라우저마다 다르게 보인다. ::file-selector-button으로 통일된 스타일을 적용할 수 있다."
+    },
+    {
+      "id": "view-transition-old",
+      "name": "::view-transition-old",
+      "type": "pseudo-element",
+      "description": "뷰 전환 시 이전(old) 상태의 스냅샷을 스타일링한다.",
+      "syntax": "::view-transition-old(<transition-name>) { }",
+      "values": [
+        {
+          "value": "root",
+          "description": "전체 페이지 전환"
+        },
+        {
+          "value": "<custom-ident>",
+          "description": "특정 요소 전환"
+        }
+      ],
+      "keywords": [
+        "뷰전환",
+        "이전상태",
+        "페이지전환",
+        "트랜지션"
+      ],
+      "component": {
+        "html": "<div class=\"vt-demo\">뷰 전환 데모</div>",
+        "css": "::view-transition-old(root) { animation: fadeOut 0.3s ease-out; }\n@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }\n.vt-demo { padding: 20px; background: #f3f4f6; border-radius: 8px; view-transition-name: demo; }",
+        "editableProperties": [
+          "animation"
+        ]
+      },
+      "relatedProperties": [
+        "::view-transition-new",
+        "::view-transition-group",
+        "::view-transition-image-pair"
+      ],
+      "tips": "View Transition API와 함께 사용한다. document.startViewTransition()으로 트리거하고, CSS로 전환 애니메이션을 커스터마이즈한다."
+    },
+    {
+      "id": "view-transition-new",
+      "name": "::view-transition-new",
+      "type": "pseudo-element",
+      "description": "뷰 전환 시 새로운(new) 상태의 스냅샷을 스타일링한다.",
+      "syntax": "::view-transition-new(<transition-name>) { }",
+      "values": [
+        {
+          "value": "root",
+          "description": "전체 페이지 전환"
+        },
+        {
+          "value": "<custom-ident>",
+          "description": "특정 요소 전환"
+        }
+      ],
+      "keywords": [
+        "뷰전환",
+        "새상태",
+        "페이지전환"
+      ],
+      "component": {
+        "html": "<div class=\"vtn-demo\">새로운 뷰</div>",
+        "css": "::view-transition-new(root) { animation: fadeIn 0.3s ease-out; }\n@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }\n.vtn-demo { padding: 20px; background: #eff6ff; border-radius: 8px; view-transition-name: demo-new; }",
+        "editableProperties": [
+          "animation"
+        ]
+      },
+      "relatedProperties": [
+        "::view-transition-old",
+        "::view-transition-group"
+      ],
+      "tips": "::view-transition-old과 ::view-transition-new를 함께 커스터마이즈하면 슬라이드, 크로스페이드 등 다양한 페이지 전환 효과를 만들 수 있다."
+    },
+    {
+      "id": "view-transition-group",
+      "name": "::view-transition-group",
+      "type": "pseudo-element",
+      "description": "뷰 전환의 그룹 컨테이너를 스타일링한다. 전환 중 크기와 위치 애니메이션을 담당한다.",
+      "syntax": "::view-transition-group(<transition-name>) { }",
+      "values": [
+        {
+          "value": "root",
+          "description": "루트 전환 그룹"
+        },
+        {
+          "value": "<custom-ident>",
+          "description": "특정 전환 그룹"
+        }
+      ],
+      "keywords": [
+        "뷰전환그룹",
+        "전환컨테이너"
+      ],
+      "component": {
+        "html": "<div class=\"vtg-demo\">그룹 전환</div>",
+        "css": "::view-transition-group(root) { animation-duration: 0.5s; animation-timing-function: ease-in-out; }\n.vtg-demo { padding: 20px; background: #fef3c7; border-radius: 8px; view-transition-name: group-demo; }",
+        "editableProperties": [
+          "animation-duration",
+          "animation-timing-function"
+        ]
+      },
+      "relatedProperties": [
+        "::view-transition-image-pair",
+        "::view-transition-old",
+        "::view-transition-new"
+      ],
+      "tips": "::view-transition-group은 old와 new 스냅샷 사이의 위치와 크기 변환을 자동으로 애니메이션한다."
+    },
+    {
+      "id": "view-transition-image-pair",
+      "name": "::view-transition-image-pair",
+      "type": "pseudo-element",
+      "description": "뷰 전환에서 old와 new 스냅샷 이미지 쌍을 감싸는 컨테이너를 스타일링한다.",
+      "syntax": "::view-transition-image-pair(<transition-name>) { }",
+      "values": [
+        {
+          "value": "root",
+          "description": "루트 이미지 쌍"
+        },
+        {
+          "value": "<custom-ident>",
+          "description": "특정 이미지 쌍"
+        }
+      ],
+      "keywords": [
+        "이미지쌍",
+        "뷰전환이미지"
+      ],
+      "component": {
+        "html": "<div class=\"vtip-demo\">이미지 쌍 전환</div>",
+        "css": "::view-transition-image-pair(root) { isolation: auto; }\n.vtip-demo { padding: 20px; background: #dcfce7; border-radius: 8px; view-transition-name: pair-demo; }",
+        "editableProperties": [
+          "isolation"
+        ]
+      },
+      "relatedProperties": [
+        "::view-transition-group",
+        "::view-transition-old",
+        "::view-transition-new"
+      ],
+      "tips": "isolation: auto를 설정하면 old와 new가 자연스럽게 블렌딩된다. 기본값은 isolation: isolate이다."
+    },
+    {
+      "id": "combinator-descendant",
+      "name": "(공백) 자손 결합자",
+      "type": "combinator",
+      "description": "첫 번째 요소의 자손(모든 깊이)인 두 번째 요소를 선택한다.",
+      "syntax": "A B { }",
+      "values": [],
+      "keywords": [
+        "자손",
+        "하위",
+        "공백",
+        "후손결합자"
+      ],
+      "component": {
+        "html": "<div class=\"parent-d\">\n  <p>직접 자식 p</p>\n  <div>\n    <p>손자 p</p>\n  </div>\n</div>",
+        "css": ".parent-d { padding: 16px; background: #f3f4f6; border-radius: 8px; }\n.parent-d p { color: #2563eb; font-weight: bold; padding: 8px; margin: 4px 0; background: #dbeafe; border-radius: 4px; }",
+        "editableProperties": [
+          "color",
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        "> 자식 결합자",
+        "~ 일반 형제 결합자"
+      ],
+      "tips": "자손 결합자는 모든 깊이의 자손을 선택한다. 직접 자식만 선택하려면 > (자식 결합자)를 사용하자."
+    },
+    {
+      "id": "combinator-child",
+      "name": "> 자식 결합자",
+      "type": "combinator",
+      "description": "첫 번째 요소의 직접 자식인 두 번째 요소만 선택한다.",
+      "syntax": "A > B { }",
+      "values": [],
+      "keywords": [
+        "자식",
+        "직접자식",
+        "꺾쇠"
+      ],
+      "component": {
+        "html": "<ul class=\"child-demo\">\n  <li>직접 자식 1\n    <ul>\n      <li>손자</li>\n    </ul>\n  </li>\n  <li>직접 자식 2</li>\n</ul>",
+        "css": ".child-demo { list-style: none; padding: 0; }\n.child-demo > li { padding: 10px; background: #dcfce7; margin: 4px 0; border-radius: 6px; font-weight: bold; }\n.child-demo > li > ul { margin-top: 8px; }\n.child-demo > li > ul > li { background: #f3f4f6; font-weight: normal; }",
+        "editableProperties": [
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        "(공백) 자손 결합자"
+      ],
+      "tips": "컴포넌트 스타일링 시 > 결합자를 사용하면 하위 컴포넌트에 스타일이 침투하는 것을 방지할 수 있다."
+    },
+    {
+      "id": "combinator-adjacent-sibling",
+      "name": "+ 인접 형제 결합자",
+      "type": "combinator",
+      "description": "첫 번째 요소 바로 다음에 오는 형제 요소를 선택한다.",
+      "syntax": "A + B { }",
+      "values": [],
+      "keywords": [
+        "인접형제",
+        "바로다음",
+        "플러스"
+      ],
+      "component": {
+        "html": "<div class=\"adj-demo\">\n  <h3>제목</h3>\n  <p>제목 바로 다음 단락</p>\n  <p>두 번째 단락</p>\n</div>",
+        "css": ".adj-demo h3 { margin: 0 0 4px; color: #1f2937; }\n.adj-demo p { margin: 4px 0; padding: 8px; border-radius: 4px; }\n.adj-demo h3 + p { background: #fef3c7; font-weight: bold; color: #92400e; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "~ 일반 형제 결합자"
+      ],
+      "tips": "폼에서 label + input, 제목 뒤 첫 단락 등을 선택할 때 유용하다. 두 요소 사이에 다른 요소가 있으면 매칭되지 않는다."
+    },
+    {
+      "id": "combinator-general-sibling",
+      "name": "~ 일반 형제 결합자",
+      "type": "combinator",
+      "description": "첫 번째 요소 이후의 모든 형제 요소를 선택한다 (바로 다음이 아니어도 됨).",
+      "syntax": "A ~ B { }",
+      "values": [],
+      "keywords": [
+        "일반형제",
+        "형제",
+        "물결표"
+      ],
+      "component": {
+        "html": "<div class=\"gen-demo\">\n  <h3>제목</h3>\n  <span>중간 요소</span>\n  <p>형제 단락 1</p>\n  <p>형제 단락 2</p>\n</div>",
+        "css": ".gen-demo h3 { margin: 0 0 4px; color: #1f2937; }\n.gen-demo span { display: block; padding: 4px 8px; color: #6b7280; }\n.gen-demo p { margin: 4px 0; padding: 8px; border-radius: 4px; }\n.gen-demo h3 ~ p { background: #ede9fe; color: #5b21b6; }",
+        "editableProperties": [
+          "background",
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "+ 인접 형제 결합자"
+      ],
+      "tips": "CSS-only 인터랙션에서 ~ 결합자를 활용하면 체크박스 상태에 따라 떨어져 있는 형제 요소를 스타일링할 수 있다."
+    },
+    {
+      "id": "combinator-column",
+      "name": "|| 열 결합자",
+      "type": "combinator",
+      "description": "테이블의 특정 열에 속하는 셀을 선택한다. (실험적 기능, 브라우저 지원 제한적)",
+      "syntax": "col || td { }",
+      "values": [],
+      "keywords": [
+        "열결합자",
+        "테이블열",
+        "컬럼"
+      ],
+      "component": {
+        "html": "<table class=\"col-demo\">\n  <colgroup>\n    <col class=\"highlight-col\" />\n    <col />\n  </colgroup>\n  <tr><td>A1</td><td>B1</td></tr>\n  <tr><td>A2</td><td>B2</td></tr>\n</table>",
+        "css": ".col-demo { border-collapse: collapse; width: 200px; }\n.col-demo td { padding: 10px; border: 1px solid #e5e7eb; text-align: center; }\n.col-demo .highlight-col { background: #dbeafe; }",
+        "editableProperties": [
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        "> 자식 결합자"
+      ],
+      "tips": "열 결합자(||)는 아직 실험적 기능이며 브라우저 지원이 거의 없다. 현재는 <col> 요소에 클래스를 적용하는 방식을 사용하자."
+    }
+  ]
+}

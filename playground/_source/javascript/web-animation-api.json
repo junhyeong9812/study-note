@@ -1,0 +1,303 @@
+{
+  "category": "web-animation-api",
+  "categoryName": "Web Animations API",
+  "description": "브라우저 네이티브 애니메이션 API로 CSS 애니메이션을 JS에서 제어",
+  "properties": [
+    {
+      "id": "element-animate",
+      "name": "Element.animate()",
+      "description": "요소에 키프레임 기반 애니메이션을 JS로 직접 생성한다. CSS @keyframes 없이 동적으로 애니메이션을 만들 수 있다.",
+      "syntax": "element.animate(keyframes, options)",
+      "keywords": [
+        "애니메이트",
+        "키프레임",
+        "웹애니메이션",
+        "animate",
+        "동적애니메이션"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"box\" id=\"animBox\">Click me</div>\n</div>",
+        "css": ".scene { display: flex; justify-content: center; align-items: center; min-height: 200px; }\n.box { width: 100px; height: 100px; background: #3b82f6; color: white; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-weight: bold; cursor: pointer; }",
+        "js": "const box = document.getElementById('animBox');\n\nbox.addEventListener('click', () => {\n  box.animate(\n    [\n      { transform: 'scale(1) rotate(0deg)', background: '#3b82f6' },\n      { transform: 'scale(1.3) rotate(180deg)', background: '#8b5cf6' },\n      { transform: 'scale(1) rotate(360deg)', background: '#3b82f6' }\n    ],\n    {\n      duration: 800,\n      easing: 'ease-in-out'\n    }\n  );\n});",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "KeyframeEffect",
+        "Animation"
+      ],
+      "tips": "animate()는 Animation 객체를 반환한다. CSS @keyframes와 달리 JS 변수로 키프레임 값을 동적 생성할 수 있어 인터랙티브 애니메이션에 강력하다."
+    },
+    {
+      "id": "animation-controls",
+      "name": "Animation.play/pause/reverse/cancel",
+      "description": "Animation 객체의 메서드로 애니메이션을 재생, 일시정지, 역재생, 취소할 수 있다.",
+      "syntax": "animation.play() / .pause() / .reverse() / .cancel()",
+      "keywords": [
+        "재생",
+        "일시정지",
+        "역재생",
+        "취소",
+        "컨트롤",
+        "제어"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"box\" id=\"ctrlBox\">Animated</div>\n  <div class=\"buttons\">\n    <button id=\"btnPlay\">Play</button>\n    <button id=\"btnPause\">Pause</button>\n    <button id=\"btnReverse\">Reverse</button>\n    <button id=\"btnCancel\">Cancel</button>\n  </div>\n</div>",
+        "css": ".scene { display: flex; flex-direction: column; align-items: center; gap: 16px; min-height: 200px; justify-content: center; }\n.box { width: 80px; height: 80px; background: #ef4444; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; font-size: 13px; }\n.buttons { display: flex; gap: 8px; }\n.buttons button { padding: 6px 12px; border: none; border-radius: 6px; background: #374151; color: white; cursor: pointer; font-size: 13px; }",
+        "js": "const box = document.getElementById('ctrlBox');\n\nconst anim = box.animate(\n  [\n    { transform: 'translateX(-100px)' },\n    { transform: 'translateX(100px)' }\n  ],\n  {\n    duration: 2000,\n    iterations: Infinity,\n    direction: 'alternate',\n    easing: 'ease-in-out'\n  }\n);\n\ndocument.getElementById('btnPlay').onclick = () => anim.play();\ndocument.getElementById('btnPause').onclick = () => anim.pause();\ndocument.getElementById('btnReverse').onclick = () => anim.reverse();\ndocument.getElementById('btnCancel').onclick = () => anim.cancel();",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "Element.animate()",
+        "Animation.playState"
+      ],
+      "tips": "pause() 후 play()하면 멈춘 지점에서 이어서 재생된다. reverse()는 현재 방향을 뒤집는다. cancel()은 애니메이션 효과를 즉시 제거한다."
+    },
+    {
+      "id": "animation-finished",
+      "name": "Animation.finished",
+      "description": "애니메이션 완료 시점을 Promise로 감지한다. async/await 패턴으로 순차 애니메이션 체이닝이 가능하다.",
+      "syntax": "await animation.finished",
+      "keywords": [
+        "완료",
+        "프로미스",
+        "체이닝",
+        "순차애니메이션",
+        "finished",
+        "async"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"box\" id=\"seqBox\">Click to start</div>\n</div>",
+        "css": ".scene { display: flex; justify-content: center; align-items: center; min-height: 200px; }\n.box { width: 100px; height: 100px; background: #10b981; color: white; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-weight: bold; font-size: 13px; cursor: pointer; }",
+        "js": "const box = document.getElementById('seqBox');\n\nbox.addEventListener('click', async () => {\n  // 1단계: 오른쪽으로 이동\n  const a1 = box.animate(\n    [{ transform: 'translateX(0)' }, { transform: 'translateX(80px)' }],\n    { duration: 500, fill: 'forwards' }\n  );\n  await a1.finished;\n\n  // 2단계: 아래로 이동\n  const a2 = box.animate(\n    [{ transform: 'translate(80px, 0)' }, { transform: 'translate(80px, 50px)' }],\n    { duration: 500, fill: 'forwards' }\n  );\n  await a2.finished;\n\n  // 3단계: 원래 위치로\n  box.animate(\n    [{ transform: 'translate(80px, 50px)' }, { transform: 'translate(0, 0)' }],\n    { duration: 600, easing: 'ease-in-out', fill: 'forwards' }\n  );\n});",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "Element.animate()",
+        "Promise"
+      ],
+      "tips": "finished는 fill: 'forwards'와 함께 써야 이전 애니메이션 상태를 유지한 채 다음 단계로 넘어간다. iterations: Infinity인 애니메이션은 finished가 resolve되지 않는다."
+    },
+    {
+      "id": "web-animation-api--animation-timeline",
+      "name": "Animation.currentTime / playbackRate",
+      "description": "currentTime으로 애니메이션 타임라인을 직접 조작(스크럽)하고, playbackRate로 재생 속도를 제어한다.",
+      "syntax": "animation.currentTime = ms; animation.playbackRate = rate;",
+      "keywords": [
+        "타임라인",
+        "스크럽",
+        "재생속도",
+        "currentTime",
+        "playbackRate",
+        "슬라이더"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"box\" id=\"scrubBox\">Scrub me</div>\n  <div class=\"controls\">\n    <label>Timeline: <input type=\"range\" id=\"scrubSlider\" min=\"0\" max=\"1000\" value=\"0\"></label>\n    <label>Speed: <input type=\"range\" id=\"speedSlider\" min=\"-2\" max=\"3\" step=\"0.1\" value=\"1\"></label>\n    <span id=\"speedLabel\">1x</span>\n  </div>\n</div>",
+        "css": ".scene { display: flex; flex-direction: column; align-items: center; gap: 16px; min-height: 200px; justify-content: center; }\n.box { width: 80px; height: 80px; background: #f59e0b; color: white; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; font-size: 12px; }\n.controls { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }\n.controls label { display: flex; align-items: center; gap: 8px; }\n.controls input[type=range] { width: 180px; }",
+        "js": "const box = document.getElementById('scrubBox');\nconst scrubSlider = document.getElementById('scrubSlider');\nconst speedSlider = document.getElementById('speedSlider');\nconst speedLabel = document.getElementById('speedLabel');\n\nconst anim = box.animate(\n  [\n    { transform: 'rotate(0deg) scale(1)', background: '#f59e0b' },\n    { transform: 'rotate(360deg) scale(1.5)', background: '#ef4444' }\n  ],\n  { duration: 1000, fill: 'both' }\n);\nanim.pause();\n\n// 타임라인 스크럽\nscrubSlider.addEventListener('input', (e) => {\n  anim.currentTime = Number(e.target.value);\n});\n\n// 재생 속도 조절\nspeedSlider.addEventListener('input', (e) => {\n  const rate = Number(e.target.value);\n  anim.playbackRate = rate;\n  speedLabel.textContent = rate + 'x';\n  anim.play();\n});",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "Animation.play()",
+        "Animation.pause()"
+      ],
+      "tips": "currentTime을 스크롤 위치에 연동하면 스크롤 기반 애니메이션을 만들 수 있다. playbackRate에 음수를 넣으면 역재생, 0이면 정지 효과이다."
+    },
+    {
+      "id": "keyframe-effect",
+      "name": "KeyframeEffect",
+      "description": "키프레임 효과를 객체로 분리하여 재사용하거나, 여러 요소에 동일한 효과를 적용할 수 있다.",
+      "syntax": "new KeyframeEffect(target, keyframes, options)",
+      "keywords": [
+        "키프레임이펙트",
+        "효과객체",
+        "재사용",
+        "KeyframeEffect"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"box\" id=\"kfBox1\">A</div>\n  <div class=\"box\" id=\"kfBox2\">B</div>\n  <button id=\"kfBtn\">Animate Both</button>\n</div>",
+        "css": ".scene { display: flex; align-items: center; gap: 16px; justify-content: center; min-height: 200px; flex-wrap: wrap; }\n.box { width: 70px; height: 70px; background: #6366f1; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; font-size: 18px; }\n#kfBtn { padding: 8px 16px; border: none; border-radius: 6px; background: #374151; color: white; cursor: pointer; }",
+        "js": "const box1 = document.getElementById('kfBox1');\nconst box2 = document.getElementById('kfBox2');\n\n// 재사용 가능한 키프레임 정의\nconst bounceKeyframes = [\n  { transform: 'translateY(0)', easing: 'ease-out' },\n  { transform: 'translateY(-40px)', easing: 'ease-in' },\n  { transform: 'translateY(0)' }\n];\nconst bounceOptions = { duration: 600, iterations: 2 };\n\ndocument.getElementById('kfBtn').addEventListener('click', () => {\n  // 같은 키프레임을 다른 요소에 적용\n  const effect1 = new KeyframeEffect(box1, bounceKeyframes, bounceOptions);\n  const effect2 = new KeyframeEffect(box2, bounceKeyframes, {\n    ...bounceOptions,\n    delay: 200  // B는 약간 늦게 시작\n  });\n\n  new Animation(effect1, document.timeline).play();\n  new Animation(effect2, document.timeline).play();\n});",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "Animation",
+        "Element.animate()"
+      ],
+      "tips": "KeyframeEffect로 분리하면 같은 애니메이션을 여러 요소에 delay만 다르게 적용하는 스태거 패턴을 깔끔하게 구현할 수 있다."
+    },
+    {
+      "id": "animation-timing-options",
+      "name": "Animation timing options",
+      "description": "animate()의 두 번째 인자로 duration, easing, iterations, fill, delay, direction, composite 등 다양한 타이밍 옵션을 설정한다.",
+      "syntax": "{ duration, easing, iterations, fill, delay, endDelay, direction, composite }",
+      "keywords": [
+        "타이밍",
+        "옵션",
+        "duration",
+        "easing",
+        "iterations",
+        "fill",
+        "delay",
+        "direction"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"box\" id=\"optBox\">Options</div>\n  <button id=\"optBtn\">Run</button>\n</div>",
+        "css": ".scene { display: flex; flex-direction: column; align-items: center; gap: 16px; min-height: 220px; justify-content: center; }\n.box { width: 80px; height: 80px; background: #ec4899; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; }\n#optBtn { padding: 8px 16px; border: none; border-radius: 6px; background: #374151; color: white; cursor: pointer; }",
+        "js": "const box = document.getElementById('optBox');\n\ndocument.getElementById('optBtn').addEventListener('click', () => {\n  box.animate(\n    [\n      { transform: 'translateX(0) scale(1)', opacity: 1 },\n      { transform: 'translateX(100px) scale(1.2)', opacity: 0.5 },\n      { transform: 'translateX(0) scale(1)', opacity: 1 }\n    ],\n    {\n      duration: 1500,       // 밀리초 단위\n      easing: 'ease-in-out', // 가속/감속 곡선\n      iterations: 2,         // 반복 횟수 (Infinity 가능)\n      fill: 'forwards',      // 끝나면 마지막 상태 유지\n      delay: 300,            // 시작 전 대기 (ms)\n      direction: 'alternate', // 왕복 재생\n      composite: 'replace'   // 기존 애니메이션 대체\n    }\n  );\n});",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "Element.animate()",
+        "KeyframeEffect"
+      ],
+      "tips": "fill: 'forwards'는 애니메이션 종료 후 마지막 프레임 상태를 유지한다. direction: 'alternate'와 iterations를 함께 쓰면 자연스러운 왕복 효과를 만들 수 있다."
+    },
+    {
+      "id": "animation-composite",
+      "name": "Multiple animations composition",
+      "description": "composite 옵션으로 같은 요소에 걸린 여러 애니메이션의 합성 방식을 제어한다. 'add'는 값을 더하고, 'accumulate'는 누적한다.",
+      "syntax": "composite: 'replace' | 'add' | 'accumulate'",
+      "keywords": [
+        "합성",
+        "composite",
+        "add",
+        "accumulate",
+        "다중애니메이션",
+        "복합"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"box\" id=\"compBox\">Composite</div>\n  <div class=\"buttons\">\n    <button id=\"compReplace\">replace</button>\n    <button id=\"compAdd\">add</button>\n    <button id=\"compAccum\">accumulate</button>\n  </div>\n</div>",
+        "css": ".scene { display: flex; flex-direction: column; align-items: center; gap: 16px; min-height: 220px; justify-content: center; }\n.box { width: 80px; height: 80px; background: #14b8a6; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; font-size: 13px; }\n.buttons { display: flex; gap: 8px; }\n.buttons button { padding: 6px 12px; border: none; border-radius: 6px; background: #374151; color: white; cursor: pointer; font-size: 13px; }",
+        "js": "const box = document.getElementById('compBox');\n\n// 기본 회전 애니메이션\nbox.animate(\n  [{ transform: 'rotate(0deg)' }, { transform: 'rotate(45deg)' }],\n  { duration: 1000, fill: 'forwards' }\n);\n\nfunction addAnimation(compositeMode) {\n  // 기존 애니메이션 위에 추가 이동 적용\n  box.animate(\n    [\n      { transform: 'translateX(0px)' },\n      { transform: 'translateX(80px)' }\n    ],\n    {\n      duration: 1000,\n      fill: 'forwards',\n      composite: compositeMode  // 'replace', 'add', 'accumulate'\n    }\n  );\n}\n\ndocument.getElementById('compReplace').onclick = () => addAnimation('replace');\ndocument.getElementById('compAdd').onclick = () => addAnimation('add');\ndocument.getElementById('compAccum').onclick = () => addAnimation('accumulate');",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "Element.animate()",
+        "Animation timing options"
+      ],
+      "tips": "'replace'는 이전 값을 덮어쓰고, 'add'는 변환을 추가로 합성한다. 예를 들어 rotate(45deg) + translateX(80px)가 동시에 적용된다. 'accumulate'는 같은 타입의 값을 수치적으로 더한다."
+    },
+    {
+      "id": "get-animations",
+      "name": "getAnimations()",
+      "description": "요소에 현재 걸린 모든 애니메이션 목록을 배열로 반환한다. 전체 문서의 애니메이션도 조회할 수 있다.",
+      "syntax": "element.getAnimations() / document.getAnimations()",
+      "keywords": [
+        "애니메이션조회",
+        "getAnimations",
+        "목록",
+        "일괄제어",
+        "전체정지"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"box\" id=\"gaBox1\">A</div>\n  <div class=\"box\" id=\"gaBox2\">B</div>\n  <div class=\"buttons\">\n    <button id=\"gaAdd\">Add Anim</button>\n    <button id=\"gaPauseAll\">Pause All</button>\n    <button id=\"gaResumeAll\">Resume All</button>\n    <button id=\"gaInfo\">Count</button>\n  </div>\n  <div id=\"gaOutput\" class=\"output\"></div>\n</div>",
+        "css": ".scene { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 220px; justify-content: center; }\n.scene .box { width: 60px; height: 60px; background: #8b5cf6; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; display: inline-flex; }\n.buttons { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }\n.buttons button { padding: 6px 10px; border: none; border-radius: 6px; background: #374151; color: white; cursor: pointer; font-size: 12px; }\n.output { font-size: 13px; color: #6b7280; min-height: 20px; }",
+        "js": "const box1 = document.getElementById('gaBox1');\nconst box2 = document.getElementById('gaBox2');\nconst output = document.getElementById('gaOutput');\n\n// 애니메이션 추가\ndocument.getElementById('gaAdd').onclick = () => {\n  box1.animate(\n    [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],\n    { duration: 2000, iterations: Infinity }\n  );\n  box2.animate(\n    [{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }],\n    { duration: 1000, iterations: Infinity, direction: 'alternate' }\n  );\n};\n\n// 모든 애니메이션 일시정지\ndocument.getElementById('gaPauseAll').onclick = () => {\n  document.getAnimations().forEach(a => a.pause());\n};\n\n// 모든 애니메이션 재개\ndocument.getElementById('gaResumeAll').onclick = () => {\n  document.getAnimations().forEach(a => a.play());\n};\n\n// 애니메이션 개수 표시\ndocument.getElementById('gaInfo').onclick = () => {\n  const total = document.getAnimations().length;\n  const onBox1 = box1.getAnimations().length;\n  output.textContent = `전체: ${total}개, Box A: ${onBox1}개`;\n};",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "Element.animate()",
+        "Animation.cancel()"
+      ],
+      "tips": "페이지 전환이나 모달 닫기 시 document.getAnimations().forEach(a => a.cancel())로 모든 애니메이션을 일괄 정리할 수 있다. 디버깅 시 실행 중인 애니메이션을 확인하는 데도 유용하다."
+    },
+    {
+      "id": "raf-basics",
+      "name": "requestAnimationFrame 기초",
+      "description": "브라우저 렌더링 주기(보통 60fps)에 맞춰 콜백을 실행하는 프레임 단위 루프. 부드러운 커스텀 애니메이션의 기본이다.",
+      "syntax": "requestAnimationFrame(callback)",
+      "keywords": [
+        "requestAnimationFrame",
+        "rAF",
+        "프레임",
+        "렌더링루프",
+        "60fps",
+        "애니메이션루프"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"ball\" id=\"rafBall\"></div>\n  <button id=\"rafStart\">Start</button>\n</div>",
+        "css": ".scene { position: relative; min-height: 200px; display: flex; flex-direction: column; align-items: center; gap: 16px; overflow: hidden; }\n.ball { width: 40px; height: 40px; background: #f43f5e; border-radius: 50%; position: absolute; top: 20px; left: 20px; }\n#rafStart { position: relative; z-index: 1; padding: 8px 16px; border: none; border-radius: 6px; background: #374151; color: white; cursor: pointer; align-self: center; margin-top: 160px; }",
+        "js": "const ball = document.getElementById('rafBall');\nlet x = 20;\nlet running = false;\n\nfunction animate() {\n  x += 2;  // 매 프레임마다 2px 이동\n\n  // 경계에 닿으면 되돌리기\n  if (x > 280) x = 20;\n\n  ball.style.left = x + 'px';\n\n  // 다음 프레임 예약\n  if (running) {\n    requestAnimationFrame(animate);\n  }\n}\n\ndocument.getElementById('rafStart').addEventListener('click', () => {\n  running = !running;\n  if (running) {\n    requestAnimationFrame(animate);\n  }\n});",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "cancelAnimationFrame",
+        "performance.now()"
+      ],
+      "tips": "requestAnimationFrame은 탭이 비활성화되면 자동으로 일시정지되어 배터리를 절약한다. setTimeout/setInterval보다 항상 부드럽고 효율적이다."
+    },
+    {
+      "id": "raf-deltatime",
+      "name": "rAF with deltaTime",
+      "description": "프레임 간 경과 시간(deltaTime)을 계산하여 프레임률에 독립적인 일정 속도 애니메이션을 구현한다.",
+      "syntax": "requestAnimationFrame((timestamp) => { ... })",
+      "keywords": [
+        "deltaTime",
+        "시간기반",
+        "프레임독립",
+        "타임스탬프",
+        "일정속도"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"orbit\" id=\"dtOrbit\">\n    <div class=\"planet\" id=\"dtPlanet\"></div>\n  </div>\n</div>",
+        "css": ".scene { display: flex; justify-content: center; align-items: center; min-height: 220px; }\n.orbit { position: relative; width: 180px; height: 180px; border: 2px dashed #e5e7eb; border-radius: 50%; }\n.planet { width: 24px; height: 24px; background: #f59e0b; border-radius: 50%; position: absolute; top: -12px; left: 50%; margin-left: -12px; }",
+        "js": "const orbit = document.getElementById('dtOrbit');\nconst planet = document.getElementById('dtPlanet');\nconst radius = 90;\nlet angle = 0;\nlet lastTime = 0;\nconst speed = 0.002; // 라디안/ms\n\nfunction animate(timestamp) {\n  if (!lastTime) lastTime = timestamp;\n  const deltaTime = timestamp - lastTime;\n  lastTime = timestamp;\n\n  // 프레임률에 관계없이 일정 속도\n  angle += speed * deltaTime;\n\n  const x = Math.cos(angle) * radius;\n  const y = Math.sin(angle) * radius;\n\n  planet.style.left = (90 + x - 12) + 'px';\n  planet.style.top = (90 + y - 12) + 'px';\n\n  requestAnimationFrame(animate);\n}\n\nrequestAnimationFrame(animate);",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "requestAnimationFrame",
+        "performance.now()"
+      ],
+      "tips": "deltaTime을 사용하면 60fps든 144fps든 애니메이션 속도가 동일하다. 게임 개발에서 필수적인 패턴이며, speed 값을 조절해 속도를 제어한다."
+    },
+    {
+      "id": "raf-cancellation",
+      "name": "rAF cancellation pattern",
+      "description": "cancelAnimationFrame으로 예약된 rAF 콜백을 취소하여 메모리 누수와 불필요한 연산을 방지한다.",
+      "syntax": "const id = requestAnimationFrame(cb); cancelAnimationFrame(id);",
+      "keywords": [
+        "취소",
+        "cancelAnimationFrame",
+        "정리",
+        "클린업",
+        "메모리누수방지"
+      ],
+      "component": {
+        "html": "<div class=\"scene\">\n  <div class=\"bar-container\">\n    <div class=\"progress-bar\" id=\"cancelBar\"></div>\n  </div>\n  <div class=\"buttons\">\n    <button id=\"cancelStart\">Start</button>\n    <button id=\"cancelStop\">Stop</button>\n    <button id=\"cancelReset\">Reset</button>\n  </div>\n</div>",
+        "css": ".scene { display: flex; flex-direction: column; align-items: center; gap: 16px; min-height: 150px; justify-content: center; }\n.bar-container { width: 280px; height: 24px; background: #e5e7eb; border-radius: 12px; overflow: hidden; }\n.progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); border-radius: 12px; transition: none; }\n.buttons { display: flex; gap: 8px; }\n.buttons button { padding: 6px 14px; border: none; border-radius: 6px; background: #374151; color: white; cursor: pointer; font-size: 13px; }",
+        "js": "const bar = document.getElementById('cancelBar');\nlet progress = 0;\nlet rafId = null;  // rAF ID 저장\n\nfunction step() {\n  progress += 0.3;\n  if (progress >= 100) progress = 100;\n\n  bar.style.width = progress + '%';\n\n  if (progress < 100) {\n    rafId = requestAnimationFrame(step);\n  }\n}\n\ndocument.getElementById('cancelStart').onclick = () => {\n  if (rafId === null && progress < 100) {\n    rafId = requestAnimationFrame(step);\n  }\n};\n\n// cancelAnimationFrame으로 정리\ndocument.getElementById('cancelStop').onclick = () => {\n  if (rafId !== null) {\n    cancelAnimationFrame(rafId);\n    rafId = null;\n  }\n};\n\ndocument.getElementById('cancelReset').onclick = () => {\n  if (rafId !== null) {\n    cancelAnimationFrame(rafId);\n    rafId = null;\n  }\n  progress = 0;\n  bar.style.width = '0%';\n};",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "requestAnimationFrame",
+        "clearInterval"
+      ],
+      "tips": "컴포넌트 언마운트, 페이지 이동 시 반드시 cancelAnimationFrame을 호출해야 한다. React에서는 useEffect의 cleanup 함수에서, Vue에서는 onUnmounted에서 정리한다."
+    },
+    {
+      "id": "lerp-interpolation",
+      "name": "Smooth value interpolation (lerp)",
+      "description": "lerp(a, b, t) 패턴으로 현재 값에서 목표 값으로 매 프레임 부드럽게 보간한다. 마우스 따라가기, 부드러운 스크롤 등에 활용한다.",
+      "syntax": "lerp(current, target, t) => current + (target - current) * t",
+      "keywords": [
+        "lerp",
+        "보간",
+        "부드러운전환",
+        "선형보간",
+        "마우스따라가기",
+        "스무딩"
+      ],
+      "component": {
+        "html": "<div class=\"scene\" id=\"lerpScene\">\n  <div class=\"follower\" id=\"lerpFollower\"></div>\n  <p class=\"hint\">Move your mouse here</p>\n</div>",
+        "css": ".scene { position: relative; min-height: 250px; background: #f8fafc; border-radius: 12px; overflow: hidden; cursor: crosshair; display: flex; align-items: center; justify-content: center; }\n.follower { width: 30px; height: 30px; background: #ef4444; border-radius: 50%; position: absolute; top: 0; left: 0; pointer-events: none; box-shadow: 0 4px 12px rgba(239,68,68,0.4); }\n.hint { color: #9ca3af; font-size: 13px; pointer-events: none; }",
+        "js": "const scene = document.getElementById('lerpScene');\nconst follower = document.getElementById('lerpFollower');\n\n// lerp 함수: a에서 b로 t 비율만큼 보간\nfunction lerp(a, b, t) {\n  return a + (b - a) * t;\n}\n\nlet mouseX = 0, mouseY = 0;\nlet currentX = 0, currentY = 0;\n\nscene.addEventListener('mousemove', (e) => {\n  const rect = scene.getBoundingClientRect();\n  mouseX = e.clientX - rect.left - 15;\n  mouseY = e.clientY - rect.top - 15;\n});\n\nfunction animate() {\n  // t = 0.08 → 부드럽게, t = 0.5 → 빠르게 따라감\n  currentX = lerp(currentX, mouseX, 0.08);\n  currentY = lerp(currentY, mouseY, 0.08);\n\n  follower.style.transform = `translate(${currentX}px, ${currentY}px)`;\n\n  requestAnimationFrame(animate);\n}\n\nrequestAnimationFrame(animate);",
+        "editablePart": "js"
+      },
+      "relatedProperties": [
+        "requestAnimationFrame",
+        "transform"
+      ],
+      "tips": "t 값이 작을수록(0.01~0.05) 느리고 부드러운 추종, 클수록(0.1~0.3) 빠르게 따라간다. 커서 효과, 패럴랙스, 카메라 이동 등에 널리 쓰이는 필수 패턴이다."
+    }
+  ]
+}

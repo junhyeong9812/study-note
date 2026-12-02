@@ -1,0 +1,217 @@
+{
+  "category": "dom-style",
+  "categoryName": "DOM 스타일 조작",
+  "description": "JavaScript로 CSS를 동적으로 조작하는 핵심 기법들",
+  "properties": [
+    {
+      "id": "element-style",
+      "name": "element.style",
+      "description": "인라인 스타일을 직접 읽고 쓰는 가장 기본적인 방법. style 객체의 프로퍼티는 camelCase로 접근한다.",
+      "syntax": "element.style.propertyName = value",
+      "keywords": ["스타일", "인라인", "직접조작", "동적스타일", "camelCase"],
+      "component": {
+        "html": "<div id=\"box\" class=\"box\">Click to change style</div>\n<button class=\"btn\" onclick=\"changeStyle()\">Change Style</button>\n<button class=\"btn reset\" onclick=\"resetStyle()\">Reset</button>",
+        "css": ".box { width: 100px; height: 100px; background: #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; text-align: center; transition: all 0.3s; }\n.btn { margin-top: 12px; padding: 8px 16px; border: none; background: #10b981; color: white; border-radius: 4px; cursor: pointer; }\n.btn.reset { background: #6b7280; }",
+        "js": "function changeStyle() {\n  const box = document.getElementById('box');\n  box.style.width = '200px';\n  box.style.height = '200px';\n  box.style.background = '#ef4444';\n  box.style.borderRadius = '50%';\n  box.style.transform = 'rotate(45deg)';\n  box.style.boxShadow = '0 10px 30px rgba(239,68,68,0.4)';\n}\n\nfunction resetStyle() {\n  const box = document.getElementById('box');\n  box.style.cssText = '';\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "element.style은 인라인 스타일만 읽고 쓸 수 있다. 외부 스타일시트나 <style> 태그에서 온 값은 읽을 수 없으므로, 계산된 최종 값이 필요하면 getComputedStyle()을 사용해야 한다. CSS 속성명의 하이픈(-)은 camelCase로 변환한다 (예: background-color → backgroundColor)."
+    },
+    {
+      "id": "element-classlist",
+      "name": "element.classList",
+      "description": "CSS 클래스를 추가, 제거, 토글, 교체하는 메서드를 제공하는 DOMTokenList. className보다 안전하고 편리하다.",
+      "syntax": "element.classList.add() | .remove() | .toggle() | .contains() | .replace()",
+      "keywords": ["클래스", "토글", "추가", "제거", "classList", "클래스리스트", "className"],
+      "component": {
+        "html": "<div id=\"card\" class=\"card\">classList Demo</div>\n<div class=\"controls\">\n  <button onclick=\"addHighlight()\">add('highlight')</button>\n  <button onclick=\"removeHighlight()\">remove('highlight')</button>\n  <button onclick=\"toggleDark()\">toggle('dark')</button>\n  <button onclick=\"replaceTheme()\">replace('card','card-alt')</button>\n  <button onclick=\"checkClass()\">contains('highlight')?</button>\n</div>\n<div id=\"log\" class=\"log\"></div>",
+        "css": ".card { padding: 24px; background: #f0f9ff; border: 2px solid #3b82f6; border-radius: 8px; text-align: center; font-weight: bold; transition: all 0.3s; margin-bottom: 12px; }\n.card.highlight { background: #fef3c7; border-color: #f59e0b; box-shadow: 0 0 20px rgba(245,158,11,0.3); }\n.card.dark { background: #1e293b; color: #f8fafc; border-color: #475569; }\n.card-alt { padding: 24px; background: #f0fdf4; border: 2px dashed #10b981; border-radius: 16px; text-align: center; font-weight: bold; transition: all 0.3s; margin-bottom: 12px; }\n.controls { display: flex; gap: 6px; flex-wrap: wrap; }\n.controls button { padding: 6px 10px; border: 1px solid #d1d5db; background: white; border-radius: 4px; cursor: pointer; font-size: 12px; }\n.log { margin-top: 8px; padding: 8px; background: #f1f5f9; border-radius: 4px; font-size: 12px; font-family: monospace; min-height: 20px; }",
+        "js": "const card = document.getElementById('card');\nconst log = document.getElementById('log');\n\nfunction showClasses() {\n  log.textContent = 'classes: [' + [...card.classList].join(', ') + ']';\n}\n\nfunction addHighlight() {\n  card.classList.add('highlight');\n  showClasses();\n}\n\nfunction removeHighlight() {\n  card.classList.remove('highlight');\n  showClasses();\n}\n\nfunction toggleDark() {\n  card.classList.toggle('dark');\n  showClasses();\n}\n\nfunction replaceTheme() {\n  const replaced = card.classList.replace('card', 'card-alt')\n    || card.classList.replace('card-alt', 'card');\n  showClasses();\n}\n\nfunction checkClass() {\n  const has = card.classList.contains('highlight');\n  log.textContent = `contains('highlight') → ${has}`;\n}\n\nshowClasses();",
+        "editableProperties": ["js"]
+      },
+      "tips": "classList.toggle()은 두 번째 인자로 boolean을 받아 강제 추가/제거가 가능하다: el.classList.toggle('active', isActive). add()와 remove()는 여러 클래스를 동시에 전달할 수 있다: classList.add('a', 'b', 'c')."
+    },
+    {
+      "id": "get-computed-style",
+      "name": "getComputedStyle()",
+      "description": "요소에 적용된 모든 CSS의 최종 계산 값을 읽는다. 외부 스타일시트, 상속, 기본 스타일까지 포함한 실제 렌더링 값을 반환한다.",
+      "syntax": "window.getComputedStyle(element[, pseudoElement])",
+      "keywords": ["계산스타일", "최종값", "읽기전용", "computed", "getComputedStyle", "의사요소"],
+      "component": {
+        "html": "<div id=\"target\" class=\"target\">Styled Element</div>\n<button class=\"btn\" onclick=\"readStyles()\">Read Computed Styles</button>\n<div id=\"output\" class=\"output\"></div>",
+        "css": ".target { width: 200px; padding: 20px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 12px; text-align: center; font-weight: bold; font-size: 16px; margin-bottom: 12px; }\n.btn { padding: 8px 16px; border: none; background: #3b82f6; color: white; border-radius: 4px; cursor: pointer; }\n.output { margin-top: 12px; padding: 12px; background: #1e293b; color: #a5f3fc; border-radius: 8px; font-family: monospace; font-size: 12px; white-space: pre-line; min-height: 40px; }",
+        "js": "function readStyles() {\n  const el = document.getElementById('target');\n  const styles = window.getComputedStyle(el);\n  const output = document.getElementById('output');\n\n  output.textContent = [\n    `width: ${styles.width}`,\n    `height: ${styles.height}`,\n    `padding: ${styles.padding}`,\n    `background: ${styles.backgroundImage}`,\n    `color: ${styles.color}`,\n    `font-size: ${styles.fontSize}`,\n    `border-radius: ${styles.borderRadius}`,\n    `display: ${styles.display}`,\n    `box-sizing: ${styles.boxSizing}`\n  ].join('\\n');\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "getComputedStyle()는 읽기 전용이며 값을 변경할 수 없다. 반환값은 항상 절대 단위(px 등)로 변환된 resolved value이다. 두 번째 인자로 '::before', '::after' 등을 전달하면 의사 요소의 스타일도 읽을 수 있다."
+    },
+    {
+      "id": "get-bounding-client-rect",
+      "name": "getBoundingClientRect()",
+      "description": "요소의 크기(width, height)와 뷰포트 기준 위치(top, right, bottom, left, x, y)를 DOMRect 객체로 반환한다.",
+      "syntax": "element.getBoundingClientRect()",
+      "keywords": ["위치", "크기", "좌표", "바운딩", "뷰포트", "DOMRect", "offset", "사각형"],
+      "component": {
+        "html": "<div class=\"playground\">\n  <div id=\"draggable\" class=\"draggable\">Drag me or click \"Measure\"</div>\n</div>\n<button class=\"btn\" onclick=\"measure()\">Measure Position</button>\n<div id=\"info\" class=\"info\"></div>",
+        "css": ".playground { position: relative; width: 100%; height: 150px; background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: 8px; overflow: hidden; margin-bottom: 12px; }\n.draggable { position: absolute; top: 30px; left: 40px; width: 120px; height: 60px; background: #8b5cf6; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: grab; font-size: 13px; font-weight: bold; user-select: none; }\n.btn { padding: 8px 16px; border: none; background: #8b5cf6; color: white; border-radius: 4px; cursor: pointer; }\n.info { margin-top: 12px; padding: 12px; background: #1e293b; color: #c4b5fd; border-radius: 8px; font-family: monospace; font-size: 12px; white-space: pre-line; min-height: 40px; }",
+        "js": "const el = document.getElementById('draggable');\nlet isDragging = false, offsetX, offsetY;\n\nel.addEventListener('mousedown', (e) => {\n  isDragging = true;\n  offsetX = e.clientX - el.offsetLeft;\n  offsetY = e.clientY - el.offsetTop;\n  el.style.cursor = 'grabbing';\n});\n\ndocument.addEventListener('mousemove', (e) => {\n  if (!isDragging) return;\n  el.style.left = (e.clientX - offsetX) + 'px';\n  el.style.top = (e.clientY - offsetY) + 'px';\n});\n\ndocument.addEventListener('mouseup', () => {\n  isDragging = false;\n  el.style.cursor = 'grab';\n});\n\nfunction measure() {\n  const rect = el.getBoundingClientRect();\n  const info = document.getElementById('info');\n  info.textContent = [\n    `x: ${rect.x.toFixed(1)}, y: ${rect.y.toFixed(1)}`,\n    `width: ${rect.width.toFixed(1)}, height: ${rect.height.toFixed(1)}`,\n    `top: ${rect.top.toFixed(1)}, right: ${rect.right.toFixed(1)}`,\n    `bottom: ${rect.bottom.toFixed(1)}, left: ${rect.left.toFixed(1)}`\n  ].join('\\n');\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "반환값은 뷰포트 기준 좌표이므로 스크롤 위치를 포함하지 않는다. 문서 기준 좌표가 필요하면 window.scrollX/Y를 더해야 한다. transform이 적용된 요소는 변환 후의 실제 렌더링 크기와 위치를 반환한다."
+    },
+    {
+      "id": "css-custom-properties-js",
+      "name": "CSS Custom Properties via JS",
+      "description": "setProperty(), getPropertyValue(), removeProperty()로 CSS 변수(--*)를 JavaScript에서 동적으로 읽고 쓰고 삭제한다.",
+      "syntax": "element.style.setProperty('--name', value)",
+      "keywords": ["CSS변수", "커스텀프로퍼티", "setProperty", "getPropertyValue", "removeProperty", "테마", "동적변수"],
+      "component": {
+        "html": "<div id=\"themed\" class=\"themed-card\">\n  <h3>Dynamic Theme</h3>\n  <p>CSS 변수를 JS로 조작합니다</p>\n</div>\n<div class=\"controls\">\n  <label>--primary: <input type=\"color\" id=\"colorPicker\" value=\"#3b82f6\" onchange=\"updateTheme()\"></label>\n  <label>--radius: <input type=\"range\" id=\"radiusSlider\" min=\"0\" max=\"32\" value=\"8\" oninput=\"updateTheme()\">px</label>\n  <label>--spacing: <input type=\"range\" id=\"spacingSlider\" min=\"8\" max=\"40\" value=\"20\" oninput=\"updateTheme()\">px</label>\n  <button onclick=\"readVars()\">Read Variables</button>\n</div>\n<div id=\"varLog\" class=\"var-log\"></div>",
+        "css": ".themed-card { --primary: #3b82f6; --radius: 8px; --spacing: 20px; background: var(--primary); color: white; padding: var(--spacing); border-radius: var(--radius); transition: all 0.3s; margin-bottom: 12px; }\n.themed-card h3 { margin: 0 0 8px 0; }\n.themed-card p { margin: 0; opacity: 0.9; font-size: 14px; }\n.controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }\n.controls label { font-size: 13px; display: flex; align-items: center; gap: 4px; }\n.controls button { padding: 6px 12px; border: 1px solid #d1d5db; background: white; border-radius: 4px; cursor: pointer; font-size: 12px; }\n.var-log { margin-top: 8px; padding: 8px; background: #f1f5f9; border-radius: 4px; font-family: monospace; font-size: 12px; min-height: 20px; }",
+        "js": "const card = document.getElementById('themed');\n\nfunction updateTheme() {\n  const color = document.getElementById('colorPicker').value;\n  const radius = document.getElementById('radiusSlider').value;\n  const spacing = document.getElementById('spacingSlider').value;\n\n  card.style.setProperty('--primary', color);\n  card.style.setProperty('--radius', radius + 'px');\n  card.style.setProperty('--spacing', spacing + 'px');\n}\n\nfunction readVars() {\n  const computed = getComputedStyle(card);\n  const log = document.getElementById('varLog');\n  log.textContent = [\n    `--primary: ${computed.getPropertyValue('--primary').trim()}`,\n    `--radius: ${computed.getPropertyValue('--radius').trim()}`,\n    `--spacing: ${computed.getPropertyValue('--spacing').trim()}`\n  ].join(' | ');\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "CSS 변수를 :root에 설정하면 전역 테마로 사용할 수 있다: document.documentElement.style.setProperty('--color', '#fff'). getPropertyValue()로 읽을 때는 getComputedStyle()을 거쳐야 계산된 최종값을 얻을 수 있다."
+    },
+    {
+      "id": "cssstylesheet-insertrule",
+      "name": "CSSStyleSheet.insertRule()",
+      "description": "기존 스타일시트에 CSS 규칙을 동적으로 삽입한다. 인라인 스타일과 달리 선택자를 사용할 수 있어 여러 요소에 한번에 적용 가능하다.",
+      "syntax": "sheet.insertRule(rule, index)",
+      "keywords": ["insertRule", "deleteRule", "스타일시트", "규칙추가", "동적CSS", "cssRules"],
+      "component": {
+        "html": "<ul id=\"list\" class=\"styled-list\">\n  <li>Item 1</li>\n  <li>Item 2</li>\n  <li>Item 3</li>\n  <li>Item 4</li>\n</ul>\n<button class=\"btn\" onclick=\"addStripeRule()\">Add Stripe Rule</button>\n<button class=\"btn\" onclick=\"addHoverRule()\">Add Hover Rule</button>\n<button class=\"btn warn\" onclick=\"removeRules()\">Remove All Rules</button>\n<div id=\"ruleLog\" class=\"rule-log\"></div>",
+        "css": ".styled-list { list-style: none; padding: 0; margin: 0 0 12px 0; }\n.styled-list li { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; font-size: 14px; transition: all 0.2s; }\n.btn { padding: 8px 12px; border: none; background: #3b82f6; color: white; border-radius: 4px; cursor: pointer; margin-right: 6px; font-size: 13px; }\n.btn.warn { background: #ef4444; }\n.rule-log { margin-top: 8px; padding: 8px; background: #1e293b; color: #93c5fd; border-radius: 4px; font-family: monospace; font-size: 11px; white-space: pre-line; min-height: 20px; }",
+        "js": "const sheet = document.styleSheets[0];\nconst ruleLog = document.getElementById('ruleLog');\n\nfunction addStripeRule() {\n  try {\n    sheet.insertRule(\n      '.styled-list li:nth-child(even) { background: #eff6ff; }',\n      sheet.cssRules.length\n    );\n    logRules();\n  } catch(e) { ruleLog.textContent = 'Error: ' + e.message; }\n}\n\nfunction addHoverRule() {\n  try {\n    sheet.insertRule(\n      '.styled-list li:hover { background: #dbeafe; padding-left: 24px; }',\n      sheet.cssRules.length\n    );\n    logRules();\n  } catch(e) { ruleLog.textContent = 'Error: ' + e.message; }\n}\n\nfunction removeRules() {\n  while (sheet.cssRules.length > 0) {\n    sheet.deleteRule(sheet.cssRules.length - 1);\n  }\n  logRules();\n}\n\nfunction logRules() {\n  const rules = [...sheet.cssRules].map(\n    (r, i) => `[${i}] ${r.cssText}`\n  );\n  ruleLog.textContent = rules.join('\\n') || '(no rules)';\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "insertRule()의 두 번째 인자 index를 생략하면 0(맨 앞)에 삽입된다. 마지막에 추가하려면 sheet.cssRules.length를 사용한다. 교차 출처(cross-origin) 스타일시트의 cssRules에는 접근할 수 없으므로 보안 에러가 발생할 수 있다."
+    },
+    {
+      "id": "constructable-stylesheets",
+      "name": "Constructable Stylesheets",
+      "description": "new CSSStyleSheet()로 JavaScript에서 직접 스타일시트를 생성하고 adoptedStyleSheets로 문서나 Shadow DOM에 적용한다.",
+      "syntax": "const sheet = new CSSStyleSheet(); sheet.replaceSync(css); document.adoptedStyleSheets = [sheet]",
+      "keywords": ["CSSStyleSheet", "adoptedStyleSheets", "replaceSync", "replace", "생성자", "ShadowDOM", "스타일시트생성"],
+      "component": {
+        "html": "<div id=\"demo-area\" class=\"demo-area\">\n  <div class=\"item\">A</div>\n  <div class=\"item\">B</div>\n  <div class=\"item\">C</div>\n</div>\n<button class=\"btn\" onclick=\"applySheet()\">Apply Constructable Sheet</button>\n<button class=\"btn\" onclick=\"updateSheet()\">Update Sheet</button>\n<button class=\"btn warn\" onclick=\"removeSheet()\">Remove Sheet</button>",
+        "css": ".demo-area { display: flex; gap: 12px; margin-bottom: 12px; }\n.item { width: 60px; height: 60px; background: #e2e8f0; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; font-size: 18px; transition: all 0.3s; }\n.btn { padding: 8px 12px; border: none; background: #8b5cf6; color: white; border-radius: 4px; cursor: pointer; margin-right: 6px; font-size: 13px; }\n.btn.warn { background: #ef4444; }",
+        "js": "const sheet = new CSSStyleSheet();\n\nfunction applySheet() {\n  sheet.replaceSync(`\n    .item {\n      background: #8b5cf6;\n      color: white;\n      border-radius: 50%;\n      transform: scale(1.1);\n      box-shadow: 0 4px 15px rgba(139,92,246,0.4);\n    }\n  `);\n  document.adoptedStyleSheets = [\n    ...document.adoptedStyleSheets, sheet\n  ];\n}\n\nfunction updateSheet() {\n  sheet.replaceSync(`\n    .item {\n      background: linear-gradient(135deg, #f43f5e, #fb923c);\n      color: white;\n      border-radius: 12px;\n      transform: rotate(10deg) scale(1.15);\n      box-shadow: 0 4px 15px rgba(244,63,94,0.4);\n    }\n  `);\n}\n\nfunction removeSheet() {\n  document.adoptedStyleSheets =\n    document.adoptedStyleSheets.filter(s => s !== sheet);\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "replaceSync()는 동기적으로 스타일을 교체하고, replace()는 Promise를 반환하는 비동기 버전이다. adoptedStyleSheets는 배열이므로 여러 시트를 조합할 수 있다. Shadow DOM과 함께 사용하면 스타일 격리와 공유를 효율적으로 관리할 수 있다."
+    },
+    {
+      "id": "css-supports",
+      "name": "CSS.supports()",
+      "description": "브라우저가 특정 CSS 기능을 지원하는지 JavaScript에서 감지한다. @supports 규칙의 프로그래밍 버전이다.",
+      "syntax": "CSS.supports(property, value) 또는 CSS.supports(conditionText)",
+      "keywords": ["기능감지", "supports", "호환성", "브라우저지원", "폴백", "feature detection"],
+      "component": {
+        "html": "<div id=\"results\" class=\"results\"></div>",
+        "css": ".results { font-family: monospace; font-size: 13px; }\n.result-item { padding: 8px 12px; margin-bottom: 4px; border-radius: 6px; display: flex; justify-content: space-between; }\n.supported { background: #dcfce7; color: #166534; }\n.not-supported { background: #fee2e2; color: #991b1b; }",
+        "js": "const features = [\n  ['display', 'grid'],\n  ['display', 'flex'],\n  ['backdrop-filter', 'blur(10px)'],\n  ['container-type', 'inline-size'],\n  ['color', 'oklch(0.7 0.15 180)'],\n  ['animation-timeline', 'scroll()'],\n  ['anchor-name', '--a'],\n  ['text-wrap', 'balance'],\n  ['display', 'subgrid'],\n];\n\nconst results = document.getElementById('results');\n\nfeatures.forEach(([prop, val]) => {\n  const supported = CSS.supports(prop, val);\n  const div = document.createElement('div');\n  div.className = `result-item ${supported ? 'supported' : 'not-supported'}`;\n  div.innerHTML = `<span>${prop}: ${val}</span><span>${supported ? '✓' : '✗'}</span>`;\n  results.appendChild(div);\n});\n\n// 조건문 형태도 가능\nconst condResult = CSS.supports('(display: grid) and (gap: 10px)');\nconsole.log('Grid + gap:', condResult);",
+        "editableProperties": ["js"]
+      },
+      "tips": "CSS.supports()는 두 가지 형태를 지원한다: (1) 속성과 값을 분리해서 전달하는 방식, (2) @supports와 동일한 조건문 문자열을 전달하는 방식. 프로그레시브 인핸스먼트 전략에서 기능 감지 후 대체 스타일을 적용할 때 유용하다."
+    },
+    {
+      "id": "match-media",
+      "name": "matchMedia()",
+      "description": "JavaScript에서 미디어 쿼리를 평가하고, 미디어 조건 변화를 실시간으로 감지하여 반응형 로직을 구현한다.",
+      "syntax": "const mql = window.matchMedia(mediaQueryString)",
+      "keywords": ["미디어쿼리", "반응형", "matchMedia", "다크모드", "뷰포트", "실시간감지", "addEventListener"],
+      "component": {
+        "html": "<div id=\"mqStatus\" class=\"mq-status\"></div>\n<div id=\"mqLog\" class=\"mq-log\"></div>\n<p class=\"hint\">브라우저 창 크기를 조절하거나 다크모드를 토글해 보세요.</p>",
+        "css": ".mq-status { padding: 16px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 12px; transition: all 0.3s; }\n.mq-status.wide { background: #dbeafe; color: #1e40af; }\n.mq-status.narrow { background: #fef3c7; color: #92400e; }\n.mq-log { padding: 12px; background: #1e293b; color: #a5f3fc; border-radius: 8px; font-family: monospace; font-size: 12px; white-space: pre-line; margin-bottom: 8px; min-height: 60px; }\n.hint { font-size: 13px; color: #64748b; margin: 0; }",
+        "js": "const statusEl = document.getElementById('mqStatus');\nconst logEl = document.getElementById('mqLog');\nconst logs = [];\n\nfunction addLog(msg) {\n  logs.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`);\n  if (logs.length > 6) logs.pop();\n  logEl.textContent = logs.join('\\n');\n}\n\n// 뷰포트 너비 감지\nconst widthQuery = matchMedia('(min-width: 600px)');\nfunction handleWidth(e) {\n  const isWide = e.matches;\n  statusEl.textContent = isWide ? '넓은 화면 (≥600px)' : '좁은 화면 (<600px)';\n  statusEl.className = 'mq-status ' + (isWide ? 'wide' : 'narrow');\n  addLog(`Width: ${isWide ? '≥600px' : '<600px'}`);\n}\nwidthQuery.addEventListener('change', handleWidth);\nhandleWidth(widthQuery);\n\n// 다크모드 감지\nconst darkQuery = matchMedia('(prefers-color-scheme: dark)');\ndarkQuery.addEventListener('change', (e) => {\n  addLog(`Dark mode: ${e.matches ? 'ON' : 'OFF'}`);\n});\naddLog(`Dark mode: ${darkQuery.matches ? 'ON' : 'OFF'}`);",
+        "editableProperties": ["js"]
+      },
+      "tips": "matchMedia()는 CSS @media와 동일한 쿼리 문법을 사용한다. addEventListener('change', callback)으로 미디어 조건 변화를 실시간 감지한다. 구형 addListener()는 deprecated이므로 addEventListener를 사용하자. prefers-color-scheme, prefers-reduced-motion 등 사용자 설정 감지에도 활용 가능하다."
+    },
+    {
+      "id": "css-typed-om",
+      "name": "CSS Typed OM",
+      "description": "문자열 대신 타입이 있는 JavaScript 객체로 CSS 값을 다룬다. CSS.px(), CSS.percent() 등으로 타입 안전한 조작이 가능하다.",
+      "syntax": "element.attributeStyleMap.set('width', CSS.px(200))",
+      "keywords": ["TypedOM", "CSSUnitValue", "attributeStyleMap", "computedStyleMap", "CSS.px", "CSS.percent", "타입안전"],
+      "component": {
+        "html": "<div id=\"typed-box\" class=\"typed-box\">Typed OM</div>\n<div class=\"controls\">\n  <button onclick=\"setWithTypedOM()\">Set via Typed OM</button>\n  <button onclick=\"readTypedOM()\">Read Values</button>\n  <button onclick=\"animateWithTypedOM()\">Animate</button>\n</div>\n<div id=\"typedLog\" class=\"typed-log\"></div>",
+        "css": ".typed-box { width: 100px; height: 100px; background: #06b6d4; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; margin-bottom: 12px; transition: all 0.3s; }\n.controls button { padding: 6px 12px; border: 1px solid #d1d5db; background: white; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 4px; }\n.typed-log { margin-top: 8px; padding: 10px; background: #1e293b; color: #67e8f9; border-radius: 6px; font-family: monospace; font-size: 12px; white-space: pre-line; min-height: 40px; }",
+        "js": "const box = document.getElementById('typed-box');\nconst log = document.getElementById('typedLog');\n\nfunction setWithTypedOM() {\n  if (!box.attributeStyleMap) {\n    log.textContent = 'CSS Typed OM is not supported';\n    return;\n  }\n  box.attributeStyleMap.set('width', CSS.px(200));\n  box.attributeStyleMap.set('height', CSS.px(200));\n  box.attributeStyleMap.set('border-radius', CSS.percent(50));\n  box.attributeStyleMap.set('opacity', CSS.number(0.8));\n  log.textContent = 'Set: width=200px, height=200px,\\nborder-radius=50%, opacity=0.8';\n}\n\nfunction readTypedOM() {\n  if (!box.computedStyleMap) {\n    log.textContent = 'CSS Typed OM is not supported';\n    return;\n  }\n  const computed = box.computedStyleMap();\n  const w = computed.get('width');\n  const h = computed.get('height');\n  const op = computed.get('opacity');\n  log.textContent = [\n    `width: ${w} (type: ${w.constructor.name})`,\n    `height: ${h} (type: ${h.constructor.name})`,\n    `opacity: ${op} (type: ${op.constructor.name})`,\n  ].join('\\n');\n}\n\nfunction animateWithTypedOM() {\n  let size = 100;\n  const id = setInterval(() => {\n    size += 5;\n    if (size > 180) { clearInterval(id); return; }\n    box.attributeStyleMap.set('width', CSS.px(size));\n    box.attributeStyleMap.set('height', CSS.px(size));\n  }, 30);\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "CSS Typed OM은 문자열 파싱 오버헤드를 줄여 성능 이점이 있다. CSSUnitValue는 단위(unit)와 값(value)을 분리하여 산술 연산이 가능하다: CSS.px(10).value → 10, CSS.px(10).unit → 'px'. 아직 모든 브라우저에서 완전히 지원되지 않으므로 기능 감지 후 사용하자."
+    },
+    {
+      "id": "dataset-css",
+      "name": "dataset (data-* attributes)",
+      "description": "HTML data-* 속성을 JavaScript의 dataset API로 조작하고, CSS의 속성 선택자([data-*])로 스타일을 연동하는 패턴.",
+      "syntax": "element.dataset.state = 'active' → CSS: [data-state=\"active\"] { ... }",
+      "keywords": ["데이터속성", "dataset", "data-*", "속성선택자", "상태관리", "CSS연동", "attribute selector"],
+      "component": {
+        "html": "<div class=\"tabs\">\n  <button data-tab=\"home\" class=\"tab\" onclick=\"switchTab('home')\">Home</button>\n  <button data-tab=\"profile\" class=\"tab\" onclick=\"switchTab('profile')\">Profile</button>\n  <button data-tab=\"settings\" class=\"tab\" onclick=\"switchTab('settings')\">Settings</button>\n</div>\n<div id=\"panel\" data-active-tab=\"home\" class=\"panel\">\n  <div data-content=\"home\">🏠 Home content</div>\n  <div data-content=\"profile\">👤 Profile content</div>\n  <div data-content=\"settings\">⚙️ Settings content</div>\n</div>\n<div id=\"dsLog\" class=\"ds-log\"></div>",
+        "css": ".tabs { display: flex; gap: 4px; margin-bottom: 0; }\n.tab { padding: 10px 20px; border: none; background: #e2e8f0; color: #475569; cursor: pointer; border-radius: 8px 8px 0 0; font-size: 14px; font-weight: 500; transition: all 0.2s; }\n.tab[data-tab]:hover { background: #cbd5e1; }\n.panel { padding: 20px; background: #f8fafc; border-radius: 0 8px 8px 8px; border: 2px solid #e2e8f0; min-height: 60px; }\n.panel [data-content] { display: none; }\n.panel[data-active-tab=\"home\"] [data-content=\"home\"] { display: block; }\n.panel[data-active-tab=\"profile\"] [data-content=\"profile\"] { display: block; }\n.panel[data-active-tab=\"settings\"] [data-content=\"settings\"] { display: block; }\n.panel[data-active-tab=\"home\"] ~ .tabs [data-tab=\"home\"],\n[data-tab=\"home\"].active { background: #3b82f6; color: white; }\n[data-tab=\"profile\"].active { background: #8b5cf6; color: white; }\n[data-tab=\"settings\"].active { background: #10b981; color: white; }\n.ds-log { margin-top: 8px; padding: 6px 10px; background: #f1f5f9; font-family: monospace; font-size: 12px; border-radius: 4px; }",
+        "js": "const panel = document.getElementById('panel');\nconst dsLog = document.getElementById('dsLog');\n\nfunction switchTab(name) {\n  // data-* 속성으로 상태 전환\n  panel.dataset.activeTab = name;\n\n  // 탭 버튼 active 상태 관리\n  document.querySelectorAll('.tab').forEach(tab => {\n    tab.classList.toggle('active', tab.dataset.tab === name);\n  });\n\n  // dataset 읽기\n  dsLog.textContent = `panel.dataset.activeTab = \"${panel.dataset.activeTab}\"`;\n}\n\n// 초기 상태 설정\nswitchTab('home');",
+        "editableProperties": ["js"]
+      },
+      "tips": "data-* 속성과 CSS 속성 선택자를 조합하면 JavaScript에서 클래스 대신 의미 있는 상태값으로 스타일을 전환할 수 있다. dataset은 camelCase 변환 규칙을 따른다: data-active-tab → dataset.activeTab. CSS에서 [data-state]로 존재 여부, [data-state='active']로 값을 매칭할 수 있다."
+    },
+    {
+      "id": "inline-style-batch-csstext",
+      "name": "Inline style batch update (cssText)",
+      "description": "cssText를 사용하면 여러 인라인 스타일을 한 번에 문자열로 설정할 수 있어, 개별 프로퍼티 설정보다 간결하다.",
+      "syntax": "element.style.cssText = 'property: value; property: value;'",
+      "keywords": ["cssText", "배치", "일괄적용", "인라인스타일", "한번에", "문자열"],
+      "component": {
+        "html": "<div id=\"batchBox\" class=\"batch-box\">cssText Demo</div>\n<div class=\"controls\">\n  <button onclick=\"applyBatch()\">Apply via cssText</button>\n  <button onclick=\"applyIndividual()\">Apply Individually</button>\n  <button onclick=\"resetBatch()\">Reset</button>\n</div>\n<div id=\"batchLog\" class=\"batch-log\"></div>",
+        "css": ".batch-box { width: 150px; height: 80px; background: #64748b; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; margin-bottom: 12px; transition: all 0.3s; }\n.controls button { padding: 6px 12px; border: 1px solid #d1d5db; background: white; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 4px; }\n.batch-log { margin-top: 8px; padding: 10px; background: #1e293b; color: #fde68a; border-radius: 6px; font-family: monospace; font-size: 12px; white-space: pre-line; min-height: 40px; }",
+        "js": "const box = document.getElementById('batchBox');\nconst log = document.getElementById('batchLog');\n\nfunction applyBatch() {\n  // 한 번에 여러 스타일 적용 (기존 인라인 스타일 덮어씀)\n  box.style.cssText = `\n    width: 250px;\n    height: 120px;\n    background: linear-gradient(135deg, #f43f5e, #fb923c);\n    border-radius: 24px;\n    box-shadow: 0 10px 30px rgba(244,63,94,0.3);\n    font-size: 18px;\n  `;\n  log.textContent = `cssText =\\n\"${box.style.cssText}\"`;\n}\n\nfunction applyIndividual() {\n  // 개별 프로퍼티 설정 (기존 스타일 유지)\n  box.style.width = '250px';\n  box.style.height = '120px';\n  box.style.background = 'linear-gradient(135deg, #3b82f6, #8b5cf6)';\n  box.style.borderRadius = '24px';\n  box.style.boxShadow = '0 10px 30px rgba(59,130,246,0.3)';\n  box.style.fontSize = '18px';\n  log.textContent = `Individual set:\\n\"${box.style.cssText}\"`;\n}\n\nfunction resetBatch() {\n  box.style.cssText = '';\n  log.textContent = 'Reset: cssText cleared';\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "cssText에 값을 대입하면 기존 인라인 스타일이 모두 덮어쓰여진다. 기존 스타일을 유지하면서 추가하려면 +=를 사용하거나 개별 프로퍼티를 설정해야 한다. setAttribute('style', ...)도 동일한 효과를 가진다."
+    },
+    {
+      "id": "style-vs-class-performance",
+      "name": "Style 속성 vs Class 토글 성능 비교",
+      "description": "인라인 style 조작과 class 토글 방식의 차이와 성능을 비교하고, 상황에 따른 최적의 선택 기준을 제시한다.",
+      "syntax": "element.style.prop = val vs element.classList.toggle('class')",
+      "keywords": ["성능", "퍼포먼스", "비교", "style속성", "class토글", "최적화", "벤치마크"],
+      "component": {
+        "html": "<div class=\"demo-row\">\n  <div id=\"styleBox\" class=\"perf-box\">style 방식</div>\n  <div id=\"classBox\" class=\"perf-box\">class 방식</div>\n</div>\n<div class=\"controls\">\n  <button onclick=\"runStyleBench()\">style 1000회</button>\n  <button onclick=\"runClassBench()\">class 1000회</button>\n  <button onclick=\"runComparison()\">비교 실행</button>\n</div>\n<div id=\"perfLog\" class=\"perf-log\"></div>",
+        "css": ".demo-row { display: flex; gap: 16px; margin-bottom: 12px; }\n.perf-box { flex: 1; padding: 20px; background: #e2e8f0; text-align: center; border-radius: 8px; font-weight: bold; transition: all 0.3s; }\n.perf-box.active { background: #3b82f6; color: white; box-shadow: 0 4px 15px rgba(59,130,246,0.4); transform: scale(1.05); }\n.controls button { padding: 6px 12px; border: 1px solid #d1d5db; background: white; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 4px; }\n.perf-log { margin-top: 8px; padding: 12px; background: #1e293b; color: #86efac; border-radius: 6px; font-family: monospace; font-size: 12px; white-space: pre-line; min-height: 60px; }",
+        "js": "const styleBox = document.getElementById('styleBox');\nconst classBox = document.getElementById('classBox');\nconst perfLog = document.getElementById('perfLog');\n\nfunction runStyleBench() {\n  const start = performance.now();\n  for (let i = 0; i < 1000; i++) {\n    styleBox.style.background = i % 2 ? '#3b82f6' : '#e2e8f0';\n    styleBox.style.color = i % 2 ? 'white' : 'black';\n    styleBox.style.transform = i % 2 ? 'scale(1.05)' : 'scale(1)';\n  }\n  const time = (performance.now() - start).toFixed(2);\n  perfLog.textContent = `style 방식 1000회: ${time}ms`;\n}\n\nfunction runClassBench() {\n  const start = performance.now();\n  for (let i = 0; i < 1000; i++) {\n    classBox.classList.toggle('active', i % 2 === 1);\n  }\n  const time = (performance.now() - start).toFixed(2);\n  perfLog.textContent = `class 방식 1000회: ${time}ms`;\n}\n\nfunction runComparison() {\n  const s1 = performance.now();\n  for (let i = 0; i < 1000; i++) {\n    styleBox.style.background = i % 2 ? '#3b82f6' : '#e2e8f0';\n    styleBox.style.color = i % 2 ? 'white' : 'black';\n    styleBox.style.transform = i % 2 ? 'scale(1.05)' : 'scale(1)';\n  }\n  const styleTime = (performance.now() - s1).toFixed(2);\n\n  const s2 = performance.now();\n  for (let i = 0; i < 1000; i++) {\n    classBox.classList.toggle('active', i % 2 === 1);\n  }\n  const classTime = (performance.now() - s2).toFixed(2);\n\n  perfLog.textContent = [\n    `style 방식: ${styleTime}ms`,\n    `class 방식: ${classTime}ms`,\n    '',\n    '💡 판단 기준:',\n    '• 미리 정의된 상태 전환 → classList (유지보수 용이)',\n    '• 동적 값 (사용자 입력, 계산값) → style 속성',\n    '• 다수 요소 일괄 변경 → classList + CSS 규칙',\n    '• 애니메이션 중간값 → style 또는 Typed OM'\n  ].join('\\n');\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "classList 토글은 단일 DOM 조작으로 여러 스타일을 한번에 변경하므로 일반적으로 더 효율적이다. 하지만 동적으로 계산된 값(슬라이더, 마우스 위치 등)은 style 속성이 필수적이다. 대량의 요소를 변경할 때는 CSS 규칙 자체를 수정하는 insertRule() 방식이 가장 빠를 수 있다."
+    },
+    {
+      "id": "dynamic-style-injection",
+      "name": "Dynamic <style> injection",
+      "description": "document.createElement('style')로 <style> 태그를 동적으로 생성하여 문서에 삽입한다. 런타임에 CSS 규칙을 생성할 때 유용하다.",
+      "syntax": "const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);",
+      "keywords": ["style태그", "동적삽입", "createElement", "textContent", "스타일주입", "런타임CSS"],
+      "component": {
+        "html": "<div class=\"inject-demo\">\n  <div class=\"card-item\">Card 1</div>\n  <div class=\"card-item\">Card 2</div>\n  <div class=\"card-item\">Card 3</div>\n</div>\n<div class=\"controls\">\n  <button onclick=\"injectTheme('blue')\">Blue Theme</button>\n  <button onclick=\"injectTheme('red')\">Red Theme</button>\n  <button onclick=\"injectTheme('gradient')\">Gradient Theme</button>\n  <button onclick=\"injectAnimation()\">Add Animation</button>\n  <button onclick=\"removeInjected()\">Remove All</button>\n</div>\n<div id=\"injectLog\" class=\"inject-log\"></div>",
+        "css": ".inject-demo { display: flex; gap: 12px; margin-bottom: 12px; }\n.card-item { flex: 1; padding: 24px 16px; background: #f1f5f9; border-radius: 8px; text-align: center; font-weight: bold; transition: all 0.3s; }\n.controls button { padding: 6px 12px; border: 1px solid #d1d5db; background: white; border-radius: 4px; cursor: pointer; font-size: 12px; margin: 0 4px 4px 0; }\n.inject-log { margin-top: 8px; padding: 8px; background: #f1f5f9; border-radius: 4px; font-family: monospace; font-size: 11px; min-height: 20px; }",
+        "js": "const injectedStyles = [];\nconst injectLog = document.getElementById('injectLog');\n\nconst themes = {\n  blue: `.card-item { background: #3b82f6; color: white; box-shadow: 0 4px 15px rgba(59,130,246,0.3); }`,\n  red: `.card-item { background: #ef4444; color: white; box-shadow: 0 4px 15px rgba(239,68,68,0.3); }`,\n  gradient: `.card-item { background: linear-gradient(135deg, #667eea, #764ba2); color: white; box-shadow: 0 4px 15px rgba(102,126,234,0.3); }`\n};\n\nfunction injectTheme(name) {\n  removeInjected();\n  const style = document.createElement('style');\n  style.dataset.injected = 'true';\n  style.textContent = themes[name];\n  document.head.appendChild(style);\n  injectedStyles.push(style);\n  injectLog.textContent = `Injected: ${name} theme (${style.sheet.cssRules.length} rules)`;\n}\n\nfunction injectAnimation() {\n  const style = document.createElement('style');\n  style.dataset.injected = 'true';\n  style.textContent = `\n    @keyframes injectedPulse {\n      0%, 100% { transform: scale(1); }\n      50% { transform: scale(1.08); }\n    }\n    .card-item { animation: injectedPulse 1s ease-in-out infinite; }\n  `;\n  document.head.appendChild(style);\n  injectedStyles.push(style);\n  injectLog.textContent = 'Injected: pulse animation';\n}\n\nfunction removeInjected() {\n  injectedStyles.forEach(s => s.remove());\n  injectedStyles.length = 0;\n  injectLog.textContent = 'All injected styles removed';\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "동적 <style> 삽입 시 data-* 속성으로 태그를 식별하면 나중에 쉽게 제거할 수 있다. textContent보다 sheet.insertRule()이 미세하게 빠르지만, 가독성은 textContent가 낫다. SPA에서는 컴포넌트 언마운트 시 삽입한 스타일을 반드시 제거해야 메모리 누수를 방지할 수 있다."
+    },
+    {
+      "id": "forced-reflow",
+      "name": "Forced Reflow and How to Avoid It",
+      "description": "특정 DOM 프로퍼티를 읽으면 브라우저가 즉시 레이아웃을 재계산(forced reflow)한다. 읽기/쓰기를 분리하는 배치 패턴으로 성능을 최적화한다.",
+      "syntax": "// Bad: 읽기-쓰기 교차 → 강제 리플로우\nel.style.width = '100px'; el.offsetHeight; el.style.height = '100px';",
+      "keywords": ["리플로우", "reflow", "layout thrashing", "offsetHeight", "성능최적화", "배치패턴", "requestAnimationFrame", "강제레이아웃"],
+      "component": {
+        "html": "<div class=\"box-grid\" id=\"boxGrid\"></div>\n<div class=\"controls\">\n  <button class=\"bad\" onclick=\"runBadPattern()\">❌ Bad: 읽기-쓰기 교차</button>\n  <button class=\"good\" onclick=\"runGoodPattern()\">✅ Good: 배치 읽기/쓰기</button>\n  <button onclick=\"runRAFPattern()\">✅ rAF 패턴</button>\n  <button onclick=\"resetBoxes()\">Reset</button>\n</div>\n<div id=\"reflowLog\" class=\"reflow-log\"></div>",
+        "css": ".box-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; min-height: 70px; }\n.mini-box { width: 30px; height: 30px; background: #94a3b8; border-radius: 4px; transition: none; }\n.controls button { padding: 6px 12px; border: 1px solid #d1d5db; background: white; border-radius: 4px; cursor: pointer; font-size: 12px; margin: 0 4px 4px 0; }\n.controls .bad { border-color: #fca5a5; color: #dc2626; }\n.controls .good { border-color: #86efac; color: #16a34a; }\n.reflow-log { margin-top: 8px; padding: 12px; background: #1e293b; color: #fde68a; border-radius: 6px; font-family: monospace; font-size: 12px; white-space: pre-line; min-height: 60px; }",
+        "js": "const grid = document.getElementById('boxGrid');\nconst reflowLog = document.getElementById('reflowLog');\n\n// 박스 생성\nfunction createBoxes() {\n  grid.innerHTML = '';\n  for (let i = 0; i < 50; i++) {\n    const b = document.createElement('div');\n    b.className = 'mini-box';\n    grid.appendChild(b);\n  }\n}\ncreateBoxes();\n\n// ❌ Bad: 읽기-쓰기 교차 (매번 reflow 발생)\nfunction runBadPattern() {\n  const boxes = grid.querySelectorAll('.mini-box');\n  const start = performance.now();\n\n  boxes.forEach((box, i) => {\n    // 쓰기 → 읽기 → 쓰기 = 매 반복마다 강제 리플로우!\n    box.style.width = (30 + i) + 'px';\n    const h = box.offsetHeight;  // 강제 리플로우 트리거\n    box.style.height = h + 'px';\n    box.style.background = `hsl(${i * 7}, 70%, 60%)`;\n  });\n\n  const time = (performance.now() - start).toFixed(2);\n  reflowLog.textContent = `❌ Bad pattern: ${time}ms\\n→ 매 반복마다 offsetHeight 읽기로 강제 리플로우\\n→ N개 요소 = N번 레이아웃 재계산`;\n}\n\n// ✅ Good: 읽기 모두 → 쓰기 모두 (배치)\nfunction runGoodPattern() {\n  const boxes = grid.querySelectorAll('.mini-box');\n  const start = performance.now();\n\n  // Phase 1: 모든 읽기를 먼저 수행\n  const heights = [];\n  boxes.forEach(box => {\n    heights.push(box.offsetHeight);  // 리플로우 1번만 발생\n  });\n\n  // Phase 2: 모든 쓰기를 한 번에 수행\n  boxes.forEach((box, i) => {\n    box.style.width = (30 + i) + 'px';\n    box.style.height = heights[i] + 'px';\n    box.style.background = `hsl(${i * 7}, 70%, 60%)`;\n  });\n\n  const time = (performance.now() - start).toFixed(2);\n  reflowLog.textContent = `✅ Good pattern: ${time}ms\\n→ 읽기를 모두 모아서 처리 후 쓰기\\n→ 레이아웃 재계산 최소화`;\n}\n\n// ✅ requestAnimationFrame 패턴\nfunction runRAFPattern() {\n  const boxes = grid.querySelectorAll('.mini-box');\n  const heights = [];\n\n  // 이번 프레임: 읽기\n  boxes.forEach(box => heights.push(box.offsetHeight));\n\n  // 다음 프레임: 쓰기\n  requestAnimationFrame(() => {\n    const start = performance.now();\n    boxes.forEach((box, i) => {\n      box.style.width = (30 + i) + 'px';\n      box.style.height = heights[i] + 'px';\n      box.style.background = `hsl(${i * 7 + 120}, 70%, 60%)`;\n    });\n    const time = (performance.now() - start).toFixed(2);\n    reflowLog.textContent = `✅ rAF pattern: ${time}ms\\n→ 읽기와 쓰기를 다른 프레임에서 수행\\n→ requestAnimationFrame으로 쓰기 지연`;\n  });\n}\n\nfunction resetBoxes() {\n  createBoxes();\n  reflowLog.textContent = 'Reset complete';\n}",
+        "editableProperties": ["js"]
+      },
+      "tips": "강제 리플로우를 유발하는 속성: offsetTop/Left/Width/Height, clientTop/Left/Width/Height, scrollTop/Left/Width/Height, getComputedStyle(), getBoundingClientRect(). 핵심 원칙: DOM 읽기와 쓰기를 절대 교차하지 말 것. 읽기를 모두 모아서 먼저 하고, 쓰기를 한 번에 처리한다. 복잡한 경우 requestAnimationFrame이나 fastdom 같은 라이브러리를 활용할 수 있다."
+    }
+  ]
+}

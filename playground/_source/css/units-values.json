@@ -1,0 +1,442 @@
+{
+  "category": "units-values",
+  "categoryName": "CSS 단위 & 값",
+  "description": "CSS에서 사용되는 모든 단위와 값의 종류",
+  "properties": [
+    {
+      "id": "px",
+      "name": "px",
+      "type": "unit",
+      "description": "CSS의 기본 고정 길이 단위. 1px은 디스플레이의 1 CSS 픽셀(장치 독립적)이며, 고해상도 디스플레이에서는 여러 물리 픽셀에 대응할 수 있다",
+      "syntax": "<number>px",
+      "keywords": ["픽셀", "고정단위", "절대단위", "기본단위", "pixel"],
+      "component": {
+        "html": "<div class=\"container\">\n  <div class=\"box box-50\">50px</div>\n  <div class=\"box box-100\">100px</div>\n  <div class=\"box box-200\">200px</div>\n</div>",
+        "css": ".container { display: flex; align-items: flex-end; gap: 12px; padding: 16px; background: #f8fafc; }\n.box { background: #3b82f6; color: white; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 14px; font-weight: 600; }\n.box-50 { width: 50px; height: 50px; }\n.box-100 { width: 100px; height: 100px; }\n.box-200 { width: 200px; height: 200px; }",
+        "editableProperties": ["width", "height"]
+      },
+      "relatedProperties": ["em", "rem", "%"],
+      "tips": "정밀한 크기 제어에 적합하지만, 반응형 디자인에서는 rem이나 %를 권장. 브라우저 확대/축소 시 비례 조정됨."
+    },
+    {
+      "id": "em",
+      "name": "em",
+      "type": "unit",
+      "description": "부모 요소의 font-size를 기준으로 한 상대 단위. font-size 속성에서 사용 시 부모 기준, 다른 속성에서는 해당 요소 자신의 font-size 기준",
+      "syntax": "<number>em",
+      "keywords": ["엠", "상대단위", "부모기준", "폰트크기", "중첩"],
+      "component": {
+        "html": "<div class=\"parent\">\n  부모 (font-size: 20px)\n  <div class=\"child\">\n    자식 1em = 20px\n    <div class=\"grandchild\">\n      손자 1.5em = 30px (중첩 주의!)\n    </div>\n  </div>\n</div>",
+        "css": ".parent { font-size: 20px; padding: 16px; background: #f1f5f9; border-radius: 8px; color: #334155; }\n.child { font-size: 1em; padding: 12px; margin-top: 8px; background: #e2e8f0; border-radius: 6px; }\n.grandchild { font-size: 1.5em; padding: 12px; margin-top: 8px; background: #cbd5e1; border-radius: 6px; color: #1e293b; }",
+        "editableProperties": ["font-size"]
+      },
+      "relatedProperties": ["rem", "px", "ch", "ex"],
+      "tips": "em은 중첩되면 기준이 누적되어 예측이 어려워진다. padding/margin에 em을 쓰면 해당 요소의 font-size에 비례하여 조정됨."
+    },
+    {
+      "id": "rem",
+      "name": "rem",
+      "type": "unit",
+      "description": "루트 요소(html)의 font-size를 기준으로 한 상대 단위. 기본값 16px에서 1rem = 16px",
+      "syntax": "<number>rem",
+      "keywords": ["렘", "루트", "상대단위", "반응형", "폰트크기"],
+      "component": {
+        "html": "<div class=\"parent\">\n  <p class=\"text-1\">1rem = 루트 기준 (16px)</p>\n  <p class=\"text-2\">1.5rem = 24px</p>\n  <p class=\"text-3\">2rem = 32px</p>\n</div>",
+        "css": "html { font-size: 16px; }\n.parent { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.text-1 { font-size: 1rem; color: #1e293b; margin-bottom: 8px; }\n.text-2 { font-size: 1.5rem; color: #3b82f6; margin-bottom: 8px; }\n.text-3 { font-size: 2rem; color: #ef4444; }",
+        "editableProperties": ["font-size"]
+      },
+      "relatedProperties": ["em", "px", "%"],
+      "tips": "반응형에서 가장 권장되는 단위. html의 font-size를 바꾸면 모든 rem 값이 비례 조정됨. em과 달리 중첩에 영향받지 않아 예측 가능."
+    },
+    {
+      "id": "percent",
+      "name": "%",
+      "type": "unit",
+      "description": "부모 요소를 기준으로 한 백분율 단위. width는 부모 너비 기준, height는 부모 높이 기준, font-size는 부모 font-size 기준 등 속성마다 기준이 다르다",
+      "syntax": "<number>%",
+      "keywords": ["퍼센트", "백분율", "부모기준", "상대크기", "비율"],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"child-50\">50%</div>\n  <div class=\"child-75\">75%</div>\n  <div class=\"child-100\">100%</div>\n</div>",
+        "css": ".parent { width: 300px; padding: 12px; background: #f1f5f9; border-radius: 8px; }\n.child-50 { width: 50%; padding: 12px; margin-bottom: 8px; background: #3b82f6; color: white; border-radius: 4px; text-align: center; font-weight: 600; }\n.child-75 { width: 75%; padding: 12px; margin-bottom: 8px; background: #8b5cf6; color: white; border-radius: 4px; text-align: center; font-weight: 600; }\n.child-100 { width: 100%; padding: 12px; background: #ef4444; color: white; border-radius: 4px; text-align: center; font-weight: 600; }",
+        "editableProperties": ["width"]
+      },
+      "relatedProperties": ["px", "vw", "vh"],
+      "tips": "padding/margin의 %는 항상 부모의 너비(inline-size) 기준. height: 100%가 동작하려면 부모에 명시적 높이가 필요."
+    },
+    {
+      "id": "vw-vh",
+      "name": "vw / vh",
+      "type": "unit",
+      "description": "뷰포트(브라우저 창) 너비(vw)와 높이(vh)의 1%. 100vw = 뷰포트 전체 너비, 100vh = 뷰포트 전체 높이",
+      "syntax": "<number>vw | <number>vh",
+      "keywords": ["뷰포트", "뷰포트너비", "뷰포트높이", "전체화면", "viewport"],
+      "component": {
+        "html": "<div class=\"demo-container\">\n  <div class=\"vw-box\">50vw (뷰포트 너비의 50%)</div>\n  <div class=\"vh-box\">20vh 높이</div>\n</div>",
+        "css": ".demo-container { background: #f1f5f9; padding: 16px; border-radius: 8px; overflow: hidden; }\n.vw-box { width: 50vw; padding: 16px; background: #3b82f6; color: white; border-radius: 6px; margin-bottom: 12px; font-weight: 600; font-size: 14px; }\n.vh-box { height: 20vh; display: flex; align-items: center; justify-content: center; background: #8b5cf6; color: white; border-radius: 6px; font-weight: 600; font-size: 14px; }",
+        "editableProperties": ["width", "height"]
+      },
+      "relatedProperties": ["svw-svh-lvw-lvh-dvw-dvh", "vmin-vmax", "%"],
+      "tips": "100vw는 스크롤바 너비를 포함하므로 가로 스크롤이 생길 수 있다. 모바일에서 100vh는 주소창 때문에 실제 보이는 영역보다 클 수 있다."
+    },
+    {
+      "id": "svw-svh-lvw-lvh-dvw-dvh",
+      "name": "svw / svh / lvw / lvh / dvw / dvh",
+      "type": "unit",
+      "description": "모바일 브라우저의 동적 UI(주소창, 툴바)를 고려한 뷰포트 단위. svh는 UI가 모두 표시된 상태의 작은 뷰포트, lvh는 UI가 숨겨진 큰 뷰포트, dvh는 현재 상태에 따라 동적으로 변경",
+      "syntax": "<number>svw | <number>svh | <number>lvw | <number>lvh | <number>dvw | <number>dvh",
+      "keywords": ["동적뷰포트", "스몰뷰포트", "라지뷰포트", "모바일뷰포트", "주소창"],
+      "component": {
+        "html": "<div class=\"viewport-demo\">\n  <div class=\"sv-box\">svh: 주소창 포함 (작은 뷰포트)</div>\n  <div class=\"lv-box\">lvh: 주소창 숨김 (큰 뷰포트)</div>\n  <div class=\"dv-box\">dvh: 현재 상태 (동적 뷰포트)</div>\n</div>",
+        "css": ".viewport-demo { display: flex; gap: 12px; padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.sv-box { flex: 1; height: 15svh; display: flex; align-items: center; justify-content: center; background: #3b82f6; color: white; border-radius: 6px; font-size: 12px; font-weight: 600; text-align: center; padding: 8px; }\n.lv-box { flex: 1; height: 15lvh; display: flex; align-items: center; justify-content: center; background: #8b5cf6; color: white; border-radius: 6px; font-size: 12px; font-weight: 600; text-align: center; padding: 8px; }\n.dv-box { flex: 1; height: 15dvh; display: flex; align-items: center; justify-content: center; background: #ef4444; color: white; border-radius: 6px; font-size: 12px; font-weight: 600; text-align: center; padding: 8px; }",
+        "editableProperties": ["height"]
+      },
+      "relatedProperties": ["vw-vh", "vmin-vmax"],
+      "tips": "모바일 전체 화면 레이아웃에는 dvh를 권장. 100vh 대신 100dvh를 쓰면 모바일 주소창 문제를 해결할 수 있다."
+    },
+    {
+      "id": "vmin-vmax",
+      "name": "vmin / vmax",
+      "type": "unit",
+      "description": "뷰포트의 너비와 높이 중 작은 쪽(vmin) 또는 큰 쪽(vmax)의 1%. 화면 방향(가로/세로)에 관계없이 일관된 크기를 유지할 때 유용",
+      "syntax": "<number>vmin | <number>vmax",
+      "keywords": ["뷰포트최소", "뷰포트최대", "반응형", "화면방향", "가로세로"],
+      "component": {
+        "html": "<div class=\"vmin-demo\">\n  <div class=\"vmin-box\">30vmin 정사각형</div>\n  <div class=\"vmax-box\">20vmax 정사각형</div>\n</div>",
+        "css": ".vmin-demo { display: flex; gap: 16px; align-items: center; padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.vmin-box { width: 30vmin; height: 30vmin; display: flex; align-items: center; justify-content: center; background: #3b82f6; color: white; border-radius: 8px; font-weight: 600; font-size: 14px; }\n.vmax-box { width: 20vmax; height: 20vmax; display: flex; align-items: center; justify-content: center; background: #ef4444; color: white; border-radius: 8px; font-weight: 600; font-size: 14px; }",
+        "editableProperties": ["width", "height"]
+      },
+      "relatedProperties": ["vw-vh", "svw-svh-lvw-lvh-dvw-dvh"],
+      "tips": "화면 회전에도 비율을 유지해야 하는 정사각형이나 원형 요소에 이상적. 로고, 아바타 등에 활용."
+    },
+    {
+      "id": "ch",
+      "name": "ch",
+      "type": "unit",
+      "description": "현재 폰트에서 문자 '0'(DIGIT ZERO)의 너비를 기준으로 한 단위. 고정폭 폰트에서는 모든 문자가 동일하므로 정확한 문자 수 제어 가능",
+      "syntax": "<number>ch",
+      "keywords": ["문자너비", "글자너비", "고정폭", "입력필드", "텍스트너비"],
+      "component": {
+        "html": "<div class=\"ch-demo\">\n  <p class=\"ch-40\">이 줄은 width: 40ch — 대략 40글자 정도의 너비입니다</p>\n  <p class=\"ch-60\">이 줄은 width: 60ch — 더 넓은 텍스트 영역</p>\n  <input class=\"ch-input\" type=\"text\" placeholder=\"20ch 너비 입력\" />\n</div>",
+        "css": ".ch-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.ch-40 { width: 40ch; padding: 12px; background: #e2e8f0; border-radius: 4px; margin-bottom: 8px; font-size: 14px; color: #334155; }\n.ch-60 { width: 60ch; padding: 12px; background: #dbeafe; border-radius: 4px; margin-bottom: 8px; font-size: 14px; color: #1e40af; }\n.ch-input { width: 20ch; padding: 8px 12px; border: 2px solid #3b82f6; border-radius: 4px; font-size: 16px; }",
+        "editableProperties": ["width"]
+      },
+      "relatedProperties": ["ex", "em", "rem"],
+      "tips": "가독성 최적화에 활용 — 본문 텍스트는 60~75ch가 이상적. input 필드의 너비를 예상 입력 길이에 맞출 때 유용."
+    },
+    {
+      "id": "ex",
+      "name": "ex",
+      "type": "unit",
+      "description": "현재 폰트에서 소문자 'x'의 높이(x-height)를 기준으로 한 단위. 텍스트와 인라인 요소를 정밀하게 정렬할 때 사용",
+      "syntax": "<number>ex",
+      "keywords": ["엑스하이트", "소문자높이", "텍스트정렬", "인라인정렬", "폰트기준"],
+      "component": {
+        "html": "<div class=\"ex-demo\">\n  <p>텍스트 옆 아이콘 정렬: <span class=\"icon-box\">★</span> 1ex 높이</p>\n  <p class=\"large-text\">큰 글씨: <span class=\"icon-box-large\">★</span> 1ex는 폰트에 비례</p>\n</div>",
+        "css": ".ex-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; font-size: 16px; color: #334155; }\n.ex-demo p { margin-bottom: 12px; }\n.icon-box { display: inline-block; width: 1ex; height: 1ex; background: #3b82f6; color: white; font-size: 1ex; line-height: 1; text-align: center; vertical-align: middle; border-radius: 2px; }\n.large-text { font-size: 28px; }\n.icon-box-large { display: inline-block; width: 1ex; height: 1ex; background: #ef4444; color: white; font-size: 1ex; line-height: 1; text-align: center; vertical-align: middle; border-radius: 2px; }",
+        "editableProperties": ["font-size", "width", "height"]
+      },
+      "relatedProperties": ["ch", "em", "lh-rlh"],
+      "tips": "텍스트 옆 인라인 아이콘이나 장식 요소의 크기/위치를 폰트에 맞춰 조정할 때 유용. em의 약 절반 정도."
+    },
+    {
+      "id": "lh-rlh",
+      "name": "lh / rlh",
+      "type": "unit",
+      "description": "lh는 해당 요소의 line-height 기준, rlh는 루트 요소(html)의 line-height 기준 단위. 텍스트 수직 리듬을 유지할 때 유용",
+      "syntax": "<number>lh | <number>rlh",
+      "keywords": ["라인하이트", "줄높이", "수직리듬", "텍스트리듬", "줄간격단위"],
+      "component": {
+        "html": "<div class=\"lh-demo\">\n  <p class=\"text\">이 텍스트의 line-height 기준</p>\n  <div class=\"spacer\">margin-top: 2lh (줄 2개 높이)</div>\n  <div class=\"rlh-box\">padding: 1rlh (루트 줄높이 기준)</div>\n</div>",
+        "css": "html { font-size: 16px; line-height: 1.5; }\n.lh-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.text { font-size: 16px; line-height: 1.6; color: #334155; margin-bottom: 0; }\n.spacer { margin-top: 2lh; padding: 12px; background: #3b82f6; color: white; border-radius: 4px; margin-bottom: 12px; font-size: 14px; }\n.rlh-box { padding: 1rlh; background: #8b5cf6; color: white; border-radius: 4px; font-size: 14px; }",
+        "editableProperties": ["margin-top", "padding"]
+      },
+      "relatedProperties": ["em", "rem", "ex"],
+      "tips": "수직 리듬(vertical rhythm) 패턴 구현에 적합. 아직 브라우저 지원이 제한적이므로 사용 전 호환성 확인 필요."
+    },
+    {
+      "id": "cqi-cqb",
+      "name": "cqi / cqb",
+      "type": "unit",
+      "description": "컨테이너 쿼리 단위. cqi는 쿼리 컨테이너의 인라인 크기(보통 너비)의 1%, cqb는 블록 크기(보통 높이)의 1%",
+      "syntax": "<number>cqi | <number>cqb",
+      "keywords": ["컨테이너쿼리", "컨테이너단위", "컴포넌트반응형", "인라인크기", "블록크기"],
+      "component": {
+        "html": "<div class=\"cq-container\">\n  <div class=\"cq-card\">\n    <h3 class=\"cq-title\">컨테이너 기준 크기</h3>\n    <p class=\"cq-text\">font-size: 4cqi</p>\n    <div class=\"cq-bar\">width: 50cqi</div>\n  </div>\n</div>",
+        "css": ".cq-container { container-type: inline-size; container-name: card; width: 300px; padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.cq-card { padding: 16px; background: white; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }\n.cq-title { font-size: 6cqi; color: #1e293b; margin-bottom: 8px; }\n.cq-text { font-size: 4cqi; color: #64748b; margin-bottom: 12px; }\n.cq-bar { width: 50cqi; padding: 8px; background: #3b82f6; color: white; border-radius: 4px; font-size: 3cqi; text-align: center; }",
+        "editableProperties": ["width", "font-size"]
+      },
+      "relatedProperties": ["vw-vh", "percent"],
+      "tips": "부모 컨테이너에 container-type: inline-size 선언이 필요. 컴포넌트 단위의 반응형 디자인에 매우 강력."
+    },
+    {
+      "id": "hex",
+      "name": "hex (#rrggbb)",
+      "type": "color",
+      "description": "16진수 표기법으로 색상을 지정. #RRGGBB 또는 축약형 #RGB. 투명도를 포함하려면 #RRGGBBAA",
+      "syntax": "#rrggbb | #rgb | #rrggbbaa | #rgba",
+      "keywords": ["헥스", "16진수", "색상코드", "컬러코드", "해시"],
+      "component": {
+        "html": "<div class=\"hex-demo\">\n  <div class=\"color-box\" style=\"background: #3b82f6\">#3b82f6</div>\n  <div class=\"color-box\" style=\"background: #ef4444\">#ef4444</div>\n  <div class=\"color-box\" style=\"background: #22c55e\">#22c55e</div>\n  <div class=\"color-box\" style=\"background: #3b82f680\">#3b82f680 (50% 투명)</div>\n</div>",
+        "css": ".hex-demo { display: flex; gap: 12px; padding: 16px; background: #f1f5f9; border-radius: 8px; flex-wrap: wrap; }\n.color-box { padding: 20px 16px; border-radius: 8px; color: white; font-weight: 600; font-size: 14px; text-align: center; min-width: 120px; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }",
+        "editableProperties": ["background"]
+      },
+      "relatedProperties": ["rgb-rgba", "hsl-hsla", "named-colors"],
+      "tips": "가장 널리 사용되는 색상 표기법. #RGB는 #RRGGBB의 축약형 — #f00 = #ff0000. 투명도가 필요하면 8자리 형식 사용."
+    },
+    {
+      "id": "rgb-rgba",
+      "name": "rgb() / rgba()",
+      "type": "color",
+      "description": "빨강(R), 초록(G), 파랑(B) 채널을 0~255 또는 0%~100%로 지정. 선택적으로 알파(투명도) 값을 0~1로 추가 가능",
+      "syntax": "rgb(r g b) | rgb(r g b / alpha) | rgba(r, g, b, a)",
+      "keywords": ["알지비", "알파", "투명도", "빨초파", "색상함수"],
+      "component": {
+        "html": "<div class=\"rgb-demo\">\n  <div class=\"color-box c1\">rgb(59 130 246)</div>\n  <div class=\"color-box c2\">rgb(239 68 68)</div>\n  <div class=\"color-box c3\">rgb(59 130 246 / 0.5)</div>\n  <div class=\"overlay-demo\">\n    <div class=\"overlay\">반투명 오버레이</div>\n  </div>\n</div>",
+        "css": ".rgb-demo { display: flex; gap: 12px; padding: 16px; background: #f1f5f9; border-radius: 8px; flex-wrap: wrap; align-items: flex-start; }\n.color-box { padding: 20px 12px; border-radius: 8px; color: white; font-weight: 600; font-size: 13px; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }\n.c1 { background: rgb(59 130 246); }\n.c2 { background: rgb(239 68 68); }\n.c3 { background: rgb(59 130 246 / 0.5); }\n.overlay-demo { position: relative; width: 140px; height: 80px; background: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\"><rect width=\"10\" height=\"10\" fill=\"%23ccc\"/><rect x=\"10\" y=\"10\" width=\"10\" height=\"10\" fill=\"%23ccc\"/></svg>') repeat; border-radius: 8px; overflow: hidden; }\n.overlay { position: absolute; inset: 0; background: rgb(0 0 0 / 0.5); color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }",
+        "editableProperties": ["background"]
+      },
+      "relatedProperties": ["hex", "hsl-hsla", "oklch"],
+      "tips": "현대 CSS에서는 쉼표 없는 구문(rgb(r g b / a))을 권장. rgba()는 레거시 호환용이며 rgb()에서 투명도 지정 가능."
+    },
+    {
+      "id": "hsl-hsla",
+      "name": "hsl() / hsla()",
+      "type": "color",
+      "description": "색조(Hue, 0~360도), 채도(Saturation, 0~100%), 명도(Lightness, 0~100%)로 색상을 지정. 직관적인 색상 조작이 가능",
+      "syntax": "hsl(h s l) | hsl(h s l / alpha)",
+      "keywords": ["색조", "채도", "명도", "색상모델", "컬러휠"],
+      "component": {
+        "html": "<div class=\"hsl-demo\">\n  <div class=\"hue-row\">\n    <div class=\"swatch\" style=\"background: hsl(0 80% 50%)\">0° 빨강</div>\n    <div class=\"swatch\" style=\"background: hsl(120 80% 40%)\">120° 초록</div>\n    <div class=\"swatch\" style=\"background: hsl(240 80% 50%)\">240° 파랑</div>\n  </div>\n  <div class=\"lightness-row\">\n    <div class=\"swatch\" style=\"background: hsl(220 80% 20%)\">명도 20%</div>\n    <div class=\"swatch\" style=\"background: hsl(220 80% 50%)\">명도 50%</div>\n    <div class=\"swatch\" style=\"background: hsl(220 80% 80%); color: #1e293b\">명도 80%</div>\n  </div>\n</div>",
+        "css": ".hsl-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.hue-row, .lightness-row { display: flex; gap: 8px; margin-bottom: 8px; }\n.lightness-row { margin-bottom: 0; }\n.swatch { flex: 1; padding: 16px 8px; border-radius: 6px; color: white; font-weight: 600; font-size: 13px; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }",
+        "editableProperties": ["background"]
+      },
+      "relatedProperties": ["rgb-rgba", "oklch", "oklab"],
+      "tips": "색조(H) 값만 바꾸면 같은 채도/명도로 다른 색을 만들 수 있어 색상 팔레트 생성에 유리. 하지만 지각적 균일성이 부족 — oklch가 더 정확."
+    },
+    {
+      "id": "oklch",
+      "name": "oklch()",
+      "type": "color",
+      "description": "지각적으로 균일한 색상 공간. Lightness(0~1), Chroma(채도), Hue(색조 각도)로 구성. 같은 명도 값이면 실제로 같은 밝기로 보인다",
+      "syntax": "oklch(L C H) | oklch(L C H / alpha)",
+      "keywords": ["지각균일", "오케이엘씨에이치", "최신색상", "색상공간", "P3"],
+      "component": {
+        "html": "<div class=\"oklch-demo\">\n  <h4>같은 명도(0.7), 같은 채도(0.15)의 색들:</h4>\n  <div class=\"row\">\n    <div class=\"swatch\" style=\"background: oklch(0.7 0.15 0)\">빨강</div>\n    <div class=\"swatch\" style=\"background: oklch(0.7 0.15 90)\">노랑</div>\n    <div class=\"swatch\" style=\"background: oklch(0.7 0.15 150)\">초록</div>\n    <div class=\"swatch\" style=\"background: oklch(0.7 0.15 250)\">파랑</div>\n  </div>\n  <h4>명도 변화:</h4>\n  <div class=\"row\">\n    <div class=\"swatch\" style=\"background: oklch(0.3 0.15 250)\">L: 0.3</div>\n    <div class=\"swatch\" style=\"background: oklch(0.5 0.15 250)\">L: 0.5</div>\n    <div class=\"swatch\" style=\"background: oklch(0.7 0.15 250)\">L: 0.7</div>\n    <div class=\"swatch light\" style=\"background: oklch(0.9 0.08 250)\">L: 0.9</div>\n  </div>\n</div>",
+        "css": ".oklch-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.oklch-demo h4 { font-size: 14px; color: #475569; margin-bottom: 8px; margin-top: 12px; }\n.oklch-demo h4:first-child { margin-top: 0; }\n.row { display: flex; gap: 8px; }\n.swatch { flex: 1; padding: 16px 8px; border-radius: 6px; color: white; font-weight: 600; font-size: 13px; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }\n.swatch.light { color: #1e293b; text-shadow: none; }",
+        "editableProperties": ["background"]
+      },
+      "relatedProperties": ["oklab", "hsl-hsla", "color-mix"],
+      "tips": "CSS Color Level 4 표준. sRGB 범위를 넘는 P3 색상도 표현 가능. HSL보다 지각적으로 정확하여 디자인 시스템에 이상적."
+    },
+    {
+      "id": "oklab",
+      "name": "oklab()",
+      "type": "color",
+      "description": "지각적으로 균일한 Lab 색상 공간. Lightness(0~1), a축(초록-빨강), b축(파랑-노랑)으로 구성. 색상 보간(그라디언트)에 특히 우수",
+      "syntax": "oklab(L a b) | oklab(L a b / alpha)",
+      "keywords": ["오케이랩", "Lab색상", "지각균일", "그라디언트", "색상보간"],
+      "component": {
+        "html": "<div class=\"oklab-demo\">\n  <div class=\"gradient-compare\">\n    <div class=\"grad-item\">\n      <div class=\"grad oklab-grad\"></div>\n      <span>oklab 보간 (자연스러움)</span>\n    </div>\n    <div class=\"grad-item\">\n      <div class=\"grad srgb-grad\"></div>\n      <span>sRGB 보간 (탁한 중간색)</span>\n    </div>\n  </div>\n  <div class=\"swatch-row\">\n    <div class=\"swatch\" style=\"background: oklab(0.6 0.15 0.05)\">빨강 계열</div>\n    <div class=\"swatch\" style=\"background: oklab(0.7 -0.1 0.1)\">초록 계열</div>\n    <div class=\"swatch\" style=\"background: oklab(0.5 -0.05 -0.15)\">파랑 계열</div>\n  </div>\n</div>",
+        "css": ".oklab-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.gradient-compare { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }\n.grad-item { display: flex; align-items: center; gap: 12px; }\n.grad { width: 200px; height: 40px; border-radius: 6px; }\n.oklab-grad { background: linear-gradient(in oklab, oklch(0.6 0.2 0) 0%, oklch(0.6 0.2 180) 100%); }\n.srgb-grad { background: linear-gradient(in srgb, hsl(0 80% 50%) 0%, hsl(180 80% 40%) 100%); }\n.grad-item span { font-size: 13px; color: #475569; }\n.swatch-row { display: flex; gap: 8px; }\n.swatch { flex: 1; padding: 16px 8px; border-radius: 6px; color: white; font-weight: 600; font-size: 13px; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }",
+        "editableProperties": ["background"]
+      },
+      "relatedProperties": ["oklch", "hsl-hsla", "color-mix"],
+      "tips": "그라디언트에서 중간색이 탁해지는 문제를 해결. linear-gradient(in oklab, ...)으로 사용하면 가장 자연스러운 색 전환."
+    },
+    {
+      "id": "color-mix",
+      "name": "color-mix()",
+      "type": "color",
+      "description": "두 색상을 지정된 색상 공간에서 혼합하는 함수. 비율을 조절하여 중간색을 생성할 수 있다",
+      "syntax": "color-mix(in <color-space>, <color> <percentage>?, <color> <percentage>?)",
+      "keywords": ["색상혼합", "컬러믹스", "혼합", "중간색", "색상함수"],
+      "component": {
+        "html": "<div class=\"mix-demo\">\n  <div class=\"row\">\n    <div class=\"swatch\" style=\"background: blue\">파랑</div>\n    <div class=\"swatch\" style=\"background: color-mix(in oklch, blue 75%, red 25%)\">75:25</div>\n    <div class=\"swatch\" style=\"background: color-mix(in oklch, blue 50%, red 50%)\">50:50</div>\n    <div class=\"swatch\" style=\"background: color-mix(in oklch, blue 25%, red 75%)\">25:75</div>\n    <div class=\"swatch\" style=\"background: red\">빨강</div>\n  </div>\n  <div class=\"row\">\n    <div class=\"swatch\" style=\"background: color-mix(in oklch, #3b82f6, white 20%)\">밝게</div>\n    <div class=\"swatch\" style=\"background: #3b82f6\">원본</div>\n    <div class=\"swatch\" style=\"background: color-mix(in oklch, #3b82f6, black 20%)\">어둡게</div>\n  </div>\n</div>",
+        "css": ".mix-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.row { display: flex; gap: 8px; margin-bottom: 8px; }\n.row:last-child { margin-bottom: 0; }\n.swatch { flex: 1; padding: 16px 8px; border-radius: 6px; color: white; font-weight: 600; font-size: 13px; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }",
+        "editableProperties": ["background"]
+      },
+      "relatedProperties": ["oklch", "oklab", "hsl-hsla"],
+      "tips": "in oklch로 혼합하면 가장 자연스러운 결과. Sass의 darken/lighten을 순수 CSS로 대체 가능. hover 색상 변형에 활용."
+    },
+    {
+      "id": "named-colors",
+      "name": "Named colors",
+      "type": "color",
+      "description": "CSS에서 이름으로 사용할 수 있는 148개의 미리 정의된 색상. red, blue, tomato, cornflowerblue 등",
+      "syntax": "<color-name>",
+      "keywords": ["명명색상", "네임드컬러", "이름색상", "CSS색상이름", "미리정의"],
+      "component": {
+        "html": "<div class=\"named-demo\">\n  <div class=\"row\">\n    <div class=\"swatch\" style=\"background: tomato\">tomato</div>\n    <div class=\"swatch\" style=\"background: cornflowerblue\">cornflowerblue</div>\n    <div class=\"swatch\" style=\"background: mediumseagreen\">mediumseagreen</div>\n  </div>\n  <div class=\"row\">\n    <div class=\"swatch\" style=\"background: slateblue\">slateblue</div>\n    <div class=\"swatch\" style=\"background: coral\">coral</div>\n    <div class=\"swatch dark\" style=\"background: papayawhip\">papayawhip</div>\n  </div>\n</div>",
+        "css": ".named-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.row { display: flex; gap: 8px; margin-bottom: 8px; }\n.row:last-child { margin-bottom: 0; }\n.swatch { flex: 1; padding: 16px 8px; border-radius: 6px; color: white; font-weight: 600; font-size: 13px; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }\n.swatch.dark { color: #1e293b; text-shadow: none; }",
+        "editableProperties": ["background"]
+      },
+      "relatedProperties": ["hex", "rgb-rgba", "currentcolor"],
+      "tips": "프로토타이핑이나 학습용으로 편리하지만, 프로덕션에서는 디자인 토큰(변수)을 사용하는 것이 유지보수에 유리."
+    },
+    {
+      "id": "currentcolor",
+      "name": "currentColor",
+      "type": "color",
+      "description": "해당 요소에 현재 적용된 color 속성의 값을 참조하는 키워드. border, box-shadow, SVG fill 등에서 텍스트 색상과 자동으로 동기화",
+      "syntax": "currentColor",
+      "keywords": ["커런트컬러", "현재색상", "동적색상", "색상참조", "color상속"],
+      "component": {
+        "html": "<div class=\"cc-demo\">\n  <div class=\"item blue\">파란 텍스트 + border & shadow도 파랑</div>\n  <div class=\"item red\">빨간 텍스트 + border & shadow도 빨강</div>\n  <div class=\"item green\">초록 텍스트 + border & shadow도 초록</div>\n</div>",
+        "css": ".cc-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; }\n.item { padding: 16px; background: white; border: 2px solid currentColor; border-radius: 8px; box-shadow: 0 2px 8px currentColor; font-weight: 600; font-size: 14px; }\n.item.blue { color: #3b82f6; }\n.item.red { color: #ef4444; }\n.item.green { color: #22c55e; }",
+        "editableProperties": ["color"]
+      },
+      "relatedProperties": ["transparent", "hex", "var"],
+      "tips": "SVG 아이콘의 fill에 currentColor를 쓰면 부모의 color만 바꿔도 아이콘 색이 자동 변경. DRY 원칙에 부합."
+    },
+    {
+      "id": "transparent",
+      "name": "transparent",
+      "type": "color",
+      "description": "완전히 투명한 색상 키워드. rgba(0, 0, 0, 0)과 동일. 그라디언트, 보더, 배경 등에서 투명 효과에 사용",
+      "syntax": "transparent",
+      "keywords": ["투명", "투명색", "완전투명", "알파0", "보이지않는"],
+      "component": {
+        "html": "<div class=\"trans-demo\">\n  <div class=\"gradient-box\">transparent → blue 그라디언트</div>\n  <div class=\"border-box\">\n    <span>투명 보더 → hover 시 보더 표시</span>\n  </div>\n  <div class=\"bg-box\">배경이 transparent</div>\n</div>",
+        "css": ".trans-demo { padding: 16px; background: repeating-conic-gradient(#e2e8f0 0% 25%, white 0% 50%) 50% / 20px 20px; border-radius: 8px; }\n.gradient-box { background: linear-gradient(to right, transparent, #3b82f6); padding: 20px; color: white; font-weight: 600; border-radius: 6px; margin-bottom: 12px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }\n.border-box { border: 3px solid transparent; padding: 16px; border-radius: 6px; margin-bottom: 12px; font-size: 14px; color: #334155; background: white; transition: border-color 0.3s; }\n.border-box:hover { border-color: #3b82f6; }\n.bg-box { background: transparent; padding: 16px; border: 2px dashed #94a3b8; border-radius: 6px; font-size: 14px; color: #334155; }",
+        "editableProperties": ["background", "border-color"]
+      },
+      "relatedProperties": ["currentcolor", "rgb-rgba", "hex"],
+      "tips": "border를 transparent로 미리 잡아두면 hover 시 레이아웃 시프트 없이 보더를 표시할 수 있다. 그라디언트 페이드 효과에 필수."
+    },
+    {
+      "id": "calc",
+      "name": "calc()",
+      "type": "function",
+      "description": "CSS 내에서 수학 계산을 수행하는 함수. 서로 다른 단위를 혼합하여 계산 가능 (예: 100% - 40px)",
+      "syntax": "calc(<expression>)",
+      "keywords": ["계산", "연산", "수학함수", "단위혼합", "동적크기"],
+      "component": {
+        "html": "<div class=\"calc-demo\">\n  <div class=\"sidebar\">사이드바 250px</div>\n  <div class=\"main\">메인: calc(100% - 250px - 16px)</div>\n</div>",
+        "css": ".calc-demo { display: flex; gap: 16px; padding: 16px; background: #f1f5f9; border-radius: 8px; height: 120px; }\n.sidebar { width: 250px; flex-shrink: 0; background: #1e293b; color: white; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-weight: 600; font-size: 14px; }\n.main { width: calc(100% - 250px - 16px); background: #3b82f6; color: white; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-weight: 600; font-size: 14px; }",
+        "editableProperties": ["width"]
+      },
+      "relatedProperties": ["min", "max", "clamp", "var"],
+      "tips": "연산자 앞뒤에 반드시 공백 필요 (calc(100%-40px)은 에러). +, -, *, / 모두 가능. 중첩도 가능: calc(calc(100% - 20px) / 3)."
+    },
+    {
+      "id": "min",
+      "name": "min()",
+      "type": "function",
+      "description": "쉼표로 구분된 여러 값 중 가장 작은 값을 선택하는 함수. 최대 크기 제한에 유용",
+      "syntax": "min(<value>, <value>, ...)",
+      "keywords": ["최소값", "최소", "크기제한", "최대너비대안", "반응형"],
+      "component": {
+        "html": "<div class=\"min-demo\">\n  <div class=\"box\">min(100%, 500px) — 부모보다 작으면 100%, 500px 넘지 않음</div>\n  <div class=\"text-box\">min(90vw, 600px)로 최대 너비 제한</div>\n</div>",
+        "css": ".min-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.box { width: min(100%, 500px); padding: 20px; background: #3b82f6; color: white; border-radius: 6px; margin-bottom: 12px; font-weight: 600; font-size: 14px; }\n.text-box { width: min(90vw, 600px); padding: 20px; background: #8b5cf6; color: white; border-radius: 6px; font-weight: 600; font-size: 14px; }",
+        "editableProperties": ["width"]
+      },
+      "relatedProperties": ["max", "clamp", "calc"],
+      "tips": "min(100%, 500px)은 max-width: 500px과 유사하지만 더 유연. calc() 없이 단위 혼합 가능."
+    },
+    {
+      "id": "max",
+      "name": "max()",
+      "type": "function",
+      "description": "쉼표로 구분된 여러 값 중 가장 큰 값을 선택하는 함수. 최소 크기 보장에 유용",
+      "syntax": "max(<value>, <value>, ...)",
+      "keywords": ["최대값", "최대", "최소크기보장", "최소너비대안", "반응형"],
+      "component": {
+        "html": "<div class=\"max-demo\">\n  <div class=\"box\">max(300px, 50%) — 최소 300px 보장</div>\n  <input class=\"input\" placeholder=\"max(200px, 50%) 너비\" />\n</div>",
+        "css": ".max-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.box { width: max(300px, 50%); padding: 20px; background: #3b82f6; color: white; border-radius: 6px; margin-bottom: 12px; font-weight: 600; font-size: 14px; }\n.input { width: max(200px, 50%); padding: 12px 16px; border: 2px solid #3b82f6; border-radius: 6px; font-size: 16px; }",
+        "editableProperties": ["width"]
+      },
+      "relatedProperties": ["min", "clamp", "calc"],
+      "tips": "max(300px, 50%)은 min-width: 300px과 유사. safe-area-inset과 함께 padding: max(16px, env(safe-area-inset-left))처럼 활용."
+    },
+    {
+      "id": "clamp",
+      "name": "clamp()",
+      "type": "function",
+      "description": "최소값, 선호값, 최대값을 한 번에 지정하는 함수. 반응형 타이포그래피에서 가장 강력한 도구",
+      "syntax": "clamp(<min>, <preferred>, <max>)",
+      "keywords": ["클램프", "범위제한", "반응형폰트", "유동적크기", "최소최대"],
+      "component": {
+        "html": "<div class=\"clamp-demo\">\n  <h2 class=\"fluid-title\">반응형 제목 (창 크기를 변경해보세요)</h2>\n  <p class=\"fluid-text\">본문도 clamp()로 유동적 크기 조절</p>\n  <div class=\"fluid-box\">clamp(200px, 50%, 600px) 너비</div>\n</div>",
+        "css": ".clamp-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.fluid-title { font-size: clamp(1.25rem, 4vw, 2.5rem); color: #1e293b; margin-bottom: 8px; }\n.fluid-text { font-size: clamp(0.875rem, 2vw, 1.125rem); color: #475569; margin-bottom: 16px; line-height: 1.6; }\n.fluid-box { width: clamp(200px, 50%, 600px); padding: 20px; background: #3b82f6; color: white; border-radius: 6px; font-weight: 600; font-size: 14px; text-align: center; }",
+        "editableProperties": ["font-size", "width"]
+      },
+      "relatedProperties": ["min", "max", "calc"],
+      "tips": "반응형 타이포그래피 공식: clamp(최소rem, 선호vw + rem, 최대rem). min()과 max()의 조합과 동일: max(MIN, min(PREFERRED, MAX))."
+    },
+    {
+      "id": "var",
+      "name": "var()",
+      "type": "function",
+      "description": "CSS 커스텀 속성(변수)의 값을 참조하는 함수. --로 시작하는 변수를 읽으며, 폴백 값을 지정할 수 있다",
+      "syntax": "var(<custom-property>, <fallback>?)",
+      "keywords": ["변수", "커스텀속성", "CSS변수", "폴백", "동적값"],
+      "component": {
+        "html": "<div class=\"var-demo\">\n  <div class=\"card card-primary\">Primary 테마</div>\n  <div class=\"card card-danger\">Danger 테마</div>\n  <div class=\"card card-success\">Success 테마</div>\n</div>",
+        "css": ":root {\n  --color-primary: #3b82f6;\n  --color-danger: #ef4444;\n  --color-success: #22c55e;\n  --radius: 8px;\n  --spacing: 16px;\n}\n.var-demo { display: flex; gap: var(--spacing); padding: var(--spacing); background: #f1f5f9; border-radius: var(--radius); }\n.card { flex: 1; padding: var(--spacing); border-radius: var(--radius); color: white; font-weight: 600; font-size: 14px; text-align: center; }\n.card-primary { background: var(--color-primary); }\n.card-danger { background: var(--color-danger); }\n.card-success { background: var(--color-success); }",
+        "editableProperties": ["--color-primary", "--color-danger", "--color-success"]
+      },
+      "relatedProperties": ["calc", "env", "custom-properties-scope"],
+      "tips": "폴백 값에 다른 var()를 중첩할 수 있다: var(--color, var(--fallback, blue)). JavaScript에서 setProperty()로 동적 변경 가능."
+    },
+    {
+      "id": "env",
+      "name": "env()",
+      "type": "function",
+      "description": "사용자 에이전트(브라우저)가 정의한 환경 변수를 참조하는 함수. 주로 모바일의 safe-area-inset 값에 사용",
+      "syntax": "env(<variable>, <fallback>?)",
+      "keywords": ["환경변수", "세이프에리어", "노치", "아이폰", "모바일여백"],
+      "component": {
+        "html": "<div class=\"env-demo\">\n  <div class=\"safe-area\">\n    <div class=\"content\">\n      <p>safe-area-inset을 활용한 레이아웃</p>\n      <code>padding: env(safe-area-inset-top, 20px)</code>\n    </div>\n  </div>\n</div>",
+        "css": ".env-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.safe-area { background: #1e293b; border-radius: 16px; overflow: hidden; padding-top: env(safe-area-inset-top, 44px); padding-bottom: env(safe-area-inset-bottom, 34px); padding-left: env(safe-area-inset-left, 16px); padding-right: env(safe-area-inset-right, 16px); }\n.content { background: #334155; border-radius: 8px; padding: 20px; }\n.content p { color: white; font-size: 14px; margin-bottom: 8px; }\n.content code { color: #67e8f9; font-size: 13px; background: #1e293b; padding: 4px 8px; border-radius: 4px; }",
+        "editableProperties": ["padding-top", "padding-bottom"]
+      },
+      "relatedProperties": ["var", "max", "calc"],
+      "tips": "viewport-fit=cover 메타 태그와 함께 사용해야 동작. max(16px, env(safe-area-inset-left))처럼 min/max와 조합 권장."
+    },
+    {
+      "id": "url",
+      "name": "url()",
+      "type": "function",
+      "description": "외부 리소스(이미지, 폰트, 커서 등)를 참조하는 함수. 상대/절대 URL 또는 데이터 URI를 지정할 수 있다",
+      "syntax": "url(<string>) | url(<path>)",
+      "keywords": ["유알엘", "경로", "이미지경로", "배경이미지", "외부리소스"],
+      "component": {
+        "html": "<div class=\"url-demo\">\n  <div class=\"bg-image\">url()로 배경 이미지</div>\n  <div class=\"bg-svg\">data URI로 인라인 SVG</div>\n  <div class=\"bg-gradient\">url()은 gradient와 결합 가능</div>\n</div>",
+        "css": ".url-demo { display: flex; gap: 12px; padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.bg-image { flex: 1; height: 100px; background: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"40\"><rect width=\"40\" height=\"40\" fill=\"%233b82f6\" rx=\"4\"/><text x=\"20\" y=\"25\" text-anchor=\"middle\" fill=\"white\" font-size=\"20\">⬟</text></svg>') repeat; display: flex; align-items: flex-end; padding: 8px; color: white; font-weight: 600; font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,0.7); border-radius: 6px; }\n.bg-svg { flex: 1; height: 100px; background: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"%238b5cf6\"/></svg>') center/contain no-repeat #f8fafc; display: flex; align-items: flex-end; padding: 8px; font-weight: 600; font-size: 13px; color: #475569; border-radius: 6px; }\n.bg-gradient { flex: 1; height: 100px; background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.7)), url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\"><rect width=\"20\" height=\"20\" fill=\"%2322c55e\"/></svg>') repeat; display: flex; align-items: flex-end; padding: 8px; color: white; font-weight: 600; font-size: 13px; border-radius: 6px; }",
+        "editableProperties": ["background"]
+      },
+      "relatedProperties": ["var", "attr"],
+      "tips": "따옴표는 선택사항이지만 특수 문자가 포함된 경로에는 필수. data URI를 쓰면 HTTP 요청 없이 인라인으로 리소스 포함 가능."
+    },
+    {
+      "id": "attr",
+      "name": "attr()",
+      "type": "function",
+      "description": "HTML 요소의 속성(attribute) 값을 CSS에서 참조하는 함수. 현재는 content 속성에서만 완전 지원",
+      "syntax": "attr(<attribute-name>)",
+      "keywords": ["속성참조", "HTML속성", "데이터속성", "content", "툴팁"],
+      "component": {
+        "html": "<div class=\"attr-demo\">\n  <a href=\"https://example.com\" class=\"link\" data-tooltip=\"외부 링크입니다\">링크 (hover)</a>\n  <span class=\"badge\" data-count=\"5\">알림</span>\n  <abbr class=\"abbr\" data-full=\"Cascading Style Sheets\">CSS</abbr>\n</div>",
+        "css": ".attr-demo { display: flex; gap: 20px; align-items: center; padding: 24px; background: #f1f5f9; border-radius: 8px; }\n.link { position: relative; color: #3b82f6; font-weight: 600; text-decoration: none; }\n.link:hover::after { content: attr(data-tooltip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 6px 12px; border-radius: 6px; font-size: 12px; white-space: nowrap; margin-bottom: 8px; }\n.badge { position: relative; background: #3b82f6; color: white; padding: 8px 16px; border-radius: 6px; font-weight: 600; }\n.badge::after { content: attr(data-count); position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }\n.abbr { cursor: help; border-bottom: 2px dotted #3b82f6; font-weight: 600; color: #1e293b; }\n.abbr::after { content: ' (' attr(data-full) ')'; font-weight: 400; color: #64748b; font-size: 0.85em; }",
+        "editableProperties": ["content"]
+      },
+      "relatedProperties": ["var", "url", "counter-counters"],
+      "tips": "현재 content 속성에서만 문자열로 사용 가능. CSS Values Level 5에서 다른 속성으로 확장 예정. data-* 속성과 조합이 강력."
+    },
+    {
+      "id": "counter-counters",
+      "name": "counter() / counters()",
+      "type": "function",
+      "description": "CSS 카운터의 현재 값을 문자열로 반환하는 함수. counter()는 단일 레벨, counters()는 중첩 번호 매기기(1.1, 1.2 등)에 사용",
+      "syntax": "counter(<name>, <style>?) | counters(<name>, <string>, <style>?)",
+      "keywords": ["카운터", "번호매기기", "자동번호", "목차", "순서"],
+      "component": {
+        "html": "<div class=\"counter-demo\">\n  <ol class=\"toc\">\n    <li>CSS 소개\n      <ol>\n        <li>CSS란?</li>\n        <li>역사</li>\n      </ol>\n    </li>\n    <li>선택자\n      <ol>\n        <li>기본 선택자</li>\n        <li>결합 선택자</li>\n        <li>가상 클래스</li>\n      </ol>\n    </li>\n    <li>박스 모델</li>\n  </ol>\n</div>",
+        "css": ".counter-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.toc { list-style: none; counter-reset: section; padding-left: 0; }\n.toc > li { counter-increment: section; margin-bottom: 8px; font-weight: 600; color: #1e293b; }\n.toc > li::before { content: counter(section) '. '; color: #3b82f6; font-weight: 700; }\n.toc ol { list-style: none; counter-reset: subsection; padding-left: 24px; margin-top: 4px; }\n.toc ol li { counter-increment: subsection; font-weight: 400; color: #475569; margin-bottom: 4px; }\n.toc ol li::before { content: counters(section, '.') '.' counter(subsection) ' '; color: #8b5cf6; font-weight: 600; }",
+        "editableProperties": ["content"]
+      },
+      "relatedProperties": ["attr", "var"],
+      "tips": "counter-reset으로 초기화, counter-increment로 증가. list-style-type으로 쓸 수 없는 커스텀 번호 매기기에 활용. 목차, 각주, 단계 표시에 유용."
+    }
+  ]
+}
