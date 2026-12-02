@@ -346,6 +346,178 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === 비밀번호 해싱 패턴 ===
+// 실제: argon2 = "0.5" 또는 bcrypt = "0.15"
+
+// === 간단한 비밀번호 해싱 시뮬레이션 ===
+// 주의: 이것은 교육용 시뮬레이션입니다. 실제 사용하면 안 됩니다!
+
+struct PasswordHasher {
+    // 간단한 PBKDF2-like 반복 해싱
+    iterations: u32,
+}
+
+impl PasswordHasher {
+    fn new(iterations: u32) -> Self {
+        PasswordHasher { iterations }
+    }
+
+    // 솔트 생성 (실제로는 CSPRNG 사용)
+    fn generate_salt(&self) -> [u8; 16] {
+        // 시뮬레이션: 고정 방법 대신 시간 기반
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
+        let mut salt = [0u8; 16];
+        for (i, byte) in salt.iter_mut().enumerate() {
+            *byte = ((now >> (i * 8)) & 0xFF) as u8;
+        }
+        salt
+    }
+
+    // 비밀번호 + 솔트 해싱
+    fn hash_with_salt(&self, password: &str, salt: &[u8; 16]) -> [u8; 32] {
+        let mut hash = [0u8; 32];
+
+        // 초기 해시: password + salt
+        let mut combined = password.as_bytes().to_vec();
+        combined.extend_from_slice(salt);
+
+        for (i, byte) in combined.iter().enumerate() {
+            hash[i % 32] ^= byte;
+        }
+
+        // 반복 해싱 (key stretching)
+        for round in 0..self.iterations {
+            let mut new_hash = [0u8; 32];
+            for i in 0..32 {
+                new_hash[i] = hash[i]
+                    .wrapping_add(hash[(i + 1) % 32])
+                    .wrapping_mul(hash[(i + 7) % 32] | 1)
+                    .wrapping_add(round as u8);
+            }
+            hash = new_hash;
+        }
+
+        hash
+    }
+
+    // 비밀번호 해시 생성 (솔트 포함)
+    fn hash_password(&self, password: &str) -> String {
+        let salt = self.generate_salt();
+        let hash = self.hash_with_salt(password, &salt);
+
+        // 형식: $iterations$salt_hex$hash_hex
+        let salt_hex: String = salt.iter().map(|b| format!("{:02x}", b)).collect();
+        let hash_hex: String = hash.iter().map(|b| format!("{:02x}", b)).collect();
+
+        format!("${}${}${}", self.iterations, salt_hex, hash_hex)
+    }
+
+    // 비밀번호 검증
+    fn verify_password(&self, password: &str, stored: &str) -> bool {
+        let parts: Vec<&str> = stored.split('$').collect();
+        if parts.len() != 4 { return false; }
+
+        let iterations: u32 = match parts[1].parse() {
+            Ok(n) => n,
+            Err(_) => return false,
+        };
+
+        // 솔트 복원
+        let salt_hex = parts[2];
+        let mut salt = [0u8; 16];
+        for i in 0..16 {
+            salt[i] = u8::from_str_radix(&salt_hex[i*2..i*2+2], 16).unwrap_or(0);
+        }
+
+        let hasher = PasswordHasher::new(iterations);
+        let computed = hasher.hash_with_salt(password, &salt);
+        let computed_hex: String = computed.iter().map(|b| format!("{:02x}", b)).collect();
+
+        // 타이밍 공격 방지를 위해 상수 시간 비교 사용해야 함
+        constant_time_compare(&computed_hex, parts[3])
+    }
+}
+
+// 타이밍 공격 방지 비교
+fn constant_time_compare(a: &str, b: &str) -> bool {
+    if a.len() != b.len() { return false; }
+    let result: u8 = a.bytes().zip(b.bytes())
+        .fold(0u8, |acc, (x, y)| acc | (x ^ y));
+    result == 0
+}
+
+fn main() {
+    let hasher = PasswordHasher::new(1000);
+
+    // === 1. 비밀번호 해싱 ===
+    println!("=== 비밀번호 해싱 ===");
+    let password = "MySecureP@ssw0rd";
+    let hashed = hasher.hash_password(password);
+    println!("비밀번호: {}", password);
+    println!("해시: {}", hashed);
+    println!("길이: {} 문자", hashed.len());
+
+    // 같은 비밀번호도 매번 다른 해시 (솔트 때문)
+    let hashed2 = hasher.hash_password(password);
+    println!("\n같은 비밀번호, 다른 해시:");
+    println!("  해시1: {}", hashed);
+    println!("  해시2: {}", hashed2);
+    println!("  동일: {}", hashed == hashed2); // false!
+
+    // === 2. 비밀번호 검증 ===
+    println!("\n=== 비밀번호 검증 ===");
+    println!("올바른 비밀번호: {}", hasher.verify_password(password, &hashed));
+    println!("틀린 비밀번호:   {}", hasher.verify_password("wrong", &hashed));
+    println!("올바른(해시2):   {}", hasher.verify_password(password, &hashed2));
+
+    // === 3. 왜 일반 해시를 쓰면 안 되는가 ===
+    println!("\n=== 비밀번호에 SHA를 쓰면 안 되는 이유 ===");
+    println!("1. SHA는 빠르다 -> 브루트포스 공격에 취약");
+    println!("   GPU로 초당 수십억 개 해시 가능");
+    println!("2. 솔트 없으면 레인보우 테이블 공격 가능");
+    println!("3. 비밀번호 해싱 전용 알고리즘은 의도적으로 느림");
+
+    println!("\n=== 올바른 비밀번호 해싱 알고리즘 ===");
+    println!("1. Argon2id (권장) - 메모리 하드, 2015 PHC 우승");
+    println!("2. bcrypt          - 오래되었지만 여전히 안전");
+    println!("3. scrypt          - 메모리 하드");
+    println!("4. PBKDF2          - 가장 오래된 표준, 반복 기반");
+
+    // === 4. 실제 argon2 크레이트 사용법 ===
+    println!("\n=== 실제 argon2 코드 ===");
+    println!("// Cargo.toml: argon2 = \"0.5\"");
+    println!("// use argon2::{{Argon2, PasswordHash, PasswordHasher, PasswordVerifier}};");
+    println!("// use argon2::password_hash::SaltString;");
+    println!("// use argon2::password_hash::rand_core::OsRng;");
+    println!("// ");
+    println!("// 해싱:");
+    println!("// let salt = SaltString::generate(&mut OsRng);");
+    println!("// let argon2 = Argon2::default();");
+    println!("// let hash = argon2.hash_password(password.as_bytes(), &salt)?;");
+    println!("// let hash_string = hash.to_string();  // PHC 형식");
+    println!("// ");
+    println!("// 검증:");
+    println!("// let parsed = PasswordHash::new(&hash_string)?;");
+    println!("// Argon2::default().verify_password(password.as_bytes(), &parsed)?;");
+
+    // === 5. 보안 체크리스트 ===
+    println!("\n=== 비밀번호 보안 체크리스트 ===");
+    println!("[필수] 전용 해싱 알고리즘 (argon2, bcrypt)");
+    println!("[필수] 랜덤 솔트 (사용자마다 다른 솔트)");
+    println!("[필수] 상수 시간 비교 (타이밍 공격 방지)");
+    println!("[권장] 비밀번호 정책 (최소 길이, 복잡성)");
+    println!("[금지] 평문 저장");
+    println!("[금지] MD5, SHA 단독 사용");
+    println!("[금지] 하드코딩된 솔트");
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

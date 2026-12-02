@@ -10,4 +10,4 @@
 | 원본 | study-site 항목 데이터 `data/python/networking.json` 의 5번째 · `smtp-email` |
 | 정답 코드 | `python/python-networking/reference/smtp-email.py` |
 | 장 원본 | — |
-| 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
+| 실행 | 원본 예제를 `Python 3.12.3 · Linux` 에서 2회 돌렸다 |

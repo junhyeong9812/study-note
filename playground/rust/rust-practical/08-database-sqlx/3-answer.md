@@ -443,6 +443,286 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === SQLx 패턴 시뮬레이션 ===
+// Cargo.toml:
+//   sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "postgres"] }
+//   tokio = { version = "1", features = ["full"] }
+
+use std::collections::HashMap;
+
+// ===== 1. 모델 정의 (FromRow 패턴) =====
+
+#[derive(Debug, Clone)]
+struct User {
+    id: i64,
+    name: String,
+    email: String,
+    active: bool,
+}
+
+#[derive(Debug, Clone)]
+struct CreateUserDto {
+    name: String,
+    email: String,
+}
+
+#[derive(Debug, Clone)]
+struct Order {
+    id: i64,
+    user_id: i64,
+    product: String,
+    amount: f64,
+    status: String,
+}
+
+// ===== 2. 인메모리 DB 시뮬레이션 =====
+
+struct Database {
+    users: Vec<User>,
+    orders: Vec<Order>,
+    next_user_id: i64,
+    next_order_id: i64,
+    in_transaction: bool,
+    savepoint: Option<(Vec<User>, Vec<Order>)>,
+}
+
+impl Database {
+    fn new() -> Self {
+        Database {
+            users: vec![
+                User { id: 1, name: "Alice".into(), email: "alice@example.com".into(), active: true },
+                User { id: 2, name: "Bob".into(), email: "bob@example.com".into(), active: true },
+                User { id: 3, name: "Charlie".into(), email: "charlie@example.com".into(), active: false },
+            ],
+            orders: vec![
+                Order { id: 1, user_id: 1, product: "노트북".into(), amount: 1500000.0, status: "completed".into() },
+                Order { id: 2, user_id: 1, product: "마우스".into(), amount: 50000.0, status: "pending".into() },
+                Order { id: 3, user_id: 2, product: "키보드".into(), amount: 150000.0, status: "completed".into() },
+            ],
+            next_user_id: 4,
+            next_order_id: 4,
+            in_transaction: false,
+            savepoint: None,
+        }
+    }
+
+    // === 기본 CRUD ===
+
+    // SELECT * FROM users WHERE id = $1
+    fn find_user_by_id(&self, id: i64) -> Option<&User> {
+        self.users.iter().find(|u| u.id == id)
+    }
+
+    // SELECT * FROM users WHERE active = $1
+    fn find_users_by_status(&self, active: bool) -> Vec<&User> {
+        self.users.iter().filter(|u| u.active == active).collect()
+    }
+
+    // INSERT INTO users (name, email) VALUES ($1, $2) RETURNING *
+    fn create_user(&mut self, dto: CreateUserDto) -> User {
+        let user = User {
+            id: self.next_user_id,
+            name: dto.name,
+            email: dto.email,
+            active: true,
+        };
+        self.next_user_id += 1;
+        self.users.push(user.clone());
+        user
+    }
+
+    // UPDATE users SET active = $1 WHERE id = $2
+    fn update_user_status(&mut self, id: i64, active: bool) -> Result<User, String> {
+        match self.users.iter_mut().find(|u| u.id == id) {
+            Some(user) => {
+                user.active = active;
+                Ok(user.clone())
+            }
+            None => Err(format!("User {} not found", id)),
+        }
+    }
+
+    // DELETE FROM users WHERE id = $1
+    fn delete_user(&mut self, id: i64) -> Result<(), String> {
+        let len = self.users.len();
+        self.users.retain(|u| u.id != id);
+        if self.users.len() < len {
+            Ok(())
+        } else {
+            Err(format!("User {} not found", id))
+        }
+    }
+
+    // === 조인 쿼리 시뮬레이션 ===
+
+    // SELECT u.name, o.product, o.amount
+    // FROM orders o JOIN users u ON o.user_id = u.id
+    // WHERE u.id = $1
+    fn find_user_orders(&self, user_id: i64) -> Vec<(String, String, f64)> {
+        self.orders.iter()
+            .filter(|o| o.user_id == user_id)
+            .filter_map(|o| {
+                self.users.iter()
+                    .find(|u| u.id == o.user_id)
+                    .map(|u| (u.name.clone(), o.product.clone(), o.amount))
+            })
+            .collect()
+    }
+
+    // === 집계 쿼리 ===
+
+    // SELECT u.name, COUNT(o.id), SUM(o.amount)
+    // FROM users u LEFT JOIN orders o ON u.id = o.user_id
+    // GROUP BY u.id
+    fn user_order_summary(&self) -> Vec<(String, usize, f64)> {
+        self.users.iter()
+            .map(|u| {
+                let user_orders: Vec<&Order> = self.orders.iter()
+                    .filter(|o| o.user_id == u.id)
+                    .collect();
+                let count = user_orders.len();
+                let total: f64 = user_orders.iter().map(|o| o.amount).sum();
+                (u.name.clone(), count, total)
+            })
+            .collect()
+    }
+
+    // === 트랜잭션 시뮬레이션 ===
+
+    fn begin_transaction(&mut self) {
+        println!("  [TX] BEGIN");
+        self.in_transaction = true;
+        self.savepoint = Some((self.users.clone(), self.orders.clone()));
+    }
+
+    fn commit(&mut self) {
+        println!("  [TX] COMMIT");
+        self.in_transaction = false;
+        self.savepoint = None;
+    }
+
+    fn rollback(&mut self) {
+        println!("  [TX] ROLLBACK");
+        if let Some((users, orders)) = self.savepoint.take() {
+            self.users = users;
+            self.orders = orders;
+        }
+        self.in_transaction = false;
+    }
+}
+
+// ===== 3. Repository 패턴 =====
+
+struct UserRepository<'a> {
+    db: &'a mut Database,
+}
+
+impl<'a> UserRepository<'a> {
+    fn new(db: &'a mut Database) -> Self {
+        UserRepository { db }
+    }
+
+    fn find_all(&self) -> &[User] {
+        &self.db.users
+    }
+
+    fn find_by_id(&self, id: i64) -> Option<&User> {
+        self.db.find_user_by_id(id)
+    }
+
+    fn create(&mut self, name: &str, email: &str) -> User {
+        self.db.create_user(CreateUserDto {
+            name: name.to_string(),
+            email: email.to_string(),
+        })
+    }
+
+    fn deactivate(&mut self, id: i64) -> Result<User, String> {
+        self.db.update_user_status(id, false)
+    }
+}
+
+fn main() {
+    println!("=== SQLx 패턴 시뮬레이션 ===");
+    let mut db = Database::new();
+
+    println!("\n--- 1. 기본 CRUD ---");
+    // SELECT
+    println!("  모든 유저: {:?}", db.users.iter().map(|u| &u.name).collect::<Vec<_>>());
+
+    // SELECT WHERE
+    let active_users = db.find_users_by_status(true);
+    println!("  활성 유저: {:?}", active_users.iter().map(|u| &u.name).collect::<Vec<_>>());
+
+    // INSERT
+    let new_user = db.create_user(CreateUserDto {
+        name: "Diana".into(),
+        email: "diana@example.com".into(),
+    });
+    println!("  생성됨: {:?}", new_user);
+
+    // UPDATE
+    let updated = db.update_user_status(2, false).unwrap();
+    println!("  비활성화: {:?}", updated);
+
+    println!("\n--- 2. 조인 + 집계 ---");
+    let alice_orders = db.find_user_orders(1);
+    for (name, product, amount) in &alice_orders {
+        println!("  {} -> {} ({:.0}원)", name, product, amount);
+    }
+
+    println!("\n  유저별 주문 요약:");
+    let summary = db.user_order_summary();
+    for (name, count, total) in &summary {
+        println!("    {}: {}건, {:.0}원", name, count, total);
+    }
+
+    println!("\n--- 3. 트랜잭션 ---");
+    // 성공 트랜잭션
+    db.begin_transaction();
+    let user = db.create_user(CreateUserDto {
+        name: "Eve".into(),
+        email: "eve@example.com".into(),
+    });
+    println!("  생성: {:?}", user);
+    db.commit();
+    println!("  유저 수: {}", db.users.len());
+
+    // 롤백 트랜잭션
+    db.begin_transaction();
+    db.delete_user(1).unwrap();
+    println!("  삭제 후 유저 수: {}", db.users.len());
+    db.rollback();
+    println!("  롤백 후 유저 수: {}", db.users.len());
+
+    println!("\n--- 4. Repository 패턴 ---");
+    let mut repo = UserRepository::new(&mut db);
+    println!("  전체: {:?}", repo.find_all().iter().map(|u| &u.name).collect::<Vec<_>>());
+    let new = repo.create("Frank", "frank@example.com");
+    println!("  생성: {:?}", new);
+
+    println!("\n=== 실제 sqlx 코드 패턴 ===");
+    println!(r#"
+// // 컴파일 타임 쿼리 검증
+// let user = sqlx::query_as!(User,
+//     "SELECT * FROM users WHERE id = $1", user_id
+// ).fetch_one(&pool).await?;
+//
+// // 트랜잭션
+// let mut tx = pool.begin().await?;
+// sqlx::query!("INSERT INTO users (name) VALUES ($1)", name)
+//     .execute(&mut *tx).await?;
+// tx.commit().await?;
+//
+// // 마이그레이션
+// sqlx::migrate!("./migrations").run(&pool).await?;
+"#);
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

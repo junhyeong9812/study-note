@@ -319,6 +319,182 @@ if __name__ == '__main__':
     print("5. 실패 시 원인을 즉시 파악 가능")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+import pytest
+from unittest.mock import MagicMock
+
+# === 테스트 대상 ===
+class ShoppingCart:
+    def __init__(self):
+        self.items = []
+
+    def add_item(self, name, price, quantity=1):
+        self.items.append({"name": name, "price": price, "qty": quantity})
+
+    def remove_item(self, name):
+        self.items = [item for item in self.items if item["name"] != name]
+
+    def total(self):
+        return sum(item["price"] * item["qty"] for item in self.items)
+
+    def apply_discount(self, percent):
+        if not 0 <= percent <= 100:
+            raise ValueError("할인율은 0~100%")
+        return self.total() * (1 - percent / 100)
+
+    def item_count(self):
+        return sum(item["qty"] for item in self.items)
+
+# === 패턴 1: AAA (Arrange-Act-Assert) ===
+class TestAAAPattern:
+    def test_add_item(self):
+        # Arrange (준비)
+        cart = ShoppingCart()
+
+        # Act (실행)
+        cart.add_item("Python Book", 30000)
+
+        # Assert (검증)
+        assert cart.item_count() == 1
+        assert cart.total() == 30000
+
+    def test_apply_discount(self):
+        # Arrange
+        cart = ShoppingCart()
+        cart.add_item("Laptop", 1000000)
+
+        # Act
+        discounted = cart.apply_discount(10)
+
+        # Assert
+        assert discounted == 900000
+
+    def test_invalid_discount_raises(self):
+        # Arrange
+        cart = ShoppingCart()
+        cart.add_item("Item", 10000)
+
+        # Act & Assert
+        with pytest.raises(ValueError, match="0~100%"):
+            cart.apply_discount(150)
+
+# === 패턴 2: Given-When-Then (BDD 스타일) ===
+class TestGivenWhenThen:
+    def test_empty_cart_has_zero_total(self):
+        """Given 빈 장바구니가 있을 때, When 합계를 조회하면, Then 0이다"""
+        # Given
+        cart = ShoppingCart()
+
+        # When
+        total = cart.total()
+
+        # Then
+        assert total == 0
+
+    def test_multiple_items_total(self):
+        """Given 여러 상품이 담긴 장바구니가 있을 때, When 합계를 조회하면, Then 모든 상품의 합이다"""
+        # Given
+        cart = ShoppingCart()
+        cart.add_item("Book", 20000, quantity=2)
+        cart.add_item("Pen", 3000, quantity=3)
+
+        # When
+        total = cart.total()
+
+        # Then
+        assert total == 20000 * 2 + 3000 * 3
+
+    def test_remove_item_from_cart(self):
+        """Given 상품이 담긴 장바구니에서, When 상품을 제거하면, Then 합계가 줄어든다"""
+        # Given
+        cart = ShoppingCart()
+        cart.add_item("A", 10000)
+        cart.add_item("B", 20000)
+
+        # When
+        cart.remove_item("A")
+
+        # Then
+        assert cart.total() == 20000
+        assert cart.item_count() == 1
+
+# === 테스트 격리 ===
+class TestIsolation:
+    """각 테스트는 독립적이어야 한다"""
+
+    @pytest.fixture
+    def cart(self):
+        """각 테스트마다 새 장바구니 (격리 보장)"""
+        return ShoppingCart()
+
+    def test_first(self, cart):
+        cart.add_item("X", 1000)
+        assert cart.item_count() == 1
+
+    def test_second(self, cart):  # 이전 테스트의 영향 없음
+        assert cart.item_count() == 0
+
+# === 하나의 테스트, 하나의 개념 ===
+class TestOneConcept:
+    """나쁜 예: 하나의 테스트에서 여러 개념을 테스트"""
+    def test_bad_multiple_concepts(self):
+        cart = ShoppingCart()
+        # 추가 테스트
+        cart.add_item("A", 1000)
+        assert cart.item_count() == 1
+        # 합계 테스트
+        assert cart.total() == 1000
+        # 할인 테스트
+        assert cart.apply_discount(50) == 500
+        # 제거 테스트
+        cart.remove_item("A")
+        assert cart.item_count() == 0
+
+    """좋은 예: 각 개념을 분리"""
+    def test_add_increases_count(self):
+        cart = ShoppingCart()
+        cart.add_item("A", 1000)
+        assert cart.item_count() == 1
+
+    def test_total_sums_prices(self):
+        cart = ShoppingCart()
+        cart.add_item("A", 1000, 2)
+        assert cart.total() == 2000
+
+    def test_discount_reduces_total(self):
+        cart = ShoppingCart()
+        cart.add_item("A", 1000)
+        assert cart.apply_discount(50) == 500
+
+# 실행: pytest test_patterns.py -v
+
+if __name__ == '__main__':
+    print("=== 테스트 패턴 ===")
+    print("AAA:              Arrange(준비) → Act(실행) → Assert(검증)")
+    print("Given-When-Then:  상황 → 행동 → 결과 (BDD 스타일)")
+    print()
+    print("=== FIRST 원칙 ===")
+    print("Fast:        빠르게 실행")
+    print("Independent: 테스트 간 독립")
+    print("Repeatable:  환경에 무관하게 동일 결과")
+    print("Self-validating: 자동으로 성공/실패 판단")
+    print("Timely:      코드와 함께 작성")
+    print()
+    print("=== 테스트 피라미드 ===")
+    print("        /  E2E  \\        ← 적게, 느리지만 사용자 관점")
+    print("       /  통합   \\       ← 중간, 모듈 간 연동")
+    print("      / 단위 테스트\\      ← 많이, 빠르고 격리됨")
+    print()
+    print("=== 좋은 테스트의 조건 ===")
+    print("1. 테스트당 하나의 개념만 검증")
+    print("2. 테스트 이름이 의도를 설명")
+    print("3. 외부 의존성 격리 (DB, 네트워크)")
+    print("4. 실행 순서에 무관")
+    print("5. 실패 시 원인을 즉시 파악 가능")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `pytest` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

@@ -385,6 +385,233 @@ print("state 파라미터: CSRF 공격 방지")
 print("jti (JWT ID): 토큰 블랙리스트/로그아웃용")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# OAuth2 & JWT - 인증/인가 구현
+# pip install python-jose[cryptography] requests authlib
+
+import json
+import time
+from datetime import datetime, timedelta
+from jose import jwt, JWTError
+import hashlib
+import secrets
+
+
+# === 1. JWT 기본 - 생성과 검증 ===
+SECRET_KEY = 'your-256-bit-secret-key-here-make-it-long'
+ALGORITHM = 'HS256'   # HMAC-SHA256 (대칭 키)
+
+
+def create_access_token(data: dict, expires_delta: timedelta = None):
+    """액세스 토큰 생성"""
+    to_encode = data.copy()
+    expire = datetime.utcnow() + (expires_delta or timedelta(hours=1))
+    to_encode.update({
+        'exp': expire,                    # 만료 시간
+        'iat': datetime.utcnow(),         # 발급 시간
+        'iss': 'myapp.com',              # 발급자
+        'type': 'access'
+    })
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def create_refresh_token(data: dict):
+    """리프레시 토큰 생성 (긴 유효기간)"""
+    to_encode = data.copy()
+    to_encode.update({
+        'exp': datetime.utcnow() + timedelta(days=30),
+        'iat': datetime.utcnow(),
+        'type': 'refresh',
+        'jti': secrets.token_hex(16),     # 고유 토큰 ID (블랙리스트용)
+    })
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def verify_token(token: str, token_type: str = 'access'):
+    """토큰 검증"""
+    try:
+        payload = jwt.decode(
+            token, SECRET_KEY,
+            algorithms=[ALGORITHM],
+            options={
+                'verify_exp': True,       # 만료 검증
+                'verify_iss': True,       # 발급자 검증
+                'require_exp': True,
+            },
+            issuer='myapp.com'
+        )
+        if payload.get('type') != token_type:
+            raise JWTError(f'잘못된 토큰 타입: {payload.get("type")}')
+        return payload
+    except jwt.ExpiredSignatureError:
+        raise ValueError('토큰이 만료되었습니다.')
+    except JWTError as e:
+        raise ValueError(f'유효하지 않은 토큰: {e}')
+
+
+# 사용 예시
+user_data = {'sub': 'user123', 'name': 'Alice', 'role': 'admin'}
+access_token = create_access_token(user_data)
+refresh_token = create_refresh_token(user_data)
+
+print("=== JWT 토큰 ===")
+print(f"Access Token: {access_token[:50]}...")
+print(f"Refresh Token: {refresh_token[:50]}...")
+
+# 검증
+payload = verify_token(access_token)
+print(f"검증 결과: user={payload['sub']}, role={payload['role']}")
+
+
+# === 2. RSA 비대칭 키 JWT ===
+from jose import jwk
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives import serialization
+
+# RSA 키 생성
+private_key = rsa.generate_private_key(
+    public_exponent=65537,
+    key_size=2048
+)
+public_key = private_key.public_key()
+
+# PEM 형식으로 변환
+private_pem = private_key.private_bytes(
+    encoding=serialization.Encoding.PEM,
+    format=serialization.PrivateFormat.PKCS8,
+    encryption_algorithm=serialization.NoEncryption()
+)
+public_pem = public_key.public_bytes(
+    encoding=serialization.Encoding.PEM,
+    format=serialization.PublicFormat.SubjectPublicKeyInfo
+)
+
+# RS256으로 서명 (서버만 private key 보유)
+rs_token = jwt.encode(
+    {'sub': 'user123', 'exp': datetime.utcnow() + timedelta(hours=1)},
+    private_pem.decode(),
+    algorithm='RS256'
+)
+
+# 검증 (public key로 누구나 검증 가능)
+rs_payload = jwt.decode(rs_token, public_pem.decode(), algorithms=['RS256'])
+print(f"\nRS256 검증: {rs_payload['sub']}")
+
+
+# === 3. OAuth2 Authorization Code Flow ===
+import requests
+from urllib.parse import urlencode
+
+class OAuth2Client:
+    """OAuth2 클라이언트 (Google 예시)"""
+
+    def __init__(self, client_id, client_secret, redirect_uri):
+        self.client_id = client_id
+        self.client_secret = client_secret
+        self.redirect_uri = redirect_uri
+
+    def get_authorization_url(self, scope='openid email profile', state=None):
+        """1단계: 인가 URL 생성"""
+        if state is None:
+            state = secrets.token_urlsafe(32)  # CSRF 방지
+
+        params = {
+            'client_id': self.client_id,
+            'redirect_uri': self.redirect_uri,
+            'response_type': 'code',
+            'scope': scope,
+            'state': state,
+            'access_type': 'offline',    # refresh_token 받기
+            'prompt': 'consent',
+        }
+        return (
+            f'https://accounts.google.com/o/oauth2/v2/auth?'
+            f'{urlencode(params)}',
+            state
+        )
+
+    def exchange_code(self, code):
+        """2단계: 인가 코드 -> 토큰 교환"""
+        response = requests.post(
+            'https://oauth2.googleapis.com/token',
+            data={
+                'client_id': self.client_id,
+                'client_secret': self.client_secret,
+                'code': code,
+                'grant_type': 'authorization_code',
+                'redirect_uri': self.redirect_uri,
+            }
+        )
+        response.raise_for_status()
+        return response.json()  # access_token, refresh_token, id_token
+
+    def refresh_access_token(self, refresh_token):
+        """토큰 갱신"""
+        response = requests.post(
+            'https://oauth2.googleapis.com/token',
+            data={
+                'client_id': self.client_id,
+                'client_secret': self.client_secret,
+                'refresh_token': refresh_token,
+                'grant_type': 'refresh_token',
+            }
+        )
+        response.raise_for_status()
+        return response.json()
+
+    def get_user_info(self, access_token):
+        """3단계: 사용자 정보 조회"""
+        response = requests.get(
+            'https://www.googleapis.com/oauth2/v2/userinfo',
+            headers={'Authorization': f'Bearer {access_token}'}
+        )
+        response.raise_for_status()
+        return response.json()  # id, email, name, picture
+
+
+# Flask에서 OAuth2 콜백 처리
+# @app.route('/auth/google/callback')
+# def google_callback():
+#     code = request.args.get('code')
+#     state = request.args.get('state')
+#     if state != session.pop('oauth_state', None):
+#         abort(403)  # CSRF 방지
+#     tokens = oauth_client.exchange_code(code)
+#     user_info = oauth_client.get_user_info(tokens['access_token'])
+#     # 사용자 생성 또는 로그인 처리
+#     session['user'] = user_info
+#     return redirect('/')
+
+
+# === 4. 토큰 블랙리스트 (로그아웃) ===
+class TokenBlacklist:
+    """Redis 기반 토큰 블랙리스트"""
+
+    def __init__(self):
+        self._blacklist = set()  # 실제로는 Redis 사용
+
+    def revoke(self, jti: str, exp: int):
+        """토큰 폐기"""
+        self._blacklist.add(jti)
+        # Redis: redis.setex(f'blacklist:{jti}', exp - time.time(), '1')
+
+    def is_revoked(self, jti: str) -> bool:
+        return jti in self._blacklist
+
+
+print("\nOAuth2 & JWT 핵심 정리")
+print("="*50)
+print("JWT: Header.Payload.Signature 구조")
+print("HS256: 대칭키 (같은 키로 서명/검증)")
+print("RS256: 비대칭키 (private 서명, public 검증)")
+print("OAuth2 Code Flow: 인가코드 -> 토큰 교환 -> API 호출")
+print("Refresh Token: 액세스 토큰 갱신용 (긴 유효기간)")
+print("state 파라미터: CSRF 공격 방지")
+print("jti (JWT ID): 토큰 블랙리스트/로그아웃용")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `jose` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

@@ -60,9 +60,9 @@
 원본은 「기본값: `0`」이라고 적고, 값 목록에서는 「`auto` — 기본값」이라고 적는다.
 기본값은 하나여야 하므로 원본 안에서는 어긋난다. 명세를 보면 두 값의 내력이 드러난다.
 CSS Sizing 3 은 `min-width` · `min-height` 와 논리 속성 `min-block-size` 의 초기값을 `auto` 로 정한다(CSS 2 의 `0` 에서 바뀐 것).
-`auto` 는 보통 블록 박스에서는 `0` 으로 쓰이고, 플렉스 · 그리드 아이템에서는 내용에 맞춘 최소 크기가 된다.
+`auto` 는 보통 블록 박스에서는 `0` 으로 쓰이고, 플렉스 아이템의 **주축**(column 방향일 때의 블록 축)에서는 내용에 맞춘 최소 크기가 된다 — 교차축에서는 플렉스 아이템이라도 `0` 이다(CSS Flexbox 1 §4.5).
 그런데 CSS Logical Properties 1 의 속성 표와 MDN 은 아직 초기값을 `0` 으로 적는다 — 원본의 「기본값: `0`」은 이 표를, 「`auto` — 기본값」은 Sizing 3 을 따른 것으로 보인다.
-보통 박스에서는 둘이 같은 결과(바닥 없음)를 내지만, 플렉스 아이템에서는 다르다.
+보통 박스에서는 둘이 같은 결과(바닥 없음)를 내지만, 블록 축이 주축인 플렉스 아이템(`flex-direction: column`)에서는 다르다.
 출처: https://drafts.csswg.org/css-sizing-3/ · https://drafts.csswg.org/css-logical-1/ · https://developer.mozilla.org/en-US/docs/Web/CSS/min-block-size
 근거: 2-summary 「어디서 틀리나 4」 · 「구현 세부사항 대 언어 보장」.
 
@@ -125,6 +125,12 @@ CSS Sizing 3 은 `min-width` · `min-height` 와 논리 속성 `min-block-size` 
 
 ```css
 .box { min-block-size: 100px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; display: flex; align-items: center; }
+```
+
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```html
+<div class="box">min-block-size</div>
 ```
 
 **실행 결과** — 실행하지 않음 — 브라우저 화면에서 결과를 보는 예제다 — 글로 옮길 출력이 없다.

@@ -123,6 +123,12 @@
 .box { padding-inline: 40px; padding-block: 16px; background: #3b82f6; color: white; border-radius: 4px; display: inline-block; }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```html
+<div class="box">padding-inline</div>
+```
+
 **실행 결과** — 실행하지 않음 — 브라우저 화면에서 결과를 보는 예제다 — 글로 옮길 출력이 없다.
 
 **풀이 요점**

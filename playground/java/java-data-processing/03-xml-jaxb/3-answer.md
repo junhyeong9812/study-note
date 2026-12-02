@@ -323,6 +323,178 @@ public class XmlJaxbDemo {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```java
+// === JAXB: XML <-> Java 객체 자동 변환 ===
+// 참고: Java 11+에서는 jakarta.xml.bind 의존성 필요
+// implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.0'
+// runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:4.0.3'
+
+import jakarta.xml.bind.*;
+import jakarta.xml.bind.annotation.*;
+import java.io.StringReader;
+import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.List;
+
+// === JAXB 어노테이션으로 매핑 정의 ===
+
+@XmlRootElement(name = "bookstore")
+@XmlAccessorType(XmlAccessType.FIELD)
+class Bookstore {
+    @XmlElement(name = "book")
+    private List<JaxbBook> books = new ArrayList<>();
+
+    public Bookstore() {} // JAXB는 기본 생성자 필요
+
+    public List<JaxbBook> getBooks() { return books; }
+    public void setBooks(List<JaxbBook> books) { this.books = books; }
+    public void addBook(JaxbBook book) { this.books.add(book); }
+}
+
+@XmlAccessorType(XmlAccessType.FIELD)
+class JaxbBook {
+    @XmlAttribute // XML 속성으로 매핑
+    private String category;
+
+    @XmlElement
+    private String title;
+
+    @XmlElement
+    private String author;
+
+    @XmlElement
+    private BookPrice price;
+
+    @XmlElement
+    private int year;
+
+    public JaxbBook() {}
+
+    public JaxbBook(String category, String title, String author, int priceValue, String currency, int year) {
+        this.category = category;
+        this.title = title;
+        this.author = author;
+        this.price = new BookPrice(priceValue, currency);
+        this.year = year;
+    }
+
+    public String getCategory() { return category; }
+    public String getTitle() { return title; }
+    public String getAuthor() { return author; }
+    public BookPrice getPrice() { return price; }
+    public int getYear() { return year; }
+
+    @Override
+    public String toString() {
+        return String.format("Book{category='%s', title='%s', author='%s', price=%s, year=%d}",
+            category, title, author, price, year);
+    }
+}
+
+@XmlAccessorType(XmlAccessType.FIELD)
+class BookPrice {
+    @XmlAttribute
+    private String currency;
+
+    @XmlValue // 태그의 텍스트 내용
+    private int value;
+
+    public BookPrice() {}
+
+    public BookPrice(int value, String currency) {
+        this.value = value;
+        this.currency = currency;
+    }
+
+    @Override
+    public String toString() {
+        return value + " " + currency;
+    }
+}
+
+public class XmlJaxbDemo {
+    static final String XML_DATA = """
+        <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <bookstore>
+            <book category="programming">
+                <title>이펙티브 자바</title>
+                <author>조슈아 블로크</author>
+                <price currency="KRW">36000</price>
+                <year>2018</year>
+            </book>
+            <book category="database">
+                <title>Real MySQL</title>
+                <author>이성욱</author>
+                <price currency="KRW">42000</price>
+                <year>2021</year>
+            </book>
+        </bookstore>
+        """;
+
+    public static void main(String[] args) throws Exception {
+        JAXBContext context = JAXBContext.newInstance(Bookstore.class);
+
+        // === 1. 언마샬링 (XML -> Java 객체) ===
+        System.out.println("=== 언마샬링 (XML -> 객체) ===");
+        Unmarshaller unmarshaller = context.createUnmarshaller();
+        Bookstore bookstore = (Bookstore) unmarshaller.unmarshal(new StringReader(XML_DATA));
+
+        System.out.println("도서 수: " + bookstore.getBooks().size());
+        for (JaxbBook book : bookstore.getBooks()) {
+            System.out.println("  " + book);
+        }
+
+        // === 2. 객체 수정 ===
+        System.out.println("\n=== 객체 수정 ===");
+        bookstore.addBook(new JaxbBook(
+            "spring", "토비의 스프링", "이일민", 45000, "KRW", 2022
+        ));
+        System.out.println("도서 추가 후: " + bookstore.getBooks().size() + "권");
+
+        // === 3. 마샬링 (Java 객체 -> XML) ===
+        System.out.println("\n=== 마샬링 (객체 -> XML) ===");
+        Marshaller marshaller = context.createMarshaller();
+        marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);  // 들여쓰기
+        marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
+
+        StringWriter writer = new StringWriter();
+        marshaller.marshal(bookstore, writer);
+        System.out.println(writer.toString());
+
+        // === 4. 새 객체에서 XML 생성 ===
+        System.out.println("=== 새 객체 -> XML ===");
+        Bookstore newStore = new Bookstore();
+        newStore.addBook(new JaxbBook("java", "모던 자바 인 액션", "라울 외", 38000, "KRW", 2019));
+        newStore.addBook(new JaxbBook("kotlin", "코틀린 인 액션", "드미트리", 35000, "KRW", 2017));
+
+        StringWriter newWriter = new StringWriter();
+        marshaller.marshal(newStore, newWriter);
+        System.out.println(newWriter.toString());
+
+        // 출력:
+        // === 언마샬링 (XML -> 객체) ===
+        // 도서 수: 2
+        //   Book{category='programming', title='이펙티브 자바', author='조슈아 블로크', price=36000 KRW, year=2018}
+        //   Book{category='database', title='Real MySQL', author='이성욱', price=42000 KRW, year=2021}
+        //
+        // === 객체 수정 ===
+        // 도서 추가 후: 3권
+        //
+        // === 마샬링 (객체 -> XML) ===
+        // <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        // <bookstore>
+        //     <book category="programming">
+        //         <title>이펙티브 자바</title>
+        //         ...
+        //     </book>
+        //     ...
+        // </bookstore>
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Java 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(JDK 로 돌려 확인한다).
 
 **풀이 요점**

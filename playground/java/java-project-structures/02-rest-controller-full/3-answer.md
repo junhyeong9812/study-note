@@ -360,6 +360,210 @@ public class RestControllerDemo {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```java
+// === REST API 전체 구조 ===
+// Controller → Service → Response 래핑 → 에러 처리
+
+import java.util.*;
+import java.time.LocalDateTime;
+
+// === 표준 API 응답 래퍼 ===
+class ApiResponse<T> {
+    private final boolean success;
+    private final T data;
+    private final String message;
+    private final int status;
+    private final String timestamp;
+
+    private ApiResponse(boolean success, T data, String message, int status) {
+        this.success = success;
+        this.data = data;
+        this.message = message;
+        this.status = status;
+        this.timestamp = LocalDateTime.now().toString();
+    }
+
+    public static <T> ApiResponse<T> ok(T data) {
+        return new ApiResponse<>(true, data, "성공", 200);
+    }
+
+    public static <T> ApiResponse<T> created(T data) {
+        return new ApiResponse<>(true, data, "생성 완료", 201);
+    }
+
+    public static <T> ApiResponse<T> error(String message, int status) {
+        return new ApiResponse<>(false, null, message, status);
+    }
+
+    @Override
+    public String toString() {
+        return String.format("{success=%s, status=%d, message='%s', data=%s}",
+            success, status, message, data);
+    }
+}
+
+// === 커스텀 예외 계층 ===
+class BusinessException extends RuntimeException {
+    private final int status;
+    public BusinessException(String message, int status) {
+        super(message);
+        this.status = status;
+    }
+    public int getStatus() { return status; }
+}
+
+class NotFoundException extends BusinessException {
+    public NotFoundException(String resource, Long id) {
+        super(resource + "을(를) 찾을 수 없습니다: id=" + id, 404);
+    }
+}
+
+class DuplicateException extends BusinessException {
+    public DuplicateException(String field, String value) {
+        super(field + " 중복: " + value, 409);
+    }
+}
+
+// === DTO ===
+class ProductRequest {
+    private final String name;
+    private final int price;
+
+    public ProductRequest(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public String getName() { return name; }
+    public int getPrice() { return price; }
+
+    public void validate() {
+        if (name == null || name.isBlank()) throw new BusinessException("상품명은 필수입니다", 400);
+        if (price < 0) throw new BusinessException("가격은 0 이상이어야 합니다", 400);
+    }
+}
+
+class ProductDto {
+    private final Long id;
+    private final String name;
+    private final int price;
+
+    public ProductDto(Long id, String name, int price) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Product{id=%d, name='%s', price=%d}", id, name, price);
+    }
+}
+
+// === Service ===
+class ProductService {
+    private final Map<Long, ProductDto> store = new HashMap<>();
+    private long sequence = 0L;
+
+    public ProductDto create(ProductRequest request) {
+        request.validate();
+        ProductDto product = new ProductDto(++sequence, request.getName(), request.getPrice());
+        store.put(product.toString().hashCode() != 0 ? sequence : sequence, product);
+        store.put(sequence, product);
+        return product;
+    }
+
+    public ProductDto findById(Long id) {
+        ProductDto product = store.get(id);
+        if (product == null) throw new NotFoundException("상품", id);
+        return product;
+    }
+
+    public List<ProductDto> findAll() {
+        return new ArrayList<>(store.values());
+    }
+
+    public void delete(Long id) {
+        if (!store.containsKey(id)) throw new NotFoundException("상품", id);
+        store.remove(id);
+    }
+}
+
+// === Controller (REST 엔드포인트 시뮬레이션) ===
+class ProductController {
+    private final ProductService service;
+
+    public ProductController(ProductService service) {
+        this.service = service;
+    }
+
+    // POST /api/products
+    public ApiResponse<?> createProduct(ProductRequest request) {
+        try {
+            ProductDto product = service.create(request);
+            return ApiResponse.created(product);
+        } catch (BusinessException e) {
+            return ApiResponse.error(e.getMessage(), e.getStatus());
+        }
+    }
+
+    // GET /api/products/{id}
+    public ApiResponse<?> getProduct(Long id) {
+        try {
+            return ApiResponse.ok(service.findById(id));
+        } catch (BusinessException e) {
+            return ApiResponse.error(e.getMessage(), e.getStatus());
+        }
+    }
+
+    // GET /api/products
+    public ApiResponse<?> getAllProducts() {
+        return ApiResponse.ok(service.findAll());
+    }
+
+    // DELETE /api/products/{id}
+    public ApiResponse<?> deleteProduct(Long id) {
+        try {
+            service.delete(id);
+            return ApiResponse.ok("삭제 완료");
+        } catch (BusinessException e) {
+            return ApiResponse.error(e.getMessage(), e.getStatus());
+        }
+    }
+}
+
+public class RestControllerDemo {
+    public static void main(String[] args) {
+        ProductController controller = new ProductController(new ProductService());
+
+        // POST - 생성
+        System.out.println("=== 상품 생성 ===");
+        System.out.println(controller.createProduct(new ProductRequest("노트북", 1500000)));
+        System.out.println(controller.createProduct(new ProductRequest("마우스", 35000)));
+
+        // POST - 유효성 실패
+        System.out.println("\n=== 유효성 검증 실패 ===");
+        System.out.println(controller.createProduct(new ProductRequest("", -1000)));
+
+        // GET - 조회
+        System.out.println("\n=== 상품 조회 ===");
+        System.out.println(controller.getProduct(1L));
+        System.out.println(controller.getAllProducts());
+
+        // GET - 없는 상품
+        System.out.println("\n=== 없는 상품 조회 ===");
+        System.out.println(controller.getProduct(99L));
+
+        // DELETE
+        System.out.println("\n=== 상품 삭제 ===");
+        System.out.println(controller.deleteProduct(1L));
+        System.out.println(controller.getAllProducts());
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Java 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(JDK 로 돌려 확인한다).
 
 **풀이 요점**

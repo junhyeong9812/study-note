@@ -283,6 +283,151 @@ class CustomStackTest {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```java
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+import java.util.EmptyStackException;
+import java.util.Stack;
+
+// === 테스트 대상 클래스 ===
+class CustomStack<T> {
+    private final Stack<T> internal = new Stack<>();
+    private final int maxSize;
+
+    public CustomStack(int maxSize) {
+        this.maxSize = maxSize;
+    }
+
+    public void push(T item) {
+        if (internal.size() >= maxSize) {
+            throw new IllegalStateException("스택이 가득 찼습니다");
+        }
+        internal.push(item);
+    }
+
+    public T pop() {
+        if (internal.isEmpty()) {
+            throw new EmptyStackException();
+        }
+        return internal.pop();
+    }
+
+    public T peek() {
+        if (internal.isEmpty()) {
+            throw new EmptyStackException();
+        }
+        return internal.peek();
+    }
+
+    public boolean isEmpty() {
+        return internal.isEmpty();
+    }
+
+    public int size() {
+        return internal.size();
+    }
+}
+
+// === 테스트 클래스 ===
+@DisplayName("CustomStack 테스트")
+class CustomStackTest {
+
+    private CustomStack<String> stack;
+
+    @BeforeEach
+    void setUp() {
+        stack = new CustomStack<>(3);
+    }
+
+    @Nested
+    @DisplayName("빈 스택일 때")
+    class WhenEmpty {
+
+        @Test
+        @DisplayName("isEmpty()는 true를 반환한다")
+        void isEmpty_returns_true() {
+            assertTrue(stack.isEmpty());
+        }
+
+        @Test
+        @DisplayName("size()는 0을 반환한다")
+        void size_returns_zero() {
+            assertEquals(0, stack.size());
+        }
+
+        @Test
+        @DisplayName("pop()은 EmptyStackException을 던진다")
+        void pop_throws_exception() {
+            assertThrows(EmptyStackException.class, () -> stack.pop());
+        }
+
+        @Test
+        @DisplayName("peek()은 EmptyStackException을 던진다")
+        void peek_throws_exception() {
+            assertThrows(EmptyStackException.class, () -> stack.peek());
+        }
+    }
+
+    @Nested
+    @DisplayName("요소가 있을 때")
+    class WhenNotEmpty {
+
+        @BeforeEach
+        void pushElement() {
+            stack.push("first");
+            stack.push("second");
+        }
+
+        @Test
+        @DisplayName("isEmpty()는 false를 반환한다")
+        void isEmpty_returns_false() {
+            assertFalse(stack.isEmpty());
+        }
+
+        @Test
+        @DisplayName("size()는 요소 수를 반환한다")
+        void size_returns_element_count() {
+            assertEquals(2, stack.size());
+        }
+
+        @Test
+        @DisplayName("peek()은 마지막 요소를 제거하지 않고 반환한다")
+        void peek_returns_top_without_removing() {
+            assertEquals("second", stack.peek());
+            assertEquals(2, stack.size());
+        }
+
+        @Test
+        @DisplayName("pop()은 LIFO 순서로 요소를 반환한다")
+        void pop_returns_in_lifo_order() {
+            assertEquals("second", stack.pop());
+            assertEquals("first", stack.pop());
+            assertTrue(stack.isEmpty());
+        }
+
+        @Nested
+        @DisplayName("스택이 가득 찼을 때")
+        class WhenFull {
+
+            @BeforeEach
+            void fillStack() {
+                stack.push("third");
+            }
+
+            @Test
+            @DisplayName("push()는 IllegalStateException을 던진다")
+            void push_throws_when_full() {
+                assertEquals(3, stack.size());
+                assertThrows(IllegalStateException.class,
+                    () -> stack.push("overflow"));
+            }
+        }
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Java 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(JDK 로 돌려 확인한다).
 
 **풀이 요점**

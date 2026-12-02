@@ -485,6 +485,303 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === HTTP 클라이언트 패턴: reqwest 스타일 시뮬레이션 ===
+// Cargo.toml:
+//   reqwest = { version = "0.12", features = ["json"] }
+//   tokio = { version = "1", features = ["full"] }
+
+use std::collections::HashMap;
+
+// ===== HTTP 클라이언트 시뮬레이션 =====
+
+#[derive(Debug)]
+enum Method {
+    Get,
+    Post,
+    Put,
+    Delete,
+}
+
+#[derive(Debug)]
+struct Request {
+    method: Method,
+    url: String,
+    headers: HashMap<String, String>,
+    body: Option<String>,
+}
+
+#[derive(Debug)]
+struct Response {
+    status: u16,
+    headers: HashMap<String, String>,
+    body: String,
+}
+
+impl Response {
+    fn is_success(&self) -> bool {
+        (200..300).contains(&self.status)
+    }
+
+    fn json<T>(&self) -> Result<String, String> {
+        // 실제로는 serde_json::from_str 사용
+        if self.body.starts_with('{') || self.body.starts_with('[') {
+            Ok(self.body.clone())
+        } else {
+            Err("JSON 파싱 실패".to_string())
+        }
+    }
+}
+
+// 빌더 패턴의 HTTP 클라이언트
+struct HttpClient {
+    base_url: String,
+    default_headers: HashMap<String, String>,
+    timeout_ms: u64,
+}
+
+impl HttpClient {
+    fn new() -> Self {
+        HttpClient {
+            base_url: String::new(),
+            default_headers: HashMap::new(),
+            timeout_ms: 30000,
+        }
+    }
+
+    fn base_url(mut self, url: &str) -> Self {
+        self.base_url = url.to_string();
+        self
+    }
+
+    fn default_header(mut self, key: &str, value: &str) -> Self {
+        self.default_headers.insert(key.to_string(), value.to_string());
+        self
+    }
+
+    fn timeout(mut self, ms: u64) -> Self {
+        self.timeout_ms = ms;
+        self
+    }
+
+    fn build(self) -> Client {
+        Client {
+            base_url: self.base_url,
+            default_headers: self.default_headers,
+            timeout_ms: self.timeout_ms,
+        }
+    }
+}
+
+struct Client {
+    base_url: String,
+    default_headers: HashMap<String, String>,
+    timeout_ms: u64,
+}
+
+impl Client {
+    fn get(&self, path: &str) -> RequestBuilder {
+        RequestBuilder::new(Method::Get, &self.full_url(path), &self.default_headers)
+    }
+
+    fn post(&self, path: &str) -> RequestBuilder {
+        RequestBuilder::new(Method::Post, &self.full_url(path), &self.default_headers)
+    }
+
+    fn put(&self, path: &str) -> RequestBuilder {
+        RequestBuilder::new(Method::Put, &self.full_url(path), &self.default_headers)
+    }
+
+    fn delete(&self, path: &str) -> RequestBuilder {
+        RequestBuilder::new(Method::Delete, &self.full_url(path), &self.default_headers)
+    }
+
+    fn full_url(&self, path: &str) -> String {
+        if self.base_url.is_empty() {
+            path.to_string()
+        } else {
+            format!("{}{}", self.base_url, path)
+        }
+    }
+}
+
+struct RequestBuilder {
+    method: Method,
+    url: String,
+    headers: HashMap<String, String>,
+    body: Option<String>,
+}
+
+impl RequestBuilder {
+    fn new(method: Method, url: &str, default_headers: &HashMap<String, String>) -> Self {
+        RequestBuilder {
+            method,
+            url: url.to_string(),
+            headers: default_headers.clone(),
+            body: None,
+        }
+    }
+
+    fn header(mut self, key: &str, value: &str) -> Self {
+        self.headers.insert(key.to_string(), value.to_string());
+        self
+    }
+
+    fn json(mut self, body: &str) -> Self {
+        self.headers.insert("Content-Type".to_string(), "application/json".to_string());
+        self.body = Some(body.to_string());
+        self
+    }
+
+    fn bearer_auth(mut self, token: &str) -> Self {
+        self.headers.insert("Authorization".to_string(), format!("Bearer {}", token));
+        self
+    }
+
+    fn send(self) -> Result<Response, String> {
+        let request = Request {
+            method: self.method,
+            url: self.url.clone(),
+            headers: self.headers,
+            body: self.body,
+        };
+
+        println!("  -> {:?} {}", request.method, request.url);
+        if let Some(ref body) = request.body {
+            println!("     Body: {}", body);
+        }
+
+        // 시뮬레이션된 응답
+        let response = match (&request.method, request.url.as_str()) {
+            (Method::Get, url) if url.contains("/users") => Response {
+                status: 200,
+                headers: HashMap::from([
+                    ("Content-Type".to_string(), "application/json".to_string()),
+                ]),
+                body: r#"[{"id":1,"name":"Alice"},{"id":2,"name":"Bob"}]"#.to_string(),
+            },
+            (Method::Post, url) if url.contains("/users") => Response {
+                status: 201,
+                headers: HashMap::new(),
+                body: r#"{"id":3,"name":"Charlie","created":true}"#.to_string(),
+            },
+            (Method::Delete, _) => Response {
+                status: 204,
+                headers: HashMap::new(),
+                body: String::new(),
+            },
+            _ => Response {
+                status: 404,
+                headers: HashMap::new(),
+                body: r#"{"error":"Not Found"}"#.to_string(),
+            },
+        };
+
+        println!("  <- {} {}", response.status, if response.is_success() { "OK" } else { "FAIL" });
+        Ok(response)
+    }
+}
+
+// ===== 에러 처리 패턴 =====
+
+#[derive(Debug)]
+enum ApiError {
+    Network(String),
+    Status(u16, String),
+    Parse(String),
+}
+
+impl std::fmt::Display for ApiError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            ApiError::Network(msg) => write!(f, "네트워크 에러: {}", msg),
+            ApiError::Status(code, msg) => write!(f, "HTTP {}: {}", code, msg),
+            ApiError::Parse(msg) => write!(f, "파싱 에러: {}", msg),
+        }
+    }
+}
+
+fn fetch_users(client: &Client) -> Result<String, ApiError> {
+    let response = client.get("/users")
+        .header("Accept", "application/json")
+        .send()
+        .map_err(|e| ApiError::Network(e))?;
+
+    if !response.is_success() {
+        return Err(ApiError::Status(response.status, response.body));
+    }
+
+    response.json::<String>()
+        .map_err(|e| ApiError::Parse(e))
+}
+
+fn main() {
+    println!("=== HTTP 클라이언트 패턴 ===");
+
+    // 클라이언트 생성 (빌더 패턴)
+    let client = HttpClient::new()
+        .base_url("https://api.example.com/v1")
+        .default_header("User-Agent", "rust-app/1.0")
+        .timeout(5000)
+        .build();
+
+    println!("\n--- GET 요청 ---");
+    let resp = client.get("/users")
+        .header("Accept", "application/json")
+        .bearer_auth("my-token-123")
+        .send()
+        .unwrap();
+    println!("  응답: {}", resp.body);
+
+    println!("\n--- POST 요청 ---");
+    let resp = client.post("/users")
+        .json(r#"{"name":"Charlie","email":"charlie@example.com"}"#)
+        .bearer_auth("my-token-123")
+        .send()
+        .unwrap();
+    println!("  응답: {}", resp.body);
+
+    println!("\n--- DELETE 요청 ---");
+    let resp = client.delete("/users/3")
+        .bearer_auth("my-token-123")
+        .send()
+        .unwrap();
+    println!("  상태: {} (No Content)", resp.status);
+
+    println!("\n--- 에러 처리 ---");
+    match fetch_users(&client) {
+        Ok(users) => println!("  유저 목록: {}", users),
+        Err(e) => println!("  에러: {}", e),
+    }
+
+    println!("\n=== 실제 reqwest 사용 코드 ===");
+    println!(r#"
+// #[tokio::main]
+// async fn main() -> Result<(), reqwest::Error> {{
+//     let client = reqwest::Client::new();
+//
+//     // GET
+//     let users: Vec<User> = client.get("https://api.example.com/users")
+//         .bearer_auth("token")
+//         .send()
+//         .await?
+//         .json()
+//         .await?;
+//
+//     // POST
+//     let new_user = client.post("https://api.example.com/users")
+//         .json(&serde_json::json!({{"name": "Alice"}}))
+//         .send()
+//         .await?;
+//
+//     Ok(())
+// }}
+"#);
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

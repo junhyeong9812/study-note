@@ -368,6 +368,192 @@ print("인증: Session, Token, JWT")
 print("페이지네이션: PageNumber, LimitOffset, Cursor")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# Django REST Framework (DRF) - API 구축
+# pip install djangorestframework
+
+# === 1. Serializer 정의 ===
+from rest_framework import serializers
+
+class TagSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Tag
+        fields = ['id', 'name']
+
+
+class PostSerializer(serializers.ModelSerializer):
+    # 중첩 시리얼라이저
+    tags = TagSerializer(many=True, read_only=True)
+    tag_ids = serializers.PrimaryKeyRelatedField(
+        queryset=Tag.objects.all(), many=True,
+        write_only=True, source='tags'
+    )
+    # 추가 필드
+    author_name = serializers.CharField(
+        source='author.user.get_full_name', read_only=True
+    )
+    category_name = serializers.CharField(
+        source='category.name', read_only=True
+    )
+    # SerializerMethodField
+    summary = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Post
+        fields = [
+            'id', 'title', 'slug', 'content', 'excerpt',
+            'status', 'author', 'author_name',
+            'category', 'category_name',
+            'tags', 'tag_ids',
+            'view_count', 'summary',
+            'published_at', 'created_at', 'updated_at'
+        ]
+        read_only_fields = ['view_count', 'created_at', 'updated_at']
+
+    def get_summary(self, obj):
+        return obj.content[:200] + '...' if len(obj.content) > 200 else obj.content
+
+    def validate_title(self, value):
+        if len(value) < 5:
+            raise serializers.ValidationError('제목은 5자 이상이어야 합니다.')
+        return value
+
+    def validate(self, data):
+        if data.get('status') == 'PB' and not data.get('category'):
+            raise serializers.ValidationError(
+                '게시 상태의 글은 카테고리가 필요합니다.'
+            )
+        return data
+
+
+# === 2. ViewSet ===
+from rest_framework import viewsets, status, permissions, filters
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from django_filters.rest_framework import DjangoFilterBackend
+
+
+class PostViewSet(viewsets.ModelViewSet):
+    """게시글 CRUD API ViewSet"""
+    queryset = Post.objects.select_related(
+        'author__user', 'category'
+    ).prefetch_related('tags')
+    serializer_class = PostSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    # 필터링, 검색, 정렬
+    filter_backends = [
+        DjangoFilterBackend,
+        filters.SearchFilter,
+        filters.OrderingFilter,
+    ]
+    filterset_fields = ['status', 'category', 'author']
+    search_fields = ['title', 'content']          # ?search=django
+    ordering_fields = ['created_at', 'view_count'] # ?ordering=-view_count
+    ordering = ['-created_at']                     # 기본 정렬
+
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user.author_profile)
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if not self.request.user.is_authenticated:
+            qs = qs.filter(status='PB')  # 비로그인: 공개글만
+        return qs
+
+    # 커스텀 액션
+    @action(detail=True, methods=['post'])
+    def publish(self, request, pk=None):
+        post = self.get_object()
+        post.publish()
+        return Response({'status': '게시됨'})
+
+    @action(detail=False, methods=['get'])
+    def popular(self, request):
+        popular = self.get_queryset().order_by('-view_count')[:10]
+        serializer = self.get_serializer(popular, many=True)
+        return Response(serializer.data)
+
+
+# === 3. Router ===
+from rest_framework.routers import DefaultRouter
+
+router = DefaultRouter()
+router.register('posts', PostViewSet, basename='post')
+# /api/posts/          (list, create)
+# /api/posts/{id}/     (retrieve, update, destroy)
+# /api/posts/{id}/publish/  (custom action)
+# /api/posts/popular/       (custom action)
+
+# urls.py
+from django.urls import path, include
+urlpatterns = [
+    path('api/', include(router.urls)),
+]
+
+
+# === 4. 인증 설정 (settings.py) ===
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
+        # 'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 20,
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '100/hour',
+        'user': '1000/hour',
+    },
+}
+
+
+# === 5. 커스텀 Pagination ===
+from rest_framework.pagination import PageNumberPagination
+
+class CustomPagination(PageNumberPagination):
+    page_size = 10
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+
+    def get_paginated_response(self, data):
+        return Response({
+            'count': self.page.paginator.count,
+            'total_pages': self.page.paginator.num_pages,
+            'current_page': self.page.number,
+            'results': data
+        })
+
+
+# === 6. 커스텀 Permission ===
+from rest_framework.permissions import BasePermission
+
+class IsAuthorOrReadOnly(BasePermission):
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return obj.author.user == request.user
+
+
+print("Django REST Framework 핵심 정리")
+print("="*50)
+print("Serializer: 직렬화/역직렬화 + 유효성 검사")
+print("ModelSerializer: 모델 기반 자동 시리얼라이저")
+print("ViewSet: CRUD 자동 생성, @action으로 커스텀 엔드포인트")
+print("Router: ViewSet URL 자동 매핑")
+print("인증: Session, Token, JWT")
+print("페이지네이션: PageNumber, LimitOffset, Cursor")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `rest_framework` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

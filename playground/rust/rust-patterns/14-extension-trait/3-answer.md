@@ -428,6 +428,237 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === 확장 트레이트: 외부 타입에 메서드 추가 ===
+
+// ===== 1. 문자열 확장 =====
+trait StringExt {
+    fn truncate_with_ellipsis(&self, max_len: usize) -> String;
+    fn is_blank(&self) -> bool;
+    fn to_title_case(&self) -> String;
+    fn repeat_with_separator(&self, n: usize, sep: &str) -> String;
+}
+
+impl StringExt for str {
+    fn truncate_with_ellipsis(&self, max_len: usize) -> String {
+        if self.len() <= max_len {
+            self.to_string()
+        } else {
+            let truncated: String = self.chars().take(max_len.saturating_sub(3)).collect();
+            format!("{}...", truncated)
+        }
+    }
+
+    fn is_blank(&self) -> bool {
+        self.trim().is_empty()
+    }
+
+    fn to_title_case(&self) -> String {
+        self.split_whitespace()
+            .map(|word| {
+                let mut chars = word.chars();
+                match chars.next() {
+                    None => String::new(),
+                    Some(first) => {
+                        let upper: String = first.to_uppercase().collect();
+                        let rest: String = chars.collect();
+                        format!("{}{}", upper, rest.to_lowercase())
+                    }
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
+
+    fn repeat_with_separator(&self, n: usize, sep: &str) -> String {
+        (0..n)
+            .map(|_| self.to_string())
+            .collect::<Vec<_>>()
+            .join(sep)
+    }
+}
+
+// ===== 2. Vec 확장 =====
+trait VecExt<T> {
+    fn sorted(self) -> Self where T: Ord;
+    fn unique(self) -> Self where T: Eq + std::hash::Hash + Clone;
+    fn frequencies(&self) -> std::collections::HashMap<&T, usize> where T: Eq + std::hash::Hash;
+}
+
+impl<T> VecExt<T> for Vec<T> {
+    fn sorted(mut self) -> Self where T: Ord {
+        self.sort();
+        self
+    }
+
+    fn unique(self) -> Self where T: Eq + std::hash::Hash + Clone {
+        let mut seen = std::collections::HashSet::new();
+        self.into_iter()
+            .filter(|item| seen.insert(item.clone()))
+            .collect()
+    }
+
+    fn frequencies(&self) -> std::collections::HashMap<&T, usize> where T: Eq + std::hash::Hash {
+        let mut freq = std::collections::HashMap::new();
+        for item in self {
+            *freq.entry(item).or_insert(0) += 1;
+        }
+        freq
+    }
+}
+
+// ===== 3. Iterator 확장 =====
+trait IteratorExt: Iterator + Sized {
+    fn tap_each<F>(self, f: F) -> TapEach<Self, F>
+    where
+        F: FnMut(&Self::Item),
+    {
+        TapEach { iter: self, f }
+    }
+
+    fn intersperse_with(self, separator: Self::Item) -> IntersperseWith<Self>
+    where
+        Self::Item: Clone,
+    {
+        IntersperseWith {
+            iter: self,
+            separator,
+            needs_sep: false,
+            next_item: None,
+        }
+    }
+}
+
+impl<I: Iterator> IteratorExt for I {}
+
+// TapEach 어댑터
+struct TapEach<I, F> {
+    iter: I,
+    f: F,
+}
+
+impl<I: Iterator, F: FnMut(&I::Item)> Iterator for TapEach<I, F> {
+    type Item = I::Item;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.iter.next().map(|item| {
+            (self.f)(&item);
+            item
+        })
+    }
+}
+
+// IntersperseWith 어댑터
+struct IntersperseWith<I: Iterator> where I::Item: Clone {
+    iter: I,
+    separator: I::Item,
+    needs_sep: bool,
+    next_item: Option<I::Item>,
+}
+
+impl<I: Iterator> Iterator for IntersperseWith<I> where I::Item: Clone {
+    type Item = I::Item;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.needs_sep {
+            self.needs_sep = false;
+            self.next_item.take().map(|item| {
+                self.needs_sep = false;
+                // 세퍼레이터 반환 전에 다음 아이템을 다시 준비
+                let sep = self.separator.clone();
+                self.next_item = Some(item);
+                self.needs_sep = false;
+                sep
+            }).or_else(|| self.iter.next())
+        } else {
+            match self.next_item.take() {
+                Some(item) => {
+                    self.needs_sep = true;
+                    self.next_item = self.iter.next();
+                    Some(item)
+                }
+                None => {
+                    self.iter.next().map(|item| {
+                        self.needs_sep = true;
+                        self.next_item = self.iter.next();
+                        item
+                    })
+                }
+            }
+        }
+    }
+}
+
+// ===== 4. 숫자 확장 =====
+trait NumExt {
+    fn clamp_to(self, min: Self, max: Self) -> Self where Self: Sized;
+    fn is_between(&self, min: Self, max: Self) -> bool where Self: Sized;
+}
+
+impl NumExt for f64 {
+    fn clamp_to(self, min: f64, max: f64) -> f64 {
+        if self < min { min } else if self > max { max } else { self }
+    }
+
+    fn is_between(&self, min: f64, max: f64) -> bool {
+        *self >= min && *self <= max
+    }
+}
+
+impl NumExt for i32 {
+    fn clamp_to(self, min: i32, max: i32) -> i32 {
+        if self < min { min } else if self > max { max } else { self }
+    }
+
+    fn is_between(&self, min: i32, max: i32) -> bool {
+        *self >= min && *self <= max
+    }
+}
+
+fn main() {
+    println!("=== 1. 문자열 확장 ===");
+    let text = "Hello World Rust Programming";
+    println!("원본: '{}'", text);
+    println!("잘라내기: '{}'", text.truncate_with_ellipsis(15));
+    println!("타이틀: '{}'", "hello WORLD rust".to_title_case());
+    println!("빈 문자열: {}", "   ".is_blank());
+    println!("반복: '{}'", "ha".repeat_with_separator(3, ", "));
+
+    println!("\n=== 2. Vec 확장 ===");
+    let numbers = vec![3, 1, 4, 1, 5, 9, 2, 6, 5, 3];
+    println!("원본: {:?}", numbers);
+    println!("정렬: {:?}", numbers.clone().sorted());
+    println!("중복제거: {:?}", numbers.clone().unique());
+
+    let freq = numbers.frequencies();
+    let mut freq_vec: Vec<_> = freq.iter().collect();
+    freq_vec.sort_by_key(|(_, &count)| std::cmp::Reverse(count));
+    println!("빈도: {:?}", freq_vec);
+
+    println!("\n=== 3. Iterator 확장: tap_each ===");
+    let result: Vec<i32> = vec![1, 2, 3, 4, 5].into_iter()
+        .tap_each(|x| print!("  처리: {} ->", x))
+        .map(|x| x * x)
+        .tap_each(|x| println!(" {}", x))
+        .collect();
+    println!("  결과: {:?}", result);
+
+    println!("\n=== 4. 숫자 확장 ===");
+    println!("clamp 150 to (0, 100): {}", 150_i32.clamp_to(0, 100));
+    println!("clamp -5 to (0, 100): {}", (-5_i32).clamp_to(0, 100));
+    println!("3.14 is_between(0, 5): {}", 3.14_f64.is_between(0.0, 5.0));
+    println!("10.0 is_between(0, 5): {}", 10.0_f64.is_between(0.0, 5.0));
+
+    println!("\n=== 확장 트레이트 규칙 ===");
+    println!("1. 고아 규칙: 트레이트나 타입 중 하나는 현재 크레이트에 정의");
+    println!("2. use로 트레이트를 가져와야 확장 메서드 사용 가능");
+    println!("3. 기존 메서드와 이름 충돌 시 원래 메서드가 우선");
+    println!("4. blanket impl (impl<I: Iterator> Ext for I)로 모든 구현체에 적용");
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

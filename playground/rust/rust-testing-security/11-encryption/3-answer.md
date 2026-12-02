@@ -361,6 +361,196 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === 대칭 암호화 패턴 ===
+// 실제: aes-gcm = "0.10"
+// 여기서는 XOR 기반 간단한 암호화로 패턴을 보여줍니다.
+
+// === 1. 간단한 XOR 암호화 (교육용) ===
+// 주의: XOR 암호화는 안전하지 않습니다. 패턴만 참고하세요.
+
+struct SimpleCipher {
+    key: Vec<u8>,
+}
+
+impl SimpleCipher {
+    fn new(key: &[u8]) -> Self {
+        assert!(!key.is_empty(), "키는 비어있을 수 없습니다");
+        SimpleCipher { key: key.to_vec() }
+    }
+
+    fn encrypt(&self, plaintext: &[u8], nonce: &[u8]) -> Vec<u8> {
+        // nonce + key로 키스트림 생성 (실제로는 AES-CTR 등 사용)
+        let keystream = self.derive_keystream(nonce, plaintext.len());
+        let ciphertext: Vec<u8> = plaintext.iter()
+            .zip(keystream.iter())
+            .map(|(p, k)| p ^ k)
+            .collect();
+
+        // nonce를 앞에 붙임 (복호화시 필요)
+        let mut result = nonce.to_vec();
+        result.extend_from_slice(&ciphertext);
+        result
+    }
+
+    fn decrypt(&self, data: &[u8], nonce_len: usize) -> Result<Vec<u8>, String> {
+        if data.len() < nonce_len {
+            return Err("데이터가 너무 짧습니다".to_string());
+        }
+
+        let nonce = &data[..nonce_len];
+        let ciphertext = &data[nonce_len..];
+        let keystream = self.derive_keystream(nonce, ciphertext.len());
+
+        let plaintext: Vec<u8> = ciphertext.iter()
+            .zip(keystream.iter())
+            .map(|(c, k)| c ^ k)
+            .collect();
+
+        Ok(plaintext)
+    }
+
+    fn derive_keystream(&self, nonce: &[u8], len: usize) -> Vec<u8> {
+        let mut stream = Vec::with_capacity(len);
+        let mut state: u64 = 0;
+
+        // nonce와 key를 혼합하여 초기 상태 생성
+        for &b in nonce {
+            state = state.wrapping_mul(31).wrapping_add(b as u64);
+        }
+        for &b in &self.key {
+            state = state.wrapping_mul(37).wrapping_add(b as u64);
+        }
+
+        for _ in 0..len {
+            state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+            stream.push((state >> 33) as u8);
+        }
+
+        stream
+    }
+}
+
+// === 2. Nonce 생성 (시뮬레이션) ===
+fn generate_nonce() -> [u8; 12] {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
+    let mut nonce = [0u8; 12];
+    for (i, byte) in nonce.iter_mut().enumerate() {
+        *byte = ((now >> (i * 8)) & 0xFF) as u8;
+    }
+    nonce
+}
+
+// === 3. 암호화된 메시지 구조체 ===
+#[derive(Debug)]
+struct EncryptedMessage {
+    nonce: Vec<u8>,
+    ciphertext: Vec<u8>,
+}
+
+impl EncryptedMessage {
+    fn to_bytes(&self) -> Vec<u8> {
+        let mut result = Vec::new();
+        result.push(self.nonce.len() as u8);
+        result.extend_from_slice(&self.nonce);
+        result.extend_from_slice(&self.ciphertext);
+        result
+    }
+
+    fn from_bytes(data: &[u8]) -> Result<Self, String> {
+        if data.is_empty() {
+            return Err("빈 데이터".to_string());
+        }
+        let nonce_len = data[0] as usize;
+        if data.len() < 1 + nonce_len {
+            return Err("데이터 부족".to_string());
+        }
+        Ok(EncryptedMessage {
+            nonce: data[1..1+nonce_len].to_vec(),
+            ciphertext: data[1+nonce_len..].to_vec(),
+        })
+    }
+}
+
+fn main() {
+    // === 기본 암호화/복호화 ===
+    println!("=== 기본 암호화/복호화 ===");
+    let key = b"my-secret-key-32bytes-padding!!";
+    let cipher = SimpleCipher::new(key);
+
+    let plaintext = b"Hello, encrypted world!";
+    let nonce = generate_nonce();
+    let encrypted = cipher.encrypt(plaintext, &nonce);
+
+    println!("평문: {:?}", String::from_utf8_lossy(plaintext));
+    println!("암호문: {:02X?}", &encrypted[..20.min(encrypted.len())]);
+    println!("암호문 길이: {} (nonce {} + 데이터 {})",
+        encrypted.len(), nonce.len(), plaintext.len());
+
+    // 복호화
+    let decrypted = cipher.decrypt(&encrypted, nonce.len()).unwrap();
+    println!("복호문: {:?}", String::from_utf8_lossy(&decrypted));
+    assert_eq!(plaintext.to_vec(), decrypted);
+
+    // === 다른 키로 복호화 시도 ===
+    println!("\n=== 잘못된 키 ===");
+    let wrong_cipher = SimpleCipher::new(b"wrong-key-wrong-key-wrong-key!!");
+    let wrong_result = wrong_cipher.decrypt(&encrypted, nonce.len()).unwrap();
+    println!("잘못된 키로: {:?} (깨진 데이터)", String::from_utf8_lossy(&wrong_result));
+
+    // === Nonce 중요성 ===
+    println!("\n=== Nonce 중요성 ===");
+    let nonce1 = generate_nonce();
+    std::thread::sleep(std::time::Duration::from_millis(1));
+    let nonce2 = generate_nonce();
+    let enc1 = cipher.encrypt(plaintext, &nonce1);
+    let enc2 = cipher.encrypt(plaintext, &nonce2);
+    println!("같은 평문, 다른 nonce -> 다른 암호문");
+    println!("  enc1: {:02X?}...", &enc1[..8.min(enc1.len())]);
+    println!("  enc2: {:02X?}...", &enc2[..8.min(enc2.len())]);
+    println!("  동일: {}", enc1 == enc2);
+
+    // === 메시지 직렬화 ===
+    println!("\n=== 메시지 직렬화 ===");
+    let msg = EncryptedMessage {
+        nonce: nonce.to_vec(),
+        ciphertext: encrypted[nonce.len()..].to_vec(),
+    };
+    let bytes = msg.to_bytes();
+    let restored = EncryptedMessage::from_bytes(&bytes).unwrap();
+    println!("직렬화/역직렬화: nonce_len={}, ct_len={}",
+        restored.nonce.len(), restored.ciphertext.len());
+
+    // === 실제 aes-gcm 코드 ===
+    println!("\n=== 실제 aes-gcm 코드 ===");
+    println!("// Cargo.toml: aes-gcm = \"0.10\"");
+    println!("// use aes_gcm::{{Aes256Gcm, Key, Nonce, aead::{{Aead, KeyInit}}}};");
+    println!("// use aes_gcm::aead::OsRng;");
+    println!("// ");
+    println!("// 키 생성:");
+    println!("// let key = Aes256Gcm::generate_key(&mut OsRng);");
+    println!("// let cipher = Aes256Gcm::new(&key);");
+    println!("// ");
+    println!("// 암호화:");
+    println!("// let nonce = Aes256Gcm::generate_nonce(&mut OsRng);");
+    println!("// let ciphertext = cipher.encrypt(&nonce, plaintext.as_ref())?;");
+    println!("// ");
+    println!("// 복호화:");
+    println!("// let plaintext = cipher.decrypt(&nonce, ciphertext.as_ref())?;");
+
+    println!("\n=== 암호화 핵심 규칙 ===");
+    println!("1. Nonce는 절대 재사용하지 않는다 (같은 키에서)");
+    println!("2. 인증된 암호화(AES-GCM) 사용 -> 변조 감지");
+    println!("3. 키를 코드에 하드코딩하지 않는다");
+    println!("4. 자체 암호화 구현 금지 -> 검증된 라이브러리 사용");
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

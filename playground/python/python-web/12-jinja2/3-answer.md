@@ -350,6 +350,209 @@ print("상속: extends + block으로 레이아웃 관리")
 print("autoescape: XSS 방지 자동 이스케이프")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# Jinja2 템플릿 엔진
+# pip install Jinja2
+
+from jinja2 import (
+    Environment, FileSystemLoader, PackageLoader,
+    select_autoescape, Markup
+)
+from datetime import datetime
+
+
+# === 1. 기본 사용 ===
+from jinja2 import Template
+
+# 문자열 템플릿
+template = Template('Hello, {{ name }}!')
+result = template.render(name='World')
+print(result)  # Hello, World!
+
+# 환경 설정 (실전용)
+env = Environment(
+    loader=FileSystemLoader('templates'),   # 템플릿 디렉토리
+    autoescape=select_autoescape(['html']),  # HTML 자동 이스케이프
+    trim_blocks=True,                        # 블록 태그 뒤 빈줄 제거
+    lstrip_blocks=True,                      # 블록 태그 앞 공백 제거
+)
+
+
+# === 2. 변수와 표현식 ===
+tpl_vars = Template("""
+변수: {{ user.name }}
+딕셔너리: {{ config['debug'] }}
+리스트: {{ items[0] }}
+기본값: {{ missing | default('없음') }}
+삼항: {{ '성인' if age >= 18 else '미성년' }}
+""")
+print(tpl_vars.render(
+    user={'name': 'Alice'},
+    config={'debug': True},
+    items=['사과', '바나나'],
+    age=25
+))
+
+
+# === 3. 제어문 ===
+tpl_control = Template("""
+{# 주석: 렌더링되지 않음 #}
+
+{%- for item in items %}
+  {{ loop.index }}. {{ item.name }} - {{ item.price }}원
+  {%- if loop.first %} (첫 번째!){% endif %}
+  {%- if loop.last %} (마지막!){% endif %}
+{%- endfor %}
+
+총 {{ items | length }}개 상품
+
+{% if user.role == 'admin' %}
+  관리자 메뉴 표시
+{% elif user.role == 'editor' %}
+  편집자 메뉴 표시
+{% else %}
+  일반 메뉴 표시
+{% endif %}
+""")
+print(tpl_control.render(
+    items=[
+        {'name': '노트북', 'price': 1200000},
+        {'name': '마우스', 'price': 35000},
+        {'name': '키보드', 'price': 89000},
+    ],
+    user={'role': 'admin'}
+))
+
+
+# === 4. 필터 ===
+tpl_filters = Template("""
+대문자: {{ name | upper }}
+소문자: {{ name | lower }}
+타이틀: {{ 'hello world' | title }}
+길이: {{ items | length }}
+첫번째: {{ items | first }}
+마지막: {{ items | last }}
+정렬: {{ nums | sort | join(', ') }}
+역순: {{ items | reverse | list }}
+고유값: {{ [1,2,2,3] | unique | list }}
+합계: {{ nums | sum }}
+자르기: {{ long_text | truncate(20) }}
+줄바꿈: {{ text_with_newlines | replace('\\n', '<br>') }}
+URL 인코딩: {{ url_str | urlencode }}
+""")
+print(tpl_filters.render(
+    name='hello',
+    items=['a', 'b', 'c'],
+    nums=[3, 1, 4, 1, 5],
+    long_text='이것은 매우 긴 텍스트입니다. 잘려야 합니다.',
+    text_with_newlines='첫줄\n둘째줄',
+    url_str='hello world'
+))
+
+
+# === 5. 커스텀 필터 ===
+def format_currency(value, symbol='₩'):
+    return f"{symbol}{value:,.0f}"
+
+def timeago(dt):
+    diff = datetime.now() - dt
+    if diff.days > 0:
+        return f"{diff.days}일 전"
+    hours = diff.seconds // 3600
+    if hours > 0:
+        return f"{hours}시간 전"
+    return f"{diff.seconds // 60}분 전"
+
+env.filters['currency'] = format_currency
+env.filters['timeago'] = timeago
+
+# 사용: {{ price | currency }} -> ₩1,200,000
+# 사용: {{ created_at | timeago }} -> 3시간 전
+
+
+# === 6. 매크로 (재사용 컴포넌트) ===
+tpl_macro = Template("""
+{% macro input_field(name, label, type='text', value='', required=false) %}
+<div class="form-group">
+    <label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+    <input type="{{ type }}" id="{{ name }}" name="{{ name }}"
+           value="{{ value }}" {% if required %}required{% endif %}>
+</div>
+{% endmacro %}
+
+{{ input_field('username', '사용자명', required=true) }}
+{{ input_field('email', '이메일', type='email', required=true) }}
+{{ input_field('website', '웹사이트', type='url') }}
+""")
+print(tpl_macro.render())
+
+
+# === 7. 템플릿 상속 ===
+# base.html
+base_html = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}기본 제목{% endblock %} - 사이트</title>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav>{% block nav %}기본 네비게이션{% endblock %}</nav>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>{% block footer %}© 2024{% endblock %}</footer>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+"""
+
+# page.html (상속)
+child_html = """
+{% extends "base.html" %}
+
+{% block title %}게시글 목록{% endblock %}
+
+{% block content %}
+<h1>게시글</h1>
+{% for post in posts %}
+    <article>{{ post.title }}</article>
+{% endfor %}
+{{ super() }}  {# 부모 블록 내용 포함 #}
+{% endblock %}
+"""
+
+
+# === 8. 자동 이스케이프 ===
+tpl_escape = Template("""
+자동 이스케이프: {{ user_input }}
+안전한 HTML: {{ safe_html | safe }}
+수동 이스케이프: {{ raw_html | e }}
+""", autoescape=True)
+
+print(tpl_escape.render(
+    user_input='<script>alert("XSS")</script>',   # 이스케이프됨
+    safe_html='<strong>굵은 글씨</strong>',         # 그대로 출력
+    raw_html='<em>이탤릭</em>'                      # 이스케이프됨
+))
+
+# Markup으로 안전한 문자열 표시
+safe_string = Markup('<b>안전한 HTML</b>')
+
+
+print("Jinja2 핵심 정리")
+print("="*50)
+print("{{ 변수 }}: 변수 출력")
+print("{% 제어문 %}: if, for, block, macro 등")
+print("{# 주석 #}: 렌더링되지 않는 주석")
+print("필터: upper, lower, default, truncate, join 등")
+print("매크로: 재사용 가능한 템플릿 함수")
+print("상속: extends + block으로 레이아웃 관리")
+print("autoescape: XSS 방지 자동 이스케이프")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `jinja2` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**
@@ -357,7 +560,7 @@ print("autoescape: XSS 방지 자동 이스케이프")
 - 반복 표시를 같은 줄에 붙이는 비결은 `{%-` 의 공백 제거다.
 - 커스텀 필터는 `env` 에 등록되므로, 원본처럼 단독 `Template` 으로 만든 템플릿에서는 쓸 수 없다 — 쓰려면 `env` 로 템플릿을 만든다.
 - 상속 예제의 `{{ super() }}` 는 부모 `content` 가 비어 있어 실제로 더하는 내용이 없다.
-- 첫 `import` 의 `Markup` 은 Jinja2 버전에 따라 실패할 수 있으니(확인 필요) 안 되면 `markupsafe` 에서 가져온다.
+- 첫 `import` 의 `Markup` 은 Jinja2 3.1.0 이후에서는 실패한다(3.1.2 에서 확인) — `from markupsafe import Markup` 으로 가져온다.
 
 ## 실행 검증
 

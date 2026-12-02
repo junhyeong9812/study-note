@@ -334,7 +334,169 @@ for p in test_paths:
 # [차단] 경로 탐색 공격 감지: ../../../etc/passwd
 ```
 
-**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-12-02 · exit 0 · 두 번 돌려 출력이 같았다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+import re
+import html
+import sqlite3
+import shlex
+import subprocess
+
+# === SQL Injection 방지 ===
+print("=== SQL Injection 방지 ===")
+
+# 위험: 문자열 포맷팅으로 쿼리 작성
+def unsafe_query(username):
+    """절대 이렇게 하지 마세요!"""
+    query = f"SELECT * FROM users WHERE username = '{username}'"
+    return query
+
+print("--- 위험한 쿼리 (문자열 포맷팅) ---")
+normal_input = "alice"
+malicious_input = "' OR '1'='1' --"
+print(f"  정상: {unsafe_query(normal_input)}")
+print(f"  공격: {unsafe_query(malicious_input)}")
+print("  → 모든 사용자 정보가 노출됨!")
+print()
+
+# 안전: 파라미터 바인딩
+print("--- 안전한 쿼리 (파라미터 바인딩) ---")
+conn = sqlite3.connect(':memory:')
+cursor = conn.cursor()
+cursor.execute('CREATE TABLE users (id INTEGER, username TEXT, email TEXT)')
+cursor.execute('INSERT INTO users VALUES (1, "alice", "alice@test.com")')
+cursor.execute('INSERT INTO users VALUES (2, "bob", "bob@test.com")')
+
+# ? 플레이스홀더 사용 (SQLite)
+cursor.execute('SELECT * FROM users WHERE username = ?', (malicious_input,))
+results = cursor.fetchall()
+print(f"  파라미터 바인딩 결과: {results}")  # 빈 리스트 (공격 실패)
+
+cursor.execute('SELECT * FROM users WHERE username = ?', (normal_input,))
+results = cursor.fetchall()
+print(f"  정상 조회 결과: {results}")
+conn.close()
+print()
+
+# === XSS 방지 ===
+print("=== XSS 방지 ===")
+
+# 위험: 사용자 입력을 그대로 HTML에 삽입
+user_input = '<script>alert("XSS")</script>'
+print(f"  원본 입력: {user_input}")
+
+# 안전: HTML 이스케이프
+safe_output = html.escape(user_input)
+print(f"  이스케이프: {safe_output}")
+print("  → <script>가 &lt;script&gt;로 변환되어 실행되지 않음")
+print()
+
+# HTML 이스케이프 함수
+def sanitize_html(text):
+    """사용자 입력을 HTML 안전하게 변환"""
+    return html.escape(text, quote=True)
+
+dangerous_inputs = [
+    '<img src=x onerror=alert(1)>',
+    '" onmouseover="alert(1)"',
+    "<a href='javascript:alert(1)'>",
+]
+for inp in dangerous_inputs:
+    print(f"  {inp[:30]:30s} → {sanitize_html(inp)[:40]}")
+print()
+
+# === 입력 검증 패턴 ===
+print("=== 입력 검증 패턴 ===")
+
+def validate_email(email):
+    """이메일 검증"""
+    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    return bool(re.match(pattern, email))
+
+def validate_username(username):
+    """사용자명 검증 (화이트리스트 방식)"""
+    pattern = r'^[a-zA-Z0-9_]{3,20}$'  # 영문, 숫자, _ 만 허용
+    return bool(re.match(pattern, username))
+
+def validate_integer(value, min_val=None, max_val=None):
+    """정수 검증"""
+    try:
+        n = int(value)
+        if min_val is not None and n < min_val:
+            return False
+        if max_val is not None and n > max_val:
+            return False
+        return True
+    except (ValueError, TypeError):
+        return False
+
+test_cases = [
+    ("이메일", validate_email, ["user@test.com", "invalid", "a@b", "user@test.co.kr"]),
+    ("사용자명", validate_username, ["alice_123", "ab", "admin'; DROP TABLE--", "valid_user"]),
+    ("정수", lambda v: validate_integer(v, 1, 100), ["42", "0", "101", "abc", "50"]),
+]
+
+for name, validator, inputs in test_cases:
+    print(f"  --- {name} 검증 ---")
+    for inp in inputs:
+        result = validator(inp)
+        mark = "O" if result else "X"
+        print(f"    [{mark}] {inp!r}")
+print()
+
+# === 명령어 인젝션 방지 ===
+print("=== 명령어 인젝션 방지 ===")
+
+# 위험: shell=True + 사용자 입력
+user_file = "test.txt; rm -rf /"  # 악의적 입력
+print(f"  위험한 입력: {user_file}")
+print(f"  위험: subprocess.run(f'cat {{user_file}}', shell=True)")
+print(f"  → 'cat test.txt; rm -rf /' 실행됨!")
+print()
+
+# 안전: 리스트 형태 + shell=False
+print("  안전한 방법:")
+print("  1. subprocess.run(['cat', user_file], shell=False)")
+print("     → 'cat' 명령에 'test.txt; rm -rf /'를 단일 인자로 전달")
+print("  2. shlex.quote()로 이스케이프")
+print(f"     shlex.quote(input) = {shlex.quote(user_file)}")
+print()
+
+# === 경로 탐색 공격 방지 ===
+print("=== 경로 탐색 (Path Traversal) 방지 ===")
+import os
+
+def safe_file_path(base_dir, user_path):
+    """사용자 입력 경로가 기준 디렉토리 내인지 확인"""
+    # 절대 경로로 정규화
+    base = os.path.realpath(base_dir)
+    full = os.path.realpath(os.path.join(base, user_path))
+    # 기준 디렉토리 내인지 확인
+    if not full.startswith(base + os.sep) and full != base:
+        raise ValueError(f"경로 탐색 공격 감지: {user_path}")
+    return full
+
+base = "/app/uploads"
+test_paths = ["photo.jpg", "../../../etc/passwd", "subdir/file.txt", "..\\windows\\system32"]
+for p in test_paths:
+    try:
+        result = safe_file_path(base, p)
+        print(f"  [허용] {p} → {result}")
+    except ValueError as e:
+        print(f"  [차단] {e}")
+
+# 출력:
+# === SQL Injection 방지 ===
+# 공격: SELECT * FROM users WHERE username = '' OR '1'='1' --'
+# 파라미터 바인딩 결과: [] (공격 실패)
+# === XSS 방지 ===
+# 이스케이프: &lt;script&gt;alert(&quot;XSS&quot;)&lt;/script&gt;
+# === 경로 탐색 방지 ===
+# [차단] 경로 탐색 공격 감지: ../../../etc/passwd
+```
+
+**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3 · Linux` · 2026-12-02 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text
 $ python3 -I example.py
@@ -405,6 +567,6 @@ $ python3 -I example.py
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
+| 예제 실행 | 원본 예제를 `Python 3.12.3 · Linux` 에서 2회 돌렸다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

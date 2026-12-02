@@ -395,6 +395,214 @@ print("save_screenshot(): 디버깅용 스크린샷")
 print("headless 모드: 서버 환경에서 UI 없이 실행")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# Selenium WebDriver - 브라우저 자동화
+# pip install selenium webdriver-manager
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.support.ui import WebDriverWait, Select
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import (
+    TimeoutException, NoSuchElementException,
+    StaleElementReferenceException
+)
+import time
+
+
+# === 1. 드라이버 설정 ===
+from selenium.webdriver.chrome.service import Service
+from webdriver_manager.chrome import ChromeDriverManager
+
+options = webdriver.ChromeOptions()
+options.add_argument('--headless')           # 헤드리스 모드
+options.add_argument('--no-sandbox')
+options.add_argument('--window-size=1920,1080')
+options.add_argument('--disable-gpu')
+options.add_argument(
+    'user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+    'AppleWebKit/537.36'
+)
+
+driver = webdriver.Chrome(
+    service=Service(ChromeDriverManager().install()),
+    options=options
+)
+driver.implicitly_wait(10)   # 암시적 대기 (전역)
+
+
+# === 2. 페이지 이동 ===
+driver.get('https://example.com')
+print(f"현재 URL: {driver.current_url}")
+print(f"페이지 제목: {driver.title}")
+
+
+# === 3. 요소 찾기 ===
+# 단일 요소
+element = driver.find_element(By.ID, 'username')
+element = driver.find_element(By.NAME, 'password')
+element = driver.find_element(By.CLASS_NAME, 'login-btn')
+element = driver.find_element(By.TAG_NAME, 'h1')
+element = driver.find_element(By.CSS_SELECTOR, 'div.container > h1')
+element = driver.find_element(By.XPATH, '//div[@class="container"]/h1')
+element = driver.find_element(By.LINK_TEXT, '로그인')
+element = driver.find_element(By.PARTIAL_LINK_TEXT, '로그')
+
+# 복수 요소
+items = driver.find_elements(By.CSS_SELECTOR, '.list-item')
+for item in items:
+    print(item.text)
+
+
+# === 4. 명시적 대기 (WebDriverWait) ===
+wait = WebDriverWait(driver, 10)   # 최대 10초 대기
+
+# 요소가 클릭 가능할 때까지 대기
+button = wait.until(
+    EC.element_to_be_clickable((By.CSS_SELECTOR, '.submit-btn'))
+)
+
+# 요소가 보일 때까지 대기
+element = wait.until(
+    EC.visibility_of_element_located((By.ID, 'result'))
+)
+
+# 요소가 존재할 때까지 대기 (DOM에 존재)
+element = wait.until(
+    EC.presence_of_element_located((By.CSS_SELECTOR, '.loaded'))
+)
+
+# 텍스트가 포함될 때까지 대기
+wait.until(
+    EC.text_to_be_present_in_element((By.ID, 'status'), '완료')
+)
+
+# 커스텀 대기 조건
+def element_has_class(locator, class_name):
+    def _predicate(driver):
+        element = driver.find_element(*locator)
+        return class_name in element.get_attribute('class')
+    return _predicate
+
+wait.until(element_has_class((By.ID, 'loading'), 'done'))
+
+
+# === 5. 요소 조작 ===
+# 텍스트 입력
+username_input = driver.find_element(By.ID, 'username')
+username_input.clear()                    # 기존 텍스트 지우기
+username_input.send_keys('myuser')        # 텍스트 입력
+username_input.send_keys(Keys.TAB)        # 탭 키
+
+password_input = driver.find_element(By.ID, 'password')
+password_input.send_keys('mypass')
+password_input.send_keys(Keys.ENTER)      # 엔터 키
+
+# 클릭
+button = driver.find_element(By.CSS_SELECTOR, '.btn-submit')
+button.click()
+
+# 셀렉트 박스
+select_element = Select(driver.find_element(By.ID, 'country'))
+select_element.select_by_value('kr')       # value 속성
+select_element.select_by_visible_text('한국')  # 표시 텍스트
+select_element.select_by_index(2)           # 인덱스
+
+# 체크박스 / 라디오
+checkbox = driver.find_element(By.ID, 'agree')
+if not checkbox.is_selected():
+    checkbox.click()
+
+
+# === 6. ActionChains (복합 동작) ===
+action = ActionChains(driver)
+
+# 마우스 hover
+menu = driver.find_element(By.CSS_SELECTOR, '.dropdown-menu')
+action.move_to_element(menu).perform()
+
+# 드래그 앤 드롭
+source = driver.find_element(By.ID, 'draggable')
+target = driver.find_element(By.ID, 'droppable')
+action.drag_and_drop(source, target).perform()
+
+# 더블클릭, 우클릭
+action.double_click(element).perform()
+action.context_click(element).perform()
+
+
+# === 7. JavaScript 실행 ===
+# 스크롤
+driver.execute_script('window.scrollTo(0, document.body.scrollHeight)')
+driver.execute_script('arguments[0].scrollIntoView(true)', element)
+
+# 숨겨진 요소 클릭
+driver.execute_script('arguments[0].click()', hidden_button)
+
+# 값 추출
+total = driver.execute_script('return document.querySelectorAll(".item").length')
+
+
+# === 8. 스크린샷 ===
+driver.save_screenshot('full_page.png')            # 전체 페이지
+element.screenshot('element_only.png')              # 특정 요소만
+
+
+# === 9. iframe / 탭 전환 ===
+# iframe
+driver.switch_to.frame('iframe-name')        # iframe 진입
+driver.switch_to.default_content()           # 원래 페이지로
+
+# 새 탭
+driver.execute_script('window.open("https://example.com")')
+driver.switch_to.window(driver.window_handles[-1])  # 새 탭으로
+driver.switch_to.window(driver.window_handles[0])   # 원래 탭으로
+
+# Alert
+alert = driver.switch_to.alert
+print(alert.text)
+alert.accept()     # 확인
+# alert.dismiss()  # 취소
+
+
+# === 10. 무한 스크롤 크롤링 패턴 ===
+def scroll_and_collect(driver, css_selector, max_items=100):
+    items = set()
+    last_height = driver.execute_script('return document.body.scrollHeight')
+
+    while len(items) < max_items:
+        elements = driver.find_elements(By.CSS_SELECTOR, css_selector)
+        for el in elements:
+            items.add(el.text)
+
+        driver.execute_script('window.scrollTo(0, document.body.scrollHeight)')
+        time.sleep(2)  # 로딩 대기
+
+        new_height = driver.execute_script('return document.body.scrollHeight')
+        if new_height == last_height:
+            break
+        last_height = new_height
+
+    return list(items)
+
+
+# 종료
+driver.quit()
+
+print("Selenium 핵심 정리")
+print("="*50)
+print("By.CSS_SELECTOR / By.XPATH: 요소 찾기")
+print("WebDriverWait + EC: 명시적 대기 (동적 페이지 필수)")
+print("ActionChains: hover, 드래그, 더블클릭 등 복합 동작")
+print("execute_script(): JavaScript 직접 실행")
+print("save_screenshot(): 디버깅용 스크린샷")
+print("headless 모드: 서버 환경에서 UI 없이 실행")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `selenium` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

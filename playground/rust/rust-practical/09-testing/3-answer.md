@@ -439,6 +439,265 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === Rust 테스트 패턴 ===
+
+// ===== 1. 테스트 대상 코드 =====
+
+#[derive(Debug, Clone, PartialEq)]
+struct Money {
+    amount: i64,     // 센트 단위 저장 (부동소수점 회피)
+    currency: String,
+}
+
+impl Money {
+    fn new(amount: i64, currency: &str) -> Result<Self, String> {
+        if currency.len() != 3 {
+            return Err("통화 코드는 3자리여야 합니다".to_string());
+        }
+        Ok(Money {
+            amount,
+            currency: currency.to_uppercase(),
+        })
+    }
+
+    fn add(&self, other: &Money) -> Result<Money, String> {
+        if self.currency != other.currency {
+            return Err(format!("통화 불일치: {} != {}", self.currency, other.currency));
+        }
+        Ok(Money {
+            amount: self.amount + other.amount,
+            currency: self.currency.clone(),
+        })
+    }
+
+    fn multiply(&self, factor: i64) -> Money {
+        Money {
+            amount: self.amount * factor,
+            currency: self.currency.clone(),
+        }
+    }
+
+    fn display(&self) -> String {
+        let whole = self.amount / 100;
+        let cents = (self.amount % 100).abs();
+        format!("{}.{:02} {}", whole, cents, self.currency)
+    }
+}
+
+// ===== 2. 트레이트 기반 Mock 패턴 =====
+
+trait PaymentGateway {
+    fn charge(&self, amount: &Money, card: &str) -> Result<String, String>;
+    fn refund(&self, transaction_id: &str) -> Result<bool, String>;
+}
+
+// 실제 구현
+struct StripeGateway;
+
+impl PaymentGateway for StripeGateway {
+    fn charge(&self, amount: &Money, card: &str) -> Result<String, String> {
+        // 실제로는 Stripe API 호출
+        Ok(format!("ch_{}", card.len()))
+    }
+    fn refund(&self, transaction_id: &str) -> Result<bool, String> {
+        Ok(true)
+    }
+}
+
+// Mock 구현
+struct MockGateway {
+    charge_result: Result<String, String>,
+    refund_result: Result<bool, String>,
+    charge_calls: std::cell::RefCell<Vec<(i64, String)>>,
+}
+
+impl MockGateway {
+    fn succeeding() -> Self {
+        MockGateway {
+            charge_result: Ok("tx_mock_123".to_string()),
+            refund_result: Ok(true),
+            charge_calls: std::cell::RefCell::new(Vec::new()),
+        }
+    }
+
+    fn failing(error: &str) -> Self {
+        MockGateway {
+            charge_result: Err(error.to_string()),
+            refund_result: Err(error.to_string()),
+            charge_calls: std::cell::RefCell::new(Vec::new()),
+        }
+    }
+
+    fn charge_call_count(&self) -> usize {
+        self.charge_calls.borrow().len()
+    }
+}
+
+impl PaymentGateway for MockGateway {
+    fn charge(&self, amount: &Money, card: &str) -> Result<String, String> {
+        self.charge_calls.borrow_mut().push((amount.amount, card.to_string()));
+        self.charge_result.clone()
+    }
+    fn refund(&self, _transaction_id: &str) -> Result<bool, String> {
+        self.refund_result.clone()
+    }
+}
+
+// PaymentGateway를 사용하는 서비스
+struct PaymentService<G: PaymentGateway> {
+    gateway: G,
+}
+
+impl<G: PaymentGateway> PaymentService<G> {
+    fn new(gateway: G) -> Self {
+        PaymentService { gateway }
+    }
+
+    fn process_payment(&self, amount: &Money, card: &str) -> Result<String, String> {
+        if amount.amount <= 0 {
+            return Err("금액은 양수여야 합니다".to_string());
+        }
+        if card.is_empty() {
+            return Err("카드 정보 필요".to_string());
+        }
+        self.gateway.charge(amount, card)
+    }
+}
+
+// ===== 3. 테스트 모듈 =====
+
+// 실제로는 #[cfg(test)] mod tests { ... } 안에 위치
+
+fn run_tests() {
+    let mut passed = 0;
+    let mut failed = 0;
+
+    macro_rules! test {
+        ($name:expr, $body:block) => {{
+            match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| $body)) {
+                Ok(_) => {
+                    println!("  ✓ {}", $name);
+                    passed += 1;
+                }
+                Err(_) => {
+                    println!("  ✗ {}", $name);
+                    failed += 1;
+                }
+            }
+        }};
+    }
+
+    println!("=== Money 테스트 ===");
+
+    test!("유효한 Money 생성", {
+        let money = Money::new(1000, "KRW").unwrap();
+        assert_eq!(money.amount, 1000);
+        assert_eq!(money.currency, "KRW");
+    });
+
+    test!("잘못된 통화 코드", {
+        let result = Money::new(1000, "K");
+        assert!(result.is_err());
+        assert!(result.unwrap_err().contains("3자리"));
+    });
+
+    test!("소문자 통화 코드 대문자 변환", {
+        let money = Money::new(1000, "usd").unwrap();
+        assert_eq!(money.currency, "USD");
+    });
+
+    test!("같은 통화 덧셈", {
+        let a = Money::new(1000, "USD").unwrap();
+        let b = Money::new(2000, "USD").unwrap();
+        let sum = a.add(&b).unwrap();
+        assert_eq!(sum.amount, 3000);
+        assert_eq!(sum.currency, "USD");
+    });
+
+    test!("다른 통화 덧셈 실패", {
+        let usd = Money::new(1000, "USD").unwrap();
+        let eur = Money::new(2000, "EUR").unwrap();
+        assert!(usd.add(&eur).is_err());
+    });
+
+    test!("곱셈", {
+        let price = Money::new(999, "USD").unwrap();
+        let total = price.multiply(3);
+        assert_eq!(total.amount, 2997);
+    });
+
+    test!("표시 형식", {
+        let money = Money::new(1050, "USD").unwrap();
+        assert_eq!(money.display(), "10.50 USD");
+    });
+
+    println!("\n=== PaymentService 테스트 (Mock) ===");
+
+    test!("결제 성공", {
+        let gateway = MockGateway::succeeding();
+        let service = PaymentService::new(gateway);
+        let amount = Money::new(5000, "USD").unwrap();
+        let result = service.process_payment(&amount, "4111111111111111");
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), "tx_mock_123");
+    });
+
+    test!("결제 금액 0 이하 거부", {
+        let gateway = MockGateway::succeeding();
+        let service = PaymentService::new(gateway);
+        let amount = Money::new(0, "USD").unwrap();
+        let result = service.process_payment(&amount, "card");
+        assert!(result.is_err());
+        assert!(result.unwrap_err().contains("양수"));
+    });
+
+    test!("카드 정보 없으면 거부", {
+        let gateway = MockGateway::succeeding();
+        let service = PaymentService::new(gateway);
+        let amount = Money::new(5000, "USD").unwrap();
+        let result = service.process_payment(&amount, "");
+        assert!(result.is_err());
+    });
+
+    test!("게이트웨이 실패 전파", {
+        let gateway = MockGateway::failing("카드 거절");
+        let service = PaymentService::new(gateway);
+        let amount = Money::new(5000, "USD").unwrap();
+        let result = service.process_payment(&amount, "card");
+        assert!(result.is_err());
+        assert!(result.unwrap_err().contains("카드 거절"));
+    });
+
+    test!("Mock 호출 횟수 검증", {
+        let gateway = MockGateway::succeeding();
+        let service = PaymentService::new(gateway);
+        let amount = Money::new(5000, "USD").unwrap();
+        service.process_payment(&amount, "card1").unwrap();
+        assert_eq!(service.gateway.charge_call_count(), 1);
+    });
+
+    println!("\n총 결과: {} 성공, {} 실패", passed, failed);
+}
+
+fn main() {
+    run_tests();
+
+    println!("\n=== 테스트 구조 가이드 ===");
+    println!("#[cfg(test)]           -> 테스트 코드 조건부 컴파일");
+    println!("#[test]                -> 테스트 함수 표시");
+    println!("#[should_panic]        -> 패닉 예상 테스트");
+    println!("#[ignore]              -> 기본 제외, --ignored로 실행");
+    println!("assert!(expr)          -> 참 검증");
+    println!("assert_eq!(a, b)       -> 동등 검증");
+    println!("assert_ne!(a, b)       -> 부등 검증");
+    println!("tests/ 디렉토리         -> 통합 테스트");
+    println!("트레이트 + Mock 구조체  -> 의존성 모킹");
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

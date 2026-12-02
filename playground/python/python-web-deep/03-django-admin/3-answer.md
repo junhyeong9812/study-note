@@ -355,7 +355,231 @@ print("actions: 일괄 작업 / inlines: 관련 모델 편집")
 print("fieldsets: 상세 페이지 레이아웃 / SimpleListFilter: 커스텀 필터")
 ```
 
-**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+"""Django Admin 커스터마이징: ModelAdmin, filter, action"""
+from datetime import datetime, timedelta
+from typing import List
+
+# === Django Admin 시뮬레이션 ===
+# 실제 Django Admin 코드 패턴을 보여주는 데모
+
+# === 1. 기본 ModelAdmin ===
+print("=== 1. 기본 ModelAdmin ===")
+print("""
+from django.contrib import admin
+from .models import Product, Order, Customer
+
+# 가장 기본적인 등록
+admin.site.register(Product)
+
+# 또는 데코레이터 방식 (권장)
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    pass
+""")
+
+# === 2. list_display와 list_filter ===
+print("=== 2. list_display, list_filter ===")
+print("""
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    # 목록에 표시할 필드
+    list_display = ['name', 'price', 'category', 'stock', 'is_available', 'created_at']
+
+    # 필터 사이드바
+    list_filter = ['category', 'is_available', 'created_at']
+
+    # 검색 필드 (icontains 사용)
+    search_fields = ['name', 'description', 'category__name']
+
+    # 정렬
+    ordering = ['-created_at']
+
+    # 목록에서 바로 수정
+    list_editable = ['price', 'stock', 'is_available']
+
+    # 페이지당 항목 수
+    list_per_page = 25
+
+    # 날짜 기반 네비게이션
+    date_hierarchy = 'created_at'
+
+    # 커스텀 컬럼 (계산된 값)
+    @admin.display(description='재고 상태', ordering='stock')
+    def stock_status(self, obj):
+        if obj.stock == 0:
+            return '품절'
+        elif obj.stock < 10:
+            return f'부족 ({obj.stock})'
+        return f'충분 ({obj.stock})'
+""")
+
+# === 3. 커스텀 Action ===
+print("=== 3. 커스텀 Action ===")
+print("""
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ['id', 'customer', 'total', 'status', 'created_at']
+    list_filter = ['status', 'created_at']
+    actions = ['mark_as_shipped', 'mark_as_cancelled', 'export_csv']
+
+    @admin.action(description='선택된 주문을 배송 처리')
+    def mark_as_shipped(self, request, queryset):
+        updated = queryset.update(status='shipped')
+        self.message_user(request, f'{updated}개 주문이 배송 처리됨')
+
+    @admin.action(description='선택된 주문을 취소')
+    def mark_as_cancelled(self, request, queryset):
+        updated = queryset.filter(status='pending').update(status='cancelled')
+        self.message_user(request, f'{updated}개 주문이 취소됨')
+
+    @admin.action(description='CSV로 내보내기')
+    def export_csv(self, request, queryset):
+        import csv
+        from django.http import HttpResponse
+
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="orders.csv"'
+
+        writer = csv.writer(response)
+        writer.writerow(['ID', '고객', '총액', '상태', '날짜'])
+        for order in queryset:
+            writer.writerow([
+                order.id, order.customer, order.total,
+                order.status, order.created_at
+            ])
+        return response
+""")
+
+# === 4. Inline (관련 모델 편집) ===
+print("=== 4. Inline ===")
+print("""
+class OrderItemInline(admin.TabularInline):  # 또는 StackedInline
+    model = OrderItem
+    extra = 1          # 빈 폼 수
+    min_num = 1        # 최소 항목
+    max_num = 20       # 최대 항목
+    readonly_fields = ['subtotal']
+    autocomplete_fields = ['product']  # 자동완성 검색
+
+class OrderNoteInline(admin.StackedInline):
+    model = OrderNote
+    extra = 0
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    inlines = [OrderItemInline, OrderNoteInline]
+    list_display = ['id', 'customer', 'item_count', 'total', 'status']
+
+    def item_count(self, obj):
+        return obj.items.count()
+    item_count.short_description = '상품 수'
+""")
+
+# === 5. fieldsets (상세 페이지 레이아웃) ===
+print("=== 5. fieldsets ===")
+print("""
+@admin.register(Customer)
+class CustomerAdmin(admin.ModelAdmin):
+    fieldsets = [
+        ('기본 정보', {
+            'fields': ('name', 'email', 'phone'),
+        }),
+        ('주소', {
+            'fields': ('address', 'city', 'zip_code'),
+            'classes': ('collapse',),  # 접을 수 있음
+        }),
+        ('메타', {
+            'fields': ('created_at', 'updated_at', 'is_active'),
+            'classes': ('collapse',),
+        }),
+    ]
+
+    readonly_fields = ['created_at', 'updated_at']
+
+    # 자동완성 검색
+    autocomplete_fields = ['referred_by']
+""")
+
+# === 6. 커스텀 필터 ===
+print("=== 6. 커스텀 필터 ===")
+print("""
+class StockRangeFilter(admin.SimpleListFilter):
+    title = '재고 상태'
+    parameter_name = 'stock_range'
+
+    def lookups(self, request, model_admin):
+        return [
+            ('out', '품절'),
+            ('low', '부족 (10 미만)'),
+            ('ok', '충분 (10 이상)'),
+        ]
+
+    def queryset(self, request, queryset):
+        if self.value() == 'out':
+            return queryset.filter(stock=0)
+        elif self.value() == 'low':
+            return queryset.filter(stock__gt=0, stock__lt=10)
+        elif self.value() == 'ok':
+            return queryset.filter(stock__gte=10)
+        return queryset
+
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_filter = [StockRangeFilter, 'category', 'is_available']
+""")
+
+# === 7. 실행 가능한 데모 ===
+print("=== 7. Admin 패턴 데모 ===")
+
+class Product:
+    def __init__(self, name, price, stock, category):
+        self.name = name
+        self.price = price
+        self.stock = stock
+        self.category = category
+
+    def stock_status(self):
+        if self.stock == 0:
+            return '품절'
+        elif self.stock < 10:
+            return f'부족 ({self.stock})'
+        return f'충분 ({self.stock})'
+
+# 목록 표시 시뮬레이션
+products = [
+    Product("Python 기초", 25000, 50, "도서"),
+    Product("Django 마스터", 35000, 3, "도서"),
+    Product("USB 키보드", 15000, 0, "전자기기"),
+    Product("모니터 암", 45000, 15, "전자기기"),
+]
+
+print(f"{'이름':<16} {'가격':>8} {'재고':>6} {'카테고리':<8} {'상태':<10}")
+print("-" * 56)
+for p in products:
+    print(f"{p.name:<16} {p.price:>8,} {p.stock:>6} {p.category:<8} {p.stock_status():<10}")
+
+# 필터 시뮬레이션
+print("\n필터: 재고 부족")
+low_stock = [p for p in products if 0 < p.stock < 10]
+for p in low_stock:
+    print(f"  {p.name}: {p.stock}개")
+
+# Action 시뮬레이션
+print("\n액션: 품절 상품 비활성화")
+out_of_stock = [p for p in products if p.stock == 0]
+print(f"  {len(out_of_stock)}개 상품 비활성화됨")
+
+print("\n=== 핵심 정리 ===")
+print("list_display: 목록 컬럼 / list_filter: 필터 사이드바")
+print("search_fields: 검색 / list_editable: 목록에서 수정")
+print("actions: 일괄 작업 / inlines: 관련 모델 편집")
+print("fieldsets: 상세 페이지 레이아웃 / SimpleListFilter: 커스텀 필터")
+```
+
+**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3 · Linux` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text
 $ python3 -I example.py
@@ -546,6 +770,6 @@ fieldsets: 상세 페이지 레이아웃 / SimpleListFilter: 커스텀 필터
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
+| 예제 실행 | 원본 예제를 `Python 3.12.3 · Linux` 에서 2회 돌렸다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

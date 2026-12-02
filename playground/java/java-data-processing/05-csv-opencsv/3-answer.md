@@ -287,6 +287,157 @@ public class CsvOpenCsvDemo {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```java
+// === OpenCSV: CSV 읽기/쓰기 & Bean 매핑 ===
+// 의존성: implementation 'com.opencsv:opencsv:5.9'
+
+import com.opencsv.*;
+import com.opencsv.bean.*;
+import com.opencsv.exceptions.CsvValidationException;
+import java.io.*;
+import java.util.*;
+
+// Bean 매핑용 클래스
+class Employee {
+    @CsvBindByName(column = "이름")
+    private String name;
+
+    @CsvBindByName(column = "부서")
+    private String department;
+
+    @CsvBindByName(column = "직급")
+    private String position;
+
+    @CsvBindByName(column = "연봉")
+    private int salary;
+
+    @CsvBindByName(column = "입사년도")
+    private int joinYear;
+
+    public Employee() {}
+
+    public Employee(String name, String department, String position, int salary, int joinYear) {
+        this.name = name;
+        this.department = department;
+        this.position = position;
+        this.salary = salary;
+        this.joinYear = joinYear;
+    }
+
+    // Getters & Setters
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
+    public String getPosition() { return position; }
+    public void setPosition(String position) { this.position = position; }
+    public int getSalary() { return salary; }
+    public void setSalary(int salary) { this.salary = salary; }
+    public int getJoinYear() { return joinYear; }
+    public void setJoinYear(int joinYear) { this.joinYear = joinYear; }
+
+    @Override
+    public String toString() {
+        return String.format("Employee{name='%s', dept='%s', pos='%s', salary=%d, year=%d}",
+            name, department, position, salary, joinYear);
+    }
+}
+
+public class CsvOpenCsvDemo {
+    static final String CSV_DATA = """
+        이름,부서,직급,연봉,입사년도
+        홍길동,개발팀,시니어,7500,2018
+        김영희,기획팀,주니어,4500,2022
+        이철수,개발팀,리드,9000,2015
+        박민수,디자인팀,미드,6000,2020
+        최지은,개발팀,주니어,5000,2023
+        """;
+
+    public static void main(String[] args) throws Exception {
+        // === 1. 기본 CSVReader로 읽기 ===
+        System.out.println("=== CSVReader 기본 읽기 ===");
+        try (CSVReader reader = new CSVReader(new StringReader(CSV_DATA))) {
+            String[] header = reader.readNext(); // 헤더
+            System.out.println("헤더: " + Arrays.toString(header));
+
+            String[] line;
+            while ((line = reader.readNext()) != null) {
+                System.out.printf("  %s (%s, %s) - 연봉: %s만원%n",
+                    line[0], line[1], line[2], line[3]);
+            }
+        }
+
+        // === 2. CsvToBean: CSV -> Java 객체 ===
+        System.out.println("\n=== CsvToBean: CSV -> 객체 ===");
+        try (CSVReader reader = new CSVReader(new StringReader(CSV_DATA))) {
+            CsvToBean<Employee> csvToBean = new CsvToBeanBuilder<Employee>(reader)
+                .withType(Employee.class)
+                .withIgnoreLeadingWhiteSpace(true)
+                .build();
+
+            List<Employee> employees = csvToBean.parse();
+            employees.forEach(emp -> System.out.println("  " + emp));
+
+            // 부서별 평균 연봉
+            System.out.println("\n부서별 평균 연봉:");
+            employees.stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                    Employee::getDepartment,
+                    java.util.stream.Collectors.averagingInt(Employee::getSalary)))
+                .forEach((dept, avg) -> System.out.printf("  %s: %.0f만원%n", dept, avg));
+        }
+
+        // === 3. CSVWriter: 객체 -> CSV ===
+        System.out.println("\n=== CSVWriter: 객체 -> CSV ===");
+        StringWriter stringWriter = new StringWriter();
+        try (CSVWriter writer = new CSVWriter(stringWriter)) {
+            // 헤더 쓰기
+            writer.writeNext(new String[]{"이름", "부서", "직급", "연봉", "입사년도"});
+
+            // 데이터 쓰기
+            List<Employee> newEmployees = List.of(
+                new Employee("한소희", "마케팅팀", "시니어", 7000, 2019),
+                new Employee("오세진", "개발팀", "주니어", 4800, 2024)
+            );
+
+            for (Employee emp : newEmployees) {
+                writer.writeNext(new String[]{
+                    emp.getName(), emp.getDepartment(), emp.getPosition(),
+                    String.valueOf(emp.getSalary()), String.valueOf(emp.getJoinYear())
+                });
+            }
+        }
+        System.out.println(stringWriter.toString());
+
+        // === 4. StatefulBeanToCsv: 객체 -> CSV (Bean 매핑) ===
+        System.out.println("=== StatefulBeanToCsv ===");
+        StringWriter beanWriter = new StringWriter();
+        StatefulBeanToCsv<Employee> beanToCsv = new StatefulBeanToCsvBuilder<Employee>(beanWriter)
+            .withSeparator(',')
+            .build();
+
+        beanToCsv.write(List.of(
+            new Employee("윤아름", "기획팀", "미드", 5500, 2021),
+            new Employee("서준혁", "개발팀", "시니어", 8000, 2017)
+        ));
+        System.out.println(beanWriter.toString());
+
+        // 출력:
+        // === CSVReader 기본 읽기 ===
+        // 헤더: [이름, 부서, 직급, 연봉, 입사년도]
+        //   홍길동 (개발팀, 시니어) - 연봉: 7500만원
+        //   김영희 (기획팀, 주니어) - 연봉: 4500만원
+        //   ...
+        //
+        // === CsvToBean: CSV -> 객체 ===
+        //   Employee{name='홍길동', dept='개발팀', pos='시니어', salary=7500, year=2018}
+        //   ...
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Java 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(JDK 로 돌려 확인한다).
 
 **풀이 요점**

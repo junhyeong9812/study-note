@@ -338,6 +338,177 @@ print("response.follow(): 상대 URL 자동 처리")
 print("DOWNLOAD_DELAY: 서버 부하 방지")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# Scrapy - 대규모 크롤링 프레임워크
+# pip install scrapy
+# scrapy startproject myspider
+
+import scrapy
+from scrapy.loader import ItemLoader
+from itemloaders.processors import TakeFirst, MapCompose, Join
+from scrapy.exceptions import DropItem
+import json
+
+
+# === 1. Item 정의 (items.py) ===
+class ArticleItem(scrapy.Item):
+    title = scrapy.Field()
+    url = scrapy.Field()
+    author = scrapy.Field()
+    date = scrapy.Field()
+    content = scrapy.Field()
+    tags = scrapy.Field()
+    view_count = scrapy.Field()
+
+
+# === 2. Spider 정의 (spiders/article_spider.py) ===
+class ArticleSpider(scrapy.Spider):
+    name = 'articles'
+    allowed_domains = ['example.com']
+    start_urls = ['https://example.com/articles?page=1']
+
+    # 설정 오버라이드
+    custom_settings = {
+        'DOWNLOAD_DELAY': 1,             # 요청 간 1초 대기
+        'CONCURRENT_REQUESTS': 8,        # 동시 요청 수
+        'ROBOTSTXT_OBEY': True,          # robots.txt 준수
+    }
+
+    def parse(self, response):
+        """목록 페이지 파싱"""
+        # CSS 선택자
+        for article in response.css('.article-card'):
+            title = article.css('h2.title::text').get()       # 텍스트
+            link = article.css('a::attr(href)').get()          # 속성
+            date = article.css('.date::text').get(default='')  # 기본값
+
+            # 상세 페이지로 이동
+            yield response.follow(
+                link,
+                callback=self.parse_detail,
+                meta={'title': title, 'date': date}  # 데이터 전달
+            )
+
+        # 다음 페이지
+        next_page = response.css('.pagination .next a::attr(href)').get()
+        if next_page:
+            yield response.follow(next_page, callback=self.parse)
+
+    def parse_detail(self, response):
+        """상세 페이지 파싱"""
+        # XPath 선택자
+        content = response.xpath(
+            '//div[@class="article-body"]//text()'
+        ).getall()                                   # 모든 텍스트
+        tags = response.xpath(
+            '//span[@class="tag"]/text()'
+        ).getall()
+
+        yield ArticleItem(
+            title=response.meta['title'],
+            url=response.url,
+            author=response.css('.author-name::text').get('익명'),
+            date=response.meta['date'],
+            content=' '.join(content).strip(),
+            tags=tags,
+            view_count=response.css('.views::text').re_first(r'\d+')  # 정규식
+        )
+
+
+# === 3. ItemLoader (정제된 데이터 로딩) ===
+class ArticleLoader(ItemLoader):
+    default_output_processor = TakeFirst()  # 리스트의 첫 번째 값
+
+    title_in = MapCompose(str.strip)        # 입력 처리: 공백 제거
+    content_in = MapCompose(str.strip)
+    content_out = Join('\n')                # 출력 처리: 줄바꿈으로 합치기
+    tags_out = lambda self, values: values  # 리스트 그대로
+
+
+class ArticleSpiderWithLoader(scrapy.Spider):
+    name = 'articles_v2'
+    start_urls = ['https://example.com/articles']
+
+    def parse(self, response):
+        for article in response.css('.article-card'):
+            loader = ArticleLoader(item=ArticleItem(), selector=article)
+            loader.add_css('title', 'h2::text')
+            loader.add_css('url', 'a::attr(href)')
+            loader.add_css('author', '.author::text')
+            loader.add_css('date', '.date::text')
+            loader.add_xpath('tags', './/span[@class="tag"]/text()')
+            loader.add_value('view_count', 0)  # 직접 값 추가
+            yield loader.load_item()
+
+
+# === 4. Pipeline (pipelines.py) ===
+class ValidationPipeline:
+    """데이터 유효성 검사"""
+    def process_item(self, item, spider):
+        if not item.get('title'):
+            raise DropItem(f'제목 없는 항목 제거: {item}')
+        return item
+
+
+class CleaningPipeline:
+    """데이터 정제"""
+    def process_item(self, item, spider):
+        if item.get('view_count'):
+            item['view_count'] = int(item['view_count'])
+        if item.get('tags'):
+            item['tags'] = [tag.strip() for tag in item['tags']]
+        return item
+
+
+class JsonWriterPipeline:
+    """JSON 파일로 저장"""
+    def open_spider(self, spider):
+        self.file = open('output.json', 'w', encoding='utf-8')
+        self.items = []
+
+    def close_spider(self, spider):
+        json.dump(self.items, self.file, ensure_ascii=False, indent=2)
+        self.file.close()
+        spider.logger.info(f'총 {len(self.items)}개 항목 저장')
+
+    def process_item(self, item, spider):
+        self.items.append(dict(item))
+        return item
+
+
+# === 5. settings.py ===
+# ITEM_PIPELINES = {
+#     'myspider.pipelines.ValidationPipeline': 100,   # 숫자 = 우선순위
+#     'myspider.pipelines.CleaningPipeline': 200,
+#     'myspider.pipelines.JsonWriterPipeline': 300,
+# }
+# DOWNLOAD_DELAY = 1
+# CONCURRENT_REQUESTS = 16
+# USER_AGENT = 'MyBot/1.0'
+# ROBOTSTXT_OBEY = True
+# AUTOTHROTTLE_ENABLED = True
+
+
+# === 6. 실행 명령어 ===
+# scrapy crawl articles                          # 기본 실행
+# scrapy crawl articles -o output.json           # JSON 출력
+# scrapy crawl articles -o output.csv            # CSV 출력
+# scrapy shell 'https://example.com'             # 대화형 셸
+# scrapy view 'https://example.com'              # 브라우저로 보기
+
+print("Scrapy 핵심 정리")
+print("="*50)
+print("Spider: 크롤링 로직 정의 (parse 메서드)")
+print("Item: 데이터 구조 정의")
+print("Pipeline: 데이터 정제/저장 체인")
+print("CSS 선택자: ::text, ::attr(href)")
+print("XPath: //div[@class='name']/text()")
+print("response.follow(): 상대 URL 자동 처리")
+print("DOWNLOAD_DELAY: 서버 부하 방지")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `scrapy` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

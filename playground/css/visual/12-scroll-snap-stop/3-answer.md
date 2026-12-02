@@ -169,7 +169,7 @@
 
 - 핵심 한 줄은 `.snap-item` 의 `scroll-snap-stop: always` 다 — 컨테이너가 아니라 카드에 단다(상속되지 않는다).
 - `scroll-snap-type: x mandatory` 와 `scroll-snap-align: start` 가 정거장을 만들어야 `always` 가 의미를 가진다.
-- `flex-shrink: 0` 이 빠지면 카드가 줄어 넘침이 사라지고, 스크롤도 스냅도 없어진다.
+- `min-width` 와 `flex-shrink: 0` 이 둘 다 빠지면 카드가 줄어 넘침이 사라지고, 스크롤도 스냅도 없어진다(하나만 빠지면 다른 하나가 카드 폭을 지켜 넘침이 남는다).
 - `min-width` 를 컨테이너 너비(180px)와 맞춰 「한 칸 이동 = 한 장 넘김」이 되게 한다.
 - `always` 를 `normal` 로 바꿔 세게 밀어 보면, 중간 카드를 건너뛸 수 있는 차이를 직접 견줄 수 있다.
 

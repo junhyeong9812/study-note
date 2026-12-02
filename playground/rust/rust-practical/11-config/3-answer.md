@@ -412,6 +412,264 @@ format = "json"  # json, pretty
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === 설정 관리 패턴 ===
+// Cargo.toml:
+//   config = "0.14"
+//   serde = { version = "1", features = ["derive"] }
+//   toml = "0.8"
+//   dotenv = "0.15"
+
+use std::collections::HashMap;
+
+// ===== 1. 타입 안전 설정 구조체 =====
+
+#[derive(Debug, Clone)]
+struct AppConfig {
+    server: ServerConfig,
+    database: DatabaseConfig,
+    logging: LogConfig,
+}
+
+#[derive(Debug, Clone)]
+struct ServerConfig {
+    host: String,
+    port: u16,
+    workers: usize,
+}
+
+#[derive(Debug, Clone)]
+struct DatabaseConfig {
+    url: String,
+    max_connections: u32,
+    timeout_secs: u64,
+}
+
+#[derive(Debug, Clone)]
+struct LogConfig {
+    level: String,
+    format: String,
+}
+
+// ===== 2. 기본값 =====
+
+impl Default for ServerConfig {
+    fn default() -> Self {
+        ServerConfig {
+            host: "127.0.0.1".to_string(),
+            port: 8080,
+            workers: 4,
+        }
+    }
+}
+
+impl Default for DatabaseConfig {
+    fn default() -> Self {
+        DatabaseConfig {
+            url: "postgres://localhost/mydb".to_string(),
+            max_connections: 10,
+            timeout_secs: 30,
+        }
+    }
+}
+
+impl Default for LogConfig {
+    fn default() -> Self {
+        LogConfig {
+            level: "info".to_string(),
+            format: "pretty".to_string(),
+        }
+    }
+}
+
+impl Default for AppConfig {
+    fn default() -> Self {
+        AppConfig {
+            server: ServerConfig::default(),
+            database: DatabaseConfig::default(),
+            logging: LogConfig::default(),
+        }
+    }
+}
+
+// ===== 3. 계층 설정 빌더 =====
+
+struct ConfigBuilder {
+    config: AppConfig,
+    sources: Vec<String>,
+}
+
+impl ConfigBuilder {
+    fn new() -> Self {
+        ConfigBuilder {
+            config: AppConfig::default(),
+            sources: vec!["defaults".to_string()],
+        }
+    }
+
+    // TOML 파일에서 로드 (시뮬레이션)
+    fn from_toml(mut self, toml_content: &str) -> Self {
+        self.sources.push("toml_file".to_string());
+
+        // 간단한 TOML 파서 시뮬레이션
+        for line in toml_content.lines() {
+            let line = line.trim();
+            if line.starts_with('#') || line.is_empty() || line.starts_with('[') {
+                continue;
+            }
+            if let Some((key, value)) = line.split_once('=') {
+                let key = key.trim();
+                let value = value.trim().trim_matches('"');
+                match key {
+                    "host" => self.config.server.host = value.to_string(),
+                    "port" => if let Ok(p) = value.parse() { self.config.server.port = p; },
+                    "workers" => if let Ok(w) = value.parse() { self.config.server.workers = w; },
+                    "url" => self.config.database.url = value.to_string(),
+                    "max_connections" => if let Ok(m) = value.parse() { self.config.database.max_connections = m; },
+                    "level" => self.config.logging.level = value.to_string(),
+                    "format" => self.config.logging.format = value.to_string(),
+                    _ => {}
+                }
+            }
+        }
+        self
+    }
+
+    // 환경변수에서 로드
+    fn from_env(mut self, env_vars: &HashMap<String, String>) -> Self {
+        self.sources.push("env_vars".to_string());
+
+        if let Some(v) = env_vars.get("APP_SERVER_HOST") {
+            self.config.server.host = v.clone();
+        }
+        if let Some(v) = env_vars.get("APP_SERVER_PORT") {
+            if let Ok(p) = v.parse() { self.config.server.port = p; }
+        }
+        if let Some(v) = env_vars.get("APP_DATABASE_URL") {
+            self.config.database.url = v.clone();
+        }
+        if let Some(v) = env_vars.get("APP_LOG_LEVEL") {
+            self.config.logging.level = v.clone();
+        }
+        self
+    }
+
+    // 프로필별 설정
+    fn with_profile(mut self, profile: &str) -> Self {
+        self.sources.push(format!("profile:{}", profile));
+
+        match profile {
+            "development" => {
+                self.config.logging.level = "debug".to_string();
+                self.config.database.url = "postgres://localhost/mydb_dev".to_string();
+            }
+            "production" => {
+                self.config.logging.level = "warn".to_string();
+                self.config.logging.format = "json".to_string();
+                self.config.server.workers = 8;
+                self.config.database.max_connections = 50;
+            }
+            "test" => {
+                self.config.database.url = "postgres://localhost/mydb_test".to_string();
+                self.config.logging.level = "error".to_string();
+            }
+            _ => {}
+        }
+        self
+    }
+
+    // 최종 설정 유효성 검사 및 빌드
+    fn build(self) -> Result<AppConfig, String> {
+        if self.config.server.port == 0 {
+            return Err("포트는 0이 될 수 없습니다".to_string());
+        }
+        if self.config.database.url.is_empty() {
+            return Err("데이터베이스 URL이 필요합니다".to_string());
+        }
+
+        println!("  설정 소스: {:?}", self.sources);
+        Ok(self.config)
+    }
+}
+
+fn main() {
+    println!("=== 1. 기본 설정 ===");
+    let default_config = AppConfig::default();
+    println!("  {:?}", default_config);
+
+    println!("\n=== 2. TOML + 환경변수 계층 설정 ===");
+    let toml_content = r#"
+[server]
+host = "0.0.0.0"
+port = 3000
+workers = 2
+
+[database]
+url = "postgres://db.example.com/prod"
+max_connections = 20
+
+[logging]
+level = "info"
+format = "json"
+"#;
+
+    // 환경변수 (실제로는 std::env::var()로 읽음)
+    let env_vars = HashMap::from([
+        ("APP_SERVER_PORT".to_string(), "9090".to_string()),
+        ("APP_LOG_LEVEL".to_string(), "debug".to_string()),
+    ]);
+
+    // 계층: 기본값 < TOML < 환경변수 (나중이 우선)
+    let config = ConfigBuilder::new()
+        .from_toml(toml_content)
+        .from_env(&env_vars)
+        .build()
+        .unwrap();
+
+    println!("  서버: {}:{} (workers: {})", config.server.host, config.server.port, config.server.workers);
+    println!("  DB: {}", config.database.url);
+    println!("  로그: {} ({})", config.logging.level, config.logging.format);
+    println!("  -> port=9090 (환경변수가 TOML의 3000을 덮어씀)");
+    println!("  -> level=debug (환경변수가 TOML의 info를 덮어씀)");
+
+    println!("\n=== 3. 프로필별 설정 ===");
+    for profile in &["development", "production", "test"] {
+        let config = ConfigBuilder::new()
+            .with_profile(profile)
+            .build()
+            .unwrap();
+        println!("  [{}] port={}, log={}, db_pool={}",
+            profile, config.server.port, config.logging.level, config.database.max_connections);
+    }
+
+    println!("\n=== 4. 실전 TOML 형식 ===");
+    println!(r#"
+# config.toml
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[database]
+url = "postgres://user:pass@host/db"
+max_connections = 20
+timeout_secs = 30
+
+[logging]
+level = "info"  # trace, debug, info, warn, error
+format = "json"  # json, pretty
+"#);
+
+    println!("=== config 크레이트 사용 시 ===");
+    println!("1. Config::builder()로 계층 소스 추가");
+    println!("2. .add_source(File::with_name(\"config\")) -> TOML/YAML/JSON");
+    println!("3. .add_source(Environment::with_prefix(\"APP\")) -> 환경변수");
+    println!("4. .build()?.try_deserialize::<AppConfig>()? -> 타입 안전");
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

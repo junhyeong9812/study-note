@@ -89,7 +89,7 @@ print(tpl.render(user_input='<script>alert("XSS")</script>',
 
 **만들 것** — 기본 렌더링부터 자동 이스케이프까지, Jinja2 의 여덟 가지 기능을 차례로 써 보는 파이썬 스크립트 하나.
 
-**준비물** — `pip install Jinja2` 로 Jinja2 를 설치한다. 시작 코드의 `from jinja2 import ... Markup` 줄은 최근 Jinja2 에서 실패할 수 있다(확인 필요) — 그러면 `Markup` 을 `from markupsafe import Markup` 으로 가져온다. 상속 예제는 문자열로 적기만 하고 렌더하지 않는다.
+**준비물** — `pip install Jinja2` 로 Jinja2 를 설치한다. 시작 코드의 `from jinja2 import ... Markup` 줄은 Jinja2 3.1.0 이후에서는 실패한다(`jinja2.Markup` 이 빠졌다 — 3.1.2 에서 확인) — `Markup` 을 `from markupsafe import Markup` 으로 가져온다. 상속 예제는 문자열로 적기만 하고 렌더하지 않는다.
 
 **요구 조건**
 
@@ -249,7 +249,7 @@ safe_string = None  # TODO: Markup 으로 '<b>안전한 HTML</b>'
 # TODO: 핵심 정리 일곱 줄 출력 (제목, '=' 50개, 문법 · 필터 · 매크로 · 상속 · autoescape)
 ```
 
-**확인 방법** — `python jinja2.py` 로 돌려, 인사말 · 변수 · 반복(번호와 첫 · 마지막 표시) · 필터 결과 · 매크로 HTML 세 개 · 이스케이프된 `&lt;script&gt;` · 핵심 정리가 차례로 찍히는지 본다.
+**확인 방법** — 모듈과 같은 이름(`jinja2.py`)으로 저장하지 않는다 — 그러면 `from jinja2 import …` 가 자기 자신을 가져와 실패한다. `jinja2_demo.py` 처럼 다른 이름으로 저장해 `python jinja2_demo.py` 로 돌려, 인사말 · 변수 · 반복(번호와 첫 · 마지막 표시) · 필터 결과 · 매크로 HTML 세 개 · 이스케이프된 `&lt;script&gt;` · 핵심 정리가 차례로 찍히는지 본다.
 
 ## 복습 기록
 

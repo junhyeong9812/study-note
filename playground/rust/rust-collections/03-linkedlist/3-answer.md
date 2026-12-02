@@ -222,6 +222,108 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+use std::collections::LinkedList;
+
+fn main() {
+    // === 1. LinkedList 기본 ===
+    println!("=== LinkedList 기본 ===");
+    let mut list = LinkedList::new();
+
+    list.push_back(1);
+    list.push_back(2);
+    list.push_back(3);
+    list.push_front(0);
+    println!("list: {:?}", list);  // [0, 1, 2, 3]
+
+    println!("front: {:?}", list.front());  // Some(0)
+    println!("back: {:?}", list.back());    // Some(3)
+    println!("len: {}", list.len());
+
+    // pop
+    println!("pop_front: {:?}", list.pop_front());  // Some(0)
+    println!("pop_back: {:?}", list.pop_back());    // Some(3)
+    println!("남은: {:?}", list);  // [1, 2]
+
+    // === 2. 순회 ===
+    println!("\n=== 순회 ===");
+    let list: LinkedList<i32> = (1..=5).collect();
+    print!("정방향: ");
+    for val in &list {
+        print!("{} ", val);
+    }
+    println!();
+
+    print!("역방향: ");
+    for val in list.iter().rev() {
+        print!("{} ", val);
+    }
+    println!();
+
+    // === 3. append: 두 리스트 합치기 O(1) ===
+    println!("\n=== append (O(1) 합치기) ===");
+    let mut list1: LinkedList<i32> = (1..=3).collect();
+    let mut list2: LinkedList<i32> = (4..=6).collect();
+    println!("list1: {:?}", list1);
+    println!("list2: {:?}", list2);
+
+    list1.append(&mut list2);  // list2의 모든 노드를 list1 뒤에 O(1)
+    println!("append 후 list1: {:?}", list1);
+    println!("append 후 list2: {:?}", list2);  // 비어있음
+
+    // === 4. contains, clear ===
+    println!("\n=== contains, clear ===");
+    println!("contains(3): {}", list1.contains(&3));
+    println!("contains(9): {}", list1.contains(&9));
+    list1.clear();
+    println!("clear 후: {:?}, is_empty: {}", list1, list1.is_empty());
+
+    // === 5. Vec vs LinkedList 성능 비교 ===
+    println!("\n=== Vec vs LinkedList 비교 ===");
+    println!("┌──────────────────┬──────────┬─────────────┐");
+    println!("│ 연산             │ Vec      │ LinkedList  │");
+    println!("├──────────────────┼──────────┼─────────────┤");
+    println!("│ push_back        │ O(1)*    │ O(1)        │");
+    println!("│ push_front       │ O(n)     │ O(1)        │");
+    println!("│ 인덱스 접근      │ O(1)     │ O(n)        │");
+    println!("│ 중간 삽입        │ O(n)     │ O(1)**      │");
+    println!("│ 캐시 친화성      │ 매우 좋음│ 나쁨        │");
+    println!("│ 메모리 오버헤드  │ 낮음     │ 높음        │");
+    println!("│ append           │ O(n)     │ O(1)        │");
+    println!("│ split            │ O(n)     │ O(n)        │");
+    println!("└──────────────────┴──────────┴─────────────┘");
+    println!("* amortized, ** 커서가 위치에 있을 때");
+
+    // === 6. 결론: 거의 항상 Vec이 낫다 ===
+    println!("\n=== 언제 LinkedList를 쓸까? ===");
+    println!("거의 쓰지 않는다! 이유:");
+    println!("  1. 캐시 미스: 노드가 힙에 흩어져 CPU 캐시 효율 나쁨");
+    println!("  2. 메모리 오버헤드: 노드마다 prev/next 포인터 (16바이트)");
+    println!("  3. 인덱싱 불가: O(n) 순회 필요");
+    println!("  4. Vec의 push_front가 O(n)이어도 실제로 더 빠른 경우 많음");
+    println!();
+    println!("LinkedList가 적합할 수 있는 드문 경우:");
+    println!("  - 리스트 중간에서 대량의 삽입/삭제가 필요할 때");
+    println!("  - 두 리스트를 O(1)으로 합쳐야 할 때 (append)");
+    println!("  - 원소 수가 많고 랜덤 접근이 불필요할 때");
+    println!();
+    println!("대안: VecDeque (양쪽 끝 O(1)), Vec (대부분의 경우)");
+
+    // === 7. 실제 대안 패턴 ===
+    println!("\n=== 실제 대안 패턴 ===");
+    // VecDeque로 큐 구현
+    use std::collections::VecDeque;
+    let mut queue: VecDeque<String> = VecDeque::new();
+    queue.push_back("작업1".to_string());
+    queue.push_back("작업2".to_string());
+    while let Some(task) = queue.pop_front() {
+        println!("  처리: {}", task);
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

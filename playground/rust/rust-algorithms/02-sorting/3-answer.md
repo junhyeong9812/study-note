@@ -296,6 +296,138 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+fn bubble_sort(arr: &mut [i32]) {
+    let n = arr.len();
+    for i in 0..n {
+        let mut swapped = false;
+        for j in 0..n - 1 - i {
+            if arr[j] > arr[j + 1] {
+                arr.swap(j, j + 1);
+                swapped = true;
+            }
+        }
+        if !swapped { break; }
+    }
+}
+
+fn selection_sort(arr: &mut [i32]) {
+    let n = arr.len();
+    for i in 0..n {
+        let min_idx = (i..n).min_by_key(|&j| arr[j]).unwrap();
+        arr.swap(i, min_idx);
+    }
+}
+
+fn insertion_sort(arr: &mut [i32]) {
+    for i in 1..arr.len() {
+        let key = arr[i];
+        let mut j = i;
+        while j > 0 && arr[j - 1] > key {
+            arr[j] = arr[j - 1];
+            j -= 1;
+        }
+        arr[j] = key;
+    }
+}
+
+fn quick_sort(arr: &mut [i32]) {
+    if arr.len() <= 1 { return; }
+    let pivot_idx = partition(arr);
+    let (left, right) = arr.split_at_mut(pivot_idx);
+    quick_sort(left);
+    quick_sort(&mut right[1..]); // 피벗 제외
+}
+
+fn partition(arr: &mut [i32]) -> usize {
+    let pivot = arr[arr.len() - 1];
+    let mut i = 0;
+    for j in 0..arr.len() - 1 {
+        if arr[j] <= pivot {
+            arr.swap(i, j);
+            i += 1;
+        }
+    }
+    arr.swap(i, arr.len() - 1);
+    i
+}
+
+fn merge_sort(arr: &mut [i32]) {
+    if arr.len() <= 1 { return; }
+    let mid = arr.len() / 2;
+    let mut left = arr[..mid].to_vec();
+    let mut right = arr[mid..].to_vec();
+    merge_sort(&mut left);
+    merge_sort(&mut right);
+    // 병합
+    let (mut i, mut j, mut k) = (0, 0, 0);
+    while i < left.len() && j < right.len() {
+        if left[i] <= right[j] {
+            arr[k] = left[i]; i += 1;
+        } else {
+            arr[k] = right[j]; j += 1;
+        }
+        k += 1;
+    }
+    while i < left.len() { arr[k] = left[i]; i += 1; k += 1; }
+    while j < right.len() { arr[k] = right[j]; j += 1; k += 1; }
+}
+
+fn main() {
+    let original = [64, 34, 25, 12, 22, 11, 90];
+    println!("원본: {:?}", original);
+
+    let mut a1 = original;
+    bubble_sort(&mut a1);
+    println!("버블 정렬:  {:?}", a1);
+
+    let mut a2 = original;
+    selection_sort(&mut a2);
+    println!("선택 정렬:  {:?}", a2);
+
+    let mut a3 = original;
+    insertion_sort(&mut a3);
+    println!("삽입 정렬:  {:?}", a3);
+
+    let mut a4 = original;
+    quick_sort(&mut a4);
+    println!("퀵 정렬:    {:?}", a4);
+
+    let mut a5 = original;
+    merge_sort(&mut a5);
+    println!("머지 정렬:  {:?}", a5);
+
+    // Rust 표준: sort (안정, TimSort) vs sort_unstable (불안정, pdqsort)
+    println!("\n=== 표준 라이브러리 정렬 ===");
+    let mut v1 = vec![(1, 'b'), (1, 'a'), (2, 'c')];
+    v1.sort_by_key(|&(k, _)| k);
+    println!("sort (안정):     {:?}", v1); // (1,'b'),(1,'a') 순서 유지
+
+    let mut v2 = original;
+    v2.sort();
+    println!("sort:            {:?}", v2);
+
+    let mut v3 = original;
+    v3.sort_unstable();
+    println!("sort_unstable:   {:?}", v3);
+
+    // 커스텀 비교: 내림차순
+    let mut v4 = original;
+    v4.sort_unstable_by(|a, b| b.cmp(a));
+    println!("내림차순:        {:?}", v4);
+
+    println!("\n=== 정렬 알고리즘 비교 ===");
+    println!("알고리즘     | 평균       | 최악       | 공간    | 안정");
+    println!("버블 정렬   | O(n²)     | O(n²)     | O(1)   | O");
+    println!("선택 정렬   | O(n²)     | O(n²)     | O(1)   | X");
+    println!("삽입 정렬   | O(n²)     | O(n²)     | O(1)   | O");
+    println!("퀵 정렬     | O(n log n)| O(n²)     | O(log n)| X");
+    println!("머지 정렬   | O(n log n)| O(n log n)| O(n)   | O");
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

@@ -156,6 +156,44 @@ function removeSheet() {  // 문서에서 시트만 떼어내기
 .btn.warn { background: #ef4444; }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```javascript
+const sheet = new CSSStyleSheet();
+
+function applySheet() {
+  sheet.replaceSync(`
+    .item {
+      background: #8b5cf6;
+      color: white;
+      border-radius: 50%;
+      transform: scale(1.1);
+      box-shadow: 0 4px 15px rgba(139,92,246,0.4);
+    }
+  `);
+  document.adoptedStyleSheets = [
+    ...document.adoptedStyleSheets, sheet
+  ];
+}
+
+function updateSheet() {
+  sheet.replaceSync(`
+    .item {
+      background: linear-gradient(135deg, #f43f5e, #fb923c);
+      color: white;
+      border-radius: 12px;
+      transform: rotate(10deg) scale(1.15);
+      box-shadow: 0 4px 15px rgba(244,63,94,0.4);
+    }
+  `);
+}
+
+function removeSheet() {
+  document.adoptedStyleSheets =
+    document.adoptedStyleSheets.filter(s => s !== sheet);
+}
+```
+
 **실행 결과** — 실행하지 않음 — 브라우저 DOM API 를 쓰는 예제다 — 브라우저에서 확인한다.
 
 **풀이 요점**

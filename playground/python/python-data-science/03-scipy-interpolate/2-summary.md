@@ -2,7 +2,7 @@
 
 > 출처 — study-site 항목 `python/scipy-interpolate`(항목 데이터 `data/python/data-science.json`) · 정답 코드 study-practice `python/python-data-science/reference/scipy-interpolate.py`\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).\
-> 실행 — 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다.
+> 실행 — 원본 예제를 `Python 3.12.3 · Linux` 에서 2회 돌렸다.
 
 ## 한눈에 — 쉽게 말하면
 

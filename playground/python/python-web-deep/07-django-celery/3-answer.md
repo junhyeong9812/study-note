@@ -398,7 +398,229 @@ print("5. 브로커: Redis(권장) 또는 RabbitMQ")
 print("6. flower: 웹 기반 모니터링")
 ```
 
-**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+"""Django + Celery: 비동기 태스크, 주기적 태스크"""
+import time
+from typing import Any
+from datetime import datetime, timedelta
+from concurrent.futures import ThreadPoolExecutor
+from functools import wraps
+import threading
+
+# === Celery 시뮬레이션 ===
+class TaskResult:
+    def __init__(self, task_id: str):
+        self.task_id = task_id
+        self.status = 'PENDING'
+        self.result = None
+
+class CelerySimulator:
+    """Celery의 핵심 동작을 시뮬레이션"""
+    def __init__(self):
+        self.tasks = {}
+        self.results = {}
+        self.executor = ThreadPoolExecutor(max_workers=4)
+        self._task_counter = 0
+
+    def task(self, bind=False, max_retries=3, default_retry_delay=60):
+        """@shared_task 데코레이터 시뮬레이션"""
+        def decorator(func):
+            task_name = func.__name__
+
+            @wraps(func)
+            def delay(*args, **kwargs):
+                self._task_counter += 1
+                task_id = f"task-{self._task_counter}"
+                result = TaskResult(task_id)
+                self.results[task_id] = result
+
+                def run():
+                    result.status = 'STARTED'
+                    try:
+                        result.result = func(*args, **kwargs)
+                        result.status = 'SUCCESS'
+                    except Exception as e:
+                        result.result = str(e)
+                        result.status = 'FAILURE'
+
+                self.executor.submit(run)
+                print(f"  [Celery] 태스크 큐에 추가: {task_name} (id={task_id})")
+                return result
+
+            func.delay = delay
+            func.apply_async = delay
+            self.tasks[task_name] = func
+            return func
+        return decorator
+
+app = CelerySimulator()
+
+# === 1. 기본 비동기 태스크 ===
+print("=== 1. 비동기 태스크 ===")
+
+@app.task()
+def send_email(to: str, subject: str, body: str):
+    """이메일 전송 (시간이 걸리는 작업)"""
+    time.sleep(0.1)  # 전송 시뮬레이션
+    print(f"  [메일] {to}에게 '{subject}' 전송 완료")
+    return {'sent': True, 'to': to}
+
+@app.task()
+def process_image(image_id: int, size: str):
+    """이미지 리사이징 (CPU 집약적)"""
+    time.sleep(0.1)
+    print(f"  [이미지] #{image_id} -> {size} 변환 완료")
+    return {'image_id': image_id, 'size': size}
+
+@app.task()
+def generate_report(user_id: int, report_type: str):
+    """리포트 생성 (시간이 걸리는 집계)"""
+    time.sleep(0.1)
+    print(f"  [리포트] user={user_id}, type={report_type} 생성 완료")
+    return {'user_id': user_id, 'type': report_type, 'url': '/reports/123.pdf'}
+
+# 비동기 실행
+result1 = send_email.delay('user@example.com', '주문 확인', '주문이 접수되었습니다.')
+result2 = process_image.delay(42, '800x600')
+result3 = generate_report.delay(1, 'monthly')
+
+time.sleep(0.3)  # 태스크 완료 대기
+
+print(f"\n결과 1: {result1.status} - {result1.result}")
+print(f"결과 2: {result2.status} - {result2.result}")
+print(f"결과 3: {result3.status} - {result3.result}")
+
+# === 2. Django 뷰에서 사용 ===
+print("\n=== 2. Django 뷰에서 Celery 사용 ===")
+print("""
+# views.py
+from .tasks import send_email, generate_report
+
+def place_order(request):
+    order = Order.objects.create(...)  # 동기: 주문 생성
+
+    # 비동기: 이메일/리포트는 백그라운드에서
+    send_email.delay(
+        to=request.user.email,
+        subject='주문 확인',
+        body=f'주문 #{order.id}가 접수되었습니다.'
+    )
+
+    return JsonResponse({'order_id': order.id, 'status': 'created'})
+""")
+
+# === 3. 주기적 태스크 (Celery Beat) ===
+print("=== 3. 주기적 태스크 ===")
+print("""
+# celery.py
+from celery import Celery
+from celery.schedules import crontab
+
+app = Celery('myproject')
+app.config_from_object('django.conf:settings', namespace='CELERY')
+app.autodiscover_tasks()
+
+# 주기적 태스크 스케줄
+app.conf.beat_schedule = {
+    'cleanup-expired-sessions': {
+        'task': 'myapp.tasks.cleanup_sessions',
+        'schedule': crontab(hour=3, minute=0),  # 매일 3시
+    },
+    'send-daily-report': {
+        'task': 'myapp.tasks.send_daily_report',
+        'schedule': crontab(hour=9, minute=0, day_of_week='mon-fri'),
+    },
+    'update-exchange-rates': {
+        'task': 'myapp.tasks.update_rates',
+        'schedule': 300.0,  # 5분마다
+    },
+    'weekly-backup': {
+        'task': 'myapp.tasks.backup_database',
+        'schedule': crontab(hour=2, minute=0, day_of_week='sunday'),
+    },
+}
+""")
+
+# === 4. 재시도와 에러 처리 ===
+print("=== 4. 재시도와 에러 처리 ===")
+print("""
+from celery import shared_task
+from celery.exceptions import MaxRetriesExceededError
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=60)
+def send_webhook(self, url, data):
+    try:
+        response = requests.post(url, json=data, timeout=10)
+        response.raise_for_status()
+        return {'status': 'sent', 'code': response.status_code}
+    except requests.RequestException as exc:
+        try:
+            self.retry(exc=exc, countdown=60 * (self.request.retries + 1))
+        except MaxRetriesExceededError:
+            logger.error(f'Webhook 전송 실패 (최대 재시도): {url}')
+            return {'status': 'failed', 'error': str(exc)}
+
+@shared_task(bind=True, acks_late=True)  # 완료 후 ACK
+def critical_task(self, data):
+    '''중요한 태스크: worker 중단 시 재실행'''
+    process_critical_data(data)
+""")
+
+# === 5. 체이닝과 그룹 ===
+print("=== 5. 태스크 체이닝 ===")
+print("""
+from celery import chain, group, chord
+
+# 체이닝: A -> B -> C 순차 실행
+result = chain(
+    fetch_data.s(url),
+    process_data.s(),
+    save_results.s()
+).apply_async()
+
+# 그룹: 병렬 실행
+result = group(
+    send_email.s(email) for email in email_list
+).apply_async()
+
+# chord: 그룹 완료 후 콜백
+result = chord(
+    [process_chunk.s(chunk) for chunk in data_chunks],
+    merge_results.s()
+).apply_async()
+""")
+
+# === 6. 설정 ===
+print("=== 6. Celery 설정 ===")
+print("""
+# settings.py
+CELERY_BROKER_URL = 'redis://localhost:6379/0'  # 메시지 브로커
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/1'  # 결과 저장
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = 'Asia/Seoul'
+CELERY_TASK_TRACK_STARTED = True
+CELERY_TASK_TIME_LIMIT = 300  # 5분 제한
+
+# 실행 명령
+# celery -A myproject worker -l info
+# celery -A myproject beat -l info
+# celery -A myproject flower  # 모니터링 UI
+""")
+
+print("=== 핵심 정리 ===")
+print("1. @shared_task + .delay(): 비동기 태스크 실행")
+print("2. beat_schedule + crontab: 주기적 태스크")
+print("3. bind=True + self.retry(): 재시도 처리")
+print("4. chain/group/chord: 태스크 조합")
+print("5. 브로커: Redis(권장) 또는 RabbitMQ")
+print("6. flower: 웹 기반 모니터링")
+```
+
+**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3 · Linux` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text
 $ python3 -I example.py
@@ -544,6 +766,6 @@ CELERY_TASK_TIME_LIMIT = 300  # 5분 제한
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
+| 예제 실행 | 원본 예제를 `Python 3.12.3 · Linux` 에서 2회 돌렸다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

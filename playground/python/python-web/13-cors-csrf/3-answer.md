@@ -327,6 +327,185 @@ print("X-Frame-Options: 클릭재킹 방지")
 print("프로덕션에서 CORS_ALLOW_ALL_ORIGINS는 절대 True 금지!")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# CORS & CSRF - 웹 보안 설정
+
+# === 1. CORS (Cross-Origin Resource Sharing) ===
+# 다른 도메인에서의 요청을 허용/차단하는 메커니즘
+
+# --- Flask CORS ---
+# pip install flask-cors
+from flask import Flask, jsonify, request, make_response
+from flask_cors import CORS
+
+app = Flask(__name__)
+
+# 전체 앱에 CORS 적용
+CORS(app, resources={
+    r'/api/*': {
+        'origins': ['https://frontend.example.com', 'http://localhost:3000'],
+        'methods': ['GET', 'POST', 'PUT', 'DELETE'],
+        'allow_headers': ['Content-Type', 'Authorization'],
+        'expose_headers': ['X-Total-Count'],
+        'supports_credentials': True,   # 쿠키 포함 허용
+        'max_age': 3600,                # preflight 캐시 1시간
+    }
+})
+
+# 특정 라우트만 CORS
+from flask_cors import cross_origin
+
+@app.route('/api/public')
+@cross_origin(origins='*')   # 모든 오리진 허용
+def public_api():
+    return jsonify({'data': 'public'})
+
+# 수동 CORS 헤더 설정
+@app.after_request
+def add_cors_headers(response):
+    origin = request.headers.get('Origin')
+    allowed_origins = ['https://frontend.example.com']
+    if origin in allowed_origins:
+        response.headers['Access-Control-Allow-Origin'] = origin
+        response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE'
+        response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+        response.headers['Access-Control-Allow-Credentials'] = 'true'
+    return response
+
+
+# --- Django CORS ---
+# pip install django-cors-headers
+# settings.py
+INSTALLED_APPS = ['corsheaders', ...]
+MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',  # 최상단에 위치
+    'django.middleware.common.CommonMiddleware',
+    ...
+]
+
+CORS_ALLOWED_ORIGINS = [
+    'https://frontend.example.com',
+    'http://localhost:3000',
+]
+CORS_ALLOW_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']
+CORS_ALLOW_HEADERS = ['content-type', 'authorization', 'x-csrftoken']
+CORS_ALLOW_CREDENTIALS = True
+CORS_PREFLIGHT_MAX_AGE = 3600
+# CORS_ALLOW_ALL_ORIGINS = True  # 개발용: 모든 오리진 허용 (프로덕션 금지!)
+
+
+# === 2. CSRF (Cross-Site Request Forgery) ===
+
+# --- Django CSRF ---
+# Django는 기본으로 CSRF 보호 활성화
+# settings.py
+CSRF_COOKIE_SECURE = True       # HTTPS에서만 CSRF 쿠키 전송
+CSRF_COOKIE_HTTPONLY = False     # JavaScript에서 접근 필요 (AJAX)
+CSRF_COOKIE_SAMESITE = 'Lax'    # SameSite 속성
+CSRF_TRUSTED_ORIGINS = ['https://frontend.example.com']
+
+# 템플릿에서 사용
+# <form method="post">
+#     {% csrf_token %}
+#     ...
+# </form>
+
+# AJAX 요청 시 (JavaScript)
+# const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+# fetch('/api/data', {
+#     method: 'POST',
+#     headers: {'X-CSRFToken': csrftoken},
+#     body: JSON.stringify(data)
+# });
+
+# 특정 뷰에서 CSRF 면제 (API용)
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
+
+@csrf_exempt    # CSRF 검사 비활성화 (JWT 인증 API에서 사용)
+def api_endpoint(request):
+    pass
+
+@ensure_csrf_cookie   # CSRF 쿠키가 항상 설정되도록
+def get_csrf(request):
+    return JsonResponse({'csrfToken': request.META.get('CSRF_COOKIE')})
+
+
+# --- Flask CSRF ---
+# pip install flask-wtf
+from flask_wtf.csrf import CSRFProtect, generate_csrf
+
+csrf = CSRFProtect(app)
+app.config['WTF_CSRF_TIME_LIMIT'] = 3600  # 토큰 유효 시간
+
+# 특정 뷰 CSRF 면제
+@csrf.exempt
+@app.route('/webhook', methods=['POST'])
+def webhook():
+    return 'OK'
+
+# AJAX용 CSRF 토큰 제공
+@app.route('/api/csrf-token')
+def csrf_token():
+    return jsonify({'csrf_token': generate_csrf()})
+
+
+# === 3. 보안 헤더 ===
+
+# Flask 보안 헤더 미들웨어
+@app.after_request
+def set_security_headers(response):
+    # XSS 방지
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'SAMEORIGIN'       # 클릭재킹 방지
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+
+    # Content Security Policy
+    response.headers['Content-Security-Policy'] = (
+        "default-src 'self'; "
+        "script-src 'self' https://cdn.example.com; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: https:; "
+        "font-src 'self' https://fonts.googleapis.com; "
+    )
+
+    # HTTPS 강제 (HSTS)
+    response.headers['Strict-Transport-Security'] = (
+        'max-age=31536000; includeSubDomains'
+    )
+
+    # Referrer 정책
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+
+    # 권한 정책
+    response.headers['Permissions-Policy'] = (
+        'camera=(), microphone=(), geolocation=()'
+    )
+    return response
+
+
+# Django 보안 설정 (settings.py)
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'SAMEORIGIN'
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_HTTPONLY = True
+
+
+print("CORS & CSRF 보안 핵심 정리")
+print("="*50)
+print("CORS: 다른 도메인 요청 허용/차단 (서버 측 헤더)")
+print("CSRF: 위조 요청 방지 (토큰 기반 검증)")
+print("CSP: 허용된 리소스 출처 제한")
+print("HSTS: HTTPS 강제")
+print("X-Frame-Options: 클릭재킹 방지")
+print("프로덕션에서 CORS_ALLOW_ALL_ORIGINS는 절대 True 금지!")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `flask` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

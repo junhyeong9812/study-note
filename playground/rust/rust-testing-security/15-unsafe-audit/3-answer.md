@@ -368,6 +368,218 @@ fn main() {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```rust
+// === unsafe 코드 감사 & 안전한 추상화 패턴 ===
+
+use std::fmt;
+
+// === 1. unsafe가 필요한 상황과 대안 ===
+
+// 예시: 안전한 추상화로 감싼 unsafe
+pub struct FixedBuffer {
+    data: [u8; 256],
+    len: usize,
+}
+
+impl FixedBuffer {
+    pub fn new() -> Self {
+        FixedBuffer {
+            data: [0u8; 256],
+            len: 0,
+        }
+    }
+
+    // 안전한 public API
+    pub fn push(&mut self, byte: u8) -> Result<(), &'static str> {
+        if self.len >= 256 {
+            return Err("버퍼가 가득 찼습니다");
+        }
+        self.data[self.len] = byte;
+        self.len += 1;
+        Ok(())
+    }
+
+    pub fn get(&self, index: usize) -> Option<u8> {
+        if index < self.len {
+            Some(self.data[index])
+        } else {
+            None
+        }
+    }
+
+    // unsafe 사용이 필요한 경우: 성능 최적화
+    // SAFETY: caller는 index < self.len을 보장해야 함
+    pub unsafe fn get_unchecked(&self, index: usize) -> u8 {
+        debug_assert!(index < self.len, "인덱스 범위 초과: {} >= {}", index, self.len);
+        *self.data.get_unchecked(index)
+    }
+
+    pub fn len(&self) -> usize {
+        self.len
+    }
+
+    pub fn as_slice(&self) -> &[u8] {
+        &self.data[..self.len]
+    }
+}
+
+// === 2. unsafe 블록 최소화 + 문서화 ===
+
+/// 안전하지 않은 코드를 최소한으로 격리하는 패턴
+mod raw_utils {
+    /// 바이트 슬라이스를 &str로 변환 (UTF-8 검증 없이)
+    ///
+    /// # Safety
+    /// - `bytes`는 유효한 UTF-8이어야 합니다.
+    pub unsafe fn bytes_to_str_unchecked(bytes: &[u8]) -> &str {
+        std::str::from_utf8_unchecked(bytes)
+    }
+
+    /// 두 슬라이스를 겹치지 않게 복사
+    ///
+    /// # Safety
+    /// - src와 dst는 겹치지 않아야 합니다.
+    /// - 두 포인터 모두 유효해야 합니다.
+    /// - count는 두 슬라이스의 길이를 초과하지 않아야 합니다.
+    pub unsafe fn copy_nonoverlapping(src: &[u8], dst: &mut [u8], count: usize) {
+        debug_assert!(count <= src.len());
+        debug_assert!(count <= dst.len());
+        std::ptr::copy_nonoverlapping(src.as_ptr(), dst.as_mut_ptr(), count);
+    }
+}
+
+// 안전한 래퍼
+fn safe_bytes_to_str(bytes: &[u8]) -> Result<&str, std::str::Utf8Error> {
+    std::str::from_utf8(bytes) // 안전한 버전
+}
+
+// === 3. unsafe 감사 체크리스트 ===
+
+struct UnsafeAudit {
+    file: String,
+    line: u32,
+    reason: String,
+    safety_invariant: String,
+    verified: bool,
+}
+
+impl fmt::Display for UnsafeAudit {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}:{} [{}]\n  이유: {}\n  불변량: {}",
+            self.file, self.line,
+            if self.verified { "검증됨" } else { "미검증" },
+            self.reason, self.safety_invariant)
+    }
+}
+
+// === 4. Send/Sync 안전성 ===
+
+struct SafeWrapper<T> {
+    inner: T,
+}
+
+// 이렇게 하면 안 됨 (unsafe impl은 신중하게):
+// unsafe impl<T> Send for SafeWrapper<T> {}
+// unsafe impl<T> Sync for SafeWrapper<T> {}
+
+// 올바른 방법: T가 Send/Sync면 자동으로 됨
+// 또는 명시적 바운드:
+// unsafe impl<T: Send> Send for SafeWrapper<T> {}
+
+fn main() {
+    // === FixedBuffer 사용 ===
+    println!("=== 안전한 추상화 ===");
+    let mut buf = FixedBuffer::new();
+    for i in 0..10 {
+        buf.push(i).unwrap();
+    }
+
+    // 안전한 접근
+    println!("안전한 get(5): {:?}", buf.get(5));
+    println!("안전한 get(100): {:?}", buf.get(100)); // None
+    println!("슬라이스: {:?}", buf.as_slice());
+
+    // unsafe 접근 (성능 최적화가 정말 필요할 때만)
+    unsafe {
+        // SAFETY: 0..10까지 push했으므로 인덱스 5는 유효
+        let val = buf.get_unchecked(5);
+        println!("unsafe get_unchecked(5): {}", val);
+    }
+
+    // === safe 대안 ===
+    println!("\n=== 안전한 대안 ===");
+    let bytes = b"Hello, Rust!";
+    match safe_bytes_to_str(bytes) {
+        Ok(s) => println!("안전한 변환: {}", s),
+        Err(e) => println!("UTF-8 에러: {}", e),
+    }
+
+    // === unsafe 감사 로그 ===
+    println!("\n=== unsafe 감사 체크리스트 ===");
+    let audits = vec![
+        UnsafeAudit {
+            file: "buffer.rs".to_string(),
+            line: 42,
+            reason: "경계 검사 없는 인덱스 접근 (성능)".to_string(),
+            safety_invariant: "호출자가 index < self.len 보장".to_string(),
+            verified: true,
+        },
+        UnsafeAudit {
+            file: "ffi.rs".to_string(),
+            line: 15,
+            reason: "C 라이브러리 FFI 호출".to_string(),
+            safety_invariant: "포인터가 유효하고 null이 아님".to_string(),
+            verified: true,
+        },
+    ];
+
+    for audit in &audits {
+        println!("{}", audit);
+        println!();
+    }
+
+    // === unsafe 사용 규칙 ===
+    println!("=== unsafe 사용 규칙 ===");
+    println!("1. unsafe는 최소한으로 사용한다");
+    println!("2. unsafe 블록마다 // SAFETY: 주석 필수");
+    println!("3. debug_assert!로 불변량 검증");
+    println!("4. 안전한 public API로 감싸서 노출");
+    println!("5. unsafe impl Send/Sync은 매우 신중하게");
+
+    println!("\n=== Miri: 정의되지 않은 동작 감지 ===");
+    println!("설치: rustup +nightly component add miri");
+    println!("실행: cargo +nightly miri test");
+    println!();
+    println!("Miri가 감지하는 것:");
+    println!("  - 해제된 메모리 접근 (use-after-free)");
+    println!("  - 범위 밖 접근 (out-of-bounds)");
+    println!("  - 유효하지 않은 정렬");
+    println!("  - 데이터 레이스");
+    println!("  - 미초기화 메모리 읽기");
+
+    println!("\n=== unsafe 대안 ===");
+    println!("┌──────────────────────┬──────────────────────┐");
+    println!("│ unsafe가 필요한 경우 │ 안전한 대안           │");
+    println!("├──────────────────────┼──────────────────────┤");
+    println!("│ 경계 검사 제거       │ get() + unwrap       │");
+    println!("│ FFI                  │ bindgen + 안전 래퍼  │");
+    println!("│ 전역 상태            │ OnceCell, LazyLock   │");
+    println!("│ 내부 가변성          │ Cell, RefCell, Mutex │");
+    println!("│ 원시 포인터          │ 참조, Box, Rc, Arc   │");
+    println!("│ transmute            │ From/Into, as 캐스트 │");
+    println!("└──────────────────────┴──────────────────────┘");
+
+    // === cargo audit ===
+    println!("\n=== 의존성 보안 감사 ===");
+    println!("cargo install cargo-audit");
+    println!("cargo audit              -> 알려진 취약점 검사");
+    println!("cargo install cargo-deny");
+    println!("cargo deny check         -> 라이선스 + 보안 검사");
+}
+```
+
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**

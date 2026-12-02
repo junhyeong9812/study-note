@@ -10,4 +10,4 @@
 | 원본 | study-site 항목 데이터 `data/python/libraries.json` 의 12번째 · `click-cli` |
 | 정답 코드 | `python/python-libraries/reference/click-cli.py` |
 | 장 원본 | — |
-| 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
+| 실행 | 원본 예제를 `Python 3.12.3 · Linux` 에서 2회 돌렸다 |

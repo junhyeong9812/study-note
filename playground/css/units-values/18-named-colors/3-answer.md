@@ -172,6 +172,23 @@
 .swatch.dark { color: #1e293b; text-shadow: none; }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```html
+<div class="named-demo">
+  <div class="row">
+    <div class="swatch" style="background: tomato">tomato</div>
+    <div class="swatch" style="background: cornflowerblue">cornflowerblue</div>
+    <div class="swatch" style="background: mediumseagreen">mediumseagreen</div>
+  </div>
+  <div class="row">
+    <div class="swatch" style="background: slateblue">slateblue</div>
+    <div class="swatch" style="background: coral">coral</div>
+    <div class="swatch dark" style="background: papayawhip">papayawhip</div>
+  </div>
+</div>
+```
+
 **실행 결과** — 실행하지 않음 — 브라우저 화면에서 결과를 보는 예제다 — 글로 옮길 출력이 없다.
 
 **풀이 요점**

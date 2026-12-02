@@ -325,7 +325,7 @@ print(tpl.render(names=['kim', 'lee']))
 ### 6. `from jinja2 import Markup` — 원본의 주장 → 왜 의심스러운가
 
 원본은 `Markup` 을 `jinja2` 에서 가져온다.
-그런데 최근 Jinja2(3.1 무렵부터로 알려짐)에서는 `jinja2.Markup` 이 빠지고 `markupsafe` 패키지에서 가져와야 한다(확인 필요).
+그런데 Jinja2 3.1.0 부터 `jinja2.Markup` 이 빠져 `markupsafe` 패키지에서 가져와야 한다(변경 기록 3.1.0 「Markup and escape should be imported from MarkupSafe」 · 3.1.2 에서 `ImportError` 확인).
 그렇다면 원본의 첫 `import` 줄에서 바로 `ImportError` 가 나고 아래 예제가 하나도 돌지 않는다.
 설치된 Jinja2 버전을 확인하고, 안 되면 `from markupsafe import Markup` 으로 가져온다.
 같은 줄의 `PackageLoader` 는 가져오기만 하고 쓰지 않는다.
@@ -360,7 +360,7 @@ print(tpl.render(names=['kim', 'lee']))
 | `{{ }}` · `{% %}` · `{# #}` 문법, `loop.index` 가 1 부터 | Jinja2 의 템플릿 언어 정의(라이브러리 문서) |
 | 딕셔너리에도 `user.name` 점 접근이 된다 | Jinja2 의 값 꺼내기 규칙 — 파이썬 언어가 아니다 |
 | `Template(...)` 의 자동 이스케이프 기본값이 꺼짐 | Jinja2 API 의 기본값 — 버전마다 확인 필요 |
-| `Markup` 을 `jinja2` 에서 가져올 수 있다 | Jinja2 버전에 따라 다르다(최근 버전은 `markupsafe`, 확인 필요) |
+| `Markup` 을 `jinja2` 에서 가져올 수 있다 | Jinja2 3.0 까지만 된다 — 3.1.0 부터는 `markupsafe` 에서 가져온다 |
 | 따옴표가 어떤 엔티티로 바뀌나(`&#34;` 등) | `markupsafe` 의 구현 — 확인 필요 |
 | `f"{value:,.0f}"` 가 천 단위 쉼표를 넣는다 | 파이썬 언어(서식 지정 미니 언어) |
 | `timedelta.seconds` 가 날을 뺀 나머지 초 | 파이썬 표준 라이브러리 `datetime` |

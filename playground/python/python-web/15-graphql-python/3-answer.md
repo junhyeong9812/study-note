@@ -437,6 +437,285 @@ print("Optional[T]: nullable 필드")
 print("Strawberry는 타입 힌트 기반으로 스키마 자동 생성")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# GraphQL with Strawberry - 현대적 Python GraphQL
+# pip install strawberry-graphql[fastapi] uvicorn
+
+import strawberry
+from strawberry.fastapi import GraphQLRouter
+from typing import Optional, List
+from datetime import datetime
+from dataclasses import dataclass
+from enum import Enum
+
+
+# === 1. 타입 정의 ===
+@strawberry.enum
+class PostStatus(Enum):
+    DRAFT = 'draft'
+    PUBLISHED = 'published'
+    ARCHIVED = 'archived'
+
+
+@strawberry.type
+class Author:
+    id: int
+    name: str
+    email: str
+
+    @strawberry.field
+    def post_count(self) -> int:
+        """계산 필드 (리졸버)"""
+        return len([p for p in POSTS_DB if p['author_id'] == self.id])
+
+
+@strawberry.type
+class Post:
+    id: int
+    title: str
+    content: str
+    status: PostStatus
+    created_at: datetime
+    author_id: int
+
+    @strawberry.field
+    def author(self) -> Author:
+        """관계 리졸버"""
+        author_data = next(
+            (a for a in AUTHORS_DB if a['id'] == self.author_id), None
+        )
+        if author_data:
+            return Author(**author_data)
+        return None
+
+    @strawberry.field
+    def summary(self, length: int = 100) -> str:
+        """인자를 받는 필드"""
+        if len(self.content) <= length:
+            return self.content
+        return self.content[:length] + '...'
+
+
+@strawberry.type
+class PostConnection:
+    """페이지네이션용 타입"""
+    items: List[Post]
+    total_count: int
+    has_next_page: bool
+
+
+# 임시 데이터
+AUTHORS_DB = [
+    {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
+    {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'},
+]
+
+POSTS_DB = [
+    {'id': 1, 'title': 'GraphQL 입문', 'content': 'GraphQL은 API 쿼리 언어입니다...',
+     'status': 'published', 'author_id': 1,
+     'created_at': datetime(2024, 1, 15)},
+    {'id': 2, 'title': 'Strawberry 가이드', 'content': 'Strawberry는 Python GraphQL 라이브러리...',
+     'status': 'published', 'author_id': 1,
+     'created_at': datetime(2024, 1, 20)},
+    {'id': 3, 'title': '초안 글', 'content': '작성 중...',
+     'status': 'draft', 'author_id': 2,
+     'created_at': datetime(2024, 1, 25)},
+]
+
+
+def post_from_dict(d):
+    return Post(
+        id=d['id'], title=d['title'], content=d['content'],
+        status=PostStatus(d['status']), author_id=d['author_id'],
+        created_at=d['created_at']
+    )
+
+
+# === 2. Query 정의 ===
+@strawberry.type
+class Query:
+    @strawberry.field
+    def post(self, id: int) -> Optional[Post]:
+        """단일 게시글 조회"""
+        data = next((p for p in POSTS_DB if p['id'] == id), None)
+        return post_from_dict(data) if data else None
+
+    @strawberry.field
+    def posts(
+        self,
+        status: Optional[PostStatus] = None,
+        author_id: Optional[int] = None,
+        offset: int = 0,
+        limit: int = 10,
+    ) -> PostConnection:
+        """게시글 목록 (필터 + 페이지네이션)"""
+        filtered = POSTS_DB
+        if status:
+            filtered = [p for p in filtered if p['status'] == status.value]
+        if author_id:
+            filtered = [p for p in filtered if p['author_id'] == author_id]
+
+        total = len(filtered)
+        items = [post_from_dict(p) for p in filtered[offset:offset + limit]]
+        return PostConnection(
+            items=items,
+            total_count=total,
+            has_next_page=(offset + limit) < total
+        )
+
+    @strawberry.field
+    def authors(self) -> List[Author]:
+        return [Author(**a) for a in AUTHORS_DB]
+
+
+# === 3. Input 타입 & Mutation ===
+@strawberry.input
+class CreatePostInput:
+    title: str
+    content: str
+    author_id: int
+    status: PostStatus = PostStatus.DRAFT
+
+
+@strawberry.input
+class UpdatePostInput:
+    title: Optional[str] = None
+    content: Optional[str] = None
+    status: Optional[PostStatus] = None
+
+
+@strawberry.type
+class MutationResult:
+    success: bool
+    message: str
+
+
+@strawberry.type
+class PostMutationResult:
+    success: bool
+    message: str
+    post: Optional[Post] = None
+
+
+@strawberry.type
+class Mutation:
+    @strawberry.mutation
+    def create_post(self, input: CreatePostInput) -> PostMutationResult:
+        new_id = max(p['id'] for p in POSTS_DB) + 1 if POSTS_DB else 1
+        new_post = {
+            'id': new_id,
+            'title': input.title,
+            'content': input.content,
+            'status': input.status.value,
+            'author_id': input.author_id,
+            'created_at': datetime.now(),
+        }
+        POSTS_DB.append(new_post)
+        return PostMutationResult(
+            success=True,
+            message='게시글이 생성되었습니다.',
+            post=post_from_dict(new_post)
+        )
+
+    @strawberry.mutation
+    def update_post(
+        self, id: int, input: UpdatePostInput
+    ) -> PostMutationResult:
+        post_data = next((p for p in POSTS_DB if p['id'] == id), None)
+        if not post_data:
+            return PostMutationResult(
+                success=False, message='게시글을 찾을 수 없습니다.'
+            )
+        if input.title is not None:
+            post_data['title'] = input.title
+        if input.content is not None:
+            post_data['content'] = input.content
+        if input.status is not None:
+            post_data['status'] = input.status.value
+        return PostMutationResult(
+            success=True,
+            message='게시글이 수정되었습니다.',
+            post=post_from_dict(post_data)
+        )
+
+    @strawberry.mutation
+    def delete_post(self, id: int) -> MutationResult:
+        global POSTS_DB
+        before = len(POSTS_DB)
+        POSTS_DB = [p for p in POSTS_DB if p['id'] != id]
+        if len(POSTS_DB) < before:
+            return MutationResult(success=True, message='삭제 완료')
+        return MutationResult(success=False, message='게시글을 찾을 수 없습니다.')
+
+
+# === 4. 스키마 생성 & FastAPI 통합 ===
+schema = strawberry.Schema(query=Query, mutation=Mutation)
+
+# FastAPI 통합
+from fastapi import FastAPI
+fastapi_app = FastAPI()
+graphql_app = GraphQLRouter(schema)
+fastapi_app.include_router(graphql_app, prefix='/graphql')
+
+# uvicorn main:fastapi_app --reload
+# GraphQL Playground: http://localhost:8000/graphql
+
+
+# === 5. 쿼리 예시 ===
+queries = """
+# 게시글 조회
+query {
+  post(id: 1) {
+    title
+    content
+    summary(length: 50)
+    author {
+      name
+      postCount
+    }
+  }
+}
+
+# 목록 (필터 + 페이지네이션)
+query {
+  posts(status: PUBLISHED, limit: 5) {
+    items { id, title, status }
+    totalCount
+    hasNextPage
+  }
+}
+
+# 생성
+mutation {
+  createPost(input: {
+    title: "새 글"
+    content: "내용입니다."
+    authorId: 1
+  }) {
+    success
+    message
+    post { id, title }
+  }
+}
+"""
+
+# 프로그래밍 방식 실행
+result = schema.execute_sync('{ post(id: 1) { title, status } }')
+print(f"\nGraphQL 실행 결과: {result.data}")
+
+print("\nGraphQL Python 핵심 정리")
+print("="*50)
+print("@strawberry.type: GraphQL 타입 정의")
+print("@strawberry.field: 리졸버 함수")
+print("@strawberry.input: 입력 타입 (Mutation용)")
+print("@strawberry.mutation: 데이터 변경 작업")
+print("Query: 읽기 / Mutation: 쓰기")
+print("Optional[T]: nullable 필드")
+print("Strawberry는 타입 힌트 기반으로 스키마 자동 생성")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `strawberry` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

@@ -349,6 +349,177 @@ public class TemplateEngineDemo {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```java
+// === Template Engine: 간단한 템플릿 엔진 직접 구현 ===
+
+import java.util.*;
+import java.util.regex.*;
+import java.util.function.Function;
+
+// 간단한 Mustache 스타일 템플릿 엔진
+class SimpleTemplateEngine {
+    private static final Pattern VAR_PATTERN = Pattern.compile("\\{\\{\\s*(\\w+(?:\\.\\w+)*)\\s*\\}\\}");
+    private static final Pattern SECTION_PATTERN = Pattern.compile(
+        "\\{\\{#(\\w+)\\}\\}(.*?)\\{\\{/(\\w+)\\}\\}", Pattern.DOTALL);
+    private static final Pattern INVERTED_PATTERN = Pattern.compile(
+        "\\{\\{\\^(\\w+)\\}\\}(.*?)\\{\\{/(\\w+)\\}\\}", Pattern.DOTALL);
+
+    @SuppressWarnings("unchecked")
+    public String render(String template, Map<String, Object> context) {
+        String result = template;
+
+        // 1. 반복 섹션 처리: {{#items}}...{{/items}}
+        Matcher sectionMatcher = SECTION_PATTERN.matcher(result);
+        StringBuffer sb = new StringBuffer();
+        while (sectionMatcher.find()) {
+            String key = sectionMatcher.group(1);
+            String inner = sectionMatcher.group(2);
+            Object value = context.get(key);
+
+            StringBuilder replacement = new StringBuilder();
+            if (value instanceof List<?> list) {
+                for (Object item : list) {
+                    if (item instanceof Map) {
+                        replacement.append(render(inner, (Map<String, Object>) item));
+                    } else {
+                        Map<String, Object> itemCtx = new HashMap<>(context);
+                        itemCtx.put(".", item);
+                        replacement.append(render(inner, itemCtx));
+                    }
+                }
+            } else if (value instanceof Boolean bool && bool) {
+                replacement.append(render(inner, context));
+            }
+            sectionMatcher.appendReplacement(sb, Matcher.quoteReplacement(replacement.toString()));
+        }
+        sectionMatcher.appendTail(sb);
+        result = sb.toString();
+
+        // 2. 반전 섹션: {{^empty}}...{{/empty}} (값이 없거나 false일 때)
+        Matcher invertedMatcher = INVERTED_PATTERN.matcher(result);
+        sb = new StringBuffer();
+        while (invertedMatcher.find()) {
+            String key = invertedMatcher.group(1);
+            String inner = invertedMatcher.group(2);
+            Object value = context.get(key);
+
+            String replacement = "";
+            if (value == null || (value instanceof Boolean bool && !bool)
+                || (value instanceof List<?> list && list.isEmpty())) {
+                replacement = render(inner, context);
+            }
+            invertedMatcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
+        }
+        invertedMatcher.appendTail(sb);
+        result = sb.toString();
+
+        // 3. 변수 치환: {{name}}, {{user.name}}
+        Matcher varMatcher = VAR_PATTERN.matcher(result);
+        sb = new StringBuffer();
+        while (varMatcher.find()) {
+            String key = varMatcher.group(1);
+            Object value = resolveValue(key, context);
+            varMatcher.appendReplacement(sb, Matcher.quoteReplacement(
+                value != null ? value.toString() : ""));
+        }
+        varMatcher.appendTail(sb);
+        return sb.toString();
+    }
+
+    @SuppressWarnings("unchecked")
+    private Object resolveValue(String key, Map<String, Object> context) {
+        if (".".equals(key)) return context.get(".");
+
+        String[] parts = key.split("\\.");
+        Object current = context;
+        for (String part : parts) {
+            if (current instanceof Map<?, ?> map) {
+                current = map.get(part);
+            } else {
+                return null;
+            }
+        }
+        return current;
+    }
+}
+
+public class TemplateEngineDemo {
+    public static void main(String[] args) {
+        SimpleTemplateEngine engine = new SimpleTemplateEngine();
+
+        // 1. 기본 변수 치환
+        System.out.println("=== 기본 템플릿 ===");
+        String greeting = engine.render(
+            "안녕하세요, {{name}}님! {{company}}에 오신 것을 환영합니다.",
+            Map.of("name", "홍길동", "company", "테크컴퍼니")
+        );
+        System.out.println(greeting);
+
+        // 2. 이메일 템플릿 (반복 + 조건)
+        System.out.println("\n=== 이메일 템플릿 ===");
+        String emailTemplate = """
+            주문 확인 메일
+            ==============
+            고객명: {{customerName}}
+            주문번호: {{orderId}}
+            
+            주문 상품:
+            {{#items}}  - {{productName}} x {{quantity}}개 ({{price}}원)
+            {{/items}}
+            {{#hasDiscount}}할인 적용: {{discountRate}}%
+            {{/hasDiscount}}{{^hasDiscount}}할인 없음
+            {{/hasDiscount}}
+            총 금액: {{totalAmount}}원
+            감사합니다!
+            """;
+
+        List<Map<String, Object>> items = List.of(
+            Map.of("productName", "노트북", "quantity", 1, "price", "1500000"),
+            Map.of("productName", "마우스", "quantity", 2, "price", "35000"),
+            Map.of("productName", "키보드", "quantity", 1, "price", "89000")
+        );
+
+        Map<String, Object> emailCtx = new HashMap<>();
+        emailCtx.put("customerName", "김영희");
+        emailCtx.put("orderId", "ORD-2024-0042");
+        emailCtx.put("items", items);
+        emailCtx.put("hasDiscount", true);
+        emailCtx.put("discountRate", "10");
+        emailCtx.put("totalAmount", "1,479,000");
+
+        System.out.println(engine.render(emailTemplate, emailCtx));
+
+        // 3. HTML 템플릿
+        System.out.println("=== HTML 템플릿 ===");
+        String htmlTemplate = """
+            <div class="card">
+              <h2>{{title}}</h2>
+              <p>{{description}}</p>
+              <ul>
+            {{#tags}}    <li>{{.}}</li>
+            {{/tags}}  </ul>
+            {{^tags}}    <p>태그 없음</p>
+            {{/tags}}</div>
+            """;
+
+        Map<String, Object> cardCtx = new HashMap<>();
+        cardCtx.put("title", "Spring Boot 3.0");
+        cardCtx.put("description", "최신 스프링 부트 가이드");
+        cardCtx.put("tags", List.of("Java", "Spring", "Backend"));
+        System.out.println(engine.render(htmlTemplate, cardCtx));
+
+        // 태그 없는 경우
+        Map<String, Object> noTagCtx = new HashMap<>();
+        noTagCtx.put("title", "빈 카드");
+        noTagCtx.put("description", "태그가 없는 카드");
+        noTagCtx.put("tags", List.of());
+        System.out.println(engine.render(htmlTemplate, noTagCtx));
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Java 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(JDK 로 돌려 확인한다).
 
 **풀이 요점**

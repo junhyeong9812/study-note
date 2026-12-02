@@ -287,6 +287,152 @@ if __name__ == '__main__':
     print("예: [1000, -500, 42] → [0, -1] (최소 반례)")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+import pytest
+from hypothesis import given, settings, assume, example, HealthCheck
+from hypothesis import strategies as st
+
+# === 기본 property 테스트 ===
+# 설치: pip install hypothesis
+
+# 테스트 대상 함수
+def add(a, b):
+    return a + b
+
+def reverse_string(s):
+    return s[::-1]
+
+def sort_list(lst):
+    return sorted(lst)
+
+def encode_decode(text):
+    encoded = text.encode('utf-8')
+    return encoded.decode('utf-8')
+
+# === Property 1: 덧셈의 교환법칙 ===
+@given(a=st.integers(), b=st.integers())
+def test_addition_commutative(a, b):
+    """a + b == b + a (교환법칙)"""
+    assert add(a, b) == add(b, a)
+
+# === Property 2: 문자열 두 번 뒤집으면 원래대로 ===
+@given(s=st.text())
+def test_reverse_twice_is_identity(s):
+    """reverse(reverse(s)) == s"""
+    assert reverse_string(reverse_string(s)) == s
+
+# === Property 3: 정렬된 리스트의 속성 ===
+@given(lst=st.lists(st.integers()))
+def test_sort_properties(lst):
+    sorted_lst = sort_list(lst)
+
+    # 속성 1: 길이가 같다
+    assert len(sorted_lst) == len(lst)
+
+    # 속성 2: 원소가 같다 (순서만 다름)
+    assert sorted(sorted_lst) == sorted(lst)
+
+    # 속성 3: 오름차순이다
+    for i in range(len(sorted_lst) - 1):
+        assert sorted_lst[i] <= sorted_lst[i + 1]
+
+# === Property 4: 인코딩/디코딩 왕복 ===
+@given(text=st.text())
+def test_encode_decode_roundtrip(text):
+    """인코딩 후 디코딩하면 원래 문자열"""
+    assert encode_decode(text) == text
+
+# === Strategies (데이터 생성 전략) ===
+@given(
+    name=st.text(min_size=1, max_size=50, alphabet=st.characters(whitelist_categories=('L',))),
+    age=st.integers(min_value=0, max_value=150),
+    email=st.emails(),
+)
+def test_user_creation(name, age, email):
+    """다양한 strategy 조합"""
+    user = {"name": name, "age": age, "email": email}
+    assert len(user["name"]) >= 1
+    assert 0 <= user["age"] <= 150
+    assert "@" in user["email"]
+
+# === assume: 전제조건 ===
+@given(a=st.integers(), b=st.integers())
+def test_division_properties(a, b):
+    assume(b != 0)  # b가 0이면 이 테스트 스킵
+    result = a / b
+    # 나눗셈의 속성: a / b * b ≈ a
+    assert abs(result * b - a) < 1e-10
+
+# === example: 특정 입력 추가 ===
+@given(n=st.integers(min_value=0))
+@example(0)  # 반드시 이 입력도 테스트
+@example(1)
+@example(2**31 - 1)  # int32 최대값
+def test_fibonacci(n):
+    assume(n <= 30)  # 시간 제한
+
+    def fib(n):
+        if n <= 1: return n
+        a, b = 0, 1
+        for _ in range(n - 1):
+            a, b = b, a + b
+        return b
+
+    result = fib(n)
+    assert result >= 0  # 항상 양수
+    if n >= 2:
+        assert result == fib(n-1) + fib(n-2)  # 정의에 의한 속성
+
+# === 복합 strategy ===
+@given(data=st.fixed_dictionaries({
+    'items': st.lists(st.fixed_dictionaries({
+        'name': st.text(min_size=1),
+        'price': st.integers(min_value=100, max_value=1000000),
+        'quantity': st.integers(min_value=1, max_value=100),
+    }), min_size=1, max_size=10),
+}))
+def test_order_total(data):
+    """주문 합계의 속성 테스트"""
+    total = sum(item['price'] * item['quantity'] for item in data['items'])
+    assert total > 0
+    assert total >= min(item['price'] for item in data['items'])
+
+# === 실행 설정 ===
+@settings(max_examples=200, deadline=None)
+@given(lst=st.lists(st.integers(), min_size=1))
+def test_with_settings(lst):
+    """설정 커스터마이징"""
+    assert max(lst) >= min(lst)
+
+if __name__ == '__main__':
+    print("=== Property 테스트 vs 예시 테스트 ===")
+    print("예시 테스트: assert add(2, 3) == 5  # 특정 값")
+    print("속성 테스트: assert add(a, b) == add(b, a)  # 모든 값에 대한 속성")
+    print()
+    print("=== 주요 Strategies ===")
+    strategies = {
+        "st.integers()": "정수 (범위 지정 가능)",
+        "st.floats()": "실수 (NaN, Inf 포함)",
+        "st.text()": "유니코드 문자열",
+        "st.binary()": "바이트열",
+        "st.booleans()": "True/False",
+        "st.lists(st.integers())": "정수 리스트",
+        "st.dictionaries(st.text(), st.integers())": "딕셔너리",
+        "st.emails()": "이메일 주소",
+        "st.datetimes()": "datetime 객체",
+        "st.one_of(st.integers(), st.text())": "여러 타입 중 하나",
+    }
+    for s, desc in strategies.items():
+        print(f"  {s:45s}: {desc}")
+    print()
+    print("=== Shrinking ===")
+    print("hypothesis가 실패 입력을 발견하면,")
+    print("가능한 가장 작은 반례로 자동 축소한다.")
+    print("예: [1000, -500, 42] → [0, -1] (최소 반례)")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `pytest` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

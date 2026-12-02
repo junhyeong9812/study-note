@@ -412,7 +412,193 @@ print("6. 진단: 잔차 분석 (정규성, 자기상관 없음)")
 print("7. 예측: forecast()로 미래 값 예측")
 ```
 
-**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# 시계열 분석 기본
+import random
+import math
+from collections import deque
+
+random.seed(42)
+
+print("=== 시계열 데이터 생성 ===")
+# 트렌드 + 계절성 + 노이즈
+def generate_time_series(n=120):
+    """월별 데이터 생성 (10년치)"""
+    data = []
+    for t in range(n):
+        trend = 100 + 0.5 * t            # 상승 트렌드
+        seasonal = 20 * math.sin(2 * math.pi * t / 12)  # 12개월 주기
+        noise = random.gauss(0, 5)        # 노이즈
+        data.append(round(trend + seasonal + noise, 2))
+    return data
+
+data = generate_time_series(120)
+print(f"데이터 수: {len(data)}")
+print(f"처음 12개 (1년): {data[:12]}")
+print(f"최솟값: {min(data):.2f}, 최댓값: {max(data):.2f}")
+
+print()
+print("=== 이동 평균 (Moving Average) ===")
+def moving_average(data, window):
+    """단순 이동 평균"""
+    result = []
+    for i in range(len(data) - window + 1):
+        avg = sum(data[i:i+window]) / window
+        result.append(round(avg, 2))
+    return result
+
+def exponential_moving_average(data, alpha=0.3):
+    """지수 이동 평균: 최근 값에 더 큰 가중치"""
+    result = [data[0]]
+    for i in range(1, len(data)):
+        ema = alpha * data[i] + (1 - alpha) * result[-1]
+        result.append(round(ema, 2))
+    return result
+
+ma_3 = moving_average(data, 3)
+ma_12 = moving_average(data, 12)
+ema = exponential_moving_average(data, alpha=0.3)
+
+print(f"원본 (처음 5): {data[:5]}")
+print(f"MA(3): {ma_3[:5]}")
+print(f"MA(12): {ma_12[:5]}")
+print(f"EMA(α=0.3): {ema[:5]}")
+print("MA 창이 클수록 더 부드러움 (노이즈 제거)")
+print("EMA는 최근 데이터에 더 반응 (α↑ → 더 민감)")
+
+print()
+print("=== 시계열 분해 (Decomposition) ===")
+def decompose_additive(data, period=12):
+    """가법 분해: Y = Trend + Seasonal + Residual"""
+    n = len(data)
+
+    # 1. 트렌드 (이동 평균)
+    trend = [None] * n
+    half = period // 2
+    for i in range(half, n - half):
+        trend[i] = sum(data[i-half:i+half]) / period
+
+    # 2. 계절성 제거된 데이터
+    detrended = [None] * n
+    for i in range(n):
+        if trend[i] is not None:
+            detrended[i] = data[i] - trend[i]
+
+    # 3. 계절성 패턴 (주기별 평균)
+    seasonal_avg = []
+    for m in range(period):
+        values = [detrended[i] for i in range(m, n, period)
+                  if detrended[i] is not None]
+        seasonal_avg.append(sum(values) / len(values) if values else 0)
+
+    seasonal = [round(seasonal_avg[i % period], 2) for i in range(n)]
+
+    # 4. 잔차
+    residual = [None] * n
+    for i in range(n):
+        if trend[i] is not None:
+            residual[i] = round(data[i] - trend[i] - seasonal[i], 2)
+
+    return trend, seasonal, residual
+
+trend, seasonal, residual = decompose_additive(data, period=12)
+
+print("분해 결과 (월 7~18):")
+print(f"{'월':>4} {'원본':>8} {'트렌드':>8} {'계절성':>8} {'잔차':>8}")
+for i in range(6, 18):
+    t = f"{trend[i]:.2f}" if trend[i] else "N/A"
+    r = f"{residual[i]:.2f}" if residual[i] else "N/A"
+    print(f"{i+1:>4} {data[i]:>8.2f} {t:>8} {seasonal[i]:>8.2f} {r:>8}")
+
+print(f"\n계절성 패턴 (12개월): {seasonal[:12]}")
+print("양수 = 평균 이상, 음수 = 평균 이하")
+
+print()
+print("=== 자기상관 (Autocorrelation) ===")
+def autocorrelation(data, lag):
+    """lag 시점의 자기상관계수"""
+    n = len(data)
+    mean = sum(data) / n
+    var = sum((x - mean) ** 2 for x in data) / n
+    if var == 0:
+        return 0
+    cov = sum((data[i] - mean) * (data[i + lag] - mean)
+              for i in range(n - lag)) / n
+    return round(cov / var, 4)
+
+print("자기상관 (ACF):")
+for lag in [1, 2, 3, 6, 12, 24]:
+    acf = autocorrelation(data, lag)
+    bar = '█' * int(abs(acf) * 30)
+    sign = '+' if acf >= 0 else '-'
+    print(f"  lag={lag:>2}: {acf:>7.4f} {sign}{bar}")
+print("lag=12에서 높은 상관 → 12개월 주기 계절성 확인")
+
+print()
+print("=== ARIMA 개념 ===")
+print("""
+# ARIMA(p, d, q) - AutoRegressive Integrated Moving Average
+# pip install statsmodels
+
+# p: AR (자기회귀) 차수 - 과거 p개 시점의 값에 의존
+# d: I (차분) 횟수 - 비정상 → 정상 시계열 변환
+# q: MA (이동평균) 차수 - 과거 q개 오차에 의존
+
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.stattools import adfuller
+import pandas as pd
+import numpy as np
+
+# 1. 정상성 검정 (ADF Test)
+result = adfuller(data)
+print(f"ADF 통계량: {result[0]:.4f}")
+print(f"p-값: {result[1]:.4f}")
+print(f"정상성: {'정상' if result[1] < 0.05 else '비정상 (차분 필요)'}")
+
+# 2. ARIMA 모델 피팅
+model = ARIMA(data, order=(1, 1, 1))  # ARIMA(1,1,1)
+fitted = model.fit()
+print(fitted.summary())
+
+# 3. 예측
+forecast = fitted.forecast(steps=12)  # 12개월 예측
+print(f"예측값: {forecast}")
+
+# 4. SARIMA (계절성 포함)
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+model = SARIMAX(
+    data,
+    order=(1, 1, 1),              # ARIMA
+    seasonal_order=(1, 1, 1, 12)  # 계절성 (P,D,Q,s)
+)
+fitted = model.fit(disp=False)
+forecast = fitted.forecast(steps=12)
+
+# 5. auto_arima로 자동 파라미터 선택
+# pip install pmdarima
+from pmdarima import auto_arima
+best_model = auto_arima(
+    data, seasonal=True, m=12,
+    suppress_warnings=True
+)
+print(f"최적 모델: {best_model.order}, 계절: {best_model.seasonal_order}")
+""")
+
+print()
+print("=== 시계열 분석 워크플로우 ===")
+print("1. 시각화: 트렌드, 계절성, 이상치 확인")
+print("2. 정상성 검정: ADF test (p<0.05면 정상)")
+print("3. 차분: 비정상이면 d=1 차분 적용")
+print("4. ACF/PACF: p, q 파라미터 결정")
+print("5. 모델 피팅: ARIMA 또는 SARIMA")
+print("6. 진단: 잔차 분석 (정규성, 자기상관 없음)")
+print("7. 예측: forecast()로 미래 값 예측")
+```
+
+**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3 · Linux` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text
 $ python3 -I example.py
@@ -531,6 +717,6 @@ print(f"최적 모델: {best_model.order}, 계절: {best_model.seasonal_order}")
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
+| 예제 실행 | 원본 예제를 `Python 3.12.3 · Linux` 에서 2회 돌렸다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

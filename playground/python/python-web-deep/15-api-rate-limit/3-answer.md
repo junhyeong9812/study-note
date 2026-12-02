@@ -468,7 +468,260 @@ print("다단계:      초/분/시간 단위 중첩 적용")
 print("키:          IP, 사용자 ID, API 키 등으로 식별")
 ```
 
-**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+"""Rate Limiting: 토큰 버킷, 슬라이딩 윈도우, 429 응답"""
+import time
+from typing import Dict, Tuple
+from collections import defaultdict
+from functools import wraps
+
+# === 1. 토큰 버킷 알고리즘 ===
+print("=== 1. 토큰 버킷 ===")
+
+class TokenBucket:
+    """토큰 버킷: 일정 속도로 토큰 충전, 요청 시 토큰 소비.
+    버스트 트래픽 허용."""
+
+    def __init__(self, rate: float, capacity: int):
+        """
+        rate: 초당 토큰 충전 수
+        capacity: 버킷 최대 용량 (최대 버스트)
+        """
+        self.rate = rate
+        self.capacity = capacity
+        self.tokens = capacity  # 시작 시 가득 참
+        self.last_refill = time.time()
+
+    def _refill(self):
+        """경과 시간에 따라 토큰 충전"""
+        now = time.time()
+        elapsed = now - self.last_refill
+        new_tokens = elapsed * self.rate
+        self.tokens = min(self.capacity, self.tokens + new_tokens)
+        self.last_refill = now
+
+    def consume(self, tokens: int = 1) -> Tuple[bool, dict]:
+        """토큰 소비 시도. (허용여부, 정보) 반환."""
+        self._refill()
+
+        if self.tokens >= tokens:
+            self.tokens -= tokens
+            return True, {
+                'remaining': int(self.tokens),
+                'limit': self.capacity,
+                'reset': int(self.last_refill + (self.capacity - self.tokens) / self.rate)
+            }
+        else:
+            retry_after = (tokens - self.tokens) / self.rate
+            return False, {
+                'remaining': 0,
+                'limit': self.capacity,
+                'retry_after': round(retry_after, 1)
+            }
+
+# 데모
+bucket = TokenBucket(rate=2.0, capacity=5)  # 초당 2개, 최대 5개 버스트
+
+print(f"설정: rate=2/s, capacity=5")
+for i in range(8):
+    allowed, info = bucket.consume()
+    status = "허용" if allowed else "거부"
+    print(f"  요청 {i+1}: {status} (남은 토큰: {info['remaining']})")
+    if not allowed:
+        print(f"         retry_after: {info['retry_after']}s")
+
+# 잠시 대기 후 토큰 충전
+time.sleep(1)
+allowed, info = bucket.consume()
+print(f"  1초 후: {'허용' if allowed else '거부'} (남은: {info['remaining']})")
+
+# === 2. 슬라이딩 윈도우 알고리즘 ===
+print("\n=== 2. 슬라이딩 윈도우 ===")
+
+class SlidingWindowCounter:
+    """슬라이딩 윈도우 카운터: 고정 윈도우의 경계 문제 해결."""
+
+    def __init__(self, limit: int, window_seconds: int):
+        self.limit = limit
+        self.window = window_seconds
+        self.counters: Dict[str, list] = defaultdict(list)  # key -> [timestamps]
+
+    def is_allowed(self, key: str) -> Tuple[bool, dict]:
+        """요청 허용 여부 확인"""
+        now = time.time()
+        window_start = now - self.window
+
+        # 윈도우 밖의 타임스탬프 제거
+        self.counters[key] = [
+            ts for ts in self.counters[key] if ts > window_start
+        ]
+
+        current_count = len(self.counters[key])
+
+        if current_count < self.limit:
+            self.counters[key].append(now)
+            return True, {
+                'remaining': self.limit - current_count - 1,
+                'limit': self.limit,
+                'window': self.window,
+                'reset': int(window_start + self.window)
+            }
+        else:
+            oldest = self.counters[key][0]
+            retry_after = oldest + self.window - now
+            return False, {
+                'remaining': 0,
+                'limit': self.limit,
+                'retry_after': round(retry_after, 1)
+            }
+
+# 데모
+limiter = SlidingWindowCounter(limit=5, window_seconds=10)
+
+print(f"설정: 10초당 5회")
+for i in range(7):
+    allowed, info = limiter.is_allowed('user:1')
+    status = "허용" if allowed else "거부"
+    print(f"  요청 {i+1}: {status} (남은: {info['remaining']})")
+    if not allowed:
+        print(f"         retry_after: {info['retry_after']}s")
+
+# === 3. Rate Limit 데코레이터 ===
+print("\n=== 3. Rate Limit 데코레이터 ===")
+
+# 전역 limiter
+rate_limiters: Dict[str, SlidingWindowCounter] = {}
+
+def rate_limit(limit: int = 60, window: int = 60, key_func=None):
+    """Rate Limit 데코레이터
+    limit: 윈도우 당 최대 요청 수
+    window: 윈도우 크기 (초)
+    key_func: 요청에서 키 추출 함수
+    """
+    limiter = SlidingWindowCounter(limit=limit, window_seconds=window)
+
+    def decorator(func):
+        @wraps(func)
+        def wrapper(request, *args, **kwargs):
+            # 키 결정 (IP, 사용자 ID 등)
+            if key_func:
+                key = key_func(request)
+            else:
+                key = request.get('ip', 'anonymous')
+
+            allowed, info = limiter.is_allowed(key)
+
+            if not allowed:
+                return {
+                    'status': 429,
+                    'error': 'Too Many Requests',
+                    'retry_after': info['retry_after'],
+                    'headers': {
+                        'X-RateLimit-Limit': str(info['limit']),
+                        'X-RateLimit-Remaining': '0',
+                        'Retry-After': str(int(info['retry_after'])),
+                    }
+                }
+
+            result = func(request, *args, **kwargs)
+            # 응답에 Rate Limit 헤더 추가
+            if isinstance(result, dict):
+                result.setdefault('headers', {})
+                result['headers']['X-RateLimit-Limit'] = str(info['limit'])
+                result['headers']['X-RateLimit-Remaining'] = str(info['remaining'])
+            return result
+
+        return wrapper
+    return decorator
+
+@rate_limit(limit=3, window=10)
+def api_endpoint(request):
+    return {'status': 200, 'data': 'Success!'}
+
+print("데코레이터 테스트 (3회/10초):")
+for i in range(5):
+    result = api_endpoint({'ip': '192.168.1.1'})
+    status = result.get('status', 200)
+    remaining = result.get('headers', {}).get('X-RateLimit-Remaining', '?')
+    print(f"  요청 {i+1}: status={status}, remaining={remaining}")
+
+# === 4. 다단계 Rate Limiting ===
+print("\n=== 4. 다단계 Rate Limiting ===")
+
+class MultiTierRateLimiter:
+    """여러 레벨의 Rate Limit 적용"""
+    def __init__(self):
+        self.tiers = [
+            SlidingWindowCounter(limit=10, window_seconds=1),    # 초당 10
+            SlidingWindowCounter(limit=100, window_seconds=60),  # 분당 100
+            SlidingWindowCounter(limit=1000, window_seconds=3600), # 시간당 1000
+        ]
+        self.tier_names = ['초당', '분당', '시간당']
+
+    def check(self, key: str) -> Tuple[bool, str]:
+        for tier, name in zip(self.tiers, self.tier_names):
+            allowed, info = tier.is_allowed(key)
+            if not allowed:
+                return False, f"{name} 제한 초과"
+        return True, "허용"
+
+multi = MultiTierRateLimiter()
+for i in range(12):
+    allowed, msg = multi.check('user:1')
+    if not allowed:
+        print(f"  요청 {i+1}: 거부 - {msg}")
+        break
+    else:
+        print(f"  요청 {i+1}: 허용")
+
+# === 5. 실무 패턴 ===
+print("\n=== 5. 실무 구현 패턴 ===")
+print("""
+# Flask + flask-limiter
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+
+limiter = Limiter(
+    app=app,
+    key_func=get_remote_address,
+    default_limits=['200 per day', '50 per hour']
+)
+
+@app.route('/api/search')
+@limiter.limit('10 per minute')  # 추가 제한
+def search():
+    return jsonify(results=[])
+
+@app.route('/api/upload')
+@limiter.limit('5 per minute', key_func=lambda: current_user.id)
+def upload():
+    return jsonify(status='ok')
+
+# Django REST Framework
+REST_FRAMEWORK = {
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '100/day',
+        'user': '1000/day',
+    }
+}
+""")
+
+print("=== 핵심 정리 ===")
+print("토큰 버킷:   버스트 허용, 일정 속도 충전")
+print("슬라이딩 윈도우: 정확한 윈도우, 경계 문제 없음")
+print("429 응답:    Too Many Requests + Retry-After 헤더")
+print("X-RateLimit: Limit, Remaining, Reset 헤더")
+print("다단계:      초/분/시간 단위 중첩 적용")
+print("키:          IP, 사용자 ID, API 키 등으로 식별")
+```
+
+**실행 결과** — 원본 예제(`component`)를 실제로 돌린 출력이다. 환경 `Python 3.12.3 · Linux` · 2026-11-28 · exit 0 · 두 번 돌려 출력이 같았다.
 
 ````text
 $ python3 -I example.py
@@ -575,6 +828,6 @@ X-RateLimit: Limit, Remaining, Reset 헤더
 
 | 무엇을 | 결과 |
 |---|---|
-| 예제 실행 | 원본 예제를 `Python 3.12.3` 에서 2회 돌렸다 |
+| 예제 실행 | 원본 예제를 `Python 3.12.3 · Linux` 에서 2회 돌렸다 |
 | 퀴즈 · 정리 · 실습의 서술 | `claude-opus-5-5` 가 원본 재료에서 쓴 것 — **사람 검수 전** |
 | 다시 볼 것 | 언어 · 라이브러리 버전이 바뀌면 「예제 실행」 |

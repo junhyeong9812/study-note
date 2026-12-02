@@ -367,6 +367,195 @@ print("get_object_or_404: 없으면 자동 404 응답")
 print("redirect(): URL이름 또는 경로로 리다이렉트")
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```python
+# Django Views - FBV, CBV, Generic Views
+
+# === 1. FBV (함수 기반 뷰) ===
+from django.shortcuts import render, get_object_or_404, redirect
+from django.http import HttpResponse, JsonResponse, Http404
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_http_methods
+from django.core.paginator import Paginator
+
+
+def post_list(request):
+    """게시글 목록 - 기본 FBV"""
+    posts = Post.objects.filter(status='PB').select_related('author', 'category')
+
+    # 페이지네이션
+    paginator = Paginator(posts, 10)  # 페이지당 10개
+    page_number = request.GET.get('page', 1)
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'blog/post_list.html', {
+        'page_obj': page_obj,
+        'total_count': paginator.count,
+    })
+
+
+def post_detail(request, pk):
+    """게시글 상세 - get_object_or_404 사용"""
+    post = get_object_or_404(Post, pk=pk, status='PB')
+    post.view_count += 1
+    post.save(update_fields=['view_count'])
+    return render(request, 'blog/post_detail.html', {'post': post})
+
+
+@login_required                          # 로그인 필수 데코레이터
+@require_http_methods(['GET', 'POST'])   # 허용 메서드 제한
+def post_create(request):
+    """게시글 작성 - POST 처리"""
+    if request.method == 'POST':
+        form = PostForm(request.POST)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.author = request.user.author_profile
+            post.save()
+            form.save_m2m()  # ManyToMany 저장
+            return redirect('post-detail', pk=post.pk)  # 리다이렉트
+    else:
+        form = PostForm()
+    return render(request, 'blog/post_form.html', {'form': form})
+
+
+def api_posts(request):
+    """JSON 응답 뷰"""
+    posts = Post.objects.filter(status='PB').values('id', 'title', 'created_at')
+    return JsonResponse(list(posts), safe=False)
+
+
+# === 2. CBV (클래스 기반 뷰) ===
+from django.views import View
+from django.views.generic import (
+    TemplateView, ListView, DetailView,
+    CreateView, UpdateView, DeleteView
+)
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
+
+
+class HomeView(TemplateView):
+    """단순 템플릿 렌더링"""
+    template_name = 'blog/home.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['latest_posts'] = Post.objects.filter(status='PB')[:5]
+        return context
+
+
+class PostListView(ListView):
+    """게시글 목록 - ListView"""
+    model = Post
+    template_name = 'blog/post_list.html'
+    context_object_name = 'posts'       # 기본: object_list
+    paginate_by = 10
+
+    def get_queryset(self):
+        qs = super().get_queryset().filter(status='PB')
+        # 검색 기능
+        search = self.request.GET.get('q')
+        if search:
+            qs = qs.filter(title__icontains=search)
+        return qs.select_related('author', 'category')
+
+
+class PostDetailView(DetailView):
+    """게시글 상세 - DetailView"""
+    model = Post
+    template_name = 'blog/post_detail.html'
+    context_object_name = 'post'
+
+    def get_queryset(self):
+        return super().get_queryset().filter(status='PB')
+
+
+class PostCreateView(LoginRequiredMixin, CreateView):
+    """게시글 작성 - CreateView"""
+    model = Post
+    fields = ['title', 'content', 'category', 'tags', 'status']
+    template_name = 'blog/post_form.html'
+    login_url = '/accounts/login/'       # 미로그인 시 이동 URL
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user.author_profile
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('post-detail', kwargs={'pk': self.object.pk})
+
+
+class PostUpdateView(LoginRequiredMixin, UpdateView):
+    """게시글 수정 - UpdateView"""
+    model = Post
+    fields = ['title', 'content', 'category', 'tags', 'status']
+    template_name = 'blog/post_form.html'
+
+    def get_queryset(self):
+        # 자신의 글만 수정 가능
+        return super().get_queryset().filter(
+            author=self.request.user.author_profile
+        )
+
+
+class PostDeleteView(LoginRequiredMixin, DeleteView):
+    """게시글 삭제 - DeleteView"""
+    model = Post
+    template_name = 'blog/post_confirm_delete.html'
+    success_url = reverse_lazy('post-list')
+
+
+# === 3. 커스텀 CBV ===
+class PostAPIView(View):
+    """직접 구현하는 CBV API"""
+    def get(self, request):
+        posts = Post.objects.filter(status='PB').values('id', 'title')
+        return JsonResponse(list(posts), safe=False)
+
+    def post(self, request):
+        import json
+        data = json.loads(request.body)
+        # 처리 로직...
+        return JsonResponse({'status': 'created'}, status=201)
+
+
+# === 4. 에러 핸들링 뷰 ===
+# urls.py에 등록
+handler404 = 'blog.views.custom_404'
+handler500 = 'blog.views.custom_500'
+
+def custom_404(request, exception):
+    return render(request, 'errors/404.html', status=404)
+
+def custom_500(request):
+    return render(request, 'errors/500.html', status=500)
+
+
+# === 5. urls.py ===
+from django.urls import path
+
+urlpatterns = [
+    path('', HomeView.as_view(), name='home'),
+    path('posts/', PostListView.as_view(), name='post-list'),
+    path('posts/<int:pk>/', PostDetailView.as_view(), name='post-detail'),
+    path('posts/create/', PostCreateView.as_view(), name='post-create'),
+    path('posts/<int:pk>/edit/', PostUpdateView.as_view(), name='post-update'),
+    path('posts/<int:pk>/delete/', PostDeleteView.as_view(), name='post-delete'),
+    path('api/posts/', PostAPIView.as_view(), name='api-posts'),
+]
+
+print("Django Views 핵심 정리")
+print("="*50)
+print("FBV: 단순, 명시적, 데코레이터로 기능 추가")
+print("CBV: 재사용성, 상속, Mixin으로 기능 조합")
+print("Generic Views: ListView, DetailView, CreateView 등")
+print("LoginRequiredMixin / @login_required: 인증 필수")
+print("get_object_or_404: 없으면 자동 404 응답")
+print("redirect(): URL이름 또는 경로로 리다이렉트")
+```
+
 **실행 결과** — 실행하지 않음 — 외부 라이브러리 `django` 가 있어야 도는 예제다 — 그것 없이 만들어 실행하지 않았다.
 
 **풀이 요점**

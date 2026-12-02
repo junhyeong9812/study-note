@@ -308,6 +308,163 @@ public class Main {
 }
 ```
 
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+
+```java
+public class Main {
+
+    // Java 8+: default, static 메서드
+    interface Logger {
+        void log(String message);
+
+        // default 메서드: 기존 구현체 깨지지 않고 인터페이스 확장
+        default void info(String msg) {
+            log("[INFO] " + msg);
+        }
+
+        default void error(String msg) {
+            log("[ERROR] " + msg);
+        }
+
+        default void debug(String msg) {
+            log("[DEBUG] " + msg);
+        }
+
+        // static 메서드
+        static Logger consoleLogger() {
+            return msg -> System.out.println("  CONSOLE: " + msg);
+        }
+    }
+
+    // Java 9+: private 메서드 (default 메서드 내 코드 재사용)
+    interface Validator {
+        boolean validate(String input);
+
+        default boolean validateNotEmpty(String input) {
+            return checkNotNull(input) && !input.isBlank();
+        }
+
+        default boolean validateLength(String input, int min, int max) {
+            return checkNotNull(input) && input.length() >= min && input.length() <= max;
+        }
+
+        // Java 9+: private 메서드 (외부 노출 안 됨)
+        private boolean checkNotNull(String input) {
+            return input != null;
+        }
+
+        // Java 9+: private static 메서드
+        private static String sanitize(String input) {
+            return input == null ? "" : input.strip();
+        }
+    }
+
+    // Java 17+: sealed interface
+    sealed interface Shape permits Circle, Rectangle, Triangle {
+        double area();
+        String describe();
+    }
+
+    record Circle(double radius) implements Shape {
+        @Override
+        public double area() { return Math.PI * radius * radius; }
+
+        @Override
+        public String describe() { return "원(반지름=" + radius + ")"; }
+    }
+
+    record Rectangle(double width, double height) implements Shape {
+        @Override
+        public double area() { return width * height; }
+
+        @Override
+        public String describe() { return "사각형(" + width + "x" + height + ")"; }
+    }
+
+    // non-sealed: 이 클래스는 자유롭게 상속 가능
+    static non-sealed class Triangle implements Shape {
+        double base, height;
+
+        Triangle(double base, double height) {
+            this.base = base;
+            this.height = height;
+        }
+
+        @Override
+        public double area() { return 0.5 * base * height; }
+
+        @Override
+        public String describe() { return "삼각형(" + base + "x" + height + ")"; }
+    }
+
+    // default 메서드 충돌 해결
+    interface A {
+        default String hello() { return "A의 hello"; }
+    }
+
+    interface B {
+        default String hello() { return "B의 hello"; }
+    }
+
+    static class AB implements A, B {
+        @Override
+        public String hello() {
+            // 충돌 시 반드시 오버라이딩
+            return A.super.hello() + " + " + B.super.hello();
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println("=== Java 8: default & static 메서드 ===");
+        Logger logger = Logger.consoleLogger();  // static 팩토리
+        logger.info("애플리케이션 시작");
+        logger.error("오류 발생");
+        logger.debug("디버그 메시지");
+
+        System.out.println();
+        System.out.println("=== Java 9: private 메서드 ===");
+        Validator validator = input -> input != null && input.matches("[a-zA-Z]+");
+        System.out.println("validateNotEmpty(\"hello\"): " + validator.validateNotEmpty("hello"));
+        System.out.println("validateNotEmpty(\"\"): " + validator.validateNotEmpty(""));
+        System.out.println("validateLength(\"hello\", 3, 10): " + validator.validateLength("hello", 3, 10));
+
+        System.out.println();
+        System.out.println("=== Java 17: sealed interface ===");
+        Shape[] shapes = {
+            new Circle(5),
+            new Rectangle(4, 6),
+            new Triangle(3, 8)
+        };
+        for (Shape s : shapes) {
+            System.out.printf("  %s -> 면적: %.2f%n", s.describe(), s.area());
+        }
+
+        // 패턴 매칭과의 조합 (Java 21+)
+        for (Shape s : shapes) {
+            String info = switch (s) {
+                case Circle c -> "원의 반지름: " + c.radius();
+                case Rectangle r -> "사각형: " + r.width() + "x" + r.height();
+                case Triangle t -> "삼각형 밑변: " + t.base;
+            };
+            System.out.println("  패턴 매칭: " + info);
+        }
+
+        System.out.println();
+        System.out.println("=== default 메서드 충돌 해결 ===");
+        AB ab = new AB();
+        System.out.println(ab.hello());
+        System.out.println("(InterfaceName.super.method()로 특정 인터페이스 지정)");
+
+        System.out.println();
+        System.out.println("=== 인터페이스 진화 타임라인 ===");
+        System.out.println("Java 8:  default/static 메서드");
+        System.out.println("Java 9:  private/private static 메서드");
+        System.out.println("Java 14: @Preview sealed interface");
+        System.out.println("Java 17: sealed interface 정식 도입");
+    }
+}
+```
+
 **실행 결과** — 실행하지 않음 — Java 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(JDK 로 돌려 확인한다).
 
 **풀이 요점**
