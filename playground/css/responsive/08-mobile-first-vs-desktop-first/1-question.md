@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. mobile-first 예를 너비 900px 에서 보면 (예측)
+1. mobile-first 예를 너비 900px 에서 보면 (예측)
 
 ```css
 /* 질문용 발췌 */
@@ -16,7 +16,7 @@
 
 - 너비 900px 에서 `.nav` 의 `flex-direction` 과 `gap` 은 각각 무엇이 되는가?
 
-### 2. desktop-first 예를 너비 500px 에서 보면 (예측)
+2. desktop-first 예를 너비 500px 에서 보면 (예측)
 
 ```css
 /* 질문용 발췌 */
@@ -27,22 +27,22 @@
 
 - 너비 500px 에서 참인 쿼리는 몇 개이고, `.nav` 의 `flex-direction` 과 `gap` 은 무엇이 되는가?
 
-### 3. 경계 바로 위 · 아래 (예측)
+3. 경계 바로 위 · 아래 (예측)
 - 1번의 mobile-first 예에서 너비가 정확히 768px 일 때와 767px 일 때 `flex-direction` 은 각각 무엇인가?
 
-### 4. 두 접근법이 쓰는 조건이 다른 까닭 (왜)
+4. 두 접근법이 쓰는 조건이 다른 까닭 (왜)
 - mobile-first 는 `min-width` 를, desktop-first 는 `max-width` 를 쓰는 까닭은 무엇인가?
 
-### 5. 원본이 꼽은 desktop-first 의 단점 (왜)
+5. 원본이 꼽은 desktop-first 의 단점 (왜)
 - 기본을 데스크톱으로 두면 왜 모바일에서 오버라이드가 늘어나는가?
 
-### 6. `min-width` 블록의 순서를 뒤집으면 (경계)
+6. `min-width` 블록의 순서를 뒤집으면 (경계)
 - mobile-first 에서 `min-width: 1024px` 블록을 `min-width: 768px` 블록보다 앞에 적으면, 어떤 경우에 결과가 깨지고 어떤 경우에 멀쩡한가?
 
-### 7. desktop-first 쪽 경계가 767 · 1023 인 까닭 (경계)
+7. desktop-first 쪽 경계가 767 · 1023 인 까닭 (경계)
 - desktop-first 예가 `max-width: 768px` 대신 `max-width: 767px` 을 쓰지 않았다면, 어느 너비에서 무슨 일이 생기는가?
 
-### 8. mobile-first 와 점진적 향상 (연결)
+8. mobile-first 와 점진적 향상 (연결)
 - mobile-first 의 「작은 화면부터 쌓아 올리기」는 점진적 향상이라는 설계 방식과 어떻게 이어지는가?
 
 ## 실습

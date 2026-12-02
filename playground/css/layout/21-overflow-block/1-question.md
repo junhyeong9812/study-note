@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 예제 상자에 긴 단락을 넣으면 (예측)
+1. 예제 상자에 긴 단락을 넣으면 (예측)
 
 ```css
 /* 질문용 발췌 */
@@ -16,7 +16,7 @@ p { margin: 0; }
 
 - 가로쓰기 기본 상태에서 이 상자에는 어떤 방향의 스크롤바가 생기는가?
 
-### 2. 세로쓰기 상자에 `scroll` 을 주면 (예측)
+2. 세로쓰기 상자에 `scroll` 을 주면 (예측)
 
 ```css
 /* 질문용 발췌 */
@@ -25,27 +25,27 @@ p { margin: 0; }
 
 - 이 상자의 스크롤바는 가로축과 세로축 가운데 어느 축에 생기는가?
 
-### 3. 높이를 지운 예제 상자 (예측)
+3. 높이를 지운 예제 상자 (예측)
 
 - 퀴즈 1 의 `.box` 에서 `height: 60px` 만 지우면 스크롤바는 어떻게 되는가?
 
-### 4. `overflow-y` 가 있는데도 `overflow-block` 을 쓰는 까닭 (왜)
+4. `overflow-y` 가 있는데도 `overflow-block` 을 쓰는 까닭 (왜)
 
 - 가로쓰기에서는 둘이 같은 일을 하는데, 왜 논리 속성을 따로 두는가?
 
-### 5. 둘 다 잘라 내는 `hidden` 과 `clip` 이 나뉜 까닭 (왜)
+5. 둘 다 잘라 내는 `hidden` 과 `clip` 이 나뉜 까닭 (왜)
 
 - 화면에서는 똑같이 잘리는데 왜 두 값이 따로 있는가?
 
-### 6. 부모에만 준 `overflow-block: hidden` (경계)
+6. 부모에만 준 `overflow-block: hidden` (경계)
 
 - 부모 상자에만 `overflow-block: hidden` 을 주면 그 안의 자식 상자에서 넘친 콘텐츠도 같은 규칙으로 처리되는가?
 
-### 7. `visible` 에서 `auto` 로 부드럽게 바꾸기 (경계)
+7. `visible` 에서 `auto` 로 부드럽게 바꾸기 (경계)
 
 - `transition` 을 걸어 `overflow-block` 을 `visible` 에서 `auto` 로 서서히 바꿀 수 있는가?
 
-### 8. `overflow-inline` 과의 관계 (연결)
+8. `overflow-inline` 과의 관계 (연결)
 
 - 가로쓰기 상자에서 `overflow-block` 과 `overflow-inline` 은 각각 어느 물리 속성의 자리를 맡는가?
 

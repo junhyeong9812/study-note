@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. `inspect` 두 개를 끼운 파이프라인 (예측)
+1. `inspect` 두 개를 끼운 파이프라인 (예측)
 
 ```rust
 // 질문용 발췌
@@ -22,7 +22,7 @@ println!("결과: {:?}", result);
 - 첫 줄의 꼬리표들은 어떤 차례로 찍히나?
 - 둘째 줄의 `result` 는 무엇인가?
 
-### 2. 튜플 상태를 든 `scan` (예측)
+2. 튜플 상태를 든 `scan` (예측)
 
 ```rust
 // 질문용 발췌
@@ -39,40 +39,40 @@ let moving_avg: Vec<f64> = data.iter()
 - `moving_avg` 에는 어떤 값들이 들어가나?
 - 이 값들은 「최근 몇 개」의 평균인가, 「처음부터 지금까지」의 평균인가?
 
-### 3. `StepRange` 두 개의 값과 힌트 (예측)
+3. `StepRange` 두 개의 값과 힌트 (예측)
 
 - `StepRange::new(0, 20, 3).collect()` 는 어떤 벡터를 만드나?
 - 막 만든 `StepRange::new(10, 0, -2)` 에 `size_hint()` 를 부르면 무엇을 돌려주나?
 
-### 4. `take` 앞에 `by_ref()` 를 끼우는 까닭 (왜)
+4. `take` 앞에 `by_ref()` 를 끼우는 까닭 (왜)
 
 - `iter.by_ref().take(3)` 을 `iter.take(3)` 으로 바꾸면 다음 줄 `iter.collect()` 에서 무엇이 문제가 되나?
 - `by_ref()` 는 무엇을 넘기길래 그 문제를 피하나?
 
-### 5. `checked_add(...)?` 가 `Fibonacci` 의 종료 장치인 까닭 (왜)
+5. `checked_add(...)?` 가 `Fibonacci` 의 종료 장치인 까닭 (왜)
 
 - `Fibonacci::next` 에서 덧셈이 넘치면 `?` 때문에 무슨 일이 일어나나?
 - 100만을 넘는 값이 영영 없었다면 `Fibonacci::new().find(...)` 는 끝없이 돌았을까?
 
-### 6. 다 떨어진 `Windowed` 를 계속 부르면 (경계)
+6. 다 떨어진 `Windowed` 를 계속 부르면 (경계)
 
 - 창 네 개를 낸 `Windowed::new(vec![1, 2, 3, 4, 5, 6].into_iter(), 3)` 에 `next()` 를 계속 부르면 `buffer` 는 어떻게 변하나?
 - 그러다 어느 호출에서, 어느 줄이 프로그램을 멈추게 하나?
 
-### 7. 처음부터 빈 `StepRange` 의 `size_hint` (경계)
+7. 처음부터 빈 `StepRange` 의 `size_hint` (경계)
 
 - `StepRange::new(5, 0, 1)` 의 `size_hint` 계산에서 `end - current` 를 `usize` 로 바꾸면 힌트가 어떻게 되나?
 
-### 8. `scan` 클로저가 `None` 을 돌려주면 (경계)
+8. `scan` 클로저가 `None` 을 돌려주면 (경계)
 
 - 누적합 `scan` 을 「합이 5 를 넘으면 `None`」으로 바꿔 `[1, 2, 3, 4, 5]` 에 걸면 무엇이 모이나?
 
-### 9. `fuse` 가 실제로 쓸모 있는 곳 (연결)
+9. `fuse` 가 실제로 쓸모 있는 곳 (연결)
 
 - 원본의 `vec![1, 2, 3].into_iter().fuse()` 예제가 `fuse` 의 효과를 보여 주지 못하는 까닭은 무엇인가?
 - 6번의 `Windowed` 를 `.fuse()` 로 감싸면 그 위험은 어떻게 되나?
 
-### 10. `iter()` 와 `into_iter()` 가 내는 것의 차이 (연결)
+10. `iter()` 와 `into_iter()` 가 내는 것의 차이 (연결)
 
 - `first3` 는 `Vec<&i32>` 인데 `windows` 의 안쪽은 `Vec<i32>` 인 까닭은 무엇인가?
 - `for x in v` 는 어떤 트레이트의 어떤 메서드로 이터레이터를 얻나?

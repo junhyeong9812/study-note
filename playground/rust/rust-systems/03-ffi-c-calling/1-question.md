@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 래퍼로 길이를 재고 내부 `\0` 을 넣어 보면 (예측)
+1. 래퍼로 길이를 재고 내부 `\0` 을 넣어 보면 (예측)
 
 ```rust
 // 질문용 발췌
@@ -17,7 +17,7 @@ println!("{}", result.is_err());
 - 두 `println!` 은 각각 무엇을 찍겠는가?
 - `safe_strlen("hello\0world")` 를 부르면 어떻게 되겠는가?
 
-### 2. `CString` 의 바이트를 들여다보면 (예측)
+2. `CString` 의 바이트를 들여다보면 (예측)
 
 ```rust
 // 질문용 발췌
@@ -28,31 +28,31 @@ println!("{}", c_string.as_bytes().len());
 
 - 두 `println!` 은 각각 무엇을 찍겠는가?
 
-### 3. 잘못된 UTF-8 이 든 C 문자열을 읽을 때 (경계)
+3. 잘못된 UTF-8 이 든 C 문자열을 읽을 때 (경계)
 
 - C 가 준 문자열에 올바르지 않은 UTF-8 바이트가 섞여 있으면 `to_str()` 과 `to_string_lossy()` 는 각각 어떻게 되는가?
 
-### 4. 아무 해도 없어 보이는 `abs` 호출에도 `unsafe` 가 필요한 까닭 (왜)
+4. 아무 해도 없어 보이는 `abs` 호출에도 `unsafe` 가 필요한 까닭 (왜)
 
 - 절댓값만 구하는 `abs` 를 부르는데 왜 `unsafe` 블록이 있어야 하는가?
 
-### 5. `CString::new` 가 내부 `\0` 을 거부하는 까닭 (왜)
+5. `CString::new` 가 내부 `\0` 을 거부하는 까닭 (왜)
 
 - Rust 의 `String` 에는 `\0` 이 들어가도 문제없는데, 왜 `CString` 으로 바꿀 때는 에러가 되는가?
 
-### 6. `rust_add` 는 `unsafe` 없이 부른다 (경계)
+6. `rust_add` 는 `unsafe` 없이 부른다 (경계)
 
 - 원본 팁은 「`extern "C"` 함수 호출은 항상 unsafe」라는데, `main` 이 `rust_add(3, 4)` 를 `unsafe` 없이 부를 수 있는 까닭은 무엇이고 팁은 어디까지 맞는가?
 
-### 7. `safe_abs` 는 모든 `i32` 에 안전한가 (경계)
+7. `safe_abs` 는 모든 `i32` 에 안전한가 (경계)
 
 - `safe_abs` 에 `i32::MIN` 을 넘기면 무엇이 문제가 되는가?
 
-### 8. 한 줄로 쓴 `CString::new(s).unwrap().as_ptr()` (경계)
+8. 한 줄로 쓴 `CString::new(s).unwrap().as_ptr()` (경계)
 
 - 이 한 줄로 얻은 포인터를 다음 줄에서 C 함수에 넘기면 무엇이 잘못되는가?
 
-### 9. `CString`/`CStr` 과 `String`/`&str` 의 짝 (연결)
+9. `CString`/`CStr` 과 `String`/`&str` 의 짝 (연결)
 
 - `CString` 과 `CStr` 의 관계는 Rust 의 `String` 과 `&str` 의 관계와 어떻게 맞물리는가?
 

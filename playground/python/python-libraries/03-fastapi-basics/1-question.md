@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 스크립트 마지막 두 섹션의 출력 꼴 (예측)
+1. 스크립트 마지막 두 섹션의 출력 꼴 (예측)
 
 ```python
 # 질문용 발췌 — 원본 스크립트의 끝부분
@@ -23,7 +23,7 @@ print("uvicorn main:app --reload --port 8000")
 - 이 부분이 찍는 줄을 차례대로 적으면 어떻게 되나?
 - 다른 섹션들과 달리 「=== 자동 문서화 ===」 바로 다음에 빈 줄이 없는 까닭은 무엇인가?
 
-### 2. `/items?limit=12&q=1` 요청의 응답 (예측)
+2. `/items?limit=12&q=1` 요청의 응답 (예측)
 
 ```python
 # 질문용 발췌
@@ -42,7 +42,7 @@ async def list_items(
 - `GET /items?limit=12&q=1` 의 응답 JSON 은 무엇인가?
 - 여기서 `total` 은 무엇을 센 수인가?
 
-### 3. `ItemCreate` 에 두 가지 본문을 보내면 (예측)
+3. `ItemCreate` 에 두 가지 본문을 보내면 (예측)
 
 ```python
 # 질문용 발췌
@@ -56,29 +56,29 @@ class ItemCreate(BaseModel):
 - 본문 `{"name": "펜", "price": 1.5}` 를 보내면 `item.description` 과 `item.tags` 는 각각 무엇인가?
 - 본문 `{"name": "펜", "price": 0}` 을 보내면 핸들러 `create_item` 은 불리나?
 
-### 4. 타입 힌트만 적었는데 검증 · 문서화가 되는 까닭 (왜)
+4. 타입 힌트만 적었는데 검증 · 문서화가 되는 까닭 (왜)
 
 - 파이썬은 타입 힌트를 실행 중에 검사하지 않는데, `get_user(user_id: int)` 에서 `/users/abc` 가 거부되는 까닭은 무엇인가?
 - 같은 힌트가 `/docs` 문서에도 나타나는 까닭은 무엇인가?
 
-### 5. `Path(...)` · `Field(...)` 의 `...` 이 필수를 뜻하는 까닭 (왜)
+5. `Path(...)` · `Field(...)` 의 `...` 이 필수를 뜻하는 까닭 (왜)
 
 - `...` 은 파이썬에서 어떤 값이고, 왜 FastAPI 에서 「필수」 표시가 될 수 있나?
 
-### 6. `skip` 과 `limit` 에 음수를 넣으면 (경계)
+6. `skip` 과 `limit` 에 음수를 넣으면 (경계)
 
 - 문제 2 의 `list_items` 에 `?limit=-3` 을 보내면 검사를 통과하나, 통과하면 응답 목록은 어떻게 되나?
 - `?skip=-1` 은 어떻게 되나?
 
-### 7. `response_model` 이 걸러 내는 범위 (경계)
+7. `response_model` 이 걸러 내는 범위 (경계)
 
 - `response_model=ItemResponse` 인 POST 핸들러가 돌려준 `dict` 에 `ItemResponse` 에 없는 키 `"secret"` 이 섞여 있으면 응답에는 어떻게 나가나?
 
-### 8. REST 메서드 · 데코레이터 · 상태 코드 (연결)
+8. REST 메서드 · 데코레이터 · 상태 코드 (연결)
 
 - 예제의 GET · POST · PUT · DELETE 네 데코레이터는 각각 자원에 어떤 일을 하는 자리이고, 그중 `status_code` 를 바꾼 둘은 왜 그 코드인가?
 
-### 9. `dataclass` 와 `BaseModel` (연결)
+9. `dataclass` 와 `BaseModel` (연결)
 
 - 정답 코드가 import 해 둔 `@dataclass` 로 `ItemCreate` 를 만들면 `price: float` 칸에 글자가 들어오는 것을 막을 수 있나?
 

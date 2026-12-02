@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 파일의 주석과 문자열 속 주석 (예측)
+1. 파일의 주석과 문자열 속 주석 (예측)
 
 ```python
 # 질문용 발췌
@@ -32,7 +32,7 @@ fig = px.scatter(
 - 이 부분이 찍는 처음 몇 줄에 `# 섹션 제목 출력` 줄과 `# 색상 구분` 중 어느 것이 나타나는가?
 - 제목 줄과 `import plotly.express as px` 사이에는 무엇이 있는가?
 
-### 2. 섹션과 섹션 사이 (예측)
+2. 섹션과 섹션 사이 (예측)
 
 ```python
 # 질문용 발췌
@@ -51,7 +51,7 @@ print("=== 다양한 Plotly Express 차트 ===")
 
 - `fig.show()` 줄과 다음 섹션 제목 사이에 빈 줄은 몇 개 찍히는가?
 
-### 3. `fig` 에 일곱 번 대입하고 `show` 를 한 번 부르면 (예측)
+3. `fig` 에 일곱 번 대입하고 `show` 를 한 번 부르면 (예측)
 
 ```python
 # 질문용 발췌 — 문자열에서 꺼내 실제로 돌린다고 하자
@@ -67,28 +67,28 @@ fig.show()
 
 - 화면에 뜨는 차트는 몇 개이고 어느 것인가?
 
-### 4. 예제 파일을 그대로 돌렸을 때 (경계)
+4. 예제 파일을 그대로 돌렸을 때 (경계)
 
 - 원본 예제 파일을 `python` 으로 돌리면 브라우저에 차트가 열리는가?
 - 차트를 실제로 보려면 무엇을 해야 하는가?
 
-### 5. 서브플롯의 네 번째 칸만 `'domain'` 인 까닭 (왜)
+5. 서브플롯의 네 번째 칸만 `'domain'` 인 까닭 (왜)
 
 - `make_subplots` 의 `specs` 에서 파이를 넣을 칸만 `{'type': 'domain'}` 으로 적는 까닭은 무엇인가?
 
-### 6. Express 와 Graph Objects 를 고르는 기준 (왜)
+6. Express 와 Graph Objects 를 고르는 기준 (왜)
 
 - 한 줄이면 되는 Express 를 두고 굳이 `go.Figure` 와 `add_trace` 로 조립하는 때는 언제인가?
 
-### 7. Dash 레이아웃의 id 와 콜백의 연결 (연결)
+7. Dash 레이아웃의 id 와 콜백의 연결 (연결)
 
 - `dcc.Graph(id='gdp-graph')` · `dcc.Slider(id='year-slider')` 와 `@callback` 의 `Output` · `Input` 은 어떻게 이어지고, `update_graph` 의 두 인자에는 무엇이 들어오는가?
 
-### 8. `fig.show()` 만으로 남에게 보여 줄 수 있나 (경계)
+8. `fig.show()` 만으로 남에게 보여 줄 수 있나 (경계)
 
 - 내가 만든 인터랙티브 차트를 다른 사람도 확대 · 호버하며 보게 하려면 `fig.show()` 말고 무엇이 필요한가?
 
-### 9. Plotly Express 와 Seaborn 의 다리 (연결)
+9. Plotly Express 와 Seaborn 의 다리 (연결)
 
 - 원본의 비교 문장으로 볼 때 Plotly Express 는 Seaborn 과 무엇이 닮았고 무엇이 다른가?
 

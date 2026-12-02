@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. `WhenFull` 의 테스트 하나를 돌릴 때 호출 차례 (예측)
+1. `WhenFull` 의 테스트 하나를 돌릴 때 호출 차례 (예측)
 
 ```java
 // 질문용 발췌
@@ -24,11 +24,11 @@ class CustomStackTest {
 - `push_throws_when_full()` 하나를 실행하면 메서드 네 개가 어떤 차례로 불리나?
 - 테스트 본문이 시작되는 순간 스택에는 무엇이 들어 있나?
 
-### 2. 스택을 비운 테스트 다음에 도는 테스트 (예측)
+2. 스택을 비운 테스트 다음에 도는 테스트 (예측)
 
 - `WhenNotEmpty` 안에서 `pop_returns_in_lifo_order()` 가 먼저 돌고 그다음 `size_returns_element_count()` 가 돈다면, 뒤 테스트에서 `stack.size()` 는 얼마인가?
 
-### 3. 가득 찬 스택에서 세 번 꺼내기 (예측)
+3. 가득 찬 스택에서 세 번 꺼내기 (예측)
 
 ```java
 // 질문용 발췌 — WhenFull 안에 새로 넣은 테스트
@@ -43,27 +43,27 @@ void pop_three_times() {
 
 - 이 테스트에서 `a` · `b` · `c` 에는 각각 어떤 문자열이 들어가나?
 
-### 4. `WhenFull` 을 `WhenNotEmpty` 안에 넣은 까닭 (왜)
+4. `WhenFull` 을 `WhenNotEmpty` 안에 넣은 까닭 (왜)
 
 - `WhenFull` 을 바깥 클래스 바로 아래가 아니라 `WhenNotEmpty` 안에 중첩하면 무엇이 좋은가?
 
-### 5. `peek` 테스트가 `size()` 까지 검사하는 까닭 (왜)
+5. `peek` 테스트가 `size()` 까지 검사하는 까닭 (왜)
 
 - `peek_returns_top_without_removing()` 은 왜 `peek()` 의 값만이 아니라 `size()` 가 2인지도 확인하나?
 
-### 6. `@Nested` 클래스에 `static` 을 붙이면 (경계)
+6. `@Nested` 클래스에 `static` 을 붙이면 (경계)
 
 - `class WhenNotEmpty` 를 `static class WhenNotEmpty` 로 바꾸면 이 예제에서 어디가 문제가 되나?
 
-### 7. 바깥 최대 크기를 4로 바꾸면 (경계)
+7. 바깥 최대 크기를 4로 바꾸면 (경계)
 
 - `setUp()` 을 `new CustomStack<>(4)` 로 바꾸고 나머지는 그대로 두면, `push_throws_when_full()` 의 두 검사 중 어느 것이 깨지나?
 
-### 8. 이 구조와 Given-When-Then (연결)
+8. 이 구조와 Given-When-Then (연결)
 
 - `CustomStackTest` 의 바깥 `setUp()` · `@Nested` 클래스 · `@Test` 메서드는 Given-When-Then 의 어느 부분에 각각 대응하나?
 
-### 9. `CustomStack` 이 `Stack` 을 필드로 드는 방식 (연결)
+9. `CustomStack` 이 `Stack` 을 필드로 드는 방식 (연결)
 
 - `CustomStack` 이 `java.util.Stack` 을 필드 `internal` 로 들고 일을 맡기는 방식을 무엇이라 부르고, 그 덕분에 `push` 앞에서 무엇을 할 수 있나?
 

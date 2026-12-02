@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. inset 이 0으로 정의된 화면에서 fallback 44px (예측)
+1. inset 이 0으로 정의된 화면에서 fallback 44px (예측)
 
 ```css
 /* 질문용 발췌 — 브라우저가 safe-area-inset-top 을 0px 로 정의하고 있다고 하자 */
@@ -14,7 +14,7 @@
 
 - `.top` 의 위쪽 안쪽 여백은 몇 px 인가?
 
-### 2. `max()` 안에 넣은 `env()` 의 두 경우 (예측)
+2. `max()` 안에 넣은 `env()` 의 두 경우 (예측)
 
 ```css
 /* 질문용 발췌 */
@@ -24,24 +24,24 @@
 - `safe-area-inset-left` 가 0px 일 때 왼쪽 여백은 몇 px 인가?
 - `safe-area-inset-left` 가 44px 일 때 왼쪽 여백은 몇 px 인가?
 
-### 3. `env()` 에 `viewport-fit=cover` meta 태그가 짝으로 필요한 까닭 (왜)
+3. `env()` 에 `viewport-fit=cover` meta 태그가 짝으로 필요한 까닭 (왜)
 
 - meta 태그 없이 `padding: env(safe-area-inset-top)` 만 쓰면 왜 노치 대응 효과가 없나?
 
-### 4. 최소 여백을 fallback 대신 `max()` 로 지키는 까닭 (왜)
+4. 최소 여백을 fallback 대신 `max()` 로 지키는 까닭 (왜)
 
 - 「여백이 최소 16px 은 되어야 한다」를 `env(safe-area-inset-left, 16px)` 로 표현하면 왜 부족한가?
 
-### 5. `env()` 를 모르는 옛 브라우저와 fallback (경계)
+5. `env()` 를 모르는 옛 브라우저와 fallback (경계)
 
 - `env()` 를 해석하지 못하는 브라우저에서 `padding-top: env(safe-area-inset-top, 44px);` 의 fallback 은 쓰이나?
 - 그런 브라우저에 대비하려면 선언을 어떻게 놓나?
 
-### 6. `env()` 로 읽을 수 있는 이름의 범위 (경계)
+6. `env()` 로 읽을 수 있는 이름의 범위 (경계)
 
 - 작성자가 `--notch-gap` 을 만들어 두면 `env(--notch-gap)` 으로 읽을 수 있나?
 
-### 7. `env()` 와 `var()` 의 다리 (연결)
+7. `env()` 와 `var()` 의 다리 (연결)
 
 - 두 함수는 「값을 누가 정의하나」에서 어떻게 다른가?
 

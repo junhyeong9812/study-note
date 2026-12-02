@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. `execute_sync` 로 게시글 1 의 제목과 상태를 물으면 (예측)
+1. `execute_sync` 로 게시글 1 의 제목과 상태를 물으면 (예측)
 
 ```python
 # 질문용 발췌
@@ -15,7 +15,7 @@ print(result.data)
 
 - `result.data` 에는 어떤 dict 가 들어 있나?
 
-### 2. 공개 글을 한 개씩 잘라 물으면 (예측)
+2. 공개 글을 한 개씩 잘라 물으면 (예측)
 
 ```python
 # 질문용 발췌
@@ -24,7 +24,7 @@ schema.execute_sync('{ posts(status: PUBLISHED, limit: 1) { totalCount hasNextPa
 
 - `totalCount` · `hasNextPage` · `items` 는 각각 무엇인가?
 
-### 3. 초안 글의 요약을 짧게 물으면 (예측)
+3. 초안 글의 요약을 짧게 물으면 (예측)
 
 ```python
 # 질문용 발췌 — POSTS_DB 의 id 3 글: content='작성 중...'
@@ -33,25 +33,25 @@ schema.execute_sync('{ post(id: 3) { summary(length: 5) } }')
 
 - `summary` 칸에 오는 문자열은 무엇인가?
 
-### 4. 파이썬의 `post_count` 를 쿼리에서 `postCount` 로 쓰는 까닭 (왜)
+4. 파이썬의 `post_count` 를 쿼리에서 `postCount` 로 쓰는 까닭 (왜)
 - 같은 필드를 왜 두 이름으로 부르게 되나?
 
-### 5. `delete_post` 에만 `global POSTS_DB` 가 있는 까닭 (왜)
+5. `delete_post` 에만 `global POSTS_DB` 가 있는 까닭 (왜)
 - `create_post` 는 `global` 없이 되는데 `delete_post` 는 왜 필요한가?
 
-### 6. 부분 업데이트를 `is not None` 으로 검사하는 까닭 (왜)
+6. 부분 업데이트를 `is not None` 으로 검사하는 까닭 (왜)
 - `if input.title:` 로 바꾸면 어떤 요청이 잘못 처리되나?
 
-### 7. 저자 목록에 없는 `author_id` 를 가진 글의 `author` (경계)
+7. 저자 목록에 없는 `author_id` 를 가진 글의 `author` (경계)
 - 그 글에 `author { name }` 을 물으면 응답은 어떻게 되나?
 
-### 8. `posts(authorId: 0)` 처럼 0 을 넘기면 (경계)
+8. `posts(authorId: 0)` 처럼 0 을 넘기면 (경계)
 - 이 필터는 어떻게 동작하나?
 
-### 9. 글 목록마다 저자 이름을 붙이는 쿼리 (연결)
+9. 글 목록마다 저자 이름을 붙이는 쿼리 (연결)
 - 글이 N 개면 리졸버 조회는 몇 번 나가고, 원본 팁은 이를 무엇으로 푸나?
 
-### 10. 같은 화면을 REST 로 만들 때와 견주면 (연결)
+10. 같은 화면을 REST 로 만들 때와 견주면 (연결)
 - GraphQL 은 over-fetching 을 어떻게 막고, Query · Mutation · Subscription 은 각각 어떤 일에 쓰나?
 
 ## 실습

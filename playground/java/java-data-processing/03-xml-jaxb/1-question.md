@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 언마샬링한 첫 책을 `toString()` 으로 찍으면 (예측)
+1. 언마샬링한 첫 책을 `toString()` 으로 찍으면 (예측)
 
 ```java
 // 질문용 발췌
@@ -22,7 +22,7 @@ System.out.println("  " + bookstore.getBooks().get(0));
 
 - 찍히는 한 줄은 어떤 모양인가?
 
-### 2. 새 책 한 권을 마샬링하면 (예측)
+2. 새 책 한 권을 마샬링하면 (예측)
 
 ```java
 // 질문용 발췌
@@ -34,7 +34,7 @@ marshaller.marshal(newStore, newWriter);
 
 - `newWriter` 에 담기는 `<book>` 요소는 속성 · 자식 요소가 어떤 모양으로 놓이나?
 
-### 3. 두 권을 읽고 한 권을 더한 뒤 마샬링하면 (예측)
+3. 두 권을 읽고 한 권을 더한 뒤 마샬링하면 (예측)
 
 ```java
 // 질문용 발췌
@@ -46,27 +46,27 @@ marshaller.marshal(bookstore, writer);
 
 - 찍히는 권수는 얼마이고, `writer` 의 XML 에는 `<book>` 요소가 몇 개 들어가나?
 
-### 4. 매핑 클래스마다 기본 생성자를 두는 까닭 (왜)
+4. 매핑 클래스마다 기본 생성자를 두는 까닭 (왜)
 
 - 인자 있는 생성자가 이미 있는데도 JAXB 는 왜 `public JaxbBook() {}` 를 따로 요구하나?
 
-### 5. `@XmlAccessorType(XmlAccessType.FIELD)` 를 붙이는 까닭 (왜)
+5. `@XmlAccessorType(XmlAccessType.FIELD)` 를 붙이는 까닭 (왜)
 
 - 이 설정 없이 기본 접근 방식에 맡기면 필드 어노테이션과 public getter 가 함께 있을 때 무엇이 문제가 되나?
 
-### 6. `<price currency="KRW">36000</price>` 를 받는 클래스의 한계 (경계)
+6. `<price currency="KRW">36000</price>` 를 받는 클래스의 한계 (경계)
 
 - `BookPrice` 에 태그 사이 텍스트를 받을 `@XmlValue` 필드를 하나 더 둘 수 있나?
 
-### 7. Java 11 이후 JDK 만으로 이 예제를 쓰려면 (경계)
+7. Java 11 이후 JDK 만으로 이 예제를 쓰려면 (경계)
 
 - 의존성을 하나도 넣지 않거나, API 만 넣고 런타임 구현을 빼면 어디서 막히나?
 
-### 8. `JAXBContext` 와 `Marshaller` · `Unmarshaller` 의 관계 (연결)
+8. `JAXBContext` 와 `Marshaller` · `Unmarshaller` 의 관계 (연결)
 
 - 예제는 왜 `JAXBContext` 를 한 번만 만들고 거기서 `Unmarshaller` 와 `Marshaller` 를 꺼내며, 같은 `Marshaller` 를 두 객체에 다시 쓰나?
 
-### 9. 손으로 쓴 매핑 클래스와 `xjc` (연결)
+9. 손으로 쓴 매핑 클래스와 `xjc` (연결)
 
 - 예제처럼 어노테이션을 직접 붙인 클래스와 `xjc` 가 만든 클래스는 어떤 관계이고, 언제 `xjc` 쪽으로 가나?
 

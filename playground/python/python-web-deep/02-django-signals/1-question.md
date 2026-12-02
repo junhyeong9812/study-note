@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. User 하나를 save 하면 (예측)
+1. User 하나를 save 하면 (예측)
 
 ```python
 # 질문용 발췌
@@ -25,7 +25,7 @@ user.save()
 - 안쪽의 `profile.save()` 가 보내는 `post_save` 에 `create_profile` 이 다시 반응하나?
 - 찍히는 줄의 `user_id` 값을 실행 전에 알 수 있나?
 
-### 2. 같은 Order 를 두 번 save 하고 delete 하면 (예측)
+2. 같은 Order 를 두 번 save 하고 delete 하면 (예측)
 
 ```python
 # 질문용 발췌
@@ -47,7 +47,7 @@ order.delete()
 
 - 세 호출이 차례로 찍는 줄은 무엇인가?
 
-### 3. 결제 완료 시그널 하나에 수신자 셋 (예측)
+3. 결제 완료 시그널 하나에 수신자 셋 (예측)
 
 ```python
 # 질문용 발췌
@@ -71,33 +71,33 @@ payment_completed.send(sender='PaymentService', order_id=1001, amount=50000)
 - 어떤 줄들이 어떤 순서로 찍히나?
 - `amount` 를 매개변수로 두지 않은 두 수신자는 그 인자를 어디서 받나?
 
-### 4. created 를 pk 를 매기기 전에 구하는 까닭 (왜)
+4. created 를 pk 를 매기기 전에 구하는 까닭 (왜)
 
 - `Model.save()` 는 왜 `created = self.pk is None` 을 pk 를 매기기 전에 계산하나?
 
-### 5. signals.py 를 ready() 에서 임포트하는 까닭 (왜)
+5. signals.py 를 ready() 에서 임포트하는 까닭 (왜)
 
 - 수신자를 `signals.py` 에 다 써 두었는데도 왜 `apps.py` 의 `ready()` 에서 그 모듈을 임포트해야 하나?
 
-### 6. 수신자에서 **kwargs 를 빼면 (경계)
+6. 수신자에서 **kwargs 를 빼면 (경계)
 
 - `notify_seller` 의 매개변수를 `(sender, order_id)` 로 줄이면 3번의 `send` 는 어디서 깨지나?
 
-### 7. sender 를 지정할 때와 비울 때 (경계)
+7. sender 를 지정할 때와 비울 때 (경계)
 
 - `@receiver(post_save)` 처럼 `sender` 를 비우면 어떤 저장에 반응하나?
 - `Order` 를 상속한 클래스의 객체를 저장하면 `sender=Order` 로 건 `notify_order` 가 불리나?
 
-### 8. 지운 객체를 다시 save 하면 (경계)
+8. 지운 객체를 다시 save 하면 (경계)
 
 - 2번의 `order.delete()` 뒤에 `order.save()` 를 또 부르면 `notify_order` 가 받는 `created` 는 무엇인가?
 
-### 9. 시그널과 Observer · pub-sub (연결)
+9. 시그널과 Observer · pub-sub (연결)
 
 - `Signal` 의 `connect` 와 `send` 는 pub-sub 구조에서 각각 무엇에 해당하나?
 - 「`User` 코드는 `Profile` 을 모른다」가 디커플링인 까닭은?
 
-### 10. 동기 실행과 Celery (연결)
+10. 동기 실행과 Celery (연결)
 
 - 결제 완료 수신자 하나가 메일 보내느라 오래 걸리면 `send` 를 부른 쪽은 어떻게 되나?
 - 원본이 「비동기 필요 시 Celery」를 덧붙인 까닭은?

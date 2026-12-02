@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 이름도 비고 가격도 음수인 생성 요청 (예측)
+1. 이름도 비고 가격도 음수인 생성 요청 (예측)
 
 ```java
 // 질문용 발췌
@@ -16,7 +16,7 @@ System.out.println(c.createProduct(new ProductRequest("", -1000)));
 - 찍히는 한 줄의 `success` · `status` · `message` · `data` 는 각각 무엇인가?
 - 메시지가 두 개 실리는가, 하나만 실리는가?
 
-### 2. 실패한 생성 다음의 생성 (예측)
+2. 실패한 생성 다음의 생성 (예측)
 
 ```java
 // 질문용 발췌
@@ -28,7 +28,7 @@ System.out.println(c.createProduct(new ProductRequest("키보드", 50000)));
 - 「키보드」가 받는 `id` 는 몇인가?
 - 이 줄의 `status` 와 `message` 는 무엇인가?
 
-### 3. 노트북과 마우스를 만든 뒤 1번을 지우면 (예측)
+3. 노트북과 마우스를 만든 뒤 1번을 지우면 (예측)
 
 ```java
 // 질문용 발췌
@@ -39,28 +39,28 @@ System.out.println(controller.getAllProducts());
 - 첫 줄의 `message` 칸과 `data` 칸에는 각각 무엇이 들어가는가?
 - 둘째 줄의 `data` 에는 무엇이 남는가?
 
-### 4. `ApiResponse` 의 생성자를 막아 두는 까닭 (왜)
+4. `ApiResponse` 의 생성자를 막아 두는 까닭 (왜)
 
 - 생성자를 `private` 으로 두고 `ok` · `created` · `error` 로만 응답을 만들게 하면 무엇을 막을 수 있는가?
 
-### 5. 예외가 상태 코드를 들고 다니는 까닭 (왜)
+5. 예외가 상태 코드를 들고 다니는 까닭 (왜)
 
 - `BusinessException` 이 `status` 필드를 가지면 Controller 의 `catch` 블록은 어떻게 단순해지는가?
 - `RuntimeException` 을 상속하는 것은 계층 사이에서 무엇을 덜어 주는가?
 
-### 6. Controller 의 `catch` 가 놓치는 실패 (경계)
+6. Controller 의 `catch` 가 놓치는 실패 (경계)
 
 - `createProduct(null)` 처럼 `BusinessException` 이 아닌 예외가 나면 응답은 어떻게 되는가?
 
-### 7. 같은 키로 두 번 `put` 하는 줄 (경계)
+7. 같은 키로 두 번 `put` 하는 줄 (경계)
 
 - `store.put` 첫 줄을 지우면 프로그램의 동작은 달라지는가?
 
-### 8. 요청 DTO 와 응답 DTO 를 나누는 것 (연결)
+8. 요청 DTO 와 응답 DTO 를 나누는 것 (연결)
 
 - `ProductRequest` 와 `ProductDto` 는 각각 어느 쪽 데이터를 싣고, 왜 둘을 한 클래스로 합치지 않는가?
 
-### 9. 되풀이되는 try-catch 와 `@ControllerAdvice` (연결)
+9. 되풀이되는 try-catch 와 `@ControllerAdvice` (연결)
 
 - 이 데모의 try-catch 패턴은 Spring 의 `@ControllerAdvice` 와 어떤 관계인가?
 

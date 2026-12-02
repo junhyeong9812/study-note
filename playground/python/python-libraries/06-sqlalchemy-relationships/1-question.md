@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 부서 셋을 돌며 직원 수 세기 (예측)
+1. 부서 셋을 돌며 직원 수 세기 (예측)
 
 ```python
 # 질문용 발췌 — 부서 3개가 DB 에 있고, employees 는 기본 lazy="select"
@@ -16,11 +16,11 @@ for d in depts:
 
 - 이 코드가 끝날 때까지 SELECT 쿼리는 모두 몇 번 나가나?
 
-### 2. 같은 반복에 `selectinload` 를 붙이면 (예측)
+2. 같은 반복에 `selectinload` 를 붙이면 (예측)
 
 - 1번 코드의 첫 줄을 `session.query(Department).options(selectinload(Department.employees)).all()` 로 바꾸면 쿼리는 모두 몇 번 나가나?
 
-### 3. 두 학생이 과목을 나눠 들으면 (예측)
+3. 두 학생이 과목을 나눠 들으면 (예측)
 
 ```python
 # 질문용 발췌 — Student.courses 는 secondary=student_course
@@ -33,7 +33,7 @@ session.commit()
 - 커밋 뒤 `c1.students` 에는 누가 들어 있나?
 - 연결 테이블 `student_course` 에는 행이 몇 개 생기나?
 
-### 4. 부모만 세션에 넣었을 때 (예측)
+4. 부모만 세션에 넣었을 때 (예측)
 
 ```python
 # 질문용 발췌
@@ -47,23 +47,23 @@ session.commit()
 
 - 커밋 뒤 Charlie 의 `department_id` 에는 무엇이 들어 있나?
 
-### 5. 다대다에 연결 테이블이 필요한 까닭 (왜)
+5. 다대다에 연결 테이블이 필요한 까닭 (왜)
 
 - 학생 ↔ 과목 관계를 `students` 테이블의 외래키 컬럼 하나로 담을 수 없는 까닭은 무엇인가?
 
-### 6. `joinedload` 가 1:N 보다 N:1 에 권장되는 까닭 (왜)
+6. `joinedload` 가 1:N 보다 N:1 에 권장되는 까닭 (왜)
 
 - 1:N 컬렉션에 `joinedload` 를 쓰면 무엇이 비효율이 되나?
 
-### 7. `backref` 를 쓸 때의 반대편 (경계)
+7. `backref` 를 쓸 때의 반대편 (경계)
 
 - `Department.employees = relationship("Employee", backref="department")` 로만 적으면 `Employee` 클래스에 `department` 관계를 따로 적어야 하나?
 
-### 8. 원본 예제의 `joinedload(Department.employees)` (경계)
+8. 원본 예제의 `joinedload(Department.employees)` (경계)
 
 - 1:N 관계에 `joinedload` 를 쓴 원본 예제는 잘못 동작하는 코드인가, 아니면 권장만 어긋난 코드인가?
 
-### 9. `lazy="dynamic"` 과 세션 쿼리 (연결)
+9. `lazy="dynamic"` 과 세션 쿼리 (연결)
 
 - 직원이 수만 명인 부서에서 「이름이 A 로 시작하는 직원」만 읽고 싶을 때 `lazy="dynamic"` 이 보통 컬렉션보다 나은 까닭은 무엇인가?
 

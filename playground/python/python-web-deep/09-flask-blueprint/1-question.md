@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 상품 Blueprint 의 라우트 목록을 찍으면 (예측)
+1. 상품 Blueprint 의 라우트 목록을 찍으면 (예측)
 
 ```python
 # 질문용 발췌
@@ -28,7 +28,7 @@ for rule, methods, func in products_bp.routes:
 - 몇 줄이 어떤 꼴로 찍히나?
 - 첫 줄의 경로 끝은 어떤 글자로 끝나나?
 
-### 2. `create_app('development')` 이 찍는 줄의 차례 (예측)
+2. `create_app('development')` 이 찍는 줄의 차례 (예측)
 
 ```python
 # 질문용 발췌
@@ -39,7 +39,7 @@ print(f"\n등록된 Blueprint: {list(app.blueprints.keys())}")
 
 - 「앱 생성:」 다음에 어떤 줄들이 어떤 차례로 나오나?
 
-### 3. 라우트를 붙인 뒤 다른 접두사로 등록하면 (예측)
+3. 라우트를 붙인 뒤 다른 접두사로 등록하면 (예측)
 
 ```python
 # 질문용 발췌 — 원본의 Blueprint · Flask 시뮬레이션 클래스를 쓴다
@@ -56,26 +56,26 @@ print(bp.routes[0][0])
 - 등록 줄의 `prefix=` 뒤에는 무엇이 찍히나?
 - 마지막 줄에는 어떤 경로가 찍히나?
 
-### 4. 목록에 없는 설정 이름으로 팩토리를 부르면 (예측)
+4. 목록에 없는 설정 이름으로 팩토리를 부르면 (예측)
 - `create_app('staging')` 을 부르면 에러가 나나?
 - 만들어진 앱의 `app.config` 에는 무엇이 들어 있나?
 
-### 5. 앱을 모듈 전역 대신 팩토리로 만드는 까닭 (왜)
+5. 앱을 모듈 전역 대신 팩토리로 만드는 까닭 (왜)
 - 모듈 맨 위의 `app = Flask(...)` 대신 `create_app(config_name)` 을 쓰면 테스트에서 무엇이 쉬워지나?
 
-### 6. 확장을 `extensions.py` 에 두고 `init_app` 으로 묶는 까닭 (왜)
+6. 확장을 `extensions.py` 에 두고 `init_app` 으로 묶는 까닭 (왜)
 - `db` 를 `app/__init__.py` 에서 앱과 함께 만들면 모델 모듈과의 사이에 어떤 문제가 생기나?
 
-### 7. Blueprint import 를 `create_app` 함수 안에 둔 까닭 (왜)
+7. Blueprint import 를 `create_app` 함수 안에 둔 까닭 (왜)
 - 실제 Flask 코드에서 `from .auth import auth_bp` 를 패키지 맨 위가 아니라 `create_app` 안에 둔 것은 무엇을 피하려는 것인가?
 
-### 8. 같은 이름의 Blueprint 를 두 번 등록하면 (경계)
+8. 같은 이름의 Blueprint 를 두 번 등록하면 (경계)
 - 시뮬레이션의 `register_blueprint` 에 이름이 `'auth'` 인 서로 다른 Blueprint 둘을 차례로 넘기면 `app.blueprints` 에는 무엇이 남나?
 
-### 9. `before_request` · `errorhandler` 로 붙인 함수는 언제 불리나 (경계)
+9. `before_request` · `errorhandler` 로 붙인 함수는 언제 불리나 (경계)
 - 시뮬레이션에서 `@bp.before_request` 와 `@bp.errorhandler(404)` 로 등록한 함수가 실제로 실행되는 순간이 있나?
 
-### 10. 데코레이터를 붙인 `login` 을 직접 부르기 (연결)
+10. 데코레이터를 붙인 `login` 을 직접 부르기 (연결)
 - `@auth_bp.route('/login', methods=['POST'])` 를 붙인 뒤에도 `login()` 을 직접 부르면 원래 함수처럼 dict 가 나오는 것은 데코레이터의 어떤 성질 때문인가?
 
 ## 실습

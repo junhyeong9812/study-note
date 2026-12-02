@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 최소 가격을 40000 으로 바꾸면 (예측)
+1. 최소 가격을 40000 으로 바꾸면 (예측)
 
 ```java
 // 질문용 발췌 — XML 은 정리의 네 권(가격 36000, 33000, 42000, 45000 차례) 그대로
@@ -16,7 +16,7 @@ System.out.println(h.getBooks().size());
 
 - 어느 책이 「수집」, 어느 책이 「스킵」 로그를 남기고, 마지막 줄에는 몇이 찍히나?
 
-### 2. 작은 XML 을 통계 핸들러로 읽으면 (예측)
+2. 작은 XML 을 통계 핸들러로 읽으면 (예측)
 
 ```java
 // 질문용 발췌 — StatisticsHandler 로 이 XML 을 parse 한다
@@ -30,31 +30,31 @@ String xml = """
 
 - `printStats()` 가 알리는 요소 수 · 속성 수 · 텍스트 길이는 각각 얼마인가?
 
-### 3. 태그 하나를 읽을 때 불리는 메서드의 차례 (예측)
+3. 태그 하나를 읽을 때 불리는 메서드의 차례 (예측)
 
 - `<author>조슈아 블로크</author>` 한 줄을 읽는 동안 `BookHandler` 의 어느 메서드가 어떤 차례로, 몇 번씩 불리나?
 
-### 4. `characters()` 에서 값을 바로 대입하지 않고 `StringBuilder` 에 모으는 까닭 (왜)
+4. `characters()` 에서 값을 바로 대입하지 않고 `StringBuilder` 에 모으는 까닭 (왜)
 
 - 왜 `characters()` 에서 `title = new String(ch, start, length)` 로 바로 넣으면 위험한가?
 
-### 5. `endElement` 가 `currentBook == null` 검사로 시작하는 까닭 (왜)
+5. `endElement` 가 `currentBook == null` 검사로 시작하는 까닭 (왜)
 
 - 이 한 줄이 없으면 어느 종료 태그에서 무슨 일이 생기나?
 
-### 6. 「메모리를 거의 안 쓴다」가 어디까지 맞나 (경계)
+6. 「메모리를 거의 안 쓴다」가 어디까지 맞나 (경계)
 
 - 수 GB 짜리 도서 XML 에 `new BookHandler(0)` 을 쓰면 메모리 사용이 파일 크기와 상관없이 작게 유지되나?
 
-### 7. SAX 로 할 수 없는 일 (경계)
+7. SAX 로 할 수 없는 일 (경계)
 
 - 마지막 `<book>` 의 가격을 보고 첫 `<book>` 을 고쳐 파일에 다시 써야 한다면 SAX 로 되나, 무엇을 골라야 하나?
 
-### 8. SAX · StAX · DOM 의 차이 (연결)
+8. SAX · StAX · DOM 의 차이 (연결)
 
 - Push 와 Pull 은 「흐름을 누가 쥐나」에서 어떻게 다르고, DOM 은 이 둘과 무엇이 근본적으로 다른가?
 
-### 9. `ContentHandler` 를 직접 구현하지 않고 `DefaultHandler` 를 상속하는 까닭 (연결)
+9. `ContentHandler` 를 직접 구현하지 않고 `DefaultHandler` 를 상속하는 까닭 (연결)
 
 - `StatisticsHandler` 가 `endElement` 를 쓰지 않고도 핸들러로 동작할 수 있는 것은 무엇 덕분인가?
 

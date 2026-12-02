@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 6절처럼 `psutil` 코드를 삼중 따옴표 문자열에 담아 찍으면 (예측)
+1. 6절처럼 `psutil` 코드를 삼중 따옴표 문자열에 담아 찍으면 (예측)
 
 ```python
 # 질문용 발췌 — psutil 은 설치되어 있지 않다고 하자
@@ -16,7 +16,7 @@ print(f"CPU 사용률: {psutil.cpu_percent(interval=1)}%")
 
 - 화면에는 무엇이 나타나고, `psutil` 이 없어서 오류가 나는가?
 
-### 2. `/proc/meminfo` 한 줄을 원본 방식으로 자르면 (예측)
+2. `/proc/meminfo` 한 줄을 원본 방식으로 자르면 (예측)
 
 ```python
 # 질문용 발췌
@@ -29,11 +29,11 @@ print(key, int(value), int(value) / 1024)
 
 - 마지막 `print` 는 무엇을 찍는가?
 
-### 3. 원본 스크립트를 Windows 에서 처음부터 돌리면 (예측)
+3. 원본 스크립트를 Windows 에서 처음부터 돌리면 (예측)
 
 - 원본 스크립트는 Windows 에서 어느 절까지 진행되고, 어디서 무슨 일로 멈추는가?
 
-### 4. `load_avg` 튜플을 JSON 으로 바꾸면 (예측)
+4. `load_avg` 튜플을 JSON 으로 바꾸면 (예측)
 
 ```python
 # 질문용 발췌
@@ -44,27 +44,27 @@ print(json.dumps(info, indent=2, default=str))
 
 - `load_avg` 값은 JSON 안에서 어떤 꼴로 나타나고, `default=str` 은 여기서 쓰이는가?
 
-### 5. `os.getuid()` 를 `hasattr` 로 감싼 까닭 (왜)
+5. `os.getuid()` 를 `hasattr` 로 감싼 까닭 (왜)
 
 - 원본이 `os.getuid()` 를 곧장 부르지 않고 `hasattr(os, 'getuid')` 로 먼저 묻는 까닭은 무엇인가?
 
-### 6. `ru_maxrss / 1024` 를 「MB」 로 찍는 식 (경계)
+6. `ru_maxrss / 1024` 를 「MB」 로 찍는 식 (경계)
 
 - 이 식이 맞는 단위를 내는 OS 와 틀린 단위를 내는 OS 는 각각 어디이고, 틀리는 쪽에서 숫자는 어떻게 보이는가?
 
-### 7. `sys.maxsize` 를 「최대 정수」 라고 부르는 원본 (경계)
+7. `sys.maxsize` 를 「최대 정수」 라고 부르는 원본 (경계)
 
 - `sys.maxsize + 1` 이라는 정수를 만들 수 있는가, 그리고 `sys.maxsize` 는 실제로 무엇의 한계인가?
 
-### 8. `MemAvailable` 이나 `MemTotal` 이 없는 `/proc/meminfo` (경계)
+8. `MemAvailable` 이나 `MemTotal` 이 없는 `/proc/meminfo` (경계)
 
 - 두 키가 각각 빠졌을 때 원본의 사용률 계산은 어떻게 되는가?
 
-### 9. `platform.system()` 과 `sys.platform` (연결)
+9. `platform.system()` 과 `sys.platform` (연결)
 
 - 둘은 같은 사실을 어떻게 다른 꼴로 주며, OS 분기 코드에는 어느 쪽이 더 다루기 쉬운가?
 
-### 10. 표준 라이브러리 · `/proc` 파싱 · `psutil` 사이의 선택 (연결)
+10. 표준 라이브러리 · `/proc` 파싱 · `psutil` 사이의 선택 (연결)
 
 - 세 방법은 이식성과 설치 부담에서 어떻게 다르며, `psutil` 만이 원본에서 보여 주는 정보는 무엇인가?
 

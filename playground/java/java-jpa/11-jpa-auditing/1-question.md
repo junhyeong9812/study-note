@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 저장 전에 생성 시각을 읽으면 (예측)
+1. 저장 전에 생성 시각을 읽으면 (예측)
 
 ```java
 // 질문용 발췌
@@ -15,7 +15,7 @@ System.out.println(post.getCreatedAt());
 
 - `repository.save(post)` 를 부르기 전인 이 시점에 무엇이 찍힌다고 보나?
 
-### 2. 트랜잭션 안에서 `update` 를 부르고 커밋하면 (예측)
+2. 트랜잭션 안에서 `update` 를 부르고 커밋하면 (예측)
 
 ```java
 // 질문용 발췌 — 이미 저장된 post 를 다른 사용자가 수정
@@ -28,7 +28,7 @@ public void edit(Long id) {
 
 - 커밋 뒤 `createdAt` · `createdBy` · `updatedAt` · `updatedBy` 네 필드 가운데 값이 바뀌는 것은 어느 것인가?
 
-### 3. 같은 값으로 `update` 를 부르면 (예측)
+3. 같은 값으로 `update` 를 부르면 (예측)
 
 ```java
 // 질문용 발췌 — 저장된 제목·본문이 이미 "A", "B" 인 post
@@ -41,27 +41,27 @@ public void touch(Long id) {
 
 - 커밋 뒤 `updatedAt` 은 어떻게 된다고 보나?
 
-### 4. 어노테이션을 붙였는데 시각이 비어 있는 까닭 (왜)
+4. 어노테이션을 붙였는데 시각이 비어 있는 까닭 (왜)
 
 - 필드에 `@CreatedDate` 를 붙였는데 값이 채워지지 않는다면, 원본 설정에서 빠졌을 수 있는 두 가지는 무엇이고 각각 왜 필요한가?
 
-### 5. 생성 컬럼에 `updatable = false` 를 다는 까닭 (왜)
+5. 생성 컬럼에 `updatable = false` 를 다는 까닭 (왜)
 
 - `created_at` 과 `created_by` 에 `updatable = false` 를 주는 것은 무엇을 막기 위해서인가?
 
-### 6. 로그인 없이 도는 배치 작업에서 `created_by` (경계)
+6. 로그인 없이 도는 배치 작업에서 `created_by` (경계)
 
 - 스케줄러가 인증 정보 없이 `Post` 를 저장하면 원본의 `auditorProvider` 는 `created_by` 에 무엇을 넘기나?
 
-### 7. `SystemLog` 가 기록하는 감사 필드의 범위 (경계)
+7. `SystemLog` 가 기록하는 감사 필드의 범위 (경계)
 
 - `SystemLog` 를 저장하면 감사 필드 가운데 어떤 것이 생기고 어떤 것은 아예 없는가?
 
-### 8. `@MappedSuperclass` 와 테이블 (연결)
+8. `@MappedSuperclass` 와 테이블 (연결)
 
 - `BaseTimeEntity` 와 `BaseEntity` 에는 테이블이 생기지 않는데, 그 필드들은 데이터베이스의 어디에 컬럼으로 나타나나?
 
-### 9. `@PrePersist` / `@PreUpdate` 와 Spring Data Auditing (연결)
+9. `@PrePersist` / `@PreUpdate` 와 Spring Data Auditing (연결)
 
 - `AuditManualEntity` 방식과 `@CreatedDate` 방식은 무엇을 기대어 동작하며, 「누가」 를 기록하는 면에서는 어떤 차이가 있나?
 

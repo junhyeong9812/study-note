@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 리스트와 함수를 `side_effect` 로 준 뒤 (예측)
+1. 리스트와 함수를 `side_effect` 로 준 뒤 (예측)
 
 ```python
 # 질문용 발췌
@@ -22,7 +22,7 @@ c = m.compute(a)
 - `a` · `b` · `c` 는 각각 무엇인가?
 - `m.next_item.call_count` 는 얼마인가?
 
-### 2. 이미 있는 이메일로 `register` 를 부르면 (예측)
+2. 이미 있는 이메일로 `register` 를 부르면 (예측)
 
 ```python
 # 질문용 발췌
@@ -39,7 +39,7 @@ except ValueError:
 - `mock_db.create_user.call_count` 는 얼마인가?
 - 이 뒤에 `mock_email.send_welcome.assert_not_called()` 를 부르면 테스트는 어떻게 되나?
 
-### 3. `from` 으로 가져온 이름을 원래 자리에서 `patch` 하면 (예측)
+3. `from` 으로 가져온 이름을 원래 자리에서 `patch` 하면 (예측)
 
 ```python
 # 질문용 발췌
@@ -62,30 +62,30 @@ def test_has_config():
 - `has_config` 안에서 불리는 `exists` 는 대역인가 진짜인가?
 - 블록 끝에서 `m.call_count` 는 얼마인가?
 
-### 4. `patch` 경로를 「사용되는 곳」으로 잡는 까닭 (왜)
+4. `patch` 경로를 「사용되는 곳」으로 잡는 까닭 (왜)
 
 - `patch` 의 경로를 객체가 정의된 모듈이 아니라 그것을 쓰는 모듈 기준으로 적어야 하는 까닭은 무엇인가?
 - `fetch_weather` 테스트에서 `patch('urllib.request.urlopen')` 이 먹히는 까닭은 무엇인가?
 
-### 5. 프로퍼티를 `type(config)` 에 `PropertyMock` 으로 거는 까닭 (왜)
+5. 프로퍼티를 `type(config)` 에 `PropertyMock` 으로 거는 까닭 (왜)
 
 - 인스턴스 `config` 가 아니라 `type(config)` 에 `patch.object` 하는 까닭은 무엇인가?
 - 보통 `MagicMock` 대신 `new_callable=PropertyMock` 을 주는 까닭은 무엇인가?
 
-### 6. `return_value` 로는 모자라는 자리 (경계)
+6. `return_value` 로는 모자라는 자리 (경계)
 
 - `return_value` 로는 할 수 없고 `side_effect` 가 있어야 하는 경우 세 가지는 무엇인가?
 
-### 7. `ANY` 를 넣은 검증이 봐주는 범위 (경계)
+7. `ANY` 를 넣은 검증이 봐주는 범위 (경계)
 
 - `assert_called_with({"name": "Alice", "timestamp": ANY})` 는 실제 호출의 `name` 이 `"Bob"` 이었다면 통과하나?
 - 같은 mock 을 두 번 불렀고 첫 호출만 이 인자였다면 이 검증은 어느 호출을 보나?
 
-### 8. `UserService` 테스트에 `patch` 가 없는 까닭과 의존성 주입 (연결)
+8. `UserService` 테스트에 `patch` 가 없는 까닭과 의존성 주입 (연결)
 
 - `UserService` 테스트가 `patch` 없이 격리되는 것은 클래스의 어떤 설계 덕분인가?
 
-### 9. stub 과 mock — 한 객체의 두 역할 (연결)
+9. stub 과 mock — 한 객체의 두 역할 (연결)
 
 - `test_user_service_register` 에서 `return_value` 를 정하는 줄과 `assert_called_once_with` 줄은 각각 stub · mock 중 어느 역할인가?
 

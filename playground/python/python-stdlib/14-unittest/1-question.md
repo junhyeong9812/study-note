@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. bytes 를 돌려주도록 바꿔 끼운 함수 (예측)
+1. bytes 를 돌려주도록 바꿔 끼운 함수 (예측)
 
 ```python
 # 질문용 발췌
@@ -23,7 +23,7 @@ def test_process_user(self, mock_get):
 - `result` 에 담기는 문자열은 정확히 어떤 꼴인가?
 - 마지막 줄의 `assert_called_once_with(123)` 은 통과하나?
 
-### 2. 세 값을 넣은 side_effect 를 네 번 부르면 (예측)
+2. 세 값을 넣은 side_effect 를 네 번 부르면 (예측)
 
 ```python
 # 질문용 발췌
@@ -35,7 +35,7 @@ mock()
 
 - 마지막 줄의 네 번째 호출에서는 무슨 일이 생기나?
 
-### 3. 테스트 셋인 클래스의 준비 고리 (예측)
+3. 테스트 셋인 클래스의 준비 고리 (예측)
 
 ```python
 # 질문용 발췌
@@ -50,33 +50,33 @@ class T(unittest.TestCase):
 
 - 이 클래스를 한 번 돌리면 `setUpClass` 와 `setUp` 은 각각 몇 번 불리나?
 
-### 4. 계산기는 테스트마다, 임시 파일은 클래스당 한 번 (왜)
+4. 계산기는 테스트마다, 임시 파일은 클래스당 한 번 (왜)
 
 - `Calculator` 는 `setUp` 에서 매번 새로 만들고 임시 파일은 `setUpClass` 에서 한 번만 만드는 까닭은 무엇인가?
 
-### 5. patch 경로는 정의된 곳이 아니라 쓰이는 곳 (왜)
+5. patch 경로는 정의된 곳이 아니라 쓰이는 곳 (왜)
 
 - `patch` 에 함수가 정의된 모듈이 아니라 그 함수를 쓰는 모듈의 경로를 적어야 하는 까닭은 무엇인가?
 
-### 6. assertAlmostEqual 의 places 를 올리면 (경계)
+6. assertAlmostEqual 의 places 를 올리면 (경계)
 
 - `assertAlmostEqual(10 / 3, 3.333, places=3)` 은 통과하는데, `places=4` 로 올리면 판정은 어떻게 되나?
 
-### 7. subTest 안에서 한 케이스가 틀리면 (경계)
+7. subTest 안에서 한 케이스가 틀리면 (경계)
 
 - 짝수 판정 목록에서 `(4, True)` 를 `(4, False)` 로 잘못 적으면, 그 뒤의 `5` 와 `8` 케이스는 검사되나?
 - 같은 반복문에서 `subTest` 를 빼면 무엇이 달라지나?
 
-### 8. Mock 과 MagicMock 의 갈림길 (연결)
+8. Mock 과 MagicMock 의 갈림길 (연결)
 
 - `len()` 이나 `mock[0]` 처럼 파이썬 문법으로 쓰일 가짜를 만들 때 `Mock` 대신 `MagicMock` 을 고르는 까닭은 매직 메서드와 어떻게 이어지나?
 
-### 9. unittest 와 pytest, assertEqual 과 assert 문 (연결)
+9. unittest 와 pytest, assertEqual 과 assert 문 (연결)
 
 - 실무에서 더 간결하다는 `pytest` 가 있는데도 `unittest` 를 고를 만한 까닭은 무엇인가?
 - `unittest` 안에서 맨 `assert a == b` 대신 `self.assertEqual(a, b)` 를 쓰면 실패했을 때 무엇이 나아지나?
 
-### 10. 건너뛴 테스트의 집계 (경계)
+10. 건너뛴 테스트의 집계 (경계)
 
 - `@unittest.skipIf(True, "조건부 스킵")` 를 단 테스트는 결과에서 실패 · 에러 · 건너뜀 가운데 어디로 세나?
 

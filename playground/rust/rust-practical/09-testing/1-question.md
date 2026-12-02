@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 음수 금액을 `display()` 하면 (예측)
+1. 음수 금액을 `display()` 하면 (예측)
 
 ```rust
 // 질문용 발췌
@@ -18,7 +18,7 @@ println!("{}", b.display());
 - 두 줄에 각각 어떤 문자열이 찍히나?
 - 둘 중 금액의 뜻을 제대로 담지 못하는 줄은 어느 것인가?
 
-### 2. 검증에 걸린 결제와 Mock 의 호출 기록 (예측)
+2. 검증에 걸린 결제와 Mock 의 호출 기록 (예측)
 
 ```rust
 // 질문용 발췌
@@ -33,35 +33,35 @@ println!("{}", service.gateway.charge_call_count());
 
 - 마지막 줄이 찍는 수는 무엇인가?
 
-### 3. `run_tests` 의 마지막 줄 (예측)
+3. `run_tests` 의 마지막 줄 (예측)
 
 - 예제의 `run_tests` 를 끝까지 돌리면 「총 결과」 줄에 어떤 두 수가 찍히나?
 
-### 4. 금액을 `i64` 센트로 저장하는 까닭 (왜)
+4. 금액을 `i64` 센트로 저장하는 까닭 (왜)
 
 - `Money` 가 금액을 `f64` 달러가 아니라 `i64` 센트로 저장하는 까닭은 무엇인가?
 
-### 5. Mock 이 호출 기록을 `RefCell` 에 담는 까닭 (왜)
+5. Mock 이 호출 기록을 `RefCell` 에 담는 까닭 (왜)
 
 - `MockGateway` 가 `charge_calls` 를 그냥 `Vec` 이 아니라 `RefCell<Vec<…>>` 로 두는 까닭은 무엇인가?
 
-### 6. `test!` 매크로가 `catch_unwind` 를 쓰는 까닭 (왜)
+6. `test!` 매크로가 `catch_unwind` 를 쓰는 까닭 (왜)
 
 - `test!` 매크로가 테스트 본문을 `catch_unwind` 로 감싸지 않으면 무엇이 달라지나?
 
-### 7. 통화 코드 검사는 어디까지 막나 (경계)
+7. 통화 코드 검사는 어디까지 막나 (경계)
 
 - `Money::new(100, "원")` 은 `Ok` 와 `Err` 중 무엇을 돌려주나?
 
-### 8. `assert_eq!` 가 요구하는 것 (경계)
+8. `assert_eq!` 가 요구하는 것 (경계)
 
 - `Money` 의 `derive` 에서 `Debug` 를 빼면, `Money` 두 값을 통째로 `assert_eq!` 하는 테스트와 `money.amount` 만 비교하는 테스트는 각각 어떻게 되나?
 
-### 9. 같은 서비스에 진짜와 가짜를 꽂는 구조 (연결)
+9. 같은 서비스에 진짜와 가짜를 꽂는 구조 (연결)
 
 - 운영에서는 `StripeGateway`, 테스트에서는 `MockGateway` 를 `PaymentService` 에 넣을 수 있게 해 주는 짜임은 무엇인가?
 
-### 10. `run_tests` 를 `cargo test` 체계로 옮기면 (연결)
+10. `run_tests` 를 `cargo test` 체계로 옮기면 (연결)
 
 - 예제의 `test!` 블록들을 실제 `cargo test` 로 돌리는 테스트로 옮기면 코드의 꼴과 파일 배치는 어떻게 바뀌나?
 

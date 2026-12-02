@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 겹친 호출이 있는 코드를 `visit_Call` 로 훑으면 (예측)
+1. 겹친 호출이 있는 코드를 `visit_Call` 로 훑으면 (예측)
 
 ```python
 # 질문용 발췌 — CodeAnalyzer 의 visit_Call · _get_name 을 그대로 쓴다고 하자
@@ -21,11 +21,11 @@ print(analyzer.function_calls)
 
 - `function_calls` 에 어떤 이름들이 어떤 차례로 쌓이는가?
 
-### 2. 분석기의 `visit_ClassDef` 끝에 있는 `generic_visit` (왜)
+2. 분석기의 `visit_ClassDef` 끝에 있는 `generic_visit` (왜)
 
 - `visit_ClassDef` 가 `self.generic_visit(node)` 를 부르지 않으면 `functions` 목록에서 무엇이 빠지고, 왜 그런가?
 
-### 3. 디버그 변환기를 거친 함수를 하나만 부르면 (예측)
+3. 디버그 변환기를 거친 함수를 하나만 부르면 (예측)
 
 ```python
 # 질문용 발췌 — DebugTransformer 는 원본 그대로
@@ -45,15 +45,15 @@ print(f"add(3, 4) = {result}")
 
 - 화면에 찍히는 줄은 무엇이고, `multiply` 쪽 로그는 찍히는가?
 
-### 4. 변환기의 `visit_FunctionDef` 끝에 있는 `return node` (왜)
+4. 변환기의 `visit_FunctionDef` 끝에 있는 `return node` (왜)
 
 - `DebugTransformer.visit_FunctionDef` 에서 `return node` 를 지우면 변환된 나무의 함수 정의는 어떻게 되고, 왜 그런가?
 
-### 5. 변환 뒤에 부르는 `fix_missing_locations` (왜)
+5. 변환 뒤에 부르는 `fix_missing_locations` (왜)
 
 - 나무를 고친 뒤 `compile()` 하기 전에 `ast.fix_missing_locations()` 를 부르는 까닭은 무엇인가?
 
-### 6. `literal_eval` 에 두 문자열을 넣으면 (예측)
+6. `literal_eval` 에 두 문자열을 넣으면 (예측)
 
 ```python
 # 질문용 발췌
@@ -63,19 +63,19 @@ b = ast.literal_eval("__import__('os').system('ls')")
 
 - `a` 에는 무엇이 들어가고, `b` 줄은 어떻게 끝나는가?
 
-### 7. 문자열 필드가 하나도 없는 데이터클래스 생성 (경계)
+7. 문자열 필드가 하나도 없는 데이터클래스 생성 (경계)
 
 - `generate_dataclass('Point', {'x': 'int', 'y': 'int'})` 가 만든 소스를 `exec` 하면 어디서 깨지는가?
 
-### 8. `_get_name` 이 다루지 못하는 모양 (경계)
+8. `_get_name` 이 다루지 못하는 모양 (경계)
 
 - `a().b()` 호출이나 `from . import x` 를 분석기에 넣으면 기록되는 이름은 어떻게 되는가?
 
-### 9. `ast.unparse` 가 되살리지 못하는 것 (경계)
+9. `ast.unparse` 가 되살리지 못하는 것 (경계)
 
 - 주석이 달린 코드를 `parse` 했다가 `unparse` 하면 무엇이 원본과 달라질 수 있고, 어느 버전부터 쓸 수 있는가?
 
-### 10. 「쓰이지 않는 import」를 찾는 린터 (연결)
+10. 「쓰이지 않는 import」를 찾는 린터 (연결)
 
 - `CodeAnalyzer` 를 넓혀 import 했지만 쓰지 않은 이름을 찾으려면 무엇을 더 모아 무엇과 비교하면 되는가?
 

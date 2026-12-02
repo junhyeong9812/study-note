@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 본문 길이에 따라 달라지는 `summary` (예측)
+1. 본문 길이에 따라 달라지는 `summary` (예측)
 
 ```python
 # 질문용 발췌
@@ -16,7 +16,7 @@ def get_summary(self, obj):
 - `content` 가 250자인 글의 `summary` 는 몇 글자인가?
 - `content` 가 딱 200자인 글의 `summary` 끝에는 `...` 가 붙는가?
 
-### 2. 로그인하지 않은 사용자가 보내는 요청 (예측)
+2. 로그인하지 않은 사용자가 보내는 요청 (예측)
 
 ```python
 # 질문용 발췌
@@ -34,7 +34,7 @@ class PostViewSet(viewsets.ModelViewSet):
 - 그 목록 응답의 한 페이지에는 글이 최대 몇 개 담기는가?
 - 비로그인으로 `POST /api/posts/` 를 보내면 요청이 통과하는가?
 
-### 3. 라우터가 `@action` 두 개에 붙이는 주소 (예측)
+3. 라우터가 `@action` 두 개에 붙이는 주소 (예측)
 
 ```python
 # 질문용 발췌
@@ -51,34 +51,34 @@ router.register('posts', PostViewSet, basename='post')
 - `publish` 와 `popular` 는 각각 어떤 URL 과 HTTP 메서드로 불리는가?
 - `GET /api/posts/5/publish/` 를 보내면 `publish` 가 실행되는가?
 
-### 4. 태그 필드가 `tags` 와 `tag_ids` 둘인 까닭 (왜)
+4. 태그 필드가 `tags` 와 `tag_ids` 둘인 까닭 (왜)
 
 - 같은 모델 필드 `tags` 를 가리키는 시리얼라이저 필드를 왜 읽기용과 쓰기용 둘로 나눴는가?
 
-### 5. 작성자를 `perform_create` 에서 채우는 까닭 (왜)
+5. 작성자를 `perform_create` 에서 채우는 까닭 (왜)
 
 - 글쓴이를 요청 본문에서 받지 않고 `perform_create` 에서 `request.user` 로 채우는 까닭은 무엇인가?
 
-### 6. `validate()` 가 맡는 범위 (경계)
+6. `validate()` 가 맡는 범위 (경계)
 
 - 「게시 상태면 카테고리가 필요하다」 규칙을 `validate_status` 가 아니라 `validate` 에 두는 까닭은 무엇인가?
 - 이미 카테고리가 있는 글에 PATCH 로 `status` 만 `'PB'` 로 보내면 이 검증을 통과하는가?
 
-### 7. 로그인한 다른 사용자의 수정 요청 (경계)
+7. 로그인한 다른 사용자의 수정 요청 (경계)
 
 - 지금의 `PostViewSet` 에서 로그인한 사용자 B 가 사용자 A 의 글에 `PUT` 을 보내면 막히는가?
 - `IsAuthorOrReadOnly` 를 뷰에 붙인 뒤에도 `GET /api/posts/` 목록 요청에서 `has_object_permission` 이 불리는가?
 
-### 8. `popular` 액션에서 빠지는 것 (경계)
+8. `popular` 액션에서 빠지는 것 (경계)
 
 - `GET /api/posts/popular/?search=django` 에서 `search` 는 결과에 반영되는가?
 - `popular` 의 응답에는 `count` · `next` 같은 페이지 정보가 붙는가?
 
-### 9. `queryset` 의 `select_related` · `prefetch_related` 와 직렬화 (연결)
+9. `queryset` 의 `select_related` · `prefetch_related` 와 직렬화 (연결)
 
 - 글 목록을 직렬화할 때 `select_related('author__user', 'category')` 와 `prefetch_related('tags')` 는 어떤 문제를 막는가?
 
-### 10. 전역 설정과 뷰 속성, 인증과 권한 (연결)
+10. 전역 설정과 뷰 속성, 인증과 권한 (연결)
 
 - `settings.py` 의 `DEFAULT_PERMISSION_CLASSES` 와 뷰의 `permission_classes` 가 둘 다 있으면 어느 쪽이 적용되는가?
 - 인증과 권한은 요청 처리에서 각각 무엇을 정하는가?

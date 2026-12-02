@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 변환기가 붙은 경로에 두 주소로 요청하면 (예측)
+1. 변환기가 붙은 경로에 두 주소로 요청하면 (예측)
 
 ```python
 # 질문용 발췌
@@ -17,7 +17,7 @@ def user_profile(user_id):
 - `/user/42` 로 요청하면 응답 본문은 무엇이고, 함수 안에서 `user_id` 의 타입은 무엇인가?
 - `/user/abc` 로 요청하면 `user_profile` 이 불리는가?
 
-### 2. Blueprint 의 라우트가 닿는 주소 (예측)
+2. Blueprint 의 라우트가 닿는 주소 (예측)
 
 ```python
 # 질문용 발췌
@@ -32,7 +32,7 @@ app.register_blueprint(blog_bp)
 - 어떤 주소로 요청해야 `blog_detail(post_id=7)` 이 불리는가?
 - `register_blueprint` 줄을 지우면 그 주소로 요청했을 때 어떻게 되는가?
 
-### 3. 비밀 키를 두 번 넣으면 (예측)
+3. 비밀 키를 두 번 넣으면 (예측)
 
 ```python
 # 질문용 발췌
@@ -52,34 +52,34 @@ app.config.from_object(Config)
 - 이 코드가 다 실행된 뒤 세션 서명에 쓰이는 비밀 키는 무엇인가?
 - `ProductionConfig` 의 `SECRET_KEY` 와 `DEBUG` 는 앱 설정에 들어가는가?
 
-### 4. 파일 맨 끝의 `print` 줄이 도는 때 (예측)
+4. 파일 맨 끝의 `print` 줄이 도는 때 (예측)
 
 - `python flask-basics.py` 로 서버를 띄워 요청을 받고 있는 동안, 파일 맨 끝 `print` 줄들의 내용이 터미널에 찍혀 있는가?
 - 다른 모듈이 이 파일을 `import` 하면 그 `print` 줄들은 언제 실행되는가?
 
-### 5. `@app.route` 를 `@login_required` 보다 바깥에 두는 까닭 (왜)
+5. `@app.route` 를 `@login_required` 보다 바깥에 두는 까닭 (왜)
 
 - 두 데코레이터의 순서를 뒤집어 `@login_required` 를 맨 위에 두면 왜 로그인 검사가 사라지는가?
 
-### 6. 커스텀 데코레이터에 `@wraps(f)` 가 필요한 까닭 (왜)
+6. 커스텀 데코레이터에 `@wraps(f)` 가 필요한 까닭 (왜)
 
 - `@wraps(f)` 없이 `login_required` 를 여러 뷰에 붙이면 왜 Flask 라우팅에 문제가 생기는가?
 
-### 7. 서명만 되는 세션에서 `secret_key` 를 숨겨야 하는 까닭 (왜)
+7. 서명만 되는 세션에서 `secret_key` 를 숨겨야 하는 까닭 (왜)
 
 - `session` 은 내용을 숨기지 않고 서명만 하는데, 왜 `secret_key` 가 새면 로그인 검사가 무력해지는가?
 
-### 8. `g` 에 넣은 값이 살아 있는 범위 (경계)
+8. `g` 에 넣은 값이 살아 있는 범위 (경계)
 
 - 요청 A 의 `before_request` 에서 넣은 `g.start_time` 을 요청 A 의 `after_request` 에서 읽을 수 있는가?
 - 그 값을 다음 요청 B 에서 읽을 수 있는가?
 
-### 9. 원본 코드가 요청 때에야 깨지는 두 자리 (경계)
+9. 원본 코드가 요청 때에야 깨지는 두 자리 (경계)
 
 - 로그인하지 않고 `/dashboard` 에 요청하면 어느 줄에서 무엇 때문에 실패하는가?
 - `/item/1` 에 요청하면 어느 줄에서 무엇 때문에 실패하는가?
 
-### 10. `abort` · `errorhandler` 와 파이썬 예외 (연결)
+10. `abort` · `errorhandler` 와 파이썬 예외 (연결)
 
 - `abort(404)` 와 `@app.errorhandler(404)` 의 관계는 파이썬의 어떤 문법 짝과 같은 구조인가?
 

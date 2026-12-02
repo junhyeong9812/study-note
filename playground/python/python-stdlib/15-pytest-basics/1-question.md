@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 앞 테스트가 넣은 값과 뒤 테스트 (예측)
+1. 앞 테스트가 넣은 값과 뒤 테스트 (예측)
 
 ```python
 # 질문용 발췌
@@ -26,7 +26,7 @@ def test_sample_data(sample_data):   # sample_data 는 db 를 받아 user1 · us
 - `test_db_insert` 가 먼저 돌고 `test_sample_data` 가 뒤에 돈다면, 뒤 테스트 안에서 `sample_data.get('key')` 는 무엇을 돌려주나?
 - `test_db_insert` 가 끝난 뒤, 그 테스트가 받았던 `Database` 객체의 `connected` 는 무엇인가?
 
-### 2. 튜플 목록과 `pytest.param` (예측)
+2. 튜플 목록과 `pytest.param` (예측)
 
 ```python
 # 질문용 발췌
@@ -47,7 +47,7 @@ def test_string_length(text, expected):
 - `test_string_length` 의 각 케이스는 결과에서 무엇으로 구분되나?
 - `korean` 케이스는 통과하나?
 
-### 3. `10 / 3` 을 두 방식으로 비교하면 (예측)
+3. `10 / 3` 을 두 방식으로 비교하면 (예측)
 
 ```python
 # 질문용 발췌
@@ -60,39 +60,39 @@ def test_b():
 
 - 두 테스트 중 통과하는 것은 어느 쪽인가?
 
-### 4. fixture 가 `return` 대신 `yield` 를 쓰는 까닭 (왜)
+4. fixture 가 `return` 대신 `yield` 를 쓰는 까닭 (왜)
 
 - `db` fixture 가 `yield` 를 쓰는 까닭은 무엇인가?
 - `yield` 다음 줄은 언제 실행되나?
 
-### 5. `skip` · `skipif` · `xfail` 의 경계 (경계)
+5. `skip` · `skipif` · `xfail` 의 경계 (경계)
 
 - `test_not_implemented` 와 `test_known_bug` 중 몸통이 실제로 실행되는 것은 어느 쪽인가?
 - `test_known_bug` 의 `assert 1 == 2` 가 실패해도 전체 실행이 실패로 세지지 않는 까닭은 무엇인가?
 - 원본의 `skipif(True, ...)` 는 `skip` 과 결과가 어떻게 다른가?
 
-### 6. `pytest.raises` 의 `match` 는 어디까지 보나 (경계)
+6. `pytest.raises` 의 `match` 는 어디까지 보나 (경계)
 
 - `match="zero"` 대신 `match="Cannot"` 을 주어도 `test_divide_by_zero` 는 통과하나?
 - `with` 블록 안의 호출이 아무 예외도 던지지 않으면 테스트는 어떻게 되나?
 
-### 7. scope 를 넓히면 테스트끼리 의존이 생기는 까닭 (왜)
+7. scope 를 넓히면 테스트끼리 의존이 생기는 까닭 (왜)
 
 - `module_resource` 처럼 리스트를 돌려주는 fixture 를 `scope='module'` 로 두면 왜 테스트끼리 의존이 생길 수 있나?
 - scope 를 지정하지 않은 fixture 는 얼마 만에 새로 만들어지나?
 
-### 8. pytest 가 없는 환경에서 `python` 으로 직접 실행 (경계)
+8. pytest 가 없는 환경에서 `python` 으로 직접 실행 (경계)
 
 - pytest 를 설치하지 않은 환경에서 이 파일을 `python` 으로 직접 돌리면 `__main__` 블록까지 갈 수 있나?
 - pytest 가 설치되어 있어도 `python` 으로 직접 돌릴 때 `test_db_insert` 가 실행되지 않는 까닭은 무엇인가?
 
-### 9. `conftest.py` 와 fixture 체인 · `autouse` (연결)
+9. `conftest.py` 와 fixture 체인 · `autouse` (연결)
 
 - 테스트 파일이 `conftest.py` 의 `api_client` 를 import 없이 인자로 받을 수 있는 까닭은 무엇인가?
 - `api_client(auth_token)` 은 앞의 `sample_data(db)` 와 어떤 점에서 같은 구조인가?
 - `reset_state` 처럼 `autouse=True` 를 붙이면 무엇이 편해지고 무엇을 잃나?
 
-### 10. 내장 fixture 와 직접 만든 fixture 의 다리 (연결)
+10. 내장 fixture 와 직접 만든 fixture 의 다리 (연결)
 
 - `monkeypatch` · `tmp_path` · `capsys` 는 테스트 함수에 어떤 방식으로 들어오나?
 - `monkeypatch.setattr` 로 바꾼 `os.path.exists` 는 테스트가 끝난 뒤 어떻게 되나?

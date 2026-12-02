@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 날짜가 없는 카드에서 꺼낸 값들 (예측)
+1. 날짜가 없는 카드에서 꺼낸 값들 (예측)
 
 ```python
 # 질문용 발췌 — 카드 HTML: <div class="article-card"><h2 class="title">첫 글</h2><a href="/a/1">더보기</a></div>
@@ -17,7 +17,7 @@ author = article.css('.author-name::text').get()
 
 - `title` · `link` · `date` · `author` 에는 각각 무엇이 들어가나?
 
-### 2. 제목 없는 Item 이 지나가는 길 (예측)
+2. 제목 없는 Item 이 지나가는 길 (예측)
 
 ```python
 # 질문용 발췌 — settings.py
@@ -30,7 +30,7 @@ ITEM_PIPELINES = {
 
 - `title` 이 빈 Item 하나가 들어오면 세 Pipeline 중 어느 것의 `process_item` 이 불리고, 그 Item 은 `output.json` 에 들어가나?
 
-### 3. ItemLoader 가 만든 `title` 과 `content` (예측)
+3. ItemLoader 가 만든 `title` 과 `content` (예측)
 
 ```python
 # 질문용 발췌 — ArticleLoader 의 프로세서는 예제와 같다
@@ -42,31 +42,31 @@ item = loader.load_item()
 
 - `item['title']` 과 `item['content']` 는 각각 무엇인가?
 
-### 4. 상세 페이지로 갈 때 `response.follow` 를 쓰는 까닭 (왜)
+4. 상세 페이지로 갈 때 `response.follow` 를 쓰는 까닭 (왜)
 
 - 카드에서 꺼낸 `href` 가 `/a/1` 같은 값일 때, 왜 `response.follow` 로 요청을 만드나?
 
-### 5. 제목을 `meta` 에 실어 보내는 까닭 (왜)
+5. 제목을 `meta` 에 실어 보내는 까닭 (왜)
 
 - `parse_detail` 은 왜 제목과 날짜를 상세 페이지에서 다시 뽑지 않고 `response.meta` 에서 꺼내나?
 
-### 6. `settings.py` 는 16, 스파이더는 8 (경계)
+6. `settings.py` 는 16, 스파이더는 8 (경계)
 
 - `CONCURRENT_REQUESTS` 가 `settings.py` 에서 16 이고 `ArticleSpider.custom_settings` 에서 8 이면, `articles` 스파이더는 어느 값으로 돌고 다른 스파이더는 어떻게 되나?
 
-### 7. 카드 안에서 점 없이 쓴 XPath (경계)
+7. 카드 안에서 점 없이 쓴 XPath (경계)
 
 - ItemLoader 의 태그 XPath 를 `'.//span[@class="tag"]/text()'` 대신 `'//span[@class="tag"]/text()'` 로 쓰면 어디까지 찾게 되나?
 
-### 8. 클래스가 둘인 본문 div (경계)
+8. 클래스가 둘인 본문 div (경계)
 
 - 본문이 `<div class="article-body wide">` 일 때 `//div[@class="article-body"]//text()` 는 본문을 고를 수 있나?
 
-### 9. `parse` 가 `return` 대신 `yield` 를 쓰는 것 (연결)
+9. `parse` 가 `return` 대신 `yield` 를 쓰는 것 (연결)
 
 - 파이썬 제너레이터의 어떤 성질 덕분에 `parse` 하나가 상세 요청 · 다음 페이지 요청 · Item 을 섞어 내보낼 수 있나?
 
-### 10. 서버 부하와 Scrapy 의 속도 (연결)
+10. 서버 부하와 Scrapy 의 속도 (연결)
 
 - Twisted 기반 비동기라 빠르다는 성질은 `DOWNLOAD_DELAY` · `AUTOTHROTTLE` · `ROBOTSTXT_OBEY` 를 켜야 하는 까닭과 어떻게 이어지나?
 

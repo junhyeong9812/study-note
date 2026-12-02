@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. main 의 GET 요청이 찍는 줄 (예측)
+1. main 의 GET 요청이 찍는 줄 (예측)
 
 ```rust
 // 질문용 발췌 — client 는 base_url "https://api.example.com/v1" 로 만들었다
@@ -20,7 +20,7 @@ println!("  응답: {}", resp.body);
 - `send` 가 찍는 첫 줄에서 메서드와 URL 은 어떤 글자로 나오나?
 - 그 뒤로 찍히는 두 줄은 무엇인가?
 
-### 2. PUT 으로 `/users` 를 보내면 (예측)
+2. PUT 으로 `/users` 를 보내면 (예측)
 
 ```rust
 // 질문용 발췌 — 같은 client
@@ -31,7 +31,7 @@ println!("{}", resp.status);
 - `send` 가 찍는 상태 줄은 무엇인가?
 - 이때 `unwrap()` 은 패닉하나?
 
-### 3. 기본 URL 이 있는 클라이언트에 전체 URL 을 넘기면 (예측)
+3. 기본 URL 이 있는 클라이언트에 전체 URL 을 넘기면 (예측)
 
 ```rust
 // 질문용 발췌 — base_url 은 "https://api.example.com/v1"
@@ -41,37 +41,37 @@ let rb = client.get("https://other.example.com/ping");
 - `rb.url` 에는 어떤 문자열이 들어가나?
 - 이 빌더로 `send` 하면 어느 응답 팔로 가나?
 
-### 4. main 끝의 겹친 중괄호 (예측)
+4. main 끝의 겹친 중괄호 (예측)
 
 - `println!(r#"..."#)` 안에 적힌 `{{` 와 `}}` 는 화면에 어떤 글자로 찍히나?
 - 원본은 왜 중괄호를 겹쳐 썼나?
 
-### 5. `Client` 를 한 번만 만들라는 까닭 (왜)
+5. `Client` 를 한 번만 만들라는 까닭 (왜)
 
 - `reqwest::Client` 를 요청마다 새로 만들지 말고 재사용하라는 까닭은 무엇인가?
 - 이 시뮬레이션의 `Client` 에도 그 까닭이 실제로 들어 있나?
 
-### 6. 빌더는 `mut self` 를, `get` 은 `&self` 를 받는 까닭 (왜)
+6. 빌더는 `mut self` 를, `get` 은 `&self` 를 받는 까닭 (왜)
 
 - 설정 메서드가 `self` 를 값으로 받아 다시 돌려주는 꼴은 무엇을 가능하게 하나?
 - `Client::get` 이 `&self` 를 빌리는 것은 클라이언트 재사용과 어떻게 이어지나?
 
-### 7. 같은 헤더 키가 두 번 들어오면 (경계)
+7. 같은 헤더 키가 두 번 들어오면 (경계)
 
 - 기본 헤더 `User-Agent: rust-app/1.0` 을 가진 클라이언트에서 한 요청이 `.header("User-Agent", "other")` 를 부르면, 그 요청과 다음 요청의 `User-Agent` 는 각각 무엇인가?
 - `.json(..)` 다음에 `.header("Content-Type", "text/plain")` 을 부르면 어느 값이 남나?
 
-### 8. `ApiError` 세 갈래가 생기는 자리 (경계)
+8. `ApiError` 세 갈래가 생기는 자리 (경계)
 
 - `fetch_users` 에서 `Network` · `Status` · `Parse` 는 각각 어느 단계에서 생기나?
 - 이 시뮬레이션에서 끝내 생길 수 없는 갈래는 무엇인가?
 
-### 9. `map_err` 와 `?` 의 짝 (연결)
+9. `map_err` 와 `?` 의 짝 (연결)
 
 - `send()` 의 `Result<Response, String>` 에 `map_err` 없이 `?` 만 붙이면 왜 `fetch_users` 가 컴파일되지 않나?
 - 상태 코드 검사는 왜 `?` 가 아니라 `if` 로 따로 하나?
 
-### 10. 시뮬레이션에서 실제 reqwest 로 (연결)
+10. 시뮬레이션에서 실제 reqwest 로 (연결)
 
 - 실제 reqwest 코드에서 `.await` 는 체인의 어느 두 자리에 붙나?
 - 시뮬레이션의 `json::<String>()` 이 실제에서 `Vec<User>` 를 돌려줄 때 그 변환은 누가 맡나?

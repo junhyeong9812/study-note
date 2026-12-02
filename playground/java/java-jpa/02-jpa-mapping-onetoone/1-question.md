@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. `Member` 를 찾아 오기만 하면 (예측)
+1. `Member` 를 찾아 오기만 하면 (예측)
 
 ```java
 // 질문용 발췌 — @Transactional 메서드 안
@@ -17,7 +17,7 @@ String where = member.getLocker().getLocation();
 - 첫 줄이 끝난 시점에 `Locker` 테이블을 읽는 조회가 이미 일어났나, 그리고 `member.locker` 필드에는 무엇이 들어 있나?
 - 둘째 줄에서는 무슨 일이 일어나나?
 
-### 2. `Locker` 를 찾아 오기만 하면 (예측)
+2. `Locker` 를 찾아 오기만 하면 (예측)
 
 ```java
 // 질문용 발췌 — Locker.member 는 @OneToOne(mappedBy = "locker", fetch = FetchType.LAZY)
@@ -27,7 +27,7 @@ Locker locker = entityManager.find(Locker.class, 7L);
 
 - 이 시점까지 `members` 테이블을 읽는 조회가 일어날 수 있나, 그렇다면 왜인가?
 
-### 3. `removeLocker()` 뒤 커밋하면 (예측)
+3. `removeLocker()` 뒤 커밋하면 (예측)
 
 ```java
 // 질문용 발췌 — @Transactional 메서드 안, member 는 영속 상태, locker_id = 7
@@ -38,28 +38,28 @@ member.removeLocker();
 
 - 커밋 뒤 `members.locker_id` 와 `Locker` 테이블의 `id = 7` 행은 각각 어떻게 되나?
 
-### 4. `mappedBy` 쪽은 프록시를 만들기 어렵다 (왜)
+4. `mappedBy` 쪽은 프록시를 만들기 어렵다 (왜)
 
 - `Member` 쪽은 지연 로딩이 되는데 `Locker` 쪽은 왜 프록시를 넣어 둘 수 없나?
 
-### 5. 일대일인데 `@JoinColumn` 에 `unique = true` 를 붙인다 (왜)
+5. 일대일인데 `@JoinColumn` 에 `unique = true` 를 붙인다 (왜)
 
 - `@OneToOne` 을 이미 적었는데도 FK 컬럼에 `unique = true` 를 따로 주는 까닭은 무엇인가?
 
-### 6. `@MapsId` 를 쓴 `UserDetail` 의 id (경계)
+6. `@MapsId` 를 쓴 `UserDetail` 의 id (경계)
 
 - `UserDetail` 의 id 값은 어디서 오며, `User` 없이 `UserDetail` 만 저장할 수 있나?
 
-### 7. 편의 메서드의 한 줄을 빼면 (경계)
+7. 편의 메서드의 한 줄을 빼면 (경계)
 
 - `assignLocker()` 에서 `locker.setMember(this);` 를 빼면 DB 와 자바 객체 중 무엇은 맞고 무엇이 어긋나나?
 - 반대로 `locker.setMember(member)` 만 부르고 `Member.locker` 를 비워 두면 `locker_id` 는 어떻게 되나?
 
-### 8. `save` 없이 `Locker` 가 INSERT 되는 흐름 (연결)
+8. `save` 없이 `Locker` 가 INSERT 되는 흐름 (연결)
 
 - `MemberService.assignLocker()` 에는 `save` 호출이 없는데 `Locker` 가 저장되는 것은 영속성 컨텍스트의 어떤 동작과 cascade 가 맞물린 결과인가?
 
-### 9. FK 위치를 고르는 기준과 LAZY 팁 (연결)
+9. FK 위치를 고르는 기준과 LAZY 팁 (연결)
 
 - 회원을 자주 읽고 사물함은 가끔 꺼내 보는 서비스라면, 원본 팁에 비추어 FK 를 어느 테이블에 두는 것이 유리한가?
 

@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 나이 내림차순 상위 둘과 복합 조건 (예측)
+1. 나이 내림차순 상위 둘과 복합 조건 (예측)
 
 ```python
 # 질문용 발췌 — users 에 Alice(30), Bob(25), Charlie(35) 가 이 차례로 들어 있다
@@ -16,7 +16,7 @@ result = session.query(User).filter(User.age >= 30, User.name != "Charlie").all(
 - `ordered` 에는 누가 어떤 차례로 들어 있나?
 - `result` 에는 누가 들어 있나?
 
-### 2. 벌크 update 뒤 Charlie 를 지우면 (예측)
+2. 벌크 update 뒤 Charlie 를 지우면 (예측)
 
 ```python
 # 질문용 발췌 — Alice(31), Bob(25), Charlie(35) 인 상태에서 시작한다
@@ -30,35 +30,35 @@ remaining = session.query(User).all()
 
 - `remaining` 에는 누가 남고, Bob 의 `age` 는 얼마인가?
 
-### 3. add 만 하고 commit 하기 전의 id (예측)
+3. add 만 하고 commit 하기 전의 id (예측)
 
 - `user1 = User(name="Alice", ...)` 을 만들고 `session.add(user1)` 만 한 상태에서 `user1.id` 를 찍으면 무엇이 보이나?
 
-### 4. `sessionmaker` 의 결과에 괄호를 또 붙이는 까닭 (왜)
+4. `sessionmaker` 의 결과에 괄호를 또 붙이는 까닭 (왜)
 
 - `SessionLocal = sessionmaker(bind=engine)` 뒤에 왜 `SessionLocal()` 처럼 한 번 더 호출해야 하나?
 
-### 5. 세션을 `with` 로 여는 까닭 (왜)
+5. 세션을 `with` 로 여는 까닭 (왜)
 
 - 예제가 CRUD 마다 `with SessionLocal() as session:` 으로 세션을 여는 것은 무엇을 얻으려는 것인가?
 
-### 6. `filter_by` 가 닿는 범위 (경계)
+6. `filter_by` 가 닿는 범위 (경계)
 
 - `filter_by` 로 「나이가 30 이상」이나 「이름이 A 또는 B」를 쓸 수 있나?
 
-### 7. 벌크 update 가 건너뛰는 것 (경계)
+7. 벌크 update 가 건너뛰는 것 (경계)
 
 - `query(...).update({...})` 는 속성 할당 방식과 비교해 무엇을 얻고 무엇을 잃나?
 
-### 8. `first()` 가 아무것도 못 찾으면 (경계)
+8. `first()` 가 아무것도 못 찾으면 (경계)
 
 - `filter_by(name="Alice").first()` 가 행을 못 찾았는데 바로 `user.age = 31` 을 하면 어떻게 되나?
 
-### 9. 레거시 `query` 와 2.0 의 `select()` (연결)
+9. 레거시 `query` 와 2.0 의 `select()` (연결)
 
 - 예제의 `session.query(User).all()` 을 2.0 권장 꼴로 바꾸면 어떻게 쓰고, 모델 베이스 쪽에서는 무엇이 권장되나?
 
-### 10. `default` 와 `server_default`, 그리고 `echo` (연결)
+10. `default` 와 `server_default`, 그리고 `echo` (연결)
 
 - `age = Column(Integer, default=0)` 의 기본값은 어느 쪽(파이썬 · DB)에서 채워지며, 실제로 어떤 SQL 이 나가는지 보려면 무엇을 켜나?
 

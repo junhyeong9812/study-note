@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 로컬 셸로 `echo` 를 돌리면 (예측)
+1. 로컬 셸로 `echo` 를 돌리면 (예측)
 
 ```python
 # 질문용 발췌 — POSIX 셸(bash 등)에서 돌린다고 가정
@@ -19,7 +19,7 @@ print(f"exit_code: {result.returncode}")
 - 두 줄은 각각 어떻게 찍히나?
 - 큰따옴표는 찍히는 글자에 남나?
 
-### 2. 키와 비밀번호를 둘 다 주면 (예측)
+2. 키와 비밀번호를 둘 다 주면 (예측)
 
 ```python
 # 질문용 발췌
@@ -29,7 +29,7 @@ mgr.connect()   # connect 안에서 만들어지는 connect_kwargs 를 본다
 
 - `client.connect(**connect_kwargs)` 직전, `connect_kwargs` 에는 어떤 키들이 어떤 값으로 들어 있나?
 
-### 3. 없는 디렉터리를 원격에서 `ls` 하면 (예측)
+3. 없는 디렉터리를 원격에서 `ls` 하면 (예측)
 
 ```python
 # 질문용 발췌
@@ -41,35 +41,35 @@ with SSHManager('server.com', 'admin', password='secret') as ssh:
 - `result` 의 `stdout` · `stderr` · `exit_code` 는 각각 어떤 꼴의 값인가?
 - 이 줄에서 파이썬 예외가 나나?
 
-### 4. `AutoAddPolicy` 를 프로덕션에서 피하는 까닭 (왜)
+4. `AutoAddPolicy` 를 프로덕션에서 피하는 까닭 (왜)
 
 - 처음 보는 호스트 키를 자동으로 받아들이면 어떤 공격에 열리나?
 - 대신 무엇을 쓰라고 하나?
 
-### 5. `connect` 안에서 `import paramiko` 를 하는 까닭 (왜)
+5. `connect` 안에서 `import paramiko` 를 하는 까닭 (왜)
 
 - 파일 맨 위가 아니라 메서드 안에 import 를 두면 무엇이 달라지나?
 
-### 6. 여러 서버 실행에 스레드 풀이 잘 맞는 까닭 (왜)
+6. 여러 서버 실행에 스레드 풀이 잘 맞는 까닭 (왜)
 
 - 서버 한 대에 SSH 명령을 돌리는 일은 시간을 주로 어디에 쓰며, 그것이 스레드와 어떻게 이어지나?
 
-### 7. `with SSHManager(...)` 블록 안에서 예외가 나면 (경계)
+7. `with SSHManager(...)` 블록 안에서 예외가 나면 (경계)
 
 - 연결은 닫히나?
 - 그 예외는 `with` 바깥으로 나가나, 삼켜지나?
 
-### 8. `__enter__` 의 `connect()` 가 인증 실패로 예외를 던지면 (경계)
+8. `__enter__` 의 `connect()` 가 인증 실패로 예외를 던지면 (경계)
 
 - 이때 `__exit__` 는 불리나?
 - 만들어 둔 `SSHClient` 는 어떻게 되나?
 
-### 9. 터널을 지나 DB 에 닿는 길 (연결)
+9. 터널을 지나 DB 에 닿는 길 (연결)
 
 - `psycopg2` 가 `127.0.0.1` 로 붙을 때 실제 데이터는 어떤 경로로 `db-server.internal` 에 닿나?
 - `remote_bind_address` 의 `db-server.internal` 은 누구 기준에서 풀리는 이름인가?
 
-### 10. `subprocess.run` 과 `exec_command` 의 짝 (연결)
+10. `subprocess.run` 과 `exec_command` 의 짝 (연결)
 
 - `result.stdout` 과 `result.returncode` 는 paramiko 의 무엇에 각각 대응하나?
 - `shell=True` 가 품은 위험은 원격 `exec_command` 에도 있나?

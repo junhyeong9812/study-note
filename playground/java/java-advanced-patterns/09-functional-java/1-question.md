@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. `parseAge` 에 세 입력을 넣고 `flatMap` 으로 이으면 (예측)
+1. `parseAge` 에 세 입력을 넣고 `flatMap` 으로 이으면 (예측)
 
 ```java
 // 질문용 발췌
@@ -18,7 +18,7 @@ System.out.println(r1); System.out.println(r2); System.out.println(r3);
 - 세 줄에는 각각 무엇이 찍히나?
 - `r2` 와 `r3` 를 만들 때 `classifyAge` 는 불리나?
 
-### 2. `Try` 체인에서 `10.0` 을 0 으로 나누면 (예측)
+2. `Try` 체인에서 `10.0` 을 0 으로 나누면 (예측)
 
 ```java
 // 질문용 발췌
@@ -30,7 +30,7 @@ System.out.println("10/0 -> " + t3);
 
 - 이 줄에는 무엇이 찍히나?
 
-### 3. 가입 폼 세 칸이 모두 틀렸을 때 `combine` 하면 (예측)
+3. 가입 폼 세 칸이 모두 틀렸을 때 `combine` 하면 (예측)
 
 ```java
 // 질문용 발췌
@@ -41,31 +41,31 @@ System.out.println("검증 결과: " + r);
 
 - 에러는 몇 개가 어떤 차례로 모이나?
 
-### 4. `classifyAge` 를 잇는 데 `map` 이 아니라 `flatMap` 을 쓰는 까닭 (왜)
+4. `classifyAge` 를 잇는 데 `map` 이 아니라 `flatMap` 을 쓰는 까닭 (왜)
 
 - `parseAge("25").map(age -> classifyAge(age))` 로 쓰면 결과 타입이 왜 문제가 되나?
 
-### 5. `Try.map` 이 `Try.of` 를 다시 부르는 까닭 (왜)
+5. `Try.map` 이 `Try.of` 를 다시 부르는 까닭 (왜)
 
 - `Try.map` 이 `fn.apply(value)` 를 그냥 부르지 않고 `Try.of` 로 감싸는 것은 무엇을 위해서인가?
 
-### 6. `Either.map` 에 넘긴 함수가 예외를 던지면 (경계)
+6. `Either.map` 에 넘긴 함수가 예외를 던지면 (경계)
 
 - `Right` 에 `map` 을 걸었는데 그 함수가 예외를 던지면 결과는 `Left` 가 되나, 아니면 어떻게 되나?
 
-### 7. 검사 예외를 던지는 메서드를 `Try.of` 로 감싸면 (경계)
+7. 검사 예외를 던지는 메서드를 `Try.of` 로 감싸면 (경계)
 
 - `throws IOException` 이 선언된 메서드를 부르는 람다를 이 구현의 `Try.of` 에 넘기면 어디서 막히나?
 
-### 8. `Validation.invalid` 에 빈 목록을 넘기면 (경계)
+8. `Validation.invalid` 에 빈 목록을 넘기면 (경계)
 
 - `Validation.invalid(new ArrayList<>())` 로 만든 객체의 `isValid()` 는 무엇을 돌려주나?
 
-### 9. 폼 검증에 `Either` 대신 `Validation` 을 쓰는 까닭 (연결)
+9. 폼 검증에 `Either` 대신 `Validation` 을 쓰는 까닭 (연결)
 
 - 같은 세 칸 검증을 `Either` 의 `flatMap` 으로 이으면 사용자는 에러를 몇 개 보게 되나?
 
-### 10. `Try<T>` 를 `Either` 로 옮겨 적으면 (연결)
+10. `Try<T>` 를 `Either` 로 옮겨 적으면 (연결)
 
 - `Try<T>` 는 어떤 꼴의 `Either` 와 대응하고, 실패 쪽 타입이 무엇으로 정해져 있나?
 

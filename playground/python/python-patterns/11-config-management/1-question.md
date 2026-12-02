@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. 네 가지 `APP_DEBUG` 값의 불린 변환 (예측)
+1. 네 가지 `APP_DEBUG` 값의 불린 변환 (예측)
 
 ```python
 # 질문용 발췌
@@ -18,12 +18,12 @@ for raw in ["true", "TRUE", "1", "yes"]:
 
 - 네 줄은 각각 어떻게 찍히나?
 
-### 2. 환경변수를 읽은 뒤 거치는 변환 (왜)
+2. 환경변수를 읽은 뒤 거치는 변환 (왜)
 
 - `from_env` 가 포트를 `int(...)` 로, 디버그를 `.lower() == "true"` 로 감싸는 까닭은 무엇인가?
 - 디버그를 `bool(...)` 로 감싸면 안 되는 까닭은 무엇인가?
 
-### 3. 세 환경을 차례로 고르는 반복문 (예측)
+3. 세 환경을 차례로 고르는 반복문 (예측)
 
 ```python
 # 질문용 발췌
@@ -44,7 +44,7 @@ for env in ["development", "production", "testing"]:
 
 - 세 줄은 각각 무엇인가?
 
-### 4. 클래스 정의 뒤에 바꾼 환경변수 (예측)
+4. 클래스 정의 뒤에 바꾼 환경변수 (예측)
 
 ```python
 # 질문용 발췌
@@ -60,31 +60,31 @@ print(ProductionConfig().DATABASE_URL)
 
 - 무엇이 찍히나?
 
-### 5. 중첩 설정 필드에 `default_factory` 를 쓰는 까닭 (왜)
+5. 중첩 설정 필드에 `default_factory` 를 쓰는 까닭 (왜)
 
 - `database` 필드의 기본값을 `DatabaseConfig()` 가 아니라 `field(default_factory=DatabaseConfig)` 로 주는 까닭은 무엇인가?
 
-### 6. 비어 있거나 빠진 `DATABASE_URL` (경계)
+6. 비어 있거나 빠진 `DATABASE_URL` (경계)
 
 - `DATABASE_URL` 이 빈 문자열 `""` 로 설정돼 있으면 섹션 1의 필수값 검사를 통과하나?
 - `DATABASE_URL` 이 아예 없을 때 `AppConfig.from_env()` 의 `database.url` 은 어떻게 되나?
 
-### 7. `load_dotenv` 와 이미 있는 환경변수 (경계)
+7. `load_dotenv` 와 이미 있는 환경변수 (경계)
 
 - 셸에 `DATABASE_URL` 이 이미 있을 때 `load_dotenv()` 는 `.env` 의 값으로 바꾸나?
 - `load_dotenv(".env.local", override=True)` 면 어떻게 다른가?
 
-### 8. `dataclass` 설정과 `pydantic-settings` 의 타입 (연결)
+8. `dataclass` 설정과 `pydantic-settings` 의 타입 (연결)
 
 - `AppConfig(port="80")` 으로 직접 만들면 `port` 에는 무엇이 들어가나?
 - `pydantic-settings` 의 `Settings` 에서 포트 값이 `"abc"` 면 언제 무엇이 일어나나?
 
-### 9. `get_config` 의 매핑과 전략 패턴 (연결)
+9. `get_config` 의 매핑과 전략 패턴 (연결)
 
 - `staging` 환경을 더하려면 어디를 고치면 되나?
 - `APP_ENV` 에 오타가 난 값이 들어오면 어떤 설정이 고르나?
 
-### 10. 12-Factor 원칙과 저장소에 넣을 파일 (연결)
+10. 12-Factor 원칙과 저장소에 넣을 파일 (연결)
 
 - `.env` 와 `.env.example` 중 어느 것을 커밋하고, 각각에는 무엇이 들어가나?
 - 프로덕션의 비밀 키는 어디서 받아야 하나?

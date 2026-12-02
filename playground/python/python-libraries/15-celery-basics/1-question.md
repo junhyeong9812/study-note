@@ -3,9 +3,9 @@
 > 맨기억으로 먼저 답한다. 막히면 [2-summary.md](2-summary.md), 그래도 막히면 [3-answer.md](3-answer.md).\
 > 집필 — `claude-opus-5-5` 가 원본 재료를 뼈대로 쓴 **검수 전 초안**이다(2026-11-28).
 
-## 퀴즈
+## 질문
 
-### 1. `delay` 를 부른 직후 (예측)
+1. `delay` 를 부른 직후 (예측)
 
 ```python
 # 질문용 발췌
@@ -17,7 +17,7 @@ print(f'State: {result.state}')
 - `delay` 줄은 `send_email` 본문의 `time.sleep(2)` 가 끝날 때까지 기다리나?
 - 곧장 찍는 `result.state` 로 가장 흔히 보이는 값은 무엇인가?
 
-### 2. `countdown=60` 으로 보낸 직후의 `ready()` (예측)
+2. `countdown=60` 으로 보낸 직후의 `ready()` (예측)
 
 ```python
 # 질문용 발췌
@@ -32,11 +32,11 @@ if result.ready():
 - 이 코드를 한 번에 이어 돌리면 `if` 블록 안에서 무언가 찍히나?
 - 70초쯤 기다린 뒤(발송이 성공했다면) 같은 `if` 를 다시 돌리면 `result.get()` 은 무엇을 돌려주나?
 
-### 3. `process_data` 에 `[1, 2, 3]` 을 맡기면 (예측)
+3. `process_data` 에 `[1, 2, 3]` 을 맡기면 (예측)
 
 - `process_data.delay([1, 2, 3])` 이 돌려준 객체에서 작업이 끝난 뒤 `get()` 으로 받는 값은 무엇인가?
 
-### 4. 실행 명령어 절이 찍는 줄 (예측)
+4. 실행 명령어 절이 찍는 줄 (예측)
 
 ```python
 # 질문용 발췌
@@ -55,25 +55,25 @@ print("celery -A celery_app flower --port=5555")
 - 이 발췌는 모두 몇 줄을 찍고, 그중 빈 줄은 어디에 몇 개인가?
 - 찍힌 명령 가운데 계속 떠 있는 Celery 프로세스를 띄우는 것은 몇 종류인가?
 
-### 5. `send_email` 에 `bind=True` 를 붙인 까닭 (왜)
+5. `send_email` 에 `bind=True` 를 붙인 까닭 (왜)
 
 - `send_email` 은 왜 `bind=True` 를 주고 첫 인자로 `self` 를 받나?
 
-### 6. `result.get()` 을 웹 요청 안에서 부르면 안 되는 까닭 (왜)
+6. `result.get()` 을 웹 요청 안에서 부르면 안 되는 까닭 (왜)
 
 - 웹 요청 처리 중에 `result.get()` 을 부르면 왜 Celery 를 쓴 의미가 사라지나?
 
-### 7. `PENDING` 이 말해 주는 것과 말해 주지 않는 것 (경계)
+7. `PENDING` 이 말해 주는 것과 말해 주지 않는 것 (경계)
 
 - 조회한 상태가 `PENDING` 이면 그 태스크가 브로커의 큐에 들어 있다고 믿어도 되나?
 - `task_track_started` 를 켜지 않은 채 실행 중인 태스크를 조회하면 어떤 상태로 보이나?
 
-### 8. Beat 를 몇 개 띄우나 (경계)
+8. Beat 를 몇 개 띄우나 (경계)
 
 - Beat 프로세스를 둘 띄우면 평일 `daily-report` 는 하루에 몇 번 발행되나?
 - 워커만 띄우고 Beat 를 띄우지 않으면 `beat_schedule` 의 일은 실행되나?
 
-### 9. 브로커 · 백엔드 · `include` 의 몫 (연결)
+9. 브로커 · 백엔드 · `include` 의 몫 (연결)
 
 - 아키텍처 그림에서 Broker 와 Backend 는 각각 무엇을 어느 쪽에서 어느 쪽으로 나르나?
 - `include=['tasks']` 를 빼먹으면 메시지가 브로커에 잘 들어가도 어디서 일이 막히나?
