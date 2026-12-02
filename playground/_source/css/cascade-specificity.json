@@ -1,0 +1,271 @@
+{
+  "category": "cascade-specificity",
+  "categoryName": "캐스케이드 & 명시도",
+  "description": "CSS의 핵심 원리: 캐스케이드, 명시도, 상속, 레이어",
+  "properties": [
+    {
+      "id": "specificity-calculation",
+      "name": "Specificity calculation",
+      "description": "CSS 명시도(Specificity) 계산법. 인라인 스타일(1-0-0-0) > ID 선택자(0-1-0-0) > 클래스/속성/가상클래스(0-0-1-0) > 요소/가상요소(0-0-0-1) 순서로 가중치가 부여된다",
+      "syntax": "인라인(1,0,0,0) > #id(0,1,0,0) > .class(0,0,1,0) > element(0,0,0,1)",
+      "keywords": [
+        "명시도",
+        "스페시피시티",
+        "우선순위",
+        "선택자가중치",
+        "점수계산"
+      ],
+      "component": {
+        "html": "<div id=\"demo\">\n  <p class=\"text highlight\" id=\"target\">이 텍스트는 어떤 색일까?</p>\n</div>\n\n<!-- 명시도 비교:\n  p              → 0,0,0,1 (요소)\n  .text          → 0,0,1,0 (클래스)\n  p.text         → 0,0,1,1 (요소+클래스)\n  .text.highlight → 0,0,2,0 (클래스×2)\n  #target        → 0,1,0,0 (ID) ← 승리!\n-->",
+        "css": "p { color: gray; }                    /* 0,0,0,1 */\n.text { color: green; }               /* 0,0,1,0 */\np.text { color: orange; }             /* 0,0,1,1 */\n.text.highlight { color: purple; }    /* 0,0,2,0 */\n#target { color: #3b82f6; }           /* 0,1,0,0 — 승리! */\n\n#demo { padding: 20px; background: #f1f5f9; border-radius: 8px; }\n#demo p { font-size: 20px; font-weight: 700; text-align: center; padding: 16px; background: white; border-radius: 6px; border: 2px solid #e2e8f0; }",
+        "editableProperties": [
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "cascade-order",
+        "important",
+        "layer"
+      ],
+      "tips": "명시도는 10진수 덧셈이 아닌 자릿수 비교. 클래스 11개가 ID 1개를 이기지 못한다. :is()/:not() 안의 선택자 중 가장 높은 명시도가 적용됨."
+    },
+    {
+      "id": "cascade-order",
+      "name": "Cascade order",
+      "description": "CSS 캐스케이드의 우선순위 결정 순서: 1) 출처와 중요도 2) @layer 순서 3) 명시도 4) 소스 코드 순서. 같은 명시도라면 나중에 선언된 스타일이 적용된다",
+      "syntax": "출처 > @layer > 명시도 > 소스 순서",
+      "keywords": [
+        "캐스케이드",
+        "우선순위",
+        "출처순서",
+        "소스순서",
+        "스타일충돌"
+      ],
+      "component": {
+        "html": "<div class=\"cascade-demo\">\n  <p class=\"styled\">같은 명시도 → 나중 선언이 승리</p>\n  <p class=\"multi\">여러 스타일시트에서 온 스타일</p>\n</div>",
+        "css": "/* 같은 명시도(0,0,1,0)에서 소스 순서 비교 */\n.styled { color: red; padding: 12px; }      /* 먼저 선언 */\n.styled { color: #3b82f6; }                 /* 나중 선언 — 승리! */\n\n/* 브라우저 기본 < 작성자 일반 < 작성자 !important */\n.multi { color: gray; }                     /* 작성자 스타일 */\n.multi { color: #8b5cf6; font-weight: 700; } /* 나중 선언 — 승리 */\n\n.cascade-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.cascade-demo p { font-size: 18px; padding: 16px; background: white; border-radius: 6px; margin-bottom: 8px; border: 2px solid #e2e8f0; }\n.cascade-demo p:last-child { margin-bottom: 0; }",
+        "editableProperties": [
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "specificity-calculation",
+        "important",
+        "layer"
+      ],
+      "tips": "캐스케이드 전체 순서: 1) Transitions 2) !important (UA > user > author > @layer) 3) Animations 4) 일반 (author @layer > author > user > UA). 출처가 같으면 명시도, 그것도 같으면 소스 순서."
+    },
+    {
+      "id": "inheritance",
+      "name": "Inheritance",
+      "description": "일부 CSS 속성은 부모에서 자식으로 자동 상속된다. color, font-*, line-height, text-align 등 텍스트 관련 속성은 상속되고, margin, padding, border, background 등 박스 모델 속성은 상속되지 않는다",
+      "syntax": "상속 O: color, font-size, line-height, visibility 등\n상속 X: margin, padding, border, background, display 등",
+      "keywords": [
+        "상속",
+        "인헤리턴스",
+        "부모자식",
+        "텍스트상속",
+        "속성상속"
+      ],
+      "component": {
+        "html": "<div class=\"parent-box\">\n  <strong>부모: color, font-size 설정</strong>\n  <div class=\"child-box\">\n    <p>자식 p: color 상속됨 ✓</p>\n    <span>자식 span: font-size 상속됨 ✓</span>\n    <div class=\"no-inherit\">\n      <p>손자: border, background는 상속 안 됨 ✗</p>\n    </div>\n  </div>\n</div>",
+        "css": ".parent-box {\n  color: #3b82f6;\n  font-size: 18px;\n  font-family: Georgia, serif;\n  line-height: 1.6;\n  padding: 20px;\n  background: #eff6ff;\n  border: 3px solid #3b82f6;\n  border-radius: 8px;\n}\n.parent-box strong { display: block; margin-bottom: 12px; }\n.child-box {\n  padding: 16px;\n  background: white;\n  border-radius: 6px;\n  /* color, font-size, font-family, line-height → 상속됨 */\n  /* padding, background, border → 상속 안 됨 (직접 설정) */\n}\n.child-box p { margin-bottom: 8px; }\n.child-box span { display: block; margin-bottom: 8px; }\n.no-inherit {\n  padding: 12px;\n  margin-top: 8px;\n  background: #f8fafc;\n  border-radius: 4px;\n  border: 1px dashed #cbd5e1;\n}\n.no-inherit p { margin: 0; font-size: 14px; }",
+        "editableProperties": [
+          "color",
+          "font-size",
+          "font-family"
+        ]
+      },
+      "relatedProperties": [
+        "initial-inherit-unset-revert",
+        "all-property"
+      ],
+      "tips": "상속 여부가 헷갈리면 MDN에서 'Inherited: yes/no' 확인. inherit 키워드로 상속 안 되는 속성도 강제 상속 가능. 커스텀 속성(--변수)도 상속됨."
+    },
+    {
+      "id": "important",
+      "name": "!important",
+      "description": "선언에 !important를 붙이면 명시도를 무시하고 최우선 적용된다. 하지만 !important끼리 충돌하면 다시 명시도 규칙을 따르며, 유지보수를 극도로 어렵게 만든다",
+      "syntax": "property: value !important;",
+      "keywords": [
+        "중요",
+        "임포턴트",
+        "우선순위무시",
+        "명시도무시",
+        "강제적용"
+      ],
+      "component": {
+        "html": "<div class=\"imp-demo\">\n  <p id=\"high-spec\" class=\"styled\">ID 선택자 (0,1,0,0) vs .styled !important</p>\n  <p class=\"danger\">!important는 다른 !important로만 덮을 수 있다</p>\n  <p class=\"warning\">⚠️ !important 남용 = 유지보수 지옥</p>\n</div>",
+        "css": "/* ID 선택자: 0,1,0,0 — 높은 명시도 */\n#high-spec { color: red; font-size: 18px; }\n\n/* 클래스: 0,0,1,0 — 낮은 명시도이지만 !important로 승리 */\n.styled { color: #3b82f6 !important; font-weight: 700; }\n\n.imp-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.imp-demo p { padding: 14px; margin-bottom: 8px; background: white; border-radius: 6px; border: 2px solid #e2e8f0; }\n.imp-demo p:last-child { margin-bottom: 0; }\n.danger { color: #ef4444; font-weight: 600; }\n.warning { color: #f59e0b; font-weight: 600; font-size: 14px; }",
+        "editableProperties": [
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "specificity-calculation",
+        "cascade-order",
+        "layer"
+      ],
+      "tips": "!important의 정당한 사용: 유틸리티 클래스(.hidden { display: none !important }), 서드파티 CSS 오버라이드. 그 외에는 명시도 구조를 개선하는 것이 올바른 해결책."
+    },
+    {
+      "id": "cascade-specificity--layer",
+      "name": "@layer",
+      "description": "캐스케이드 레이어를 정의하여 스타일의 우선순위를 구조적으로 관리. 레이어 순서가 늦을수록 우선순위가 높고, 레이어에 속하지 않은 스타일이 모든 레이어보다 우선",
+      "syntax": "@layer <name> { ... } | @layer <name>, <name>;",
+      "keywords": [
+        "레이어",
+        "캐스케이드레이어",
+        "스타일순서",
+        "우선순위관리",
+        "아키텍처"
+      ],
+      "component": {
+        "html": "<div class=\"layer-demo\">\n  <button class=\"btn\">버튼 (utilities 레이어가 승리)</button>\n  <p class=\"text\">텍스트 (components > base)</p>\n</div>",
+        "css": "/* 레이어 순서 선언: 나중일수록 우선순위 높음 */\n@layer base, components, utilities;\n\n@layer base {\n  .btn {\n    padding: 12px 24px;\n    background: gray;         /* base: 가장 낮은 우선순위 */\n    color: white;\n    border: none;\n    border-radius: 6px;\n    font-size: 16px;\n    cursor: pointer;\n  }\n  .text { color: black; font-size: 14px; }\n}\n\n@layer components {\n  .btn {\n    background: #8b5cf6;      /* components: base보다 높음 */\n    font-weight: 600;\n  }\n  .text { color: #475569; font-size: 16px; font-weight: 500; }\n}\n\n@layer utilities {\n  .btn {\n    background: #3b82f6;      /* utilities: 가장 높음 — 승리! */\n    box-shadow: 0 2px 8px rgba(59,130,246,0.4);\n  }\n}\n\n.layer-demo { padding: 20px; background: #f1f5f9; border-radius: 8px; display: flex; gap: 16px; align-items: center; }",
+        "editableProperties": [
+          "background"
+        ]
+      },
+      "relatedProperties": [
+        "cascade-order",
+        "important",
+        "scope"
+      ],
+      "tips": "레이어 밖 스타일 > 레이어 안 스타일. !important는 반대로 작동 — 먼저 선언된 레이어의 !important가 우선. 프레임워크 CSS를 낮은 레이어에 넣으면 오버라이드가 쉬워짐."
+    },
+    {
+      "id": "custom-properties",
+      "name": "CSS Custom Properties (변수)",
+      "description": "--로 시작하는 커스텀 속성을 정의하고 var()로 참조하는 CSS 변수 시스템. 테마, 반복 값 관리, 동적 스타일링에 핵심",
+      "syntax": "--<name>: <value>;\nproperty: var(--<name>, <fallback>);",
+      "keywords": [
+        "CSS변수",
+        "커스텀속성",
+        "테마",
+        "디자인토큰",
+        "동적스타일"
+      ],
+      "component": {
+        "html": "<div class=\"theme-demo\">\n  <div class=\"card\">\n    <h3>라이트 테마</h3>\n    <p>CSS 변수로 테마 전환</p>\n    <button class=\"btn\">버튼</button>\n  </div>\n  <div class=\"card dark\">\n    <h3>다크 테마</h3>\n    <p>같은 HTML, 변수만 변경</p>\n    <button class=\"btn\">버튼</button>\n  </div>\n</div>",
+        "css": ":root {\n  --bg: #ffffff;\n  --text: #1e293b;\n  --primary: #3b82f6;\n  --surface: #f1f5f9;\n  --radius: 8px;\n}\n\n.dark {\n  --bg: #1e293b;\n  --text: #f1f5f9;\n  --primary: #60a5fa;\n  --surface: #334155;\n}\n\n.theme-demo { display: flex; gap: 16px; padding: 16px; background: #f8fafc; border-radius: 8px; }\n.card {\n  flex: 1;\n  background: var(--bg);\n  color: var(--text);\n  padding: 20px;\n  border-radius: var(--radius);\n  border: 1px solid var(--surface);\n}\n.card h3 { margin-bottom: 8px; font-size: 18px; }\n.card p { margin-bottom: 16px; font-size: 14px; opacity: 0.8; }\n.card .btn {\n  background: var(--primary);\n  color: white;\n  border: none;\n  padding: 8px 20px;\n  border-radius: var(--radius);\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n}",
+        "editableProperties": [
+          "--bg",
+          "--text",
+          "--primary"
+        ]
+      },
+      "relatedProperties": [
+        "custom-properties-scope",
+        "var",
+        "initial-inherit-unset-revert"
+      ],
+      "tips": "커스텀 속성은 상속되므로 :root에 정의하면 전역 사용 가능. @property로 타입, 초기값, 상속 여부를 명시적으로 선언할 수 있다."
+    },
+    {
+      "id": "custom-properties-scope",
+      "name": "Custom Properties scope",
+      "description": "커스텀 속성은 CSS 상속을 따르므로 선언된 요소와 그 자식에서만 사용 가능. 컴포넌트 스코프 변수를 만들어 격리된 스타일링이 가능",
+      "syntax": ".component { --local-var: value; }\n.component .child { property: var(--local-var); }",
+      "keywords": [
+        "변수범위",
+        "스코프",
+        "지역변수",
+        "전역변수",
+        "컴포넌트변수"
+      ],
+      "component": {
+        "html": "<div class=\"scope-demo\">\n  <div class=\"card-a\">\n    <h4>카드 A (--accent: 파랑)</h4>\n    <div class=\"badge\">Badge</div>\n    <div class=\"bar\"></div>\n  </div>\n  <div class=\"card-b\">\n    <h4>카드 B (--accent: 보라)</h4>\n    <div class=\"badge\">Badge</div>\n    <div class=\"bar\"></div>\n  </div>\n  <div class=\"outside\">\n    <div class=\"badge\">밖의 Badge (폴백 적용)</div>\n  </div>\n</div>",
+        "css": ":root {\n  --global-radius: 6px;\n}\n\n.card-a {\n  --accent: #3b82f6;\n  --accent-light: #dbeafe;\n}\n.card-b {\n  --accent: #8b5cf6;\n  --accent-light: #ede9fe;\n}\n\n.scope-demo { display: flex; gap: 12px; padding: 16px; background: #f1f5f9; border-radius: 8px; flex-wrap: wrap; }\n.card-a, .card-b { flex: 1; min-width: 180px; padding: 16px; background: var(--accent-light); border: 2px solid var(--accent); border-radius: var(--global-radius); }\n.card-a h4, .card-b h4 { color: var(--accent); font-size: 14px; margin-bottom: 12px; }\n.badge { display: inline-block; background: var(--accent, #94a3b8); color: white; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 8px; }\n.bar { height: 6px; background: var(--accent, #94a3b8); border-radius: 3px; }\n.outside { flex-basis: 100%; padding: 12px; background: white; border-radius: var(--global-radius); border: 1px dashed #cbd5e1; }",
+        "editableProperties": [
+          "--accent",
+          "--accent-light"
+        ]
+      },
+      "relatedProperties": [
+        "custom-properties",
+        "var",
+        "scope"
+      ],
+      "tips": "컴포넌트의 루트 요소에 --변수를 정의하면 해당 컴포넌트 내에서만 적용. var()의 폴백 값을 활용하면 변수가 없는 컨텍스트에서도 안전하게 동작."
+    },
+    {
+      "id": "initial-inherit-unset-revert",
+      "name": "initial / inherit / unset / revert / revert-layer",
+      "description": "CSS 글로벌 키워드. initial은 속성의 스펙 초기값, inherit는 부모 값 강제 상속, unset은 상속 속성이면 inherit 아니면 initial, revert는 이전 출처의 값으로 복원, revert-layer는 이전 레이어의 값으로 복원",
+      "syntax": "property: initial | inherit | unset | revert | revert-layer;",
+      "keywords": [
+        "초기값",
+        "상속강제",
+        "리셋",
+        "리버트",
+        "글로벌키워드"
+      ],
+      "component": {
+        "html": "<div class=\"kw-demo\">\n  <div class=\"parent\">\n    <p class=\"initial-text\">initial: 스펙 초기값 (검정)</p>\n    <p class=\"inherit-text\">inherit: 부모 색상 강제 상속</p>\n    <p class=\"unset-text\">unset: color는 상속 → inherit처럼</p>\n    <p class=\"revert-text\">revert: 브라우저 기본값으로</p>\n  </div>\n</div>",
+        "css": ".kw-demo { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.parent {\n  color: #3b82f6;\n  font-size: 16px;\n  padding: 16px;\n  background: white;\n  border-radius: 6px;\n  border: 2px solid #3b82f6;\n}\n.parent p {\n  padding: 12px;\n  margin-bottom: 8px;\n  border-radius: 4px;\n  font-weight: 600;\n  font-size: 15px;\n  color: #ef4444; /* 모든 p를 빨간색으로 */\n}\n.parent p:last-child { margin-bottom: 0; }\n.initial-text {\n  color: initial !important;  /* → 스펙 초기값: canvastext (보통 검정) */\n  background: #fef2f2;\n}\n.inherit-text {\n  color: inherit !important;  /* → 부모의 #3b82f6 */\n  background: #eff6ff;\n}\n.unset-text {\n  color: unset !important;    /* color는 상속 속성 → inherit = #3b82f6 */\n  background: #f0fdf4;\n}\n.revert-text {\n  color: revert !important;   /* 브라우저 기본 스타일로 복원 */\n  background: #fefce8;\n}",
+        "editableProperties": [
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "inheritance",
+        "all-property",
+        "cascade-order"
+      ],
+      "tips": "revert가 가장 실용적 — 작성자 스타일을 모두 무시하고 브라우저 기본값으로 돌림. unset은 리셋 스타일시트에서 자주 사용. revert-layer는 @layer와 함께 사용."
+    },
+    {
+      "id": "all-property",
+      "name": "all property",
+      "description": "모든 CSS 속성을 한 번에 초기화하는 단축 속성. unicode-bidi, direction, 커스텀 속성을 제외한 모든 속성에 initial, inherit, unset, revert를 적용",
+      "syntax": "all: initial | inherit | unset | revert | revert-layer;",
+      "keywords": [
+        "전체초기화",
+        "올리셋",
+        "스타일제거",
+        "브라우저기본",
+        "클린슬레이트"
+      ],
+      "component": {
+        "html": "<div class=\"all-demo\">\n  <h3 class=\"styled-heading\">스타일된 제목 (before)</h3>\n  <h3 class=\"reset-heading\">all: unset 적용 (after)</h3>\n  <button class=\"styled-btn\">스타일된 버튼</button>\n  <button class=\"reset-btn\">all: revert 버튼</button>\n</div>",
+        "css": ".all-demo { padding: 20px; background: #f1f5f9; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; }\n.styled-heading {\n  color: #1e293b;\n  font-size: 24px;\n  font-weight: 700;\n  padding: 12px;\n  background: #dbeafe;\n  border-left: 4px solid #3b82f6;\n  border-radius: 4px;\n}\n.reset-heading {\n  all: unset;            /* 모든 속성 초기화 */\n  cursor: text;           /* 필요한 것만 다시 추가 */\n}\n.styled-btn {\n  padding: 12px 24px;\n  background: #3b82f6;\n  color: white;\n  border: none;\n  border-radius: 8px;\n  font-size: 16px;\n  font-weight: 600;\n  cursor: pointer;\n  align-self: flex-start;\n}\n.reset-btn {\n  all: revert;           /* 브라우저 기본 버튼 스타일로 복원 */\n  align-self: flex-start;\n}",
+        "editableProperties": [
+          "all"
+        ]
+      },
+      "relatedProperties": [
+        "initial-inherit-unset-revert",
+        "inheritance"
+      ],
+      "tips": "all: unset은 요소를 완전히 '빈 캔버스'로 만듦 — display까지 초기화되므로 주의. all: revert가 대부분의 리셋 용도에 더 안전."
+    },
+    {
+      "id": "cascade-specificity--scope",
+      "name": "@scope",
+      "description": "스타일의 적용 범위를 특정 DOM 하위 트리로 제한하는 최신 규칙. 시작 선택자(scope root)와 선택적 종료 선택자(scope limit)로 범위를 정의",
+      "syntax": "@scope (<root-selector>) [to (<limit-selector>)]? { ... }",
+      "keywords": [
+        "스코프",
+        "범위제한",
+        "컴포넌트스타일",
+        "스타일격리",
+        "도넛스코프"
+      ],
+      "component": {
+        "html": "<div class=\"scope-root\">\n  <div class=\"card\">\n    <h3>카드 제목 (스코프 안)</h3>\n    <p>카드 본문 (스코프 안)</p>\n    <div class=\"card-content\">\n      <p>카드 내부 콘텐츠 (스코프 밖 — to로 제외)</p>\n      <span>이 영역은 @scope가 적용되지 않음</span>\n    </div>\n  </div>\n  <p>카드 밖의 텍스트 (스코프 밖)</p>\n</div>",
+        "css": ".scope-root { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.scope-root > p { font-size: 14px; color: #64748b; margin-top: 12px; }\n\n/* @scope: .card 안에서 .card-content 전까지만 스타일 적용 */\n@scope (.card) to (.card-content) {\n  h3 { color: #3b82f6; font-size: 20px; margin-bottom: 8px; }\n  p { color: #1e293b; font-size: 16px; font-weight: 500; }\n}\n\n.card { padding: 20px; background: white; border-radius: 8px; border: 2px solid #e2e8f0; }\n.card-content { margin-top: 16px; padding: 16px; background: #fefce8; border-radius: 6px; border: 2px dashed #eab308; }\n.card-content p { color: #854d0e; font-size: 14px; margin-bottom: 4px; }\n.card-content span { color: #a16207; font-size: 13px; }",
+        "editableProperties": [
+          "color",
+          "font-size"
+        ]
+      },
+      "relatedProperties": [
+        "layer",
+        "custom-properties-scope",
+        "cascade-order"
+      ],
+      "tips": "@scope (.card) to (.card-content)는 '도넛 스코프' — 카드의 직접 요소만 스타일링하고 내부 콘텐츠 영역은 건드리지 않음. 컴포넌트 라이브러리에 이상적."
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "category": "css-transition",
+  "categoryName": "CSS 트랜지션",
+  "description": "",
+  "properties": [
+    {
+      "id": "transition",
+      "name": "transition",
+      "type": "shorthand",
+      "description": "CSS 속성의 전환 효과를 한 줄로 설정하는 단축 속성. property, duration, timing-function, delay를 포함한다.",
+      "syntax": "transition: <property> <duration> <timing-function> <delay>;",
+      "values": [
+        {
+          "value": "all 0s ease 0s",
+          "description": "기본값"
+        },
+        {
+          "value": "<property> <time> <easing> <time>",
+          "description": "속성, 지속시간, 이징, 지연시간"
+        },
+        {
+          "value": "none",
+          "description": "전환 효과 없음"
+        }
+      ],
+      "keywords": [
+        "트랜지션",
+        "전환",
+        "단축",
+        "숏핸드",
+        "부드러운변화"
+      ],
+      "component": {
+        "html": "<button class=\"transition-btn\">Hover me</button>",
+        "css": ".transition-btn { padding: 12px 32px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: all 0.3s ease; }\n.transition-btn:hover { background: #1d4ed8; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(59,130,246,0.4); }",
+        "editableProperties": [
+          "transition"
+        ]
+      },
+      "relatedProperties": [
+        "transition-property",
+        "transition-duration",
+        "transition-timing-function",
+        "transition-delay"
+      ],
+      "tips": "쉼표로 구분하면 여러 속성에 서로 다른 전환 효과를 지정할 수 있다. all 대신 개별 속성을 지정하는 것이 성능에 더 좋다."
+    },
+    {
+      "id": "transition-property",
+      "name": "transition-property",
+      "type": "property",
+      "description": "전환 효과를 적용할 CSS 속성을 지정한다.",
+      "syntax": "transition-property: none | all | <custom-ident>;",
+      "values": [
+        {
+          "value": "all",
+          "description": "기본값. 변경 가능한 모든 속성에 전환 적용"
+        },
+        {
+          "value": "none",
+          "description": "어떤 속성에도 전환 적용 안 함"
+        },
+        {
+          "value": "<custom-ident>",
+          "description": "특정 속성 이름 (예: opacity, transform)"
+        }
+      ],
+      "keywords": [
+        "속성",
+        "전환속성",
+        "프로퍼티"
+      ],
+      "component": {
+        "html": "<div class=\"card\">Hover: only opacity transitions</div>",
+        "css": ".card { padding: 20px; background: #8b5cf6; color: white; border-radius: 12px; font-weight: bold; cursor: pointer; transition-property: opacity; transition-duration: 0.5s; }\n.card:hover { opacity: 0.6; transform: scale(1.05); }",
+        "editableProperties": [
+          "transition-property"
+        ]
+      },
+      "relatedProperties": [
+        "transition",
+        "transition-duration"
+      ],
+      "tips": "transform과 opacity에만 전환을 적용하면 GPU 가속을 받아 성능이 좋다. all은 편리하지만 불필요한 속성까지 전환될 수 있다."
+    },
+    {
+      "id": "transition-duration",
+      "name": "transition-duration",
+      "type": "property",
+      "description": "전환 효과가 완료되는 데 걸리는 시간을 설정한다.",
+      "syntax": "transition-duration: <time>;",
+      "values": [
+        {
+          "value": "0s",
+          "description": "기본값. 즉시 변경 (전환 없음)"
+        },
+        {
+          "value": "<time>",
+          "description": "초(s) 또는 밀리초(ms) 단위"
+        }
+      ],
+      "keywords": [
+        "시간",
+        "지속시간",
+        "듀레이션"
+      ],
+      "component": {
+        "html": "<div class=\"boxes\">\n  <div class=\"speed-box fast\">0.1s</div>\n  <div class=\"speed-box medium\">0.3s</div>\n  <div class=\"speed-box slow\">1s</div>\n</div>",
+        "css": ".boxes { display: flex; gap: 12px; }\n.speed-box { width: 80px; height: 80px; background: #10b981; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; cursor: pointer; transition-property: transform, background; }\n.fast { transition-duration: 0.1s; }\n.medium { transition-duration: 0.3s; }\n.slow { transition-duration: 1s; }\n.speed-box:hover { transform: scale(1.2); background: #059669; }",
+        "editableProperties": [
+          "transition-duration"
+        ]
+      },
+      "relatedProperties": [
+        "transition",
+        "transition-property",
+        "animation-duration"
+      ],
+      "tips": "UI 요소의 전환은 보통 0.15s~0.3s가 자연스럽다. 0.1s 미만은 너무 빠르고, 0.5s 초과는 답답하게 느껴질 수 있다."
+    },
+    {
+      "id": "transition-timing-function",
+      "name": "transition-timing-function",
+      "type": "property",
+      "description": "전환 효과의 속도 곡선을 정의한다.",
+      "syntax": "transition-timing-function: <easing-function>;",
+      "values": [
+        {
+          "value": "ease",
+          "description": "기본값. 느리게 시작 → 빨라짐 → 느리게 끝"
+        },
+        {
+          "value": "linear",
+          "description": "일정한 속도"
+        },
+        {
+          "value": "ease-in",
+          "description": "느리게 시작"
+        },
+        {
+          "value": "ease-out",
+          "description": "느리게 끝남"
+        },
+        {
+          "value": "ease-in-out",
+          "description": "느리게 시작하고 느리게 끝남"
+        },
+        {
+          "value": "cubic-bezier(n,n,n,n)",
+          "description": "커스텀 베지어 곡선"
+        },
+        {
+          "value": "steps(n, start|end)",
+          "description": "단계적 전환"
+        }
+      ],
+      "keywords": [
+        "타이밍",
+        "이징",
+        "속도곡선",
+        "가속",
+        "감속"
+      ],
+      "component": {
+        "html": "<div class=\"easing-demo\">\n  <div class=\"ease-item\" style=\"transition-timing-function: ease\">ease</div>\n  <div class=\"ease-item\" style=\"transition-timing-function: linear\">linear</div>\n  <div class=\"ease-item\" style=\"transition-timing-function: ease-in-out\">ease-in-out</div>\n</div>",
+        "css": ".easing-demo { display: flex; flex-direction: column; gap: 8px; width: 300px; }\n.ease-item { height: 40px; width: 80px; background: #f59e0b; color: white; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer; transition-property: width; transition-duration: 1s; }\n.easing-demo:hover .ease-item { width: 100%; }",
+        "editableProperties": [
+          "transition-timing-function"
+        ]
+      },
+      "relatedProperties": [
+        "transition",
+        "animation-timing-function"
+      ],
+      "tips": "ease-out은 UI 요소가 나타날 때 자연스럽고, ease-in은 사라질 때 적합하다. cubic-bezier.com에서 커스텀 곡선을 시각적으로 만들 수 있다."
+    },
+    {
+      "id": "transition-delay",
+      "name": "transition-delay",
+      "type": "property",
+      "description": "전환 효과가 시작되기 전의 대기 시간을 설정한다.",
+      "syntax": "transition-delay: <time>;",
+      "values": [
+        {
+          "value": "0s",
+          "description": "기본값. 즉시 시작"
+        },
+        {
+          "value": "<time>",
+          "description": "양수: 지연 후 시작, 음수: 중간부터 시작"
+        }
+      ],
+      "keywords": [
+        "지연",
+        "딜레이",
+        "대기시간"
+      ],
+      "component": {
+        "html": "<div class=\"delay-demo\">\n  <div class=\"delay-item\" style=\"transition-delay: 0s\">0s</div>\n  <div class=\"delay-item\" style=\"transition-delay: 0.2s\">0.2s</div>\n  <div class=\"delay-item\" style=\"transition-delay: 0.4s\">0.4s</div>\n</div>",
+        "css": ".delay-demo { display: flex; flex-direction: column; gap: 8px; width: 300px; cursor: pointer; }\n.delay-item { height: 40px; width: 60px; background: #ec4899; color: white; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: bold; transition-property: width; transition-duration: 0.4s; transition-timing-function: ease-out; }\n.delay-demo:hover .delay-item { width: 100%; }",
+        "editableProperties": [
+          "transition-delay"
+        ]
+      },
+      "relatedProperties": [
+        "transition",
+        "animation-delay"
+      ],
+      "tips": "순차적 delay를 적용하면 캐스케이드(폭포) 효과를 만들 수 있다. 음수 딜레이는 전환이 중간부터 시작된 것처럼 보이게 한다."
+    },
+    {
+      "id": "transition-behavior",
+      "name": "transition-behavior",
+      "type": "property",
+      "description": "이산(discrete) 속성의 전환 동작을 제어한다. display 같은 비연속 속성의 전환을 가능하게 한다.",
+      "syntax": "transition-behavior: normal | allow-discrete;",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본값. 이산 속성은 전환하지 않음"
+        },
+        {
+          "value": "allow-discrete",
+          "description": "이산 속성도 전환 허용 (예: display)"
+        }
+      ],
+      "keywords": [
+        "비헤이비어",
+        "이산전환",
+        "디스플레이전환",
+        "디스크리트"
+      ],
+      "component": {
+        "html": "<div class=\"fade-panel\">\n  <button class=\"toggle-btn\">Hover to reveal</button>\n  <div class=\"panel-content\">나타났다!</div>\n</div>",
+        "css": ".fade-panel { position: relative; }\n.toggle-btn { padding: 10px 20px; background: #6366f1; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }\n.panel-content { position: absolute; top: 100%; left: 0; margin-top: 8px; padding: 16px; background: #1e1b4b; color: white; border-radius: 8px; opacity: 0; display: none; transition: opacity 0.3s ease, display 0.3s ease; transition-behavior: allow-discrete; }\n.fade-panel:hover .panel-content { display: block; opacity: 1; @starting-style { opacity: 0; } }",
+        "editableProperties": [
+          "transition-behavior"
+        ]
+      },
+      "relatedProperties": [
+        "transition",
+        "transition-property",
+        "@starting-style"
+      ],
+      "tips": "display: none에서 block으로의 전환을 구현할 때 필수. @starting-style과 함께 사용해야 진입 애니메이션이 작동한다."
+    },
+    {
+      "id": "starting-style",
+      "name": "@starting-style",
+      "type": "at-rule",
+      "description": "요소가 처음 렌더링되거나 display: none에서 표시될 때 적용할 시작 스타일을 정의한다. 진입 전환 애니메이션을 가능하게 한다.",
+      "syntax": "@starting-style { selector { property: value; } } 또는 selector { @starting-style { property: value; } }",
+      "values": [
+        {
+          "value": "블록 내 CSS 선언",
+          "description": "전환 시작 시 적용할 속성 값"
+        }
+      ],
+      "keywords": [
+        "시작스타일",
+        "진입애니메이션",
+        "디스플레이전환",
+        "팝오버",
+        "다이얼로그"
+      ],
+      "component": {
+        "html": "<div class=\"popover-demo\">\n  <button class=\"pop-trigger\" popovertarget=\"my-pop\">Show Popover</button>\n  <div id=\"my-pop\" popover class=\"pop-content\">팝오버 내용!</div>\n</div>",
+        "css": ".pop-trigger { padding: 10px 20px; background: #ef4444; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }\n.pop-content { padding: 20px; background: #fef2f2; border: 2px solid #ef4444; border-radius: 12px; font-weight: bold; opacity: 1; transform: translateY(0); transition: opacity 0.3s ease, transform 0.3s ease, display 0.3s ease; transition-behavior: allow-discrete; }\n.pop-content:popover-open { opacity: 1; transform: translateY(0); }\n@starting-style { .pop-content:popover-open { opacity: 0; transform: translateY(-10px); } }",
+        "editableProperties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "relatedProperties": [
+        "transition-behavior",
+        "transition",
+        ":popover-open"
+      ],
+      "tips": "@starting-style은 popover와 dialog의 진입 애니메이션에 핵심적이다. display: none에서 전환할 때 transition-behavior: allow-discrete와 함께 사용해야 한다."
+    }
+  ]
+}

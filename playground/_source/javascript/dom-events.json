@@ -1,0 +1,428 @@
+{
+  "category": "dom-events",
+  "categoryName": "DOM & 이벤트 처리",
+  "description": "DOM 조작과 이벤트 시스템의 핵심 패턴",
+  "properties": [
+    {
+      "id": "queryselector",
+      "name": "querySelector / querySelectorAll",
+      "description": "CSS 선택자를 사용하여 DOM 요소를 선택하는 가장 범용적인 메서드",
+      "keywords": [
+        "선택자",
+        "querySelector",
+        "querySelectorAll",
+        "DOM선택",
+        "CSS선택자",
+        "NodeList"
+      ],
+      "component": {
+        "html": "<div class=\"demo-box\">\n  <h3 class=\"title\">제목</h3>\n  <ul id=\"list\">\n    <li class=\"item active\">항목 1</li>\n    <li class=\"item\">항목 2</li>\n    <li class=\"item active\">항목 3</li>\n    <li class=\"item\">항목 4</li>\n  </ul>\n</div>\n<div id=\"output\" class=\"output\"></div>\n<button class=\"btn\" onclick=\"testSingle()\">querySelector</button>\n<button class=\"btn\" onclick=\"testAll()\">querySelectorAll</button>\n<button class=\"btn\" onclick=\"testCompare()\">getElementById 비교</button>",
+        "css": ".demo-box { padding: 16px; background: #f1f5f9; border-radius: 8px; margin-bottom: 8px; }\n.demo-box .title { margin: 0 0 8px; font-size: 16px; }\n.demo-box .item { padding: 4px 8px; margin: 2px 0; }\n.demo-box .item.active { color: #3b82f6; font-weight: bold; }\n.demo-box .highlight { background: #fef08a; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 80px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #3b82f6; color: white; border-radius: 4px; cursor: pointer; }",
+        "js": "const output = document.getElementById('output');\nfunction log(msg) { output.textContent += msg + '\\n'; }\nfunction clear() { output.textContent = ''; }\n\nfunction testSingle() {\n  clear();\n  // querySelector: 첫 번째 매칭 요소 반환 (없으면 null)\n  const title = document.querySelector('.title');\n  log('querySelector(\".title\") => ' + title?.textContent);\n  \n  const active = document.querySelector('.item.active');\n  log('querySelector(\".item.active\") => ' + active?.textContent);\n  \n  const list = document.querySelector('#list');\n  log('querySelector(\"#list\") => ' + list?.tagName);\n  \n  // 복합 선택자\n  const firstLi = document.querySelector('#list > li:first-child');\n  log('querySelector(\"#list > li:first-child\") => ' + firstLi?.textContent);\n  \n  const nthItem = document.querySelector('.item:nth-child(3)');\n  log('querySelector(\".item:nth-child(3)\") => ' + nthItem?.textContent);\n}\n\nfunction testAll() {\n  clear();\n  // querySelectorAll: NodeList 반환 (유사 배열)\n  const items = document.querySelectorAll('.item');\n  log('querySelectorAll(\".item\") => NodeList(' + items.length + ')');\n  \n  // forEach 가능 (NodeList는 forEach 지원)\n  items.forEach((el, i) => log('  [' + i + '] ' + el.textContent));\n  \n  log('');\n  const actives = document.querySelectorAll('.item.active');\n  log('.item.active 개수: ' + actives.length);\n  \n  // 배열로 변환하면 map, filter 등 사용 가능\n  const texts = [...actives].map(el => el.textContent);\n  log('배열 변환 후 map: [' + texts + ']');\n  \n  // 하이라이트 토글\n  items.forEach(el => el.classList.toggle('highlight'));\n  log('\\n모든 항목에 highlight 토글!');\n}\n\nfunction testCompare() {\n  clear();\n  log('=== 선택 메서드 비교 ===');\n  log('getElementById(\"id\")        => 단일 요소 (가장 빠름)');\n  log('getElementsByClassName(\"c\") => 라이브 HTMLCollection');\n  log('getElementsByTagName(\"div\") => 라이브 HTMLCollection');\n  log('querySelector(\"css\")        => 단일 요소 (정적)');\n  log('querySelectorAll(\"css\")     => 정적 NodeList');\n  log('');\n  log('라이브 vs 정적:');\n  log('  라이브: DOM 변경 시 자동 업데이트');\n  log('  정적: 호출 시점의 스냅샷');\n  log('');\n  log('권장: querySelector/All 사용 (CSS 선택자 활용)');\n}",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "querySelector는 CSS 선택자를 그대로 사용할 수 있어 가장 유연하다. querySelectorAll은 정적 NodeList를 반환하므로 DOM 변경이 반영되지 않는다. ID 선택은 getElementById가 가장 빠르다."
+    },
+    {
+      "id": "create-append",
+      "name": "createElement + appendChild",
+      "description": "JavaScript로 DOM 요소를 동적으로 생성하고 문서에 추가하는 패턴",
+      "keywords": [
+        "createElement",
+        "appendChild",
+        "append",
+        "insertBefore",
+        "DocumentFragment",
+        "DOM생성",
+        "동적추가"
+      ],
+      "component": {
+        "html": "<div id=\"container\" class=\"container\"></div>\n<div id=\"output\" class=\"output\"></div>\n<button class=\"btn\" onclick=\"addItem()\">항목 추가</button>\n<button class=\"btn\" onclick=\"addBatch()\">10개 일괄 추가</button>\n<button class=\"btn\" onclick=\"clearList()\">초기화</button>",
+        "css": ".container { padding: 16px; background: #f1f5f9; border-radius: 8px; min-height: 60px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px; }\n.container .tag { padding: 6px 12px; background: #3b82f6; color: white; border-radius: 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }\n.container .tag .remove { cursor: pointer; opacity: 0.7; }\n.container .tag .remove:hover { opacity: 1; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 40px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #3b82f6; color: white; border-radius: 4px; cursor: pointer; }",
+        "js": "const container = document.getElementById('container');\nconst output = document.getElementById('output');\nlet count = 0;\n\nfunction addItem() {\n  count++;\n  // createElement로 요소 생성\n  const tag = document.createElement('div');\n  tag.className = 'tag';\n  \n  const text = document.createElement('span');\n  text.textContent = 'Item ' + count;\n  \n  const removeBtn = document.createElement('span');\n  removeBtn.className = 'remove';\n  removeBtn.textContent = 'x';\n  removeBtn.onclick = () => {\n    tag.remove(); // 자기 자신 제거\n    updateCount();\n  };\n  \n  tag.append(text, removeBtn); // append: 여러 노드 한번에 추가\n  container.appendChild(tag);\n  updateCount();\n}\n\nfunction addBatch() {\n  // DocumentFragment: 리플로우 최소화\n  const fragment = document.createDocumentFragment();\n  \n  const start = performance.now();\n  for (let i = 0; i < 10; i++) {\n    count++;\n    const tag = document.createElement('div');\n    tag.className = 'tag';\n    tag.innerHTML = `<span>Item ${count}</span><span class=\"remove\" onclick=\"this.parentElement.remove();updateCount()\">x</span>`;\n    fragment.appendChild(tag);\n  }\n  container.appendChild(fragment); // 한 번만 DOM에 추가\n  const elapsed = (performance.now() - start).toFixed(2);\n  \n  output.textContent = `DocumentFragment로 10개 일괄 추가: ${elapsed}ms\\n`;\n  output.textContent += 'DOM 접근을 최소화하여 성능 향상';\n  updateCount();\n}\n\nfunction clearList() {\n  // 여러 방법:\n  container.innerHTML = ''; // 가장 간단\n  // container.replaceChildren(); // 모던 방법\n  count = 0;\n  updateCount();\n}\n\nfunction updateCount() {\n  const items = container.querySelectorAll('.tag');\n  output.textContent = '현재 항목 수: ' + items.length;\n}",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "대량의 요소를 추가할 때는 DocumentFragment를 사용하거나 innerHTML로 한 번에 설정한다. append()는 여러 노드와 문자열을 동시에 추가할 수 있고, appendChild()는 단일 노드만 가능. element.remove()로 자기 자신을 제거할 수 있다."
+    },
+    {
+      "id": "innerhtml-textcontent",
+      "name": "innerHTML vs textContent",
+      "description": "HTML 문자열 파싱과 순수 텍스트 설정의 차이점, XSS 보안 위험",
+      "keywords": [
+        "innerHTML",
+        "textContent",
+        "innerText",
+        "XSS",
+        "보안",
+        "HTML파싱",
+        "sanitize"
+      ],
+      "component": {
+        "html": "<div class=\"demo-row\">\n  <div>\n    <h4>innerHTML</h4>\n    <div id=\"html-target\" class=\"target\"></div>\n  </div>\n  <div>\n    <h4>textContent</h4>\n    <div id=\"text-target\" class=\"target\"></div>\n  </div>\n</div>\n<div id=\"output\" class=\"output\"></div>\n<button class=\"btn\" onclick=\"testBasic()\">기본 차이</button>\n<button class=\"btn\" onclick=\"testXSS()\">XSS 위험</button>\n<button class=\"btn\" onclick=\"testPerformance()\">성능 비교</button>",
+        "css": ".demo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; }\n.demo-row h4 { margin: 0 0 8px; font-size: 14px; color: #64748b; }\n.target { padding: 16px; background: #f1f5f9; border-radius: 8px; min-height: 60px; font-size: 14px; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 60px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #8b5cf6; color: white; border-radius: 4px; cursor: pointer; }",
+        "js": "const htmlTarget = document.getElementById('html-target');\nconst textTarget = document.getElementById('text-target');\nconst output = document.getElementById('output');\nfunction log(msg) { output.textContent += msg + '\\n'; }\nfunction clear() { output.textContent = ''; }\n\nfunction testBasic() {\n  clear();\n  const content = '<strong>굵은</strong> 텍스트와 <em>기울임</em>';\n  \n  htmlTarget.innerHTML = content;     // HTML로 파싱\n  textTarget.textContent = content;   // 순수 텍스트로 표시\n  \n  log('입력: ' + content);\n  log('');\n  log('innerHTML  => HTML 태그가 렌더링됨');\n  log('textContent => 태그가 그대로 문자열로 표시됨');\n  log('');\n  log('=== 읽기 차이 ===');\n  htmlTarget.innerHTML = '<p>Hello <span style=\"display:none\">hidden</span>World</p>';\n  log('innerHTML:   \"' + htmlTarget.innerHTML + '\"');\n  log('textContent: \"' + htmlTarget.textContent + '\"  (hidden 포함)');\n  log('innerText:   \"' + htmlTarget.innerText + '\"  (hidden 제외, 레이아웃 기반)');\n}\n\nfunction testXSS() {\n  clear();\n  const userInput = '<img src=x onerror=\"alert(1)\">';\n  \n  log('=== XSS 공격 시나리오 ===');\n  log('사용자 입력: ' + userInput);\n  log('');\n  \n  // 위험! innerHTML은 스크립트 실행 가능\n  // htmlTarget.innerHTML = userInput; // onerror 실행됨!\n  \n  // 안전! textContent는 순수 텍스트\n  textTarget.textContent = userInput;\n  htmlTarget.textContent = '(XSS 방지를 위해 textContent 사용)';\n  \n  log('innerHTML 사용 시: img 태그가 파싱되어 onerror 실행!');\n  log('textContent 사용 시: 문자열 그대로 표시 (안전)');\n  log('');\n  log('=== 안전한 HTML 삽입 ===');\n  log('1. textContent 사용 (텍스트만)');\n  log('2. DOMPurify 라이브러리로 sanitize');\n  log('3. 템플릿 엔진의 자동 이스케이프');\n  log('4. createElement + textContent 조합');\n  \n  // 안전한 방법 예시\n  const safe = document.createElement('div');\n  safe.textContent = userInput;\n  log('');\n  log('안전한 방법:');\n  log('  el.textContent = userInput');\n  log('  => ' + safe.innerHTML + '  (자동 이스케이프)');\n}\n\nfunction testPerformance() {\n  clear();\n  const N = 1000;\n  \n  let start = performance.now();\n  for (let i = 0; i < N; i++) {\n    htmlTarget.innerHTML = '<span>Test ' + i + '</span>';\n  }\n  const htmlTime = (performance.now() - start).toFixed(2);\n  \n  start = performance.now();\n  for (let i = 0; i < N; i++) {\n    textTarget.textContent = 'Test ' + i;\n  }\n  const textTime = (performance.now() - start).toFixed(2);\n  \n  log(`=== ${N}회 반복 성능 비교 ===`);\n  log(`innerHTML:   ${htmlTime}ms (HTML 파싱 오버헤드)`);\n  log(`textContent: ${textTime}ms (순수 텍스트, 빠름)`);\n  log('');\n  log('textContent가 더 빠른 이유:');\n  log('  - HTML 파싱 불필요');\n  log('  - 기존 자식 노드 제거 + 텍스트 노드 1개 추가');\n}",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "사용자 입력을 innerHTML로 삽입하면 XSS 공격에 취약하다. 텍스트만 표시할 때는 항상 textContent를 사용. innerHTML이 필요하면 DOMPurify로 sanitize. innerText는 CSS 레이아웃을 계산하므로 textContent보다 느리다."
+    },
+    {
+      "id": "dom-traversal",
+      "name": "DOM Traversal (DOM 탐색)",
+      "description": "parentElement, children, nextElementSibling, closest() 등으로 DOM 트리를 탐색하는 패턴",
+      "keywords": [
+        "DOM탐색",
+        "parentElement",
+        "children",
+        "siblings",
+        "closest",
+        "nextElementSibling",
+        "트리탐색"
+      ],
+      "component": {
+        "html": "<div id=\"tree\" class=\"tree\">\n  <div class=\"node\" data-name=\"root\">\n    <span class=\"label\">root</span>\n    <div class=\"node\" data-name=\"A\">\n      <span class=\"label\">A</span>\n      <div class=\"node\" data-name=\"A1\"><span class=\"label\">A1</span></div>\n      <div class=\"node\" data-name=\"A2\"><span class=\"label\" id=\"start\">A2 (시작점)</span></div>\n    </div>\n    <div class=\"node\" data-name=\"B\">\n      <span class=\"label\">B</span>\n      <div class=\"node\" data-name=\"B1\"><span class=\"label\">B1</span></div>\n    </div>\n  </div>\n</div>\n<div id=\"output\" class=\"output\"></div>\n<button class=\"btn\" onclick=\"testTraversal()\">탐색 테스트</button>\n<button class=\"btn\" onclick=\"testClosest()\">closest()</button>",
+        "css": ".tree { padding: 16px; background: #f1f5f9; border-radius: 8px; margin-bottom: 8px; }\n.node { margin-left: 20px; padding: 4px; border-left: 2px solid #cbd5e1; }\n.node .label { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 13px; cursor: pointer; }\n.node .label:hover { background: #e2e8f0; }\n.node .label.highlight { background: #fef08a; font-weight: bold; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 80px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #ec4899; color: white; border-radius: 4px; cursor: pointer; }",
+        "js": "const output = document.getElementById('output');\nfunction log(msg) { output.textContent += msg + '\\n'; }\nfunction clear() { output.textContent = ''; }\n\nfunction clearHighlights() {\n  document.querySelectorAll('.highlight').forEach(el => el.classList.remove('highlight'));\n}\n\nfunction highlight(el) {\n  if (el) {\n    const label = el.querySelector('.label') || el;\n    label.classList.add('highlight');\n  }\n}\n\nfunction testTraversal() {\n  clear();\n  clearHighlights();\n  \n  const startEl = document.getElementById('start');\n  const a2Node = startEl.closest('[data-name=\"A2\"]');\n  highlight(a2Node);\n  \n  log('시작점: A2');\n  log('');\n  \n  // 부모\n  const parent = a2Node.parentElement;\n  log('parentElement => ' + parent?.dataset.name);\n  highlight(parent);\n  \n  // 자식들\n  const children = parent.children;\n  log('children => [' + [...children].map(c => c.dataset.name || c.textContent.trim()).join(', ') + ']');\n  log('children.length => ' + children.length);\n  log('firstElementChild => ' + parent.firstElementChild?.dataset?.name);\n  log('lastElementChild  => ' + parent.lastElementChild?.dataset?.name);\n  \n  // 형제\n  const prevSibling = a2Node.previousElementSibling;\n  const nextSibling = a2Node.nextElementSibling;\n  log('');\n  log('previousElementSibling => ' + (prevSibling?.dataset?.name || 'null'));\n  log('nextElementSibling     => ' + (nextSibling?.dataset?.name || 'null'));\n}\n\nfunction testClosest() {\n  clear();\n  clearHighlights();\n  \n  const startEl = document.getElementById('start');\n  log('=== closest() - 가장 가까운 조상 찾기 ===');\n  log('시작점: A2의 <span>');\n  log('');\n  \n  // closest는 자기 자신부터 위로 올라가며 매칭\n  const closestNode = startEl.closest('.node');\n  log('closest(\".node\") => ' + closestNode?.dataset?.name);\n  highlight(closestNode);\n  \n  const closestTree = startEl.closest('.tree');\n  log('closest(\".tree\") => ' + (closestTree ? 'tree 컨테이너' : 'null'));\n  \n  const closestNotFound = startEl.closest('.nonexistent');\n  log('closest(\".nonexistent\") => ' + closestNotFound);\n  \n  log('');\n  log('=== closest의 실전 활용 ===');\n  log('이벤트 위임에서 클릭된 요소의 부모 찾기:');\n  log('  e.target.closest(\".card\")  // 카드 컴포넌트');\n  log('  e.target.closest(\"[data-id]\") // data 속성');\n  log('  e.target.closest(\"tr\")    // 테이블 행');\n}",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "closest()는 이벤트 위임에서 가장 자주 사용되는 탐색 메서드. children은 Element만, childNodes는 텍스트/주석 노드도 포함. previousElementSibling/nextElementSibling은 Element만 탐색."
+    },
+    {
+      "id": "addeventlistener-options",
+      "name": "addEventListener Options",
+      "description": "capture, once, passive, signal(AbortController) 옵션을 활용한 이벤트 리스너 등록과 해제",
+      "keywords": [
+        "addEventListener",
+        "removeEventListener",
+        "capture",
+        "once",
+        "passive",
+        "AbortController",
+        "signal",
+        "이벤트등록"
+      ],
+      "component": {
+        "html": "<div id=\"target\" class=\"target\">클릭하세요</div>\n<div id=\"output\" class=\"output\"></div>\n<button class=\"btn\" onclick=\"testOnce()\">once 옵션</button>\n<button class=\"btn\" onclick=\"testAbort()\">AbortController</button>\n<button class=\"btn\" onclick=\"testPassive()\">passive 설명</button>",
+        "css": ".target { padding: 32px; background: #3b82f6; color: white; border-radius: 8px; text-align: center; font-size: 18px; cursor: pointer; margin-bottom: 8px; transition: background 0.2s; }\n.target:hover { background: #2563eb; }\n.target.clicked { background: #10b981; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 100px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #f59e0b; color: white; border-radius: 4px; cursor: pointer; }",
+        "js": "const target = document.getElementById('target');\nconst output = document.getElementById('output');\nfunction log(msg) { output.textContent += msg + '\\n'; }\nfunction clear() { output.textContent = ''; }\n\nfunction testOnce() {\n  clear();\n  log('=== once: true (한 번만 실행) ===');\n  log('target을 클릭하세요 (첫 클릭만 반응)');\n  log('');\n  \n  target.textContent = '클릭하세요 (once)';\n  target.className = 'target';\n  \n  target.addEventListener('click', function handler(e) {\n    log('클릭됨! (이 핸들러는 자동으로 제거됩니다)');\n    target.classList.add('clicked');\n    target.textContent = '완료! 다시 클릭해도 반응 없음';\n  }, { once: true });\n}\n\nlet controller = null;\n\nfunction testAbort() {\n  clear();\n  // 이전 controller가 있으면 정리\n  if (controller) controller.abort();\n  \n  controller = new AbortController();\n  const { signal } = controller;\n  \n  log('=== AbortController로 이벤트 일괄 해제 ===');\n  log('target을 클릭/마우스오버 해보세요');\n  log('\"AbortController\" 버튼을 다시 누르면 모두 해제');\n  log('');\n  \n  target.textContent = '인터랙션 해보세요';\n  target.className = 'target';\n  \n  // 여러 이벤트를 같은 signal로 등록\n  target.addEventListener('click', () => {\n    log('click!');\n  }, { signal });\n  \n  target.addEventListener('mouseenter', () => {\n    log('mouseenter!');\n    target.style.transform = 'scale(1.05)';\n  }, { signal });\n  \n  target.addEventListener('mouseleave', () => {\n    log('mouseleave!');\n    target.style.transform = '';\n  }, { signal });\n  \n  // 3초 후 자동 해제\n  setTimeout(() => {\n    controller.abort(); // 모든 리스너 한번에 제거!\n    log('\\n--- 3초 후 controller.abort()로 모두 해제! ---');\n    target.textContent = '이벤트 해제됨';\n    target.style.transform = '';\n  }, 3000);\n}\n\nfunction testPassive() {\n  clear();\n  log('=== passive: true ===');\n  log('');\n  log('passive 리스너는 preventDefault()를 호출하지 않겠다고 선언.');\n  log('브라우저가 스크롤 차단 없이 바로 스크롤을 시작할 수 있음.');\n  log('');\n  log('// 성능 최적화: 스크롤 이벤트');\n  log('el.addEventListener(\"scroll\", handler, { passive: true });');\n  log('el.addEventListener(\"touchmove\", handler, { passive: true });');\n  log('');\n  log('// passive: true에서 preventDefault() 호출 시');\n  log('// => 무시되고 콘솔 경고 발생');\n  log('');\n  log('=== capture: true ===');\n  log('이벤트 캡처링 단계에서 핸들러 실행.');\n  log('el.addEventListener(\"click\", handler, { capture: true });');\n  log('// 또는');\n  log('el.addEventListener(\"click\", handler, true);');\n  \n  target.textContent = '옵션 설명 확인';\n}",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "AbortController의 signal 옵션은 여러 이벤트 리스너를 한 번에 해제할 때 매우 유용하다. 컴포넌트 cleanup에 이상적. passive: true는 touch/scroll 이벤트에서 성능 향상. Chrome은 document/window의 touch 이벤트를 기본 passive로 처리한다."
+    },
+    {
+      "id": "event-bubbling-capturing",
+      "name": "Event Bubbling & Capturing",
+      "description": "이벤트가 DOM 트리를 따라 전파되는 두 가지 방향(캡처링/버블링)과 stopPropagation",
+      "keywords": [
+        "버블링",
+        "캡처링",
+        "이벤트전파",
+        "stopPropagation",
+        "stopImmediatePropagation",
+        "eventPhase"
+      ],
+      "component": {
+        "html": "<div id=\"outer\" class=\"box outer\">\n  outer\n  <div id=\"middle\" class=\"box middle\">\n    middle\n    <div id=\"inner\" class=\"box inner\">\n      inner (클릭!)\n    </div>\n  </div>\n</div>\n<div id=\"output\" class=\"output\"></div>\n<button class=\"btn\" onclick=\"setupBubbling()\">버블링 모드</button>\n<button class=\"btn\" onclick=\"setupCapturing()\">캡처링 모드</button>\n<button class=\"btn\" onclick=\"setupStop()\">stopPropagation</button>",
+        "css": ".box { padding: 20px; border-radius: 8px; cursor: pointer; transition: background 0.15s; }\n.outer { background: #dbeafe; border: 2px solid #3b82f6; }\n.middle { background: #e0e7ff; border: 2px solid #6366f1; margin-top: 8px; }\n.inner { background: #fce7f3; border: 2px solid #ec4899; margin-top: 8px; text-align: center; font-weight: bold; }\n.box.active { outline: 3px solid #f59e0b; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 80px; white-space: pre-wrap; line-height: 1.5; margin: 8px 0; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #6366f1; color: white; border-radius: 4px; cursor: pointer; }",
+        "js": "const output = document.getElementById('output');\nconst boxes = ['outer', 'middle', 'inner'];\nlet cleanupFns = [];\n\nfunction log(msg) { output.textContent += msg + '\\n'; }\nfunction clear() {\n  output.textContent = '';\n  cleanupFns.forEach(fn => fn());\n  cleanupFns = [];\n  boxes.forEach(id => document.getElementById(id).classList.remove('active'));\n}\n\nfunction addHandler(id, phase, stop = false) {\n  const el = document.getElementById(id);\n  const useCapture = phase === 'capture';\n  const handler = (e) => {\n    const phaseNames = ['', 'CAPTURING', 'AT_TARGET', 'BUBBLING'];\n    log(`  ${id.padEnd(8)} [${phaseNames[e.eventPhase]}]`);\n    el.classList.add('active');\n    setTimeout(() => el.classList.remove('active'), 500);\n    if (stop && id === 'middle') {\n      e.stopPropagation();\n      log('  --- stopPropagation() at middle ---');\n    }\n  };\n  el.addEventListener('click', handler, useCapture);\n  cleanupFns.push(() => el.removeEventListener('click', handler, useCapture));\n}\n\nfunction setupBubbling() {\n  clear();\n  log('=== 버블링 (기본) ===');\n  log('inner 클릭 시 전파 순서:');\n  log('');\n  boxes.forEach(id => addHandler(id, 'bubble'));\n}\n\nfunction setupCapturing() {\n  clear();\n  log('=== 캡처링 ===');\n  log('inner 클릭 시 전파 순서:');\n  log('');\n  boxes.forEach(id => addHandler(id, 'capture'));\n}\n\nfunction setupStop() {\n  clear();\n  log('=== stopPropagation (middle에서 중단) ===');\n  log('inner 클릭 시:');\n  log('');\n  boxes.forEach(id => addHandler(id, 'bubble', true));\n}",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "이벤트 전파: 캡처링(위->아래) -> 타깃 -> 버블링(아래->위). 대부분의 이벤트는 버블링됨. focus, blur, scroll은 버블링되지 않음 (focusin/focusout은 버블링됨). stopPropagation은 같은 요소의 다른 핸들러는 실행. stopImmediatePropagation은 같은 요소의 다른 핸들러도 중단."
+    },
+    {
+      "id": "event-delegation",
+      "name": "Event Delegation (이벤트 위임)",
+      "description": "자식 요소마다 이벤트를 달지 않고 부모 요소 하나에만 이벤트를 등록하여 버블링으로 처리하는 패턴",
+      "keywords": [
+        "이벤트위임",
+        "delegation",
+        "버블링",
+        "closest",
+        "성능",
+        "동적요소"
+      ],
+      "component": {
+        "html": "<div id=\"todo-app\" class=\"todo-app\">\n  <input id=\"todo-input\" type=\"text\" class=\"todo-input\" placeholder=\"할 일을 입력하세요\">\n  <ul id=\"todo-list\" class=\"todo-list\"></ul>\n</div>\n<div id=\"output\" class=\"output\"></div>",
+        "css": ".todo-app { background: #f1f5f9; padding: 16px; border-radius: 8px; margin-bottom: 8px; }\n.todo-input { width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; }\n.todo-input:focus { border-color: #3b82f6; outline: none; }\n.todo-list { list-style: none; padding: 0; margin: 8px 0 0; }\n.todo-item { display: flex; align-items: center; padding: 10px; background: white; margin-top: 4px; border-radius: 6px; gap: 8px; }\n.todo-item.done .todo-text { text-decoration: line-through; color: #94a3b8; }\n.todo-text { flex: 1; cursor: pointer; }\n.todo-delete { background: #ef4444; color: white; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 12px; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 60px; white-space: pre-wrap; line-height: 1.5; }",
+        "js": "const input = document.getElementById('todo-input');\nconst list = document.getElementById('todo-list');\nconst output = document.getElementById('output');\nlet todoId = 0;\n\nfunction log(msg) { output.textContent += msg + '\\n'; }\n\n// Enter로 추가\ninput.addEventListener('keydown', (e) => {\n  if (e.key === 'Enter' && input.value.trim()) {\n    addTodo(input.value.trim());\n    input.value = '';\n  }\n});\n\nfunction addTodo(text) {\n  todoId++;\n  const li = document.createElement('li');\n  li.className = 'todo-item';\n  li.dataset.id = todoId;\n  li.innerHTML = `<span class=\"todo-text\">${text}</span><button class=\"todo-delete\" data-action=\"delete\">삭제</button>`;\n  list.appendChild(li);\n  log('추가: ' + text + ' (id: ' + todoId + ')');\n}\n\n// 이벤트 위임: list 하나에만 이벤트 등록!\nlist.addEventListener('click', (e) => {\n  const item = e.target.closest('.todo-item');\n  if (!item) return;\n  \n  const id = item.dataset.id;\n  \n  // 삭제 버튼 클릭\n  if (e.target.closest('[data-action=\"delete\"]')) {\n    item.remove();\n    log('삭제: id ' + id);\n    return;\n  }\n  \n  // 텍스트 클릭 -> 완료 토글\n  if (e.target.closest('.todo-text')) {\n    item.classList.toggle('done');\n    const isDone = item.classList.contains('done');\n    log((isDone ? '완료' : '미완료') + ': id ' + id);\n  }\n});\n\n// 초기 데이터\naddTodo('이벤트 위임 학습하기');\naddTodo('DOM 조작 연습하기');\naddTodo('프로젝트에 적용하기');\noutput.textContent = '이벤트 위임: list 요소 1개에만 클릭 이벤트 등록\\n새로 추가되는 항목도 자동으로 이벤트 처리!\\n\\n텍스트 클릭: 완료 토글 | 삭제 버튼: 항목 제거\\n';",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "이벤트 위임의 장점: 1) 메모리 절약 (리스너 1개), 2) 동적으로 추가된 요소도 자동 처리, 3) 코드 간결. e.target.closest()로 원하는 부모 요소를 찾는 패턴을 기억하자. React의 합성 이벤트도 내부적으로 이벤트 위임을 사용한다."
+    },
+    {
+      "id": "custom-events",
+      "name": "Custom Events (커스텀 이벤트)",
+      "description": "new CustomEvent()와 dispatchEvent()로 컴포넌트 간 느슨한 결합 통신을 구현",
+      "keywords": [
+        "CustomEvent",
+        "dispatchEvent",
+        "커스텀이벤트",
+        "detail",
+        "컴포넌트통신",
+        "pub/sub"
+      ],
+      "component": {
+        "html": "<div class=\"components\">\n  <div id=\"cart\" class=\"comp\">\n    <h4>장바구니</h4>\n    <div id=\"cart-items\">비어있음</div>\n    <div id=\"cart-total\">합계: 0원</div>\n  </div>\n  <div id=\"products\" class=\"comp\">\n    <h4>상품 목록</h4>\n    <button class=\"product-btn\" data-name=\"사과\" data-price=\"1000\">사과 1,000원</button>\n    <button class=\"product-btn\" data-name=\"바나나\" data-price=\"1500\">바나나 1,500원</button>\n    <button class=\"product-btn\" data-name=\"포도\" data-price=\"3000\">포도 3,000원</button>\n  </div>\n</div>\n<div id=\"output\" class=\"output\"></div>",
+        "css": ".components { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }\n.comp { padding: 16px; background: #f1f5f9; border-radius: 8px; }\n.comp h4 { margin: 0 0 8px; font-size: 14px; color: #475569; }\n.product-btn { display: block; width: 100%; padding: 8px; margin: 4px 0; border: none; background: #3b82f6; color: white; border-radius: 4px; cursor: pointer; }\n.product-btn:hover { background: #2563eb; }\n#cart-items { font-size: 13px; min-height: 60px; }\n#cart-total { font-weight: bold; margin-top: 8px; padding-top: 8px; border-top: 1px solid #cbd5e1; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 60px; white-space: pre-wrap; line-height: 1.5; }",
+        "js": "const output = document.getElementById('output');\nconst cartItems = document.getElementById('cart-items');\nconst cartTotal = document.getElementById('cart-total');\nconst products = document.getElementById('products');\n\nconst cart = [];\n\nfunction log(msg) { output.textContent += msg + '\\n'; }\n\n// 1. 상품 버튼 클릭 -> 커스텀 이벤트 발생\nproducts.addEventListener('click', (e) => {\n  const btn = e.target.closest('.product-btn');\n  if (!btn) return;\n  \n  const item = {\n    name: btn.dataset.name,\n    price: Number(btn.dataset.price)\n  };\n  \n  // CustomEvent 생성 + dispatch\n  const event = new CustomEvent('cart:add', {\n    detail: item,       // 전달할 데이터\n    bubbles: true,      // 버블링 허용\n    cancelable: true    // preventDefault 가능\n  });\n  \n  btn.dispatchEvent(event);\n  log(`이벤트 발생: cart:add { name: \"${item.name}\", price: ${item.price} }`);\n});\n\n// 2. 장바구니 컴포넌트: 커스텀 이벤트 수신\ndocument.addEventListener('cart:add', (e) => {\n  const { name, price } = e.detail;\n  cart.push({ name, price });\n  \n  // UI 업데이트\n  cartItems.textContent = cart.map(i => `${i.name} ${i.price.toLocaleString()}원`).join('\\n');\n  const total = cart.reduce((sum, i) => sum + i.price, 0);\n  cartTotal.textContent = '합계: ' + total.toLocaleString() + '원';\n  \n  // 합계 변경 이벤트 발생\n  document.dispatchEvent(new CustomEvent('cart:updated', {\n    detail: { total, count: cart.length }\n  }));\n});\n\n// 3. 다른 곳에서 cart:updated 수신\ndocument.addEventListener('cart:updated', (e) => {\n  const { total, count } = e.detail;\n  log(`카트 업데이트: ${count}개 상품, ${total.toLocaleString()}원`);\n});\n\nlog('상품 버튼을 클릭하면 CustomEvent로 장바구니에 추가됩니다.\\n');",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "CustomEvent의 detail 프로퍼티로 데이터를 전달한다. bubbles: true로 설정해야 부모 요소에서도 수신 가능. 네이밍 컨벤션으로 namespace:action 형태(cart:add)를 사용하면 충돌을 피할 수 있다. 프레임워크 없이 컴포넌트 간 통신에 유용."
+    },
+    {
+      "id": "keyboard-events",
+      "name": "Keyboard Events (키보드 이벤트)",
+      "description": "keydown, keyup 이벤트와 key/code 프로퍼티를 사용한 키보드 입력 처리 및 단축키 구현",
+      "keywords": [
+        "keydown",
+        "keyup",
+        "key",
+        "code",
+        "단축키",
+        "키보드",
+        "hotkey",
+        "modifier"
+      ],
+      "component": {
+        "html": "<input id=\"key-input\" class=\"key-input\" placeholder=\"여기에 키를 입력하세요\" autofocus>\n<div id=\"key-display\" class=\"key-display\">\n  <span class=\"key-label\">key</span>\n  <span id=\"key-value\" class=\"key-value\">-</span>\n  <span class=\"key-label\">code</span>\n  <span id=\"code-value\" class=\"key-value\">-</span>\n</div>\n<div id=\"output\" class=\"output\"></div>\n<div class=\"shortcut-info\">단축키: Ctrl+B (볼드), Ctrl+S (저장), Escape (초기화)</div>",
+        "css": ".key-input { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 6px; font-size: 16px; box-sizing: border-box; margin-bottom: 8px; }\n.key-input:focus { border-color: #3b82f6; outline: none; }\n.key-display { display: flex; gap: 8px; align-items: center; padding: 12px; background: #f1f5f9; border-radius: 8px; margin-bottom: 8px; }\n.key-label { font-size: 12px; color: #64748b; }\n.key-value { padding: 4px 12px; background: #1e293b; color: #e2e8f0; border-radius: 4px; font-family: monospace; font-size: 14px; min-width: 60px; text-align: center; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 80px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }\n.shortcut-info { font-size: 12px; color: #64748b; padding: 8px; }",
+        "js": "const input = document.getElementById('key-input');\nconst keyValue = document.getElementById('key-value');\nconst codeValue = document.getElementById('code-value');\nconst output = document.getElementById('output');\n\nfunction log(msg) { output.textContent += msg + '\\n'; }\n\n// 키 입력 표시\ninput.addEventListener('keydown', (e) => {\n  keyValue.textContent = e.key;\n  codeValue.textContent = e.code;\n  \n  const modifiers = [];\n  if (e.ctrlKey) modifiers.push('Ctrl');\n  if (e.shiftKey) modifiers.push('Shift');\n  if (e.altKey) modifiers.push('Alt');\n  if (e.metaKey) modifiers.push('Meta');\n  \n  const combo = [...modifiers, e.key].join(' + ');\n  log(`keydown: ${combo}`);\n});\n\n// 단축키 구현\ndocument.addEventListener('keydown', (e) => {\n  // Ctrl+B\n  if (e.ctrlKey && e.key === 'b') {\n    e.preventDefault(); // 브라우저 기본 동작 차단\n    log('[단축키] Ctrl+B: 볼드 토글!');\n    input.style.fontWeight = input.style.fontWeight === 'bold' ? 'normal' : 'bold';\n  }\n  \n  // Ctrl+S\n  if (e.ctrlKey && e.key === 's') {\n    e.preventDefault();\n    log('[단축키] Ctrl+S: 저장!');\n  }\n  \n  // Escape\n  if (e.key === 'Escape') {\n    input.value = '';\n    input.style.fontWeight = 'normal';\n    output.textContent = '';\n    log('초기화됨');\n  }\n});\n\nlog('=== key vs code 차이 ===');\nlog('key: 입력된 문자 (\"a\", \"A\", \"ㅁ\")');\nlog('code: 물리 키 위치 (\"KeyA\", 항상 동일)');\nlog('');\nlog('키를 눌러보세요!\\n');",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "key는 입력된 문자(레이아웃 의존), code는 물리적 키 위치(레이아웃 무관). 게임 등 키 위치가 중요하면 code, 텍스트 입력은 key 사용. 단축키는 keydown에서 처리하고 반드시 preventDefault()로 브라우저 기본 동작을 차단."
+    },
+    {
+      "id": "mouse-events",
+      "name": "Mouse Events (마우스 이벤트)",
+      "description": "click, dblclick, mousedown/up/move와 좌표 시스템(clientX/Y, pageX/Y, offsetX/Y)의 차이",
+      "keywords": [
+        "click",
+        "dblclick",
+        "mousedown",
+        "mouseup",
+        "mousemove",
+        "clientX",
+        "pageX",
+        "offsetX",
+        "좌표"
+      ],
+      "component": {
+        "html": "<div id=\"canvas\" class=\"canvas\">\n  <div id=\"coords\" class=\"coords\">마우스를 움직여보세요</div>\n</div>\n<div id=\"output\" class=\"output\"></div>\n<button class=\"btn\" onclick=\"clearCanvas()\">초기화</button>\n<button class=\"btn\" onclick=\"showCoordInfo()\">좌표 설명</button>",
+        "css": ".canvas { position: relative; width: 100%; height: 200px; background: #f1f5f9; border-radius: 8px; margin-bottom: 8px; cursor: crosshair; overflow: hidden; }\n.coords { position: absolute; top: 8px; left: 8px; font-family: monospace; font-size: 12px; background: rgba(0,0,0,0.7); color: white; padding: 6px 10px; border-radius: 4px; pointer-events: none; }\n.dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 60px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #ec4899; color: white; border-radius: 4px; cursor: pointer; }",
+        "js": "const canvas = document.getElementById('canvas');\nconst coords = document.getElementById('coords');\nconst output = document.getElementById('output');\nlet isDrawing = false;\n\nfunction log(msg) { output.textContent += msg + '\\n'; }\n\n// 마우스 이동: 좌표 표시\ncanvas.addEventListener('mousemove', (e) => {\n  coords.textContent = [\n    `client: (${e.clientX}, ${e.clientY})`,\n    `page:   (${e.pageX}, ${e.pageY})`,\n    `offset: (${e.offsetX}, ${e.offsetY})`\n  ].join('  |  ');\n  \n  if (isDrawing) {\n    const dot = document.createElement('div');\n    dot.className = 'dot';\n    dot.style.left = e.offsetX + 'px';\n    dot.style.top = e.offsetY + 'px';\n    dot.style.background = `hsl(${e.offsetX % 360}, 70%, 50%)`;\n    canvas.appendChild(dot);\n  }\n});\n\n// 마우스 다운: 그리기 시작\ncanvas.addEventListener('mousedown', (e) => {\n  isDrawing = true;\n  log(`mousedown: button=${e.button} (0=왼쪽, 1=가운데, 2=오른쪽)`);\n});\n\n// 마우스 업: 그리기 종료\ncanvas.addEventListener('mouseup', (e) => {\n  isDrawing = false;\n  log('mouseup');\n});\n\n// 마우스가 캔버스를 벗어나면 그리기 중단\ncanvas.addEventListener('mouseleave', () => {\n  isDrawing = false;\n});\n\n// 더블클릭\ncanvas.addEventListener('dblclick', (e) => {\n  log(`dblclick at offset(${e.offsetX}, ${e.offsetY})`);\n});\n\n// 우클릭 메뉴 차단\ncanvas.addEventListener('contextmenu', (e) => {\n  e.preventDefault();\n  log('contextmenu 차단됨 (우클릭)');\n});\n\nfunction clearCanvas() {\n  canvas.querySelectorAll('.dot').forEach(d => d.remove());\n  output.textContent = '';\n}\n\nfunction showCoordInfo() {\n  output.textContent = '';\n  log('=== 좌표 시스템 ===');\n  log('clientX/Y: 뷰포트(보이는 영역) 기준');\n  log('pageX/Y:   문서 전체 기준 (스크롤 포함)');\n  log('offsetX/Y: 이벤트 대상 요소 기준');\n  log('screenX/Y: 모니터 화면 기준');\n  log('');\n  log('스크롤 없으면 clientX === pageX');\n  log('offsetX/Y가 요소 내 위치 계산에 가장 유용');\n}",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "offsetX/Y는 이벤트 대상 요소 내의 좌표로, 캔버스/에디터에서 가장 유용. clientX/Y는 뷰포트 기준, pageX/Y는 문서 기준(스크롤 포함). mousedown에서 e.button으로 어떤 버튼이 눌렸는지 확인 가능(0=왼쪽, 1=가운데, 2=오른쪽)."
+    },
+    {
+      "id": "touch-events",
+      "name": "Touch Events (터치 이벤트)",
+      "description": "touchstart/move/end와 touches 배열을 사용한 모바일 터치 인터랙션, 핀치/스와이프 감지",
+      "keywords": [
+        "touchstart",
+        "touchmove",
+        "touchend",
+        "touches",
+        "핀치",
+        "스와이프",
+        "제스처",
+        "모바일"
+      ],
+      "component": {
+        "html": "<div id=\"touch-area\" class=\"touch-area\">\n  <div id=\"touch-info\" class=\"touch-info\">터치 또는 마우스로 스와이프</div>\n  <div id=\"swipe-arrow\" class=\"swipe-arrow\"></div>\n</div>\n<div id=\"output\" class=\"output\"></div>",
+        "css": ".touch-area { position: relative; width: 100%; height: 200px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 8px; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; cursor: grab; }\n.touch-area:active { cursor: grabbing; }\n.touch-info { color: white; font-size: 16px; text-align: center; pointer-events: none; }\n.swipe-arrow { position: absolute; font-size: 48px; color: rgba(255,255,255,0.8); pointer-events: none; transition: opacity 0.3s; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 80px; white-space: pre-wrap; line-height: 1.5; }",
+        "js": "const area = document.getElementById('touch-area');\nconst info = document.getElementById('touch-info');\nconst arrow = document.getElementById('swipe-arrow');\nconst output = document.getElementById('output');\n\nlet startX = 0, startY = 0, startTime = 0;\n\nfunction log(msg) { output.textContent += msg + '\\n'; }\n\nfunction handleStart(x, y) {\n  startX = x;\n  startY = y;\n  startTime = Date.now();\n  info.textContent = '스와이프 중...';\n}\n\nfunction handleEnd(x, y) {\n  const dx = x - startX;\n  const dy = y - startY;\n  const dt = Date.now() - startTime;\n  const distance = Math.sqrt(dx * dx + dy * dy);\n  const speed = distance / dt; // px/ms\n  \n  if (distance > 50 && speed > 0.3) {\n    const angle = Math.atan2(dy, dx) * 180 / Math.PI;\n    let direction;\n    if (angle > -45 && angle <= 45) direction = '오른쪽';\n    else if (angle > 45 && angle <= 135) direction = '아래';\n    else if (angle > -135 && angle <= -45) direction = '위';\n    else direction = '왼쪽';\n    \n    const arrows = { '오른쪽': '→', '왼쪽': '←', '위': '↑', '아래': '↓' };\n    arrow.textContent = arrows[direction];\n    info.textContent = `스와이프: ${direction}`;\n    log(`스와이프 ${direction} (거리: ${distance.toFixed(0)}px, 속도: ${speed.toFixed(2)}px/ms)`);\n  } else {\n    info.textContent = '탭 또는 느린 스와이프';\n    log(`탭/느린 이동 (거리: ${distance.toFixed(0)}px)`);\n  }\n}\n\n// 터치 이벤트\narea.addEventListener('touchstart', (e) => {\n  e.preventDefault();\n  const touch = e.touches[0];\n  handleStart(touch.clientX, touch.clientY);\n  log(`touchstart: touches=${e.touches.length}`);\n}, { passive: false });\n\narea.addEventListener('touchmove', (e) => {\n  e.preventDefault();\n  const touch = e.touches[0];\n  const dx = touch.clientX - startX;\n  const dy = touch.clientY - startY;\n  info.textContent = `이동: (${dx.toFixed(0)}, ${dy.toFixed(0)})`;\n}, { passive: false });\n\narea.addEventListener('touchend', (e) => {\n  const touch = e.changedTouches[0];\n  handleEnd(touch.clientX, touch.clientY);\n});\n\n// 마우스 폴백 (데스크톱)\nlet mouseDown = false;\narea.addEventListener('mousedown', (e) => {\n  mouseDown = true;\n  handleStart(e.clientX, e.clientY);\n});\narea.addEventListener('mousemove', (e) => {\n  if (!mouseDown) return;\n  const dx = e.clientX - startX;\n  const dy = e.clientY - startY;\n  info.textContent = `이동: (${dx.toFixed(0)}, ${dy.toFixed(0)})`;\n});\narea.addEventListener('mouseup', (e) => {\n  if (!mouseDown) return;\n  mouseDown = false;\n  handleEnd(e.clientX, e.clientY);\n});\n\nlog('=== 터치 이벤트 속성 ===');\nlog('touches:        현재 화면에 닿은 모든 터치');\nlog('targetTouches:  현재 요소에 닿은 터치');\nlog('changedTouches: 변경된 터치 (touchend에서 사용)\\n');",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "touchend에서는 touches가 비어있으므로 changedTouches를 사용한다. CSS touch-action: none으로 브라우저 기본 제스처(스크롤, 줌)를 비활성화. 가능하면 Pointer Events를 사용하여 마우스+터치를 통합 처리하는 것을 권장."
+    },
+    {
+      "id": "dom-events--pointer-events",
+      "name": "Pointer Events (포인터 이벤트)",
+      "description": "마우스, 터치, 펜을 통합하는 Pointer Events API - 디바이스에 관계없이 일관된 인터랙션 처리",
+      "keywords": [
+        "pointerdown",
+        "pointermove",
+        "pointerup",
+        "포인터이벤트",
+        "통합입력",
+        "setPointerCapture",
+        "pressure"
+      ],
+      "component": {
+        "html": "<div id=\"draw-area\" class=\"draw-area\">\n  <canvas id=\"draw-canvas\" width=\"400\" height=\"200\"></canvas>\n</div>\n<div id=\"pointer-info\" class=\"pointer-info\">포인터 정보</div>\n<div id=\"output\" class=\"output\"></div>\n<button class=\"btn\" onclick=\"clearDrawing()\">지우기</button>",
+        "css": ".draw-area { border-radius: 8px; overflow: hidden; margin-bottom: 8px; background: #f1f5f9; }\n#draw-canvas { display: block; width: 100%; height: 200px; cursor: crosshair; touch-action: none; }\n.pointer-info { font-family: monospace; font-size: 12px; padding: 8px; background: #e2e8f0; border-radius: 4px; margin-bottom: 8px; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 60px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #10b981; color: white; border-radius: 4px; cursor: pointer; }",
+        "js": "const canvas = document.getElementById('draw-canvas');\nconst ctx = canvas.getContext('2d');\nconst pointerInfo = document.getElementById('pointer-info');\nconst output = document.getElementById('output');\n\n// 캔버스 크기 조정\ncanvas.width = canvas.offsetWidth;\ncanvas.height = canvas.offsetHeight;\n\nlet isDrawing = false;\nlet lastX = 0, lastY = 0;\n\nfunction log(msg) { output.textContent += msg + '\\n'; }\n\ncanvas.addEventListener('pointerdown', (e) => {\n  isDrawing = true;\n  const rect = canvas.getBoundingClientRect();\n  lastX = e.clientX - rect.left;\n  lastY = e.clientY - rect.top;\n  \n  // 포인터 캡처: 요소 밖으로 나가도 이벤트 수신\n  canvas.setPointerCapture(e.pointerId);\n  \n  log(`pointerdown: type=${e.pointerType}, id=${e.pointerId}`);\n});\n\ncanvas.addEventListener('pointermove', (e) => {\n  const rect = canvas.getBoundingClientRect();\n  const x = e.clientX - rect.left;\n  const y = e.clientY - rect.top;\n  \n  // 포인터 정보 표시\n  pointerInfo.textContent = [\n    `type: ${e.pointerType}`,\n    `pressure: ${e.pressure.toFixed(2)}`,\n    `width: ${e.width.toFixed(1)}`,\n    `tiltX: ${e.tiltX}`,\n    `isPrimary: ${e.isPrimary}`\n  ].join(' | ');\n  \n  if (!isDrawing) return;\n  \n  ctx.beginPath();\n  ctx.moveTo(lastX, lastY);\n  ctx.lineTo(x, y);\n  // 필압에 따라 선 굵기 변경\n  ctx.lineWidth = 1 + e.pressure * 8;\n  ctx.strokeStyle = e.pointerType === 'touch' ? '#ec4899' : '#3b82f6';\n  ctx.lineCap = 'round';\n  ctx.stroke();\n  \n  lastX = x;\n  lastY = y;\n});\n\ncanvas.addEventListener('pointerup', (e) => {\n  isDrawing = false;\n  canvas.releasePointerCapture(e.pointerId);\n});\n\nfunction clearDrawing() {\n  ctx.clearRect(0, 0, canvas.width, canvas.height);\n  output.textContent = '';\n  log('마우스/터치/펜으로 그려보세요');\n  log('마우스: 파란색 | 터치: 분홍색');\n  log('펜 사용 시 필압(pressure)이 선 굵기에 반영됩니다');\n}\n\nclearDrawing();",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "Pointer Events는 마우스, 터치, 펜을 하나의 API로 통합한다. setPointerCapture()로 요소 밖에서도 이벤트를 받을 수 있다(드래그에 필수). e.pointerType으로 입력 디바이스 구분 가능. touch-action: none CSS가 필요."
+    },
+    {
+      "id": "drag-events",
+      "name": "Drag Events (드래그 이벤트)",
+      "description": "HTML5 드래그 앤 드롭 API - dragstart, drag, dragover, drop과 dataTransfer 객체",
+      "keywords": [
+        "drag",
+        "drop",
+        "dragstart",
+        "dragover",
+        "dragend",
+        "dataTransfer",
+        "드래그앤드롭",
+        "정렬"
+      ],
+      "component": {
+        "html": "<div class=\"drag-container\">\n  <div id=\"source\" class=\"drop-zone\">\n    <h4>소스</h4>\n    <div class=\"drag-item\" draggable=\"true\" data-id=\"1\">항목 1</div>\n    <div class=\"drag-item\" draggable=\"true\" data-id=\"2\">항목 2</div>\n    <div class=\"drag-item\" draggable=\"true\" data-id=\"3\">항목 3</div>\n  </div>\n  <div id=\"target\" class=\"drop-zone\">\n    <h4>대상</h4>\n  </div>\n</div>\n<div id=\"output\" class=\"output\"></div>",
+        "css": ".drag-container { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; }\n.drop-zone { padding: 16px; background: #f1f5f9; border-radius: 8px; min-height: 150px; border: 2px dashed transparent; transition: border-color 0.2s, background 0.2s; }\n.drop-zone h4 { margin: 0 0 8px; font-size: 14px; color: #475569; }\n.drop-zone.drag-over { border-color: #3b82f6; background: #eff6ff; }\n.drag-item { padding: 10px 16px; background: #3b82f6; color: white; border-radius: 6px; margin: 4px 0; cursor: grab; font-size: 14px; transition: opacity 0.2s; }\n.drag-item:active { cursor: grabbing; }\n.drag-item.dragging { opacity: 0.4; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 60px; white-space: pre-wrap; line-height: 1.5; }",
+        "js": "const output = document.getElementById('output');\nfunction log(msg) { output.textContent += msg + '\\n'; }\n\n// 모든 드래그 가능한 아이템에 이벤트 위임\ndocument.addEventListener('dragstart', (e) => {\n  const item = e.target.closest('.drag-item');\n  if (!item) return;\n  \n  item.classList.add('dragging');\n  \n  // dataTransfer: 드래그 데이터 저장\n  e.dataTransfer.setData('text/plain', item.dataset.id);\n  e.dataTransfer.setData('text/html', item.outerHTML);\n  e.dataTransfer.effectAllowed = 'move';\n  \n  log(`dragstart: \"${item.textContent}\" (id: ${item.dataset.id})`);\n});\n\ndocument.addEventListener('dragend', (e) => {\n  const item = e.target.closest('.drag-item');\n  if (item) item.classList.remove('dragging');\n});\n\n// 드롭 존에 이벤트 설정\ndocument.querySelectorAll('.drop-zone').forEach(zone => {\n  zone.addEventListener('dragover', (e) => {\n    e.preventDefault(); // 필수! 이걸 안하면 drop 이벤트 발생 안됨\n    e.dataTransfer.dropEffect = 'move';\n    zone.classList.add('drag-over');\n  });\n  \n  zone.addEventListener('dragleave', (e) => {\n    zone.classList.remove('drag-over');\n  });\n  \n  zone.addEventListener('drop', (e) => {\n    e.preventDefault();\n    zone.classList.remove('drag-over');\n    \n    const id = e.dataTransfer.getData('text/plain');\n    const draggedItem = document.querySelector(`.drag-item[data-id=\"${id}\"]`);\n    \n    if (draggedItem) {\n      zone.appendChild(draggedItem);\n      log(`drop: \"${draggedItem.textContent}\" => ${zone.id}`);\n    }\n  });\n});\n\nlog('항목을 드래그하여 소스/대상 간 이동해보세요.\\n');",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "dragover에서 반드시 e.preventDefault()를 호출해야 drop이 가능. dataTransfer로 데이터를 전달하며 setData/getData 사용. effectAllowed와 dropEffect로 커서 모양 제어. 모바일에서는 Drag API가 제한적이므로 Pointer Events로 직접 구현하는 것이 좋다."
+    },
+    {
+      "id": "form-events",
+      "name": "Form Events (폼 이벤트)",
+      "description": "submit, input, change, focus/blur 이벤트와 FormData API를 사용한 폼 처리",
+      "keywords": [
+        "submit",
+        "input",
+        "change",
+        "focus",
+        "blur",
+        "FormData",
+        "validation",
+        "폼"
+      ],
+      "component": {
+        "html": "<form id=\"myForm\" class=\"form\" novalidate>\n  <div class=\"field\">\n    <label>이름</label>\n    <input type=\"text\" name=\"name\" required minlength=\"2\" placeholder=\"2자 이상\">\n    <span class=\"error\"></span>\n  </div>\n  <div class=\"field\">\n    <label>이메일</label>\n    <input type=\"email\" name=\"email\" required placeholder=\"user@example.com\">\n    <span class=\"error\"></span>\n  </div>\n  <div class=\"field\">\n    <label>역할</label>\n    <select name=\"role\">\n      <option value=\"user\">사용자</option>\n      <option value=\"admin\">관리자</option>\n    </select>\n  </div>\n  <div class=\"field\">\n    <label><input type=\"checkbox\" name=\"agree\"> 약관 동의</label>\n  </div>\n  <button type=\"submit\" class=\"btn\">제출</button>\n</form>\n<div id=\"output\" class=\"output\"></div>",
+        "css": ".form { background: #f1f5f9; padding: 16px; border-radius: 8px; margin-bottom: 8px; }\n.field { margin-bottom: 12px; }\n.field label { display: block; font-size: 13px; color: #475569; margin-bottom: 4px; }\n.field input[type=\"text\"], .field input[type=\"email\"], .field select { width: 100%; padding: 8px; border: 2px solid #cbd5e1; border-radius: 4px; font-size: 14px; box-sizing: border-box; }\n.field input:focus, .field select:focus { border-color: #3b82f6; outline: none; }\n.field input.invalid { border-color: #ef4444; }\n.field input.valid { border-color: #10b981; }\n.error { color: #ef4444; font-size: 12px; min-height: 16px; display: block; }\n.btn { padding: 8px 16px; border: none; background: #3b82f6; color: white; border-radius: 4px; cursor: pointer; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 60px; white-space: pre-wrap; line-height: 1.5; }",
+        "js": "const form = document.getElementById('myForm');\nconst output = document.getElementById('output');\nfunction log(msg) { output.textContent += msg + '\\n'; }\n\n// input 이벤트: 실시간 입력 감지\nform.addEventListener('input', (e) => {\n  const { name, value } = e.target;\n  if (name) log(`input: ${name} = \"${value}\"`);\n  \n  // 실시간 유효성 검사\n  if (e.target.checkValidity()) {\n    e.target.className = 'valid';\n    e.target.nextElementSibling && (e.target.nextElementSibling.textContent = '');\n  } else {\n    e.target.className = 'invalid';\n    if (e.target.nextElementSibling) {\n      e.target.nextElementSibling.textContent = e.target.validationMessage;\n    }\n  }\n});\n\n// change 이벤트: 값 확정 시 (input에서 포커스 벗어날 때, select 변경 시)\nform.addEventListener('change', (e) => {\n  const { name, value, type, checked } = e.target;\n  const displayVal = type === 'checkbox' ? checked : value;\n  log(`change: ${name} = ${displayVal}`);\n});\n\n// focus/blur\nform.addEventListener('focusin', (e) => {\n  if (e.target.name) {\n    e.target.style.boxShadow = '0 0 0 3px rgba(59,130,246,0.2)';\n  }\n});\nform.addEventListener('focusout', (e) => {\n  if (e.target.name) {\n    e.target.style.boxShadow = '';\n  }\n});\n\n// submit 이벤트\nform.addEventListener('submit', (e) => {\n  e.preventDefault(); // 페이지 새로고침 방지\n  \n  // FormData로 모든 폼 데이터 수집\n  const formData = new FormData(form);\n  \n  log('\\n=== 폼 제출 ===');\n  for (const [key, value] of formData.entries()) {\n    log(`  ${key}: ${value}`);\n  }\n  \n  // 객체로 변환\n  const data = Object.fromEntries(formData);\n  log('\\nJSON: ' + JSON.stringify(data));\n});\n\nlog('폼 필드를 입력/변경해보세요.\\n');",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "input 이벤트는 값이 변할 때마다, change 이벤트는 값이 확정될 때(포커스 이탈 시) 발생. FormData는 폼 데이터를 쉽게 수집하며 fetch의 body로 직접 전달 가능. novalidate 속성으로 브라우저 기본 검증을 끄고 커스텀 검증을 구현."
+    },
+    {
+      "id": "clipboard-events",
+      "name": "Clipboard Events (클립보드 이벤트)",
+      "description": "copy, paste, cut 이벤트와 navigator.clipboard API를 사용한 클립보드 조작",
+      "keywords": [
+        "clipboard",
+        "copy",
+        "paste",
+        "cut",
+        "navigator.clipboard",
+        "클립보드",
+        "복사",
+        "붙여넣기"
+      ],
+      "component": {
+        "html": "<div class=\"clipboard-demo\">\n  <textarea id=\"source-text\" class=\"text-area\" placeholder=\"여기에 텍스트를 입력하고 Ctrl+C로 복사\">Hello, 클립보드 API!</textarea>\n  <textarea id=\"target-text\" class=\"text-area\" placeholder=\"Ctrl+V로 붙여넣기\"></textarea>\n</div>\n<div class=\"btn-row\">\n  <button class=\"btn\" onclick=\"copyText()\">프로그래밍 복사</button>\n  <button class=\"btn\" onclick=\"pasteText()\">프로그래밍 붙여넣기</button>\n  <button class=\"btn\" onclick=\"copyFormatted()\">서식 복사</button>\n</div>\n<div id=\"output\" class=\"output\"></div>",
+        "css": ".clipboard-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }\n.text-area { padding: 12px; border: 2px solid #cbd5e1; border-radius: 6px; font-size: 14px; min-height: 80px; resize: vertical; font-family: inherit; }\n.text-area:focus { border-color: #3b82f6; outline: none; }\n.btn-row { margin-bottom: 8px; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #8b5cf6; color: white; border-radius: 4px; cursor: pointer; font-size: 13px; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 60px; white-space: pre-wrap; line-height: 1.5; }",
+        "js": "const sourceText = document.getElementById('source-text');\nconst targetText = document.getElementById('target-text');\nconst output = document.getElementById('output');\nfunction log(msg) { output.textContent += msg + '\\n'; }\n\n// copy 이벤트: 복사 내용 커스터마이즈\nsourceText.addEventListener('copy', (e) => {\n  const selection = window.getSelection().toString();\n  log(`copy 이벤트: \"${selection}\"`);\n  \n  // 복사 내용 변경 가능\n  // e.clipboardData.setData('text/plain', selection + '\\n- 출처: 내 앱');\n  // e.preventDefault();\n});\n\n// paste 이벤트: 붙여넣기 내용 검사/변환\ntargetText.addEventListener('paste', (e) => {\n  const pasted = e.clipboardData.getData('text/plain');\n  log(`paste 이벤트: \"${pasted}\"`);\n  \n  // 붙여넣기 내용 변환 예시:\n  // e.preventDefault();\n  // const cleaned = pasted.replace(/<[^>]*>/g, ''); // HTML 태그 제거\n  // document.execCommand('insertText', false, cleaned);\n});\n\n// cut 이벤트\nsourceText.addEventListener('cut', (e) => {\n  const selection = window.getSelection().toString();\n  log(`cut 이벤트: \"${selection}\"`);\n});\n\n// navigator.clipboard API (비동기)\nasync function copyText() {\n  try {\n    await navigator.clipboard.writeText(sourceText.value);\n    log('navigator.clipboard.writeText() 성공!');\n    log('복사됨: \"' + sourceText.value + '\"');\n  } catch (err) {\n    log('복사 실패: ' + err.message);\n    log('(HTTPS 또는 localhost에서만 동작)');\n  }\n}\n\nasync function pasteText() {\n  try {\n    const text = await navigator.clipboard.readText();\n    targetText.value = text;\n    log('navigator.clipboard.readText() 성공!');\n    log('붙여넣기: \"' + text + '\"');\n  } catch (err) {\n    log('붙여넣기 실패: ' + err.message);\n    log('(사용자 권한 필요)');\n  }\n}\n\nasync function copyFormatted() {\n  try {\n    const blob = new Blob(['<b>Bold</b> and <i>italic</i>'], { type: 'text/html' });\n    const item = new ClipboardItem({ 'text/html': blob });\n    await navigator.clipboard.write([item]);\n    log('HTML 형식으로 복사됨 (리치 텍스트 에디터에 붙여넣기)');\n  } catch (err) {\n    log('서식 복사 실패: ' + err.message);\n  }\n}\n\nlog('텍스트를 복사/붙여넣기 해보세요.\\n');",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "navigator.clipboard API는 HTTPS 환경에서만 동작하며 사용자 제스처(클릭 등)가 필요하다. 이벤트 기반(copy/paste)은 e.clipboardData로 접근. ClipboardItem으로 이미지 등 다양한 형식 복사 가능. readText()는 권한 프롬프트가 표시될 수 있다."
+    },
+    {
+      "id": "focus-management",
+      "name": "Focus Management (포커스 관리)",
+      "description": "focus(), blur(), tabindex, focus trap을 활용한 접근성 있는 포커스 관리 (모달, 드롭다운)",
+      "keywords": [
+        "focus",
+        "blur",
+        "tabindex",
+        "focus trap",
+        "포커스",
+        "접근성",
+        "모달",
+        "aria"
+      ],
+      "component": {
+        "html": "<button class=\"btn\" onclick=\"openModal()\">모달 열기</button>\n<button class=\"btn\" onclick=\"testTabindex()\">tabindex 설명</button>\n<div id=\"modal\" class=\"modal\" hidden>\n  <div class=\"modal-content\" role=\"dialog\" aria-modal=\"true\" aria-label=\"테스트 모달\">\n    <h3>Focus Trap 모달</h3>\n    <p>Tab 키를 눌러보세요. 포커스가 모달 안에 갇힙니다.</p>\n    <input class=\"modal-input\" type=\"text\" placeholder=\"이름\">\n    <input class=\"modal-input\" type=\"email\" placeholder=\"이메일\">\n    <div class=\"modal-btns\">\n      <button class=\"btn\" onclick=\"closeModal()\">닫기</button>\n      <button class=\"btn\">확인</button>\n    </div>\n  </div>\n</div>\n<div id=\"output\" class=\"output\"></div>",
+        "css": ".btn { padding: 8px 16px; margin: 4px; border: none; background: #3b82f6; color: white; border-radius: 4px; cursor: pointer; }\n.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }\n.modal[hidden] { display: none; }\n.modal-content { background: white; padding: 24px; border-radius: 12px; max-width: 400px; width: 90%; }\n.modal-content h3 { margin: 0 0 8px; }\n.modal-content p { color: #64748b; font-size: 14px; }\n.modal-input { display: block; width: 100%; padding: 8px; margin: 8px 0; border: 2px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; }\n.modal-input:focus { border-color: #3b82f6; outline: none; }\n.modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 60px; white-space: pre-wrap; line-height: 1.5; margin-top: 8px; }",
+        "js": "const modal = document.getElementById('modal');\nconst output = document.getElementById('output');\nlet previousFocus = null;\nlet trapCleanup = null;\n\nfunction log(msg) { output.textContent += msg + '\\n'; }\nfunction clear() { output.textContent = ''; }\n\nfunction openModal() {\n  clear();\n  previousFocus = document.activeElement; // 이전 포커스 저장\n  modal.hidden = false;\n  \n  // 모달 내 첫 번째 포커스 가능 요소에 포커스\n  const firstInput = modal.querySelector('input, button');\n  firstInput?.focus();\n  log('모달 열림, 첫 번째 input에 포커스');\n  log('Tab 키로 순회해보세요 - 모달 안에 갇힙니다.');\n  log('Escape로 닫기\\n');\n  \n  // Focus Trap 구현\n  trapCleanup = createFocusTrap(modal.querySelector('.modal-content'));\n  \n  // Escape로 닫기\n  modal.addEventListener('keydown', handleEscape);\n}\n\nfunction closeModal() {\n  modal.hidden = true;\n  modal.removeEventListener('keydown', handleEscape);\n  if (trapCleanup) trapCleanup();\n  \n  // 이전 포커스 복원 (접근성 핵심!)\n  previousFocus?.focus();\n  log('모달 닫힘, 이전 포커스 복원');\n}\n\nfunction handleEscape(e) {\n  if (e.key === 'Escape') closeModal();\n}\n\nfunction createFocusTrap(container) {\n  const focusables = container.querySelectorAll(\n    'input, button, select, textarea, [tabindex]:not([tabindex=\"-1\"])'\n  );\n  const first = focusables[0];\n  const last = focusables[focusables.length - 1];\n  \n  function handleTab(e) {\n    if (e.key !== 'Tab') return;\n    \n    if (e.shiftKey) {\n      // Shift+Tab: 첫 번째에서 마지막으로\n      if (document.activeElement === first) {\n        e.preventDefault();\n        last.focus();\n      }\n    } else {\n      // Tab: 마지막에서 첫 번째로\n      if (document.activeElement === last) {\n        e.preventDefault();\n        first.focus();\n      }\n    }\n  }\n  \n  container.addEventListener('keydown', handleTab);\n  return () => container.removeEventListener('keydown', handleTab);\n}\n\nfunction testTabindex() {\n  clear();\n  log('=== tabindex 값 ===');\n  log('tabindex=\"0\"   : 자연스러운 탭 순서에 포함');\n  log('tabindex=\"-1\"  : 탭으로 접근 불가, JS로만 focus() 가능');\n  log('tabindex=\"1+\"  : 우선 순위 지정 (비권장)');\n  log('');\n  log('=== 네이티브 포커스 가능 요소 ===');\n  log('a[href], button, input, select, textarea');\n  log('이 외 요소는 tabindex가 있어야 포커스 가능');\n  log('');\n  log('=== 접근성 포커스 규칙 ===');\n  log('1. 모달 열기 시 첫 번째 포커스 가능 요소에 focus');\n  log('2. 모달 닫기 시 트리거 요소에 포커스 복원');\n  log('3. 모달 안에 포커스 가두기 (focus trap)');\n  log('4. Escape로 모달 닫기');\n}",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "모달의 3대 접근성 규칙: 1) 열 때 내부 첫 요소에 포커스, 2) 닫을 때 트리거에 포커스 복원, 3) Focus trap으로 모달 안에 포커스 가두기. tabindex=\"-1\"은 프로그래밍으로만 포커스할 수 있게 한다. HTMLDialogElement의 showModal()은 focus trap을 내장."
+    },
+    {
+      "id": "scroll-events",
+      "name": "Scroll Events (스크롤 이벤트)",
+      "description": "scroll, scrollend 이벤트와 passive 리스너를 사용한 성능 최적화, IntersectionObserver 대안",
+      "keywords": [
+        "scroll",
+        "scrollend",
+        "passive",
+        "IntersectionObserver",
+        "스크롤",
+        "성능",
+        "쓰로틀",
+        "무한스크롤"
+      ],
+      "component": {
+        "html": "<div id=\"scroll-container\" class=\"scroll-container\">\n  <div class=\"scroll-content\">\n    <div class=\"scroll-item\" style=\"background: #3b82f6\">1</div>\n    <div class=\"scroll-item\" style=\"background: #8b5cf6\">2</div>\n    <div class=\"scroll-item\" style=\"background: #ec4899\">3</div>\n    <div class=\"scroll-item\" style=\"background: #f59e0b\">4</div>\n    <div class=\"scroll-item\" style=\"background: #10b981\">5</div>\n    <div class=\"scroll-item\" style=\"background: #6366f1\">6</div>\n    <div class=\"scroll-item\" style=\"background: #ef4444\">7</div>\n    <div class=\"scroll-item\" style=\"background: #14b8a6\">8</div>\n  </div>\n</div>\n<div id=\"scroll-bar\" class=\"scroll-bar\"><div id=\"scroll-progress\" class=\"scroll-progress\"></div></div>\n<div id=\"output\" class=\"output\"></div>\n<button class=\"btn\" onclick=\"testIntersection()\">IntersectionObserver</button>",
+        "css": ".scroll-container { height: 200px; overflow-y: auto; border-radius: 8px; margin-bottom: 4px; background: #f1f5f9; scroll-behavior: smooth; }\n.scroll-content { padding: 8px; }\n.scroll-item { height: 100px; margin: 8px 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold; transition: opacity 0.3s; }\n.scroll-item.visible { opacity: 1; }\n.scroll-item.hidden { opacity: 0.3; }\n.scroll-bar { height: 4px; background: #e2e8f0; border-radius: 2px; margin-bottom: 8px; overflow: hidden; }\n.scroll-progress { height: 100%; background: #3b82f6; border-radius: 2px; width: 0%; transition: width 0.1s; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 60px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #f59e0b; color: white; border-radius: 4px; cursor: pointer; }",
+        "js": "const container = document.getElementById('scroll-container');\nconst progress = document.getElementById('scroll-progress');\nconst output = document.getElementById('output');\nlet scrollCount = 0;\n\nfunction log(msg) { output.textContent += msg + '\\n'; }\nfunction clear() { output.textContent = ''; }\n\n// 스크롤 이벤트 (passive: true로 성능 최적화)\ncontainer.addEventListener('scroll', () => {\n  scrollCount++;\n  const { scrollTop, scrollHeight, clientHeight } = container;\n  const scrollPercent = (scrollTop / (scrollHeight - clientHeight)) * 100;\n  progress.style.width = scrollPercent + '%';\n}, { passive: true }); // passive: preventDefault 안 함을 선언 -> 성능 향상\n\n// scrollend 이벤트 (스크롤 완전 정지 시)\ncontainer.addEventListener('scrollend', () => {\n  const { scrollTop, scrollHeight, clientHeight } = container;\n  const scrollPercent = ((scrollTop / (scrollHeight - clientHeight)) * 100).toFixed(1);\n  log(`scrollend: ${scrollPercent}% (이벤트 ${scrollCount}회 발생)`);\n  scrollCount = 0;\n  \n  // 무한 스크롤: 바닥 감지\n  if (scrollTop + clientHeight >= scrollHeight - 10) {\n    log('  => 바닥 도달! (무한 스크롤 트리거 지점)');\n  }\n});\n\nfunction testIntersection() {\n  clear();\n  log('=== IntersectionObserver (스크롤 대안) ===');\n  log('scroll 이벤트 대신 요소 가시성 감지에 사용');\n  log('');\n  \n  const observer = new IntersectionObserver((entries) => {\n    entries.forEach(entry => {\n      const item = entry.target;\n      if (entry.isIntersecting) {\n        item.classList.remove('hidden');\n        item.classList.add('visible');\n        log(`보임: 항목 ${item.textContent} (${(entry.intersectionRatio * 100).toFixed(0)}%)`);\n      } else {\n        item.classList.remove('visible');\n        item.classList.add('hidden');\n      }\n    });\n  }, {\n    root: container,\n    threshold: [0, 0.5, 1] // 0%, 50%, 100% 가시 시 콜백\n  });\n  \n  container.querySelectorAll('.scroll-item').forEach(item => {\n    observer.observe(item);\n  });\n  \n  log('스크롤하여 항목 가시성 변화를 확인하세요.\\n');\n}\n\nlog('컨테이너를 스크롤해보세요.\\nscrollend 이벤트와 프로그레스 바를 확인!\\n');",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "스크롤 이벤트는 매우 빈번하게 발생하므로 반드시 passive: true 사용. 요소 가시성 감지에는 scroll 이벤트 대신 IntersectionObserver 사용(성능 우수). scrollend는 비교적 새 이벤트로 스크롤 완료 시점을 정확히 감지한다."
+    },
+    {
+      "id": "window-events",
+      "name": "Window Events (윈도우 이벤트)",
+      "description": "resize, load, DOMContentLoaded, beforeunload, hashchange, popstate 등 전역 이벤트",
+      "keywords": [
+        "resize",
+        "load",
+        "DOMContentLoaded",
+        "beforeunload",
+        "hashchange",
+        "popstate",
+        "윈도우",
+        "전역이벤트"
+      ],
+      "component": {
+        "html": "<div class=\"info-grid\">\n  <div class=\"info-card\">\n    <div class=\"info-label\">뷰포트 크기</div>\n    <div id=\"viewport-size\" class=\"info-value\">-</div>\n  </div>\n  <div class=\"info-card\">\n    <div class=\"info-label\">현재 해시</div>\n    <div id=\"current-hash\" class=\"info-value\">#</div>\n  </div>\n  <div class=\"info-card\">\n    <div class=\"info-label\">디바이스 비율</div>\n    <div id=\"pixel-ratio\" class=\"info-value\">-</div>\n  </div>\n  <div class=\"info-card\">\n    <div class=\"info-label\">온라인 상태</div>\n    <div id=\"online-status\" class=\"info-value\">-</div>\n  </div>\n</div>\n<div id=\"output\" class=\"output\"></div>\n<button class=\"btn\" onclick=\"testLifecycle()\">라이프사이클</button>\n<button class=\"btn\" onclick=\"testHash()\">해시 변경</button>\n<button class=\"btn\" onclick=\"testBeforeunload()\">beforeunload 설명</button>",
+        "css": ".info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }\n.info-card { padding: 12px; background: #f1f5f9; border-radius: 8px; text-align: center; }\n.info-label { font-size: 12px; color: #64748b; margin-bottom: 4px; }\n.info-value { font-size: 16px; font-weight: bold; color: #1e293b; font-family: monospace; }\n.output { font-family: monospace; font-size: 13px; padding: 12px; background: #1e293b; color: #e2e8f0; border-radius: 8px; min-height: 80px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }\n.btn { padding: 8px 16px; margin: 4px; border: none; background: #6366f1; color: white; border-radius: 4px; cursor: pointer; }",
+        "js": "const viewportSize = document.getElementById('viewport-size');\nconst currentHash = document.getElementById('current-hash');\nconst pixelRatio = document.getElementById('pixel-ratio');\nconst onlineStatus = document.getElementById('online-status');\nconst output = document.getElementById('output');\n\nfunction log(msg) { output.textContent += msg + '\\n'; }\nfunction clear() { output.textContent = ''; }\n\n// 초기값 표시\nfunction updateInfo() {\n  viewportSize.textContent = `${window.innerWidth} x ${window.innerHeight}`;\n  currentHash.textContent = location.hash || '#(없음)';\n  pixelRatio.textContent = window.devicePixelRatio + 'x';\n  onlineStatus.textContent = navigator.onLine ? '온라인' : '오프라인';\n  onlineStatus.style.color = navigator.onLine ? '#10b981' : '#ef4444';\n}\nupdateInfo();\n\n// resize: 뷰포트 크기 변경\nlet resizeTimer;\nwindow.addEventListener('resize', () => {\n  // 디바운스: 리사이즈가 끝난 후 실행\n  clearTimeout(resizeTimer);\n  resizeTimer = setTimeout(() => {\n    updateInfo();\n    log(`resize: ${window.innerWidth}x${window.innerHeight}`);\n  }, 150);\n});\n\n// hashchange: URL 해시 변경\nwindow.addEventListener('hashchange', (e) => {\n  updateInfo();\n  log(`hashchange: ${new URL(e.oldURL).hash} => ${new URL(e.newURL).hash}`);\n});\n\n// online/offline\nwindow.addEventListener('online', () => {\n  updateInfo();\n  log('online: 네트워크 연결됨');\n});\nwindow.addEventListener('offline', () => {\n  updateInfo();\n  log('offline: 네트워크 끊김');\n});\n\nfunction testLifecycle() {\n  clear();\n  log('=== 페이지 로딩 라이프사이클 ===');\n  log('');\n  log('1. DOMContentLoaded');\n  log('   HTML 파싱 완료, DOM 트리 준비');\n  log('   이미지/스타일시트 로딩 안 기다림');\n  log('   => JS 초기화에 사용');\n  log('');\n  log('2. load');\n  log('   모든 리소스(이미지, 스타일, iframe) 로딩 완료');\n  log('   => 전체 페이지 준비 완료');\n  log('');\n  log('3. beforeunload');\n  log('   페이지 떠나기 직전');\n  log('   => \"변경사항 저장하시겠습니까?\" 경고');\n  log('');\n  log('4. unload');\n  log('   페이지 떠남 (비권장, pagehide 사용)');\n  log('');\n  log('5. visibilitychange');\n  log('   탭 전환 시 발생');\n  log('   document.hidden / document.visibilityState');\n}\n\nlet hashCount = 0;\nfunction testHash() {\n  hashCount++;\n  location.hash = 'section-' + hashCount;\n}\n\nfunction testBeforeunload() {\n  clear();\n  log('=== beforeunload ===');\n  log('페이지를 떠날 때 확인 대화상자 표시');\n  log('');\n  log('window.addEventListener(\"beforeunload\", (e) => {');\n  log('  e.preventDefault();');\n  log('  // 크롬에서는 이것만으로 충분');\n  log('  // 일부 브라우저: e.returnValue = \"\";');\n  log('});');\n  log('');\n  log('주의:');\n  log('  - 사용자 경험을 해치므로 꼭 필요할 때만 사용');\n  log('  - 폼 데이터 미저장 시에만 활성화');\n  log('  - 커스텀 메시지는 더 이상 지원되지 않음');\n  log('');\n  log('=== popstate ===');\n  log('history.back()/forward() 또는 뒤로/앞으로 버튼');\n  log('history.pushState()로 직접 추가한 항목 탐색 시 발생');\n  log('SPA 라우팅의 기반');\n}",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "tips": "DOMContentLoaded는 DOM만 준비되면 발생(이미지 대기 안 함), load는 모든 리소스 로딩 완료 후 발생. resize는 반드시 디바운스 처리. beforeunload는 폼 미저장 경고에만 사용하고 남용하지 않는다. visibilitychange는 탭 전환 감지에 유용(비디오 일시정지 등)."
+    }
+  ]
+}

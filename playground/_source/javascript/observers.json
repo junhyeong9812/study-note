@@ -1,0 +1,127 @@
+{
+  "category": "observers",
+  "categoryName": "Observer API",
+  "description": "DOM 변화를 비동기적으로 감지하는 Observer 패턴들",
+  "properties": [
+    {
+      "id": "intersection-observer-basics",
+      "name": "IntersectionObserver 기초",
+      "description": "요소가 뷰포트(또는 지정한 루트)에 진입하거나 퇴장하는 것을 비동기적으로 감지한다. 스크롤 이벤트 리스너보다 훨씬 효율적이다.",
+      "syntax": "new IntersectionObserver(callback, options)",
+      "keywords": ["인터섹션", "뷰포트감지", "진입", "퇴장", "가시성", "스크롤감지"],
+      "component": {
+        "html": "<div class=\"scroll-container\" id=\"ioContainer\">\n  <div class=\"spacer\">Scroll down ↓</div>\n  <div class=\"target\" id=\"ioTarget\">Watch me!</div>\n  <div class=\"spacer\"></div>\n</div>\n<div class=\"status\" id=\"ioStatus\">Status: outside viewport</div>",
+        "css": ".scroll-container { height: 200px; overflow-y: auto; border: 2px solid #e5e7eb; border-radius: 12px; }\n.spacer { height: 180px; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 14px; }\n.target { height: 80px; margin: 0 20px; background: #3b82f6; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; transition: transform 0.3s, opacity 0.3s; }\n.target.visible { background: #10b981; transform: scale(1.05); }\n.status { text-align: center; margin-top: 8px; font-size: 13px; color: #6b7280; }",
+        "js": "const target = document.getElementById('ioTarget');\nconst status = document.getElementById('ioStatus');\nconst container = document.getElementById('ioContainer');\n\nconst observer = new IntersectionObserver(\n  (entries) => {\n    entries.forEach((entry) => {\n      if (entry.isIntersecting) {\n        target.classList.add('visible');\n        status.textContent = `Status: visible (${Math.round(entry.intersectionRatio * 100)}%)`;\n      } else {\n        target.classList.remove('visible');\n        status.textContent = 'Status: outside viewport';\n      }\n    });\n  },\n  {\n    root: container,  // null이면 뷰포트 기준\n    threshold: 0.5    // 50% 보일 때 트리거\n  }\n);\n\nobserver.observe(target);",
+        "editablePart": "js"
+      },
+      "relatedProperties": ["IntersectionObserver.disconnect()", "IntersectionObserver.unobserve()"],
+      "tips": "scroll 이벤트 리스너 대신 IntersectionObserver를 사용하면 메인 스레드 부하가 크게 줄어든다. observe()로 여러 요소를 동시에 감시할 수 있다."
+    },
+    {
+      "id": "intersection-observer-options",
+      "name": "IntersectionObserver threshold / rootMargin",
+      "description": "threshold로 트리거 비율을 세밀하게 설정하고, rootMargin으로 감지 영역을 확장/축소하여 미리 또는 늦게 트리거할 수 있다.",
+      "syntax": "{ threshold: [0, 0.25, 0.5, 1], rootMargin: '100px 0px' }",
+      "keywords": ["threshold", "rootMargin", "감지비율", "여백", "미리감지", "세밀감지"],
+      "component": {
+        "html": "<div class=\"scroll-container\" id=\"optContainer\">\n  <div class=\"spacer\">Scroll down ↓</div>\n  <div class=\"target\" id=\"optTarget\">Progress</div>\n  <div class=\"spacer\"></div>\n</div>\n<div class=\"progress-display\">\n  <div class=\"progress-track\"><div class=\"progress-fill\" id=\"optFill\"></div></div>\n  <span id=\"optPercent\">0%</span>\n</div>",
+        "css": ".scroll-container { height: 200px; overflow-y: auto; border: 2px solid #e5e7eb; border-radius: 12px; }\n.spacer { height: 180px; }\n.target { height: 100px; margin: 0 20px; background: #6366f1; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; }\n.progress-display { display: flex; align-items: center; gap: 8px; margin-top: 8px; justify-content: center; }\n.progress-track { width: 200px; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }\n.progress-fill { width: 0%; height: 100%; background: #6366f1; border-radius: 4px; transition: width 0.1s; }\n#optPercent { font-size: 13px; color: #6b7280; min-width: 40px; }",
+        "js": "const target = document.getElementById('optTarget');\nconst fill = document.getElementById('optFill');\nconst percent = document.getElementById('optPercent');\nconst container = document.getElementById('optContainer');\n\n// 0%부터 100%까지 21단계로 세밀하게 감지\nconst thresholds = Array.from({ length: 21 }, (_, i) => i / 20);\n\nconst observer = new IntersectionObserver(\n  (entries) => {\n    entries.forEach((entry) => {\n      const ratio = Math.round(entry.intersectionRatio * 100);\n      fill.style.width = ratio + '%';\n      percent.textContent = ratio + '%';\n\n      // 비율에 따라 색상 변화\n      target.style.opacity = 0.3 + entry.intersectionRatio * 0.7;\n    });\n  },\n  {\n    root: container,\n    threshold: thresholds,\n    rootMargin: '0px'  // '50px 0px'로 바꾸면 미리 감지\n  }\n);\n\nobserver.observe(target);",
+        "editablePart": "js"
+      },
+      "relatedProperties": ["IntersectionObserver 기초", "rootMargin"],
+      "tips": "rootMargin: '100px 0px 0px 0px'로 설정하면 요소가 뷰포트에 진입하기 100px 전에 미리 감지된다. 이미지 프리로딩에 유용하다. threshold를 배열로 넘기면 여러 비율에서 콜백이 발생한다."
+    },
+    {
+      "id": "lazy-loading-io",
+      "name": "Lazy loading with IO",
+      "description": "IntersectionObserver로 이미지나 컴포넌트가 뷰포트 근처에 올 때만 로딩하여 초기 페이지 로드 성능을 개선한다.",
+      "syntax": "observer.observe(lazyElement); // 감지 후 src 설정",
+      "keywords": ["지연로딩", "레이지로딩", "이미지최적화", "성능", "lazyload", "프리로딩"],
+      "component": {
+        "html": "<div class=\"scroll-container\" id=\"lazyContainer\">\n  <div class=\"spacer\">Scroll to load images ↓</div>\n  <img class=\"lazy-img\" data-src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='120' fill='%233b82f6'%3E%3Crect width='280' height='120' rx='8'/%3E%3Ctext x='140' y='65' text-anchor='middle' fill='white' font-size='16'%3EImage 1%3C/text%3E%3C/svg%3E\" alt=\"lazy 1\">\n  <img class=\"lazy-img\" data-src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='120' fill='%2310b981'%3E%3Crect width='280' height='120' rx='8'/%3E%3Ctext x='140' y='65' text-anchor='middle' fill='white' font-size='16'%3EImage 2%3C/text%3E%3C/svg%3E\" alt=\"lazy 2\">\n  <img class=\"lazy-img\" data-src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='120' fill='%23f59e0b'%3E%3Crect width='280' height='120' rx='8'/%3E%3Ctext x='140' y='65' text-anchor='middle' fill='white' font-size='16'%3EImage 3%3C/text%3E%3C/svg%3E\" alt=\"lazy 3\">\n  <div class=\"spacer\"></div>\n</div>\n<div id=\"lazyLog\" class=\"log\"></div>",
+        "css": ".scroll-container { height: 200px; overflow-y: auto; border: 2px solid #e5e7eb; border-radius: 12px; padding: 0 16px; }\n.spacer { height: 150px; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 14px; }\n.lazy-img { display: block; width: 100%; height: 120px; margin: 12px 0; border-radius: 8px; background: #f3f4f6; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }\n.lazy-img.loaded { opacity: 1; }\n.log { text-align: center; margin-top: 8px; font-size: 12px; color: #6b7280; min-height: 20px; }",
+        "js": "const container = document.getElementById('lazyContainer');\nconst images = container.querySelectorAll('.lazy-img');\nconst log = document.getElementById('lazyLog');\n\nconst lazyObserver = new IntersectionObserver(\n  (entries, observer) => {\n    entries.forEach((entry) => {\n      if (entry.isIntersecting) {\n        const img = entry.target;\n\n        // data-src → src로 실제 로딩\n        img.src = img.dataset.src;\n        img.classList.add('loaded');\n\n        log.textContent = `Loaded: ${img.alt}`;\n\n        // 로딩 완료 후 감시 해제 (성능 최적화)\n        observer.unobserve(img);\n      }\n    });\n  },\n  {\n    root: container,\n    rootMargin: '50px 0px'  // 50px 미리 로딩 시작\n  }\n);\n\n// 모든 lazy 이미지 감시 등록\nimages.forEach((img) => lazyObserver.observe(img));",
+        "editablePart": "js"
+      },
+      "relatedProperties": ["IntersectionObserver", "loading=\"lazy\""],
+      "tips": "로딩 완료 후 unobserve()로 감시를 해제하여 불필요한 콜백을 방지한다. rootMargin을 양수로 설정하면 뷰포트에 들어오기 전에 미리 로딩을 시작할 수 있다. 네이티브 loading='lazy' 속성도 있지만 IO가 더 세밀한 제어가 가능하다."
+    },
+    {
+      "id": "scroll-triggered-animation",
+      "name": "Scroll-triggered animations with IO",
+      "description": "스크롤 시 요소가 뷰포트에 진입하면 애니메이션 클래스를 추가하여 등장 효과를 구현한다.",
+      "syntax": "entry.isIntersecting → element.classList.add('animate')",
+      "keywords": ["스크롤애니메이션", "등장효과", "페이드인", "슬라이드인", "AOS", "스크롤트리거"],
+      "component": {
+        "html": "<div class=\"scroll-container\" id=\"scrollAnimContainer\">\n  <div class=\"spacer\">Scroll down ↓</div>\n  <div class=\"reveal fade-up\" data-anim=\"fade-up\">Fade Up</div>\n  <div class=\"reveal slide-right\" data-anim=\"slide-right\">Slide Right</div>\n  <div class=\"reveal zoom-in\" data-anim=\"zoom-in\">Zoom In</div>\n  <div class=\"spacer\"></div>\n</div>",
+        "css": ".scroll-container { height: 220px; overflow-y: auto; border: 2px solid #e5e7eb; border-radius: 12px; }\n.spacer { height: 200px; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 14px; }\n.reveal { margin: 16px 20px; padding: 20px; background: #6366f1; color: white; border-radius: 8px; font-weight: bold; text-align: center; opacity: 0; transition: all 0.6s ease-out; }\n.reveal.fade-up { transform: translateY(30px); }\n.reveal.slide-right { transform: translateX(-50px); }\n.reveal.zoom-in { transform: scale(0.8); }\n.reveal.active { opacity: 1; transform: translateY(0) translateX(0) scale(1); }",
+        "js": "const container = document.getElementById('scrollAnimContainer');\nconst reveals = container.querySelectorAll('.reveal');\n\nconst scrollObserver = new IntersectionObserver(\n  (entries) => {\n    entries.forEach((entry) => {\n      if (entry.isIntersecting) {\n        // 뷰포트 진입 시 애니메이션 활성화\n        entry.target.classList.add('active');\n      } else {\n        // 퇴장 시 다시 숨기기 (재진입 시 다시 애니메이션)\n        entry.target.classList.remove('active');\n      }\n    });\n  },\n  {\n    root: container,\n    threshold: 0.2  // 20% 보이면 트리거\n  }\n);\n\nreveals.forEach((el) => scrollObserver.observe(el));",
+        "editablePart": "js"
+      },
+      "relatedProperties": ["IntersectionObserver", "CSS transition", "classList"],
+      "tips": "한 번만 애니메이션하려면 active 추가 후 unobserve()를 호출한다. 여러 요소에 stagger 효과를 주려면 각 요소에 transition-delay를 다르게 설정하거나 JS에서 setTimeout을 활용한다."
+    },
+    {
+      "id": "infinite-scroll",
+      "name": "Infinite scroll with IO",
+      "description": "리스트 끝의 센티널(sentinel) 요소를 감시하여, 끝에 도달하면 자동으로 다음 데이터를 불러오는 무한 스크롤을 구현한다.",
+      "syntax": "observer.observe(sentinel) → fetch more data",
+      "keywords": ["무한스크롤", "인피니트스크롤", "센티널", "페이지네이션", "자동로딩"],
+      "component": {
+        "html": "<div class=\"scroll-container\" id=\"infContainer\">\n  <div class=\"list\" id=\"infList\"></div>\n  <div class=\"sentinel\" id=\"infSentinel\">Loading...</div>\n</div>\n<div id=\"infStatus\" class=\"status\">Page: 1</div>",
+        "css": ".scroll-container { height: 220px; overflow-y: auto; border: 2px solid #e5e7eb; border-radius: 12px; }\n.list { padding: 8px; }\n.list .item { padding: 12px 16px; margin: 4px 0; background: #f3f4f6; border-radius: 6px; font-size: 14px; }\n.sentinel { text-align: center; padding: 16px; color: #9ca3af; font-size: 13px; }\n.status { text-align: center; margin-top: 8px; font-size: 13px; color: #6b7280; }",
+        "js": "const container = document.getElementById('infContainer');\nconst list = document.getElementById('infList');\nconst sentinel = document.getElementById('infSentinel');\nconst statusEl = document.getElementById('infStatus');\n\nlet page = 1;\nlet loading = false;\nconst maxPages = 5;\n\n// 데이터 불러오기 시뮬레이션\nfunction loadItems(pageNum) {\n  const fragment = document.createDocumentFragment();\n  for (let i = 1; i <= 8; i++) {\n    const item = document.createElement('div');\n    item.className = 'item';\n    item.textContent = `Item ${(pageNum - 1) * 8 + i}`;\n    fragment.appendChild(item);\n  }\n  list.appendChild(fragment);\n}\n\n// 초기 데이터\nloadItems(1);\n\nconst infiniteObserver = new IntersectionObserver(\n  (entries) => {\n    entries.forEach((entry) => {\n      if (entry.isIntersecting && !loading && page < maxPages) {\n        loading = true;\n        page++;\n        statusEl.textContent = `Loading page ${page}...`;\n\n        // 네트워크 지연 시뮬레이션\n        setTimeout(() => {\n          loadItems(page);\n          loading = false;\n          statusEl.textContent = `Page: ${page}/${maxPages}`;\n\n          if (page >= maxPages) {\n            sentinel.textContent = 'No more items';\n            infiniteObserver.disconnect();\n          }\n        }, 500);\n      }\n    });\n  },\n  {\n    root: container,\n    rootMargin: '0px 0px 50px 0px'  // 50px 미리 트리거\n  }\n);\n\ninfiniteObserver.observe(sentinel);",
+        "editablePart": "js"
+      },
+      "relatedProperties": ["IntersectionObserver", "document.createDocumentFragment()"],
+      "tips": "loading 플래그로 중복 요청을 방지해야 한다. 모든 데이터를 불러왔으면 disconnect()로 감시를 해제한다. rootMargin으로 미리 트리거하면 사용자가 끊김 없이 스크롤할 수 있다."
+    },
+    {
+      "id": "resize-observer",
+      "name": "ResizeObserver",
+      "description": "요소의 크기(width, height) 변화를 감지한다. 컨테이너 쿼리 대용이나 반응형 컴포넌트 구현에 사용된다.",
+      "syntax": "new ResizeObserver(callback).observe(element)",
+      "keywords": ["리사이즈", "크기감지", "반응형", "컨테이너쿼리", "ResizeObserver", "사이즈변경"],
+      "component": {
+        "html": "<div class=\"resize-wrapper\">\n  <div class=\"resizable\" id=\"roTarget\">\n    <span id=\"roLabel\">Resize me</span>\n  </div>\n</div>\n<div id=\"roInfo\" class=\"info\">Drag the corner to resize</div>",
+        "css": ".resize-wrapper { display: flex; justify-content: center; min-height: 200px; align-items: flex-start; padding: 20px; }\n.resizable { width: 200px; height: 120px; background: #8b5cf6; color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: bold; resize: both; overflow: auto; min-width: 100px; min-height: 60px; max-width: 320px; max-height: 250px; }\n.resizable.small { background: #ef4444; }\n.resizable.medium { background: #f59e0b; }\n.resizable.large { background: #10b981; }\n.info { text-align: center; margin-top: 8px; font-size: 13px; color: #6b7280; }",
+        "js": "const target = document.getElementById('roTarget');\nconst label = document.getElementById('roLabel');\nconst info = document.getElementById('roInfo');\n\nconst resizeObserver = new ResizeObserver((entries) => {\n  for (const entry of entries) {\n    const { width, height } = entry.contentRect;\n    const w = Math.round(width);\n    const h = Math.round(height);\n\n    // 크기에 따라 다른 스타일 적용\n    target.classList.remove('small', 'medium', 'large');\n\n    if (w < 150) {\n      target.classList.add('small');\n      label.textContent = 'S';\n    } else if (w < 250) {\n      target.classList.add('medium');\n      label.textContent = 'M';\n    } else {\n      target.classList.add('large');\n      label.textContent = 'L';\n    }\n\n    info.textContent = `${w} × ${h}px`;\n  }\n});\n\nresizeObserver.observe(target);\n\n// 정리: resizeObserver.disconnect();",
+        "editablePart": "js"
+      },
+      "relatedProperties": ["CSS container queries", "window.resize"],
+      "tips": "window resize 이벤트와 달리 개별 요소의 크기 변화를 감지한다. CSS container query가 지원되지 않는 환경에서 반응형 컴포넌트를 만들 때 유용하다. contentRect에서 width, height를 읽는다."
+    },
+    {
+      "id": "mutation-observer",
+      "name": "MutationObserver",
+      "description": "DOM 트리의 변화(자식 추가/삭제, 속성 변경, 텍스트 변경)를 비동기적으로 감지한다.",
+      "syntax": "new MutationObserver(callback).observe(target, config)",
+      "keywords": ["뮤테이션", "DOM변화", "자식추가", "속성변경", "MutationObserver", "DOM감시"],
+      "component": {
+        "html": "<div class=\"controls\">\n  <button id=\"moAdd\">Add Child</button>\n  <button id=\"moRemove\">Remove Last</button>\n  <button id=\"moAttr\">Toggle Color</button>\n</div>\n<div class=\"target-area\" id=\"moTarget\" data-color=\"blue\">\n  <div class=\"child\">Child 1</div>\n</div>\n<div id=\"moLog\" class=\"log\"></div>",
+        "css": ".controls { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }\n.controls button { padding: 6px 12px; border: none; border-radius: 6px; background: #374151; color: white; cursor: pointer; font-size: 13px; }\n.target-area { min-height: 100px; border: 2px dashed #d1d5db; border-radius: 12px; padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; }\n.target-area[data-color='blue'] { border-color: #3b82f6; }\n.target-area[data-color='red'] { border-color: #ef4444; }\n.child { padding: 8px 16px; background: #ede9fe; color: #6366f1; border-radius: 6px; font-size: 13px; font-weight: bold; }\n.log { margin-top: 8px; font-size: 12px; color: #6b7280; max-height: 80px; overflow-y: auto; text-align: center; }",
+        "js": "const target = document.getElementById('moTarget');\nconst log = document.getElementById('moLog');\nlet childCount = 1;\n\n// DOM 변화 감시\nconst mutationObserver = new MutationObserver((mutations) => {\n  mutations.forEach((mutation) => {\n    let msg = '';\n\n    if (mutation.type === 'childList') {\n      if (mutation.addedNodes.length) {\n        msg = `[추가] ${mutation.addedNodes[0].textContent}`;\n      }\n      if (mutation.removedNodes.length) {\n        msg = `[삭제] ${mutation.removedNodes[0].textContent}`;\n      }\n    } else if (mutation.type === 'attributes') {\n      msg = `[속성] ${mutation.attributeName}: ${mutation.target.getAttribute(mutation.attributeName)}`;\n    }\n\n    if (msg) {\n      log.textContent = msg + '\\n' + log.textContent;\n    }\n  });\n});\n\nmutationObserver.observe(target, {\n  childList: true,    // 자식 추가/삭제 감지\n  attributes: true,   // 속성 변경 감지\n  subtree: false      // 하위 트리까지 감시할지\n});\n\n// 자식 추가\ndocument.getElementById('moAdd').onclick = () => {\n  childCount++;\n  const child = document.createElement('div');\n  child.className = 'child';\n  child.textContent = 'Child ' + childCount;\n  target.appendChild(child);\n};\n\n// 마지막 자식 삭제\ndocument.getElementById('moRemove').onclick = () => {\n  const last = target.querySelector('.child:last-child');\n  if (last) target.removeChild(last);\n};\n\n// 속성 토글\ndocument.getElementById('moAttr').onclick = () => {\n  const current = target.getAttribute('data-color');\n  target.setAttribute('data-color', current === 'blue' ? 'red' : 'blue');\n};",
+        "editablePart": "js"
+      },
+      "relatedProperties": ["MutationObserver.disconnect()", "MutationObserver.takeRecords()"],
+      "tips": "config에서 필요한 변화만 감시하여 성능을 최적화하자. subtree: true는 하위 모든 노드를 감시하므로 범위를 최소화하는 것이 좋다. 에디터, CMS, 웹 컴포넌트 연동 등에 활용된다."
+    },
+    {
+      "id": "performance-observer",
+      "name": "PerformanceObserver",
+      "description": "브라우저 성능 메트릭(LCP, FCP, FID, CLS 등)을 관찰하고 수집한다. Core Web Vitals 모니터링에 필수적이다.",
+      "syntax": "new PerformanceObserver(callback).observe({ type, buffered })",
+      "keywords": ["성능", "퍼포먼스", "LCP", "FCP", "CLS", "CoreWebVitals", "메트릭", "모니터링"],
+      "component": {
+        "html": "<div class=\"perf-dashboard\">\n  <div class=\"metric-card\" id=\"perfPaint\">\n    <div class=\"metric-label\">Paint Timing</div>\n    <div class=\"metric-value\" id=\"paintValue\">-</div>\n  </div>\n  <div class=\"metric-card\" id=\"perfLcp\">\n    <div class=\"metric-label\">LCP</div>\n    <div class=\"metric-value\" id=\"lcpValue\">-</div>\n  </div>\n  <div class=\"metric-card\" id=\"perfResource\">\n    <div class=\"metric-label\">Resources</div>\n    <div class=\"metric-value\" id=\"resValue\">0</div>\n  </div>\n</div>\n<div id=\"perfLog\" class=\"log\"></div>",
+        "css": ".perf-dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px; }\n.metric-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; text-align: center; }\n.metric-label { font-size: 12px; color: #64748b; margin-bottom: 4px; font-weight: 600; }\n.metric-value { font-size: 20px; font-weight: bold; color: #1e293b; }\n.metric-value.good { color: #10b981; }\n.metric-value.warn { color: #f59e0b; }\n.metric-value.bad { color: #ef4444; }\n.log { margin-top: 8px; font-size: 11px; color: #6b7280; max-height: 60px; overflow-y: auto; text-align: center; }",
+        "js": "const paintVal = document.getElementById('paintValue');\nconst lcpVal = document.getElementById('lcpValue');\nconst resVal = document.getElementById('resValue');\nconst log = document.getElementById('perfLog');\n\nlet resourceCount = 0;\n\ntry {\n  // Paint Timing (FP, FCP) 관찰\n  const paintObserver = new PerformanceObserver((list) => {\n    for (const entry of list.getEntries()) {\n      if (entry.name === 'first-contentful-paint') {\n        const ms = Math.round(entry.startTime);\n        paintVal.textContent = ms + 'ms';\n        paintVal.className = 'metric-value ' +\n          (ms < 1800 ? 'good' : ms < 3000 ? 'warn' : 'bad');\n        log.textContent = `FCP: ${ms}ms\\n` + log.textContent;\n      }\n    }\n  });\n  paintObserver.observe({ type: 'paint', buffered: true });\n\n  // LCP (Largest Contentful Paint) 관찰\n  const lcpObserver = new PerformanceObserver((list) => {\n    const entries = list.getEntries();\n    const last = entries[entries.length - 1];\n    const ms = Math.round(last.startTime);\n    lcpVal.textContent = ms + 'ms';\n    lcpVal.className = 'metric-value ' +\n      (ms < 2500 ? 'good' : ms < 4000 ? 'warn' : 'bad');\n    log.textContent = `LCP: ${ms}ms\\n` + log.textContent;\n  });\n  lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true });\n\n  // Resource Timing 관찰\n  const resObserver = new PerformanceObserver((list) => {\n    resourceCount += list.getEntries().length;\n    resVal.textContent = resourceCount;\n    log.textContent = `Resources loaded: ${resourceCount}\\n` + log.textContent;\n  });\n  resObserver.observe({ type: 'resource', buffered: true });\n\n} catch (e) {\n  log.textContent = 'PerformanceObserver not fully supported in this context';\n  paintVal.textContent = 'N/A';\n  lcpVal.textContent = 'N/A';\n}",
+        "editablePart": "js"
+      },
+      "relatedProperties": ["performance.mark()", "performance.measure()", "Performance API"],
+      "tips": "buffered: true를 설정하면 옵저버 생성 전에 발생한 항목도 받을 수 있다. Core Web Vitals 기준: FCP < 1.8s (Good), LCP < 2.5s (Good), CLS < 0.1 (Good). 실제 RUM(Real User Monitoring)에서 사용자 경험을 측정하는 핵심 도구이다."
+    }
+  ]
+}

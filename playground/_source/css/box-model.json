@@ -1,0 +1,1507 @@
+{
+  "category": "box-model",
+  "categoryName": "박스 모델",
+  "description": "요소의 크기와 여백을 제어하는 속성들",
+  "properties": [
+    {
+      "id": "margin",
+      "name": "margin",
+      "description": "요소의 바깥 여백을 설정하는 단축 속성",
+      "syntax": "margin: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "px, em, rem 등 고정 단위 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기(너비)의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 여백 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진", "여백", "바깥여백", "외부간격", "spacing"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">Box with margin</div></div>",
+        "css": ".parent { background: #e2e8f0; padding: 4px; border: 2px dashed #94a3b8; }\n.box { margin: 20px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin"]
+      },
+      "relatedProperties": ["margin-top", "margin-right", "margin-bottom", "margin-left", "margin-inline", "margin-block"],
+      "tips": "인접 수직 마진은 collapse됨. 음수 값 사용 가능. 1~4개 값을 지정하여 각 방향 개별 제어 가능."
+    },
+    {
+      "id": "margin-top",
+      "name": "margin-top",
+      "description": "요소의 위쪽 바깥 여백을 설정",
+      "syntax": "margin-top: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (예: 10px, 1em)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진탑", "위쪽여백", "상단여백", "상단마진"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">margin-top</div></div>",
+        "css": ".parent { background: #e2e8f0; border: 2px dashed #94a3b8; }\n.box { margin-top: 30px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin-top"]
+      },
+      "relatedProperties": ["margin", "margin-bottom", "margin-block-start"],
+      "tips": "비대체 인라인 요소(span 등)에는 효과 없음. 인접 형제의 margin-bottom과 collapse 발생."
+    },
+    {
+      "id": "margin-right",
+      "name": "margin-right",
+      "description": "요소의 오른쪽 바깥 여백을 설정",
+      "syntax": "margin-right: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진라이트", "오른쪽여백", "우측여백", "우측마진"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">margin-right</div></div>",
+        "css": ".parent { background: #e2e8f0; border: 2px dashed #94a3b8; display: flex; }\n.box { margin-right: 40px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin-right"]
+      },
+      "relatedProperties": ["margin", "margin-left", "margin-inline-end"],
+      "tips": "수평 마진은 collapse되지 않음. auto를 사용하면 남은 공간을 차지."
+    },
+    {
+      "id": "margin-bottom",
+      "name": "margin-bottom",
+      "description": "요소의 아래쪽 바깥 여백을 설정",
+      "syntax": "margin-bottom: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진바텀", "아래쪽여백", "하단여백", "하단마진"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">margin-bottom</div><div class=\"sibling\">sibling</div></div>",
+        "css": ".parent { background: #e2e8f0; border: 2px dashed #94a3b8; }\n.box { margin-bottom: 30px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }\n.sibling { background: #10b981; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin-bottom"]
+      },
+      "relatedProperties": ["margin", "margin-top", "margin-block-end"],
+      "tips": "인접 형제의 margin-top과 collapse 발생. 비대체 인라인 요소에는 효과 없음."
+    },
+    {
+      "id": "margin-left",
+      "name": "margin-left",
+      "description": "요소의 왼쪽 바깥 여백을 설정",
+      "syntax": "margin-left: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진레프트", "왼쪽여백", "좌측여백", "좌측마진"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">margin-left</div></div>",
+        "css": ".parent { background: #e2e8f0; border: 2px dashed #94a3b8; }\n.box { margin-left: 40px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin-left"]
+      },
+      "relatedProperties": ["margin", "margin-right", "margin-inline-start"],
+      "tips": "margin-left: auto와 margin-right: auto를 함께 쓰면 수평 가운데 정렬 가능."
+    },
+    {
+      "id": "margin-inline",
+      "name": "margin-inline",
+      "description": "인라인 방향(가로 쓰기 모드에서 좌우)의 바깥 여백을 설정하는 논리적 단축 속성",
+      "syntax": "margin-inline: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진인라인", "인라인여백", "논리적마진", "좌우여백", "logical margin"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">margin-inline</div></div>",
+        "css": ".parent { background: #e2e8f0; border: 2px dashed #94a3b8; }\n.box { margin-inline: 40px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin-inline"]
+      },
+      "relatedProperties": ["margin-inline-start", "margin-inline-end", "margin-block", "margin"],
+      "tips": "writing-mode에 따라 매핑되는 물리적 속성이 달라짐. margin-inline: auto는 수평 가운데 정렬에 유용."
+    },
+    {
+      "id": "margin-inline-start",
+      "name": "margin-inline-start",
+      "description": "인라인 방향 시작쪽(LTR에서 왼쪽)의 바깥 여백을 설정하는 논리적 속성",
+      "syntax": "margin-inline-start: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진인라인스타트", "인라인시작여백", "논리적왼쪽마진"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">margin-inline-start</div></div>",
+        "css": ".parent { background: #e2e8f0; border: 2px dashed #94a3b8; }\n.box { margin-inline-start: 40px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin-inline-start"]
+      },
+      "relatedProperties": ["margin-inline", "margin-inline-end", "margin-left"],
+      "tips": "LTR에서는 margin-left, RTL에서는 margin-right에 매핑. 다국어 지원 시 물리적 속성 대신 사용 권장."
+    },
+    {
+      "id": "margin-inline-end",
+      "name": "margin-inline-end",
+      "description": "인라인 방향 끝쪽(LTR에서 오른쪽)의 바깥 여백을 설정하는 논리적 속성",
+      "syntax": "margin-inline-end: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진인라인엔드", "인라인끝여백", "논리적오른쪽마진"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">margin-inline-end</div></div>",
+        "css": ".parent { background: #e2e8f0; border: 2px dashed #94a3b8; display: flex; }\n.box { margin-inline-end: 40px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin-inline-end"]
+      },
+      "relatedProperties": ["margin-inline", "margin-inline-start", "margin-right"],
+      "tips": "LTR에서는 margin-right, RTL에서는 margin-left에 매핑."
+    },
+    {
+      "id": "margin-block",
+      "name": "margin-block",
+      "description": "블록 방향(가로 쓰기 모드에서 상하)의 바깥 여백을 설정하는 논리적 단축 속성",
+      "syntax": "margin-block: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진블록", "블록여백", "논리적상하마진", "상하여백"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">margin-block</div></div>",
+        "css": ".parent { background: #e2e8f0; border: 2px dashed #94a3b8; }\n.box { margin-block: 30px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin-block"]
+      },
+      "relatedProperties": ["margin-block-start", "margin-block-end", "margin-inline", "margin"],
+      "tips": "가로 쓰기에서 margin-top/margin-bottom에 매핑. 세로 쓰기에서는 margin-left/margin-right에 매핑."
+    },
+    {
+      "id": "margin-block-start",
+      "name": "margin-block-start",
+      "description": "블록 방향 시작쪽(가로 쓰기에서 위쪽)의 바깥 여백을 설정하는 논리적 속성",
+      "syntax": "margin-block-start: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진블록스타트", "블록시작여백", "논리적상단마진"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">margin-block-start</div></div>",
+        "css": ".parent { background: #e2e8f0; border: 2px dashed #94a3b8; }\n.box { margin-block-start: 30px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin-block-start"]
+      },
+      "relatedProperties": ["margin-block", "margin-block-end", "margin-top"],
+      "tips": "가로 쓰기에서 margin-top에 매핑. 다국어/다방향 레이아웃에 유용."
+    },
+    {
+      "id": "margin-block-end",
+      "name": "margin-block-end",
+      "description": "블록 방향 끝쪽(가로 쓰기에서 아래쪽)의 바깥 여백을 설정하는 논리적 속성",
+      "syntax": "margin-block-end: <length> | <percentage> | auto",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "auto", "description": "브라우저가 자동으로 계산" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["마진블록엔드", "블록끝여백", "논리적하단마진"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">margin-block-end</div><div class=\"sibling\">sibling</div></div>",
+        "css": ".parent { background: #e2e8f0; border: 2px dashed #94a3b8; }\n.box { margin-block-end: 30px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }\n.sibling { background: #10b981; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["margin-block-end"]
+      },
+      "relatedProperties": ["margin-block", "margin-block-start", "margin-bottom"],
+      "tips": "가로 쓰기에서 margin-bottom에 매핑."
+    },
+    {
+      "id": "padding",
+      "name": "padding",
+      "description": "요소의 안쪽 여백을 설정하는 단축 속성",
+      "syntax": "padding: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "px, em, rem 등 고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기(너비)의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩", "안쪽여백", "내부여백", "내부간격", "padding"],
+      "component": {
+        "html": "<div class=\"box\">Box with padding</div>",
+        "css": ".box { padding: 20px; background: #3b82f6; color: white; border-radius: 4px; border: 2px dashed rgba(255,255,255,0.5); }",
+        "editableProperties": ["padding"]
+      },
+      "relatedProperties": ["padding-top", "padding-right", "padding-bottom", "padding-left", "padding-inline", "padding-block"],
+      "tips": "음수 값 사용 불가. 1~4개 값으로 각 방향 개별 제어. table-row, table-column 등에는 적용 안 됨."
+    },
+    {
+      "id": "padding-top",
+      "name": "padding-top",
+      "description": "요소의 위쪽 안쪽 여백을 설정",
+      "syntax": "padding-top: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩탑", "위쪽패딩", "상단안쪽여백"],
+      "component": {
+        "html": "<div class=\"box\">padding-top</div>",
+        "css": ".box { padding-top: 40px; padding-left: 16px; padding-right: 16px; padding-bottom: 16px; background: #3b82f6; color: white; border-radius: 4px; }",
+        "editableProperties": ["padding-top"]
+      },
+      "relatedProperties": ["padding", "padding-bottom", "padding-block-start"],
+      "tips": "percentage 값은 부모의 높이가 아닌 너비(인라인 크기) 기준임에 주의."
+    },
+    {
+      "id": "padding-right",
+      "name": "padding-right",
+      "description": "요소의 오른쪽 안쪽 여백을 설정",
+      "syntax": "padding-right: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩라이트", "오른쪽패딩", "우측안쪽여백"],
+      "component": {
+        "html": "<div class=\"box\">padding-right</div>",
+        "css": ".box { padding-right: 60px; padding-top: 16px; padding-bottom: 16px; padding-left: 16px; background: #3b82f6; color: white; border-radius: 4px; display: inline-block; }",
+        "editableProperties": ["padding-right"]
+      },
+      "relatedProperties": ["padding", "padding-left", "padding-inline-end"],
+      "tips": "인라인 요소에서도 적용됨."
+    },
+    {
+      "id": "padding-bottom",
+      "name": "padding-bottom",
+      "description": "요소의 아래쪽 안쪽 여백을 설정",
+      "syntax": "padding-bottom: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩바텀", "아래쪽패딩", "하단안쪽여백"],
+      "component": {
+        "html": "<div class=\"box\">padding-bottom</div>",
+        "css": ".box { padding-bottom: 40px; padding-top: 16px; padding-left: 16px; padding-right: 16px; background: #3b82f6; color: white; border-radius: 4px; }",
+        "editableProperties": ["padding-bottom"]
+      },
+      "relatedProperties": ["padding", "padding-top", "padding-block-end"],
+      "tips": "percentage 값은 부모의 높이가 아닌 너비 기준. 이를 이용해 비율 기반 높이를 만들 수 있음."
+    },
+    {
+      "id": "padding-left",
+      "name": "padding-left",
+      "description": "요소의 왼쪽 안쪽 여백을 설정",
+      "syntax": "padding-left: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩레프트", "왼쪽패딩", "좌측안쪽여백"],
+      "component": {
+        "html": "<div class=\"box\">padding-left</div>",
+        "css": ".box { padding-left: 60px; padding-top: 16px; padding-bottom: 16px; padding-right: 16px; background: #3b82f6; color: white; border-radius: 4px; }",
+        "editableProperties": ["padding-left"]
+      },
+      "relatedProperties": ["padding", "padding-right", "padding-inline-start"],
+      "tips": "목록 항목의 들여쓰기에 자주 사용됨."
+    },
+    {
+      "id": "padding-inline",
+      "name": "padding-inline",
+      "description": "인라인 방향(가로 쓰기에서 좌우)의 안쪽 여백을 설정하는 논리적 단축 속성",
+      "syntax": "padding-inline: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩인라인", "인라인패딩", "논리적좌우패딩", "logical padding"],
+      "component": {
+        "html": "<div class=\"box\">padding-inline</div>",
+        "css": ".box { padding-inline: 40px; padding-block: 16px; background: #3b82f6; color: white; border-radius: 4px; display: inline-block; }",
+        "editableProperties": ["padding-inline"]
+      },
+      "relatedProperties": ["padding-inline-start", "padding-inline-end", "padding-block", "padding"],
+      "tips": "writing-mode에 따라 매핑 방향이 달라짐. 1~2개 값을 지정 가능 (start, end)."
+    },
+    {
+      "id": "padding-inline-start",
+      "name": "padding-inline-start",
+      "description": "인라인 방향 시작쪽(LTR에서 왼쪽)의 안쪽 여백을 설정하는 논리적 속성",
+      "syntax": "padding-inline-start: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩인라인스타트", "인라인시작패딩", "논리적왼쪽패딩"],
+      "component": {
+        "html": "<div class=\"box\">padding-inline-start</div>",
+        "css": ".box { padding-inline-start: 40px; padding-block: 16px; padding-inline-end: 16px; background: #3b82f6; color: white; border-radius: 4px; }",
+        "editableProperties": ["padding-inline-start"]
+      },
+      "relatedProperties": ["padding-inline", "padding-inline-end", "padding-left"],
+      "tips": "LTR에서 padding-left, RTL에서 padding-right에 매핑."
+    },
+    {
+      "id": "padding-inline-end",
+      "name": "padding-inline-end",
+      "description": "인라인 방향 끝쪽(LTR에서 오른쪽)의 안쪽 여백을 설정하는 논리적 속성",
+      "syntax": "padding-inline-end: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩인라인엔드", "인라인끝패딩", "논리적오른쪽패딩"],
+      "component": {
+        "html": "<div class=\"box\">padding-inline-end</div>",
+        "css": ".box { padding-inline-end: 60px; padding-block: 16px; padding-inline-start: 16px; background: #3b82f6; color: white; border-radius: 4px; display: inline-block; }",
+        "editableProperties": ["padding-inline-end"]
+      },
+      "relatedProperties": ["padding-inline", "padding-inline-start", "padding-right"],
+      "tips": "LTR에서 padding-right, RTL에서 padding-left에 매핑."
+    },
+    {
+      "id": "padding-block",
+      "name": "padding-block",
+      "description": "블록 방향(가로 쓰기에서 상하)의 안쪽 여백을 설정하는 논리적 단축 속성",
+      "syntax": "padding-block: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩블록", "블록패딩", "논리적상하패딩"],
+      "component": {
+        "html": "<div class=\"box\">padding-block</div>",
+        "css": ".box { padding-block: 30px; padding-inline: 16px; background: #3b82f6; color: white; border-radius: 4px; }",
+        "editableProperties": ["padding-block"]
+      },
+      "relatedProperties": ["padding-block-start", "padding-block-end", "padding-inline", "padding"],
+      "tips": "가로 쓰기에서 padding-top/padding-bottom에 매핑. 1~2개 값 지정 가능."
+    },
+    {
+      "id": "padding-block-start",
+      "name": "padding-block-start",
+      "description": "블록 방향 시작쪽(가로 쓰기에서 위쪽)의 안쪽 여백을 설정하는 논리적 속성",
+      "syntax": "padding-block-start: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩블록스타트", "블록시작패딩", "논리적상단패딩"],
+      "component": {
+        "html": "<div class=\"box\">padding-block-start</div>",
+        "css": ".box { padding-block-start: 40px; padding-inline: 16px; padding-block-end: 16px; background: #3b82f6; color: white; border-radius: 4px; }",
+        "editableProperties": ["padding-block-start"]
+      },
+      "relatedProperties": ["padding-block", "padding-block-end", "padding-top"],
+      "tips": "가로 쓰기에서 padding-top에 매핑."
+    },
+    {
+      "id": "padding-block-end",
+      "name": "padding-block-end",
+      "description": "블록 방향 끝쪽(가로 쓰기에서 아래쪽)의 안쪽 여백을 설정하는 논리적 속성",
+      "syntax": "padding-block-end: <length> | <percentage>",
+      "values": [
+        { "value": "<length>", "description": "고정 단위 값 (음수 불가)" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율 (음수 불가)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["패딩블록엔드", "블록끝패딩", "논리적하단패딩"],
+      "component": {
+        "html": "<div class=\"box\">padding-block-end</div>",
+        "css": ".box { padding-block-end: 40px; padding-inline: 16px; padding-block-start: 16px; background: #3b82f6; color: white; border-radius: 4px; }",
+        "editableProperties": ["padding-block-end"]
+      },
+      "relatedProperties": ["padding-block", "padding-block-start", "padding-bottom"],
+      "tips": "가로 쓰기에서 padding-bottom에 매핑."
+    },
+    {
+      "id": "border",
+      "name": "border",
+      "description": "요소의 테두리를 설정하는 단축 속성 (너비, 스타일, 색상)",
+      "syntax": "border: <line-width> || <line-style> || <color>",
+      "values": [
+        { "value": "<line-width>", "description": "테두리 너비 (thin, medium, thick 또는 길이 값)" },
+        { "value": "<line-style>", "description": "테두리 스타일 (none, solid, dashed, dotted 등)" },
+        { "value": "<color>", "description": "테두리 색상 (CSS 색상 값)" }
+      ],
+      "defaultValue": "medium none currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더", "테두리", "경계선", "border"],
+      "component": {
+        "html": "<div class=\"box\">Box with border</div>",
+        "css": ".box { border: 3px solid #3b82f6; padding: 16px; border-radius: 4px; }",
+        "editableProperties": ["border"]
+      },
+      "relatedProperties": ["border-width", "border-style", "border-color", "border-top", "border-right", "border-bottom", "border-left", "border-radius"],
+      "tips": "border-style이 none(기본값)이면 테두리 보이지 않음. 반드시 style을 지정해야 함."
+    },
+    {
+      "id": "border-width",
+      "name": "border-width",
+      "description": "요소 테두리의 너비를 설정하는 단축 속성",
+      "syntax": "border-width: <line-width>{1,4}",
+      "values": [
+        { "value": "<length>", "description": "양수 길이 값 (예: 1px, 0.5em)" },
+        { "value": "thin", "description": "얇은 테두리 (보통 1px)" },
+        { "value": "medium", "description": "중간 테두리 (보통 3px)" },
+        { "value": "thick", "description": "두꺼운 테두리 (보통 5px)" }
+      ],
+      "defaultValue": "medium",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더너비", "테두리너비", "테두리두께", "border width"],
+      "component": {
+        "html": "<div class=\"box\">border-width</div>",
+        "css": ".box { border-width: 4px; border-style: solid; border-color: #3b82f6; padding: 16px; border-radius: 4px; }",
+        "editableProperties": ["border-width"]
+      },
+      "relatedProperties": ["border", "border-top-width", "border-right-width", "border-bottom-width", "border-left-width"],
+      "tips": "border-style이 none이면 border-width가 0으로 계산됨. 1~4개 값으로 각 방향 개별 설정 가능."
+    },
+    {
+      "id": "border-style",
+      "name": "border-style",
+      "description": "요소 테두리의 스타일을 설정하는 단축 속성",
+      "syntax": "border-style: <line-style>{1,4}",
+      "values": [
+        { "value": "none", "description": "테두리 없음 (기본값)" },
+        { "value": "hidden", "description": "none과 동일하나 테이블 셀 병합 시 우선순위가 가장 높음" },
+        { "value": "dotted", "description": "점선" },
+        { "value": "dashed", "description": "파선" },
+        { "value": "solid", "description": "실선" },
+        { "value": "double", "description": "이중선" },
+        { "value": "groove", "description": "안으로 파인 3D 효과" },
+        { "value": "ridge", "description": "밖으로 튀어나온 3D 효과" },
+        { "value": "inset", "description": "요소가 페이지에 묻힌 효과" },
+        { "value": "outset", "description": "요소가 페이지에서 돌출된 효과" }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["보더스타일", "테두리스타일", "테두리종류", "border style", "실선", "점선", "파선"],
+      "component": {
+        "html": "<div class=\"box solid\">solid</div>\n<div class=\"box dashed\">dashed</div>\n<div class=\"box dotted\">dotted</div>\n<div class=\"box double\">double</div>",
+        "css": ".box { border-width: 3px; border-color: #3b82f6; padding: 12px; margin-bottom: 8px; border-radius: 4px; }\n.solid { border-style: solid; }\n.dashed { border-style: dashed; }\n.dotted { border-style: dotted; }\n.double { border-style: double; border-width: 4px; }",
+        "editableProperties": ["border-style"]
+      },
+      "relatedProperties": ["border", "border-top-style", "border-right-style", "border-bottom-style", "border-left-style"],
+      "tips": "discrete 값이라 부드러운 애니메이션 불가. 1~4개 값으로 각 방향 개별 설정 가능."
+    },
+    {
+      "id": "border-color",
+      "name": "border-color",
+      "description": "요소 테두리의 색상을 설정하는 단축 속성",
+      "syntax": "border-color: <color>{1,4}",
+      "values": [
+        { "value": "<color>", "description": "CSS 색상 값 (이름, hex, rgb, hsl 등)" },
+        { "value": "currentcolor", "description": "요소의 현재 텍스트 색상 (기본값)" }
+      ],
+      "defaultValue": "currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더컬러", "테두리색상", "테두리색", "border color"],
+      "component": {
+        "html": "<div class=\"box\">border-color</div>",
+        "css": ".box { border-width: 3px; border-style: solid; border-color: #ef4444; padding: 16px; border-radius: 4px; }",
+        "editableProperties": ["border-color"]
+      },
+      "relatedProperties": ["border", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color"],
+      "tips": "기본값은 요소의 color 속성값(currentcolor). 1~4개 값으로 각 방향 개별 설정 가능."
+    },
+    {
+      "id": "border-top",
+      "name": "border-top",
+      "description": "요소의 위쪽 테두리를 설정하는 단축 속성",
+      "syntax": "border-top: <line-width> || <line-style> || <color>",
+      "values": [
+        { "value": "<line-width>", "description": "테두리 너비" },
+        { "value": "<line-style>", "description": "테두리 스타일" },
+        { "value": "<color>", "description": "테두리 색상" }
+      ],
+      "defaultValue": "medium none currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더탑", "위쪽테두리", "상단테두리"],
+      "component": {
+        "html": "<div class=\"box\">border-top</div>",
+        "css": ".box { border-top: 3px solid #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-top"]
+      },
+      "relatedProperties": ["border", "border-bottom", "border-top-width", "border-top-style", "border-top-color"],
+      "tips": "border-top-style을 포함해야 테두리가 보임."
+    },
+    {
+      "id": "border-right",
+      "name": "border-right",
+      "description": "요소의 오른쪽 테두리를 설정하는 단축 속성",
+      "syntax": "border-right: <line-width> || <line-style> || <color>",
+      "values": [
+        { "value": "<line-width>", "description": "테두리 너비" },
+        { "value": "<line-style>", "description": "테두리 스타일" },
+        { "value": "<color>", "description": "테두리 색상" }
+      ],
+      "defaultValue": "medium none currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더라이트", "오른쪽테두리", "우측테두리"],
+      "component": {
+        "html": "<div class=\"box\">border-right</div>",
+        "css": ".box { border-right: 3px solid #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-right"]
+      },
+      "relatedProperties": ["border", "border-left", "border-right-width", "border-right-style", "border-right-color"],
+      "tips": "인라인 방향 끝쪽 테두리. 논리적 속성으로는 border-inline-end를 사용."
+    },
+    {
+      "id": "border-bottom",
+      "name": "border-bottom",
+      "description": "요소의 아래쪽 테두리를 설정하는 단축 속성",
+      "syntax": "border-bottom: <line-width> || <line-style> || <color>",
+      "values": [
+        { "value": "<line-width>", "description": "테두리 너비" },
+        { "value": "<line-style>", "description": "테두리 스타일" },
+        { "value": "<color>", "description": "테두리 색상" }
+      ],
+      "defaultValue": "medium none currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더바텀", "아래쪽테두리", "하단테두리"],
+      "component": {
+        "html": "<div class=\"box\">border-bottom</div>",
+        "css": ".box { border-bottom: 3px solid #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-bottom"]
+      },
+      "relatedProperties": ["border", "border-top", "border-bottom-width", "border-bottom-style", "border-bottom-color"],
+      "tips": "밑줄 효과에 자주 활용. text-decoration: underline 대신 border-bottom으로 세밀 제어 가능."
+    },
+    {
+      "id": "border-left",
+      "name": "border-left",
+      "description": "요소의 왼쪽 테두리를 설정하는 단축 속성",
+      "syntax": "border-left: <line-width> || <line-style> || <color>",
+      "values": [
+        { "value": "<line-width>", "description": "테두리 너비" },
+        { "value": "<line-style>", "description": "테두리 스타일" },
+        { "value": "<color>", "description": "테두리 색상" }
+      ],
+      "defaultValue": "medium none currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더레프트", "왼쪽테두리", "좌측테두리"],
+      "component": {
+        "html": "<div class=\"box\">border-left</div>",
+        "css": ".box { border-left: 4px solid #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-left"]
+      },
+      "relatedProperties": ["border", "border-right", "border-left-width", "border-left-style", "border-left-color"],
+      "tips": "인용문 스타일에 자주 사용 (blockquote의 왼쪽 강조선)."
+    },
+    {
+      "id": "border-top-width",
+      "name": "border-top-width",
+      "description": "요소의 위쪽 테두리 너비를 설정",
+      "syntax": "border-top-width: <line-width>",
+      "values": [
+        { "value": "<length>", "description": "양수 길이 값" },
+        { "value": "thin", "description": "얇은 테두리 (보통 1px)" },
+        { "value": "medium", "description": "중간 테두리 (보통 3px)" },
+        { "value": "thick", "description": "두꺼운 테두리 (보통 5px)" }
+      ],
+      "defaultValue": "medium",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더탑너비", "위쪽테두리너비", "상단테두리두께"],
+      "component": {
+        "html": "<div class=\"box\">border-top-width</div>",
+        "css": ".box { border-top-width: 5px; border-top-style: solid; border-top-color: #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-top-width"]
+      },
+      "relatedProperties": ["border-width", "border-top", "border-top-style"],
+      "tips": "border-style이 none이면 계산값이 0이 됨."
+    },
+    {
+      "id": "border-right-width",
+      "name": "border-right-width",
+      "description": "요소의 오른쪽 테두리 너비를 설정",
+      "syntax": "border-right-width: <line-width>",
+      "values": [
+        { "value": "<length>", "description": "양수 길이 값" },
+        { "value": "thin", "description": "얇은 테두리 (보통 1px)" },
+        { "value": "medium", "description": "중간 테두리 (보통 3px)" },
+        { "value": "thick", "description": "두꺼운 테두리 (보통 5px)" }
+      ],
+      "defaultValue": "medium",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더라이트너비", "오른쪽테두리너비"],
+      "component": {
+        "html": "<div class=\"box\">border-right-width</div>",
+        "css": ".box { border-right-width: 5px; border-right-style: solid; border-right-color: #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-right-width"]
+      },
+      "relatedProperties": ["border-width", "border-right", "border-right-style"],
+      "tips": "border-right-style이 none이면 너비가 0으로 계산됨."
+    },
+    {
+      "id": "border-bottom-width",
+      "name": "border-bottom-width",
+      "description": "요소의 아래쪽 테두리 너비를 설정",
+      "syntax": "border-bottom-width: <line-width>",
+      "values": [
+        { "value": "<length>", "description": "양수 길이 값" },
+        { "value": "thin", "description": "얇은 테두리 (보통 1px)" },
+        { "value": "medium", "description": "중간 테두리 (보통 3px)" },
+        { "value": "thick", "description": "두꺼운 테두리 (보통 5px)" }
+      ],
+      "defaultValue": "medium",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더바텀너비", "아래쪽테두리너비"],
+      "component": {
+        "html": "<div class=\"box\">border-bottom-width</div>",
+        "css": ".box { border-bottom-width: 5px; border-bottom-style: solid; border-bottom-color: #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-bottom-width"]
+      },
+      "relatedProperties": ["border-width", "border-bottom", "border-bottom-style"],
+      "tips": "border-bottom-style이 none이면 너비가 0으로 계산됨."
+    },
+    {
+      "id": "border-left-width",
+      "name": "border-left-width",
+      "description": "요소의 왼쪽 테두리 너비를 설정",
+      "syntax": "border-left-width: <line-width>",
+      "values": [
+        { "value": "<length>", "description": "양수 길이 값" },
+        { "value": "thin", "description": "얇은 테두리 (보통 1px)" },
+        { "value": "medium", "description": "중간 테두리 (보통 3px)" },
+        { "value": "thick", "description": "두꺼운 테두리 (보통 5px)" }
+      ],
+      "defaultValue": "medium",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더레프트너비", "왼쪽테두리너비"],
+      "component": {
+        "html": "<div class=\"box\">border-left-width</div>",
+        "css": ".box { border-left-width: 5px; border-left-style: solid; border-left-color: #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-left-width"]
+      },
+      "relatedProperties": ["border-width", "border-left", "border-left-style"],
+      "tips": "border-left-style이 none이면 너비가 0으로 계산됨."
+    },
+    {
+      "id": "border-top-style",
+      "name": "border-top-style",
+      "description": "요소의 위쪽 테두리 스타일을 설정",
+      "syntax": "border-top-style: <line-style>",
+      "values": [
+        { "value": "none", "description": "테두리 없음" },
+        { "value": "solid", "description": "실선" },
+        { "value": "dashed", "description": "파선" },
+        { "value": "dotted", "description": "점선" },
+        { "value": "double", "description": "이중선" },
+        { "value": "groove", "description": "안으로 파인 3D 효과" },
+        { "value": "ridge", "description": "밖으로 돌출된 3D 효과" },
+        { "value": "inset", "description": "요소가 묻힌 효과" },
+        { "value": "outset", "description": "요소가 돌출된 효과" },
+        { "value": "hidden", "description": "none과 동일, 테이블 병합 시 우선순위 높음" }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["보더탑스타일", "위쪽테두리스타일"],
+      "component": {
+        "html": "<div class=\"box\">border-top-style</div>",
+        "css": ".box { border-top-style: dashed; border-top-width: 3px; border-top-color: #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-top-style"]
+      },
+      "relatedProperties": ["border-style", "border-top", "border-top-width"],
+      "tips": "discrete 값이라 부드러운 전환 불가."
+    },
+    {
+      "id": "border-right-style",
+      "name": "border-right-style",
+      "description": "요소의 오른쪽 테두리 스타일을 설정",
+      "syntax": "border-right-style: <line-style>",
+      "values": [
+        { "value": "none", "description": "테두리 없음" },
+        { "value": "solid", "description": "실선" },
+        { "value": "dashed", "description": "파선" },
+        { "value": "dotted", "description": "점선" },
+        { "value": "double", "description": "이중선" },
+        { "value": "groove", "description": "안으로 파인 3D 효과" },
+        { "value": "ridge", "description": "밖으로 돌출된 3D 효과" },
+        { "value": "inset", "description": "요소가 묻힌 효과" },
+        { "value": "outset", "description": "요소가 돌출된 효과" },
+        { "value": "hidden", "description": "none과 동일, 테이블 병합 시 우선순위 높음" }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["보더라이트스타일", "오른쪽테두리스타일"],
+      "component": {
+        "html": "<div class=\"box\">border-right-style</div>",
+        "css": ".box { border-right-style: dotted; border-right-width: 3px; border-right-color: #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-right-style"]
+      },
+      "relatedProperties": ["border-style", "border-right", "border-right-width"],
+      "tips": "discrete 값이라 부드러운 전환 불가."
+    },
+    {
+      "id": "border-bottom-style",
+      "name": "border-bottom-style",
+      "description": "요소의 아래쪽 테두리 스타일을 설정",
+      "syntax": "border-bottom-style: <line-style>",
+      "values": [
+        { "value": "none", "description": "테두리 없음" },
+        { "value": "solid", "description": "실선" },
+        { "value": "dashed", "description": "파선" },
+        { "value": "dotted", "description": "점선" },
+        { "value": "double", "description": "이중선" },
+        { "value": "groove", "description": "안으로 파인 3D 효과" },
+        { "value": "ridge", "description": "밖으로 돌출된 3D 효과" },
+        { "value": "inset", "description": "요소가 묻힌 효과" },
+        { "value": "outset", "description": "요소가 돌출된 효과" },
+        { "value": "hidden", "description": "none과 동일, 테이블 병합 시 우선순위 높음" }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["보더바텀스타일", "아래쪽테두리스타일"],
+      "component": {
+        "html": "<div class=\"box\">border-bottom-style</div>",
+        "css": ".box { border-bottom-style: solid; border-bottom-width: 3px; border-bottom-color: #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-bottom-style"]
+      },
+      "relatedProperties": ["border-style", "border-bottom", "border-bottom-width"],
+      "tips": "discrete 값이라 부드러운 전환 불가."
+    },
+    {
+      "id": "border-left-style",
+      "name": "border-left-style",
+      "description": "요소의 왼쪽 테두리 스타일을 설정",
+      "syntax": "border-left-style: <line-style>",
+      "values": [
+        { "value": "none", "description": "테두리 없음" },
+        { "value": "solid", "description": "실선" },
+        { "value": "dashed", "description": "파선" },
+        { "value": "dotted", "description": "점선" },
+        { "value": "double", "description": "이중선" },
+        { "value": "groove", "description": "안으로 파인 3D 효과" },
+        { "value": "ridge", "description": "밖으로 돌출된 3D 효과" },
+        { "value": "inset", "description": "요소가 묻힌 효과" },
+        { "value": "outset", "description": "요소가 돌출된 효과" },
+        { "value": "hidden", "description": "none과 동일, 테이블 병합 시 우선순위 높음" }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["보더레프트스타일", "왼쪽테두리스타일"],
+      "component": {
+        "html": "<div class=\"box\">border-left-style</div>",
+        "css": ".box { border-left-style: solid; border-left-width: 4px; border-left-color: #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-left-style"]
+      },
+      "relatedProperties": ["border-style", "border-left", "border-left-width"],
+      "tips": "discrete 값이라 부드러운 전환 불가."
+    },
+    {
+      "id": "border-top-color",
+      "name": "border-top-color",
+      "description": "요소의 위쪽 테두리 색상을 설정",
+      "syntax": "border-top-color: <color>",
+      "values": [
+        { "value": "<color>", "description": "CSS 색상 값 (이름, hex, rgb, hsl 등)" },
+        { "value": "currentcolor", "description": "요소의 현재 텍스트 색상" }
+      ],
+      "defaultValue": "currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더탑컬러", "위쪽테두리색상"],
+      "component": {
+        "html": "<div class=\"box\">border-top-color</div>",
+        "css": ".box { border-top: 4px solid; border-top-color: #ef4444; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-top-color"]
+      },
+      "relatedProperties": ["border-color", "border-top", "border-top-style"],
+      "tips": "기본값은 요소의 color 속성값(currentcolor)."
+    },
+    {
+      "id": "border-right-color",
+      "name": "border-right-color",
+      "description": "요소의 오른쪽 테두리 색상을 설정",
+      "syntax": "border-right-color: <color>",
+      "values": [
+        { "value": "<color>", "description": "CSS 색상 값" },
+        { "value": "currentcolor", "description": "요소의 현재 텍스트 색상" }
+      ],
+      "defaultValue": "currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더라이트컬러", "오른쪽테두리색상"],
+      "component": {
+        "html": "<div class=\"box\">border-right-color</div>",
+        "css": ".box { border-right: 4px solid; border-right-color: #ef4444; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-right-color"]
+      },
+      "relatedProperties": ["border-color", "border-right", "border-right-style"],
+      "tips": "기본값은 currentcolor."
+    },
+    {
+      "id": "border-bottom-color",
+      "name": "border-bottom-color",
+      "description": "요소의 아래쪽 테두리 색상을 설정",
+      "syntax": "border-bottom-color: <color>",
+      "values": [
+        { "value": "<color>", "description": "CSS 색상 값" },
+        { "value": "currentcolor", "description": "요소의 현재 텍스트 색상" }
+      ],
+      "defaultValue": "currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더바텀컬러", "아래쪽테두리색상"],
+      "component": {
+        "html": "<div class=\"box\">border-bottom-color</div>",
+        "css": ".box { border-bottom: 4px solid; border-bottom-color: #ef4444; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-bottom-color"]
+      },
+      "relatedProperties": ["border-color", "border-bottom", "border-bottom-style"],
+      "tips": "기본값은 currentcolor."
+    },
+    {
+      "id": "border-left-color",
+      "name": "border-left-color",
+      "description": "요소의 왼쪽 테두리 색상을 설정",
+      "syntax": "border-left-color: <color>",
+      "values": [
+        { "value": "<color>", "description": "CSS 색상 값" },
+        { "value": "currentcolor", "description": "요소의 현재 텍스트 색상" }
+      ],
+      "defaultValue": "currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더레프트컬러", "왼쪽테두리색상"],
+      "component": {
+        "html": "<div class=\"box\">border-left-color</div>",
+        "css": ".box { border-left: 4px solid; border-left-color: #ef4444; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["border-left-color"]
+      },
+      "relatedProperties": ["border-color", "border-left", "border-left-style"],
+      "tips": "기본값은 currentcolor."
+    },
+    {
+      "id": "border-radius",
+      "name": "border-radius",
+      "description": "요소의 모서리를 둥글게 만드는 단축 속성",
+      "syntax": "border-radius: <length-percentage>{1,4} [ / <length-percentage>{1,4} ]?",
+      "values": [
+        { "value": "<length>", "description": "고정 단위의 둥근 모서리 반지름 (예: 10px, 1em)" },
+        { "value": "<percentage>", "description": "수평축은 너비, 수직축은 높이 기준의 백분율" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["보더레이디어스", "둥근모서리", "모서리둥글기", "라운드", "radius"],
+      "component": {
+        "html": "<div class=\"box\">border-radius</div>",
+        "css": ".box { border-radius: 12px; background: #3b82f6; padding: 24px; color: white; text-align: center; }",
+        "editableProperties": ["border-radius"]
+      },
+      "relatedProperties": ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"],
+      "tips": "50%로 설정하면 원형(정사각형일 때) 또는 타원형. 슬래시(/)로 수평/수직 반지름을 개별 설정 가능. 음수 값 불가."
+    },
+    {
+      "id": "border-image",
+      "name": "border-image",
+      "description": "이미지를 요소의 테두리로 사용하는 단축 속성",
+      "syntax": "border-image: <source> || <slice> [ / <width> [ / <outset> ] ] || <repeat>",
+      "values": [
+        { "value": "<border-image-source>", "description": "테두리 이미지의 소스 (URL 또는 그라디언트)" },
+        { "value": "<border-image-slice>", "description": "소스 이미지를 영역으로 자르는 크기" },
+        { "value": "<border-image-width>", "description": "테두리 이미지의 너비" },
+        { "value": "<border-image-outset>", "description": "테두리 이미지가 요소 바깥으로 확장되는 거리" },
+        { "value": "<border-image-repeat>", "description": "가장자리 이미지의 반복 방식 (stretch, repeat, round, space)" }
+      ],
+      "defaultValue": "none 100% 1 0 stretch",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["보더이미지", "테두리이미지", "이미지테두리", "border image"],
+      "component": {
+        "html": "<div class=\"box\">border-image</div>",
+        "css": ".box { border: 20px solid transparent; border-image: linear-gradient(45deg, #3b82f6, #8b5cf6) 1; padding: 16px; text-align: center; }",
+        "editableProperties": ["border-image"]
+      },
+      "relatedProperties": ["border-image-source", "border-image-slice", "border-image-width", "border-image-outset", "border-image-repeat"],
+      "tips": "border-image가 설정되면 border-style을 무시함. border-radius와 함께 사용 시 border-image가 우선."
+    },
+    {
+      "id": "border-collapse",
+      "name": "border-collapse",
+      "description": "테이블 셀의 테두리를 합칠지 분리할지 설정",
+      "syntax": "border-collapse: separate | collapse",
+      "values": [
+        { "value": "separate", "description": "인접 셀이 각각 독립된 테두리를 가짐 (기본값)" },
+        { "value": "collapse", "description": "인접 셀이 테두리를 공유하여 하나로 합침" }
+      ],
+      "defaultValue": "separate",
+      "inherited": true,
+      "animatable": false,
+      "keywords": ["보더콜랩스", "테두리병합", "테이블테두리", "셀병합", "border collapse"],
+      "component": {
+        "html": "<table class=\"table\">\n  <tr><th>A</th><th>B</th></tr>\n  <tr><td>1</td><td>2</td></tr>\n  <tr><td>3</td><td>4</td></tr>\n</table>",
+        "css": ".table { border-collapse: collapse; width: 100%; }\n.table th, .table td { border: 2px solid #3b82f6; padding: 8px; text-align: center; }\n.table th { background: #eff6ff; }",
+        "editableProperties": ["border-collapse"]
+      },
+      "relatedProperties": ["border-spacing", "border"],
+      "tips": "collapse 모드에서 inset은 ridge처럼, outset은 groove처럼 동작. table 및 inline-table에만 적용."
+    },
+    {
+      "id": "border-spacing",
+      "name": "border-spacing",
+      "description": "테이블 셀 간의 간격을 설정 (border-collapse: separate일 때만 적용)",
+      "syntax": "border-spacing: <length>{1,2}",
+      "values": [
+        { "value": "<length>", "description": "셀 간의 간격 (1개: 수평+수직 동일, 2개: 수평 수직 개별)" }
+      ],
+      "defaultValue": "0",
+      "inherited": true,
+      "animatable": false,
+      "keywords": ["보더스페이싱", "셀간격", "테이블간격", "셀사이간격"],
+      "component": {
+        "html": "<table class=\"table\">\n  <tr><th>A</th><th>B</th></tr>\n  <tr><td>1</td><td>2</td></tr>\n  <tr><td>3</td><td>4</td></tr>\n</table>",
+        "css": ".table { border-collapse: separate; border-spacing: 8px; width: 100%; }\n.table th, .table td { border: 2px solid #3b82f6; padding: 8px; text-align: center; }\n.table th { background: #eff6ff; }",
+        "editableProperties": ["border-spacing"]
+      },
+      "relatedProperties": ["border-collapse"],
+      "tips": "border-collapse: collapse 상태에서는 무시됨. 테이블 바깥 가장자리에도 간격이 적용됨."
+    },
+    {
+      "id": "width",
+      "name": "width",
+      "description": "요소의 너비를 설정",
+      "syntax": "width: auto | <length> | <percentage> | min-content | max-content | fit-content | stretch",
+      "values": [
+        { "value": "auto", "description": "브라우저가 자동으로 너비 계산 (기본값)" },
+        { "value": "<length>", "description": "고정 길이 값 (예: 300px, 25em)" },
+        { "value": "<percentage>", "description": "포함 블록 너비의 백분율" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 너비" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 너비" },
+        { "value": "fit-content", "description": "가용 공간을 사용하되 max-content를 초과하지 않음" },
+        { "value": "stretch", "description": "포함 블록의 너비에 맞게 마진 박스를 확장" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["너비", "가로크기", "폭", "width", "사이즈"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">width: 200px</div></div>",
+        "css": ".parent { background: #e2e8f0; padding: 16px; border: 2px dashed #94a3b8; }\n.box { width: 200px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["width"]
+      },
+      "relatedProperties": ["min-width", "max-width", "height", "inline-size", "box-sizing"],
+      "tips": "min-width와 max-width가 width보다 우선. box-sizing에 따라 패딩/보더 포함 여부가 달라짐."
+    },
+    {
+      "id": "height",
+      "name": "height",
+      "description": "요소의 높이를 설정",
+      "syntax": "height: auto | <length> | <percentage> | min-content | max-content | fit-content | stretch",
+      "values": [
+        { "value": "auto", "description": "브라우저가 자동으로 높이 계산 (기본값)" },
+        { "value": "<length>", "description": "고정 길이 값 (예: 120px, 10em)" },
+        { "value": "<percentage>", "description": "포함 블록 높이의 백분율" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 높이" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 높이" },
+        { "value": "fit-content", "description": "가용 공간을 사용하되 max-content를 초과하지 않음" },
+        { "value": "stretch", "description": "포함 블록의 높이에 맞게 마진 박스를 확장" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["높이", "세로크기", "height", "사이즈"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">height: 100px</div></div>",
+        "css": ".parent { background: #e2e8f0; padding: 16px; border: 2px dashed #94a3b8; }\n.box { height: 100px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; display: flex; align-items: center; }",
+        "editableProperties": ["height"]
+      },
+      "relatedProperties": ["min-height", "max-height", "width", "block-size", "box-sizing"],
+      "tips": "min-height와 max-height가 height보다 우선. percentage 값은 부모에 명시적 높이가 있어야 동작."
+    },
+    {
+      "id": "min-width",
+      "name": "min-width",
+      "description": "요소의 최소 너비를 설정",
+      "syntax": "min-width: auto | <length> | <percentage> | min-content | max-content | fit-content | stretch",
+      "values": [
+        { "value": "auto", "description": "기본값. 플렉스/그리드 아이템에서는 콘텐츠 최소 크기 사용" },
+        { "value": "<length>", "description": "고정 최소 너비 값" },
+        { "value": "<percentage>", "description": "포함 블록 너비의 백분율" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 너비" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 너비" },
+        { "value": "fit-content", "description": "가용 공간을 사용하되 max-content를 초과하지 않음" },
+        { "value": "stretch", "description": "포함 블록 너비에 맞게 확장" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["최소너비", "최소폭", "min width", "최소가로크기"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">min-width</div></div>",
+        "css": ".parent { background: #e2e8f0; padding: 16px; border: 2px dashed #94a3b8; width: 100px; }\n.box { min-width: 150px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["min-width"]
+      },
+      "relatedProperties": ["width", "max-width", "min-inline-size"],
+      "tips": "min-width는 width와 max-width보다 우선. 플렉스 아이템의 overflow 방지에 min-width: 0 자주 사용."
+    },
+    {
+      "id": "max-width",
+      "name": "max-width",
+      "description": "요소의 최대 너비를 설정",
+      "syntax": "max-width: none | <length> | <percentage> | min-content | max-content | fit-content | stretch",
+      "values": [
+        { "value": "none", "description": "최대 너비 제한 없음 (기본값)" },
+        { "value": "<length>", "description": "고정 최대 너비 값" },
+        { "value": "<percentage>", "description": "포함 블록 너비의 백분율" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 너비" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 너비" },
+        { "value": "fit-content", "description": "가용 공간을 사용하되 max-content를 초과하지 않음" },
+        { "value": "stretch", "description": "포함 블록 너비에 맞게 확장" }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["최대너비", "최대폭", "max width", "최대가로크기"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">max-width는 요소가 이 너비를 넘지 않게 합니다</div></div>",
+        "css": ".parent { background: #e2e8f0; padding: 16px; border: 2px dashed #94a3b8; }\n.box { max-width: 200px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["max-width"]
+      },
+      "relatedProperties": ["width", "min-width", "max-inline-size"],
+      "tips": "max-width는 width를 재정의하지만, min-width는 max-width를 재정의. 반응형 이미지에 max-width: 100% 자주 사용."
+    },
+    {
+      "id": "min-height",
+      "name": "min-height",
+      "description": "요소의 최소 높이를 설정",
+      "syntax": "min-height: auto | <length> | <percentage> | min-content | max-content | fit-content | stretch",
+      "values": [
+        { "value": "auto", "description": "기본값" },
+        { "value": "<length>", "description": "고정 최소 높이 값" },
+        { "value": "<percentage>", "description": "포함 블록 높이의 백분율" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 높이" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 높이" },
+        { "value": "fit-content", "description": "가용 공간을 사용하되 max-content를 초과하지 않음" },
+        { "value": "stretch", "description": "포함 블록 높이에 맞게 확장" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["최소높이", "최소세로크기", "min height"],
+      "component": {
+        "html": "<div class=\"box\">min-height</div>",
+        "css": ".box { min-height: 120px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; display: flex; align-items: center; }",
+        "editableProperties": ["min-height"]
+      },
+      "relatedProperties": ["height", "max-height", "min-block-size"],
+      "tips": "min-height는 height와 max-height보다 우선. 페이지 레이아웃에서 최소 뷰포트 높이 확보에 유용."
+    },
+    {
+      "id": "max-height",
+      "name": "max-height",
+      "description": "요소의 최대 높이를 설정",
+      "syntax": "max-height: none | <length> | <percentage> | min-content | max-content | fit-content | stretch",
+      "values": [
+        { "value": "none", "description": "최대 높이 제한 없음 (기본값)" },
+        { "value": "<length>", "description": "고정 최대 높이 값" },
+        { "value": "<percentage>", "description": "포함 블록 높이의 백분율" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 높이" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 높이" },
+        { "value": "fit-content", "description": "가용 공간을 사용하되 max-content를 초과하지 않음" },
+        { "value": "stretch", "description": "포함 블록 높이에 맞게 확장" }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["최대높이", "최대세로크기", "max height"],
+      "component": {
+        "html": "<div class=\"box\">max-height는 요소의 높이 상한을 설정합니다. 콘텐츠가 넘치면 overflow 속성에 따라 처리됩니다.</div>",
+        "css": ".box { max-height: 60px; overflow: auto; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["max-height"]
+      },
+      "relatedProperties": ["height", "min-height", "max-block-size"],
+      "tips": "min-height가 max-height보다 우선. overflow와 함께 사용하여 스크롤 영역 생성 가능."
+    },
+    {
+      "id": "box-sizing",
+      "name": "box-sizing",
+      "description": "요소의 너비와 높이 계산에 패딩과 보더를 포함할지 설정",
+      "syntax": "box-sizing: content-box | border-box",
+      "values": [
+        { "value": "content-box", "description": "너비/높이에 콘텐츠만 포함 (패딩, 보더는 별도 추가)" },
+        { "value": "border-box", "description": "너비/높이에 콘텐츠 + 패딩 + 보더 포함 (마진은 미포함)" }
+      ],
+      "defaultValue": "content-box",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["박스사이징", "박스크기계산", "box sizing", "컨텐트박스", "보더박스"],
+      "component": {
+        "html": "<div class=\"content-box\">content-box (350px + padding + border)</div>\n<div class=\"border-box\">border-box (총 350px)</div>",
+        "css": ".content-box { box-sizing: content-box; width: 350px; padding: 20px; border: 5px solid #3b82f6; margin-bottom: 12px; background: #eff6ff; }\n.border-box { box-sizing: border-box; width: 350px; padding: 20px; border: 5px solid #8b5cf6; background: #f5f3ff; }",
+        "editableProperties": ["box-sizing"]
+      },
+      "relatedProperties": ["width", "height", "padding", "border"],
+      "tips": "대부분의 CSS 리셋에서 *, *::before, *::after { box-sizing: border-box; }를 사용. 크기 계산이 직관적."
+    },
+    {
+      "id": "aspect-ratio",
+      "name": "aspect-ratio",
+      "description": "요소의 선호 가로세로 비율을 설정",
+      "syntax": "aspect-ratio: auto | <ratio>",
+      "values": [
+        { "value": "auto", "description": "대체 요소는 고유 비율 사용, 비대체 요소는 비율 없음" },
+        { "value": "<ratio>", "description": "width / height 형태의 비율 값 (예: 16/9, 4/3)" },
+        { "value": "auto && <ratio>", "description": "대체 요소는 고유 비율, 비대체 요소는 지정 비율 사용" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["종횡비", "가로세로비", "비율", "aspect ratio"],
+      "component": {
+        "html": "<div class=\"box\">16:9</div>",
+        "css": ".box { aspect-ratio: 16 / 9; width: 200px; background: #3b82f6; color: white; display: flex; align-items: center; justify-content: center; border-radius: 4px; }",
+        "editableProperties": ["aspect-ratio"]
+      },
+      "relatedProperties": ["width", "height"],
+      "tips": "width와 height가 모두 고정이면 aspect-ratio 무시됨. 최소 하나는 auto여야 함."
+    },
+    {
+      "id": "inline-size",
+      "name": "inline-size",
+      "description": "인라인 방향(가로 쓰기에서 너비)의 크기를 설정하는 논리적 속성",
+      "syntax": "inline-size: auto | <length> | <percentage> | min-content | max-content | fit-content | stretch",
+      "values": [
+        { "value": "auto", "description": "자동 계산 (기본값)" },
+        { "value": "<length>", "description": "고정 크기 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 크기" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 크기" },
+        { "value": "fit-content", "description": "가용 공간 내에서 콘텐츠에 맞춤" },
+        { "value": "stretch", "description": "포함 블록에 맞게 확장" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["인라인사이즈", "논리적너비", "인라인크기", "logical width"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">inline-size</div></div>",
+        "css": ".parent { background: #e2e8f0; padding: 16px; border: 2px dashed #94a3b8; }\n.box { inline-size: 200px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["inline-size"]
+      },
+      "relatedProperties": ["width", "block-size", "min-inline-size", "max-inline-size"],
+      "tips": "가로 쓰기(horizontal-tb)에서 width, 세로 쓰기(vertical-rl/lr)에서 height에 매핑."
+    },
+    {
+      "id": "block-size",
+      "name": "block-size",
+      "description": "블록 방향(가로 쓰기에서 높이)의 크기를 설정하는 논리적 속성",
+      "syntax": "block-size: auto | <length> | <percentage> | min-content | max-content | fit-content | stretch",
+      "values": [
+        { "value": "auto", "description": "자동 계산 (기본값)" },
+        { "value": "<length>", "description": "고정 크기 값" },
+        { "value": "<percentage>", "description": "포함 블록 블록 크기의 백분율" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 크기" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 크기" },
+        { "value": "fit-content", "description": "가용 공간 내에서 콘텐츠에 맞춤" },
+        { "value": "stretch", "description": "포함 블록에 맞게 확장" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["블록사이즈", "논리적높이", "블록크기", "logical height"],
+      "component": {
+        "html": "<div class=\"box\">block-size</div>",
+        "css": ".box { block-size: 100px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; display: flex; align-items: center; }",
+        "editableProperties": ["block-size"]
+      },
+      "relatedProperties": ["height", "inline-size", "min-block-size", "max-block-size"],
+      "tips": "가로 쓰기에서 height, 세로 쓰기에서 width에 매핑."
+    },
+    {
+      "id": "min-inline-size",
+      "name": "min-inline-size",
+      "description": "인라인 방향의 최소 크기를 설정하는 논리적 속성",
+      "syntax": "min-inline-size: auto | <length> | <percentage> | min-content | max-content | fit-content",
+      "values": [
+        { "value": "auto", "description": "기본값" },
+        { "value": "<length>", "description": "고정 최소 크기 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 크기" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 크기" },
+        { "value": "fit-content", "description": "가용 공간 내에서 콘텐츠에 맞춤" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["최소인라인사이즈", "논리적최소너비", "min inline size"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">min-inline-size</div></div>",
+        "css": ".parent { background: #e2e8f0; padding: 16px; border: 2px dashed #94a3b8; width: 80px; }\n.box { min-inline-size: 150px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["min-inline-size"]
+      },
+      "relatedProperties": ["min-width", "inline-size", "max-inline-size"],
+      "tips": "가로 쓰기에서 min-width에 매핑."
+    },
+    {
+      "id": "max-inline-size",
+      "name": "max-inline-size",
+      "description": "인라인 방향의 최대 크기를 설정하는 논리적 속성",
+      "syntax": "max-inline-size: none | <length> | <percentage> | min-content | max-content | fit-content",
+      "values": [
+        { "value": "none", "description": "최대 크기 제한 없음 (기본값)" },
+        { "value": "<length>", "description": "고정 최대 크기 값" },
+        { "value": "<percentage>", "description": "포함 블록 인라인 크기의 백분율" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 크기" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 크기" },
+        { "value": "fit-content", "description": "가용 공간 내에서 콘텐츠에 맞춤" }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["최대인라인사이즈", "논리적최대너비", "max inline size"],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"box\">max-inline-size는 인라인 방향 최대 크기를 제한합니다</div></div>",
+        "css": ".parent { background: #e2e8f0; padding: 16px; border: 2px dashed #94a3b8; }\n.box { max-inline-size: 200px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["max-inline-size"]
+      },
+      "relatedProperties": ["max-width", "inline-size", "min-inline-size"],
+      "tips": "가로 쓰기에서 max-width에 매핑."
+    },
+    {
+      "id": "min-block-size",
+      "name": "min-block-size",
+      "description": "블록 방향의 최소 크기를 설정하는 논리적 속성",
+      "syntax": "min-block-size: auto | <length> | <percentage> | min-content | max-content | fit-content",
+      "values": [
+        { "value": "auto", "description": "기본값" },
+        { "value": "<length>", "description": "고정 최소 크기 값" },
+        { "value": "<percentage>", "description": "포함 블록 블록 크기의 백분율" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 크기" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 크기" },
+        { "value": "fit-content", "description": "가용 공간 내에서 콘텐츠에 맞춤" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["최소블록사이즈", "논리적최소높이", "min block size"],
+      "component": {
+        "html": "<div class=\"box\">min-block-size</div>",
+        "css": ".box { min-block-size: 100px; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; display: flex; align-items: center; }",
+        "editableProperties": ["min-block-size"]
+      },
+      "relatedProperties": ["min-height", "block-size", "max-block-size"],
+      "tips": "가로 쓰기에서 min-height에 매핑."
+    },
+    {
+      "id": "max-block-size",
+      "name": "max-block-size",
+      "description": "블록 방향의 최대 크기를 설정하는 논리적 속성",
+      "syntax": "max-block-size: none | <length> | <percentage> | min-content | max-content | fit-content",
+      "values": [
+        { "value": "none", "description": "최대 크기 제한 없음 (기본값)" },
+        { "value": "<length>", "description": "고정 최대 크기 값" },
+        { "value": "<percentage>", "description": "포함 블록 블록 크기의 백분율" },
+        { "value": "min-content", "description": "콘텐츠의 고유 최소 크기" },
+        { "value": "max-content", "description": "콘텐츠의 고유 선호 크기" },
+        { "value": "fit-content", "description": "가용 공간 내에서 콘텐츠에 맞춤" }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["최대블록사이즈", "논리적최대높이", "max block size"],
+      "component": {
+        "html": "<div class=\"box\">max-block-size는 블록 방향 최대 크기를 제한합니다. 넘치면 overflow에 따라 처리됩니다.</div>",
+        "css": ".box { max-block-size: 60px; overflow: auto; background: #3b82f6; padding: 16px; color: white; border-radius: 4px; }",
+        "editableProperties": ["max-block-size"]
+      },
+      "relatedProperties": ["max-height", "block-size", "min-block-size"],
+      "tips": "가로 쓰기에서 max-height에 매핑."
+    },
+    {
+      "id": "outline",
+      "name": "outline",
+      "description": "요소의 외곽선을 설정하는 단축 속성 (보더 바깥에 그려짐, 레이아웃에 영향 없음)",
+      "syntax": "outline: <outline-width> || <outline-style> || <outline-color>",
+      "values": [
+        { "value": "<outline-width>", "description": "외곽선 너비 (thin, medium, thick 또는 길이 값)" },
+        { "value": "<outline-style>", "description": "외곽선 스타일 (auto, none, solid, dashed 등)" },
+        { "value": "<outline-color>", "description": "외곽선 색상" }
+      ],
+      "defaultValue": "medium none auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["아웃라인", "외곽선", "윤곽선", "outline", "포커스링"],
+      "component": {
+        "html": "<div class=\"box\">outline</div>",
+        "css": ".box { outline: 3px solid #3b82f6; padding: 16px; background: #f8fafc; border-radius: 4px; }",
+        "editableProperties": ["outline"]
+      },
+      "relatedProperties": ["outline-width", "outline-style", "outline-color", "outline-offset"],
+      "tips": "outline은 레이아웃 공간을 차지하지 않음. 접근성을 위해 :focus 스타일에서 중요. outline: none은 접근성을 해칠 수 있음."
+    },
+    {
+      "id": "outline-width",
+      "name": "outline-width",
+      "description": "요소의 외곽선 너비를 설정",
+      "syntax": "outline-width: <length> | thin | medium | thick",
+      "values": [
+        { "value": "<length>", "description": "고정 너비 값 (예: 1px, 0.1em)" },
+        { "value": "thin", "description": "얇은 외곽선 (보통 1px)" },
+        { "value": "medium", "description": "중간 외곽선 (보통 3px)" },
+        { "value": "thick", "description": "두꺼운 외곽선 (보통 5px)" }
+      ],
+      "defaultValue": "medium",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["아웃라인너비", "외곽선너비", "외곽선두께"],
+      "component": {
+        "html": "<div class=\"box\">outline-width</div>",
+        "css": ".box { outline-width: 4px; outline-style: solid; outline-color: #3b82f6; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["outline-width"]
+      },
+      "relatedProperties": ["outline", "outline-style", "outline-color"],
+      "tips": "outline-style이 none이면 outline-width가 0으로 계산됨."
+    },
+    {
+      "id": "outline-style",
+      "name": "outline-style",
+      "description": "요소의 외곽선 스타일을 설정",
+      "syntax": "outline-style: auto | none | dotted | dashed | solid | double | groove | ridge | inset | outset",
+      "values": [
+        { "value": "auto", "description": "브라우저 기본 외곽선 스타일 (플랫폼 UI 스타일)" },
+        { "value": "none", "description": "외곽선 없음 (기본값)" },
+        { "value": "dotted", "description": "점선" },
+        { "value": "dashed", "description": "파선" },
+        { "value": "solid", "description": "실선" },
+        { "value": "double", "description": "이중선" },
+        { "value": "groove", "description": "안으로 파인 효과" },
+        { "value": "ridge", "description": "밖으로 돌출된 효과" },
+        { "value": "inset", "description": "요소가 묻힌 효과" },
+        { "value": "outset", "description": "요소가 돌출된 효과" }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["아웃라인스타일", "외곽선스타일", "외곽선종류"],
+      "component": {
+        "html": "<div class=\"box solid\">solid</div>\n<div class=\"box dashed\">dashed</div>\n<div class=\"box dotted\">dotted</div>",
+        "css": ".box { outline-width: 3px; outline-color: #3b82f6; padding: 12px; margin-bottom: 12px; background: #f8fafc; }\n.solid { outline-style: solid; }\n.dashed { outline-style: dashed; }\n.dotted { outline-style: dotted; }",
+        "editableProperties": ["outline-style"]
+      },
+      "relatedProperties": ["outline", "outline-width", "outline-color"],
+      "tips": "auto는 브라우저 고유 스타일을 사용. :focus-visible과 함께 접근성 있는 포커스 스타일 구현에 유용."
+    },
+    {
+      "id": "outline-color",
+      "name": "outline-color",
+      "description": "요소의 외곽선 색상을 설정",
+      "syntax": "outline-color: auto | <color>",
+      "values": [
+        { "value": "<color>", "description": "CSS 색상 값 (이름, hex, rgb, hsl 등)" },
+        { "value": "auto", "description": "기본값. currentColor 또는 브라우저 악센트 색상" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["아웃라인컬러", "외곽선색상", "외곽선색"],
+      "component": {
+        "html": "<div class=\"box\">outline-color</div>",
+        "css": ".box { outline: 3px solid; outline-color: #ef4444; padding: 16px; background: #f8fafc; }",
+        "editableProperties": ["outline-color"]
+      },
+      "relatedProperties": ["outline", "outline-style", "outline-width"],
+      "tips": "auto는 outline-style: auto일 때 브라우저 악센트 색상을 사용할 수 있음."
+    },
+    {
+      "id": "outline-offset",
+      "name": "outline-offset",
+      "description": "요소와 외곽선 사이의 간격을 설정",
+      "syntax": "outline-offset: <length>",
+      "values": [
+        { "value": "<length>", "description": "요소와 외곽선 사이 거리. 음수면 요소 안쪽에 외곽선 배치" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["아웃라인오프셋", "외곽선간격", "외곽선거리", "outline offset"],
+      "component": {
+        "html": "<div class=\"box\">outline-offset</div>",
+        "css": ".box { outline: 3px solid #3b82f6; outline-offset: 8px; padding: 16px; background: #f8fafc; border-radius: 4px; }",
+        "editableProperties": ["outline-offset"]
+      },
+      "relatedProperties": ["outline", "outline-width", "outline-style"],
+      "tips": "음수 값으로 요소 안쪽에 외곽선을 그릴 수 있음. 레이아웃에 영향 주지 않음."
+    }
+  ]
+}

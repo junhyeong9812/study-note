@@ -1,0 +1,287 @@
+{
+  "category": "rust-fundamentals",
+  "categoryName": "Rust 기본 문법",
+  "description": "Rust 프로그래밍의 기초 문법과 핵심 개념",
+  "properties": [
+    {
+      "id": "variables-mutability",
+      "name": "Variables & Mutability (변수와 가변성)",
+      "description": "let, let mut, const, 섀도잉, 타입 추론의 기본 개념",
+      "keywords": ["let", "mut", "const", "섀도잉", "타입 추론", "불변"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "fn main() {\n    // 불변 변수 (기본)\n    let x = 5;\n    println!(\"x = {}\", x);\n    // x = 6;  // 컴파일 에러! 불변 변수에 재할당 불가\n\n    // 가변 변수\n    let mut y = 10;\n    println!(\"y = {}\", y);\n    y = 20;\n    println!(\"y changed to {}\", y);\n\n    // 상수: 반드시 타입 명시, 컴파일 타임에 결정\n    const MAX_POINTS: u32 = 100_000;\n    println!(\"MAX_POINTS = {}\", MAX_POINTS);\n\n    // 섀도잉: 같은 이름으로 새 변수 선언 (타입 변경 가능)\n    let z = \"   hello   \";\n    println!(\"z(str) = '{}'\", z);\n    let z = z.trim();\n    println!(\"z(trimmed) = '{}'\", z);\n    let z = z.len();\n    println!(\"z(len) = {}\", z);\n\n    // 타입 추론\n    let inferred = 42;          // i32로 추론\n    let float_val = 3.14;       // f64로 추론\n    let explicit: i64 = 100;    // 명시적 타입 지정\n    let suffix = 255u8;         // 접미사로 타입 지정\n    println!(\"inferred={}, float={}, explicit={}, suffix={}\", inferred, float_val, explicit, suffix);\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["scalar-types", "const-static"],
+      "tips": "Rust 변수는 기본이 불변(immutable). mut 키워드로 가변으로 만든다. 섀도잉은 let을 다시 쓰는 것으로, mut과 다르게 타입 변경이 가능하다."
+    },
+    {
+      "id": "scalar-types",
+      "name": "Scalar Types (스칼라 타입)",
+      "description": "정수, 부동소수점, 불리언, 문자 등 기본 스칼라 타입과 오버플로우",
+      "keywords": ["i32", "u32", "f64", "bool", "char", "오버플로우", "스칼라"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "fn main() {\n    // 정수 타입: i8, i16, i32, i64, i128, isize\n    //           u8, u16, u32, u64, u128, usize\n    let a: i8 = -128;          // i8: -128 ~ 127\n    let b: u8 = 255;           // u8: 0 ~ 255\n    let c: i32 = 2_147_483_647; // 밑줄로 가독성\n    let d: i128 = 170_141_183_460_469_231_731_687_303_715_884_105_727;\n    let e: usize = 42;         // 포인터 크기 (64비트면 u64)\n    println!(\"i8={}, u8={}, i32={}, i128={}, usize={}\", a, b, c, d, e);\n\n    // 부동소수점\n    let f1: f32 = 3.14;\n    let f2: f64 = 2.718281828459045;  // 기본 f64\n    println!(\"f32={}, f64={}\", f1, f2);\n\n    // 불리언\n    let t: bool = true;\n    let f: bool = false;\n    println!(\"true={}, false={}, and={}, or={}\", t, f, t && f, t || f);\n\n    // char: 4바이트 유니코드 스칼라\n    let letter = 'A';\n    let emoji = '😀';\n    let hangul = '가';\n    println!(\"char: {}, {}, {}\", letter, emoji, hangul);\n    println!(\"char size = {} bytes\", std::mem::size_of::<char>());\n\n    // 오버플로우 (wrapping 연산)\n    let max_u8: u8 = 255;\n    let wrapped = max_u8.wrapping_add(1);  // 0으로 래핑\n    let checked = max_u8.checked_add(1);   // None 반환\n    let saturated = max_u8.saturating_add(1); // 255 유지\n    println!(\"wrapping: {}, checked: {:?}, saturating: {}\", wrapped, checked, saturated);\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["variables-mutability", "compound-types"],
+      "tips": "Rust 정수 기본은 i32, 실수 기본은 f64. 오버플로우는 debug 모드에서 패닉, release에서 래핑된다. wrapping_add/checked_add/saturating_add로 명시적 제어 가능."
+    },
+    {
+      "id": "compound-types",
+      "name": "Compound Types (복합 타입)",
+      "description": "튜플, 배열, 슬라이스, 디스트럭처링을 통한 복합 데이터 표현",
+      "keywords": ["튜플", "배열", "슬라이스", "디스트럭처링", "복합 타입"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "fn main() {\n    // 튜플: 서로 다른 타입을 묶을 수 있음\n    let tup: (i32, f64, bool) = (500, 6.4, true);\n    println!(\"전체: {:?}\", tup);\n    println!(\"인덱스 접근: {}, {}, {}\", tup.0, tup.1, tup.2);\n\n    // 튜플 디스트럭처링\n    let (x, y, z) = tup;\n    println!(\"디스트럭처링: x={}, y={}, z={}\", x, y, z);\n\n    // 배열: 같은 타입, 고정 크기, 스택 할당\n    let arr = [1, 2, 3, 4, 5];\n    let zeros = [0; 5];          // [0, 0, 0, 0, 0]\n    let typed: [i32; 3] = [10, 20, 30];\n    println!(\"arr={:?}, zeros={:?}, typed={:?}\", arr, zeros, typed);\n    println!(\"arr[0]={}, len={}\", arr[0], arr.len());\n\n    // 슬라이스: 배열의 일부를 참조\n    let slice = &arr[1..4];      // [2, 3, 4]\n    let slice_from = &arr[2..];  // [3, 4, 5]\n    let slice_to = &arr[..3];    // [1, 2, 3]\n    let slice_full = &arr[..];   // 전체\n    println!(\"slice={:?}\", slice);\n    println!(\"from={:?}, to={:?}, full={:?}\", slice_from, slice_to, slice_full);\n\n    // 중첩 디스트럭처링\n    let ((a, b), [c, d, ..]) = ((1, 2), [3, 4, 5, 6]);\n    println!(\"중첩: a={}, b={}, c={}, d={}\", a, b, c, d);\n\n    // 유닛 타입 (빈 튜플)\n    let unit: () = ();\n    println!(\"unit = {:?}\", unit);\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["scalar-types", "collections-vec", "slice-type"],
+      "tips": "배열은 고정 크기로 스택에 할당되고, Vec은 가변 크기로 힙에 할당된다. 슬라이스(&[T])는 배열이나 Vec의 일부를 빌려온 참조다."
+    },
+    {
+      "id": "strings",
+      "name": "Strings (문자열)",
+      "description": "String과 &str의 차이, 생성, 슬라이싱, 포맷, UTF-8 처리",
+      "keywords": ["String", "&str", "문자열", "UTF-8", "format", "슬라이싱"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "fn main() {\n    // &str: 문자열 슬라이스 (불변 참조, 보통 리터럴)\n    let s_literal: &str = \"hello, world\";\n    println!(\"리터럴: {}\", s_literal);\n\n    // String: 힙 할당, 가변, 소유권 있음\n    let s1 = String::from(\"hello\");\n    let s2 = \"world\".to_string();\n    let s3 = String::new();           // 빈 문자열\n    let s4 = \"repeat \".repeat(3);     // \"repeat repeat repeat \"\n    println!(\"s1={}, s2={}, s3='{}', s4={}\", s1, s2, s3, s4);\n\n    // format! 매크로\n    let formatted = format!(\"{} {}!\", s1, s2);\n    println!(\"format: {}\", formatted);\n\n    // 문자열 슬라이싱 (바이트 경계 주의!)\n    let greeting = \"Hello, 세계!\";\n    let hello = &greeting[0..5];      // \"Hello\" (ASCII는 1바이트)\n    println!(\"slice: {}\", hello);\n    // let bad = &greeting[7..9]; // 패닉! 한글은 3바이트\n\n    // 주요 메서드\n    let text = String::from(\"  Rust Programming  \");\n    println!(\"len: {}\", text.len());           // 바이트 수\n    println!(\"trim: '{}'\", text.trim());\n    println!(\"contains: {}\", text.contains(\"Rust\"));\n    println!(\"replace: {}\", text.replace(\"Rust\", \"Safe\"));\n    println!(\"to_upper: {}\", text.to_uppercase());\n    println!(\"starts_with: {}\", text.trim().starts_with(\"Rust\"));\n    println!(\"split: {:?}\", text.trim().split_whitespace().collect::<Vec<&str>>());\n\n    // UTF-8: chars()로 유니코드 문자 순회\n    let korean = \"안녕하세요\";\n    println!(\"bytes: {}, chars: {}\", korean.len(), korean.chars().count());\n    for c in korean.chars() {\n        print!(\"{} \", c);\n    }\n    println!();\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["collections-string", "slice-type"],
+      "tips": "String은 소유권이 있는 힙 문자열, &str은 빌려온 문자열 슬라이스. Rust 문자열은 UTF-8 인코딩이므로 인덱스 접근 시 바이트 경계를 주의해야 한다."
+    },
+    {
+      "id": "functions",
+      "name": "Functions (함수)",
+      "description": "함수 정의, 매개변수, 반환값, 표현식과 문장의 차이, 클로저 기초",
+      "keywords": ["fn", "함수", "매개변수", "반환값", "표현식", "문장", "클로저"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "// 기본 함수\nfn greet(name: &str) {\n    println!(\"안녕하세요, {}!\", name);\n}\n\n// 반환값이 있는 함수\nfn add(a: i32, b: i32) -> i32 {\n    a + b  // 세미콜론 없으면 표현식 = 반환값\n}\n\n// 여러 값 반환 (튜플)\nfn swap(a: i32, b: i32) -> (i32, i32) {\n    (b, a)\n}\n\n// 표현식 vs 문장\nfn expression_demo() -> i32 {\n    let y = {\n        let x = 3;\n        x + 1  // 블록의 마지막 표현식이 값\n    };\n    y  // 함수의 마지막 표현식이 반환값\n}\n\n// 조기 반환\nfn find_first_positive(numbers: &[i32]) -> Option<i32> {\n    for &n in numbers {\n        if n > 0 {\n            return Some(n);  // 명시적 return\n        }\n    }\n    None  // 암묵적 반환\n}\n\nfn main() {\n    greet(\"Rustacean\");\n    println!(\"3 + 4 = {}\", add(3, 4));\n\n    let (x, y) = swap(1, 2);\n    println!(\"swap(1,2) = ({}, {})\", x, y);\n\n    println!(\"expression = {}\", expression_demo());\n\n    let nums = [-3, -1, 0, 5, 2];\n    println!(\"first positive = {:?}\", find_first_positive(&nums));\n\n    // 클로저 기초\n    let double = |x: i32| x * 2;\n    let add_closure = |a, b| a + b;\n    println!(\"double(5) = {}\", double(5));\n    println!(\"add(3,4) = {}\", add_closure(3, 4));\n\n    // 클로저가 환경 캡처\n    let offset = 10;\n    let add_offset = |x| x + offset;\n    println!(\"add_offset(5) = {}\", add_offset(5));\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["closures", "control-flow"],
+      "tips": "Rust에서 마지막 표현식(세미콜론 없음)이 반환값이다. return은 조기 반환에만 쓰는 게 관용적. 함수 매개변수는 반드시 타입을 명시해야 한다."
+    },
+    {
+      "id": "control-flow",
+      "name": "Control Flow (제어 흐름)",
+      "description": "if/else, loop, while, for, match, if let, while let 등 제어 흐름 구조",
+      "keywords": ["if", "else", "loop", "while", "for", "match", "if let", "while let"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "fn main() {\n    // if/else (표현식으로 사용 가능)\n    let number = 7;\n    let description = if number % 2 == 0 { \"짝수\" } else { \"홀수\" };\n    println!(\"{} is {}\", number, description);\n\n    // 다중 조건\n    let temp = 25;\n    if temp > 30 {\n        println!(\"더워요\");\n    } else if temp > 20 {\n        println!(\"쾌적해요\");\n    } else {\n        println!(\"추워요\");\n    }\n\n    // loop (무한 루프, break로 값 반환 가능)\n    let mut counter = 0;\n    let result = loop {\n        counter += 1;\n        if counter == 10 {\n            break counter * 2;  // 20 반환\n        }\n    };\n    println!(\"loop result = {}\", result);\n\n    // 라벨 루프\n    let mut count = 0;\n    'outer: loop {\n        let mut remaining = 10;\n        loop {\n            if remaining == 8 {\n                break;          // 내부 루프만 탈출\n            }\n            if count == 2 {\n                break 'outer;   // 외부 루프 탈출\n            }\n            remaining -= 1;\n        }\n        count += 1;\n    }\n    println!(\"count = {}\", count);\n\n    // while\n    let mut n = 3;\n    while n > 0 {\n        print!(\"{} \", n);\n        n -= 1;\n    }\n    println!(\"발사!\");\n\n    // for (가장 일반적)\n    for i in 1..=5 {\n        print!(\"{} \", i);\n    }\n    println!();\n\n    let fruits = [\"사과\", \"바나나\", \"체리\"];\n    for (i, fruit) in fruits.iter().enumerate() {\n        println!(\"{}번: {}\", i, fruit);\n    }\n\n    // match\n    let coin = 2;\n    let value = match coin {\n        1 => \"일원\",\n        5 => \"오원\",\n        _ => \"기타\",\n    };\n    println!(\"coin: {}\", value);\n\n    // if let (단일 패턴 매칭)\n    let some_value: Option<i32> = Some(42);\n    if let Some(v) = some_value {\n        println!(\"값 있음: {}\", v);\n    }\n\n    // while let\n    let mut stack = vec![1, 2, 3];\n    while let Some(top) = stack.pop() {\n        print!(\"{} \", top);\n    }\n    println!();\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["pattern-matching", "enums"],
+      "tips": "Rust의 if, loop, match는 모두 표현식이라 값을 반환한다. for 루프는 이터레이터 기반이며, 인덱스 접근보다 iter()를 쓰는 것이 관용적이다."
+    },
+    {
+      "id": "pattern-matching",
+      "name": "Pattern Matching (패턴 매칭 심화)",
+      "description": "match 심화, 패턴 문법, 가드, @ 바인딩, 이름 무시 패턴",
+      "keywords": ["match", "패턴", "가드", "바인딩", "와일드카드", "디스트럭처링"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "#[derive(Debug)]\nenum Shape {\n    Circle(f64),\n    Rectangle(f64, f64),\n    Triangle { base: f64, height: f64 },\n}\n\nfn area(shape: &Shape) -> f64 {\n    match shape {\n        Shape::Circle(r) => std::f64::consts::PI * r * r,\n        Shape::Rectangle(w, h) => w * h,\n        Shape::Triangle { base, height } => base * height / 2.0,\n    }\n}\n\nfn main() {\n    // 기본 패턴 매칭\n    let shapes = vec![\n        Shape::Circle(5.0),\n        Shape::Rectangle(4.0, 6.0),\n        Shape::Triangle { base: 3.0, height: 8.0 },\n    ];\n    for s in &shapes {\n        println!(\"{:?} -> area = {:.2}\", s, area(s));\n    }\n\n    // 다중 패턴 (|)\n    let x = 3;\n    match x {\n        1 | 2 => println!(\"하나 또는 둘\"),\n        3 | 4 => println!(\"셋 또는 넷\"),\n        _ => println!(\"기타\"),\n    }\n\n    // 범위 패턴\n    let grade = 85;\n    let result = match grade {\n        90..=100 => \"A\",\n        80..=89 => \"B\",\n        70..=79 => \"C\",\n        _ => \"F\",\n    };\n    println!(\"{}점 = {}\", grade, result);\n\n    // 매치 가드 (if 조건)\n    let num = Some(4);\n    match num {\n        Some(x) if x < 0 => println!(\"음수: {}\", x),\n        Some(x) if x == 0 => println!(\"영\"),\n        Some(x) => println!(\"양수: {}\", x),\n        None => println!(\"없음\"),\n    }\n\n    // @ 바인딩: 패턴 매칭하면서 값을 변수에 바인딩\n    let msg = match grade {\n        score @ 90..=100 => format!(\"우수! ({}점)\", score),\n        score @ 80..=89 => format!(\"양호 ({}점)\", score),\n        score => format!(\"노력 필요 ({}점)\", score),\n    };\n    println!(\"{}\", msg);\n\n    // 구조체 디스트럭처링\n    let point = (3, -5);\n    match point {\n        (0, 0) => println!(\"원점\"),\n        (x, 0) => println!(\"x축 위: x={}\", x),\n        (0, y) => println!(\"y축 위: y={}\", y),\n        (x, y) => println!(\"({}, {})\", x, y),\n    }\n\n    // 무시 패턴\n    let (_, second, ..) = (1, 2, 3, 4, 5);\n    println!(\"second = {}\", second);\n\n    let numbers = (1, 2, 3, 4, 5);\n    match numbers {\n        (first, .., last) => println!(\"first={}, last={}\", first, last),\n    }\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["enums", "control-flow", "structs"],
+      "tips": "match는 모든 케이스를 처리해야 한다 (exhaustive). _ 는 나머지를 모두 잡는 와일드카드. @ 바인딩은 패턴 테스트와 값 캡처를 동시에 할 때 유용하다."
+    },
+    {
+      "id": "enums",
+      "name": "Enums (열거형)",
+      "description": "enum 정의, 데이터를 포함하는 enum, Option<T>, Result<T,E>",
+      "keywords": ["enum", "Option", "Result", "열거형", "Some", "None", "Ok", "Err"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "// 기본 enum\n#[derive(Debug)]\nenum Direction {\n    North,\n    South,\n    East,\n    West,\n}\n\n// 데이터를 포함하는 enum\n#[derive(Debug)]\nenum Message {\n    Quit,\n    Echo(String),\n    Move { x: i32, y: i32 },\n    Color(u8, u8, u8),\n}\n\nimpl Message {\n    fn process(&self) {\n        match self {\n            Message::Quit => println!(\"종료 메시지\"),\n            Message::Echo(text) => println!(\"에코: {}\", text),\n            Message::Move { x, y } => println!(\"이동: ({}, {})\", x, y),\n            Message::Color(r, g, b) => println!(\"색상: ({}, {}, {})\", r, g, b),\n        }\n    }\n}\n\n// 나눗셈 함수: Result 활용\nfn divide(a: f64, b: f64) -> Result<f64, String> {\n    if b == 0.0 {\n        Err(String::from(\"0으로 나눌 수 없습니다\"))\n    } else {\n        Ok(a / b)\n    }\n}\n\nfn main() {\n    // 기본 enum 사용\n    let dir = Direction::North;\n    println!(\"방향: {:?}\", dir);\n\n    // 데이터 포함 enum\n    let messages = vec![\n        Message::Echo(String::from(\"안녕!\")),\n        Message::Move { x: 10, y: 20 },\n        Message::Color(255, 128, 0),\n        Message::Quit,\n    ];\n    for msg in &messages {\n        msg.process();\n    }\n\n    // Option<T>: 값이 있을 수도 없을 수도\n    let some_number: Option<i32> = Some(42);\n    let no_number: Option<i32> = None;\n    println!(\"some: {:?}, none: {:?}\", some_number, no_number);\n\n    // Option 메서드\n    println!(\"unwrap_or: {}\", no_number.unwrap_or(0));\n    println!(\"is_some: {}, is_none: {}\", some_number.is_some(), no_number.is_none());\n    println!(\"map: {:?}\", some_number.map(|x| x * 2));\n\n    // and_then (flatmap)\n    let result = some_number\n        .and_then(|x| if x > 0 { Some(x as f64) } else { None })\n        .map(|x| x.sqrt());\n    println!(\"and_then + map: {:?}\", result);\n\n    // Result<T, E>\n    match divide(10.0, 3.0) {\n        Ok(val) => println!(\"10 / 3 = {:.4}\", val),\n        Err(e) => println!(\"에러: {}\", e),\n    }\n    match divide(10.0, 0.0) {\n        Ok(val) => println!(\"결과: {}\", val),\n        Err(e) => println!(\"에러: {}\", e),\n    }\n\n    // unwrap_or_else\n    let safe = divide(10.0, 0.0).unwrap_or_else(|_| 0.0);\n    println!(\"safe divide: {}\", safe);\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["pattern-matching", "structs", "control-flow"],
+      "tips": "Option과 Result는 Rust에서 null과 예외를 대체한다. unwrap()은 패닉 가능성이 있으므로, match나 unwrap_or, ? 연산자를 쓰는 것이 안전하다."
+    },
+    {
+      "id": "structs",
+      "name": "Structs (구조체)",
+      "description": "struct 정의, 메서드(impl), 연관 함수, 튜플 구조체",
+      "keywords": ["struct", "impl", "메서드", "연관 함수", "self", "튜플 구조체"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "// 기본 구조체\n#[derive(Debug)]\nstruct Rectangle {\n    width: f64,\n    height: f64,\n}\n\n// impl 블록으로 메서드 정의\nimpl Rectangle {\n    // 연관 함수 (생성자 패턴, self 없음)\n    fn new(width: f64, height: f64) -> Self {\n        Rectangle { width, height }  // 필드 축약 문법\n    }\n\n    fn square(size: f64) -> Self {\n        Rectangle { width: size, height: size }\n    }\n\n    // 메서드 (&self = 불변 참조)\n    fn area(&self) -> f64 {\n        self.width * self.height\n    }\n\n    fn perimeter(&self) -> f64 {\n        2.0 * (self.width + self.height)\n    }\n\n    fn is_square(&self) -> bool {\n        (self.width - self.height).abs() < f64::EPSILON\n    }\n\n    // &mut self = 가변 참조\n    fn scale(&mut self, factor: f64) {\n        self.width *= factor;\n        self.height *= factor;\n    }\n\n    // self = 소유권 가져감\n    fn into_square(self) -> Rectangle {\n        let side = self.width.max(self.height);\n        Rectangle::square(side)\n    }\n}\n\n// 튜플 구조체\n#[derive(Debug)]\nstruct Color(u8, u8, u8);\n\n#[derive(Debug)]\nstruct Point3D(f64, f64, f64);\n\n// 유닛 구조체\nstruct Marker;\n\nfn main() {\n    // 생성\n    let mut rect = Rectangle::new(10.0, 5.0);\n    println!(\"{:?}\", rect);\n    println!(\"면적: {}, 둘레: {}\", rect.area(), rect.perimeter());\n    println!(\"정사각형? {}\", rect.is_square());\n\n    // 가변 메서드\n    rect.scale(2.0);\n    println!(\"2배 확대: {:?}, 면적: {}\", rect, rect.area());\n\n    // 소유권 이동 메서드\n    let sq = rect.into_square();\n    println!(\"정사각형으로: {:?}\", sq);\n    // println!(\"{:?}\", rect);  // 컴파일 에러! rect 소유권 이동됨\n\n    // 구조체 업데이트 문법\n    let rect1 = Rectangle::new(30.0, 50.0);\n    let rect2 = Rectangle { width: 40.0, ..rect1 };\n    println!(\"rect2: {:?}\", rect2);\n\n    // 튜플 구조체\n    let red = Color(255, 0, 0);\n    let origin = Point3D(0.0, 0.0, 0.0);\n    println!(\"color: {:?}, point: {:?}\", red, origin);\n    println!(\"R={}, G={}, B={}\", red.0, red.1, red.2);\n\n    // 유닛 구조체\n    let _m = Marker;\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["enums", "pattern-matching", "ownership-basics"],
+      "tips": "&self는 불변 빌림, &mut self는 가변 빌림, self는 소유권 이동. 연관 함수(Self를 반환하는)는 생성자 패턴으로 자주 쓰인다. new()는 관례적 생성자 이름."
+    },
+    {
+      "id": "collections-vec",
+      "name": "Collections - Vec (벡터)",
+      "description": "Vec<T> 생성, 수정, 인덱싱, 이터레이터, 슬라이스 변환",
+      "keywords": ["Vec", "벡터", "push", "pop", "이터레이터", "슬라이스", "컬렉션"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "fn main() {\n    // 생성\n    let mut v1: Vec<i32> = Vec::new();\n    let v2 = vec![1, 2, 3, 4, 5];\n    let v3 = vec![0; 5];  // [0, 0, 0, 0, 0]\n    println!(\"v2={:?}, v3={:?}\", v2, v3);\n\n    // push / pop\n    v1.push(10);\n    v1.push(20);\n    v1.push(30);\n    println!(\"v1={:?}\", v1);\n    let popped = v1.pop();  // Some(30)\n    println!(\"popped={:?}, v1={:?}\", popped, v1);\n\n    // 인덱싱 (패닉 가능) vs get (안전)\n    let third = v2[2];\n    let safe = v2.get(100);  // None\n    println!(\"v2[2]={}, v2.get(100)={:?}\", third, safe);\n\n    // 수정\n    let mut nums = vec![3, 1, 4, 1, 5, 9];\n    nums.sort();\n    println!(\"sorted: {:?}\", nums);\n    nums.dedup();\n    println!(\"dedup: {:?}\", nums);\n    nums.retain(|&x| x > 3);\n    println!(\"retain(>3): {:?}\", nums);\n\n    // 이터레이터 순회\n    let names = vec![\"Alice\", \"Bob\", \"Charlie\"];\n    for (i, name) in names.iter().enumerate() {\n        println!(\"  {}. {}\", i + 1, name);\n    }\n\n    // 가변 이터레이터\n    let mut scores = vec![80, 90, 70];\n    for score in scores.iter_mut() {\n        *score += 5;  // 모두 +5\n    }\n    println!(\"curved: {:?}\", scores);\n\n    // 슬라이스로 변환\n    let slice: &[i32] = &scores[1..];\n    println!(\"slice: {:?}\", slice);\n\n    // 유용한 메서드들\n    let data = vec![10, 20, 30, 40, 50];\n    println!(\"len={}, is_empty={}\", data.len(), data.is_empty());\n    println!(\"contains(30)={}\", data.contains(&30));\n    println!(\"first={:?}, last={:?}\", data.first(), data.last());\n\n    // Vec을 이용한 스택 패턴\n    let mut stack = Vec::new();\n    stack.push(\"a\");\n    stack.push(\"b\");\n    stack.push(\"c\");\n    while let Some(top) = stack.pop() {\n        print!(\"{} \", top);\n    }\n    println!();\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["collections-hashmap", "iterators", "slice-type"],
+      "tips": "Vec<T>은 연속 메모리에 저장되어 캐시 친화적. 인덱스 접근은 범위 초과 시 패닉하므로 get()이 안전하다. iter()는 빌림, into_iter()는 소유권 이동."
+    },
+    {
+      "id": "collections-hashmap",
+      "name": "Collections - HashMap (해시맵)",
+      "description": "HashMap 생성, entry API, or_insert, 카운팅 패턴",
+      "keywords": ["HashMap", "해시맵", "entry", "or_insert", "카운팅", "키-값"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "use std::collections::HashMap;\n\nfn main() {\n    // 생성\n    let mut scores: HashMap<String, i32> = HashMap::new();\n    scores.insert(String::from(\"Alice\"), 95);\n    scores.insert(String::from(\"Bob\"), 87);\n    scores.insert(String::from(\"Charlie\"), 92);\n    println!(\"{:?}\", scores);\n\n    // 접근\n    let alice_score = scores.get(\"Alice\");  // Option<&i32>\n    println!(\"Alice: {:?}\", alice_score);\n    println!(\"Alice: {}\", scores[\"Alice\"]);  // 패닉 가능\n\n    // 존재 확인\n    println!(\"contains Bob: {}\", scores.contains_key(\"Bob\"));\n\n    // 덮어쓰기\n    scores.insert(String::from(\"Alice\"), 100);\n    println!(\"Alice updated: {}\", scores[\"Alice\"]);\n\n    // entry API: 없을 때만 삽입\n    scores.entry(String::from(\"Dave\")).or_insert(88);\n    scores.entry(String::from(\"Alice\")).or_insert(50); // 이미 있으므로 무시\n    println!(\"Dave: {}, Alice: {}\", scores[\"Dave\"], scores[\"Alice\"]);\n\n    // 카운팅 패턴 (빈도 세기)\n    let text = \"hello world hello rust hello world\";\n    let mut word_count: HashMap<&str, i32> = HashMap::new();\n    for word in text.split_whitespace() {\n        let count = word_count.entry(word).or_insert(0);\n        *count += 1;\n    }\n    println!(\"단어 빈도: {:?}\", word_count);\n\n    // 순회\n    for (name, score) in &scores {\n        println!(\"  {} -> {}\", name, score);\n    }\n\n    // from 이터레이터로 생성\n    let teams = vec![\"Red\", \"Blue\", \"Red\", \"Green\", \"Blue\", \"Red\"];\n    let mut team_count: HashMap<&str, i32> = HashMap::new();\n    for team in &teams {\n        *team_count.entry(team).or_insert(0) += 1;\n    }\n    println!(\"팀 카운트: {:?}\", team_count);\n\n    // 삭제\n    scores.remove(\"Bob\");\n    println!(\"Bob 삭제 후: {:?}\", scores);\n\n    // len, is_empty\n    println!(\"len={}, is_empty={}\", scores.len(), scores.is_empty());\n\n    // or_insert_with (지연 계산)\n    let mut cache: HashMap<&str, String> = HashMap::new();\n    let key = \"expensive\";\n    cache.entry(key).or_insert_with(|| {\n        println!(\"  (비싼 계산 실행)\");\n        String::from(\"computed_value\")\n    });\n    println!(\"cache: {:?}\", cache);\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["collections-vec", "collections-string", "iterators"],
+      "tips": "entry API는 '없으면 삽입, 있으면 참조 반환' 패턴을 한 번의 해시 조회로 처리한다. 카운팅 패턴은 or_insert(0)과 += 1 조합으로 간결하게 구현 가능."
+    },
+    {
+      "id": "collections-string",
+      "name": "Collections - String (문자열 심화)",
+      "description": "String 심화 조작: push_str, + 연산자, chars(), bytes() 등",
+      "keywords": ["String", "push_str", "chars", "bytes", "연결", "문자열 조작"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "fn main() {\n    // String 구축\n    let mut s = String::from(\"Hello\");\n    s.push(' ');           // char 하나 추가\n    s.push_str(\"World\");   // &str 추가\n    println!(\"{}\", s);\n\n    // + 연산자 (소유권 주의: 왼쪽은 소유권 이동)\n    let s1 = String::from(\"Hello\");\n    let s2 = String::from(\" World\");\n    let s3 = s1 + &s2;  // s1은 이동됨, s2는 빌림\n    // println!(\"{}\", s1);  // 에러! s1 이동됨\n    println!(\"+ 결과: {}\", s3);\n    println!(\"s2 여전히 유효: {}\", s2);\n\n    // format! (소유권 이동 없음)\n    let a = String::from(\"tic\");\n    let b = String::from(\"tac\");\n    let c = String::from(\"toe\");\n    let combined = format!(\"{}-{}-{}\", a, b, c);\n    println!(\"{}\", combined);\n    println!(\"모두 유효: {} {} {}\", a, b, c);  // 소유권 유지\n\n    // chars(): 유니코드 문자 이터레이터\n    let korean = \"안녕하세요 Rust!\";\n    println!(\"chars 수: {}\", korean.chars().count());\n    for (i, ch) in korean.chars().enumerate() {\n        if i < 5 {\n            print!(\"'{}' \", ch);\n        }\n    }\n    println!(\"...\");\n\n    // bytes(): 바이트 이터레이터\n    let ascii = \"Hello\";\n    let byte_vec: Vec<u8> = ascii.bytes().collect();\n    println!(\"bytes: {:?}\", byte_vec);  // [72, 101, 108, 108, 111]\n\n    // 다양한 메서드\n    let text = \"  Rust Programming Language  \";\n    println!(\"trim: '{}'\", text.trim());\n    println!(\"to_lowercase: {}\", text.to_lowercase());\n    println!(\"to_uppercase: {}\", text.to_uppercase());\n    println!(\"replace: {}\", text.replace(\"Rust\", \"Safe\"));\n    println!(\"contains: {}\", text.contains(\"Prog\"));\n    println!(\"starts_with: {}\", text.trim().starts_with(\"Rust\"));\n\n    // split & join\n    let csv = \"apple,banana,cherry\";\n    let fruits: Vec<&str> = csv.split(',').collect();\n    println!(\"split: {:?}\", fruits);\n    let joined = fruits.join(\" | \");\n    println!(\"join: {}\", joined);\n\n    // 문자열 반복, 숫자 변환\n    let repeated = \"ha\".repeat(3);\n    println!(\"repeat: {}\", repeated);\n\n    let num_str = \"42\";\n    let num: i32 = num_str.parse().unwrap();\n    println!(\"parse: {} + 1 = {}\", num, num + 1);\n\n    // 용량 관련\n    let mut buf = String::with_capacity(100);\n    buf.push_str(\"preallocated\");\n    println!(\"len={}, capacity={}\", buf.len(), buf.capacity());\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["strings", "collections-vec", "iterators"],
+      "tips": "+ 연산자는 왼쪽 String의 소유권을 가져가므로, 여러 문자열 합칠 때는 format!이 깔끔하다. String은 UTF-8 바이트 벡터라 인덱싱이 안 되고 chars()로 순회한다."
+    },
+    {
+      "id": "iterators",
+      "name": "Iterators (이터레이터)",
+      "description": "Iterator 트레이트, map, filter, fold, collect, enumerate, zip 활용",
+      "keywords": ["Iterator", "map", "filter", "fold", "collect", "enumerate", "zip", "이터레이터"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "fn main() {\n    let numbers = vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10];\n\n    // map: 변환\n    let doubled: Vec<i32> = numbers.iter().map(|&x| x * 2).collect();\n    println!(\"doubled: {:?}\", doubled);\n\n    // filter: 조건 필터링\n    let evens: Vec<&i32> = numbers.iter().filter(|&&x| x % 2 == 0).collect();\n    println!(\"evens: {:?}\", evens);\n\n    // map + filter 체이닝\n    let result: Vec<i32> = numbers.iter()\n        .filter(|&&x| x % 2 != 0)     // 홀수만\n        .map(|&x| x * x)               // 제곱\n        .collect();\n    println!(\"홀수 제곱: {:?}\", result);\n\n    // fold: 누적 (reduce)\n    let sum = numbers.iter().fold(0, |acc, &x| acc + x);\n    let product = numbers.iter().fold(1, |acc, &x| acc * x);\n    println!(\"sum={}, product={}\", sum, product);\n\n    // sum, min, max, count\n    let total: i32 = numbers.iter().sum();\n    let minimum = numbers.iter().min();\n    let maximum = numbers.iter().max();\n    println!(\"total={}, min={:?}, max={:?}\", total, minimum, maximum);\n\n    // enumerate: 인덱스 포함\n    let fruits = vec![\"apple\", \"banana\", \"cherry\"];\n    for (i, fruit) in fruits.iter().enumerate() {\n        println!(\"  {}. {}\", i + 1, fruit);\n    }\n\n    // zip: 두 이터레이터 결합\n    let names = vec![\"Alice\", \"Bob\", \"Charlie\"];\n    let scores = vec![95, 87, 92];\n    let pairs: Vec<(&&str, &i32)> = names.iter().zip(scores.iter()).collect();\n    println!(\"pairs: {:?}\", pairs);\n\n    // any, all\n    let has_negative = numbers.iter().any(|&x| x < 0);\n    let all_positive = numbers.iter().all(|&x| x > 0);\n    println!(\"has_negative={}, all_positive={}\", has_negative, all_positive);\n\n    // find, position\n    let first_even = numbers.iter().find(|&&x| x % 2 == 0);\n    let pos = numbers.iter().position(|&x| x == 5);\n    println!(\"first_even={:?}, position_of_5={:?}\", first_even, pos);\n\n    // take, skip\n    let first_three: Vec<&i32> = numbers.iter().take(3).collect();\n    let skip_five: Vec<&i32> = numbers.iter().skip(5).collect();\n    println!(\"take(3)={:?}, skip(5)={:?}\", first_three, skip_five);\n\n    // flat_map\n    let words = vec![\"hello world\", \"foo bar\"];\n    let chars: Vec<&str> = words.iter().flat_map(|s| s.split_whitespace()).collect();\n    println!(\"flat_map: {:?}\", chars);\n\n    // chain: 이터레이터 연결\n    let a = vec![1, 2, 3];\n    let b = vec![4, 5, 6];\n    let chained: Vec<&i32> = a.iter().chain(b.iter()).collect();\n    println!(\"chain: {:?}\", chained);\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["closures", "collections-vec", "collections-hashmap"],
+      "tips": "이터레이터는 지연(lazy) 평가되어 collect() 등 소비자를 호출할 때 실행된다. 체이닝으로 선언적 데이터 처리가 가능하며, 컴파일러가 루프만큼 효율적으로 최적화한다."
+    },
+    {
+      "id": "closures",
+      "name": "Closures (클로저)",
+      "description": "클로저 문법, Fn/FnMut/FnOnce 트레이트, move, 캡처 방식",
+      "keywords": ["클로저", "Fn", "FnMut", "FnOnce", "move", "캡처", "익명 함수"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "fn apply<F: Fn(i32) -> i32>(f: F, val: i32) -> i32 {\n    f(val)\n}\n\nfn apply_mut<F: FnMut()>(mut f: F, times: usize) {\n    for _ in 0..times {\n        f();\n    }\n}\n\nfn apply_once<F: FnOnce() -> String>(f: F) -> String {\n    f()\n}\n\nfn make_adder(x: i32) -> impl Fn(i32) -> i32 {\n    move |y| x + y\n}\n\nfn main() {\n    // 기본 클로저 문법\n    let add = |a: i32, b: i32| -> i32 { a + b };\n    let double = |x| x * 2;  // 타입 추론\n    let identity = |x: i32| x;\n    println!(\"add={}, double={}, id={}\", add(3, 4), double(5), identity(10));\n\n    // Fn: 불변으로 캡처 (여러 번 호출 가능)\n    let factor = 3;\n    let multiply = |x| x * factor;\n    println!(\"Fn: {}, {}\", multiply(4), multiply(5));\n    println!(\"apply: {}\", apply(multiply, 10));\n\n    // FnMut: 가변으로 캡처\n    let mut count = 0;\n    let mut increment = || {\n        count += 1;\n        println!(\"  count = {}\", count);\n    };\n    increment();\n    increment();\n    increment();\n\n    // FnMut를 함수에 전달\n    let mut total = 0;\n    apply_mut(|| { total += 10; }, 3);\n    println!(\"total = {}\", total);\n\n    // FnOnce: 캡처한 값을 소비 (한 번만 호출)\n    let name = String::from(\"Rust\");\n    let greeting = || {\n        let s = name;  // name의 소유권을 가져감\n        format!(\"Hello, {}!\", s)\n    };\n    println!(\"FnOnce: {}\", apply_once(greeting));\n    // greeting();  // 에러! 이미 소비됨\n\n    // move: 강제 소유권 이동\n    let data = vec![1, 2, 3];\n    let owns_data = move || {\n        println!(\"moved data: {:?}\", data);\n    };\n    owns_data();\n    // println!(\"{:?}\", data);  // 에러! data는 클로저로 이동됨\n\n    // 클로저를 반환하는 함수\n    let add5 = make_adder(5);\n    let add10 = make_adder(10);\n    println!(\"add5(3)={}, add10(3)={}\", add5(3), add10(3));\n\n    // 이터레이터에서 클로저 활용\n    let numbers = vec![1, 2, 3, 4, 5];\n    let threshold = 3;\n    let filtered: Vec<&i32> = numbers.iter()\n        .filter(|&&x| x > threshold)\n        .collect();\n    println!(\">{}: {:?}\", threshold, filtered);\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["functions", "iterators"],
+      "tips": "Fn은 불변 캡처, FnMut은 가변 캡처, FnOnce는 소유권 캡처. 컴파일러가 캡처 방식을 자동 결정한다. move는 소유권 강제 이동(스레드 전달 시 필수)."
+    },
+    {
+      "id": "modules",
+      "name": "Modules (모듈)",
+      "description": "mod, pub, use, 파일 구조, 가시성 규칙, re-export",
+      "keywords": ["mod", "pub", "use", "모듈", "가시성", "크레이트", "re-export"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "// 인라인 모듈 정의\nmod math {\n    // pub: 외부에서 접근 가능\n    pub fn add(a: i32, b: i32) -> i32 {\n        a + b\n    }\n\n    pub fn multiply(a: i32, b: i32) -> i32 {\n        a * b\n    }\n\n    // 비공개 함수 (모듈 내부에서만)\n    fn secret() -> &'static str {\n        \"비밀\"\n    }\n\n    // 하위 모듈에서는 부모의 비공개 항목에 접근 가능\n    pub mod advanced {\n        pub fn power(base: i32, exp: u32) -> i32 {\n            (0..exp).fold(1, |acc, _| acc * base)\n        }\n\n        // super로 부모 모듈 접근\n        pub fn add_and_multiply(a: i32, b: i32) -> i32 {\n            let sum = super::add(a, b);\n            super::multiply(sum, 2)\n        }\n\n        pub fn reveal() -> &'static str {\n            super::secret()  // 부모의 비공개 함수 접근 가능\n        }\n    }\n}\n\n// 구조체 가시성\nmod shapes {\n    #[derive(Debug)]\n    pub struct Circle {\n        pub radius: f64,    // 필드도 개별 pub 필요\n        center_x: f64,      // 비공개 필드\n        center_y: f64,\n    }\n\n    impl Circle {\n        pub fn new(radius: f64, x: f64, y: f64) -> Self {\n            Circle { radius, center_x: x, center_y: y }\n        }\n\n        pub fn area(&self) -> f64 {\n            std::f64::consts::PI * self.radius * self.radius\n        }\n\n        pub fn center(&self) -> (f64, f64) {\n            (self.center_x, self.center_y)\n        }\n    }\n\n    // pub enum의 모든 변형은 자동으로 pub\n    #[derive(Debug)]\n    pub enum Color {\n        Red,\n        Green,\n        Blue,\n        Custom(u8, u8, u8),\n    }\n}\n\n// re-export\nmod prelude {\n    pub use super::math::add;\n    pub use super::math::advanced::power;\n    pub use super::shapes::Color;\n}\n\nfn main() {\n    // 전체 경로 사용\n    println!(\"add: {}\", math::add(3, 4));\n    println!(\"multiply: {}\", math::multiply(3, 4));\n    println!(\"power: {}\", math::advanced::power(2, 10));\n    println!(\"add_and_multiply: {}\", math::advanced::add_and_multiply(3, 4));\n    println!(\"reveal: {}\", math::advanced::reveal());\n\n    // use로 가져오기\n    use math::advanced::power;\n    println!(\"use power: {}\", power(3, 4));\n\n    // 구조체\n    let c = shapes::Circle::new(5.0, 0.0, 0.0);\n    println!(\"circle: {:?}\", c);\n    println!(\"radius={}, area={:.2}, center={:?}\", c.radius, c.area(), c.center());\n    // println!(\"{}\", c.center_x);  // 에러! 비공개 필드\n\n    // enum\n    let color = shapes::Color::Custom(128, 64, 255);\n    println!(\"color: {:?}\", color);\n\n    // re-export 사용\n    use prelude::*;\n    println!(\"re-export add: {}\", add(10, 20));\n    println!(\"re-export power: {}\", power(2, 8));\n    let red = Color::Red;\n    println!(\"re-export color: {:?}\", red);\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["cargo-basics", "attributes"],
+      "tips": "기본은 비공개(private). pub으로 공개. 구조체 필드는 개별 pub 필요하지만, enum 변형은 enum이 pub이면 자동 공개. use와 re-export(pub use)로 API를 정리한다."
+    },
+    {
+      "id": "cargo-basics",
+      "name": "Cargo Basics (Cargo 기초)",
+      "description": "Cargo.toml, 의존성 관리, features, 워크스페이스 개념",
+      "keywords": ["Cargo", "Cargo.toml", "의존성", "features", "워크스페이스", "빌드"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "// Cargo는 Rust의 빌드 시스템 겸 패키지 매니저\n// 이 코드는 Cargo 개념을 설명하는 데모입니다.\n\n// --- Cargo.toml 예시 ---\n// [package]\n// name = \"my-project\"\n// version = \"0.1.0\"\n// edition = \"2021\"\n// authors = [\"Your Name <you@example.com>\"]\n// description = \"A sample project\"\n//\n// [dependencies]\n// serde = \"1.0\"                      # 최신 1.x\n// serde_json = { version = \"1.0\" }    # 동일한 표기\n// tokio = { version = \"1\", features = [\"full\"] }  # features 지정\n// my_lib = { path = \"../my_lib\" }     # 로컬 경로\n// my_git = { git = \"https://...\" }    # Git 저장소\n//\n// [dev-dependencies]                  # 테스트/벤치마크용\n// criterion = \"0.5\"\n//\n// [features]\n// default = [\"json\"]\n// json = [\"serde\", \"serde_json\"]\n// full = [\"json\", \"tokio\"]\n//\n// --- 워크스페이스 (Cargo.toml) ---\n// [workspace]\n// members = [\"core\", \"api\", \"cli\"]\n\nfn main() {\n    // Cargo 주요 명령어 데모\n    let commands = vec![\n        (\"cargo new my_project\", \"새 프로젝트 생성 (바이너리)\"),\n        (\"cargo new my_lib --lib\", \"새 라이브러리 프로젝트 생성\"),\n        (\"cargo build\", \"디버그 빌드\"),\n        (\"cargo build --release\", \"릴리즈 빌드 (최적화)\"),\n        (\"cargo run\", \"빌드 후 실행\"),\n        (\"cargo test\", \"테스트 실행\"),\n        (\"cargo check\", \"컴파일 확인 (바이너리 생성 안 함, 빠름)\"),\n        (\"cargo clippy\", \"린트 검사\"),\n        (\"cargo fmt\", \"코드 포맷팅\"),\n        (\"cargo doc --open\", \"문서 생성 후 브라우저로 열기\"),\n        (\"cargo add serde\", \"의존성 추가\"),\n        (\"cargo update\", \"의존성 업데이트\"),\n    ];\n\n    println!(\"=== Cargo 주요 명령어 ===\");\n    for (cmd, desc) in &commands {\n        println!(\"  {:<35} # {}\", cmd, desc);\n    }\n\n    // 프로젝트 구조\n    println!(\"\\n=== 프로젝트 구조 ===\");\n    let structure = vec![\n        \"my_project/\",\n        \"├── Cargo.toml          # 프로젝트 설정\",\n        \"├── Cargo.lock          # 의존성 잠금 파일\",\n        \"├── src/\",\n        \"│   ├── main.rs         # 바이너리 진입점\",\n        \"│   ├── lib.rs          # 라이브러리 루트\",\n        \"│   └── bin/            # 추가 바이너리\",\n        \"├── tests/              # 통합 테스트\",\n        \"├── benches/            # 벤치마크\",\n        \"└── examples/           # 예제 코드\",\n    ];\n    for line in &structure {\n        println!(\"  {}\", line);\n    }\n\n    // Features 예시\n    println!(\"\\n=== Features ===\");\n    println!(\"  cargo build --features \\\"json\\\"     # 특정 feature 활성화\");\n    println!(\"  cargo build --all-features          # 모든 feature 활성화\");\n    println!(\"  cargo build --no-default-features   # 기본 feature 비활성화\");\n\n    // Edition\n    println!(\"\\n=== Rust Edition ===\");\n    println!(\"  2015: 초기 안정 에디션\");\n    println!(\"  2018: async/await, 모듈 시스템 개선\");\n    println!(\"  2021: 현재 권장, 클로저 캡처 개선\");\n    println!(\"  2024: 최신 에디션\");\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["modules", "attributes"],
+      "tips": "cargo check는 바이너리를 만들지 않아 빠르게 컴파일 확인 가능. cargo clippy는 관용적 Rust 코드를 위한 린트. Cargo.lock은 바이너리 프로젝트에서 커밋하고, 라이브러리에서는 gitignore."
+    },
+    {
+      "id": "macros-basics",
+      "name": "Macros Basics (매크로 기초)",
+      "description": "println!, vec!, macro_rules! 기초, 반복 패턴",
+      "keywords": ["매크로", "macro_rules", "println", "vec", "반복 패턴", "메타프로그래밍"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "// 기본 매크로 정의\nmacro_rules! say_hello {\n    () => {\n        println!(\"Hello!\");\n    };\n    ($name:expr) => {\n        println!(\"Hello, {}!\", $name);\n    };\n}\n\n// 반복 패턴 매크로\nmacro_rules! my_vec {\n    // vec![1, 2, 3] 패턴\n    ( $( $x:expr ),* ) => {\n        {\n            let mut v = Vec::new();\n            $( v.push($x); )*\n            v\n        }\n    };\n}\n\n// 여러 패턴 매크로\nmacro_rules! calc {\n    (add $a:expr, $b:expr) => { $a + $b };\n    (mul $a:expr, $b:expr) => { $a * $b };\n    (neg $a:expr) => { -$a };\n}\n\n// HashMap 생성 매크로\nmacro_rules! hashmap {\n    ( $( $key:expr => $value:expr ),* $(,)? ) => {\n        {\n            let mut map = std::collections::HashMap::new();\n            $( map.insert($key, $value); )*\n            map\n        }\n    };\n}\n\n// 디버그 출력 매크로\nmacro_rules! debug_print {\n    ($val:expr) => {\n        println!(\"{} = {:?} (at line {})\", stringify!($val), $val, line!());\n    };\n}\n\nfn main() {\n    // 기본 매크로 호출\n    say_hello!();\n    say_hello!(\"Rustacean\");\n\n    // 내장 매크로\n    println!(\"formatted: {} + {} = {}\", 1, 2, 1 + 2);\n    eprintln!(\"에러 출력\");\n    let v = vec![1, 2, 3, 4, 5];\n    println!(\"vec!: {:?}\", v);\n\n    // dbg! 매크로 (디버그용)\n    let x = 5;\n    let y = dbg!(x * 2) + 1;  // stderr에 [src/main.rs:line] x * 2 = 10\n    println!(\"y = {}\", y);\n\n    // 커스텀 vec 매크로\n    let my_v = my_vec![10, 20, 30];\n    println!(\"my_vec: {:?}\", my_v);\n\n    // 계산 매크로\n    println!(\"calc add: {}\", calc!(add 3, 4));\n    println!(\"calc mul: {}\", calc!(mul 3, 4));\n    println!(\"calc neg: {}\", calc!(neg 5));\n\n    // HashMap 매크로\n    let scores = hashmap! {\n        \"Alice\" => 95,\n        \"Bob\" => 87,\n        \"Charlie\" => 92,\n    };\n    println!(\"scores: {:?}\", scores);\n\n    // 디버그 매크로\n    let name = \"Rust\";\n    debug_print!(name);\n    debug_print!(1 + 2 + 3);\n    debug_print!(v.len());\n\n    // format!, concat!, stringify!\n    let s = format!(\"x={}, y={}\", 10, 20);\n    println!(\"{}\", s);\n    println!(\"{}\", concat!(\"Hello\", \" \", \"World\"));\n    println!(\"stringify: {}\", stringify!(1 + 2 * 3));\n\n    // todo!, unimplemented!, unreachable!\n    // todo!(\"아직 구현 안 됨\");  // 패닉\n    // unimplemented!();\n    let val = 1;\n    match val {\n        1 => println!(\"one\"),\n        _ => unreachable!(\"1만 가능\"),\n    }\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["attributes", "collections-vec"],
+      "tips": "macro_rules!은 선언적 매크로. $x:expr은 표현식 캡처, $($x:expr),*은 반복. 매크로는 코드 생성이라 컴파일 타임에 전개된다. 절차적 매크로(proc macro)는 더 강력하지만 별도 크레이트 필요."
+    },
+    {
+      "id": "attributes",
+      "name": "Attributes (속성)",
+      "description": "#[derive], #[cfg], #[test], #[allow], 조건부 컴파일 등 속성 시스템",
+      "keywords": ["derive", "cfg", "test", "allow", "속성", "조건부 컴파일", "어노테이션"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "// derive 속성: 트레이트 자동 구현\n#[derive(Debug, Clone, PartialEq)]\nstruct Point {\n    x: f64,\n    y: f64,\n}\n\n#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\nenum Status {\n    Active,\n    Inactive,\n    Pending,\n}\n\n// 조건부 컴파일\n#[cfg(target_os = \"linux\")]\nfn platform_info() -> &'static str {\n    \"Linux\"\n}\n\n#[cfg(target_os = \"macos\")]\nfn platform_info() -> &'static str {\n    \"macOS\"\n}\n\n#[cfg(target_os = \"windows\")]\nfn platform_info() -> &'static str {\n    \"Windows\"\n}\n\n#[cfg(not(any(target_os = \"linux\", target_os = \"macos\", target_os = \"windows\")))]\nfn platform_info() -> &'static str {\n    \"Unknown\"\n}\n\n// #[allow]로 경고 억제\n#[allow(dead_code)]\nfn unused_function() {\n    println!(\"이 함수는 사용되지 않지만 경고 없음\");\n}\n\n#[allow(unused_variables)]\nfn demo_allow() {\n    let x = 42;  // 사용하지 않아도 경고 없음\n}\n\n// 인라인 힌트\n#[inline]\nfn fast_add(a: i32, b: i32) -> i32 {\n    a + b\n}\n\n// must_use: 반환값 무시 시 경고\n#[must_use = \"이 결과를 사용해야 합니다\"]\nfn important_result() -> Result<i32, String> {\n    Ok(42)\n}\n\n// deprecated: 사용 중단 표시\n#[deprecated(since = \"2.0.0\", note = \"use new_function() instead\")]\nfn old_function() -> i32 {\n    0\n}\n\nfn new_function() -> i32 {\n    42\n}\n\nfn main() {\n    // derive 활용\n    let p1 = Point { x: 1.0, y: 2.0 };\n    let p2 = p1.clone();\n    println!(\"p1: {:?}\", p1);\n    println!(\"p1 == p2: {}\", p1 == p2);\n\n    let status = Status::Active;\n    println!(\"status: {:?}\", status);\n\n    // 조건부 컴파일\n    println!(\"Platform: {}\", platform_info());\n\n    // cfg! 매크로 (런타임 조건 검사가 아닌 컴파일 타임)\n    if cfg!(debug_assertions) {\n        println!(\"디버그 모드로 빌드됨\");\n    } else {\n        println!(\"릴리즈 모드로 빌드됨\");\n    }\n\n    // 환경 변수 확인\n    println!(\"Cargo version: {}\", env!(\"CARGO_PKG_VERSION\", \"unknown\"));\n\n    // must_use\n    let _result = important_result();\n\n    // deprecated (경고 발생하지만 컴파일 가능)\n    #[allow(deprecated)]\n    let _ = old_function();\n    let _ = new_function();\n\n    println!(\"inline add: {}\", fast_add(3, 4));\n\n    // 테스트 예시 (cargo test로 실행)\n    // #[test]\n    // fn test_add() {\n    //     assert_eq!(fast_add(2, 3), 5);\n    //     assert_ne!(fast_add(2, 3), 6);\n    //     assert!(fast_add(2, 3) > 0);\n    // }\n\n    println!(\"속성(attribute) 시스템은 Rust의 메타프로그래밍 핵심 도구입니다.\");\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["macros-basics", "modules"],
+      "tips": "#[derive]는 가장 자주 쓰는 속성. Debug, Clone, PartialEq는 거의 항상 넣는다. #[cfg]로 플랫폼별 코드를 작성하고, #[test]로 유닛 테스트를 정의한다."
+    },
+    {
+      "id": "type-alias",
+      "name": "Type Alias (타입 별칭)",
+      "description": "type 별칭, 뉴타입 패턴, PhantomData 활용",
+      "keywords": ["type", "별칭", "뉴타입", "PhantomData", "타입 안전"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "use std::marker::PhantomData;\n\n// 타입 별칭: 긴 타입에 짧은 이름\ntype Meters = f64;\ntype Seconds = f64;\ntype Velocity = f64;\ntype Result<T> = std::result::Result<T, String>;\ntype Callback = Box<dyn Fn(i32) -> i32>;\n\nfn calculate_velocity(distance: Meters, time: Seconds) -> Velocity {\n    distance / time\n}\n\nfn parse_number(s: &str) -> Result<i32> {\n    s.parse::<i32>().map_err(|e| e.to_string())\n}\n\n// 뉴타입 패턴: 타입 안전성 확보\n#[derive(Debug, Clone, Copy)]\nstruct Km(f64);\n\n#[derive(Debug, Clone, Copy)]\nstruct Miles(f64);\n\nimpl Km {\n    fn to_miles(self) -> Miles {\n        Miles(self.0 * 0.621371)\n    }\n}\n\nimpl Miles {\n    fn to_km(self) -> Km {\n        Km(self.0 * 1.60934)\n    }\n}\n\nimpl std::fmt::Display for Km {\n    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {\n        write!(f, \"{:.2} km\", self.0)\n    }\n}\n\nimpl std::fmt::Display for Miles {\n    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {\n        write!(f, \"{:.2} miles\", self.0)\n    }\n}\n\n// PhantomData: 사용하지 않는 타입 파라미터 표시\n#[derive(Debug)]\nstruct Authenticated;\n#[derive(Debug)]\nstruct Guest;\n\n#[derive(Debug)]\nstruct User<State> {\n    name: String,\n    _state: PhantomData<State>,\n}\n\nimpl User<Guest> {\n    fn new(name: &str) -> User<Guest> {\n        User {\n            name: name.to_string(),\n            _state: PhantomData,\n        }\n    }\n\n    fn login(self, _password: &str) -> User<Authenticated> {\n        println!(\"{}님이 로그인했습니다.\", self.name);\n        User {\n            name: self.name,\n            _state: PhantomData,\n        }\n    }\n}\n\nimpl User<Authenticated> {\n    fn view_dashboard(&self) {\n        println!(\"{}님의 대시보드입니다.\", self.name);\n    }\n\n    fn logout(self) -> User<Guest> {\n        println!(\"{}님이 로그아웃했습니다.\", self.name);\n        User {\n            name: self.name,\n            _state: PhantomData,\n        }\n    }\n}\n\nfn main() {\n    // 타입 별칭 사용\n    let distance: Meters = 100.0;\n    let time: Seconds = 9.58;\n    let vel: Velocity = calculate_velocity(distance, time);\n    println!(\"{}m / {}s = {:.2} m/s\", distance, time, vel);\n\n    // 별칭은 원래 타입과 동일 (안전하지 않음)\n    // Meters와 Seconds는 둘 다 f64이므로 실수로 바꿔 써도 컴파일됨\n\n    // Result 별칭\n    println!(\"parse: {:?}\", parse_number(\"42\"));\n    println!(\"parse: {:?}\", parse_number(\"abc\"));\n\n    // 뉴타입: 타입 안전성 확보\n    let seoul_to_busan = Km(325.0);\n    let in_miles = seoul_to_busan.to_miles();\n    println!(\"서울-부산: {} = {}\", seoul_to_busan, in_miles);\n    println!(\"역변환: {}\", in_miles.to_km());\n    // add_distances(seoul_to_busan, in_miles);  // 컴파일 에러! 다른 타입\n\n    // Callback 타입 별칭\n    let callbacks: Vec<Callback> = vec![\n        Box::new(|x| x + 1),\n        Box::new(|x| x * 2),\n        Box::new(|x| x * x),\n    ];\n    let input = 5;\n    for (i, cb) in callbacks.iter().enumerate() {\n        println!(\"callback[{}]({}) = {}\", i, input, cb(input));\n    }\n\n    // PhantomData: 타입 상태 패턴\n    let guest = User::<Guest>::new(\"Alice\");\n    // guest.view_dashboard();  // 컴파일 에러! Guest는 대시보드 접근 불가\n    let authed = guest.login(\"password123\");\n    authed.view_dashboard();\n    let _guest_again = authed.logout();\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["structs", "const-static"],
+      "tips": "타입 별칭은 가독성만 높이고 타입 안전은 없다. 뉴타입 패턴은 튜플 구조체로 감싸서 진짜 다른 타입을 만든다. PhantomData는 컴파일 타임에 상태를 추적하는 제로 사이즈 타입."
+    },
+    {
+      "id": "const-static",
+      "name": "Const & Static (상수와 정적 변수)",
+      "description": "const vs static, const fn, 컴파일 타임 계산",
+      "keywords": ["const", "static", "const fn", "컴파일 타임", "상수", "정적"],
+      "component": {
+        "html": "",
+        "css": "",
+        "rust": "// const: 컴파일 타임 상수 (인라인됨)\nconst MAX_SIZE: usize = 1024;\nconst PI: f64 = 3.14159265358979323846;\nconst APP_NAME: &str = \"Rust Demo\";\nconst FIBONACCI_10: u64 = fib(10);\n\n// static: 고정 메모리 주소, 프로그램 전체 수명\nstatic COUNTER_NAME: &str = \"global_counter\";\nstatic mut UNSAFE_COUNTER: i32 = 0;  // 가변 static은 unsafe 필요\n\n// const fn: 컴파일 타임에 호출 가능한 함수\nconst fn square(x: i32) -> i32 {\n    x * x\n}\n\nconst fn factorial(n: u64) -> u64 {\n    if n <= 1 {\n        1\n    } else {\n        n * factorial(n - 1)\n    }\n}\n\nconst fn fib(n: u64) -> u64 {\n    if n <= 1 {\n        return n;\n    }\n    let mut a: u64 = 0;\n    let mut b: u64 = 1;\n    let mut i: u64 = 2;\n    while i <= n {\n        let temp = a + b;\n        a = b;\n        b = temp;\n        i += 1;\n    }\n    b\n}\n\n// const 블록에서 복잡한 계산\nconst SQUARES: [i32; 5] = {\n    let mut arr = [0; 5];\n    let mut i = 0;\n    while i < 5 {\n        arr[i] = ((i + 1) * (i + 1)) as i32;\n        i += 1;\n    }\n    arr\n};\n\nconst FACT_10: u64 = factorial(10);\n\nfn main() {\n    // const 사용\n    println!(\"MAX_SIZE = {}\", MAX_SIZE);\n    println!(\"PI = {}\", PI);\n    println!(\"APP_NAME = {}\", APP_NAME);\n    println!(\"FIBONACCI_10 = {}\", FIBONACCI_10);\n\n    // const fn 사용 (컴파일 타임)\n    const RESULT: i32 = square(12);\n    println!(\"square(12) = {} (컴파일 타임 계산)\", RESULT);\n    println!(\"factorial(10) = {} (컴파일 타임)\", FACT_10);\n    println!(\"SQUARES = {:?} (컴파일 타임)\", SQUARES);\n\n    // const fn은 런타임에도 호출 가능\n    let runtime_val = 7;\n    println!(\"square({}) = {} (런타임)\", runtime_val, square(runtime_val));\n\n    // static 사용\n    println!(\"counter name: {}\", COUNTER_NAME);\n\n    // static의 주소는 고정\n    let addr1 = COUNTER_NAME as *const str;\n    let addr2 = COUNTER_NAME as *const str;\n    println!(\"같은 주소: {}\", std::ptr::eq(addr1, addr2));\n\n    // 가변 static (unsafe 필요 - 데이터 레이스 위험)\n    unsafe {\n        UNSAFE_COUNTER += 1;\n        UNSAFE_COUNTER += 1;\n        println!(\"unsafe counter: {}\", UNSAFE_COUNTER);\n    }\n\n    // const vs static 비교\n    println!(\"\\n=== const vs static ===\");\n    println!(\"const: 컴파일 타임 상수, 사용 시마다 인라인\");\n    println!(\"static: 고정 메모리 주소, 'static 수명\");\n    println!(\"const fn: 컴파일 타임에 실행 가능한 함수\");\n    println!(\"const: 주소 없음 (인라인)\");\n    println!(\"static: 주소 있음 (& 가능)\");\n\n    // 배열 크기에 const 사용\n    const SIZE: usize = 5;\n    let arr = [0i32; SIZE];\n    println!(\"const로 크기 지정: {:?}\", arr);\n\n    // 컴파일 타임 검증\n    const _: () = assert!(MAX_SIZE > 0, \"MAX_SIZE must be positive\");\n    const _: () = assert!(PI > 3.0);\n    println!(\"컴파일 타임 assert 통과!\");\n}",
+        "editableProperties": ["rust"]
+      },
+      "relatedProperties": ["variables-mutability", "type-alias", "attributes"],
+      "tips": "const는 인라인되어 주소가 없고, static은 고정 주소를 가진다. const fn은 컴파일 타임과 런타임 모두 사용 가능. static mut은 unsafe 없이 접근 불가 - 대신 Mutex나 Atomic 사용 권장."
+    }
+  ]
+}

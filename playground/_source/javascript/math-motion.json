@@ -1,0 +1,593 @@
+{
+  "category": "math-motion",
+  "categoryName": "수학 & 모션 공식",
+  "description": "프론트엔드 애니메이션과 인터랙션에 필수적인 수학 공식과 모션 패턴",
+  "properties": [
+    {
+      "id": "lerp",
+      "name": "Linear Interpolation (lerp)",
+      "description": "두 값 사이를 t(0~1) 비율로 보간. 부드러운 전환의 기본 공식",
+      "formula": "lerp(a, b, t) = a + (b - a) * t",
+      "keywords": [
+        "보간",
+        "러프",
+        "부드러운",
+        "따라가기",
+        "이징",
+        "스무딩",
+        "lerp",
+        "interpolation"
+      ],
+      "component": {
+        "html": "<div class=\"container\" id=\"lerpContainer\">\n  <div id=\"follower\" class=\"follower\"></div>\n  <div id=\"target\" class=\"target\"></div>\n</div>\n<p class=\"info\">마우스를 움직여보세요. 파란 점이 빨간 목표를 lerp으로 따라갑니다.</p>\n<div class=\"controls\">\n  <label>t (속도): <input type=\"range\" id=\"lerpT\" min=\"0.01\" max=\"0.5\" step=\"0.01\" value=\"0.08\"><span id=\"lerpTVal\">0.08</span></label>\n</div>",
+        "css": ".container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; cursor: crosshair; }\n.follower { position: absolute; width: 24px; height: 24px; background: #3b82f6; border-radius: 50%; pointer-events: none; box-shadow: 0 0 20px rgba(59,130,246,0.5); transform: translate(-50%, -50%); }\n.target { position: absolute; width: 12px; height: 12px; background: #ef4444; border-radius: 50%; pointer-events: none; opacity: 0.6; transform: translate(-50%, -50%); }\n.info { color: #94a3b8; font-size: 13px; margin-top: 8px; text-align: center; }\n.controls { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: #cbd5e1; }\n.controls label { display: flex; align-items: center; gap: 8px; }\n.controls input[type=range] { width: 120px; }",
+        "js": "const container = document.getElementById('lerpContainer');\nconst follower = document.getElementById('follower');\nconst target = document.getElementById('target');\nconst tSlider = document.getElementById('lerpT');\nconst tVal = document.getElementById('lerpTVal');\nlet mouseX = 150, mouseY = 150;\nlet currentX = 150, currentY = 150;\n\nfunction lerp(a, b, t) {\n  return a + (b - a) * t;\n}\n\ntSlider.addEventListener('input', () => tVal.textContent = tSlider.value);\n\ncontainer.addEventListener('mousemove', (e) => {\n  const rect = container.getBoundingClientRect();\n  mouseX = e.clientX - rect.left;\n  mouseY = e.clientY - rect.top;\n});\n\nfunction animate() {\n  const t = parseFloat(tSlider.value);\n  currentX = lerp(currentX, mouseX, t);\n  currentY = lerp(currentY, mouseY, t);\n  follower.style.left = currentX + 'px';\n  follower.style.top = currentY + 'px';\n  target.style.left = mouseX + 'px';\n  target.style.top = mouseY + 'px';\n  requestAnimationFrame(animate);\n}\nanimate();",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "spring-physics",
+        "smooth-cursor-following",
+        "easing-functions"
+      ],
+      "tips": "t 값이 클수록 빠르게 따라감 (0.01=느림, 0.5=빠름). 매 프레임 호출해야 부드러움. 프레임레이트 독립적으로 만들려면 deltaTime을 곱하거나 1 - (1-t)^dt 형태로 사용."
+    },
+    {
+      "id": "easing-functions",
+      "name": "Easing Functions",
+      "description": "t(0~1) 값을 변환하여 가속/감속 곡선을 생성. 자연스러운 모션의 핵심",
+      "formula": "easeInQuad(t) = t*t | easeOutCubic(t) = 1-(1-t)^3 | easeInOutElastic(t) = ...",
+      "keywords": [
+        "이징",
+        "가속",
+        "감속",
+        "커브",
+        "easing",
+        "ease-in",
+        "ease-out",
+        "cubic",
+        "elastic",
+        "bounce"
+      ],
+      "component": {
+        "html": "<div class=\"easing-demo\" id=\"easingDemo\">\n  <div class=\"easing-track\"><span class=\"label\">linear</span><div class=\"ball\" id=\"ball0\"></div></div>\n  <div class=\"easing-track\"><span class=\"label\">easeInQuad</span><div class=\"ball\" id=\"ball1\"></div></div>\n  <div class=\"easing-track\"><span class=\"label\">easeOutCubic</span><div class=\"ball\" id=\"ball2\"></div></div>\n  <div class=\"easing-track\"><span class=\"label\">easeInOutCubic</span><div class=\"ball\" id=\"ball3\"></div></div>\n  <div class=\"easing-track\"><span class=\"label\">easeOutElastic</span><div class=\"ball\" id=\"ball4\"></div></div>\n  <div class=\"easing-track\"><span class=\"label\">easeOutBounce</span><div class=\"ball\" id=\"ball5\"></div></div>\n</div>\n<button id=\"easingBtn\" class=\"btn\">재생</button>",
+        "css": ".easing-demo { background: #0f172a; border-radius: 8px; padding: 16px; }\n.easing-track { position: relative; height: 36px; margin-bottom: 6px; background: #1e293b; border-radius: 4px; overflow: hidden; }\n.easing-track .label { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #64748b; z-index: 1; font-family: monospace; }\n.ball { position: absolute; left: 0; top: 50%; width: 20px; height: 20px; background: #3b82f6; border-radius: 50%; transform: translate(0, -50%); transition: none; }\n.btn { margin-top: 12px; padding: 8px 24px; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }",
+        "js": "const easings = {\n  linear: t => t,\n  easeInQuad: t => t * t,\n  easeOutCubic: t => 1 - Math.pow(1 - t, 3),\n  easeInOutCubic: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,\n  easeOutElastic: t => {\n    if (t === 0 || t === 1) return t;\n    return Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI) / 3) + 1;\n  },\n  easeOutBounce: t => {\n    const n1 = 7.5625, d1 = 2.75;\n    if (t < 1/d1) return n1*t*t;\n    if (t < 2/d1) return n1*(t-=1.5/d1)*t+0.75;\n    if (t < 2.5/d1) return n1*(t-=2.25/d1)*t+0.9375;\n    return n1*(t-=2.625/d1)*t+0.984375;\n  }\n};\n\nconst balls = [0,1,2,3,4,5].map(i => document.getElementById('ball'+i));\nconst names = Object.keys(easings);\nconst btn = document.getElementById('easingBtn');\nlet animId = null;\n\nfunction play() {\n  if (animId) cancelAnimationFrame(animId);\n  const duration = 1500;\n  const start = performance.now();\n  const trackWidth = balls[0].parentElement.offsetWidth - 20;\n  function tick(now) {\n    const raw = Math.min((now - start) / duration, 1);\n    balls.forEach((ball, i) => {\n      const eased = easings[names[i]](raw);\n      ball.style.left = eased * trackWidth + 'px';\n    });\n    if (raw < 1) animId = requestAnimationFrame(tick);\n  }\n  animId = requestAnimationFrame(tick);\n}\n\nbtn.addEventListener('click', play);\nplay();",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "lerp",
+        "bezier-curve"
+      ],
+      "tips": "CSS의 ease, ease-in-out도 내부적으로 cubic-bezier 이징을 사용. JS 애니메이션에서 easing을 적용하면 기계적인 느낌을 없앨 수 있다. easings.net에서 다양한 이징 공식을 참고."
+    },
+    {
+      "id": "math-motion--clamp",
+      "name": "Clamp",
+      "description": "값을 최소/최대 범위 내로 제한. 드래그 경계, 입력 값 제한 등에 필수",
+      "formula": "clamp(value, min, max) = Math.min(Math.max(value, min), max)",
+      "keywords": [
+        "클램프",
+        "범위제한",
+        "제한",
+        "경계",
+        "min",
+        "max",
+        "boundary"
+      ],
+      "component": {
+        "html": "<div class=\"clamp-container\" id=\"clampContainer\">\n  <div class=\"boundary\" id=\"boundary\">\n    <div class=\"draggable\" id=\"clampBox\">드래그</div>\n  </div>\n</div>\n<p class=\"info\">박스를 드래그하세요. clamp로 경계 안에 제한됩니다.</p>\n<div class=\"readout\" id=\"clampReadout\">x: 0, y: 0</div>",
+        "css": ".clamp-container { background: #0f172a; border-radius: 8px; padding: 20px; display: flex; justify-content: center; }\n.boundary { position: relative; width: 360px; height: 260px; border: 2px dashed #334155; border-radius: 8px; overflow: hidden; }\n.draggable { position: absolute; width: 60px; height: 60px; background: #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; cursor: grab; user-select: none; left: 50px; top: 50px; }\n.draggable:active { cursor: grabbing; }\n.readout { font-family: monospace; font-size: 13px; color: #94a3b8; margin-top: 8px; text-align: center; }",
+        "js": "const boundary = document.getElementById('boundary');\nconst box = document.getElementById('clampBox');\nconst readout = document.getElementById('clampReadout');\n\nfunction clamp(value, min, max) {\n  return Math.min(Math.max(value, min), max);\n}\n\nlet dragging = false, offsetX = 0, offsetY = 0;\n\nbox.addEventListener('mousedown', (e) => {\n  dragging = true;\n  offsetX = e.clientX - box.offsetLeft;\n  offsetY = e.clientY - box.offsetTop;\n});\n\nwindow.addEventListener('mousemove', (e) => {\n  if (!dragging) return;\n  const rect = boundary.getBoundingClientRect();\n  let x = e.clientX - rect.left - offsetX + box.offsetLeft;\n  let y = e.clientY - rect.top - offsetY + box.offsetTop;\n  const bw = boundary.clientWidth, bh = boundary.clientHeight;\n  const bxW = box.offsetWidth, bxH = box.offsetHeight;\n  x = clamp(e.clientX - rect.left - (bxW/2), 0, bw - bxW);\n  y = clamp(e.clientY - rect.top - (bxH/2), 0, bh - bxH);\n  box.style.left = x + 'px';\n  box.style.top = y + 'px';\n  readout.textContent = `x: ${Math.round(x)}, y: ${Math.round(y)} (clamped to 0~${bw-bxW}, 0~${bh-bxH})`;\n});\n\nwindow.addEventListener('mouseup', () => dragging = false);",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "map-remap-range",
+        "elastic-overscroll"
+      ],
+      "tips": "CSS에도 clamp(min, preferred, max) 함수가 있다. JS에서는 Math.min(Math.max(...))로 구현. 드래그, 스크롤, 줌 레벨 등 경계가 필요한 곳에 항상 사용."
+    },
+    {
+      "id": "map-remap-range",
+      "name": "Map / Remap Range",
+      "description": "하나의 범위에 있는 값을 다른 범위로 변환. 입력을 시각적 출력으로 매핑할 때 핵심",
+      "formula": "map(v, inMin, inMax, outMin, outMax) = outMin + (v - inMin) / (inMax - inMin) * (outMax - outMin)",
+      "keywords": [
+        "매핑",
+        "범위변환",
+        "리맵",
+        "map",
+        "remap",
+        "range",
+        "스케일"
+      ],
+      "component": {
+        "html": "<div class=\"map-container\" id=\"mapContainer\">\n  <div class=\"map-card\" id=\"mapCard\">CARD</div>\n</div>\n<p class=\"info\">마우스를 좌우로 움직이면 카드가 회전합니다 (X → rotation 매핑)</p>\n<div class=\"readout\" id=\"mapReadout\">mouseX: 0 → rotation: 0deg</div>",
+        "css": ".map-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; cursor: crosshair; display: flex; align-items: center; justify-content: center; perspective: 600px; }\n.map-card { width: 120px; height: 160px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; pointer-events: none; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }\n.readout { font-family: monospace; font-size: 13px; color: #94a3b8; margin-top: 8px; text-align: center; }",
+        "js": "const container = document.getElementById('mapContainer');\nconst card = document.getElementById('mapCard');\nconst readout = document.getElementById('mapReadout');\n\nfunction mapRange(value, inMin, inMax, outMin, outMax) {\n  return outMin + (value - inMin) / (inMax - inMin) * (outMax - outMin);\n}\n\ncontainer.addEventListener('mousemove', (e) => {\n  const rect = container.getBoundingClientRect();\n  const mx = e.clientX - rect.left;\n  const my = e.clientY - rect.top;\n  const rotY = mapRange(mx, 0, rect.width, -30, 30);\n  const rotX = mapRange(my, 0, rect.height, 15, -15);\n  const brightness = mapRange(my, 0, rect.height, 1.2, 0.8);\n  card.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg)`;\n  card.style.filter = `brightness(${brightness})`;\n  readout.textContent = `mouseX: ${Math.round(mx)} → rotateY: ${rotY.toFixed(1)}deg | mouseY: ${Math.round(my)} → rotateX: ${rotX.toFixed(1)}deg`;\n});",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "lerp",
+        "clamp",
+        "parallax-mouse"
+      ],
+      "tips": "map 결과를 clamp로 감싸면 범위 밖 입력도 안전하게 처리 가능. Processing/p5.js의 map() 함수와 동일한 개념."
+    },
+    {
+      "id": "distance-2d",
+      "name": "2D Distance (Euclidean)",
+      "description": "두 점 사이의 직선 거리를 계산. 근접 감지, 거리 기반 효과의 기본",
+      "formula": "dist = Math.hypot(x2-x1, y2-y1) = Math.sqrt(dx*dx + dy*dy)",
+      "keywords": [
+        "거리",
+        "유클리드",
+        "distance",
+        "hypot",
+        "sqrt",
+        "근접",
+        "proximity"
+      ],
+      "component": {
+        "html": "<div class=\"dist-container\" id=\"distContainer\">\n  <div class=\"dist-point\" id=\"distPoint\"></div>\n  <div class=\"dist-line\" id=\"distLine\"></div>\n  <div class=\"dist-label\" id=\"distLabel\">0px</div>\n  <div class=\"dist-circles\">\n    <div class=\"dist-item\" style=\"left:25%;top:30%\"></div>\n    <div class=\"dist-item\" style=\"left:60%;top:60%\"></div>\n    <div class=\"dist-item\" style=\"left:75%;top:25%\"></div>\n    <div class=\"dist-item\" style=\"left:40%;top:75%\"></div>\n    <div class=\"dist-item\" style=\"left:15%;top:65%\"></div>\n  </div>\n</div>\n<p class=\"info\">마우스를 움직이면 거리에 따라 요소 크기가 변합니다</p>",
+        "css": ".dist-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; cursor: crosshair; }\n.dist-point { position: absolute; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); z-index: 2; }\n.dist-line { position: absolute; height: 1px; background: rgba(239,68,68,0.3); transform-origin: 0 0; pointer-events: none; z-index: 1; display: none; }\n.dist-label { position: absolute; color: #ef4444; font-size: 12px; font-family: monospace; pointer-events: none; z-index: 2; }\n.dist-item { position: absolute; width: 40px; height: 40px; background: #3b82f6; border-radius: 50%; transform: translate(-50%, -50%); transition: transform 0.1s, background 0.1s; }",
+        "js": "const container = document.getElementById('distContainer');\nconst point = document.getElementById('distPoint');\nconst label = document.getElementById('distLabel');\nconst items = container.querySelectorAll('.dist-item');\nlet mx = 0, my = 0;\n\nfunction distance(x1, y1, x2, y2) {\n  return Math.hypot(x2 - x1, y2 - y1);\n}\n\ncontainer.addEventListener('mousemove', (e) => {\n  const rect = container.getBoundingClientRect();\n  mx = e.clientX - rect.left;\n  my = e.clientY - rect.top;\n  point.style.left = mx + 'px';\n  point.style.top = my + 'px';\n\n  items.forEach(item => {\n    const ix = item.offsetLeft + item.offsetWidth / 2;\n    const iy = item.offsetTop + item.offsetHeight / 2;\n    const dist = distance(mx, my, ix, iy);\n    const maxDist = 200;\n    const scale = Math.max(0.5, 1 + (1 - Math.min(dist / maxDist, 1)) * 1.5);\n    const hue = Math.min(dist / maxDist, 1) * 60 + 200;\n    item.style.transform = `translate(-50%, -50%) scale(${scale})`;\n    item.style.background = `hsl(${hue}, 70%, 55%)`;\n  });\n\n  const nearest = [...items].reduce((best, item) => {\n    const ix = item.offsetLeft + item.offsetWidth / 2;\n    const iy = item.offsetTop + item.offsetHeight / 2;\n    const d = distance(mx, my, ix, iy);\n    return d < best.d ? { d, x: ix, y: iy } : best;\n  }, { d: Infinity, x: 0, y: 0 });\n\n  label.style.left = (mx + nearest.x) / 2 + 'px';\n  label.style.top = (my + nearest.y) / 2 - 15 + 'px';\n  label.textContent = Math.round(nearest.d) + 'px';\n});",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "angle-atan2",
+        "normalize-vector",
+        "magnetic-effect"
+      ],
+      "tips": "Math.hypot(dx, dy)가 가장 간결. 성능이 중요하면 sqrt를 생략하고 제곱거리로 비교 가능 (dist*dist vs threshold*threshold)."
+    },
+    {
+      "id": "angle-atan2",
+      "name": "Angle Between Two Points (atan2)",
+      "description": "두 점 사이의 각도를 구함. 시선 추적, 방향 계산, 회전에 핵심",
+      "formula": "angle = Math.atan2(y2-y1, x2-x1)",
+      "keywords": [
+        "각도",
+        "아크탄젠트",
+        "atan2",
+        "angle",
+        "방향",
+        "회전",
+        "눈알"
+      ],
+      "component": {
+        "html": "<div class=\"eyes-container\" id=\"eyesContainer\">\n  <div class=\"eye-wrapper\">\n    <div class=\"eye\" id=\"eye1\"><div class=\"pupil\" id=\"pupil1\"></div></div>\n    <div class=\"eye\" id=\"eye2\"><div class=\"pupil\" id=\"pupil2\"></div></div>\n  </div>\n  <div class=\"arrow-demo\">\n    <div class=\"arrow-base\" id=\"arrowBase\">\n      <div class=\"arrow\" id=\"arrow\"></div>\n    </div>\n  </div>\n</div>\n<p class=\"info\">마우스를 움직이면 눈알과 화살표가 따라갑니다</p>\n<div class=\"readout\" id=\"angleReadout\">angle: 0rad (0deg)</div>",
+        "css": ".eyes-container { background: #0f172a; border-radius: 8px; padding: 40px; display: flex; align-items: center; justify-content: center; gap: 60px; min-height: 200px; cursor: crosshair; }\n.eye-wrapper { display: flex; gap: 30px; }\n.eye { width: 60px; height: 60px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }\n.pupil { width: 24px; height: 24px; background: #1e293b; border-radius: 50%; position: absolute; }\n.arrow-demo { display: flex; align-items: center; justify-content: center; }\n.arrow-base { width: 80px; height: 80px; border: 2px solid #334155; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }\n.arrow { width: 40px; height: 4px; background: #3b82f6; position: absolute; transform-origin: center center; border-radius: 2px; }\n.arrow::after { content: ''; position: absolute; right: -6px; top: -5px; width: 0; height: 0; border-left: 10px solid #3b82f6; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }",
+        "js": "const container = document.getElementById('eyesContainer');\nconst pupil1 = document.getElementById('pupil1');\nconst pupil2 = document.getElementById('pupil2');\nconst eye1 = document.getElementById('eye1');\nconst eye2 = document.getElementById('eye2');\nconst arrow = document.getElementById('arrow');\nconst arrowBase = document.getElementById('arrowBase');\nconst readout = document.getElementById('angleReadout');\n\nfunction movePupil(eye, pupil, mx, my) {\n  const rect = eye.getBoundingClientRect();\n  const cx = rect.left + rect.width / 2;\n  const cy = rect.top + rect.height / 2;\n  const angle = Math.atan2(my - cy, mx - cx);\n  const maxDist = 14;\n  const dist = Math.min(Math.hypot(mx - cx, my - cy) * 0.15, maxDist);\n  pupil.style.left = (rect.width/2 + Math.cos(angle) * dist - 12) + 'px';\n  pupil.style.top = (rect.height/2 + Math.sin(angle) * dist - 12) + 'px';\n  return angle;\n}\n\nwindow.addEventListener('mousemove', (e) => {\n  const angle = movePupil(eye1, pupil1, e.clientX, e.clientY);\n  movePupil(eye2, pupil2, e.clientX, e.clientY);\n  const aRect = arrowBase.getBoundingClientRect();\n  const acx = aRect.left + aRect.width / 2;\n  const acy = aRect.top + aRect.height / 2;\n  const arrowAngle = Math.atan2(e.clientY - acy, e.clientX - acx);\n  arrow.style.transform = `rotate(${arrowAngle}rad)`;\n  const deg = (arrowAngle * 180 / Math.PI).toFixed(1);\n  readout.textContent = `angle: ${arrowAngle.toFixed(3)}rad (${deg}deg)`;\n});",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "polar-to-cartesian",
+        "cartesian-to-polar",
+        "distance-2d"
+      ],
+      "tips": "atan2(y, x) 순서 주의! y가 먼저. 결과는 -PI~PI 라디안. 도(degree)로 변환: angle * 180 / Math.PI. CSS rotate()에 rad 단위로 직접 사용 가능."
+    },
+    {
+      "id": "polar-to-cartesian",
+      "name": "Polar to Cartesian",
+      "description": "극좌표(반지름, 각도)를 직교좌표(x, y)로 변환. 원형 배치, 궤도 모션의 기본",
+      "formula": "x = centerX + radius * cos(angle) | y = centerY + radius * sin(angle)",
+      "keywords": [
+        "극좌표",
+        "직교좌표",
+        "원형배치",
+        "polar",
+        "cartesian",
+        "cos",
+        "sin",
+        "원"
+      ],
+      "component": {
+        "html": "<div class=\"polar-container\" id=\"polarContainer\">\n  <div class=\"polar-center\"></div>\n</div>\n<p class=\"info\">아이템이 원형으로 배치됩니다</p>\n<div class=\"controls\">\n  <label>반지름: <input type=\"range\" id=\"polarR\" min=\"40\" max=\"130\" value=\"90\"><span id=\"polarRVal\">90</span></label>\n  <label>개수: <input type=\"range\" id=\"polarN\" min=\"3\" max=\"16\" value=\"8\"><span id=\"polarNVal\">8</span></label>\n  <label>회전: <input type=\"range\" id=\"polarRot\" min=\"0\" max=\"360\" value=\"0\"><span id=\"polarRotVal\">0</span>deg</label>\n</div>",
+        "css": ".polar-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; }\n.polar-center { position: absolute; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }\n.polar-item { position: absolute; width: 36px; height: 36px; background: #3b82f6; border-radius: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: bold; transition: all 0.3s ease; }",
+        "js": "const container = document.getElementById('polarContainer');\nconst rSlider = document.getElementById('polarR');\nconst nSlider = document.getElementById('polarN');\nconst rotSlider = document.getElementById('polarRot');\nconst rVal = document.getElementById('polarRVal');\nconst nVal = document.getElementById('polarNVal');\nconst rotVal = document.getElementById('polarRotVal');\nlet items = [];\n\nfunction polarToCartesian(cx, cy, r, angle) {\n  return {\n    x: cx + r * Math.cos(angle),\n    y: cy + r * Math.sin(angle)\n  };\n}\n\nfunction update() {\n  const r = parseFloat(rSlider.value);\n  const n = parseInt(nSlider.value);\n  const rot = parseFloat(rotSlider.value) * Math.PI / 180;\n  rVal.textContent = r;\n  nVal.textContent = n;\n  rotVal.textContent = rotSlider.value;\n\n  items.forEach(el => el.remove());\n  items = [];\n\n  const cx = container.offsetWidth / 2;\n  const cy = container.offsetHeight / 2;\n\n  for (let i = 0; i < n; i++) {\n    const angle = (i / n) * Math.PI * 2 + rot;\n    const pos = polarToCartesian(cx, cy, r, angle);\n    const el = document.createElement('div');\n    el.className = 'polar-item';\n    el.textContent = i + 1;\n    el.style.left = pos.x + 'px';\n    el.style.top = pos.y + 'px';\n    const hue = (i / n) * 360;\n    el.style.background = `hsl(${hue}, 65%, 55%)`;\n    container.appendChild(el);\n    items.push(el);\n  }\n}\n\nrSlider.addEventListener('input', update);\nnSlider.addEventListener('input', update);\nrotSlider.addEventListener('input', update);\nupdate();",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "cartesian-to-polar",
+        "circular-motion",
+        "angle-atan2"
+      ],
+      "tips": "각도를 0에서 2*PI로 균등 분할하면 원형 배치. offset 각도를 더하면 전체가 회전. radius를 시간에 따라 변화시키면 나선형 패턴."
+    },
+    {
+      "id": "cartesian-to-polar",
+      "name": "Cartesian to Polar",
+      "description": "직교좌표(x, y)를 극좌표(반지름, 각도)로 변환. 마우스 위치를 각도/거리로 해석",
+      "formula": "r = Math.hypot(x, y) | theta = Math.atan2(y, x)",
+      "keywords": [
+        "극좌표변환",
+        "직교에서극좌표",
+        "각도",
+        "거리",
+        "polar",
+        "atan2",
+        "hypot"
+      ],
+      "component": {
+        "html": "<div class=\"c2p-container\" id=\"c2pContainer\">\n  <div class=\"c2p-crosshair-h\"></div>\n  <div class=\"c2p-crosshair-v\"></div>\n  <div class=\"c2p-arc\" id=\"c2pArc\"></div>\n  <div class=\"c2p-line\" id=\"c2pLine\"></div>\n  <div class=\"c2p-dot\" id=\"c2pDot\"></div>\n</div>\n<div class=\"readout\" id=\"c2pReadout\">r: 0 | theta: 0deg</div>\n<p class=\"info\">마우스를 움직여 중심으로부터의 거리(r)와 각도(theta)를 확인</p>",
+        "css": ".c2p-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; cursor: crosshair; }\n.c2p-crosshair-h, .c2p-crosshair-v { position: absolute; background: #1e293b; }\n.c2p-crosshair-h { width: 100%; height: 1px; top: 50%; }\n.c2p-crosshair-v { width: 1px; height: 100%; left: 50%; }\n.c2p-dot { position: absolute; width: 10px; height: 10px; background: #3b82f6; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); z-index: 2; }\n.c2p-line { position: absolute; height: 2px; background: rgba(59,130,246,0.5); transform-origin: 0 50%; pointer-events: none; z-index: 1; }\n.c2p-arc { position: absolute; border: 2px solid rgba(245,158,11,0.5); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); }",
+        "js": "const container = document.getElementById('c2pContainer');\nconst dot = document.getElementById('c2pDot');\nconst line = document.getElementById('c2pLine');\nconst arc = document.getElementById('c2pArc');\nconst readout = document.getElementById('c2pReadout');\n\nfunction cartesianToPolar(x, y) {\n  return {\n    r: Math.hypot(x, y),\n    theta: Math.atan2(y, x)\n  };\n}\n\ncontainer.addEventListener('mousemove', (e) => {\n  const rect = container.getBoundingClientRect();\n  const cx = rect.width / 2;\n  const cy = rect.height / 2;\n  const mx = e.clientX - rect.left;\n  const my = e.clientY - rect.top;\n  const dx = mx - cx;\n  const dy = my - cy;\n  const { r, theta } = cartesianToPolar(dx, dy);\n  const deg = ((theta * 180 / Math.PI) + 360) % 360;\n\n  dot.style.left = mx + 'px';\n  dot.style.top = my + 'px';\n\n  line.style.left = cx + 'px';\n  line.style.top = cy + 'px';\n  line.style.width = r + 'px';\n  line.style.transform = `rotate(${theta}rad)`;\n\n  const arcSize = Math.min(r * 0.5, 40);\n  arc.style.left = cx + 'px';\n  arc.style.top = cy + 'px';\n  arc.style.width = arcSize * 2 + 'px';\n  arc.style.height = arcSize * 2 + 'px';\n\n  readout.textContent = `r: ${Math.round(r)}px | theta: ${deg.toFixed(1)}deg (${theta.toFixed(3)}rad) | x: ${Math.round(dx)}, y: ${Math.round(dy)}`;\n});",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "polar-to-cartesian",
+        "angle-atan2",
+        "distance-2d"
+      ],
+      "tips": "화면 좌표계는 y가 아래로 증가하므로 일반 수학 좌표계와 y축이 반대. atan2 결과는 -PI~PI이며, 0~2PI로 변환하려면 (angle + 2*PI) % (2*PI)."
+    },
+    {
+      "id": "normalize-vector",
+      "name": "Normalize Vector",
+      "description": "벡터의 방향은 유지하면서 크기를 1로 만듦. 일정한 속도의 방향 이동에 필수",
+      "formula": "len = Math.hypot(v.x, v.y); normalized = { x: v.x/len, y: v.y/len }",
+      "keywords": [
+        "정규화",
+        "단위벡터",
+        "normalize",
+        "unit vector",
+        "방향",
+        "속도"
+      ],
+      "component": {
+        "html": "<div class=\"norm-container\" id=\"normContainer\">\n  <div class=\"norm-mover\" id=\"normMover\"></div>\n  <div class=\"norm-target\" id=\"normTarget\">target</div>\n</div>\n<p class=\"info\">클릭하면 target을 이동합니다. 요소는 일정한 속도로 target을 향해 이동합니다.</p>\n<div class=\"readout\" id=\"normReadout\">direction: (0, 0) | speed: 2px/frame</div>",
+        "css": ".norm-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; cursor: crosshair; }\n.norm-mover { position: absolute; width: 20px; height: 20px; background: #3b82f6; border-radius: 50%; transform: translate(-50%, -50%); left: 50%; top: 50%; box-shadow: 0 0 15px rgba(59,130,246,0.5); }\n.norm-target { position: absolute; width: 16px; height: 16px; background: transparent; border: 2px solid #ef4444; border-radius: 50%; transform: translate(-50%, -50%); left: 75%; top: 25%; display: flex; align-items: center; justify-content: center; color: #ef4444; font-size: 9px; pointer-events: none; }",
+        "js": "const container = document.getElementById('normContainer');\nconst mover = document.getElementById('normMover');\nconst target = document.getElementById('normTarget');\nconst readout = document.getElementById('normReadout');\n\nlet posX = container.offsetWidth / 2;\nlet posY = container.offsetHeight / 2;\nlet targetX = container.offsetWidth * 0.75;\nlet targetY = container.offsetHeight * 0.25;\nconst speed = 2;\n\nfunction normalize(x, y) {\n  const len = Math.hypot(x, y);\n  if (len === 0) return { x: 0, y: 0 };\n  return { x: x / len, y: y / len };\n}\n\ncontainer.addEventListener('click', (e) => {\n  const rect = container.getBoundingClientRect();\n  targetX = e.clientX - rect.left;\n  targetY = e.clientY - rect.top;\n  target.style.left = targetX + 'px';\n  target.style.top = targetY + 'px';\n});\n\nlet trail = [];\nfunction animate() {\n  const dx = targetX - posX;\n  const dy = targetY - posY;\n  const dist = Math.hypot(dx, dy);\n\n  if (dist > speed) {\n    const dir = normalize(dx, dy);\n    posX += dir.x * speed;\n    posY += dir.y * speed;\n    readout.textContent = `direction: (${dir.x.toFixed(2)}, ${dir.y.toFixed(2)}) | distance: ${dist.toFixed(0)}px | speed: ${speed}px/frame`;\n  }\n\n  mover.style.left = posX + 'px';\n  mover.style.top = posY + 'px';\n  requestAnimationFrame(animate);\n}\nanimate();",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "distance-2d",
+        "dot-product",
+        "angle-atan2"
+      ],
+      "tips": "길이가 0인 벡터에 normalize를 적용하면 NaN이 되므로 반드시 길이 체크. speed를 곱하면 일정한 속도로 원하는 방향으로 이동."
+    },
+    {
+      "id": "dot-product",
+      "name": "Dot Product",
+      "description": "두 벡터의 내적. 방향 유사도, 조명 계산, 투영에 사용",
+      "formula": "dot(a, b) = a.x*b.x + a.y*b.y = |a|*|b|*cos(theta)",
+      "keywords": [
+        "내적",
+        "닷프로덕트",
+        "dot product",
+        "유사도",
+        "조명",
+        "shading",
+        "투영"
+      ],
+      "component": {
+        "html": "<div class=\"dot-container\" id=\"dotContainer\">\n  <div class=\"dot-surface\" id=\"dotSurface\">\n    <div class=\"dot-normal-arrow\" id=\"dotNormal\"></div>\n  </div>\n  <div class=\"dot-sun\" id=\"dotSun\">&#9728;</div>\n</div>\n<p class=\"info\">마우스를 움직여 빛의 방향을 변경하세요. 표면 밝기가 내적(dot product)으로 계산됩니다.</p>\n<div class=\"readout\" id=\"dotReadout\">dot: 0 | brightness: 50%</div>",
+        "css": ".dot-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; cursor: crosshair; display: flex; align-items: center; justify-content: center; }\n.dot-surface { width: 140px; height: 140px; border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative; transition: background 0.05s; }\n.dot-normal-arrow { position: absolute; width: 50px; height: 3px; background: #f59e0b; right: 50%; top: 50%; transform-origin: 100% 50%; transform: rotate(0deg); }\n.dot-normal-arrow::after { content: ''; position: absolute; left: -6px; top: -4px; border-right: 8px solid #f59e0b; border-top: 5.5px solid transparent; border-bottom: 5.5px solid transparent; }\n.dot-sun { position: absolute; font-size: 28px; pointer-events: none; filter: drop-shadow(0 0 10px rgba(251,191,36,0.6)); }",
+        "js": "const container = document.getElementById('dotContainer');\nconst surface = document.getElementById('dotSurface');\nconst normalArrow = document.getElementById('dotNormal');\nconst sun = document.getElementById('dotSun');\nconst readout = document.getElementById('dotReadout');\n\nconst surfaceNormal = { x: -1, y: 0 };\n\nfunction dot(a, b) {\n  return a.x * b.x + a.y * b.y;\n}\n\nfunction normalize(x, y) {\n  const len = Math.hypot(x, y);\n  return len === 0 ? { x: 0, y: 0 } : { x: x / len, y: y / len };\n}\n\ncontainer.addEventListener('mousemove', (e) => {\n  const rect = container.getBoundingClientRect();\n  const mx = e.clientX - rect.left;\n  const my = e.clientY - rect.top;\n  sun.style.left = mx - 14 + 'px';\n  sun.style.top = my - 14 + 'px';\n\n  const sRect = surface.getBoundingClientRect();\n  const scx = sRect.left + sRect.width / 2 - rect.left;\n  const scy = sRect.top + sRect.height / 2 - rect.top;\n\n  const lightDir = normalize(mx - scx, my - scy);\n  const angle = Math.atan2(surfaceNormal.y, surfaceNormal.x);\n  normalArrow.style.transform = `rotate(${angle}rad)`;\n\n  const d = dot(surfaceNormal, lightDir);\n  const brightness = Math.max(0, d);\n  const lightness = 15 + brightness * 50;\n  const saturation = 60 + brightness * 20;\n  surface.style.background = `hsl(220, ${saturation}%, ${lightness}%)`;\n  surface.style.boxShadow = `0 0 ${brightness * 40}px rgba(59,130,246,${brightness * 0.4})`;\n\n  readout.textContent = `dot: ${d.toFixed(3)} | brightness: ${(brightness * 100).toFixed(0)}% | lightDir: (${lightDir.x.toFixed(2)}, ${lightDir.y.toFixed(2)})`;\n});",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "normalize-vector",
+        "distance-2d",
+        "angle-atan2"
+      ],
+      "tips": "내적이 1이면 같은 방향, 0이면 직각, -1이면 반대 방향. 정규화된 벡터끼리의 내적은 cos(theta)와 같다. 조명, 반사, 시야 판정 등에 광범위하게 사용."
+    },
+    {
+      "id": "spring-physics",
+      "name": "Spring Physics",
+      "description": "스프링(용수철) 물리 시뮬레이션. 바운스, 탄성 효과의 기반",
+      "formula": "velocity += (target - current) * stiffness; velocity *= damping; current += velocity",
+      "keywords": [
+        "스프링",
+        "바운스",
+        "탄성",
+        "spring",
+        "bounce",
+        "elastic",
+        "물리",
+        "physics"
+      ],
+      "component": {
+        "html": "<div class=\"spring-container\" id=\"springContainer\">\n  <div class=\"spring-ball\" id=\"springBall\"></div>\n</div>\n<p class=\"info\">클릭하면 공이 스프링 물리로 이동합니다</p>\n<div class=\"controls\">\n  <label>stiffness: <input type=\"range\" id=\"springStiff\" min=\"0.01\" max=\"0.3\" step=\"0.01\" value=\"0.08\"><span id=\"springStiffVal\">0.08</span></label>\n  <label>damping: <input type=\"range\" id=\"springDamp\" min=\"0.7\" max=\"0.99\" step=\"0.01\" value=\"0.85\"><span id=\"springDampVal\">0.85</span></label>\n</div>",
+        "css": ".spring-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; cursor: crosshair; }\n.spring-ball { position: absolute; width: 30px; height: 30px; background: #3b82f6; border-radius: 50%; transform: translate(-50%, -50%); left: 50%; top: 50%; box-shadow: 0 0 25px rgba(59,130,246,0.4); transition: none; }",
+        "js": "const container = document.getElementById('springContainer');\nconst ball = document.getElementById('springBall');\nconst stiffSlider = document.getElementById('springStiff');\nconst dampSlider = document.getElementById('springDamp');\nconst stiffVal = document.getElementById('springStiffVal');\nconst dampVal = document.getElementById('springDampVal');\n\nlet posX = container.offsetWidth / 2;\nlet posY = container.offsetHeight / 2;\nlet velX = 0, velY = 0;\nlet targetX = posX, targetY = posY;\n\nstiffSlider.addEventListener('input', () => stiffVal.textContent = stiffSlider.value);\ndampSlider.addEventListener('input', () => dampVal.textContent = dampSlider.value);\n\ncontainer.addEventListener('click', (e) => {\n  const rect = container.getBoundingClientRect();\n  targetX = e.clientX - rect.left;\n  targetY = e.clientY - rect.top;\n});\n\nfunction animate() {\n  const stiffness = parseFloat(stiffSlider.value);\n  const damping = parseFloat(dampSlider.value);\n\n  const forceX = (targetX - posX) * stiffness;\n  const forceY = (targetY - posY) * stiffness;\n  velX += forceX;\n  velY += forceY;\n  velX *= damping;\n  velY *= damping;\n  posX += velX;\n  posY += velY;\n\n  const stretch = Math.hypot(velX, velY);\n  const scaleX = 1 + Math.min(stretch * 0.02, 0.3);\n  const scaleY = 1 - Math.min(stretch * 0.01, 0.15);\n  const angle = Math.atan2(velY, velX);\n\n  ball.style.left = posX + 'px';\n  ball.style.top = posY + 'px';\n  ball.style.transform = `translate(-50%, -50%) rotate(${angle}rad) scale(${scaleX}, ${scaleY})`;\n  requestAnimationFrame(animate);\n}\nanimate();",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "lerp",
+        "momentum-inertia",
+        "elastic-overscroll"
+      ],
+      "tips": "stiffness가 높으면 빠르게 반응하고 오버슈트가 커짐. damping이 1에 가까우면 오래 진동. Framer Motion의 spring 애니메이션도 이 원리. mass 파라미터를 추가하면 무게감 표현 가능."
+    },
+    {
+      "id": "momentum-inertia",
+      "name": "Momentum / Inertia",
+      "description": "드래그 후 놓으면 관성으로 미끄러지며 마찰로 감속. 자연스러운 제스처 인터랙션",
+      "formula": "velocity = currentPos - prevPos; position += velocity; velocity *= friction",
+      "keywords": [
+        "관성",
+        "모멘텀",
+        "마찰",
+        "momentum",
+        "inertia",
+        "friction",
+        "드래그",
+        "스와이프"
+      ],
+      "component": {
+        "html": "<div class=\"inertia-container\" id=\"inertiaContainer\">\n  <div class=\"inertia-card\" id=\"inertiaCard\">\n    <div class=\"card-content\">드래그 후 놓기</div>\n  </div>\n</div>\n<p class=\"info\">카드를 드래그하고 놓으면 관성으로 미끄러집니다</p>\n<div class=\"readout\" id=\"inertiaReadout\">velocity: 0</div>",
+        "css": ".inertia-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; }\n.inertia-card { position: absolute; width: 100px; height: 140px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); border-radius: 12px; left: 50%; top: 50%; transform: translate(-50%, -50%); cursor: grab; user-select: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }\n.inertia-card:active { cursor: grabbing; }\n.card-content { color: white; font-size: 12px; text-align: center; pointer-events: none; }",
+        "js": "const container = document.getElementById('inertiaContainer');\nconst card = document.getElementById('inertiaCard');\nconst readout = document.getElementById('inertiaReadout');\n\nlet posX = container.offsetWidth / 2;\nlet posY = container.offsetHeight / 2;\nlet velX = 0, velY = 0;\nlet dragging = false;\nlet prevMouseX = 0, prevMouseY = 0;\nconst friction = 0.95;\nconst bounce = -0.5;\n\ncard.addEventListener('mousedown', (e) => {\n  dragging = true;\n  velX = 0;\n  velY = 0;\n  prevMouseX = e.clientX;\n  prevMouseY = e.clientY;\n  card.style.cursor = 'grabbing';\n});\n\nwindow.addEventListener('mousemove', (e) => {\n  if (!dragging) return;\n  const dx = e.clientX - prevMouseX;\n  const dy = e.clientY - prevMouseY;\n  velX = dx;\n  velY = dy;\n  posX += dx;\n  posY += dy;\n  prevMouseX = e.clientX;\n  prevMouseY = e.clientY;\n});\n\nwindow.addEventListener('mouseup', () => {\n  dragging = false;\n  card.style.cursor = 'grab';\n});\n\nfunction animate() {\n  if (!dragging) {\n    velX *= friction;\n    velY *= friction;\n    posX += velX;\n    posY += velY;\n\n    const cw = container.offsetWidth;\n    const ch = container.offsetHeight;\n    const hw = 50, hh = 70;\n    if (posX - hw < 0) { posX = hw; velX *= bounce; }\n    if (posX + hw > cw) { posX = cw - hw; velX *= bounce; }\n    if (posY - hh < 0) { posY = hh; velY *= bounce; }\n    if (posY + hh > ch) { posY = ch - hh; velY *= bounce; }\n  }\n\n  card.style.left = posX + 'px';\n  card.style.top = posY + 'px';\n  card.style.transform = `translate(-50%, -50%) rotate(${velX * 0.5}deg)`;\n\n  const speed = Math.hypot(velX, velY);\n  readout.textContent = `velocity: (${velX.toFixed(1)}, ${velY.toFixed(1)}) | speed: ${speed.toFixed(1)}px/frame`;\n  requestAnimationFrame(animate);\n}\nanimate();",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "spring-physics",
+        "elastic-overscroll",
+        "clamp"
+      ],
+      "tips": "friction 0.95~0.98이 자연스러움. 0에 가까우면 즉시 멈추고 1이면 영원히 미끄러짐. 벽 반사에는 속도를 음수로 뒤집고 bounce 계수(0~1)를 곱함."
+    },
+    {
+      "id": "sine-wave-motion",
+      "name": "Sine Wave Motion",
+      "description": "사인 함수로 주기적 왕복 운동. 파도, 호흡, 펄스 효과의 기본",
+      "formula": "y = amplitude * Math.sin(time * frequency + phase)",
+      "keywords": [
+        "사인",
+        "파동",
+        "진동",
+        "sine",
+        "wave",
+        "oscillation",
+        "호흡",
+        "펄스",
+        "주기"
+      ],
+      "component": {
+        "html": "<div class=\"sine-container\" id=\"sineContainer\"></div>\n<p class=\"info\">사인파를 따라 움직이는 물결 패턴</p>\n<div class=\"controls\">\n  <label>진폭: <input type=\"range\" id=\"sineAmp\" min=\"10\" max=\"80\" value=\"40\"><span id=\"sineAmpVal\">40</span></label>\n  <label>주파수: <input type=\"range\" id=\"sineFreq\" min=\"0.5\" max=\"5\" step=\"0.1\" value=\"2\"><span id=\"sineFreqVal\">2</span></label>\n</div>",
+        "css": ".sine-container { position: relative; width: 100%; height: 250px; background: #0f172a; border-radius: 8px; overflow: hidden; }\n.sine-dot { position: absolute; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); }",
+        "js": "const container = document.getElementById('sineContainer');\nconst ampSlider = document.getElementById('sineAmp');\nconst freqSlider = document.getElementById('sineFreq');\nconst ampVal = document.getElementById('sineAmpVal');\nconst freqVal = document.getElementById('sineFreqVal');\n\nconst dotCount = 25;\nconst dots = [];\n\nfor (let i = 0; i < dotCount; i++) {\n  const dot = document.createElement('div');\n  dot.className = 'sine-dot';\n  const hue = (i / dotCount) * 200 + 180;\n  dot.style.background = `hsl(${hue}, 70%, 55%)`;\n  dot.style.boxShadow = `0 0 10px hsla(${hue}, 70%, 55%, 0.4)`;\n  container.appendChild(dot);\n  dots.push(dot);\n}\n\nampSlider.addEventListener('input', () => ampVal.textContent = ampSlider.value);\nfreqSlider.addEventListener('input', () => freqVal.textContent = freqSlider.value);\n\nfunction animate(time) {\n  const t = time * 0.001;\n  const amp = parseFloat(ampSlider.value);\n  const freq = parseFloat(freqSlider.value);\n  const cy = container.offsetHeight / 2;\n  const cw = container.offsetWidth;\n\n  dots.forEach((dot, i) => {\n    const phase = (i / dotCount) * Math.PI * 2;\n    const x = (i + 0.5) / dotCount * cw;\n    const y = cy + amp * Math.sin(t * freq + phase);\n    const scale = 0.7 + 0.3 * Math.sin(t * freq + phase);\n    dot.style.left = x + 'px';\n    dot.style.top = y + 'px';\n    dot.style.transform = `translate(-50%, -50%) scale(${scale})`;\n  });\n  requestAnimationFrame(animate);\n}\nrequestAnimationFrame(animate);",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "circular-motion",
+        "noise-simplex"
+      ],
+      "tips": "amplitude=크기, frequency=빠르기, phase=시작 오프셋. 여러 사인파를 합치면 복잡한 파형 생성 가능. CSS로도 @keyframes로 유사한 효과를 만들 수 있지만 JS가 더 유연."
+    },
+    {
+      "id": "math-motion--circular-motion",
+      "name": "Circular Motion",
+      "description": "원 궤도를 따라 회전하는 운동. 위성, 시계, 궤도 애니메이션",
+      "formula": "x = cx + r * cos(angle + speed*t) | y = cy + r * sin(angle + speed*t)",
+      "keywords": [
+        "원운동",
+        "궤도",
+        "회전",
+        "circular",
+        "orbit",
+        "revolution",
+        "위성"
+      ],
+      "component": {
+        "html": "<div class=\"orbit-container\" id=\"orbitContainer\">\n  <div class=\"orbit-center\" id=\"orbitCenter\"></div>\n</div>\n<p class=\"info\">중심점 주위를 도는 위성들 (중심을 클릭하면 위치 변경)</p>\n<div class=\"controls\">\n  <label>속도: <input type=\"range\" id=\"orbitSpeed\" min=\"0.2\" max=\"5\" step=\"0.1\" value=\"1\"><span id=\"orbitSpeedVal\">1</span></label>\n</div>",
+        "css": ".orbit-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; }\n.orbit-center { position: absolute; width: 16px; height: 16px; background: #f59e0b; border-radius: 50%; left: 50%; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 20px rgba(245,158,11,0.6); z-index: 2; cursor: pointer; }\n.orbit-path { position: absolute; border: 1px solid rgba(255,255,255,0.08); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }\n.orbit-sat { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }",
+        "js": "const container = document.getElementById('orbitContainer');\nconst center = document.getElementById('orbitCenter');\nconst speedSlider = document.getElementById('orbitSpeed');\nconst speedVal = document.getElementById('orbitSpeedVal');\nspeedSlider.addEventListener('input', () => speedVal.textContent = speedSlider.value);\n\nlet cx = container.offsetWidth / 2;\nlet cy = container.offsetHeight / 2;\n\nconst satellites = [\n  { r: 60, speed: 1.5, size: 10, color: '#3b82f6', offset: 0 },\n  { r: 90, speed: 1.0, size: 14, color: '#8b5cf6', offset: Math.PI * 0.7 },\n  { r: 120, speed: 0.6, size: 8, color: '#06b6d4', offset: Math.PI * 1.3 },\n  { r: 90, speed: -0.8, size: 12, color: '#ef4444', offset: Math.PI * 0.3 }\n];\n\nconst paths = [];\nconst dots = [];\n\nsatellites.forEach((s) => {\n  const path = document.createElement('div');\n  path.className = 'orbit-path';\n  path.style.width = s.r * 2 + 'px';\n  path.style.height = s.r * 2 + 'px';\n  container.appendChild(path);\n  paths.push(path);\n\n  const dot = document.createElement('div');\n  dot.className = 'orbit-sat';\n  dot.style.width = s.size + 'px';\n  dot.style.height = s.size + 'px';\n  dot.style.background = s.color;\n  dot.style.boxShadow = `0 0 ${s.size}px ${s.color}80`;\n  container.appendChild(dot);\n  dots.push(dot);\n});\n\ncontainer.addEventListener('click', (e) => {\n  const rect = container.getBoundingClientRect();\n  cx = e.clientX - rect.left;\n  cy = e.clientY - rect.top;\n  center.style.left = cx + 'px';\n  center.style.top = cy + 'px';\n});\n\nfunction animate(time) {\n  const t = time * 0.001;\n  const speedMul = parseFloat(speedSlider.value);\n\n  satellites.forEach((s, i) => {\n    const angle = t * s.speed * speedMul + s.offset;\n    const x = cx + s.r * Math.cos(angle);\n    const y = cy + s.r * Math.sin(angle);\n    dots[i].style.left = x + 'px';\n    dots[i].style.top = y + 'px';\n    paths[i].style.left = cx + 'px';\n    paths[i].style.top = cy + 'px';\n  });\n  requestAnimationFrame(animate);\n}\nrequestAnimationFrame(animate);",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "polar-to-cartesian",
+        "sine-wave-motion"
+      ],
+      "tips": "속도를 음수로 하면 역방향 회전. 반지름을 시간에 따라 바꾸면 나선형. 여러 궤도를 중첩하면 복잡한 궤적(에피사이클) 생성 가능."
+    },
+    {
+      "id": "bezier-curve",
+      "name": "Bezier Curve",
+      "description": "2차/3차 베지어 곡선 좌표 계산. 경로 애니메이션, 곡선 그리기의 기초",
+      "formula": "B(t) = (1-t)^2*P0 + 2(1-t)t*P1 + t^2*P2 (Quadratic) | B(t) = (1-t)^3*P0 + 3(1-t)^2*t*P1 + 3(1-t)*t^2*P2 + t^3*P3 (Cubic)",
+      "keywords": [
+        "베지어",
+        "곡선",
+        "경로",
+        "bezier",
+        "curve",
+        "path",
+        "cubic",
+        "quadratic"
+      ],
+      "component": {
+        "html": "<canvas id=\"bezierCanvas\" width=\"600\" height=\"300\"></canvas>\n<p class=\"info\">컨트롤 포인트(주황색)를 드래그하여 곡선을 변형하세요. 빨간 점이 경로를 따라 이동합니다.</p>",
+        "css": "#bezierCanvas { width: 100%; height: 300px; background: #0f172a; border-radius: 8px; cursor: pointer; }",
+        "js": "const canvas = document.getElementById('bezierCanvas');\nconst ctx = canvas.getContext('2d');\ncanvas.width = canvas.offsetWidth * 2;\ncanvas.height = canvas.offsetHeight * 2;\nctx.scale(2, 2);\nconst W = canvas.offsetWidth, H = canvas.offsetHeight;\n\nlet points = [\n  { x: 50, y: H - 40 },\n  { x: W * 0.3, y: 40 },\n  { x: W * 0.7, y: 40 },\n  { x: W - 50, y: H - 40 }\n];\n\nlet draggingIdx = -1;\n\nfunction cubicBezier(t, p0, p1, p2, p3) {\n  const u = 1 - t;\n  return {\n    x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,\n    y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y\n  };\n}\n\nfunction draw(time) {\n  ctx.clearRect(0, 0, W, H);\n  const [p0, p1, p2, p3] = points;\n\n  ctx.beginPath();\n  ctx.setLineDash([4, 4]);\n  ctx.strokeStyle = 'rgba(255,255,255,0.15)';\n  ctx.moveTo(p0.x, p0.y);\n  ctx.lineTo(p1.x, p1.y);\n  ctx.lineTo(p2.x, p2.y);\n  ctx.lineTo(p3.x, p3.y);\n  ctx.stroke();\n  ctx.setLineDash([]);\n\n  ctx.beginPath();\n  ctx.strokeStyle = '#3b82f6';\n  ctx.lineWidth = 2;\n  for (let t = 0; t <= 1; t += 0.005) {\n    const pt = cubicBezier(t, p0, p1, p2, p3);\n    t === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);\n  }\n  ctx.stroke();\n\n  points.forEach((p, i) => {\n    ctx.beginPath();\n    ctx.arc(p.x, p.y, i === 0 || i === 3 ? 6 : 8, 0, Math.PI * 2);\n    ctx.fillStyle = i === 0 || i === 3 ? '#3b82f6' : '#f59e0b';\n    ctx.fill();\n  });\n\n  const t = ((Math.sin(time * 0.001) + 1) / 2);\n  const pos = cubicBezier(t, p0, p1, p2, p3);\n  ctx.beginPath();\n  ctx.arc(pos.x, pos.y, 7, 0, Math.PI * 2);\n  ctx.fillStyle = '#ef4444';\n  ctx.fill();\n  ctx.shadowColor = 'rgba(239,68,68,0.5)';\n  ctx.shadowBlur = 12;\n  ctx.fill();\n  ctx.shadowBlur = 0;\n\n  requestAnimationFrame(draw);\n}\n\ncanvas.addEventListener('mousedown', (e) => {\n  const rect = canvas.getBoundingClientRect();\n  const mx = e.clientX - rect.left;\n  const my = e.clientY - rect.top;\n  points.forEach((p, i) => {\n    if (Math.hypot(p.x - mx, p.y - my) < 15) draggingIdx = i;\n  });\n});\n\ncanvas.addEventListener('mousemove', (e) => {\n  if (draggingIdx < 0) return;\n  const rect = canvas.getBoundingClientRect();\n  points[draggingIdx].x = e.clientX - rect.left;\n  points[draggingIdx].y = e.clientY - rect.top;\n});\n\nwindow.addEventListener('mouseup', () => draggingIdx = -1);\nrequestAnimationFrame(draw);",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "easing-functions",
+        "polar-to-cartesian"
+      ],
+      "tips": "CSS의 cubic-bezier()도 동일한 수학. SVG path의 C, Q 명령어가 베지어 곡선. de Casteljau 알고리즘으로 t에서의 점을 재귀적으로 구할 수 있다."
+    },
+    {
+      "id": "noise-simplex",
+      "name": "Noise (Simplex/Perlin approximation)",
+      "description": "부드럽게 변하는 유사 랜덤 값. Math.random()보다 자연스러운 움직임 생성",
+      "formula": "noise(x) - 1D value noise with smoothstep interpolation",
+      "keywords": [
+        "노이즈",
+        "펄린",
+        "심플렉스",
+        "noise",
+        "perlin",
+        "simplex",
+        "랜덤",
+        "자연스러운",
+        "파티클"
+      ],
+      "component": {
+        "html": "<div class=\"noise-container\" id=\"noiseContainer\"></div>\n<p class=\"info\">노이즈 기반으로 자연스럽게 떠다니는 파티클들</p>\n<div class=\"controls\">\n  <label>속도: <input type=\"range\" id=\"noiseSpeed\" min=\"0.1\" max=\"3\" step=\"0.1\" value=\"0.8\"><span id=\"noiseSpeedVal\">0.8</span></label>\n  <label>범위: <input type=\"range\" id=\"noiseScale\" min=\"20\" max=\"120\" value=\"60\"><span id=\"noiseScaleVal\">60</span></label>\n</div>",
+        "css": ".noise-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; }\n.noise-particle { position: absolute; border-radius: 50%; pointer-events: none; }",
+        "js": "const container = document.getElementById('noiseContainer');\nconst speedSlider = document.getElementById('noiseSpeed');\nconst scaleSlider = document.getElementById('noiseScale');\nconst speedVal = document.getElementById('noiseSpeedVal');\nconst scaleVal = document.getElementById('noiseScaleVal');\nspeedSlider.addEventListener('input', () => speedVal.textContent = speedSlider.value);\nscaleSlider.addEventListener('input', () => scaleVal.textContent = scaleSlider.value);\n\n// Simple value noise implementation\nconst perm = [];\nfor (let i = 0; i < 256; i++) perm[i] = i;\nfor (let i = 255; i > 0; i--) {\n  const j = Math.floor(Math.random() * (i + 1));\n  [perm[i], perm[j]] = [perm[j], perm[i]];\n}\nfor (let i = 0; i < 256; i++) perm[256 + i] = perm[i];\n\nfunction fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }\nfunction lerp(a, b, t) { return a + (b - a) * t; }\n\nfunction noise1D(x) {\n  const xi = Math.floor(x) & 255;\n  const xf = x - Math.floor(x);\n  const u = fade(xf);\n  const a = (perm[xi] / 255) * 2 - 1;\n  const b = (perm[xi + 1] / 255) * 2 - 1;\n  return lerp(a, b, u);\n}\n\nfunction noise2D(x, y) {\n  return (noise1D(x + y * 31.7) + noise1D(y + x * 17.3)) * 0.5;\n}\n\nconst particleCount = 30;\nconst particles = [];\nconst cw = container.offsetWidth;\nconst ch = container.offsetHeight;\n\nfor (let i = 0; i < particleCount; i++) {\n  const el = document.createElement('div');\n  el.className = 'noise-particle';\n  const size = 4 + Math.random() * 10;\n  const hue = 200 + Math.random() * 60;\n  el.style.width = size + 'px';\n  el.style.height = size + 'px';\n  el.style.background = `hsla(${hue}, 70%, 60%, 0.7)`;\n  el.style.boxShadow = `0 0 ${size}px hsla(${hue}, 70%, 60%, 0.3)`;\n  container.appendChild(el);\n  particles.push({\n    el,\n    baseX: Math.random() * cw,\n    baseY: Math.random() * ch,\n    seedX: Math.random() * 100,\n    seedY: Math.random() * 100\n  });\n}\n\nfunction animate(time) {\n  const t = time * 0.001;\n  const speed = parseFloat(speedSlider.value);\n  const scale = parseFloat(scaleSlider.value);\n\n  particles.forEach((p) => {\n    const nx = noise2D(p.seedX + t * speed * 0.3, t * speed * 0.1) * scale;\n    const ny = noise2D(p.seedY + t * speed * 0.3, t * speed * 0.15 + 50) * scale;\n    p.el.style.left = (p.baseX + nx) + 'px';\n    p.el.style.top = (p.baseY + ny) + 'px';\n  });\n  requestAnimationFrame(animate);\n}\nrequestAnimationFrame(animate);",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "sine-wave-motion",
+        "spring-physics"
+      ],
+      "tips": "진짜 Perlin/Simplex noise는 라이브러리(simplex-noise) 사용 추천. 간단한 구현은 여러 주파수의 사인파를 합치는 방식으로도 가능. time을 입력으로 넣으면 시간에 따라 부드럽게 변하는 값 생성."
+    },
+    {
+      "id": "smooth-cursor-following",
+      "name": "Smooth Cursor Following",
+      "description": "lerp + requestAnimationFrame으로 커스텀 커서가 마우스를 부드럽게 따라감",
+      "formula": "position = lerp(position, mouse, smoothFactor) // 매 프레임",
+      "keywords": [
+        "커서",
+        "따라가기",
+        "커스텀커서",
+        "cursor",
+        "following",
+        "smooth",
+        "trail"
+      ],
+      "component": {
+        "html": "<div class=\"cursor-container\" id=\"cursorContainer\">\n  <div class=\"custom-cursor outer\" id=\"cursorOuter\"></div>\n  <div class=\"custom-cursor inner\" id=\"cursorInner\"></div>\n  <div class=\"cursor-trail\" id=\"cursorTrail\"></div>\n  <p class=\"cursor-label\">커스텀 커서 영역</p>\n</div>\n<p class=\"info\">마우스를 움직이면 여러 레이어의 커서가 다른 속도로 따라갑니다</p>",
+        "css": ".cursor-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; cursor: none; }\n.custom-cursor { position: absolute; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); }\n.custom-cursor.outer { width: 40px; height: 40px; border: 2px solid rgba(59,130,246,0.5); }\n.custom-cursor.inner { width: 8px; height: 8px; background: #3b82f6; }\n.cursor-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #334155; font-size: 18px; pointer-events: none; }\n.trail-dot { position: absolute; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); }",
+        "js": "const container = document.getElementById('cursorContainer');\nconst outer = document.getElementById('cursorOuter');\nconst inner = document.getElementById('cursorInner');\n\nlet mouseX = 0, mouseY = 0;\nlet outerX = 0, outerY = 0;\nlet innerX = 0, innerY = 0;\n\nfunction lerp(a, b, t) { return a + (b - a) * t; }\n\nconst trailDots = [];\nconst trailCount = 12;\nfor (let i = 0; i < trailCount; i++) {\n  const dot = document.createElement('div');\n  dot.className = 'trail-dot';\n  const size = 4 + (trailCount - i) * 0.5;\n  dot.style.width = size + 'px';\n  dot.style.height = size + 'px';\n  dot.style.background = `rgba(59,130,246,${0.3 - i * 0.02})`;\n  container.appendChild(dot);\n  trailDots.push({ el: dot, x: 0, y: 0 });\n}\n\ncontainer.addEventListener('mousemove', (e) => {\n  const rect = container.getBoundingClientRect();\n  mouseX = e.clientX - rect.left;\n  mouseY = e.clientY - rect.top;\n});\n\nfunction animate() {\n  innerX = lerp(innerX, mouseX, 0.35);\n  innerY = lerp(innerY, mouseY, 0.35);\n  outerX = lerp(outerX, mouseX, 0.08);\n  outerY = lerp(outerY, mouseY, 0.08);\n\n  inner.style.left = innerX + 'px';\n  inner.style.top = innerY + 'px';\n  outer.style.left = outerX + 'px';\n  outer.style.top = outerY + 'px';\n\n  let prevX = outerX, prevY = outerY;\n  trailDots.forEach((dot, i) => {\n    const t = 0.15 - i * 0.008;\n    dot.x = lerp(dot.x, prevX, t);\n    dot.y = lerp(dot.y, prevY, t);\n    dot.el.style.left = dot.x + 'px';\n    dot.el.style.top = dot.y + 'px';\n    prevX = dot.x;\n    prevY = dot.y;\n  });\n\n  const dist = Math.hypot(mouseX - outerX, mouseY - outerY);\n  const scale = 1 + Math.min(dist * 0.005, 0.5);\n  outer.style.transform = `translate(-50%, -50%) scale(${scale})`;\n\n  requestAnimationFrame(animate);\n}\nanimate();",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "lerp",
+        "magnetic-effect"
+      ],
+      "tips": "inner cursor는 높은 lerp t값(빠름), outer cursor는 낮은 t값(느림)으로 레이어드 효과. cursor: none으로 기본 커서를 숨기고, 호버 시 커서 크기를 변경하면 인터랙티브한 느낌."
+    },
+    {
+      "id": "magnetic-effect",
+      "name": "Magnetic Effect",
+      "description": "마우스가 가까이 오면 요소가 끌려가는 자석 효과. 버튼, CTA에 활용",
+      "formula": "distance < threshold ? offset = (mouse - center) * strength : offset = 0",
+      "keywords": [
+        "마그네틱",
+        "자석",
+        "끌림",
+        "magnetic",
+        "attract",
+        "hover",
+        "button"
+      ],
+      "component": {
+        "html": "<div class=\"magnetic-container\" id=\"magneticContainer\">\n  <button class=\"magnetic-btn\" id=\"magneticBtn\">\n    <span>Hover Me</span>\n  </button>\n  <button class=\"magnetic-btn secondary\" id=\"magneticBtn2\">\n    <span>Me Too</span>\n  </button>\n</div>\n<p class=\"info\">버튼 근처로 마우스를 가져가면 자석처럼 끌려옵니다</p>\n<div class=\"readout\" id=\"magneticReadout\">distance: - | offset: (0, 0)</div>",
+        "css": ".magnetic-container { display: flex; align-items: center; justify-content: center; gap: 80px; height: 250px; background: #0f172a; border-radius: 8px; }\n.magnetic-btn { padding: 16px 36px; background: #3b82f6; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: box-shadow 0.3s; position: relative; }\n.magnetic-btn.secondary { background: #8b5cf6; }\n.magnetic-btn:hover { box-shadow: 0 0 30px rgba(59,130,246,0.4); }\n.magnetic-btn.secondary:hover { box-shadow: 0 0 30px rgba(139,92,246,0.4); }",
+        "js": "const container = document.getElementById('magneticContainer');\nconst btns = container.querySelectorAll('.magnetic-btn');\nconst readout = document.getElementById('magneticReadout');\n\nfunction lerp(a, b, t) { return a + (b - a) * t; }\n\nconst states = Array.from(btns).map(() => ({ x: 0, y: 0, targetX: 0, targetY: 0 }));\n\nconst threshold = 120;\nconst strength = 0.35;\n\nwindow.addEventListener('mousemove', (e) => {\n  btns.forEach((btn, i) => {\n    const rect = btn.getBoundingClientRect();\n    const cx = rect.left + rect.width / 2;\n    const cy = rect.top + rect.height / 2;\n    const dx = e.clientX - cx;\n    const dy = e.clientY - cy;\n    const dist = Math.hypot(dx, dy);\n\n    if (dist < threshold) {\n      const factor = 1 - (dist / threshold);\n      states[i].targetX = dx * strength * factor;\n      states[i].targetY = dy * strength * factor;\n      btn.style.boxShadow = `0 0 ${30 + factor * 20}px rgba(59,130,246,${0.2 + factor * 0.3})`;\n      if (i === 0) readout.textContent = `distance: ${Math.round(dist)}px | factor: ${factor.toFixed(2)} | offset: (${states[i].targetX.toFixed(1)}, ${states[i].targetY.toFixed(1)})`;\n    } else {\n      states[i].targetX = 0;\n      states[i].targetY = 0;\n    }\n  });\n});\n\nfunction animate() {\n  btns.forEach((btn, i) => {\n    states[i].x = lerp(states[i].x, states[i].targetX, 0.15);\n    states[i].y = lerp(states[i].y, states[i].targetY, 0.15);\n    btn.style.transform = `translate(${states[i].x}px, ${states[i].y}px)`;\n  });\n  requestAnimationFrame(animate);\n}\nanimate();",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "lerp",
+        "distance-2d",
+        "smooth-cursor-following"
+      ],
+      "tips": "threshold 내에서 거리에 비례하는 factor를 계산하고, 마우스 오프셋에 곱함. lerp으로 부드럽게 전환. CSS의 :hover만으로는 불가능하고 JS mousemove가 필요."
+    },
+    {
+      "id": "parallax-mouse",
+      "name": "Parallax by Mouse Position",
+      "description": "마우스 위치에 따라 여러 레이어가 다른 속도로 이동. 깊이감 표현",
+      "formula": "layer[i].offset = (mousePos - center) * depth[i]",
+      "keywords": [
+        "패럴렉스",
+        "시차",
+        "깊이",
+        "parallax",
+        "depth",
+        "레이어",
+        "3D",
+        "마우스"
+      ],
+      "component": {
+        "html": "<div class=\"parallax-container\" id=\"parallaxContainer\">\n  <div class=\"parallax-layer\" id=\"pLayer0\" data-depth=\"0.05\">\n    <div class=\"p-shape\" style=\"width:200px;height:200px;background:rgba(59,130,246,0.1);border-radius:50%;left:20%;top:10%\"></div>\n    <div class=\"p-shape\" style=\"width:160px;height:160px;background:rgba(139,92,246,0.1);border-radius:50%;right:10%;bottom:20%\"></div>\n  </div>\n  <div class=\"parallax-layer\" id=\"pLayer1\" data-depth=\"0.15\">\n    <div class=\"p-shape\" style=\"width:12px;height:12px;background:rgba(59,130,246,0.4);border-radius:50%;left:30%;top:25%\"></div>\n    <div class=\"p-shape\" style=\"width:8px;height:8px;background:rgba(139,92,246,0.4);border-radius:50%;left:70%;top:60%\"></div>\n    <div class=\"p-shape\" style=\"width:10px;height:10px;background:rgba(6,182,212,0.4);border-radius:50%;left:50%;top:80%\"></div>\n    <div class=\"p-shape\" style=\"width:6px;height:6px;background:rgba(245,158,11,0.4);border-radius:50%;left:15%;top:70%\"></div>\n  </div>\n  <div class=\"parallax-layer\" id=\"pLayer2\" data-depth=\"0.35\">\n    <div class=\"p-card\">Layer 1<br><small>depth: 0.35</small></div>\n  </div>\n  <div class=\"parallax-layer\" id=\"pLayer3\" data-depth=\"0.6\">\n    <div class=\"p-card accent\">Layer 2<br><small>depth: 0.6</small></div>\n  </div>\n  <div class=\"parallax-layer\" id=\"pLayer4\" data-depth=\"0.9\">\n    <div class=\"p-card highlight\">Layer 3<br><small>depth: 0.9</small></div>\n  </div>\n</div>\n<p class=\"info\">마우스를 움직이면 각 레이어가 다른 깊이로 반응합니다</p>",
+        "css": ".parallax-container { position: relative; width: 100%; height: 300px; background: #0f172a; border-radius: 8px; overflow: hidden; cursor: crosshair; perspective: 500px; }\n.parallax-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; will-change: transform; }\n.p-shape { position: absolute; }\n.p-card { padding: 14px 22px; background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); border-radius: 10px; color: #94a3b8; font-size: 13px; text-align: center; pointer-events: none; }\n.p-card.accent { background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.3); }\n.p-card.highlight { background: rgba(6,182,212,0.15); border-color: rgba(6,182,212,0.3); }",
+        "js": "const container = document.getElementById('parallaxContainer');\nconst layers = container.querySelectorAll('.parallax-layer');\n\nlet mouseX = 0, mouseY = 0;\nlet currentX = 0, currentY = 0;\n\nfunction lerp(a, b, t) { return a + (b - a) * t; }\n\ncontainer.addEventListener('mousemove', (e) => {\n  const rect = container.getBoundingClientRect();\n  mouseX = (e.clientX - rect.left) / rect.width - 0.5;\n  mouseY = (e.clientY - rect.top) / rect.height - 0.5;\n});\n\ncontainer.addEventListener('mouseleave', () => {\n  mouseX = 0;\n  mouseY = 0;\n});\n\nfunction animate() {\n  currentX = lerp(currentX, mouseX, 0.08);\n  currentY = lerp(currentY, mouseY, 0.08);\n\n  layers.forEach(layer => {\n    const depth = parseFloat(layer.dataset.depth);\n    const x = currentX * depth * 60;\n    const y = currentY * depth * 60;\n    layer.style.transform = `translate(${x}px, ${y}px)`;\n  });\n  requestAnimationFrame(animate);\n}\nanimate();",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "lerp",
+        "map-remap-range",
+        "smooth-cursor-following"
+      ],
+      "tips": "depth 값이 클수록 많이 움직여서 '앞에 있는 것처럼' 보임. 마우스를 -0.5~0.5로 정규화하면 중심 기준으로 움직임. will-change: transform으로 GPU 가속."
+    },
+    {
+      "id": "math-motion--elastic-overscroll",
+      "name": "Elastic Overscroll",
+      "description": "경계를 넘으면 저항이 증가하는 탄성 오버스크롤. iOS 풀투리프레시 같은 효과",
+      "formula": "offset = max * (1 - Math.exp(-rawOffset / max))",
+      "keywords": [
+        "오버스크롤",
+        "탄성",
+        "풀투리프레시",
+        "overscroll",
+        "elastic",
+        "rubber band",
+        "pull to refresh",
+        "경계"
+      ],
+      "component": {
+        "html": "<div class=\"elastic-wrapper\">\n  <div class=\"elastic-container\" id=\"elasticContainer\">\n    <div class=\"elastic-indicator\" id=\"elasticIndicator\">&#8595; 당겨서 새로고침</div>\n    <div class=\"elastic-content\" id=\"elasticContent\">\n      <div class=\"elastic-item\">Item 1</div>\n      <div class=\"elastic-item\">Item 2</div>\n      <div class=\"elastic-item\">Item 3</div>\n      <div class=\"elastic-item\">Item 4</div>\n      <div class=\"elastic-item\">Item 5</div>\n      <div class=\"elastic-item\">Item 6</div>\n    </div>\n  </div>\n</div>\n<p class=\"info\">리스트 상단에서 아래로 드래그하면 탄성 오버스크롤이 적용됩니다</p>\n<div class=\"readout\" id=\"elasticReadout\">raw: 0 | elastic: 0</div>",
+        "css": ".elastic-wrapper { background: #0f172a; border-radius: 8px; padding: 20px; display: flex; justify-content: center; }\n.elastic-container { width: 280px; height: 280px; overflow: hidden; border-radius: 12px; background: #1e293b; position: relative; touch-action: none; }\n.elastic-indicator { position: absolute; top: -40px; left: 0; right: 0; text-align: center; color: #3b82f6; font-size: 13px; padding: 10px; }\n.elastic-content { position: relative; top: 0; }\n.elastic-item { padding: 18px 20px; border-bottom: 1px solid #293548; color: #e2e8f0; font-size: 14px; background: #1e293b; transition: background 0.1s; }\n.elastic-item:hover { background: #263145; }",
+        "js": "const container = document.getElementById('elasticContainer');\nconst content = document.getElementById('elasticContent');\nconst indicator = document.getElementById('elasticIndicator');\nconst readout = document.getElementById('elasticReadout');\n\nconst maxElastic = 120;\nlet startY = 0;\nlet currentOffset = 0;\nlet isDragging = false;\nlet velocity = 0;\nlet lastOffset = 0;\n\nfunction elasticOffset(raw) {\n  if (raw <= 0) return 0;\n  return maxElastic * (1 - Math.exp(-raw / maxElastic));\n}\n\ncontainer.addEventListener('mousedown', (e) => {\n  isDragging = true;\n  startY = e.clientY;\n  velocity = 0;\n});\n\nwindow.addEventListener('mousemove', (e) => {\n  if (!isDragging) return;\n  const rawDelta = e.clientY - startY;\n  const prev = currentOffset;\n  currentOffset = elasticOffset(Math.max(0, rawDelta));\n  velocity = currentOffset - prev;\n\n  content.style.transform = `translateY(${currentOffset}px)`;\n  indicator.style.opacity = Math.min(currentOffset / 60, 1);\n  indicator.style.transform = `translateY(${currentOffset}px)`;\n\n  const refreshing = currentOffset > 55;\n  indicator.textContent = refreshing ? '\\u2191 놓아서 새로고침' : '\\u2193 당겨서 새로고침';\n  readout.textContent = `raw: ${Math.max(0, rawDelta).toFixed(0)}px | elastic: ${currentOffset.toFixed(1)}px | max: ${maxElastic}px`;\n});\n\nwindow.addEventListener('mouseup', () => {\n  if (!isDragging) return;\n  isDragging = false;\n  const snapBack = () => {\n    currentOffset *= 0.8;\n    if (currentOffset < 0.5) {\n      currentOffset = 0;\n      content.style.transform = 'translateY(0)';\n      indicator.style.opacity = 0;\n      indicator.style.transform = 'translateY(0)';\n      return;\n    }\n    content.style.transform = `translateY(${currentOffset}px)`;\n    indicator.style.opacity = Math.min(currentOffset / 60, 1);\n    indicator.style.transform = `translateY(${currentOffset}px)`;\n    requestAnimationFrame(snapBack);\n  };\n  requestAnimationFrame(snapBack);\n});",
+        "editableProperties": [
+          "js"
+        ]
+      },
+      "relatedProperties": [
+        "clamp",
+        "spring-physics",
+        "momentum-inertia"
+      ],
+      "tips": "1 - exp(-x/max) 공식이 핵심: 처음엔 1:1로 따라가다가 점점 저항 증가. max 값에 수렴. iOS의 rubber band 스크롤도 동일한 원리. snapBack 애니메이션으로 원래 위치로 돌아감."
+    }
+  ]
+}
