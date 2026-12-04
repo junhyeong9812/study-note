@@ -68,7 +68,7 @@ def code_practice_files(language='python'):
     return {
         'problem.md': '# 두 수의 합\n\n정수 목록에서 합이 target 인 두 위치를 돌려준다.\n',
         'practice.json': json.dumps({'language': language, 'kind': 'code',
-                                     'title': '두 수의 합', 'time_limit_seconds': 60}, ensure_ascii=False),
+                                     'title': '두 수의 합', 'time_limit_seconds': 30}, ensure_ascii=False),
         'starter/two_sum.py': 'def two_sum(numbers, target):\n    raise NotImplementedError\n',
         'tests/test_two_sum.py': 'from two_sum import two_sum\n\n\ndef test_basic():\n    assert two_sum([2, 7], 9) == (0, 1)\n',
         'solution/two_sum.py': 'def two_sum(numbers, target):\n    return (0, 1)\n',
@@ -79,8 +79,8 @@ def design_practice_files():
     """꼴이 맞는 design 실습 폴더(Java — Python 의 test_*.py 규칙이 닿지 않는다)."""
     return {
         'problem.md': '# 주문 API 의 폴더 구조\n\n주문 API 를 층으로 나눈다.\n',
-        'practice.json': json.dumps({'language': 'java', 'kind': 'design', 'title': '주문 API 설계'},
-                                    ensure_ascii=False),
+        'practice.json': json.dumps({'language': 'java', 'kind': 'design', 'title': '주문 API 설계',
+                                     'time_limit_seconds': 30}, ensure_ascii=False),
         'starter/src/main/java/order/App.java': 'class App {}\n',
         'tests/src/test/java/order/StructureTest.java': 'class StructureTest {}\n',
         'tests/build.gradle': 'plugins { id "java" }\n',
@@ -177,7 +177,7 @@ class PracticeTestCase(unittest.TestCase):
         self.repository.write(f'{LEAF}/{PRACTICE}/practice.json', json.dumps(values, ensure_ascii=False))
 
     def base_json(self, **changes):
-        values = {'language': 'python', 'kind': 'code', 'title': '두 수의 합', 'time_limit_seconds': 60}
+        values = {'language': 'python', 'kind': 'code', 'title': '두 수의 합', 'time_limit_seconds': 30}
         values.update(changes)
         return values
 
@@ -215,12 +215,12 @@ class AcceptanceTests(PracticeTestCase):
         self.repository.add_practice(code_practice_files(), practice_name='12-a-b-3')
         self.assert_passes()
 
-    def test_time_limit_seconds_가_없어도_통과한다(self):
+    def test_time_limit_seconds_가_없으면_틀림(self):
         self.repository.add_practice(code_practice_files())
         values = self.base_json()
         del values['time_limit_seconds']
         self.write_practice_json(values)
-        self.assert_passes()
+        self.assert_rejected(f'{PRACTICE}/practice.json', 'time_limit_seconds')
 
     def test_starter_와_tests_와_solution_은_하위_폴더와_md_파일을_가질_수_있다(self):
         files = code_practice_files()
@@ -441,9 +441,15 @@ class PracticeJsonTests(PracticeTestCase):
         self.assert_rejected(self.json_path, 'language')
 
     def test_목록의_언어는_모두_받아들인다(self):
+        # javascript · typescript 는 그 언어의 테스트 파일이 있어야 한다(test_check_notes_practice_languages.py)
+        node_test_files = {'javascript': 'tests/two_sum.test.mjs', 'typescript': 'tests/two_sum.test.ts'}
         for language in ('python', 'javascript', 'typescript', 'java', 'kotlin', 'go', 'rust'):
             with self.subTest(language=language):
-                self.repository.add_practice(code_practice_files(language))
+                shutil.rmtree(self.practice_path())
+                files = code_practice_files(language)
+                if language in node_test_files:
+                    files[node_test_files[language]] = files.pop('tests/test_two_sum.py')
+                self.repository.add_practice(files)
                 self.write_practice_json(self.base_json(language=language))
                 self.assert_passes()
 
@@ -495,12 +501,12 @@ class PracticeJsonTests(PracticeTestCase):
         self.write_practice_json(self.base_json(time_limit_seconds=0))
         self.assert_rejected(self.json_path, 'time_limit_seconds')
 
-    def test_time_limit_seconds_가_301이면_틀림(self):
-        self.write_practice_json(self.base_json(time_limit_seconds=301))
+    def test_time_limit_seconds_가_46이면_틀림(self):
+        self.write_practice_json(self.base_json(time_limit_seconds=46))
         self.assert_rejected(self.json_path, 'time_limit_seconds')
 
-    def test_time_limit_seconds_가_300이면_통과한다(self):
-        self.write_practice_json(self.base_json(time_limit_seconds=300))
+    def test_time_limit_seconds_가_45면_통과한다(self):
+        self.write_practice_json(self.base_json(time_limit_seconds=45))
         self.assert_passes()
 
     def test_time_limit_seconds_가_1이면_통과한다(self):

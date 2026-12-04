@@ -1,0 +1,376 @@
+#!/usr/bin/env python3
+"""검사기(check_notes.py)의 실습 폴더 규칙 가운데 언어마다 다른 것 — javascript · typescript 와 time_limit_seconds.
+
+실행: python3 -m unittest discover -s scripts/notes/tests -v   (저장소 루트에서)
+
+러너(Node 의 거절 규칙)와 backend(문제의 꼴)가 받지 못하는 문제를 문제를 올릴 때 잡는다.
+가짜 저장소 · 검사기 복사 · `--all` 실행은 test_check_notes_practice.py 의 도우미를 그대로 쓴다.
+
+정한 계약(테스트가 고정하는 것):
+- javascript · typescript 의 테스트 파일 = `tests/` 아래 어느 깊이든 마지막 조각이
+  javascript 는 `*.test.{js,mjs,cjs}`, typescript 는 `*.test.{ts,mts,cts}` 인 파일(backend 와 같은 좁힘).
+  `node_modules` 조각 아래의 파일은 세지 않는다. 없으면 오류 줄 `practice/<실습>/tests: …없음…` 에
+  그 언어의 세 무늬(`.test.js` · `.test.mjs` · `.test.cjs` 또는 `.test.ts` · `.test.mts` · `.test.cts`)를 담는다.
+- `starter/` · `solution/` 의 경로가 Node 의 거절 규칙(러너의 node.go 와 같은 경계)에 걸리면 그 경로마다 오류 줄
+  `practice/<실습>/<starter|solution>/<경로>: …러너…`.
+- `tests/` 의 파일 가운데 테스트 파일이 아닌데 Node 가 테스트로 줍는 이름(`*.test.*` · `*-test.*` · `*_test.*` ·
+  `test-*.*` · `test.*` · 폴더 조각 `test` 아래)이면 오류 줄 `practice/<실습>/tests/<경로>: …Node…`.
+  `tests/` 의 `package.json` · `tsconfig.json` 은 틀림이 아니다. typescript 의 `tests/tsconfig.json` 은
+  경고 줄(`     WARN practice/<실습>/tests/tsconfig.json: …쓰이지 않…`)을 내고 PASS 그대로다.
+- javascript · typescript 의 테스트 파일 경로에 `-` 로 시작하는 조각이 있으면 오류 줄
+  `practice/<실습>/tests/<경로>: …옵션…`.
+- `time_limit_seconds` 는 언어 · kind 와 상관없이 반드시 적고, 정수 1~45(backend 의 상한). 틀리면
+  `practice/<실습>/practice.json: …time_limit_seconds…` (범위 밖이면 `45` 도 담는다).
+- 그대로인 것: python · java · kotlin · go · rust 문제에는 위의 Node 규칙이 걸리지 않는다.
+"""
+import json
+import unittest
+
+from test_check_notes_practice import (
+    LEAF, PRACTICE, FakeRepository, PracticeTestCase, code_practice_files, design_practice_files,
+)
+
+NODE_LANGUAGES = ('javascript', 'typescript')
+TEST_FILE_PATTERNS = {
+    'javascript': ('.test.js', '.test.mjs', '.test.cjs'),
+    'typescript': ('.test.ts', '.test.mts', '.test.cts'),
+}
+SOURCE_EXTENSION = {'javascript': 'mjs', 'typescript': 'ts'}
+TIME_LIMIT_MAXIMUM = 45
+
+
+def node_practice_files(language):
+    """꼴이 맞는 javascript · typescript code 실습 폴더(실습 폴더 기준 경로 → 내용) — 리뷰 실측의 J01 · T01 과 같은 꼴."""
+    extension = SOURCE_EXTENSION[language]
+    typed = ': number' if language == 'typescript' else ''
+    source = f'export function sum(a{typed}, b{typed}) {{ return a + b }}\n'
+    return {
+        'problem.md': '# 두 수의 합\n\n두 수를 더한다.\n',
+        'practice.json': json.dumps({'language': language, 'kind': 'code', 'title': '두 수의 합',
+                                     'time_limit_seconds': 20}, ensure_ascii=False),
+        f'starter/sum.{extension}': 'export function sum(a, b) { throw new Error("todo") }\n',
+        f'solution/sum.{extension}': source,
+        f'tests/sum.test.{extension}': ("import { test } from 'node:test'\nimport assert from 'node:assert/strict'\n"
+                                        f"import {{ sum }} from './sum.{extension}'\n"
+                                        "test('adds', () => { assert.equal(sum(1, 2), 3) })\n"),
+    }
+
+
+class LanguageTestCase(PracticeTestCase):
+
+    def fresh_repository(self, files):
+        """subTest 마다 새 가짜 저장소 — 한 경우의 파일이 다음 경우에 남지 않게."""
+        self.repository = FakeRepository(self)
+        self.repository.add_leaf()
+        self.repository.add_practice(files)
+
+    def error_lines(self, output):
+        return [line.strip() for line in output.splitlines()
+                if line.startswith('     ') and not line.startswith('     WARN')]
+
+    def warning_lines(self, output):
+        return [line.strip()[len('WARN '):] for line in output.splitlines() if line.startswith('     WARN ')]
+
+    def assert_error_line(self, output, expected_path, *keywords):
+        matching = [line for line in self.error_lines(output)
+                    if line.startswith(expected_path) and all(keyword in line for keyword in keywords)]
+        self.assertTrue(matching, f'`{expected_path}` 로 시작하고 {keywords} 를 담은 오류 줄이 없음:\n{output}')
+
+    def assert_no_error_line_for(self, output, path):
+        self.assertFalse([line for line in self.error_lines(output) if path in line],
+                         f'`{path}` 의 오류 줄이 나오면 안 됨:\n{output}')
+
+
+# ---------------------------------------------------------------- 1. 테스트 파일
+
+class NodeTestFileTests(LanguageTestCase):
+
+    def test_꼴이_맞는_javascript_와_typescript_문제는_통과한다(self):
+        for language in NODE_LANGUAGES:
+            with self.subTest(language=language):
+                self.fresh_repository(node_practice_files(language))
+                self.assert_passes()
+
+    def test_언어마다_세_확장자의_테스트_파일을_어느_깊이든_받는다(self):
+        for language in NODE_LANGUAGES:
+            for pattern in TEST_FILE_PATTERNS[language]:
+                for folder in ('', 'sub/', 'a/b/c/'):
+                    with self.subTest(language=language, pattern=pattern, folder=folder):
+                        files = node_practice_files(language)
+                        test_content = files.pop(f'tests/sum.test.{SOURCE_EXTENSION[language]}')
+                        files[f'tests/{folder}sum{pattern}'] = test_content
+                        self.fresh_repository(files)
+                        self.assert_passes()
+
+    def test_javascript_인데_tests_에_테스트_파일이_없으면_틀림(self):
+        files = node_practice_files('javascript')
+        del files['tests/sum.test.mjs']
+        files['tests/helpers.mjs'] = 'export const value = 1\n'
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests:', '없음', *TEST_FILE_PATTERNS['javascript'])
+
+    def test_typescript_인데_tests_에_테스트_파일이_없으면_틀림(self):
+        files = node_practice_files('typescript')
+        del files['tests/sum.test.ts']
+        files['tests/helpers.ts'] = 'export const value = 1\n'
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests:', '없음', *TEST_FILE_PATTERNS['typescript'])
+
+    def test_javascript_의_테스트가_밑줄_test_꼴뿐이면_틀림(self):
+        """실측 N01 — `_test` 는 Node 가 줍지만 backend 의 좁힘(`*.test.*`)에 들지 않는다."""
+        files = node_practice_files('javascript')
+        files['tests/sum_test.mjs'] = files.pop('tests/sum.test.mjs')
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests:', '없음', *TEST_FILE_PATTERNS['javascript'])
+
+    def test_typescript_문제에_test_mjs_만_있으면_틀림(self):
+        """실측 N04 — typescript 의 테스트 파일은 `.test.ts` · `.test.mts` · `.test.cts` 뿐이다."""
+        files = node_practice_files('typescript')
+        files['tests/sum.test.mjs'] = files.pop('tests/sum.test.ts')
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests:', '없음', *TEST_FILE_PATTERNS['typescript'])
+
+    def test_javascript_문제에_test_ts_만_있으면_틀림(self):
+        files = node_practice_files('javascript')
+        files['tests/sum.test.ts'] = files.pop('tests/sum.test.mjs')
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests:', '없음', *TEST_FILE_PATTERNS['javascript'])
+
+    def test_node_modules_아래의_테스트_파일은_세지_않는다(self):
+        """실측 J19 — Node 가 node_modules 를 건너뛰어 테스트가 0개(`no_tests`)가 된다."""
+        for language in NODE_LANGUAGES:
+            with self.subTest(language=language):
+                files = node_practice_files(language)
+                extension = SOURCE_EXTENSION[language]
+                files[f'tests/node_modules/sum.test.{extension}'] = files.pop(f'tests/sum.test.{extension}')
+                self.fresh_repository(files)
+                self.assert_rejected(f'{PRACTICE}/tests:', '없음', *TEST_FILE_PATTERNS[language])
+
+
+# ---------------------------------------------------------------- 2. starter · solution 의 경로
+
+# 러너의 node.go(isRejectedByNode)와 internal/submission/language_rejection_test.go 의 표와 같은 경계.
+NODE_REJECTED_PATHS = (
+    'test-data.mjs',          # 실측 J12 · T09(test-*.*)
+    'test/fixtures.mjs',      # 실측 J13(폴더 조각 test)
+    'package.json',           # 실측 J14
+    'data_test.mjs',          # 실측 J16(*_test.*)
+    'extra.test.mjs',         # *.test.*
+    'types.test.ts',          # 확장자와 상관없이
+    'deep/inner/more.test.js',
+    'b-test.mjs',             # *-test.*
+    'test.mjs',               # test.*
+    'lib/test.js',
+    'sub/test/f.mjs',
+    'sub/package.json',
+    'tsconfig.json',
+    'sub/tsconfig.json',
+    'node_modules/assert/index.js',
+    'lib/node_modules/x/index.js',
+)
+NODE_NEIGHBOR_PATHS = (
+    'helper.test-utils.mjs',  # 실측 J11
+    'tester.js',
+    'attest/x.js',
+    'testing/x.js',
+    'latest.mjs',
+    'contest.js',
+    'tests/x.js',
+    'my.tests.mjs',
+    'Test-y.mjs',
+    'other/TEST/g.mjs',
+    'protest-x.js',
+    'testing.mjs',
+)
+
+
+class NodeSubmissionPathTests(LanguageTestCase):
+    """모범 답안 · 시작 코드가 러너에 거절되면 그 문제는 baseline 부터 깨진다."""
+
+    def test_starter_와_solution_의_경로가_러너의_거절_규칙에_걸리면_둘_다_틀림(self):
+        for language in NODE_LANGUAGES:
+            for path in NODE_REJECTED_PATHS:
+                with self.subTest(language=language, path=path):
+                    files = node_practice_files(language)
+                    files[f'starter/{path}'] = 'export const value = 1\n'
+                    files[f'solution/{path}'] = 'export const value = 1\n'
+                    self.fresh_repository(files)
+                    output = self.assert_rejected(f'{PRACTICE}/starter/{path}', '러너')
+                    self.assert_error_line(output, f'{PRACTICE}/solution/{path}', '러너')
+
+    def test_solution_에만_있는_경로도_러너의_거절_규칙에_걸리면_틀림(self):
+        for language in NODE_LANGUAGES:
+            with self.subTest(language=language):
+                files = node_practice_files(language)
+                files['solution/test/fixtures.mjs'] = 'export const value = 1\n'
+                self.fresh_repository(files)
+                self.assert_rejected(f'{PRACTICE}/solution/test/fixtures.mjs', '러너')
+
+    def test_러너가_거절하지_않는_이웃_이름은_통과한다(self):
+        for language in NODE_LANGUAGES:
+            for path in NODE_NEIGHBOR_PATHS:
+                with self.subTest(language=language, path=path):
+                    files = node_practice_files(language)
+                    files[f'starter/{path}'] = 'export const value = 1\n'
+                    files[f'solution/{path}'] = 'export const value = 1\n'
+                    self.fresh_repository(files)
+                    self.assert_passes()
+
+
+# ---------------------------------------------------------------- 3. tests 의 보조 파일
+
+class NodeTestsHelperTests(LanguageTestCase):
+    """tests/ 의 보조 파일을 Node 가 테스트로 주우면 늘 통과하는 가짜 테스트 하나가 결과에 더해진다."""
+
+    def test_Node_가_테스트로_줍는_보조_파일은_틀림(self):
+        cases = {
+            'javascript': ('test-utils.mjs',      # 실측 J06
+                           'test/fixtures.mjs',   # 실측 J07
+                           'test/sum.mjs',        # 실측 J18
+                           'helper_test.mjs', 'helper-test.mjs', 'test.mjs', 'sub/test-data.js'),
+            'typescript': ('test-utils.ts',       # 실측 T08
+                           'test/fixtures.ts',    # 실측 T11
+                           'helper_test.ts', 'test.ts'),
+        }
+        for language, paths in cases.items():
+            for path in paths:
+                with self.subTest(language=language, path=path):
+                    files = node_practice_files(language)
+                    files[f'tests/{path}'] = 'export const value = 1\n'
+                    self.fresh_repository(files)
+                    self.assert_rejected(f'{PRACTICE}/tests/{path}', 'Node')
+
+    def test_테스트로_줍지_않는_보조_파일과_package_json_은_통과한다(self):
+        cases = {
+            'javascript': ('helpers.mjs',            # 실측 J05
+                           'package.json',           # 실측 J08 · J09
+                           'helper.test-utils.mjs', 'tester.mjs', 'latest.mjs', 'testing/x.mjs', 'my.tests.mjs'),
+            'typescript': ('helpers.ts',             # 실측 T07
+                           'helpers.mjs',            # 실측 T12
+                           'package.json'),          # 실측 T06
+        }
+        for language, paths in cases.items():
+            for path in paths:
+                with self.subTest(language=language, path=path):
+                    files = node_practice_files(language)
+                    files[f'tests/{path}'] = '{}\n' if path.endswith('.json') else 'export const value = 1\n'
+                    self.fresh_repository(files)
+                    self.assert_passes()
+
+    def test_test_폴더_아래라도_테스트_파일이면_보조_파일로_보지_않는다(self):
+        for language in NODE_LANGUAGES:
+            with self.subTest(language=language):
+                files = node_practice_files(language)
+                extension = SOURCE_EXTENSION[language]
+                files[f'tests/test/sum.test.{extension}'] = files.pop(f'tests/sum.test.{extension}')
+                self.fresh_repository(files)
+                self.assert_passes()
+
+    def test_typescript_의_tests_tsconfig_json_은_통과하되_쓰이지_않는다는_경고를_낸다(self):
+        """실측 T05 — 러너는 이미지의 고정 tsconfig 로 타입 검사를 하고 문제의 것은 읽지 않는다."""
+        files = node_practice_files('typescript')
+        files['tests/tsconfig.json'] = '{"compilerOptions": {"strict": true}}\n'
+        self.repository.add_practice(files)
+        output = self.assert_passes()
+        matching = [line for line in self.warning_lines(output)
+                    if line.startswith(f'{PRACTICE}/tests/tsconfig.json') and '쓰이지 않' in line]
+        self.assertTrue(matching, f'tests/tsconfig.json 의 경고 줄이 없음:\n{output}')
+
+
+# ---------------------------------------------------------------- 4. `-` 로 시작하는 테스트 파일 경로
+
+class NodeLeadingDashTests(LanguageTestCase):
+    """실측 J17 — Node 가 그 이름을 옵션으로 읽어 정직한 풀이도 실패한다."""
+
+    def test_테스트_파일의_이름이_대시로_시작하면_틀림(self):
+        for language in NODE_LANGUAGES:
+            for path_template in ('-sum.test.{extension}', 'sub/-sum.test.{extension}', '-sub/sum.test.{extension}'):
+                with self.subTest(language=language, path=path_template):
+                    files = node_practice_files(language)
+                    extension = SOURCE_EXTENSION[language]
+                    path = path_template.format(extension=extension)
+                    files[f'tests/{path}'] = files.pop(f'tests/sum.test.{extension}')
+                    self.fresh_repository(files)
+                    self.assert_rejected(f'{PRACTICE}/tests/{path}', '옵션')
+
+    def test_이름_가운데의_대시는_통과한다(self):
+        for language in NODE_LANGUAGES:
+            with self.subTest(language=language):
+                files = node_practice_files(language)
+                extension = SOURCE_EXTENSION[language]
+                files[f'tests/sum-cases.test.{extension}'] = files.pop(f'tests/sum.test.{extension}')
+                self.fresh_repository(files)
+                self.assert_passes()
+
+
+# ---------------------------------------------------------------- 5. time_limit_seconds
+
+class TimeLimitTests(LanguageTestCase):
+    """backend 의 상한(ProblemShape.MAX_TIME_LIMIT_SECONDS = 45) — 생략하면 backend 가 60으로 읽어 틀린 꼴이 된다."""
+
+    def setUp(self):
+        super().setUp()
+        self.repository.add_practice(code_practice_files())
+        self.json_path = f'{PRACTICE}/practice.json'
+
+    def test_time_limit_seconds_가_45면_통과한다(self):
+        self.write_practice_json(self.base_json(time_limit_seconds=TIME_LIMIT_MAXIMUM))
+        self.assert_passes()
+
+    def test_time_limit_seconds_가_46이면_틀림(self):
+        self.write_practice_json(self.base_json(time_limit_seconds=TIME_LIMIT_MAXIMUM + 1))
+        self.assert_rejected(self.json_path, 'time_limit_seconds', str(TIME_LIMIT_MAXIMUM))
+
+    def test_time_limit_seconds_가_60이면_틀림(self):
+        self.write_practice_json(self.base_json(time_limit_seconds=60))
+        self.assert_rejected(self.json_path, 'time_limit_seconds', str(TIME_LIMIT_MAXIMUM))
+
+    def test_time_limit_seconds_가_없으면_틀림(self):
+        values = self.base_json()
+        del values['time_limit_seconds']
+        self.write_practice_json(values)
+        self.assert_rejected(self.json_path, 'time_limit_seconds')
+
+    def test_언어와_kind_와_상관없이_time_limit_seconds_가_없으면_틀림(self):
+        cases = [('python', code_practice_files('python')), ('java', design_practice_files())]
+        cases += [(language, node_practice_files(language)) for language in NODE_LANGUAGES]
+        for language, files in cases:
+            with self.subTest(language=language):
+                values = json.loads(files['practice.json'])
+                values.pop('time_limit_seconds', None)
+                files['practice.json'] = json.dumps(values, ensure_ascii=False)
+                self.fresh_repository(files)
+                self.assert_rejected(self.json_path, 'time_limit_seconds')
+
+
+# ---------------------------------------------------------------- 6. 그대로인 것
+
+class OtherLanguagesUnchangedTests(LanguageTestCase):
+    """Node 의 규칙은 javascript · typescript 에만 건다 — 다른 언어의 문제에서 같은 이름은 지금처럼 통과한다."""
+
+    NODE_LOOKING_FILES = {
+        'starter/package.json': '{}\n', 'solution/package.json': '{}\n',
+        'starter/test-data.txt': 'x\n', 'solution/test-data.txt': 'x\n',
+        'starter/test/fixtures.txt': 'x\n', 'solution/test/fixtures.txt': 'x\n',
+        'tests/test-utils.txt': 'x\n', 'tests/test/helper.txt': 'x\n', 'tests/-notes.txt': 'x\n',
+    }
+
+    def test_python_문제에는_Node_의_규칙이_걸리지_않는다(self):
+        files = code_practice_files('python')
+        files.update(self.NODE_LOOKING_FILES)
+        self.repository.add_practice(files)
+        self.assert_passes()
+
+    def test_java_kotlin_go_rust_문제에는_Node_의_규칙이_걸리지_않는다(self):
+        for language in ('java', 'kotlin', 'go', 'rust'):
+            with self.subTest(language=language):
+                files = code_practice_files(language)
+                del files['tests/test_two_sum.py']
+                files['tests/two_sum_check.txt'] = 'x\n'
+                files.update(self.NODE_LOOKING_FILES)
+                self.fresh_repository(files)
+                self.assert_passes()
+
+
+if __name__ == '__main__':
+    unittest.main()
