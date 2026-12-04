@@ -3,7 +3,7 @@
 여러 프로젝트에서 실제로 겪은 이슈를 **원리 단위로 추상화**해 모은 곳이다.\
 이슈 하나가 카드 하나가 아니다 — 같은 근본원인·같은 대응을 공유하는 이슈들을 **패턴 카드 하나**로 묶고, 각 사건 유형은 카드 안에서 **추상화 코드**(일반 이름·축약 로직)로 보인다.\
 카드에는 출처(프로젝트명·파일·라인)를 적지 않는다 — 문제 코드의 구조 자체가 문서에 드러나므로 그것으로 충분하다.\
-현재 카드 193개.
+현재 카드 194개.
 
 ## 분류 두 축
 
@@ -27,7 +27,7 @@
 | [`identity`](#identity) | 같은 대상인가 — 식별자·정체성 판정 | 2 |
 | [`single-source-of-truth`](#single-source-of-truth) | 같은 사실은 한 곳에서 파생 |5 |
 
-태그는 선택이다 — 12종 어느 주제에도 해당하지 않는 카드(66개)는 폴더 축으로만 분류한다.
+태그는 선택이다 — 12종 어느 주제에도 해당하지 않는 카드(67개)는 폴더 축으로만 분류한다.
 
 ## 포맷
 
@@ -42,7 +42,7 @@
 숫자 = 그 폴더 아래 패턴 카드 수.
 
 ```
-issue/  (193)
+issue/  (194)
 ├─ cross-cutting/               138
 │  ├─ concurrency/               12
 │  ├─ data/                      21
@@ -57,8 +57,9 @@ issue/  (193)
 │  ├─ search-engine/              8
 │  ├─ security/                  12
 │  └─ testing/                    6
-├─ java/                          5
+├─ java/                          6
 │  ├─ spring/                     1
+│  ├─ tomcat/                     1
 │  └─ (언어 레벨 카드)            4
 ├─ kotlin/                       10
 │  ├─ spring/                     7
@@ -271,6 +272,10 @@ issue/  (193)
 #### [java/spring/](java/spring/) — Spring·JPA 기본 동작
 
 - [framework-default-contracts](java/spring/framework-default-contracts/) — Spring·JPA의 기본 동작(프록시 self-invocation·자동설정 back-off·빈 이름 파생·정적 전체 UPDATE·save=merge·필터 자동등록·조건 평가 순서)은 명시하지 않으면 조용히 다르게 동작한다.
+
+#### [java/tomcat/](java/tomcat/) — 서블릿 컨테이너·실행기
+
+- [executor-queue-handoff-gauge](java/tomcat/executor-queue-handoff-gauge/) — Tomcat의 실행기는 빈 스레드가 있어도 일을 큐에 넣어 넘기므로 큐 길이 1은 "스레드를 기다렸다"가 아니다 — "기다림 없음"은 바쁜 스레드가 최대에 닿은 시간으로 보고, 게이지를 문턱과 견주기 전에 그 값을 만드는 구현을 읽는다.
 
 ### [kotlin/](kotlin/) — Kotlin/JVM·Spring
 
