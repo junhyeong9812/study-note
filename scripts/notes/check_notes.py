@@ -2,13 +2,18 @@
 """cs 노트 검증기 — 인자: 노트 폴더(여러 개) 또는 --all(cs/ 아래 1-question.md가 있는 폴더 전부 + 그 밖의 `practice/`).
 error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불릿 0 · 새 상대 링크 실존 · metadata.md 단계·날짜 ·
   제목 형식 · 제목 아래 머리말 없음 · 코드 펜스 언어 태그 · 리프 md만(예외: 실습 폴더 `practice/<NN-이름>/`) ·
-  실습 폴더의 꼴(들어 있는 것 · practice.json 칸(같은 칸 한 번 · title에 제어 문자 없음) ·
+  실습 폴더의 꼴(들어 있는 것 · practice.json 칸(같은 칸 한 번 · title에 제어 문자 없음 ·
+  time_limit_seconds는 반드시 적고 정수 1~45) ·
   tests/와 starter/·solution/ 경로 겹침(대소문자만 다른 것 포함) · 한 폴더 안에 대소문자만 다른 이름 없음 ·
   solution/이 starter/ 파일을 다 가짐 · Python이면 test_*.py · 링크 없음 · 경로 조각 이름 · 폴더 깊이 32단 · UTF-8 ·
   파일 200개·하나 256KB·합 2MB) · 주제 폴더 밖의 `practice/`.
+  javascript·typescript면 더: tests/에 그 언어의 *.test.{js,mjs,cjs}·*.test.{ts,mts,cts}(node_modules 아래 제외) ·
+  starter/·solution/에 러너가 Node 제출에서 거절하는 경로 없음(러너 node.go와 같은 경계) ·
+  tests/의 코드 파일 가운데 *.test.<코드 확장자>가 아닌데 Node가 테스트로 줍는 이름 없음 · 테스트 파일 경로가 `-`로 시작하지 않음.
   실습 폴더의 오류 줄 = `<주제 폴더 기준 경로>: <까닭>`, 틀린 곳은 전부 낸다. 실습 폴더 안의 md는 글 규칙의 대상이 아니다.
-warning(출력만, exit code 불변): 장애 항목 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대'.
-  metadata `형식 | 과제 이식`·`원고 이관` 노트는 warning 제외.
+warning(출력만, exit code 불변): 장애 항목 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대' ·
+  typescript 실습의 tests/tsconfig.json(쓰이지 않는다).
+  metadata `형식 | 과제 이식`·`원고 이관` 노트는 글의 warning 제외(실습의 warning은 낸다).
 (2026-10-08 rules-checker: docs/plans/2026-09-30/network-writing/check_new.py에서 이동)"""
 import datetime, json, os, re, stat, sys, unicodedata
 
@@ -149,7 +154,9 @@ PRACTICE_FIELDS = ('language', 'kind', 'title', 'time_limit_seconds')
 LANGUAGES = ('python', 'javascript', 'typescript', 'java', 'kotlin', 'go', 'rust')
 KINDS = ('code', 'design')
 TITLE_LIMIT = 80
-TIME_LIMIT_RANGE = (1, 300)
+TIME_LIMIT_RANGE = (1, 45)   # backend 가 한 요청으로 기다릴 수 있는 상한(ProblemShape.MAX_TIME_LIMIT_SECONDS)
+NODE_CODE_EXTENSIONS = ('js', 'mjs', 'cjs', 'ts', 'mts', 'cts')
+NODE_TEST_EXTENSIONS = {'javascript': ('js', 'mjs', 'cjs'), 'typescript': ('ts', 'mts', 'cts')}
 FILE_COUNT_LIMIT = 200
 FILE_SIZE_LIMIT = 256 * 1024
 TOTAL_SIZE_LIMIT = 2 * 1024 * 1024
@@ -226,15 +233,39 @@ def practice_json_errors(text, path):
         errors.append(f'{path}: title 에 제어 문자가 있음 (탭·NUL 등)')
     elif len(title) > TITLE_LIMIT:
         errors.append(f'{path}: title 이 {len(title)}자 — {TITLE_LIMIT}자까지')
-    if 'time_limit_seconds' in values:
+    if 'time_limit_seconds' not in values:   # 생략하면 backend 가 60으로 읽어 상한을 넘는다
+        errors.append(f'{path}: time_limit_seconds 칸이 없음 — 정수 {TIME_LIMIT_RANGE[0]}~{TIME_LIMIT_RANGE[1]} 로 적는다')
+    else:
         seconds = values['time_limit_seconds']
         if type(seconds) is not int or not TIME_LIMIT_RANGE[0] <= seconds <= TIME_LIMIT_RANGE[1]:   # bool은 int의 하위형이라 isinstance로는 통과한다
             errors.append(f'{path}: time_limit_seconds 는 정수 {TIME_LIMIT_RANGE[0]}~{TIME_LIMIT_RANGE[1]} ({seconds!r})')
     return errors, values
 
+def rejected_by_node_runner(path):
+    """러너가 Node 제출에서 거절하는 경로인가 — 러너 internal/language/node.go 의 isRejectedByNode 와 같은 경계
+    (path = starter/·solution/ 기준, 확장자를 보지 않는다, 대소문자 그대로)."""
+    segments = path.split('/')
+    last = segments[-1]
+    if 'node_modules' in segments or 'test' in segments[:-1] or last in ('package.json', 'tsconfig.json'):
+        return True
+    if any(infix in last for infix in ('.test.', '-test.', '_test.')):
+        return True
+    return (last.startswith('test-') and '.' in last[len('test-'):]) or last.startswith('test.')
+
+def picked_by_node_test(path):
+    """`node --test` 가 실행 폴더에서 테스트로 줍는 파일인가 — node 26 의 기본 무늬(`*.test.*` · `*-test.*` · `*_test.*` ·
+    `test-*.*` · `test.*` · 폴더 `test` 아래)이고 확장자가 코드(js·mjs·cjs·ts·mts·cts)인 것. node_modules 아래는 줍지 않는다."""
+    segments = path.split('/')
+    stem, dot, extension = segments[-1].rpartition('.')
+    if not dot or extension not in NODE_CODE_EXTENSIONS or 'node_modules' in segments:
+        return False
+    return ('test' in segments[:-1] or stem.endswith(('.test', '-test', '_test'))
+            or stem.startswith('test-') or stem == 'test')
+
 def practice_folder_errors(practice_folder, relative):
-    """실습 폴더 하나(`practice/<번호-이름>/`)의 꼴 — 틀린 곳을 전부 돌려준다(주제 폴더 기준 경로: 까닭)."""
+    """실습 폴더 하나(`practice/<번호-이름>/`)의 꼴 — (틀린 곳 전부, 경고 전부)를 돌려준다(줄 = 주제 폴더 기준 경로: 까닭)."""
     kinds, sizes, errors = practice_tree(practice_folder, relative)
+    warning_lines = []
     for name, kind in kinds.items():
         if '/' in name or kind == 'link':
             continue
@@ -310,20 +341,45 @@ def practice_folder_errors(practice_folder, relative):
     if 'starter' in trees and 'solution' in trees:
         for path in sorted(trees['starter'][0] - trees['solution'][0]):
             errors.append(f'{relative}/solution/{path}: 없음 — starter/{path} 가 있으면 solution 에도 둔다')
-    return errors
+    language = values.get('language') if isinstance(values, dict) else None
+    if language in NODE_TEST_EXTENSIONS:
+        for top in ('starter', 'solution'):
+            for path in sorted(trees[top][0]) if top in trees else ():
+                if rejected_by_node_runner(path):
+                    errors.append(f'{relative}/{top}/{path}: 러너가 Node 제출에서 거절하는 이름 — 테스트 파일 무늬'
+                                  '(`*.test.*` · `*-test.*` · `*_test.*` · `test-*.*` · `test.*`) · 폴더 `test` · '
+                                  '`package.json` · `tsconfig.json` · `node_modules` 는 starter/ · solution/ 에 두지 않는다')
+    if language in NODE_TEST_EXTENSIONS and 'tests' in trees:   # tests/ 기준 경로 = Node 가 받는 테스트 파일의 인자
+        extensions = NODE_TEST_EXTENSIONS[language]
+        shown = ' · '.join(f'`*.test.{extension}`' for extension in extensions)
+        if not any(picked_by_node_test(path) and re.fullmatch(r'.+\.test\.(' + '|'.join(extensions) + ')', path.rsplit('/', 1)[-1])
+                   for path in trees['tests'][0]):
+            errors.append(f'{relative}/tests: {language} 테스트 파일({shown})이 없음 — node_modules 아래의 것은 세지 않는다')
+        for path in sorted(trees['tests'][0]):
+            name = path.rsplit('/', 1)[-1]
+            if language == 'typescript' and name == 'tsconfig.json':
+                warning_lines.append(f'{relative}/tests/{path}: 쓰이지 않는다 — 러너는 이미지의 고정 tsconfig 로 타입 검사를 한다')
+            if not picked_by_node_test(path):
+                continue
+            if not re.fullmatch(r'.+\.test\.(' + '|'.join(NODE_CODE_EXTENSIONS) + ')', name):
+                errors.append(f'{relative}/tests/{path}: Node 가 테스트로 줍는 이름 — 늘 통과하는 테스트 하나가 결과에 더해진다. '
+                              '보조 파일은 `*-test.*` · `*_test.*` · `test-*.*` · `test.*` · 폴더 `test` 를 피해 이름 짓는다')
+            elif path.startswith('-'):
+                errors.append(f'{relative}/tests/{path}: 경로가 `-` 로 시작 — Node 가 옵션으로 읽어 정직한 풀이도 실패한다. 이름을 바꾼다')
+    return errors, warning_lines
 
 def practice_errors(folder):
-    """주제 폴더의 `practice/` — 실습 폴더만 담는다. 이름이 틀린 실습 폴더도 안을 계속 검사한다."""
+    """주제 폴더의 `practice/` — 실습 폴더만 담는다. 이름이 틀린 실습 폴더도 안을 계속 검사한다. (오류, 경고)를 돌려준다."""
     practice = os.path.join(folder, 'practice')
     if os.path.islink(practice):
-        return ['practice: 심볼릭 링크 — 실습 자리는 실제 폴더여야 한다']
+        return ['practice: 심볼릭 링크 — 실습 자리는 실제 폴더여야 한다'], []
     if not os.path.isdir(practice):
-        return ['practice: 폴더가 아님 — 실습 자리는 `practice/<번호-이름>/` 폴더']
+        return ['practice: 폴더가 아님 — 실습 자리는 `practice/<번호-이름>/` 폴더'], []
     try:
         names = sorted(os.listdir(practice))
     except OSError as error:
-        return [f'practice: 폴더를 읽을 수 없음 ({error.strerror})']
-    errors = []
+        return [f'practice: 폴더를 읽을 수 없음 ({error.strerror})'], []
+    errors, warning_lines = [], []
     for name in names:
         relative = f'practice/{name}'
         full = os.path.join(practice, name)
@@ -333,8 +389,10 @@ def practice_errors(folder):
             errors.append(f'{relative}: practice/ 아래에는 실습 폴더만 둔다'); continue
         if not PRACTICE_NAME.fullmatch(name):
             errors.append(f'{relative}: 폴더 이름은 `<두 자리 번호>-<소문자·숫자·하이픈>` (예: 01-two-sum)')
-        errors += practice_folder_errors(full, relative)
-    return errors
+        folder_errors, folder_warnings = practice_folder_errors(full, relative)
+        errors += folder_errors
+        warning_lines += folder_warnings
+    return errors, warning_lines
 
 def check(folder):
     """(errors, warnings)를 돌려준다."""
@@ -347,8 +405,9 @@ def check(folder):
             errs.append(f'{f} 없음'); continue
         files[f] = open(p, encoding='utf-8').read()
     for x in os.listdir(folder):
-        if x == 'practice':
-            errs += practice_errors(folder)
+        if x == 'practice':   # 실습의 경고는 글의 경고와 따로 — legacy 노트에서도 낸다
+            practice_errs, warns = practice_errors(folder)
+            errs += practice_errs
         elif not x.endswith('.md'):
             errs.append(f'비-md 파일 {x}')
     if len(files) < 3:
@@ -400,7 +459,7 @@ def check(folder):
     elif not (6 <= len(q) and (len(q) <= 10 or legacy)):   # 2026-10-08: metadata `형식 | 과제 이식`·`원고 이관`(질문 무손실 이관)은 상한만 면제
         errs.append(f'질문 수 {len(q)} (6~10)')
     if not legacy:
-        warns = warnings(files)
+        warns = warnings(files) + warns
     return errs, warns
 
 def all_leaves():

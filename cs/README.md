@@ -114,13 +114,13 @@
 | [scripts/notes/gen_area_readme.py](../scripts/notes/gen_area_readme.py) | 인자 없음 = 영역 표 재생성 · `--check` = 쓰지 않고 비교만 | 생성 문서가 생성기 출력과 다르면 실패 |
 
 - **error** — 하나라도 있으면 FAIL, exit 1. 위반이 0이거나 거의 없어 기계로 확실히 판정되는 규칙만 둔다: 3파일·리프 md만 · 제목 H1 형식·머리말 금지 · 7절 순서 · 빈 절·빈 불릿 · 상대 링크 실재 · 질문 6~10·정답 번호 일치 · 코드 펜스 언어 태그 · metadata 단계·날짜 · 실습 폴더의 꼴(§8) · 생성 문서 `--check`.
-- **warning** — 출력만 하고 exit code에 영향이 없다: 장애 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대'. 새 기계 규칙은 warning부터 넣는다.
+- **warning** — 출력만 하고 exit code에 영향이 없다: 장애 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대' · TypeScript 실습의 `tests/tsconfig.json`(§8). 새 기계 규칙은 warning부터 넣는다.
 - **사람 검수** — 표시 없는 규칙(작성 주체, `[?]`·사실 대조, 질문 유형 태그, 용어 풀이 형식, "(예시)", '모든', 노트 안 모순, 코드 언어 선택, 실험 내용).
 - **자동 실행** — GitHub Actions `.github/workflows/notes-check.yml`이 push·pull request마다 검사기의 테스트(`python3 -m unittest discover -s scripts/notes/tests`)와 `check_notes.py --all`과 `gen_area_readme.py --check`를 돌린다. 실패는 빨간불로 보일 뿐 병합을 막지는 않는다. 집필 중에는 브리핑의 자기 검증으로 담당 폴더에 `check_notes.py`를 돌린다.
 
 ### 8. 실습 폴더 — 문제 · 테스트 · 모범 답안 (2026-11-28)
 
-주제를 손으로 풀어 보는 실습 문제는 주제 폴더 안에 둔다. 사이트의 러너가 제출물 위에 `tests/`를 덮어 테스트를 돌린다. 꼴(자리·들어 있는 것·`practice.json`의 칸·겹침·크기·이름·`test_*.py`)은 **[E]**, `problem.md`의 내용과 pytest·표준 라이브러리·진입 명령은 사람 검수다.
+주제를 손으로 풀어 보는 실습 문제는 주제 폴더 안에 둔다. 사이트의 러너가 제출물 위에 `tests/`를 덮어 테스트를 돌린다. 꼴(자리·들어 있는 것·`practice.json`의 칸·겹침·크기·이름·언어마다의 테스트 파일과 이름)은 **[E]**, `problem.md`의 내용과 테스트 도구·표준 라이브러리·진입 명령은 사람 검수다.
 
 - **자리** — 주제 폴더(`1-question.md`가 있는 리프) 안의 `practice/<두 자리 번호>-<이름>/`. 이름은 소문자·숫자 조각을 하이픈으로 잇는다(예: `practice/01-two-sum/`). `practice/` 바로 아래에는 실습 폴더만 둔다. 주제 폴더가 아닌 곳의 `practice/`는 틀림이다.
 - **들어 있는 것** — 이 다섯만. 그 밖의 파일·폴더는 틀림이다.
@@ -133,10 +133,18 @@
   - `language` — `python` · `javascript` · `typescript` · `java` · `kotlin` · `go` · `rust` 중 하나(소문자 그대로).
   - `kind` — `code` · `design` 중 하나.
   - `title` — 한 줄, 1~80자(공백만으로는 안 된다). 탭·NUL 같은 제어 문자는 두지 않는다(화면에 그대로 보이는 글이다).
-  - `time_limit_seconds` — 정수 1~300. 생략하면 60이다.
+  - `time_limit_seconds` — 정수 1~45. 반드시 적는다(사이트가 한 요청으로 기다릴 수 있는 상한이 45초다 — 생략하면 사이트가 60으로 읽어 문제를 받지 않는다).
 - **덮어쓰기의 차례** — 실행 폴더 = 제출물(또는 `starter/`·`solution/`) 위에 `tests/`를 그대로 덮는다. 그래서 `tests/`의 경로는 `starter/`·`solution/`의 경로와 겹치지 않는다(파일과 폴더가 같은 경로인 것도, 대소문자만 다른 경로도 겹침이다 — 대소문자를 가리지 않는 파일 시스템에서는 같은 자리다). `solution/`은 `starter/`의 모든 파일 경로를 가진다(더 가질 수 있다).
 - **크기·이름** — 실습 폴더 하나에 파일 200개 · 파일 하나에 256KB · 합 2MB(`problem.md`·`practice.json`까지 센다). 심볼릭 링크는 두지 않는다. 경로 조각은 `.`으로 시작하지 않고 영문·숫자·`._-`만 쓴다. 한 폴더 안에 대소문자만 다른 두 이름을 두지 않는다(같은 까닭). `starter/`·`tests/`·`solution/` 아래의 폴더는 32단까지다(`starter/a/b/file.py` = 2단 — 끝없이 깊은 폴더가 검사기·러너를 멈추지 않게). 파일은 전부 UTF-8.
 - **Python의 기본** — 테스트는 pytest, `tests/` 아래에 `test_*.py`가 하나 이상. 표준 라이브러리만 쓴다. 진입 명령은 언어의 기본값이고 문제가 바꾸지 못한다.
+- **JavaScript · TypeScript의 기본** — 테스트는 Node 내장 `node:test` · `node:assert`이고 표준 라이브러리만 쓴다. 실행 때 네트워크가 없다. 진입 명령은 러너의 것이고 문제가 바꾸지 못한다.
+  - 테스트 파일 — `tests/` 아래 어느 깊이든 JavaScript는 `*.test.js` · `*.test.mjs` · `*.test.cjs`, TypeScript는 `*.test.ts` · `*.test.mts` · `*.test.cts`가 하나 이상. `node_modules` 아래의 것은 세지 않는다(Node가 건너뛰어 테스트가 0개가 된다). 이름은 대소문자 그대로 본다 — `Sum.Test.mjs`는 테스트 파일이 아니고 Node도 줍지 않는다.
+  - `starter/` · `solution/`에 둘 수 없는 이름 — 테스트 파일 무늬(`*.test.*` · `*-test.*` · `*_test.*` · `test-*.*` · `test.*`, 확장자와 상관없이), 폴더 `test` 아래, `package.json` · `tsconfig.json`, `node_modules` 아래. 러너가 제출에서 이런 경로를 거절하므로, 모범 답안이나 시작 코드에 있으면 그 문제는 처음부터 풀 수 없다.
+  - `tests/`의 보조 코드 파일(`.js` · `.mjs` · `.cjs` · `.ts` · `.mts` · `.cts`) — `*-test.*` · `*_test.*` · `test-*.*` · `test.*` · 폴더 `test` 아래를 피해 이름 짓는다(예: `helpers.mjs`). Node가 그런 파일을 테스트로 주워 늘 통과하는 테스트 하나가 결과에 더해진다. 자료 파일(`test-data.json` 등)과 `package.json`은 괜찮다.
+  - 테스트 파일의 `tests/` 기준 경로는 `-`로 시작하지 않는다. Node가 그 이름을 옵션으로 읽어 정직한 풀이도 실패한다.
+  - `tests/tsconfig.json`은 쓰이지 않는다 — 타입 검사의 설정은 러너의 것이다(두면 **[W]**).
+  - TypeScript 문제의 `tests/`에 JSX가 든 `.tsx` 파일을 두지 않는다(러너의 타입 검사가 JSX를 받지 않아 빌드가 실패한다). `tests/node_modules/` 아래에 `.ts` 보조 파일을 두지 않는다(Node가 그 자리의 TypeScript를 실행하지 않는다). 검사기는 이 둘을 잡지 못한다 — 문제를 올리기 전에 모범 답안으로 한 번 채점해 본다.
+  - TypeScript의 타입 검사가 지키는 것은 테스트가 보는 선언 타입까지다. 풀이 안쪽의 타입 오류는 제출이 끌 수 있으므로(`// @ts-ignore` · `as any` 등), 타입을 올바르게 쓰는 것 자체를 통과의 기준으로 삼지 않는다.
 - 지금 검사기는 `cs/` 아래의 실습 폴더만 본다.
 
 ## 주제 현황
