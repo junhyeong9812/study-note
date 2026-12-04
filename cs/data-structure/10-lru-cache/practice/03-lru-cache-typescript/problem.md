@@ -16,7 +16,8 @@ lru/
   problems.ts      캐시를 쓰는 쪽 — hitRatio, deduplicateStream (캐시는 cache.ts 의 것을 쓴다)
 ```
 
-공개 표면은 다음과 같다. 비공개 필드(`#`로 시작하거나 `private`)와 메서드는 마음대로 더해도 된다. 테스트는 공개 표면만 본다.
+공개 표면은 다음과 같다. 비공개 필드(`#`로 시작하거나 `private`)와 메서드는 마음대로 더해도 된다. 테스트는 공개 표면만 본다.\
+공개 꼴의 타입 매개변수(`Key` · `Value` · `Item`)에는 제약(`extends`)을 달지 않는다 — 테스트가 제약 없는 `LruCache<Key, Value>`로 쓰므로(`function statistics<Key, Value>(cache: LruCache<Key, Value>)` 등), `Value extends {} | null`처럼 달면 타입 검사에서 걸린다(`TS2344`). `undefined`를 막는 것은 `put`의 실행 때 검사다(요구사항 7).
 
 ```typescript
 // lru/linked-list.ts
@@ -73,7 +74,7 @@ export function deduplicateStream<Item>(capacity: number, stream: readonly Item[
    - 이미 있는 키 — 값을 바꾸고 가장 최근으로 옮긴다. 축출도 통계 변화도 없다.
    - 새 키, 자리 있음 — 가장 최근 자리에 넣는다.
    - 새 키, 꽉 참 — 가장 오래 안 쓴 것을 버리고(`evictions`를 하나 올린다) 넣는다. 용량만큼은 버리지 않고 담는다.
-7. `put`의 값 타입은 `Value`다 — `Value`가 `undefined`를 품지 않으면 `put(key, undefined)`는 타입 검사에서 막힌다(테스트가 `// @ts-expect-error`로 이것을 본다. 값 타입을 `Value | undefined`로 넓히면 그 줄이 쓸모없어져 타입 검사가 실패한다). 타입 검사 없이 부르는 쪽을 위해 실행 중에도 막는다 — `value`가 `undefined`면 `TypeError`를 던지고 캐시는 그대로다(순서 · 크기 · 값 · 통계 모두). `null` · `0` · `""` · `false`는 값이다.
+7. `put`의 값 타입은 `Value`다 — `Value`가 `undefined`를 품지 않으면 `put(key, undefined)`는 타입 검사에서 막힌다(테스트가 `// @ts-expect-error`로 이것을 본다. 값 타입을 `Value | undefined`로 넓히면 그 줄이 쓸모없어져 타입 검사가 실패한다). `Value`에 제약을 달아 막지는 않는다(위 "공개 표면" — 테스트가 제약 없는 꼴로 쓴다). 타입 검사 없이 부르는 쪽을 위해 실행 중에도 막는다 — `value`가 `undefined`면 `TypeError`를 던지고 캐시는 그대로다(순서 · 크기 · 값 · 통계 모두). `null` · `0` · `""` · `false`는 값이다.
 8. `contains(key)`는 있는지만 본다. 순서도 통계도 바꾸지 않는다.
 9. `remove(key)`는 지운 값을, 없으면 `undefined`를 돌려준다. 축출이 아니므로 `evictions`를 세지 않는다.
 10. `keysInOrder()`는 키를 오래된 것부터 최근 것까지 돌려준다 — 앞에서부터 곧 버려질 차례다. `size`와 그 길이는 언제나 같다.
@@ -90,7 +91,7 @@ export function deduplicateStream<Item>(capacity: number, stream: readonly Item[
 
 - 키는 `Map`의 키 규칙(SameValueZero)으로 가른다 — `1`과 `"1"`은 다른 키이고, 객체는 같은 참조여야 같은 키다. 값은 `undefined`가 아닌 아무 값이다.
 - 용량은 1부터 20만까지, 테스트 하나의 연산 수는 60만까지다.
-- 시간: 용량 20만의 꽉 찬 캐시에서 (가) `get` · `put` 20만 번, (나) `contains` · `remove` · 다시 `put` 5만 바퀴가 각각 5초 안에 끝나야 한다. O(1) 풀이는 러너(CPU 하나)에서 각각 0.5초 안쪽이고, CPU를 4분의 1로 줄여도 2초 안쪽이다(실측). 연산마다 줄이나 배열을 훑으면(`indexOf` · `splice` · `findIndex` 포함) 넘는다.
+- 시간: 용량 20만의 캐시에서 세 가지를 잰다. (가) 빈 캐시를 `put` 20만 번으로 채우고 이어서 `get` · `put` 20만 번 — 채우기까지 합쳐 5초 안. (나) 꽉 찬 캐시에서 `contains` · `remove` · 다시 `put` 5만 바퀴 — 채우기는 빼고 5초 안. (다) 접근 20만 번의 `hitRatio` 한 번 — 5초 안. O(1) 풀이는 러너(CPU 하나)에서 테스트마다 0.5초 안쪽이고, CPU를 4분의 1로 줄여도 가장 느린 값이 (가) 1.8초 · (나) 1.2초 · 적중률 0.5초였다(실측 10번 — 테스트 하나가 시작해서 끝날 때까지의 시간이라 (가)는 채우기를 포함한다). 연산마다 줄이나 배열을 훑으면(`indexOf` · `splice` · `findIndex` 포함) 넘는다.
 - 내장 `Map`은 키를 넣은 차례를 기억한다. 그래서 키를 지웠다 다시 넣어 맨 뒤로 보내고 `keys().next()`로 맨 앞을 꺼내면 줄 없이도 LRU가 된다. 이 지름길을 쓰지 않는다. `Map`은 "키 → 노드"를 찾는 데에만 쓰고, 순서는 직접 만든 줄이 든다. 맵과 줄을 직접 엮는 것이 이 문제다. 테스트는 이것을 따로 가르지 않는다 — 다만 실측에서 이 지름길은 시간 테스트 (가)에 상한 5초 가운데 4.5초가 걸렸고(CPU 하나), CPU를 4분의 1로 줄이자 상한을 넘었다. 기계에 따라 통과하기도 걸리기도 하므로 통과를 근거로 삼지 않는다.
 - 의존성(npm 패키지)은 쓸 수 없다. 실행 때 네트워크가 없다.
 
@@ -109,7 +110,7 @@ export function deduplicateStream<Item>(capacity: number, stream: readonly Item[
 - `linked-list.test.ts` — 빈 줄 · 하나 · 가운데 · 처음 · 끝에서 빼기, 떼어낸 노드의 손 놓기. 줄을 앞뒤로 훑어 서로의 역순인지 본다.
 - `lru-cache.test.ts` — 용량과 축출 · `get`의 순서 갱신 · `contains` · `put`의 세 경우 · `undefined`를 거절한 뒤 그대로인 캐시 · `remove` · 키의 규칙, 그리고 같은 연산을 느린 모형에도 흘려 연산마다 결과를 견주는 테스트(씨앗 고정).
 - `cache-problems.test.ts` — 글의 손 추적 예 · 정수로 자르지 않기 · 순차 스캔 0% · 창의 크기.
-- `speed.test.ts` — 큰 캐시에서의 시간(`get` · `put`, `contains` · `remove`, 적중률). 연산 1,000번마다 시간을 재어 상한을 넘는 자리에서 멈춘다.
+- `speed.test.ts` — 큰 캐시에서의 시간(`get` · `put`, `contains` · `remove`, 적중률). (가) · (나)는 연산 1,000번마다 시간을 재어 상한을 넘는 자리에서 멈춘다. 적중률은 `hitRatio` 한 번을 통째로 잰 뒤에 상한과 견주므로, 느린 풀이면 끝까지 돈 뒤에 실패한다.
 - `seeded-random.ts` — 테스트가 쓰는 씨앗 고정 난수(테스트 파일이 아니다).
 
 타입 검사가 지키는 것은 테스트가 보는 공개 꼴의 타입까지다. 풀이 안쪽에서 `as` · `!`로 타입을 좁히는 것은 테스트가 가르지 않는다 — 어디서 왜 좁히는지는 스스로 본다(꼬리표 때문에 `key`가 `Key | undefined`인 것을 `keysInOrder`에서 어떻게 다룰지가 그 자리다).
