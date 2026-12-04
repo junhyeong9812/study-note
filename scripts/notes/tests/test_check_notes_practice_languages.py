@@ -294,6 +294,37 @@ class NodeTestsHelperTests(LanguageTestCase):
                     if line.startswith(f'{PRACTICE}/tests/tsconfig.json') and '쓰이지 않' in line]
         self.assertTrue(matching, f'tests/tsconfig.json 의 경고 줄이 없음:\n{output}')
 
+    def tsconfig_warning_lines(self, output):
+        return [line for line in self.warning_lines(output)
+                if line.startswith(f'{PRACTICE}/tests/tsconfig.json') and '쓰이지 않' in line]
+
+    def add_typescript_practice_with_tsconfig(self):
+        files = node_practice_files('typescript')
+        files['tests/tsconfig.json'] = '{"compilerOptions": {"strict": true}}\n'
+        self.repository.add_practice(files)
+
+    def test_legacy_주제에서도_tests_tsconfig_json_의_경고가_나온다(self):
+        """metadata `형식 | 과제 이식` 노트는 글의 경고를 내지 않는다 — 실습의 경고는 그와 따로 낸다."""
+        metadata_path = self.repository.root / LEAF / 'metadata.md'
+        metadata_path.write_text(metadata_path.read_text(encoding='utf-8') + '| 형식 | 과제 이식 |\n', encoding='utf-8')
+        self.add_typescript_practice_with_tsconfig()
+        output = self.assert_passes()
+        self.assertTrue(self.tsconfig_warning_lines(output), f'legacy 주제에서 tests/tsconfig.json 의 경고 줄이 없음:\n{output}')
+
+    def test_글_파일이_모자란_주제에서도_오류와_함께_tests_tsconfig_json_의_경고가_나온다(self):
+        (self.repository.root / LEAF / '2-summary.md').unlink()
+        self.add_typescript_practice_with_tsconfig()
+        output = self.assert_rejected('2-summary.md 없음')
+        self.assertTrue(self.tsconfig_warning_lines(output), f'글 파일이 모자란 주제에서 경고 줄이 없음:\n{output}')
+
+    def test_javascript_의_tests_tsconfig_json_에는_경고가_없다(self):
+        files = node_practice_files('javascript')
+        files['tests/tsconfig.json'] = '{"compilerOptions": {"strict": true}}\n'
+        self.repository.add_practice(files)
+        output = self.assert_passes()
+        self.assertFalse([line for line in self.warning_lines(output) if 'tsconfig' in line],
+                         f'javascript 문제에 tsconfig 경고가 나오면 안 됨:\n{output}')
+
 
 # ---------------------------------------------------------------- 4. `-` 로 시작하는 테스트 파일 경로
 
