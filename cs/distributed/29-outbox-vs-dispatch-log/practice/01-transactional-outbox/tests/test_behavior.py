@@ -177,3 +177,20 @@ def test_each_build_gets_its_own_default_store():
     with pytest.raises(LookupError):
         second.status_of(order_id)
     assert first.relay_once() == 1
+
+
+def test_build_without_a_store_uses_new_memory_store(monkeypatch):
+    # store 가 None 이면 build 는 new_memory_store() 로 저장소를 만든다 — 그 저장소의 약속은 test_behavior_store.py 가 본다.
+    import orders.bootstrap
+
+    made = []
+
+    def recording_new_memory_store():
+        made.append(FakeStore())
+        return made[-1]
+
+    monkeypatch.setattr(orders.bootstrap, "new_memory_store", recording_new_memory_store)
+    app = build(broker=FakeBroker())
+    assert len(made) == 1, "build(store=None) 이 new_memory_store() 를 한 번 불러 저장소를 만들어야 한다"
+    app.place_order("customer-1", 10_000)
+    assert len(made[0].commits) == 1, "build 가 new_memory_store() 로 만든 저장소를 쓰지 않는다"

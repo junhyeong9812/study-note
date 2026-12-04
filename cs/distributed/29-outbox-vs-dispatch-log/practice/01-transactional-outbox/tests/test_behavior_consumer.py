@@ -62,6 +62,19 @@ def test_the_same_message_twice_is_processed_once():
     assert app.points_of("customer-1") == 100, "같은 message_id 를 다시 받으면 처리하지 않는다"
 
 
+def test_the_same_content_with_another_message_id_is_another_event():
+    # 중복을 가리는 열쇠는 사건의 id(message_id)다 — 주문 · 상태가 같아도 message_id 가 다르면 둘 다 처리한다.
+    app, store, broker = assemble()
+    app.approve(app.place_order("customer-1", 10_000))
+    app.relay_once()
+    approval = next(message for message in broker.published if message["status"] == "APPROVED")
+    app.consume(approval)
+    app.consume({**approval, "message_id": approval["message_id"] + "-another"})
+    assert app.points_of("customer-1") == 200, (
+        "내용은 같고 message_id 만 다른 두 메시지는 서로 다른 사건이다 — 중복은 (주문, 상태)가 아니라 message_id 로 가린다"
+    )
+
+
 def test_a_resent_message_after_a_crash_earns_points_once():
     # 발행기가 내보낸 뒤 표시 전에 죽어 승인 메시지가 두 번 나간다 — 받는 쪽은 한 번만 적립한다.
     app, store, broker = assemble()
@@ -74,3 +87,17 @@ def test_a_resent_message_after_a_crash_earns_points_once():
     assert len(approvals) == 2, "준비: 승인 메시지가 두 번 나갔어야 한다"
     deliver_all(app, broker)
     assert app.points_of("customer-1") == 100
+
+
+def test_each_build_keeps_its_own_record_of_processed_messages():
+    # 받는 쪽의 기록(처리한 message_id · 포인트)도 build 마다 따로다 — 모듈 전역에 두지 않는다.
+    first, first_store, first_broker = assemble()
+    first.approve(first.place_order("customer-1", 10_000))
+    first.relay_once()
+    second, second_store, second_broker = assemble()
+    deliver_all(first, first_broker)
+    deliver_all(second, first_broker)
+    assert first.points_of("customer-1") == 100
+    assert second.points_of("customer-1") == 100, (
+        "다른 build 의 받는 쪽이 이미 처리한 message_id 라며 건너뛰었다 — 처리한 기록을 모듈 전역에 두지 않는다"
+    )

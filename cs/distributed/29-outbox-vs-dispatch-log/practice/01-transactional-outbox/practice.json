@@ -1,6 +1,6 @@
 {
   "language": "python",
   "kind": "design",
-  "title": "아웃박스로 발행을 보장하기 — 저장과 발행 기록을 한 단위로",
+  "title": "아웃박스로 발행을 보장하기 — 보낼 것을 업무 변경과 함께 기록하기",
   "time_limit_seconds": 30
 }

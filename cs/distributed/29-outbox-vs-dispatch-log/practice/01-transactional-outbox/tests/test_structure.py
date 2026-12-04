@@ -1,7 +1,8 @@
 """구조 — 계층이 있는가 · 의존이 안쪽으로만 향하는가 · 조립 지점은 조립만 하는가.
 
 제출 파일의 소스를 표준 라이브러리 ast 로 읽어 import 를 센다. 상대 import 는 절대 이름으로 풀고,
-`from orders import infra` 는 `orders.infra` 로 센다. 마지막 두 테스트는 새 프로세스에서 실제로 import 해 본다.
+`from orders import infra` 는 `orders.infra` 로 센다. 실행해서 보는 것은 둘이다 — new_memory_store() 가 돌려준
+저장소가 사는 계층, 새 프로세스에서 안쪽 계층만 import 했을 때 올라오는 계층.
 
 제출물의 자리: 러너는 테스트 파일을 제출물과 같은 폴더(실행 폴더의 루트)에 놓는다 —
 이 파일의 폴더가 곧 제출물의 루트다. 현재 폴더 · sys.path 에 기대지 않는다.
@@ -18,6 +19,10 @@ SUBMISSION_ROOT = Path(__file__).resolve().parent
 PACKAGE = "orders"
 LAYERS = ("domain", "application", "infra")
 BOOTSTRAP = SUBMISSION_ROOT / PACKAGE / "bootstrap.py"
+# 조립 지점에 둘 함수 — 앱을 조립하는 build 와 기본 저장소를 만드는 new_memory_store
+BOOTSTRAP_FUNCTIONS = ("build", "new_memory_store")
+# 제출물 루트에 함께 놓이는 테스트의 파일 — 러너가 테스트를 제출물과 같은 폴더에 놓는다
+TEST_SUPPORT_FILES = {"conftest.py", "fake_ports.py"}
 # 계층마다 import 해도 되는 orders 의 다른 계층 — 의존은 안쪽(domain)으로만 향한다
 ALLOWED = {
     "domain": set(),
@@ -84,6 +89,18 @@ def layer_of(module):
     return None
 
 
+def is_other_submission_module(module):
+    """제출물 루트의 다른 최상위 모듈(orders 밖의 파일 · 폴더 · 테스트 보조 모듈)인가 — 표준 라이브러리는 아니다."""
+    top = module.split(".")[0]
+    if not top or top == PACKAGE:
+        return False
+    return (SUBMISSION_ROOT / top).is_dir() or (SUBMISSION_ROOT / f"{top}.py").is_file()
+
+
+def is_test_file(name):
+    return name in TEST_SUPPORT_FILES or (name.startswith("test_") and name.endswith(".py"))
+
+
 # --- 있어야 할 것 ------------------------------------------------------------------------------
 
 
@@ -91,6 +108,19 @@ def layer_of(module):
 def test_layer_package_has_code(layer):
     code_files = [path for path in layer_files(layer) if path.name != "__init__.py"]
     assert code_files, f"{PACKAGE}/{layer}/ 에 코드 파일(.py — __init__.py 말고)이 없다"
+
+
+def test_submission_holds_only_the_package():
+    extra = sorted(
+        entry.name
+        for entry in SUBMISSION_ROOT.iterdir()
+        if entry.name != PACKAGE and entry.name != "__pycache__" and not entry.name.startswith(".")
+        and not (entry.is_file() and is_test_file(entry.name))
+    )
+    assert not extra, (
+        f"제출물의 최상위에는 {PACKAGE}/ 하나만 둔다 — 더 있는 것: {extra}. "
+        f"코드는 {PACKAGE}/ 의 계층 안으로 옮긴다"
+    )
 
 
 def test_package_holds_only_the_bootstrap_and_the_layers():
@@ -110,15 +140,30 @@ def test_package_holds_only_the_bootstrap_and_the_layers():
 @pytest.mark.parametrize("layer", LAYERS)
 def test_layer_dependency_direction(layer):
     violations = {}  # "파일:줄" → 그 줄이 import 한 바깥 모듈(`from a import b` 의 a · a.b 가운데 앞의 것 하나)
+    outside = {}  # "파일:줄" → orders 밖의 제출 모듈을 import 한 줄
     for path in layer_files(layer):
         for line, module in imported_modules(path):
             target = layer_of(module)
             if (target in LAYERS and target != layer and target not in ALLOWED[layer]) or target == "bootstrap":
                 violations.setdefault(f"{relative(path)}:{line}", f"{relative(path)}:{line} → {module}")
+            elif is_other_submission_module(module):
+                outside.setdefault(f"{relative(path)}:{line}", f"{relative(path)}:{line} → {module}")
     allowed = ", ".join(sorted(ALLOWED[layer])) or "없음"
     assert not violations, (
         f"{layer} 계층은 다른 계층 가운데 [{allowed}] 만 import 할 수 있다(의존은 안쪽으로만 · 조립 지점은 누구도 import 하지 않는다): "
         + "; ".join(violations.values())
+    )
+    assert not outside, (
+        f"{layer} 계층이 {PACKAGE} 밖의 제출 모듈을 import 한다 — 코드는 {PACKAGE}/ 의 계층 안에 둔다(표준 라이브러리는 된다): "
+        + "; ".join(outside.values())
+    )
+
+
+def test_bootstrap_does_not_import_other_submission_modules():
+    assert BOOTSTRAP.is_file(), f"{PACKAGE}/bootstrap.py 가 없다"
+    outside = [f"{relative(BOOTSTRAP)}:{line} → {module}" for line, module in imported_modules(BOOTSTRAP) if is_other_submission_module(module)]
+    assert not outside, (
+        f"bootstrap.py 가 {PACKAGE} 밖의 제출 모듈을 import 한다 — 조립 지점은 {PACKAGE} 의 계층만 잇는다: " + "; ".join(sorted(set(outside)))
     )
 
 
@@ -154,23 +199,30 @@ def test_bootstrap_only_assembles():
     assert BOOTSTRAP.is_file(), f"{PACKAGE}/bootstrap.py 가 없다"
     tree = parse(BOOTSTRAP)
     problems = []
-    builds = []
+    functions = {name: [] for name in BOOTSTRAP_FUNCTIONS}
     for index, node in enumerate(tree.body):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             continue
         if index == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
             continue  # 모듈 docstring
-        if isinstance(node, ast.FunctionDef) and node.name == "build":
-            builds.append(node)
+        if isinstance(node, ast.FunctionDef) and node.name in functions:
+            functions[node.name].append(node)
+            continue
+        if isinstance(node, ast.If) and any(isinstance(inner, (ast.Import, ast.ImportFrom)) for inner in ast.walk(node)):
+            problems.append(
+                f"bootstrap.py:{node.lineno} if 블록 안의 import — `if TYPE_CHECKING:` 블록도 둘 수 없다"
+                "(bootstrap 에는 import 문과 build · new_memory_store 함수만 · 타입 힌트가 필요하면 계층 쪽에 둔다)"
+            )
             continue
         problems.append(f"bootstrap.py:{node.lineno} {type(node).__name__}" + (f" {node.name}" if hasattr(node, "name") else ""))
-    assert len(builds) == 1, "bootstrap.py 에 build 함수가 하나 있어야 한다"
-    for node in ast.walk(builds[0]):
-        if node is not builds[0] and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
-            problems.append(f"bootstrap.py:{node.lineno} build 안의 {type(node).__name__}")
+    for name, found in functions.items():
+        assert len(found) == 1, f"bootstrap.py 에 {name} 함수가 하나 있어야 한다(지금 {len(found)}개)"
+        for node in ast.walk(found[0]):
+            if node is not found[0] and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                problems.append(f"bootstrap.py:{node.lineno} {name} 안의 {type(node).__name__}")
     assert not problems, (
-        "bootstrap.py 에는 import 와 build 함수만 둔다(클래스 · 다른 함수 · build 안의 함수 · lambda 는 계층으로 옮긴다): "
-        + "; ".join(problems)
+        "bootstrap.py 에는 import 문과 build · new_memory_store 함수만 둔다"
+        "(클래스 · 다른 함수 · 함수 안의 함수 · lambda 는 계층으로 옮긴다): " + "; ".join(problems)
     )
 
 
@@ -179,6 +231,15 @@ def test_bootstrap_wires_the_application_and_the_infra():
     used = {layer_of(module) for _, module in imported_modules(BOOTSTRAP)}
     missing = [layer for layer in ("application", "infra") if layer not in used]
     assert not missing, f"bootstrap.py 가 {missing} 를 import 하지 않는다 — 조립 지점은 계층을 만들어 잇는 곳이다"
+
+
+def test_the_memory_store_lives_in_infra():
+    from orders.bootstrap import new_memory_store
+
+    store = new_memory_store()
+    assert type(store).__module__.startswith(f"{PACKAGE}.infra."), (
+        f"new_memory_store() 가 돌려준 저장소({type(store).__module__}.{type(store).__qualname__})는 {PACKAGE}/infra/ 에 둔다"
+    )
 
 
 # --- 실행해서도 본다 ---------------------------------------------------------------------------

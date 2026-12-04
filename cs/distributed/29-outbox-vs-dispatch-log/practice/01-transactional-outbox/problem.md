@@ -1,4 +1,4 @@
-# 아웃박스로 발행을 보장하기 — 저장과 발행 기록을 한 단위로
+# 아웃박스로 발행을 보장하기 — 보낼 것을 업무 변경과 함께 기록하기
 
 주문이 `PENDING → APPROVED → SHIPPED`로 바뀔 때마다 그 사실을 메시지로 내보내는 작은 서비스를 계층으로 나눠 만든다.\
 글의 outbox 쪽을 손으로 해 보는 문제다. 업무 상태의 저장과 "보낼 것"의 기록(아웃박스)을 한 작업 단위로 쓰고, 발행기(릴레이)는 따로 돌며 아웃박스에서 꺼내 내보낸다.\
@@ -13,22 +13,26 @@
 ```text
 orders/
   __init__.py
-  bootstrap.py     조립 지점 — build() 하나
+  bootstrap.py     조립 지점 — build() 와 new_memory_store()
   domain/          주문의 규칙(전이 · 금액 · 메시지의 내용 · 포인트 셈)
   application/     쓰임새(주문 바꾸기 · 발행기 · 받는 쪽)와 포트
   infra/           포트의 메모리 구현(기본 저장소 등)
 ```
 
-조립 지점의 약속은 다음과 같다. 테스트는 이 함수와 아래 두 포트의 꼴만 쓴다.
+조립 지점의 약속은 다음과 같다. 테스트는 이 두 함수와 아래 두 포트의 꼴만 쓴다.
 
 ```python
 # orders/bootstrap.py
 def build(*, broker, store=None):   # 테스트는 늘 키워드로 부른다
     ...                             # 아래 표의 메서드를 가진 앱 객체를 돌려준다
+
+def new_memory_store():
+    ...                             # orders/infra 의 메모리 저장소를 새로 하나 만들어 돌려준다
 ```
 
 - `broker` — 브로커 포트. 테스트가 늘 가짜를 넘긴다.
-- `store` — 저장소 포트. `None`이면 `orders/infra`의 메모리 저장소를 **build 마다 새로** 만들어 쓴다(모듈 전역에 두지 않는다).
+- `store` — 저장소 포트. `None`이면 `new_memory_store()`를 불러 **build 마다 새로** 만든 저장소를 쓴다(모듈 전역에 두지 않는다).
+- `new_memory_store()` — 아래 저장소 포트를 지키는 메모리 저장소. 클래스는 `orders/infra`에 두고, 여기서는 만들어 돌려주기만 한다. 테스트는 이것을 따로 불러 저장소의 약속(작업 단위 · 복사)을 본다.
 
 앱 객체의 메서드는 다음 표와 같다.
 
@@ -61,6 +65,7 @@ store.mark_published(message_id)  # 내보냈다고 표시한다
 ```
 
 - 작업 단위의 어느 호출이든(`save_order` · `add_outbox` · `commit`) 예외를 던질 수 있다. 그러면 그 작업 단위의 것은 아무것도 남지 않는다. commit 이나 rollback 을 한 작업 단위는 다시 쓰지 않는다 — 다음 쓰기는 `begin()`으로 새로 연다.
+- 그래서 `orders/infra`의 메모리 저장소는 끝난(commit 이나 rollback 을 한) 작업 단위에 `save_order` · `add_outbox` · `commit`을 부르면 `RuntimeError`(그 하위 클래스여도 된다)를 던지고 아무것도 남기지 않는다. 끝난 작업 단위의 `rollback`은 아무 일도 하지 않아도 된다.
 - 저장소는 저장할 때와 읽을 때 값을 복사한다. 불러온 주문 객체를 고쳐도 저장된 것은 바뀌지 않는다.
 
 ### 포트 — 브로커(`broker`)
@@ -99,7 +104,7 @@ broker.publish(message)   # 내보낸다. 예외를 던질 수 있다(브로커�
 받는 쪽 — `consume(message)` · `points_of(customer_id)`
 
 8. `APPROVED` 메시지마다 그 고객에게 주문 금액의 1%(내림)를 포인트로 쌓는다. `PENDING` · `SHIPPED`는 쌓지 않는다.
-9. 같은 `message_id`를 다시 받으면 처리하지 않는다. 받는 쪽의 기록도 build 마다 따로다.
+9. 같은 `message_id`를 다시 받으면 처리하지 않는다. 중복을 가리는 열쇠는 사건의 id(`message_id`)다 — 내용(주문 · 상태)이 같아도 `message_id`가 다르면 다른 사건이라 처리한다. 받는 쪽의 기록도 build 마다 따로다.
 
 ## 지킬 규칙 — 구조
 
@@ -108,7 +113,8 @@ broker.publish(message)   # 내보낸다. 예외를 던질 수 있다(브로커�
 - **의존은 안쪽으로만** — `domain`은 다른 계층을 import 하지 않는다. `application`은 `domain`만, `infra`는 `domain` · `application`만 import 한다. 어느 계층도 `orders.bootstrap`을 import 하지 않는다. 그래서 포트(저장소 · 브로커의 꼴)는 `application`(또는 `domain`)에 두고 `infra`가 구현한다.
 - `application`은 `domain`을 쓴다(적어도 하나 import 한다).
 - `orders/` 바로 아래에는 `__init__.py` · `bootstrap.py` · 세 계층 폴더만 둔다. 코드는 계층 안에 둔다.
-- **조립 지점은 조립만** — `bootstrap.py`에는 import 와 `build` 함수 하나만 둔다. 클래스 · 다른 함수 · `build` 안의 함수 · lambda 는 두지 않는다. `build`는 `application`과 `infra`를 import 해 만들어 잇는다. 앱 객체가 필요하면 그 클래스는 계층에 둔다.
+- **조립 지점은 조립만** — `bootstrap.py`에는 import 문과 `build` · `new_memory_store` 두 함수만 둔다. 클래스 · 다른 함수 · 함수 안의 함수 · lambda 는 두지 않고, `if TYPE_CHECKING:` 같은 블록 안의 import 도 두지 않는다(타입 힌트가 필요하면 계층 쪽에 둔다). `build`는 `application`과 `infra`를 import 해 만들어 잇는다. 앱 객체가 필요하면 그 클래스는 계층에 둔다.
+- **제출물에는 `orders` 하나** — 제출물의 최상위에는 `orders` 말고 다른 파일 · 폴더를 두지 않고, 계층 파일과 `bootstrap.py`는 `orders` 밖의 제출 모듈(제출물 루트의 `.py` · 폴더, 테스트 보조 모듈 포함)을 import 하지 않는다. 표준 라이브러리는 import 해도 된다.
 - **이름을 글자로 숨겨 import 하지 않는다** — 계층 파일과 `bootstrap.py`에서 `importlib` · `builtins` 모듈, `__import__` · `exec` · `eval` · `compile`, `sys.modules`를 쓰지 않는다(의존 방향을 판정할 수 없게 된다).
 - 실행해서도 본다 — 새 프로세스에서 `domain`의 모듈만 import 하면 다른 계층이 따라 올라오지 않고, `application`의 모듈만 import 하면 `infra` · `bootstrap`이 따라 올라오지 않는다. 패키지의 `__init__.py`가 바깥 계층을 import 해도 여기서 걸린다.
 - `__init__.py`는 두어도 되고 안 두어도 된다.
@@ -116,17 +122,18 @@ broker.publish(message)   # 내보낸다. 예외를 던질 수 있다(브로커�
 ## 제약
 
 - 표준 라이브러리만 쓴다. 네트워크 · 파일 · 시계 · 잠(`time.sleep`)을 쓰지 않는다 — 발행기는 "한 번 돌기" 함수이고, 몇 번 돌릴지는 테스트가 정한다.
-- 제출물의 최상위 이름으로 `orders` 말고 다른 것을 두지 않는다. 특히 테스트 파일 · 보조 모듈의 이름(`test_*` · `fake_ports` · `conftest`)과 겹치면 러너가 거절한다.
+- 제출물의 최상위 이름으로 `orders` 말고 다른 것을 두지 않는다(구조 테스트가 본다). 특히 테스트 파일 · 보조 모듈의 이름(`test_*` · `fake_ports` · `conftest`)과 겹치면 러너가 거절한다.
 - 테스트 하나가 5초 안에 끝나지 않으면 실패한다. 발행기가 같은 차례 안에서 같은 메시지를 끝없이 다시 꺼내는 경우다.
 
 ## 통과의 기준
 
 `tests/`의 테스트가 전부 통과하면 된다. 실행은 `python -m pytest -q`이다.
 
-- `test_structure.py` — 계층마다 코드가 있는가 · `orders/` 바로 아래의 것 · 계층 사이의 의존 방향 · `application`이 `domain`을 쓰는가 · 숨긴 import · 조립 지점의 꼴 · 새 프로세스에서 안쪽 계층만 import 했을 때.
-- `test_behavior.py` — 전이와 거절, 그리고 작업 단위. 상태가 바뀔 때마다 주문과 그 메시지가 같은 commit 에 드는지, `save_order` · `add_outbox` · `commit` 가운데 하나를 실패시켰을 때 둘 다 남지 않는지 본다. 기본 저장소(`store` 없이 build)로도 주문 하나를 끝까지 바꾸고 내보내 본다.
+- `test_structure.py` — 계층마다 코드가 있는가 · 제출물의 최상위와 `orders/` 바로 아래의 것 · 계층 사이의 의존 방향(`orders` 밖의 제출 모듈 포함) · `application`이 `domain`을 쓰는가 · 숨긴 import · 조립 지점의 꼴 · `new_memory_store()`가 돌려준 저장소가 `orders/infra`에 사는가 · 새 프로세스에서 안쪽 계층만 import 했을 때.
+- `test_behavior.py` — 전이와 거절, 그리고 작업 단위. 상태가 바뀔 때마다 주문과 그 메시지가 같은 commit 에 드는지, `save_order` · `add_outbox` · `commit` 가운데 하나를 실패시켰을 때 둘 다 남지 않는지 본다. 기본 저장소(`store` 없이 build)로도 주문 하나를 끝까지 바꾸고 내보내 보고, 그때 `new_memory_store()`가 불리는지 본다.
+- `test_behavior_store.py` — `new_memory_store()`의 저장소 자체. commit 해야 남는가 · commit 전에 버리면(rollback) 아무것도 남지 않는가 · 저장할 때와 읽을 때 값을 복사하는가 · 끝난 작업 단위를 다시 쓰면 `RuntimeError`인가 · 표시한 메시지는 `pending_outbox()`에서 빠지는가.
 - `test_behavior_relay.py` — 차례대로 내보내기 · 표시한 것은 다시 나가지 않음 · 브로커가 한 번 내려갔을 때 · 세 번째 발행에서 죽었을 때 다시 나가는 것 · 내보낸 뒤 표시 전에 죽었을 때의 중복.
-- `test_behavior_consumer.py` — 승인 사건의 포인트 · 같은 메시지를 두 번 받았을 때 · 발행기의 중복이 받는 쪽까지 왔을 때.
+- `test_behavior_consumer.py` — 승인 사건의 포인트 · 같은 메시지를 두 번 받았을 때 · 내용은 같고 `message_id`만 다른 두 메시지 · 발행기의 중복이 받는 쪽까지 왔을 때 · build 마다 받는 쪽의 기록이 따로인가.
 - `fake_ports.py` — 테스트가 끼우는 가짜 저장소 · 가짜 브로커(실패를 한 번씩 주입한다). 포트의 꼴이 헷갈리면 이 파일을 읽는다.
 - `conftest.py` — 테스트마다 거는 시간 상한.
 
