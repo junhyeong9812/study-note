@@ -62,7 +62,10 @@ gRPC를 새로 들이는 일이 되면 [새 기술을 들일지 정할 때 따�
 근거: 내 판단(2026-11-23).
 
 > **기한(deadline)** — 처음 요청을 받은 쪽이 정한 "이 요청이 끝나야 하는 시각". 아래로 넘기면 아래 층도 같은 시각을 기준으로 멈출 수 있다.\
-> 예: 주문이 "2초 안에"를 받아 재고에 넘기면, 재고는 이미 1.5초가 지났을 때 남은 0.5초만 쓴다.
+> 예(예시): 주문이 "2초 안에"를 받아 재고에 넘기면, 재고는 이미 1.5초가 지났을 때 남은 0.5초만 쓴다.
+
+> **헛일** — 위 층이 이미 포기한 요청을 아래 층이 계속 처리하는 것.\
+> 예(예시): 주문이 2초에 포기했는데, 결제는 그 요청을 2.5초까지 계속 처리해 끝낸다 — 그 0.5초 남짓이 헛일이다.
 
 ### 내부 서비스가 내부 서비스를 부른다 (기본)
 
@@ -128,11 +131,8 @@ gRPC를 새로 들이는 일이 되면 [새 기술을 들일지 정할 때 따�
   아래 구간이 위 안일 때 400.8\~400.9s로, 나눈 타임아웃만 쓴 HTTP의 401.8s와 같은 크기다.\
   그래서 처리 코드마다 받은 기한과 취소를 보는 코드를 둔다.\
   그 밖에는 위 줄과 같다(분산 장치, 큰 응답의 처리량).
-- **근거**: 내 판단(2026-11-22, 2026-11-23 — 다른 이유로 gRPC를 골랐으면 켠다) · 일반 지식: [Deadlines](https://grpc.io/docs/guides/deadlines/), [Cancellation](https://grpc.io/docs/guides/cancellation/) · 실측(위 줄 — 처리량) · 실측(communication-reliability-lab, 2026-11-27, 서버 두 대, grpc-java blocking 스텁): 헛일 — [결과 문서](https://github.com/measured-labs/communication-reliability-lab/blob/2cf7a7dcd51dd21e1ea2ab4df35350a52bb659d1/docs/results/task-06-servers.md) 10절 · 아직 재지 않음 — 취소 전파만의 지연(위 층이 끊은 순간부터 아래 층이 아는 순간까지 — 지금 지표는 받은 기한의 만료와 구분하지 못한다), 포화 부하에서 처리 코드에 닿기 전에 취소되는 호출.
+- **근거**: 내 판단(2026-11-22, 2026-11-23 — 다른 이유로 gRPC를 골랐으면 켠다) · 일반 지식: [Deadlines](https://grpc.io/docs/guides/deadlines/), [Cancellation](https://grpc.io/docs/guides/cancellation/) · 실측(위 줄 — 처리량) · 실측(communication-reliability-lab, 2026-11-27, 서버 두 대, grpc-java blocking 스텁): 헛일 — [결과 문서](https://github.com/measured-labs/communication-reliability-lab/blob/2cf7a7dcd51dd21e1ea2ab4df35350a52bb659d1/docs/results/task-06-servers.md) 10절 · 아직 재지 않음 — 동기 호출 실험에서 재지 않은 것: 취소 전파만의 지연(위 층이 끊은 순간부터 아래 층이 아는 순간까지 — 지금 지표는 받은 기한의 만료와 구분하지 못한다), 포화 부하에서 처리 코드에 닿기 전에 취소되는 호출.
 - **확인한 날**: 2026-12-03
-
-> **헛일** — 위 층이 이미 포기한 요청을 아래 층이 계속 처리하는 것.\
-> 예: 주문이 2초에 포기했는데 결제는 넣은 2.5초 지연을 다 채우고 DB에 쓴다 — 그 0.5초 남짓이 헛일이다.
 
 ### gRPC를 골랐고, 불리는 쪽 인스턴스가 둘 이상이다
 
@@ -146,7 +146,7 @@ gRPC를 새로 들이는 일이 되면 [새 기술을 들일지 정할 때 따�
   정하지 못해 단건 호출을 HTTP로 두면, gRPC를 고른 이유(계약 공유)와 기한·취소 줄의 얻는 것을 그 호출에서는 얻지 못한다.\
   L7 프록시는 L4보다 지연을 더한다.\
   연결 수명 제한(MAX_CONNECTION_AGE)은 연결을 주기적으로 다시 맺게 할 뿐이라 이 조건을 채우지 못하는 완화책이다.
-- **근거**: 내 판단(2026-11-22 — 선택) · 일반 지식(얻는 것, 내주는 것): [gRPC Load Balancing](https://grpc.io/blog/grpc-load-balancing/), [A9 MAX_CONNECTION_AGE](https://github.com/grpc/proposal/blob/master/A9-server-side-conn-mgt.md) · 아직 재지 않음 — http-grpc-lab의 인스턴스 여러 개 실험에서, 요청이 한 인스턴스에 몰리는 정도와 분산 장치가 더하는 지연.
+- **근거**: 내 판단(2026-11-22 — 선택) · 일반 지식(얻는 것, 내주는 것): [gRPC Load Balancing](https://grpc.io/blog/grpc-load-balancing/), [A9 MAX_CONNECTION_AGE](https://github.com/grpc/proposal/blob/master/A9-server-side-conn-mgt.md) · 아직 재지 않음 — HTTP·gRPC 실험의 인스턴스 여러 개 실험에서, 요청이 한 인스턴스에 몰리는 정도와 분산 장치가 더하는 지연.
 - **확인한 날**: 2026-12-03
 
 ### HTTP로 부르고, 직렬화가 병목으로 측정되지 않았다 — 본문 형식
@@ -220,7 +220,7 @@ gRPC를 새로 들이는 일이 되면 [새 기술을 들일지 정할 때 따�
   1MB보다 큰 것은 재지 않았다.\
   gRPC를 쓰는 서비스에서는 이 호출만 HTTP로 나가, 기한·취소의 전파와 `.proto` 계약이 이 호출에는 걸리지 않는다.\
   한 서비스가 HTTP와 gRPC 두 가지를 함께 연다.
-- **근거**: 내 판단(2026-11-22 — 선택, 경계) · 실측(http-grpc-lab — `size-delay0ms.md:41`, `size-delay1ms.md:41`, `size-delay10ms.md:41`) · 위 계약 공유 줄과 기한 줄(크기 없는 대가) · 아직 재지 않음 — http-grpc-lab의 크기 축을 1MB보다 큰 크기로 넓힌 처리량.
+- **근거**: 내 판단(2026-11-22 — 선택, 경계) · 실측(http-grpc-lab — `size-delay0ms.md:41`, `size-delay1ms.md:41`, `size-delay10ms.md:41`) · 위 계약 공유 줄과 기한 줄(크기 없는 대가) · 아직 재지 않음 — HTTP·gRPC 실험의 크기 축을 1MB보다 큰 크기로 넓힌 처리량.
 - **확인한 날**: 2026-11-22
 
 ### 바이너리를 JSON에 넣어야 할 것 같다
@@ -245,7 +245,7 @@ gRPC를 새로 들이는 일이 되면 [새 기술을 들일지 정할 때 따�
 - **내주는 것**: 스트림 호출 하나는 열린 동안 한 인스턴스에 머문다.\
   분산 장치는 새 호출을 다른 인스턴스에 배정할 때만 나눈다(위 "인스턴스가 둘 이상" 줄의 얻는 것과 같은 말).\
   인스턴스가 둘 이상이면 그 줄을 따른다(분산 장치를 정하지 못하면 정해 둔 답이 없다).
-- **근거**: 내 판단(2026-11-20 — 선택, 2026-11-22 — 인스턴스 조건 줄) · 일반 지식(얻는 것): [핵심 개념](https://grpc.io/docs/what-is-grpc/core-concepts/) · 일반 지식(내주는 것): [gRPC Load Balancing](https://grpc.io/blog/grpc-load-balancing/) · 아직 재지 않음 — http-grpc-lab의 스트림 실험에서, 처리량과 지연.
+- **근거**: 내 판단(2026-11-20 — 선택, 2026-11-22 — 인스턴스 조건 줄) · 일반 지식(얻는 것): [핵심 개념](https://grpc.io/docs/what-is-grpc/core-concepts/) · 일반 지식(내주는 것): [gRPC Load Balancing](https://grpc.io/blog/grpc-load-balancing/) · 아직 재지 않음 — HTTP·gRPC 실험의 스트림 실험에서, 처리량과 지연.
 - **확인한 날**: 2026-11-22
 
 ### 참고 — 100KB\~500KB의 바이트 (선택의 줄이 아니다)
@@ -261,7 +261,7 @@ gRPC를 새로 들이는 일이 되면 [새 기술을 들일지 정할 때 따�
 
 ## 규칙으로 쓰지 않는 것 — 다시 재니 재현되지 않은 예전 결론
 
-아래 세 문장은 예전 실험 정리([lab/proto-bench](../../../lab/proto-bench/)와 같은 계열의 2026-01 가이드)에 있었다.\
+아래 세 문장은 예전 실험 README의 가이드에 있었다.\
 다시 쟀더니 재현되지 않아 선택의 줄로 넣지 않는다(RESULT.md "예전 결론 가운데 재현되지 않은 것").
 
 - **"필드가 150개 이상이면 HTTP가 낫다"**: ultra와 extreme에서도 Protobuf 두 경로는 차이 없음(`grpc-unary` 4/5)이고, `http-json`이 가장 낮다.\
@@ -278,7 +278,7 @@ gRPC를 새로 들이는 일이 되면 [새 기술을 들일지 정할 때 따�
 
 - **스키마를 바꿀 때의 호환**은 정해 둔 답이 없다.
 - **큰 응답 하나를 gRPC 단건으로 받을지 gRPC 스트림 호출로 나눠 받을지**는 정하지 않았다.\
-  예전 실측은 쓸 수 없게 됐다 — http-grpc-lab의 스트림 실험 뒤에 정한다.
+  예전 실측은 쓸 수 없게 됐다 — HTTP·gRPC 실험의 스트림 측정(아직 하지 않음) 뒤에 정한다.
 - **HTTP 호출을 여러 인스턴스에 나누는 방식**(HTTP/2로 부르는 경우 포함)은 부하 분산 문서(아직 쓰지 않음)가 정한다.
 - **우리가 배포하지 않는 시스템(남이 만든 웹 화면 포함)이 서버에서 보내는 값을 받으려는 경우**는 위 "우리가 배포하지 않는 시스템" 줄이 정하지 않는다.\
   외부 연계 문서(아직 쓰지 않음)가 정한다.
@@ -304,7 +304,8 @@ gRPC를 새로 들이는 일이 되면 [새 기술을 들일지 정할 때 따�
 
 - [http-grpc-lab](https://github.com/measured-labs/http-grpc-lab/tree/3f7c856) — 처리량·p95의 실측 전부.\
   결과 문서: [`docs/remeasure/RESULT.md`](https://github.com/measured-labs/http-grpc-lab/blob/3f7c856/docs/remeasure/RESULT.md).
-- [lab/proto-bench](../../../lab/proto-bench/) — 같은 물음을 처음 쟀던 예전 정리.\
-  그 결론 가운데 셋은 다시 재니 재현되지 않았다(위 "규칙으로 쓰지 않는 것").
+- [lab/proto-bench](../../../lab/proto-bench/) — HTTP와 gRPC를 2026-01에 견준 예전 정리.\
+  http-grpc-lab README의 프로젝트 구조 그림이 `proto-bench/`이고, 그 README의 "예전 가이드 (2026-01 — 다시 재기 전)" 절이 위 "규칙으로 쓰지 않는 것"이 말하는 가이드다.\
+  수치는 이 문서의 것(다시 잰 값)을 쓴다.
 - [lab/communication-reliability-lab](../../../lab/communication-reliability-lab/) — 기한·취소 줄의 헛일.\
   원본 결과 문서: [communication-reliability-lab `docs/results/task-06-servers.md`](https://github.com/measured-labs/communication-reliability-lab/blob/2cf7a7dcd51dd21e1ea2ab4df35350a52bb659d1/docs/results/task-06-servers.md) 10절.

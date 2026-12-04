@@ -72,7 +72,7 @@
 - **내주는 것**: 모인 곳을 지켜보고 다시 보내는 절차를 만든다.\
   다시 보내면 순서가 바뀐다([메시지의 순서](06-message-ordering.md)).\
   횟수를 정해야 한다.
-- **근거**: 내 판단(2026-11-23) · 일반 지식: [RabbitMQ Dead Letter Exchanges](https://www.rabbitmq.com/docs/dlx)("returned more times to a quorum queue than the delivery-limit") · 아직 재지 않음 — 장애 대응 실험에서, 일시적 실패가 몇 번째 시도 안에 풀리는지.
+- **근거**: 내 판단(2026-11-23) · 일반 지식: [RabbitMQ Dead Letter Exchanges](https://www.rabbitmq.com/docs/dlx)("returned more times to a quorum queue than the delivery-limit") · 아직 재지 않음 — 동기 호출 실험은 메시지를 재지 않았다: 일시적 실패가 몇 번째 시도 안에 풀리는지.
 - **확인한 날**: 2026-11-23
 
 ### 잃어도 되는 메시지를 정한 횟수만큼 다시 받아도 처리하지 못한다
@@ -81,7 +81,7 @@
 - **선택**: 따로 모으지 않고 버린 뒤 건수만 기록한다.
 - **얻는 것**: 모인 곳을 운영하지 않는다.
 - **내주는 것**: 원인을 나중에 볼 메시지가 남지 않는다.
-- **근거**: 내 판단(2026-11-23) · 일반 지식: [기능 표](../messaging/02-feature-comparison.md)(dead letter를 두지 않으면 버린다) · 버린 건수는 장애 대응 실험에서 함께 센다.
+- **근거**: 내 판단(2026-11-23) · 일반 지식: [기능 표](../messaging/02-feature-comparison.md)(dead letter를 두지 않으면 버린다) · 버린 건수는 아직 세지 않았다(동기 호출 실험은 메시지를 재지 않았다).
 - **확인한 날**: 2026-11-23
 
 ## 아직 정하지 않은 것

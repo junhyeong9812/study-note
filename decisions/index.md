@@ -11,7 +11,7 @@
 | communication | 서비스 간 통신 | [02 동기 호출인가 메시지인가](communication/service-to-service/02-sync-call-or-message.md) | 실측 있음 · 잴 것 남음 | 2026-11-22 \~ 2026-12-03 |
 | communication | 서비스 간 통신 | [03 HTTP인가 gRPC인가 — 본문 형식, 큰 바이트, 스트림](communication/service-to-service/03-http-or-grpc.md) | 실측 있음 · 잴 것 남음 | 2026-11-22 \~ 2026-12-03 |
 | communication | 서비스 간 통신 | [04 암호화](communication/service-to-service/04-encryption.md) | 잴 것 남음 | 2026-11-22 |
-| communication | 메시징 | [01 어느 브로커를 쓰나](communication/messaging/01-which-broker.md) | 잴 것 남음 · 초안의 판단 2 | 2026-11-22 |
+| communication | 메시징 | [01 어느 브로커를 쓰나](communication/messaging/01-which-broker.md) | 잴 것 남음 · 초안의 판단 1 | 2026-11-22 |
 | communication | 메시징 | [02 방식별 기능과 장단점](communication/messaging/02-feature-comparison.md) | 잴 것 남음(사실 표) | 2026-11-22 |
 | communication | 메시징 | [03 규모에 따라 달라지는 것](communication/messaging/03-limits-by-scale.md) | 잴 것 남음(사실 표) | 2026-11-22 |
 | communication | 브라우저와 서버 | [01 무엇으로 통신할까](communication/browser-to-server/01-which-method.md) | 잴 것 남음 | 2026-11-22 \~ 2026-11-23 |
@@ -25,9 +25,4 @@
 | communication | 장애 대응 | [06 메시지의 순서](communication/failure-handling/06-message-ordering.md) | 잴 것 남음 · 정해 둔 답 없음 | — (선택지만) |
 | code | 공유 코드 | [01 어디로 뺄까](code/shared-code/01-where-to-extract.md) | 잴 것 없음 · 초안의 판단 1 | 2026-11-23 |
 
-실측의 출처는 두 실험 저장소다.
-
-- [communication-reliability-lab](https://github.com/measured-labs/communication-reliability-lab) — 동기 호출의 타임아웃, 재시도, 멱등 키, 기한·취소(정리: [lab/communication-reliability-lab](../lab/communication-reliability-lab/)).
-- [http-grpc-lab](https://github.com/measured-labs/http-grpc-lab) — HTTP와 gRPC, 본문 형식, 바이트 크기의 처리량.
-
-아직 하지 않은 실험(이 문서들의 "아직 재지 않음"이 모인 것): 메시징 실험 · 웹 통신 실험 · http-grpc-lab의 스트림·TLS·인스턴스 여러 개 · 장애 대응 실험의 "다음에 잴 것"(취소 전파만의 지연, 순간의 몰림에 민감한 한도에서의 지터, 포화 부하의 gRPC).
+실측의 출처와 실험의 상태는 [README.md](README.md)의 "실험의 이름과 상태"에 있다 — 동기 호출 실험(끝남), HTTP·gRPC 실험(처리량은 끝남, 스트림·TLS·인스턴스 여러 개는 아직), 메시징 실험(아직), 웹 통신 실험(아직).

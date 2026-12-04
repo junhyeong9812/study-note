@@ -4,18 +4,18 @@
 정답표가 아니라 **내가 지금까지 정한 기준과 그 근거**다 — 근거가 실측인지, 내 판단인지, 남이 쓴 문서인지를 줄마다 밝혀 두었으니, 자기 상황의 줄을 찾아 그 근거가 자기 상황에도 맞는지 보고 쓴다.
 
 성격은 [lab/](../lab/)·[history/](../history/)와 같은 "기록" 갈래 — 읽는 문서이고, 인출 훈련(cs/)이 아니다.\
-줄마다 관련 [cs/](../cs/) 주제와 실험 정리로 링크한다.\
+문서마다 끝에 관련 [cs/](../cs/) 주제와 실험 정리로 링크한다.\
 문서 목록과 근거의 상태는 [index.md](index.md)에 있다.
 
 ## 무엇을 정할 때 어디를 읽나
 
-| 정하려는 것 | 읽을 곳 |
+| 정하려는 것 | 읽을 곳(차례대로) |
 |---|---|
-| 서비스와 서비스가 어떻게 통신하나 — 일관성, 동기 호출과 메시지, HTTP와 gRPC, 암호화. 우리가 배포하지 않는 시스템(남이 만든 웹 화면 포함)이 우리를 부르는 방식도 여기 | [communication/service-to-service/](communication/service-to-service/) |
-| 메시지를 골랐을 때 어느 브로커를 쓰나 — 이미 운영하는 브로커를 먼저 본다. 운영하는 브로커가 없어 처음 고를 때는 다시 읽기나 키 순서면 Kafka, 받는 곳 고르기면 RabbitMQ이고, 둘이 함께 필요하거나 어디에도 들지 않으면 정해 둔 답이 없다. Redis Streams는 이미 Redis를 운영할 때만 | [communication/messaging/](communication/messaging/) |
-| 우리가 만들어 배포하는 화면(웹 화면, 관리자 화면)이 브라우저에서 서버와 어떻게 통신하나 — 호출마다 HTTP + JSON, GraphQL, SSE, WebSocket | [communication/browser-to-server/](communication/browser-to-server/) |
-| 통신의 중요도 등급과 타임아웃, 재시도, 장애 대응 — 호출과 메시지마다 등급을 먼저 가른다. 동기 호출의 줄은 부르는 상대와 상관없이 모든 동기 호출에 걸린다 | [communication/failure-handling/](communication/failure-handling/) |
-| 같은 코드가 여러 곳에 생겼을 때 어디로 빼나 — 한 저장소의 한 배포 단위 안이면 공유 폴더, 여러 저장소면 라이브러리 | [code/shared-code/](code/shared-code/) |
+| 서비스와 서비스가 어떻게 통신하나 — 일관성, 동기 호출과 메시지, HTTP와 gRPC와 메시징, 암호화. 우리가 배포하지 않는 시스템(남이 만든 웹 화면 포함)이 우리를 부르는 방식은 03의 "우리가 배포하지 않는 시스템" 줄 | [01 일관성](communication/service-to-service/01-consistency.md) → [02 동기 호출인가 메시지인가](communication/service-to-service/02-sync-call-or-message.md) → [03 HTTP인가 gRPC인가](communication/service-to-service/03-http-or-grpc.md) → [04 암호화](communication/service-to-service/04-encryption.md) |
+| 메시징을 골랐을 때 어느 방식을 쓰나 — 이미 운영하는 브로커를 먼저 본다. 운영하는 브로커가 없어 처음 고를 때는 다시 읽기나 키 순서면 Kafka, 받는 곳 고르기면 RabbitMQ이고, 둘이 함께 필요하거나 어디에도 들지 않으면 정해 둔 답이 없다(01의 "상황별 선택"). Redis Streams는 이미 Redis를 운영할 때만. NATS와 클라우드 큐는 특성만 적혀 있다(02·03) | [01 어느 브로커](communication/messaging/01-which-broker.md) → [02 기능 비교](communication/messaging/02-feature-comparison.md) → [03 규모별 한계](communication/messaging/03-limits-by-scale.md) |
+| 우리가 만들어 배포하는 화면(웹 화면, 관리자 화면)이 브라우저에서 서버와 어떻게 통신하나 — 호출마다 HTTP + JSON, GraphQL, SSE, WebSocket 가운데 무엇을 쓰나. 고르는 법은 01의 "고르는 차례" | [01 무엇으로 통신할까](communication/browser-to-server/01-which-method.md) → [02 기능 비교](communication/browser-to-server/02-feature-comparison.md) → [03 규모별 한계](communication/browser-to-server/03-limits-by-scale.md) |
+| 통신의 중요도 등급과 타임아웃, 재시도, 장애 대응 — 호출과 메시지마다 등급을 먼저 가른다(가르는 물음은 01의 "등급을 가르는 물음"). 동기 호출의 줄은 부르는 상대와 상관없이 모든 동기 호출에 걸린다 | [01 중요도 등급](communication/failure-handling/01-criticality.md) → 동기 호출: [02 타임아웃](communication/failure-handling/02-sync-timeouts.md) · [03 재시도와 멱등 키](communication/failure-handling/03-sync-retries-and-idempotency-keys.md) · [04 모은 응답의 일부 실패](communication/failure-handling/04-aggregated-response.md) → 메시지: [05 전달 보장](communication/failure-handling/05-messages.md) · [06 순서](communication/failure-handling/06-message-ordering.md) |
+| 같은 코드가 여러 곳에 생겼을 때 어디로 빼나 — 같은 규칙이 한 저장소의 한 배포 단위 안에 있으면 그 저장소의 공유 폴더, 여러 저장소에 있으면 라이브러리. 한 저장소 안의 따로 배포하는 단위들은 그 문서의 "정해 둔 답이 없는 경우" | [01 어디로 뺄까](code/shared-code/01-where-to-extract.md) |
 | 파일 전송(올리기, 내려받기)과 미디어 스트리밍(영상, 음악)을 어떻게 보내나 | 아직 쓰지 않음 |
 | 모바일 앱과 서버가 어떻게 통신하나 | 아직 쓰지 않음 |
 | 외부 시스템과 어떻게 붙나 | 아직 쓰지 않음 |
@@ -30,14 +30,16 @@
 
 ```text
 decisions/
-├── README.md            ← 이 파일 (지도와 읽는 법)
-├── index.md             ← 문서 목록, 근거의 상태, 확인한 날
-├── communication/       ← 통신 (갈래)
+├── README.md                 ← 이 파일 (지도와 읽는 법)
+├── index.md                  ← 문서 목록, 근거의 상태, 확인한 날
+├── communication/            ← 통신 (갈래)
+│   ├── README.md             ← 갈래 지도
 │   ├── service-to-service/   ← 정하려는 것 (폴더) — 안의 NN-이름.md가 물음 하나씩
 │   ├── messaging/
 │   ├── browser-to-server/
 │   └── failure-handling/
-└── code/                ← 코드 구조 (갈래)
+└── code/                     ← 코드 구조 (갈래)
+    ├── README.md             ← 갈래 지도
     └── shared-code/
 ```
 
@@ -85,12 +87,23 @@ decisions/
 
 ### "아직 재지 않음"의 뜻
 
-- 얻는 것과 내주는 것 가운데 크기가 있는 것(처리량, 지연, 유실 건수, 메모리, 부하 배수)은 실측을 적고, 재지 않았으면 근거 끝에 "아직 재지 않음 — 어느 실험의 무엇"을 붙였다.\
+- 얻는 것과 내주는 것 가운데 크기가 있는 것(처리량, 지연, 유실 건수, 메모리, 부하 배수)은 실측을 적고, 재지 않았으면 근거 끝에 "아직 재지 않음 — 어느 실험에서 무엇을"을 붙였다(실험의 이름은 아래 "실험의 이름과 상태").\
   근거가 내 판단이든 일반 지식이든 같다.
 - 크기가 없는 사실(기능의 유무 — 브라우저가 gRPC를 직접 부르지 못한다, 읽은 메시지는 다시 읽을 수 없다)은 출처만 적고 이 표시를 붙이지 않았다.
 - 이것은 근거의 종류가 아니라 아직 재지 않았다는 표시이고, 이 표시들이 모여 다음 실험의 측정 목록이 된다.
 - 재지 않은 수치와 경계값(초당 몇 건부터, 몇 ms)은 줄에 쓰지 않았다.\
   "규모가 커질수록 이쪽이 유리해진다"처럼 방향만 적고, 경계는 "아직 재지 않음"으로 두었다.
+
+### 실험의 이름과 상태
+
+"아직 재지 않음"과 실측의 출처에 쓰는 실험의 이름은 아래 넷뿐이다.
+
+| 이름 | 저장소와 정리 | 상태 |
+|---|---|---|
+| 동기 호출 실험 | [communication-reliability-lab](https://github.com/measured-labs/communication-reliability-lab) · 정리 [lab/communication-reliability-lab](../lab/communication-reliability-lab/) | 끝남(2026-11-26\~27, 서버 두 대). 동기 호출만 쟀다 — 메시지는 재지 않았다. 결과 문서의 "다음에 잴 것"(취소 전파만의 지연, 순간의 몰림에 민감한 한도에서의 지터, 포화 부하의 gRPC)은 남았다 |
+| HTTP·gRPC 실험 | [http-grpc-lab](https://github.com/measured-labs/http-grpc-lab) | 크기·동시 사용자·복잡도·지연 축의 처리량은 끝남. 스트림, TLS, 인스턴스 여러 개는 아직 하지 않음 |
+| 메시징 실험 | — | 아직 하지 않음 |
+| 웹 통신 실험 | — | 아직 하지 않음 |
 
 ### 확인되지 않은 것의 표시
 

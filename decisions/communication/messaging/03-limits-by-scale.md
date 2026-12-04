@@ -34,7 +34,7 @@
 - **Redis Streams**: 메시지 하나의 한도는 문서에서 확인하지 못했다.\
   데이터셋이 메모리보다 클 수 없어([FAQ](https://redis.io/docs/latest/develop/get-started/faq/)), 메시지가 클수록 담을 수 있는 메시지 수가 준다.\
   아직 재지 않음 — 메시징 실험에서, 메시지 크기별 메모리.\
-  처리량은 방향도 아직 재지 않음 — 메시지 크기별 처리량.
+  처리량은 방향도 아직 재지 않음 — 메시징 실험: 메시지 크기별 처리량.
 - **NATS**: `max_payload` 기본 1MB, 최대 64MB.\
   8MB를 넘는 값은 권하지 않고, 줄이면 클라이언트가 메시지를 나눠 보내야 할 수 있다([Configuration](https://docs.nats.io/running-a-nats-service/configuration)).\
   크기에 따른 처리량은 방향도 아직 재지 않음 — 메시징 실험에서, 메시지 크기별 처리량.

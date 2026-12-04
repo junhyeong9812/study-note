@@ -22,19 +22,29 @@ failure-handling의 동기 호출 문서 셋(이 문서, [재시도와 멱등 �
   "넣은 섞음에서 정해진 값"이라 밝혀 기제만 보인다.
 - **재지 않은 것**: 재지 않은 크기에는 "아직 재지 않음"을 붙였다.\
   동기 호출 실험은 끝났고, 결과 문서의 "다음에 잴 것"과 메시징 실험은 아직이다.
+- **결과 문서의 한계**: 부하 서버의 랜 링크가 37분 남짓마다 끊겨 그때 걸린 실행은 다시 쟀다.\
+  끝의 load average가 임계값을 넘은 실행 8개도 버리지 않고 셈에 넣었다.\
+  두 서버의 시계 차를 실행마다 재 옮겼고, 워밍업에 끊김이 걸린 실행 둘이 셈에 들었다.\
+  자세한 것은 [lab/communication-reliability-lab](../../../lab/communication-reliability-lab/)의 "한계·남은 질문"과 결과 문서의 "한계" 절.
 - **값은 적지 않는다**: 타임아웃 몇 초, 재시도 몇 번, 예산 몇 퍼센트 같은 값은 적지 않는다.\
   실측은 그 값을 고를 때의 근거다.
 
 > **결과 모름** — 부른 쪽이 타임아웃 등으로 응답을 받지 못해, 불린 쪽이 처리했는지 모르는 것.\
-> 예: 결제 호출이 2초에 끊겼는데, 결제 서비스는 2.3초에 DB에 결제를 썼다.
+> 예(예시): 결제 호출을 2초에 끊었는데, 결제 서비스는 그 뒤에 결제를 DB에 썼다 — 부른 쪽은 결제가 됐는지 모른다.
 
 > **헛일** — 위 층이 이미 포기한 요청을 아래 층이 계속 처리하는 것.\
-> 예: 주문이 2초에 포기했는데 결제는 넣은 2.5초 지연을 다 채우고 처리를 끝낸다.
+> 예(예시): 주문이 2초에 포기했는데, 결제는 그 요청을 2.5초까지 계속 처리해 끝낸다 — 그 0.5초 남짓이 헛일이다.
 
 > **일시적 실패** — 연결 끊김, 잠깐의 과부하처럼 다시 하면 풀릴 수 있는 실패.\
 > 예: 배포 중이던 인스턴스가 연결을 끊어 받은 오류.
 
+> **테일 레이턴시(tail latency)** — 응답 시간 분포의 꼬리, 곧 가장 느린 몇 %(p99 등)의 응답 시간.\
+> 예(예시): 100건 가운데 99건이 20ms 안에 끝나도 1건이 1초 걸리면, p99는 그 느린 쪽에 걸린다.
+
 ## 상황별 선택
+
+> **플랫폼 스레드 / 가상 스레드** — 플랫폼 스레드는 운영체제 스레드 하나를 그대로 쓰는 스레드이고, 가상 스레드는 JVM이 적은 운영체제 스레드 위에 많이 얹어 돌리는 가벼운 스레드다.\
+> 예(예시): 플랫폼 스레드 200개짜리 풀은 200개가 모두 기다리면 201번째 요청이 줄을 서지만, 가상 스레드는 기다리는 동안 운영체제 스레드를 놓아준다.
 
 ### 모든 동기 호출 (등급과 상관없이)
 
@@ -46,7 +56,7 @@ failure-handling의 동기 호출 문서 셋(이 문서, [재시도와 멱등 �
   플랫폼 스레드에서는 부른 쪽의 스레드와 연결도 끝없이 묶이지 않는다([동기 호출인가 메시지인가](../service-to-service/02-sync-call-or-message.md)의 동기 호출 줄의 내주는 것을 막는 첫 장치).\
   실측(결제가 20초 동안 모든 요청에 5초 늦음):
   - 플랫폼 스레드에서 타임아웃이 없으면 주문의 스레드 200개가 27.3초 동안 모두 묶였다.\
-    결제를 부르지 않는 조회가 그동안 p50 5.0초·p99 8.4초였다.
+    결제를 부르지 않는 조회가 그동안 p50 5026\~5029ms·p99 8411\~8431ms(약 5.0초·8.4초)였다.
   - 타임아웃이 있으면 주문의 바쁜 스레드가 최대 61개, 조회 p99가 7\~11ms였다.
   - 가상 스레드에서는 타임아웃이 없어도 주문이 묶이지 않았다(조회 p99 5\~8ms).
 
@@ -55,7 +65,7 @@ failure-handling의 동기 호출 문서 셋(이 문서, [재시도와 멱등 �
   - 실측(결제 지연을 가운데값 80ms의 로그정규 분포에서 넣음, 1200건): 타임아웃을 그 분포의 가운데값·p90·p99(80·173·323ms)에 두면 거짓 타임아웃(부른 쪽은 끊었는데 불린 쪽은 처리함)이 624\~635·131\~132·20건, 2000ms면 0건이었다.
   - 그 가운데 넣은 지연이 타임아웃 이상이라 반드시 끊기는 592·125·19건(2000ms는 0)은 넣은 분포가 정한 하한이다.\
     잰 것은 그 위로 더 끊긴 +32\~43·+6\~7·+1건이다.
-  - 분위수 q에 두면 넣은 지연만으로 약 1−q(50%·10%·1%)가 끊긴다는 것은 넣은 분포의 정의다(이 표본의 하한은 49.3%·10.4%·1.6%).\
+  - 분위수 q에 두면 넣은 지연만으로 약 1−q(50%·10%·1%)가 끊긴다는 것은 넣은 분포의 정의다(이 표본의 하한은 592·125·19 ÷ 1200 = 49.3%·10.4%·1.6% — 결과 문서의 건수로 직접 계산한 값).\
     잰 비율(가운데값 52.1%·10.9%·1.67%)은 그 위로 더 끊긴 몫을 품는다.
   - 끊긴 호출은 모두 결제가 처리했다.\
     결제가 취소를 보지 않고 넣은 지연 뒤 DB에 쓰는 실험 구조에서 나온 것으로, 타임아웃이 처리되지 않았다는 뜻이 아님을 보인다([재시도와 멱등 키](03-sync-retries-and-idempotency-keys.md)의 멱등 키 줄, "잃으면 안 된다" 줄).
@@ -65,11 +75,8 @@ failure-handling의 동기 호출 문서 셋(이 문서, [재시도와 멱등 �
     두 조건의 나쁜 요청이 달라, 결과 문서는 어느 쪽이 나은지 말할 수 없다고 적었다.\
     가상 스레드에서는 두 경우 모두 1200건이 완료됐다.
   - 아래 층을 지키는 장치는 아래 "아직 정하지 않은 것".
-- **근거**: 내 판단(2026-12-03 — 아래 층이 차는 것은 내주는 것에 적고, 지키는 장치는 줄을 두지 않는다) · 일반 지식: [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)("set a timeout on any remote call", "A timeout or failure doesn't necessarily mean that side effects haven't happened", 망 지연이 큰 클라이언트는 "we factor in reasonable worst-case network latency"), [gRPC Deadlines](https://grpc.io/docs/guides/deadlines/)("always explicitly set a realistic deadline") · 실측(communication-reliability-lab, 2026-11-26, 서버 두 대): 얻는 것 — 결과 문서 1-2절, 내주는 것 — 1절과 1-2절. 느림의 크기, 부하, 스레드 수는 한 값씩만 쟀다 · 아직 재지 않음 — 실제 서비스의 응답 시간 분포, 불린 쪽이 붐빌 때의 테일 레이턴시.
+- **근거**: 내 판단(2026-12-03 — 아래 층이 차는 것은 내주는 것에 적고, 지키는 장치는 줄을 두지 않는다) · 일반 지식: [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)("set a timeout on any remote call", "A timeout or failure doesn't necessarily mean that side effects haven't happened", 망 지연이 큰 클라이언트는 "we factor in reasonable worst-case network latency"), [gRPC Deadlines](https://grpc.io/docs/guides/deadlines/)("always explicitly set a realistic deadline") · 실측(communication-reliability-lab, 2026-11-26, 서버 두 대): 얻는 것 — 결과 문서 1-2절, 내주는 것 — 1절과 1-2절. 느림의 크기, 부하, 스레드 수는 한 값씩만 쟀다 · 아직 재지 않음 — 동기 호출 실험에서 재지 않은 것: 실제 서비스의 응답 시간 분포, 불린 쪽이 붐빌 때의 테일 레이턴시.
 - **확인한 날**: 2026-12-03
-
-> **플랫폼 스레드 / 가상 스레드** — 플랫폼 스레드는 운영체제 스레드 하나를 그대로 쓰는 스레드이고, 가상 스레드는 JVM이 적은 운영체제 스레드 위에 많이 얹어 돌리는 가벼운 스레드다.\
-> 예: 플랫폼 스레드 200개짜리 풀은 200개가 모두 기다리면 201번째 요청이 줄을 서지만, 가상 스레드는 기다리는 동안 운영체제 스레드를 놓아준다.
 
 ### 호출이 여러 층으로 이어진다 (A→B→C) — 구간마다 타임아웃을 나눈다
 
@@ -92,7 +99,7 @@ failure-handling의 동기 호출 문서 셋(이 문서, [재시도와 멱등 �
   실측: 아래 구간이 위 안에 들어도 결제의 헛일 합이 401.8s였다(그것을 줄이는 기한·취소 전파의 실측은 [HTTP인가 gRPC인가](../service-to-service/03-http-or-grpc.md)의 기한·취소 줄).\
   아래 구간들을 위 안에 넣으려면 위 층의 타임아웃이 길어지거나 아래 구간의 값이 짧아진다.\
   길면 아래 층 장애 때 위 층 자원이 묶이고, 짧으면 비싼 요청이 늘 실패한다.
-- **근거**: 내 판단(2026-11-23 — 구간마다 나누고, 기한 전파는 이 줄의 의무가 아니다) · 일반 지식: [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)("High deadlines can result in resource consumption in higher levels of the stack when lower levels of the stack are having problems. Short deadlines can cause some more expensive requests to fail consistently"). 같은 글은 기한 전파를 권한다("servers should employ deadline propagation") · 실측(communication-reliability-lab, 2026-11-27, 서버 두 대): 헛일 — 결과 문서 10절, 재시도를 품는지 — 7절 · 아직 재지 않음 — 위 층 타임아웃의 길이별 위 층 자원과 비싼 요청의 실패.
+- **근거**: 내 판단(2026-11-23 — 구간마다 나누고, 기한 전파는 이 줄의 의무가 아니다) · 일반 지식: [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)("High deadlines can result in resource consumption in higher levels of the stack when lower levels of the stack are having problems. Short deadlines can cause some more expensive requests to fail consistently"). 같은 글은 기한 전파를 권한다("servers should employ deadline propagation") · 실측(communication-reliability-lab, 2026-11-27, 서버 두 대): 헛일 — 결과 문서 10절, 재시도를 품는지 — 7절 · 아직 재지 않음 — 동기 호출 실험에서 재지 않은 것: 위 층 타임아웃의 길이별 위 층 자원과 비싼 요청의 실패.
 - **확인한 날**: 2026-12-03
 
 ## 아직 정하지 않은 것
@@ -100,7 +107,7 @@ failure-handling의 동기 호출 문서 셋(이 문서, [재시도와 멱등 �
 - **아래 층을 지키는 장치**: 타임아웃이 있어도 불린 쪽은 버려진 요청을 계속 처리해 찬다(위 "모든 동기 호출" 줄의 내주는 것).\
   HTTP 호출의 취소 전파(gRPC는 [HTTP인가 gRPC인가](../service-to-service/03-http-or-grpc.md)의 기한·취소 줄), 넘치는 요청을 불린 쪽이 일찍 거절하는 부하 줄이기(load shedding)는 줄이 없다(내 판단 2026-12-03).
 - **위 층의 타임아웃으로 끝난 호출을 위 층이 재시도해도 되는가**: 위 층은 자기 타임아웃이 아래 층의 재시도 때문인지 구분할 수 없어, 재시도하면 아래 층의 재시도와 곱해진다.\
-  나눈 타임아웃이 아래 구간의 재시도를 위 층 안에 품게 하지만, 그래도 위 층의 타임아웃이 났을 때의 처리는 장애 대응 실험에서 더 본다.
+  나눈 타임아웃이 아래 구간의 재시도를 위 층 안에 품게 하지만, 그래도 위 층의 타임아웃이 났을 때의 처리는 동기 호출 실험에서 더 볼 것이다(아직 재지 않음).
 - **HTTP로 남은 기한을 넘기는 헤더**는 확인하지 않았다.
 - 위 "초안의 판단" 둘 — 플랫폼 스레드 조건의 나눔, 나눈 타임아웃 안의 재시도와 식의 꼴.
 
