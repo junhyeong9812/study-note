@@ -12,6 +12,7 @@
 | [playground](playground/) | 옛 학습 사이트(Code Playground)에서 들여온 훈련 초안 — 질문/서머리/정답 + metadata (모델 집필·사람 검수 전) | 243 주제 — css 89 · python 76 · rust 30 · cse 22 · java 20 · javascript 4 · animation 2 | [playground/README.md](playground/README.md) |
 | [project](project/) | 만든 것의 기록 — 이슈 단위 해설 | db-engine · study-note-deploy-system · jun-bank | [project/index.md](project/index.md) |
 | [lab](lab/) | 실험 프로젝트 — 가설과 측정 | 9건 (backend-labs 17랩 스캐폴드 · cache-lab · redis-atomicity-lab 등) | [lab/index.md](lab/index.md) |
+| [decisions](decisions/) | 설계 판단 기록 — 상황별 선택과 얻는 것·내주는 것·근거(실측·내 판단·일반 지식), cs 주제와 실험으로 링크 | 갈래 2(communication·code) · 정하려는 것 5 · 문서 17 | [decisions/index.md](decisions/index.md) |
 | [portfolio](portfolio/) | 대외용 산문 정리 — project·lab에서 추림 | markview · k-brand-guard | [portfolio/index.md](portfolio/index.md) |
 | [history](history/) | 기술 변천사 — 왜 지금 모양이 되었나(읽는 문서) | 8주제 91편 (database·java·js·network·python·rust·spring·web) | [history/README.md](history/README.md) |
 | [독후감](독후감/) | 책 후기 — 책=폴더, 챕터별 | 아키텍트-첫걸음 | [독후감/index.md](독후감/index.md) |
