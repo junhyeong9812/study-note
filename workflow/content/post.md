@@ -5,6 +5,7 @@
          · 트리는 sync 성공 시에만 재생성(그때만 변하므로) · 재시작 후엔 첫 요청 때 lazy 생성
          · 노드: {name, path, prev(상위 경로 — 뒤로가기 링크), docs[], children[], is_subject}
          · 리프 폴더 = 주제(subject) — 안은 1/2/3 챕터 또는 단일 post
+         · 주제 안의 practice/(실습 폴더)는 트리에서 뺀다 — 있어도 그 폴더는 주제다
 
 [문서]   GET /api/doc?path=cs/…/2-summary.md [&at=<sha>]
          ├─ 경로 검증: .md·상대경로만, ..·.git 차단 (트래버설)
