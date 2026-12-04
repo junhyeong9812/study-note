@@ -35,6 +35,6 @@
 | [reliability/](reliability/) | 25 | 실패가 삼켜지는 곳 |
 | [search-engine/](search-engine/) | 8 | 색인·쿼리·점수 |
 | [security/](security/) | 12 | 비밀·권한·신뢰 경계 |
-| [testing/](testing/) | 6 | 초록불의 증거력 |
+| [testing/](testing/) | 7 | 초록불의 증거력 |
 
-> 이 폴더의 메타 태그: `silent-failure`(28) · `resource-bounding`(25) · `least-privilege`(12) · `fail-closed`(4) · `race-condition`(10) · `contract-drift`(2) · `test-reliability`(6) · `parser-differential`(2) · `environment-drift`(6) · `encoding`(2) · `identity`(1) · `single-source-of-truth`(2) — 태그별 전체 목록은 [issue 태그 역인덱스](../README.md#태그-역인덱스).
+> 이 폴더의 메타 태그: `silent-failure`(29) · `resource-bounding`(25) · `least-privilege`(12) · `fail-closed`(4) · `race-condition`(10) · `contract-drift`(2) · `test-reliability`(7) · `parser-differential`(2) · `environment-drift`(6) · `encoding`(2) · `identity`(1) · `single-source-of-truth`(2) — 태그별 전체 목록은 [issue 태그 역인덱스](../README.md#태그-역인덱스).

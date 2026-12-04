@@ -3,7 +3,7 @@
 여러 프로젝트에서 실제로 겪은 이슈를 **원리 단위로 추상화**해 모은 곳이다.\
 이슈 하나가 카드 하나가 아니다 — 같은 근본원인·같은 대응을 공유하는 이슈들을 **패턴 카드 하나**로 묶고, 각 사건 유형은 카드 안에서 **추상화 코드**(일반 이름·축약 로직)로 보인다.\
 카드에는 출처(프로젝트명·파일·라인)를 적지 않는다 — 문제 코드의 구조 자체가 문서에 드러나므로 그것으로 충분하다.\
-현재 카드 194개.
+현재 카드 195개.
 
 ## 분류 두 축
 
@@ -14,13 +14,13 @@
 
 | 태그 | 뜻 | 카드 수 |
 |------|----|---------|
-| [`silent-failure`](#silent-failure) | 성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 | 34 |
+| [`silent-failure`](#silent-failure) | 성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 | 35 |
 | [`resource-bounding`](#resource-bounding) | 입력에 비례해 커지는 자원의 상한 | 31 |
 | [`least-privilege`](#least-privilege) | 최소 권한·최소 노출·비밀 관리 | 14 |
 | [`fail-closed`](#fail-closed) | 판정 불가·조회 실패를 거부로 처리 | 4 |
 | [`race-condition`](#race-condition) | 순서·동시성에 따라 결과가 달라짐 | 13 |
 | [`contract-drift`](#contract-drift) | 선언한 계약과 실제 동작의 불일치 | 7 |
-| [`test-reliability`](#test-reliability) | 초록불이 결함 유무를 말해 주는가 | 9 |
+| [`test-reliability`](#test-reliability) | 초록불이 결함 유무를 말해 주는가 | 10 |
 | [`parser-differential`](#parser-differential) | 검사하는 쪽과 실행하는 쪽의 해석 차이 | 3 |
 | [`environment-drift`](#environment-drift) | 실행 환경·채널마다 값·동작이 달라짐 | 8 |
 | [`encoding`](#encoding) | 바이트·문자·인코딩 경계 | 3 |
@@ -42,8 +42,8 @@
 숫자 = 그 폴더 아래 패턴 카드 수.
 
 ```
-issue/  (194)
-├─ cross-cutting/               138
+issue/  (195)
+├─ cross-cutting/               139
 │  ├─ concurrency/               12
 │  ├─ data/                      21
 │  ├─ database/                  11
@@ -56,7 +56,7 @@ issue/  (194)
 │  ├─ reliability/               25
 │  ├─ search-engine/              8
 │  ├─ security/                  12
-│  └─ testing/                    6
+│  └─ testing/                    7
 ├─ java/                          6
 │  ├─ spring/                     1
 │  ├─ tomcat/                     1
@@ -258,6 +258,7 @@ issue/  (194)
 - [green-masking](cross-cutting/testing/green-masking/) — 초록불은 테스트가 실패할 수 있었을 때만 증거다 — 무단언·약한 단언·수집 누락·캐시된 결과·표현 못 하는 픽스처·버그를 고정한 기대값은 결함을 통과시키므로 뮤테이션·대조군으로 이빨을 확인한다.
 - [performance-measurement-validity](cross-cutting/testing/performance-measurement-validity/) — 측정값이 유효하려면 생존자 편향·JIT 워밍업·수렴 전 캐시·생성기 자체의 자원 한계·데이터 부재를 배제해야 한다.
 - [property-test-cost-budget](cross-cutting/testing/property-test-cost-budget/) — 무작위·속성 테스트 비용은 케이스 × 단계 × 단계당 검사(+ 실패 뒤 축소)의 곱이고 구조 크기는 매개변수가 정한다 — 비싼 극단값은 결정적 단위 테스트로 옮기고 무거운 스모크는 release로, 축소는 실패할 때만 지불하는 비용(기본 4 × 케이스, 시간 무제한)임을 안다.
+- [reconcile-across-vantage-points](cross-cutting/testing/reconcile-across-vantage-points/) — 같은 자리에서 센 두 수는 그 자리에 닿지 않은 것을 함께 빠뜨려 대조가 조용히 맞는다 — 서버가 받은 일과 처리 코드가 본 일은 다르고(실행기 큐에서 취소된 호출은 처리 코드에 닿지 않는다), 넣은 장애가 일어났는지는 넣은 쪽의 셈으로 확인되지 않으므로, 선의 양 끝(보낸 쪽과 받은 쪽, 일을 한 쪽과 결과를 본 쪽)의 수를 견주고 같은 자리 대조를 남기면 그 자리의 빠짐 경로를 런타임 소스로 확인해 한계로 적는다.
 - [test-isolation-and-determinism](cross-cutting/testing/test-isolation-and-determinism/) — 테스트 결과가 코드가 아니라 환경(공유 상태 디렉토리·재사용 컨테이너·시드 상수·스레드 스케줄링)에 좌우되지 않게 격리하고 happens-before를 보장한다.
 - [test-tool-default-semantics](cross-cutting/testing/test-tool-default-semantics/) — 테스트 도구의 기본 의미(비선점 타임아웃·중첩 클래스 섀도잉·mock 패치 경로·호이스팅·lifespan 미실행·로거 비활성화)는 직관과 달라 테스트가 소실·무한 대기·무효화된다.
 - [verification-environment-parity](cross-cutting/testing/verification-environment-parity/) — 검증 환경(헤드리스 모드·jsdom·H2·standalone MockMvc·빌드 스테이지·curl)이 실행 환경을 재현하지 않으면 테스트는 결함 유무와 무관한 결과를 낸다 — 실제 경로·실 DB로 검증한다.
@@ -375,7 +376,7 @@ issue/  (194)
 
 ### silent-failure
 
-성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 — 34개
+성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 — 35개
 
 - [nested-sandbox-capability](cross-cutting/os/nested-sandbox-capability/) · `cross-cutting/os`
 - [single-slot-handoff-loss](cross-cutting/concurrency/single-slot-handoff-loss/) · `cross-cutting/concurrency`
@@ -406,6 +407,7 @@ issue/  (194)
 - [silent-failure-vs-artifact](cross-cutting/reliability/silent-failure-vs-artifact/) · `cross-cutting/reliability`
 - [silent-truncation-marker](cross-cutting/reliability/silent-truncation-marker/) · `cross-cutting/reliability`
 - [query-index-representation-mismatch](cross-cutting/search-engine/query-index-representation-mismatch/) · `cross-cutting/search-engine`
+- [reconcile-across-vantage-points](cross-cutting/testing/reconcile-across-vantage-points/) · `cross-cutting/testing`
 - [lazy-resolution-context-propagation](java/lazy-resolution-context-propagation/) · `java`
 - [registration-mismatch-runtime-failure](rust/tauri/registration-mismatch-runtime-failure/) · `rust/tauri`
 - [argument-size-limit](shell/argument-size-limit/) · `shell`
@@ -508,11 +510,12 @@ issue/  (194)
 
 ### test-reliability
 
-초록불이 결함 유무를 말해 주는가 — 9개
+초록불이 결함 유무를 말해 주는가 — 10개
 
 - [lost-wakeup-on-flag-clear](cross-cutting/concurrency/lost-wakeup-on-flag-clear/) · `cross-cutting/concurrency`
 - [green-masking](cross-cutting/testing/green-masking/) · `cross-cutting/testing`
 - [performance-measurement-validity](cross-cutting/testing/performance-measurement-validity/) · `cross-cutting/testing`
+- [reconcile-across-vantage-points](cross-cutting/testing/reconcile-across-vantage-points/) · `cross-cutting/testing`
 - [test-isolation-and-determinism](cross-cutting/testing/test-isolation-and-determinism/) · `cross-cutting/testing`
 - [test-tool-default-semantics](cross-cutting/testing/test-tool-default-semantics/) · `cross-cutting/testing`
 - [verification-environment-parity](cross-cutting/testing/verification-environment-parity/) · `cross-cutting/testing`
