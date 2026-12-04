@@ -33,6 +33,7 @@ study-note/
 ├── playground/                ← 옛 학습 사이트(Code Playground)에서 들여온 훈련 초안 243 주제 — 3파일 + metadata, 모델 집필·사람 검수 전 (안내: playground/README.md)
 ├── project/                   ← 만든 것의 기록: db-engine·study-note-deploy-system·jun-bank
 ├── lab/                       ← 실험 프로젝트 포트폴리오 9건 (프로젝트=폴더+README, 규칙: lab/README.md)
+├── decisions/                 ← 설계 판단 기록: 갈래(communication·code) > 정하려는 것 > 물음별 문서 — 상황별 선택·얻는 것·내주는 것·근거 (읽는 법: decisions/README.md)
 ├── opensource/                ← 오픈소스 기여·코드 읽기: spring-framework·spring-security·elasticsearch·nextjs·react·mysql·postgres·keycloak·nginx·redis
 ├── portfolio/                 ← 대외용 정리 — project·lab에서 추려 산문으로 (k-brand-guard·markview)
 ├── history/                   ← 기술 변천사 8주제 (database·java·js·network·python·rust·spring·web)
