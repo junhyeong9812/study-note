@@ -12,7 +12,7 @@
    │                처리 중 + 같은 SHA → skip / 다른 SHA → 409
    └─ ③ 202 반환 + 백그라운드 파이프라인 시작
         ├─ git fetch + reset (원격 HEAD로 수렴 — sha는 트리거 힌트)
-        ├─ diff prev..HEAD (md만; prev 없거나 해석 불가 → 전체 색인 강등)
+        ├─ diff prev..HEAD (md만 · 숨김(docs · templates · 주제 안의 practice/)은 뺀다; prev 없거나 해석 불가 → 전체 색인 강등)
         ├─ 파일마다: 기존 청크 삭제 → h2 청킹(8KB 초과 시 h3→문단) → BGE-M3 임베딩
         │            → ES bulk(_id=path#chunk_no) → ★ count 대조 (silent failure 차단)
         ├─ (full일 때) 이번 SHA 아닌 문서 삭제 — 고아 정리

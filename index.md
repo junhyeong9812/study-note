@@ -20,6 +20,6 @@
 | [templates](templates/) | 1-question/2-summary/3-answer 포맷 | 3종 + project-issue | [templates/README.md](templates/README.md) |
 | [workflow](workflow/) | 이 저장소 배포 시스템의 동작 흐름 문서 | content · sync · search · chat-design · streaming · deploy · logging | [workflow/README.md](workflow/README.md) |
 
-구조 규칙 세 가지가 전체를 관통한다. 첫째, 배포 트리는 "하위 폴더 없이 md만 있는 폴더"를 주제(리프)로 렌더하므로 리프 폴더에는 md만 둔다. 둘째, 단일 문서 주제는 폴더명과 같은 이름의 md 하나로 둔다(`concepts/stored-procedure/stored-procedure.md`). 셋째, 각 갈래의 진행 상태는 그 갈래의 index.md에서만 갱신하고 이 문서는 구조가 바뀔 때만 고친다.
+구조 규칙 세 가지가 전체를 관통한다. 첫째, 배포 트리는 "하위 폴더 없이 md만 있는 폴더"를 주제(리프)로 렌더하므로 리프 폴더에는 md만 둔다(예외는 실습 폴더 `practice/<번호-이름>/` 하나 — [cs/README.md](cs/README.md) §8). 둘째, 단일 문서 주제는 폴더명과 같은 이름의 md 하나로 둔다(`concepts/stored-procedure/stored-procedure.md`). 셋째, 각 갈래의 진행 상태는 그 갈래의 index.md에서만 갱신하고 이 문서는 구조가 바뀔 때만 고친다.
 
 문체와 형식의 정본은 [reference/writing/README.md](reference/writing/README.md)(작성 방법론)이고, 공부 루프의 원리는 [README.md](README.md)에 있다.
