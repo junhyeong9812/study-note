@@ -1,0 +1,203 @@
+{
+  "category": "loading-states",
+  "categoryName": "로딩 상태",
+  "description": "로딩, 스피너, 프로그레스 등 대기 상태 애니메이션",
+  "properties": [
+    {
+      "id": "spinner-border",
+      "name": "Border Spinner",
+      "description": "테두리 일부만 색칠한 원을 회전시키는 가장 기본적인 로딩 스피너. border와 border-radius, animation: rotate만으로 구현한다.",
+      "keywords": ["스피너", "회전", "로딩", "테두리", "border", "기본"],
+      "component": {
+        "html": "<div class=\"spinner-border\"></div>",
+        "css": ".spinner-border {\n  width: 48px;\n  height: 48px;\n  border: 4px solid #e2e8f0;\n  border-top-color: #3b82f6;\n  border-radius: 50%;\n  animation: spin 0.8s linear infinite;\n}\n@keyframes spin {\n  to { transform: rotate(360deg); }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["spinner-dots-bounce", "orbit-loader"],
+      "tips": "border-top-color만 바꾸면 강조색 변경. 크기는 width/height, 두께는 border-width로 조절한다. will-change: transform 추가 시 GPU 가속."
+    },
+    {
+      "id": "spinner-dots-bounce",
+      "name": "Bouncing Dots Spinner",
+      "description": "3개의 점이 순차적으로 위아래 바운스하는 로딩 애니메이션. animation-delay로 시차를 줘서 파동 효과를 만든다.",
+      "keywords": ["점", "바운스", "로딩", "순차", "dots", "점세개"],
+      "component": {
+        "html": "<div class=\"dots-bounce\">\n  <span></span>\n  <span></span>\n  <span></span>\n</div>",
+        "css": ".dots-bounce {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n  height: 40px;\n}\n.dots-bounce span {\n  width: 12px;\n  height: 12px;\n  background: #3b82f6;\n  border-radius: 50%;\n  animation: dotBounce 0.6s ease-in-out infinite alternate;\n}\n.dots-bounce span:nth-child(2) {\n  animation-delay: 0.2s;\n}\n.dots-bounce span:nth-child(3) {\n  animation-delay: 0.4s;\n}\n@keyframes dotBounce {\n  from { transform: translateY(0); }\n  to { transform: translateY(-16px); }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["spinner-dots-pulse", "loading-text-dots"],
+      "tips": "animation-delay 간격을 조절하면 파동 속도가 바뀐다. 점 개수를 늘리면 더 긴 웨이브가 된다."
+    },
+    {
+      "id": "spinner-dots-pulse",
+      "name": "Pulsing Dots Spinner",
+      "description": "점이 커졌다 작아지며 순환하는 펄스 로딩. scale 변환과 opacity를 조합해 부드러운 맥박 효과를 낸다.",
+      "keywords": ["점", "펄스", "크기", "맥박", "pulse", "스케일"],
+      "component": {
+        "html": "<div class=\"dots-pulse\">\n  <span></span>\n  <span></span>\n  <span></span>\n</div>",
+        "css": ".dots-pulse {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n}\n.dots-pulse span {\n  width: 12px;\n  height: 12px;\n  background: #8b5cf6;\n  border-radius: 50%;\n  animation: dotPulse 1.2s ease-in-out infinite;\n}\n.dots-pulse span:nth-child(2) {\n  animation-delay: 0.4s;\n}\n.dots-pulse span:nth-child(3) {\n  animation-delay: 0.8s;\n}\n@keyframes dotPulse {\n  0%, 100% { transform: scale(0.6); opacity: 0.4; }\n  50% { transform: scale(1); opacity: 1; }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["spinner-dots-bounce", "spinner-border"],
+      "tips": "scale(0)까지 줄이면 완전히 사라졌다 나타나는 효과. opacity와 함께 쓰면 더 자연스럽다."
+    },
+    {
+      "id": "spinner-bar-wave",
+      "name": "Bar Wave Spinner",
+      "description": "세로 바 여러 개가 높낮이를 달리하며 웨이브 형태로 움직이는 이퀄라이저 스타일 로딩.",
+      "keywords": ["바", "웨이브", "이퀄라이저", "높이", "막대", "wave"],
+      "component": {
+        "html": "<div class=\"bar-wave\">\n  <span></span>\n  <span></span>\n  <span></span>\n  <span></span>\n  <span></span>\n</div>",
+        "css": ".bar-wave {\n  display: flex;\n  gap: 4px;\n  align-items: center;\n  height: 40px;\n}\n.bar-wave span {\n  width: 6px;\n  height: 20px;\n  background: #10b981;\n  border-radius: 3px;\n  animation: barWave 1s ease-in-out infinite;\n}\n.bar-wave span:nth-child(2) { animation-delay: 0.1s; }\n.bar-wave span:nth-child(3) { animation-delay: 0.2s; }\n.bar-wave span:nth-child(4) { animation-delay: 0.3s; }\n.bar-wave span:nth-child(5) { animation-delay: 0.4s; }\n@keyframes barWave {\n  0%, 100% { height: 20px; }\n  50% { height: 40px; }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["audio-reactive-bars", "spinner-dots-bounce"],
+      "tips": "height 대신 scaleY를 사용하면 레이아웃 리플로우 없이 GPU에서 처리된다. transform-origin: bottom 필수."
+    },
+    {
+      "id": "spinner-circular-progress",
+      "name": "Circular Progress Spinner",
+      "description": "SVG circle의 stroke-dasharray와 stroke-dashoffset을 애니메이션하여 원형 진행 표시를 만든다. 무한 회전과 함께 dash가 늘었다 줄어드는 효과.",
+      "keywords": ["원형", "SVG", "프로그레스", "stroke", "대시", "서클"],
+      "component": {
+        "html": "<svg class=\"circular-progress\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\">\n  <circle class=\"track\" cx=\"24\" cy=\"24\" r=\"20\" />\n  <circle class=\"indicator\" cx=\"24\" cy=\"24\" r=\"20\" />\n</svg>",
+        "css": ".circular-progress {\n  animation: circularRotate 2s linear infinite;\n}\n.circular-progress .track {\n  fill: none;\n  stroke: #e2e8f0;\n  stroke-width: 4;\n}\n.circular-progress .indicator {\n  fill: none;\n  stroke: #3b82f6;\n  stroke-width: 4;\n  stroke-linecap: round;\n  stroke-dasharray: 125.6;\n  stroke-dashoffset: 94.2;\n  animation: circularDash 1.5s ease-in-out infinite;\n}\n@keyframes circularRotate {\n  to { transform: rotate(360deg); }\n}\n@keyframes circularDash {\n  0% { stroke-dashoffset: 94.2; }\n  50% { stroke-dashoffset: 31.4; }\n  100% { stroke-dashoffset: 94.2; }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["spinner-border", "progress-bar-indeterminate"],
+      "tips": "stroke-dasharray는 원 둘레(2*PI*r)로 설정. r=20이면 둘레=125.6. dashoffset을 줄이면 선이 길어진다."
+    },
+    {
+      "id": "spinner-morphing-shape",
+      "name": "Morphing Shape Spinner",
+      "description": "border-radius를 애니메이션하여 원 -> 사각형 -> 다이아몬드 등으로 반복 변형되는 로더.",
+      "keywords": ["변형", "모핑", "도형", "border-radius", "형태변환", "shape"],
+      "component": {
+        "html": "<div class=\"morphing-shape\"></div>",
+        "css": ".morphing-shape {\n  width: 48px;\n  height: 48px;\n  background: linear-gradient(135deg, #f43f5e, #8b5cf6);\n  animation: morphShape 2s ease-in-out infinite;\n}\n@keyframes morphShape {\n  0% {\n    border-radius: 50%;\n    transform: rotate(0deg);\n  }\n  33% {\n    border-radius: 10%;\n    transform: rotate(120deg);\n  }\n  66% {\n    border-radius: 50% 10% 50% 10%;\n    transform: rotate(240deg);\n  }\n  100% {\n    border-radius: 50%;\n    transform: rotate(360deg);\n  }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["morphing-clippath", "spinner-border"],
+      "tips": "clip-path: polygon()을 사용하면 삼각형 등 더 다양한 형태 변형이 가능하다. border-radius만으로는 곡선 변형에 한정된다."
+    },
+    {
+      "id": "skeleton-shimmer",
+      "name": "Skeleton Shimmer",
+      "description": "콘텐츠 로딩 전 회색 뼈대 위에 반짝이는 그래디언트가 좌에서 우로 이동하는 스켈레톤 UI.",
+      "keywords": ["스켈레톤", "쉬머", "플레이스홀더", "로딩UI", "shimmer", "뼈대"],
+      "component": {
+        "html": "<div class=\"skeleton-shimmer\">\n  <div class=\"skeleton-avatar\"></div>\n  <div class=\"skeleton-lines\">\n    <div class=\"skeleton-line\" style=\"width:80%\"></div>\n    <div class=\"skeleton-line\" style=\"width:60%\"></div>\n  </div>\n</div>",
+        "css": ".skeleton-shimmer {\n  display: flex;\n  gap: 12px;\n  padding: 16px;\n  background: #fff;\n  border-radius: 8px;\n  width: 280px;\n}\n.skeleton-avatar {\n  width: 48px;\n  height: 48px;\n  border-radius: 50%;\n  background: #e2e8f0;\n  flex-shrink: 0;\n  position: relative;\n  overflow: hidden;\n}\n.skeleton-lines {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  justify-content: center;\n}\n.skeleton-line {\n  height: 12px;\n  background: #e2e8f0;\n  border-radius: 6px;\n  position: relative;\n  overflow: hidden;\n}\n.skeleton-avatar::after,\n.skeleton-line::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);\n  animation: shimmer 1.5s infinite;\n}\n@keyframes shimmer {\n  from { transform: translateX(-100%); }\n  to { transform: translateX(100%); }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["skeleton-to-content", "content-placeholder-fade"],
+      "tips": "overflow: hidden이 핵심 - 그래디언트가 요소 밖으로 넘치지 않게 한다. 배경색과 하이라이트 대비를 적절히 조절하면 더 자연스럽다."
+    },
+    {
+      "id": "skeleton-to-content",
+      "name": "Skeleton to Content Transition",
+      "description": "스켈레톤 상태에서 실제 콘텐츠가 로드되면 자연스럽게 전환되는 효과. 버튼 클릭으로 로드 완료를 시뮬레이션한다.",
+      "keywords": ["스켈레톤", "전환", "콘텐츠", "로드", "페이드", "트랜지션"],
+      "component": {
+        "html": "<div class=\"skeleton-content-demo\">\n  <div class=\"card\" id=\"skeletonCard\">\n    <div class=\"sk-avatar\"></div>\n    <div class=\"sk-text\" style=\"width:70%\"></div>\n    <div class=\"sk-text\" style=\"width:50%\"></div>\n  </div>\n  <button id=\"loadBtn\" onclick=\"document.getElementById('skeletonCard').classList.toggle('loaded')\">Toggle Loaded</button>\n</div>",
+        "css": ".skeleton-content-demo {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  align-items: flex-start;\n}\n.card {\n  padding: 16px;\n  background: #fff;\n  border-radius: 8px;\n  width: 260px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.sk-avatar {\n  width: 48px;\n  height: 48px;\n  border-radius: 50%;\n  background: #e2e8f0;\n  transition: all 0.4s ease;\n}\n.sk-text {\n  height: 12px;\n  background: #e2e8f0;\n  border-radius: 6px;\n  transition: all 0.4s ease;\n}\n.card.loaded .sk-avatar {\n  background: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect fill=\"%233b82f6\" width=\"48\" height=\"48\" rx=\"24\"/><text x=\"24\" y=\"30\" text-anchor=\"middle\" fill=\"white\" font-size=\"20\">J</text></svg>') center/cover;\n}\n.card.loaded .sk-text:first-of-type {\n  background: #1e293b;\n  height: 14px;\n  width: 70% !important;\n}\n.card.loaded .sk-text:last-of-type {\n  background: #94a3b8;\n  height: 11px;\n  width: 50% !important;\n}\n#loadBtn {\n  padding: 6px 16px;\n  border: 1px solid #cbd5e1;\n  border-radius: 6px;\n  background: #fff;\n  cursor: pointer;\n  font-size: 13px;\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["skeleton-shimmer", "content-placeholder-fade"],
+      "tips": "transition으로 배경색, 크기를 부드럽게 전환한다. 실전에서는 JS로 데이터 로드 완료 시 loaded 클래스를 추가한다."
+    },
+    {
+      "id": "progress-bar-striped",
+      "name": "Striped Progress Bar",
+      "description": "줄무늬 패턴이 사선으로 이동하는 프로그레스 바. repeating-linear-gradient로 줄무늬를 만들고 background-position을 애니메이션한다.",
+      "keywords": ["프로그레스", "줄무늬", "진행바", "스트라이프", "striped", "진행률"],
+      "component": {
+        "html": "<div class=\"progress-track\">\n  <div class=\"progress-bar-striped\" style=\"width: 65%\"></div>\n</div>",
+        "css": ".progress-track {\n  width: 260px;\n  height: 20px;\n  background: #e2e8f0;\n  border-radius: 10px;\n  overflow: hidden;\n}\n.progress-bar-striped {\n  height: 100%;\n  background: repeating-linear-gradient(\n    -45deg,\n    #3b82f6,\n    #3b82f6 10px,\n    #60a5fa 10px,\n    #60a5fa 20px\n  );\n  background-size: 28.28px 100%;\n  border-radius: 10px;\n  animation: stripeMove 0.6s linear infinite;\n  transition: width 0.3s ease;\n}\n@keyframes stripeMove {\n  from { background-position: 0 0; }\n  to { background-position: 28.28px 0; }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["progress-bar-indeterminate", "percentage-counter"],
+      "tips": "background-size의 가로값은 줄무늬 한 세트의 대각선 길이(10px*2*sqrt(2)=28.28px). 이 값으로 애니메이션해야 매끄럽게 이어진다."
+    },
+    {
+      "id": "progress-bar-indeterminate",
+      "name": "Indeterminate Progress Bar",
+      "description": "총 진행량을 알 수 없을 때 사용하는 무한 좌우 이동 프로그레스 바. 바가 짧아졌다 길어지며 좌에서 우로 반복 이동한다.",
+      "keywords": ["프로그레스", "무한", "인디터미닛", "좌우", "indeterminate", "불확정"],
+      "component": {
+        "html": "<div class=\"indeterminate-track\">\n  <div class=\"indeterminate-bar\"></div>\n</div>",
+        "css": ".indeterminate-track {\n  width: 260px;\n  height: 6px;\n  background: #e2e8f0;\n  border-radius: 3px;\n  overflow: hidden;\n  position: relative;\n}\n.indeterminate-bar {\n  position: absolute;\n  height: 100%;\n  background: #3b82f6;\n  border-radius: 3px;\n  animation: indeterminate 1.5s ease-in-out infinite;\n}\n@keyframes indeterminate {\n  0% {\n    left: -30%;\n    width: 30%;\n  }\n  50% {\n    left: 30%;\n    width: 50%;\n  }\n  100% {\n    left: 100%;\n    width: 30%;\n  }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["progress-bar-striped", "spinner-border"],
+      "tips": "Material Design 스타일은 scaleX와 translateX 조합을 사용한다. left 대신 transform을 쓰면 성능이 더 좋다."
+    },
+    {
+      "id": "loading-text-dots",
+      "name": "Loading Text with Animated Dots",
+      "description": "\"Loading\" 텍스트 뒤에 점이 하나씩 나타났다 사라지는 클래식한 로딩 표시. steps()와 overflow로 구현한다.",
+      "keywords": ["텍스트", "로딩", "점", "타이핑", "dots", "말줄임"],
+      "component": {
+        "html": "<div class=\"loading-text\">Loading<span class=\"loading-dots\">...</span></div>",
+        "css": ".loading-text {\n  font-size: 18px;\n  font-weight: 600;\n  color: #334155;\n  font-family: monospace;\n}\n.loading-dots {\n  display: inline-block;\n  width: 0;\n  overflow: hidden;\n  vertical-align: bottom;\n  animation: loadDots 1.5s steps(4, end) infinite;\n}\n@keyframes loadDots {\n  0% { width: 0; }\n  100% { width: 1.5em; }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["spinner-dots-bounce", "content-placeholder-fade"],
+      "tips": "monospace 폰트를 써야 점마다 너비가 일정하다. steps(4)는 0개 -> 1개 -> 2개 -> 3개 -> 0개 단계."
+    },
+    {
+      "id": "percentage-counter",
+      "name": "Percentage Counter",
+      "description": "CSS @property를 사용해 0%에서 100%까지 숫자가 카운트되는 애니메이션. counter()와 커스텀 프로퍼티를 조합한다.",
+      "keywords": ["퍼센트", "카운터", "숫자", "프로퍼티", "카운트업", "percent"],
+      "component": {
+        "html": "<div class=\"percentage-counter\"></div>",
+        "css": "@property --num {\n  syntax: '<integer>';\n  initial-value: 0;\n  inherits: false;\n}\n.percentage-counter {\n  --num: 0;\n  font-size: 48px;\n  font-weight: 700;\n  color: #3b82f6;\n  font-variant-numeric: tabular-nums;\n  animation: countUp 3s ease-out forwards;\n  counter-reset: num var(--num);\n}\n.percentage-counter::after {\n  content: counter(num) '%';\n}\n@keyframes countUp {\n  from { --num: 0; }\n  to { --num: 100; }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["progress-bar-striped", "spinner-circular-progress"],
+      "tips": "@property는 Chrome/Edge에서 지원. Firefox는 2024년부터 지원 시작. counter-reset으로 정수 커스텀 프로퍼티를 텍스트로 변환한다."
+    },
+    {
+      "id": "content-placeholder-fade",
+      "name": "Content Placeholder Fade",
+      "description": "플레이스홀더가 페이드아웃되면서 실제 콘텐츠가 페이드인하는 전환 효과. 버튼으로 상태 토글.",
+      "keywords": ["플레이스홀더", "페이드", "전환", "콘텐츠", "교체", "fade"],
+      "component": {
+        "html": "<div class=\"placeholder-demo\">\n  <div class=\"placeholder-wrap\" id=\"placeholderWrap\">\n    <div class=\"placeholder-content\">Loading content...</div>\n    <div class=\"real-content\">Here is the actual loaded content with real data and information.</div>\n  </div>\n  <button onclick=\"document.getElementById('placeholderWrap').classList.toggle('is-loaded')\">Toggle Content</button>\n</div>",
+        "css": ".placeholder-demo {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  align-items: flex-start;\n}\n.placeholder-wrap {\n  position: relative;\n  width: 260px;\n  min-height: 60px;\n}\n.placeholder-content,\n.real-content {\n  transition: opacity 0.4s ease, transform 0.4s ease;\n}\n.placeholder-content {\n  color: #94a3b8;\n  font-size: 14px;\n  opacity: 1;\n}\n.real-content {\n  position: absolute;\n  top: 0;\n  left: 0;\n  opacity: 0;\n  transform: translateY(8px);\n  font-size: 14px;\n  color: #1e293b;\n  line-height: 1.6;\n}\n.placeholder-wrap.is-loaded .placeholder-content {\n  opacity: 0;\n  transform: translateY(-8px);\n}\n.placeholder-wrap.is-loaded .real-content {\n  opacity: 1;\n  transform: translateY(0);\n}\n.placeholder-demo button {\n  padding: 6px 16px;\n  border: 1px solid #cbd5e1;\n  border-radius: 6px;\n  background: #fff;\n  cursor: pointer;\n  font-size: 13px;\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["skeleton-to-content", "skeleton-shimmer"],
+      "tips": "position: absolute로 두 콘텐츠를 겹쳐놓고 opacity로 교차시킨다. 높이 변화가 필요하면 max-height 트랜지션도 추가."
+    },
+    {
+      "id": "pull-to-refresh",
+      "name": "Pull to Refresh Spinner",
+      "description": "모바일 당겨서 새로고침 패턴. 터치/마우스 드래그로 스피너를 끌어내리면 회전하며 로딩 상태가 된다.",
+      "keywords": ["당겨서", "새로고침", "풀투리프레시", "터치", "모바일", "pull"],
+      "component": {
+        "html": "<div class=\"ptr-container\" id=\"ptrContainer\">\n  <div class=\"ptr-spinner\" id=\"ptrSpinner\">\n    <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n      <path d=\"M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z\" fill=\"#3b82f6\"/>\n    </svg>\n  </div>\n  <div class=\"ptr-content\">Pull down to refresh<br><br>Drag here with mouse</div>\n</div>",
+        "css": ".ptr-container {\n  width: 260px;\n  height: 180px;\n  overflow: hidden;\n  background: #f8fafc;\n  border-radius: 8px;\n  border: 1px solid #e2e8f0;\n  position: relative;\n  touch-action: none;\n  user-select: none;\n  cursor: grab;\n}\n.ptr-spinner {\n  position: absolute;\n  top: -40px;\n  left: 50%;\n  transform: translateX(-50%);\n  transition: top 0.3s ease;\n}\n.ptr-spinner svg {\n  transition: transform 0.2s ease;\n}\n.ptr-container.refreshing .ptr-spinner {\n  top: 12px;\n}\n.ptr-container.refreshing .ptr-spinner svg {\n  animation: spin 0.8s linear infinite;\n}\n.ptr-content {\n  padding: 20px;\n  text-align: center;\n  color: #64748b;\n  font-size: 14px;\n  transition: transform 0.3s ease;\n}\n.ptr-container.refreshing .ptr-content {\n  transform: translateY(40px);\n}\n@keyframes spin {\n  to { transform: rotate(360deg); }\n}",
+        "js": "(function() {\n  const container = document.getElementById('ptrContainer');\n  const spinner = document.getElementById('ptrSpinner');\n  let startY = 0;\n  let pulling = false;\n\n  container.addEventListener('pointerdown', (e) => {\n    startY = e.clientY;\n    pulling = true;\n    container.style.cursor = 'grabbing';\n  });\n\n  container.addEventListener('pointermove', (e) => {\n    if (!pulling) return;\n    const dy = Math.min(e.clientY - startY, 80);\n    if (dy > 0) {\n      spinner.style.top = (dy - 40) + 'px';\n      spinner.querySelector('svg').style.transform = 'rotate(' + (dy * 4) + 'deg)';\n    }\n  });\n\n  container.addEventListener('pointerup', (e) => {\n    pulling = false;\n    container.style.cursor = 'grab';\n    const dy = e.clientY - startY;\n    if (dy > 60) {\n      container.classList.add('refreshing');\n      spinner.style.top = '';\n      spinner.querySelector('svg').style.transform = '';\n      setTimeout(() => container.classList.remove('refreshing'), 2000);\n    } else {\n      spinner.style.top = '-40px';\n      spinner.querySelector('svg').style.transform = '';\n    }\n  });\n})();",
+        "editableProperties": ["js", "css"]
+      },
+      "relatedProperties": ["spinner-border", "spinner-circular-progress"],
+      "tips": "touch-action: none으로 브라우저 기본 스크롤을 방지. pointerdown/move/up으로 터치와 마우스를 동시 지원한다."
+    },
+    {
+      "id": "orbit-loader",
+      "name": "Orbit Loader",
+      "description": "작은 원이 중심점 주위를 위성처럼 궤도를 도는 로더. 여러 궤도를 겹치면 더 화려한 효과.",
+      "keywords": ["궤도", "위성", "회전", "오빗", "orbit", "원형로더"],
+      "component": {
+        "html": "<div class=\"orbit-loader\">\n  <div class=\"orbit orbit-1\"><span></span></div>\n  <div class=\"orbit orbit-2\"><span></span></div>\n  <div class=\"orbit orbit-3\"><span></span></div>\n</div>",
+        "css": ".orbit-loader {\n  position: relative;\n  width: 64px;\n  height: 64px;\n}\n.orbit {\n  position: absolute;\n  inset: 0;\n  border-radius: 50%;\n  animation: orbitSpin 1.5s linear infinite;\n}\n.orbit span {\n  position: absolute;\n  top: 0;\n  left: 50%;\n  width: 8px;\n  height: 8px;\n  margin-left: -4px;\n  margin-top: -4px;\n  background: #3b82f6;\n  border-radius: 50%;\n}\n.orbit-2 {\n  animation-duration: 2s;\n  animation-direction: reverse;\n}\n.orbit-2 span {\n  background: #8b5cf6;\n  width: 6px;\n  height: 6px;\n  margin-left: -3px;\n  margin-top: -3px;\n}\n.orbit-3 {\n  animation-duration: 2.5s;\n}\n.orbit-3 span {\n  background: #f43f5e;\n  width: 5px;\n  height: 5px;\n  margin-left: -2.5px;\n  margin-top: -2.5px;\n}\n@keyframes orbitSpin {\n  to { transform: rotate(360deg); }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["spinner-border", "spinner-morphing-shape"],
+      "tips": "각 궤도의 animation-duration을 다르게 하면 불규칙한 움직임이 나온다. inset 값을 다르게 하면 궤도 반지름이 달라진다."
+    }
+  ]
+}

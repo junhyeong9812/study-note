@@ -1,0 +1,794 @@
+{
+  "totalProperties": 1546,
+  "totalFiles": 88,
+  "sections": [
+    {
+      "id": "css",
+      "name": "CSS 속성",
+      "description": "모든 CSS 속성과 기본기",
+      "categories": [
+        {
+          "id": "at-rules",
+          "name": "At-규칙",
+          "description": "",
+          "section": "css",
+          "file": "css/at-rules.json",
+          "count": 17
+        },
+        {
+          "id": "units-values",
+          "name": "CSS 단위 & 값",
+          "description": "CSS에서 사용되는 모든 단위와 값의 종류",
+          "section": "css",
+          "file": "css/units-values.json",
+          "count": 29
+        },
+        {
+          "id": "grid",
+          "name": "그리드",
+          "description": "2차원 레이아웃을 위한 강력한 그리드 시스템",
+          "section": "css",
+          "file": "css/grid.json",
+          "count": 28
+        },
+        {
+          "id": "layout",
+          "name": "레이아웃",
+          "description": "요소의 배치 방식과 문서 흐름을 제어하는 속성들",
+          "section": "css",
+          "file": "css/layout.json",
+          "count": 47
+        },
+        {
+          "id": "box-model",
+          "name": "박스 모델",
+          "description": "요소의 크기와 여백을 제어하는 속성들",
+          "section": "css",
+          "file": "css/box-model.json",
+          "count": 65
+        },
+        {
+          "id": "responsive",
+          "name": "반응형 디자인",
+          "description": "다양한 화면 크기에 대응하는 반응형 웹 디자인 핵심 패턴",
+          "section": "css",
+          "file": "css/responsive.json",
+          "count": 15
+        },
+        {
+          "id": "transform",
+          "name": "변형",
+          "description": "",
+          "section": "css",
+          "file": "css/transform.json",
+          "count": 10
+        },
+        {
+          "id": "color-background",
+          "name": "색상 & 배경",
+          "description": "색상, 배경, 그라디언트 관련 CSS 속성",
+          "section": "css",
+          "file": "css/color-background.json",
+          "count": 23
+        },
+        {
+          "id": "selectors",
+          "name": "선택자",
+          "description": "",
+          "section": "css",
+          "file": "css/selectors.json",
+          "count": 59
+        },
+        {
+          "id": "visual",
+          "name": "시각 효과",
+          "description": "",
+          "section": "css",
+          "file": "css/visual.json",
+          "count": 28
+        },
+        {
+          "id": "cascade-specificity",
+          "name": "캐스케이드 & 명시도",
+          "description": "CSS의 핵심 원리: 캐스케이드, 명시도, 상속, 레이어",
+          "section": "css",
+          "file": "css/cascade-specificity.json",
+          "count": 10
+        },
+        {
+          "id": "typography",
+          "name": "타이포그래피",
+          "description": "글꼴, 텍스트 정렬, 간격, 장식 관련 CSS 속성",
+          "section": "css",
+          "file": "css/typography.json",
+          "count": 45
+        },
+        {
+          "id": "flexbox",
+          "name": "플렉스박스",
+          "description": "1차원 레이아웃을 위한 유연한 박스 모델",
+          "section": "css",
+          "file": "css/flexbox.json",
+          "count": 18
+        },
+        {
+          "id": "filter-effects",
+          "name": "필터 & 효과",
+          "description": "",
+          "section": "css",
+          "file": "css/filter-effects.json",
+          "count": 22
+        }
+      ]
+    },
+    {
+      "id": "animation",
+      "name": "애니메이션",
+      "description": "CSS 애니메이션, 트랜지션, 모션 효과",
+      "categories": [
+        {
+          "id": "css-animation",
+          "name": "CSS 애니메이션",
+          "description": "",
+          "section": "animation",
+          "file": "animation/css-animation.json",
+          "count": 23
+        },
+        {
+          "id": "css-transition",
+          "name": "CSS 트랜지션",
+          "description": "",
+          "section": "animation",
+          "file": "animation/css-transition.json",
+          "count": 7
+        },
+        {
+          "id": "advanced-effects",
+          "name": "고급 이펙트",
+          "description": "WebGL, Canvas, 고급 CSS를 활용한 시각 효과",
+          "section": "animation",
+          "file": "animation/advanced-effects.json",
+          "count": 15
+        },
+        {
+          "id": "loading-states",
+          "name": "로딩 상태",
+          "description": "로딩, 스피너, 프로그레스 등 대기 상태 애니메이션",
+          "section": "animation",
+          "file": "animation/loading-states.json",
+          "count": 15
+        },
+        {
+          "id": "micro-interactions",
+          "name": "마이크로 인터랙션",
+          "description": "UI 요소의 작은 애니메이션 피드백과 상태 변화 효과",
+          "section": "animation",
+          "file": "animation/micro-interactions.json",
+          "count": 20
+        },
+        {
+          "id": "motion-effects",
+          "name": "모션 이펙트",
+          "description": "시각적으로 임팩트 있는 모션과 효과 애니메이션",
+          "section": "animation",
+          "file": "animation/motion-effects.json",
+          "count": 20
+        },
+        {
+          "id": "scroll-animations",
+          "name": "스크롤 애니메이션",
+          "description": "스크롤 위치에 반응하는 다양한 애니메이션 패턴",
+          "section": "animation",
+          "file": "animation/scroll-animations.json",
+          "count": 15
+        },
+        {
+          "id": "page-transitions",
+          "name": "페이지 전환",
+          "description": "페이지/뷰 간 전환 애니메이션 패턴",
+          "section": "animation",
+          "file": "animation/page-transitions.json",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "description": "JS 기법, 수학/모션, UI 패턴",
+      "categories": [
+        {
+          "id": "dom-events",
+          "name": "DOM & 이벤트 처리",
+          "description": "DOM 조작과 이벤트 시스템의 핵심 패턴",
+          "section": "javascript",
+          "file": "javascript/dom-events.json",
+          "count": 18
+        },
+        {
+          "id": "dom-style",
+          "name": "DOM 스타일 조작",
+          "description": "JavaScript로 CSS를 동적으로 조작하는 핵심 기법들",
+          "section": "javascript",
+          "file": "javascript/dom-style.json",
+          "count": 15
+        },
+        {
+          "id": "js-fundamentals",
+          "name": "JavaScript 기본기",
+          "description": "프론트엔드 개발에 필수적인 JavaScript 핵심 문법과 개념",
+          "section": "javascript",
+          "file": "javascript/js-fundamentals.json",
+          "count": 20
+        },
+        {
+          "id": "observers",
+          "name": "Observer API",
+          "description": "DOM 변화를 비동기적으로 감지하는 Observer 패턴들",
+          "section": "javascript",
+          "file": "javascript/observers.json",
+          "count": 8
+        },
+        {
+          "id": "ui-patterns",
+          "name": "UI 렌더링 패턴",
+          "description": "실무에서 자주 사용되는 UI 컴포넌트 렌더링 및 인터랙션 패턴",
+          "section": "javascript",
+          "file": "javascript/ui-patterns.json",
+          "count": 14
+        },
+        {
+          "id": "web-animation-api",
+          "name": "Web Animations API",
+          "description": "브라우저 네이티브 애니메이션 API로 CSS 애니메이션을 JS에서 제어",
+          "section": "javascript",
+          "file": "javascript/web-animation-api.json",
+          "count": 12
+        },
+        {
+          "id": "data-processing",
+          "name": "데이터 가공 & 정제",
+          "description": "서버에서 받은 데이터를 UI에 맞게 변환하고 정제하는 핵심 패턴들",
+          "section": "javascript",
+          "file": "javascript/data-processing.json",
+          "count": 12
+        },
+        {
+          "id": "browser-rendering",
+          "name": "브라우저 렌더링 & 성능",
+          "description": "브라우저가 화면을 그리는 과정과 성능 최적화 핵심 지식",
+          "section": "javascript",
+          "file": "javascript/browser-rendering.json",
+          "count": 15
+        },
+        {
+          "id": "math-motion",
+          "name": "수학 & 모션 공식",
+          "description": "프론트엔드 애니메이션과 인터랙션에 필수적인 수학 공식과 모션 패턴",
+          "section": "javascript",
+          "file": "javascript/math-motion.json",
+          "count": 20
+        }
+      ]
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "description": "Java 문법, OOP, 컬렉션, Spring, 알고리즘",
+      "categories": [
+        {
+          "id": "java-jpa",
+          "name": "JPA & 데이터베이스",
+          "description": "JPA/Hibernate 핵심과 데이터베이스 접근 패턴",
+          "section": "java",
+          "file": "java/jpa-database.json",
+          "count": 15
+        },
+        {
+          "id": "java-jvm",
+          "name": "JVM 내부 구조",
+          "description": "JVM 메모리 모델, GC, 클래스 로딩 등 내부 동작 원리",
+          "section": "java",
+          "file": "java/jvm-internals.json",
+          "count": 15
+        },
+        {
+          "id": "java-fundamentals",
+          "name": "Java 기본 문법",
+          "description": "Java 프로그래밍의 기초 문법과 핵심 개념",
+          "section": "java",
+          "file": "java/fundamentals.json",
+          "count": 24
+        },
+        {
+          "id": "java-modern",
+          "name": "Modern Java (9~25)",
+          "description": "Java 9부터 25까지의 주요 신규 기능들",
+          "section": "java",
+          "file": "java/modern-java.json",
+          "count": 20
+        },
+        {
+          "id": "java-spring",
+          "name": "Spring 핵심",
+          "description": "Spring Framework/Boot 핵심 개념과 자주 쓰는 패턴",
+          "section": "java",
+          "file": "java/spring-essentials.json",
+          "count": 15
+        },
+        {
+          "id": "java-stream",
+          "name": "Stream API",
+          "description": "Java 8+ Stream API를 활용한 함수형 데이터 처리",
+          "section": "java",
+          "file": "java/stream-api.json",
+          "count": 20
+        },
+        {
+          "id": "java-oop",
+          "name": "객체지향 프로그래밍",
+          "description": "Java OOP 핵심 개념: 클래스, 상속, 다형성, 캡슐화, 추상화",
+          "section": "java",
+          "file": "java/oop.json",
+          "count": 20
+        },
+        {
+          "id": "java-advanced-patterns",
+          "name": "고급 패턴 & 기법",
+          "description": "실무에서 자주 마주치는 고급 Java 패턴과 기법",
+          "section": "java",
+          "file": "java/advanced-patterns.json",
+          "count": 15
+        },
+        {
+          "id": "java-data-processing",
+          "name": "데이터 처리 & 유틸",
+          "description": "XML, YAML, CSV 처리와 빌드 도구, 유틸리티",
+          "section": "java",
+          "file": "java/data-processing.json",
+          "count": 15
+        },
+        {
+          "id": "java-concurrency",
+          "name": "동시성 프로그래밍",
+          "description": "Java 멀티스레딩과 동시성 제어의 핵심 개념과 패턴",
+          "section": "java",
+          "file": "java/concurrency.json",
+          "count": 20
+        },
+        {
+          "id": "java-design-patterns",
+          "name": "디자인 패턴",
+          "description": "GoF 디자인 패턴과 실무에서 자주 사용되는 Java 패턴",
+          "section": "java",
+          "file": "java/design-patterns.json",
+          "count": 25
+        },
+        {
+          "id": "java-reactive",
+          "name": "리액티브 & 마이크로서비스",
+          "description": "리액티브 프로그래밍과 마이크로서비스 아키텍처 패턴",
+          "section": "java",
+          "file": "java/reactive-microservice.json",
+          "count": 15
+        },
+        {
+          "id": "java-interview",
+          "name": "면접 대비 핵심",
+          "description": "Java 기술 면접에서 자주 나오는 개념을 코드로 증명",
+          "section": "java",
+          "file": "java/interview-patterns.json",
+          "count": 15
+        },
+        {
+          "id": "java-security",
+          "name": "보안 & 암호화",
+          "description": "Java 암호화, 해싱, 인증, 보안 코딩",
+          "section": "java",
+          "file": "java/security.json",
+          "count": 10
+        },
+        {
+          "id": "java-best-practices",
+          "name": "실무 베스트 프랙티스",
+          "description": "Effective Java와 실무에서 검증된 Java 코딩 관행",
+          "section": "java",
+          "file": "java/best-practices.json",
+          "count": 15
+        },
+        {
+          "id": "java-project-structures",
+          "name": "실무 프로젝트 구조",
+          "description": "실제 프로젝트에서 사용하는 코드 구조를 직접 타이핑하며 학습",
+          "section": "java",
+          "file": "java/project-structures.json",
+          "count": 15
+        },
+        {
+          "id": "java-algorithms",
+          "name": "알고리즘 & 자료구조",
+          "description": "코딩 테스트와 실무에 필요한 핵심 알고리즘과 자료구조 구현",
+          "section": "java",
+          "file": "java/algorithms.json",
+          "count": 20
+        },
+        {
+          "id": "java-io",
+          "name": "입출력 & NIO",
+          "description": "Java 파일/네트워크 입출력과 NIO 핵심",
+          "section": "java",
+          "file": "java/io-nio.json",
+          "count": 15
+        },
+        {
+          "id": "java-collections",
+          "name": "컬렉션 프레임워크",
+          "description": "Java Collection Framework의 핵심 자료구조와 활용법",
+          "section": "java",
+          "file": "java/collections.json",
+          "count": 20
+        },
+        {
+          "id": "java-coding-patterns",
+          "name": "코딩 테스트 패턴",
+          "description": "코딩 테스트에서 자주 출제되는 문제 유형과 풀이 패턴",
+          "section": "java",
+          "file": "java/coding-patterns.json",
+          "count": 15
+        },
+        {
+          "id": "java-testing",
+          "name": "테스팅",
+          "description": "Java 단위 테스트, 통합 테스트, TDD 핵심 기법",
+          "section": "java",
+          "file": "java/testing.json",
+          "count": 15
+        },
+        {
+          "id": "java-core-api",
+          "name": "핵심 API",
+          "description": "Java 표준 라이브러리의 핵심 클래스와 유틸리티",
+          "section": "java",
+          "file": "java/core-api.json",
+          "count": 15
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "description": "Python 문법, 라이브러리, 웹, 데이터 과학",
+      "categories": [
+        {
+          "id": "python-fundamentals",
+          "name": "Python 기본 문법",
+          "description": "Python 프로그래밍의 기초 문법과 핵심 개념",
+          "section": "python",
+          "file": "python/fundamentals.json",
+          "count": 25
+        },
+        {
+          "id": "python-oop",
+          "name": "객체지향 프로그래밍",
+          "description": "Python OOP: 클래스, 상속, 매직 메서드, 디스크립터",
+          "section": "python",
+          "file": "python/oop.json",
+          "count": 20
+        },
+        {
+          "id": "python-advanced",
+          "name": "고급 기법",
+          "description": "Python 메타프로그래밍, 디버깅, 성능 최적화, 보안",
+          "section": "python",
+          "file": "python/advanced-techniques.json",
+          "count": 15
+        },
+        {
+          "id": "python-networking",
+          "name": "네트워크 & 시스템",
+          "description": "Python 네트워크, 소켓, 시스템 프로그래밍",
+          "section": "python",
+          "file": "python/networking.json",
+          "count": 15
+        },
+        {
+          "id": "python-data-science",
+          "name": "데이터 과학 & 수학",
+          "description": "과학 계산, 통계, 시각화, 머신러닝 기초",
+          "section": "python",
+          "file": "python/data-science.json",
+          "count": 15
+        },
+        {
+          "id": "python-concurrency",
+          "name": "동시성 심화",
+          "description": "Python 동시성 프로그래밍 심화: asyncio, threading, multiprocessing",
+          "section": "python",
+          "file": "python/concurrency-deep.json",
+          "count": 15
+        },
+        {
+          "id": "python-patterns",
+          "name": "디자인 패턴 & 실무",
+          "description": "Pythonic한 디자인 패턴과 실무 코딩 관행",
+          "section": "python",
+          "file": "python/patterns.json",
+          "count": 20
+        },
+        {
+          "id": "python-interview",
+          "name": "면접 대비 핵심",
+          "description": "Python 기술 면접에서 자주 나오는 개념을 코드로 증명",
+          "section": "python",
+          "file": "python/interview-patterns.json",
+          "count": 15
+        },
+        {
+          "id": "python-security",
+          "name": "보안 & 암호화",
+          "description": "Python 보안 코딩, 암호화, 인증, 취약점 방지",
+          "section": "python",
+          "file": "python/security.json",
+          "count": 10
+        },
+        {
+          "id": "python-project-structures",
+          "name": "실무 프로젝트 구조",
+          "description": "실제 프로젝트에서 사용하는 Python 코드 구조를 직접 타이핑하며 학습",
+          "section": "python",
+          "file": "python/project-structures.json",
+          "count": 15
+        },
+        {
+          "id": "python-web",
+          "name": "웹 프레임워크",
+          "description": "Django, Flask, 웹 스크래핑 핵심 패턴",
+          "section": "python",
+          "file": "python/web-frameworks.json",
+          "count": 15
+        },
+        {
+          "id": "python-web-deep",
+          "name": "웹 프레임워크 심화",
+          "description": "Django/Flask 심화 패턴과 실무 기법",
+          "section": "python",
+          "file": "python/django-flask-deep.json",
+          "count": 15
+        },
+        {
+          "id": "python-data-structures",
+          "name": "자료구조 & 알고리즘",
+          "description": "Python으로 구현하는 핵심 자료구조와 알고리즘",
+          "section": "python",
+          "file": "python/data-structures.json",
+          "count": 20
+        },
+        {
+          "id": "python-libraries",
+          "name": "주요 라이브러리",
+          "description": "Python 실무에서 자주 사용되는 핵심 라이브러리",
+          "section": "python",
+          "file": "python/libraries.json",
+          "count": 15
+        },
+        {
+          "id": "python-coding-test",
+          "name": "코딩 테스트 패턴",
+          "description": "Python으로 코딩 테스트를 풀 때 자주 사용하는 패턴과 기법",
+          "section": "python",
+          "file": "python/coding-test.json",
+          "count": 15
+        },
+        {
+          "id": "python-testing-deep",
+          "name": "테스팅 심화",
+          "description": "pytest 심화, mock, 테스트 전략, 커버리지",
+          "section": "python",
+          "file": "python/testing-deep.json",
+          "count": 15
+        },
+        {
+          "id": "python-stdlib",
+          "name": "표준 라이브러리",
+          "description": "Python 표준 라이브러리의 핵심 모듈과 활용법",
+          "section": "python",
+          "file": "python/stdlib.json",
+          "count": 20
+        }
+      ]
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "description": "Rust 소유권, 트레이트, 동시성, 시스템",
+      "categories": [
+        {
+          "id": "rust-fundamentals",
+          "name": "Rust 기본 문법",
+          "description": "Rust 프로그래밍의 기초 문법과 핵심 개념",
+          "section": "rust",
+          "file": "rust/fundamentals.json",
+          "count": 20
+        },
+        {
+          "id": "rust-ownership",
+          "name": "소유권 & 라이프타임",
+          "description": "Rust의 핵심: 소유권, 빌림, 라이프타임 시스템",
+          "section": "rust",
+          "file": "rust/ownership.json",
+          "count": 20
+        },
+        {
+          "id": "rust-systems",
+          "name": "시스템 프로그래밍",
+          "description": "Rust 시스템 프로그래밍, FFI, unsafe, 저수준 제어",
+          "section": "rust",
+          "file": "rust/systems.json",
+          "count": 15
+        },
+        {
+          "id": "rust-project-structures",
+          "name": "실무 프로젝트 구조",
+          "description": "실제 Rust 프로젝트에서 사용하는 코드 구조와 패턴",
+          "section": "rust",
+          "file": "rust/project-structures.json",
+          "count": 15
+        },
+        {
+          "id": "rust-practical",
+          "name": "실전 Rust",
+          "description": "실무에서 자주 사용하는 Rust 코드 패턴과 라이브러리",
+          "section": "rust",
+          "file": "rust/practical.json",
+          "count": 15
+        },
+        {
+          "id": "rust-algorithms",
+          "name": "알고리즘 & 자료구조",
+          "description": "Rust로 구현하는 핵심 알고리즘과 자료구조",
+          "section": "rust",
+          "file": "rust/algorithms.json",
+          "count": 15
+        },
+        {
+          "id": "rust-error-concurrency",
+          "name": "에러 처리 & 동시성",
+          "description": "Rust 에러 처리 패턴과 안전한 동시성 프로그래밍",
+          "section": "rust",
+          "file": "rust/error-concurrency.json",
+          "count": 20
+        },
+        {
+          "id": "rust-io",
+          "name": "입출력 & 직렬화",
+          "description": "Rust 파일 IO, 직렬화, 데이터 포맷 처리",
+          "section": "rust",
+          "file": "rust/io-serde.json",
+          "count": 15
+        },
+        {
+          "id": "rust-collections",
+          "name": "컬렉션 심화",
+          "description": "Rust 표준 라이브러리 컬렉션과 Iterator 심화",
+          "section": "rust",
+          "file": "rust/collections-deep.json",
+          "count": 15
+        },
+        {
+          "id": "rust-testing-security",
+          "name": "테스팅 & 보안",
+          "description": "Rust 테스트 작성, 보안 코딩, 암호화",
+          "section": "rust",
+          "file": "rust/testing-security.json",
+          "count": 15
+        },
+        {
+          "id": "rust-traits",
+          "name": "트레이트 & 제네릭",
+          "description": "Rust 트레이트 시스템, 제네릭, 다형성",
+          "section": "rust",
+          "file": "rust/traits-generics.json",
+          "count": 15
+        },
+        {
+          "id": "rust-patterns",
+          "name": "패턴 & 관용구",
+          "description": "Rust 디자인 패턴, 관용적 코드, 실무 패턴",
+          "section": "rust",
+          "file": "rust/patterns-idioms.json",
+          "count": 15
+        }
+      ]
+    },
+    {
+      "id": "cse-math",
+      "name": "수학적 기초",
+      "description": "미적분, 선형대수, 확률과 통계, 이산수학, 정수론, 조합론, 집합론, 정보이론",
+      "categories": [
+        {
+          "id": "cse-math",
+          "name": "수학적 기초",
+          "description": "미적분, 선형대수, 확률과 통계, 이산수학, 정수론, 조합론, 집합론, 정보이론",
+          "section": "cse-math",
+          "file": "cse/math.json",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "cse-core",
+      "name": "핵심 CS 이론",
+      "description": "자료구조, 알고리즘, 프로그래밍 언어론",
+      "categories": [
+        {
+          "id": "cse-core",
+          "name": "핵심 CS 이론",
+          "description": "자료구조, 알고리즘, 프로그래밍 언어론",
+          "section": "cse-core",
+          "file": "cse/core.json",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "cse-systems",
+      "name": "시스템",
+      "description": "컴퓨터 구조, 운영체제, 네트워크, 보안, 데이터베이스, 병렬 컴퓨팅",
+      "categories": [
+        {
+          "id": "cse-systems",
+          "name": "시스템",
+          "description": "컴퓨터 구조, 운영체제, 네트워크, 보안, 데이터베이스, 병렬 컴퓨팅",
+          "section": "cse-systems",
+          "file": "cse/systems.json",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "cse-applications",
+      "name": "응용",
+      "description": "자연어 처리, 데이터 마이닝, 컴퓨터 비전",
+      "categories": [
+        {
+          "id": "cse-applications",
+          "name": "응용",
+          "description": "자연어 처리, 데이터 마이닝, 컴퓨터 비전",
+          "section": "cse-applications",
+          "file": "cse/applications.json",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "cse-research",
+      "name": "연구 방법론",
+      "description": "연구 가이드",
+      "categories": [
+        {
+          "id": "cse-research",
+          "name": "연구 방법론",
+          "description": "연구 가이드",
+          "section": "cse-research",
+          "file": "cse/research.json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "cse-appendix",
+      "name": "부록",
+      "description": "추론과 증명",
+      "categories": [
+        {
+          "id": "cse-appendix",
+          "name": "부록",
+          "description": "추론과 증명",
+          "section": "cse-appendix",
+          "file": "cse/appendix.json",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

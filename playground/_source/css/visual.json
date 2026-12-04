@@ -1,0 +1,1307 @@
+{
+  "category": "visual",
+  "categoryName": "시각 효과",
+  "description": "",
+  "properties": [
+    {
+      "id": "box-shadow",
+      "name": "box-shadow",
+      "description": "요소에 하나 이상의 그림자 효과를 추가합니다",
+      "syntax": "box-shadow: none | <shadow>#",
+      "values": [
+        {
+          "value": "none",
+          "description": "그림자 없음 (기본값)"
+        },
+        {
+          "value": "<offset-x> <offset-y>",
+          "description": "그림자 위치"
+        },
+        {
+          "value": "<blur-radius>",
+          "description": "흐림 정도 (0이면 선명)"
+        },
+        {
+          "value": "<spread-radius>",
+          "description": "그림자 확산 (음수면 축소)"
+        },
+        {
+          "value": "<color>",
+          "description": "그림자 색상"
+        },
+        {
+          "value": "inset",
+          "description": "안쪽 그림자"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "그림자",
+        "박스 그림자",
+        "드롭 쉐도우",
+        "엘리베이션",
+        "깊이감",
+        "인셋"
+      ],
+      "component": {
+        "html": "<div class=\"cards\"><div class=\"card soft\">Soft</div><div class=\"card elevated\">Elevated</div><div class=\"card inset\">Inset</div></div>",
+        "css": ".cards { display: flex; gap: 16px; justify-content: center; padding: 30px; }\n.card { padding: 24px 16px; text-align: center; border-radius: 12px; font-weight: bold; font-size: 14px; width: 80px; background: white; }\n.soft { box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #64748b; }\n.elevated { box-shadow: 0 12px 32px rgba(59,130,246,0.3), 0 4px 8px rgba(59,130,246,0.1); color: #3b82f6; }\n.inset { box-shadow: inset 0 4px 12px rgba(0,0,0,0.15); color: #94a3b8; }",
+        "editableProperties": [
+          "box-shadow"
+        ]
+      },
+      "relatedProperties": [
+        "text-shadow",
+        "filter",
+        "border-radius"
+      ],
+      "tips": "여러 그림자를 쉼표로 조합하면 사실적인 깊이감 표현 가능. border-radius를 따라감. 성능상 blur가 크면 느려질 수 있음."
+    },
+    {
+      "id": "visual--text-shadow",
+      "name": "text-shadow",
+      "description": "텍스트에 그림자 효과를 추가합니다",
+      "syntax": "text-shadow: none | <shadow>#",
+      "values": [
+        {
+          "value": "none",
+          "description": "그림자 없음 (기본값)"
+        },
+        {
+          "value": "<offset-x> <offset-y>",
+          "description": "그림자 위치"
+        },
+        {
+          "value": "<blur-radius>",
+          "description": "흐림 정도"
+        },
+        {
+          "value": "<color>",
+          "description": "그림자 색상"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "텍스트 그림자",
+        "글자 그림자",
+        "글로우",
+        "네온",
+        "엠보스"
+      ],
+      "component": {
+        "html": "<div class=\"text-demos\"><div class=\"neon\">NEON</div><div class=\"emboss\">Emboss</div><div class=\"outline\">Outline</div></div>",
+        "css": ".text-demos { display: flex; flex-direction: column; gap: 16px; align-items: center; padding: 20px; background: #1a1a2e; border-radius: 12px; max-width: 280px; margin: 0 auto; }\n.neon { text-shadow: 0 0 10px #ff00ff, 0 0 30px #ff00ff, 0 0 60px #ff00ff; color: #fff; font-size: 32px; font-weight: bold; letter-spacing: 8px; }\n.emboss { text-shadow: 1px 1px 0 rgba(255,255,255,0.3), -1px -1px 0 rgba(0,0,0,0.5); color: #6b7280; font-size: 24px; font-weight: bold; }\n.outline { text-shadow: -1px -1px 0 #3b82f6, 1px -1px 0 #3b82f6, -1px 1px 0 #3b82f6, 1px 1px 0 #3b82f6; color: white; font-size: 24px; font-weight: bold; }",
+        "editableProperties": [
+          "text-shadow"
+        ]
+      },
+      "relatedProperties": [
+        "box-shadow",
+        "color",
+        "filter"
+      ],
+      "tips": "네온 효과는 여러 겹의 blur가 큰 그림자로 구현. spread-radius는 없음(box-shadow와 차이). 상속되므로 부모에 설정하면 자식 텍스트에도 적용."
+    },
+    {
+      "id": "cursor",
+      "name": "cursor",
+      "description": "요소 위에서 마우스 커서의 모양을 설정합니다",
+      "syntax": "cursor: [ [<url> [<x> <y>]?,]* [ auto | default | pointer | ... ] ]",
+      "values": [
+        {
+          "value": "auto",
+          "description": "브라우저 자동 결정 (기본값)"
+        },
+        {
+          "value": "default",
+          "description": "기본 화살표"
+        },
+        {
+          "value": "pointer",
+          "description": "손가락 (클릭 가능 표시)"
+        },
+        {
+          "value": "text",
+          "description": "텍스트 선택 커서"
+        },
+        {
+          "value": "move",
+          "description": "이동 가능 표시"
+        },
+        {
+          "value": "grab",
+          "description": "잡기 가능"
+        },
+        {
+          "value": "grabbing",
+          "description": "잡는 중"
+        },
+        {
+          "value": "not-allowed",
+          "description": "금지"
+        },
+        {
+          "value": "wait",
+          "description": "대기 중"
+        },
+        {
+          "value": "crosshair",
+          "description": "십자 커서"
+        },
+        {
+          "value": "zoom-in",
+          "description": "확대"
+        },
+        {
+          "value": "zoom-out",
+          "description": "축소"
+        },
+        {
+          "value": "none",
+          "description": "커서 숨김"
+        },
+        {
+          "value": "url(), auto",
+          "description": "커스텀 이미지 커서"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "커서",
+        "마우스",
+        "포인터",
+        "손가락",
+        "클릭",
+        "마우스 모양"
+      ],
+      "component": {
+        "html": "<div class=\"cursors\"><div class=\"item\" style=\"cursor:pointer\">pointer</div><div class=\"item\" style=\"cursor:grab\">grab</div><div class=\"item\" style=\"cursor:not-allowed\">not-allowed</div><div class=\"item\" style=\"cursor:crosshair\">crosshair</div></div>",
+        "css": ".cursors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 16px; max-width: 260px; margin: 0 auto; }\n.item { cursor: pointer; background: #f1f5f9; padding: 16px 8px; text-align: center; border-radius: 8px; font-size: 12px; font-weight: 600; color: #475569; border: 2px solid #e2e8f0; transition: all 0.2s; }\n.item:hover { background: #3b82f6; color: white; border-color: #3b82f6; }",
+        "editableProperties": [
+          "cursor"
+        ]
+      },
+      "relatedProperties": [
+        "pointer-events",
+        "user-select"
+      ],
+      "tips": "클릭 가능한 요소에는 pointer, 드래그 가능 요소에는 grab/grabbing 사용. 커스텀 커서는 32x32px 이하 권장."
+    },
+    {
+      "id": "visual--caret-color",
+      "name": "caret-color",
+      "description": "텍스트 입력 커서(캐럿)의 색상을 설정합니다",
+      "syntax": "caret-color: auto | <color>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "브라우저 기본 색상 (보통 currentColor, 기본값)"
+        },
+        {
+          "value": "<color>",
+          "description": "색상값 지정"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "캐럿",
+        "입력 커서",
+        "텍스트 커서",
+        "커서 색상",
+        "인풋"
+      ],
+      "component": {
+        "html": "<input class=\"styled-input\" type=\"text\" placeholder=\"여기를 클릭하세요\" />",
+        "css": ".styled-input { caret-color: #f43f5e; border: 2px solid #e2e8f0; padding: 12px 16px; border-radius: 8px; font-size: 16px; width: 220px; display: block; margin: 30px auto; outline: none; transition: border-color 0.2s; }\n.styled-input:focus { border-color: #f43f5e; }",
+        "editableProperties": [
+          "caret-color"
+        ]
+      },
+      "relatedProperties": [
+        "color",
+        "outline"
+      ],
+      "tips": "브랜드 컬러와 통일하면 디테일한 UX 향상. contenteditable 요소에도 적용 가능."
+    },
+    {
+      "id": "pointer-events",
+      "name": "pointer-events",
+      "description": "요소가 마우스/터치 이벤트의 대상이 되는지 여부를 설정합니다",
+      "syntax": "pointer-events: auto | none | [ SVG values ]",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본 동작 (기본값)"
+        },
+        {
+          "value": "none",
+          "description": "이벤트 무시 (아래 요소로 통과)"
+        },
+        {
+          "value": "visiblePainted",
+          "description": "SVG: 보이고 채워진 영역만"
+        },
+        {
+          "value": "visibleFill",
+          "description": "SVG: 보이는 채우기 영역"
+        },
+        {
+          "value": "visibleStroke",
+          "description": "SVG: 보이는 획 영역"
+        },
+        {
+          "value": "visible",
+          "description": "SVG: 보이는 모든 영역"
+        },
+        {
+          "value": "all",
+          "description": "SVG: 모든 영역"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "포인터 이벤트",
+        "클릭 무시",
+        "이벤트 통과",
+        "클릭 투과"
+      ],
+      "component": {
+        "html": "<div class=\"scene\"><div class=\"overlay\">overlay (none)</div><button class=\"btn\">Click Me</button></div>",
+        "css": ".scene { position: relative; display: flex; justify-content: center; padding: 40px; }\n.overlay { pointer-events: none; position: absolute; inset: 0; background: rgba(59,130,246,0.15); display: flex; align-items: flex-start; justify-content: center; padding-top: 12px; color: #3b82f6; font-size: 12px; font-weight: bold; border-radius: 8px; z-index: 1; }\n.btn { background: #3b82f6; color: white; border: none; padding: 12px 32px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }",
+        "editableProperties": [
+          "pointer-events"
+        ]
+      },
+      "relatedProperties": [
+        "cursor",
+        "touch-action",
+        "user-select"
+      ],
+      "tips": "none으로 설정하면 요소를 '투명'하게 만들어 아래 요소가 클릭됨. 로딩 오버레이, 워터마크 등에 활용."
+    },
+    {
+      "id": "touch-action",
+      "name": "touch-action",
+      "description": "터치 스크린에서 브라우저의 기본 터치 동작(스크롤, 줌)을 제어합니다",
+      "syntax": "touch-action: auto | none | [ pan-x || pan-y ] | manipulation",
+      "values": [
+        {
+          "value": "auto",
+          "description": "모든 기본 터치 동작 허용 (기본값)"
+        },
+        {
+          "value": "none",
+          "description": "모든 기본 터치 동작 비활성화"
+        },
+        {
+          "value": "pan-x",
+          "description": "가로 스크롤만 허용"
+        },
+        {
+          "value": "pan-y",
+          "description": "세로 스크롤만 허용"
+        },
+        {
+          "value": "manipulation",
+          "description": "스크롤과 줌만 허용 (더블탭 줌 비활성화)"
+        },
+        {
+          "value": "pinch-zoom",
+          "description": "핀치 줌만 허용"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "터치",
+        "터치 동작",
+        "스크롤",
+        "줌",
+        "핀치",
+        "스와이프",
+        "모바일"
+      ],
+      "component": {
+        "html": "<div class=\"touch-box\">touch-action: manipulation<br/><small>더블탭 줌 비활성화</small></div>",
+        "css": ".touch-box { touch-action: manipulation; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; padding: 32px; text-align: center; border-radius: 12px; font-weight: bold; font-size: 14px; width: 220px; margin: 30px auto; line-height: 1.6; }\n.touch-box small { font-weight: normal; opacity: 0.8; }",
+        "editableProperties": [
+          "touch-action"
+        ]
+      },
+      "relatedProperties": [
+        "pointer-events",
+        "overscroll-behavior",
+        "scroll-behavior"
+      ],
+      "tips": "커스텀 제스처(캐러셀, 맵 등)에서 브라우저 기본 동작을 막을 때 필수. manipulation은 300ms 탭 딜레이도 제거."
+    },
+    {
+      "id": "user-select",
+      "name": "user-select",
+      "description": "사용자가 텍스트를 선택할 수 있는지 여부를 제어합니다",
+      "syntax": "user-select: auto | text | none | contain | all",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본 동작 (기본값)"
+        },
+        {
+          "value": "none",
+          "description": "텍스트 선택 불가"
+        },
+        {
+          "value": "text",
+          "description": "텍스트 선택 가능"
+        },
+        {
+          "value": "all",
+          "description": "클릭 한 번으로 전체 선택"
+        },
+        {
+          "value": "contain",
+          "description": "선택이 요소 내부로 제한됨"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "텍스트 선택",
+        "선택 금지",
+        "복사 방지",
+        "드래그 방지",
+        "유저 셀렉트"
+      ],
+      "component": {
+        "html": "<div class=\"demos\"><div class=\"item selectable\">선택 가능</div><div class=\"item no-select\">선택 불가</div><div class=\"item all-select\">전체 선택</div></div>",
+        "css": ".demos { display: flex; gap: 12px; justify-content: center; padding: 20px; }\n.item { padding: 16px 12px; text-align: center; border-radius: 8px; font-weight: bold; font-size: 13px; width: 80px; border: 2px solid #e2e8f0; }\n.selectable { user-select: text; background: #dbeafe; color: #1d4ed8; }\n.no-select { user-select: none; background: #fee2e2; color: #dc2626; }\n.all-select { user-select: all; background: #d1fae5; color: #059669; }",
+        "editableProperties": [
+          "user-select"
+        ]
+      },
+      "relatedProperties": [
+        "pointer-events",
+        "cursor"
+      ],
+      "tips": "버튼, UI 요소에 none을 설정하면 실수 방지. 코드 블록에 all을 설정하면 클릭 한 번으로 전체 복사 가능."
+    },
+    {
+      "id": "resize",
+      "name": "resize",
+      "description": "사용자가 요소의 크기를 조절할 수 있는지 설정합니다",
+      "syntax": "resize: none | both | horizontal | vertical | block | inline",
+      "values": [
+        {
+          "value": "none",
+          "description": "크기 조절 불가 (기본값)"
+        },
+        {
+          "value": "both",
+          "description": "가로세로 모두 조절 가능"
+        },
+        {
+          "value": "horizontal",
+          "description": "가로만 조절 가능"
+        },
+        {
+          "value": "vertical",
+          "description": "세로만 조절 가능"
+        },
+        {
+          "value": "block",
+          "description": "블록 방향으로 조절"
+        },
+        {
+          "value": "inline",
+          "description": "인라인 방향으로 조절"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "크기 조절",
+        "리사이즈",
+        "사이즈 조절",
+        "드래그 크기"
+      ],
+      "component": {
+        "html": "<div class=\"resizable\">우하단 모서리를 드래그하여 크기를 조절하세요</div>",
+        "css": ".resizable { resize: both; overflow: auto; background: #f8fafc; border: 2px solid #3b82f6; padding: 20px; border-radius: 8px; font-size: 14px; color: #475569; width: 220px; min-height: 80px; margin: 30px auto; }",
+        "editableProperties": [
+          "resize"
+        ]
+      },
+      "relatedProperties": [
+        "overflow",
+        "min-width",
+        "min-height",
+        "max-width",
+        "max-height"
+      ],
+      "tips": "overflow가 visible이 아니어야 작동. textarea는 기본적으로 resize: both. min/max-width/height로 범위 제한 가능."
+    },
+    {
+      "id": "scroll-behavior",
+      "name": "scroll-behavior",
+      "description": "스크롤 동작이 부드러운 애니메이션으로 이루어지는지 설정합니다",
+      "syntax": "scroll-behavior: auto | smooth",
+      "values": [
+        {
+          "value": "auto",
+          "description": "즉시 스크롤 (기본값)"
+        },
+        {
+          "value": "smooth",
+          "description": "부드러운 스크롤 애니메이션"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "스크롤",
+        "부드러운 스크롤",
+        "스무스 스크롤",
+        "앵커 스크롤"
+      ],
+      "component": {
+        "html": "<div class=\"scroll-demo\"><a href=\"#section\">아래로 스크롤 ↓</a><div class=\"spacer\"></div><div id=\"section\">도착!</div></div>",
+        "css": ".scroll-demo { scroll-behavior: smooth; overflow-y: auto; height: 120px; border: 2px solid #e2e8f0; border-radius: 8px; width: 220px; margin: 20px auto; padding: 16px; }\n.scroll-demo a { color: #3b82f6; font-weight: bold; text-decoration: none; }\n.spacer { height: 200px; }\n#section { background: #10b981; color: white; padding: 16px; border-radius: 8px; text-align: center; font-weight: bold; }",
+        "editableProperties": [
+          "scroll-behavior"
+        ]
+      },
+      "relatedProperties": [
+        "scroll-snap-type",
+        "scroll-padding",
+        "overflow"
+      ],
+      "tips": "html { scroll-behavior: smooth; }로 페이지 전체 부드러운 스크롤 적용. prefers-reduced-motion 미디어 쿼리로 접근성 고려 필요."
+    },
+    {
+      "id": "scroll-snap-type",
+      "name": "scroll-snap-type",
+      "description": "스크롤 컨테이너에서 스냅 포인트의 방향과 엄격도를 설정합니다",
+      "syntax": "scroll-snap-type: none | [ x | y | block | inline | both ] [ mandatory | proximity ]?",
+      "values": [
+        {
+          "value": "none",
+          "description": "스냅 없음 (기본값)"
+        },
+        {
+          "value": "x mandatory",
+          "description": "가로 방향 필수 스냅"
+        },
+        {
+          "value": "y mandatory",
+          "description": "세로 방향 필수 스냅"
+        },
+        {
+          "value": "x proximity",
+          "description": "가로 방향 근접 시 스냅"
+        },
+        {
+          "value": "y proximity",
+          "description": "세로 방향 근접 시 스냅"
+        },
+        {
+          "value": "both mandatory",
+          "description": "양방향 필수 스냅"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "스크롤 스냅",
+        "스냅",
+        "캐러셀",
+        "페이지 넘김",
+        "슬라이더"
+      ],
+      "component": {
+        "html": "<div class=\"snap-container\"><div class=\"snap-item\" style=\"background:#3b82f6\">1</div><div class=\"snap-item\" style=\"background:#8b5cf6\">2</div><div class=\"snap-item\" style=\"background:#f43f5e\">3</div><div class=\"snap-item\" style=\"background:#10b981\">4</div></div>",
+        "css": ".snap-container { scroll-snap-type: x mandatory; display: flex; overflow-x: auto; gap: 0; border-radius: 12px; width: 220px; margin: 20px auto; scroll-behavior: smooth; }\n.snap-item { scroll-snap-align: start; min-width: 220px; height: 120px; display: flex; align-items: center; justify-content: center; color: white; font-size: 36px; font-weight: bold; flex-shrink: 0; }",
+        "editableProperties": [
+          "scroll-snap-type"
+        ]
+      },
+      "relatedProperties": [
+        "scroll-snap-align",
+        "scroll-snap-stop",
+        "scroll-padding"
+      ],
+      "tips": "mandatory는 항상 스냅 포인트에 멈춤, proximity는 가까울 때만 스냅. 캐러셀/슬라이더에 JS 없이 구현 가능."
+    },
+    {
+      "id": "scroll-snap-align",
+      "name": "scroll-snap-align",
+      "description": "스크롤 스냅 시 자식 요소의 정렬 위치를 설정합니다",
+      "syntax": "scroll-snap-align: [ none | start | end | center ]{1,2}",
+      "values": [
+        {
+          "value": "none",
+          "description": "스냅 포인트 없음 (기본값)"
+        },
+        {
+          "value": "start",
+          "description": "시작 가장자리에 스냅"
+        },
+        {
+          "value": "center",
+          "description": "중앙에 스냅"
+        },
+        {
+          "value": "end",
+          "description": "끝 가장자리에 스냅"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "스냅 정렬",
+        "스냅 위치",
+        "스크롤 정렬"
+      ],
+      "component": {
+        "html": "<div class=\"snap-container\"><div class=\"snap-item\" style=\"background:#6366f1\">Start</div><div class=\"snap-item\" style=\"background:#ec4899\">Center</div><div class=\"snap-item\" style=\"background:#f59e0b\">End</div></div>",
+        "css": ".snap-container { scroll-snap-type: x mandatory; display: flex; overflow-x: auto; border-radius: 12px; width: 200px; margin: 20px auto; }\n.snap-item { scroll-snap-align: center; min-width: 200px; height: 100px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; font-weight: bold; flex-shrink: 0; }",
+        "editableProperties": [
+          "scroll-snap-align"
+        ]
+      },
+      "relatedProperties": [
+        "scroll-snap-type",
+        "scroll-snap-stop",
+        "scroll-margin"
+      ],
+      "tips": "start는 좌/상단 정렬, center는 중앙 정렬. 두 값을 주면 블록/인라인 방향을 각각 제어."
+    },
+    {
+      "id": "scroll-snap-stop",
+      "name": "scroll-snap-stop",
+      "description": "빠르게 스크롤할 때 스냅 포인트를 건너뛸 수 있는지 설정합니다",
+      "syntax": "scroll-snap-stop: normal | always",
+      "values": [
+        {
+          "value": "normal",
+          "description": "스냅 포인트를 건너뛸 수 있음 (기본값)"
+        },
+        {
+          "value": "always",
+          "description": "반드시 각 스냅 포인트에서 멈춤"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "스냅 멈춤",
+        "스크롤 정지",
+        "강제 스냅"
+      ],
+      "component": {
+        "html": "<div class=\"snap-container\"><div class=\"snap-item\" style=\"background:#ef4444\">1</div><div class=\"snap-item\" style=\"background:#f59e0b\">2</div><div class=\"snap-item\" style=\"background:#10b981\">3</div></div>",
+        "css": ".snap-container { scroll-snap-type: x mandatory; display: flex; overflow-x: auto; border-radius: 12px; width: 180px; margin: 20px auto; }\n.snap-item { scroll-snap-align: start; scroll-snap-stop: always; min-width: 180px; height: 100px; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: bold; flex-shrink: 0; }",
+        "editableProperties": [
+          "scroll-snap-stop"
+        ]
+      },
+      "relatedProperties": [
+        "scroll-snap-type",
+        "scroll-snap-align"
+      ],
+      "tips": "always는 빠른 스와이프에서도 각 아이템을 하나씩 보여줌. 중요한 콘텐츠를 놓치지 않게 할 때 유용."
+    },
+    {
+      "id": "scroll-padding",
+      "name": "scroll-padding",
+      "description": "스크롤 스냅 시 컨테이너의 최적 뷰 영역에 패딩을 추가합니다",
+      "syntax": "scroll-padding: <length-percentage>{1,4}",
+      "values": [
+        {
+          "value": "auto",
+          "description": "자동 (기본값)"
+        },
+        {
+          "value": "<length>",
+          "description": "길이 단위"
+        },
+        {
+          "value": "<percentage>",
+          "description": "백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "스크롤 패딩",
+        "스냅 패딩",
+        "스크롤 여백"
+      ],
+      "component": {
+        "html": "<div class=\"snap-container\"><div class=\"snap-item\" style=\"background:#3b82f6\">A</div><div class=\"snap-item\" style=\"background:#8b5cf6\">B</div><div class=\"snap-item\" style=\"background:#f43f5e\">C</div></div>",
+        "css": ".snap-container { scroll-snap-type: x mandatory; scroll-padding: 0 20px; display: flex; overflow-x: auto; gap: 12px; border-radius: 12px; width: 240px; margin: 20px auto; padding: 0 20px; }\n.snap-item { scroll-snap-align: start; min-width: 200px; height: 100px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold; flex-shrink: 0; border-radius: 8px; }",
+        "editableProperties": [
+          "scroll-padding"
+        ]
+      },
+      "relatedProperties": [
+        "scroll-snap-type",
+        "scroll-snap-align",
+        "scroll-margin"
+      ],
+      "tips": "sticky 헤더가 있을 때 scroll-padding-top을 헤더 높이만큼 설정하면 스냅 위치가 헤더에 가려지지 않음."
+    },
+    {
+      "id": "scroll-margin",
+      "name": "scroll-margin",
+      "description": "스크롤 스냅 시 자식 요소의 스냅 영역에 마진을 추가합니다",
+      "syntax": "scroll-margin: <length>{1,4}",
+      "values": [
+        {
+          "value": "0",
+          "description": "마진 없음 (기본값)"
+        },
+        {
+          "value": "<length>",
+          "description": "길이 단위 (음수 불가)"
+        }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "스크롤 마진",
+        "스냅 마진",
+        "스크롤 오프셋"
+      ],
+      "component": {
+        "html": "<div class=\"snap-container\"><div class=\"snap-item\" style=\"background:#06b6d4\">1</div><div class=\"snap-item\" style=\"background:#8b5cf6\">2</div><div class=\"snap-item\" style=\"background:#f59e0b\">3</div></div>",
+        "css": ".snap-container { scroll-snap-type: x mandatory; display: flex; overflow-x: auto; border-radius: 12px; width: 200px; margin: 20px auto; }\n.snap-item { scroll-snap-align: start; scroll-margin: 0 16px; min-width: 180px; height: 100px; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px; font-weight: bold; flex-shrink: 0; border-radius: 8px; }",
+        "editableProperties": [
+          "scroll-margin"
+        ]
+      },
+      "relatedProperties": [
+        "scroll-snap-type",
+        "scroll-snap-align",
+        "scroll-padding"
+      ],
+      "tips": "개별 자식 요소의 스냅 위치를 미세 조정. scroll-padding은 컨테이너, scroll-margin은 자식 요소에 설정하는 차이."
+    },
+    {
+      "id": "overscroll-behavior",
+      "name": "overscroll-behavior",
+      "description": "스크롤이 끝에 도달했을 때의 동작(스크롤 체이닝, 바운스 등)을 제어합니다",
+      "syntax": "overscroll-behavior: [ auto | contain | none ]{1,2}",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본 동작 (체이닝, 바운스 등, 기본값)"
+        },
+        {
+          "value": "contain",
+          "description": "스크롤 체이닝 방지 (바운스는 유지)"
+        },
+        {
+          "value": "none",
+          "description": "체이닝과 바운스 모두 방지"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "오버스크롤",
+        "스크롤 체이닝",
+        "바운스",
+        "당겨서 새로고침",
+        "스크롤 전파"
+      ],
+      "component": {
+        "html": "<div class=\"outer\"><div class=\"inner\"><p>안쪽 스크롤 영역입니다. 스크롤이 끝나도 바깥으로 전파되지 않습니다.</p><p>추가 텍스트로 스크롤을 만듭니다. 더 많은 내용이 여기에 있습니다.</p></div></div>",
+        "css": ".outer { background: #f1f5f9; padding: 16px; border-radius: 12px; width: 240px; margin: 20px auto; height: 160px; overflow-y: auto; }\n.inner { overscroll-behavior: contain; background: white; padding: 16px; border-radius: 8px; height: 200px; overflow-y: auto; font-size: 13px; color: #475569; line-height: 1.6; border: 2px solid #3b82f6; }",
+        "editableProperties": [
+          "overscroll-behavior"
+        ]
+      },
+      "relatedProperties": [
+        "overscroll-behavior-x",
+        "overscroll-behavior-y",
+        "overflow",
+        "scroll-behavior"
+      ],
+      "tips": "모달이나 사이드바 내부 스크롤이 바깥 페이지로 전파되는 것을 방지할 때 contain 사용. 모바일 당겨서 새로고침 방지에도 유용."
+    },
+    {
+      "id": "overscroll-behavior-x",
+      "name": "overscroll-behavior-x",
+      "description": "가로 방향의 오버스크롤 동작을 제어합니다",
+      "syntax": "overscroll-behavior-x: auto | contain | none",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본 동작 (기본값)"
+        },
+        {
+          "value": "contain",
+          "description": "가로 스크롤 체이닝 방지"
+        },
+        {
+          "value": "none",
+          "description": "가로 체이닝과 바운스 모두 방지"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "가로 오버스크롤",
+        "수평 스크롤 체이닝"
+      ],
+      "component": {
+        "html": "<div class=\"scroll-x\"><div class=\"content\">← 가로 스크롤 → 오버스크롤이 제한됩니다. 더 많은 콘텐츠가 이어집니다.</div></div>",
+        "css": ".scroll-x { overscroll-behavior-x: contain; overflow-x: auto; white-space: nowrap; background: #ede9fe; padding: 16px; border-radius: 8px; width: 220px; margin: 30px auto; border: 2px solid #8b5cf6; }\n.content { display: inline-block; color: #6d28d9; font-size: 14px; font-weight: 500; padding-right: 200px; }",
+        "editableProperties": [
+          "overscroll-behavior-x"
+        ]
+      },
+      "relatedProperties": [
+        "overscroll-behavior",
+        "overscroll-behavior-y"
+      ],
+      "tips": "가로 스크롤 캐러셀에서 브라우저 뒤로가기 제스처(스와이프)를 방지할 때 유용."
+    },
+    {
+      "id": "overscroll-behavior-y",
+      "name": "overscroll-behavior-y",
+      "description": "세로 방향의 오버스크롤 동작을 제어합니다",
+      "syntax": "overscroll-behavior-y: auto | contain | none",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본 동작 (기본값)"
+        },
+        {
+          "value": "contain",
+          "description": "세로 스크롤 체이닝 방지"
+        },
+        {
+          "value": "none",
+          "description": "세로 체이닝과 바운스 모두 방지"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "세로 오버스크롤",
+        "수직 스크롤 체이닝",
+        "당겨서 새로고침 방지"
+      ],
+      "component": {
+        "html": "<div class=\"scroll-y\"><p>세로 스크롤 영역입니다.</p><p>아래로 더 스크롤해도 바깥 페이지가 스크롤되지 않습니다.</p><p>overscroll-behavior-y: contain</p></div>",
+        "css": ".scroll-y { overscroll-behavior-y: contain; overflow-y: auto; height: 100px; background: #fef3c7; padding: 16px; border-radius: 8px; width: 220px; margin: 30px auto; border: 2px solid #f59e0b; font-size: 13px; color: #92400e; line-height: 1.6; }",
+        "editableProperties": [
+          "overscroll-behavior-y"
+        ]
+      },
+      "relatedProperties": [
+        "overscroll-behavior",
+        "overscroll-behavior-x"
+      ],
+      "tips": "모바일에서 body의 pull-to-refresh를 방지하려면 body에 overscroll-behavior-y: none 또는 contain 설정."
+    },
+    {
+      "id": "will-change",
+      "name": "will-change",
+      "description": "브라우저에 곧 변경될 속성을 미리 알려 렌더링 최적화를 유도합니다",
+      "syntax": "will-change: auto | <animateable-feature>#",
+      "values": [
+        {
+          "value": "auto",
+          "description": "브라우저 기본 최적화 (기본값)"
+        },
+        {
+          "value": "transform",
+          "description": "transform 변경 예고"
+        },
+        {
+          "value": "opacity",
+          "description": "opacity 변경 예고"
+        },
+        {
+          "value": "scroll-position",
+          "description": "스크롤 위치 변경 예고"
+        },
+        {
+          "value": "contents",
+          "description": "콘텐츠 변경 예고"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "성능",
+        "최적화",
+        "GPU",
+        "렌더링",
+        "레이어",
+        "합성"
+      ],
+      "component": {
+        "html": "<div class=\"optimized\">will-change: transform</div>",
+        "css": ".optimized { will-change: transform; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; padding: 32px; text-align: center; border-radius: 12px; font-weight: bold; font-size: 14px; width: 200px; margin: 30px auto; transition: transform 0.3s; }\n.optimized:hover { transform: scale(1.05) translateY(-4px); }",
+        "editableProperties": [
+          "will-change"
+        ]
+      },
+      "relatedProperties": [
+        "transform",
+        "opacity",
+        "contain"
+      ],
+      "tips": "남용 금지! 불필요하게 많은 요소에 적용하면 오히려 메모리 과다 사용. 애니메이션 직전에 설정하고 완료 후 제거하는 것이 이상적."
+    },
+    {
+      "id": "visual--contain",
+      "name": "contain",
+      "description": "요소의 렌더링 범위를 제한하여 성능을 최적화합니다",
+      "syntax": "contain: none | strict | content | [ size || layout || style || paint ]",
+      "values": [
+        {
+          "value": "none",
+          "description": "제한 없음 (기본값)"
+        },
+        {
+          "value": "layout",
+          "description": "레이아웃 격리"
+        },
+        {
+          "value": "paint",
+          "description": "페인트 격리 (요소 밖 렌더링 안 함)"
+        },
+        {
+          "value": "size",
+          "description": "자식 크기가 부모에 영향 안 줌"
+        },
+        {
+          "value": "style",
+          "description": "스타일 격리 (카운터 등)"
+        },
+        {
+          "value": "strict",
+          "description": "size + layout + paint"
+        },
+        {
+          "value": "content",
+          "description": "layout + paint"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "격리",
+        "컨테인먼트",
+        "성능 최적화",
+        "렌더링 격리",
+        "레이아웃 격리"
+      ],
+      "component": {
+        "html": "<div class=\"contained\"><p>contain: content</p><p>레이아웃과 페인트가 격리된 영역</p></div>",
+        "css": ".contained { contain: content; background: #f8fafc; border: 2px solid #6366f1; padding: 20px; border-radius: 8px; width: 220px; margin: 30px auto; color: #475569; font-size: 14px; text-align: center; }\n.contained p { margin: 4px 0; }",
+        "editableProperties": [
+          "contain"
+        ]
+      },
+      "relatedProperties": [
+        "content-visibility",
+        "contain-intrinsic-size",
+        "will-change"
+      ],
+      "tips": "대량의 리스트나 카드 컴포넌트에 contain: content를 설정하면 리플로우 범위가 줄어들어 성능 향상. content-visibility와 함께 사용하면 효과적."
+    },
+    {
+      "id": "visual--content-visibility",
+      "name": "content-visibility",
+      "description": "요소의 콘텐츠 렌더링을 건너뛰어 초기 로딩 성능을 향상시킵니다",
+      "syntax": "content-visibility: visible | auto | hidden",
+      "values": [
+        {
+          "value": "visible",
+          "description": "항상 렌더링 (기본값)"
+        },
+        {
+          "value": "auto",
+          "description": "뷰포트 밖이면 렌더링 건너뜀"
+        },
+        {
+          "value": "hidden",
+          "description": "항상 렌더링 건너뜀 (display:none과 유사하지만 상태 유지)"
+        }
+      ],
+      "defaultValue": "visible",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "콘텐츠 가시성",
+        "가상 렌더링",
+        "지연 렌더링",
+        "성능",
+        "뷰포트"
+      ],
+      "component": {
+        "html": "<div class=\"list\"><div class=\"item visible\">visible (항상 렌더링)</div><div class=\"item auto-vis\">auto (뷰포트 밖이면 스킵)</div><div class=\"item hidden-vis\">hidden (렌더링 안 함)</div></div>",
+        "css": ".list { display: flex; flex-direction: column; gap: 8px; padding: 16px; max-width: 280px; margin: 0 auto; }\n.item { padding: 16px; border-radius: 8px; font-size: 12px; font-weight: bold; text-align: center; }\n.visible { content-visibility: visible; background: #dbeafe; color: #1d4ed8; }\n.auto-vis { content-visibility: auto; contain-intrinsic-size: auto 50px; background: #d1fae5; color: #059669; }\n.hidden-vis { content-visibility: hidden; background: #fee2e2; color: #dc2626; }",
+        "editableProperties": [
+          "content-visibility"
+        ]
+      },
+      "relatedProperties": [
+        "contain",
+        "contain-intrinsic-size"
+      ],
+      "tips": "긴 리스트에 auto를 설정하면 화면 밖 요소는 렌더링을 건너뛰어 대폭 성능 향상. contain-intrinsic-size와 함께 사용해야 스크롤바 깨짐 방지."
+    },
+    {
+      "id": "visual--contain-intrinsic-size",
+      "name": "contain-intrinsic-size",
+      "description": "content-visibility: auto로 렌더링이 건너뛰어진 요소의 예상 크기를 지정합니다",
+      "syntax": "contain-intrinsic-size: none | <length>{1,2} | auto <length>{1,2}",
+      "values": [
+        {
+          "value": "none",
+          "description": "고유 크기 없음 (기본값)"
+        },
+        {
+          "value": "<length>",
+          "description": "예상 크기 (width height)"
+        },
+        {
+          "value": "auto <length>",
+          "description": "렌더링 후 실제 크기 기억, 초기값은 지정한 크기"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "고유 크기",
+        "예상 크기",
+        "레이아웃 크기",
+        "플레이스홀더 크기"
+      ],
+      "component": {
+        "html": "<div class=\"item\">contain-intrinsic-size: auto 200px</div>",
+        "css": ".item { content-visibility: auto; contain-intrinsic-size: auto 200px; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #78350f; padding: 24px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 13px; width: 240px; margin: 30px auto; }",
+        "editableProperties": [
+          "contain-intrinsic-size"
+        ]
+      },
+      "relatedProperties": [
+        "content-visibility",
+        "contain"
+      ],
+      "tips": "auto 키워드를 사용하면 한 번 렌더링된 후 실제 크기를 기억하여 스크롤바가 점프하지 않음."
+    },
+    {
+      "id": "appearance",
+      "name": "appearance",
+      "description": "요소의 플랫폼 네이티브 스타일을 제어합니다",
+      "syntax": "appearance: none | auto | <compat-special>",
+      "values": [
+        {
+          "value": "none",
+          "description": "네이티브 스타일 제거"
+        },
+        {
+          "value": "auto",
+          "description": "브라우저 기본 네이티브 스타일 (기본값)"
+        },
+        {
+          "value": "menulist-button",
+          "description": "셀렉트 박스 스타일"
+        },
+        {
+          "value": "textfield",
+          "description": "텍스트 필드 스타일"
+        },
+        {
+          "value": "checkbox",
+          "description": "체크박스 스타일"
+        },
+        {
+          "value": "radio",
+          "description": "라디오 버튼 스타일"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "외형",
+        "네이티브",
+        "기본 스타일",
+        "커스텀 폼",
+        "리셋"
+      ],
+      "component": {
+        "html": "<div class=\"form-demo\"><select class=\"native\"><option>네이티브</option></select><select class=\"custom\"><option>커스텀</option></select></div>",
+        "css": ".form-demo { display: flex; gap: 16px; justify-content: center; padding: 30px; align-items: center; }\n.native { padding: 8px 12px; font-size: 14px; }\n.custom { appearance: none; padding: 10px 32px 10px 12px; font-size: 14px; border: 2px solid #3b82f6; border-radius: 8px; background: white url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%233b82f6' stroke-width='2'/%3E%3C/svg%3E\") no-repeat right 10px center; color: #1d4ed8; cursor: pointer; }",
+        "editableProperties": [
+          "appearance"
+        ]
+      },
+      "relatedProperties": [
+        "outline",
+        "border",
+        "background"
+      ],
+      "tips": "커스텀 폼 요소 디자인의 첫 단계. none으로 설정한 후 원하는 스타일을 직접 적용. -webkit-appearance도 함께 선언하면 호환성 향상."
+    },
+    {
+      "id": "all",
+      "name": "all",
+      "description": "unicode-bidi와 direction을 제외한 모든 속성을 한꺼번에 초기화합니다",
+      "syntax": "all: initial | inherit | unset | revert | revert-layer",
+      "values": [
+        {
+          "value": "initial",
+          "description": "모든 속성을 초기값으로"
+        },
+        {
+          "value": "inherit",
+          "description": "모든 속성을 부모값으로"
+        },
+        {
+          "value": "unset",
+          "description": "상속 속성은 inherit, 비상속은 initial"
+        },
+        {
+          "value": "revert",
+          "description": "브라우저 기본 스타일로 되돌림"
+        },
+        {
+          "value": "revert-layer",
+          "description": "이전 캐스케이드 레이어의 값으로 되돌림"
+        }
+      ],
+      "defaultValue": "N/A",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "전체 초기화",
+        "리셋",
+        "모든 속성",
+        "글로벌 값"
+      ],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"child\">all: unset</div></div>",
+        "css": ".parent { background: #1e293b; color: #f1f5f9; padding: 24px; border-radius: 12px; width: 240px; margin: 30px auto; text-align: center; font-weight: bold; font-size: 16px; }\n.child { all: unset; display: block; padding: 12px; margin-top: 12px; background: rgba(255,255,255,0.1); border-radius: 8px; font-size: 14px; cursor: pointer; }",
+        "editableProperties": [
+          "all"
+        ]
+      },
+      "relatedProperties": [
+        "initial",
+        "inherit",
+        "unset",
+        "revert",
+        "revert-layer"
+      ],
+      "tips": "컴포넌트를 외부 스타일로부터 완전히 격리할 때 유용. all: revert는 브라우저 기본으로 되돌리므로 리셋에 적합."
+    },
+    {
+      "id": "initial",
+      "name": "initial",
+      "description": "속성을 CSS 명세의 초기값으로 설정하는 전역 키워드입니다",
+      "syntax": "<property>: initial",
+      "values": [
+        {
+          "value": "initial",
+          "description": "CSS 스펙에 정의된 초기값으로 설정"
+        }
+      ],
+      "defaultValue": "N/A",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "초기값",
+        "리셋",
+        "기본값",
+        "글로벌 키워드"
+      ],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"child\">color: initial</div></div>",
+        "css": ".parent { color: #f43f5e; font-weight: bold; padding: 24px; text-align: center; background: #fff1f2; border-radius: 12px; width: 220px; margin: 30px auto; font-size: 16px; }\n.child { color: initial; padding: 12px; margin-top: 8px; background: white; border-radius: 8px; font-size: 14px; }",
+        "editableProperties": [
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "all",
+        "inherit",
+        "unset",
+        "revert"
+      ],
+      "tips": "initial은 '상속된 값'이 아니라 'CSS 스펙의 초기값'. color: initial은 보통 검은색(canvastext). 상속을 끊고 싶을 때 사용."
+    },
+    {
+      "id": "inherit",
+      "name": "inherit",
+      "description": "속성값을 부모 요소로부터 강제로 상속받는 전역 키워드입니다",
+      "syntax": "<property>: inherit",
+      "values": [
+        {
+          "value": "inherit",
+          "description": "부모 요소의 계산된 값을 상속"
+        }
+      ],
+      "defaultValue": "N/A",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "상속",
+        "부모 값",
+        "글로벌 키워드",
+        "강제 상속"
+      ],
+      "component": {
+        "html": "<div class=\"parent\"><a class=\"link\">border: inherit</a></div>",
+        "css": ".parent { border: 3px solid #3b82f6; padding: 24px; text-align: center; border-radius: 12px; width: 220px; margin: 30px auto; background: #eff6ff; }\n.link { border: inherit; display: inline-block; padding: 8px 16px; border-radius: 6px; color: #3b82f6; font-weight: bold; font-size: 14px; text-decoration: none; }",
+        "editableProperties": [
+          "border"
+        ]
+      },
+      "relatedProperties": [
+        "all",
+        "initial",
+        "unset",
+        "revert"
+      ],
+      "tips": "원래 상속되지 않는 속성(border, padding 등)도 inherit로 강제 상속 가능. 테마 일관성 유지에 유용."
+    },
+    {
+      "id": "unset",
+      "name": "unset",
+      "description": "상속 속성은 inherit, 비상속 속성은 initial로 설정하는 전역 키워드입니다",
+      "syntax": "<property>: unset",
+      "values": [
+        {
+          "value": "unset",
+          "description": "상속 가능하면 inherit, 아니면 initial"
+        }
+      ],
+      "defaultValue": "N/A",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "해제",
+        "자연스러운 값",
+        "글로벌 키워드",
+        "초기화"
+      ],
+      "component": {
+        "html": "<div class=\"parent\"><div class=\"child\">color: unset (상속됨)</div><div class=\"child2\">border: unset (초기화됨)</div></div>",
+        "css": ".parent { color: #8b5cf6; padding: 20px; text-align: center; border-radius: 12px; width: 240px; margin: 30px auto; background: #f5f3ff; font-weight: bold; }\n.child { color: unset; padding: 8px; margin: 4px 0; background: white; border-radius: 6px; font-size: 13px; }\n.child2 { border: 3px solid red; border: unset; padding: 8px; margin: 4px 0; background: white; border-radius: 6px; font-size: 13px; }",
+        "editableProperties": [
+          "color"
+        ]
+      },
+      "relatedProperties": [
+        "all",
+        "initial",
+        "inherit",
+        "revert"
+      ],
+      "tips": "all: unset은 요소를 '완전 초기화'할 때 자주 사용. 상속 속성은 자연스럽게 부모를 따르고, 나머지는 초기값으로."
+    },
+    {
+      "id": "revert",
+      "name": "revert",
+      "description": "속성을 브라우저 기본 스타일시트의 값으로 되돌리는 전역 키워드입니다",
+      "syntax": "<property>: revert",
+      "values": [
+        {
+          "value": "revert",
+          "description": "브라우저 기본 스타일로 복원"
+        }
+      ],
+      "defaultValue": "N/A",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "되돌리기",
+        "브라우저 기본",
+        "복원",
+        "글로벌 키워드"
+      ],
+      "component": {
+        "html": "<div class=\"demo\"><h3 class=\"reverted\">display: revert</h3><p class=\"reverted\">margin: revert</p></div>",
+        "css": ".demo { background: #f8fafc; padding: 20px; border-radius: 12px; width: 240px; margin: 30px auto; border: 2px solid #e2e8f0; }\n.demo h3 { display: revert; font-size: 16px; color: #1e293b; }\n.demo p { margin: revert; color: #64748b; font-size: 14px; }",
+        "editableProperties": [
+          "display"
+        ]
+      },
+      "relatedProperties": [
+        "all",
+        "initial",
+        "inherit",
+        "unset",
+        "revert-layer"
+      ],
+      "tips": "initial과 달리 브라우저 UA 스타일시트의 값으로 되돌림. h1의 display: revert는 block(UA 기본), initial은 inline."
+    },
+    {
+      "id": "revert-layer",
+      "name": "revert-layer",
+      "description": "속성을 이전 캐스케이드 레이어의 값으로 되돌리는 전역 키워드입니다",
+      "syntax": "<property>: revert-layer",
+      "values": [
+        {
+          "value": "revert-layer",
+          "description": "이전 @layer의 값으로 복원"
+        }
+      ],
+      "defaultValue": "N/A",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "레이어 되돌리기",
+        "캐스케이드 레이어",
+        "글로벌 키워드",
+        "레이어 복원"
+      ],
+      "component": {
+        "html": "<div class=\"demo\">revert-layer는 @layer와 함께 사용됩니다</div>",
+        "css": ".demo { background: #fef3c7; border: 2px solid #f59e0b; color: #92400e; padding: 24px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 500; width: 260px; margin: 30px auto; }",
+        "editableProperties": []
+      },
+      "relatedProperties": [
+        "all",
+        "revert",
+        "initial",
+        "inherit",
+        "unset"
+      ],
+      "tips": "@layer를 사용한 CSS 아키텍처에서 특정 레이어의 스타일만 되돌릴 때 사용. @layer가 없으면 revert와 동일하게 동작."
+    }
+  ]
+}

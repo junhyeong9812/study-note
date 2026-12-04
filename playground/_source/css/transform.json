@@ -1,0 +1,553 @@
+{
+  "category": "transform",
+  "categoryName": "변형",
+  "description": "",
+  "properties": [
+    {
+      "id": "transform",
+      "name": "transform",
+      "description": "요소에 2D 또는 3D 변형을 적용합니다",
+      "syntax": "transform: none | <transform-function>+",
+      "values": [
+        {
+          "value": "none",
+          "description": "변형 없음"
+        },
+        {
+          "value": "translateX/Y/Z()",
+          "description": "요소를 X, Y, Z축으로 이동"
+        },
+        {
+          "value": "translate3d()",
+          "description": "3D 이동"
+        },
+        {
+          "value": "rotate()",
+          "description": "요소를 2D 회전"
+        },
+        {
+          "value": "rotateX/Y/Z()",
+          "description": "특정 축 기준으로 3D 회전"
+        },
+        {
+          "value": "rotate3d()",
+          "description": "임의 축 기준 3D 회전"
+        },
+        {
+          "value": "scale()",
+          "description": "요소의 크기 변경"
+        },
+        {
+          "value": "scaleX/Y/Z()",
+          "description": "특정 축 기준 크기 변경"
+        },
+        {
+          "value": "scale3d()",
+          "description": "3D 크기 변경"
+        },
+        {
+          "value": "skew()",
+          "description": "요소를 기울임"
+        },
+        {
+          "value": "skewX/Y()",
+          "description": "특정 축 기준으로 기울임"
+        },
+        {
+          "value": "matrix()",
+          "description": "2D 변환 행렬 (6개 값)"
+        },
+        {
+          "value": "matrix3d()",
+          "description": "3D 변환 행렬 (16개 값)"
+        },
+        {
+          "value": "perspective()",
+          "description": "원근감 적용 (함수 형태)"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "변형",
+        "변환",
+        "이동",
+        "회전",
+        "크기",
+        "기울기",
+        "트랜스폼",
+        "2D",
+        "3D"
+      ],
+      "component": {
+        "html": "<div class=\"box\">Transform</div>",
+        "css": ".box { transform: rotate(15deg) scale(1.2); background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 32px; text-align: center; border-radius: 8px; font-weight: bold; width: 140px; margin: 60px auto; box-shadow: 0 10px 30px rgba(102,126,234,0.4); }",
+        "editableProperties": [
+          "transform"
+        ]
+      },
+      "relatedProperties": [
+        "transform-origin",
+        "transform-style",
+        "translate",
+        "rotate",
+        "scale"
+      ],
+      "tips": "transform은 문서 흐름에 영향을 주지 않으며, GPU 가속을 사용하므로 애니메이션에 최적. 여러 함수를 공백으로 구분하여 조합 가능."
+    },
+    {
+      "id": "transform-origin",
+      "name": "transform-origin",
+      "description": "변형이 적용되는 기준점(원점)을 설정합니다",
+      "syntax": "transform-origin: <position>",
+      "values": [
+        {
+          "value": "center",
+          "description": "중앙 (기본값)"
+        },
+        {
+          "value": "top left",
+          "description": "좌상단"
+        },
+        {
+          "value": "top right",
+          "description": "우상단"
+        },
+        {
+          "value": "bottom left",
+          "description": "좌하단"
+        },
+        {
+          "value": "bottom right",
+          "description": "우하단"
+        },
+        {
+          "value": "<length>",
+          "description": "px, em 등 길이 단위로 지정"
+        },
+        {
+          "value": "<percentage>",
+          "description": "요소 크기 기준 백분율"
+        }
+      ],
+      "defaultValue": "50% 50% 0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "기준점",
+        "원점",
+        "변형 중심",
+        "회전 중심",
+        "트랜스폼 오리진"
+      ],
+      "component": {
+        "html": "<div class=\"container\"><div class=\"box\">Origin</div></div>",
+        "css": ".container { padding: 40px; display: flex; justify-content: center; }\n.box { transform-origin: top left; transform: rotate(30deg); background: #f43f5e; color: white; padding: 32px; text-align: center; border-radius: 8px; font-weight: bold; width: 120px; box-shadow: 0 8px 24px rgba(244,63,94,0.4); }",
+        "editableProperties": [
+          "transform-origin"
+        ]
+      },
+      "relatedProperties": [
+        "transform",
+        "rotate",
+        "scale"
+      ],
+      "tips": "회전이나 크기 변형의 중심점을 바꿀 때 필수. 3D 변형에서는 세 번째 값(z축)도 지정 가능."
+    },
+    {
+      "id": "transform-style",
+      "name": "transform-style",
+      "description": "자식 요소가 3D 공간에서 배치될지 평면으로 납작하게 렌더링될지 설정합니다",
+      "syntax": "transform-style: flat | preserve-3d",
+      "values": [
+        {
+          "value": "flat",
+          "description": "자식을 2D 평면으로 납작하게 렌더링 (기본값)"
+        },
+        {
+          "value": "preserve-3d",
+          "description": "자식이 3D 공간에서 자체 위치 유지"
+        }
+      ],
+      "defaultValue": "flat",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "3D",
+        "3차원",
+        "보존",
+        "평면",
+        "입체",
+        "카드 뒤집기"
+      ],
+      "component": {
+        "html": "<div class=\"scene\"><div class=\"cube\"><div class=\"face front\">앞</div><div class=\"face back\">뒤</div></div></div>",
+        "css": ".scene { perspective: 400px; width: 120px; height: 120px; margin: 40px auto; }\n.cube { transform-style: preserve-3d; transform: rotateY(35deg) rotateX(15deg); width: 100%; height: 100%; position: relative; transition: transform 0.5s; }\n.face { position: absolute; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; border-radius: 8px; }\n.front { background: rgba(59,130,246,0.9); color: white; }\n.back { background: rgba(239,68,68,0.9); color: white; transform: rotateY(180deg); }",
+        "editableProperties": [
+          "transform-style"
+        ]
+      },
+      "relatedProperties": [
+        "transform",
+        "perspective",
+        "backface-visibility"
+      ],
+      "tips": "3D 카드 뒤집기, 큐브 회전 등 3D 효과에 필수. overflow: hidden과 함께 사용하면 preserve-3d가 무시될 수 있으니 주의."
+    },
+    {
+      "id": "transform-box",
+      "name": "transform-box",
+      "description": "transform과 transform-origin이 참조하는 레이아웃 박스를 정의합니다",
+      "syntax": "transform-box: content-box | border-box | fill-box | stroke-box | view-box",
+      "values": [
+        {
+          "value": "content-box",
+          "description": "콘텐츠 박스 기준"
+        },
+        {
+          "value": "border-box",
+          "description": "테두리 박스 기준"
+        },
+        {
+          "value": "fill-box",
+          "description": "SVG 채우기 영역 기준"
+        },
+        {
+          "value": "stroke-box",
+          "description": "SVG 획 영역 기준"
+        },
+        {
+          "value": "view-box",
+          "description": "SVG viewBox 기준"
+        }
+      ],
+      "defaultValue": "view-box",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "변형 박스",
+        "기준 박스",
+        "레이아웃 박스",
+        "SVG"
+      ],
+      "component": {
+        "html": "<div class=\"box\">Box</div>",
+        "css": ".box { transform-box: border-box; transform-origin: center; transform: rotate(10deg); background: #8b5cf6; color: white; padding: 24px; border: 6px solid #6d28d9; text-align: center; border-radius: 8px; font-weight: bold; width: 120px; margin: 40px auto; }",
+        "editableProperties": [
+          "transform-box"
+        ]
+      },
+      "relatedProperties": [
+        "transform",
+        "transform-origin"
+      ],
+      "tips": "주로 SVG 요소에 transform을 적용할 때 중요. HTML 요소에서는 border-box가 일반적."
+    },
+    {
+      "id": "translate",
+      "name": "translate",
+      "description": "요소를 독립적으로 이동시키는 개별 변형 속성입니다",
+      "syntax": "translate: none | <length-percentage> [ <length-percentage> <length>? ]?",
+      "values": [
+        {
+          "value": "none",
+          "description": "이동 없음"
+        },
+        {
+          "value": "<length>",
+          "description": "px, em 등 길이 단위"
+        },
+        {
+          "value": "<percentage>",
+          "description": "요소 크기 기준 백분율"
+        },
+        {
+          "value": "50% 0",
+          "description": "X축 50% 이동"
+        },
+        {
+          "value": "0 -20px",
+          "description": "Y축으로 -20px 이동"
+        },
+        {
+          "value": "10px 20px 30px",
+          "description": "X, Y, Z축 각각 이동 (3D)"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "이동",
+        "위치",
+        "옮기기",
+        "트랜슬레이트",
+        "개별 변형"
+      ],
+      "component": {
+        "html": "<div class=\"container\"><div class=\"box original\">원래</div><div class=\"box moved\">이동</div></div>",
+        "css": ".container { display: flex; gap: 20px; justify-content: center; padding: 40px; }\n.box { padding: 24px; text-align: center; border-radius: 8px; font-weight: bold; width: 80px; }\n.original { background: #d1d5db; color: #6b7280; border: 2px dashed #9ca3af; }\n.moved { translate: 30px -20px; background: #10b981; color: white; box-shadow: 0 8px 24px rgba(16,185,129,0.4); }",
+        "editableProperties": [
+          "translate"
+        ]
+      },
+      "relatedProperties": [
+        "transform",
+        "rotate",
+        "scale"
+      ],
+      "tips": "transform: translateX()와 동일하지만 독립적으로 사용 가능. rotate, scale과 함께 사용할 때 순서에 영향을 받지 않음."
+    },
+    {
+      "id": "rotate",
+      "name": "rotate",
+      "description": "요소를 독립적으로 회전시키는 개별 변형 속성입니다",
+      "syntax": "rotate: none | <angle> | [ x | y | z | <number>{3} ] && <angle>",
+      "values": [
+        {
+          "value": "none",
+          "description": "회전 없음"
+        },
+        {
+          "value": "<angle>",
+          "description": "deg, rad, turn 등 각도 단위"
+        },
+        {
+          "value": "x <angle>",
+          "description": "X축 기준 회전"
+        },
+        {
+          "value": "y <angle>",
+          "description": "Y축 기준 회전"
+        },
+        {
+          "value": "z <angle>",
+          "description": "Z축 기준 회전 (2D 회전과 동일)"
+        },
+        {
+          "value": "1 1 0 45deg",
+          "description": "커스텀 축 기준 회전"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "회전",
+        "돌리기",
+        "로테이트",
+        "각도",
+        "개별 변형"
+      ],
+      "component": {
+        "html": "<div class=\"box\">45°</div>",
+        "css": ".box { rotate: 45deg; background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; padding: 32px; text-align: center; border-radius: 12px; font-weight: bold; font-size: 24px; width: 100px; margin: 60px auto; box-shadow: 0 12px 32px rgba(239,68,68,0.3); }",
+        "editableProperties": [
+          "rotate"
+        ]
+      },
+      "relatedProperties": [
+        "transform",
+        "translate",
+        "scale",
+        "transform-origin"
+      ],
+      "tips": "transform: rotate()와 동일하지만, translate/scale과 독립적으로 선언 가능. 호버 애니메이션에 유용."
+    },
+    {
+      "id": "scale",
+      "name": "scale",
+      "description": "요소의 크기를 독립적으로 조절하는 개별 변형 속성입니다",
+      "syntax": "scale: none | [ <number> | <percentage> ]{1,3}",
+      "values": [
+        {
+          "value": "none",
+          "description": "크기 변경 없음"
+        },
+        {
+          "value": "<number>",
+          "description": "배수 (1 = 원래 크기, 2 = 2배)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "백분율 (100% = 원래 크기)"
+        },
+        {
+          "value": "1.5",
+          "description": "가로세로 모두 1.5배"
+        },
+        {
+          "value": "2 0.5",
+          "description": "가로 2배, 세로 0.5배"
+        },
+        {
+          "value": "1 1 2",
+          "description": "Z축 2배 (3D)"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "크기",
+        "확대",
+        "축소",
+        "스케일",
+        "배율",
+        "개별 변형"
+      ],
+      "component": {
+        "html": "<div class=\"container\"><div class=\"box small\">0.7x</div><div class=\"box normal\">1x</div><div class=\"box large\">1.5x</div></div>",
+        "css": ".container { display: flex; align-items: center; justify-content: center; gap: 40px; padding: 40px; }\n.box { background: #6366f1; color: white; padding: 20px; text-align: center; border-radius: 8px; font-weight: bold; width: 60px; }\n.small { scale: 0.7; opacity: 0.6; }\n.normal { scale: 1; }\n.large { scale: 1.5; box-shadow: 0 8px 24px rgba(99,102,241,0.4); }",
+        "editableProperties": [
+          "scale"
+        ]
+      },
+      "relatedProperties": [
+        "transform",
+        "translate",
+        "rotate",
+        "transform-origin"
+      ],
+      "tips": "transform: scale()와 동일하지만 독립적 선언 가능. 호버 효과에서 scale: 1.05 같은 미세한 확대가 인터랙션 느낌을 줌."
+    },
+    {
+      "id": "perspective",
+      "name": "perspective",
+      "description": "자식 요소에 원근감을 부여하여 3D 깊이감을 만듭니다",
+      "syntax": "perspective: none | <length>",
+      "values": [
+        {
+          "value": "none",
+          "description": "원근 효과 없음 (기본값)"
+        },
+        {
+          "value": "<length>",
+          "description": "관찰자와 z=0 평면 사이의 거리 (작을수록 강한 원근)"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "원근",
+        "원근감",
+        "3D",
+        "깊이",
+        "퍼스펙티브",
+        "시점"
+      ],
+      "component": {
+        "html": "<div class=\"scene\"><div class=\"card\">3D</div></div>",
+        "css": ".scene { perspective: 400px; display: flex; justify-content: center; padding: 60px; }\n.card { transform: rotateY(40deg); background: linear-gradient(135deg, #06b6d4, #3b82f6); color: white; padding: 40px 48px; text-align: center; border-radius: 12px; font-weight: bold; font-size: 28px; box-shadow: 10px 10px 30px rgba(6,182,212,0.3); }",
+        "editableProperties": [
+          "perspective"
+        ]
+      },
+      "relatedProperties": [
+        "perspective-origin",
+        "transform-style",
+        "transform"
+      ],
+      "tips": "부모에 perspective를 설정하면 자식들이 공통 시점을 공유. 값이 작을수록(200~400px) 극적인 원근, 클수록(800px+) 부드러운 원근."
+    },
+    {
+      "id": "perspective-origin",
+      "name": "perspective-origin",
+      "description": "원근 효과의 소실점(관찰자의 시선 위치)을 설정합니다",
+      "syntax": "perspective-origin: <position>",
+      "values": [
+        {
+          "value": "center",
+          "description": "중앙 (기본값)"
+        },
+        {
+          "value": "top",
+          "description": "위쪽에서 관찰"
+        },
+        {
+          "value": "bottom",
+          "description": "아래쪽에서 관찰"
+        },
+        {
+          "value": "left",
+          "description": "왼쪽에서 관찰"
+        },
+        {
+          "value": "right",
+          "description": "오른쪽에서 관찰"
+        },
+        {
+          "value": "<length>",
+          "description": "구체적인 좌표로 소실점 지정"
+        },
+        {
+          "value": "<percentage>",
+          "description": "백분율로 소실점 지정"
+        }
+      ],
+      "defaultValue": "50% 50%",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "소실점",
+        "시점",
+        "원근 원점",
+        "관찰자 위치",
+        "퍼스펙티브 오리진"
+      ],
+      "component": {
+        "html": "<div class=\"scene\"><div class=\"card\">시점</div></div>",
+        "css": ".scene { perspective: 500px; perspective-origin: left center; display: flex; justify-content: center; padding: 60px; }\n.card { transform: rotateY(30deg); background: linear-gradient(135deg, #a855f7, #ec4899); color: white; padding: 36px 44px; text-align: center; border-radius: 12px; font-weight: bold; font-size: 22px; box-shadow: 8px 8px 24px rgba(168,85,247,0.3); }",
+        "editableProperties": [
+          "perspective-origin"
+        ]
+      },
+      "relatedProperties": [
+        "perspective",
+        "transform-style"
+      ],
+      "tips": "perspective-origin을 바꾸면 같은 3D 변형이라도 완전히 다른 시각으로 보임. 마우스 추적 효과에 활용 가능."
+    },
+    {
+      "id": "backface-visibility",
+      "name": "backface-visibility",
+      "description": "요소의 뒷면이 사용자를 향할 때 보이는지 여부를 설정합니다",
+      "syntax": "backface-visibility: visible | hidden",
+      "values": [
+        {
+          "value": "visible",
+          "description": "뒷면이 보임 (거울 반전 상태, 기본값)"
+        },
+        {
+          "value": "hidden",
+          "description": "뒷면이 숨겨짐"
+        }
+      ],
+      "defaultValue": "visible",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "뒷면",
+        "후면",
+        "카드 뒤집기",
+        "3D 회전",
+        "백페이스"
+      ],
+      "component": {
+        "html": "<div class=\"scene\"><div class=\"card\"><div class=\"face front\">앞면</div><div class=\"face back\">뒷면</div></div></div>",
+        "css": ".scene { perspective: 500px; width: 160px; height: 100px; margin: 40px auto; }\n.card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transform: rotateY(160deg); transition: transform 0.6s; }\n.face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; border-radius: 12px; }\n.front { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; }\n.back { background: linear-gradient(135deg, #f43f5e, #be123c); color: white; transform: rotateY(180deg); }",
+        "editableProperties": [
+          "backface-visibility"
+        ]
+      },
+      "relatedProperties": [
+        "transform-style",
+        "perspective",
+        "transform"
+      ],
+      "tips": "카드 뒤집기 효과의 핵심 속성. 앞면과 뒷면 요소 모두에 hidden을 설정해야 깔끔한 플립 효과 구현 가능."
+    }
+  ]
+}

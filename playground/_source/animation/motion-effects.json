@@ -1,0 +1,287 @@
+{
+  "category": "motion-effects",
+  "categoryName": "모션 이펙트",
+  "description": "시각적으로 임팩트 있는 모션과 효과 애니메이션",
+  "properties": [
+    {
+      "id": "typewriter",
+      "name": "Typewriter Effect",
+      "description": "텍스트가 한 글자씩 타이핑되는 효과와 깜빡이는 커서",
+      "keywords": ["타이핑", "타자기", "커서", "깜빡임", "텍스트"],
+      "component": {
+        "html": "<div class=\"typewriter\"><span class=\"tw-text\">Hello, World!</span><span class=\"tw-cursor\">|</span></div>",
+        "css": ".typewriter {\n  display: inline-flex;\n  font-family: 'Courier New', Courier, monospace;\n  font-size: 24px;\n  font-weight: 700;\n  color: #1e293b;\n}\n.tw-text {\n  display: inline-block;\n  overflow: hidden;\n  white-space: nowrap;\n  border-right: none;\n  width: 0;\n  animation: typing 2s steps(13) 0.5s forwards;\n}\n.tw-cursor {\n  animation: blink 0.7s step-end infinite;\n  color: #3b82f6;\n}\n@keyframes typing {\n  from { width: 0; }\n  to { width: 13ch; }\n}\n@keyframes blink {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0; }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["text-reveal-slide", "text-character-wave"],
+      "tips": "steps() 타이밍 함수를 사용한다. 고정 폭 폰트에서 가장 잘 동작한다. ch 단위는 글자 수와 정확히 대응한다. JS 없이 CSS만으로도 가능하지만 동적 텍스트 길이에는 JS가 필요하다."
+    },
+    {
+      "id": "text-reveal-slide",
+      "name": "Text Reveal Slide",
+      "description": "텍스트가 마스크 뒤에서 아래에서 위로 슬라이드하며 공개되는 효과",
+      "keywords": ["텍스트", "공개", "슬라이드", "마스크", "등장", "reveal"],
+      "component": {
+        "html": "<div class=\"reveal-wrap\">\n  <h2 class=\"reveal-text\">텍스트가 나타납니다</h2>\n</div>",
+        "css": ".reveal-wrap {\n  overflow: hidden;\n  display: inline-block;\n}\n.reveal-text {\n  margin: 0;\n  font-size: 32px;\n  font-weight: 800;\n  color: #1e293b;\n  transform: translateY(100%);\n  animation: reveal-slide 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;\n}\n@keyframes reveal-slide {\n  to {\n    transform: translateY(0);\n  }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["typewriter", "text-character-wave", "stagger-list-enter"],
+      "tips": "부모의 overflow: hidden이 마스크 역할을 한다. cubic-bezier(0.16, 1, 0.3, 1)은 빠르게 시작하고 부드럽게 끝나는 커브다. 여러 줄을 시차를 두고 등장시키면 더 드라마틱하다."
+    },
+    {
+      "id": "text-gradient-sweep",
+      "name": "Text Gradient Sweep",
+      "description": "텍스트 위로 그래디언트가 계속 흐르는 효과",
+      "keywords": ["텍스트", "그래디언트", "흐름", "반짝임", "sweep", "배경클립"],
+      "component": {
+        "html": "<h2 class=\"gradient-text\">Gradient Sweep</h2>",
+        "css": ".gradient-text {\n  font-size: 40px;\n  font-weight: 900;\n  background: linear-gradient(\n    90deg,\n    #3b82f6 0%,\n    #ec4899 25%,\n    #f59e0b 50%,\n    #ec4899 75%,\n    #3b82f6 100%\n  );\n  background-size: 200% 100%;\n  -webkit-background-clip: text;\n  background-clip: text;\n  -webkit-text-fill-color: transparent;\n  color: transparent;\n  animation: gradient-sweep 3s linear infinite;\n  margin: 0;\n}\n@keyframes gradient-sweep {\n  0% { background-position: 0% 50%; }\n  100% { background-position: 200% 50%; }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["text-glitch", "aurora-effect"],
+      "tips": "background-size를 200%로 키워서 그래디언트가 이동할 공간을 만든다. background-clip: text로 텍스트 모양으로 잘라낸다. -webkit- 접두사가 여전히 필요한 브라우저가 있다."
+    },
+    {
+      "id": "text-glitch",
+      "name": "Text Glitch",
+      "description": "디지털 글리치(깨짐) 효과가 적용된 텍스트. ::before와 ::after로 색 어긋남을 표현한다.",
+      "keywords": ["글리치", "깨짐", "디지털", "오류", "사이버펑크", "텍스트"],
+      "component": {
+        "html": "<div class=\"glitch-wrap\">\n  <h2 class=\"glitch\" data-text=\"GLITCH\">GLITCH</h2>\n</div>",
+        "css": ".glitch-wrap {\n  background: #0f172a;\n  padding: 40px;\n  text-align: center;\n  border-radius: 12px;\n}\n.glitch {\n  position: relative;\n  font-size: 48px;\n  font-weight: 900;\n  color: #ffffff;\n  letter-spacing: 4px;\n  margin: 0;\n}\n.glitch::before,\n.glitch::after {\n  content: attr(data-text);\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 100%;\n  height: 100%;\n}\n.glitch::before {\n  color: #00ffff;\n  animation: glitch-1 2s infinite linear alternate-reverse;\n  clip-path: inset(0 0 60% 0);\n}\n.glitch::after {\n  color: #ff00ff;\n  animation: glitch-2 2s infinite linear alternate-reverse;\n  clip-path: inset(40% 0 0 0);\n}\n@keyframes glitch-1 {\n  0% { transform: translate(0); }\n  20% { transform: translate(-3px, 3px); }\n  40% { transform: translate(3px, -3px); }\n  60% { transform: translate(-2px, 1px); }\n  80% { transform: translate(2px, -2px); }\n  100% { transform: translate(0); }\n}\n@keyframes glitch-2 {\n  0% { transform: translate(0); }\n  20% { transform: translate(3px, -1px); }\n  40% { transform: translate(-3px, 2px); }\n  60% { transform: translate(1px, -3px); }\n  80% { transform: translate(-2px, 3px); }\n  100% { transform: translate(0); }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["text-gradient-sweep", "typewriter"],
+      "tips": "attr(data-text)로 텍스트를 복제한다. clip-path로 상하를 나누고 서로 다른 색과 움직임을 준다. mix-blend-mode를 추가하면 더 강렬한 RGB 분리 효과를 얻을 수 있다."
+    },
+    {
+      "id": "text-character-wave",
+      "name": "Text Character Wave",
+      "description": "글자 하나하나가 파도처럼 위아래로 움직이는 애니메이션",
+      "keywords": ["텍스트", "파도", "글자", "웨이브", "물결", "순차"],
+      "component": {
+        "html": "<div class=\"wave-text\" aria-label=\"Wave Text\">\n  <span style=\"--i:0\">W</span><span style=\"--i:1\">a</span><span style=\"--i:2\">v</span><span style=\"--i:3\">e</span><span style=\"--i:4\">&nbsp;</span><span style=\"--i:5\">T</span><span style=\"--i:6\">e</span><span style=\"--i:7\">x</span><span style=\"--i:8\">t</span>\n</div>",
+        "css": ".wave-text {\n  display: flex;\n  font-size: 36px;\n  font-weight: 800;\n  color: #3b82f6;\n}\n.wave-text span {\n  display: inline-block;\n  animation: wave 1.5s ease-in-out infinite;\n  animation-delay: calc(var(--i) * 0.1s);\n}\n@keyframes wave {\n  0%, 100% { transform: translateY(0); }\n  50% { transform: translateY(-16px); }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["typewriter", "text-reveal-slide", "stagger-list-enter"],
+      "tips": "CSS 커스텀 속성(--i)으로 각 글자에 시차(delay)를 준다. calc()로 딜레이를 계산하므로 JS 없이 구현 가능하다. aria-label을 추가하여 스크린 리더 접근성을 유지한다."
+    },
+    {
+      "id": "rotating-word",
+      "name": "Rotating Word",
+      "description": "문장 안의 단어가 순환하며 교체되는 효과 (\"We build [websites/apps/brands]\")",
+      "keywords": ["회전", "단어", "교체", "순환", "타이포그래피", "히어로"],
+      "component": {
+        "html": "<div class=\"rotating-sentence\">\n  We build\n  <span class=\"rotating-words\">\n    <span class=\"rw-word rw-visible\">websites</span>\n    <span class=\"rw-word\">apps</span>\n    <span class=\"rw-word\">brands</span>\n    <span class=\"rw-word\">experiences</span>\n  </span>\n</div>",
+        "css": ".rotating-sentence {\n  font-size: 28px;\n  font-weight: 700;\n  color: #1e293b;\n}\n.rotating-words {\n  display: inline-block;\n  position: relative;\n  vertical-align: top;\n  overflow: hidden;\n  height: 1.2em;\n  min-width: 200px;\n}\n.rw-word {\n  display: block;\n  position: absolute;\n  top: 0;\n  left: 0;\n  color: #3b82f6;\n  opacity: 0;\n  transform: translateY(100%);\n  transition: transform 0.5s ease, opacity 0.5s ease;\n}\n.rw-word.rw-visible {\n  opacity: 1;\n  transform: translateY(0);\n}\n.rw-word.rw-exit {\n  opacity: 0;\n  transform: translateY(-100%);\n}",
+        "js": "document.querySelectorAll('.rotating-words').forEach(container => {\n  const words = container.querySelectorAll('.rw-word');\n  let current = 0;\n  setInterval(() => {\n    words[current].classList.remove('rw-visible');\n    words[current].classList.add('rw-exit');\n    current = (current + 1) % words.length;\n    words[current].classList.remove('rw-exit');\n    words[current].classList.add('rw-visible');\n    setTimeout(() => {\n      words.forEach(w => {\n        if (!w.classList.contains('rw-visible')) {\n          w.classList.remove('rw-exit');\n        }\n      });\n    }, 600);\n  }, 2500);\n});",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["typewriter", "text-reveal-slide"],
+      "tips": "컨테이너에 overflow: hidden과 고정 높이를 주어 마스크 역할을 한다. min-width를 가장 긴 단어에 맞추면 레이아웃이 흔들리지 않는다. 히어로 섹션에 자주 사용된다."
+    },
+    {
+      "id": "infinite-marquee",
+      "name": "Infinite Marquee",
+      "description": "끊김 없이 무한 스크롤되는 텍스트 또는 로고 띠 효과",
+      "keywords": ["마퀴", "무한스크롤", "띠", "로고", "텍스트", "연속"],
+      "component": {
+        "html": "<div class=\"marquee\">\n  <div class=\"marquee-track\">\n    <div class=\"marquee-content\">\n      <span>React</span><span>Vue</span><span>Angular</span><span>Svelte</span><span>Next.js</span><span>Nuxt</span>\n    </div>\n    <div class=\"marquee-content\" aria-hidden=\"true\">\n      <span>React</span><span>Vue</span><span>Angular</span><span>Svelte</span><span>Next.js</span><span>Nuxt</span>\n    </div>\n  </div>\n</div>",
+        "css": ".marquee {\n  width: 100%;\n  overflow: hidden;\n  background: #0f172a;\n  border-radius: 12px;\n  padding: 16px 0;\n}\n.marquee-track {\n  display: flex;\n  width: max-content;\n  animation: marquee 15s linear infinite;\n}\n.marquee-content {\n  display: flex;\n  gap: 40px;\n  padding: 0 20px;\n}\n.marquee-content span {\n  font-size: 20px;\n  font-weight: 700;\n  color: #94a3b8;\n  white-space: nowrap;\n}\n@keyframes marquee {\n  0% { transform: translateX(0); }\n  100% { transform: translateX(-50%); }\n}\n.marquee:hover .marquee-track {\n  animation-play-state: paused;\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["rotating-word", "text-gradient-sweep"],
+      "tips": "콘텐츠를 2번 복제하여 이어붙이고 -50%만큼 이동하면 끊김 없이 반복된다. hover 시 animation-play-state: paused로 멈출 수 있다. prefers-reduced-motion 미디어 쿼리로 접근성을 고려하자."
+    },
+    {
+      "id": "blob-morph",
+      "name": "Blob Morph",
+      "description": "유기적인 블롭 형태가 계속 변형되며 움직이는 효과",
+      "keywords": ["블롭", "유기적", "형태변형", "모핑", "border-radius", "배경"],
+      "component": {
+        "html": "<div class=\"blob-container\">\n  <div class=\"blob\"></div>\n</div>",
+        "css": ".blob-container {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 280px;\n}\n.blob {\n  width: 200px;\n  height: 200px;\n  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);\n  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;\n  animation: blob-morph 8s ease-in-out infinite;\n}\n@keyframes blob-morph {\n  0%, 100% {\n    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;\n    transform: rotate(0deg) scale(1);\n  }\n  25% {\n    border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;\n    transform: rotate(90deg) scale(1.05);\n  }\n  50% {\n    border-radius: 50% 60% 30% 60% / 30% 40% 70% 60%;\n    transform: rotate(180deg) scale(0.95);\n  }\n  75% {\n    border-radius: 40% 30% 60% 50% / 60% 70% 40% 30%;\n    transform: rotate(270deg) scale(1.05);\n  }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["metaball-effect", "lava-lamp", "aurora-effect"],
+      "tips": "8개의 border-radius 값(가로 4 / 세로 4)을 키프레임마다 다르게 설정하면 유기적 형태 변화가 만들어진다. rotate와 scale을 함께 적용하면 더 자연스럽다."
+    },
+    {
+      "id": "metaball-effect",
+      "name": "Metaball Effect",
+      "description": "blur와 contrast 필터를 조합하여 원들이 합쳐지고 분리되는 메타볼 효과",
+      "keywords": ["메타볼", "블러", "대비", "합치기", "필터", "유기적"],
+      "component": {
+        "html": "<div class=\"metaball-container\">\n  <div class=\"metaball-wrap\">\n    <div class=\"metaball m1\"></div>\n    <div class=\"metaball m2\"></div>\n    <div class=\"metaball m3\"></div>\n  </div>\n</div>",
+        "css": ".metaball-container {\n  background: #ffffff;\n  border-radius: 12px;\n  padding: 20px;\n}\n.metaball-wrap {\n  position: relative;\n  width: 300px;\n  height: 200px;\n  filter: contrast(20);\n  background: #ffffff;\n  overflow: hidden;\n  border-radius: 12px;\n}\n.metaball {\n  position: absolute;\n  border-radius: 50%;\n  filter: blur(15px);\n}\n.m1 {\n  width: 80px;\n  height: 80px;\n  background: #0f172a;\n  top: 60px;\n  left: 40px;\n  animation: meta-move1 4s ease-in-out infinite alternate;\n}\n.m2 {\n  width: 100px;\n  height: 100px;\n  background: #0f172a;\n  top: 50px;\n  left: 140px;\n  animation: meta-move2 5s ease-in-out infinite alternate;\n}\n.m3 {\n  width: 60px;\n  height: 60px;\n  background: #0f172a;\n  top: 80px;\n  left: 100px;\n  animation: meta-move3 3.5s ease-in-out infinite alternate;\n}\n@keyframes meta-move1 {\n  0% { transform: translate(0, 0); }\n  100% { transform: translate(80px, -20px); }\n}\n@keyframes meta-move2 {\n  0% { transform: translate(0, 0); }\n  100% { transform: translate(-60px, 30px); }\n}\n@keyframes meta-move3 {\n  0% { transform: translate(0, 0); }\n  100% { transform: translate(30px, -40px); }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["blob-morph", "lava-lamp"],
+      "tips": "핵심은 부모의 filter: contrast(20)과 자식의 filter: blur()의 조합이다. contrast가 blur의 반투명 가장자리를 날카롭게 잘라내면서 합쳐지는 효과가 생긴다. 부모 배경색이 반드시 있어야 한다."
+    },
+    {
+      "id": "gradient-mesh-animate",
+      "name": "Gradient Mesh Animate",
+      "description": "여러 그래디언트가 겹쳐져 움직이는 메시 그래디언트 배경 효과",
+      "keywords": ["그래디언트", "메시", "배경", "움직임", "다채로운", "gradient"],
+      "component": {
+        "html": "<div class=\"mesh-bg\">\n  <div class=\"mesh-content\">Mesh Gradient</div>\n</div>",
+        "css": ".mesh-bg {\n  position: relative;\n  width: 100%;\n  height: 280px;\n  border-radius: 16px;\n  overflow: hidden;\n  background: #0f0c29;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.mesh-bg::before,\n.mesh-bg::after {\n  content: '';\n  position: absolute;\n  width: 300px;\n  height: 300px;\n  border-radius: 50%;\n  filter: blur(80px);\n  opacity: 0.7;\n}\n.mesh-bg::before {\n  background: #667eea;\n  top: -50px;\n  left: -50px;\n  animation: mesh-move1 8s ease-in-out infinite alternate;\n}\n.mesh-bg::after {\n  background: #f093fb;\n  bottom: -50px;\n  right: -50px;\n  animation: mesh-move2 10s ease-in-out infinite alternate;\n}\n.mesh-content {\n  position: relative;\n  z-index: 1;\n  font-size: 28px;\n  font-weight: 800;\n  color: #ffffff;\n}\n@keyframes mesh-move1 {\n  0% { transform: translate(0, 0) scale(1); }\n  50% { transform: translate(100px, 50px) scale(1.2); }\n  100% { transform: translate(50px, 100px) scale(0.9); }\n}\n@keyframes mesh-move2 {\n  0% { transform: translate(0, 0) scale(1); }\n  50% { transform: translate(-80px, -60px) scale(1.3); }\n  100% { transform: translate(-40px, -80px) scale(1.1); }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["aurora-effect", "blob-morph", "gradient-mesh-animate"],
+      "tips": "큰 원에 blur를 적용하고 겹치면 메시 그래디언트처럼 보인다. 원 개수를 늘리려면 추가 요소나 box-shadow를 활용한다. mix-blend-mode를 추가하면 색이 더 풍부해진다."
+    },
+    {
+      "id": "aurora-effect",
+      "name": "Aurora Effect",
+      "description": "오로라(Northern Lights)처럼 빛이 일렁이는 배경 효과",
+      "keywords": ["오로라", "북극광", "빛", "일렁임", "배경", "Northern Lights"],
+      "component": {
+        "html": "<div class=\"aurora\">\n  <div class=\"aurora-layer a1\"></div>\n  <div class=\"aurora-layer a2\"></div>\n  <div class=\"aurora-layer a3\"></div>\n  <div class=\"aurora-content\">Aurora Borealis</div>\n</div>",
+        "css": ".aurora {\n  position: relative;\n  width: 100%;\n  height: 300px;\n  background: #020617;\n  border-radius: 16px;\n  overflow: hidden;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.aurora-layer {\n  position: absolute;\n  width: 200%;\n  height: 60%;\n  filter: blur(60px);\n  opacity: 0.5;\n}\n.a1 {\n  background: linear-gradient(90deg, transparent, #22d3ee, transparent);\n  top: 10%;\n  animation: aurora-wave 7s ease-in-out infinite alternate;\n}\n.a2 {\n  background: linear-gradient(90deg, transparent, #818cf8, transparent);\n  top: 20%;\n  animation: aurora-wave 9s ease-in-out infinite alternate-reverse;\n}\n.a3 {\n  background: linear-gradient(90deg, transparent, #34d399, transparent);\n  top: 5%;\n  animation: aurora-wave 11s ease-in-out infinite alternate;\n  animation-delay: -3s;\n}\n.aurora-content {\n  position: relative;\n  z-index: 1;\n  font-size: 32px;\n  font-weight: 800;\n  color: #ffffff;\n  text-shadow: 0 0 40px rgba(34, 211, 238, 0.5);\n}\n@keyframes aurora-wave {\n  0% { transform: translateX(-30%) skewX(-5deg) scaleY(1); }\n  50% { transform: translateX(0%) skewX(5deg) scaleY(1.5); }\n  100% { transform: translateX(30%) skewX(-5deg) scaleY(0.8); }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["gradient-mesh-animate", "blob-morph"],
+      "tips": "넓은 반투명 띠를 blur로 흐리게 하고 좌우로 이동시키면 오로라 느낌이 난다. skewX로 기울여 자연스러운 움직임을 추가한다. 레이어를 3~4개 겹치고 서로 다른 속도를 주면 깊이감이 생긴다."
+    },
+    {
+      "id": "glassmorphism-card",
+      "name": "Glassmorphism Card",
+      "description": "프로스트 유리 효과의 카드. backdrop-filter로 배경을 흐리게 하며, 호버 시 효과가 강화된다.",
+      "keywords": ["글래스모피즘", "유리", "프로스트", "backdrop-filter", "반투명", "카드"],
+      "component": {
+        "html": "<div class=\"glass-scene\">\n  <div class=\"glass-bg-circle c1\"></div>\n  <div class=\"glass-bg-circle c2\"></div>\n  <div class=\"glass-card\">\n    <h3>Glass Card</h3>\n    <p>프로스트 유리 효과가 적용된 카드입니다. 호버해보세요.</p>\n  </div>\n</div>",
+        "css": ".glass-scene {\n  position: relative;\n  width: 100%;\n  height: 280px;\n  background: #0f172a;\n  border-radius: 16px;\n  overflow: hidden;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.glass-bg-circle {\n  position: absolute;\n  border-radius: 50%;\n}\n.c1 {\n  width: 200px;\n  height: 200px;\n  background: #6366f1;\n  top: -40px;\n  left: -40px;\n}\n.c2 {\n  width: 160px;\n  height: 160px;\n  background: #ec4899;\n  bottom: -30px;\n  right: -30px;\n}\n.glass-card {\n  position: relative;\n  z-index: 1;\n  width: 280px;\n  padding: 28px;\n  background: rgba(255, 255, 255, 0.1);\n  backdrop-filter: blur(16px);\n  -webkit-backdrop-filter: blur(16px);\n  border: 1px solid rgba(255, 255, 255, 0.2);\n  border-radius: 16px;\n  color: #ffffff;\n  transition: background 0.3s ease, backdrop-filter 0.3s ease, transform 0.3s ease;\n  cursor: pointer;\n}\n.glass-card:hover {\n  background: rgba(255, 255, 255, 0.15);\n  backdrop-filter: blur(24px);\n  -webkit-backdrop-filter: blur(24px);\n  transform: translateY(-4px);\n}\n.glass-card h3 {\n  margin: 0 0 10px;\n  font-size: 20px;\n}\n.glass-card p {\n  margin: 0;\n  font-size: 14px;\n  opacity: 0.8;\n  line-height: 1.5;\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["card-hover-lift", "neumorphism-press"],
+      "tips": "backdrop-filter: blur()가 핵심이다. 배경에 컬러풀한 요소가 있어야 유리 효과가 잘 보인다. Safari에서는 -webkit-backdrop-filter가 필요하다. 반투명 border로 유리 가장자리 느낌을 준다."
+    },
+    {
+      "id": "neumorphism-press",
+      "name": "Neumorphism Press",
+      "description": "뉴모피즘(소프트 UI) 디자인의 버튼. 누르면 들어간 듯한 입체 효과가 표현된다.",
+      "keywords": ["뉴모피즘", "소프트UI", "눌림", "입체", "그림자", "neumorphism"],
+      "component": {
+        "html": "<div class=\"neu-scene\">\n  <button class=\"neu-btn\">Press Me</button>\n</div>",
+        "css": ".neu-scene {\n  background: #e0e5ec;\n  padding: 40px;\n  border-radius: 16px;\n  display: flex;\n  justify-content: center;\n}\n.neu-btn {\n  padding: 16px 40px;\n  font-size: 16px;\n  font-weight: 700;\n  color: #6b7280;\n  background: #e0e5ec;\n  border: none;\n  border-radius: 12px;\n  cursor: pointer;\n  box-shadow:\n    6px 6px 12px #b8bec7,\n    -6px -6px 12px #ffffff;\n  transition: box-shadow 0.15s ease, transform 0.15s ease;\n}\n.neu-btn:hover {\n  box-shadow:\n    4px 4px 8px #b8bec7,\n    -4px -4px 8px #ffffff;\n}\n.neu-btn:active {\n  box-shadow:\n    inset 4px 4px 8px #b8bec7,\n    inset -4px -4px 8px #ffffff;\n  transform: scale(0.98);\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["glassmorphism-card", "toggle-switch-elastic"],
+      "tips": "뉴모피즘의 핵심은 밝은 그림자와 어두운 그림자의 조합이다. active에서 inset 그림자로 전환하면 눌린 느낌을 준다. 배경과 버튼이 같은 색이어야 자연스럽다."
+    },
+    {
+      "id": "svg-line-draw",
+      "name": "SVG Line Draw",
+      "description": "SVG 경로가 한 획씩 그려지는 애니메이션 효과",
+      "keywords": ["SVG", "선그리기", "경로", "stroke", "dasharray", "dashoffset"],
+      "component": {
+        "html": "<svg class=\"line-draw\" viewBox=\"0 0 200 200\" width=\"200\" height=\"200\">\n  <path class=\"draw-path\" d=\"M 20 100 Q 50 20, 100 100 Q 150 180, 180 100\" fill=\"none\" stroke=\"#3b82f6\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n  <circle class=\"draw-circle\" cx=\"100\" cy=\"100\" r=\"80\" fill=\"none\" stroke=\"#8b5cf6\" stroke-width=\"2\" stroke-dasharray=\"4 4\"/>\n</svg>",
+        "css": ".line-draw {\n  overflow: visible;\n}\n.draw-path {\n  stroke-dasharray: 300;\n  stroke-dashoffset: 300;\n  animation: draw 2s ease forwards;\n}\n.draw-circle {\n  stroke-dasharray: 502;\n  stroke-dashoffset: 502;\n  animation: draw 2.5s ease 0.5s forwards;\n}\n@keyframes draw {\n  to {\n    stroke-dashoffset: 0;\n  }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["checkbox-animation", "typewriter"],
+      "tips": "stroke-dasharray와 stroke-dashoffset을 경로 길이에 맞춘다. JS에서 path.getTotalLength()로 정확한 길이를 구할 수 있다. stroke-linecap: round로 끝을 둥글게 하면 더 자연스럽다."
+    },
+    {
+      "id": "circular-motion",
+      "name": "Circular Motion",
+      "description": "요소가 원형 궤도를 따라 회전하는 애니메이션",
+      "keywords": ["원형", "궤도", "회전", "공전", "로딩", "orbital"],
+      "component": {
+        "html": "<div class=\"orbit-container\">\n  <div class=\"orbit-center\"></div>\n  <div class=\"orbit-ring\">\n    <div class=\"orbit-dot d1\"></div>\n    <div class=\"orbit-dot d2\"></div>\n    <div class=\"orbit-dot d3\"></div>\n  </div>\n</div>",
+        "css": ".orbit-container {\n  position: relative;\n  width: 200px;\n  height: 200px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.orbit-center {\n  width: 24px;\n  height: 24px;\n  background: #6366f1;\n  border-radius: 50%;\n  z-index: 1;\n}\n.orbit-ring {\n  position: absolute;\n  width: 160px;\n  height: 160px;\n  border: 2px dashed #e2e8f0;\n  border-radius: 50%;\n  animation: orbit-spin 6s linear infinite;\n}\n.orbit-dot {\n  position: absolute;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  top: -8px;\n  left: 50%;\n  margin-left: -8px;\n}\n.d1 {\n  background: #3b82f6;\n  transform: rotate(0deg) translateY(0);\n}\n.d2 {\n  background: #ef4444;\n  top: auto;\n  bottom: -8px;\n  transform: rotate(0deg) translateY(0);\n}\n.d3 {\n  background: #10b981;\n  top: 50%;\n  left: -8px;\n  margin-left: 0;\n  margin-top: -8px;\n}\n@keyframes orbit-spin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["pulse-breathing", "blob-morph"],
+      "tips": "부모(ring)를 회전시키면 자식(dot)들이 자연스럽게 궤도를 따라간다. 개별 dot에 counter-rotate를 주면 항상 같은 방향을 바라보게 할 수 있다. 여러 궤도를 중첩하면 태양계 느낌을 줄 수 있다."
+    },
+    {
+      "id": "pulse-breathing",
+      "name": "Pulse Breathing",
+      "description": "맥박이나 호흡처럼 부드럽게 확대/축소가 반복되는 효과",
+      "keywords": ["맥박", "호흡", "펄스", "반복", "스케일", "breathing"],
+      "component": {
+        "html": "<div class=\"breathing-container\">\n  <div class=\"breathing-circle\">\n    <div class=\"breathing-inner\">Breathe</div>\n  </div>\n</div>",
+        "css": ".breathing-container {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 240px;\n}\n.breathing-circle {\n  width: 140px;\n  height: 140px;\n  border-radius: 50%;\n  background: rgba(59, 130, 246, 0.15);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  animation: breathe 4s ease-in-out infinite;\n}\n.breathing-inner {\n  width: 80px;\n  height: 80px;\n  border-radius: 50%;\n  background: #3b82f6;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: #ffffff;\n  font-size: 14px;\n  font-weight: 700;\n  animation: breathe-inner 4s ease-in-out infinite;\n}\n@keyframes breathe {\n  0%, 100% { transform: scale(1); opacity: 0.6; }\n  50% { transform: scale(1.3); opacity: 1; }\n}\n@keyframes breathe-inner {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.1); }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["circular-motion", "notification-badge-bounce"],
+      "tips": "ease-in-out 타이밍과 4~5초 주기가 실제 호흡 느낌을 잘 살린다. 외곽에 반투명 원을 추가하면 파장이 퍼지는 듯한 효과를 줄 수 있다. 로딩 인디케이터로도 활용 가능하다."
+    },
+    {
+      "id": "flip-card",
+      "name": "Flip Card",
+      "description": "카드를 호버하거나 클릭하면 뒤집히며 뒷면이 보이는 3D 효과",
+      "keywords": ["카드", "뒤집기", "플립", "3D", "앞면", "뒷면", "rotateY"],
+      "component": {
+        "html": "<div class=\"flip-card\">\n  <div class=\"flip-inner\">\n    <div class=\"flip-front\">\n      <h3>앞면</h3>\n      <p>호버하여 뒤집기</p>\n    </div>\n    <div class=\"flip-back\">\n      <h3>뒷면</h3>\n      <p>숨겨진 내용!</p>\n    </div>\n  </div>\n</div>",
+        "css": ".flip-card {\n  width: 260px;\n  height: 180px;\n  perspective: 1000px;\n  cursor: pointer;\n}\n.flip-inner {\n  position: relative;\n  width: 100%;\n  height: 100%;\n  transition: transform 0.6s ease;\n  transform-style: preserve-3d;\n}\n.flip-card:hover .flip-inner {\n  transform: rotateY(180deg);\n}\n.flip-front,\n.flip-back {\n  position: absolute;\n  width: 100%;\n  height: 100%;\n  backface-visibility: hidden;\n  border-radius: 16px;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  padding: 20px;\n  box-sizing: border-box;\n}\n.flip-front {\n  background: linear-gradient(135deg, #3b82f6, #6366f1);\n  color: #ffffff;\n}\n.flip-back {\n  background: linear-gradient(135deg, #10b981, #14b8a6);\n  color: #ffffff;\n  transform: rotateY(180deg);\n}\n.flip-front h3,\n.flip-back h3 {\n  margin: 0 0 8px;\n  font-size: 22px;\n}\n.flip-front p,\n.flip-back p {\n  margin: 0;\n  font-size: 14px;\n  opacity: 0.9;\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["card-3d-tilt", "card-hover-lift"],
+      "tips": "perspective는 부모에, transform-style: preserve-3d는 회전하는 요소에, backface-visibility: hidden은 양면 모두에 적용한다. 클릭 방식으로 바꾸려면 JS로 클래스를 토글하면 된다."
+    },
+    {
+      "id": "stagger-list-enter",
+      "name": "Stagger List Enter",
+      "description": "리스트 아이템이 시차를 두고 순차적으로 등장하는 애니메이션",
+      "keywords": ["리스트", "순차", "스태거", "등장", "딜레이", "시차"],
+      "component": {
+        "html": "<ul class=\"stagger-list\">\n  <li class=\"stagger-item\" style=\"--i:0\">첫 번째 아이템</li>\n  <li class=\"stagger-item\" style=\"--i:1\">두 번째 아이템</li>\n  <li class=\"stagger-item\" style=\"--i:2\">세 번째 아이템</li>\n  <li class=\"stagger-item\" style=\"--i:3\">네 번째 아이템</li>\n  <li class=\"stagger-item\" style=\"--i:4\">다섯 번째 아이템</li>\n</ul>",
+        "css": ".stagger-list {\n  list-style: none;\n  padding: 0;\n  margin: 0;\n  width: 300px;\n}\n.stagger-item {\n  padding: 16px 20px;\n  margin-bottom: 8px;\n  background: #f8fafc;\n  border-radius: 10px;\n  font-size: 15px;\n  color: #1e293b;\n  border-left: 4px solid #3b82f6;\n  opacity: 0;\n  transform: translateX(-20px);\n  animation: stagger-in 0.5s ease forwards;\n  animation-delay: calc(var(--i) * 0.1s);\n}\n@keyframes stagger-in {\n  to {\n    opacity: 1;\n    transform: translateX(0);\n  }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["text-character-wave", "text-reveal-slide"],
+      "tips": "CSS 커스텀 속성(--i)으로 인덱스를 전달하고 calc()로 딜레이를 계산한다. 아이템이 많으면 최대 딜레이를 제한하여 너무 오래 기다리지 않게 한다. IntersectionObserver와 함께 쓰면 스크롤 시 등장 효과가 된다."
+    },
+    {
+      "id": "confetti-burst",
+      "name": "Confetti Burst",
+      "description": "클릭하면 색종이가 폭발하듯 터지는 Canvas 기반 축하 효과",
+      "keywords": ["색종이", "폭발", "축하", "파티", "캔버스", "confetti"],
+      "component": {
+        "html": "<div class=\"confetti-area\">\n  <canvas class=\"confetti-canvas\"></canvas>\n  <button class=\"confetti-btn\">🎉 축하!</button>\n</div>",
+        "css": ".confetti-area {\n  position: relative;\n  width: 100%;\n  height: 280px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  overflow: hidden;\n  border-radius: 16px;\n  background: #fefce8;\n}\n.confetti-canvas {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n}\n.confetti-btn {\n  position: relative;\n  z-index: 1;\n  padding: 16px 36px;\n  font-size: 18px;\n  font-weight: 700;\n  background: #f59e0b;\n  color: #ffffff;\n  border: none;\n  border-radius: 12px;\n  cursor: pointer;\n  transition: transform 0.15s ease;\n}\n.confetti-btn:active {\n  transform: scale(0.95);\n}",
+        "js": "document.querySelectorAll('.confetti-btn').forEach(btn => {\n  btn.addEventListener('click', () => {\n    const area = btn.closest('.confetti-area');\n    const canvas = area.querySelector('.confetti-canvas');\n    const ctx = canvas.getContext('2d');\n    canvas.width = area.offsetWidth;\n    canvas.height = area.offsetHeight;\n    const particles = [];\n    const colors = ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899'];\n    const cx = canvas.width / 2;\n    const cy = canvas.height / 2;\n    for (let i = 0; i < 80; i++) {\n      const angle = Math.random() * Math.PI * 2;\n      const speed = Math.random() * 8 + 3;\n      particles.push({\n        x: cx, y: cy,\n        vx: Math.cos(angle) * speed,\n        vy: Math.sin(angle) * speed - 3,\n        w: Math.random() * 8 + 4,\n        h: Math.random() * 6 + 2,\n        color: colors[Math.floor(Math.random() * colors.length)],\n        rotation: Math.random() * 360,\n        rotSpeed: (Math.random() - 0.5) * 12,\n        life: 1\n      });\n    }\n    function animate() {\n      ctx.clearRect(0, 0, canvas.width, canvas.height);\n      let alive = false;\n      particles.forEach(p => {\n        if (p.life <= 0) return;\n        alive = true;\n        p.x += p.vx;\n        p.y += p.vy;\n        p.vy += 0.15;\n        p.rotation += p.rotSpeed;\n        p.life -= 0.012;\n        ctx.save();\n        ctx.translate(p.x, p.y);\n        ctx.rotate(p.rotation * Math.PI / 180);\n        ctx.globalAlpha = p.life;\n        ctx.fillStyle = p.color;\n        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);\n        ctx.restore();\n      });\n      if (alive) requestAnimationFrame(animate);\n      else ctx.clearRect(0, 0, canvas.width, canvas.height);\n    }\n    animate();\n  });\n});",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["notification-badge-bounce", "button-ripple"],
+      "tips": "Canvas를 사용하므로 DOM 부하가 없다. requestAnimationFrame으로 부드럽게 렌더링한다. 중력(vy += 0.15)을 적용하면 자연스럽게 떨어진다. life 값으로 서서히 사라지게 한다."
+    },
+    {
+      "id": "lava-lamp",
+      "name": "Lava Lamp",
+      "description": "CSS blur와 contrast 필터를 활용한 라바램프 효과. 방울들이 떠다니며 합쳐지고 분리된다.",
+      "keywords": ["라바램프", "블러", "대비", "유동적", "방울", "인테리어"],
+      "component": {
+        "html": "<div class=\"lava-container\">\n  <div class=\"lava-wrap\">\n    <div class=\"lava-blob lb1\"></div>\n    <div class=\"lava-blob lb2\"></div>\n    <div class=\"lava-blob lb3\"></div>\n    <div class=\"lava-blob lb4\"></div>\n    <div class=\"lava-blob lb5\"></div>\n  </div>\n</div>",
+        "css": ".lava-container {\n  width: 200px;\n  height: 300px;\n  border-radius: 100px;\n  overflow: hidden;\n  background: #1e1b4b;\n  border: 4px solid #312e81;\n}\n.lava-wrap {\n  width: 100%;\n  height: 100%;\n  filter: contrast(20) brightness(1.5);\n  background: #1e1b4b;\n  position: relative;\n}\n.lava-blob {\n  position: absolute;\n  border-radius: 50%;\n  background: #c084fc;\n  filter: blur(12px);\n}\n.lb1 {\n  width: 70px;\n  height: 70px;\n  bottom: 10%;\n  left: 25%;\n  animation: lava-up 7s ease-in-out infinite;\n}\n.lb2 {\n  width: 50px;\n  height: 50px;\n  bottom: 5%;\n  left: 40%;\n  animation: lava-up 9s ease-in-out infinite 1s;\n}\n.lb3 {\n  width: 60px;\n  height: 60px;\n  bottom: 15%;\n  left: 15%;\n  animation: lava-up 8s ease-in-out infinite 2s;\n}\n.lb4 {\n  width: 40px;\n  height: 80px;\n  bottom: 0;\n  left: 50%;\n  animation: lava-up 10s ease-in-out infinite 0.5s;\n}\n.lb5 {\n  width: 80px;\n  height: 40px;\n  bottom: 0;\n  left: 10%;\n  border-radius: 50%;\n  animation: lava-up 6s ease-in-out infinite 3s;\n}\n@keyframes lava-up {\n  0%, 100% {\n    transform: translateY(0) scale(1);\n  }\n  30% {\n    transform: translateY(-120px) scale(0.8);\n  }\n  50% {\n    transform: translateY(-200px) scale(1.1);\n  }\n  70% {\n    transform: translateY(-120px) scale(0.9);\n  }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["metaball-effect", "blob-morph"],
+      "tips": "metaball과 동일한 원리(contrast + blur)를 세로 방향으로 적용한다. brightness를 높여야 blur 가장자리가 깔끔하게 잘린다. 방울의 크기, 속도, 딜레이를 다양하게 하면 자연스러운 움직임이 된다."
+    }
+  ]
+}

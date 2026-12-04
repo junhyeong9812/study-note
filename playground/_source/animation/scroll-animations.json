@@ -1,0 +1,217 @@
+{
+  "category": "scroll-animations",
+  "categoryName": "스크롤 애니메이션",
+  "description": "스크롤 위치에 반응하는 다양한 애니메이션 패턴",
+  "properties": [
+    {
+      "id": "fade-in-on-scroll",
+      "name": "Fade In on Scroll",
+      "description": "요소가 뷰포트에 진입할 때 투명에서 불투명으로 자연스럽게 나타남",
+      "keywords": ["페이드인", "스크롤", "등장", "나타남", "뷰포트", "fade", "scroll", "view"],
+      "component": {
+        "html": "<div class=\"scroll-container\">\n  <div class=\"spacer\">Scroll down</div>\n  <div class=\"fade-item\">First Item</div>\n  <div class=\"fade-item\">Second Item</div>\n  <div class=\"fade-item\">Third Item</div>\n  <div class=\"fade-item\">Fourth Item</div>\n  <div class=\"spacer\">End</div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n  scroll-behavior: smooth;\n}\n\n.spacer {\n  height: 200px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: #94a3b8;\n  font-size: 14px;\n}\n\n.fade-item {\n  padding: 32px;\n  margin: 24px 16px;\n  background: #3b82f6;\n  color: white;\n  border-radius: 12px;\n  font-weight: bold;\n  font-size: 18px;\n  text-align: center;\n  opacity: 0;\n  transform: translateY(30px);\n  animation: fadeInUp 1s ease forwards;\n  animation-timeline: view();\n  animation-range: entry 0% entry 100%;\n}\n\n@keyframes fadeInUp {\n  from {\n    opacity: 0;\n    transform: translateY(30px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}",
+        "js": "/* Fallback for browsers without animation-timeline support */\nif (!CSS.supports('animation-timeline', 'view()')) {\n  const observer = new IntersectionObserver((entries) => {\n    entries.forEach(entry => {\n      if (entry.isIntersecting) {\n        entry.target.style.opacity = '1';\n        entry.target.style.transform = 'translateY(0)';\n        entry.target.style.transition = 'opacity 0.6s ease, transform 0.6s ease';\n      }\n    });\n  }, { root: document.querySelector('.scroll-container'), threshold: 0.1 });\n  document.querySelectorAll('.fade-item').forEach(el => observer.observe(el));\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["slide-in-on-scroll", "staggered-grid-reveal"],
+      "tips": "CSS animation-timeline: view()를 지원하는 브라우저에서는 JS 없이 가능. 폴백으로 IntersectionObserver 사용. animation-range로 등장 타이밍을 세밀하게 제어할 수 있다."
+    },
+    {
+      "id": "slide-in-on-scroll",
+      "name": "Slide In on Scroll",
+      "description": "좌, 우, 아래에서 슬라이드하며 등장하는 스크롤 애니메이션",
+      "keywords": ["슬라이드", "스크롤", "등장", "좌우", "slide", "scroll", "reveal"],
+      "component": {
+        "html": "<div class=\"scroll-container\">\n  <div class=\"spacer\">Scroll down</div>\n  <div class=\"slide-item slide-left\">Slide from Left</div>\n  <div class=\"slide-item slide-right\">Slide from Right</div>\n  <div class=\"slide-item slide-bottom\">Slide from Bottom</div>\n  <div class=\"slide-item slide-left\">Slide from Left</div>\n  <div class=\"slide-item slide-right\">Slide from Right</div>\n  <div class=\"spacer\">End</div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n  overflow-x: hidden;\n}\n\n.spacer {\n  height: 200px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: #94a3b8;\n  font-size: 14px;\n}\n\n.slide-item {\n  padding: 28px;\n  margin: 20px 16px;\n  color: white;\n  border-radius: 12px;\n  font-weight: bold;\n  font-size: 16px;\n  text-align: center;\n  animation-timeline: view();\n  animation-range: entry 0% entry 100%;\n  animation-duration: 1s;\n  animation-fill-mode: forwards;\n}\n\n.slide-left {\n  background: #8b5cf6;\n  transform: translateX(-100%);\n  opacity: 0;\n  animation-name: slideFromLeft;\n}\n\n.slide-right {\n  background: #ec4899;\n  transform: translateX(100%);\n  opacity: 0;\n  animation-name: slideFromRight;\n}\n\n.slide-bottom {\n  background: #f59e0b;\n  transform: translateY(60px);\n  opacity: 0;\n  animation-name: slideFromBottom;\n}\n\n@keyframes slideFromLeft {\n  to { transform: translateX(0); opacity: 1; }\n}\n\n@keyframes slideFromRight {\n  to { transform: translateX(0); opacity: 1; }\n}\n\n@keyframes slideFromBottom {\n  to { transform: translateY(0); opacity: 1; }\n}",
+        "js": "if (!CSS.supports('animation-timeline', 'view()')) {\n  const observer = new IntersectionObserver((entries) => {\n    entries.forEach(entry => {\n      if (entry.isIntersecting) {\n        entry.target.style.transform = 'translate(0)';\n        entry.target.style.opacity = '1';\n        entry.target.style.transition = 'transform 0.6s ease, opacity 0.6s ease';\n      }\n    });\n  }, { root: document.querySelector('.scroll-container'), threshold: 0.1 });\n  document.querySelectorAll('.slide-item').forEach(el => observer.observe(el));\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["fade-in-on-scroll", "staggered-grid-reveal"],
+      "tips": "overflow-x: hidden을 스크롤 컨테이너에 설정해야 좌우 슬라이드 시 가로 스크롤이 생기지 않는다. animation-range를 entry 20% entry 80%로 하면 더 빠르게 완료된다."
+    },
+    {
+      "id": "scroll-progress-bar",
+      "name": "Scroll Progress Bar",
+      "description": "페이지 스크롤 진행률을 상단 바로 시각화",
+      "keywords": ["프로그레스", "진행률", "스크롤바", "progress", "scroll", "indicator"],
+      "component": {
+        "html": "<div class=\"scroll-container\" id=\"progressRoot\">\n  <div class=\"progress-bar\" id=\"progressBar\"></div>\n  <div class=\"content\">\n    <h2>Scroll Progress Demo</h2>\n    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum ante ipsum primis in faucibus.</p>\n    <p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>\n    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.</p>\n    <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.</p>\n    <p>Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus.</p>\n    <p>At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium.</p>\n    <p>Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet.</p>\n    <p>Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus.</p>\n  </div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n  position: relative;\n}\n\n.progress-bar {\n  position: sticky;\n  top: 0;\n  left: 0;\n  height: 4px;\n  background: linear-gradient(90deg, #3b82f6, #8b5cf6);\n  transform-origin: left;\n  transform: scaleX(0);\n  z-index: 10;\n  animation: growProgress linear;\n  animation-timeline: scroll(self);\n}\n\n@keyframes growProgress {\n  from { transform: scaleX(0); }\n  to { transform: scaleX(1); }\n}\n\n.content {\n  padding: 24px;\n}\n\n.content h2 {\n  margin-bottom: 16px;\n  color: #1e293b;\n}\n\n.content p {\n  margin-bottom: 16px;\n  line-height: 1.8;\n  color: #475569;\n}",
+        "js": "/* Fallback for browsers without scroll() timeline */\nif (!CSS.supports('animation-timeline', 'scroll()')) {\n  const container = document.getElementById('progressRoot');\n  const bar = document.getElementById('progressBar');\n  container.addEventListener('scroll', () => {\n    const pct = container.scrollTop / (container.scrollHeight - container.clientHeight);\n    bar.style.transform = 'scaleX(' + pct + ')';\n    bar.style.animation = 'none';\n  });\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["text-fill-on-scroll", "color-section-transition"],
+      "tips": "animation-timeline: scroll()은 가장 가까운 스크롤 컨테이너를 기준으로 동작한다. scroll(self)로 자기 자신의 스크롤을 기준으로 삼을 수 있다. scaleX가 width 애니메이션보다 성능이 좋다."
+    },
+    {
+      "id": "parallax-css",
+      "name": "Parallax (Pure CSS)",
+      "description": "순수 CSS로 구현하는 패럴랙스 효과. 레이어별로 서로 다른 속도로 스크롤",
+      "keywords": ["패럴랙스", "시차", "레이어", "깊이", "parallax", "depth", "scroll"],
+      "component": {
+        "html": "<div class=\"scroll-container\">\n  <div class=\"parallax-section\">\n    <div class=\"parallax-bg layer-back\">Background Layer</div>\n    <div class=\"parallax-bg layer-mid\">Middle Layer</div>\n    <div class=\"parallax-fg\">Foreground Content</div>\n  </div>\n  <div class=\"parallax-section\">\n    <div class=\"parallax-bg layer-back\">Background Layer 2</div>\n    <div class=\"parallax-bg layer-mid\">Middle Layer 2</div>\n    <div class=\"parallax-fg\">More Content Here</div>\n  </div>\n  <div class=\"parallax-section\">\n    <div class=\"parallax-fg\">Final Section</div>\n  </div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n}\n\n.parallax-section {\n  position: relative;\n  min-height: 280px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  overflow: hidden;\n}\n\n.parallax-bg {\n  position: absolute;\n  inset: -40px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 20px;\n  font-weight: bold;\n  color: rgba(255,255,255,0.6);\n  animation: parallaxShift linear;\n  animation-timeline: view();\n}\n\n.layer-back {\n  background: #1e293b;\n  animation-range: entry 0% exit 100%;\n}\n\n.layer-mid {\n  background: rgba(59, 130, 246, 0.7);\n  animation-range: entry 0% exit 60%;\n}\n\n.parallax-fg {\n  position: relative;\n  z-index: 2;\n  padding: 32px;\n  color: white;\n  font-size: 24px;\n  font-weight: bold;\n  text-shadow: 0 2px 8px rgba(0,0,0,0.5);\n}\n\n@keyframes parallaxShift {\n  from { transform: translateY(-30px); }\n  to { transform: translateY(30px); }\n}",
+        "js": "",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["fade-in-on-scroll", "scroll-progress-bar"],
+      "tips": "animation-range를 레이어별로 다르게 설정하면 속도 차이가 생겨 패럴랙스 효과가 나타난다. inset에 음수 값을 주면 이동 시 빈 공간이 보이지 않는다."
+    },
+    {
+      "id": "scroll-driven-reveal",
+      "name": "Scroll-Driven Reveal",
+      "description": "스크롤에 따라 clip-path와 scale로 콘텐츠를 점진적으로 공개",
+      "keywords": ["공개", "clip-path", "스케일", "reveal", "scroll", "클리핑"],
+      "component": {
+        "html": "<div class=\"scroll-container\">\n  <div class=\"spacer\">Scroll down</div>\n  <div class=\"reveal-item\">\n    <div class=\"reveal-content\">Revealed Content 1</div>\n  </div>\n  <div class=\"reveal-item\">\n    <div class=\"reveal-content\">Revealed Content 2</div>\n  </div>\n  <div class=\"reveal-item\">\n    <div class=\"reveal-content\">Revealed Content 3</div>\n  </div>\n  <div class=\"spacer\">End</div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n}\n\n.spacer {\n  height: 200px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: #94a3b8;\n  font-size: 14px;\n}\n\n.reveal-item {\n  margin: 24px 16px;\n  border-radius: 16px;\n  overflow: hidden;\n}\n\n.reveal-content {\n  padding: 48px 32px;\n  background: linear-gradient(135deg, #667eea, #764ba2);\n  color: white;\n  font-size: 20px;\n  font-weight: bold;\n  text-align: center;\n  clip-path: inset(40% 40% 40% 40% round 16px);\n  transform: scale(0.8);\n  animation: clipReveal linear forwards;\n  animation-timeline: view();\n  animation-range: entry 0% cover 50%;\n}\n\n@keyframes clipReveal {\n  from {\n    clip-path: inset(40% 40% 40% 40% round 16px);\n    transform: scale(0.8);\n  }\n  to {\n    clip-path: inset(0% 0% 0% 0% round 16px);\n    transform: scale(1);\n  }\n}",
+        "js": "if (!CSS.supports('animation-timeline', 'view()')) {\n  const observer = new IntersectionObserver((entries) => {\n    entries.forEach(entry => {\n      if (entry.isIntersecting) {\n        entry.target.style.clipPath = 'inset(0% 0% 0% 0% round 16px)';\n        entry.target.style.transform = 'scale(1)';\n        entry.target.style.transition = 'clip-path 0.8s ease, transform 0.8s ease';\n      }\n    });\n  }, { root: document.querySelector('.scroll-container'), threshold: 0.2 });\n  document.querySelectorAll('.reveal-content').forEach(el => observer.observe(el));\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["image-reveal-clippath", "fade-in-on-scroll"],
+      "tips": "clip-path: inset()에 round 값을 추가하면 모서리가 둥글게 클리핑된다. cover 50%로 설정하면 요소가 절반 보일 때 애니메이션이 완료된다."
+    },
+    {
+      "id": "scroll-linked-header-shrink",
+      "name": "Scroll-Linked Header Shrink",
+      "description": "스크롤 시 헤더가 점점 작아지며 compact 스타일로 전환",
+      "keywords": ["헤더", "축소", "shrink", "header", "compact", "scroll", "네비게이션"],
+      "component": {
+        "html": "<div class=\"scroll-container\" id=\"headerRoot\">\n  <header class=\"shrink-header\" id=\"shrinkHeader\">\n    <span class=\"logo\">My Site</span>\n    <nav>\n      <a href=\"#\">Home</a>\n      <a href=\"#\">About</a>\n      <a href=\"#\">Contact</a>\n    </nav>\n  </header>\n  <main class=\"main-content\">\n    <h2>Welcome to the Page</h2>\n    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>\n    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.</p>\n    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.</p>\n    <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.</p>\n    <p>Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.</p>\n    <p>At vero eos et accusamus et iusto odio dignissimos ducimus blanditiis.</p>\n    <p>Temporibus autem quibusdam et aut officiis debitis rerum necessitatibus.</p>\n    <p>Itaque earum rerum hic tenetur a sapiente delectus aut reiciendis.</p>\n  </main>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n  position: relative;\n}\n\n.shrink-header {\n  position: sticky;\n  top: 0;\n  z-index: 10;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 20px 24px;\n  background: rgba(255, 255, 255, 0.95);\n  backdrop-filter: blur(8px);\n  box-shadow: 0 1px 3px rgba(0,0,0,0.1);\n  transition: padding 0.3s ease, font-size 0.3s ease;\n}\n\n.shrink-header.scrolled {\n  padding: 8px 24px;\n}\n\n.logo {\n  font-weight: bold;\n  font-size: 20px;\n  color: #1e293b;\n  transition: font-size 0.3s ease;\n}\n\n.scrolled .logo {\n  font-size: 16px;\n}\n\nnav a {\n  margin-left: 16px;\n  text-decoration: none;\n  color: #3b82f6;\n  font-size: 14px;\n}\n\n.main-content {\n  padding: 24px;\n}\n\n.main-content h2 {\n  margin-bottom: 16px;\n  color: #1e293b;\n}\n\n.main-content p {\n  margin-bottom: 14px;\n  line-height: 1.8;\n  color: #475569;\n}",
+        "js": "const container = document.getElementById('headerRoot');\nconst header = document.getElementById('shrinkHeader');\ncontainer.addEventListener('scroll', () => {\n  if (container.scrollTop > 40) {\n    header.classList.add('scrolled');\n  } else {\n    header.classList.remove('scrolled');\n  }\n});",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["scroll-progress-bar", "sticky-section-swap"],
+      "tips": "backdrop-filter: blur()를 사용하면 헤더 뒤 콘텐츠가 블러되어 고급스러운 느낌을 준다. will-change: padding, font-size를 추가하면 전환 성능이 향상된다."
+    },
+    {
+      "id": "scroll-snap-animation",
+      "name": "Scroll Snap + View Animation",
+      "description": "scroll-snap으로 섹션에 스냅하면서 각 섹션에 진입 애니메이션 적용",
+      "keywords": ["스냅", "섹션", "snap", "scroll-snap", "뷰", "풀페이지"],
+      "component": {
+        "html": "<div class=\"snap-container\">\n  <section class=\"snap-section\" style=\"background: #1e293b;\">\n    <h2>Section 1</h2>\n    <p>Scroll to snap to each section</p>\n  </section>\n  <section class=\"snap-section\" style=\"background: #3b82f6;\">\n    <h2>Section 2</h2>\n    <p>Each section snaps into place</p>\n  </section>\n  <section class=\"snap-section\" style=\"background: #8b5cf6;\">\n    <h2>Section 3</h2>\n    <p>With entry animations</p>\n  </section>\n  <section class=\"snap-section\" style=\"background: #ec4899;\">\n    <h2>Section 4</h2>\n    <p>Smooth and satisfying</p>\n  </section>\n</div>",
+        "css": ".snap-container {\n  height: 300px;\n  overflow-y: auto;\n  scroll-snap-type: y mandatory;\n}\n\n.snap-section {\n  height: 300px;\n  scroll-snap-align: start;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  color: white;\n}\n\n.snap-section h2 {\n  font-size: 28px;\n  margin-bottom: 8px;\n  opacity: 0;\n  transform: translateY(20px);\n  animation: snapReveal 1s ease forwards;\n  animation-timeline: view();\n  animation-range: entry 20% entry 80%;\n}\n\n.snap-section p {\n  font-size: 16px;\n  opacity: 0;\n  animation: snapFade 1s ease forwards;\n  animation-timeline: view();\n  animation-range: entry 30% entry 90%;\n}\n\n@keyframes snapReveal {\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n@keyframes snapFade {\n  to { opacity: 1; }\n}",
+        "js": "if (!CSS.supports('animation-timeline', 'view()')) {\n  const observer = new IntersectionObserver((entries) => {\n    entries.forEach(entry => {\n      const els = entry.target.querySelectorAll('h2, p');\n      if (entry.isIntersecting) {\n        els.forEach((el, i) => {\n          el.style.transition = 'opacity 0.5s ease ' + (i * 0.15) + 's, transform 0.5s ease ' + (i * 0.15) + 's';\n          el.style.opacity = '1';\n          el.style.transform = 'translateY(0)';\n        });\n      } else {\n        els.forEach(el => {\n          el.style.opacity = '0';\n          el.style.transform = 'translateY(20px)';\n        });\n      }\n    });\n  }, { root: document.querySelector('.snap-container'), threshold: 0.5 });\n  document.querySelectorAll('.snap-section').forEach(el => observer.observe(el));\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["fade-in-on-scroll", "sticky-section-swap"],
+      "tips": "scroll-snap-type: y mandatory는 반드시 섹션에 정렬되지만, proximity로 하면 사용자가 중간에 멈출 수 있다. 모바일에서는 mandatory가 답답할 수 있으니 주의."
+    },
+    {
+      "id": "staggered-grid-reveal",
+      "name": "Staggered Grid Reveal",
+      "description": "그리드 아이템이 하나씩 순차적으로 등장하는 애니메이션",
+      "keywords": ["그리드", "순차", "등장", "stagger", "grid", "카드", "갤러리"],
+      "component": {
+        "html": "<div class=\"scroll-container\">\n  <div class=\"spacer\">Scroll down to reveal grid</div>\n  <div class=\"stagger-grid\" id=\"staggerGrid\">\n    <div class=\"grid-item\">1</div>\n    <div class=\"grid-item\">2</div>\n    <div class=\"grid-item\">3</div>\n    <div class=\"grid-item\">4</div>\n    <div class=\"grid-item\">5</div>\n    <div class=\"grid-item\">6</div>\n    <div class=\"grid-item\">7</div>\n    <div class=\"grid-item\">8</div>\n    <div class=\"grid-item\">9</div>\n  </div>\n  <div class=\"spacer\">End</div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n}\n\n.spacer {\n  height: 200px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: #94a3b8;\n  font-size: 14px;\n}\n\n.stagger-grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 12px;\n  padding: 16px;\n}\n\n.grid-item {\n  aspect-ratio: 1;\n  background: linear-gradient(135deg, #3b82f6, #8b5cf6);\n  border-radius: 12px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: white;\n  font-size: 24px;\n  font-weight: bold;\n  opacity: 0;\n  transform: translateY(30px) scale(0.8);\n  transition: opacity 0.5s ease, transform 0.5s ease;\n}\n\n.grid-item.visible {\n  opacity: 1;\n  transform: translateY(0) scale(1);\n}",
+        "js": "const grid = document.getElementById('staggerGrid');\nconst items = grid.querySelectorAll('.grid-item');\nconst observer = new IntersectionObserver((entries) => {\n  entries.forEach(entry => {\n    if (entry.isIntersecting) {\n      items.forEach((item, index) => {\n        item.style.transitionDelay = (index * 80) + 'ms';\n        item.classList.add('visible');\n      });\n      observer.unobserve(entry.target);\n    }\n  });\n}, { root: document.querySelector('.scroll-container'), threshold: 0.2 });\nobserver.observe(grid);",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["fade-in-on-scroll", "slide-in-on-scroll"],
+      "tips": "transition-delay를 아이템 인덱스 * 일정 값으로 설정하면 순차 등장 효과를 낼 수 있다. CSS custom property(--i)를 사용하면 JS 없이도 가능하다."
+    },
+    {
+      "id": "counter-rollup",
+      "name": "Counter Roll-Up",
+      "description": "숫자가 0에서 목표 값까지 카운트업되는 애니메이션",
+      "keywords": ["카운터", "숫자", "카운트업", "counter", "rollup", "통계", "수치"],
+      "component": {
+        "html": "<div class=\"scroll-container\">\n  <div class=\"spacer\">Scroll down to see counters</div>\n  <div class=\"counter-section\" id=\"counterSection\">\n    <div class=\"counter-card\">\n      <span class=\"counter-value\" data-target=\"1284\">0</span>\n      <span class=\"counter-label\">Users</span>\n    </div>\n    <div class=\"counter-card\">\n      <span class=\"counter-value\" data-target=\"356\">0</span>\n      <span class=\"counter-label\">Projects</span>\n    </div>\n    <div class=\"counter-card\">\n      <span class=\"counter-value\" data-target=\"99\">0</span>\n      <span class=\"counter-label\">Uptime %</span>\n    </div>\n  </div>\n  <div class=\"spacer\">End</div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n}\n\n.spacer {\n  height: 200px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: #94a3b8;\n  font-size: 14px;\n}\n\n.counter-section {\n  display: flex;\n  gap: 16px;\n  padding: 32px 16px;\n  justify-content: center;\n}\n\n.counter-card {\n  background: linear-gradient(135deg, #1e293b, #334155);\n  border-radius: 16px;\n  padding: 32px 24px;\n  text-align: center;\n  flex: 1;\n  max-width: 160px;\n}\n\n.counter-value {\n  display: block;\n  font-size: 36px;\n  font-weight: 800;\n  color: #3b82f6;\n  font-variant-numeric: tabular-nums;\n}\n\n.counter-label {\n  display: block;\n  margin-top: 8px;\n  font-size: 14px;\n  color: #94a3b8;\n  text-transform: uppercase;\n  letter-spacing: 1px;\n}",
+        "js": "function animateCounter(el, target, duration) {\n  let start = 0;\n  const startTime = performance.now();\n  function update(now) {\n    const elapsed = now - startTime;\n    const progress = Math.min(elapsed / duration, 1);\n    const eased = 1 - Math.pow(1 - progress, 3);\n    el.textContent = Math.round(eased * target);\n    if (progress < 1) requestAnimationFrame(update);\n  }\n  requestAnimationFrame(update);\n}\n\nconst section = document.getElementById('counterSection');\nconst observer = new IntersectionObserver((entries) => {\n  entries.forEach(entry => {\n    if (entry.isIntersecting) {\n      entry.target.querySelectorAll('.counter-value').forEach(el => {\n        animateCounter(el, parseInt(el.dataset.target), 2000);\n      });\n      observer.unobserve(entry.target);\n    }\n  });\n}, { root: document.querySelector('.scroll-container'), threshold: 0.5 });\nobserver.observe(section);",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["staggered-grid-reveal", "fade-in-on-scroll"],
+      "tips": "font-variant-numeric: tabular-nums를 사용하면 숫자 변경 시 레이아웃 흔들림이 없다. easeOutCubic 이징을 적용하면 처음에 빠르고 끝에 느려져 자연스럽다."
+    },
+    {
+      "id": "image-reveal-clippath",
+      "name": "Image Reveal with Clip-Path",
+      "description": "색상 오버레이가 슬라이드한 후 이미지가 공개되는 효과",
+      "keywords": ["이미지", "공개", "오버레이", "reveal", "clip-path", "사진", "슬라이드"],
+      "component": {
+        "html": "<div class=\"scroll-container\">\n  <div class=\"spacer\">Scroll down to reveal images</div>\n  <div class=\"image-reveal\" id=\"imgReveal1\">\n    <div class=\"reveal-overlay\"></div>\n    <div class=\"reveal-img\" style=\"background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\">Image Placeholder 1</div>\n  </div>\n  <div class=\"image-reveal\" id=\"imgReveal2\">\n    <div class=\"reveal-overlay\"></div>\n    <div class=\"reveal-img\" style=\"background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);\">Image Placeholder 2</div>\n  </div>\n  <div class=\"spacer\">End</div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n}\n\n.spacer {\n  height: 200px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: #94a3b8;\n  font-size: 14px;\n}\n\n.image-reveal {\n  position: relative;\n  margin: 24px 16px;\n  height: 180px;\n  border-radius: 12px;\n  overflow: hidden;\n}\n\n.reveal-overlay {\n  position: absolute;\n  inset: 0;\n  background: #3b82f6;\n  z-index: 2;\n  transform: scaleX(0);\n  transform-origin: left;\n  transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1);\n}\n\n.reveal-img {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: white;\n  font-size: 20px;\n  font-weight: bold;\n  clip-path: inset(0 100% 0 0);\n  transition: clip-path 0.5s cubic-bezier(0.77, 0, 0.175, 1) 0.4s;\n}\n\n.image-reveal.active .reveal-overlay {\n  transform: scaleX(1);\n}\n\n.image-reveal.step2 .reveal-overlay {\n  transform-origin: right;\n  transform: scaleX(0);\n}\n\n.image-reveal.step2 .reveal-img {\n  clip-path: inset(0 0 0 0);\n}",
+        "js": "const reveals = document.querySelectorAll('.image-reveal');\nconst observer = new IntersectionObserver((entries) => {\n  entries.forEach(entry => {\n    if (entry.isIntersecting) {\n      const el = entry.target;\n      el.classList.add('active');\n      setTimeout(() => el.classList.add('step2'), 500);\n      observer.unobserve(el);\n    }\n  });\n}, { root: document.querySelector('.scroll-container'), threshold: 0.3 });\nreveals.forEach(el => observer.observe(el));",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["scroll-driven-reveal", "fade-in-on-scroll"],
+      "tips": "2단계 애니메이션: 먼저 오버레이가 왼쪽에서 오른쪽으로 펼쳐지고, 그 다음 오른쪽에서 왼쪽으로 사라지면서 이미지를 공개한다. cubic-bezier(0.77, 0, 0.175, 1)은 극적인 ease-in-out 효과를 준다."
+    },
+    {
+      "id": "scroll-velocity-skew",
+      "name": "Scroll Velocity Skew",
+      "description": "스크롤 속도에 따라 요소가 기울어지는 효과",
+      "keywords": ["기울임", "속도", "skew", "velocity", "scroll", "변형", "왜곡"],
+      "component": {
+        "html": "<div class=\"scroll-container\" id=\"skewRoot\">\n  <div class=\"skew-item\">Card 1</div>\n  <div class=\"skew-item\">Card 2</div>\n  <div class=\"skew-item\">Card 3</div>\n  <div class=\"skew-item\">Card 4</div>\n  <div class=\"skew-item\">Card 5</div>\n  <div class=\"skew-item\">Card 6</div>\n  <div class=\"skew-item\">Card 7</div>\n  <div class=\"skew-item\">Card 8</div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n}\n\n.skew-item {\n  padding: 32px;\n  margin: 12px 16px;\n  background: linear-gradient(135deg, #3b82f6, #6366f1);\n  color: white;\n  border-radius: 12px;\n  font-weight: bold;\n  font-size: 18px;\n  text-align: center;\n  will-change: transform;\n  transition: transform 0.15s ease-out;\n}",
+        "js": "const container = document.getElementById('skewRoot');\nconst items = container.querySelectorAll('.skew-item');\nlet lastScroll = 0;\nlet velocity = 0;\nlet rafId = null;\n\nfunction updateSkew() {\n  velocity *= 0.92;\n  const skewVal = Math.max(-8, Math.min(8, velocity * 0.3));\n  items.forEach(el => {\n    el.style.transform = 'skewY(' + skewVal + 'deg)';\n  });\n  if (Math.abs(velocity) > 0.1) {\n    rafId = requestAnimationFrame(updateSkew);\n  } else {\n    items.forEach(el => el.style.transform = 'skewY(0deg)');\n  }\n}\n\ncontainer.addEventListener('scroll', () => {\n  velocity = container.scrollTop - lastScroll;\n  lastScroll = container.scrollTop;\n  if (rafId) cancelAnimationFrame(rafId);\n  rafId = requestAnimationFrame(updateSkew);\n});",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["parallax-css", "scroll-progress-bar"],
+      "tips": "skew 각도를 Math.max/min으로 제한해야 과도하게 기울어지지 않는다. velocity *= 0.92 감쇠 계수를 조절하면 기울임이 사라지는 속도를 변경할 수 있다. will-change: transform으로 GPU 가속을 활성화하자."
+    },
+    {
+      "id": "color-section-transition",
+      "name": "Color Section Transition",
+      "description": "섹션별로 배경색이 부드럽게 전환되는 효과",
+      "keywords": ["배경색", "섹션", "전환", "그라디언트", "color", "background", "transition"],
+      "component": {
+        "html": "<div class=\"scroll-container\" id=\"colorRoot\">\n  <section class=\"color-section\" data-bg=\"#1e293b\" data-color=\"#e2e8f0\">\n    <h2>Dark Section</h2>\n    <p>Scroll to see color transition</p>\n  </section>\n  <section class=\"color-section\" data-bg=\"#eff6ff\" data-color=\"#1e40af\">\n    <h2>Blue Light Section</h2>\n    <p>Background smoothly changes</p>\n  </section>\n  <section class=\"color-section\" data-bg=\"#faf5ff\" data-color=\"#7c3aed\">\n    <h2>Purple Light Section</h2>\n    <p>Each section has its own palette</p>\n  </section>\n  <section class=\"color-section\" data-bg=\"#0f172a\" data-color=\"#38bdf8\">\n    <h2>Dark Blue Section</h2>\n    <p>Final section with contrast</p>\n  </section>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n  transition: background-color 0.5s ease;\n  background-color: #1e293b;\n}\n\n.color-section {\n  min-height: 300px;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  padding: 32px;\n  transition: color 0.5s ease;\n}\n\n.color-section h2 {\n  font-size: 24px;\n  margin-bottom: 8px;\n}\n\n.color-section p {\n  font-size: 16px;\n  opacity: 0.7;\n}",
+        "js": "const container = document.getElementById('colorRoot');\nconst sections = container.querySelectorAll('.color-section');\n\n/* Set initial text colors */\nsections.forEach(s => s.style.color = s.dataset.color);\n\nconst observer = new IntersectionObserver((entries) => {\n  entries.forEach(entry => {\n    if (entry.isIntersecting && entry.intersectionRatio > 0.5) {\n      container.style.backgroundColor = entry.target.dataset.bg;\n    }\n  });\n}, { root: container, threshold: [0, 0.5, 1] });\nsections.forEach(s => observer.observe(s));",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["scroll-progress-bar", "fade-in-on-scroll"],
+      "tips": "IntersectionObserver의 threshold를 0.5로 설정하면 섹션이 50% 이상 보일 때 배경색이 전환된다. 전환 시간(0.5s)을 조절해 자연스러움과 반응성의 균형을 맞출 수 있다."
+    },
+    {
+      "id": "sticky-section-swap",
+      "name": "Sticky Section Swap",
+      "description": "sticky 포지션을 활용해 스크롤에 따라 콘텐츠가 교체되는 효과",
+      "keywords": ["sticky", "고정", "교체", "swap", "스텝", "콘텐츠전환"],
+      "component": {
+        "html": "<div class=\"scroll-container\">\n  <div class=\"sticky-wrapper\">\n    <div class=\"sticky-visual\">\n      <div class=\"visual-card vc-1\">Step 1: Design</div>\n      <div class=\"visual-card vc-2\">Step 2: Develop</div>\n      <div class=\"visual-card vc-3\">Step 3: Deploy</div>\n    </div>\n    <div class=\"step-triggers\">\n      <div class=\"step-trigger\" data-step=\"1\">\n        <h3>Design Phase</h3>\n        <p>Create wireframes and prototypes for your application.</p>\n      </div>\n      <div class=\"step-trigger\" data-step=\"2\">\n        <h3>Development Phase</h3>\n        <p>Build the application with clean, maintainable code.</p>\n      </div>\n      <div class=\"step-trigger\" data-step=\"3\">\n        <h3>Deployment Phase</h3>\n        <p>Ship to production with CI/CD pipelines.</p>\n      </div>\n    </div>\n  </div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n}\n\n.sticky-wrapper {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 0;\n}\n\n.sticky-visual {\n  position: sticky;\n  top: 0;\n  height: 300px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.visual-card {\n  position: absolute;\n  padding: 32px;\n  border-radius: 16px;\n  color: white;\n  font-size: 18px;\n  font-weight: bold;\n  text-align: center;\n  opacity: 0;\n  transform: translateY(20px);\n  transition: opacity 0.5s ease, transform 0.5s ease;\n}\n\n.visual-card.active {\n  opacity: 1;\n  transform: translateY(0);\n}\n\n.vc-1 { background: #3b82f6; }\n.vc-2 { background: #8b5cf6; }\n.vc-3 { background: #10b981; }\n\n.step-triggers {\n  padding: 16px;\n}\n\n.step-trigger {\n  min-height: 280px;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  padding: 24px;\n  transition: opacity 0.3s ease;\n}\n\n.step-trigger.active {\n  opacity: 1;\n}\n\n.step-trigger:not(.active) {\n  opacity: 0.3;\n}\n\n.step-trigger h3 {\n  font-size: 18px;\n  color: #1e293b;\n  margin-bottom: 8px;\n}\n\n.step-trigger p {\n  font-size: 14px;\n  color: #64748b;\n  line-height: 1.6;\n}",
+        "js": "const container = document.querySelector('.scroll-container');\nconst triggers = container.querySelectorAll('.step-trigger');\nconst cards = container.querySelectorAll('.visual-card');\n\nfunction updateActive(step) {\n  cards.forEach((c, i) => c.classList.toggle('active', i === step - 1));\n  triggers.forEach((t, i) => t.classList.toggle('active', i === step - 1));\n}\n\nupdateActive(1);\n\nconst observer = new IntersectionObserver((entries) => {\n  entries.forEach(entry => {\n    if (entry.isIntersecting && entry.intersectionRatio > 0.5) {\n      updateActive(parseInt(entry.target.dataset.step));\n    }\n  });\n}, { root: container, threshold: 0.5 });\ntriggers.forEach(t => observer.observe(t));",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["scroll-snap-animation", "color-section-transition"],
+      "tips": "sticky 요소의 height를 스크롤 컨테이너와 같게 설정해야 제대로 고정된다. 좌우 분할 레이아웃이 이 패턴에 가장 적합하다."
+    },
+    {
+      "id": "horizontal-scroll-section",
+      "name": "Horizontal Scroll Section",
+      "description": "수직 스크롤을 수평 이동으로 변환하는 효과",
+      "keywords": ["수평", "가로", "horizontal", "scroll", "변환", "횡스크롤"],
+      "component": {
+        "html": "<div class=\"scroll-container\" id=\"hScrollRoot\">\n  <div class=\"v-spacer\">Scroll down to enter horizontal section</div>\n  <div class=\"h-section-wrapper\" id=\"hWrapper\">\n    <div class=\"h-track\" id=\"hTrack\">\n      <div class=\"h-panel\" style=\"background: #3b82f6;\"><h2>Panel 1</h2><p>Horizontal scrolling via vertical input</p></div>\n      <div class=\"h-panel\" style=\"background: #8b5cf6;\"><h2>Panel 2</h2><p>Smooth and intuitive experience</p></div>\n      <div class=\"h-panel\" style=\"background: #ec4899;\"><h2>Panel 3</h2><p>Great for portfolios and showcases</p></div>\n      <div class=\"h-panel\" style=\"background: #10b981;\"><h2>Panel 4</h2><p>Final panel reached</p></div>\n    </div>\n  </div>\n  <div class=\"v-spacer\">Section below horizontal area</div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n}\n\n.v-spacer {\n  height: 200px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: #94a3b8;\n  font-size: 14px;\n}\n\n.h-section-wrapper {\n  position: sticky;\n  top: 0;\n  height: 300px;\n  overflow: hidden;\n}\n\n.h-track {\n  display: flex;\n  height: 100%;\n  transition: transform 0.1s ease-out;\n}\n\n.h-panel {\n  min-width: 100%;\n  height: 100%;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  color: white;\n  flex-shrink: 0;\n}\n\n.h-panel h2 {\n  font-size: 28px;\n  margin-bottom: 8px;\n}\n\n.h-panel p {\n  font-size: 16px;\n  opacity: 0.8;\n}",
+        "js": "const container = document.getElementById('hScrollRoot');\nconst wrapper = document.getElementById('hWrapper');\nconst track = document.getElementById('hTrack');\nconst panelCount = track.children.length;\n\n/* Make wrapper tall enough to create scroll room */\nwrapper.parentElement.style.height = (panelCount * 300) + 'px';\nwrapper.style.position = 'sticky';\nwrapper.style.top = '0';\n\ncontainer.addEventListener('scroll', () => {\n  const wrapperRect = wrapper.getBoundingClientRect();\n  const containerRect = container.getBoundingClientRect();\n  const stickyStart = wrapper.offsetTop;\n  const scrollInSection = container.scrollTop - stickyStart + container.clientHeight;\n  const totalTravel = panelCount * 300;\n  const progress = Math.max(0, Math.min(1, (container.scrollTop - stickyStart) / (totalTravel - 300)));\n  const maxShift = (panelCount - 1) * container.clientWidth;\n  track.style.transform = 'translateX(' + (-progress * maxShift) + 'px)';\n});",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["scroll-snap-animation", "sticky-section-swap"],
+      "tips": "래퍼 요소의 높이를 패널 수 * 뷰포트 높이로 설정해야 충분한 스크롤 공간이 생긴다. sticky로 고정하면서 스크롤 값을 translateX로 변환하는 것이 핵심 패턴이다."
+    },
+    {
+      "id": "text-fill-on-scroll",
+      "name": "Text Fill on Scroll",
+      "description": "스크롤에 따라 텍스트가 색상으로 점진적으로 채워지는 효과",
+      "keywords": ["텍스트", "채우기", "fill", "background-clip", "text", "그라디언트", "스크롤"],
+      "component": {
+        "html": "<div class=\"scroll-container\">\n  <div class=\"spacer\">Scroll down to fill text</div>\n  <div class=\"text-fill-section\">\n    <p class=\"fill-text\">The quick brown fox jumps over the lazy dog. This text fills with color as you scroll through the page.</p>\n  </div>\n  <div class=\"spacer\">End</div>\n</div>",
+        "css": ".scroll-container {\n  height: 300px;\n  overflow-y: auto;\n}\n\n.spacer {\n  height: 250px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: #94a3b8;\n  font-size: 14px;\n}\n\n.text-fill-section {\n  padding: 48px 24px;\n}\n\n.fill-text {\n  font-size: 28px;\n  font-weight: 800;\n  line-height: 1.5;\n  color: transparent;\n  background: linear-gradient(to right, #3b82f6 50%, #cbd5e1 50%);\n  background-size: 200% 100%;\n  background-position: 100% 0;\n  -webkit-background-clip: text;\n  background-clip: text;\n  animation: textFill linear forwards;\n  animation-timeline: view();\n  animation-range: entry 0% cover 80%;\n}\n\n@keyframes textFill {\n  from {\n    background-position: 100% 0;\n  }\n  to {\n    background-position: 0% 0;\n  }\n}",
+        "js": "if (!CSS.supports('animation-timeline', 'view()')) {\n  const container = document.querySelector('.scroll-container');\n  const text = document.querySelector('.fill-text');\n  container.addEventListener('scroll', () => {\n    const rect = text.getBoundingClientRect();\n    const containerRect = container.getBoundingClientRect();\n    const progress = Math.max(0, Math.min(1, 1 - (rect.top - containerRect.top) / containerRect.height));\n    const bgPos = 100 - (progress * 100);\n    text.style.backgroundPosition = bgPos + '% 0';\n    text.style.animation = 'none';\n  });\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["scroll-progress-bar", "scroll-driven-reveal"],
+      "tips": "background-size: 200% 100%로 설정하고 background-position을 100%에서 0%로 이동하면 왼쪽에서 오른쪽으로 채워지는 효과를 낼 수 있다. -webkit-background-clip: text도 함께 선언해야 호환성이 좋다."
+    }
+  ]
+}
