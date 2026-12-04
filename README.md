@@ -30,6 +30,7 @@ study-note/
 ├── languages/                 ← 언어 레퍼런스: <언어>/syntax(문법·API 3파일)·<언어>/언어-특성·web-api — 13개 언어 (cs 밖, 2026-09-28 이동)
 ├── issue/                     ← 실전 이슈 → 재사용 CS 패턴 카드 168 (형식 정본: issue/authoring-guide.md)
 ├── practice/                  ← 훈련(문제→풀이): programmers
+├── playground/                ← 옛 학습 사이트(Code Playground)에서 들여온 훈련 초안 243 주제 — 3파일 + metadata, 모델 집필·사람 검수 전 (안내: playground/README.md)
 ├── project/                   ← 만든 것의 기록: db-engine·study-note-deploy-system·jun-bank
 ├── lab/                       ← 실험 프로젝트 포트폴리오 9건 (프로젝트=폴더+README, 규칙: lab/README.md)
 ├── opensource/                ← 오픈소스 기여·코드 읽기: spring-framework·spring-security·elasticsearch·nextjs·react·mysql·postgres·keycloak·nginx·redis

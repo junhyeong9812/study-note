@@ -1,0 +1,491 @@
+{
+  "category": "flexbox",
+  "categoryName": "플렉스박스",
+  "description": "1차원 레이아웃을 위한 유연한 박스 모델",
+  "properties": [
+    {
+      "id": "flex-direction",
+      "name": "flex-direction",
+      "description": "플렉스 아이템의 배치 방향(주축)을 설정합니다",
+      "syntax": "flex-direction: row | row-reverse | column | column-reverse",
+      "values": [
+        { "value": "row", "description": "왼쪽에서 오른쪽으로 배치 (기본값, LTR 기준)" },
+        { "value": "row-reverse", "description": "오른쪽에서 왼쪽으로 배치" },
+        { "value": "column", "description": "위에서 아래로 배치" },
+        { "value": "column-reverse", "description": "아래에서 위로 배치" }
+      ],
+      "defaultValue": "row",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["플렉스", "방향", "가로", "세로", "정렬", "축", "주축"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">1</div>\n  <div class=\"item item-2\">2</div>\n  <div class=\"item item-3\">3</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  flex-direction: row;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  min-height: 120px;\n}\n.item {\n  padding: 16px 24px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 18px;\n  color: white;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }",
+        "editableProperties": ["flex-direction"]
+      },
+      "relatedProperties": ["flex-wrap", "flex-flow"],
+      "tips": "flex-direction을 바꾸면 주축(main axis)이 바뀌므로 justify-content와 align-items의 방향도 함께 바뀝니다. column으로 바꾸면 justify-content가 세로, align-items가 가로를 제어합니다."
+    },
+    {
+      "id": "flex-wrap",
+      "name": "flex-wrap",
+      "description": "플렉스 아이템이 한 줄에 모두 배치될지, 여러 줄로 줄바꿈될지 설정합니다",
+      "syntax": "flex-wrap: nowrap | wrap | wrap-reverse",
+      "values": [
+        { "value": "nowrap", "description": "한 줄에 모두 배치, 넘치면 컨테이너 밖으로 (기본값)" },
+        { "value": "wrap", "description": "여러 줄로 줄바꿈" },
+        { "value": "wrap-reverse", "description": "여러 줄로 줄바꿈하되 교차축 방향 반전" }
+      ],
+      "defaultValue": "nowrap",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["플렉스", "줄바꿈", "래핑", "멀티라인", "감싸기"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">1</div>\n  <div class=\"item item-2\">2</div>\n  <div class=\"item item-3\">3</div>\n  <div class=\"item item-4\">4</div>\n  <div class=\"item item-5\">5</div>\n  <div class=\"item item-6\">6</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  flex-wrap: nowrap;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  width: 320px;\n}\n.item {\n  padding: 16px 24px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 18px;\n  color: white;\n  min-width: 80px;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }\n.item-4 { background: #f59e0b; }\n.item-5 { background: #10b981; }\n.item-6 { background: #6366f1; }",
+        "editableProperties": ["flex-wrap"]
+      },
+      "relatedProperties": ["flex-direction", "flex-flow", "align-content"],
+      "tips": "wrap을 사용하면 align-content 속성으로 여러 줄 사이의 간격을 조절할 수 있습니다. nowrap 상태에서는 align-content가 효과가 없습니다."
+    },
+    {
+      "id": "flex-flow",
+      "name": "flex-flow",
+      "description": "flex-direction과 flex-wrap의 단축 속성입니다",
+      "syntax": "flex-flow: <flex-direction> || <flex-wrap>",
+      "values": [
+        { "value": "row nowrap", "description": "가로 방향, 줄바꿈 없음 (기본값)" },
+        { "value": "row wrap", "description": "가로 방향, 줄바꿈 허용" },
+        { "value": "row wrap-reverse", "description": "가로 방향, 역방향 줄바꿈" },
+        { "value": "row-reverse nowrap", "description": "역방향 가로, 줄바꿈 없음" },
+        { "value": "row-reverse wrap", "description": "역방향 가로, 줄바꿈 허용" },
+        { "value": "column nowrap", "description": "세로 방향, 줄바꿈 없음" },
+        { "value": "column wrap", "description": "세로 방향, 줄바꿈 허용" },
+        { "value": "column-reverse nowrap", "description": "역방향 세로, 줄바꿈 없음" },
+        { "value": "column-reverse wrap", "description": "역방향 세로, 줄바꿈 허용" }
+      ],
+      "defaultValue": "row nowrap",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["플렉스", "흐름", "방향", "줄바꿈", "단축", "숏핸드"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">1</div>\n  <div class=\"item item-2\">2</div>\n  <div class=\"item item-3\">3</div>\n  <div class=\"item item-4\">4</div>\n  <div class=\"item item-5\">5</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  flex-flow: row wrap;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  width: 300px;\n}\n.item {\n  padding: 16px 24px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 18px;\n  color: white;\n  min-width: 80px;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }\n.item-4 { background: #f59e0b; }\n.item-5 { background: #10b981; }",
+        "editableProperties": ["flex-flow"]
+      },
+      "relatedProperties": ["flex-direction", "flex-wrap"],
+      "tips": "flex-flow는 flex-direction과 flex-wrap을 한 번에 지정할 수 있는 단축 속성입니다. 두 값의 순서는 바뀌어도 됩니다."
+    },
+    {
+      "id": "flex-grow",
+      "name": "flex-grow",
+      "description": "플렉스 아이템이 남은 공간을 차지하는 비율을 설정합니다",
+      "syntax": "flex-grow: <number>",
+      "values": [
+        { "value": "0", "description": "남은 공간을 차지하지 않음 (기본값)" },
+        { "value": "1", "description": "남은 공간을 동일 비율로 차지" },
+        { "value": "2", "description": "flex-grow: 1인 아이템의 2배 비율로 차지" },
+        { "value": "<number>", "description": "0 이상의 숫자 (소수점 가능, 예: 0.5)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["플렉스", "성장", "확장", "비율", "공간", "채우기"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">grow: 0</div>\n  <div class=\"item item-2\">grow: 1</div>\n  <div class=\"item item-3\">grow: 2</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n}\n.item {\n  padding: 16px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 14px;\n  color: white;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; flex-grow: 0; }\n.item-2 { background: #8b5cf6; flex-grow: 1; }\n.item-3 { background: #ec4899; flex-grow: 2; }",
+        "editableProperties": ["flex-grow"]
+      },
+      "relatedProperties": ["flex-shrink", "flex-basis", "flex"],
+      "tips": "flex-grow는 남은 공간을 분배하는 비율이지 아이템 크기의 비율이 아닙니다. flex-grow: 2인 아이템이 flex-grow: 1인 아이템보다 반드시 2배 크지는 않습니다."
+    },
+    {
+      "id": "flex-shrink",
+      "name": "flex-shrink",
+      "description": "플렉스 아이템이 공간이 부족할 때 줄어드는 비율을 설정합니다",
+      "syntax": "flex-shrink: <number>",
+      "values": [
+        { "value": "0", "description": "줄어들지 않음" },
+        { "value": "1", "description": "동일한 비율로 줄어듦 (기본값)" },
+        { "value": "2", "description": "flex-shrink: 1인 아이템의 2배 비율로 줄어듦" },
+        { "value": "<number>", "description": "0 이상의 숫자 (소수점 가능)" }
+      ],
+      "defaultValue": "1",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["플렉스", "축소", "줄어듦", "수축", "비율"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">shrink: 0</div>\n  <div class=\"item item-2\">shrink: 1</div>\n  <div class=\"item item-3\">shrink: 3</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  width: 300px;\n}\n.item {\n  padding: 16px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 14px;\n  color: white;\n  text-align: center;\n  min-width: 0;\n  flex-basis: 200px;\n}\n.item-1 { background: #3b82f6; flex-shrink: 0; }\n.item-2 { background: #8b5cf6; flex-shrink: 1; }\n.item-3 { background: #ec4899; flex-shrink: 3; }",
+        "editableProperties": ["flex-shrink"]
+      },
+      "relatedProperties": ["flex-grow", "flex-basis", "flex"],
+      "tips": "flex-shrink는 아이템의 flex-basis 크기에 비례하여 줄어듭니다. flex-shrink: 0으로 설정하면 아이템이 절대 줄어들지 않습니다."
+    },
+    {
+      "id": "flex-basis",
+      "name": "flex-basis",
+      "description": "플렉스 아이템의 초기 크기(남은 공간 분배 전 기본 크기)를 설정합니다",
+      "syntax": "flex-basis: auto | content | <length> | <percentage>",
+      "values": [
+        { "value": "auto", "description": "width/height 값을 사용, 없으면 content 크기 (기본값)" },
+        { "value": "content", "description": "콘텐츠 크기에 따라 자동 설정" },
+        { "value": "0", "description": "크기를 0으로 설정 (남은 공간만으로 크기 결정)" },
+        { "value": "<length>", "description": "고정 길이값 (예: 200px, 10em)" },
+        { "value": "<percentage>", "description": "컨테이너 주축 크기의 백분율 (예: 50%)" },
+        { "value": "max-content", "description": "고유 선호 너비" },
+        { "value": "min-content", "description": "고유 최소 너비" },
+        { "value": "fit-content", "description": "min-content와 max-content 사이의 최대 크기" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["플렉스", "기본크기", "초기크기", "너비", "베이시스"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">auto</div>\n  <div class=\"item item-2\">150px</div>\n  <div class=\"item item-3\">30%</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n}\n.item {\n  padding: 16px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 14px;\n  color: white;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; flex-basis: auto; }\n.item-2 { background: #8b5cf6; flex-basis: 150px; }\n.item-3 { background: #ec4899; flex-basis: 30%; }",
+        "editableProperties": ["flex-basis"]
+      },
+      "relatedProperties": ["flex-grow", "flex-shrink", "flex"],
+      "tips": "flex-basis는 width보다 우선합니다 (flex-direction: row일 때). flex: 1은 flex-basis: 0%을 의미하고, flex: auto는 flex-basis: auto를 의미합니다."
+    },
+    {
+      "id": "flex",
+      "name": "flex",
+      "description": "flex-grow, flex-shrink, flex-basis의 단축 속성입니다",
+      "syntax": "flex: none | [ <flex-grow> <flex-shrink>? || <flex-basis> ]",
+      "values": [
+        { "value": "0 1 auto", "description": "늘어나지 않고, 줄어들 수 있으며, 자동 크기 (기본값)" },
+        { "value": "auto", "description": "1 1 auto - 늘어나고 줄어들며, 자동 크기" },
+        { "value": "none", "description": "0 0 auto - 늘어나지도 줄어들지도 않음" },
+        { "value": "1", "description": "1 1 0% - 남은 공간을 균등하게 차지" },
+        { "value": "2", "description": "2 1 0% - 다른 flex:1 아이템의 2배 비율로 성장" },
+        { "value": "<number>", "description": "flex-grow 설정 (flex-shrink: 1, flex-basis: 0%)" },
+        { "value": "<length|percentage>", "description": "flex-basis 설정 (flex-grow: 1, flex-shrink: 1)" },
+        { "value": "<grow> <shrink>", "description": "grow와 shrink 설정 (flex-basis: 0%)" },
+        { "value": "<grow> <basis>", "description": "grow와 basis 설정 (flex-shrink: 1)" },
+        { "value": "<grow> <shrink> <basis>", "description": "세 값을 모두 명시" }
+      ],
+      "defaultValue": "0 1 auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["플렉스", "단축", "숏핸드", "성장", "축소", "크기"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">none</div>\n  <div class=\"item item-2\">flex: 1</div>\n  <div class=\"item item-3\">flex: 2</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n}\n.item {\n  padding: 16px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 14px;\n  color: white;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; flex: none; }\n.item-2 { background: #8b5cf6; flex: 1; }\n.item-3 { background: #ec4899; flex: 2; }",
+        "editableProperties": ["flex"]
+      },
+      "relatedProperties": ["flex-grow", "flex-shrink", "flex-basis"],
+      "tips": "개별 속성보다 flex 단축 속성 사용을 권장합니다. flex: 1은 flex: 1 1 0%이고, flex: auto는 flex: 1 1 auto입니다. 이 차이가 공간 분배에 영향을 줍니다."
+    },
+    {
+      "id": "justify-content",
+      "name": "justify-content",
+      "description": "주축(main axis)을 따라 플렉스 아이템을 정렬합니다",
+      "syntax": "justify-content: normal | flex-start | flex-end | center | space-between | space-around | space-evenly | stretch",
+      "values": [
+        { "value": "normal", "description": "기본 배치 (플렉스에서 flex-start처럼 동작)" },
+        { "value": "flex-start", "description": "주축 시작 쪽으로 정렬" },
+        { "value": "flex-end", "description": "주축 끝 쪽으로 정렬" },
+        { "value": "center", "description": "주축 가운데 정렬" },
+        { "value": "space-between", "description": "첫 아이템은 시작, 마지막은 끝, 나머지 균등 분배" },
+        { "value": "space-around", "description": "각 아이템 양쪽에 동일한 여백 배치" },
+        { "value": "space-evenly", "description": "모든 아이템과 양 끝 사이의 간격이 동일" },
+        { "value": "stretch", "description": "auto 크기 아이템을 균등하게 늘림 (플렉스에서는 flex-start처럼 동작)" },
+        { "value": "start", "description": "정렬 컨테이너의 시작 가장자리로 정렬" },
+        { "value": "end", "description": "정렬 컨테이너의 끝 가장자리로 정렬" },
+        { "value": "left", "description": "왼쪽 가장자리로 정렬" },
+        { "value": "right", "description": "오른쪽 가장자리로 정렬" },
+        { "value": "safe <position>", "description": "오버플로 시 start처럼 동작" },
+        { "value": "unsafe <position>", "description": "오버플로와 관계없이 지정한 정렬 유지" }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["플렉스", "주축", "정렬", "배치", "분배", "가운데", "센터", "가로정렬"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">A</div>\n  <div class=\"item item-2\">B</div>\n  <div class=\"item item-3\">C</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  justify-content: flex-start;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  min-height: 80px;\n}\n.item {\n  padding: 16px 24px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 18px;\n  color: white;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }",
+        "editableProperties": ["justify-content"]
+      },
+      "relatedProperties": ["align-items", "align-content", "place-content"],
+      "tips": "flex-grow가 설정된 아이템이 있으면 남은 공간이 없어져 justify-content가 효과 없을 수 있습니다. space-between은 아이템이 2개일 때 양 끝에 붙습니다."
+    },
+    {
+      "id": "align-items",
+      "name": "align-items",
+      "description": "교차축(cross axis)을 따라 플렉스 아이템을 정렬합니다",
+      "syntax": "align-items: normal | stretch | flex-start | flex-end | center | baseline | start | end | self-start | self-end",
+      "values": [
+        { "value": "normal", "description": "플렉스에서 stretch처럼 동작 (기본값)" },
+        { "value": "stretch", "description": "교차축 크기에 맞게 늘림" },
+        { "value": "flex-start", "description": "교차축 시작으로 정렬" },
+        { "value": "flex-end", "description": "교차축 끝으로 정렬" },
+        { "value": "center", "description": "교차축 가운데 정렬" },
+        { "value": "baseline", "description": "텍스트 기준선에 맞춰 정렬" },
+        { "value": "first baseline", "description": "첫 번째 기준선에 맞춤" },
+        { "value": "last baseline", "description": "마지막 기준선에 맞춤" },
+        { "value": "start", "description": "정렬 컨테이너의 시작 가장자리" },
+        { "value": "end", "description": "정렬 컨테이너의 끝 가장자리" },
+        { "value": "self-start", "description": "아이템 자체의 시작 쪽으로 정렬" },
+        { "value": "self-end", "description": "아이템 자체의 끝 쪽으로 정렬" },
+        { "value": "safe <position>", "description": "오버플로 시 start로 폴백" },
+        { "value": "unsafe <position>", "description": "오버플로 무시하고 정렬 유지" }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["플렉스", "교차축", "정렬", "세로정렬", "수직", "가운데", "센터", "베이스라인"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">A</div>\n  <div class=\"item item-2\">B<br>B</div>\n  <div class=\"item item-3\">C<br>C<br>C</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  align-items: stretch;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  min-height: 150px;\n}\n.item {\n  padding: 16px 24px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 18px;\n  color: white;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }",
+        "editableProperties": ["align-items"]
+      },
+      "relatedProperties": ["align-self", "align-content", "justify-content", "place-items"],
+      "tips": "align-items: stretch는 아이템에 높이(height)가 지정되어 있으면 효과가 없습니다. 개별 아이템은 align-self로 개별 정렬할 수 있습니다."
+    },
+    {
+      "id": "align-self",
+      "name": "align-self",
+      "description": "개별 플렉스 아이템의 교차축 정렬을 재정의합니다",
+      "syntax": "align-self: auto | normal | stretch | flex-start | flex-end | center | baseline | start | end | self-start | self-end",
+      "values": [
+        { "value": "auto", "description": "부모의 align-items 값을 상속 (기본값)" },
+        { "value": "normal", "description": "레이아웃 모드에 따른 기본 동작" },
+        { "value": "stretch", "description": "교차축에 맞게 늘림" },
+        { "value": "flex-start", "description": "교차축 시작으로 정렬" },
+        { "value": "flex-end", "description": "교차축 끝으로 정렬" },
+        { "value": "center", "description": "교차축 가운데 정렬" },
+        { "value": "baseline", "description": "기준선에 맞춰 정렬" },
+        { "value": "first baseline", "description": "첫 번째 기준선에 맞춤" },
+        { "value": "last baseline", "description": "마지막 기준선에 맞춤" },
+        { "value": "start", "description": "정렬 컨테이너의 시작 가장자리" },
+        { "value": "end", "description": "정렬 컨테이너의 끝 가장자리" },
+        { "value": "self-start", "description": "아이템 자체의 시작 쪽" },
+        { "value": "self-end", "description": "아이템 자체의 끝 쪽" },
+        { "value": "safe <position>", "description": "오버플로 시 start로 폴백" },
+        { "value": "unsafe <position>", "description": "오버플로 무시하고 정렬 유지" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["플렉스", "개별정렬", "교차축", "자기정렬", "오버라이드"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">A</div>\n  <div class=\"item item-2\">B (self)</div>\n  <div class=\"item item-3\">C</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  min-height: 150px;\n}\n.item {\n  padding: 16px 24px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 14px;\n  color: white;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; align-self: center; }\n.item-3 { background: #ec4899; }",
+        "editableProperties": ["align-self"]
+      },
+      "relatedProperties": ["align-items", "place-self"],
+      "tips": "align-self는 align-items를 개별 아이템에서 덮어씁니다. cross-axis 마진이 auto면 align-self가 무시됩니다."
+    },
+    {
+      "id": "align-content",
+      "name": "align-content",
+      "description": "여러 줄일 때 교차축을 따라 줄(line)들을 정렬합니다",
+      "syntax": "align-content: normal | flex-start | flex-end | center | space-between | space-around | space-evenly | stretch | start | end | baseline",
+      "values": [
+        { "value": "normal", "description": "기본 위치에 배치 (기본값)" },
+        { "value": "flex-start", "description": "교차축 시작으로 줄 정렬" },
+        { "value": "flex-end", "description": "교차축 끝으로 줄 정렬" },
+        { "value": "center", "description": "교차축 가운데로 줄 정렬" },
+        { "value": "space-between", "description": "첫 줄은 시작, 마지막 줄은 끝, 나머지 균등 분배" },
+        { "value": "space-around", "description": "각 줄 양쪽에 동일한 여백" },
+        { "value": "space-evenly", "description": "모든 줄과 양 끝 사이 간격 동일" },
+        { "value": "stretch", "description": "줄을 늘려서 교차축 공간을 채움" },
+        { "value": "start", "description": "정렬 컨테이너의 시작 가장자리" },
+        { "value": "end", "description": "정렬 컨테이너의 끝 가장자리" },
+        { "value": "baseline", "description": "기준선에 맞춤" },
+        { "value": "first baseline", "description": "첫 번째 기준선에 맞춤" },
+        { "value": "last baseline", "description": "마지막 기준선에 맞춤" },
+        { "value": "safe <position>", "description": "오버플로 시 start로 폴백" },
+        { "value": "unsafe <position>", "description": "오버플로 무시하고 정렬 유지" }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["플렉스", "여러줄", "교차축", "줄정렬", "멀티라인", "래핑정렬"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">1</div>\n  <div class=\"item item-2\">2</div>\n  <div class=\"item item-3\">3</div>\n  <div class=\"item item-4\">4</div>\n  <div class=\"item item-5\">5</div>\n  <div class=\"item item-6\">6</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  flex-wrap: wrap;\n  align-content: stretch;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  height: 200px;\n  width: 280px;\n}\n.item {\n  padding: 12px 20px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 16px;\n  color: white;\n  min-width: 70px;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }\n.item-4 { background: #f59e0b; }\n.item-5 { background: #10b981; }\n.item-6 { background: #6366f1; }",
+        "editableProperties": ["align-content"]
+      },
+      "relatedProperties": ["justify-content", "align-items", "flex-wrap", "place-content"],
+      "tips": "align-content는 flex-wrap: wrap 또는 wrap-reverse일 때만 효과가 있습니다. 한 줄(nowrap)인 경우에는 효과가 없습니다."
+    },
+    {
+      "id": "order",
+      "name": "order",
+      "description": "플렉스 아이템의 시각적 배치 순서를 변경합니다",
+      "syntax": "order: <integer>",
+      "values": [
+        { "value": "0", "description": "소스 코드 순서 유지 (기본값)" },
+        { "value": "<positive integer>", "description": "양수일수록 뒤에 배치 (예: 1, 2, 3)" },
+        { "value": "<negative integer>", "description": "음수일수록 앞에 배치 (예: -1, -2)" }
+      ],
+      "defaultValue": "0",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["플렉스", "순서", "배치순서", "시각적순서", "오더"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">A (order: 3)</div>\n  <div class=\"item item-2\">B (order: 1)</div>\n  <div class=\"item item-3\">C (order: 2)</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n}\n.item {\n  padding: 16px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 14px;\n  color: white;\n  text-align: center;\n  flex: 1;\n}\n.item-1 { background: #3b82f6; order: 3; }\n.item-2 { background: #8b5cf6; order: 1; }\n.item-3 { background: #ec4899; order: 2; }",
+        "editableProperties": ["order"]
+      },
+      "relatedProperties": ["flex-direction"],
+      "tips": "order는 시각적 순서만 변경하고 DOM 순서나 탭 순서는 바꾸지 않습니다. 스크린 리더와 키보드 탐색에 부정적 영향을 줄 수 있으므로 주의하세요."
+    },
+    {
+      "id": "gap",
+      "name": "gap",
+      "description": "플렉스 아이템 사이의 간격을 설정합니다 (row-gap과 column-gap의 단축)",
+      "syntax": "gap: <row-gap> <column-gap>?",
+      "values": [
+        { "value": "normal", "description": "기본 간격 (플렉스에서 0으로 계산)" },
+        { "value": "<length>", "description": "고정 길이값 (예: 8px, 1em, 1rem)" },
+        { "value": "<percentage>", "description": "컨테이너 크기의 백분율 (예: 5%)" },
+        { "value": "<row-gap> <column-gap>", "description": "행과 열 간격을 각각 지정 (예: 16px 8px)" }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["플렉스", "간격", "갭", "거터", "여백", "스페이싱"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">1</div>\n  <div class=\"item item-2\">2</div>\n  <div class=\"item item-3\">3</div>\n  <div class=\"item item-4\">4</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 16px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  width: 280px;\n}\n.item {\n  padding: 16px 24px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 18px;\n  color: white;\n  flex: 1 1 100px;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }\n.item-4 { background: #f59e0b; }",
+        "editableProperties": ["gap"]
+      },
+      "relatedProperties": ["row-gap", "column-gap"],
+      "tips": "gap은 아이템 사이에만 간격을 넣으며 컨테이너 가장자리에는 여백을 추가하지 않습니다. 마진과 달리 collapse가 발생하지 않습니다."
+    },
+    {
+      "id": "row-gap",
+      "name": "row-gap",
+      "description": "플렉스 아이템 행 사이의 간격을 설정합니다",
+      "syntax": "row-gap: normal | <length> | <percentage>",
+      "values": [
+        { "value": "normal", "description": "기본 간격 (플렉스에서 0으로 계산)" },
+        { "value": "<length>", "description": "고정 길이값 (예: 16px, 1rem)" },
+        { "value": "<percentage>", "description": "컨테이너 크기의 백분율" }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["플렉스", "행간격", "세로간격", "로우갭"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">1</div>\n  <div class=\"item item-2\">2</div>\n  <div class=\"item item-3\">3</div>\n  <div class=\"item item-4\">4</div>\n  <div class=\"item item-5\">5</div>\n  <div class=\"item item-6\">6</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  flex-wrap: wrap;\n  row-gap: 16px;\n  column-gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  width: 260px;\n}\n.item {\n  padding: 12px 20px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 16px;\n  color: white;\n  min-width: 60px;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }\n.item-4 { background: #f59e0b; }\n.item-5 { background: #10b981; }\n.item-6 { background: #6366f1; }",
+        "editableProperties": ["row-gap"]
+      },
+      "relatedProperties": ["column-gap", "gap"],
+      "tips": "row-gap은 flex-wrap: wrap일 때 줄 사이의 간격에 적용됩니다. nowrap이면 줄이 하나이므로 효과가 없습니다."
+    },
+    {
+      "id": "column-gap",
+      "name": "column-gap",
+      "description": "플렉스 아이템 열 사이의 간격을 설정합니다",
+      "syntax": "column-gap: normal | <length> | <percentage>",
+      "values": [
+        { "value": "normal", "description": "기본 간격 (플렉스에서 0으로 계산)" },
+        { "value": "<length>", "description": "고정 길이값 (예: 16px, 1rem)" },
+        { "value": "<percentage>", "description": "컨테이너 크기의 백분율" }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": true,
+      "keywords": ["플렉스", "열간격", "가로간격", "컬럼갭"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">1</div>\n  <div class=\"item item-2\">2</div>\n  <div class=\"item item-3\">3</div>\n  <div class=\"item item-4\">4</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  column-gap: 24px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n}\n.item {\n  padding: 16px 24px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 18px;\n  color: white;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }\n.item-4 { background: #f59e0b; }",
+        "editableProperties": ["column-gap"]
+      },
+      "relatedProperties": ["row-gap", "gap"],
+      "tips": "column-gap은 주축 방향(기본: row)에서의 아이템 간 간격을 제어합니다. flex-direction: column에서는 행 방향 간격이 됩니다."
+    },
+    {
+      "id": "place-content",
+      "name": "place-content",
+      "description": "align-content와 justify-content의 단축 속성입니다",
+      "syntax": "place-content: <align-content> <justify-content>?",
+      "values": [
+        { "value": "normal", "description": "기본 배치 (기본값)" },
+        { "value": "center", "description": "양 축 모두 가운데 정렬" },
+        { "value": "start", "description": "양 축 모두 시작 정렬" },
+        { "value": "end", "description": "양 축 모두 끝 정렬" },
+        { "value": "stretch", "description": "양 축 모두 늘려서 채움" },
+        { "value": "space-between", "description": "양 축 모두 균등 분배" },
+        { "value": "space-around", "description": "양 축 모두 양쪽 여백 균등" },
+        { "value": "space-evenly", "description": "양 축 모두 동일 간격" },
+        { "value": "<align> <justify>", "description": "교차축과 주축 정렬을 각각 지정" }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["플렉스", "정렬", "단축", "배치", "가운데", "센터링"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">1</div>\n  <div class=\"item item-2\">2</div>\n  <div class=\"item item-3\">3</div>\n  <div class=\"item item-4\">4</div>\n  <div class=\"item item-5\">5</div>\n  <div class=\"item item-6\">6</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  flex-wrap: wrap;\n  place-content: center;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  height: 200px;\n  width: 300px;\n}\n.item {\n  padding: 12px 20px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 16px;\n  color: white;\n  min-width: 60px;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }\n.item-4 { background: #f59e0b; }\n.item-5 { background: #10b981; }\n.item-6 { background: #6366f1; }",
+        "editableProperties": ["place-content"]
+      },
+      "relatedProperties": ["align-content", "justify-content"],
+      "tips": "값을 하나만 지정하면 양쪽에 동일하게 적용됩니다. place-content: center 하나로 완벽한 센터링이 가능합니다 (wrap일 때)."
+    },
+    {
+      "id": "place-items",
+      "name": "place-items",
+      "description": "align-items와 justify-items의 단축 속성입니다",
+      "syntax": "place-items: <align-items> <justify-items>?",
+      "values": [
+        { "value": "normal", "description": "기본 동작 (기본값)" },
+        { "value": "stretch", "description": "양 축 모두 늘림" },
+        { "value": "center", "description": "양 축 모두 가운데" },
+        { "value": "start", "description": "양 축 모두 시작" },
+        { "value": "end", "description": "양 축 모두 끝" },
+        { "value": "flex-start", "description": "양 축 모두 플렉스 시작" },
+        { "value": "flex-end", "description": "양 축 모두 플렉스 끝" },
+        { "value": "baseline", "description": "기준선 정렬" },
+        { "value": "<align> <justify>", "description": "교차축과 인라인축 정렬을 각각 지정" }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["플렉스", "아이템정렬", "단축", "배치"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">1</div>\n  <div class=\"item item-2\">2</div>\n  <div class=\"item item-3\">3</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  place-items: center;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  min-height: 150px;\n}\n.item {\n  padding: 16px 24px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 18px;\n  color: white;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; }\n.item-3 { background: #ec4899; }",
+        "editableProperties": ["place-items"]
+      },
+      "relatedProperties": ["align-items", "justify-items", "place-self"],
+      "tips": "플렉스박스에서는 justify-items가 무시되므로 두 번째 값은 효과가 없을 수 있습니다. 그리드에서 더 유용합니다."
+    },
+    {
+      "id": "place-self",
+      "name": "place-self",
+      "description": "align-self와 justify-self의 단축 속성입니다",
+      "syntax": "place-self: <align-self> <justify-self>?",
+      "values": [
+        { "value": "auto", "description": "부모의 place-items 값을 상속 (기본값)" },
+        { "value": "normal", "description": "레이아웃 모드에 따른 기본 동작" },
+        { "value": "center", "description": "양 축 모두 가운데 정렬" },
+        { "value": "start", "description": "양 축 모두 시작 정렬" },
+        { "value": "end", "description": "양 축 모두 끝 정렬" },
+        { "value": "self-start", "description": "자신의 시작 쪽 정렬" },
+        { "value": "self-end", "description": "자신의 끝 쪽 정렬" },
+        { "value": "flex-start", "description": "플렉스 시작 정렬" },
+        { "value": "flex-end", "description": "플렉스 끝 정렬" },
+        { "value": "stretch", "description": "늘려서 채움" },
+        { "value": "<align> <justify>", "description": "교차축과 인라인축을 각각 지정" }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": ["플렉스", "개별정렬", "자기배치", "단축"],
+      "component": {
+        "html": "<div class=\"flex-container\">\n  <div class=\"item item-1\">A</div>\n  <div class=\"item item-2\">B (place-self)</div>\n  <div class=\"item item-3\">C</div>\n</div>",
+        "css": ".flex-container {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 8px;\n  min-height: 150px;\n}\n.item {\n  padding: 16px;\n  border-radius: 6px;\n  font-weight: bold;\n  font-size: 14px;\n  color: white;\n  text-align: center;\n}\n.item-1 { background: #3b82f6; }\n.item-2 { background: #8b5cf6; place-self: center; }\n.item-3 { background: #ec4899; }",
+        "editableProperties": ["place-self"]
+      },
+      "relatedProperties": ["align-self", "justify-self", "place-items"],
+      "tips": "플렉스박스에서는 justify-self가 무시되므로 place-self는 실질적으로 align-self만 제어합니다. 그리드에서 양축 모두 제어 가능합니다."
+    }
+  ]
+}

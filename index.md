@@ -9,6 +9,7 @@
 | [issue](issue/) | 실전 이슈에서 뽑은 CS 패턴 카드 — 질문/서머리/정답·방안 비교 (하네스 issue-archive 대상) | 카드 168 — cross-cutting·java·kotlin·python·rust·shell·typescript | [issue/README.md](issue/README.md) |
 | [opensource](opensource/) | 오픈소스 기여·코드 읽기 아카이브 — PR별 표준 5종 + concepts + 아키텍처 지도 | spring-framework · spring-security · elasticsearch · nextjs · react · mysql · postgres · keycloak · nginx · redis | [opensource/index.md](opensource/index.md) |
 | [practice](practice/) | 훈련 — 문제를 풀고 남기는 기록 | programmers (챕터별) | [practice/index.md](practice/index.md) |
+| [playground](playground/) | 옛 학습 사이트(Code Playground)에서 들여온 훈련 초안 — 질문/서머리/정답 + metadata (모델 집필·사람 검수 전) | 243 주제 — css 89 · python 76 · rust 30 · cse 22 · java 20 · javascript 4 · animation 2 | [playground/README.md](playground/README.md) |
 | [project](project/) | 만든 것의 기록 — 이슈 단위 해설 | db-engine · study-note-deploy-system · jun-bank | [project/index.md](project/index.md) |
 | [lab](lab/) | 실험 프로젝트 — 가설과 측정 | 9건 (backend-labs 17랩 스캐폴드 · cache-lab · redis-atomicity-lab 등) | [lab/index.md](lab/index.md) |
 | [portfolio](portfolio/) | 대외용 산문 정리 — project·lab에서 추림 | markview · k-brand-guard | [portfolio/index.md](portfolio/index.md) |

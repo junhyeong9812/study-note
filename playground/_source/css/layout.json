@@ -1,0 +1,2175 @@
+{
+  "category": "layout",
+  "categoryName": "레이아웃",
+  "description": "요소의 배치 방식과 문서 흐름을 제어하는 속성들",
+  "properties": [
+    {
+      "id": "display",
+      "name": "display",
+      "description": "요소의 표시 유형과 자식 요소의 레이아웃 방식을 설정합니다",
+      "syntax": "display: block | inline | inline-block | flex | grid | none | contents | table | inline-flex | inline-grid | flow-root | list-item | ...",
+      "values": [
+        {
+          "value": "block",
+          "description": "블록 레벨 박스를 생성하며, 전후에 줄바꿈이 발생합니다"
+        },
+        {
+          "value": "inline",
+          "description": "인라인 박스를 생성하며, 주변 콘텐츠와 같은 줄에 배치됩니다"
+        },
+        {
+          "value": "inline-block",
+          "description": "인라인 레벨이지만 블록 서식 컨텍스트를 생성합니다. width/height 설정이 가능합니다"
+        },
+        {
+          "value": "flex",
+          "description": "블록 레벨 플렉스 컨테이너를 생성합니다"
+        },
+        {
+          "value": "inline-flex",
+          "description": "인라인 레벨 플렉스 컨테이너를 생성합니다"
+        },
+        {
+          "value": "grid",
+          "description": "블록 레벨 그리드 컨테이너를 생성합니다"
+        },
+        {
+          "value": "inline-grid",
+          "description": "인라인 레벨 그리드 컨테이너를 생성합니다"
+        },
+        {
+          "value": "none",
+          "description": "요소를 레이아웃에서 완전히 제거합니다. 공간도 차지하지 않습니다"
+        },
+        {
+          "value": "contents",
+          "description": "요소 자체의 박스를 생성하지 않고, 자식 요소가 부모의 자식처럼 동작합니다"
+        },
+        {
+          "value": "table",
+          "description": "HTML <table>처럼 동작하는 블록 레벨 테이블 박스를 생성합니다"
+        },
+        {
+          "value": "flow-root",
+          "description": "새로운 블록 서식 컨텍스트(BFC)를 생성하는 블록 박스입니다"
+        },
+        {
+          "value": "list-item",
+          "description": "콘텐츠용 블록 박스와 목록 마커용 인라인 박스를 생성합니다"
+        }
+      ],
+      "defaultValue": "inline (요소에 따라 다름)",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "디스플레이",
+        "표시",
+        "보이기",
+        "숨기기",
+        "블록",
+        "인라인",
+        "플렉스",
+        "그리드",
+        "테이블",
+        "레이아웃 방식"
+      ],
+      "component": {
+        "html": "<div class=\"container\">\n  <span class=\"item\">Item 1</span>\n  <span class=\"item\">Item 2</span>\n  <span class=\"item\">Item 3</span>\n</div>",
+        "css": ".container {\n  background: #f1f5f9;\n  padding: 8px;\n}\n.item {\n  display: inline-block;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  margin: 4px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "display"
+        ]
+      },
+      "relatedProperties": [
+        "visibility",
+        "opacity",
+        "content-visibility"
+      ],
+      "tips": "display: none은 접근성 트리에서도 요소를 제거합니다. 시각적으로만 숨기려면 visibility: hidden을 사용하세요. flow-root는 float 해제(clearfix) 대신 사용할 수 있는 현대적 방법입니다."
+    },
+    {
+      "id": "position",
+      "name": "position",
+      "description": "요소의 배치 방법을 설정합니다",
+      "syntax": "position: static | relative | absolute | fixed | sticky",
+      "values": [
+        {
+          "value": "static",
+          "description": "기본값. 문서 흐름에 따라 배치됩니다. top, right, bottom, left, z-index가 적용되지 않습니다"
+        },
+        {
+          "value": "relative",
+          "description": "문서 흐름에 따라 배치된 후, 자신의 원래 위치를 기준으로 오프셋됩니다"
+        },
+        {
+          "value": "absolute",
+          "description": "문서 흐름에서 제거되며, 가장 가까운 positioned 조상을 기준으로 배치됩니다"
+        },
+        {
+          "value": "fixed",
+          "description": "문서 흐름에서 제거되며, 뷰포트를 기준으로 배치됩니다"
+        },
+        {
+          "value": "sticky",
+          "description": "문서 흐름에 따라 배치되다가, 스크롤 시 지정된 임계값에서 고정됩니다"
+        }
+      ],
+      "defaultValue": "static",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "포지션",
+        "위치",
+        "배치",
+        "절대",
+        "상대",
+        "고정",
+        "스티키",
+        "정적"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">Positioned Box</div>\n  <div class=\"sibling\">Sibling</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  padding: 40px 16px 16px;\n  height: 120px;\n}\n.box {\n  position: absolute;\n  top: 10px;\n  left: 10px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n}\n.sibling {\n  background: #e2e8f0;\n  padding: 8px 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "position",
+          "top",
+          "left"
+        ]
+      },
+      "relatedProperties": [
+        "top",
+        "right",
+        "bottom",
+        "left",
+        "z-index",
+        "inset"
+      ],
+      "tips": "sticky는 반드시 top, bottom, left, right 중 하나 이상의 값을 설정해야 동작합니다. absolute 요소의 기준점은 가장 가까운 position: static이 아닌 조상입니다."
+    },
+    {
+      "id": "top",
+      "name": "top",
+      "description": "위치가 지정된 요소의 위쪽 오프셋을 설정합니다",
+      "syntax": "top: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 높이의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "위",
+        "상단",
+        "위쪽",
+        "오프셋",
+        "탑"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">top: 20px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 120px;\n}\n.box {\n  position: absolute;\n  top: 20px;\n  left: 10px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "top"
+        ]
+      },
+      "relatedProperties": [
+        "bottom",
+        "left",
+        "right",
+        "inset",
+        "position"
+      ],
+      "tips": "position: static인 요소에는 효과가 없습니다. top과 bottom이 동시에 설정되면 top이 우선합니다."
+    },
+    {
+      "id": "right",
+      "name": "right",
+      "description": "위치가 지정된 요소의 오른쪽 오프셋을 설정합니다",
+      "syntax": "right: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 너비의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "오른쪽",
+        "우측",
+        "오프셋",
+        "라이트"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">right: 20px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 80px;\n}\n.box {\n  position: absolute;\n  top: 10px;\n  right: 20px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "right"
+        ]
+      },
+      "relatedProperties": [
+        "left",
+        "top",
+        "bottom",
+        "inset",
+        "position"
+      ],
+      "tips": "left와 right가 동시에 설정되면 direction: ltr에서는 left가, direction: rtl에서는 right가 우선합니다."
+    },
+    {
+      "id": "bottom",
+      "name": "bottom",
+      "description": "위치가 지정된 요소의 아래쪽 오프셋을 설정합니다",
+      "syntax": "bottom: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 높이의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "아래",
+        "하단",
+        "아래쪽",
+        "오프셋",
+        "바텀"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">bottom: 10px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 80px;\n}\n.box {\n  position: absolute;\n  bottom: 10px;\n  left: 10px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "bottom"
+        ]
+      },
+      "relatedProperties": [
+        "top",
+        "left",
+        "right",
+        "inset",
+        "position"
+      ],
+      "tips": "top과 bottom이 동시에 설정되고 height가 auto이면, absolute/fixed 요소는 두 값 사이의 공간을 채웁니다."
+    },
+    {
+      "id": "left",
+      "name": "left",
+      "description": "위치가 지정된 요소의 왼쪽 오프셋을 설정합니다",
+      "syntax": "left: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 너비의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "왼쪽",
+        "좌측",
+        "오프셋",
+        "레프트"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">left: 30px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 80px;\n}\n.box {\n  position: absolute;\n  top: 10px;\n  left: 30px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "left"
+        ]
+      },
+      "relatedProperties": [
+        "right",
+        "top",
+        "bottom",
+        "inset",
+        "position"
+      ],
+      "tips": "left와 right를 모두 지정하고 width를 auto로 두면, absolute/fixed 요소가 좌우로 늘어납니다."
+    },
+    {
+      "id": "inset",
+      "name": "inset",
+      "description": "top, right, bottom, left를 한 번에 설정하는 단축 속성입니다",
+      "syntax": "inset: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 크기의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "인셋",
+        "안쪽 여백",
+        "오프셋",
+        "단축",
+        "위치 단축"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">inset: 10px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 100px;\n}\n.box {\n  position: absolute;\n  inset: 10px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}",
+        "editableProperties": [
+          "inset"
+        ]
+      },
+      "relatedProperties": [
+        "top",
+        "right",
+        "bottom",
+        "left",
+        "inset-block",
+        "inset-inline"
+      ],
+      "tips": "inset: 0은 요소를 부모 전체 크기로 늘리는 편리한 패턴입니다. margin과 같은 방식으로 1~4개의 값을 지정할 수 있습니다."
+    },
+    {
+      "id": "inset-inline",
+      "name": "inset-inline",
+      "description": "인라인 방향(수평 쓰기 모드에서 left/right)의 논리적 오프셋을 설정하는 단축 속성입니다",
+      "syntax": "inset-inline: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 논리적 너비의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "인셋 인라인",
+        "논리적",
+        "인라인 방향",
+        "좌우 오프셋"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">inset-inline: 20px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 80px;\n}\n.box {\n  position: absolute;\n  top: 10px;\n  inset-inline: 20px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n  text-align: center;\n}",
+        "editableProperties": [
+          "inset-inline"
+        ]
+      },
+      "relatedProperties": [
+        "inset-inline-start",
+        "inset-inline-end",
+        "inset",
+        "inset-block"
+      ],
+      "tips": "논리적 속성으로, writing-mode와 direction에 따라 실제 적용되는 물리적 방향이 달라집니다. 다국어 지원에 유용합니다."
+    },
+    {
+      "id": "inset-block",
+      "name": "inset-block",
+      "description": "블록 방향(수평 쓰기 모드에서 top/bottom)의 논리적 오프셋을 설정하는 단축 속성입니다",
+      "syntax": "inset-block: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 논리적 높이의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "인셋 블록",
+        "논리적",
+        "블록 방향",
+        "상하 오프셋"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">inset-block: 10px 20px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 100px;\n}\n.box {\n  position: absolute;\n  inset-block: 10px 20px;\n  left: 10px;\n  right: 10px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n  text-align: center;\n}",
+        "editableProperties": [
+          "inset-block"
+        ]
+      },
+      "relatedProperties": [
+        "inset-block-start",
+        "inset-block-end",
+        "inset",
+        "inset-inline"
+      ],
+      "tips": "수평 쓰기 모드(horizontal-tb)에서는 top/bottom에 대응하고, 세로 쓰기 모드에서는 left/right에 대응합니다."
+    },
+    {
+      "id": "inset-inline-start",
+      "name": "inset-inline-start",
+      "description": "인라인 시작 방향의 논리적 오프셋을 설정합니다",
+      "syntax": "inset-inline-start: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 논리적 너비의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "인셋 인라인 시작",
+        "논리적",
+        "시작",
+        "왼쪽"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">inset-inline-start: 30px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 80px;\n}\n.box {\n  position: absolute;\n  top: 10px;\n  inset-inline-start: 30px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "inset-inline-start"
+        ]
+      },
+      "relatedProperties": [
+        "inset-inline-end",
+        "inset-inline",
+        "left",
+        "right"
+      ],
+      "tips": "LTR에서는 left, RTL에서는 right에 대응합니다. 다국어 레이아웃에서 left/right 대신 사용하면 좋습니다."
+    },
+    {
+      "id": "inset-inline-end",
+      "name": "inset-inline-end",
+      "description": "인라인 끝 방향의 논리적 오프셋을 설정합니다",
+      "syntax": "inset-inline-end: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 논리적 너비의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "인셋 인라인 끝",
+        "논리적",
+        "끝",
+        "오른쪽"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">inset-inline-end: 20px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 80px;\n}\n.box {\n  position: absolute;\n  top: 10px;\n  inset-inline-end: 20px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "inset-inline-end"
+        ]
+      },
+      "relatedProperties": [
+        "inset-inline-start",
+        "inset-inline",
+        "left",
+        "right"
+      ],
+      "tips": "LTR에서는 right, RTL에서는 left에 대응합니다."
+    },
+    {
+      "id": "inset-block-start",
+      "name": "inset-block-start",
+      "description": "블록 시작 방향의 논리적 오프셋을 설정합니다",
+      "syntax": "inset-block-start: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 논리적 높이의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "인셋 블록 시작",
+        "논리적",
+        "시작",
+        "위"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">inset-block-start: 15px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 80px;\n}\n.box {\n  position: absolute;\n  inset-block-start: 15px;\n  left: 10px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "inset-block-start"
+        ]
+      },
+      "relatedProperties": [
+        "inset-block-end",
+        "inset-block",
+        "top",
+        "bottom"
+      ],
+      "tips": "수평 쓰기 모드에서는 top에 대응합니다."
+    },
+    {
+      "id": "inset-block-end",
+      "name": "inset-block-end",
+      "description": "블록 끝 방향의 논리적 오프셋을 설정합니다",
+      "syntax": "inset-block-end: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 자동으로 계산합니다"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이값 (px, em, rem 등)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 논리적 높이의 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "인셋 블록 끝",
+        "논리적",
+        "끝",
+        "아래"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box\">inset-block-end: 15px</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 80px;\n}\n.box {\n  position: absolute;\n  inset-block-end: 15px;\n  left: 10px;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "inset-block-end"
+        ]
+      },
+      "relatedProperties": [
+        "inset-block-start",
+        "inset-block",
+        "top",
+        "bottom"
+      ],
+      "tips": "수평 쓰기 모드에서는 bottom에 대응합니다."
+    },
+    {
+      "id": "float",
+      "name": "float",
+      "description": "요소를 컨테이너의 왼쪽 또는 오른쪽에 배치하여 텍스트와 인라인 요소가 주위를 감싸도록 합니다",
+      "syntax": "float: none | left | right | inline-start | inline-end",
+      "values": [
+        {
+          "value": "none",
+          "description": "기본값. 요소가 떠오르지 않습니다"
+        },
+        {
+          "value": "left",
+          "description": "요소가 컨테이너의 왼쪽에 배치됩니다"
+        },
+        {
+          "value": "right",
+          "description": "요소가 컨테이너의 오른쪽에 배치됩니다"
+        },
+        {
+          "value": "inline-start",
+          "description": "요소가 인라인 시작 쪽에 배치됩니다 (LTR에서 왼쪽)"
+        },
+        {
+          "value": "inline-end",
+          "description": "요소가 인라인 끝 쪽에 배치됩니다 (LTR에서 오른쪽)"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "플로트",
+        "떠오르기",
+        "왼쪽 정렬",
+        "오른쪽 정렬",
+        "텍스트 감싸기",
+        "둘러싸기"
+      ],
+      "component": {
+        "html": "<div class=\"container\">\n  <div class=\"floated\">Float</div>\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>\n</div>",
+        "css": ".container {\n  background: #f1f5f9;\n  padding: 8px;\n  overflow: auto;\n}\n.floated {\n  float: left;\n  background: #3b82f6;\n  color: white;\n  padding: 16px;\n  margin: 0 8px 8px 0;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "float"
+        ]
+      },
+      "relatedProperties": [
+        "clear",
+        "display",
+        "overflow"
+      ],
+      "tips": "float를 사용하면 요소의 computed display 값이 변경됩니다 (inline -> block). 부모 요소가 float된 자식을 포함하지 못하는 문제는 overflow: auto 또는 display: flow-root로 해결할 수 있습니다."
+    },
+    {
+      "id": "clear",
+      "name": "clear",
+      "description": "요소를 앞선 float 요소 아래로 이동시킵니다",
+      "syntax": "clear: none | left | right | both | inline-start | inline-end",
+      "values": [
+        {
+          "value": "none",
+          "description": "기본값. 요소가 float 요소 아래로 이동하지 않습니다"
+        },
+        {
+          "value": "left",
+          "description": "왼쪽 float 요소 아래로 이동합니다"
+        },
+        {
+          "value": "right",
+          "description": "오른쪽 float 요소 아래로 이동합니다"
+        },
+        {
+          "value": "both",
+          "description": "왼쪽과 오른쪽 float 요소 모두 아래로 이동합니다"
+        },
+        {
+          "value": "inline-start",
+          "description": "인라인 시작 쪽 float 아래로 이동합니다"
+        },
+        {
+          "value": "inline-end",
+          "description": "인라인 끝 쪽 float 아래로 이동합니다"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "클리어",
+        "해제",
+        "플로트 해제",
+        "아래로",
+        "줄바꿈"
+      ],
+      "component": {
+        "html": "<div class=\"container\">\n  <div class=\"floated\">Float Left</div>\n  <div class=\"cleared\">Cleared Element</div>\n</div>",
+        "css": ".container {\n  background: #f1f5f9;\n  padding: 8px;\n  overflow: auto;\n}\n.floated {\n  float: left;\n  background: #3b82f6;\n  color: white;\n  padding: 16px;\n  margin-right: 8px;\n  border-radius: 4px;\n}\n.cleared {\n  clear: left;\n  background: #10b981;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "clear"
+        ]
+      },
+      "relatedProperties": [
+        "float"
+      ],
+      "tips": "clear는 같은 블록 서식 컨텍스트(BFC) 내의 float에만 영향을 미칩니다. 현대 레이아웃에서는 flexbox나 grid가 float/clear를 대체합니다."
+    },
+    {
+      "id": "z-index",
+      "name": "z-index",
+      "description": "위치가 지정된 요소의 쌓임 순서를 설정합니다",
+      "syntax": "z-index: auto | <integer>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 새로운 쌓임 맥락을 생성하지 않으며, 현재 쌓임 맥락에서의 레벨은 0입니다"
+        },
+        {
+          "value": "<integer>",
+          "description": "쌓임 레벨을 설정합니다. 음수도 가능합니다. 새로운 쌓임 맥락을 생성합니다"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "지인덱스",
+        "쌓임 순서",
+        "겹침",
+        "레이어",
+        "앞으로",
+        "뒤로",
+        "깊이"
+      ],
+      "component": {
+        "html": "<div class=\"parent\">\n  <div class=\"box box-a\">A (z-index: 2)</div>\n  <div class=\"box box-b\">B (z-index: 1)</div>\n  <div class=\"box box-c\">C (z-index: 3)</div>\n</div>",
+        "css": ".parent {\n  position: relative;\n  background: #f1f5f9;\n  height: 120px;\n}\n.box {\n  position: absolute;\n  padding: 8px 16px;\n  color: white;\n  border-radius: 4px;\n  border: 2px solid rgba(0,0,0,0.2);\n}\n.box-a {\n  z-index: 2;\n  top: 10px;\n  left: 10px;\n  background: #3b82f6;\n}\n.box-b {\n  z-index: 1;\n  top: 30px;\n  left: 40px;\n  background: #ef4444;\n}\n.box-c {\n  z-index: 3;\n  top: 50px;\n  left: 70px;\n  background: #10b981;\n}",
+        "editableProperties": [
+          "z-index"
+        ]
+      },
+      "relatedProperties": [
+        "position",
+        "isolation"
+      ],
+      "tips": "z-index는 쌓임 맥락(stacking context) 내에서만 비교됩니다. 부모의 z-index가 낮으면 자식의 z-index가 아무리 높아도 다른 쌓임 맥락 위로 올라갈 수 없습니다."
+    },
+    {
+      "id": "overflow",
+      "name": "overflow",
+      "description": "요소의 콘텐츠가 박스를 넘칠 때의 처리 방식을 설정하는 단축 속성입니다",
+      "syntax": "overflow: visible | hidden | clip | scroll | auto",
+      "values": [
+        {
+          "value": "visible",
+          "description": "기본값. 넘치는 콘텐츠가 잘리지 않고 요소 박스 밖에 표시됩니다"
+        },
+        {
+          "value": "hidden",
+          "description": "넘치는 콘텐츠가 잘립니다. 스크롤바가 없지만 프로그래밍으로 스크롤 가능합니다"
+        },
+        {
+          "value": "clip",
+          "description": "넘치는 콘텐츠가 잘립니다. 프로그래밍으로도 스크롤할 수 없습니다"
+        },
+        {
+          "value": "scroll",
+          "description": "넘치는 콘텐츠가 잘리고 항상 스크롤바가 표시됩니다"
+        },
+        {
+          "value": "auto",
+          "description": "넘치는 콘텐츠가 있을 때만 스크롤바가 표시됩니다"
+        }
+      ],
+      "defaultValue": "visible",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "오버플로우",
+        "넘침",
+        "스크롤",
+        "숨기기",
+        "잘라내기",
+        "스크롤바"
+      ],
+      "component": {
+        "html": "<div class=\"box\">\n  <p>이 텍스트는 매우 길어서 박스를 넘칩니다. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>\n</div>",
+        "css": ".box {\n  overflow: auto;\n  width: 200px;\n  height: 80px;\n  background: #f1f5f9;\n  padding: 8px;\n  border: 2px solid #3b82f6;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "overflow"
+        ]
+      },
+      "relatedProperties": [
+        "overflow-x",
+        "overflow-y",
+        "text-overflow",
+        "overflow-clip-margin"
+      ],
+      "tips": "overflow가 visible이나 clip이 아닌 값이면 새로운 블록 서식 컨텍스트(BFC)를 생성합니다. 두 개의 값을 지정하면 첫째가 overflow-x, 둘째가 overflow-y입니다."
+    },
+    {
+      "id": "overflow-x",
+      "name": "overflow-x",
+      "description": "수평 방향의 넘침 처리 방식을 설정합니다",
+      "syntax": "overflow-x: visible | hidden | clip | scroll | auto",
+      "values": [
+        {
+          "value": "visible",
+          "description": "기본값. 넘치는 콘텐츠가 잘리지 않습니다"
+        },
+        {
+          "value": "hidden",
+          "description": "수평으로 넘치는 콘텐츠가 잘립니다"
+        },
+        {
+          "value": "clip",
+          "description": "수평으로 넘치는 콘텐츠가 잘리며 스크롤 불가합니다"
+        },
+        {
+          "value": "scroll",
+          "description": "항상 수평 스크롤바가 표시됩니다"
+        },
+        {
+          "value": "auto",
+          "description": "넘칠 때만 수평 스크롤바가 표시됩니다"
+        }
+      ],
+      "defaultValue": "visible",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "오버플로우 X",
+        "수평 넘침",
+        "가로 스크롤"
+      ],
+      "component": {
+        "html": "<div class=\"box\">\n  <div class=\"content\">가로로 매우 긴 콘텐츠입니다. 이 내용은 박스의 너비를 초과합니다.</div>\n</div>",
+        "css": ".box {\n  overflow-x: auto;\n  overflow-y: hidden;\n  width: 200px;\n  background: #f1f5f9;\n  padding: 8px;\n  border: 2px solid #3b82f6;\n  border-radius: 4px;\n}\n.content {\n  white-space: nowrap;\n}",
+        "editableProperties": [
+          "overflow-x"
+        ]
+      },
+      "relatedProperties": [
+        "overflow",
+        "overflow-y"
+      ],
+      "tips": "overflow-x가 visible이고 overflow-y가 visible이 아니면, overflow-x는 auto로 계산됩니다."
+    },
+    {
+      "id": "overflow-y",
+      "name": "overflow-y",
+      "description": "수직 방향의 넘침 처리 방식을 설정합니다",
+      "syntax": "overflow-y: visible | hidden | clip | scroll | auto",
+      "values": [
+        {
+          "value": "visible",
+          "description": "기본값. 넘치는 콘텐츠가 잘리지 않습니다"
+        },
+        {
+          "value": "hidden",
+          "description": "수직으로 넘치는 콘텐츠가 잘립니다"
+        },
+        {
+          "value": "clip",
+          "description": "수직으로 넘치는 콘텐츠가 잘리며 스크롤 불가합니다"
+        },
+        {
+          "value": "scroll",
+          "description": "항상 수직 스크롤바가 표시됩니다"
+        },
+        {
+          "value": "auto",
+          "description": "넘칠 때만 수직 스크롤바가 표시됩니다"
+        }
+      ],
+      "defaultValue": "visible",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "오버플로우 Y",
+        "수직 넘침",
+        "세로 스크롤"
+      ],
+      "component": {
+        "html": "<div class=\"box\">\n  <p>세로로 긴 콘텐츠입니다. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>\n</div>",
+        "css": ".box {\n  overflow-y: auto;\n  width: 200px;\n  height: 60px;\n  background: #f1f5f9;\n  padding: 8px;\n  border: 2px solid #3b82f6;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "overflow-y"
+        ]
+      },
+      "relatedProperties": [
+        "overflow",
+        "overflow-x"
+      ],
+      "tips": "overflow-y가 visible이고 overflow-x가 visible이 아니면, overflow-y는 auto로 계산됩니다."
+    },
+    {
+      "id": "overflow-inline",
+      "name": "overflow-inline",
+      "description": "인라인 방향의 넘침 처리 방식을 설정합니다",
+      "syntax": "overflow-inline: visible | hidden | clip | scroll | auto",
+      "values": [
+        {
+          "value": "visible",
+          "description": "기본값. 넘치는 콘텐츠가 잘리지 않습니다"
+        },
+        {
+          "value": "hidden",
+          "description": "인라인 방향으로 넘치는 콘텐츠가 잘립니다"
+        },
+        {
+          "value": "clip",
+          "description": "인라인 방향으로 넘치는 콘텐츠가 잘리며 스크롤 불가합니다"
+        },
+        {
+          "value": "scroll",
+          "description": "인라인 방향에 항상 스크롤바가 표시됩니다"
+        },
+        {
+          "value": "auto",
+          "description": "인라인 방향으로 넘칠 때만 스크롤바가 표시됩니다"
+        }
+      ],
+      "defaultValue": "visible",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "오버플로우 인라인",
+        "논리적 넘침",
+        "인라인 방향 스크롤"
+      ],
+      "component": {
+        "html": "<div class=\"box\">\n  <div class=\"content\">인라인 방향으로 넘치는 매우 긴 콘텐츠입니다.</div>\n</div>",
+        "css": ".box {\n  overflow-inline: auto;\n  width: 200px;\n  background: #f1f5f9;\n  padding: 8px;\n  border: 2px solid #3b82f6;\n  border-radius: 4px;\n}\n.content {\n  white-space: nowrap;\n}",
+        "editableProperties": [
+          "overflow-inline"
+        ]
+      },
+      "relatedProperties": [
+        "overflow",
+        "overflow-block",
+        "overflow-x"
+      ],
+      "tips": "writing-mode에 따라 실제 적용 방향이 달라지는 논리적 속성입니다. 수평 쓰기 모드에서는 overflow-x에 대응합니다."
+    },
+    {
+      "id": "overflow-block",
+      "name": "overflow-block",
+      "description": "블록 방향의 넘침 처리 방식을 설정합니다",
+      "syntax": "overflow-block: visible | hidden | clip | scroll | auto",
+      "values": [
+        {
+          "value": "visible",
+          "description": "기본값. 넘치는 콘텐츠가 잘리지 않습니다"
+        },
+        {
+          "value": "hidden",
+          "description": "블록 방향으로 넘치는 콘텐츠가 잘립니다"
+        },
+        {
+          "value": "clip",
+          "description": "블록 방향으로 넘치는 콘텐츠가 잘리며 스크롤 불가합니다"
+        },
+        {
+          "value": "scroll",
+          "description": "블록 방향에 항상 스크롤바가 표시됩니다"
+        },
+        {
+          "value": "auto",
+          "description": "블록 방향으로 넘칠 때만 스크롤바가 표시됩니다"
+        }
+      ],
+      "defaultValue": "visible",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "오버플로우 블록",
+        "논리적 넘침",
+        "블록 방향 스크롤"
+      ],
+      "component": {
+        "html": "<div class=\"box\">\n  <p>블록 방향으로 넘치는 긴 콘텐츠입니다. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>\n</div>",
+        "css": ".box {\n  overflow-block: auto;\n  width: 200px;\n  height: 60px;\n  background: #f1f5f9;\n  padding: 8px;\n  border: 2px solid #3b82f6;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "overflow-block"
+        ]
+      },
+      "relatedProperties": [
+        "overflow",
+        "overflow-inline",
+        "overflow-y"
+      ],
+      "tips": "수평 쓰기 모드에서는 overflow-y에 대응합니다. 세로 쓰기 모드에서는 overflow-x에 대응합니다."
+    },
+    {
+      "id": "overflow-wrap",
+      "name": "overflow-wrap",
+      "description": "긴 단어가 넘칠 때 줄바꿈 여부를 설정합니다",
+      "syntax": "overflow-wrap: normal | break-word | anywhere",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본값. 일반적인 줄바꿈 지점(공백 등)에서만 줄바꿈됩니다"
+        },
+        {
+          "value": "break-word",
+          "description": "단어가 넘칠 경우 임의의 지점에서 줄바꿈합니다. min-content 계산에 영향 없음"
+        },
+        {
+          "value": "anywhere",
+          "description": "단어가 넘칠 경우 임의의 지점에서 줄바꿈합니다. min-content 계산에도 영향"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "오버플로우 랩",
+        "단어 줄바꿈",
+        "긴 단어",
+        "줄바꿈",
+        "워드랩"
+      ],
+      "component": {
+        "html": "<div class=\"box\">\n  <p>Thisisaverylongwordthatcannotbebrokennormally and some normal text.</p>\n</div>",
+        "css": ".box {\n  overflow-wrap: break-word;\n  width: 150px;\n  background: #f1f5f9;\n  padding: 8px;\n  border: 2px solid #3b82f6;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "overflow-wrap"
+        ]
+      },
+      "relatedProperties": [
+        "word-break",
+        "hyphens",
+        "text-overflow"
+      ],
+      "tips": "word-break와 달리 overflow-wrap는 단어 전체가 한 줄에 들어가지 않을 때만 줄바꿈합니다. anywhere는 break-word와 유사하지만 min-content 크기 계산에도 영향을 줍니다."
+    },
+    {
+      "id": "overflow-anchor",
+      "name": "overflow-anchor",
+      "description": "스크롤 앵커링 동작을 제어합니다",
+      "syntax": "overflow-anchor: auto | none",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 요소가 스크롤 위치 조정 시 잠재적 앵커가 됩니다"
+        },
+        {
+          "value": "none",
+          "description": "요소가 스크롤 앵커로 선택되지 않습니다"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "오버플로우 앵커",
+        "스크롤 앵커링",
+        "스크롤 고정",
+        "콘텐츠 이동 방지"
+      ],
+      "component": {
+        "html": "<div class=\"scroll-box\">\n  <div class=\"item\">Item 1</div>\n  <div class=\"item anchored\">Anchored Item</div>\n  <div class=\"item\">Item 3</div>\n</div>",
+        "css": ".scroll-box {\n  overflow-y: auto;\n  height: 100px;\n  background: #f1f5f9;\n  padding: 4px;\n}\n.item {\n  background: #e2e8f0;\n  padding: 8px;\n  margin: 4px;\n  border-radius: 4px;\n}\n.anchored {\n  overflow-anchor: none;\n  background: #3b82f6;\n  color: white;\n}",
+        "editableProperties": [
+          "overflow-anchor"
+        ]
+      },
+      "relatedProperties": [
+        "overflow",
+        "overflow-y"
+      ],
+      "tips": "스크롤 앵커링은 뷰포트 위에 콘텐츠가 추가/제거될 때 스크롤 위치를 자동 조정하는 기능입니다. 문제가 발생할 때만 none으로 비활성화하세요."
+    },
+    {
+      "id": "text-overflow",
+      "name": "text-overflow",
+      "description": "넘치는 텍스트를 어떻게 표시할지 설정합니다",
+      "syntax": "text-overflow: clip | ellipsis | <string>",
+      "values": [
+        {
+          "value": "clip",
+          "description": "기본값. 넘치는 텍스트를 잘라냅니다"
+        },
+        {
+          "value": "ellipsis",
+          "description": "넘치는 텍스트를 말줄임표(...)로 표시합니다"
+        },
+        {
+          "value": "<string>",
+          "description": "사용자 정의 문자열로 넘치는 텍스트를 표시합니다"
+        }
+      ],
+      "defaultValue": "clip",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "텍스트 오버플로우",
+        "말줄임",
+        "말줄임표",
+        "텍스트 잘라내기",
+        "생략"
+      ],
+      "component": {
+        "html": "<div class=\"box\">\n  <p>이것은 매우 긴 텍스트로 박스의 너비를 초과합니다</p>\n</div>",
+        "css": ".box {\n  width: 200px;\n  background: #f1f5f9;\n  padding: 8px;\n  border: 2px solid #3b82f6;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}",
+        "editableProperties": [
+          "text-overflow"
+        ]
+      },
+      "relatedProperties": [
+        "overflow",
+        "white-space",
+        "overflow-wrap"
+      ],
+      "tips": "text-overflow가 동작하려면 반드시 overflow: hidden과 white-space: nowrap이 함께 설정되어야 합니다."
+    },
+    {
+      "id": "overflow-clip-margin",
+      "name": "overflow-clip-margin",
+      "description": "overflow: clip이 적용된 요소의 클리핑 경계를 확장합니다",
+      "syntax": "overflow-clip-margin: <length> | <visual-box> <length>",
+      "values": [
+        {
+          "value": "<length>",
+          "description": "클리핑 경계를 지정된 길이만큼 바깥으로 확장합니다. 음수 불가"
+        },
+        {
+          "value": "content-box",
+          "description": "콘텐츠 영역을 기준으로 클리핑합니다"
+        },
+        {
+          "value": "padding-box",
+          "description": "패딩 영역을 기준으로 클리핑합니다 (기본값)"
+        },
+        {
+          "value": "border-box",
+          "description": "테두리 영역을 기준으로 클리핑합니다"
+        }
+      ],
+      "defaultValue": "0px",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "오버플로우 클립 마진",
+        "클리핑 여백",
+        "잘라내기 경계"
+      ],
+      "component": {
+        "html": "<div class=\"box\">\n  <div class=\"content\">Overflow content here that extends beyond the box</div>\n</div>",
+        "css": ".box {\n  overflow: clip;\n  overflow-clip-margin: 20px;\n  width: 200px;\n  height: 60px;\n  background: #f1f5f9;\n  padding: 8px;\n  border: 2px solid #3b82f6;\n  border-radius: 4px;\n}\n.content {\n  white-space: nowrap;\n}",
+        "editableProperties": [
+          "overflow-clip-margin"
+        ]
+      },
+      "relatedProperties": [
+        "overflow"
+      ],
+      "tips": "overflow: clip이 설정된 요소에서만 동작합니다. 그림자나 장식이 약간 넘치도록 허용하면서도 스크롤 컨테이너를 생성하지 않을 때 유용합니다."
+    },
+    {
+      "id": "visibility",
+      "name": "visibility",
+      "description": "요소의 표시 여부를 설정합니다. 레이아웃 공간은 유지됩니다",
+      "syntax": "visibility: visible | hidden | collapse",
+      "values": [
+        {
+          "value": "visible",
+          "description": "기본값. 요소가 보입니다"
+        },
+        {
+          "value": "hidden",
+          "description": "요소가 보이지 않지만 레이아웃 공간은 차지합니다. 자식에서 visible로 재정의 가능"
+        },
+        {
+          "value": "collapse",
+          "description": "테이블 행/열에서는 공간을 제거하고, flex 항목에서도 공간을 제거합니다. 그 외에는 hidden과 동일"
+        }
+      ],
+      "defaultValue": "visible",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "비저빌리티",
+        "가시성",
+        "보이기",
+        "숨기기",
+        "표시",
+        "감추기"
+      ],
+      "component": {
+        "html": "<div class=\"container\">\n  <div class=\"box\">Visible</div>\n  <div class=\"box hidden\">Hidden</div>\n  <div class=\"box\">Visible</div>\n</div>",
+        "css": ".container {\n  display: flex;\n  gap: 8px;\n  background: #f1f5f9;\n  padding: 8px;\n}\n.box {\n  background: #3b82f6;\n  color: white;\n  padding: 16px;\n  border-radius: 4px;\n}\n.hidden {\n  visibility: hidden;\n}",
+        "editableProperties": [
+          "visibility"
+        ]
+      },
+      "relatedProperties": [
+        "display",
+        "opacity",
+        "content-visibility"
+      ],
+      "tips": "visibility: hidden은 display: none과 달리 요소의 공간을 유지합니다. 하지만 접근성 트리에서는 제거되므로 스크린 리더가 읽지 못합니다."
+    },
+    {
+      "id": "content-visibility",
+      "name": "content-visibility",
+      "description": "요소의 콘텐츠 렌더링 여부를 제어하여 성능을 최적화합니다",
+      "syntax": "content-visibility: visible | hidden | auto",
+      "values": [
+        {
+          "value": "visible",
+          "description": "기본값. 콘텐츠가 정상적으로 렌더링됩니다"
+        },
+        {
+          "value": "hidden",
+          "description": "콘텐츠 렌더링을 건너뜁니다. 검색(find)이나 탭 탐색에서도 접근 불가"
+        },
+        {
+          "value": "auto",
+          "description": "화면에 보이지 않는 콘텐츠의 렌더링을 건너뛰되, 검색이나 탭 탐색은 가능합니다"
+        }
+      ],
+      "defaultValue": "visible",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "콘텐츠 가시성",
+        "렌더링 최적화",
+        "성능",
+        "지연 렌더링",
+        "가상 스크롤"
+      ],
+      "component": {
+        "html": "<div class=\"section\">\n  <h3>Visible Section</h3>\n  <p>This content is always rendered.</p>\n</div>\n<div class=\"section auto\">\n  <h3>Auto Section</h3>\n  <p>This content rendering may be skipped when off-screen.</p>\n</div>",
+        "css": ".section {\n  background: #f1f5f9;\n  padding: 16px;\n  margin-bottom: 8px;\n  border-radius: 4px;\n}\n.auto {\n  content-visibility: auto;\n  contain-intrinsic-size: auto 100px;\n  border: 2px solid #3b82f6;\n}",
+        "editableProperties": [
+          "content-visibility"
+        ]
+      },
+      "relatedProperties": [
+        "contain",
+        "contain-intrinsic-size",
+        "visibility"
+      ],
+      "tips": "content-visibility: auto는 긴 페이지의 성능을 크게 개선할 수 있습니다. contain-intrinsic-size와 함께 사용하여 레이아웃 이동(CLS)을 방지하세요."
+    },
+    {
+      "id": "contain-intrinsic-size",
+      "name": "contain-intrinsic-size",
+      "description": "크기 격리(containment)가 적용된 요소의 자연스러운 크기를 설정합니다",
+      "syntax": "contain-intrinsic-size: none | <length> | auto <length>",
+      "values": [
+        {
+          "value": "none",
+          "description": "기본값. 요소에 고유 크기가 없습니다"
+        },
+        {
+          "value": "<length>",
+          "description": "지정된 크기를 고유 크기로 사용합니다"
+        },
+        {
+          "value": "auto <length>",
+          "description": "이전에 렌더링된 크기를 기억하고, 없으면 지정된 길이를 사용합니다"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "고유 크기",
+        "내재 크기",
+        "크기 격리",
+        "플레이스홀더 크기"
+      ],
+      "component": {
+        "html": "<div class=\"container\">\n  <div class=\"box\">Content with intrinsic size</div>\n</div>",
+        "css": ".container {\n  background: #f1f5f9;\n  padding: 8px;\n}\n.box {\n  content-visibility: auto;\n  contain-intrinsic-size: auto 200px;\n  background: #3b82f6;\n  color: white;\n  padding: 16px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "contain-intrinsic-size"
+        ]
+      },
+      "relatedProperties": [
+        "content-visibility",
+        "contain"
+      ],
+      "tips": "content-visibility: auto와 함께 사용하면 화면 밖 요소의 예상 크기를 지정하여 스크롤바 점프를 방지할 수 있습니다. auto 키워드를 사용하면 이전 렌더링 크기를 기억합니다."
+    },
+    {
+      "id": "contain",
+      "name": "contain",
+      "description": "요소의 격리(containment) 수준을 설정하여 렌더링 최적화를 돕습니다",
+      "syntax": "contain: none | strict | content | size | inline-size | layout | style | paint",
+      "values": [
+        {
+          "value": "none",
+          "description": "기본값. 격리를 적용하지 않습니다"
+        },
+        {
+          "value": "strict",
+          "description": "size layout paint style 모두 적용합니다"
+        },
+        {
+          "value": "content",
+          "description": "layout paint style을 적용합니다 (size 제외)"
+        },
+        {
+          "value": "size",
+          "description": "크기 격리. 요소의 크기가 자식과 독립적으로 계산됩니다"
+        },
+        {
+          "value": "inline-size",
+          "description": "인라인 방향의 크기만 격리합니다"
+        },
+        {
+          "value": "layout",
+          "description": "레이아웃 격리. 내부 레이아웃이 외부와 격리됩니다"
+        },
+        {
+          "value": "style",
+          "description": "스타일 격리. 카운터와 인용부호의 범위를 제한합니다"
+        },
+        {
+          "value": "paint",
+          "description": "페인트 격리. 자손이 요소 경계 밖에 그려지지 않습니다"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "격리",
+        "컨테인먼트",
+        "최적화",
+        "렌더링 성능",
+        "크기 격리",
+        "레이아웃 격리"
+      ],
+      "component": {
+        "html": "<div class=\"contained\">\n  <p>This element has layout and paint containment applied.</p>\n</div>",
+        "css": ".contained {\n  contain: content;\n  background: #f1f5f9;\n  padding: 16px;\n  border: 2px solid #3b82f6;\n  border-radius: 4px;\n  width: 250px;\n}",
+        "editableProperties": [
+          "contain"
+        ]
+      },
+      "relatedProperties": [
+        "content-visibility",
+        "contain-intrinsic-size",
+        "container-type"
+      ],
+      "tips": "contain: content는 가장 안전한 격리 옵션으로, 대부분의 경우에 부작용 없이 성능을 개선합니다. layout, paint, strict, content는 새로운 블록 서식 컨텍스트, 쌓임 맥락, 포함 블록을 생성합니다."
+    },
+    {
+      "id": "container-type",
+      "name": "container-type",
+      "description": "요소를 컨테이너 쿼리 컨테이너로 설정하고 그 유형을 지정합니다",
+      "syntax": "container-type: normal | size | inline-size",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본값. 크기 컨테이너 쿼리의 대상이 되지 않습니다 (스타일 쿼리는 가능)"
+        },
+        {
+          "value": "size",
+          "description": "인라인과 블록 모두의 크기 쿼리 컨테이너가 됩니다"
+        },
+        {
+          "value": "inline-size",
+          "description": "인라인 방향의 크기 쿼리 컨테이너가 됩니다"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "컨테이너 타입",
+        "컨테이너 쿼리",
+        "반응형",
+        "크기 쿼리"
+      ],
+      "component": {
+        "html": "<div class=\"card-container\">\n  <div class=\"card\">\n    <h3>Card Title</h3>\n    <p>Card content adapts to container size.</p>\n  </div>\n</div>",
+        "css": ".card-container {\n  container-type: inline-size;\n  container-name: card;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n  width: 300px;\n}\n.card {\n  background: white;\n  padding: 12px;\n  border-radius: 4px;\n  box-shadow: 0 1px 3px rgba(0,0,0,0.1);\n}",
+        "editableProperties": [
+          "container-type"
+        ]
+      },
+      "relatedProperties": [
+        "container-name",
+        "container",
+        "contain"
+      ],
+      "tips": "inline-size가 가장 많이 사용되는 값입니다. size는 인라인과 블록 두 방향 모두 격리하므로 주의가 필요합니다."
+    },
+    {
+      "id": "container-name",
+      "name": "container-name",
+      "description": "컨테이너 쿼리 컨테이너의 이름을 설정합니다",
+      "syntax": "container-name: none | <custom-ident>+",
+      "values": [
+        {
+          "value": "none",
+          "description": "기본값. 쿼리 컨테이너에 이름이 없습니다"
+        },
+        {
+          "value": "<custom-ident>",
+          "description": "대소문자를 구분하는 컨테이너 이름. 여러 개를 공백으로 구분하여 지정 가능"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "컨테이너 이름",
+        "컨테이너 쿼리",
+        "명명된 컨테이너"
+      ],
+      "component": {
+        "html": "<div class=\"sidebar\">\n  <div class=\"widget\">Sidebar Widget</div>\n</div>",
+        "css": ".sidebar {\n  container-type: inline-size;\n  container-name: sidebar;\n  background: #f1f5f9;\n  padding: 16px;\n  width: 250px;\n  border-radius: 4px;\n}\n.widget {\n  background: #3b82f6;\n  color: white;\n  padding: 12px;\n  border-radius: 4px;\n}",
+        "editableProperties": [
+          "container-name"
+        ]
+      },
+      "relatedProperties": [
+        "container-type",
+        "container"
+      ],
+      "tips": "컨테이너 이름을 지정하면 @container 규칙에서 특정 컨테이너를 대상으로 쿼리할 수 있습니다. or, and, not, default는 이름으로 사용할 수 없습니다."
+    },
+    {
+      "id": "layout--container",
+      "name": "container",
+      "description": "container-name과 container-type을 한 번에 설정하는 단축 속성입니다",
+      "syntax": "container: <container-name> [ / <container-type> ]",
+      "values": [
+        {
+          "value": "<container-name>",
+          "description": "컨테이너 이름"
+        },
+        {
+          "value": "<container-name> / <container-type>",
+          "description": "이름과 타입을 슬래시로 구분하여 설정"
+        }
+      ],
+      "defaultValue": "none / normal",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "컨테이너",
+        "컨테이너 쿼리 단축",
+        "반응형 컨테이너"
+      ],
+      "component": {
+        "html": "<div class=\"panel\">\n  <p>Container query target panel</p>\n</div>",
+        "css": ".panel {\n  container: panel / inline-size;\n  background: #f1f5f9;\n  padding: 16px;\n  border: 2px solid #3b82f6;\n  border-radius: 4px;\n  width: 300px;\n}",
+        "editableProperties": [
+          "container"
+        ]
+      },
+      "relatedProperties": [
+        "container-name",
+        "container-type"
+      ],
+      "tips": "container: name / inline-size 형식으로 사용합니다. 타입을 생략하면 normal이 기본값으로 설정됩니다."
+    },
+    {
+      "id": "columns",
+      "name": "columns",
+      "description": "column-count와 column-width를 한 번에 설정하는 단축 속성입니다",
+      "syntax": "columns: auto | <column-width> <column-count>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 브라우저가 열 수와 너비를 자동으로 결정합니다"
+        },
+        {
+          "value": "<column-width>",
+          "description": "이상적인 열 너비 (px, em 등)"
+        },
+        {
+          "value": "<column-count>",
+          "description": "이상적인 열 수 (양의 정수)"
+        }
+      ],
+      "defaultValue": "auto auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "열",
+        "컬럼",
+        "다단",
+        "단축",
+        "멀티컬럼"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.</p>\n</div>",
+        "css": ".multicol {\n  columns: 3 auto;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "columns"
+        ]
+      },
+      "relatedProperties": [
+        "column-count",
+        "column-width",
+        "column-gap",
+        "column-rule"
+      ],
+      "tips": "columns: 3은 3단으로, columns: 200px은 최소 200px 너비의 열을 생성합니다. 두 값을 함께 쓰면 열 수는 최대값이 됩니다."
+    },
+    {
+      "id": "column-count",
+      "name": "column-count",
+      "description": "다단 레이아웃의 열 수를 설정합니다",
+      "syntax": "column-count: auto | <integer>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 열 수가 column-width 등 다른 속성에 의해 결정됩니다"
+        },
+        {
+          "value": "<integer>",
+          "description": "양의 정수. 이상적인 열 수를 지정합니다"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "열 수",
+        "컬럼 수",
+        "다단 수",
+        "단 수"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 3;\n  column-gap: 20px;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "column-count"
+        ]
+      },
+      "relatedProperties": [
+        "column-width",
+        "columns",
+        "column-gap"
+      ],
+      "tips": "column-width도 함께 설정하면 column-count는 최대 열 수로 동작합니다."
+    },
+    {
+      "id": "column-width",
+      "name": "column-width",
+      "description": "다단 레이아웃에서 이상적인 열 너비를 설정합니다",
+      "syntax": "column-width: auto | <length>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 열 너비가 다른 속성에 의해 결정됩니다"
+        },
+        {
+          "value": "<length>",
+          "description": "이상적인 열 너비 (양수만 가능). 실제 너비는 공간에 따라 다를 수 있습니다"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "열 너비",
+        "컬럼 너비",
+        "단 너비",
+        "다단 너비"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>\n</div>",
+        "css": ".multicol {\n  column-width: 150px;\n  column-gap: 20px;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "column-width"
+        ]
+      },
+      "relatedProperties": [
+        "column-count",
+        "columns"
+      ],
+      "tips": "설정한 값은 최소 너비가 아니라 이상적인 너비입니다. 공간이 부족하면 더 좁아지고, 남으면 더 넓어질 수 있습니다."
+    },
+    {
+      "id": "layout--column-gap",
+      "name": "column-gap",
+      "description": "열 사이의 간격을 설정합니다",
+      "syntax": "column-gap: normal | <length> | <percentage>",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본값. 다단 레이아웃에서는 1em, flex/grid에서는 0"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 간격 (음수 불가)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "콘텐츠 영역의 백분율 (음수 불가)"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "열 간격",
+        "컬럼 간격",
+        "단 사이 간격",
+        "갭"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 3;\n  column-gap: 30px;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "column-gap"
+        ]
+      },
+      "relatedProperties": [
+        "column-count",
+        "column-rule",
+        "gap"
+      ],
+      "tips": "column-gap은 다단 레이아웃뿐 아니라 flex와 grid에서도 사용할 수 있습니다. gap의 구성 속성이기도 합니다."
+    },
+    {
+      "id": "column-rule",
+      "name": "column-rule",
+      "description": "다단 레이아웃에서 열 사이의 구분선을 설정하는 단축 속성입니다",
+      "syntax": "column-rule: <column-rule-width> || <column-rule-style> || <column-rule-color>",
+      "values": [
+        {
+          "value": "<column-rule-width>",
+          "description": "구분선의 두께 (thin, medium, thick 또는 <length>)"
+        },
+        {
+          "value": "<column-rule-style>",
+          "description": "구분선의 스타일 (none, solid, dashed, dotted 등)"
+        },
+        {
+          "value": "<column-rule-color>",
+          "description": "구분선의 색상"
+        }
+      ],
+      "defaultValue": "medium none currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "열 구분선",
+        "컬럼 룰",
+        "단 구분선",
+        "세로선"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 3;\n  column-gap: 20px;\n  column-rule: 2px solid #3b82f6;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "column-rule"
+        ]
+      },
+      "relatedProperties": [
+        "column-rule-width",
+        "column-rule-style",
+        "column-rule-color",
+        "column-gap"
+      ],
+      "tips": "column-rule은 열 사이의 간격(column-gap) 중앙에 그려집니다. 구분선은 공간을 차지하지 않습니다."
+    },
+    {
+      "id": "column-rule-width",
+      "name": "column-rule-width",
+      "description": "다단 레이아웃에서 열 구분선의 두께를 설정합니다",
+      "syntax": "column-rule-width: thin | medium | thick | <length>",
+      "values": [
+        {
+          "value": "thin",
+          "description": "얇은 구분선"
+        },
+        {
+          "value": "medium",
+          "description": "기본 두께의 구분선"
+        },
+        {
+          "value": "thick",
+          "description": "두꺼운 구분선"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이의 두께 (음수 불가)"
+        }
+      ],
+      "defaultValue": "medium",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "열 구분선 두께",
+        "컬럼 룰 너비"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 3;\n  column-rule-width: 3px;\n  column-rule-style: solid;\n  column-rule-color: #3b82f6;\n  column-gap: 20px;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "column-rule-width"
+        ]
+      },
+      "relatedProperties": [
+        "column-rule",
+        "column-rule-style",
+        "column-rule-color"
+      ],
+      "tips": "column-rule-style이 none이면 두께 값이 있어도 구분선이 표시되지 않습니다."
+    },
+    {
+      "id": "column-rule-style",
+      "name": "column-rule-style",
+      "description": "다단 레이아웃에서 열 구분선의 스타일을 설정합니다",
+      "syntax": "column-rule-style: none | hidden | dotted | dashed | solid | double | groove | ridge | inset | outset",
+      "values": [
+        {
+          "value": "none",
+          "description": "기본값. 구분선 없음"
+        },
+        {
+          "value": "hidden",
+          "description": "구분선 숨김 (none과 동일)"
+        },
+        {
+          "value": "dotted",
+          "description": "점선"
+        },
+        {
+          "value": "dashed",
+          "description": "대시선"
+        },
+        {
+          "value": "solid",
+          "description": "실선"
+        },
+        {
+          "value": "double",
+          "description": "이중선"
+        },
+        {
+          "value": "groove",
+          "description": "음각 효과"
+        },
+        {
+          "value": "ridge",
+          "description": "양각 효과"
+        },
+        {
+          "value": "inset",
+          "description": "안쪽 그림자 효과"
+        },
+        {
+          "value": "outset",
+          "description": "바깥쪽 그림자 효과"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "열 구분선 스타일",
+        "컬럼 룰 스타일",
+        "점선",
+        "실선",
+        "대시"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 3;\n  column-rule-style: dashed;\n  column-rule-width: 2px;\n  column-rule-color: #3b82f6;\n  column-gap: 20px;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "column-rule-style"
+        ]
+      },
+      "relatedProperties": [
+        "column-rule",
+        "column-rule-width",
+        "column-rule-color"
+      ],
+      "tips": "border-style과 동일한 값들을 사용합니다."
+    },
+    {
+      "id": "column-rule-color",
+      "name": "column-rule-color",
+      "description": "다단 레이아웃에서 열 구분선의 색상을 설정합니다",
+      "syntax": "column-rule-color: <color>",
+      "values": [
+        {
+          "value": "<color>",
+          "description": "구분선의 색상 (키워드, hex, rgb, hsl 등)"
+        }
+      ],
+      "defaultValue": "currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "열 구분선 색상",
+        "컬럼 룰 색상"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 3;\n  column-rule-color: #ef4444;\n  column-rule-style: solid;\n  column-rule-width: 2px;\n  column-gap: 20px;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "column-rule-color"
+        ]
+      },
+      "relatedProperties": [
+        "column-rule",
+        "column-rule-width",
+        "column-rule-style"
+      ],
+      "tips": "기본값은 currentcolor로, 요소의 color 속성값을 상속받습니다."
+    },
+    {
+      "id": "column-span",
+      "name": "column-span",
+      "description": "요소가 다단 레이아웃의 모든 열에 걸쳐 배치될지 설정합니다",
+      "syntax": "column-span: none | all",
+      "values": [
+        {
+          "value": "none",
+          "description": "기본값. 요소가 여러 열에 걸쳐지지 않습니다"
+        },
+        {
+          "value": "all",
+          "description": "요소가 모든 열에 걸쳐 배치됩니다"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "열 걸침",
+        "컬럼 스팬",
+        "전체 열 너비",
+        "다단 걸침"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>\n  <h3 class=\"spanning\">Spanning Heading</h3>\n  <p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 3;\n  column-gap: 20px;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\n.spanning {\n  column-span: all;\n  background: #3b82f6;\n  color: white;\n  padding: 8px 16px;\n  border-radius: 4px;\n  margin: 8px 0;\n}",
+        "editableProperties": [
+          "column-span"
+        ]
+      },
+      "relatedProperties": [
+        "column-count",
+        "columns"
+      ],
+      "tips": "column-span: all인 요소는 다단 컨텐츠를 위아래로 분리합니다. 섹션 제목에 유용합니다."
+    },
+    {
+      "id": "column-fill",
+      "name": "column-fill",
+      "description": "다단 레이아웃에서 콘텐츠가 열에 배분되는 방식을 설정합니다",
+      "syntax": "column-fill: auto | balance | balance-all",
+      "values": [
+        {
+          "value": "balance",
+          "description": "기본값. 콘텐츠가 열 간에 균등하게 배분됩니다"
+        },
+        {
+          "value": "auto",
+          "description": "콘텐츠가 순차적으로 채워집니다. 일부 열이 비어있을 수 있습니다"
+        },
+        {
+          "value": "balance-all",
+          "description": "분절된 컨텍스트에서도 모든 열을 균등하게 배분합니다 (미지원)"
+        }
+      ],
+      "defaultValue": "balance",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "열 채우기",
+        "컬럼 필",
+        "균등 배분",
+        "순차 채우기"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Short text content that doesn't fill all columns evenly.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 3;\n  column-fill: balance;\n  height: 120px;\n  column-gap: 20px;\n  column-rule: 1px solid #cbd5e1;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n}",
+        "editableProperties": [
+          "column-fill"
+        ]
+      },
+      "relatedProperties": [
+        "column-count",
+        "columns"
+      ],
+      "tips": "column-fill: auto가 동작하려면 다단 컨테이너에 높이(height)가 설정되어야 합니다. 높이가 없으면 balance와 동일하게 동작합니다."
+    },
+    {
+      "id": "break-before",
+      "name": "break-before",
+      "description": "요소 앞에서의 페이지, 열 또는 영역 나누기를 제어합니다",
+      "syntax": "break-before: auto | avoid | always | column | page | left | right | avoid-page | avoid-column",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 나누기를 허용하지만 강제하지 않습니다"
+        },
+        {
+          "value": "avoid",
+          "description": "요소 앞에서의 모든 나누기를 방지합니다"
+        },
+        {
+          "value": "always",
+          "description": "요소 앞에서 강제로 나누기합니다"
+        },
+        {
+          "value": "column",
+          "description": "요소 앞에서 열 나누기를 강제합니다"
+        },
+        {
+          "value": "page",
+          "description": "요소 앞에서 페이지 나누기를 강제합니다"
+        },
+        {
+          "value": "left",
+          "description": "다음 페이지가 왼쪽 페이지가 되도록 강제합니다"
+        },
+        {
+          "value": "right",
+          "description": "다음 페이지가 오른쪽 페이지가 되도록 강제합니다"
+        },
+        {
+          "value": "avoid-page",
+          "description": "페이지 나누기만 방지합니다"
+        },
+        {
+          "value": "avoid-column",
+          "description": "열 나누기만 방지합니다"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "나누기",
+        "브레이크",
+        "열 나누기",
+        "페이지 나누기",
+        "분단"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>First column content here.</p>\n  <h3 class=\"break\">New Column</h3>\n  <p>Second column content here.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 2;\n  column-gap: 20px;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\n.break {\n  break-before: column;\n  background: #3b82f6;\n  color: white;\n  padding: 4px 12px;\n  border-radius: 4px;\n  margin: 0 0 8px;\n}",
+        "editableProperties": [
+          "break-before"
+        ]
+      },
+      "relatedProperties": [
+        "break-after",
+        "break-inside"
+      ],
+      "tips": "레거시 page-break-before 속성의 현대적 대체입니다. 다단 레이아웃에서 열 나누기를 제어할 때 break-before: column을 사용하세요."
+    },
+    {
+      "id": "break-after",
+      "name": "break-after",
+      "description": "요소 뒤에서의 페이지, 열 또는 영역 나누기를 제어합니다",
+      "syntax": "break-after: auto | avoid | always | column | page | left | right | avoid-page | avoid-column",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 나누기를 허용하지만 강제하지 않습니다"
+        },
+        {
+          "value": "avoid",
+          "description": "요소 뒤에서의 모든 나누기를 방지합니다"
+        },
+        {
+          "value": "always",
+          "description": "요소 뒤에서 강제로 나누기합니다"
+        },
+        {
+          "value": "column",
+          "description": "요소 뒤에서 열 나누기를 강제합니다"
+        },
+        {
+          "value": "page",
+          "description": "요소 뒤에서 페이지 나누기를 강제합니다"
+        },
+        {
+          "value": "left",
+          "description": "다음 페이지가 왼쪽 페이지가 되도록 강제합니다"
+        },
+        {
+          "value": "right",
+          "description": "다음 페이지가 오른쪽 페이지가 되도록 강제합니다"
+        },
+        {
+          "value": "avoid-page",
+          "description": "페이지 나누기만 방지합니다"
+        },
+        {
+          "value": "avoid-column",
+          "description": "열 나누기만 방지합니다"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "나누기",
+        "브레이크",
+        "열 나누기 후",
+        "페이지 나누기 후"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <h3 class=\"break\">First Section</h3>\n  <p>First column content.</p>\n  <p>Second column content.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 2;\n  column-gap: 20px;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\n.break {\n  break-after: column;\n  background: #3b82f6;\n  color: white;\n  padding: 4px 12px;\n  border-radius: 4px;\n  margin: 0 0 8px;\n}",
+        "editableProperties": [
+          "break-after"
+        ]
+      },
+      "relatedProperties": [
+        "break-before",
+        "break-inside"
+      ],
+      "tips": "레거시 page-break-after 속성의 현대적 대체입니다."
+    },
+    {
+      "id": "break-inside",
+      "name": "break-inside",
+      "description": "요소 내부에서의 페이지, 열 또는 영역 나누기를 제어합니다",
+      "syntax": "break-inside: auto | avoid | avoid-page | avoid-column | avoid-region",
+      "values": [
+        {
+          "value": "auto",
+          "description": "기본값. 나누기를 허용합니다"
+        },
+        {
+          "value": "avoid",
+          "description": "요소 내부에서의 모든 나누기를 방지합니다"
+        },
+        {
+          "value": "avoid-page",
+          "description": "요소 내부에서의 페이지 나누기를 방지합니다"
+        },
+        {
+          "value": "avoid-column",
+          "description": "요소 내부에서의 열 나누기를 방지합니다"
+        },
+        {
+          "value": "avoid-region",
+          "description": "요소 내부에서의 영역 나누기를 방지합니다"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "나누기 방지",
+        "내부 나누기",
+        "분단 방지",
+        "카드 분리 방지"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <div class=\"card\">Card 1 with longer content that should stay together.</div>\n  <div class=\"card\">Card 2 with content.</div>\n  <div class=\"card\">Card 3 with content.</div>\n</div>",
+        "css": ".multicol {\n  column-count: 2;\n  column-gap: 16px;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\n.card {\n  break-inside: avoid;\n  background: white;\n  padding: 12px;\n  margin-bottom: 8px;\n  border-radius: 4px;\n  border: 1px solid #e2e8f0;\n}",
+        "editableProperties": [
+          "break-inside"
+        ]
+      },
+      "relatedProperties": [
+        "break-before",
+        "break-after"
+      ],
+      "tips": "다단 레이아웃에서 카드나 이미지+캡션 같은 관련 콘텐츠가 분리되지 않도록 할 때 break-inside: avoid를 사용하세요."
+    },
+    {
+      "id": "orphans",
+      "name": "orphans",
+      "description": "페이지/열 나누기 전에 남겨야 할 최소 줄 수를 설정합니다",
+      "syntax": "orphans: <integer>",
+      "values": [
+        {
+          "value": "<integer>",
+          "description": "양의 정수. 분절 전 블록 하단에 남겨야 할 최소 줄 수"
+        }
+      ],
+      "defaultValue": "2",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "오펀",
+        "고아 줄",
+        "최소 줄 수",
+        "하단 줄",
+        "분절"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 2;\n  height: 100px;\n  orphans: 3;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n  line-height: 1.6;\n}",
+        "editableProperties": [
+          "orphans"
+        ]
+      },
+      "relatedProperties": [
+        "widows",
+        "break-before",
+        "break-inside"
+      ],
+      "tips": "타이포그래피에서 orphan은 페이지/열 하단에 홀로 남은 단락 첫 줄을 의미합니다. 인쇄 미리보기에서 효과를 확인할 수 있습니다."
+    },
+    {
+      "id": "widows",
+      "name": "widows",
+      "description": "페이지/열 나누기 후에 표시해야 할 최소 줄 수를 설정합니다",
+      "syntax": "widows: <integer>",
+      "values": [
+        {
+          "value": "<integer>",
+          "description": "양의 정수. 분절 후 새 블록 상단에 표시해야 할 최소 줄 수"
+        }
+      ],
+      "defaultValue": "2",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "위도우",
+        "과부 줄",
+        "최소 줄 수",
+        "상단 줄",
+        "분절"
+      ],
+      "component": {
+        "html": "<div class=\"multicol\">\n  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>\n</div>",
+        "css": ".multicol {\n  column-count: 2;\n  height: 100px;\n  widows: 2;\n  background: #f1f5f9;\n  padding: 16px;\n  border-radius: 4px;\n}\np {\n  margin: 0;\n  line-height: 1.6;\n}",
+        "editableProperties": [
+          "widows"
+        ]
+      },
+      "relatedProperties": [
+        "orphans",
+        "break-after",
+        "break-inside"
+      ],
+      "tips": "타이포그래피에서 widow는 새 페이지/열 상단에 홀로 남은 단락 마지막 줄을 의미합니다. orphans와 함께 사용하면 인쇄 품질이 향상됩니다."
+    }
+  ]
+}

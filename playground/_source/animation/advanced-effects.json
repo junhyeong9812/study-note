@@ -1,0 +1,211 @@
+{
+  "category": "advanced-effects",
+  "categoryName": "고급 이펙트",
+  "description": "WebGL, Canvas, 고급 CSS를 활용한 시각 효과",
+  "properties": [
+    {
+      "id": "particle-field",
+      "name": "Interactive Particle Field",
+      "description": "마우스에 반응하는 파티클 시스템. 점들이 가까이 있으면 선으로 연결되고, 마우스를 피하거나 끌려온다.",
+      "keywords": ["파티클", "입자", "캔버스", "인터랙티브", "배경"],
+      "component": {
+        "html": "<canvas id=\"particles\" width=\"400\" height=\"300\"></canvas>",
+        "css": "#particles {\n  background: #0f172a;\n  border-radius: 8px;\n  width: 100%;\n  cursor: crosshair;\n  display: block;\n}",
+        "js": "(function() {\n  const canvas = document.getElementById('particles');\n  const ctx = canvas.getContext('2d');\n  const W = canvas.width, H = canvas.height;\n  const mouse = { x: -999, y: -999 };\n  const PARTICLE_COUNT = 80;\n  const CONNECT_DIST = 80;\n  const MOUSE_RADIUS = 100;\n\n  canvas.addEventListener('mousemove', (e) => {\n    const rect = canvas.getBoundingClientRect();\n    mouse.x = (e.clientX - rect.left) * (W / rect.width);\n    mouse.y = (e.clientY - rect.top) * (H / rect.height);\n  });\n  canvas.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });\n\n  const particles = Array.from({ length: PARTICLE_COUNT }, () => ({\n    x: Math.random() * W,\n    y: Math.random() * H,\n    vx: (Math.random() - 0.5) * 0.8,\n    vy: (Math.random() - 0.5) * 0.8\n  }));\n\n  function animate() {\n    ctx.clearRect(0, 0, W, H);\n    for (const p of particles) {\n      const dx = p.x - mouse.x;\n      const dy = p.y - mouse.y;\n      const dist = Math.sqrt(dx * dx + dy * dy);\n      if (dist < MOUSE_RADIUS && dist > 0) {\n        p.vx += (dx / dist) * 0.3;\n        p.vy += (dy / dist) * 0.3;\n      }\n      p.vx *= 0.98;\n      p.vy *= 0.98;\n      p.x += p.vx;\n      p.y += p.vy;\n      if (p.x < 0 || p.x > W) p.vx *= -1;\n      if (p.y < 0 || p.y > H) p.vy *= -1;\n      p.x = Math.max(0, Math.min(W, p.x));\n      p.y = Math.max(0, Math.min(H, p.y));\n    }\n    for (let i = 0; i < particles.length; i++) {\n      for (let j = i + 1; j < particles.length; j++) {\n        const dx = particles[i].x - particles[j].x;\n        const dy = particles[i].y - particles[j].y;\n        const dist = Math.sqrt(dx * dx + dy * dy);\n        if (dist < CONNECT_DIST) {\n          ctx.beginPath();\n          ctx.moveTo(particles[i].x, particles[i].y);\n          ctx.lineTo(particles[j].x, particles[j].y);\n          ctx.strokeStyle = 'rgba(59,130,246,' + (1 - dist / CONNECT_DIST) * 0.5 + ')';\n          ctx.stroke();\n        }\n      }\n    }\n    for (const p of particles) {\n      ctx.beginPath();\n      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);\n      ctx.fillStyle = '#60a5fa';\n      ctx.fill();\n    }\n    requestAnimationFrame(animate);\n  }\n  animate();\n})();",
+        "editableProperties": ["js", "css"]
+      },
+      "relatedProperties": ["cursor-trail", "noise-grain-overlay"],
+      "tips": "requestAnimationFrame으로 루프. 파티클 수가 많으면 성능 저하 - 200개 이하 권장. 연결선 계산은 O(n^2)이므로 주의."
+    },
+    {
+      "id": "cursor-trail",
+      "name": "Cursor Trail Effect",
+      "description": "커서를 따라다니는 잔상 효과. 마우스 이동 시 작은 원들이 생성되어 점차 사라진다.",
+      "keywords": ["커서", "잔상", "트레일", "마우스", "따라다니기", "꼬리"],
+      "component": {
+        "html": "<div class=\"trail-area\" id=\"trailArea\">Move your mouse here</div>",
+        "css": ".trail-area {\n  width: 100%;\n  height: 250px;\n  background: #0f172a;\n  border-radius: 8px;\n  position: relative;\n  overflow: hidden;\n  cursor: none;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: #334155;\n  font-size: 14px;\n}\n.trail-dot {\n  position: absolute;\n  width: 12px;\n  height: 12px;\n  border-radius: 50%;\n  background: radial-gradient(circle, #818cf8, #6366f1);\n  pointer-events: none;\n  animation: trailFade 0.6s ease-out forwards;\n}\n@keyframes trailFade {\n  from {\n    opacity: 1;\n    transform: scale(1);\n  }\n  to {\n    opacity: 0;\n    transform: scale(0.2);\n  }\n}",
+        "js": "(function() {\n  const area = document.getElementById('trailArea');\n  area.addEventListener('mousemove', (e) => {\n    const rect = area.getBoundingClientRect();\n    const dot = document.createElement('div');\n    dot.className = 'trail-dot';\n    dot.style.left = (e.clientX - rect.left - 6) + 'px';\n    dot.style.top = (e.clientY - rect.top - 6) + 'px';\n    area.appendChild(dot);\n    dot.addEventListener('animationend', () => dot.remove());\n  });\n})();",
+        "editableProperties": ["js", "css"]
+      },
+      "relatedProperties": ["cursor-spotlight", "particle-field"],
+      "tips": "animationend 이벤트로 DOM에서 제거해 메모리 누수를 방지한다. throttle을 걸면 점 생성 빈도를 줄일 수 있다."
+    },
+    {
+      "id": "cursor-spotlight",
+      "name": "Cursor Spotlight",
+      "description": "커서 위치에 원형 스포트라이트가 따라다니는 효과. CSS 변수와 radial-gradient로 구현한다.",
+      "keywords": ["커서", "스포트라이트", "조명", "그래디언트", "마우스추적", "spotlight"],
+      "component": {
+        "html": "<div class=\"spotlight-area\" id=\"spotlightArea\">\n  <p>Move your mouse to reveal</p>\n  <p>Hidden content appears here under the spotlight effect</p>\n</div>",
+        "css": ".spotlight-area {\n  --mx: 50%;\n  --my: 50%;\n  width: 100%;\n  height: 220px;\n  background: #0f172a;\n  border-radius: 8px;\n  position: relative;\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  color: #e2e8f0;\n  font-size: 14px;\n  cursor: none;\n}\n.spotlight-area::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: radial-gradient(\n    circle 80px at var(--mx) var(--my),\n    transparent 0%,\n    rgba(15, 23, 42, 0.95) 100%\n  );\n  pointer-events: none;\n}",
+        "js": "(function() {\n  const area = document.getElementById('spotlightArea');\n  area.addEventListener('mousemove', (e) => {\n    const rect = area.getBoundingClientRect();\n    const x = e.clientX - rect.left;\n    const y = e.clientY - rect.top;\n    area.style.setProperty('--mx', x + 'px');\n    area.style.setProperty('--my', y + 'px');\n  });\n})();",
+        "editableProperties": ["js", "css"]
+      },
+      "relatedProperties": ["cursor-trail", "holographic-card"],
+      "tips": "CSS 변수(--mx, --my)로 좌표를 전달하면 JS를 최소화할 수 있다. circle 크기를 조절하면 스포트라이트 범위가 바뀐다."
+    },
+    {
+      "id": "noise-grain-overlay",
+      "name": "Film Grain Noise Overlay",
+      "description": "필름 카메라 느낌의 노이즈 그레인 오버레이. 작은 SVG 패턴을 랜덤 이동시켜 노이즈 효과를 낸다.",
+      "keywords": ["노이즈", "그레인", "필름", "오버레이", "텍스처", "빈티지"],
+      "component": {
+        "html": "<div class=\"grain-container\">\n  <div class=\"grain-content\">\n    <h3>Film Grain Effect</h3>\n    <p>Vintage noise overlay</p>\n  </div>\n  <div class=\"grain-overlay\"></div>\n</div>",
+        "css": ".grain-container {\n  position: relative;\n  width: 300px;\n  height: 200px;\n  background: linear-gradient(135deg, #1e293b, #334155);\n  border-radius: 8px;\n  overflow: hidden;\n}\n.grain-content {\n  position: relative;\n  z-index: 1;\n  padding: 40px 24px;\n  color: #f1f5f9;\n  text-align: center;\n}\n.grain-content h3 {\n  font-size: 20px;\n  margin: 0 0 8px;\n}\n.grain-content p {\n  font-size: 14px;\n  color: #94a3b8;\n  margin: 0;\n}\n.grain-overlay {\n  position: absolute;\n  inset: -50%;\n  background-image: url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\");\n  background-size: 128px 128px;\n  opacity: 0.08;\n  pointer-events: none;\n  animation: grainShift 0.3s steps(3) infinite;\n}\n@keyframes grainShift {\n  0% { transform: translate(0, 0); }\n  33% { transform: translate(-5%, -5%); }\n  66% { transform: translate(5%, 3%); }\n  100% { transform: translate(-3%, 5%); }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["liquid-distortion", "holographic-card"],
+      "tips": "opacity를 0.03~0.12 사이로 조절하면 미묘한 텍스처부터 강한 노이즈까지 표현 가능. inset: -50%로 요소를 크게 만들어야 이동 시 빈 공간이 안 보인다."
+    },
+    {
+      "id": "liquid-distortion",
+      "name": "Liquid Distortion Effect",
+      "description": "SVG feTurbulence와 feDisplacementMap으로 물결/왜곡 효과를 만든다. 텍스트나 이미지에 적용 가능.",
+      "keywords": ["물결", "왜곡", "SVG", "터뷸런스", "디스토션", "liquid"],
+      "component": {
+        "html": "<svg class=\"liquid-svg\" width=\"0\" height=\"0\">\n  <filter id=\"liquid\">\n    <feTurbulence type=\"turbulence\" baseFrequency=\"0.015\" numOctaves=\"3\" seed=\"2\">\n      <animate attributeName=\"baseFrequency\" dur=\"4s\" values=\"0.015;0.035;0.015\" repeatCount=\"indefinite\" />\n    </feTurbulence>\n    <feDisplacementMap in=\"SourceGraphic\" scale=\"20\" />\n  </filter>\n</svg>\n<div class=\"liquid-target\">\n  <h2>Liquid Text</h2>\n  <p>Watch the distortion wave</p>\n</div>",
+        "css": ".liquid-svg {\n  position: absolute;\n}\n.liquid-target {\n  filter: url(#liquid);\n  text-align: center;\n  padding: 40px;\n  background: linear-gradient(135deg, #6366f1, #8b5cf6);\n  border-radius: 8px;\n  color: white;\n  width: 280px;\n}\n.liquid-target h2 {\n  font-size: 28px;\n  margin: 0 0 8px;\n}\n.liquid-target p {\n  margin: 0;\n  font-size: 14px;\n  opacity: 0.8;\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["image-hover-distortion", "morphing-clippath"],
+      "tips": "baseFrequency가 낮으면 큰 파도, 높으면 잔물결. scale 값은 왜곡 강도. SMIL animate 대신 JS로 조절하면 인터랙티브하게 만들 수 있다."
+    },
+    {
+      "id": "morphing-clippath",
+      "name": "Morphing Clip-path Background",
+      "description": "clip-path: polygon()의 꼭짓점들이 계속 변형되면서 유기적인 도형이 만들어지는 배경 효과.",
+      "keywords": ["클립패스", "폴리곤", "변형", "모핑", "배경", "유기적"],
+      "component": {
+        "html": "<div class=\"morph-clip-container\">\n  <div class=\"morph-clip-shape\"></div>\n  <span>Morphing Shape</span>\n</div>",
+        "css": ".morph-clip-container {\n  position: relative;\n  width: 280px;\n  height: 220px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  overflow: hidden;\n  border-radius: 8px;\n  background: #0f172a;\n}\n.morph-clip-container span {\n  position: relative;\n  z-index: 1;\n  color: #fff;\n  font-size: 16px;\n  font-weight: 600;\n}\n.morph-clip-shape {\n  position: absolute;\n  inset: 10%;\n  background: linear-gradient(135deg, #f43f5e, #8b5cf6, #06b6d4);\n  animation: morphClip 6s ease-in-out infinite;\n}\n@keyframes morphClip {\n  0% {\n    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);\n  }\n  25% {\n    clip-path: polygon(20% 0%, 80% 10%, 100% 60%, 70% 100%, 10% 90%, 0% 50%);\n  }\n  50% {\n    clip-path: polygon(40% 5%, 90% 20%, 95% 70%, 60% 95%, 5% 80%, 10% 30%);\n  }\n  75% {\n    clip-path: polygon(30% 10%, 85% 5%, 100% 50%, 80% 90%, 20% 100%, 0% 40%);\n  }\n  100% {\n    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);\n  }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["spinner-morphing-shape", "liquid-distortion"],
+      "tips": "모든 키프레임에서 polygon의 꼭짓점 수가 동일해야 보간된다. 수가 다르면 애니메이션이 끊긴다."
+    },
+    {
+      "id": "holographic-card",
+      "name": "Holographic Card",
+      "description": "마우스 위치에 따라 무지개빛 반사가 변하는 홀로그래픽 카드. CSS 변수로 틸트와 그래디언트를 연동한다.",
+      "keywords": ["홀로그래픽", "무지개", "반사", "카드", "3D", "홀로"],
+      "component": {
+        "html": "<div class=\"holo-card\" id=\"holoCard\">\n  <div class=\"holo-shine\"></div>\n  <div class=\"holo-content\">\n    <div class=\"holo-title\">HOLOGRAPHIC</div>\n    <div class=\"holo-subtitle\">Premium Card</div>\n  </div>\n</div>",
+        "css": ".holo-card {\n  --rx: 0deg;\n  --ry: 0deg;\n  --mx: 50%;\n  --my: 50%;\n  width: 260px;\n  height: 160px;\n  border-radius: 12px;\n  position: relative;\n  overflow: hidden;\n  background: linear-gradient(135deg, #1e293b, #334155);\n  transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry));\n  transition: transform 0.1s ease;\n  cursor: pointer;\n}\n.holo-shine {\n  position: absolute;\n  inset: 0;\n  background: radial-gradient(\n    circle at var(--mx) var(--my),\n    rgba(255,255,255,0.3) 0%,\n    transparent 50%\n  ),\n  linear-gradient(\n    135deg,\n    rgba(255,0,0,0.15),\n    rgba(255,127,0,0.15),\n    rgba(255,255,0,0.15),\n    rgba(0,255,0,0.15),\n    rgba(0,0,255,0.15),\n    rgba(148,0,211,0.15)\n  );\n  mix-blend-mode: color-dodge;\n  opacity: 0;\n  transition: opacity 0.3s ease;\n}\n.holo-card:hover .holo-shine {\n  opacity: 1;\n}\n.holo-content {\n  position: relative;\n  z-index: 1;\n  padding: 32px 24px;\n  color: #e2e8f0;\n}\n.holo-title {\n  font-size: 22px;\n  font-weight: 700;\n  letter-spacing: 4px;\n  margin-bottom: 8px;\n}\n.holo-subtitle {\n  font-size: 12px;\n  color: #94a3b8;\n  letter-spacing: 2px;\n}",
+        "js": "(function() {\n  const card = document.getElementById('holoCard');\n  card.addEventListener('mousemove', (e) => {\n    const rect = card.getBoundingClientRect();\n    const x = e.clientX - rect.left;\n    const y = e.clientY - rect.top;\n    const cx = rect.width / 2;\n    const cy = rect.height / 2;\n    const ry = ((x - cx) / cx) * 15;\n    const rx = ((cy - y) / cy) * 15;\n    card.style.setProperty('--rx', rx + 'deg');\n    card.style.setProperty('--ry', ry + 'deg');\n    card.style.setProperty('--mx', (x / rect.width * 100) + '%');\n    card.style.setProperty('--my', (y / rect.height * 100) + '%');\n  });\n  card.addEventListener('mouseleave', () => {\n    card.style.setProperty('--rx', '0deg');\n    card.style.setProperty('--ry', '0deg');\n  });\n})();",
+        "editableProperties": ["js", "css"]
+      },
+      "relatedProperties": ["cursor-spotlight", "3d-perspective-gallery"],
+      "tips": "mix-blend-mode: color-dodge가 무지개 반사의 핵심. 배경이 너무 밝으면 효과가 약하니 어두운 배경 권장."
+    },
+    {
+      "id": "neon-glow-text",
+      "name": "Neon Glow Text",
+      "description": "text-shadow를 여러 겹 쌓아 네온 간판 느낌의 글로우 텍스트를 만든다. 깜빡임 애니메이션 포함.",
+      "keywords": ["네온", "글로우", "텍스트", "간판", "발광", "neon"],
+      "component": {
+        "html": "<div class=\"neon-bg\">\n  <span class=\"neon-text\">NEON</span>\n</div>",
+        "css": ".neon-bg {\n  background: #0a0a0a;\n  padding: 48px;\n  border-radius: 8px;\n  text-align: center;\n}\n.neon-text {\n  font-size: 48px;\n  font-weight: 700;\n  color: #fff;\n  letter-spacing: 8px;\n  text-shadow:\n    0 0 7px #fff,\n    0 0 10px #fff,\n    0 0 21px #fff,\n    0 0 42px #0fa,\n    0 0 82px #0fa,\n    0 0 92px #0fa,\n    0 0 102px #0fa,\n    0 0 151px #0fa;\n  animation: neonFlicker 1.5s infinite alternate;\n}\n@keyframes neonFlicker {\n  0%, 18%, 22%, 25%, 53%, 57%, 100% {\n    text-shadow:\n      0 0 7px #fff,\n      0 0 10px #fff,\n      0 0 21px #fff,\n      0 0 42px #0fa,\n      0 0 82px #0fa,\n      0 0 92px #0fa,\n      0 0 102px #0fa,\n      0 0 151px #0fa;\n  }\n  20%, 24%, 55% {\n    text-shadow: none;\n  }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["holographic-card", "noise-grain-overlay"],
+      "tips": "text-shadow를 blur 반경을 점점 키우며 여러 겹 겹친다. 색상을 바꾸면 빨간/파란/보라 네온도 가능. 깜빡임 타이밍을 불규칙하게 하면 더 리얼하다."
+    },
+    {
+      "id": "image-hover-distortion",
+      "name": "Image Hover Distortion",
+      "description": "이미지에 호버하면 CSS filter로 왜곡 효과가 적용된다. hue-rotate, saturate, contrast 조합으로 글리치 느낌을 낸다.",
+      "keywords": ["이미지", "호버", "왜곡", "필터", "글리치", "distortion"],
+      "component": {
+        "html": "<div class=\"distortion-wrap\">\n  <div class=\"distortion-img\"></div>\n</div>",
+        "css": ".distortion-wrap {\n  width: 260px;\n  height: 180px;\n  border-radius: 8px;\n  overflow: hidden;\n  cursor: pointer;\n}\n.distortion-img {\n  width: 100%;\n  height: 100%;\n  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);\n  background-size: 200% 200%;\n  animation: gradientMove 3s ease infinite;\n  transition: filter 0.3s ease;\n  position: relative;\n}\n.distortion-img::after {\n  content: 'HOVER ME';\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 20px;\n  font-weight: 700;\n  color: white;\n  letter-spacing: 4px;\n}\n.distortion-wrap:hover .distortion-img {\n  filter: hue-rotate(90deg) saturate(2) contrast(1.5);\n  animation: glitchShake 0.15s infinite;\n}\n@keyframes gradientMove {\n  0% { background-position: 0% 50%; }\n  50% { background-position: 100% 50%; }\n  100% { background-position: 0% 50%; }\n}\n@keyframes glitchShake {\n  0% { transform: translate(0); }\n  25% { transform: translate(-2px, 1px); }\n  50% { transform: translate(2px, -1px); }\n  75% { transform: translate(-1px, -2px); }\n  100% { transform: translate(1px, 2px); }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["liquid-distortion", "holographic-card"],
+      "tips": "hue-rotate로 색 전환, saturate/contrast로 강렬한 느낌. 실제 이미지에 적용하면 사이키델릭한 효과가 된다."
+    },
+    {
+      "id": "scroll-image-sequence",
+      "name": "Scroll-driven Image Sequence",
+      "description": "Apple 스타일로 스크롤 위치에 따라 이미지 프레임이 재생되는 효과의 개념 구현. CSS steps()와 스크롤 연동.",
+      "keywords": ["스크롤", "이미지시퀀스", "프레임", "Apple", "스크롤연동", "시퀀스"],
+      "component": {
+        "html": "<div class=\"seq-container\" id=\"seqContainer\">\n  <div class=\"seq-sticky\">\n    <div class=\"seq-frame\" id=\"seqFrame\"></div>\n    <div class=\"seq-counter\" id=\"seqCounter\">Frame 1 / 12</div>\n  </div>\n  <div class=\"seq-spacer\"></div>\n</div>",
+        "css": ".seq-container {\n  width: 300px;\n  height: 400px;\n  overflow-y: auto;\n  border-radius: 8px;\n  border: 1px solid #e2e8f0;\n  position: relative;\n}\n.seq-sticky {\n  position: sticky;\n  top: 0;\n  height: 200px;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  background: #0f172a;\n}\n.seq-frame {\n  width: 120px;\n  height: 120px;\n  border-radius: 50%;\n  background: conic-gradient(from 0deg, #3b82f6, #8b5cf6, #ec4899, #f97316, #3b82f6);\n  transition: transform 0.1s ease;\n}\n.seq-counter {\n  color: #94a3b8;\n  font-size: 12px;\n  margin-top: 12px;\n  font-family: monospace;\n}\n.seq-spacer {\n  height: 800px;\n}",
+        "js": "(function() {\n  const container = document.getElementById('seqContainer');\n  const frame = document.getElementById('seqFrame');\n  const counter = document.getElementById('seqCounter');\n  const TOTAL_FRAMES = 12;\n\n  container.addEventListener('scroll', () => {\n    const maxScroll = container.scrollHeight - container.clientHeight;\n    const progress = container.scrollTop / maxScroll;\n    const currentFrame = Math.min(Math.floor(progress * TOTAL_FRAMES) + 1, TOTAL_FRAMES);\n    const rotation = progress * 360;\n    const scale = 0.8 + progress * 0.4;\n    const hue = progress * 360;\n\n    frame.style.transform = 'rotate(' + rotation + 'deg) scale(' + scale + ')';\n    frame.style.filter = 'hue-rotate(' + hue + 'deg)';\n    counter.textContent = 'Frame ' + currentFrame + ' / ' + TOTAL_FRAMES;\n  });\n})();",
+        "editableProperties": ["js", "css"]
+      },
+      "relatedProperties": ["smooth-scroll-lenis", "elastic-overscroll"],
+      "tips": "실전에서는 canvas에 실제 이미지 시퀀스를 drawImage로 그린다. 이미지 프리로드가 필수. scroll-timeline CSS로도 구현 가능(실험적)."
+    },
+    {
+      "id": "3d-perspective-gallery",
+      "name": "3D Perspective Gallery",
+      "description": "3D 원근감이 적용된 이미지 갤러리. transform-style: preserve-3d와 perspective로 카드가 입체적으로 배치된다.",
+      "keywords": ["3D", "원근감", "갤러리", "카드", "perspective", "입체"],
+      "component": {
+        "html": "<div class=\"gallery-3d\" id=\"gallery3d\">\n  <div class=\"gallery-card\" style=\"--i:0; background: linear-gradient(135deg, #3b82f6, #1d4ed8)\"><span>01</span></div>\n  <div class=\"gallery-card\" style=\"--i:1; background: linear-gradient(135deg, #8b5cf6, #6d28d9)\"><span>02</span></div>\n  <div class=\"gallery-card\" style=\"--i:2; background: linear-gradient(135deg, #ec4899, #be185d)\"><span>03</span></div>\n  <div class=\"gallery-card\" style=\"--i:3; background: linear-gradient(135deg, #f97316, #c2410c)\"><span>04</span></div>\n  <div class=\"gallery-card\" style=\"--i:4; background: linear-gradient(135deg, #10b981, #047857)\"><span>05</span></div>\n</div>",
+        "css": ".gallery-3d {\n  width: 300px;\n  height: 220px;\n  position: relative;\n  perspective: 800px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.gallery-card {\n  position: absolute;\n  width: 120px;\n  height: 160px;\n  border-radius: 8px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: white;\n  font-size: 24px;\n  font-weight: 700;\n  cursor: pointer;\n  transition: transform 0.5s ease, opacity 0.5s ease;\n  transform:\n    rotateY(calc(var(--i) * 30deg - 60deg))\n    translateZ(180px);\n  box-shadow: 0 8px 32px rgba(0,0,0,0.3);\n}\n.gallery-card:hover {\n  transform:\n    rotateY(calc(var(--i) * 30deg - 60deg))\n    translateZ(220px)\n    scale(1.05);\n}",
+        "js": "(function() {\n  const gallery = document.getElementById('gallery3d');\n  let angle = 0;\n  let isDragging = false;\n  let startX = 0;\n\n  gallery.addEventListener('pointerdown', (e) => {\n    isDragging = true;\n    startX = e.clientX;\n    gallery.style.cursor = 'grabbing';\n  });\n\n  window.addEventListener('pointermove', (e) => {\n    if (!isDragging) return;\n    const dx = e.clientX - startX;\n    startX = e.clientX;\n    angle += dx * 0.5;\n    const cards = gallery.querySelectorAll('.gallery-card');\n    cards.forEach((card, i) => {\n      const cardAngle = (i * 72) + angle;\n      card.style.transform =\n        'rotateY(' + cardAngle + 'deg) translateZ(180px)';\n    });\n  });\n\n  window.addEventListener('pointerup', () => {\n    isDragging = false;\n    gallery.style.cursor = 'grab';\n  });\n\n  gallery.style.cursor = 'grab';\n})();",
+        "editableProperties": ["js", "css"]
+      },
+      "relatedProperties": ["holographic-card", "css-motion-path"],
+      "tips": "perspective는 부모에, transform-style: preserve-3d는 3D 공간이 필요한 컨테이너에 설정. 카드가 5개일 때 72deg(360/5) 간격."
+    },
+    {
+      "id": "css-motion-path",
+      "name": "CSS Motion Path",
+      "description": "offset-path로 정의한 SVG 경로를 따라 요소가 이동하는 CSS 모션 패스. offset-distance를 애니메이션한다.",
+      "keywords": ["모션패스", "경로", "offset-path", "이동", "궤적", "motion"],
+      "component": {
+        "html": "<div class=\"motion-path-demo\">\n  <svg class=\"motion-path-svg\" viewBox=\"0 0 300 200\">\n    <path d=\"M 30,100 C 30,20 270,20 270,100 C 270,180 30,180 30,100\" fill=\"none\" stroke=\"#334155\" stroke-width=\"1\" stroke-dasharray=\"4 4\" />\n  </svg>\n  <div class=\"motion-element\">🚀</div>\n</div>",
+        "css": ".motion-path-demo {\n  position: relative;\n  width: 300px;\n  height: 200px;\n  background: #f8fafc;\n  border-radius: 8px;\n  overflow: hidden;\n}\n.motion-path-svg {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n}\n.motion-element {\n  position: absolute;\n  top: 0;\n  left: 0;\n  font-size: 24px;\n  offset-path: path('M 30,100 C 30,20 270,20 270,100 C 270,180 30,180 30,100');\n  offset-rotate: auto;\n  animation: followPath 4s linear infinite;\n}\n@keyframes followPath {\n  from { offset-distance: 0%; }\n  to { offset-distance: 100%; }\n}",
+        "editableProperties": ["css"]
+      },
+      "relatedProperties": ["orbit-loader", "3d-perspective-gallery"],
+      "tips": "offset-path의 path()와 SVG의 d 속성을 동일하게 맞추면 가이드라인과 정확히 일치한다. offset-rotate: auto로 진행 방향에 맞게 회전."
+    },
+    {
+      "id": "elastic-overscroll",
+      "name": "Elastic Overscroll Effect",
+      "description": "스크롤 끝에 도달했을 때 콘텐츠가 탄성적으로 늘어났다 돌아오는 iOS 스타일 오버스크롤.",
+      "keywords": ["오버스크롤", "탄성", "바운스", "고무줄", "elastic", "스크롤"],
+      "component": {
+        "html": "<div class=\"elastic-container\" id=\"elasticContainer\">\n  <div class=\"elastic-content\" id=\"elasticContent\">\n    <div class=\"elastic-item\">Item 1</div>\n    <div class=\"elastic-item\">Item 2</div>\n    <div class=\"elastic-item\">Item 3</div>\n    <div class=\"elastic-item\">Item 4</div>\n    <div class=\"elastic-item\">Item 5</div>\n    <div class=\"elastic-item\">Item 6</div>\n    <div class=\"elastic-item\">Item 7</div>\n    <div class=\"elastic-item\">Item 8</div>\n  </div>\n</div>",
+        "css": ".elastic-container {\n  width: 260px;\n  height: 200px;\n  overflow: hidden;\n  border-radius: 8px;\n  border: 1px solid #e2e8f0;\n  background: #fff;\n  touch-action: none;\n}\n.elastic-content {\n  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);\n}\n.elastic-item {\n  padding: 14px 16px;\n  border-bottom: 1px solid #f1f5f9;\n  font-size: 14px;\n  color: #334155;\n}\n.elastic-item:last-child {\n  border-bottom: none;\n}",
+        "js": "(function() {\n  const container = document.getElementById('elasticContainer');\n  const content = document.getElementById('elasticContent');\n  let startY = 0;\n  let scrollY = 0;\n  let maxScroll = 0;\n  let isDragging = false;\n\n  function updateMaxScroll() {\n    maxScroll = Math.max(0, content.scrollHeight - container.clientHeight);\n  }\n  updateMaxScroll();\n\n  container.addEventListener('pointerdown', (e) => {\n    isDragging = true;\n    startY = e.clientY;\n    content.style.transition = 'none';\n  });\n\n  window.addEventListener('pointermove', (e) => {\n    if (!isDragging) return;\n    const dy = e.clientY - startY;\n    startY = e.clientY;\n    scrollY -= dy;\n\n    if (scrollY < 0) {\n      scrollY = scrollY * 0.4;\n    } else if (scrollY > maxScroll) {\n      scrollY = maxScroll + (scrollY - maxScroll) * 0.4;\n    }\n    content.style.transform = 'translateY(' + (-scrollY) + 'px)';\n  });\n\n  window.addEventListener('pointerup', () => {\n    if (!isDragging) return;\n    isDragging = false;\n    content.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';\n    if (scrollY < 0) scrollY = 0;\n    if (scrollY > maxScroll) scrollY = maxScroll;\n    content.style.transform = 'translateY(' + (-scrollY) + 'px)';\n  });\n\n  container.addEventListener('wheel', (e) => {\n    e.preventDefault();\n    scrollY += e.deltaY * 0.5;\n    scrollY = Math.max(0, Math.min(maxScroll, scrollY));\n    content.style.transform = 'translateY(' + (-scrollY) + 'px)';\n  }, { passive: false });\n})();",
+        "editableProperties": ["js", "css"]
+      },
+      "relatedProperties": ["pull-to-refresh", "smooth-scroll-lenis"],
+      "tips": "오버스크롤 시 이동량에 0.3~0.5를 곱해 저항감을 준다. pointerup에서 cubic-bezier로 자연스럽게 원위치시킨다."
+    },
+    {
+      "id": "audio-reactive-bars",
+      "name": "Audio Reactive Bars",
+      "description": "Web Audio API의 AnalyserNode로 주파수 데이터를 추출해 바 높이로 시각화하는 오디오 리액티브 이펙트.",
+      "keywords": ["오디오", "음악", "시각화", "바", "주파수", "이퀄라이저"],
+      "component": {
+        "html": "<div class=\"audio-demo\">\n  <canvas id=\"audioCanvas\" width=\"300\" height=\"150\"></canvas>\n  <button id=\"audioBtn\" onclick=\"toggleAudio()\">Start Audio Demo</button>\n</div>",
+        "css": ".audio-demo {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  align-items: center;\n}\n#audioCanvas {\n  background: #0f172a;\n  border-radius: 8px;\n  width: 300px;\n}\n#audioBtn {\n  padding: 8px 20px;\n  border: 1px solid #3b82f6;\n  border-radius: 6px;\n  background: transparent;\n  color: #3b82f6;\n  cursor: pointer;\n  font-size: 13px;\n  transition: all 0.2s ease;\n}\n#audioBtn:hover {\n  background: #3b82f6;\n  color: #fff;\n}",
+        "js": "let audioCtx, analyser, animId, isPlaying = false;\n\nfunction toggleAudio() {\n  const btn = document.getElementById('audioBtn');\n  if (isPlaying) {\n    cancelAnimationFrame(animId);\n    if (audioCtx) audioCtx.close();\n    isPlaying = false;\n    btn.textContent = 'Start Audio Demo';\n    const canvas = document.getElementById('audioCanvas');\n    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);\n    return;\n  }\n\n  audioCtx = new (window.AudioContext || window.webkitAudioContext)();\n  analyser = audioCtx.createAnalyser();\n  analyser.fftSize = 64;\n\n  const osc = audioCtx.createOscillator();\n  const gain = audioCtx.createGain();\n  osc.type = 'sawtooth';\n  osc.frequency.value = 120;\n  gain.gain.value = 0.05;\n  osc.connect(gain);\n  gain.connect(analyser);\n  analyser.connect(audioCtx.destination);\n\n  const lfo = audioCtx.createOscillator();\n  const lfoGain = audioCtx.createGain();\n  lfo.frequency.value = 2;\n  lfoGain.gain.value = 80;\n  lfo.connect(lfoGain);\n  lfoGain.connect(osc.frequency);\n  lfo.start();\n  osc.start();\n\n  isPlaying = true;\n  btn.textContent = 'Stop Audio Demo';\n  drawBars();\n}\n\nfunction drawBars() {\n  const canvas = document.getElementById('audioCanvas');\n  const ctx = canvas.getContext('2d');\n  const W = canvas.width, H = canvas.height;\n  const bufLen = analyser.frequencyBinCount;\n  const data = new Uint8Array(bufLen);\n\n  function render() {\n    analyser.getByteFrequencyData(data);\n    ctx.clearRect(0, 0, W, H);\n    const barW = (W / bufLen) * 0.8;\n    const gap = (W / bufLen) * 0.2;\n    for (let i = 0; i < bufLen; i++) {\n      const barH = (data[i] / 255) * H * 0.9;\n      const x = i * (barW + gap);\n      const hue = (i / bufLen) * 200 + 200;\n      ctx.fillStyle = 'hsl(' + hue + ', 80%, 60%)';\n      ctx.fillRect(x, H - barH, barW, barH);\n    }\n    animId = requestAnimationFrame(render);\n  }\n  render();\n}",
+        "editableProperties": ["js", "css"]
+      },
+      "relatedProperties": ["particle-field", "spinner-bar-wave"],
+      "tips": "실제 음악은 getUserMedia나 Audio 요소를 MediaSource로 연결. fftSize가 클수록 주파수 해상도가 높아진다."
+    },
+    {
+      "id": "smooth-scroll-lenis",
+      "name": "Smooth Scroll (Lenis-style)",
+      "description": "lerp(선형 보간) 기반의 부드러운 스크롤. 브라우저 기본 스크롤을 비활성화하고 JS로 관성 스크롤을 구현한다.",
+      "keywords": ["스무스스크롤", "부드러운", "관성", "Lenis", "lerp", "스크롤"],
+      "component": {
+        "html": "<div class=\"smooth-container\" id=\"smoothContainer\">\n  <div class=\"smooth-content\" id=\"smoothContent\">\n    <section class=\"smooth-section\" style=\"background: linear-gradient(135deg, #3b82f6, #1d4ed8)\">Section 1</section>\n    <section class=\"smooth-section\" style=\"background: linear-gradient(135deg, #8b5cf6, #6d28d9)\">Section 2</section>\n    <section class=\"smooth-section\" style=\"background: linear-gradient(135deg, #ec4899, #be185d)\">Section 3</section>\n    <section class=\"smooth-section\" style=\"background: linear-gradient(135deg, #10b981, #047857)\">Section 4</section>\n  </div>\n</div>",
+        "css": ".smooth-container {\n  width: 300px;\n  height: 200px;\n  overflow: hidden;\n  border-radius: 8px;\n  border: 1px solid #e2e8f0;\n}\n.smooth-content {\n  will-change: transform;\n}\n.smooth-section {\n  height: 200px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 20px;\n  font-weight: 700;\n  color: white;\n}",
+        "js": "(function() {\n  const container = document.getElementById('smoothContainer');\n  const content = document.getElementById('smoothContent');\n  let targetY = 0;\n  let currentY = 0;\n  const ease = 0.08;\n\n  function getMaxScroll() {\n    return content.scrollHeight - container.clientHeight;\n  }\n\n  container.addEventListener('wheel', (e) => {\n    e.preventDefault();\n    targetY += e.deltaY;\n    targetY = Math.max(0, Math.min(getMaxScroll(), targetY));\n  }, { passive: false });\n\n  function lerp(start, end, factor) {\n    return start + (end - start) * factor;\n  }\n\n  function animate() {\n    currentY = lerp(currentY, targetY, ease);\n    if (Math.abs(currentY - targetY) < 0.5) {\n      currentY = targetY;\n    }\n    content.style.transform = 'translateY(' + (-currentY) + 'px)';\n    requestAnimationFrame(animate);\n  }\n  animate();\n\n  let touchStartY = 0;\n  container.addEventListener('touchstart', (e) => {\n    touchStartY = e.touches[0].clientY;\n  }, { passive: true });\n  container.addEventListener('touchmove', (e) => {\n    e.preventDefault();\n    const dy = touchStartY - e.touches[0].clientY;\n    touchStartY = e.touches[0].clientY;\n    targetY += dy;\n    targetY = Math.max(0, Math.min(getMaxScroll(), targetY));\n  }, { passive: false });\n})();",
+        "editableProperties": ["js", "css"]
+      },
+      "relatedProperties": ["elastic-overscroll", "scroll-image-sequence"],
+      "tips": "lerp의 ease 값이 낮을수록(0.05) 더 부드럽고 느리다. 높을수록(0.15) 반응이 빠르다. will-change: transform으로 GPU 가속 필수."
+    }
+  ]
+}

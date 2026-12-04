@@ -3,7 +3,7 @@
 여러 프로젝트에서 실제로 겪은 이슈를 **원리 단위로 추상화**해 모은 곳이다.\
 이슈 하나가 카드 하나가 아니다 — 같은 근본원인·같은 대응을 공유하는 이슈들을 **패턴 카드 하나**로 묶고, 각 사건 유형은 카드 안에서 **추상화 코드**(일반 이름·축약 로직)로 보인다.\
 카드에는 출처(프로젝트명·파일·라인)를 적지 않는다 — 문제 코드의 구조 자체가 문서에 드러나므로 그것으로 충분하다.\
-현재 카드 191개.
+현재 카드 196개.
 
 ## 분류 두 축
 
@@ -14,20 +14,20 @@
 
 | 태그 | 뜻 | 카드 수 |
 |------|----|---------|
-| [`silent-failure`](#silent-failure) | 성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 | 34 |
+| [`silent-failure`](#silent-failure) | 성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 | 36 |
 | [`resource-bounding`](#resource-bounding) | 입력에 비례해 커지는 자원의 상한 | 31 |
 | [`least-privilege`](#least-privilege) | 최소 권한·최소 노출·비밀 관리 | 14 |
 | [`fail-closed`](#fail-closed) | 판정 불가·조회 실패를 거부로 처리 | 4 |
-| [`race-condition`](#race-condition) | 순서·동시성에 따라 결과가 달라짐 | 12 |
+| [`race-condition`](#race-condition) | 순서·동시성에 따라 결과가 달라짐 | 13 |
 | [`contract-drift`](#contract-drift) | 선언한 계약과 실제 동작의 불일치 | 7 |
-| [`test-reliability`](#test-reliability) | 초록불이 결함 유무를 말해 주는가 | 9 |
+| [`test-reliability`](#test-reliability) | 초록불이 결함 유무를 말해 주는가 | 10 |
 | [`parser-differential`](#parser-differential) | 검사하는 쪽과 실행하는 쪽의 해석 차이 | 3 |
 | [`environment-drift`](#environment-drift) | 실행 환경·채널마다 값·동작이 달라짐 | 8 |
 | [`encoding`](#encoding) | 바이트·문자·인코딩 경계 | 3 |
 | [`identity`](#identity) | 같은 대상인가 — 식별자·정체성 판정 | 2 |
 | [`single-source-of-truth`](#single-source-of-truth) | 같은 사실은 한 곳에서 파생 |5 |
 
-태그는 선택이다 — 12종 어느 주제에도 해당하지 않는 카드(65개)는 폴더 축으로만 분류한다.
+태그는 선택이다 — 12종 어느 주제에도 해당하지 않는 카드(67개)는 폴더 축으로만 분류한다.
 
 ## 포맷
 
@@ -42,23 +42,24 @@
 숫자 = 그 폴더 아래 패턴 카드 수.
 
 ```
-issue/  (191)
-├─ cross-cutting/               136
+issue/  (196)
+├─ cross-cutting/               139
 │  ├─ concurrency/               12
 │  ├─ data/                      21
 │  ├─ database/                  11
 │  ├─ distributed/                3
 │  ├─ document-rendering/         2
 │  ├─ gui-platform/               2
-│  ├─ infra/                     15
-│  ├─ network/                   11
+│  ├─ infra/                     16
+│  ├─ network/                   12
 │  ├─ os/                         8
 │  ├─ reliability/               25
 │  ├─ search-engine/              8
 │  ├─ security/                  12
-│  └─ testing/                    6
-├─ java/                          5
+│  └─ testing/                    7
+├─ java/                          7
 │  ├─ spring/                     1
+│  ├─ tomcat/                     2
 │  └─ (언어 레벨 카드)            4
 ├─ kotlin/                       10
 │  ├─ spring/                     7
@@ -168,6 +169,7 @@ issue/  (191)
 - [nginx-broadband-defense-friendly-fire](cross-cutting/infra/nginx-broadband-defense-friendly-fire/) — 출처를 구분하지 않는 광역 방어(UA 차단·단일 버킷 레이트리밋)는 자기 자동화·검증 트래픽·정상 사용자를 오사한다 — allowlist·정확한 키로 범위를 좁힌다.
 - [path-derived-key-on-move](cross-cutting/infra/path-derived-key-on-move/) — 가변 속성(절대 경로)에서 파생한 키·캐시는 폴더 이동 순간 고아가 된다 — 이동은 키 재계산·캐시 무효화를 동반해야 한다.
 - [shallow-clone-history-boundary](cross-cutting/infra/shallow-clone-history-boundary/) — 얕은 clone 의 경계 커밋은 부모가 로컬에 없어 diff 는 파일 전체를 "추가"로, 조상 판정은 끊긴 길을 "조상 아님"으로 200 과 함께 답한다 — 경계 목록(`.git/shallow`)에 닿았는지 먼저 보고 "부모 없음"·"알 수 없음"을 따로 낸다.
+- [shared-daemon-blast-radius](cross-cutting/infra/shared-daemon-blast-radius/) — 같은 컨테이너 데몬 위의 작업은 그 데몬과 수명을 함께한다 — 한 작업이 실행마다 이미지를 다시 지으며 데몬 안 빌드 엔진의 드문 경쟁 결함(Go의 복구할 수 없는 맵 동시 접근 오류)을 수백 번 건드리자 데몬이 죽고 이웃 컨테이너가 함께 멈췄으므로, 같은 이미지는 한 번만 짓고, 연결 오류의 원인은 데몬 쪽 기록으로 가리며, "건드리지 않는다"는 명령 범위가 아니라 이웃의 상태로 확인한다.
 - [state-drift-delete-propagation](cross-cutting/infra/state-drift-delete-propagation/) — 같은 사실의 사본(설정·배포본·파생 상태·인덱스)은 삭제·변경이 전파되지 않으면 원본과 어긋난다 — 정본 단일 채널과 명시적 삭제(tombstone)로 수렴시킨다.
 - [sustained-sync-write-degradation](cross-cutting/infra/sustained-sync-write-degradation/) — 저장 경로의 쓰기 성능은 정상 상태가 아니다 — 지속 동기화 쓰기는 일정량 뒤 flush 지연이 커지며 꺾이고, 모든 비교 대상이 같은 벽에 닿으면 처리량 비교가 가려진다 — 상관·단독 재현·층 제거로 원인 층을 확정하고 flush 수·지연으로 판정한다.
 
@@ -180,6 +182,7 @@ issue/  (191)
 - [half-open-liveness-watchdog](cross-cutting/network/half-open-liveness-watchdog/) — 출력 전용·장기 스트리밍 연결은 상대가 사라져도 TCP 에러가 오지 않는다 — liveness는 앱이 의미 단위(완성 프레임·하트비트) 도착 시각으로 판정한다.
 - [http-cache-policy](cross-cutting/network/http-cache-policy/) — immutable·장기 캐시는 콘텐츠 주소화된 URL에만 쓰고, 상태 엔드포인트·버전 없는 정적 자원에는 캐시 정책을 명시해야 배포와 클라이언트가 어긋나지 않는다.
 - [http-streaming-status-locked](cross-cutting/network/http-streaming-status-locked/) — 응답 헤더가 커밋되는 순간 status는 확정되므로, 최종 상태를 보려면 커밋 이후가 아니라 가장 바깥 계층에서 확정 시점을 기준으로 관측해야 한다.
+- [keepalive-idle-close-race](cross-cutting/network/keepalive-idle-close-race/) — 서버가 쉬던 연결을 닫는 순간과 클라이언트가 그 연결을 다시 쓰는 순간이 겹치면 요청은 응답 없이 끊긴다 — 유휴 연결의 닫기가 업무와 같은 실행기 큐를 거치는 서버는 포화된 동안 그 창이 몇 초로 넓어지므로, 클라이언트 유휴 시간을 서버 keep-alive보다 짧게 두고 측정 도구는 연결 재사용을 끄며, 응답 없는 쓰기는 "결과 모름"으로 다룬다.
 - [payload-transfer-cost](cross-cutting/network/payload-transfer-cost/) — 전송 비용은 크기×빈도다 — 바뀌지 않는 대형 본문을 매 틱 재전송하거나 필터 없이 통째로 반환하면 메모리·지연이 누적되므로 메타만 싣고 본문은 요청 시 회수한다.
 - [proxy-passthrough](cross-cutting/network/proxy-passthrough/) — 프록시·BFF 계층마다 헤더(XFF·쿠키·prefix·상관 ID)·status·스트림을 명시적으로 왕복시켜야 하며, 전달받은 헤더는 신뢰 홉 기준으로만 믿는다.
 - [reverse-tunnel-nat-traversal](cross-cutting/network/reverse-tunnel-nat-traversal/) — NAT·서브넷 단절로 inbound가 불가하면 연결 방향을 역전(outbound 유지형 역터널·브로커)한다.
@@ -255,6 +258,7 @@ issue/  (191)
 - [green-masking](cross-cutting/testing/green-masking/) — 초록불은 테스트가 실패할 수 있었을 때만 증거다 — 무단언·약한 단언·수집 누락·캐시된 결과·표현 못 하는 픽스처·버그를 고정한 기대값은 결함을 통과시키므로 뮤테이션·대조군으로 이빨을 확인한다.
 - [performance-measurement-validity](cross-cutting/testing/performance-measurement-validity/) — 측정값이 유효하려면 생존자 편향·JIT 워밍업·수렴 전 캐시·생성기 자체의 자원 한계·데이터 부재를 배제해야 한다.
 - [property-test-cost-budget](cross-cutting/testing/property-test-cost-budget/) — 무작위·속성 테스트 비용은 케이스 × 단계 × 단계당 검사(+ 실패 뒤 축소)의 곱이고 구조 크기는 매개변수가 정한다 — 비싼 극단값은 결정적 단위 테스트로 옮기고 무거운 스모크는 release로, 축소는 실패할 때만 지불하는 비용(기본 4 × 케이스, 시간 무제한)임을 안다.
+- [reconcile-across-vantage-points](cross-cutting/testing/reconcile-across-vantage-points/) — 같은 자리에서 센 두 수는 그 자리에 닿지 않은 것을 함께 빠뜨려 대조가 조용히 맞는다 — 서버가 받은 일과 처리 코드가 본 일은 다르고(실행기 큐에서 취소된 호출은 처리 코드에 닿지 않는다), 넣은 장애가 일어났는지는 넣은 쪽의 셈으로 확인되지 않으므로, 선의 양 끝(보낸 쪽과 받은 쪽, 일을 한 쪽과 결과를 본 쪽)의 수를 견주고 같은 자리 대조를 남기면 그 자리의 빠짐 경로를 런타임 소스로 확인해 한계로 적는다.
 - [test-isolation-and-determinism](cross-cutting/testing/test-isolation-and-determinism/) — 테스트 결과가 코드가 아니라 환경(공유 상태 디렉토리·재사용 컨테이너·시드 상수·스레드 스케줄링)에 좌우되지 않게 격리하고 happens-before를 보장한다.
 - [test-tool-default-semantics](cross-cutting/testing/test-tool-default-semantics/) — 테스트 도구의 기본 의미(비선점 타임아웃·중첩 클래스 섀도잉·mock 패치 경로·호이스팅·lifespan 미실행·로거 비활성화)는 직관과 달라 테스트가 소실·무한 대기·무효화된다.
 - [verification-environment-parity](cross-cutting/testing/verification-environment-parity/) — 검증 환경(헤드리스 모드·jsdom·H2·standalone MockMvc·빌드 스테이지·curl)이 실행 환경을 재현하지 않으면 테스트는 결함 유무와 무관한 결과를 낸다 — 실제 경로·실 DB로 검증한다.
@@ -269,6 +273,11 @@ issue/  (191)
 #### [java/spring/](java/spring/) — Spring·JPA 기본 동작
 
 - [framework-default-contracts](java/spring/framework-default-contracts/) — Spring·JPA의 기본 동작(프록시 self-invocation·자동설정 back-off·빈 이름 파생·정적 전체 UPDATE·save=merge·필터 자동등록·조건 평가 순서)은 명시하지 않으면 조용히 다르게 동작한다.
+
+#### [java/tomcat/](java/tomcat/) — 서블릿 컨테이너·실행기
+
+- [close-without-response-fault](java/tomcat/close-without-response-fault/) — 서블릿 응답은 처리 코드가 끝난 뒤 컨테이너가 마무리해 내보내므로, 처리·커밋 뒤 "응답 없이 끊기" 장애는 연결 닫기 표시(`CLOSE_NOW`)만으로는 201과 본문이 그대로 나가 예외 없이 실패한다 — 커밋 전에 응답 출력도 멈추고(`setSuspended`), 컨테이너 내부 의존은 판마다 실행으로 다시 확인하며, 장애가 일어났는지는 위 층이 본 결과와 견준다.
+- [executor-queue-handoff-gauge](java/tomcat/executor-queue-handoff-gauge/) — Tomcat의 실행기는 빈 스레드가 있어도 일을 큐에 넣어 넘기므로 큐 길이 1은 "스레드를 기다렸다"가 아니다 — "기다림 없음"은 바쁜 스레드가 최대에 닿은 시간으로 보고, 게이지를 문턱과 견주기 전에 그 값을 만드는 구현을 읽는다.
 
 ### [kotlin/](kotlin/) — Kotlin/JVM·Spring
 
@@ -368,7 +377,7 @@ issue/  (191)
 
 ### silent-failure
 
-성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 — 34개
+성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 — 36개
 
 - [nested-sandbox-capability](cross-cutting/os/nested-sandbox-capability/) · `cross-cutting/os`
 - [single-slot-handoff-loss](cross-cutting/concurrency/single-slot-handoff-loss/) · `cross-cutting/concurrency`
@@ -399,7 +408,9 @@ issue/  (191)
 - [silent-failure-vs-artifact](cross-cutting/reliability/silent-failure-vs-artifact/) · `cross-cutting/reliability`
 - [silent-truncation-marker](cross-cutting/reliability/silent-truncation-marker/) · `cross-cutting/reliability`
 - [query-index-representation-mismatch](cross-cutting/search-engine/query-index-representation-mismatch/) · `cross-cutting/search-engine`
+- [reconcile-across-vantage-points](cross-cutting/testing/reconcile-across-vantage-points/) · `cross-cutting/testing`
 - [lazy-resolution-context-propagation](java/lazy-resolution-context-propagation/) · `java`
+- [close-without-response-fault](java/tomcat/close-without-response-fault/) · `java/tomcat`
 - [registration-mismatch-runtime-failure](rust/tauri/registration-mismatch-runtime-failure/) · `rust/tauri`
 - [argument-size-limit](shell/argument-size-limit/) · `shell`
 - [exit-status-semantics](shell/exit-status-semantics/) · `shell`
@@ -471,7 +482,7 @@ issue/  (191)
 
 ### race-condition
 
-순서·동시성에 따라 결과가 달라짐 — 12개
+순서·동시성에 따라 결과가 달라짐 — 13개
 
 - [aba-reusable-identifier](cross-cutting/concurrency/aba-reusable-identifier/) · `cross-cutting/concurrency`
 - [capture-context-at-request-time](cross-cutting/concurrency/capture-context-at-request-time/) · `cross-cutting/concurrency`
@@ -483,6 +494,7 @@ issue/  (191)
 - [snapshot-stream-cursor](cross-cutting/concurrency/snapshot-stream-cursor/) · `cross-cutting/concurrency`
 - [thread-affine-object-confinement](cross-cutting/concurrency/thread-affine-object-confinement/) · `cross-cutting/concurrency`
 - [monotonic-fencing](cross-cutting/distributed/monotonic-fencing/) · `cross-cutting/distributed`
+- [keepalive-idle-close-race](cross-cutting/network/keepalive-idle-close-race/) · `cross-cutting/network`
 - [script-modified-while-running](shell/script-modified-while-running/) · `shell`
 - [stale-render-state](typescript/react/stale-render-state/) · `typescript/react`
 
@@ -500,11 +512,12 @@ issue/  (191)
 
 ### test-reliability
 
-초록불이 결함 유무를 말해 주는가 — 9개
+초록불이 결함 유무를 말해 주는가 — 10개
 
 - [lost-wakeup-on-flag-clear](cross-cutting/concurrency/lost-wakeup-on-flag-clear/) · `cross-cutting/concurrency`
 - [green-masking](cross-cutting/testing/green-masking/) · `cross-cutting/testing`
 - [performance-measurement-validity](cross-cutting/testing/performance-measurement-validity/) · `cross-cutting/testing`
+- [reconcile-across-vantage-points](cross-cutting/testing/reconcile-across-vantage-points/) · `cross-cutting/testing`
 - [test-isolation-and-determinism](cross-cutting/testing/test-isolation-and-determinism/) · `cross-cutting/testing`
 - [test-tool-default-semantics](cross-cutting/testing/test-tool-default-semantics/) · `cross-cutting/testing`
 - [verification-environment-parity](cross-cutting/testing/verification-environment-parity/) · `cross-cutting/testing`

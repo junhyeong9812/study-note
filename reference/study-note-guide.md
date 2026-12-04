@@ -20,6 +20,7 @@ study-note의 폴더는 성격이 둘로 나뉜다.\
 | 갈래 | 폴더 | 목적 | 파일 구조 | 골격 |
 |---|---|---|---|---|
 | **훈련** | `cs/` | 기억에서 꺼내는 연습(인출) | 3파일: `1-question` / `2-summary` / `3-answer` | §2 |
+| **훈련 — 들여온 초안** | `playground/` | 옛 학습 사이트(Code Playground)의 항목으로 하는 인출 연습 — 모델 집필 · 사람 검수 전 | 3파일 + `metadata` | §2-1 · [playground/README.md](../playground/README.md) |
 | **기록 — 실험** | `lab/` | 무엇을 알고 싶었고 무엇이 나왔나 | 프로젝트=폴더, README 하나 | §2-A |
 | **기록 — 구현** | `project/` | 이 문제를 왜 이렇게 풀었나 | 이슈=폴더, README 하나 | §2-B |
 | **기록 — 기여** | `opensource/` | 남의 코드를 왜 이렇게 고쳤나 | PR=폴더, 파일 5개 | §2-B2 |

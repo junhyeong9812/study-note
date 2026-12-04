@@ -1,0 +1,2350 @@
+{
+  "category": "typography",
+  "categoryName": "타이포그래피",
+  "description": "글꼴, 텍스트 정렬, 간격, 장식 관련 CSS 속성",
+  "properties": [
+    {
+      "id": "font",
+      "name": "font",
+      "subcategory": "font",
+      "description": "글꼴 관련 속성을 한꺼번에 설정하는 단축 속성",
+      "syntax": "font: [<font-style>] [<font-variant>] [<font-weight>] [<font-stretch>] <font-size>[/<line-height>] <font-family>",
+      "values": [
+        {
+          "value": "<font-style>",
+          "description": "italic, oblique 등 글꼴 스타일"
+        },
+        {
+          "value": "<font-variant>",
+          "description": "small-caps 등 변형"
+        },
+        {
+          "value": "<font-weight>",
+          "description": "굵기 (100~900, bold 등)"
+        },
+        {
+          "value": "<font-size>",
+          "description": "글꼴 크기"
+        },
+        {
+          "value": "<line-height>",
+          "description": "줄 높이 (font-size 뒤에 / 로 구분)"
+        },
+        {
+          "value": "<font-family>",
+          "description": "글꼴 이름"
+        },
+        {
+          "value": "caption",
+          "description": "캡션 컨트롤에 사용되는 시스템 글꼴"
+        },
+        {
+          "value": "icon",
+          "description": "아이콘 레이블에 사용되는 시스템 글꼴"
+        },
+        {
+          "value": "menu",
+          "description": "메뉴에 사용되는 시스템 글꼴"
+        },
+        {
+          "value": "message-box",
+          "description": "대화 상자에 사용되는 시스템 글꼴"
+        },
+        {
+          "value": "small-caption",
+          "description": "작은 캡션에 사용되는 시스템 글꼴"
+        },
+        {
+          "value": "status-bar",
+          "description": "상태 표시줄에 사용되는 시스템 글꼴"
+        }
+      ],
+      "defaultValue": "브라우저 기본값",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "폰트",
+        "글꼴",
+        "단축속성",
+        "서체"
+      ],
+      "component": {
+        "html": "<p class=\"text\">The quick brown fox jumps over the lazy dog. 다람쥐 헌 쳇바퀴에 타고파.</p>",
+        "css": ".text { font: italic bold 18px/1.6 Georgia, serif; color: #1e293b; max-width: 360px; }",
+        "editableProperties": [
+          "font"
+        ]
+      },
+      "relatedProperties": [
+        "font-family",
+        "font-size",
+        "font-weight",
+        "font-style",
+        "font-variant",
+        "line-height"
+      ],
+      "tips": "font 단축 속성 사용 시 font-size와 font-family는 필수. 생략된 속성은 초기값으로 리셋되므로 주의."
+    },
+    {
+      "id": "font-family",
+      "name": "font-family",
+      "subcategory": "font",
+      "description": "요소에 사용할 글꼴 목록을 우선순위 순으로 지정",
+      "syntax": "font-family: <family-name> | <generic-family>",
+      "values": [
+        {
+          "value": "<family-name>",
+          "description": "구체적 글꼴 이름 (예: \"Noto Sans KR\", Arial)"
+        },
+        {
+          "value": "serif",
+          "description": "세리프(명조) 계열 기본 글꼴"
+        },
+        {
+          "value": "sans-serif",
+          "description": "산세리프(고딕) 계열 기본 글꼴"
+        },
+        {
+          "value": "monospace",
+          "description": "고정폭 글꼴"
+        },
+        {
+          "value": "cursive",
+          "description": "필기체 계열 글꼴"
+        },
+        {
+          "value": "fantasy",
+          "description": "장식용 글꼴"
+        },
+        {
+          "value": "system-ui",
+          "description": "운영체제 기본 UI 글꼴"
+        },
+        {
+          "value": "ui-serif",
+          "description": "시스템 세리프 UI 글꼴"
+        },
+        {
+          "value": "ui-sans-serif",
+          "description": "시스템 산세리프 UI 글꼴"
+        },
+        {
+          "value": "ui-monospace",
+          "description": "시스템 고정폭 UI 글꼴"
+        }
+      ],
+      "defaultValue": "브라우저 기본 글꼴",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "폰트패밀리",
+        "글꼴",
+        "서체",
+        "글꼴목록",
+        "폰트이름"
+      ],
+      "component": {
+        "html": "<p class=\"serif\">Serif: 세리프 글꼴 예시</p>\n<p class=\"sans\">Sans-serif: 고딕 글꼴 예시</p>\n<p class=\"mono\">Monospace: 고정폭 글꼴 예시</p>",
+        "css": ".serif { font-family: Georgia, 'Times New Roman', serif; font-size: 18px; margin-bottom: 8px; }\n.sans { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 18px; margin-bottom: 8px; }\n.mono { font-family: 'Courier New', Courier, monospace; font-size: 18px; }",
+        "editableProperties": [
+          "font-family"
+        ]
+      },
+      "relatedProperties": [
+        "font",
+        "font-size",
+        "font-weight"
+      ],
+      "tips": "글꼴 이름에 공백이 있으면 따옴표로 감싸야 함. 항상 마지막에 generic family를 폴백으로 지정."
+    },
+    {
+      "id": "font-size",
+      "name": "font-size",
+      "subcategory": "font",
+      "description": "글꼴의 크기를 설정",
+      "syntax": "font-size: <absolute-size> | <relative-size> | <length-percentage> | math",
+      "values": [
+        {
+          "value": "<length>",
+          "description": "px, em, rem 등 고정/상대 단위 값"
+        },
+        {
+          "value": "<percentage>",
+          "description": "부모 요소 font-size 기준 백분율"
+        },
+        {
+          "value": "xx-small",
+          "description": "매우 작은 크기"
+        },
+        {
+          "value": "x-small",
+          "description": "작은 크기"
+        },
+        {
+          "value": "small",
+          "description": "약간 작은 크기"
+        },
+        {
+          "value": "medium",
+          "description": "중간 크기 (기본값)"
+        },
+        {
+          "value": "large",
+          "description": "약간 큰 크기"
+        },
+        {
+          "value": "x-large",
+          "description": "큰 크기"
+        },
+        {
+          "value": "xx-large",
+          "description": "매우 큰 크기"
+        },
+        {
+          "value": "xxx-large",
+          "description": "가장 큰 크기"
+        },
+        {
+          "value": "smaller",
+          "description": "부모보다 한 단계 작게"
+        },
+        {
+          "value": "larger",
+          "description": "부모보다 한 단계 크게"
+        }
+      ],
+      "defaultValue": "medium",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "폰트사이즈",
+        "글꼴크기",
+        "글자크기",
+        "텍스트크기"
+      ],
+      "component": {
+        "html": "<p class=\"small\">Small (14px)</p>\n<p class=\"medium\">Medium (16px)</p>\n<p class=\"large\">Large (24px)</p>\n<p class=\"xlarge\">X-Large (32px)</p>",
+        "css": ".small { font-size: 14px; margin-bottom: 4px; }\n.medium { font-size: 16px; margin-bottom: 4px; }\n.large { font-size: 24px; margin-bottom: 4px; }\n.xlarge { font-size: 32px; }",
+        "editableProperties": [
+          "font-size"
+        ]
+      },
+      "relatedProperties": [
+        "font",
+        "font-size-adjust",
+        "line-height"
+      ],
+      "tips": "접근성을 위해 rem 사용을 권장. em은 부모를 기준으로, rem은 루트(html)를 기준으로 계산."
+    },
+    {
+      "id": "font-weight",
+      "name": "font-weight",
+      "subcategory": "font",
+      "description": "글꼴의 굵기(두께)를 설정",
+      "syntax": "font-weight: <number> | normal | bold | bolder | lighter",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본 굵기 (400과 동일)"
+        },
+        {
+          "value": "bold",
+          "description": "굵게 (700과 동일)"
+        },
+        {
+          "value": "bolder",
+          "description": "부모보다 한 단계 굵게"
+        },
+        {
+          "value": "lighter",
+          "description": "부모보다 한 단계 가늘게"
+        },
+        {
+          "value": "<number>",
+          "description": "1~1000 사이 숫자 (100 단위가 일반적)"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "폰트웨이트",
+        "글꼴굵기",
+        "두께",
+        "볼드",
+        "굵기"
+      ],
+      "component": {
+        "html": "<p class=\"w100\">Weight 100 (Thin)</p>\n<p class=\"w400\">Weight 400 (Normal)</p>\n<p class=\"w700\">Weight 700 (Bold)</p>\n<p class=\"w900\">Weight 900 (Black)</p>",
+        "css": ".w100 { font-weight: 100; font-size: 18px; margin-bottom: 4px; }\n.w400 { font-weight: 400; font-size: 18px; margin-bottom: 4px; }\n.w700 { font-weight: 700; font-size: 18px; margin-bottom: 4px; }\n.w900 { font-weight: 900; font-size: 18px; }",
+        "editableProperties": [
+          "font-weight"
+        ]
+      },
+      "relatedProperties": [
+        "font",
+        "font-style",
+        "font-synthesis"
+      ],
+      "tips": "가변 글꼴(variable font)은 1~1000 사이 모든 값을 지원. 일반 글꼴은 사용 가능한 굵기만 매핑."
+    },
+    {
+      "id": "font-style",
+      "name": "font-style",
+      "subcategory": "font",
+      "description": "글꼴을 기울임꼴(이탤릭)로 설정",
+      "syntax": "font-style: normal | italic | oblique [<angle>]",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본 스타일 (기울임 없음)"
+        },
+        {
+          "value": "italic",
+          "description": "이탤릭체 사용 (글꼴에 이탤릭 디자인이 있는 경우)"
+        },
+        {
+          "value": "oblique",
+          "description": "글자를 기울여서 표시"
+        },
+        {
+          "value": "oblique <angle>",
+          "description": "지정한 각도만큼 기울임 (기본 14deg)"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "폰트스타일",
+        "이탤릭",
+        "기울임",
+        "기울임꼴"
+      ],
+      "component": {
+        "html": "<p class=\"normal\">Normal style 기본 스타일</p>\n<p class=\"italic\">Italic style 이탤릭 스타일</p>\n<p class=\"oblique\">Oblique style 오블리크 스타일</p>",
+        "css": ".normal { font-style: normal; font-size: 18px; margin-bottom: 4px; }\n.italic { font-style: italic; font-size: 18px; margin-bottom: 4px; }\n.oblique { font-style: oblique 12deg; font-size: 18px; }",
+        "editableProperties": [
+          "font-style"
+        ]
+      },
+      "relatedProperties": [
+        "font",
+        "font-weight",
+        "font-synthesis"
+      ],
+      "tips": "italic은 별도 디자인된 이탤릭 글꼴을 사용하고, oblique는 일반 글꼴을 단순히 기울인 것. 시맨틱 강조는 <em> 태그를 사용."
+    },
+    {
+      "id": "font-variant",
+      "name": "font-variant",
+      "subcategory": "font",
+      "description": "글꼴 변형 관련 속성을 한꺼번에 설정하는 단축 속성",
+      "syntax": "font-variant: normal | none | <variant-values>",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본값, 변형 없음"
+        },
+        {
+          "value": "none",
+          "description": "모든 변형 비활성화"
+        },
+        {
+          "value": "small-caps",
+          "description": "소문자를 작은 대문자로 표시"
+        },
+        {
+          "value": "all-small-caps",
+          "description": "모든 글자를 작은 대문자로"
+        },
+        {
+          "value": "petite-caps",
+          "description": "작은 대문자(petite)"
+        },
+        {
+          "value": "all-petite-caps",
+          "description": "모든 글자를 petite caps로"
+        },
+        {
+          "value": "unicase",
+          "description": "대문자와 small-caps 혼합"
+        },
+        {
+          "value": "titling-caps",
+          "description": "타이틀용 대문자"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "폰트배리언트",
+        "글꼴변형",
+        "소문자대문자",
+        "스몰캡스"
+      ],
+      "component": {
+        "html": "<p class=\"normal\">Normal Text Example</p>\n<p class=\"small-caps\">Small Caps Text Example</p>",
+        "css": ".normal { font-variant: normal; font-size: 18px; margin-bottom: 8px; }\n.small-caps { font-variant: small-caps; font-size: 18px; }",
+        "editableProperties": [
+          "font-variant"
+        ]
+      },
+      "relatedProperties": [
+        "font",
+        "font-variant-ligatures",
+        "font-variant-caps",
+        "font-variant-numeric"
+      ],
+      "tips": "font-variant는 여러 하위 속성의 단축형. 세밀한 제어가 필요하면 개별 속성을 사용."
+    },
+    {
+      "id": "font-stretch",
+      "name": "font-stretch",
+      "subcategory": "font",
+      "description": "글꼴의 장평(너비)을 설정",
+      "syntax": "font-stretch: <percentage> | ultra-condensed | extra-condensed | condensed | semi-condensed | normal | semi-expanded | expanded | extra-expanded | ultra-expanded",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본 너비 (100%)"
+        },
+        {
+          "value": "ultra-condensed",
+          "description": "가장 좁은 너비 (50%)"
+        },
+        {
+          "value": "extra-condensed",
+          "description": "매우 좁은 너비 (62.5%)"
+        },
+        {
+          "value": "condensed",
+          "description": "좁은 너비 (75%)"
+        },
+        {
+          "value": "semi-condensed",
+          "description": "약간 좁은 너비 (87.5%)"
+        },
+        {
+          "value": "semi-expanded",
+          "description": "약간 넓은 너비 (112.5%)"
+        },
+        {
+          "value": "expanded",
+          "description": "넓은 너비 (125%)"
+        },
+        {
+          "value": "extra-expanded",
+          "description": "매우 넓은 너비 (150%)"
+        },
+        {
+          "value": "ultra-expanded",
+          "description": "가장 넓은 너비 (200%)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "50%~200% 사이의 백분율 값"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "폰트스트레치",
+        "장평",
+        "글꼴너비",
+        "글자폭"
+      ],
+      "component": {
+        "html": "<p class=\"condensed\">Condensed 좁은 글꼴</p>\n<p class=\"normal\">Normal 기본 글꼴</p>\n<p class=\"expanded\">Expanded 넓은 글꼴</p>",
+        "css": ".condensed { font-stretch: condensed; font-size: 18px; margin-bottom: 4px; }\n.normal { font-stretch: normal; font-size: 18px; margin-bottom: 4px; }\n.expanded { font-stretch: expanded; font-size: 18px; }",
+        "editableProperties": [
+          "font-stretch"
+        ]
+      },
+      "relatedProperties": [
+        "font",
+        "font-weight",
+        "font-variation-settings"
+      ],
+      "tips": "해당 글꼴이 다양한 너비를 지원해야 효과가 보임. 가변 글꼴에서 wdth 축으로 제어 가능."
+    },
+    {
+      "id": "font-size-adjust",
+      "name": "font-size-adjust",
+      "subcategory": "font",
+      "description": "소문자 높이(x-height)를 기준으로 글꼴 크기를 조정",
+      "syntax": "font-size-adjust: none | <number> | from-font",
+      "values": [
+        {
+          "value": "none",
+          "description": "조정하지 않음"
+        },
+        {
+          "value": "<number>",
+          "description": "x-height / font-size 비율 값"
+        },
+        {
+          "value": "from-font",
+          "description": "첫 번째 사용 가능한 글꼴의 비율을 사용"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "폰트사이즈어저스트",
+        "글꼴크기조정",
+        "x높이",
+        "폴백글꼴"
+      ],
+      "component": {
+        "html": "<p class=\"no-adjust\">Without adjust: ABCabc (Verdana → Times)</p>\n<p class=\"adjust\">With adjust (0.58): ABCabc (Verdana → Times)</p>",
+        "css": ".no-adjust { font-family: Verdana, 'Times New Roman', serif; font-size: 18px; margin-bottom: 8px; }\n.adjust { font-family: Verdana, 'Times New Roman', serif; font-size: 18px; font-size-adjust: 0.58; }",
+        "editableProperties": [
+          "font-size-adjust"
+        ]
+      },
+      "relatedProperties": [
+        "font-size",
+        "font-family"
+      ],
+      "tips": "폴백 글꼴로 바뀔 때 시각적 크기 차이를 줄이는 데 유용. Verdana의 aspect ratio는 약 0.58."
+    },
+    {
+      "id": "font-kerning",
+      "name": "font-kerning",
+      "subcategory": "font",
+      "description": "글꼴에 내장된 커닝(글자 간격 미세 조정) 정보 사용 여부를 설정",
+      "syntax": "font-kerning: auto | normal | none",
+      "values": [
+        {
+          "value": "auto",
+          "description": "브라우저가 결정 (기본값)"
+        },
+        {
+          "value": "normal",
+          "description": "커닝 활성화"
+        },
+        {
+          "value": "none",
+          "description": "커닝 비활성화"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "폰트커닝",
+        "글자간격미세조정",
+        "커닝",
+        "kerning"
+      ],
+      "component": {
+        "html": "<p class=\"kern-on\">kerning on: AVATAR WAV Type</p>\n<p class=\"kern-off\">kerning off: AVATAR WAV Type</p>",
+        "css": ".kern-on { font-kerning: normal; font-size: 28px; margin-bottom: 8px; font-family: serif; }\n.kern-off { font-kerning: none; font-size: 28px; font-family: serif; }",
+        "editableProperties": [
+          "font-kerning"
+        ]
+      },
+      "relatedProperties": [
+        "letter-spacing",
+        "font-feature-settings"
+      ],
+      "tips": "AV, WA, To 같은 특정 글자 조합에서 시각적 차이가 두드러짐. letter-spacing과 별개의 기능."
+    },
+    {
+      "id": "font-optical-sizing",
+      "name": "font-optical-sizing",
+      "subcategory": "font",
+      "description": "글꼴 크기에 따라 글리프 형태를 자동으로 최적화할지 설정",
+      "syntax": "font-optical-sizing: auto | none",
+      "values": [
+        {
+          "value": "auto",
+          "description": "광학 크기 조정 활성화 (기본값)"
+        },
+        {
+          "value": "none",
+          "description": "광학 크기 조정 비활성화"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "폰트옵티컬사이징",
+        "광학크기조정",
+        "가변글꼴"
+      ],
+      "component": {
+        "html": "<p class=\"opt-on\" style=\"font-size:10px\">Optical sizing ON (10px)</p>\n<p class=\"opt-on\" style=\"font-size:48px\">Optical sizing ON (48px)</p>",
+        "css": ".opt-on { font-optical-sizing: auto; font-family: 'Roboto Flex', sans-serif; margin-bottom: 8px; }",
+        "editableProperties": [
+          "font-optical-sizing"
+        ]
+      },
+      "relatedProperties": [
+        "font-variation-settings",
+        "font-size"
+      ],
+      "tips": "가변 글꼴이 opsz 축을 지원할 때만 효과. 작은 크기에서는 획이 굵어지고, 큰 크기에서는 세밀해짐."
+    },
+    {
+      "id": "font-synthesis",
+      "name": "font-synthesis",
+      "subcategory": "font",
+      "description": "브라우저가 누락된 굵은체/기울임체/소문자대문자를 인위적으로 합성할지 설정",
+      "syntax": "font-synthesis: none | [weight] [style] [small-caps] [position]",
+      "values": [
+        {
+          "value": "none",
+          "description": "합성하지 않음"
+        },
+        {
+          "value": "weight",
+          "description": "굵은체 합성 허용"
+        },
+        {
+          "value": "style",
+          "description": "기울임체 합성 허용"
+        },
+        {
+          "value": "small-caps",
+          "description": "소문자 대문자 합성 허용"
+        },
+        {
+          "value": "position",
+          "description": "위첨자/아래첨자 합성 허용"
+        }
+      ],
+      "defaultValue": "weight style small-caps position",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "폰트신세시스",
+        "글꼴합성",
+        "가짜굵기",
+        "가짜이탤릭"
+      ],
+      "component": {
+        "html": "<p class=\"synth\"><strong>합성 Bold</strong> <em>합성 Italic</em></p>\n<p class=\"no-synth\"><strong>합성 차단 Bold</strong> <em>합성 차단 Italic</em></p>",
+        "css": ".synth { font-family: 'Noto Sans KR', sans-serif; font-size: 18px; margin-bottom: 8px; font-synthesis: weight style; }\n.no-synth { font-family: 'Noto Sans KR', sans-serif; font-size: 18px; font-synthesis: none; }",
+        "editableProperties": [
+          "font-synthesis"
+        ]
+      },
+      "relatedProperties": [
+        "font-weight",
+        "font-style",
+        "font-variant"
+      ],
+      "tips": "CJK(한중일) 글꼴에서 합성 볼드/이탤릭은 품질이 낮으므로 font-synthesis: none 권장."
+    },
+    {
+      "id": "font-variant-ligatures",
+      "name": "font-variant-ligatures",
+      "subcategory": "font",
+      "description": "합자(ligature) 사용 여부를 세밀하게 제어",
+      "syntax": "font-variant-ligatures: normal | none | <ligature-values>",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본 합자 활성화"
+        },
+        {
+          "value": "none",
+          "description": "모든 합자 비활성화"
+        },
+        {
+          "value": "common-ligatures",
+          "description": "일반 합자 활성화 (fi, fl 등)"
+        },
+        {
+          "value": "no-common-ligatures",
+          "description": "일반 합자 비활성화"
+        },
+        {
+          "value": "discretionary-ligatures",
+          "description": "선택적 합자 활성화"
+        },
+        {
+          "value": "no-discretionary-ligatures",
+          "description": "선택적 합자 비활성화"
+        },
+        {
+          "value": "contextual",
+          "description": "문맥 대체 활성화"
+        },
+        {
+          "value": "no-contextual",
+          "description": "문맥 대체 비활성화"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "합자",
+        "리거처",
+        "폰트배리언트리거처",
+        "fi합자"
+      ],
+      "component": {
+        "html": "<p class=\"lig-on\">fi fl ffi office difficult</p>\n<p class=\"lig-off\">fi fl ffi office difficult</p>",
+        "css": ".lig-on { font-variant-ligatures: common-ligatures; font-size: 24px; font-family: serif; margin-bottom: 8px; }\n.lig-off { font-variant-ligatures: no-common-ligatures; font-size: 24px; font-family: serif; }",
+        "editableProperties": [
+          "font-variant-ligatures"
+        ]
+      },
+      "relatedProperties": [
+        "font-variant",
+        "font-feature-settings"
+      ],
+      "tips": "코드 에디터에서는 합자를 활성화(예: Fira Code)하여 연산자를 보기 좋게 표시 가능."
+    },
+    {
+      "id": "font-variant-caps",
+      "name": "font-variant-caps",
+      "subcategory": "font",
+      "description": "대문자 변형 글리프의 사용을 제어",
+      "syntax": "font-variant-caps: normal | small-caps | all-small-caps | petite-caps | all-petite-caps | unicase | titling-caps",
+      "values": [
+        {
+          "value": "normal",
+          "description": "변형 없음"
+        },
+        {
+          "value": "small-caps",
+          "description": "소문자를 작은 대문자로"
+        },
+        {
+          "value": "all-small-caps",
+          "description": "모든 글자를 작은 대문자로"
+        },
+        {
+          "value": "petite-caps",
+          "description": "소문자를 petite 대문자로"
+        },
+        {
+          "value": "all-petite-caps",
+          "description": "모든 글자를 petite 대문자로"
+        },
+        {
+          "value": "unicase",
+          "description": "대문자 + small-caps 혼합"
+        },
+        {
+          "value": "titling-caps",
+          "description": "타이틀 전용 대문자"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "스몰캡스",
+        "대문자변형",
+        "폰트배리언트캡스"
+      ],
+      "component": {
+        "html": "<p class=\"normal\">Normal: Hello World</p>\n<p class=\"sc\">Small-Caps: Hello World</p>\n<p class=\"asc\">All-Small-Caps: Hello World</p>",
+        "css": ".normal { font-variant-caps: normal; font-size: 18px; margin-bottom: 4px; }\n.sc { font-variant-caps: small-caps; font-size: 18px; margin-bottom: 4px; }\n.asc { font-variant-caps: all-small-caps; font-size: 18px; }",
+        "editableProperties": [
+          "font-variant-caps"
+        ]
+      },
+      "relatedProperties": [
+        "font-variant",
+        "text-transform"
+      ],
+      "tips": "법률 문서, 약어, 제목 등에서 시각적으로 세련된 대문자 표현에 유용."
+    },
+    {
+      "id": "font-variant-numeric",
+      "name": "font-variant-numeric",
+      "subcategory": "font",
+      "description": "숫자, 분수, 서수 표기의 글리프 변형을 제어",
+      "syntax": "font-variant-numeric: normal | <numeric-values>",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본 숫자 형태"
+        },
+        {
+          "value": "lining-nums",
+          "description": "라이닝 숫자 (대문자 높이에 정렬)"
+        },
+        {
+          "value": "oldstyle-nums",
+          "description": "올드스타일 숫자 (소문자처럼 들쭉날쭉)"
+        },
+        {
+          "value": "proportional-nums",
+          "description": "비례 너비 숫자"
+        },
+        {
+          "value": "tabular-nums",
+          "description": "고정 너비 숫자 (표 정렬에 유용)"
+        },
+        {
+          "value": "diagonal-fractions",
+          "description": "대각선 분수 (예: ½)"
+        },
+        {
+          "value": "stacked-fractions",
+          "description": "수직 분수"
+        },
+        {
+          "value": "ordinal",
+          "description": "서수 표기 (1st, 2nd)"
+        },
+        {
+          "value": "slashed-zero",
+          "description": "0에 빗금 추가 (O와 구별)"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "숫자변형",
+        "테뷸러숫자",
+        "올드스타일숫자",
+        "분수표기"
+      ],
+      "component": {
+        "html": "<p class=\"tabular\">Tabular: 1,234,567.89</p>\n<p class=\"oldstyle\">Oldstyle: 1,234,567.89</p>\n<p class=\"fraction\">Fraction: 1/2 3/4</p>",
+        "css": ".tabular { font-variant-numeric: tabular-nums; font-size: 20px; margin-bottom: 4px; }\n.oldstyle { font-variant-numeric: oldstyle-nums; font-size: 20px; margin-bottom: 4px; }\n.fraction { font-variant-numeric: diagonal-fractions; font-size: 20px; }",
+        "editableProperties": [
+          "font-variant-numeric"
+        ]
+      },
+      "relatedProperties": [
+        "font-variant",
+        "font-feature-settings"
+      ],
+      "tips": "표나 가격 목록에서 tabular-nums를 사용하면 숫자가 열에 깔끔하게 정렬됨."
+    },
+    {
+      "id": "font-feature-settings",
+      "name": "font-feature-settings",
+      "subcategory": "font",
+      "description": "OpenType 글꼴 기능을 직접 제어",
+      "syntax": "font-feature-settings: normal | <feature-tag-value>",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본 설정 사용"
+        },
+        {
+          "value": "\"liga\" 1",
+          "description": "합자 활성화"
+        },
+        {
+          "value": "\"liga\" 0",
+          "description": "합자 비활성화"
+        },
+        {
+          "value": "\"smcp\"",
+          "description": "소문자 대문자 활성화"
+        },
+        {
+          "value": "\"tnum\"",
+          "description": "고정폭 숫자 활성화"
+        },
+        {
+          "value": "\"onum\"",
+          "description": "올드스타일 숫자 활성화"
+        },
+        {
+          "value": "\"kern\"",
+          "description": "커닝 활성화"
+        },
+        {
+          "value": "\"ss01\"",
+          "description": "스타일 세트 01 활성화"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "오픈타입",
+        "폰트피처",
+        "글꼴기능",
+        "리거처",
+        "커닝"
+      ],
+      "component": {
+        "html": "<p class=\"feat\">fi fl ffi 1234567890</p>\n<p class=\"no-feat\">fi fl ffi 1234567890</p>",
+        "css": ".feat { font-feature-settings: \"liga\" 1, \"tnum\" 1; font-size: 22px; font-family: serif; margin-bottom: 8px; }\n.no-feat { font-feature-settings: \"liga\" 0, \"tnum\" 0; font-size: 22px; font-family: serif; }",
+        "editableProperties": [
+          "font-feature-settings"
+        ]
+      },
+      "relatedProperties": [
+        "font-variant-ligatures",
+        "font-variant-numeric",
+        "font-kerning"
+      ],
+      "tips": "가능하면 font-variant 하위 속성을 사용하고, 지원되지 않는 기능만 font-feature-settings로 제어."
+    },
+    {
+      "id": "font-variation-settings",
+      "name": "font-variation-settings",
+      "subcategory": "font",
+      "description": "가변 글꼴의 변형 축(variation axis)을 직접 제어",
+      "syntax": "font-variation-settings: normal | [<string> <number>]#",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본 축 설정 사용"
+        },
+        {
+          "value": "\"wght\" <number>",
+          "description": "굵기 축 (1~1000)"
+        },
+        {
+          "value": "\"wdth\" <number>",
+          "description": "너비 축 (50~200)"
+        },
+        {
+          "value": "\"slnt\" <number>",
+          "description": "기울기 축 (-90~90)"
+        },
+        {
+          "value": "\"ital\" <number>",
+          "description": "이탤릭 축 (0 또는 1)"
+        },
+        {
+          "value": "\"opsz\" <number>",
+          "description": "광학 크기 축"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "가변글꼴",
+        "배리에이션",
+        "폰트축",
+        "variable font"
+      ],
+      "component": {
+        "html": "<p class=\"var1\">Weight 300, Width 100</p>\n<p class=\"var2\">Weight 700, Width 125</p>",
+        "css": ".var1 { font-variation-settings: 'wght' 300, 'wdth' 100; font-size: 20px; font-family: 'Roboto Flex', sans-serif; margin-bottom: 8px; }\n.var2 { font-variation-settings: 'wght' 700, 'wdth' 125; font-size: 20px; font-family: 'Roboto Flex', sans-serif; }",
+        "editableProperties": [
+          "font-variation-settings"
+        ]
+      },
+      "relatedProperties": [
+        "font-weight",
+        "font-stretch",
+        "font-style",
+        "font-optical-sizing"
+      ],
+      "tips": "가능하면 font-weight, font-stretch 등 상위 속성을 사용하고, 커스텀 축만 이 속성으로 제어."
+    },
+    {
+      "id": "text-align",
+      "name": "text-align",
+      "subcategory": "text",
+      "description": "블록 요소 내 인라인 콘텐츠의 수평 정렬 방식을 설정",
+      "syntax": "text-align: start | end | left | right | center | justify | match-parent",
+      "values": [
+        {
+          "value": "start",
+          "description": "쓰기 방향 시작쪽 정렬 (기본값)"
+        },
+        {
+          "value": "end",
+          "description": "쓰기 방향 끝쪽 정렬"
+        },
+        {
+          "value": "left",
+          "description": "왼쪽 정렬"
+        },
+        {
+          "value": "right",
+          "description": "오른쪽 정렬"
+        },
+        {
+          "value": "center",
+          "description": "가운데 정렬"
+        },
+        {
+          "value": "justify",
+          "description": "양쪽 정렬 (단어 간격을 조절하여 양쪽 끝 맞춤)"
+        },
+        {
+          "value": "match-parent",
+          "description": "부모의 정렬 방식을 상속하되, start/end를 물리적 방향으로 변환"
+        }
+      ],
+      "defaultValue": "start",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "텍스트정렬",
+        "문단정렬",
+        "가운데정렬",
+        "양쪽정렬",
+        "좌우정렬"
+      ],
+      "component": {
+        "html": "<div class=\"left\">Left 왼쪽 정렬</div>\n<div class=\"center\">Center 가운데 정렬</div>\n<div class=\"right\">Right 오른쪽 정렬</div>\n<div class=\"justify\">Justify 양쪽 정렬은 긴 텍스트에서 효과가 보입니다. 단어 사이 간격이 조정됩니다.</div>",
+        "css": ".left { text-align: left; background: #e2e8f0; padding: 8px; margin-bottom: 4px; border-radius: 4px; }\n.center { text-align: center; background: #dbeafe; padding: 8px; margin-bottom: 4px; border-radius: 4px; }\n.right { text-align: right; background: #e2e8f0; padding: 8px; margin-bottom: 4px; border-radius: 4px; }\n.justify { text-align: justify; background: #dbeafe; padding: 8px; border-radius: 4px; }",
+        "editableProperties": [
+          "text-align"
+        ]
+      },
+      "relatedProperties": [
+        "text-align-last",
+        "text-indent",
+        "direction"
+      ],
+      "tips": "justify 사용 시 hyphens: auto를 함께 쓰면 더 자연스러운 양쪽 정렬 가능."
+    },
+    {
+      "id": "text-align-last",
+      "name": "text-align-last",
+      "subcategory": "text",
+      "description": "블록 요소의 마지막 줄(또는 강제 줄바꿈 직전 줄)의 정렬 방식을 설정",
+      "syntax": "text-align-last: auto | start | end | left | right | center | justify",
+      "values": [
+        {
+          "value": "auto",
+          "description": "text-align 값을 따름 (justify인 경우 start)"
+        },
+        {
+          "value": "start",
+          "description": "쓰기 방향 시작쪽 정렬"
+        },
+        {
+          "value": "end",
+          "description": "쓰기 방향 끝쪽 정렬"
+        },
+        {
+          "value": "left",
+          "description": "왼쪽 정렬"
+        },
+        {
+          "value": "right",
+          "description": "오른쪽 정렬"
+        },
+        {
+          "value": "center",
+          "description": "가운데 정렬"
+        },
+        {
+          "value": "justify",
+          "description": "양쪽 정렬"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "마지막줄정렬",
+        "텍스트얼라인라스트",
+        "양쪽정렬마지막줄"
+      ],
+      "component": {
+        "html": "<p class=\"text\">이것은 양쪽 정렬된 긴 문단 텍스트입니다. 마지막 줄의 정렬 방식을 별도로 지정할 수 있습니다. 충분히 긴 텍스트가 필요합니다.</p>",
+        "css": ".text { text-align: justify; text-align-last: center; font-size: 16px; max-width: 300px; background: #e2e8f0; padding: 12px; border-radius: 4px; }",
+        "editableProperties": [
+          "text-align-last"
+        ]
+      },
+      "relatedProperties": [
+        "text-align",
+        "text-justify"
+      ],
+      "tips": "text-align: justify와 함께 사용하여 마지막 줄만 가운데 또는 오른쪽 정렬 가능."
+    },
+    {
+      "id": "text-indent",
+      "name": "text-indent",
+      "subcategory": "text",
+      "description": "블록 요소에서 텍스트 첫 줄의 들여쓰기를 설정",
+      "syntax": "text-indent: <length-percentage> [each-line] [hanging]",
+      "values": [
+        {
+          "value": "<length>",
+          "description": "고정 단위 들여쓰기 (예: 2em, 40px)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "포함 블록 너비의 백분율"
+        },
+        {
+          "value": "each-line",
+          "description": "강제 줄바꿈 이후 각 줄마다 들여쓰기 적용"
+        },
+        {
+          "value": "hanging",
+          "description": "첫 줄을 제외한 나머지 줄에 들여쓰기 (내어쓰기)"
+        }
+      ],
+      "defaultValue": "0",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "들여쓰기",
+        "텍스트인덴트",
+        "첫줄들여쓰기",
+        "문단들여쓰기"
+      ],
+      "component": {
+        "html": "<p class=\"indent\">들여쓰기가 적용된 문단입니다. 첫 번째 줄만 들여쓰기되고 나머지 줄은 정상적으로 시작됩니다. 충분히 긴 텍스트가 필요합니다.</p>",
+        "css": ".indent { text-indent: 2em; font-size: 16px; max-width: 300px; background: #e2e8f0; padding: 12px; border-radius: 4px; line-height: 1.6; }",
+        "editableProperties": [
+          "text-indent"
+        ]
+      },
+      "relatedProperties": [
+        "text-align",
+        "padding-left"
+      ],
+      "tips": "음수 값으로 내어쓰기 가능. 이미지 대체 기법에서 text-indent: -9999px 사용 가능 (접근성 주의)."
+    },
+    {
+      "id": "text-transform",
+      "name": "text-transform",
+      "subcategory": "text",
+      "description": "텍스트의 대소문자 변환 방식을 설정",
+      "syntax": "text-transform: none | capitalize | uppercase | lowercase | full-width | full-size-kana",
+      "values": [
+        {
+          "value": "none",
+          "description": "변환 없음"
+        },
+        {
+          "value": "capitalize",
+          "description": "각 단어의 첫 글자를 대문자로"
+        },
+        {
+          "value": "uppercase",
+          "description": "모든 글자를 대문자로"
+        },
+        {
+          "value": "lowercase",
+          "description": "모든 글자를 소문자로"
+        },
+        {
+          "value": "full-width",
+          "description": "전각 문자로 변환"
+        },
+        {
+          "value": "full-size-kana",
+          "description": "작은 가나를 일반 가나로 변환"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "대소문자변환",
+        "대문자",
+        "소문자",
+        "텍스트트랜스폼",
+        "캐피털라이즈"
+      ],
+      "component": {
+        "html": "<p class=\"upper\">uppercase: hello world</p>\n<p class=\"lower\">lowercase: Hello World</p>\n<p class=\"cap\">capitalize: hello world</p>",
+        "css": ".upper { text-transform: uppercase; font-size: 16px; margin-bottom: 4px; }\n.lower { text-transform: lowercase; font-size: 16px; margin-bottom: 4px; }\n.cap { text-transform: capitalize; font-size: 16px; }",
+        "editableProperties": [
+          "text-transform"
+        ]
+      },
+      "relatedProperties": [
+        "font-variant-caps",
+        "text-decoration"
+      ],
+      "tips": "시각적으로만 변환되고 실제 텍스트 값은 변경되지 않음. 접근성 측면에서 스크린 리더는 원본을 읽음."
+    },
+    {
+      "id": "typography--text-overflow",
+      "name": "text-overflow",
+      "subcategory": "text",
+      "description": "넘치는 인라인 콘텐츠를 어떻게 표시할지 설정 (말줄임 등)",
+      "syntax": "text-overflow: clip | ellipsis | <string>",
+      "values": [
+        {
+          "value": "clip",
+          "description": "넘치는 부분을 잘라냄"
+        },
+        {
+          "value": "ellipsis",
+          "description": "넘치는 부분을 말줄임표(...)로 표시"
+        },
+        {
+          "value": "<string>",
+          "description": "커스텀 문자열로 표시 (제한적 지원)"
+        }
+      ],
+      "defaultValue": "clip",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "말줄임",
+        "텍스트오버플로우",
+        "ellipsis",
+        "말줄임표",
+        "텍스트잘림"
+      ],
+      "component": {
+        "html": "<p class=\"clip\">이것은 매우 긴 텍스트로 overflow: hidden과 함께 사용됩니다</p>\n<p class=\"ellipsis\">이것은 매우 긴 텍스트로 말줄임표가 표시됩니다</p>",
+        "css": ".clip { text-overflow: clip; overflow: hidden; white-space: nowrap; width: 250px; background: #e2e8f0; padding: 8px; margin-bottom: 8px; border-radius: 4px; }\n.ellipsis { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; width: 250px; background: #dbeafe; padding: 8px; border-radius: 4px; }",
+        "editableProperties": [
+          "text-overflow"
+        ]
+      },
+      "relatedProperties": [
+        "overflow",
+        "white-space",
+        "word-break"
+      ],
+      "tips": "반드시 overflow: hidden (또는 scroll)과 white-space: nowrap을 함께 설정해야 효과가 나타남."
+    },
+    {
+      "id": "text-wrap",
+      "name": "text-wrap",
+      "subcategory": "text",
+      "description": "텍스트 줄바꿈 방식을 제어",
+      "syntax": "text-wrap: wrap | nowrap | balance | pretty | stable",
+      "values": [
+        {
+          "value": "wrap",
+          "description": "일반적인 줄바꿈 (기본값)"
+        },
+        {
+          "value": "nowrap",
+          "description": "줄바꿈 없음"
+        },
+        {
+          "value": "balance",
+          "description": "각 줄의 길이를 균형있게 맞춤"
+        },
+        {
+          "value": "pretty",
+          "description": "줄바꿈 위치를 최적화하여 외톨이 단어 방지"
+        },
+        {
+          "value": "stable",
+          "description": "편집 가능한 콘텐츠에서 줄바꿈을 안정적으로 유지"
+        }
+      ],
+      "defaultValue": "wrap",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "텍스트랩",
+        "줄바꿈",
+        "밸런스",
+        "줄균형",
+        "text wrapping"
+      ],
+      "component": {
+        "html": "<h2 class=\"balance\">이것은 균형 잡힌 줄바꿈을 보여주는 제목입니다</h2>\n<p class=\"pretty\">Pretty 모드는 긴 문단에서 마지막 줄에 외톨이 단어가 남지 않도록 줄바꿈을 최적화합니다. 자연스러운 읽기 경험을 제공합니다.</p>",
+        "css": ".balance { text-wrap: balance; font-size: 20px; max-width: 280px; margin-bottom: 12px; }\n.pretty { text-wrap: pretty; font-size: 16px; max-width: 280px; line-height: 1.6; }",
+        "editableProperties": [
+          "text-wrap"
+        ]
+      },
+      "relatedProperties": [
+        "white-space",
+        "word-break",
+        "overflow-wrap"
+      ],
+      "tips": "balance는 6줄 이하의 짧은 블록(제목 등)에 적합. 긴 문단에는 pretty가 더 적합."
+    },
+    {
+      "id": "letter-spacing",
+      "name": "letter-spacing",
+      "subcategory": "spacing",
+      "description": "글자 사이의 간격을 조정",
+      "syntax": "letter-spacing: normal | <length>",
+      "values": [
+        {
+          "value": "normal",
+          "description": "글꼴의 기본 간격 (0은 아닐 수 있음)"
+        },
+        {
+          "value": "<length>",
+          "description": "글자 간 추가/감소 간격 (예: 0.1em, 2px, -1px)"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "자간",
+        "글자간격",
+        "레터스페이싱",
+        "letter spacing"
+      ],
+      "component": {
+        "html": "<p class=\"tight\">Tight spacing (-1px) 좁은 자간</p>\n<p class=\"normal\">Normal spacing 기본 자간</p>\n<p class=\"wide\">Wide spacing (3px) 넓은 자간</p>",
+        "css": ".tight { letter-spacing: -1px; font-size: 18px; margin-bottom: 4px; }\n.normal { letter-spacing: normal; font-size: 18px; margin-bottom: 4px; }\n.wide { letter-spacing: 3px; font-size: 18px; }",
+        "editableProperties": [
+          "letter-spacing"
+        ]
+      },
+      "relatedProperties": [
+        "word-spacing",
+        "font-kerning",
+        "text-align"
+      ],
+      "tips": "대문자 제목에 letter-spacing: 0.05~0.1em 추가하면 가독성 향상. text-align: justify와 상호작용."
+    },
+    {
+      "id": "word-spacing",
+      "name": "word-spacing",
+      "subcategory": "spacing",
+      "description": "단어 사이의 간격을 조정",
+      "syntax": "word-spacing: normal | <length>",
+      "values": [
+        {
+          "value": "normal",
+          "description": "글꼴의 기본 단어 간격 (보통 0.25em)"
+        },
+        {
+          "value": "<length>",
+          "description": "단어 간 추가/감소 간격 (예: 4px, 0.5em)"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "단어간격",
+        "워드스페이싱",
+        "어간",
+        "word spacing"
+      ],
+      "component": {
+        "html": "<p class=\"tight\">Tight word spacing example</p>\n<p class=\"normal\">Normal word spacing example</p>\n<p class=\"wide\">Wide word spacing example</p>",
+        "css": ".tight { word-spacing: -2px; font-size: 18px; margin-bottom: 4px; }\n.normal { word-spacing: normal; font-size: 18px; margin-bottom: 4px; }\n.wide { word-spacing: 8px; font-size: 18px; }",
+        "editableProperties": [
+          "word-spacing"
+        ]
+      },
+      "relatedProperties": [
+        "letter-spacing",
+        "text-align",
+        "white-space"
+      ],
+      "tips": "한글은 단어 사이 공백이 적으므로 영문에서 더 효과적. text-align: justify 시 브라우저가 자동 조정."
+    },
+    {
+      "id": "line-height",
+      "name": "line-height",
+      "subcategory": "spacing",
+      "description": "줄 상자의 최소 높이(줄 간격)를 설정",
+      "syntax": "line-height: normal | <number> | <length> | <percentage>",
+      "values": [
+        {
+          "value": "normal",
+          "description": "브라우저 기본값 (보통 1.2 정도)"
+        },
+        {
+          "value": "<number>",
+          "description": "font-size에 곱하는 배수 (단위 없음, 권장)"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이 값 (예: 24px)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "font-size 기준 백분율 (계산된 값이 상속됨)"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "줄높이",
+        "줄간격",
+        "행간",
+        "라인하이트",
+        "line height"
+      ],
+      "component": {
+        "html": "<p class=\"tight\">줄 간격 1.2 — 빽빽한 텍스트. 긴 문단에서는 읽기 어려울 수 있습니다.</p>\n<p class=\"normal\">줄 간격 1.5 — 적당한 간격. 본문 텍스트에 권장되는 줄 간격입니다.</p>\n<p class=\"loose\">줄 간격 2.0 — 여유로운 간격. 넓은 줄 간격은 특별한 경우에 사용합니다.</p>",
+        "css": ".tight { line-height: 1.2; font-size: 16px; max-width: 300px; margin-bottom: 12px; }\n.normal { line-height: 1.5; font-size: 16px; max-width: 300px; margin-bottom: 12px; }\n.loose { line-height: 2.0; font-size: 16px; max-width: 300px; }",
+        "editableProperties": [
+          "line-height"
+        ]
+      },
+      "relatedProperties": [
+        "font-size",
+        "font",
+        "vertical-align"
+      ],
+      "tips": "단위 없는 숫자를 사용하면 자식 요소에서 자체 font-size 기준으로 재계산됨(권장). 본문은 1.5~1.8 권장."
+    },
+    {
+      "id": "word-break",
+      "name": "word-break",
+      "subcategory": "spacing",
+      "description": "단어가 줄의 끝에 도달했을 때 줄바꿈 규칙을 설정",
+      "syntax": "word-break: normal | break-all | keep-all | break-word",
+      "values": [
+        {
+          "value": "normal",
+          "description": "기본 줄바꿈 규칙 사용"
+        },
+        {
+          "value": "break-all",
+          "description": "어떤 문자 사이에서도 줄바꿈 허용 (CJK 외 텍스트)"
+        },
+        {
+          "value": "keep-all",
+          "description": "CJK 텍스트에서 단어 단위로만 줄바꿈"
+        },
+        {
+          "value": "break-word",
+          "description": "단어가 넘칠 때만 단어 내에서 줄바꿈 (deprecated)"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "단어줄바꿈",
+        "워드브레이크",
+        "줄바꿈규칙",
+        "한글줄바꿈"
+      ],
+      "component": {
+        "html": "<div class=\"normal\">Normal: 한글텍스트는기본적으로글자단위줄바꿈됩니다</div>\n<div class=\"keep-all\">Keep-all: 한글 텍스트는 단어 단위로만 줄바꿈됩니다</div>\n<div class=\"break-all\">Break-all: Superlongwordwithoutanyspaces</div>",
+        "css": ".normal { word-break: normal; width: 200px; background: #e2e8f0; padding: 8px; margin-bottom: 8px; border-radius: 4px; }\n.keep-all { word-break: keep-all; width: 200px; background: #dbeafe; padding: 8px; margin-bottom: 8px; border-radius: 4px; }\n.break-all { word-break: break-all; width: 200px; background: #e2e8f0; padding: 8px; border-radius: 4px; }",
+        "editableProperties": [
+          "word-break"
+        ]
+      },
+      "relatedProperties": [
+        "overflow-wrap",
+        "hyphens",
+        "white-space"
+      ],
+      "tips": "한글에는 word-break: keep-all을 사용하면 어절 단위 줄바꿈 가능. overflow-wrap: break-word와 함께 사용 권장."
+    },
+    {
+      "id": "typography--overflow-wrap",
+      "name": "overflow-wrap",
+      "subcategory": "spacing",
+      "description": "단어가 콘텐츠 박스를 넘칠 때 줄바꿈 허용 여부를 설정",
+      "syntax": "overflow-wrap: normal | break-word | anywhere",
+      "values": [
+        {
+          "value": "normal",
+          "description": "일반 줄바꿈 지점에서만 줄바꿈"
+        },
+        {
+          "value": "break-word",
+          "description": "넘치는 경우에만 단어 내에서 줄바꿈"
+        },
+        {
+          "value": "anywhere",
+          "description": "어디서든 줄바꿈 가능 (min-content 계산에도 영향)"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "오버플로우랩",
+        "단어넘침",
+        "줄바꿈",
+        "word-wrap"
+      ],
+      "component": {
+        "html": "<div class=\"normal\">Normal: https://www.example.com/very/long/url/path/that/overflows</div>\n<div class=\"break\">Break-word: https://www.example.com/very/long/url/path/that/overflows</div>",
+        "css": ".normal { overflow-wrap: normal; width: 200px; background: #e2e8f0; padding: 8px; margin-bottom: 8px; border-radius: 4px; }\n.break { overflow-wrap: break-word; width: 200px; background: #dbeafe; padding: 8px; border-radius: 4px; }",
+        "editableProperties": [
+          "overflow-wrap"
+        ]
+      },
+      "relatedProperties": [
+        "word-break",
+        "hyphens",
+        "white-space"
+      ],
+      "tips": "word-wrap은 overflow-wrap의 구형 이름. 긴 URL이나 파일 경로 표시 시 break-word가 유용."
+    },
+    {
+      "id": "hyphens",
+      "name": "hyphens",
+      "subcategory": "spacing",
+      "description": "단어가 줄바꿈될 때 하이픈(-) 삽입 여부를 설정",
+      "syntax": "hyphens: none | manual | auto",
+      "values": [
+        {
+          "value": "none",
+          "description": "하이픈 삽입 안 함 (&shy; 무시)"
+        },
+        {
+          "value": "manual",
+          "description": "&shy; 또는 - 위치에서만 하이픈 줄바꿈"
+        },
+        {
+          "value": "auto",
+          "description": "브라우저가 자동으로 하이픈 삽입 (lang 속성 필요)"
+        }
+      ],
+      "defaultValue": "manual",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "하이픈",
+        "하이픈삽입",
+        "음절줄바꿈",
+        "hyphens"
+      ],
+      "component": {
+        "html": "<p class=\"auto\" lang=\"en\">This demonstrates automatic hyphenation for extraordinarily long words like antidisestablishmentarianism and supercalifragilisticexpialidocious.</p>",
+        "css": ".auto { hyphens: auto; width: 200px; font-size: 16px; line-height: 1.6; background: #e2e8f0; padding: 12px; border-radius: 4px; }",
+        "editableProperties": [
+          "hyphens"
+        ]
+      },
+      "relatedProperties": [
+        "word-break",
+        "overflow-wrap",
+        "text-align"
+      ],
+      "tips": "hyphens: auto는 lang 속성이 설정된 경우에만 작동. 영문에서 text-align: justify와 함께 쓰면 효과적."
+    },
+    {
+      "id": "text-decoration",
+      "name": "text-decoration",
+      "subcategory": "decoration",
+      "description": "텍스트 장식(밑줄, 윗줄, 취소선 등)을 설정하는 단축 속성",
+      "syntax": "text-decoration: <text-decoration-line> || <text-decoration-style> || <text-decoration-color> || <text-decoration-thickness>",
+      "values": [
+        {
+          "value": "none",
+          "description": "장식 없음"
+        },
+        {
+          "value": "underline",
+          "description": "밑줄"
+        },
+        {
+          "value": "overline",
+          "description": "윗줄"
+        },
+        {
+          "value": "line-through",
+          "description": "취소선"
+        },
+        {
+          "value": "underline wavy red",
+          "description": "복합 값 예시 (선 + 스타일 + 색상)"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "텍스트장식",
+        "밑줄",
+        "취소선",
+        "윗줄",
+        "텍스트데코레이션"
+      ],
+      "component": {
+        "html": "<p class=\"underline\">Underline 밑줄</p>\n<p class=\"overline\">Overline 윗줄</p>\n<p class=\"line-through\">Line-through 취소선</p>\n<p class=\"fancy\">Fancy 물결 밑줄</p>",
+        "css": ".underline { text-decoration: underline; font-size: 18px; margin-bottom: 4px; }\n.overline { text-decoration: overline; font-size: 18px; margin-bottom: 4px; }\n.line-through { text-decoration: line-through; font-size: 18px; margin-bottom: 4px; }\n.fancy { text-decoration: underline wavy #e11d48; font-size: 18px; }",
+        "editableProperties": [
+          "text-decoration"
+        ]
+      },
+      "relatedProperties": [
+        "text-decoration-line",
+        "text-decoration-color",
+        "text-decoration-style",
+        "text-decoration-thickness",
+        "text-underline-offset"
+      ],
+      "tips": "링크의 기본 밑줄 제거: text-decoration: none. 접근성을 위해 링크는 색상 외 다른 시각적 표시도 유지 권장."
+    },
+    {
+      "id": "text-decoration-line",
+      "name": "text-decoration-line",
+      "subcategory": "decoration",
+      "description": "텍스트 장식 선의 종류를 설정",
+      "syntax": "text-decoration-line: none | underline | overline | line-through | blink",
+      "values": [
+        {
+          "value": "none",
+          "description": "장식 선 없음"
+        },
+        {
+          "value": "underline",
+          "description": "밑줄"
+        },
+        {
+          "value": "overline",
+          "description": "윗줄"
+        },
+        {
+          "value": "line-through",
+          "description": "취소선"
+        },
+        {
+          "value": "underline overline",
+          "description": "밑줄과 윗줄 동시 적용"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "장식선종류",
+        "밑줄선",
+        "취소선종류",
+        "텍스트데코레이션라인"
+      ],
+      "component": {
+        "html": "<p class=\"under\">Underline 밑줄</p>\n<p class=\"both\">Underline + Overline 밑줄+윗줄</p>\n<p class=\"through\">Line-through 취소선</p>",
+        "css": ".under { text-decoration-line: underline; font-size: 18px; margin-bottom: 4px; }\n.both { text-decoration-line: underline overline; font-size: 18px; margin-bottom: 4px; }\n.through { text-decoration-line: line-through; font-size: 18px; }",
+        "editableProperties": [
+          "text-decoration-line"
+        ]
+      },
+      "relatedProperties": [
+        "text-decoration",
+        "text-decoration-style",
+        "text-decoration-color"
+      ],
+      "tips": "여러 값을 공백으로 구분하여 동시에 적용 가능 (예: underline line-through)."
+    },
+    {
+      "id": "text-decoration-color",
+      "name": "text-decoration-color",
+      "subcategory": "decoration",
+      "description": "텍스트 장식 선의 색상을 설정",
+      "syntax": "text-decoration-color: <color>",
+      "values": [
+        {
+          "value": "currentcolor",
+          "description": "텍스트 색상과 동일 (기본값)"
+        },
+        {
+          "value": "<color>",
+          "description": "CSS 색상 값 (예: red, #e11d48, rgb(...))"
+        }
+      ],
+      "defaultValue": "currentcolor",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "장식선색상",
+        "밑줄색상",
+        "데코레이션컬러"
+      ],
+      "component": {
+        "html": "<p class=\"red\">빨간 밑줄 텍스트</p>\n<p class=\"blue\">파란 밑줄 텍스트</p>\n<p class=\"green\">초록 취소선 텍스트</p>",
+        "css": ".red { text-decoration: underline; text-decoration-color: #ef4444; font-size: 18px; margin-bottom: 4px; }\n.blue { text-decoration: underline; text-decoration-color: #3b82f6; font-size: 18px; margin-bottom: 4px; }\n.green { text-decoration: line-through; text-decoration-color: #22c55e; font-size: 18px; }",
+        "editableProperties": [
+          "text-decoration-color"
+        ]
+      },
+      "relatedProperties": [
+        "text-decoration",
+        "text-decoration-line",
+        "text-decoration-style"
+      ],
+      "tips": "장식 선 색상만 텍스트 색상과 다르게 하여 시각적 강조 가능. 애니메이션 가능한 속성."
+    },
+    {
+      "id": "text-decoration-style",
+      "name": "text-decoration-style",
+      "subcategory": "decoration",
+      "description": "텍스트 장식 선의 스타일을 설정",
+      "syntax": "text-decoration-style: solid | double | dotted | dashed | wavy",
+      "values": [
+        {
+          "value": "solid",
+          "description": "실선 (기본값)"
+        },
+        {
+          "value": "double",
+          "description": "이중선"
+        },
+        {
+          "value": "dotted",
+          "description": "점선"
+        },
+        {
+          "value": "dashed",
+          "description": "파선"
+        },
+        {
+          "value": "wavy",
+          "description": "물결선"
+        }
+      ],
+      "defaultValue": "solid",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "장식선스타일",
+        "밑줄스타일",
+        "물결밑줄",
+        "점선밑줄"
+      ],
+      "component": {
+        "html": "<p class=\"solid\">Solid 실선</p>\n<p class=\"double\">Double 이중선</p>\n<p class=\"dotted\">Dotted 점선</p>\n<p class=\"dashed\">Dashed 파선</p>\n<p class=\"wavy\">Wavy 물결선</p>",
+        "css": ".solid { text-decoration: underline solid; font-size: 18px; margin-bottom: 4px; }\n.double { text-decoration: underline double; font-size: 18px; margin-bottom: 4px; }\n.dotted { text-decoration: underline dotted; font-size: 18px; margin-bottom: 4px; }\n.dashed { text-decoration: underline dashed; font-size: 18px; margin-bottom: 4px; }\n.wavy { text-decoration: underline wavy; font-size: 18px; }",
+        "editableProperties": [
+          "text-decoration-style"
+        ]
+      },
+      "relatedProperties": [
+        "text-decoration",
+        "text-decoration-line",
+        "text-decoration-color"
+      ],
+      "tips": "wavy는 맞춤법 오류 표시에 자주 사용. 스타일은 text-decoration 단축 속성에서도 설정 가능."
+    },
+    {
+      "id": "text-decoration-thickness",
+      "name": "text-decoration-thickness",
+      "subcategory": "decoration",
+      "description": "텍스트 장식 선의 두께를 설정",
+      "syntax": "text-decoration-thickness: auto | from-font | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "브라우저가 적절한 두께 결정"
+        },
+        {
+          "value": "from-font",
+          "description": "글꼴에 지정된 두께 사용"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 두께 (예: 2px, 0.1em)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "font-size 기준 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "장식선두께",
+        "밑줄두께",
+        "데코레이션두께"
+      ],
+      "component": {
+        "html": "<p class=\"thin\">Thin (1px) 얇은 밑줄</p>\n<p class=\"medium\">Medium (3px) 중간 밑줄</p>\n<p class=\"thick\">Thick (5px) 두꺼운 밑줄</p>",
+        "css": ".thin { text-decoration: underline; text-decoration-thickness: 1px; font-size: 18px; margin-bottom: 4px; }\n.medium { text-decoration: underline; text-decoration-thickness: 3px; font-size: 18px; margin-bottom: 4px; }\n.thick { text-decoration: underline; text-decoration-thickness: 5px; font-size: 18px; }",
+        "editableProperties": [
+          "text-decoration-thickness"
+        ]
+      },
+      "relatedProperties": [
+        "text-decoration",
+        "text-underline-offset"
+      ],
+      "tips": "em이나 %를 사용하면 font-size에 비례하여 자동 조절. 호버 효과에 두께 변경 애니메이션 가능."
+    },
+    {
+      "id": "text-underline-offset",
+      "name": "text-underline-offset",
+      "subcategory": "decoration",
+      "description": "밑줄의 위치(텍스트 기준선에서의 거리)를 조정",
+      "syntax": "text-underline-offset: auto | <length> | <percentage>",
+      "values": [
+        {
+          "value": "auto",
+          "description": "브라우저가 적절한 위치 결정"
+        },
+        {
+          "value": "<length>",
+          "description": "기준선에서의 거리 (양수: 아래, 음수: 위)"
+        },
+        {
+          "value": "<percentage>",
+          "description": "font-size 기준 백분율"
+        }
+      ],
+      "defaultValue": "auto",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "밑줄위치",
+        "밑줄오프셋",
+        "밑줄간격"
+      ],
+      "component": {
+        "html": "<p class=\"auto\">Auto offset 자동</p>\n<p class=\"near\">2px offset 가까이</p>\n<p class=\"far\">8px offset 멀리</p>",
+        "css": ".auto { text-decoration: underline; text-underline-offset: auto; font-size: 20px; margin-bottom: 4px; }\n.near { text-decoration: underline; text-underline-offset: 2px; font-size: 20px; margin-bottom: 4px; }\n.far { text-decoration: underline; text-underline-offset: 8px; font-size: 20px; }",
+        "editableProperties": [
+          "text-underline-offset"
+        ]
+      },
+      "relatedProperties": [
+        "text-decoration",
+        "text-decoration-thickness"
+      ],
+      "tips": "밑줄이 글자의 하강부(g, y)와 겹치는 것을 방지하는 데 유용. 호버 시 offset 변경으로 애니메이션 가능."
+    },
+    {
+      "id": "text-emphasis",
+      "name": "text-emphasis",
+      "subcategory": "decoration",
+      "description": "텍스트 강조 마크(점, 원 등)를 설정하는 단축 속성",
+      "syntax": "text-emphasis: <text-emphasis-style> || <text-emphasis-color>",
+      "values": [
+        {
+          "value": "none",
+          "description": "강조 마크 없음"
+        },
+        {
+          "value": "filled",
+          "description": "채워진 마크"
+        },
+        {
+          "value": "open",
+          "description": "비어있는 마크"
+        },
+        {
+          "value": "dot",
+          "description": "점 마크 (•)"
+        },
+        {
+          "value": "circle",
+          "description": "원 마크 (●)"
+        },
+        {
+          "value": "double-circle",
+          "description": "이중 원 마크 (◉)"
+        },
+        {
+          "value": "triangle",
+          "description": "삼각형 마크 (▲)"
+        },
+        {
+          "value": "sesame",
+          "description": "깨 마크 (﹅)"
+        },
+        {
+          "value": "<string>",
+          "description": "커스텀 문자 (예: '★')"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "텍스트강조",
+        "강조점",
+        "방점",
+        "루비",
+        "엠퍼시스"
+      ],
+      "component": {
+        "html": "<p class=\"dot\">강조 점(dot) 표시 예시</p>\n<p class=\"circle\">강조 원(circle) 표시 예시</p>\n<p class=\"sesame\">강조 깨(sesame) 표시 예시</p>",
+        "css": ".dot { text-emphasis: filled dot #e11d48; font-size: 20px; margin-bottom: 12px; }\n.circle { text-emphasis: open circle #3b82f6; font-size: 20px; margin-bottom: 12px; }\n.sesame { text-emphasis: filled sesame; font-size: 20px; }",
+        "editableProperties": [
+          "text-emphasis"
+        ]
+      },
+      "relatedProperties": [
+        "text-emphasis-style",
+        "text-emphasis-color"
+      ],
+      "tips": "CJK 텍스트에서 전통적 강조 표시로 사용. 일본어에서는 sesame, 한국어에서는 dot이 전통적."
+    },
+    {
+      "id": "text-emphasis-style",
+      "name": "text-emphasis-style",
+      "subcategory": "decoration",
+      "description": "텍스트 강조 마크의 형태를 설정",
+      "syntax": "text-emphasis-style: none | [filled | open] || [dot | circle | double-circle | triangle | sesame] | <string>",
+      "values": [
+        {
+          "value": "none",
+          "description": "강조 마크 없음"
+        },
+        {
+          "value": "filled dot",
+          "description": "채워진 점"
+        },
+        {
+          "value": "open circle",
+          "description": "비어있는 원"
+        },
+        {
+          "value": "filled sesame",
+          "description": "채워진 깨 마크"
+        },
+        {
+          "value": "<string>",
+          "description": "커스텀 문자"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "강조스타일",
+        "강조마크형태",
+        "방점스타일"
+      ],
+      "component": {
+        "html": "<p class=\"filled-dot\">Filled dot ●</p>\n<p class=\"open-circle\">Open circle ○</p>\n<p class=\"custom\">Custom ★</p>",
+        "css": ".filled-dot { text-emphasis-style: filled dot; font-size: 20px; margin-bottom: 12px; }\n.open-circle { text-emphasis-style: open circle; font-size: 20px; margin-bottom: 12px; }\n.custom { text-emphasis-style: '★'; font-size: 20px; }",
+        "editableProperties": [
+          "text-emphasis-style"
+        ]
+      },
+      "relatedProperties": [
+        "text-emphasis",
+        "text-emphasis-color"
+      ],
+      "tips": "filled/open을 생략하면 filled가 기본. 커스텀 문자열은 첫 번째 문자만 사용됨."
+    },
+    {
+      "id": "text-emphasis-color",
+      "name": "text-emphasis-color",
+      "subcategory": "decoration",
+      "description": "텍스트 강조 마크의 색상을 설정",
+      "syntax": "text-emphasis-color: <color>",
+      "values": [
+        {
+          "value": "currentcolor",
+          "description": "텍스트 색상과 동일 (기본값)"
+        },
+        {
+          "value": "<color>",
+          "description": "CSS 색상 값"
+        }
+      ],
+      "defaultValue": "currentcolor",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "강조색상",
+        "강조마크색상",
+        "방점색상"
+      ],
+      "component": {
+        "html": "<p class=\"red\">빨간 강조 마크</p>\n<p class=\"blue\">파란 강조 마크</p>",
+        "css": ".red { text-emphasis: filled dot; text-emphasis-color: #ef4444; font-size: 20px; margin-bottom: 12px; }\n.blue { text-emphasis: filled circle; text-emphasis-color: #3b82f6; font-size: 20px; }",
+        "editableProperties": [
+          "text-emphasis-color"
+        ]
+      },
+      "relatedProperties": [
+        "text-emphasis",
+        "text-emphasis-style",
+        "color"
+      ],
+      "tips": "강조 마크 색상을 텍스트와 다르게 설정하여 시각적 대비 효과를 줄 수 있음."
+    },
+    {
+      "id": "white-space",
+      "name": "white-space",
+      "subcategory": "other",
+      "description": "요소 내 공백 처리 방식과 줄바꿈 동작을 설정",
+      "syntax": "white-space: normal | nowrap | pre | pre-wrap | pre-line | break-spaces",
+      "values": [
+        {
+          "value": "normal",
+          "description": "연속 공백 축소, 필요 시 줄바꿈"
+        },
+        {
+          "value": "nowrap",
+          "description": "연속 공백 축소, 줄바꿈 안 함"
+        },
+        {
+          "value": "pre",
+          "description": "공백/줄바꿈 그대로 유지, 자동 줄바꿈 안 함"
+        },
+        {
+          "value": "pre-wrap",
+          "description": "공백/줄바꿈 유지 + 필요 시 자동 줄바꿈"
+        },
+        {
+          "value": "pre-line",
+          "description": "연속 공백 축소 + 줄바꿈 유지 + 자동 줄바꿈"
+        },
+        {
+          "value": "break-spaces",
+          "description": "pre-wrap과 유사하지만 줄 끝 공백도 유지"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "공백처리",
+        "화이트스페이스",
+        "줄바꿈",
+        "공백유지",
+        "pre"
+      ],
+      "component": {
+        "html": "<div class=\"normal\">Normal:  여러   공백과\n줄바꿈이    있는 텍스트</div>\n<div class=\"pre\">Pre:  여러   공백과\n줄바꿈이    있는 텍스트</div>\n<div class=\"nowrap\">Nowrap: 매우 긴 텍스트가 있을 때 줄바꿈을 하지 않고 한 줄로 표시합니다</div>",
+        "css": ".normal { white-space: normal; width: 250px; background: #e2e8f0; padding: 8px; margin-bottom: 8px; border-radius: 4px; }\n.pre { white-space: pre; width: 250px; background: #dbeafe; padding: 8px; margin-bottom: 8px; border-radius: 4px; overflow: auto; }\n.nowrap { white-space: nowrap; width: 250px; background: #e2e8f0; padding: 8px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; }",
+        "editableProperties": [
+          "white-space"
+        ]
+      },
+      "relatedProperties": [
+        "word-break",
+        "overflow-wrap",
+        "text-overflow",
+        "text-wrap"
+      ],
+      "tips": "코드 블록에는 pre 또는 pre-wrap 사용. text-overflow: ellipsis에는 nowrap 필수."
+    },
+    {
+      "id": "tab-size",
+      "name": "tab-size",
+      "subcategory": "other",
+      "description": "탭 문자(U+0009)의 표시 너비를 설정",
+      "syntax": "tab-size: <integer> | <length>",
+      "values": [
+        {
+          "value": "<integer>",
+          "description": "공백 문자 개수 단위 (예: 4 = 공백 4개 너비)"
+        },
+        {
+          "value": "<length>",
+          "description": "고정 길이 (예: 32px)"
+        }
+      ],
+      "defaultValue": "8",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "탭크기",
+        "탭사이즈",
+        "들여쓰기크기",
+        "tab width"
+      ],
+      "component": {
+        "html": "<pre class=\"tab2\">tab-size: 2\n\tindented line\n\t\tdouble indented</pre>\n<pre class=\"tab4\">tab-size: 4\n\tindented line\n\t\tdouble indented</pre>\n<pre class=\"tab8\">tab-size: 8\n\tindented line\n\t\tdouble indented</pre>",
+        "css": ".tab2 { tab-size: 2; background: #1e293b; color: #e2e8f0; padding: 12px; border-radius: 4px; margin-bottom: 8px; font-size: 14px; }\n.tab4 { tab-size: 4; background: #1e293b; color: #e2e8f0; padding: 12px; border-radius: 4px; margin-bottom: 8px; font-size: 14px; }\n.tab8 { tab-size: 8; background: #1e293b; color: #e2e8f0; padding: 12px; border-radius: 4px; font-size: 14px; }",
+        "editableProperties": [
+          "tab-size"
+        ]
+      },
+      "relatedProperties": [
+        "white-space"
+      ],
+      "tips": "white-space가 pre, pre-wrap 등 공백을 유지하는 모드일 때만 효과. 코드 표시에서 유용."
+    },
+    {
+      "id": "direction",
+      "name": "direction",
+      "subcategory": "other",
+      "description": "텍스트의 쓰기 방향(왼쪽→오른쪽 또는 오른쪽→왼쪽)을 설정",
+      "syntax": "direction: ltr | rtl",
+      "values": [
+        {
+          "value": "ltr",
+          "description": "왼쪽에서 오른쪽 (기본값, 한국어/영어)"
+        },
+        {
+          "value": "rtl",
+          "description": "오른쪽에서 왼쪽 (아랍어/히브리어)"
+        }
+      ],
+      "defaultValue": "ltr",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "텍스트방향",
+        "쓰기방향",
+        "RTL",
+        "LTR",
+        "아랍어방향"
+      ],
+      "component": {
+        "html": "<p class=\"ltr\">LTR: Hello World مرحبا</p>\n<p class=\"rtl\">RTL: Hello World مرحبا</p>",
+        "css": ".ltr { direction: ltr; background: #e2e8f0; padding: 8px; margin-bottom: 8px; border-radius: 4px; }\n.rtl { direction: rtl; background: #dbeafe; padding: 8px; border-radius: 4px; }",
+        "editableProperties": [
+          "direction"
+        ]
+      },
+      "relatedProperties": [
+        "writing-mode",
+        "text-orientation",
+        "unicode-bidi"
+      ],
+      "tips": "HTML의 dir 속성 사용을 권장. CSS direction은 시각적 표현만 변경하고 DOM 순서는 유지."
+    },
+    {
+      "id": "writing-mode",
+      "name": "writing-mode",
+      "subcategory": "other",
+      "description": "텍스트 줄의 진행 방향(가로/세로)을 설정",
+      "syntax": "writing-mode: horizontal-tb | vertical-rl | vertical-lr | sideways-rl | sideways-lr",
+      "values": [
+        {
+          "value": "horizontal-tb",
+          "description": "가로 쓰기, 위→아래 (기본값)"
+        },
+        {
+          "value": "vertical-rl",
+          "description": "세로 쓰기, 오른쪽→왼쪽 (전통 동아시아)"
+        },
+        {
+          "value": "vertical-lr",
+          "description": "세로 쓰기, 왼쪽→오른쪽 (몽골어)"
+        },
+        {
+          "value": "sideways-rl",
+          "description": "세로 배치, 글자가 옆으로 회전 (오→왼)"
+        },
+        {
+          "value": "sideways-lr",
+          "description": "세로 배치, 글자가 옆으로 회전 (왼→오)"
+        }
+      ],
+      "defaultValue": "horizontal-tb",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "쓰기모드",
+        "세로쓰기",
+        "수직텍스트",
+        "라이팅모드",
+        "writing mode"
+      ],
+      "component": {
+        "html": "<div class=\"container\"><div class=\"horizontal\">가로 쓰기 (기본)</div><div class=\"vertical\">세로 쓰기 모드 예시 텍스트</div></div>",
+        "css": ".container { display: flex; gap: 16px; align-items: flex-start; }\n.horizontal { writing-mode: horizontal-tb; background: #e2e8f0; padding: 12px; border-radius: 4px; }\n.vertical { writing-mode: vertical-rl; background: #dbeafe; padding: 12px; border-radius: 4px; height: 200px; }",
+        "editableProperties": [
+          "writing-mode"
+        ]
+      },
+      "relatedProperties": [
+        "direction",
+        "text-orientation",
+        "text-combine-upright"
+      ],
+      "tips": "세로 쓰기 모드에서는 width/height, top/bottom 등 물리적 속성의 의미가 바뀜. 논리적 속성 사용 권장."
+    },
+    {
+      "id": "text-orientation",
+      "name": "text-orientation",
+      "subcategory": "other",
+      "description": "세로 쓰기 모드에서 글자의 방향(회전 여부)을 설정",
+      "syntax": "text-orientation: mixed | upright | sideways",
+      "values": [
+        {
+          "value": "mixed",
+          "description": "CJK는 세로, 라틴/아랍은 90° 회전 (기본값)"
+        },
+        {
+          "value": "upright",
+          "description": "모든 글자를 세로로 똑바로 세움"
+        },
+        {
+          "value": "sideways",
+          "description": "모든 글자를 옆으로 누임 (가로처럼)"
+        }
+      ],
+      "defaultValue": "mixed",
+      "inherited": true,
+      "animatable": false,
+      "keywords": [
+        "텍스트방향",
+        "글자방향",
+        "세로글자",
+        "텍스트오리엔테이션"
+      ],
+      "component": {
+        "html": "<div class=\"container\"><div class=\"mixed\">Mixed 혼합 ABC abc</div><div class=\"upright\">Upright ABC abc</div><div class=\"sideways\">Sideways ABC abc</div></div>",
+        "css": ".container { display: flex; gap: 12px; }\n.mixed { writing-mode: vertical-rl; text-orientation: mixed; background: #e2e8f0; padding: 8px; border-radius: 4px; height: 200px; }\n.upright { writing-mode: vertical-rl; text-orientation: upright; background: #dbeafe; padding: 8px; border-radius: 4px; height: 200px; }\n.sideways { writing-mode: vertical-rl; text-orientation: sideways; background: #e2e8f0; padding: 8px; border-radius: 4px; height: 200px; }",
+        "editableProperties": [
+          "text-orientation"
+        ]
+      },
+      "relatedProperties": [
+        "writing-mode",
+        "text-combine-upright"
+      ],
+      "tips": "writing-mode가 vertical-* 일 때만 효과. upright를 쓰면 영문도 한 글자씩 세로로 표시."
+    },
+    {
+      "id": "text-shadow",
+      "name": "text-shadow",
+      "subcategory": "other",
+      "description": "텍스트에 그림자 효과를 추가",
+      "syntax": "text-shadow: <offset-x> <offset-y> [<blur-radius>] [<color>]",
+      "values": [
+        {
+          "value": "none",
+          "description": "그림자 없음"
+        },
+        {
+          "value": "<offset-x>",
+          "description": "수평 오프셋 (양수: 오른쪽)"
+        },
+        {
+          "value": "<offset-y>",
+          "description": "수직 오프셋 (양수: 아래)"
+        },
+        {
+          "value": "<blur-radius>",
+          "description": "흐림 반경 (0 = 선명, 선택사항)"
+        },
+        {
+          "value": "<color>",
+          "description": "그림자 색상 (선택사항, 기본: currentcolor)"
+        }
+      ],
+      "defaultValue": "none",
+      "inherited": true,
+      "animatable": true,
+      "keywords": [
+        "텍스트그림자",
+        "글자그림자",
+        "텍스트섀도우",
+        "text shadow"
+      ],
+      "component": {
+        "html": "<p class=\"basic\">Basic Shadow</p>\n<p class=\"blur\">Blurred Shadow</p>\n<p class=\"multi\">Multiple Shadows</p>\n<p class=\"neon\">Neon Glow</p>",
+        "css": ".basic { text-shadow: 2px 2px #94a3b8; font-size: 28px; font-weight: bold; margin-bottom: 8px; }\n.blur { text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-size: 28px; font-weight: bold; margin-bottom: 8px; }\n.multi { text-shadow: 1px 1px #ef4444, 2px 2px #3b82f6, 3px 3px #22c55e; font-size: 28px; font-weight: bold; margin-bottom: 8px; }\n.neon { text-shadow: 0 0 10px #8b5cf6, 0 0 20px #8b5cf6, 0 0 40px #8b5cf6; font-size: 28px; font-weight: bold; color: #c4b5fd; }",
+        "editableProperties": [
+          "text-shadow"
+        ]
+      },
+      "relatedProperties": [
+        "box-shadow",
+        "color"
+      ],
+      "tips": "쉼표로 구분하여 여러 그림자를 중첩 가능. 네온 효과는 offset 0, blur만 크게 설정."
+    },
+    {
+      "id": "vertical-align",
+      "name": "vertical-align",
+      "subcategory": "other",
+      "description": "인라인/인라인 블록 요소 또는 테이블 셀의 수직 정렬을 설정",
+      "syntax": "vertical-align: baseline | sub | super | text-top | text-bottom | middle | top | bottom | <length> | <percentage>",
+      "values": [
+        {
+          "value": "baseline",
+          "description": "부모의 기준선에 맞춤 (기본값)"
+        },
+        {
+          "value": "sub",
+          "description": "아래첨자 위치"
+        },
+        {
+          "value": "super",
+          "description": "위첨자 위치"
+        },
+        {
+          "value": "text-top",
+          "description": "부모 글꼴의 상단에 맞춤"
+        },
+        {
+          "value": "text-bottom",
+          "description": "부모 글꼴의 하단에 맞춤"
+        },
+        {
+          "value": "middle",
+          "description": "부모의 기준선 + x-height/2에 맞춤"
+        },
+        {
+          "value": "top",
+          "description": "줄 상자의 상단에 맞춤"
+        },
+        {
+          "value": "bottom",
+          "description": "줄 상자의 하단에 맞춤"
+        },
+        {
+          "value": "<length>",
+          "description": "기준선에서 지정 거리만큼 이동"
+        },
+        {
+          "value": "<percentage>",
+          "description": "line-height 기준 백분율만큼 이동"
+        }
+      ],
+      "defaultValue": "baseline",
+      "inherited": false,
+      "animatable": true,
+      "keywords": [
+        "수직정렬",
+        "세로정렬",
+        "인라인정렬",
+        "버티컬얼라인"
+      ],
+      "component": {
+        "html": "<div class=\"line\">Text <img class=\"icon\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect fill='%233b82f6' width='24' height='24' rx='4'/%3E%3C/svg%3E\" alt=\"icon\"> baseline</div>\n<div class=\"line\">Text <img class=\"icon middle\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect fill='%2322c55e' width='24' height='24' rx='4'/%3E%3C/svg%3E\" alt=\"icon\"> middle</div>",
+        "css": ".line { font-size: 20px; background: #e2e8f0; padding: 8px; margin-bottom: 8px; border-radius: 4px; }\n.icon { vertical-align: baseline; }\n.middle { vertical-align: middle; }",
+        "editableProperties": [
+          "vertical-align"
+        ]
+      },
+      "relatedProperties": [
+        "line-height",
+        "display",
+        "align-items"
+      ],
+      "tips": "블록 요소에는 효과 없음 (인라인/인라인블록/테이블셀만). 이미지와 텍스트 정렬에 자주 사용."
+    },
+    {
+      "id": "initial-letter",
+      "name": "initial-letter",
+      "subcategory": "other",
+      "description": "첫 글자를 드롭캡(큰 첫 글자) 스타일로 표시",
+      "syntax": "initial-letter: normal | <number> [<integer>]",
+      "values": [
+        {
+          "value": "normal",
+          "description": "일반 표시 (드롭캡 없음)"
+        },
+        {
+          "value": "<number>",
+          "description": "첫 글자가 차지할 줄 수 (크기 결정)"
+        },
+        {
+          "value": "<number> <integer>",
+          "description": "크기(줄 수)와 싱크(가라앉을 줄 수)"
+        }
+      ],
+      "defaultValue": "normal",
+      "inherited": false,
+      "animatable": false,
+      "keywords": [
+        "드롭캡",
+        "첫글자",
+        "이니셜레터",
+        "initial letter",
+        "drop cap"
+      ],
+      "component": {
+        "html": "<p class=\"dropcap\">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.</p>",
+        "css": ".dropcap::first-letter { initial-letter: 3; font-weight: bold; color: #3b82f6; margin-right: 4px; }\n.dropcap { font-size: 16px; line-height: 1.6; max-width: 320px; }",
+        "editableProperties": [
+          "initial-letter"
+        ]
+      },
+      "relatedProperties": [
+        "font-size",
+        "line-height"
+      ],
+      "tips": "::first-letter 의사 요소에 적용. 잡지/신문 스타일의 드롭캡 효과에 유용. 브라우저 지원 확인 필요."
+    }
+  ]
+}
