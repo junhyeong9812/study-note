@@ -155,7 +155,7 @@ def test_layer_has_no_dynamic_import(layer):
             if isinstance(node, ast.Attribute) and node.attr in DYNAMIC_IMPORT_ATTRIBUTES:
                 found.append(f"{shown(path)}:{node.lineno} 의 .{node.attr}")
     assert not found, (
-        "계층 파일에서 import 를 글자로 숨기지 않는다(importlib · __import__ · exec · eval · sys.modules) — "
+        "계층 파일에서 import 를 글자로 숨기지 않는다(importlib · builtins · __builtins__ · __import__ · exec · eval · compile · sys.modules) — "
         "의존 방향을 읽을 수 없다:\n" + "\n".join(found)
     )
 
@@ -189,10 +189,11 @@ def test_assembled_objects_live_in_their_layers():
 
     store = new_memory_store({"user-1": 5000}, [{"order_id": "order-1", "owner_id": "user-1", "total_amount": 20000}])
     app = build(store)
-    assert type(store).__module__.startswith(f"{PACKAGE}.infra."), (
+    # 계층 폴더의 __init__.py 에 둔 클래스도 그 계층의 것이다(모듈 이름이 orderpoint.infra · orderpoint.api)
+    assert layer_of(type(store).__module__) == "infra", (
         f"new_memory_store 가 돌려준 저장소({type(store).__module__}.{type(store).__qualname__})는 {PACKAGE}/infra/ 에 둔다"
     )
-    assert type(app).__module__.startswith(f"{PACKAGE}.api."), (
+    assert layer_of(type(app).__module__) == "api", (
         f"build 가 돌려준 객체({type(app).__module__}.{type(app).__qualname__})는 {PACKAGE}/api/ 에 둔다"
     )
 

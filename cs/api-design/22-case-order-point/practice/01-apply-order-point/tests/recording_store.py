@@ -5,8 +5,10 @@ DB 의 세 장치를 흉내 낸다: 조건부 차감(바꾼 행 수) · order_id
   - 트랜잭션 밖에서 한 쓰기 · 트랜잭션 안에서 다시 연 트랜잭션
   - 쓰기가 있었던 트랜잭션의 수
   - 정해 둔 쓰기에서 저장소가 죽기(fail_on — 프로세스가 그 줄에서 끊긴 것과 같다)
-  - 낡은 사전 조회(stale_ledger_reads — 원장을 넣어 보기 전까지 find_ledger 가 None 을 낸다.
-    사전 조회와 삽입 사이에 다른 요청이 먼저 원장을 넣은 TOCTOU 를 그대로 만든다)
+  - 낡은 사전 조회(stale_reads — 원장을 넣어 보기 전까지 find_ledger 는 None, find_order 의 used_point 는 0 을 낸다.
+    사전 조회와 삽입 사이에 다른 요청이 먼저 원장을 넣은 TOCTOU 를 그대로 만든다 — 그것을 알려 주는 것은 insert_ledger 의 False 뿐이다)
+  - 조회로는 넉넉한데 차감은 0 행(balance_taken_at_deduct — 다른 요청이 차감 직전에 잔액을 가져간 순간.
+    balance_of 는 넉넉하다고 답하지만 deduct_balance_if_enough 는 빼지 않고 0 을 낸다 — 판정은 바꾼 행 수로 한다)
 """
 import copy
 from contextlib import contextmanager
@@ -17,13 +19,15 @@ class StoreFailure(Exception):
 
 
 class RecordingStore:
-    def __init__(self, balances, orders, ledger=(), fail_on=None, stale_ledger_reads=False):
+    def __init__(self, balances, orders, ledger=(), fail_on=None, stale_reads=False, balance_taken_at_deduct=False):
         self.balances = dict(balances)
         self.orders = {order["order_id"]: {"used_point": 0, **order} for order in orders}
         self.ledger = {entry["order_id"]: dict(entry) for entry in ledger}
         self.fail_on = fail_on
-        self.stale_ledger_reads = stale_ledger_reads
+        self.stale_reads = stale_reads
+        self.balance_taken_at_deduct = balance_taken_at_deduct
         self.insert_attempted = set()
+        self.deduct_attempts = []  # (user_id, amount) — 조건부 차감을 불렀는지 본다
         self.writes_outside_transaction = []
         self.nested_transactions = 0
         self.transactions_with_writes = 0
@@ -60,10 +64,14 @@ class RecordingStore:
 
     def find_order(self, order_id):
         order = self.orders.get(order_id)
-        return dict(order) if order is not None else None
+        if order is None:
+            return None
+        if self.stale_reads and order_id not in self.insert_attempted:
+            return dict(order, used_point=0)
+        return dict(order)
 
     def find_ledger(self, order_id):
-        if self.stale_ledger_reads and order_id not in self.insert_attempted:
+        if self.stale_reads and order_id not in self.insert_attempted:
             return None
         entry = self.ledger.get(order_id)
         return dict(entry) if entry is not None else None
@@ -78,7 +86,8 @@ class RecordingStore:
 
     def deduct_balance_if_enough(self, user_id, amount):
         self._before_write("deduct_balance_if_enough", user_id)
-        if self.balances.get(user_id, 0) < amount:
+        self.deduct_attempts.append((user_id, amount))
+        if self.balance_taken_at_deduct or self.balances.get(user_id, 0) < amount:
             return 0
         self.balances[user_id] -= amount
         return 1

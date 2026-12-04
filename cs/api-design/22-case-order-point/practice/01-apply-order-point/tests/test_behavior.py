@@ -3,6 +3,8 @@
 저장소는 제출물의 메모리 저장소다. 상태는 포트의 읽기(balance_of · find_order · find_ledger)로만 본다.
 """
 import threading
+import time
+from contextlib import contextmanager
 
 import pytest
 
@@ -163,6 +165,38 @@ def test_other_routes_are_not_found(method, path):
 # --- 동시에 -----------------------------------------------------------------------------------
 
 
+class TakingTurns:
+    """제출물의 메모리 저장소를 감싸, 포트의 메서드를 부르기 앞뒤로 다른 스레드에 차례를 넘긴다(time.sleep(0)).
+
+    저장소가 하는 일은 하나도 바꾸지 않는다 — 스레드가 메서드 사이에 끼어드는 틈만 늘 만든다.
+    이것이 없으면 짧은 요청 하나가 차례를 한 번도 넘기지 않고 끝나, 잠금이 없는 저장소도 우연히 통과한다.
+    """
+
+    def __init__(self, store):
+        self._store = store
+
+    def __getattr__(self, name):
+        attribute = getattr(self._store, name)
+        if not callable(attribute):
+            return attribute
+
+        def call(*arguments, **keywords):
+            time.sleep(0)
+            result = attribute(*arguments, **keywords)
+            time.sleep(0)
+            return result
+
+        return call
+
+    @contextmanager
+    def transaction(self):
+        time.sleep(0)
+        with self._store.transaction() as opened:
+            time.sleep(0)
+            yield opened
+            time.sleep(0)
+
+
 def run_together(app, requests):
     """요청들을 스레드마다 하나씩, 출발선(Barrier)에서 한꺼번에 보낸다 — 응답은 요청의 차례대로."""
     responses = [None] * len(requests)
@@ -182,26 +216,31 @@ def run_together(app, requests):
 
 
 def test_same_order_at_the_same_moment_is_applied_once():
-    app, store = fresh()
+    store = new_memory_store(dict(BALANCES), [dict(order) for order in ORDERS])
+    app = build(TakingTurns(store))
     responses = run_together(app, [apply_request("order-1", 3000) for _ in range(16)])
-    assert responses == [applied("order-1", 3000)] * 16, "같은 주문 + 같은 금액이 동시에 와도 모두 같은 200 이다"
-    assert state(store) == (2000, 3000, {"order_id": "order-1", "user_id": "user-1", "amount": 3000})
+    assert responses == [applied("order-1", 3000)] * 16, (
+        f"같은 주문 + 같은 금액이 동시에 와도 모두 같은 200 이다 — 받은 응답: {responses}. 메모리 저장소가 트랜잭션을 한 번에 하나씩 돌리는지(잠금 하나가 블록 전체를 감싸는지), 되돌리기가 다른 트랜잭션의 쓰기까지 덮지 않는지 본다"
+    )
+    assert state(store) == (2000, 3000, {"order_id": "order-1", "user_id": "user-1", "amount": 3000}), (
+        f"동시에 와도 한 번만 차감한다 — (잔액, used_point, 원장) = {state(store)}. 메모리 저장소가 트랜잭션을 한 번에 하나씩 돌리는지(잠금 하나가 블록 전체를 감싸는지), 되돌리기가 다른 트랜잭션의 쓰기까지 덮지 않는지 본다"
+    )
 
 
 def test_many_orders_at_the_same_moment_never_overdraw():
     balances = {"user-9": 10000}
     orders = [{"order_id": f"order-{index}", "owner_id": "user-9", "total_amount": 5000} for index in range(12)]
     store = new_memory_store(balances, orders)
-    app = build(store)
+    app = build(TakingTurns(store))
     responses = run_together(app, [apply_request(order["order_id"], 3000, requester_id="user-9") for order in orders])
 
     succeeded = [order["order_id"] for order, response in zip(orders, responses) if response["status"] == 200]
     refused = [response for response in responses if response["status"] != 200]
-    assert len(succeeded) == 3, f"잔액 10000 에 3000 짜리 12건 — 3건만 성공해야 한다(성공 {len(succeeded)}건)"
-    assert refused == [rejected(422, "insufficient_point")] * 9
-    assert store.balance_of("user-9") == 1000
+    assert len(succeeded) == 3, f"잔액 10000 에 3000 짜리 12건 — 3건만 성공해야 한다(성공 {len(succeeded)}건). 메모리 저장소가 트랜잭션을 한 번에 하나씩 돌리는지(잠금 하나가 블록 전체를 감싸는지), 되돌리기가 다른 트랜잭션의 쓰기까지 덮지 않는지 본다"
+    assert refused == [rejected(422, "insufficient_point")] * 9, f"나머지 9건은 422 insufficient_point 다 — 받은 거절: {refused}"
+    assert store.balance_of("user-9") == 1000, f"10000 - 3000 × 3 = 1000 이어야 한다(남은 잔액 {store.balance_of('user-9')}). 메모리 저장소가 트랜잭션을 한 번에 하나씩 돌리는지(잠금 하나가 블록 전체를 감싸는지), 되돌리기가 다른 트랜잭션의 쓰기까지 덮지 않는지 본다"
     ledger_total = sum((store.find_ledger(order["order_id"]) or {"amount": 0})["amount"] for order in orders)
-    assert ledger_total == 10000 - store.balance_of("user-9"), "원장의 합과 빠진 잔액이 맞지 않는다(대사 불일치)"
+    assert ledger_total == 10000 - store.balance_of("user-9"), f"원장의 합과 빠진 잔액이 맞지 않는다(대사 불일치). 메모리 저장소가 트랜잭션을 한 번에 하나씩 돌리는지(잠금 하나가 블록 전체를 감싸는지), 되돌리기가 다른 트랜잭션의 쓰기까지 덮지 않는지 본다"
     for order in orders:
         recorded = store.find_order(order["order_id"])["used_point"]
         assert recorded == (3000 if order["order_id"] in succeeded else 0), f"{order['order_id']} 의 used_point 가 {recorded}"
