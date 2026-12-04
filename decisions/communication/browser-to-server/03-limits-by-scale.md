@@ -18,7 +18,7 @@
 
 ## 화면 하나가 보내는 요청 수
 
-- **HTTP + JSON**: 자원이 늘면 왕복이 는다([Queries](https://graphql.org/learn/queries/)) — 아직 재지 않음 — 웹 통신 실험: 웹 통신 실험에서, 화면 하나의 왕복 횟수와 다 그려지기까지의 시간.
+- **HTTP + JSON**: 자원이 늘면 왕복이 는다([Queries](https://graphql.org/learn/queries/)) — 아직 재지 않음 — 웹 통신 실험의 화면 하나의 왕복 횟수와 다 그려지기까지의 시간.
 - **GraphQL**: 관련 객체를 한 요청으로 받는다([Queries](https://graphql.org/learn/queries/)).\
   서버 안에서는 N+1 조회가 생길 수 있다([Performance](https://graphql.org/learn/performance/)) — 아직 재지 않음 — 웹 통신 실험: 서버의 조회 횟수(batching 전후).
 - **SSE**: 연결 하나가 열린 채로 이벤트를 받는다([MDN EventSource](https://developer.mozilla.org/en-US/docs/Web/API/EventSource)).\
