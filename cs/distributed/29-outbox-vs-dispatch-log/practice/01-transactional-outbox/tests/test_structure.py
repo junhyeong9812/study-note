@@ -216,7 +216,10 @@ def test_bootstrap_only_assembles():
             continue
         problems.append(f"bootstrap.py:{node.lineno} {type(node).__name__}" + (f" {node.name}" if hasattr(node, "name") else ""))
     for name, found in functions.items():
-        assert len(found) == 1, f"bootstrap.py 에 {name} 함수가 하나 있어야 한다(지금 {len(found)}개)"
+        assert len(found) == 1, (
+            f"bootstrap.py 에 {name} 함수가 하나 있어야 한다(지금 {len(found)}개) — "
+            f"다른 계층에서 import 한 이름은 세지 않는다. bootstrap 안에 `def {name}(...)` 로 둔다"
+        )
         for node in ast.walk(found[0]):
             if node is not found[0] and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
                 problems.append(f"bootstrap.py:{node.lineno} {name} 안의 {type(node).__name__}")
@@ -237,7 +240,8 @@ def test_the_memory_store_lives_in_infra():
     from orders.bootstrap import new_memory_store
 
     store = new_memory_store()
-    assert type(store).__module__.startswith(f"{PACKAGE}.infra."), (
+    # 계층 폴더의 __init__.py 에 둔 클래스도 그 계층의 것이다(모듈 이름이 orders.infra)
+    assert layer_of(type(store).__module__) == "infra", (
         f"new_memory_store() 가 돌려준 저장소({type(store).__module__}.{type(store).__qualname__})는 {PACKAGE}/infra/ 에 둔다"
     )
 

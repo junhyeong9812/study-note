@@ -170,12 +170,47 @@ class TakingTurns:
 
     저장소가 하는 일은 하나도 바꾸지 않는다 — 스레드가 메서드 사이에 끼어드는 틈만 늘 만든다.
     이것이 없으면 짧은 요청 하나가 차례를 한 번도 넘기지 않고 끝나, 잠금이 없는 저장소도 우연히 통과한다.
+    포트의 일곱 메서드는 클래스에 직접 둔다 — 포트를 `@runtime_checkable` Protocol 로 두고 isinstance 로
+    확인하는 답은 클래스에 정의된 메서드만 본다(__getattr__ 로 내주는 이름은 보지 않는다).
     """
 
     def __init__(self, store):
         self._store = store
 
+    def _in_turns(self, name, arguments, keywords):
+        time.sleep(0)
+        result = getattr(self._store, name)(*arguments, **keywords)
+        time.sleep(0)
+        return result
+
+    @contextmanager
+    def transaction(self, *arguments, **keywords):
+        time.sleep(0)
+        with self._store.transaction(*arguments, **keywords) as opened:
+            time.sleep(0)
+            yield opened
+            time.sleep(0)
+
+    def find_order(self, *arguments, **keywords):
+        return self._in_turns("find_order", arguments, keywords)
+
+    def find_ledger(self, *arguments, **keywords):
+        return self._in_turns("find_ledger", arguments, keywords)
+
+    def insert_ledger(self, *arguments, **keywords):
+        return self._in_turns("insert_ledger", arguments, keywords)
+
+    def deduct_balance_if_enough(self, *arguments, **keywords):
+        return self._in_turns("deduct_balance_if_enough", arguments, keywords)
+
+    def record_used_point(self, *arguments, **keywords):
+        return self._in_turns("record_used_point", arguments, keywords)
+
+    def balance_of(self, *arguments, **keywords):
+        return self._in_turns("balance_of", arguments, keywords)
+
     def __getattr__(self, name):
+        """포트 밖의 속성은 그대로 넘긴다(부를 수 있는 것이면 앞뒤로 차례를 넘긴다)."""
         attribute = getattr(self._store, name)
         if not callable(attribute):
             return attribute
@@ -187,14 +222,6 @@ class TakingTurns:
             return result
 
         return call
-
-    @contextmanager
-    def transaction(self):
-        time.sleep(0)
-        with self._store.transaction() as opened:
-            time.sleep(0)
-            yield opened
-            time.sleep(0)
 
 
 def run_together(app, requests):
