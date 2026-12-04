@@ -21,7 +21,7 @@ Java 언어 규칙과 JVM 위 프레임워크(Spring·JPA)에 뿌리내린 패�
 | 폴더 | 카드 수 | 무엇 |
 |------|---------|------|
 | [spring/](spring/) | 1 | Spring·JPA 기본 동작 |
-| [tomcat/](tomcat/) | 1 | 서블릿 컨테이너·실행기 |
+| [tomcat/](tomcat/) | 2 | 서블릿 컨테이너·실행기 |
 
 ## 패턴 카드 (이 폴더 직속)
 
@@ -30,4 +30,4 @@ Java 언어 규칙과 JVM 위 프레임워크(Spring·JPA)에 뿌리내린 패�
 - [lazy-resolution-context-propagation](lazy-resolution-context-propagation/) — 이름처럼 나중에 해석되는 값은 해석 문맥(ClassLoader)과 한 쌍이다 — 파생 객체가 문맥을 떨어뜨리고 null을 기본 로더로 대체하면 예외 또는 이름만 같은 다른 Class(조용한 오답)가 나온다, 파생 팩토리가 문맥을 운반하는지 형제 팩토리와 대칭으로 점검하고 테스트는 정체성을 단언한다.
 - [serializable-capture-contract](serializable-capture-contract/) — Serializable을 선언한 객체·람다가 비직렬화 객체(리플렉션 타입·TypeVariable)를 캡처하면 직렬화 계약이 조용히 깨진다.
 
-> 이 폴더의 메타 태그: `contract-drift`(1) · `environment-drift`(2) · `identity`(1) · `silent-failure`(1) — 태그별 전체 목록은 [issue 태그 역인덱스](../README.md#태그-역인덱스).
+> 이 폴더의 메타 태그: `contract-drift`(1) · `environment-drift`(2) · `identity`(1) · `silent-failure`(2) — 태그별 전체 목록은 [issue 태그 역인덱스](../README.md#태그-역인덱스).

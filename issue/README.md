@@ -3,7 +3,7 @@
 여러 프로젝트에서 실제로 겪은 이슈를 **원리 단위로 추상화**해 모은 곳이다.\
 이슈 하나가 카드 하나가 아니다 — 같은 근본원인·같은 대응을 공유하는 이슈들을 **패턴 카드 하나**로 묶고, 각 사건 유형은 카드 안에서 **추상화 코드**(일반 이름·축약 로직)로 보인다.\
 카드에는 출처(프로젝트명·파일·라인)를 적지 않는다 — 문제 코드의 구조 자체가 문서에 드러나므로 그것으로 충분하다.\
-현재 카드 195개.
+현재 카드 196개.
 
 ## 분류 두 축
 
@@ -14,7 +14,7 @@
 
 | 태그 | 뜻 | 카드 수 |
 |------|----|---------|
-| [`silent-failure`](#silent-failure) | 성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 | 35 |
+| [`silent-failure`](#silent-failure) | 성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 | 36 |
 | [`resource-bounding`](#resource-bounding) | 입력에 비례해 커지는 자원의 상한 | 31 |
 | [`least-privilege`](#least-privilege) | 최소 권한·최소 노출·비밀 관리 | 14 |
 | [`fail-closed`](#fail-closed) | 판정 불가·조회 실패를 거부로 처리 | 4 |
@@ -42,7 +42,7 @@
 숫자 = 그 폴더 아래 패턴 카드 수.
 
 ```
-issue/  (195)
+issue/  (196)
 ├─ cross-cutting/               139
 │  ├─ concurrency/               12
 │  ├─ data/                      21
@@ -57,9 +57,9 @@ issue/  (195)
 │  ├─ search-engine/              8
 │  ├─ security/                  12
 │  └─ testing/                    7
-├─ java/                          6
+├─ java/                          7
 │  ├─ spring/                     1
-│  ├─ tomcat/                     1
+│  ├─ tomcat/                     2
 │  └─ (언어 레벨 카드)            4
 ├─ kotlin/                       10
 │  ├─ spring/                     7
@@ -276,6 +276,7 @@ issue/  (195)
 
 #### [java/tomcat/](java/tomcat/) — 서블릿 컨테이너·실행기
 
+- [close-without-response-fault](java/tomcat/close-without-response-fault/) — 서블릿 응답은 처리 코드가 끝난 뒤 컨테이너가 마무리해 내보내므로, 처리·커밋 뒤 "응답 없이 끊기" 장애는 연결 닫기 표시(`CLOSE_NOW`)만으로는 201과 본문이 그대로 나가 예외 없이 실패한다 — 커밋 전에 응답 출력도 멈추고(`setSuspended`), 컨테이너 내부 의존은 판마다 실행으로 다시 확인하며, 장애가 일어났는지는 위 층이 본 결과와 견준다.
 - [executor-queue-handoff-gauge](java/tomcat/executor-queue-handoff-gauge/) — Tomcat의 실행기는 빈 스레드가 있어도 일을 큐에 넣어 넘기므로 큐 길이 1은 "스레드를 기다렸다"가 아니다 — "기다림 없음"은 바쁜 스레드가 최대에 닿은 시간으로 보고, 게이지를 문턱과 견주기 전에 그 값을 만드는 구현을 읽는다.
 
 ### [kotlin/](kotlin/) — Kotlin/JVM·Spring
@@ -376,7 +377,7 @@ issue/  (195)
 
 ### silent-failure
 
-성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 — 35개
+성공 표시 ≠ 산출물 — 실패가 정상처럼 보인다 — 36개
 
 - [nested-sandbox-capability](cross-cutting/os/nested-sandbox-capability/) · `cross-cutting/os`
 - [single-slot-handoff-loss](cross-cutting/concurrency/single-slot-handoff-loss/) · `cross-cutting/concurrency`
@@ -409,6 +410,7 @@ issue/  (195)
 - [query-index-representation-mismatch](cross-cutting/search-engine/query-index-representation-mismatch/) · `cross-cutting/search-engine`
 - [reconcile-across-vantage-points](cross-cutting/testing/reconcile-across-vantage-points/) · `cross-cutting/testing`
 - [lazy-resolution-context-propagation](java/lazy-resolution-context-propagation/) · `java`
+- [close-without-response-fault](java/tomcat/close-without-response-fault/) · `java/tomcat`
 - [registration-mismatch-runtime-failure](rust/tauri/registration-mismatch-runtime-failure/) · `rust/tauri`
 - [argument-size-limit](shell/argument-size-limit/) · `shell`
 - [exit-status-semantics](shell/exit-status-semantics/) · `shell`

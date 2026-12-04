@@ -14,4 +14,7 @@ Spring Boot 같은 프레임워크 아래에서 요청을 받아 스레드에 �
 
 ## 패턴 카드
 
+- [close-without-response-fault](close-without-response-fault/) — 서블릿 응답은 처리 코드가 끝난 뒤 컨테이너가 마무리해 내보내므로, 처리·커밋 뒤 "응답 없이 끊기" 장애는 연결 닫기 표시(`CLOSE_NOW`)만으로는 201과 본문이 그대로 나가 예외 없이 실패한다 — 커밋 전에 응답 출력도 멈추고(`setSuspended`), 컨테이너 내부 의존은 판마다 실행으로 다시 확인하며, 장애가 일어났는지는 위 층이 본 결과와 견준다.
 - [executor-queue-handoff-gauge](executor-queue-handoff-gauge/) — Tomcat의 실행기는 빈 스레드가 있어도 일을 큐에 넣어 넘기므로 큐 길이 1은 "스레드를 기다렸다"가 아니다 — "기다림 없음"은 바쁜 스레드가 최대에 닿은 시간으로 보고, 게이지를 문턱과 견주기 전에 그 값을 만드는 구현을 읽는다.
+
+> 이 폴더의 메타 태그: `silent-failure`(1) — 태그별 전체 목록은 [issue 태그 역인덱스](../../README.md#태그-역인덱스).
