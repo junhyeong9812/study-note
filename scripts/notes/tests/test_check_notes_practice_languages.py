@@ -13,12 +13,15 @@
   그 언어의 세 무늬(`.test.js` · `.test.mjs` · `.test.cjs` 또는 `.test.ts` · `.test.mts` · `.test.cts`)를 담는다.
 - `starter/` · `solution/` 의 경로가 Node 의 거절 규칙(러너의 node.go 와 같은 경계)에 걸리면 그 경로마다 오류 줄
   `practice/<실습>/<starter|solution>/<경로>: …러너…`.
-- `tests/` 의 파일 가운데 테스트 파일이 아닌데 Node 가 테스트로 줍는 이름(`*.test.*` · `*-test.*` · `*_test.*` ·
-  `test-*.*` · `test.*` · 폴더 조각 `test` 아래)이면 오류 줄 `practice/<실습>/tests/<경로>: …Node…`.
+- `starter/` · `solution/` 의 거절 규칙은 확장자를 가리지 않는다(러너의 node.go 가 확장자를 보지 않는다).
+- `tests/` 의 파일 가운데 확장자가 코드(`js` · `mjs` · `cjs` · `ts` · `mts` · `cts`)이고 `*.test.<코드 확장자>` 가 아닌데
+  Node 가 테스트로 줍는 무늬(`*-test.*` · `*_test.*` · `test-*.*` · `test.*` · 폴더 조각 `test` 아래)에 걸리면 오류 줄
+  `practice/<실습>/tests/<경로>: …Node…`. `*.test.<코드 확장자>` 는 언어와 상관없이 테스트 파일이라 틀림이 아니고
+  (계약 1 을 채우는 것은 그 언어의 무늬뿐이다), 코드가 아닌 자료 파일(`test-data.json` 등)도 틀림이 아니다.
   `tests/` 의 `package.json` · `tsconfig.json` 은 틀림이 아니다. typescript 의 `tests/tsconfig.json` 은
   경고 줄(`     WARN practice/<실습>/tests/tsconfig.json: …쓰이지 않…`)을 내고 PASS 그대로다.
-- javascript · typescript 의 테스트 파일 경로에 `-` 로 시작하는 조각이 있으면 오류 줄
-  `practice/<실습>/tests/<경로>: …옵션…`.
+- javascript · typescript 의 테스트 파일의 `tests/` 기준 경로가 `-` 로 시작하면(맨 앞 조각만) 오류 줄
+  `practice/<실습>/tests/<경로>: …옵션…`. `sub/-sum.test.mjs` 처럼 가운데 조각은 틀림이 아니다.
 - `time_limit_seconds` 는 언어 · kind 와 상관없이 반드시 적고, 정수 1~45(backend 의 상한). 틀리면
   `practice/<실습>/practice.json: …time_limit_seconds…` (범위 밖이면 `45` 도 담는다).
 - 그대로인 것: python · java · kotlin · go · rust 문제에는 위의 Node 규칙이 걸리지 않는다.
@@ -167,6 +170,8 @@ NODE_REJECTED_PATHS = (
     'sub/tsconfig.json',
     'node_modules/assert/index.js',
     'lib/node_modules/x/index.js',
+    'test-data.json',         # 확장자와 상관없이(node.go 가 확장자를 보지 않는다)
+    'test/fixtures.txt',
 )
 NODE_NEIGHBOR_PATHS = (
     'helper.test-utils.mjs',  # 실측 J11
@@ -244,10 +249,13 @@ class NodeTestsHelperTests(LanguageTestCase):
         cases = {
             'javascript': ('helpers.mjs',            # 실측 J05
                            'package.json',           # 실측 J08 · J09
-                           'helper.test-utils.mjs', 'tester.mjs', 'latest.mjs', 'testing/x.mjs', 'my.tests.mjs'),
+                           'helper.test-utils.mjs', 'tester.mjs', 'latest.mjs', 'testing/x.mjs', 'my.tests.mjs',
+                           # 코드가 아닌 자료 파일 — Node 가 테스트로 줍지 않는다
+                           'test-data.json', 'test/fixtures.txt', 'cases_test.txt', 'test.md'),
             'typescript': ('helpers.ts',             # 실측 T07
                            'helpers.mjs',            # 실측 T12
-                           'package.json'),          # 실측 T06
+                           'package.json',           # 실측 T06
+                           'test-data.json', 'test/fixtures.txt'),
         }
         for language, paths in cases.items():
             for path in paths:
@@ -256,6 +264,16 @@ class NodeTestsHelperTests(LanguageTestCase):
                     files[f'tests/{path}'] = '{}\n' if path.endswith('.json') else 'export const value = 1\n'
                     self.fresh_repository(files)
                     self.assert_passes()
+
+    def test_다른_언어의_test_코드_확장자_파일도_테스트_파일이라_틀림이_아니다(self):
+        """Node 는 둘 다 돌린다 — 그 언어의 테스트 파일이 따로 있어 계약 1 을 채우면 통과."""
+        cases = {'typescript': 'tests/extra.test.mjs', 'javascript': 'tests/extra.test.ts'}
+        for language, path in cases.items():
+            with self.subTest(language=language, path=path):
+                files = node_practice_files(language)
+                files[path] = 'export const value = 1\n'
+                self.fresh_repository(files)
+                self.assert_passes()
 
     def test_test_폴더_아래라도_테스트_파일이면_보조_파일로_보지_않는다(self):
         for language in NODE_LANGUAGES:
@@ -284,7 +302,7 @@ class NodeLeadingDashTests(LanguageTestCase):
 
     def test_테스트_파일의_이름이_대시로_시작하면_틀림(self):
         for language in NODE_LANGUAGES:
-            for path_template in ('-sum.test.{extension}', 'sub/-sum.test.{extension}', '-sub/sum.test.{extension}'):
+            for path_template in ('-sum.test.{extension}', '-sub/sum.test.{extension}'):
                 with self.subTest(language=language, path=path_template):
                     files = node_practice_files(language)
                     extension = SOURCE_EXTENSION[language]
@@ -293,14 +311,17 @@ class NodeLeadingDashTests(LanguageTestCase):
                     self.fresh_repository(files)
                     self.assert_rejected(f'{PRACTICE}/tests/{path}', '옵션')
 
-    def test_이름_가운데의_대시는_통과한다(self):
+    def test_경로의_맨_앞이_아닌_대시는_통과한다(self):
+        """Node 가 받는 인자는 `tests/` 기준 경로 — 맨 앞이 `-` 가 아니면 옵션으로 읽히지 않는다."""
         for language in NODE_LANGUAGES:
-            with self.subTest(language=language):
-                files = node_practice_files(language)
-                extension = SOURCE_EXTENSION[language]
-                files[f'tests/sum-cases.test.{extension}'] = files.pop(f'tests/sum.test.{extension}')
-                self.fresh_repository(files)
-                self.assert_passes()
+            for path_template in ('sum-cases.test.{extension}', 'sub/-sum.test.{extension}'):
+                with self.subTest(language=language, path=path_template):
+                    files = node_practice_files(language)
+                    extension = SOURCE_EXTENSION[language]
+                    path = path_template.format(extension=extension)
+                    files[f'tests/{path}'] = files.pop(f'tests/sum.test.{extension}')
+                    self.fresh_repository(files)
+                    self.assert_passes()
 
 
 # ---------------------------------------------------------------- 5. time_limit_seconds
