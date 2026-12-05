@@ -9,22 +9,65 @@
 
 ## 무엇을 정할 때 어디를 읽나
 
-| 정하려는 것 | 읽을 곳(차례대로) |
-|---|---|
-| 서비스와 서비스가 어떻게 통신하나 — 일관성, 동기 호출과 메시지, HTTP와 gRPC와 메시징, 암호화. 우리가 배포하지 않는 시스템(남이 만든 웹 화면 포함)이 우리를 부르는 방식은 03의 "우리가 배포하지 않는 시스템" 줄 | [01 일관성](communication/service-to-service/01-consistency.md) → [02 동기 호출인가 메시지인가](communication/service-to-service/02-sync-call-or-message.md) → [03 HTTP인가 gRPC인가](communication/service-to-service/03-http-or-grpc.md) → [04 암호화](communication/service-to-service/04-encryption.md) |
-| 메시징을 골랐을 때 어느 방식을 쓰나 — 이미 운영하는 브로커를 먼저 본다. 운영하는 브로커가 없어 처음 고를 때는 다시 읽기나 키 순서면 Kafka, 받는 곳 고르기면 RabbitMQ이고, 둘이 함께 필요하거나 어디에도 들지 않으면 정해 둔 답이 없다(01의 "상황별 선택"). Redis Streams는 이미 Redis를 운영할 때만. NATS와 클라우드 큐는 특성만 적혀 있다(02·03) | [01 어느 브로커](communication/messaging/01-which-broker.md) → [02 기능 비교](communication/messaging/02-feature-comparison.md) → [03 규모별 한계](communication/messaging/03-limits-by-scale.md) |
-| 우리가 만들어 배포하는 화면(웹 화면, 관리자 화면)이 브라우저에서 서버와 어떻게 통신하나 — 호출마다 HTTP + JSON, GraphQL, SSE, WebSocket 가운데 무엇을 쓰나. 고르는 법은 01의 "고르는 차례" | [01 무엇으로 통신할까](communication/browser-to-server/01-which-method.md) → [02 기능 비교](communication/browser-to-server/02-feature-comparison.md) → [03 규모별 한계](communication/browser-to-server/03-limits-by-scale.md) |
-| 통신의 중요도 등급과 타임아웃, 재시도, 장애 대응 — 호출과 메시지마다 등급을 먼저 가른다(가르는 물음은 01의 "등급을 가르는 물음"). 동기 호출의 줄은 부르는 상대와 상관없이 모든 동기 호출에 걸린다 | [01 중요도 등급](communication/failure-handling/01-criticality.md) → 동기 호출: [02 타임아웃](communication/failure-handling/02-sync-timeouts.md) · [03 재시도와 멱등 키](communication/failure-handling/03-sync-retries-and-idempotency-keys.md) · [04 모은 응답의 일부 실패](communication/failure-handling/04-aggregated-response.md) → 메시지: [05 전달 보장](communication/failure-handling/05-messages.md) · [06 순서](communication/failure-handling/06-message-ordering.md) |
-| 같은 코드가 여러 곳에 생겼을 때 어디로 빼나 — 같은 규칙이 한 저장소의 한 배포 단위 안에 있으면 그 저장소의 공유 폴더, 여러 저장소에 있으면 라이브러리. 한 저장소 안의 따로 배포하는 단위들은 그 문서의 "정해 둔 답이 없는 경우" | [01 어디로 뺄까](code/shared-code/01-where-to-extract.md) |
-| 파일 전송(올리기, 내려받기)과 미디어 스트리밍(영상, 음악)을 어떻게 보내나 | 아직 쓰지 않음 |
-| 모바일 앱과 서버가 어떻게 통신하나 | 아직 쓰지 않음 |
-| 외부 시스템과 어떻게 붙나 | 아직 쓰지 않음 |
-| 여러 인스턴스에 어떻게 나누나(부하 분산) | 아직 쓰지 않음 |
-| 백엔드의 구조를 어떻게 짜나 — 무엇을 단위로 묶고 묶음 안을 어떻게 나누나(공유로 빼는 것은 위 줄) | 아직 쓰지 않음 |
-| 프런트엔드의 구조를 어떻게 짜나 | 아직 쓰지 않음 |
-| 프런트가 서버를 가진 경우의 라우팅과 확장 | 아직 쓰지 않음 |
+정하려는 것마다 읽을 문서를 번호 차례로 적었다.
 
-"아직 쓰지 않음"인 주제는 아래 "표에 없는 갈림을 만났을 때"를 따른다.
+### 서비스와 서비스가 어떻게 통신하나
+
+일관성, 동기 호출과 메시지, HTTP와 gRPC와 메시징, 암호화를 정한다.
+
+1. [01 일관성](communication/service-to-service/01-consistency.md)
+2. [02 동기 호출인가 메시지인가](communication/service-to-service/02-sync-call-or-message.md)
+3. [03 HTTP인가 gRPC인가](communication/service-to-service/03-http-or-grpc.md) — 우리가 배포하지 않는 시스템(남이 만든 웹 화면 포함)이 우리를 부르는 방식은 이 문서의 "우리가 배포하지 않는 시스템" 줄
+4. [04 암호화](communication/service-to-service/04-encryption.md)
+
+### 메시징을 골랐을 때 어느 방식을 쓰나
+
+이미 운영하는 브로커를 먼저 본다.\
+Redis Streams는 이미 Redis를 운영할 때만 쓴다.
+
+1. [01 어느 브로커](communication/messaging/01-which-broker.md) — 운영하는 브로커가 없어 처음 고를 때는 다시 읽기나 키 순서면 Kafka, 받는 곳 고르기면 RabbitMQ이고, 둘이 함께 필요하거나 어디에도 들지 않으면 정해 둔 답이 없다("상황별 선택")
+2. [02 기능 비교](communication/messaging/02-feature-comparison.md) — NATS와 클라우드 큐는 02·03에 특성만 적혀 있다
+3. [03 규모별 한계](communication/messaging/03-limits-by-scale.md)
+
+### 우리가 만들어 배포하는 화면이 브라우저에서 서버와 어떻게 통신하나
+
+웹 화면, 관리자 화면이 호출마다 HTTP + JSON, GraphQL, SSE, WebSocket 가운데 무엇을 쓸지 정한다.
+
+1. [01 무엇으로 통신할까](communication/browser-to-server/01-which-method.md) — 고르는 법은 이 문서의 "고르는 차례"
+2. [02 기능 비교](communication/browser-to-server/02-feature-comparison.md)
+3. [03 규모별 한계](communication/browser-to-server/03-limits-by-scale.md)
+
+### 통신의 중요도 등급과 타임아웃, 재시도, 장애 대응
+
+호출과 메시지마다 등급을 먼저 가른다.\
+동기 호출의 줄은 부르는 상대와 상관없이 모든 동기 호출에 걸린다.
+
+1. [01 중요도 등급](communication/failure-handling/01-criticality.md) — 가르는 물음은 이 문서의 "등급을 가르는 물음"
+2. 동기 호출이면
+   1. [02 타임아웃](communication/failure-handling/02-sync-timeouts.md)
+   2. [03 재시도와 멱등 키](communication/failure-handling/03-sync-retries-and-idempotency-keys.md)
+   3. [04 모은 응답의 일부 실패](communication/failure-handling/04-aggregated-response.md)
+3. 메시지면
+   1. [05 전달 보장](communication/failure-handling/05-messages.md)
+   2. [06 순서](communication/failure-handling/06-message-ordering.md)
+
+### 같은 코드가 여러 곳에 생겼을 때 어디로 빼나
+
+같은 규칙이 한 저장소의 한 배포 단위 안에 있으면 그 저장소의 공유 폴더, 여러 저장소에 있으면 라이브러리다.
+
+1. [01 어디로 뺄까](code/shared-code/01-where-to-extract.md) — 한 저장소 안의 따로 배포하는 단위들은 이 문서의 "정해 둔 답이 없는 경우"
+
+### 아직 쓰지 않은 것
+
+- 파일 전송(올리기, 내려받기)과 미디어 스트리밍(영상, 음악)을 어떻게 보내나
+- 모바일 앱과 서버가 어떻게 통신하나
+- 외부 시스템과 어떻게 붙나
+- 여러 인스턴스에 어떻게 나누나(부하 분산)
+- 백엔드의 구조를 어떻게 짜나 — 무엇을 단위로 묶고 묶음 안을 어떻게 나누나(공유로 빼는 것은 위 "같은 코드가 여러 곳에 생겼을 때 어디로 빼나")
+- 프런트엔드의 구조를 어떻게 짜나
+- 프런트가 서버를 가진 경우의 라우팅과 확장
+
+이 주제들은 아래 "표에 없는 갈림을 만났을 때"를 따른다.
 
 폴더 구조는 이렇다.
 
@@ -152,7 +195,7 @@ decisions/
 2. 기준을 정한다.
 3. 정한 기준을 해당 문서의 줄로 더한다.\
    더하기 전에 그 줄을 실제 사례 두세 개에 대어 본다 — 대어 본 결과가 맞지 않으면 더하지 않고 2로 돌아가거나, 줄 없이 이번 설계만 정한 대로 진행한다.\
-   문서가 없으면 위 표의 "아직 쓰지 않음"을 새 문서로 바꾼다.
+   문서가 없으면 위 "아직 쓰지 않은 것"의 항목을 새 문서로 바꾼다.
 
 수치 없는 줄을 더하는 것은 위 절차로 충분하다.\
 실측 수치를 줄에 넣는 일(아직 재지 않음을 실측으로 바꾸는 것, 실측을 담은 줄을 더하는 것, 있던 실측을 다시 잰 값으로 바꾸는 것)은 따로 한다.\
