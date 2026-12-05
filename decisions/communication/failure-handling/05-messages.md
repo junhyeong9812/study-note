@@ -28,9 +28,9 @@
   받자마자 확인하는 자동 확인은 쓰지 않는다.\
   방식마다의 설정은 [장단점 표](../messaging/02-feature-comparison.md).
 - **얻는 것**: 받는 쪽이 처리 중에 죽어도 그 메시지가 다시 온다.
-- **내주는 것**: 같은 메시지가 두 번 올 수 있어 아래 Inbox 줄이 필요하다.\
+- **내주는 것**: 같은 메시지가 두 번 올 수 있어 아래 Inbox 절이 필요하다.\
   확인이 늦는 만큼 처리량이 준다(크기는 아직 재지 않음).
-- **근거**: 내 판단(2026-11-23) · 일반 지식: [Kafka 설계](https://kafka.apache.org/44/design/design/)("process the messages, and finally save its position … "at-least-once""), [RabbitMQ Confirms](https://www.rabbitmq.com/docs/confirms)("automatic message acknowledgement should be considered unsafe") · 아직 재지 않음 — 메시징 실험에서, 확인 시점별 처리량([어느 브로커를 쓰나](../messaging/01-which-broker.md)의 RabbitMQ 줄의 수동 ack와 자동 ack와 같은 항목).
+- **근거**: 내 판단(2026-11-23) · 일반 지식: [Kafka 설계](https://kafka.apache.org/44/design/design/)("process the messages, and finally save its position … "at-least-once""), [RabbitMQ Confirms](https://www.rabbitmq.com/docs/confirms)("automatic message acknowledgement should be considered unsafe") · 아직 재지 않음 — 메시징 실험에서, 확인 시점별 처리량([어느 브로커를 쓰나](../messaging/01-which-broker.md)의 RabbitMQ 절의 수동 ack와 자동 ack와 같은 항목).
 - **확인한 날**: 2026-11-23
 
 > **최소 한 번 전달(at-least-once)** — 메시지가 적어도 한 번은 처리되도록 보장하는 대신, 두 번 이상 올 수 있는 전달.\
@@ -38,7 +38,7 @@
 
 ### 같은 메시지가 두 번 올 수 있다 — Inbox
 
-- **상황**: 위 줄로 받는다(같은 메시지가 두 번 올 수 있다).\
+- **상황**: 위 절로 받는다(같은 메시지가 두 번 올 수 있다).\
   값을 덮어 쓰는 처리도 든다.
 - **선택**: 받는 쪽은 처리한 메시지의 id를 처리와 같은 트랜잭션에 적고(Inbox), 이미 적힌 id면 버린다.
 - **얻는 것**: 다시 온 메시지가 두 번 반영되지 않는다.\
@@ -55,7 +55,7 @@
   방식마다의 지원과 조건은 [기능 표](../messaging/02-feature-comparison.md)의 "건별 재시도와 실패분 모으기"다.\
   그 칸이 지원하지 않거나 조건을 채우지 못하면 [어느 브로커를 쓰나](../messaging/01-which-broker.md)의 "정해 둔 답이 없는 경우"다.
 - **얻는 것**: 일시적 실패가 풀리면 그 메시지가 처리된다.\
-  정한 횟수를 넘기면 아래 실패분 줄로 간다.
+  정한 횟수를 넘기면 아래 실패분 절로 간다.
 - **내주는 것**: 다시 받는 동안 그 메시지가 받는 쪽에 일을 더 시킨다.\
   다시 받으면 순서가 바뀔 수 있다([메시지의 순서](06-message-ordering.md)).\
   방식에 따라 실패분을 옮기는 코드를 받는 쪽이 만든다(기능 표).
@@ -86,11 +86,11 @@
 
 ## 아직 정하지 않은 것
 
-- **메시지 처리가 DB 밖의 일(메일 보내기, 외부 호출)을 포함해 Inbox로 중복을 막지 못하는 경우**는 줄이 없다.\
+- **메시지 처리가 DB 밖의 일(메일 보내기, 외부 호출)을 포함해 Inbox로 중복을 막지 못하는 경우**는 절이 없다.\
   [중요도 등급](01-criticality.md)의 비밀번호 재설정 메일은 등급을 정한 뒤 이 문서를 따라가면 여기서 멈춘다.
-- **메시지를 다시 받는 것과, 그 처리 안의 동기 호출 재시도가 겹치는 경우**는 줄이 없다.
+- **메시지를 다시 받는 것과, 그 처리 안의 동기 호출 재시도가 겹치는 경우**는 절이 없다.
 
-  > **초안의 판단 — 확인하지 않았다** — 이 겹침을 줄로 만들지 않고 "아직 정하지 않은 것"으로 둔 것은 초안이 정한 것이다(2026-12-03). 아직 확인하지 않았다.
+  > **초안의 판단 — 확인하지 않았다** — 이 겹침을 절로 만들지 않고 "아직 정하지 않은 것"으로 둔 것은 초안이 정한 것이다(2026-12-03). 아직 확인하지 않았다.
 - **잃어도 되는 메시지에서 Outbox를 빼는 안**은 메시징 실험 뒤 다시 본다.
 
 ## 관련 cs 주제

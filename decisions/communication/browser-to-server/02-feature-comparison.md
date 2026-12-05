@@ -113,7 +113,7 @@
   - 서버 코드 — 인증(쿠키 등, [RFC 6455 10.5](https://www.rfc-editor.org/rfc/rfc6455#section-10.5)), 프레임과 메시지 크기의 한도([RFC 6455 10.4](https://www.rfc-editor.org/rfc/rfc6455#section-10.4)), 프록시가 끊지 않게 ping을 보낸다([nginx WebSocket proxying](http://nginx.org/en/docs/http/websocket.html)).
   - 화면 코드 — 다시 붙기(backoff)와 이어 받기, 빨리 오는 메시지를 처리하는 속도 맞추기.
 
-### gRPC-Web (쓰지 않는다 — [무엇으로 통신할까](01-which-method.md)의 gRPC 줄)
+### gRPC-Web (쓰지 않는다 — [무엇으로 통신할까](01-which-method.md)의 gRPC 절)
 
 - **얻는 것**: 브라우저에서 `.proto`로 만든 클라이언트를 쓴다([grpc-web README](https://github.com/grpc/grpc-web)).
 - **내주는 것**: gRPC-Web 요청을 gRPC로 옮기는 프록시가 반드시 있어야 한다(기본은 Envoy).\
