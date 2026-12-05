@@ -17,7 +17,8 @@
 
 1. [01 일관성](communication/service-to-service/01-consistency.md)
 2. [02 동기 호출인가 메시지인가](communication/service-to-service/02-sync-call-or-message.md)
-3. [03 HTTP인가 gRPC인가](communication/service-to-service/03-http-or-grpc.md) — 우리가 배포하지 않는 시스템(남이 만든 웹 화면 포함)이 우리를 부르는 방식은 이 문서의 "우리가 배포하지 않는 시스템" 줄
+3. [03 HTTP인가 gRPC인가](communication/service-to-service/03-http-or-grpc.md)
+   - 우리가 배포하지 않는 시스템(남이 만든 웹 화면 포함)이 우리를 부르는 방식은 이 문서의 "우리가 배포하지 않는 시스템이 우리를 부른다" 절
 4. [04 암호화](communication/service-to-service/04-encryption.md)
 
 ### 메시징을 골랐을 때 어느 방식을 쓰나
@@ -25,15 +26,19 @@
 이미 운영하는 브로커를 먼저 본다.\
 Redis Streams는 이미 Redis를 운영할 때만 쓴다.
 
-1. [01 어느 브로커](communication/messaging/01-which-broker.md) — 운영하는 브로커가 없어 처음 고를 때는 다시 읽기나 키 순서면 Kafka, 받는 곳 고르기면 RabbitMQ이고, 둘이 함께 필요하거나 어디에도 들지 않으면 정해 둔 답이 없다("상황별 선택")
-2. [02 기능 비교](communication/messaging/02-feature-comparison.md) — NATS와 클라우드 큐는 02·03에 특성만 적혀 있다
+1. [01 어느 브로커](communication/messaging/01-which-broker.md)
+   - 운영하는 브로커가 없어 처음 고를 때는 다시 읽기나 키 순서면 Kafka, 받는 곳 고르기면 RabbitMQ다
+   - 둘이 함께 필요하거나 어디에도 들지 않으면 정해 둔 답이 없다(이 문서의 "상황별 선택" 절)
+2. [02 기능 비교](communication/messaging/02-feature-comparison.md)
+   - NATS와 클라우드 큐는 02·03에 특성만 적혀 있다
 3. [03 규모별 한계](communication/messaging/03-limits-by-scale.md)
 
 ### 우리가 만들어 배포하는 화면이 브라우저에서 서버와 어떻게 통신하나
 
 웹 화면, 관리자 화면이 호출마다 HTTP + JSON, GraphQL, SSE, WebSocket 가운데 무엇을 쓸지 정한다.
 
-1. [01 무엇으로 통신할까](communication/browser-to-server/01-which-method.md) — 고르는 법은 이 문서의 "고르는 차례"
+1. [01 무엇으로 통신할까](communication/browser-to-server/01-which-method.md)
+   - 고르는 법은 이 문서의 "고르는 차례" 절
 2. [02 기능 비교](communication/browser-to-server/02-feature-comparison.md)
 3. [03 규모별 한계](communication/browser-to-server/03-limits-by-scale.md)
 
@@ -42,7 +47,8 @@ Redis Streams는 이미 Redis를 운영할 때만 쓴다.
 호출과 메시지마다 등급을 먼저 가른다.\
 동기 호출의 줄은 부르는 상대와 상관없이 모든 동기 호출에 걸린다.
 
-1. [01 중요도 등급](communication/failure-handling/01-criticality.md) — 가르는 물음은 이 문서의 "등급을 가르는 물음"
+1. [01 중요도 등급](communication/failure-handling/01-criticality.md)
+   - 가르는 물음은 이 문서의 "등급을 가르는 물음" 절
 2. 동기 호출이면
    1. [02 타임아웃](communication/failure-handling/02-sync-timeouts.md)
    2. [03 재시도와 멱등 키](communication/failure-handling/03-sync-retries-and-idempotency-keys.md)
@@ -55,7 +61,8 @@ Redis Streams는 이미 Redis를 운영할 때만 쓴다.
 
 같은 규칙이 한 저장소의 한 배포 단위 안에 있으면 그 저장소의 공유 폴더, 여러 저장소에 있으면 라이브러리다.
 
-1. [01 어디로 뺄까](code/shared-code/01-where-to-extract.md) — 한 저장소 안의 따로 배포하는 단위들은 이 문서의 "정해 둔 답이 없는 경우"
+1. [01 어디로 뺄까](code/shared-code/01-where-to-extract.md)
+   - 한 저장소 안의 따로 배포하는 단위들은 이 문서의 "정해 둔 답이 없는 경우" 절
 
 ### 아직 쓰지 않은 것
 
