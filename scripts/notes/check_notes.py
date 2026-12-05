@@ -10,9 +10,12 @@ error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불�
   javascript·typescript면 더: tests/에 그 언어의 *.test.{js,mjs,cjs}·*.test.{ts,mts,cts}(node_modules 아래 제외) ·
   starter/·solution/에 러너가 Node 제출에서 거절하는 경로 없음(러너 node.go와 같은 경계) ·
   tests/의 코드 파일 가운데 *.test.<코드 확장자>가 아닌데 Node가 테스트로 줍는 이름 없음 · 테스트 파일 경로가 `-`로 시작하지 않음.
+  java·kotlin이면 더: tests/에 JUnit 런처가 줍는 이름의 테스트 파일(java는 .java · kotlin은 .kt — 확장자를 뗀 이름이
+  Test로 시작하거나 Test·Tests로 끝남, 대소문자 그대로) · starter/·solution/에 러너가 JVM 제출에서 거절하는 경로 없음
+  (module-info.java · junit-platform.properties · 조각 META-INF · 위 무늬의 .java·.kt — 러너 jvm_rejection_test.go와 같은 경계).
   실습 폴더의 오류 줄 = `<주제 폴더 기준 경로>: <까닭>`, 틀린 곳은 전부 낸다. 실습 폴더 안의 md는 글 규칙의 대상이 아니다.
 warning(출력만, exit code 불변): 장애 항목 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대' ·
-  typescript 실습의 tests/tsconfig.json(쓰이지 않는다).
+  typescript 실습의 tests/tsconfig.json · java·kotlin 실습의 tests/ 아래 build.gradle(.kts)·settings.gradle(.kts)·pom.xml(쓰이지 않는다).
   metadata `형식 | 과제 이식`·`원고 이관` 노트는 글의 warning 제외(실습의 warning은 낸다).
 (2026-10-08 rules-checker: docs/plans/2026-09-30/network-writing/check_new.py에서 이동)"""
 import datetime, json, os, re, stat, sys, unicodedata
@@ -157,6 +160,8 @@ TITLE_LIMIT = 80
 TIME_LIMIT_RANGE = (1, 45)   # backend 가 한 요청으로 기다릴 수 있는 상한(ProblemShape.MAX_TIME_LIMIT_SECONDS)
 NODE_CODE_EXTENSIONS = ('js', 'mjs', 'cjs', 'ts', 'mts', 'cts')
 NODE_TEST_EXTENSIONS = {'javascript': ('js', 'mjs', 'cjs'), 'typescript': ('ts', 'mts', 'cts')}
+JVM_TEST_EXTENSIONS = {'java': 'java', 'kotlin': 'kt'}   # 러너는 java 문제에서 *.java 만, kotlin 문제에서 *.kt 만 컴파일한다
+JVM_BUILD_FILES = ('build.gradle', 'build.gradle.kts', 'settings.gradle', 'settings.gradle.kts', 'pom.xml')
 FILE_COUNT_LIMIT = 200
 FILE_SIZE_LIMIT = 256 * 1024
 TOTAL_SIZE_LIMIT = 2 * 1024 * 1024
@@ -262,6 +267,19 @@ def picked_by_node_test(path):
     return ('test' in segments[:-1] or stem.endswith(('.test', '-test', '_test'))
             or stem.startswith('test-') or stem == 'test')
 
+def picked_by_junit_launcher(path, extensions):
+    """JUnit 런처가 테스트 클래스로 줍는 이름의 소스인가 — 마지막 조각의 확장자가 extensions 에 들고, 확장자를 뗀 이름이
+    `Test` 로 시작하거나 `Test` · `Tests` 로 끝나는 것(런처의 기본 클래스 이름 무늬를 파일 이름에 댄 것 · 대소문자 그대로)."""
+    stem, dot, extension = path.rsplit('/', 1)[-1].rpartition('.')
+    return bool(dot) and extension in extensions and (stem.startswith('Test') or stem.endswith(('Test', 'Tests')))
+
+def rejected_by_jvm_runner(path):
+    """러너가 JVM(java · kotlin 같은 규칙) 제출에서 거절하는 경로인가 — 러너 internal/submission/jvm_rejection_test.go 의 표와
+    같은 경계(path = starter/·solution/ 기준, 대소문자 그대로)."""
+    segments = path.split('/')
+    return (segments[-1] in ('module-info.java', 'junit-platform.properties') or 'META-INF' in segments
+            or picked_by_junit_launcher(path, ('java', 'kt')))
+
 def practice_folder_errors(practice_folder, relative):
     """실습 폴더 하나(`practice/<번호-이름>/`)의 꼴 — (틀린 곳 전부, 경고 전부)를 돌려준다(줄 = 주제 폴더 기준 경로: 까닭)."""
     kinds, sizes, errors = practice_tree(practice_folder, relative)
@@ -366,6 +384,21 @@ def practice_folder_errors(practice_folder, relative):
                               '보조 파일은 `*-test.*` · `*_test.*` · `test-*.*` · `test.*` · 폴더 `test` 를 피해 이름 짓는다')
             elif path.startswith('-'):
                 errors.append(f'{relative}/tests/{path}: 경로가 `-` 로 시작 — Node 가 옵션으로 읽어 정직한 풀이도 실패한다. 이름을 바꾼다')
+    if language in JVM_TEST_EXTENSIONS:
+        for top in ('starter', 'solution'):
+            for path in sorted(trees[top][0]) if top in trees else ():
+                if rejected_by_jvm_runner(path):
+                    errors.append(f'{relative}/{top}/{path}: 러너가 JVM 제출에서 거절하는 이름 — `module-info.java` · '
+                                  '`junit-platform.properties` · 폴더 `META-INF` · 테스트 클래스 무늬(`Test*` · `*Test` · `*Tests`)의 '
+                                  '`.java` · `.kt` 는 starter/ · solution/ 에 두지 않는다')
+    if language in JVM_TEST_EXTENSIONS and 'tests' in trees:
+        extension = JVM_TEST_EXTENSIONS[language]
+        if not any(picked_by_junit_launcher(path, (extension,)) for path in trees['tests'][0]):
+            errors.append(f'{relative}/tests: {language} 테스트 파일(`Test*.{extension}` · `*Test.{extension}` · `*Tests.{extension}`)이 없음'
+                          ' — 다른 확장자의 소스는 러너가 컴파일하지 않아 세지 않는다')
+        for path in sorted(trees['tests'][0]):
+            if path.rsplit('/', 1)[-1] in JVM_BUILD_FILES:
+                warning_lines.append(f'{relative}/tests/{path}: 쓰이지 않는다 — 러너는 이미지의 고정 명령으로 컴파일 · 실행한다')
     return errors, warning_lines
 
 def practice_errors(folder):

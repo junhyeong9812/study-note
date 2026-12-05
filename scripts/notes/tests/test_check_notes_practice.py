@@ -442,13 +442,15 @@ class PracticeJsonTests(PracticeTestCase):
 
     def test_목록의_언어는_모두_받아들인다(self):
         # javascript · typescript 는 그 언어의 테스트 파일이 있어야 한다(test_check_notes_practice_languages.py)
-        node_test_files = {'javascript': 'tests/two_sum.test.mjs', 'typescript': 'tests/two_sum.test.ts'}
+        # java · kotlin 은 런처가 줍는 이름의 테스트 파일이 있어야 한다(P7-2b — 같은 파일의 JVM 절)
+        language_test_files = {'javascript': 'tests/two_sum.test.mjs', 'typescript': 'tests/two_sum.test.ts',
+                           'java': 'tests/TwoSumTest.java', 'kotlin': 'tests/TwoSumTest.kt'}
         for language in ('python', 'javascript', 'typescript', 'java', 'kotlin', 'go', 'rust'):
             with self.subTest(language=language):
                 shutil.rmtree(self.practice_path())
                 files = code_practice_files(language)
-                if language in node_test_files:
-                    files[node_test_files[language]] = files.pop('tests/test_two_sum.py')
+                if language in language_test_files:
+                    files[language_test_files[language]] = files.pop('tests/test_two_sum.py')
                 self.repository.add_practice(files)
                 self.write_practice_json(self.base_json(language=language))
                 self.assert_passes()

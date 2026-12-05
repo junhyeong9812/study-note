@@ -114,7 +114,7 @@
 | [scripts/notes/gen_area_readme.py](../scripts/notes/gen_area_readme.py) | 인자 없음 = 영역 표 재생성 · `--check` = 쓰지 않고 비교만 | 생성 문서가 생성기 출력과 다르면 실패 |
 
 - **error** — 하나라도 있으면 FAIL, exit 1. 위반이 0이거나 거의 없어 기계로 확실히 판정되는 규칙만 둔다: 3파일·리프 md만 · 제목 H1 형식·머리말 금지 · 7절 순서 · 빈 절·빈 불릿 · 상대 링크 실재 · 질문 6~10·정답 번호 일치 · 코드 펜스 언어 태그 · metadata 단계·날짜 · 실습 폴더의 꼴(§8) · 생성 문서 `--check`.
-- **warning** — 출력만 하고 exit code에 영향이 없다: 장애 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대' · TypeScript 실습의 `tests/tsconfig.json`(§8). 새 기계 규칙은 warning부터 넣는다.
+- **warning** — 출력만 하고 exit code에 영향이 없다: 장애 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대' · TypeScript 실습의 `tests/tsconfig.json` · Java · Kotlin 실습의 `tests/` 빌드 파일(§8). 새 기계 규칙은 warning부터 넣는다.
 - **사람 검수** — 표시 없는 규칙(작성 주체, `[?]`·사실 대조, 질문 유형 태그, 용어 풀이 형식, "(예시)", '모든', 노트 안 모순, 코드 언어 선택, 실험 내용).
 - **자동 실행** — GitHub Actions `.github/workflows/notes-check.yml`이 push·pull request마다 검사기의 테스트(`python3 -m unittest discover -s scripts/notes/tests`)와 `check_notes.py --all`과 `gen_area_readme.py --check`를 돌린다. 실패는 빨간불로 보일 뿐 병합을 막지는 않는다. 집필 중에는 브리핑의 자기 검증으로 담당 폴더에 `check_notes.py`를 돌린다.
 
@@ -145,6 +145,12 @@
   - `tests/tsconfig.json`은 쓰이지 않는다 — 타입 검사의 설정은 러너의 것이다(두면 **[W]**).
   - TypeScript 문제의 `tests/`에 JSX가 든 `.tsx` 파일을 두지 않는다(러너의 타입 검사가 JSX를 받지 않아 빌드가 실패한다). `tests/node_modules/` 아래에 `.ts` 보조 파일을 두지 않는다(Node가 그 자리의 TypeScript를 실행하지 않는다). 검사기는 이 둘을 잡지 못한다 — 문제를 올리기 전에 모범 답안으로 한 번 채점해 본다.
   - TypeScript의 타입 검사가 지키는 것은 테스트가 보는 선언 타입까지다. 풀이 안쪽의 타입 오류는 제출이 끌 수 있으므로(`// @ts-ignore` · `as any` 등), 타입을 올바르게 쓰는 것 자체를 통과의 기준으로 삼지 않는다.
+- **Java · Kotlin의 기본** — 테스트는 JUnit Jupiter(`@Test` · 매개변수 테스트 포함)이고, 쓸 수 있는 것은 JDK의 표준 라이브러리 · JUnit Jupiter · (Kotlin) kotlin-stdlib · kotlin-test 뿐이다. 실행 때 네트워크가 없다. 진입 명령은 러너의 것이고 문제가 바꾸지 못한다 — Java는 `javac`로 실행 폴더의 `*.java` 전부를, Kotlin은 `kotlinc`로 `*.kt` 전부를 컴파일하고(다른 확장자의 소스는 컴파일하지 않는다), 그 뒤 JUnit 런처가 컴파일한 클래스를 훑어 테스트 클래스를 돌린다. 컴파일이 실패하면 테스트로 가지 않는다(결과는 빌드 실패).
+  - 폴더의 꼴 — `starter/` · `solution/`에 풀이 소스, `tests/`에 테스트 소스를 둔다. 덮어쓴 한 폴더를 한꺼번에 컴파일하므로 Gradle · Maven의 `src/main/java` · `src/test/java` 같은 나눔은 필요 없다(두어도 된다). 빌드 파일은 쓰이지 않는다 — `tests/` 아래의 `build.gradle` · `build.gradle.kts` · `settings.gradle` · `settings.gradle.kts` · `pom.xml`은 **[W]**.
+  - 테스트 파일 — `tests/` 아래 어느 깊이든 Java는 `.java`, Kotlin은 `.kt`이고 확장자를 뗀 이름이 `Test`로 시작하거나 `Test` · `Tests`로 끝나는 파일이 하나 이상(예: `LruCacheTest.java` · `TestLruCache.java` · `LruCacheTests.java`). 이름은 대소문자 그대로 본다 — `Contest.java` · `MyTester.java` · `TESTS.java`는 테스트 파일이 아니다. 런처는 **클래스 이름**으로 테스트 클래스를 줍는다 — 파일 이름과 그 안의 클래스 이름을 같게 둔다. Java 문제의 `.kt`, Kotlin 문제의 `.java`는 컴파일되지 않으므로 세지 않는다.
+  - `starter/` · `solution/`에 둘 수 없는 이름(두 언어 같은 규칙) — 이름이 `module-info.java` · `junit-platform.properties`인 파일(어느 깊이든), 폴더 `META-INF` 아래, 위 테스트 파일 무늬의 `.java` · `.kt`(`ExtraTest.java` · `TestHelper.kt` 등 — 테스트가 없어도 이름으로 본다). 러너가 제출에서 이런 경로를 거절하므로, 모범 답안이나 시작 코드에 있으면 그 문제는 처음부터 풀 수 없다. 보조 클래스는 무늬를 피해 이름 짓는다(예: `Fixtures.java`).
+  - 패키지와 폴더 — 컴파일러는 폴더와 패키지가 맞는지 보지 않지만 맞추어 둔다(`package lru`면 `lru/LruCache.java`). Java의 `public` 클래스는 파일 이름과 같아야 한다. 이름 없는 패키지의 클래스는 이름 있는 패키지에서 쓸 수 없으므로 테스트와 풀이를 같은 패키지에 둔다. Kotlin은 `kotlin.*` 패키지를 쓸 수 없다(컴파일러가 막는다). 결과의 테스트 이름은 `<패키지를 포함한 테스트 클래스>::<중첩 클래스>::<테스트 메서드>()` 꼴이다(예: `lru.LruCacheTest::evictsOldest()`).
+  - 시간 — `time_limit_seconds` 안에 컴파일도 든다. Kotlin은 컴파일이 느리므로 넉넉히 둔다(운영 서버 실측: 작은 문제 Kotlin 약 6초 · Java 약 2초. 개발 PC에서는 그 두 배쯤). 메모리 상한은 다른 언어와 같고, 테스트를 도는 JVM의 힙은 128MiB다(넘으면 결과 없이 끝난다).
 - 지금 검사기는 `cs/` 아래의 실습 폴더만 본다.
 
 ## 주제 현황
