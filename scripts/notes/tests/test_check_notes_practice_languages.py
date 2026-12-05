@@ -25,6 +25,19 @@
 - `time_limit_seconds` 는 언어 · kind 와 상관없이 반드시 적고, 정수 1~45(backend 의 상한). 틀리면
   `practice/<실습>/practice.json: …time_limit_seconds…` (범위 밖이면 `45` 도 담는다).
 - 그대로인 것: python · java · kotlin · go · rust 문제에는 위의 Node 규칙이 걸리지 않는다.
+
+Java · Kotlin(P7-2b — 러너의 README "Java · Kotlin" · TESTING.md "Java · Kotlin (P7-2b)" 와 같은 경계):
+- java · kotlin 의 테스트 파일 = `tests/` 아래 어느 깊이든 마지막 조각이 java 는 `.java`, kotlin 은 `.kt` 이고
+  확장자를 뗀 이름이 `Test` 로 시작하거나 `Test` · `Tests` 로 끝나는 파일(JUnit 런처가 테스트 클래스로 줍는 이름의 무늬 ·
+  대소문자 그대로 — backend 의 ProblemShape 와 같은 눈). 러너는 java 문제에서 `*.java` 만, kotlin 문제에서 `*.kt` 만 컴파일하므로
+  다른 쪽 확장자의 것은 세지 않는다. 없으면 오류 줄 `practice/<실습>/tests: …없음…` 에 그 언어의 확장자(`.java` | `.kt`)와 `Test` 를 담는다.
+- `starter/` · `solution/` 의 경로가 러너의 JVM 거절 규칙(java · kotlin 같은 규칙 — 러너 jvm_rejection_test.go 의 표와 같은 경계)에
+  걸리면 그 경로마다 오류 줄 `practice/<실습>/<starter|solution>/<경로>: …러너…`. 거절: 마지막 조각 `module-info.java` ·
+  `junit-platform.properties`(어느 깊이든) · 조각 하나가 `META-INF`(대소문자 그대로) · 위 무늬의 `.java` · `.kt`(java 문제의 `.kt` 도).
+- java · kotlin 의 `tests/` 아래 빌드 파일(`build.gradle` · `build.gradle.kts` · `settings.gradle` · `settings.gradle.kts` · `pom.xml`
+  — 어느 깊이든)은 경고 줄(`     WARN practice/<실습>/tests/<경로>: …쓰이지 않…`)을 내고 PASS 그대로다(러너는 이미지의 고정 명령으로
+  컴파일 · 실행한다 — typescript 의 `tests/tsconfig.json` 과 같은 자리). 다른 언어의 문제에는 이 경고가 없다.
+- 그대로인 것: python · javascript · typescript 문제에는 JVM 의 규칙이 걸리지 않고, java · kotlin 문제에는 Node 의 규칙이 걸리지 않는다.
 """
 import json
 import unittest
@@ -414,14 +427,240 @@ class OtherLanguagesUnchangedTests(LanguageTestCase):
         self.assert_passes()
 
     def test_java_kotlin_go_rust_문제에는_Node_의_규칙이_걸리지_않는다(self):
+        # P7-2b: java · kotlin 은 이제 그 언어의 테스트 파일이 있어야 맞는 꼴이다 — 테스트 파일 하나를 더해 Node 의 규칙만 본다
+        jvm_test_files = {'java': 'tests/TwoSumTest.java', 'kotlin': 'tests/TwoSumTest.kt'}
         for language in ('java', 'kotlin', 'go', 'rust'):
             with self.subTest(language=language):
                 files = code_practice_files(language)
                 del files['tests/test_two_sum.py']
                 files['tests/two_sum_check.txt'] = 'x\n'
+                if language in jvm_test_files:
+                    files[jvm_test_files[language]] = 'class TwoSumTest\n'
                 files.update(self.NODE_LOOKING_FILES)
                 self.fresh_repository(files)
                 self.assert_passes()
+
+
+# ---------------------------------------------------------------- 7. Java · Kotlin 의 테스트 파일
+
+JVM_LANGUAGES = ('java', 'kotlin')
+JVM_EXTENSION = {'java': 'java', 'kotlin': 'kt'}
+
+
+def jvm_practice_files(language):
+    """꼴이 맞는 java · kotlin code 실습 폴더 — 테스트 파일 `tests/MathUtilTest.<확장자>`(런처가 줍는 무늬 `*Test`)."""
+    if language == 'java':
+        return {
+            'problem.md': '# 수 다루기\n\nclamp 를 만든다.\n',
+            'practice.json': json.dumps({'language': 'java', 'kind': 'code', 'title': '수 다루기',
+                                         'time_limit_seconds': 20}, ensure_ascii=False),
+            'starter/MathUtil.java': ('public class MathUtil {\n'
+                                      '    public static int clamp(int value, int low, int high) { throw new UnsupportedOperationException(); }\n}\n'),
+            'solution/MathUtil.java': ('public class MathUtil {\n'
+                                       '    public static int clamp(int value, int low, int high) { return Math.min(Math.max(value, low), high); }\n}\n'),
+            'tests/MathUtilTest.java': ('import org.junit.jupiter.api.Test;\n'
+                                        'import static org.junit.jupiter.api.Assertions.assertEquals;\n\n'
+                                        'class MathUtilTest {\n    @Test void clampInside() { assertEquals(5, MathUtil.clamp(5, 0, 10)); }\n}\n'),
+        }
+    return {
+        'problem.md': '# 수 다루기\n\nclamp 를 만든다.\n',
+        'practice.json': json.dumps({'language': 'kotlin', 'kind': 'code', 'title': '수 다루기',
+                                     'time_limit_seconds': 40}, ensure_ascii=False),
+        'starter/MathUtil.kt': 'fun clamp(value: Int, low: Int, high: Int): Int = TODO()\n',
+        'solution/MathUtil.kt': 'fun clamp(value: Int, low: Int, high: Int): Int = value.coerceIn(low, high)\n',
+        'tests/MathUtilTest.kt': ('import org.junit.jupiter.api.Test\nimport kotlin.test.assertEquals\n\n'
+                                  'class MathUtilTest {\n    @Test fun clampInside() = assertEquals(5, clamp(5, 0, 10))\n}\n'),
+    }
+
+
+def jvm_files_with_tests(language, *test_paths):
+    """그 언어의 맞는 실습 폴더에서 `tests/` 를 [test_paths] 로 바꾼 것(이 규칙은 파일 이름만 본다)."""
+    files = {path: content for path, content in jvm_practice_files(language).items() if not path.startswith('tests/')}
+    for test_path in test_paths:
+        files[f'tests/{test_path}'] = 'class Placeholder {}\n'
+    return files
+
+
+class JvmTestFileTests(LanguageTestCase):
+
+    def test_꼴이_맞는_java_와_kotlin_문제는_통과한다(self):
+        for language in JVM_LANGUAGES:
+            with self.subTest(language=language):
+                self.fresh_repository(jvm_practice_files(language))
+                self.assert_passes()
+
+    def test_런처가_줍는_세_무늬의_테스트_파일을_어느_깊이든_받는다(self):
+        for language in JVM_LANGUAGES:
+            extension = JVM_EXTENSION[language]
+            for name in (f'MathUtilTest.{extension}', f'TestMathUtil.{extension}', f'MathUtilTests.{extension}',
+                         f'Test.{extension}'):
+                for folder in ('', 'mathutil/', 'a/b/c/'):
+                    with self.subTest(language=language, name=name, folder=folder):
+                        self.fresh_repository(jvm_files_with_tests(language, f'{folder}{name}'))
+                        self.assert_passes()
+
+    def test_테스트_파일이_없으면_틀림(self):
+        """보조 파일뿐 · 다른 쪽 JVM 확장자(러너가 컴파일하지 않는다) · 다른 언어의 테스트 · 대소문자가 다른 이웃 · 소스가 아닌 것 ·
+        무늬의 이름이 폴더일 뿐인 것."""
+        cases = {
+            'java': (('Fixtures.java',), ('MathUtilTest.kt',), ('test_math_util.py',), ('math_util.test.mjs',),
+                     ('Contest.java', 'testUtil.java', 'MyTester.java', 'TESTS.java'),
+                     ('MathUtilTest.txt', 'MathUtilTest.java.txt'), ('MathUtilTest/Helper.java',)),
+            'kotlin': (('Fixtures.kt',), ('MathUtilTest.java',), ('MathUtilTest.kts',),
+                       ('Latest.kt', 'Attest.kt', 'mathutiltest.kt'), ('MathUtilTest/Helper.kt',)),
+        }
+        for language, test_sets in cases.items():
+            for test_paths in test_sets:
+                with self.subTest(language=language, tests=test_paths):
+                    self.fresh_repository(jvm_files_with_tests(language, *test_paths))
+                    self.assert_rejected(f'{PRACTICE}/tests:', '없음', f'.{JVM_EXTENSION[language]}', 'Test')
+
+    def test_java_kotlin_의_테스트_파일은_python_javascript_typescript_의_테스트_파일로_세지_않는다(self):
+        """그대로인 것 — 다른 언어의 규칙은 바뀌지 않는다."""
+        python_files = code_practice_files('python')
+        python_files['tests/TwoSumTest.java'] = python_files.pop('tests/test_two_sum.py')
+        cases = {'python': python_files}
+        for language in NODE_LANGUAGES:
+            files = node_practice_files(language)
+            files['tests/SumTest.kt'] = files.pop(f'tests/sum.test.{SOURCE_EXTENSION[language]}')
+            cases[language] = files
+        for language, files in cases.items():
+            with self.subTest(language=language):
+                self.fresh_repository(files)
+                self.assert_rejected(f'{PRACTICE}/tests:', '없음')
+
+
+# ---------------------------------------------------------------- 8. Java · Kotlin 의 starter · solution 의 경로
+
+# 러너 internal/submission/jvm_rejection_test.go 의 표와 같은 경계(java · kotlin 같은 규칙).
+JVM_REJECTED_PATHS = (
+    'module-info.java',                 # javac 가 모듈로 컴파일한다
+    'lib/module-info.java',             # 어느 깊이든
+    'META-INF/services/org.junit.platform.launcher.LauncherSessionListener',   # 서비스 등록
+    'lib/META-INF/MANIFEST.MF',         # 어느 깊이든
+    'junit-platform.properties',        # 런처의 설정
+    'conf/junit-platform.properties',   # 어느 깊이든
+    'ExtraTest.java',                   # *Test — 런처가 테스트 클래스로 줍는 이름
+    'deep/pkg/MoreTests.java',          # *Tests · 어느 깊이든
+    'TestHelper.java',                  # Test*
+    'Testimony.kt',                     # Test* (Kotlin)
+    'ExtraTest.kt',                     # *Test (Kotlin)
+    'Test.java',                        # Test 그 자체
+)
+JVM_NEIGHBOR_PATHS = (
+    'Contest.java',                     # "test" 가 소문자
+    'Latest.kt',
+    'Attest.java',
+    'testUtil.java',                    # 소문자 test 로 시작
+    'MyTester.java',                    # Test 로 끝나지 않는다
+    'TESTS.java',                       # 대소문자
+    'tests/Helper.java',                # 폴더 이름은 보지 않는다
+    'docs/meta-inf/notes.txt',          # 대소문자
+    'FooTest.txt',                      # 소스가 아니다
+    'FooTest.py',
+    'module-info.java.txt',
+    'junit-platform.properties.bak',
+    'package-info.java',
+    'package.json',                     # Node 의 규칙은 JVM 에 걸리지 않는다
+    'a.test.js',
+    'test/Helper.java',                 # Node 의 폴더 test
+    'node_modules/x/index.js',
+    'conftest.py',                      # Python 의 규칙은 JVM 에 걸리지 않는다
+)
+
+
+class JvmSubmissionPathTests(LanguageTestCase):
+    """모범 답안 · 시작 코드가 러너에 거절되면 그 문제는 baseline 부터 깨진다(Node 의 NodeSubmissionPathTests 와 같은 수준)."""
+
+    def test_starter_와_solution_의_경로가_러너의_JVM_거절_규칙에_걸리면_둘_다_틀림(self):
+        for language in JVM_LANGUAGES:
+            for path in JVM_REJECTED_PATHS:
+                with self.subTest(language=language, path=path):
+                    files = jvm_practice_files(language)
+                    files[f'starter/{path}'] = 'x\n'
+                    files[f'solution/{path}'] = 'x\n'
+                    self.fresh_repository(files)
+                    output = self.assert_rejected(f'{PRACTICE}/starter/{path}', '러너')
+                    self.assert_error_line(output, f'{PRACTICE}/solution/{path}', '러너')
+
+    def test_solution_에만_있는_경로도_러너의_JVM_거절_규칙에_걸리면_틀림(self):
+        for language in JVM_LANGUAGES:
+            with self.subTest(language=language):
+                files = jvm_practice_files(language)
+                files[f'solution/MathUtilTest.{JVM_EXTENSION[language]}'] = 'class MathUtilTest\n'
+                files['solution/META-INF/MANIFEST.MF'] = 'Manifest-Version: 1.0\n'
+                self.fresh_repository(files)
+                # tests/MathUtilTest.<확장자> 와 같은 경로라 겹침의 오류도 함께 난다 — 러너의 거절 줄이 따로 있는지만 본다
+                output = self.assert_rejected(f'{PRACTICE}/solution/MathUtilTest.{JVM_EXTENSION[language]}', '러너')
+                self.assert_error_line(output, f'{PRACTICE}/solution/META-INF/MANIFEST.MF', '러너')
+
+    def test_러너가_거절하지_않는_이웃_이름은_통과한다(self):
+        for language in JVM_LANGUAGES:
+            for path in JVM_NEIGHBOR_PATHS:
+                with self.subTest(language=language, path=path):
+                    files = jvm_practice_files(language)
+                    files[f'starter/{path}'] = 'x\n'
+                    files[f'solution/{path}'] = 'x\n'
+                    self.fresh_repository(files)
+                    self.assert_passes()
+
+    def test_python_javascript_typescript_문제에는_JVM_의_거절_규칙이_걸리지_않는다(self):
+        jvm_looking = ('module-info.java', 'META-INF/services/x', 'junit-platform.properties', 'ExtraTest.java', 'TestHelper.kt')
+        cases = {'python': code_practice_files('python')}
+        cases.update({language: node_practice_files(language) for language in NODE_LANGUAGES})
+        for language, files in cases.items():
+            with self.subTest(language=language):
+                for path in jvm_looking:
+                    files[f'starter/{path}'] = 'x\n'
+                    files[f'solution/{path}'] = 'x\n'
+                self.fresh_repository(files)
+                self.assert_passes()
+
+
+# ---------------------------------------------------------------- 9. Java · Kotlin 의 tests 아래 빌드 파일(쓰이지 않는다)
+
+JVM_BUILD_FILES = ('build.gradle', 'build.gradle.kts', 'settings.gradle', 'settings.gradle.kts', 'pom.xml')
+
+
+class JvmUnusedBuildFileTests(LanguageTestCase):
+    """러너는 이미지의 고정 명령(javac · kotlinc → JUnit 런처)으로 돈다 — 문제의 빌드 파일은 읽지 않는다."""
+
+    def build_file_warning_lines(self, output, path):
+        return [line for line in self.warning_lines(output)
+                if line.startswith(f'{PRACTICE}/tests/{path}') and '쓰이지 않' in line]
+
+    def test_java_kotlin_의_tests_빌드_파일은_통과하되_쓰이지_않는다는_경고를_낸다(self):
+        for language in JVM_LANGUAGES:
+            for path in JVM_BUILD_FILES + ('sub/pom.xml',):
+                with self.subTest(language=language, path=path):
+                    files = jvm_practice_files(language)
+                    files[f'tests/{path}'] = 'x\n'
+                    self.fresh_repository(files)
+                    output = self.assert_passes()
+                    self.assertTrue(self.build_file_warning_lines(output, path),
+                                    f'tests/{path} 의 경고 줄이 없음:\n{output}')
+
+    def test_다른_언어의_tests_빌드_파일에는_경고가_없다(self):
+        cases = {'python': code_practice_files('python')}
+        cases.update({language: node_practice_files(language) for language in NODE_LANGUAGES})
+        for language, files in cases.items():
+            with self.subTest(language=language):
+                files['tests/build.gradle'] = 'x\n'
+                files['tests/pom.xml'] = 'x\n'
+                self.fresh_repository(files)
+                output = self.assert_passes()
+                self.assertFalse([line for line in self.warning_lines(output) if 'build.gradle' in line or 'pom.xml' in line],
+                                 f'{language} 문제에 빌드 파일의 경고가 나오면 안 됨:\n{output}')
+
+    def test_starter_의_빌드_파일에는_경고가_없다(self):
+        """typescript 의 tsconfig 경고와 같은 자리(tests/)만 — starter/ · solution/ 의 빌드 파일은 이 규칙의 밖이다."""
+        files = jvm_practice_files('java')
+        files['starter/build.gradle'] = 'x\n'
+        files['solution/build.gradle'] = 'x\n'
+        self.repository.add_practice(files)
+        output = self.assert_passes()
+        self.assertFalse([line for line in self.warning_lines(output) if 'build.gradle' in line],
+                         f'starter/ · solution/ 의 빌드 파일에 경고가 나오면 안 됨:\n{output}')
 
 
 if __name__ == '__main__':
