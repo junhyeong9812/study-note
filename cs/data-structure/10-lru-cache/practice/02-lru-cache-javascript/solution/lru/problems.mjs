@@ -1,0 +1,39 @@
+/** 캐시를 쓰는 쪽 — 적중률 시뮬레이션과 "최근 capacity 개" 기준 중복 제거. */
+
+import { LruCache } from "./cache.mjs";
+
+const SEEN = true;
+
+/** 접근 순서 accesses 를 용량 capacity 의 LRU 캐시에 흘렸을 때의 적중률(0~1). 비었으면 0. */
+export function hitRatio(capacity, accesses) {
+  if (accesses.length === 0) {
+    return 0;
+  }
+  const cache = new LruCache(capacity);
+  for (const key of accesses) {
+    // 캐시를 쓰는 코드의 기본 모양: get 이 undefined 면 put 한다.
+    // 이미 있으면 get 이 순서를 이미 갱신했으므로 더 할 일이 없다.
+    if (cache.get(key) === undefined) {
+      cache.put(key, SEEN);
+    }
+  }
+  // 적중 판정은 캐시의 일이다. 밖에서 따로 세면 규칙이 두 곳에 생긴다 — 캐시가 센 hits 를 읽는다.
+  // 자르지 않는다. Math.floor 나 | 0 을 씌우면 적중률이 100% 가 아닌 한 0 이 된다.
+  return cache.hits / accesses.length;
+}
+
+/** 최근에 본 capacity 개 안에 이미 있는 것은 버리고, 살아남은 것만 차례대로 돌려준다. */
+export function deduplicateStream(capacity, stream) {
+  const seen = new LruCache(capacity);
+  const survivors = [];
+  for (const item of stream) {
+    // contains 가 아니라 get 이다. 다시 본 것은 "최근에 봤다"로 갱신되어야 창의 뜻이
+    // "최근에 본 capacity 개"가 된다. contains 를 쓰면 "최근에 넣은 capacity 개"로 바뀐다.
+    if (seen.get(item) !== undefined) {
+      continue;
+    }
+    survivors.push(item);
+    seen.put(item, SEEN);
+  }
+  return survivors;
+}
