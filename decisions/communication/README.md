@@ -49,4 +49,4 @@ HTTP + JSON, GraphQL, SSE, WebSocket 가운데 무엇을 쓸지 정한다.
 
 아직 쓰지 않은 것: 파일 전송(올리기, 내려받기)과 미디어 스트리밍 · 모바일 앱과 서버의 통신 · 외부 시스템과 붙는 법(외부 연계) · 여러 인스턴스에 나누는 법(부하 분산).
 
-문서를 읽는 법(줄의 칸, 근거의 종류)은 [decisions/README.md](../README.md)에 있다.
+문서를 읽는 법(절의 칸, 근거의 종류)은 [decisions/README.md](../README.md)에 있다.

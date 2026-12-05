@@ -15,7 +15,7 @@
 - **내주는 것**: 부른 쪽이 응답을 기다린다.\
   불린 쪽이 느리거나 응답하지 않으면 기다리는 요청이 스레드 같은 자원을 잡고 있어, 관련 없는 부분까지 실패할 수 있다.\
   이것을 막는 타임아웃과 재시도는 [동기 호출의 타임아웃](../failure-handling/02-sync-timeouts.md)과 [재시도와 멱등 키](../failure-handling/03-sync-retries-and-idempotency-keys.md)에 있다.
-- **근거**: 내 판단(2026-11-20 — 선택, 얻는 것) · 일반 지식(내주는 것): [Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker) · 실측(내주는 것 — 불린 쪽이 느려질 때 부른 쪽의 스레드와 지연, 결과 모름): [동기 호출의 타임아웃](../failure-handling/02-sync-timeouts.md)의 "모든 동기 호출" 줄.
+- **근거**: 내 판단(2026-11-20 — 선택, 얻는 것) · 일반 지식(내주는 것): [Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker) · 실측(내주는 것 — 불린 쪽이 느려질 때 부른 쪽의 스레드와 지연, 결과 모름): [동기 호출의 타임아웃](../failure-handling/02-sync-timeouts.md)의 "모든 동기 호출 (등급과 상관없이)" 절.
 - **확인한 날**: 2026-12-03
 
 ### "일어났다"를 알리기만 하면 되고, 받는 쪽이 같은 프로세스·같은 트랜잭션이다
@@ -49,10 +49,10 @@
 - **내주는 것**: Outbox의 메시지를 브로커로 보내는 장치(message relay)를 따로 둔다.\
   같은 메시지가 두 번 갈 수 있어 받는 쪽을 멱등으로 만든다.\
   Outbox를 거치는 만큼 받는 쪽에 늦게 닿는다(크기는 아직 재지 않음).
-- **근거**: 내 판단(2026-11-20 — 선택과 얻는 것, 위 줄과 같은 구분) · 일반 지식(내주는 것): [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) · 아직 재지 않음 — 메시징 실험에서, Outbox를 거친 전달 지연.
+- **근거**: 내 판단(2026-11-20 — 선택과 얻는 것, 위 절과 같은 구분) · 일반 지식(내주는 것): [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) · 아직 재지 않음 — 메시징 실험에서, Outbox를 거친 전달 지연.
 - **확인한 날**: 2026-11-22
 
-값을 끊임없이 흘려보내는 경우(시세, 진행 상황)는 [HTTP인가 gRPC인가](03-http-or-grpc.md)의 "서버에서 계속 보낸다" 줄로 간다.
+값을 끊임없이 흘려보내는 경우(시세, 진행 상황)는 [HTTP인가 gRPC인가](03-http-or-grpc.md)의 "서버에서 계속 보낸다, 양쪽이 주고받는다 — 내부 서비스 사이" 절로 간다.
 
 ## 아직 정하지 않은 것
 
@@ -71,6 +71,6 @@
 
 ## 관련 실험
 
-- [lab/communication-reliability-lab](../../../lab/communication-reliability-lab/) — 동기 호출 줄의 내주는 것(불린 쪽이 느려질 때)을 잰 실험.\
+- [lab/communication-reliability-lab](../../../lab/communication-reliability-lab/) — 동기 호출 절의 내주는 것(불린 쪽이 느려질 때)을 잰 실험.\
   원본 결과 문서: [communication-reliability-lab `docs/results/task-06-servers.md`](https://github.com/measured-labs/communication-reliability-lab/blob/2cf7a7dcd51dd21e1ea2ab4df35350a52bb659d1/docs/results/task-06-servers.md) 1-2절.
-- 메시지 쪽 두 줄의 "아직 재지 않음"은 메시징 실험(아직 하지 않음)에서 잴 것이다.
+- 메시지 쪽 두 절의 "아직 재지 않음"은 메시징 실험(아직 하지 않음)에서 잴 것이다.

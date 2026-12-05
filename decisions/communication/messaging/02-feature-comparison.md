@@ -99,7 +99,7 @@
 - **내주는 것**: 데이터셋이 메모리보다 클 수 없다([FAQ](https://redis.io/docs/latest/develop/get-started/faq/)).\
   문서는 오래 둘 것을 메모리가 아닌 저장소로 옮기라고 적고, `MAXLEN`이나 `XTRIM`으로 잘라 낸 것은 다시 읽지 못한다([Redis Streams](https://redis.io/docs/latest/develop/data-types/streams/)).
 - **잃지 않는 설정**:
-  - 이 문서는 Redis Streams를 잃어도 되는 작업에만 쓴다([어느 브로커를 쓰나](01-which-broker.md)의 첫 줄).
+  - 이 문서는 Redis Streams를 잃어도 되는 작업에만 쓴다([어느 브로커를 쓰나](01-which-broker.md)의 첫 절).
   - AOF를 강한 fsync로 두면 한 대가 재시작할 때의 유실을 줄인다.
   - 장애 조치 때 비동기 복제로 빠지는 것은 이것으로 막지 못하고, `WAIT`를 써도 장애 조치가 데이터가 빠진 복제본을 올릴 수 있다고 문서가 적는다([Redis Streams](https://redis.io/docs/latest/develop/data-types/streams/)).
   - 아직 재지 않음 — 메시징 실험에서, 재시작 때와 장애 조치 뒤의 유실 건수.
@@ -110,7 +110,7 @@
   연결된 구독자 모두에게 간다([Core NATS](https://docs.nats.io/nats-concepts/core-nats)).
 - **내주는 것**: 최대 한 번 전달.\
   꺼져 있거나 재시작 중이거나 아직 구독하지 않은 받는 쪽은 그 메시지를 받지 못한다([Core NATS](https://docs.nats.io/nats-concepts/core-nats)).
-- **잃지 않는 설정**: 저장하지 않으므로 이 설정이 성립하지 않는다([어느 브로커를 쓰나](01-which-broker.md)의 첫 줄에 들지 않는다).
+- **잃지 않는 설정**: 저장하지 않으므로 이 설정이 성립하지 않는다([어느 브로커를 쓰나](01-which-broker.md)의 첫 절에 들지 않는다).
 
 ### NATS JetStream
 
