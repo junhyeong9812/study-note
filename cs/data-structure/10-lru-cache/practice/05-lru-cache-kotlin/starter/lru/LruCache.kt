@@ -6,6 +6,7 @@ package lru
  *
  * 줄은 lru/LinkedList.kt 의 DoublyLinkedList 를 쓴다. 필드는 마음대로 더한다(private 을 권한다).
  * 아래 `get() = TODO(…)` 인 프로퍼티는 타입과 공개 범위만 지키면 필드로 바꿔도 된다(예: `val capacity: Int = capacity`).
+ * 줄(order)은 그대로 둔다 — 순서는 이 줄 하나가 들고, 캐시의 연산이 이 줄을 고친다.
  */
 class LruCache<Key : Any, Value : Any>(capacity: Int) {
     init {
@@ -28,9 +29,11 @@ class LruCache<Key : Any, Value : Any>(capacity: Int) {
     val evictions: Long
         get() = TODO("evictions")
 
-    /** 순서를 드는 줄 — 테스트가 들여다본다(같은 모듈 안에서만 보인다). 바깥에서 고치지 않는다. */
-    internal val order: DoublyLinkedList<Key, Value>
-        get() = TODO("order")
+    /**
+     * 순서를 드는 줄 — 이미 만들어 두었다. 캐시가 만들어질 때 하나 생기고, 읽을 때마다 이 같은 줄이다.
+     * 테스트가 들여다본다(같은 모듈 안에서만 보인다). 바깥에서 고치지 않는다.
+     */
+    internal val order = DoublyLinkedList<Key, Value>()
 
     /** 지금 든 항목의 수. */
     val size: Int

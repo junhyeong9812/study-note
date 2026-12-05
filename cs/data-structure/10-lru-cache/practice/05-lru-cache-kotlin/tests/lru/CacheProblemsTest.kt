@@ -68,6 +68,15 @@ class CacheProblemsTest {
         }
 
         @Test
+        fun `window holds distinct items not the last stream positions`() {
+            // 창은 "최근에 본 서로 다른 항목 capacity 개"다 — "스트림의 마지막 capacity 칸"이 아니다.
+            // 용량 2 에 1, 2, 2, 2, 1: LRU 창은 마지막 1 을 볼 때 {1, 2} 라 1 을 버린다 → [1, 2].
+            // 마지막 2 칸([2, 2])으로 창을 만들면 1 이 이미 빠져 다시 살아남는다 → [1, 2, 1].
+            assertEquals(listOf(1, 2), deduplicateStream(2, listOf(1, 2, 2, 2, 1)),
+                "[1, 2, 1] 이라면 창을 스트림의 마지막 capacity 칸으로 잡은 것이다 — 같은 항목이 반복돼도 창의 한 자리다")
+        }
+
+        @Test
         fun `cycle wider than the window catches nothing`() {
             // 용량 2 에 서로 다른 키 3 개가 돈다. 다시 볼 때마다 이미 밀려나 있다 — 순차 스캔 0% 와 같은 현상.
             assertEquals(listOf(1, 2, 3, 1, 2, 3), deduplicateStream(2, listOf(1, 2, 3, 1, 2, 3)))

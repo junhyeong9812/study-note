@@ -82,29 +82,29 @@ fun <Item : Any> deduplicateStream(capacity: Int, stream: List<Item>): List<Item
 8. `contains(key)`(`key in cache`)는 있는지만 본다. 순서도 통계도 바꾸지 않는다.
 9. `remove(key)`는 지운 값을, 없으면 `null`을 돌려준다. 축출이 아니므로 `evictions`를 세지 않는다. `put` · `contains` · `remove`는 `hits` · `misses`를 바꾸지 않는다.
 10. `keysInOrder()`는 키를 오래된 것부터 최근 것까지 돌려준다 — 앞에서부터 곧 버려질 차례다. `size`와 그 길이는 언제나 같다.
-11. 맵의 값은 값이 아니라 노드이고, 순서는 `DoublyLinkedList`가 든다 — 그 줄이 `order`다. 연산마다 `order`를 앞으로 훑은 키와 뒤로 훑은 키(역순)가 `keysInOrder()`와 같아야 한다. `order`는 `internal`이다 — 같은 모듈(한 번에 함께 컴파일되는 소스 — 여기서는 풀이와 테스트)에서만 보이고, 테스트가 이것으로 줄을 들여다본다. 테스트는 `order`를 읽기만 한다.
-12. `get` · `put` · `contains` · `remove`와 축출은 O(1)이다(평균) — 넷 모두 시간 테스트가 꽉 찬 큰 캐시에서 잰다.
+11. 맵의 값은 값이 아니라 노드이고, 순서는 `DoublyLinkedList`가 든다 — 그 줄이 `order`다. `order`는 캐시를 만들 때 하나 생기는 줄이고, 읽을 때마다 그 같은 객체다(시작 코드에 `internal val order = DoublyLinkedList<Key, Value>()`로 이미 있다 — 읽을 때마다 새 줄을 만들어 돌려주는 계산형 getter는 안 된다). `get` · `put` · 축출 · `remove`가 바로 이 줄을 고친다. 테스트는 `order`를 한 번 받아 쥐고, 연산 뒤에 그 줄을 앞으로 · 뒤로(역순) 훑은 키가 `keysInOrder()`와 같은지 본다. `order`는 `internal`이다 — 같은 모듈(한 번에 함께 컴파일되는 소스 — 여기서는 풀이와 테스트)에서만 보이고, 테스트는 읽기만 한다.
+12. `get` · `put` · `contains` · `remove`와 축출은 O(1)이다(평균) — 넷 모두 시간 테스트가 꽉 찬 큰 캐시에서 잰다. `put`은 새 키와 있는 키 둘 다, `contains` · `remove`는 있는 키와 없는 키 둘 다 잰다. `size`도 O(1)이다(`put`이 쓰면 채우기가 느려진다).
 
 캐시를 쓰는 쪽 — `lru/Problems.kt`
 
 13. `hitRatio(capacity, accesses)`는 접근 순서 `accesses`를 용량 `capacity`의 `LruCache`에 흘렸을 때의 적중률(`hits ÷ 전체 접근 수`, 0.0~1.0)을 돌려준다. `get`이 `null`이면 `put`한다. `accesses`가 비었으면 `0.0`이다.
-14. `deduplicateStream(capacity, stream)`은 최근에 **본** `capacity`개 안에 이미 있는 것을 버리고, 살아남은 것만 차례대로 돌려준다. 다시 본 것은 최근으로 갱신된다. `stream`이 비었으면 빈 리스트다.
+14. `deduplicateStream(capacity, stream)`은 최근에 **본** 서로 다른 항목 `capacity`개(스트림의 마지막 `capacity`칸이 아니다 — 같은 항목이 거듭 와도 창의 한 자리다) 안에 이미 있는 것을 버리고, 살아남은 것만 차례대로 돌려준다. 다시 본 것은 최근으로 갱신된다. `stream`이 비었으면 빈 리스트다. 예: 용량 2에 `[1, 2, 2, 2, 1]`이면 마지막 1을 볼 때 창이 {1, 2}라 버려져 `[1, 2]`다(마지막 2칸 `[2, 2]`로 보면 `[1, 2, 1]`이 되는데, 그것은 틀린 답이다).
 
 13 · 14의 "`LruCache`를 쓴다"는 테스트가 가르지 않는다. 지키는지는 스스로 본다.
 
 ## 제약
 
 - 키는 `HashMap`의 규칙(`equals` · `hashCode`)으로 가른다 — `1`과 `"1"`은 다른 키이고, 값이 같은 `data class`(`Pair` 등)는 다른 객체여도 같은 키다.
-- 용량은 1부터 10만까지, 테스트 하나의 연산 수는 30만까지다.
-- 시간: 용량 10만의 캐시에서 세 가지를 잰다. (가) 빈 캐시를 `put` 10만 번으로 채우고 이어서 `get` · `put` 20만 번 — 채우기까지 합쳐 4초 안. (나) 꽉 찬 캐시에서 `contains` · `remove` · 다시 `put` 5만 바퀴 — 채우기는 빼고 4초 안. (다) 접근 20만 번의 `hitRatio` 한 번 — 4초 안. O(1) 풀이는 러너(CPU 하나 · JIT 는 C1 만)에서 테스트마다 0.5초 안쪽이고, CPU를 4분의 1로 줄여도 가장 느린 값이 (가) 1.6초 · (나) 1.1초 · 적중률 1.0초였다(실측 세 번씩). 연산마다 줄이나 리스트를 훑으면(`indexOf` · `first { }` · `removeAt` 포함) 넘는다.
-- `java.util.LinkedHashMap`의 접근 순서(`LinkedHashMap(16, 0.75f, true)` + `removeEldestEntry`)는 이 캐시를 표준 라이브러리로 만든 것이다. 그것으로 순서를 대신하면 줄(`order`)이 비어 요구사항 11의 테스트에서 걸린다. 맵은 "키 → 노드"를 찾는 데에만 쓴다(`HashMap` · `mutableMapOf()` — `mutableMapOf()`가 돌려주는 `LinkedHashMap`도 삽입 차례만 기억할 뿐이라 괜찮다).
+- 용량은 1부터 10만까지, 테스트 하나의 연산 수는 60만까지다.
+- 시간: 용량 10만의 캐시에서 세 가지를 잰다. (가) 빈 캐시를 `put` 10만 번으로 채우고, `get` · `put`(없으면 넣기 — 절반쯤 축출) 20만 번, 있는 키에 다시 `put` 5만 번 — 채우기까지 합쳐 4초 안. (나) 빈 캐시를 `put` 10만 번으로 채우고, 있는 키의 `contains` · `remove` · 다시 `put` 5만 바퀴, 없는 키의 `contains` · `remove` 5만 바퀴 — 채우기까지 합쳐 4초 안. (다) 접근 20만 번의 `hitRatio` 한 번 — 4초 안. O(1) 풀이는 러너(CPU 하나 · JIT 는 C1 만)에서 테스트마다 0.5초 안쪽이고, CPU를 4분의 1로 줄여도 가장 느린 값이 (가) 1.8초 · (나) 1.5초 · 적중률 0.6초였다(실측 두 번). 연산마다 줄이나 리스트를 훑으면(`indexOf` · `first { }` · `any { }` · `count()` · `removeAt` 포함) 넘는다.
+- `java.util.LinkedHashMap`의 접근 순서(`LinkedHashMap(16, 0.75f, true)` + `removeEldestEntry`)는 이 캐시를 표준 라이브러리로 만든 것이다. 그것으로 순서를 대신하면 줄(`order`)이 순서를 들지 않는다 — 줄을 비워 두든, `order`를 읽을 때마다 맵을 훑어 새 줄을 만들어 돌려주든, 요구사항 11의 테스트(같은 줄인지 · 받아 둔 줄이 연산을 따라 바뀌는지)에서 걸린다. 맵은 "키 → 노드"를 찾는 데에만 쓴다(`HashMap` · `mutableMapOf()` — `mutableMapOf()`가 돌려주는 `LinkedHashMap`도 삽입 차례만 기억할 뿐이라 괜찮다).
 - 쓸 수 있는 것은 JDK의 표준 라이브러리와 kotlin-stdlib뿐이다(코루틴 등 다른 라이브러리는 없다). 실행 때 네트워크가 없다.
 
 ## Kotlin에서 조심할 것
 
 - 러너가 실행 폴더의 `*.kt`를 한꺼번에 `kotlinc`로 컴파일한 뒤 테스트를 돌린다. 컴파일 오류가 하나라도 있으면 테스트를 돌리지 않고 "빌드 실패"로 끝나며, 결과에 컴파일러의 글(`error: …`)이 나온다. 공개 꼴의 이름이나 타입을 바꾸면 테스트 쪽에서 컴파일 오류가 난다.
-- 컴파일이 느리다. 시간 상한 45초 안에 컴파일까지 든다 — 이 문제의 모범 답안은 개발 PC에서 컴파일과 테스트를 합쳐 약 32초였고 그 가운데 테스트는 2초 남짓이다(같은 때 아주 작은 Kotlin 문제가 18초 걸렸다). 연산마다 훑는 느린 풀이는 시간 테스트 둘이 상한까지 돌아 8초쯤 더 걸린다.
-- 줄에 고리가 생기면(`linkLast`가 `tail.prev`를 먼저 바꾸는 등) 줄을 훑는 `keysInOrder` 가 끝나지 않고 리스트를 끝없이 키운다. 그러면 테스트의 힙(128MiB)이 다 차 실행이 결과 없이 끝나고(`OutOfMemoryError` 가 출력에 보인다), 어느 테스트가 걸렸는지는 남지 않는다. 그런 결과가 나오면 `linkLast` · `unlink`의 링크 네 줄부터 본다. 줄의 테스트(`LinkedListTest`)는 칸 수에 상한을 두고 링크를 직접 따라가므로 고리가 있어도 멈춘다.
+- 컴파일이 느리다. 시간 상한 45초 안에 컴파일까지 든다 — 이 문제의 모범 답안은 개발 PC에서 컴파일과 테스트를 합쳐 약 23~24초이고 그 가운데 테스트는 2초 남짓이다. 시간 테스트는 상한(4초)을 넘는 자리에서 곧바로 멈추므로, 연산마다 훑는 느린 풀이도 실패로 끝나며 전체가 26~32초였다(같은 PC · 다른 작업이 거의 없을 때).
+- 줄에 고리가 생기면(줄에 이미 있는 노드를 `unlink` 없이 다시 `linkLast` 하는 등 — 예: `get`에서 `unlink`를 빠뜨리기) 줄을 훑는 `keysInOrder` 가 끝나지 않고 리스트를 끝없이 키운다. 그러면 테스트의 힙(128MiB)이 다 차 실행이 결과 없이 끝나고(`OutOfMemoryError` 가 출력에 보인다), 어느 테스트가 걸렸는지는 남지 않는다. 그런 결과가 나오면 `linkLast` · `unlink`의 링크 네 줄부터 본다. 줄의 테스트(`LinkedListTest`)는 칸 수에 상한을 두고 링크를 직접 따라가므로 고리가 있어도 멈춘다.
 - 파일을 더할 때 이름이 `Test`로 시작하거나 `Test` · `Tests`로 끝나지 않게 한다(`CacheTest.kt` · `TestHelpers.kt` 등). 러너가 그런 이름을 테스트 파일로 보아 제출을 받지 않는다. 폴더 `META-INF` · 파일 `junit-platform.properties`도 두지 않는다.
 - `package kotlin…`은 쓸 수 없다(컴파일러가 막는다). 풀이는 `package lru` 에 둔다.
 
@@ -113,9 +113,9 @@ fun <Item : Any> deduplicateStream(capacity: Int, stream: List<Item>): List<Item
 컴파일을 지나고 `tests/`의 테스트가 전부 통과하면 된다. 테스트는 JUnit Jupiter와 kotlin-test이고 진입 명령은 러너의 것이다. 시간 상한은 45초다.
 
 - `lru/LinkedListTest.kt` — 빈 줄 · 하나 · 가운데 · 처음 · 끝에서 빼기, 떼어낸 노드의 손 놓기. 줄을 앞뒤로 훑어 서로의 역순인지 본다(`assertSound` — 캐시의 테스트도 쓴다).
-- `lru/LruCacheTest.kt` — 용량과 축출 · `get`의 순서 갱신 · `contains` · `put`의 세 경우 · `remove` · 키의 규칙 · 캐시의 줄(`order`)이 순서를 드는지, 그리고 같은 연산을 느린 모형에도 흘려 연산마다 결과와 줄을 견주는 테스트(씨앗 고정).
-- `lru/CacheProblemsTest.kt` — 글의 손 추적 예 · 정수 나눗셈 아님 · 순차 스캔 0% · 창의 크기.
-- `lru/SpeedTest.kt` — 큰 캐시에서의 시간(`get` · `put`, `contains` · `remove`, 적중률). (가) · (나)는 연산 1,000번마다 시간을 재어 상한을 넘는 자리에서 멈춘다. 적중률은 `hitRatio` 한 번을 통째로 잰 뒤에 상한과 견주므로, 느린 풀이면 끝까지 돈 뒤에 실패한다.
+- `lru/LruCacheTest.kt` — 용량과 축출 · `get`의 순서 갱신 · `contains` · `put`의 세 경우 · `remove` · 키의 규칙 · 캐시의 줄(`order`)이 하나의 같은 줄이고 그 줄이 순서를 드는지, 그리고 같은 연산을 느린 모형에도 흘려 연산마다 결과와 줄을 견주는 테스트(씨앗 고정).
+- `lru/CacheProblemsTest.kt` — 글의 손 추적 예 · 정수 나눗셈 아님 · 순차 스캔 0% · 창의 크기 · 창은 서로 다른 항목으로 센다.
+- `lru/SpeedTest.kt` — 큰 캐시에서의 시간(`get` · `put`, `contains` · `remove`, 적중률). (가) · (나)는 채우기부터 모든 단계에서 연산 100번마다 시간을 재어 상한을 넘는 자리에서 멈춘다. 적중률은 `hitRatio` 한 번을 통째로 잰 뒤에 상한과 견주므로, 느린 풀이면 끝까지 돈 뒤에 실패한다.
 
 결과의 테스트 이름은 `lru.LruCacheTest::GetIsNotARead::get moves the key to most recent()` 꼴이다(테스트 클래스 · 묶음 · 테스트).
 

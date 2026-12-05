@@ -12,6 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.params.ParameterizedTest
@@ -235,38 +236,44 @@ class LruCacheTest {
 
     @Nested
     inner class TheListHoldsTheOrder {
-        // 순서는 캐시 안의 줄(order — DoublyLinkedList)이 든다. 맵이 순서까지 기억하는 지름길
-        // (java.util.LinkedHashMap 의 접근 순서 등)으로 keysInOrder 만 맞추면 줄이 비어 있거나 어긋나 여기서 걸린다.
+        // 순서는 캐시 안의 줄(order — DoublyLinkedList)이 든다. 줄은 캐시를 만들 때 하나 생기고, 읽을 때마다 그 같은 줄이다.
+        // 테스트는 줄을 한 번 받아 쥐고 연산 뒤에 그 줄을 다시 훑는다 — 맵이 순서까지 기억하는 지름길
+        // (java.util.LinkedHashMap 의 접근 순서 등)로 keysInOrder 만 맞추고 줄을 따로 두거나 읽을 때마다 새로 만들면 여기서 걸린다.
 
         @Test
-        fun `the list follows puts gets and evictions`() {
+        fun `the list is one object that follows puts gets and evictions`() {
             val cache = filled(3, 1, 2, 3)
-            assertSound(cache.order, listOf(1, 2, 3), "(넣은 뒤)")
+            val order = cache.order
+            assertSame(order, cache.order, "order 를 읽을 때마다 다른 줄이 나온다 — 캐시가 든 줄 하나여야 한다")
+            assertSound(order, listOf(1, 2, 3), "(넣은 뒤)")
             cache.get(1)
-            assertSound(cache.order, listOf(2, 3, 1), "(get(1) 뒤)")
+            assertSound(order, listOf(2, 3, 1), "(get(1) 뒤 — 미리 받아 둔 줄)")
             cache.put(2, "again")
-            assertSound(cache.order, listOf(3, 1, 2), "(put(2) 덮어쓰기 뒤)")
+            assertSound(order, listOf(3, 1, 2), "(put(2) 덮어쓰기 뒤 — 미리 받아 둔 줄)")
             cache.put(4, "value-4")
-            assertSound(cache.order, listOf(1, 2, 4), "(꽉 찬 캐시에 put(4) 뒤 — 3 이 버려진다)")
+            assertSound(order, listOf(1, 2, 4), "(꽉 찬 캐시에 put(4) 뒤 — 3 이 버려진다 · 미리 받아 둔 줄)")
+            assertSame(order, cache.order, "연산 뒤에 order 가 다른 줄로 바뀌었다")
         }
 
         @Test
         fun `the list loses removed keys`() {
             val cache = filled(3, 1, 2, 3)
+            val order = cache.order
             cache.remove(2)
-            assertSound(cache.order, listOf(1, 3), "(remove(2) 뒤)")
+            assertSound(order, listOf(1, 3), "(remove(2) 뒤 — 미리 받아 둔 줄)")
             cache.remove(1)
             cache.remove(3)
-            assertSound(cache.order, emptyList(), "(다 지운 뒤)")
+            assertSound(order, emptyList(), "(다 지운 뒤 — 미리 받아 둔 줄)")
         }
 
         @Test
         fun `the oldest node of the list is the next to go`() {
             val cache = filled(2, "a", "b")
+            val order = cache.order
             cache.get("a")
-            assertEquals("b", cache.order.oldest()?.key, "줄의 맨 앞이 다음에 버려질 키여야 한다")
+            assertEquals("b", order.oldest()?.key, "줄의 맨 앞이 다음에 버려질 키여야 한다")
             cache.put("c", "value-c")
-            assertEquals("a", cache.order.oldest()?.key)
+            assertEquals("a", order.oldest()?.key)
             assertEquals(listOf("a", "c"), cache.keysInOrder())
         }
     }
@@ -314,6 +321,7 @@ class LruCacheTest {
         val generator = Random(20261128 + capacity) // 씨앗을 고정한다 — 실패가 매번 같은 곳에서 난다
         val cache = LruCache<Int, Int>(capacity)
         val model = SlowModel(capacity)
+        val order = cache.order // 한 번 받아 쥔 줄을 매 연산 뒤에 다시 훑는다
         val operations = listOf("get", "get", "put", "put", "remove", "contains")
         for (step in 0 until 3000) {
             val operation = operations[generator.nextInt(operations.size)]
@@ -329,7 +337,7 @@ class LruCacheTest {
                 else -> assertEquals(model.position(key) != null, key in cache, "contains 가 다르다 $where")
             }
             assertEquals(model.keysInOrder(), cache.keysInOrder(), "순서가 다르다 $where")
-            assertSound(cache.order, model.keysInOrder(), where)
+            assertSound(order, model.keysInOrder(), where)
             assertEquals(model.entries.size, cache.size, "size 가 다르다 $where")
             assertEquals(Triple(model.hits, model.misses, model.evictions), statistics(cache),
                 "(hits, misses, evictions) 가 다르다 $where")
