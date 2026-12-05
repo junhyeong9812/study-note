@@ -1,6 +1,8 @@
 package lru;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -10,12 +12,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 /**
- * get · put · 축출이 O(1) 인가 — 큰 캐시에 많은 연산을 시간 상한 안에.
+ * get · put(새 키 · 있는 키) · containsKey · remove(있는 키 · 없는 키) · 축출이 O(1) 인가 — 큰 캐시에 많은 연산을 시간 상한 안에.
  *
  * <p>O(1) 풀이는 상한의 몇 분의 일 안에 끝난다. 상한은 느린 기계에서도 흔들리지 않게 넉넉히 둔다.
  * 한 연산이라도 항목 수에 비례하면(줄을 훑어 키를 찾기 · 리스트에서 지우기 · 가장 오래된 것을 전부 훑어 고르기)
- * 연산마다 수만 칸을 보게 되어 상한을 넘는다. (가) · (나)는 채우기부터 연산 1,000번마다 시간을 재어 넘는 자리에서 멈춘다
- * — 느린 풀이가 끝까지 돌며 실행 전체의 시간 상한(컴파일 포함 20초)을 다 쓰지 않게 한다.
+ * 연산마다 수만 칸을 보게 되어 상한을 넘는다. (가) · (나)는 단계마다 따로 상한을 두고 연산 1,000번마다 시간을 재어 넘는 자리에서 멈춘다
+ * — 느린 풀이가 끝까지 돌며 실행 전체의 시간 상한(컴파일 포함 30초)을 다 쓰지 않게 한다.
+ * 단계를 나눈 까닭: 한 갈래(있는 키의 put · 없는 키의 containsKey 등)만 느린 풀이도 그 갈래를 많이 부르는 단계에서 걸린다.
  * 크기와 상한은 실측으로 정했다: 테스트의 JVM 은 C1 컴파일러만 쓰고, O(1) 풀이는 CPU 를 4분의 1로 줄여도 상한의 절반 안에 든다.
  */
 @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
@@ -24,6 +27,8 @@ class LruCacheSpeedTest {
     static final int CAPACITY = 50_000;
     static final int OPERATIONS = 100_000;
     static final int REMOVE_ROUNDS = 50_000; // 한 바퀴 = containsKey · remove · put 세 연산
+    static final int OVERWRITES = 50_000; // 있는 키를 다시 put
+    static final int MISSING_ROUNDS = 50_000; // 한 바퀴 = 없는 키의 containsKey · remove
     static final long BUDGET_NANOSECONDS = 3_000_000_000L;
     static final int CHECK_EVERY = 1_000;
 
@@ -68,6 +73,21 @@ class LruCacheSpeedTest {
         assertEquals(CAPACITY, cache.size());
         assertEquals(OPERATIONS, cache.hits() + cache.misses());
         assertEquals(cache.misses(), cache.evictions(), "꽉 찬 캐시에서는 미스마다 하나씩 버렸어야 한다");
+
+        // 있는 키를 다시 put — 값을 바꾸고 맨 뒤로 옮기는 갈래. 키를 찾으려고 줄을 훑으면 여기서 걸린다.
+        List<Integer> present = cache.keysInOrder();
+        long evictionsBefore = cache.evictions();
+        Stopwatch overwriting = new Stopwatch(String.format("용량 %,d 의 꽉 찬 캐시에 있는 키를 다시 put %,d번", CAPACITY, OVERWRITES));
+        for (int step = 0; step < OVERWRITES; step++) {
+            Integer key = present.get(generator.nextInt(present.size()));
+            cache.put(key, -key);
+            if (step % CHECK_EVERY == 0) {
+                overwriting.check(step);
+            }
+        }
+        overwriting.check(OVERWRITES);
+        assertEquals(CAPACITY, cache.size(), "있는 키를 덮어썼을 뿐인데 항목 수가 바뀌었다");
+        assertEquals(evictionsBefore, cache.evictions(), "있는 키를 덮어썼을 뿐인데 버렸다");
     }
 
     @Test
@@ -95,6 +115,19 @@ class LruCacheSpeedTest {
         stopwatch.check(REMOVE_ROUNDS);
         assertEquals(CAPACITY, cache.size());
         assertEquals(0, cache.evictions(), "지운 자리를 다시 채웠을 뿐인데 버렸다");
+
+        // 없는 키의 containsKey · remove — 맵에 없을 때 줄을 훑어 한 번 더 찾으면 여기서 걸린다.
+        Stopwatch missing = new Stopwatch(String.format("용량 %,d 의 꽉 찬 캐시에 없는 키의 containsKey · remove %,d바퀴", CAPACITY, MISSING_ROUNDS));
+        for (int step = 0; step < MISSING_ROUNDS; step++) {
+            int key = CAPACITY + generator.nextInt(CAPACITY); // 0 ~ CAPACITY-1 만 들어 있다
+            assertFalse(cache.containsKey(key), "넣지 않은 키 " + key + " 가 있다고 한다");
+            assertNull(cache.remove(key), "넣지 않은 키 " + key + " 를 지웠다고 한다");
+            if (step % CHECK_EVERY == 0) {
+                missing.check(step);
+            }
+        }
+        missing.check(MISSING_ROUNDS);
+        assertEquals(CAPACITY, cache.size());
     }
 
     @Test

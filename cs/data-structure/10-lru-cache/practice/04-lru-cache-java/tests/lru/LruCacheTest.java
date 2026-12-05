@@ -277,6 +277,14 @@ class LruCacheTest {
         cache.get(1);
         assertEquals(snapshot, returned, "돌려준 List 가 뒤의 get 에 따라 바뀌었다 — 새 List 를 돌려준다");
         assertEquals(List.of(2, 3, 1), cache.keysInOrder());
+        List<Integer> another = cache.keysInOrder();
+        try {
+            another.clear();
+        } catch (UnsupportedOperationException unmodifiable) {
+            // 고칠 수 없는 List 를 돌려주어도 된다 — 고칠 수 있다면 고쳐도 캐시는 그대로여야 한다.
+        }
+        assertEquals(List.of(2, 3, 1), cache.keysInOrder(), "돌려준 List 를 비웠더니 캐시의 차례가 바뀌었다 — 새 List 를 돌려준다");
+        assertEquals(3, cache.size(), "돌려준 List 를 비웠더니 캐시의 크기가 바뀌었다");
     }
 
     // --- 느린 모형과의 대조 ---------------------------------------------------------------------------

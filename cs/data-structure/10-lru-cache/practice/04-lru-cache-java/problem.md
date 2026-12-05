@@ -84,18 +84,18 @@ public final class LruCacheProblems {
 7. `value`가 `null`이면 `put`은 `NullPointerException`을 던지고 캐시는 그대로다 — 순서 · 크기 · 값 · 통계 모두(`get`의 `null`이 "없음"이기 때문이다). `0` · `""` · `false` · 빈 리스트는 값이다.
 8. `containsKey(key)`는 있는지만 본다. 순서도 통계도 바꾸지 않는다.
 9. `remove(key)`는 지운 값을, 없으면 `null`을 돌려준다. 축출이 아니므로 `evictions`를 세지 않는다. 통계도 바꾸지 않는다.
-10. `keysInOrder()`는 키를 오래된 것부터 최근 것까지 담은 **새** `List`를 돌려준다 — 앞에서부터 곧 버려질 차례다. 돌려준 뒤의 연산이 그 `List`를 바꾸지 않는다. `size()`와 그 길이는 언제나 같다.
-11. `get` · `put` · `containsKey` · `remove`와 축출은 O(1)이다(평균) — 넷 모두 시간 테스트가 꽉 찬 큰 캐시에서 잰다. 맵의 값은 값이 아니라 노드이고, 순서는 `DoublyLinkedList`가 든다. 그래서 `LruCache`가 선언한 (static 이 아닌) 필드 가운데
+10. `keysInOrder()`는 키를 오래된 것부터 최근 것까지 담은 **새** `List`를 돌려준다 — 앞에서부터 곧 버려질 차례다. 돌려준 뒤의 연산이 그 `List`를 바꾸지 않고, 그 `List`를 고쳐도(`clear()` 등) 캐시는 그대로다(고칠 수 없는 `List`를 돌려주어도 된다). `size()`와 그 길이는 언제나 같다.
+11. `get` · `put` · `containsKey` · `remove`와 축출은 O(1)이다(평균) — 시간 테스트가 꽉 찬 큰 캐시에서 `get`(있는 키 · 없는 키) · `put`(새 키와 축출 · 있는 키) · `containsKey` · `remove`(있는 키 · 없는 키)를 갈래마다 잰다. 맵의 값은 값이 아니라 노드이고, 순서는 `DoublyLinkedList`가 든다. 그래서 `LruCache`가 선언한 (static 이 아닌) 필드 가운데
     - `java.util.Map`인 것이 정확히 하나 — 키마다 그 키의 `ListNode`를 담는다(값을 담지 않는다),
     - `DoublyLinkedList`인 것이 정확히 하나 — 그 줄의 키 차례가 `keysInOrder()`와 같다,
     - `java.util.LinkedHashMap` · `java.util.LinkedHashSet`인 것은 없다.
 
-    테스트(`LruCacheStructureTest`)가 리플렉션으로 이 필드들의 값을 열어 본다. 필드의 이름과 선언 타입(`Map` · `HashMap` 등)은 마음대로다.
+    테스트(`LruCacheStructureTest`)가 리플렉션으로 이 필드들의 값을 열어 본다 — 작은 캐시에서도, 용량 200을 꽉 채운 큰 캐시에서도. 필드의 이름과 선언 타입(`Map` · `HashMap` 등)은 마음대로다. 맵과 줄은 `LruCache`가 **직접 선언한 필드**로 둔다 — 중첩 클래스 · 다른 객체 속에 넣으면 테스트가 보지 못해 실패한다.
 
 캐시를 쓰는 쪽 — `lru/LruCacheProblems.java`
 
 12. `hitRatio(capacity, accesses)`는 접근 순서 `accesses`를 용량 `capacity`의 `LruCache`에 흘렸을 때의 적중률(`hits ÷ 전체 접근 수`, 0.0~1.0)을 돌려준다. `get`이 `null`이면 `put`한다. `accesses`가 비었으면 `0.0`이다.
-13. `deduplicateStream(capacity, stream)`은 최근에 **본** `capacity`개 안에 이미 있는 것을 버리고, 살아남은 것만 차례대로 새 `List`로 돌려준다. 다시 본 것은 최근으로 갱신된다. `stream`이 비었으면 빈 리스트다.
+13. `deduplicateStream(capacity, stream)`은 최근에 **본** 서로 다른 항목 `capacity`개(용량 `capacity`의 `LruCache`) 안에 이미 있는 것을 버리고, 살아남은 것만 차례대로 새 `List`로 돌려준다. 다시 본 것은 버려지더라도 최근으로 갱신된다. 창은 스트림의 마지막 `capacity`칸이 아니다 — 용량 2에 `1, 2, 2, 2, 1`이면 마지막 1을 볼 때 마지막 두 칸은 `2, 2`지만, 서로 다른 최근 항목 둘은 `1, 2`라서 1을 버린다(`[1, 2]`). `stream`이 비었으면 빈 리스트다.
 
 12 · 13의 "`LruCache`를 쓴다"는 테스트가 가르지 않는다. 지키는지는 스스로 본다.
 
@@ -103,7 +103,7 @@ public final class LruCacheProblems {
 
 - 키는 `HashMap`의 키 규칙(`equals` · `hashCode`)으로 가른다 — 내용이 같은 다른 객체(`new String("a")` · 레코드)도 같은 키다. 키 · `accesses` · `stream` · 그 원소로 `null`은 오지 않는다. 값은 `null`이 아닌 아무 객체다.
 - 용량은 1부터 5만까지, 테스트 하나의 연산 수는 15만까지다.
-- 시간: 용량 5만의 캐시에서 세 가지를 잰다. (가) 빈 캐시를 `put` 5만 번으로 채우고 이어서 `get` · `put` 10만 번 — 채우기까지 합쳐 3초 안. (나) 빈 캐시를 `put` 5만 번으로 채우기 3초 안, 이어서 꽉 찬 캐시에서 `containsKey` · `remove` · 다시 `put` 5만 바퀴 — 따로 3초 안. (다) 접근 10만 번(용량 1,000)의 `hitRatio` 한 번 — 3초 안. O(1) 풀이는 러너(CPU 하나)에서 테스트마다 0.3초 안쪽이고, CPU를 4분의 1로 줄여도 가장 느린 값이 (가) 0.91초 · (나) 1.09초 · (다) 0.70초였다(실측 5번 — 테스트 하나가 시작해서 끝날 때까지의 시간이라 (나)는 채우기를 포함한다). 연산마다 줄이나 리스트를 훑으면(`List.remove(Object)` · `indexOf` · 줄을 세어 크기 알기 포함) 넘는다 — 실측에서 그런 풀이는 (가) · (나)가 상한 3초에 걸려 멈췄다.
+- 시간: 용량 5만의 캐시에서 두 테스트가 단계마다 따로 3초의 상한을 두고 잰다. (가) 빈 캐시를 `put` 5만 번으로 채우고 이어서 `get` · `put`(못 찾으면 넣고 버린다) 10만 번(채우기까지 합쳐 한 단계) → 있는 키를 다시 `put` 5만 번. (나) 빈 캐시를 `put` 5만 번으로 채우기 → 있는 키의 `containsKey` · `remove` · 다시 `put` 5만 바퀴 → 없는 키의 `containsKey` · `remove` 5만 바퀴. (다) 접근 10만 번(용량 1,000)의 `hitRatio` 한 번 — 3초 안. O(1) 풀이는 러너(CPU 하나)에서 테스트마다 0.5초 안쪽이고, CPU를 4분의 1로 줄여도 가장 느린 값이 (가) 1.29초 · (나) 1.30초 · (다) 0.61초였다(실측 세 번 · 다른 시험이 함께 돌던 PC — 테스트 하나가 시작해서 끝날 때까지의 시간이라 단계를 합친 값이다). 한 갈래라도 줄이나 리스트를 훑으면(`List.remove(Object)` · `indexOf` · 줄을 세어 크기 알기 · 맵에 없을 때 줄을 한 번 더 훑기 포함) 그 갈래를 부르는 단계가 상한 3초에 걸려 멈춘다.
 - 테스트의 JVM은 C1 컴파일러만 쓰고(최적화가 약하다) 힙이 128MiB다. 힙을 다 쓰면 결과 없이 끝난다 — 아래 "Java에서 조심할 것".
 - 표준 라이브러리의 `LinkedHashMap`(접근 순서 `accessOrder`)으로 줄을 대신하지 않는다. 그 한 줄이면 겉의 동작은 같아지지만 맵과 줄을 직접 엮는 것이 이 문제다 — 요구사항 11의 테스트가 가른다.
 - JDK 21의 표준 라이브러리만 쓴다. 실행 때 네트워크가 없다.
@@ -122,9 +122,9 @@ public final class LruCacheProblems {
 
 - `lru/DoublyLinkedListTest.java` — 빈 줄 · 하나 · 가운데 · 처음 · 끝에서 빼기, 떼어낸 노드의 손 놓기, 이터레이터의 끝. 줄을 앞뒤로 훑어 서로의 역순인지 본다.
 - `lru/LruCacheTest.java` — 용량과 축출 · `get`의 순서 갱신 · `containsKey` · `put`의 세 경우 · `null`을 거절한 뒤 그대로인 캐시 · `remove` · 키의 규칙 · 새 `List`, 그리고 같은 연산을 느린 모형에도 흘려 연산마다 결과를 견주는 테스트(씨앗 고정).
-- `lru/LruCacheStructureTest.java` — 요구사항 11의 필드(맵의 값이 줄의 노드인가 · 줄의 차례가 `keysInOrder`와 같은가 · `LinkedHashMap`이 없는가).
-- `lru/LruCacheProblemsTest.java` — 글의 손 추적 예 · 정수 나눗셈 · 순차 스캔 0% · 창의 크기.
-- `lru/LruCacheSpeedTest.java` — 큰 캐시에서의 시간(`get` · `put`, `containsKey` · `remove`, 적중률). (가) · (나)는 채우기부터 연산 1,000번마다 시간을 재어 상한을 넘는 자리에서 멈춘다. 적중률은 `hitRatio` 한 번을 통째로 잰 뒤에 상한과 견주므로, 느린 풀이면 끝까지(또는 테스트의 상한 10초까지) 돈 뒤에 실패한다.
+- `lru/LruCacheStructureTest.java` — 요구사항 11의 필드(맵의 값이 줄의 노드인가 · 줄의 차례가 `keysInOrder`와 같은가 · `LinkedHashMap`이 없는가). 작은 캐시와 용량 200의 큰 캐시에서 본다.
+- `lru/LruCacheProblemsTest.java` — 글의 손 추적 예 · 정수 나눗셈 · 순차 스캔 0% · 창의 크기 · 창이 서로 다른 항목인가(스트림의 마지막 칸이 아닌가).
+- `lru/LruCacheSpeedTest.java` — 큰 캐시에서의 시간(`get` · `put`, `containsKey` · `remove`, 적중률). (가) · (나)는 채우기부터 단계마다 연산 1,000번마다 시간을 재어 상한을 넘는 자리에서 멈춘다. 적중률은 `hitRatio` 한 번을 통째로 잰 뒤에 상한과 견주므로, 느린 풀이면 끝까지(또는 테스트의 상한 10초까지) 돈 뒤에 실패한다.
 
 ## 글과의 연결
 

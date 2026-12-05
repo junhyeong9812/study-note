@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -130,5 +131,43 @@ class LruCacheStructureTest {
             assertSame(node, mapped, "맵이 키 " + node.key + " 에 줄에 있는 노드가 아닌 다른 노드를 담았다");
         }
         assertEquals("again", ((ListNode<?, ?>) index.get(2)).value, "노드가 덮어쓴 값을 들고 있지 않다");
+    }
+
+    /** 맵과 줄이 서로 맞물리고 줄의 차례가 keysInOrder 와 같은지 — 큰 캐시에서 쓴다. */
+    static void assertIndexAndOrderAgree(LruCache<Integer, Integer> cache, String where) {
+        DoublyLinkedList<?, ?> order = theOnlyFieldOfType(cache, DoublyLinkedList.class, "DoublyLinkedList(줄)");
+        Map<?, ?> index = theOnlyFieldOfType(cache, Map.class, "java.util.Map(키 → 노드)");
+        List<ListNode<?, ?>> nodes = walk(order, cache.size() + 1);
+        assertEquals(cache.keysInOrder(), keysOf(nodes), where + ": 줄(DoublyLinkedList)의 키 차례가 keysInOrder 와 다르다");
+        assertEquals(nodes.size(), index.size(), where + ": 맵의 항목 수와 줄의 노드 수가 다르다");
+        for (ListNode<?, ?> node : nodes) {
+            assertSame(node, index.get(node.key), where + ": 맵이 키 " + node.key + " 에 줄에 있는 그 노드를 담고 있지 않다");
+        }
+    }
+
+    @Test
+    void indexAndOrderAgreeInALargeCache() {
+        // 작은 캐시에서만 필드를 맞춰 두고 진짜 순서는 다른 곳(LinkedHashMap 등)이 드는 풀이를 가른다 — 용량 200 을 꽉 채운 뒤에 본다.
+        Random generator = new Random(20261205L); // 씨앗을 고정한다
+        LruCache<Integer, Integer> cache = new LruCache<>(200);
+        for (int step = 0; step < 3000; step++) {
+            int key = generator.nextInt(400);
+            int choice = generator.nextInt(20);
+            if (choice == 0) {
+                cache.remove(key);
+            } else if (choice < 9) {
+                cache.get(key);
+            } else {
+                cache.put(key, step);
+            }
+        }
+        assertTrue(cache.size() > 150, "연산을 흘린 뒤 캐시가 거의 차 있어야 한다 — " + cache.size() + "개");
+        assertTrue(cache.evictions() > 0, "축출이 한 번도 없었다");
+        assertIndexAndOrderAgree(cache, "용량 200 · 연산 3,000번 뒤");
+        Integer oldest = cache.keysInOrder().get(0);
+        cache.get(oldest);
+        cache.put(1_000, -1); // 새 키 — 꽉 찼으면 하나를 버린다
+        assertIndexAndOrderAgree(cache, "get · put 하나씩 더 한 뒤");
+        assertEquals(oldest, cache.keysInOrder().get(cache.size() - 2), "방금 get 한 키가 끝에서 두 번째(새 키 바로 앞)에 있어야 한다");
     }
 }

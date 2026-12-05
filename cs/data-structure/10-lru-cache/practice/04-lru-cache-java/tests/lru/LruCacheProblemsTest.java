@@ -73,6 +73,16 @@ class LruCacheProblemsTest {
     }
 
     @Test
+    void windowHoldsDistinctItemsNotTheLastStreamPositions() {
+        // 창은 "서로 다른 항목 capacity 개"다 — 스트림의 마지막 capacity 칸이 아니다.
+        // 용량 2 에 1, 2, 2, 2, 1: LRU 창은 [1] → [1, 2] → (2 다시 봄) → (2 다시 봄) → 1 은 아직 창 안이라 버린다 → [1, 2].
+        // 마지막 2 칸을 창으로 삼으면 1 을 볼 때 창이 [2, 2] 라 1 이 살아남아 [1, 2, 1] 이 된다.
+        List<Integer> survivors = LruCacheProblems.deduplicateStream(2, List.of(1, 2, 2, 2, 1));
+        assertEquals(List.of(1, 2), survivors,
+                "[1, 2, 1] 이라면 창을 스트림의 마지막 capacity 칸으로 잡은 것이다 — 창은 서로 다른 항목 capacity 개(LruCache)다");
+    }
+
+    @Test
     void narrowWindowMissesOlderDuplicates() {
         assertEquals(List.of(1, 2, 1, 2), LruCacheProblems.deduplicateStream(1, List.of(1, 2, 1, 2)), "용량 1 은 바로 앞의 것만 기억한다");
         assertEquals(List.of(1, 2), LruCacheProblems.deduplicateStream(4, List.of(1, 2, 1, 2)), "창이 넉넉하면 전부 잡는다");
