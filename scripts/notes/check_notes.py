@@ -15,9 +15,10 @@ error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불�
   (module-info.java · junit-platform.properties · 조각 META-INF · 위 무늬의 .java·.kt — 러너 jvm_rejection_test.go와 같은 경계).
   실습 폴더의 오류 줄 = `<주제 폴더 기준 경로>: <까닭>`, 틀린 곳은 전부 낸다. 실습 폴더 안의 md는 글 규칙의 대상이 아니다.
   학습 콘텐츠 `4-study.md`(선택 — 있을 때만): 파일별 규칙(제목 `— 학습` · 빈 절 · 빈 불릿 · 링크 · 언어 태그) ·
-  `##` 는 절 · 새 질문(선택) · 힌트 · 정답의 요소 · 바꾼 질문 · 통합만 이 차례로 · 절 제목이 정리 글의 `##`·`###` 제목 ·
-  절마다 읽기 전 질문 하나 · 질문 번호의 실재와 속함(빠짐없이 한 곳에) · 질문마다 힌트 3칸 · 요소 2~6줄 · 바꾼 질문 1~3줄 ·
-  통합의 연결 쓰기 하나와 퀴즈. 오류 줄 = `4-study.md: <까닭>`.
+  `##` 는 절 · 새 질문(선택 · `- N<수>. …` 목록) · 힌트 · 정답의 요소 · 바꾼 질문 · 통합만 이 차례로 · 꼴이 아닌 줄 없음 ·
+  절 제목이 정리 글의 본문 있는 `##`·`###` 제목(한 번씩) · 절마다 읽기 전 질문 하나 · 질문 이름 `Q<번호>`·`N<수>`의 실재와
+  속함(빠짐없이 한 곳에) · 질문마다 힌트 1.~3. · 요소 2~6줄 · 바꾼 질문 1~3줄 · 통합의 연결 쓰기 1~2줄과 퀴즈.
+  오류 줄 = `4-study.md: <까닭>`.
 warning(출력만, exit code 불변): 장애 항목 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대' ·
   typescript 실습의 tests/tsconfig.json · java·kotlin 실습의 tests/ 아래 build.gradle(.kts)·settings.gradle(.kts)·pom.xml(쓰이지 않는다).
   metadata `형식 | 과제 이식`·`원고 이관` 노트는 글의 warning 제외(실습의 warning은 낸다).
@@ -434,31 +435,37 @@ def practice_errors(folder):
 
 STUDY_PARTS = ('절', '새 질문', '힌트', '정답의 요소', '바꾼 질문', '통합')   # `4-study.md` 의 `##` — 이것만, 이 차례로
 STUDY_OPTIONAL_PARTS = ('새 질문',)
-STUDY_LABEL = re.compile(r'\d+|N\d+')   # 기존 질문 번호 · 새 질문 이름
+STUDY_PARTS_WITHOUT_ITEMS = ('새 질문', '통합')   # `###` 를 두지 않고 줄만 두는 `##`
+STUDY_LABEL = re.compile(r'Q\d+|N\d+')   # 기존 질문 `Q<번호>` · 새 질문 `N<수>`
+STUDY_FENCE = re.compile(r'^ {0,3}(`{3,}|~{3,})')
 STUDY_MATERIALS = (   # (`##` 이름, 줄의 꼴, 최소, 최대, 세는 말)
     ('힌트', r'^\d+\. \S', 3, 3, '칸'),
     ('정답의 요소', r'^- \S', 2, 6, '줄'),
-    ('바꾼 질문', r'^- \S', 1, 3, '줄'),
+    ('바꾼 질문', r'^- \S', 1, 3, '줄'),   # 줄 끝의 ` — 답: …` 는 선택
 )
+STUDY_LINKS = (1, 2)   # `## 통합` 의 연결 쓰기 줄 수
 
 def summary_section_names(summary):
-    """정리 글의 코드 울타리 밖 `## ` · `### ` 머리 → [(부모 `##` 제목 또는 None, 제목)] (차례대로)."""
+    """정리 글의 코드 울타리 밖 `## ` · `### ` 머리 → [(부모 `##` 제목 또는 None, 제목, 본문이 있는가)] (차례대로).
+    본문 = 그 머리 줄 다음부터 다음 `##` · `###` 앞까지(울타리는 줄이 있으면 본문이다)."""
     names, parent = [], None
     for line in strip_fences(summary).split('\n'):
         heading = re.match(r'^(#{2,3}) (.*)$', line)
-        if not heading:
-            continue
-        title = heading.group(2).strip()
-        if heading.group(1) == '##':
-            parent = title
-            names.append((None, title))
-        else:
-            names.append((parent, title))
-    return names
+        if heading:
+            title = heading.group(2).strip()
+            if heading.group(1) == '##':
+                parent = title
+                names.append([None, title, False])
+            else:
+                names.append([parent, title, False])
+        elif names and line.strip():
+            names[-1][2] = True
+    return [tuple(name) for name in names]
 
 def study_errors(text, summary, questions):
-    """`4-study.md` 의 꼴(규칙 1 ~ 5 — 빈 절 · 빈 불릿 · 언어 태그 · 제목은 파일별 규칙이 본다).
-    questions = `1-question.md` 의 질문 번호(문자열). 오류 줄 = `4-study.md: <까닭>`."""
+    """`4-study.md` 의 꼴(빈 절 · 빈 불릿 · 언어 태그 · 제목은 파일별 규칙이 본다).
+    questions = `1-question.md` 의 질문 이름(`Q<번호>`). 오류 줄 = `4-study.md: <까닭>`.
+    코드 울타리 안의 줄과 울타리 줄은 머리로도 꼴로도 보지 않는다."""
     errors = []
     def error(reason):
         errors.append(f'{STUDY}: {reason}')
@@ -469,6 +476,8 @@ def study_errors(text, summary, questions):
 
     parts, current, last = {}, None, -1   # parts = {`##` 이름: {'lines': 첫 `###` 앞 줄, 'items': [(`###` 제목, 줄)]}}
     for line in strip_fences(text).split('\n'):
+        if STUDY_FENCE.match(line):
+            continue
         heading = re.match(r'^(#{2,3}) (.*)$', line)
         if heading and heading.group(1) == '##':
             current = heading.group(2).strip()
@@ -477,12 +486,12 @@ def study_errors(text, summary, questions):
                 current = None
                 continue
             if STUDY_PARTS.index(current) <= last:
-                error(f'`## {current}` 의 순서가 틀림 — ' + ' · '.join(STUDY_PARTS) + ' 차례로 한 번씩')
+                error(f'`## {current}` 의 차례가 틀림 — ' + ' · '.join(STUDY_PARTS) + ' 차례로 한 번씩')
             last = max(last, STUDY_PARTS.index(current))
             parts.setdefault(current, {'lines': [], 'items': []})
         elif current is None:   # 첫 `##` 앞(제목) · 모르는 절의 몸
             continue
-        elif heading and current != '통합':
+        elif heading and current not in STUDY_PARTS_WITHOUT_ITEMS:
             parts[current]['items'].append((heading.group(2).strip(), []))
         elif parts[current]['items']:
             parts[current]['items'][-1][1].append(line)
@@ -492,22 +501,27 @@ def study_errors(text, summary, questions):
         if name not in parts and name not in STUDY_OPTIONAL_PARTS:
             error(f'`## {name}` 절이 없음')
     empty = {'lines': [], 'items': []}
-    for name in STUDY_PARTS[:-1]:   # `###` 를 두는 절 — 첫 `###` 앞에는 글을 두지 않는다
-        unknown_lines(f'`## {name}`', parts.get(name, empty)['lines'], r'(?!)')
+    for name in STUDY_PARTS:   # `###` 를 두는 절 — 첫 `###` 앞에는 글을 두지 않는다
+        if name not in STUDY_PARTS_WITHOUT_ITEMS:
+            unknown_lines(f'`## {name}`', parts.get(name, empty)['lines'], r'(?!)')
 
     belong = {}   # 질문 → 속한 곳들
     def take(place, value):
+        taken = []
         for label in value.strip().split(', '):
-            if STUDY_LABEL.fullmatch(label):
-                belong.setdefault(label, []).append(place)
+            if not STUDY_LABEL.fullmatch(label):
+                error(f'{place}: 퀴즈 칸 `{label}` 의 이름이 `Q<번호>` · `N<수>` 꼴이 아님')
+            elif label in taken:
+                error(f'{place}: 퀴즈 줄에 `{label}` 을 두 번 적음')
             else:
-                error(f'{place}: 퀴즈 칸 `{label}` 은 질문 번호나 `N<수>` 가 아님')
+                taken.append(label)
+                belong.setdefault(label, []).append(place)
     def quiz_lines(lines):
         return [quiz.group(1) for line in lines for quiz in [re.match(r'^- 퀴즈: (.*)$', line)] if quiz]
 
-    # 규칙 1 · 2 — 절 제목과 읽기 전 질문
+    # 절 제목과 읽기 전 질문
     names = summary_section_names(summary)
-    titles = [title for _, title in names]
+    titles = [title for _, title, _ in names]
     seen = set()
     for name, lines in parts.get('절', empty)['items']:
         place = f'절 `{name}`'
@@ -516,11 +530,13 @@ def study_errors(text, summary, questions):
         elif titles.count(name) > 1:
             key = None
             error(f'{place}: 2-summary.md 에 같은 제목이 둘 이상 — `<부모 ## 제목> > {name}` 으로 부모를 적는다')
-        elif ' > ' in name and tuple(name.split(' > ', 1)) in names:
-            key = tuple(name.split(' > ', 1))
         else:
-            key = None
-            error(f'{place}: 2-summary.md 의 `##` · `###` 제목에 없음')
+            parent, _, title = name.partition(' > ')
+            key = next((entry for entry in names if title and entry[:2] == (parent, title)), None)
+            if key is None:
+                error(f'{place}: 2-summary.md 의 `##` · `###` 제목에 없음')
+        if key and not key[2]:
+            error(f'{place}: 2-summary.md 에서 제목만 있고 본문이 없는 절 — 적을 수 없다')
         if key in seen:
             error(f'{place}: 같은 절을 두 번 적음')
         elif key:
@@ -535,12 +551,12 @@ def study_errors(text, summary, questions):
             take(place, value)
         unknown_lines(place, lines, r'^- (읽기 전 질문: \S|퀴즈: )')
 
-    # 규칙 5 — 통합
+    # 통합
     lines = parts.get('통합', empty)['lines']
     if '통합' in parts:
         links = [line for line in lines if re.match(r'^- 연결 쓰기: \S', line)]
-        if len(links) != 1:
-            error(f'`## 통합` 의 연결 쓰기가 {len(links)}개 (하나)')
+        if not STUDY_LINKS[0] <= len(links) <= STUDY_LINKS[1]:
+            error(f'`## 통합` 의 연결 쓰기가 {len(links)}줄 (한 줄 또는 두 줄)')
         quizzes = quiz_lines(lines)
         if not quizzes:
             error('`## 통합` 에 퀴즈가 없음 (질문 하나 이상)')
@@ -550,14 +566,16 @@ def study_errors(text, summary, questions):
             take('통합', value)
         unknown_lines('`## 통합`', lines, r'^- (연결 쓰기: \S|퀴즈: )')
 
-    # 새 질문의 정의 · 질문마다의 재료
+    # 새 질문의 목록 · 질문마다의 재료
     defined = set()
-    for title, _ in parts.get('새 질문', empty)['items']:
-        label = re.match(r'^(N\d+)\. \S', title)
+    for line in parts.get('새 질문', empty)['lines']:
+        if not line.strip() or re.match(r'^\s*-\s*$', line):
+            continue
+        label = re.match(r'^- (N\d+)\. \S', line)
         if not label:
-            error(f'`## 새 질문` 의 `### {title[:40]}` 이 `### N<수>. (유형) <질문>` 꼴이 아님')
+            error(f'`## 새 질문`: 꼴이 아닌 줄 `{line.strip()[:40]}` — `- N<수>. (유형) <질문 한 줄>` 만 둔다')
         elif label.group(1) in defined:
-            error(f'새 질문 `{label.group(1)}` 의 정의가 둘 이상')
+            error(f'`## 새 질문` 에 `{label.group(1)}` 을 두 번 적음')
         else:
             defined.add(label.group(1))
     materials = {}
@@ -565,19 +583,19 @@ def study_errors(text, summary, questions):
         entries = materials[name] = {}
         for label, lines in parts.get(name, empty)['items']:
             if not STUDY_LABEL.fullmatch(label):
-                error(f'`## {name}` 의 `### {label[:40]}` 은 질문 번호나 `N<수>` 가 아님')
+                error(f'`## {name}` 의 `### {label[:40]}` 이 질문의 이름(`Q<번호>` · `N<수>`)이 아님')
             elif label in entries:
-                error(f'`## {name}` 에 `### {label}` 이 둘 이상')
+                error(f'`## {name}` 에 `### {label}` 을 두 번 적음')
             else:
                 entries[label] = [line for line in lines if re.match(pattern, line)]
                 unknown_lines(f'`{label}` 의 {name}', lines, pattern)
 
-    # 규칙 3 · 4 — 질문의 실재 · 속함 · 재료의 수
-    order = lambda label: (label.startswith('N'), int(label.lstrip('N')))
+    # 질문의 실재 · 속함 · 재료의 수
+    order = lambda label: (label[0] == 'N', int(label[1:]))
     for label in sorted(belong, key=order):
         if label.startswith('N') and label not in defined:
             error(f'`{label}` 의 정의가 `## 새 질문` 에 없음')
-        elif not label.startswith('N') and label not in questions:
+        elif label.startswith('Q') and label not in questions:
             error(f'`{label}` 은 1-question.md 에 없는 번호')
         if len(belong[label]) > 1:
             error(f'`{label}` 이 여러 곳에 속함 (' + ' · '.join(belong[label]) + ')')
@@ -660,7 +678,7 @@ def check(folder):
     elif not (6 <= len(q) and (len(q) <= 10 or legacy)):   # 2026-10-08: metadata `형식 | 과제 이식`·`원고 이관`(질문 무손실 이관)은 상한만 면제
         errs.append(f'질문 수 {len(q)} (6~10)')
     if study is not None:
-        errs += study_errors(study, files['2-summary.md'], [str(n) for n in q])
+        errs += study_errors(study, files['2-summary.md'], [f'Q{n}' for n in q])
     if not legacy:
         warns = warnings(files) + warns
     return errs, warns
