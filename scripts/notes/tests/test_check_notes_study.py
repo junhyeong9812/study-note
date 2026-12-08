@@ -8,24 +8,32 @@
 복사하고, 정리 글이 가리키는 상대 링크의 대상은 빈 자리 파일로 만든다(깨진 링크 오류가 섞이지 않게).
 테스트는 복사한 검사기의 `check(folder)` 의 반환(오류 · 경고 목록)과 CLI 의 종료 코드만 본다 — 내부 함수에 묶이지 않는다.
 
-정한 계약(테스트가 고정하는 것 — 꼴과 규칙 1 ~ 6 은 명세 `section-study-process/requirement-spec.md` 의 "조각 2 의 계약"):
+정한 계약(테스트가 고정하는 것 — 꼴과 규칙은 명세 `section-study-process/requirement-spec.md` 의 "조각 2 의 계약"과
+"조각 2 의 계약 — 고침 1"):
+- 질문의 이름은 `Q<번호>`(기존) · `N<수>`(새). `## 새 질문` 은 `- N1. (유형) <질문>` 목록이고 본문을 두지 않는다.
+- `##` 는 `절` · `새 질문`(선택) · `힌트` · `정답의 요소` · `바꾼 질문` · `통합` 만, 이 차례로.
 - `4-study.md` 의 오류 줄은 `4-study.md` 로 시작한다(기존 파일별 오류 `<파일>: <까닭>` 과 같은 꼴).
 - 오류 줄에 들어가는 낱말(규칙을 가리키는 것):
-  규칙 1 절 제목이 정리 글에 없음 → 그 제목과 `2-summary` · 같은 제목이 둘인데 부모 없음 → 그 제목과 `부모`
-  규칙 2 읽기 전 질문이 없음 / 둘 → 그 절 제목과 `읽기 전 질문`
-  규칙 3 `1-question.md` 에 없는 번호 → 그 번호와 `1-question` · 정의 없는 새 질문 → 그 이름과 `새 질문` ·
-         어느 곳에도 속하지 않는 질문(기존 · 새) → 그 번호 · 이름과 `속하지 않` · 두 곳에 속함 → 그 번호와 `여러 곳`
-  규칙 4 → 그 질문의 번호 · 이름과 `힌트` | `요소` | `바꾼 질문`
-  규칙 5 → `통합` 과 `연결 쓰기` | `퀴즈`
-  규칙 6 → `빈 절` · `빈 불릿` · `언어 태그` · H1 → `제목`
-- 코드 울타리 안의 줄은 머리(`##` · `###`)로 세지 않는다(기존 `strip_fences` 와 같은 판정).
+  절 제목이 정리 글에 없음 → 그 제목과 `2-summary` · 같은 제목이 둘인데 부모 없음 → 그 제목과 `부모` ·
+  본문이 없는 정리 글의 절 → 그 제목과 `본문` · 같은 절을 두 번 → 그 제목과 `두 번`
+  읽기 전 질문이 없음 / 둘 → 그 절 제목과 `읽기 전 질문`
+  `1-question.md` 에 없는 번호 → `Q<번호>` 와 `1-question` · 정의 없는 새 질문 → 그 이름과 `새 질문` ·
+  어느 곳에도 속하지 않는 질문(기존 · 새 · 힌트 블록만 있는 것) → 그 이름과 `속하지 않` ·
+  두 곳에 속함 → 그 이름과 `여러 곳` · 한 퀴즈 줄에 같은 질문 둘 → 그 이름과 `두 번` ·
+  옛 꼴의 이름(`3`) → 그 자리(`퀴즈` | `힌트`)와 `이름`
+  힌트 · 요소 · 바꾼 질문의 수, 힌트 번호의 차례 → 그 질문의 이름과 `힌트` | `요소` | `바꾼 질문`
+  통합 → `통합` 과 `연결 쓰기` | `퀴즈`
+  `##` 의 모르는 이름 → 그 이름 · 어긋난 차례 → `차례` · 빠진 필수 `##` → 그 이름과 `없`
+  꼴이 아닌 줄 → `꼴` · 새 질문의 목록 줄 · 본문 → `새 질문`
+  빈 절 → `빈 절` · 빈 불릿 → `빈 불릿` · 울타리 → `언어 태그` · H1 → `제목`
+- 코드 울타리 안의 줄은 머리(`##` · `###`)로 세지 않는다(기존 `strip_fences` 와 같은 판정) — 울타리 안의 머리 꼴 줄은
+  모르는 `##` · 절 · 질문으로 오류 줄에 나오지 않는다.
 - `4-study.md` 가 없는 주제의 결과와, 있을 때 `4-study.md` 로 시작하지 않는 오류 · 경고는 지금과 같다.
 """
 import importlib.util
 import itertools
 import os
 import re
-import shutil
 import unittest
 import warnings
 from pathlib import Path
@@ -38,6 +46,7 @@ TOPIC_TITLE = 'os/10-paging-and-tlb'
 SOURCE_TOPIC = REPOSITORY_ROOT / TOPIC
 EXISTING_FILES = ('1-question.md', '2-summary.md', '3-answer.md', 'metadata.md')
 STUDY = '4-study.md'
+REQUIRED_HEADINGS = ('절', '힌트', '정답의 요소', '바꾼 질문', '통합')
 
 LINK_TARGET = re.compile(r'\]\(\s*<?([^)\s>]+)')
 LOADED_CHECKERS = itertools.count()
@@ -46,42 +55,46 @@ LOADED_CHECKERS = itertools.count()
 # ---------------------------------------------------------------- 바른 4-study.md 를 만드는 재료
 
 def default_sections():
-    """`## 절` 아래 절들 — (제목, [읽기 전 질문들], [퀴즈 번호들]). 제목은 그 주제의 정리 글 `##` · `###` 제목 그대로.
-    질문 1 ~ 10 은 9 를 빼고 절마다 하나 이상에 속하고, 9 는 통합에 속한다. `동작·원리` 는 퀴즈가 없는 절(규칙 2)."""
+    """`## 절` 아래 절들 — (제목, [읽기 전 질문들], [퀴즈 이름들]). 제목은 그 주제의 정리 글 `##` · `###` 제목 그대로이고
+    본문이 있는 절만 고른다(`동작·원리` · `적용 — 풀어나가는 법` 은 바로 `###` 가 와 본문이 없다).
+    Q1 ~ Q10 은 Q9 를 빼고 절마다 하나 이상에 속하고, Q9 는 통합에 속한다. `쓰이는 자료구조·알고리즘` 은 퀴즈가 없는 절."""
     return [
         ('해결하는 문제', ['프로그램마다 같은 주소를 쓰는데 서로 덮어쓰지 않게 하려면 무엇이 필요할까?'], ['N1']),
-        ('동작·원리', ['주소 하나를 실제 메모리 자리로 바꾸는 일을 매번 한다면 무엇을 저장해 두겠나?'], []),
-        ('주소 한 개의 분해 — x86-64 4단계', ['48비트 주소를 여러 조각으로 나눠 찾는다면 어떻게 나누겠나?'], ['1']),
-        ('왜 여러 단계인가 — 크기 계산', ['주소 공간 전체를 한 표에 담으면 표가 얼마나 커질까?'], ['2', '10']),
-        ('페이지 테이블 항목(PTE)에 든 것', ['표의 한 칸에 주소 말고 무엇을 더 적어 두고 싶겠나?'], ['3']),
-        ('요구 페이징 — 건드려야 생긴다', ['큰 메모리를 받았지만 일부만 쓴다면 언제 실제 메모리를 주겠나?'], ['4']),
-        ('TLB — 번역 결과의 캐시', ['같은 주소를 매번 표 네 개로 찾는다면 어떻게 빠르게 하겠나?'], ['5', '7', '8']),
-        ('큰 페이지 — TLB 도달 범위를 512배로', ['기억해 둘 칸 수가 정해져 있다면 한 칸이 맡는 범위를 어떻게 하겠나?'], ['6']),
+        ('주소 한 개의 분해 — x86-64 4단계', ['48비트 주소를 여러 조각으로 나눠 찾는다면 어떻게 나누겠나?'], ['Q1']),
+        ('왜 여러 단계인가 — 크기 계산', ['주소 공간 전체를 한 표에 담으면 표가 얼마나 커질까?'], ['Q2', 'Q10']),
+        ('페이지 테이블 항목(PTE)에 든 것', ['표의 한 칸에 주소 말고 무엇을 더 적어 두고 싶겠나?'], ['Q3']),
+        ('요구 페이징 — 건드려야 생긴다', ['큰 메모리를 받았지만 일부만 쓴다면 언제 실제 메모리를 주겠나?'], ['Q4']),
+        ('TLB — 번역 결과의 캐시', ['같은 주소를 매번 표 네 개로 찾는다면 어떻게 빠르게 하겠나?'], ['Q5', 'Q7', 'Q8']),
+        ('큰 페이지 — TLB 도달 범위를 512배로', ['기억해 둘 칸 수가 정해져 있다면 한 칸이 맡는 범위를 어떻게 하겠나?'], ['Q6']),
+        ('쓰이는 자료구조·알고리즘', ['여러 단계로 찾는 표와 자주 쓰는 결과를 기억하는 곳을 자료구조로 고른다면?'], []),
     ]
 
 
 def default_new_questions():
-    return {'N1': ('(왜) 프로세스마다 따로 주소 공간을 주는 까닭은?', '서로의 메모리를 덮어쓰지 않고, 각자 0번지부터 쓰게 하려고.')}
+    """`## 새 질문` 의 목록 줄들(이름 → 줄 전체)."""
+    return {'N1': '- N1. (왜) 프로세스마다 따로 주소 공간을 주는 까닭은?'}
 
 
 def default_entries(labels, count, kind):
     """질문마다 줄 count 개 — kind 는 hint | element | variant."""
     texts = {'hint': '방향', 'element': '요소', 'variant': '바꾼 질문'}
-    return {label: [f'{label} 의 {texts[kind]} {index}' for index in range(1, count + 1)] for label in labels}
+    return {label: [f'{label} 의 {texts[kind]} {index}.' for index in range(1, count + 1)] for label in labels}
 
 
-ALL_LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'N1']
+ALL_LABELS = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10', 'N1']
+DEFAULT_LINKS = ('- 연결 쓰기: 다단계 표와 TLB 가 서로의 약점을 어떻게 메우는지 써 보라.',)
 
 
 def study_text(title=f'# {TOPIC_TITLE} — 학습', sections=None, new_questions=None, hints=None, elements=None,
-               variants=None, integration_link='- 연결 쓰기: 다단계 표와 TLB 가 서로의 약점을 어떻게 메우는지 써 보라.',
-               integration_quiz=('9',), extra_tail=''):
-    """명세의 꼴대로 `4-study.md` 의 글을 만든다. 기본값은 오류가 없는 글."""
+               variants=None, integration_links=DEFAULT_LINKS, integration_quiz=('Q9',), hint_numbers=None):
+    """명세의 꼴대로 `4-study.md` 의 글을 만든다. 기본값은 오류가 없는 글.
+    hint_numbers: {이름: [번호들]} — 힌트 줄의 번호를 1 · 2 · 3 대신 이것으로 쓴다."""
     sections = default_sections() if sections is None else sections
     new_questions = default_new_questions() if new_questions is None else new_questions
     hints = default_entries(ALL_LABELS, 3, 'hint') if hints is None else hints
     elements = default_entries(ALL_LABELS, 2, 'element') if elements is None else elements
     variants = default_entries(ALL_LABELS, 1, 'variant') if variants is None else variants
+    hint_numbers = hint_numbers or {}
     lines = [title, '', '## 절', '']
     for section_title, pre_questions, quiz in sections:
         lines.append(f'### {section_title}')
@@ -91,12 +104,13 @@ def study_text(title=f'# {TOPIC_TITLE} — 학습', sections=None, new_questions
         lines.append('')
     if new_questions:
         lines += ['## 새 질문', '']
-        for label, (question, answer) in new_questions.items():
-            lines += [f'### {label}. {question}', answer, '']
+        lines += list(new_questions.values())
+        lines.append('')
     lines += ['## 힌트', '']
     for label, entries in hints.items():
         lines.append(f'### {label}')
-        lines += [f'{index}. {entry}' for index, entry in enumerate(entries, 1)]
+        numbers = hint_numbers.get(label, range(1, len(entries) + 1))
+        lines += [f'{number}. {entry}' for number, entry in zip(numbers, entries)]
         lines.append('')
     lines += ['## 정답의 요소', '']
     for label, entries in elements.items():
@@ -109,11 +123,35 @@ def study_text(title=f'# {TOPIC_TITLE} — 학습', sections=None, new_questions
         lines += [f'- {entry}' for entry in entries]
         lines.append('')
     lines.append('## 통합')
-    if integration_link:
-        lines.append(integration_link)
+    lines += list(integration_links)
     if integration_quiz:
         lines.append('- 퀴즈: ' + ', '.join(integration_quiz))
-    return '\n'.join(lines) + '\n' + extra_tail
+    return '\n'.join(lines) + '\n'
+
+
+def blocks(text):
+    """글을 `##` 블록으로 나눈다 — (H1 쪽 머리, [(이름, 블록 글)])."""
+    pieces = re.split(r'(?m)^(?=## )', text)
+    return pieces[0], [(piece.split('\n', 1)[0][3:].strip(), piece) for piece in pieces[1:]]
+
+
+def without_heading(text, name):
+    head, parts = blocks(text)
+    return head + ''.join(piece for heading, piece in parts if heading != name)
+
+
+def swapped_headings(text, first, second):
+    head, parts = blocks(text)
+    names = [heading for heading, _ in parts]
+    i, j = names.index(first), names.index(second)
+    parts[i], parts[j] = parts[j], parts[i]
+    return head + ''.join(piece if piece.endswith('\n\n') else piece + '\n' for _, piece in parts)
+
+
+def inserted_before(text, anchor, addition):
+    """anchor 줄(정확히 한 번 나오는 줄) 앞에 addition 을 넣는다."""
+    assert text.count(f'\n{anchor}\n') == 1, anchor
+    return text.replace(f'\n{anchor}\n', f'\n{addition}{anchor}\n')
 
 
 def without(dictionary, label):
@@ -160,17 +198,18 @@ class StudyTestCase(unittest.TestCase):
             warnings.simplefilter('ignore', ResourceWarning)
             return self.checker.check(folder or self.topic)
 
-    def study_errors(self):
-        errors, _ = self.check()
-        return [line for line in errors if line.startswith(STUDY)]
-
     def assert_accepted(self, text):
         self.write_study(text)
         errors, _ = self.check()
         self.assertEqual(errors, [], '\n'.join(errors))
 
     def assert_rejected(self, text, *keywords):
-        """오류가 하나 이상 나고, `4-study.md` 로 시작해 낱말을 모두 담은 오류 줄이 있다."""
+        """먼저 바른 글(`study_text()`)이 오류 없이 통과하고(어긴 곳 하나만 다른 글과 견주는 것이 되게 — 바른 글이 이미
+        걸리면 그 오류가 낱말을 우연히 채울 수 있다), 어긴 글에서는 오류가 하나 이상 나고 `4-study.md` 로 시작해
+        낱말을 모두 담은 오류 줄이 있다."""
+        self.write_study(study_text())
+        baseline_errors, _ = self.check()
+        self.assertEqual(baseline_errors, [], '견줄 바른 글이 이미 걸림:\n' + '\n'.join(baseline_errors))
         self.write_study(text)
         errors, _ = self.check()
         self.assertTrue(errors, '어긴 글인데 오류가 없음')
@@ -179,7 +218,7 @@ class StudyTestCase(unittest.TestCase):
         return errors
 
     def add_duplicate_summary_title(self):
-        """정리 글의 `## 동작·원리` 와 `## 적용 — 풀어나가는 법` 아래에 같은 제목 `### 확인` 을 하나씩 더한다."""
+        """정리 글의 `## 동작·원리` 와 `## 적용 — 풀어나가는 법` 아래에 같은 제목 `### 확인` 을 하나씩 더한다(본문 있음)."""
         path = self.repository.root / TOPIC / '2-summary.md'
         text = path.read_text(encoding='utf-8')
         for following in ('## 쓰이는 자료구조·알고리즘', '## 장애 시나리오와 대처'):
@@ -229,18 +268,40 @@ class AcceptanceTests(StudyTestCase):
     def test_바른_4_study_md_는_오류가_없다(self):
         self.assert_accepted(study_text())
 
+    def test_새_질문이_없으면_새_질문_절을_쓰지_않아도_된다(self):
+        sections = default_sections()
+        sections[0] = (sections[0][0], sections[0][1], [])
+        labels = [label for label in ALL_LABELS if label != 'N1']
+        self.assert_accepted(study_text(sections=sections, new_questions={},
+                                        hints=default_entries(labels, 3, 'hint'),
+                                        elements=default_entries(labels, 2, 'element'),
+                                        variants=default_entries(labels, 1, 'variant')))
+
     def test_같은_제목이_둘이면_부모를_적은_제목은_받는다(self):
         self.add_duplicate_summary_title()
         sections = default_sections() + [('동작·원리 > 확인', ['무엇을 확인하겠나?'], [])]
         self.assert_accepted(study_text(sections=sections))
 
+    def test_바꾼_질문의_줄_끝에_답을_붙일_수_있다(self):
+        variants = default_entries(ALL_LABELS, 1, 'variant')
+        variants['Q6'] = ['TLB 가 1,024칸이면 4 KB 페이지의 도달 범위는? — 답: 4 MB.']
+        self.assert_accepted(study_text(variants=variants))
+
+    def test_연결_쓰기는_둘까지_받는다(self):
+        links = DEFAULT_LINKS + ('- 연결 쓰기: 요구 페이징과 큰 페이지가 메모리 사용량에서 부딪히는 곳을 써 보라.',)
+        self.assert_accepted(study_text(integration_links=links))
+
     def test_코드_울타리_안의_머리_꼴_줄은_머리로_세지_않는다(self):
-        new_questions = {'N1': ('(왜) 프로세스마다 따로 주소 공간을 주는 까닭은?',
-                                '서로 덮어쓰지 않게 하려고.\n\n```text\n## 절\n### 없는 제목\n### N9\n- 퀴즈: 99\n```')}
-        self.assert_accepted(study_text(new_questions=new_questions))
+        self.assert_accepted(study_text())
+        text = study_text() + '\n```text\n## 모르는 머리\n### 없는 제목\n### Q99\n- 퀴즈: Q99\n```\n'
+        self.write_study(text)
+        errors, _ = self.check()
+        for word in ('모르는 머리', '없는 제목', 'Q99'):
+            self.assertFalse([line for line in errors if word in line],
+                             f'울타리 안의 `{word}` 를 머리 · 질문으로 읽음:\n' + '\n'.join(errors))
 
 
-# ---------------------------------------------------------------- 규칙 1 — 절 제목
+# ---------------------------------------------------------------- 절 제목
 
 class SectionTitleTests(StudyTestCase):
 
@@ -258,124 +319,202 @@ class SectionTitleTests(StudyTestCase):
         sections = default_sections() + [('핵심 문장 > 확인', ['무엇을 확인하겠나?'], [])]
         self.assert_rejected(study_text(sections=sections), '핵심 문장 > 확인')
 
+    def test_제목만_있고_본문이_없는_정리_글의_절은_적을_수_없다(self):
+        sections = default_sections() + [('동작·원리', ['주소를 바꾸는 일을 매번 한다면?'], [])]
+        self.assert_rejected(study_text(sections=sections), '동작·원리', '본문')
 
-# ---------------------------------------------------------------- 규칙 2 — 읽기 전 질문
+    def test_같은_절을_두_번_적으면_틀림(self):
+        sections = default_sections() + [('쓰이는 자료구조·알고리즘', ['다시 묻는다면?'], [])]
+        self.assert_rejected(study_text(sections=sections), '쓰이는 자료구조·알고리즘', '두 번')
+
+
+# ---------------------------------------------------------------- 읽기 전 질문
 
 class PreQuestionTests(StudyTestCase):
 
     def test_읽기_전_질문이_없는_절은_틀림(self):
         sections = default_sections()
-        sections[2] = (sections[2][0], [], sections[2][2])
+        sections[1] = (sections[1][0], [], sections[1][2])
         self.assert_rejected(study_text(sections=sections), '주소 한 개의 분해', '읽기 전 질문')
 
     def test_읽기_전_질문이_둘인_절은_틀림(self):
         sections = default_sections()
-        sections[2] = (sections[2][0], ['첫 물음?', '둘째 물음?'], sections[2][2])
+        sections[1] = (sections[1][0], ['첫 물음?', '둘째 물음?'], sections[1][2])
         self.assert_rejected(study_text(sections=sections), '주소 한 개의 분해', '읽기 전 질문')
 
 
-# ---------------------------------------------------------------- 규칙 3 — 질문 번호와 속함
+# ---------------------------------------------------------------- 질문의 이름과 속함
 
 class QuestionMembershipTests(StudyTestCase):
 
     def test_1_question_md_에_없는_번호는_틀림(self):
         sections = default_sections()
-        sections[2] = (sections[2][0], sections[2][1], ['1', '11'])
-        hints = default_entries(ALL_LABELS + ['11'], 3, 'hint')
-        elements = default_entries(ALL_LABELS + ['11'], 2, 'element')
-        variants = default_entries(ALL_LABELS + ['11'], 1, 'variant')
-        self.assert_rejected(study_text(sections=sections, hints=hints, elements=elements, variants=variants),
-                             '11', '1-question')
+        sections[1] = (sections[1][0], sections[1][1], ['Q1', 'Q11'])
+        labels = ALL_LABELS + ['Q11']
+        self.assert_rejected(study_text(sections=sections, hints=default_entries(labels, 3, 'hint'),
+                                        elements=default_entries(labels, 2, 'element'),
+                                        variants=default_entries(labels, 1, 'variant')),
+                             'Q11', '1-question')
 
     def test_정의가_없는_새_질문은_틀림(self):
         self.assert_rejected(study_text(new_questions={}), 'N1', '새 질문')
 
     def test_어디에도_쓰이지_않는_새_질문_정의는_틀림(self):
-        new_questions = dict(default_new_questions(), N2=('(경계) 쓰이지 않는 질문?', '쓰이지 않는 답.'))
-        hints = default_entries(ALL_LABELS + ['N2'], 3, 'hint')
-        elements = default_entries(ALL_LABELS + ['N2'], 2, 'element')
-        variants = default_entries(ALL_LABELS + ['N2'], 1, 'variant')
-        self.assert_rejected(study_text(new_questions=new_questions, hints=hints, elements=elements, variants=variants),
+        new_questions = dict(default_new_questions(), N2='- N2. (경계) 쓰이지 않는 질문?')
+        labels = ALL_LABELS + ['N2']
+        self.assert_rejected(study_text(new_questions=new_questions, hints=default_entries(labels, 3, 'hint'),
+                                        elements=default_entries(labels, 2, 'element'),
+                                        variants=default_entries(labels, 1, 'variant')),
                              'N2', '속하지 않')
+
+    def test_속하지_않는_질문의_힌트_블록만_있어도_틀림(self):
+        hints = default_entries(ALL_LABELS + ['N2'], 3, 'hint')
+        self.assert_rejected(study_text(hints=hints), 'N2', '속하지 않')
 
     def test_한_질문이_두_절에_속하면_틀림(self):
         sections = default_sections()
-        sections[2] = (sections[2][0], sections[2][1], ['1', '3'])
-        self.assert_rejected(study_text(sections=sections), '3', '여러 곳')
+        sections[1] = (sections[1][0], sections[1][1], ['Q1', 'Q3'])
+        self.assert_rejected(study_text(sections=sections), 'Q3', '여러 곳')
 
     def test_한_질문이_절과_통합_둘_다에_속하면_틀림(self):
-        self.assert_rejected(study_text(integration_quiz=('9', '6')), '6', '여러 곳')
+        self.assert_rejected(study_text(integration_quiz=('Q9', 'Q6')), 'Q6', '여러 곳')
+
+    def test_한_퀴즈_줄에_같은_질문이_둘이면_틀림(self):
+        sections = default_sections()
+        sections[1] = (sections[1][0], sections[1][1], ['Q1', 'Q1'])
+        self.assert_rejected(study_text(sections=sections), 'Q1', '두 번')
 
     def test_어느_절과_통합에도_속하지_않는_기존_질문은_틀림(self):
         sections = default_sections()
-        sections[6] = (sections[6][0], sections[6][1], ['5', '8'])   # 7 이 빠진다
-        self.assert_rejected(study_text(sections=sections), '7', '속하지 않')
+        sections[5] = (sections[5][0], sections[5][1], ['Q5', 'Q8'])   # Q7 이 빠진다
+        self.assert_rejected(study_text(sections=sections), 'Q7', '속하지 않')
+
+    def test_퀴즈에_옛_꼴의_번호를_쓰면_틀림(self):
+        sections = default_sections()
+        sections[3] = (sections[3][0], sections[3][1], ['3'])
+        self.assert_rejected(study_text(sections=sections), '퀴즈', '이름')
+
+    def test_힌트의_머리에_옛_꼴의_번호를_쓰면_틀림(self):
+        hints = default_entries(ALL_LABELS, 3, 'hint')
+        hints = {('3' if label == 'Q3' else label): entries for label, entries in hints.items()}
+        self.assert_rejected(study_text(hints=hints), '힌트', '이름')
 
 
-# ---------------------------------------------------------------- 규칙 4 — 힌트 · 요소 · 바꾼 질문
+# ---------------------------------------------------------------- 새 질문의 목록
+
+class NewQuestionListTests(StudyTestCase):
+
+    def test_새_질문의_목록_줄이_N_수_꼴이_아니면_틀림(self):
+        self.assert_rejected(study_text(new_questions={'N1': '- N1 (왜) 프로세스마다 따로 주소 공간을 주는 까닭은?'}),
+                             '새 질문')
+
+    def test_새_질문에_본문을_쓰면_틀림(self):
+        new_questions = {'N1': default_new_questions()['N1'] + '\n\n서로의 메모리를 덮어쓰지 않게 하려고.'}
+        self.assert_rejected(study_text(new_questions=new_questions), '새 질문')
+
+
+# ---------------------------------------------------------------- 힌트 · 요소 · 바꾼 질문
 
 class QuestionMaterialTests(StudyTestCase):
 
     def test_힌트가_둘이면_틀림(self):
         hints = default_entries(ALL_LABELS, 3, 'hint')
-        hints['9'] = hints['9'][:2]
-        self.assert_rejected(study_text(hints=hints), '9', '힌트')
+        hints['Q9'] = hints['Q9'][:2]
+        self.assert_rejected(study_text(hints=hints), 'Q9', '힌트')
 
     def test_힌트가_넷이면_틀림(self):
         hints = default_entries(ALL_LABELS, 3, 'hint')
-        hints['9'] = hints['9'] + ['9 의 방향 4']
-        self.assert_rejected(study_text(hints=hints), '9', '힌트')
+        hints['Q9'] = hints['Q9'] + ['Q9 의 방향 4.']
+        self.assert_rejected(study_text(hints=hints), 'Q9', '힌트')
 
     def test_힌트가_없는_질문은_틀림(self):
         hints = without(default_entries(ALL_LABELS, 3, 'hint'), 'N1')
         self.assert_rejected(study_text(hints=hints), 'N1', '힌트')
 
+    def test_힌트의_번호가_1_2_3_차례가_아니면_틀림(self):
+        for numbers in ([1, 3, 2], [2, 3, 4]):
+            with self.subTest(numbers=numbers):
+                self.assert_rejected(study_text(hint_numbers={'Q9': numbers}), 'Q9', '힌트')
+
     def test_정답의_요소가_1줄이면_틀림(self):
         elements = default_entries(ALL_LABELS, 2, 'element')
-        elements['8'] = elements['8'][:1]
-        self.assert_rejected(study_text(elements=elements), '8', '요소')
+        elements['Q8'] = elements['Q8'][:1]
+        self.assert_rejected(study_text(elements=elements), 'Q8', '요소')
 
     def test_정답의_요소가_7줄이면_틀림(self):
         elements = default_entries(ALL_LABELS, 2, 'element')
-        elements['8'] = [f'8 의 요소 {index}' for index in range(1, 8)]
-        self.assert_rejected(study_text(elements=elements), '8', '요소')
+        elements['Q8'] = [f'Q8 의 요소 {index}.' for index in range(1, 8)]
+        self.assert_rejected(study_text(elements=elements), 'Q8', '요소')
 
-    def test_정답의_요소가_2줄과_6줄이면_받는다(self):
+    def test_정답의_요소가_6줄이면_받는다(self):
         elements = default_entries(ALL_LABELS, 2, 'element')
-        elements['8'] = [f'8 의 요소 {index}' for index in range(1, 7)]
+        elements['Q8'] = [f'Q8 의 요소 {index}.' for index in range(1, 7)]
         self.assert_accepted(study_text(elements=elements))
 
     def test_바꾼_질문이_0줄이면_틀림(self):
-        variants = without(default_entries(ALL_LABELS, 1, 'variant'), '9')
-        self.assert_rejected(study_text(variants=variants), '9', '바꾼 질문')
+        variants = without(default_entries(ALL_LABELS, 1, 'variant'), 'Q9')
+        self.assert_rejected(study_text(variants=variants), 'Q9', '바꾼 질문')
 
     def test_바꾼_질문이_4줄이면_틀림(self):
         variants = default_entries(ALL_LABELS, 1, 'variant')
-        variants['9'] = [f'9 의 바꾼 질문 {index}' for index in range(1, 5)]
-        self.assert_rejected(study_text(variants=variants), '9', '바꾼 질문')
+        variants['Q9'] = [f'Q9 의 바꾼 질문 {index}' for index in range(1, 5)]
+        self.assert_rejected(study_text(variants=variants), 'Q9', '바꾼 질문')
 
     def test_바꾼_질문이_3줄이면_받는다(self):
         variants = default_entries(ALL_LABELS, 1, 'variant')
-        variants['9'] = [f'9 의 바꾼 질문 {index}' for index in range(1, 4)]
+        variants['Q9'] = [f'Q9 의 바꾼 질문 {index}' for index in range(1, 4)]
         self.assert_accepted(study_text(variants=variants))
 
 
-# ---------------------------------------------------------------- 규칙 5 — 통합
+# ---------------------------------------------------------------- 통합
 
 class IntegrationTests(StudyTestCase):
 
     def test_통합에_연결_쓰기가_없으면_틀림(self):
-        self.assert_rejected(study_text(integration_link=''), '통합', '연결 쓰기')
+        self.assert_rejected(study_text(integration_links=()), '통합', '연결 쓰기')
+
+    def test_통합에_연결_쓰기가_셋이면_틀림(self):
+        links = DEFAULT_LINKS + ('- 연결 쓰기: 둘째 물음.', '- 연결 쓰기: 셋째 물음.')
+        self.assert_rejected(study_text(integration_links=links), '통합', '연결 쓰기')
 
     def test_통합에_퀴즈가_없으면_틀림(self):
         sections = default_sections()
-        sections[2] = (sections[2][0], sections[2][1], ['1', '9'])   # 9 를 절로 옮겨 빠진 질문 오류가 섞이지 않게
+        sections[1] = (sections[1][0], sections[1][1], ['Q1', 'Q9'])   # Q9 를 절로 옮겨 빠진 질문 오류가 섞이지 않게
         self.assert_rejected(study_text(sections=sections, integration_quiz=()), '통합', '퀴즈')
 
 
-# ---------------------------------------------------------------- 규칙 6 — 꼴
+# ---------------------------------------------------------------- `##` 의 이름과 차례
+
+class HeadingTests(StudyTestCase):
+
+    def test_모르는_이름의_머리는_틀림(self):
+        text = inserted_before(study_text(), '## 통합', '## 메모\n- 메모 한 줄.\n\n')
+        self.assert_rejected(text, '메모')
+
+    def test_머리의_차례가_어긋나면_틀림(self):
+        self.assert_rejected(swapped_headings(study_text(), '정답의 요소', '바꾼 질문'), '차례')
+
+    def test_필수_머리가_빠지면_틀림(self):
+        for name in REQUIRED_HEADINGS:
+            with self.subTest(heading=name):
+                self.assert_rejected(without_heading(study_text(), name), name, '없')
+
+
+# ---------------------------------------------------------------- 꼴이 아닌 줄 · 꼴
 
 class ShapeTests(StudyTestCase):
+
+    def test_절_안의_모르는_불릿은_틀림(self):
+        text = inserted_before(study_text(), '### 페이지 테이블 항목(PTE)에 든 것', '- 메모: 절 안의 모르는 칸\n\n')
+        self.assert_rejected(text, '꼴')
+
+    def test_힌트에_번호_없는_줄은_틀림(self):
+        text = inserted_before(study_text(), '1. Q4 의 방향 1.', '번호 없는 힌트 줄\n')
+        self.assert_rejected(text, '꼴')
+
+    def test_정답의_요소에_불릿이_아닌_줄은_틀림(self):
+        text = inserted_before(study_text(), '- Q4 의 요소 1.', '불릿이 아닌 요소 줄\n')
+        self.assert_rejected(text, '꼴')
 
     def test_H1_이_경로_학습_꼴이_아니면_틀림(self):
         self.assert_rejected(study_text(title=f'# {TOPIC_TITLE} — 공부'), '제목')
@@ -385,17 +524,16 @@ class ShapeTests(StudyTestCase):
 
     def test_빈_절은_틀림(self):
         variants = default_entries(ALL_LABELS, 1, 'variant')
-        variants['9'] = []
+        variants['Q9'] = []
         self.assert_rejected(study_text(variants=variants), '빈 절')
 
     def test_빈_불릿은_틀림(self):
         elements = default_entries(ALL_LABELS, 2, 'element')
-        elements['8'] = elements['8'] + ['']
+        elements['Q8'] = elements['Q8'] + ['']
         self.assert_rejected(study_text(elements=elements), '빈 불릿')
 
     def test_언어_태그_없는_코드_울타리는_틀림(self):
-        new_questions = {'N1': ('(왜) 프로세스마다 따로 주소 공간을 주는 까닭은?', '서로 덮어쓰지 않게.\n\n```\n도식\n```')}
-        self.assert_rejected(study_text(new_questions=new_questions), '언어 태그')
+        self.assert_rejected(study_text() + '\n```\n도식\n```\n', '언어 태그')
 
 
 # ---------------------------------------------------------------- CLI
@@ -403,7 +541,7 @@ class ShapeTests(StudyTestCase):
 class CommandLineTests(StudyTestCase):
 
     def test_all_실행은_어긴_4_study_md_가_있는_폴더를_실패로_낸다(self):
-        self.write_study(study_text(integration_link=''))
+        self.write_study(study_text(integration_links=()))
         return_code, output = self.repository.run_checker('--all')
         self.assertNotIn('Traceback', output, output)
         self.assertEqual(return_code, 1, output)
