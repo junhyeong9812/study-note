@@ -299,6 +299,7 @@ class AcceptanceTests(StudyTestCase):
         for word in ('모르는 머리', '없는 제목', 'Q99'):
             self.assertFalse([line for line in errors if word in line],
                              f'울타리 안의 `{word}` 를 머리 · 질문으로 읽음:\n' + '\n'.join(errors))
+        self.assertEqual(errors, [], '울타리(언어 태그 있음)가 든 바른 글이 걸림:\n' + '\n'.join(errors))
 
 
 # ---------------------------------------------------------------- 절 제목
