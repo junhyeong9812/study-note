@@ -154,6 +154,16 @@ def inserted_before(text, anchor, addition):
     return text.replace(f'\n{anchor}\n', f'\n{addition}{anchor}\n')
 
 
+def renamed_label(text, old, new):
+    """글 전체에서 질문 이름 old 를 new 로 바꾼다(`Q1` 을 바꿔도 `Q10` 은 그대로)."""
+    return re.sub(r'(?<![A-Za-z0-9])' + re.escape(old) + r'(?![0-9])', new, text)
+
+
+def replaced_once(text, old, new):
+    assert text.count(old) == 1, old
+    return text.replace(old, new)
+
+
 def without(dictionary, label):
     return {key: value for key, value in dictionary.items() if key != label}
 
@@ -203,19 +213,41 @@ class StudyTestCase(unittest.TestCase):
         errors, _ = self.check()
         self.assertEqual(errors, [], '\n'.join(errors))
 
-    def assert_rejected(self, text, *keywords):
-        """먼저 바른 글(`study_text()`)이 오류 없이 통과하고(어긴 곳 하나만 다른 글과 견주는 것이 되게 — 바른 글이 이미
-        걸리면 그 오류가 낱말을 우연히 채울 수 있다), 어긴 글에서는 오류가 하나 이상 나고 `4-study.md` 로 시작해
-        낱말을 모두 담은 오류 줄이 있다."""
+    def assert_baseline_accepted(self):
+        """바른 글(`study_text()`)이 지금의 주제 파일에서 오류 없이 통과한다."""
         self.write_study(study_text())
         baseline_errors, _ = self.check()
         self.assertEqual(baseline_errors, [], '견줄 바른 글이 이미 걸림:\n' + '\n'.join(baseline_errors))
+
+    def assert_rejected(self, text, *keywords, baseline=True, excluding=None):
+        """먼저 바른 글(`study_text()`)이 오류 없이 통과하고(어긴 곳 하나만 다른 글과 견주는 것이 되게 — 바른 글이 이미
+        걸리면 그 오류가 낱말을 우연히 채울 수 있다), 어긴 글에서는 오류가 하나 이상 나고 `4-study.md` 로 시작해
+        낱말을 모두 담은 오류 줄이 있다. baseline=False 는 주제 파일을 바꾸기 전에 assert_baseline_accepted 를 부른 테스트.
+        excluding: 이 낱말을 담은 줄은 세지 않는다(다른 규칙의 오류가 낱말을 우연히 채우지 않게)."""
+        if baseline:
+            self.assert_baseline_accepted()
         self.write_study(text)
         errors, _ = self.check()
         self.assertTrue(errors, '어긴 글인데 오류가 없음')
-        matching = [line for line in errors if line.startswith(STUDY) and all(keyword in line for keyword in keywords)]
+        matching = [line for line in errors if line.startswith(STUDY) and all(keyword in line for keyword in keywords)
+                    and not (excluding and excluding in line)]
         self.assertTrue(matching, f'`{STUDY}` 로 시작하고 {keywords} 를 담은 오류 줄이 없음:\n' + '\n'.join(errors))
         return errors
+
+    def edit_topic_file(self, name, old, new):
+        """주제의 파일에서 정확히 한 번 나오는 old 를 new 로 바꾼다."""
+        path = self.repository.root / TOPIC / name
+        text = path.read_text(encoding='utf-8')
+        self.assertEqual(text.count(old), 1, old)
+        path.write_text(text.replace(old, new), encoding='utf-8')
+
+    def assert_topic_files_pass_existing_rules(self):
+        """주제 파일을 바꾼 뒤 4-study.md 없이 기존 규칙이 통과한다(바꾼 것이 다른 규칙의 오류를 섞지 않게)."""
+        study = self.repository.root / TOPIC / STUDY
+        if study.exists():
+            study.unlink()
+        errors, _ = self.check()
+        self.assertEqual(errors, [], '바꾼 주제 파일이 기존 규칙을 어김:\n' + '\n'.join(errors))
 
     def add_duplicate_summary_title(self):
         """정리 글의 `## 동작·원리` 와 `## 적용 — 풀어나가는 법` 아래에 같은 제목 `### 확인` 을 하나씩 더한다(본문 있음)."""
@@ -535,6 +567,195 @@ class ShapeTests(StudyTestCase):
 
     def test_언어_태그_없는_코드_울타리는_틀림(self):
         self.assert_rejected(study_text() + '\n```\n도식\n```\n', '언어 태그')
+
+
+# ---------------------------------------------------------------- 고침 2 — H1 · 이름 · 새 질문 · 절 · 답 · 공백
+
+NBSP = ' '
+IDEOGRAPHIC_SPACE = '　'
+FIRST_PRE_QUESTION = '- 읽기 전 질문: 48비트 주소를 여러 조각으로 나눠 찾는다면 어떻게 나누겠나?'
+NEW_QUESTION_LINE = default_new_questions()['N1']
+Q6_VARIANT = '- Q6 의 바꾼 질문 1.'
+
+
+class TitleAndPreambleTests(StudyTestCase):
+
+    def test_H1_의_끝_조각은_정확히_학습이다(self):
+        for title in (f'# {TOPIC_TITLE} — 학습노트', f'# {TOPIC_TITLE} — 학습 초안'):
+            with self.subTest(title=title):
+                self.assert_rejected(study_text(title=title), '제목')
+
+    def test_H1_과_첫_머리_사이에는_빈_줄만(self):
+        text = replaced_once(study_text(), '\n\n## 절\n', '\n\n이 글은 학습 콘텐츠다.\n\n## 절\n')
+        self.assert_rejected(text)
+
+
+class LabelDigitTests(StudyTestCase):
+
+    def test_질문_이름의_수는_0_으로_시작하지_않는_ASCII_숫자다(self):
+        for old, new in (('Q1', 'Q01'), ('N1', 'N01'), ('N1', 'N0'), ('Q1', 'Q１')):
+            with self.subTest(name=new):
+                self.assert_rejected(renamed_label(study_text(), old, new), '이름')
+
+    def test_퀴즈의_Q0_은_이름_오류(self):
+        sections = default_sections()
+        sections[1] = (sections[1][0], sections[1][1], ['Q1', 'Q0'])
+        self.assert_rejected(study_text(sections=sections), '이름')
+
+
+class NewQuestionShapeTests(StudyTestCase):
+
+    def test_새_질문의_유형과_글은_비어_있지_않다(self):
+        for line in ('- N1. 프로세스마다 따로 주소 공간을 주는 까닭은?', '- N1. (왜)', '- N1. () 프로세스마다 따로?',
+                     f'- N1. (왜) {IDEOGRAPHIC_SPACE}'):
+            with self.subTest(line=line):
+                self.assert_rejected(study_text(new_questions={'N1': line}), '새 질문')
+
+    def test_c05_목록이_없는_새_질문_절은_틀림(self):
+        sections = default_sections()
+        sections[0] = (sections[0][0], sections[0][1], [])
+        labels = [label for label in ALL_LABELS if label != 'N1']
+        text = study_text(sections=sections, new_questions={}, hints=default_entries(labels, 3, 'hint'),
+                          elements=default_entries(labels, 2, 'element'),
+                          variants=default_entries(labels, 1, 'variant'))
+        self.assert_rejected(replaced_once(text, '\n## 힌트\n', '\n## 새 질문\n\n## 힌트\n'), '새 질문')
+
+    def test_새_질문_정의를_두_번_쓰면_틀림(self):
+        text = replaced_once(study_text(), NEW_QUESTION_LINE + '\n', NEW_QUESTION_LINE + '\n' + NEW_QUESTION_LINE + '\n')
+        self.assert_rejected(text, 'N1')
+
+
+class SectionPartTests(StudyTestCase):
+
+    def test_c21_절에_항목이_하나도_없으면_틀림(self):
+        labels = [label for label in ALL_LABELS if label != 'N1']
+        text = study_text(sections=[], new_questions={}, hints=default_entries(labels, 3, 'hint'),
+                          elements=default_entries(labels, 2, 'element'),
+                          variants=default_entries(labels, 1, 'variant'), integration_quiz=labels)
+        self.assert_rejected(text, '절', excluding='빈 절')   # 기존의 빈 절 오류와 따로, `###` 가 없다는 오류
+
+    def test_c01_같은_부모_아래_같은_제목이_둘인_절은_적을_수_없다(self):
+        self.edit_topic_file('2-summary.md', '\n## 핵심 문장\n',
+                             '\n### 중복\n\n중복 첫째 본문.\n\n### 중복\n\n중복 둘째 본문.\n\n## 핵심 문장\n')
+        self.assert_topic_files_pass_existing_rules()
+        for title in ('장애 시나리오와 대처 > 중복', '중복'):
+            with self.subTest(title=title):
+                sections = default_sections() + [(title, ['둘 중 무엇을 고르겠나?'], [])]
+                self.assert_rejected(study_text(sections=sections), '중복')
+
+    def test_머리_둘과_같은_제목의_소제목은_부모를_붙여_적는다(self):
+        self.edit_topic_file('2-summary.md', '\n## 쓰이는 자료구조·알고리즘\n',
+                             '\n### 핵심 문장\n\n소제목의 본문.\n\n## 쓰이는 자료구조·알고리즘\n')
+        self.assert_topic_files_pass_existing_rules()
+        for title in ('핵심 문장', '동작·원리 > 핵심 문장'):
+            with self.subTest(title=title):
+                self.assert_accepted(study_text(sections=default_sections() + [(title, ['요약한다면?'], [])]))
+
+    def test_정리_글_제목의_앞뒤_공백은_제목에_들지_않는다(self):
+        self.edit_topic_file('2-summary.md', '\n### TLB — 번역 결과의 캐시\n', '\n###  TLB — 번역 결과의 캐시  \n')
+        self.assert_topic_files_pass_existing_rules()
+        self.assert_accepted(study_text())
+
+    def test_같은_머리를_두_번_쓰면_틀림(self):
+        text = replaced_once(study_text(), '\n### Q6\n- Q6 의 바꾼 질문', '\n## 바꾼 질문\n\n### Q6\n- Q6 의 바꾼 질문')
+        self.assert_rejected(text, '바꾼 질문')
+
+    def test_같은_질문의_블록을_두_번_쓰면_틀림(self):
+        block = '### Q3\n1. Q3 의 방향 1.\n2. Q3 의 방향 2.\n3. Q3 의 방향 3.\n'
+        self.assert_rejected(replaced_once(study_text(), block, block + '\n' + block), 'Q3')
+
+    def test_절에_퀴즈_줄이_둘이면_틀림(self):
+        text = replaced_once(study_text(), '- 퀴즈: Q2, Q10\n', '- 퀴즈: Q2\n- 퀴즈: Q10\n')
+        self.assert_rejected(text, '퀴즈')
+
+    def test_통합에_퀴즈_줄이_둘이면_틀림(self):
+        sections = default_sections()
+        sections[6] = (sections[6][0], sections[6][1], [])
+        text = replaced_once(study_text(sections=sections), '- 퀴즈: Q9\n', '- 퀴즈: Q9\n- 퀴즈: Q6\n')
+        self.assert_rejected(text, '퀴즈')
+
+    def test_첫_소제목_앞의_글은_틀림(self):
+        text = replaced_once(study_text(), '## 힌트\n\n### Q1\n', '## 힌트\n\n힌트 머리말 글.\n\n### Q1\n')
+        self.assert_rejected(text, '힌트')
+
+    def test_통합의_꼴이_아닌_줄은_틀림(self):
+        self.assert_rejected(study_text(integration_links=DEFAULT_LINKS + ('- 메모: 통합의 모르는 칸',)), '꼴')
+
+    def test_바꾼_질문의_불릿이_아닌_줄은_틀림(self):
+        self.assert_rejected(replaced_once(study_text(), Q6_VARIANT + '\n', Q6_VARIANT + '\n불릿이 아닌 바꾼 질문\n'), '꼴')
+
+    def test_힌트의_번호_뒤에_글이_없으면_틀림(self):
+        self.assert_rejected(replaced_once(study_text(), '\n1. Q9 의 방향 1.\n', '\n1. \n'), 'Q9', '힌트')
+
+
+class AnswerSeparatorTests(StudyTestCase):
+
+    def test_바꾼_질문의_답_뒤가_비면_틀림(self):
+        for tail in (' — 답: ', f' — 답: {IDEOGRAPHIC_SPACE}'):
+            with self.subTest(tail=tail):
+                self.assert_rejected(replaced_once(study_text(), Q6_VARIANT + '\n', Q6_VARIANT + tail + '\n'), 'Q6', '답')
+
+    def test_c14_답의_구분자를_바꿔_쓰면_틀림(self):
+        for tail in (' —답: 4 MB.', ' - 답: 4 MB.', ' – 답: 4 MB.', ' (답: 4 MB.)', ' — 답:4 MB.', ' — 답:'):
+            with self.subTest(tail=tail):
+                self.assert_rejected(replaced_once(study_text(), Q6_VARIANT + '\n', Q6_VARIANT + tail + '\n'), 'Q6', '답')
+
+
+class UnicodeSpaceTests(StudyTestCase):
+
+    def test_유니코드_공백만_있는_읽기_전_질문은_틀림(self):
+        for space in (NBSP, IDEOGRAPHIC_SPACE):
+            with self.subTest(space=hex(ord(space))):
+                text = replaced_once(study_text(), FIRST_PRE_QUESTION, f'- 읽기 전 질문: {space}')
+                self.assert_rejected(text, '주소 한 개의 분해', '읽기 전 질문')
+
+    def test_비어_있는_읽기_전_질문은_틀림(self):
+        for line in ('- 읽기 전 질문: ', '- 읽기 전 질문:'):
+            with self.subTest(line=line):
+                text = replaced_once(study_text(), FIRST_PRE_QUESTION, line)
+                self.assert_rejected(text, '주소 한 개의 분해', '읽기 전 질문')
+
+    def test_유니코드_공백만_있거나_빈_연결_쓰기는_틀림(self):
+        for value in (NBSP, IDEOGRAPHIC_SPACE, ''):
+            with self.subTest(value=repr(value)):
+                self.assert_rejected(study_text(integration_links=(f'- 연결 쓰기: {value}',)), '통합', '연결 쓰기')
+
+    def test_c03_읽기_전_질문의_콜론_뒤_NBSP_다음에_글이_있으면_받는다(self):
+        text = replaced_once(study_text(), FIRST_PRE_QUESTION, FIRST_PRE_QUESTION.replace(': ', f': {NBSP}', 1))
+        self.assert_accepted(text)
+
+    def test_c04_연결_쓰기의_콜론_뒤_U3000_다음에_글이_있으면_받는다(self):
+        self.assert_accepted(study_text(integration_links=(DEFAULT_LINKS[0].replace(': ', f': {IDEOGRAPHIC_SPACE}', 1),)))
+
+
+class FenceJudgementTests(StudyTestCase):
+
+    def test_c02_백틱_info_에_백틱이_있는_줄은_4_study_md_에서_울타리가_아니다(self):
+        self.assert_rejected(study_text() + '```text `x`\n')
+        self.assert_rejected(study_text() + '```x``` y\n```\n')
+
+    def test_백틱_info_에_백틱이_있는_줄은_정리_글의_절_나누기에서_울타리가_아니다(self):
+        summary = self.repository.root / TOPIC / '2-summary.md'
+        summary.write_text(summary.read_text(encoding='utf-8').rstrip('\n')
+                           + '\n\n```text `x`\n\n### 가짜 제목\n\n가짜 제목의 본문.\n\n```\n', encoding='utf-8')
+        self.assert_topic_files_pass_existing_rules()   # 기존 strip_fences 로는 울타리 안 — 기존 규칙은 그대로
+        sections = default_sections() + [('가짜 제목', ['울타리가 아니라면 이 절은 있다?'], [])]
+        self.assert_accepted(study_text(sections=sections))
+
+
+class QuestionFileTests(StudyTestCase):
+
+    def test_c20_질문_번호는_질문_절_안에서만_뽑는다(self):
+        self.assert_baseline_accepted()
+        self.edit_topic_file('1-question.md', '\n## 질문\n', '\n## 질문들\n')
+        self.assert_topic_files_pass_existing_rules()
+        self.assert_rejected(study_text(), 'Q1', '1-question', baseline=False)
+
+    def test_c26_질문_파일의_전각_숫자_줄은_질문이_아니다(self):
+        self.assert_baseline_accepted()
+        self.edit_topic_file('1-question.md', '\n1. (그림)', '\n１. (그림)')
+        self.assert_topic_files_pass_existing_rules()
+        self.assert_rejected(study_text(), 'Q1', '1-question', baseline=False)
 
 
 # ---------------------------------------------------------------- CLI
