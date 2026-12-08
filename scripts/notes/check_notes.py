@@ -14,6 +14,13 @@ error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불�
   Test로 시작하거나 Test·Tests로 끝남, 대소문자 그대로) · starter/·solution/에 러너가 JVM 제출에서 거절하는 경로 없음
   (module-info.java · junit-platform.properties · 조각 META-INF · 위 무늬의 .java·.kt — 러너 jvm_rejection_test.go와 같은 경계).
   실습 폴더의 오류 줄 = `<주제 폴더 기준 경로>: <까닭>`, 틀린 곳은 전부 낸다. 실습 폴더 안의 md는 글 규칙의 대상이 아니다.
+  학습 콘텐츠 `4-study.md`(선택 — 있을 때만): 파일별 규칙(제목 끝 조각이 정확히 `학습` · 빈 절 · 빈 불릿 · 링크 · 언어 태그) ·
+  제목과 첫 `##` 사이에는 빈 줄만 · 코드 울타리를 두지 않는다(판정은 backend `DocumentSections` 와 같게 — 이 검사만) · 질문 번호는 `## 질문` 절의 ASCII `N. ` ·
+  바꾼 질문의 답 구분자 ` — 답: ` · 비어 있음은 유니코드 공백으로 판정 ·
+  `##` 는 절 · 새 질문(선택 · `- N<수>. …` 목록) · 힌트 · 정답의 요소 · 바꾼 질문 · 통합만 이 차례로 · 꼴이 아닌 줄 없음 ·
+  절 제목이 정리 글의 본문 있는 `##`·`###` 제목(한 번씩) · 절마다 읽기 전 질문 하나 · 질문 이름 `Q<번호>`·`N<수>`의 실재와
+  속함(빠짐없이 한 곳에) · 질문마다 힌트 1.~3. · 요소 2~6줄 · 바꾼 질문 1~3줄 · 통합의 연결 쓰기 1~2줄과 퀴즈.
+  오류 줄 = `4-study.md: <까닭>`.
 warning(출력만, exit code 불변): 장애 항목 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대' ·
   typescript 실습의 tests/tsconfig.json · java·kotlin 실습의 tests/ 아래 build.gradle(.kts)·settings.gradle(.kts)·pom.xml(쓰이지 않는다).
   metadata `형식 | 과제 이식`·`원고 이관` 노트는 글의 warning 제외(실습의 warning은 낸다).
@@ -51,14 +58,18 @@ def untagged_fences(text):
             fence = None
     return bad
 
-KIND = {'1-question.md': '질문', '2-summary.md': '정리', '3-answer.md': '정답'}
+STUDY = '4-study.md'
+KIND = {'1-question.md': '질문', '2-summary.md': '정리', '3-answer.md': '정답', STUDY: '학습'}
 
 def title_error(f, title, rel):
-    """제목 = `# <cs/ 기준 폴더 경로> — …`, 마지막 ` — ` 조각이 질문/정리/정답(파일별)으로 시작."""
+    """제목 = `# <cs/ 기준 폴더 경로> — …`, 마지막 ` — ` 조각이 질문/정리/정답(파일별)으로 시작 · `4-study.md` 는 정확히 `학습`."""
     pre = f'# {rel} — '
     if not title.startswith(pre):
         return f'{f}: 제목이 `{pre}…` 형식이 아님 ({title.strip()[:60]})'
-    if not title[len(pre):].split(' — ')[-1].startswith(KIND[f]):
+    last = title[len(pre):].split(' — ')[-1]
+    if f == STUDY and last.rstrip() != KIND[f]:
+        return f'{f}: 제목 끝 조각이 정확히 `{KIND[f]}`가 아님 ({title.strip()[:60]})'
+    if not last.startswith(KIND[f]):
         return f'{f}: 제목 끝 조각이 `{KIND[f]}`로 시작하지 않음 ({title.strip()[:60]})'
     return None
 
@@ -427,6 +438,270 @@ def practice_errors(folder):
         warning_lines += folder_warnings
     return errors, warning_lines
 
+STUDY_PARTS = ('절', '새 질문', '힌트', '정답의 요소', '바꾼 질문', '통합')   # `4-study.md` 의 `##` — 이것만, 이 차례로
+STUDY_OPTIONAL_PARTS = ('새 질문',)
+STUDY_PARTS_WITHOUT_ITEMS = ('새 질문', '통합')   # `###` 를 두지 않고 줄만 두는 `##`
+STUDY_LABEL = re.compile(r'[QN][1-9][0-9]*')   # 기존 질문 `Q<수>` · 새 질문 `N<수>` — ASCII 숫자, 0 으로 시작하지 않는다
+STUDY_FENCE_OPENING = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
+STUDY_MATERIALS = (   # (`##` 이름, 줄의 머리, 최소, 최대, 세는 말)
+    ('힌트', r'[0-9]+\. ', 3, 3, '칸'),
+    ('정답의 요소', r'- ', 2, 6, '줄'),
+    ('바꾼 질문', r'- ', 1, 3, '줄'),
+)
+STUDY_ANSWER = ' — 답: '   # 바꾼 질문의 줄 끝에 붙이는 답의 구분자(선택)
+STUDY_LINKS = (1, 2)   # `## 통합` 의 연결 쓰기 줄 수
+
+def study_fence_lines(text):
+    """[(줄, 울타리 줄이거나 그 안인가)] — 학습 콘텐츠 검사의 울타리 판정. backend `DocumentSections` 의
+    openingFenceOf · closesFence 와 같다(0 ~ 3칸 들여쓰기 · 백틱 울타리의 info 에 백틱이 있으면 울타리가 아님 ·
+    닫는 줄은 같은 글자로 여는 것 이상의 길이이고 뒤에 빈칸만). 기존 검사의 `strip_fences` 와는 따로다."""
+    out, fence = [], None
+    for line in text.split('\n'):
+        if fence:
+            content = line.lstrip(' ')
+            marker = content.rstrip()
+            if len(line) - len(content) <= 3 and len(marker) >= len(fence) and set(marker) == {fence[0]}:
+                fence = None
+            out.append((line, True))
+            continue
+        opening = STUDY_FENCE_OPENING.match(line)
+        if opening and not (opening.group(1)[0] == '`' and '`' in opening.group(2)):
+            fence = opening.group(1)
+            out.append((line, True))
+        else:
+            out.append((line, False))
+    return out
+
+def filled(line, head):
+    """줄이 head 로 시작하고 그 뒤에 공백(유니코드 공백 포함)이 아닌 글이 있는가."""
+    match = re.match(head + r'(.*)$', line)
+    return bool(match and match.group(1).strip())
+
+def study_question_names(question_text):
+    """`1-question.md` 의 `## 질문` 절 안의 ASCII `N. ` 줄 → `Q<N>` 들(backend `QuizSplitter` 와 같은 규칙 —
+    `#` · `##` 머리가 절을 끝낸다 · 울타리 안은 보지 않는다)."""
+    names, inside = [], False
+    for line, fenced in study_fence_lines(question_text):
+        if fenced:
+            continue
+        heading = re.match(r'^(#{1,6})(?:[ \t]|$)', line)
+        if heading:
+            if len(heading.group(1)) <= 2:
+                inside = len(heading.group(1)) == 2 and line[2:].strip() == '질문'
+            continue
+        number = re.match(r'^([0-9]{1,9})\. ', line)
+        if inside and number:
+            names.append(f'Q{int(number.group(1))}')
+    return names
+
+def summary_section_names(summary):
+    """정리 글의 울타리 밖 `## ` · `### ` 머리 → [(부모 `##` 제목 또는 None, 제목, 본문이 있는가)] (차례대로).
+    본문 = 그 머리 줄 다음부터 다음 `##` · `###` 앞까지의 비어 있지 않은 줄. 울타리 판정은 study_fence_lines."""
+    names, parent = [], None
+    for line, fenced in study_fence_lines(summary):
+        heading = None if fenced else re.match(r'^(#{2,3}) (.*)$', line)
+        if heading:
+            title = heading.group(2).strip()
+            if heading.group(1) == '##':
+                parent = title
+                names.append([None, title, False])
+            else:
+                names.append([parent, title, False])
+        elif names and line.strip():
+            names[-1][2] = True
+    return [tuple(name) for name in names]
+
+def study_section_key(name, names):
+    """`## 절` 의 `###` 제목 → (정리 글의 절, 까닭). 부모 없이 쓴 제목은 그 제목의 `##` 하나 또는 하나뿐인 `###`,
+    `<부모> > <제목>` 은 그 부모 아래 하나뿐인 `###`(또는 `##`)."""
+    parent, separator, title = name.partition(' > ')
+    if separator:
+        matches = [entry for entry in names if entry[:2] == (parent, title)]
+        if len(matches) > 1:
+            return None, '2-summary.md 에서 같은 부모 아래 같은 제목이 둘 이상 — 적을 수 없다'
+    else:
+        candidates = [entry for entry in names if entry[1] == name]
+        tops = [entry for entry in candidates if entry[0] is None]
+        matches = tops if len(tops) == 1 else candidates
+        if len(matches) > 1:
+            if len({entry[0] for entry in matches}) < len(matches):
+                return None, '2-summary.md 에서 같은 부모 아래 같은 제목이 둘 이상 — 적을 수 없다'
+            return None, f'2-summary.md 에 같은 제목이 둘 이상 — `<부모 ## 제목> > {name}` 으로 부모를 적는다'
+    if not matches:
+        return None, '2-summary.md 의 `##` · `###` 제목에 없음'
+    return matches[0], None
+
+def study_errors(text, summary, question_text):
+    """`4-study.md` 의 꼴(빈 절 · 빈 불릿 · 언어 태그 · 제목의 경로는 파일별 규칙이 본다).
+    오류 줄 = `4-study.md: <까닭>`. 울타리(study_fence_lines)는 두지 않는다 — 여는 줄마다 오류 한 줄, 그 안은 보지 않는다."""
+    errors = []
+    def error(reason):
+        errors.append(f'{STUDY}: {reason}')
+    def unknown_lines(where, lines, pattern):
+        for line in lines:   # 빈 불릿은 파일별 규칙이 낸다
+            if line.strip() and not re.match(r'^\s*-\s*$', line) and not re.match(pattern, line):
+                error(f'{where}: 꼴이 아닌 줄 `{line.strip()[:40]}`')
+
+    parts, current, last, title_seen = {}, None, -1, False   # parts = {`##` 이름: {'lines': 첫 `###` 앞 줄, 'items': [(`###` 제목, 줄)]}}
+    previous_fenced = False
+    for line, fenced in study_fence_lines(text):
+        if fenced:   # 학습 글에는 울타리를 두지 않는다 — 여는 줄에서 한 번 내고, 울타리 안은 보지 않는다
+            if not previous_fenced:
+                where = f'`## {current}`' if current else '첫 `##` 앞' if last < 0 else '모르는 절'
+                error(f'{where}: 코드 울타리를 두지 않는다 (`{line.strip()[:20]}`)')
+            previous_fenced = True
+            continue
+        previous_fenced = False
+        heading = re.match(r'^(#{2,3}) (.*)$', line)
+        if heading and heading.group(1) == '##':
+            current = heading.group(2).strip()
+            if current not in STUDY_PARTS:
+                error(f'모르는 절 `## {current}` — ' + ' · '.join(STUDY_PARTS) + ' 만 둔다')
+                current = None
+                continue
+            index = STUDY_PARTS.index(current)
+            if index == last:
+                error(f'`## {current}` 을 두 번 적음')
+            elif index < last:
+                error(f'`## {current}` 의 차례가 틀림 — ' + ' · '.join(STUDY_PARTS) + ' 차례로 한 번씩')
+            last = max(last, index)
+            parts.setdefault(current, {'lines': [], 'items': []})
+        elif last < 0:   # 첫 `##` 앞 — 제목(H1) 한 줄과 빈 줄만
+            if line.strip() and title_seen:
+                error(f'제목과 첫 `##` 사이에는 빈 줄만 둔다 (`{line.strip()[:40]}`)')
+            title_seen = title_seen or bool(line.strip())
+        elif current is None:   # 모르는 절의 몸
+            continue
+        elif heading and current not in STUDY_PARTS_WITHOUT_ITEMS:
+            parts[current]['items'].append((heading.group(2).strip(), []))
+        elif parts[current]['items']:
+            parts[current]['items'][-1][1].append(line)
+        else:
+            parts[current]['lines'].append(line)
+    for name in STUDY_PARTS:
+        if name not in parts and name not in STUDY_OPTIONAL_PARTS:
+            error(f'`## {name}` 절이 없음')
+    empty = {'lines': [], 'items': []}
+    for name in STUDY_PARTS:   # `###` 를 두는 절 — 첫 `###` 앞에는 글을 두지 않는다
+        if name not in STUDY_PARTS_WITHOUT_ITEMS:
+            unknown_lines(f'`## {name}`', parts.get(name, empty)['lines'], r'(?!)')
+
+    belong = {}   # 질문 → 속한 곳들
+    def take(place, value):
+        taken = []
+        for label in value.strip().split(', '):
+            if not STUDY_LABEL.fullmatch(label):
+                error(f'{place}: 퀴즈 칸 `{label}` 의 이름이 `Q<수>` · `N<수>` 꼴이 아님')
+            elif label in taken:
+                error(f'{place}: 퀴즈 줄에 `{label}` 을 두 번 적음')
+            else:
+                taken.append(label)
+                belong.setdefault(label, []).append(place)
+    def quiz_lines(lines):
+        return [quiz.group(1) for line in lines for quiz in [re.match(r'^- 퀴즈: (.*)$', line)] if quiz]
+
+    # 절 제목과 읽기 전 질문
+    names = summary_section_names(summary)
+    seen = set()
+    if '절' in parts and not parts['절']['items']:
+        error('`## 절` 에 적은 `###` 가 하나도 없음')
+    for name, lines in parts.get('절', empty)['items']:
+        place = f'절 `{name}`'
+        key, reason = study_section_key(name, names)
+        if reason:
+            error(f'{place}: {reason}')
+        elif not key[2]:
+            error(f'{place}: 2-summary.md 에서 제목만 있고 본문이 없는 절 — 적을 수 없다')
+        if key in seen:
+            error(f'{place}: 같은 절을 두 번 적음')
+        elif key:
+            seen.add(key)
+        pre_questions = [line for line in lines if line.startswith('- 읽기 전 질문:')]
+        if any(not filled(line, '- 읽기 전 질문: ') for line in pre_questions):
+            error(f'{place}: 읽기 전 질문의 글이 비어 있음 (`- 읽기 전 질문: <글>`)')
+        if len(pre_questions) != 1:
+            error(f'{place}: 읽기 전 질문이 {len(pre_questions)}개 (절마다 하나)')
+        quizzes = quiz_lines(lines)
+        if len(quizzes) > 1:
+            error(f'{place}: 퀴즈 줄이 {len(quizzes)}개 (하나까지)')
+        for value in quizzes:
+            take(place, value)
+        unknown_lines(place, lines, r'^- (읽기 전 질문:|퀴즈: )')
+
+    # 통합
+    lines = parts.get('통합', empty)['lines']
+    if '통합' in parts:
+        links = [line for line in lines if line.startswith('- 연결 쓰기:')]
+        if any(not filled(line, '- 연결 쓰기: ') for line in links):
+            error('`## 통합` 의 연결 쓰기의 글이 비어 있음 (`- 연결 쓰기: <글>`)')
+        if not STUDY_LINKS[0] <= len(links) <= STUDY_LINKS[1]:
+            error(f'`## 통합` 의 연결 쓰기가 {len(links)}줄 (한 줄 또는 두 줄)')
+        quizzes = quiz_lines(lines)
+        if not quizzes:
+            error('`## 통합` 에 퀴즈가 없음 (질문 하나 이상)')
+        elif len(quizzes) > 1:
+            error(f'`## 통합` 의 퀴즈 줄이 {len(quizzes)}개 (하나)')
+        for value in quizzes:
+            take('통합', value)
+        unknown_lines('`## 통합`', lines, r'^- (연결 쓰기:|퀴즈: )')
+
+    # 새 질문의 목록 · 질문마다의 재료
+    defined = set()
+    listed = [line for line in parts.get('새 질문', empty)['lines'] if line.strip() and not re.match(r'^\s*-\s*$', line)]
+    if '새 질문' in parts and not listed:
+        error('`## 새 질문` 에 목록이 없음 — 새 질문이 없으면 이 절을 쓰지 않는다')
+    for line in listed:
+        label = re.match(r'^- (N[1-9][0-9]*)\. \(([^()]*)\) (.*)$', line)
+        if not label or not label.group(2).strip() or not label.group(3).strip():
+            error(f'`## 새 질문`: 꼴이 아닌 줄 `{line.strip()[:40]}` — `- N<수>. (<유형>) <질문 한 줄>` 만 둔다')
+        elif label.group(1) in defined:
+            error(f'`## 새 질문` 에 `{label.group(1)}` 을 두 번 적음')
+        else:
+            defined.add(label.group(1))
+    materials = {}
+    for name, head, _, _, _ in STUDY_MATERIALS:
+        entries = materials[name] = {}
+        for label, lines in parts.get(name, empty)['items']:
+            if not STUDY_LABEL.fullmatch(label):
+                error(f'`## {name}` 의 `### {label[:40]}` 이 질문의 이름(`Q<수>` · `N<수>`)이 아님')
+            elif label in entries:
+                error(f'`## {name}` 에 `### {label}` 을 두 번 적음')
+            else:
+                entries[label] = [line for line in lines if filled(line, head)]
+                for line in lines:
+                    if line.strip() and not re.match(r'^\s*-\s*$', line) and not filled(line, head):
+                        error(f'`{label}` 의 {name}: 꼴이 아닌 줄 `{line.strip()[:40]}`')
+    for label, lines in materials['바꾼 질문'].items():
+        for line in lines:
+            question, separator, answer = line.partition(STUDY_ANSWER)
+            near_separators = len(re.findall(r'[—–\-(]\s*답\s*:', line))
+            if separator and not answer.strip():
+                error(f'`{label}` 의 바꾼 질문: ` — 답:` 뒤가 비어 있음')
+            elif near_separators > line.count(STUDY_ANSWER) or line.count(STUDY_ANSWER) > 1:
+                error(f'`{label}` 의 바꾼 질문: 답의 구분자는 정확히 ` — 답: <한 줄>` 하나 (`{line.strip()[:40]}`)')
+
+    # 질문의 실재 · 속함 · 재료의 수
+    questions = study_question_names(question_text)
+    order = lambda label: (label[0] == 'N', int(label[1:]))
+    for label in sorted(belong, key=order):
+        if label.startswith('N') and label not in defined:
+            error(f'`{label}` 의 정의가 `## 새 질문` 에 없음')
+        elif label.startswith('Q') and label not in questions:
+            error(f'`{label}` 은 1-question.md 의 `## 질문` 절에 없는 번호')
+        if len(belong[label]) > 1:
+            error(f'`{label}` 이 여러 곳에 속함 (' + ' · '.join(belong[label]) + ')')
+        for name, _, low, high, unit in STUDY_MATERIALS:
+            count = len(materials[name].get(label, []))
+            if not low <= count <= high:
+                error(f'`{label}` 의 {name} {count}{unit} ({low}{unit}' + (f' ~ {high}{unit}' if high != low else '') + ')')
+        hint_numbers = [line.split('.')[0] for line in materials['힌트'].get(label, [])]
+        if len(hint_numbers) == 3 and hint_numbers != ['1', '2', '3']:
+            error(f'`{label}` 의 힌트 번호가 {hint_numbers} (`1.` ~ `3.` 차례로)')
+    stray = set(questions) | defined | {label for entries in materials.values() for label in entries}
+    for label in sorted(stray - set(belong), key=order):
+        error(f'`{label}` 이 어느 절에도 통합에도 속하지 않음')
+    return errors
+
 def check(folder):
     """(errors, warnings)를 돌려준다."""
     folder = folder.rstrip('/')
@@ -459,7 +734,9 @@ def check(folder):
         legacy = bool(re.search(r'^\| 형식 \| (과제 이식|원고 이관) \|', mt, flags=re.M))
         errs += metadata_errors(mt)
     rel = os.path.relpath(os.path.abspath(folder), os.path.join(ROOT, 'cs')).replace(os.sep, '/')
-    for f, t in files.items():
+    study_path = os.path.join(folder, STUDY)
+    study = open(study_path, encoding='utf-8').read() if os.path.exists(study_path) else None
+    for f, t in list(files.items()) + ([(STUDY, study)] if study is not None else []):
         L = t.split('\n')
         s = 0
         h = next((i for i in range(s, len(L)) if L[i].strip()), None)   # 첫 비어 있지 않은 줄 = H1이어야 한다
@@ -491,6 +768,8 @@ def check(folder):
         errs.append(f'Q/A 번호 불일치 q={q} a={a}')
     elif not (6 <= len(q) and (len(q) <= 10 or legacy)):   # 2026-10-08: metadata `형식 | 과제 이식`·`원고 이관`(질문 무손실 이관)은 상한만 면제
         errs.append(f'질문 수 {len(q)} (6~10)')
+    if study is not None:
+        errs += study_errors(study, files['2-summary.md'], files['1-question.md'])
     if not legacy:
         warns = warnings(files) + warns
     return errs, warns
