@@ -323,15 +323,23 @@ class AcceptanceTests(StudyTestCase):
         links = DEFAULT_LINKS + ('- 연결 쓰기: 요구 페이징과 큰 페이지가 메모리 사용량에서 부딪히는 곳을 써 보라.',)
         self.assert_accepted(study_text(integration_links=links))
 
-    def test_코드_울타리_안의_머리_꼴_줄은_머리로_세지_않는다(self):
-        self.assert_accepted(study_text())
-        text = study_text() + '\n```text\n## 모르는 머리\n### 없는 제목\n### Q99\n- 퀴즈: Q99\n```\n'
-        self.write_study(text)
-        errors, _ = self.check()
-        for word in ('모르는 머리', '없는 제목', 'Q99'):
-            self.assertFalse([line for line in errors if word in line],
-                             f'울타리 안의 `{word}` 를 머리 · 질문으로 읽음:\n' + '\n'.join(errors))
-        self.assertEqual(errors, [], '울타리(언어 태그 있음)가 든 바른 글이 걸림:\n' + '\n'.join(errors))
+    def test_학습_글_안의_코드_울타리는_어느_자리에_있든_틀림(self):
+        """고침 2 의 덧붙임 — `4-study.md` 에는 울타리를 쓰지 않는다(울타리 안의 글은 화면에 나갈 자리가 없다).
+        울타리 안의 머리 꼴 줄은 모르는 머리 · 절 · 질문으로 새어 나오지 않는다(울타리 오류 한 줄이면 된다)."""
+        inner = '## 모르는 머리\n### 없는 제목\n### Q99\n- 퀴즈: Q99\n'
+        fences = {'백틱 · 언어 태그': ('```text\n', '```\n'), '백틱 · 태그 없음': ('```\n', '```\n'),
+                  '물결 · 언어 태그': ('~~~text\n', '~~~\n')}
+        places = {
+            '통합 끝': lambda fence: study_text() + fence,
+            '힌트 블록 안': lambda fence: replaced_once(study_text(), '3. Q4 의 방향 3.\n', '3. Q4 의 방향 3.\n' + fence),
+            '절의 ### 안': lambda fence: replaced_once(study_text(), '- 퀴즈: Q1\n', '- 퀴즈: Q1\n' + fence),
+        }
+        for (fence_name, (opening, closing)), (place_name, place) in itertools.product(fences.items(), places.items()):
+            with self.subTest(fence=fence_name, place=place_name):
+                errors = self.assert_rejected(place(opening + inner + closing), '울타리')
+                for word in ('모르는 머리', '없는 제목', 'Q99'):
+                    self.assertFalse([line for line in errors if word in line],
+                                     f'울타리 안의 `{word}` 를 머리 · 질문으로 읽음:\n' + '\n'.join(errors))
 
 
 # ---------------------------------------------------------------- 절 제목
@@ -565,8 +573,8 @@ class ShapeTests(StudyTestCase):
         elements['Q8'] = elements['Q8'] + ['']
         self.assert_rejected(study_text(elements=elements), '빈 불릿')
 
-    def test_언어_태그_없는_코드_울타리는_틀림(self):
-        self.assert_rejected(study_text() + '\n```\n도식\n```\n', '언어 태그')
+    def test_언어_태그_없는_코드_울타리도_울타리라서_틀림(self):
+        self.assert_rejected(study_text() + '\n```\n도식\n```\n', '울타리')
 
 
 # ---------------------------------------------------------------- 고침 2 — H1 · 이름 · 새 질문 · 절 · 답 · 공백
