@@ -15,7 +15,7 @@ error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불�
   (module-info.java · junit-platform.properties · 조각 META-INF · 위 무늬의 .java·.kt — 러너 jvm_rejection_test.go와 같은 경계).
   실습 폴더의 오류 줄 = `<주제 폴더 기준 경로>: <까닭>`, 틀린 곳은 전부 낸다. 실습 폴더 안의 md는 글 규칙의 대상이 아니다.
   학습 콘텐츠 `4-study.md`(선택 — 있을 때만): 파일별 규칙(제목 끝 조각이 정확히 `학습` · 빈 절 · 빈 불릿 · 링크 · 언어 태그) ·
-  제목과 첫 `##` 사이에는 빈 줄만 · 울타리 판정은 backend `DocumentSections` 와 같게(이 검사만) · 질문 번호는 `## 질문` 절의 ASCII `N. ` ·
+  제목과 첫 `##` 사이에는 빈 줄만 · 코드 울타리를 두지 않는다(판정은 backend `DocumentSections` 와 같게 — 이 검사만) · 질문 번호는 `## 질문` 절의 ASCII `N. ` ·
   바꾼 질문의 답 구분자 ` — 답: ` · 비어 있음은 유니코드 공백으로 판정 ·
   `##` 는 절 · 새 질문(선택 · `- N<수>. …` 목록) · 힌트 · 정답의 요소 · 바꾼 질문 · 통합만 이 차례로 · 꼴이 아닌 줄 없음 ·
   절 제목이 정리 글의 본문 있는 `##`·`###` 제목(한 번씩) · 절마다 읽기 전 질문 하나 · 질문 이름 `Q<번호>`·`N<수>`의 실재와
@@ -533,7 +533,7 @@ def study_section_key(name, names):
 
 def study_errors(text, summary, question_text):
     """`4-study.md` 의 꼴(빈 절 · 빈 불릿 · 언어 태그 · 제목의 경로는 파일별 규칙이 본다).
-    오류 줄 = `4-study.md: <까닭>`. 울타리 줄과 그 안은 머리로도 꼴로도 보지 않는다(study_fence_lines)."""
+    오류 줄 = `4-study.md: <까닭>`. 울타리(study_fence_lines)는 두지 않는다 — 여는 줄마다 오류 한 줄, 그 안은 보지 않는다."""
     errors = []
     def error(reason):
         errors.append(f'{STUDY}: {reason}')
@@ -543,8 +543,16 @@ def study_errors(text, summary, question_text):
                 error(f'{where}: 꼴이 아닌 줄 `{line.strip()[:40]}`')
 
     parts, current, last, title_seen = {}, None, -1, False   # parts = {`##` 이름: {'lines': 첫 `###` 앞 줄, 'items': [(`###` 제목, 줄)]}}
+    previous_fenced = False
     for line, fenced in study_fence_lines(text):
-        heading = None if fenced else re.match(r'^(#{2,3}) (.*)$', line)
+        if fenced:   # 학습 글에는 울타리를 두지 않는다 — 여는 줄에서 한 번 내고, 울타리 안은 보지 않는다
+            if not previous_fenced:
+                where = f'`## {current}`' if current else '첫 `##` 앞' if last < 0 else '모르는 절'
+                error(f'{where}: 코드 울타리를 두지 않는다 (`{line.strip()[:20]}`)')
+            previous_fenced = True
+            continue
+        previous_fenced = False
+        heading = re.match(r'^(#{2,3}) (.*)$', line)
         if heading and heading.group(1) == '##':
             current = heading.group(2).strip()
             if current not in STUDY_PARTS:
@@ -562,7 +570,7 @@ def study_errors(text, summary, question_text):
             if line.strip() and title_seen:
                 error(f'제목과 첫 `##` 사이에는 빈 줄만 둔다 (`{line.strip()[:40]}`)')
             title_seen = title_seen or bool(line.strip())
-        elif current is None or fenced:   # 모르는 절의 몸 · 울타리
+        elif current is None:   # 모르는 절의 몸
             continue
         elif heading and current not in STUDY_PARTS_WITHOUT_ITEMS:
             parts[current]['items'].append((heading.group(2).strip(), []))
