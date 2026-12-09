@@ -1,4 +1,7 @@
-# Rust — 그 뒤 (2026-09 기준)
+# Rust — 그 뒤 (2026-12 기준)
+
+> 기준일은 **2026-12-10**이다. 처음 판은 **2026-09-20**까지를 담았다.\
+> 이어 쓴 자리는 소제목·표의 열·문단 머리에 「**2026-09-20 뒤**」라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장만 고쳤다.
 
 ---
 
@@ -14,7 +17,7 @@
 | 생태계 | 2026년 3월 OpenAI의 Astral 인수, 2025년 11월 Android 보안 블로그, 2025 Stack Overflow 설문 | `05-생태계-도구.md` 170·185·194행 (Android 170·200행과 215행 링크, Stack Overflow 185행, Astral 194행) |
 
 그러니까 원문은 **생태계 쪽 곁가지는 2026년 초까지 닿아 있지만, 언어 본체의 서술은 1.85에서 멈춰 있다.**
-이 문서가 메우는 간격은 주로 **Rust 1.86(2025-04-03) ~ 1.98.1(2026-09-03)** 구간이다.
+이 문서가 메우는 간격은 주로 **Rust 1.86(2025-04-03) \~ 1.98.1(2026-09-03)** 구간이고, 2026-09-20 뒤로 **1.99.0(2026-10-01) \~ 1.100.1(2026-11-27)** 구간을 이었다.
 
 ### 먼저 갈라 놓을 두 가지 — 에디션과 릴리스
 
@@ -25,11 +28,14 @@
 | 주기 | 6주 | 약 3년 |
 | 정하는 것 | 언제 쓸 수 있게 되는가 | 이 크레이트의 소스를 어느 규칙으로 읽는가 |
 | 고르는 곳 | 설치한 툴체인 | `Cargo.toml`의 `edition` |
-| 이 문서의 범위 | 1.86 ~ 1.98.1 | 2024 (변동 없음) |
+| 이 문서의 범위 | 1.86 \~ 1.100.1 | 2024 (변동 없음) |
 
 **둘이 만나는 자리가 있다.** 어떤 기능은 *릴리스*에서 안정화되면서 *특정 에디션에서만* 켜진다 — 아래 `let` 체인이 그 예다.
 
-**2026-09-20 현재 최신 에디션은 여전히 Rust 2024다.** 그 다음 에디션에 대한 공식 발표는 확인하지 못했다.
+**2026-09-20 현재 최신 에디션은 여전히 Rust 2024였다.** 그 다음 에디션에 대한 공식 발표는 확인하지 못했다.\
+2026-09-20 뒤 — **2026-12-10에도 마찬가지다.** 에디션 가이드의 목차에는 여전히 Rust 2024까지만 있고, 그 사이 Rust 블로그·Inside Rust 블로그에도 다음 에디션을 발표한 글은 없었다(어디를 열어 봤는지는 「확인하지 못해 뺀 것」).\
+다만 에디션과 릴리스가 만나는 자리가 둘 더 생겼다(아래 6절).\
+1.99.0은 Cargo의 워크스페이스 의존성 `default-features` 덮어쓰기를 **2024 에디션 패키지에만** 열었고, 1.100.0은 **이전 에디션들(2015·2018·2021)의 동작 하나를 2024 에디션 쪽으로 맞췄다** — never 타입 폴백이다.
 
 ---
 
@@ -51,7 +57,7 @@
 
 (그 사이 패치 릴리스 1.91.1·1.93.1·1.94.1·1.96.1·1.97.1이 있었다. 출처: [rust-lang/rust — RELEASES.md](https://github.com/rust-lang/rust/blob/master/RELEASES.md), 1차)
 
-**2026-09-20 기준 최신 stable은 1.98.1이다.**\
+**2026-09-20 기준 최신 stable은 1.98.1이었다.** (2026-12-10 기준은 1.100.1 — 6절)\
 1.98.1은 기능 릴리스가 아니라 **버그 수정 한 건짜리 패치**다 — RELEASES.md의 항목은 "rustc: fix miscompilation in generating vtables" 한 줄뿐이다.\
 무엇이 잘못됐었나 — 공지의 표현으로 "In Rust 1.98.0, in some circumstances, rustc would incorrectly generate a trait object vtable with a null pointer where a function pointer should be"이고, 그 결과는 **정의되지 않은 동작**(UB)이다("This leads to undefined behavior in the emitted code"). (출처: [Rust 1.98.1](https://blog.rust-lang.org/2026/09/03/Rust-1.98.1/), 2026-09-03, 1차)
 
@@ -122,6 +128,7 @@ if let Some(x) = opt && x > 3 {
 3. **성능 작업이 남았다** — 상위 1만 크레이트 기준으로 큰 회귀는 드물었지만, 최악의 경우 2~3배 느려지는 사례가 있다고 적는다. 안정화 전에 최적화하겠다는 계획이다.
 
 안정화 목표는 **2026년 말**로 적혀 있다 — 즉 **예정**이다. (출처: 같은 글, 1차)\
+2026-09-20 뒤 — 2026-12-10 현재도 stable에 오지 않았다(「아직 안 끝난 것」).\
 같은 방향이 프로젝트 목표 쪽에도 있다 — 2026년 목표 목록에 "**Stabilize and model Polonius Alpha**"가 **Large**로 올라 있다. (출처: [Rust Project Goals 2026 — Goals](https://goals.rust-lang.org/2026/goals.html), 1차)
 
 ---
@@ -141,6 +148,8 @@ if let Some(x) = opt && x > 3 {
 
 (출처: [Enabling the next-generation trait solver on nightly](https://blog.rust-lang.org/2026/08/21/enabling-next-solver-on-nightly/), 2026-08-21, lcnr / The Rustc Trait System Refactor Initiative, 1차)
 
+2026-09-20 뒤 — 이 「예정」은 안정화 **결정**까지 왔다. stable 도착은 1.102 예정이다(7절).
+
 > **unsoundness(불건전성)** — 타입 검사를 통과했는데도 안전하지 않은 코드가 만들어질 수 있는 구멍.\
 > 예: 컴파일러가 "이 코드는 안전하다"고 보증했는데 실제로는 메모리 규칙을 깰 수 있는 경우.
 
@@ -154,7 +163,8 @@ if let Some(x) = opt && x > 3 {
 그리고 Rust 프로젝트의 2026년 목표 목록에는 "**Native async fn dynamic dispatch in traits**"가 아직 *목표*로 올라 있고, 분류는 **Medium**이다.\
 2026년 목표 페이지는 목표를 **Large / Medium / Small** 셋으로만 나눈다 — Large는 팀 전체의 관여가 필요한 것, Medium은 팀 챔피언 한 사람의 지원이 필요한 것, Small은 팀의 평상시 절차로 감당되는 것이다. (출처: [Rust Project Goals 2026 — Goals](https://goals.rust-lang.org/2026/goals.html), 1차)
 
-즉 **"트레이트의 `async fn`을 `dyn`으로 쓰는 것"은 2026-09 현재도 stable에 없다.** 원문이 적은 대로 동적 디스패치가 필요하면 여전히 박싱(`async-trait`)이 필요하다.
+즉 **"트레이트의 `async fn`을 `dyn`으로 쓰는 것"은 2026-09 현재도 stable에 없다.** 원문이 적은 대로 동적 디스패치가 필요하면 여전히 박싱(`async-trait`)이 필요하다.\
+2026-09-20 뒤 — 2026-12-10에도 stable에 없다(「아직 안 끝난 것」).
 
 같은 목록에 async 관련 목표가 둘 더 있다 — "Async Future Memory Optimisation", "Async statemachine optimisation". 둘 다 *목표*이지 완료가 아니다. (출처: 같은 곳, 1차)
 
@@ -192,39 +202,253 @@ Rust 언어 유지보수자와 인기 크레이트 소유자를 노려, **화상
 
 #### 그 밖에
 
-- **Maintainers in Residence** — 2026년 8월 26일, Rust 프로젝트가 첫 "Maintainers in Residence"를 발표했다. (출처: [Rust Blog 피드](https://blog.rust-lang.org/feed.xml), 1차. 제목·날짜만 확인했고 본문은 열지 않았다.)
+- **Maintainers in Residence** — 2026년 8월 26일, Rust 프로젝트가 첫 "Maintainers in Residence"를 발표했다. (출처: [Rust Blog 피드](https://blog.rust-lang.org/feed.xml), 1차. 2026-09-20 판은 제목·날짜만 확인했고 본문은 열지 않았다 — 무엇인지는 10절에 이었다.)
 - **Cargo** — 1.94.0에서 설정 `include` 키와 레지스트리 인덱스의 `pubtime` 필드가 안정화됐고, Cargo가 매니페스트·설정 파일을 **TOML v1.1**로 파싱하게 됐다.\
   1.97.0에서는 `build.warnings`와 `resolver.lockfile-path` 설정이 안정화됐다. (출처: [RELEASES.md](https://github.com/rust-lang/rust/blob/master/RELEASES.md)의 해당 Cargo 절, 1차)
 
 ---
 
+### 2026-09-20 뒤 — 2026-12-10 까지
+
+여기부터가 2026-12-10 판에서 이은 부분이다.\
+줄기는 넷이다 — 1.99·1.100 두 기능 릴리스(never 타입이 10년 만에 stable이 됐다), 차세대 트레이트 해결기의 안정화 결정, 병렬 프런트엔드의 나이틀리 기본값, 그리고 도구 쪽 보안 대응 둘.
+
+### 6. 2026-09-20 뒤 — 릴리스 1.99.0부터 1.100.1까지
+
+6주 주기는 그대로였다. 2026-09-20 뒤의 릴리스는 기능 릴리스 둘과 패치 릴리스 둘이다.
+
+| 버전 | 날짜 | 종류 |
+|------|------|------|
+| 1.99.0 | 2026-10-01 | 기능 릴리스 |
+| 1.99.1 | 2026-10-15 | 패치 — 회귀 세 건 |
+| 1.100.0 | 2026-11-12 | 기능 릴리스 |
+| **1.100.1** | **2026-11-27** | 패치 — 회귀 한 건. 2026-12-10 기준 최신 stable |
+
+(출처: [rust-lang/rust — RELEASES.md](https://github.com/rust-lang/rust/blob/master/RELEASES.md)의 각 Version 머리, 1차. 2026-12-10에 연 RELEASES.md의 맨 위 항목은 1.100.1이다 — 1.101.0은 아직 없다.)
+
+두 패치 릴리스가 고친 것은 모두 **회귀**다 — 1.99.1 공지는 "regressions from prior releases"라 적는다.
+
+- **1.99.1** — 일부 타깃에서 `wcslen` 심볼이 없어 링크가 깨지던 것(특히 UEFI 타깃), x86_64에서 FFI로 `bool`을 돌려줄 때 반환 레지스터의 위쪽 비트가 정해지지 않던 **잘못된 컴파일**, macOS에서 `rust-lld`가 `libLLVM`을 못 찾던 것. (출처: [Announcing Rust 1.99.1](https://blog.rust-lang.org/2026/10/15/Rust-1.99.1/), 2026-10-15, 1차)
+- **1.100.1** — 1.100.0에서 일부 타입이 `Iterator`를 구현하고 있는데도 구현하지 않은 것으로 추론되던 회귀. 공지는 그 원인을 stable 코드에서는 쓸 수도 없는 unstable `const` 버전 `Iterator`의 변경으로 적고, 그 변경을 되돌렸다. (출처: [Announcing Rust 1.100.1](https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/), 2026-11-27, 1차)
+
+#### 1.99.0 (2026-10-01)
+
+- **C 가변 인자 함수를 Rust로 정의할 수 있게 됐다.** `"C"`·`"C-unwind"` ABI에서 `...` 인자를 받는 함수를 Rust 안에서 쓸 수 있고, `...`의 타입은 `VaList`다. 그 전에는 바깥에서 정의된 가변 인자 함수(예: `libc::printf`)를 *부르는* 것만 됐다. 공지가 정의를 안정화했다고 적는 ABI는 `"C"`·`"C-unwind"`이고, 그 밖의 ABI는 naked 가변 인자 함수를 정의하는 것이 안정화됐다 — 이쪽은 인라인 어셈블리로 써야 한다.
+- **raw 포인터에서 크기·정렬을 얻는 함수** `Layout::for_value_raw`·`mem::size_of_val_raw`·`mem::align_of_val_raw`가 안정화됐다.
+- **`Box::leak` 문서의 권고가 바뀌었다** — 언어 의미의 변화는 없지만, leak한 메모리를 나중에 다시 해제하는 패턴을 쓰지 말고 `Box::into_non_null`·`Box::into_raw`를 쓰라고 적는다. 공지는 그 이유로 현재와 미래의 컴파일러 최적화와의 문제, 그리고 곧 올 사용자 정의 할당자 안정화를 든다.
+
+(출처: [Announcing Rust 1.99.0](https://blog.rust-lang.org/2026/10/01/Rust-1.99.0/), 2026-10-01, 1차)
+
+RELEASES.md 쪽에서 더 볼 것은 이렇다. 내부 변경 절에 **LLVM 23으로 갱신**, 플랫폼 절에 `riscv64-unknown-linux-musl`의 Tier 2(host tools 포함) 승격, Cargo 절에 새 내장 프로필 `debug`가 있다 — Cargo는 이것을 `dev` 프로필을 디버깅 용도에서 떼어 내기 위한 준비라고 적고, 지금은 `dev`와 차이가 없다고 적는다. 호환성 절에는 Cargo가 CI 환경(`CI` 환경 변수로 판별)에서 증분 컴파일을 기본으로 끈다는 항목이 있다. (출처: [RELEASES.md — Version 1.99.0](https://github.com/rust-lang/rust/blob/master/RELEASES.md), 1차)
+
+**1.99.0에도 에디션과 릴리스가 만나는 자리가 있다 — `let` 체인과 같은 방향이다.**\
+RELEASES.md 1.99.0의 Cargo 절은 "Workspace members on edition 2024 or later can now override an inherited workspace dependency's `default-features` field."라 적고, 이전 에디션에서는 `default-features = false`가 경고와 함께 무시된다고 적는다(RFC 3945).\
+에디션 가이드도 이것을 Rust 2024 장의 Cargo 절에 「Cargo: Override inherited default-features」로 올렸고, "Starting with Rust 1.99, `default-features` on an inherited dependency in a 2024 Edition package overrides the value from `[workspace.dependencies]`."라 적는다.\
+같은 쪽은 2024 에디션의 원래 동작이 Rust 1.85\~1.98에서는 이 조합을 거절했다고 적는다 — 즉 1.99.0이 2024 에디션 패키지에서만 동작을 바꿨다. (출처: [RELEASES.md — Version 1.99.0](https://github.com/rust-lang/rust/blob/master/RELEASES.md), [Edition Guide — Cargo: Override inherited default-features](https://doc.rust-lang.org/edition-guide/rust-2024/cargo-inherited-default-features.html), 1차)
+
+```toml
+# 에디션 가이드의 예 — edition = "2024" 패키지
+[dependencies]
+regex = { workspace = true, default-features = false }
+```
+
+#### 1.100.0 (2026-11-12) — never 타입
+
+공지의 첫 문장이 이 릴리스를 요약한다 — "After 10 years and 5 failed stabilization attempts, the never type is finally stable!" (출처: [Announcing Rust 1.100.0](https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/), 2026-11-12, 1차)
+
+`!`는 전에도 함수 반환 타입(`-> !`)에는 쓸 수 있었다. 1.100.0부터는 **어디에나 타입 이름으로 쓸 수 있다** — 공지의 예는 `Result<T, !>`다. 그리고 `Infallible`이 `!`의 **별칭**이 됐다.
+
+**대가는 호환성 변경 하나다.** `Infallible`을 바꾸려고, 2024보다 앞선 에디션들("in editions before 2024 (i.e. 2015, 2018, and 2021)")에서도 never 타입 폴백을 `()`에서 `!`로 바꿨다. 2024 에디션은 이미 그렇게 돼 있었다.\
+**에디션과 릴리스가 만나는 자리가 1.99.0의 Cargo 항목에 이어 또 생긴 셈인데, 이번에는 방향이 `let` 체인과 반대다** — `let` 체인과 1.99.0의 `default-features` 덮어쓰기는 릴리스가 새 동작을 2024 에디션에만 열었고, never 타입 폴백은 릴리스가 2024 에디션의 동작을 **모든 에디션으로** 넓혔다. RELEASES.md의 호환성 절도 "The never type fallback was changed to `!` on all editions"라고 적는다. 공지는 대부분은 눈에 띄지 않겠지만 드문 경우 코드에 영향이 있을 수 있고, 의존성이 이 때문에 깨지면 그 의존성을 올려 보라고 적는다.
+
+```rust
+// Rust 1.100+ — 공지의 예
+fn infallible_unwrap<T>(res: Result<T, !>) -> T {
+    // ^^ writing `Result<_, !>` was not allowed before
+    let Ok(v) = res;
+    v
+}
+```
+
+> **never 타입(`!`)** — 값이 하나도 없는 타입. "여기서 계산이 끝나지 않는다(돌아오지 않는다)"를 타입으로 나타낸다.\
+> 예: `return`·`break`·`std::process::exit` 같은 식의 타입이 `!`이고, `!`는 어떤 타입으로든 바뀔 수 있어서 `match`의 한 갈래에 `None => return`을 쓸 수 있다.
+
+> **never 타입 폴백(fallback)** — 타입 추론이 어떤 식의 타입을 정하지 못했을 때, 그 자리가 diverging 식에서 온 것이면 컴파일러가 대신 채워 넣는 기본 타입.\
+> 예: 2024 에디션 전에는 `()`로 채웠고, 1.100.0부터는 모든 에디션에서 `!`로 채운다.
+
+같은 릴리스의 나머지 표제는 이렇다.
+
+| 무엇 | 한 줄 |
+|------|-------|
+| **`Allocator` API** | 사용자 정의 할당자의 핵심(`Allocator` 트레이트)이 안정화됐다. 지금 함께 쓸 수 있는 표준 타입은 `Vec`과 `Box`다 |
+| **`DropGuard`** | 변수와 클로저를 받아, 가드가 drop될 때 클로저를 실행한다. `dismiss`로 실행 없이 변수를 돌려받는다 |
+| **`std::mem::conjure_zst`** | 크기가 0인 타입의 값을 만드는 전용 함수. 그런 타입이 안전 보증에 쓰이는 경우가 있어 `unsafe`다 |
+| **Cargo 린트 체계** | `[lints.cargo]` 표로 조정한다. 표제로 소개된 린트는 쓰지 않는 의존성을 알리는 `cargo::unused_dependencies`(기본 `warn`). 공지는 다른 린트도 함께 들어왔다고 적는다 |
+| **build-dir 배치 변경** | 빌드 설정 해시를 모든 산출물에 일관되게 붙이도록 중간 산출물 디렉터리 구조를 바꿨다 |
+| **min-publish-age** | 아래 따로 |
+
+(출처: [Announcing Rust 1.100.0](https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/), 1차)
+
+- `Allocator` 쪽은 공지가 "This is the foundation of the Allocators 1.0 project goal."이라 적고, 더 많은 컬렉션·포인터 타입으로 넓히는 일은 남았다고 적는다.
+- build-dir 배치는 공지가 내부 변경이라고 하면서도, 빠진 기능을 우회하던 빌드 절차·테스트가 깨질 수 있다고 적는다. RELEASES.md의 Cargo 절은 이 배치가 안정된 인터페이스가 아니므로 산출물 위치는 Cargo의 JSON 메시지로 찾으라고 적는다.
+- 그 밖에 RELEASES.md에는 `extern "custom"` 안정화, `box` 패턴이 문법에서 빠짐, 표준 라이브러리의 **Unicode 18.0.0** 반영, `wasm32-wasip3`의 Tier 2 승격이 있다. (출처: [RELEASES.md — Version 1.100.0](https://github.com/rust-lang/rust/blob/master/RELEASES.md), 1차)
+
+#### 1.100.0 — Cargo의 min-publish-age (dependency cooldown)
+
+5절의 `arrayref` 사건과 **같은 종류의 위험**을 겨냥한 기능이 Cargo에 들어왔다.\
+공지는 이 기능을 이렇게 설명한다 — 악성 버전은 발행 뒤 몇 시간이나 며칠 안에 자동 스캐너나 커뮤니티에 잡히는 일이 많으니, 그 기간이 지날 때까지 새로 발행된 버전을 고르지 않고 기다린다. 공지가 `arrayref`를 직접 들어 이 기능의 이유로 말하지는 않는다 — 여기서는 둘을 나란히 놓기만 한다.
+
+```toml
+# .cargo/config.toml — 공지의 예
+[registry]
+global-min-publish-age = "3 days"
+```
+
+- 버전을 고를 때 그보다 최근에 발행된 버전은 건너뛰고, 무엇을 보류했는지 알려 준다. 당장 필요하면 한 번의 업데이트에 한해 검사를 끌 수 있다.
+- **레지스트리가 발행 시각을 적어 둬야 동작한다** — 인덱스에 `pubtime` 필드가 없는 버전은 보류되지 않는다. 그 `pubtime` 필드는 위 「그 밖에」의 1.94.0에서 안정화된 것이다.
+- `cargo install`은 이 설정을 무시한다.
+- 공지가 한계를 직접 적는다 — "Cooldowns reduce the risk from some supply chain attacks but are not a complete defense on their own."
+
+(출처: [Announcing Rust 1.100.0](https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/), 1차. RELEASES.md의 Cargo 절은 이것을 RFC 3923으로 적는다.)
+
+> **dependency cooldown(의존성 쿨다운)** — 새로 발행된 패키지 버전을 일정 기간 동안 일부러 쓰지 않고 기다리는 관행.\
+> 예: `global-min-publish-age = "3 days"`면 발행된 지 3일이 안 된 버전은 `cargo update`가 고르지 않는다.
+
+#### 1.100.0 — 32비트 Windows 호스트 도구 중단
+
+2026-10-02 공지가 1.100.0부터 32비트 Windows 타깃의 등급을 내린다고 알렸다 — `i686-pc-windows-msvc`는 Tier 1 with host tools에서 **Tier 1 without host tools**로, `i686-pc-windows-gnu`는 Tier 2 with host tools에서 **Tier 2 without host tools**로.\
+표준 라이브러리는 계속 배포되지만 컴파일러 같은 호스트 도구는 더 이상 나오지 않는다. 공지의 표현으로 "After Rust 1.100, it will no longer be possible to install toolchains on 32-bit Windows hosts." (출처: [Demoting i686 Windows targets to std-only](https://blog.rust-lang.org/2026/10/02/demoting-i686-windows-targets-to-std-only/), 2026-10-02, Mateusz Mikuła·Ralf Jung, 1차)
+
+**두 1차 출처가 담은 범위가 다르다.** 공지는 두 타깃을 다 적지만, RELEASES.md 1.100.0의 Platform Support 절에는 `i686-pc-windows-gnu`의 항목 한 줄만 있고 `i686-pc-windows-msvc`의 항목은 찾지 못했다. 여기서는 공지의 서술을 따르고, 릴리스 노트에는 한 줄뿐이라는 것을 함께 적어 둔다.
+
+> **Tier / host tools** — Rust가 타깃(플랫폼)마다 매기는 지원 등급과, 그 타깃 **위에서** 컴파일러·Cargo를 돌릴 수 있게 배포하는지의 구분.\
+> 예: "Tier 1 without host tools"면 그 타깃용 바이너리는 만들 수 있지만(다른 호스트에서 교차 컴파일), 그 타깃에 컴파일러를 설치할 수는 없다.
+
+---
+
+### 7. 2026-09-20 뒤 — 차세대 트레이트 해결기: 안정화가 결정됐다 (stable 도착은 1.102 예정)
+
+3절에서 "next months"에 안정화하겠다고 적었던 일이 **결정 단계까지 왔다**.
+
+- **2026-10-12** — 안정화 PR([rust-lang/rust#164209](https://github.com/rust-lang/rust/pull/164209), "stabilize `-Znext-solver=globally`")이 열렸다. 같은 날 목표 추적 이슈에 lcnr가 "Stabilization PR and FCP for 1.101 is in"이라고 적었다. (출처: [rust-lang/goals#113 — 2026-10-12 댓글](https://github.com/rust-lang/goals/issues/113#issuecomment-6126237828), 1차)
+- **2026-12-04 (UTC)** — 이 PR이 병합됐다(API 값 `2026-12-04T22:54:37Z`). 라벨은 `finished-final-comment-period`·`disposition-merge`이고, 마일스톤은 **1.102.0**이다. (출처: [rust-lang/rust#164209](https://github.com/rust-lang/rust/pull/164209), GitHub API로 상태·병합 시각·마일스톤 확인, 1차)
+
+**stable에 오는 버전은 1.101이 아니라 1.102로 적혀 있다.** 10월 댓글은 "for 1.101"이라 했지만, PR 본문은 새 해결기를 beta와 stable에서 쓰게 되는 시점을 "starting in version 1.102"로 적고 마일스톤도 1.102.0이다. 두 값을 다 적어 두고, 여기서는 나중 값(PR 본문·마일스톤)을 따른다. **2026-12-10 현재 1.102는 나오지 않았으므로 아직 예정이다.**
+
+PR 본문은 이 변경을 "It is the largest single change to Rust since version 1.0."이라고 적는다. 3절의 나이틀리 공지가 쓴 표현("the largest single change to the Rust compiler since its initial release")과 비슷하지만 같은 문장은 아니다.\
+그리고 남은 문제를 숨기지 않는다 — "Right now there are still some hangs, performance is on average worse, there are quite a few poor diagnostics and minor remaining bugs."\
+그런데도 지금 안정화하는 이유로, 두 해결기를 함께 두는 복잡도와, 옛 해결기가 기본인 동안 새 크레이트가 의도적으로 깨진 동작에 기대게 되는 문제 등을 든다. 3절이 적은 "**TAIT·RTN을 풀어 준다**"는 전망은 PR 본문에도 있다 — "The most immediate impact will likely be the stabilization of TAIT/RTN". (출처: [rust-lang/rust#164209 본문](https://github.com/rust-lang/rust/pull/164209), 1차)
+
+**stable에 먼저 들어간 조각도 하나 있다.** 1.100.0 RELEASES.md의 Compiler 절에 "Enable next solver by default in orphanck"가 있다 — 고아 규칙 검사(orphan check)에서 새 해결기를 기본으로 쓴다는 항목이다. 2026년 목표 페이지는 그보다 앞서 Rust 1.84에서 새 해결기를 "coherence checking"에 쓰는 것을 안정화했다고 적는다(1.84의 범위와 1.100.0의 orphanck 항목이 어떻게 나뉘는지는 두 출처가 설명하지 않아 여기서 더 적지 않는다).\
+즉 새 해결기는 **조금씩 stable에 들어오고 있고, 1.102 예정분이 "전부"(`globally`)다.** (출처: [RELEASES.md — Version 1.100.0](https://github.com/rust-lang/rust/blob/master/RELEASES.md), [Rust Project Goals 2026 — Stabilize the next-generation trait solver](https://goals.rust-lang.org/2026/next-solver.html), 1차)
+
+> **FCP(final comment period)** — Rust 팀이 결정을 내리기 전에 두는 마지막 의견 수렴 기간. 팀원들이 찬성한 뒤 이 기간이 끝나면 결정이 확정된다.\
+> 예: #164209의 `finished-final-comment-period` 라벨은 "병합하기로 한 결정의 의견 수렴이 끝났다"는 뜻이다.
+
+> **고아 규칙(orphan rule) 검사** — 남의 크레이트의 트레이트를 남의 크레이트의 타입에 구현하지 못하게 막는 검사. coherence(트레이트 구현이 겹치지 않게 하는 규칙)의 한 부분이다.\
+> 예: 내 크레이트에서 `impl Display for Vec<u8>`을 쓰면 이 검사에 걸린다.
+
+---
+
+### 8. 2026-09-20 뒤 — 병렬 프런트엔드가 나이틀리 기본값이 됐다
+
+원문에 없는 갈래이고, 3절의 트레이트 해결기와는 **또 다른** 작업이다.
+
+**`nightly-2026-11-14`부터 컴파일러의 병렬 프런트엔드가 나이틀리에서 기본으로 켜졌다.** 목적은 안정화에 앞서 실제 사용에서 남은 문제를 찾는 것이다. (출처: [Enabling the parallel frontend on nightly](https://blog.rust-lang.org/2026/11/16/enabling-parallel-frontend-on-nightly/), 2026-11-16, Jakub Beránek / Compiler Team, 1차)
+
+- **무엇이 병렬이 되나** — 백엔드(LLVM)는 오래전부터 여러 스레드를 썼지만, 타입 검사·빌림 검사를 포함한 프런트엔드는 한 스레드에서 차례로 돌았다.
+- **이번이 첫 계획은 아니다** — 공지는 3년 전 나이틀리에서 옵트인을 열 때 2024년 안정화를 계획했지만 이루지 못했다고 직접 적는다.
+- **수치는 조건과 함께 읽는다** — 공지의 표는 *크레이트 하나를 처음부터 빌드할 때* 순차 프런트엔드 대비 실제 경과 시간(wall-time)의 평균 변화다. 8스레드 `check` 프로필이 -44.23 %다. 반면 크레이트 그래프 전체를 `cargo check`한 경우(`cargo` 크레이트, 8코어 머신)는 1스레드 36.7s → 8스레드 30.8s로, 공지가 "~15%"라 적는다. CPU 코어가 이미 다른 병렬성으로 차 있으면 효과가 줄어든다고 공지가 직접 설명한다.
+- **기본 스레드 수는 2**다. 메모리 사용량을 크게 늘리지 않으려는 보수적인 값이라고 적는다. `--jobs-frontend`로 바꿀 수 있다.
+- **알려진 한계** — 진단 메시지의 순서가 결정적이지 않을 수 있고, 생성된 바이너리가 재현 가능하지 않은 경우가 있다(공지는 이를 버그로 본다고 적는다).
+
+stable과 섞으면 안 된다 — "If you are using the stable toolchain, you will still be using the sequential frontend by default." 안정화는 문제가 없다는 확신이 생긴 뒤의 **계획**이다. (출처: 같은 글, 1차)
+
+> **프런트엔드 / 백엔드(컴파일러)** — 프런트엔드는 소스를 읽어 파싱·이름 해석·타입 검사·빌림 검사까지 하는 앞단, 백엔드는 그 결과로 기계어를 만드는 뒷단(Rust에서는 주로 LLVM).\
+> 예: `cargo check`는 백엔드를 거의 돌리지 않으므로 프런트엔드 병렬화의 효과가 가장 크게 보이는 자리다.
+
+---
+
+### 9. 2026-09-20 뒤 — 보안: Miri의 환경 변수 저장, rustup의 인증서 대응
+
+#### Miri가 환경 변수를 `target/`에 저장하던 문제 (2026-09-21)
+
+Rust 보안 대응 팀이 알린 내용은 이렇다 — **Miri가 모든 환경 변수를 `target/`에 저장하고 있었다.**\
+공지는 이것 자체가 꼭 취약점은 아니라고 적으면서, GitHub Actions의 캐시와 겹치면 비밀값이 PR에 드러날 수 있다고 설명한다. `cargo miri`를 CI에서 돌리고, 그 단계가 비밀값을 환경 변수로 받고, `target` 디렉터리를 캐시하고, 그 캐시를 PR이 읽을 수 있으면 해당한다.
+
+- **조치** — 단기적으로 Miri가 `CARGO_*`(단 `CARGO_*_TOKEN` 제외)와 `OUT_DIR` 환경 변수만 남기게 고쳤고, 공지는 2026-09-22 나이틀리의 Miri부터 이 문제가 없을 것이라고 적는다(같은 공지가 이 수정이 아직 나이틀리에 없을 수 있다고도 적는다).
+- **생태계 스캔** — GitHub 저장소를 스캔해 이 문제가 있는 저장소 1곳과, 취약해 보이지는 않지만 주의가 필요한 저장소 7곳을 찾아 연락했다고 적는다.
+- **공지가 밝힌 한계** — Cargo·Miri·Rust는 환경 변수가 `target/`에 복사되지 않는다고 **보장하지 않는다**고 적는다. 이번 수정은 조심하는 차원이고, 거기에 기대지 말라는 뜻이다.
+
+(출처: [GitHub Actions leaking secrets when Miri output is cached](https://blog.rust-lang.org/2026/09/21/github-actions-leaking-secrets-when-miri-output-is-cached/), 2026-09-21, Manish Goregaokar / security-response, 1차)
+
+> **Miri** — Rust 코드를 컴파일하지 않고 해석 실행하면서 정의되지 않은 동작(UB)을 찾아내는 도구.\
+> 예: `unsafe` 코드가 들어간 크레이트를 CI에서 `cargo miri test`로 돌려 메모리 규칙 위반을 잡는다.
+
+#### rustup 1.29.2 — eMudhra 중간 인증서 (2026-10-20)
+
+2026-10-20에 권고가 나온 인증 기관(eMudhra/emSign) 중간 인증서 사고에 Rust 쪽에서 대응 릴리스를 낸 곳은 **rustup**이다.\
+rustup 1.29.2 공지는 이 릴리스가 "only updates the rustls-webpki and webpki-root-certs dependencies to address the problematic eMudhra intermediate certificates issue described in CVE-2026-111943."라고 적고, RUSTSEC-2026-0382를 함께 가리킨다. (출처: [Announcing rustup 1.29.2](https://blog.rust-lang.org/2026/10/20/Rustup-1.29.2/), 2026-10-20, The Rustup Team, 1차)
+
+RustSec 권고 RUSTSEC-2026-0382(2026-10-20 발행, 패키지 `rustls-webpki`)는 영향받는 버전이 신뢰가 취소된 emSign 중간 인증서의 공개키가 들어간 인증서 경로를 받아들일 수 있다고 적고, 그 이유를 "The private keys corresponding to these intermediates are now well known."이라 적는다. 고친 버전은 0.103.16과 0.104.0-alpha.8이다. (출처: [RUSTSEC-2026-0382](https://rustsec.org/advisories/RUSTSEC-2026-0382.html), 1차)
+
+2주 뒤의 **rustup 1.29.3**(2026-11-03)은 1.29.2의 회귀 둘을 고쳤다 — SSE4.1이 없는 일부 x86_64 CPU에서 나던 "Illegal instruction" 오류와, Solaris에서 나던 "`lock()` not supported" 오류. (출처: [Announcing rustup 1.29.3](https://blog.rust-lang.org/2026/11/03/Rustup-1.29.3/), 2026-11-03, 1차)
+
+**컴파일러·Cargo 쪽 보안 권고는 이 기간에 없었다.** rust-lang/rust 저장소의 GitHub 보안 권고 목록의 가장 최근 항목은 2025-10-01(CVE-2025-11233)이고, rust-lang/cargo는 2026-05-25가 가장 최근이다. 이 기간의 비정기 릴리스인 1.99.1·1.100.1도 위에서 본 대로 회귀 수정이지 보안 릴리스가 아니다. (출처: GitHub API `repos/rust-lang/rust/security-advisories`·`repos/rust-lang/cargo/security-advisories`, 2026-12-10 조회, 1차)
+
+---
+
+### 10. 2026-09-20 뒤 — 그 밖에
+
+- **Maintainer in Residence, Cargo 팀에** — 2026-09-22 공지가 8월 말의 첫 Maintainers in Residence를 "Rust Project contributors who are funded for their upstream contributions and maintenance work from the Rust Foundation Maintainers Fund (RFMF)"라고 설명하고, Cargo 팀을 돕는 새 전업 자리에 **Scott Schafer**를 소개한다(적어도 12개월). 공지는 Cargo 팀이 최근 구성원이 떠나고 지원금을 잃으면서 유지보수 기준을 맞추기 어려워졌다고 적는다. (출처: [Announcing a Maintainer in Residence: Scott Schafer for the Cargo team](https://blog.rust-lang.org/2026/09/22/announcing-a-maintainer-in-residence-scott-schafer-for-the-cargo-team/), 2026-09-22, 1차)\
+  2026-09-28 Leadership Council 소식은 Funding 팀이 그 돈으로 기여자 일곱 명 — Maintainers in Residence 다섯과 Maintenance Grantees 둘 — 을 지원한다고 적는다. (출처: [Leadership Council update — September 2026](https://blog.rust-lang.org/inside-rust/2026/09/28/leadership-council-update/), 2026-09-28, 1차)
+- **LLM 정책** — 같은 Council 소식이 `rust-lang/rust` 저장소에 공식 LLM 정책이 생겼고, 프로젝트 전체 정책을 맡을 LLM policy 팀을 새로 만들었다고 적는다. (출처: 같은 글, 1차)
+- **Rust All Hands 2027** — 2027년 5월 27\~29일, 네덜란드 위트레흐트에서 RustWeek 2027의 일부로 열린다. 프로젝트 관계자용 비공개 행사다. (출처: [Rust All Hands 2027](https://blog.rust-lang.org/inside-rust/2026/11/23/all-hands-2027/), 2026-11-23, Mara Bos, 1차)
+
+---
+
 ## 원문이 「예정」·「진행 중」이라 한 것은 어떻게 됐나
 
-| 원문의 서술 | 원문 위치 | 그 뒤 |
-|------------|-----------|-------|
-| Polonius가 나이틀리 `-Zpolonius` 플래그로 실험 가능, 안정화 가능 수준으로 끌어올리는 작업 **진행 중** | `03-소유권-시스템.md` 196행 | **한 칸 나아갔다.** 2026-08-04 Polonius Alpha가 **나이틀리 기본값**. 여전히 **stable 아님**, 안정화 목표는 2026년 말(예정) |
-| 트레이트의 `async fn`을 `dyn`으로 못 쓴다 — **미완** | `04-비동기-동시성.md` 259행 | **여전히 미완이다.** 2026 프로젝트 목표에 "Native async fn dynamic dispatch in traits"로 올라 있다 |
-| `Send` 경계 전파가 까다롭다 — **미완** | `04-비동기-동시성.md` 260행 | 1.86~1.98.1 릴리스 노트에서 이를 푸는 안정화 항목을 **찾지 못했다** |
-| 2024 에디션이 `gen`을 **예약**했다(미래 문법 공간 확보) | `02-에디션.md` 307행 | 1.86~1.98.1에서 `gen` 블록의 stable 안정화 항목을 **찾지 못했다** — 예약된 채로 남아 있다 |
-| RPIT `use<>`(2024 에디션) | `02-에디션.md` 307행 | **확장됐다.** 1.87.0에서 트레이트 안 RPIT에도 `use<...>`를 쓸 수 있게 안정화 |
+| 원문의 서술 | 원문 위치 | 그 뒤 (2026-09-20) | 2026-09-20 뒤 (2026-12-10) |
+|------------|-----------|-------|------|
+| Polonius가 나이틀리 `-Zpolonius` 플래그로 실험 가능, 안정화 가능 수준으로 끌어올리는 작업 **진행 중** | `03-소유권-시스템.md` 196행 | **한 칸 나아갔다.** 2026-08-04 Polonius Alpha가 **나이틀리 기본값**. 여전히 **stable 아님**, 안정화 목표는 2026년 말(예정) | **아직 stable 아님.** 1.99·1.100에 항목 없음, 안정화 PR도 찾지 못함 |
+| 트레이트의 `async fn`을 `dyn`으로 못 쓴다 — **미완** | `04-비동기-동시성.md` 259행 | **여전히 미완이다.** 2026 프로젝트 목표에 "Native async fn dynamic dispatch in traits"로 올라 있다 | **여전히 미완이다.** 목표 추적 이슈의 마지막 소식(2026-10-15)은 로컬의 첫 거친 구현 |
+| `Send` 경계 전파가 까다롭다 — **미완** | `04-비동기-동시성.md` 260행 | 1.86\~1.98.1 릴리스 노트에서 이를 푸는 안정화 항목을 **찾지 못했다** | 1.99·1.100에서도 **찾지 못했다** |
+| 2024 에디션이 `gen`을 **예약**했다(미래 문법 공간 확보) | `02-에디션.md` 307행 | 1.86\~1.98.1에서 `gen` 블록의 stable 안정화 항목을 **찾지 못했다** — 예약된 채로 남아 있다 | 1.99·1.100에서도 **찾지 못했다** |
+| RPIT `use<>`(2024 에디션) | `02-에디션.md` 307행 | **확장됐다.** 1.87.0에서 트레이트 안 RPIT에도 `use<...>`를 쓸 수 있게 안정화 | 변동 없음 |
+
+### 2026-09-20 판이 「예정」이라 적은 것은 어떻게 됐나
+
+2026-09-20 판 스스로가 「예정」으로 남긴 것들을 2026-12-10에 다시 본 결과다.
+
+| 2026-09-20 판의 「예정」 | 2026-12-10 현재 | 근거 |
+|--------------------------|-----------------|------|
+| 차세대 트레이트 해결기 — "next months"에 안정화 | **결정됐다, 도착은 아직.** 안정화 PR #164209가 FCP를 마치고 2026-12-04(UTC) 병합, stable은 **1.102 예정** | 7절 |
+| Polonius Alpha — 2026년 말 안정화 | **아직이다.** 1.99·1.100 릴리스 노트에 없고, 안정화 PR을 찾지 못했으며, 목표 추적 이슈의 마지막 소식은 2026-07-02다. 남은 3주 안에 될지는 알 수 없다 | 아래 표 |
+| TAIT·RTN — 해결기 안정화 뒤 | **여전히 해결기 다음 차례.** #164209 본문이 "The most immediate impact will likely be the stabilization of TAIT/RTN"이라 적는다 | 7절 |
+| 다음 에디션 | **여전히 발표 없음** | 「확인하지 못해 뺀 것」 |
 
 ---
 
 ## 아직 안 끝난 것
 
-「정식이 됐다」로 읽히면 안 되는 것들이다. **나이틀리에 있는 것과 stable에 있는 것을 섞지 마라.**
+「정식이 됐다」로 읽히면 안 되는 것들이다. **나이틀리에 있는 것과 stable에 있는 것을 섞지 마라.**\
+2026-09-20 뒤 — 맨 오른쪽 열이 2026-12-10에 다시 본 상태다. 2026-09-20 판의 두 열은 그대로 두었다.
 
-| 항목 | 지금 어디까지 | 다음 |
-|------|--------------|------|
-| **Polonius Alpha** | 나이틀리 **기본값**(2026-08-04). stable 아님 | 안정화 목표 2026년 말 — **예정**. 2026 프로젝트 목표 "Stabilize and model Polonius Alpha"(**Large**) |
-| **차세대 트레이트 해결기** | 나이틀리 **기본값**(2026-08-21). stable 아님 | "next months"에 안정화 계획 — **예정**. 2026 프로젝트 목표 "Stabilize the next-generation trait solver"(**Large**) |
-| **트레이트의 `async fn` 동적 디스패치** | stable 없음 | 2026 프로젝트 목표 "Native async fn dynamic dispatch in traits"(**Medium**) |
-| **`gen` 블록** | 2024 에디션이 키워드를 **예약**만 함 | stable 안정화 항목 확인 못 함 |
-| **Type Alias Impl Trait · Return Type Notation** | 트레이트 해결기 교체가 풀어 줄 것이라고 적힘 | 해결기 안정화 뒤 — **예정** |
-| **다음 에디션** | 최신은 여전히 **2024** | 공식 발표 **확인하지 못했다** |
+| 항목 | 지금 어디까지 (2026-09-20) | 다음 (2026-09-20) | 2026-09-20 뒤 (2026-12-10) |
+|------|--------------|------|------|
+| **Polonius Alpha** | 나이틀리 **기본값**(2026-08-04). stable 아님 | 안정화 목표 2026년 말 — **예정**. 2026 프로젝트 목표 "Stabilize and model Polonius Alpha"(**Large**) | 변동을 확인하지 못함 — 여전히 나이틀리 기본값, stable 아님 |
+| **차세대 트레이트 해결기** | 나이틀리 **기본값**(2026-08-21). stable 아님 | "next months"에 안정화 계획 — **예정**. 2026 프로젝트 목표 "Stabilize the next-generation trait solver"(**Large**) | 안정화 PR 병합(2026-12-04, UTC). stable 도착은 **1.102 예정**. 1.100.0에서 orphanck에만 먼저 기본 적용 |
+| **병렬 프런트엔드** | 해당 없음(2026-09-20 판에 없던 줄) | 해당 없음 | 나이틀리 **기본값**(`nightly-2026-11-14`, 2스레드). stable 아님, 안정화는 계획 |
+| **트레이트의 `async fn` 동적 디스패치** | stable 없음 | 2026 프로젝트 목표 "Native async fn dynamic dispatch in traits"(**Medium**) | 여전히 stable 없음 |
+| **`gen` 블록** | 2024 에디션이 키워드를 **예약**만 함 | stable 안정화 항목 확인 못 함 | 1.99·1.100에서도 확인 못 함 |
+| **Type Alias Impl Trait · Return Type Notation** | 트레이트 해결기 교체가 풀어 줄 것이라고 적힘 | 해결기 안정화 뒤 — **예정** | 해결기의 stable 도착(1.102 예정) 뒤 — 여전히 **예정** |
+| **다음 에디션** | 최신은 여전히 **2024** | 공식 발표 **확인하지 못했다** | 여전히 **2024**, 공식 발표 확인 못 함 |
 
 - Polonius Alpha에는 **되돌림도 있다** — 원래 Polonius에서는 통과하던 일부 프로그램이 Alpha에서는 통과하지 않는다. 그래서 "NLL의 모든 한계가 풀렸다"로 읽으면 안 된다.
 - 위 두 나이틀리 항목은 **서로 다른 작업**이다. 하나는 빌림 검사기(수명), 하나는 트레이트 해결기(where 절·연관 타입). 같은 날짜 근처에 발표됐다는 이유로 묶으면 안 된다.
+- 2026-09-20 뒤 — 병렬 프런트엔드는 **셋째 작업**이다. 앞의 둘이 "무엇을 받아들이나"를 바꾸는 일이라면, 이것은 같은 검사를 **여러 스레드로 돌리는** 일이다.
+- 2026-09-20 뒤 — **"결정됐다"와 "stable에 있다"를 섞지 마라.** 차세대 트레이트 해결기는 2026-12-10 현재 병합은 됐지만, 그 변경이 실린 stable 릴리스(1.102)는 아직 나오지 않았다.
 
 ---
 
@@ -233,7 +457,7 @@ Rust 언어 유지보수자와 인기 크레이트 소유자를 노려, **화상
 본문에서 처음 쓴 말 중, 그 자리에서 풀지 않은 것만 모았다.
 
 > **stable / beta / nightly** — Rust의 세 배포 채널. 기능은 nightly에서 실험되고 beta를 거쳐 stable에 도착한다.\
-> 예: Polonius Alpha는 2026-09 현재 nightly에만 있고, `rustup default stable`로 쓰는 컴파일러에는 없다.
+> 예: Polonius Alpha는 2026-12 현재도 nightly에만 있고, `rustup default stable`로 쓰는 컴파일러에는 없다.
 
 > **안정화(stabilize)** — 실험 플래그 뒤에 있던 기능을 stable 채널에서 플래그 없이 쓸 수 있게 여는 일.\
 > 예: `let` 체인은 Rust 1.88.0에서 안정화됐다 — 단, 2024 에디션에서만 켜진다.
@@ -247,6 +471,17 @@ Rust 언어 유지보수자와 인기 크레이트 소유자를 노려, **화상
 > **yank** — crates.io에서 이미 발행한 버전을 "새로 쓰지 말라"고 표시하는 일. 파일 자체를 지우는 것은 아니다.\
 > 예: 공지는 악성 버전은 **삭제**했고, 정당하게 yank돼 있던 버전은 **복원**했다고 적는다.
 
+2026-09-20 뒤에 더한 말이다.
+
+> **회귀(regression)** — 앞 버전에서 되던 것이 새 버전에서 안 되게 된 것.\
+> 예: 1.100.0에서 일부 타입이 `Iterator`를 구현하지 않은 것으로 추론되던 문제 — 1.100.1이 고쳤다.
+
+> **중간 인증서(intermediate certificate)** — 루트 인증 기관과 웹사이트 인증서 사이에서 서명을 이어 주는 인증서. 그 개인키가 새면 그 아래로 아무 인증서나 서명할 수 있게 된다.\
+> 예: RUSTSEC-2026-0382는 개인키가 알려진 emSign 중간 인증서의 공개키가 들어간 경로를 `rustls-webpki`가 거부하도록 고친 권고다.
+
+> **RustSec** — Rust 크레이트의 보안 권고를 모으는 데이터베이스. `RUSTSEC-연도-번호`로 권고를 매긴다.\
+> 예: `cargo audit`가 `Cargo.lock`을 이 데이터베이스와 대조한다.
+
 ---
 
 ## 출처
@@ -254,7 +489,7 @@ Rust 언어 유지보수자와 인기 크레이트 소유자를 노려, **화상
 이 문서는 **재서술이 아니라 새로 쓴 것**이다.\
 앞의 01~06편은 `~/project/rust-history/`의 원문을 정본으로 두고 옮긴 것이지만, 이 편에는 대조할 원문이 없다.\
 그래서 원문 대조가 하던 자리를 **출처**가 대신한다 — 아래 모든 사실 주장에는 출처가 붙어 있고, 확인하지 못한 것은 적지 않았다.\
-기준일은 **2026-09-20**이다. 이 날 이후의 일은 담기지 않았다.
+기준일은 **2026-12-10**이다(처음 판은 2026-09-20). 이 날 이후의 일은 담기지 않았다.
 
 ### 1차 출처 (릴리스 노트 · 공식 블로그 · 프로젝트 문서)
 
@@ -270,6 +505,34 @@ Rust 언어 유지보수자와 인기 크레이트 소유자를 노려, **화상
 | 8 | Rust Project Goals 2026 — 개요(81개 목표) | https://goals.rust-lang.org/2026/index.html | 2026-09-20 열람 |
 | 9 | Rust Blog — Rust 1.98.1 (vtable miscompile 수정) | https://blog.rust-lang.org/2026/09/03/Rust-1.98.1/ | 2026-09-03 |
 
+2026-09-20 뒤에 더한 출처다(모두 2026-12-10 열람).
+
+| # | 제목 | URL | 발행일 |
+|---|------|-----|--------|
+| 10 | rust-lang/rust — RELEASES.md (1.99.0 \~ 1.100.1) | https://github.com/rust-lang/rust/blob/master/RELEASES.md | 상시 갱신 (2026-12-10 열람) |
+| 11 | Rust Blog — Announcing Rust 1.99.0 | https://blog.rust-lang.org/2026/10/01/Rust-1.99.0/ | 2026-10-01 |
+| 12 | Rust Blog — Announcing Rust 1.99.1 | https://blog.rust-lang.org/2026/10/15/Rust-1.99.1/ | 2026-10-15 |
+| 13 | Rust Blog — Announcing Rust 1.100.0 | https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/ | 2026-11-12 |
+| 14 | Rust Blog — Announcing Rust 1.100.1 | https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/ | 2026-11-27 |
+| 15 | Rust Blog — Demoting i686 Windows targets to std-only | https://blog.rust-lang.org/2026/10/02/demoting-i686-windows-targets-to-std-only/ | 2026-10-02 |
+| 16 | Rust Blog — Enabling the parallel frontend on nightly | https://blog.rust-lang.org/2026/11/16/enabling-parallel-frontend-on-nightly/ | 2026-11-16 |
+| 17 | Rust Blog — GitHub Actions leaking secrets when Miri output is cached | https://blog.rust-lang.org/2026/09/21/github-actions-leaking-secrets-when-miri-output-is-cached/ | 2026-09-21 |
+| 18 | Rust Blog — Announcing rustup 1.29.2 | https://blog.rust-lang.org/2026/10/20/Rustup-1.29.2/ | 2026-10-20 |
+| 19 | Rust Blog — Announcing rustup 1.29.3 | https://blog.rust-lang.org/2026/11/03/Rustup-1.29.3/ | 2026-11-03 |
+| 20 | RustSec — RUSTSEC-2026-0382 (rustls-webpki) | https://rustsec.org/advisories/RUSTSEC-2026-0382.html | 2026-10-20 |
+| 21 | Rust Blog — Announcing a Maintainer in Residence: Scott Schafer for the Cargo team | https://blog.rust-lang.org/2026/09/22/announcing-a-maintainer-in-residence-scott-schafer-for-the-cargo-team/ | 2026-09-22 |
+| 22 | Inside Rust — Leadership Council update — September 2026 | https://blog.rust-lang.org/inside-rust/2026/09/28/leadership-council-update/ | 2026-09-28 |
+| 23 | Inside Rust — Rust All Hands 2027 | https://blog.rust-lang.org/inside-rust/2026/11/23/all-hands-2027/ | 2026-11-23 |
+| 24 | rust-lang/rust#164209 — stabilize `-Znext-solver=globally` (본문·상태·마일스톤) | https://github.com/rust-lang/rust/pull/164209 | 2026-10-12 열림 · 2026-12-04 병합 |
+| 25 | rust-lang/goals#113 — Stabilize the next-generation trait solver (2026-10-12 댓글) | https://github.com/rust-lang/goals/issues/113#issuecomment-6126237828 | 2026-10-12 |
+| 26 | Rust Project Goals 2026 — Stabilize the next-generation trait solver | https://goals.rust-lang.org/2026/next-solver.html | 2026-12-10 열람 |
+| 27 | rust-lang/goals#625 — Native async fn dynamic dispatch in traits (2026-10-15 댓글) | https://github.com/rust-lang/goals/issues/625#issuecomment-6201586704 | 2026-10-15 |
+| 28 | rust-lang/goals#118 — Stabilize and model Polonius Alpha (댓글 목록) | https://github.com/rust-lang/goals/issues/118 | 2026-12-10 열람 |
+| 29 | Rust Blog · Inside Rust 블로그 목록 (2026-09-20 \~ 2026-12-10의 글 제목·날짜) | https://blog.rust-lang.org/ · https://blog.rust-lang.org/inside-rust/ | 2026-12-10 열람 |
+| 30 | rust-lang/edition-guide — SUMMARY.md(목차) | https://github.com/rust-lang/edition-guide/blob/master/src/SUMMARY.md | 2026-12-10 열람 |
+| 31 | GitHub 보안 권고 목록 — rust-lang/rust · rust-lang/cargo | https://github.com/rust-lang/rust/security/advisories · https://github.com/rust-lang/cargo/security/advisories | 2026-12-10 열람 |
+| 32 | Edition Guide — Cargo: Override inherited default-features | https://doc.rust-lang.org/edition-guide/rust-2024/cargo-inherited-default-features.html | 2026-12-10 열람 |
+
 ### 2차 출처
 
 본문의 사실 주장에 쓴 2차 출처는 **없다**. 검색은 1차로 가는 길잡이로만 썼다.
@@ -278,10 +541,22 @@ Rust 언어 유지보수자와 인기 크레이트 소유자를 노려, **화상
 
 - **2024 다음 에디션** — `doc.rust-lang.org/edition-guide`에서 2024 이후 에디션의 챕터나 일정 서술을 찾지 못했다. 그래서 "다음 에디션은 2027"이라고 적지 않았다.
 - **`gen` 블록·`Send` 경계 전파의 안정화 여부** — 1.86~1.98.1 릴리스 노트에서 해당 항목을 찾지 못했다. "아직 안 됐다"가 아니라 "**찾지 못했다**"로 적어 둔다.
-- **Maintainers in Residence 본문** — 제목과 날짜만 피드에서 확인했고 글을 열지 않았다. 그래서 누가·무엇을 맡는지는 적지 않았다.
+- **Maintainers in Residence 본문** — 2026-09-20 판은 제목과 날짜만 피드에서 확인했고 글을 열지 않았다. 2026-09-20 뒤 — 8월 26일 글 자체는 이번에도 열지 않았지만, 9월 22일 글이 그 제도를 설명하고 있어 10절에 그 글로 적었다. 8월에 뽑힌 사람이 누구인지는 적지 않았다.
 - **2025~2026년의 채택률·설문 수치** — 원문 05편이 적은 Stack Overflow 2025 설문 이후의 값은 1차로 확인하지 못해 적지 않았다.
 - **Rust Foundation·Linux 커널 쪽 진행** — 이 기간의 1차 자료를 확인하지 못해 적지 않았다.
 
+2026-09-20 뒤에 더한 것이다. 「찾지 못했다」를 쓴 자리마다 어디를 열어 무엇을 못 찾았는지 적는다.
+
+| 주장 | 열어 본 곳 | 못 찾은 것 |
+|------|-----------|-----------|
+| 다음 에디션 발표는 확인 못 함 | 에디션 가이드 `src/SUMMARY.md`(목차) · Rust 블로그와 Inside Rust 블로그의 2026-09-20 \~ 2026-12-10 글 제목 · rust-lang/rfcs PR 검색("edition 2027") | 목차는 Rust 2024에서 끝난다. 블로그 두 곳에 에디션을 발표한 글이 없다. RFC 저장소 검색에 해당 PR이 없다 |
+| Polonius Alpha는 아직 stable 아님 | RELEASES.md 1.99.0·1.99.1·1.100.0·1.100.1 · rust-lang/rust PR 검색(`gh search prs --repo rust-lang/rust "stabilize polonius"`, `gh search prs --repo rust-lang/rust "polonius stabiliz in:title"`) · goals#118 댓글 | 릴리스 노트에 Polonius 항목이 없다. 두 질의 모두 결과가 0건이다. 추적 이슈의 마지막 댓글이 2026-07-02다 |
+| `gen` 블록·`Send` 경계 전파·트레이트의 `async fn` 동적 디스패치는 stable 아님 | RELEASES.md 1.99.0 \~ 1.100.1 · goals#625 | 해당 안정화 항목이 없다. goals#625의 2026-10-15 댓글은 로컬의 첫 거친 구현을 적는다 |
+| 이 기간 컴파일러·Cargo의 보안 권고 없음 | GitHub API로 rust-lang/rust·rust-lang/cargo 보안 권고 목록 | 2026-09-20 \~ 2026-12-10에 발행된 권고가 없다(rust는 2025-10-01, cargo는 2026-05-25가 가장 최근) |
+| eMudhra 사고에 대응한 곳은 rustup | Rust 블로그 피드 · 이 기간의 Rust 블로그 글 전부 | eMudhra를 언급한 글은 rustup 1.29.2 공지 하나다. 컴파일러·Cargo의 릴리스 노트에서는 찾지 못했다 |
+| 1.101.0은 아직 없음 | RELEASES.md(2026-12-10) · Rust 블로그 목록 | 맨 위 항목이 1.100.1이다 |
+| 차세대 트레이트 해결기의 stable 도착 날짜 | PR #164209 · goals#113 | 버전(1.102)만 있고, 1.102의 릴리스 날짜를 적은 1차 출처는 열어 보지 않았다 |
+
 ---
 
-> 이 문서는 여기서 멈춘다. 2026-09-20 이후의 일은 다시 「그 뒤」가 필요하다.
+> 이 문서는 여기서 멈춘다. 2026-12-10 이후의 일은 다시 「그 뒤」가 필요하다.

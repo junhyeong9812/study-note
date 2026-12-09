@@ -1,4 +1,4 @@
-# JavaScript — 그 뒤 (2026-09 기준)
+# JavaScript — 그 뒤 (2026-12 기준)
 
 ---
 
@@ -19,6 +19,10 @@
 - **런타임·도구·프레임워크는 간격이 작다** — 원문이 2026년 초의 진행형 서술까지 닿아 있어, 여기서는 그 "진행 중"이 어떻게 됐는지만 본다.
 
 **분량을 간격에 맞춘다.** 언어 절이 길고 나머지가 짧은 것은 그 때문이다.
+
+기준일은 **2026-12-10**이다.\
+처음 판은 **2026-09-20**까지를 담았고, 그 뒤의 일은 「2026-09-20 뒤」 소제목(5절)과 「예정」 절에 덧붙인 표로 이었다.\
+1\~4절은 2026-09-20 판의 기록이다 — 사실이 바뀐 자리에만 5절을 가리키는 줄을 달았다.
 
 > **정본(正本)** — 여럿 중 기준이 되는 원본 문서.\
 > 예: 01\~06편의 정본은 `~/project/js-history/`의 같은 이름 파일이고, 이 편에는 그런 정본이 없다.
@@ -95,6 +99,8 @@ Stage 4에 닿은 제안은 *다음* 연간 스냅샷에 실린다. 그래서 "S
 
 (출처: [tc39/proposals — finished-proposals.md](https://github.com/tc39/proposals/blob/main/finished-proposals.md), 1차)
 
+> 2026-09-20 뒤 이 넷에 **다섯이 더 붙었다** — Iterator Chunking·Iterator Includes·Iterator Join·Dynamic Code Brand Checks(2027 발행 예정), 그리고 발행 예정 연도가 아직 비어 있는 Import Text. 5절의 「언어」에 잇는다.
+
 ES2026 명세 본문을 실제로 뒤져 확인했다 — `DisposableStack`·`AsyncDisposableStack`·`Atomics.pause`·`Iterator.zip`은 **17판에 없다**.
 `Temporal`이라는 글자는 17판에 나오지만, 그것은 날짜 문자열 문법의 기호 이름(`TemporalDecimalFraction` 등)이고 **Temporal API가 아니다**. (출처: [ECMA-262 17판 전문 검색](https://262.ecma-international.org/17.0/index.html), 1차)
 
@@ -107,6 +113,8 @@ ES2026 명세 본문을 실제로 뒤져 확인했다 — `DisposableStack`·`As
 원문이 "Stage 3부터 Babel로 먼저 쓴다"고 적은 그 칸에는 2026-09 현재 이런 제안들이 있다: Source Phase Imports, Deferring Module Evaluation, Import Text, Iterator Chunking, Iterator Includes, Iterator Join, Error Stack Accessor, RegExp Buffer Boundaries, Await Dictionary, Dynamic Code Brand Checks, Non-extensible Applies to Private, Legacy RegExp features. (출처: [tc39/proposals — README](https://github.com/tc39/proposals), 1차)
 
 **이 목록은 "곧 표준이 된다"는 뜻이 아니다.** 원문이 적은 대로 Stage 3는 구현·피드백 단계이고, 여기서 철회되거나 되돌아가는 일도 있다.
+
+> 이 12건은 2026-09-20 의 목록이다. 2026-12-10 에는 다섯이 Stage 4로 올라가고 하나가 새로 들어와 8건이다 — 5절.
 
 ---
 
@@ -127,6 +135,8 @@ ES2026 명세 본문을 실제로 뒤져 확인했다 — `DisposableStack`·`As
 | 20.x (Iron) | End-of-life | 2023-04-18 | 2026-04-30 |
 
 (출처: [nodejs/Release — README](https://github.com/nodejs/Release/blob/main/README.md), 1차. 일정표에는 "Dates are subject to change"가 함께 적혀 있다.)
+
+> 이 표는 2026-09-20 의 상태다. 그 뒤 26.x가 Active LTS로, 24.x가 Maintenance LTS로 넘어갔고, 27.x는 「Alpha」라는 새 단계로 시작했다 — 5절.
 
 여기서 언어 절과 **엇갈리는 지점**이 하나 있고, 그게 이 문서에서 가장 조심해야 할 자리다.
 
@@ -200,8 +210,10 @@ Deno가 Oracle의 "JavaScript" 상표 취소를 미국 특허상표청(USPTO)에
 이 중 **사기 주장은 2025년 6월 18일 상표심판원(TTAB)이 각하**했고, 나머지 둘은 계속된다.\
 그 글은 이어질 일정도 적는다 — **8월 7일 Oracle이 청구서의 각 항목에 답변**("On August 7, Oracle must respond to every paragraph of our cancellation petition"), **9월 6일 디스커버리 개시**("Discovery begins September 6."). 연도는 글이 발행된 2025년이다. (출처: [JavaScript™ Trademark Update](https://deno.com/blog/deno-v-oracle4), 2025-06-27, 1차)
 
-**2026-09-20 현재 최종 결론은 확인하지 못했다.**\
-Deno 측의 마지막 공개 업데이트가 2025년 6월 글이고, 그 뒤의 1차 자료를 찾지 못했다.
+**2026-09-20 판은 최종 결론을 확인하지 못했다.**\
+그 판은 "Deno 측의 마지막 공개 업데이트가 2025년 6월 글"이라고 적었다.\
+2026-12-10 판에서 바로잡는다 — **그 뒤 글이 하나 더 있었다.** 2025-09-18의 모금 글이고, 2026-09-20 판이 놓친 것이다(5절).\
+2026-12-10 판에서 USPTO의 사건 기록(TTABVUE)을 직접 열어 그 뒤를 이었다 — 사건은 결론 없이 **중지(suspended)** 상태다. 5절.
 
 ---
 
@@ -237,7 +249,8 @@ Vite 8 공지가 드는 숫자(Linear 46초 → 6초 등)는 **베타·프리뷰
 - 공지가 드는 전체 빌드 속도 향상은 **7.7배\~11.9배**이고, 그 값은 **특정 코드베이스의 전체 빌드**를 잰 것이다 — VS Code 125.7초 → 10.6초(11.9배), Sentry 139.8초 → 15.7초(8.9배), Playwright 12.8초 → 1.47초(8.7배). 메모리는 프로젝트에 따라 6\~26% 감소. (출처: 같은 글, 1차)
 - **아직 안 끝난 부분이 있다.** TypeScript 7.0에는 **안정된 프로그래매틱 API가 없다.**\
   그래서 TypeScript를 자기 컴파일러 안에 끼워 쓰는 도구들(공지는 Volar를 예로 든다)은 당분간 6.0에 머물러야 한다.\
-  API는 7.1에 예정돼 있다. (출처: 같은 글, 1차)
+  API는 7.1에 예정돼 있다. (출처: 같은 글, 1차)\
+  → 2026-12-10 현재 7.1은 **RC까지** 나왔고, 그 RC에 새 API가 들어 있다. 정식은 아직이다 — 5절.
 
 > **프로그래매틱 API(programmatic API)** — 명령줄로 실행하는 대신, 다른 프로그램이 코드로 불러 쓰는 진입점.\
 > 예: 에디터의 언어 서버가 `tsc`를 프로세스로 띄우는 대신 컴파일러를 라이브러리처럼 불러 쓰는 경우.
@@ -246,8 +259,12 @@ Vite 8 공지가 드는 숫자(Linear 46초 → 6초 등)는 **베타·프리뷰
 
 원문은 "Next.js 16(2025)부터 기본 번들러"라고만 적었다. 그 릴리스의 실제 날짜와 내용은 이렇다.
 
-- **Next.js 16**(2025년 10월 21일) — Turbopack이 **stable**이 되어 모든 앱의 기본 번들러가 됐고, `use cache`와 PPR을 쓰는 Cache Components 모델, React Compiler 지원(stable), React 19.2 지원이 함께 왔다. Build Adapters API는 **alpha**, Turbopack 파일시스템 캐싱은 **beta**로 표시돼 있다.
+- **Next.js 16**(2025년 10월 21일) — Turbopack이 **stable**이 되어 모든 앱의 기본 번들러가 됐고, `use cache`와 PPR을 쓰는 Cache Components 모델, React Compiler 지원(stable), React 19.2 지원이 함께 왔다. 16.0 릴리스에서 Build Adapters API는 **alpha**, Turbopack 파일시스템 캐싱은 **beta**로 표시돼 있었다.
 - 그 뒤 **16.2**(2026-03-18), **16.3**(2026-08-03)이 나왔다. (출처: [Next.js 블로그 목록](https://nextjs.org/blog), 1차)
+- 2026-12-10 판에서 바로잡는다 — 그 두 「alpha·beta」는 **2026-09-20 전에 이미 stable이 됐다.**\
+  `next dev`의 Turbopack 파일시스템 캐싱은 16.1(2025-12-18)에서 "now stable and on by default"가 됐고(출처: [Next.js 16.1](https://nextjs.org/blog/next-16-1), 1차), Adapter API는 16.2에서 stable이 됐다 — 공지의 문장은 "Next.js 16.2 ships with a stable, public" 뒤에 Adapter API 링크가 붙는 꼴이다(출처: [Next.js Across Platforms](https://nextjs.org/blog/nextjs-across-platforms), 2026-03-25, 1차).\
+  16.1 공지는 `next build`의 파일시스템 캐싱은 그 뒤에 안정화하겠다고 적는다.\
+  2026-09-20 판은 16.0의 표시를 그대로 「아직 안 끝난 것」에 옮겼었다.
 
 ---
 
@@ -258,7 +275,7 @@ Vite 8 공지가 드는 숫자(Linear 46초 → 6초 등)는 **베타·프리뷰
 - **React 19**(2024년 12월 5일)에서 Actions·`use`·**Server Components**·`ref`를 그냥 prop으로 받기·문서 메타데이터 지원이 **stable**로 들어갔다.\
   단, 공지는 **Server Components의 구현용 내부 API는 semver를 따르지 않으며 19.x 마이너 사이에서도 깨질 수 있다**고 명시한다 — 프레임워크는 React 버전을 고정하라고 적는다. (출처: [React v19](https://react.dev/blog/2024/12/05/react-19), 1차)
 - 이후 **19.2**(2025-10-01), **19.3**(2026-09-09)이 나왔다.\
-  2026-09-20 현재 React 20은 없다. (출처: [React 블로그 목록](https://react.dev/blog), 1차)
+  2026-09-20 현재 React 20은 없다(2026-12-10 에도 없다 — 5절). (출처: [React 블로그 목록](https://react.dev/blog), 1차)
 
 원문 06편이 "RSC는 서버/클라이언트 경계라는 새 멘탈 모델이 진입 장벽을 높였다"고 적은 반작용에는 **보안 쪽 후속담**도 붙었다.
 
@@ -283,6 +300,8 @@ Vite 8 공지가 드는 숫자(Linear 46초 → 6초 등)는 **베타·프리뷰
 > 12월 11일에 처음 올라온 패치(19.0.3·19.1.4·19.2.3)는 **불완전했다.**\
 > 공지는 "If you updated to 19.0.3, 19.1.4, and 19.2.3, these are incomplete, and you will need to update again"라고 적는다 — 그래서 위 표의 수정판이 19.0.4·19.1.5·19.2.4다.\
 > (출처: [Denial of Service and Source Code Exposure in React Server Components](https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components), 2025-12-11 발행·2026-01-26 갱신, 1차)
+
+> 2026-12-10 판에서 바로잡는다 — 이 표는 2026-01-26 에서 끝나지만, **2026-09-20 전에 권고가 셋 더 있었다**(2026-04-08·05-06·07-21, 모두 서비스 거부). 2026-09-20 판이 놓친 것이다. 그 셋과 9-20 뒤의 두 건은 5절의 「React」에 있다.
 
 #### React Compiler — "응수하는 중"이 1.0이 됐다
 
@@ -315,6 +334,242 @@ Vite 8 공지가 드는 숫자(Linear 46초 → 6초 등)는 **베타·프리뷰
 
 ---
 
+### 5. 2026-09-20 뒤 — 2026-12-10 까지
+
+여기부터가 2026-12-10 판에서 이은 부분이다.\
+가장 큰 사건은 둘이다 — **Deno 팀이 Cloudflare로 가면서 Deno 런타임 개발의 끝을 예고했고**, **Node.js 27이 새 릴리스 주기의 「Alpha」 단계로 시작했다.**\
+나머지는 1\~4절이 따라가던 줄기의 다음 걸음과, 이 기간에 유난히 잦았던 보안 릴리스다.\
+**2026-09-20 판이 놓친 일**(그 날보다 앞서 있었던 일)도 이 절에서 바로잡는다 — 「2026-09-20 판이 놓친」이라고 표시한 곳이다.
+
+#### 언어 — Stage 4가 다섯 늘었고, ES2027 초안에 들어가기 시작했다
+
+이 기간의 tc39/proposals 커밋 기록에 단계 변경으로 나오는 TC39 회의는 둘이다 — 2026-09-29\~30, 그리고 2026-12-01\~02.\
+날짜는 커밋 메시지가 적는 "per 2026.09.29 TC39"·"per 2026.12.01 TC39" 꼴의 표기에서 읽었다. (출처: [tc39/proposals 커밋 기록](https://github.com/tc39/proposals/commits/main), 1차)
+
+Stage 4로 올라간 것은 다섯이다.
+
+| 제안 | Stage 4가 된 회의 | 발행 예정 연도 |
+|------|------------------|---------------|
+| Iterator Join | 2026-09-29 | 2027 |
+| Iterator Includes | 2026-09-29 | 2027 |
+| Iterator Chunking | 2026-09-29 | 2027 |
+| Dynamic Code Brand Checks | 2026-09 | 2027 |
+| Import Text | 2026-12-01 (커밋) / 2026-11 (표) | 비어 있음 |
+
+- 앞의 셋은 커밋 메시지가 직접 적는다 — "Iterator Join to stage 4, per 2026.09.29 TC39" 등. (출처: [tc39/proposals 커밋 기록](https://github.com/tc39/proposals/commits/main), 1차)
+- Dynamic Code Brand Checks는 Stage 4를 알리는 커밋 메시지가 따로 없다.\
+  2026-10-14 의 "more proposal data updates" 커밋에서 Stage 3 표에서 빠지고 완료 표로 옮겨졌고, 완료 표의 회의 칸 맨 위가 `2026-09`다. (출처: [tc39/proposals — finished-proposals.md](https://github.com/tc39/proposals/blob/main/finished-proposals.md), 1차)
+- Import Text는 **두 1차 표기가 어긋난다.** 커밋 메시지는 "Import Text to stage 4, per 2026.12.01 TC39"이고, 완료 표의 회의 칸은 `2026-11`이다.\
+  같은 표에서 Import Text만 「Expected Publication Year」 칸이 비어 있다. (출처: 같은 표·커밋, 1차)
+
+**Stage 3 목록은 12건에서 8건이 됐다.**\
+2026-09-20 판의 12건에서 위의 다섯이 빠지고, "Curtailing the power of "Thenables""가 새로 들어왔다 — 커밋 메시지는 "Thenable curtailment to stage 3, per 2026.09.30 TC39"다.\
+2026-12-10 의 Stage 3 표: Legacy RegExp features in JavaScript, Source Phase Imports, Deferring Module Evaluation, Non-extensible Applies to Private, Error Stack Accessor, RegExp Buffer Boundaries, Await Dictionary, Curtailing the power of "Thenables". (출처: [tc39/proposals — README](https://github.com/tc39/proposals), 1차)
+
+**ES2027 초안에는 Stage 4 제안들이 들어가기 시작했다.**\
+2026-12-10 에 연 명세 초안의 표지는 "Draft ECMA-262 / November 24, 2026"·"ECMAScript® 2027 Language Specification"이다.\
+그 초안 본문을 글자로 검색하면 `DisposableStack`·`Atomics.pause`·`Iterator.zip`·`Iterator.prototype.chunks`·`Iterator.prototype.windows`·`Iterator.prototype.includes`·`Iterator.prototype.join`이 나온다.\
+**Temporal API는 아직 없다** — `Temporal`로 시작하는 글자는 17판과 같이 날짜 문자열 문법의 `TemporalDecimalSeparator`·`TemporalDecimalFraction`뿐이다. (출처: [ECMA-262 초안](https://tc39.es/ecma262/), 2026-11-24 판, 1차)
+
+> 초안은 판(edition)이 아니다 — ES2027(18판)의 비준은 원문의 규칙대로라면 2027년 6\~7월 Ecma 총회다.\
+> 그러니 「ES2027에 Temporal이 빠졌다」도 「들어갔다」도 아직 말할 수 없다. 2026-11-24 초안 본문에 아직 없다는 것만이 확인한 사실이다.
+
+#### 런타임 — Node.js
+
+**27부터는 릴리스 주기가 다르다 — 이것은 2026-09-20 판이 놓친 결정이다.**\
+결정은 2026-09-20 보다 앞서 공지됐다. 공지 「Evolving the Node.js Release Schedule」의 첫 문장은 "Starting with 27.x, Node.js will move from two major releases per year to one."이다.\
+페이지에는 "Last Updated Mar 10, 2026"이 보이고, nodejs.org 저장소의 원본 파일 머리말 날짜도 `2026-03-10`이다. (출처: [Evolving the Node.js Release Schedule](https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule), 2026-03-10, 1차)\
+2026-09-20 뒤에 실제로 일어난 것은 그 결정이 일정 문서에 들어가고(2026-10-21), 첫 알파가 나온 것(2026-10-29)이다.
+
+nodejs/Release의 일정 문서는 이제 이렇게 적는다 — "Starting with Node.js 27, a new release line is branched from `main` once a year, in October", "every release line is promoted to LTS", "Release lines up to and including Node.js 26 follow the previous schedule".\
+같은 문서에 "Every release line receives 30 months of Long Term Support"가 있고, 27부터의 계열은 'Maintenance' 단계를 거치지 않고 30개월 내내 'Active LTS'에 머문다고 적는다. (출처: [nodejs/Release — README](https://github.com/nodejs/Release/blob/main/README.md), 2026-12-10 열람, 1차)\
+그 문서에 Alpha 단계와 27 일정을 적은 커밋은 2026-10-21의 "doc: document the Alpha phase and v27 schedule (#1188)"이다. 문서는 자세한 내용을 위 공지로 넘긴다. (출처: [nodejs/Release 커밋 기록](https://github.com/nodejs/Release/commits/main/README.md), 1차)\
+그래서 27.x는 「Current」가 아니라 **「Alpha」** 단계로 시작했다 — 일정표의 27.x 행은 Alpha Start 2026-10-28, Current Start 2027-04-22, LTS Start 2027-10-20, End-of-life 2030-04-30이다.
+
+| 계열 | 2026-12-10 의 상태 | 바뀐 날 |
+|------|--------------------|---------|
+| 27.x | Alpha | 2026-10-28 (일정표) / 첫 알파 릴리스 2026-10-29 |
+| 26.x (Lithium) | Active LTS | 2026-10-28 |
+| 24.x (Krypton) | Maintenance LTS | 2026-10-20 |
+| 22.x (Jod) | Maintenance LTS | (2025-10-21, 그대로) |
+
+(출처: [nodejs/Release — README](https://github.com/nodejs/Release/blob/main/README.md), 1차)
+
+- **26이 LTS가 됐다.** 26.13.0 릴리스 노트의 첫 문장은 "This release marks the transition of Node.js 26.x into Long Term Support (LTS) with the codename 'Lithium'"이고, 머리줄은 "2026-10-28, Version 26.13.0 'Lithium' (LTS)"다. (출처: [Node.js 26.13.0](https://nodejs.org/en/blog/release/v26.13.0), 1차)
+- **27의 첫 알파는 2026-10-29**다 — 릴리스 노트 머리줄은 "2026-10-29, Version 27.0.0-alpha.0.0.0 (Alpha)".\
+  **일정표의 Alpha Start(2026-10-28)와 하루 다르다** — 두 값 모두 nodejs 쪽 1차 문서의 것이다.\
+  V8은 "updated to version 15.6.75.13, up from 14.6 in Node.js 26"이고, 기본으로 켜진 새 언어 기능으로 `Math.sumPrecise()`·`Iterator.prototype.join()`·`Iterator.prototype.includes()`·`Iterator.zip()`·`Iterator.zipKeyed()` 등이 적혀 있다. (출처: [Node.js 27.0.0-alpha.0.0.0](https://nodejs.org/en/blog/release/v27.0.0-alpha.0.0.0), 1차)
+- 그 알파 노트에는 SEMVER-MAJOR 변경으로 "build: require OpenSSL 3 or later"와 OpenSSL 4.1.0 소스로의 갱신이 있고, `--max-old-space-size`를 주지 않을 때의 기본 힙 한도가 바뀐다는 항목도 있다. (출처: 같은 노트, 1차)
+
+> 여기서도 2절의 「런타임이 언어 표준보다 먼저 켠다」가 되풀이된다.\
+> Node 27 알파가 기본으로 켠 `Iterator.zip`·`join`·`includes`는 Stage 4이지만 **ES2026(17판)에는 없고**, 발행 예정은 2027이다.
+
+**보안 릴리스가 세 번 있었다** — 2026-10-21, 11-11, 12-09. 세 번 모두 22.x·24.x·26.x를 함께 고쳤고, 세 공지 모두 가장 높은 심각도를 HIGH로 적는다.
+
+| 공지일 | 고친 판 | 공지 표의 CVE 수 | 눈에 띄는 것 |
+|--------|---------|-----------------|--------------|
+| 2026-10-21 | 26.12.1 · 24.22.1 · 22.23.4 | 10 | 의존성 갱신에 "ca-cert (eMudhra Intermediate CA Compromise)"가 있다(아래) |
+| 2026-11-11 | 26.13.1 · 24.22.3 · 22.23.5 | 16 | HTTP/2·TLS 항목이 대부분 |
+| 2026-12-09 | 26.15.0 · 24.24.0 · 22.24.0 | 17 | 앞선 수정이 불완전했다는 항목("Incomplete fix for CVE-2026-106072" 등)이 섞여 있다 |
+
+(출처: [October 2026](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases)·[November 2026](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases)·[December 2026](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases) Security Releases, 1차. CVE 수는 각 공지의 표를 직접 센 값이다.)
+
+12월 보안 릴리스는 패치 번호가 아니라 **마이너 번호**를 올렸다(26.15.0·24.24.0·22.24.0) — 공지의 「Downloads」 목록에 그 번호로 적혀 있다. (출처: [December 2026 Security Releases](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases), 1차)
+
+#### 런타임 — Deno 팀이 Cloudflare로 간다
+
+**2026년 10월 9일, Ryan Dahl이 Deno 팀 전체가 Cloudflare에 합류한다고 알렸다.**\
+글의 문장은 "Today we're announcing that the entire Deno team is joining Cloudflare to take that work further."다.\
+같은 글이 런타임·서비스의 앞날을 이렇게 적는다.
+
+- 런타임 — "We will support the Deno runtime for another year with monthly releases containing bug fixes and security updates." 그리고 "After that year we will end our development of the Deno runtime."
+- 오픈소스 — "Deno will remain open source, and we welcome others who want to continue its development."
+- Deno Deploy — "Deno Deploy will continue operating for six months before shutting down." 유료 고객에게는 Cloudflare Workers로의 이전을 돕는다고 적는다.
+- JSR — "JSR will continue operating, with its infrastructure moving to Cloudflare."
+
+(출처: [Deno is joining Cloudflare](https://deno.com/blog/cloudflare), 2026-10-09, 1차)
+
+2절은 Deno가 2.0에서 「Node 호환」으로 노선을 틀었다고 적었다.\
+그 노선의 끝은 기능의 끝이 아니라 **개발 주체의 퇴장**으로 왔다 — 글은 런타임 개발을 1년 뒤 끝낸다고 적고, 그 뒤를 이을 사람은 열어 둔다.\
+글에는 런타임의 라이선스나 거버넌스를 따로 적은 문장이 없다.
+
+그 사이의 릴리스는 2.9의 패치뿐이다 — 2.9.8(2026-10-21), 2.9.9.\
+2.9.9는 **두 1차 표기가 어긋난다** — GitHub 릴리스 본문의 머리줄은 "2.9.9 / 2026.12.07"이고, 그 릴리스의 게시 시각은 2026-12-09다. (출처: [denoland/deno 릴리스](https://github.com/denoland/deno/releases), 1차)
+
+#### 런타임 — Bun 1.4.x
+
+Bun 1.4(2026-08-20) 뒤로는 1.4.1(09-04)·1.4.2(09-05)가 나왔고, 2026-09-20 뒤로는 **1.4.3(10-10)·1.4.4(10-22)·1.4.5(11-19)** 세 번이다. (출처: [Bun 블로그 목록](https://bun.com/blog), 1차)
+
+- **1.4.3 — `bun check`.** 공지는 "`bun check` is an incredibly fast TypeScript type checker that passes 100% of TypeScript 7.0.2's conformance test suite."라고 적고, 이어서 "It's a port of typescript-go."라고 적는다.\
+  즉 3절의 TypeScript 7(Go 판)을 Bun 쪽으로 옮긴 타입 검사기다. (출처: [Bun v1.4.3](https://bun.com/blog/bun-v1.4.3), 1차)
+- **1.4.4 — `bun fmt`.** 공지의 첫 항목은 "`bun fmt`: a formatter built into Bun"이다.\
+  같은 공지에 "root certificates are updated to NSS 3.131.1"과 "This release includes security fixes for TLS, WebSocket, the database clients and the package manager."가 있다. (출처: [Bun v1.4.4](https://bun.com/blog/bun-v1.4.4), 1차)
+- **1.4.5 — 보안 릴리스.** 공지는 "This is a security release."라고 적고, 고친 영역을 "HTTP/3, TLS and DNS"로 든다. (출처: [Bun v1.4.5](https://bun.com/blog/bun-v1.4.5), 1차)
+
+#### 2026-10 의 인증서 사고 — Node와 Deno에 닿았다
+
+2026년 10월, 인증 기관 eMudhra의 중간 인증서가 위험해진 일(Node 공지의 표현은 "eMudhra Intermediate CA Compromise")이 이 갈래의 런타임에도 닿았다.\
+**이 갈래에서 1차 출처로 확인한 것은 Node와 Deno 둘이다.**
+
+- **Node.js** — 2026-10-21 보안 릴리스의 의존성 갱신 목록에 "ca-cert (eMudhra Intermediate CA Compromise) on 26.x, 24.x, 22.x"가 있다.\
+  공지는 그 항목을 더 설명하지 않는다. (출처: [October 2026 Security Releases](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases), 1차)\
+  같은 날의 26.12.1 릴리스 노트에는 "crypto: update root certificates to NSS 3.131.1" 커밋이 있고, 같은 노트의 Notable Changes에는 "tls: reject chains containing blocked public keys"도 있다 — 두 줄 모두 eMudhra라는 글자가 없어서 이 문서는 사고와 잇지 않는다. (출처: [Node.js 26.12.1](https://nodejs.org/en/blog/release/v26.12.1), 1차)
+- **Deno** — 2.9.8(2026-10-21)의 변경 목록에 "fix(tls): distrust compromised eMudhra certificate authorities (#37046)"가 있다. (출처: [denoland/deno v2.9.8](https://github.com/denoland/deno/releases/tag/v2.9.8), 1차)
+- **Bun** — 1.4.3·1.4.4·1.4.5 공지에서 eMudhra·emSign이라는 글자를 찾지 못했다.\
+  1.4.4가 루트 인증서를 NSS 3.131.1로 올린 것은 위에 적었지만, 공지가 그것을 이 사고와 잇지 않으므로 이 문서도 잇지 않는다.
+
+> **"Node도 Deno도 고쳤다"를 같은 일로 읽으면 안 된다.**\
+> Node 공지는 「ca-cert 의존성 갱신」으로, Deno는 「해당 인증 기관을 신뢰하지 않게(distrust)」로 적는다 — 각자 무엇을 어떻게 바꿨는지는 그 표현 이상으로 이 문서가 확인하지 않았다.
+
+#### 빌드·도구 — TypeScript 7.1이 RC까지 왔다
+
+3절이 「7.1에 예정」이라 적은 프로그래매틱 API가 7.1에 실렸다.
+
+| 판 | 날짜 |
+|----|------|
+| TypeScript 7.1 Beta | 2026-10-20 |
+| TypeScript 7.1 RC | 2026-12-04 |
+| TypeScript 7.1 정식 | 2026-12-10 현재 **아직 없다** |
+
+(출처: [TypeScript 블로그 목록](https://devblogs.microsoft.com/typescript/)·[microsoft/TypeScript 릴리스](https://github.com/microsoft/TypeScript/releases), 1차)
+
+- RC 공지의 문장은 "TypeScript 7.1 ships a new API that allows building powerful tools and utilities using our syntactic and semantic analyses."다.\
+  API는 하나로 묶이지 않고 `typescript/sync`·`typescript/async`·`typescript/fs`·`typescript/ast` 같은 진입점으로 나뉜다. (출처: [Announcing TypeScript 7.1 RC](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/), 1차)
+- 베타 공지가 적는 한계가 하나 있다 — "If you need to provide some level of file watching, that currently needs to be done separately." (출처: [Announcing TypeScript 7.1 Beta](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-beta/), 1차)
+- 3절이 「6.0에 머물러야 한다」고 적은 Volar에 대해 RC 공지는 "In fact, with TypeScript 7.1, Volar's core model is now a first-class citizen."이라고 적는다 — 그 장치가 「content mappers」라는 새 플러그인 지점이다. (출처: RC 공지, 1차)
+- RC 공지는 7.1이 "feature-complete"라 적고 정식을 약 2주 뒤로 내다보지만, 날짜를 박지는 않는다. (출처: RC 공지, 1차)
+
+> 그러니 「TypeScript 7에 이제 API가 있다」는 2026-12-10 현재 **RC 기준의 문장**이다.\
+> RC 공지도 그 API가 stable이라고 적지 않는다 — 파트너 팀과 함께 다듬는 중이라고 적는다.
+
+#### 빌드·도구 — Vite 8.4, 그리고 Vite의 보안 권고
+
+- **Vite 8.4**가 2026-11-26에 나왔다. 그 앞의 8.2(2026-07-30)·8.3(2026-09-10)은 블로그 글 없이 GitHub 릴리스로만 나왔다. (출처: [Vite 블로그 목록](https://vite.dev/blog)·[vitejs/vite 릴리스](https://github.com/vitejs/vite/releases), 1차)\
+  8.4 공지가 드는 항목에는 "Allow-list Based File Serve Check"와 "Highly Experimental Bundled Dev Mode for SSR" 등이 있다. (출처: [Announcing Vite 8.4](https://vite.dev/blog/announcing-vite8-4), 1차)
+- **2026-11-10 에 critical 권고(CVE-2026-140097)가 공개됐다** — 제목은 "Remote code execution using `__vite-browser-external` virtual module", CVSS 4.0 9.1.\
+  영향 범위는 vite 4.0.0부터 8.3.6까지(계열별), 수정판은 8.3.7·8.2.5·8.1.7·7.3.8·6.4.6이다. 같은 권고가 `vite-plus` 1.5.0 이하에도 닿고, 그쪽 수정판은 1.5.1이다.\
+  **조건이 붙는다** — 개발 서버를 `--host`·`server.host`로 네트워크에 드러낸 경우에만 해당한다. (출처: [GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7), 1차)
+- 2026-09-20 뒤 vitejs/vite의 보안 권고는 이 critical 한 건을 포함해 여섯 건이다. (출처: [vitejs/vite 보안 권고](https://github.com/vitejs/vite/security/advisories), 1차)
+  - 2026-10-06 — 여러 계열(8.3.3·8.2.4·8.1.6·7.3.7·6.4.4)을 한꺼번에 고친 세 건(low 1·medium 2).
+  - 2026-10-21 — medium 한 건(CVE-2026-118662, "`server.fs.deny` bypassed with queries for v6"). v6 계열만 해당하고 수정판은 6.4.5다.
+  - 2026-11-26 — medium 한 건(CVE-2026-140098). 제목이 "[beta only]"로 시작하고, 영향 판은 8.4.0-beta.1, 수정판은 8.4.0-beta.2다.
+
+#### 빌드·도구 — Next.js 16.4·16.5, 그리고 보안 릴리스
+
+- **Next.js 16.4**(2026-10-06) — 공지는 Cache Components를 두고 "it will become the default in Next.js 17"이라 적고, 이 릴리스부터 `create-next-app`으로 새로 만드는 앱에 Cache Components가 기본으로 켜진다고 적는다. React 19.3을 싣는다. (출처: [Next.js 16.4](https://nextjs.org/blog/next-16-4), 1차)
+- **Next.js 16.5**(2026-12-02) — 실험 기능으로 Go Route Handler(`route.go`)를 들였다. 공지의 문장은 "Next.js 16.5 introduces experimental native Route Handler support, starting with Go."다. (출처: [Next.js 16.5](https://nextjs.org/blog/next-16-5), 1차)\
+  같은 공지의 빌드 속도 수치(콜드 컴파일 약 4.2배 등)는 **Vercel 대시보드를 30코어·60GB 빌드 머신에서 컴파일한** 값이다 — "we benchmarked compilation of Vercel's dashboard on a 30-core, 60 GB build machine".
+- **보안 릴리스가 정기·비정기로 이어졌다.** Next.js의 보안 글 목록에 정기 보안 릴리스(2026-09-30·11-03, 그리고 2026-12-01 글이 예고한 12-15)와 비정기(out-of-band) 업데이트 두 번(2026-09-22·10-14)이 있다. (출처: [Next.js 보안 글 목록](https://nextjs.org/blog/security), 1차)\
+  10-14 업데이트는 critical 두 건을 고쳤고, 그중 하나가 아래 React 권고를 상류로 둔 「`use cache` 함수가 typed array를 돌려줄 때의 무인증 원격 코드 실행」이다. (출처: [Next.js Security Update for Upstream Vulnerabilities](https://nextjs.org/blog/nextjs-security-update-october-14-2026), 1차)\
+  9-22 업데이트는 `next/og`의 Node.js `ImageResponse`가 쓰는 Satori 쪽 문제로, 영향 범위는 ">=16.2.0 <16.3.6"이다. (출처: [Next.js Security Update for a Critical Upstream Issue](https://nextjs.org/blog/nextjs-security-update-september-22-2026), 1차)
+
+#### 프레임워크 — React: RSC 원격 코드 실행이 한 번 더
+
+4절의 RSC 보안 표는 2026-01-26 에서 끝났다.\
+**2026-09-20 판이 놓친 세 줄**이 먼저 있다 — 모두 서비스 거부, CVSS v3 7.5다.
+
+| 공지일 | CVE | 무엇 | 심각도 | 수정판 |
+|--------|-----|------|--------|--------|
+| 2026-04-08 | CVE-2026-23869 | 서비스 거부(RSC) | High, CVSS v3 7.5 | 19.0.5 · 19.1.6 · 19.2.5 |
+| 2026-05-06 | CVE-2026-23870 | 서비스 거부(RSC) | High, CVSS v3 7.5 | 19.0.6 · 19.1.7 · 19.2.6 |
+| 2026-07-21 | CVE-2026-44907 | 서비스 거부(Server Functions) | High, CVSS v3 7.5 | 19.0.8 · 19.1.9 · 19.2.8 |
+
+(출처: [react/react 보안 권고](https://github.com/react/react/security/advisories) — [GHSA-479c-33wc-g2pg](https://github.com/react/react/security/advisories/GHSA-479c-33wc-g2pg)·[GHSA-rv78-f8rc-xrxh](https://github.com/react/react/security/advisories/GHSA-rv78-f8rc-xrxh)·[GHSA-wx67-qw84-cm4g](https://github.com/react/react/security/advisories/GHSA-wx67-qw84-cm4g), 1차)
+
+그리고 2026-09-20 뒤에 **두 줄이 더 붙는다.**\
+이 두 건의 점수는 **CVSS 4.0**으로 매겨져 있다 — 위·4절 표의 v3 점수(10.0·7.5 등)와 같은 척도가 아니다.
+
+| 공지일 | CVE | 무엇 | 심각도 | 수정판 |
+|--------|-----|------|--------|--------|
+| 2026-10-14 | CVE-2026-126187 | 무인증 원격 코드 실행 | Critical, CVSS 4.0 9.5 | 19.0.9 · 19.1.10 · 19.2.9 · 19.3.1 |
+| 2026-10-14 | CVE-2026-130165 | 서비스 거부(Server Functions) | High, CVSS 4.0 8.2 | 19.0.9 · 19.1.10 · 19.2.9 · 19.3.1 |
+
+- CVE-2026-126187의 영향 범위는 `react-server-dom-webpack`·`-parcel`·`-turbopack`의 "19.0.0 through 19.0.8, 19.1.0 through 19.1.9, 19.2.0 through 19.2.8 and 19.3.0"이다.\
+  권고는 범위를 좁히는 문장을 함께 적는다 — "This only affects extremely rare cases where responses transport multiple typed arrays and an attacker-controlled value." (출처: [GHSA-xqc2-xf4c-x3h3](https://github.com/react/react/security/advisories/GHSA-xqc2-xf4c-x3h3), 1차)
+- 서비스 거부 쪽은 같은 날 같은 수정판으로 나왔다. (출처: [GHSA-h3gv-c5rc-p453](https://github.com/react/react/security/advisories/GHSA-h3gv-c5rc-p453), 1차)
+- 수정판 네 개의 GitHub 릴리스가 모두 2026-10-14다. 2025-12의 사건과 달리 **react.dev 블로그에는 이 건의 글이 없다** — 2026-12-10 에 연 블로그 목록의 마지막 글은 "React 19.3"(2026-09-09)이다. (출처: [react/react 릴리스](https://github.com/react/react/releases)·[React 블로그 목록](https://react.dev/blog), 1차)
+
+React 20은 2026-12-10 에도 없다. (출처: 같은 블로그 목록·릴리스 목록, 1차)
+
+#### 프레임워크 — Angular 22.x
+
+- 이 기간의 Angular는 v22의 마이너만 냈다 — **v22.2.0(2026-09-23)**, **v22.3.0(2026-11-18)**. (출처: [angular/angular 릴리스](https://github.com/angular/angular/releases), 1차)
+- **2026-09-20 판이 놓친 변경 — Angular의 메이저 주기가 6개월에서 12개월로 바뀌었다.**\
+  공식 릴리스 페이지는 다음 메이저 v23.0을 "\~ June 2027"로 두고, 주기를 "A major release every 12 months"로 적는다. (출처: [Angular — Releases](https://angular.dev/reference/releases), 2026-12-10 열람, 1차)\
+  그 문서를 바꾼 커밋은 "docs: add v23 release and change to yearly release cycle"이다(작성 2026-07-16, 반영 2026-07-24) — 9-20 보다 앞이다.\
+  같은 커밋이 "A major release every 6 months"를 "every 12 months"로, 지원 기간 "supported for 18 months"를 "supported for 24 months"로, Active 기간 6개월을 12개월로 바꿨다. (출처: [angular/angular 커밋 25dbe79507](https://github.com/angular/angular/commit/25dbe79507), 1차)
+- angular/angular의 보안 권고 목록에는 2026-09-20 뒤 공개된 항목이 7건 있고, 그중 high가 4건이다 — high 넷 가운데 셋이 서버 사이드 렌더링(SSR)의 서비스 거부다. (출처: [angular/angular 보안 권고](https://github.com/angular/angular/security/advisories), 1차)
+
+#### 프레임워크 — Solid 2.0 정식
+
+원문 06편이 시그널(7-1절)을 이야기하며 1.0(2021)으로 다룬 Solid가 **2026-11-17에 2.0 정식**을 냈다.\
+GitHub 릴리스 `solid-js@2.0.0`의 제목은 "v2.0.0 - The Long Hold"이고, 본문은 "Solid 2.0 takes the next step, and today it reaches stable."이라 적는다. (출처: [solidjs/solid 릴리스 solid-js@2.0.0](https://github.com/solidjs/solid/releases/tag/solid-js@2.0.0), 2026-11-17, 1차)
+
+#### "JavaScript" 상표 다툼 — 합의 협상으로 중지됐다
+
+2절이 「결론을 확인하지 못했다」고 둔 사건이다.\
+USPTO 상표심판원의 사건 기록(취소 사건 92086835)을 직접 열면 그 뒤가 이렇다.
+
+| 기록 번호 | 날짜 | 기록 문구 |
+|-----------|------|-----------|
+| 16 | 2025-08-06 | ANSWER |
+| 17 | 2025-10-22 | STIPULATED PROTECTIVE ORDER |
+| 19\~26 | 2025-12-18 \~ 2026-07-28 | 기한 연장 신청과 허가가 네 번 |
+| 27 · 28 | 2026-08-28 | D MOT TO SUSP W/ CONSENT PEND SETTL NEGOTIATIONS · SUSPENDED |
+| 29 · 30 | 2026-11-23 | D MOT TO SUSP W/ CONSENT PEND SETTL NEGOTIATIONS · SUSPENDED |
+
+(출처: [TTABVUE — Cancellation 92086835](https://ttabvue.uspto.gov/ttabvue/v?pno=92086835&pty=CAN), 2026-12-10 열람, 1차)
+
+- 2025-06-27 글이 예고한 「8월 7일 답변」은 기록상 **2025-08-06의 ANSWER**로 남아 있다.
+- **2026-09-20 판이 놓친 Deno 글이 하나 있다.** 2025-09-18 Ryan Dahl의 "Help Us Raise $200k to Free JavaScript from Oracle"이다.\
+  글은 "On August 6th, 2025, Oracle for the first time addressed the validity of the trademark."라고 적어 위 ANSWER와 날짜가 맞고, "Ten months in, we're finally reaching the crucial discovery phase."라고 적는다. (출처: [Help Us Raise $200k to Free JavaScript from Oracle](https://deno.com/blog/javascript-tm-gofundme), 2025-09-18, 1차)\
+  즉 **Deno 측은 디스커버리 단계에 들어선다고 적었다.** 디스커버리가 실제로 어디까지 갔는지는 위 사건 기록의 문구로는 알 수 없다.
+- 사건은 **2026-08-28 부터 합의 협상(settlement negotiations)을 이유로 중지**됐고, 2026-11-23 에 같은 이유로 다시 중지됐다.\
+  2026-08-28은 2026-09-20 판의 기준일보다 앞이다 — 그 판은 Deno 블로그만 보고 이 기록을 보지 않았다.
+- 기록의 문구는 「합의 협상 중」이지 「합의했다」가 아니다. **결론은 2026-12-10 에도 없다.**\
+  Deno 블로그의 이 사건 글은 2025-09-18의 모금 글이 마지막이고, 10-09의 Cloudflare 글은 이 사건을 다루지 않는다. (출처: [Deno 블로그 목록](https://deno.com/blog)·[Deno is joining Cloudflare](https://deno.com/blog/cloudflare), 1차)
+---
+
 ## 원문이 「예정」·「진행 중」이라 한 것은 어떻게 됐나
 
 원문이 마침표를 찍지 못하고 넘긴 것들이다. 이 문서의 가장 큰 값이 여기 있다.
@@ -328,20 +583,34 @@ Vite 8 공지가 드는 숫자(Linear 46초 → 6초 등)는 **베타·프리뷰
 | Turbopack이 "Next.js 16(2025)부터 기본 번들러" | `05-빌드-생태계.md` 320행 | **맞다.** 실제 날짜는 2025-10-21, 그 릴리스에서 stable |
 | Babel의 변환이 "swc·oxc로 옮겨가고 있다" | `05-빌드-생태계.md` 226행 | Vite 8이 Oxc를 툴체인의 컴파일러 자리에 놓았다. 다만 **TypeScript 컴파일러 자체는 Rust가 아니라 Go로 갔다**(TypeScript 7.0) |
 
+위 표는 원문의 「진행 중」을 2026-09-20 에 본 결과다.\
+그 판이 스스로 「예정」·「진행 중」이라 적은 것을 2026-12-10 에 다시 보면 이렇다(근거는 5절).
+
+| 2026-09-20 판의 서술 | 2026-12-10 에 다시 보니 |
+|---------------------|------------------------|
+| TypeScript 7의 프로그래매틱 API는 "7.1에 **예정**" | **RC까지 왔다.** 7.1 Beta(10-20)·RC(12-04)에 새 API가 실렸다. 정식은 아직이다 |
+| 「JavaScript」 상표 취소 청구 — "결론은 **확인하지 못했다**" | **중지됐다.** 2026-08-28·11-23 두 번, 합의 협상을 이유로 suspended. 결론은 아직 없다 |
+| Temporal 등 Stage 4 넷은 "발행 **예정** 2027" | **아직 예정이다.** 2026-11-24 ES2027 초안에 `DisposableStack`·`Atomics.pause`·`Iterator.zip`은 들어갔고, Temporal API는 아직 없다 |
+| Stage 3 12건 — "표준 편입이 보장된 단계가 아니다" | 다섯이 Stage 4로 올라갔다(Iterator Chunking·Includes·Join, Dynamic Code Brand Checks, Import Text). 하나가 새로 들어와 8건 |
+| Next.js 16의 Build Adapters API **alpha**, 파일시스템 캐싱 **beta** | **2026-09-20 전에 이미 stable이었다** — 그 판의 잘못이다. 캐싱(`next dev`)은 16.1, Adapter API는 16.2 |
+| Node.js 26 = Current, 24 = Active LTS | **예정대로 넘어갔다.** 26 → Active LTS(10-28, 'Lithium'), 24 → Maintenance LTS(10-20) |
+
 ---
 
 ## 아직 안 끝난 것
 
 「정식이 됐다」로 읽히면 안 되는 것들이다.
 
-- **Temporal · Explicit Resource Management(`using`) · Atomics.pause · Joint Iteration** — Stage 4(완료)이지만 **발행 예정 연도는 2027**이다.\
-  ES2026(17판) 본문에는 없다.\
-  다만 **런타임에는 이미 있다** — Node.js 26은 Temporal을 기본으로 켜고, Node.js 24는 `using`을 들여왔다.\
+- **Stage 4인데 ES2026에 없는 것** — Temporal · Explicit Resource Management(`using`) · Atomics.pause · Joint Iteration · Iterator Chunking · Iterator Includes · Iterator Join · Dynamic Code Brand Checks는 **발행 예정 연도가 2027**이고, Import Text는 그 칸이 비어 있다.\
+  ES2026(17판) 본문에는 없다. 2026-11-24 의 ES2027 초안에는 `DisposableStack`·`Atomics.pause`·`Iterator.zip`·`chunks`·`includes`·`join`이 들어갔지만 **Temporal API는 아직 없다.**\
+  다만 **런타임에는 이미 있다** — Node.js 26은 Temporal을 기본으로 켜고, Node.js 24는 `using`을 들여왔고, Node.js 27 알파는 `Iterator.zip`·`join`·`includes`를 기본으로 켰다.\
   "런타임에서 쓸 수 있다"와 "현재 판 표준에 실려 있다"가 지금 갈라져 있다.
-- **Stage 3 제안 12건** — Source Phase Imports, Deferring Module Evaluation, Import Text, Iterator Chunking/Includes/Join, Error Stack Accessor, RegExp Buffer Boundaries, Await Dictionary 등. 구현·피드백 단계이고, 표준 편입이 보장된 단계가 아니다.
-- **TypeScript 7.0의 프로그래매틱 API** — 아직 없다. 7.1에 **예정**돼 있고, 그때까지 TypeScript를 라이브러리로 끼워 쓰는 도구들은 6.0에 머문다.
-- **"JavaScript" 상표 취소 청구** — 사기 주장은 2025-06-18 각하, 일반명칭화·포기 주장은 계속. **2026-09-20 현재 결론은 확인하지 못했다.**
-- **Next.js 16의 일부 기능** — Build Adapters API는 **alpha**, Turbopack 파일시스템 캐싱은 **beta**로 표시돼 있다.
+- **Stage 3 제안 8건** — Legacy RegExp features, Source Phase Imports, Deferring Module Evaluation, Non-extensible Applies to Private, Error Stack Accessor, RegExp Buffer Boundaries, Await Dictionary, Curtailing the power of "Thenables". 구현·피드백 단계이고, 표준 편입이 보장된 단계가 아니다.
+- **TypeScript 7.1** — 프로그래매틱 API를 실은 7.1은 2026-12-10 현재 **RC**다. 정식 날짜는 RC 공지에 박혀 있지 않고, RC 공지도 그 API를 stable이라 부르지 않는다.
+- **"JavaScript" 상표 취소 청구** — 사기 주장은 2025-06-18 각하, 일반명칭화·포기 주장은 남아 있다. 2026-08-28 부터 합의 협상을 이유로 **중지(suspended)** 상태이고, **결론은 없다.**
+- **Deno 런타임** — Deno 팀은 Cloudflare로 가고, 런타임은 2026-10-09 부터 1년 동안 월간 버그·보안 릴리스만 받은 뒤 그 팀의 개발이 끝난다. 그 뒤를 누가 잇는지는 정해지지 않았다(글은 "we welcome others"라고만 적는다).
+- **Node.js 27** — 알파 단계다. 일정표의 Current Start는 2027-04-22이고, 일정표는 "Dates are subject to change"를 함께 적는다.
+- **Next.js 17** — 16.4 공지가 「Cache Components가 17에서 기본이 된다」고 적었을 뿐, 2026-12-10 현재 17은 나오지 않았다. 12-15 정기 보안 릴리스가 예고돼 있다.
 - **ES2026 명세의 서문** — 17판 서문에는 아직 "ECMAScript 2026이 무엇을 들여왔다"는 문단이 없다. 이 문서의 ES2026 목록은 TC39 완료 제안 목록과 본문 확인에 근거한 것이다.
 
 ---
@@ -357,13 +626,25 @@ Vite 8 공지가 드는 숫자(Linear 46초 → 6초 등)는 **베타·프리뷰
 > 예: ES2026(17판)이 2026년의 스냅샷이고, 그 뒤 Stage 4에 닿은 것은 다음 스냅샷으로 간다.
 
 > **LTS (Long-Term Support)** — 오래 고쳐 주기로 약속한 버전 계열.\
-> 예: Node.js는 짝수 계열만 LTS로 들어가고, 24.x는 2025-10-28부터 Active LTS다.
+> 예: Node.js는 26까지 짝수 계열만 LTS로 들어갔고, 27부터는 모든 계열이 LTS가 된다(5절). 26.x는 2026-10-28부터 Active LTS다.
 
 > **이식(port) vs 재작성(rewrite)** — 이식은 원래 코드의 구조·논리를 유지한 채 다른 언어로 옮기는 것, 재작성은 설계부터 새로 하는 것.\
 > 예: TypeScript 7은 스스로를 Go로의 **이식**이라 부르고, 원본과 결과가 일치하도록 구조를 유지했다고 적는다.
 
 > **일반명칭화(genericness)** — 상표가 그 물건의 일반 이름이 되어 버려 상표로서의 힘을 잃는 것.\
 > 예: Deno가 "JavaScript"는 브랜드가 아니라 언어 이름이라며 취소를 청구한 근거 중 하나다.
+
+> **Alpha 단계(Node.js)** — Node.js 27부터 생긴, 첫 Current 릴리스 전의 여섯 달.\
+> 예: 27.x는 2026-10에 알파로 시작해 일정표상 2027-04-22에 Current가 된다.
+
+> **out-of-band 보안 업데이트** — 정해 둔 정기 보안 릴리스 날짜를 기다리지 않고 따로 내는 보안 업데이트.\
+> 예: Next.js의 2026-09-22·10-14 업데이트가 이것이고, 2026-09-30·11-03은 정기 보안 릴리스다.
+
+> **중간 인증서(intermediate CA)** — 루트 인증서 아래에서 실제 서버 인증서에 서명하는 인증서.\
+> 예: Node.js의 2026-10 보안 공지는 이 사고를 "eMudhra Intermediate CA Compromise"라 부르고, 같은 날 Deno 2.9.8은 그 인증 기관을 신뢰하지 않게 했다("distrust").
+
+> **중지(suspended)** — 심판 절차가 끝나지 않은 채 멈춰 있는 상태. 기각·인용 같은 결론이 아니다.\
+> 예: "JavaScript" 상표 취소 사건은 2026-08-28 부터 합의 협상을 이유로 중지돼 있다.
 
 ---
 
@@ -372,7 +653,9 @@ Vite 8 공지가 드는 숫자(Linear 46초 → 6초 등)는 **베타·프리뷰
 이 문서는 **재서술이 아니라 새로 쓴 것**이다.\
 앞의 01\~06편은 `~/project/js-history/`의 원문을 정본으로 두고 옮긴 것이지만, 이 편에는 대조할 원문이 없다.\
 그래서 원문 대조가 하던 자리를 **출처**가 대신한다 — 아래 모든 사실 주장에는 출처가 붙어 있고, 확인하지 못한 것은 적지 않았다.\
-기준일은 **2026-09-20**이다. 이 날 이후의 일은 담기지 않았다.
+기준일은 **2026-12-10**이다. 이 날 이후의 일은 담기지 않았다.\
+처음 판의 기준일은 2026-09-20이었고, 아래 표의 1\~31은 그 판의 출처, 32부터는 2026-12-10 판에서 더한 출처다.\
+32번부터는 모두 2026-12-10 에 열었다. 1\~31번의 「2026-09-20 열람」 표기는 그 판에서 연 날이며, 그중 이 판에서 다시 연 것은 표 아래에 따로 적었다.
 
 ### 1차 출처 (표준 문서 · 릴리스 노트 · 공식 블로그)
 
@@ -409,6 +692,46 @@ Vite 8 공지가 드는 숫자(Linear 46초 → 6초 등)는 **베타·프리뷰
 | 29 | Angular — Releases (v21.0.0·v22.0.0 날짜) | https://angular.dev/reference/releases | 2026-09-20 열람 |
 | 30 | angular/angular — CHANGELOG.md (21.0.0, 2025-11-19) | https://github.com/angular/angular/blob/main/CHANGELOG.md | 2026-09-20 열람 |
 | 31 | angular/angular-cli — CHANGELOG.md (21.0.0, 2025-11-19) | https://github.com/angular/angular-cli/blob/main/CHANGELOG.md | 2026-09-20 열람 |
+| 32 | tc39/proposals — 커밋 기록 (단계 변경과 회의 날짜) | https://github.com/tc39/proposals/commits/main | 2026-12-10 열람 |
+| 33 | ECMA-262 초안 (ECMAScript 2027, Draft 2026-11-24) | https://tc39.es/ecma262/ | 2026-11-24 |
+| 34 | nodejs/Release — 커밋 기록 (#1188 Alpha 단계·v27 일정) | https://github.com/nodejs/Release/commits/main/README.md | 2026-12-10 열람 |
+| 35 | Node.js 26.13.0 'Lithium' (LTS) | https://nodejs.org/en/blog/release/v26.13.0 | 2026-10-28 |
+| 36 | Node.js 27.0.0-alpha.0.0.0 (Alpha) | https://nodejs.org/en/blog/release/v27.0.0-alpha.0.0.0 | 2026-10-29 |
+| 37 | Node.js 26.12.1 (Current) | https://nodejs.org/en/blog/release/v26.12.1 | 2026-10-21 |
+| 38 | Wednesday, October 21, 2026 Security Releases | https://nodejs.org/en/blog/vulnerability/october-2026-security-releases | 2026-10-21 |
+| 39 | Wednesday, November 11, 2026 Security Releases | https://nodejs.org/en/blog/vulnerability/november-2026-security-releases | 2026-11-11 |
+| 40 | Wednesday, December 9, 2026 Security Releases | https://nodejs.org/en/blog/vulnerability/december-2026-security-releases | 2026-12-09 |
+| 41 | Deno is joining Cloudflare (Ryan Dahl) | https://deno.com/blog/cloudflare | 2026-10-09 |
+| 42 | Deno 블로그 목록 | https://deno.com/blog | 2026-12-10 열람 |
+| 43 | denoland/deno 릴리스 (v2.9.8·v2.9.9) | https://github.com/denoland/deno/releases | 2026-12-10 열람 |
+| 44 | Bun v1.4.3 | https://bun.com/blog/bun-v1.4.3 | 2026-10-10 |
+| 45 | Bun v1.4.4 | https://bun.com/blog/bun-v1.4.4 | 2026-10-22 |
+| 46 | Bun v1.4.5 | https://bun.com/blog/bun-v1.4.5 | 2026-11-19 |
+| 47 | Announcing TypeScript 7.1 Beta | https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-beta/ | 2026-10-20 |
+| 48 | Announcing TypeScript 7.1 RC | https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/ | 2026-12-04 |
+| 49 | microsoft/TypeScript 릴리스 | https://github.com/microsoft/TypeScript/releases | 2026-12-10 열람 |
+| 50 | Announcing Vite 8.4 | https://vite.dev/blog/announcing-vite8-4 | 2026-11-26 |
+| 51 | vitejs/vite 릴리스 · 보안 권고 | https://github.com/vitejs/vite/releases · https://github.com/vitejs/vite/security/advisories | 2026-12-10 열람 |
+| 52 | GHSA-p4f5-76q4-ffq7 (CVE-2026-140097, Vite) | https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7 | 2026-11-10 |
+| 53 | Next.js 16.1 | https://nextjs.org/blog/next-16-1 | 2025-12-18 |
+| 54 | Next.js Across Platforms: Adapters, OpenNext, and Our Commitments | https://nextjs.org/blog/nextjs-across-platforms | 2026-03-25 |
+| 55 | Next.js 16.4 | https://nextjs.org/blog/next-16-4 | 2026-10-06 |
+| 56 | Next.js 16.5 | https://nextjs.org/blog/next-16-5 | 2026-12-02 |
+| 57 | Next.js Security Update for a Critical Upstream Issue | https://nextjs.org/blog/nextjs-security-update-september-22-2026 | 2026-09-22 |
+| 58 | Next.js Security Update for Upstream Vulnerabilities | https://nextjs.org/blog/nextjs-security-update-october-14-2026 | 2026-10-14 |
+| 59 | GHSA-xqc2-xf4c-x3h3 (CVE-2026-126187, React) | https://github.com/react/react/security/advisories/GHSA-xqc2-xf4c-x3h3 | 2026-10-14 |
+| 60 | GHSA-h3gv-c5rc-p453 (CVE-2026-130165, React) | https://github.com/react/react/security/advisories/GHSA-h3gv-c5rc-p453 | 2026-10-14 |
+| 61 | react/react 릴리스 (19.0.9·19.1.10·19.2.9·19.3.1) | https://github.com/react/react/releases | 2026-12-10 열람 |
+| 62 | angular/angular 릴리스 · 보안 권고 | https://github.com/angular/angular/releases · https://github.com/angular/angular/security/advisories | 2026-12-10 열람 |
+| 63 | TTABVUE — Cancellation 92086835 (Deno v. Oracle 사건 기록) | https://ttabvue.uspto.gov/ttabvue/v?pno=92086835&pty=CAN | 2026-12-10 열람 |
+| 64 | Help Us Raise $200k to Free JavaScript from Oracle (Ryan Dahl) | https://deno.com/blog/javascript-tm-gofundme | 2025-09-18 |
+| 65 | Evolving the Node.js Release Schedule | https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule | 2026-03-10 |
+| 66 | angular/angular 커밋 25dbe79507 (연 1회 메이저 주기) | https://github.com/angular/angular/commit/25dbe79507 | 2026-07-16 작성 · 2026-07-24 반영 |
+| 67 | GHSA-479c-33wc-g2pg · GHSA-rv78-f8rc-xrxh · GHSA-wx67-qw84-cm4g (React) | https://github.com/react/react/security/advisories | 2026-04-08 · 2026-05-06 · 2026-07-21 |
+| 68 | solidjs/solid 릴리스 solid-js@2.0.0 | https://github.com/solidjs/solid/releases/tag/solid-js@2.0.0 | 2026-11-17 |
+| 69 | Next.js 보안 글 목록 | https://nextjs.org/blog/security | 2026-12-10 열람 |
+
+1\~31번 가운데 이 판에서 다시 연 것은 3·4·5·12·16·18·19·23·29번(목록·일정 페이지)이다 — 2026-12-10 에 다시 열어 그 뒤의 항목을 읽었다. 표의 열람일 칸은 처음 판의 것을 그대로 두었다.
 
 ### 2차 출처
 
@@ -416,13 +739,25 @@ Vite 8 공지가 드는 숫자(Linear 46초 → 6초 등)는 **베타·프리뷰
 
 ### 확인하지 못해 뺀 것
 
-- **"JavaScript" 상표 다툼의 2025-06 이후 경과** — 2025-06-27 글이 예고한 일정(8/7 답변·9/6 디스커버리)까지만 적었다.\
-  그 일정이 실제로 어떻게 진행됐는지, 그리고 2026년의 결론은 Deno 측 1차 업데이트가 더 없어 확인하지 못했다.
+- **"JavaScript" 상표 다툼의 2025-06 이후 경과** — 2026-09-20 판은 2025-06-27 글이 예고한 일정(8/7 답변·9/6 디스커버리)까지만 적었다.\
+  **2026-12-10 판에서 바로잡는다** — 그 판은 2025-09-18 의 Deno 글("we're finally reaching the crucial discovery phase")을 놓쳤다. 그래서 「Deno 측 1차 업데이트가 더 없다」는 그 판의 서술은 틀렸다.\
+  2026-12-10 판에서 그 글과 USPTO 사건 기록으로 그 뒤를 이었다(5절). 다만 기록은 문구 한 줄씩이라, **합의 협상의 내용과 디스커버리가 실제로 어디까지 갔는지는 확인하지 못했다.**
 - **Angular v21 공지 본문** — `blog.angular.dev`(Medium 호스팅)가 403을 반환해 열지 못했다.\
   대신 열리는 1차 표면으로 대체했다 — `angular.dev/reference/releases`(날짜)와 `angular/angular`·`angular/angular-cli`의 CHANGELOG(21.0.0 항목).\
   그래도 공지 본문에만 있을 Signal Forms 같은 v21의 다른 항목은 여전히 적지 않았다.
 - **ES2026 서문의 판별 설명** — 17판 서문은 ES2025에서 끝난다. ES2026 항목은 TC39 완료 목록 + 본문 존재 확인으로 대신했다.
 
+2026-12-10 판에서 더 확인하지 못한 것은 이렇다.
+
+| 주장하지 않은 것 | 어디를 열었나 | 무엇을 못 찾았나 |
+|------------------|--------------|------------------|
+| Bun이 eMudhra 사고에 대응했다 | Bun v1.4.3·v1.4.4·v1.4.5 공지 전문 | eMudhra·emSign·distrust라는 글자 |
+| eMudhra 사고에서 Node가 무엇을 어떻게 바꿨나 | Node 10월 보안 공지, 26.12.1 릴리스 노트 | 「ca-cert」 한 줄 밖의 설명. 26.12.1 노트에는 "tls: reject chains containing blocked public keys" 줄도 있지만 eMudhra라는 글자가 없어 사고와 잇지 않았다 |
+| Deno 인수의 라이선스·거버넌스 | Deno is joining Cloudflare 전문 | 라이선스(MIT 등)·거버넌스 문장 |
+| TypeScript 7.1 정식 | TypeScript 블로그 목록·microsoft/TypeScript 릴리스 | 7.1 정식 글·태그(RC가 마지막이다) |
+| React 쪽의 2026-10-14 권고 해설 글 | react.dev 블로그 목록 | 2026-09-09 「React 19.3」 뒤의 글 |
+| Next.js 2026-09-30·11-03 정기 보안 릴리스의 내용 | Next.js 보안 글 목록(제목·날짜만) | 각 글의 본문은 열지 않았다 — 그래서 본문에서는 날짜만 적었다 |
+
 ---
 
-> 이 문서는 여기서 멈춘다. 2026-09-20 이후의 일은 다시 「그 뒤」가 필요하다.
+> 이 문서는 여기서 멈춘다. 2026-12-10 이후의 일은 다시 「그 뒤」가 필요하다.
