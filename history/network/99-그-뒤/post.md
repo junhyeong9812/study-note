@@ -1,4 +1,7 @@
-# 네트워크 — 그 뒤 (2026-09 기준)
+# 네트워크 — 그 뒤 (2026-12-10 기준)
+
+> 이 편은 2026-09-20 에 처음 썼고 2026-12-10 에 이어 썼다.\
+> 이어 쓴 자리는 소제목·표의 열·문단 머리에 **「2026-09-20 뒤」** 라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장과 기준일·간격·이어 읽을 자리를 말하는 문장만 고쳤다.
 
 ## 원본이 멈춘 자리
 
@@ -17,7 +20,7 @@
 | 05 응용 프로토콜 | gRPC(2015) · JSON RFC 8259(2017) |
 | 06 현대 네트워킹 | **HTTP/3 RFC 9114(2022-06)**, 그리고 "다음 진화"로만 언급된 eBPF 기반 사이드카리스 메시 |
 
-그래서 이 문서가 메우는 간격은 **2022년 6월 ~ 2026년 9월, 약 4년 3개월**이다.
+그래서 이 문서가 메우는 간격은 **2022년 6월 ~ 2026년 12월 10일, 약 4년 6개월**이다(첫 판은 2026-09-20 까지를 다뤘고, 9절부터가 그 뒤를 이어 쓴 부분이다).
 
 한 가지 미리 못 박아 둘 것이 있다.\
 아래에 나오는 **RFC가 발행됐다는 말은 "널리 쓰인다"는 뜻이 아니다.**\
@@ -163,6 +166,86 @@ RFC 9460은 여기에 **접속 조건**을 얹었다.
 > Istio가 GA 선언한 것은 **ambient 라는 또 하나의 데이터 평면 모드**이고, 사이드카 모드는 그대로 남아 있다.\
 > 출처가 말하는 것은 *"ambient 모드가 프로덕션에 쓸 만큼 안정됐다"* 까지다.
 
+### 9. 2026-09-20 뒤 — QUIC 멀티패스가 RFC가 됐다 (2026-11)
+
+2026-09-20 판의 「아직 안 끝난 것」 표 첫 줄(RFC Editor 큐에 있던 `draft-ietf-quic-multipath-21`)이 RFC로 나왔다.
+
+- **RFC 10069 — Managing Multiple Paths for a QUIC Connection**, **Proposed Standard**, **2026년 11월**(rfc-editor 의 표기는 월까지다).\
+  데이터트래커의 이 RFC 기록(history) 페이지에는 2026-11-07 에 *"RFC published"* 로 올라 있다.
+- 초록의 표현: *"This document specifies a multipath extension for the QUIC protocol to enable the simultaneous usage of multiple paths for a single connection."*
+- 1절은 원래의 QUIC(RFC 9000)과 무엇이 다른지를 이렇게 적는다.\
+  RFC 9000 9절의 연결 이전(connection migration)은 새 경로로 *옮겨 가고* 옛 경로의 자원을 놓는 방식이다.\
+  멀티패스 확장은 그 위에 **경로 식별자(path ID)** 를 두어, 경로마다 connection ID와 패킷 번호 공간을 따로 관리하며 *"enabling the use of multiple paths simultaneously"* 를 가능하게 한다.
+
+> **이 RFC가 정하지 않은 것도 초록이 직접 적는다.**\
+> *"This document does not specify address discovery or management, nor how applications using QUIC schedule traffic over multiple paths."*\
+> 즉 여러 경로를 **동시에 열고 관리하는 방법**까지가 이 RFC이고, 어느 경로로 얼마를 보낼지(스케줄링)는 정하지 않았다.\
+> 1절은 *"There are currently no IETF specifications that define scheduling algorithms for simultaneously (i.e., concurrently) using multiple paths."* 라고 적는다.
+
+### 10. 2026-09-20 뒤 — 양자 내성 서명이 X.509 인증서에 들어왔다 (2026-11)
+
+4절의 RFC 10024는 TLS의 **키 합의**에 양자 내성 방식을 넣었다.\
+2026년 11월에는 인증서(X.509)의 **서명**에 같은 "하이브리드" 방식을 쓰는 RFC가 나왔다.
+
+- **RFC 10073 — Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure**, **Proposed Standard**, **2026년 11월**(rfc-editor 표기 · 데이터트래커 기록 페이지의 "RFC published" 는 2026-11-06).
+- 초록의 표현: *"This document defines a PQ/T hybrid scheme with concrete instantiations that combine the US NIST Module-Lattice-Based Digital Signature Algorithm (ML-DSA) with traditional algorithms"* — 기존 쪽으로 RSASSA-PKCS1-v1_5 · RSASSA-PSS · ECDSA · Ed25519 · Ed448 을 든다.
+- 어디에 쓰는지도 초록이 한정한다 — ML-DSA를 받는 X.509·PKIX 환경에서, 운영자가 *"extra protection against breaks or catastrophic bugs in ML-DSA"* 를 원할 때다.
+- 하루 뒤 같은 방식을 CMS(Cryptographic Message Syntax)에 쓰는 **RFC 10082** 도 Proposed Standard로 나왔다(2026년 11월 · 데이터트래커 기록 페이지의 "RFC published" 는 2026-11-07).
+
+> 4절의 주의가 여기에도 그대로 걸린다.\
+> 이 RFC는 ML-DSA로 **기존 서명을 바꾼** 것이 아니라 둘을 **묶은** 방식을 정의했다.\
+> 그리고 RFC가 나왔다는 것은 명세가 합의됐다는 뜻이지, 웹 인증서가 이 방식으로 발급되고 있다는 뜻이 아니다(머리말의 구분).
+
+### 11. 2026-09-20 뒤 — 인증 기관의 중간 인증서 키가 새어 나갔다 — eMudhra (2026-10)
+
+원본 04편 「신뢰 사슬(Chain of Trust)」 절은 이렇게 적는다 — "서버 인증서는 보통 중간 CA가 서명하고, 중간 CA 인증서는 루트 CA가 서명한다."\
+2026년 10월, 그 사슬의 가운데 고리인 **중간 CA 인증서**(이하 중간 인증서)의 개인키를 누구나 계산해 낼 수 있었다는 사실이 드러났다.
+
+**무슨 일이었나.**\
+Mozilla가 연 사고 기록(Bugzilla 2083449)의 첫 글이 경위를 적는다.\
+2026-10-17 20:06 UTC에 Mozilla는 Chrome Root Program을 거쳐, 한 연구자가 *"the private key of 8 eMudhra Intermediate certificates have been compromised"* 라고 알린 보고를 받았다.\
+같은 글은 8개 가운데 6개가 TLS용(Chrome · Mozilla · Microsoft · Apple 루트 프로그램이 신뢰), 2개가 코드 서명용(Microsoft가 신뢰)이라고 적는다.\
+Google의 Chrome Security 블로그(2026-10-20)는 같은 보고를 Chrome Root Program이 **2026-10-17 18:05 UTC** 에 받았다고 적는다 — 두 시각은 받은 곳이 다르다(Mozilla 쪽 20:06 은 Chrome Root Program이 전달한 보고를 받은 시각이다).
+
+**왜 계산해 낼 수 있었나.**\
+Mozilla의 분석(같은 기록의 5번 글)에 따르면 키 자체가 잘못 만들어졌다.\
+P-384 개인키는 1부터 군의 위수(order)까지에서 무작위로 골라야 하는데, 영향받은 8개는 *"all used integers less than 256"* — 마지막 한 바이트를 빼면 전부 0이었다.\
+같은 글은 이 키들이 **2025년 4월 30일** 한 번의 키 생성 의식(key ceremony)에서 나온 중간 인증서 24개 가운데 B·C 계열의 P-384 키 8개라고 적는다.\
+eMudhra가 같은 기록에 올린 사고 보고서(82번 글, 2026-11-10)는 원인을 HSM 키의 wrap/unwrap 왕복 처리에 쓴 자체 Python 스크립트의 import 코드 결함으로 적는다 — 그 결함이 *"truncated the private value"* 했다는 것이다.
+
+**어떻게 막았나.** 아래 표는 1차 출처가 적은 조치만 날짜순으로 모은 것이다.
+
+| 날짜 (UTC 기준은 원문대로) | 누가 | 무엇 | 출처 |
+|---|---|---|---|
+| 2026-10-17 19:45 UTC | Chrome | 영향받은 중간 인증서의 SPKI 해시를 막는 **CRLSet** 갱신 | Google 블로그 |
+| 2026-10-17 22:59 UTC | Mozilla | **OneCRL** 로 Firefox에서 해당 인증서 신뢰 철회 완료 | Bugzilla 0번 글 |
+| 2026-10-18 09:38 UTC | eMudhra | 8개를 폐기(사유 `caCompromise`) | Bugzilla 1번 글 |
+| 2026-10-20 | Mozilla | 루트 **emSign ECC Root CA - G3** 의 신뢰를 긴급 철회하기로 결정 | Bugzilla 18번 글 |
+| 2026-10-20 | Microsoft | Windows의 Disallowed CTL을 비정기 갱신해 8개 키를 SPKI로 차단 | Microsoft 공지 |
+| 2026-10-26 (Edge 는 10-27) | Microsoft | eMudhra G3 루트 6개와 AAA Certificate Services 교차 서명 1개를 Windows(10-26) · Edge(10-27) 신뢰 목록에서 제거 | Microsoft 공지 |
+| 2026-10-27 (PDT, 예정으로 공지) | Chrome | emSign ECC Root CA - G3 를 Chrome Root Store에서 제거 | Google 블로그 |
+| 2026-11-07 | eMudhra | 같은 의식에서 만든 RSA-4096 중간 인증서 8개도 폐기(사유 `cessationOfOperation`) | Bugzilla 82번 글 |
+| 2026-11-16 | Microsoft | 공지의 표현으로 "the remaining ten eMudhra root certificates" 를 Windows · Edge 신뢰 목록에서 제거 | Microsoft 공지 |
+
+- Google 블로그의 2026-11-04 갱신: **emSign Root CA - G1** 으로 이어지는 TLS 인증서 가운데 가장 이른 SCT가 2026-11-16 23:59:59 UTC 뒤인 것은 *"will no longer be trusted by default in Chrome 153 and higher."*
+- Google 블로그는 피해 가능성의 범위도 적는다 — 차단 전에 이 6개 중간 인증서로 이어지는 TLS 인증서가 CT(Certificate Transparency)에 기록된 것이 없어서, CT를 강제하는 클라이언트(기본 설정의 Chrome 포함)에는 위조 인증서가 쓰일 수 없었다.
+- eMudhra는 같은 기록에서 공개 TLS 사업을 접는다고 적었다(43번 글, 2026-10-25) — *"We have taken the decision to exit the public TLS business"*.
+
+> **원본 04편과 이어 읽을 자리.**\
+> 04편 「신뢰 사슬」 절의 "서버 인증서 ← 중간 CA ← 루트 CA" 구조에서, 이번 사고는 **중간 고리**가 깨진 경우다.\
+> 위 표에서 보듯 브라우저·OS가 쓴 수단은 두 층이었다 — 깨진 중간 인증서만 막는 **폐기·차단 목록**(CRLSet · OneCRL · Disallowed CTL)과, 그 위의 **루트를 신뢰 목록에서 빼는 것**.\
+> Mozilla는 루트까지 뺀 이유를 *"This will protect clients which do not use revocation information or lack a mechanism to withdraw trust in specific intermediates."* 라고 적는다.
+
+### 12. 2026-09-20 뒤 — BGP 경로 검증 결과를 바깥으로 흘리지 말라는 지침 (2026-11)
+
+「아직 안 끝난 것」의 ASPA와 같은 갈래(RPKI 기반 BGP 보안)에서 운영 지침 하나가 RFC가 됐다.
+
+- **RFC 10102 — Guidance to Avoid Carrying Resource Public Key Infrastructure (RPKI) Validation States in BGP Path Attributes**, **Best Current Practice (BCP 250)**, **2026년 11월**(rfc-editor 표기 · 데이터트래커 기록 페이지의 "RFC published" 는 2026-11-30).
+- 1절이 짚는 관행: 라우터가 RPKI로 경로를 검증한 결과를 **BGP Community** 에 붙여 이웃에게 알리는 것.\
+  그렇게 하면 검증 결과가 바뀔 때마다(ROA를 새로 내거나 폐기할 때 등) 해당 경로 전부에 대해 BGP UPDATE를 다시 보내야 하고, 초록의 표현으로 *"may cause needless flooding of BGP UPDATE messages through the global Internet routing system"*.
+- 그래서 초록의 결론: *"operators should not associate BGP Prefix Origin Validation state with BGP routes using any form of BGP Communities carried across EBGP sessions."*
+- 3절은 이 지침이 ROA 검증만이 아니라 ASPA·BGPsec 같은 다른 RPKI 기반 검증에도 적용된다고 적는다.
+
 ## 원문이 「예정」이라 한 것은 어떻게 됐나
 
 원본 6편이 앞날에 대해 적은 문장은 많지 않다.\
@@ -173,24 +256,37 @@ RFC 9460은 여기에 **접속 조건**을 얹었다.
 | *"이 오버헤드가 7절 eBPF·사이드카리스(ambient) 메시로의 다음 진화를 낳는다"* | 06편 6절 | **왔다.** Cilium이 CNCF Graduated(2023-10-11), Istio ambient가 v1.24에서 GA(2024-11-07). |
 | *"다음 세대(eBPF 기반 사이드카리스 메시, AI 트래픽을 위한 엣지 추론)는 이 유연성과 가시성·효율의 균형을 다시 맞추는 작업이 될 것이다"* | 06편 영향과 의의 | 앞쪽(사이드카리스 메시)은 위와 같다. **뒤쪽(AI 트래픽을 위한 엣지 추론)의 진행은 1차 출처로 확인하지 못해 적지 않는다.** |
 
+2026-09-20 뒤 — 2026-12-10 에 이어 쓸 때 이 두 줄은 다시 찾아보지 않았다. 이 절의 표는 2026-09-20 판 그대로다.\
+2026-09-20 판이 「아직 안 끝난 것」에 올린 문서들의 결과는 바로 아래 표의 오른쪽 열에 있다.
+
 ## 아직 안 끝난 것
 
-아래는 **RFC가 아니다.** 2026-09-20 기준으로 IETF 데이터트래커에 올라 있는 상태를 그대로 옮긴다.
+아래 네 문서는 2026-09-20 에 **RFC가 아니었다.** 가운데 열은 그날 IETF 데이터트래커에 올라 있던 상태, 오른쪽 열은 2026-12-10 에 다시 연 상태다.\
+2026-12-10 기준으로 RFC가 된 것은 첫 줄(QUIC 멀티패스 → RFC 10069, 9절) 하나뿐이고, 나머지 셋은 **여전히 RFC가 아니다.**
 
-| 문서 | 무엇 | 상태 (2026-09-20 기준) |
-|------|------|------------------------|
-| `draft-ietf-quic-multipath-21` | Managing multiple paths for a QUIC connection | **RFC Editor 큐**(IESG 통과, 발행 대기) · Proposed Standard 목표 |
-| `draft-ietf-deleg-11` | Extensible Delegation for DNS (DELEG·DELEGPARAM 레코드) | **WG Last Call** · Standards Track 목표 · 개정 2026-07-23 |
-| `draft-ietf-sidrops-aspa-verification` | ASPA 객체 기반 BGP AS_PATH 검증 | **Active Internet-Draft**(RFC 아님) · Proposed Standard 목표 · 개정 2026-08-24 · IESG state "I-D Exists" |
-| `draft-ietf-ccwg-bbr-06` | BBR Congestion Control | **Active Internet-Draft** · 목표 상태 **Experimental** · 개정 2026-07-06 |
+| 문서 | 무엇 | 상태 (2026-09-20 기준) | 2026-09-20 뒤 — 상태 (2026-12-10 기준) |
+|------|------|------------------------|----------------------------------------|
+| `draft-ietf-quic-multipath-21` | Managing multiple paths for a QUIC connection | **RFC Editor 큐**(IESG 통과, 발행 대기) · Proposed Standard 목표 | **RFC 10069** 로 발행(2026년 11월 · 데이터트래커 기록 2026-11-07) · Proposed Standard |
+| `draft-ietf-deleg-11` | Extensible Delegation for DNS (DELEG·DELEGPARAM 레코드) | **WG Last Call** · Standards Track 목표 · 개정 2026-07-23 | 여전히 **In WG Last Call** · 개정 -13(2026-10-28) · 태그 "Waiting for Referenced Document" |
+| `draft-ietf-sidrops-aspa-verification` | ASPA 객체 기반 BGP AS_PATH 검증 | **Active Internet-Draft**(RFC 아님) · Proposed Standard 목표 · 개정 2026-08-24 · IESG state "I-D Exists" | **IESG Evaluation**(RFC 아님) · 개정 -33(2026-12-06) · 2026-12-17 IESG telechat 안건 · DISCUSS 1건 |
+| `draft-ietf-ccwg-bbr-06` | BBR Congestion Control | **Active Internet-Draft** · 목표 상태 **Experimental** · 개정 2026-07-06 | 여전히 **Active Internet-Draft**(WG Document) · 목표 상태 Experimental · 개정 -07(2026-11-02) |
+
+2026-09-20 뒤 — 줄마다 데이터트래커의 기록이 적는 경과는 이렇다.
+
+- **ASPA** 가 가장 많이 움직였다. 2026-11-04 WG가 IESG에 발행을 요청했고(WG state "Submitted to IESG for Publication"), 2026-11-17 IETF Last Call 이 시작돼 2026-12-01 에 끝났다. 2026-12-02 IESG state가 **IESG Evaluation** 으로 바뀌고 2026-12-17 telechat 안건에 올랐다. 2026-12-09 IESG 위원 한 사람이 **DISCUSS** 를 냈다.
+- 같은 문서의 제목도 바뀌었다 — 개정 -31(2026-11-17)까지는 "BGP AS_PATH **Verification** Based on Autonomous System Provider Authorization (ASPA) Objects" 였고, -32(2026-12-01)부터 "BGP AS_PATH **Validation** Based on …" 이다(문서 이름 `draft-ietf-sidrops-aspa-verification` 은 그대로).
+- **DELEG** 는 2026-10-29 WG state가 잠시 WG Document 로 돌아갔다가 같은 날 다시 In WG Last Call 이 됐고, 그때 "Waiting for Referenced Document" 태그가 붙었다.
+- **BBR** 은 2026-11-18 데이터트래커의 Intended Status 칸이 Experimental 로 적혔고, IETF 127(샌프란시스코, 2026-11-14 시작) ccwg 세션 안건에 올랐다.
 
 > **BBR 항목을 특히 조심해서 읽을 것.**\
 > 원본 02편은 혼잡 제어 계보를 "Reno → CUBIC → BBR"로 적는다.\
 > 그런데 BBR은 2026년 9월 현재까지도 **RFC가 아니고**, IETF에서의 목표 상태도 표준 트랙이 아니라 **Experimental**이다.\
+> 2026-09-20 뒤 — 2026-12-10 에도 그대로다(위 표).\
 > "널리 배포된 것"과 "표준이 된 것"이 다르다는 것을 보여 주는 자리다 — 이 문서 머리말이 미리 못 박은 그 구분이다.
 
 DELEG도 같은 종류의 주의가 필요하다.\
-자료에 따라 "DNS에 DELEG 레코드가 생겼다"고 적힌 것을 볼 수 있지만, **2026-09-20 기준 DELEG는 WG Last Call 단계의 인터넷 드래프트**이고 RFC로 발행되지 않았다.
+자료에 따라 "DNS에 DELEG 레코드가 생겼다"고 적힌 것을 볼 수 있지만, **2026-09-20 기준 DELEG는 WG Last Call 단계의 인터넷 드래프트**이고 RFC로 발행되지 않았다.\
+2026-09-20 뒤 — **2026-12-10 기준으로도 마찬가지다**(In WG Last Call, 개정 -13).
 
 ### 이 문서가 싣지 않은 것 — 배포율 수치
 
@@ -224,16 +320,35 @@ HTTP/3·IPv6·RPKI의 **실제 배포 비율**은 이 문서에 적지 않았다
 > 예: Istio v1.24에서 ztunnel·waypoints·API가 Stable로 선언됐다(2024-11-07).
 
 > **WG Last Call / RFC Editor 큐** — IETF 문서가 RFC가 되기까지 거치는 단계 이름.\
-> 예: 2026-09-20 기준 DELEG는 WG Last Call, QUIC 멀티패스는 RFC Editor 큐에 있다 — **둘 다 아직 RFC가 아니다.**
+> 예: 2026-09-20 기준 DELEG는 WG Last Call, QUIC 멀티패스는 RFC Editor 큐에 있다 — **둘 다 아직 RFC가 아니다.**\
+> 2026-09-20 뒤 — QUIC 멀티패스는 2026-11-07 RFC 10069 가 됐고, DELEG는 2026-12-10 에도 WG Last Call 이다.
+
+> **IESG Evaluation / DISCUSS** — IETF Last Call 을 마친 문서를 IESG(IETF의 운영 위원회)가 심사하는 단계와, 그 심사에서 위원이 "이 점이 풀리기 전에는 승인할 수 없다"고 거는 반대 입장.\
+> 예: 2026-12-10 기준 ASPA 검증 문서가 IESG Evaluation 에 있고 DISCUSS 가 1건 걸려 있다 — **승인 전이고 RFC가 아니다.**
+
+> **중간 인증서(intermediate CA certificate)** — 04편의 「중간 CA 인증서」. 루트 CA가 서명해 주고, 그 CA가 다시 서버 인증서에 서명한다. 브라우저는 루트만 미리 내장하고, 중간 인증서는 사슬을 거슬러 올라가 믿는다.\
+> 예: 2026-10 eMudhra 사고에서 개인키가 드러난 것은 루트가 아니라 중간 인증서 8개였다(11절).
+
+> **CRLSet / OneCRL** — Chrome(CRLSet)과 Firefox(OneCRL)가 브라우저 업데이트 없이 내려받는 인증서 차단 목록.\
+> 예: eMudhra 사고 때 Chrome은 CRLSet 으로, Mozilla는 OneCRL 로 해당 중간 인증서를 2026-10-17 안에 막았다(11절 표).
+
+> **ML-DSA / composite 서명** — ML-DSA는 NIST가 표준화한 격자 기반 서명 방식이고, composite 서명은 ML-DSA와 기존 서명(RSA · ECDSA · Ed25519 등)을 **한 묶음**으로 쓰는 방식.\
+> 예: RFC 10073이 X.509 인증서에 쓰는 composite ML-DSA를 정의한다(10절).
+
+> **RPKI / BGP Community** — RPKI(Resource Public Key Infrastructure)는 받은 BGP 경로를 검증할 수 있게 해 주는 인증서 기반 체계이고, BGP Community는 경로에 붙여 이웃에게 넘기는 꼬리표다.\
+> 예: RFC 10102(BCP 250)는 RPKI 검증 결과를 EBGP로 넘어가는 BGP Community에 붙이지 말라고 한다(12절).
 
 ## 출처
 
 이 문서는 **재서술이 아니라 새로 쓴 것**이다.\
 앞의 여섯 편은 `~/project/network-history/`를 정본으로 두고 옮긴 것이지만, 이 편에는 대조할 원본이 없다.\
 그래서 문장마다 원문 대신 **출처**를 근거로 둔다 — 출처로 확인하지 못한 것은 적지 않았다.\
-기준일은 **2026-09-20**이고, 다루는 범위는 **원본이 멈춘 2022년 6월 이후**다.
+기준일은 **2026-12-10**이고(첫 판 2026-09-20), 다루는 범위는 **원본이 멈춘 2022년 6월 이후**다.
 
-모두 2026-09-20에 직접 열어 본문 주장과 대조했다.\
+아래 2026-09-20 판의 출처는 모두 2026-09-20에 직접 열어 본문 주장과 대조했다.\
+2026-09-20 뒤를 이어 쓴 9\~12절과 「아직 안 끝난 것」의 오른쪽 열 출처는 맨 아래 「2026-09-20 뒤」 소제목들에 따로 모았고, 모두 2026-12-10에 직접 열었다.\
+RFC의 발행 시기는 rfc-editor 가 RFC 머리에 적는 **월**로 적고, 날짜까지 적은 것은 데이터트래커 기록(history) 페이지의 "RFC published" 날짜다.\
+데이터트래커의 날짜는 그 페이지가 보여 주는 날짜(미국 태평양 시각)다 — UTC 로는 하루 뒤일 수 있다.\
 RFC의 상태 등급은 각 RFC의 [rfc-editor info 페이지](https://www.rfc-editor.org/info/rfc9460/)가 표시하는 값을 그대로 옮겼다.
 
 ### 1차 출처 — 표준 문서 (IETF)
@@ -265,6 +380,28 @@ RFC의 상태 등급은 각 RFC의 [rfc-editor info 페이지](https://www.rfc-e
 - [Gateway API v1.0: GA Release — Kubernetes Blog](https://kubernetes.io/blog/2023/10/31/gateway-api-ga/) · 2023-10-31
 - [Fast, Secure, and Simple: Istio's Ambient Mode Reaches General Availability in v1.24 — Istio Blog](https://istio.io/latest/blog/2024/ambient-reaches-ga/) · 2024-11-07
 
+### 2026-09-20 뒤 — 1차 출처 — 표준 문서 (IETF, 열람일 2026-12-10)
+
+- [RFC 10069 — Managing Multiple Paths for a QUIC Connection](https://www.rfc-editor.org/rfc/rfc10069.txt) · Proposed Standard · 2026-11 · [데이터트래커 기록](https://datatracker.ietf.org/doc/rfc10069/history/) "RFC published" 2026-11-07
+- [RFC 10073 — Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure](https://www.rfc-editor.org/rfc/rfc10073.txt) · Proposed Standard · 2026-11 · [데이터트래커 기록](https://datatracker.ietf.org/doc/rfc10073/history/) "RFC published" 2026-11-06
+- [RFC 10082 — Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in the Cryptographic Message Syntax (CMS)](https://www.rfc-editor.org/rfc/rfc10082.txt) · Proposed Standard · 2026-11 · [데이터트래커 기록](https://datatracker.ietf.org/doc/rfc10082/history/) "RFC published" 2026-11-07
+- [RFC 10102 — Guidance to Avoid Carrying Resource Public Key Infrastructure (RPKI) Validation States in BGP Path Attributes](https://www.rfc-editor.org/rfc/rfc10102.txt) · Best Current Practice (BCP 250) · 2026-11 · [데이터트래커 기록](https://datatracker.ietf.org/doc/rfc10102/history/) "RFC published" 2026-11-30
+- [RFC Index (rfc-index.xml)](https://www.rfc-editor.org/rfc-index.xml) · 2026-09 \~ 2026-12 에 발행된 RFC 목록을 훑은 곳
+
+### 2026-09-20 뒤 — 1차 출처 — IETF 데이터트래커 (열람일 2026-12-10)
+
+- [draft-ietf-quic-multipath (→ RFC 10069)](https://datatracker.ietf.org/doc/draft-ietf-quic-multipath/) · 상태 "RFC - Proposed Standard (November 2026)"
+- [draft-ietf-deleg](https://datatracker.ietf.org/doc/draft-ietf-deleg/) · WG state "In WG Last Call" · 개정 -13
+- [draft-ietf-sidrops-aspa-verification](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/) · IESG state "IESG Evaluation" · 개정 -33 · 이력은 [문서 기록(history)](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/history/) · 제목 비교는 [-31](https://www.ietf.org/archive/id/draft-ietf-sidrops-aspa-verification-31.txt) · [-32](https://www.ietf.org/archive/id/draft-ietf-sidrops-aspa-verification-32.txt)
+- [draft-ietf-ccwg-bbr](https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/) · "Active Internet-Draft" · Intended RFC status Experimental · 개정 -07
+- [IETF 127 회의 정보 (데이터트래커 API)](https://datatracker.ietf.org/api/v1/meeting/meeting/?number=127) · San Francisco · 시작일 2026-11-14
+
+### 2026-09-20 뒤 — 1차 출처 — 인증서 사고 (루트 프로그램 · CA, 열람일 2026-12-10)
+
+- [Bug 2083449 — eMudhra: Private key compromise of Intermediate Certificates — Mozilla Bugzilla](https://bugzilla.mozilla.org/show_bug.cgi?id=2083449) · 0번 글(경위, Mozilla) · 1번 글(폐기 시각) · 5번 글(키 분석, Mozilla) · 18번 글(G3 루트 신뢰 철회 결정, Mozilla) · 43번 글(TLS 사업 철수, eMudhra) · 82번 글(사고 보고서, eMudhra)
+- [Protecting Chrome and Android Users from Compromised eMudhra Intermediate CA Certificates — Google Blog (Chrome Security)](https://blog.google/security/protecting-chrome-and-android-users-from-compromised-emudhra-intermediate-ca-certificates/) · 2026-10-20 · 2026-11-04 갱신 포함
+- [Microsoft Trusted Root Program — Announcements](https://github.com/TrustedRootProgram/Program-Requirements/blob/87e1355dc6acae4fae4f161d218a90cfe4410739/Announcements.md) · 2026-10-26 · 2026-11-10 공지
+
 ### 2차 출처
 
 없음.\
@@ -273,6 +410,6 @@ RFC의 상태 등급은 각 RFC의 [rfc-editor info 페이지](https://www.rfc-e
 
 ## 이어서 읽기
 
-- [06 현대 네트워킹](06-현대-네트워킹.md) — 이 문서의 2·7·8절이 이어지는 자리
-- [04 네트워크 보안](04-네트워크-보안.md) — 3·4·5절이 이어지는 자리
-- [03 주소·DNS·라우팅](03-주소-DNS-라우팅.md) — 6절과 DELEG 항목이 이어지는 자리
+- [06 현대 네트워킹](06-현대-네트워킹.md) — 이 문서의 2·7·8절, 그리고 2026-09-20 뒤의 9절(QUIC 멀티패스)이 이어지는 자리
+- [04 네트워크 보안](04-네트워크-보안.md) — 3·4·5절, 그리고 2026-09-20 뒤의 10·11절(인증서·PKI)이 이어지는 자리
+- [03 주소·DNS·라우팅](03-주소-DNS-라우팅.md) — 6절과 DELEG 항목, 그리고 2026-09-20 뒤의 12절(BGP·RPKI)과 ASPA 항목이 이어지는 자리
