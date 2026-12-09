@@ -32,6 +32,7 @@
 - [event-before-subscriber-loss](event-before-subscriber-loss/) — 보관·replay가 없는 이벤트 채널(pub/sub·fire-and-forget)에서는 구독 완료 전·구독자 부재 중 발생한 사건이 영구히 사라진다 — 구독 먼저·backfill·내구성 있는 스트림을 쓴다.
 - [fail-closed-guard](fail-closed-guard/) — 안전 판정에서 "모름·조회 실패·설정 누락·default 분기"를 통과로 삼키면 장애가 곧 우회가 된다 — 판정 불가는 거부하고, 허용은 양성 증명(allowlist)으로만 부여하며, 폴백은 특정 오류에만 건다.
 - [idempotent-retry-design](idempotent-retry-design/) — 재시도·재처리 가능한 연산은 멱등으로 설계하고(at-least-once+멱등 키), 진행 표지(워터마크)는 전량 성공 후에만 전진시켜 재시도가 자동 복구 루프가 되게 한다.
+- [immutable-version-memoization](immutable-version-memoization/) — 판(커밋 SHA)처럼 바뀌지 않는 키로 읽은 결과는 기억해도 늦지 않는다 — "장애를 매 요청 새로 본다"는 규칙으로 그 기억을 막으면 읽기가 곱절로 늘고(4 → 64) 한 요청 안의 두 읽기 사이에 장애가 시작돼 판정이 갈리므로, 성공한 결과(읽힘·형식 오류·없음)만 (판, 키)로 기억하고 장애는 기억하지 않으며, "그 판이 아직 있나"를 물어야 하는 옛 판의 읽기는 기억 밖에 둔다.
 - [lifecycle-signal-contract](lifecycle-signal-contract/) — 준비·완료·종결 신호는 부수 사건(첫 출력·EOF·started·무활동 시간)에서 추론하지 말고 명시적 계약으로 모든 경로에서 정확히 한 번 보낸다.
 - [non-transactional-multi-step](non-transactional-multi-step/) — 트랜잭션 없는 다단계 변경은 순서로 실패를 격리한다 — 새것 확보·성공 확인 뒤에 파괴하고, 실패 가능한 쪽을 먼저 하며, 중간 잔해는 보상·회수한다.
 - [process-memory-scope](process-memory-scope/) — 프로세스 메모리 상태(세션 저장소·in-flight future·락)는 재시작·다중 워커·스케일아웃 경계를 넘지 못한다 — 수명·공유 범위가 필요한 상태는 영속·공유 저장소에 둔다.
@@ -45,4 +46,4 @@
 - [silent-truncation-marker](silent-truncation-marker/) — 상한·예산·링버퍼로 자른 결과를 완전한 결과와 같은 모양으로 반환하면 호출자는 절단을 모른다 — 절단 표식을 동반하고, 절단은 표시 경계에서만 하며, 단계 간 상한을 정렬한다.
 - [value-binding-time](value-binding-time/) — 값은 해석·고정되는 시점(빌드·import·컨테이너 생성·프로세스 기동·작업 생성)에 박제된다 — 이후 변경은 그 시점을 다시 거치지 않으면 반영되지 않는다.
 
-> 이 폴더의 메타 태그: `silent-failure`(8) · `resource-bounding`(6) · `fail-closed`(1) · `environment-drift`(1) — 태그별 전체 목록은 [issue 태그 역인덱스](../../README.md#태그-역인덱스).
+> 이 폴더의 메타 태그: `silent-failure`(8) · `resource-bounding`(6) · `fail-closed`(1) · `race-condition`(1) · `environment-drift`(1) — 태그별 전체 목록은 [issue 태그 역인덱스](../../README.md#태그-역인덱스).

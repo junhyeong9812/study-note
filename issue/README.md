@@ -3,7 +3,7 @@
 여러 프로젝트에서 실제로 겪은 이슈를 **원리 단위로 추상화**해 모은 곳이다.\
 이슈 하나가 카드 하나가 아니다 — 같은 근본원인·같은 대응을 공유하는 이슈들을 **패턴 카드 하나**로 묶고, 각 사건 유형은 카드 안에서 **추상화 코드**(일반 이름·축약 로직)로 보인다.\
 카드에는 출처(프로젝트명·파일·라인)를 적지 않는다 — 문제 코드의 구조 자체가 문서에 드러나므로 그것으로 충분하다.\
-현재 카드 197개.
+현재 카드 198개.
 
 ## 분류 두 축
 
@@ -18,7 +18,7 @@
 | [`resource-bounding`](#resource-bounding) | 입력에 비례해 커지는 자원의 상한 | 31 |
 | [`least-privilege`](#least-privilege) | 최소 권한·최소 노출·비밀 관리 | 14 |
 | [`fail-closed`](#fail-closed) | 판정 불가·조회 실패를 거부로 처리 | 4 |
-| [`race-condition`](#race-condition) | 순서·동시성에 따라 결과가 달라짐 | 13 |
+| [`race-condition`](#race-condition) | 순서·동시성에 따라 결과가 달라짐 | 14 |
 | [`contract-drift`](#contract-drift) | 선언한 계약과 실제 동작의 불일치 | 7 |
 | [`test-reliability`](#test-reliability) | 초록불이 결함 유무를 말해 주는가 | 10 |
 | [`parser-differential`](#parser-differential) | 검사하는 쪽과 실행하는 쪽의 해석 차이 | 3 |
@@ -42,8 +42,8 @@
 숫자 = 그 폴더 아래 패턴 카드 수.
 
 ```
-issue/  (197)
-├─ cross-cutting/               139
+issue/  (198)
+├─ cross-cutting/               140
 │  ├─ concurrency/               12
 │  ├─ data/                      21
 │  ├─ database/                  11
@@ -53,7 +53,7 @@ issue/  (197)
 │  ├─ infra/                     16
 │  ├─ network/                   12
 │  ├─ os/                         8
-│  ├─ reliability/               25
+│  ├─ reliability/               26
 │  ├─ search-engine/              8
 │  ├─ security/                  12
 │  └─ testing/                    7
@@ -214,6 +214,7 @@ issue/  (197)
 - [event-before-subscriber-loss](cross-cutting/reliability/event-before-subscriber-loss/) — 보관·replay가 없는 이벤트 채널(pub/sub·fire-and-forget)에서는 구독 완료 전·구독자 부재 중 발생한 사건이 영구히 사라진다 — 구독 먼저·backfill·내구성 있는 스트림을 쓴다.
 - [fail-closed-guard](cross-cutting/reliability/fail-closed-guard/) — 안전 판정에서 "모름·조회 실패·설정 누락·default 분기"를 통과로 삼키면 장애가 곧 우회가 된다 — 판정 불가는 거부하고, 허용은 양성 증명(allowlist)으로만 부여하며, 폴백은 특정 오류에만 건다.
 - [idempotent-retry-design](cross-cutting/reliability/idempotent-retry-design/) — 재시도·재처리 가능한 연산은 멱등으로 설계하고(at-least-once+멱등 키), 진행 표지(워터마크)는 전량 성공 후에만 전진시켜 재시도가 자동 복구 루프가 되게 한다.
+- [immutable-version-memoization](cross-cutting/reliability/immutable-version-memoization/) — 판(커밋 SHA)처럼 바뀌지 않는 키로 읽은 결과는 기억해도 늦지 않는다 — "장애를 매 요청 새로 본다"는 규칙으로 그 기억을 막으면 읽기가 곱절로 늘고(4 → 64) 한 요청 안의 두 읽기 사이에 장애가 시작돼 판정이 갈리므로, 성공한 결과(읽힘·형식 오류·없음)만 (판, 키)로 기억하고 장애는 기억하지 않으며, "그 판이 아직 있나"를 물어야 하는 옛 판의 읽기는 기억 밖에 둔다.
 - [lifecycle-signal-contract](cross-cutting/reliability/lifecycle-signal-contract/) — 준비·완료·종결 신호는 부수 사건(첫 출력·EOF·started·무활동 시간)에서 추론하지 말고 명시적 계약으로 모든 경로에서 정확히 한 번 보낸다.
 - [non-transactional-multi-step](cross-cutting/reliability/non-transactional-multi-step/) — 트랜잭션 없는 다단계 변경은 순서로 실패를 격리한다 — 새것 확보·성공 확인 뒤에 파괴하고, 실패 가능한 쪽을 먼저 하며, 중간 잔해는 보상·회수한다.
 - [process-memory-scope](cross-cutting/reliability/process-memory-scope/) — 프로세스 메모리 상태(세션 저장소·in-flight future·락)는 재시작·다중 워커·스케일아웃 경계를 넘지 못한다 — 수명·공유 범위가 필요한 상태는 영속·공유 저장소에 둔다.
@@ -484,7 +485,7 @@ issue/  (197)
 
 ### race-condition
 
-순서·동시성에 따라 결과가 달라짐 — 13개
+순서·동시성에 따라 결과가 달라짐 — 14개
 
 - [aba-reusable-identifier](cross-cutting/concurrency/aba-reusable-identifier/) · `cross-cutting/concurrency`
 - [capture-context-at-request-time](cross-cutting/concurrency/capture-context-at-request-time/) · `cross-cutting/concurrency`
@@ -497,6 +498,7 @@ issue/  (197)
 - [thread-affine-object-confinement](cross-cutting/concurrency/thread-affine-object-confinement/) · `cross-cutting/concurrency`
 - [monotonic-fencing](cross-cutting/distributed/monotonic-fencing/) · `cross-cutting/distributed`
 - [keepalive-idle-close-race](cross-cutting/network/keepalive-idle-close-race/) · `cross-cutting/network`
+- [immutable-version-memoization](cross-cutting/reliability/immutable-version-memoization/) · `cross-cutting/reliability`
 - [script-modified-while-running](shell/script-modified-while-running/) · `shell`
 - [stale-render-state](typescript/react/stale-render-state/) · `typescript/react`
 
