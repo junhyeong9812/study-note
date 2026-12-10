@@ -1030,7 +1030,7 @@ class GeneratedDocumentTests(unittest.TestCase):
 
 
 class WholeRepositoryTests(unittest.TestCase):
-    """지금 저장소 전체 — 실습 규칙을 더해도 위반 0, 검사한 주제 폴더 수 = cs/ 아래 글이 있는 리프 수."""
+    """지금 저장소 전체 — 실습 규칙을 더해도 위반 0, 검사한 폴더 수 = cs/ 아래 글이 있는 리프 수 + 학습 파일이 있는 변천사 편 수."""
 
     def test_저장소_전체_검사는_위반_0이다(self):
         completed = subprocess.run(
@@ -1047,8 +1047,12 @@ class WholeRepositoryTests(unittest.TestCase):
                 continue
             if '1-question.md' in file_names:
                 leaf_count += 1
+        episode_count = 0   # 학습 파일(이름을 소문자로 본다)이 하나라도 있는 변천사 편 — 검사기의 함수를 쓰지 않고 센다
+        for directory_path, directory_names, file_names in os.walk(REPOSITORY_ROOT / 'history'):
+            if {name.lower() for name in file_names} & {'1-question.md', '3-answer.md', '4-study.md'}:
+                episode_count += 1
         self.assertEqual(int(summary.group(2)), 0, output[-2000:])
-        self.assertEqual(int(summary.group(1)), leaf_count, output[-2000:])
+        self.assertEqual(int(summary.group(1)), leaf_count + episode_count, output[-2000:])
 
     def test_생성_문서는_생성기_출력과_같다(self):
         completed = subprocess.run(
