@@ -18,7 +18,7 @@ PR은 2026-06-13 제출 후 리뷰 대기 상태다.
 다음 표는 그 좌표를 항목별로 정리한 것이다.
 
 > **package-private** — 접근 제어자를 붙이지 않았을 때의 가시성. 같은 패키지 밖에서는 클래스 이름조차 쓸 수 없다.\
-> 예: `AbstractXMLStreamReader`·`XMLEventStreamReader`가 그렇고, 그래서 외부는 `StaxUtils` 팩터리를 통해서만 이 객체를 손에 잡는다.
+> 예: `AbstractXMLStreamReader`·`XMLEventStreamReader`가 그렇고, 그래서 외부는 `StaxUtils` 팩터리를 통해서만 이 객체를 손에 쥔다.
 
 | 항목 | 값 |
 |---|---|

@@ -36,7 +36,7 @@
 | `AnnotationUtils.validateAnnotation` | `AnnotationUtils.java:775` | `ConfigurationClassParser`가 `@Configuration` 클래스를 리플렉션으로 읽어도 되는지 판단할 때 | `validate`가 `IllegalStateException` -> ASM 파싱으로 폴백 |
 
 즉 결함이 사는 자리는 특정 기능이 아니라 **annotation을 읽는 모든 상위 기능이 공유하는 최하단 게이트**다.\
-게이트가 "통과"로 오판하면 컴포넌트 스캔, 조건 평가, `@Qualifier` 매칭이 전부 같은 오염된 값을 손에 잡는다.
+게이트가 "통과"로 오판하면 컴포넌트 스캔, 조건 평가, `@Qualifier` 매칭이 전부 같은 오염된 값을 손에 쥔다.
 
 ## 2. 전체 메서드 그래프 — 진입점부터 결함 지점까지
 

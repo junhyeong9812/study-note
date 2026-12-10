@@ -261,7 +261,7 @@ heap_prune_satisfies_vacuum(PruneState *prstate, HeapTuple tup, Buffer buffer)
 }
 ```
 
-HOT 체인 하나의 끝맺음이다. 체인 앞쪽의 DEAD 개수(`ndeadchain`)로 세 갈래가 달라진다.
+HOT 체인 하나의 끝맺음이다. 체인 앞쪽의 DEAD 개수(`ndeadchain`)로 세 갈래가 갈린다.
 
 `access` / `heap` / `pruneheap.c` L1153-L1196 ([GitHub](https://github.com/postgres/postgres/blob/724edf9bde9d356724ad384a2e196edc3c9f80f7/src/backend/access/heap/pruneheap.c#L1153-L1196))
 

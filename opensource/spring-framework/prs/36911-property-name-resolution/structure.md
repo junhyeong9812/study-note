@@ -188,7 +188,7 @@ return StringUtils.uncapitalize(this.readMethod.getName().substring(index));
 ```
 
 두 번째 시나리오는 `budget()`처럼 `get`을 **중간에** 품은 이름이다.\
-같은 경로를 타되 갈림길이 첫 분기에서 달라진다.
+같은 경로를 타되 갈림길이 첫 분기에서 갈린다.
 
 ```text
 Method budget()
@@ -356,7 +356,7 @@ spring-beans/…/beans/GenericTypeAwarePropertyDescriptor.java:195       getType
 
 갈래 A가 왜 `resolveName()`을 태웠는지는 `findGetterForProperty`의 구조가 설명한다.\
 이 메서드는 요청받은 프로퍼티 이름으로 `getXxx` -> `isXxx` -> **접두사 없는 `xxx`** 순으로 찾는데(`ReflectivePropertyAccessor.java:389-408`), 세 번째 폴백이 record·Kotlin data class 접근자를 잡아 준다.\
-즉 SpEL은 이미 정확한 이름을 손에 잡은 채 메서드를 찾아 놓고, 그 이름을 버리고 메서드 이름에서 다시 유도하게 만들고 있었다.
+즉 SpEL은 이미 정확한 이름을 손에 쥔 채 메서드를 찾아 놓고, 그 이름을 버리고 메서드 이름에서 다시 유도하게 만들고 있었다.
 
 ```java
 // ReflectivePropertyAccessor.java:396-402

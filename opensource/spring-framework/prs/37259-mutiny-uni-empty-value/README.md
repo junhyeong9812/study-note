@@ -138,7 +138,7 @@ ReactiveTypeDescriptor uniDesc = ReactiveTypeDescriptor.singleOptionalValue(
 ```
 (수정 전 ReactiveAdapterRegistry.java:376-378)
 
-"할 수 있다고 말했는가"와 "실제로 하는가" 두 축으로 세 부류가 달라진다.
+"할 수 있다고 말했는가"와 "실제로 하는가" 두 축으로 세 부류가 갈린다.
 
 ```text
   supportsEmpty() 가 true 인가?

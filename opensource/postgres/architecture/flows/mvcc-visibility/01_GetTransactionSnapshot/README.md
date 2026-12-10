@@ -2,7 +2,7 @@
 
 상위: [MVCC 가시성과 스냅샷](../README.md)
 
-**문장 하나가 쓸 스냅샷을 고르는 함수다.** 격리 수준이 달라지는 곳이 여기 한 군데뿐이다. READ COMMITTED 는 부를 때마다 [02] `GetSnapshotData` 로 새로 찍고, REPEATABLE READ 와 SERIALIZABLE 은 트랜잭션의 첫 호출에서 찍은 것을 복사해 두고 끝까지 같은 것을 돌려준다.
+**문장 하나가 쓸 스냅샷을 고르는 함수다.** 격리 수준이 갈리는 곳이 여기 한 군데뿐이다. READ COMMITTED 는 부를 때마다 [02] `GetSnapshotData` 로 새로 찍고, REPEATABLE READ 와 SERIALIZABLE 은 트랜잭션의 첫 호출에서 찍은 것을 복사해 두고 끝까지 같은 것을 돌려준다.
 
 ## 위치
 

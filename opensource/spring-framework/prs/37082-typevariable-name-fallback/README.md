@@ -217,7 +217,7 @@ for (ResolvableType ifc : contextType.getInterfaces()) {
 
 수정은 오답을 옳은 답으로 바꾸는 것이 아니라, 오답 대신 "모름"을 내놓아 상위 루프가 다음 후보까지 가도록 길을 비켜 주는 것이다.
 
-여기서 왜 gh-36890 수정 이후에도 이게 남았는지가 달라진다.\
+여기서 왜 gh-36890 수정 이후에도 이게 남았는지가 갈린다.\
 그 수정이 추가한 회귀 테스트 `resolveTypeAgainstSameNamedVariables()`는 `Search`/`Create`/`Controller`를 `GenericTypeResolverTests` 안의 **중첩 타입**으로 선언했다.\
 중첩 타입의 `ParameterizedType`은 owner가 바깥 클래스이므로 `null`이 아니다.\
 그래서 owner 분기에서 즉시 반환되고 이름 폴백은 실행되지 않는다.\

@@ -167,7 +167,7 @@ throttle 스위치(`concurrencyLimit`)와 추적 스위치(`activeThreads`)가 �
 
 | 이름표 | 역할 | 값이 정해지는 곳 | 이 결함과의 관계 |
 |---|---|---|---|
-| `startTimeout` (파라미터, :311) | "언제까지 시작되어야 하는가"의 힌트 | 호출자 | `> TIMEOUT_IMMEDIATE` 비교 하나로 분기 1/2가 달라진다 |
+| `startTimeout` (파라미터, :311) | "언제까지 시작되어야 하는가"의 힌트 | 호출자 | `> TIMEOUT_IMMEDIATE` 비교 하나로 분기 1/2가 갈린다 |
 | `TIMEOUT_IMMEDIATE` (`AsyncTaskExecutor`) | 값 0. "즉시 실행, throttle 우회" | 인터페이스 상수 | 분기 1의 경계값. `0 > 0`이 거짓이므로 **경계값 자신이 분기 2로 떨어진다** — 결함 A의 유일한 입구 |
 | `TIMEOUT_INDEFINITE` (`AsyncTaskExecutor`) | `Long.MAX_VALUE` | 인터페이스 상수 | 공개 3 API가 넘기는 값. 항상 분기 1로 간다 |
 | `taskToUse` (:317) | 데코레이터 적용 후의 실제 Runnable | `execute` :317 | 결함과 무관(래퍼 안쪽에 그대로 실린다) |
