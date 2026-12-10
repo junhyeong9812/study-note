@@ -17,7 +17,8 @@
 - **언어 릴리스**는 **Python 3.13(2024-10) 다음**부터.
 - **패키징**은 **2025년 4월 다음**부터.
 - 기준일은 **2026-12-10**.\
-  처음 판은 **2026-09-20** 까지를 담았고, 그 뒤의 일은 「2026-09-20 뒤」 소제목(6\~8절)과 표의 덧붙인 행으로 이었다.
+  처음 판은 **2026-09-20** 까지를 담았고, 그 뒤의 일은 「2026-09-20 뒤」 소제목(6\~8절)과 표의 덧붙인 행으로 이었다.\
+  「**정정(2026-12-10)**」은 2026-12-10 에 이미 틀렸거나 낡은 문장을 고친 자리, 「**보충(2026-12-10)**」은 틀리지 않았지만 빠뜨린 사실을 더한 자리다.
 
 원문이 앞을 내다본 문장도 하나 있다.\
 `06-핵심-개념-진화.md` 가 PEP 703 의 단계적 도입을 적으면서 **"Python 3.14: PEP 779에 따라 '지원되는(supported)' 상태로 승격"** 이라고 썼다.\
@@ -153,7 +154,7 @@ PEP 790(Python 3.15 Release Schedule, Status: Active)이 2026-09-20 에 적고 �
 | **정식(final)** | **2026-10-01 예정** (실제로는 RC 3 를 한 번 더 내고 2026-10-09 — 6절) |
 
 **2026-09-20 은 RC 2 와 정식 사이**였다.\
-파이썬 개발자 가이드의 버전 표도 3.15 를 **`prerelease`** 로 적고, 정식일을 이탤릭(예정)으로 둔다 — 3.13 은 `bugfix`, 3.14 도 `bugfix` 다.
+「정정(2026-12-10)」 그때 파이썬 개발자 가이드의 버전 표도 3.15 를 **`prerelease`** 로 적었고, 정식일을 이탤릭(예정)으로 두었다 — 3.13 은 `bugfix`, 3.14 도 `bugfix` 였다.
 
 3.15 의 「What's New」 초안이 2026-09-20 에 표제로 들던 것(그때는 **아직 확정된 정식 릴리스의 내용이 아니었다** — 정식의 표제와 대조한 결과는 6절):
 
@@ -171,7 +172,7 @@ PEP 790(Python 3.15 Release Schedule, Status: Active)이 2026-09-20 에 적고 �
 | **PEP 803 · 820 · 793** | **free-threaded 빌드용 Stable ABI**(`abi3t`) 등 C API |
 | **PEP 782 · 788** | `PyBytesWriter` C API, C API 의 finalization 보호 |
 
-같은 문서가 JIT 에 대해 "The JIT compiler has been significantly upgraded" 라 적고, **공식 Windows 64비트 바이너리가 tail-call 인터프리터를 쓰게 된다**고 적는다.\
+「정정(2026-12-10)」 같은 문서가 그때 JIT 에 대해 "The JIT compiler has been significantly upgraded" 라 적었고, **공식 Windows 64비트 바이너리가 tail-call 인터프리터를 쓰게 된다**고 적었다.\
 3.14 에서 opt-in 이던 tail-call 인터프리터가 한 배포 채널의 기본으로 들어가는 셈이다 — **다만 2026-09-20 에는 아직 정식 릴리스가 아닌 문서의 서술이었다**(정식에서 어떻게 됐는지는 6절).
 
 ### 2026-09-20 뒤 — 2026-12-10 까지
@@ -229,7 +230,8 @@ What's New 의 JIT 절이 수치를 조건과 함께 적는다.
 
 - **7\~8%** — x86-64 Linux, 비교 대상은 **모든 최적화를 켠 표준 인터프리터**.
 - **11\~12%** — AArch64 macOS, 비교 대상은 **모든 최적화를 켠 tail-call 인터프리터**.
-- 같은 절이 JIT 빌드와 비 JIT 빌드의 차이가 "roughly 15% slowdown to over 100% speedup" 범위로 벌어진다고도 적는다 — 그 범위의 아래 끝은 속도 향상이 아니라 느려짐(slowdown)이다.
+- 같은 절이 JIT 빌드와 비 JIT 빌드의 차이가 "roughly 15% slowdown to over 100% speedup" 범위로 벌어진다고도 적는다 — 그 범위의 아래 끝은 속도 향상이 아니라 느려짐(slowdown)이다.\
+  「보충(2026-12-10)」 같은 절은 이 범위에 조건 둘을 붙인다 — `unpack_sequence` 마이크로벤치마크를 빼고("ignoring the `unpack_sequence` microbenchmark") 잰 값이고, x86-64 Linux 와 AArch64 macOS 시스템에서의 값이다.
 
 **tail-call 인터프리터 — Windows 공식 바이너리의 기본이 됐다.**\
 릴리스 페이지의 표제 문장은 "The official Windows 64-bit binaries now use the tail-calling interpreter" 다.\
@@ -390,7 +392,7 @@ uv 는 **0.13** 으로 올라갔지만 여전히 **1.0 이 아니다.**\
 
 > **`bugfix` / `security` / `end-of-life` (개발자 가이드의 상태)** — 한 버전이 지금 어떤 수정을 받는지를 가리키는 값이다.\
 > 개발자 가이드의 풀이로는 `bugfix` 는 정식 뒤 버그·보안 수정을 받고 바이너리가 약 두 달마다 나오는 단계, `security` 는 정식 2년 뒤부터 보안 수정만 받고 바이너리는 더 나오지 않는 단계, `end-of-life` 는 정식 5년 뒤 지원이 끝난 단계다.\
-> 예: 3.15 가 정식이 된 뒤 3.13 은 `bugfix` 에서 `security` 로 내려갔고, python.org 는 3.10 을 "end-of-life, last release was 3.10.22" 로 적는다.
+> 예: 「정정(2026-12-10)」 3.13 은 정식 2년이 지나 `bugfix` 에서 `security` 로 내려갔고, python.org 는 3.10 을 "end-of-life, last release was 3.10.22" 로 적는다.
 
 ## 출처
 
