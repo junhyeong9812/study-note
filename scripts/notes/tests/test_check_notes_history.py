@@ -30,6 +30,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import unicodedata
 import unittest
 from pathlib import Path
@@ -288,13 +289,48 @@ class AcceptanceTests(HistoryTestCase):
         self.assert_passes(EPISODE)
 
 
+def rust_source_kind(rust_folder):
+    """rust 일곱 편의 학습 파일을 어디서 가져오나 — 'local'(일곱 편 모두 세 파일이 작업 트리에 있다) ·
+    'branch'(어느 편에도 세 파일 가운데 하나도 없다 — 콘텐츠 브랜치에서 꺼내거나 건너뛴다) ·
+    'partial'(일부만 있다 — 섞인 상태이므로 브랜치 판으로 가지 않고 실패한다)."""
+    present = [(rust_folder / episode / name).exists() for episode in RUST_EPISODES for name in STUDY_FILES]
+    if all(present):
+        return 'local'
+    return 'partial' if any(present) else 'branch'
+
+
+class RustSourceKindTests(unittest.TestCase):
+
+    def test_일곱_편의_학습_파일이_일부만_있으면_partial_이다(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rust_folder = Path(directory)
+            self.assertEqual(rust_source_kind(rust_folder), 'branch')
+            for episode in RUST_EPISODES:
+                for name in STUDY_FILES:
+                    (rust_folder / episode).mkdir(exist_ok=True)
+                    (rust_folder / episode / name).write_text('x', encoding='utf-8')
+            self.assertEqual(rust_source_kind(rust_folder), 'local')
+            (rust_folder / RUST_EPISODES[3] / '4-study.md').unlink()   # 한 편의 한 파일만 빠짐
+            self.assertEqual(rust_source_kind(rust_folder), 'partial')
+            for episode in RUST_EPISODES[1:]:
+                for name in STUDY_FILES:
+                    (rust_folder / episode / name).unlink(missing_ok=True)
+            self.assertEqual(rust_source_kind(rust_folder), 'partial')   # 한 편만 있음
+            (rust_folder / RUST_EPISODES[0] / '1-question.md').unlink()
+            self.assertEqual(rust_source_kind(rust_folder), 'partial')   # 한 편에 두 파일만 있음
+
+
 class RustContentTests(HistoryTestCase):
-    """rust 일곱 편의 실제 파일 — 저장소에 있으면 그것을, 없으면 콘텐츠 브랜치(`git show`)에서 꺼낸다."""
+    """rust 일곱 편의 실제 파일 — 저장소에 모두 있으면 그것을, 하나도 없으면 콘텐츠 브랜치(`git show`)에서 꺼낸다.
+    일부만 있으면 실패한다(rust_source_kind)."""
 
     def rust_sources(self):
         local = REPOSITORY_ROOT / 'history' / 'rust'
         names = ('post.md',) + STUDY_FILES
-        if all((local / episode / '1-question.md').exists() for episode in RUST_EPISODES):
+        kind = rust_source_kind(local)
+        if kind == 'partial':
+            self.fail('rust 일곱 편의 학습 파일이 작업 트리에 일부만 있다 — 브랜치 판으로 가지 않는다')
+        if kind == 'local':
             return {episode: {name: (local / episode / name).read_text(encoding='utf-8') for name in names}
                     for episode in RUST_EPISODES}
         sources = {}
@@ -504,6 +540,55 @@ class StudyTests(HistoryTestCase):
 
 class LinkIntoHistoryTests(HistoryTestCase):
 
+    def make_link(self, link, target):
+        """바른 편 하나와 링크 하나를 둔다(target 이 None 이면 그 편의 3-answer.md 의 절대 경로)."""
+        self.write_episode(EPISODE, episode_files(EPISODE))
+        if target is None:
+            target = str(self.repository.root / EPISODE / '3-answer.md')
+        (self.repository.root / link).parent.mkdir(parents=True, exist_ok=True)
+        os.symlink(target, self.repository.root / link)
+
+    def assert_link_rejected(self, link):
+        return_code, output, parsed, summary = self.run_checker()
+        self.assertNotEqual(return_code, 0, output)
+        self.assertGreaterEqual(summary[1], 1, output)
+        failing = [(header, errors) for header, (status, errors, _) in parsed.items() if status == 'FAIL']
+        self.assertTrue([1 for header, errors in failing
+                         if (link in header and any('링크' in line for line in errors))
+                         or any(link in line and '링크' in line for line in errors)],
+                        f'`{link}` 를 말하는 링크 오류가 없음:\n{output}')
+
+    def assert_link_ignored(self, link):
+        """이 규칙으로 잡지 않는다 — 종료 코드 0 · FAIL 0 · 출력에 그 링크가 없다."""
+        return_code, output, parsed, summary = self.run_checker()
+        self.assertEqual(return_code, 0, output)
+        self.assertEqual(summary[1], 0, output)
+        self.assertNotIn(link, output, output)
+
+    def test_history_안을_가리키는_심볼릭_링크는_저장소_어디에_두든_all_이_잡는다(self):
+        for link, target in (('leak.md', f'{EPISODE}/3-answer.md'),
+                             ('languages/leak.md', f'../{EPISODE}/3-answer.md'),
+                             ('playground/x/leak.md', f'../../{EPISODE}/3-answer.md'),
+                             ('playground/alias', f'../{EPISODE}'),
+                             ('cs/all', '../history'),
+                             ('languages/absolute.md', None)):
+            with self.subTest(link=link):
+                self.setUp()
+                self.make_link(link, target)
+                self.assert_link_rejected(link)
+
+    def test_git_폴더_안의_링크는_훑지_않는다(self):
+        self.make_link('.git/hooks/leak.md', f'../../{EPISODE}/3-answer.md')
+        self.assert_link_ignored('.git')
+
+    def test_history_를_가리키지_않는_링크와_깨진_링크는_이_규칙으로_잡지_않는다(self):
+        for link, target in (('cs/a', '../languages'), ('languages/broken.md', '../없는-곳/없는.md')):
+            with self.subTest(link=link):
+                self.setUp()
+                (self.repository.root / 'languages').mkdir(exist_ok=True)
+                self.make_link(link, target)
+                self.assert_link_ignored(link)
+
     def test_history_밖에서_변천사_편을_가리키는_심볼릭_링크를_all_이_잡는다(self):
         for link, target in (('cs/alias', '../history/rust/01-탄생-1.0'),
                              ('cs/data-structure/alias', '../../history/rust/01-탄생-1.0'),
@@ -521,6 +606,115 @@ class LinkIntoHistoryTests(HistoryTestCase):
                                  if (link in header and any('링크' in line for line in errors))
                                  or any(link in line and '링크' in line for line in errors)],
                                 f'`{link}` 를 말하는 링크 오류가 없음:\n{output}')
+
+
+class EpisodeSubtreeTests(HistoryTestCase):
+    """학습 파일이 있는 편의 폴더 아래 전부 — `.md` 는 `post.md` 와 세 파일뿐(점 파일 · 하위 폴더 포함) · 링크 없음."""
+
+    def test_편_폴더_아래의_점_파일_md_와_하위_폴더의_md_는_그_상대_경로를_말하며_틀림(self):
+        for name in ('.answers.md', 'extra/answers.md', 'extra/deep/x.md'):
+            with self.subTest(name=name):
+                self.setUp()
+                files = episode_files(EPISODE)
+                files[name] = '# 숨긴 정답\n\n정답의 본문.\n'
+                self.assert_episode_rejected(files, name)
+
+    def test_편의_하위_폴더_안의_심볼릭_링크는_틀림(self):
+        folder = self.write_episode(EPISODE, episode_files(EPISODE))
+        (folder / 'extra').mkdir()
+        os.symlink('../post.md', folder / 'extra' / 'link')
+        self.assert_rejected(EPISODE, 'extra/link', '링크')
+
+    def test_편_폴더_아래의_md_가_아닌_파일은_막지_않는다(self):
+        files = episode_files(EPISODE)
+        files['그림.png'] = b'\x89PNG\r\n\x1a\n'
+        files['extra/그림.png'] = b'\x89PNG\r\n\x1a\n'
+        self.write_episode(EPISODE, files)
+        self.assert_passes(EPISODE)
+
+
+class PracticeNameTests(HistoryTestCase):
+
+    def test_편의_이름이_practice_이면_주제_경로_오류(self):
+        path = 'history/rust/practice'
+        self.write_episode(path, episode_files(path))
+        self.assert_rejected(path, '주제 경로')
+
+
+def case_sensitive_filesystem(directory):
+    probe = Path(directory) / 'case-probe'
+    probe.write_text('x', encoding='utf-8')
+    try:
+        return not (Path(directory) / 'CASE-PROBE').exists()
+    finally:
+        probe.unlink()
+
+
+class CaseVariantNameTests(HistoryTestCase):
+    """세 파일의 이름은 대소문자를 가리지 않고 훑는다 — 틀린 이름을 말하며 FAIL, 요약의 수에 든다."""
+
+    def setUp(self):
+        super().setUp()
+        if not case_sensitive_filesystem(self.repository.root):
+            self.skipTest('대소문자를 가리지 않는 파일 시스템 — 대소문자만 다른 이름을 따로 만들 수 없다')
+
+    def assert_case_variant_rejected(self, files, wrong_name):
+        self.write_episode(EPISODE, files)
+        output, parsed = self.assert_rejected(EPISODE, wrong_name)
+        _, _, _, summary = self.run_checker()
+        self.assertEqual(sum(summary), 2, output)   # cs 주제 하나 + 이 편
+
+    def test_세_파일의_이름이_대소문자만_다르면_틀린_이름을_말하며_틀림(self):
+        files = episode_files(EPISODE)
+        renamed = {'post.md': files['post.md'], '1-Question.md': files['1-question.md'],
+                   '3-Answer.md': files['3-answer.md'], '4-Study.md': files['4-study.md']}
+        for wrong_name in ('1-Question.md', '3-Answer.md', '4-Study.md'):
+            with self.subTest(name=wrong_name):
+                self.setUp()
+                self.assert_case_variant_rejected(renamed, wrong_name)
+
+    def test_대문자_이름의_질문_파일_하나만_있어도_all_이_잡는다(self):
+        files = episode_files(EPISODE)
+        self.assert_case_variant_rejected({'post.md': files['post.md'], '1-QUESTION.md': files['1-question.md']},
+                                          '1-QUESTION.md')
+
+    def test_확장자가_대문자_MD_인_학습_파일은_틀림(self):
+        files = episode_files(EPISODE)
+        files['4-study.MD'] = files.pop('4-study.md')
+        self.assert_case_variant_rejected(files, '4-study.MD')
+
+    def test_확장자가_대문자_MD_인_파일_하나만_있어도_all_이_잡는다(self):
+        files = episode_files(EPISODE)
+        self.assert_case_variant_rejected({'post.md': files['post.md'], '1-question.MD': files['1-question.md']},
+                                          '1-question.MD')
+
+
+class UnreadableFileTests(HistoryTestCase):
+    """읽을 수 없는 파일은 Traceback 이 아니라 그 파일을 말하는 오류 줄 — 같은 실행의 다른 편 · cs 주제는 끝까지 검사된다."""
+
+    def assert_unreadable_rejected(self, name):
+        self.write_episode(OTHER_EPISODE, episode_files(OTHER_EPISODE))
+        output, parsed = self.assert_rejected(EPISODE, name)
+        _, _, _, summary = self.run_checker()
+        self.assertEqual(summary, (2, 1), output)
+        self.assertEqual(parsed[OTHER_EPISODE][0], 'PASS', output)
+        self.assertEqual(parsed[CS_LEAF][0], 'PASS', output)
+
+    def test_UTF_8_이_아닌_파일은_그_이름을_말하며_틀림(self):
+        for name in ('3-answer.md', 'post.md'):
+            with self.subTest(name=name):
+                self.setUp()
+                files = episode_files(EPISODE)
+                files[name] = files[name].encode('utf-8') + b'\xff\xfe\x80 broken\n'
+                self.write_episode(EPISODE, files)
+                self.assert_unreadable_rejected(name)
+
+    def test_권한이_없는_학습_파일은_그_이름을_말하며_틀림(self):
+        if hasattr(os, 'geteuid') and os.geteuid() == 0:
+            self.skipTest('root 는 권한 0 의 파일도 읽는다')
+        folder = self.write_episode(EPISODE, episode_files(EPISODE))
+        os.chmod(folder / '4-study.md', 0)
+        self.assert_unreadable_rejected('4-study.md')
 
 
 # ---------------------------------------------------------------- 8. cs 는 그대로
