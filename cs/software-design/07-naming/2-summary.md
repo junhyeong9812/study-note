@@ -228,7 +228,7 @@ pmd check -d src/main/java -R category/java/codestyle.xml/LinguisticNaming,categ
 - 정확한 이름이 떠오르지 않으면 이름이 아니라 대상의 책임이 흐린 것이다(APOSD "Hard to Pick Name").
 - 한 개념에는 한 단어를 쓴다. 실험에서 같은 고객을 세 이름으로 부르자 검색이 셋 중 하나만 찾았고, 화면마다 할인액이 달랐다.
 - 선언과 사용이 멀수록 이름은 길어야 한다.
-- PMD 이름 규칙은 형식·타입 불일치(7건)을 잡았지만 `processData`·`isNotDisabled`·`Manager`는 통과시켰다. 뜻은 사람이 리뷰한다.
+- PMD 이름 규칙은 형식·타입 불일치(7건)를 잡았지만 `processData`·`isNotDisabled`·`Manager`는 통과시켰다. 뜻은 사람이 리뷰한다.
 
 ## 관련 주제·근거
 

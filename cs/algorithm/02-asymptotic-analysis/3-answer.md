@@ -38,7 +38,7 @@
 ### 6. 두 배 비율
 
 - 실험(집필 3회 + 점검 2회 범위): O(n) ×1.65~×2.56(수 ms라 흔들림이 크다), `Arrays.sort` ×2.05~×2.34, 모든 쌍 ×3.48~×4.56.
-- 선형과 제곱은 뚜렷이 달라진다. n log n은 이론 비율이 n=100만에서 약 2.10이라 잡음 속에서 선형(2.0)과 가르기 어렵다. COS226 슬라이드도 "Cannot identify logarithmic factors with doubling hypothesis"라고 단서를 단다. log 인자는 코드 분석으로 확인한다.
+- 선형과 제곱은 뚜렷이 갈린다. n log n은 이론 비율이 n=100만에서 약 2.10이라 잡음 속에서 선형(2.0)과 가르기 어렵다. COS226 슬라이드도 "Cannot identify logarithmic factors with doubling hypothesis"라고 단서를 단다. log 인자는 코드 분석으로 확인한다.
 
 ### 7. 100건 → 100만 건
 

@@ -489,7 +489,7 @@ TreeMap<Integer, Long> - "0 이 아닌 워드"만 워드 번호를 키로 띄엄
 - **Java `java.util.BitSet`** — `long[]` 위의 표준 구현. `and`·`or`·`cardinality`·`nextSetBit`이 이 노트의 `WordBitSet`과 같은 모양이다.
 - **DB 비트맵 인덱스·비트맵 스캔** — 카디널리티가 낮은 컬럼(성별·지역·등급)의 조건별 비트맵을 `and`/`or`해 여러 조건을 워드 단위로 접는다. Oracle의 비트맵 인덱스는 이 비트맵을 디스크에 저장해 두는 쪽이고, PostgreSQL은 비트맵 인덱스를 저장하지 않는 대신 비트맵 힙 스캔에서 여러 인덱스의 결과를 조회 시점에 메모리 비트맵으로 만들어 `and`/`or`한다.
 - **Roaring Bitmap** — 희소·조밀 구간을 컨테이너별로 다르게 담는 압축 비트맵. Lucene/Elasticsearch(문서 ID 집합)·ClickHouse(`groupBitmap` 함수)·Spark·Druid 등이 쓴다(roaringbitmap.org 사용처 목록). 이 노트의 `SparseBitSet`이 그 발상의 가장 단순한 형태다.
-- **운영체제의 할당 비트맵** — 파일시스템의 블록·inode 비트맵([33-filesystem](../33-filesystem/2-summary.md)), 페이지 할당기의 free 비트맵([35-allocator](../35-allocator/2-summary.md)). "비어 있는 항목 찾기"가 `nextSetBit`이다.
+- **운영체제의 할당 비트맵** — 파일시스템의 블록·inode 비트맵([33-filesystem](../33-filesystem/2-summary.md)), 페이지 할당기의 free 비트맵([35-allocator](../35-allocator/2-summary.md)). "비어 있는 칸 찾기"가 `nextSetBit`이다.
 - **[11-bloom-filter](../11-bloom-filter/2-summary.md)** — 비트 배열을 쓰기만 하고 안 가르쳤던 곳. k개의 해시 자리를 켜고 읽는 것이 `set`·`get`이다.
 - **권한·상태 플래그** — Unix 파일 모드(`rwx`), Java `Modifier`, 소켓 옵션처럼 "켜짐/꺼짐 여러 개"를 정수 하나에 담고 마스크로 검사한다.
 - **비트마스크 DP·집합 열거** — 외판원 문제·집합 분할처럼 "부분집합"을 정수 하나로 표현하고 `(s - 1) & mask`로 열거한다. [algorithm/29-bit-manipulation](../../algorithm/29-bit-manipulation/2-summary.md) · [algorithm/22-dp-advanced](../../algorithm/22-dp-advanced/2-summary.md).
@@ -497,7 +497,7 @@ TreeMap<Integer, Long> - "0 이 아닌 워드"만 워드 번호를 키로 띄엄
 
 ## 적용 — 풀어나가는 법
 
-비트셋 문제는 "이 집합을 워드 단위로 접을 수 있는가"에서 달라진다.\
+비트셋 문제는 "이 집합을 워드 단위로 접을 수 있는가"에서 갈린다.\
 순서: ① 원소가 0..n-1 정수로 번호 매겨지고 "있다/없다"만 필요한지 확인한다 — 값이 붙거나 번호 공간이 너무 크면 해시맵(05)이나 희소 변형이다 → ② 켜진 비율을 본다 — 워드의 1/6 미만이면 `SparseBitSet`, 아니면 `WordBitSet` → ③ 집합 연산(교집합·합집합·차집합·세기)을 워드 루프 하나로 쓴다 → ④ 워드를 통째로 다루는 연산(`flipAll`·`and`의 상대 타입) 뒤에 size 밖 자리가 켜지지 않았는지 정리한다 → ⑤ 0/0 같은 정의되지 않는 경계를 먼저 못 박는다.\
 아래 과제(베이스라인 → 본체 → 희소 변형 → 응용 문제 3개)가 이 순서다.
 

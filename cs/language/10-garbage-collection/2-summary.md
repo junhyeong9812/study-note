@@ -131,7 +131,7 @@ WeakSet에만 담긴 b   : 회수됨
 | G1 | `-XX:+UseG1GC`(서버급 기계 기본) | 영역 단위 복사, STW | 동시 마킹 + mixed 수집, 최후엔 Full GC | 목표 200ms(soft) |
 | ZGC | `-XX:+UseZGC`(+`-XX:+ZGenerational`로 세대형) | 동시 | 동시 | `java` 문서 "max pause times of a few milliseconds" |
 
-- 기본 수집기는 기계에 따라 다르다. CPU 2개 이상·메모리 1792MB 이상이면 G1, 아니면 Serial(Oracle GC 튜닝 가이드 2장, OpenJDK `os::is_server_class_machine`). 컨테이너에서 이 경계가 실제로 나뉘는 모습은 [11](../11-gc-tuning-and-gc-logs/2-summary.md) 실험 1.
+- 기본 수집기는 기계에 따라 다르다. CPU 2개 이상·메모리 1792MB 이상이면 G1, 아니면 Serial(Oracle GC 튜닝 가이드 2장, OpenJDK `os::is_server_class_machine`). 컨테이너에서 이 경계가 실제로 갈리는 모습은 [11](../11-gc-tuning-and-gc-logs/2-summary.md) 실험 1.
 - JDK 21의 ZGC는 `-XX:+UseZGC`만 주면 비세대형이고, 세대형은 `-XX:+ZGenerational`을 더한다(JEP 439, Release 21). 이후 버전에서 기본값이 바뀌었다(JEP 474).
 - G1 세부(영역·humongous·evacuation failure)와 튜닝은 [11](../11-gc-tuning-and-gc-logs/2-summary.md).
 

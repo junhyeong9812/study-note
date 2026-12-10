@@ -255,7 +255,7 @@
 
 ## 관련 주제·근거
 
-- 선행 — [basic/10-payment](../../basic/10-payment/2-summary.md): 결제 한 건의 결과 상태. 여기서는 그 결과가 UNKNOWN일 때 배치 전체가 어떻게 실행마다 달라지는지를 본다.
+- 선행 — [basic/10-payment](../../basic/10-payment/2-summary.md): 결제 한 건의 결과 상태. 여기서는 그 결과가 UNKNOWN일 때 배치 전체가 어떻게 흔들리는지를 본다.
 - 이웃 — [16-audit-replay](../16-audit-replay/2-summary.md): 같은 사건이 두 번 적히는 문제를 재생 쪽에서 본 것. 여기의 이중 반영과 짝이다.
 - 후속 — [18-settlement-match](../18-settlement-match/2-summary.md): 배치가 낸 장부를 상대 장부와 맞춰보는 대사. 미처리·이중 반영이 거기서 드러난다.
 - 실무 패턴 — [ops-patterns/01-retry-backoff](../../../ops-patterns/01-retry-backoff/2-summary.md) · [ops-patterns/06-idempotency-store](../../../ops-patterns/06-idempotency-store/2-summary.md) · [ops-patterns/08-saga](../../../ops-patterns/08-saga/2-summary.md).

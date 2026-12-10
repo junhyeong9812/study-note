@@ -80,7 +80,7 @@
 | 같은 규칙 N벌 | §7 | [01-1](../01-domain-vs-application-logic/2-summary.md) · [07-1](../07-domain-logic-patterns-and-service-layer/2-summary.md) · [06-3](../06-anemic-vs-rich-model/2-summary.md) |
 | 거대 트랜잭션 락 | §6 · §7 | [05-1](../05-aggregates-and-invariants/2-summary.md) · [05-4](../05-aggregates-and-invariants/2-summary.md) |
 | 팀 간 모델 충돌 | §7 | [16-1](../16-bounded-contexts/2-summary.md) · [18-1](../18-context-mapping/2-summary.md) |
-| 미래 예약 1시간 불일치 · DST 알람 누락/중복 | §4 | [13-1](../13-instant-vs-local-time-and-tz-rules/2-summary.md) · [13-3](../13-instant-vs-local-time-and-tz-rules/2-summary.md) |
+| 미래 예약 1시간 어긋남 · DST 알람 누락/중복 | §4 | [13-1](../13-instant-vs-local-time-and-tz-rules/2-summary.md) · [13-3](../13-instant-vs-local-time-and-tz-rules/2-summary.md) |
 | 과거 금액 재계산 불일치 | §3 | [23-1](../23-versioned-rules-and-effective-dating/2-summary.md) · [22-1](../22-decision-log-and-provenance/2-summary.md) · [22-3](../22-decision-log-and-provenance/2-summary.md) |
 | 잔액 원인 불명 | §3 | [24-1](../24-double-entry-ledger/2-summary.md) · [24-2](../24-double-entry-ledger/2-summary.md) |
 | 504인데 결제됨(대사) | §5 | [25-1](../25-reconciliation/2-summary.md) · [26-2](../26-advanced-modeling-exercises/2-summary.md) |
@@ -416,12 +416,12 @@ WHERE i.order_id IS NULL OR e.order_id IS NULL OR i.amount <> e.amount ORDER BY 
 - **원인**: 시산표는 "각 전표의 차대 합이 0"만 본다. 중복·음수 잔액은 균형 잡힌 전표로도 생긴다(24-4·24-5). 대사 0건은 자동 보정이나 금액 매칭이 차이를 지운 결과일 수 있다.
 - **대처**: 지표가 0일 때도 세 가지를 따로 본다. 업무 키 중복(쿼리 모양 3), 설명 없는 조정 분개 수, 짝 키가 참조값인가. 대사 차이는 먼저 사건으로 남기고, 자동 처리는 원인이 정해진 분류만 한다(25-5).
 
-### 4. 1시간 불일치를 서버 시계 문제로 본다
+### 4. 1시간 어긋남을 서버 시계 문제로 본다
 
 - **현상**: 한 지역 고객의 예약 알림이 1시간 늦게 간다. 팀은 NTP 동기화를 점검하고 서버 시계를 맞췄다. 그대로다.
 - **보이는 형태**: 에러 없음. 그 지역 예약에서만, JDK·OS 업데이트(tzdata 갱신) 뒤부터 생긴다(13-1).
 - **원인**: 미래 예약을 옛 규칙으로 계산한 UTC 순간으로만 저장했다. 규칙이 바뀐 뒤에도 옛 순간이 그대로 남았다. 시계는 맞았고 **규칙**이 바뀌었다.
-- **대처**: 증상이 특정 지역·특정 날짜 이후에만 있고 불일치가 그 지역 DST 폭(대개 1시간, Lord_Howe는 30분)과 같으면 tz 규칙부터 본다(IANA NEWS). 원본을 현지 시각 + tz ID로 저장하고 규칙 판을 기록해 갱신 때 재계산한다(13-1). 시계 동기화 문제의 모양은 [distributed/04](../../distributed/04-physical-clocks-and-ntp/2-summary.md).
+- **대처**: 증상이 특정 지역·특정 날짜 이후에만 있고 어긋남이 그 지역 DST 폭(대개 1시간, Lord_Howe는 30분)과 같으면 tz 규칙부터 본다(IANA NEWS). 원본을 현지 시각 + tz ID로 저장하고 규칙 판을 기록해 갱신 때 재계산한다(13-1). 시계 동기화 문제의 모양은 [distributed/04](../../distributed/04-physical-clocks-and-ntp/2-summary.md).
 
 ### 5. 불법 상태 행을 SQL로만 고친다 — 또는 UPDATE로 고쳐 흔적을 지운다
 

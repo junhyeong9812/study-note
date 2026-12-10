@@ -123,7 +123,7 @@ closeAll(거래들, 범위, Basis, LateRule)   ← 여러 달 + 늦은 거래 �
 ## 쓰이는 자료구조·알고리즘
 
 - **두 시각 레코드(발생·도착)** — [10-price-history](../10-price-history/2-summary.md)의 유효·기록 시각과 같은 두 축. 마감 뒤에 온 거래가 곧 소급 정정이다. 도착 < 발생은 생성 시점에 거부한다.
-- **컷오프 시각(마감)** — `closingTime(month) = atEndOfMonth + closeAfterDays일 06:00`. 스트림 처리의 워터마크(이 시각까지 도착한 것만 그 창에 넣는다)와 같은 역할 [?]. 날짜가 아니라 `LocalDateTime`이어야 그날 거래가 안 달라진다.
+- **컷오프 시각(마감)** — `closingTime(month) = atEndOfMonth + closeAfterDays일 06:00`. 스트림 처리의 워터마크(이 시각까지 도착한 것만 그 창에 넣는다)와 같은 역할 [?]. 날짜가 아니라 `LocalDateTime`이어야 그날 거래가 안 갈린다.
 - **키 함수로 그룹화(`monthOf` → groupBy)** — 거래를 달로 묶는 키를 `Basis`가 정한다(발생일/도착일). 키 함수를 바꾸면 같은 거래가 다른 그룹에 들어간다.
 - **필터 분류(늦은 거래)** — `arrivedAt > closedAt`이면 `lateTotal`, 아니면 `total`. 경계는 `isAfter`(정각은 마감에 들어온다) — 05:59/06:00/06:01 세 건이 있어야 잡힌다.
 - **라우팅 규칙(`LateRule`)** — 늦은 거래를 다음 달 그룹으로 옮기거나(이월), 그달을 다시 집계하거나(REOPEN), 버린다. 범위 끝에서 이월은 갈 곳이 없어 DROP이 된다.
