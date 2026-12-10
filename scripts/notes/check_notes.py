@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""cs 노트 검증기 — 인자: 노트 폴더(여러 개) 또는 --all(cs/ 아래 1-question.md가 있는 폴더 전부 + 그 밖의 `practice/`).
+"""cs 노트 검증기 — 인자: 노트 폴더(여러 개) 또는 --all(cs/ 아래 1-question.md가 있는 폴더 전부 + 그 밖의 `practice/` +
+  history/ 아래 학습 파일(대소문자 무시)이 있는 편 + 저장소 전체(.git 제외)의 history/ 안을 가리키는 심볼릭 링크).
 error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불릿 0 · 새 상대 링크 실존 · metadata.md 단계·날짜 ·
   제목 형식 · 제목 아래 머리말 없음 · 코드 펜스 언어 태그 · 리프 md만(예외: 실습 폴더 `practice/<NN-이름>/`) ·
   실습 폴더의 꼴(들어 있는 것 · practice.json 칸(같은 칸 한 번 · title에 제어 문자 없음 ·
@@ -22,9 +23,9 @@ error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불�
   속함(빠짐없이 한 곳에) · 질문마다 힌트 1.~3. · 요소 2~6줄 · 바꾼 질문 1~3줄 · 통합의 연결 쓰기 1~2줄과 퀴즈.
   오류 줄 = `4-study.md: <까닭>`.
   변천사 편(`history/<갈래>/<편>/` — `--all` 은 세 학습 파일 가운데 하나라도 있는 폴더를 훑는다): `post.md` 와
-  `1-question.md` · `3-answer.md` · `4-study.md` 가 함께 · 보이는 md 는 이 넷뿐 · 심볼릭 링크 없음 · 폴더 이름 NFC ·
-  주제 경로 `history/S/S` · 질문 5~10 · H1 의 경로는 저장소 뿌리 기준 · `4-study.md` 의 절 이름은 `post.md` 에서.
-  `post.md` 에는 파일 규칙을 걸지 않는다. `cs/` · `history/` 어디서든 `history/` 안을 가리키는 심볼릭 링크는 틀림.
+  `1-question.md` · `3-answer.md` · `4-study.md` 가 함께 · 편 폴더 아래 전부(점 파일 · 하위 폴더 포함)의 md 는 이 넷뿐 ·
+  심볼릭 링크 없음 · 읽을 수 없는 파일은 오류 줄 · 폴더 이름 NFC · 주제 경로 `history/S/S`(편 이름 `practice` 는 틀림) · 질문 5~10 · H1 의 경로는 저장소 뿌리 기준 · `4-study.md` 의 절 이름은 `post.md` 에서.
+  `post.md` 에는 파일 규칙을 걸지 않는다. 저장소 어디서든(.git 제외) `history/` 안을 가리키는 심볼릭 링크는 틀림.
 warning(출력만, exit code 불변): 장애 항목 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대' ·
   typescript 실습의 tests/tsconfig.json · java·kotlin 실습의 tests/ 아래 build.gradle(.kts)·settings.gradle(.kts)·pom.xml(쓰이지 않는다).
   metadata `형식 | 과제 이식`·`원고 이관` 노트는 글의 warning 제외(실습의 warning은 낸다).
@@ -69,7 +70,8 @@ KIND = {'1-question.md': '질문', '2-summary.md': '정리', '3-answer.md': '정
 TopicKind = collections.namedtuple('TopicKind', 'summary questions title_base checked')
 CS_TOPIC = TopicKind('2-summary.md', (6, 10), 'cs', ('1-question.md', '2-summary.md', '3-answer.md'))
 HISTORY_EPISODE = TopicKind('post.md', (5, 10), '', ('1-question.md', '3-answer.md'))   # 정리 글 = 본문 `post.md`(파일 규칙 없음)
-EPISODE_FILES = ('post.md', '1-question.md', '3-answer.md', STUDY)   # 편 폴더에 보이는 md 는 이 넷뿐
+HISTORY_STUDY_FILES = ('1-question.md', '3-answer.md', STUDY)   # 학습 파일 셋 — 하나라도 있으면(대소문자 무시) `--all` 이 그 편을 훑는다
+EPISODE_FILES = ('post.md',) + HISTORY_STUDY_FILES   # 편 폴더 아래의 md 는 이 넷뿐(점 파일 · 하위 폴더 포함)
 HISTORY_SEGMENT = r'[A-Za-z0-9][A-Za-z0-9가-힣._-]{0,99}'   # backend 의 주제 경로 판정과 같은 식
 HISTORY_TOPIC_PATH = re.compile(f'history/{HISTORY_SEGMENT}/{HISTORY_SEGMENT}')
 
@@ -781,19 +783,30 @@ def episode_errors(folder):
     if not HISTORY_TOPIC_PATH.fullmatch(rel):
         errs.append(f'주제 경로 `{rel}` 가 `history/<갈래>/<편>` 꼴이 아님 — 두 마디, 마디마다 첫 글자는 영문·숫자,'
                     ' 그 뒤는 영문·숫자·한글 음절·`._-` 로 100자까지')
+    elif rel.rsplit('/', 1)[-1] == 'practice':   # 사이트는 `practice` 를 실습 자리로 보아 주제에서 뺀다
+        errs.append(f'주제 경로 `{rel}` 의 편 이름이 `practice` — 실습 자리의 이름이라 편으로 쓸 수 없다')
     names = sorted(os.listdir(folder))
     texts = {}
-    for name in names:
-        full = os.path.join(folder, name)
-        if os.path.islink(full):
-            errs.append(f'{name}: 심볼릭 링크 — 편 폴더에는 둘 수 없다')
-        elif name in EPISODE_FILES:
-            if os.path.isfile(full):
-                texts[name] = open(full, encoding='utf-8').read()
-            else:
-                errs.append(f'{name}: 파일이 아님')
-        elif name.lower().endswith('.md') and not name.startswith('.'):
-            errs.append(f'{name}: 편 폴더에 둘 수 없는 글 — 보이는 md 는 ' + ' · '.join(EPISODE_FILES) + ' 뿐')
+    def unreadable(error):
+        errs.append(f'{os.path.relpath(error.filename, folder)}: 폴더를 읽을 수 없음 ({error.strerror})')
+    for current, directories, file_names in os.walk(folder, onerror=unreadable):   # 링크는 따라가지 않는다
+        for name in sorted(directories + file_names):
+            full = os.path.join(current, name)
+            path = os.path.relpath(full, folder).replace(os.sep, '/')
+            if os.path.islink(full):
+                errs.append(f'{path}: 심볼릭 링크 — 편 폴더 아래에는 둘 수 없다')
+            elif path in EPISODE_FILES:
+                if not os.path.isfile(full):
+                    errs.append(f'{path}: 파일이 아님'); continue
+                try:
+                    with open(full, encoding='utf-8') as handle:
+                        texts[path] = handle.read()
+                except UnicodeDecodeError:
+                    errs.append(f'{path}: UTF-8이 아님 — 읽을 수 없음')
+                except OSError as error:
+                    errs.append(f'{path}: 읽을 수 없음 ({error.strerror})')
+            elif name.lower().endswith('.md') and name in file_names:
+                errs.append(f'{path}: 편 폴더 아래에 둘 수 없는 글 — md 는 ' + ' · '.join(EPISODE_FILES) + ' 뿐(점 파일 · 하위 폴더 포함)')
     errs += [f'{name} 없음' for name in EPISODE_FILES if name not in names]
     if len(texts) < len(EPISODE_FILES):
         return errs
@@ -854,24 +867,30 @@ def all_leaves():
     return sorted(out), sorted(orphans)
 
 def history_episodes():
-    """history/ 아래에서 세 학습 파일 가운데 하나라도 있는 폴더 전부(깊이 · 숨은 폴더를 가리지 않는다 — 틀린 자리도 잡는다)."""
+    """history/ 아래에서 세 학습 파일 가운데 하나라도 있는 폴더 전부(이름은 대소문자 무시 · 깊이 · 숨은 폴더를 가리지 않는다 —
+    틀린 자리와 틀린 이름도 잡는다)."""
     return sorted(os.path.relpath(dp, ROOT) for dp, dn, fn in os.walk(os.path.join(ROOT, 'history'))
-                  if set(fn) & set(HISTORY_EPISODE.checked + (STUDY,)))
+                  if {name.lower() for name in fn} & set(HISTORY_STUDY_FILES))
 
 def links_into_history(episodes):
-    """cs/ · history/ 안에서 `history/` 안을 가리키는 심볼릭 링크 전부 — 숨긴 학습 파일을 다른 경로로 내보이는 우회.
-    훑는 편(episodes) 바로 안의 링크는 편의 검사가 낸다."""
+    """저장소 전체(`.git` 제외)에서 `history/` 안(뿌리 포함)을 가리키는 심볼릭 링크 전부 — 숨긴 학습 파일을 다른 경로로
+    내보이는 우회. 훑는 편(episodes) 아래의 링크는 편의 검사가 낸다. 깨진 링크도 가리키는 곳으로 판정한다."""
     history = os.path.realpath(os.path.join(ROOT, 'history'))
     found = []
-    for top in ('cs', 'history'):
-        for dp, dn, fn in os.walk(os.path.join(ROOT, top)):
-            if os.path.relpath(dp, ROOT) in episodes:
+    for dp, dn, fn in os.walk(ROOT):
+        if '.git' in dn:
+            dn.remove('.git')
+        relative = os.path.relpath(dp, ROOT)
+        if any(relative == episode or relative.startswith(episode + os.sep) for episode in episodes):
+            dn.clear()
+            continue
+        for name in dn + fn:
+            full = os.path.join(dp, name)
+            if not os.path.islink(full):
                 continue
-            for name in dn + fn:
-                full = os.path.join(dp, name)
-                target = os.path.realpath(full)
-                if os.path.islink(full) and (target == history or target.startswith(history + os.sep)):
-                    found.append(os.path.relpath(full, ROOT))
+            target = os.path.realpath(full)
+            if target == history or target.startswith(history + os.sep):
+                found.append(os.path.relpath(full, ROOT))
     return sorted(found)
 
 if __name__ == '__main__':
