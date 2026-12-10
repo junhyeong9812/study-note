@@ -1,7 +1,8 @@
 # 네트워크 — 그 뒤 (2026-12-10 기준)
 
 > 이 편은 2026-09-20 에 처음 썼고 2026-12-10 에 이어 썼다.\
-> 이어 쓴 자리는 소제목·표의 열·문단 머리에 **「2026-09-20 뒤」** 라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장과 기준일·간격·이어 읽을 자리를 말하는 문장만 고쳤다.
+> 이어 쓴 자리는 소제목·표의 열·문단 머리에 **「2026-09-20 뒤」** 라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장과 기준일·간격·이어 읽을 자리를 말하는 문장만 고쳤다.\
+> 「**정정(2026-12-10)**」은 그날 이미 틀렸거나 낡은 문장을 고친 자리, 「**보충(2026-12-10)**」은 틀리지 않았지만 빠뜨린 사실을 더한 자리다.
 
 ## 원본이 멈춘 자리
 
@@ -44,7 +45,9 @@ RFC 본문에 적힌 "Internet Standards Track"과 이 등급은 서로 다른 �
 > **주의해서 읽을 것.**\
 > 이것은 **TCP가 바뀐 사건이 아니라, TCP를 적어 둔 종이가 정리된 사건**이다.\
 > 3-way 핸드셰이크도 혼잡 제어도 달라지지 않았다.\
-> 다만 "TCP의 정본이 무엇이냐"를 물을 때 오늘의 답은 RFC 793이 아니라 **RFC 9293**이다.
+> 「보충(2026-12-10)」 혼잡 제어에 대해서는 RFC 793에 없던 구현 설명이 RFC 9293 본문(3.8.2절)에 새로 들어갔다. 5절은 그 설명을 이 주제의 IETF BCP · 표준 트랙 문서들과 흔한 구현의 현재 상태를 바탕으로 더했다고 적고, 3.8.2절은 slow start · congestion avoidance 같은 알고리즘의 구현을 RFC 1122가 이미 요구했으며 RFC 5681 · 6298이 표준 트랙의 기본 알고리즘을 적는다고 밝힌다 — 이미 요구되던 것을 TCP의 정본에 함께 적은 것이다.\
+> 초록은 또 SYN-RECEIVED 상태에서 리셋(RST)을 처리하는 법에 작은 명확화를 더했다고 적는다(RFC 5961 갱신) — 세 번 오가는 연결 수립 절차 자체는 그대로다.\
+> 그래도 "TCP의 정본이 무엇이냐"를 물을 때 오늘의 답은 RFC 793이 아니라 **RFC 9293**이다.
 
 ### 2. QUIC 계열이 가족을 늘렸다
 
@@ -164,6 +167,7 @@ RFC 9460은 여기에 **접속 조건**을 얹었다.
 
 > **"사이드카가 없어졌다"로 읽으면 안 된다.**\
 > Istio가 GA 선언한 것은 **ambient 라는 또 하나의 데이터 평면 모드**이고, 사이드카 모드는 그대로 남아 있다.\
+> 「보충(2026-12-10)」 이 말의 근거는 2024-11-07 발표의 문장이다 — *"You can continue to use sidecars, and they will remain fully supported."*\
 > 출처가 말하는 것은 *"ambient 모드가 프로덕션에 쓸 만큼 안정됐다"* 까지다.
 
 ### 9. 2026-09-20 뒤 — QUIC 멀티패스가 RFC가 됐다 (2026-11)
@@ -180,7 +184,8 @@ RFC 9460은 여기에 **접속 조건**을 얹었다.
 > **이 RFC가 정하지 않은 것도 초록이 직접 적는다.**\
 > *"This document does not specify address discovery or management, nor how applications using QUIC schedule traffic over multiple paths."*\
 > 즉 여러 경로를 **동시에 열고 관리하는 방법**까지가 이 RFC이고, 어느 경로로 얼마를 보낼지(스케줄링)는 정하지 않았다.\
-> 1절은 *"There are currently no IETF specifications that define scheduling algorithms for simultaneously (i.e., concurrently) using multiple paths."* 라고 적는다.
+> 1절은 *"There are currently no IETF specifications that define scheduling algorithms for simultaneously (i.e., concurrently) using multiple paths."* 라고 적는다.\
+> 「보충(2026-12-10)」 이 "currently" 는 RFC가 나온 2026년 11월의 서술이다 — 그 뒤 그런 명세가 나왔는지는 확인하지 않았다.
 
 ### 10. 2026-09-20 뒤 — 양자 내성 서명이 X.509 인증서에 들어왔다 (2026-11)
 
@@ -223,12 +228,13 @@ eMudhra가 같은 기록에 올린 사고 보고서(82번 글, 2026-11-10)는 �
 | 2026-10-20 | Mozilla | 루트 **emSign ECC Root CA - G3** 의 신뢰를 긴급 철회하기로 결정 | Bugzilla 18번 글 |
 | 2026-10-20 | Microsoft | Windows의 Disallowed CTL을 비정기 갱신해 8개 키를 SPKI로 차단 | Microsoft 공지 |
 | 2026-10-26 (Edge 는 10-27) | Microsoft | eMudhra G3 루트 6개와 AAA Certificate Services 교차 서명 1개를 Windows(10-26) · Edge(10-27) 신뢰 목록에서 제거 | Microsoft 공지 |
-| 2026-10-27 (PDT, 예정으로 공지) | Chrome | emSign ECC Root CA - G3 를 Chrome Root Store에서 제거 | Google 블로그 |
+| 2026-10-27 (PDT, 예정으로 공지 — 「보충(2026-12-10)」 실제 반영은 1차 출처로 확인하지 못했다) | Chrome | emSign ECC Root CA - G3 를 Chrome Root Store에서 제거 | Google 블로그 |
 | 2026-11-07 | eMudhra | 같은 의식에서 만든 RSA-4096 중간 인증서 8개도 폐기(사유 `cessationOfOperation`) | Bugzilla 82번 글 |
-| 2026-11-16 | Microsoft | 공지의 표현으로 "the remaining ten eMudhra root certificates" 를 Windows · Edge 신뢰 목록에서 제거 | Microsoft 공지 |
+| 2026-11-16 (「보충(2026-12-10)」 11-10 공지가 정한 시행일) | Microsoft | 공지의 표현으로 "the remaining ten eMudhra root certificates" 를 Windows · Edge 신뢰 목록에서 제거 | Microsoft 공지 |
 
 - Google 블로그의 2026-11-04 갱신: **emSign Root CA - G1** 으로 이어지는 TLS 인증서 가운데 가장 이른 SCT가 2026-11-16 23:59:59 UTC 뒤인 것은 *"will no longer be trusted by default in Chrome 153 and higher."*
-- Google 블로그는 피해 가능성의 범위도 적는다 — 차단 전에 이 6개 중간 인증서로 이어지는 TLS 인증서가 CT(Certificate Transparency)에 기록된 것이 없어서, CT를 강제하는 클라이언트(기본 설정의 Chrome 포함)에는 위조 인증서가 쓰일 수 없었다.
+- 「정정(2026-12-10)」 Google 블로그는 피해 가능성의 범위도 적는다 — 차단 전에 블로그가 *"these six intermediate CAs"* 라 부른 중간 인증서 6개로 이어지는 TLS 인증서가 CT(Certificate Transparency)에 기록된 것이 없어서, CT를 강제하는 클라이언트(기본 설정의 Chrome 포함)에는 위조 인증서가 쓰일 수 없었다.\
+  블로그는 이 6개가 8개 가운데 어느 것인지 적지 않는다 — 수는 위 Mozilla 기록 첫 글이 8개 가운데 TLS용이라 적은 6개와 같다.
 - eMudhra는 같은 기록에서 공개 TLS 사업을 접는다고 적었다(43번 글, 2026-10-25) — *"We have taken the decision to exit the public TLS business"*.
 
 > **원본 04편과 이어 읽을 자리.**\
@@ -280,7 +286,7 @@ eMudhra가 같은 기록에 올린 사고 보고서(82번 글, 2026-11-10)는 �
 
 > **BBR 항목을 특히 조심해서 읽을 것.**\
 > 원본 02편은 혼잡 제어 계보를 "Reno → CUBIC → BBR"로 적는다.\
-> 그런데 BBR은 2026년 9월 현재까지도 **RFC가 아니고**, IETF에서의 목표 상태도 표준 트랙이 아니라 **Experimental**이다.\
+> 「정정(2026-12-10)」 그런데 BBR은 2026-09-20 기준으로 **RFC가 아니었고**, IETF에서의 목표 상태도 표준 트랙이 아니라 **Experimental**이었다.\
 > 2026-09-20 뒤 — 2026-12-10 에도 그대로다(위 표).\
 > "널리 배포된 것"과 "표준이 된 것"이 다르다는 것을 보여 주는 자리다 — 이 문서 머리말이 미리 못 박은 그 구분이다.
 
@@ -320,7 +326,7 @@ HTTP/3·IPv6·RPKI의 **실제 배포 비율**은 이 문서에 적지 않았다
 > 예: Istio v1.24에서 ztunnel·waypoints·API가 Stable로 선언됐다(2024-11-07).
 
 > **WG Last Call / RFC Editor 큐** — IETF 문서가 RFC가 되기까지 거치는 단계 이름.\
-> 예: 2026-09-20 기준 DELEG는 WG Last Call, QUIC 멀티패스는 RFC Editor 큐에 있다 — **둘 다 아직 RFC가 아니다.**\
+> 예: 「정정(2026-12-10)」 2026-09-20 기준 DELEG는 WG Last Call, QUIC 멀티패스는 RFC Editor 큐에 있었다 — **그날은 둘 다 RFC가 아니었다.**\
 > 2026-09-20 뒤 — QUIC 멀티패스는 2026-11-07 RFC 10069 가 됐고, DELEG는 2026-12-10 에도 WG Last Call 이다.
 
 > **IESG Evaluation / DISCUSS** — IETF Last Call 을 마친 문서를 IESG(IETF의 운영 위원회)가 심사하는 단계와, 그 심사에서 위원이 "이 점이 풀리기 전에는 승인할 수 없다"고 거는 반대 입장.\
