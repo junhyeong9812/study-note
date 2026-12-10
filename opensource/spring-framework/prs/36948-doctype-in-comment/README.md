@@ -90,7 +90,7 @@ XmlBeanDefinitionReader                    검증 모드를 정해야 파서를 
 ```
 
 왼쪽은 누가 부르는가, 오른쪽은 그 단계가 정하는 것이다.\
-갈래가 달라지는 지점은 두 곳뿐이고, 검출기가 내놓는 정수 하나가 아래쪽 갈래를 전부 결정한다.
+갈래가 갈리는 지점은 두 곳뿐이고, 검출기가 내놓는 정수 하나가 아래쪽 갈래를 전부 결정한다.
 
 ```java
 protected int getValidationModeForResource(Resource resource) {

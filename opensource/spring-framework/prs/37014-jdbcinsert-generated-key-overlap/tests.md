@@ -145,7 +145,7 @@ void declaredColumnsIncludingGeneratedKeyAreExcluded() throws Exception {
 - **mock이 흉내 내는 것**: `columnsResultSet`이 만드는 `id INTEGER NOT NULL`, `name VARCHAR NULL` 두 컬럼은 auto-increment PK를 가진 평범한 테이블이다.\
   사용자가 "테이블에 있는 컬럼을 그대로 적었을 뿐"인 상황을 두 줄로 재현한다.
 - **fix 전 결과와 이유**: `reconcileColumnsToUse`가 선언 컬럼을 그대로 복사하므로 `tableColumns`는 `["id", "name"]`이다.\
-  여기서 세 단언의 운명이 달라진다.\
+  여기서 세 단언의 운명이 갈린다.\
   첫째 단언은 **fix 전에도 통과한다** — `createInsertString`이 자체 필터로 `id`를 걸러내기 때문이다.\
   실패하는 것은 둘째와 셋째다.\
   `values`는 `tableColumns` 전체를 순회해 `[1, "Sven"]`이 되므로 `containsExactly("Sven")`이 깨지고, `insertTypes.length`는 2라 1과 다르다.\
@@ -199,7 +199,7 @@ mock 준비는 1번과 같은 형태이고, 차이는 컬럼이 `id` 하나뿐�
   **두 경로(선언·자동탐색)가 같은 입력에 같은 결과를 낸다**는 것이 이 테스트의 진짜 주장이다.
 
 > **경계값(boundary value)** — 정상 범위의 끝, 특히 0이나 최대치처럼 코드가 다른 갈래를 타기 쉬운 입력.\
-> 예: 여기서는 "남는 컬럼이 0개"가 경계값이고, 그 자리에서 빈 INSERT를 허용할지 예외로 볼지가 달라진다.
+> 예: 여기서는 "남는 컬럼이 0개"가 경계값이고, 그 자리에서 빈 INSERT를 허용할지 예외로 볼지가 갈린다.
 
 ## 3. 대소문자 무시 겹침 — red, 그리고 구현 방식까지 못박는 가드
 

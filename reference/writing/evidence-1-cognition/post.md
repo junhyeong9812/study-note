@@ -229,7 +229,7 @@
 - 너무 짧은 줄과 너무 긴 줄 **양쪽 다** 안구운동(saccade·return sweep) 패턴을 깨뜨려 읽기를 늦춘다.
 - Dyson & Haselgrove: 중간 길이(약 55 CPL)가 정상 속도·빠른 속도 양쪽에서 효과적.
 - 모바일은 30\~40 CPL 권장.
-- [불확실] 문헌 리뷰 자체가 "결정적 단일 최적값은 없다"는 결론에 가깝다 — 연구마다 과제(스캔 vs 정독)와 매체가 달라 값이 실행마다 달라진다. **"극단(아주 좁거나 아주 넓음)을 피하라" 수준으로만 사용 권장.**
+- [불확실] 문헌 리뷰 자체가 "결정적 단일 최적값은 없다"는 결론에 가깝다 — 연구마다 과제(스캔 vs 정독)와 매체가 달라 값이 달라진다. **"극단(아주 좁거나 아주 넓음)을 피하라" 수준으로만 사용 권장.**
 
 **원 출처**
 - Dyson, M. C. (2004/2005). *Optimal Line Length in Reading — A Literature Review.* Visible Language. https://journals.uc.edu/index.php/vl/article/view/5765 · https://eric.ed.gov/?id=EJ749012

@@ -134,7 +134,7 @@ protected TimeSeriesAggregationBuilder createTestAggregatorBuilder() {
 > **변이 함수(mutation function)** — 원본에서 필드 하나를 바꾼 사본을 만들어 주는 함수.\
 > 예: `size`만 바꾼 사본을 만들어 "원본과 같지 않다"를 단언해야 필드 누락이 드러난다 - 이 함수가 null이면 그 단언 자체가 실행되지 않는다.
 
-여기서 방향이 달라진다.\
+여기서 방향이 갈린다.\
 같은 프레임워크 테스트가 **역방향 결함**(equals에는 있는데 직렬화가 안 되는 경우)에서는 즉시 실패한다.\
 형제 PR [#151796](../151796-variable-width-histogram-shard-size/tests.md)에서 45건 중 31건이 그렇게 깨졌다.
 

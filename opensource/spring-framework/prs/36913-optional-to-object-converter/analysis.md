@@ -208,7 +208,7 @@ cs.convert(Optional.of(42), Optional<Integer>카드, LocalDate카드)           
 (1)과 (2)는 컬렉션·배열·Stream 컨버터 전체가 공유하는 공용 코드라 한 컨버터의 버그를 고치려고 공용 계약을 흔들게 된다.\
 (3)은 **한 컨버터 안에 갇힌 변경**이고, 마침 반대 방향 형제(`ObjectToOptionalConverter`)가 이미 같은 통로를 쓰고 있어 대칭도 회복된다.
 
-> **blast radius** — 한 변경이 영향을 미치는 범위. 같은 결함이라도 어디서 고치느냐에 따라 실행마다 달라지는 코드의 폭이 달라진다.\
+> **blast radius** — 한 변경이 영향을 미치는 범위. 같은 결함이라도 어디서 고치느냐에 따라 흔들리는 코드의 폭이 달라진다.\
 > 예: `canConvertElements`를 고치면 컬렉션·배열·Stream 컨버터 전체가 영향권에 들어간다.
 
 **가드(`resolve() == null -> true`)는 동작 중립이다.**\

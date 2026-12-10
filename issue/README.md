@@ -95,7 +95,7 @@ issue/  (199)
 - [lost-wakeup-on-flag-clear](cross-cutting/concurrency/lost-wakeup-on-flag-clear/) — 깨움 플래그를 "조건 확인 → (양보 지점) → clear → 대기" 순서로 쓰면 그 사이 온 신호가 지워져 이미 참이 된 조건을 모른 채 잠든다 — clear 뒤에 조건을 다시 보고 기다리며, 시간 제한 재확인(하트비트)이 이 결함을 지연으로 바꿔 테스트를 초록으로 가리므로 시간 상한을 재확인 주기보다 짧게 둔다.
 - [optimistic-read-validation](cross-cutting/concurrency/optimistic-read-validation/) — 잠금 없이 여러 명령으로 한 답을 만들면 그 사이 다른 프로세스의 쓰기가 섞인다 — 명령마다 방어를 붙이지 말고 버전 값을 읽기 앞뒤로 비교해 같을 때만 답하고, 다르면 한 번 다시, 계속 다르면 "바뀌는 중"으로 답하며 재시도는 기한 하나 안에서만 한다.
 - [out-of-order-completion](cross-cutting/concurrency/out-of-order-completion/) — 비동기 응답·이벤트의 완료 순서는 발행 순서와 무관하다 — 세대 토큰·CAS·단조 전이로 늦게 도착한 옛 결과가 최신 상태를 덮지 못하게 한다.
-- [single-slot-handoff-loss](cross-cutting/concurrency/single-slot-handoff-loss/) — 용량 1 슬롯·전역 요청 버스에 요청을 두면 동시·버스트 생산자가 서로를 덮어 조용한 유실된다 — 큐·id 맵·ACK 후 소비·소비자 단일화로 정확히 1회 전달한다.
+- [single-slot-handoff-loss](cross-cutting/concurrency/single-slot-handoff-loss/) — 용량 1 슬롯·전역 요청 버스에 요청을 두면 동시·버스트 생산자가 서로를 덮어 조용히 유실된다 — 큐·id 맵·ACK 후 소비·소비자 단일화로 정확히 1회 전달한다.
 - [single-writer-ownership](cross-cutting/concurrency/single-writer-ownership/) — 여러 writer가 락 없이 같은 저장 단위를 read-modify-write하면 lost update가 난다 — 저장소를 writer별로 분리하거나 원자 갱신(조건부 UPDATE·upsert·CAS)으로 단일 소유를 강제한다.
 - [snapshot-stream-cursor](cross-cutting/concurrency/snapshot-stream-cursor/) — 스냅샷과 라이브 스트림을 이을 때는 먼저 구독하고 원자적 커서(epoch:seq) 이후만 적용해야 무손실·무중복이며, 커서는 짝이 되는 로컬 상태와 함께만 의미가 있다.
 - [thread-affine-object-confinement](cross-cutting/concurrency/thread-affine-object-confinement/) — 특정 스레드·이벤트 루프에 묶인 객체는 그 소유자 안에 가두고 외부에는 채널·threadsafe 진입점만 노출한다(actor 패턴).
@@ -121,7 +121,7 @@ issue/  (199)
 - [line-terminator-not-separator](cross-cutting/data/line-terminator-not-separator/) — 텍스트의 줄바꿈은 종결자인데 `split("\n")` 은 구분자로 다뤄 끝에 빈 조각을 하나 더 만든다 — 줄 수가 하나 늘어 상한 경계에서 거짓 "더 있음"이 나오므로, 줄 나누기 규칙을 한 함수로 모아 모든 소비처가 쓰고 테스트 더블도 실제 꼴(끝 줄바꿈)로 둔다.
 - [lookup-cost-and-indexing](cross-cutting/data/lookup-cost-and-indexing/) — 조회 비용은 자료구조·인덱스가 결정한다 — 인덱스 없는 조인·upsert·선행 와일드카드·역방향 선형 탐색·해시 군집화는 입력 크기에 따라 O(n²)로 붕괴한다.
 - [ordering-total-order](cross-cutting/data/ordering-total-order/) — 결과 순서는 ORDER BY·전순서 키가 없으면 보장되지 않는다(동점·Set 순회·사전식 비교·분할 컷) — 결정성이 필요하면 전순서를 명시한다.
-- [pagination-cursor-integrity](cross-cutting/data/pagination-cursor-integrity/) — 커서 페이징은 이어받기 쿼리가 첫 쿼리와 같은 집합을 가리키고 종료·전진이 스캔한 키 윈도우에서 나와야 한다 — 아니면 가지·꼬리가 조용한 유실된다.
+- [pagination-cursor-integrity](cross-cutting/data/pagination-cursor-integrity/) — 커서 페이징은 이어받기 쿼리가 첫 쿼리와 같은 집합을 가리키고 종료·전진이 스캔한 키 윈도우에서 나와야 한다 — 아니면 가지·꼬리가 조용히 유실된다.
 - [time-semantics](cross-cutting/data/time-semantics/) — 벽시계는 단조 ID가 아니고 날짜는 타임존에 종속되며 구간 경계는 반열린이어야 한다 — 서로 다른 시계·타임존·해상도를 섞으면 조용히 틀린다.
 
 #### [cross-cutting/database/](cross-cutting/database/) — 스키마 이력·방언·트랜잭션
@@ -208,7 +208,7 @@ issue/  (199)
 - [cleanup-on-every-exit-path](cross-cutting/reliability/cleanup-on-every-exit-path/) — 종료 경로가 여럿이면 경로마다 정리를 흩어 두지 말고 스코프 소멸(RAII·try/finally·trap)에 묶어 모든 경로(에러·취소·spawn 실패·예외)에서 정확히 한 번 해제한다.
 - [closed-state-model](cross-cutting/reliability/closed-state-model/) — 상태 공간을 타입·전이 규칙으로 닫아라 — 불법 상태·누락된 조합·종단 재전이·검사 없는 set·비단조 guard는 오보고와 교착을 만든다.
 - [consumer-group-state-loss](cross-cutting/reliability/consumer-group-state-loss/) — 소비자 그룹의 서버 쪽 상태(그룹·미확인 항목의 내용)는 소비자가 만들었지만 브로커가 가진다 — 디스크에 저장하지 않는 브로커의 재시작과 길이 상한이 소비자 모르게 지우므로, "준비됨"은 실패할 때마다 버리고 다시 확인하며, 내용이 밀려난 미확인 항목은 저장하지 않고 확인하되 잃은 건수를 남긴다.
-- [debounce-trailing-contract](cross-cutting/reliability/debounce-trailing-contract/) — 디바운스·보류 전송은 "마지막 변경 뒤 반드시 한 번 더"와 종결 이벤트와의 순서라는 새 계약을 만든다 — 지키지 못하면 마지막 변경이 조용한 유실되거나 순서가 뒤집힌다.
+- [debounce-trailing-contract](cross-cutting/reliability/debounce-trailing-contract/) — 디바운스·보류 전송은 "마지막 변경 뒤 반드시 한 번 더"와 종결 이벤트와의 순서라는 새 계약을 만든다 — 지키지 못하면 마지막 변경이 조용히 유실되거나 순서가 뒤집힌다.
 - [derived-cache-staleness](cross-cutting/reliability/derived-cache-staleness/) — 파생 캐시·사본·비동기 로그는 원본보다 늦으며 실패 결과를 캐시하면 일시 장애가 영구화된다 — 완결성·최신성이 필요한 판정은 정본(이벤트 페이로드·원본)을 직접 읽는다.
 - [deserialization-trust-boundary](cross-cutting/reliability/deserialization-trust-boundary/) — 역직렬화 경계에서 타입 보장이 끊긴다 — 영속·외부 데이터는 로드 시 검증·정규화하고, 부분 손상은 격리하되 드롭은 관측하며, 모르는 값·깊이 공격·스키마 진화를 명시 처리한다.
 - [edge-detection-on-raw-signals](cross-cutting/reliability/edge-detection-on-raw-signals/) — 여러 신호를 스칼라로 접거나 매 tick 덮어쓰거나 주기 샘플링하면 사건(edge)이 사라진다 — 기저 신호별 edge 판정·래치·세대 ID·지속 조건으로 감지한다.
