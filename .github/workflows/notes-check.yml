@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: checker tests (practice folders)
+      - name: checker tests (notes · practice folders · history study files)
         run: python3 -m unittest discover -s scripts/notes/tests
       - name: check notes (error = 실패, warning = 출력만)
         if: ${{ !cancelled() }}
