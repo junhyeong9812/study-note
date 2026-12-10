@@ -21,11 +21,15 @@ error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불�
   절 제목이 정리 글의 본문 있는 `##`·`###` 제목(한 번씩) · 절마다 읽기 전 질문 하나 · 질문 이름 `Q<번호>`·`N<수>`의 실재와
   속함(빠짐없이 한 곳에) · 질문마다 힌트 1.~3. · 요소 2~6줄 · 바꾼 질문 1~3줄 · 통합의 연결 쓰기 1~2줄과 퀴즈.
   오류 줄 = `4-study.md: <까닭>`.
+  변천사 편(`history/<갈래>/<편>/` — `--all` 은 세 학습 파일 가운데 하나라도 있는 폴더를 훑는다): `post.md` 와
+  `1-question.md` · `3-answer.md` · `4-study.md` 가 함께 · 보이는 md 는 이 넷뿐 · 심볼릭 링크 없음 · 폴더 이름 NFC ·
+  주제 경로 `history/S/S` · 질문 5~10 · H1 의 경로는 저장소 뿌리 기준 · `4-study.md` 의 절 이름은 `post.md` 에서.
+  `post.md` 에는 파일 규칙을 걸지 않는다. `cs/` · `history/` 어디서든 `history/` 안을 가리키는 심볼릭 링크는 틀림.
 warning(출력만, exit code 불변): 장애 항목 3~6 · 핵심 문장 3~6 · 펜스 밖 '항상·반드시·절대' ·
   typescript 실습의 tests/tsconfig.json · java·kotlin 실습의 tests/ 아래 build.gradle(.kts)·settings.gradle(.kts)·pom.xml(쓰이지 않는다).
   metadata `형식 | 과제 이식`·`원고 이관` 노트는 글의 warning 제외(실습의 warning은 낸다).
 (2026-10-08 rules-checker: docs/plans/2026-09-30/network-writing/check_new.py에서 이동)"""
-import datetime, json, os, re, stat, sys, unicodedata
+import collections, datetime, json, os, re, stat, sys, unicodedata
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 
@@ -61,8 +65,25 @@ def untagged_fences(text):
 STUDY = '4-study.md'
 KIND = {'1-question.md': '질문', '2-summary.md': '정리', '3-answer.md': '정답', STUDY: '학습'}
 
+# 주제의 종류 — 갈래마다 다른 것(정리 글의 이름 · 질문 수 · H1 경로의 기준 폴더 · 파일 규칙을 거는 글)은 여기서만 꺼낸다.
+TopicKind = collections.namedtuple('TopicKind', 'summary questions title_base checked')
+CS_TOPIC = TopicKind('2-summary.md', (6, 10), 'cs', ('1-question.md', '2-summary.md', '3-answer.md'))
+HISTORY_EPISODE = TopicKind('post.md', (5, 10), '', ('1-question.md', '3-answer.md'))   # 정리 글 = 본문 `post.md`(파일 규칙 없음)
+EPISODE_FILES = ('post.md', '1-question.md', '3-answer.md', STUDY)   # 편 폴더에 보이는 md 는 이 넷뿐
+HISTORY_SEGMENT = r'[A-Za-z0-9][A-Za-z0-9가-힣._-]{0,99}'   # backend 의 주제 경로 판정과 같은 식
+HISTORY_TOPIC_PATH = re.compile(f'history/{HISTORY_SEGMENT}/{HISTORY_SEGMENT}')
+
+def topic_kind(folder):
+    """저장소 뿌리 기준 첫 마디가 `history` 이면 변천사 편, 아니면 cs 주제."""
+    relative = os.path.relpath(os.path.abspath(folder), ROOT).split(os.sep)
+    return HISTORY_EPISODE if relative[0] == 'history' else CS_TOPIC
+
+def title_path(folder, kind):
+    """H1 이 담는 폴더 경로 — cs 는 `cs/` 기준, 변천사 편은 저장소 뿌리 기준."""
+    return os.path.relpath(os.path.abspath(folder), os.path.join(ROOT, kind.title_base)).replace(os.sep, '/')
+
 def title_error(f, title, rel):
-    """제목 = `# <cs/ 기준 폴더 경로> — …`, 마지막 ` — ` 조각이 질문/정리/정답(파일별)으로 시작 · `4-study.md` 는 정확히 `학습`."""
+    """제목 = `# <폴더 경로(title_path)> — …`, 마지막 ` — ` 조각이 질문/정리/정답(파일별)으로 시작 · `4-study.md` 는 정확히 `학습`."""
     pre = f'# {rel} — '
     if not title.startswith(pre):
         return f'{f}: 제목이 `{pre}…` 형식이 아님 ({title.strip()[:60]})'
@@ -511,28 +532,29 @@ def summary_section_names(summary):
             names[-1][2] = True
     return [tuple(name) for name in names]
 
-def study_section_key(name, names):
+def study_section_key(name, names, summary_name):
     """`## 절` 의 `###` 제목 → (정리 글의 절, 까닭). 부모 없이 쓴 제목은 그 제목의 `##` 하나 또는 하나뿐인 `###`,
     `<부모> > <제목>` 은 그 부모 아래 하나뿐인 `###`(또는 `##`)."""
     parent, separator, title = name.partition(' > ')
     if separator:
         matches = [entry for entry in names if entry[:2] == (parent, title)]
         if len(matches) > 1:
-            return None, '2-summary.md 에서 같은 부모 아래 같은 제목이 둘 이상 — 적을 수 없다'
+            return None, f'{summary_name} 에서 같은 부모 아래 같은 제목이 둘 이상 — 적을 수 없다'
     else:
         candidates = [entry for entry in names if entry[1] == name]
         tops = [entry for entry in candidates if entry[0] is None]
         matches = tops if len(tops) == 1 else candidates
         if len(matches) > 1:
             if len({entry[0] for entry in matches}) < len(matches):
-                return None, '2-summary.md 에서 같은 부모 아래 같은 제목이 둘 이상 — 적을 수 없다'
-            return None, f'2-summary.md 에 같은 제목이 둘 이상 — `<부모 ## 제목> > {name}` 으로 부모를 적는다'
+                return None, f'{summary_name} 에서 같은 부모 아래 같은 제목이 둘 이상 — 적을 수 없다'
+            return None, f'{summary_name} 에 같은 제목이 둘 이상 — `<부모 ## 제목> > {name}` 으로 부모를 적는다'
     if not matches:
-        return None, '2-summary.md 의 `##` · `###` 제목에 없음'
+        return None, f'{summary_name} 의 `##` · `###` 제목에 없음'
     return matches[0], None
 
-def study_errors(text, summary, question_text):
-    """`4-study.md` 의 꼴(빈 절 · 빈 불릿 · 언어 태그 · 제목의 경로는 파일별 규칙이 본다).
+def study_errors(text, summary, question_text, summary_name):
+    """`4-study.md` 의 꼴(빈 절 · 빈 불릿 · 언어 태그 · 제목의 경로는 파일별 규칙이 본다). 절 이름의 재료는 정리 글 summary,
+    오류 문구는 그 파일 이름 summary_name(cs `2-summary.md` · 변천사 편 `post.md`)으로 말한다.
     오류 줄 = `4-study.md: <까닭>`. 울타리(study_fence_lines)는 두지 않는다 — 여는 줄마다 오류 한 줄, 그 안은 보지 않는다."""
     errors = []
     def error(reason):
@@ -607,11 +629,11 @@ def study_errors(text, summary, question_text):
         error('`## 절` 에 적은 `###` 가 하나도 없음')
     for name, lines in parts.get('절', empty)['items']:
         place = f'절 `{name}`'
-        key, reason = study_section_key(name, names)
+        key, reason = study_section_key(name, names, summary_name)
         if reason:
             error(f'{place}: {reason}')
         elif not key[2]:
-            error(f'{place}: 2-summary.md 에서 제목만 있고 본문이 없는 절 — 적을 수 없다')
+            error(f'{place}: {summary_name} 에서 제목만 있고 본문이 없는 절 — 적을 수 없다')
         if key in seen:
             error(f'{place}: 같은 절을 두 번 적음')
         elif key:
@@ -702,12 +724,90 @@ def study_errors(text, summary, question_text):
         error(f'`{label}` 이 어느 절에도 통합에도 속하지 않음')
     return errors
 
+def file_errors(folder, f, t, rel):
+    """파일별 규칙(정리 글 · 질문 · 정답 · `4-study.md`) — H1 · 제목 아래 머리말 · 빈 절 · 빈 불릿 · 링크 · 언어 태그."""
+    errs = []
+    L = t.split('\n')
+    s = 0
+    h = next((i for i in range(s, len(L)) if L[i].strip()), None)   # 첫 비어 있지 않은 줄 = H1이어야 한다
+    if h is None or not L[h].startswith('# '):
+        errs.append(f'{f}: 첫 줄이 H1이 아님')
+    else:
+        te = title_error(f, L[h], rel)
+        if te:
+            errs.append(te)
+        j = h + 1
+        while j < len(L) and L[j].strip() == '':
+            j += 1
+        if j < len(L) and (L[j].startswith('>') or re.search(r'Claude 초안|✅ 검수 완료', L[j])):
+            errs.append(f'{f}: 제목 아래 머리말·표식')
+    e = empty_sections(t)
+    if e:
+        errs.append(f'{f}: 빈 절 {e[:3]}')
+    if re.search(r'^\s*-\s*$', t, flags=re.M):
+        errs.append(f'{f}: 빈 불릿')
+    bl = links(folder, strip_fences(t))   # 2026-10-08: 코드 펜스 안 `[a..b]` 오탐 제외
+    if bl:
+        errs.append(f'{f}: 깨진 링크 {bl[:3]}')
+    uf = untagged_fences(t)
+    if uf:
+        errs.append(f'{f}: 언어 태그 없는 코드 펜스 {len(uf)}개 (줄 {uf[:5]})')
+    return errs
+
+def material_errors(folder, kind, files, study, summary, legacy=False):
+    """주제의 종류(kind)가 같게 거는 것 — files(kind.checked)와 `4-study.md` 의 파일별 규칙 · 질문과 정답의 번호 ·
+    질문 수(kind.questions) · `4-study.md` 의 꼴(절 이름의 재료 = 정리 글 summary)."""
+    errs = []
+    rel = title_path(folder, kind)
+    for f, t in list(files.items()) + ([(STUDY, study)] if study is not None else []):
+        errs += file_errors(folder, f, t, rel)
+    q = [int(m) for m in re.findall(r'^(\d+)\. ', files['1-question.md'].split('## 복습 기록')[0], flags=re.M)]
+    a = [int(m) for m in re.findall(r'^### (\d+)\. ', files['3-answer.md'], flags=re.M)]
+    low, high = kind.questions
+    if q != a:
+        errs.append(f'Q/A 번호 불일치 q={q} a={a}')
+    elif not (low <= len(q) and (len(q) <= high or legacy)):   # 2026-10-08: metadata `형식 | 과제 이식`·`원고 이관`(질문 무손실 이관)은 상한만 면제
+        errs.append(f'질문 수 {len(q)} ({low}~{high})')
+    if study is not None:
+        errs += study_errors(study, summary, files['1-question.md'], kind.summary)
+    return errs
+
+def episode_errors(folder):
+    """변천사 편 하나(`history/<갈래>/<편>/`)의 오류 — 폴더 이름 · 든 것 · 네 파일, 그리고 material_errors."""
+    errs = []
+    rel = title_path(folder, HISTORY_EPISODE)
+    if unicodedata.normalize('NFC', rel) != rel:
+        errs.append('폴더 이름이 NFC 가 아님 — 한글은 완성형(NFC)으로 쓴다')
+    if not HISTORY_TOPIC_PATH.fullmatch(rel):
+        errs.append(f'주제 경로 `{rel}` 가 `history/<갈래>/<편>` 꼴이 아님 — 두 마디, 마디마다 첫 글자는 영문·숫자,'
+                    ' 그 뒤는 영문·숫자·한글 음절·`._-` 로 100자까지')
+    names = sorted(os.listdir(folder))
+    texts = {}
+    for name in names:
+        full = os.path.join(folder, name)
+        if os.path.islink(full):
+            errs.append(f'{name}: 심볼릭 링크 — 편 폴더에는 둘 수 없다')
+        elif name in EPISODE_FILES:
+            if os.path.isfile(full):
+                texts[name] = open(full, encoding='utf-8').read()
+            else:
+                errs.append(f'{name}: 파일이 아님')
+        elif name.lower().endswith('.md') and not name.startswith('.'):
+            errs.append(f'{name}: 편 폴더에 둘 수 없는 글 — 보이는 md 는 ' + ' · '.join(EPISODE_FILES) + ' 뿐')
+    errs += [f'{name} 없음' for name in EPISODE_FILES if name not in names]
+    if len(texts) < len(EPISODE_FILES):
+        return errs
+    files = {name: texts[name] for name in HISTORY_EPISODE.checked}   # `post.md` 에는 파일 규칙을 걸지 않는다
+    return errs + material_errors(folder, HISTORY_EPISODE, files, texts[STUDY], texts['post.md'])
+
 def check(folder):
     """(errors, warnings)를 돌려준다."""
     folder = folder.rstrip('/')
+    if topic_kind(folder) is HISTORY_EPISODE:   # 변천사 편에는 정리 글의 경고가 없다
+        return episode_errors(folder), []
     errs, warns = [], []
     files = {}
-    for f in ('1-question.md', '2-summary.md', '3-answer.md'):
+    for f in CS_TOPIC.checked:
         p = os.path.join(folder, f)
         if not os.path.exists(p):
             errs.append(f'{f} 없음'); continue
@@ -733,43 +833,9 @@ def check(folder):
         mt = open(mp, encoding='utf-8').read()
         legacy = bool(re.search(r'^\| 형식 \| (과제 이식|원고 이관) \|', mt, flags=re.M))
         errs += metadata_errors(mt)
-    rel = os.path.relpath(os.path.abspath(folder), os.path.join(ROOT, 'cs')).replace(os.sep, '/')
     study_path = os.path.join(folder, STUDY)
     study = open(study_path, encoding='utf-8').read() if os.path.exists(study_path) else None
-    for f, t in list(files.items()) + ([(STUDY, study)] if study is not None else []):
-        L = t.split('\n')
-        s = 0
-        h = next((i for i in range(s, len(L)) if L[i].strip()), None)   # 첫 비어 있지 않은 줄 = H1이어야 한다
-        if h is None or not L[h].startswith('# '):
-            errs.append(f'{f}: 첫 줄이 H1이 아님')
-        else:
-            te = title_error(f, L[h], rel)
-            if te:
-                errs.append(te)
-            j = h + 1
-            while j < len(L) and L[j].strip() == '':
-                j += 1
-            if j < len(L) and (L[j].startswith('>') or re.search(r'Claude 초안|✅ 검수 완료', L[j])):
-                errs.append(f'{f}: 제목 아래 머리말·표식')
-        e = empty_sections(t)
-        if e:
-            errs.append(f'{f}: 빈 절 {e[:3]}')
-        if re.search(r'^\s*-\s*$', t, flags=re.M):
-            errs.append(f'{f}: 빈 불릿')
-        bl = links(folder, strip_fences(t))   # 2026-10-08: 코드 펜스 안 `[a..b]` 오탐 제외
-        if bl:
-            errs.append(f'{f}: 깨진 링크 {bl[:3]}')
-        uf = untagged_fences(t)
-        if uf:
-            errs.append(f'{f}: 언어 태그 없는 코드 펜스 {len(uf)}개 (줄 {uf[:5]})')
-    q = [int(m) for m in re.findall(r'^(\d+)\. ', files['1-question.md'].split('## 복습 기록')[0], flags=re.M)]
-    a = [int(m) for m in re.findall(r'^### (\d+)\. ', files['3-answer.md'], flags=re.M)]
-    if q != a:
-        errs.append(f'Q/A 번호 불일치 q={q} a={a}')
-    elif not (6 <= len(q) and (len(q) <= 10 or legacy)):   # 2026-10-08: metadata `형식 | 과제 이식`·`원고 이관`(질문 무손실 이관)은 상한만 면제
-        errs.append(f'질문 수 {len(q)} (6~10)')
-    if study is not None:
-        errs += study_errors(study, files['2-summary.md'], files['1-question.md'])
+    errs += material_errors(folder, CS_TOPIC, files, study, files['2-summary.md'], legacy)
     if not legacy:
         warns = warnings(files) + warns
     return errs, warns
@@ -787,12 +853,39 @@ def all_leaves():
             out.append(os.path.relpath(dp, ROOT))
     return sorted(out), sorted(orphans)
 
+def history_episodes():
+    """history/ 아래에서 세 학습 파일 가운데 하나라도 있는 폴더 전부(깊이 · 숨은 폴더를 가리지 않는다 — 틀린 자리도 잡는다)."""
+    return sorted(os.path.relpath(dp, ROOT) for dp, dn, fn in os.walk(os.path.join(ROOT, 'history'))
+                  if set(fn) & set(HISTORY_EPISODE.checked + (STUDY,)))
+
+def links_into_history(episodes):
+    """cs/ · history/ 안에서 `history/` 안을 가리키는 심볼릭 링크 전부 — 숨긴 학습 파일을 다른 경로로 내보이는 우회.
+    훑는 편(episodes) 바로 안의 링크는 편의 검사가 낸다."""
+    history = os.path.realpath(os.path.join(ROOT, 'history'))
+    found = []
+    for top in ('cs', 'history'):
+        for dp, dn, fn in os.walk(os.path.join(ROOT, top)):
+            if os.path.relpath(dp, ROOT) in episodes:
+                continue
+            for name in dn + fn:
+                full = os.path.join(dp, name)
+                target = os.path.realpath(full)
+                if os.path.islink(full) and (target == history or target.startswith(history + os.sep)):
+                    found.append(os.path.relpath(full, ROOT))
+    return sorted(found)
+
 if __name__ == '__main__':
     args = sys.argv[1:]
-    orphans = []
+    stray = []   # (경로, 까닭) — 주제 폴더가 아닌 곳의 틀림
     if args == ['--all']:
         os.chdir(ROOT)
         args, orphans = all_leaves()
+        episodes = history_episodes()
+        args += episodes
+        stray = [(d, 'practice: 주제 폴더(`1-question.md`가 있는 폴더) 밖의 실습 자리 — 실습 폴더는 주제 폴더 안에만 둔다')
+                 for d in orphans]
+        stray += [(d, '심볼릭 링크 — `history/` 안을 가리키는 링크는 두지 않는다(변천사 편의 숨긴 글이 다른 경로로 보인다)')
+                  for d in links_into_history(set(episodes))]
     elif not args or '--all' in args:
         sys.exit('사용법: check_notes.py <노트 폴더>... | --all')
     bad = nw = 0
@@ -805,9 +898,9 @@ if __name__ == '__main__':
             print('     WARN', x)
         bad += bool(e)
         nw += len(w)
-    for d in orphans:
+    for d, reason in stray:
         print('FAIL ' + d)
-        print('    ', 'practice: 주제 폴더(`1-question.md`가 있는 폴더) 밖의 실습 자리 — 실습 폴더는 주제 폴더 안에만 둔다')
-    bad += len(orphans)
-    print(f'== {len(args) + len(orphans) - bad} PASS / {bad} FAIL · WARN {nw}건(exit code 무관)')
+        print('    ', reason)
+    bad += len(stray)
+    print(f'== {len(args) + len(stray) - bad} PASS / {bad} FAIL · WARN {nw}건(exit code 무관)')
     sys.exit(1 if bad else 0)
