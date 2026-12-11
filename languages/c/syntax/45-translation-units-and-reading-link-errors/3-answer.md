@@ -50,7 +50,7 @@ ld.bfd 와 gold 가 갈린 행 0 / 10
 - ★★★ **성공은 7 · 9 · 10 줄뿐**이다 — 라이브러리를 뒤에 둔 판, 약한 선언, 약한 정의 + 강한 정의.
 - ★★★ **`undefined reference` 여섯 줄**(1 · 3 · 4 · 5 · 6 · 8)은 전부 「**링커가 본 정의가 0 개**」다 — 정의가 없거나(1), 숨었거나(3 — `static`), 이름이 다르거나(4 · 5), 순서 밖이거나(6), 찾는 쪽이 런타임이다(8).
 - ★★ **`multiple definition` 은 2 줄** — 헤더의 정의를 두 파일이 include 해 **정의가 둘**이다.
-- ★★ **판은 에러의 종류를 안 바꿨다** — 세 버전이 **같은 규칙**(정의는 하나)을 검사한다. 판이 바꾼 것은 **문구의 모양**(5번)이다.
+- ★★ **판은 에러의 종류를 안 바꿨다** — 세 판이 **같은 규칙**(정의는 하나)을 검사한다. 판이 바꾼 것은 **문구의 모양**(5번)이다.
 
 ### 2. `nm` 의 글자 — **1 `U` 뿐 · 2 `T / T` · 3 `t / U` · 4 `T total_cuont / U total_count` · 5 `T _Z3addii / U add` · 9 `w` · 10 `W / T` · 8 은 `Scrt1.o`** ★★★
 
@@ -209,7 +209,7 @@ level() = 2
 - ★★ **강한 정의가 오면 그쪽이 쓰인다** — `hook() = 5` · `level() = 2`.
 - ★★★ **약한 정의 + 강한 정의는 `multiple definition` 이 아니다** — 약한 쪽이 **말없이 진다.** 경고도 없다(`cc exit=0`).
 
-### 5. 세 버전의 문구 — **끝 줄은 드라이버의 것(`collect2` · `clang: error`) · gold 는 한 줄 문법에 `error:` · `previous definition here`** ★★
+### 5. 세 판의 문구 — **끝 줄은 드라이버의 것(`collect2` · `clang: error`) · gold 는 한 줄 문법에 `error:` · `previous definition here`** ★★
 
 **출력**
 
@@ -249,7 +249,7 @@ collect2: error: ld returned 1 exit status
 
 **왜 그런가**
 
-- ★★ **`/usr/bin/ld:` 로 시작하는 줄은 gcc 버전과 clang 버전이 같다**(오프셋 `+0x13` 대 `+0x1a` 만 다르다 — 목적 파일이 다르다). **끝 줄만** 드라이버가 찍는다 — gcc 는 **`collect2`**(gcc 가 ld 를 부르는 중간 단계), clang 은 **`clang: error: linker command failed`**.
+- ★★ **`/usr/bin/ld:` 로 시작하는 줄은 gcc 판과 clang 판이 같다**(오프셋 `+0x13` 대 `+0x1a` 만 다르다 — 목적 파일이 다르다). **끝 줄만** 드라이버가 찍는다 — gcc 는 **`collect2`**(gcc 가 ld 를 부르는 중간 단계), clang 은 **`clang: error: linker command failed`**.
 - ★★ **gold 는 「파일:소스:함수:(오프셋): error:」 한 줄**이고, `multiple definition` 은 **`previous definition here`** 로 앞선 정의를 가리킨다. **같은 것은 이름 · 종류 · 파일**, 다른 것은 **문법**이다.
 - ★ 그래서 **문구를 grep 하는 스크립트는 링커를 바꾸면 깨진다** — `undefined reference` 라는 낱말은 둘 다 있지만 줄의 모양이 다르다.
 

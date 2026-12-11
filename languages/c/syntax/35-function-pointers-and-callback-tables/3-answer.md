@@ -302,7 +302,7 @@ SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior s35d.c:7:14
 **왜 그런가**
 
 - ★★★ **`INT_MIN - 1` 이 넘친다** — 부호 있는 오버플로는 **UB** 이고, 이 버전에서는 큰 양수로 감겨 「`INT_MIN` 이 `1` 보다 크다」는 답이 됐다.
-- ★★★ **UBSan 은 기본으로 계속 달린다**(`exit=0`) — 첫 건에서 멈추려면 **`-fno-sanitize-recover=all`**(clang 버전 `exit=1`).
+- ★★★ **UBSan 은 기본으로 계속 달린다**(`exit=0`) — 첫 건에서 멈추려면 **`-fno-sanitize-recover=all`**(clang 판 `exit=1`).
 - ★★ **순서 자체는 근거가 아니다** — 표준은 비교 결과가 **서로 일관되어 전체 순서를 이루어야 한다**고 요구한다. 넘친 뺄셈은 그것을 깨므로 이것도 **UB** 이고, 숫자의 순서는 **이 glibc `qsort` 의 결과**다. 근거는 **`sorted?`** 칸뿐이다.
 - ★ **처방** — `(a > b) - (a < b)`. 값이 −1 · 0 · 1 뿐이라 넘칠 수 없다(여기는 UB 가 판마다 달라지는 자리가 아니라 **UB 를 안 만드는 식**이라 처방을 적는다).
 

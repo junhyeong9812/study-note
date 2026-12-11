@@ -226,7 +226,7 @@ NULL 12
 - ★★ **C 표준의 `malloc` 은 `errno` 를 약속하지 않는다** — 그래서 이 최적화는 **표준 C 로는 틀리지 않았다.** 깨진 것은 **POSIX · glibc 의 약속**(실패 시 `ENOMEM`)이다.
 - ★★ **`-fno-builtin-malloc` 이 풀었다**(`NULL 12`) — `malloc` 을 「아는 함수」로 보지 않게 하면 가정도 없다. ★ [37번 형제](../37-malloc-calloc-realloc-free/)의 추론(「앞서 쓴 `errno = 0` 을 그대로 썼다」)이 **이 블록으로 확정**됐다.
 
-### 9. `math_errhandling` 과 `-fno-math-errno` — **`2` 면 부동소수 예외로만 · gcc 버전은 `malloc` 까지 건드렸다** ★★
+### 9. `math_errhandling` 과 `-fno-math-errno` — **`2` 면 부동소수 예외로만 · gcc 판은 `malloc` 까지 건드렸다** ★★
 
 - ★★ **`math_errhandling` 이 `2`(`MATH_ERREXCEPT`)면** 정의역 오류는 **「invalid」 부동소수 예외**로 알려진다 — `errno` 는 **그대로 두거나 채울 수 있다**(표준). 이 버전은 **그대로 뒀다**(`NaN/0`).
 - ★★ **gcc `-O2 -fno-math-errno` 판에서 `s46c` 의 `malloc` 도 `NULL/0`** 이었다(2번 격자) — **플래그 이름은 「수학」인데 범위는 그보다 넓었다.** ★ 이것은 **이 버전의 관찰**이다 — gcc 문서의 범위 진술은 읽지 않았다.

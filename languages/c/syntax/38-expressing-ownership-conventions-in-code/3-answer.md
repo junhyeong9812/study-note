@@ -376,7 +376,7 @@ SUMMARY: AddressSanitizer: SEGV ../../../../src/libsanitizer/sanitizer_common/sa
 
 - ★★★ **[1] `*out` 을 안 놓기** — 적법하지만 누수다. gcc ASan 은 **`Direct leak of 6 byte(s)`**(`buf_get` 의 `malloc`), **clang ASan 은 `exit=0` · 리포트 없음.** LSan 은 종료 시점에 **남은 값을 뿌리로 보므로** 침묵이 「누수 없음」을 뜻하지 않는다(clang 칸의 정확한 원인은 확정하지 않았다).
 - ★★★ **[2] 이전 뒤 다시 놓기** — ASan 이 말한 종류는 **`heap-use-after-free`** 다. `buf_destroy` 가 **`free(b->data)` 를 위해 `b->data` 를 먼저 읽기** 때문에(`s38buf.c:19`) 첫 사고가 읽기다. 보통 빌드는 **SEGV(139)**.
-- ★★★ **[3] `getenv` 결과 `free`** — glibc `free(): invalid pointer` 로 `abort`(134), ASan **`bad-free`** 와 「**`located in stack of thread T0`**」 — 이 버전의 환경 문자열은 **스택 꼭대기**에 있다.
+- ★★★ **[3] `getenv` 결과 `free`** — glibc `free(): invalid pointer` 로 `abort`(134), ASan **`bad-free`** 와 「**`located in stack of thread T0`**」 — 이 판의 환경 문자열은 **스택 꼭대기**에 있다.
 - ★★ **[4] `_create` 결과 `free`** — 실행은 조용하고, 두 ASan 이 **안쪽 `data` 의 누수**로 잡는다. 컴파일 때 gcc 가 이미 `-Wmismatched-dealloc` 을 냈다.
 - ★★ **[5] 주인이 놓은 뒤 빌린 것 쓰기** — 두 ASan `heap-use-after-free`, 보통 빌드는 조용.
 - ★★★ **[6] `strerror` 결과 `free`** — glibc `munmap_chunk(): invalid pointer` 로 `abort`. **두 ASan 은 `SEGV` — 자기 할당기(`Deallocate`) 안에서 죽었다.** 리포트는 나왔지만 **`bad-free` 라는 올바른 진단은 아니다.**

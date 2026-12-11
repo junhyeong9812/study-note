@@ -1,7 +1,7 @@
 # c/syntax/52 — `<ctype.h>` · `<math.h>` · `<time.h>` 핵심: 「**`isalpha` 는 `unsigned char` 의 값을 기다리고, NaN 검사는 옵션 하나에 지워지며, `localtime` 은 하나뿐인 칸을 돌려준다**」 — 정리 (힌트)
 
 ★★★ **핵심은 둘째 확인 방법 — 실행 출력의 ctype 격자다.** 로케일 다섯 × `char` 부호 둘 × 바이트 둘(`0xE9` · `0xFF`)에서 `isalpha(c)` 와 `isalpha((unsigned char)c)` 를 나란히 찍고, **스크립트가 두 호출이 달라진 항목을 센다.**
-★★★ 그 격자에서 **달라진 항목 1 / 20** — 그런데 그 한 칸은 **UB 칸이 아니라 정의된 칸**이다. UB 인 다섯 칸은 **glibc 가 표를 음수 쪽으로 늘려 둔 덕에** 전부 멀쩡한 값을 냈다.
+★★★ 그 격자에서 **갈린 칸 1 / 20** — 그런데 그 한 칸은 **UB 칸이 아니라 정의된 칸**이다. UB 인 다섯 칸은 **glibc 가 표를 음수 쪽으로 늘려 둔 덕에** 전부 멀쩡한 값을 냈다.
 
 ## 이 주제가 쓰는 확인 방법
 
@@ -107,7 +107,7 @@ en_US.ISO-8859-1
 
 ### (1) ★★★ ctype 격자 — 로케일 다섯 × `char` 부호 둘 × 바이트 둘
 
-**언제 쓰나** — 사용자 입력 · 파일 내용의 바이트를 **`isalpha`·`isspace`·`toupper`** 로 분류할 때. ★★★ **이 편의 핵심**다.
+**언제 쓰나** — 사용자 입력 · 파일 내용의 바이트를 **`isalpha`·`isspace`·`toupper`** 로 분류할 때. ★★★ **이 편의 핵심**이다.
 
 ```c
 /* s52a.c */
@@ -155,7 +155,7 @@ ok -23 1 1 1 -1 0 1 1
 
 그림 해설 (한 단계씩):
 
-- ★★★ **달라진 항목은 하나 — Latin-1 · 기본 빌드 · `0xFF`** 다. `(int)c` 가 `-1` 이 되어 **`EOF` 와 같은 값**이고, `isalpha(EOF)` 는 0 이다. `(unsigned char)c` 는 255 = 'ÿ' 라 1 이다. **이 칸은 UB 가 아니다** — `EOF` 는 허용된 인자다. **정의된 호출이 틀린 답을 냈다.**
+- ★★★ **달라진 칸은 하나 — Latin-1 · 기본 빌드 · `0xFF`** 다. `(int)c` 가 `-1` 이 되어 **`EOF` 와 같은 값**이고, `isalpha(EOF)` 는 0 이다. `(unsigned char)c` 는 255 = 'ÿ' 라 1 이다. **이 칸은 UB 가 아니다** — `EOF` 는 허용된 인자다. **정의된 호출이 틀린 답을 냈다.**
 - ★★★ **`*` 표시 다섯 칸(기본 빌드 · `0xE9` → `-23`)은 전부 UB 인데, 전부 `(unsigned char)` 칸과 같은 답**이다 — Latin-1 에서는 `1*`, 나머지는 `0*`. glibc 가 **음수 인덱스에도 답을 채워 두었기** 때문이다(8번 · 아래 헤더 주석).
 - ★★ **`-funsigned-char` 판은 열 칸 다 두 호출이 같다** — `char` 가 부호 없으면 `'\xE9'` 는 233, `'\xFF'` 는 255 다. **같은 소스가 컴파일 옵션 하나로 UB 에서 벗어난다**(부호는 구현 정의 — [02번 형제](../02-basic-types-sizes-and-fixed-width-integers/)).
 - ★★ **로케일이 결과를 바꾼다** — `C` · 두 UTF-8 로케일에서 `isalpha((unsigned char)0xE9)` 는 **0**, Latin-1 에서는 **1**. UTF-8 에서 바이트 `0xE9` 는 **글자가 아니라 여러 바이트 글자의 첫 조각**이기 때문이다.
@@ -607,7 +607,7 @@ C 에서는 「**돌아갔다**」가 아무것도 증명하지 못한다. 다�
 ## 핵심 문장
 
 1. ★★★ **`<ctype.h>` 는 `unsigned char` 값이나 `EOF` 만 받는다 — 부호 있는 `char` 는 UB 이거나 `EOF` 로 읽힌다.**
-2. ★★★ **이 버전에서 두 호출이 달라진 항목은 1 / 20 이고, 그것은 UB 칸이 아니라 `0xFF` = `EOF` 칸이었다 — UB 칸은 glibc 의 384 칸 표가 가렸다.**
+2. ★★★ **이 버전에서 두 호출이 갈린 칸은 1 / 20 이고, 그것은 UB 칸이 아니라 `0xFF` = `EOF` 칸이었다 — UB 칸은 glibc 의 384 칸 표가 가렸다.**
 3. ★★ **절대 오차 비교는 작은 수에서 느슨하고 큰 수에서 빡빡하다 — 상대 오차로 잰다.**
 4. ★★★ **`-ffinite-math-only` 는 `isnan` 을 `xor eax,eax` 로 만든다 — 64 칸 중 18 칸이 NaN 을 못 봤고, 비트 검사만 살았다.**
 5. ★★★ **`localtime` 과 `gmtime` 은 한 칸을 같이 쓴다 — 결과는 바로 복사하거나 `_r` 판을 쓴다.**
@@ -648,7 +648,7 @@ C 에서는 「**돌아갔다**」가 아무것도 증명하지 못한다. 다�
 
 **기준 소스** — [ISO/IEC 9899 공개 작업 초안 — WG14 프로젝트 문서 목록](https://www.open-std.org/jtc1/sc22/wg14/www/projects)(C23 대응 초안 [**N3220**](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf) — `<ctype.h>` 머리의 「**the argument is an int, the value of which shall be representable as an unsigned char or shall equal the value of the macro EOF. If the argument has any other value, the behavior is undefined.**」·「**affected by the current locale**」, `isalpha` 의 「**In the "C" locale, isalpha returns true only for the characters for which isupper or islower is true**」, `isnan` 의 「**returns a nonzero value if and only if its argument has a NaN value**」, `struct tm` 의 「**tm_mon — months since January — [0, 11]**」·「**tm_year — years since 1900**」, `mktime` 의 「**the original values of the other components are not restricted to the ranges indicated**」, `gmtime`·`localtime` 의 「**may overwrite the information returned from any previous call to one of these functions that uses the same object**」, 부록의 바뀐 점 목록 「**integration of functions: gmtime_r, localtime_r**」를 **본문에서 직접 찾아 읽었다**) · glibc `/usr/include/ctype.h` 의 주석(이 머신)
 ★ **표준 조항 번호는 인용하지 않는다.** 규칙 진술은 위 문서로, **분류 결과 · sanitizer · 어셈블리 · 시각은 전부 실행으로** 접지했다.
-**실행 검증** — 이 문서의 모든 출력·진단은 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다. 기본은 `-std=c17 -Wall -Wextra -pedantic`, 캡처 셸은 `LC_ALL=C`.\
+**실행 검증** — 이 문서의 모든 출력·진단은 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다. 기본은 `-std=c17 -Wall -Wextra -pedantic`, 캡처 셸은 `LC_ALL=C`.\
 ★★ **현재 시각은 한 번도 찍지 않았다** — `time_t` 는 전부 고정값(`1700000000` · `1800000000`)이고, 시간대는 **명령에 `TZ=` 로 적었다.**\
 ★★ **블록은 전부 캡처 파일에서 조립했다.** 이 편의 **그림 3 · 덤프(캡처 블록) 19**.
 **버전** — `<ctype.h>`·`<math.h>`·`<time.h>` 의 이 편 함수는 **C89 부터**(`isnan`·`fpclassify` 는 **C99**, `iswalpha` 는 **C95**). ★★ **C23** 이 `localtime_r`·`gmtime_r` 를 표준에 넣었다 — 이 버전의 glibc 는 `-std=c2x` 에서 **헤더가 선언해 준다**((6)).

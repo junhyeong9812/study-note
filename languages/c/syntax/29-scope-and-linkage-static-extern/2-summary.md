@@ -1011,7 +1011,7 @@ C 에서는 「**돌아갔다**」가 아무것도 증명하지 못한다. 다�
 
 **기준 소스** — [ISO/IEC 9899 공개 작업 초안 — WG14 프로젝트 문서 목록](https://www.open-std.org/jtc1/sc22/wg14/www/projects)(C23 대응 초안 [**N3220**](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf) — 잠정 정의·링크 규칙·`inline` 정의·부록 J 의 「여러 외부 정의」 공통 확장을 **본문에서 직접 찾아 읽었다**) · [GCC 10 Porting — `-fno-common` 기본값](https://gcc.gnu.org/gcc-10/porting_to.html) · [Clang 11 Release Notes](https://releases.llvm.org/11.0.0/tools/clang/docs/ReleaseNotes.html)(「`-fno-common` has been enabled as the default」)
 ★ **표준 조항 번호는 인용하지 않는다.** 규칙 진술은 위 문서로, **심볼·진단·종료 코드는 전부 실행으로** 접지했다.
-**실행 검증** — 이 문서의 모든 출력·진단은 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다. 기본은 `-std=c17 -Wall -Wextra -pedantic`.\
+**실행 검증** — 이 문서의 모든 출력·진단은 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다. 기본은 `-std=c17 -Wall -Wextra -pedantic`.\
 ★★ **블록은 전부 캡처 파일에서 조립했다** — 손으로 옮겨 적은 출력이 하나도 없다. 소스 펜스도 같은 파일에서 떠 왔다.
 **버전** — 스코프 넷·링크 셋·`static`/`extern` 은 **C89 부터**다. **`inline` 은 C99 부터**다((8)).\
 ★★ **잠정 정의를 두 파일에 두면 링크가 깨지는 것**은 언어 규칙이 아니라 **컴파일러 기본값**이 바꾼 것이다 — **GCC 10 · Clang 11** 부터 `-fno-common` 이 기본이다((5)).

@@ -80,7 +80,7 @@ strtol 이 성공이 아니라고 알린 입력 6 / 10 — atoi 는 그 6 개를
 - ★★★ **`"99999999999999999999"` 의 `atoi` 는 UB** — 표준 문장 「If the value of the result cannot be represented, the behavior is undefined.」 그래서 **값을 싣지 않았다.** 같은 입력의 `strtol` 은 `LONG_MAX` + `ERANGE` 로 **정해져 있다.**
 - ★★ **`strtol` 의 세 신호** — 소비 0(숫자 없음: `"abc"` · `""`) · 남음 > 0(찌꺼기: `"42abc"` · `"42 "` · `"-0x1A"`) · `ERANGE`. `"  42"` 는 앞 공백을 먹어 **성공**, `"08"` 은 base 10 이라 **8 로 성공**이다.
 
-### 2. 진법 접두와 `-std` — **달라진 항목 4 / 20 — 전부 `0b`/`0B` × base 0·2 · `"0b101"` base 16 은 `45313` · `"08"` base 0 은 소비 1** ★★
+### 2. 진법 접두와 `-std` — **갈린 칸 4 / 20 — 전부 `0b`/`0B` × base 0·2 · `"0b101"` base 16 은 `45313` · `"08"` base 0 은 소비 1** ★★
 
 **출력**
 
@@ -254,7 +254,7 @@ sorted    1:hit  2:hit  3:hit  4:hit  5:hit
 **왜 그런가**
 
 - ★★ **`errno` 는 성공 때 지워지지 않는다** — 앞선 다른 호출이 남긴 `ERANGE` 가 있으면 성공한 변환을 실패로 읽는다. 그래서 **부르기 직전에 0.**
-- ★★ **`strtol` 의 `ERANGE` 는 `long` 의 범위**다 — 이 버전의 `long` 은 64 비트라 `"3000000000"` 은 `ERANGE` 없이 성공한다(아래 블록 — 값 · 소비 10 · `errno` 0 · 남음 0). `int` 에 넣으려면 **`INT_MIN <= v && v <= INT_MAX`** 를 한 번 더 본다.
+- ★★ **`strtol` 의 `ERANGE` 는 `long` 의 범위**다 — 이 판의 `long` 은 64 비트라 `"3000000000"` 은 `ERANGE` 없이 성공한다(아래 블록 — 값 · 소비 10 · `errno` 0 · 남음 0). `int` 에 넣으려면 **`INT_MIN <= v && v <= INT_MAX`** 를 한 번 더 본다.
 
 ```text
 ===== gcc -std=c17 -Wall -Wextra -pedantic -O0 s51a.c -o x && ./x 3000000000 10 | tr '\037' ' ' (exit=0) =====

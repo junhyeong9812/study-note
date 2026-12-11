@@ -193,8 +193,8 @@ s47f.c:30:20: warning: format specifies type 'int' but the argument has type 'fl
 **왜 그런가**
 
 - ★★★ **`%d` 일곱 줄**(`uint8_t` 만 빼고)은 인자의 (승격된) 타입이 `int` 가 아니다 — 두 컴파일러가 잡았다.
-- ★★ **`long long · %ld` · `int64_t · %lld` 도 잡혔다** — 이 버전에서 `long` 과 `long long` 은 **크기가 같지만 다른 타입**이다. `int64_t` 는 이 버전에서 `long` 이다.
-- ★★★ **`size_t · %lu` · `ptrdiff_t · %ld` 는 조용했다** — 이 버전(LP64)에서 **타입이 정확히 같다.** LLP64 에서는 `size_t` 가 `unsigned long long` 이라 같은 줄이 틀린다. **이식성 있는 답은 `%zu` · `%td`.**
+- ★★ **`long long · %ld` · `int64_t · %lld` 도 잡혔다** — 이 판에서 `long` 과 `long long` 은 **크기가 같지만 다른 타입**이다. `int64_t` 는 이 판에서 `long` 이다.
+- ★★★ **`size_t · %lu` · `ptrdiff_t · %ld` 는 조용했다** — 이 판(LP64)에서 **타입이 정확히 같다.** LLP64 에서는 `size_t` 가 `unsigned long long` 이라 같은 줄이 틀린다. **이식성 있는 답은 `%zu` · `%td`.**
 - ★★ **`uint8_t · %d` · `%c` · `float · %lf` 는 틀림이 아니다** — 승격(9번).
 
 ### 2. 맞는 지정자의 출력 ★★
@@ -213,7 +213,7 @@ s47f.c:30:20: warning: format specifies type 'int' but the argument has type 'fl
 - ★★ **`float` 은 가변 인자로 넘길 때 `double` 로 승격**된다 — 그래서 `%f` 가 맞다. 값은 **`float` 의 `0.1` 근사**(`0.10000000149011612`) 그대로다. `double` 의 `0.1` 은 `0.10000000000000001`.
 - ★ **`%p` 의 널이 `(nil)`** 인 것은 glibc 의 표기다(구현 정의).
 
-### 3. 버퍼링 격자 — **`s47b1.c` 는 세 쪽 다 `bac` · `s47b2.c` 만 파이프·파일에서 `b/a/c/` · 달라진 항목 2 / 8 · stderr 은 늘 `write` 1 번** ★★★
+### 3. 버퍼링 격자 — **`s47b1.c` 는 세 쪽 다 `bac` · `s47b2.c` 만 파이프·파일에서 `b/a/c/` · 갈린 칸 2 / 8 · stderr 은 늘 `write` 1 번** ★★★
 
 **출력**
 
@@ -299,7 +299,7 @@ ioctl(1, TCGETS, 0x…)        = -1 ENOTTY (Inappropriate ioctl for device)
 - ★★ **맞는 값처럼 보여도 「`%d` 도 된다」의 근거가 아니다** — 지정자와 타입이 안 맞으면 **미정의 동작**이다. [36번 형제](../36-variadic-functions-stdarg/)의 `printf("%d", 3.0)` 은 `3` 을 **한 판도** 안 찍었다(`0 / 10`) — `double` 은 다른 레지스터로 가기 때문이다.
 - ★ **이 편이 틀린 줄을 실행하지 않은 이유** — 미정의 동작의 출력을 **「결과」로 실으면** 독자가 그것을 약속으로 읽는다. 창은 **경고**로 충분했다.
 
-### 8. 경고 없는 틀림 — **이 버전에서 타입이 같다 · LLP64 에서 깨진다 · gcc 의 제안은 `%ld`(이 버전의 답이지 이식성의 답이 아니다) · `-Wall` 없는 gcc 칸은 배포판 specs 가 정했다** ★★
+### 8. 경고 없는 틀림 — **이 판에서 타입이 같다 · LLP64 에서 깨진다 · gcc 의 제안은 `%ld`(이 판의 답이지 이식성의 답이 아니다) · `-Wall` 없는 gcc 칸은 배포판 specs 가 정했다** ★★
 
 **출력**
 
@@ -311,7 +311,7 @@ ioctl(1, TCGETS, 0x…)        = -1 ENOTTY (Inappropriate ioctl for device)
 **왜 그런가**
 
 - ★★ **`size_t` = `unsigned long`, `ptrdiff_t` = `long`**(이 판) — 지정자와 **타입이 같으니** 경고할 거리가 없다. **윈도우(LLP64)** 는 둘 다 `long long` 계열이라 같은 줄이 **틀린 지정자**가 된다.
-- ★★ **gcc 는 `size_t · %d` 에 `%ld` 를 제안했다**(1번 전문) — **이 버전의 타입에서 나온 제안**이다. 이식성 있는 답은 **`%zu`**.
+- ★★ **gcc 는 `size_t · %d` 에 `%ld` 를 제안했다**(1번 전문) — **이 판의 타입에서 나온 제안**이다. 이식성 있는 답은 **`%zu`**.
 - ★★★ **Ubuntu 의 gcc specs 가 「`-Wall` 이 없으면 `-Wformat` 을 넣어라」를 박아 두었다** — 1번 gcc 열의 10 / 24 는 **이 배포판 gcc 의 성질**이다.
 
 ### 9. 승격 — **`uint8_t` 는 `int` 로, `float` 은 `double` 로 넘어간다 · `%lf` 는 C99 부터 `%f` 와 같다** ★★

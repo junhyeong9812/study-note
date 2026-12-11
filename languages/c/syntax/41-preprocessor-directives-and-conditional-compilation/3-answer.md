@@ -110,7 +110,7 @@ s41b.c:6:16: error: invalid type argument of ‘->’ (have ‘int’)
 - ★★ **줄 표지가 있는 `.i` 는 `s41b.c:6:16` 을 댄다** — 줄 표지는 **파일·줄만** 나른다. 열 16 은 확장된 줄 기준인데 보여 주는 줄은 원본 `return FIELD(n);` 이라 **캐럿이 어긋난다.**
 - ★★ **결론** — 「매크로 안에서 났다」는 정보는 **전처리기가 한 프로세스 안에서 컴파일러에 넘긴 확장 위치**다.
 
-### 3. `#if` 격자 — **`#ifdef` 와 달라진 항목 11 / 40 · gcc·clang 이 분기로 달라진 항목 3 / 24(전부 `#elifdef` c17 행)** ★★★
+### 3. `#if` 격자 — **`#ifdef` 와 갈린 칸 11 / 40 · gcc·clang 이 분기로 갈린 칸 3 / 24(전부 `#elifdef` c17 행)** ★★★
 
 **출력**
 
@@ -236,7 +236,7 @@ s41i2.c:1:10: error: 's41q.h' file not found with <angled> include; use "quotes"
 
 - ★★★ **`"…"` 는 소스 옆을 먼저** 본다 — 옆에 있으면 플래그와 무관하게 옆 파일. 없으면 `-iquote qd` → `-I id` 순.
 - ★★★ **`<…>` 는 옆도 `-iquote` 도 안 본다** — `-v` 의 `#include <...> search starts here:` 목록이 `id` 와 시스템뿐이다.
-- ★★ **gcc 와 clang 이 달라진 행 3 / 8 은 전부 `<…>` 를 못 찾은 칸** — gcc 는 `fatal error` 로 끝, clang 은 `use "quotes" instead` 에러를 내고 **`"…"` 로 찾은 파일을 넣어 계속 간다**(에러 복구). **둘 다 `exit=1`**.
+- ★★ **gcc 와 clang 이 갈린 행 3 / 8 은 전부 `<…>` 를 못 찾은 칸** — gcc 는 `fatal error` 로 끝, clang 은 `use "quotes" instead` 에러를 내고 **`"…"` 로 찾은 파일을 넣어 계속 간다**(에러 복구). **둘 다 `exit=1`**.
 - ★ 검색 위치와 순서는 **구현 정의**다 — 표준은 「`"…"` 가 실패하면 `<…>` 로 다시」까지만 정한다.
 
 ### 6. `#warning` 과 `#error` — **`#warning` 은 C23 표준 · c17 에서는 확장 경고 한 줄이 더 · `exit=0` · `#error` 는 `exit=1` 이지만 다음 줄 에러까지 두 개** ★★
