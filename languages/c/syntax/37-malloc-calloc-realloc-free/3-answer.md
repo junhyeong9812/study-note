@@ -230,7 +230,7 @@ s37c.c:14:5: warning: Potential leak of memory pointed to by 'p' [unix.Malloc]
 - ★★★ **표준 — 새 객체를 못 잡으면 옛 객체는 해제되지 않고 값도 그대로**다. `p = realloc(p, n)` 은 그 옛 객체의 **유일한 주소를 `NULL` 로 덮는다** → 누수. `tmp` 로 받으면 `p` 가 남아 **옛 내용을 읽고 `free` 한다**(`s37d` 가 `fifteen chars..` 를 찍었다).
 - ★★★ **보통 빌드는 누수를 말하지 않는다**(`exit=0`). **ASan 기본값은 실패 경로 앞에서 멈춘다** — 이 칸에서는 두 형태가 **구분되지 않는다.** `allocator_may_return_null=1` 을 줘야 **LSan 이 `s37c` 만** 잡는다 — **2 / 12**.
 - ★★ **16 바이트 · `s37c.c:9`** — LSan 은 「**어디서 잡은 블록이 주인을 잃었나**」를 말하므로 `malloc(16)` 한 줄을 가리킨다.
-- ★★ **정적 도구 중에는 `clang --analyze` 하나**가 `Potential leak` 를 냈다 — gcc `-fanalyzer` 두 판은 0.
+- ★★ **정적 도구 중에는 `clang --analyze` 하나**가 `Potential leak` 를 냈다 — gcc `-fanalyzer` 두 버전은 0.
 
 ### 4. `setrlimit` — **보통 빌드는 `NULL` 을 받고 조용 · ASan 판은 `realloc` 은 `NULL` 인데 종료 시 검사기가 `out of memory` 로 죽는다** ★★
 

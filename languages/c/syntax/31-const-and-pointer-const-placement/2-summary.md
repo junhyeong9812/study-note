@@ -679,7 +679,7 @@ s31g.c:8:11: warning: initializing 'char *' with an expression of type 'const ch
 ```
 
 - ★★★ **C 에서 `"abc"` 의 타입은 `char[4]`** 다 — `_Generic` 이 감쇠한 타입을 **`char *`** 라고 답한다. 그래서 `char *s = "abc";` 에 **경고가 없다**(`-Wall -Wextra -pedantic` 에서 0건).
-- ★★★ **그런데 고치면 UB** 다 — 이 판에서 **`run exit=139`**. 타입은 `char[]` 인데 **자리는 읽기 전용**이다([20번 형제](../20-null-terminated-strings-and-string-literals/)가 정본).
+- ★★★ **그런데 고치면 UB** 다 — 이 버전에서 **`run exit=139`**. 타입은 `char[]` 인데 **자리는 읽기 전용**이다([20번 형제](../20-null-terminated-strings-and-string-literals/)가 정본).
 - ★★ **`-Wwrite-strings` 를 켜면 두 컴파일러가 경고**한다 — 이 옵션은 **리터럴을 `const char[]` 로 취급하게** 바꾼다. clang 의 문구가 그것을 드러낸다: **`with an expression of type 'const char[4]'`**.
 
 **C++ 과 대비**

@@ -178,7 +178,7 @@ s40a.c:12:40: note: expanded from macro 'P'
 - ★★★ **`'a'` 는 `int`, `c` 는 `char`, `(char)1` 은 `char`** — C 의 문자 상수는 **`int` 타입**이다. `char` 변수는 **승격되지 않는다**(제어식은 평가되지 않으니 **정수 승격도 없다**). 승격은 **연산이 있을 때만** — `+c` · `c + c` 는 `int`.
 - ★★ **`"abc"` 는 `char *`** — C 의 문자열 리터럴은 `char[4]` 이고 포인터가 되면 **`char *`**(`const char *` 가 아니다 — [20번 형제](../20-null-terminated-strings-and-string-literals/)).
 - ★★ **`1.0f` 는 `default`** — `float` 칸을 안 만들었다. `double` 칸이 있어도 **`float` 은 `double` 로 가지 않는다** — 승격이 없다.
-- ★★★ **경고만 달라졌다** — gcc 두 판은 **0**, clang 은 **14** — `P(…)` 한 번마다 `const int` 연관이 **「절대 안 골라진다」** 는 `-Wunreachable-code-generic-assoc`.
+- ★★★ **경고만 달라졌다** — gcc 두 버전은 **0**, clang 은 **14** — `P(…)` 한 번마다 `const int` 연관이 **「절대 안 골라진다」** 는 `-Wunreachable-code-generic-assoc`.
 
 ★ **브리핑이 물은 「`const` 는 벗겨진다(C17 DR 481) — gcc/clang 판 차이?」의 답은 「이 판들에서는 차이가 없다」** 다. `-std=c11` 과 `-std=c17` 이 같고, gcc-12 와 13 도 같다. ★ **DR 481 의 내용과 옛 판(gcc 7 이전 등)의 동작은 이 문서가 확인하지 않았다** — N3220 의 각주 「lvalue 변환은 한정자를 떨어뜨린다」가 **지금의 규칙**이다.
 

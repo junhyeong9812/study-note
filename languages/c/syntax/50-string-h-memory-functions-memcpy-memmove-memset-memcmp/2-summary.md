@@ -564,7 +564,7 @@ int main(int argc, char **argv) {
 ```
 
 - 네 함수 모두 **`void *` 를 받아** 바이트 수 `n` 만큼 일한다 — 타입을 모른다.
-- **반환값은 첫 인자**(`memcpy`·`memmove`·`memset`) · `memcmp` 는 **부호만** 뜻이 있다(크기는 미명시 — [22번 형제](../22-struct-padding-and-alignment/) (3)절이 이 판의 크기를 찍어 두었다).
+- **반환값은 첫 인자**(`memcpy`·`memmove`·`memset`) · `memcmp` 는 **부호만** 뜻이 있다(크기는 미명시 — [22번 형제](../22-struct-padding-and-alignment/) (3)절이 이 버전의 크기를 찍어 두었다).
 
 ### 금지 사례 — 어느 것이 무슨 층인가
 
