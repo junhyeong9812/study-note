@@ -31,7 +31,7 @@ HTML 은 태그 목록이 아니다. 명세 자신이 태그를 「종류」로 
 | 13 | 구절 시맨틱 — `strong`/`em`/`b`/`i`/`mark`/`small`/`code`/`kbd`/`samp`/`abbr` | 시맨틱 | 같은 굵게·기울임으로 보이는 두 요소 중 어느 쪽을 쓸지 「의미가 있나 없나」로 판정할 수 있다 | 05 | — | 필수 | A |
 | 14 | 인용·편집·시각 — `blockquote`/`q`/`cite`·`ins`/`del`·`time` | 시맨틱 | `cite` 가 저작물 제목이지 사람 이름이 아니라는 것과 `time datetime` 의 기계 판독 형식을 쓸 수 있다 | 13 | — | 도움 | B |
 | 15 | 목록 — `ul`/`ol`(`start`·`reversed`·`value`)/`dl` | 시맨틱 | 세 목록이 각각 무엇을 주장하는지와 `dl` 의 여러 `dt`/`dd` 묶음 규칙을 설명할 수 있다 | 05 | — | 필수 | A |
-| 16 | 링크 — `href` 의 형태·`target`·`rel`(`noopener`/`noreferrer`/`nofollow`)·`download` | 시맨틱 | `target="_blank"` 가 왜 `rel="noopener"` 를 요구했고 지금은 왜 기본인지, 링크와 버튼이 달라지는 기준을 판단할 수 있다 | 07 | [`../../../history/web/02-HTTP-진화.md`](../../../history/web/02-HTTP-진화.md) (URL·요청 모델) | 도움 | A |
+| 16 | 링크 — `href` 의 형태·`target`·`rel`(`noopener`/`noreferrer`/`nofollow`)·`download` | 시맨틱 | `target="_blank"` 가 왜 `rel="noopener"` 를 요구했고 지금은 왜 기본인지, 링크와 버튼이 갈리는 기준을 판단할 수 있다 | 07 | [`../../../history/web/02-HTTP-진화.md`](../../../history/web/02-HTTP-진화.md) (URL·요청 모델) | 도움 | A |
 | 17 | 표 구조 — `table`/`thead`/`tbody`/`tfoot`/`caption`/`colgroup` | 시맨틱 | 파서가 `tbody` 를 자동으로 끼워 넣는 것과 `caption` 이 표의 접근 가능한 이름이 되는 것을 설명할 수 있다 | 03, 05 | — | 필수 | A |
 | 18 | 표 헤더 연결 — `th`·`scope`·`headers`/`id`·`rowspan`/`colspan` | 시맨틱 | 복합 헤더 표에서 각 셀이 어느 헤더에 묶이는지 `scope` 와 `headers` 로 설계하고, 레이아웃용 표를 배제할 수 있다 | 17 | — | 도움 | A |
 | 19 | `figure`/`figcaption`·`address`·`hr`·`details` 밖의 잡다한 구조 | 시맨틱 | 캡션이 그림에 묶인다는 것과 `address` 가 「연락처」지 「주소」가 아니라는 좁은 의미를 판단할 수 있다 | 11 | — | 도움 | B |

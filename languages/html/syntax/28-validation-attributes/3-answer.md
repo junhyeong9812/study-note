@@ -4,7 +4,7 @@
 
 <!-- 1-question.md 의 번호·문구와 1:1 대응. 질문 하나 = A 하나. -->
 
-### 1. 편집 없음 26 / 42 · 편집 뒤 22 / 42 — 명세의 적용 목록과 달라진 항목 0 · `range` 는 값으로만 먹는다
+### 1. 편집 없음 26 / 42 · 편집 뒤 22 / 42 — 명세의 적용 목록과 갈린 칸 0 · `range` 는 값으로만 먹는다
 
 **출력**
 
@@ -55,7 +55,7 @@ maxlength   깃발       깃발       ·          ·          ·          ·
 
 - **먹은 칸(편집 뒤)** — `text`·`email`: `required`·`pattern`·`minlength`·`maxlength` · `number`·`date`: `required`·`min`·`max`·`step` · `checkbox`: `required` · `range`: `min`→`5` · `max`→`5` · `step`→`4`(값).
 - ★★ **편집 없음 판** — `minlength`·`maxlength` 가 **`text`·`email` 에서도** 「·」 → 네 칸이 더 무시되어 **26**.
-- **달라진 항목 0 / 42** — 명세 목록(`html25b-28-spec.js`)과 **한 칸도 달라지지 않았다.**
+- **갈린 칸 0 / 42** — 명세 목록(`html25b-28-spec.js`)과 **한 칸도 달라지지 않았다.**
 
 ### 2. `min=1 step=2` 면 `4` 는 `true` · `5` 는 `false` — 경로(스크립트·속성·키)는 무관 · `min` 이 없으면 `value` 속성이 출발점
 

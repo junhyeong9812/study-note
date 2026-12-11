@@ -141,7 +141,7 @@ RootWebArea    이름='36 picture 의 접근성 노드'
 
 ### 8. 처음 맞는 것 — 원하는 포맷을 **위에** 적는다
 
-- A3 `t2` — `image/png` 가 위에 있어서 `webp` 는 쓰이지 않았다. 흔한 순서는 **`avif` → `webp` → `img`(png/jpeg)** 다(이 버전은 AVIF 를 받지 못했다 — 「실행 환경」).
+- A3 `t2` — `image/png` 가 위에 있어서 `webp` 는 쓰이지 않았다. 흔한 순서는 **`avif` → `webp` → `img`(png/jpeg)** 다(이 판은 AVIF 를 받지 못했다 — 「실행 환경」).
 
 ### 9. `alt` — `img` · 크기 스타일 — `img` · `width`/`height` — 각 `source` 와 `img` / `img` 를 빼면 **아무것도 없다**(요청 0 · 0×0)
 

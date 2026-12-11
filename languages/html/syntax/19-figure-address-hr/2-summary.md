@@ -386,7 +386,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 
 ### 4. `select` 선택지를 나누려고 비활성 `option` 을 쓴다
 
-이제는 **`hr` 을 넣을 수 있다**((4) — DOM 에 남고 `separator` 역할이며 `options` 에 안 센다). ★ 다만 이 자리는 **Customizable `<select>` 와 같이 들어온 변화**라 Baseline 은 limited 다 — **다른 엔진의 파서가 받아들이는지는 이 버전에서 못 봤다.**
+이제는 **`hr` 을 넣을 수 있다**((4) — DOM 에 남고 `separator` 역할이며 `options` 에 안 센다). ★ 다만 이 자리는 **Customizable `<select>` 와 같이 들어온 변화**라 Baseline 은 limited 다 — **다른 엔진의 파서가 받아들이는지는 이 판에서 못 봤다.**
 
 ## 구현 세부사항 대 언어 보장
 
@@ -449,7 +449,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 더 들어가면
 
 - **HTML-AAM 의 판마다 이 규칙이 같았나** — 이 문서는 **편집본 하나만 열었다.** 옛 판의 문장은 확인하지 않았으므로, 편집본의 현재 문장과 이 버전의 트리가 **같다**는 것까지만 적는다.
-- **`figure` 와 `aria-describedby`** — 캡션을 이름이 아니라 **설명**으로 잇고 싶으면 `aria-describedby` 다. 이 버전에서 재지 않았다.
+- **`figure` 와 `aria-describedby`** — 캡션을 이름이 아니라 **설명**으로 잇고 싶으면 `aria-describedby` 다. 이 판에서 재지 않았다.
 - **`search`·`hgroup`** — 「잡다한 구조」의 이웃들. `search` 는 [11번 주제](../11-sectioning-and-landmarks/2-summary.md)가 랜드마크로 다뤘고, `hgroup` 은 [12번 주제](../12-heading-levels-and-outline/2-summary.md)의 제목 개요 쪽이다.
 
 ## 실행 환경

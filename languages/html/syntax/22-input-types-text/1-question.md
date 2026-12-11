@@ -68,7 +68,7 @@ window.__끝 = () => {
 ```
 
 - 열여덟 칸 각각의 `validity.typeMismatch` 와 `checkValidity()` 는?
-- `.value` 가 `value` 속성 글자와 달라지는 항목은 어디이고, 각각 무엇으로 바뀌나?
+- `.value` 가 `value` 속성 글자와 달라지는 칸은 어디이고, 각각 무엇으로 바뀌나?
 - 여섯 타입 각각의 CDP 접근성 역할은?
 
 ### 2. 같은 파일을 다른 로케일로 (예측)
@@ -133,9 +133,9 @@ document.body.append(Object.assign(document.createElement("pre"), {
 - `password` 의 역할은 HTML-AAM 에서 무엇이고, 이 버전의 CDP 트리에서는 무엇인가?
 - `validationMessage` 의 글자는 누가 정하나? 명세의 getter 는 무엇을 돌려주라고 하나?
 
-### 10. 이 버전이 못 보는 것 (경계)
+### 10. 이 판이 못 보는 것 (경계)
 
-- `tel`·`email` 이 모바일에서 여는 자판을 이 버전이 잴 수 없는 이유는? 그것은 제 몇의 상태인가?
+- `tel`·`email` 이 모바일에서 여는 자판을 이 판이 잴 수 없는 이유는? 그것은 제 몇의 상태인가?
 - 자동완성·비밀번호 관리자를 못 재는 이유는?
 
 ### 11. 정본 경계 긋기 (연결)

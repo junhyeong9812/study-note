@@ -122,7 +122,7 @@ $ python3 html13b-link.py rel | sed -n '1,39p'
 - ★ **`nofollow` 는 0 칸** — 서버 `Referer`·`document.referrer`·`window.opener` 가 `rel 없음` 과 **한 글자도 같다.**
 - **링크마다 서버 요청은 정확히 한 줄**이다.
 
-### 4. 이름 target 은 열쇠를 준다 — 달라진 항목 = 12 / 27
+### 4. 이름 target 은 열쇠를 준다 — 갈린 칸 = 12 / 27
 
 **출력**
 
@@ -162,7 +162,7 @@ target=창이름4 · referrerpolicy=no-referrer    (없음)                     
 - **`창이름2`(noopener) = `null`** — `noopener` 가 **일을 하는 자리가 여기**다.
 - **`창이름3`(noreferrer) = `null`** — `noreferrer` 가 **`noopener` 를 함의**한다. `창이름1` 과 **3 / 3** 달라졌다.
 - ★★ **`창이름4`(referrerpolicy=no-referrer) = 창 객체** — `Referer` 만 지우고 **열쇠는 준다.** `창이름3` 과 **1 / 3**(opener 칸) 달라졌다.
-- ★★★ **달라진 항목 = 12 / 27** — 비교 아홉 쌍 × 세 칸. **0 인 쌍이 둘**(`_blank` 의 `noopener`·`nofollow`)이다 — 앞은 「**이미 기본**」, 뒤는 「**처리 모델이 없음**」으로 **0 의 이유가 다르다.**
+- ★★★ **갈린 칸 = 12 / 27** — 비교 아홉 쌍 × 세 칸. **0 인 쌍이 둘**(`_blank` 의 `noopener`·`nofollow`)이다 — 앞은 「**이미 기본**」, 뒤는 「**처리 모델이 없음**」으로 **0 의 이유가 다르다.**
 
 ### 5. 같은 출처는 내려받고, 다른 출처는 이동한다 — `javascript:` 는 요청 0줄
 
@@ -195,10 +195,10 @@ $ python3 html13b-link.py download
 
 ### 6. opener 가 있으면 새 창이 원래 탭을 바꿀 수 있다
 
-- ★ **`window.opener` 를 잡은 새 창은 `opener.location` 으로 원래 탭을 다른 페이지로 보낼 수 있다**(tabnabbing 이라 불리는 공격의 뼈대). ★ **이 문서는 그 공격을 던지지 않았다** — 쟀던 것은 **참조가 있나 없나**까지다.
+- ★ **`window.opener` 를 쥔 새 창은 `opener.location` 으로 원래 탭을 다른 페이지로 보낼 수 있다**(tabnabbing 이라 불리는 공격의 뼈대). ★ **이 문서는 그 공격을 던지지 않았다** — 쟀던 것은 **참조가 있나 없나**까지다.
 - 명세 「요소의 noopener 구하기」 — ① **`noopener` 나 `noreferrer` 면 참** ② **`opener` 가 없고 target 이 `_blank` 면 참** ③ blob URL 의 출처 조건 ④ 아니면 거짓. **`_blank` 는 ② 줄**이다.
 - **`rel="opener"` 는 ② 를 끄는 스위치**다 — 기본을 뒤집었으니 **정말 opener 가 필요한 곳**을 위한 길이 따로 있어야 했다(A3 의 `_blank · opener` = 창 객체).
-- ★ **「예전에는 `_blank` 가 opener 를 줬다」는 경위는 이 버전에서 확인할 수 없다**(옛 판이 없다) — 명세의 현재 알고리즘과 이 버전의 동작만이 근거다.
+- ★ **「예전에는 `_blank` 가 opener 를 줬다」는 경위는 이 실험에서 확인할 수 없다**(옛 판이 없다) — 명세의 현재 알고리즘과 이 판의 동작만이 근거다.
 
 ### 7. 브라우저 쪽은 「잴 것이 없다」, 검색 엔진 쪽은 「못 잰 것」
 
@@ -489,7 +489,7 @@ if __name__ == "__main__":
 ## 용어 풀이
 
 - **`Referer` 헤더 / `document.referrer`** — 서버가 받는 「어디서 왔나」 / 새 문서가 읽는 「어디서 왔나」.
-- **`window.opener`** — 새 창이 자기를 연 창을 잡은 참조.
+- **`window.opener`** — 새 창이 자기를 연 창을 쥔 참조.
 - **요소의 noopener 구하기(get an element's noopener)** — 링크를 따라갈 때 **새 창에 opener 를 줄지** 정하는 명세 알고리즘. `_blank` 면 기본이 참이다.
 - **지원 토큰(supported tokens)** — `relList.supports()` 가 참인 토큰. 처리 모델이 있는 것만.
 - **`strict-origin-when-cross-origin`** — Referrer Policy 의 기본 정책. 다른 출처에는 출처만 보낸다.

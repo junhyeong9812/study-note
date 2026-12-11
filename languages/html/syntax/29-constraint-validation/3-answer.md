@@ -4,7 +4,7 @@
 
 <!-- 1-question.md 의 번호·문구와 1:1 대응. 질문 하나 = A 하나. -->
 
-### 1. 달라진 항목 6 / 60 — 전부 `T4`·`T5` 의 `:user-*` · `change` 는 `r=0 e=1 ok=1` · 명세 열과 달라진 항목 1 / 72(`r :user-invalid` 의 `T4`)
+### 1. 갈린 칸 6 / 60 — 전부 `T4`·`T5` 의 `:user-*` · `change` 는 `r=0 e=1 ok=1` · 명세 열과 갈린 칸 1 / 72(`r :user-invalid` 의 `T4`)
 
 **출력**
 
@@ -164,7 +164,7 @@ c2·c3 을 채우고 c1.setCustomValidity('이유') · 보냄
 
 ### 6. 참 — focus update steps(값이 달라졌으면) · 제출 시도(`submit()` 제외) / 거짓 — `reset` · 도장이 검증보다 앞이다
 
-- **참으로** — ① **focus update steps**: 포커스를 잃는 칸이 「포커스 중에 사용자가 값을 바꿨고 **처음 포커스 받을 때와 달라졌으면**」 user validity 를 참으로 두고 `change` 를 쏜다. ② **제출 알고리즘**: 「`submit()` 에서 온 것이 아니면 … **폼이 소유한 제출 가능 요소마다** user validity 를 참으로」. (그 밖에 `select` 의 선택 변경 알림에도 같은 문장이 있다 — 이 버전은 실행하지 않았다.)
+- **참으로** — ① **focus update steps**: 포커스를 잃는 칸이 「포커스 중에 사용자가 값을 바꿨고 **처음 포커스 받을 때와 달라졌으면**」 user validity 를 참으로 두고 `change` 를 쏜다. ② **제출 알고리즘**: 「`submit()` 에서 온 것이 아니면 … **폼이 소유한 제출 가능 요소마다** user validity 를 참으로」. (그 밖에 `select` 의 선택 변경 알림에도 같은 문장이 있다 — 이 판은 실행하지 않았다.)
 - **거짓으로** — `input` 의 **초기화(reset) 알고리즘**: 「user validity · 더러움 표시 · 체크 더러움 표시를 **거짓으로** 되돌린다」(A1 의 `T6`).
 - ★★★ **순서** — ② 의 도장 찍기가 **no-validate 검사보다 먼저** 적혀 있다. 그래서 **`novalidate` 폼도 제출 시도만으로 손대지 않은 칸에 `:user-invalid` 가 켜진다**(A3 의 `d1`). 검증이 멈추는 판에서는 **멈춘 화면에 빨간 줄**이 선다(Selectors 4 의 「제출 시도 뒤에는 **반드시** 맞아야 한다」).
 
@@ -237,7 +237,7 @@ $ stat -c '%s %n' files/p1.png files/t1.txt files/t2.png
 
 **해당 없는 확인 방법** — **창 ① · ③ · ④ · ⑥** · **창 ⑦ 은 안 쟀다.**
 
-**재대조** — `capture.sh blocks-r1`·`blocks-r2` 를 첫 판(`blocks`)과 `normalize-shaky.py` 로 견준 결과가 **두 번 다 「블록 43개 · 동일 43 · 달라진 항목 0 · ★고칠 것 0 · 한쪽에만 0」** 이다 — 정규화 규칙은 기본 넷만 썼다(`--rule` 없음 — 경계·포트는 하네스가 애초에 안 찍는다).
+**재대조** — `capture.sh blocks-r1`·`blocks-r2` 를 첫 판(`blocks`)과 `normalize-shaky.py` 로 견준 결과가 **두 번 다 「블록 43개 · 동일 43 · 흔들린 칸 0 · ★고칠 것 0 · 한쪽에만 0」** 이다 — 정규화 규칙은 기본 넷만 썼다(`--rule` 없음 — 경계·포트는 하네스가 애초에 안 찍는다).
 
 **하네스 전문** — 30\~32번이 같은 파일을 쓴다.
 
@@ -1145,4 +1145,4 @@ src_sh   capture-sh       ../capture.sh
 이 파일의 **모든 출력은 Google Chrome 151.0.7922.173 headless 에서 실제로 돌려** 받은 것이다. 블록은 캡처 조립기로 붙였다. 하네스는 위 `## 실행 검증` 절에 전문이 있다(30\~32번이 같은 하네스를 쓴다).\
 규칙은 [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 「Constraints」·「Form submission algorithm」·user validity·focus update steps 와 [Selectors Level 4 §12.3.4](https://drafts.csswg.org/selectors-4/#user-pseudos) 로 접지했다(앞 배치가 받아 둔 사본).\
 ★ **엔진은 Chrome 하나다** — 이 갈래는 이식성을 주장하지 않는다.
-★★★ **본체는 `matches()` 격자다** — 72 칸을 미리 선언하고 「로드와 달라진 항목」·「명세 열과 달라진 항목」을 스크립트가 센다(A1).
+★★★ **본체는 `matches()` 격자다** — 72 칸을 미리 선언하고 「로드와 갈린 칸」·「명세 열과 갈린 칸」을 스크립트가 센다(A1).
