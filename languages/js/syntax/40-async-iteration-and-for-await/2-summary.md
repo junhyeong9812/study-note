@@ -207,7 +207,7 @@ cells where a for await row differs from row A in (return() called, finally ran)
 ```
 
 - ★★★ **`break` · `return` · `throw` · 끝까지 — 네 열은 세 행이 한 글자도 같다.** 앞의 셋은 `return() yes · finally yes`, 끝까지는 `return() no · finally yes` 다. 19번 격자에서 `break`·`return`·몸통의 `throw` 가 **전부 `return()`** 이었던 것과 같은 모양이다 — **`for await` 도 같은 규칙으로 닫는다.**
-- ★★★ **달라진 것은 `rejects` 열 하나다**(`1 / 10`) — 그런데 **세 행이 세 가지로** 달라졌다.
+- ★★★ **갈린 것은 `rejects` 열 하나다**(`1 / 10`) — 그런데 **세 행이 세 가지로** 갈렸다.
   - **A**(`for...of`) — 거부된 프라미스는 **그냥 값**이다(`got a Promise`). 기다리지 않으니 던지지도 않고 **끝까지** 간다.
   - **B**(async generator) — `yield` 가 값을 **기다리다 거부를 받아** 제너레이터 **안에서** 던져진다. 그래서 `finally` 는 **제너레이터 스스로** 돌리고, 루프는 `caught rejected value` 로 나온다. **`return()` 은 안 불렸다** — 닫을 필요가 없다(이미 끝났다).
   - **C**(동기 제너레이터 + 프라미스) — 제너레이터는 거부된 프라미스를 **값으로 내보냈을 뿐** 아무 일도 없다. 기다리는 쪽은 **감싸개**(`CreateAsyncFromSyncIterator`)다.
@@ -470,7 +470,7 @@ const measure = (label, loop) => new Promise((done) => {
 
 - ★★★ **`yield settledP` 도 몸통에는 `string "v"`** 가 왔다 — 명세의 `Yield` 가 async 제너레이터에서는 **`AsyncGeneratorYield(? Await(arg))`** 다. 동기 제너레이터를 `for...of` 로 돌면 **`a Promise @0`** — 아무도 안 기다린다.
 - ★★ **`yield 1` 과 `yield settledP` 가 같은 `@2`**, **`yield await settledP` 는 `@3`** — `await` 를 하나 더 쓰면 **한 틱 더** 든다. 배열을 감싼 `for await` 도 `@2` 였다.
-- ★ 세 버전이 같은 `@k` 를 냈다. 이 문서는 **이 버전의 잡 개수**를 보일 뿐 옛 판의 틱 수를 말하지 않는다.
+- ★ 세 판이 같은 `@k` 를 냈다. 이 문서는 **이 판의 잡 개수**를 보일 뿐 옛 판의 틱 수를 말하지 않는다.
 
 ### (5) ★★ `next()` 를 겹쳐 부르면 — 줄을 선다
 
@@ -553,7 +553,7 @@ const measure = (label, loop) => new Promise((done) => {
 
 - ★★★ **node 18·20(V8 10.2·11.3)은 `closeOnRejection` 을 하지 않았다**, Chrome 151 은 했다 — 이 문서가 본 **유일한 판 차이**다.
 - ★ 예외 문구 — `… is not a function or its return value is not iterable` · `… not async iterable`.
-- ★ 틱 수(`@2`·`@3`)는 세 버전이 같았다.
+- ★ 틱 수(`@2`·`@3`)는 세 판이 같았다.
 
 ### 그래서 이렇게 적으면 틀린다
 
@@ -572,7 +572,7 @@ const measure = (label, loop) => new Promise((done) => {
 
 1. ★★★ `for await` 는 `@@asyncIterator` 를 먼저 찾고, 없으면 **`@@iterator` 를 감싸서** 쓴다 — 몸통은 늘 **확정된 값**을 받는다.
 2. ★★★ `break`·`return`·`throw` 는 동기 `for...of` 와 **똑같이** `return()` 을 부르고 `finally` 를 돌린다 — 그리고 **그 결과를 기다린다.**
-3. ★★★ 격자에서 동기판과 달라진 항목은 **`1 / 10`** — 값이 거부된 프라미스일 때뿐이고, 감싼 동기 제너레이터를 닫느냐는 **Chrome 151 만 닫았다**(ES2025 본문의 `closeOnRejection`).
+3. ★★★ 격자에서 동기판과 달라진 칸은 **`1 / 10`** — 값이 거부된 프라미스일 때뿐이고, 감싼 동기 제너레이터를 닫느냐는 **Chrome 151 만 닫았다**(ES2025 본문의 `closeOnRejection`).
 4. ★★★ 미리 만든 프라미스 배열을 `for await` 로 돌면 **먼저 깨진 뒤의 것에 처리기가 없다** — node 는 `exit 1`. async generator 는 **당길 때 만든다.**
 5. ★★ async generator 의 `yield` 는 **값을 기다린다** · `next()` 를 겹쳐 부르면 **줄을 선다.**
 
@@ -603,7 +603,7 @@ const measure = (label, loop) => new Promise((done) => {
 
 ## 실행 환경
 
-★★★ **이 주제의 핵심은 ② 전수 격자다** — 루프 셋(`for...of` + 동기 제너레이터 · `for await` + async generator · `for await` + **프라미스를 내는 동기 제너레이터**) × 루프가 끝나는 법 다섯(`break` · `return` · `throw` · 끝까지 · **값이 거부된 프라미스**) = 15칸에서 **`return()` 이 불렸나 · `finally` 가 돌았나**를 찍고, 마지막 줄에 「**동기판과 달라진 항목 N / M**」을 스크립트가 찍는다(동작 (1)).
+★★★ **이 주제의 핵심은 ② 전수 격자다** — 루프 셋(`for...of` + 동기 제너레이터 · `for await` + async generator · `for await` + **프라미스를 내는 동기 제너레이터**) × 루프가 끝나는 법 다섯(`break` · `return` · `throw` · 끝까지 · **값이 거부된 프라미스**) = 15칸에서 **`return()` 이 불렸나 · `finally` 가 돌았나**를 찍고, 마지막 줄에 「**동기판과 달라진 칸 N / M**」을 스크립트가 찍는다(동작 (1)).
 ★★ 보조로 **① 추상 연산에 로그 심기**(`Symbol.asyncIterator`/`Symbol.iterator` 를 읽는 getter · 계수 잡의 `@k` · `next()` 세 번의 줄 순서)와 **④ 예외의 `constructor.name` + `message`**(이터러블이 아닐 때의 `TypeError`)를 쓴다.
 
 **기준 소스** — 열어서 확인한 것만.
@@ -645,7 +645,7 @@ const measure = (label, loop) => new Promise((done) => {
 | 실행마다 달라진다(근거로 쓰지 않는다) | 달라지지 않는다(근거로 쓴다) |
 |---|---|
 | 판별 블록의 판 문자열 — 머신에 매인다 | ★★★ 격자의 `yes`/`no` · 이벤트 줄 순서 · `@k` · 종료 코드 `0`·`1` — 걸음은 전부 **마이크로태스크나 `setTimeout` 0 하나씩**이다(36번) |
-| ★ **이 주제의 probe에는 재실행에서 달라진 항목이 없다**(재대조 동일) | ★★ **판 사이에서 달라진 항목**(C 행 `rejects`)은 실행 간 차이가 아니라 **판의 차이**다 — 세 판 모두 재실행에서 같았다 |
+| ★ **이 주제의 probe에는 재실행에서 달라진 항목이 없다**(재대조 동일) | ★★ **판 사이에서 달라진 칸**(C 행 `rejects`)은 실행 간 차이가 아니라 **판의 차이**다 — 세 판 모두 재실행에서 같았다 |
 
 **층** — `for await` 와 async generator 는 **언어(ECMA-262)** 의 것이다. **호스트가 끼는 자리는 둘**이다 — 걸음을 만든 **타이머**와, 기다리기 전에 거부된 프라미스를 **보고하는** node(동작 (2) · 37번).
 

@@ -335,7 +335,7 @@ row("own keys of caught", JSON.stringify(Reflect.ownKeys(caught)));
 
 - ★★★ **`[1]` `return n` 의 값은 `finally` 가 돌기 전에 정해진다** — 원시값이면 `finally` 에서 변수를 고쳐도 **`value 1`**, 객체면 **같은 객체**를 담았으므로 고친 것이 보인다(`{"v":2}`).
   로그 `return expr > finally` 가 순서를 보여 준다 — **식을 먼저 평가하고 그다음 `finally`** 다.
-- ★★★ **`[2]` `break`·`continue` 도 끝을 잡는다** — `finally { break; }` 는 날아가던 `Error 「T」` 를 **삼키고 루프를 빠져나가** `after loop` 을 돌려준다.
+- ★★★ **`[2]` `break`·`continue` 도 끝을 쥔다** — `finally { break; }` 는 날아가던 `Error 「T」` 를 **삼키고 루프를 빠져나가** `after loop` 을 돌려준다.
   `finally { continue; }` 는 **세 번 던져진 예외를 세 번 다 삼키고** 루프를 끝까지 돈다(`n=3`). 라벨 블록의 `break out` 은 **`return "T"` 를 삼켰다.**
 - ★★ **`[3]` `catch` 가 먼저, `finally` 가 나중**이다(`try > catch > finally`). `catch` 가 돌려준 `"C"` 도 `finally` 가 조용하면 그대로 나가고,
   `catch` 가 던진 `Error 「C」` 는 `finally` 가 `return "F"` 하면 **삼켜진다.** — 동작 (1)의 규칙이 `catch` 의 완료에도 그대로 걸린다(명세의 `C` 가 `B` 자리에 들어간다).
@@ -830,7 +830,7 @@ row("first line of e.stack", JSON.stringify(e.stack.split("\n")[0]));
 - ★★★ **다른 realm 에서 만든 오류는 `instanceof Error` 가 `false`, `Error.isError` 는 `true`** 다 — node `vm` 에서도(`other instanceof Error false`), Chrome iframe 에서도(`iframe: new W.TypeError('x')` 행) 같았다.
   ★ node 의 `util.types.isNativeError(other)` 는 `true` — **같은 질문을 호스트 함수로 물은 답**이다(제5의 상태). `constructor === TypeError` 도 `false` 다 — **생성자부터 다른 물건**이다.
 - ★★★ **`[1]` 앞의 두 열(`Error.isError` · `instanceof Error`)이 달라진 행은 셋**이다 — 다른 realm(`true`/`false`), `Object.create(Error.prototype)`(`false`/`true`), `Proxy`(`false`/`true`). 나머지 여섯 행은 같다.
-  ★★ **`Proxy` 는 `Error.isError` 가 `false`** 다 — `[[ErrorData]]` 는 **대상에 있지 프록시에 없다.** 34번의 `Array.isArray` 는 **프록시를 뚫고 대상을 본다**(명세의 `IsArray`) — **이름이 닮은 두 함수가 여기서 달라진다.**
+  ★★ **`Proxy` 는 `Error.isError` 가 `false`** 다 — `[[ErrorData]]` 는 **대상에 있지 프록시에 없다.** 34번의 `Array.isArray` 는 **프록시를 뚫고 대상을 본다**(명세의 `IsArray`) — **이름이 닮은 두 함수가 여기서 갈린다.**
 - ★★ **흉내 둘은 둘 다 `false`** 다 — `{ name, message }` 도, `Symbol.toStringTag` 로 **브랜드를 `[object Error]` 로 위조한 것**도([22번](../22-symbol-and-well-known-symbols/2-summary.md)의 위조가 `Error.isError` 에는 안 통한다).
 - ★★ **`DOMException` 은 `true`** 다(`instanceof Error` 도 `true`). **호스트 객체**라 ECMA-262 가 답을 정하지 않는다 — Chrome 151 의 관찰이다.
 - ★ **`[3]` Chrome 151 의 `stack` 은 own 접근자**다 — node 20 은 데이터였다(동작 (6)). **명세 밖의 칸은 판마다 모양이 바뀐다.**
@@ -1047,7 +1047,7 @@ python3.11: Python 3.11.15
 
 - [ECMA-262 — The `try` Statement](https://tc39.es/ecma262/multipage/ecmascript-language-statements-and-declarations.html#sec-try-statement) · [Error Objects](https://tc39.es/ecma262/multipage/fundamental-objects.html#sec-error-objects)
 - [TC39 finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md) — 판 경계
-- [20 — 제너레이터](../20-generators/2-summary.md) — ★ **경계**: 그쪽은 **`g.return()` 이 `finally` 를 돌리고 `finally` 의 `yield` 가 그것을 멈추는 것**까지, 여기는 **평범한 함수의 `finally` 가 끝을 잡는 9칸**부터.
+- [20 — 제너레이터](../20-generators/2-summary.md) — ★ **경계**: 그쪽은 **`g.return()` 이 `finally` 를 돌리고 `finally` 의 `yield` 가 그것을 멈추는 것**까지, 여기는 **평범한 함수의 `finally` 가 끝을 쥐는 9칸**부터.
 - [19 — 이터러블 프로토콜과 `for...of`](../19-iterable-protocol-and-for-of/2-summary.md) · [21 — 이터레이터 헬퍼](../21-iterator-helpers/2-summary.md) — 예외가 이터레이터를 **닫는** 자리.
 - [31 — `JSON`](../31-json/2-summary.md) — 순환 참조 `TypeError` 의 여러 줄 문구(V8 의 것) · 비열거 프로퍼티가 `stringify` 에서 빠지는 규칙.
 - [34 — 타입 검사 관용구](../34-type-checking-idioms/2-summary.md) — ★ **경계**: 그쪽이 **realm·프로토타입 조작에서 어느 판정이 깨지나**의 정본, 여기는 **`Error.isError` 한 함수**.
@@ -1126,7 +1126,7 @@ python3.11: Python 3.11.15
 | 실행마다 달라진다(근거로 쓰지 않는다) | 달라지지 않는다(근거로 쓴다) |
 |---|---|
 | ★★ **`stack` 의 둘째 줄부터** — 파일 경로·줄·칸이 박힌다. 그래서 **첫 줄 또는 「있나」만** 찍었다 | ★★★ 9칸 격자의 **칸 글자**와 「닿지 못한 칸 N / M」 · `cause` 사슬의 **층 수와 이름** |
-| 동작 (6)의 표준 오류 블록의 **`node:internal/…:줄:칸`** — 실행마다가 아니라 **node 버전마다** 바뀐다(판을 고정했으므로 재실행에서는 같다) | 예외의 **종류**(`TypeError`·`RangeError`…) — 명세가 어느 생성자를 쓰라고 정한다 |
+| 동작 (6)의 표준 오류 블록의 **`node:internal/…:줄:칸`** — 실행마다가 아니라 **node 판마다** 바뀐다(판을 고정했으므로 재실행에서는 같다) | 예외의 **종류**(`TypeError`·`RangeError`…) — 명세가 어느 생성자를 쓰라고 정한다 |
 | 예외 **문구**(`Cannot read properties of null (reading 'stack')` 등) — V8 의 글자다 | `Error.isError` 와 `instanceof Error` 가 **달라지는 행** · ★★ **이 주제의 probe에는 재실행에서 달라진 항목이 없다**(재대조 동일) |
 
 **선행** — [01 — 값의 종류와 `typeof`](../01-value-types-and-typeof/2-summary.md)(직접 선행 — `throw` 는 **아무 값이나** 던진다는 것이 거기서 이어진다) ·

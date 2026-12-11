@@ -128,7 +128,7 @@ document.body.appendChild(frame);
 realmGrid((src) => frame.contentWindow.eval(src), (v) => Error.isError(v), "Error.isError (ES2026)");
 ```
 
-- ★★★ node 버전과 다른 줄이 있나? 있다면 어느 줄인가?
+- ★★★ node 판과 다른 줄이 있나? 있다면 어느 줄인가?
 - ★★ 마지막 줄의 수는?
 
 ### 5. 배열처럼 보이는 것들 (예측) ★★
@@ -179,7 +179,7 @@ for (const [label, v] of items) {
 ### 9. 이 편이 확인하지 않은 것 (경계) ★★
 
 - ★★ `vm.runInNewContext` 가 만든 것이 명세의 realm 과 같은 것인지 이 문서는 확인했나? 무엇을 관찰했나?
-- ★★ node 버전의 오류 슬롯 열은 어느 함수로 물었고, 그것은 ECMA-262 인가?
+- ★★ node 판의 오류 슬롯 열은 어느 함수로 물었고, 그것은 ECMA-262 인가?
 - ★ `Proxy` 자체 · 워커로 건너온 값은 목록의 몇 번 주제의 몫인가?
 
 ## 실행 환경

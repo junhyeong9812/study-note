@@ -412,7 +412,7 @@ console.log("    Reflect.set(p, 'y', 1, {}) fired: " + fired.join(" -> "));
 
 ### (4) ★★ `Object.keys` 와 `Reflect.ownKeys` 를 같은 것으로 쓴다
 
-**열거 불가·심볼 키**에서 달라진다 — `[a]` 대 `[a, hidden, Symbol(s)]`(동작 (2)).
+**열거 불가·심볼 키**에서 갈린다 — `[a]` 대 `[a, hidden, Symbol(s)]`(동작 (2)).
 
 ### (5) ★★ `Reflect.apply(f, null)` 을 `f.apply(null)` 처럼 쓴다
 
@@ -457,7 +457,7 @@ console.log("    Reflect.set(p, 'y', 1, {}) fired: " + fired.join(" -> "));
 
 1. ★★★ `Reflect` 는 **함수 13개** — 트랩 이름을 손으로 적은 handler 에 불러 보니 **같은 이름의 트랩 하나만** 불렸다 `13 / 13`.
 2. ★★★ `Object`/연산자 대 `Reflect` 19행 — **한쪽만 던진 행 `11 / 19`**, 값이 다른 행 `3 / 19`, 합 **`14 / 19`**.
-3. ★★★ 달라지는 이유는 둘 — **실패를 `false` 로**(defineProperty·set·delete·setPrototypeOf) · **원시값을 안 감싼다**(getPrototypeOf(1) 등 다섯).
+3. ★★★ 갈리는 이유는 둘 — **실패를 `false` 로**(defineProperty·set·delete·setPrototypeOf) · **원시값을 안 감싼다**(getPrototypeOf(1) 등 다섯).
 4. ★★★ **`receiver`** 는 getter·setter 의 `this` 와 데이터 쓰기가 떨어지는 객체다 — 트랩에서 버리면 상속한 쪽이 `target` 을 본다(`child` 가 아니라).
 5. ★★ 트랩에서 **`Reflect.<같은 이름>(...arguments)`** 로 넘기면 맨 대상과 다른 칸 **`0 / 24`**(45번).
 
@@ -506,7 +506,7 @@ console.log("    Reflect.set(p, 'y', 1, {}) fired: " + fired.join(" -> "));
 | ★★ **① 로그 심기** | getter 의 `this` · 쓰기가 떨어진 객체 · `set` 트랩을 넘겼을 때 **더 불린 트랩**(동작 (3)) |
 | ★ **45번 격자의 한 줄을 다시 쓴다** | `Reflect` 로 넘기는 트랩 24칸 — 「**맨 대상과 다른 칸 `0 / 24`**」(45번 동작 (1)의 `[2]`) |
 | ★ **해당 없음 — ④ 예외 문구** | 격자 칸은 **예외의 이름**만 싣는다 — 이 주제의 질문은 「던지나 `false` 인가」라서 문구가 답을 바꾸지 않는다 |
-| ★ **해당 없음 — 판 격자** | 세 버전이 같아 **달라진 항목이 없다** |
+| ★ **해당 없음 — 판 격자** | 세 판이 같아 **달라진 칸이 없다** |
 
 **★ 실행마다 달라지는 항목 / 달라지지 않는 항목**
 

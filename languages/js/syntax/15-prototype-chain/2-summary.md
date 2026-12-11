@@ -252,7 +252,7 @@ does class A have one?               true
   **점 접근도 같은 일을 한다**(01번의 임시 래핑). 그래서 `(1).toFixed` 가 어디서 오는지가 이 줄 하나로 끝난다.
 - ★★ **제너레이터와 async 함수는 칸이 하나 더 있다** —
   `GeneratorFunction.prototype -> Function.prototype -> ...`, `AsyncFunction.prototype -> Function.prototype -> ...` 이다.
-  평범한 함수와 화살표 함수는 **바로 `Function.prototype`** 이다. **네 가지가 여기서 달라진다.**
+  평범한 함수와 화살표 함수는 **바로 `Function.prototype`** 이다. **네 가지가 여기서 갈린다.**
 - ★★★ **`Object.create(null)` 줄은 `null` 한 글자다.** 칸이 하나도 없다. 동작 (4)의 주인공이 이 줄이다.
 - ★★ **`class B extends A` 는 체인을 두 줄 만든다.**
   `[1]` 에서 `new B` 의 체인이 `B.prototype -> A.prototype -> Object.prototype -> null` 이고,
@@ -1101,7 +1101,7 @@ leaf.v through a Proxy with a get trap            from the trap
   값은 setter 가 `this._viaSetter` 로 옮겨 놓았고, `this` 가 수신자라 **`kid2._viaSetter`** 에 들어갔다
   (`accProto._viaSetter` 는 `undefined`).
   ★★★ **그리고 읽어 보면 `ACCESSOR on prototype` 이 돌아온다** — **쓴 값이 읽기로 안 돌아온다.**
-  getter 가 `_viaSetter` 를 안 보기 때문이다. **에러도 경고도 없는 조용한 불일치**이라 실무에서 가장 나쁘다.
+  getter 가 `_viaSetter` 를 안 보기 때문이다. **에러도 경고도 없는 조용한 불일치**라 실무에서 가장 나쁘다.
 - ★★★ **그래서 결론이 이 한 줄이다 — 「같은 집안인데 이기는 방향이 반대다.」**
 
 | 묻는 것 | 파이썬(29번) | JS(이 주제) | 근거 |
@@ -1123,7 +1123,7 @@ leaf.v through a Proxy with a get trap            from the trap
   (「뒤집는 플래그가 없다」는 출력 줄이 아니라 이 산문의 결론이다 — 보통의 `[[Get]]` 은 **첫 own 적중에서 돌아온다.**
   근거는 `leaf.v` 가 `own` 이라는 줄과 `[1]` 이다.)
 - ★★ `[3]` 이 **대조군**이다 — 프로토타입 쪽이 **평범한 데이터 프로퍼티**면 쓰기가 own 을 만들고
-  `dataProto.v` 는 그대로다. `[2]` 와 나란히 놓으면 **달라지는 것이 「접근자인가」 하나뿐**임이 보인다.
+  `dataProto.v` 는 그대로다. `[2]` 와 나란히 놓으면 **갈리는 것이 「접근자인가」 하나뿐**임이 보인다.
 - ★★ `[4]` **체인은 객체로 되어 있다**를 네 줄로 못 박는다.
   `getPrototypeOf(c1) === getPrototypeOf(c2)` 가 `true`(두 인스턴스가 **한 객체를 같이 본다**),
   `=== C.prototype` 이 `true`, **`=== C` 가 `false`** 다.
@@ -1318,7 +1318,7 @@ leaf.v through a Proxy with a get trap            from the trap
   `Function has non-object prototype 'undefined' in instanceof check`.
   **종류(`TypeError`)만 명세가 정한다.**
 - **`GeneratorFunction`·`AsyncFunction` 이라는 이름이 `constructor.name` 으로 읽히는 것** —
-  그 내장 객체들은 전역에 노출되지 않는데 **이름은 그대로 읽힌다.** 이 버전의 관찰로 적는다.
+  그 내장 객체들은 전역에 노출되지 않는데 **이름은 그대로 읽힌다.** 이 판의 관찰로 적는다.
 - **`(anonymous [object Object])` 라는 표기는 우리 스크립트가 지은 것**이다. 엔진의 출력이 아니다.
 - **두 판(18·20)과 Chrome 151 이 이 주제에서 한 글자도 달라지지 않았다** — 셋 다 V8 이기 때문이지 보장이 아니다.
 
@@ -1482,7 +1482,7 @@ Node 의 스택트레이스에는 **절대 경로**가 박혀 다른 머신에�
 | ★★★ **② 전수 격자** | 체인 **19종** · 생성자 자신의 체인 **5종** · 「있나」를 묻는 뷰 **4종** · 프로토타입 쪽 프로퍼티 **3종**(데이터 / 접근자 / 비쓰기) |
 | ★★★ **③ 브랜드 태그** `Object.prototype.toString.call` | **확인 방법을 바꿔 물은 자리다**(제5의 상태) — `Object.create(null)` 은 `toString` 도 없고 `String()` 이 `TypeError` 라 **평소 창이 전부 닫힌다.** 브랜드 태그만 `[object Object]` 라고 답한다 |
 | ★★ **④ 예외의 `constructor.name` + `message`** | `TypeError` **여섯 종** — 비쓰기 · getter-only · 원시값 변환 · 프로토타입 인자 · `instanceof` 우변 두 가지 |
-| ★ **⑤ 두 판 대조기 + 브라우저** | 판이 달라진 항목 · 호스트가 정하는 항목 — **이 주제에서 달라진 블록 0개** |
+| ★ **⑤ 두 판 대조기 + 브라우저** | 판에 따라 달라진 항목 · 호스트가 정하는 항목 — **이 주제에서 달라진 블록 0개** |
 | ★ **해당 없음 — 진단의 `(행,열)`**(18-C) | 이 주제에는 **`SyntaxError` 가 한 줄도 없다.** 체인은 전부 런타임 의미라 파서가 볼 것이 없다 — **잴 것이 없다** |
 | ★ **안 쟀다 — 성능** | ★★★ 「`setPrototypeOf` 가 느리다」·「체인이 길면 조회가 느리다」는 **흔한 말이지만 여기서 한 줄도 쓰지 않는다.** **안 쟀다** |
 | ★ **안 돌렸다 — 두 번 컴파일**(엄격/비엄격) | 모드가 답을 바꾸는 칸은 **체인 위의 실패한 쓰기** 두 줄뿐이고, 그 격자는 [14 — 프로퍼티 디스크립터와 동결](../14-property-descriptors-and-freezing/2-summary.md)의 `proto has non-writable a` 줄이 이미 갖고 있다 |

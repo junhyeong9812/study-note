@@ -116,8 +116,8 @@ rows where the three do not all agree: 8 / 12
 **왜 그런가**
 
 - ★★★ **`with` 는 ES2025 문법**이라 node 18.19.1(V8 10.2)의 파서가 모른다 — 그 파일의 모든 `with` 행이 `SyntaxError 「Unexpected token 'with'」`. node 문서 이력상 전환은 **v18.20.0** 이다.
-- ★★★ **`assert` 는 표준이 아니다** — node 두 버전은 옛 제안을 남겨 두어 받았고(경고), Chrome 151 은 `SyntaxError 「Unexpected identifier 'assert'」`. 동적 쪽도 **읽는 키가 판마다 달라** 같은 방향으로 나뉘었다(node 18 은 `with` 를, Chrome 은 `assert` 를 못 읽는다).
-- ★★ 속성 없음(행 3·10)은 세 버전 다 막았다 — **호스트의 선택**(7번). 이름 있는 가져오기(행 6)는 JSON 모듈의 내보내기가 `default` 하나라 막힌다. 키 중복(행 11)은 명세의 조기 오류다.
+- ★★★ **`assert` 는 표준이 아니다** — node 두 판은 옛 제안을 남겨 두어 받았고(경고), Chrome 151 은 `SyntaxError 「Unexpected identifier 'assert'」`. 동적 쪽도 **읽는 키가 판마다 달라** 같은 방향으로 갈렸다(node 18 은 `with` 를, Chrome 은 `assert` 를 못 읽는다).
+- ★★ 속성 없음(행 3·10)은 세 판 다 막았다 — **호스트의 선택**(7번). 이름 있는 가져오기(행 6)는 JSON 모듈의 내보내기가 `default` 하나라 막힌다. 키 중복(행 11)은 명세의 조기 오류다.
 
 ### 5. `pending44b.mjs: before await` **한 줄**, **`exit 13`**, 표준 오류 **0 줄** — `importer44b.mjs: body` 는 안 찍힌다 ★★
 
@@ -171,7 +171,7 @@ pending44b.mjs: before await
 | `js44b-44c/*` | ★★ 파싱 실패 · 평가 실패 · 같은 에러 객체 | node20 1벌 + node18 대조(같음) + Chrome 151 1벌(같음) |
 | `js44b-44d-attributes-grid.js` + `.web.js` + `.sh` | ★★★ 12행 × 세 판 · 「`7 / 12`·`10 / 12`·`9 / 12`」 · 「`8 / 12`」 | 행마다 새 디렉토리 · node 는 새 프로세스 |
 
-세 판 대조기(이 묶음의 plain probe). 이 주제의 줄은 `44d` 하나이고 **`DIFFERS`**(node 버전 차이 — 4번) · Chrome 은 `.web.js` 로 따로 돌렸다.
+세 판 대조기(이 묶음의 plain probe). 이 주제의 줄은 `44d` 하나이고 **`DIFFERS`**(node 판 차이 — 4번) · Chrome 은 `.web.js` 로 따로 돌렸다.
 
 ```sh
 # js44b-vdiff.sh
@@ -225,7 +225,7 @@ node18 vs node20: identical 7 · differs 2   ·   node20 vs Chrome 151: identica
 
 이 파일의 출력은 **node v20.19.6**(기본 판) · **node v18.19.1**(대조) · **Google Chrome 151**(로컬 HTTP 서버) · x86-64 Linux 에서 실제로 돌려 얻은 것이고,
 블록은 **전부 캡처 파일에서 조립**했다.
-★★★ **평가 순서(1\~3번)는 세 버전이 한 글자도 같았고, import attributes(4번)는 세 버전이 `8 / 12` 행에서 달라졌다.**
+★★★ **평가 순서(1\~3번)는 세 판이 한 글자도 같았고, import attributes(4번)는 세 판이 `8 / 12` 행에서 달라졌다.**
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다(격자를 세 판에 돌리는 `.sh` 와 Chrome 쪽 스크립트는 [2-summary.md](2-summary.md) 동작 (4), 끝내 안 풀리는 `await` 를 돌리는 `.sh` 는 동작 (2)).
 `js44b-44a/`(1번 · 10번) · `js44b-44b/`(2번 · 5번 · 6번) · `js44b-44c/`(3번 · 9번) · `js44b-44d-attributes-grid.js` + `.web.js` + `.sh`(4번 · 7번 · 8번).

@@ -1145,7 +1145,7 @@ PY
 | 창 | 이 주제에서 무엇을 보나 |
 |---|---|
 | ★★★ **① 추상 연산에 로그 심기**(핵심) | 호출마다 **전과 후의 `lastIndex`**(동작 (1)) · `replace` 콜백이 받는 **인자의 개수와 순서**(동작 (4)) · `RegExp.prototype.exec` 을 감싸 **`matchAll` 이 언제 · 어느 객체로** 찾나(동작 (3)) |
-| ★★ **② 전수 격자** | `match` 의 여섯 경우 × 속성 일곱 — `g` 짝과 **달라진 항목을 스크립트가 센다**(동작 (2)) |
+| ★★ **② 전수 격자** | `match` 의 여섯 경우 × 속성 일곱 — `g` 짝과 **달라진 칸을 스크립트가 센다**(동작 (2)) |
 | ★★ **③ 브랜드 태그** | `matchAll` 이 돌려준 것에 `Object.prototype.toString.call` 이 **`[object RegExp String Iterator]`** — 배열이 아니다(동작 (3)) |
 | ★★ **④ 예외의 `constructor.name` + `message`** | `g` 없는 `matchAll` 의 `TypeError` · 잘못된 플래그의 `SyntaxError` · 잘못된 패턴이 **리터럴이면 파싱 때** 나는 `SyntaxError`(동작 (6)·(7)) |
 | ★ **⑤ 두 판 대조기** | 이 주제의 node probe 중 **하나만** `DIFFERS` 이고, 그 차이는 **`v` 플래그의 유무** 한 줄이다 |

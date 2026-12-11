@@ -225,7 +225,7 @@ identical 12  ·  differs 0  ·  total 12
 
 이 파일의 새 출력은 **node v20.19.6**(기본 판) · **node v18.19.1**(대조) · x86-64 Linux 에서 실제로 돌려 얻은 것이고,
 블록은 **전부 캡처 파일에서 조립**했다. ★★ **1번의 답은 앞 편의 블록**이 근거다 — 링크의 동작 번호를 연다.
-★★ **이 주제에서 두 node 버전이 달라진 probe는 없다**(대조기의 `identical`).
+★★ **이 주제에서 두 node 판이 달라진 probe는 없다**(대조기의 `identical`).
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다.
 `js32b-35a-new-cells.js`(2번 · 5번 · 6번) · `js32b-35b-directive.js`(3번 · 7번) · `js32b-35-h-mode.mjs` + `js32b-35c-module.sh`(4번 · 8번).

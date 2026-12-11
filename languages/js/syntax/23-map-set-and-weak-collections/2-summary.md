@@ -236,7 +236,7 @@ cells whose answer differs from the Map-key column: 9 / 56
 - ★★★ **집계 줄 — `cells whose answer differs from the Map-key column: 9 / 56`.** 여덟 자리 중 **`Map` 키와 완전히 같은 답을 낸 것은 `Set` 과 `includes` 둘**(각 `0 / 8`)이다.
   이 셋이 **SameValueZero 한 가족**이다.
 - ★★★ **`NaN, NaN` 행** — `Map` 키 · `Set` · `Object.is` · `includes` 는 **y**, `===` · `==` · `indexOf` 는 **n**.
-  ★ **`indexOf` 와 `includes` 가 여기서 달라진다** — `[NaN].indexOf(NaN)` 은 못 찾고 `[NaN].includes(NaN)` 은 찾는다. 이름이 비슷한 두 메서드가 **다른 비교 규칙**을 쓴다.
+  ★ **`indexOf` 와 `includes` 가 여기서 갈린다** — `[NaN].indexOf(NaN)` 은 못 찾고 `[NaN].includes(NaN)` 은 찾는다. 이름이 비슷한 두 메서드가 **다른 비교 규칙**을 쓴다.
 - ★★★ **`0, -0` 행** — 여덟 자리 중 **`Object.is` 하나만 n** 이다. SameValueZero 의 「Zero」가 바로 이 행이다.
 - ★★ **`'1', 1` 행** — y 는 **`==` 와 객체 키** 둘이다. 이유가 다르다 — `==` 는 **숫자로 강제 변환**해서, 객체 키는 **둘 다 `"1"` 이라는 글자가 돼서** 같다.
 - ★★ **`{a:1}, {a:1}` 행** — **객체 키 하나만 y** 다. 두 객체가 다 `"[object Object]"` 로 바뀌어 한 칸을 쓴다. 나머지 일곱 자리는 전부 **정체(identity)** 로 본다.
@@ -529,7 +529,7 @@ row("JSON.stringify(new WeakMap([[t, 1]]))", JSON.stringify(new WeakMap([[t, 1]]
 - ★★★ **심볼은 둘로 나뉜다** — `Symbol('local')` 과 `Symbol.iterator` 는 **된다**(node 20), **`Symbol.for('registered')` 는 안 된다.**
   명세 `CanBeHeldWeakly` 가 그대로 적는다 — "If arg is a Symbol and KeyForSymbol(arg) is undefined, return true."
   ★ **등록된 심볼은 전역 레지스트리가 영원히 붙잡고 있어서**(같은 문자열로 언제든 다시 얻을 수 있다) 약하게 쥘 의미가 없다. 심볼 레지스트리는 [22번](../22-symbol-and-well-known-symbols/2-summary.md)이 정본이다.
-- ★★★ **이 블록이 두 버전에서 달라졌다** — node 18 에서는 **심볼이 전부 거부**되고 `WeakRef` 문구가 `target must be an object` 다(ES2023 이전 판). 전문은 [3-answer.md](3-answer.md) 12번.
+- ★★★ **이 블록이 두 판에서 달라졌다** — node 18 에서는 **심볼이 전부 거부**되고 `WeakRef` 문구가 `target must be an object` 다(ES2023 이전 판). 전문은 [3-answer.md](3-answer.md) 12번.
 - ★★ **`[2]` `get(1)` · `has(1)` 은 던지지 않는다** — `undefined` · `false`. **넣을 때만 막고 물을 때는 안 막는다.**
   ★ `register(t, t)`(대상과 보관값이 같은 객체)는 `TypeError` 다. 명세 `register` 가 `SameValue(target, heldValue)` 이면 던지고,
   그 note 가 이유를 준다 — 보관값은 **레지스트리가 그 칸을 가진 동안 살아 있다.** 보관값이 곧 대상이면 **대상이 영원히 안 죽는다.**
@@ -649,7 +649,7 @@ unregistered before gc                        0/20      object 0/20    object 20
 > "This specification does not make any guarantees that any object or symbol will be garbage collected. Objects or symbols which are not live may be released after long periods of time, or never at all."
 
 - ★★★ **명세가 보장하는 쪽** — 「**강하게 붙잡힌 것은 수거되지 않는다**」(`keep` · `Map` 의 키 행 · KeptAlive 열). 이쪽은 **어느 엔진에서도 0/20 · 20/20** 이어야 한다.
-- ★★★ **명세가 보장하지 않는 쪽** — 「**안 붙잡힌 것은 수거된다**」(`20/20` 인 행들). 이 버전의 V8 이 `gc()` 한 번에 거뒀을 뿐이다.
+- ★★★ **명세가 보장하지 않는 쪽** — 「**안 붙잡힌 것은 수거된다**」(`20/20` 인 행들). 이 판의 V8 이 `gc()` 한 번에 거뒀을 뿐이다.
   ★ 그래서 「실행 환경」 표에 이 칸을 **「달라지지 않지만 성질의 근거로 쓰지 않는 칸」** 으로 따로 적었다. **판의 관찰**이다.
 
 ### (6) ★★ 「언제」 는 다른 블록에 — 흔들려도 되는 칸을 따로 둔다
@@ -989,7 +989,7 @@ row("getOrInsert(...).push          -> calls", J(calls));
 - ★★ **`[6]` 옛 관용구는 `has` · `set` · `get` 세 번을 부르고, `getOrInsert` 는 서브클래스가 덮어쓴 메서드를 하나도 안 부른다**(`[]`).
   ★ 「조회 횟수가 줄었다」까지만 이 출력이 말한다. **빠르다는 뜻은 아니다 — 안 쟀다.** 그리고 서브클래스의 `set` 을 믿은 코드는 **`getOrInsert` 로 바꾸면 그 훅이 안 불린다.**
 
-### (9) ★★ 파이썬과의 대비 — 「같은 키」 의 규칙이 반대 방향으로 나뉜다
+### (9) ★★ 파이썬과의 대비 — 「같은 키」 의 규칙이 반대 방향으로 갈린다
 
 **언제 쓰나** — 파이썬 `dict` 습관으로 JS `Map` 의 키를 예상할 때.
 
@@ -1045,7 +1045,7 @@ row("getOrInsert(...).push          -> calls", J(calls));
 
 ### (4) ★★★ `Map` 에 넣은 객체도 결국 치워질 것이라 믿는다
 
-보통 `Map` 의 키는 `Map` 이 **강하게** 잡는다 — 콜백 `0/20`(동작 (5)의 「key of a Map」 행). 객체 수명에 맞춰 사라져야 하는 캐시는 `WeakMap` 이다.
+보통 `Map` 의 키는 `Map` 이 **강하게** 쥔다 — 콜백 `0/20`(동작 (5)의 「key of a Map」 행). 객체 수명에 맞춰 사라져야 하는 캐시는 `WeakMap` 이다.
 
 ### (5) ★★★ `FinalizationRegistry` 콜백을 정리 로직의 **보장**으로 쓴다
 
@@ -1161,7 +1161,7 @@ row("getOrInsert(...).push          -> calls", J(calls));
 ★★★ **이 주제의 핵심은 ② 전수 격자다.**
 「두 값이 같은 키인가」는 **비교 자리마다 답이 다르다** — `Map` 키 · `Set` · `===` · `==` · `Object.is` · 객체 키 · `includes` · `indexOf`.
 규칙을 외워서 맞히는 자리가 아니라 **값의 짝 여덟 개를 여덟 자리에 전부 들이대 세는** 자리다.
-그래서 동작 (1)의 격자가 이 문서의 중심이고, 마지막 줄의 「달라진 항목 N / M」을 **스크립트가 직접 센다.**
+그래서 동작 (1)의 격자가 이 문서의 중심이고, 마지막 줄의 「달라진 칸 N / M」을 **스크립트가 직접 센다.**
 ★★ 약한 컬렉션 쪽은 창이 바뀐다 — **값으로는 수명이 안 보이므로** `gc()` 를 부르고 `FinalizationRegistry` 콜백이 **불렸나**를 판마다 센다(동작 (5)).
 
 **기준 소스** — 열어서 확인한 것만.
@@ -1195,7 +1195,7 @@ row("getOrInsert(...).push          -> calls", J(calls));
 
 | 창 | 이 주제에서 무엇을 보나 |
 |---|---|
-| ★★★ **② 전수 격자**(핵심) | 값의 짝 **8개** × 비교 자리 **8곳**. `Map` 키 열을 기준으로 **달라진 항목을 스크립트가 센다**(동작 (1)) · 약한 키 후보 **11개**(동작 (4)) · 수명 조건 **6개 × 20판**(동작 (5)) |
+| ★★★ **② 전수 격자**(핵심) | 값의 짝 **8개** × 비교 자리 **8곳**. `Map` 키 열을 기준으로 **달라진 칸을 스크립트가 센다**(동작 (1)) · 약한 키 후보 **11개**(동작 (4)) · 수명 조건 **6개 × 20판**(동작 (5)) |
 | ★★★ **① 추상 연산에 로그 심기** | 집합 연산이 인자의 `size` · `has` · `keys` 중 **무엇을 부르나**(동작 (7)) · `getOrInsertComputed` 가 콜백을 **언제 부르나**(동작 (8)) |
 | ★★ **④ 예외의 `constructor.name` + `message`** | 약한 키 거부 문구 · 집합 연산 인자 검사 · ★ **`getOrInsertComputed` 의 문구가 사실과 다른 자리**(동작 (8)의 `[4]`) |
 | ★★ **⑤ 두 판 대조기** | 이 주제에서 달라진 probe는 **`js20b-23d-weak-keys.js` 하나** — 심볼 키(ES2023)와 `WeakRef` 문구다 |
@@ -1209,8 +1209,8 @@ row("getOrInsert(...).push          -> calls", J(calls));
 
 | 실행마다 달라진다(근거로 쓰지 않는다) | 달라지지 않는다(근거로 쓴다) |
 |---|---|
-| ★★★ **`FinalizationRegistry` 콜백이 「언제」 도나** — gc() 뒤 몇 번째 매크로태스크인가 · gc() 없이 도나. **명세가 묶지 않는다.** `js20b-23f-timing-gc.js` 한 블록에 몰아 두고 그 블록의 `ticks:` 줄을 실행마다 달라지는 항목으로 선언한다 | ★★★ **격자의 y/n 과 「달라진 항목 N / M」** · `Map`/`Set` 의 **삽입 순서** · 집합 연산 **결과의 순서** · 인자 로그의 **순서와 개수** · 예외의 **종류** |
-| 예외 **문구** — ★ **이 주제 안에서 판마다 달라졌다**(`WeakRef: target must be an object` 대 `WeakRef: invalid target`) | ★★ **이 버전에서** `gc()` 뒤 콜백이 **불렸나**(「20판 중 몇」) — 명세 보장이 아니라 **판의 관찰**이다. 흔들리지는 않았지만(재대조 동일) 성질의 근거로는 안 쓴다 |
+| ★★★ **`FinalizationRegistry` 콜백이 「언제」 도나** — gc() 뒤 몇 번째 매크로태스크인가 · gc() 없이 도나. **명세가 묶지 않는다.** `js20b-23f-timing-gc.js` 한 블록에 몰아 두고 그 블록의 `ticks:` 줄을 실행마다 달라지는 항목으로 선언한다 | ★★★ **격자의 y/n 과 「달라진 칸 N / M」** · `Map`/`Set` 의 **삽입 순서** · 집합 연산 **결과의 순서** · 인자 로그의 **순서와 개수** · 예외의 **종류** |
+| 예외 **문구** — ★ **이 주제 안에서 판마다 달라졌다**(`WeakRef: target must be an object` 대 `WeakRef: invalid target`) | ★★ **이 판에서** `gc()` 뒤 콜백이 **불렸나**(「20판 중 몇」) — 명세 보장이 아니라 **판의 관찰**이다. 흔들리지는 않았지만(재대조 동일) 성질의 근거로는 안 쓴다 |
 | — | `KeptAlive` — **같은 잡 안에서는 `deref()` 가 살아 있다**(명세 보장, 20/20) |
 
 **선행** — [22 — `Symbol` 과 잘 알려진 심볼](../22-symbol-and-well-known-symbols/2-summary.md)(직접 선행 — 심볼이 약한 키가 되는 조건) ·

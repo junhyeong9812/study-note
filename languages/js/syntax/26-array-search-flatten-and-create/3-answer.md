@@ -52,7 +52,7 @@ rows where the edition rule misses: 3 / 27
 - ★ `join('-')` 은 구멍을 **빈 글자**로 이어 `"-1"`. `at(0)` 은 `undefined` — 두 줄은 「건너뛰나」를 물을 거리가 없어 `(n/a)` 로 세지 않았다.
 - 전부 명세가 정한 것이다. 예외도 실행마다 달라지는 항목도 없다.
 
-### 2. `-0` 에서는 **안 갈리고** `NaN` 에서만 달라진다 — 배열은 **`-0` 을 그대로** 담는다 ★★
+### 2. `-0` 에서는 **안 갈리고** `NaN` 에서만 갈린다 — 배열은 **`-0` 을 그대로** 담는다 ★★
 
 **출력**
 
@@ -315,7 +315,7 @@ typeof Array.fromAsync   undefined
 TypeError 「Array.fromAsync is not a function」
 ```
 
-**두 node 버전 대조기 — 이 주제의 probe가 판마다 같았나**
+**두 node 판 대조기 — 이 주제의 probe가 판마다 같았나**
 
 ```sh
 # js24b-vdiff.sh
@@ -532,7 +532,7 @@ done
 **왜 그런가**
 
 - ★★★ **`[2]`** — `fromAsync` 로그가 `next 0 | settle 0 | next 1 | settle 1 | next 2 | settle 2` 로 **번갈아** 간다. 동기 이터러블을 `CreateAsyncFromSyncIterator` 로 감싼 뒤 **값 하나를 `Await` 하고 나서** 다음 `next` 를 부르기 때문이다.
-  `Promise.all([...gen()])` 은 스프레드가 **먼저 셋을 다 꺼내고**(`next 0 | next 1 | next 2`) 짧은 지연부터 정해진다(`settle 2 | settle 1 | settle 0`). **결과 배열은 같다** — 로그로만 달라진다.
+  `Promise.all([...gen()])` 은 스프레드가 **먼저 셋을 다 꺼내고**(`next 0 | next 1 | next 2`) 짧은 지연부터 정해진다(`settle 2 | settle 1 | settle 0`). **결과 배열은 같다** — 로그로만 갈린다.
 - ★★★ **`[6]`** — 거부된 항목에서 멈춘다: `next 2` 가 없다. **`finally ran`** — 동기 이터레이터가 닫혔다. `AsyncFromSyncIteratorContinuation` 이 `closeOnRejection` 일 때 거부에서 `IteratorClose` 를 한다.
 - ★★★ **`[7]`** — 호출 중에는 예외가 없고 **거부된 프라미스**로 `TypeError 「5 is not a function」` 이 온다. 명세가 이 메서드를 "This **async function** performs the following steps" 로 적는다 — 매핑 함수 검사(`IsCallable(mapper)`)도 async 본문 **안**에 있다.
 - ★ 나머지 — `[1]` 프라미스를 돌려준다 · `[3]` 비동기 이터러블을 세 번 당겼다 · `[4]` 매핑 함수의 반환 프라미스도 기다린다 · `[5]` 유사 배열 · `[8]` `null` 거부, `5` 는 `[]`.
@@ -574,9 +574,9 @@ done
 | `js24b-26f-create.js` | ★★★ `Array(n)` · `Array.of` · `Array.from` 의 입력과 구멍 | node20 1벌 + node18 대조 1벌 |
 | `js24b-26x-node-fromasync.js` | ★ node 두 판에 `Array.fromAsync` 가 없다 | node20 1벌 + node18 대조 1벌 |
 | `js24b-26g-fromasync.web.js` | ★★★ `fromAsync` 의 `next`/`settle` 순서 · 거부 뒤 닫기 · async function 의 거부 | **Chrome 151 만** |
-| `js24b-versions.sh` · `js24b-vdiff.sh` | 이 문서의 출력이 **어느 버전에서 나왔나** + 판별 기능 표 · 두 버전이 달라진 probe 수 | 1벌씩 |
+| `js24b-versions.sh` · `js24b-vdiff.sh` | 이 문서의 출력이 **어느 판에서 나왔나** + 판별 기능 표 · 두 판이 달라진 probe 수 | 1벌씩 |
 
-브라우저 probe(8번)을 돌린 페이지 — probe 파일 이름을 주소의 `?` 뒤에 붙여 연다. `console.log` 를 가로채 줄이 늘 때마다 `<pre>` 를 다시 쓰고, `--dump-dom` 이 가상 시간 예산(`--virtual-time-budget=2000`)이 끝난 뒤 그것을 내보낸다.
+브라우저 probe(8번)를 돌린 페이지 — probe 파일 이름을 주소의 `?` 뒤에 붙여 연다. `console.log` 를 가로채 줄이 늘 때마다 `<pre>` 를 다시 쓰고, `--dump-dom` 이 가상 시간 예산(`--virtual-time-budget=2000`)이 끝난 뒤 그것을 내보낸다.
 
 ```html
 <!-- js24b-page.html -->
@@ -629,7 +629,7 @@ document.write('<script src="' + location.search.slice(1) + '"><\/script>');
 블록은 **전부 캡처 파일에서 조립**했다(손으로 옮긴 출력이 하나도 없다).
 
 ★★ **예외는 `e.constructor.name` 과 `e.message` 로만 찍었다** — 스택트레이스에는 절대 경로가 박혀 재현이 안 된다.
-★★★ **이 주제의 node probe는 두 버전에서 한 글자도 같았다** — 판이 달라진 블록이 없다(7번의 대조기).
+★★★ **이 주제의 node probe는 두 판에서 한 글자도 같았다** — 판에 따라 달라진 블록이 없다(7번의 대조기).
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다(7번의 소스만 여기 싣는다).
 `js24b-26a-hole-grid.js`(1번 · 9번 · 10번) · `js24b-26b-zero-and-nan.js`(2번 · 11번) · `js24b-26c-find-family.js`(3번 · 12번) · `js24b-26d-at.js`(4번) ·

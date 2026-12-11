@@ -83,7 +83,7 @@ Google Chrome 151.0.7922.173
   ES2026  Array.fromAsync                             yes
 ```
 
-두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제의 probe(`js24b-27?-*.js`)은 전부 `identical` 이다. 전문은 [3-answer.md](3-answer.md) 의 「실행 검증」에 있다.
+두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제의 probe(`js24b-27?-*.js`)는 전부 `identical` 이다. 전문은 [3-answer.md](3-answer.md) 의 「실행 검증」에 있다.
 
 `identical 26  ·  differs 4  ·  total 30`
 
@@ -672,10 +672,10 @@ for (const [n, r] of [["fromEntries", viaEntries], ["Object.assign", viaAssign]]
 - ★★ **`[1]` 입력은 「쌍의 이터러블」이다** — 배열의 배열도 `Map` 도 된다. 같은 키가 두 번이면 **나중 것**(`{"k":2}`), 쌍의 둘째가 없으면 값이 `undefined` 다.
   원소가 객체가 아니면 **`TypeError 「Iterator value ab is not an entry object」`** — 문자열 `'ab'` 도 **쌍으로 안 쳐 준다.** 평범한 객체 `{ a: 1 }` 은 이터러블이 아니라 `TypeError`(19번의 프로토콜).
 - ★★ **`[3]` 「객체 → `entries` → `map` → `fromEntries`」** 가 객체에 배열 메서드를 쓰는 표준 경로다. 결과는 **새 객체**다.
-- ★★★ **`[4]` `"__proto__"` 라는 키가 둘에서 달라진다.**
+- ★★★ **`[4]` `"__proto__"` 라는 키가 둘에서 갈린다.**
   `fromEntries` 는 **자기 키**로 만든다(`own keys ["__proto__"]`, 프로토타입 그대로) — 명세가 `CreateDataPropertyOrThrow` 로 **정의**하기 때문이다.
   `Object.assign` 은 **대입**이라 `Object.prototype` 의 `__proto__` setter 를 불러 **프로토타입을 바꾼다**(`own keys []`, `marker true`). 원본은 `JSON.parse` 가 만든 **자기 키 `"__proto__"`** 였다.
-  ★ **「정의 대 대입」이 동작 (1)의 setter 에 이어 여기서 한 번 더** 달라진다. 23번 동작 (3)의 `[4]` 가 같은 접근자를 평범한 대입으로 보였다.
+  ★ **「정의 대 대입」이 동작 (1)의 setter 에 이어 여기서 한 번 더** 갈린다. 23번 동작 (3)의 `[4]` 가 같은 접근자를 평범한 대입으로 보였다.
 
 ### (6) ★★★ `Object.groupBy`(ES2024) — 붙박이 없는 창고, 그리고 `Map.groupBy`
 
@@ -871,7 +871,7 @@ Object.assign({}, words, numbers)  keys ["1","2","b"]
 | 정수처럼 생긴 키 | **넣은 순서 그대로**(3.7 부터 언어 보장) | ★★★ **정수 키가 앞으로 간다** — `["1","2","b"]` | JS 객체의 own 키 순서 규칙(13번) · 파이썬 `dict` 는 키 종류로 줄을 안 가른다 |
 | 이터러블을 오른쪽에 | `a \| [("k", 9)]` 는 `TypeError` | `Object.assign({}, [7, 8])` 은 **인덱스 키로 들어간다** | JS 는 원본을 `ToObject` 해 own 키를 읽을 뿐이다(동작 (1)의 `[5]`) |
 
-- ★★★ **「자리는 먼저, 값은 나중」은 두 언어가 같다.** 달라지는 것은 **정수 키** — JS 는 병합 결과조차 `1, 2` 를 글자 키 앞에 세운다.
+- ★★★ **「자리는 먼저, 값은 나중」은 두 언어가 같다.** 갈리는 것은 **정수 키** — JS 는 병합 결과조차 `1, 2` 를 글자 키 앞에 세운다.
 - ★ **파이썬 쪽은 이 배치에서 다시 돌리지 않았다** — 12번 문서에 실린 출력을 인용했다.
 
 ## 문법 — 형태와 규칙
@@ -900,7 +900,7 @@ Object.assign({}, words, numbers)  keys ["1","2","b"]
 
 ### (2) ★★★ `Object.assign` 과 스프레드를 아무 데서나 바꿔 쓴다
 
-대상에 **setter** 가 있으면 달라진다 — `assign` 은 부르고 스프레드는 안 부른다(동작 (1)의 `[1]` 대 `[3]`, 11번의 0회 대 1회).
+대상에 **setter** 가 있으면 갈린다 — `assign` 은 부르고 스프레드는 안 부른다(동작 (1)의 `[1]` 대 `[3]`, 11번의 0회 대 1회).
 그리고 **첫 인자를 바꾼다** — `Object.assign(config, patch)` 는 `config` 자체를 고친다. 새 객체가 필요하면 `{}` 를 첫 인자로.
 
 ### (3) ★★★ 비엄격 코드니까 얼린 객체에 `assign` 해도 조용할 것이라 믿는다
@@ -953,7 +953,7 @@ Object.assign({}, words, numbers)  keys ["1","2","b"]
 
 - 예외 **문구 전부** — `Cannot assign to read only property 'a' of object '#<Object>'` · `Cannot convert undefined or null to object` · `Iterator value ab is not an entry object` ·
   `object is not iterable (cannot read property Symbol(Symbol.iterator))` · `g.toString is not a function` · `Cannot convert object to primitive value`.
-- 이 주제에서 두 node 버전이 **한 글자도 같았다**는 것 — 관찰이다(판이 같아서 보장이라는 뜻이 아니다).
+- 이 주제에서 두 node 판이 **한 글자도 같았다**는 것 — 관찰이다(판이 같아서 보장이라는 뜻이 아니다).
 
 ### 호스트가 정하는 것 — ECMA-262 밖
 
@@ -961,7 +961,7 @@ Object.assign({}, words, numbers)  keys ["1","2","b"]
 
 ### 그래서 이렇게 적으면 틀린다
 
-- ✗ 「`Object.assign` 은 스프레드와 같다」 → ○ 「**대상의 setter 와 첫 인자 변경**에서 달라진다 — `assign` 은 **대입**, 스프레드는 **정의**」
+- ✗ 「`Object.assign` 은 스프레드와 같다」 → ○ 「**대상의 setter 와 첫 인자 변경**에서 갈린다 — `assign` 은 **대입**, 스프레드는 **정의**」
 - ✗ 「`Object.assign` 은 엄격 모드에서만 던진다」 → ○ 「**늘 던진다** — `Set(…, true)`」
 - ✗ 「`assign` 이 실패하면 아무것도 안 바뀐다」 → ○ 「**앞의 키는 남는다**」
 - ✗ 「`Object.groupBy` 결과는 `{}` 와 같다」 → ○ 「**프로토타입이 `null`** 이다 — `toString` 이 없다」
@@ -1021,7 +1021,7 @@ Object.assign({}, words, numbers)  keys ["1","2","b"]
 ## 실행 환경
 
 ★★★ **이 주제의 핵심은 ① 추상 연산에 로그 심기다.**
-`Object.assign({}, src)` 와 `{ ...src }` 는 결과 객체를 찍으면 **한 글자도 같다.** 달라지는 것은 **그 과정에서 무엇을 불렀나**다.
+`Object.assign({}, src)` 와 `{ ...src }` 는 결과 객체를 찍으면 **한 글자도 같다.** 갈리는 것은 **그 과정에서 무엇을 불렀나**다.
 그래서 원본에는 **getter**, 대상에는 **setter**, 뷰 쪽에는 **`Proxy` 트랩**을 심어 호출 순서와 횟수를 찍는다(동작 (1)·(4)).
 ★★ 보조로 **② 전수 격자**(복사 도구 넷 × 성질 여섯 — 동작 (2))와 **④ 예외의 이름·문구**(동작 (3)·(5)·(6))를 쓴다.
 
@@ -1057,10 +1057,10 @@ Object.assign({}, words, numbers)  keys ["1","2","b"]
 | 창 | 이 주제에서 무엇을 보나 |
 |---|---|
 | ★★★ **① 추상 연산에 로그 심기**(핵심) | `assign` 이 원본 getter 와 대상 setter 를 **어떤 순서로 몇 번** 부르나(동작 (1)) · `keys`/`values`/`entries` 가 `Proxy` 에 무엇을 묻나(동작 (4)) · `groupBy` 콜백의 인자와 횟수(동작 (6)) |
-| ★★ **② 전수 격자** | 복사 도구 **4개** × 성질 **6개** — `assign` 열과 **달라진 항목을 스크립트가 센다**(동작 (2)) |
+| ★★ **② 전수 격자** | 복사 도구 **4개** × 성질 **6개** — `assign` 열과 **달라진 칸을 스크립트가 센다**(동작 (2)) |
 | ★★ **④ 예외의 `constructor.name` + `message`** | 읽기 전용 대상 · `fromEntries` 의 입력 검사 · ★ **`groupBy` 결과의 `toString`/`String()`**(동작 (6)) |
 | ★ **③ 브랜드 태그** | `groupBy` 결과에 `Object.prototype.toString.call` 이 **`[object Object]`** 라고 답하는 한 줄뿐이다 — 15번에서 쓴 방식 그대로. 이 주제의 질문은 아니다 |
-| ★ **⑤ 두 판 대조기** | 이 주제의 node probe는 **전부 `identical`** — 두 버전이 갈릴 기능(`groupBy`)은 둘 다 없어서 Chrome 으로 창을 바꿨다 |
+| ★ **⑤ 두 판 대조기** | 이 주제의 node probe는 **전부 `identical`** — 두 판이 갈릴 기능(`groupBy`)은 둘 다 없어서 Chrome 으로 창을 바꿨다 |
 | ★ **해당 없음 — 진단의 `(행,열)`**(18-C) | `SyntaxError` 가 한 줄도 없다. 전부 런타임 의미다 — **잴 것이 없다** |
 | ★ **안 쟀다 — 성능** | 「`assign` 이 스프레드보다 빠르다」·「`structuredClone` 은 느리다」를 **한 줄도 쓰지 않는다.** 시간도 바이트도 안 쟀다. 센 것은 **호출 횟수**뿐이다 |
 
@@ -1068,7 +1068,7 @@ Object.assign({}, words, numbers)  keys ["1","2","b"]
 
 | 실행마다 달라진다(근거로 쓰지 않는다) | 달라지지 않는다(근거로 쓴다) |
 |---|---|
-| 예외 **문구** — V8 의 것이다(`Cannot assign to read only property 'a' of object '#<Object>'` 의 `#<Object>` 같은 표기). 다른 엔진은 다르게 적는다 | ★★★ **호출 로그의 순서와 개수** · 격자의 y/n 과 「달라진 항목 N / M」 · 키의 **순서** · 예외의 **종류**(`TypeError`) |
+| 예외 **문구** — V8 의 것이다(`Cannot assign to read only property 'a' of object '#<Object>'` 의 `#<Object>` 같은 표기). 다른 엔진은 다르게 적는다 | ★★★ **호출 로그의 순서와 개수** · 격자의 y/n 과 「달라진 칸 N / M」 · 키의 **순서** · 예외의 **종류**(`TypeError`) |
 | 대조기 블록의 **다른 주제 줄**(같은 배치가 한 대조기를 공유한다) | ★★ **이 주제의 probe에는 재실행에서 달라진 항목이 하나도 없다**(재대조 동일) |
 
 **선행** — [13 — 객체 리터럴과 프로퍼티](../13-object-literals-and-properties/2-summary.md)(직접 선행 — ★★★ **정수 키가 앞서는 열거 순서와 「뷰 일곱 가지」 격자는 거기서 이미 쟀다**) ·

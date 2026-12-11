@@ -217,7 +217,7 @@ node18 vs node20: identical 13 · differs 0   ·   node20 vs Chrome 151: identic
 
 이 파일의 출력은 **node v20.19.6**(기본 판) · **node v18.19.1**(대조) · **Chrome 151**(헤드리스) · Python 3.12 · x86-64 Linux 에서 실제로 돌려 얻은 것이고,
 블록은 **전부 캡처 파일에서 조립**했다.
-★★ **이 주제에서 두 node 버전이 달라진 probe는 없다**(대조기의 `identical`).
+★★ **이 주제에서 두 node 판이 달라진 probe는 없다**(대조기의 `identical`).
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다.
 `js36b-36-h-order.js` + `js36b-36a-order-grid.sh`(1번 · 2번) · `js36b-36-h-main.js` · `js36b-36-h-io.js` + `js36b-36b-timeout-vs-immediate.sh`(3번) ·

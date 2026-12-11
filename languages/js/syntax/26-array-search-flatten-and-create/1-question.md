@@ -436,7 +436,7 @@ const later = (ms, v, log, tag) => new Promise((res) => setTimeout(() => { log.p
 
 ★★ **예외는 타입과 메시지로만 답한다.** ★ 메시지는 엔진의 문구다 — 종류만 명세가 정한다.
 
-**선행** — [23 — `Map`·`Set` 과 약한 컬렉션](../23-map-set-and-weak-collections/2-summary.md)(★★★ `indexOf` 와 `includes` 가 `NaN` 에서 달라지는 것은 거기서 이미 쟀다) ·
+**선행** — [23 — `Map`·`Set` 과 약한 컬렉션](../23-map-set-and-weak-collections/2-summary.md)(★★★ `indexOf` 와 `includes` 가 `NaN` 에서 갈리는 것은 거기서 이미 쟀다) ·
 [21 — 이터레이터 헬퍼](../21-iterator-helpers/2-summary.md) · [19 — 이터러블 프로토콜과 `for...of`](../19-iterable-protocol-and-for-of/2-summary.md) ·
 [18 — `for...in` 과 열거](../18-for-in-and-enumeration/2-summary.md) · [11 — 스프레드와 나머지](../11-spread-and-rest/2-summary.md) ·
 [24 — 배열 변형 메서드](../24-array-mutating-methods/2-summary.md).

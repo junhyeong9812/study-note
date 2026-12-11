@@ -463,7 +463,7 @@ console.log("symbol kinds accepted as a WeakMap key " + ok + " / " + kinds.lengt
 
 ### 9. `Symbol.toPrimitive` 가 `null` 이면 조용하고 `1` 이면 던진다 (왜)
 
-- 1번 `[3]` 의 두 줄이 반대로 나뉘는 이유를 명세의 추상 연산 이름 하나로 설명하라.
+- 1번 `[3]` 의 두 줄이 반대로 갈리는 이유를 명세의 추상 연산 이름 하나로 설명하라.
 - 같은 규칙이 `Symbol.hasInstance`·`Symbol.iterator` 에도 서나? 이 문서의 어느 출력이 그것을 보이나?
 
 ### 10. 배열의 `Symbol.iterator` 를 바꾸거나 지우면 누가 따라가나 (연결)
@@ -543,7 +543,7 @@ console.log("a `using` declaration: " + compiled);
 
 - `Symbol.unscopables` 가 바꾸는 문법은 무엇이고, 왜 현대 코드(모듈·`class`)에서 그 효과를 볼 일이 거의 없나?
 - 이 파일을 세 판(node18 · node20 · Chrome 151)에 던지면 잘 알려진 심볼은 몇 개씩인가? `dispose`·`asyncDispose` 는 ES2026 명세 본문에 있나?
-- 「`Symbol.dispose` 가 있다」와 「`using` 을 쓸 수 있다」는 같은 말인가? 마지막 줄은 세 버전에서 각각 무엇인가?
+- 「`Symbol.dispose` 가 있다」와 「`using` 을 쓸 수 있다」는 같은 말인가? 마지막 줄은 세 판에서 각각 무엇인가?
 
 ### 12. 파이썬의 dunder 대 JS 의 잘 알려진 심볼 (연결)
 

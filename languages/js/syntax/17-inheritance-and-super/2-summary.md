@@ -334,7 +334,7 @@ new Legacy()  (returns an object, not the string)   -> object
 - ★★ **`[2]` — 안 부르면 끝날 때 같은 `ReferenceError`** 다(`constructor() {}`). 문구 뒷부분 「`or returning from derived constructor`」가 이 경우다.
   ★ **객체를 반환하면 `super()` 없이도 된다** — 결과는 `{"replaced":true}` 이고 **이 클래스의 인스턴스가 아니다**(`false`).
 - ★★ **원시값 반환은 파생에서만 `TypeError`** 다 — `Derived constructors may only return object or undefined`. **`super(1)` 뒤여도** 같다.
-  ★ **기반 클래스는 원시 반환을 조용히 무시한다** — `this.a = 1; return 7` 의 결과가 `{"a":1}` 이다. **같은 문장이 상속 유무로 나뉜다.**
+  ★ **기반 클래스는 원시 반환을 조용히 무시한다** — `this.a = 1; return 7` 의 결과가 `{"a":1}` 이다. **같은 문장이 상속 유무로 갈린다.**
 - ★★ **`[3]` — 두 번 부르면 `ReferenceError`** 다 — `Super constructor may only be called once`.
   ★ 부모 생성자는 **두 번째에도 돈다**고 봐야 할지, 막히기 전에 멈추는지는 이 블록이 **묻지 않았다.**
 - ★ **`[4]` — 암묵 생성자는 인자를 전부 넘긴다**(`new Implicit(42).v` 가 `42`). 명세의 NOTE 가
@@ -1015,7 +1015,7 @@ Python 갈래 목록([`python/syntax/README.md`](../../../python/syntax/README.m
 | ★★★ **③ 브랜드 태그** `Object.prototype.toString.call` | **내장 상속의 판정 창이다.** `class extends Array` 는 `[object Array]`, 옛 방식은 `[object Object]` — 그런데 옛 방식도 `instanceof Array` 는 `true` 다. **`instanceof` 가 속는 자리에서 브랜드만 바른 답을 한다** |
 | ★★ **④ 예외의 `constructor.name` + `message`** | `ReferenceError` 두 문구(`super()` 전 `this` · 두 번 호출) · `TypeError` 넷(원시 반환 · `extends null` · `#private` 미설치 · 추상 클래스 흉내) · `SyntaxError` 한 문구(`super` 를 못 쓰는 자리) |
 | ★ **② 전수 격자** | 작게만 쓴다 — `super()` 를 **전에 / 안 / 두 번** 부르는 것과 **무엇을 반환하나** 의 칸을 한 블록에 모았다 |
-| ★ **⑤ 두 판 대조기** | 이 주제의 블록은 **두 버전에서 전부 identical** 이다 |
+| ★ **⑤ 두 판 대조기** | 이 주제의 블록은 **두 판에서 전부 identical** 이다 |
 | ★★ **확인 방법을 바꿔 물었다**(제5의 상태) | 부모 생성자 안에서 자식의 `#label` 을 읽으면 **값 창이 `TypeError` 로 닫힌다.** 그래서 [16번](../16-class-syntax/2-summary.md)의 브랜드 검사 `#label in this` 로 바꿔 물었다 — `false`, 즉 「`undefined` 인 칸」이 아니라 「**칸이 아직 없다**」 |
 | ★ **해당 없음 — 진단의 `(행,열)`**(18-C) | `SyntaxError` 는 두 줄 있지만 묻는 것이 「**어디에 묶이나**」가 아니라 「**컴파일되나**」다. `compiles` 와 `SyntaxError` 한 단어로 답이 나서 **가를 열이 없다** |
 | ★ **해당 없음 — 파이썬 MRO 창** | JS 는 **단일 상속**이다. 조상을 한 줄로 세울 일이 없어 `__mro__` 에 해당하는 물건이 **없다** — 잴 것이 없다(동작 (6)) |

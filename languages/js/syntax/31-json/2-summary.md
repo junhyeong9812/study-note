@@ -661,7 +661,7 @@ console.log("  " + J('{"a":1,"a":2}').padEnd(18) + "-> " + J(JSON.parse('{"a":1,
   명세의 note 가 이 차이를 적어 둔다 — 「`ParseJSON` 동안에는 속성 정의 의미가 **다르게** 동작해서 같은 글자가 다른 결과를 낸다」.
 - ★★★ **`[4]` 문법 가장자리** — 작은따옴표 · 끝 쉼표 · 따옴표 없는 키 · `NaN` · `undefined` · 앞자리 `0` · 빈 문자열은 **전부 `SyntaxError`** 다(JSON 은 JS 리터럴보다 **좁다**).
   앞뒤 공백은 통과하고, ★ **중복 키는 뒤의 것이 이긴다**(`{"a":2}` — 에러가 아니다).
-- ★★★ **실패 문구는 두 node 버전이 다르다** — 아래 node18 판과 위 node20 판을 견줘 보라. node18 은 「`Unexpected token ' in JSON at position 1`」, node20 은 「`Expected property name or '}' in JSON at position 1`」이다. **종류(`SyntaxError`)와 위치 숫자는 같다.**
+- ★★★ **실패 문구는 두 node 판이 다르다** — 아래 node18 판과 위 node20 판을 견줘 보라. node18 은 「`Unexpected token ' in JSON at position 1`」, node20 은 「`Expected property name or '}' in JSON at position 1`」이다. **종류(`SyntaxError`)와 위치 숫자는 같다.**
 
 ```text
 ===== node18 js28b-31d-parse-reviver.js (exit=0) =====
@@ -908,7 +908,7 @@ show("replacer returns rawJSON for a BigInt", () => J({ id: 10n ** 20n }, (k, v)
 ### (7) ★★ 파이썬 `json` 과의 대비
 
 **언제 쓰나** — 파이썬 서비스와 JSON 을 주고받을 때 「같은 값이 양쪽에서 같은 글자가 되나」를 볼 때.
-파이썬 쪽은 Python 갈래 목록([`python/syntax/README.md`](../../../python/syntax/README.md))의 **47번**(`json`)이 정본인데 **아직 폴더가 없어**, 같은 질문을 **직접 실행했다**(python3 3.12.3).
+파이썬 쪽은 Python 갈래 목록([`python/syntax/README.md`](../../../python/syntax/README.md))의 **47번**(`json`)이 정본인데 **아직 폴더가 없어**, 같은 질문을 **직접 던졌다**(python3 3.12.3).
 
 ```sh
 # js28b-31g-python-contrast.sh
@@ -1036,7 +1036,7 @@ show("json.loads('[1,]')", lambda: json.loads("[1,]"))
 
 ### (1) ★★★ `undefined` 인 필드가 `null` 로 나갈 것이라 믿는다
 
-**키째 빠진다**(동작 (1)의 `(key gone)`). 받는 쪽이 「키 없음」과 「`null`」을 다르게 다루면 여기서 달라진다. `null` 을 보내려면 `null` 을 넣어라.
+**키째 빠진다**(동작 (1)의 `(key gone)`). 받는 쪽이 「키 없음」과 「`null`」을 다르게 다루면 여기서 갈린다. `null` 을 보내려면 `null` 을 넣어라.
 
 ### (2) ★★★ 배열에서 `undefined`·함수를 빼면 배열이 짧아질 것이라 믿는다
 
@@ -1196,7 +1196,7 @@ show("json.loads('[1,]')", lambda: json.loads("[1,]"))
 |---|---|
 | ★★★ **② 전수 격자**(핵심) | 값 **14종** × 자리 **3** — 세 자리가 **달라진 행을 스크립트가 센다**(동작 (1)) · 깊은 복사 대용 두 가지 × 값 **13종** — 두 열이 **달라진 행**(동작 (5)) |
 | ★★ **① 추상 연산에 로그 심기** | `toJSON` 과 `replacer` 가 **어느 쪽이 먼저, 어떤 `this` 로** 불리나(동작 (3)) · `reviver` 가 **어느 키부터** 불리나(동작 (4)) |
-| ★★ **④ 예외의 `constructor.name` + `message`** | 순환 참조의 **여러 줄 메시지** · `BigInt` · `JSON.parse` 의 실패 문구(★ 두 node 버전이 **달라진** 유일한 자리) · `structuredClone` 의 `DOMException` |
+| ★★ **④ 예외의 `constructor.name` + `message`** | 순환 참조의 **여러 줄 메시지** · `BigInt` · `JSON.parse` 의 실패 문구(★ 두 node 판이 **달라진** 유일한 자리) · `structuredClone` 의 `DOMException` |
 | ★ **③ 브랜드 태그** | **해당 없음** — 이 주제는 `Object.prototype.toString` 으로 가를 것이 없다. 결과가 **글자**라 글자 자체가 답이다 |
 | ★ **⑤ 두 판 대조기** | 이 주제의 node probe 가운데 **`JSON.parse` 실패 문구 하나만** `DIFFERS` — 그 블록만 node18 판을 따로 실었다 |
 | ★ **해당 없음 — 진단의 `(행,열)`**(18-C) | `SyntaxError` 가 **코드의 문법 오류가 아니라 입력 글자의 오류**다. 위치는 메시지 안의 `position N` 으로만 나오고 그것도 node18/20 에서 표기가 다르다 |

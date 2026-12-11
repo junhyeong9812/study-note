@@ -80,8 +80,8 @@ Google Chrome 151.0.7922.173
   ES2026  WeakMap.prototype.getOrInsert       yes
 ```
 
-- ★★ **제너레이터 한 줄은 세 버전이 전부 `yes`** 다. 이 주제의 본문은 **node20 한 판**으로 돌리고, node18 과 달라진 곳만 따로 싣는다.
-- ★ 두 node 버전에 **이터레이터 헬퍼가 없다**는 줄이 이 주제에 걸리는 유일한 판 사정이다 — 그래서 동작 (8)의 `take`/`map` 을 **손으로 짰다.**
+- ★★ **제너레이터 한 줄은 세 판이 전부 `yes`** 다. 이 주제의 본문은 **node20 한 판**으로 돌리고, node18 과 달라진 곳만 따로 싣는다.
+- ★ 두 node 판에 **이터레이터 헬퍼가 없다**는 줄이 이 주제에 걸리는 유일한 판 사정이다 — 그래서 동작 (8)의 `take`/`map` 을 **손으로 짰다.**
 
 ## 한눈에 — 쉽게 말하면
 
@@ -322,7 +322,7 @@ for (const x of [10, 5, 1]) console.log("  " + ("next(" + x + ")").padEnd(10) + 
   `"A"` 는 **어느 로그에도 없다.** 에러도 경고도 없이 사라졌다.
   ★ `arguments.length 0` 은 **「첫 `next` 의 인자가 제너레이터 함수의 인자로 들어오지도 않는다」** 는 증거다 — 제너레이터 함수는 `echo()` 로 **인자 없이** 불렸다.
 - ★★★ **`next("B")` 에서야 `yield#1 evaluated to "B"`** — **`B` 는 `out-2` 를 요청한 호출의 인자인데 `out-1` 을 내보낸 `yield` 의 값이 됐다.**
-  이것이 「한 박자 불일치」이다. **`yield` 식의 값은 그 `yield` 를 재개시킨 다음 `next` 의 인자다.**
+  이것이 「한 박자 어긋남」이다. **`yield` 식의 값은 그 `yield` 를 재개시킨 다음 `next` 의 인자다.**
 - ★★ **`next("C")` 가 `return` 을 부르며 `done: true` 를 받고, 그 `value` 는 `["B","C"]` 를 담은 문자열이다** — **`A` 가 끝까지 없다.**
 - ★★ **`next("D")` 는 끝난 뒤라 본문이 없다** — `(no log)`. `D` 도 사라진다(동작 (1)의 `next#4` 와 같다).
 - ★★★ **`[2]` 누산기 — 먼저 `next()` 를 한 번 부르고(프라이밍) 나서 `next(10)`·`next(5)`·`next(1)`** 이 `10`·`15`·`16` 이다. 값이 **전부** 들어갔다.
@@ -428,7 +428,7 @@ log("after the loop", "-");
       g.return("R")   -> "F" 가 "R" 을 덮는다                                     { F, done: true }
 ```
 
-- ★★★ **`[1]` 세 상태에서 돌려받는 것은 전부 `{"value":"R","done":true}`** 로 **똑같다.** 달라지는 것은 **본문 로그**다.
+- ★★★ **`[1]` 세 상태에서 돌려받는 것은 전부 `{"value":"R","done":true}`** 로 **똑같다.** 갈리는 것은 **본문 로그**다.
   **시작 전과 끝난 뒤는 `(no log)`**, **`yield 1` 에서 멈춘 것만 `finally`** 다.
   ★★ 시작 전에 `return()` 을 부르면 **`try` 에 들어간 적이 없으니 `finally` 도 없다** — 명세의 `GeneratorResumeAbrupt` 가
   "If state is suspended-start, then Set gen.[[GeneratorState]] to completed." 로 **본문을 안 돌리고 끝난 것으로 표시**한다.
@@ -769,7 +769,7 @@ cells where body code ran: 4 / 9
 
 - ★★★ **마지막 줄의 집계가 곧 결론이다 — 본문 코드가 돈 칸은 넷이다.** 「시작 전 × `next`」 하나와 「`yield` 에서 멈춤」 줄 셋.
   **나머지 다섯 칸은 본문이 한 줄도 안 돈다** — 시작 전과 끝난 뒤의 `return`/`throw` 는 **본문을 거치지 않고** 결과를 만든다.
-- ★★ **`return` 칸 셋은 전부 `{"value":"R","done":true}`** — **결과만 보면 상태를 못 가른다.** 본문 로그(`["finally"]` 대 `[]`)로만 달라진다.
+- ★★ **`return` 칸 셋은 전부 `{"value":"R","done":true}`** — **결과만 보면 상태를 못 가른다.** 본문 로그(`["finally"]` 대 `[]`)로만 갈린다.
   ★ 이것이 이 주제에서 ① 로그 창이 본체인 이유다.
 - ★★ **`throw` 칸은 시작 전·끝남이 둘 다 `throws Error 「err」`** — 이것도 결과로는 못 가른다.
   「`yield` 에서 멈춤 × `throw`」만 `catch` 가 받아 **`done: true`** 로 끝난다(`catch` 뒤에 `yield` 가 없어서다).
@@ -850,7 +850,7 @@ row("GenProto.return.call({})", () => GenProto.return.call({}));
 - ★★★ **`() => { yield 1; }` 은 `SyntaxError 「Unexpected number」`** — **`yield` 가 아니라 `1` 에서 막혔다.**
   비엄격 스크립트의 평범한 함수 안에서 **`yield` 는 키워드가 아니라 식별자**라서, `yield 1` 이 「식별자 뒤에 숫자」로 읽혔다.
 - ★★ **제너레이터 안의 콜백 `x => { yield x; }` 도 막힌다** — `yield` 는 **그것을 직접 감싼 함수**가 제너레이터여야 한다. 콜백은 평범한 화살표다.
-  ★ **이 줄이 두 버전이 달라진 유일한 줄이다** — node18 은 `Unexpected identifier`, node20 은 `Unexpected identifier 'x'`(node18 판 블록은 [3-answer.md](3-answer.md) 의 같은 문항에 있다).
+  ★ **이 줄이 두 판이 달라진 유일한 줄이다** — node18 은 `Unexpected identifier`, node20 은 `Unexpected identifier 'x'`(node18 판 블록은 [3-answer.md](3-answer.md) 의 같은 문항에 있다).
 - ★ **객체·클래스의 `*m() {}` 는 된다** — 제너레이터 **메서드**의 문법이다.
 - ★★★ **`[3]` 실행 중에 자기 `next()` 를 부르면 `TypeError 「Generator is already running」`.**
   명세의 `GeneratorValidate` — "If state is executing, throw a TypeError exception."
@@ -1038,7 +1038,7 @@ console.log("  log " + J(L)); L.length = 0;
 - **예외 문구 전부** — `gen is not a constructor` · `Unexpected token '*'` · `Unexpected number` · `Unexpected identifier 'x'`(v20) / `Unexpected identifier`(v18) ·
   `Generator is already running` · `Method [Generator].prototype.next called on incompatible receiver #<Object>` · `The iterator does not provide a 'throw' method.`
   **종류(`TypeError`·`SyntaxError`)만 명세가 정한다.**
-- ★ **두 node 버전에 이터레이터 헬퍼가 없는 것**(판별 블록) — 판의 사정이다.
+- ★ **두 node 판에 이터레이터 헬퍼가 없는 것**(판별 블록) — 판의 사정이다.
 
 ### 호스트가 정하는 것 — ECMA-262 밖
 
@@ -1137,7 +1137,7 @@ console.log("  log " + J(L)); L.length = 0;
 | ★★★ **② 전수 격자** | **세 메서드(`next`·`return`·`throw`) × 세 상태(시작 전 · `yield` 에서 멈춤 · 끝남)** 아홉 칸. 칸마다 결과와 본문 로그를 찍고, **본문 코드가 돈 칸 수**를 스크립트가 센다 |
 | ★★ **③ 브랜드 태그** | `%GeneratorPrototype%.next` 를 평범한 객체에 빌려 부르면 **`incompatible receiver`** 로 막힌다 — 제너레이터인지는 **내부 슬롯**이 가른다. ★ `Object.prototype.toString` 이 `[object Generator]` 라고 답하는 것은 **프로퍼티(`Symbol.toStringTag`) 하나**라 브랜드가 아니다([목록의 **22번 주제**](../22-symbol-and-well-known-symbols/)) |
 | ★★ **④ 예외의 `constructor.name` + `message`** | `new gen()` · 화살표 제너레이터 · 콜백 안의 `yield` · 실행 중 재진입 · 배열을 `yield*` 하던 중의 `throw()` |
-| ★★ **⑤ 두 판 대조기** | 두 버전이 달라진 줄은 **`SyntaxError` 문구 한 줄**뿐이다(동작 (7)) |
+| ★★ **⑤ 두 판 대조기** | 두 판이 달라진 줄은 **`SyntaxError` 문구 한 줄**뿐이다(동작 (7)) |
 | ★ **해당 없음 — 진단의 `(행,열)`**(18-C) | 이 주제의 `SyntaxError` 는 **값으로 구분할 수 없는 문법 성질**을 증명하려는 것이 아니라 「안 된다」를 보이려는 것이다. `new Function` 으로 던져 **문구만** 받았다 — 열을 읽을 질문이 없다 |
 | ★ **안 쟀다 — 성능·메모리** | 「제너레이터는 메모리를 아낀다」·「느리다」를 **한 줄도 쓰지 않는다.** 잰 것은 **몇 개를 만들었나(호출 횟수)** 뿐이다(동작 (8)) |
 | ★ **안 돌렸다 — 파이썬 · 브라우저** | 파이썬 `send()` 대비는 **파이썬 17번 문서가 이미 실은 출력**을 인용했다(동작 (9)). 이 주제는 Chrome 을 판별 블록 말고는 돌리지 않았다 |

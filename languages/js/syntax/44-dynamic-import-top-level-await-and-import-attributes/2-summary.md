@@ -732,7 +732,7 @@ node 20 은 **경고와 함께** 받지만 **Chrome 151 은 `SyntaxError`** 다(
 
 - **`import()`** — 조건·사용 시점에 따라 모듈을 고를 때 · CommonJS 에서 ESM 을 쓸 때(43번). 결과가 **프라미스**라는 비용을 받아들인다.
 - **최상위 `await`** — 초기화가 **정말 비동기이고** 그 값을 쓰는 모듈이 **직접 가져올 때.** 옆 모듈이 기다려 주리라 기대하지 않는다.
-- **JSON 모듈** — node 20 · 브라우저 대상이면 **`with { type: "json" }`**. node 18 까지 받아야 하면 **`fs` 로 읽고 `JSON.parse`**(31번) 쪽이 판을 안 탄다 — `with` 도 `assert` 도 **한 벌로 세 버전을 못 덮었다**(동작 (4)의 그림).
+- **JSON 모듈** — node 20 · 브라우저 대상이면 **`with { type: "json" }`**. node 18 까지 받아야 하면 **`fs` 로 읽고 `JSON.parse`**(31번) 쪽이 판을 안 탄다 — `with` 도 `assert` 도 **한 벌로 세 판을 못 덮었다**(동작 (4)의 그림).
 - ★ **안 쓰는 자리** — `assert { … }` 새로 쓰기 · 실패한 `import()` 를 같은 지정자로 재시도하기 · 끝내 안 풀릴 수 있는 프라미스를 최상위에서 `await` 하기.
 
 ## 핵심 문장
@@ -770,7 +770,7 @@ node 20 은 **경고와 함께** 받지만 **Chrome 151 은 `SyntaxError`** 다(
 ## 실행 환경
 
 ★★★ **이 주제의 핵심은 ① 평가 순서 로그다** — 모듈 본문이 **언제** 도는지는 값으로 안 보인다. 본문 첫 줄에 로그를 심고 **줄의 순서**로 읽는다(동작 (1)·(2)·(3)).
-★★★ **import attributes 는 ② 판 격자로 본다** — 12행 × 세 판(node 20 · node 18 · Chrome 151)의 「**막힌 행 N / 12**」와 「**세 버전이 다 같지는 않은 행 N / 12**」을 스크립트가 마지막 줄로 찍는다(동작 (4)).
+★★★ **import attributes 는 ② 판 격자로 본다** — 12행 × 세 판(node 20 · node 18 · Chrome 151)의 「**막힌 행 N / 12**」와 「**세 판이 다 같지는 않은 행 N / 12**」을 스크립트가 마지막 줄로 찍는다(동작 (4)).
 ★★ 보조로 **④ 예외의 이름 + 코드**(`ERR_IMPORT_ASSERTION_TYPE_MISSING` · `SyntaxError 「Unexpected token 'with'」`)를 쓴다.
 
 **기준 소스** — 열어서 확인한 것만.
@@ -804,7 +804,7 @@ node 20 은 **경고와 함께** 받지만 **Chrome 151 은 `SyntaxError`** 다(
 | ★★ **④ 예외의 이름 + 코드** | `ERR_IMPORT_ASSERTION_TYPE_MISSING` 등 node 의 코드 · Chrome 의 `SyntaxError` 문구(동작 (4)) · 거부된 `import()` 의 `constructor.name`(동작 (3)) |
 | ★ **종료 코드** | 끝내 안 풀리는 최상위 `await` — **`exit 13` · 표준 오류 0 줄**(동작 (2)) |
 | ★ **해당 없음 — ③ 브랜드 태그** | 이름공간 객체의 `[object Module]` 은 42번이 쟀다. 이 주제는 **같은 객체인가**(`===`)만 본다 |
-| ★ **못 잰 것 — Chrome 이 거부한 「이유」** | 격자의 Chrome 칸은 `import()` 의 거부만 받는다. 정적 `import` 가 막힌 항목은 문구가 **「어느 모듈을 못 가져왔나」까지만** 말하고(`Failed to fetch dynamically imported module: <origin>/…/main.mjs`), 이유(MIME 형식 불일치 등)는 **DevTools 콘솔로만** 간다 — 이 하네스는 콘솔을 못 읽는다. 그래서 Chrome 칸은 **에러 이름**만 근거로 쓴다 |
+| ★ **못 잰 것 — Chrome 이 거부한 「이유」** | 격자의 Chrome 칸은 `import()` 의 거부만 받는다. 정적 `import` 가 막힌 칸은 문구가 **「어느 모듈을 못 가져왔나」까지만** 말하고(`Failed to fetch dynamically imported module: <origin>/…/main.mjs`), 이유(MIME 형식 불일치 등)는 **DevTools 콘솔로만** 간다 — 이 하네스는 콘솔을 못 읽는다. 그래서 Chrome 칸은 **에러 이름**만 근거로 쓴다 |
 | ★ **안 쟀다 — 시간·크기** | 동적 적재가 무엇을 아끼는지는 재지 않았다 |
 
 **★ 실행마다 달라지는 항목 / 달라지지 않는 항목**

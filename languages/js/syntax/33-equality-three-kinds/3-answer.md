@@ -8,7 +8,7 @@
   근거 — [23번](../23-map-set-and-weak-collections/2-summary.md) 동작 (1)의 격자(`NaN, NaN` 행 · `0, -0` 행).
 - ★★★ **`Set` 과 `includes`**(각 `0 / 8`) — 셋이 SameValueZero 한 가족이다. 격자 전체의 집계는 `9 / 56`.
 - ★★ [26번](../26-array-search-flatten-and-create/2-summary.md) 동작 (2) — `[0].indexOf(-0)` 은 **`0`**, `[-0].includes(0)` 은 **`true`**. 배열은 **`-0` 을 그대로** 담는다(`Object.is([-0].at(0), -0)` 이 `true`).
-- ★★ [02번](../02-coercion-and-loose-equality/2-summary.md) 동작 (3) — **정확히 두 칸**, 대각선 위의 `0`/`-0` 과 `NaN`/`NaN` — 서로 **반대 방향**으로 나뉜다.
+- ★★ [02번](../02-coercion-and-loose-equality/2-summary.md) 동작 (3) — **정확히 두 칸**, 대각선 위의 `0`/`-0` 과 `NaN`/`NaN` — 서로 **반대 방향**으로 달라진다.
 
 ### 2. `switch` 와 `findIndex(x => x === b)` 는 **`===`**, 재정의는 **`Object.is`** — node 20 에는 `groupBy` 가 없어 `3 / 3` ★★★
 
@@ -202,7 +202,7 @@ identical 12  ·  differs 0  ·  total 12
 
 이 파일의 새 출력은 **node v20.19.6**(기본 판) · **node v18.19.1**(대조) · **Google Chrome 151.0.7922.173**(3번의 `.web.js`) · x86-64 Linux 에서 실제로 돌려 얻은 것이고,
 블록은 **전부 캡처 파일에서 조립**했다. ★★ **1번의 답은 앞 편의 블록**이 근거다 — 링크의 동작 번호를 연다.
-★★ **이 주제에서 두 node 버전이 달라진 probe는 없다**(대조기의 `identical`).
+★★ **이 주제에서 두 node 판이 달라진 probe는 없다**(대조기의 `identical`).
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다.
 `js32b-33-h-equality-core.js` + `js32b-33a-new-places.js`(2번) · `js32b-33-h-equality-core.js` + `js32b-33b-new-places.web.js`(3번 · 7번) · `js32b-33c-typed-and-string.js`(4번 · 6번 · 7번).

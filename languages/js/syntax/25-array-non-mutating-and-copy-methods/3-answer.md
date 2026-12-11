@@ -242,7 +242,7 @@ methods that returned with zero write traps: 9 / 17
 - ★★ 평범한 쓰기(`OrdinarySet`)는 결국 **「receiver 에 데이터 프로퍼티를 정의」** 로 끝난다. probe의 `set` 트랩은 받은 `r`(= Proxy)을 그대로 `Reflect.set(t, k, v, r)` 에 넘기므로
   그 정의가 **Proxy 의 `[[DefineOwnProperty]]`** 가 되어 `defineProperty` 트랩이 한 번 더 불린다. 그래서 1번 격자의 두 열이 **행마다 같다.**
 - ★ **셀 때는 한 열(`set`)만 보면 된다.** 이 문서는 둘 다 싣고 **합**으로 0 을 판정했다 — 어느 쪽으로 세도 결론이 같다.
-- ★ `receiver` 를 안 넘기면(`Reflect.set(t, k, v)`) 정의는 **대상 `t`** 에 일어나 `defineProperty` 트랩이 안 불릴 것이다 — ★ **이 버전에서 돌려 보지 않았다.** 트랩 계약은 [목록의 **45번 주제**](../45-proxy/)다.
+- ★ `receiver` 를 안 넘기면(`Reflect.set(t, k, v)`) 정의는 **대상 `t`** 에 일어나 `defineProperty` 트랩이 안 불릴 것이다 — ★ **이 실험에서 돌려 보지 않았다.** 트랩 계약은 [목록의 **45번 주제**](../45-proxy/)다.
 
 ### 8. `map` 은 하위 클래스, `toSorted` 는 늘 `Array` — 복사 메서드는 species 를 안 읽는다 ★★★
 
@@ -613,7 +613,7 @@ identical 26  ·  differs 4  ·  total 30
 | `js24b-25e-map-parseint.js` | ★★ 콜백 인자 · 기수 · 대안 둘 | node20 1벌 + node18 대조 1벌(동일) |
 | `js24b-25f-comparator-throws.js` | ★★★ 비교가 던질 때 원본 · 비교 함수 검사 | node20 1벌 + **node18 판도 싣는다** |
 | `js24b-25g-shapes.js` | ★ `slice` 인덱스 · `concat` 펼치기 · 새 배열 | node20 1벌 + node18 대조 1벌(동일) |
-| `js24b-vdiff.sh` · `js24b-versions.sh` | 두 버전이 달라진 probe 수 · 출력이 **어느 버전에서 나왔나** + 판별 기능 표(Chrome 포함) | 1벌씩 |
+| `js24b-vdiff.sh` · `js24b-versions.sh` | 두 판이 달라진 probe 수 · 출력이 **어느 판에서 나왔나** + 판별 기능 표(Chrome 포함) | 1벌씩 |
 
 판별 블록이 Chrome 을 돌린 페이지 — probe 파일 이름을 주소의 `?` 뒤에 붙여 연다. `console.log` 를 가로채 줄이 늘 때마다 `<pre>` 를 다시 쓰고, `--dump-dom` 이 그것을 내보낸다.
 
@@ -666,7 +666,7 @@ document.write('<script src="' + location.search.slice(1) + '"><\/script>');
 블록은 **전부 캡처 파일에서 조립**했다(손으로 옮긴 출력이 하나도 없다).
 
 ★★ **예외는 `e.constructor.name` 과 `e.message` 로만 찍었다** — 스택트레이스에는 절대 경로가 박혀 재현이 안 된다.
-★★★ **이 주제는 두 버전이 달라진 블록을 넷 갖고 있다**(`25a` · `25b` · `25c` · `25f`) — 9번 답에 v18 판을 싣는다. 넷 다 **복사 메서드가 v18 에 없어서**다.
+★★★ **이 주제는 두 판이 달라진 블록을 넷 갖고 있다**(`25a` · `25b` · `25c` · `25f`) — 9번 답에 v18 판을 싣는다. 넷 다 **복사 메서드가 v18 에 없어서**다.
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다(12번의 소스는 [2-summary.md](2-summary.md) 동작 (9)에 있다).
 `js24b-25a-trap-grid.js`(1번 · 7번 · 9번) · `js24b-25b-pairs.js`(2번 · 10번) · `js24b-25c-index-range.js`(3번) · `js24b-25d-reduce.js`(4번) ·

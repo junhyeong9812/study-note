@@ -31,7 +31,7 @@ Google Chrome 151.0.7922.173
 >
 > | 실행마다 달라진다(근거로 쓰지 않는다) | 달라지지 않는다(근거로 쓴다) |
 > |---|---|
-> | 판별 블록의 판 문자열 · tsc 버전 문자열 · **tsc 가 쓴 헬퍼 코드의 모양**(버전이 오르면 바뀔 수 있다 — 한 판의 관찰) · 오류 **문구**(엔진·판마다 다르다 — node 18 과 20 이 이미 다르다) | ★★★ 격자의 **모든 칸**과 마지막 줄 · 해제 로그의 **순서** · `SuppressedError` 의 **중첩 모양** · 틱 순서 — **재대조 동일**(실행마다 바뀌는 칸이 없다) |
+> | 판별 블록의 판 문자열 · tsc 판 문자열 · **tsc 가 쓴 헬퍼 코드의 모양**(판이 오르면 바뀔 수 있다 — 한 판의 관찰) · 오류 **문구**(엔진·판마다 다르다 — node 18 과 20 이 이미 다르다) | ★★★ 격자의 **모든 칸**과 마지막 줄 · 해제 로그의 **순서** · `SuppressedError` 의 **중첩 모양** · 틱 순서 — **재대조 동일**(실행마다 바뀌는 칸이 없다) |
 
 > **선행** — [32 — 오류 처리와 `Error`](../32-error-handling-and-error/2-summary.md)(직접 선행 — ★★★ **이미 쟀다**: `finally` 에서 정리 중 던진 예외가 **원래 예외를 흔적 없이 지운다**(거기 동작 (2)의 `[4]` · 「어디서 틀리나 (2)」) · `try` 3 × `finally` 3 격자. 그 편은 「`using`·`SuppressedError` 는 51번의 몫」 이라고 경계를 그었다 — 이 문서가 그 자리다. ★ 이 문서의 동작 (7) `[2]` 는 32번의 그 결과를 **다시 재지 않고** 한 줄로 되짚는다) ·
 > [20 — 제너레이터](../20-generators/2-summary.md)(★★ `return()` 은 「반드시 닫는다」가 아니라 **「멈춘 자리에서 `return` 을 일으킨다」** — 거기 동작 (3)) · [40 — 비동기 이터레이션](../40-async-iteration-and-for-await/2-summary.md)(`break`·`return`·`throw` 셋 다 `return()` 을 부르고 `for await` 는 그것을 **기다린다**) · [47 — `WeakRef`·`FinalizationRegistry`](../47-weakref-and-finalizationregistry/2-summary.md)(★★ 정리를 GC 콜백에 맡기면 **「언제」 가 명세 밖**이었다 — 그 편이 결정적 대안으로 이 주제를 가리켰다) · [22 — `Symbol`](../22-symbol-and-well-known-symbols/2-summary.md)(well-known symbol · `Symbol.for` 레지스트리).
@@ -397,7 +397,7 @@ console.log("  module top level parsed · " + log.join(" · "));
 - ★★★ **스크립트 최상위는 안 되고 모듈 최상위는 된다** — `script top level  using x = R51;` 이 `Unexpected identifier 'x'`, 모듈은 `module top level parsed` 뒤 **모듈 평가가 끝날 때** `dispose top` 이 찍혔다. 명세 16.1.1 이 `ScriptBody` 에만 「**ContainsUsing 이면 Syntax Error**」 를 둔다.
 - ★★★ **`case 1: using x = …` 는 안 되고 `case 1: { using x = …; }` 는 된다** — 명세 14.12.1. `case` 절들은 **한 블록을 나눠 쓰므로** 어느 `case` 로 들어왔느냐에 따라 선언이 실행됐는지가 달라진다 — 그 자리에서 장부를 막은 것으로 읽힌다(이 문장은 해석이다 · [52 — `switch`·라벨·흐름 제어](../52-switch-labels-and-control-flow/2-summary.md) 「`switch` 블록 하나가 스코프 하나」 와 같은 뿌리).
 - ★★ **문구는 원인을 말하지 않을 때가 있다** — 스크립트 최상위와 `case` 절 둘 다 **`Unexpected identifier 'x'`** 라서 「`using` 을 모르는 엔진」 과 **글자가 같다**(node 20 의 첫 줄과 비교). 근거는 문구가 아니라 **같은 텍스트가 한 칸 옮기면 `parsed` 가 된다**는 대조다(규칙 27).
-- ★★ **`let using = 1` 은 여전히 된다**(세 버전 다) — `using` 은 **예약어가 아니다.** 그래서 `using x` 는 `using` 뒤에 **줄바꿈 없이 식별자**가 올 때만 선언으로 읽힌다(명세 `[no LineTerminator here]`) · `using { a }` 는 선언 문법에 패턴이 없어 `Unexpected token '{'`(node 20 · 18 도 같은 글자).
+- ★★ **`let using = 1` 은 여전히 된다**(세 판 다) — `using` 은 **예약어가 아니다.** 그래서 `using x` 는 `using` 뒤에 **줄바꿈 없이 식별자**가 올 때만 선언으로 읽힌다(명세 `[no LineTerminator here]`) · `using { a }` 는 선언 문법에 패턴이 없어 `Unexpected token '{'`(node 20 · 18 도 같은 글자).
 - ★ **`await using x` 를 async 밖에 쓰면** 세 판 모두 `await is only valid in async functions and the top level bodies of modules` — `using` 을 몰라도 **`await` 쪽에서 먼저** 걸린다.
 
 ### (3) ★★★ 해제 순서 — 로그를 심은 열 갈래
