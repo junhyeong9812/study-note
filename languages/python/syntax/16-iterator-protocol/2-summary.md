@@ -424,7 +424,7 @@ print("  iter([]).__length_hint__()            =", iter([]).__length_hint__())
 - ★★ **`bool` 이 넷 다 `True` 다.** 빈 이터레이터도 **참**이다 — 리스트와 정반대다(`bool([])` 은 `False`).
   **`if it:` 로 「값이 있나」를 검사하면 언제나 참이다.**
 - ★★ **아래 세 줄이 한 글자도 다르지 않다.** 소진된 제너레이터 · 처음부터 빈 것 · 소진된 리스트 이터레이터 —
-  **어떤 검사로도 안 달라진다.**
+  **어떤 검사로도 안 갈린다.**
 - ★ **그리고 검사하는 행위 자체가 값을 먹는다.** 첫 줄의 `next(x,'없음')` 이 `1` 을 반환하며 **그 값을 꺼내 버렸다.**
   「남았나」를 물어보면 **남은 것이 줄어든다.**
 - **`__length_hint__` 도 못 가른다** — 소진된 것과 빈 것이 둘 다 `0` 이다. 그리고 문서상 **힌트일 뿐** 보장이 아니다.
@@ -769,7 +769,7 @@ iter([1,2])[0]   -> TypeError: 'list_iterator' object is not subscriptable
 
 ★ **이 주제의 실행 출력은 전부 결정적이다** — 같은 버전에서 다시 돌리면 한 글자도 안 변한다(수치·주소를 안 찍는다).\
 ★ **단 한 블록만 stdout 과 stderr 가 섞인다**(PEP 479 — `[1, 2]` 다음에 트레이스백).
-파이프로 받아 **세 버전을 md5 로 대조해 순서가 같음을 확인**했다 — CPython 이 트레이스백을 찍기 전에 stdout 을 flush 하기 때문이다.
+파이프로 받아 **세 판을 md5 로 대조해 순서가 같음을 확인**했다 — CPython 이 트레이스백을 찍기 전에 stdout 을 flush 하기 때문이다.
 
 **선행** — [15-generator-expressions-lazy-eval](../15-generator-expressions-lazy-eval/2-summary.md)(지연의 값어치) ·
 [09-sequence-ops-and-slicing](../09-sequence-ops-and-slicing/2-summary.md)(시퀀스가 무엇인가).\

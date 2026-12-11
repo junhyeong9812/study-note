@@ -247,7 +247,7 @@ round(float) vs round(Decimal(literal)) differ : 2 / 11
     문서 — *"if two multiples are equally close, rounding is done toward the even choice"*.
   - **`below` 셋**(`2.675`·`1.005`·`0.285`) — **동점이 아니다.** 저장값이 가운데보다 아래라 **가까운 쪽(아래)** 으로 갔을 뿐이다. 짝수 규칙은 **쓰이지도 않았다.**
     문서 — *"This is not a bug: it's a result of the fact that most decimal fractions can't be represented exactly as a float."*
-* ★★★ **`round(float)` 과 `round(Decimal(lit))` 이 달라진 항목 `2 / 11` — 그중 `same` 은 0.** 같은 짝수 규칙을 **10진 자에서** 돌리면 달라지는 항목은 **전부 표현 오차 칸**이다.
+* ★★★ **`round(float)` 과 `round(Decimal(lit))` 이 달라진 칸 `2 / 11` — 그중 `same` 은 0.** 같은 짝수 규칙을 **10진 자에서** 돌리면 달라지는 칸은 **전부 표현 오차 칸**이다.
   - `2.675` — `float` 은 `2.67`, `Decimal` 은 `2.68`(정확히 가운데 → 짝수 8).
   - ★★ **`2.665` 가 반대 방향이다** — 저장값이 **위**(`above`)라 `float` 은 `2.67`, `Decimal` 은 짝수 규칙으로 **`2.66`**. **표현 오차가 늘 내림 쪽인 것은 아니다.**
 * ★ **`0.375` 는 동점인데 학교식과 같다** — 짝수(`8`)가 마침 위쪽이라서다. `1.675` 는 `above` 인데 학교식과 같다 — 위로 비꼈으니 위로 간다.
@@ -331,7 +331,7 @@ differ : 4 / 11
 
 그림 해설.
 
-* ★★★ **달라진 항목 `4 / 11` — `0.5`·`2.5`·`-2.5`·`0.125`.** 동작 2 의 **`same` 이면서 학교식과 달라진 넷과 한 칸도 다르지 않다.**
+* ★★★ **달라진 칸 `4 / 11` — `0.5`·`2.5`·`-2.5`·`0.125`.** 동작 2 의 **`same` 이면서 학교식과 달라진 넷과 한 칸도 다르지 않다.**
   파이썬만 보고 세운 판정(「이 넷은 동점 규칙 탓」)을 **다른 규칙을 가진 언어가 독립적으로** 확인해 준 것이다.
 * ★★★ **`2.675`·`1.005`·`0.285` 는 JS 도 `2.67`·`1.00`·`0.28`** — `toFixed(20)` 칸이 **파이썬 `Decimal(x)` 와 같은 저장값**(`2.67499999999999982236`)을 보인다. **표현 오차는 언어를 안 가린다.**
 * ★ **`0.375` 는 두 규칙이 같은 답**(`0.38` — 짝수이면서 0 에서 먼 쪽)이라 동점인데도 달라지지 않았다. 「달라지지 않았다 = 동점 아님」은 **한 방향으로만** 읽는다.
@@ -530,7 +530,7 @@ traps off: 1/0 -> Infinity ; 0/0 -> NaN
 
 ### 6. ★★★ `Decimal` 과 `float` 섞기 — 연산은 막고 비교는 연다
 
-**언제 쓰나** — 기존 `float` 코드에 `Decimal` 을 들여올 때. **어디서 터지고 어디서 조용히 지나가나**가 달라진다.
+**언제 쓰나** — 기존 `float` 코드에 `Decimal` 을 들여올 때. **어디서 터지고 어디서 조용히 지나가나**가 갈린다.
 
 ```text
    섞었을 때 — 기본 컨텍스트(FloatOperation 트랩 꺼짐)
@@ -626,7 +626,7 @@ Decimal(0.1) in {0.1}            : True
   문서 — *"Both conversion and comparisons are exact."* · `Fraction(1, 10) == 0.1` 도 `False` 다 — 같은 원리다.
   ★ 그리고 **비교만으로 `FloatOperation` 플래그가 켜졌다**(`True`) — 트랩이 꺼져 있어 **예외 없이 기록만** 됐다.
 * ★★ **`[3]` 트랩을 켜면 `==` 는 조용하고 `<` 는 `FloatOperation`** — 문서 — *"only equality comparisons and explicit conversions are silent"*. **`Decimal(0.1)` 생성자도 막히고 `from_float` 은 통과한다** — 「명시적 변환」은 `from_float` 쪽이다.
-* ★★ **`[4]` 해시가 수 값을 따른다** — `hash(Decimal('0.5')) == hash(0.5)` 가 `True`. 그래서 **`Decimal('0.1') in {0.1}` 은 `False`**(다른 수), `Decimal(0.1) in {0.1}` 은 `True`. `set`·`dict` 키에 두 타입을 섞으면 **비교 규칙 그대로** 달라진다([12편](../12-dict-and-key-requirements/2-summary.md)의 키 요건).
+* ★★ **`[4]` 해시가 수 값을 따른다** — `hash(Decimal('0.5')) == hash(0.5)` 가 `True`. 그래서 **`Decimal('0.1') in {0.1}` 은 `False`**(다른 수), `Decimal(0.1) in {0.1}` 은 `True`. `set`·`dict` 키에 두 타입을 섞으면 **비교 규칙 그대로** 갈린다([12편](../12-dict-and-key-requirements/2-summary.md)의 키 요건).
 
 같은 섞기를 **예외째 끝까지** 던지면 이렇다 — 트레이스백은 `decimal` 이 C 모듈이라 **표준 라이브러리 경로가 안 박힌다.**
 
@@ -809,7 +809,7 @@ sum(xs) == 1.0 : False
 * ★★★ **3.11 의 `sum(ys)` 는 `0.1`, 거꾸로 더하면 `0.0`** — `1e100` 이 `0.1` 을 **삼켰다가 뱉은** 순서에 따라 달라진다. **3.12 는 둘 다 `0.2`** — What's New 3.12 의 *"improve accuracy and commutativity"* 가 이 칸이다.
 * ★★ **`+=` 루프는 두 판 모두 `0.9999999999999999`** — 바뀐 것은 **`sum` 이라는 함수**지 `float` 덧셈이 아니다.
 * ★ 문서의 `sum` 절은 *"on most builds"* 라고 적는다 — **빌드에 달린 구현**이다(라이브러리 보장이 아니다).
-* ★ 소스는 두 버전에서 **한 글자도 같다**(`e50_sum.py` 와 `e50_sum_py311.py` — 캡처가 판을 파일명으로 고른다).
+* ★ 소스는 두 판에서 **한 글자도 같다**(`e50_sum.py` 와 `e50_sum_py311.py` — 캡처가 판을 파일명으로 고른다).
 
 > **Neumaier 합(Neumaier summation)** — 더하면서 **잃은 끝자리를 따로 모아** 마지막에 돌려주는 보정 합. 3.12 `sum()` 이 `float` 에 쓴다.\
 > 예: `sum([0.1] * 10)` 이 3.12 에서 `1.0`.
@@ -875,7 +875,7 @@ sum(xs) == 1.0 : False
 |---|---|---|
 | **라이브러리 보장** | `round`·`decimal`·`fractions`·`sum` 문서가 정한 것 | 문서 문장을 열어서 인용 |
 | **CPython 구현** | `float` = C `double`(IEEE 754 binary64) · C `_decimal`(libmpdec) · `repr` 최단 표기 방식 · `sum` 의 보정 합 | 실행 + `sys`·`decimal` 상수 |
-| **이 버전(3.12.3 · 3.11.15)·이 머신의 관찰** | 이 판·이 빌드에서 그랬을 뿐 | 출력 |
+| **이 판(3.12.3 · 3.11.15)·이 머신의 관찰** | 이 판·이 빌드에서 그랬을 뿐 | 출력 |
 | ★ **못 잰 것** | IEEE 754 가 아닌 `float` · 32비트 `MAX_PREC` | 플랫폼이 없다 |
 | ★ **해당 없음** | 시간·속도 | 재지 않았다 |
 
@@ -1029,7 +1029,7 @@ same answer for 1/7        : True
 ## 더 들어가면
 
 * ★ **`Decimal` 은 General Decimal Arithmetic 명세를 따른다** — 문서 첫머리가 그 명세와 IEEE 854 를 가리킨다. `_pydecimal` 과 C 판이 같은 답을 낸 것(`1/7`)이 그 한 조각이다.
-* ★ **스레드와 코루틴의 컨텍스트** — `HAVE_CONTEXTVAR` 가 `True`(구현 절 블록)이고, 문서는 그 값이 `False` 인 빌드에서만 *"the C version uses a thread-local rather than a coroutine-local context"* 라고 적는다 — 이 빌드의 `Decimal` 컨텍스트는 **코루틴 단위**라는 뜻이다. 코루틴 사이에서 실제로 어떻게 달라지는지는 이 문서가 재지 않았다([51](../51-asyncio-coroutine-basics/2-summary.md)·[52](../52-asyncio-concurrency-structure/2-summary.md)가 코루틴의 무대다).
+* ★ **스레드와 코루틴의 컨텍스트** — `HAVE_CONTEXTVAR` 가 `True`(구현 절 블록)이고, 문서는 그 값이 `False` 인 빌드에서만 *"the C version uses a thread-local rather than a coroutine-local context"* 라고 적는다 — 이 빌드의 `Decimal` 컨텍스트는 **코루틴 단위**라는 뜻이다. 코루틴 사이에서 실제로 어떻게 갈리는지는 이 문서가 재지 않았다([51](../51-asyncio-coroutine-basics/2-summary.md)·[52](../52-asyncio-concurrency-structure/2-summary.md)가 코루틴의 무대다).
 * ★ **배정 알고리즘** — 3등분의 나머지 1센트를 **누구에게** 주나(첫째 · 큰 몫 · 무작위)는 회계 규정의 몫이다. 동작 7 은 「첫째부터」 하나만 보였다.
 * ★ **`numpy`·DB 의 `NUMERIC`** — 이 문서의 창 밖이다. DB 의 `NUMERIC(p, s)` 는 `Decimal` 로 오고 가는 것이 드라이버의 관용이다.
 * ★ **32비트 빌드에서 다시 돌릴 것** — `MAX_PREC` 이 `425000000` 이 될 것이라는 말은 **문서 표의 말**이다(이 머신은 64비트 — 못 잰 것).
@@ -1055,7 +1055,7 @@ same answer for 1/7        : True
 
 | 실행마다 달라진다 | 달라지지 않는다(근거로 써도 되는 항목) |
 |---|---|
-| 버전이 오르면 **예외 문구**(`unsupported operand type(s) for …`) · `libmpdec` 판 번호 · `node --version` | ★★ 격자 마지막 줄 **「… N / M」** · `Decimal(x)` 로 찍은 **저장값 전 자릿수** · `float.hex()` |
+| 판이 오르면 **예외 문구**(`unsupported operand type(s) for …`) · `libmpdec` 판 번호 · `node --version` | ★★ 격자 마지막 줄 **「… N / M」** · `Decimal(x)` 로 찍은 **저장값 전 자릿수** · `float.hex()` |
 | ★ 판 경계 — **`sum()` 의 결과**(3.11 과 3.12 가 이미 다르다 — 동작 8) | 예외 **타입** · `(exit N)` · `round` 결과 |
 | — (주소·시간·`set` 순서를 한 곳도 안 찍었다. `hash` 는 **같은가만** 찍었다 — 수의 해시는 `PYTHONHASHSEED` 를 안 탄다) | 컨텍스트 기본값(`prec 28`·`ROUND_HALF_EVEN`) |
 

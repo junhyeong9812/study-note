@@ -116,7 +116,7 @@ print("[9] hash(incoming) == hash(stored) :", hash(incoming) == hash(stored))
 **왜 그런가**
 
 * ★★★ **`in`·`dict.get`·`set` 은 같음을 쓴다** — 같음이 `False` 이니 **조용히 못 찾는다.** 에러가 안 나서 가장 늦게 드러난다.
-* ★★ **`>`·`sorted`·`max` 는 순서를 쓴다** — 그래서 같은 두 값이 여기서는 터진다. **어느 연산을 지나느냐로 침묵과 에러가 달라진다.**
+* ★★ **`>`·`sorted`·`max` 는 순서를 쓴다** — 그래서 같은 두 값이 여기서는 터진다. **어느 연산을 지나느냐로 침묵과 에러가 갈린다.**
 * ★ `[8]` — `replace(tzinfo=None)` 으로 뒷면을 지우면 같다. 보통은 거꾸로 naive 쪽을 `replace(tzinfo=timezone.utc)` 로 **aware 로 올린다**(그 naive 가 정말 UTC 였을 때만).
 * ★ `[9]` — 이 버전에서는 해시도 다르다. 그러나 `set` 이 2 인 **근거는 같음**이다 — 문서가 요구하는 것은 「같으면 해시가 같다」뿐이다.
 
@@ -412,8 +412,8 @@ rows that differ between 3.11 and 3.12 : 4 / 18
 **왜 그런가**
 
 * ★★ **`fromisoformat` 은 3.11 에서 넓어졌다** — 그래서 3.11 과 3.12 는 같다. 3.10 이전에 `Z` 가 거절되던 것은 **이 머신에서 못 잰다**(가장 낮은 판이 3.11) — 문서의 *versionchanged 3.11* 만이 근거다.
-* ★★★ **`utcnow()`·`utcfromtimestamp()` 는 3.12 부터 `DeprecationWarning`** — 경고를 `warnings.catch_warnings(record=True)` 로 잡아 stdout 에 찍었다. 두 버전 다 **naive(`tzinfo None`)** 를 준다 — 그것이 폐기 이유다(메시지가 `datetime.now(datetime.UTC)` 로 가라고 한다).
-* ★ `now(timezone.utc)` 는 두 버전 다 경고 없이 aware(`UTC`)다. `datetime.UTC` 는 3.11 부터 있다.
+* ★★★ **`utcnow()`·`utcfromtimestamp()` 는 3.12 부터 `DeprecationWarning`** — 경고를 `warnings.catch_warnings(record=True)` 로 잡아 stdout 에 찍었다. 두 판 다 **naive(`tzinfo None`)** 를 준다 — 그것이 폐기 이유다(메시지가 `datetime.now(datetime.UTC)` 로 가라고 한다).
+* ★ `now(timezone.utc)` 는 두 판 다 경고 없이 aware(`UTC`)다. `datetime.UTC` 는 3.11 부터 있다.
 
 ### 7. 음수는 「-1일 + 23시간」으로 든다 · 달은 길이가 달마다 달라 칸이 없다 · `2.5` 마이크로초는 `2`(짝수 반올림)
 

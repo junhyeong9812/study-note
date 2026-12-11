@@ -230,7 +230,7 @@ outer()
 
 - `except Exception:` 을 `except ZeroDivisionError:` **위에** 뒀다. **정의 때 무엇이 나는가** — 에러? 경고? 아무것도?
 - ★ 경고를 전부 에러로 올려 두고 돌리면 달라지는가?
-- 자바 갈래 목록([`java/syntax/README.md`](../../../java/syntax/README.md))의 **25번**과 **여기가 달라지는 이유**를 한 줄로 댈 수 있는가?
+- 자바 갈래 목록([`java/syntax/README.md`](../../../java/syntax/README.md))의 **25번**과 **여기가 갈리는 이유**를 한 줄로 댈 수 있는가?
 
 ### 10. `as e` 로 받은 이름의 수명 (경계)
 

@@ -462,7 +462,7 @@ UnboundLocalError : cannot access local variable 'x' where it is not associated 
 그림 해설.
 
 - `read` 는 `LOAD_GLOBAL x`, `write` 는 `LOAD_FAST_CHECK x`. **소스의 그 줄은 글자까지 같다.**
-- 달라진 것은 그 줄이 아니라 **블록 전체에 대입이 있느냐**다. 컴파일 시점에 정해진다.
+- 갈린 것은 그 줄이 아니라 **블록 전체에 대입이 있느냐**다. 컴파일 시점에 정해진다.
 - `FAST` 는 지역 슬롯을 뜻하고, `CHECK` 는 「비어 있으면 에러를 내라」는 뜻이다. 그 에러가 `UnboundLocalError` 다.
 - 고치는 법은 둘 — 전역을 정말 바꿀 생각이면 `global x` 를 선언하고, 아니면 **이름을 다르게 짓는다.**
 - 명령 이름은 3.12 의 것이다. 3.11 이전에는 같은 자리가 `LOAD_FAST` 였고 에러만 같았다.\

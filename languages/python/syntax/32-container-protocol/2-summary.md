@@ -86,7 +86,7 @@ platform = linux
 > ① **정의된 특수 메서드 목록**(`'__iter__' in C.__dict__`) ② **호출 로그**(무엇이 대신 불렸나)
 > ③ **예외 종류와 문구** ④ ★ **`isinstance(o, 컬렉션 ABC)`**.
 > ★★ 앞의 셋이 전부 「된다」고 말하는데 ④만 「아니다」라고 답하는 자리가 있다.
-> **「돈다」와 「그 타입이다」가 달라지는 것**이 이 주제의 조용한 자리다.
+> **「돈다」와 「그 타입이다」가 갈리는 것**이 이 주제의 조용한 자리다.
 
 | 창 | 무엇을 말해 주나 | 못 보는 것 |
 |---|---|---|
@@ -352,7 +352,7 @@ contains                 | TypeError: 'C' object is not iterable
   `for` 는 `__getitem__(2)` 까지 가서 **`IndexError` 로 끝을 안다.** 한 번 차이가 로그에 그대로 있다.
   ★ 끝을 알리는 그 `IndexError` 가 `StopIteration` 으로 번역되는 것은 [16번](../16-iterator-protocol/2-summary.md) §4 가 정본이다.
 - ★ **막힐 때도 두 문구가 다르다.** `in` 은 `argument of type 'C' is not iterable`,
-  `for` 는 `'C' object is not iterable` 이다. **어느 문법에서 막혔는지가 문구로 나뉜다.**
+  `for` 는 `'C' object is not iterable` 이다. **어느 문법에서 막혔는지가 문구로 갈린다.**
 
 ★★★ 그래서 실무 판정은 이 한 줄이다 — **`in` 이 된다고 이터러블인 것이 아니고, 이터러블이면 `in` 은 반드시 된다.**
 
@@ -1171,7 +1171,7 @@ print("   그런데 for 는 돈다          :", [v for v in Old()])
   내 클래스에 `__class_getitem__` 을 두면 `MyBox[int]` 가 된다(PEP 560, [목록의 **41번 주제**](../41-typing-and-generic-syntax/)).
 - **`UserList`·`UserDict`** 는 내장을 상속할 때 생기는 문제(내부 메서드가 서로를 안 부르는 것)를 피하려고 만든 래퍼다([목록의 **43번 주제**](../43-collections/)).
 - **`typing.Protocol`** 은 `collections.abc` 와 달리 **상속 없이** 구조로만 맞추는 길이다.
-  런타임 강제 여부가 달라지는 지점은 [목록의 **35번 주제**](../35-abc-and-protocol/)가 정본이다.
+  런타임 강제 여부가 갈리는 지점은 [목록의 **35번 주제**](../35-abc-and-protocol/)가 정본이다.
 - ★ **비동기 판**은 `__aiter__`/`__anext__` 이고 `async for` 가 그것을 쓴다(PEP 492, [목록의 **51번 주제**](../51-asyncio-coroutine-basics/)).
   ★ **비동기에는 `__getitem__` 대체 경로가 없다** — 낡은 프로토콜은 동기 쪽에만 남아 있는 유산이다.
 

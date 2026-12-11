@@ -744,7 +744,7 @@ for v in (1, 1.0, Level.LOW):
 * ★★ **④** — `int(n)` 은 **대상 전체**를 `n` 에 묶는다. `5.0` 은 `float(n)` 으로 갔다. ★ **`True` 가 `int(n)` 으로 갔다** — `bool` 은 `int` 의 하위다.
 * ★★★ **⑤** — `1.0` 이 **`case 1`** 에 맞았다(`1.0 == 1`). 그런데 **`1` 은 `case True` 에 안 맞았다** —
   `True` 리터럴은 **`is`** 로 비교하기 때문이다. 레퍼런스 — *"For the singletons `None`, `True` and `False`, the `is` operator is used."*
-* ★★ **⑥ — 순서를 바꾸면 `True` 도 `case 1` 에 걸린다**(`True == 1`). **`case True` 를 위에 둬야** 둘이 달라진다.
+* ★★ **⑥ — 순서를 바꾸면 `True` 도 `case 1` 에 걸린다**(`True == 1`). **`case True` 를 위에 둬야** 둘이 갈린다.
 * ★ **⑦** — 값 패턴에 **`IntEnum` 멤버**를 쓰면 **정수 `1` 도 실수 `1.0` 도 맞는다.** 값 패턴이 `==` 이고
   [37번](../37-enum/2-summary.md)의 격자가 보인 대로 `IntEnum` 은 **`int` 로서 답하기** 때문이다. 평범한 `Enum` 멤버라면 안 맞는다.
 
@@ -962,8 +962,8 @@ match subject:                          # match·case 는 소프트 키워드 (3
 
 | 관찰 | 어디가 흔들리나 |
 |---|---|
-| `name capture 'red' makes remaining patterns unreachable` 등 **문구** | 버전이 오르면 바뀔 수 있다 |
-| ★ 컴파일 단계 `SyntaxError` 에 **캐럿이 없는 것** | **다음 판에서 다시 찍을 자리**(버전이 오르면 바뀔 수 있다) |
+| `name capture 'red' makes remaining patterns unreachable` 등 **문구** | 판이 오르면 바뀔 수 있다 |
+| ★ 컴파일 단계 `SyntaxError` 에 **캐럿이 없는 것** | **다음 판에서 다시 찍을 자리**(판이 오르면 바뀔 수 있다) |
 
 ### 그래서 이렇게 적으면 틀린다
 

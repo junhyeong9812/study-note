@@ -241,7 +241,7 @@ x | {'c': 3}                   | 'dict'                 | 'OrderedDict'
 * ★★★ **`OrderedDict` 끼리의 `==` 는 순서를 본다**(`False`) — 한쪽이 `dict` 면 안 본다(`True`).
 * ★★ `dict` 에는 **`move_to_end` 가 없고**(`AttributeError`), **`popitem` 이 인자를 안 받는다**(`TypeError`).
 * ★ `|` 는 **왼쪽 타입을 따른다** — `dict | {...}` 는 `dict`, `OrderedDict | {...}` 는 `OrderedDict`.
-* ★ **안 달라진 넷** — `list(x)`·`reversed`·인자 없는 `popitem()`·(`dict` 와의) `==`. 3.7·3.8 에서 `dict` 가 따라잡은 자리다.
+* ★ **안 갈린 넷** — `list(x)`·`reversed`·인자 없는 `popitem()`·(`dict` 와의) `==`. 3.7·3.8 에서 `dict` 가 따라잡은 자리다.
 
 ### 5. 쓰기는 `user` 에만 · 첫 `del` 은 `defaults` 를 드러내고 둘째 `del` 은 `KeyError` · 나중에 넣은 것도 보인다
 

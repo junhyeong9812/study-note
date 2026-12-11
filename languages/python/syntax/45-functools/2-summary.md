@@ -1083,10 +1083,10 @@ sorted(xs, key=cmp_to_key(cmp))
 | `reduce` 가 **초깃값 `None` 과 「안 줌」을 구분** | 실행(동작 6) |
 | 예외 **문구** 전부 — `unhashable type: …` · `reduce() of empty iterable …` · `Invalid annotation for 'x'. …` · `Cannot assign the same cached_property …` | 실행 |
 
-### 이 버전(3.12.3)의 관찰
+### 이 판(3.12.3)의 관찰
 
-- **몸통 실행 수 `21891` 대 `21`** · `CacheInfo(hits=18, misses=21, …)` — 알고리즘이 정하는 수라 판을 안 탈 것으로 보이지만 **이 버전에서 센 것**이다.
-- **`typed` 격자 `6 / 8 · 2 / 8`** — 문서는 「그럴 수 있다」까지만 말한다. 버전이 오르면 **다시 돌릴 격자**다.
+- **몸통 실행 수 `21891` 대 `21`** · `CacheInfo(hits=18, misses=21, …)` — 알고리즘이 정하는 수라 판을 안 탈 것으로 보이지만 **이 판에서 센 것**이다.
+- **`typed` 격자 `6 / 8 · 2 / 8`** — 문서는 「그럴 수 있다」까지만 말한다. 판이 오르면 **다시 돌릴 격자**다.
 - **약한 참조의 `True`/`False`** — `gc.collect()` 를 부른 뒤의 값이다. CPython 은 참조 계수로 대부분 즉시 회수하지만 **이 문서는 매번 `gc.collect()` 를 불러** 판정을 굳혔다.
 - 3.11 의 `RuntimeError` · `lock` 속성 — **3.11.15 에서 본 것**이다.
 

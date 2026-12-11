@@ -403,7 +403,7 @@ cp949       3바이트 b'\xb0\xa1A'
 
 그림 해설.
 
-- **같은 두 글자가 3\~8 바이트로 나뉜다.** 「한글은 3바이트」는 utf-8 에서만 맞다.
+- **같은 두 글자가 3\~8 바이트로 달라진다.** 「한글은 3바이트」는 utf-8 에서만 맞다.
 - `utf-16` 이 `utf-16-le` 보다 2바이트 긴 것은 앞에 **BOM**(`b'\xff\xfe'`)이 붙기 때문이다.
 - `euc-kr` 은 한글을 2바이트로 담지만 **담을 수 있는 글자가 훨씬 적다.**
 
@@ -630,7 +630,7 @@ bytearray(b'ab') == b'ab' -> True
 b'ab' in bytearray(b'xaby') -> True
 ```
 
-`bytes` 와 `bytearray` 는 **같은 열이면 같다고 본다.** 달라지는 것은 `str` 과의 사이뿐이다.
+`bytes` 와 `bytearray` 는 **같은 열이면 같다고 본다.** 갈리는 것은 `str` 과의 사이뿐이다.
 
 **비용** — 타입이 갈려 있어서 「인코딩 모르는 문자열」이 돌아다닐 수 없다(파이썬 2 의 가장 큰 사고 원인을 없앤 설계다).\
 대신 **경계마다 `encode`/`decode` 를 명시해야 한다.** 그리고 `==` 하나가 그 방어벽에 난 구멍이다.
@@ -819,7 +819,7 @@ print(len("가".encode("utf-8")), len("가".encode("euc-kr")), len("가".encode(
 
 ## 구현 세부사항 대 언어 보장
 
-세 층으로 가른다. ★ **이 주제는 「언어 보장」과 「관찰」이 뚜렷이 달라진다** — 의미는 명세가 정하고, 크기와 객체 동일성은 구현이 정한다.
+세 층으로 가른다. ★ **이 주제는 「언어 보장」과 「관찰」이 뚜렷이 갈린다** — 의미는 명세가 정하고, 크기와 객체 동일성은 구현이 정한다.
 
 | 층 | 무엇인가 | 어떻게 확인했나 |
 |---|---|---|
@@ -918,7 +918,7 @@ print(len("가".encode("utf-8")), len("가".encode("euc-kr")), len("가".encode(
 - 목록: [python/syntax 주제 목록](../README.md) — 이 주제는 **06번**
 - 선행: [01-object-and-name-binding](../01-object-and-name-binding/2-summary.md) — 이름 바인딩·불변 객체 모델의 정본. `bytearray` 의 `id` 가 그대로인 것이 그 규칙이다.
 - 선행: [02-is-vs-eq-interning](../02-is-vs-eq-interning/2-summary.md) — 문자열이 **언제 같은 객체가 되나**의 정본(두 기계). 여기 4번 절의 「한 글자 싱글턴」은 거기에 없는 **세 번째 기계**다.
-- 이어지는 곳: [07-string-methods](../07-string-methods/2-summary.md) — 이 코드 포인트 열 위에서 도는 메서드들. `isdecimal`/`isdigit`/`isnumeric` 이 달라지는 이유가 여기 있다.
+- 이어지는 곳: [07-string-methods](../07-string-methods/2-summary.md) — 이 코드 포인트 열 위에서 도는 메서드들. `isdecimal`/`isdigit`/`isnumeric` 이 갈리는 이유가 여기 있다.
 - 이어지는 곳: [08-fstrings-and-format-spec](../08-fstrings-and-format-spec/2-summary.md) — 그 문자열을 만들어 내는 문법.
 - 이어지는 곳: [09-sequence-ops-and-slicing](../09-sequence-ops-and-slicing/2-summary.md) — `str`·`bytes`·`bytearray` 가 **시퀀스로서** 공유하는 연산.
 - 이어지는 곳: [03-mutability-and-copying](../03-mutability-and-copying/2-summary.md) — `bytearray` 가 해시 안 되는 이유의 정본.

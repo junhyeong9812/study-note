@@ -84,7 +84,7 @@ platform = linux
 
 > *"Note that functions created with lambda expressions cannot contain statements or annotations."*
 
-**statements or annotations** — 두 가지를 말한다. 다섯 버전을 **따로따로** 던졌다.
+**statements or annotations** — 두 가지를 말한다. 다섯 판을 **따로따로** 던졌다.
 
 ```python
 # e23_stmt_assign.py
@@ -461,8 +461,8 @@ co_flags          : 3 | 3
    한 줄짜리라 안 갈린다              두 줄이라 갈린다
 ```
 
-- ★ **명령·오프셋은 다섯 개 전부 같고, 왼쪽의 줄 번호 칸만 달라진다.** `def`는 헤더 줄과 `return` 줄이
-  **소스에서 다른 줄**이라 `RESUME` 과 몸통이 갈리고, `lambda`는 **전부 한 줄**이라 안 달라진다.
+- ★ **명령·오프셋은 다섯 개 전부 같고, 왼쪽의 줄 번호 칸만 갈린다.** `def`는 헤더 줄과 `return` 줄이
+  **소스에서 다른 줄**이라 `RESUME` 과 몸통이 갈리고, `lambda`는 **전부 한 줄**이라 안 갈린다.
 - ★★ **이것은 CPython 구현이지 언어 보장이 아니다.** 언어 쪽 보장은 문서의
   「`def <lambda>(parameters): return expression` 로 정의한 함수 객체처럼 **동작한다**」이지
   「**같은 바이트코드를 낸다**」가 아니다. 다른 파이썬 구현은 바이트코드 자체가 없을 수도 있다.
@@ -1093,7 +1093,7 @@ lambda x: int: x            # invalid syntax               ★ 애너테이션 �
   ○ **셀 하나를 공유한다** — [22번](../22-closures-and-late-binding/2-summary.md).
 
 **판정 기준 한 줄**: **「이것을 괄호로 싸서 변수에 대입할 수 있나」를 물으면 식인지 문장인지가 갈리고,
-「이 함수를 이름으로 다시 부를 일이 있나」를 물으면 `lambda`인지 `def`인지가 달라진다.**
+「이 함수를 이름으로 다시 부를 일이 있나」를 물으면 `lambda`인지 `def`인지가 갈린다.**
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -1121,7 +1121,7 @@ lambda x: int: x            # invalid syntax               ★ 애너테이션 �
   **괄호 안이면 여러 줄이 된다.**
 - ★ **경계는 `:=` 에 있다** — 왈러스는 **식**이라 되고 `=` 는 **문장**이라 안 된다.
   「`lambda` 안에서는 아무것도 못 바꾼다」가 아니다.
-- ★ **다섯 버전의 문구가 둘로 나뉜다** — 대입만 `cannot assign to lambda`, 나머지 넷은 `invalid syntax`.
+- ★ **다섯 판의 문구가 둘로 나뉜다** — 대입만 `cannot assign to lambda`, 나머지 넷은 `invalid syntax`.
   **다섯 전부 캐럿이 나온다**(파서가 잡는다) — [21번](../21-scope-legb-global-nonlocal/2-summary.md)의 `nonlocal` 오류는 **캐럿이 없다**.
 - ★★ **`lambda`와 `def`는 같은 함수 객체를 만든다** — CPython 에서 **`co_code` 가 한 바이트도 같고 `co_name` 만 다르다.**
   다른 것은 **이름표**뿐이다. 다만 **이것은 구현 관찰이고**, 언어 보장은 「`def <lambda>(...)` 처럼 **동작한다**」까지다.
@@ -1220,7 +1220,7 @@ lambda x: int: x            # invalid syntax               ★ 애너테이션 �
 
 **실행 검증** — 이 문서에 실린 출력은 전부 `python3` **3.12.3**(Linux, x86_64)에서 실제로 돌려 나온 것이다. 지어낸 출력은 없다.\
 ★ **던지는 형태를 하나로 고정했다** — `python3 - <파일` 로 던져 트레이스백이 `File "<stdin>", line N` 이 된다.\
-★★ **이 주제의 `SyntaxError` 다섯 버전은 전부 캐럿이 나온다** — 파서가 잡기 때문이다.
+★★ **이 주제의 `SyntaxError` 다섯 판은 전부 캐럿이 나온다** — 파서가 잡기 때문이다.
 [21번](../21-scope-legb-global-nonlocal/2-summary.md)의 `nonlocal` 오류들은 **캐럿도 소스 줄도 없다**(심볼 테이블 단계가 잡는다).
 같은 `SyntaxError` 인데 **어느 단계가 잡았는지가 화면에 드러난다.**\
 **버전** — `lambda` 자체는 Python 3 전체 공통이다. 몸통에 쓰는 `:=` 는 **3.8+**(PEP 572),

@@ -123,7 +123,7 @@ print("루프가 끝난 뒤 i =", i)
   셀 이야기는 **함수 안으로 들어가야** 시작된다 — 그것이 다음 절이다.
 
 **비용** — 없다. 이것은 최적화가 아니라 **이름 바인딩 규칙의 필연적 결과**다.\
-회차마다 새 이름을 만드는 언어(자바스크립트의 `let`)와 달라지는 지점이 정확히 여기다.
+회차마다 새 이름을 만드는 언어(자바스크립트의 `let`)와 갈리는 지점이 정확히 여기다.
 
 ### 2. ★ 셀 — 함수 안에서는 상자가 눈에 보인다
 
@@ -630,7 +630,7 @@ tick 과 peek 가 같은 셀: True
 - `tick.__closure__[0] is peek.__closure__[0]` 이 **`True`** — 동작 4의 `read`/`write` 와 같은 구조다.
 - `make_counter(100)` 으로 만든 두 번째 카운터는 **`101`·`102`** 로 자기 길을 가고,
   첫 카운터의 `peek()` 는 **`3`** 그대로다. 셀이 갈렸기 때문이다(`is` 가 `False`).
-- ★ **동작 6의 팩토리와 똑같은 그림이다.** 「바깥 함수를 다시 부르면 셀이 달라진다」 하나로 둘이 설명된다.
+- ★ **동작 6의 팩토리와 똑같은 그림이다.** 「바깥 함수를 다시 부르면 셀이 갈린다」 하나로 둘이 설명된다.
 
 **비용** — 클래스보다 가볍고, 상태가 **완전히 숨는다.**\
 대신 상태를 꺼내 볼 공식 통로가 없다 — 그래서 `peek` 같은 읽기 함수를 같이 돌려주는 형태가 관용구가 된다.
@@ -732,7 +732,7 @@ NameError: cannot access free variable 'v' where it is not associated with a val
 
 - 두 트레이스백 모두 **`File "<stdin>", line N` 이 두 줄**이다(부른 자리 + 터진 자리). 이 칸은 달라지지 않는다.
 - ★ **`del v` 가 셀을 없애지 않는다.** 셀은 남고 **안만 빈다** — 그래서 `__closure__` 를 찍으면 튜플이 나온다.
-- 문구에 **`in enclosing scope`** 가 붙는 것이 ①과 달라지는 자리다. 「지역」이 아니라 「바깥 스코프의 자유 변수」라는 말이다.
+- 문구에 **`in enclosing scope`** 가 붙는 것이 ①과 갈리는 자리다. 「지역」이 아니라 「바깥 스코프의 자유 변수」라는 말이다.
 - 언어 레퍼런스가 두 경우를 나눠 적는다 — *"When a name is not found at all, a NameError exception is raised.
   If the current scope is a function scope, and the name refers to a local variable that has not yet been bound to a value
   at the point where the name is used, an UnboundLocalError exception is raised. UnboundLocalError is a subclass of NameError."*
@@ -900,7 +900,7 @@ co_freevars — uses_free: ('y',)
 | 자유 변수가 `cell` **객체**로 실체화된다 | 실행 — `<cell at 0x…: int object at 0x…>` 라는 **repr 자체가 이 구현의 것**이다 |
 | `__closure__` 가 **셀들의 튜플**이고 `.cell_contents` 로 안을 읽는다 | 실행 — 데이터 모델은 속성의 존재를 적지만 **셀의 겉모습과 repr 은 구현이다** |
 | 빈 셀의 표시가 `<cell at 0x…: empty>` 다 | 실행(`e22_del_cell`) — **「비었다」는 상태는 언어 쪽 사실이고, `empty` 라는 글자는 이 구현의 표시**다 |
-| 예외 **문구** — *"cannot access local variable … where it is not associated with a value"* · *"cannot access free variable … in enclosing scope"* | 실행 — **예외 타입은 명세, 문구는 구현**이다. **다른 판과 대조하지 않았다** — 버전이 오르면 다시 돌릴 칸이다 |
+| 예외 **문구** — *"cannot access local variable … where it is not associated with a value"* · *"cannot access free variable … in enclosing scope"* | 실행 — **예외 타입은 명세, 문구는 구현**이다. **다른 판과 대조하지 않았다** — 판이 오르면 다시 돌릴 칸이다 |
 | `co_freevars`·`co_varnames` 라는 속성 이름과 그 배치 | 실행 — 코드 객체의 표면은 컴파일러가 정한다 |
 | `dis` 의 명령 이름(`LOAD_DEREF`·`MAKE_CELL` 류) | **이 문서는 `dis` 를 싣지 않았다.** 싣는다면 전부 이 층이다 — 정본은 [21번](../21-scope-legb-global-nonlocal/2-summary.md) |
 | `functools.partial` 객체에 `__closure__` 속성이 **아예 없다**는 것 | 실행(`e22_fix_partial`) — 문서는 「함수가 아닌 호출 가능 객체」라고만 하고 **속성 목록을 보장하지 않는다** |
@@ -953,7 +953,7 @@ co_freevars — uses_free: ('y',)
 - [20번](../20-mutable-default-args/2-summary.md)과 정확히 반대다 — 기본값은 **`def` 때 한 번 박히고**, 클로저는 **부를 때마다 읽는다.**\
   20번에서 함정이던 「한 번만 평가된다」가 여기서는 **고침**으로 쓰인다.
 - 고침 셋은 옮기는 자리가 다르다 — 기본 인자는 셀을 **없애고**, 팩토리는 **가르고**, `partial` 은 **함수 밖으로** 낸다.
-- 셀은 스코프당 하나다. 그래서 `tick`/`peek` 가 같은 상태를 보고, 바깥 함수를 다시 부르면 달라진다.
+- 셀은 스코프당 하나다. 그래서 `tick`/`peek` 가 같은 상태를 보고, 바깥 함수를 다시 부르면 갈린다.
 - 이름이 준비 안 된 자리는 둘이다 — 지역이면 `UnboundLocalError`, 자유 변수면 `NameError`.
 
 ## 관련 자료

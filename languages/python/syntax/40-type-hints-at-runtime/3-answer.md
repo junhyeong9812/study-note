@@ -561,7 +561,7 @@ print("    broken('아무거나') ->", broken("아무거나"))
 * ★★ 그래서 3.14 칸은 **What's New 문장**만 옮겼다 — *"annotations are no longer evaluated eagerly … evaluated only when necessary"*.
   「3.14 에서 확인했다」로 적으면 **틀린다.**
 * ★ **의무 판 `None`** — `__future__` 의 각 기능은 **「언제부터 쓸 수 있나」(선택 판)** 와 **「언제 기본이 되나」(의무 판)** 를 들고 있다.
-  `annotations` 의 의무 판이 **`None`** 이라는 것은 **기본이 될 판이 정해져 있지 않다**는 뜻이다 — 이 버전(3.11·3.12)의 `__future__` 모듈이 그렇게 답했다.
+  `annotations` 의 의무 판이 **`None`** 이라는 것은 **기본이 될 판이 정해져 있지 않다**는 뜻이다 — 이 판(3.11·3.12)의 `__future__` 모듈이 그렇게 답했다.
 
 ### 8. 되살리기가 **모듈 전역**에서 이름을 찾는데 지역 클래스는 거기 없다 — `int` 는 내장이라 찾아진다
 
@@ -587,7 +587,7 @@ print("    broken('아무거나') ->", broken("아무거나"))
 * ★★ **가짜 갈림** — 처음 격자는 probe를 **빈 dict 로 `exec`** 했다. dataclass 가 문자열 어노테이션을 읽을 때
   **`sys.modules.get(cls.__module__).__dict__`** 로 모듈을 찾는데, 그 모듈이 `sys.modules` 에 **없어서** `__future__` 쪽 dataclass 두 칸이 **`AttributeError`** 였다.
   probe마다 **진짜 모듈을 만들어 올리자** 사라졌고 **8 / 10 이 7 / 10** 이 됐다.
-* ★★★ **왜 숫자만 봐서는 안 걸렸나** — `AttributeError` 도 **그럴듯한 갈림**이고, **실제로 나뉘는 칸(`Field.type`)이 바로 옆**에 있었다.
+* ★★★ **왜 숫자만 봐서는 안 걸렸나** — `AttributeError` 도 **그럴듯한 갈림**이고, **실제로 달라지는 칸(`Field.type`)이 바로 옆**에 있었다.
   **「`__future__` 가 dataclass 를 깨뜨린다」로 읽힐 뻔했다.** 실제 파일로 던진 2번의 `e40_future.py` 와 대조해서 드러났다 —
   **같은 질문을 도구 없이 한 번 더 물은 것**이 잡았다.
 
@@ -610,7 +610,7 @@ print("    broken('아무거나') ->", broken("아무거나"))
 | 판 + `annotationlib`·3.14 유무 | `python3 - <e40_version.py` · `python3.11 - <e40_version_py311.py` | 2씩(캡처 + 재대조) | 두 판 모두 없음 · **3.14 는 못 잰 것** |
 | 실행은 안 바뀐다 · 평가 시각 | `python3 - <e40_runs.py` | 2 | 세 호출 통과 · **지역 변수 어노테이션 미평가** |
 | 기본 판 대 `__future__` 판 | `python3 - <e40_default.py` · `<e40_future.py` | 2씩 | 객체 ↔ 문자열 · `NameError` ↔ 통과 |
-| 두 모드 격자 | `python3 - <e40_grid.py` · `python3.11 - <e40_grid_py311.py` | 2씩 | **달라진 항목 7 / 10** · 두 판 동일 |
+| 두 모드 격자 | `python3 - <e40_grid.py` · `python3.11 - <e40_grid_py311.py` | 2씩 | **갈린 칸 7 / 10** · 두 판 동일 |
 | 힌트가 바꾸는 자리 | `python3 - <e40_exceptions.py` | 2 | **4 / 6** |
 | 되살리기 | `python3 - <e40_hints.py` | 2 | `None` 처리가 둘이 다르다 · `NameError` |
 
@@ -622,7 +622,7 @@ print("    broken('아무거나') ->", broken("아무거나"))
 | `NamedTuple` 의 `ForwardRef` · dataclass 의 문자열 | 받는 모양은 구현이다 |
 | 예외 **문구** | 종류는 계약, 문구는 아니다 |
 
-★ **달라지지 않는 항목** — 격자 칸 · **「달라진 항목 7 / 10」·「4 / 6」** · `<평가됨>` 줄의 유무와 순서 · `(exit N)`.
+★ **달라지지 않는 항목** — 격자 칸 · **「갈린 칸 7 / 10」·「4 / 6」** · `<평가됨>` 줄의 유무와 순서 · `(exit N)`.
 ★★ **이 주제가 한 번도 안 잰 것** — **3.14**(판 없음) · **타입 검사기**(도구 없음) — 둘 다 못 잰 것 · **속도**(해당 없음).
 
 ## 실행 환경

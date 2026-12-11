@@ -170,7 +170,7 @@ asyncio.run(main())
 * ★★ **`sequential` — `await` 두 줄은 동시가 아니다.** `a end` 가 나온 뒤에야 `b start`. `await` 는 **그 자리에서 한 코루틴을 끝까지 기다린다**([51번](../51-asyncio-coroutine-basics/2-summary.md)이 정본).
 * ★★★ **`two_tasks` — `main: both tasks created` 가 `a start` 보다 먼저다.** `create_task` 는 **돌리지 않고 예약만** 한다. `main` 이 `await ta` 로 양보하는 순간 **a 와 b 가 번갈아** 걷는다.
 * ★★★ **`task_never_awaited` — `await` 를 한 번도 안 한 태스크도 끝까지 돌았다**(`a start | a end`).
-  51번의 「부르기만 하면 한 줄도 안 돈다」는 **코루틴 객체**의 말이고, **태스크는 걸어 두기만 하면 돈다.** 이 차이가 동작 7 의 GC 경고로 이어진다 — 아무도 안 잡고 있어도 도는 물건이라서.
+  51번의 「부르기만 하면 한 줄도 안 돈다」는 **코루틴 객체**의 말이고, **태스크는 걸어 두기만 하면 돈다.** 이 차이가 동작 7 의 GC 경고로 이어진다 — 아무도 안 쥐고 있어도 도는 물건이라서.
 * ★ **`gather_order` — 결과 리스트는 인자 순서**(`['slow', 'fast']`)이고, **끝난 순서**(`fast end | slow end`)가 아니다. 문서 — *"The order of result values corresponds to the order of awaitables in aws."*
 
 **비용** — 태스크는 **예외도 혼자 들고 있다.** 아무도 `await` 하지 않은 태스크가 실패하면 그 예외는 **기다리는 사람 없이** 태스크 안에 남는다. 그래서 「걸어 두고 잊기」는 동작 7 의 참조 문제와 함께 **예외를 잃는** 자리이기도 하다 — 그 예외가 루프의 예외 처리기로만 가는 것은 「더 들어가면」의 블록이 보인다.
@@ -346,7 +346,7 @@ gather vs TaskGroup, cells that differ (A, C, seen x 3 scenarios): 4 / 9
                                                        → 4 / 9
 ```
 
-* ★★★ **마지막 줄 — `gather` 와 `TaskGroup` 이 달라진 항목 `4 / 9`.** 셋이 `one raises` 에 몰려 있고, 하나가 `one child cancelled` 에 있다. **`outer cancelled` 는 한 칸도 달라지지 않았다.**
+* ★★★ **마지막 줄 — `gather` 와 `TaskGroup` 이 갈린 칸 `4 / 9`.** 셋이 `one raises` 에 몰려 있고, 하나가 `one child cancelled` 에 있다. **`outer cancelled` 는 한 칸도 안 갈렸다.**
 * ★★★ **`one raises` — `gather` 는 형제를 안 취소한다.** 기다리던 코드는 `ValueError('b')` 를 **A 가 3걸음일 때** 받았고(A 는 아직 안 끝났다), A·C 는 그 뒤에 **혼자 끝까지 갔다**(`finished`).
   문서 그대로다 — *"Other awaitables in the aws sequence **won't be cancelled** and will continue to run."*
   **`TaskGroup` 은 A·C 를 2걸음에서 멈추고**, 다 멈춘 **뒤에야** `ExceptionGroup[ValueError('b')]` 를 올렸다. 예외 **하나**여도 봉투에 담긴다.
@@ -567,7 +567,7 @@ asyncio.run(main())
   문서 — *"While a Task is running in the event loop, no other Tasks can run in the same thread. When a Task executes an `await` expression, the running Task gets suspended, and the event loop executes the next Task."* `time.sleep` 에는 **`await` 가 없다.**
 * ★★★ **`await asyncio.sleep` · `await asyncio.to_thread(time.sleep)` — 끼어든 판 `5 / 5`.** 세 `tick` 이 전부 `slow start` 와 `slow end` **사이**에 있다.
   **`to_thread` 는 블로킹 호출을 그대로 두고 자리를 옮긴 것**이다 — 조는 것은 다른 스레드이고, 루프의 스레드는 `await` 에서 양보한다.
-* ★★ **`distinct log orders over 5 runs: 1`** — 세 경우 모두 다섯 버전이 **한 가지 순서**였다. 「끼어드나」는 판마다 달라지는 성질이 아니었다.
+* ★★ **`distinct log orders over 5 runs: 1`** — 세 경우 모두 다섯 판이 **한 가지 순서**였다. 「끼어드나」는 판마다 달라지는 성질이 아니었다.
 * ★ **이 probe는 「얼마나 늦었나」를 안 잰다** — 시간을 찍지 않았다. 말할 수 있는 것은 **「그동안 아무도 못 돌았다」** 뿐이고, 그것이 곧 서버에서 **다른 요청이 전부 멈춘** 모양이다.
 * ★ **`to_thread` 가 CPU 계산에도 듣나**는 이 문서의 몫이 아니다 — 문서는 *"Due to the GIL, `asyncio.to_thread()` can typically only be used to make IO-bound functions non-blocking."* 이라 적고, 그 GIL 이 무엇을 막는지는 [53번](../53-gil-and-choosing-concurrency/2-summary.md)이 잰다.
 
@@ -872,11 +872,11 @@ count: 20
 (exit 0)
 ```
 
-* ★★ **참조를 안 잡은 채 「혼자만 아는 퓨처」를 기다리던 태스크는 `20 / 20` 판 사라졌다** — `gc.collect()` 한 번에. 루프의 예외 처리기에 `Task was destroyed but it is pending!` 가 **20번** 왔다. 태스크는 **끝나지 못하고** 없어졌다.
+* ★★ **참조를 안 쥔 채 「혼자만 아는 퓨처」를 기다리던 태스크는 `20 / 20` 판 사라졌다** — `gc.collect()` 한 번에. 루프의 예외 처리기에 `Task was destroyed but it is pending!` 가 **20번** 왔다. 태스크는 **끝나지 못하고** 없어졌다.
   문서 — *"The event loop only keeps weak references to tasks. A task that isn't referenced elsewhere may get garbage collected at any time, even before it's done."*
 * ★★ **참조를 쥐면(`held.append(task)`) `0 / 20`** — 문서의 처방(*"gather them in a collection"*)이 그대로 듣는다.
-* ★★★ **그런데 `asyncio.sleep` 을 기다리는 태스크는 참조를 안 쥐어도 `0 / 20`** — 루프의 **타이머**가 그 태스크의 깨우기 콜백을 잡고 있기 때문이다(★ 이것은 **구현의 사정**이다). 그래서 흔한 예제로는 **재현이 안 되고**, 「내 코드는 괜찮던데」가 된다.
-  ★ **문서는 「언제든」이라 했다 — 이 probe가 보인 것은 「이 두 경우에서 그랬다」 뿐이다.** 기다리는 대상이 무엇이냐에 따라 달라지므로 **규칙은 문서대로 「늘 잡는다」** 다.
+* ★★★ **그런데 `asyncio.sleep` 을 기다리는 태스크는 참조를 안 쥐어도 `0 / 20`** — 루프의 **타이머**가 그 태스크의 깨우기 콜백을 쥐고 있기 때문이다(★ 이것은 **구현의 사정**이다). 그래서 흔한 예제로는 **재현이 안 되고**, 「내 코드는 괜찮던데」가 된다.
+  ★ **문서는 「언제든」이라 했다 — 이 probe가 보인 것은 「이 두 경우에서 그랬다」 뿐이다.** 기다리는 대상이 무엇이냐에 따라 달라지므로 **규칙은 문서대로 「늘 쥔다」** 다.
 * ★ 이 probe는 **`gc.collect()` 를 손으로 불렀다** — 순환 수집기가 **저절로** 도는 시점은 재지 않았다(창 표의 제5의 상태).
 
 ### 8. ★ `asyncio.wait` — 「먼저 끝난 것」을 받고, 나머지는 네가 정한다
@@ -969,7 +969,7 @@ coroutine passed to wait(): TypeError Passing coroutines is forbidden, use tasks
 
 * `create_task` 는 **실행 중인 루프 안에서만** 부른다(`async def` 안).
 * `gather` 는 코루틴을 **저절로 태스크로 감싼다** — `wait` 는 3.11 부터 **안 감싸고 거절한다.**
-* `TaskGroup` 의 태스크는 **블록을 나갈 때 전부 끝나 있다** — 참조를 따로 안 쥐어도 블록이 잡는다.
+* `TaskGroup` 의 태스크는 **블록을 나갈 때 전부 끝나 있다** — 참조를 따로 안 쥐어도 블록이 쥔다.
 * `CancelledError` 는 `BaseException` 직속이다 — `except Exception:` 에 안 걸린다.
 
 ## 어디서 틀리나
@@ -1005,7 +1005,7 @@ coroutine passed to wait(): TypeError Passing coroutines is forbidden, use tasks
 
 ### (8) ★★ `create_task` 의 반환값을 버린다 — 「내 코드는 잘 돌던데」
 
-* `asyncio.sleep` 을 기다리는 태스크는 참조가 없어도 **안 사라졌다**(`0 / 20`) — 그래서 예제에서는 문제가 안 보인다. **혼자만 아는 퓨처를 기다리면 `20 / 20` 사라졌다.** 규칙은 **늘 잡는다**(집합에 넣고 `add_done_callback(set.discard)` — 문서의 예).
+* `asyncio.sleep` 을 기다리는 태스크는 참조가 없어도 **안 사라졌다**(`0 / 20`) — 그래서 예제에서는 문제가 안 보인다. **혼자만 아는 퓨처를 기다리면 `20 / 20` 사라졌다.** 규칙은 **늘 쥔다**(집합에 넣고 `add_done_callback(set.discard)` — 문서의 예).
 
 ### (9) ★★ `wait(timeout=…)` 이 타임아웃에서 작업을 멈춰 줄 것이라 믿는다
 
@@ -1021,7 +1021,7 @@ coroutine passed to wait(): TypeError Passing coroutines is forbidden, use tasks
 |---|---|---|
 | **라이브러리 보장** | `asyncio` 문서가 정한 취소 규칙·예외 모양 | 문서 문장을 열어서 인용 |
 | **CPython 구현** | 한 걸음이 몇 번 돌았나 · 수거 경로 · 문구 | 실행 |
-| **이 버전(3.12.3 · 3.11.15)·이 머신의 관찰** | 이 판·이 부하에서 그랬을 뿐 | 출력 |
+| **이 판(3.12.3 · 3.11.15)·이 머신의 관찰** | 이 판·이 부하에서 그랬을 뿐 | 출력 |
 | ★ **못 잰 것** | 3.10 이하 · 순환 수집기가 저절로 도는 시점 | 판이 없다 · 손으로 `gc.collect()` 를 불렀다 |
 | ★ **해당 없음** | 경과 시간 | 이 주제의 질문 밖이다 |
 
@@ -1036,7 +1036,7 @@ coroutine passed to wait(): TypeError Passing coroutines is forbidden, use tasks
 | `timeout` 은 현재 태스크를 취소하고 **블록 밖에서** `TimeoutError` 로 바꾼다 | `timeout` 과 그 note |
 | `wait_for` 는 타임아웃에 취소하고 `TimeoutError` · `wait` 는 **안 던지고 안 취소한다** | `wait_for`·`wait` |
 | `asyncio.TimeoutError` 는 `TimeoutError` 의 별칭(3.11) · `CancelledError` 는 `BaseException` 하위(3.8) | asyncio Exceptions |
-| 루프는 태스크를 **약한 참조**로만 잡는다 — 참조가 없으면 언제든 수거될 수 있다 | `create_task` 의 Important |
+| 루프는 태스크를 **약한 참조**로만 쥔다 — 참조가 없으면 언제든 수거될 수 있다 | `create_task` 의 Important |
 | `CancelledError` 를 삼키면 `TaskGroup`·`timeout` 이 **오동작할 수 있다** · 억누를 거면 `uncancel()` 까지 | Task Cancellation |
 | 태스크가 돌 때 같은 스레드의 다른 태스크는 못 돈다 · 블로킹 코드는 직접 부르지 마라 | Developing with asyncio |
 
@@ -1046,7 +1046,7 @@ coroutine passed to wait(): TypeError Passing coroutines is forbidden, use tasks
 |---|---|
 | 격자의 **걸음 수** 칸(`3`·`2`·`4`·`0`·`1`) — `gather`·`TaskGroup` 이 콜백을 **몇 차례에 나눠** 돌리나 | 실행 — ★ 문서는 순서를 말하지 않는다. **운명(`finished`/`cancelled`) 칸만 근거로** 썼다 |
 | `sleep(0)` 이 **준비된 태스크들을 등록 순서로 한 바퀴** 돌리는 것 | 실행(동작 1 의 `a start \| b start \| a end \| b end`) |
-| 참조 없는 태스크가 **무엇을 기다리느냐에 따라** 수거되거나 안 되는 것(타이머 핸들이 잡는다) | 실행(동작 7) — 문서는 「언제든」이라고만 한다 |
+| 참조 없는 태스크가 **무엇을 기다리느냐에 따라** 수거되거나 안 되는 것(타이머 핸들이 쥔다) | 실행(동작 7) — 문서는 「언제든」이라고만 한다 |
 | 문구 — `Task was destroyed but it is pending!` · `Passing coroutines is forbidden, use tasks explicitly.` | 실행 |
 | `TaskGroup` 의 `one raises` 칸에서 기다리던 태스크의 `cancelling()` 이 `1` 로 남은 것 | 실행 |
 
@@ -1067,7 +1067,7 @@ coroutine passed to wait(): TypeError Passing coroutines is forbidden, use tasks
 * ✗ 「`timeout` 을 걸면 마감에 반드시 `TimeoutError` 가 난다」\
   ○ 안에서 `CancelledError` 를 삼키면 **안 난다**(동작 6).
 * ✗ 「참조 없는 태스크는 GC 된다 — 내가 해 봤는데 안 되던데?」 / 「안 되니 괜찮다」\
-  ○ 둘 다 한 경우만 본 것이다. **`sleep` 은 `0 / 20`, 혼자만 아는 퓨처는 `20 / 20`** — 규칙은 문서대로 **늘 잡는다.**
+  ○ 둘 다 한 경우만 본 것이다. **`sleep` 은 `0 / 20`, 혼자만 아는 퓨처는 `20 / 20`** — 규칙은 문서대로 **늘 쥔다.**
 * ✗ 「블로킹 호출은 루프를 느리게 한다」\
   ○ 이 문서가 잰 것은 「느리다」가 아니라 **「그동안 아무도 못 돈다」**(`0 / 5`)다. 시간은 재지 않았다.
 
@@ -1082,7 +1082,7 @@ coroutine passed to wait(): TypeError Passing coroutines is forbidden, use tasks
 | 한 블록 전체에 마감 | `asyncio.timeout`(3.11+) | 여러 `await` 를 묶는다 · 밖에서 `TimeoutError` |
 | awaitable 하나에 마감 | `wait_for` | 그 하나를 취소하고 `TimeoutError` |
 | 동기 라이브러리를 꼭 불러야 한다 | `await asyncio.to_thread(fn, …)` | 루프 스레드가 양보한다 — ★ CPU 계산은 [53번](../53-gil-and-choosing-concurrency/2-summary.md) |
-| 「걸어 두고 잊기」 | 집합에 넣고 `add_done_callback(set.discard)` | 루프는 약한 참조만 잡는다 |
+| 「걸어 두고 잊기」 | 집합에 넣고 `add_done_callback(set.discard)` | 루프는 약한 참조만 쥔다 |
 | 취소를 받고 정리 | `try/finally`, 또는 `except CancelledError:` 뒤 `raise` | 삼키면 `timeout`·`TaskGroup` 이 깨진다 |
 
 ## 핵심 문장
@@ -1091,7 +1091,7 @@ coroutine passed to wait(): TypeError Passing coroutines is forbidden, use tasks
 2. **`TaskGroup` 의 예외는 하나여도 `ExceptionGroup`** — `except*` 로 받는다.
 3. **`await` 가 없는 느린 호출은 루프 전체를 세운다** — `time.sleep` 은 끼어든 판 **0 / 5**, `asyncio.sleep`·`to_thread` 는 **5 / 5**.
 4. **타임아웃은 취소다** — 안쪽은 `CancelledError`, 바깥은 `TimeoutError`. 안에서 삼키면 **`TimeoutError` 가 조용히 사라진다.**
-5. **`create_task` 의 반환값은 잡는다** — 혼자만 아는 퓨처를 기다리던 태스크는 `gc.collect()` 에 **20 / 20** 사라졌다(`sleep` 은 0 / 20 — 그래서 예제로는 안 보인다).
+5. **`create_task` 의 반환값은 쥔다** — 혼자만 아는 퓨처를 기다리던 태스크는 `gc.collect()` 에 **20 / 20** 사라졌다(`sleep` 은 0 / 20 — 그래서 예제로는 안 보인다).
 
 ## 관련 자료
 
@@ -1127,7 +1127,7 @@ coroutine passed to wait(): TypeError Passing coroutines is forbidden, use tasks
   예: `time.sleep`.
 * **`asyncio.to_thread`**: 동기 함수를 다른 스레드에서 돌리고 그 결과를 `await` 로 받게 하는 함수(3.9+).\
   예: `await asyncio.to_thread(time.sleep, 1)` 동안 다른 태스크가 돈다.
-* **약한 참조(weak reference)**: 객체를 **살려 두지 않는** 참조. 루프는 태스크를 이것으로만 잡는다.\
+* **약한 참조(weak reference)**: 객체를 **살려 두지 않는** 참조. 루프는 태스크를 이것으로만 쥔다.\
   예: `weakref.ref(task)()` 가 `None` 이면 이미 수거됐다.
 * **`cancelling()`**: 태스크가 받은 취소 요청의 수(3.11+).\
   예: `gather` 의 자식이 취소돼 `CancelledError` 를 받은 쪽은 `0`.
@@ -1231,7 +1231,7 @@ loop exception handler got: ['Task exception was never retrieved ; ValueError']
 **실행 검증** — 이 문서에 실린 출력은 전부 이 머신(Linux)에서 실제로 돌려 나온 것이다. 지어낸 출력은 없다.\
 판은 `python3` **3.12.3** 이 본판이고, 판 경계를 위해 `python3.11` **3.11.15** 로 취소 전파 격자(동작 2 — **한 글자도 같았다**)와 「더 들어가면」의 블록 하나를 더 던졌다.\
 ★★★ **이 문서는 시간을 한 번도 출력하지 않는다.** `sleep` 의 길이는 소스에만 있고, 출력은 전부 **순서 · 참/거짓 · 「N / M 판」** 이다. 「몇 배 빠르다」는 한 줄도 없다.\
-★★ **격자·태스크 순서 probe는 시간을 아예 안 쓴다** — 한 걸음을 `await asyncio.sleep(0)`(루프에 한 차례 양보)로 셌다. 그래서 순서가 타이머에 달라지지 않는다.\
+★★ **격자·태스크 순서 probe는 시간을 아예 안 쓴다** — 한 걸음을 `await asyncio.sleep(0)`(루프에 한 차례 양보)로 셌다. 그래서 순서가 타이머에 따라 달라지지 않는다.\
 **버전** — `asyncio.to_thread` **3.9** · `TaskGroup`·`asyncio.timeout`·`ExceptionGroup`·`except*`·`Task.cancelling()` **3.11** · `asyncio.TimeoutError` 가 내장 `TimeoutError` 의 별칭 **3.11** · `wait()` 에 코루틴을 직접 주면 거절 **3.11** · `CancelledError` 가 `BaseException` 하위 **3.8**.\
 ★ **구현 대 언어 보장 한 줄** — `gather`·`TaskGroup`·`timeout`·`wait` 의 취소 규칙과 예외 모양은 **라이브러리 보장**이고, 한 걸음(`sleep(0)`)이 몇 번 돌았나 · `Task was destroyed but it is pending!` 문구 · 「혼자 기다리는 퓨처」 태스크가 수거되는 것은 **CPython 구현**이다.\
 ★ **실행마다 달라지는 항목 / 달라지지 않는 항목**

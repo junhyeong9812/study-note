@@ -305,7 +305,7 @@ caller: end
 그림 해설.
 
 * ★★★ **파이썬은 `f: line 1` 이 없다** — 몸통이 안 돌았으니 `ValueError("boom")` 은 **만들어지지도 않았다.** 남는 것은 `del c`(10행)에서 난 **never awaited 경고 한 줄**(표준 오류)과 `exit 0`.
-* ★★★ **JS 는 `f: line 1` 이 `caller: after f()` 앞에 찍힌다** — 첫 `await` 까지(이 함수는 `await` 가 없으니 끝까지) **지금** 돈다. 실행한 것은 **거부된 `Promise`** 가 되고, 아무도 안 받았으니 **미처리 거부**다.
+* ★★★ **JS 는 `f: line 1` 이 `caller: after f()` 앞에 찍힌다** — 첫 `await` 까지(이 함수는 `await` 가 없으니 끝까지) **지금** 돈다. 던진 것은 **거부된 `Promise`** 가 되고, 아무도 안 받았으니 **미처리 거부**다.
 * ★★ **node 는 기본으로 그 거부에 죽는다** — 훅이 없으면 **`exit 1`**(표준 오류의 스택은 경로가 박혀 `2>/dev/null` 로 버렸다). 훅이 있으면 `unhandledRejection(boom)` 이 표준 출력에 찍히고 `exit 0`. 미처리 거부가 **언제** 보고되는지는 [JS 37번 동작 (5)](../../../js/syntax/37-promise-state-model/2-summary.md)가 정본이다.
 * ★★ **두 언어의 「보고」는 뜻이 다르다** — JS 는 「**돌았는데** 실패를 아무도 안 받았다」, 파이썬은 「**돌지도 않았다**」. 파이썬 쪽에는 **실패가 아예 없다.**
 
@@ -1065,7 +1065,7 @@ rows that differ between the two versions: 0 / 8
 | **언어 레퍼런스** | 코루틴 객체 · `send`/`throw`/`close` · `StopIteration.value` · `await` 의 자리 | 데이터 모델·식 문서 인용 |
 | **라이브러리 보장**(`asyncio` 문서) | `asyncio.run` 의 루프 수명 · 중첩 금지 · 「부르기만 하면 안 돈다」 | 문서 문장을 열어서 인용 |
 | **CPython 구현** | never awaited 경고 · 그 **시점**(참조 계수) · 예외·경고 **문구** · `coroutine_wrapper` | 실행 |
-| **이 버전(3.12.3 · 3.11.15)의 관찰** | 여덟 probe 판 차이 `0 / 8` | 출력 |
+| **이 판(3.12.3 · 3.11.15)의 관찰** | 여덟 probe 판 차이 `0 / 8` | 출력 |
 | ★ **못 잰 것** | 3.13·3.14 | 판이 없다 |
 | ★ **해당 없음** | 시간 · 스레드 | 재지 않았다 · 스레드 하나 |
 
@@ -1121,7 +1121,7 @@ rows that differ between the two versions: 0 / 8
 | 이미 루프가 도는 곳 | `await` (절대 `asyncio.run` 아님) | 중첩은 `RuntimeError` |
 | 여러 코루틴을 **겹쳐** 돌리기 | `create_task`·`gather`·`TaskGroup` | [52번](../52-asyncio-concurrency-structure/2-summary.md) |
 | CPU 를 오래 쓰는 일 | 코루틴이 아니다 | 스레드 하나라 겹칠 곳이 없다 — [53번](../53-gil-and-choosing-concurrency/2-summary.md) |
-| 코루틴인지 검사 | `inspect.iscoroutine(x)` / 함수는 `inspect.iscoroutinefunction(f)` | 제너레이터와 달라진다(동작 4) |
+| 코루틴인지 검사 | `inspect.iscoroutine(x)` / 함수는 `inspect.iscoroutinefunction(f)` | 제너레이터와 갈린다(동작 4) |
 | `await` 누락을 잡기 | 표준 오류를 모은다 · 테스트는 `catch_warnings(record=True)` 로 개수를 단언 · 디버그 모드 | 경고는 `exit 0` 이고 `-W error` 로도 `exit 0` 이었다(동작 1) |
 
 ## 핵심 문장
@@ -1201,7 +1201,7 @@ rows that differ between the two versions: 0 / 8
 
 | 실행마다 달라진다 | 달라지지 않는다(근거로 써도 되는 항목) |
 |---|---|
-| 버전이 오르면 예외 **문구**와 경고 **문구**(CPython 의 것) | 예외 **타입** · `(exit N)` · 로그 줄의 **순서와 개수** · `inspect.getcoroutinestate` 의 상태 이름 |
+| 판이 오르면 예외 **문구**와 경고 **문구**(CPython 의 것) | 예외 **타입** · `(exit N)` · 로그 줄의 **순서와 개수** · `inspect.getcoroutinestate` 의 상태 이름 |
 | — (주소·시간을 한 곳도 안 찍었다 — `repr(코루틴)` 에는 주소가 들어가서 `type(c).__name__` 으로 찍었다) | ★★ 경고가 **몇 번째 줄에서** 기록됐나(`line 18` 등 — 소스 줄 번호) · 판 격자 마지막 줄 **「0 / 8」** |
 
 **선행** — [17-generators-yield](../17-generators-yield/2-summary.md)(★★★ **「호출해도 몸통이 안 돈다」·`send`·`StopIteration.value` 는 그쪽이 정본** — 코루틴은 그 기계를 물려받았다) ·

@@ -197,7 +197,7 @@ differ : 4 / 11
 
 **왜 그런가**
 
-* ★★★ **동점 규칙이 다른 언어**(`toFixed` 는 0 에서 먼 쪽 — [JS 03편](../../../js/syntax/03-numbers-and-bigint/2-summary.md))가 **동점 칸에서만** 파이썬과 달라졌다. 2번에서 「동점 탓」이라 가른 넷과 **한 칸도 다르지 않다.**
+* ★★★ **동점 규칙이 다른 언어**(`toFixed` 는 0 에서 먼 쪽 — [JS 03편](../../../js/syntax/03-numbers-and-bigint/2-summary.md))가 **동점 칸에서만** 파이썬과 갈렸다. 2번에서 「동점 탓」이라 가른 넷과 **한 칸도 다르지 않다.**
 * ★★★ **`2.675`·`1.005`·`0.285` 는 두 언어가 같은 답**이다 — `toFixed(20)` 칸이 **같은 저장값**을 보인다. 표현 오차는 `double` 의 것이지 언어의 것이 아니다.
 * ★ `0.375` 는 두 규칙이 같은 답을 주는 동점이라 달라지지 않았다 — 「안 갈림 = 동점 아님」은 성립하지 않는다.
 
@@ -440,7 +440,7 @@ Decimal(0.1) in {0.1}            : True
 * ★★★ 문서 — 생성자와 비교는 섞어도 허용되고 *"Both conversion and comparisons are exact."* **정확한 수끼리** 비교하니 `Decimal('0.1')` 과 `0.1`(=`0.1000…055`)은 다르고, `0.1` 쪽이 크다.
 * ★★ 트랩을 켜면 *"only equality comparisons and explicit conversions are silent"* — `==` 와 `from_float` 만 지나가고 **생성자 `Decimal(0.1)` 도 막힌다.**
 * ★★ **`Fraction` + `float` 은 `float`** 이다 — 정확한 타입이 조용히 부정확한 쪽으로 간다. `Decimal` 은 그 길을 **`TypeError` 로 막는다.**
-* ★ 해시가 수 값을 따르므로 **`set`·`dict` 도 비교 규칙 그대로** 달라진다.
+* ★ 해시가 수 값을 따르므로 **`set`·`dict` 도 비교 규칙 그대로** 갈린다.
 
 ### 7. `float`·`Decimal` 둘 다 `99.99`(반올림한 몫을 다시 더한 절차 탓) · 센트는 `divmod` 로 나머지 1센트를 배정해 `10000` · `Fraction` 은 합 `100` 이지만 `10000/3` 센트라 못 준다 · 세금은 `float` `0.03` 대 정확한 `0.04` — 2번의 `below` 와 같은 원인
 
@@ -602,7 +602,7 @@ TypeError: unsupported operand type(s) for *: 'decimal.Decimal' and 'float'
 * ★★ 스택은 `<stdin>` 의 4행 한 칸이다 — `Decimal.__mul__` 이 **C 로 구현**(`_decimal`)되어 있어 표준 라이브러리 `.py` 경로가 끼지 않는다.
 * ★★ `Decimal(str(1.1))` 은 `Decimal('1.1')` — 리터럴 하나는 최단 글자로 깨끗해진다. `0.1 + 0.2` 처럼 **이미 연산을 거친 값**은 `'0.30000000000000004'` 가 된다(4번의 `[1]`).
 
-### 10. 보장 · CPython 구현 · CPython 구현(판·플랫폼에 달림) · 이 버전의 관찰(3.11 은 다르다) / `decimal` 이 C 판인 것은 CPython 구현 — `decimal.Decimal is not _pydecimal.Decimal`
+### 10. 보장 · CPython 구현 · CPython 구현(판·플랫폼에 달림) · 이 판의 관찰(3.11 은 다르다) / `decimal` 이 C 판인 것은 CPython 구현 — `decimal.Decimal is not _pydecimal.Decimal`
 
 **출력**
 
@@ -726,7 +726,7 @@ traps off: 1/0 -> Infinity ; 0/0 -> NaN
 | ★★ `sum` 판 격자 | 3.12 에서 이미 바뀌었다 — *"on most builds"* |
 | 예외 **문구** · `libmpdec` 판 | 구현이다 |
 | ★ `float` 이 binary64 인 것 | *"almost all platforms"* — 다른 플랫폼에서는 격자 전체가 달라질 수 있다(못 잰 것) |
-| JS 대조 | `node` 버전이 오르면 — 규칙은 ECMA-262 가 정하므로 같아야 한다(관찰로만 적는다) |
+| JS 대조 | `node` 판이 오르면 — 규칙은 ECMA-262 가 정하므로 같아야 한다(관찰로만 적는다) |
 
 ★ **달라지지 않는 항목** — 격자의 **「7 / 11」·「2 / 11」·「4 / 11」·「2 / 5」·「2 / 4」** · `Decimal(x)` 전 자릿수 · `float.hex()` · 예외 타입 · `(exit N)`.
 ★★ **이 주제가 한 번도 안 잰 것** — **시간**(해당 없음) · **IEEE 754 가 아닌 플랫폼 · 32비트 빌드**(못 잰 것).

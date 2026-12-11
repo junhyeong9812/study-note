@@ -549,7 +549,7 @@ print("   len({k, k}) =", len({k, k}), "| len({Never(1), Never(1)}) =", len({Nev
   **한 키가 여러 칸을 차지한다.**
 - ★ **⑤⑥ `list` 와 `set` 도 같은 지름길을 쓴다.** `k in xs` 는 `__eq__` 없이 `True` 이고,
   `Never(1) in xs` 는 `__eq__` 를 부른 뒤 `False` 다. `len({k, k})` 가 1 인데 `len({Never(1), Never(1)})` 은 2 다.
-- ★★★ **Rust 와 달라지는 자리가 여기다.**
+- ★★★ **Rust 와 갈리는 자리가 여기다.**
   [Rust 28 §(4)](../../../rust/syntax/28-partialeq-eq-partialord-ord-and-hash-contracts/2-summary.md)의 실측은
   `get`·`contains_key`·`remove` 가 **전부 실패**했고 `remove` 뒤에도 `len` 이 줄지 않았다 —
   **넣은 값이 영영 갇혔다.** 다만 그 실험은 **넣은 객체와 다른 객체**로 물었으므로,
@@ -853,7 +853,7 @@ print("⑤ eq=False 인 D2 는 == 도 정체 기준이다 :", D2(1) == D2(1))
 (exit 0)
 ```
 
-그림 해설 — 네 버전을 소스의 표와 맞춰 읽는다.
+그림 해설 — 네 판을 소스의 표와 맞춰 읽는다.
 
 | 판 | `unsafe_hash` | `eq` | `frozen` | 클래스 칸의 `__hash__` | 해시가 되나 | 값으로 묶이나 |
 |---|---|---|---|---|---|---|
@@ -1355,7 +1355,7 @@ Rust 는 `f64` 에 `Eq` 를 안 줘서 **키가 되는 것 자체를 막았다**
   `__eq__` 는 부모 것을 그대로 쓰면서도 해시가 되살아났다(자식 칸의 `__hash__` 가 더 가깝기 때문이다).
 - **`Protocol`·ABC 로 「해시 가능함」을 타입으로 요구할 수 있나** — `typing.Hashable` 이 있다.
   ★ 정적 검사기가 잡아 주는 범위는 **안 확인했다**. 정본은 `[목록의 **35번 주제**](../35-abc-and-protocol/)`다.
-- **`set` 의 순회 순서는 `PYTHONHASHSEED` 에 실행마다 달라진다** — 그래서 이 문서는 `set` 을 **`len()` 으로만** 찍었다.
+- **`set` 의 순회 순서는 `PYTHONHASHSEED` 에 따라 달라진다** — 그래서 이 문서는 `set` 을 **`len()` 으로만** 찍었다.
   실측은 [13번](../13-set-and-frozenset/2-summary.md)에 있다.
 
 ## 실행 환경
