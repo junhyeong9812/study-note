@@ -1341,7 +1341,7 @@ clear() 가 사슬을 끊었을 때
   A: **`top` 을 `head` 쪽으로 잡아야 한다**는 것이다.\
   `head` 를 `top` 으로 쓰면 `push` = `addFirst`, `pop` = `removeFirst` 라 둘 다 O(1) 이다.\
   `tail` 을 `top` 으로 잡으면 `pop` = `removeLast` 가 되어 단일 연결에서 O(n) 이 된다 — 7번의 그 약점이 그대로 튀어나온다.\
-  같은 자료구조인데 "어느 끝을 쓰느냐"만으로 O(1)과 O(n)이 달라진다.
+  같은 자료구조인데 "어느 끝을 쓰느냐"만으로 O(1)과 O(n)이 갈린다.
 
 - Q: 큐라면 어느 끝을 쓰는가?\
   A: 넣는 쪽은 `tail`(`addLast`), 빼는 쪽은 `head`(`removeFirst`) 다 — 둘 다 O(1) 이다.\

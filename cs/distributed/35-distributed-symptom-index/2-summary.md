@@ -291,7 +291,7 @@
 
 | 보이는 형태 | 흔한 원인 | 첫 진단 | leaf |
 |---|---|---|---|
-| 새 기능마다 주문 서비스 배포가 따라옴 | 이벤트 자리에 명령을 하나씩 보냄(결합 역전) | 받는 쪽 목록을 발행자가 잡고 있나 | [19 §1](../19-message-types-channels-and-endpoints/2-summary.md) |
+| 새 기능마다 주문 서비스 배포가 따라옴 | 이벤트 자리에 명령을 하나씩 보냄(결합 역전) | 받는 쪽 목록을 발행자가 쥐고 있나 | [19 §1](../19-message-types-channels-and-endpoints/2-summary.md) |
 | 간헐적으로 다른 사용자의 결과가 보임 | Correlation ID 없이 순서로 응답을 짝지음 | 응답 채널 공유 여부 | [19 §2](../19-message-types-channels-and-endpoints/2-summary.md) |
 | 다른 팀 배포 직후 내 API가 `ERROR: column c.full_name does not exist` | 공유 DB 직접 조회(분산 모놀리스) | 스택 트레이스가 가리키는 표의 소유 팀 | [20 §1](../20-data-ownership-and-cross-service-queries/2-summary.md) |
 | 단계 인스턴스를 늘려도 처리량이 평평 | 필터 사이 공유 상태 | 공유 행 락·캐시 키 경합 | [34 §3](../34-message-routing-and-transformation/2-summary.md) |

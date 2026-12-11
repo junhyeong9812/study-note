@@ -207,7 +207,7 @@ raw = [p < 0.05 for p in ps]
 
 - **Bonferroni**: 임계값 α/m 비교만 한다. O(m).
 - **BH 절차**: p값 정렬 O(m log m) + 한 번 훑기. 정렬은 [algorithm/09-sorting-in-practice](../../algorithm/09-sorting-in-practice/2-summary.md).
-  - SQL에서는 `row_number() OVER (ORDER BY p)`로 순위를 매기고 임계값선과 비교한다. 윈도 함수는 [database/05-window-functions-and-cte](../../database/05-window-functions-and-cte/2-summary.md).
+  - SQL에서는 `row_number() OVER (ORDER BY p)`로 순위를 매기고 임계선과 비교한다. 윈도 함수는 [database/05-window-functions-and-cte](../../database/05-window-functions-and-cte/2-summary.md).
 - **시뮬레이션(A/A)**: 효과 0인 데이터를 반복 생성해 실제 거짓 양성률을 잰다. 난수 생성기 성질은 [math/12-randomness-and-prng](../../math/12-randomness-and-prng/2-summary.md).
 
 ## 적용 — 풀어나가는 법

@@ -417,7 +417,7 @@ Failed to load resource: the server responded with a status of 404 (Not Found)
 | 번역 화면에 문법이 틀린 문장, 번역 파일에 "총 ", "개 상품" 같은 조각 키 | 앱(메시지 조립) | 문장을 코드에서 이어 붙임 | 카탈로그의 조각 키 | [12-1](../12-internationalization-and-localization/2-summary.md) |
 | "1 items", 러시아어 "21 товаров" | 앱(복수형) | `n === 1 ? 단수 : 복수`. 12 실험 5: ru 21=one, 22=few, pl 21=many | `Intl.PluralRules(locale).select(n)`과 화면 문구 대조 | [12-2](../12-internationalization-and-localization/2-summary.md) |
 | 독일 사용자의 `1.234,5`€가 1.23€로 결제, 에러 없음. 12 실험 4: `parseFloat("1.234,5") = 1.234` | 앱·서버(숫자 파싱) | `parseFloat`·서버 기본 로캘 파서 | 전송 형식이 로캘 무관인가 | [12-3](../12-internationalization-and-localization/2-summary.md) |
-| 자정 근처 주문만 날짜가 하루 불일치. 12 실험 6: 같은 순간이 뉴욕 3/1, 서울 3/2 | 앱·서버(시간대) | 순간을 UTC 날짜로 자르거나 서버 시간대로 표시 | 저장된 값이 순간(UTC)+시간대인가 | [12-4](../12-internationalization-and-localization/2-summary.md) |
+| 자정 근처 주문만 날짜가 하루 어긋남. 12 실험 6: 같은 순간이 뉴욕 3/1, 서울 3/2 | 앱·서버(시간대) | 순간을 UTC 날짜로 자르거나 서버 시간대로 표시 | 저장된 값이 순간(UTC)+시간대인가 | [12-4](../12-internationalization-and-localization/2-summary.md) |
 | 한 단어 이름·여러 단어 성·비라틴 이름 사용자가 가입 못 함, "영문만 입력" | 폼 검증·스키마 | 한 문화의 이름 구조를 규칙으로 박음 | 국가별 가입 이탈, 검증 정규식 | [12-5](../12-internationalization-and-localization/2-summary.md) |
 
 ### 15. 메모리가 계속 는다·탭이 재로드된다

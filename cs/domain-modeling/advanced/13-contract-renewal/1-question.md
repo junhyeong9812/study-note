@@ -124,7 +124,7 @@ public boolean inGrace(Contract contract, LocalDate date) {
 
 ### B. 개념
 
-6. 측정 — 기준 하나로 나뉘는 건수 (원본 README "측정이 알려준 것" 하나)
+6. 측정 — 기준 하나로 달라지는 건수 (원본 README "측정이 알려준 것" 하나)
 
 통지 기한 앞뒤 60일에 무작위로 통지한 10,000건:
 

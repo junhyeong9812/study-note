@@ -284,7 +284,7 @@ static int[] populate(long[][] offSkip, int M) {
 
 - *능동 헬스체크*: LB가 백엔드에 검사용 요청을 주기적으로 보낸다.
 - *수동 헬스체크*: 실제 트래픽의 오류·타임아웃을 보고 판정한다. Envoy는 이것을 *outlier detection*(이상치 감지·축출)이라 부른다.
-- 연속 횟수 판정은 넣고 빼기가 실행마다 달라지는 것(플래핑)을 막는 히스테리시스다([reliability/33](../../reliability/33-hysteresis-and-flapping/2-summary.md)).
+- 연속 횟수 판정은 넣고 빼기가 흔들리는 것(플래핑)을 막는 히스테리시스다([reliability/33](../../reliability/33-hysteresis-and-flapping/2-summary.md)).
 
 제품별 기본값(문서로 확인한 것만):
 

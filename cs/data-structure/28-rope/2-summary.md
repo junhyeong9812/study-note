@@ -526,7 +526,7 @@ insert = splitNode 한 번 + concatNodes 두 번.   delete = splitNode 두 번 +
 
 ## 적용 — 풀어나가는 법
 
-로프 문제는 "편집이 많은가, 읽기가 많은가"를 먼저 묻는 데서 달라진다.\
+로프 문제는 "편집이 많은가, 읽기가 많은가"를 먼저 묻는 데서 갈린다.\
 순서: ① 워크로드를 센다 — 가운데 편집이 잦으면 로프, 읽기가 압도적이면 배열(정답 4번 참고) → ② 모든 편집을 `split`과 `concat`으로 분해한다(insert = split 1 + concat 2, delete = split 2 + concat 1) → ③ 비용은 시간이 아니라 **옮긴 글자 수**로 센다(`charsCopiedByLastOp`) → ④ 편집을 반복한 뒤 깊이를 보고 `rebalance` 시점을 정한다.\
 아래 과제와 두 문제가 이 순서로 풀린다.
 

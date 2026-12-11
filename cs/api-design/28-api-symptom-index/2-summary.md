@@ -226,7 +226,7 @@ API 설계 영역의 다른 노트는 **원인에서 증상으로** 간다.\
 | 상태 이력에 `SHIPPED` 뒤 `PAID`. 09 실험 C: 도착 `e3(SHIPPED) e1(CREATED) e2(PAID) e2(PAID)` → `그냥 덮어쓰기 최종 = PAID`, `id 중복 제거 + seq 비교 최종 = SHIPPED`(JDK 21.0.12) | 도착 순서대로 덮어씀, 중복 제거 없음 | 이벤트의 발생 시각·버전과 수신 시각을 나란히 | [09-2](../09-async-apis-and-webhooks/2-summary.md) · [26-2](../26-case-delivery-webhook/2-summary.md) |
 | 결제하지 않은 주문이 "결제 완료", PG 대시보드엔 그 결제 없음 | 서명 검증 없이 본문을 믿음. 09 실험 B3: `본문 위조(금액 1000→1): REJECT(signature)` — 검증이 있으면 거절됨 | 웹훅 로그의 발신지, PG 쪽 기록 | [09-1](../09-async-apis-and-webhooks/2-summary.md) |
 | 프레임워크 업그레이드 뒤 서명 실패 100%. 09 실험 B4: `파싱 후 재직렬화 본문 : REJECT(signature)` | 미들웨어가 파싱·재직렬화한 문자열로 검증 | 원문 바이트로 다시 계산하면 맞나 | [09-3](../09-async-apis-and-webhooks/2-summary.md) |
-| 특정 서버 한 대에서만 거부, 일정한 차이. 09 실험 B5: `REJECT(timestamp 600s 차이)` | 그 서버 시계가 불일치 | 서버별 NTP 상태 | [09-6](../09-async-apis-and-webhooks/2-summary.md) |
+| 특정 서버 한 대에서만 거부, 일정한 차이. 09 실험 B5: `REJECT(timestamp 600s 차이)` | 그 서버 시계가 어긋남 | 서버별 NTP 상태 | [09-6](../09-async-apis-and-webhooks/2-summary.md) |
 | 장애 복구 뒤에도 일부 결제가 "대기", 보내는 쪽에 "Failed"·엔드포인트 비활성화 메일 | 재전송 기간(명세 예시 약 3.1일, Stripe 라이브 3일) 초과 | 장애 기간 vs 보내는 쪽 재전송 기간 | [09-4](../09-async-apis-and-webhooks/2-summary.md) |
 | 한 시간대 배송 200건이 영원히 "배송중", 그 시간 우리 5xx 0건 | 큐 적재 실패를 삼키고 200 | 브로커 장애 시각과 200 응답 겹침 | [26-3](../26-case-delivery-webhook/2-summary.md) |
 | 한 택배사 메시지 하나가 전체를 30분 막음, 같은 메시지 파싱 예외 무한 반복 | 단일 직렬 큐 + 상한 없는 재시도 + poison pill | 큐 적체가 한 방향으로만 자라나 | [26-4](../26-case-delivery-webhook/2-summary.md) |

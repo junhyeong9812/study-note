@@ -222,7 +222,7 @@ while (!ready && rc != ETIMEDOUT)
 pthread_mutex_unlock(&m);
 ```
 
-- `pthread_cond_timedwait`의 시계는 조건 변수 속성에서 오고, 설정하지 않으면 `CLOCK_REALTIME`이다(POSIX). 벽시계 조정에 달라지지 않으려면 `pthread_condattr_setclock(CLOCK_MONOTONIC)`으로 만들거나 `pthread_cond_clockwait`를 쓴다(POSIX.1-2024).
+- `pthread_cond_timedwait`의 시계는 조건 변수 속성에서 오고, 설정하지 않으면 `CLOCK_REALTIME`이다(POSIX). 벽시계 조정에 영향받지 않으려면 `pthread_condattr_setclock(CLOCK_MONOTONIC)`으로 만들거나 `pthread_cond_clockwait`를 쓴다(POSIX.1-2024).
 
 ### 4. 진단 명령
 

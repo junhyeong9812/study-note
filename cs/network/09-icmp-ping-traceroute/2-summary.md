@@ -158,7 +158,7 @@ RFC 1122 §3.2.2는 다음을 받았을 때 ICMP 오류를 보내면 **안 된�
 ## 쓰이는 자료구조·알고리즘
 
 - **점진적 탐색(TTL을 1씩 늘리기)** — 경로 길이를 모르므로 깊이를 1, 2, 3…으로 늘리며 한 단계씩 드러낸다. 깊이 제한을 늘려 가는 반복 심화(iterative deepening)와 같은 발상이다.
-- **해시 맵(요청-응답 짝짓기)** — ping은 (identifier, sequence) → 보낸 시각을 기억했다가 응답이 오면 RTT를 계산한다. traceroute도 probe(포트·TTL)과 돌아온 ICMP 안의 원래 헤더를 짝짓는다. 개념: [해시맵](../../data-structure/05-hashmap/2-summary.md).
+- **해시 맵(요청-응답 짝짓기)** — ping은 (identifier, sequence) → 보낸 시각을 기억했다가 응답이 오면 RTT를 계산한다. traceroute도 probe(포트·TTL)와 돌아온 ICMP 안의 원래 헤더를 짝짓는다. 개념: [해시맵](../../data-structure/05-hashmap/2-summary.md).
 - **토큰 버킷(속도 제한)** — 리눅스는 `icmp_ratemask`에 해당하는 ICMP의 호스트 전체 전송량을 `icmp_msgs_per_sec`(기본 10000)과 버킷 크기 `icmp_msgs_burst`(기본 10000)로 제한한다(kernel ip-sysctl 문서 "token bucket").
 - **역다중화(demultiplexing)** — ICMP 오류에 담긴 원래 헤더의 (프로토콜, 주소, 포트)로 소켓을 찾는다. TCP 연결 조회와 같은 키다.
 
