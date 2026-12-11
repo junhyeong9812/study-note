@@ -83,7 +83,7 @@ Google Chrome 151.0.7922.173
   ES2026  Array.fromAsync                             yes
 ```
 
-두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제에서 달라진 것은 `25a` · `25b` · `25c` · `25f` 넷이고, 달라진 판의 전문은 [3-answer.md](3-answer.md) 의 9번에 있다.
+두 node 판 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제에서 달라진 것은 `25a` · `25b` · `25c` · `25f` 넷이고, 달라진 판의 전문은 [3-answer.md](3-answer.md) 의 9번에 있다.
 
 `identical 26  ·  differs 4  ·  total 30`
 
@@ -359,7 +359,7 @@ for (const i of [-1, -3, -4, 3]) {
   `with` 는 **길이를 절대 안 바꾼다** — 명세 `with` 는 `actualIndex ≥ len` 이거나 `< 0` 이면 `RangeError` 를 던지고, 결과는 늘 `ArrayCreate(len)` 이다.
 - ★★★ **음수의 뜻이 정반대다** — `with(-1, 9)` 는 **끝 칸**(`[0,1,9]`)을 바꾸고, `a[-1] = 9` 는 **`"-1"` 이라는 이름의 평범한 프로퍼티**를 만든다(`own keys` 에 `"-1"`, `length 3` 그대로).
   배열 칸은 **정수처럼 보이는 문자열 키**일 때만이다 — 정수 키 규칙은 [13번](../13-object-literals-and-properties/2-summary.md)이 정본이다.
-- ★★ **`1.5` 도 달라진다** — `with(1.5, 9)` 는 **`1` 로 잘라** `[0,9,2]`, `a[1.5] = 9` 는 **`"1.5"` 프로퍼티**. `"1"` 은 둘 다 칸 `1` 이다.
+- ★★ **`1.5` 도 갈린다** — `with(1.5, 9)` 는 **`1` 로 잘라** `[0,9,2]`, `a[1.5] = 9` 는 **`"1.5"` 프로퍼티**. `"1"` 은 둘 다 칸 `1` 이다.
 - ★ **`[3]` `with` 의 인덱스 해석은 `at` 과 같다** — `at` 이 `undefined` 를 주는 자리(`-4` · `3`)에서 `with` 가 던진다. `at` 의 전수는 [26번](../26-array-search-flatten-and-create/2-summary.md)이다.
 - ★ **node 18 에서는 `[1]` 여덟 줄이 전부 `TypeError 「a.with is not a function」`** 이다(판 경계). `[2]` 대입 쪽은 두 버전이 같다.
 

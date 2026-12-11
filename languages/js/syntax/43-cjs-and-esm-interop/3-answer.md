@@ -56,7 +56,7 @@ rows where node18 and node20 differ: 2 / 16
 - ★★ ESM → CommonJS 의 **기본 가져오기는 늘 `module.exports`**, 이름 있는 가져오기는 **lexer 가 찾은 모양만**(7번).
 - ★★ ESM 의 지정자는 **확장자·디렉토리 색인을 채워 주지 않는다** — CommonJS 의 `require` 는 채워 준다(`lib.js` · `dir/index.js`).
 
-### 2. `.mjs` 는 **늘 `ES module`**, `.cjs` 는 **늘 `CommonJS`**(`export` 가 들면 `SyntaxError`) · `.js` 는 **`type` 을 따르고**, `type` 이 없으면 `plain` 은 **`CommonJS`**, `export {}` 가 들면 **node 20 `ES module` · node 18 `SyntaxError`** — 막힌 항목 **node 20 `4 / 18` · node 18 `5 / 18`** ★★★
+### 2. `.mjs` 는 **늘 `ES module`**, `.cjs` 는 **늘 `CommonJS`**(`export` 가 들면 `SyntaxError`) · `.js` 는 **`type` 을 따르고**, `type` 이 없으면 `plain` 은 **`CommonJS`**, `export {}` 가 들면 **node 20 `ES module` · node 18 `SyntaxError`** — 막힌 칸 **node 20 `4 / 18` · node 18 `5 / 18`** ★★★
 
 **출력**
 
@@ -231,7 +231,7 @@ counter43f.cjs: body runs
 after two bump() through import: import side count = 2 · require side count = 0
 ```
 
-- ★★ 조건 `"import"`/`"require"` 가 **다른 파일**을 고르니 **다른 모듈 두 벌**이다 — 상태가 달라진다. 연혁 문서의 「dual package hazard」 모양이다.
+- ★★ 조건 `"import"`/`"require"` 가 **다른 파일**을 고르니 **다른 모듈 두 벌**이다 — 상태가 갈린다. 연혁 문서의 「dual package hazard」 모양이다.
 
 ### 10. 36번 — **CommonJS 4위 · ES 모듈 9위** — **파일 형식 판정**(2번)이 실행 순서까지 바꾼다 · 42번과 한 쌍은 **ESM → ESM 은 바인딩, CommonJS 가 끼면 복사** ★★
 
@@ -249,7 +249,7 @@ after two bump() through import: import side count = 2 · require side count = 0
 | `js40b-43e/*` + `js40b-43e-messages.sh` | ★★ 막힐 때의 문구 전문 | node20 · node18 각 1벌 |
 | `js40b-43f/*` | ★★ 한 지정자 · 두 파일 · 두 상태 | node20 1벌 + node18 대조 |
 
-세 판 대조기(이 묶음 전체의 plain probe). 이 주제의 줄은 `43a`·`43b` 둘이고 **둘 다 `DIFFERS`**(node 버전 차이 — 1번 · 2번) · Chrome 해당 없음이다.
+세 판 대조기(이 묶음 전체의 plain probe). 이 주제의 줄은 `43a`·`43b` 둘이고 **둘 다 `DIFFERS`**(node 판 차이 — 1번 · 2번) · Chrome 해당 없음이다.
 
 ```sh
 # js40b-vdiff.sh
@@ -302,7 +302,7 @@ node18 vs node20: identical 7 · differs 2   ·   node20 vs Chrome 151: identica
 
 이 파일의 출력은 **node v20.19.6**(기본 판) · **node v18.19.1**(대조) · x86-64 Linux 에서 실제로 돌려 얻은 것이고,
 블록은 **전부 캡처 파일에서 조립**했다.
-★★★ **이 주제는 두 node 버전의 차이가 본체의 절반이다** — 상호운용 `2 / 16` · 판정 격자 `1 / 9` 행 · `import.meta.dirname` · `require(esm)` 의 문구.
+★★★ **이 주제는 두 node 판의 차이가 본체의 절반이다** — 상호운용 `2 / 16` · 판정 격자 `1 / 9` 행 · `import.meta.dirname` · `require(esm)` 의 문구.
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다(두 버전을 돌리는 `.sh` 는 [2-summary.md](2-summary.md) 동작 (1)·(2)·(5), `package.json` 과 두 카운터는 동작 (6)).
 `js40b-43a-interop-grid.js` + `js40b-43a-interop.sh`(1번 · 7번) · `js40b-43b-type-grid.js` + `js40b-43b-type.sh`(2번 · 6번) · `js40b-43c/`(3번 · 7번 · 10번) · `js40b-43d/`(4번 · 8번) · `js40b-43e/` + `js40b-43e-messages.sh`(5번) · `js40b-43f/`(9번).

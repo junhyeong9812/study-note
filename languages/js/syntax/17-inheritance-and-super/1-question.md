@@ -380,7 +380,7 @@ console.log("  Object.getPrototypeOf(Dog) === Animal ? " + (Object.getPrototypeO
 
 - ★★★ 이 한 사실로 **`super()` 전의 `ReferenceError`**, **`extends Array` 가 진짜 배열인 것**, **옛 `Array.call(this)` 가 실패하는 것**을 각각 한 문장으로 설명하면?
 - ★★ 부모가 만든 객체의 윗집이 **부모의 `prototype` 이 아니라 자식의 `prototype`** 인 것은 무엇 덕인가?
-- ★ 기반 생성자와 파생 생성자가 **원시값 반환**에서 달라지는 이유를 같은 사실로 말하면?
+- ★ 기반 생성자와 파생 생성자가 **원시값 반환**에서 갈리는 이유를 같은 사실로 말하면?
 
 ### 8. `[[HomeObject]]` 는 고정인데 `P2.who` 가 나온 이유 (왜) ★★★
 

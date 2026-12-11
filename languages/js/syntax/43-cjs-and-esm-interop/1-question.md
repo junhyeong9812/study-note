@@ -100,7 +100,7 @@ console.log("blocked cells: " + blocked + " / " + total);
 ```
 
 - ★★★ 18칸 각각 — `CommonJS` / `ES module` / `blocked` 중 무엇인가(node 20)?
-- ★★ node 18 에서 다른 칸은? 막힌 항목의 수는 두 버전에서 각각 몇인가?
+- ★★ node 18 에서 다른 칸은? 막힌 칸의 수는 두 버전에서 각각 몇인가?
 
 ### 3. CommonJS 의 카운터를 두 쪽에서 (예측) ★★★
 

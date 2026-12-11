@@ -121,7 +121,7 @@ class K       ReferenceError: Cannot access 'K' before initialization ReferenceE
 - ★★★ **가르는 기준은 「대입의 왼쪽이 그 이름이냐」** 하나다.
   `n = 2` 와 `o = {}` 는 왼쪽이 그 이름이라 `TypeError` 이고,
   `o.k = 1` 과 `a.push(1)` 은 **왼쪽이 그 이름이 아니라** 그냥 된다.
-- ★★ **`[2]` 의 첫 두 줄은 엄격 모드로 나뉜다.** 느슨한 모드는 `Object.freeze` 한 객체에 대입해도 **에러 없이 버린다.**
+- ★★ **`[2]` 의 첫 두 줄은 엄격 모드로 갈린다.** 느슨한 모드는 `Object.freeze` 한 객체에 대입해도 **에러 없이 버린다.**
   ★★★ **「에러가 안 났다」가 「먹혔다」가 아니다** — 값을 다시 읽어야 안다(`{"k":0}`).
   엄격 모드에서만 `TypeError: Cannot assign to read only property 'k' of object '#<Object>'` 다.
   ★ 그리고 **`freeze` 는 얕다** — `o.inner.k` 는 그대로 바뀐다.

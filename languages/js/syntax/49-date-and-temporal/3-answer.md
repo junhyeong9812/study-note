@@ -246,7 +246,7 @@ lines where node20 --harmony-temporal differs from Chrome 151: 6 / 31
 
 ### 8. 「**When the UTC offset representation is absent, date-only forms are interpreted as a UTC time and date-time forms are interpreted as a local time.**」 ★★
 
-- ★★ 오프셋이 없을 때 **날짜만 쓴 꼴은 UTC, 시각까지 쓴 꼴은 로컬** — 그래서 같은 「그날 자정」이 서울에서는 `-9h` 로 나뉜다. 둘 다 **ISO 형식 안의 규칙**이라 명세 보장이다(2번의 휴리스틱과 다르다).
+- ★★ 오프셋이 없을 때 **날짜만 쓴 꼴은 UTC, 시각까지 쓴 꼴은 로컬** — 그래서 같은 「그날 자정」이 서울에서는 `-9h` 로 갈린다. 둘 다 **ISO 형식 안의 규칙**이라 명세 보장이다(2번의 휴리스틱과 다르다).
 
 ### 9. **답할 수 없다** — 세 버전이 **모두 V8** 이라 「엔진마다 다른 휴리스틱」이 원리상 안 보인다 · 대신 **명세 문장**(ISO 형식 밖은 implementation-specific)과 **ISO 처럼 생긴 규격 밖 문자열을 V8 이 어떻게 받나**(2번)로 물었다 ★★★
 
@@ -275,7 +275,7 @@ lines where node20 --harmony-temporal differs from Chrome 151: 6 / 31
 | `js48b-49g-temporal-behaviour.js` + `js48b-49g-temporal-compare.sh` | ★★ Temporal 의 월 · 넘침 · 불변 · 시간대 · 비교 · 「`6 / 31`」 | Chrome 151 · node20 `--harmony-temporal` |
 | `js48b-49h-v8-flags.sh` | ★ 플래그 설명 문자열(`in progress`) | node18 · node20 |
 
-**구현 의존 항목 — 버전이 오르면 다시 돌릴 것** — ★★★ **1번의 휴리스틱 행 넷과 `Invalid Date` 행 · 2번의 규격 밖 다섯 줄**(엔진이 정한다) · **5번의 전이 시각**(tzdata 판 — 규칙이 바뀌면 칸이 움직인다) · **6번 전체**(node 가 Temporal 을 싣는 판이 오면 바뀐다) · 7번의 예외 **문구**. 명세 보장 칸(1번의 `"2026-09-26"`·`T00:00` 행 · 3번 · 4번 · 5번의 「전이 앞 오프셋」 규칙)은 판이 올라도 같아야 한다.
+**구현 의존 항목 — 판이 오르면 다시 돌릴 것** — ★★★ **1번의 휴리스틱 행 넷과 `Invalid Date` 행 · 2번의 규격 밖 다섯 줄**(엔진이 정한다) · **5번의 전이 시각**(tzdata 판 — 규칙이 바뀌면 칸이 움직인다) · **6번 전체**(node 가 Temporal 을 싣는 판이 오면 바뀐다) · 7번의 예외 **문구**. 명세 보장 칸(1번의 `"2026-09-26"`·`T00:00` 행 · 3번 · 4번 · 5번의 「전이 앞 오프셋」 규칙)은 판이 올라도 같아야 한다.
 
 ## 실행 환경
 

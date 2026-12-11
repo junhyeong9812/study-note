@@ -269,7 +269,7 @@ node18 vs node20: identical 13 · differs 0   ·   node20 vs Chrome 151: identic
 
 이 파일의 출력은 **node v20.19.6**(기본 판) · **node v18.19.1**(대조) · **Chrome 151**(헤드리스) · Python 3.12 · x86-64 Linux 에서 실제로 돌려 얻은 것이고,
 블록은 **전부 캡처 파일에서 조립**했다.
-★★ **이 주제에서 두 node 버전이 달라진 probe는 없다**(대조기의 `identical` · 4번의 `2 / 2`).
+★★ **이 주제에서 두 node 판이 달라진 probe는 없다**(대조기의 `identical` · 4번의 `2 / 2`).
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다(7번 · 8번 · 9번은 [2-summary.md](2-summary.md) 동작 (7)·(8)·(9)).
 `js36b-39a-async-basics.js`(1번 · 2번 · 10번) · `js36b-39b-seq-vs-par.js`(3번 · 11번) · `js36b-39-h-early-reject.js` + `js36b-39c-early-reject.sh`(4번) ·

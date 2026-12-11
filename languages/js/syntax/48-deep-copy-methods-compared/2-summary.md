@@ -279,7 +279,7 @@ Chrome 151 prints the same as node20: yes
 ```
 
 - ★★★ **마지막 두 줄 — `cells shared with the source (===): 20 / 68` · `cells not preserved (-> or throws): 24 / 68`.** 그림의 세 열은 출력의 「per column」 세 줄을 그대로 옮긴 것이다(`kept` 1 · 5 · 5 · 13).
-- ★★★ **판 셋이 한 글자도 같았다** — `node18 prints the same as node20: yes` · `Chrome 151 prints the same as node20: yes`. ★ 「같았다」는 관찰이다 — 세 버전이 **모두 V8** 이라는 점은 「실행 환경」 「창」 표에 적었다.
+- ★★★ **판 셋이 한 글자도 같았다** — `node18 prints the same as node20: yes` · `Chrome 151 prints the same as node20: yes`. ★ 「같았다」는 관찰이다 — 세 판이 **모두 V8** 이라는 점은 「실행 환경」 「창」 표에 적었다.
 - ★★★ **JSON 열 — 잃은 칸 16.** 보존은 `nested plain object` 한 칸뿐이다. 31번이 13행에서 본 손실(`Date` → 문자열 · `Map`/`Set`/`RegExp` → `{}` · `undefined` 속성 → 키가 사라짐 · `NaN` → `null` · `-0` → `0` · `BigInt`·순환 → `TypeError` · 공유 → 두 객체)이 그대로이고, 새로 넣은 행도 전부 잃었다 — **심볼 키 → 키가 사라짐 · `Error` → `plain {}` · `Uint8Array` → `plain {"0":1,"1":2}`**.
 - ★★★ **스프레드 · `assign` 열 — 한 칸도 서로 다르지 않다.** `NaN`·`-0`·`BigInt`·`undefined` 속성·심볼 키는 `kept`(값을 그대로 옮기니 당연하다), **객체가 든 열 칸은 전부 `shared`** 다 — 순환도 `shared (c.me === src)`, 즉 복사본의 `me` 가 **원본**을 가리킨다.
 - ★★★ **`clone` 열 — 잃은 칸 4.** 함수는 **던지고**(`throws DOMException/DataCloneError`), **심볼 키는 조용히 빠지고**, 클래스 인스턴스와 getter 는 **넷 다 잃는 행**이다. 대신 `Date`·`Map`·`Set`·`RegExp`·`Error`·`Uint8Array`·순환·「같은 객체 두 번」이 **새 객체로 보존**됐다.
@@ -493,7 +493,7 @@ print("[4] function: deepcopy(f) is f ->", copy.deepcopy(f) is f)
 ```
 
 - ★★★ **클래스는 파이썬 쪽이 지킨다** — `type(copy) is Point -> True`. 접근자(`property`)는 **클래스에 붙어 있어서** 복사본에서도 그대로 동작한다(`doubled -> 2`). JS 의 getter 는 이 격자에서 **객체 자신의** 접근자였고, 넷 다 그것을 값으로 굳혔다.
-- ★★★ **예외는 반대로 나뉘었다** — 파이썬은 **하위 클래스와 `extra` 를 지키고 `__cause__` 를 잃었고**(`None`), JS `structuredClone` 은 **`cause` 를 지키고 하위 클래스와 `extra` 를 잃었다**. 「깊은 복사면 예외가 통째로 온다」는 **어느 쪽에서도 틀렸다.**
+- ★★★ **예외는 반대로 갈렸다** — 파이썬은 **하위 클래스와 `extra` 를 지키고 `__cause__` 를 잃었고**(`None`), JS `structuredClone` 은 **`cause` 를 지키고 하위 클래스와 `extra` 를 잃었다**. 「깊은 복사면 예외가 통째로 온다」는 **어느 쪽에서도 틀렸다.**
 - ★★ **함수** — 파이썬은 **복사하지 않고 같은 객체를 돌려주고**(`is` — Python 03번에도 있다), JS 는 **던진다.**
 - ★ 공유와 순환은 **둘 다 지킨다** — 파이썬 쪽은 Python 03번 「6」 의 `memo` 블록이 쟀다(`b[2] is b: True`), JS 쪽은 동작 (1)의 `cycle`·`same object twice` 행 `kept`.
 
@@ -590,7 +590,7 @@ JS `structuredClone` 은 **하위 클래스와 여분 속성을 잃고**, 파이
 
 - **얕은 복사(shallow copy)** — 바깥 객체만 새로 만들고 안의 값은 **같은 것을 가리키는** 복사.
 - **깊은 복사(deep copy)** — 안의 객체까지 새로 만드는 복사. 원본과 객체를 공유하지 않는다.
-- **`shared`(이 문서의 칸)** — 복사본이 원본과 **같은 객체**(`===`)를 잡은 칸.
+- **`shared`(이 문서의 칸)** — 복사본이 원본과 **같은 객체**(`===`)를 쥔 칸.
 - **JSON 왕복** — `JSON.stringify` 로 글자를 만들고 `JSON.parse` 로 다시 값을 만드는 것.
 - **`structuredClone`** — 호스트(HTML·node)가 주는 전역 함수. 값의 그래프를 새로 만든다.
 - **`DataCloneError`** — `structuredClone` 이 복사할 수 없는 값을 만났을 때 던지는 `DOMException` 의 `name`.
@@ -600,7 +600,7 @@ JS `structuredClone` 은 **하위 클래스와 여분 속성을 잃고**, 파이
 
 ## 더 들어가면
 
-- **HTML 의 구조적 직렬화 절** — 이 문서는 읽지 않았다. `Error` 의 `cause`·`stack` 이 명세의 요구인지 V8 의 선택인지는 **거기서** 달라진다(「실행 환경」 「창」 표).
+- **HTML 의 구조적 직렬화 절** — 이 문서는 읽지 않았다. `Error` 의 `cause`·`stack` 이 명세의 요구인지 V8 의 선택인지는 **거기서** 갈린다(「실행 환경」 「창」 표).
 - **V8 이 아닌 엔진** — 이 문서의 세 버전은 모두 V8 이다. 다른 엔진에서 격자를 다시 돌리면 「HTML 층」과 「구현 층」이 조금 더 갈릴 것이다(돌리지 않았다).
 - **클래스 인스턴스의 깊은 복사** — 클래스가 복사 메서드를 갖는 설계 · `Object.create(Object.getPrototypeOf(o))` 에 속성을 옮기는 수작업 — 이 문서는 격자에 넣지 않았다.
 

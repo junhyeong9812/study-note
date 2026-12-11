@@ -83,7 +83,7 @@ Google Chrome 151.0.7922.173
   ES2026  Array.fromAsync                             yes
 ```
 
-두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제의 probe(`js24b-26…`)은 전부 `identical` 이다. 대조기 전문은 [3-answer.md](3-answer.md) 의 7번에 있다.
+두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제의 probe(`js24b-26…`)는 전부 `identical` 이다. 대조기 전문은 [3-answer.md](3-answer.md) 의 7번에 있다.
 
 `identical 26  ·  differs 4  ·  total 30`
 
@@ -378,8 +378,8 @@ row("[[1]].includes([1])", [[1]].includes([1]));
    ★ 두 메서드는 「비교 규칙」과 「구멍」 두 축에서 동시에 갈린다
 ```
 
-- ★★★ **`-0` 에서는 안 달라진다** — `[0].indexOf(-0)` 이 `0`, `[0].includes(-0)` 이 `true`, `[-0].indexOf(0)` 도 `0`. `===` 도 SameValueZero 도 **부호를 안 가린다.** 부호를 가리는 것은 `Object.is`(SameValue) 하나뿐이다(23번 격자의 `0, -0` 행 — 여덟 자리 중 `Object.is` 만 n).
-- ★★★ **`NaN` 에서 달라진다** — `[NaN].indexOf(NaN)` · `lastIndexOf` 는 `-1`, `includes` 는 `true`. 23번이 이미 잰 것과 같다(`indexOf` 열 `1 / 8`).
+- ★★★ **`-0` 에서는 안 갈린다** — `[0].indexOf(-0)` 이 `0`, `[0].includes(-0)` 이 `true`, `[-0].indexOf(0)` 도 `0`. `===` 도 SameValueZero 도 **부호를 안 가린다.** 부호를 가리는 것은 `Object.is`(SameValue) 하나뿐이다(23번 격자의 `0, -0` 행 — 여덟 자리 중 `Object.is` 만 n).
+- ★★★ **`NaN` 에서 갈린다** — `[NaN].indexOf(NaN)` · `lastIndexOf` 는 `-1`, `includes` 는 `true`. 23번이 이미 잰 것과 같다(`indexOf` 열 `1 / 8`).
   ★ **인덱스가 필요하면 `findIndex(Number.isNaN)`** — `0` 을 돌려준다. `x !== x` 도 된다(`NaN` 만 자기와 다르다).
 - ★★★ **배열은 `-0` 을 그대로 들고 있다** — `Object.is([-0].at(0), -0)` 이 **`true`**, `find` 가 돌려준 값도 `-0` 이다. `Map` 은 **넣을 때 `+0` 으로 바꿔 저장했다**(23번 동작 (2)). 배열에는 **`CanonicalizeKeyedCollectionKey` 같은 입구가 없다.**
 - ★★ **구멍 축** — 동작 (1)의 `indexOf(undefined)` 가 `-1`, `includes(undefined)` 가 `true`. 명세 `includes` 의 note 가 두 차이를 나란히 적는다 —
@@ -946,7 +946,7 @@ done
 
 ### (2) ★★★ `Array(3)` 과 `Array.of(3)` 을 같은 것으로 쓴다
 
-`Array(3)` 은 **길이 3 인 빈 선반**, `Array.of(3)` 은 **`[3]`** 이다. 인자가 **숫자 하나**일 때만 달라진다 — 변수로 받은 숫자 하나를 `Array(x)` 에 넘기는 코드가 여기서 터진다(`Array(2.5)` 는 `RangeError`).
+`Array(3)` 은 **길이 3 인 빈 선반**, `Array.of(3)` 은 **`[3]`** 이다. 인자가 **숫자 하나**일 때만 갈린다 — 변수로 받은 숫자 하나를 `Array(x)` 에 넘기는 코드가 여기서 터진다(`Array(2.5)` 는 `RangeError`).
 
 ### (3) ★★★ `indexOf` 로 `NaN` 이나 빈 칸을 찾는다
 
@@ -1027,7 +1027,7 @@ done
 ## 핵심 문장
 
 1. ★★★ 구멍은 **프로퍼티가 없는 자리**이고, 반복 단계에 **`HasProperty` 를 묻는 메서드가 건너뛴다.** 「판으로 외우는 규칙」은 스물일곱 줄 중 **`3 / 27`** 에서 어긋났다(`copyWithin` · `flat` · `flatMap`).
-2. ★★★ `indexOf` 와 `includes` 는 **두 축**에서 달라진다 — 비교(`NaN`)와 구멍. **`-0` 에서는 안 달라진다.** 배열은 `-0` 을 그대로 담는다(`Map` 은 `+0` 으로 바꿨다).
+2. ★★★ `indexOf` 와 `includes` 는 **두 축**에서 갈린다 — 비교(`NaN`)와 구멍. **`-0` 에서는 안 갈린다.** 배열은 `-0` 을 그대로 담는다(`Map` 은 `+0` 으로 바꿨다).
 3. ★★★ `find` 네 형제는 **맞은 자리에서 멈추고**, `findLast` 쪽은 **끝에서** 시작한다. `find` 의 `undefined` 는 「못 찾음」과 「`undefined` 를 찾음」 두 뜻이다.
 4. ★★★ `Array(3)` 은 **구멍 셋**, `Array.of(3)` 은 `[3]`, `Array.from({ length: 3 })` 은 **`undefined` 셋** — 그래서 `Array(3).map` 은 콜백을 **한 번도** 안 부른다.
 5. ★★ `Array.fromAsync`(ES2026)는 **async function** 이라 한 항목씩 기다리고, 모든 오류를 **거부**로 돌려준다. **node 18·20 에는 없다.**
@@ -1037,7 +1037,7 @@ done
 - [ECMA-262 2026 (17판)](https://262.ecma-international.org/17.0/) · [ECMA-262 2025 (16판)](https://262.ecma-international.org/16.0/) — `Array.fromAsync` 가 17판에 있고 16판에 없다
 - [TC39 finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md) — 판 경계
 - [23 — `Map`·`Set` 과 약한 컬렉션](../23-map-set-and-weak-collections/2-summary.md) — ★ **경계**: 그쪽은 **여덟 비교 자리의 `NaN`·`-0` 격자**(`9 / 56`)까지, 여기는 그 가운데 **배열 찾기 메서드의 구멍과 `-0`** 부터.
-- [18 — `for...in` 과 열거](../18-for-in-and-enumeration/2-summary.md) — ★ **경계**: 그쪽은 **`for-in` 과 `for-of` 가 구멍에서 달라지는 것**까지, 여기는 **배열 메서드 전부**.
+- [18 — `for...in` 과 열거](../18-for-in-and-enumeration/2-summary.md) — ★ **경계**: 그쪽은 **`for-in` 과 `for-of` 가 구멍에서 갈리는 것**까지, 여기는 **배열 메서드 전부**.
 - [11 — 스프레드와 나머지](../11-spread-and-rest/2-summary.md) · [19 — 이터러블 프로토콜과 `for...of`](../19-iterable-protocol-and-for-of/2-summary.md) — ★ **경계**: 그쪽은 **스프레드·`apply`·`Array.from` 이 여는 문**까지, 여기는 **`Array.from` 의 매핑 함수와 `Array(n)`·`Array.of` 와의 짝**.
 - [21 — 이터레이터 헬퍼](../21-iterator-helpers/2-summary.md) — ★ **경계**: 그쪽은 **배열 메서드와 헬퍼의 호출 격자**, 여기는 **`find` 네 형제의 방문 인덱스**만.
 - [24 — 배열 변형 메서드](../24-array-mutating-methods/2-summary.md) — ★ **경계**: 그쪽은 **`sort`·`copyWithin`·`fill` 이 원본을 바꾸는 것**, 여기는 그것들이 **구멍을 어떻게 다루나** 한 칸씩만.
@@ -1063,7 +1063,7 @@ done
 
 - **구멍이 프로토타입에서 값을 얻는 경우** — `Array.prototype[0] = "p"` 를 두면 `HasProperty` 가 체인에서 찾아 **`forEach` 도 그 자리를 방문**한다. 이 배치는 그 probe를 돌리지 않았다 — **안 돌렸다.** 체인 자체는 [15번](../15-prototype-chain/2-summary.md)이 정본이다.
 - **엔진이 희소 배열을 어떻게 저장하나**(V8 의 elements kind) — 관찰 가능한 의미가 아니라 이 문서 밖이다. 성능 이야기도 **안 쟀다.**
-- **`Array.fromAsync` 의 node 버전** — node 22 이후 판에서 판별 블록의 `no` 가 `yes` 로 바뀌면 동작 (7)을 node 로도 돌린다.
+- **`Array.fromAsync` 의 node 판** — node 22 이후 판에서 판별 블록의 `no` 가 `yes` 로 바뀌면 동작 (7)을 node 로도 돌린다.
 
 ## 실행 환경
 
@@ -1107,7 +1107,7 @@ done
 | ★★★ **② 전수 격자**(핵심) | 구멍 하나짜리 배열 × 연산 **스물아홉 줄**. 「판이 ES5 이하면 건너뛴다」는 통설과 **어긋난 줄을 스크립트가 센다**(동작 (1)) |
 | ★★★ **① 추상 연산에 로그 심기** | 찾기 네 형제의 **방문한 인덱스**(동작 (3)) · `Array.fromAsync` 가 원본의 `next` 를 **언제 부르나**와 거부 뒤 **`finally` 가 도나**(동작 (7)) · `Array.from` 매핑 함수의 **인자 수와 `this`**(동작 (6)) |
 | ★★ **④ 예외의 `constructor.name` + `message`** | `Array(2.5)` · `Array(-1)` 의 `RangeError` · `Array.from(null)` · 아주 깊은 `flat(Infinity)` · 없는 판의 `Array.fromAsync` |
-| ★ **⑤ 두 판 대조기** | **이 주제의 node probe 일곱 개는 두 버전에서 전부 같았다.** 대조기의 `DIFFERS` 줄은 다른 주제의 probe다 |
+| ★ **⑤ 두 판 대조기** | **이 주제의 node probe 일곱 개는 두 판에서 전부 같았다.** 대조기의 `DIFFERS` 줄은 다른 주제의 probe다 |
 | ★ **해당 없음 — ③ 브랜드 태그** | 「이것이 배열인가」는 `flat` 이 `IsArray` 로 묻는 한 자리뿐이고, 그것은 동작 (5)의 `[3]` 이 **결과로** 보여 준다(`Set` 을 안 편다). 태그를 따로 읽을 거리가 없다 — **잴 것이 없다** |
 | ★ **해당 없음 — 진단의 `(행,열)`**(18-C) | `SyntaxError` 가 한 줄도 없다. 전부 런타임 의미다 — **잴 것이 없다** |
 | ★ **안 쟀다 — 성능** | 「`find` 가 `filter` 보다 빠르다」·「`includes` 가 `indexOf` 보다 느리다」·「`flat` 은 비싸다」를 **한 줄도 쓰지 않는다.** 콜백 **호출 횟수만** 셌다 |
@@ -1119,7 +1119,7 @@ done
 | 예외 **문구** — V8 의 글자다(`Invalid array length` · `Maximum call stack size exceeded` · `object null is not iterable …`). 종류만 명세가 정한다 | ★★★ 격자의 `skips`/`reads` 와 「**N / M**」 · 돌려받은 배열의 **구멍 위치** · 찾기 메서드의 **반환값과 방문한 인덱스** |
 | ★ **아주 깊은 배열에서 `flat(Infinity)` 가 터지는 깊이** — 명세에는 한계가 없고, 스택 크기는 엔진·설정의 몫이다. 이 버전에서 10만 겹이 `RangeError` 였을 뿐이다(재대조에서는 안 흔들렸다) | ★★ `Array.fromAsync` 로그의 **`next`/`settle` 순서** — 타이머가 가상 시간이라 기계 속도에 안 매인다(재대조 동일) |
 
-**선행** — [23 — `Map`·`Set` 과 약한 컬렉션](../23-map-set-and-weak-collections/2-summary.md)(★★★ `indexOf`/`includes` 가 `NaN` 에서 달라지는 것 — 거기서 쟀다) ·
+**선행** — [23 — `Map`·`Set` 과 약한 컬렉션](../23-map-set-and-weak-collections/2-summary.md)(★★★ `indexOf`/`includes` 가 `NaN` 에서 갈리는 것 — 거기서 쟀다) ·
 [18 — `for...in` 과 열거](../18-for-in-and-enumeration/2-summary.md)(구멍은 **프로퍼티가 없는 칸**이다 — `for-in` 은 건너뛰고 `for-of` 는 방문) ·
 [11 — 스프레드와 나머지](../11-spread-and-rest/2-summary.md)(스프레드와 `Array.from` 이 구멍을 채우고 `slice` 는 남긴다) ·
 [19 — 이터러블 프로토콜과 `for...of`](../19-iterable-protocol-and-for-of/2-summary.md)(`Array.from` 이 이터러블과 유사 배열을 **둘 다** 받는다) ·
@@ -1127,6 +1127,6 @@ done
 [24 — 배열 변형 메서드](../24-array-mutating-methods/2-summary.md)(이 주제가 갈라져 나온 곳).
 **이어지는 곳** — [25 — 배열 비변형·복사 메서드](../25-array-non-mutating-and-copy-methods/2-summary.md) · [27 — `Object` 정적 메서드](../27-object-static-methods/2-summary.md).
 
-★★ **경계 — `NaN` 에서 `indexOf` 와 `includes` 가 달라지는 것은 23번이 정본이다**(비교 격자 `9 / 56`). 여기서는 인용만 하고 **`-0` 과 구멍**으로 넓힌다.
+★★ **경계 — `NaN` 에서 `indexOf` 와 `includes` 가 갈리는 것은 23번이 정본이다**(비교 격자 `9 / 56`). 여기서는 인용만 하고 **`-0` 과 구멍**으로 넓힌다.
 ★★ **경계 — 스프레드·`apply`·`Array.from` 이 무엇을 받는가는 11번·19번이 정본이다.** 여기서는 `Array.from` 의 **매핑 함수·길이만 있는 객체·`Array(n)` 과의 짝**만 본다.
 ★ **경계 — `sort` 가 구멍을 끝으로 보내는 규칙은 24번이 정본이다.** 격자에는 `skips` 한 칸으로만 들어간다.

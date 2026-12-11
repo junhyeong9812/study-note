@@ -199,7 +199,7 @@ missing file: rejected with TypeError · code undefined
 ### 6. `var` 는 **`undefined` 로 초기화** · 렉시컬 선언(`let`·`const`·`class`)은 **바인딩만**(초기화 전) · **함수 선언은 곧바로 함수 객체로 초기화** — 3번의 `undefined` 한 칸 · TDZ 다섯 칸 · 함수 두 칸 ★★★
 
 - ★★★ 명세 `InitializeEnvironment` 의 세 걸음 그대로다 — `CreateMutableBinding` + `InitializeBinding(name, undefined)`(var) · `CreateMutableBinding`/`CreateImmutableBinding` 만(렉시컬) · `InstantiateFunctionObject` + `InitializeBinding`(함수 선언).
-- ★★ `export default 식` 과 `export default class` 는 렉시컬 쪽, `export default function` 은 **함수 선언** 쪽이다 — 격자에서 그렇게 달라졌다.
+- ★★ `export default 식` 과 `export default class` 는 렉시컬 쪽, `export default function` 은 **함수 선언** 쪽이다 — 격자에서 그렇게 갈렸다.
 
 ### 7. **16칸 전부 `A`** — TDZ 는 **「언제 읽나」** 의 문제다(05번) · `var` 로 바꾸면 **`ReferenceError` 대신 `undefined` 가 조용히 흐른다** ★★
 
@@ -281,7 +281,7 @@ node18 vs node20: identical 7 · differs 2   ·   node20 vs Chrome 151: identica
 
 이 파일의 출력은 **node v20.19.6**(기본 판) · **node v18.19.1**(대조) · **Chrome 151**(헤드리스 · 로컬 HTTP 서버) · x86-64 Linux 에서 실제로 돌려 얻은 것이고,
 블록은 **전부 캡처 파일에서 조립**했다.
-★★ **이 주제에서 두 node 버전이 달라진 probe는 없다.** Chrome 151 은 이름공간 쓰기 문구와 없는 파일의 거부 모양만 달랐다.
+★★ **이 주제에서 두 node 판이 달라진 probe는 없다.** Chrome 151 은 이름공간 쓰기 문구와 없는 파일의 거부 모양만 달랐다.
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다(`dynamic42e.cjs` 와 Chrome 쪽 소스는 [2-summary.md](2-summary.md) 동작 (3)·(5)).
 `js40b-42a/`(1번) · `js40b-42b/`(2번 · 10번) · `js40b-42c-cycle-grid.js`(3번 · 6번 · 7번 · 8번) · `js40b-42d/`(4번) · `js40b-42e/` + `js40b-42e-static.sh`(5번 · 9번).

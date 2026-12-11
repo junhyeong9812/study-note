@@ -225,7 +225,7 @@ node18 vs node20: identical 7 · differs 2   ·   node20 vs Chrome 151: identica
 
 이 파일의 출력은 **node v20.19.6**(기본 판) · **node v18.19.1**(대조) · **Chrome 151**(헤드리스) · x86-64 Linux 에서 실제로 돌려 얻은 것이고,
 블록은 **전부 캡처 파일에서 조립**했다.
-★★★ **판이 달라진 자리** — `message` 문구(node 대 Chrome) · node 18 `fetch` 의 `abort("mine")`(4번). 그 밖의 줄 순서·종류·숫자는 세 버전이 같았다.
+★★★ **판에 따라 달라진 자리** — `message` 문구(node 대 Chrome) · node 18 `fetch` 의 `abort("mine")`(4번). 그 밖의 줄 순서·종류·숫자는 세 판이 같았다.
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다(Chrome 의 `fetch` 소스는 [2-summary.md](2-summary.md) 동작 (4)).
 `js40b-41a-abort-mid-job.js`(1번 · 5번) · `js40b-41b-reasons.js`(2번 · 6번 · 10번) · `js40b-41c-signal-tree.js`(3번 · 8번) · `js40b-41-h-fetch.js` + `js40b-41-h-timeout-alone.js` + `js40b-41d-node-fetch.sh`(4번 · 7번 · 9번) · `js40b-41e-fetch.web.js`(4번).

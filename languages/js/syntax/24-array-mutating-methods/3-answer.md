@@ -76,7 +76,7 @@ d.push(...[2, 3])           -> 3   arr [1,2,3]
 - ★★★ **`a.push(3, 4)` 가 `4`** — 명세 `push` 는 마지막 단계에서 **새 `len`** 을 돌려준다. **넣은 값이 아니라 길이**다. `unshift(0)` 도 새 길이 `4`.
 - ★★ **빈 배열의 `pop()`·`shift()` 는 `undefined`** — 던지지 않는다. `[].push()` 는 `0`.
 - ★★★ **`splice` 는 지운 것들을 돌려준다** — `splice(1, 2)` 가 `["b","c"]`. 끼우기만 하면 `[]`.
-  ★ **인자 개수로 나뉜다** — `splice()` 는 **아무것도 안 지우고**(`[]`), `splice(2)` 는 **끝까지** 지운다. 명세가 「start 가 없으면 0 개」·「deleteCount 가 없으면 `len - actualStart`」를 따로 적는다.
+  ★ **인자 개수로 갈린다** — `splice()` 는 **아무것도 안 지우고**(`[]`), `splice(2)` 는 **끝까지** 지운다. 명세가 「start 가 없으면 0 개」·「deleteCount 가 없으면 `len - actualStart`」를 따로 적는다.
   `splice(1, 99)` 는 넘치는 개수를 **잘라서**(clamp) 끝까지, `splice(9, 1, 'x')` 는 start 를 **길이로 잘라서** 끝에 붙인다.
 - ★ **`push([2, 3])` 은 배열 하나를 원소 하나로** 넣어 반환 `2`, `push(...[2, 3])` 은 둘을 넣어 반환 `3`.
 
@@ -268,7 +268,7 @@ frozen []
   ★ **기준** — 「원본이 바뀌나」가 아니라 **「명세의 단계가 원본에 `Set`/`Delete` 를 부르나」**.
 - 예외의 **종류**는 명세 보장, 문구는 V8 의 것이다.
 
-### 7. 안정 정렬은 **ES2019(10판)부터** — 두 node 버전은 **둘 다 그 뒤**라 판 대조로는 못 보고 같은 키 격자로 보였다 ★★★
+### 7. 안정 정렬은 **ES2019(10판)부터** — 두 node 판은 **둘 다 그 뒤**라 판 대조로는 못 보고 같은 키 격자로 보였다 ★★★
 
 **소스**
 
@@ -335,7 +335,7 @@ lengths answering y: 10 / 10
 - ★★★ **9판(ES2018)** — "The sort is not necessarily stable (that is, elements that compare equal do not necessarily remain in their original order)."
   **10판(ES2019)** — "The sort must be stable (that is, elements that compare equal must remain in their original order)."
 - ★★ **최신 초안** — 그 문장을 `SortIndexedProperties` 의 조건으로 옮겼다. 「SortCompare 가 0 이면 원래 자리가 앞선 쪽이 앞」 — "if ℝ(SortCompare(old[j], old[k])) = 0, then π(j) < π(k); i.e., the sort is stable."
-- ★★ **이 머신의 node 18 과 20 은 둘 다 경계 뒤**다. 그래서 「판에 따라 갈리나」로는 물을 수 없고, **길이 열 가지 × 같은 키**로 「이 버전이 약속을 지키나」를 물었다 — `10 / 10`.
+- ★★ **이 머신의 node 18 과 20 은 둘 다 경계 뒤**다. 그래서 「판에 따라 갈리나」로는 물을 수 없고, **길이 열 가지 × 같은 키**로 「이 판이 약속을 지키나」를 물었다 — `10 / 10`.
   ★ 이것은 **확인 방법을 바꿔 물은 것**이다(제5의 상태). 바꾼 확인 방법이 못 보는 것 — **ES2019 이전 엔진이 실제로 불안정했나.** 이 머신에 그 판이 없다.
 - ★ `[3]` 두 번 나눠 정렬이 되는 것이 안정성의 쓸모다 — `dev` 무리 안에서 등급 순이 남았다.
 
@@ -573,7 +573,7 @@ document.write('<script src="' + location.search.slice(1) + '"><\/script>');
 블록은 **전부 캡처 파일에서 조립**했다(손으로 옮긴 출력이 하나도 없다).
 
 ★★ **예외는 `e.constructor.name` 과 `e.message` 로만 찍었다** — 스택트레이스에는 절대 경로가 박혀 재현이 안 된다.
-★★★ **이 주제의 probe는 두 node 버전에서 한 글자도 같았다** — 판 대조기의 집계 줄은 [2-summary.md](2-summary.md) 맨 위 부분에 있다.
+★★★ **이 주제의 probe는 두 node 판에서 한 글자도 같았다** — 판 대조기의 집계 줄은 [2-summary.md](2-summary.md) 맨 위 부분에 있다.
 ★★ **8번의 둘째 블록(난수 비교 함수)은 분포를 찍지 않는다** — 가짓수만 찍어 달라지지 않게 만들었다.
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다(7·8·10번의 소스만 여기 싣는다).

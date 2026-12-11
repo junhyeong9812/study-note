@@ -327,7 +327,7 @@ methods that read species 7 / 14
 
 - ★★★ 명세의 함수 `String ( value )` 가 **「`NewTarget` 이 없고 값이 심볼이면 `SymbolDescriptiveString`」** 을 **`ToString` 보다 먼저** 한다. 그 샛길이 **문자열 쪽에만** 있다.
   템플릿 리터럴·`+ ''`·`concat`·`join` 은 추상 연산 **`ToString`** 을 부르고, `ToString` 은 심볼이면 던진다. **`Number()` 는 `ToNumber` 를 곧장 부른다** — 샛길이 없다.
-- ★★ 그래서 「명시적 변환은 된다」는 틀리다 — **`Number(s)` 는 명시적인데 던진다.** 달라지는 곳은 「명시적이냐」가 아니라 「**그 함수가 심볼을 따로 챙기느냐**」다.
+- ★★ 그래서 「명시적 변환은 된다」는 틀리다 — **`Number(s)` 는 명시적인데 던진다.** 갈리는 곳은 「명시적이냐」가 아니라 「**그 함수가 심볼을 따로 챙기느냐**」다.
 - ★ 로그에 심볼 키를 끼우려면 **`String(k)`** 이나 **`k.description`** 이다. `` `${k}` `` 는 **로그 자체가 예외를 낸다.**
 
 ### 8. `Symbol.for` — **같은 문자열이면 realm 을 넘어 같은 심볼이고, 그래서 약한 키가 못 된다**
@@ -418,7 +418,7 @@ symbol kinds accepted as a WeakMap key 0 / 3
 - ★★★ 언어가 잘 알려진 심볼 키를 읽을 때는 대개 명세의 `GetMethod` 를 쓴다 — 값이 `undefined`·`null` 이면 **「없음」으로 돌려주고**, 함수가 아니면 **`TypeError` 로 던진다.**
   그래서 `toPrimitive: null` 은 `valueOf` 로 넘어가고, `toPrimitive: 1` 과 `hasInstance: 1` 은 **같은 문구**(`number 1 is not a function`)로 던진다.
 - ★★ `Symbol.iterator` 에도 같은 「없음」이 선다 — 10번 `[2]` 에서 `undefined` 로 지운 배열을 **`Array.from` 은 「이터레이터 없음」으로 읽고 유사 배열 경로로** 갔다.
-  `for...of`·스프레드는 없으면 **이터러블이 아니라고 던진다** — 「없음」을 받은 **소비자가 무엇을 하느냐**가 달라진 것이다.
+  `for...of`·스프레드는 없으면 **이터러블이 아니라고 던진다** — 「없음」을 받은 **소비자가 무엇을 하느냐**가 갈린 것이다.
 
 ### 10. `Symbol.iterator` 교체 — **이터러블 소비자 넷만 따라가고 인덱스로 읽는 쪽은 그대로; 지우면 `Array.from` 은 유사 배열로 우회**
 
@@ -534,7 +534,7 @@ a `using` declaration: compiled
 | 소스 | 무엇을 고정하나 | 몇 번 · 어디서 |
 |---|---|---|
 | `js20b-22c-toprimitive-hints.js` | ★★★ **연산 24가지의 hint** · 메서드 자리의 `null`/`1`/객체/심볼 · `Date` 의 자체 `toPrimitive` | node20 1벌 + node18 대조 1벌(같음) |
-| `js20b-22b-key-grid.js` | ★★★ 키 종류 5 × 문법 10 격자 · 「달라진 항목 `6 / 10`」 · own 키 순서 | node20 1벌 + node18 대조 1벌(같음) |
+| `js20b-22b-key-grid.js` | ★★★ 키 종류 5 × 문법 10 격자 · 「달라진 칸 `6 / 10`」 · own 키 순서 | node20 1벌 + node18 대조 1벌(같음) |
 | `js20b-22a-basics.js` | ★★ `new Symbol` · `description` · 변환 여섯 가지 「`5 / 6`」 · JSON | node20 1벌 + node18 대조 1벌(같음) |
 | `js20b-22e-tostringtag.js` | ★★★ 태그 대 슬롯 판별 「`7 / 7`」 · 태그의 출처 · 지우기 | node20 1벌 + node18 대조 1벌(같음) |
 | `js20b-22d-hasinstance.js` | ★★ `hasInstance` 의 인자·`ToBoolean` · 우변 문구 셋 · 대입 대 `defineProperty` | node20 1벌 + node18 대조 1벌(같음) |
@@ -542,7 +542,7 @@ a `using` declaration: compiled
 | `js20b-22g-other-hooks.js` | ★★ `iterator` 교체·삭제 · `isConcatSpreadable` · `match` · `unscopables` | node20 1벌 + node18 대조(갈림 — `unscopables` 키 목록 한 줄) |
 | `js20b-22h-registry.js` | ★★ 레지스트리 같음 · `keyFor` · `vm` realm · 약한 키 「`2 / 3`」 | node20 1벌 + **node18 판도 싣는다**(달라진 블록 · `0 / 3`) |
 | `js20b-22i-wellknown.js` · `js20b-22j-wellknown-chrome.web.js` | 잘 알려진 심볼 목록 · `using` 컴파일 여부 | node20 · **node18**(갈림 — 문구) · Chrome 151 각 1벌 |
-| `js20b-versions.sh` · `js20b-features.js` | 이 문서의 모든 출력이 **어느 버전에서 나왔나** · 판별 기능 표 | 1벌 |
+| `js20b-versions.sh` · `js20b-features.js` | 이 문서의 모든 출력이 **어느 판에서 나왔나** · 판별 기능 표 | 1벌 |
 | `js20b-vdiff.sh` | **두 버전이 달라진 probe 수** — 이 주제의 것은 넷 | 1벌(아래) |
 
 ```sh
@@ -664,7 +664,7 @@ identical 18  ·  differs 6  ·  total 24
   `object.constructor[Symbol.species] is not a constructor` · `First argument to String.prototype.startsWith must not be a regular expression` · `arr is not iterable` ·
   `Invalid value used as weak map key` · `WeakRef: invalid target`(node20) / `WeakRef: target must be an object`(node18) · `Unexpected identifier` 계열.
   **종류(`TypeError`·`SyntaxError`)만 명세가 정한다.**
-- ★★ **`unscopables` 객체의 키 순서** — 두 버전이 다르다.
+- ★★ **`unscopables` 객체의 키 순서** — 두 판이 다르다.
 - ★★ **node18 에 ES2023 기능(배열 복사 메서드 · 심볼 약한 키)이 없는 것** · **`Symbol.dispose` 가 세 판에 있는 것**(ES2026 본문에 없다) · **`using` 을 Chrome 151 만 컴파일하는 것.**
 - ★ **`node:vm` 의 realm** — 호스트 API 다.
 
@@ -694,7 +694,7 @@ identical 18  ·  differs 6  ·  total 24
 블록은 **전부 캡처 파일에서 조립**했다(손으로 옮긴 출력이 하나도 없다).
 
 ★★ **예외는 `이름 「메시지」` 꼴로만 찍었다** — 스택트레이스에는 절대 경로가 박혀 재현이 안 된다.
-★★★ **이 주제는 두 버전이 달라진 블록을 넷 갖고 있다**(`22f`·`22g`·`22h`·`22i`) — 6번·8번·11번 답에 node18 판을 나란히 싣는다.
+★★★ **이 주제는 두 판이 달라진 블록을 넷 갖고 있다**(`22f`·`22g`·`22h`·`22i`) — 6번·8번·11번 답에 node18 판을 나란히 싣는다.
 ★ **표준 출력과 표준 오류를 한 블록에도 안 섞었다** — 모든 예외를 `catch` 해 표준 출력으로 찍었다.
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다.

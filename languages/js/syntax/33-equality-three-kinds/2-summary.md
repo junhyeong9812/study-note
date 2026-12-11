@@ -164,7 +164,7 @@ Python 3.12.3
 | ★ **`String.prototype.includes`** | **해당 없음** — 비교가 아니라 `ToString` 뒤 부분 문자열 | (`'NaN'.includes(NaN)` 참) | (`String(-0)` 이 `"0"`) | — | **새로** — 동작 (3) |
 
 - ★★★ **인용 10행 · 새로 잰 7행**이다. 새 7행 중 **6행은 비교 알고리즘 하나로 떨어지고**, `String.prototype.includes` 한 행은 **비교가 아님**을 보였다(해당 없음).
-- ★★★ **`NaN` 을 찾는 자리와 못 찾는 자리가 한 줄로 나뉜다** — SameValueZero·SameValue 쪽(`includes`·`Map`·`Set`·`groupBy`·`Object.is`)은 찾고, `===` 쪽(`indexOf`·`switch`·`findIndex(x => x === b)`)은 못 찾는다.
+- ★★★ **`NaN` 을 찾는 자리와 못 찾는 자리가 한 줄로 갈린다** — SameValueZero·SameValue 쪽(`includes`·`Map`·`Set`·`groupBy`·`Object.is`)은 찾고, `===` 쪽(`indexOf`·`switch`·`findIndex(x => x === b)`)은 못 찾는다.
 - ★★★ **`-0` 을 가르는 자리는 SameValue 둘뿐**이다 — `Object.is` 와 **`Object.defineProperty` 의 재정의 판정**. 나머지는 전부 `+0` 과 같다고 본다.
 - ★★ **저장까지 바꾸는 자리는 「키를 보관하는」 셋** — `Map`·`Set`·`Map.groupBy`. **배열(`includes`)은 비교만 SameValueZero 이고 저장은 그대로**다(26번).
 - ★ `instanceof` 도 명세상 **SameValue** 를 쓴다(`OrdinaryHasInstance` 가 프로토타입 객체를 `SameValue` 로 견준다) — 그러나 **객체끼리의 비교라 `===` 와 구별할 방법이 없다.** 잴 것이 없어 표에 넣지 않았다(해당 없음).
@@ -422,7 +422,7 @@ row("frozen { k: 0 }, redefine with -0", shot(() => (Object.defineProperty(Objec
 
 ### (2) ★★★ `indexOf` 를 `includes` 로(또는 거꾸로) 바꿔도 같다고 믿는다
 
-**`NaN` 행에서 달라진다**(23번 · 26번). 게다가 **구멍 행에서도** 달라진다(26번 동작 (1)).
+**`NaN` 행에서 갈린다**(23번 · 26번). 게다가 **구멍 행에서도** 갈린다(26번 동작 (1)).
 
 ### (3) ★★★ `Object.is` 를 「더 엄격한 `===`」로 읽는다
 
@@ -448,7 +448,7 @@ row("frozen { k: 0 }, redefine with -0", shot(() => (Object.defineProperty(Objec
 
 ### 명세 보장 — 어느 엔진에서도 같아야 하는 것
 
-- ★★★ 네 알고리즘의 정의 — `IsStrictlyEqual` · `IsLooselyEqual` · `SameValue` · `SameValueZero` 가 `NaN`·`±0` 에서 달라지는 방식.
+- ★★★ 네 알고리즘의 정의 — `IsStrictlyEqual` · `IsLooselyEqual` · `SameValue` · `SameValueZero` 가 `NaN`·`±0` 에서 갈리는 방식.
 - ★★★ **어느 자리가 어느 알고리즘을 부르나** — `CaseClauseIsSelected` 의 `IsStrictlyEqual` · `ValidateAndApplyPropertyDescriptor` 의 `SameValue` · `Map.groupBy` 의 `CanonicalizeKeyedCollectionKey` + `AddValueToKeyedGroup` 의 `SameValue`(키를 먼저 `+0` 으로 접은 뒤 — 결과적으로 SameValueZero) · TypedArray `includes`/`indexOf` · `Array.prototype.includes`/`indexOf`.
 - ★★ `Map`/`Set`/`Map.groupBy` 가 **`-0` 을 `+0` 으로 접어 저장하는 것**.
 
@@ -478,7 +478,7 @@ row("frozen { k: 0 }, redefine with -0", shot(() => (Object.defineProperty(Objec
 
 ## 핵심 문장
 
-1. ★★★ 동등성 알고리즘은 **넷**(IsStrictlyEqual · IsLooselyEqual · SameValue · SameValueZero)이고, `==` 의 강제 변환을 빼면 **`NaN` 과 `-0` 두 행에서만** 달라진다.
+1. ★★★ 동등성 알고리즘은 **넷**(IsStrictlyEqual · IsLooselyEqual · SameValue · SameValueZero)이고, `==` 의 강제 변환을 빼면 **`NaN` 과 `-0` 두 행에서만** 갈린다.
 2. ★★★ **`NaN` 을 찾는 자리**는 SameValue·SameValueZero 쪽(`Object.is`·`includes`·`Map`·`Set`·`groupBy`)이고, **`-0` 을 가르는 자리**는 SameValue 둘(`Object.is`·`defineProperty` 재정의)뿐이다.
 3. ★★★ 새로 잰 네 열(`switch`·`findIndex(===)`·재정의·`groupBy`)은 **전부 기준 넷 중 하나와 서명이 글자까지 같았다**(node `3 / 3` · Chrome `4 / 4`).
 4. ★★ `Map`·`Set`·`Map.groupBy` 는 **`-0` 을 `+0` 으로 바꿔 저장**하고, 배열과 `Float64Array` 는 그대로 담는다.
@@ -558,7 +558,7 @@ row("frozen { k: 0 }, redefine with -0", shot(() => (Object.defineProperty(Objec
 | 예외 **문구**(`Cannot redefine property: k`) — V8 의 글자 | ★★★ 격자의 **`y`/`n`** 과 서명 · 「같은 열 N / M」 · 저장된 키가 `-0` 인가 |
 | `Map.groupBy` 열이 **어느 엔진에 있나** — 판의 사정(node 두 판 `(absent)`) | ★★ **이 주제의 probe에는 재실행에서 달라진 항목이 없다**(재대조 동일) |
 
-**선행** — [02 — 강제 변환과 `==` 대 `===`](../02-coercion-and-loose-equality/2-summary.md)(직접 선행 — ★★★ **`==`·`===`·`Object.is` 의 675칸**, `===` 와 `Object.is` 가 **정확히 두 칸**에서 달라진다) ·
+**선행** — [02 — 강제 변환과 `==` 대 `===`](../02-coercion-and-loose-equality/2-summary.md)(직접 선행 — ★★★ **`==`·`===`·`Object.is` 의 675칸**, `===` 와 `Object.is` 가 **정확히 두 칸**에서 갈린다) ·
 [23 — `Map`·`Set` 과 약한 컬렉션](../23-map-set-and-weak-collections/2-summary.md)(★★★ **비교 자리 여덟 곳의 격자 `9 / 56`** · `-0` 을 `+0` 으로 **바꿔 저장** · 집합 연산과 Upsert 의 `-0`) ·
 [26 — 배열 탐색·평탄화·생성](../26-array-search-flatten-and-create/2-summary.md)(★★ **`-0` 은 `indexOf`/`includes` 를 안 가른다** · `lastIndexOf` · 구멍 · `findIndex(Number.isNaN)`) ·
 [14 — 프로퍼티 디스크립터와 동결](../14-property-descriptors-and-freezing/2-summary.md)(재정의가 막히는 27칸 — 동작 (3)의 무대).

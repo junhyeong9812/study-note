@@ -45,7 +45,7 @@ Google Chrome 151.0.7922.173
 > | ★★★ **두 번 컴파일**(그대로 / `"use strict";` 붙여) | **설정이 답을 바꾸는 칸이 몇 개인가** — 세어서 고정 행으로 둔다 |
 > | ★★ **④ 예외의 `constructor.name` + `message`** | 「조용한 실패」가 어디서 「시끄러운 실패」로 바뀌나 |
 > | ★ **③ 브랜드 태그** `Object.prototype.toString.call` | `arguments` 가 배열이 아니라는 것 · 형태마다 다른 브랜드 |
-> | ★ **⑤ 두 판 대조기 + 브라우저** | 판이 달라진 항목 · 호스트가 정하는 항목이 있나 |
+> | ★ **⑤ 두 판 대조기 + 브라우저** | 판에 따라 달라진 항목 · 호스트가 정하는 항목이 있나 |
 > | ★ **해당 없음 — ⑥ `toFixed(20)`** | 이 주제에는 **부동소수점이 닿는 칸이 한 칸도 없다.** 잴 것이 없다 |
 > | ★ **해당 없음 — ⑦ `\uXXXX` 펼치기** | 식별자·문자열 인코딩이 답을 바꾸는 자리가 없다 |
 > | ★ **해당 없음 — 「여러 번 돌려 실행 간 차이를 본다」** | 난수·시각·순서 비보장이 한 칸도 없다 |
@@ -55,7 +55,7 @@ Google Chrome 151.0.7922.173
 > | 실행마다 달라진다(근거로 쓰지 않는다) | 달라지지 않는다(근거로 쓴다) |
 > |---|---|
 > | Node 스택트레이스의 **절대 경로** — 한 줄도 싣지 않았다 | ★★★ **격자의 칸 값**(`length`·`name`·`prototype` 소유 여부) |
-> | 예외 **문구**(버전이 오르면 바뀐다 — 실제로 하나 바뀌었다) | ★★★ **엄격·비엄격이 달라진 항목의 개수** |
+> | 예외 **문구**(버전이 오르면 바뀐다 — 실제로 하나 바뀌었다) | ★★★ **엄격·비엄격이 달라진 칸의 개수** |
 > | 브라우저 UA 문자열의 뒷자리 | ★★ **예외의 종류** · `SyntaxError` 냐 `TypeError` 냐 |
 > | — | ★★ **기본값 평가 횟수** · `arguments` 연동 여부 |
 >
@@ -92,7 +92,7 @@ Google Chrome 151.0.7922.173
    ★ 화살표는 「짧은 함수」가 아니라 「칸이 없는 함수」다.
 ```
 
-**매개변수 목록은 두 종류로 나뉜다 — 그리고 그 갈림이 `arguments` 를 끊는다.**
+**매개변수 목록은 두 종류로 갈린다 — 그리고 그 갈림이 `arguments` 를 끊는다.**
 
 ```text
    단순 목록(simple parameter list)      f(a, b, c)
@@ -130,7 +130,7 @@ Google Chrome 151.0.7922.173
 
 ### (1) ★★★ 전수 격자 — 열여섯 형태를 한 화면에
 
-**먼저 격자를 받아 놓고 그 격자를 문장으로 읽는다.** 이 주제의 핵심가 이것이다.
+**먼저 격자를 받아 놓고 그 격자를 문장으로 읽는다.** 이 주제의 핵심이 이것이다.
 
 ```js
 // js08b-08a-forms.js
@@ -297,15 +297,15 @@ console.log("  " + "Symbol.iterator?".padEnd(22) + String(typeof outerArgs[Symbo
   격자에 **반례가 두 개** 있다 — 제너레이터(`prototype` 있음 · `new` 안 됨)와 bound 함수(`prototype` 없음 · `new` 됨).
   ★ 외울 것은 프로퍼티가 아니라 「**생성자로 쓰일 자격이 따로 있다**」이다.
 - ★★ **메서드 단축 표기도 `prototype` 이 없다.** `{ m() {} }` 는 `{ m: function () {} }` 와 **같은 것이 아니다.**
-  눈으로는 구분이 안 되고 **격자에서만 달라진다.**
+  눈으로는 구분이 안 되고 **격자에서만 갈린다.**
 - ★★ **`class` 는 `typeof` 가 `"function"` 이고 브랜드도 `[object Function]` 인데 그냥 부르면 `TypeError` 다.**
   「형태가 다르다」가 아니라 「**호출 규약이 다르다**」이다.
-- ★ **브랜드 태그는 세 갈래로만 달라진다** — `[object Function]` · `[object GeneratorFunction]` · `[object AsyncFunction]`.
-  화살표·메서드·클래스는 전부 `[object Function]` 이라 **브랜드로는 안 달라진다.** 이 주제에서 브랜드는 보조 창이다.
+- ★ **브랜드 태그는 세 갈래로만 갈린다** — `[object Function]` · `[object GeneratorFunction]` · `[object AsyncFunction]`.
+  화살표·메서드·클래스는 전부 `[object Function]` 이라 **브랜드로는 안 갈린다.** 이 주제에서 브랜드는 보조 창이다.
 - ★ **`name` 은 「어디에 놓였는가」가 정한다.** 익명 함수라도 `const` 로 받으면 그 이름이 붙고,
   **배열 원소로 놓으면 빈 문자열**이다. 붙일 자리가 없기 때문이다.
 
-### (2) ★★★ 호이스팅 — 세 형태가 줄 위에서 달라진다
+### (2) ★★★ 호이스팅 — 세 형태가 줄 위에서 갈린다
 
 ```js
 // js08b-08b-hoisting.js
@@ -1090,7 +1090,7 @@ for (const [label, src] of FORMS) {
   화살표는 **모드와 무관하게** 금지다. 즉 **금지 조건이 셋**이다 — 엄격이거나, 목록이 단순하지 않거나, 화살표이거나.
 - ★ **나머지 매개변수는 마지막이어야 하고 기본값을 못 가진다.** 문구가 서로 달라
   (`Rest parameter must be last formal parameter` 대 `may not have a default initializer`)
-  **어느 규칙에 걸렸는지가 메시지로 나뉜다.**
+  **어느 규칙에 걸렸는지가 메시지로 갈린다.**
 - ★ **꼬리 쉼표는 매개변수 목록에서는 되고 나머지 매개변수 뒤에서는 안 된다.**
 
 ### (7) ★★ 두 버전에서 돌려 보면 — 달라진 항목이 하나 있다
@@ -1353,7 +1353,7 @@ function bad7(eval) {}                  // 엄격에서만 금지 -- 비엄격�
 - ★★ **예외 문구 전부.** `Duplicate parameter name not allowed in this context` ·
   `Illegal 'use strict' directive in function with non-simple parameter list` ·
   `Rest parameter must be last formal parameter` 는 **V8 의 말**이다. 종류(`SyntaxError`)만 명세다.
-- ★★★ **두 버전에서 실제로 하나가 바뀌었다** — `Unexpected identifier` 가 `Unexpected identifier 'yield'` 로.
+- ★★★ **두 판에서 실제로 하나가 바뀌었다** — `Unexpected identifier` 가 `Unexpected identifier 'yield'` 로.
   **문구를 근거로 쓰면 판이 오를 때 문서가 조용히 틀린다**는 것을 이 주제가 스스로 증명한다.
 - ★ **`new Function` 이 만든 함수의 `name` 이 `"anonymous"` 인 것**은 명세가 정한 값이지만,
   **그 함수가 어느 스코프를 보는지**(전역만 본다)는 이 격자가 다루지 않는다.

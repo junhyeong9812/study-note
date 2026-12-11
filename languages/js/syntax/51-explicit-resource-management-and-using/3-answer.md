@@ -202,7 +202,7 @@ supported cells: 11 / 21
 - ★★★ **`null` 이어도 한 틱**(`[3]` 대 `[4]`) — 명세 NOTE 「null·undefined 여도 **여전히 Await** 하도록 기록한다」. `Symbol.dispose` 만 있는 값도 같은 한 틱을 치른다(`[2]`).
 - ★★ 동기 `using` 은 `Symbol.asyncDispose` 를 **찾지 않는다**(`[5]`).
 
-### 7. `[2]` — `finally` 안의 해제가 던진 오류가 **`try` 의 완료를 바꿔 쥐어** 본문 오류가 **흔적 없이** 사라진다 — 32번 동작 (2) `[4]` 와 같은 칸 · `[3]` — node 20 은 **`SuppressedByHand`**, Chrome 151 은 **`SuppressedError`** — Chrome 에만 진짜 생성자가 있어 소스의 `typeof SuppressedError === "function"` 분기가 달라졌다 ★★
+### 7. `[2]` — `finally` 안의 해제가 던진 오류가 **`try` 의 완료를 바꿔 쥐어** 본문 오류가 **흔적 없이** 사라진다 — 32번 동작 (2) `[4]` 와 같은 칸 · `[3]` — node 20 은 **`SuppressedByHand`**, Chrome 151 은 **`SuppressedError`** — Chrome 에만 진짜 생성자가 있어 소스의 `typeof SuppressedError === "function"` 분기가 갈렸다 ★★
 
 **출력**
 
@@ -332,7 +332,7 @@ tsc -p . --target esnext --outDir out-esnext   exit=0
 
 - ★ 캡처를 두 번 돌려 정규화 대조했다 — 실행마다 바뀌는 칸이 **없었다**(「실행 환경」 실행마다 달라지는 항목 표).
 
-**구현 의존 항목 — 버전이 오르면 다시 돌릴 것** — ★★★ **1번 격자 전체**(node 가 문법을 받는 판이 오면 칸이 바뀐다 · 그때 `Symbol.keyFor(Symbol.dispose)` 도) · 2번 · 3번의 **문구** · 4번 `[6]` 의 `message` · **8번의 헬퍼 모양**(tsc 버전). 순서와 중첩 모양(3번 · 4번 · 6번)은 명세 칸이라 판이 올라도 같아야 한다.
+**구현 의존 항목 — 판이 오르면 다시 돌릴 것** — ★★★ **1번 격자 전체**(node 가 문법을 받는 판이 오면 칸이 바뀐다 · 그때 `Symbol.keyFor(Symbol.dispose)` 도) · 2번 · 3번의 **문구** · 4번 `[6]` 의 `message` · **8번의 헬퍼 모양**(tsc 판). 순서와 중첩 모양(3번 · 4번 · 6번)은 명세 칸이라 판이 올라도 같아야 한다.
 
 ## 실행 환경
 

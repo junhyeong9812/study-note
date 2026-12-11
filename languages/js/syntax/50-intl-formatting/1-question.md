@@ -3,7 +3,7 @@
 ## 이 파일을 푸는 법
 
 - ★★ **예측형 문항(1\~6)은 소스만 보고 출력을 적어 본 뒤** 답을 연다.
-- ★★★ **2번은 칸마다 글자를 다 맞히려 하지 마라** — 먼저 「**세 버전이 같을까 다를까**」만 칸마다 적고, 다르다고 본 칸에 **무엇이** 다를지 적어라.
+- ★★★ **2번은 칸마다 글자를 다 맞히려 하지 마라** — 먼저 「**세 판이 같을까 다를까**」만 칸마다 적고, 다르다고 본 칸에 **무엇이** 다를지 적어라.
 - ★ 각 문항 끝에서 스스로 물어라 — 「**이 글자가 다음 판에서 바뀌면 누구의 잘못인가**」.
 
 ## 질문
@@ -151,7 +151,7 @@ paste <(printf '%s\n' "$a") <(printf '%s\n' "$b") <(printf '%s\n' "$c") | awk -F
   END { if (!bad) print "cells where the runtimes differ: " d+0 " / " n }'
 ```
 
-- ★★★ 마지막 줄 `cells where the runtimes differ: N / 42` 의 N 은? 달라지는 항목은 어느 행인가?
+- ★★★ 마지막 줄 `cells where the runtimes differ: N / 42` 의 N 은? 달라지는 칸은 어느 행인가?
 - ★★ `NumberFormat` 여섯 행 · `compact` 네 행의 글자는?
 - ★★ `sort()` · `Collator de` · `Collator sv` 세 행의 순서는?
 
@@ -318,7 +318,7 @@ run('RelativeTimeFormat("en").format(1, "fortnight")', () => new Intl.RelativeTi
 
 **환경** — node v18.19.1(시스템 ICU 74.2) · v20.19.6(ICU 77.1) · Google Chrome 151 · x86-64 Linux. 블록마다 `TZ`·`LANG`·`LC_ALL` 을 배너 또는 `.sh` 에 적었다.
 
-★★★ **이 주제의 핵심은 포맷 격자다** — 42칸 × 판 셋의 출력 문자열과 「판이 달라진 항목 N / M」. **2번 · 3번 · 7번 문항이 이 주제의 중심이다.**
+★★★ **이 주제의 핵심은 포맷 격자다** — 42칸 × 판 셋의 출력 문자열과 「판에 따라 달라진 칸 N / M」. **2번 · 3번 · 7번 문항이 이 주제의 중심이다.**
 
 **선행** — [49](../49-date-and-temporal/2-summary.md) · [03](../03-numbers-and-bigint/2-summary.md) · [04](../04-strings-and-utf16/2-summary.md).
 

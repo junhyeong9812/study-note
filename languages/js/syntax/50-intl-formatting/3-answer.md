@@ -2,7 +2,7 @@
 
 ## 정답
 
-### 1. `[2]` 두 줄 다 **`zz-ZZ` 를 뺀 일곱**(세 판 같음) · `zz-ZZ` → **`en-US`** · `de-ZZ` → **`de`** · `x-nope` → **`RangeError`** · `[4]` 가 **`1.234,5`** 라 **full-icu**(세 버전 다) ★★
+### 1. `[2]` 두 줄 다 **`zz-ZZ` 를 뺀 일곱**(세 판 같음) · `zz-ZZ` → **`en-US`** · `de-ZZ` → **`de`** · `x-nope` → **`RangeError`** · `[4]` 가 **`1.234,5`** 라 **full-icu**(세 판 다) ★★
 
 **출력**
 
@@ -74,7 +74,7 @@
 
 - ★★★ **없는 로케일은 대체**(예외 없음), **틀린 태그는 거절**(`RangeError`)이다. 대체를 보는 창은 `resolvedOptions().locale` 하나다.
 - ★★ small-icu 면 `de-DE` 도 영어 데이터로 적혔을 것이다 — ★ 이 머신에 small-icu 빌드가 없어 **그 대조는 못 잰 것**이다. 여기서 근거는 「**독일어 글씨가 왔다**」 쪽이다.
-- ★ 판이 달라진 것은 `[1]`(판 문자열 · `DurationFormat` — Chrome 만 `function`)과 `x-nope` 의 **문구**뿐이다.
+- ★ 판에 따라 달라진 것은 `[1]`(판 문자열 · `DurationFormat` — Chrome 만 `function`)과 `x-nope` 의 **문구**뿐이다.
 
 ### 2. **`3 / 42`** — `de-CH`(Chrome 만 `'`) · `formatRange en-US`(Chrome 만 U+0020) · `typeof Intl.DurationFormat`(Chrome 만 `function`) · `a o z ä ö` / `a ä o ö z` / `a o z ä ö` ★★★
 
@@ -246,7 +246,7 @@ rows where by hand and en-US differ: 3 / 8
 **왜 그런가**
 
 - ★★★ 인자 없는 호출은 **`LC_ALL`, 없으면 `LANG`** 에서 로케일을, **`TZ`** 에서 시간대를 읽었다(두 런타임 같음). `LC_ALL` 이 있으면 `LANG` 은 무시됐다.
-- ★★ Chrome 은 태그를 **언어만** 남겼고 출력 글자는 node 와 같았다 — 기본 로케일을 문자열로 비교하는 코드만 달라진다.
+- ★★ Chrome 은 태그를 **언어만** 남겼고 출력 글자는 node 와 같았다 — 기본 로케일을 문자열로 비교하는 코드만 갈린다.
 
 ### 6. 여덟 줄이 예외 — **`RangeError`**: `x-nope` · `en_US` · `EURO` · `money` · `Mars/Olympus` · `fortnight` / **`TypeError`**: `style: "currency"` 만 · `timeStyle` + `timeZoneName` · 예외 없음 — **`zz-ZZ`**(`en-US`) · **`XYZ`**(`XYZ<U+00A0>1.00`) ★
 
@@ -306,7 +306,7 @@ Chrome 151 — 같은 파일.
 
 ### 11. **기본 로케일**(`LC_ALL` → `LANG`)과 **기본 시간대**(`TZ`) · 서버 로그 — **`toISOString()` 같은 고정 형식**(UTC · 로케일 무관) ★
 
-- ★ 5번의 일곱 줄이 같은 `T` 를 **일곱 가지 글자**로 적었다 — 로그를 다른 기계에서 다시 읽으면 파싱이 실행마다 달라진다. 시간대 규칙은 49번의 몫이다.
+- ★ 5번의 일곱 줄이 같은 `T` 를 **일곱 가지 글자**로 적었다 — 로그를 다른 기계에서 다시 읽으면 파싱이 달라진다. 시간대 규칙은 49번의 몫이다.
 
 ## 실행 검증
 
@@ -319,7 +319,7 @@ Chrome 151 — 같은 파일.
 | `js48b-50e-default-locale.js` + `.sh` | ★★ `LANG` 넷 · `LC_ALL` · `TZ` 둘 | node20 · Chrome 151 |
 | `js48b-50f-rejected-options.js` | ★ 예외 이름 · 문구 | node20 · Chrome 151(문구 둘 다름) · node18(같음) |
 
-세 판 대조기 — 한 번씩 싣는 블록이 세 버전에서 같았나.
+세 판 대조기 — 한 번씩 싣는 블록이 세 판에서 같았나.
 
 ```text
 ===== ./js48b-50g-three-runtimes.sh (exit=0) =====
@@ -329,7 +329,7 @@ js48b-50f-rejected-options.js    node18/node20 identical  node20/Chrome DIFFERS
 pairs identical 4 · differ 2
 ```
 
-**구현 의존 항목 — 버전이 오르면 다시 돌릴 것** — ★★★ **2번 격자 전체**(ICU·CLDR 이 오르면 글자가 바뀔 수 있다 · 특히 공백의 종류) · 3번(node 의 공백 · Chrome 의 공백) · 6번의 문구 · 5번의 Chrome 태그 모양(`de` 대 `de-DE`). 손으로 만든 열(4번)은 로케일 데이터를 안 읽으므로 판이 올라도 같아야 한다.
+**구현 의존 항목 — 판이 오르면 다시 돌릴 것** — ★★★ **2번 격자 전체**(ICU·CLDR 이 오르면 글자가 바뀔 수 있다 · 특히 공백의 종류) · 3번(node 의 공백 · Chrome 의 공백) · 6번의 문구 · 5번의 Chrome 태그 모양(`de` 대 `de-DE`). 손으로 만든 열(4번)은 로케일 데이터를 안 읽으므로 판이 올라도 같아야 한다.
 
 ## 실행 환경
 

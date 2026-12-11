@@ -840,7 +840,7 @@ caller: before f() > f: line 1 > caller: after f() -- got Promise
 **선행** — [37 — Promise 상태 모델](../37-promise-state-model/2-summary.md)(직접 선행 — ★★★ **흡수 규칙과 틱 세는 창**이 거기서 온다 · 미처리 거부) ·
 [36 — 이벤트 루프와 마이크로태스크](../36-event-loop-and-microtasks/2-summary.md)(★★ **`A1` 이 `S2` 보다 먼저**였던 것 — 여기서 정본으로 다시 잰다) ·
 [20 — 제너레이터](../20-generators/2-summary.md)(★★★ **`yield` ↔ `await`** — 멈췄다 이어 도는 함수. 동작 (8)이 러너로 같은 로그를 낸다) ·
-[32 — 오류 처리와 `Error`](../32-error-handling-and-error/2-summary.md)(★★ **`try`/`catch`/`finally` 의 흐름** — `return` 과 `return await` 가 그 흐름에서 달라진다. 동작 (6)) ·
+[32 — 오류 처리와 `Error`](../32-error-handling-and-error/2-summary.md)(★★ **`try`/`catch`/`finally` 의 흐름** — `return` 과 `return await` 가 그 흐름에서 갈린다. 동작 (6)) ·
 [38 — Promise 조합기](../38-promise-combinators/2-summary.md)(`Promise.all` 은 **이미 시작한 것**을 기다린다) · [26 — 배열 탐색·평탄화·생성](../26-array-search-flatten-and-create/2-summary.md)(★ `Array.fromAsync` 는 하나씩, `Promise.all([...gen()])` 은 셋 다 먼저 — 순차 대 병렬의 **내장 함수 쪽 짝**).
 
 ★★ **경계 — 연혁**(`co` 러너에서 언어 문법으로)은 [`history/js/04-비동기-진화.md`](../../../../history/js/04-비동기-진화.md) 의 **「4단계 — 제너레이터/이터레이터」** 와 **「5단계 — async/await (ES2017)」** 절이 정본이다. 그 절의 순차/병렬 그림은 **「가로 길이는 원문 수치가 아니다」** 라고 스스로 적는다 — 여기서는 **시작 로그의 순서**로 같은 차이를 보인다.

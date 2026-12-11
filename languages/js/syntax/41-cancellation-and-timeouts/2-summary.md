@@ -508,9 +508,9 @@ already-aborted         fetch rejected DOMException AbortError 「signal is abor
 ```
 
 - ★★★ **`abort-in-flight` — 호출자는 `rejected DOMException AbortError`(`=== signal.reason true`), 서버는 `requests received 1 · saw the connection close yes`.** 서버는 **요청을 이미 받았다** — 끊은 것은 **연결**이지 서버가 한 일이 아니다. 데드라인 전파 정본의 「**클라이언트가 끊어도 서버는 모른다**」(고아 작업)가 이 줄이다.
-- ★★ **`already-aborted` — `requests received 0`** — 이미 끊긴 신호로는 **요청조차 안 나간다.** 세 버전이 같은 종류로 거부했다.
+- ★★ **`already-aborted` — `requests received 0`** — 이미 끊긴 신호로는 **요청조차 안 나간다.** 세 판이 같은 종류로 거부했다.
 - ★★★ **`abort-in-flight-reason` 이 판마다 달라졌다**(`differ 1 / 4`) — **node 20 과 Chrome 151 은 `rejected "mine"`**(준 이유 그대로), **node 18 은 `TypeError 「invalid_argument」` · `=== signal.reason false`** 다. node 18 의 `fetch` 가 **문자열 이유를 제 오류로 바꿔치기**한 것이다 — `catch` 에서 `reason` 을 기대하는 코드는 node 18 에서 **조용히 다른 값을** 받는다.
-- ★★ **`timeout-50ms` 는 `TimeoutError`** 로 거부됐다(두 node 버전). 서버 쪽 칸은 **요청이 50ms 전에 닿았나가 경쟁**이라 찍지 않았다.
+- ★★ **`timeout-50ms` 는 `TimeoutError`** 로 거부됐다(두 node 판). 서버 쪽 칸은 **요청이 50ms 전에 닿았나가 경쟁**이라 찍지 않았다.
 ```text
    node 프로세스 — 「아직 기다릴 것이 있나」 (이 문서가 관찰로 본 모양)
 
@@ -660,7 +660,7 @@ already-aborted         fetch rejected DOMException AbortError 「signal is abor
 
 **실행 검증** — 이 문서의 모든 출력은 **실제로 돌려 받은 것**이고, 블록은 **전부 캡처 파일에서 조립**했다.
 배너의 `node20` 은 `~/.nvm/versions/node/v20.19.6/bin/node`, `node18` 은 기본 PATH 의 `node`(v18.19.1)다. Chrome 151 은 `./js40b-browser.sh`(소스는 [42번](../42-esm-modules/2-summary.md) 맨 위 부분 · `fetch` 는 `--http` 로 로컬 서버를 띄웠다).
-★★★ **판이 달라진 자리가 둘 있다** — ① **`message` 문구**(node 는 `This operation was aborted`, Chrome 은 `signal is aborted without reason`) · ② **node 18 의 `fetch` 가 `abort("mine")` 을 `TypeError 「invalid_argument」` 로 바꿨다**(node 20 은 `"mine"` 그대로 — 동작 (4)).
+★★★ **판에 따라 달라진 자리가 둘 있다** — ① **`message` 문구**(node 는 `This operation was aborted`, Chrome 은 `signal is aborted without reason`) · ② **node 18 의 `fetch` 가 `abort("mine")` 을 `TypeError 「invalid_argument」` 로 바꿨다**(node 20 은 `"mine"` 그대로 — 동작 (4)).
 ★★ **시간은 한 번도 재지 않았다** — `timeout-50ms` 행은 「**`TimeoutError` 로 거부되나**」만 근거로 쓴다(서버 쪽 칸은 경쟁이라 안 찍었다).
 
 **버전**

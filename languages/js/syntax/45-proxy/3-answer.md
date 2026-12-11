@@ -196,7 +196,7 @@ js44b-47d-registry-api.js                node18/node20 DIFFERS    node20/Chrome 
 node18 vs node20: identical 7 · differs 2   ·   node20 vs Chrome 151: identical 8 · differs 0 · node only 1
 ```
 
-**구현 의존 항목 — 버전이 오르면 다시 돌릴 것** — 격자의 칸은 **명세**가 정하므로 판이 올라도 같아야 한다. 다시 볼 것은 **문구**다(1번 `[3]`의 12줄 · 3번 · 4번의 `Cannot perform …`).
+**구현 의존 항목 — 판이 오르면 다시 돌릴 것** — 격자의 칸은 **명세**가 정하므로 판이 올라도 같아야 한다. 다시 볼 것은 **문구**다(1번 `[3]`의 12줄 · 3번 · 4번의 `Cannot perform …`).
 
 ## 실행 환경
 

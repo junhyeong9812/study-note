@@ -41,7 +41,7 @@ Chrome 151 prints the same as node20: yes
 **왜 그런가**
 
 - ★★★ **JSON 은 글자를 거친다** — 글자로 표현되지 않는 타입은 모양이 바뀌거나(`Date` → 문자열 · `Map` 등 → `{}`) 빠지거나(`undefined`·함수·심볼 키) 던진다(`BigInt`·순환). 31번이 13행에서 본 그대로다.
-- ★★★ **스프레드와 `assign` 은 속성 값을 옮길 뿐 다시 복사하지 않는다** — 그래서 객체가 든 칸은 전부 `shared`, 원시 값 칸은 `kept`. 두 열이 같은 것은 이 격자의 행들(own 열거 가능 데이터 속성 · getter 하나)에서 두 연산의 결과가 같기 때문이다(달라지는 자리 — 대상에 setter 가 있을 때 — 는 27번).
+- ★★★ **스프레드와 `assign` 은 속성 값을 옮길 뿐 다시 복사하지 않는다** — 그래서 객체가 든 칸은 전부 `shared`, 원시 값 칸은 `kept`. 두 열이 같은 것은 이 격자의 행들(own 열거 가능 데이터 속성 · getter 하나)에서 두 연산의 결과가 같기 때문이다(갈리는 자리 — 대상에 setter 가 있을 때 — 는 27번).
 - ★★ **`clone` 열** — 그래프를 새로 만들어 공유 0 · 순환과 「같은 객체 두 번」까지 `kept`. 잃은 넷은 **거절(함수)** 과 **옮기지 않는 것(심볼 키 · 프로토타입 · 접근자)** 두 종류다.
 
 ### 2. 다섯 줄 모두 **`DOMException` · `DataCloneError` · `code 25`** · 문구는 `… could not be cloned.` · 여섯째 줄 **`true`** · Chrome 151 은 **문구 앞에 `Failed to execute 'structuredClone' on 'Window': `** 가 붙는다 ★★
@@ -183,7 +183,7 @@ Chrome 151.
 | `js48b-48b-clone-details.js` | ★★ 거절 다섯 · `Error` 셋 · 속성 수준 다섯 · `transfer` 셋 | node20 · node18(같음 — 블록 없음) · Chrome 151(`[1]` 문구만 다름) |
 | `js48b-48d-python.py` | ★★ CPython `deepcopy` 의 클래스 · 예외 · 함수 | python3 3.12.3 |
 
-**구현 의존 항목 — 버전이 오르면 다시 돌릴 것** — ★★★ **`clone` 열 전체**와 2\~4번의 `structuredClone` 줄(호스트 API — 특히 `Error` 의 `cause`·`stack`·하위 클래스 칸과 예외 문구). 왼쪽 세 열(ECMA-262)은 판이 올라도 같아야 한다.
+**구현 의존 항목 — 판이 오르면 다시 돌릴 것** — ★★★ **`clone` 열 전체**와 2\~4번의 `structuredClone` 줄(호스트 API — 특히 `Error` 의 `cause`·`stack`·하위 클래스 칸과 예외 문구). 왼쪽 세 열(ECMA-262)은 판이 올라도 같아야 한다.
 
 ## 실행 환경
 

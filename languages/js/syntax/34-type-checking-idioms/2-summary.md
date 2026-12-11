@@ -316,7 +316,7 @@ cells that differ from the truth: 32 / 100
 
 동작 (1)의 블록 `[2]` 가 이것이다.
 
-- ★★★ **`Array.isArray` 는 프록시를 뚫는다**(`y`) — 명세 `IsArray` 가 「**Proxy 면 대상을 다시 `IsArray`**」다. **`Error.isError`(Chrome)·`isNativeError`(node) 는 못 뚫는다**(`n`) — 슬롯이 **대상에** 있기 때문이다. **이름이 닮은 두 함수가 여기서 달라진다**(32번 동작 (7)).
+- ★★★ **`Array.isArray` 는 프록시를 뚫는다**(`y`) — 명세 `IsArray` 가 「**Proxy 면 대상을 다시 `IsArray`**」다. **`Error.isError`(Chrome)·`isNativeError`(node) 는 못 뚫는다**(`n`) — 슬롯이 **대상에** 있기 때문이다. **이름이 닮은 두 함수가 여기서 갈린다**(32번 동작 (7)).
 - ★★ **`instanceof` 는 다섯 모두 `y`** — 프록시의 `getPrototypeOf` 가 대상의 사슬을 그대로 돌려준다.
 - ★★ **`toString` 은 `Array` 와 `Promise` 만 `y`** — 배열은 `IsArray` 가 뚫어서, `Promise` 는 **자칭 명찰이 사슬에 있어서**다. `Error`·`Date`·`RegExp` 는 `n`(슬롯이 프록시에 없다).
 - ★★ **슬롯 두드리기는 셋 다 `n`** — `Date.prototype.getTime.call(proxy)` 는 던진다. 16번의 「`#private` 가 있는 인스턴스를 `Proxy` 로 감싸면 메서드가 던진다」와 **같은 이유**다.
@@ -402,7 +402,7 @@ cells that differ from the truth: 32 / 100
 ```
 
 - ★★★ **칸 글자까지 같다** — `32 / 100` · 방법별 · 조건별 · `[2]` 의 프록시 행까지 전부. **다른 것은 둘째 줄(오류 슬롯 열에 쓴 함수의 이름) 하나**다.
-  ★★ node 버전의 그 열은 **`util.types.isNativeError`(호스트)**, Chrome 판은 **`Error.isError`(ES2026)** — **함수가 달라도 그 열의 답이 같았다** — 오류 행 다섯 칸(`[1]`)과 프록시 한 칸(`[2]`).
+  ★★ node 판의 그 열은 **`util.types.isNativeError`(호스트)**, Chrome 판은 **`Error.isError`(ES2026)** — **함수가 달라도 그 열의 답이 같았다** — 오류 행 다섯 칸(`[1]`)과 프록시 한 칸(`[2]`).
 - ★★ **「`vm` 이 명세의 realm 과 같은 것인가」는 이 문서가 확인하지 않았다** — 다만 **판정 다섯이 보는 것**(사슬의 객체 · 슬롯)에 관해서는 **두 확인 방법이 같은 결과**를 냈다. 22번이 「레지스트리 심볼은 `vm` 을 넘어도 같다」를 잰 것과 같은 결의 관찰이다.
 
 ### (4) ★★ 배열처럼 보이는 것들 — `typeof` 와 판정 셋을 한 줄에
@@ -518,7 +518,7 @@ for (const [label, v] of items) {
 
 - ✗ 「`instanceof` 는 타입 검사다」 → ○ 「**사슬 검사**다 — 같은 realm·안 고친 사슬에서만 타입 검사처럼 보인다(`15 / 25`)」
 - ✗ 「`Object.prototype.toString` 은 내부 `[[Class]]` 를 읽어 속일 수 없다」 → ○ 「**`[[Class]]` 는 ES2015 에서 없어졌고**, 지금은 슬롯 태그를 **`Symbol.toStringTag` 가 덮는다**」
-- ✗ 「`Array.isArray` 와 `Error.isError` 는 같은 규칙이다」 → ○ 「**프록시에서 달라진다**」
+- ✗ 「`Array.isArray` 와 `Error.isError` 는 같은 규칙이다」 → ○ 「**프록시에서 갈린다**」
 - ✗ 「`instanceof` 가 `Array.isArray` 보다 빠르다」 → ○ **안 쟀다**
 
 ## 언제 쓰고 언제 안 쓰나
@@ -587,7 +587,7 @@ for (const [label, v] of items) {
 
 **실행 검증** — 이 문서의 새 출력은 **실제로 돌려 받은 것**이고, 블록은 **전부 캡처 파일에서 조립**했다.
 배너의 `node20` 은 `~/.nvm/versions/node/v20.19.6/bin/node`, `node18` 은 기본 PATH 의 `node`(v18.19.1)다.
-★★★ **격자 코드는 한 파일**(`js32b-34-h-realm-core.js`)이고, node 버전과 Chrome 판은 **다른 realm 을 만드는 법**과 **오류 슬롯 검사 함수**만 넘겨준다.
+★★★ **격자 코드는 한 파일**(`js32b-34-h-realm-core.js`)이고, node 판과 Chrome 판은 **다른 realm 을 만드는 법**과 **오류 슬롯 검사 함수**만 넘겨준다.
 ★★ **`Error.isError`(ES2026)는 두 node 버전에 없다** — node 버전의 오류 슬롯 열은 **호스트 함수 `util.types.isNativeError`** 로 물었다(제5의 상태 — 확인 방법을 바꿔 물었다). Chrome 판은 `Error.isError` 다.
 ★★ **이 주제에서 두 node 버전이 달라진 probe는 없다**(대조기 — 이 배치 전체 `identical 12`).
 

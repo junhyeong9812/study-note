@@ -2,7 +2,7 @@
 
 ## 정답
 
-### 1. 여덟 × 여덟 — **`Map` 키와 한 칸도 안 달라지는 것은 `Set` 과 `includes`, 달라진 항목은 `9 / 56`** ★★★
+### 1. 여덟 × 여덟 — **`Map` 키와 한 칸도 안 달라지는 것은 `Set` 과 `includes`, 달라진 칸은 `9 / 56`** ★★★
 
 **출력**
 
@@ -34,7 +34,7 @@ cells whose answer differs from the Map-key column: 9 / 56
 
 - ★★★ **`Map` 키 · `Set` · `includes` 가 SameValueZero 한 가족**이다 — 두 열 다 `0 / 8`.
 - ★★★ **`NaN, NaN` 행** — `===` · `==` · `indexOf` 만 n. `===` 가족(IsStrictlyEqual)은 `NaN` 을 자기와도 다르다고 본다.
-  ★ **`indexOf` 와 `includes` 가 여기서 달라진다** — 같은 「찾기」인데 규칙이 다르다.
+  ★ **`indexOf` 와 `includes` 가 여기서 갈린다** — 같은 「찾기」인데 규칙이 다르다.
 - ★★★ **`0, -0` 행** — `Object.is` **하나만** n. SameValue 는 부호를 가르고, SameValueZero 는 이 한 행에서만 SameValue 와 다르다.
 - ★★ **`==` 가 `4 / 8` 로 가장 많이 달라진다** — `NaN` 에서는 다르다 하고, `'1', 1` · `true, 1` · `null, undefined` 에서는 **강제 변환으로 같다** 한다.
 - ★★ **객체 키가 `2 / 8`** — `'1', 1` 과 **모양이 같은 두 객체**에서 y. 비교가 아니라 **`ToPropertyKey` 로 글자가 된 뒤** 글자가 같아서다(`"1"`, `"[object Object]"`).
@@ -86,7 +86,7 @@ row("count per key after 4 sets", JSON.stringify([...mn].map(([k2, v]) => [Strin
 - ★★★ 최신 초안의 `Map.prototype.set` 은 **먼저 `CanonicalizeKeyedCollectionKey`**— 키가 `-0` 이면 `+0` 을 돌려준다 — **로 접고, 그다음 SameValue 로** 칸을 찾는다.
   `get`·`has` 도 먼저 접는다 — 그래서 `m.get(0)` 과 `m.get(-0)` 이 둘 다 찾힌다.
   ★ 관찰되는 **비교 결과**는 SameValueZero 와 같다. 다르게 드러나는 것은 **저장된 키**뿐이다 — 「SameValueZero 로 비교한다」로만 외우면 이 줄을 놓친다.
-- ★★ **왜 접나** — 한 칸에 `+0` 과 `-0` 두 표현이 섞여 있으면 **꺼낸 키가 먼저 넣은 쪽에 따라 달라진다.** 입구에서 하나로 정해 두면 그 실행 간 차이가 없다.
+- ★★ **왜 접나** — 한 칸에 `+0` 과 `-0` 두 표현이 섞여 있으면 **꺼낸 키가 먼저 넣은 쪽에 따라 달라진다.** 입구에서 하나로 정해 두면 그 차이가 없다.
 - ★ **`NaN` 을 네 가지로 만들어도 한 칸**이다(`size 1`, 한 키에 `4` 가 쌓였다) — SameValue 는 모든 `NaN` 을 같다고 본다.
 
 ### 3. `Map` 대 객체 — **객체는 키를 글자로 바꾸고, 물려받은 이름이 있고, `"__proto__"` 대입이 프로토타입을 바꾸고, JSON 에서 `Map` 은 `{}`** ★★★
@@ -218,7 +218,7 @@ unregistered before gc                        0/20      object 0/20    object 20
 
 **왜 그런가**
 
-- ★★★ **「key of a Map」 — 콜백 `0/20`, `deref()` 객체 `20/20`.** `Map` 은 키를 강하게 잡는다. 다른 곳에서 전부 잊혀도 산다.
+- ★★★ **「key of a Map」 — 콜백 `0/20`, `deref()` 객체 `20/20`.** `Map` 은 키를 강하게 쥔다. 다른 곳에서 전부 잊혀도 산다.
 - ★★★ **「key of a WeakMap」 — `20/20` 수거.** `WeakMap` 은 키를 살리지 않는다.
   ★★★ **값이 키를 되가리켜도 `20/20`** — 값은 키에 **매달려** 있을 뿐 키를 못 살린다(에피머론).
 - ★★ **「unregistered before gc」** — 콜백 `0/20` 인데 `deref()` 도 `0/20`. **수거는 됐고 콜백만 취소**됐다. 두 확인 방법을 같이 봐야 「안 수거」와 달라진다.
@@ -385,7 +385,7 @@ unregistered before gc                        0/20      object 0/20    object 20
   JS `Map` 은 **강제 변환을 안 하고**, SameValue 가 `NaN` 을 **같다고 정의**한다. 방향이 반대다.
 - ★ `set` 원소도 두 언어에서 각자 `dict` 키·`Map` 키와 같은 규칙이다 — 파이썬은 같은 목록 **13번**, JS 는 1번의 `Set` 열(`0 / 8`).
 
-### 10. `WeakMap` 에 창이 없는 이유 — **키를 잡은 사람만 물을 수 있어야 「언제 비워졌나」가 안 샌다** ★★★
+### 10. `WeakMap` 에 창이 없는 이유 — **키를 쥔 사람만 물을 수 있어야 「언제 비워졌나」가 안 샌다** ★★★
 
 - ★★★ 명세 — "an ECMAScript implementation must not provide any means to observe a key of a WeakMap that does not require the observer to present the observed key."
 - ★★ 그 앞 문장이 이유다 — 구현은 키가 쓸모없어진 때와 항목이 치워지는 때 사이에 **임의의 지연**을 둘 수 있고, "If this latency was observable to ECMAScript program, it would be a source of indeterminacy that could impact program execution."
@@ -570,7 +570,7 @@ identical 18  ·  differs 6  ·  total 24
 
 | 소스 | 무엇을 고정하나 | 몇 번 · 어디서 |
 |---|---|---|
-| `js20b-23a-key-equality-grid.js` | ★★★ 값의 짝 8 × 비교 자리 8 격자 · 「달라진 항목 9 / 56」 | node20 1벌 + node18 대조 1벌 |
+| `js20b-23a-key-equality-grid.js` | ★★★ 값의 짝 8 × 비교 자리 8 격자 · 「달라진 칸 9 / 56」 | node20 1벌 + node18 대조 1벌 |
 | `js20b-23b-stored-key.js` | ★★★ `-0` 이 `+0` 으로 저장되는 것 · `NaN` 네 가지가 한 칸 | node20 1벌 + node18 대조 1벌 |
 | `js20b-23c-map-vs-object.js` | ★★★ 객체 키 뭉개짐 · 크기 · 물려받은 이름 · `"__proto__"` · JSON · `Set` 재삽입 | node20 1벌 + node18 대조 1벌 |
 | `js20b-23d-weak-keys.js` | ★★★ 약한 키 후보 11개 · 약한 자리 넷 · `WeakMap` 에 없는 것 | node20 1벌 + **node18 판도 싣는다**(달라진 블록) |
@@ -580,7 +580,7 @@ identical 18  ·  differs 6  ·  total 24
 | `js20b-23h-upsert.web.js` | ★★ Upsert 콜백 시점 · 덮어쓰기 · 문구 | **Chrome 151 만** |
 | `js20b-vdiff.sh` · `js20b-versions.sh` | 두 버전이 달라진 probe 수 · 이 문서의 출력이 **어느 버전에서 나왔나** + 판별 기능 표 | 1벌씩 |
 
-브라우저 probe(6번·7번)을 돌린 페이지 — probe 파일 이름을 주소의 `?` 뒤에 붙여 연다. `console.log` 를 가로채 줄을 모은 뒤 `<pre>` 에 쓰고, `--dump-dom` 이 그것을 내보낸다.
+브라우저 probe(6번·7번)를 돌린 페이지 — probe 파일 이름을 주소의 `?` 뒤에 붙여 연다. `console.log` 를 가로채 줄을 모은 뒤 `<pre>` 에 쓰고, `--dump-dom` 이 그것을 내보낸다.
 
 ```html
 <!-- js20b-page.html -->
@@ -632,7 +632,7 @@ document.getElementById("o").textContent = "==" + "=OUT===\n" + __lines.join("\n
 블록은 **전부 캡처 파일에서 조립**했다(손으로 옮긴 출력이 하나도 없다).
 
 ★★ **예외는 `e.constructor.name` 과 `e.message` 로만 찍었다** — 스택트레이스에는 절대 경로가 박혀 재현이 안 된다.
-★★★ **이 주제는 두 버전이 달라진 블록을 하나 갖고 있다**(`js20b-23d-weak-keys.js`) — 12번 답에 v18 판을 싣는다.
+★★★ **이 주제는 두 판이 달라진 블록을 하나 갖고 있다**(`js20b-23d-weak-keys.js`) — 12번 답에 v18 판을 싣는다.
 ★★★ **8번 블록의 `ticks:` 줄은 실행마다 달라지는 항목으로 선언돼 있다** — 명세가 시점을 묶지 않는다. 다시 돌려 달라져도 「고칠 것」이 아니다.
 
 **이 파일이 인용하는 출력을 낸 소스** — 전문은 [1-question.md](1-question.md) 의 같은 번호 문항에 있다(2번의 소스만 여기 싣는다).
