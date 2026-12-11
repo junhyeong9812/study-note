@@ -1,16 +1,23 @@
 name: sync-wiki
 # main push → 위키/검색 색인 갱신 요청 (front가 backend로 중계)
+# backend 는 색인이 도는 동안(1 ~ 4시간) 새 요청을 409 로 거절하고 엣지는 가끔 504 를 낸다 — 받아들여질 때까지 다시 요청하고, 끝내 안 되면 실패로 끝낸다(scripts/sync/request_sync.py).
+# 기다리는 실행은 가장 새 것 하나만 남는다(concurrency) — 그 실행이 main 의 최신 커밋을 보내므로 앞선 push 도 함께 반영된다.
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: sync-wiki
+  cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
   notify:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
+      - uses: actions/checkout@v4
       - name: call sync endpoint
-        run: |
-          curl -sS --http1.1 -A "study-note-sync/1.0" -X POST "https://www.junproject.xyz/api/sync" \
-            -H "X-Sync-Secret: ${{ secrets.SYNC_SECRET }}" \
-            -H "Content-Type: application/json" \
-            -d "{\"commit_sha\": \"${{ github.sha }}\", \"request_id\": \"gh-${GITHUB_RUN_ID}\"}" \
-            -w "\nhttp:%{http_code}\n"
+        env:
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+        run: python3 scripts/sync/request_sync.py
