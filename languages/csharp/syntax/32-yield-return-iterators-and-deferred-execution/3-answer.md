@@ -431,7 +431,7 @@ class Program {
 ### 8. ★★★ **`foreach` 의 `finally` 가 `Dispose` 를 부르고, 반복자의 `Dispose` 가 멈춘 자리의 `finally` 를 돌린다** — `Dispose` 를 안 부르면 **`finally` 가 안 돈다** · JS 와 **같다**
 
 - ★★★ 4번 `[2]` — `break` → 31번 (4)의 `finally` → `Dispose` → 반복자의 `finally`. `[4]` — 손으로 `MoveNext` 만 부르고 버리면 **그 사슬의 첫 고리가 없다.**
-- ★★ **JS 20번 (3)** — `return()` 을 **시작 전**에 부르면 `body (no log)` · **멈춘 뒤**면 `finally` · **끝난 뒤**면 `no log`. C# 4번 `[6]` · `[5]` · `[1]` 과 **같은 표**다. 달라지는 항목은 **`finally` 안의 `yield`** — JS 는 되고 C# 은 `CS1625`(9번).
+- ★★ **JS 20번 (3)** — `return()` 을 **시작 전**에 부르면 `body (no log)` · **멈춘 뒤**면 `finally` · **끝난 뒤**면 `no log`. C# 4번 `[6]` · `[5]` · `[1]` 과 **같은 표**다. 달라지는 칸은 **`finally` 안의 `yield`** — JS 는 되고 C# 은 `CS1625`(9번).
 
 ### 9. ★★ **`CS1625` · `CS1626` · `CS1621` · `CS1623` · `CS1624` · `CS1622`**(+ `catch` 안 `CS1631`) · C# 1 **`CS8022`** · Java **`not a statement`**
 
@@ -555,7 +555,7 @@ class Program {
 | `cs32b-ban.cs` · `cs32b-v1.cs` · `G32.java` | csc 3회(latest · 1 · 2) · javac 1회 | 금지 여덟 코드 · `CS8022` · `not a statement` |
 | `cs32b-linq.cs` | csc 1회 · 실행 1회 | ★★★ `10 · 10` 대 **`4 · 4`** · 만든 직후 0 줄 |
 | `cs32b-twice.cs` | csc 1회 · 실행 1회 | 2 번 대 1 번 |
-| `cs32b-alloc.cs` | **2×2 판 격자**(길게 데움) | 세 줄 32000 · **달라진 줄 0 / 3** |
+| `cs32b-alloc.cs` | **2×2 판 격자**(길게 데움) | 세 줄 32000 · **갈린 줄 0 / 3** |
 | `cs32b-form.cs` | csc 1회 · 실행 1회 | `0,2,4,6,8 · 3,1 · 0,1,1,2,3,5,8,13` |
 
 **구현 의존 항목** — 다음은 **이 버전(.NET SDK 10.0.401 · 런타임 10.0.12 · javac 21.0.5)에서만** 그렇다.

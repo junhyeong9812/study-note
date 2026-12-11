@@ -928,7 +928,7 @@ public static class Probes {
 | 무엇 | 몇 번·어디서 | 결과 |
 |---|---|---|
 | `cs11b-objinit.cs` 객체 초기화자 | csc 1회 | ★★ `= ` 없으면 고치고 있으면 갈아 끼운다 · 던지면 **옛 값 유지** |
-| `cs11b-il-init.cs` IL | csc 1회(5메서드) | ★★★ 초기화자는 **`dup`** 만 쓴다 · `Add`/`set_Item` 이 달라진다 |
+| `cs11b-il-init.cs` IL | csc 1회(5메서드) | ★★★ 초기화자는 **`dup`** 만 쓴다 · `Add`/`set_Item` 이 갈린다 |
 | `cs11b-add.cs` `Add` 없음 | csc 1회 | **에러 3건** — `CS1061` ×2 · `CS1922` |
 | `cs11b-add-ok.cs` 확장 `Add` | csc 1회 | ★★★ **확장 메서드로도 성립**(합 6) · 인자 둘짜리 `Add` |
 | `cs11b-idx.cs` 인덱스 초기화자 | csc 1회 | ★★ 중복 키 — **던지기 대 덮기** · `Capacity` **4 대 3** |
@@ -947,7 +947,7 @@ public static class Probes {
 
 - ★★★ **컬렉션 식이 풀리는 IL 전부** — `InlineArray3` · `CollectionsMarshal.SetCount` · `CreateSpan` · `<>z__ReadOnlyArray`.\
   **명세가 정한 것이 아니라 Roslyn 이 고른 것**이고, 버전이 오르면 바뀔 수 있다.
-- ★★★ **할당 바이트의 절댓값** — 9번이 **네 버전에서 세 칸이 움직이는 것**을 보였다.
+- ★★★ **할당 바이트의 절댓값** — 9번이 **네 판에서 세 칸이 움직이는 것**을 보였다.
 - ★★ **`Capacity` 4 대 3** — `List<T>` 의 증가 수열은 BCL 구현이다.
 - ★★ **`ldsflda` 대 `ldtoken`** 의 갈림(원소 크기 1바이트 경계) — Roslyn 의 선택이다.
 - ★ **진단 문구** · **`<PrivateImplementationDetails>` 필드 이름**(내용의 해시다).
@@ -990,5 +990,5 @@ public static class Probes {
 **읽는 법** — **할당 바이트의 절댓값**과 **`<PrivateImplementationDetails>` 필드 이름**은 실행마다 달라지는 항목이다.\
 근거로 쓰는 것은 **증분이 0이냐 아니냐 · 대상 타입끼리의 대소 관계 · IL 명령어 열 ·\
 진단 코드와 `(행,열)` · `cc exit`/`run exit` · `Capacity`** 다.
-★★★ **절댓값을 인용할 때는 판을 같이 적는다** — 9번이 **네 버전을 나란히** 놓았다.
+★★★ **절댓값을 인용할 때는 판을 같이 적는다** — 9번이 **네 판을 나란히** 놓았다.
 ★★★ **이 문서는 시간을 재지 않았다.** 「몇 배 빠르다」는 문장이 **한 줄도 없다**.

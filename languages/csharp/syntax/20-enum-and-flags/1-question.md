@@ -109,7 +109,7 @@ class Program {
 ```
 
 - 네 줄 중 **0 이 아닌** 줄은 어느 것인가?
-- ★★★ `p.HasFlag(Perm.Exec)` 는 **`csc` 기본 · `csc -optimize` × 티어링 기본 · `DOTNET_TieredCompilation=0`** 네 버전에서 각각 몇 바이트인가?
+- ★★★ `p.HasFlag(Perm.Exec)` 는 **`csc` 기본 · `csc -optimize` × 티어링 기본 · `DOTNET_TieredCompilation=0`** 네 판에서 각각 몇 바이트인가?
 - ★★ `boxed.HasFlag` 는 왜 `p.HasFlag` 의 절반인가?
 
 ### 5. ★★ 정수 위의 껍데기 주변에 심은 probe들 (예측)

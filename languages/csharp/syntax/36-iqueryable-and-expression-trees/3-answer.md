@@ -296,7 +296,7 @@ Execute 가 불린 단계 9 / 12
 - ★★★ `Queryable.Where` 는 공급자의 **`CreateQuery`** 를 부를 뿐이다 — 결과를 요구하는 연산(`ToList` · `Count` · `First` · `foreach`)이 와야 **`Execute`** 로 식 트리 **전체**가 넘어간다. 그래서 두 `Where` 가 **한 번역문**(`WHERE x > 1 AND x < 5`)으로 합쳐지고, `Count`·`First` 까지 번역에 들어간다.
 - ★★★ `[7]` 은 번역 때 **지금의 `min`** 을 읽었다 · `[8]` 은 정적 타입 `IEnumerable<int>` 라 **거르기가 메모리로** · `[11]` 은 `AsEnumerable` 앞만 번역.
 
-### 4. ★★★ **막힌 항목 8 / 20** — `Func` 열 전부 `ok` · `Expression` 열에서 **`CS0834`·`CS0832`·`CS8072`·`CS8514`·`CS8122`·`CS8188`·`CS8143`·`CS8110`** · 보간 문자열과 `&&` 비교는 `ok`
+### 4. ★★★ **막힌 칸 8 / 20** — `Func` 열 전부 `ok` · `Expression` 열에서 **`CS0834`·`CS0832`·`CS8072`·`CS8514`·`CS8122`·`CS8188`·`CS8143`·`CS8110`** · 보간 문자열과 `&&` 비교는 `ok`
 
 **출력**
 
@@ -416,7 +416,7 @@ x => (x > 2) · True
 | `cs36b-il.cs` | csc 1회(`-optimize`) · 실행 1회 | ★★★ `ldftn`·`newobj Func` 대 `Expression::…` 사슬 · `Enumerable::Where` 대 `Queryable::Where` |
 | `cs36b-tree.cs` | csc 1회 · 실행 1회 | 노드 다섯 · ``EnumerableQuery`1`` · `Queryable.Select`/`Where` |
 | `cs36b-toy.cs` | csc 1회 · 실행 1회 | ★★★ **Execute 가 불린 단계 9 / 12** · `[8]` `WHERE` 없음 · `[10]`·`[12]` 거부 |
-| `cs36b-ban.cs` | csc 1회(`sort`) + cellgrid 1회 | ★★★ **막힌 항목 8 / 20** |
+| `cs36b-ban.cs` | csc 1회(`sort`) + cellgrid 1회 | ★★★ **막힌 칸 8 / 20** |
 | `cs36b-form.cs` | csc 1회 · 실행 1회 | `Add` · `5` · `True` · `3,4` |
 
 **구현 의존 항목** — 다음은 **이 버전(.NET SDK 10.0.401 · 런타임 10.0.12)에서만** 그렇다.

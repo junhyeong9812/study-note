@@ -78,7 +78,7 @@ javac 25.0.1
 
 | 창 | 무엇을 보여 주나 | 이 주제에서 |
 |---|---|---|
-| ★★★ **실행 출력 격자** | ★★★ **계약 위반 × 자료구조** — `HashSet` 과 `List` 가 **달라진 항목 N / M** | (1) |
+| ★★★ **실행 출력 격자** | ★★★ **계약 위반 × 자료구조** — `HashSet` 과 `List` 가 **갈린 칸 N / M** | (1) |
 | ★★★ **② 진단 격자** | `CS0659`·`CS0660`·`CS0661`·`CS0252`·`CS0253` — **probe N 중 답한 것** | (4) |
 | ★★ **① IL 덤프** | `==` 가 **`ceq`(참조) 인가 `call op_Equality`(값) 인가** — 정적 타입이 고른 결과 | (3) |
 | ★★ **④ 할당 바이트** | `IEquatable<T>` 유무 × `List`/`HashSet` — **2×2 판 격자** | (5) |
@@ -191,7 +191,7 @@ R5 | R5(A).Equals("a")=True | "a".Equals(R5(A))=False
 - ★★★ **`R1` — C# 의 `HashSet` 은 넣은 그 객체(`k`)로도 못 찾는다**(`False`). **Kotlin(JDK `HashMap`)은 찾았다**(`true`).\
   JDK 는 **해시가 같으면 `==`(동일성)를 먼저** 보고 맞으면 `equals` 를 **건너뛴다**(Kotlin 32 의 결론).\
   **이 버전의 .NET `HashSet` 은 그 지름길이 없다** — 늘 `Equals` 를 부르고, `Equals` 가 `false` 라 답도 `false` 다.\
-  ★★ 그래서 C# 에서는 **`set` 과 `list` 가 같은 답(`False`)** 을 내 **「달라진 항목」에서 빠졌다.**\
+  ★★ 그래서 C# 에서는 **`set` 과 `list` 가 같은 답(`False`)** 을 내 **「갈린 칸」에서 빠졌다.**\
   ★★★ **이것은 BCL 구현의 차이다** — 어느 쪽도 언어의 약속이 아니다. ★ [18번](../18-record-value-equality-and-with/) (3)이 본 **record 의 `Equals` 안의 `beq` 지름길**은 **`Equals` 안**에 있다 — **컬렉션이 아니라.**
 - ★★★ **`R2`** — 규약을 깬 것은 **`GetHashCode` 하나**인데, `HashSet` 은 **칸을 먼저 고르고** 거기서만 `Equals` 를 부른다.\
   새 객체는 **다른 칸**을 보므로 `Equals` 가 **불리지도 않는다.** `List` 는 해시를 안 쓰니 **멀쩡하다.** [10번](../10-collection-choosing-list-dictionary-hashset-queue-stack/) (6)의 `Count = 3` 과 같은 사고다.
@@ -331,7 +331,7 @@ class Program {
   IL `Probe.B` 가 **`call System.String::op_Equality`** — `string` 은 `==` 를 **오버로드**해 두었다.
 - ★★★ **`[4]` 같은 두 문자열을 `object` 변수로 받으면 `False`** — IL `Probe.C` 가 다시 **`ceq`** 다.\
   ★★★ **객체는 한 글자도 안 바뀌었는데 변수 타입이 바뀌자 답이 바뀌었다** — 연산자 오버로드는 **정적 타입으로 고른다**(가상 디스패치가 아니다).\
-  [16번](../16-inheritance-virtual-override-abstract-sealed-new/) (1)의 **`new` 가 정적 타입으로 나뉘는 것**과 같은 모양이다.
+  [16번](../16-inheritance-virtual-override-abstract-sealed-new/) (1)의 **`new` 가 정적 타입으로 갈리는 것**과 같은 모양이다.
 - ★★ **`[5]` 그런데 `os.Equals(ot)` 는 `True`** — `Equals` 는 **가상**이라 실제 객체(`string`)의 것이 불린다.
 - ★★★ **`[6]` `Probe.D<string>(s, t)` 가 `False`** — `where T : class` 제네릭 안의 `==` 는 **`T` 에 무엇이 오든 참조 비교**다.\
   IL 이 **`box T` · `box T` · `ceq`** — 컴파일 시점에 `T` 가 `string` 인지 모르니 `op_Equality` 를 고를 수 없다.\
@@ -542,7 +542,7 @@ kp.GetHashCode()        1000회 : 24000 바이트
 - ★★★ **`HashSet<Fast>` 는 0** — `EqualityComparer<Fast>.Default` 가 **`IEquatable<Fast>` 를 보고** `Equals(Fast)` 를 부른다. 해시도 재정의했으니 박싱이 없다.
 - ★★★ **뜻밖의 칸 — `List<Plain>.Contains` 가 0 이다.** `IEquatable` 이 **없는데도**.\
   ★ 브리핑·교과서의 「`IEquatable<T>` 가 없으면 박싱한다」가 **이 칸에서는 틀렸다.** 아래가 그 이유다.
-- ★★★ **네 버전에서 달라진 줄 0 / 6** — 근거로 쓸 수 있다.
+- ★★★ **네 판에서 갈린 줄 0 / 6** — 근거로 쓸 수 있다.
 
 | 판 | `List<Plain>` | `List<Fast>` | `HashSet<Plain>` | `HashSet<Fast>` | `Equals` 직접 | `GetHashCode` 직접 | 움직였나 |
 |---|---|---|---|---|---|---|---|
@@ -754,7 +754,7 @@ True True True True 1
 
 ## 핵심 문장
 
-1. ★★★ **계약 위반은 예외가 아니라 조용한 오답이다** — C# 격자는 **`HashSet` 과 `List` 가 달라진 항목 2 / 8**, Kotlin 은 3 / 8 이었다((1)).
+1. ★★★ **계약 위반은 예외가 아니라 조용한 오답이다** — C# 격자는 **`HashSet` 과 `List` 가 갈린 칸 2 / 8**, Kotlin 은 3 / 8 이었다((1)).
 2. ★★★ **C# 의 `==` 는 정적 타입이 고르는 별도 연산자다** — `Equals` 만 고친 클래스·`object` 로 받은 문자열·제네릭 `T` 에서 **참조 비교**가 된다((3)).
 3. ★★★ **C# 은 짝 안 맞춤을 「경고」로 잡는다**(`CS0659`·`CS0660`·`CS0661`) — Rust 보다 늦고 Kotlin 보다 이르다. **`IEquatable<T>` 만 쓴 모양은 못 잡는다**((2)(4)).
 4. ★★ **Kotlin 과 달라지는 `R1`·`R5` 는 BCL 구현의 차이다** — 계약을 지키면 사라진다((1)).
@@ -791,14 +791,14 @@ True True True True 1
 - ★ **`Dictionary<K,V>`** — 같은 `EqualityComparer<K>` 를 쓰므로 `HashSet` 과 같은 답일 것이다 — **이 버전에서 격자로 실행하지 않았다.**
 - ★ **`IEqualityComparer<T>` 를 따로 넘기기** — 타입을 못 고칠 때 **컬렉션 쪽에 규칙을 준다.** `StringComparer.OrdinalIgnoreCase` 가 대표다. **실행하지 않았다.**
 - ★ **`HashSet` 내부의 비교 방향** — (1) `R5` 는 **결과로** 방향을 읽었다. **소스 코드는 읽지 않았다.**
-- ★ **`double` 의 `==` 대 `Equals`** — `NaN` 이 달라진다. [18번](../18-record-value-equality-and-with/) (8) probe 5 가 record 안에서 봤다.
+- ★ **`double` 의 `==` 대 `Equals`** — `NaN` 에서 달라진다. [18번](../18-record-value-equality-and-with/) (8) probe 5 가 record 안에서 봤다.
 
 ## 실행 환경
 
 **기준 소스** — [ECMA-334 7판(2023-12)](https://ecma-international.org/publications-and-standards/standards/ecma-334/) ·
 [.NET API — `Object.GetHashCode`](https://learn.microsoft.com/en-us/dotnet/api/system.object.gethashcode)(열어서 확인: 「같은 두 객체는 같은 해시」 · 「역은 아니다」 ·\
 「해시를 **프로세스 밖으로 내보내거나 저장하지 마라**」 · 「값 타입이 `GetHashCode` 를 안 고치면 `ValueType.GetHashCode` 가 **리플렉션으로** 필드에서 계산한다」 · 「`GetHashCode` 를 고치면 `Equals` 도, 그 역도」)
-**실행 검증** — 이 문서의 모든 출력·진단·IL·할당 바이트는 맨 위 「이 버전」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26).\
+**실행 검증** — 이 문서의 모든 출력·진단·IL·할당 바이트는 맨 위 「이 판」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26).\
 ★ 블록은 캡처 스크립트가 파일로 받아 조립기가 끼워 넣은 것이다 — 사람이 옮겨 적은 줄은 하나도 없다.\
 ★★★ **진단 언어를 영어로 고정했다**(`DOTNET_CLI_UI_LANGUAGE=en` + `-preferreduilang:en-US`).
 **버전** — `Equals`/`GetHashCode`/연산자 오버로드는 **C# 1.0부터** · `IEquatable<T>` 는 **.NET 2.0(제네릭)부터** · `HashCode.Combine` 은 **.NET Core 2.1부터** 다.
@@ -819,7 +819,7 @@ Kotlin 갈래 목록([`kotlin/syntax/README.md`](../../../kotlin/syntax/README.m
 | 실행마다 달라진다(근거로 쓰지 않는다) | 달라지지 않는다(근거로 쓴다) |
 |---|---|
 | ★★★ **`GetHashCode()` 의 값** — 이 문서는 **한 번도 안 찍었다**((6)은 **가짓수**만 센다) | ★★★ 두 해시가 **같나 다르나** · 여러 판에서 **몇 가지가 나왔나** |
-| ★ 격자 **`R2` 줄의 `Count=2`** — 기본 해시 둘이 **우연히 같으면** 답이 바뀐다(두 캡처에서 같았지만 **보장이 아니다**) | 격자의 나머지 칸 · **「달라진 항목 N / M」 줄** |
+| ★ 격자 **`R2` 줄의 `Count=2`** — 기본 해시 둘이 **우연히 같으면** 답이 바뀐다(두 캡처에서 같았지만 **보장이 아니다**) | 격자의 나머지 칸 · **「갈린 칸 N / M」 줄** |
 | 진단 **문구** | ★★★ **진단 코드**(`CS0659`·`CS0660`·`CS0661`·`CS0252`·`CS0253`·`CS0216`·`CS0019`)와 **`(행,열)`** |
-| ★ **증분의 절댓값 일부** — 한 판에서 잰 바이트 | ★★★ **네 버전에서 달라진 줄 수** · 네 버전에서 다 같은 바이트 |
+| ★ **증분의 절댓값 일부** — 한 판에서 잰 바이트 | ★★★ **네 판에서 갈린 줄 수** · 네 판에서 다 같은 바이트 |
 | **IL 오프셋 폭** | ★★ **옵코드**(`ceq` 대 `call String::op_Equality`) |
