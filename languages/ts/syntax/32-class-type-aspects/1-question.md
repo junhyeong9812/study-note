@@ -97,7 +97,7 @@ console.log("[5] spread", { ...acc });
 ```
 
 - 진단은 몇 줄인가? `-t es2022` 방출물에서 `private owner` 와 `#balance` 는 각각 어떻게 되는가?
-- `-t es2021` 로 방출하면 `#balance` 는 무엇으로 바뀌는가? `node` 의 다섯 줄은 두 버전이 같은가?
+- `-t es2021` 로 방출하면 `#balance` 는 무엇으로 바뀌는가? `node` 의 다섯 줄은 두 판이 같은가?
 
 ### 3. 매개변수 프로퍼티와 `implements` (예측)
 
@@ -156,7 +156,7 @@ console.log("[3]", typeof direct, typeof direct.greet);
 - 진단은 어느 줄에서 나는가? 방출물에서 `abstract` 는 어떻게 되는가?
 - `node` 의 `[2]`·`[3]` 은 무엇을 찍는가?
 
-### 5. 필드 선언을 설정 다섯 버전으로 (예측)
+### 5. 필드 선언을 설정 다섯 판으로 (예측)
 
 ```ts
 // ex.32d.ts
@@ -247,7 +247,7 @@ echo "첫 행($first)과 갈린 칸 $diff / $total"
 
 ### 7. `#x` 바깥 읽기가 막히는 방식 (왜)
 
-- 1번 `[#x]` 의 `dot` 칸은 「런타임 강제」인가, 무엇인가? JS 16편의 `TypeError`(「Cannot read private member」)와는 **어떤 경우에** 달라지는가?
+- 1번 `[#x]` 의 `dot` 칸은 「런타임 강제」인가, 무엇인가? JS 16편의 `TypeError`(「Cannot read private member」)와는 **어떤 경우에** 갈리는가?
 
 ### 8. `implements` 는 타입을 주는가 (경계)
 
@@ -265,7 +265,7 @@ echo "첫 행($first)과 갈린 칸 $diff / $total"
 ### 11. 세 층과 판 경계 (연결)
 
 - `useDefineForClassFields` 의 기본값은 무엇에 달려 있나? 5번의 어느 두 행이 근거인가?
-- 5번 마지막 행(4.9.5)과 첫 행이 달라지는 항목은 **어느 층**의 차이인가?
+- 5번 마지막 행(4.9.5)과 첫 행이 달라지는 칸은 **어느 층**의 차이인가?
 
 ## 실행 환경
 

@@ -170,7 +170,7 @@ console.log(area({ kind: "circle", r: 1 }), read({ ok: true, data: "d" }), readB
 ```
 
 - 진단은 **몇 건**이고, `const exhaustive: never = s;` 의 진단은 **무엇을 이름으로** 짚는가?
-- `if (r.ok)` 로 달라진 두 갈래에서 `r.data` 와 `r.reason` 은 각각 통과하는가?
+- `if (r.ok)` 로 갈린 두 갈래에서 `r.data` 와 `r.reason` 은 각각 통과하는가?
 
 ### 6. 방출된 JS 에 유니온이 남나 (예측)
 

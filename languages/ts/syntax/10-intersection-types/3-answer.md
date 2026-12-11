@@ -63,7 +63,7 @@ ex.10a.ts(24,7): error TS2322: Type 'string' is not assignable to type 'null'.
 | `const probe: null = p` | probe | **TS2322** | `p` 는 **`Person`** |
 | `const probeName: null = p.name` | probe | **TS2322** | `p.name` 은 **`string`** |
 
-- ★★★ 11·12행이 09 와 달라지는 자리다. `string | number` 였다면 `.toFixed` 도 `.length` 도 막혔다.\
+- ★★★ 11·12행이 09 와 갈리는 자리다. `string | number` 였다면 `.toFixed` 도 `.length` 도 막혔다.\
   `Named & Aged` 는 **둘 다 준다.** 「**꺼내는 쪽은 합집합**」이다.
 - ★★★ 20·21행이 그 대가다. 꺼내는 쪽이 넓어진 만큼 **넣는 쪽이 좁아진다** — 「**넣는 쪽은 교집합**」이다.
 - ★★ 16행 진단의 들여쓴 줄이 **`Aged`** 라는 이름을 부른다. **어느 조각이 모자란지**까지 말해 준다.

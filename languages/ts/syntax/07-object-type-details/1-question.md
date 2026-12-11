@@ -30,7 +30,7 @@ console.log(direct, guarded, chained, fallback, probe, asString, full, partial);
 ```
 
 - 진단은 **몇 건**이고 **어느 줄**인가?
-- `null` probe(13행)이 말하는 `nickname` 의 타입은 무엇인가?
+- `null` probe(13행)가 말하는 `nickname` 의 타입은 무엇인가?
 
 ### 2. `readonly` 를 양쪽으로 넣어 보면 (예측)
 
@@ -101,7 +101,7 @@ console.log(hit, miss);
 - 진단은 **몇 건**이고 **어느 인터페이스**인가?
 - `const miss = bag.nothing.toFixed(2);` 는 어느 쪽인가?
 
-### 4. 같은 파일을 설정 두 버전으로 던지면 (예측)
+### 4. 같은 파일을 설정 두 판으로 던지면 (예측)
 
 ```ts
 // ex.07e.ts

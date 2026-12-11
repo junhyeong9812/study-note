@@ -454,7 +454,7 @@ ex.04i.ts(15,7): error TS2322: Type 'void' is not assignable to type 'undefined'
 |---|---|
 | **언어 보장** | 16칸 격자의 O/X 배치 · `unknown` 은 좁히기 전 아무 연산도 허용 안 함(`TS18046`) · `any` 의 프로퍼티·연산 결과는 `any` · `void` 반환 함수 타입은 **반환값을 무시**한다 · `never` 대입으로 완전성 검사 |
 | **설정에 달린 것** | `null`·`undefined` 가 **따로 있는 것**(`strictNullChecks`) · `catch (e)` 의 `e` 가 `unknown` 인 것(`useUnknownInCatchVariables`, 4.4+) — 이 버전은 `strict` 기본 `true` |
-| **이 버전(7.0.2)의 관찰** | `arrow` 는 `() => never`, `declared` 는 `void` 로 **달라지는 것** · 진단 문구의 정확한 글자 · `Symbol`·`Extract` 같은 것이 `.d.ts` 에 **적은 모양 그대로** 남는 것 |
+| **이 버전(7.0.2)의 관찰** | `arrow` 는 `() => never`, `declared` 는 `void` 로 **갈리는 것** · 진단 문구의 정확한 글자 · `Symbol`·`Extract` 같은 것이 `.d.ts` 에 **적은 모양 그대로** 남는 것 |
 
 - ★ **`strictNullChecks` 를 끄면 격자가 통째로 달라진다.** 그래서 모든 블록의 배너에 옵션을 적었다.
 

@@ -463,7 +463,7 @@ ex.12d.ts(60,15): error TS2322: Type 'string' is not assignable to type 'null'.
   ③ 클로저에서 잃을 `undefined` 자체가 **없어진다**.
 - ★★ ③이 특히 위험하다. **4절의 사고가 사라진 것이 아니라 안 보이게 된 것**이다. 런타임에는 그대로 `undefined` 가 온다.
 - ★ `ex.12c.ts` 만 같다 — 그 파일의 주제(별칭 조건·판별 유니온·전수 검사)는 `null` 과 무관하기 때문이다.
-- ★★ 이것이 [**10번**](../10-intersection-types/)·[**11번 주제**](../11-literal-types-and-as-const/)와 달라지는 지점이다. 그 둘은 **설정에 달린 칸이 0개**였다.
+- ★★ 이것이 [**10번**](../10-intersection-types/)·[**11번 주제**](../11-literal-types-and-as-const/)와 갈리는 지점이다. 그 둘은 **설정에 달린 칸이 0개**였다.
 
 ### 6. ★★★ 남는 것은 **JS 연산자뿐**이고 `typeof null` 은 `object` 다
 

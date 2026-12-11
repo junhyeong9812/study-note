@@ -571,7 +571,7 @@ ex.03h.ts(6,10): error TS2339: Property 'click' does not exist on type '{}'.
 - ★★★ **「`const` 니까 타입도 `number` 겠지」** — 아니다. `const n = 42` 의 타입은 **`42`** 다. `.d.ts` 의 `= 42` 가 근거다.
 - ★★★ **「`readonly` 면 런타임에도 못 바꾸겠지」** — 못 막는다. 방출에서 사라진다. 진짜로 얼리려면 `Object.freeze` 다.
 - ★★ **「`as const` 가 객체를 얼린다」** — 안 언다. **타입만** 바뀐다.
-- ★★ **「빈 배열은 알아서 잘 되겠지」** — 자리가 달라진다. 지역 `const evolving = []` 은 **진화하는 `any[]`** 지만,\
+- ★★ **「빈 배열은 알아서 잘 되겠지」** — 자리에 따라 달라진다. 지역 `const evolving = []` 은 **진화하는 `any[]`** 지만,\
   `export const exported = []` 는 **`never[]`** 라 `push(1)` 조차 `TS2345` 다.
 - ★★ **`[number]` 를 「숫자 배열」로 읽는 것** — 그건 **길이 1 튜플**이다. 숫자 배열은 `number[]`.
 - ★ **「`readonly` 에러는 다 같은 것」** — 넷이다(`TS2339`·`TS2542`·`TS2540`·`TS4104`). 고치는 법이 각각 다르다.
@@ -590,9 +590,9 @@ ex.03h.ts(6,10): error TS2339: Property 'click' does not exist on type '{}'.
 | **언어 보장** | `as const` 는 **리터럴 고정 + 튜플화 + `readonly`** 를 재귀적으로 적용한다 | `.d.ts` 의 `readonly [1, 2, 3]` 과 중첩 결과 |
 | **언어 보장** | `readonly` 는 **검사 시각에만** 막는다 | 방출 전문에 `readonly` 가 없다([**01번 주제**](../01-what-ts-adds-and-erases/)) |
 | **설정에 달림** | `TS7006`(암시적 `any`) 과 `export const exported = []` 의 `never` | `--strict false` 로 내리면 **둘 다 사라진다**. 배너를 같이 읽어야 한다 |
-| **이 버전(7.0.2)의 관찰** | `.d.ts` 가 `Array<number>`·`ReadonlyArray<number>` 표기를 **보존**하는 것 | 선언 방출기의 구현이다. 「같은 타입이다」만 성질로 읽는다 |
-| **이 버전의 관찰** | 진단 문구의 **정확한 글자**(「Source has 3 element(s) but target allows only 2.」) | 문구는 판마다 바뀐다. 에러 **코드**가 더 오래 간다 |
-| **이 버전의 관찰** | 지역 `const evolving = []` 이 **진화하는 `any[]`** 인 것 | 제어 흐름 기반 추론의 구현 범위에 달렸다 |
+| **이 판(7.0.2)의 관찰** | `.d.ts` 가 `Array<number>`·`ReadonlyArray<number>` 표기를 **보존**하는 것 | 선언 방출기의 구현이다. 「같은 타입이다」만 성질로 읽는다 |
+| **이 판의 관찰** | 진단 문구의 **정확한 글자**(「Source has 3 element(s) but target allows only 2.」) | 문구는 판마다 바뀐다. 에러 **코드**가 더 오래 간다 |
+| **이 판의 관찰** | 지역 `const evolving = []` 이 **진화하는 `any[]`** 인 것 | 제어 흐름 기반 추론의 구현 범위에 달렸다 |
 
 ★ **「여러 번 돌려 같았다」는 보장이 아니다.** 이 절의 대부분이 **`strict` 기본값이 `true` 인 7.0** 에서의 결과다.
 

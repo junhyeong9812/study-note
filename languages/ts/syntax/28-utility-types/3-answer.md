@@ -439,7 +439,7 @@ ex.28e.ts(19,8): error TS2540: Cannot assign to 'name' because it is a read-only
 ### 9. ★★★ 모양이 **다르다** — **동형 매핑이냐**가 가른다 · 분배형은 **분배만 켜려고** 조건부를 쓴다
 
 - ★★★ `Partial<T>` 는 `{ [P in keyof T]?: T[P] }` — **`keyof T` 를 글자 그대로 적은 동형 매핑**이다. 동형 매핑은 `T` 가 유니온이면 **멤버마다 따로** 돈다(4번 모서리의 `Partial<Cat | Dog>`).
-  [**26번 주제**](../26-mapped-types/) 3절이 「`in` 뒤에 `keyof T` 가 적혀 있느냐」로 수정자 보존이 달라지는 것을 보였다 — 같은 조건이다.
+  [**26번 주제**](../26-mapped-types/) 3절이 「`in` 뒤에 `keyof T` 가 적혀 있느냐」로 수정자 보존이 갈리는 것을 보였다 — 같은 조건이다.
 - ★★★ `Omit` 은 `Pick<T, 계산된 키>` 다. 키가 **이미 계산이 끝난 유니온**으로 들어오니 `T` 를 멤버로 쪼갤 계기가 없다(8번 ①).
 - ★★ 분배형 `Omit` 의 `T extends unknown ? … : never` 는 **조건이 늘 참**이다. 목적은 조건이 아니라 **분배** —
   네이키드 `T` 가 `extends` 왼쪽에 서면 유니온이 멤버마다 조건부를 탄다([**24번 주제**](../24-conditional-types-and-distribution/)).

@@ -8,7 +8,7 @@ Python 3.12.3
 ```
 
 > ★★★ **핵심 확인 방법 선언 — 이 주제의 핵심은 세 판 해석 격자(옵션 × 판)와 해석 격자(import 경로 × 해석 방식)이고, 급소는 호스트 창(`node` 가 실제로 푸나)이다.**
-> ★★★ **축이 세 층이다.** 「이 경로가 풀리나」를 **TS 명세**가 정하는 것이 아니다 — **tsc 는 호스트(node·번들러)의 해석을 흉내 낼 뿐**이고, 실제로 푸는 것은 **호스트**다. 그래서 tsc 버전정과 node 버전정을 **한 쌍으로** 싣는다(4절).
+> ★★★ **축이 세 층이다.** 「이 경로가 풀리나」를 **TS 명세**가 정하는 것이 아니다 — **tsc 는 호스트(node·번들러)의 해석을 흉내 낼 뿐**이고, 실제로 푸는 것은 **호스트**다. 그래서 tsc 판정과 node 판정을 **한 쌍으로** 싣는다(4절).
 > ★★★ **35 는 02 와 JS 43 에서 온다.** [**02번 주제**](../02-type-checking-vs-emit/) 7절이 `tsconfig.json` 의 `moduleResolution: "node10"` 이 7.0.2 에서 **`TS5108`** 인 것을 **이미 쟀다** — 여기서는 그것을 **세 판 × 여덟 행**으로 넓힌다.
 > JS 쪽의 짝 — [JS 갈래 **42번**(ESM 모듈)](../../../js/syntax/42-esm-modules/) · [JS 갈래 **43번**(CJS 와 ESM 상호운용 — `type` 필드·확장자 해석)](../../../js/syntax/43-cjs-and-esm-interop/)이다. 이 문서의 node 쪽 사실은 **직접 던진 `node` 출력**으로 적었고, node 규칙 자체의 정본은 그 두 편이다.
 > ★ 소스 펜스 첫 줄 `// 파일명`·`# 파일명` 은 대조용 배너다 — 실파일에는 없다. **진단의 행 번호는 그 줄을 뺀 기준**이다.
@@ -168,7 +168,7 @@ nodenext+baseUrl   TS5102         OK             OK
 - ★★★ **`bundler+commonjs` 는 7.0.2 에서 `OK`, 5.9.3 에서 `TS5095`** — 7.0 은 **없앤 것만 있는 게 아니라 푼 것도 있다.** `bundler` 를 `--module commonjs` 와 같이 쓰는 길이 새로 열렸다.
 - ★★ **4.9.5 의 `TS6046`** — 「Argument for '--moduleResolution' option must be …」. **`node10` 이라는 이름과 `bundler` 가 둘 다 5.0 부터**라서다. 4.9.5 에서 `node` 는 되는데 `node10` 은 안 되는 까닭이다.
 - ★★★ **아무것도 안 줬을 때 판마다 다른 것을 고른다** — 7.0.2 **`Bundler`** · 5.9.3 **`Node10`** · 4.9.5 **`NodeJs`**. 같은 명령이 **판마다 다른 해석 규칙으로** 돈다.
-- ★★ 마지막 줄 — **받아들인 행 7.0.2 4 / 8 · 5.9.3 7 / 8 · 4.9.5 5 / 8 · 7.0.2 와 5.9.3 이 달라진 행 5 / 8**.
+- ★★ 마지막 줄 — **받아들인 행 7.0.2 4 / 8 · 5.9.3 7 / 8 · 4.9.5 5 / 8 · 7.0.2 와 5.9.3 이 갈린 행 5 / 8**.
 
 ```text
   세 판 — 사라진 것, 생긴 것, 기본값
@@ -451,7 +451,7 @@ node 와 같은 판정 -- nodenext 6 / 6 · bundler 4 / 6
 
 그림 해설 — 한 단계에 한 문장.
 
-- ★★★ **`nodenext` 판정과 node 버전정이 여섯 칸 다 같다 — 6 / 6.** `nodenext` 는 node 의 해석을 **정확히** 흉내 냈다.
+- ★★★ **`nodenext` 판정과 node 판정이 여섯 칸 다 같다 — 6 / 6.** `nodenext` 는 node 의 해석을 **정확히** 흉내 냈다.
 - ★★★ **`bundler` 는 4 / 6** — `imp35a`(확장자 없음) · `imp35d`(디렉토리) 둘을 **`OK` 로 통과시켰는데** node 는 각각 **`ERR_MODULE_NOT_FOUND`** · **`ERR_UNSUPPORTED_DIR_IMPORT`**.
   node 의 ESM 은 **확장자를 붙여 보지 않고 디렉토리의 `index` 를 찾지 않는다** — 3절 추적에서 `nodenext` 가 **시도조차 안 한** 것과 같은 규칙이다.
 - ★★ `imp35e`(`pkg35/feature`) — node 가 **`feature35`** 를 찍었다. node 는 `exports` 의 **`default`**(`./out/feature35.js`)로 갔고 tsc 는 **`types`**(`./src/feature35.ts`)로 갔다 — **같은 지정자, 다른 파일, 같은 판정**.
@@ -520,9 +520,9 @@ nodenext     OK         OK         TS1479
 그림 해설 — 한 단계에 한 문장.
 
 - ★★★ **`--module nodenext` 가 판마다 다른 답을 낸다** — 4.9.5 **`TS1479`**(「The current file is a CommonJS module whose imports will produce 'require' calls; however, the referenced file is an ECMAScript module and cannot be imported with 'require'.」), **5.9.3 · 7.0.2 는 `OK`**.
-- ★★ **`node16`·`node18` 은 세 버전 다(있는 판에서) `TS1479`**, **`node20` 은 `OK`**. `node18`·`node20` 은 4.9.5 에 **없는 값**(`TS6046`).
+- ★★ **`node16`·`node18` 은 세 판 다(있는 판에서) `TS1479`**, **`node20` 은 `OK`**. `node18`·`node20` 은 4.9.5 에 **없는 값**(`TS6046`).
 - ★★★ 읽는 법 — `nodenext` 는 「**그 판의 tsc 가 아는 가장 새 node**」를 흉내 낸다. 4.9.5 의 `nodenext` 는 `node16` 과 같았고, 5.9.3·7.0.2 의 `nodenext` 는 **`node20` 쪽**(ESM 을 `require` 할 수 있는 node)이다.
-- ★★ 마지막 줄 **7.0.2 와 4.9.5 가 달라진 행 3 / 4**.
+- ★★ 마지막 줄 **7.0.2 와 4.9.5 가 갈린 행 3 / 4**.
 
 ```js
 // run35c.cjs
@@ -711,10 +711,10 @@ imp35g.ts(1,27): error TS2307: Cannot find module '@src/util35g.js' or its corre
 | **호스트(node) 규칙** | ESM 의 상대 import 는 **확장자를 붙여 보지 않고 디렉토리 `index` 를 찾지 않는다** · `exports` 밖 경로 차단 · CJS `require` 가 ESM 을 부르면(v18) 막힌다 | 4·5절의 `node` 출력 — **node v18.19.1 의 관찰** |
 | **컴파일러(tsc) — 호스트 흉내** | `node16`·`nodenext` 는 위 규칙을 흉내 내고, `bundler` 는 번들러의 관대한 규칙을 흉내 낸다 | 2·3절 · 핸드북 Modules Reference |
 | **컴파일러 보장(핸드북)** | TS 는 import 지정자를 **다시 쓰지 않는다** · `paths` 는 방출물을 안 바꾼다 · `exports` 의 `types` 조건을 먼저 맞춘다 | 핸드북 · 4·6절 |
-| **판 경계(7.0.2)** | `node10`·`classic` 값 제거(`TS5108`) · `baseUrl` 옵션 제거(`TS5102`) · 기본 해석 `Bundler` · `bundler`+`commonjs` 허용 · `TS5112` | 1·6절 — **세 버전을 던졌다** |
+| **판 경계(7.0.2)** | `node10`·`classic` 값 제거(`TS5108`) · `baseUrl` 옵션 제거(`TS5102`) · 기본 해석 `Bundler` · `bundler`+`commonjs` 허용 · `TS5112` | 1·6절 — **세 판을 던졌다** |
 | **판 경계(5.0 · 4.9.5)** | `node10` 이름·`bundler` 는 5.0 부터(4.9.5 `TS6046`) | 1절 — ★ 5.0 그 자체는 **없다** |
-| **★ 이 버전의 관찰** | `nodenext` 가 5.9.3·7.0.2 에서 CJS→ESM import 를 받는다(4.9.5 는 `TS1479`) | 5절 |
-| **★ 이 버전의 관찰** | `bundler` 추적이 ESM 파일에 「CJS mode」라 적는다 | 3절 — 까닭은 **확인 못 했다** |
+| **★ 이 판의 관찰** | `nodenext` 가 5.9.3·7.0.2 에서 CJS→ESM import 를 받는다(4.9.5 는 `TS1479`) | 5절 |
+| **★ 이 판의 관찰** | `bundler` 추적이 ESM 파일에 「CJS mode」라 적는다 | 3절 — 까닭은 **확인 못 했다** |
 | **★ 해당 없음 — 5번 확인 방법(`.d.ts` 방출)** · **2번 확인 방법** | 이 주제의 질문은 「풀리나」 | — |
 | **안 잰 것** | 해석 방식별 검사 시간 · 새 node(v20+)에서의 5절 | **재지 않았다** · 이 머신에 v18 뿐 |
 
@@ -730,7 +730,7 @@ imp35g.ts(1,27): error TS2307: Cannot find module '@src/util35g.js' or its corre
 
 ## 핵심 문장
 
-1. **7.0.2 는 `node10`·`node`·`classic` 을 `TS5108`, `baseUrl` 을 `TS5102` 로 막고, 아무것도 안 주면 `Bundler` 를 고른다** — 받아들인 행 **4 / 8**(5.9.3 은 7 / 8), 7.0.2 와 5.9.3 이 달라진 행 **5 / 8**.
+1. **7.0.2 는 `node10`·`node`·`classic` 을 `TS5108`, `baseUrl` 을 `TS5102` 로 막고, 아무것도 안 주면 `Bundler` 를 고른다** — 받아들인 행 **4 / 8**(5.9.3 은 7 / 8), 7.0.2 와 5.9.3 이 갈린 행 **5 / 8**.
 2. **같은 import 가 해석 방식마다 다르게 풀린다** — 해석 격자 **13 / 30**. 다섯 방식이 다 받는 모양은 **`.js` 로 적은 상대 경로** 하나다.
 3. **tsc 의 해석은 호스트의 흉내다** — `nodenext` 는 node 와 **6 / 6**, `bundler` 는 **4 / 6**. tsc 는 경로를 **다시 쓰지 않으니** 판정이 어긋나면 node 에서 깨진다.
 4. **`nodenext` 는 tsc 버전이 정한 node 이고, `paths` 는 tsc 만 아는 별칭이다** — 둘 다 **호스트가 모르는 약속**을 tsc 가 통과시킨 자리다.
@@ -752,7 +752,7 @@ imp35g.ts(1,27): error TS2307: Cannot find module '@src/util35g.js' or its corre
 > **모듈 해석(module resolution)** — 지정자를 **실제 파일**로 바꾸는 규칙. tsc 는 `--moduleResolution` 으로 고르고, 실행 때는 호스트가 제 규칙으로 한다.\
 > 예: 3절 추적.
 
-> **`nodenext`** — tsc 가 **그 판이 아는 가장 새 node** 의 해석을 흉내 내는 값. tsc 버전이 오르면 뜻이 움직인다.\
+> **`nodenext`** — tsc 가 **그 판이 아는 가장 새 node** 의 해석을 흉내 내는 값. tsc 판이 오르면 뜻이 움직인다.\
 > 예: 5절 — 4.9.5 `TS1479`, 7.0.2 `OK`.
 
 > **`bundler`** — 번들러의 해석을 흉내 낸다. 확장자·디렉토리 `index` 를 붙여 본다. 7.0.2 의 **기본값**.\

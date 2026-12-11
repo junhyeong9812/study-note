@@ -352,7 +352,7 @@ console.log(exports.asInterface.area(), exports.asAlias.area());
 - ★★ `.d.ts` 가 병합된 `interface` 를 **안 합치고 그대로** 싣는 이유 — **병합 가능성 자체가 계약의 일부**다.\
   합쳐서 내보내면 소비자가 「이건 원래 한 덩어리였다」로 읽게 되고, 자기 쪽에서 또 덧붙일 때의 규칙이 흐려진다.
 - ★★★ `.js` 에는 둘 다 안 남는다 — 그래서 **번들 크기·런타임 비용은 고르는 기준이 아니다.**
-- ★ 이 버전에서는 `--module commonjs` 로 방출해 `node` 로 돌렸다. 기본값(`esnext`)으로 뽑은 ESM 은 `.js` 확장자로는 `node` 가 못 읽는다.
+- ★ 이 판에서는 `--module commonjs` 로 방출해 `node` 로 돌렸다. 기본값(`esnext`)으로 뽑은 ESM 은 `.js` 확장자로는 `node` 가 못 읽는다.
 
 ### 7. ★★★ **`interface` 는 나중에 키가 늘 수 있기 때문이다**
 

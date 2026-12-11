@@ -350,9 +350,9 @@ undefined 쪽  : undefined {"host":"b"} true
 
 - ★★★ 방출된 파일에 수정자가 **한 글자도 없다.** `const loose = c;` 는 `as` 가 사라진 자리이고, 그 다음 줄에서 값이 **그대로 바뀌었다**.
 - ★★ 인덱스 시그니처도 런타임 보호가 아니다 — `c.nothing` 은 그냥 `undefined` 다.
-- ★★★ 마지막 두 줄이 `exactOptionalPropertyTypes` 의 존재 이유다. **`JSON.stringify` 로는 둘이 똑같고 `in` 으로만 달라진다.**\
+- ★★★ 마지막 두 줄이 `exactOptionalPropertyTypes` 의 존재 이유다. **`JSON.stringify` 로는 둘이 똑같고 `in` 으로만 갈린다.**\
   「키가 없다」와 「키가 `undefined`」는 **JS 에서 다른 객체**인데, 기본 설정의 타입은 그 차이를 못 적는다.
-- ★ 그래서 `in` 이나 `Object.keys` 로 동작이 달라지는 API 를 다룬다면 그 플래그를 켜는 것이 값을 한다.
+- ★ 그래서 `in` 이나 `Object.keys` 로 동작이 갈리는 API 를 다룬다면 그 플래그를 켜는 것이 값을 한다.
 
 ### 7. ★★ 「없을 수도 있다」가 **값의 타입으로 내려오기** 때문이다
 
@@ -440,7 +440,7 @@ export declare function pick(c: Conf): {
 | `exactOptionalPropertyTypes` | `{ ...opts, port: maybe }` 같은 **스프레드 조립 관용구**가 전부 걸린다 |
 
 - ★★ 그래서 읽는 법은 「**엄격도가 낮은 플래그**」가 아니라 「**마이그레이션 비용이 큰 플래그**」다.
-- ★ 고르는 기준 — 6번처럼 **`in` 이나 `Object.keys` 로 동작이 달라지는 경계**가 있으면 `exactOptionalPropertyTypes` 가 값을 하고,\
+- ★ 고르는 기준 — 6번처럼 **`in` 이나 `Object.keys` 로 동작이 갈리는 경계**가 있으면 `exactOptionalPropertyTypes` 가 값을 하고,\
   배열·맵을 많이 훑는 코드면 `noUncheckedIndexedAccess` 가 값을 한다.
 
 ### 11. ★★ 세 층
@@ -448,7 +448,7 @@ export declare function pick(c: Conf): {
 | 층 | 이 주제의 항목 |
 |---|---|
 | **언어 보장** | `?` 는 `\| undefined` 를 더한다 · `readonly` 프로퍼티는 **대입문만** 막는다 · 인덱스 시그니처는 선언된 프로퍼티에 **조건을 건다** · 세 수정자는 **방출에 안 남는다** |
-| **설정에 달린 것** | ★★ **이 주제의 핵심이다** — `strictNullChecks`(`strict` 에 딸려 기본 `true`) · `exactOptionalPropertyTypes`(기본 `false`) · `noUncheckedIndexedAccess`(기본 `false`). **두 버전을 다 실었고 설정 전문도 같은 블록에 있다** |
+| **설정에 달린 것** | ★★ **이 주제의 핵심이다** — `strictNullChecks`(`strict` 에 딸려 기본 `true`) · `exactOptionalPropertyTypes`(기본 `false`) · `noUncheckedIndexedAccess`(기본 `false`). **두 판을 다 실었고 설정 전문도 같은 블록에 있다** |
 | **이 버전(7.0.2)의 관찰** | 진단 문구와 코드 배정(`TS18048`·`TS2540`·`TS4104`·`TS2411`·`TS2413`·`TS2375`) · `.d.ts` 가 수정자를 **적은 그대로** 싣는 것 · `pick` 의 반환이 `port: number \| undefined` 로 적히는 것 |
 
 - ★ 이 주제에서 **「설정에 달린 것」 칸이 가장 두껍다.** [**06번 주제**](../06-excess-property-checks/)가 정반대였다 — 거기는 `strict` 를 꺼도 결과가 같았다.

@@ -67,7 +67,7 @@
 | `#x` | `#x = 1;` | ★ **안 보인다** | ★ `SyntaxError` | `undefined` | ★ `SyntaxError` |
 | `#x@es2021` | ★ WeakMap `set` | ★ **안 보인다** | ★ `SyntaxError` | `undefined` | ★ `SyntaxError` |
 
-- ★★★ **TS 수식어 네 행의 실행 칸 스무 개 중 막힌 항목은 0** 이다.
+- ★★★ **TS 수식어 네 행의 실행 칸 스무 개 중 막힌 칸은 0** 이다.
 
 ### 2. ★★ 진단 **0줄** · `owner = "kim";` 과 **`#balance = 100;` 그대로** · es2021 은 **WeakMap** · `node` 다섯 줄 **같다**
 

@@ -420,7 +420,7 @@ console.log(brokenByProperty, fixedByLocalConst, fixedByDestructure, fixedByAsse
 
 ### 9. 프로퍼티와 변수의 경계 (경계)
 
-- `b.v` 와 `v` 가 콜백 안에서 달라지는 기준을 한 문장으로 댈 수 있는가?
+- `b.v` 와 `v` 가 콜백 안에서 갈리는 기준을 한 문장으로 댈 수 있는가?
 
 ### 10. 판별 유니온이 풀리는 자리 (경계)
 

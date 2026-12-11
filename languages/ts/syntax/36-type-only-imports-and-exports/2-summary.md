@@ -238,7 +238,7 @@ echo "끔과 갈린 칸 -- isolatedModules ${diff_count[1]} / $total · verbatim
 - ★★ **`[i36b] import type`·`[i36e] export type`** — 네 설정 다 **`export {};`**, node 출력 없음. 딱지가 **줄 전체**에 붙어 있으면 모든 설정이 지운다.
 - ★★ **`[i36d] import "./lib36.mjs"`**(부작용 import)·**`[i36h] { type Shape, version }`**(섞음) — 네 설정 다 **같다.** 섞은 쪽은 `type` 붙은 것만 빠진 **`import { version }`** 이 남는다.
 - ★★ **`export {};`** — 지워서 import 가 하나도 안 남아도 tsc 는 **파일이 모듈로 남도록** 이 한 줄을 넣었다(`i36h`·`i36d` 처럼 import 가 남으면 안 넣는다).
-- ★★★ 마지막 줄 — **끔과 달라진 항목 isolatedModules 1 / 8 · verbatimModuleSyntax 4 / 8 · erasableSyntaxOnly 0 / 8**.
+- ★★★ 마지막 줄 — **끔과 갈린 칸 isolatedModules 1 / 8 · verbatimModuleSyntax 4 / 8 · erasableSyntaxOnly 0 / 8**.
   `isolatedModules` 의 1칸은 **진단만**(`i36f` 의 `TS1205`) 다르다. **`erasableSyntaxOnly` 는 방출을 하나도 안 바꿨다** — 이 플래그는 **검사만** 한다(31편 4절과 같은 성질).
 - ★★★ **「`import type` 이 방출을 줄인다」는 이 격자에서 참이 아니다** — 기본 설정에서 `i36a`(일반 import)와 `i36b`(`import type`)의 방출물이 **한 글자도 같다**(`export {};`). 기본 설정은 **이미** 지우고 있었다. `import type` 이 방출을 가르는 것은 **`verbatimModuleSyntax` 에서만**이다.
 
@@ -335,7 +335,7 @@ export-equals                (1,14) TS1294    (1,14) TS1294    TS5023
 - ★★★ **`import type Box = require(…)` 도 `TS1294`** — `type` 이 붙었는데도 막혔다. 3절이 그 방출물을 본다.
 - ★★ 4.9.5 는 **전부 `TS5023`**(플래그가 5.8 부터). 7.0.2 와 5.9.3 이 **여섯 칸 다 같다.**
 - ★ 34편 3절의 `import V = N.v`(namespace 별칭)도 같은 `import =` 꼴이라 `TS1294` 였다 — 거기서 쟀다.
-- ★★ 마지막 줄 **7.0.2 에서 TS1294 가 난 probe 3 / 6**.
+- ★★ 마지막 줄 **7.0.2 에서 TS1294 가 난 탐침 3 / 6**.
 
 비용 — `erasableSyntaxOnly` 를 켜면 **CJS 식 TS 문법은 `type` 을 붙여도** 못 쓴다. `.d.cts` 의 `export = Box` 는 **선언 파일이라** 안 걸렸다(이 격자의 가져올 곳이 그것이다).
 
@@ -440,7 +440,7 @@ rewriteRelativeImportExtensions    OK         OK         TS5023
   5.9.3 은 「**제거된 옵션**」(`TS5102` — 「Option … has been removed … Use 'verbatimModuleSyntax' instead.」), 7.0.2 는 「**모르는 옵션**」(`TS5023`) — **이름조차 모른다.** 제거 안내가 사라진 것이다.
 - ★★ **`verbatimModuleSyntax`·`erasableSyntaxOnly`·`rewriteRelativeImportExtensions` — 4.9.5 `TS5023`** · 5.9.3·7.0.2 `OK`.
 - ★ `isolatedModules` 만 **세 버전 다 `OK`**(1.5 부터 — 02편).
-- ★★ 마지막 줄 **세 버전이 한 답이 아닌 행 5 / 6**.
+- ★★ 마지막 줄 **세 판이 한 답이 아닌 행 5 / 6**.
 - ★ 격자는 **기본값이 아닌 값**(`preserve`)으로 실행했다 — 5.9.3 은 기본값을 주면 **조용히 받는다**:
 
 ```ts
@@ -526,7 +526,7 @@ error TS5102: Option 'importsNotUsedAsValues' has been removed. Please remove it
 | **컴파일러 보장(5.8 릴리스 노트)** | `erasableSyntaxOnly` 는 지우기만 해서 JS 가 안 되는 문법(`import =`·`export =` 포함)을 막는다 | 릴리스 노트 · 2절 |
 | **★ 이 버전(7.0.2)의 관찰** | 기본 설정이 **안 쓰인 값 import** 를 지운다 | 1절 `i36g` |
 | **★ 이 버전의 관찰** | `import type X = require()` 가 **방출 0줄인데 `TS1294`** | 3절 |
-| **★ 이 버전의 관찰** | `isolatedModules` 가 `i36f` 에 `TS1205` 를 내며 **방출은 지운다** | 1절 |
+| **★ 이 판의 관찰** | `isolatedModules` 가 `i36f` 에 `TS1205` 를 내며 **방출은 지운다** | 1절 |
 | **호스트(node v18)** | 빈 `import {} from "m"` 도 **모듈을 평가한다** · 없는 이름 import 는 링크 단계 `SyntaxError` | 1절 node 칸 |
 | **★ 판 격자** | 옛 두 옵션 — 4.9.5 `OK` · 5.9.3 `TS5102` · 7.0.2 `TS5023` | 4절 — **세 번의 관찰** |
 | **★ 해당 없음 — 5번 확인 방법(`.d.ts` 방출)** | 선언 방출은 안 물었다 | — |
@@ -544,7 +544,7 @@ error TS5102: Option 'importsNotUsedAsValues' has been removed. Please remove it
 
 ## 핵심 문장
 
-1. **기본 설정은 import 를 쓰임새로 지우고, `verbatimModuleSyntax` 는 `type` 딱지로만 지운다** — 방출 격자에서 끔과 달라진 항목 **4 / 8**(`isolatedModules` 1 / 8 · `erasableSyntaxOnly` 0 / 8).
+1. **기본 설정은 import 를 쓰임새로 지우고, `verbatimModuleSyntax` 는 `type` 딱지로만 지운다** — 방출 격자에서 끔과 갈린 칸 **4 / 8**(`isolatedModules` 1 / 8 · `erasableSyntaxOnly` 0 / 8).
 2. **`import { type T }` 는 `verbatimModuleSyntax` 에서 `import {} from` 을 남겨 모듈을 평가한다** — 빈 import 는 부작용을 살린다. 반대로 기본 설정은 **안 쓰인 값 import 를 지워 부작용을 잃는다.**
 3. **`import type` 이 방출을 가르는 것은 `verbatimModuleSyntax` 에서다** — 기본 설정에서는 일반 import 와 방출물이 같았다. 번들 크기는 재지 않았다.
 4. **`erasableSyntaxOnly` 는 방출이 아니라 꼴을 본다** — `import type X = require()` 는 방출 0줄인데 `TS1294` 다.
