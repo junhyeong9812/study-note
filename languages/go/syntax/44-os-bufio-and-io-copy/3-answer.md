@@ -192,7 +192,7 @@ hidden n = 1048576 err = <nil>
 | `/dev/full` 의 `Close`·`Sync` · `copy_file_range` | **이 머신의 커널·장치·파일 시스템**(`ext2/ext3` 로 보고됨) |
 | C `exit`/`_exit` | **gcc 13 + 이 머신의 C 라이브러리** |
 
-★ **다시 찍는 법** — `capture.sh <디렉토리>` 를 그대로 돌리고 `normalize-shaky.py` 로 견준다(기본 규칙만). `strace` 가 있어야 한다(2-summary 「이 버전」 절 `tools`).
+★ **다시 찍는 법** — `capture.sh <디렉토리>` 를 그대로 돌리고 `normalize-shaky.py` 로 견준다(기본 규칙만). `strace` 가 있어야 한다(2-summary 「이 판」 절 `tools`).
 
 ## 실행 환경
 

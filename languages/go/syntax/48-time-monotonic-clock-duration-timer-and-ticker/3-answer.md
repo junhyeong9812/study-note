@@ -33,7 +33,7 @@ time.After(1h) 20만 번 뒤 GC 한 HeapInuse 증분 < 1MiB	false	true	true	true
 
 ### 2. `go` 줄이 **GODEBUG 기본값**을 정한다 — `go 1.22` 줄이면 그 판의 옛 기본값 `asynctimerchan=1` 이 켜진다 · 41번의 `go` 줄이 **언어 판**을 정하듯 **라이브러리 동작의 판**도 정한다
 
-- ★★★ 이 버전의 `godebug.md` — 「Go 1.23 changed the channels created by package time … The `asynctimerchan` setting … disables this change」. 모듈의 `go` 줄이 그 판보다 낮으면 **옛 값이 기본**이 된다(46번의 `httpmuxgo121` 과 같은 구조).
+- ★★★ 이 판의 `godebug.md` — 「Go 1.23 changed the channels created by package time … The `asynctimerchan` setting … disables this change」. 모듈의 `go` 줄이 그 판보다 낮으면 **옛 값이 기본**이 된다(46번의 `httpmuxgo121` 과 같은 구조).
 - ★★ 그래서 **툴체인을 올려도 `go` 줄이 낮으면 옛 의미**였다 — 1.26 툴체인까지는(1.27 이 스위치를 없앴다).
 
 ### 3. ① `fatal error: removed GODEBUG "asynctimerchan" set to old value "1" …` · `exit=2` · ② `cap(NewTimer(1h).C) = 0` · ③ `go.mod:5: removed GODEBUG …` · build `exit=1` · ④ `invalid //go:debug: removed GODEBUG …` · build `exit=1`

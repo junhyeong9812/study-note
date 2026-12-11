@@ -246,7 +246,7 @@ To run all checks, use the -vet=all flag.
 ```
 
 - ★★ 목록 — 「atomic, bools, buildtag, directive, errorsas, ifaceassert, nilfunc, printf, stdversion, stringintconv, and tests」. `copylocks`·`loopclosure`·`unusedresult`·`structtag`·`httpresponse`·`sigchanyzer`·`testinggoroutine` 은 없다.
-- ★ 목록은 **`go` 명령 판의 성질**이다 — 버전이 오르면 다시 확인한다.
+- ★ 목록은 **`go` 명령 판의 성질**이다 — 판이 오르면 다시 확인한다.
 
 ### 4. `a.go` 넷 다 · `a_test.go` 테스트만 · `arch_amd64.go` arm64 만 빠짐 · `os_linux.go`/`os_windows.go` 는 OS 대로 · `nocgo.go` 와 `withcgo.go` 는 **둘 다 들어간 환경 0** — 늘 하나만 · `future.go`·`gen.go` 는 **어디서도 안 들어간다** — `15 / 36`
 
@@ -467,7 +467,7 @@ go1.25.12 의 -m 출력과 다른 줄 0
 
 ### 9. 기본 빌드에서 `retPtr` 이 **호출한 자리로 인라인**되면, 결과를 **그 자리에서 필드만 읽고 버리는** 칸은 `p` 가 그 함수를 못 벗어나 스택에 둔다 · 전역에 담는 칸은 여전히 밖으로 나가 1 · 탈출은 **함수가 아니라 부르는 자리마다** 결정된다
 
-- ★★ 7번 「인라인을 켜서 allocs 가 달라진 항목 1 / 9」가 바로 그 칸이다.
+- ★★ 7번 「인라인을 켜서 allocs 가 달라진 칸 1 / 9」가 바로 그 칸이다.
 - ★ 그래서 `-l` 판의 `-m` 만 읽으면 **실제 빌드보다 할당이 많아 보인다.**
 
 ### 10. **침묵하는 것**이다 — `loop121`(`//go:build go1.21`)은 짚고 `loop127` 은 조용했다 · 드러나는 모양 — **한 모듈에 옛 판 파일이 섞였거나 `go.mod` 의 `go` 줄이 1.22 미만**인 코드베이스

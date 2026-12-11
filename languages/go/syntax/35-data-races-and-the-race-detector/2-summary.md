@@ -580,7 +580,7 @@ race: limit on %u simultaneously alive goroutines is exceeded, dying
 ```
 
   ★ `%u` 자리의 숫자는 **문자열에 없다** — 8128 이라는 값은 **이 바이너리에서 확인 못 했다**(옛 문서의 수치다). 확인한 것은 「**그 문구가 남아 있다**」와 「**100001 개에서 그 문구가 안 나왔다**」 둘이다.
-  ★ 1.19 노트는 「**except `windows/amd64` and `openbsd/amd64`, which remain on v2**」 라고 적는다 — 그 두 버전의 한계는 **이 머신에서 못 잰다.**
+  ★ 1.19 노트는 「**except `windows/amd64` and `openbsd/amd64`, which remain on v2**」 라고 적는다 — 그 두 환경의 한계는 **이 머신에서 못 잰다.**
 
 비용 — **안 쟀다**(10만 고루틴의 메모리는 안 실었다).
 
@@ -838,7 +838,7 @@ For more information about this error, try `rustc --explain E0277`.
 
 **기준 소스** — [Data Race Detector](https://go.dev/doc/articles/race_detector)(★ **이번에는 웹에서 열어 문장을 확인했다** — 32편은 안 열었다) · [Go 1.19 릴리스 노트](https://go.dev/doc/go1.19)(검출기 v3) ·
 [Go 메모리 모델](https://go.dev/ref/mem) · 이 툴체인의 `$(go env GOROOT)/src/runtime/race/`(README · `.syso` 의 문자열).\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 ★ **버전** — 검출기가 **ThreadSanitizer v3** 로 바뀌며 「**unlimited number of goroutines**」가 된 것이 **1.19**(릴리스 노트, 웹) — (3)절에서 **10만 고루틴으로 실행했다.**
 ★ **`-race` 가 이 머신에서 열리는가**(cgo·gcc)는 [32번 주제](../32-sync-mutex-rwmutex-waitgroup-once/) (1)절이 판별했다 — **다시 판별하지 않았다.**

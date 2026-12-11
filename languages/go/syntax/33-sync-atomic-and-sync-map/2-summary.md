@@ -1023,7 +1023,7 @@ main.main()
 
 ### (5) ★ 판 경계 — `api/go1NN.txt`
 
-(맨 위 「이 버전」의 블록.)
+(맨 위 「이 판」의 블록.)
 
 | API | 판 | 근거 |
 |---|---|---|
@@ -1206,6 +1206,6 @@ func main() {
 
 **기준 소스** — [`sync/atomic`](https://pkg.go.dev/sync/atomic) · [`sync.Map`](https://pkg.go.dev/sync#Map) 문서 · [Go 메모리 모델](https://go.dev/ref/mem) · [Go 1.19 릴리스 노트](https://go.dev/doc/go1.19)(원자 타입·정렬 — **웹에서 열어 확인했다**).
 `go doc`·`api/go1NN.txt` 는 **이 툴체인의 `$(go env GOROOT)` 에서 직접 떴다.**\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 ★ **버전** — `atomic.AddInt64` 같은 **함수**는 **1.0**(`api/go1.txt`), `atomic.Int64`·`atomic.Pointer[T]` **타입**은 **1.19**, `sync.Map` 은 **1.9**, `Swap`·`CompareAndSwap` **1.20**, `Clear` **1.23**((5)절 판 표).

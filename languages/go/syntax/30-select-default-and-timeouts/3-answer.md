@@ -439,7 +439,7 @@ main.main()
 ```
 
 - ★★ 곁에 아무도 없으면 **`fatal error … deadlock!`**, 상태 줄 **`[select (no cases)]`**, exit 2.
-- ★★★ 곁에 **타이머를 잡은 고루틴**이 있으면 **탐지가 안 온다** — [29번 주제](../29-channels-buffering-direction-close-range-and-nil/) (8)절 `sleeper` 칸(exit 124). 이것은 **구현**(runtime `checkdead`)의 사정이다. 명세는 「blocks forever」뿐.
+- ★★★ 곁에 **타이머를 쥔 고루틴**이 있으면 **탐지가 안 온다** — [29번 주제](../29-channels-buffering-direction-close-range-and-nil/) (8)절 `sleeper` 칸(exit 124). 이것은 **구현**(runtime `checkdead`)의 사정이다. 명세는 「blocks forever」뿐.
 - ★ 서버의 `select {}` 는 **다른 고루틴이 일하는 동안 main 을 세워 두는** 의도된 영원한 막힘이다 — 교착은 「**아무도 못 나아가는**」 것이고 여기는 다른 고루틴이 나아간다.
 
 ### 7. uniform · 약속 안 한다 · `cheaprandn`, `nil` 가지는 뺀다 · `both` 칸

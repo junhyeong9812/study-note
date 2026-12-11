@@ -679,7 +679,7 @@ func main() {
 
 ### 6. ★★ 「고루틴은 2KB 로 시작한다」
 
-- (5)절 — **구현**이고, 이 버전은 **GC 마다 시작 크기를 평균에 맞춘다**(`adaptivestackstart = 1`). `stackMin = 2048` 은 **바닥**이다.
+- (5)절 — **구현**이고, 이 판은 **GC 마다 시작 크기를 평균에 맞춘다**(`adaptivestackstart = 1`). `stackMin = 2048` 은 **바닥**이다.
 - 고치는 법 — 크기를 말할 때는 **판과 층(구현)** 을 같이 적는다. 싼지 비싼지는 [`언어-특성/README.md`](../../언어-특성/README.md) §2 로.
 
 ### 7. ★ 「`go f()` 로 값을 돌려받을 수 있다」
@@ -770,7 +770,7 @@ func main() {
 **기준 소스** — [Go 명세 — Go statements · Program execution](https://go.dev/ref/spec#Go_statements) ·
 [`runtime`](https://pkg.go.dev/runtime) · [`sync.WaitGroup`](https://pkg.go.dev/sync#WaitGroup) 문서.
 명세·`runtime` 소스·`api/go1NN.txt` 는 **이 툴체인의 `$(go env GOROOT)` 에서 직접 떴다.**\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 ★★ **버전** — **루프 변수가 회차마다 새로 생기는 것이 1.22**((4)절 — **`go.mod` 판 격자로** 같은 소스를 두 번 던졌다) ·
 `sync.WaitGroup.Go` 가 **1.25**(`api/go1.25.txt:96`) · 정수 `range` 가 **1.22**.

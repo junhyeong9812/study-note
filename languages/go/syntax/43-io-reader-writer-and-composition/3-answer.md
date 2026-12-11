@@ -102,7 +102,7 @@ vet exit=0
 (exit 0)
 ```
 
-- ★★★ `io.Copy` 는 **두 경우 모두 `n=2600 err=<nil>`** — 받은 쪽(`gzip.Writer`)이 **안에 잡고 있었다.** 밑의 `bytes.Buffer` 에는 헤더 10 바이트뿐이다.
+- ★★★ `io.Copy` 는 **두 경우 모두 `n=2600 err=<nil>`** — 받은 쪽(`gzip.Writer`)이 **안에 쥐고 있었다.** 밑의 `bytes.Buffer` 에는 헤더 10 바이트뿐이다.
 - ★★ **`Close` 가 남은 것을 밀어내고 끝 표시까지 써야** 읽는 쪽이 온전하게 받는다. [44번 주제](../44-os-bufio-and-io-copy/)의 `bufio.Writer`·`Flush` 와 같은 자리다.
 
 ### 7. `io.Copy` `n=4 short write` · `Flush` `short write` · **`fmt.Fprint` `n=4 <nil>`** · **`io.WriteString` `n=4 <nil>`** — 받은 것은 넷 다 `"hell"`

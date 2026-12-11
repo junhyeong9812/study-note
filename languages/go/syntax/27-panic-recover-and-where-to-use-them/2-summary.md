@@ -119,7 +119,7 @@ go version go1.27.1 linux/amd64
 | ★★ **프레임마다 `defer` 를 심어 로그** | 되감기의 **차례** | [26번 주제](../26-defer-evaluation-lifo-named-results-and-loops/)의 `defer` 로그 창 |
 | ★★★ **`recover` 자리 여섯 + 바깥 guard 의 증언** | **누가 멈췄나** | ★ 핵심 확인 방법 — 이 주제의 넷째 확인 방법 |
 | ★★ **`recover()` 값의 `%T` 와 `runtime.Error` 단언** | 런타임 패닉이 **어떤 값**인가 | [22번 주제](../22-type-assertion-any-and-comparable/)의 단언 창 |
-| ★★ **`go.mod` 판 격자 · `GODEBUG`** | `panic(nil)` 의 **1.21 경계** | [13번 주제](../13-closures-variable-capture-and-loop-variable-change/) (3)절의 버전 격자 |
+| ★★ **`go.mod` 판 격자 · `GODEBUG`** | `panic(nil)` 의 **1.21 경계** | [13번 주제](../13-closures-variable-capture-and-loop-variable-change/) (3)절의 판 격자 |
 | ★★ **`GOEXPERIMENT` 격자** | `encoding/json` 이 **어느 구현으로** 빌드됐나 | ★ 이 주제에서 새로 필요해졌다((8)절) |
 | **패닉 트레이스 전문** | 종료 코드 2 · 프레임 | [21번 주제](../21-nil-interface-vs-interface-holding-nil-pointer/)에서 쓰던 창 |
 | **해당 없음 — 벤치마크** | 안 쟀다. 「`recover` 는 비싸다」·「`defer` 가 있으면 느리다」를 이 문서는 말하지 않는다 | — |
@@ -316,7 +316,7 @@ func panic(v any)
 
 비용 — 없다.
 
-### (3) ★★★ `recover` 가 듣는 자리 — 여섯 버전을 던진다
+### (3) ★★★ `recover` 가 듣는 자리 — 여섯 판을 던진다
 
 **언제 쓰나** — `recover` 를 **도우미 함수로 빼고 싶을 때**. 이 주제의 급소다.
 
@@ -1299,7 +1299,7 @@ func main() {
 [`builtin.panic`/`recover`](https://pkg.go.dev/builtin) · [GODEBUG](https://go.dev/doc/godebug) ·
 [Go 1.25 릴리스 노트](https://go.dev/doc/go1.25)(재패닉 표시 — **이것만 웹에서 열었다**).
 명세·`godebug.md`·표준 라이브러리 소스는 **이 툴체인의 `$(go env GOROOT)` 에서 직접 떴다.**\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 ★★ **버전** — `panic(nil)` 이 **1.21**부터 `*runtime.PanicNilError`((7)절 — **`go.mod` 판 격자로 전후를 갈랐다**) ·
 재패닉 표시 `[recovered, repanicked]` 가 **1.25**부터(릴리스 노트 — 이 툴체인 하나로는 **판 격자를 못 돌린다**, 제3의 상태).

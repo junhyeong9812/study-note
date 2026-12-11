@@ -758,7 +758,7 @@ func main() {
 - ★★★ **`go.mod` 의 `go` 를 `go 1.26` 으로 내리면** —
   **`use of promoted field Object.Name in struct literal of type Line requires go1.27 or later
   (-lang was set to go1.26; check go.mod)`** 이고 exit 1 이다.
-  ★ **소스는 한 글자도 안 바뀌었다.** 달라진 것은 **언어 판 그 자체**이고,
+  ★ **소스는 한 글자도 안 바뀌었다.** 갈린 것은 **언어 판 그 자체**이고,
   그래서 그 블록은 **`go.mod` 를 소스로 함께** 싣는다. 명세도 판을 달고 있다.
 
   > Each key must be a valid field selector **[Go 1.27]** for a (possibly promoted) field of the struct.

@@ -155,7 +155,7 @@ func main() {
 - ③ init 문의 변수는 **`switch` 안에서만** 산다. `7 % 3` 이 1이라 `case 1, 2:` 가 걸렸다.
 - ④ ★ **`case` 가 상수가 아니어도 된다.** 명세:
   "the case expressions, **which need not be constants**, are evaluated left-to-right and top-to-bottom".
-  **C 와 달라지는 자리다** — C 의 `case` 는 정수 상수식이어야 하고,
+  **C 와 갈리는 자리다** — C 의 `case` 는 정수 상수식이어야 하고,
   `const int K = 3;` 조차 gcc 에서 `error: case label does not reduce to an integer constant` 다.
 - ⑤ **빈 `case` 는 아무것도 안 한다.** `case 3:` 의 몸통은 **안 돈다** —
   C 라면 흘러내려 「⑤ 여기는 안 온다」가 찍혔을 자리다.

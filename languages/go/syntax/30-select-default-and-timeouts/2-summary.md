@@ -364,7 +364,7 @@ main.main()
 ```
 
 - ★★ **`goroutine 1 [select (no cases)]:`** · exit 2 — 가지가 **하나도 없는** `select` 는 **절대 진행할 수 없다.** 곁에 아무도 없으니 교착 탐지가 죽였다.
-- ★★ **곁에 타이머를 잡은 고루틴이 있으면 탐지가 안 온다** — [29번 주제](../29-channels-buffering-direction-close-range-and-nil/) (8)절의 `sleeper` 칸(**탐지 못 한 칸 1 / 3**)과 같은 사정이다.
+- ★★ **곁에 타이머를 쥔 고루틴이 있으면 탐지가 안 온다** — [29번 주제](../29-channels-buffering-direction-close-range-and-nil/) (8)절의 `sleeper` 칸(**탐지 못 한 칸 1 / 3**)과 같은 사정이다.
   그래서 서버의 `select {}` 는 **다른 고루틴이 다 하는 동안 main 을 세워 두는 관용구**로 쓰인다 — 교착이 아니라 **의도된 영원한 막힘**이다.
 - ★ 명세 「**a select with only nil channels and no default case blocks forever**」의 극단형이다(가지 0 개).
 
@@ -809,6 +809,6 @@ loop:
 **기준 소스** — [Go 명세 — Select statements](https://go.dev/ref/spec#Select_statements) ·
 [`time.After`](https://pkg.go.dev/time#After) · `runtime/select.go` 소스.
 명세·`runtime` 소스는 **이 툴체인의 `$(go env GOROOT)` 에서 직접 떴다.**\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 판에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
-★ **버전** — `select` 의 선택 규칙은 **이 버전(`go1.27`) 명세의 문장으로** 적었다(옛 판과는 **견주지 않았다**). `time.After` 의 타이머가 **GC 로 회수되는 것이 1.23** 이다 — 그 판 경계는 [31번 주제](../31-goroutine-leaks/) (7)절이 다룬다.
+★ **버전** — `select` 의 선택 규칙은 **이 판(`go1.27`) 명세의 문장으로** 적었다(옛 판과는 **견주지 않았다**). `time.After` 의 타이머가 **GC 로 회수되는 것이 1.23** 이다 — 그 판 경계는 [31번 주제](../31-goroutine-leaks/) (7)절이 다룬다.

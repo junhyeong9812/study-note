@@ -942,7 +942,7 @@ t22i.go:11:17: impossible type assertion: no type can implement both ex.Speaker 
   ([`../../../java/syntax/22-instanceof-type-patterns/`](../../../java/syntax/22-instanceof-type-patterns/)).
   ★ 자바 16의 패턴 매칭(`if (o instanceof String s)`)이 그 둘을 묶은 것이고,
   **Go 의 comma-ok 가 처음부터 그 모양**이었다.
-- ★★ 세 언어가 같은 자리에서 달라진다 — 「**틀렸을 때 터지는 길을 문법이 남겨 두는가**」.
+- ★★ 세 언어가 같은 자리에서 갈린다 — 「**틀렸을 때 터지는 길을 문법이 남겨 두는가**」.
   Go 는 남겨 두고(단항), 자바도 남겨 두고(맨 캐스트), Rust 는 **안 남겨 둔다.**
 
 ### 10. 다른 주제와 잇기

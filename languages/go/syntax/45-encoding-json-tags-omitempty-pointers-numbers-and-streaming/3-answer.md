@@ -102,7 +102,7 @@ prog exit=0 · GOEXPERIMENT=nojsonv2 로 빌드한 판과 다른 줄 0
 ### 4. `*int` 는 **「값이 있었나(0 포함)」까지만** 가른다 · 셋을 다 가르려면 **`json.RawMessage` 나 `UnmarshalJSON` 을 단 타입** · `sql.NullInt64` 는 **JSON 용이 아니다**
 
 - ★★★ 3번 — `*int` 의 `{}` 와 `{"A":null}` 이 둘 다 `nil`. 「지워라」와 「안 보냄」이 **같은 값**이 된다.
-- ★★★ `Opt` 처럼 **포인터 수신자 `UnmarshalJSON`** 을 달면, 키가 없으면 **안 불리고**, `null` 이면 **글자 `null` 로 불린다** — 두 사실로 셋이 달라진다.
+- ★★★ `Opt` 처럼 **포인터 수신자 `UnmarshalJSON`** 을 달면, 키가 없으면 **안 불리고**, `null` 이면 **글자 `null` 로 불린다** — 두 사실로 셋이 갈린다.
 - ★★ `sql.NullInt64` 는 **`UnmarshalJSON` 이 없다** — 숫자 `0`·`1` 이 `cannot unmarshal number` 에러다. 이름의 「Null」은 **SQL 의 NULL** 이다.
 
 ### 5. `[1]` `float64` · `9007199254740992` · `[2]` `int64` 정확 · `[3]` `json.Number` 정확 — `int` 필드는 **`1` 만** 통과(`1.0`·`1.5`·`1e3`·`"1"`·20자리 전부 에러) · `,string` 태그로 `"1"` → 1

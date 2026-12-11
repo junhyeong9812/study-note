@@ -534,7 +534,7 @@ ex/beta <- [ex/alpha fmt]
 | ② | 변수가 `init` 보다 먼저 | **명세 보장** | "assigning initial values … **followed by** calling all `init` functions" |
 | ③ | `a.go` 의 `init` 이 `b.go` 보다 먼저 | **빌드 도구** | "build systems are **encouraged** …" — 3번에서 `go run` 으로 뒤집었다 |
 | ④ | 의존 없는 패키지는 import 경로 사전순 | **명세 보장** | "sorted by import path" |
-| ⑤ | `go list -deps` 가 62줄 | **이 버전의 관찰** | go1.27.1 의 `fmt` 의존 구성. 판이 바뀌면 바뀐다 |
+| ⑤ | `go list -deps` 가 62줄 | **이 판의 관찰** | go1.27.1 의 `fmt` 의존 구성. 판이 바뀌면 바뀐다 |
 
 - ③만 빌드 도구인 것이 이 주제의 핵심이다. **④는 보장이고 ③은 아니다** — 헷갈리기 쉬운 짝이다.
 - ⑤는 재현되는 성질(「내 패키지보다 표준 라이브러리가 먼저 전부 초기화된다」)과

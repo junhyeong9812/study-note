@@ -98,7 +98,7 @@ go version go1.27.1 linux/amd64
 
 - Rust 와 다른 점 — ★★★ **둘 다 「오류는 값」인데 문법 지원이 다르다.**
   Rust 는 `?` 한 글자가 **조기 반환과 `From` 변환을 같이** 하고, Go 는 그 세 줄을 **손으로** 적는다.
-  ★ 그 대신 Go 는 **문맥 문구를 그 자리에서 붙일 수 있다**((5)절에서 세 버전을 나란히 돌렸다).
+  ★ 그 대신 Go 는 **문맥 문구를 그 자리에서 붙일 수 있다**((5)절에서 세 판을 나란히 돌렸다).
   (Rust 갈래 목록([`rust/syntax/README.md`](../../../rust/syntax/README.md))의 **22번**·**23번**.)
 - 자바와 다른 점 — ★★ 자바는 **던지고**, 호출부는 **`throws` 로 미루거나 `catch` 로 받는다.**
   ★ **Go 의 `error` 는 무시해도 컴파일되고**, 자바의 검사 예외는 **무시하면 컴파일이 안 된다.**
@@ -741,7 +741,7 @@ public class Ex23 {
 | 파일 없음 | `설정 읽기: open none.conf: no such file or directory` | `No such file or directory (os error 2)` | `설정 읽기: No such file or directory (os error 2)` | `NoSuchFileException: none.conf` |
 | 숫자 아님 | `port 파싱: strconv.Atoi: parsing "x9": invalid syntax` | `invalid digit found in string` | `port 파싱: invalid digit found in string` | `NumberFormatException: For input string: "x9"` |
 
-- ★★★ **Rust 의 `?` 는 문맥을 안 붙인다.** 그래서 두 버전을 다 돌렸다 —
+- ★★★ **Rust 의 `?` 는 문맥을 안 붙인다.** 그래서 두 판을 다 돌렸다 —
   `?` 만 쓴 판은 「어느 단계에서 났는지」가 **메시지에서 사라지고**,
   `map_err` 를 붙인 판은 Go 와 같은 문구가 된다.
   ★ **Go 의 `fmt.Errorf("문맥: %w", err)` 가 그 `map_err` 자리**다.
@@ -1018,7 +1018,7 @@ func main() {
 | **`io.EOF`·`fs.ErrNotExist` 가 센티넬인 것** | **표준 라이브러리 계약** | 문서가 값으로 공개한다 |
 | **`os.ErrNotExist == fs.ErrNotExist`** | **표준 라이브러리 계약** | `os` 가 `fs` 의 값을 다시 내보낸다 |
 | **`fmt.Errorf` 가 `%w` 없이는 `*errorString` 인 것** | ★ **구현** | `%w` 판은 `*fmt.wrapError` 다(24번) |
-| 오류 **메시지 글자**(`strconv.Atoi: parsing …`) | **표준 라이브러리 판** | 버전이 오르면 달라질 수 있다 |
+| 오류 **메시지 글자**(`strconv.Atoi: parsing …`) | **표준 라이브러리 판** | 판이 오르면 달라질 수 있다 |
 | 컴파일 에러 **문구 자체** | **툴체인 판(go1.27.1)** | 규칙은 명세, 문장은 gc 의 것 |
 | Rust·자바의 **오류 문구** | **그 판의 것**(rustc 1.92.0 · JDK 21.0.5) | 판이 다르면 달라진다 |
 | `errors.New` 가 **힙에 가나** | ★★ **안 쟀다** | 이 문서는 그 주장을 하지 않는다 |
@@ -1138,10 +1138,10 @@ func main() {
 **기준 소스** — [Go 명세](https://go.dev/ref/spec) 의 Errors 절 ·
 [`errors`](https://pkg.go.dev/errors) · [`fmt`](https://pkg.go.dev/fmt) 문서.
 인터페이스 선언은 웹이 아니라 **이 툴체인에게 `go doc builtin.error` 로 직접 물었다.**\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.
 ★★ **대비를 위해 Rust 와 자바도 같은 프로그램으로 돌렸다** —
 `rustc 1.92.0 (ded5c06cf 2025-12-08)` · `javac 21.0.5`(Temurin, `openjdk 21.0.5 2024-10-15 LTS`).
-세 버전 다 같은 머신에서 같은 파일 네 개를 읽혔다.\
+세 판 다 같은 머신에서 같은 파일 네 개를 읽혔다.\
 **버전** — `error` 인터페이스와 `errors.New` 는 **1.0부터 같다.**
 `errors.Is`/`As`/`Unwrap` 은 1.13, `errors.Join` 은 1.20 — 그쪽 정본은 [24번 주제](../24-error-wrapping-and-errors-is-as-join/)다.
