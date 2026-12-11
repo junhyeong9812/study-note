@@ -167,7 +167,7 @@ document.body.append(Object.assign(document.createElement("pre"), {
 **환경** — Google Chrome 151.0.7922.173 · Linux · headless · `--window-size=1000,800`. **엔진은 이것 하나다.** 하네스는 [21번](../21-form-submission-model/3-answer.md)의 `html21b-form.py`·`html21b-cdp.py` 그대로다.\
 ★ **로케일** — `page` 블록은 `--lang=ko-KR`(하네스가 환경 변수 `LANGUAGE=ko_KR` 로 바꿔 넘긴다)로 **고정**했다. 그 까닭(리눅스의 Chrome 이 `--lang` 플래그를 안 듣는다)은 [23번](../23-input-types-number-date/3-answer.md)의 `## 실행 검증` 에 있다.
 
-**재현성 확인** — 이 배치의 캡처를 **세 번** 돌렸다. 이 주제의 블록은 **세 버전이 한 글자도 같았다**(재대조 결과는 [21번](../21-form-submission-model/3-answer.md)의 표와 같은 판).
+**재현성 확인** — 이 배치의 캡처를 **세 번** 돌렸다. 이 주제의 블록은 **세 판이 한 글자도 같았다**(재대조 결과는 [21번](../21-form-submission-model/3-answer.md)의 표와 같은 판).
 
 | 무엇을 | 몇 번 | 결과가 쓰인 곳 |
 |---|---|---|

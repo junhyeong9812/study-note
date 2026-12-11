@@ -568,7 +568,7 @@ window.addEventListener("load", function () {
 
 **구현에 달린 항목**
 
-| 항목 | 이 버전의 값 | 왜 다시 찍나 |
+| 항목 | 이 판의 값 | 왜 다시 찍나 |
 |---|---|---|
 | **`sectionheader`/`sectionfooter` 라는 역할 이름** | 그대로 나옴 | **최근 ARIA 의 표면**이다. 판마다 다를 수 있다 |
 | 이름 없는 `<section>`·`<aside>` 를 **트리에서 빼는 것** | 통째로 빠짐 | 「역할이 없다」를 **구현이 그렇게 표현**한 것이다 |
@@ -600,5 +600,5 @@ window.addEventListener("load", function () {
 이 파일의 **모든 출력은 Google Chrome 151.0.7922.173 headless 에서 실제로 돌려** 읽은 것이다. 하네스는 맨 아래 `## 실행 검증` 절에 있다.\
 규칙은 [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 와 [ARIA in HTML](https://www.w3.org/TR/html-aria/) 로 접지했다.\
 ★ **엔진은 Chrome 하나다** — 이 갈래는 이식성을 주장하지 않는다.
-★★★ **이 주제는 접근성 트리를 직접 덤프한다.** CDP(`Accessibility.getFullAXTree`)로 Chrome 이 보조 기술에 넘기는 트리를 그대로 받았다 — **세 버전을 돌려 md5 가 같았다.**
+★★★ **이 주제는 접근성 트리를 직접 덤프한다.** CDP(`Accessibility.getFullAXTree`)로 Chrome 이 보조 기술에 넘기는 트리를 그대로 받았다 — **세 번을 돌려 md5 가 같았다.**
 ★★ **그래도 스크린리더가 뭐라고 읽는지는 못 본다.** 접근성 트리는 **입력**이지 출력이 아니다(A8).

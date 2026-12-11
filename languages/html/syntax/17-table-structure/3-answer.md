@@ -761,7 +761,7 @@ DOM 순서      = tfoot · tbody · thead
 ```
 
 - **바꾸기 전** — thead 줄이 맨 위(11), tfoot 줄이 맨 아래(71). **바꾼 뒤** — 그 줄이 **가운데(41)** 로 내려왔고 tfoot 은 여전히 맨 아래다.
-- ★ 이 블록의 **top 값은 머신 사이에서 실행마다 달라진다**(설치된 글꼴). 근거는 **순서**다.
+- ★ 이 블록의 **top 값은 머신 사이에서 달라진다**(설치된 글꼴). 근거는 **순서**다.
 
 | 무엇을 | 몇 번 | 결과가 쓰인 곳 |
 |---|---|---|
@@ -780,7 +780,7 @@ DOM 순서      = tfoot · tbody · thead
 | 트리의 행 좌표 | **화면 순서**(thead 먼저) | 명세 표 모델(thead 제자리)과 달라진다 |
 | 속성 없는 `tbody` | **트리에서 빠진다** | HTML-AAM 의 `rowgroup` 대응과 달라진다 |
 | `nameFrom` 이름 | `caption`·`attribute`·`title` | 내부 덤프의 형식이다 — 판마다 이름이 바뀔 수 있다 |
-| `chrome://accessibility` 의 화면 구조 | 단추 `aria-label` = 「Show accessibility tree for 〈제목〉」 | 하네스가 그 글자로 단추를 찾는다 — 버전이 오르면 다시 확인 |
+| `chrome://accessibility` 의 화면 구조 | 단추 `aria-label` = 「Show accessibility tree for 〈제목〉」 | 하네스가 그 글자로 단추를 찾는다 — 판이 오르면 다시 확인 |
 
 **안 돌려 본 것** — ① **Firefox·Safari 의 파서와 트리**(엔진이 없다). ② **`summary` 속성** — 비준수 속성이라 뺐다. ③ **`caption` 에 `aria-labelledby` 로 표 밖 제목을 잇는 것** — 목록의 **43번 주제**(이름 계산)의 몫이다.
 

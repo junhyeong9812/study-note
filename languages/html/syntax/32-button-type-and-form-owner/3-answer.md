@@ -64,7 +64,7 @@ b9  type="submit" commandfor="창" command="show-modal"      "submit"  true
 - ★★★ **폼 안의 `commandfor` 둘** — `type` 이 없으면 **서버 0 · `창.open=false`**, `type=button` 이면 **`창.open=true`**. **폼 밖**의 `b8`(`type` 없음)은 **`창.open=true`**.
 - **표본** — `(없음)`·`submit`·`zzz`·`""` → `"submit"` · `true` · `reset` → `"reset"` · `false` · `button`·`BUTTON` → `"button"` · `false` · **`commandfor` 만 → `"button"` · `false`** · `submit` + `commandfor` → `"submit"` · `true`.
 
-### 2. 제출된 칸 10 / 14 · 명세 열과 달라진 항목 0 / 14 — 안 간 넷은 `f2A`·`f2C`·`f1F`·`f2F`
+### 2. 제출된 칸 10 / 14 · 명세 열과 갈린 칸 0 / 14 — 안 간 넷은 `f2A`·`f2C`·`f1F`·`f2F`
 
 **출력**
 
@@ -251,4 +251,4 @@ requestSubmit(남의 폼 단추)       —      —       없음       —      
 이 파일의 **모든 출력은 Google Chrome 151.0.7922.173 headless 에서 실제로 돌려** 받은 것이다. 블록은 캡처 조립기로 붙였다. 하네스는 [29번 주제](../29-constraint-validation/3-answer.md)의 `## 실행 검증` 절에 있다.\
 규칙은 [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 `button` 요소·Implicit submission·폼 소유자·제출 알고리즘·`requestSubmit`/`submit` 절로 접지했다(앞 배치가 받아 둔 사본).\
 ★ **엔진은 Chrome 하나다** — 이 갈래는 이식성을 주장하지 않는다.
-★★★ **본체는 서버 요청 로그다** — Enter 격자는 14 칸을 미리 선언하고 「제출된 칸」·「명세 열과 달라진 항목」을 스크립트가 센다(A2).
+★★★ **본체는 서버 요청 로그다** — Enter 격자는 14 칸을 미리 선언하고 「제출된 칸」·「명세 열과 갈린 칸」을 스크립트가 센다(A2).
