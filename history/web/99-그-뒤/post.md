@@ -3,6 +3,7 @@
 > 이 편은 2026-09-20 에 처음 썼고 2026-12-10 에 이어 썼다.\
 > 이어 쓴 자리는 소제목·표의 열·문단 머리에 **「2026-09-20 뒤」** 라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장과 기준일·간격을 말하는 문장만 고쳤다.\
 > 2026-09-20 판의 문장이 그날 이미 틀렸거나 낡았던 것은 지우지 않고 **「정정(2026-12-10)」** 이라고 적어 바로 옆에 고쳤다.\
+> 2026-12-10 에 이어 쓴 문장 가운데 그날 읽은 상태 데이터가 그 뒤 고쳐져 그날 이미 틀린 것이 된 문장도, 지우지 않고 같은 **「정정(2026-12-10)」** 표시로 바로 옆에 고쳤다(2026-12-11 에 다시 열어 확인했다).\
 > 2026-09-20 판의 문장은 틀리지 않았지만 그날 이미 있던 사실을 빠뜨린 곳은 **「보충(2026-12-10)」** 이라고 적어 더했다.
 
 ## 원본이 멈춘 자리
@@ -191,8 +192,8 @@ ChromeStatus 항목은 이 기능의 정식 적용을 데스크톱 154 · Androi
 | CSS 중첩(nesting) | **widely** | 2023-12-11 | 2026-06-11 | 그대로 |
 | `popover` 속성 | **newly** (Baseline 2024) | 2024-04 | 아직 | **두 출처가 갈린다** — MDN 페이지는 **widely**(newly 2024-04-16 · widely 2026-10-16), webstatus.dev 는 **newly**(newly 2025-01-27 — iOS Safari 18.3 을 마지막 합류로 셈). 아래 읽는 법 참고 |
 | `@scope` | **newly** (Baseline 2026) | 2026-03 | 아직 | 그대로(webstatus.dev 의 newly 날짜는 2026-03-24, Safari 26.4) |
-| 뷰 전환(View Transitions) | **newly** | 2025-10-14 | 아직 | 그대로. 단 **문서 간(cross-document) 뷰 전환**은 따로 **limited**(Firefox 구현 기록 없음) |
-| 앵커 포지셔닝 | **limited** | 아직 | 아직 | 여전히 **limited** — 아래 읽는 법 참고 |
+| 뷰 전환(View Transitions) | **newly** | 2025-10-14 | 아직 | 그대로. 단 **문서 간(cross-document) 뷰 전환**은 따로 **limited**(Firefox 구현 기록 없음). 「정정(2026-12-10)」 문서 간 뷰 전환도 **newly(2026-12-08)** 다 — 데이터는 Firefox 162(2026-12-08)를 마지막 합류로 센다(2026-12-10 에 읽은 값은 limited 였고, 데이터가 그 뒤 고쳐졌다 — 표 아래 괄호). (출처: [webstatus.dev — cross-document-view-transitions](https://api.webstatus.dev/v1/features/cross-document-view-transitions), 1차) |
+| 앵커 포지셔닝 | **limited** | 아직 | 아직 | 여전히 **limited** — 아래 읽는 법 참고. 「정정(2026-12-10)」 **newly(2026-12-08)** — 데이터는 Firefox 162(2026-12-08)를 마지막 합류로 센다(2026-12-10 에 읽은 값은 limited 였고, 데이터가 그 뒤 고쳐졌다 — 표 아래 괄호). (출처: [webstatus.dev — anchor-positioning](https://api.webstatus.dev/v1/features/anchor-positioning), 1차) |
 | 스크롤 연동 애니메이션 | **limited** | 아직 | 아직 | **newly(2026-10-27)** — Firefox 159 가 마지막으로 합류 |
 | *(2026-12-10 에 더한 줄)* Navigation API | — | — | — | **newly(2026-01-13)** — Safari 26.2(2025-12-12) · Firefox 147(2026-01-13). 2026-09-20 판은 이 줄을 「아직 안 끝난 것」에만 두었다 |
 | *(〃)* 컨테이너 **스타일** 쿼리 | — | — | — | **newly(2026-05-19)** — Firefox 151 이 마지막으로 합류 |
@@ -202,6 +203,7 @@ ChromeStatus 항목은 이 기능의 정식 적용을 데스크톱 154 · Androi
 | *(〃)* CSS Typed OM | — | — | — | **newly(2026-11-24)** — Firefox 161 이 마지막으로 합류 |
 
 (2026-12-10 열은 webstatus.dev API 의 각 기능 항목을 그날 다시 열어 읽은 값이다. 2026-09-20 ~ 12-10 사이에 newly 가 된 기능을 API 의 `baseline_date:2026-09-21..2026-12-10` 질의로 찾으면 6개가 나오고, 그중 이 편의 줄기에 닿는 넷(스크롤 연동 애니메이션 · 스코프 있는 레지스트리 · 미디어 의사 클래스 · CSS Typed OM)을 표에 넣었다. 나머지 둘은 *Numeric factory functions*(2026-11-24) 와 WebGL 확장 *EXT_texture_norm16*(2026-10-27) 이다.)\
+(「정정(2026-12-10)」 같은 질의가 2026-12-11 에는 **12개**를 낸다. 웹 기능 데이터 패키지 web-features 는 3.49.0(2026-12-03 게시)까지 이 기간의 newly 를 위의 6개로 적었고, 3.50.0(2026-12-10T17:47Z 게시)에서 2026-12-08 을 newly 날짜로 하는 여섯을 더했다 — `anchor-positioning` · `cross-document-view-transitions`(둘 다 위 표) · `background-clip-border-area` · `blocking-render` · `import-maps-multiple` · `link-rel-expect`. 그래서 2026-12-10 에 읽은 6개는 그날 데이터 그대로였지만, 지금의 데이터로 세면 그 기간은 2026-12-08 에 이미 12개다. (출처: [webstatus.dev — `baseline_date:2026-09-21..2026-12-10` 질의](https://api.webstatus.dev/v1/features?q=baseline_date:2026-09-21..2026-12-10), 1차 · [npm 레지스트리 — web-features](https://registry.npmjs.org/web-features)의 3.49.0 · 3.50.0 판과 게시 시각, 1차))\
 (같은 기간 **widely** 가 된 기능은 webstatus.dev 의 `baseline_status:widely` 질의 결과 660건을 widely 날짜로 걸러 보면 10건이다 — `paint-order`(2026-09-22) · `align-content` 의 블록 레이아웃 지원 · `Intl.Segmenter` · `transform-box`(셋 다 2026-10-16) · `AbortSignal.timeout()`(2026-10-18) · `light-dark()` · `text-wrap: balance`(둘 다 2026-11-13) · `zoom`(2026-11-14) · `round()`/`mod()`/`rem()` · `:state()`(둘 다 2026-11-17). 모두 newly 가 2024-03 ~ 2024-05 였던 것들이다 — newly 에서 2.5년이 지나 widely 가 되는 규칙 그대로다. 위 `popover` 의 MDN widely 날짜 2026-10-16 도 같은 날 widely 가 된 셋과 날짜가 같다.)
 
 읽는 법을 하나씩 붙이면 이렇다.
@@ -218,7 +220,8 @@ ChromeStatus 항목은 이 기능의 정식 적용을 데스크톱 154 · Androi
 - **2026-09-20 뒤 — 앵커 포지셔닝** — 여전히 **limited** 지만, 두 1차 출처가 어긋난다.\
   Firefox 147 릴리스 노트(2026-01-13)는 *"Support for CSS anchor positioning was added, enabling tethering elements."* 라고 적는데, webstatus.dev 의 `anchor-positioning` 항목에는 2026-12-10 에도 Firefox 구현 기록이 없다.\
   같은 항목의 Chrome 날짜는 **Chrome 157(2026-11-03)** 로 적혀 있다 — Chrome 157 의 ChromeStatus 항목 하나는 CSS 작업 그룹이 `anchors-valid` → `anchor-valid` 처럼 이름을 바꾸기로 해서 *"to maintain baseline status for anchor positioning, Chrome needs to ship the new names."* 라고 적는다.\
-  즉 이 기능의 경계가 명세 쪽에서 아직 움직이고 있다. 데이터가 Firefox 를 왜 빼는지는 이 문서가 확인하지 못했다.
+  즉 이 기능의 경계가 명세 쪽에서 아직 움직이고 있다. 데이터가 Firefox 를 왜 빼는지는 이 문서가 확인하지 못했다.\
+  「정정(2026-12-10)」 2026-12-10 에 읽은 데이터는 그랬지만, 데이터는 그 뒤 고쳐져 이 항목에 Firefox 162(2026-12-08)를 기록하고 **newly(2026-12-08)** 로 적는다 — 2026-12-10 에는 앵커 포지셔닝이 이미 limited 가 아니었던 셈이다. 두 출처의 어긋남은 남는다 — 릴리스 노트는 147(2026-01-13)에 지원을 적고 데이터는 162 를 세며, 162 릴리스 노트에는 앵커 포지셔닝을 적은 줄이 없다. 데이터가 왜 147 이 아니라 162 를 세는지는 이 문서가 확인하지 못했다. (출처: [webstatus.dev — anchor-positioning](https://api.webstatus.dev/v1/features/anchor-positioning), 1차 · [Firefox 162.0 릴리스 노트](https://www.firefox.com/en-US/firefox/162.0/releasenotes/), 1차)
 - **2026-09-20 뒤 — `popover`** — 2026-09-20 판은 MDN 페이지의 "Baseline 2024 / newly" 를 옮겼다.\
   2026-12-10 에 MDN 페이지는 **widely**(widely 날짜 2026-10-16 · newly 날짜 2024-04-16)로 바뀌었다. 반면 webstatus.dev 는 iOS Safari 18.3(2025-01-27)을 마지막 합류로 셈해 **newly(2025-01-27)** 로 적는다 — MDN 페이지 데이터 안에서도 같은 기능의 web-features 쪽 값은 newly 2025-01-27 이다.\
   어느 쪽 기준으로 읽느냐에 따라 "이제 widely" 와 "아직 newly" 가 갈린다 — 이 문서는 둘을 다 적고 고르지 않는다.
@@ -238,8 +241,8 @@ ChromeStatus 항목은 이 기능의 정식 적용을 데스크톱 154 · Androi
 | scoped-custom-element-registries | 19 | 928 | Firefox 159 구현 |
 | media-pseudo-classes | 0 | 920 | Chrome 158 구현 |
 | jspi-for-wasm | 666 | 1000 | — (newly 2026-09-14 는 이 기간 앞) |
-| view-transitions | 784 | 977 | — |
-| anchor-positioning | 971 | 994 | — |
+| view-transitions | 784 | 977 | — · 「정정(2026-12-10)」 위 표의 정정대로 데이터는 문서 간 뷰 전환에 Firefox 162(2026-12-08)를 이 기간 안의 합류로 센다 — 이 focus area 가 문서 간 쪽을 담는지와 2026-12-09 값이 그것을 반영했는지는 확인하지 못했다 |
+| anchor-positioning | 971 | 994 | — · 「정정(2026-12-10)」 위 표의 정정대로 데이터는 Firefox 162(2026-12-08)를 이 기간 안의 합류로 센다 — 2026-12-09 값이 그것을 반영했는지는 확인하지 못했다 |
 | indexeddb | 39 | 39 | 그대로 |
 | attr | 136 | 135 | 거의 그대로 |
 
@@ -272,7 +275,7 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 
 > **"이제 모든 브라우저에서 WebGPU를 쓴다"로 읽으면 안 된다.**\
 > Firefox 쪽 1차 출처가 스스로 **"on Windows"** 라고 범위를 적고 있고, Baseline 분류도 limited 다.\
-> **정정(2026-12-10)** — 이 문장은 2026-09-20 에 이미 낡아 있었다. **Firefox 147(2026-01-13)** 릴리스 노트가 *"WebGPU support is now enabled for devices with Apple Silicon processors on all supported macOS versions."* 라고 적는다. 그래서 2026-09-20 의 Firefox 범위는 "Windows 한정"이 아니라 **Windows + Apple Silicon macOS** 였다(Firefox 148 은 *"Service worker support for WebGPU has been added"* 라고 적는다). "모든 브라우저에서 쓴다"로 읽으면 안 된다는 결론은 그대로다 — Baseline 분류가 여전히 limited 이기 때문이다.
+> 「정정(2026-12-10)」 — 이 문장은 2026-09-20 에 이미 낡아 있었다. **Firefox 147(2026-01-13)** 릴리스 노트가 *"WebGPU support is now enabled for devices with Apple Silicon processors on all supported macOS versions."* 라고 적는다. 그래서 2026-09-20 의 Firefox 범위는 "Windows 한정"이 아니라 **Windows + Apple Silicon macOS** 였다(Firefox 148 은 *"Service worker support for WebGPU has been added"* 라고 적는다). "모든 브라우저에서 쓴다"로 읽으면 안 된다는 결론은 그대로다 — Baseline 분류가 여전히 limited 이기 때문이다.
 
 #### 2026-09-20 뒤 — WebGPU 는 여전히 limited
 
@@ -348,7 +351,8 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 - **뷰 전환 API**를 MDN은 이렇게 적는다 — *"This includes animating between DOM states in a single-page app (SPA), and animating the navigation between documents in a multi-page app (MPA)."*
 - 문서 간 전환은 `@view-transition` CSS at-rule로 문서를 **opt-in** 시키고, `PageRevealEvent`·`PageSwapEvent` 로 전환을 다룬다.
 - Baseline 상태: **newly available(2025-10-14~)**.
-- 2026-09-20 뒤 — 2026-12-10 에도 newly 다. 다만 webstatus.dev 는 **문서 간 뷰 전환**(`cross-document-view-transitions`)을 따로 세고, 그쪽은 **limited** 다 — Chrome 126(2024-06-11) · Safari 18.2(2024-12-11) 구현만 있고 Firefox 기록이 없다. 원본 06편의 "페이지 전환" 이유에 닿는 것은 바로 이 문서 간 쪽이다.
+- 2026-09-20 뒤 — 2026-12-10 에도 newly 다. 다만 webstatus.dev 는 **문서 간 뷰 전환**(`cross-document-view-transitions`)을 따로 세고, 그쪽은 **limited** 다 — Chrome 126(2024-06-11) · Safari 18.2(2024-12-11) 구현만 있고 Firefox 기록이 없다. 원본 06편의 "페이지 전환" 이유에 닿는 것은 바로 이 문서 간 쪽이다.\
+  「정정(2026-12-10)」 2026-12-10 에 읽은 데이터는 그랬지만, 데이터는 그 뒤 고쳐져 이 항목에 Firefox 162(2026-12-08)를 기록하고 **newly(2026-12-08)** 로 적는다 — 2026-12-10 에는 문서 간 뷰 전환도 이미 limited 가 아니었던 셈이다. Firefox 162 릴리스 노트에는 이 기능을 적은 줄이 없다 — 여기 적은 것은 데이터가 162 를 센다는 것까지다. (출처: [webstatus.dev — cross-document-view-transitions](https://api.webstatus.dev/v1/features/cross-document-view-transitions), 1차 · [Firefox 162.0 릴리스 노트](https://www.firefox.com/en-US/firefox/162.0/releasenotes/), 1차)
 - 그리고 뷰 전환은 **Interop 2026의 focus area로 계속 올라 있다** — WebKit 발표문은 그 이유를 수치로 적는다: *"While Safari finished Interop 2025 with a score of 99.2% for view transitions, the overall interoperability score is at 90.8%"*.
 
 > 이것은 **"SPA가 필요 없어졌다"는 뜻이 아니다.**\
@@ -371,7 +375,7 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 |------------|------|-------|-------------------------------|
 | 컨테이너 쿼리가 *"2023년에 주요 브라우저 전반으로 퍼져 실무 사용이 가능해졌다"* | 03편 2.8 | 데이터상 그 시점은 **Baseline newly(2023-02-14)** 였고, **widely 분류는 2025-08-14** 에 붙었다. 원문의 판정 자체는 맞았고, 그 뒤 "오래 안정된 기능"으로 한 단계 더 올라갔다. | 바뀐 것 없음. |
 | *"오늘날 주류 엔진은 Blink·WebKit·Gecko 셋뿐"*, *"Gecko(Mozilla)의 생존이 웹 생태계 다양성의 마지막 보루"* | 04편 | **셋뿐이라는 상태가 2026-09 기준 바뀌었다는 것은 1차 출처로 확인하지 못했다.** 다만 (가) EU에서 iOS의 WebKit 강제가 풀렸고(2024-03), (나) 미 법원이 Chrome 매각은 명령하지 않되 독점 배포 계약을 금지했으며(2025-09-02), (다) 새 독립 엔진 시도(Servo·Ladybird)가 진행 중이다 — **Ladybird는 2026년 알파를 목표로 한다고 스스로 적는다.** | 여전히 **바뀌었다는 1차 근거는 없다.** (다)의 Ladybird 는 **2026-11-23 알파**를 냈다(macOS · Linux) — 알파는 스스로 일상용이 아니라고 적는다. (가)(나)는 다시 찾아보지 않았다. |
-| *"2023년 5월 2일 Chrome 113에 WebGPU가 정식 탑재됐다 … 즉 브라우저가 GPU 컴퓨팅 플랫폼이 된 것이다"* | 05편 3절 | 나머지 두 엔진은 **2년 뒤**에 왔다 — Firefox 141(2025-07-22, **Windows 한정**), Safari 26.0(2025-09-15). Baseline 분류는 2026-09 기준 여전히 **limited**. | **정정(2026-12-10)** — Firefox 는 147(2026-01-13)에서 Apple Silicon macOS 로 넓혔으므로 2026-09 의 범위는 "Windows 한정"이 아니었다. 2026-12-10 에도 Baseline 은 **limited**. |
+| *"2023년 5월 2일 Chrome 113에 WebGPU가 정식 탑재됐다 … 즉 브라우저가 GPU 컴퓨팅 플랫폼이 된 것이다"* | 05편 3절 | 나머지 두 엔진은 **2년 뒤**에 왔다 — Firefox 141(2025-07-22, **Windows 한정**), Safari 26.0(2025-09-15). Baseline 분류는 2026-09 기준 여전히 **limited**. | 「정정(2026-12-10)」 — Firefox 는 147(2026-01-13)에서 Apple Silicon macOS 로 넓혔으므로 2026-09 의 범위는 "Windows 한정"이 아니었다. 2026-12-10 에도 Baseline 은 **limited**. |
 | *"오늘의 정답은 한 점이 아니라 페이지·조각마다 렌더링 모드를 고르는 능력 그 자체"* | 06편 8절 | 그 방향의 대표 구현인 **React Server Components가 React 19(2024-12-05)에서 안정**이 됐다. 단, 그것을 구현하는 **프레임워크용 하위 API는 semver를 따르지 않는다**고 같은 발표문이 단서를 단다. | 다시 찾아보지 않았다(React 의 그 뒤는 `js` 주제가 다룬다). |
 | *"IE6에서만 도는 웹"이 "Chrome에서만 도는 웹"으로 재현될 수 있다* | 04편 | 이 문제를 **측정 가능한 형태로 드러내는 장치**가 자리 잡았다 — Baseline(기능별 지원 단계 표기)과 Interop(벤더 합의 목표 + Web Platform Tests 통과율 공개). 문제가 풀렸다는 뜻은 아니다. | 두 장치가 계속 돈다 — Chrome 에 먼저 들어간 지 3년이 넘은 스크롤 연동 애니메이션이 Firefox 159(2026-10-27)로 Baseline newly 가 됐고, Interop 2027 은 선정 중이다(공개는 2027-02 예정). |
 
@@ -383,14 +387,14 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 
 | 항목 | 상태 (2026-09-20 기준) | 2026-09-20 뒤 — 상태 (2026-12-10 기준) |
 |------|------|------|
-| 앵커 포지셔닝 (CSS anchor positioning) | Baseline **limited** · Interop 2026에서 2025로부터 이어지는 focus area | 여전히 **limited** · Firefox 147 이 지원을 적었지만 데이터에는 Firefox 기록이 없다(갈래 ②) |
+| 앵커 포지셔닝 (CSS anchor positioning) | Baseline **limited** · Interop 2026에서 2025로부터 이어지는 focus area | 여전히 **limited** · Firefox 147 이 지원을 적었지만 데이터에는 Firefox 기록이 없다(갈래 ②). 「정정(2026-12-10)」 **newly(2026-12-08)** — 데이터는 Firefox 162 를 마지막 합류로 센다(릴리스 노트는 147 에 지원을 적었다 — 갈래 ②). (출처: [webstatus.dev — anchor-positioning](https://api.webstatus.dev/v1/features/anchor-positioning), 1차) |
 | 스크롤 연동 애니메이션 | Baseline **limited** · Interop 2026 focus area | **newly(2026-10-27)** — Firefox 159 |
-| 뷰 전환(View Transitions) | Baseline **newly**(2025-10-14) · 그럼에도 **Interop 2026 focus area로 계속** (WebKit 발표문 기준 2025년 전체 상호운용 점수 90.8%) | 그대로 newly · 문서 간 뷰 전환은 **limited** |
-| 컨테이너 **스타일** 쿼리 | Interop 2026 focus area (크기 쿼리와 달리 아직 목표 단계) | **정정(2026-12-10)** — "아직 목표 단계"는 2026-09-20 에 이미 맞지 않았다. **Firefox 151(2026-05-19)** 릴리스 노트가 *"Firefox now supports container style queries"* 라고 적고, 데이터상 그날 **newly** 가 됐다. Interop 2026 focus area 인 것은 맞다 |
+| 뷰 전환(View Transitions) | Baseline **newly**(2025-10-14) · 그럼에도 **Interop 2026 focus area로 계속** (WebKit 발표문 기준 2025년 전체 상호운용 점수 90.8%) | 그대로 newly · 문서 간 뷰 전환은 **limited**. 「정정(2026-12-10)」 문서 간 뷰 전환도 **newly(2026-12-08)** — 데이터는 Firefox 162 를 마지막 합류로 센다(갈래 ④). (출처: [webstatus.dev — cross-document-view-transitions](https://api.webstatus.dev/v1/features/cross-document-view-transitions), 1차) |
+| 컨테이너 **스타일** 쿼리 | Interop 2026 focus area (크기 쿼리와 달리 아직 목표 단계) | 「정정(2026-12-10)」 — "아직 목표 단계"는 2026-09-20 에 이미 맞지 않았다. **Firefox 151(2026-05-19)** 릴리스 노트가 *"Firefox now supports container style queries"* 라고 적고, 데이터상 그날 **newly** 가 됐다. Interop 2026 focus area 인 것은 맞다 |
 | Speculation Rules (prerender/prefetch) | Baseline **limited** · 구현 기록이 Chrome·Edge 109(2023-01)뿐 | 그대로 |
 | 스코프 있는 커스텀 엘리먼트 레지스트리 | Interop 2026 focus area | **newly(2026-10-27)** — Firefox 159 |
-| Wasm용 JSPI (JavaScript Promise Integration) | Interop 2026 focus area | **보충(2026-12-10)** — 데이터상 **2026-09-14 부터 newly**(Safari 27.0). 2026-09-20 판은 이 상태를 담지 못했다 |
-| Navigation API | Interop 2026 focus area (2025 통과율 **92.3%** 로 이어짐) | **보충(2026-12-10)** — 데이터상 **2026-01-13 부터 newly**(Firefox 147)였다. 2026-09-20 판은 Baseline 상태를 적지 않았다 |
+| Wasm용 JSPI (JavaScript Promise Integration) | Interop 2026 focus area | 「보충(2026-12-10)」 — 데이터상 **2026-09-14 부터 newly**(Safari 27.0). 2026-09-20 판은 이 상태를 담지 못했다 |
+| Navigation API | Interop 2026 focus area (2025 통과율 **92.3%** 로 이어짐) | 「보충(2026-12-10)」 — 데이터상 **2026-01-13 부터 newly**(Firefox 147)였다. 2026-09-20 판은 Baseline 상태를 적지 않았다 |
 | Ladybird 엔진 | *"Status: In active development"* · *"Target: Alpha 2026 (Linux & macOS)"* — **정식 출시 아님** | **알파(2026-11-23)** · macOS · Linux — 여전히 **정식 출시 아님** |
 | *(2026-12-10 에 더한 줄)* Interop 2027 | — | 제안 접수 끝(2026-09-23) · 선정 중 · 범위 공개는 2027-02 예정(날짜는 저장소 문서마다 다름 — 갈래 ②) |
 
@@ -418,7 +422,8 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 
 > **앵커 포지셔닝(anchor positioning)** — 어떤 요소를 다른 요소(앵커)에 상대적으로 배치하는 CSS 레이아웃 기능.\
 > 예: Safari 26.0이 `position-area`·`anchor()` 를 지원한다고 적는다.\
-> 2026-09 기준 Baseline은 limited(2026-12-10 에도 limited).
+> 2026-09 기준 Baseline은 limited(2026-12-10 에도 limited).\
+> 「정정(2026-12-10)」 2026-12-10 에는 이미 **newly(2026-12-08)** 였다 — 데이터가 Firefox 162 를 마지막 합류로 센다(갈래 ②). (출처: [webstatus.dev — anchor-positioning](https://api.webstatus.dev/v1/features/anchor-positioning), 1차)
 
 > **Speculation Rules** — 사용자가 다음에 갈 가능성이 큰 페이지를 미리 가져오거나(prefetch) 미리 렌더(prerender)하도록 브라우저에 알려 주는 규칙.\
 > 예: `<script type="speculationrules">` 로 선언한다.\
@@ -458,7 +463,8 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 기준일은 **2026-12-10**이고(첫 판 2026-09-20), 다루는 범위는 **원본이 멈춘 2023년 이후**다.
 
 아래 「2026-09-20 판」 목록은 모두 2026-09-20에 직접 열어 본문 주장과 대조했다.\
-맨 아래 「2026-09-20 뒤」 목록은 2026-12-10 에 직접 열었다(열람일 2026-12-10).
+맨 아래 「2026-09-20 뒤」 목록은 2026-12-10 에 직접 열었다(열람일 2026-12-10).\
+그 목록 끝의 「2026-12-11 에 다시 연 것」만은 2026-12-11 에 열었다 — 2026-12-10 판의 「정정」을 받치려고 더한 출처다.
 
 ### 1차 출처 — 표준·명세·상태 데이터
 
@@ -512,7 +518,7 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 
 **상태 데이터 · Interop · 표준**
 
-- [webstatus.dev Web Platform Status API](https://api.webstatus.dev/v1/features/scroll-driven-animations) · 2026-12-10 에 `container-queries` · `has` · `nesting` · `subgrid` · `popover` · `scope` · `view-transitions` · `cross-document-view-transitions` · `anchor-positioning` · `scroll-driven-animations` · `speculation-rules` · `webgpu` · `navigation` · `container-style-queries` · `wasm-jspi` · `scoped-custom-element-registries` · `media-pseudos` · `css-typed-om` · `numeric-factory-functions` 를 다시 열었고, `baseline_date:2026-09-21..2026-12-10` 질의로 기간 안 newly 6건을 찾았다. 또 [`baseline_status:widely` 질의](https://api.webstatus.dev/v1/features?q=baseline_status:widely) 660건을 widely 날짜로 걸러 기간 안 widely 10건을 찾았다
+- [webstatus.dev Web Platform Status API](https://api.webstatus.dev/v1/features/scroll-driven-animations) · 2026-12-10 에 `container-queries` · `has` · `nesting` · `subgrid` · `popover` · `scope` · `view-transitions` · `cross-document-view-transitions` · `anchor-positioning` · `scroll-driven-animations` · `speculation-rules` · `webgpu` · `navigation` · `container-style-queries` · `wasm-jspi` · `scoped-custom-element-registries` · `media-pseudos` · `css-typed-om` · `numeric-factory-functions` 를 다시 열었고, `baseline_date:2026-09-21..2026-12-10` 질의로 기간 안 newly 6건을 찾았다(「정정(2026-12-10)」 2026-12-11 에 다시 열면 12건이다 — 갈래 ②의 표 아래 괄호). 또 [`baseline_status:widely` 질의](https://api.webstatus.dev/v1/features?q=baseline_status:widely) 660건을 widely 날짜로 걸러 기간 안 widely 10건을 찾았다
 - [`popover` global attribute — MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover) · 2026-12-10 의 Baseline 표기(widely, 2026-10-16)
 - [Interop 2026 대시보드 데이터 — `interop-2026-stable-v2.csv`](https://raw.githubusercontent.com/web-platform-tests/results-analysis/gh-pages/data/interop-2026/interop-2026-stable-v2.csv) · 2026-09-20 행과 2026-12-09 행
 - [Interop 2027 README](https://github.com/web-platform-tests/interop/blob/main/2027/README.md) · [Interop 2027 selection process](https://github.com/web-platform-tests/interop/blob/main/2027/selection-process.md) — 일정(두 문서가 다르게 적는다)
@@ -523,6 +529,14 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 
 - [Ladybird is now in alpha — Ladybird](https://ladybird.org/posts/alpha) · 2026-11-23, Andreas Kling · [Ladybird 공식 사이트](https://ladybird.org/) 첫 화면 · 자주 묻는 질문
 - [Servo Blog](https://servo.org/blog/) · 가장 최근 글 2026-11-25 "October in Servo"
+
+**2026-12-11 에 다시 연 것 — 2026-12-10 판의 「정정」을 받치려고**
+
+- [webstatus.dev — cross-document-view-transitions](https://api.webstatus.dev/v1/features/cross-document-view-transitions) · newly(2026-12-08), Firefox 162(2026-12-08)
+- [webstatus.dev — anchor-positioning](https://api.webstatus.dev/v1/features/anchor-positioning) · newly(2026-12-08), Firefox 162(2026-12-08)
+- [webstatus.dev — `baseline_date:2026-09-21..2026-12-10` 질의](https://api.webstatus.dev/v1/features?q=baseline_date:2026-09-21..2026-12-10) · 12건(2026-12-08 newly 여섯 포함)
+- [npm 레지스트리 — web-features](https://registry.npmjs.org/web-features) · 3.49.0(2026-12-03T15:56Z 게시)의 `data.json` 은 기간 안 newly 6건, 3.50.0(2026-12-10T17:47Z 게시)은 12건
+- [Firefox 162.0 릴리스 노트](https://www.firefox.com/en-US/firefox/162.0/releasenotes/) · 2026-12-08 — 뷰 전환 · 앵커 포지셔닝을 적은 줄이 없다
 
 ### 2026-09-20 뒤 — 다시 찾아보지 않은 것 · 찾지 못한 것
 
