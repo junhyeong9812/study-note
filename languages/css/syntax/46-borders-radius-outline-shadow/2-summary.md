@@ -494,7 +494,7 @@
 ## 용어 풀이
 
 - **`border-style`** — 테두리를 어떤 선으로 그릴지. 초깃값 `none`, 값은 `solid`·`dashed`·`dotted`·`double`·`groove`·`ridge`·`inset`·`outset`·`hidden`·`none`.
-- **`hidden`(테두리)** — 선을 안 그리고 폭이 0 이 되는 것은 `none` 과 같다. `border-collapse: collapse` 인 표에서만 「이웃 테두리까지 이긴다」로 나뉜다.
+- **`hidden`(테두리)** — 선을 안 그리고 폭이 0 이 되는 것은 `none` 과 같다. `border-collapse: collapse` 인 표에서만 「이웃 테두리까지 이긴다」로 달라진다.
 - **비례 축소(scale factor `f`)** — 한 변의 두 반지름 합이 변 길이보다 클 때, 네 변 전부에서 구한 비율 중 **가장 작은 것**을 모든 반지름에 곱하는 것.
 - **`outline`** — 상자 **위에 덧그려지는 선**. 레이아웃 공간을 0 차지하고, Chrome 151 에서는 `border-radius` 를 따라 둥글게 돈다.
 - **`outline-offset`** — 테를 상자에서 얼마나 떨어뜨릴지. 음수면 안쪽으로 파고든다. 이것도 공간을 안 차지한다.

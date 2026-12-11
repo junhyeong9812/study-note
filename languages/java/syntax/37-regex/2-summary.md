@@ -577,7 +577,7 @@ as many times as possible and the array can have any length.
     No match found          <- JDK 21 · 25
 ```
 
-**★ 여기가 버전이 달라진 유일한 자리다.**
+**★ 여기가 버전에 따라 달라진 유일한 자리다.**
 
 ```text
 JDK 17.0.13 : No match available

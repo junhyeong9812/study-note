@@ -396,7 +396,7 @@ SELECT d.name, COUNT(e.id) FROM dept d LEFT JOIN emp e ON e.dept_id = d.id GROUP
 | 엔진이 `LEFT JOIN` 을 `INNER JOIN` 으로 바꿔 실행한다 | 옵티마이저의 선택 | 결과가 같을 때만 허용된다 — [15번](../15-on-vs-where-in-outer-join/)에 계획이 있다 |
 | 결과 **행 순서** | 아무도 보장 안 함 | `ORDER BY` 없이는 어느 엔진도 순서를 약속하지 않는다 |
 
-- **이 주제에서는 두 엔진의 출력이 전부 같았다.** 방언이 달라지는 자리가 없다.\
+- **이 주제에서는 두 엔진의 출력이 전부 같았다.** 방언에 따라 달라지는 자리가 없다.\
   달라지는 것은 `FULL OUTER JOIN` 부터이고 그건 [16번](../16-full-outer-join/)이다.
 - **행 순서는 예외다.** [16번](../16-full-outer-join/)에서 `RIGHT JOIN` 의 동률 행이 두 엔진에서 다른 순서로 나왔다 — **방언 차이가 아니라 순서 무보장**이다.
 - **`WHERE` 가 외부 조인을 내부 조인으로 무너뜨리는 것은 구현이 아니라 정의다.** 옵티마이저가 그걸 알아차려 계획까지 바꾸는 것은 구현이다([15번](../15-on-vs-where-in-outer-join/)).

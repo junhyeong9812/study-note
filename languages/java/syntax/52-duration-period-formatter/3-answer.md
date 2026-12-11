@@ -786,6 +786,6 @@ assertThrows(DateTimeParseException.class, () -> LocalDate.parse(...));
 ## 실행 환경
 
 이 파일의 모든 출력은 실제로 돌려 얻은 것이다. 프로그램 일곱(52-a\~52-g)을 **Temurin 17.0.13 · 21.0.5 · 25.0.1** 에서 각각 돌렸다.\
-★ **세 버전이 같았다고 적지 않는다.** 12번에서 실제로 나뉘었다.\
+★ **세 버전이 같았다고 적지 않는다.** 12번에서 실제로 달라졌다.\
 javadoc 인용은 JDK 21.0.5 의 `lib/src.zip` — `java.base/java/time/Duration.java`·`Period.java`·`temporal/TemporalUnit.java`·`format/DateTimeFormatter.java`·`format/DateTimeFormatterBuilder.java` 원문이다.\
 측정 조건: 기본 시간대 `Asia/Seoul`, 기본 `Locale` `ko_KR`.

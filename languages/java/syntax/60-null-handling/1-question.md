@@ -66,7 +66,7 @@ Objects.requireNonNullElseGet(null, Ex::make); // (C)
 - 이 현상의 원인은 `Objects` 의 구현인가, 자바의 일반 규칙인가?
 - 같은 현상을 보이는 다른 API 는 무엇인가?
 
-### 6. ★ NPE 메시지는 무엇에 달라지는가 (경계)
+### 6. ★ NPE 메시지는 무엇에 따라 달라지는가 (경계)
 
 ```java
 String s = null;

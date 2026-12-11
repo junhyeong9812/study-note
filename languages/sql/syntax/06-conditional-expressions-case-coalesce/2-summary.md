@@ -675,5 +675,5 @@ LINE 1: SELECT CASE WHEN TRUE THEN 1 ELSE 'x' END AS r;
 **기준 소스** — [PostgreSQL 18 · Conditional Expressions](https://www.postgresql.org/docs/18/functions-conditional.html) · [MySQL 8.4 · Flow Control Functions](https://dev.mysql.com/doc/refman/8.4/en/flow-control-functions.html)\
 **실행 검증** — **PostgreSQL 18.6**(도커 `postgres:18`) · **MySQL 8.4.10**(도커 `mysql:8.4`), 2026-09-21.\
 본문에 실린 출력은 **전부 이 두 서버에 실제로 실행해서 받은 것**이다. 지어낸 출력은 없다.\
-**버전** — 네 조건 식 자체는 두 엔진 모두 오래전부터 있다. 이 주제에서 버전에 달라지는 것은 없다.\
+**버전** — 네 조건 식 자체는 두 엔진 모두 오래전부터 있다. 이 주제에서 버전에 따라 달라지는 것은 없다.\
 **선행** — [04 NULL 의 3값 논리](../04-null-three-valued-logic/). `CASE` 의 조건이 `UNKNOWN` 이면 어떻게 되는지가 이 주제의 절반이다.

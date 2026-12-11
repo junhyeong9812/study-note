@@ -307,7 +307,7 @@ border-right: 60px solid   260              260
 ## 용어 풀이
 
 - **`border-style`** — 테두리를 어떤 선으로 그릴지. 초깃값 `none` 이고, `none`/`hidden` 이면 계산된 `border-width` 가 0 이 된다.
-- **`hidden`(테두리)** — 일반 상자에서는 `none` 과 결과가 같다. `border-collapse: collapse` 인 표에서만 「이웃 테두리까지 이긴다」로 나뉜다.
+- **`hidden`(테두리)** — 일반 상자에서는 `none` 과 결과가 같다. `border-collapse: collapse` 인 표에서만 「이웃 테두리까지 이긴다」로 달라진다.
 - **비례 축소(scale factor)** — 한 변의 두 반지름 합이 변 길이보다 클 때, 네 변에서 구한 비율 중 가장 작은 것을 모든 반지름에 곱하는 것. 사용값 단계에서 일어난다.
 - **`outline`** — 상자 위에 덧그려지는 선. 레이아웃 공간 0, 스크롤 영역에도 안 들어간다. Chrome 151 에서는 `border-radius` 를 따라 둥글게 돈다.
 - **`outline-offset`** — 테와 상자 사이의 거리. 음수면 안쪽으로 파고든다. 이것도 공간을 안 차지한다.

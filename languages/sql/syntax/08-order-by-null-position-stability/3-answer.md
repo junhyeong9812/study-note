@@ -273,7 +273,7 @@ ORDER BY dept_id 가 정하는 것        ORDER BY dept_id 가 안 정하는 것
 
 **바깥 질의문은 한 글자도 안 바뀌었다.** 바뀐 것은 입력 순서뿐인데 결과가 달라졌다.
 
-MySQL 에서는 이 버전이 안 바뀌었는데, `LIMIT` 을 붙이면 바뀐다.
+MySQL 에서는 이 판이 안 바뀌었는데, `LIMIT` 을 붙이면 바뀐다.
 
 ```text
 ### SQL: SELECT name, dept_id FROM (SELECT * FROM emp ORDER BY name DESC LIMIT 4) t ORDER BY dept_id;

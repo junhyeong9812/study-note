@@ -268,7 +268,7 @@ SELECT id, qty FROM t56_item WHERE grp = 10 FOR SHARE
 +----+------+
 ```
 
-★ **관찰한 그대로 적는다 — MySQL 의 `REPEATABLE READ` 에서 팬텀은 「막힌다/안 막힌다」로 달라지지 않았다.**\
+★ **관찰한 그대로 적는다 — MySQL 의 `REPEATABLE READ` 에서 팬텀은 「막힌다/안 막힌다」로 갈리지 않았다.**\
 **읽는 방식에 따라 달라졌다.**
 
 | 무엇을 읽었나 | 결과 | 무엇을 보는가 |
@@ -277,7 +277,7 @@ SELECT id, qty FROM t56_item WHERE grp = 10 FOR SHARE
 | `SELECT … FOR SHARE` (잠금) | **3행** · `qty = 50` | **최신 커밋 상태** |
 
 PostgreSQL 의 `REPEATABLE READ` 에서 같은 실험을 하면 **잠금 읽기도 스냅샷을 따른다**([57번](../57-explicit-locking-and-deadlock/)에서 실측했다).\
-**여기가 두 엔진의 MVCC 가 실제로 나뉘는 자리다.**
+**여기가 두 엔진의 MVCC 가 실제로 달라지는 자리다.**
 
 그러면 「갭 락」은 어디서 일하나 — **내가 먼저 잠근 범위에 남이 넣으려 할 때**다.\
 그 실험은 잠금 문법이 필요하므로 [57번](../57-explicit-locking-and-deadlock/)에 있다. 거기서 관찰한 것만 옮기면 이렇다.

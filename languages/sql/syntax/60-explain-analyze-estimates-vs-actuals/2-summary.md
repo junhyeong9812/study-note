@@ -256,7 +256,7 @@ MySQL 에서 같은 세 장면을 찍었다.
 > `Comment`·`Index_comment`·`Visible`·`Expression` 칸을 지웠다. 남긴 칸의 값은 원본 그대로다.
 
 그림 해설 — **서로 다른 값의 개수(9)는 거의 맞다**(실제 10). **그런데 한 값의 행 수 추정이 절반이다.**\
-★ **왜 절반인지는 이 실측만으로 단정하지 않는다.** 확인된 것은 「**`ANALYZE TABLE` 을 돌려도 2배 불일치가 남았다**」는 사실이다.\
+★ **왜 절반인지는 이 실측만으로 단정하지 않는다.** 확인된 것은 「**`ANALYZE TABLE` 을 돌려도 2배 어긋남이 남았다**」는 사실이다.\
 표본 페이지 수를 `STATS_SAMPLE_PAGES=200` 으로 열 배 늘려 다시 돌려도 **95,256 으로 거의 같았다.**
 
 대가 — 그래서 MySQL 쪽에서는 **「`ANALYZE TABLE` 을 돌렸으니 이제 맞겠지」가 성립하지 않는다.**\
@@ -550,7 +550,7 @@ SELECT table_rows FROM information_schema.tables WHERE table_name='…';
 | `rows=` 를 사실로 읽는다 | **추정이다.** `emp` 는 4행인데 `rows=377` 이었다 | 1절 |
 | 추정이 틀려도 결과만 맞으면 된다고 본다 | **연산자 선택이 틀린다** — 장면 2 가 그것이다 | 2절 |
 | 대량 적재 뒤 `ANALYZE` 를 안 돌린다 | 적재 전 분포로 계획을 짠다 | 2절 |
-| `ANALYZE TABLE` 을 돌렸으니 맞겠지 | **MySQL 은 2배 불일치가 남았다** | 3절 |
+| `ANALYZE TABLE` 을 돌렸으니 맞겠지 | **MySQL 은 2배 어긋남이 남았다** | 3절 |
 | `actual rows=1.00` 을 「1행 읽었다」로 읽는다 | **한 번 돌 때의 평균**이다. `loops` 를 곱한다 | 4절 |
 | 시간(`actual time`)으로 계획을 비교한다 | 캐시 상태에 달렸다. **`Buffers`·`actual rows` 를 본다** | 5절 |
 | ★ `EXPLAIN ANALYZE DELETE` 를 그냥 던진다 | **PG 에서는 진짜로 지워진다** | 6절 |
@@ -599,8 +599,8 @@ SELECT table_rows FROM information_schema.tables WHERE table_name='…';
 
 1. **`rows=` 는 예보, `actual rows=` 는 실황이다** — `EXPLAIN ANALYZE` 는 둘을 한 줄에 놓는다.
 2. **추정이 틀리면 숫자가 아니라 「선택」이 틀린다** — 통계가 낡으면 연산자까지 잘못 고른다.
-3. **통계를 낡게 만드는 법은 간단하다** — 대량으로 넣고 `ANALYZE` 를 안 돌리면 된다. 18배 불일치가 났다.
-4. **MySQL 은 `ANALYZE TABLE` 로도 2배 불일치가 남았다** — 「돌렸으니 맞겠지」가 성립하지 않는다.
+3. **통계를 낡게 만드는 법은 간단하다** — 대량으로 넣고 `ANALYZE` 를 안 돌리면 된다. 18배 어긋남이 났다.
+4. **MySQL 은 `ANALYZE TABLE` 로도 2배 어긋남이 남았다** — 「돌렸으니 맞겠지」가 성립하지 않는다.
 5. **`actual rows` 는 한 번 돌 때의 평균이다** — `loops` 를 곱해야 총 행 수다.
 6. **PG 의 `EXPLAIN ANALYZE` 는 `DELETE` 도 진짜로 돈다** — 트랜잭션으로 감싼다. MySQL 은 안 돈다.
 7. **근거로 쓸 칸은 시간이 아니라 `actual rows`·`loops`·`Buffers`·`Rows Removed by Filter` 다.**

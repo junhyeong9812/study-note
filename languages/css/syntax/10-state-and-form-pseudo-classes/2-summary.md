@@ -393,7 +393,7 @@ a:link    { color: blue; }
 - [`../README.md`](../README.md) — CSS 문법·API 주제 목록(이 주제는 10번) · Baseline 표
 - [`../08-basic-selectors-and-combinators/2-summary.md`](../08-basic-selectors-and-combinators/2-summary.md) — **선행.** `[checked]` 같은 속성 선택자와 조합자. **거기는 트리 모양으로 고르는 정적인 그물, 여기는 입력으로 켜지는 그물**
 - [`../09-structural-pseudo-classes/2-summary.md`](../09-structural-pseudo-classes/2-summary.md) — 같은 「의사 클래스」이지만 **트리 위치**로 판정하는 쪽. 입력과 무관하다
-- [`../01-cascade-and-priority/2-summary.md`](../01-cascade-and-priority/2-summary.md) — **LVHA 가 왜 순서로 나뉘는지의 정본**(명시도 동점 → 6단계 등장 순서)
+- [`../01-cascade-and-priority/2-summary.md`](../01-cascade-and-priority/2-summary.md) — **LVHA 가 왜 순서로 갈리는지의 정본**(명시도 동점 → 6단계 등장 순서)
 - [`../02-specificity/2-summary.md`](../02-specificity/2-summary.md) — 의사 클래스가 `(A, B, C)` 의 **B 자리**라는 것의 정본
 - [`../11-is-where-not/2-summary.md`](../11-is-where-not/2-summary.md) — 상태 선택자 여럿을 `:is()` 로 묶을 때 명시도가 어떻게 되나
 - [목록의 **12번 주제**](../12-has-relational-selector/)(`:has()`) — `.field:has(:focus)` 처럼 **자손의 상태를 부모로** 끌어올리는 것

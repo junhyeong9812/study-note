@@ -616,6 +616,6 @@ WHERE <결과 필터>              -- 2번 칸. 조인이 다 끝난 뒤. 무엇
 **기준 소스** — [PostgreSQL 18 · Table Expressions (Joined Tables)](https://www.postgresql.org/docs/18/queries-table-expressions.html) · [PostgreSQL 18 · SELECT](https://www.postgresql.org/docs/18/sql-select.html) · [MySQL 8.4 · JOIN Clause](https://dev.mysql.com/doc/refman/8.4/en/join.html)\
 **실행 검증** — **PostgreSQL 18.6**(도커 `postgres:18`) · **MySQL 8.4.10**(도커 `mysql:8.4`), 2026-09-21.\
 본문에 실린 출력은 **전부 이 두 서버에 실제로 실행해서 받은 것**이다. 실행 계획도 실제로 받은 것이고, 지어낸 출력은 없다.\
-**버전** — 이 주제에서 버전에 달라지는 것은 없다. **두 엔진의 결과가 전부 같았다** — 달라진 것은 실행 계획뿐이다.\
+**버전** — 이 주제에서 버전에 따라 달라지는 것은 없다. **두 엔진의 결과가 전부 같았다** — 달라진 것은 실행 계획뿐이다.\
 **선행** — [03 WHERE 와 HAVING 의 차이](../03-where-vs-having/)(조건의 자리가 결과를 바꾼다는 감각) · [14 LEFT·RIGHT OUTER JOIN](../14-left-right-outer-join/)(보존 측이 무엇인가).\
 **이 주제는 12~16 묶음의 정점이다** — [13번](../13-inner-join/)에서 「같다」고 배운 두 자리가 여기서 달라진다.

@@ -385,7 +385,7 @@ SELECT e.name, d.name FROM emp e LEFT JOIN dept d ON e.dept_id = d.id AND d.id <
 SELECT e.name FROM emp e WHERE e.dept_id IS DISTINCT FROM 10;   -- PG
 ```
 
-(B)의 `IS DISTINCT FROM` 은 방언이 달라지는 연산자라 [목록의 **05번 주제**](../05-null-comparison-is-distinct-from/)가 정본이다.\
+(B)의 `IS DISTINCT FROM` 은 방언에 따라 달라지는 연산자라 [목록의 **05번 주제**](../05-null-comparison-is-distinct-from/)가 정본이다.\
 **가장 안전한 것은 (A)** — 조건의 뜻이 「붙이는 규칙」인지 「결과 필터」인지를 자리로 말하게 하는 것이다.
 
 ---
@@ -481,7 +481,7 @@ SELECT e.name FROM emp e WHERE e.dept_id IS DISTINCT FROM 10;   -- PG
 **단 행 순서는 보장되지 않으므로** 모든 출력에 `ORDER BY` 를 붙였다.
 
 **언어 보장 항목** — 1~10번 전부. 보존 규칙, `NULL` 채우기, `LEFT`/`RIGHT` 대칭은 두 문서가 같은 모양으로 적는다.\
-**버전** — `LEFT`·`RIGHT [OUTER] JOIN` 에서 버전에 달라지는 것은 이 주제에 없다. 다음 버전에서도 **11번만 다시 확인하면 된다.**
+**버전** — `LEFT`·`RIGHT [OUTER] JOIN` 에서 버전에 따라 달라지는 것은 이 주제에 없다. 다음 버전에서도 **11번만 다시 확인하면 된다.**
 
 ## 실행 환경
 

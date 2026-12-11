@@ -318,7 +318,7 @@ ERROR 1054 (42S22) at line 1: Unknown column 'salary' in 'having clause'
 그림 해설 — PG 는 **"그 열은 GROUP BY 에 있거나 집계 안에 있어야 한다"**, MySQL 은 **"그런 열이 없다"** 고 한다.\
 MySQL 쪽 말이 더 정확한 묘사다 — MySQL 의 `HAVING` 은 이름을 **출력 열 목록에서 먼저 찾기** 때문에, 거기 없는 `salary` 는 말 그대로 *모르는 이름*이다.
 
-**열 별칭** — 바로 그 탐색 순서 때문에 방언이 달라진다.
+**열 별칭** — 바로 그 탐색 순서 때문에 방언에 따라 달라진다.
 
 ```text
 ### SQL: SELECT dept_id, COUNT(*) AS cnt FROM emp GROUP BY dept_id HAVING cnt >= 2;
@@ -544,5 +544,5 @@ ORDER BY <정렬 키>
 **기준 소스** — [PostgreSQL 18 · SELECT](https://www.postgresql.org/docs/18/sql-select.html) · [MySQL 8.4 · SELECT Statement](https://dev.mysql.com/doc/refman/8.4/en/select.html)\
 **실행 검증** — **PostgreSQL 18.6**(도커 `postgres:18`) · **MySQL 8.4.10**(도커 `mysql:8.4`), 2026-09-21.\
 본문에 실린 출력은 **전부 이 두 서버에 실제로 던져서 받은 것**이다. 에러 메시지도 실행 계획도 실제로 받은 것이고, 지어낸 출력은 없다.\
-**버전** — `WHERE`·`HAVING` 두 절 자체는 두 엔진 모두 오래전부터 있다. 버전에 달라지는 것은 없다.\
+**버전** — `WHERE`·`HAVING` 두 절 자체는 두 엔진 모두 오래전부터 있다. 버전에 따라 달라지는 것은 없다.\
 **선행** — [01 논리적 질의 처리 순서](../01-logical-query-processing-order/). **이 주제는 01 의 그림 하나로 전부 설명된다** — `WHERE` 는 2번 칸, `HAVING` 은 4번 칸이다.

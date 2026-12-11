@@ -704,7 +704,7 @@ Ex.java:2: error: 'var' is not allowed here
 | 익명 클래스 이름이 `Ex$1` | **구현 세부** | javac 의 명명 규칙 |
 | 에러 문구(`cannot infer type for local variable x`) | **구현 세부** | javac 의 메시지. 17·21·25 에서 같았다 — **관찰이다** |
 
-### 버전에 달라지는 것은 람다 파라미터뿐이다
+### 버전에 따라 달라지는 것은 람다 파라미터뿐이다
 
 같은 소스를 `--release` 만 바꿔 컴파일했다(`Ex.java (04-g3)`, JDK 21.0.5 의 javac).
 

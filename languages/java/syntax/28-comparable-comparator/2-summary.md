@@ -15,7 +15,7 @@
 | "키가 같다고 잰 둘은 제3자와도 똑같이 재진다" | **동치의 일관성** |
 | 키가 같으면 **같은 사람으로 친다** | **`equals` 와의 일관성**(권고) |
 | 줄 세우는 사람 | `List.sort` / `Arrays.sort` / `TreeSet` / `TreeMap` |
-| 자가 실행마다 달라지는 것을 줄 세우다 들킨 순간 | `IllegalArgumentException: Comparison method violates its general contract!` |
+| 자가 흔들리는 것을 줄 세우다 들킨 순간 | `IllegalArgumentException: Comparison method violates its general contract!` |
 
 - 줄 세우기는 **자를 믿고** 한다. 자를 매번 다시 검사하지 않는다 — 그러면 정렬이 느려진다.
 - 그래서 **자가 흔들려도 대개는 아무 말 없이 끝난다.** 줄이 엉켜 있을 뿐이다.
@@ -293,7 +293,7 @@ n = 32~61, seed 0~1999 -> 시도 60000회
 
 그림 해설 (한 단계씩):
 
-- ★ **31개 이하에서는 6만 번을 돌려도 한 번도 실행하지 않았다.** 병합 코드에 도달조차 안 하기 때문이다.
+- ★ **31개 이하에서는 6만 번을 돌려도 한 번도 안 던졌다.** 병합 코드에 도달조차 안 하기 때문이다.
 - 그런데 **같은 6만 번 중 54,097번이 오름차순이 아니었다.** 조용히 틀린 것이다.
 - 32개부터 던지기 시작하지만 **던지는 비율은 5%(3,012/60,000)** 다. **대부분은 여전히 조용히 틀린다.**
 - 결론: **`IllegalArgumentException` 은 계약 위반의 "일부"만 잡는 안전망**이지 검사기가 아니다.
@@ -583,7 +583,7 @@ a.equals(null)    -> false
 
 - **`equals` 와 정반대다.** `equals(null)` 은 `false` 를 돌려줘야 하고, `compareTo(null)` 은 **NPE 를 던져야 한다.**
 - `Comparable` 의 javadoc 원문: "`e.compareTo(null)` should throw a `NullPointerException` even though `e.equals(null)` returns `false`."
-- 위 NPE 는 **일부러 실행한 것이 아니라 필드를 읽다가 난 것**이다 — 결과적으로 계약에 맞지만, 의도를 밝히려면
+- 위 NPE 는 **일부러 던진 것이 아니라 필드를 읽다가 난 것**이다 — 결과적으로 계약에 맞지만, 의도를 밝히려면
   `Objects.requireNonNull(o)` 로 먼저 막는 편이 낫다([**60번 주제**](../60-null-handling/)).
 
 ### 5. `reversed()` 를 체인 끝에 붙여 놓고 한 키만 뒤집힌 줄 안다

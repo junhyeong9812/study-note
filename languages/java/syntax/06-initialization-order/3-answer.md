@@ -292,7 +292,7 @@ c) Holder.BOXED 읽기
   원문: "A `static` field declared by T is used and the field is **not a constant variable**".
 - `BOXED` 는 `static final Integer` 다.\
   `Integer` 는 기본형도 `String` 도 아니므로 **상수 변수가 될 수 없다**(§4.12.4).
-- 값이 둘 다 `42` 이고 둘 다 `static final` 인데 **타입 하나로 나뉜다.**\
+- 값이 둘 다 `42` 이고 둘 다 `static final` 인데 **타입 하나로 달라진다.**\
   01번 주제의 오토박싱이 여기서 다시 걸린다 — `Integer BOXED = 42` 는 초기화식이 박싱 변환이라 상수 식이 아니다.
 
 **배열이 왜 초기화를 안 일으키는가**

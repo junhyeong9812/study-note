@@ -663,7 +663,7 @@ Cannot store to int array because "outer[0]" is null
 | `Arrays.hashCode(int[][])` 의 구체적 값 | **구현 세부** | identity hash 기반 — **JDK 마다 달랐다** |
 | NPE 메시지에 변수 이름이 나오는 것 | **구현 세부 + 컴파일 옵션** | 아래 참조 |
 
-### NPE 메시지는 버전이 아니라 **플래그**에 달라진다
+### NPE 메시지는 버전이 아니라 **플래그**에 따라 달라진다
 
 `Ex.java (05-f)` 를 같은 소스로 세 JDK × 세 조건에서 돌렸다. **세 JDK 의 결과가 조건별로 완전히 같았다.**
 

@@ -114,7 +114,7 @@ static boolean mixed(Integer a, int b) {     aload_0
 비용 — 메서드 호출 1회.\
 다만 `Integer` 쪽이 `null` 이면 **여기서 `NullPointerException`** 이 난다.
 
-### (3) 캐시 — `Integer.valueOf` 안에서 달라진다
+### (3) 캐시 — `Integer.valueOf` 안에서 갈린다
 
 **언제 쓰나** — 박싱이 일어나는 모든 순간. 내가 부르지 않아도 (1)에서 이미 불린다.
 

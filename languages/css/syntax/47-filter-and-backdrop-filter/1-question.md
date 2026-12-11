@@ -16,7 +16,7 @@
 - 두 값이 달라지는 근본 원인은 무엇인가?
 - `brightness(2)` 를 `brightness(1)` 로 바꾸면 두 값은 어떻게 되는가?
 
-### 2. 순서가 안 달라지는 쌍도 있는가 (예측)
+### 2. 순서를 바꿔도 안 달라지는 쌍도 있는가 (예측)
 
 ```css
 .p { background: #cc3366; filter: grayscale(1) invert(1); }
