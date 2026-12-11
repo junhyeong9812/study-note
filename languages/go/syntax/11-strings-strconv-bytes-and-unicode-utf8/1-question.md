@@ -291,7 +291,7 @@ func main() {
 - `go doc strings.Title` 을 열면 무엇이 보이는가?
 - `go build` 와 `go vet` 은 무엇이라고 하는가?
 - `"don't shout at o'brien"` 이 무엇이 되는가 — 무엇이 문제인가?
-- `ToTitle` 은 대체품인가 — 둘이 실제로 나뉘는 입력을 하나 대라.
+- `ToTitle` 은 대체품인가 — 둘이 실제로 달라지는 입력을 하나 대라.
 
 ### 6. `bytes` 는 왜 따로 있나 (왜)
 

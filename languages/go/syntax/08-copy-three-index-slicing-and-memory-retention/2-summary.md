@@ -282,7 +282,7 @@ append(all[:3:3], 99) → 같은 배열인가 false  그 뒤 all=[1 2 3 4 5 6]
 
   > Additionally, it controls the resulting slice's capacity by setting it to **`max - low`**.
 
-- 그 차이가 `append` 에서 달라진다.
+- 그 차이가 `append` 에서 갈린다.
   - `append(all[:3], 99)` → **같은 배열**(true). 그래서 `all` 이 `[1 2 3 99 5 6]` 으로 **덮였다.**
   - `append(all[:3:3], 99)` → **다른 배열**(false). `all` 은 `[1 2 3 4 5 6]` 그대로다.
 - ★ 돌려받은 슬라이스의 `cap` 이 **6**인 것에 주의하라 — 새 배열이 잡히면서 여유가 다시 생겼다.
@@ -938,7 +938,7 @@ func main() {
 Full slice expressions · Simple slice expressions · Clear 절.\
 웹이 아니라 **이 툴체인이 들고 있는 `$(go env GOROOT)/doc/go_spec.html` 을 열어** 인용했다.
 그 파일의 머리는 「**Language version go1.27 (May 26, 2026)**」이다.
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 ★ **메모리 수치를 싣는 절이 하나 있다**((5)절). 재는 법은 `runtime.GC()` 뒤
 `runtime.ReadMemStats` 의 `HeapAlloc` 을 **MiB 로 반올림**한 것이고,

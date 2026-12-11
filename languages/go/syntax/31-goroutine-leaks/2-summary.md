@@ -97,7 +97,7 @@ go version go1.27.1 linux/amd64
 
 - [30번 주제](../30-select-default-and-timeouts/)가 목록상 **선행**이다 — 30편 (4)절이 「**타임아웃 뒤 400ms 에도 `NumGoroutine: 2`**」로 이 문서의 ① 을 이미 보였다.
 - ★★ [28번 주제](../28-goroutines-go-statement-cost-and-termination/) (2)절이 「**받을 쪽 없는 10개는 1초를 기다려도 11**」 과 `settle` 함수를 세웠다 — 이 문서는 **그 확인 방법을 그대로** 네 모양에 건다.
-- ★★ [29번 주제](../29-channels-buffering-direction-close-range-and-nil/) (8)절이 「**채널에 막힌 고루틴은 교착 탐지를 못 가리고, 타이머를 잡은 고루틴이 가린다**」를 보였다 — ③ 이 바로 그 「가리는」 쪽이다.
+- ★★ [29번 주제](../29-channels-buffering-direction-close-range-and-nil/) (8)절이 「**채널에 막힌 고루틴은 교착 탐지를 못 가리고, 타이머를 쥔 고루틴이 가린다**」를 보였다 — ③ 이 바로 그 「가리는」 쪽이다.
 - ★ [26번 주제](../26-defer-evaluation-lifo-named-results-and-loops/)가 루프 안 `defer` 의 **fd 가 「늘었나」를** `/proc/self/fd` 로 셌다 — 이 문서는 같은 질문(「늘었나」)을 **고루틴 수**로 묻는다.
 
 ## 이 주제가 답하려는 질문
@@ -968,7 +968,7 @@ GC 뒤 HeapInuse 증분이 1MiB 미만인가: true
 
 그림 해설 (한 단계씩):
 
-- ★★★ **`루프 전후 NumGoroutine : 1 → 1`** — 한 시간짜리 타이머를 **20만 개** 만들고 버렸는데 **고루틴은 하나도 안 늘었다.** ★★ **브리핑의 전제 하나가 여기서 달라졌다** — `time.After` 는 **고루틴을 만들지 않는다.** 타이머는 런타임의 타이머 힙에 산다. 그러니 이것은 **「고루틴 누수」가 아니었다** — 1.23 전에도 **메모리** 문제였다.
+- ★★★ **`루프 전후 NumGoroutine : 1 → 1`** — 한 시간짜리 타이머를 **20만 개** 만들고 버렸는데 **고루틴은 하나도 안 늘었다.** ★★ **브리핑의 전제 하나가 여기서 갈렸다** — `time.After` 는 **고루틴을 만들지 않는다.** 타이머는 런타임의 타이머 힙에 산다. 그러니 이것은 **「고루틴 누수」가 아니었다** — 1.23 전에도 **메모리** 문제였다.
 - ★★ **`GC 뒤 HeapInuse 증분이 1MiB 미만인가: true`** — 버려진 20만 타이머를 **GC 가 치웠다.**
 
 **판 격자를 돌릴 수 있나** — 1.22 의미로 되돌리는 스위치가 있었다:
@@ -1072,7 +1072,7 @@ asynctimerchan 이 기본 GODEBUG 에 있나: 아니오
   ★ `go.mod` 를 **`go 1.22`** 로 내려도 **기본 GODEBUG 에 `asynctimerchan` 이 안 들어간다**(「아니오」).
 - ★★★ 그래서 **「1.22 에서는 샌다」는 이 툴체인으로 못 잰다 — 제3의 상태**다. 확인한 것은 「**1.27.1 에서는 치워진다**」와 「**되돌릴 스위치가 이 판에 없다**」 둘이다.
   ★ 이 설정이 **문서상** 되돌리던 것은 「**changed the channels created by package time to be unbuffered (synchronous)**」 — **타이머 채널의 동기화 변경**이다.
-  **GC 회수까지 같이 되돌렸는지는 이 버전 문서에 적혀 있지 않다** — 1.23 릴리스 노트(웹)는 **안 열었다.** 그래서 「1.22 에서 샌다」를 이 문서는 **주장하지 않는다.**
+  **GC 회수까지 같이 되돌렸는지는 이 판 문서에 적혀 있지 않다** — 1.23 릴리스 노트(웹)는 **안 열었다.** 그래서 「1.22 에서 샌다」를 이 문서는 **주장하지 않는다.**
 
 비용 — 절댓값은 안 실었다(**1MiB 미만인가**만).
 
@@ -1203,7 +1203,7 @@ cancel 뒤 NumGoroutine: 1
 | ★★★ **막힌 송수신은 영원히 막힌다** — 그래서 고루틴이 남는다 | **명세 보장** | [29번 주제](../29-channels-buffering-direction-close-range-and-nil/) |
 | **고루틴을 밖에서 없애는 문법이 없다** | **명세**(없다는 것) | — |
 | ★★★ **`NumGoroutine` 이 막힌 것도 센다** | **표준 라이브러리 계약** | 「currently exist」 · (1)절 |
-| ★★★ **`goroutineleak` 프로파일 — 닿을 수 없는 채널에 막힌 것만 · 표시만 하고 안 치움** | ★ **구현(runtime·pprof) — 이 버전** | (2)절 소스 · 실측 |
+| ★★★ **`goroutineleak` 프로파일 — 닿을 수 없는 채널에 막힌 것만 · 표시만 하고 안 치움** | ★ **구현(runtime·pprof) — 이 판** | (2)절 소스 · 실측 |
 | ★★ **`synctest` 의 교착 판정 · 가짜 시계 · `durable` 표시** | **표준 라이브러리(1.25+)** | (5)절 |
 | ★★ **1.23 부터 버려진 타이머를 GC 가 회수 · `asynctimerchan` 은 1.27 에서 제거** | **표준 라이브러리 계약 · 판 의존** | (7)절 문서·실측 |
 | `context` 의 `Done()` 이 취소 시 닫힌다 | **표준 라이브러리 계약** | [목록의 **34번 주제**](../34-context-cancellation-deadlines-and-values/) |
@@ -1269,8 +1269,8 @@ cancel 뒤 NumGoroutine: 1
 **기준 소스** — [`runtime/pprof`](https://pkg.go.dev/runtime/pprof)(`goroutineleak` 프로파일) · [`testing/synctest`](https://pkg.go.dev/testing/synctest) ·
 [`context`](https://pkg.go.dev/context) · [`time.After`](https://pkg.go.dev/time#After) · [GODEBUG](https://go.dev/doc/godebug) 문서 · `runtime/mgc.go` 소스.
 문서·소스·`api/go1NN.txt` 는 **이 툴체인의 `$(go env GOROOT)` 에서 직접 떴다.**\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 ★★ **버전** — `testing/synctest` 의 `Test`·`Wait` 가 **1.25**(`api/go1.25.txt:107-108`), `Sleep` 이 **1.27**(`api/go1.27.txt:288`) ·
 `time.After` 의 타이머를 **GC 가 회수하는 것이 1.23** · 그것을 되돌리던 **`asynctimerchan` 설정이 1.27 에서 제거**((7)절 — ★ **그래서 이 툴체인으로는 판 격자를 못 돌린다**, 제3의 상태) ·
-★★★ **`goroutineleak` 프로파일이 이 버전의 `runtime/pprof` 에 기본으로 들어 있다**((2)절 — 이 판에 **있다는 것**만 확인했다. **몇 판부터인지는 못 확인했다** — `api/` 에 새 식별자가 없는 이름 문자열이라서다).
+★★★ **`goroutineleak` 프로파일이 이 판의 `runtime/pprof` 에 기본으로 들어 있다**((2)절 — 이 판에 **있다는 것**만 확인했다. **몇 판부터인지는 못 확인했다** — `api/` 에 새 식별자가 없는 이름 문자열이라서다).

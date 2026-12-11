@@ -2,7 +2,7 @@
 
 ## ★★ 이 갈래가 쓰는 층 — 이 주제도 넷이다
 
-Go 에 반복문은 `for` 하나뿐인데, **그 하나에 최근 두 버전이 꼴을 둘 더 보탰다.**
+Go 에 반복문은 `for` 하나뿐인데, **그 하나에 최근 두 판이 꼴을 둘 더 보탰다.**
 그래서 이 주제도 「명세 보장」 칸이 판으로 쪼개진다.
 
 | 층 | 뜻 | 근거로 쓰는 것 |
@@ -893,7 +893,7 @@ cannot range over 5 (untyped int constant): requires go1.22 or later (-lang was 
 cannot range over seq (value of type func(yield func(int) bool)): requires go1.23 or later (-lang was set to go1.22; check go.mod)
 ```
 
-★ **「이 문법을 모른다」가 아니라 「이 버전에서는 안 쓴다」** 고 말한다는 점이 중요하다.
+★ **「이 문법을 모른다」가 아니라 「이 판에서는 안 쓴다」** 고 말한다는 점이 중요하다.
 파서는 이미 알고 있고, **언어 판이 막고 있는 것**이다. 그래서 `go.mod` 한 줄로 풀린다.
 
 ## 어디서 틀리나
@@ -901,7 +901,7 @@ cannot range over seq (value of type func(yield func(int) bool)): requires go1.2
 ### 1. ★★★ 「`range` 로 도는 동안 원소를 고치면 `v` 에 보인다」 — 피연산자에 달렸다
 
 - (2)절 실측 — **배열은 안 보이고**(`1 2 3 4`) **슬라이스는 보인다**(`1 99 3 4`).
-- 같은 문법인데 답이 달라진다. 달라지는 것은 **「짐칸인가 쪽지인가」**([05번 주제](../05-arrays-vs-slices-value-and-header/)).
+- 같은 문법인데 답이 달라진다. 갈리는 것은 **「짐칸인가 쪽지인가」**([05번 주제](../05-arrays-vs-slices-value-and-header/)).
 - 고치는 법 — 배열에서 복사를 피하려면 **`range &arr`**, 원소를 고치려면 **`s[i]` 를 직접** 쓴다.
 
 ### 2. ★★★ 「`range` 안에서 `append` 하면 루프가 늘어난다」
@@ -1061,7 +1061,7 @@ cannot range over seq (value of type func(yield func(int) bool)): requires go1.2
 For statements with range clause · Break statements · Continue statements 절.\
 웹이 아니라 **이 툴체인이 들고 있는 `$(go env GOROOT)/doc/go_spec.html` 을 열어** 인용했다.
 그 파일의 머리는 「**Language version go1.27 (May 26, 2026)**」이다.
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 **버전** — `for` 의 세 꼴(3절·조건만·무한)과 배열·슬라이스·맵·문자열·채널 `range` 는 **1.0부터** 같다.
 **정수 `range`(`for i := range 5`)는 1.22부터**, **함수 `range`(반복자)는 1.23부터**,

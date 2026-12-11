@@ -646,12 +646,12 @@ next 두 번: 0 1 · 늘어난 고루틴 1 · 정리 돌았나 false
 
 ### (4) ★ `Seq`·`Seq2`·이름 규칙 — 인용만
 
-- ★★ `iter.Seq[V]` 는 `func(yield func(V) bool)` 의, `Seq2[K, V]` 는 `func(yield func(K, V) bool)` 의 **이름 붙은 타입**이다(「이 버전」 절 `api` 블록 `go1.23.txt:49-50`). 첫 쓰임과 `%T` 는 [14번 주제](../14-for-four-forms-range-over-int-and-func/) (6)절이 정본이다.
+- ★★ `iter.Seq[V]` 는 `func(yield func(V) bool)` 의, `Seq2[K, V]` 는 `func(yield func(K, V) bool)` 의 **이름 붙은 타입**이다(「이 판」 절 `api` 블록 `go1.23.txt:49-50`). 첫 쓰임과 `%T` 는 [14번 주제](../14-for-four-forms-range-over-int-and-func/) (6)절이 정본이다.
 - ★ 문서의 이름 관례 — 컬렉션의 전체 반복자는 **`All`**, 여럿이면 **`Keys`·`Values`·`Backward`** 처럼 **무엇을 도는지**를 이름에 적는다. **한 번만 돌 수 있는(single-use)** 반복자는 **문서 주석에 그렇게 적어야** 한다(이 문서는 던지지 않았다).
 
 ### (5) ★★★ 1.22 대 1.23 — 누가 경계를 지키나
 
-같은 1.23 의 네 가지 — **언어 기능 하나(함수 `range`)와 표준 라이브러리 셋(`iter.Seq` 타입 · `slices.Collect` · `iter.Pull`)** — 을 `go 1.22`·`1.23` 두 버전으로 빌드하고 `vet` 했다:
+같은 1.23 의 네 가지 — **언어 기능 하나(함수 `range`)와 표준 라이브러리 셋(`iter.Seq` 타입 · `slices.Collect` · `iter.Pull`)** — 을 `go 1.22`·`1.23` 두 판으로 빌드하고 `vet` 했다:
 
 ```go
 // t39vrange.go
@@ -959,7 +959,7 @@ func main() {
 |---|---|---|
 | 함수 `range` · 새로 만든 `yield` · `false` 뒤 must not | **명세 [Go 1.23]** | (2)절 `t39spec` |
 | `break`·`return`·`break outer` 에 `yield` 가 `false` | **명세**(「loop body terminates」) | (1)절 |
-| 몸통 `panic` 에 `yield` 가 안 돌아오고 `defer` 만 돈다 | **명세의 귀결**(패닉 되감기 — [27번 주제](../27-panic-recover-and-where-to-use-them/)) · 이 버전에서 확인 | (1)절 |
+| 몸통 `panic` 에 `yield` 가 안 돌아오고 `defer` 만 돈다 | **명세의 귀결**(패닉 되감기 — [27번 주제](../27-panic-recover-and-where-to-use-them/)) · 이 판에서 확인 | (1)절 |
 | ★★★ **`false` 뒤 호출 → 패닉** | **`iter` 문서 계약 + 런타임** | (2)절 |
 | ★★★ **몸통 패닉 삼킴 → 패닉** | **런타임(이 판)** — 명세·문서에 없음 | (2)절 |
 | `Pull` 은 `stop` 을 불러야 한다 · `next` 는 stop 뒤에도 안전 | **`iter` 문서 계약** | (3)절 |
@@ -1018,6 +1018,6 @@ func main() {
 
 **기준 소스** — [Go 명세](https://go.dev/ref/spec)의 For statements with range clause · [`iter`](https://pkg.go.dev/iter) 문서.
 명세·문서·`api/go1NN.txt` 는 **이 툴체인의 `$(go env GOROOT)` 에서 직접 떴다.** 문서가 가리키는 블로그 글(Range Over Function Types)은 **안 열었다.**\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 ★★ **버전** — 함수 `range`(언어)와 `iter` 패키지·`slices.Collect`·`maps.Keys`(표준 라이브러리)가 **둘 다 1.23** — ★★★ **그런데 `go 1.22` 모듈에서 막히는 것은 언어 쪽 하나뿐**이다((5)절 `빌드가 막힌 칸 1 / 8`).

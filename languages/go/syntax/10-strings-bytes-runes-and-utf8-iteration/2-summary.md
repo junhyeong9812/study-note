@@ -979,7 +979,7 @@ func main() {
 - [`../../../rust/syntax/15-slices-ranges-and-utf8-boundaries/`](../../../rust/syntax/15-slices-ranges-and-utf8-boundaries/) —
   ★★ **이 주제의 직접 대비**. **그쪽은 경계 위반이 패닉이고 메시지가 처방까지 준다**
   (`it is inside '한' (bytes 0..3)`), 여기는 **아무 일도 안 일어난다**.
-  같은 문제에 **런타임 검사**와 **무검사**로 달라진 것이다
+  같은 문제에 **런타임 검사**와 **무검사**로 갈린 것이다
 - [`../../../rust/syntax/14-string-vs-str/`](../../../rust/syntax/14-string-vs-str/) —
   Rust 가 `String`/`&str` 로 **소유와 빌림을 타입에 적는** 이야기. Go 에는 그 구분이 없다
 - [`../../../python/syntax/06-strings-bytes-unicode/`](../../../python/syntax/06-strings-bytes-unicode/) —
@@ -1029,7 +1029,7 @@ func main() {
 Slice expressions · For statements(RangeClause) · Conversions to and from a string type 절.\
 웹이 아니라 **이 툴체인이 들고 있는 ``$(go env GOROOT)/doc/go_spec.html`` 을 열어** 인용했다.
 그 파일의 머리는 「**Language version go1.27 (May 26, 2026)**」이다.
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 ★★★ **이 주제의 핵심은 「바이트·룬 격자」 그림이다.** 문자열이 **바이트 열**이라는 한 사실에서
 `len`·인덱싱·`range`·자르기의 결과가 전부 따라 나온다. 그림을 먼저 보고 문장을 읽어라.

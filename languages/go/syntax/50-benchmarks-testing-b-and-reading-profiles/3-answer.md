@@ -93,7 +93,7 @@ func (b *B) ReportAllocs()
 
 - ★★★ 두 판 모두 약속은 「preventing the compiler from **fully** optimizing away the loop body」다 — **「계산을 한다」는 약속이 아니다.** 구현이 바뀌자 같은 소스가 다른 것을 잰다.
 
-### 4. `Concat 99` · `Builder 6` · `BuilderGrow 1` · `Append 8` · `AppendCap 1` · `BoxSmall 0` · `BoxLarge 1` — 두 버전이 달라진 벤치 **`0 / 7`** · `i % 256` 은 **0\~255** 라 할당이 없고 `i + 1000` 은 할당된다
+### 4. `Concat 99` · `Builder 6` · `BuilderGrow 1` · `Append 8` · `AppendCap 1` · `BoxSmall 0` · `BoxLarge 1` — 두 판이 갈린 벤치 **`0 / 7`** · `i % 256` 은 **0\~255** 라 할당이 없고 `i + 1000` 은 할당된다
 
 **출력**
 
@@ -208,7 +208,7 @@ func BenchmarkBoxLarge(b *testing.B) {
 - ★★★ 같은 `escapes to heap` 두 줄이 4번에서 **0 과 1** 로 나뉘었다.
 - ★★ 반대 방향(「does not escape」인데 할당 1)은 [52번 주제](../52-tools-gofmt-vet-build-tags-embed-and-escape-analysis/) (5)절의 `make([]int, n)` 칸이다.
 
-### 6. **5판의 흩어짐(최소\~최대)이 겹치지 않을 때만** 「이 머신·이 버전에서 빨랐다」 · 「몇 배」는 **실행마다 달라지는 두 수의 비**라 더 실행마다 달라진다 · `benchstat` 이 없으면 **유의 확률**을 잃는다
+### 6. **5판의 흩어짐(최소\~최대)이 겹치지 않을 때만** 「이 머신·이 버전에서 빨랐다」 · 「몇 배」는 **실행마다 달라지는 두 수의 비**라 더 달라진다 · `benchstat` 이 없으면 **유의 확률**을 잃는다
 
 **출력**
 

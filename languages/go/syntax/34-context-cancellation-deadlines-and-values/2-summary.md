@@ -1092,7 +1092,7 @@ p11 (줄 81) : 침묵
 
 ### (6) ★★ 판 경계 — `api/go1NN.txt` 와 `go.mod` 가 막아 주나
 
-| API | 판 | 근거(「이 버전」 절 블록) |
+| API | 판 | 근거(「이 판」 절 블록) |
 |---|---|---|
 | `Background`·`TODO`·`WithCancel`·`WithDeadline`·`WithTimeout`·`WithValue` | **1.7** | `go1.7.txt:6-11` |
 | **`WithCancelCause`·`Cause`** | **1.20** | `go1.20.txt:6-7` |
@@ -1343,6 +1343,6 @@ func main() {
 
 **기준 소스** — [`context`](https://pkg.go.dev/context) 문서 · [`go vet` 의 `lostcancel`·`stdversion` 분석기](https://pkg.go.dev/cmd/vet).
 문서·`api/go1NN.txt`·분석기 소스는 **이 툴체인의 `$(go env GOROOT)` 에서 직접 떴다.** 문서가 가리키는 블로그 글(context-and-structs)은 **안 열었다.**\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 ★★ **버전** — `context` 패키지가 **1.7** · `WithCancelCause`·`Cause` 가 **1.20** · `AfterFunc`·`WithoutCancel`·`WithDeadlineCause`·`WithTimeoutCause` 가 **1.21**((6)절 판 표 — `api/go1NN.txt` 에서 뗐다).

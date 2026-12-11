@@ -404,7 +404,7 @@ when the function is invoked, not when the "defer" statement is executed.
 ### 8. C++ 는 블록 끝, Go 는 함수 끝
 
 - ★★★ **C++ 소멸자 — 스코프(블록) 끝. Go `defer` — 둘러싼 함수 끝.**
-- ★★ 둘 다 **쌓인 역순**이다(C++ 14번의 「지역 3 → 2 → 1」, Go 의 LIFO). 달라지는 것은 **쌓는 통의 크기**다 —
+- ★★ 둘 다 **쌓인 역순**이다(C++ 14번의 「지역 3 → 2 → 1」, Go 의 LIFO). 갈리는 것은 **쌓는 통의 크기**다 —
   루프 본문 `{ }` 은 C++ 에서는 **회차마다 비워지는 통**이고 Go 에서는 **통이 아니다.** 그래서 Go 에서만 쌓인다.
 - ★ **Python `with`·Rust `Drop` 은 C++ 쪽**이다 — 블록(스코프) 끝에서 닫는다.
   ([`../../../python/syntax/28-context-managers-and-with/`](../../../python/syntax/28-context-managers-and-with/) · [Rust 09번](../../../rust/syntax/09-copy-clone-and-drop/).)

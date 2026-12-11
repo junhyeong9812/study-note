@@ -401,7 +401,7 @@ f2[0]=99 뒤 full      len=3  cap=3  기반배열=B  [1 2 3]
   그래서 `r2[0] = 99` 가 **`room` 에도 보인다.**
 - **`cap` 이 모자랄 때** — `full` 은 `len` 3 `cap` 3이다. `append` 결과 `f2` 의 기반 배열이 **`C` 로 바뀌었다**
   (`B` 가 옛 배열이다). 그래서 `f2[0] = 99` 를 해도 **`full` 은 `[1 2 3]` 그대로**다.
-- ★★ **같은 코드 `append(s, 4)` 가 한쪽은 공유를 유지하고 한쪽은 끊는다.** 달라진 것은 **`cap` 하나**다.
+- ★★ **같은 코드 `append(s, 4)` 가 한쪽은 공유를 유지하고 한쪽은 끊는다.** 갈린 것은 **`cap` 하나**다.
 - 명세가 그 갈림을 한 문장으로 적는다.
 
   > If the capacity of `s` is not large enough to fit the additional values, `append`
@@ -685,8 +685,8 @@ main.main()
 
 - `slice bounds out of range [:6] with capacity 5` — **`with length` 가 아니라 `with capacity`** 다.
   **메시지의 끝 낱말이 어느 경계를 넘었는지 알려 준다.**
-- ★ Rust 도 여기서 두 문장을 쓴다(`the length is 5` 와 `the len is 5` — 컴파일 타임과 런타임이 달라진다).
-  **Go 는 `length` 와 `capacity` 로 나뉜다.** 달라지는 축이 서로 다르다.
+- ★ Rust 도 여기서 두 문장을 쓴다(`the length is 5` 와 `the len is 5` — 컴파일 타임과 런타임이 갈린다).
+  **Go 는 `length` 와 `capacity` 로 나뉜다.** 갈리는 축이 서로 다르다.
 
 비용 — 인덱스 검사는 런타임 비용이 있다. 이 문서에서는 **재지 않았다.**
 
@@ -970,7 +970,7 @@ func main() {
   **그쪽 슬라이스는 「포인터 + 길이」 두 칸(`size_of::<&[i32]>()` 가 16)이고 길이를 못 바꾼다**,
   여기는 **세 칸이고 `cap` 위에서 `append` 가 자란다**
 - [`../../../c/syntax/16-array-pointer-decay-and-function-parameters/`](../../../c/syntax/16-array-pointer-decay-and-function-parameters/) —
-  **그쪽은 함수 임계값에서 배열이 포인터로 감쇠해 길이를 잃고**, 여기는 **배열이 값이라 통째로 복사된다**
+  **그쪽은 함수 문턱에서 배열이 포인터로 감쇠해 길이를 잃고**, 여기는 **배열이 값이라 통째로 복사된다**
 - [`../../../python/syntax/09-sequence-ops-and-slicing/`](../../../python/syntax/09-sequence-ops-and-slicing/) —
   **그쪽 `s[1:4]` 는 새 리스트를 만드는 복사**, 여기는 **같은 배열을 보는 창**이다
 
@@ -1012,7 +1012,7 @@ func main() {
 Slice expressions · Appending to and copying slices · Length and capacity · Comparison operators 절.\
 웹이 아니라 **이 툴체인이 들고 있는 `$(go env GOROOT)/doc/go_spec.html` 을 열어** 인용했다.
 그 파일의 머리는 「**Language version go1.27 (May 26, 2026)**」이다.
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 **버전** — 배열·슬라이스·`append`·`copy`·3-인덱스 슬라이싱은 **1.2부터 지금까지 같다**
 (3-인덱스 슬라이싱 `s[a:b:c]` 가 1.2에 들어왔고 나머지는 1.0부터다).

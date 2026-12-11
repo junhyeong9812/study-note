@@ -987,7 +987,7 @@ func main() {
 - ★★ **`WithIface` 줄이 가장 얄궂다** — 필드가 `any` 인 구조체는
   **(6)절에서 `does not satisfy comparable` 로 막혔는데**,
   타입 인자로 **직접 주면**(`eq[WithIface]`) 1.20부터 통과하고 **런타임에 터진다.**
-  같은 타입이 **어느 자리에 쓰이느냐**로 나뉜다.
+  같은 타입이 **어느 자리에 쓰이느냐**로 갈린다.
 - ★ 명세가 그 대가까지 적어 둔다 — `may panic at run-time (even though comparable type parameters are always strictly comparable)`.
 
 비용 — 없다. **어디서 터질지**가 바뀔 뿐이다.
@@ -1268,7 +1268,7 @@ func eq[T comparable](a, b T) bool { return a == b }
 | 패닉 **문구 자체**(`interface conversion: …`) | **툴체인 판(go1.27.1)** | 규칙은 명세, 문장은 런타임의 것 |
 | 컴파일 에러 **문구 자체** | **툴체인 판(go1.27.1)** | 〃 |
 | `-lang` 게이트가 **문장으로 말해 주는 것** | **도구(구현)** | `check go.mod` 라는 안내까지 gc 의 것이다 |
-| `go vet` 의 `ifaceassert` 가 **잡는 것** | **도구(구현)** | 분석기 목록에 있다. 버전이 오르면 달라질 수 있다 |
+| `go vet` 의 `ifaceassert` 가 **잡는 것** | **도구(구현)** | 분석기 목록에 있다. 판이 오르면 달라질 수 있다 |
 | 맵 키 실패가 **다른 문장인 것**(`hash of unhashable`) | **런타임(구현)** | 명세는 연산별 문장을 정하지 않는다 |
 | 단언·타입 스위치의 **비용** | ★ **안 쟀다** | 벤치마크가 없다([목록의 **50번 주제**](../50-benchmarks-testing-b-and-reading-profiles/)) |
 
@@ -1377,7 +1377,7 @@ func eq[T comparable](a, b T) bool { return a == b }
 Comparison operators · General interfaces · Satisfying a type constraint 절.
 웹이 아니라 **이 툴체인이 들고 있는 `$(go env GOROOT)/doc/go_spec.html` 을 열어** 인용했고,
 그 파일의 머리는 「**Language version go1.27 (May 26, 2026)**」이다.\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다.
 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.\
 **버전** — 단언과 타입 스위치는 **1.0부터 같다.** 판 경계는 둘이다 —
 **`any` 라는 이름이 1.18부터**이고, **`comparable` 도 1.18부터**다.

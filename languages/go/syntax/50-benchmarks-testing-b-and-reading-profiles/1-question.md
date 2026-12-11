@@ -91,7 +91,7 @@ func BenchmarkD7(b *testing.B) {
 
 <!-- 두 툴체인으로 각각 go test -c -gcflags=-m 로 빌드하고, go tool objdump -s '^ex.BenchmarkDn$' 로 벤치 함수마다 IMUL 명령 수와 CALL ex.mix / CALL ex.sum 수를 셌다. -m 출력에서 "skip inlining within testing.B.loop" 줄도 셌다. -->
 
-- 판마다 `D1`…`D7` 의 `IMUL` 수와 `mix`·`sum` 호출 수는? 「곱셈도 호출도 안 남은 칸」과 「두 버전이 달라진 벤치」는 몇 / 몇인가?
+- 판마다 `D1`…`D7` 의 `IMUL` 수와 `mix`·`sum` 호출 수는? 「곱셈도 호출도 안 남은 칸」과 「두 판이 갈린 벤치」는 몇 / 몇인가?
 
 ### 2. 1 ns 아래 (예측)
 
@@ -99,7 +99,7 @@ func BenchmarkD7(b *testing.B) {
 
 ### 3. `b.Loop` 문서의 한 문단 (왜)
 
-- 1번에서 `D4` 만 두 버전이 달라졌다. `go doc testing.B.Loop` 의 「kept alive」 문단이 1.25.12 와 1.27.1 에서 **어떻게 다르게** 구현을 설명하나, 그리고 그 차이가 `D4` 의 기계어를 어떻게 설명하나?
+- 1번에서 `D4` 만 두 버전이 갈렸다. `go doc testing.B.Loop` 의 「kept alive」 문단이 1.25.12 와 1.27.1 에서 **어떻게 다르게** 구현을 설명하나, 그리고 그 차이가 `D4` 의 기계어를 어떻게 설명하나?
 
 ### 4. 할당 일곱 칸 (예측)
 
@@ -186,9 +186,9 @@ func BenchmarkBoxLarge(b *testing.B) {
 }
 ```
 
-<!-- -benchmem -count 3 으로 두 툴체인에서 돌렸다. allocs/op 는 3판이 같으면 그 값, 다르면 「실행 간 차이」. B/op 는 3판 중 최소. -->
+<!-- -benchmem -count 3 으로 두 툴체인에서 돌렸다. allocs/op 는 3판이 같으면 그 값, 다르면 「흔들림」. B/op 는 3판 중 최소. -->
 
-- 벤치마다 `allocs/op` 는? 두 버전이 달라진 벤치는 몇 / 7 인가? `BoxSmall` 과 `BoxLarge` 는 왜 다른가?
+- 벤치마다 `allocs/op` 는? 두 판이 갈린 벤치는 몇 / 7 인가? `BoxSmall` 과 `BoxLarge` 는 왜 다른가?
 
 ### 5. `-m` 은 둘 다 힙이라는데 (경계)
 

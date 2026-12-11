@@ -2,7 +2,7 @@
 
 ★★★ **핵심은 넷째 확인 방법이 둘이다** — 이 주제는 도구 다섯을 한 편에 묶었고, **판정이 걸린 격자가 둘**이다.
 ① 「**`vet` 격자** — probe 12(분석기 9 + 대조 3) × (`go vet` · `go test`)」 — 마지막 두 줄 「**go vet 이 짚은 칸 9 / 12**」·「**go test 가 막은 칸 1 / 12**」((2)절).
-② 「**탈출 격자** — probe 9 × (`-gcflags='-m -l'` 의 말 · `testing.AllocsPerRun` 할당 수 · 인라인 켠 할당 수)」 — 「**-m 이 힙을 말한 칸 5 / 9**」·「**allocs 가 1 이상인 칸 6 / 9**」·「**둘이 어긋난 칸 1 / 9**」·「**인라인을 켜서 달라진 항목 1 / 9**」((5)절). ★★★ **`-m` 의 말과 실제 할당이 두 칸에서 달라진다 — 하나는 여기서, 하나는 [50번 주제](../50-benchmarks-testing-b-and-reading-profiles/) (3)절에서.**
+② 「**탈출 격자** — probe 9 × (`-gcflags='-m -l'` 의 말 · `testing.AllocsPerRun` 할당 수 · 인라인 켠 할당 수)」 — 「**-m 이 힙을 말한 칸 5 / 9**」·「**allocs 가 1 이상인 칸 6 / 9**」·「**둘이 어긋난 칸 1 / 9**」·「**인라인을 켜서 달라진 칸 1 / 9**」((5)절). ★★★ **`-m` 의 말과 실제 할당이 두 칸에서 달라진다 — 하나는 여기서, 하나는 [50번 주제](../50-benchmarks-testing-b-and-reading-profiles/) (3)절에서.**
 ★ 나머지 셋(`gofmt` · 빌드 태그 · `go:embed`)은 **결과가 파일 목록·diff 로 바로 보이는** 도구라 격자 하나씩(빌드 태그 「빌드에 들어간 칸 15 / 36」)과 에러 전문으로 적는다.
 
 ★★★ **이 주제의 경계** — 스택·힙·가상 메모리 **일반**은 [`cs/foundations/memory-management/`](../../../../cs/foundations/memory-management/)(§3 스택 프레임 · §11 다이나믹 힙)가 정본이다 — ★ 그 폴더는 README 하나이고 **GC 알고리즘 절이나 탈출 분석 절은 없다.** 여기는 **Go 컴파일러의 `-m` 출력을 읽는 법**으로 좁힌다.
@@ -14,7 +14,7 @@
 |---|---|---|
 | **명세 보장** | Go 명세가 약속한 것 | ★★★ **명세에는 스택도 힙도 없다** — 「변수는 참조되는 동안 살아 있다」까지다. **어디에 두느냐는 컴파일러의 일**이다(13번 (7)절) · 루프 변수 의미(1.22) |
 | **도구 계약** | `go help`·`go doc` 이 적은 것 | ★★ **빌드 제약** — `//go:build` 식 · `_GOOS`·`_GOARCH` 파일 이름 · `go1.N` 태그는 「through the current version」 · ★★ **`go:embed`** — 디렉토리는 `.`·`_` 로 시작하는 파일을 빼고, `dir/*` 는 **그 층의** 그런 파일을 넣고, `all:` 은 전부 · `..` 금지 · ★★ **`go test` 는 `vet` 의 부분 집합만** |
-| **구현·판** | 이 버전에서 찍힌 것 | ★★★ **`-m` 의 문구와 결정**(인라인·탈출) · **`vet` 분석기 목록** · `gofmt` 의 출력 모양 |
+| **구현·판** | 이 판에서 찍힌 것 | ★★★ **`-m` 의 문구와 결정**(인라인·탈출) · **`vet` 분석기 목록** · `gofmt` 의 출력 모양 |
 
 ★★★ **선을 긋는다** — 「`&p` 를 반환하면 `p` 가 힙으로 간다」는 **gc 컴파일러 이 버전의 결정**이다. 명세는 「`p` 가 반환 뒤에도 살아 있다」만 약속한다. ★ (5)절에서 **같은 `retPtr` 이 인라인되면 할당이 0** 이 됐다 — 「힙으로 간다」는 **함수의 성질이 아니라 부르는 자리에서의 결정**이다.
 
@@ -474,7 +474,7 @@ withcgo.go	·	빌드	빌드	·
 
 그림 해설 (한 단계씩):
 
-- ★★★ **`os_linux.go` / `os_windows.go`** — 파일 이름 꼬리만으로 GOOS 가 달라진다(`//go:build` 줄이 없다). `arch_amd64.go` 는 **`linux/arm64` 에서 빠졌다.** 문서 「*_GOOS · *_GOARCH · *_GOOS_GOARCH … an implicit build constraint」.
+- ★★★ **`os_linux.go` / `os_windows.go`** — 파일 이름 꼬리만으로 GOOS 가 갈린다(`//go:build` 줄이 없다). `arch_amd64.go` 는 **`linux/arm64` 에서 빠졌다.** 문서 「*_GOOS · *_GOARCH · *_GOOS_GOARCH … an implicit build constraint」.
 - ★★★ **`nocgo.go`(`//go:build linux && !cgo`)** 와 **`withcgo.go`(`//go:build cgo || !linux`)** 는 **네 환경 모두에서 정확히 하나만** 들어갔다 — 두 식이 서로의 부정이라 **같은 함수 `Cgo()` 를 두 번 정의하지 않는다.** 이렇게 짝을 맞추지 않으면 어느 환경에서 **중복 정의** 또는 **정의 없음** 이 된다.
 - ★★ **`windows/amd64 cgo=0` 에서 `withcgo.go` 가 들어갔다** — `!linux` 가 참이라서다. 이름이 「withcgo」여도 **식이 정한다.**
 - ★★ **`gen.go`(`//go:build ignore`)** 는 어디서도 안 들어간다 — 관례적 이름일 뿐 **만족 안 되는 아무 낱말**이면 같다(문서 「Any other unsatisfied word will work as well」). `go run gen.go` 처럼 **따로 돌리는 파일**에 쓴다.
@@ -716,7 +716,7 @@ go1.25.12 의 -m 출력과 다른 줄 0
 
 - ★★★ **지역 값 반환(`retVal`) — `-m` 은 한 줄도 없고 할당 0** — 값은 **복사되어** 나간다. 스택에 둔 채 끝난다.
 - ★★★ **포인터 반환(`retPtr`) — `moved to heap: p` · 할당 1** — `p` 의 주소가 함수 밖으로 나가므로 **변수 자체를 힙에 만든다.**
-- ★★★ **그런데 인라인을 켜면(기본 빌드) 「호출한 쪽에서 필드만 읽음」 칸이 0** — 「인라인을 켜서 달라진 항목 **1 / 9**」. `retPtr` 이 호출한 자리로 **펴지면** 컴파일러가 `p` 가 **그 자리를 못 벗어난다**는 것을 보고 스택에 둔다. 전역에 담은 칸은 여전히 1. ★★ **「이 함수는 힙에 할당한다」가 아니라 「이 호출은 …」** 이다.
+- ★★★ **그런데 인라인을 켜면(기본 빌드) 「호출한 쪽에서 필드만 읽음」 칸이 0** — 「인라인을 켜서 달라진 칸 **1 / 9**」. `retPtr` 이 호출한 자리로 **펴지면** 컴파일러가 `p` 가 **그 자리를 못 벗어난다**는 것을 보고 스택에 둔다. 전역에 담은 칸은 여전히 1. ★★ **「이 함수는 힙에 할당한다」가 아니라 「이 호출은 …」** 이다.
 - ★★ **인터페이스에 담기(`toIface`) — `v + 1000 escapes to heap` · 1** · **클로저(`capture`) — `moved to heap: c` · `func literal escapes to heap` · 2**(변수 하나 + 클로저 하나) — 13번 (7)절과 같다.
 - ★★★ **`make([]int, 8)` — `does not escape` · 0** 대 **`make([]int, n)`(n=8) — `does not escape` 인데 1** 대 **`make([]int, m)`(m=4) — 0** — 「둘이 어긋난 칸 **1 / 9**」가 이것이다. 크기가 **컴파일 때 모르는 값**이면 「탈출 안 함」이어도 **작을 때만** 스택에 담겼다(이 버전의 관찰 — 경계 크기는 재지 않았다: 4 원소는 0, 8 원소는 1).
 - ★★ **`fmt.Fprintln(io.Discard, v)` — `v escapes to heap` · 1** — `...any` 인자에 담으면서 **박싱**된다. `... argument does not escape` 는 **가변 인자 슬라이스 자체**는 스택이라는 뜻이다. ★ 로그 한 줄마다 할당이 나는 이유다.
@@ -856,6 +856,6 @@ go1.25.12 의 -m 출력과 다른 줄 0
 ## 실행 환경
 
 **기준 소스** — `go doc cmd/vet` · `go help test` · `go help buildconstraint` · [`embed`](https://pkg.go.dev/embed) 패키지 문서 · `go tool compile -help`(`-m`·`-l`). **이 툴체인에서 직접 떴다.**\
-**실행 검증** — 이 문서의 출력은 전부 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다. 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.
+**실행 검증** — 이 문서의 출력은 전부 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다. 소스 펜스도 같은 파일에서 떠 왔다. 손으로 옮겨 적은 블록은 없다.
 ★ 탈출 분석의 판 대조에는 모듈 캐시의 **`go1.25.12`** 를 같이 썼다(명령에는 `"$GO125"` 로 찍힌다 — 그 블록의 `go.mod` 는 `go 1.25`).\
-**버전** — `//go:build` 줄은 1.17 부터(문서 「Go versions 1.16 and earlier used a different syntax … "// +build"」) · `go:embed`(`embed.FS`)는 1.16([49번 주제](../49-testing-table-driven-t-run-cleanup-and-parallel/) 「이 버전」의 `tapi`) · `for` 루프 변수 의미 변경은 1.22([13번 주제](../13-closures-variable-capture-and-loop-variable-change/)) · ★★ **`vet` 분석기 목록과 탈출 분석 결과는 명세가 아니라 툴체인 판의 성질**이다.
+**버전** — `//go:build` 줄은 1.17 부터(문서 「Go versions 1.16 and earlier used a different syntax … "// +build"」) · `go:embed`(`embed.FS`)는 1.16([49번 주제](../49-testing-table-driven-t-run-cleanup-and-parallel/) 「이 판」의 `tapi`) · `for` 루프 변수 의미 변경은 1.22([13번 주제](../13-closures-variable-capture-and-loop-variable-change/)) · ★★ **`vet` 분석기 목록과 탈출 분석 결과는 명세가 아니라 툴체인 판의 성질**이다.

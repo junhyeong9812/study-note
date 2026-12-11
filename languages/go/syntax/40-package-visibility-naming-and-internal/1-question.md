@@ -82,7 +82,7 @@ t40int/
 └── plugin/                  (module corp/a/plugin) → corp/a/internal/x
 ```
 
-- 여덟 칸 각각 막히나? 막힌 항목 수는?
+- 여덟 칸 각각 막히나? 막힌 칸 수는?
 - `plugin` 은 `corp` 와 **다른 모듈**이다. 결과는?
 
 ### 3. `internal` 의 기준 (왜)
