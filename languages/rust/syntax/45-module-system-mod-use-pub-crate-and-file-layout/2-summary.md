@@ -342,7 +342,7 @@ For more information about this error, try `rustc --explain E0603`.
 
 - ★★★ **`shelf::inner::tool()` 은 E0603 `` module `inner` is private ``** — `tool` 은 `pub` 이지만 **경로 위의 `inner` 가 막는다.** 항목 하나의 `pub` 은 「부모가 허락하면」이다.
 - ★★★ **`pub use inner::tool;` 이 공개 경로 `shelf::tool` 을 만든다** — 2행은 통과했고 `help:` 도 그 경로를 권했다.
-- ★★ **린트로 본 같은 사실** — `-W unreachable_pub` 이 이 버전에서는 **0줄**, 재수출이 없는 판에서는 한 줄이다.
+- ★★ **린트로 본 같은 사실** — `-W unreachable_pub` 이 이 판에서는 **0줄**, 재수출이 없는 판에서는 한 줄이다.
 
 ```text
 ===== 소스: r45_shelf_bare.rs =====
@@ -672,7 +672,7 @@ error: aborting due to 1 previous error
 - [**26번 주제**](../26-orphan-rule-and-newtype/) — 크레이트 경계가 **트레이트 구현**을 막는 다른 규칙(고아 규칙).
 - [**46번 주제**](../46-crates-cargo-toml-features-and-workspaces/) — 크레이트를 묶는 쪽(Cargo · 워크스페이스). ★ 이 편이 rustc 만 쓴 이유 — 가시성은 cargo 와 무관하다.
 - Go 갈래 [`40-package-visibility-naming-and-internal`](../../../go/syntax/40-package-visibility-naming-and-internal/) — **대문자 규칙(명세)과 `internal`(도구)** — Rust 는 둘 다 **언어**(rustc)다.
-- Python 갈래 [`42-modules-packages-and-import`](../../../python/syntax/42-modules-packages-and-import/) · JS 갈래 [`42-esm-modules`](../../../js/syntax/42-esm-modules/) — **파일이 곧 모듈**인 언어들. Rust 는 **등록(`mod`)과 사용(`use`)이 달라진다.**
+- Python 갈래 [`42-modules-packages-and-import`](../../../python/syntax/42-modules-packages-and-import/) · JS 갈래 [`42-esm-modules`](../../../js/syntax/42-esm-modules/) — **파일이 곧 모듈**인 언어들. Rust 는 **등록(`mod`)과 사용(`use`)이 갈린다.**
 
 ## 용어 풀이
 

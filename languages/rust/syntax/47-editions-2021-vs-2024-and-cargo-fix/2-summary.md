@@ -326,7 +326,7 @@ rows where the two editions differ: 13 / 16
 - ★★★ **출력만 다른 4행이 가장 위험하다** — 컴파일러가 **아무 말 없이** 뜻을 바꾼다.
   `boxed_slice`(`&i32` → `i32`, 2021 에서 **경고 1개**로 미리 알려 준다) · **`never_typename`(`()` → `!`) · `macro_expr`(`const block underscore` → `expr expr`) · `iflet_drop`(`else branch` 와 `drop temp` 의 순서가 뒤집힘)은 2021 에서 경고 0개**다.
 - ★★ **2021 에러 → 2024 통과** — `tail_temp`(꼬리식의 `c.borrow()` 임시값이 2024 에서 **`c` 보다 먼저** 버려진다) · `let_chain`.
-- ★ **같은 3행** — `array_into_iter`·`closure_capture` 는 **2018 → 2021** 의 변화라 2021·2024 사이에서는 같다(37번이 네 버전으로 쟀다). `missing_frag` 는 에디션 가이드의 2024 항목인데 **1.92 에서는 두 판 모두 에러**다.
+- ★ **같은 3행** — `array_into_iter`·`closure_capture` 는 **2018 → 2021** 의 변화라 2021·2024 사이에서는 같다(37번이 네 에디션으로 쟀다). `missing_frag` 는 에디션 가이드의 2024 항목인데 **1.92 에서는 두 판 모두 에러**다.
 
 ### (2) ★★★ 2021 패키지 — 올리기 전에 무엇이 보이나
 

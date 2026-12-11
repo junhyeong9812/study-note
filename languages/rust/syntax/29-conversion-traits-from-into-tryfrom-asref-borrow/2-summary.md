@@ -1238,7 +1238,7 @@ report 32
 - C# 의 `implicit`/`explicit` 변환 연산자 — C# 갈래 목록([`csharp/syntax/README.md`](../../../csharp/syntax/README.md))의 **49번**(폴더 없음). 이 문서 (10)에서 **직접 실행했다.**
 - C++ 의 좁히기 — [`cpp/syntax/04-brace-initialization-narrowing-and-initializer-list/`](../../../cpp/syntax/04-brace-initialization-narrowing-and-initializer-list/).
   ★ **대비**: C++ 는 `{}` 초기화에서 **좁히기를 컴파일 에러로** 막고 `()`·`=` 에서는 **허용한다** — 같은 변환이 **문법 모양**에 따라 달라진다.
-  Rust 는 **`From` 이 있나 없나**로 한 번에 달라진다(`as` 는 따로 적는 별도 연산자다).
+  Rust 는 **`From` 이 있나 없나**로 한 번에 갈린다(`as` 는 따로 적는 별도 연산자다).
 
 ## 용어 풀이
 

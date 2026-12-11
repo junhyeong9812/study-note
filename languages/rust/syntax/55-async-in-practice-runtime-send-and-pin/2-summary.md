@@ -297,7 +297,7 @@ error: aborting due to 1 previous error
 
 - ★★★ **「future cannot be sent between threads safely」** — ★ **에러 번호가 없다**(`error:` 만). 같은 `Send` 실패라도 스레드 쪽([41번](../41-rc-arc-shared-ownership-and-weak-cycles/) (3))은 **E0277** 이었는데, future 쪽은 rustc 가 **따로 만든 문구**로 낸다.
 - ★★★ **사슬 셋** — ① `help:` 「the trait `Send` is not implemented for `Rc<i32>`」(**무엇이** 문제인가) ② `note:` 「**has type `Rc<i32>` which is not `Send`**」가 9행 `let r` 을, 「**await occurs here, with `r` maybe used later**」가 10행 `.await` 를 짚는다(**어디서** 문제가 되나) ③ `note:` 「required by a bound in `need_send`」(**누가** 요구했나).
-- ★★ **`Rc` 가 있어서가 아니라 `Rc` 를 잡은 채 await 해서다** — 「await occurs here, with `r` maybe used later」가 핵심 문장이다. await 너머로 살아 있는 값은 **future 의 필드**가 되고(54번 (4)), 필드 하나가 `!Send` 면 future 전체가 `!Send` 다.
+- ★★ **`Rc` 가 있어서가 아니라 `Rc` 를 쥔 채 await 해서다** — 「await occurs here, with `r` maybe used later」가 핵심 문장이다. await 너머로 살아 있는 값은 **future 의 필드**가 되고(54번 (4)), 필드 하나가 `!Send` 면 future 전체가 `!Send` 다.
 
 **await 전에 `drop(r)` 하면.**
 
@@ -862,7 +862,7 @@ error: could not compile `r55tk` (bin "rc_spawn_ct") due to 1 previous error
 ```
 
 - ★★★ **`current_thread : {"main"}`** — 작업 8개가 전부 **`block_on` 을 부른 스레드**에서 돌았다. **`multi_thread : {"tokio-rt-worker"}`** — 작업이 **워커 스레드들**에서 돌았다(이름이 같아 집합이 한 원소다 — 워커 **몇 개**가 썼는지는 이 probe가 세지 않는다).
-- ★★★ **`tokio::spawn` 에 `Rc` 를 잡은 채 await 하는 블록을 넘기면 — (2)와 같은 문구 · 같은 사슬**, 그리고 마지막 `note:` 가 **요구한 자리**를 tokio 소스에서 짚는다: `F: Future + Send + 'static`. `need_send` 로 흉내 낸 경계가 **실제 런타임의 경계 그대로**였다.
+- ★★★ **`tokio::spawn` 에 `Rc` 를 쥔 채 await 하는 블록을 넘기면 — (2)와 같은 문구 · 같은 사슬**, 그리고 마지막 `note:` 가 **요구한 자리**를 tokio 소스에서 짚는다: `F: Future + Send + 'static`. `need_send` 로 흉내 낸 경계가 **실제 런타임의 경계 그대로**였다.
 - ★★★ **`spawn_local : 5`** — 같은 `Rc` 작업을 **`LocalSet` 위의 `spawn_local`** 로 넘기면 돈다. `spawn_local` 은 **작업을 그 스레드에 묶어 두는** 대신 `Send` 를 안 요구한다.
 - ★★ **`async mutex : 2`** — `tokio::sync::Mutex` 의 가드는 await 를 가로질러 쥐어도 **`tokio::spawn` 을 통과했다**((3)의 `std` 가드와 대비).
 - ★ **도구 판** — `cargo tree` 가 `tokio v1.52.3` · `tokio-macros v2.7.2` · `pin-project-lite v0.2.17` 을 보인다. ★ 표준 오류의 「Adding tokio v1.52.3 (available: v1.53.1)」는 **캐시에 더 새 판이 있다**는 cargo 의 안내다.
@@ -905,7 +905,7 @@ error: could not compile `r55tk` (bin "rc_spawn_ct") due to 1 previous error
 
 ### 3. ★★★ 「`Rc` 를 async 코드에서 쓰면 안 된다」
 
-(2)·(5) — **`Rc` 가 아니라 「`Rc` 를 잡은 채 await」가 문제다.** 블록 안에서만 쓰면 `Send` 판에도 통과하고, `spawn_local` 이면 await 를 가로질러도 된다.
+(2)·(5) — **`Rc` 가 아니라 「`Rc` 를 쥔 채 await」가 문제다.** 블록 안에서만 쓰면 `Send` 판에도 통과하고, `spawn_local` 이면 await 를 가로질러도 된다.
 
 ### 4. ★★ 「단일 스레드 런타임이면 `std::sync::Mutex` 를 await 너머로 쥐어도 된다」
 

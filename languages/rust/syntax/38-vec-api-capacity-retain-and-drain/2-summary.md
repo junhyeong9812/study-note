@@ -56,7 +56,7 @@ v18.19.1
 | 「**짐을 빼도 사물함은 안 줄인다**」 | `truncate`·`clear`·`split_off` — **용량 그대로**. 줄이려면 `shrink_to_fit`((3)) |
 | 「**돌면서 빼기는 관리인에게 맡긴다**」 | ★★ **순회 중 삭제** — `for` 안의 `remove` 는 E0502, **`retain`·`drain`·`extract_if`** 로((4)) |
 
-- ★★★ **판정은 한 줄이다 — 「`&v[i]` 를 잡고 있는 동안 `v` 의 길이를 바꾸는 호출은 전부 막힌다.」**
+- ★★★ **판정은 한 줄이다 — 「`&v[i]` 를 쥐고 있는 동안 `v` 의 길이를 바꾸는 호출은 전부 막힌다.」**
   재할당이 **실제로 일어날지**(용량이 남았는지)는 따지지 않는다 — **`&mut self` 를 받는다는 것만으로** 막힌다((1)).
 
 ```text
@@ -113,7 +113,7 @@ v18.19.1
 
 ### (1) ★★★ 재할당이 참조를 무효화한다 — 컴파일러가 말하게
 
-**언제 쓰나** — `Vec` 원소를 가리키는 참조를 잡은 채로 **`push`·`insert`·`extend`** 를 하고 싶어질 때.
+**언제 쓰나** — `Vec` 원소를 가리키는 참조를 쥔 채로 **`push`·`insert`·`extend`** 를 하고 싶어질 때.
 
 ```rust
 // r38_realloc.rs
@@ -145,7 +145,7 @@ For more information about this error, try `rustc --explain E0502`.
 
 - ★★★ **E0502 — cannot borrow `v` as mutable because it is also borrowed as immutable.** 세 표지가 **줄마다** 붙는다 —
   `3 | let r = &v[0];` 「immutable borrow occurs here」 · `4 | v.push(40);` 「mutable borrow occurs here」 · `5 | println!("{r}")` 「immutable borrow **later used** here」.
-- ★★ **`help:` 가 없다** — 이 자리에는 기계적 처방이 없다. 고치는 길은 **빌림을 먼저 끝내거나**(`println!` 을 `push` 앞으로) **인덱스를 잡는 것**(`let i = 0; v.push(40); v[i]`)이다.
+- ★★ **`help:` 가 없다** — 이 자리에는 기계적 처방이 없다. 고치는 길은 **빌림을 먼저 끝내거나**(`println!` 을 `push` 앞으로) **인덱스를 쥐는 것**(`let i = 0; v.push(40); v[i]`)이다.
 - ★★ **재할당이 「실제로 일어날지」는 보는가?** — 용량을 100 으로 잡아 **`push` 가 이사할 일이 없게** 하고 다시 던지면:
 
 ```rust
@@ -547,7 +547,7 @@ fn main() {
 ## 언제 쓰고 언제 안 쓰나
 
 - ★★ **넣을 개수를 알면 `with_capacity`** — 이사 횟수가 0 이 된다((3) — `extend 10` 뒤에도 `cap 10`).
-- ★★ **원소 참조를 오래 쥐어야 하면 인덱스를 잡는다** — `&v[i]` 대신 `i`. 그 사이의 `push` 가 막히지 않는다((1)).
+- ★★ **원소 참조를 오래 쥐어야 하면 인덱스를 쥔다** — `&v[i]` 대신 `i`. 그 사이의 `push` 가 막히지 않는다((1)).
 - ★★ **조건으로 지우기** — 버릴 거면 `retain`, 가져갈 거면 `extract_if`. **범위로 지우기**는 `drain`((4)).
 - ★ **순서가 상관없는 집합처럼 쓰는 `Vec`** 이면 `swap_remove`. 순서가 뜻이 있으면 `remove`((5)).
 - ★ **크게 채웠다가 비운 `Vec` 을 오래 들고 있으면 `shrink_to_fit`** — `clear` 만으로는 안 돌아간다((3)).

@@ -315,7 +315,7 @@ For more information about this error, try `rustc --explain E0658`.
 - ★★ **왼쪽 열 — `control`·`by_value` 만 ok, 일곱이 E0038.** `arg_self`(`&Self` 인자)는 「`Self` 를 수신자 밖에서 쓰지 마라」, `gat` 은 「제네릭 연관 타입이 없어야 한다」 조항이다.
 - ★★ **`by_value` 는 처음부터 ok** — Reference 가 「**`self` 수신자(값)는 `where Self: Sized` 를 함의한다**」고 적는다. 값으로 받는 메서드는 **이미 명시적으로 디스패치 불가**다.
 - ★★★ **오른쪽 열 — `const` 만 E0658**, 나머지 전부 ok. 달라진 항목은 **7 / 9** 이고, **안 달라진 줄은 `control`·`by_value`(둘 다 ok → ok)** 둘이다.
-  `const` 줄은 **코드가 E0038 → E0658 로 바뀌었지만** 여전히 에러라 「달라진 항목」에 들어간다 — **풀린 칸은 6** 이다. 상수에 `where` 절을 다는 문법 자체가 **불안정**(generic const items)이다.
+  `const` 줄은 **코드가 E0038 → E0658 로 바뀌었지만** 여전히 에러라 「달라진 칸」에 들어간다 — **풀린 칸은 6** 이다. 상수에 `where` 절을 다는 문법 자체가 **불안정**(generic const items)이다.
 
 ### 4. ★★ 24행 하나 — 번호 없는 에러
 
@@ -760,7 +760,7 @@ sizeof(Shape*) 8
 
 | 무엇을 | 어떻게 | 몇 번 | 결과 |
 |---|---|---|---|
-| 이 문서·서머리의 **모든 블록** | `capture.sh` — 블록마다 명령을 배너에 | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` — **달라진 항목 0 · 고칠 것 0** |
+| 이 문서·서머리의 **모든 블록** | `capture.sh` — 블록마다 명령을 배너에 | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` — **흔들린 칸 0 · 고칠 것 0** |
 | 버전 | `r33_versions` — 설치된 `releases.md` | 1 | 1.27.0 · 1.72.0 · 1.78.0 · **1.86.0** |
 | ★★ 포인터 크기 | `r33_size` · `r33_unsized` | 2 | 8 / 16 · `size_of_val` 8·16 · **E0277** |
 | ★★ vtable | `r33_vt` — `--emit=llvm-ir` · `opt-level=0` | 1 | 칸 다섯 · 드롭 칸 0 / `drop_in_place` · 크기 8 / 32 |

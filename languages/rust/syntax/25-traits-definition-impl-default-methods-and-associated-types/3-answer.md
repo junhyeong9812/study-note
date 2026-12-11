@@ -247,7 +247,7 @@ For more information about this error, try `rustc --explain E0119`.
 
 **왜 그런가**
 
-- ★★★ **달라지는 한 문장** — `` Extract<u32> `` 와 `` Extract<String> `` 은 **서로 다른 트레이트**이고,
+- ★★★ **갈리는 한 문장** — `` Extract<u32> `` 와 `` Extract<String> `` 은 **서로 다른 트레이트**이고,
   연관 타입 판의 두 `impl` 은 **같은 트레이트의 두 구현**이다.
 - 그래서 앞은 통과하고 뒤는 **E0119** `` conflicting implementations of trait `Extract` for type `Ticket` `` 다.
   진단이 `` first implementation here `` 로 **먼저 쓴 쪽을 짚어 준다.**

@@ -707,7 +707,7 @@ For more information about this error, try `rustc --explain E0308`.
 - ★★ **출력은 같다.** 양쪽 다 `sum = 60` 이고 **한 글자도 다르지 않다.**
 - 2018 에서만 나는 경고의 린트 이름은 **`array_into_iter`** 다(`rust_2021_compatibility` 묶음).
 - `x` 의 타입은 **2018 에서 `&{integer}`**, **2021 에서 `integer`** 다.\
-  확인하는 법은 **`let _: () = x;` 로 일부러 틀린 타입을 주는 것**이다 — 실행 결과로는 안 달라진다.
+  확인하는 법은 **`let _: () = x;` 로 일부러 틀린 타입을 주는 것**이다 — 실행 결과로는 안 갈린다.
 - 원소가 `String` 이었다면 **컴파일 여부가 갈렸을 것**이다.\
   2018 은 `&String` 을 주므로 소유권이 필요한 연산이 막히고, 2021 은 `String` 자체를 준다.\
   여기서는 원소가 `i32`(`Copy`)라 합이 우연히 같았다.
@@ -788,7 +788,7 @@ For more information about this error, try `rustc --explain E0502`.
   - **`array_into_iter`**(10번) — 2018 에서 `배열.into_iter()` 를 쓸 때.
 - ★ **그중 출력까지 같았던 것은 `array_into_iter`(10번)다.**\
   `sum = 60` 이 두 에디션에서 한 글자도 같아서, **실행 결과만 보면 아무 차이가 없다.**\
-  타입 probe(`let _: () = x;`)을 던져야만 `&{integer}` ↔ `integer` 로 나뉜다.
+  타입 probe(`let _: () = x;`)를 던져야만 `&{integer}` ↔ `integer` 로 나뉜다.
 
 ---
 
@@ -831,7 +831,7 @@ For more information about this error, try `rustc --explain E0502`.
 | `array_into_iter` 가 **경고**인 것 | 린트 설정(`rust_2021_compatibility` 묶음) |
 | `{integer}` 라는 타입 표기 | rustc의 추론 변수 표시. 확정 뒤에는 `i32` 로 보인다 |
 | 라벨 있는 블록·`unused_labels`·배열 `IntoIterator` 의 **도입 버전** | **rustc 버전.** 1.65.0 · 1.41.0 · 1.53.0 — `releases.md` 가 정본 |
-| **`loop`/`while`/`for` 의 타입 규칙과 `break 값` 규칙** | **전부 언어 보장.** 빌드 프로필(디버그/릴리스)·플랫폼에 달라지지 않는다 |
+| **`loop`/`while`/`for` 의 타입 규칙과 `break 값` 규칙** | **전부 언어 보장.** 빌드 프로필(디버그/릴리스)·플랫폼에 따라 달라지지 않는다 |
 
 ## 실행 환경
 

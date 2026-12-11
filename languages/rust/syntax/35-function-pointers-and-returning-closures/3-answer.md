@@ -515,7 +515,7 @@ r35_lambda_cap.cpp:5:11: error: no viable conversion from '(lambda at r35_lambda
 
 | 무엇을 | 어떻게 | 몇 번 | 결과 |
 |---|---|---|---|
-| 이 문서·서머리의 **모든 블록** | `capture.sh` — 블록마다 명령을 배너에 | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` — **달라진 항목 0 · 고칠 것 0** |
+| 이 문서·서머리의 **모든 블록** | `capture.sh` — 블록마다 명령을 배너에 | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` — **흔들린 칸 0 · 고칠 것 0** |
 | 버전 | `r35_versions` — 설치된 `releases.md` | 1 | **1.19.0** |
 | 값으로서의 함수 | `r35_fnptr` | 1 | `[11, 20]` · `2 2` · `0` |
 | ★★ 크기 | `r35_size` | 1 | 0 · 8 · 8 · 8 · 0 · 4 · 16 · 16 |

@@ -36,7 +36,7 @@ async fn main() {
 
 - 컴파일되는가? 안 된다면 에러 번호는? 1번과 같은 번호인가?
 
-### 3. ★★★ `Rc` 를 잡은 채 await 하는 future 를 `Send` 자리에 (예측)
+### 3. ★★★ `Rc` 를 쥔 채 await 하는 future 를 `Send` 자리에 (예측)
 
 ```rust
 // r55_send_rc.rs
@@ -263,7 +263,7 @@ fn main() {
 ## 실행 환경
 
 ★ 던지는 법 — `rustc --edition 2021 <파일>.rs`. `Box::pin` 문항은 같은 디렉토리에 [54번 주제](../54-async-await-and-future-state-machines/)의 `r54_exec.rs` 를 둔다. tokio 문항은 `cargo … --offline`(로컬 캐시의 tokio 1.52.3).
-★★★ **future 를 `spawn` 에 넘기기 전에 물어라** — 「**await 를 가로질러 무엇을 잡고 있나**」와 「**그것은 다른 스레드로 넘겨도 되나**」.
+★★★ **future 를 `spawn` 에 넘기기 전에 물어라** — 「**await 를 가로질러 무엇을 쥐고 있나**」와 「**그것은 다른 스레드로 넘겨도 되나**」.
 ★ **문항 12개 중 코드가 붙은 예측형은 6개**다. 소스 펜스는 캡처가 실파일에서 찍었다(`check-source-fences.py` 대조).
 
 ## 복습 기록
