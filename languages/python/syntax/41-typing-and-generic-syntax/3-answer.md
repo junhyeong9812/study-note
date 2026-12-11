@@ -479,7 +479,7 @@ print("  제약 :", clamp.__type_params__[0].__constraints__, "| clamp('s') :", 
 |---|---|---|---|
 | 판 + `TypeIs`·3.13·검사기 유무 | `python3 - <e41_version.py` · `python3.11 - <e41_version_py311.py` | 3씩(캡처 + 재대조 + `PYTHONHASHSEED` 바꾼 재캡처) | 두 판 모두 없음 · **3.13·검사기는 못 잰 것** |
 | 런타임에 남는 것 격자 | `python3 - <e41_grid.py` · `python3.11 - <e41_grid_py311.py` | 3씩 | **5 / 10** · 3.11 은 4 / 10 |
-| 판 격자 | `python3 - <e41_versions.py` | 3 | **판이 달라진 행 5 / 10** |
+| 판 격자 | `python3 - <e41_versions.py` | 3 | **판이 갈린 행 5 / 10** |
 | 늦은 평가 | `python3 - <e41_lazy.py` | 3 | 정의 통과 · 읽을 때 `NameError` · 평가 1회 |
 | `SyntaxError` 셋 | `python3.11 - <e41_stmt_py311.py` · `<e41_generic_py311.py` · `python3 - <e41_default.py` | 3씩 | 3.12 의 `[T = int]` 가 3.11 의 `[T]` 와 같은 오류 |
 | `isinstance` 전문 | `python3 - <e41_isinstance.py` | 3 | `TypeError` |

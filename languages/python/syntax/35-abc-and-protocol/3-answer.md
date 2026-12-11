@@ -444,7 +444,7 @@ print("   HasName.__protocol_attrs__ :", sorted(HasName.__protocol_attrs__))
 * **③ — 안 붙이면 `isinstance` 자체가 막힌다.**
   `Instance and class checks can only be used with @runtime_checkable protocols`.
   ★ **기본값**이 「**못 물어본다**」라는 것이 PEP 544 의 태도다.
-* ★★★ **④에서 둘이 달라진다.** `isinstance(Named(), HasName)` 는 **참**인데
+* ★★★ **④에서 둘이 갈린다.** `isinstance(Named(), HasName)` 는 **참**인데
   `issubclass(Named, HasName)` 는 `Protocols with non-method members don't support issubclass()` 로 막힌다.
   ★ **이유가 논리적이다** — 인스턴스는 **그 속성을 실제로 들고 있는지** 물어볼 수 있지만,
   클래스만 보고는 **인스턴스가 그 속성을 갖게 될지** 알 수 없다.

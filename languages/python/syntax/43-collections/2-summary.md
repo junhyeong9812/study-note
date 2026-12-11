@@ -54,7 +54,7 @@
 | ★ **해당 없는 확인 방법** — 시간 · 메모리 | — | ★★★ **한 번도 재지 않았다.** 복잡도는 전부 ④ |
 
 ★★ **①의 둘째 열(factory 호출 수)이 이 주제의 네 번째 확인 방법이다.** `len` 만 보면 **`setdefault` 와 `d[k]` 가 같은 칸**(둘 다 `1 → 2`)으로 보인다.
-factory 호출 수를 같이 찍으면 **`setdefault` 는 factory 를 안 부르고 넣은 것**(`0`)이고 **`d[k]` 는 factory 를 불러 넣은 것**(`1`)이 달라진다.
+factory 호출 수를 같이 찍으면 **`setdefault` 는 factory 를 안 부르고 넣은 것**(`0`)이고 **`d[k]` 는 factory 를 불러 넣은 것**(`1`)이 갈린다.
 
 ## 이 주제가 답하려는 질문
 
@@ -352,12 +352,12 @@ x | {'c': 3}                   | 'dict'                 | 'OrderedDict'
 
 그림 해설.
 
-* ★★★ **마지막 줄 — `갈린 칸 4 / 8`.** 달라진 넷은 **`==`(같은 종류끼리) · `move_to_end` · `popitem(last=False)` · `|` 의 결과 타입.**
+* ★★★ **마지막 줄 — `갈린 칸 4 / 8`.** 갈린 넷은 **`==`(같은 종류끼리) · `move_to_end` · `popitem(last=False)` · `|` 의 결과 타입.**
 * ★★★ **`OrderedDict` 끼리의 `==` 는 순서를 본다**(`False`), 그런데 **한쪽이 `dict` 면 안 본다**(`True`).
   ★ 문서 — *"Equality tests between OrderedDict objects and other Mapping objects are order-insensitive like regular dictionaries."*
 * ★★ **`move_to_end`** — `dict` 에는 **없다**. 문서는 `d[k] = d.pop(k)` 로 **맨 끝**은 흉내 낼 수 있지만 **맨 앞(`last=False`)은 `dict` 에 효율적인 대응이 없다**고 적는다.
   ★ 「최근에 쓴 것을 맨 끝으로」가 **LRU 캐시**의 핵심 동작이다 — 원리는 [자료구조 10번 LRU 캐시](../../../../cs/data-structure/10-lru-cache/2-summary.md)의 「동작 — 조회」 절이 정본이다.
-* ★ **안 달라진 넷** — `dict` 와의 `==` · 삽입 순서 · `reversed`(`dict` 는 3.8+) · 인자 없는 `popitem()`(둘 다 **마지막** 것). `dict` 가 3.7·3.8 에서 **따라잡은 자리**다.
+* ★ **안 갈린 넷** — `dict` 와의 `==` · 삽입 순서 · `reversed`(`dict` 는 3.8+) · 인자 없는 `popitem()`(둘 다 **마지막** 것). `dict` 가 3.7·3.8 에서 **따라잡은 자리**다.
 
 **비용** — 문서의 말로는 `OrderedDict` 가 **재배열에 강하고** `dict` 가 **매핑 연산에 강하다.** ★ 이 문서는 그 차이를 **재지 않았다.**
 

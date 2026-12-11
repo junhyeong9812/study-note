@@ -39,7 +39,7 @@
 
 1. **`strip` 이 무엇을 지우는가** — 부분 문자열인가 문자 집합인가. 가장 흔한 오해가 여기다.
 2. **실패했을 때 무엇이 돌아오는가** — `find` 는 `-1`, `index` 는 예외. 그 차이가 코드 모양을 바꾼다.
-3. **「숫자인가」·「같은 글자인가」를 무엇으로 판정하는가** — `isdigit` 세 형제와 `casefold` 가 달라지는 자리.
+3. **「숫자인가」·「같은 글자인가」를 무엇으로 판정하는가** — `isdigit` 세 형제와 `casefold` 가 갈리는 자리.
 
 ## 동작 방식
 
@@ -203,7 +203,7 @@ print("'aaaa'.count('')   =", "aaaa".count(""))
 
 ### 3. 나누기 — `split()` 과 `split(' ')` 은 다른 알고리즘이다
 
-**언제 쓰나** — 로그·CSV·명령행 파싱. 「공백으로 나눈다」가 두 가지 뜻이라 달라진다.
+**언제 쓰나** — 로그·CSV·명령행 파싱. 「공백으로 나눈다」가 두 가지 뜻이라 갈린다.
 
 문서가 **두 알고리즘**이라고 적는다 —\
 *"If sep is not specified or is `None`, a **different splitting algorithm** is applied: runs of consecutive whitespace are regarded as a single separator, and the result will contain no empty strings at the start or end..."*
@@ -247,7 +247,7 @@ split('')     -> ValueError empty separator
 
 그림 해설.
 
-- ★ **빈 문자열에서도 달라진다** — `"".split()` 은 `[]`, `"".split(" ")` 은 `['']`.\
+- ★ **빈 문자열에서도 갈린다** — `"".split()` 은 `[]`, `"".split(" ")` 은 `['']`.\
   문서가 이것을 따로 적는다 — *"splitting an empty string or a string consisting of just whitespace with a `None` separator returns `[]`."*
 - `'a,,b'.split(',')` 이 `['a', '', 'b']` 인 것도 같은 규칙이다 — **구분자를 주면 빈 칸이 생긴다.**\
   문서의 표현: *"consecutive delimiters are not grouped together and are deemed to delimit empty strings."*
@@ -308,7 +308,7 @@ for ch, nm in names.items():
 ★ **11가지가 전부 줄바꿈이다.** 문서가 표로 싣는다 — `\n`·`\r`·`\r\n`·`\v`·`\f`·`\x1c`·`\x1d`·`\x1e`·`\x85`·`\u2028`·`\u2029`.\
 탭만이 아니다. **사용자가 붙여넣은 텍스트에 `\x85`(NEL)나 `\u2028` 이 들어 있으면 줄이 쪼개진다** — JSON 에서 실제로 문제가 되는 자리다.
 
-**끝 줄바꿈에서도 달라진다**
+**끝 줄바꿈에서도 갈린다**
 
 ```python
 print("'a\\nb\\n'.splitlines() =", "a\nb\n".splitlines())
@@ -517,7 +517,7 @@ for c in ("7", "٧", "²", "½", "Ⅳ", "一"):
 **비용** — 한 줄로 형태 검증이 된다.\
 대신 **「받고 싶은 숫자」의 정의가 유니코드의 정의와 다르다.** 입력 검증에는 `int()`/`Decimal()` 을 `try` 로 감싸는 쪽이 정확하다.
 
-### 6. 대소문자 — `casefold` 와 `lower` 가 달라지는 자리
+### 6. 대소문자 — `casefold` 와 `lower` 가 갈리는 자리
 
 **언제 쓰나** — 로그인 아이디·검색어를 대소문자 무시하고 비교할 때.
 
@@ -962,7 +962,7 @@ print(out)                # 012
 
 | 관찰 | 어디가 흔들리나 |
 |---|---|
-| **`center` 는 여분 칸을 왼쪽에, 포맷 스펙 `^` 는 오른쪽에 둔다**(`len` 짝수 & `width` 홀수일 때) | **문서가 어느 쪽도 정하지 않는다.** 두 도구가 달라진다는 사실 자체가 관찰이다 |
+| **`center` 는 여분 칸을 왼쪽에, 포맷 스펙 `^` 는 오른쪽에 둔다**(`len` 짝수 & `width` 홀수일 때) | **문서가 어느 쪽도 정하지 않는다.** 두 도구가 갈린다는 사실 자체가 관찰이다 |
 | `isdecimal`/`isdigit`/`isnumeric` 의 각 글자에 대한 답 | **유니코드 DB 판**(`unidata_version` = `15.0.0`)에 달렸다 |
 | `'ΟΔΟΣ'.lower()` 가 `'οδος'`(final sigma) | 유니코드의 특수 케이스 매핑 표에 달렸다 |
 | `'İ'.lower()` 가 길이 2 가 되는 것 | 〃 |
@@ -1050,7 +1050,7 @@ print(out)                # 012
   `".com"` 은 `{'.','c','o','m'}` 이고 **순서도 개수도 의미가 없다.**
 - **`removeprefix` / `removesuffix`**: 접두사·접미사 **덩어리**를 딱 한 번 떼는 메서드(3.9+, PEP 616).\
   안 맞으면 원본 그대로를 돌려준다.
-- **`find` 대 `index`**: 찾으면 둘이 같고 **못 찾을 때만** 달라진다. `-1` 대 `ValueError`.
+- **`find` 대 `index`**: 찾으면 둘이 같고 **못 찾을 때만** 갈린다. `-1` 대 `ValueError`.
 - **줄바꿈(line boundary)**: `splitlines` 가 경계로 보는 글자.\
   `str` 은 11가지(`\n`·`\r`·`\r\n`·`\v`·`\f`·`\x1c`·`\x1d`·`\x1e`·`\x85`·`\u2028`·`\u2029`), `bytes` 는 3가지.
 - **`partition`**: 처음 나오는 구분자에서 한 번 나눠 **(앞, 구분자, 뒤)** 3칸을 돌려주는 메서드.\

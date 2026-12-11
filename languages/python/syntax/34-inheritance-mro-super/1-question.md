@@ -266,7 +266,7 @@ print("   C.zero_arg.__closure__[0].cell_contents is C :", cell.cell_contents is
 ```
 
 * ②에서 `co_freevars` 가 **셋 중 어느 것만** 비어 있는가?
-* ★ ③과 ④가 달라지는 **한 줄**은 무엇인가?
+* ★ ③과 ④가 갈리는 **한 줄**은 무엇인가?
 * ★ ⑤의 `cell_contents is C` 는 참인가 거짓인가?
 
 ### 6. 인자 없는 `super()` 가 못 쓰이는 자리 (경계)

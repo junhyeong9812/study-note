@@ -999,7 +999,7 @@ print(f"{P()}")        # format 판
 print(f"{P()!s}")      # str 판
 ```
 
-`__format__` 을 정의한 라이브러리 객체(`Decimal`·`datetime`·numpy 스칼라)에서 달라진다.
+`__format__` 을 정의한 라이브러리 객체(`Decimal`·`datetime`·numpy 스칼라)에서 갈린다.
 
 ### (3) `None` 에 포맷 스펙을 준다
 
@@ -1119,7 +1119,7 @@ print(f"{name=!s}")     # name=값
 - ✗ 「f-string 은 문자열 리터럴이다」\
   ○ **실행 시에 평가되는 식**이다. 문서가 *"really expressions evaluated at run time"* 이라고 적는다.
 - ✗ 「`f"{x}"` 는 `str(x)` 와 같다」\
-  ○ **`format(x, "")`** 이다. `__format__` 을 정의한 타입에서 달라진다.
+  ○ **`format(x, "")`** 이다. `__format__` 을 정의한 타입에서 갈린다.
 - ✗ 「`%` 포맷은 연산자 호출이라 f-string 보다 느리다」\
   ○ **이 버전에서는 `%s` 만 쓰고 오른쪽이 리터럴 튜플이면 같은 바이트코드로 접힌다.**\
   단 그것은 **최적화이지 보장이 아니다.**

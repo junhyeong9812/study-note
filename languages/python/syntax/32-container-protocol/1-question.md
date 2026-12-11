@@ -360,7 +360,7 @@ print("   그런데 for 는 돈다          :", [v for v in Old()])
 ### 12. 이웃 주제와의 경계 (연결)
 
 - [16번](../16-iterator-protocol/2-summary.md)이 정본인 것과 이 주제가 정본인 것을 한 줄씩으로 가르면?
-- ★ 「`for` 가 돈다」와 「`isinstance(o, Iterable)` 이 참이다」가 달라지는 객체는 어떤 것인가?
+- ★ 「`for` 가 돈다」와 「`isinstance(o, Iterable)` 이 참이다」가 갈리는 객체는 어떤 것인가?
 - [30번](../30-repr-eq-hash-contracts/2-summary.md)의 `__eq__` 가 틀리면 이 주제의 무엇이 같이 틀리는가?
 
 ## 실행 환경

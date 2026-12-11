@@ -1199,7 +1199,7 @@ def uninterruptible(일):
 ### (4) ★ `except` 순서를 넓은 것부터 쓴다
 
 **경고가 없다.** 아래 갈래가 도달 불가능해도 파이썬은 아무 말도 안 한다.
-자바 갈래([`java/syntax/README.md`](../../../java/syntax/README.md))의 **25번**과 **여기가 달라진다.**
+자바 갈래([`java/syntax/README.md`](../../../java/syntax/README.md))의 **25번**과 **여기가 갈린다.**
 
 ### (5) ★ `try` 몸통을 넓게 쓴다
 
@@ -1307,7 +1307,7 @@ def uninterruptible(일):
   ○ **상황에 달린다.** 숫자는 [26번](../26-eafp-vs-lbyl/2-summary.md)에 있다.
 
 **판정 기준 한 줄**: **「이 길로 나가도 `finally` 가 도나」를 물으면 절의 계약이 갈리고,
-「이 예외가 `Exception` 인가」를 물으면 그물의 크기가 달라진다.**
+「이 예외가 `Exception` 인가」를 물으면 그물의 크기가 갈린다.**
 
 ## 언제 쓰고 언제 안 쓰나
 

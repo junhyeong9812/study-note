@@ -222,7 +222,7 @@ print("[9] hash(incoming) == hash(stored) :", hash(incoming) == hash(stored))
 
 * ★★★ **`[1]`\~`[4]` 가 전부 에러 없이 「못 찾았다」** — `in` 은 `False`, `dict.get` 은 `None`, `set` 은 **두 원소**. 모두 **같음 비교**를 쓰기 때문이다.
   ★ `set` 이 2 인 것 — 이 버전에서는 **해시부터 다르다**(`[9]` `False`). 해시가 우연히 같더라도 `==` 가 `False` 면 다른 원소다([12번](../12-dict-and-key-requirements/2-summary.md)의 키 규칙 그대로) — 근거는 **같음 쪽**이다(해시 값은 CPython 의 것이고 문서는 「같으면 해시가 같다」만 요구한다).
-* ★★ **`[5]`\~`[7]` 은 에러다** — `sorted`·`max` 는 **순서 비교(`<`)** 를 쓴다. 같은 두 값인데 **어느 연산을 거치느냐로 에러 / 침묵이 달라진다.**
+* ★★ **`[5]`\~`[7]` 은 에러다** — `sorted`·`max` 는 **순서 비교(`<`)** 를 쓴다. 같은 두 값인데 **어느 연산을 거치느냐로 에러 / 침묵이 갈린다.**
 * ★ **`[8]`** — `replace(tzinfo=None)` 으로 **뒷면을 지우면** 같아진다. 거꾸로 naive 쪽에 `replace(tzinfo=timezone.utc)` 를 붙이는 것이 보통의 처방이다 — 단 **그 naive 가 정말 UTC 였을 때만** 맞다(동작 9).
 
 ### 3. ★★★ 없는 시각 — 2026-03-08 02:30 뉴욕 (갭)
@@ -653,9 +653,9 @@ rows that differ between 3.11 and 3.12 : 4 / 18
 
 * ★★★ **마지막 줄 — `rows that differ between 3.11 and 3.12 : 4 / 18`.** 달라진 넷은 전부 **폐기 경고**다 — `utcnow()`·`utcfromtimestamp(0)` 의 경고 범주와 메시지.
   ★ 두 판 모두 결과의 **`tzinfo` 는 `None`** — 이름은 「UTC」인데 **naive 를 준다.** 그것이 폐기의 이유다(메시지 — *"Use timezone-aware objects to represent datetimes in UTC"*).
-* ★★ **`fromisoformat` 아홉 칸은 두 버전이 한 글자도 같다** — `Z` 접미사 · `20260308T120000`(기본 형식) · 공백 구분 · 주 날짜(`2026-W10-7`) · `+0900` 이 **3.11 에서도 다 된다.**
+* ★★ **`fromisoformat` 아홉 칸은 두 판이 한 글자도 같다** — `Z` 접미사 · `20260308T120000`(기본 형식) · 공백 구분 · 주 날짜(`2026-W10-7`) · `+0900` 이 **3.11 에서도 다 된다.**
   넓어진 것은 3.11 **부터**이기 때문이다(*versionchanged 3.11*). **3.10 이전에서 `Z` 가 거절되던 것은 이 머신에서 못 잰다** — 가장 낮은 판이 3.11 이다. 문서의 *"Previously, this method only supported formats that could be emitted by `date.isoformat` or `datetime.isoformat`"* 만이 근거다.
-* ★ **`2026-03` 은 두 버전 다 `ValueError`** — 문서가 적은 예외 목록 그대로(*"Reduced precision dates are not currently supported"*).
+* ★ **`2026-03` 은 두 판 다 `ValueError`** — 문서가 적은 예외 목록 그대로(*"Reduced precision dates are not currently supported"*).
 * ★ **`hasattr(datetime, 'UTC')` 가 3.11 에서 `True`** — `datetime.UTC` 는 3.11 부터다.
 
 ### 8. ★★ 시간대 규칙은 어디서 오나 — tzdata 판 · `TZPATH` · 자료가 없으면
@@ -738,11 +738,11 @@ America/New_York : ZoneInfoNotFoundError - 'No time zone found with key America/
 
 그림 해설.
 
-* ★★★ **첫 블록의 위 네 줄이 이 문서 전체의 전제다** — 시스템 tzdata **`2026c`**, `tzdata` 패키지 **없음**(`ModuleNotFoundError`), 시간대 **498** 개. **이 칸들은 머신과 판이 바뀌면 실행마다 달라진다**(「실행 환경」 표).
+* ★★★ **첫 블록의 위 네 줄이 이 문서 전체의 전제다** — 시스템 tzdata **`2026c`**, `tzdata` 패키지 **없음**(`ModuleNotFoundError`), 시간대 **498** 개. **이 칸들은 머신과 판이 바뀌면 달라진다**(「실행 환경」 표).
 * ★★ **둘째 블록 — `PYTHONTZPATH=` 로 시스템 자료를 끄면 `UTC` 조차 `ZoneInfoNotFoundError`.** 문서가 말한 「`tzdata` 패키지로 대신한다」는 **그 패키지가 있을 때의 이야기**이고, 이 머신에는 없으니 **아무것도 안 남는다.**
   ★ 윈도는 시스템에 IANA 자료가 없다 — 문서가 *"it is recommended to declare a dependency on tzdata"* 라고 적는 까닭(이 머신에서 못 잰다).
-* ★★ **`America/Asuncion` 의 1월·7월이 둘 다 `-0300`** — 이 버전에서는 **서머타임 전이가 없다.** [Java 51번](../../../java/syntax/51-java-time-types/2-summary.md)의 「tzdb 판이 달라졌다」 절이 **`2024a` 에서는 2026년 전이 넷, `2025b` 에서는 없음**을 찍었다 — 같은 지역 이름에 **답만 바뀐** 사례다. 이 머신(`2026c`)은 뒤쪽과 같은 모양이다.
-  ★ `America/Coyhaique` 도 `2024a` 에는 없던 이름인데(같은 Java 편) 이 버전에서는 된다.
+* ★★ **`America/Asuncion` 의 1월·7월이 둘 다 `-0300`** — 이 판에서는 **서머타임 전이가 없다.** [Java 51번](../../../java/syntax/51-java-time-types/2-summary.md)의 「tzdb 판이 달라졌다」 절이 **`2024a` 에서는 2026년 전이 넷, `2025b` 에서는 없음**을 찍었다 — 같은 지역 이름에 **답만 바뀐** 사례다. 이 머신(`2026c`)은 뒤쪽과 같은 모양이다.
+  ★ `America/Coyhaique` 도 `2024a` 에는 없던 이름인데(같은 Java 편) 이 판에서는 된다.
 * ★ **`Asia/Seoul` 1988-06-01 은 `+1000 KDT`** — 한국에도 서머타임이 있던 해다. 이것도 **tzdata 가 들고 있는 역사**다.
 
 > **tzdata(IANA time zone database)** — 세계 각 지역의 **UTC 오프셋과 서머타임 전이의 역사·규칙** 을 모은 자료. 판 번호(`2026c`)가 있고 정치적 결정에 따라 자주 바뀐다.\
@@ -969,7 +969,7 @@ month;ZoneInfo NY;timezone(-5h)
 
 ### (8) ★★ naive 를 「UTC 라고 약속했으니」 `astimezone`·`timestamp()` 에 넘긴다
 
-메서드는 그 약속을 모른다 — **이 머신의 지역 시각**으로 읽는다(동작 9, `4 / 5` 줄이 `TZ` 로 나뉜다). 약속이 있으면 **`replace(tzinfo=timezone.utc)` 로 코드에 적는다.**
+메서드는 그 약속을 모른다 — **이 머신의 지역 시각**으로 읽는다(동작 9, `4 / 5` 줄이 `TZ` 로 달라진다). 약속이 있으면 **`replace(tzinfo=timezone.utc)` 로 코드에 적는다.**
 
 ### (9) ★★ `utcnow()` 가 aware UTC 를 준다고 믿는다
 
@@ -990,7 +990,7 @@ month;ZoneInfo NY;timezone(-5h)
 | **라이브러리 보장** | `datetime`·`zoneinfo` 문서와 PEP 495 가 정한 것 | 문서 문장을 열어서 인용 |
 | **CPython 구현** | 예외 문구 · 폐기 경고 메시지 · `ZoneInfo` 캐시가 같은 객체를 주는 것의 구체적 모양 | 실행 |
 | ★★ **tzdata(IANA)** | **어느 지역이 언제 몇 시간 차이인가** — 뉴욕의 2026 전이일 · 서울의 1988 서머타임 · 아순시온의 전이 없음 | 이 머신의 시스템 자료 `2026c` |
-| **이 버전(3.12.3 · 3.11.15)·이 머신의 관찰** | 이 판·이 머신에서 그랬을 뿐 | 출력 |
+| **이 판(3.12.3 · 3.11.15)·이 머신의 관찰** | 이 판·이 머신에서 그랬을 뿐 | 출력 |
 | ★ **못 잰 것** | 3.10 이전의 `fromisoformat` · 3.3 이전의 `==` · 윈도의 시간대 자료 | 판·플랫폼이 없다 |
 | ★ **해당 없음** | 시간 측정 · 「지금 시각」 | 재지도 찍지도 않았다 |
 
@@ -1020,7 +1020,7 @@ month;ZoneInfo NY;timezone(-5h)
 ### 이 버전(3.12.3)의 관찰
 
 - **tzdata `2026c` · 시간대 498 개 · `tzdata` 패키지 없음** — 이 머신의 것이다(동작 8).
-- **뉴욕의 2026 전이가 3월 8일 02:00 · 11월 1일 02:00** 인 것 — tzdata 의 규칙을 이 버전이 읽은 결과다(동작 3·4).
+- **뉴욕의 2026 전이가 3월 8일 02:00 · 11월 1일 02:00** 인 것 — tzdata 의 규칙을 이 판이 읽은 결과다(동작 3·4).
 - **`fromisoformat` 아홉 칸이 3.11 과 3.12 에서 같았던 것**(판 격자에서 달라진 넷은 전부 경고).
 - **이 머신의 `/etc/localtime`** 은 이 문서의 어떤 블록도 쓰지 않았다 — 동작 9 는 `TZ=` 를 줬다.
 
@@ -1162,7 +1162,7 @@ print("[5] date(2026,1,31) + relativedelta(months=2):", date(2026, 1, 31) + rela
 |---|---|
 | ★★ **tzdata 판이 바뀌면** — `available_timezones()` 개수 · 지역별 오프셋(동작 8 의 `America/Asuncion`·`America/Coyhaique` 행) | ★★ 격자 마지막 줄 **「… N / M」** 전부 |
 | 머신의 `TZ`·`/etc/localtime` 이 바뀌면 **naive 를 지역 시각으로 읽는 칸**(그래서 동작 9 는 `TZ=` 를 **행마다 명시**했다) | 예외 **타입** · `(exit N)` · `fold` 값 |
-| 버전이 오르면 예외 **문구**와 폐기 경고 **메시지** | naive/aware 연산표의 칸(3.3 이후 문서가 정한 것) |
+| 판이 오르면 예외 **문구**와 폐기 경고 **메시지** | naive/aware 연산표의 칸(3.3 이후 문서가 정한 것) |
 | — (주소·시간·「지금 시각」·`set` 출력을 한 곳도 안 찍었다) | 2026년 뉴욕 전이 시각(3월 8일 · 11월 1일) — ★ 단 이것도 tzdata 의 것이지 파이썬의 것이 아니다 |
 
 **선행** — 없음(README 선행 칸 `—`). ★ 함께 보면 좋은 곳 — [12-dict-and-key-requirements](../12-dict-and-key-requirements/2-summary.md)(키의 같음 — naive 와 aware 가 **dict 의 다른 키**가 되는 자리, 동작 2) ·

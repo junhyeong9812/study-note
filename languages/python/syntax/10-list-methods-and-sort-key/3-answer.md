@@ -269,7 +269,7 @@ TypeError can only concatenate list (not "str") to list
 | `lst += x` | **아무 이터러블**(`str`·`range`·`dict`…) | **그렇다** | **보인다** |
 | `lst = lst + x` | **`list` 만** | 아니다 | 안 보인다 |
 
-`dis` 로 보면 다른 것은 **연산 하나**뿐이고, 달라지는 것은 그 연산의 의미다.
+`dis` 로 보면 다른 것은 **연산 하나**뿐이고, 갈리는 것은 그 연산의 의미다.
 
 ```python
 import dis

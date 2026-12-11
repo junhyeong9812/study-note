@@ -511,7 +511,7 @@ print("'__getattr__' in vars(EnumType) :", "__getattr__" in vars(EnumType))
 | 무엇을 | 어떻게 | 몇 번 | 결과 |
 |---|---|---|---|
 | 판 + `StrEnum`·`ReprEnum` 유무 + 다른 판 | `python3 - <e37_version.py` · `python3.11 - <e37_version_py311.py` | 2씩(캡처 + 재대조) | 두 판 모두 있다 · **3.10 은 없다(못 잰 것)** |
-| 비교·직렬화 격자 | `python3 - <e37_grid.py` | 2 | **달라진 항목 8 / 18** · `Flag` 0칸 |
+| 비교·직렬화 격자 | `python3 - <e37_grid.py` | 2 | **갈린 칸 8 / 18** · `Flag` 0칸 |
 | `json` 직렬화와 왕복 | `python3 - <e37_json.py` | 2 | `Color` 만 `TypeError` · 되읽으면 `int` |
 | `auto()` 값 | `python3 - <e37_auto.py` | 2 | 1부터 · 소문자 이름 · 2 의 거듭제곱 |
 | 별칭·메타클래스·싱글턴 | `python3 - <e37_alias.py` | 2 | 별칭 · `__getattr__` 없음 · 다른 `IntEnum` 끼리 참 |
@@ -526,7 +526,7 @@ print("'__getattr__' in vars(EnumType) :", "__getattr__" in vars(EnumType))
 | 멤버가 클래스 `__dict__` 에 사는 것 | 구현이 멤버를 어디에 두느냐의 일이다 |
 | 예외·경고 **문구** 전부 | 종류는 계약, 문구는 아니다 |
 
-★ **달라지지 않는 항목** — 격자의 참·거짓·예외 종류 · **「달라진 항목 8 / 18」** · 순회 순서 · `auto()` 값 · `json.dumps` 결과 문자열 · `(exit N)`.
+★ **달라지지 않는 항목** — 격자의 참·거짓·예외 종류 · **「갈린 칸 8 / 18」** · 순회 순서 · `auto()` 값 · `json.dumps` 결과 문자열 · `(exit N)`.
 ★★ **이 주제가 한 번도 안 잰 것** — **속도.** 그리고 **3.10 이하 판**(도구 없음 — 못 잰 것).
 
 ## 실행 환경

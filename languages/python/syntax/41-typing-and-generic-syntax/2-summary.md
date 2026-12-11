@@ -130,7 +130,7 @@ PATH 의 pyright    : None
 
 * ★★★ **두 판 모두 `TypeIs`·`ReadOnly`·`NoDefault` 가 없고**, `python3.13`·`mypy`·`pyright` 가 **`None`** 이다 — 3.13 쪽과 검사기 쪽은 **못 잰 것**이다.
 * ★★ **`TypeAliasType` 은 3.12 에만 있다** — `type` 문이 만드는 객체의 클래스다.
-* ★ **`TypeVar(default=)` 는 두 버전 다 `TypeError`** 인데 **문구가 다르다** — 3.12 는 `typevar()`(C 로 옮겨진 구현), 3.11 은 `TypeVar.__init__()`. **종류는 같고 문구는 판에 매인다.**
+* ★ **`TypeVar(default=)` 는 두 판 다 `TypeError`** 인데 **문구가 다르다** — 3.12 는 `typevar()`(C 로 옮겨진 구현), 3.11 은 `TypeVar.__init__()`. **종류는 같고 문구는 판에 매인다.**
 
 ## 이 주제가 답하려는 질문
 
@@ -437,8 +437,8 @@ class C[T]: ...             : 갈렸다
 
 그림 해설.
 
-* ★★★ **마지막 줄 — `판이 갈린 행 5 / 10`.** 달라진 다섯은 **PEP 695 네 행**(3.11 에서 `SyntaxError`)과 **`list[int]`** 다.
-* ★★ **`list[int]` 이 달라진 이유는 `__type_params__` 한 칸** — 3.11 은 `AttributeError`, 3.12 는 `0`. **문법이 안 바뀌어도 판이 칸을 바꾼다.**
+* ★★★ **마지막 줄 — `판이 갈린 행 5 / 10`.** 갈린 다섯은 **PEP 695 네 행**(3.11 에서 `SyntaxError`)과 **`list[int]`** 다.
+* ★★ **`list[int]` 이 갈린 이유는 `__type_params__` 한 칸** — 3.11 은 `AttributeError`, 3.12 는 `0`. **문법이 안 바뀌어도 판이 칸을 바꾼다.**
 * ★ 3.11 은 `isinstance 가 값을 낸 행 4 / 10` — 3.12 의 5 에서 **`class C[T]` 한 행**이 빠졌다(만들어지지도 않았으므로).
 * ★★ 3.13 열은 **한 칸도 실측이 아니다.** What's New 문장 — *"PEP 696: Type parameters (`typing.TypeVar`, `typing.ParamSpec`, and `typing.TypeVarTuple`) now support defaults."*
 
@@ -874,7 +874,7 @@ def is_str(x) -> TypeIs[str]: ...    # ★ 3.13+ (PEP 742) — 3.12 typing 에�
 |---|---|---|
 | **언어 보장** | 레퍼런스·PEP·`typing` 문서가 정한 것 | 문서 문장을 열어서 인용 |
 | **CPython 구현** | 문서가 말하지 않는 객체의 모양 | 실행 |
-| **이 버전(3.12.3 · 3.11.15)의 관찰** | 이 버전에서 그랬을 뿐 | 예외 문구 |
+| **이 판(3.12.3 · 3.11.15)의 관찰** | 이 판에서 그랬을 뿐 | 예외 문구 |
 | ★ **못 잰 것** | 3.13 의 실제 동작 · 타입 검사기의 판정 | ★★★ 판·도구가 없다 |
 | ★ **다른 창** | `typing_extensions` 4.10.0 의 백포트 | 실행 — 3.13 이 아니다 |
 
@@ -958,7 +958,7 @@ def is_str(x) -> TypeIs[str]: ...    # ★ 3.13+ (PEP 742) — 3.12 typing 에�
 * **경계(bound) / 제약(constraints)**: `[T: int]` 는 「`int` 의 하위 타입」, `[T: (int, str)]` 는 「이 중 하나」. 둘 다 **늦게 평가**된다.
 * **`get_origin` / `get_args`**: 기호를 **바깥 틀**과 **안의 인자**로 쪼개는 함수. `list[int]` → `list` · `(int,)`.
 * **`TypeIs`**(3.13, PEP 742): 판별 함수의 반환에 적어 **검사기에게 좁히기를 알리는** 기호. ★ **이 머신에서 못 잰 것.**
-* **백포트(backport)**: 새 판의 기능을 옛 버전에서 쓰게 만든 **별도 패키지**. 여기서는 `typing_extensions`.
+* **백포트(backport)**: 새 판의 기능을 옛 판에서 쓰게 만든 **별도 패키지**. 여기서는 `typing_extensions`.
 
 ## 더 들어가면
 
