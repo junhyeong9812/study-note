@@ -149,7 +149,7 @@ Meters	4 std::integral auto	에러	에러
 표기 사이 갈린 묶음 0 / 12 · 컴파일러 사이 갈린 칸 0 / 24
 ```
 
-- ★★★ **표기 사이 달라진 묶음 0 / 12 · 컴파일러 사이 달라진 항목 0 / 24** — 인자 하나에 대해 **네 표기가 같은 답**을 냈다. `int`·`long`·**`bool`**·**`char`** 가 통과하고 `double`·`Meters` 가 막힌다.
+- ★★★ **표기 사이 갈린 묶음 0 / 12 · 컴파일러 사이 갈린 칸 0 / 24** — 인자 하나에 대해 **네 표기가 같은 답**을 냈다. `int`·`long`·**`bool`**·**`char`** 가 통과하고 `double`·`Meters` 가 막힌다.
 - ★★ **이 0 이 진짜인가**(규칙 22) — 격자의 「에러」 칸이 **제약 때문에 막힌 것**인지 한 칸을 열어 본다. 축약 표기(`FORM=4`)에 `double` —
 
 ```text
@@ -282,7 +282,7 @@ char     -> std::signed_integral
 
 - ★★★ **`int` 는 두 오버로드가 다 맞는데 모호하지 않고 `std::signed_integral` 이 골라진다** — `signed_integral` 이 **`integral<T> && is_signed_v<T>` 로 정의**되어 있어 `integral` 을 **포함(subsume)** 하기 때문이다. 두 컴파일러 같다.
 - ★★ **`unsigned`·`bool` 은 `integral` 쪽** — `signed_integral` 이 거짓이라 후보가 하나뿐이다.
-- ★★★ **`char` 는 `signed_integral`** — 이 버전에서 `char` 가 **부호 있는 타입**이라서다. **이것은 ABI 의 선택**이다 — 같은 소스를 **`-funsigned-char`** 로 던지면 —
+- ★★★ **`char` 는 `signed_integral`** — 이 환경에서 `char` 가 **부호 있는 타입**이라서다. **이것은 ABI 의 선택**이다 — 같은 소스를 **`-funsigned-char`** 로 던지면 —
 
 ```text
 ===== g++ -std=c++20 -Wall -Wextra -pedantic -funsigned-char sub01.cpp -o ex && ./ex (cc exit=0 · run exit=0) =====
@@ -586,7 +586,7 @@ enum class            0               0                 0              0        
 
 ### 5. ★★ 「`char` 는 `signed_integral` 이다」
 
-(2)가 반증이다 — **이 버전(x86-64 Linux)의 선택**일 뿐, `-funsigned-char` 한 줄로 `std::integral` 쪽으로 넘어간다.
+(2)가 반증이다 — **이 환경(x86-64 Linux)의 선택**일 뿐, `-funsigned-char` 한 줄로 `std::integral` 쪽으로 넘어간다.
 
 ### 6. ★★ 「두 컴파일러가 같은 표를 냈으니 표준 컨셉은 구현 간 일치가 확인됐다」
 
@@ -688,4 +688,4 @@ C++ 에서는 **「돌아갔다」가 아무것도 증명하지 못한다.** 다
 | 실행마다 달라진다(근거로 쓰지 않는다) | 달라지지 않는다(근거로 쓴다) |
 |---|---|
 | 진단 **문구** · 진단의 **줄 수** | ★★★ **통과 / 에러(`cc exit`)** · **골라진 오버로드의 출력** · **표의 1/0** |
-| ★ `char` 가 부호 있는 타입인가 — **이 ABI(x86-64 Linux)의 선택**이다((3)) | ★★★ **격자의 「달라진 묶음 N / M」** 줄 · **모호 에러가 나는가** |
+| ★ `char` 가 부호 있는 타입인가 — **이 ABI(x86-64 Linux)의 선택**이다((3)) | ★★★ **격자의 「갈린 묶음 N / M」** 줄 · **모호 에러가 나는가** |

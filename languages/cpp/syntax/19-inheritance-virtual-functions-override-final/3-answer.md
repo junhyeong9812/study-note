@@ -1076,7 +1076,7 @@ public class Virt {
 | `virt07.cpp` 추상 클래스 | g++ · clang 각 1회 | ★★★ **양쪽 에러 2건**(`Shape s;` · `Half h;`) |
 | `virt08.cpp` 가상 소멸자 | g++ · clang 각 1회 | ★★★ `~DerNV` **0회** · 바이트 **64 / 192 / 192** · `sizeof` **8·16·16·24** |
 | `virt13.cpp` ASan | g++ + ASan 1회 | ★★★ **`new-delete-type-mismatch`**(16 대 8) · `run exit=1` |
-| `virt12.cpp` 경고 조건 | g++ 2회(기본 · `-Wnon-virtual-dtor`) · clang 1회 | ★★★ 비다형 기반 **0건**(세 버전 다) · 다형 기반 **warning** |
+| `virt12.cpp` 경고 조건 | g++ 2회(기본 · `-Wnon-virtual-dtor`) · clang 1회 | ★★★ 비다형 기반 **0건**(세 판 다) · 다형 기반 **warning** |
 | `virt09.cpp` 생성자 속 가상 | g++ 1회 | ★★★ `B::speak` 만 · `D::speak` 는 **0회** |
 | `virt10.cpp` vtable | g++ 1회 · clang 1회 | ★★ **양쪽 6항목** · `D` 는 `f` 만 바뀜 · clang `VTable indices` **4 대 3** |
 | `virt11.cpp` probe 여덟 | g++ · clang 각 1회 + ASan 1회 | ★★★ **경고 1 · 1**(probe 1번) · ASan **`new-delete-type-mismatch`** |

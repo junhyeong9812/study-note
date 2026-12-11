@@ -778,7 +778,7 @@ dtor11.cpp:10:5: error: cannot delete expression with pointer-to-'void' type 'vo
 
 - ★★ **경고 개수와 경고 이름 전부**(`-Wdelete-non-virtual-dtor` 대 `-Wdelete-non-abstract-non-virtual-dtor`).
 - ★★ **`std::vector` 가 원소를 앞에서부터 파괴하는 것** — 표준은 순서를 정하지 않는다.
-- ★★ **함수 인자로 쓰인 임시를 만드는 순서** — 미명시이고 **두 컴파일러가 실제로 나뉘었다.**
+- ★★ **함수 인자로 쓰인 임시를 만드는 순서** — 미명시이고 **두 컴파일러가 실제로 달라졌다.**
 - ★★ **`-pedantic-errors` 가 `void*` `delete` 를 에러로 올리는지** — clang 만 그렇다.
 - ★ **ASan 리포트의 PID·주소·`SUMMARY` 의 소스 경로** · **진단 문구 전부** · `run exit=134` 가 SIGABRT 라는 것.
 

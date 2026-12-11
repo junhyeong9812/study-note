@@ -84,7 +84,7 @@ clang 에러 3 · 그중 use of deleted function 0
 - ★★ **clang 은 같은 사실을 `call to deleted constructor` · `selected deleted operator '='` 로** 말한다 — **문구로 세면 0** 이 되니 근거는 **줄과 개수(3 · 3)다**.
 - ★ 4번은 **이동 생성자**가 후보가 되어 통과한다(clang 의 후보 목록에 `expects an rvalue` 로 보인다).
 
-### 2. ★★ **`0 1 0 1 1`** · `shared_ptr` 와 **달라진 항목 2 / 5**(복사 생성·복사 대입)
+### 2. ★★ **`0 1 0 1 1`** · `shared_ptr` 와 **갈린 칸 2 / 5**(복사 생성·복사 대입)
 
 **출력**
 
@@ -401,7 +401,7 @@ uptr09.cpp:5:26: error: call to deleted constructor of 'std::unique_ptr<int>'
 - ★★ **`reset()` 은 비`const` 멤버**라 `const` 객체에서 못 부른다.
 - ★★ **`std::move(p)` 는 `const unique_ptr&&`** 가 되어 이동 생성자(`unique_ptr&&`)에 안 맞고 **복사 생성자로 떨어지는데 복사는 지워져 있다** — [17번](../17-move-constructor-assignment-and-moved-from-state/) (5)의 「이동이 복사로 조용히 되돌아가는 자리」가 **여기서는 에러로** 드러났다.
 
-### 9. ★★ **두 버전 다 안 샌다 · 순서는 반대**(g++ `g()` 먼저 · clang `new W` 먼저) — 걱정은 **이 두 구현에서 재현되지 않을 뿐**이고, **순서를 손으로 풀어 쓰면 샌다** · C++11 은 **`make_unique` 가 없다**
+### 9. ★★ **두 컴파일러 다 안 샌다 · 순서는 반대**(g++ `g()` 먼저 · clang `new W` 먼저) — 걱정은 **이 두 구현에서 재현되지 않을 뿐**이고, **순서를 손으로 풀어 쓰면 샌다** · C++11 은 **`make_unique` 가 없다**
 
 **출력**
 
@@ -481,7 +481,7 @@ uptr11.cpp:4:34: error: expected '(' for function-style cast or type constructio
 | 무엇을 | 몇 번 · 어느 판 | 결과 |
 |---|---|---|
 | `uptr01.cpp` 복사 | g++ · clang 각 1회 + 문구 세기 | ★★★ **에러 3 · 3** · `use of deleted function` **3 · 0** |
-| `uptr02.cpp` 타입 특성 | g++ 1회 | ★★ **`0 1 0 1 1`** · 달라진 항목 **2 / 5** |
+| `uptr02.cpp` 타입 특성 | g++ 1회 | ★★ **`0 1 0 1 1`** · 갈린 칸 **2 / 5** |
 | `uptr03.cpp` 팩토리 | g++ C++20 · 두 컴파일러 생략 끔 · g++ C++14 생략 끔 | ★★★ **`0 0 1 1` → `0 1 1 1` → `2 2 2 3`** |
 | `uptr04.cpp` 삭제자 크기 | g++ · clang 각 1회 + 헤더 줄 | ★★★ **커진 칸 7 / 10** |
 | `uptr05.cpp`·`uptr10.cpp` 배열 | 실행 1 · 에러 2 · ASan g++ 2 · clang 1 · 이름 세기 2 | ★★ **`~Cell` 3 · 1** · **`bad-free` · `alloc-dealloc-mismatch`** |

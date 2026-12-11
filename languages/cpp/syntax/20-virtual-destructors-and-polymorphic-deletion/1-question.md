@@ -209,8 +209,8 @@ int main() {
 }
 ```
 
-- g++ 판과 clang 버전의 **`run exit`** 는 각각 무엇인가 — `(4)` 는 찍히나?
-- ★★ clang 버전이 끝까지 간다면 `~Derived` 는 몇 번 돌고 `~Base` 의 `id` 는 무엇이 찍히나?
+- g++ 판과 clang 판의 **`run exit`** 는 각각 무엇인가 — `(4)` 는 찍히나?
+- ★★ clang 판이 끝까지 간다면 `~Derived` 는 몇 번 돌고 `~Base` 의 `id` 는 무엇이 찍히나?
 - ★★ ASan 을 붙이면 두 컴파일러가 각각 무엇이라고 하나?
 
 ### 8. ★ `delete p` 가 부르는 `operator delete` 는 누구의 것인가 (예측)
@@ -263,7 +263,7 @@ int main() {
 ### 10. ★★ 다형적 삭제의 probe 일곱 — 경고를 누가 보나 (경계)
 
 - ★★ probe 일곱(다형 기반 `delete` · `final` · `protected` · 배열 `delete[]` · raw 를 거친 `shared_ptr` · `unique_ptr<Poly>` · 가상 소멸자가 지운 이동) 중 **g++ 와 clang 이 각각 몇 개에** 답하나?
-- ★★★ 두 컴파일러가 **달라진 probe**은 어느 것이고, 왜 g++ 에서는 「감싸면 경고가 사라지나」?
+- ★★★ 두 컴파일러가 **달라진 probe**는 어느 것이고, 왜 g++ 에서는 「감싸면 경고가 사라지나」?
 - ★ `-Wnon-virtual-dtor` 를 켜면 **답한 probe 수**가 늘어나나?
 
 ### 11. ★★★ 언제 가상으로 둘까 (왜)

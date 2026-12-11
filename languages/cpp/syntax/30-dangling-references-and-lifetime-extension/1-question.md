@@ -92,7 +92,7 @@ rm -f gx
 echo "잡은 칸 $caught / $cells (그중 SEGV 로 멈춘 칸 $segv)"
 ```
 
-- ★★★ **g++ 경고와 clang 경고가 각각 잡는 probe**은 — 둘 다 못 잡는 probe가 있나?
+- ★★★ **g++ 경고와 clang 경고가 각각 잡는 probe**는 — 둘 다 못 잡는 probe가 있나?
 - ★★★ `-O0` ASan 두 열과 **clang `-O2` ASan 열**은 각각 몇 칸을 잡나?
 - ★★ 마지막 줄의 **「잡은 칸 N / 42」** 는?
 
@@ -189,7 +189,7 @@ int main() {
 ```
 
 - ★★★ `-std=c++20` 과 `-std=c++23` 에서 `~Holder` 는 **「본문에 들어왔다」 앞인가 뒤인가** — 두 컴파일러에서?
-- ★★ 네 버전의 **`__cpp_range_based_for`** 값은 — 그 값으로 무엇을 판별하나?
+- ★★ 네 판의 **`__cpp_range_based_for`** 값은 — 그 값으로 무엇을 판별하나?
 - ★ g++ 의 `-std=c++23` 판 **`__cplusplus`** 는?
 
 ### 5. ★★★ 같은 세 모양을 Rust 로 (예측)

@@ -4,7 +4,7 @@
 
 <!-- 1-question.md 의 번호·문구와 1:1 대응. 질문 하나 = A 하나. -->
 
-### 1. ★★★ **에러 8칸 — `consteval`×런타임 인자 · 보통 함수×(`constexpr` 변수 · `static_assert` · 템플릿 인자)** · ★★★ **호출이 남은 칸 — `constexpr`×`sq(n)` · 보통×`sq(n)` · 보통×`int v = sq(7)` 은 두 컴파일러, `constexpr`×`int v = sq(7)` 은 clang 만**(달라진 행 1 / 15)
+### 1. ★★★ **에러 8칸 — `consteval`×런타임 인자 · 보통 함수×(`constexpr` 변수 · `static_assert` · 템플릿 인자)** · ★★★ **호출이 남은 칸 — `constexpr`×`sq(n)` · 보통×`sq(n)` · 보통×`int v = sq(7)` 은 두 컴파일러, `constexpr`×`int v = sq(7)` 은 clang 만**(갈린 행 1 / 15)
 
 **출력**
 
@@ -434,7 +434,7 @@ cx01.cpp:14:32: note: declared here
 
 | 무엇을 | 몇 번 · 어느 판 | 결과 |
 |---|---|---|
-| `cx01.cpp` + `cx-grid.sh` | 함수 3 × 자리 5 × 컴파일러 2 × `-O0`·`-O2` | ★★★ **에러 8 / 30 · 호출 남음 7 / 22 → 0 / 22 · 달라진 행 1 / 15 → 0 / 15** |
+| `cx01.cpp` + `cx-grid.sh` | 함수 3 × 자리 5 × 컴파일러 2 × `-O0`·`-O2` | ★★★ **에러 8 / 30 · 호출 남음 7 / 22 → 0 / 22 · 갈린 행 1 / 15 → 0 / 15** |
 | `cx01.cpp` 덤프 | `FN=1 SITE=5` × 두 컴파일러 `-O0` | ★★★ **g++ `movl $0x31` · clang `call sq(int)`** |
 | `cx20.cpp` + `cx20-grid.sh` | 경우 4 × 판 2 × 컴파일러 3 | ★★★ **판 사이 12 / 12 · 컴파일러 사이 0 / 8** |
 | `leak01.cpp` · `ub01.cpp` · `ub02.cpp` | 두 컴파일러 · 런타임 + UBSan/ASan | ★★★ **컴파일 에러 / `done` · 도구가 잡는다** |
