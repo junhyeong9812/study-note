@@ -163,7 +163,7 @@ cs15b-pp.cs(1,51): error CS0281: Friend access was granted by 'liba, Version=0.0
 **왜 그런가**
 
 - ★★★ **위 판은 `cc exit=1`, 아래 판은 `cc exit=0` 이고 `1 3 4` 가 찍혔다.**\
-  같은 소스가 **`InternalsVisibleTo` 한 줄로** 달라졌다.
+  같은 소스가 **`InternalsVisibleTo` 한 줄로** 갈렸다.
 - ★★★ **뚫린 멤버는 `Intl`(internal)과 `ProtIntl`(protected internal) 둘**이다.\
   찍힌 세 숫자 `1 3 4` 가 각각 `Pub`·`Intl`·`ProtIntl` 이다 — **선언만 통과한 게 아니라 값이 읽혔다.**
 - ★★★ **`private protected` 는 파생이어야 열린다.**\
@@ -392,7 +392,7 @@ Priv                 Private        False       False     False               Fa
 
 **왜 그런가**
 
-- ★★★ **`protected internal` 과 `private protected` 가 처음 달라지는 항목은 「다른 어셈블리 · 파생」이다.**\
+- ★★★ **`protected internal` 과 `private protected` 가 처음 달라지는 칸은 「다른 어셈블리 · 파생」이다.**\
   앞의 네 칸(같은 어셈블리 두 칸 · 다른 어셈블리 파생 아님)에서는 **결과가 같다.**\
   ★ **그 칸 하나를 안 던지면 두 낱말을 못 가른다** — 그래서 어셈블리를 둘 만들어야 했다.
 - ★★★ **`protected` 행은 어셈블리 축을 안 탄다** — 같은/다른/친구 어느 쪽이든 **파생이면 ○, 아니면 ✕** 다.

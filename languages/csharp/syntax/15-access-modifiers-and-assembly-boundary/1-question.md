@@ -173,7 +173,7 @@ public class Intruder { public int Peek() => new Hidden().N; }
 
 - **같은 어셈블리 / 다른 어셈블리 / 친구 어셈블리** × **파생 / 파생 아님** 여섯 칸에
   여섯 한정자를 넣어 표를 채울 수 있는가?
-- ★★★ `protected internal` 행과 `private protected` 행이 **처음 달라지는 항목**은 어디인가?
+- ★★★ `protected internal` 행과 `private protected` 행이 **처음 달라지는 칸**은 어디인가?
 - ★ `protected` 행은 **어느 축을 안 타는가**?
 
 ### 9. ★★★ Java 와 어디가 갈리나 (연결)

@@ -617,7 +617,7 @@ ArgumentOutOfRangeException
 [Learn — 선택문](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/selection-statements)(열어서 확인: 「**한 구역에서 다음 구역으로 흘러 내려갈 수 없다**」 · 「흉내 내려면 `goto`」 ·\
 「레이블 여럿을 한 구역에 달 수 있다」 · 「어느 case 도 안 맞고 `default` 가 없으면 **제어가 `switch` 문을 빠져나간다**」) ·\
 [Learn — 패턴 · Closed hierarchy patterns](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/patterns)(열어서 확인: 「**C# 15 부터** `closed` 클래스를 받는 `switch` 식은 **직접 파생을 다 다루면 완전하다**」)
-**실행 검증** — 이 문서의 모든 출력·진단·IL 은 맨 위 「이 버전」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26).\
+**실행 검증** — 이 문서의 모든 출력·진단·IL 은 맨 위 「이 판」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26).\
 ★ 블록은 캡처 스크립트가 파일로 받아 조립기가 끼워 넣은 것이다 — 사람이 옮겨 적은 줄은 하나도 없다.\
 ★★★ **진단 언어를 영어로 고정했다**(`DOTNET_CLI_UI_LANGUAGE=en` + `-preferreduilang:en-US`). **대비는 실측이다** — **javac 21.0.5** 로 `sealed` 인터페이스의 `switch` 를 던졌다((3)).
 **버전** — `switch` 문 **C# 1.0**(패턴 `case` 는 **C# 7**) · **`switch` 식 C# 8** · 관계·`and`/`or` 팔 **C# 9** · 목록 팔 **C# 11** · ★★ **`closed` 클래스는 C# 15 미리보기**((3) — 이 버전에서는 `-langversion:preview` + 특성 직접 정의로만 돌았다).

@@ -585,7 +585,7 @@ cs07b-forbid.cs(5,12): warning CS8600: Converting null literal or possible null 
   ★★ **다른 것은 「남는 것」이다** — TS 의 `?.` 는 **트랜스파일 결과에 실제 널 검사가 남는다**(런타임 기능이다).\
   타입 주석은 지워지는데 **`?.` 는 안 지워진다.**\
   ★ C# 도 마찬가지로 **`?.` 는 IL 에 분기가 남고**(7번) **`string?` 주석은 안 남는다**([06번](../06-nullable-reference-types/)).\
-  **두 언어가 같은 자리에서 같게 달라졌다.**
+  **두 언어가 같은 자리에서 같게 갈렸다.**
 - **Java** — [원시 타입과 래퍼 편](../../../java/syntax/01-primitives-and-wrappers/).\
   ★ **`?.` 에 해당하는 문법이 없다.** `Optional.map` 사슬이나 `if` 를 써야 하고,\
   `handler?.Invoke()` 에 해당하는 것도 **`if (h != null) h.run();` 을 손으로 쓴다.**\
@@ -645,7 +645,7 @@ cs07b-forbid.cs(5,12): warning CS8600: Converting null literal or possible null 
 
 - ★★ **7번의 IL 다섯 벌** — Roslyn 이 바뀌면 명령이 움직인다. **성질(단락·한 번 평가)은 안 움직인다.**
 - ★ **4번의 열 번호** — 진단 위치 계산이 바뀌면 움직인다. **결합 방향 자체는 문법이라 안 움직인다.**
-- ★ **6번** — C# 14 기능이라 **`-langversion` 을 바꾸면 통째로 나뉜다.**
+- ★ **6번** — C# 14 기능이라 **`-langversion` 을 바꾸면 통째로 달라진다.**
 
 ## 실행 환경
 

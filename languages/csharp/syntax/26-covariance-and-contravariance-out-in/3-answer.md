@@ -4,7 +4,7 @@
 
 <!-- 1-question.md 의 번호·문구와 1:1 대응. 질문 하나 = A 하나. -->
 
-### 1. ★★★ **막힌 항목 8 / 16** — 통과는 **전부 안전한 방향**
+### 1. ★★★ **막힌 칸 8 / 16** — 통과는 **전부 안전한 방향**
 
 **출력**
 
@@ -327,7 +327,7 @@ cs26b-decl.cs(4,24): error CS8024: Feature 'type variance' is not available in C
 
 | 무엇 | 몇 번·어디서 | 결과 |
 |---|---|---|
-| `cs26b-grid.cs` 16칸 | csc 2회(격자·표본) | ★★★ **막힌 항목 8 / 16** |
+| `cs26b-grid.cs` 16칸 | csc 2회(격자·표본) | ★★★ **막힌 칸 8 / 16** |
 | `cs26b-array.cs` | csc 1회 · 실행 1회 | `ArrayTypeMismatchException` · `InvalidCastException` ×3 |
 | `Ex26.java` · `G26.java` | javac 2회 · java 1회 | ★★★ `ArrayStoreException` · `incompatible types`(와일드카드 행은 통과) |
 | `cs26b-il.cs` | csc 1회(`-optimize`) · 실행 1회 | 변환 명령 없음 · `stelem.ref` · `castclass` |

@@ -196,7 +196,7 @@ class Program {
 
 - ★★★ 쿼리 구문은 먼저 `b.Where(…).Select(…)` 로 **바꿔 쓰이고**, 그 뒤 **보통의 메서드 호출**로 해석된다. `Box<T>` 에 그 **이름의 인스턴스 메서드**가 있으니 된다 — `IEnumerable` 도 `System.Linq` 도 필요 없다.
 
-### 3. ★★★ **막힌 항목 17 / 18** — `Only<int>` 의 `select` 만 `ok` · `List<int>` 열은 **`CS1935`** · `Only<int>`·`int` 열은 **`CS1936`** · ★ **`orderby` 행은 셋 다 `CS1061` 이고 열 38**(다른 행은 열 28)
+### 3. ★★★ **막힌 칸 17 / 18** — `Only<int>` 의 `select` 만 `ok` · `List<int>` 열은 **`CS1935`** · `Only<int>`·`int` 열은 **`CS1936`** · ★ **`orderby` 행은 셋 다 `CS1061` 이고 열 38**(다른 행은 열 28)
 
 **출력**
 
@@ -335,7 +335,7 @@ cs34b-kw.cs(6,41): error CS0742: A query body must end with a select clause or a
 |---|---|---|
 | `cs34b-q.cs` + `cs34b-il.cs` | csc 2회(`-optimize` · 라이브러리 + 실행 파일) · 실행 1회 | ★★★ **호출 목록 13 / 14 · 옵코드 열 13 / 14 · 람다 본문 25 / 25** · 익명 타입 `x, y` |
 | `cs34b-user.cs` | csc 1회 · 실행 1회 | ★★★ `Box.Where 불림` → `Box.Select 불림` · `IEnumerable` 아님 |
-| `cs34b-miss.cs` | csc 1회(`sort`) + cellgrid 1회 | ★★★ **막힌 항목 17 / 18** · `CS1935`·`CS1936`·`CS1061` |
+| `cs34b-miss.cs` | csc 1회(`sort`) + cellgrid 1회 | ★★★ **막힌 칸 17 / 18** · `CS1935`·`CS1936`·`CS1061` |
 | `cs34b-mix.cs` · `cs34b-kw.cs` | csc 2회 · 실행 1회 | `[9, 8] · 4 · [9, 8]` · `CS0742`·`CS1002` |
 | `cs34b-form.cs` | csc 1회 · 실행 1회 | `kim:30! kim:5 park:10!` · `1=35 3=10` |
 | `cs34b-v2.cs` | csc 2회(`-langversion:2` · `3`) | `CS8023 … 'query expression'` · 통과 |

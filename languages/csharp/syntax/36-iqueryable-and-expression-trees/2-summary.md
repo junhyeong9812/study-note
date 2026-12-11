@@ -46,7 +46,7 @@ OpenJDK 64-Bit Server VM Temurin-21.0.5+11 (build 21.0.5+11-LTS, mixed mode, sha
 | 쌓기만 | ★★★ `Where` 두 번 → **`CreateQuery` 1 · `Execute` 0** 씩 | (3) |
 | 주문 넣기 | ★★★ `ToList`·`Count()`·`First()`·`foreach` → **`Execute` 1** — **Execute 가 불린 단계 9 / 12** | (3) |
 | 없는 부품 | ★★★ `Where(x => IsOdd(x))` → **만들 때 통과** · `ToList()` 때 **`NotSupportedException — 번역 못 함: 메서드 Program.IsOdd`** | (3) |
-| 설계도에 못 그림 | ★★★ **막힌 항목 8 / 20** — `Func` 열은 전부 `ok`, `Expression` 열 여덟이 막힌다(`CS0834` …) | (4) |
+| 설계도에 못 그림 | ★★★ **막힌 칸 8 / 20** — `Func` 열은 전부 `ok`, `Expression` 열 여덟이 막힌다(`CS0834` …) | (4) |
 
 ★★★ **이 주제의 핵심 그림 — 같은 람다, 두 목적지.**
 
@@ -90,7 +90,7 @@ OpenJDK 64-Bit Server VM Temurin-21.0.5+11 (build 21.0.5+11-LTS, mixed mode, sha
 | ★★★ **① IL 덤프** | ★★★ 델리게이트 생성(`ldftn`·`newobj`) 대 **`Expression` 팩토리 호출 사슬** · `Enumerable::Where` 대 `Queryable::Where` | (1) |
 | ★★★ **⑤ 장난감 공급자 로그** | ★★★ 단계마다 **`CreateQuery` 수 · `Execute` 수 · 공급자가 만든 번역 문자열** · 거부 예외 · **「Execute 가 불린 단계 N / M」** | (3) |
 | ★★ **③ 리플렉션(식 트리 순회)** | ★★ 노드의 `NodeType`·`Type`·`ToString()` · `Call` 노드의 **어느 클래스의 어느 메서드**인가 | (2) |
-| ★★★ **② 진단 격자** | ★★★ 같은 본문 열 가지 × `Func`/`Expression` — **막힌 항목 N / M** | (4) |
+| ★★★ **② 진단 격자** | ★★★ 같은 본문 열 가지 × `Func`/`Expression` — **막힌 칸 N / M** | (4) |
 | **④ 할당 바이트 · 시간** | ★★★ **안 쟀다** — 「`IQueryable` 이 DB 에서 빠르다」는 **이 문서가 잰 것이 아니다.** 잰 것은 **「어디서 걸러지나」**((3) `[8]` 의 `WHERE` 유무)다. 거기서 오가는 행 수의 차이가 곧 시간 차이인지는 **DB 가 있어야** 잰다 — 못 잰 것 | — |
 | **해당 없는 확인 방법** | 없다 | — |
 
@@ -468,7 +468,7 @@ throw-식          ok               CS8188
 막힌 칸 8 / 20
 ```
 
-- ★★★ **막힌 항목 8 / 20 — 전부 `Expression` 열이고 `Func` 열은 10 / 10 `ok`.** 같은 본문이 **델리게이트로는 되고 식 트리로는 안 된다.**
+- ★★★ **막힌 칸 8 / 20 — 전부 `Expression` 열이고 `Func` 열은 10 / 10 `ok`.** 같은 본문이 **델리게이트로는 되고 식 트리로는 안 된다.**
 - ★★★ **`CS0834` — 문 본문 람다**(`x => { return x > 2; }`) · **`CS0832` 대입** · **`CS8072` 널 조건 `?.`** · **`CS8514` `switch` 식** · **`CS8122` `is` 패턴** · **`CS8188` `throw` 식** · **`CS8143` 튜플 리터럴** · **`CS8110` 지역 함수 참조.** 식 트리의 노드로 **나타낼 수 없는** 꼴로 읽힌다(★ 각 문법이 들어온 판과 노드 목록의 변천은 **재지 않았다**).
 - ★★ **통과한 두 행 — 보간 문자열 `$"{x}"` 과 `x > 2 && x < 9`** — 식 트리로 **된다.** 보간 문자열은 식 트리 안에서 **다른 호출로 바뀌어** 들어가는 것으로 읽힌다(그 노드는 덤프하지 않았다).
 - ★★ **`CS8110` 이 가장 실무적이다** — 식 트리 안에서 **지역 함수를 못 부른다**는 것은, 식 트리가 **「부를 수 있는 코드」가 아니라 「이름 붙은 메서드를 가리키는 자료」** 라는 뜻이다. (3)의 `IsOdd` 는 **정적 메서드라 컴파일은 통과**했고 공급자가 거부했다 — **거부하는 자리가 둘**(컴파일러 · 공급자)이다.
@@ -590,7 +590,7 @@ x => (x > 2) · True
 **기준 소스** — ★ **SDK 참조 팩의 XML 문서**(로컬에서 열어 확인) — `System.Linq.Expressions.xml`: `Expression<TDelegate>` 「강하게 타입이 붙은 람다 식을 **식 트리 형태의 자료 구조**로 나타낸다」 · `Compile` 「식 트리가 묘사하는 람다 식을 **실행 가능한 코드로 컴파일**해 델리게이트를 만든다」 · `IQueryable.Expression` 「이 인스턴스에 딸린 식 트리를 얻는다」 · `IQueryProvider` 「`IQueryable` 이 묘사하는 쿼리를 **만들고 실행하는** 메서드를 정의한다」 · `CreateQuery<T>` 「식 트리가 나타내는 쿼리를 **평가할 수 있는** `IQueryable<T>` 를 만든다」 · `Execute<TResult>` 「식 트리가 나타내는 쿼리를 **실행한다**」 ·\
 `System.Linq.Queryable.xml`: `EnumerableQuery<T>` 「`IEnumerable<T>` 컬렉션을 `IQueryable<T>` 데이터 원본으로 나타낸다」.
 ★★★ **ORM 은 설치하지 않았다**(NuGet 없음 · 외부 네트워크 없음). EF Core 의 문서도 **열지 않았다.** 그래서 이 문서의 「ORM 에서 쿼리가 나가는 지점」은 **직접 짠 장난감 공급자**로 보인 **모양**이다((3)) — EF Core 가 그 지점에서 무엇을 하는지는 **재지도 인용하지도 않는다.**
-**실행 검증** — 이 문서의 모든 출력·진단·IL 은 맨 위 「이 버전」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26). 블록은 캡처 스크립트가 파일로 받아 조립기가 끼워 넣었다.
+**실행 검증** — 이 문서의 모든 출력·진단·IL 은 맨 위 「이 판」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26). 블록은 캡처 스크립트가 파일로 받아 조립기가 끼워 넣었다.
 **버전** — 식 트리로 바꿀 **람다 자체가 C# 3** 이다([33번](../33-linq-method-syntax-and-deferred-execution/) (6) — `-langversion:2` 의 람다 `CS8023`). ★ 식 트리 변환만 따로 판 경계를 재지는 않았다 · 라이브러리 쪽 판은 참조 팩이 10.0.12 하나뿐이라 **확인 못 함.**
 **경계** — ★★★ **`Enumerable` 쪽 연산자가 즉시냐 지연이냐는 [33번](../33-linq-method-syntax-and-deferred-execution/)** 이 정본이다. 여기는 **같은 모양의 쿼리가 `Queryable` 쪽에 도착하면 무엇이 다른가** 하나다.\
 ★★ 람다가 **델리게이트**가 되는 IL(`ldftn` · `newobj Func`)은 [27번](../27-delegates-and-func-action/) · [28번](../28-lambdas-and-closure-capture/) (1)이 정본이다 — 여기서는 **같은 람다가 식 트리가 되면 IL 이 어떻게 달라지나**만 본다.\
@@ -602,4 +602,4 @@ x => (x > 2) · True
 | 실행마다 달라진다(근거로 쓰지 않는다) | 달라지지 않는다(근거로 쓴다) |
 |---|---|
 | IL **오프셋** · 컴파일러가 지은 이름(`<>9__0_0` · `<AsFunc>b__0_0`) · 진단 **문구** · 진단 **순서**(배너에 `sort`) | ★★★ **옵코드와 호출 대상**(`ldftn` · `newobj Func` 대 `call Expression::Parameter` · `Expression::GreaterThan` · `Expression::Lambda` · `Enumerable::Where` 대 `Queryable::Where`) · **진단 코드** |
-| 식 트리 노드의 **내부 클래스 이름**(찍지 않았다 — `NodeType` 만 찍었다) | ★★★ **`NodeType`**(`Lambda` · `GreaterThan` · `Call` · `Quote` …) · `ToString()` · **공급자 로그의 `CreateQuery`/`Execute` 수 · 「Execute 가 불린 단계 N / M」 · 「막힌 항목 N / M」** |
+| 식 트리 노드의 **내부 클래스 이름**(찍지 않았다 — `NodeType` 만 찍었다) | ★★★ **`NodeType`**(`Lambda` · `GreaterThan` · `Call` · `Quote` …) · `ToString()` · **공급자 로그의 `CreateQuery`/`Execute` 수 · 「Execute 가 불린 단계 N / M」 · 「막힌 칸 N / M」** |

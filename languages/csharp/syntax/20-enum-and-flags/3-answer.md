@@ -127,7 +127,7 @@ All(Color.Blue) = 파랑
 - ★★ **둘 다 경고**(`cc exit=0`) — 빌드는 된다. 실행하면 `All(Color.Blue)` 는 `파랑`, **`All((Color)99)` 는 `SwitchExpressionException`**.
 - ★ 경고를 없애는 법은 **`_ => throw …`**(2-summary 의 형태) — 이름 없는 값까지 받는다.
 
-### 4. ★★★ `p.HasFlag` 는 **세 판 48000 · 한 판 0** — 달라진 줄 **1 / 4**
+### 4. ★★★ `p.HasFlag` 는 **세 판 48000 · 한 판 0** — 갈린 줄 **1 / 4**
 
 **출력**
 
@@ -353,7 +353,7 @@ p.ToString()                 1000회 : 72000 바이트
 **왜 그런가**
 
 - ★★★ **`csc` 기본 → `IsJITOptimizerDisabled=True`** · **`csc -optimize` → `False`**. `HasFlag` 박싱을 없애는 것은 **JIT 최적화**다.\
-  그래서 **`csc` 기본 두 버전은 티어링이 뭐든, 얼마나 데우든 48000** 이다(두 블록 모두).
+  그래서 **`csc` 기본 두 판은 티어링이 뭐든, 얼마나 데우든 48000** 이다(두 블록 모두).
 - ★★★ **`csc -optimize` × 티어링 기본** — 짧게 데우면 **48000**, **200회 + 0.5초 + 200회** 데우면 **0**.\
   짧게는 **티어 0(최적화 안 된 첫 JIT)** 코드를, 길게는 **티어 1(최적화 JIT)** 코드를 재고 있었다고 읽힌다.
 - ★★★ **「JIT 이 `HasFlag` 박싱을 없앤다」는 「최적화된 어셈블리 + 최적화 JIT 코드」에서만 참**이다.
@@ -480,8 +480,8 @@ class java.lang.Enum · GREEN.ordinal()=1
 | `cs20b-flags.cs` `[Flags]` | csc 1회 | ★★★ `Read, Exec` 대 `5` · `Parse` 는 둘 다 받음 · `IsDefined(조합)` `False` |
 | `cs20b-switch.cs` `switch` 식 | csc 1회 | ★★★ **`CS8524` · `CS8509`** · `SwitchExpressionException` |
 | `cs20b-hfil.cs` `HasFlag` IL | csc 1회(`-optimize`) | ★★★ **`box Perm` 둘** |
-| `cs20b-alloc.cs` 짧게 데움 | **2×2 판 격자** | ★★★ `HasFlag` **48000 ×3 · 0 ×1** · **달라진 줄 1 / 4** |
-| `cs20b-allocw.cs` 길게 데움 | **2×2 판 격자** | ★★★ `HasFlag` **48000 ×2 · 0 ×2** · **달라진 줄 1 / 4** |
+| `cs20b-alloc.cs` 짧게 데움 | **2×2 판 격자** | ★★★ `HasFlag` **48000 ×3 · 0 ×1** · **갈린 줄 1 / 4** |
+| `cs20b-allocw.cs` 길게 데움 | **2×2 판 격자** | ★★★ `HasFlag` **48000 ×2 · 0 ×2** · **갈린 줄 1 / 4** |
 | `cs20b-dbg.cs` `DebuggableAttribute` | csc 2회 | ★★★ 기본 **`IsJITOptimizerDisabled=True`** · `-optimize` **`False`** |
 | `cs20b-lib1/lib2/app.cs` 라이브러리 교체 | csc 3회 · 실행 2회 | ★★★ `Green` → **`Yellow`** · `(int) 1` |
 | `cs20b-probe.cs` probe 열 | csc 1회(`-warn:9`) + 실행 | ★★★ **진단이 붙은 줄 2** · `E4.B → A` · `c == 0` 통과 |
@@ -491,7 +491,7 @@ class java.lang.Enum · GREEN.ordinal()=1
 
 **구현 의존 항목** — 다음은 **이 버전(.NET SDK 10.0.401 · 런타임 10.0.12 · javac 21.0.5)에서만** 그렇다.
 
-- ★★★ **`HasFlag` 박싱이 어느 버전에서 사라지나** — JIT 과 티어링 정책의 구현이다. **길게 데운 판은 시간에 기대므로 흔들릴 수 있다.**
+- ★★★ **`HasFlag` 박싱이 어느 판에서 사라지나** — JIT 과 티어링 정책의 구현이다. **길게 데운 판은 시간에 기대므로 흔들릴 수 있다.**
 - ★★ **`csc` 기본 빌드가 `IsJITOptimizerDisabled=True` 인 것** — 컴파일러의 기본값이다.
 - ★★ **값이 같은 두 이름 중 `ToString` 이 `A` 를 고른 것** · **`value__` 라는 이름** · **`-warn:9` probe 열 중 둘**.
 
@@ -523,5 +523,5 @@ class java.lang.Enum · GREEN.ordinal()=1
 ★ 블록은 캡처 스크립트가 파일로 받아 조립기가 끼워 넣은 것이다 — 손으로 옮긴 줄은 없다.\
 ★ 진단을 싣는 블록은 전부 **그 진단을 낸 소스를 같은 블록 안에** 다시 싣는다(`===== 소스: … =====`).
 **읽는 법** — **진단 문구·IL 오프셋 폭**은 실행마다 달라지는 항목이다. ★★★ **`HasFlag` 의 바이트는 판마다 다르다 — 그것이 답이다.**\
-근거로 쓰는 것은 **옵코드 · 진단 코드와 `(행,열)` · 네 버전에서 달라진 줄 수와 그 자리 · `IsJITOptimizerDisabled`** 다.
+근거로 쓰는 것은 **옵코드 · 진단 코드와 `(행,열)` · 네 판에서 갈린 줄 수와 그 자리 · `IsJITOptimizerDisabled`** 다.
 ★★★ **이 문서는 시간을 재지 않았다.** 「`HasFlag` 가 느리다」는 문장이 **한 줄도 없다.**

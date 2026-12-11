@@ -405,7 +405,7 @@ RS.Equals(object) 1000회 : 24000 바이트
 
 - ★★★ **`with RC` 24000**(호출당 24) — `<Clone>$` 의 `newobj`. **`with RS`·`with RR` 은 0** — 대입 복사라 힙에 안 간다.
 - ★★ **`==` 셋은 0** — 생성된 `op_Equality` 가 **`Equals(R)`** 를 부른다. **`RS.Equals(object)` 는 24000** — **인자 박싱**이다.
-- ★★★ **네 버전에서 달라진 줄 0 / 7** — 근거로 쓸 수 있다.
+- ★★★ **네 판에서 갈린 줄 0 / 7** — 근거로 쓸 수 있다.
 - ★★★ **「`record struct` 가 빠르다」고 말하면 안 된다** — 잰 것은 **할당**이고 **시간은 안 쟀다.**\
   ★ 구조체는 대입마다 **통째로 복사**하므로 멤버가 크면 다른 비용이 생긴다 — 그것도 **안 쟀다.**
 
@@ -580,7 +580,7 @@ cs18b-dup.cs(2,26): error CS0111: Type 'R' already defines a member called 'Equa
 | `cs18b-eqil.cs` 동등성 IL | csc 1회(`-optimize`) | ★★★ **`beq` 지름길 → `EqualityContract` → 필드별 `EqualityComparer`** · `op_Equality` → `Equals` |
 | `cs18b-contract.cs` 파생 record | csc 1회 | ★★★ **셋 다 `False`** · `with` 결과 `Tagged` |
 | `cs18b-mut.cs` 위치 속성 대입 | csc 1회 | ★★★ **`CS8852` 둘** · `RS` 통과 |
-| `cs18b-alloc.cs` 할당 바이트 | **2×2 판 격자** | ★★★ `with RC`·`RS.Equals(object)` **24000** · 나머지 **0** · **달라진 줄 0 / 7** |
+| `cs18b-alloc.cs` 할당 바이트 | **2×2 판 격자** | ★★★ `with RC`·`RS.Equals(object)` **24000** · 나머지 **0** · **갈린 줄 0 / 7** |
 | `cs18b-shallow.cs` 얕음 | csc 1회 | ★★★ 배열 **참조 비교** · `with` 가 **리스트 공유** |
 | `cs18b-probe.cs` probe 일곱 | csc 1회(`-warn:9`) + 실행 | ★★★ **진단이 붙은 줄 1**(`CS8851`) · `NaN` 이 같다 · struct 키는 사본 |
 | `cs18b-dup.cs` `Equals(object)` 손으로 | csc 1회 | ★★★ **`CS0111`** |
@@ -621,5 +621,5 @@ cs18b-dup.cs(2,26): error CS0111: Type 'R' already defines a member called 'Equa
 ★ 블록은 캡처 스크립트가 파일로 받아 조립기가 끼워 넣은 것이다 — 손으로 옮긴 줄은 없다.\
 ★ 진단을 싣는 블록은 전부 **그 진단을 낸 소스를 같은 블록 안에** 다시 싣는다(`===== 소스: … =====`).
 **읽는 법** — **진단 문구·IL 오프셋 폭·생성 멤버의 IL 모양**은 실행마다 달라지는 항목이다(IL 모양은 **Roslyn 의 구현**).\
-근거로 쓰는 것은 **생성 멤버의 목록 · 진단 코드와 `(행,열)` · 옵코드와 호출 대상 · 네 버전에서 달라진 줄 수** 다.
+근거로 쓰는 것은 **생성 멤버의 목록 · 진단 코드와 `(행,열)` · 옵코드와 호출 대상 · 네 판에서 갈린 줄 수** 다.
 ★★★ **이 문서는 시간을 재지 않았다.** 「`record struct` 가 빠르다」는 문장이 **한 줄도 없다.**

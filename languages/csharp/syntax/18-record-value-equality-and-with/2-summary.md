@@ -372,7 +372,7 @@ Pt 변수로 받은 Pt3(1,9) == Pt3(1,7) : False
 
 - ★★★ **`Pt(1)` 과 `Tagged(1)` 은 멤버가 하나도 안 다른데 `a == b` 가 `False`** 다.\
   **`a.Equals(b)` 도 `b.Equals(a)` 도 `False`** — ★★★ **대칭이다.**
-- ★★★ **`EqualityContract` 가 `Pt` 대 `Tagged`** — (3)의 `Type::op_Equality` 에서 달라졌다.
+- ★★★ **`EqualityContract` 가 `Pt` 대 `Tagged`** — (3)의 `Type::op_Equality` 에서 갈렸다.
 - ★★★ **왜 이렇게 설계했나 — 대칭성 때문이다.** 계약형 `Equals` 를 손으로 쓰면 흔히\
   「`Pt` 는 `X` 만 보고 `Tagged` 는 `X` 와 타입을 본다」가 되어 **`a.Equals(b)` 와 `b.Equals(a)` 가 달라진다** — 목록의 **19번 주제**의 `R5` 모양이다.\
   record 는 **양쪽이 똑같이 「실제 타입 + 멤버」를 본다**.
@@ -496,7 +496,7 @@ RS.Equals(object) 1000회 : 24000 바이트
 - ★★★ **`with RS`·`with RR` 은 0** — 스택의 사본이다((2)의 그림).
 - ★★ **`==` 는 셋 다 0** — 생성된 `op_Equality` 가 **`Equals(R)`**(`IEquatable<R>`)를 부르니 박싱이 없다.
 - ★★ **`RS.Equals(object)` 는 24000** — `(object)s2` 로 넘기는 순간 **인자가 박싱**된다. **`Equals(RS)` 를 쓰면 0**(`==` 줄).
-- ★★★ **네 버전에서 달라진 줄 0 / 7.** 근거로 쓸 수 있다.
+- ★★★ **네 판에서 갈린 줄 0 / 7.** 근거로 쓸 수 있다.
 
 | 판 | `with RC` | `with RS`·`RR` | `==` 셋 | `RS.Equals(object)` | 움직였나 |
 |---|---|---|---|---|---|
@@ -835,7 +835,7 @@ Money { Won = 1000, Currency = KRW } / Money { Won = 2000, Currency = KRW }
 **기준 소스** — [ECMA-334 7판(2023-12)](https://ecma-international.org/publications-and-standards/standards/ecma-334/) ·
 [Learn — Records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record)(열어서 확인: 합성 멤버 목록 · 「위치 속성은 `record class`·`readonly record struct` 에서 `init`, `record struct` 에서 읽기·쓰기」 ·\
 「`Equals(object)` 를 직접 선언하면 에러」 · 「`Equals(R)` 를 직접 쓰면 `GetHashCode` 도 써라」 · 「`with` 는 복제 메서드를 부른 뒤 속성을 설정한다」 · 「복제 메서드의 실제 이름은 컴파일러가 만든다」)
-**실행 검증** — 이 문서의 모든 출력·진단·IL·할당 바이트는 맨 위 「이 버전」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26).\
+**실행 검증** — 이 문서의 모든 출력·진단·IL·할당 바이트는 맨 위 「이 판」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26).\
 ★ 블록은 캡처 스크립트가 파일로 받아 조립기가 끼워 넣은 것이다 — 사람이 옮겨 적은 줄은 하나도 없다.\
 ★★★ **진단 언어를 영어로 고정했다**(`DOTNET_CLI_UI_LANGUAGE=en` + `-preferreduilang:en-US`).\
 **대비는 실측이다** — **javac 21.0.5 · 25.0.1** 로 `with` 를 던졌다((7)).
@@ -854,5 +854,5 @@ Kotlin 갈래 목록([`kotlin/syntax/README.md`](../../../kotlin/syntax/README.m
 | 진단 **문구** | ★★★ **진단 코드**(`CS8852`·`CS0111`·`CS8851`)와 **`(행,열)`** |
 | ★★★ **생성된 멤버의 IL 모양**(순서·상수 `-1521134295`·`EqualityComparer<T>` 경유) — **Roslyn 의 구현** | ★★★ **생성된 멤버의 목록**(이름·접근성·`virtual`) — **명세가 정한 것** |
 | **IL 오프셋 폭** | ★★ **옵코드와 호출 대상**(`callvirt RC::<Clone>$`) |
-| ★ **증분의 절댓값 일부** — 한 판에서 잰 바이트 | ★★★ **네 버전에서 달라진 줄 수**(스크립트가 센 마지막 줄) |
+| ★ **증분의 절댓값 일부** — 한 판에서 잰 바이트 | ★★★ **네 판에서 갈린 줄 수**(스크립트가 센 마지막 줄) |
 | `GetHashCode()` 의 **값** — 이 문서는 **한 번도 안 찍었다** | 두 값의 해시가 **같나 다르나**(목록의 **19번 주제**에서) |

@@ -601,7 +601,7 @@ class Table {
 
 - **`this` 키워드로 선언한다** — 이름을 못 짓는 것이 속성과 다른 첫 번째 점이다.
 - **`get`·`set` 은 속성과 같다.** `init` 도 붙일 수 있다(이 버전에서 따로 실행하지 않았다).
-- **오버로드는 인자 타입으로만 달라진다**((3)) — 매개변수 이름은 아무 소용이 없다.
+- **오버로드는 인자 타입으로만 갈린다**((3)) — 매개변수 이름은 아무 소용이 없다.
 - **`Index`·`Range` 를 직접 받을 수 있다**((5)) — 안 받으면 **패턴 기반 인덱싱**으로 풀린다.
 - ★ 출력의 칸을 읽어라 — `t[0]` 가 `"영"` 으로 바뀌었고(`set` 이 돌았다), 나머지 다섯이 **서로 다른 오버로드**로 갔다.
 
@@ -701,7 +701,7 @@ class Table {
 [Learn — 인덱스와 범위](https://learn.microsoft.com/en-us/dotnet/csharp/tutorials/ranges-indexes) ·
 [.NET API — `IndexerNameAttribute`](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.indexernameattribute) ·
 [.NET API — `DefaultMemberAttribute`](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.defaultmemberattribute)
-**실행 검증** — 이 문서의 모든 출력·진단·IL 은 맨 위 「이 버전」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26).\
+**실행 검증** — 이 문서의 모든 출력·진단·IL 은 맨 위 「이 판」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26).\
 ★ 블록은 캡처 스크립트가 파일로 받아 조립기가 끼워 넣은 것이다 — 사람이 옮겨 적은 줄은 하나도 없다.\
 ★ 소스 펜스의 배너도 **캡처가 찍은 것**이다. 원고에 손으로 쓴 배너는 없다.\
 ★★★ **진단 언어를 영어로 고정했다**(`DOTNET_CLI_UI_LANGUAGE=en` + `-preferreduilang:en-US`).
@@ -722,5 +722,5 @@ class Table {
 |---|---|
 | 진단 **문구** — 판마다 다듬인다 | ★★★ **진단 코드**(`CS0111`·`CS0106`·`CS8652`·`CS9303`…)와 **`(행,열)`** |
 | **IL 오프셋 폭**(`IL_000d`)이 판마다 달라질 수 있다는 것 | ★★★ **옵코드 이름과 순서**(`callvirt`·`newobj`·`dup`·`sub`) |
-| ★ **증분의 절댓값 일부** — 본문 (9)에서 **2×2 판 격자**로 갈랐다 | ★★★ **할당이 0 인 칸과 0 이 아닌 칸**(네 버전에서 한 글자도 안 움직였다) |
+| ★ **증분의 절댓값 일부** — 본문 (9)에서 **2×2 판 격자**로 갈랐다 | ★★★ **할당이 0 인 칸과 0 이 아닌 칸**(네 판에서 한 글자도 안 움직였다) |
 | 여러 진단이 나올 때 Roslyn 이 내는 **순서** — 배너에 `\| sort` 를 적었다 | ★★ **`cc exit` 와 `run exit`**(갈라 적었다) · **`DefaultMember` 이름** |

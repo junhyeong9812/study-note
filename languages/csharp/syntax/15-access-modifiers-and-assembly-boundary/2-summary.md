@@ -46,7 +46,7 @@ g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 
 - ★★★ **C# 낱말이 헷갈리는 자리가 여기다.** `protected internal` 과 `private protected` 는\
   **낱말만 보면 어느 쪽이 넓은지 안 읽힌다.**
-- ★★★ **메타데이터 이름을 보면 한 글자로 나뉜다** — **`OR` 이면 넓고 `AND` 면 좁다**((2)).\
+- ★★★ **메타데이터 이름을 보면 한 글자로 갈린다** — **`OR` 이면 넓고 `AND` 면 좁다**((2)).\
   이 이름은 리플렉션으로 직접 찍을 수 있다. **외우지 말고 이 표를 머릿속에서 `OR`/`AND` 로 바꿔 읽어라.**
 
 > **어셈블리(assembly)** — `.dll`/`.exe` 하나. C# 의 `internal` 은 **이 단위**로 잘린다.\
@@ -309,7 +309,7 @@ cs15b-friend.cs(3,66): error CS0122: 'Vault.ProtIntl' is inaccessible due to its
 ```
 
 - ★★★ **위 판은 `cc exit=1`, 아래 판은 `cc exit=0` 이고 `1 3 4` 가 찍혔다.**\
-  같은 소스가 **`InternalsVisibleTo` 한 줄로 컴파일이 되고 안 되고가 달라진다.**
+  같은 소스가 **`InternalsVisibleTo` 한 줄로 컴파일이 되고 안 되고가 갈린다.**
 - ★★★ **뚫린 것은 `Intl`(internal)과 `ProtIntl`(protected internal) 둘이다.**\
   값 `3`(Intl)과 `4`(ProtIntl)가 실제로 찍혔다 — **선언만 통과한 게 아니라 읽혔다.**
 - ★★ **어셈블리 이름으로 지목한다** — 여기서는 `-out:appb.dll` 이므로 이름이 `appb` 다.\
@@ -470,7 +470,7 @@ cs15b-file3.cs(1,50): error CS0246: The type or namespace name 'Hidden' could no
 ### (9) ★★★ Java 와 대비 — package 대 어셈블리
 
 ★★★ **javac 21.0.5 로 같은 모양을 던졌다**(규칙 26 — 없다고 적기 전에 `which` 와 버전 호출을 남긴다.\
-이 버전의 `javac -version` 은 위 「이 버전」 블록에 있다).
+이 버전의 `javac -version` 은 위 「이 판」 블록에 있다).
 
 ```text
 ===== 소스: jsrc/vault/Vault.java =====
@@ -685,7 +685,7 @@ public class Vault {
 [Learn — 접근성 수준](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/accessibility-levels) ·
 [.NET API — `InternalsVisibleToAttribute`](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.internalsvisibletoattribute) ·
 [Learn — `file` 한정 타입(C# 11)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/file)
-**실행 검증** — 이 문서의 모든 출력·진단은 맨 위 「이 버전」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26).\
+**실행 검증** — 이 문서의 모든 출력·진단은 맨 위 「이 판」의 도구로 **실제로 돌려 얻은 것**이다(2026-09-26).\
 ★★★ **이 주제는 어셈블리를 둘 만들어 던졌다** — `liba.dll`(라이브러리)과 `appb.dll`(그것을 참조하는 쪽).\
 **한 파일로는 물을 수 없는 유일한 주제**라서 캡처 스크립트가 **컴파일을 두 번** 돌린다.\
 ★ 블록은 캡처 스크립트가 파일로 받아 조립기가 끼워 넣은 것이다 — 사람이 옮겨 적은 줄은 하나도 없다.\
