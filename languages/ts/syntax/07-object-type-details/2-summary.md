@@ -523,7 +523,7 @@ undefined 쪽  : undefined {"host":"b"} true
 - ★★ **배열의 `readonly` 는 다르다** — `readonly T[]` 를 `T[]` 자리에 못 넣고(`TS4104`), `push` 자체가 없다(`TS2339`).
 - ★★ **인덱스 시그니처는 선언된 프로퍼티에 조건을 건다**(`TS2411`). 숫자 인덱스는 문자열 인덱스에 맞아야 한다(`TS2413`).
 - ★★ **없는 키를 읽는 것은 기본값에서 안 걸린다.** `noUncheckedIndexedAccess` 를 켜야 `| undefined` 가 붙는다.
-- ★★★ **`exactOptionalPropertyTypes` 는 `strict` 에 없다**(기본 `false`). 켜야 「키 없음」과 「`undefined`」가 달라진다.
+- ★★★ **`exactOptionalPropertyTypes` 는 `strict` 에 없다**(기본 `false`). 켜야 「키 없음」과 「`undefined`」가 갈린다.
 - ★ **선언 방출은 수정자를 그대로 싣는다.** 단 **읽어서 새 객체를 만들면 `?` 가 `| undefined` 로 바뀐다.**
 - ★★ **셋 다 방출에 안 남는다.** `readonly` 는 런타임 변경을 못 막는다.
 
@@ -558,11 +558,11 @@ undefined 쪽  : undefined {"host":"b"} true
 | **언어 보장** | `readonly` 프로퍼티는 **대입문만** 막는다 | 핸드북이 「할당 가능성에 영향이 없다」를 명시한다. 이 버전에서 양방향 통과를 확인 |
 | **언어 보장** | 인덱스 시그니처는 선언된 프로퍼티에 **조건을 건다** | `TS2411`·`TS2413` 의 문구가 그 규칙이다 |
 | **언어 보장** | 세 수정자는 **방출에 안 남는다** | `ex.07f.js` 전문과 `node` 출력 |
-| **설정에 달림** | 「키 없음」과 「`undefined`」의 구별 | `exactOptionalPropertyTypes`(기본 `false`). **두 버전을 다 실었다** |
-| **설정에 달림** | 없는 키를 읽을 때 `\| undefined` 가 붙는가 | `noUncheckedIndexedAccess`(기본 `false`). **두 버전을 다 실었다** |
+| **설정에 달림** | 「키 없음」과 「`undefined`」의 구별 | `exactOptionalPropertyTypes`(기본 `false`). **두 판을 다 실었다** |
+| **설정에 달림** | 없는 키를 읽을 때 `\| undefined` 가 붙는가 | `noUncheckedIndexedAccess`(기본 `false`). **두 판을 다 실었다** |
 | **설정에 달림** | `?` 가 애초에 `\| undefined` 를 만드는가 | `strictNullChecks`(`strict` 에 딸려 7.0 기본 `true`) |
-| **이 버전(7.0.2)의 관찰** | 진단 문구와 코드 배정 | 문구는 판마다 바뀐다. 코드(`TS18048`·`TS2540`·`TS4104`·`TS2411`·`TS2413`)가 더 오래 간다 |
-| **이 버전의 관찰** | `.d.ts` 가 `readonly tags?: readonly string[]` 를 **적은 그대로** 싣는 것 | 선언 방출기의 구현이다. 「보존된다」만 성질로 읽는다 |
+| **이 판(7.0.2)의 관찰** | 진단 문구와 코드 배정 | 문구는 판마다 바뀐다. 코드(`TS18048`·`TS2540`·`TS4104`·`TS2411`·`TS2413`)가 더 오래 간다 |
+| **이 판의 관찰** | `.d.ts` 가 `readonly tags?: readonly string[]` 를 **적은 그대로** 싣는 것 | 선언 방출기의 구현이다. 「보존된다」만 성질로 읽는다 |
 
 ★ 「**여러 번 돌려 같았다」는 보장이 아니다.** 이 주제는 특히 **설정이 답을 바꾼다** — 블록의 배너와 설정 전문이 그래서 같은 자리에 있다.
 

@@ -163,7 +163,7 @@ ex.12a.ts(33,15): error TS2322: Type 'string | number' is not assignable to type
   probe가 `null` 이니 통과한다 — **함정이 그대로 드러난 자리**다.
 - 26행 — `v !== null` 쪽은 **`string`** 이다. 이쪽이 의도한 검사다.
 - ★★ 33행 — `const t = typeof v; if (t === "string")` 은 **안 좁힌다**(`string | number`).\
-  **`typeof` 의 결과를 변수에 담으면 그 연결이 끊긴다.** 3절에서 이것과 달라지는 경우를 본다.
+  **`typeof` 의 결과를 변수에 담으면 그 연결이 끊긴다.** 3절에서 이것과 갈리는 경우를 본다.
 
 > **좁히기(narrowing)** — 제어 흐름을 따라가며 그 자리에서 가능한 타입을 줄이는 것.\
 > 예: `if (typeof v === "string")` 안에서 `string | number` 가 `string` 이 된다.
@@ -361,7 +361,7 @@ ex.12c.ts(50,15): error TS2322: Type '{ kind: "circle"; r: number; }' is not ass
 - ★★★ 36행이 침묵한다 — 세 `case` 를 다 적었으니 `default` 에서 `s` 는 **`never`** 다. **전수 검사 성공.**\
   09 에서는 한 갈래를 빼서 **`'Tri'` 라는 이름이 진단에 찍혔다.** 여기서는 반대로 **침묵이 성공의 증거**다.
 - 44행 — 이른 `return` 뒤에도 좁혀진다. 남은 것은 **`{ kind: "square" … } | { kind: "tri" … }`** 유니온이다.
-- ★★★ 50행이 1절의 33행과 달라지는 자리다. `const k = s.kind; if (k === "circle")` 은 **`s` 까지 좁힌다.**\
+- ★★★ 50행이 1절의 33행과 갈리는 자리다. `const k = s.kind; if (k === "circle")` 은 **`s` 까지 좁힌다.**\
   `const t = typeof v; if (t === "string")` 은 **안 좁혔다.** **판별 프로퍼티를 담은 `const` 는 인정되고, `typeof` 의 결과를 담은 `const` 는 인정되지 않는다.**
 
 ```text
@@ -495,7 +495,7 @@ ex.12d.ts(60,15): error TS2322: Type 'string' is not assignable to type 'null'.
 
 ### (5) ★★★ 같은 파일을 `--strict false` 로 다시 던진다
 
-**언제 쓰나** — 「우리 팀은 왜 이게 에러가 안 나지」에서 막힐 때. **이 주제는 여기가 달라진다.**
+**언제 쓰나** — 「우리 팀은 왜 이게 에러가 안 나지」에서 막힐 때. **이 주제는 여기가 갈린다.**
 
 ```text
 ===== 같은 파일을 기본값과 --strict false 로 각각 던져 글자 단위로 대조한다 =====

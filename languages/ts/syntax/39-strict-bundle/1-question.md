@@ -92,7 +92,7 @@ var package = 1;
 
 ### 3. `"strict": false` 와 「`true` + 하위 하나만 `false`」 (예측)
 
-- 2번의 probe 아홉을 `"strict": false` 로, 그리고 `"strict": true` + **그 probe의 하위 플래그 하나만 `false`** 로 7.0.2 에 던지면 칸마다 무엇이 나는가? 4.9.5 에서 달라지는 항목은?
+- 2번의 probe 아홉을 `"strict": false` 로, 그리고 `"strict": true` + **그 probe의 하위 플래그 하나만 `false`** 로 7.0.2 에 던지면 칸마다 무엇이 나는가? 4.9.5 에서 달라지는 칸은?
 
 ### 4. 설정 없이 두 판 (예측)
 

@@ -4,7 +4,7 @@
 
 <!-- 1-question.md 의 번호·문구와 1:1 대응. 질문 하나 = A 하나. -->
 
-### 1. ★★★ 끔과 달라진 항목 — **isolatedModules 1 / 8 · verbatimModuleSyntax 4 / 8 · erasableSyntaxOnly 0 / 8**
+### 1. ★★★ 끔과 갈린 칸 — **isolatedModules 1 / 8 · verbatimModuleSyntax 4 / 8 · erasableSyntaxOnly 0 / 8**
 
 **출력**
 

@@ -214,7 +214,7 @@ echo "숫자 enum 행과 갈린 칸 $diff / $total"
 - ★★★ **`keys` 열** — `[num]` 은 **`["0","1","Up","Down"]`**(넷), `[str]`·`[asconst]` 는 **`["Up","Down"]`**(둘).
   `[const]`·`[union]` 은 컴파일러가 먼저 막고(`TS2475`·`TS2693`) 방출물은 **`ReferenceError`**. ★★ **`[declare]` 는 진단 없이 `ReferenceError`** — 가장 나쁜 칸이다.
 - ★★ **`rev` 열** — `Dir[0]`. **`[num]` 만 `"Up"`**(역매핑). `[str]`·`[asconst]` 는 `TS7053` 에 `undefined`.
-- ★★ 마지막 줄 **숫자 enum 행과 달라진 항목 19 / 30** — 다른 다섯 행 × 여섯 열 중 열아홉 칸이 숫자 enum 과 다른 답을 냈다.
+- ★★ 마지막 줄 **숫자 enum 행과 갈린 칸 19 / 30** — 다른 다섯 행 × 여섯 열 중 열아홉 칸이 숫자 enum 과 다른 답을 냈다.
 
 ```text
   여섯 × 여섯 — 이 판의 격자를 그림으로
@@ -462,7 +462,7 @@ error TS5023: Unknown compiler option '--erasableSyntaxOnly'.
 - ★★★ **7.0.2 와 5.9.3** — 15행 `let d: Dir = 99` 와 16행 `let f: Flag = 3` 이 **`TS2322`**. 진단 두 줄이 **한 글자도 같다.**
 - ★★★ **4.9.5 — 진단 0줄, `exit 0`.** 같은 파일이 **통과**한다. 「아무 숫자나 들어간다」는 **4.9 까지의 사실**이다.
 - ★★ 16행 `Flag = 3` 은 막히는데 **17행 `Flag.A | Flag.B`(값 3)는 통과**한다 — 비트 조합은 **식**으로 만들면 된다. 리터럴 `3` 만 막힌다.
-- ★★ **18행 `let a: Ambient = 99` 는 세 버전 다 통과**다 — `declare enum` 은 이 변화에서 **빠져 있다**(7절).
+- ★★ **18행 `let a: Ambient = 99` 는 세 판 다 통과**다 — `declare enum` 은 이 변화에서 **빠져 있다**(7절).
 - ★★ **`--erasableSyntaxOnly`** — 7.0.2·5.9.3 은 `enum Dir`·`enum Flag` 에 **`TS1294`** 를 낸다. **`declare enum` 은 안 막는다**(지울 수 있는 선언이라). **4.9.5 는 `TS5023` — 그런 옵션이 없다.**
 - ★ 종료 코드 — 진단이 있을 때 7.0.2 는 **`exit 1`**, 5.9.3 은 **`exit 2`** 다. **판의 성질이지 이 주제의 결론이 아니다.**
 
@@ -603,10 +603,10 @@ echo "플래그 없는 행과 갈린 칸 $diff / $total"
   진단을 무시하고 방출하면 `useamb31` 은 **`ReferenceError Amb is not defined`**.
 - ★★ **`--verbatimModuleSyntax`** — `--isolatedModules` 와 **네 칸이 한 글자도 같다**(진단 칸에는 **코드만** 찍었다 — 문구는 안 견줬다).
 - ★★★ **`--preserveConstEnums`** — 객체는 **남기고**(1개) 쓰는 자리는 **여전히 인라인**(`2 /* Level.High */`). 진단 없음. **세 모듈 다 성공.**
-  `--isolatedModules` 와 달라지는 항목은 **진단 · `use31.mjs` 줄 · `node`** 셋이다.
+  `--isolatedModules` 와 달라지는 칸은 **진단 · `use31.mjs` 줄 · `node`** 셋이다.
 - ★★ **`--erasableSyntaxOnly`** — `lib31.mts(1,19) TS1294` 하나. **방출은 `(없음)` 판과 같다** — 이 플래그는 **검사만** 한다.
   ★ `amb31.d.ts` 의 `declare const enum` 은 **안 걸렸다.**
-- ★★ 마지막 줄 **플래그 없는 행과 달라진 항목 11 / 16**.
+- ★★ 마지막 줄 **플래그 없는 행과 갈린 칸 11 / 16**.
 
 ```text
 ===== tsc --pretty false -t es2022 --strict --outDir e31f lib31.mts use31.mts useamb31.mts amb31.d.ts (tsc exit=0) =====
@@ -724,8 +724,8 @@ ex.31c.ts    exit 0 = exit 0 · 출력 한 글자도 같다
 | **언어 보장(핸드북)** | `.d.ts` 의 `const enum` 은 `isolatedModules` 와 **근본적으로 양립하지 않는다** | 핸드북 · 4절 `TS2748` |
 | **언어 보장(핸드북)** | ambient(`declare`) enum 의 초기자 없는 멤버는 **항상 계산된(computed) 멤버**로 본다 | 핸드북 · 1절 `[declare]` 의 `n99` 가 이것으로 읽힌다 |
 | **언어 보장(5.0 · 5.8)** | 멤버 영역 밖 리터럴 대입이 에러(5.0) · `--erasableSyntaxOnly` 가 `enum` 을 막는다(5.8) | 릴리스 노트 · 3절 |
-| **★ 이 버전(7.0.2)의 관찰** | `--isolatedModules` 가 `const enum` 객체를 **남기고 참조로 바꾼다** | 4절 — **던져서** 얻었다 |
-| **★ 이 버전의 관찰** | `--erasableSyntaxOnly` 가 **`declare const enum` 은 안 막는다** | 4절 |
+| **★ 이 판(7.0.2)의 관찰** | `--isolatedModules` 가 `const enum` 객체를 **남기고 참조로 바꾼다** | 4절 — **던져서** 얻었다 |
+| **★ 이 판의 관찰** | `--erasableSyntaxOnly` 가 **`declare const enum` 은 안 막는다** | 4절 |
 | **★ 판 격자** | 4.9.5 는 리터럴 `99` 통과 · 5.9.3·7.0.2 는 `TS2322` | 3절 |
 | **★ 엔진(node v18)의 관찰** | `Object.keys` 가 정수 키를 먼저 — 이것은 **JS 명세의 키 순서**다 | 2절 · JS 갈래 [`../../../js/syntax/18-for-in-and-enumeration/`](../../../js/syntax/18-for-in-and-enumeration/) |
 | **★ 해당 없음 — 5번 확인 방법(`.d.ts`)** | 선언 방출은 안 물었다 | — |

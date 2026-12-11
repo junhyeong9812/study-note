@@ -99,7 +99,7 @@ app/src/main.ts(1,21): error TS6059: File 'core/src/index.ts' is not under 'root
 - ★★★ **셋이 다 있어야 한다** — 참조되는 쪽 `composite` · 참조하는 쪽 `references` · 짓는 명령 `tsc -b`. `-p` 는 `core` 를 **안 짓는다.**
 - ★★ `composite` 없는 `-b` 칸에 **`core/dist/index.js` 가 생겼다** — `core` 는 짓되(`.d.ts` 없이) `app` 에서 `TS6306` 으로 멈췄다.
 - ★★ `references` 가 없으면 `core` 를 **모른다** — `app` 이 `core/src/index.ts` 를 자기 프로그램에 끌어와 `rootDir: src` 밖이라고 막는다.
-- ★ 마지막 줄 **두 버전이 달라진 항목 `2 / 8`**.
+- ★ 마지막 줄 **두 판이 갈린 칸 `2 / 8`**.
 
 ### 2. ★★★ ① **`core/src/index.ts`** · ② **`core/dist/index.d.ts`**(「File is output of project reference source 'core/src/index.ts'」) · ③ **`TS2345`** — `app` 이 고친 `.d.ts` 에 속는다
 
@@ -275,7 +275,7 @@ echo "두 판의 판정 줄이 한 글자도 같은 단계 $same / 6"
 
 - ★★★ `tsc -b` 는 **일지(`.tsbuildinfo`)와 mtime** 으로 판정한다 — 「is older than」 문구가 그것이다. 출력 폴더가 있는지는 안 본다(5단계).
 - ★★★ 몸통만 바꾸면 `core` 의 `.d.ts` 가 **같다** → `app` 은 타임스탬프만 고친다. 서명이 바뀌면 `.d.ts` 가 달라져 `app` 도 짓는다.
-- ★★ 마지막 줄 **두 버전의 판정 줄이 한 글자도 같은 단계 `6 / 6`**.
+- ★★ 마지막 줄 **두 판의 판정 줄이 한 글자도 같은 단계 `6 / 6`**.
 
 ### 4. ★★★ 막힘 — `iso44a`(7.0.2 **`TS9013`** · 5.9.3 **`TS9007`**) · `iso44d` **`TS9017`** · `iso44h`(7.0.2 **`TS9013`** · 5.9.3 **`TS9008`**) · 통과 — `iso44k`(`return 1`) · `iso44e`(`as const`) · `iso44j` · 4.9.5 는 **전부 `TS5023`** — 두 버전이 다른 행은 **`iso44a`·`iso44h`**
 
@@ -450,18 +450,18 @@ export declare function f(n: number): number;
 | 무엇 | 어떻게 | 결과 |
 |---|---|---|
 | 판 | `tsc --version` · `"$TSC_OLD"`·`"$TSC_49"` · `node` | `7.0.2` · `5.9.3` · `4.9.5` · `v18.19.1` |
-| ★★★ 참조 격자 | `bash ts42b-refs44.sh` — 16칸, 칸마다 새 복사 | 빌드된 칸 **`2 / 16`** · 두 판 달라진 항목 **`2 / 8`** |
+| ★★★ 참조 격자 | `bash ts42b-refs44.sh` — 16칸, 칸마다 새 복사 | 빌드된 칸 **`2 / 16`** · 두 판 갈린 칸 **`2 / 8`** |
 | ★★ `-b` 자리 · 순서 | `--pretty false -b` · `-b app --dry` | `TS5023` · `core` → `app` |
 | ★★★ 무엇을 보나 | `bash ts42b-dts44.sh` — 두 판 × ①②③ | `.ts` 로 풀리고 `.d.ts` 가 든다 · `.d.ts` 에 속는다 |
 | ★★ `rootDir` 없음 | `bash ts42b-norootdir44.sh` | 7.0.2 `TS5011` · 5.9.3 `exit 0` + 한 벌 더 |
 | ★★★ 빌드 로그 | `bash ts42b-verbose44.sh` — 두 판 × 여섯 단계, mtime 고정 | 판정 줄 같은 단계 **`6 / 6`** · 5단계 `exit 0` + `.d.ts` 없음 |
-| ★★ `isolatedDeclarations` | `bash ts42b-iso44.sh` — 열두 행 × 세 판 | 7.0.2 받은 행 **`5 / 12`** · 두 판 달라진 행 **`2 / 12`** |
+| ★★ `isolatedDeclarations` | `bash ts42b-iso44.sh` — 열두 행 × 세 판 | 7.0.2 받은 행 **`5 / 12`** · 두 판 갈린 행 **`2 / 12`** |
 | ★ 가짜 격자 자기검사 | 가짜 옵션 · `p44` 없는 판 | **`exit 4` · `exit 3`** 로 멈췄다(처음 판은 `cp` 실패를 못 잡아 고쳤다) |
 
 **구현 의존 항목 — 버전이 오르면 다시 돌릴 것**
 
 - ★★ **`isolatedDeclarations` 진단 코드**(4번) · **`rootDir` 없는 칸**(5번) · **`-b` 의 종료 코드**(1번) — 이미 판마다 달랐다.
-- ★ **빌드 로그 문구**(3번) — 두 버전이 같았다. 판정이 mtime 에 기대므로 **mtime 을 고정한 판**이다.
+- ★ **빌드 로그 문구**(3번) — 두 판이 같았다. 판정이 mtime 에 기대므로 **mtime 을 고정한 판**이다.
 
 **안 돌려 본 것**
 

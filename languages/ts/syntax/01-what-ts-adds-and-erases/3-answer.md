@@ -190,7 +190,7 @@ ex.01b.ts(14,35): error TS1294: This syntax is not allowed when 'erasableSyntaxO
 
 - `enum Color` → 방출에 `var Color;` + IIFE 4줄. **런타임 객체가 생긴다.**
 - `const enum Dir` → 방출에 **선언이 없다.** 대신 `Dir.Up` 을 쓴 자리에 `0 /* Dir.Up */` 이 박혔다.
-- ★ 그래서 「소거된다 / 안 된다」 **둘로 안 달라진다** — 세 부류다.
+- ★ 그래서 「소거된다 / 안 된다」 **둘로 안 갈린다** — 세 부류다.
 
 ```text
   ① 통째로 사라진다        : type · interface · 표기 · as · satisfies · import type

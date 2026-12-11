@@ -261,7 +261,7 @@ scrg38.ts(1,9): error TS2669: Augmentations for the global scope can only be dir
 ### 7. ★★★ 1번의 **「키 없음」 행** — 7.0.2 에서 `[]` 가 되어 `@types` 가 **하나도 안 들어온다** · 고치는 한 줄은 **`"types": ["node", "jest"]` 처럼 이름을 적는 것**
 
 - ★★★ 5.9.3 은 「키 없음 = 보이는 `@types` 전부」였고 7.0.2 는 「키 없음 = `[]`」다 — 1번 격자의 **달라진 두 행**이 그것이다.
-- ★★ 명시한 `["x38"]` 행은 **세 버전이 같다.** 목록을 적으면 판을 안 탄다.
+- ★★ 명시한 `["x38"]` 행은 **세 판이 같다.** 목록을 적으면 판을 안 탄다.
 - ★ 14편 6절의 `TS2591` 문구가 「… add 'node' to the types field in your tsconfig」라고 **고칠 자리를 적어 준다**(11번).
 
 ### 8. ★★ **칸마다 같다** — `typeRoots` 는 **찾는 디렉토리**, `types` 는 **넣을 목록**이다
@@ -303,10 +303,10 @@ const probeA = X38_GLOBAL;
 | 무엇 | 어떻게 | 결과 |
 |---|---|---|
 | 판 | `tsc --version` · `node --version` · `"$NODE20" --version` · `python3 --version` | `Version 7.0.2` · `v18.19.1` · `v20.19.6` · `Python 3.12.3` |
-| ★★★ 전역 가시성 격자 | `bash ts38b-vis38.sh` — 여섯 칸 × 세 판, 칸마다 디렉토리 | 달라진 행 **`2 / 6`** · 코드 가짓수 2 |
+| ★★★ 전역 가시성 격자 | `bash ts38b-vis38.sh` — 여섯 칸 × 세 판, 칸마다 디렉토리 | 갈린 행 **`2 / 6`** · 코드 가짓수 2 |
 | ★★ `types` 를 건너뛰는 길 | `-p` 설정 셋 × 두 판 | 전부 `b38.ts` 가 봄 · 5.9.3 의 `"*"` 만 `TS2688` |
 | ★★ 부작용 import 의 방출·실행 | 방출 둘 · `node run38.cjs` | `require("x38")` · `MODULE_NOT_FOUND` · `reference` 쪽은 주석만 |
-| ★★ `lib` 격자 | `bash ts38b-lib38.sh` — 다섯 × 두 판 | 달라진 행 **`1 / 5`** |
+| ★★ `lib` 격자 | `bash ts38b-lib38.sh` — 다섯 × 두 판 | 갈린 행 **`1 / 5`** |
 | ★★★ `lib` 와 호스트 | `--noEmit` × 두 판 · 방출 · node v18 · v20 | 0줄 · `TypeError` · `[ 1, 2, 3 ]` |
 | ★★ `declare global` | 세 조합 | `TS2322` 둘 · `TS2304` 둘 · `TS2669` |
 

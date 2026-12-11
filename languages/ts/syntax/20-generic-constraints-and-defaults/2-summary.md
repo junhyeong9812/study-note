@@ -155,7 +155,7 @@ ex.20a.ts(24,7): error TS2322: Type 'number' is not assignable to type 'null'.
 - ★★ 즉 **두 자리에서 각각 막는다** — 몸통은 정의 자리에서, 인자는 사용 자리에서.
 - ★ 12행 — `{ length: 3, extra: true }` 도 통과한다. **제약은 하한**이므로 더 가져도 된다.
 - ★★★ 22행이 **구조적 타이핑의 얼굴**이다. `class Rope` 는 `HasLen` 을 **`implements` 하지 않았는데** 통과한다 —\
-  **모양만 맞으면 된다**([**05번 주제**](../05-structural-typing/)). 6절에서 Rust 와 달라지는 지점이 정확히 여기다.
+  **모양만 맞으면 된다**([**05번 주제**](../05-structural-typing/)). 6절에서 Rust 와 갈리는 지점이 정확히 여기다.
 
 > **제약(constraint)** — `T extends U` 는 「`T` 는 **`U` 이상**」이라는 **하한** 선언이다.\
 > 상한이 아니다 — 그래서 `T` 를 만들어 낼 수는 없다(3절).

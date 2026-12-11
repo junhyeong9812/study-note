@@ -88,7 +88,7 @@ v18.19.1
 |---|---|---|
 | ★★ **분기마다 박은 `null` probe** | 단언이 실제로 좁혔는지 | [**12번 주제**](../12-narrowing/)에서 이어받음 |
 | ★★★ **방출 `.js` + `node` 실행** | **컴파일러가 안 잡은 것을 런타임이 잡는 것** | ★ 이 주제의 핵심 |
-| ★ **같은 파일을 `--strict false` 로 다시** | probe가 달라지는 항목을 가르려고 | [**12번 주제**](../12-narrowing/)에서 이어받음 |
+| ★ **같은 파일을 `--strict false` 로 다시** | probe가 달라지는 칸을 가르려고 | [**12번 주제**](../12-narrowing/)에서 이어받음 |
 
 ★★★ **`never`·`any` 는 probe를 통과한다** — `const x: null = v;` 가 조용하면 `v` 가 `null` 이거나 `never` 이거나 `any` 다.
 이 문서는 그런 자리를 만들지 않았고(모든 probe가 진단을 냈다), 필요하면 **역방향 대입**으로 다시 묻는다.
@@ -175,7 +175,7 @@ ex.14a.ts(45,5): error TS2322: Type 'string' is not assignable to type 'void'.
   「참인 값이다」만 주장하므로 [**12번 주제**](../12-narrowing/)의 **진릿값 좁히기와 같은 결과**다.
 - ★ 28행이 그 경계다. `number | "" | null` 에 `asserts v` 를 걸면 **`number`** 다 —\
   `0` 은 거짓값이지만 **타입으로는 `number` 에서 떼어낼 수 없다.** 빈 문자열만 사라진다.
-- ★★★ 34·36행이 술어와 달라지는 자리다. `if` **안에서** 단언을 부르면 34행은 `string` 인데,\
+- ★★★ 34·36행이 술어와 갈리는 자리다. `if` **안에서** 단언을 부르면 34행은 `string` 인데,\
   **분기를 나오면 36행은 다시 `unknown`** 이다. **단언도 제어 흐름을 벗어나지는 못한다.**
 - ★★ 41·45행 — `return 1;` 이 「Type 'number' is not assignable to type 'void'.」, `return "ok";` 가 「Type 'string' is not assignable to type 'void'.」\
   **`asserts` 함수의 반환 타입은 `void` 다.** 값을 돌려주는 순간 막힌다.

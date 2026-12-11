@@ -177,7 +177,7 @@ try { throw 1; } catch (e: Error) { }
 export {};
 ```
 
-- `--strict --useUnknownInCatchVariables` 를 켬/끔으로 세 판(7.0.2 · 5.9.3 · 4.9.5)에 던지면 어느 행에서 무엇이 나는가? 판에 따라 달라지는 항목이 있는가?
+- `--strict --useUnknownInCatchVariables` 를 켬/끔으로 세 판(7.0.2 · 5.9.3 · 4.9.5)에 던지면 어느 행에서 무엇이 나는가? 판에 따라 달라지는 칸이 있는가?
 
 ### 6. `let v;` 두 probe (왜)
 

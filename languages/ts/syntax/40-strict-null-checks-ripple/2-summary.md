@@ -233,9 +233,9 @@ nn40f.ts  2:TS18048      OK       [f] TypeError Cannot read properties of undefi
 그림 해설 — 한 단계에 한 문장.
 
 - ★★ **켬** — 여섯 다 막혔다. 코드는 셋으로 나뉜다 — 이름이 있는 값은 **`TS18048`**(「'hit' is possibly 'undefined'.」) · `null` 쪽은 **`TS18047`**(「'el' is possibly 'null'.」) · 호출 결과처럼 이름이 없는 식은 **`TS2532`**(「Object is possibly 'undefined'.」).
-- ★★★ **끔** — 여섯 다 **`OK`**. 스크립트 마지막 줄 — **「끄면 진단이 사라진 probe 6 / 6」.**
-- ★★★ **끈 채 방출 → node** — 여섯 다 **`TypeError`** — 「Cannot read properties of undefined (reading '…')」, `nn40d` 만 **`of null`**. **「그중 … TypeError 로 끝난 probe 6 / 6」.** 레퍼런스의 「unexpected errors at runtime」이 **여섯 중 여섯**이었다.
-- ★★★ **「켜고 방출한 `.js` 와 끄고 방출한 `.js` 가 한 글자도 같은 probe 6 / 6」** — 스위치는 **방출물을 한 글자도 안 바꿨다.** 켰을 때 나던 진단은 **이 `TypeError` 를 미리 가리킨 것**이었다.
+- ★★★ **끔** — 여섯 다 **`OK`**. 스크립트 마지막 줄 — **「끄면 진단이 사라진 탐침 6 / 6」.**
+- ★★★ **끈 채 방출 → node** — 여섯 다 **`TypeError`** — 「Cannot read properties of undefined (reading '…')」, `nn40d` 만 **`of null`**. **「그중 … TypeError 로 끝난 탐침 6 / 6」.** 레퍼런스의 「unexpected errors at runtime」이 **여섯 중 여섯**이었다.
+- ★★★ **「켜고 방출한 `.js` 와 끄고 방출한 `.js` 가 한 글자도 같은 탐침 6 / 6」** — 스위치는 **방출물을 한 글자도 안 바꿨다.** 켰을 때 나던 진단은 **이 `TypeError` 를 미리 가리킨 것**이었다.
 - ★ `nn40a` — `?.` 는 **그 자리**에서만 멈춘다. `profile.nick?.text.length` 는 `undefined` 를 **돌려주고**, 다음 줄의 `len.toFixed` 가 터졌다. `?.` 를 썼다고 **결과가 안전해지지 않는다.**
 
 끈 채 방출한 파일 하나를 연다.
@@ -315,7 +315,7 @@ absorb40.ts(8,7): error TS2322: Type 'number' is not assignable to type 'symbol'
 - ★★★ **켬** — 1·2·3행의 대입이 **`TS2322` 넷**(「Type 'null' is not assignable to type 'number'.」 · `'undefined'` → `'string'` · 배열 원소 둘).
 - ★★★ **끔** — 1·2·3행이 **통과**했다. `null`·`undefined` 가 `number`·`string` 에 **들어간다.** 레퍼런스의 「effectively ignored by the language」다.
 - ★★★ **`symbol` probe**(6·7·8행) — 켬 **`number | null`** · **`string | undefined`** · **`number | undefined`** → 끔 **`number`** · **`string`** · **`number`**. 유니온의 `null`·`undefined` 가 **흡수되어 사라졌다.** 12편 5절의 「`object | null` 이 그냥 `object`」와 같은 칸이다.
-- ★★★ **10행 `const p4: null = u`**(`u: undefined`) — 켬 `TS2322`, 끔 **진단 없음.** 끈 판에서 `null` 타입이 `undefined` 를 **받아 버린다** — 그래서 이 문서는 `null` probe 대신 **`symbol` probe**을 쓴다(맨 위 부분의 제5의 상태).
+- ★★★ **10행 `const p4: null = u`**(`u: undefined`) — 켬 `TS2322`, 끔 **진단 없음.** 끈 판에서 `null` 타입이 `undefined` 를 **받아 버린다** — 그래서 이 문서는 `null` probe 대신 **`symbol` probe**를 쓴다(맨 위 부분의 제5의 상태).
 
 ```text
   한 타입의 원소 — 스위치 두 판

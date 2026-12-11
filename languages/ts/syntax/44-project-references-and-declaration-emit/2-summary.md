@@ -204,7 +204,7 @@ composite  references   명령 판    진단         exit  생긴 파일
 - ★★★ **같은 설정인데 `tsc -p app` 이면 `TS6305`** — `core` 를 **안 짓는다.** 참조된 `core/dist/index.d.ts` 가 없으니 「아직 안 지어졌다」고 한다.
 - ★★★ **`composite` 없이 참조하면 `TS6306`** — `-b` 도 `-p` 도. ★ 그런데 **`-b` 칸에는 `core/dist/index.js` 가 생겼다** — 공장장은 `core` 를 **짓기는 짓고**(`.d.ts` 없이) `app` 에서 멈췄다.
 - ★★★ **`references` 가 없으면 `TS6059`** — `composite` 와 무관하다. `app` 이 `core/src/index.ts` 를 **자기 프로그램으로 끌어와** `rootDir: src` 밖이라고 막는다. `-b` 도 `core` 를 **짓지 않는다**(참조가 없으니 모른다).
-- ★★ **두 버전이 달라진 항목 `2 / 8`** — 둘 다 `TS6059` 의 `tsc -b` 칸이고 **종료 코드만** 다르다(7.0.2 `2` · 5.9.3 `1`). 진단 코드와 생긴 파일은 16칸 모두 같다.
+- ★★ **두 판이 갈린 칸 `2 / 8`** — 둘 다 `TS6059` 의 `tsc -b` 칸이고 **종료 코드만** 다르다(7.0.2 `2` · 5.9.3 `1`). 진단 코드와 생긴 파일은 16칸 모두 같다.
 
 진단 전문 — 격자가 코드만 찍은 셋.
 
@@ -253,7 +253,7 @@ app/src/main.ts(1,21): error TS6059: File 'core/src/index.ts' is not under 'root
   composite ✗ references ✗   TS6059                          TS6059
 ```
 
-★ `app` 에 `rootDir` 를 **안 적고** 참조도 없으면 — 판이 달라진다.
+★ `app` 에 `rootDir` 를 **안 적고** 참조도 없으면 — 판에 따라 달라진다.
 
 ```bash
 # ts42b-norootdir44.sh
@@ -478,7 +478,7 @@ echo "두 판의 판정 줄이 한 글자도 같은 단계 $same / 6"
 - ★★★ **4 `core` 서명까지**(매개변수 `c = 0` 추가) — `app` 도 「is older than input 'core'」 → **다시 짓는다.**
 - ★★★ **5 `core/dist` 만 지움**(`.tsbuildinfo` 는 남김) — **둘 다 「up to date」, `exit 0`** — 그리고 **`core/dist/index.d.ts` 가 없다.** 공장장은 **일지만 보고** 창고가 빈 것을 모른다.
 - ★★ **6 `--clean` 뒤** — 일지까지 지워져 1단계처럼 **처음부터** 짓는다.
-- ★★ 마지막 줄 — **두 버전의 판정 줄이 한 글자도 같은 단계 `6 / 6`**.
+- ★★ 마지막 줄 — **두 판의 판정 줄이 한 글자도 같은 단계 `6 / 6`**.
 
 ```text
   core 를 바꿨을 때 — app 은 무엇을 하나
@@ -637,7 +637,7 @@ iso44b.ts  설정:TS5069 설정:TS5069 설정:TS5023 (--declaration 없이)
 - ★★★ **막힌 꼴** — 반환 타입을 안 적은 함수(`n * 2`) · `[1, 2]`(`TS9017` — 「Only const arrays can be inferred」) · 호출 결과 `two()`(`TS9010`) · 화살표 함수(`TS9007`) · 메서드 · `export default make()`(`TS9037`).
 - ★★★ **통과한 꼴** — 반환 타입을 **적은** 함수 · **`return 1`**(리터럴이라 보고 안다) · `const c = 10` · **`[1, 2] as const`** · **`export` 만 적고 안쪽 헬퍼는 안 적은 것**(`iso44j`).
 - ★★★ **`iso44j` 가 급소다** — 안쪽 `inner` 는 타입이 안 적혔어도 **export 되지 않으니** `.d.ts` 에 안 나온다. `isolatedDeclarations` 가 요구하는 것은 **공개 표면**뿐이다.
-- ★★★ **판이 달라진 행 `2 / 12`** — `iso44a`·`iso44h`. 7.0.2 는 **`TS9013`**(식 자리), 5.9.3 은 **`TS9007`/`TS9008`**(함수·메서드 이름 자리). 막는 **꼴은 같고 진단 코드와 자리가 다르다.**
+- ★★★ **판이 갈린 행 `2 / 12`** — `iso44a`·`iso44h`. 7.0.2 는 **`TS9013`**(식 자리), 5.9.3 은 **`TS9007`/`TS9008`**(함수·메서드 이름 자리). 막는 **꼴은 같고 진단 코드와 자리가 다르다.**
 - ★★ **`--declaration` 없이 주면 `TS5069`**(두 판) — 「cannot be specified without specifying option 'declaration' or option 'composite'」.
 - ★★ **4.9.5 는 열두 행 전부 `TS5023`** — 옵션을 모른다(README 의 「5.5」와 어긋나지 않는다).
 

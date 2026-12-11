@@ -87,7 +87,7 @@ ex.14a.ts(45,5): error TS2322: Type 'string' is not assignable to type 'void'.
 | 41 | `return 1;` | **TS2322** — 「Type 'number' is not assignable to type 'void'.」 |
 | 45 | `return "ok";` | **TS2322** — 「Type 'string' is not assignable to type 'void'.」 |
 
-- ★★★ 15행이 술어와 달라지는 첫 자리다. `assertString(v)` 뒤에 **`touch()` 를 불러도** `v` 가 `string` 그대로다.\
+- ★★★ 15행이 술어와 갈리는 첫 자리다. `assertString(v)` 뒤에 **`touch()` 를 불러도** `v` 가 `string` 그대로다.\
   [**15번 주제**](../15-control-flow-analysis-limits/)가 재는 「함수 호출 뒤에는 안 풀린다」가 단언에도 그대로 적용된다.
 - ★★ 36행이 그 범위의 **끝**을 보여 준다. 단언을 **분기 안에서** 부르면 분기 밖으로는 못 나간다 —\
   **단언도 제어 흐름을 벗어나지 못한다.**
@@ -616,11 +616,11 @@ tsc --pretty false --module commonjs node-assert.d.ts ex.14f.ts            -> ex
 | 틀리면 | `AssertionError` 가 즉시 난다 | ★★ **아무 일도 안 난다** — 나중에 터진다 |
 | 타입을 좁히나 | 서명에 `asserts value` 가 있어야 좁힌다 | 그 서명이 바로 이 표기다 |
 
-- ★★★ 6번의 실행 출력이 그 분업을 그대로 보여 준다 — `assert(0)` 이 **정말로 실행했다.**\
-  2번의 `assertNothing` 은 **실행하지 않았다.** 둘 다 타입 쪽 서명은 `asserts` 로 같다.
+- ★★★ 6번의 실행 출력이 그 분업을 그대로 보여 준다 — `assert(0)` 이 **정말로 던졌다.**\
+  2번의 `assertNothing` 은 **안 던졌다.** 둘 다 타입 쪽 서명은 `asserts` 로 같다.
 - ★★ 그래서 좋은 단언 함수는 **`node:assert` 같은 것을 몸통에서 쓰는 것**이다 —\
   검사는 표준 라이브러리에 맡기고, `asserts` 표기로 그 사실을 타입 쪽에 실어 보낸다.
-- ★ 이 버전에서는 `@types/node` 가 없어 **선언 한 장을 직접 써야** 했다(`TS2591`). 7.0 의 `types` 기본값이 `[]` 인 것도 겹친다.
+- ★ 이 판에서는 `@types/node` 가 없어 **선언 한 장을 직접 써야** 했다(`TS2591`). 7.0 의 `types` 기본값이 `[]` 인 것도 겹친다.
 
 ### 11. ★★ **그대로 받는다** — 단언은 「좁힘을 만드는 법」일 뿐 「좁힘을 지키는 법」이 아니다
 

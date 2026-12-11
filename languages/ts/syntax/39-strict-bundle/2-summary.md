@@ -124,7 +124,7 @@ done
 그림 해설 — 한 단계에 한 문장.
 
 - ★★★ **5.9.3 만** `"strict": true` 를 **하위 아홉으로 펼쳐** 적었다 — `noImplicitAny` · `noImplicitThis` · `strictNullChecks` · `strictFunctionTypes` · `strictBindCallApply` · `strictPropertyInitialization` · `strictBuiltinIteratorReturn` · `alwaysStrict` · `useUnknownInCatchVariables`.
-- ★★★ **7.0.2 와 4.9.5 는 `strict` 한 키만** 돌려준다 — `--showConfig` 는 이 두 버전에서 **「무엇이 켜졌나」를 말해 주지 않는다.**
+- ★★★ **7.0.2 와 4.9.5 는 `strict` 한 키만** 돌려준다 — `--showConfig` 는 이 두 판에서 **「무엇이 켜졌나」를 말해 주지 않는다.**
 - ★ `"strict": false` 는 세 판 모두 `strict` 한 키 — 펼쳐 적는 5.9.3 도 **끈 것은 안 적는다.**
 
 같은 질문을 **도움말 창**으로 묻는다.
@@ -366,12 +366,12 @@ pr39i.ts  7.0.2    TS1212         TS1212         TS1212         TS5108
 그림 해설 — 한 단계에 한 문장.
 
 - ★★★ **「키없음」 열** — 7.0.2 는 **아홉 전부** 진단이 났고 5.9.3·4.9.5 는 **아홉 전부 OK**. 7.0.2 에서 키가 없으면 **`strict: true` 와 같다.**
-- ★★ **`true` 열** — 세 버전이 **거의 같다.** 다른 칸은 4.9.5 의 `pr39g`(OK) 하나 — 그 판에는 `strictBuiltinIteratorReturn` 이 **없다.**
+- ★★ **`true` 열** — 세 판이 **거의 같다.** 다른 칸은 4.9.5 의 `pr39g`(OK) 하나 — 그 판에는 `strictBuiltinIteratorReturn` 이 **없다.**
 - ★★ **`false` 열** — 여덟은 세 판 모두 OK. ★★★ **`pr39i`(예약어 `package`)만 7.0.2 에서 `TS1212`** — `strict: false` 로도 **엄격 모드 파싱이 안 꺼졌다**(4절).
 - ★★★ **`true+끔` 열**(묶음을 켜고 그 probe의 하위 하나만 `false`) — **그 probe만 조용해졌다**(OK). 하위 스위치가 묶음보다 **우선**한다.
   ★ 예외 둘 — 7.0.2 의 `pr39i` 는 **`TS5108`**(`alwaysStrict: false` 가 제거된 값), 4.9.5 의 `pr39g` 는 **`TS5023`**(그런 옵션이 없다).
 - ★★ 4.9.5 의 `pr39h`(`catch` 변수) `true` 열이 **`TS18046`** — 1절 도움말의 「default: false」와 달리 **`strict` 가 켠다.** 도움말 문구가 틀렸다.
-- ★★★ 마지막 줄 — **7.0.2 와 5.9.3 이 달라진 항목 `11 / 36`**(「키없음」 아홉 + `pr39i` 의 `false`·`true+끔` 둘) · **5.9.3 과 4.9.5 가 달라진 항목 `2 / 36`**(`pr39g` 의 `true`·`true+끔`).
+- ★★★ 마지막 줄 — **7.0.2 와 5.9.3 이 갈린 칸 `11 / 36`**(「키없음」 아홉 + `pr39i` 의 `false`·`true+끔` 둘) · **5.9.3 과 4.9.5 가 갈린 칸 `2 / 36`**(`pr39g` 의 `true`·`true+끔`).
 
 ```text
   탐침 하나 = 하위 플래그 하나 (7.0.2 · "strict": true 에서 난 코드)
@@ -650,7 +650,7 @@ strictNullChecks+useUnknownInCatchVariables 3      3      13:TS2322 14:TS2322 35
 
 - [**02번 주제** — 타입 검사와 코드 방출의 분리](../02-type-checking-vs-emit/) — ★★★ **README 의 선행.** 7.0 의 `strict` 기본 `true`·`TS5108`·`TS5102` 를 적은 맨 위 부분과 7절. **여기는 그 기본값이 무엇을 켜는지 — 하위 플래그 격자부터.**
 - [**35번 주제** — 모듈 해석](../35-module-resolution/) — 판마다 다른 기본값을 세 판 격자로 본 방식 · `TS5112`.
-- [**12번 주제** — 좁히기](../12-narrowing/) 5절 · [**04번 주제**](../04-any-unknown-never-void/) — `--strict false` 로 같은 파일이 달라지는 항목.
+- [**12번 주제** — 좁히기](../12-narrowing/) 5절 · [**04번 주제**](../04-any-unknown-never-void/) — `--strict false` 로 같은 파일이 달라지는 칸.
 - [**17번 주제** — 변성과 매개변수 양립성](../17-variance-and-parameter-compatibility/) — `strictFunctionTypes` 의 범위.
 - [**40번 주제** — `strictNullChecks` 의 파급](../40-strict-null-checks-ripple/) — 5절의 「축」이 무엇을 바꾸는지.
 - [**41번 주제** — 인덱스·선택 프로퍼티 엄격 플래그](../41-index-and-optional-property-strict-flags/) — **`strict` 에 안 드는** 두 엄격 플래그.
