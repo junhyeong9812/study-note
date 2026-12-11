@@ -249,7 +249,7 @@ rows where the two editions differ: 13 / 16
 | **같음** | `array_into_iter` · `closure_capture` · `missing_frag` | 3 |
 
 - ★★★ **「통과하는데 출력이 다른」 4행이 가장 위험하다** — 컴파일러가 아무 말도 안 하고 **뜻이 바뀐다.** `boxed_slice` 는 2021 에서 경고 1개(`boxed_slice_into_iter`)로 미리 알려 주지만, **`never_typename` · `macro_expr` · `iflet_drop` 은 2021 에서 경고 0개**였다.
-- ★ `missing_frag` — 조각 지정자 없는 `$x` 는 2024 에디션 가이드 항목이지만 **이 버전(1.92)에서는 2021 도 에러**였다. 에디션 가이드의 「2024 에서 바뀜」이 **지금 컴파일러에서도 두 버전이 달라진다**는 뜻은 아니다.
+- ★ `missing_frag` — 조각 지정자 없는 `$x` 는 2024 에디션 가이드 항목이지만 **이 버전(1.92)에서는 2021 도 에러**였다. 에디션 가이드의 「2024 에서 바뀜」이 **지금 컴파일러에서도 두 에디션이 달라진다**는 뜻은 아니다.
 
 ### 2. ★★★ `else` · `drop g` · `3 1 4 5 1 5 free=false` — 경고는 **하나**(`boxed_slice_into_iter`)
 
@@ -930,7 +930,7 @@ For more information about this error, try `rustc --explain E0277`.
 | 무엇을 | 어떻게 | 몇 번 | 결과 |
 |---|---|---|---|
 | 이 문서·서머리의 **모든 블록** | `capture.sh` — 블록마다 명령을 배너에 | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` 기본 규칙 넷(시간 칸이 걸린다) · **고칠 것 0** |
-| ★★★ **에디션 격자** | `r47_grid.sh` — 소스 열여섯을 두 버전으로 컴파일·실행(탭 구분 · 칸 수 검사 · 경고 수는 요약 줄 제외) | 16 × 2 | **`13 / 16`** |
+| ★★★ **에디션 격자** | `r47_grid.sh` — 소스 열여섯을 두 에디션으로 컴파일·실행(탭 구분 · 칸 수 검사 · 경고 수는 요약 줄 제외) | 16 × 2 | **`13 / 16`** |
 | ★★★ **`cargo fix --edition` 절차** | `r47_fix_before` · `r47_nofix` · `r47_fix`(fix → diff → `edition` 확인 → 올림 → 실행) | 3 | 경고 1 · 에러 5 · **11 fixes · `edition` 그대로 · `free=false` → `free=true`** |
 | 에디션 섞어 링크 | `r47_interop` · `r47_interop_plain` | 2 | `7` · reserved keyword |
 | `!` 폴백 | `r47_never`(2021 · 2024) | 2 | 거부 린트 · E0277 |

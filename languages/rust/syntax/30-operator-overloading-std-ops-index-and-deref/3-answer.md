@@ -793,7 +793,7 @@ For more information about this error, try `rustc --explain E0599`.
 
 | 무엇을 | 어떻게 | 몇 번 | 결과 |
 |---|---|---|---|
-| 이 문서·서머리의 **모든 블록** | `capture.sh` 가 `rustc --edition 2021 <파일>.rs` 로 컴파일하고 실행 | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` — **달라진 항목 0 · 고칠 것 0** |
+| 이 문서·서머리의 **모든 블록** | `capture.sh` 가 `rustc --edition 2021 <파일>.rs` 로 컴파일하고 실행 | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` — **흔들린 칸 0 · 고칠 것 0** |
 | ★★★ **`a + b` 가 `a` 를 옮기는 것** | `r30_move` | 1 | **E0382** + `calling this operator moves the left-hand side` |
 | `Copy` · `+=` · `Neg` | `r30_copy` | 1 | `a` 가 남는다 · `+=` 는 `&mut self` |
 | ★★ **참조 판과 조합** | `r30_ref` · `r30_mixed` · `r30_mixed_help` · `r30_int_combos` | 4 | 참조 판은 둘 다 산다 · 섞으면 **E0308/E0369** · `help:` 대로 하면 **E0369** · 정수는 네 조합 `3 3 3 3` |

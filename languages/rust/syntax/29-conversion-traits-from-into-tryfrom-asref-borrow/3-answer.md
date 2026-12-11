@@ -523,7 +523,7 @@ For more information about this error, try `rustc --explain E0308`.
 
 | 무엇을 | 어떻게 | 몇 번 | 결과 |
 |---|---|---|---|
-| 이 문서·서머리의 **모든 블록** | `capture.sh` 가 `rustc --edition 2021 <파일>.rs` 로 컴파일하고 실행 | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` — **달라진 항목 0 · 고칠 것 0** |
+| 이 문서·서머리의 **모든 블록** | `capture.sh` 가 `rustc --edition 2021 <파일>.rs` 로 컴파일하고 실행 | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` — **흔들린 칸 0 · 고칠 것 0** |
 | ★★★ **`Into` 만 구현** | `r29_into_only` · `r29_qmark` | 2 | **E0308 + E0277** · `?` 는 **E0277 `using the From trait`** |
 | ★★ **`Into` 만으로 `try_from`** | `r29_into_try` | 1 | `try_from Ok 212` — `Error = Infallible` |
 | ★★ **포괄 구현 네 줄** | `r29_blanket.py` — 설치된 `rust-docs` 의 std 소스 페이지에서 추출 | 1 | 767 · 785 · 811 · 827 행 |

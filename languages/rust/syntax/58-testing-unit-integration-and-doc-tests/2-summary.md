@@ -210,7 +210,7 @@ places that reach the private fn: 1 / 4
 (exit 0)
 ````
 
-- ★★★ **「필터가 전체와 달라진 항목 9 / 12」** — `--lib`·`--doc`·`--test it` 는 **각각 자기 자리 하나만** 돌렸다. 세 필터 × 네 자리 = 12칸 중 **자기 자리 셋만 같고 나머지 아홉이 달라졌다.**
+- ★★★ **「필터가 전체와 달라진 칸 9 / 12」** — `--lib`·`--doc`·`--test it` 는 **각각 자기 자리 하나만** 돌렸다. 세 필터 × 네 자리 = 12칸 중 **자기 자리 셋만 같고 나머지 아홉이 달라졌다.**
 - ★★★ **`ex(built)` 는 필터 없는 `cargo test` 에만** — `cargo test` 는 `examples/` 를 **빌드한다**(그래서 예제가 컴파일이 안 되면 `cargo test` 가 깨진다 — part 2 의 `ex` 행). **실행은 하지 않는다** — 예제의 `main` 이 찍었을 `2` 가 출력 어디에도 없다.
 - ★★★ **「비공개에 닿은 자리 1 / 4」** — 단위 테스트만 `secret()` 를 불렀다. **통합 · 문서 · 예제는 전부 E0603**(private function) — 셋 다 **내 크레이트 밖의 별도 크레이트**이기 때문이다. rustdoc 문서: 예제에 `extern crate <mycrate>;` 가 **끼워 넣어진다.**
 - ★★ Book 11.3 — 「Unit tests … **can test private interfaces**」. 비공개를 시험하고 싶으면 **단위 테스트 자리**다.
@@ -700,7 +700,7 @@ error: test failed, to rerun pass `--test par`
 ```
 
 - ★★★ **기본 — 둘 다 `ok`** — `a_waits_for_b` 는 `b_sets_flag` 가 깃발을 세울 때까지 기다리는데, **동시에 돌았으니** 깃발을 봤다. Book 11.2: 「by default they run in parallel using threads」.
-- ★★★ **`--test-threads=1` — `a_waits_for_b` 가 2초 뒤 `FAILED`** — 이름순으로 `a` 가 **먼저 혼자** 돌아 `b` 를 영영 못 봤다(「timed out waiting for the flag」). **같은 코드가 실행 방식만으로 통과/실패가 달라진다** — 테스트끼리 **전역 상태를 공유하면** 이렇게 된다.
+- ★★★ **`--test-threads=1` — `a_waits_for_b` 가 2초 뒤 `FAILED`** — 이름순으로 `a` 가 **먼저 혼자** 돌아 `b` 를 영영 못 봤다(「timed out waiting for the flag」). **같은 코드가 실행 방식만으로 통과/실패가 갈린다** — 테스트끼리 **전역 상태를 공유하면** 이렇게 된다.
 - ★★ **스레드 이름** — `[a] start on thread Some("a_waits_for_b")` · 패닉 줄 `thread 'a_waits_for_b'`. **`--test-threads=1` 에서도 테스트는 자기 이름의 스레드에서** 돌았다(이 버전의 관찰).
 - ★ 첫 블록은 **`grep '^test ' | sort`** 로 줄을 정렬해 실었다 — 병렬 판의 `ok` 두 줄 순서는 **30판 중 1판이 뒤집혔다**(실행마다 달라지는 항목).
 
@@ -708,7 +708,7 @@ error: test failed, to rerun pass `--test par`
 |---|---|---|
 | 기본 | ★★ **병렬**(스레드 — Book 11.2) | **`t.Parallel()` 을 부른 테스트만** 서로 병렬 |
 | 끄기 / 켜기 | `-- --test-threads=1` 로 **끈다** | `t.Parallel()` 로 **켠다** |
-| 근거 | 이 편 (6) | [Go 49번](../../../go/syntax/49-testing-table-driven-t-run-cleanup-and-parallel/) 「이 버전」 절 블록의 `go doc` — `Parallel` 은 「this test is to be run in parallel with (**and only with**) other parallel tests」 · `Run` 은 「blocks until f returns **or calls t.Parallel**」 |
+| 근거 | 이 편 (6) | [Go 49번](../../../go/syntax/49-testing-table-driven-t-run-cleanup-and-parallel/) 「이 판」 절 블록의 `go doc` — `Parallel` 은 「this test is to be run in parallel with (**and only with**) other parallel tests」 · `Run` 은 「blocks until f returns **or calls t.Parallel**」 |
 
 - ★★ **기본값이 반대다** — Rust 는 **쓰는 쪽이 끄고**, Go 는 **쓰는 쪽이 켠다.** 그래서 Rust 에서 **전역 상태를 쓰는 테스트**는 아무 표시 없이 병렬로 섞인다((6)의 두 테스트가 그 모양). ★ Go 쪽 칸은 Go 49 의 블록을 인용한 것이고 **이 편은 Go 를 돌리지 않았다.**
 
@@ -758,7 +758,7 @@ error: test failed, to rerun pass `--test par`
 
 ### 6. ★★★ 「테스트는 적힌 순서대로 하나씩 돈다」
 
-(6) — **기본 병렬.** 전역 상태를 공유하면 **실행 방식에 따라 통과/실패가 달라진다.** `--test-threads=1` 로 고쳐지면 그것은 **테스트끼리 샌다는 신호**다.
+(6) — **기본 병렬.** 전역 상태를 공유하면 **실행 방식에 따라 통과/실패가 갈린다.** `--test-threads=1` 로 고쳐지면 그것은 **테스트끼리 샌다는 신호**다.
 
 ## 구현 세부사항 대 언어 보장
 

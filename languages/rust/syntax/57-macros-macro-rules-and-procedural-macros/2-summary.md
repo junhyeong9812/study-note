@@ -30,7 +30,7 @@ tokio-macros-2.7.2.crate
 
 | | 칸 | 왜 |
 |---|---|---|
-| 달라지지 않는다 | ★★★ **격자의 달라진 항목 수** · 각 칸의 에러 번호 | 같은 rustc 버전에서 고정이다 |
+| 달라지지 않는다 | ★★★ **격자의 달라진 칸 수** · 각 칸의 에러 번호 | 같은 rustc 버전에서 고정이다 |
 | 달라지지 않는다 | 절차 매크로가 **컴파일 중에** 표준 오류로 찍는 입력·출력 토큰 문자열 | 같은 버전에서 고정 — ★ 단 **`to_string()` 의 공백은 버전이 오르면 바뀔 수 있다**고 std 가 적는다((5)) |
 | 달라지지 않는다 | E0061 · E0308 · E0425 · E0401 · E0432 · 번호 없는 절차 매크로 에러의 문구 · 종료 코드 | 같은 버전에서 고정 |
 
@@ -657,7 +657,7 @@ For more information about this error, try `rustc --explain E0432`.
 (exit 1)
 ```
 
-- ★★ **E0432 — unresolved import `proc_macro`** — `proc_macro` 크레이트는 `rustc` 단독으로는 **자동으로 안 보인다.** cargo 는 그것을 넘겨 준다(아래 cargo 버전의 `-v` 흔적).
+- ★★ **E0432 — unresolved import `proc_macro`** — `proc_macro` 크레이트는 `rustc` 단독으로는 **자동으로 안 보인다.** cargo 는 그것을 넘겨 준다(아래 cargo 판의 `-v` 흔적).
 
 **최소판의 한계 — 제네릭 구조체.**
 
@@ -849,7 +849,7 @@ hello from Color
 (exit 0)
 ```
 
-- ★★★ **같은 두 줄이 컴파일 중에, 같은 두 줄이 실행에** — `Cargo.toml` 의 `proc-macro = true` 가 `rustc` 판의 `--crate-type proc-macro` 와 같은 일을 한다. 마지막 명령(`cargo build -v`)이 **cargo 가 넘긴 플래그**를 세어 `--crate-type proc-macro` 1 · `--extern proc_macro` 1 을 보였다 — 앞의 E0432 가 cargo 버전에서 안 나는 이유다.
+- ★★★ **같은 두 줄이 컴파일 중에, 같은 두 줄이 실행에** — `Cargo.toml` 의 `proc-macro = true` 가 `rustc` 판의 `--crate-type proc-macro` 와 같은 일을 한다. 마지막 명령(`cargo build -v`)이 **cargo 가 넘긴 플래그**를 세어 `--crate-type proc-macro` 1 · `--extern proc_macro` 1 을 보였다 — 앞의 E0432 가 cargo 판에서 안 나는 이유다.
 - ★ `cargo run -q` 의 표준 오류에도 매크로의 `eprintln!` 줄이 나왔다 — cargo 가 **컴파일러의 표준 오류를 그대로 전해 준다.**
 
 ### (6) ★★ 선언 매크로 대 절차 매크로

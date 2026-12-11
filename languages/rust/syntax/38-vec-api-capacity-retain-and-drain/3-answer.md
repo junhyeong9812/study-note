@@ -36,7 +36,7 @@ For more information about this error, try `rustc --explain E0502`.
 **왜 그런가.**
 
 - ★★★ **E0502 — cannot borrow `v` as mutable because it is also borrowed as immutable.** 표지 — `3` 「immutable borrow occurs here」 · `4` 「mutable borrow occurs here」 · `5` 「immutable borrow **later used** here」.
-- ★★ **`help:` 가 없다.** 고치는 길은 빌림을 `push` **앞에서 끝내거나**, 참조 대신 **인덱스**를 잡는 것이다.
+- ★★ **`help:` 가 없다.** 고치는 길은 빌림을 `push` **앞에서 끝내거나**, 참조 대신 **인덱스**를 쥐는 것이다.
 - ★ `push` 가 `&mut self` 를 받는데 `r` 이 `&v[0]` 을 **아직 쓴다**(5줄) — 공유 빌림과 가변 빌림이 **겹친다**(10번 주제).
 
 ### 2. ★★★ 경고 0 · exit 0 — ASan 을 붙여야 `heap-use-after-free`
@@ -356,7 +356,7 @@ fn main() {
 | 언어 | 같은 모양의 실수 | 언제 드러나나 |
 |---|---|---|
 | Rust | 빌린 채 `push` / 순회 중 `remove` | ★★★ **컴파일** — E0502(1·5번) |
-| C++ | 참조를 잡은 채 `push_back`(이사가 일어나는 판) | ★★ **실행 + 도구** — ASan `heap-use-after-free`(2번). 도구 없이는 값만 틀린다 |
+| C++ | 참조를 쥔 채 `push_back`(이사가 일어나는 판) | ★★ **실행 + 도구** — ASan `heap-use-after-free`(2번). 도구 없이는 값만 틀린다 |
 | Python | 순회 중 `list.remove` | ★ **안 드러난다** — 결과만 틀린다(18번) |
 | Go | `append` 재할당 뒤 옛 슬라이스 | ★ **안 드러난다** — 둘이 조용히 갈라진다(06번) |
 

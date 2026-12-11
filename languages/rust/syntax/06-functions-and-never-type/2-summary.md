@@ -853,7 +853,7 @@ fn inner() -> i32 { k + 1 }   ->  error[E0434]: can't capture dynamic environmen
 - **패닉(panic)** — 복구 불가능한 오류로 판단해 스레드를 중단시키는 것. 프로세스 종료 코드는 101이다.
 - **`unreachable_code`** — `!` 뒤처럼 도달할 수 없는 줄에 붙는 기본 경고.
 - **E0658** — 안정판에서 불안정 기능을 썼을 때의 에러. `!` 타입 표기가 여기 걸린다.
-- **툴체인 채널(channel)** — stable · beta · nightly. 어떤 기능이 되는지가 여기서 달라진다.
+- **툴체인 채널(channel)** — stable · beta · nightly. 어떤 기능이 되는지가 여기서 갈린다.
 
 ---
 

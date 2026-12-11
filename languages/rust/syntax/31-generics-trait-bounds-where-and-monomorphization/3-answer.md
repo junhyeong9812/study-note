@@ -553,7 +553,7 @@ done
 
 | 무엇을 | 어떻게 | 몇 번 | 결과 |
 |---|---|---|---|
-| 이 문서·서머리의 **모든 블록** | `capture.sh` — `rustc --edition 2021` · `g++`/`clang++ -std=c++20 -Wall -Wextra` · `nm -C` | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` — **달라진 항목 0 · 고칠 것 0** |
+| 이 문서·서머리의 **모든 블록** | `capture.sh` — `rustc --edition 2021` · `g++`/`clang++ -std=c++20 -Wall -Wextra` · `nm -C` | 배치 내내 + **제출 전 전수 재실행** | `normalize-shaky.py` — **흔들린 칸 0 · 고칠 것 0** |
 | ★★ **경계 검사 자리** | `r31_nobound`(호출 0) · `r31_missing` | 2 | **E0599**(정의 자리) · **E0277**(호출 자리) |
 | 경계 모양 | `r31_bounds` · `r31_assoc` · `r31_sized` · `r31_default` | 4 | `a`=`b` · **E0271** · **E0277 implicit `Sized`** · 타입 기본 인자 됨 |
 | ★★ **C++ 템플릿** | `r31_tmpl` · `r31_tmpl_int` · `r31_concept` · `r31_concept_body` · `r31_tmpl_default` × **g++·clang++** | 5 × 2 | 정의만 **exit 0** · 인스턴스화 때 몸통 에러 · 콘셉트는 호출 자리 · 콘셉트 밖 몸통 **exit 0** · 함수 기본 인자 **exit 0** |
