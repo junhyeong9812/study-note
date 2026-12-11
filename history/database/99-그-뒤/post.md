@@ -1,7 +1,8 @@
 # 데이터베이스 — 그 뒤 (2026-12-10 기준)
 
 > 이 편은 2026-09-20 에 처음 썼고 2026-12-10 에 이어 썼다.\
-> 이어 쓴 자리는 소제목·표의 행·문단 머리에 **「2026-09-20 뒤」** 라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장만 고쳤다.
+> 이어 쓴 자리는 소제목·표의 행·문단 머리에 **「2026-09-20 뒤」** 라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장만 고쳤다.\
+> 「**정정(2026-12-10)**」은 2026-12-10 에 이미 틀렸거나 낡은 문장을 고친 자리, 「**보충(2026-12-10)**」은 틀리지 않았지만 빠뜨린 사실을 더한 자리다. 인용문의 글자만 출처에 맞춘 곳(뜻이 같은 띄어쓰기·'v' 같은 글자)은 따로 표시하지 않았다.
 
 ---
 
@@ -75,7 +76,7 @@ Beta 1 안내문이 밝힌 주요 변화는 이렇다(모두 안내문의 서술
 Beta 3 안내문은 정식 일정을 아예 언급하지 않았다.
 
 같은 8월 패치에서 밝혀진 운영상의 기한 하나:\
-**PostgreSQL 14 는 2026-11-12 에 수정 제공이 끝난다**(안내문이 직접 권고한 사항이다).
+**PostgreSQL 14 는 2026-11-12 에 수정 제공이 끝난다**(안내문이 직접 권고한 사항이다). 「보충(2026-12-10)」 그날(2026-11-12) 14.25 가 마지막 릴리스로 나왔다(아래 「2026-09-20 뒤」 절).
 
 출처 — [PostgreSQL 19 Beta 1 Released! (postgresql.org, 2026-06-04)](https://www.postgresql.org/about/news/postgresql-19-beta-1-released-3313/) · [PostgreSQL 18.6 … and 19 Beta 3 Released! (postgresql.org, 2026-08-13)](https://www.postgresql.org/about/news/postgresql-186-1711-1615-1519-1424-and-19-beta-3-released-3365/) · [PostgreSQL 18.4, 17.10, 16.14, 15.18, and 14.23 Released! (postgresql.org, 2026-05-14)](https://www.postgresql.org/about/news/postgresql-184-1710-1614-1518-and-1423-released-3297/) · 색인: [News Archive (postgresql.org)](https://www.postgresql.org/about/newsarchive/pgsql/)
 
@@ -214,8 +215,8 @@ Server 의 영향 버전은 "MySQL Server, versions 8.4.0-8.4.13, 9.7.0-9.7.4, 2
 그 정체성 자체가 흔들릴 수 있는 예고가 **2026-08-17** 에 나왔다 — 공식 블로그의 **v2.0 미리보기** 글이다.
 
 ⚠️ **v2.0 은 2026-09-20 현재 출시되지 않았다.**\
-8월 미리보기의 표현은 "DuckDB v2.0 is coming this fall" — **가을 예정**이다.\
-그 뒤 **2026-09-02 에 알파가 공개**되면서 일정이 한 칸 좁혀졌다 — "getting DuckDB v2.0 ready for release in **October**" 이고, `v2.0-cyanoptera` 브랜치를 떼어 **기능 동결(feature freeze)** 에 들어갔다고 적었다.\
+8월 미리보기의 표현은 "DuckDB 2.0 is coming this fall" — **가을 예정**이다.\
+그 뒤 **2026-09-02 에 알파가 공개**되면서 일정이 한 칸 좁혀졌다 — "getting DuckDB 2.0 ready for release in **October**" 이고, `v2.0-cyanoptera` 브랜치를 떼어 **기능 동결(feature freeze)** 에 들어갔다고 적었다.\
 2026-09-20 에는 **여전히 「예정」이었다** — 10월도 블로그가 말한 목표이지 확정 날짜가 아니었다(결과는 아래 「2026-09-20 뒤」 절).
 
 미리보기가 꼽은 머리기사 기능 중 원본의 서술과 직접 부딪히는 것은 첫 번째다.
@@ -251,10 +252,11 @@ Server 의 영향 버전은 "MySQL Server, versions 8.4.0-8.4.13, 9.7.0-9.7.4, 2
 
 그리고 프로젝트 바깥 소식 하나가 같은 창에 있다.\
 **2026-08-26 — DuckLabs 가 AWS 에 합류한다고 발표했다**("DuckLabs will join Amazon Web Services (AWS), which is expected to be effective in early September").\
+「보충(2026-12-10)」 합류가 9월 초에 실제로 효력을 냈는지는 이 문서가 연 두 글(08-26 의 합류 발표 · 12-01 의 DuckDB Scales 발표)에 적혀 있지 않다.\
 ⚠️ 블로그는 **라이선스·거버넌스·로드맵은 그대로**라고 못박았다 — "DuckDB, DuckLake, Quack, and all the other extensions will remain free and open source software under the MIT license under the stewardship of the non-profit DuckDB Foundation".\
 원본 05편이 Neon·Databricks 인수를 적어 둔 것과 같은 종류의 사건이므로 적어 둔다 — **다만 이 발표만으로 무엇이 바뀐다고 쓸 근거는 없다.**
 
-출처 — [A Preview of DuckDB v2.0 (duckdb.org, 2026-08-17)](https://duckdb.org/2026/08/17/duckdb-20-highlights) · [Try DuckDB v2.0-alpha (duckdb.org, 2026-09-02)](https://duckdb.org/2026/09/02/try-duckdb-20-alpha) · [DuckDB 1.5.3: Not an Ordinary Patch Release (duckdb.org, 2026-05-20)](https://duckdb.org/2026/05/20/announcing-duckdb-153) · [Announcing DuckDB 1.5.4 (Variegata) (duckdb.org, 2026-06-17)](https://duckdb.org/2026/06/17/announcing-duckdb-154) · [Announcing DuckDB 1.5.5 (duckdb.org, 2026-07-22)](https://duckdb.org/2026/07/22/announcing-duckdb-155) · [DuckLabs to Join AWS, Projects to Remain Open Source (duckdb.org, 2026-08-26)](https://duckdb.org/2026/08/26/ducklabs-to-join-aws) · 색인: [DuckDB News (duckdb.org)](https://duckdb.org/news/)
+출처 — [A Preview of DuckDB v2.0 (duckdb.org, 2026-08-17)](https://duckdb.org/2026/08/17/duckdb-20-highlights) · [Try DuckDB v2.0-alpha (duckdb.org, 2026-09-02)](https://duckdb.org/2026/09/02/try-duckdb-20-alpha)(「보충(2026-12-10)」 같은 주소를 2026-12-10 에 여니 제목이 "Try DuckDB v2.0-dev" 였다) · [DuckDB 1.5.3: Not an Ordinary Patch Release (duckdb.org, 2026-05-20)](https://duckdb.org/2026/05/20/announcing-duckdb-153) · [Announcing DuckDB 1.5.4 (Variegata) (duckdb.org, 2026-06-17)](https://duckdb.org/2026/06/17/announcing-duckdb-154) · [Announcing DuckDB 1.5.5 (duckdb.org, 2026-07-22)](https://duckdb.org/2026/07/22/announcing-duckdb-155) · [DuckLabs to Join AWS, Projects to Remain Open Source (duckdb.org, 2026-08-26)](https://duckdb.org/2026/08/26/ducklabs-to-join-aws) · 색인: [DuckDB News (duckdb.org)](https://duckdb.org/news/)
 
 #### 2026-09-20 뒤 — 2.0.0 LTS 출시 (2026-10-21), 첫 패치 2.0.1 (11-20)
 
@@ -287,12 +289,12 @@ in-process 모델을 버린다는 문장은 발표문에도 없다 — **서버 
 
 ⚠️ 위 셋은 **DuckDB 자체의 버전 릴리스**만 센 것이다. 블로그가 「Release」 로 분류한 글은 같은 창에 여섯이다 — 위 셋과 "Gems of DuckDB 2.0.0"(10-26, 2.0.0 의 후속 글), "DuckDB Scales and DuckDB in Amazon Athena"(12-01), "Third-Party Extension Repositories for DuckDB"(12-08).
 
-그중 줄기에 닿는 것은 **2026-12-01 의 DuckDB Scales** 다 — 위 DuckLabs-AWS 합류(08-26) 뒤 AWS re:Invent 에서 나온 발표다.\
+「정정(2026-12-10)」 그중 줄기에 닿는 것은 **2026-12-01 의 DuckDB Scales** 다 — 위 DuckLabs-AWS 합류 발표(08-26) 뒤 AWS re:Invent 에서 나온 발표다.\
 원본 05편은 DuckDB 가 「분석 = 무거운 분산 클러스터」라는 가정을 깨고 로컬·임베디드 분석을 열었다고 적었는데, 이 발표는 DuckDB 를 수평으로 늘리는(scale out) 확장이다 — 둘을 나란히 적어 둘 뿐, 05편의 서술을 뒤집는다는 문장은 발표문에 없다.\
 발표문은 DuckLabs 가 AWS re:Invent 에서 낸 "several announcements" 가운데 둘을 이렇게 적었다.
 
 - "DuckDB Scales: a DuckDB extension that allows DuckDB to scale out horizontally for workloads beyond 100 TB. DuckDB Scales is initially available in Amazon Athena, with an open-source release planned for H1 2027."
-- "Amazon Athena powered by DuckDB: DuckDB is now available as a managed service in Amazon Athena . The service is currently in Preview, with the GA release planned for 2027."
+- "Amazon Athena powered by DuckDB: DuckDB is now available as a managed service in Amazon Athena. The service is currently in Preview, with the GA release planned for 2027."
 
 ⚠️ DuckDB Scales 는 **2026-12-10 현재 오픈소스로 나오지 않았다** — 처음에는 Athena 안에서만 쓸 수 있고, 오픈소스판은 "H1 2027" 계획이다.\
 발표문은 1분짜리 짧은 글이라 동작 방식은 적지 않았다 — 세부는 ducklabs.com 의 글로 넘기는데, 이 문서는 그 글을 열지 않았다.
@@ -372,7 +374,7 @@ PingCAP 문서도 v8.5 이후 버전명·시기를 "공개 로드맵에 확정�
 
 **eMudhra 건은 이 갈래에 닿았다.**\
 권고 본문은 이렇게 적는다 — "On October 20, 2026, eight eMudhra intermediate Certificate Authority private keys were compromised, enabling anyone to issue a trusted certificate for any hostname."\
-CockroachDB 가 영향을 받은 경로는 자기 코드가 아니라 Go 런타임이다 — Go 가 그 중간 인증서를 신뢰했고, Go 쪽 수정(1.27.3·1.26.10)을 받아 각 지원 브랜치를 다시 빌드했다고 권고가 적었다.\
+CockroachDB 가 영향을 받은 경로는 자기 코드가 아니라 Go 런타임이다 — Go 가 그 중간 인증서를 신뢰했다. 「정정(2026-12-10)」 Go 프로젝트가 1.27.3·1.26.10 에서 고쳤고, CockroachDB 는 지원하는 모든 릴리스 브랜치와 일부 옛 브랜치의 Go 툴체인을 올렸다고 권고가 적었다("across all supported (and some legacy) release branches").\
 v26.4.0 의 릴리스 노트도 첫머리에 "CockroachDB v26.4.0 is built with Go 1.26.10 and is not affected by the eMudhra certificate authority compromise." 라고 적었다.
 
 ⚠️ 11월 18일의 셋은 보안 취약점이 아니라 **데이터 정합성 문제**다 — -1·-2 는 요약문이 직접 "silently" 라고 적었고, -2·-3 은 커밋된 트랜잭션의 쓰기 일부가 사라지는 경우다.\
@@ -394,7 +396,7 @@ v26.4.0 의 릴리스 노트도 첫머리에 "CockroachDB v26.4.0 is built with 
 - **TLS 인증서 만료일을 `INFO` 로 노출** — 만료된 인증서로 인한 장애를 미리 잡으라는 것.
 
 수치 하나는 **잰 조건과 함께** 옮긴다 — 발표문은 단일 서버 처리량을 **초당 210만 요청**이라 적으면서 조건을 같이 밝혔다: "using 512-byte payloads, 9 IO threads, and a pipeline depth of 10 commands".\
-⚠️ 이것은 **프로젝트가 자기 대시보드에서 잰 값**이다 — 다른 조건의 비교치로 쓰면 안 된다.
+⚠️ 「정정(2026-12-10)」 이것은 **프로젝트가 잰 값**이다 — 발표문은 전체 결과를 프로젝트의 "Valkey Performance Dashboards" 에서 볼 수 있다고 적었다. 다른 조건의 비교치로 쓰면 안 된다.
 
 출처 — [Valkey 9.1 delivers improvements in security, performance, and more (valkey.io, 2026-05-19)](https://valkey.io/blog/valkey-9-1-delivers-improvements-in-security-performance-and-more/)
 
@@ -435,12 +437,12 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 원본이 "2026년 현재의 최전선"이라 부른 갈래들은, 2026-05-10 \~ 09-20 의 창에서 **메이저 사건이 없었다.**\
 2026-09-20 뒤 — **그 뒤에는 셋 다 조용하지 않았다**(pgvector 1.0 · MongoDB 9.0 · Valkey 9.2 — 아래 「2026-09-20 뒤」 절과 위 Valkey 절).\
 없었다는 것도 사실이므로 적어 둔다 — 「그 뒤」 문서가 빠지기 쉬운 함정이 *뭔가 늘 일어났다고 쓰는 것*이다.\
-⚠️ 다만 **부정의 근거는 「마지막 사건」이 아니라 「색인」이어야 한다** — 아래 표의 셋째 칸은 전부 색인을 열어 창 안 항목을 **전수로 센** 결과다.
+⚠️ 다만 **부정의 근거는 「마지막 사건」이 아니라 「색인」이어야 한다** — 아래 표의 셋째 칸은 전부 색인을 열어 창 안 항목을 **전수로 센** 결과다. 「보충(2026-12-10)」 Valkey 행만은 블로그 색인을 센 것이라, 같은 창의 GitHub 릴리스는 표 뒤 ⚠️ 를 본다.
 
 | 갈래 | 원본이 멈춘 자리 | 2026-05-10 ~ 09-20 에 색인에서 센 것 |
 |---|---|---|
 | **pgvector** | "2026년 가장 널리 배포된 벡터 솔루션 중 하나" | CHANGELOG 상 창 안 릴리스 **넷** — 0.8.3(06-17) · 0.8.4(06-30) · **0.8.5(07-08, "Reduced memory usage for small tables for IVFFlat index builds")** · 0.8.6(07-29). **넷 다 버그 수정이거나 메모리 사용량 축소이고, 새 기능 항목은 하나도 없다** |
-| **MongoDB** | Atlas Vector Search·Search Node | 릴리스 노트 색인의 Current Stable Release 는 여전히 **8.3-series**(그 아래는 8.0·7.0). 8.4·9.0 항목 없음. 8.3 릴리스 노트가 날짜와 함께 적은 창 안 항목은 **패치뿐** — 8.3.2(05-12) · 8.3.3(06-09) · 8.3.4(06-11) · 8.3.7(07-22) · 8.3.8(08-11) · 8.3.9(09-08) · 8.3.11(09-11) |
+| **MongoDB** | Atlas Vector Search·Search Node | 릴리스 노트 색인의 Current Stable Release 는 여전히 **8.3-series**(그 아래는 8.0·7.0). 8.4·9.0 항목 없음. 「보충(2026-12-10)」 이 두 문장은 2026-09-20 에 센 것이다 — 2026-12-10 에는 9.0-series 다(아래 「2026-09-20 뒤」 절). 8.3 릴리스 노트가 날짜와 함께 적은 창 안 항목은 **패치뿐** — 8.3.2(05-12) · 8.3.3(06-09) · 8.3.4(06-11) · 8.3.7(07-22) · 8.3.8(08-11) · 8.3.9(09-08) · 8.3.11(09-11) |
 | **Valkey** (9.1 이후) | 위 절의 9.1 | 블로그 색인 전체(65건)를 열어 날짜로 걸렀다 — **9.1 발표(05-19) 이후 09-17 까지 게시물 14건 중 릴리스 발표는 0건**이다. `Announcements` 유형 자체가 한 건도 없다 |
 
 ⚠️ 2026-09-20 뒤에 알게 된 것 — **Valkey 행은 블로그만 센 결과다.**\
@@ -504,10 +506,10 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 ### ② "벡터 검색은 독립 카테고리로 남을까, 모든 DB 의 기능으로 흡수될까"
 
 원본 05편이 **열어놓은 논쟁**이다.\
-넉 달 반으로는 결판나지 않는다 — 결론을 적지 않는다.
+「보충(2026-12-10)」 처음 판의 넉 달 반(2026-05-10 \~ 09-20)으로는 결판나지 않는다 — 결론을 적지 않는다.
 
 다만 이 창 안에서 **흡수 쪽 데이터포인트 하나**는 확인됐다.\
-DuckDB v2.0 미리보기가 **유사도 검색용 `NEAREST` 조인**을 SQL 방언 추가 항목으로 올렸다(2026-08-17, 아직 미출시).\
+「정정(2026-12-10)」 DuckDB v2.0 미리보기가 **유사도 검색용 `NEAREST` 조인**을 SQL 방언 추가 항목으로 올렸다(2026-08-17 — 2026-09-20 에는 미출시였다).\
 "전용 엔진이 밀렸다"는 근거는 아니다 — 범용 엔진이 기능을 하나 더 얹었다는 사실이 전부다.
 
 2026-09-20 뒤 — 그 `NEAREST` 조인은 **2.0.0(2026-10-21)으로 실제로 출시됐다.**\
@@ -538,7 +540,7 @@ DuckDB v2.0 미리보기가 **유사도 검색용 `NEAREST` 조인**을 SQL 방�
 
 ### 2026-09-20 뒤 — 위 표의 결과 (2026-12-10)
 
-위 다섯 항목이 2026-12-10 에 어떻게 됐는지를 같은 순서로 적는다.
+위 표의 넷과 그 아래 기한 하나(PostgreSQL 14)가 2026-12-10 에 어떻게 됐는지를 같은 순서로 적는다.
 
 | 항목 | 결과 | 출처 |
 |---|---|---|
@@ -607,7 +609,7 @@ DuckDB v2.0 미리보기가 **유사도 검색용 `NEAREST` 조인**을 SQL 방�
 | P3c | Changes in MySQL 26.10.0 (Early Access Release) | 2026-09-18 | https://dev.mysql.com/doc/relnotes/mysql/26.10/en/news-26-10-0.html |
 | P4 | MySQL Releases: Innovation and LTS (MySQL 9.7 Reference Manual) | (문서, 날짜 미표기) | https://dev.mysql.com/doc/refman/9.7/en/mysql-releases.html |
 | P5 | A Preview of DuckDB v2.0 | 2026-08-17 | https://duckdb.org/2026/08/17/duckdb-20-highlights |
-| P5b | Try DuckDB v2.0-alpha (10월 출시 목표·기능 동결) | 2026-09-02 | https://duckdb.org/2026/09/02/try-duckdb-20-alpha |
+| P5b | Try DuckDB v2.0-alpha (10월 출시 목표·기능 동결) — 「보충(2026-12-10)」 2026-12-10 에 연 제목은 "Try DuckDB v2.0-dev" | 2026-09-02 | https://duckdb.org/2026/09/02/try-duckdb-20-alpha |
 | P5c | DuckLabs to Join AWS, Projects to Remain Open Source | 2026-08-26 | https://duckdb.org/2026/08/26/ducklabs-to-join-aws |
 | P6 | Announcing DuckDB 1.5.4 (Variegata) | 2026-06-17 | https://duckdb.org/2026/06/17/announcing-duckdb-154 |
 | P6b | DuckDB 1.5.3: Not an Ordinary Patch Release | 2026-05-20 | https://duckdb.org/2026/05/20/announcing-duckdb-153 |
