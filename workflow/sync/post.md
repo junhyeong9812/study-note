@@ -2,7 +2,8 @@
 
 ```
 [GitHub] study-note main push
-   │  Actions: curl (비밀 헤더 + {commit_sha, request_id})
+   │  Actions: scripts/sync/request_sync.py (비밀 헤더 + {commit_sha, request_id})
+   │    202 · 200 → 성공 / 409(색인 중) · 5xx · 연결 실패 → 1분 뒤 다시 요청 / 끝내 안 되면 실패
    ▼
 [front] POST /api/sync ── 검증 없음, 4KB 상한만 — 비밀 패스스루(판정은 소유자에게)
    ▼

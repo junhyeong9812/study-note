@@ -13,6 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: checker tests (notes · practice folders · history study files)
         run: python3 -m unittest discover -s scripts/notes/tests
+      - name: sync request script tests
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s scripts/sync/tests
       - name: check notes (error = 실패, warning = 출력만)
         if: ${{ !cancelled() }}
         run: python3 scripts/notes/check_notes.py --all
