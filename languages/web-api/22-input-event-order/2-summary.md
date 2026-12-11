@@ -260,7 +260,7 @@ $ python3 wa20b-cdp.py page wa20b-22-type.html | sed -n '43,61p'
 - ★★ **`input` 이 네 번 왔고, 그때마다 `value` 가 `"ㅎ"` → `"하"` → `"한"` → `"한"`** 이다. **조합 중의 `value` 는 확정 전의 중간 글자**다 — 이것을 서버에 보내거나 검색어로 쓰면 **「ㅎ」·「하」로 검색**하게 된다.
 - **`isComposing` 이 `true`**, **`inputType` 이 `insertCompositionText`** — 조합 중인 입력임을 이 둘이 말한다.
 - ★ **확정(`insertText`) 때도 `insertCompositionText` 가 한 번 더 오고 그다음 `compositionend`** 다.
-- ★★ **이 버전에서 CDP 흉내의 순서는 `compositionupdate` → `beforeinput` → `input`** 이다. UI Events 3.6.6 의 표는 **`beforeinput` → `compositionupdate` → `input`** 으로 적는다 — **흉내에서 본 순서가 명세 표와 다르다.** 실제 입력기에서 어느 쪽인지는 **못 쟀다.**
+- ★★ **이 판에서 CDP 흉내의 순서는 `compositionupdate` → `beforeinput` → `input`** 이다. UI Events 3.6.6 의 표는 **`beforeinput` → `compositionupdate` → `input`** 으로 적는다 — **흉내에서 본 순서가 명세 표와 다르다.** 실제 입력기에서 어느 쪽인지는 **못 쟀다.**
 - **`change` 는 떠날 때 한 번** — `"한"` 으로.
 
 ```text
@@ -480,7 +480,7 @@ $ python3 wa20b-cdp.py page wa20b-22-block.html | sed -n '18,22p'
 ```
 
 - ★★★ **조합 중의 `beforeinput` 은 `cancelable: false`** 다. `preventDefault()` 를 불러도 **`defaultPrevented: false`**, **`input` 이 세 번 오고 값은 `"한"`** 이다. **막히지 않았다.**
-- ★★ **명세가 그렇게 정한다** — Input Events Level 2 의 표에서 `insertCompositionText` 는 **「beforeinput cancelable: No」** 다. UI Events 3.6.6 도 「대부분의 입력기는 조합 중 갱신의 취소를 지원하지 않는다」고 적는다. **이 버전(CDP 흉내)도 그랬다.**
+- ★★ **명세가 그렇게 정한다** — Input Events Level 2 의 표에서 `insertCompositionText` 는 **「beforeinput cancelable: No」** 다. UI Events 3.6.6 도 「대부분의 입력기는 조합 중 갱신의 취소를 지원하지 않는다」고 적는다. **이 판(CDP 흉내)도 그랬다.**
 - ★ 그래서 **「`beforeinput` 에서 막으면 된다」는 조합 중에는 거짓**이다 — 조합이 끝난 뒤(`compositionend`) 값을 **고쳐 쓰는** 쪽으로 가야 한다.
 
 ```text
@@ -681,10 +681,10 @@ $ python3 wa20b-cdp.py page wa20b-22-enter.html | sed -n '19,23p'
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `keydown` → `beforeinput` → `input` → `keyup` 순서 · `beforeinput` 에서 값이 아직 그대로인 것 | **명세**(UI Events · Input Events) · 이 버전도 그랬다((1)) |
-| 조합 중 `beforeinput` 이 **취소 불가**인 것 | ★ **명세**(Input Events Level 2 의 `inputType` 표 — `insertCompositionText` 는 cancelable No) · 이 버전(CDP 흉내)도 `false` 였다((6)) |
-| 조합 중 키 이벤트에 **`isComposing: true`** | **명세**(UI Events 3.6.5 — MUST) · 이 버전은 **흉내 안에서** 그 값을 붙였다((7)) |
+| 조합 중 `beforeinput` 이 **취소 불가**인 것 | ★ **명세**(Input Events Level 2 의 `inputType` 표 — `insertCompositionText` 는 cancelable No) · 이 판(CDP 흉내)도 `false` 였다((6)) |
+| 조합 중 키 이벤트에 **`isComposing: true`** | **명세**(UI Events 3.6.5 — MUST) · 이 판은 **흉내 안에서** 그 값을 붙였다((7)) |
 | 조합 중 `keydown` 의 `keyCode` 가 **229** | ★ **UI Events 7.3.1(비규범 절)의 모형** — **플랫폼 층의 일**이다. ★★ **이 편은 못 쟀다**(넣은 값이 그대로 보인다) |
-| `compositionupdate` 와 `beforeinput` 의 **선후** | ★ **명세 표와 이 버전의 흉내가 다르다**((4)) — 실제 입력기는 **못 쟀다** |
+| `compositionupdate` 와 `beforeinput` 의 **선후** | ★ **명세 표와 이 판의 흉내가 다르다**((4)) — 실제 입력기는 **못 쟀다** |
 | `change` 가 **떠날 때** 오는 것 | **명세**(HTML — 확정이 없으면 포커스를 잃을 때) |
 | `change` 가 **Enter 에서도** 오는 것 | ★ **이 버전의 관찰** — HTML 은 「확정될 때」로만 적는다 |
 | `textInput` 이벤트 | ★ **구현.** Chrome 의 옛 비표준 이벤트다 |

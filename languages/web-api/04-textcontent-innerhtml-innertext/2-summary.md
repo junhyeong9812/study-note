@@ -718,7 +718,7 @@ el.innerText === el.textContent           // 트리 밖에서는 늘 true — �
 - **직렬화(serialization)** — 트리를 다시 HTML 문자열로 만드는 것. `innerHTML` 읽기가 이것이다.
 - **레이아웃 강제(forced layout)** — 최신 결과가 필요해서 그 자리에서 레이아웃을 돌리는 것. `innerText` 읽기가 유발한다.
 - **분해능(resolution)** — 측정 도구가 구분할 수 있는 최소 간격. Chrome 의 `performance.now()` 는 100마이크로초다.
-- **중앙값(median)** — 여러 판을 크기순으로 늘어놓았을 때 가운데 값. 평균보다 튀는 판에 덜 실행마다 달라진다.
+- **중앙값(median)** — 여러 판을 크기순으로 늘어놓았을 때 가운데 값. 평균보다 튀는 판의 영향을 덜 받는다.
 
 ## 더 들어가면
 

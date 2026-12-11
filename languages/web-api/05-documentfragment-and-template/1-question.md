@@ -73,7 +73,7 @@ document.adoptNode(프레임안의_p)
 - 네 줄의 결과를 `ownerDocument`·`childNodes.length`·**원본이 남는가**로 나누어 적어라.
 - 셋째 줄이 첫째 줄과 달라지는 이유는 무엇인가?
 - `cloneNode` 로 만든 것을 그대로 `appendChild` 하면 `ownerDocument` 는 어떻게 되는가?
-- 그래서 `cloneNode` 와 `importNode` 중 무엇을 쓸지가 실제로 나뉘는 경우는 언제인가?
+- 그래서 `cloneNode` 와 `importNode` 중 무엇을 쓸지가 실제로 갈리는 경우는 언제인가?
 
 ### 6. 비용 (예측)
 

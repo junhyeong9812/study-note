@@ -12,7 +12,7 @@ Google Chrome 151.0.7922.173
 
 | | 칸 | 왜 |
 |---|---|---|
-| **달라지지 않는다** | 상자 격자 21칸 · `resize` 수 · `devicePixelRatio` 줄 · 배율 2 대조 판 · 첫 통지 여덟 칸 · 루프 세 버전의 틀별 묶음 · 오류 문구 · 콘솔 두 창 | 캡처 세 번이 **한 글자도 같았다** |
+| **달라지지 않는다** | 상자 격자 21칸 · `resize` 수 · `devicePixelRatio` 줄 · 배율 2 대조 판 · 첫 통지 여덟 칸 · 루프 세 판의 틀별 묶음 · 오류 문구 · 콘솔 두 창 | 캡처 세 번이 **한 글자도 같았다** |
 | ★ **판에 매일 수 있는 항목** | `device-pixel-content-box` 의 값 | 브라우저의 **실제 배율**(`--force-device-scale-factor`)에 매인다 — (2) |
 | **실행마다 달라진다** | Chrome 판 번호 · 포트 | 포트는 출력에서 `<A>` 로 가렸다 |
 
@@ -309,7 +309,7 @@ Runtime.exceptionThrown · Uncaught · Error: 대조용 예외
 - ★★★ **나 자식을 키움 — 한 틀 안에 `[콜백(A),콜백(B),콜백(C)]`**, 오류 없음. **더 깊은 요소는 같은 틀에서 다시 알렸다.**
 - ★★★ **다 부모를 키움 — `[콜백(C),오류]` 뒤 다음 틀에 `[콜백(P)]`.** 부모는 **더 얕으니** 같은 틀에서 못 알리고 오류 한 번과 함께 다음 틀로 갔다.
 - ★★★ **오류 문구 전문 — `ResizeObserver loop completed with undelivered notifications.`** 받은 사본 §3.4.6 의 문자열과 **한 글자도 같다.** `window` 의 `error` 이벤트로 왔고 **`ErrorEvent`** 다. `error` 칸은 `null`(던진 값이 없다) · `lineno` 는 0 · `filename` 은 이 문서 주소였다.
-- ★★★ **콘솔에는 안 왔다** — 물은 곳 둘(`Log.entryAdded` · `Runtime.exceptionThrown`) 어디에도 루프 오류가 없다. **같은 버전에서 던진 보통 예외는 `Runtime.exceptionThrown` 으로 받았다**(대조 — 가이드 규칙 34 의 「오게 만든 판」). HTML 의 report an exception 은 콘솔을 「**may**」로 둔다 — **알리지 않은 것은 재량 안의 선택**이다.
+- ★★★ **콘솔에는 안 왔다** — 물은 곳 둘(`Log.entryAdded` · `Runtime.exceptionThrown`) 어디에도 루프 오류가 없다. **같은 판에서 던진 보통 예외는 `Runtime.exceptionThrown` 으로 받았다**(대조 — 가이드 규칙 34 의 「오게 만든 판」). HTML 의 report an exception 은 콘솔을 「**may**」로 둔다 — **알리지 않은 것은 재량 안의 선택**이다.
 
 ```text
    한 틀 안의 RO 단계 (받은 사본 §3.6.1 · HTML update the rendering 의 모양)
@@ -385,7 +385,7 @@ Runtime.exceptionThrown · Uncaught · Error: 대조용 예외
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | 루프 오류 문구 `ResizeObserver loop completed with undelivered notifications.` | ★ **명세**(받은 사본 §3.4.6) — 이 버전의 문자열과 같다 |
-| 한 틀 안에서 더 깊은 것만 다시 알리고, 못 알린 것은 오류와 함께 다음 틀로 | ★ **명세**(§3.6.1 · HTML update the rendering) — 가 · 나 · 다 세 버전이 그대로다 |
+| 한 틀 안에서 더 깊은 것만 다시 알리고, 못 알린 것은 오류와 함께 다음 틀로 | ★ **명세**(§3.6.1 · HTML update the rendering) — 가 · 나 · 다 세 판이 그대로다 |
 | `transform` 은 통지가 없다 · `padding` 은 `border-box` 만 | ★ **명세**의 상자 정의(내용 영역 · 테두리 영역) + **이 버전의 관찰** |
 | 루프 오류가 콘솔에 안 나온다 | ★ **재량 안의 선택** — HTML 이 콘솔을 「may」로 둔다 |
 | 0×0 대상에도 첫 통지 | ★ **이 버전의 관찰 — 받은 2020 WD 사본과 다르다**(편집자 초안은 못 봤다) |

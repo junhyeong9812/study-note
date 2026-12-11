@@ -13,7 +13,7 @@ Google Chrome 151.0.7922.173
 | | 칸 | 왜 |
 |---|---|---|
 | **달라지지 않는다** | 쿠키 통 준비 두 줄 · 격자 24칸 · 콘솔 · 서버 로그 · 차단 대조 · 프리플라이트 두 칸 | 캡처 세 번이 **한 글자도 같았다** |
-| ★★ **판·설정에 매인 칸 — 흔들릴 수 있다** | **「사이트 밖」 + `include` 네 칸에 `none=1` 이 실리는 것** | 서드파티 쿠키를 막느냐는 **브라우저의 기본 설정·정책**이다 — 이 버전(기본 프로필)에서는 실렸고, 그 탭에 CDP 스위치를 켜면 **네 칸이 바뀌었다**((5)). 판이 오르거나 정책이 바뀌면 이 네 칸부터 다시 찍는다 |
+| ★★ **판·설정에 매인 칸 — 흔들릴 수 있다** | **「사이트 밖」 + `include` 네 칸에 `none=1` 이 실리는 것** | 서드파티 쿠키를 막느냐는 **브라우저의 기본 설정·정책**이다 — 이 판(기본 프로필)에서는 실렸고, 그 탭에 CDP 스위치를 켜면 **네 칸이 바뀌었다**((5)). 판이 오르거나 정책이 바뀌면 이 네 칸부터 다시 찍는다 |
 | ★ **판에 매인 칸** | `http` 에서 `Secure` 쿠키가 **저장되는 것**(두 이름 모두) | 쿠키 명세·Chrome 의 「안전한 곳으로 치는 주소」 목록에 매인다((1)) |
 | **실행마다 달라진다** | Chrome 판 번호 · 포트 | 포트는 출력에 안 나온다 |
 
@@ -36,7 +36,7 @@ Google Chrome 151.0.7922.173
 | 무엇을 | 왜 못 보나 |
 |---|---|
 | ★★ **진짜 다른 등록 도메인(`a.example` 대 `b.example`)** | 루프백만 썼다. 「사이트 밖」은 **`127.0.0.1` 대 `localhost`** 로 흉내 냈다 — 호스트 이름이 달라 사이트가 달라진다는 것까지만 본다 |
-| **https · 진짜 `Secure`** | 전부 `http` 다. `Secure` 쿠키가 **http 에서 저장·전송된 것**은 루프백 주소라서일 수 있다((1)) — 일반 http 사이트에서 어떤지는 이 버전이 말하지 않는다 |
+| **https · 진짜 `Secure`** | 전부 `http` 다. `Secure` 쿠키가 **http 에서 저장·전송된 것**은 루프백 주소라서일 수 있다((1)) — 일반 http 사이트에서 어떤지는 이 판이 말하지 않는다 |
 | **사용자의 서드파티 쿠키 설정 화면** | 설정 화면 대신 **CDP `Network.setCookieControls`** 로 그 탭만 막았다. 사용자가 켜는 스위치와 같은 경로인지는 모른다 |
 | **서드파티 쿠키 휴리스틱 · 저장소 분할(CHIPS)** | 스위치에서 휴리스틱을 껐고 `Partitioned` 쿠키는 던지지 않았다 |
 
@@ -92,7 +92,7 @@ B 를 localhost 로 직접 열었다 → 그 자리의 쿠키 통 = ["lax=1", "n
 ```
 
 - ★★ **두 이름 모두 `lax`·`none`·`plain` 셋이 남았다 — `nosec` 은 없다.** `SameSite=None` 에 `Secure` 가 없으면 **저장되지 않았다**(예외도 경고도 페이지에 없다).
-- ★★ **`Secure` 쿠키(`none=1`)가 `http` 에서 저장됐다** — `127.0.0.1` 과 `localhost` **둘 다.** Chrome 이 이 두 주소를 **안전한 곳으로 친다**는 관찰이다(쿠키 명세를 이 버전에서 열지 않았다 — 구현 관찰로만 적는다). 그래서 이 편의 격자가 http 에서 성립한다.
+- ★★ **`Secure` 쿠키(`none=1`)가 `http` 에서 저장됐다** — `127.0.0.1` 과 `localhost` **둘 다.** Chrome 이 이 두 주소를 **안전한 곳으로 친다**는 관찰이다(쿠키 명세를 이 판에서 열지 않았다 — 구현 관찰로만 적는다). 그래서 이 편의 격자가 http 에서 성립한다.
 - ★ **같은 서버 B 인데 두 이름은 쿠키 통이 따로**다 — 각각 따로 받았고, 아래 격자에서 실리는 것도 다르다.
 
 ### (2) ★★★ 본체 — 쿠키 실림 격자: 서버는 받았는데 페이지는 못 읽은 칸
@@ -472,12 +472,12 @@ B OPTIONS /c29?id=p2&acao=origin  Cookie=(쿠키 없음)
 
 - **`Partitioned`(CHIPS) 쿠키** · **`Strict`** · **HttpOnly** 는 던지지 않았다.
 - **응답의 `Set-Cookie` 가 다른 출처 `include` 요청에서 저장되나**는 재지 않았다(이 편은 「실리나」만 봤다).
-- **https 와 진짜 등록 도메인**은 이 버전으로 못 본다(맨 위 부분 「도구가 못 보는 것」).
+- **https 와 진짜 등록 도메인**은 이 판으로 못 본다(맨 위 부분 「도구가 못 보는 것」).
 
 ## 실행 환경
 
 ★★★ **이 편의 핵심은 확인 방법 ④ 「서버 요청 로그」 — 칸마다 「서버가 쿠키를 받았나」와 「페이지가 응답을 읽었나」를 나란히 놓는 「쿠키 실림 격자」다.** 받는 쪽 2(같은 사이트의 다른 출처 · 사이트 밖) × `credentials` 3 × 서버의 응답 헤더 4 = 24칸을 던지고, 마지막 줄을 스크립트가 **「서버는 쿠키를 받았는데 페이지는 못 읽은 칸 N / 24」** 로 찍는다.\
-**기준 소스** — [WHATWG Fetch](https://fetch.spec.whatwg.org/) 의 request 의 credentials mode(「`omit`·`same-origin`·`include` — **기본은 `same-origin`**」) · HTTP-network-or-cache fetch 의 includeCredentials(「**`include` 이거나, `same-origin` 이고 response tainting 이 `basic`** 이면 참」) · 「CORS check」(「credentials mode 가 `include` 가 아니고 `Access-Control-Allow-Origin` 이 `*` 면 성공 · 아니면 **요청 출처와 같아야** · `include` 면 **`Access-Control-Allow-Credentials` 가 `true` 여야**」) · CORS protocol 과 credentials 절(「**CORS-preflight request never includes credentials**」 · 허용·불허 조합 표). 열어서 확인한 것만 적었다(기준일 2026-09-26). ★ **쿠키 자체의 규칙(`SameSite`·`Secure`·서드파티 쿠키)은 HTTP 쿠키 명세(RFC 6265bis 초안)와 브라우저 정책의 몫이고 이 버전에서 그 문서를 열지 않았다** — 그쪽 서술은 전부 **이 버전의 관찰**로만 적는다.\
+**기준 소스** — [WHATWG Fetch](https://fetch.spec.whatwg.org/) 의 request 의 credentials mode(「`omit`·`same-origin`·`include` — **기본은 `same-origin`**」) · HTTP-network-or-cache fetch 의 includeCredentials(「**`include` 이거나, `same-origin` 이고 response tainting 이 `basic`** 이면 참」) · 「CORS check」(「credentials mode 가 `include` 가 아니고 `Access-Control-Allow-Origin` 이 `*` 면 성공 · 아니면 **요청 출처와 같아야** · `include` 면 **`Access-Control-Allow-Credentials` 가 `true` 여야**」) · CORS protocol 과 credentials 절(「**CORS-preflight request never includes credentials**」 · 허용·불허 조합 표). 열어서 확인한 것만 적었다(기준일 2026-09-26). ★ **쿠키 자체의 규칙(`SameSite`·`Secure`·서드파티 쿠키)은 HTTP 쿠키 명세(RFC 6265bis 초안)와 브라우저 정책의 몫이고 이 판에서 그 문서를 열지 않았다** — 그쪽 서술은 전부 **이 버전의 관찰**로만 적는다.\
 **실행 검증** — 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 받은 것이다. 페이지는 `http://127.0.0.1:<A>` 에서 열었고, 받는 쪽은 **같은 서버 B 를 두 이름으로** 부른다 — `http://127.0.0.1:<B>`(호스트가 같고 포트만 다름) · `http://localhost:<B>`(호스트가 다름). **바깥 인터넷으로는 한 번도 요청하지 않았다.** 하네스는 [28번 주제](../28-cors-simple-and-preflight/2-summary.md)의 (1)이다.\
 **엔진은 Chrome 하나다** — **이식성을 주장하지 않는다.**\
 **선행** — ★★★ **[28번 주제](../28-cors-simple-and-preflight/2-summary.md)** — 프리플라이트가 붙는 조건과 「거부되면 본 요청은 서버에 안 간다」. ★★ **[25번 주제](../25-fetch-request-response/2-summary.md)의 (5)가 쿠키 통을 이미 쟀다** — `fetch(…, { headers: { Cookie: "evil=1" } })` 의 `Cookie` 는 **예외 없이 지워지고 쿠키 통의 `jar=1` 이 갔다** · 응답의 `Set-Cookie` 는 `get()` 으로 `null` 인데 **쿠키 통에는 들어갔다**. 여기서는 그것을 **다시 재지 않고 인용**하고 — 쿠키는 헤더로 넣는 것이 아니라 **`credentials` 로 고르는 것** — **다른 출처로 언제 실리나**로 간다.\

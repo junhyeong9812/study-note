@@ -505,7 +505,7 @@ node.children                       // Text·Comment 노드에는 없다(undefin
 
 ### 어디서 헷갈리나
 
-- **`nodeName` 의 대소문자**는 문서 종류에 달렸다. HTML 문서의 HTML 요소는 **대문자**(`P`)이고, SVG 요소나 XML 문서에서는 **원래 대소문자 그대로**다([04번 주제](../04-textcontent-innerhtml-innertext/2-summary.md)에 `SCRIPT,IMG,svg` 로 달라진 실측이 있다).
+- **`nodeName` 의 대소문자**는 문서 종류에 달렸다. HTML 문서의 HTML 요소는 **대문자**(`P`)이고, SVG 요소나 XML 문서에서는 **원래 대소문자 그대로**다([04번 주제](../04-textcontent-innerhtml-innertext/2-summary.md)에 `SCRIPT,IMG,svg` 로 갈린 실측이 있다).
 - **`tagName` 은 `Element` 에만 있고 `nodeName` 은 모든 노드에 있다.** 요소에서는 둘이 같은 값이다.
 - **「자식이 없다」를 `firstChild === null` 로 판정하면 공백에 걸린다.** 요소 기준이면 `firstElementChild === null` 이나 `childElementCount === 0` 이다.
 

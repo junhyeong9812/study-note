@@ -308,7 +308,7 @@ scrollTo 한 번 — scrollTo 부름 → scrollTo 돌아옴 → scroll → rAF �
 ```
 
 - ★★ **같은 1200px 동안 `scroll` 리스너 61번(다른 판은 60) · IO 콜백 9번**(줄 다섯) — **`scroll` 이 더 많이 불렸다(`true`).** `scroll` 은 **스크롤이 움직인 프레임마다**, IO 는 **줄을 넘은 때만** 온다. `scroll` 쪽 값은 판마다 움직였다(맨 위 부분) — **근거는 대소**다.
-- ★★★ **이것은 호출 수이지 비용이 아니다.** 「IO 가 싸다」는 **재지 않았다** — 한 번의 IO 콜백 뒤에는 **브라우저가 매 프레임 교차를 계산하는 일**이 있고, 이 버전은 그것을 **못 본다**(맨 위 부분 제5의 상태).
+- ★★★ **이것은 호출 수이지 비용이 아니다.** 「IO 가 싸다」는 **재지 않았다** — 한 번의 IO 콜백 뒤에는 **브라우저가 매 프레임 교차를 계산하는 일**이 있고, 이 판은 그것을 **못 본다**(맨 위 부분 제5의 상태).
 - ★★ **순서 — `scrollTo` 부름 → `scrollTo` 돌아옴 → `scroll` → rAF → IO.** **`scroll` 도 IO 도 `scrollTo` 안에서 안 불렸다** — 둘 다 그 뒤에 왔고, `scroll` 이 **rAF 보다 먼저**, IO 가 **rAF 보다 뒤**였다. **rAF 에서 무언가를 바꿔도 IO 가 그것을 같은 차례에 봤는지는 재지 않았다.**
 
 ```text
@@ -490,7 +490,7 @@ $ python3 wa32b-net.py quiet wa32b-35-expose.html
 ```
 
 - ★★ **70% 보이다가 0.3초 만에 치우면 0 · 1.3초 머물면 1 · 한 번 센 뒤에는 더 안 센다(`unobserve`).** IO 는 「0.5 줄을 넘었다 / 내려갔다」 두 번만 알렸고, **1초는 `setTimeout` 이 쟀다.**
-- ★ **`document.visibilityState === "visible"` 을 같이 본다** — 탭이 가려졌을 때 IO 가 무엇을 알리는지는 **이 버전이 던지지 않았다.** 그래서 「보였다」의 조건에 가시성을 직접 넣었다. 가려진 동안의 타이머를 끊으려면 [24번 주제](../24-document-lifecycle-events/2-summary.md)의 `visibilitychange` 를 같이 건다.
+- ★ **`document.visibilityState === "visible"` 을 같이 본다** — 탭이 가려졌을 때 IO 가 무엇을 알리는지는 **이 판이 던지지 않았다.** 그래서 「보였다」의 조건에 가시성을 직접 넣었다. 가려진 동안의 타이머를 끊으려면 [24번 주제](../24-document-lifecycle-events/2-summary.md)의 `visibilitychange` 를 같이 건다.
 
 ## 문법 — 형태와 규칙
 
@@ -540,7 +540,7 @@ $ python3 wa32b-net.py quiet wa32b-35-expose.html
 
 ### 6. 「IO 는 싸니까 요소마다 관찰자를 하나씩」
 
-**비용은 재지 않았다**((4)). 이 버전이 말하는 것은 **호출이 적었다**는 것뿐이다. 관찰자 하나에 요소 여럿을 `observe` 할 수 있다 — 콜백이 **`entries` 배열**을 받는 이유다.
+**비용은 재지 않았다**((4)). 이 판이 말하는 것은 **호출이 적었다**는 것뿐이다. 관찰자 하나에 요소 여럿을 `observe` 할 수 있다 — 콜백이 **`entries` 배열**을 받는 이유다.
 
 ### 7. 노출을 IO 콜백 한 번으로 센다
 
@@ -608,8 +608,8 @@ $ python3 wa32b-net.py quiet wa32b-35-expose.html
 ## 실행 환경
 
 ★★★ **이 편의 핵심은 확인 방법 ④ 「디스패치 계수기」([24번 주제](../24-document-lifecycle-events/2-summary.md)의 창 ④)를 스크롤 자리마다 돌린 「교차 격자」다** — `threshold`(0 · 0.5 · 1 · `[0,.25,.5,.75,1]`) × `rootMargin`(0 · `200px` · `-50px`) × 요소 크기(뷰포트보다 작음 200 / 큼 1200) = **24벌**을 스크롤 **일곱 자리**(관찰 시작 + 여섯)에 세워, 자리마다 **콜백이 왔나 · `isIntersecting` · `intersectionRatio`** 를 적는다(168칸). 스크립트가 **「콜백이 온 칸 N / M」과 「rootMargin 이 바꾼 칸 N / M」** 을 마지막 줄로 찍는다.\
-★★ **기준 소스 — 명세 원문을 이 버전에서 열지 못했다.** 정본은 [W3C Intersection Observer](https://www.w3.org/TR/intersection-observer/) 인데, 이 배치는 **외부 네트워크를 쓰지 않았고** 앞 배치의 명세 사본에 없다. 그래서 **이 편의 규칙 서술은 전부 「이 버전의 관찰」이고, 「명세대로다 / 명세에서 벗어났다」를 판정하지 않는다**(가이드 규칙 5 — 특히 (3)의 `isIntersecting`). 기준일 2026-09-26.\
-**실행 검증** — 모든 출력은 **Google Chrome 151.0.7922.173** headless(`--window-size=1000,800` · 이 버전의 `innerHeight` **713**)에서 받은 것이다. 스크롤은 `window.scrollTo` 뒤 **animation frame 두 장 + 태스크 하나**를 두 번 기다렸고, 호출 수를 셀 때만 **CDP `Input.synthesizeScrollGesture`**(진짜 휠 제스처)를 썼다. 하네스는 [32번 주제](../32-server-sent-events/2-summary.md)의 (1)이다.\
+★★ **기준 소스 — 명세 원문을 이 판에서 열지 못했다.** 정본은 [W3C Intersection Observer](https://www.w3.org/TR/intersection-observer/) 인데, 이 배치는 **외부 네트워크를 쓰지 않았고** 앞 배치의 명세 사본에 없다. 그래서 **이 편의 규칙 서술은 전부 「이 버전의 관찰」이고, 「명세대로다 / 명세에서 벗어났다」를 판정하지 않는다**(가이드 규칙 5 — 특히 (3)의 `isIntersecting`). 기준일 2026-09-26.\
+**실행 검증** — 모든 출력은 **Google Chrome 151.0.7922.173** headless(`--window-size=1000,800` · 이 판의 `innerHeight` **713**)에서 받은 것이다. 스크롤은 `window.scrollTo` 뒤 **animation frame 두 장 + 태스크 하나**를 두 번 기다렸고, 호출 수를 셀 때만 **CDP `Input.synthesizeScrollGesture`**(진짜 휠 제스처)를 썼다. 하네스는 [32번 주제](../32-server-sent-events/2-summary.md)의 (1)이다.\
 **엔진은 Chrome 하나다** — **이식성을 주장하지 않는다.**\
 **선행** — ★★ **[09번 주제](../09-element-geometry/2-summary.md)의 (10)** — `getBoundingClientRect()` 로 **「화면 안에 있나」를 직접 재는** 쪽. 여기는 그것을 **브라우저에게 알려 달라고 하는** 쪽이다. ★★ **[19번 주제](../19-passive-and-scroll/2-summary.md)** — `scroll` 리스너는 **막을 수 없는(passive) 알림**이고 합성 스레드가 스크롤을 먼저 한다는 것. 여기서는 그 `scroll` 리스너가 **몇 번 불리나**를 IO 콜백과 나란히 센다.\
 **경계** — ★★★ **「IO 가 스크롤 리스너보다 싸다」는 이 편이 주장하지 않는다 — 재지 않았다**(가이드 규칙 4). 센 것은 **호출 수**다((4)). ★ 마크업 쪽 **`loading="lazy"`** 는 **HTML 갈래 34번**(`img` — `loading`·`decoding`, 폴더는 아직 없다)의 몫이다. ★ **노출 집계(50% 이상 1초)는 설계 권고층**이다 — 광고 업계의 관례 수치로 흔히 쓰지만 이 편은 **그 형태를 한 번 돌려 볼 뿐**이다((7)).

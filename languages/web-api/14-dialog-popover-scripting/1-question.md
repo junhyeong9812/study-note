@@ -33,7 +33,7 @@ document.elementFromPoint(4, 4)
 ```
 
 - 일곱 칸을 두 모드에 대해 적어라.
-- **달라지는 항목이 몇 개인가**?
+- **달라지는 칸이 몇 개인가**?
 - 「모달만 포커스를 가져간다」는 맞는 말인가?
 
 ### 3. 닫고 나서 무엇이 남나 (예측)
@@ -126,7 +126,7 @@ getComputedStyle(팝).zIndex
 사라질.focus();  dialog.showModal();  사라질.remove();  dialog.close();  // ③
 ```
 
-- 세 버전의 `document.activeElement` 를 적어라.
+- 세 판의 `document.activeElement` 를 적어라.
 - ③ 이 실무에서 **어떤 화면의 모양**인가?
 
 ### 9. `popover` 의 표면을 던지면 (예측)

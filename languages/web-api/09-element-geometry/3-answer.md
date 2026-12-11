@@ -5,7 +5,7 @@
 | 달라지지 않는 항목 | 실행마다 달라지는 항목 |
 |---|---|
 | 모든 좌표·치수 · `offsetParent` 가 누구인가 · 정수/소수 여부 · `getClientRects().length` · 객체 동일성 | **창 크기를 바꾸면 절대 좌표 전부** — 그래서 배너에 `--window-size` 를 박았다 |
-| 세 버전을 돌려 **한 글자도 같았다** | 스크롤바가 먹는 **15px**(플랫폼 설정) · 인라인 조각의 폭(글꼴 치수) |
+| 세 판을 돌려 **한 글자도 같았다** | 스크롤바가 먹는 **15px**(플랫폼 설정) · 인라인 조각의 폭(글꼴 치수) |
 | — | Chrome 판 번호 |
 
 측정 조건 — **시간을 재지 않는다.** 이 주제의 읽기가 얼마나 비싼지는 [10번 주제](../10-layout-thrashing/2-summary.md)가 잰다.
@@ -76,7 +76,7 @@ offsetParent 가 무엇이 되나 — 중간 요소 #b 의 position 만 바꿨�
 
 **왜 그런가**
 
-- **다섯 중 달라지는 것은 두 가지뿐**이다 — `static` 이냐 아니냐. `relative`·`absolute`·`fixed`·`sticky` 는 **넷 다 똑같이** `offsetParent` 가 된다.
+- **다섯 중 갈리는 것은 두 가지뿐**이다 — `static` 이냐 아니냐. `relative`·`absolute`·`fixed`·`sticky` 는 **넷 다 똑같이** `offsetParent` 가 된다.
 - **`static` 이면 건너뛴다.** `#b` 를 지나 위로 올라가 **`BODY`** 에 닿았다. `offsetTop` 이 `95` 인 것은 `#a` 의 마진 60 + 패딩 10 + `#b` 의 마진 20 + 패딩 5 를 body 에서부터 잰 값이다.
 - **`static` 이 아니면 그 자리에서 멈춘다.** 그래서 `offsetTop` 이 `5`(= `#b` 의 패딩)로 떨어진다.
 - ★ **값이 바뀐 게 아니라 기준이 바뀐 것**이다. 같은 요소가 같은 자리에 있는데 **`95` 와 `5`** 로 나뉜다.
@@ -366,7 +366,7 @@ const padw = (s, n) => s + ' '.repeat(Math.max(0, n - W(s)));
 | `rotate(45deg)` 의 `226.27` | 위 출력 | 상자 치수에서 나온 값. 결론은 「외접 상자다」뿐 |
 | `offsetParent` 판정 결과 | 위 출력 | **명세가 정한 절차**다. 값이 아니라 절차를 외운다 |
 
-**안 돌려 본 것** — ① Firefox·Safari 에서의 재현(엔진이 없다). ② **`el.getBoxQuads()`** — 회전한 요소의 진짜 네 꼭짓점을 주는 Chromium 한정 API. **표면만 적었고 던지지 않았다.** ③ **`visualViewport`** — 이 버전에서는 레이아웃 뷰포트와 시각 뷰포트가 같아 **갈라 볼 수 없었다**(못 잰 것). ④ **`el.checkVisibility()`** — A11 에서 정본으로 가리켰지만 **여기서 던지지 않았다**([08번 주제](../08-getcomputedstyle/2-summary.md)도 같다). ⑤ **`DOMRect` 의 `x`/`y` 가 `left`/`top` 과 달라지는 경우**(음수 폭) — 요소에서는 안 생겨 **만들어 보지 않았다.** ⑥ **디바이스 픽셀 비가 1 이 아닌 환경**에서의 반올림 — `devicePixelRatio` 가 1 인 판에서만 쟀다. ⑦ **쓰기 쪽**(`scrollTop` 에 대입하는 것)의 경계 — [11번 주제](../11-scroll-control/2-summary.md)의 몫이다.
+**안 돌려 본 것** — ① Firefox·Safari 에서의 재현(엔진이 없다). ② **`el.getBoxQuads()`** — 회전한 요소의 진짜 네 꼭짓점을 주는 Chromium 한정 API. **표면만 적었고 던지지 않았다.** ③ **`visualViewport`** — 이 판에서는 레이아웃 뷰포트와 시각 뷰포트가 같아 **갈라 볼 수 없었다**(못 잰 것). ④ **`el.checkVisibility()`** — A11 에서 정본으로 가리켰지만 **여기서 던지지 않았다**([08번 주제](../08-getcomputedstyle/2-summary.md)도 같다). ⑤ **`DOMRect` 의 `x`/`y` 가 `left`/`top` 과 달라지는 경우**(음수 폭) — 요소에서는 안 생겨 **만들어 보지 않았다.** ⑥ **디바이스 픽셀 비가 1 이 아닌 환경**에서의 반올림 — `devicePixelRatio` 가 1 인 판에서만 쟀다. ⑦ **쓰기 쪽**(`scrollTop` 에 대입하는 것)의 경계 — [11번 주제](../11-scroll-control/2-summary.md)의 몫이다.
 
 ## 용어 풀이
 
