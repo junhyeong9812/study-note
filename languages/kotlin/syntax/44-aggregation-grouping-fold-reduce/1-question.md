@@ -108,7 +108,7 @@ fn main() {
 
 - 1번에서 `runningFold(0){+}` 과 `runningReduce{+}` 의 `empty`·`one` 칸은 각각 무엇인가?
 
-### 6. `fold` 와 `reduce` 가 달라지는 자리 (왜)
+### 6. `fold` 와 `reduce` 가 갈리는 자리 (왜)
 
 - 1번에서 두 연산은 `one`·`many` 칸이 같다. **빈 입력에서만** 달라지는 이유를 두 함수의 **서명**으로 설명하면?
 

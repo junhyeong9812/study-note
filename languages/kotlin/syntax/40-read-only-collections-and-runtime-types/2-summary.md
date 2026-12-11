@@ -499,7 +499,7 @@ except TypeError as e:
 | `map`·`filter`·`sorted` 가 새 리스트 · `asReversed` 가 뷰 | **stdlib 구현** — 이 버전에서 `===` 와 소스(`ReversedListReadOnly`·`ReversedList`)로 확인. API 문서는 **열어 보지 않았다** | (4) |
 | Java 가 `List` 를 고칠 수 있다 | **JVM 매핑의 결과**(Kotlin 컬렉션 인터페이스가 `java.util` 로 매핑) | (3) |
 
-★★ **가장 조심할 자리** — 「`listOf` 는 불변이다」라고 적으면 **언어 보장과 stdlib 구현을 한 문장에 섞은 것**이다. 타입은 「읽기 전용 참조」만 약속하고, 객체가 무엇을 거부하는지는 **`listOf` 가 이 버전에서 어떤 클래스를 돌려주느냐**다 — 그 표는 §5 에 있고 **판이 바뀌면 다시 재야** 한다.
+★★ **가장 조심할 자리** — 「`listOf` 는 불변이다」라고 적으면 **언어 보장과 stdlib 구현을 한 문장에 섞은 것**이다. 타입은 「읽기 전용 참조」만 약속하고, 객체가 무엇을 거부하는지는 **`listOf` 가 이 판에서 어떤 클래스를 돌려주느냐**다 — 그 표는 §5 에 있고 **판이 바뀌면 다시 재야** 한다.
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -561,7 +561,7 @@ except TypeError as e:
 **실행 검증** — 이 문서의 모든 출력·에러·바이트코드는 **kotlinc 2.4.20 (JRE 21.0.5)** 과 Temurin **JDK 21.0.5** 의 `javac`·`java`·`javap` 에서 실제로 얻었다. 대비 셋은 **.NET 10.0.401 의 csc** · **rustc 1.92.0** · **Python 3.12.3** 이다.\
 `kotlinc` 4회(컴파일 실패 1벌) · `javac` 1회 · `java` 3회 · `javap` 3회 · stdlib 소스 jar 1곳 · `csc`·`dotnet` 1회씩 · `rustc` 1회(실패가 결과) · `python3` 1회.\
 ★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다.
-**버전** — 읽기 전용/가변 인터페이스 분리는 **1.0**. 이 버전에서 버전에 달라지는 항목은 없다.
+**버전** — 읽기 전용/가변 인터페이스 분리는 **1.0**. 이 판에서 버전에 따라 달라지는 항목은 없다.
 **경계** — ★★★ **런타임 클래스 실측표는 [`../../언어-특성/README.md`](../../언어-특성/README.md) §5 에 있다 — 여기서 다시 재지 않는다.** 그 표가 이미 말한 것: `listOf()` → `EmptyList` · `listOf("a")` → `Collections$SingletonList` · `listOf("a","b")` → `Arrays$ArrayList`(Java 에서 `add` 예외 · **`set` 성공**) · `mutableListOf(…)` 를 `List` 로 노출 → `java.util.ArrayList`(Java 에서 `add`·`set` **성공**) · Java `List.of` → `ImmutableCollections$List12`(둘 다 예외).\
 여기는 그 표 위에서 **「구멍을 코드로 재현하고, 연산 API 를 고르는 법」** 이다 — `언어-특성/README.md` 의 목록 표가 이 주제에 준 지시 그대로다.\
 `List<out E>` 와 `MutableList<E>` 의 **stdlib 선언**은 [28번 주제](../28-generics-variance-in-out-star-where/) (3)이 소스 jar 에서 뽑았다. `as` 캐스트의 일반 규칙은 [33번 주제](../33-type-checks-and-casts-is-as/), `val` 이 참조만 잠그는 것은 [01번 주제](../01-val-var-and-basic-types/)가 정본이다. 자료구조 내부는 [`cs/data-structure/`](../../../../cs/data-structure/) 다.

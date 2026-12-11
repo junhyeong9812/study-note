@@ -333,7 +333,7 @@ lock56.cs(11,13): error CS1996: Cannot await in the body of a lock statement
 
 **언제 쓰나** — 자물쇠 안이 **길 때**(I/O·긴 계산) 무엇이 같이 멈추는지 가늠할 때.
 
-방법 — **스레드 두 개짜리 풀**에서 첫째가 자물쇠를 잡고 300ms 잡는다(`synchronized` 판은 `Thread.sleep` · `Mutex` 판은 `delay`). 50ms 뒤 둘째가 같은 자물쇠를 기다리고, 다시 50ms 뒤 **자물쇠와 무관한** 셋째를 띄운다. 150ms 쯤에 풀 스레드 둘의 상태를 찍는다.
+방법 — **스레드 두 개짜리 풀**에서 첫째가 자물쇠를 잡고 300ms 쥔다(`synchronized` 판은 `Thread.sleep` · `Mutex` 판은 `delay`). 50ms 뒤 둘째가 같은 자물쇠를 기다리고, 다시 50ms 뒤 **자물쇠와 무관한** 셋째를 띄운다. 150ms 쯤에 풀 스레드 둘의 상태를 찍는다.
 
 ```kotlin
 // block56.kt
@@ -876,7 +876,7 @@ counter = 100
 
 - **`Semaphore`**(`kotlinx.coroutines.sync`) — 한 번에 N 개까지. `Mutex` 의 일반화다 — 돌리지 않았다.
 - **`select`** — 채널 여럿 중 먼저 되는 것 하나. 이 문서는 **다루지 않았다.**
-- **`produce { }`·`actor { }` 빌더** — 채널 생산자·액터를 한 줄로 만든다. 이 버전에서 **선언의 표지(실험적 등)를 확인하지 않았다** — 그래서 (문법)의 형태는 `Channel` + `launch` 로만 썼다.
+- **`produce { }`·`actor { }` 빌더** — 채널 생산자·액터를 한 줄로 만든다. 이 판에서 **선언의 표지(실험적 등)를 확인하지 않았다** — 그래서 (문법)의 형태는 `Channel` + `launch` 로만 썼다.
 - **성능 비교** — `Mutex`·`synchronized`·`AtomicInteger`·액터의 처리량은 **JMH 판 격자**가 있어야 말할 수 있다(규칙 24). 이 문서는 재지 않았다.
 - **`-Dkotlinx.coroutines.channels.defaultBuffer`** — `BUFFERED` 의 64 를 바꾸는 JVM 속성((6) 발췌 마지막 줄의 `DEFAULT_BUFFER_PROPERTY_NAME`). 바꿔 돌리지 않았다.
 

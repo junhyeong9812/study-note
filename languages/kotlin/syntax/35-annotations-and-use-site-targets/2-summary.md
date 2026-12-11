@@ -33,7 +33,7 @@ javac 21.0.5
 | **실행마다 달라진다** | (이 주제에는 없다) | 해시코드·주소·시간을 **하나도 안 찍었다** |
 | 달라지지 않는다 | ★ 리플렉션 출력 — 멤버를 **이름으로 직접** 물었다 | `getDeclaredMethods()` 의 **순서**는 보장이 없으므로, 순서에 기대는 출력은 **한 줄로 모았다**(합성 메서드는 이름으로 골랐다) |
 | 달라지지 않는다 | `javap` 출력 · 뭉개진 이름의 해시 글자(`-DyZRee4`) | 같은 소스·같은 판이면 같다. ★ 해시 글자는 **판이 바뀌면 달라질 수 있어** 모양만 근거로 쓴다([26번 주제](../26-value-class-and-boxing/)) |
-| 달라지지 않는다 | 진단 문구 · 격자의 「달라진 항목 N / M」 | 결정적이다 |
+| 달라지지 않는다 | 진단 문구 · 격자의 「달라진 칸 N / M」 | 결정적이다 |
 
 ★ 근거 — 캡처 스크립트를 처음부터 두 번 돌려 **블록 전체를 바이트 단위로 대조**했다(수치는 3-answer 의 「실행 검증」).
 
@@ -80,7 +80,7 @@ javac 21.0.5
 | 창 | 무엇을 보여 주나 | 어디서 왔나 |
 |---|---|---|
 | ★★★ **`javap -v` 의 `RuntimeVisible…Annotations` 자리** | 애너테이션이 **어느 멤버 아래**에 기록됐나((1)(3)(5)) | ★ **핵심 확인 방법** |
-| ★★★ **Java 리플렉션 격자 — 판 두 벌을 칸마다 대조** | 매개변수·필드·게터·합성 메서드 **네 자리 × 아홉 클래스** — 「달라진 항목 N / 36」을 스크립트가 센다((2)) | 규칙 22 의 격자 |
+| ★★★ **Java 리플렉션 격자 — 판 두 벌을 칸마다 대조** | 매개변수·필드·게터·합성 메서드 **네 자리 × 아홉 클래스** — 「달라진 칸 N / 36」을 스크립트가 센다((2)) | 규칙 22 의 격자 |
 | ★★ **필드만 읽는 검증기** | 「단골」 오동작이 **에러 없이 통과**하는 모양((4)) | 이 주제의 고유 확인 방법 |
 | ★ **`kotlin-reflect`** | `@property:` 를 **Kotlin 쪽에서** 읽기((3)) | ★ 제5의 상태 — 같은 질문을 **다른 확인 방법으로** 물었다 |
 | ★ **컴파일 경고** | 2.2·2.3 이 **바뀔 것을 예고**한 문구((6)) | 이 갈래의 기본 확인 방법 |
@@ -325,7 +325,7 @@ for c in CLASSES:
 print(f"cells that differ: {diff} / {total}")
 ```
 
-- ★★★ **달라진 항목 2 / 36** — `J0 field`(2.4 에서 **새로 붙음**)와 `K0 synthetic`(2.4 에서 **새로 붙음**). 나머지 34칸은 **target 을 적은 일곱 클래스 전부 + 두 클래스의 나머지 칸**이다.
+- ★★★ **달라진 칸 2 / 36** — `J0 field`(2.4 에서 **새로 붙음**)와 `K0 synthetic`(2.4 에서 **새로 붙음**). 나머지 34칸은 **target 을 적은 일곱 클래스 전부 + 두 클래스의 나머지 칸**이다.
 - ★★★ **옛 규칙(`first-only`)은 「param · property · field 중 첫째 하나」** 라 주 생성자 `val` 이면 **언제나 매개변수 하나**였다. 2.4 규칙(`param-property`)은 **매개변수에 더해** property/field 중 하나에도 붙인다 — `-X` 도움말이 「`use '@param:' target if applicable, and also use the first of either '@property:' or '@field:'`」로 적는다.
 - ★★ **`-Xannotation-default-target=first-only` 에 경고가 붙는다** — 「`disables a stable language feature for the current language version 2.4.`」 옛 규칙은 이제 **언어 기능을 끄는 옵션**이다.
 - ★ 격자 스크립트는 **행마다 칸 수를 세어 어긋나면 멈춘다**(규칙 32). 구분자는 데이터에 안 나오는 `;` 다.
@@ -819,7 +819,7 @@ C null
 **기준 소스** — [Annotations — use-site targets](https://kotlinlang.org/docs/annotations.html#annotation-use-site-targets)(대상 목록 `file`·`field`·`property`·`get`·`set`·`all`·`receiver`·`param`·`setparam`·`delegate` · 「`property` (annotations with this target are not visible to Java)」 · 기본 규칙 「param → property → field(property 가 안 될 때)」) · [What's new in Kotlin 2.2.0](https://kotlinlang.org/docs/whatsnew22.html)(새 기본 규칙과 `@all` 이 **미리보기**로 들어온 판 · `-Xannotation-default-target=param-property`) · [What's new in Kotlin 2.4.0](https://kotlinlang.org/docs/whatsnew24.html)(「`@all` meta-target for properties」·「New defaulting rules for use-site annotation targets」가 **Stable**).
 **실행 검증** — 이 문서의 모든 출력·에러·경고·바이트코드는 **kotlinc 2.4.20 (JRE 21.0.5)** 과 Temurin **JDK 21.0.5** 의 `javac`·`java`·`javap` 에서 실제로 얻었다. C# 은 **.NET SDK 10.0.401** 의 Roslyn `csc` 를 직접 불렀다.\
 `kotlinc` 14회(`-X` 도움말 1회 · 실패 1벌) · `javac` 10회 · `java` 7회 + 격자 스크립트 안에서 4회 · `javap` 3회 · `csc` 1회 · `dotnet` 1회.\
-★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. 격자의 「달라진 항목 N / M」도 **스크립트가 세어 마지막 줄로 찍었다.**
+★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. 격자의 「달라진 칸 N / M」도 **스크립트가 세어 마지막 줄로 찍었다.**
 **버전** — ★★★ **이 주제의 답은 언어 판에 매인다.** target 없는 애너테이션의 기본 규칙이 **2.1 이하 `first-only` → 2.2·2.3 `first-only-warn` → 2.4 이상 `param-property`** 로 바뀌었다(`kotlinc -X` 의 문구 · (2)(6)). `@all:` 은 2.2 미리보기 → **2.4 Stable**((5)).
 **경계** — 프로퍼티가 **필드·게터·매개변수로 쪼개지는 것 자체**는 [16번 주제](../16-properties-backing-field-lateinit-const/)가, 값 클래스의 **이름 뭉개기**는 [26번 주제](../26-value-class-and-boxing/)가, `@delegate:` 가 붙는 위임 필드는 [17번 주제](../17-delegated-properties/)가 정본이다.\
 `@JvmField`·`@JvmName`·`@Throws` 같은 **상호운용 애너테이션**은 [목록의 **39번 주제**](../39-java-interop-annotations/)다 — 여기는 「어디에 붙나」를 **아무 애너테이션에 대해** 다룬다.\

@@ -501,7 +501,7 @@ public final class Korean implements Greeter {
 | `no-compatibility` | `public default` | **안 생긴다** | **`greet()` 자체가 없다** |
 | `disable` | `public abstract` | **생긴다** | `greet()` 있음 → `invokestatic Greeter$DefaultImpls.greet(LGreeter;)` |
 
-- ★★ **소스는 한 글자도 안 바뀌었다.** 플래그 하나로 클래스 파일의 모양이 통째로 나뉜다.
+- ★★ **소스는 한 글자도 안 바뀌었다.** 플래그 하나로 클래스 파일의 모양이 통째로 달라진다.
 - `invokespecial … InterfaceMethod Greeter.greet` 는 **`super` 호출**이다 — JVM 의 default 메서드를 직접 부른다.
 - `invokestatic … Greeter$DefaultImpls.greet(LGreeter;)` 는 **자기 자신을 첫 인자로 넘기는 정적 호출**이다. 몸통이 인터페이스 밖에 있으므로 그렇게 할 수밖에 없다.
 - `no-compatibility` 에서 `Korean` 에 `greet()` 가 아예 없는 것은 **JVM 의 인터페이스 메서드 해소에 그냥 맡긴다**는 뜻이다 — 가장 깔끔하지만 **옛 바이너리와의 호환을 버린다.**

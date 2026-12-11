@@ -357,7 +357,7 @@ error: API version 1.6 is no longer supported; use version 2.0 or greater instea
 
 - ★★★ **같은 `xs.max()` 가 1.3 까지는 `null` 을 돌려주고, 1.7 부터는 던진다** — 옛 선언은 반환 타입이 **`T?`**, 새 선언은 **`T`** 다. 그 사이 세 판(1.4 경고 → 1.5 에러 → 1.6 숨김)은 **이름을 비워 두는 기간**이었다 — 소스 애너테이션이 그렇게 적는다.
 - ★★ **새 `max()` 는 JVM 에서 `maxOrThrow` 라는 이름이다** — `mx43.kt` 의 `listOf(3, 1, 2).max()` 가 `CollectionsKt.maxOrThrow` 를 부르도록 컴파일됐다(`javap -c`). **옛 `max` 는 JVM stdlib 에 아직 있다**(`java.lang.Comparable max(java.lang.Iterable)` — 왜 남겼는지는 확인하지 않았다. 옛 판으로 컴파일된 바이너리를 위한 것으로 **보인다**). 이름이 같아 보여도 **바이트코드에서는 다른 메서드**다.
-- ★★ **옛 버전에서 직접 컴파일해 보는 것은 못 했다** — `-api-version 1.6` 을 주자 kotlinc 2.4.20 이 「`API version 1.6 is no longer supported; use version 2.0 or greater instead.`」로 거부했다. 그래서 위 표의 1.4\~1.6 칸은 **실행 관찰이 아니라 애너테이션을 읽은 것**이다(제5의 상태 — (0)).
+- ★★ **옛 판에서 직접 컴파일해 보는 것은 못 했다** — `-api-version 1.6` 을 주자 kotlinc 2.4.20 이 「`API version 1.6 is no longer supported; use version 2.0 or greater instead.`」로 거부했다. 그래서 위 표의 1.4\~1.6 칸은 **실행 관찰이 아니라 애너테이션을 읽은 것**이다(제5의 상태 — (0)).
 
 ## 문법 — 형태와 규칙
 
@@ -479,5 +479,5 @@ fun main() {
 **실행 검증** — 이 문서의 모든 출력·에러·바이트코드는 **kotlinc 2.4.20 (JRE 21.0.5)** 과 Temurin **JDK 21.0.5** 의 `java`·`javap` 에서 실제로 얻었다.\
 `kotlinc` 5회(컴파일 실패 1벌 — `-api-version 1.6` 거부) · `java` 3회 + 격자 스크립트 안에서 1회 · `javap` 2회 · stdlib 소스 jar 에서 3곳.\
 ★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **「던진 칸 N / M」은 스크립트가 스스로 센 것**이다.
-**버전** — `first`·`single`·`find`·`any`·`all`·`none`·`filter`·`elementAt` 은 **1.0** — 이 버전의 소스에서 선언 위에 `@SinceKotlin` 이 **없다**(확인만 했고 발췌하지 않았다). ★★ **`max()` 는 판에 따라 뜻이 바뀌었다** — stdlib 소스에 옛 `max(): T?` 가 **`warningSince = "1.4", errorSince = "1.5", hiddenSince = "1.6"`**, 새 `max(): T` 가 **`@SinceKotlin("1.7")`** 로 남아 있다((4)). 그 판들에서 **직접 컴파일해 보는 것은 못 했다**(아래).
+**버전** — `first`·`single`·`find`·`any`·`all`·`none`·`filter`·`elementAt` 은 **1.0** — 이 판의 소스에서 선언 위에 `@SinceKotlin` 이 **없다**(확인만 했고 발췌하지 않았다). ★★ **`max()` 는 판에 따라 뜻이 바뀌었다** — stdlib 소스에 옛 `max(): T?` 가 **`warningSince = "1.4", errorSince = "1.5", hiddenSince = "1.6"`**, 새 `max(): T` 가 **`@SinceKotlin("1.7")`** 로 남아 있다((4)). 그 판들에서 **직접 컴파일해 보는 것은 못 했다**(아래).
 **경계** — `emptyList()` 가 **싱글턴 `EmptyList`** 라는 것은 [41번 주제](../41-collection-creation-and-copying/) (4)가 정본이다 — 여기서는 그 객체가 **던지는 메시지**만 본다. `?:` 와 `firstOrNull` 을 잇는 null 안전 연산자는 [03번 주제](../03-null-safe-types/)다. 예외 계층·`Nothing` 은 [34번 주제](../34-exceptions-nothing-and-try-expression/)다.

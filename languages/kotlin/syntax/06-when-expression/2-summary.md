@@ -957,7 +957,7 @@ val u = when (x) {
   guard 가 실패했을 때 그 다음 후보부터 다시 찾기 위한 자리다. 이 문서의 예제에는 guard 가 없어 0 으로 고정돼 있다.
 - **`-jvm-target` 을 바꾸면 `when` 말고도 달라지는 것이 있다** — [02번 주제](../02-string-templates-and-raw-strings/)의 문자열 보간이\
   1.8 에서 `StringBuilder`, 그 위에서는 `invokedynamic` 이 되는 것이 같은 성격이다.\
-  **이 저장소의 Kotlin 문서는 전부 기본 타깃(1.8)을 정본으로 적고 달라지는 자리만 따로 표시한다.**
+  **이 저장소의 Kotlin 문서는 전부 기본 타깃(1.8)을 정본으로 적고 갈리는 자리만 따로 표시한다.**
 - 이 문서에서 **못 잰 것** — `-language-version 1.9` 이하는 kotlinc 2.4.20 이 거부한다\
   (`language version 1.9 is no longer supported; use version 2.0 or greater instead.`).\
   그래서 **K1 컴파일러의 `when` 바이트코드와는 비교하지 못했다.**

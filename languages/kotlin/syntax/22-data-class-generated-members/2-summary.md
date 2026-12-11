@@ -431,7 +431,7 @@ fun component1(): Int
 - 「`primary constructor of data class must only have property ('val' / 'var') parameters.`」 — 괄호에 적혀도 **`val`/`var` 가 없으면 프로퍼티가 아니라 생성자 인자**일 뿐이라 명세서에 못 오른다.
 - `componentN` 을 손으로 쓰면 「`conflicting overloads:`」가 **선언 자리와 함수 자리 두 곳에** 뜬다.
 
-### (7) ★ `equals`/`hashCode` 는 컴포넌트에 **위임**한다 — 그래서 컴포넌트가 흔들리면 같이 실행마다 달라진다
+### (7) ★ `equals`/`hashCode` 는 컴포넌트에 **위임**한다 — 그래서 컴포넌트가 흔들리면 같이 달라진다
 
 **언제 쓰나** — `data class` 안에 평범한 클래스를 넣었을 때.
 
@@ -527,7 +527,7 @@ Z true Book(isbn=978-1, stock=0) 0 978-1 3 OutOfPrint
 6. ★ **「`data class` 는 상속을 못 한다」로 외운다.** 남을 상속하는 것은 된다((6)) — 막히는 방향을 정확히 기억해야 한다.
 7. ★ **컴포넌트에 평범한 클래스를 넣고 깊은 비교를 기대한다**((7)). 컴포넌트 쪽 `equals` 가 없으면 참조 비교로 떨어진다.
 8. ★ **`data class` 가 검증도 해 줄 거라 믿는다.** 아무것도 안 해 준다 — 검증은 `init { }` 에 직접 쓴다([15번 주제](../15-class-declaration-constructors-and-init/)).
-9. ★ **`data` 를 붙이면 불변이 된다고 믿는다.** `var` 파라미터도 허용되므로 **가변 `data class` 가 정상 문법**이다. Java `record` 와 달라지는 지점이다.
+9. ★ **`data` 를 붙이면 불변이 된다고 믿는다.** `var` 파라미터도 허용되므로 **가변 `data class` 가 정상 문법**이다. Java `record` 와 갈리는 지점이다.
 
 ## 구현 세부사항 대 언어 보장
 

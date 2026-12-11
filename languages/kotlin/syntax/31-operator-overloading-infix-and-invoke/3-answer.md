@@ -267,7 +267,7 @@ C [1, 2] [1] false
 
 - ★★★ **좌변의 선언 타입이 갈래를 고른다.** `val b` 는 재대입이 안 되니 `plusAssign` 뿐 · `var ml: MutableList<Int>` 는 `plus` 가 **`List`** 를 돌려줘 좌변에 **못 들어가니** `plusAssign`(→ `Collection.add` 인라인) · `var rl: List<Int>` 는 `plusAssign` 이 **없으니** `rl = rl + 2`(→ `CollectionsKt.plus`).
 - ★★ 그래서 `B` 는 **같은 객체를 고쳤고**(`true`), `C` 는 **새 리스트를 재대입**했다(`false`, 옛 참조 `r0` 는 `[1]` 그대로).
-- ★ 출력의 **앞 두 칸만 보면 `B`·`C` 가 같다** — `===` 를 물어야 달라진다.
+- ★ 출력의 **앞 두 칸만 보면 `B`·`C` 가 같다** — `===` 를 물어야 갈린다.
 
 ### 4. ★★ 둘 다 막힌다 — 「`must override 'equals()' in Any.`」 · 「`must be a member function.`」
 
@@ -453,7 +453,7 @@ OpenJDK 64-Bit Server VM Temurin-21.0.5+11 (build 21.0.5+11-LTS, mixed mode, sha
 > 근거 — 캡처 스크립트를 처음부터 다시 돌려 **블록 전체를 바이트 단위로 대조**했다.
 >
 > 실측 — `capture.sh blocks` 와 `capture.sh blocks-recheck` 를 처음부터 따로 돌려 `normalize-shaky.py` 로 대조했다 —\
-> **블록 104개 · 동일 104 · 달라진 항목 0 · ★고칠 것 0**(30\~33 네 주제를 한 캡처로 받았다). `diff -rq` 도 차이 0 이다.\
+> **블록 104개 · 동일 104 · 흔들린 칸 0 · ★고칠 것 0**(30\~33 네 주제를 한 캡처로 받았다). `diff -rq` 도 차이 0 이다.\
 > ★ **정규화 규칙은 하나도 안 썼다** — 기본 넷(주소·PID·스레드 id·시간)에 걸리는 칸이 애초에 없었다.
 
 | 프로그램 | 무엇을 확인했나 | 돌린 방법 |

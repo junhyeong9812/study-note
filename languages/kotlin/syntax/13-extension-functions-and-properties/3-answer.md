@@ -316,7 +316,7 @@ public class Printer {
   `R`/`S` 가 달라지는 것과 둘 다 `Animal` 인 것이 **한 명령어에서 동시에** 일어난다.
 - ★ 그래서 **「확장은 오버라이드할 수 없다」는 최상위 확장에만 맞다**(10번).
 
-### 6. ★ `none` · `hi` · `''` · `null` — 달라지는 것은 **검사를 심었느냐**뿐이다
+### 6. ★ `none` · `hi` · `''` · `null` — 갈리는 것은 **검사를 심었느냐**뿐이다
 
 **출력** (`java -cp onul:kotlin-stdlib.jar NulKt`)
 
@@ -363,7 +363,7 @@ public final class NulKt {
 
 - ★★ **두 디스크립터는 한 글자도 다르지 않다**(`(Ljava/lang/String;)Ljava/lang/String;`).
   **null 가능성은 디스크립터에 안 남는다.**
-- ★ **달라지는 것은 `Intrinsics.checkNotNullParameter` 를 심었느냐 한 줄**이다.
+- ★ **갈리는 것은 `Intrinsics.checkNotNullParameter` 를 심었느냐 한 줄**이다.
   `shout` 의 3번 자리에 그것이 있고 `orNone` 에는 **없다** —
   수신자가 그냥 파라미터이므로 **파라미터의 null 규칙이 그대로 적용된 것**이다(1번).
 - **멤버였다면 애초에 불가능하다** — null 에 `invokevirtual` 을 하면 `NullPointerException` 이다.

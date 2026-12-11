@@ -499,8 +499,8 @@ warning: language version 2.0 is deprecated and its support will be removed in a
 (exit 0)
 ```
 
-- ★★ **`-language-version 1.9` 는 「`is no longer supported; use version 2.0 or greater`」로 거부**된다. 그래서 **`fun interface` 의 1.4 경계**도, **`-Xlambdas` 의 「2.0 미만이면 `class`」** 도 이 버전에서는 **못 잰 것**이다(규칙 3 — 제3의 상태). 판 경계는 문서와 도움말을 근거로 적는다.
-- ★ `2.0` 은 받되 「`deprecated`」 경고가 붙는다 — 이 버전이 재현할 수 있는 가장 오래된 언어 판이다.
+- ★★ **`-language-version 1.9` 는 「`is no longer supported; use version 2.0 or greater`」로 거부**된다. 그래서 **`fun interface` 의 1.4 경계**도, **`-Xlambdas` 의 「2.0 미만이면 `class`」** 도 이 판에서는 **못 잰 것**이다(규칙 3 — 제3의 상태). 판 경계는 문서와 도움말을 근거로 적는다.
+- ★ `2.0` 은 받되 「`deprecated`」 경고가 붙는다 — 이 판이 재현할 수 있는 가장 오래된 언어 판이다.
 
 ### (7) ★ 경계 — `suspend` 함수 타입의 서명 한 줄
 
@@ -609,7 +609,7 @@ C true
 1. SAM 변환은 **Java 인터페이스와 `fun interface` 에만** 걸린다 — 도장 없는 Kotlin 인터페이스는 격자에서 **7칸 전부** 막혔다.
 2. 변환 여부는 **받는 메서드가 아니라 인터페이스의 출신**이 정하고, **기대 타입이 SAM 인 자리** 어디서나(인자·생성자·변수 초기화) 걸린다.
 3. **Java 컴파일러는 `fun` 도장을 모른다** — Kotlin 이 못 넘기는 인터페이스에 Java 는 람다를 넘긴다.
-4. 받아 준 람다는 기본으로 **`invokedynamic`** 이고, 만드는 타입이 **`Function1` 이냐 그 인터페이스냐**가 달라진다. 함수 타입 **값**을 넘기면 어댑터가 하나 더 생긴다.
+4. 받아 준 람다는 기본으로 **`invokedynamic`** 이고, 만드는 타입이 **`Function1` 이냐 그 인터페이스냐**가 갈린다. 함수 타입 **값**을 넘기면 어댑터가 하나 더 생긴다.
 5. `-Xlambdas` 는 함수 타입 람다만, `-Xsam-conversions` 는 SAM 변환만 움직인다 — **12칸 중 9칸**이 플래그에 따라 달라졌다.
 
 ## 관련 자료
@@ -649,7 +649,7 @@ C true
 `kotlinc` 14회(`-X` 도움말 1회 · 실패 4벌 — 격자 2벌 포함) · `javac` 3회 · `java` 5회 · `javap` 2회 + 격자 스크립트 안에서 4회.\
 ★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다. 격자 두 장의 「N / M」은 **스크립트가 세어 마지막 줄로 찍었다.**
 ⚠️ **바이트코드는 기본 `-jvm-target`(1.8)** 이다. ★★★ **람다를 무엇으로 내리나는 클래스 파일 개수로 가르지 않았다** — Kotlin 2.x 는 `invokedynamic` 이 기본이라 개수가 말해 주지 않는다([14번 주제](../14-scope-functions/) (6)). **`javap -c` 의 명령과 그 명령이 만드는 타입**으로 갈랐다.
-**버전** — 함수 타입·람다·Java 인터페이스 SAM 변환은 1.0. **`fun interface` 는 1.4.** 기본 람다 전략 `indy` 는 **언어 판 2.0+**(`-X` 도움말) — ★ 이 버전은 `-language-version 1.9` 이하를 **거부**하므로 그 경계는 **못 잰 것**이다((6)).
+**버전** — 함수 타입·람다·Java 인터페이스 SAM 변환은 1.0. **`fun interface` 는 1.4.** 기본 람다 전략 `indy` 는 **언어 판 2.0+**(`-X` 도움말) — ★ 이 판은 `-language-version 1.9` 이하를 **거부**하므로 그 경계는 **못 잰 것**이다((6)).
 **경계** — ★★ **`(Int) -> Int` 가 `Function1` 이라는 것 · 22 → `FunctionN` · 람다가 `invokedynamic` 이 되는 것 · SAM 변환이 박싱을 없애는 자리**는 [10번 주제](../10-lambdas-and-higher-order-functions/) (1)(2)(7)이 정본이다 — 여기서는 **다시 재지 않고 인용**한다.\
 `a(x)` 가 `a.invoke(x)` 로 풀리는 규약은 [31번 주제](../31-operator-overloading-infix-and-invoke/)가, 수신자 있는 함수 타입(`A.() -> Unit`)은 [목록의 **37번 주제**](../37-lambdas-with-receiver-and-type-safe-builders/)가, `suspend` 함수 타입의 의미는 코루틴 주제가 정본이다 — `suspend` 는 **서명 한 줄만** 경계로 본다((7)).\
 **Java 쪽 짝** — [`../../../java/syntax/31-functional-interfaces/`](../../../java/syntax/31-functional-interfaces/)(함수형 인터페이스 지도) · [`../../../java/syntax/29-lambda-expressions/`](../../../java/syntax/29-lambda-expressions/)(Java 람다의 `invokedynamic`).

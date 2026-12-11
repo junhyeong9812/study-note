@@ -34,7 +34,7 @@ Implementation-Version: 1.11.0
 |---|---|---|
 | **실행마다 달라진다 — 프로그램이 가려 찍었다** | ★ 에러 문구 안의 **객체 해시**(`@1a2b3c` 꼴) | `ctx55.kt` 가 `@[0-9a-f]+` 를 **`@<hash>`** 로 바꿔 찍는다 — 소스에 그 줄이 보인다. 정규화 규칙(`--rule`)은 **더하지 않았다** |
 | **실행마다 달라진다 — 칸으로 안 만들었다** | ★ 스레드 이름 끝의 번호(`DefaultDispatcher-worker-N` 의 `N`) | `-worker` 앞만 찍는다 — 대조할 것은 「`main` 인가, 디스패처 스레드인가」다 |
-| 달라지지 않는다 | ★★ 격자 12행 · 호출 수 · 순서 칸 · 달라진 항목 수 | 람다 호출 횟수는 입력과 사슬만으로 정해진다 · `runBlocking` 한 스레드 위 |
+| 달라지지 않는다 | ★★ 격자 12행 · 호출 수 · 순서 칸 · 달라진 칸 수 | 람다 호출 횟수는 입력과 사슬만으로 정해진다 · `runBlocking` 한 스레드 위 |
 | 달라지지 않는다 | 콜드 로그 · `take` 로그 · 삼키기 로그 · 핫 스트림 값 | 단일 스레드 · 고정 입력 — 순서가 걸린 셋은 **다섯 판 되풀이**에서도 해시가 달라지지 않았다((3) 끝) |
 | 달라지지 않는다 | 소스 발췌(줄 번호째) · 진단 문구 · 모든 종료 코드 | jar·컴파일러가 같으면 같다 |
 | ★ **판에 매인다** | 라이브러리 **1.11.0** 의 동작 전부 — 특히 `AbortFlowException` 이라는 **내부 클래스 이름**과 에러 문구 | 판이 바뀌면 다시 돌려라 |
@@ -276,7 +276,7 @@ chains where Flow and Sequence differ in order: 0 / 4
 (exit 0)
 ```
 
-- ★★★ **`Flow` 와 `Sequence` 는 호출 수도 순서도 달라진 항목이 `0 / 4`** — 네 사슬 전부 같은 수 · 같은 `by-element` 다. `Flow` 도 **원소 하나가 사슬 끝까지 간 뒤** 다음 원소가 올라온다.
+- ★★★ **`Flow` 와 `Sequence` 는 호출 수도 순서도 달라진 칸이 `0 / 4`** — 네 사슬 전부 같은 수 · 같은 `by-element` 다. `Flow` 도 **원소 하나가 사슬 끝까지 간 뒤** 다음 원소가 올라온다.
 - ★★★ **`Flow` 와 `List` 는 호출 수가 `3 / 4` 에서 달라졌다** — 끝이 `take(2)`·`first()` 인 셋이다. `map>filter>take2` 는 `List` 가 `m=6 f=6`, `Flow` 는 **`m=3 f=3`** — 두 번째 합격(`30`)에서 멈췄다.
 - ★★ **안 달라진 한 칸은 `onEach>map>toList`** — 끝이 전부를 모으면 **모든 원소가 모든 단계를 지난다**(`p=6 m=6`). [47번 주제](../47-sequences-lazy-evaluation/) (1)에서 `toList` 끝이 호출을 못 줄이던 것과 같은 모양이다. **순서는 `4 / 4` 전부 달라졌다** — `List` 는 늘 `by-stage` 다.
 - ★ `filter>take2>map` 의 `m=2` — `take` **뒤**의 단계는 세 모양 모두 두 번뿐이다. 줄어드는 것은 `take` **앞**이다.
@@ -776,7 +776,7 @@ fun main() = runBlocking {
 ## 더 들어가면
 
 - **`buffer`·`conflate`·`channelFlow`** — 상류와 하류를 **다른 코루틴**으로 떼어 원소별 흐름을 깨는 연산자. (2)의 격자가 달라질 자리 — **돌리지 않았다.**
-- **`Flow.catch` 와 예외 투명성** — (3)의 에러 문구가 권하는 길. 하류의 예외는 안 잡고 상류의 것만 잡는다고 알려져 있지만 **이 버전에서 재지 않았다.**
+- **`Flow.catch` 와 예외 투명성** — (3)의 에러 문구가 권하는 길. 하류의 예외는 안 잡고 상류의 것만 잡는다고 알려져 있지만 **이 판에서 재지 않았다.**
 - **`stateIn`·`shareIn`** — 콜드를 핫으로 바꾸는 연산자. 몸통이 **몇 번** 도는지를 (1)의 로그 방식으로 세 볼 자리 — 돌리지 않았다.
 
 ## 실행 환경
@@ -785,7 +785,7 @@ fun main() = runBlocking {
 **실행 검증** — 이 문서의 모든 출력·에러는 **kotlinc 2.4.20 (JRE 21.0.5)** 과 Temurin **JDK 21.0.5** 의 `java` 에서 실제로 얻었다.\
 `kotlinc` 9회 · `java` 8회 + 순서가 걸린 셋(`grid55` · `take55` · `ctx55`)을 다섯 판씩 되풀이한 15회 · 소스 jar 발췌 9곳.\
 ★★★ **라이브러리 판 — `kotlinx-coroutines-core-jvm` 1.11.0**(이 머신의 gradle 캐시에 있던 판 중 가장 새 것 · 매니페스트 `Implementation-Version: 1.11.0`). `Flow`·`flow { }`·`map`·`take`·`flowOn`·`StateFlow` 는 **전부 이 라이브러리의 것**이다 — 언어 기능이 아니다.\
-★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **「달라진 항목 N / M」은 격자 프로그램이 스스로 센 것**이다.
-**버전** — `@RestrictsSuspension`·`SequenceScope` 는 stdlib 소스에 **`@SinceKotlin("1.3")`**((4)). `Flow` 쪽의 도입 판은 **이 버전의 소스에서 확인하지 않았다** — 1.11.0 에서 돌렸다는 것만 말한다.
+★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **「달라진 칸 N / M」은 격자 프로그램이 스스로 센 것**이다.
+**버전** — `@RestrictsSuspension`·`SequenceScope` 는 stdlib 소스에 **`@SinceKotlin("1.3")`**((4)). `Flow` 쪽의 도입 판은 **이 판의 소스에서 확인하지 않았다** — 1.11.0 에서 돌렸다는 것만 말한다.
 **경계** — ★★★ **같은 「끝 연산 전에는 아무 일도 안 한다」의 동기판**(`Sequence` — 호출 수 격자 · 단계별 대 원소별 · 두 번 돌기)은 [47번 주제](../47-sequences-lazy-evaluation/)가 정본이다 — 여기서는 **같은 사슬을 `Flow` 열과 함께 한 격자로** 다시 센다. **`suspend` 호출 규칙**(어디서 부르면 막히나 — 진단 두 종)은 [52번 주제](../52-coroutine-basics-suspend-scope-launch-async/), **취소가 `CancellationException` 이라는 것과 그것을 삼키면 생기는 일**은 [53번 주제](../53-structured-concurrency-job-cancellation-exceptions/), **디스패처와 `withContext`** 는 [54번 주제](../54-coroutine-context-dispatchers-and-withcontext/)가 정본이다.\
 교차 갈래 — **Python 제너레이터**의 「한 번 소진하면 끝」은 [Python 17번](../../../python/syntax/17-generators-yield/) · **JS 제너레이터**의 「불러도 본문은 안 돈다」는 [JS 20번](../../../js/syntax/20-generators/) · **비동기 이터레이터**(`for await`)는 [JS 40번](../../../js/syntax/40-async-iteration-and-for-await/) · **Java `Stream`** 의 지연과 한 번 쓰기는 [Java 44번](../../../java/syntax/44-stream-creation/)·[Java 45번](../../../java/syntax/45-intermediate-operations/) 이 쟀다 — 이 문서는 그것들을 **다시 돌리지 않았다.**

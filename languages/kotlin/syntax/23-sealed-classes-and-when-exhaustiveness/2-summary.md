@@ -575,7 +575,7 @@ sealflowbad.kt:7:12: error: 'when' expression must be exhaustive. Add the 'Scrol
                                Add the 'Scroll' branch or an 'else' branch.
 ```
 
-- ★★ **같은 `when`, 같은 가지인데 앞줄 한 줄에 따라 통과와 에러가 달라진다.** 완결성 판정이 **가지 목록만 보는 것이 아니라 그 지점까지의 데이터 흐름을 본다**는 뜻이다.
+- ★★ **같은 `when`, 같은 가지인데 앞줄 한 줄에 따라 통과와 에러가 갈린다.** 완결성 판정이 **가지 목록만 보는 것이 아니라 그 지점까지의 데이터 흐름을 본다**는 뜻이다.
 - ★ `Boolean` 주체도 같은 갈래다 — `flag(b)` 는 `true`/`false` **둘만 덮고 `else` 가 없는데** 통과한다(`C 켜짐 꺼짐`). **`Boolean` 의 값 공간이 둘뿐이라는 것을 컴파일러가 안다.**
 - ★★ **판 확인** — Kotlin 목록의 판 이력표가 「23 `when` 완결성 — 데이터 흐름 기반 검사 = Stable **2.3.0**(2.2.20 도입)」이라고 적어 뒀고, **2.4.20 에서 경고 한 줄 없이 통과**하는 것을 직접 던져 확인했다.\
   ★ 다만 이 실행이 증명한 것은 「**2.4.20 에서는 된다**」뿐이다. 「2.2 이전에는 안 됐다」는 **이 환경에서 못 잰다** — `-language-version` 으로 옛 판을 되살리는 길이 2.4.20 에서 막혀 있기 때문이다(Kotlin 목록 「실행 환경」).
@@ -719,7 +719,7 @@ Intruder.java:2: error: constructor Shape in class Shape cannot be applied to gi
 - ★★ **1.8 판에서는 에러가 1건, 17 판에서는 2건**이다. 늘어난 한 줄이 바로 「`class is not allowed to extend sealed class: Shape (as it is not listed in its 'permits' clause)`」 — **JVM 층의 규칙**이다.
 - 1.8 판에서도 막히기는 한다. 다만 막는 근거가 다르다 — **`private` 생성자**에 걸려 「`constructor Shape in class Shape cannot be applied to given types;`」가 난다. 합성 생성자(`Shape(DefaultConstructorMarker)`)는 `ACC_SYNTHETIC` 이라 **javac 가 아예 안 본다.**
 - ★ 그래서 정확히 적으면 — 「**같은 규칙을 두 층이 각각 다른 방식으로 막는다**」이고, 어느 층이 도는지는 **`-jvm-target` 이 정한다.**
-- ★ [`../../../java/syntax/15-sealed-classes/`](../../../java/syntax/15-sealed-classes/)와 겹치는 것이 `PermittedSubclasses` 다. **Java 쪽이 그 속성의 정본**이고 여기서는 **Kotlin 이 어느 버전에서 그것을 내보내는지**까지만 본다.
+- ★ [`../../../java/syntax/15-sealed-classes/`](../../../java/syntax/15-sealed-classes/)와 겹치는 것이 `PermittedSubclasses` 다. **Java 쪽이 그 속성의 정본**이고 여기서는 **Kotlin 이 어느 판에서 그것을 내보내는지**까지만 본다.
 
 ## 문법 — 형태와 규칙
 
@@ -836,7 +836,7 @@ Z [ok:hi, err:404, empty] 3
 - [6번 주제](../06-when-expression/) — `when` 식. **가지의 형태·guard·바이트코드 분기와 런타임 예외**가 거기가 정본이고, 여기는 **하위 타입을 늘렸을 때의 파급**부터다.
 - [20번 주제](../20-interfaces-default-impl-and-super/) — 인터페이스. `sealed interface` 가 그 위에 선다.
 - [22번 주제](../22-data-class-generated-members/) — `data class`·`data object`. **변형을 무엇으로 만들 것인가**가 거기다.
-- [24번 주제](../24-enum-class-vs-sealed/) — `enum` 과의 선택 기준. **완결성은 둘 다 되고, 달라지는 것은 데이터와 인스턴스 수**다.
+- [24번 주제](../24-enum-class-vs-sealed/) — `enum` 과의 선택 기준. **완결성은 둘 다 되고, 갈리는 것은 데이터와 인스턴스 수**다.
 - [`../../../rust/syntax/18-match-and-exhaustiveness/`](../../../rust/syntax/18-match-and-exhaustiveness/) — **같은 격자로 같은 실험**을 한 편. (3)의 대비가 거기서 나왔다.
 - [`../../../java/syntax/15-sealed-classes/`](../../../java/syntax/15-sealed-classes/) — Java `sealed`. **`PermittedSubclasses` 속성의 정본**이 거기다.
 - [`../../../java/syntax/23-switch-pattern-matching/`](../../../java/syntax/23-switch-pattern-matching/) — Java 21 패턴 `switch`. **Java 가 같은 자리에 도착한 방식**이 거기다.

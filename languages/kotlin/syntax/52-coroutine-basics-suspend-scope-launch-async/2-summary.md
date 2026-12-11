@@ -419,7 +419,7 @@ launch: after delay
 | **Python `async def`** | 코루틴 객체만 나오고 **몸통 0줄** — `await`·`asyncio.run` 이 돌린다 | [Python 51번](../../../python/syntax/51-asyncio-coroutine-basics/) |
 | **C# `async`** | ★ **이 문서는 재지 않았다** — C# 갈래 목록([`csharp/syntax/README.md`](../../../csharp/syntax/README.md))의 **40번**이 서면 이 칸을 채운다 | — |
 
-★★ **가장 크게 달라지는 자리** — Python 과 C# 은 **부르는 쪽이 일반 함수여도** 부를 수는 있다(객체·작업이 나온다). Kotlin 은 **부르는 쪽이 `suspend` 가 아니면 컴파일이 안 된다**((2)).
+★★ **가장 크게 갈리는 자리** — Python 과 C# 은 **부르는 쪽이 일반 함수여도** 부를 수는 있다(객체·작업이 나온다). Kotlin 은 **부르는 쪽이 `suspend` 가 아니면 컴파일이 안 된다**((2)).
 
 ```kotlin
 // block52.kt
@@ -673,7 +673,7 @@ two direct calls took at least 200ms: true
 
 ## 실행 환경
 
-**기준 소스** — **이 버전의 stdlib 소스 jar**(`kotlin-stdlib-sources.jar` 2.4.20)의 `kotlin.coroutines.intrinsics`(`COROUTINE_SUSPENDED`) · **`kotlinx-coroutines-core-jvm` 1.11.0 의 소스 jar**(같은 판 — 53번 주제에서 발췌). ★ 공식 문서 페이지와 KEEP 문서는 **이 작업에서 열지 못했다**(외부 네트워크를 쓰지 않았다) — 설계 논거는 [`../../언어-특성/README.md`](../../언어-특성/README.md) §6 이 원고째 인용한다.
+**기준 소스** — **이 판의 stdlib 소스 jar**(`kotlin-stdlib-sources.jar` 2.4.20)의 `kotlin.coroutines.intrinsics`(`COROUTINE_SUSPENDED`) · **`kotlinx-coroutines-core-jvm` 1.11.0 의 소스 jar**(같은 판 — 53번 주제에서 발췌). ★ 공식 문서 페이지와 KEEP 문서는 **이 작업에서 열지 못했다**(외부 네트워크를 쓰지 않았다) — 설계 논거는 [`../../언어-특성/README.md`](../../언어-특성/README.md) §6 이 원고째 인용한다.
 **실행 검증** — 이 문서의 모든 출력·에러·바이트코드는 **kotlinc 2.4.20 (JRE 21.0.5)** 과 Temurin **JDK 21.0.5** 의 `java`·`javap` 에서 실제로 얻었다.\
 `kotlinc` 9회(호출 규칙 격자 스크립트 안의 1회 포함) · `java` 6회 + 순서 로그 셋을 다섯 판씩 되풀이한 15회 · `javap` 3회 · stdlib 소스 jar 발췌 2곳.\
 ★★★ **라이브러리 판 — `kotlinx-coroutines-core-jvm` 1.11.0**(이 머신의 gradle 캐시에 있던 판 중 가장 새 것 · 매니페스트 `Implementation-Version: 1.11.0` · 클래스 메타데이터 `mv=[2,2,0]` 이라 kotlinc 2.4.20 이 **그대로 읽는다** — `-Xskip-metadata-version-check` 불필요). `launch`·`async`·`runBlocking`·`delay`·`yield` 는 **이 라이브러리의 것**이다. 라이브러리 판이 결과를 바꿀 수 있어 **실행마다 달라지는 항목 표에 판을 선언**한다.\

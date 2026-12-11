@@ -8,7 +8,7 @@
 |---|---|---|
 | **언어 보장** | 명세·공식 문서가 약속한 것 | ★★★ context parameter 는 **이름으로만** 쓴다 — 암묵 수신자가 **아니다** · 호출 자리에서 **타입으로** 찾는다 · 같은 층에 둘이면 **모호성 에러** · `_` 와 `contextOf<T>()` · context receivers 는 **폐기** |
 | **구현(JVM 백엔드)** | kotlinc 가 JVM 으로 내리는 방식 | ★★ context parameter 가 **맨 앞 매개변수** · 확장 수신자보다 **더 앞** · 확장 함수와 **디스크립터가 같다** |
-| **이 버전의 관찰** | kotlinc 2.4.20 에서 이번에 본 것 | ★ 판 격자의 진단 문구 · ★ `-Xcontext-parameters` 도움말이 아직 「experimental」이라 적는 것 · ★ **`-language-version 2.1` 에서도 플래그로 켜지는 것** |
+| **이 판의 관찰** | kotlinc 2.4.20 에서 이번에 본 것 | ★ 판 격자의 진단 문구 · ★ `-Xcontext-parameters` 도움말이 아직 「experimental」이라 적는 것 · ★ **`-language-version 2.1` 에서도 플래그로 켜지는 것** |
 
 ## 이 판
 
@@ -30,14 +30,14 @@ info: kotlinc-jvm 2.4.20 (JRE 21.0.5+11-LTS)
 
 ## 한눈에 — 쉽게 말하면
 
-**context parameter 는 「이 일은 로거가 옆에 있을 때만 한다」는 출입 조건이다.** 함수를 부르는 사람이 로거를 **손에 잡고 있으면**(`with(Logger(…)) { … }`) 컴파일러가 **알아서 건네준다.** 인자 목록에 적지 않아도 된다.
+**context parameter 는 「이 일은 로거가 옆에 있을 때만 한다」는 출입 조건이다.** 함수를 부르는 사람이 로거를 **손에 쥐고 있으면**(`with(Logger(…)) { … }`) 컴파일러가 **알아서 건네준다.** 인자 목록에 적지 않아도 된다.
 ★ 그런데 건네받은 로거는 **이름표를 단 채로** 들어온다 — 안에서 `log.log(…)` 처럼 **이름을 불러야** 쓴다. 수신자 람다([37번 주제](../37-lambdas-with-receiver-and-type-safe-builders/))처럼 **방 자체가 로거가 되지는 않는다** — `log(…)` 만 쓰면 「그런 것 없다」다.
 옛 형태(context receivers)는 **이름표 없이 방이 되는 쪽**이었고, 그래서 폐기됐다.
 
 | 비유 | 실체 | 이 문서에서 |
 |---|---|---|
 | 출입 조건 — 로거가 옆에 있을 것 | `context(log: Logger) fun work()` | (1)(2) |
-| 손에 잡고 있으면 알아서 건넨다 | 호출 자리에서 **타입으로** 찾는다 | (2) |
+| 손에 쥐고 있으면 알아서 건넨다 | 호출 자리에서 **타입으로** 찾는다 | (2) |
 | 이름표를 달고 들어온다 | **이름으로만** 쓴다 — 암묵 수신자가 아니다 | (4) ★ |
 | 이름표 없이 방이 되는 옛 형태 | context receivers(`context(Logger)`) — 폐기 | (1) |
 | 누가 건넸는지 모르면 | 「`no context argument … found`」 · 둘이면 「`multiple potential …`」 | (4) |
@@ -178,7 +178,7 @@ cells that compiled: 5 / 24
 
 - ★★★ **통과는 24칸 중 5칸**이고 **전부 새 문법(`ctxp.kt`)** 이다 — 2.1·2.2·2.3 은 **`-Xcontext-parameters` 가 있을 때만**, **2.4 는 플래그 없이도** 통과한다. 플래그 없는 2.1\~2.3 은 「`the feature "context parameters" is only available since language version 2.4`」 — **컴파일러 스스로 경계를 2.4 라고 말한다.**
 - ★★★ **옛 문법(`ctxr.kt`)은 12칸 전부 실패**다. 2.4 에서 옛 문법을 새 문법으로 읽어 「`context parameters must be named. Use '_' to declare an anonymous context parameter.`」가 되고, 플래그 없는 2.1\~2.3 은 「`experimental context receivers are superseded by context parameters.`」가 먼저 나온다.
-- ★★ **`-Xcontext-receivers` 는 어느 버전에서도 통과시키지 않는다** — 새 문법 파일에 줘도 실패다(「`superseded`」). 플래그 자체가 거부된다.
+- ★★ **`-Xcontext-receivers` 는 어느 판에서도 통과시키지 않는다** — 새 문법 파일에 줘도 실패다(「`superseded`」). 플래그 자체가 거부된다.
 - ★★ **2.4 + `-Xcontext-parameters` 는 경고 1** — 「`the argument '-Xcontext-parameters' is redundant for the current language version 2.4.`」(아래 블록). 2.1 은 모든 칸에 경고 1 — 판 자체가 deprecated 라는 경고다(격자는 경고를 **개수로만** 셌다).
 - ★ **2.1 에서도 플래그로 켜진다** — 「2.2 에 실험으로 들어왔다」는 **컴파일러 판**의 이야기이고, `-language-version` 은 **2.4.20 컴파일러가 흉내 내는 언어 판**이라 둘이 같은 축이 아니다. 격자로 「2.2 실험」을 **확인하지는 못했다**(제5의 상태 — (0)).
 
@@ -353,7 +353,7 @@ s9 tag=J tx=8
 ```
 
 - ★★★ **context parameter 는 맨 앞 매개변수**다 — `ctx1(Logger, int)`. 그리고 **확장 함수 `ext1(Logger, int)` 과 디스크립터가 같다.** [37번 주제](../37-lambdas-with-receiver-and-type-safe-builders/) (4)가 수신자 람다에서 본 「수신자 = 첫 인자」와 **같은 모양**이다.
-- ★★ **둘을 가르는 것은 JVM 이 아니라 Kotlin 컴파일러**다 — 몸통 안에서 `this` 가 되느냐((4))는 **메타데이터**가 정하고, 바이트코드 서명에는 흔적이 없다(37 (4)의 `ExtensionFunctionType` 과 같은 결론을 **이 버전에서 다시 재지는 않았다** — 여기서 본 것은 디스크립터가 같다는 것까지다).
+- ★★ **둘을 가르는 것은 JVM 이 아니라 Kotlin 컴파일러**다 — 몸통 안에서 `this` 가 되느냐((4))는 **메타데이터**가 정하고, 바이트코드 서명에는 흔적이 없다(37 (4)의 `ExtensionFunctionType` 과 같은 결론을 **이 판에서 다시 재지는 않았다** — 여기서 본 것은 디스크립터가 같다는 것까지다).
 - ★★ **context 가 확장 수신자보다 앞**이다 — `both(Logger, Tx, String, int)`. 선언 순서(`context(…)` → `String.` → `(n)`)가 그대로 매개변수 순서다.
 - ★ **Java 는 그냥 넘긴다** — `CtxsigKt.ctx1(j, 5)`. Java 에게는 **「암묵으로 건넨다」가 없다.**
 
@@ -472,7 +472,7 @@ fun main() {
 - 가까운 층이 이긴다 · **같은 층에 같은 타입 둘**이면 모호성 에러((2)(4)).
 - **`contextOf<T>()`** — 이름 없이 받은 것을 꺼낸다((2)).
 - **2.4 부터 플래그 없이** — 그 전 `-language-version` 은 `-Xcontext-parameters` 가 필요하다((1)).
-- 옛 **`context(Type)`**(context receivers)은 **어느 버전에서도 통과하지 않는다**((1)).
+- 옛 **`context(Type)`**(context receivers)은 **어느 판에서도 통과하지 않는다**((1)).
 
 ## 어디서 틀리나
 
@@ -493,7 +493,7 @@ fun main() {
 | 가까운 층이 이긴다 | **언어 보장**(해소 규칙 — 「same scope level」의 뜻) · 이 버전에서 확인 | (2) |
 | `_` · `contextOf<T>()` | **언어 보장** | 문서 · (2) |
 | context receivers 폐기 | **언어의 결정**(상태표 「Revoked」) | (1) |
-| 2.4.0 Stable · 2.2.0 도입 | **언어 판의 사실**(상태표) — ★ 2.2 쪽은 **이 버전에서 못 쟀다** | (1) |
+| 2.4.0 Stable · 2.2.0 도입 | **언어 판의 사실**(상태표) — ★ 2.2 쪽은 **이 판에서 못 쟀다** | (1) |
 | context parameter → **맨 앞 매개변수** · 확장 수신자보다 앞 | ★★ **JVM 백엔드의 구현** | (3) |
 | 확장 함수와 디스크립터가 같다 | ★ **JVM 백엔드의 구현** | (3) |
 | `-language-version 2.1` 에서 플래그로 켜지는 것 · 도움말의 「experimental」 | **이 버전(2.4.20)의 관찰** | (1) |
@@ -515,7 +515,7 @@ fun main() {
 
 ## 핵심 문장
 
-1. context parameters 는 **2.4 에서 플래그 없이** 되고, 그 아래 `-language-version` 은 `-Xcontext-parameters` 가 있어야 한다 — 옛 context receivers 는 **어느 버전에서도** 안 된다(격자 5 / 24).
+1. context parameters 는 **2.4 에서 플래그 없이** 되고, 그 아래 `-language-version` 은 `-Xcontext-parameters` 가 있어야 한다 — 옛 context receivers 는 **어느 판에서도** 안 된다(격자 5 / 24).
 2. context parameter 는 **이름으로만** 쓴다 — 몸통 안에서 `this` 도, 멤버의 암묵 호출도 없다. **그것이 수신자와의 차이**다.
 3. 호출 자리에서 컴파일러가 **타입으로** 찾아 건넨다 — 가까운 층이 이기고, 같은 층에 둘이면 에러다.
 4. JVM 에서 context parameter 는 **맨 앞 매개변수**이고, 확장 함수와 **디스크립터가 같다** — 둘을 가르는 것은 Kotlin 컴파일러뿐이다.
@@ -574,6 +574,6 @@ L
 `kotlinc` 격자 24회 + 단독 10회(컴파일 실패 4벌) · `javac` 1회 · `java` 5회 · `javap` 1회 · stdlib 소스 jar 에서 `contextOf` 선언 1곳.\
 ★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **판 격자의 「통과 N / M」은 스크립트가 스스로 센 것**이다.
 **버전** — context parameters 는 **2.2.0 에 실험으로 들어와 2.4.0 에 Stable**(상태표). 그 전신 context receivers 는 **1.6.20 실험 → 폐기**(문서가 1.6.20 의 what's new 로 링크한다).\
-★★ **이 버전에서 「2.2 실험」은 잴 수 없었다** — 그것은 **컴파일러 2.2.0 이 나왔을 때의 성질**이고, 이 머신의 컴파일러는 2.4.20 하나다. `-language-version` 을 낮춰도 **2.4.20 컴파일러가 그 판을 흉내 낼 뿐**이다((1)).
+★★ **이 판에서 「2.2 실험」은 잴 수 없었다** — 그것은 **컴파일러 2.2.0 이 나왔을 때의 성질**이고, 이 머신의 컴파일러는 2.4.20 하나다. `-language-version` 을 낮춰도 **2.4.20 컴파일러가 그 판을 흉내 낼 뿐**이다((1)).
 **경계** — ★★★ **수신자 람다가 `Function1` 의 첫 인자로 내려가는 것**은 [37번 주제](../37-lambdas-with-receiver-and-type-safe-builders/) (4)가 이미 쟀다 — 여기서는 **context parameter 가 같은 자리에 앉는가**만 더한다((3)).\
 확장 함수의 수신자는 [13번 주제](../13-extension-functions-and-properties/), `with`/`run` 이 암묵 수신자를 여는 것은 [14번 주제](../14-scope-functions/)가 정본이다.

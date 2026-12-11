@@ -458,16 +458,16 @@ public actual inline fun String.uppercase(): String = (this as java.lang.String)
 
 | 실행마다 달라진다 | 달라지지 않는다 |
 |---|---|
-| **없다** — 실행 시간을 찍지 않았다 | 두 판 격자 · 로케일 판 격자 · 과한 칸 격자 · 달라진 항목 수 |
+| **없다** — 실행 시간을 찍지 않았다 | 두 판 격자 · 로케일 판 격자 · 과한 칸 격자 · 달라진 칸 수 |
 | ★ 환경에 매인다 — 첫 격자는 **기본 로케일 `ko`/`KR`** 에서 찍었다 | 진단 문구와 `줄:칸` · `javap` 의 명령과 상수 풀 번호 · 명령 비교 수 · 모든 **종료 코드** |
 
 > 근거 — 캡처 스크립트를 처음부터 다시 돌려 **블록 전체를 대조**했다.
 
-실측 — `capture.sh blocks` 와 `capture.sh blocks-re` 를 처음부터 따로 돌려 `normalize-shaky.py` 로 대조했다 — **블록 109개 · 동일 109 · 달라진 항목 0 · ★고칠 것 0**(54\~58 다섯 주제를 한 캡처로 받았다 — 이 주제 몫은 출력 10 · 소스 13 · 환경 5). 추가한 정규화 규칙은 없다.
+실측 — `capture.sh blocks` 와 `capture.sh blocks-re` 를 처음부터 따로 돌려 `normalize-shaky.py` 로 대조했다 — **블록 109개 · 동일 109 · 흔들린 칸 0 · ★고칠 것 0**(54\~58 다섯 주제를 한 캡처로 받았다 — 이 주제 몫은 출력 10 · 소스 13 · 환경 5). 추가한 정규화 규칙은 없다.
 
 | 프로그램 | 무엇을 확인했나 | 돌린 방법 |
 |---|---|---|
-| `Legacy57.java` · `idiom57.kt` · `pair57.py` | ★★★ 두 판 격자 — 사례 5 × 입력 17 | `javac`·`kotlinc` → `java` 두 번(표준 출력을 파일로) → `diff` → `pair57.py`(행마다 칸 수 검사 · 달라진 항목 수를 센다) |
+| `Legacy57.java` · `idiom57.kt` · `pair57.py` | ★★★ 두 판 격자 — 사례 5 × 입력 17 | `javac`·`kotlinc` → `java` 두 번(표준 출력을 파일로) → `diff` → `pair57.py`(행마다 칸 수 검사 · 달라진 칸 수를 센다) |
 | 같은 둘 + `keep57.kt` | ★★ 로케일 판 격자 | `java -Duser.language=tr -Duser.country=TR` |
 | `pay57v2.kt` · `PaySwitch57.java` | ★★ 하위 타입 추가 — 컴파일 오류 | `kotlinc` · `javac` (종료 코드째) |
 | `PayChain57.java` · `pay57e.kt` | ★★ 하위 타입 추가 — 조용히 통과 | `javac`·`kotlinc` → `java` |
@@ -480,7 +480,7 @@ public actual inline fun String.uppercase(): String = (this as java.lang.String)
 
 **★ 실행해 봤더니 예상과 달랐던 것 — 세 건**
 
-1. ★★★ **두 버전을 갈라놓은 것은 입력이 아니라 로케일이었다** — 1번에서 0 칸이던 격자가 JVM 플래그 하나로 1 칸이 됐다. 그리고 **뜻을 바꾼 쪽은 Kotlin 판**이었다(`toUpperCase` 를 글자 그대로 옮기면 컴파일 오류라 `uppercase` 로 바꿀 수밖에 없다).
+1. ★★★ **두 판을 갈라놓은 것은 입력이 아니라 로케일이었다** — 1번에서 0 칸이던 격자가 JVM 플래그 하나로 1 칸이 됐다. 그리고 **뜻을 바꾼 쪽은 Kotlin 판**이었다(`toUpperCase` 를 글자 그대로 옮기면 컴파일 오류라 `uppercase` 로 바꿀 수밖에 없다).
 2. ★★ **`when` + `else` 가 Java `else throw` 보다 더 조용했다** — 「Kotlin 이 더 안전하다」가 `else` 한 줄로 뒤집힌다.
 3. ★ **Java 21 패턴 `switch` 도 같은 자리에서 막았다** — 「컴파일러가 새 하위 타입을 잡아 준다」는 Kotlin 고유가 아니었다.
 

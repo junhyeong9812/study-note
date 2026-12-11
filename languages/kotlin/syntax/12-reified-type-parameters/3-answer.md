@@ -501,15 +501,15 @@ OpenJDK 64-Bit Server VM Temurin-21.0.5+11 (build 21.0.5+11-LTS, mixed mode, sha
 | `bad8.kt` | 소거된 `T` 로 `Array(n) { }` 를 못 만드는 것 | `kotlinc` (컴파일 실패가 결과) |
 | `warn1.kt` | `reified` 가 「의미 없다」 경고를 **끄는 것** | `kotlinc` (경고 1건 · `exit 0`) |
 | `icode.kt` | `is T`·`T::class`·`typeOf<T>()` 가 호출 자리에서 펼쳐지는 것 + 선언 쪽 자리표 | `kotlinc` → `javap -c -p` |
-| `icode.kt` (타깃 21) | 결론이 `-jvm-target` 에 달라지지 않는 것 | `kotlinc -jvm-target 21` → `javap -c -p` → `diff` |
+| `icode.kt` (타깃 21) | 결론이 `-jvm-target` 에 따라 달라지지 않는 것 | `kotlinc -jvm-target 21` → `javap -c -p` → `diff` |
 | `ex.kt` | `A`\~`I` — 타입 인자가 안 살아나는 것·박싱·`typeOf` | `kotlinc` → `java` **2벌**(reflect 유·무) |
 | `nul2.kt` | null 가능성은 **살아나는 것**(`ifnull` 대 `instanceof`) | `kotlinc` → `java` + `javap -c -p` |
 | `api.kt` + `UseReified.java` | `javac` 가 `reified` 함수를 **못 보는 것** | `kotlinc` → `javac` (컴파일 실패가 결과) |
 | `api.kt` + `UseRefl.java` | 리플렉션으로 찾을 수는 있으나 **부르면 예외** | `javac` → `java` |
 | `mk.kt` | 리플렉션 우회가 **런타임으로 밀리는 것** | `kotlinc` → `java` |
 | `arr.kt` | `reified` 로 만든 배열의 **런타임 원소 타입** | `kotlinc` → `java` |
-| `use.kt` | `T::class` 와 `typeOf<T>()` 가 달라지는 지점 · 실무 2단 API | `kotlinc` → `java` **2벌**(reflect 유·무) |
-| `cast2.kt` · `cast3.kt` | 소거된 `as T` 가 **조용한 통과**하는 것과 검사가 밀리는 자리 | `kotlinc` → `java` + `javap -c -p` |
+| `use.kt` | `T::class` 와 `typeOf<T>()` 가 갈리는 지점 · 실무 2단 API | `kotlinc` → `java` **2벌**(reflect 유·무) |
+| `cast2.kt` · `cast3.kt` | 소거된 `as T` 가 **조용히 통과**하는 것과 검사가 밀리는 자리 | `kotlinc` → `java` + `javap -c -p` |
 | `arr2.kt` | `Array<Any?>` 를 `Array<String?>` 로 **못 속이는 것** | `kotlinc` → `java` |
 
 **구현 의존 항목** — `javap` 의 명령 이름·상수 풀 번호, `Intrinsics.reifiedOperationMarker` 라는 이름과 그 정수 코드(3/4/6),

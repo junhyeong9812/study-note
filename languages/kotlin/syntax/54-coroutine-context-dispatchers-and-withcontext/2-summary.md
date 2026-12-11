@@ -694,5 +694,5 @@ CoroutineName(form54)
 `kotlinc` 7회 · `java` 6회 + 순서 로그 셋을 세 판씩 되풀이한 9회 · 코루틴 소스 jar 발췌 8곳.\
 ★★★ **라이브러리 판 — `kotlinx-coroutines-core-jvm` 1.11.0**(이 머신의 gradle 캐시에 있던 판 중 가장 새 것 · 매니페스트 `Implementation-Version: 1.11.0`). 디스패처·`withContext`·`CoroutineName` 은 전부 **이 라이브러리의 것**이고 언어에는 `CoroutineContext`·`ContinuationInterceptor` **인터페이스만** 있다.\
 ★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **「줄을 선 칸 N / M」은 격자 프로그램이 스스로 센 것**이다.
-**버전** — `limitedParallelism(parallelism, name)` 의 `name` 인자 판은 이 버전의 소스에 있다(도입 판은 **확인하지 않았다**). `Dispatchers.IO` 의 기본 상한은 KDoc 에 「64 또는 코어 수 중 큰 쪽」((5)).
+**버전** — `limitedParallelism(parallelism, name)` 의 `name` 인자 판은 이 판의 소스에 있다(도입 판은 **확인하지 않았다**). `Dispatchers.IO` 의 기본 상한은 KDoc 에 「64 또는 코어 수 중 큰 쪽」((5)).
 **경계** — ★★★ 「코루틴은 스레드가 아니라 컴파일러 변환」이라는 **논지**와 「JDBC 는 결국 `withContext(IO)` 로 격리된다 · 가상 스레드와의 대비」는 [`../../언어-특성/README.md`](../../언어-특성/README.md) §6 이 정본이다. **`suspend` 호출 규칙 · `runBlocking` 이 스레드 하나로 돈다 · `delay` 대 `Thread.sleep` 끼어들기**는 [52번 주제](../52-coroutine-basics-suspend-scope-launch-async/)가 쟀다 — 여기서는 인용만 한다. **`Job` 트리에서 취소·예외가 번지는 규칙**은 [53번 주제](../53-structured-concurrency-job-cancellation-exceptions/)다. 공유 가변 상태(`Mutex`·단일 스레드 한정)는 [56번 주제](../56-channel-mutex-and-shared-mutable-state/)다. 스레드 개념은 [`cs/foundations/process-thread/`](../../../../cs/foundations/process-thread/) 가 정본이다.

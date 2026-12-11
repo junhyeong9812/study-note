@@ -900,7 +900,7 @@ class D private constructor(val x: Int)
 ⚠️ **`-jvm-target` 을 밝히지 않은 바이트코드 주장은 반쪽이다.** 이 문서의 역어셈블은 전부 **기본값 1.8**(`major version: 52`)이다 —\
 그래서 문자열 보간이 `StringBuilder` 로 보인다([02번 주제](../02-string-templates-and-raw-strings/)).
 ⚠️ **다시 돌리면 달라지는 블록은 없다** — 싣는 스택 트레이스도 사용자 프레임뿐이다. 재대조 근거는 3-answer 의 「실행마다 달라지는 항목」 표다.
-**버전** — 주 생성자·부 생성자·`init` 의 규칙은 **1.0** 이래 같다. 이 문서에 버전으로 나뉘는 항목은 없다.
+**버전** — 주 생성자·부 생성자·`init` 의 규칙은 **1.0** 이래 같다. 이 문서에 버전에 따라 달라지는 항목은 없다.
 **경계** — `open`/`final` 기본값과 `override` 규칙은 [목록의 **19번 주제**](../19-inheritance-open-final-override/), backing field·`lateinit`·`const` 는 [16번 주제](../16-properties-backing-field-lateinit-const/),\
 `data class` 가 무엇을 만들어 주는지는 [목록의 **22번 주제**](../22-data-class-generated-members/), 기본 인자·이름 붙인 인자는 [08번 주제](../08-function-declaration-default-and-named-args/)가 정본이다.\
 여기는 **한 객체가 만들어질 때 무엇이 어느 순서로 도는가**만 다룬다.\
