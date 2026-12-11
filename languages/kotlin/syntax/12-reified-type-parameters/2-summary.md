@@ -205,7 +205,7 @@ out/IcodeKt.class
 - ★ **`nameOf<Int>()` 가 `java/lang/Integer` 다.** `Int` 가 아니라 **박싱된 클래스**다 — `T::class.java` 는\
   타입 파라미터 자리에 온 `Int` 를 **참조 타입으로** 본다((6)).
 - ★ **`typeOf<T>()` 만 구조를 통째로 만든다.** `List` 와 `String` 두 클래스가 **둘 다** 상수로 박히고,\
-  `KTypeProjection.invariant` 로 **타입 인자로 조립**된다. `is T` 와 결정적으로 나뉘는 자리다.
+  `KTypeProjection.invariant` 로 **타입 인자로 조립**된다. `is T` 와 결정적으로 갈리는 자리다.
 - **클래스 파일은 하나뿐이다.** `reified` 는 객체도 클래스도 만들지 않는다 —\
   만드는 것이 아니라 **호출 자리에 글자를 박는** 변환이기 때문이다.
 

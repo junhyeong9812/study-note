@@ -30,11 +30,11 @@
 
 **왜 그런가**
 
-- ★★★ `flow { }` 와 `.map { }` 는 **만드는 법을 잡은 객체**만 돌려준다 — 몸통은 `collect` 가 불려야 돈다. 그래서 `[1]`·`[2]`·`[3]` 이 붙어서 찍혔다.
+- ★★★ `flow { }` 와 `.map { }` 는 **만드는 법을 쥔 객체**만 돌려준다 — 몸통은 `collect` 가 불려야 돈다. 그래서 `[1]`·`[2]`·`[3]` 이 붙어서 찍혔다.
 - ★★★ 두 번째 `collect` 는 **몸통을 처음부터 다시** 돈다(`body starts` 두 번) — 결과를 기억해 두지 않는다.
 - ★★ `emit(1)` 은 **하류(`map` → 모으는 람다)를 그 자리에서 부르고**, 그것이 끝나야 돌아온다 — 그래서 `got 10` 뒤에 `body after emit`.
 
-### 2. ★★★ 호출 수 — **`Flow` 와 `Sequence` 는 `0 / 4` 로 같고, `List` 와는 `3 / 4` 에서 달라졌다** · 순서 — `List` 만 `by-stage`, 나머지는 전부 `by-element`(달라진 항목 `4 / 4` · `0 / 4`)
+### 2. ★★★ 호출 수 — **`Flow` 와 `Sequence` 는 `0 / 4` 로 같고, `List` 와는 `3 / 4` 에서 달라졌다** · 순서 — `List` 만 `by-stage`, 나머지는 전부 `by-element`(달라진 칸 `4 / 4` · `0 / 4`)
 
 **출력**
 
@@ -236,7 +236,7 @@ cold: body runs after one collect = 1
 **왜 그런가**
 
 - ★★ 콜드(`flow { }`)는 모으는 쪽이 없으면 몸통 **0회**, 한 번 모은 뒤에야 **1회**다.
-- ★★ `MutableStateFlow` 는 모으는 쪽이 0(`subscribers = 0`)이어도 **값 `2` 를 잡고 있고**, 나중에 온 수집자는 그 값부터 본다 — **값이 흐름 바깥에 산다**(핫).
+- ★★ `MutableStateFlow` 는 모으는 쪽이 0(`subscribers = 0`)이어도 **값 `2` 를 쥐고 있고**, 나중에 온 수집자는 그 값부터 본다 — **값이 흐름 바깥에 산다**(핫).
 - ★ `MutableSharedFlow()`(재생 0)의 `tryEmit` 은 `true` 를 돌려주지만 `replayCache` 가 `[]` — 받을 쪽이 없어 **값이 그대로 사라졌다.**
 
 ### 7. KDoc 「`Intermediate operations do not execute any code in the flow … This is known as a _cold flow_ property.`」 · 두 번째 `collect` 는 「`can be collected repeatedly and triggers execution of the same code every time it is collected`」
@@ -450,7 +450,7 @@ Implementation-Version: 1.11.0
 
 | 실행마다 달라진다 | 달라지지 않는다 |
 |---|---|
-| ★ 에러 문구 안의 **객체 해시** — `ctx55.kt` 가 `@<hash>` 로 가려 찍는다(정규화 규칙은 더하지 않았다) | 격자 12행 · 호출 수 · 순서 칸 · 달라진 항목 수 |
+| ★ 에러 문구 안의 **객체 해시** — `ctx55.kt` 가 `@<hash>` 로 가려 찍는다(정규화 규칙은 더하지 않았다) | 격자 12행 · 호출 수 · 순서 칸 · 달라진 칸 수 |
 | ★ 스레드 이름 끝의 번호 — `-worker` 앞만 찍는다 | 콜드 · `take` · 삼키기 · 핫 스트림 로그 — 순서가 걸린 셋은 다섯 판 되풀이에서 해시가 달라지지 않았다 |
 | ★ **라이브러리 판** — 1.11.0 이 아니면 다시 돌려라 | 소스 발췌(줄 번호째) · 진단 문구 · 모든 **종료 코드** |
 
@@ -466,12 +466,12 @@ Implementation-Version: 1.11.0
 
 > 근거 — 캡처 스크립트를 처음부터 다시 돌려 **블록 전체를 대조**했다.
 >
-> 실측 — `capture.sh blocks` 와 `capture.sh blocks-re` 를 처음부터 따로 돌려 `normalize-shaky.py` 로 대조했다 — **블록 109개 · 동일 109 · 달라진 항목 0 · ★고칠 것 0**(54\~58 다섯 주제를 한 캡처로 받았다 — 이 주제 몫은 출력 14 · 소스 9 · 환경 5). 추가한 정규화 규칙은 없다.
+> 실측 — `capture.sh blocks` 와 `capture.sh blocks-re` 를 처음부터 따로 돌려 `normalize-shaky.py` 로 대조했다 — **블록 109개 · 동일 109 · 흔들린 칸 0 · ★고칠 것 0**(54\~58 다섯 주제를 한 캡처로 받았다 — 이 주제 몫은 출력 14 · 소스 9 · 환경 5). 추가한 정규화 규칙은 없다.
 
 | 프로그램 | 무엇을 확인했나 | 돌린 방법 |
 |---|---|---|
 | `cold55.kt` | ★★ 콜드 — 만들기만 하면 0줄 · 두 번 모으면 두 번 · `emit` 과 하류의 순서 | `kotlinc` → `java` |
-| `grid55.kt` | ★★★ 호출 수 격자 — 사슬 4 × 모양 3 | `kotlinc` → `java` (칸 수 검사·달라진 항목 수는 프로그램이 센다) + 다섯 판 되풀이 |
+| `grid55.kt` | ★★★ 호출 수 격자 — 사슬 4 × 모양 3 | `kotlinc` → `java` (칸 수 검사·달라진 칸 수는 프로그램이 센다) + 다섯 판 되풀이 |
 | `take55.kt` | ★★ `take`·`first`·`toList` 에서 상류가 받는 것 | `kotlinc` → `java` + 다섯 판 되풀이 |
 | `swallow55.kt` | ★★ 상류가 삼키면 | `kotlinc` → `java` |
 | `fdelay55.kt` · `sdelay55.kt` | ★★ 두 몸통 안의 `delay` | `kotlinc` → `java` · `kotlinc`(에러) |

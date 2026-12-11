@@ -575,7 +575,7 @@ fee("gold") -> IllegalStateException: unknown kind: gold
 1. ★★★ **`require` 와 `check` 를 섞어 쓴다.** 로그의 예외 클래스가 **누구의 잘못인지**를 잘못 말하게 된다 — 인자는 `require`, 상태는 `check`((1)).
 2. ★★★ **`assert` 를 운영 검사로 쓴다.** `-ea` 없이는 **안 던진다** — 그런데 기본 모드에서는 **조건식의 부수 효과는 난다**((2)).
 3. ★★ **직접 만든 검증 함수 뒤에서 스마트 캐스트를 기대한다.** 계약이 없으면 안 된다 — 달려면 opt-in 이 필요하다(2.4.20)((3)).
-4. ★★ **`requireNotNull` 과 `checkNotNull` 의 메시지로 둘을 가른다.** 둘 다 `Required value was null.` — **클래스로만** 달라진다((1)).
+4. ★★ **`requireNotNull` 과 `checkNotNull` 의 메시지로 둘을 가른다.** 둘 다 `Required value was null.` — **클래스로만** 갈린다((1)).
 5. ★★ **`catch (e: Exception)` 으로 `TODO()` 를 잡는다고 본다.** `Error` 라 빠져나간다([49번](../49-result-and-runcatching/) (4)).
 6. ★ **메시지를 문자열로 미리 만들어 넘긴다.** 통과할 때도 만든다 — 람다로 넘겨라((4)).
 
@@ -638,7 +638,7 @@ fee("gold") -> IllegalStateException: unknown kind: gold
 
 ## 더 들어가면
 
-- **`callsInPlace` 계약** — `run { }`·`let { }` 이 람다를 「정확히 한 번 부른다」를 알려 `val` 초기화를 허용하는 계약. 이 버전에서 돌리지 않았다.
+- **`callsInPlace` 계약** — `run { }`·`let { }` 이 람다를 「정확히 한 번 부른다」를 알려 `val` 초기화를 허용하는 계약. 이 판에서 돌리지 않았다.
 - **`ExperimentalExtendedContracts`** — (5)의 발췌에 선언만 있다. 무엇을 여는 표지인지(어느 계약 꼴이 그 뒤에 있나)는 **돌려 보지 않았다.**
 - **`-Xassertions` 가 바꾸는 바이트코드** — (2)는 행동만 봤다. `javap -c` 로 `legacy` 와 `jvm` 의 차이(`$assertionsDisabled` 필드 여부)를 보면 원인이 보일 것이다 — **확인하지 않았다.**
 

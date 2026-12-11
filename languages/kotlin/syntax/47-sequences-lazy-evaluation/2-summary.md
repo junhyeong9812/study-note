@@ -7,7 +7,7 @@
 | 층 | 뜻 | 근거로 쓰는 것 |
 |---|---|---|
 | **언어 보장 / API 계약** | 서명·KDoc 이 약속한 것 | ★★ KDoc 의 분류 「`_intermediate_ and _stateless_`」(`map`·`filter`) · 「`_intermediate_ and _stateful_`」(`sorted`·`distinct`) · ★★ `Sequence` KDoc 「`Sequences can be iterated multiple times, however some … constrain themselves to be iterated only once`」 · `generateSequence(nextFunction)` 「`constrained to be iterated only once`」 |
-| **구현(stdlib)** | 이 버전의 stdlib 가 실제로 하는 것 | `Iterable.map` 이 **`ArrayList(collectionSizeOrDefault(10))`** · `filter` 가 **`ArrayList()`** · `Sequence.sorted` 가 **`toMutableList()` 후 `sort()`** · `distinct` 가 **`HashSet` 을 잡고 원소마다** 흘린다 · 한 번 제한이 **`AtomicReference.getAndSet(null)`** · 래퍼 클래스 이름(`TransformingSequence`·`FilteringSequence`) |
+| **구현(stdlib)** | 이 버전의 stdlib 가 실제로 하는 것 | `Iterable.map` 이 **`ArrayList(collectionSizeOrDefault(10))`** · `filter` 가 **`ArrayList()`** · `Sequence.sorted` 가 **`toMutableList()` 후 `sort()`** · `distinct` 가 **`HashSet` 을 쥐고 원소마다** 흘린다 · 한 번 제한이 **`AtomicReference.getAndSet(null)`** · 래퍼 클래스 이름(`TransformingSequence`·`FilteringSequence`) |
 | **이 버전의 관찰** | kotlinc 2.4.20 에서 이번에 본 것 | 격자의 수 · `javap` 에 박힌 `new java/util/ArrayList` 개수 · 로그 순서 |
 
 ## 이 판
@@ -60,7 +60,7 @@ info: kotlinc-jvm 2.4.20 (JRE 21.0.5+11-LTS)
 ## 이 주제가 답하려는 질문
 
 1. 사슬마다 **람다가 몇 번 불리고 중간 컬렉션이 몇 개 생기나** — `Sequence` 로 바꾸면 무엇이 줄고 무엇이 안 주나.
-2. **순서가 어떻게 다른가** — 그리고 `sorted`·`distinct` 처럼 **상태를 잡는** 단계는 그 순서를 어떻게 바꾸나.
+2. **순서가 어떻게 다른가** — 그리고 `sorted`·`distinct` 처럼 **상태를 쥐는** 단계는 그 순서를 어떻게 바꾸나.
 3. `Sequence` 는 **두 번 돌 수 있나** — 누가 그것을 정하나.
 
 ## 동작 방식
@@ -366,7 +366,7 @@ private class DistinctIterator<T, K>(private val source: Iterator<T>, private va
 ```
 
 - ★★★ **`map`·`filter` 는 「`_intermediate_ and _stateless_`」, `sorted`·`distinct` 는 「`_intermediate_ and _stateful_`」** — KDoc 이 분류를 **글자로** 적는다. 구현은 `TransformingSequence`·`FilteringSequence` **래퍼를 돌려줄 뿐** 아무것도 돌지 않는다.
-- ★★★ **「상태 있음」의 뜻이 둘이다** — `sorted` 는 `iterator()` 를 부르는 순간 **`toMutableList()` 로 전부 모은다.** `distinct` 는 **`HashSet` 하나(`observed`)** 를 잡고 **원소마다** `add` 가 참이면 내보낸다. 둘 다 「상태 있음」이지만 **앞쪽을 끝까지 당기는 것은 `sorted` 뿐**이다((2)의 `C` 대 `D`).
+- ★★★ **「상태 있음」의 뜻이 둘이다** — `sorted` 는 `iterator()` 를 부르는 순간 **`toMutableList()` 로 전부 모은다.** `distinct` 는 **`HashSet` 하나(`observed`)** 를 쥐고 **원소마다** `add` 가 참이면 내보낸다. 둘 다 「상태 있음」이지만 **앞쪽을 끝까지 당기는 것은 `sorted` 뿐**이다((2)의 `C` 대 `D`).
 
 ```kotlin
 // code47.kt
@@ -588,7 +588,7 @@ fib     [0, 1, 1, 2, 3, 5, 8, 13]
 
 1. ★★★ **「`Sequence` 가 `List` 보다 빠르다」를 규칙으로 쓴다.** 이 문서가 말할 수 있는 것은 **호출 수**다 — 끝이 `toList` 면 같고((1)), 래퍼 객체는 더 든다((4)). 시간은 재야 안다.
 2. ★★★ **`Sequence` 사슬에 `sorted` 를 넣고 `first` 가 앞쪽을 조금만 본다고 믿는다.** `sorted` 앞은 전부 돈다((1)(2)).
-3. ★★ **`distinct` 도 `sorted` 처럼 전부 모은다고 본다.** 원소별로 흐른다 — `HashSet` 만 잡는다((2)(3)).
+3. ★★ **`distinct` 도 `sorted` 처럼 전부 모은다고 본다.** 원소별로 흐른다 — `HashSet` 만 쥔다((2)(3)).
 4. ★★ **`List` 와 `Sequence` 의 부작용 순서가 같다고 본다.** 단계별 대 원소별이다 — 로그·외부 호출 순서가 바뀐다((2)).
 5. ★★ **끝 연산 없이 `Sequence` 를 만들어 두고 일이 끝났다고 본다.** 아무것도 안 돌았다((2)).
 6. ★★ **`sequence { }` 를 두 번 돌리고 한 번 계산된다고 본다.** 블록이 **다시** 돈다((5)).
@@ -654,7 +654,7 @@ fib     [0, 1, 1, 2, 3, 5, 8, 13]
 
 ## 더 들어가면
 
-- **할당 바이트** — 래퍼·반복자·중간 리스트의 바이트를 JFR 이나 할당 계수기로 세면 (4)의 저울을 수치로 볼 수 있다. 이 버전은 **재지 않았다.**
+- **할당 바이트** — 래퍼·반복자·중간 리스트의 바이트를 JFR 이나 할당 계수기로 세면 (4)의 저울을 수치로 볼 수 있다. 이 판은 **재지 않았다.**
 - **`sortedBy`·`sortedDescending` 의 `Sequence` 판** — 같은 `_stateful_` 이고 같은 방식으로 모을 것으로 보이지만 **발췌하지 않았다.**
 - **`Sequence.chunked`·`windowed`** — 상태 있음이면서 **창 크기만큼만** 모은다. [45번 주제](../45-sorting-and-partial-operations/)의 `List` 판과 견줄 자리 — 돌리지 않았다.
 

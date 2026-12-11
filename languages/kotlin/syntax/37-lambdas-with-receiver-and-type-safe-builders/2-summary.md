@@ -203,7 +203,7 @@ dslm.kt:37:13: error: 'fun head(init: Head.() -> Unit): Head' cannot be called i
 - ★★★ **「`'fun head(init: Head.() -> Unit): Head' cannot be called in this context with an implicit receiver. Use an explicit receiver if necessary.`」** — 37번째 줄 `head { }` 하나만 막혔다.
 - ★★ **같은 블록의 `name`·`this.name`·`this@html.name`(35번째 줄)은 안 막혔다.** `name` 은 **가장 안쪽 수신자**(`Body`)의 것이고, `this@html.name` 은 **명시 수신자**다. `@DslMarker` 가 막는 것은 「**표시된 바깥 수신자를 암묵으로**」 쓰는 것 하나다.
 - ★★ **`Tag` 한 곳에 달았는데 네 클래스 전부가 표시됐다** — 마커는 **상위 타입에서 상속**된다. 공통 조상 하나에 다는 것이 관용이다.
-- ★ 브리핑의 문구 「`can't be called in this context by implicit receiver`」는 **이 버전의 문구가 아니다** — 2.4.20 은 「`cannot be called in this context with an implicit receiver`」다. 진단 문구는 판에 매인다.
+- ★ 브리핑의 문구 「`can't be called in this context by implicit receiver`」는 **이 판의 문구가 아니다** — 2.4.20 은 「`cannot be called in this context with an implicit receiver`」다. 진단 문구는 판에 매인다.
 
 ### (3) ★★ `this@html` — 바깥 수신자를 **명시해서** 부르기
 
@@ -562,7 +562,7 @@ fun main() {
 **실행 검증** — 이 문서의 모든 출력·에러·바이트코드는 **kotlinc 2.4.20 (JRE 21.0.5)** 과 Temurin **JDK 21.0.5** 의 `javac`·`java`·`javap` 에서 실제로 얻었다.\
 `kotlinc` 6회(컴파일 실패 2벌) · `javac` 1회 · `java` 5회 · `javap` 2회.\
 ★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **「수신자가 누구인가」는 전부 프로그램이 스스로 찍은 로그**다.
-**버전** — 수신자 있는 함수 타입·type-safe builder 는 1.0, `@DslMarker` 의 **도입 판은 확인하지 않았다**(이 버전은 `-language-version 2.0` 미만을 거부해 잴 수도 없다 — [36번 주제](../36-function-types-fun-interface-and-sam-conversion/) (6)). ★ `@DslMarker` 의 진단 문구는 **이 버전(K2)의 것**이다((2)).
+**버전** — 수신자 있는 함수 타입·type-safe builder 는 1.0, `@DslMarker` 의 **도입 판은 확인하지 않았다**(이 판은 `-language-version 2.0` 미만을 거부해 잴 수도 없다 — [36번 주제](../36-function-types-fun-interface-and-sam-conversion/) (6)). ★ `@DslMarker` 의 진단 문구는 **이 판(K2)의 것**이다((2)).
 **경계** — ★★ **`T.() -> R` 과 `(T) -> R` 이 JVM 에서 둘 다 `Function1` 이고 디스크립터가 같다**는 것은 [14번 주제](../14-scope-functions/) (2)가 stdlib 의 `run`/`with` 로 이미 보였고, 「수신자가 **첫 파라미터**로 내려간다」는 [10번 주제](../10-lambdas-and-higher-order-functions/) (1)이 `fRecv` 로 보였다 — 여기서는 **다시 재지 않고**, **호출 자리**(`a.block()` 대 `block(a)`)와 **Java 쪽**만 더한다((4)(5)).\
 확장 함수의 정적 디스패치는 [13번 주제](../13-extension-functions-and-properties/)가, `apply`/`with` 의 고르는 법은 [14번 주제](../14-scope-functions/)가, 함수 타입과 `Function1` 은 [36번 주제](../36-function-types-fun-interface-and-sam-conversion/)가 정본이다. **DSL 이 왜 Kotlin 의 강점인가**라는 논지는 [`../../언어-특성/README.md`](../../언어-특성/README.md) §7 이다. 암묵 인자를 **타입으로** 넘기는 다음 단계(context parameters)는 [**38번 주제**](../38-context-parameters/)다.\
 ★ **대비** — JS 의 `this` 는 **호출 방식**이 정한다([`../../../js/syntax/07-this-binding-four-rules/`](../../../js/syntax/07-this-binding-four-rules/)) — Kotlin 수신자는 **타입과 호출자가 넘긴 값**이 정한다((4)).

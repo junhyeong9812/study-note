@@ -390,7 +390,7 @@ fun p7() { val xs = listOf(null); val z: Int = xs }
 - ★★★ **`p1`·`p2` 의 `actual 'String'`** — `String?` 과 `Nothing` 을 합치면 `Nothing` 은 **아무것도 보태지 않는다.** 그래서 `?:` 가 벗긴 `String` 이 그대로 남는다. `p5`(`Int` 와 `error()`)도 같은 이유로 **`Int`** 다.
 - ★★ **`p4`·`p6` 은 대조군이다** — 한쪽이 `Nothing` 이 아니면 `Int` 와 `String` 의 공통 상위 타입 **`Comparable<*> & Serializable`** 이 된다. `try`/`catch` 도 `if` 와 같은 규칙으로 두 가지를 합친다(`p6`).
 - ★ **`p3` 의 `Nothing?`**, **`p7` 의 `List<Nothing?>`** — `null` 리터럴 하나의 타입이 `Nothing?` 이다. 「값이 `null` 하나뿐인 타입」이다.
-- ★ 교집합 표기 `&` 는 **이 버전 진단의 표기**다 — 추론 결과 자체는 언어 규칙이지만 **그것을 어떻게 적어 보이나**는 판에 매인다.
+- ★ 교집합 표기 `&` 는 **이 판 진단의 표기**다 — 추론 결과 자체는 언어 규칙이지만 **그것을 어떻게 적어 보이나**는 판에 매인다.
 
 ### (5) ★★ 도달 불가 코드 — 경고는 **`-Wextra` 에서만**
 
@@ -433,7 +433,7 @@ unr.kt:11:5: warning: unreachable code.
 - ★★ **세 자리가 같은 경고**라는 것이 곧 `Nothing` 의 뜻이다 — 컴파일러에게 `TODO()` 는 `throw` 와 **같은 부류의 식**이다.
 - ★ **경고가 없다고 도달 가능한 것이 아니다** — 기본 빌드에서 `TODO()` 뒤의 코드는 **조용히 버려진다**((3)의 `n4` 처럼 클래스 파일에도 없다). 「경고 0」은 이 버전에서 **안 물어본 것과 구분이 안 된다**(규칙 18-A).
 
-### (6) ★★★ `try` 는 식이다 — 그리고 `finally` 는 끝을 바꿔 잡는다
+### (6) ★★★ `try` 는 식이다 — 그리고 `finally` 는 끝을 바꿔 쥔다
 
 **값은 `try` 또는 `catch` 의 마지막 식**이고, **`finally` 의 마지막 식은 버려진다.**
 
@@ -685,7 +685,7 @@ B java.lang.IllegalArgumentException: port missing
 | 모든 예외가 비검사 — 잡거나 선언하지 않아도 된다 | ★★★ **언어 보장** | 문서 · (1) |
 | `throw` 가 `Nothing` 타입의 식 · `Nothing` 이 모든 타입의 하위 타입 | ★★★ **언어 보장** | 문서 · (3)(4) |
 | `try` 가 식 · `finally` 가 값을 안 바꾼다 | **언어 보장** | 문서 · (6) |
-| `finally` 의 `return`/`throw` 가 끝을 바꿔 잡는다 | **언어 규칙**(Java·JS 와 같다) | (6) — 격자 |
+| `finally` 의 `return`/`throw` 가 끝을 바꿔 쥔다 | **언어 규칙**(Java·JS 와 같다) | (6) — 격자 |
 | `@Throws` → **`Exceptions:` 속성** | ★ **JVM 백엔드의 구현** — 애너테이션의 목적은 문서가, 속성 이름은 JVM 이 정한다 | (2) |
 | Java 가 `catch` 를 거부하는 것 | ★ **`javac` 의 규칙**(Java 언어) — Kotlin 이 아니다 | (2) |
 | `Nothing` → **`java.lang.Void`** | ★★ **JVM 백엔드의 구현** | (3) |
@@ -714,7 +714,7 @@ B java.lang.IllegalArgumentException: port missing
 2. 반대로 Kotlin 함수를 Java 가 부를 때 `@Throws` 가 없으면 **Java 는 그 예외를 `catch` 조차 못 한다** — 클래스 파일에 `Exceptions:` 가 없기 때문이다.
 3. `throw` 는 **`Nothing` 타입의 식**이다 — 바닥 타입이라 `?:`·`if` 의 한쪽에 오면 **다른 쪽 타입이 그대로** 남는다.
 4. JVM 에서 `Nothing` 은 `Void` 이고, 호출 뒤에 **`KotlinNothingValueException` 검문**이 심긴다 — 돌아오면 안 되는 것이 돌아오는 경우를 막는다.
-5. `try` 는 식이고 `finally` 는 **값을 못 바꾼다** — 하지만 `return`·`throw` 로 끝나면 **끝을 바꿔 잡는다**(9칸 중 6칸).
+5. `try` 는 식이고 `finally` 는 **값을 못 바꾼다** — 하지만 `return`·`throw` 로 끝나면 **끝을 바꿔 쥔다**(9칸 중 6칸).
 
 ## 관련 자료
 

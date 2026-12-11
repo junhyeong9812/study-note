@@ -517,6 +517,6 @@ labeled  [(1, a), (2, b), (3, c)]
 **실행 검증** — 이 문서의 모든 출력·에러는 **kotlinc 2.4.20 (JRE 21.0.5)** 과 Temurin **JDK 21.0.5** 의 `java` 에서 실제로 얻었다.\
 `kotlinc` 4회(같은 파일의 컴파일 실패 2벌 — 그 실패가 결과다) · `java` 2회 · stdlib 소스 jar 에서 4곳.\
 ★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **「달라진 항목 N / M」은 스크립트가 스스로 센 것**이다.
-**버전** — `map`·`flatMap`·`associate`·`associateBy`·`zip` 의 기본형은 **1.0** — 이 버전의 소스에서 선언 위에 `@SinceKotlin` 이 **없다**(확인만 했고 발췌하지 않았다). `flatMap` 에 **`Sequence` 를 돌려주는 람다**를 받는 오버로드는 stdlib 소스에 **`@SinceKotlin("1.4")`**((3)) — ★ 그 전 판에서 어땠는지는 **이 버전에서 잴 수 없다**(`-api-version` 은 2.0 미만을 안 받는다 — [43번 주제](../43-filter-search-and-empty-collections/) (4)).
+**버전** — `map`·`flatMap`·`associate`·`associateBy`·`zip` 의 기본형은 **1.0** — 이 판의 소스에서 선언 위에 `@SinceKotlin` 이 **없다**(확인만 했고 발췌하지 않았다). `flatMap` 에 **`Sequence` 를 돌려주는 람다**를 받는 오버로드는 stdlib 소스에 **`@SinceKotlin("1.4")`**((3)) — ★ 그 전 판에서 어땠는지는 **이 판에서 잴 수 없다**(`-api-version` 은 2.0 미만을 안 받는다 — [43번 주제](../43-filter-search-and-empty-collections/) (4)).
 **경계** — 결과가 **새 리스트인가**(원본과 `===` 가 아닌가)는 [40번 주제](../40-read-only-collections-and-runtime-types/) (4)가 이미 쟀다 — `map`·`filter` 는 `=== src` 가 `false`. 여기서는 다시 재지 않고 **「어떤 모양(타입)으로 바꾸나」** 만 본다.\
 만든 결과가 **복사인가 창인가**는 [41번 주제](../41-collection-creation-and-copying/)가 정본이다. `Sequence` 가 **즉시 평가가 아니라 지연 평가**라는 것과 그 비용은 [목록의 **47번 주제**](../47-sequences-lazy-evaluation/)다 — 여기 격자의 `Sequence` 열은 **컴파일러가 붙인 타입**만 말한다.

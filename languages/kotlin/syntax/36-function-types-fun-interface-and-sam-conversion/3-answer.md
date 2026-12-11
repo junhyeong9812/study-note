@@ -334,7 +334,7 @@ cells that differ from o36d: 9 / 12
 
 - ★★★ 도움말이 두 옵션을 **따로** 적는다 — 「code generation scheme for lambdas」와 「… for SAM conversions」. 격자가 그대로 보였다: `-Xlambdas=class` 아래에서도 `viaJava` 는 **`indy->JSam`** 이다.
 - ★★ `viaValue` 는 조각마다 다른 플래그를 따른다 — `$viaValue$f$1`(람다) 과 `$sam$JSam$0`(어댑터).
-- ★ 네 버전의 출력은 `A 11 12 13 14` 로 같다 — 전략은 **값을 안 바꾼다.**
+- ★ 네 판의 출력은 `A 11 12 13 14` 로 같다 — 전략은 **값을 안 바꾼다.**
 
 ### 5. ★ 막힌 넷 — `Two`·`Zero`(「`exactly one abstract function`」) · `WithProp`(「`cannot have abstract properties`」) · `Gen`(「`… abstract method with type parameters`」) · 통과 `Ok`
 
@@ -444,7 +444,7 @@ warning: language version 2.0 is deprecated and its support will be removed in a
 **왜 그런가**
 
 - ★★ 「2.0 미만이면 `class`」는 **도움말의 말**이고, 그 판을 돌릴 수 없으니 **실측이 없다.** `fun interface` 의 1.4 경계도 같은 이유로 문서를 근거로 적었다.
-- ★ 이 버전에서 잴 수 있는 것은 **2.0 이상에서 기본이 `indy`** 라는 것뿐이다(3번).
+- ★ 이 판에서 잴 수 있는 것은 **2.0 이상에서 기본이 `indy`** 라는 것뿐이다(3번).
 
 ### 12. Kotlin 은 **함수 타입과 SAM 인터페이스 두 세계**를 가져서, 람다가 **어느 쪽으로 가나**를 컴파일러가 가려야 한다 — 그 가름이 1번 격자의 `KPlain` 줄이다
 
@@ -492,7 +492,7 @@ javac 21.0.5
 > 근거 — 캡처 스크립트를 처음부터 다시 돌려 **블록 전체를 바이트 단위로 대조**했다.
 >
 > 실측 — `capture.sh blocks` 와 `capture.sh blocks-recheck` 를 처음부터 따로 돌려 `normalize-shaky.py` 로 대조했다 —\
-> **블록 103개 · 동일 103 · 달라진 항목 0 · ★고칠 것 0**(34\~37 네 주제를 한 캡처로 받았다). `diff -rq` 도 차이 0 이다.\
+> **블록 103개 · 동일 103 · 흔들린 칸 0 · ★고칠 것 0**(34\~37 네 주제를 한 캡처로 받았다). `diff -rq` 도 차이 0 이다.\
 > ★ **정규화 규칙은 하나도 안 썼다** — 기본 넷(주소·PID·스레드 id·시간)에 걸리는 칸이 애초에 없었다.
 
 | 프로그램 | 무엇을 확인했나 | 돌린 방법 |

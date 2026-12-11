@@ -235,7 +235,7 @@ bad2.kt:9:20: error: initializer type mismatch: expected 'Double', actual 'Float
                    ^
 ```
 
-★ **여기서 셋이 달라진다.**
+★ **여기서 셋이 갈린다.**
 
 ```text
   정수 리터럴                         실수 리터럴

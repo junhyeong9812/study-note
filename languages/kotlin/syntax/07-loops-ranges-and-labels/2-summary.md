@@ -871,7 +871,7 @@ operator fun iterator(): Iterator<T>
 - `for` 는 **`iterator()` 규약**으로 돈다. 없으면 `for-loop range must have an 'iterator()' method.`
 - **람다 안의 `return` 은 바깥 `fun` 까지 나간다.** 람다만 끝내려면 `return@라벨`.
 - **비지역 `break`/`continue` 는 2.2.0** — `-language-version 2.1` 이 거부하는 것으로 확인했다.
-- **`for`/`while`/`do-while` 은 식이 아니다.** `if`·`when` 과 달라지는 자리다.
+- **`for`/`while`/`do-while` 은 식이 아니다.** `if`·`when` 과 갈리는 자리다.
 
 ## 관련 자료
 

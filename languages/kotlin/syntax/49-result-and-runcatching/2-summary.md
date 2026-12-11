@@ -23,7 +23,7 @@ info: kotlinc-jvm 2.4.20 (JRE 21.0.5+11-LTS)
 | | 칸 | 왜 |
 |---|---|---|
 | **실행마다 달라진다** | (이 주제에는 없다) | 해시코드·주소·시간을 찍지 않았다 · 스택 트레이스를 찍지 않았다 |
-| 달라지지 않는다 | 판별 격자 11행 × 5판 · 막힌 항목 수 · 진단 문구 | 컴파일러 진단은 결정적이다 |
+| 달라지지 않는다 | 판별 격자 11행 × 5판 · 막힌 칸 수 · 진단 문구 | 컴파일러 진단은 결정적이다 |
 | 달라지지 않는다 | `javap` 출력 — 뭉개진 이름의 해시 글자(`-tmnojjU`)까지 | 같은 소스·같은 판이면 같다. ★ 해시 글자는 **판이 바뀌면 달라질 수 있는** 칸이라 **모양**(`이름-해시`)만 근거로 쓴다([26번 주제](../26-value-class-and-boxing/)와 같은 선언) |
 | 달라지지 않는다 | 컴파일러 클래스의 `javap` 발췌(오프셋·상수 풀 번호째) · 종료 코드 | 같은 `kotlin-compiler.jar` 면 같다 |
 
@@ -77,7 +77,7 @@ info: kotlinc-jvm 2.4.20 (JRE 21.0.5+11-LTS)
 
 **언제 쓰나** — 「`Result` 를 반환하지 마라」는 옛 규칙을 코드 리뷰에서 만났을 때.
 
-방법 — `Result` 를 쓰는 자리 열 곳과 **대조 칸 하나**(`lateinit` — `value class` 타입에는 원래 금지)를 한 파일에 두고, 판마다 `kotlinc -language-version` 을 바꿔 컴파일한다. 줄마다 첫 진단을 읽고, 없으면 `ok`. 마지막 줄은 **대조 칸을 뺀** 막힌 항목을 센다.
+방법 — `Result` 를 쓰는 자리 열 곳과 **대조 칸 하나**(`lateinit` — `value class` 타입에는 원래 금지)를 한 파일에 두고, 판마다 `kotlinc -language-version` 을 바꿔 컴파일한다. 줄마다 첫 진단을 읽고, 없으면 `ok`. 마지막 줄은 **대조 칸을 뺀** 막힌 칸을 센다.
 
 ```kotlin
 // ret49.kt
@@ -165,9 +165,9 @@ blocked cells outside the control row: 0 / 50
 (exit 0)
 ```
 
-- ★★★ **막힌 항목은 50칸 중 0칸이다** — 반환 타입(`return`) · 프로퍼티(`property`) · `Result<Int>?` 반환 · `List<Result<Int>>` · 인자 · `?.` · `!!` · `?:` · 인터페이스의 추상 멤버 · `suspend` 반환 — **2.0 부터 2.4 까지 전부 컴파일된다.**
+- ★★★ **막힌 칸은 50칸 중 0칸이다** — 반환 타입(`return`) · 프로퍼티(`property`) · `Result<Int>?` 반환 · `List<Result<Int>>` · 인자 · `?.` · `!!` · `?:` · 인터페이스의 추상 멤버 · `suspend` 반환 — **2.0 부터 2.4 까지 전부 컴파일된다.**
 - ★★★ **대조 칸은 다섯 판 모두 막혔다** — `'lateinit' modifier is not allowed on properties of inline class types.` 그래서 **「0」은 격자가 눈이 먼 결과가 아니다**(규칙 22) — 같은 컴파일에서 막힘을 **본** 칸이 있다. 종료 코드가 판마다 `1` 인 것도 이 칸 하나 때문이다.
-- ★★ **2.0 아래는 이 버전에서 잴 수 없다** — `language version 1.9 is no longer supported`. 제한이 **있던** 판(1.4 이하)을 직접 던져 보는 길은 막혀 있다 — 그래서 (2)로 창을 바꾼다.
+- ★★ **2.0 아래는 이 판에서 잴 수 없다** — `language version 1.9 is no longer supported`. 제한이 **있던** 판(1.4 이하)을 직접 던져 보는 길은 막혀 있다 — 그래서 (2)로 창을 바꾼다.
 
 ### (2) ★★★ 제한의 흔적 — 컴파일러가 남긴 표
 
@@ -195,7 +195,7 @@ blocked cells outside the control row: 0 / 50
 
 - ★★★ **컴파일러 안에 옛 진단 문구가 둘 있다** — `'kotlin.Result' cannot be used as a return type` 과 `Expression of type ''kotlin.Result'' cannot be used as a left operand of ''{0}''`(자리 `{0}` 에 연산자가 들어간다). 앞쪽이 **반환 타입 제한**, 뒤쪽이 **`?.`·`?:` 같은 널 연산자의 왼쪽에 `Result` 를 두는 제한**이다.
 - ★★★ **두 제한을 푸는 기능이 판으로 적혀 있다** — `AllowNullOperatorsForResult` 는 **`KOTLIN_1_4`**, `AllowNullOperatorsForResultAndResultReturnTypeByDefault` 는 **`KOTLIN_1_5`**. 검사기 `ResultClassInReturnTypeChecker` 는 **뒤쪽 기능을 먼저 묻고**, 없을 때만 `RESULT_CLASS_IN_RETURN_TYPE` 을 낸다.
-- ★★ 그래서 이 버전에서 읽을 수 있는 「왜 막혔었나」는 여기까지다 — **1.3 에 `Result` 가 들어올 때 반환 타입과 널 연산자 자리를 막아 두었고, 널 연산자는 1.4 부터, 반환 타입은 1.5 부터 기본으로 풀었다.** 막아 둔 **이유**(설계 논의)는 KEEP 문서에 있으나 **이 작업에서 열지 못했다.**
+- ★★ 그래서 이 판에서 읽을 수 있는 「왜 막혔었나」는 여기까지다 — **1.3 에 `Result` 가 들어올 때 반환 타입과 널 연산자 자리를 막아 두었고, 널 연산자는 1.4 부터, 반환 타입은 1.5 부터 기본으로 풀었다.** 막아 둔 **이유**(설계 논의)는 KEEP 문서에 있으나 **이 작업에서 열지 못했다.**
 - ★ 이 세 클래스는 `org.jetbrains.kotlin.resolve`·`diagnostics` 아래의 **K1 계열**이다 — 2.4.20 의 기본 프런트엔드(K2)가 같은 검사를 따로 두는지는 **확인하지 않았다.** (1)의 격자가 보인 것은 **K2 가 2.0\~2.4 에서 막지 않는다**는 것뿐이다.
 
 ### (3) ★★ `Result` 는 JVM 에서 `Object` 로 다닌다 — 그런데 이름은 안 뭉개진다
@@ -473,7 +473,7 @@ valid  [80, 22]
 
 | 항목 | 어느 쪽인가 | 근거 |
 |---|---|---|
-| 1.5+ 에서 `Result` 를 반환 타입으로 쓸 수 있다 | ★★★ **언어 판의 규칙** — 이 버전의 컴파일러가 게이트를 `KOTLIN_1_5` 로 적는다 | (1)(2) |
+| 1.5+ 에서 `Result` 를 반환 타입으로 쓸 수 있다 | ★★★ **언어 판의 규칙** — 이 판의 컴파일러가 게이트를 `KOTLIN_1_5` 로 적는다 | (1)(2) |
 | 옛 진단 문구 · 검사기 클래스 이름 | ★ **컴파일러 구현** — K1 계열 클래스 | (2) |
 | `runCatching` 은 `Throwable` 전부 | ★★★ **API 계약(KDoc)** | (4)(5) |
 | `map` 은 람다 예외를 다시 던진다 · `mapCatching` 은 담는다 | ★★★ **API 계약(KDoc)** | (5) |
@@ -497,7 +497,7 @@ valid  [80, 22]
 
 ## 핵심 문장
 
-1. **`Result` 를 반환 타입으로 두는 제한은 1.5 에서 풀렸다** — 이 버전에서는 쓰는 자리 열 곳 × 다섯 판, **50칸 중 0칸**이 막혔다.
+1. **`Result` 를 반환 타입으로 두는 제한은 1.5 에서 풀렸다** — 이 판에서는 쓰는 자리 열 곳 × 다섯 판, **50칸 중 0칸**이 막혔다.
 2. 그 제한의 흔적은 **컴파일러 안에** 있다 — 진단 문구 두 개와 게이트 `KOTLIN_1_4`(널 연산자) · `KOTLIN_1_5`(반환 타입).
 3. **`runCatching` 은 `Throwable` 전부를 잡는다** — `catch (e: Exception)` 이 놓치는 `Error` 둘(`TODO()`·`AssertionError`)까지.
 4. **`map` 안의 예외는 밖으로 샌다** — 담으려면 `mapCatching`.
@@ -530,7 +530,7 @@ valid  [80, 22]
 ## 더 들어가면
 
 - **`Result` 가 이름 뭉개기에서 빠지는 까닭** — stdlib 쪽 표지인지 컴파일러의 특별 취급인지 **확인하지 않았다.** `javap -v` 로 메타데이터를 읽으면 단서가 있을 수 있다.
-- **K2 의 `Result` 검사** — `org.jetbrains.kotlin.fir` 아래에 같은 진단이 있는지 컴파일러 jar 를 더 뒤지면 알 수 있다. 이 버전에서는 K1 계열 셋만 읽었다.
+- **K2 의 `Result` 검사** — `org.jetbrains.kotlin.fir` 아래에 같은 진단이 있는지 컴파일러 jar 를 더 뒤지면 알 수 있다. 이 판에서는 K1 계열 셋만 읽었다.
 - **`recoverCatching`·`onSuccess`·`onFailure`** — 선언은 읽었고 돌리지 않았다.
 
 ## 실행 환경
@@ -539,8 +539,8 @@ valid  [80, 22]
 ★★ **KEEP 문서와 1.5 릴리스 노트는 이 작업에서 열지 못했다**(외부 네트워크를 쓰지 않았다) — 「왜 제한했었나」의 **설계 논거**는 이 문서에 없다. 대신 **컴파일러가 스스로 남긴 기록**을 읽었다((2)).
 **실행 검증** — 이 문서의 모든 출력·에러·바이트코드는 **kotlinc 2.4.20 (JRE 21.0.5)** 과 Temurin **JDK 21.0.5** 의 `java`·`javap` 에서 실제로 얻었다.\
 `kotlinc` 10회(격자 스크립트 안의 5회 포함 · 5회 모두 대조용 칸 하나 때문에 실패 — 그 실패가 결과다 · `-language-version 1.9` 거부 1회) · `java` 4회 · `javap` 5회(컴파일러 클래스 3 · 이 문서의 클래스 2) + stdlib `kotlin.Result` 1회 · stdlib 소스 jar 에서 발췌 3곳.\
-★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **「막힌 항목 N / M」·「runCatching 만 잡은 행 N / M」은 스크립트·프로그램이 스스로 센 것**이다.
-**버전** — `Result`·`runCatching`·`map`·`mapCatching`·`recover`·`fold`·`getOrThrow` 는 stdlib 소스에 **`@SinceKotlin("1.3")`**((5)). ★★★ **「`Result` 를 반환 타입으로 못 쓴다」는 제한은 1.5 에서 풀렸다** — 이 버전의 컴파일러가 그 기능을 **`LanguageVersion.KOTLIN_1_5`** 로 적어 두었다((2)). 그 전 판에서 막히는 것은 **이 버전에서 잴 수 없다** — `-language-version 1.9` 부터 거부한다((1)).
+★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **「막힌 칸 N / M」·「runCatching 만 잡은 행 N / M」은 스크립트·프로그램이 스스로 센 것**이다.
+**버전** — `Result`·`runCatching`·`map`·`mapCatching`·`recover`·`fold`·`getOrThrow` 는 stdlib 소스에 **`@SinceKotlin("1.3")`**((5)). ★★★ **「`Result` 를 반환 타입으로 못 쓴다」는 제한은 1.5 에서 풀렸다** — 이 판의 컴파일러가 그 기능을 **`LanguageVersion.KOTLIN_1_5`** 로 적어 두었다((2)). 그 전 판에서 막히는 것은 **이 판에서 잴 수 없다** — `-language-version 1.9` 부터 거부한다((1)).
 **경계** — ★★★ **검사 예외가 없다는 것**(그래서 `Result` 도 컴파일러가 강제하지 않는 관용구라는 것)은 [34번 주제](../34-exceptions-nothing-and-try-expression/)와 [`../../언어-특성/README.md`](../../언어-특성/README.md) §8 이 정본이다. `value class` 의 박싱·이름 뭉개기 규칙은 [26번 주제](../26-value-class-and-boxing/)가 정본이다 — 여기서는 **`Result` 가 그 규칙에서 벗어나는 한 자리**만 본다.\
 코루틴의 취소(`CancellationException`)가 **왜** 문제인지는 [목록의 **53번 주제**](../53-structured-concurrency-job-cancellation-exceptions/)(구조적 동시성)의 몫이다 — 여기서는 **`runCatching` 이 무엇을 잡는가**만 본다. `require`/`check`/`error`/`TODO` 가 던지는 것은 [목록의 **51번 주제**](../51-preconditions-require-check-error-todo/)다.\
 ★ **대비** — 오류를 **타입이** 말하는 Rust `Result<T, E>` 는 [Rust 22번](../../../rust/syntax/22-result-question-mark-and-from/), 오류를 **다중 반환 값**으로 돌려주는 Go 는 [Go 23번](../../../go/syntax/23-error-interface-and-errors-as-values/)이 정본이다.

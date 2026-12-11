@@ -77,7 +77,7 @@ protected fun topProtected() = "안 된다"
 - 문구가 `cannot access` 가 아니라 「`modifier 'protected' is not applicable to 'top level function'`」이다.\
   **접근을 시도하다 막힌 것이 아니라 선언 자체가 성립하지 않는다.**
 - 최상위 선언에는 「하위 클래스」가 없다. `protected` 는 **상속 계층 위에서만 뜻이 있는 낱말**이라 계층이 없는 자리에서는 적용 대상이 아니다.
-- ★ **에러가 1건뿐이다.** 같은 파일의 `class Holder` 안에 있는 `protected fun m()` 은 통과했다 — **같은 낱말이 자리에 따라 되고 안 되고가 달라진다.**
+- ★ **에러가 1건뿐이다.** 같은 파일의 `class Holder` 안에 있는 `protected fun m()` 은 통과했다 — **같은 낱말이 자리에 따라 되고 안 되고가 갈린다.**
 - ★ Java 의 `protected` 는 **같은 패키지에서도 보인다.** Kotlin 의 `protected` 에는 그 패키지 항이 없다(11번).
 
 ### 3. ★★ `private` 은 막히고 `internal` 은 통과한다 — 울타리가 「파일」이다

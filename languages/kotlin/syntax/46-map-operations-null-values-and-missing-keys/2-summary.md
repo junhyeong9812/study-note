@@ -523,7 +523,7 @@ missing  0
 
 - **`ConcurrentMap.getOrPutIfNull`/`…IfMissing`** — `MapsJVM.kt` 에 있고 `computeIfAbsent`·`putIfAbsent` 를 쓴다(소스를 읽었고 **돌리지 않았다**).
 - **위임 프로퍼티 `val name: String by map`** — `withDefault` 의 원래 자리다. [17번 주제](../17-delegated-properties/)가 `Map` 위임을 다룬다(이 문서는 돌리지 않았다).
-- **경쟁 중 람다 호출 수** — 여러 스레드로 N판을 돌려 「몇 판 중 몇 판에서 2번 이상」을 세면 성질로 말할 수 있다. 이 버전은 **재지 않았다.**
+- **경쟁 중 람다 호출 수** — 여러 스레드로 N판을 돌려 「몇 판 중 몇 판에서 2번 이상」을 세면 성질로 말할 수 있다. 이 판은 **재지 않았다.**
 
 ## 실행 환경
 

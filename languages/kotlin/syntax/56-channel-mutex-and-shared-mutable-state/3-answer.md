@@ -365,7 +365,7 @@ Implementation-Version: 1.11.0
 
 > 근거 — 캡처 스크립트를 처음부터 다시 돌려 **블록 전체를 대조**했다.
 >
-> 실측 — `capture.sh blocks` 와 `capture.sh blocks-re` 를 처음부터 따로 돌려 `normalize-shaky.py` 로 대조했다 — **블록 109개 · 동일 109 · 달라진 항목 0 · ★고칠 것 0**(54\~58 다섯 주제를 한 캡처로 받았다 — 이 주제 몫은 출력 16 · 소스 10 · 환경 5). 추가한 정규화 규칙은 없다.
+> 실측 — `capture.sh blocks` 와 `capture.sh blocks-re` 를 처음부터 따로 돌려 `normalize-shaky.py` 로 대조했다 — **블록 109개 · 동일 109 · 흔들린 칸 0 · ★고칠 것 0**(54\~58 다섯 주제를 한 캡처로 받았다 — 이 주제 몫은 출력 16 · 소스 10 · 환경 5). 추가한 정규화 규칙은 없다.
 
 ```text
 ===== for i in 1 2 3; do java -cp o56g:kotlinx-coroutines-core-jvm-1.11.0.jar:kotlin-stdlib.jar Grid56Kt | md5sum; done | sort | uniq -c =====

@@ -31,7 +31,7 @@ info: kotlinc-jvm 2.4.20 (JRE 21.0.5+11-LTS)
 
 ## 한눈에 — 쉽게 말하면
 
-**리스트를 만드는 함수는 「복사기로 뜨느냐, 원본에 창을 내느냐」가 달라진다.** `src.toList()` 는 **복사기**다 — 뜬 뒤 원본을 고쳐도 사본은 그대로다. `arr.asList()` 는 **창**이다 — 원본 배열을 고치면 창으로 그대로 보인다. 둘 다 이름만 보면 「리스트로 만든다」다.
+**리스트를 만드는 함수는 「복사기로 뜨느냐, 원본에 창을 내느냐」가 갈린다.** `src.toList()` 는 **복사기**다 — 뜬 뒤 원본을 고쳐도 사본은 그대로다. `arr.asList()` 는 **창**이다 — 원본 배열을 고치면 창으로 그대로 보인다. 둘 다 이름만 보면 「리스트로 만든다」다.
 ★ 그리고 **복사가 어디서 일어나는지**도 겉보기와 다르다. `listOf(*arr)` 에서 복사하는 것은 `listOf` 가 **아니라** 호출 자리의 `*` 다([09번 주제](../09-varargs-spread-local-and-infix-functions/)) — `listOf` 자신은 받은 배열에 **창을 낼 뿐**이다.
 `buildList { }` 는 **공사장**이다 — 안에서는 마음대로 짓고, 문을 닫고 나오면 **같은 건물이 잠긴다**(복사 없이).
 
@@ -504,6 +504,6 @@ built: [#, apple, pear]
 **실행 검증** — 이 문서의 모든 출력·에러는 **kotlinc 2.4.20 (JRE 21.0.5)** 과 Temurin **JDK 21.0.5** 의 `java` 에서 실제로 얻었다.\
 `kotlinc` 6회(컴파일 실패 1벌) · `java` 4회 + 격자 스크립트 안에서 1회 · stdlib 소스 jar 에서 4곳.\
 ★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **「복사된 칸 N / M」은 스크립트가 스스로 센 것**이다.
-**버전** — `listOf`·`mutableListOf`·`toList`·`emptyList` 는 **1.0**. `buildList` 는 stdlib 소스에 **`@SinceKotlin("1.6")`**((2)) — ★ 그 전 판에서 실험 API 였는지는 **이 버전에서 잴 수 없다**(컴파일러가 2.4.20 하나뿐이고 `-api-version` 격자는 돌리지 않았다).
+**버전** — `listOf`·`mutableListOf`·`toList`·`emptyList` 는 **1.0**. `buildList` 는 stdlib 소스에 **`@SinceKotlin("1.6")`**((2)) — ★ 그 전 판에서 실험 API 였는지는 **이 판에서 잴 수 없다**(컴파일러가 2.4.20 하나뿐이고 `-api-version` 격자는 돌리지 않았다).
 **경계** — ★★★ **런타임 클래스는 [`../../언어-특성/README.md`](../../언어-특성/README.md) §5 가 정본이다** — `listOf()`·`listOf("a")`·`listOf("a","b")`·`mutableListOf` 의 클래스는 거기 표에 있다. 여기 격자의 「런타임 클래스」 칸은 **짧게** 두고, 새로 잰 것은 **`===` 와 「원본을 고치면 따라 바뀌나」** 두 칸이다.\
 `List` 가 읽기 전용 **뷰**라는 것, `as MutableList` 로 뚫리는 것은 [40번 주제](../40-read-only-collections-and-runtime-types/)가 정본이다. `*arr`(spread)가 **`Arrays.copyOf` 로 복사**한다는 것은 [09번 주제](../09-varargs-spread-local-and-infix-functions/) (2)가 바이트코드로 쟀다 — 여기서는 인용한다. `buildList` 가 받는 **수신자 람다**(`MutableList<E>.() -> Unit`)는 [37번 주제](../37-lambdas-with-receiver-and-type-safe-builders/)다.

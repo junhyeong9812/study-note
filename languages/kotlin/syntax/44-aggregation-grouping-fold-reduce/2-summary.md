@@ -193,7 +193,7 @@ on empty (12 ops): threw 2 · null 2 · NaN 1 · value 7 | threw on one or many:
 ```
 
 - ★★★ **던진 것은 빈 입력의 두 칸뿐이다** — `reduce{+}`(`UnsupportedOperationException: Empty collection can't be reduced.`)와 `maxBy{it}`(`NoSuchElementException`, 메시지 `null`). 원소가 하나라도 있는 24칸은 **한 칸도 안 던졌다.**
-- ★★★ **`fold(0)` 은 빈 입력에서 `0`** — 초기값을 그대로 돌려준다. 원소가 있는 두 칸(`5`·`10`)은 `reduce` 와 **같다.** 둘이 달라지는 곳은 **빈 입력 한 칸**이다.
+- ★★★ **`fold(0)` 은 빈 입력에서 `0`** — 초기값을 그대로 돌려준다. 원소가 있는 두 칸(`5`·`10`)은 `reduce` 와 **같다.** 둘이 갈리는 곳은 **빈 입력 한 칸**이다.
 - ★★★ **`average()` 는 빈 입력에서 `NaN`** — 예외가 아니다. 「평균을 못 낸다」가 **값으로** 온다. 비교(`== NaN`)로는 못 잡는다 — `isNaN()`.
 - ★★ **빈 입력 12칸의 꼴** — 던짐 2 · `null` 2(`reduceOrNull` · `maxByOrNull`) · `NaN` 1 · 값 7. 「값」 7칸도 **서로 다른 값**이다 — `0`(`fold`·`sumOf`·`sum`) · `{}` · `([], [])` · `[0]`(`runningFold` — **초기값 하나가 든 리스트**) · `[]`(`runningReduce`).
 - ★★ **`runningFold` 와 `runningReduce` 는 빈 입력에서도 안 던진다** — 같은 `fold`/`reduce` 짝인데 **리스트를 돌려주니** 「비어 있음」을 `[]` 로 표현할 수 있다. `runningFold` 는 **초기값을 첫 원소로** 싣는다(`[0, 5]` · `[0, 1, 3, 6, 10]`).

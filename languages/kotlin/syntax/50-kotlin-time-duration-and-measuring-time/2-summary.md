@@ -636,7 +636,7 @@ polled until the deadline: true, elapsed >= 250ms: true
 > **`Duration`** — 시간의 길이. 단위를 타입 안에 품은 `value class`.\
 > 예: `5.seconds + 300.milliseconds` → `5.3s`.
 
-> **단조 시계(monotonic clock)** — 뒤로 가지 않는 시계. 벽시계 조정에 달라지지 않아 **경과 시간**을 잴 때 쓴다. JVM 에서는 `System.nanoTime()`.
+> **단조 시계(monotonic clock)** — 뒤로 가지 않는 시계. 벽시계 조정에 따라 달라지지 않아 **경과 시간**을 잴 때 쓴다. JVM 에서는 `System.nanoTime()`.
 
 > **벽시계(wall clock)** — 달력의 시각. 사람이·NTP 가 고칠 수 있어 **뒤로 갈 수 있다.** `Clock.System.now()`.
 
@@ -659,7 +659,7 @@ polled until the deadline: true, elapsed >= 250ms: true
 **기준 소스** — **이 버전의 stdlib 소스 jar**(`kotlin-stdlib-sources.jar` 2.4.20)의 KDoc 과 선언(`Duration.kt`·`Instant.kt`·`Clock.kt`·`MonoTimeSource.kt`)((5)). ★ 공식 문서 페이지([Time measurement](https://kotlinlang.org/docs/time-measurement.html))는 **이 작업에서 열지 못했다**(외부 네트워크를 쓰지 않았다) — 문장을 인용하지 않는다.
 **실행 검증** — 이 문서의 모든 출력·에러·바이트코드는 **kotlinc 2.4.20 (JRE 21.0.5)** 과 Temurin **JDK 21.0.5** 의 `java`·`javap` 에서 실제로 얻었다.\
 `kotlinc` 17회(단위 격자 스크립트 안의 2회 · 판 격자 스크립트 안의 10회 포함) · `java` 5회 · `javap` 2회 · stdlib 소스 jar 발췌 5곳 · JDK `src.zip` 발췌 1곳.\
-★ 단위 격자의 `delay` 두 칸만 **kotlinx-coroutines 1.11.0** 을 쓴다(gradle 캐시에 있던 판 — [목록의 **54번 주제**](../54-coroutine-context-dispatchers-and-withcontext/)까지 이 버전을 쓴다). 그 밖은 stdlib 만 쓴다.\
+★ 단위 격자의 `delay` 두 칸만 **kotlinx-coroutines 1.11.0** 을 쓴다(gradle 캐시에 있던 판 — [목록의 **54번 주제**](../54-coroutine-context-dispatchers-and-withcontext/)까지 이 판을 쓴다). 그 밖은 stdlib 만 쓴다.\
 ★★ 블록은 전부 **캡처 스크립트가 파일로 받아** 조립한 것이다 — 사람이 옮겨 적지 않았다. **「막은 칸 N / M」은 스크립트가 스스로 센 것**이다.
 **버전** — `Duration` 은 stdlib 소스에 **`@SinceKotlin("1.6")`** · 단조 시계 `MonotonicTimeSource` 는 **`@SinceKotlin("1.3")`**((5)). ★★★ **`kotlin.time.Instant`·`Clock` 은 소스에 `@SinceKotlin("2.3")` + `@WasExperimental(ExperimentalTime::class)`** 이다 — README 의 「2.1.0 도입」은 **이 소스에서 안 보인다**(4).
 **경계** — `Int` 를 `Long` 에 그냥 못 넣는 **암묵 변환 없음**은 [01번 주제](../01-val-var-and-basic-types/)가 정본이다. `value class` 의 박싱·이름 뭉개기 규칙은 [26번 주제](../26-value-class-and-boxing/)가 정본이다 — 여기서는 **`Duration` 이 그 규칙대로 도는지**만 본다. 코루틴의 `delay` 는 [52번 주제](../52-coroutine-basics-suspend-scope-launch-async/)의 몫이다 — 여기서는 **인자의 단위**만 본다.\

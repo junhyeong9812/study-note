@@ -612,7 +612,7 @@ javac 21.0.5
 
 **★ 실행해 봤더니 예상과 달랐던 것 — 두 건**
 
-1. ★★ **`Color.entries === Color.entries` 가 참이었다.** 「`entries` 도 뷰 객체를 매번 새로 감싸겠지」라고 예상했는데 **`$ENTRIES` 라는 정적 필드를 그대로 돌려준다**(1번·2번). `values()` 와 달라지는 지점이 「복사냐 뷰냐」가 아니라 「**매번 새로 만드느냐 아니냐**」였다.
+1. ★★ **`Color.entries === Color.entries` 가 참이었다.** 「`entries` 도 뷰 객체를 매번 새로 감싸겠지」라고 예상했는데 **`$ENTRIES` 라는 정적 필드를 그대로 돌려준다**(1번·2번). `values()` 와 갈리는 지점이 「복사냐 뷰냐」가 아니라 「**매번 새로 만드느냐 아니냐**」였다.
 2. ★★ **`data class Ok1 : Base()` 는 되는데 `data enum class` 는 안 된다.** [22번 주제](../22-data-class-generated-members/)에서 `data class` 가 남을 상속하는 것은 통과했기에 `enum` 에도 `data` 를 얹을 수 있을 줄 알았는데 「`modifier 'data' is not applicable to 'enum class'.`」였다(`enumforbid.kt`). 이유는 같은 파일의 다른 에러가 말해 준다 — **`equals` 가 이미 `final`** 이라 `data` 가 만들 자리가 없다.
 
 **안 터진 것도 출력이다** — 3번의 `PayResult(SUCCESS, reason = "카드 거절")` 은 **경고 한 줄 없이** 컴파일되고 `toString` 까지 멀쩡히 찍힌다.

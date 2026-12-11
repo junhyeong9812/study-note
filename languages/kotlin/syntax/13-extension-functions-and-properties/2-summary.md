@@ -629,7 +629,7 @@ public final class NulKt {
                                                           → 들어오는 순간 터진다
 ```
 
-- ★★ **null 가능성은 디스크립터에 없다.** 달라지는 것은 **`Intrinsics.checkNotNullParameter` 를 심었느냐**뿐이다.\
+- ★★ **null 가능성은 디스크립터에 없다.** 갈리는 것은 **`Intrinsics.checkNotNullParameter` 를 심었느냐**뿐이다.\
   수신자가 그냥 파라미터이기 때문에 **파라미터의 null 규칙이 그대로 적용된 것**이다((1)).
 - 멤버 함수였다면 애초에 불가능하다 — **null 에 대고 `invokevirtual` 을 하면 `NullPointerException`** 이다.\
   확장이니까 **`this` 가 null 인 채로 몸통에 들어올 수 있다.**
@@ -1187,7 +1187,7 @@ V ext on Any vs String, literal String  : String
 `kotlinc` 14회 · `javac` 1회 · `java` 8회 · `javap` 8회. 컴파일 실패 시나리오 5벌 · 경고 시나리오 3벌.
 ⚠️ **`-jvm-target` 을 밝히지 않은 바이트코드 주장은 반쪽이다.** 이 문서의 역어셈블은 **기본값 1.8**(`major version: 52`)이다 —\
 그래서 문자열 보간이 `StringBuilder` 로 보인다([02번 주제](../02-string-templates-and-raw-strings/)).
-**버전** — 확장 함수·확장 프로퍼티·`@JvmName` 은 전부 **1.0**. 이 문서에 버전으로 나뉘는 항목은 없다.
+**버전** — 확장 함수·확장 프로퍼티·`@JvmName` 은 전부 **1.0**. 이 문서에 버전에 따라 달라지는 항목은 없다.
 **경계** — ★ **「정적 디스패치라는 천장」이 무엇을 뜻하는지, 왜 그 대가를 치르고도 쓰는지는\
 [`../../언어-특성/README.md`](../../언어-특성/README.md) §7 이 정본이다.** 여기는 **선언 문법 · 해소 순서 · 멤버와 충돌할 때의 규칙**만 다룬다.\
 수신자 지정 람다(`A.() -> Unit`)와 DSL 은 [목록의 **37번 주제**](../37-lambdas-with-receiver-and-type-safe-builders/), `infix` 확장은 [09번 주제](../09-varargs-spread-local-and-infix-functions/),\
