@@ -704,7 +704,7 @@ ERROR 1221 (HY000) at line 1: Incorrect usage of UPDATE and ORDER BY
 | `sql_safe_updates` | MySQL 문서: 키 또는 `LIMIT` 이 없으면 에러 | MySQL 전용 |
 | 문 원자성 | 실패한 문의 변경은 취소된다 | `IGNORE` 로 포기할 수 있다(MySQL) |
 
-- ★ **4번의 「세 버전 다 `AAA`」는 관찰이다.** 문서가 명시적으로 「예측 가능하지 않다」고 적었으므로\
+- ★ **4번의 「세 판 다 `AAA`」는 관찰이다.** 문서가 명시적으로 「예측 가능하지 않다」고 적었으므로\
   **반복 실행이 같았다는 것이 보장의 근거가 되지 않는다.**
 - **`t50_u_pkey` 대 `t50_u.PRIMARY` 같은 제약 이름 표기**는 구현 세부다.
 

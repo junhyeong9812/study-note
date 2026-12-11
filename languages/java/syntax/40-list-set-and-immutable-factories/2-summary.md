@@ -185,7 +185,7 @@ List.copyOf(src)         : [a, b, c]      <- 그대로다 (복사본)
 
 > An unmodifiable collection is not necessarily immutable. If the contained elements are mutable, the entire collection is clearly mutable, even though it might be unmodifiable.
 
-비용 — getter 에서 무엇을 쓸지가 이 축으로 나뉜다.
+비용 — getter 에서 무엇을 쓸지가 이 축으로 갈린다.
 
 ```java
 // 창문 — 내가 items 를 고치면 호출자가 들고 있던 것도 바뀐다

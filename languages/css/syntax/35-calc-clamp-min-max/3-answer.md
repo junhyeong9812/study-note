@@ -190,7 +190,7 @@
      계산 시점에만 무효가 되어 unset 처럼 처리된다      <- 무효 대체(IACVT)
 ```
 
-- 화면에서는 둘 다 `width: auto` 로 **똑같이 보인다.** `cssRules` 창으로 봐야 달라진다.
+- 화면에서는 둘 다 `width: auto` 로 **똑같이 보인다.** `cssRules` 창으로 봐야 갈린다.
 - 이 차이의 정본은 [36번](../36-custom-properties/2-summary.md)이다.
 
 ### 9. 어디서 쓸 수 있나

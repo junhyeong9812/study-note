@@ -146,7 +146,7 @@ SELECT id, qty FROM t56_item WHERE grp = 10 FOR SHARE
 | `SELECT … FOR SHARE` / `FOR UPDATE` | **최신 커밋 상태** — 잠글 행을 알아야 하므로 |
 
 PostgreSQL 의 `REPEATABLE READ` 는 **잠금 읽기도 스냅샷을 따른다**([57번](../57-explicit-locking-and-deadlock/)에서 같은 실험을 했다).\
-**두 엔진의 MVCC 가 실제로 나뉘는 자리가 여기다.**
+**두 엔진의 MVCC 가 실제로 달라지는 자리가 여기다.**
 
 ---
 

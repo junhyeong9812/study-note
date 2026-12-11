@@ -406,7 +406,7 @@ setValue          : java.lang.UnsupportedOperationException: not supported
 
 > `@throws IllegalStateException` implementations may, but are not required to, throw this exception if the entry has been removed from the backing map.
 
-- **"던져도 되고 안 던져도 된다"** 까지 적혀 있다. 실측에서는 실행하지 않았다.
+- **"던져도 되고 안 던져도 된다"** 까지 적혀 있다. 실측에서는 안 던졌다.
 
 **안전하게 보관하려면**
 

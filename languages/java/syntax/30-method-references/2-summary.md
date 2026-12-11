@@ -265,7 +265,7 @@ toArray(String[]::new) = [가, 나] / [Ljava.lang.String;
 
 - `(String[]) stream.toArray()` 는 **컴파일은 되고 런타임에 `ClassCastException`** 이다.
 - 배열은 원소가 아니라 **배열 자체의 타입**이 `Object[]` 라 캐스트가 실패한다.
-- 생성자 참조는 **인자 개수와 타입으로 오버로드가 달라진다.**\
+- 생성자 참조는 **인자 개수와 타입으로 오버로드가 갈린다.**\
   `ArrayList::new` 하나가 `Supplier`·`IntFunction`·`Function<Collection,...>` 셋 다 된다.\
   마지막 것만 `[가]` 가 나온 것이 그 증거다 — `IntFunction` 쪽은 용량 10을 준 빈 리스트다.
 

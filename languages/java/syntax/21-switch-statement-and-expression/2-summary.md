@@ -497,7 +497,7 @@ Exception in thread "main" java.lang.IncompatibleClassChangeError
 - `sealed` 계층에서 같은 일이 일어나는 쪽은 [`../15-sealed-classes/`](../15-sealed-classes/)가 정본이다.
 
 **비용** — `default` 를 넣으면 이 예외가 사라진다. 대신 **새 상수가 조용히 `default` 로 샌다.**\
-어느 쪽이 나은지는 "새 상수가 늘어날 것인가"로 나뉜다.
+어느 쪽이 나은지는 "새 상수가 늘어날 것인가"로 갈린다.
 
 ## 문법 — 형태와 규칙
 

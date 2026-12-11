@@ -25,7 +25,7 @@ wrap-reverse  컨테이너 300x60   1:(x0,y30) 2:(x120,y30) 3:(x0,y0)
 **`flex-wrap: wrap` 을 켜면**
 
 - 첫 줄에 `1`·`2`, 둘째 줄에 `3` 이 놓인다. **컨테이너 높이가 30 → 60 으로** 는다.
-- 줄이 달라지는 기준은 [25번](../25-flex-shorthand-and-sizing/)의 basis 다 — **basis 합이 컨테이너를 넘는 순간 새 줄이 시작된다.**
+- 줄이 갈리는 기준은 [25번](../25-flex-shorthand-and-sizing/)의 basis 다 — **basis 합이 컨테이너를 넘는 순간 새 줄이 시작된다.**
 
 **`wrap-reverse` 가 뒤집는 것**
 

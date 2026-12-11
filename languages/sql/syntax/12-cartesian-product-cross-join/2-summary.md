@@ -218,7 +218,7 @@ WHERE e.dept_id = d.id              (조건 없음)
 
 ### 4. `CROSS JOIN … ON` — 두 엔진이 달라진다
 
-**언제 쓰나** — `CROSS JOIN` 이라고 써 놓고 조건을 붙이고 싶어질 때. **여기서 방언이 달라진다.**
+**언제 쓰나** — `CROSS JOIN` 이라고 써 놓고 조건을 붙이고 싶어질 때. **여기서 방언에 따라 달라진다.**
 
 ```text
 ### SQL: SELECT e.name, d.name FROM emp e CROSS JOIN dept d ON e.dept_id = d.id;
@@ -289,7 +289,7 @@ PG 는 `CROSS JOIN` 을 「조건 없는 조인」으로 못 박아 두어 `ON` 
 「데이터가 없는 구간이 보고서에서 통째로 빠지는」 사고의 정석 처방이다.\
 비용 — 뼈대 행 수가 곧 결과 행 수의 하한이다. 부서 1,000개 × 365일이면 36만 5천 행이 **항상** 만들어진다.
 
-**분기 목록을 만드는 방법은 방언이 달라진다.** PG 에는 전용 함수가 있다.
+**분기 목록을 만드는 방법은 방언에 따라 달라진다.** PG 에는 전용 함수가 있다.
 
 ```text
 ### SQL: SELECT d.name AS dept, m AS month FROM dept d CROSS JOIN generate_series(1,3) AS m ORDER BY d.id, m;

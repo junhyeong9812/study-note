@@ -637,5 +637,5 @@ WHERE NOT (v <=> 5)    ->  type=index  key=v      rows=100649  Using where; Usin
 **기준 소스** — [PostgreSQL 18 · Comparison Functions and Operators](https://www.postgresql.org/docs/18/functions-comparison.html) · [MySQL 8.4 · Comparison Functions and Operators](https://dev.mysql.com/doc/refman/8.4/en/comparison-operators.html)\
 **실행 검증** — **PostgreSQL 18.6**(도커 `postgres:18`) · **MySQL 8.4.10**(도커 `mysql:8.4`), 2026-09-21.\
 본문에 실린 출력은 **전부 이 두 서버에 실제로 실행해서 받은 것**이다. 지어낸 출력은 없다.\
-**버전** — 비교 연산자 자체는 두 엔진 모두 오래전부터 있다. 이 주제에서 버전에 달라지는 것은 없다.\
+**버전** — 비교 연산자 자체는 두 엔진 모두 오래전부터 있다. 이 주제에서 버전에 따라 달라지는 것은 없다.\
 **선행** — [04 NULL 의 3값 논리](../04-null-three-valued-logic/). 왜 `UNKNOWN` 이 생기는지는 그쪽이 정본이고, **여기는 그래서 무슨 연산자를 쓰나**를 다룬다.

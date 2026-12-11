@@ -219,7 +219,7 @@ bob:1 fay:2 dan:3 gus:4 hui:5 ann:6 eve:7      <- 10회 전부 같았다
 | PG 18.6 | 전부 같음 | **기본 판과 같음** | **안 났다** |
 | MySQL 8.4.10 | 전부 같음 | **`bob`/`fay`·`gus`/`hui` 가 뒤집혔다** | **났다** |
 
-**한 엔진 안의 반증은 MySQL 쪽에서만 나왔다.** PG 는 세 버전이 전부 같았다.\
+**한 엔진 안의 반증은 MySQL 쪽에서만 나왔다.** PG 는 세 판이 전부 같았다.\
 그래도 결론은 선다 — **두 엔진의 기본 판이 이미 다르기 때문**이다(위 10회 비교). 근거 둘의 성격이 다르므로 나눠 적는다.
 
 **고치는 법 — 고유 키를 `ORDER BY` 에 더한다.**
@@ -289,7 +289,7 @@ ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the ma
 ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'NULL) OVER (ORDER BY salary) AS nt FROM emp8' at line 7
 ```
 
-그림 해설 — ★ **세 경우가 서로 다른 방식으로 나뉜다.**
+그림 해설 — ★ **세 경우가 서로 다른 방식으로 갈린다.**
 
 | 인자 | PG 18.6 | MySQL 8.4.10 | 어디서 걸리나 |
 |---|---|---|---|

@@ -618,7 +618,7 @@ jfr print --events jdk.VirtualThreadPinned p.jfr
 
 **구현 의존 항목** (버전이 오르면 다시 돌려야 하는 것)
 
-- ★ **`synchronized`·`Object.wait` 의 고정 — 21 과 25 가 실제로 나뉘었다**(1,601 대 200 ms).
+- ★ **`synchronized`·`Object.wait` 의 고정 — 21 과 25 가 실제로 달라졌다**(1,601 대 200 ms).
 - ★ **`-Djdk.tracePinnedThreads` — 25 에서는 아무것도 안 찍는다.**
 - ★ **JFR `jdk.VirtualThreadPinned` 의 필드 — 25 에만 `pinnedReason`·`blockingOperation`·`carrierThread`.**
 - **클래스 초기화 고정은 21·25 모두 남아 있다** — 24 이후 판에서 또 바뀔 수 있다.

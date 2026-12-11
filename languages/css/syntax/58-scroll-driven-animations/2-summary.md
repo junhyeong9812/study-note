@@ -131,7 +131,7 @@
     both       width=200px
 ```
 
-- **에러도 경고도 없다.** `cssRules` 에 담겼고 선택자도 잡혔고 계산값도 나온다 — **창 ④(`getAnimations()`)의 `timeline`·`currentTime` 을 봐야** 달라진다.
+- **에러도 경고도 없다.** `cssRules` 에 담겼고 선택자도 잡혔고 계산값도 나온다 — **창 ④(`getAnimations()`)의 `timeline`·`currentTime` 을 봐야** 갈린다.
 
 비용 — 없음. 진단 비용만 든다.
 

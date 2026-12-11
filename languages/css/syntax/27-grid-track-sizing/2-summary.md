@@ -183,7 +183,7 @@ grid-template-columns: 0.25fr        (600px)   -> 남은 공간의 1/4 만 쓴�
 </style>
 ```
 
-> **보이는 것** — 위아래 두 줄 다 폭이 300px 인데 **칸이 나뉘는 자리가 다르다.** 위(`1fr 1fr`)는 긴 단어가 들어간 첫 칸이 넓어져 경계가 오른쪽으로 밀려 있고, 아래(`minmax(0, 1fr)`)는 **정확히 절반**에서 달라진다. 아래 줄에서는 긴 단어가 자기 칸을 넘어 옆 칸 위로 삐져나온다.\
+> **보이는 것** — 위아래 두 줄 다 폭이 300px 인데 **칸이 나뉘는 자리가 다르다.** 위(`1fr 1fr`)는 긴 단어가 들어간 첫 칸이 넓어져 경계가 오른쪽으로 밀려 있고, 아래(`minmax(0, 1fr)`)는 **정확히 절반**에서 갈린다. 아래 줄에서는 긴 단어가 자기 칸을 넘어 옆 칸 위로 삐져나온다.\
 > **바꿔 볼 것** — `.bad` 에 `overflow: hidden` 을 더하면 `minmax(0, 1fr)` 없이도 **150px · 150px** 이 된다(자동 최솟값이 0 이 되므로) · `.fix` 의 항목에 `overflow: hidden; text-overflow: ellipsis; white-space: nowrap` 을 주면 삐져나온 글자가 `…` 로 잘린다
 
 *(Chrome 151 headless 실측 — `gridTemplateColumns` 계산값: `1fr 1fr` → **`215.031px 84.9688px`** · `minmax(0, 1fr) minmax(0, 1fr)` → **`150px 150px`**. `.bad` 에 `overflow: hidden` 을 더한 판은 `150px 150px` 이었다.)*

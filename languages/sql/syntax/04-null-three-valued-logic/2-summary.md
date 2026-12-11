@@ -241,7 +241,7 @@ emp 4행이 WHERE salary > 400 을 지난다
                   +---+
 ```
 
-그림 해설 — `1 + 3 = 4`. `IS NOT TRUE` 로 누르니 이제 **전체가 둘로 정확히 달라진다.**\
+그림 해설 — `1 + 3 = 4`. `IS NOT TRUE` 로 누르니 이제 **전체가 둘로 정확히 갈린다.**\
 대가 — 눌렀다는 건 「모름」을 「아니오」로 취급하기로 **결정**했다는 뜻이다. 그 결정이 도메인상 맞는지는 SQL 이 답해 주지 않는다.
 
 ### 5. `NOT IN` 에 `NULL` 이 섞이면 결과가 통째로 빈다
@@ -596,5 +596,5 @@ PG 쪽 `400.0000000000000000` 의 자릿수가 무엇으로 정해지는지는 *
 **기준 소스** — [PostgreSQL 18 · Comparison Functions and Operators](https://www.postgresql.org/docs/18/functions-comparison.html) · [MySQL 8.4 · Working with NULL Values](https://dev.mysql.com/doc/refman/8.4/en/working-with-null.html)\
 **실행 검증** — **PostgreSQL 18.6**(도커 `postgres:18`) · **MySQL 8.4.10**(도커 `mysql:8.4`), 2026-09-21.\
 본문에 실린 출력은 **전부 이 두 서버에 실제로 실행해서 받은 것**이다. 지어낸 출력은 없다.\
-**버전** — 3값 논리 자체는 두 엔진 모두 오래전부터 있다. 버전에 달라지는 것은 없다.\
+**버전** — 3값 논리 자체는 두 엔진 모두 오래전부터 있다. 버전에 따라 달라지는 것은 없다.\
 **선행** — [01 논리적 질의 처리 순서](../01-logical-query-processing-order/). 「`WHERE` 가 어느 칸인가」를 알아야 이 주제의 절반이 설명된다.

@@ -669,6 +669,6 @@ FROM emp e LEFT JOIN LATERAL (SELECT COUNT(*) AS n FROM asg a WHERE a.emp_id = e
 **기준 소스** — [PostgreSQL 18 · Joined Tables](https://www.postgresql.org/docs/18/queries-table-expressions.html) · [MySQL 8.4 · JOIN Clause](https://dev.mysql.com/doc/refman/8.4/en/join.html)\
 **실행 검증** — **PostgreSQL 18.6**(도커 `postgres:18`) · **MySQL 8.4.10**(도커 `mysql:8.4`), 2026-09-21.\
 본문에 실린 출력은 **전부 이 두 서버에 실제로 실행해서 받은 것**이다. 지어낸 출력은 없다.\
-**버전** — 이 주제에서 버전·방언에 달라지는 것은 **없다.** 세 처방(선집계·`COUNT(DISTINCT)`·`LATERAL`)이 **두 엔진에서 같은 답을 냈다.**\
+**버전** — 이 주제에서 버전·방언에 따라 달라지는 것은 **없다.** 세 처방(선집계·`COUNT(DISTINCT)`·`LATERAL`)이 **두 엔진에서 같은 답을 냈다.**\
 **선행** — [14 LEFT·RIGHT OUTER JOIN](../14-left-right-outer-join/) · [22 GROUP BY 와 비집계 열 규칙](../22-group-by-nonaggregated-columns/).\
 **이 묶음의 정점이다** — [21](../21-aggregate-functions-count-forms/)·[22](../22-group-by-nonaggregated-columns/)에서 배운 것이 [13](../13-inner-join/)·[14](../14-left-right-outer-join/)의 조인 위에서 어떻게 틀어지나.

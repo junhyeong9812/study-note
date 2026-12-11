@@ -16,7 +16,7 @@
 | 갈래별 결과를 다시 합치는 사람 | 결합자(combiner) |
 | 갈래를 나눌 수 없는 더미 | `Stream.iterate`·`BufferedReader.lines` |
 
-- 쪼개려면 **더미를 반으로 구분할 수 있어야** 한다.\
+- 쪼개려면 **더미를 반으로 가를 수 있어야** 한다.\
   배열은 "여기서 자르자" 한 번이면 되고, 연결 리스트는 **처음부터 세어 가야** 한다.
 - 작업자를 붙이는 데도 비용이 든다.\
   **물건이 100개면 나누고 합치는 값이 일하는 값보다 크다.**
@@ -671,7 +671,7 @@ list.stream().reduce("", (a, b) -> a + b.charAt(0)); // 타입이 달라 컴파�
 
 ## 핵심 문장
 
-- 병렬의 이득은 **소스의 분할 가능성**이 정한다 — `SIZED`·`SUBSIZED` 가 붙은 배열·`ArrayList` 는 반으로 갈리고, `Stream.iterate`·`LinkedList` 는 안 달라진다(실측 0.28·0.64배).
+- 병렬의 이득은 **소스의 분할 가능성**이 정한다 — `SIZED`·`SUBSIZED` 가 붙은 배열·`ArrayList` 는 반으로 갈리고, `Stream.iterate`·`LinkedList` 는 안 갈린다(실측 0.28·0.64배).
 - **판단 기준은 원소 수가 아니라 원소 수 × 원소당 비용**이다 — 2000개여도 원소당 일이 무거우면 6.58배가 났고, 10만 개여도 가벼우면 손해였다.
 - **공용 ForkJoinPool 은 JVM 에 하나뿐**이다 — 풀이 붐빌 때 같은 작업이 154ms 에서 402ms 가 됐다.
 - **`forEach` 로 `ArrayList` 에 담으면 깨진다** — 10만 건이 6,762건이 되고 `null` 이 섞이고 10회 중 4회는 예외가 났다. 순차에서는 완벽히 동작한다.
@@ -686,7 +686,7 @@ list.stream().reduce("", (a, b) -> a + b.charAt(0)); // 타입이 달라 컴파�
 - [`../../언어-특성/README.md`](../../언어-특성/README.md) — JIT·GC·메모리 모델. 그쪽은 **런타임이 무엇을 하나**까지, 여기는 **API 를 언제 쓰나**부터
 - [`../../../../cs/foundations/process-thread/`](../../../../cs/foundations/process-thread/) — 스레드·경쟁 조건의 개념은 거기가 정본. 그쪽은 **왜 경쟁이 나나**까지, 여기는 **스트림에서 어떻게 드러나나**부터
 - [`../../../../cs/data-structure/01-dynamic-array/`](../../../../cs/data-structure/01-dynamic-array/) — `ArrayList` 가 배열이라 반으로 나뉘는 이유
-- [`../../../../cs/data-structure/02-linked-list/`](../../../../cs/data-structure/02-linked-list/) — `LinkedList` 가 안 달라지는 이유
+- [`../../../../cs/data-structure/02-linked-list/`](../../../../cs/data-structure/02-linked-list/) — `LinkedList` 가 안 갈리는 이유
 - [`../README.md`](../README.md) — Java 문법·API 주제 목록(이 주제는 49번)
 - [**54번 주제**](../54-executorservice-and-future/)(`ExecutorService`) — 서버에서 병렬 스트림 대신 쓸 것
 - [**55번 주제**](../55-atomics-and-concurrent-collections/)(원자 변수·동시 컬렉션) — `LongAdder`·`ConcurrentHashMap`
@@ -722,7 +722,7 @@ list.stream().reduce("", (a, b) -> a + b.charAt(0)); // 타입이 달라 컴파�
   ```
 
   조각 수 자체는 실제 병렬 실행에서 쓰는 숫자가 아니다(실행은 병렬도를 보고 멈춘다).\
-  다만 **`HashSet` 이 균등하게 안 달라진다**는 것과 **`LinkedList` 가 결국 원소 단위까지 간다**는 것을 보여 준다.
+  다만 **`HashSet` 이 균등하게 안 갈린다**는 것과 **`LinkedList` 가 결국 원소 단위까지 간다**는 것을 보여 준다.
 - **`Collectors.toConcurrentMap`** 이 `toMap` 의 `CONCURRENT` 판이다.\
   javadoc 이 `toMap` 의 `@implNote` 에서 직접 가리킨다 — "If it is not required that results are inserted into the `Map` in encounter order, using `toConcurrentMap` may offer better parallel performance."
 - **`LongAdder`(55번 주제)는 병렬 누적의 정석이다.**\

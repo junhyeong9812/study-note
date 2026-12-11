@@ -141,7 +141,7 @@ min-height: 60px        간격 40    높이 60    ✗
 **`padding`/`border` 의 대가**
 
 - **그 1px 이 실제 치수에 더해진다.** 실측에서 부모 높이가 70 이 아니라 **71** 이었다.
-- `border` 는 **선이 보인다**(투명하게 하려면 `transparent` 로 해야 하고, 그러면 `box-sizing` 에 따라 치수 계산이 또 실행마다 달라진다 — [15번](../15-box-model-and-box-sizing/2-summary.md)).
+- `border` 는 **선이 보인다**(투명하게 하려면 `transparent` 로 해야 하고, 그러면 `box-sizing` 에 따라 치수 계산이 또 달라진다 — [15번](../15-box-model-and-box-sizing/2-summary.md)).
 
 **대가가 없는 것**
 

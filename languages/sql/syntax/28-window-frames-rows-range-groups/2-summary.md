@@ -288,7 +288,7 @@ ERROR 1235 (42000) at line 1: This version of MySQL doesn't yet support 'GROUPS'
 
 `cnt_rows` 열이 **프레임 크기 = 내부 순서에서의 내 자리**임을 보여 준다 — `eve` 가 1이면 `eve` 가 첫 행이라는 뜻이다.
 
-비용 — `ROWS` 가 가장 싸다. 피어 경계를 안 찾아도 되기 때문이다. 대신 답이 실행마다 달라진다.
+비용 — `ROWS` 가 가장 싸다. 피어 경계를 안 찾아도 되기 때문이다. 대신 답이 엔진마다 달라진다.
 
 ---
 
@@ -570,7 +570,7 @@ OVER (
 2. **`ORDER BY` 가 없으면 프레임은 창 전체**다. 규칙이 하나이고 갈래가 없다.
 3. **`RANGE` 의 `CURRENT ROW` 는 「내 마지막 피어**」다. 행 하나가 아니다.
 4. **동률이 없으면 `ROWS`·`RANGE`·`GROUPS` 가 같은 답**을 낸다. 달라지는 것은 동률이 있을 때뿐이다.
-5. **동률이 있으면 `ROWS` 의 답은 질의문이 정하지 않는다.** 엔진이 정한다 — 두 엔진이 실제로 나뉘었다.
+5. **동률이 있으면 `ROWS` 의 답은 질의문이 정하지 않는다.** 엔진이 정한다 — 두 엔진이 실제로 달라졌다.
 6. **`RANGE` 에 오프셋을 쓰면 `ORDER BY` 키가 정확히 하나여야 하고 뺄 수 있는 타입이어야 한다.** `ROWS` 에는 그 제약이 없다.
 7. **`GROUPS` 와 `EXCLUDE` 는 PG 11+ 전용**이다. MySQL 8.4 는 `ERROR 1235` 로 거부한다.
 
@@ -595,7 +595,7 @@ LAST_VALUE(salary) OVER (ORDER BY salary ROWS BETWEEN UNBOUNDED PRECEDING AND UN
 - **★ 기본 프레임이 `ROWS` 라고 믿는다.**\
   `RANGE` 다. 그래서 동률 행이 같은 값을 갖는다. 「누적합이 튄다」는 말의 정체가 이것이다.
 - **★ `ROWS` 로 바꾸면 정확해진다고 믿는다.**\
-  동률이 있으면 **답이 엔진마다 다르다.** PG 와 MySQL 이 실제로 나뉘었다(3번). 고유 키를 `ORDER BY` 에 더해야 한다.
+  동률이 있으면 **답이 엔진마다 다르다.** PG 와 MySQL 이 실제로 달라졌다(3번). 고유 키를 `ORDER BY` 에 더해야 한다.
 - **★ `ORDER BY` 를 「정렬하려고」 적는다.**\
   적는 순간 프레임이 켜져 `SUM` 이 전체합에서 누적합으로 **값이 바뀐다**([27번](../27-partition-by-and-window-order-by/) 3번).
 - **`GROUPS` 를 MySQL 로 이식한다.**\
@@ -616,7 +616,7 @@ LAST_VALUE(salary) OVER (ORDER BY salary ROWS BETWEEN UNBOUNDED PRECEDING AND UN
 | 기본 프레임 = `RANGE … CURRENT ROW` | **정의** | 언어 — PG·MySQL 문서가 **같은 문장**으로 적는다(1번) |
 | `ORDER BY` 없으면 프레임 = 창 전체 | **정의** | 언어 — 두 문서가 명시한다(2번) |
 | `RANGE` 의 `CURRENT ROW` = 마지막 피어 | **정의** | 언어 — PG *"the current row's last `ORDER BY` peer"* |
-| **동률에서 `ROWS` 의 값** | **비결정** | **아무도 보장 안 한다** — PG 와 MySQL 이 실제로 나뉘었다(3번) |
+| **동률에서 `ROWS` 의 값** | **비결정** | **아무도 보장 안 한다** — PG 와 MySQL 이 실제로 달라졌다(3번) |
 | `RANGE` 의 값이 동률에서 하나로 정해짐 | **정의** | 언어 — 두 엔진 출력이 같았고, 정의상 순서를 안 본다 |
 | `GROUPS`·`EXCLUDE` | **방언** | PG 11+ 에만. MySQL 8.4 는 `ERROR 1235`(4·5번) |
 | 오프셋 `RANGE` 의 키 개수·타입 제약 | **정의** | 언어 — 두 엔진이 같은 이유로 거부. **메시지만 다르다**(6번) |

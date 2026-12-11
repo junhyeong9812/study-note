@@ -433,7 +433,7 @@ substring(2,1) -> java.lang.StringIndexOutOfBoundsException: begin 2, end 1, len
 substring(6)   -> java.lang.StringIndexOutOfBoundsException: begin 6, end 5, length 5
 ```
 
-- **같은 코드, 같은 예외 클래스, 다른 메시지.** 이 문서에서 버전이 달라진 유일한 자리다.
+- **같은 코드, 같은 예외 클래스, 다른 메시지.** 이 문서에서 버전에 따라 달라진 유일한 자리다.
 - 함의: **예외 메시지를 파싱하거나 테스트에서 문자열로 단언하면 JDK를 올릴 때 깨진다.**
 - `substring(5)`(길이와 같은 인덱스)는 **예외가 아니라 빈 문자열**이다 — 경계가 하나 차이다.
 
