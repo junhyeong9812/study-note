@@ -19,12 +19,14 @@ import http.server
 import io
 import json
 import os
+import re
 import socket
 import sys
 import tempfile
 import threading
 import unittest
 import urllib.error
+import urllib.parse
 from pathlib import Path
 from unittest import mock
 
@@ -34,6 +36,7 @@ sys.path.insert(0, str(SYNC_DIRECTORY))
 import request_sync  # noqa: E402
 
 FAKE_SECRET = 'fake-secret-7f3a9c'
+SPECIAL_SECRET = 'sp"ec\\ial/&=+%?#-9d2e'  # JSON 이스케이프 꼴 · URL 인코딩 꼴이 원문과 다르다
 RUN_SHA = 'run0000000000000000000000000000000000000'
 URL = 'http://sync.invalid/api/sync'
 REQUEST_ID = 'gh-4242'
@@ -121,14 +124,14 @@ class LatestSequence:
         return value
 
 
-def run(responses, *, secret=FAKE_SECRET, latest=None, default=None, clock=None):
+def run(responses, *, secret=FAKE_SECRET, run_sha=RUN_SHA, latest=None, default=None, clock=None):
     clock = clock or FakeClock()
     post = FakePost(responses, clock=clock, default=default)
     if latest is None:
         latest = LatestSequence(['latest1111111111111111111111111111111111'])
     lines = []
     code = request_sync.request_sync(
-        url=URL, secret=secret, run_sha=RUN_SHA, request_id=REQUEST_ID,
+        url=URL, secret=secret, run_sha=run_sha, request_id=REQUEST_ID,
         post=post, latest_sha=latest, sleep=clock.sleep, now=clock.now, log=lines.append)
     return code, post, clock, lines
 
@@ -161,8 +164,10 @@ class SuccessTest(unittest.TestCase):
         self.assertIn('성공', result_lines(lines)[-1])
 
     def test_보내는_요청의_내용(self):
-        code, post, _, _ = run([(202, '')], latest=LatestSequence(['abc123']))
+        latest = LatestSequence(['abc123'])
+        code, post, _, _ = run([(202, '')], latest=latest)
         self.assertEqual(code, 0)
+        self.assertEqual(latest.count, 0)
         call = post.calls[0]
         self.assertEqual(call['url'], URL)
         self.assertEqual(call['headers'].get('X-Sync-Secret'), FAKE_SECRET)
@@ -170,7 +175,7 @@ class SuccessTest(unittest.TestCase):
         self.assertEqual(call['headers'].get('Content-Type'), 'application/json')
         self.assertEqual(call['timeout'], request_sync.REQUEST_TIMEOUT_SECONDS)
         self.assertIsInstance(call['body'], bytes)
-        self.assertEqual(json.loads(call['body']), {'commit_sha': 'abc123', 'request_id': REQUEST_ID})
+        self.assertEqual(json.loads(call['body']), {'commit_sha': RUN_SHA, 'request_id': REQUEST_ID})
 
     def test_건너뜀_응답도_성공이다(self):
         code, post, clock, lines = run([(200, '{"status":"skipped","reason":"already_synced"}')])
@@ -303,25 +308,42 @@ class ClientErrorTest(unittest.TestCase):
 
 
 class LatestShaTest(unittest.TestCase):
+    def test_첫_요청은_이_실행의_커밋을_보낸다(self):
+        latest = LatestSequence(['other00000000000000000000000000000000000'])
+        code, post, _, _ = run([(202, '')], latest=latest)
+        self.assertEqual(code, 0)
+        self.assertEqual(post.sent_shas(), [RUN_SHA])
+        self.assertEqual(latest.count, 0)
+
+    def test_이_실행의_커밋이_비어_있으면_첫_요청도_최신_커밋을_보낸다(self):
+        latest = LatestSequence(['eee5', 'fff6'])
+        code, post, _, _ = run([(409, ''), (202, '')], run_sha='', latest=latest)
+        self.assertEqual(code, 0)
+        self.assertEqual(post.sent_shas(), ['eee5', 'fff6'])
+        self.assertEqual(latest.count, 2)
+
     def test_다시_요청할_때_최신_커밋을_보낸다(self):
         latest = LatestSequence(['aaa1', 'bbb2', 'ccc3'])
         code, post, _, _ = run([(409, ''), (503, ''), (202, '')], latest=latest)
         self.assertEqual(code, 0)
-        self.assertEqual(post.sent_shas(), ['aaa1', 'bbb2', 'ccc3'])
-        self.assertEqual(latest.count, 3)
+        self.assertEqual(post.sent_shas(), [RUN_SHA, 'aaa1', 'bbb2'])
+        self.assertEqual(latest.count, 2)
 
     def test_최신_커밋을_못_알아내면_이_실행의_커밋을_보낸다(self):
         for label, value in (('None', None), ('빈 문자열', ''), ('예외', RuntimeError('git ls-remote failed'))):
             with self.subTest(label):
-                code, post, _, _ = run([(202, '')], latest=LatestSequence([value]))
+                latest = LatestSequence([value])
+                code, post, _, _ = run([(409, ''), (202, '')], latest=latest)
                 self.assertEqual(code, 0)
-                self.assertEqual(post.sent_shas(), [RUN_SHA])
+                self.assertEqual(post.sent_shas(), [RUN_SHA, RUN_SHA])
+                self.assertEqual(latest.count, 1)
 
     def test_최신_커밋을_못_알아내다가_알게_되면_그것을_보낸다(self):
         latest = LatestSequence([None, OSError('git missing'), 'ddd4'])
-        code, post, _, _ = run([(409, ''), (409, ''), (202, '')], latest=latest)
+        code, post, _, _ = run([(409, ''), (409, ''), (409, ''), (202, '')], latest=latest)
         self.assertEqual(code, 0)
-        self.assertEqual(post.sent_shas(), [RUN_SHA, RUN_SHA, 'ddd4'])
+        self.assertEqual(post.sent_shas(), [RUN_SHA, RUN_SHA, RUN_SHA, 'ddd4'])
+        self.assertEqual(latest.count, 3)
 
 
 class SecretTest(unittest.TestCase):
@@ -343,6 +365,38 @@ class SecretTest(unittest.TestCase):
                 for line in lines:
                     self.assertNotIn(FAKE_SECRET, line)
                 self.assertEqual(post.calls[0]['headers'].get('X-Sync-Secret'), FAKE_SECRET)
+
+    def assertNoSecretForm(self, lines, secret):
+        forms = (secret, json.dumps(secret)[1:-1], urllib.parse.quote(secret, safe=''))
+        self.assertEqual(len(set(forms)), 3, '세 꼴이 서로 달라야 이 테스트가 뜻이 있다')
+        self.assertTrue(lines)
+        for line in lines:
+            for form in forms:
+                self.assertNotIn(form, line)
+
+    def test_JSON_본문으로_되돌아온_비밀값도_찍히지_않는다(self):
+        echoed = json.dumps({'got': SPECIAL_SECRET})
+        for label, responses in (('401', [(401, echoed)]), ('503 뒤 202', [(503, echoed), (202, echoed)])):
+            with self.subTest(label):
+                _, _, _, lines = run(responses, secret=SPECIAL_SECRET, default=(202, ''))
+                self.assertNoSecretForm(lines, SPECIAL_SECRET)
+
+    def test_URL_인코딩으로_되돌아온_비밀값도_찍히지_않는다(self):
+        echoed = 'bad request: secret=' + urllib.parse.quote(SPECIAL_SECRET, safe='')
+        for label, responses in (('401', [(401, echoed)]),
+                                 ('오류 메시지', [OSError(echoed)] * 10)):
+            with self.subTest(label):
+                _, _, _, lines = run(responses, secret=SPECIAL_SECRET, default=(202, ''))
+                self.assertNoSecretForm(lines, SPECIAL_SECRET)
+
+    def test_자르는_경계에_걸친_비밀값도_반쪽이_남지_않는다(self):
+        body = 'x' * 190 + FAKE_SECRET  # 자르는 길이(200)가 비밀값의 한가운데를 지난다
+        for label, responses in (('401', [(401, body)]), ('오류 메시지', [OSError(body)] * 10)):
+            with self.subTest(label):
+                _, _, _, lines = run(responses, default=(202, ''))
+                self.assertTrue(lines)
+                for line in lines:
+                    self.assertNotIn(FAKE_SECRET[:8], line)
 
 
 class LogTest(unittest.TestCase):
@@ -393,12 +447,23 @@ class FakeSyncServer:
             def do_POST(self):
                 length = int(self.headers.get('Content-Length') or 0)
                 body = self.rfile.read(length)
-                owner.requests.append({'path': self.path, 'headers': dict(self.headers), 'body': body,
-                                       'version': self.request_version})
-                status, text = owner.responses.pop(0) if owner.responses else (418, '')
+                owner.requests.append({'method': 'POST', 'path': self.path, 'headers': dict(self.headers),
+                                       'body': body, 'version': self.request_version})
+                status, text, *extra = owner.responses.pop(0) if owner.responses else (418, '')
                 payload = text.replace('{secret}', self.headers.get('X-Sync-Secret', '')).encode()
                 self.send_response(status)
+                for name, value in (extra[0] if extra else {}).items():
+                    self.send_header(name, value)
                 self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def do_GET(self):  # 리다이렉트를 따라오면 여기에 닿는다 — 받아들여진 것처럼 200 을 준다
+                owner.requests.append({'method': 'GET', 'path': self.path, 'headers': dict(self.headers),
+                                       'body': b'', 'version': self.request_version})
+                payload = b'{"status":"accepted"}'
+                self.send_response(200)
                 self.send_header('Content-Length', str(len(payload)))
                 self.end_headers()
                 self.wfile.write(payload)
@@ -469,6 +534,8 @@ class MainOverHttpTest(unittest.TestCase):
         self.assertIn('결과:', summary)
         self.assertIn('성공', summary)
         self.assertIn('409', printed)
+        # 시도 줄은 시각(UTC)으로 시작한다
+        self.assertEqual(len(re.findall(r'^\[\d{2}:\d{2}:\d{2}Z\] 시도 ', printed, re.MULTILINE)), 2, printed)
         self.assertNotIn(FAKE_SECRET, printed)
         self.assertNotIn(FAKE_SECRET, summary)
 
@@ -487,6 +554,16 @@ class MainOverHttpTest(unittest.TestCase):
         self.assertIn('401', printed)
         self.assertNotIn(FAKE_SECRET, printed)
         self.assertNotIn(FAKE_SECRET, summary)
+
+    def test_실제_요청_리다이렉트를_따라가지_않고_실패한다(self):
+        with FakeSyncServer([(302, '', {'Location': '/landing'})]) as server:
+            code, printed = self.call_main({
+                'SYNC_URL': server.url, 'SYNC_SECRET': FAKE_SECRET, 'GITHUB_SHA': RUN_SHA,
+                'GITHUB_STEP_SUMMARY': str(self.summary)})
+        self.assertEqual(code, 1, printed)
+        self.assertEqual([request['method'] for request in server.requests], ['POST'])
+        self.assertEqual(self.sleeps, [])
+        self.assertIn('302', printed)
 
     def test_실제_요청_연결이_안_되면_열_번_뒤_실패한다(self):
         probe = socket.socket()

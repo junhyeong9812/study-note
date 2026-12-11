@@ -4,10 +4,10 @@
 - 409(다른 커밋의 색인이 도는 중) → BUSY_INTERVAL_SECONDS 뒤 다시 요청 · 첫 요청부터 BUSY_DEADLINE_SECONDS 를 넘기게 되면 실패.
 - 5xx · 연결 실패 · 시간 초과 → TRANSIENT_INTERVAL_SECONDS 뒤 다시 요청 · 잇달아 TRANSIENT_MAX_CONSECUTIVE 번이면 실패.
 - 그 밖(409 말고 4xx · 3xx) → 바로 실패.
-다시 요청할 때마다 그 시점의 main 최신 커밋을 보낸다 — 앞서 기다리던 실행이 최신까지 반영시켰으면 backend 가 200(skipped)을 준다.
+첫 요청은 이 실행의 커밋(GITHUB_SHA)을, 다시 요청할 때마다 그 시점의 main 최신 커밋을 보낸다 — 앞서 기다리던 실행이 최신까지 반영시켰으면 backend 가 200(skipped)을 준다.
 환경 변수: SYNC_URL · SYNC_SECRET · GITHUB_SHA · GITHUB_RUN_ID · GITHUB_STEP_SUMMARY (2026-12-11 sync-workflow-fail-loud)"""
 import json, os, re, subprocess, sys, time
-import http.client, urllib.error, urllib.request
+import http.client, urllib.error, urllib.parse, urllib.request
 
 BUSY_INTERVAL_SECONDS = 60
 BUSY_DEADLINE_SECONDS = 19800        # 5시간 반 — 워크플로의 timeout-minutes(350)보다 짧게
@@ -25,13 +25,19 @@ def excerpt(text, secret):
     """로그로 옮길 글 — 비밀값을 가린 뒤 한 줄로 만들고 길이를 자른다(자르기 전에 가려야 반쪽이 남지 않는다)."""
     text = str(text)
     if secret:
-        text = text.replace(secret, '***')
+        # 원문 · JSON 문자열로 이스케이프된 꼴 · URL 인코딩된 꼴 — 긴 꼴부터 가린다
+        forms = {secret, json.dumps(secret)[1:-1], urllib.parse.quote(secret, safe='')}
+        for form in sorted(forms, key=len, reverse=True):
+            text = text.replace(form, '***')
     text = ' '.join(text.split())
     return text if len(text) <= BODY_EXCERPT_CHARS else text[:BODY_EXCERPT_CHARS] + '…'
 
 
-def commit_to_send(latest_sha, run_sha):
-    """그 시점의 main 최신 커밋 — 알아내지 못하면(None · 빈 값 · 예외) 이 실행의 커밋."""
+def commit_to_send(attempt, latest_sha, run_sha):
+    """첫 요청은 이 실행의 커밋(비어 있으면 아래로) — 다시 요청할 때는 그 시점의 main 최신 커밋,
+    알아내지 못하면(None · 빈 값 · 예외) 이 실행의 커밋. 첫 요청에 ls-remote 를 믿으면 이 push 보다 오래된 값으로 skipped 가 날 수 있다."""
+    if attempt == 1 and run_sha:
+        return run_sha
     try:
         sha = latest_sha()
     except Exception:
@@ -64,7 +70,7 @@ def _request_sync(*, url, secret, run_sha, request_id, post, latest_sha, sleep, 
     transient_streak = 0
     while True:
         attempt += 1
-        sha = commit_to_send(latest_sha, run_sha)
+        sha = commit_to_send(attempt, latest_sha, run_sha)
         body = json.dumps({'commit_sha': sha, 'request_id': request_id}).encode('utf-8')
         try:
             status, text = post(url, headers, body, REQUEST_TIMEOUT_SECONDS)
