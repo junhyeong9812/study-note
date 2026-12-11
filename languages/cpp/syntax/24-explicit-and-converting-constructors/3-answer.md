@@ -150,7 +150,7 @@ conv01.cpp:49:20: error: incompatible operand types ('Meter' and 'int')
 - ★★★ **1번에서 로그가 찍힌 다섯 자리 + `return 7;`** — `explicit` 은 **복사 초기화에서 그 생성자를 후보에서 뺀다.** 여섯 자리 다 복사 초기화다.
 - ★★ **`(5)` 는 실행에서 안 밟았어도 컴파일은 두 가지를 다 본다** — 삼항의 타입이 정해지려면 `9` → `Meter` 변환이 **있어야** 하는데 그것이 막혔다.
 
-### 3. ★★★ **복사 초기화 열 칸이 X** · **`push_back` X · `emplace_back` O** · 두 컴파일러 **달라진 항목 0**
+### 3. ★★★ **복사 초기화 열 칸이 X** · **`push_back` X · `emplace_back` O** · 두 컴파일러 **갈린 칸 0**
 
 **출력**
 
@@ -509,7 +509,7 @@ BExp -> int      is_convertible 0   is_constructible 0
 | 무엇을 | 몇 번 · 어느 판 | 결과 |
 |---|---|---|
 | `conv01.cpp` 호출 로그 | g++ · clang 각 1회 + `-DASK_EXPLICIT` 각 1회 | ★★★ `calls` **1·1·1·1·0·1** · explicit **에러 6 · 6** |
-| `conv07.cpp` + `conv-grid.sh` | 15probe × explicit 유무 × 두 컴파일러 = 60회 | ★★★ **달라진 항목 10 / 15 · 컴파일러 간 0 / 15** |
+| `conv07.cpp` + `conv-grid.sh` | 15probe × explicit 유무 × 두 컴파일러 = 60회 | ★★★ **갈린 칸 10 / 15 · 컴파일러 간 0 / 15** |
 | `conv08.cpp` 타입 특성 | g++ · clang 각 1회 | ★★ `int -> Exp` **0 · 1** |
 | `conv02.cpp` 두 단계 | g++ · clang 각 1회 | ★★ **에러 2 · 2**(2·3번) |
 | `conv05.cpp` 오버로드 | g++ · clang 실행 각 1회 + 경고 5판 | ★★★ **`show(bool)`** · 경고 **0·0·0·1·1** |

@@ -963,7 +963,7 @@ C 갈래 [`07번`](../../../c/syntax/07-enum-and-enumeration-constants/)에 있�
 > **`std::to_underlying(e)`**(C++23) — `static_cast<std::underlying_type_t<E>>(e)` 에 붙인 이름.
 
 > **UBSan(UndefinedBehaviorSanitizer)** — 미정의 동작을 실행 중에 잡는 도구.\
-> ★ **gcc 버전과 clang 버전이 보는 것이 다르다**((8)).
+> ★ **gcc 빌드와 clang 빌드가 보는 것이 다르다**((8)).
 
 ## 더 들어가면
 

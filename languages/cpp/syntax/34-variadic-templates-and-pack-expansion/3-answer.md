@@ -268,7 +268,7 @@ pack01.cpp:21:21: note: in instantiation of function template specialization 'ce
 
 **구현 의존 항목** — 다음은 **이 환경(g++ 13 · clang 18)에서만** 그렇다.
 
-- ★★★ **4번의 `g` 순서**(미명시 — 이 버전에서는 `-O0`·`-O2` 가 같았지만 판이 바뀌면 바뀔 수 있다) · **진단 문구**.
+- ★★★ **4번의 `g` 순서**(미명시 — 이 판에서는 `-O0`·`-O2` 가 같았지만 판이 바뀌면 바뀔 수 있다) · **진단 문구**.
 
 **언어가 보장하는 것**(구현이 바뀌어도 같다)
 
@@ -289,4 +289,4 @@ pack01.cpp:21:21: note: in instantiation of function template specialization 'ce
 **Ubuntu clang version 18.1.3 (1ubuntu1)** · libstdc++ 13 · x86-64 Linux 에서 실제로 돌려 얻은 것이다.\
 소스는 질문 파일과 같다(출력 블록의 배너에 파일 이름이 있다). 블록은 캡처 스크립트가 받은 것이다 — 손으로 옮긴 줄은 없다.
 **읽는 법** — 실행마다 달라지는 항목은 **진단 문구와 위치(`<command-line>`) · 4번의 `g` 순서(미명시)** 다.\
-근거로 쓰는 것은 다음이다 — **격자 칸 · 「달라진 항목 N / M」 · copy/move 로그 · `f got N args` · 타입 이름**.
+근거로 쓰는 것은 다음이다 — **격자 칸 · 「갈린 칸 N / M」 · copy/move 로그 · `f got N args` · 타입 이름**.

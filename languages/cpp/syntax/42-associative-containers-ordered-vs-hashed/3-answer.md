@@ -336,7 +336,7 @@ size 128 에서 bucket_count 257
 
 | 무엇을 | 몇 번 · 어느 판 | 결과 |
 |---|---|---|
-| `key01.cpp` + `key-grid.sh` | 6 × 4 × 컴파일러 2 | ★★★ **통과 12 / 48 · 내 파일 16 / 36 · 달라진 행 0 / 24** |
+| `key01.cpp` + `key-grid.sh` | 6 × 4 × 컴파일러 2 | ★★★ **통과 12 / 48 · 내 파일 16 / 36 · 갈린 행 0 / 24** |
 | `order01.cpp` + `order-grid.sh` | 컴파일러 3 × 최적화 2 × 3 번 | ★★ **18 판 모두 1 가지** |
 | `sub01.cpp` | 두 컴파일러 + `-DCONSTMAP` | ★★★ **size 2 · `out_of_range` · const 에러** |
 | `swo01.cpp` | 두 컴파일러 × 보통 / `_GLIBCXX_DEBUG` | ★★ **`sort` 에서만 잡힘** |

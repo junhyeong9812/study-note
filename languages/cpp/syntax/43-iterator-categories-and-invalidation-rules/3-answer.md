@@ -548,7 +548,7 @@ sort01.cpp:16:5: error: no matching function for call to object of type 'const _
 
 | 무엇을 | 몇 번 · 어느 판 | 결과 |
 |---|---|---|
-| `inv01.cpp` + `inv-grid.sh` | 5 × 7 × 컴파일러 2 × 창 3(빌드 6 · 실행 210) | ★★★ **적용 27 · 명세상 무효 13 / 10 · 명세와 달라진 항목 1 · 5(`SV` 4) · 달라진 행 0 / 35** |
+| `inv01.cpp` + `inv-grid.sh` | 5 × 7 × 컴파일러 2 × 창 3(빌드 6 · 실행 210) | ★★★ **적용 27 · 명세상 무효 13 / 10 · 명세와 갈린 칸 1 · 5(`SV` 4) · 갈린 행 0 / 35** |
 | `inv01.cpp` rehash 두 판 | g++ 디버그 | ★★★ **직접 `rehash` 침묵 · 넣다가 rehash 잡음** |
 | `erase01.cpp` | 두 컴파일러 × (디버그 · ASan · 보통 넷) | ★★★ **`singular` · `heap-buffer-overflow` · `1 3 5` 넷** |
 | `rfor01.cpp` | 두 컴파일러 × (ASan · 디버그) | ★★★ **`heap-use-after-free rfor01.cpp:8`** |

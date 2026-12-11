@@ -165,7 +165,7 @@ clang 에러 3 · 그중 use of deleted function 0
 - ★★★ **진단이 헤더의 한 줄을 인용한다** — `unique_ptr.h:522: unique_ptr(const unique_ptr&) = delete;` · `:523: operator=(const unique_ptr&) = delete;`.\
   ★ **「복사가 안 된다」는 주석이나 문서가 아니라 선언 두 줄**이다. 이것이 「**소유권이 타입에 있다**」의 뜻이다.
 - ★★ **문구는 두 컴파일러가 다르다** — g++ 는 **`use of deleted function`**(3건 전부), clang 은 **`call to deleted constructor`** · **`overload resolution selected deleted operator '='`**(`use of deleted function` **0건**).\
-  ★ 근거는 **줄 번호와 개수**다 — 문구로 grep 하면 clang 버전이 0 으로 샌다(위 세기 블록).
+  ★ 근거는 **줄 번호와 개수**다 — 문구로 grep 하면 clang 판이 0 으로 샌다(위 세기 블록).
 - ★★ **clang 이 3번에서 후보를 나열한다** — 이동 대입 `operator=(unique_ptr&&)` 는 「**rvalue 를 기대한다**」로 탈락. **`std::move` 를 붙이면 그 후보가 산다**(4번이 된 이유).
 
 ★★★ **타입 특성으로 한 줄에 본다** — [18번](../18-rule-of-zero-three-five-default-delete/)의 격자 형식이다.
@@ -210,7 +210,7 @@ weak_ptr<int>        1      1      1      1      1
 unique_ptr<int> 와 shared_ptr<int> 가 갈린 칸 2 / 5
 ```
 
-- ★★★ **`unique_ptr<int>` — 복사생 0 · 이동생 1 · 복사대 0 · 이동대 1 · `noexcept` 이동 1.** `shared_ptr` 와 **달라진 항목 2 / 5**(복사 둘).
+- ★★★ **`unique_ptr<int>` — 복사생 0 · 이동생 1 · 복사대 0 · 이동대 1 · `noexcept` 이동 1.** `shared_ptr` 와 **갈린 칸 2 / 5**(복사 둘).
 - ★★ **`noexcept` 이동 1** 이 중요하다 — [17번](../17-move-constructor-assignment-and-moved-from-state/) (3)의 「**`noexcept` 가 `vector` 재할당을 가른다**」에서 `vector<unique_ptr<T>>` 가 **복사 대신 이동으로 재할당**되는 근거다.
 - ★ **`int*` 는 다섯 칸 다 1** — 원시 포인터는 **복사해도 아무도 막지 않는다.** 두 복사본이 둘 다 `delete` 하면 이중 해제다.
 
