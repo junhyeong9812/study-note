@@ -84,9 +84,9 @@ clang  -O2  -DNDEBUG     | 0                    | run exit=136 · stdout start/ 
 - ★★★ **메시지의 네 칸(식 · 파일 · 줄 · 함수)은 표준이 요구한다** — 양식은 구현 정의다. glibc 는 앞에 **프로그램 이름** `x:` 를 붙인다.
 - ★★ **함수 칸** — gcc 는 `take`, clang 은 `int take(int)`. 같은 glibc 매크로인데 **컴파일러가 채운 이름**이 다르다.
 - ★★★ **134 = `SIGABRT`** — `abort()`. **`NDEBUG` 판의 136 = `SIGFPE`** — 단언이 사라져 `100 / 0` 이 실행됐다. 단언이 **막고 있던 UB** 가 드러났다.
-- ★★ **재배치** — `NDEBUG` 판은 0, gcc 두 버전과 clang `-O0` 은 1, clang `-O2` 는 2(8번).
+- ★★ **재배치** — `NDEBUG` 판은 0, gcc 두 판과 clang `-O0` 은 1, clang `-O2` 는 2(8번).
 
-### 3. `static_assert` 격자 — **달라진 줄 7 / 12 · `s53c5.c` 는 gcc `ok` · clang `warning` · gcc 첫 진단은 「expected declaration specifiers or '...' before 'sizeof'」** ★★★
+### 3. `static_assert` 격자 — **갈린 줄 7 / 12 · `s53c5.c` 는 gcc `ok` · clang `warning` · gcc 첫 진단은 「expected declaration specifiers or '...' before 'sizeof'」** ★★★
 
 **출력**
 

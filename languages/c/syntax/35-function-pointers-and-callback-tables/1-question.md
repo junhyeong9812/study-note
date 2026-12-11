@@ -194,7 +194,7 @@ int main(void) {
 
 ## 실행 환경
 
-**환경** — gcc 13.3.0 · clang 18.1.3 · x86-64 Linux · glibc · 기본 `-std=c17 -Wall -Wextra -pedantic` · **이 버전의 기본 빌드는 PIE**.
+**환경** — gcc 13.3.0 · clang 18.1.3 · x86-64 Linux · glibc · 기본 `-std=c17 -Wall -Wextra -pedantic` · **이 판의 기본 빌드는 PIE**.
 
 ★★★ **핵심 확인 방법은 `objdump -t` 의 섹션 칸** — 3번은 **섹션 이름까지** 적어야 답이다.
 ★ **시간은 묻지 않는다** — 간접 호출의 비용은 재지 않았다.

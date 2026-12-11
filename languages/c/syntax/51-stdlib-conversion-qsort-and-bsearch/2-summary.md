@@ -39,7 +39,7 @@ ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
 |---|---|---|
 | **실행마다 달라진다** | 없음 | 이 편은 리포트에 PID·주소가 찍히는 블록이 없다(UBSan 리포트는 `파일:줄:칸` 뿐) |
 | 달라지지 않는다 | ★★★ **변환 격자 · 진법 격자** · 비교자 격자 · 경고 | 같은 판 · 같은 플래그면 같다 |
-| 달라지지 않는다(선언) | ★★ **`ulimit -v 15000` 칸의 `580403`** | 이 버전 · 이 한도에서 재현됐다. ★ **한도 값은 판을 탄다** — 다섯 값을 따로 찍었다((5)의 둘째 블록) |
+| 달라지지 않는다(선언) | ★★ **`ulimit -v 15000` 칸의 `580403`** | 이 판 · 이 한도에서 재현됐다. ★ **한도 값은 판을 탄다** — 다섯 값을 따로 찍었다((5)의 둘째 블록) |
 
 ★★ **정규화 규칙은 기본 넷뿐**이다(이 편에서는 지울 것이 없다).
 
@@ -94,7 +94,7 @@ ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
 
 ### (1) ★★★ 변환 격자 — 입력 열 × `atoi` · `strtol`
 
-**언제 쓰나** — 설정 파일 · 명령행 인자 · 네트워크 입력의 숫자를 읽을 때. ★★★ **이 편의 핵심**다.
+**언제 쓰나** — 설정 파일 · 명령행 인자 · 네트워크 입력의 숫자를 읽을 때. ★★★ **이 편의 핵심**이다.
 
 ```c
 /* s51a.c */
@@ -201,7 +201,7 @@ x2x:
 
 - ★★★ **스무 칸 중 넷이 달라졌다** — 전부 **`0b`/`0B` 접두 × base 0·2** 다. `-std=c17` 은 `0` 을 읽고 `b` 에서 멈추고(`0/1`), `-std=c2x` 는 `0b101` 을 **5** 로 읽는다. C23 이 base 2 에 `0b` 접두를 허용했기 때문이다(표준 문장).
 - ★★★ **소스는 한 글자도 같은데 링크된 심볼이 다르다** — `x17` 은 `strtol@GLIBC_2.2.5`, `x2x` 는 **`__isoc23_strtol@GLIBC_2.38`**. glibc 헤더가 `-std` 를 보고 `strtol` 을 **다른 함수로 바꿔 끼웠다.** 같은 머신에서도 **컴파일 옵션이 런타임 동작을 고른다.**
-- ★★ **`"0b101"` 을 base 16 으로 읽으면 `45313`**(`0xb101`) — 두 버전 다 같다. `b` 가 16진 숫자이기 때문이다. **`0x` 는 base 16 의 접두지만 `0b` 는 base 16 의 접두가 아니다.**
+- ★★ **`"0b101"` 을 base 16 으로 읽으면 `45313`**(`0xb101`) — 두 판 다 같다. `b` 가 16진 숫자이기 때문이다. **`0x` 는 base 16 의 접두지만 `0b` 는 base 16 의 접두가 아니다.**
 - ★★ **`"08"` 을 base 0 으로 읽으면 `0`, 소비 1** — `0` 으로 시작하면 8진이고 `8` 은 8진 숫자가 아니라 거기서 멈춘다. **`errno` 는 0** 이다 — `endptr` 을 안 보면 **「08 → 0」이 성공으로 지나간다.**
 - ★ **`"010"` 은 base 0 에서 8** — 8진이다. 사람이 쓴 설정값을 base 0 으로 읽으면 **앞의 0 하나가 값을 바꾼다.**
 
@@ -363,7 +363,7 @@ s51d.c:13:17: warning: cast from 'int (*)(int, int)' to 'Cmp' (aka 'int (*)(cons
 - ★★★ **gcc 는 `by_int` 캐스트에 경고하지 않는다** — `-Wcast-function-type` 은 **포인터 매개변수끼리는 서로 맞는 것으로 친다**(`int` ↔ `const void *` 인 `by_two` 만 짚었다). `qsort` 에 가장 흔한 실수가 **정확히 그 봐주는 자리**다.
 - ★★ **clang 은 `-Wall -Wextra` 에서 0 건**, `-Wcast-function-type` 을 **따로** 주면 **`-Wcast-function-type-strict`** 이름으로 둘 다 짚는다.
 - ★★★ **`clang -fsanitize=function` 은 침묵하고 `1 2 3`** — 캐스트된 포인터로 부르는 곳은 **glibc 의 `qsort` 안**이고, 그 코드는 sanitizer 로 컴파일되지 않았다. [35번 형제](../35-function-pointers-and-callback-tables/) (5)절에서 같은 sanitizer 가 잡은 것은 **호출이 내 소스에 있었기 때문**이다.
-- ★★ **여전히 UB 다** — 호환되지 않는 타입으로 함수를 부르는 것. x86-64 에서 `const int *` 와 `const void *` 가 같은 레지스터로 전달돼 **이 버전에서는 맞게 정렬됐을 뿐**이다.
+- ★★ **여전히 UB 다** — 호환되지 않는 타입으로 함수를 부르는 것. x86-64 에서 `const int *` 와 `const void *` 가 같은 레지스터로 전달돼 **이 판에서는 맞게 정렬됐을 뿐**이다.
 
 비용 — **비교자는 처음부터 `const void *` 둘을 받게 쓰고 안에서 바꾼다.** 캐스트가 필요 없어야 정상이다.
 
@@ -627,7 +627,7 @@ C 에서는 「**돌아갔다**」가 아무것도 증명하지 못한다. 다�
 
 **기준 소스** — [ISO/IEC 9899 공개 작업 초안 — WG14 프로젝트 문서 목록](https://www.open-std.org/jtc1/sc22/wg14/www/projects)(C23 대응 초안 [**N3220**](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf) — 수 변환 함수 머리의 「**atof, atoi, atol, and atoll are not required to affect the value of … errno on an error. If the value of the result cannot be represented, the behavior is undefined.**」, `atoi` 의 「**Except for the behavior on error, they are equivalent to … (int)strtol(nptr, nullptr, 10)**」, `strtol` 의 세 부분 분해(공백 · 주어 · 나머지) · 「**no conversion … the value of nptr is stored in the object pointed to by endptr**」 · 「**LONG_MAX … and the value of the macro ERANGE is stored in errno**」 · 「**If the value of base is 2, the characters 0b or 0B may optionally precede**」, 검색·정렬 공통 절의 「**for qsort they shall define a total ordering**」, `qsort` 의 「**If two elements compare as equal, their order in the resulting sorted array is unspecified.**」, `bsearch` 의 「**The array shall consist of: all the elements that compare less than, … equal to, and … greater than the key object, in that order**」, 규범 절의 「**If a "shall" … requirement that appears outside of a constraint … is violated, the behavior is undefined**」를 **본문에서 직접 찾아 읽었다**)
 ★ **표준 조항 번호는 인용하지 않는다.** 규칙 진술은 위 문서로, **값 · `errno` · 소비한 글자 수 · 경고 · sanitizer 리포트 · 링크 심볼은 전부 실행으로** 접지했다.
-**실행 검증** — 이 문서의 모든 출력·진단은 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다. 기본은 `-std=c17 -Wall -Wextra -pedantic`, 캡처 셸은 `LC_ALL=C`.\
+**실행 검증** — 이 문서의 모든 출력·진단은 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다. 기본은 `-std=c17 -Wall -Wextra -pedantic`, 캡처 셸은 `LC_ALL=C`.\
 ★★ **블록은 전부 캡처 파일에서 조립했다.** 이 편의 **그림 4 · 덤프(캡처 블록) 15**.
 **버전** — `atoi`·`strtol`·`qsort`·`bsearch` 는 **C89 부터**, `strtoll` 은 **C99 부터**. ★★ **C23** 이 `strtol` 에 **`0b` 접두**(base 0 · 2)를 더했다 — 이 버전의 glibc 는 `-std=c2x` 에서만 그 판으로 링크한다((2)).
 ★★★ **경계** — **퀵 정렬 · 이분 탐색의 원리와 복잡도**는 [`algorithm/03-quick-sort/`](../../../../cs/algorithm/03-quick-sort/) · [`algorithm/06-binary-search/`](../../../../cs/algorithm/06-binary-search/)가 정본이다. 여기는 **표준 API 의 계약**만 본다.\

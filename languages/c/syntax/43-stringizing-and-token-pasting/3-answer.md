@@ -4,7 +4,7 @@
 
 <!-- 1-question.md 의 번호·문구와 1:1 대응. 질문 하나 = A 하나. -->
 
-### 1. 감싸기 격자 — **달라진 항목 4 / 9(`__LINE__` · `VERSION` · `VERSION + 1` · `__FILE__`) · gcc·clang 같음** ★★★
+### 1. 감싸기 격자 — **갈린 칸 4 / 9(`__LINE__` · `VERSION` · `VERSION + 1` · `__FILE__`) · gcc·clang 같음** ★★★
 
 **출력**
 
@@ -179,7 +179,7 @@ static const char *const color_names[] = { "RED", "GREEN", "BLUE", };
 
 - ★★ `COLORS(AS_ENUM)` 은 `COLOR_RED, COLOR_GREEN, COLOR_BLUE,` 를, `COLORS(AS_NAME)` 은 `"RED", "GREEN", "BLUE",` 를 만든다 — **같은 목록**에서 나와 **순서가 어긋날 수 없다.** `COLOR_COUNT` 는 3.
 
-### 5. 빈 가변 인자 — **FORM 1 은 여섯 판 전부 에러 · FORM 2·3 은 통과 · c17/c2x 가 달라진 항목 3 / 9 는 전부 gcc 13** ★★★
+### 5. 빈 가변 인자 — **FORM 1 은 여섯 판 전부 에러 · FORM 2·3 은 통과 · c17/c2x 가 갈린 칸 3 / 9 는 전부 gcc 13** ★★★
 
 **출력**
 

@@ -51,7 +51,7 @@ int main(void) {
 
 <!-- 1-question.md 의 번호·문구와 1:1 대응. 질문 하나 = A 하나. -->
 
-### 1. 실패 격자 — **크기 0 은 `malloc`·`calloc` 이 `ptr`, `realloc(p, 0)` 은 `NULL` · `calloc(n, 2)` 는 `NULL` 인데 `malloc(n * 2)` 는 성공 · 달라진 항목 6 / 49** ★★★
+### 1. 실패 격자 — **크기 0 은 `malloc`·`calloc` 이 `ptr`, `realloc(p, 0)` 은 `NULL` · `calloc(n, 2)` 는 `NULL` 인데 `malloc(n * 2)` 는 성공 · 갈린 칸 6 / 49** ★★★
 
 **출력**
 
@@ -230,7 +230,7 @@ s37c.c:14:5: warning: Potential leak of memory pointed to by 'p' [unix.Malloc]
 - ★★★ **표준 — 새 객체를 못 잡으면 옛 객체는 해제되지 않고 값도 그대로**다. `p = realloc(p, n)` 은 그 옛 객체의 **유일한 주소를 `NULL` 로 덮는다** → 누수. `tmp` 로 받으면 `p` 가 남아 **옛 내용을 읽고 `free` 한다**(`s37d` 가 `fifteen chars..` 를 찍었다).
 - ★★★ **보통 빌드는 누수를 말하지 않는다**(`exit=0`). **ASan 기본값은 실패 경로 앞에서 멈춘다** — 이 칸에서는 두 형태가 **구분되지 않는다.** `allocator_may_return_null=1` 을 줘야 **LSan 이 `s37c` 만** 잡는다 — **2 / 12**.
 - ★★ **16 바이트 · `s37c.c:9`** — LSan 은 「**어디서 잡은 블록이 주인을 잃었나**」를 말하므로 `malloc(16)` 한 줄을 가리킨다.
-- ★★ **정적 도구 중에는 `clang --analyze` 하나**가 `Potential leak` 를 냈다 — gcc `-fanalyzer` 두 버전은 0.
+- ★★ **정적 도구 중에는 `clang --analyze` 하나**가 `Potential leak` 를 냈다 — gcc `-fanalyzer` 두 판은 0.
 
 ### 4. `setrlimit` — **보통 빌드는 `NULL` 을 받고 조용 · ASan 판은 `realloc` 은 `NULL` 인데 종료 시 검사기가 `out of memory` 로 죽는다** ★★
 
@@ -252,7 +252,7 @@ ERROR: Failed to mmap
 
 **왜 그런가**
 
-- ★★ **주소 공간 1 GiB 에서 2 GiB 요청은 실패한다** — 두 버전 다 `p == NULL : 1`.
+- ★★ **주소 공간 1 GiB 에서 2 GiB 요청은 실패한다** — 두 판 다 `p == NULL : 1`.
 - ★★★ **LSan 은 끝날 때 자기 스택을 `mmap` 해야 하는데 그것도 한도에 걸렸다** — `ScopedStackWithGuard` · `Failed to mmap`. **리포트가 없는 것은 검사가 안 돈 것**이다(누수 없음이 아니다).
 - ★ 3번은 **크기로** 실패를 일으켜 한도를 건드리지 않았다 — 검사기가 살아 있게.
 
@@ -319,10 +319,10 @@ SUMMARY: AddressSanitizer: double-free (x+0xc5efa) (BuildId: aa8f7381545f516d4b9
 **왜 그런가**
 
 - ★★★ **`free(NULL)` 은 표준이 「아무 일도 없다」고 약속**한다 — 첫 줄이 찍혔다.
-- ★★★ **두 번째 `free(p)` 는 UB** 다. 이 버전에서는 **glibc 의 tcache 검사**가 잡아 `abort`(134) 했고, ASan 은 **둘째 free · 첫 free · 처음 malloc** 세 스택을 줬다. 세 번째 `printf` 는 어느 버전에서도 안 찍혔다.
+- ★★★ **두 번째 `free(p)` 는 UB** 다. 이 버전에서는 **glibc 의 tcache 검사**가 잡아 `abort`(134) 했고, ASan 은 **둘째 free · 첫 free · 처음 malloc** 세 스택을 줬다. 세 번째 `printf` 는 어느 판에서도 안 찍혔다.
 - ★ **gcc 는 컴파일 때 이미 경고**했지만 빌드는 통과한다(`cc exit=0`).
 
-### 6. `realloc(p, 0)` — **이 버전은 `NULL` · 판에 따라 달라진 줄 0 / 8 · `-Walloc-zero` 는 기본 묶음 밖** ★★
+### 6. `realloc(p, 0)` — **이 버전은 `NULL` · 판에 따라 갈린 줄 0 / 8 · `-Walloc-zero` 는 기본 묶음 밖** ★★
 
 **출력**
 
@@ -491,7 +491,7 @@ calloc -O2  run exit=0 · MSan 리포트 0줄 |
 
 | 소스 | 무엇을 확인했나 | 몇 벌 돌렸나 |
 |---|---|---|
-| `s37a.c` | ★★★ **실패 격자 56칸 · 달라진 항목 6 / 49** · ASan 멈춤 리포트 | 빌드 6 · 실행 56 · 진단 2 · 리포트 1 |
+| `s37a.c` | ★★★ **실패 격자 56칸 · 갈린 칸 6 / 49** · ASan 멈춤 리포트 | 빌드 6 · 실행 56 · 진단 2 · 리포트 1 |
 | `s37b.c` | ★★ clang 할당 삭제 · `call` 목록 | 빌드 6 · 어셈블리 4 · 진단 1 |
 | `s37c.c`·`s37d.c` | ★★★ **누수 격자 2 / 12** · 리포트 셋 · 정적 도구 | 실행 12 · 리포트 3 · 진단 11 |
 | `s37e.c` | ★★ `setrlimit` · 검사기 `out of memory` | 2 |

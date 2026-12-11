@@ -193,7 +193,7 @@ int hook(void) { return 5; }
 
 1번의 1줄(`undefined reference`)과 2줄(`multiple definition`)을 gcc · clang · gold 로 링크한다.
 
-- ★★ 세 버전의 **마지막 줄**은 각각 누가 찍은 무슨 줄인가?
+- ★★ 세 판의 **마지막 줄**은 각각 누가 찍은 무슨 줄인가?
 - ★★ gold 의 문구는 ld.bfd 와 **무엇이 같고 무엇이 다른가**?
 
 ### 6. 에러 문구에서 원인으로 (왜) ★★★

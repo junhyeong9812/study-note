@@ -82,7 +82,7 @@ twice(1) = 2 · from_a(20) = 40
 - ★★★ **DECL** — `s39a.c` 만 외부 정의 → **정확히 하나** → 성공, 값 `twice(1) = 2 · from_a(20) = 40`.
 - ★★ **gcc 와 clang 은 한 칸도 달라지지 않았다**(0 / 24) — 격자의 끝 줄은 48 번의 빌드에서 나온 **`warning:` 합계**도 센다.
 
-### 2. gnu89 — **`inline` 만은 전부 `multiple definition` · `extern inline` 은 `-O0` 실패 · `-O2` 성공 · 달라진 항목 12 / 16(안 달라진 넷은 `static inline`) · `-std=gnu89` 는 같다** ★★★
+### 2. gnu89 — **`inline` 만은 전부 `multiple definition` · `extern inline` 은 `-O0` 실패 · `-O2` 성공 · 갈린 칸 12 / 16(안 달라진 넷은 `static inline`) · `-std=gnu89` 는 같다** ★★★
 
 **출력**
 

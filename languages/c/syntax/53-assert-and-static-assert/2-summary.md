@@ -105,7 +105,7 @@ ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
 
 ### (1) ★★★ `NDEBUG` 격자 — 부작용이 있는 단언
 
-**언제 쓰나** — 단언 안에서 **함수를 부르거나 값을 바꾸고** 싶어질 때(`assert(init() == 0)` · `assert(n-- > 0)`). ★★★ **이 편의 핵심**다.
+**언제 쓰나** — 단언 안에서 **함수를 부르거나 값을 바꾸고** 싶어질 때(`assert(init() == 0)` · `assert(n-- > 0)`). ★★★ **이 편의 핵심**이다.
 
 ```c
 /* s53a.c */
@@ -225,7 +225,7 @@ clang  -O2  -DNDEBUG     | 0                    | run exit=136 · stdout start/ 
 - ★★★ **메시지는 표준이 요구한 네 칸** — 식 `count > 0` · 파일 `s53b.c` · 줄 `5` · 함수. 앞의 **`x:`** 는 프로그램 이름이다(glibc 의 양식).
 - ★★ **함수 칸만 컴파일러마다 다르다** — gcc 는 `take`, clang 은 **`int take(int)`**. gcc 의 전처리 결과는 `__PRETTY_FUNCTION__` 을 넘기고((2)), 그 값이 **C 에서 gcc 는 이름만**이다. clang 은 **서명째**를 적었다(★ clang 쪽 전처리 결과는 펼쳐 보지 않았다). 표준이 「구현 정의 형식」이라 적은 자리다.
 - ★★★ **`run exit=134`** = 128 + 6(`SIGABRT`) — `abort()` 가 불렸다. **`start` 는 찍혔고 `r = …` 는 안 찍혔다**(stdout 을 버퍼 없이 둔 판 — 규칙 19-A).
-- ★★★ **`-DNDEBUG` 네 칸은 `run exit=136`** = 128 + 8(`SIGFPE`) — 단언이 사라져 **`100 / 0` 이 실제로 실행됐다.** 메시지는 0 줄이다. **단언이 막던 UB 가 그대로 드러난 것**이다(★ 0 으로 나누기는 UB — 이 버전은 신호로 죽었을 뿐이다).
+- ★★★ **`-DNDEBUG` 네 칸은 `run exit=136`** = 128 + 8(`SIGFPE`) — 단언이 사라져 **`100 / 0` 이 실제로 실행됐다.** 메시지는 0 줄이다. **단언이 막던 UB 가 그대로 드러난 것**이다(★ 0 으로 나누기는 UB — 이 판은 신호로 죽었을 뿐이다).
 - ★★ **`__assert_fail` 재배치 — `NDEBUG` 판 0 · gcc 1 · clang `-O0` 1 · clang `-O2` 2** — (4)에서 함수 목록으로 읽는다.
 
 ### (4) ★★ 재배치 수를 함수 목록으로 읽기
@@ -390,7 +390,7 @@ s53c5.c:2:31: warning: '_Static_assert' with no message is a C23 extension [-Wc2
    static_assert(e)          error                              ok
 ```
 
-- ★★★ **`c11` 과 `c2x` 가 달라진 줄 7 / 12** — `<assert.h>` 없는 `static_assert` 네 줄(error → ok) · 메시지 생략 `_Static_assert` 두 줄(warning → ok) · 그리고 **clang 의 `<assert.h>` + 메시지 생략 한 줄**(warning → ok). `c17` 은 열두 줄 다 `c11` 과 같다.
+- ★★★ **`c11` 과 `c2x` 가 갈린 줄 7 / 12** — `<assert.h>` 없는 `static_assert` 네 줄(error → ok) · 메시지 생략 `_Static_assert` 두 줄(warning → ok) · 그리고 **clang 의 `<assert.h>` + 메시지 생략 한 줄**(warning → ok). `c17` 은 열두 줄 다 `c11` 과 같다.
 - ★★★ **`<assert.h>` 없이 `static_assert` 를 쓰면 C11·C17 에서 에러** — 그 판에서 `static_assert` 는 **헤더가 주는 매크로**이지 키워드가 아니다. 진단이 엉뚱하다 — gcc 는 **「`sizeof` 앞에 선언 지정자가 와야 한다」**, clang 은 **「매개변수 선언자가 와야 한다」 · 「implicit int」** — **함수 선언으로 읽었다.** 진단 문구가 원인을 가리키지 않는 자리다(규칙 27).
 - ★★★ **`s53c5.c`(헤더 + 메시지 생략)에서 gcc 는 조용하다 — `-pedantic-errors` 에서도 `cc exit=0`.** 같은 생략을 **직접** 쓴 `s53c4.c` 는 `-Wpedantic` 경고를 낸다. 매크로가 **시스템 헤더에서 펼쳐졌기 때문에** gcc 가 그 자리의 `-pedantic` 진단을 **거둔 것**으로 보인다(★ 그 메커니즘은 확인하지 않았다 — 두 블록의 차이만 사실이다). clang 은 `-Wc23-extensions` 로 짚는다.
 
@@ -737,9 +737,9 @@ C 에서는 「**돌아갔다**」가 아무것도 증명하지 못한다. 다�
 
 > **`__assert_fail`** — glibc 의 내부 함수. `assert` 가 거짓일 때 메시지를 쓰고 `abort` 한다.
 
-> **`abort`** — 프로그램을 **비정상 종료**시키는 표준 함수. 이 버전에서는 `SIGABRT` 로 죽어 종료 코드 134.
+> **`abort`** — 프로그램을 **비정상 종료**시키는 표준 함수. 이 판에서는 `SIGABRT` 로 죽어 종료 코드 134.
 
-> **`SIGFPE`** — 산술 예외 신호. 이 버전에서 정수 0 으로 나누기가 이것으로 죽었다(종료 코드 136).
+> **`SIGFPE`** — 산술 예외 신호. 이 판에서 정수 0 으로 나누기가 이것으로 죽었다(종료 코드 136).
 
 > **정적 단언(static assertion)** — 컴파일 때 평가하는 단언. `_Static_assert` · `static_assert`.
 
@@ -755,7 +755,7 @@ C 에서는 「**돌아갔다**」가 아무것도 증명하지 못한다. 다�
 
 **기준 소스** — [ISO/IEC 9899 공개 작업 초안 — WG14 프로젝트 문서 목록](https://www.open-std.org/jtc1/sc22/wg14/www/projects)(C23 대응 초안 [**N3220**](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf) — `<assert.h>` 머리의 「**If NDEBUG is defined as a macro name at the point in the source file where <assert.h> is included, the assert macro is defined simply as `#define assert(...) ((void)0)`**」·「**The assert macro is redefined according to the current state of NDEBUG each time that <assert.h> is included**」·「**shall be implemented as a macro with an ellipsis parameter, not as an actual function. If the macro definition is suppressed to access an actual function, the behavior is undefined**」, `assert` 의 「**writes information about the particular invocation that failed (including the text of the argument, the name of the source file, the source line number, and the name of the enclosing function …) on the standard error stream in an implementation-defined format. It then calls the abort function**」를 **본문에서 직접 찾아 읽었다**) · glibc `/usr/include/assert.h`(이 머신)
 ★ **표준 조항 번호는 인용하지 않는다.** 규칙 진술은 위 문서로, **`x` 값 · 메시지 · 종료 코드 · 진단 · 재배치 · 전처리 결과는 전부 실행으로** 접지했다.
-**실행 검증** — 이 문서의 모든 출력·진단은 「이 버전」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다. 기본은 `-std=c17 -Wall -Wextra -pedantic`, 캡처 셸은 `LC_ALL=C` · `ulimit -c 0`.\
+**실행 검증** — 이 문서의 모든 출력·진단은 「이 판」 절의 버전에서 실제로 돌려 **파일로 캡처한 것**이다. 기본은 `-std=c17 -Wall -Wextra -pedantic`, 캡처 셸은 `LC_ALL=C` · `ulimit -c 0`.\
 ★★ **블록은 전부 캡처 파일에서 조립했다.** 이 편의 **그림 2 · 덤프(캡처 블록) 32**.
 **버전** — `assert` 는 **C89 부터**. `_Static_assert` 는 **C11 부터**, `<assert.h>` 의 `static_assert` 매크로도 **C11 부터**. ★★ **C23** 이 `static_assert` 를 **키워드**로 만들고 **메시지를 생략**할 수 있게 했으며, `assert` 를 **가변 인자 매크로**(`assert(...)`)로 정의하라고 요구한다 — ★ 이 버전의 glibc 는 **마지막 것을 아직 따르지 않는다**((5)).
 ★★★ **경계** — **전처리기 · 조건부 컴파일 · `gcc -E` 읽기**는 [41번 형제](../41-preprocessor-directives-and-conditional-compilation/), **함수형 매크로가 인자를 글자로 받는 것**은 [42번 형제](../42-function-like-macro-pitfalls/), **`#` 문자열화**는 [43번 형제](../43-stringizing-and-token-pasting/)가 정본이다. **`offsetof`·패딩 계산 자체**는 [08번 형제](../08-sizeof-alignment-and-offsetof/)·[22번 형제](../22-struct-padding-and-alignment/). 여기는 **단언을 언제 쓰고, 무엇이 사라지고, 판마다 무엇이 되나**만 본다.
