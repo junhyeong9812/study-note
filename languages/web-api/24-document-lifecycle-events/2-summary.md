@@ -46,7 +46,7 @@ Google Chrome 151.0.7922.173
 
 | 무엇을 | 왜 못 보나 |
 |---|---|
-| ★★ **모바일의 백그라운드 전환 · 앱 전환 · 프로세스 강제 종료** | 이 버전은 **헤드리스 데스크톱**이다. 운영체제가 탭을 얼리거나 죽이는 경로가 없다. 「탭 전환」은 **새 탭을 여는 것**으로만 흉내 냈다((5)) |
+| ★★ **모바일의 백그라운드 전환 · 앱 전환 · 프로세스 강제 종료** | 이 판은 **헤드리스 데스크톱**이다. 운영체제가 탭을 얼리거나 죽이는 경로가 없다. 「탭 전환」은 **새 탭을 여는 것**으로만 흉내 냈다((5)) |
 | **탭 폐기(discard)** | CDP 에 그 명령이 없다. `Page.setWebLifecycleState` 는 `frozen`/`active` 만 준다 |
 | **사용자가 창을 닫는 것** | 두 CDP 명령으로 흉내 냈고, **둘이 다르게 굴었다**((3)) — 진짜 닫기가 어느 쪽인지는 모른다 |
 | **bfcache 가 「빠르다」** | **재지 않았다.** 되살아났나(`persisted`)만 봤다 |
@@ -881,7 +881,7 @@ $ python3 wa24b-net.py life wa24b-24-grid.html | sed -n '16,29p'
 - ★★★ **CDP 가 이유를 말한다** — 뒤로(첫쪽u 로 돌아옴): **`UnloadHandlerExistsInMainFrame(PageSupportNeeded)`** 와 `BrowsingInstanceNotSwapped(Circumstantial)`.
 - ★★ **옆 쪽까지 빠졌다** — `unload` 가 없는 **둘째쪽도** 앞으로 올 때 되살아나지 못했다(`BrowsingInstanceNotSwapped` 하나). 뒤로 떠날 때 둘째쪽의 `pagehide` 도 `persisted=false` 다. 이 편은 그 이유를 **CDP 가 준 이름 이상으로 풀지 않았다.**
 - ★★ **페이지에게 같은 것을 물으면 `[{"reason":"masked"}]`** — `performance.getEntriesByType("navigation")[0].notRestoredReasons` 가 **이유를 가렸다.** CDP 는 두 이름을 줬다. **같은 질문을 다른 확인 방법으로 물었더니 답의 세기가 달랐다**(제5의 상태).
-- **`unload` 열을 빼고 두 버전이 달라진 항목 7 / 40** — 아래 (5)의 집계 줄.
+- **`unload` 열을 빼고 두 판이 달라진 칸 7 / 40** — 아래 (5)의 집계 줄.
 
 ```text
    뒤로 — 첫쪽에 unload 리스너가 있을 때와 없을 때
@@ -1097,7 +1097,7 @@ A   go 를 받고 이미지를 보냈다
 - **`freeze`/`resume`** — 문서가 얼려졌다/풀렸다(Page Lifecycle). bfcache 에 넣을 때와 꺼낼 때 났다.
 - **`notRestoredReasons`** — 페이지가 「왜 안 되살아났나」를 묻는 창. 이 버전은 `masked` 만 줬다.
 - **`Permissions-Policy: unload=()`** — 그 문서에서 `unload` 를 끄는 응답 헤더(Chrome).
-- **「떠날 때」 격자** — 떠나는 방법 × 이벤트를 두 버전으로 채운 표. 이 편의 핵심.
+- **「떠날 때」 격자** — 떠나는 방법 × 이벤트를 두 판으로 채운 표. 이 편의 핵심.
 
 ## 더 들어가면
 

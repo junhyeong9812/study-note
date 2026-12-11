@@ -125,7 +125,7 @@ $ python3 wa20b-cdp.py page wa20b-22-type.html | sed -n '43,61p'
 
 - ★★ **키 이벤트는 한 줄도 없다** — CDP 의 조합 호출은 **키 이벤트를 만들지 않는다.** 실제 입력기라면 UI Events 3.6.5 대로 조합 중에도 `keydown`/`keyup` 이 와야 한다.
 - **`input` 네 번 · `value` 는 `"ㅎ"` → `"하"` → `"한"` → `"한"`.** 넷 다 `isComposing: true` · `insertCompositionText`.
-- ★ **이 버전(흉내)의 순서는 `compositionupdate` → `beforeinput` → `input`** 이다. UI Events 3.6.6 의 표는 **`beforeinput` → `compositionupdate` → `input`** — **명세 표와 다르다.** 실제 입력기에서 어느 쪽인지는 **못 쟀다.**
+- ★ **이 판(흉내)의 순서는 `compositionupdate` → `beforeinput` → `input`** 이다. UI Events 3.6.6 의 표는 **`beforeinput` → `compositionupdate` → `input`** — **명세 표와 다르다.** 실제 입력기에서 어느 쪽인지는 **못 쟀다.**
 
 ### 4. Enter 만 달라진다 — 2 / 8
 

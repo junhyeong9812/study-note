@@ -111,10 +111,10 @@ $ python3 wa36b-net.py page wa36b-37-batch.html
 (exit 0)
 ```
 
-- ★★★ **세 버전 다 콜백 1번 · 레코드 5개**(`attributes,childList,attributes,childList,attributes` — 바꾼 순서 그대로). 변경마다 즉시 오지 않고 **동기 코드가 끝난 뒤 한 묶음**으로 왔다.
+- ★★★ **세 판 다 콜백 1번 · 레코드 5개**(`attributes,childList,attributes,childList,attributes` — 바꾼 순서 그대로). 변경마다 즉시 오지 않고 **동기 코드가 끝난 뒤 한 묶음**으로 왔다.
 - ★★★ **가 — `then` 을 첫 변경 전에 걸면 `then → MO`**, **나 — 다 바꾼 뒤에 걸면 `MO → then`**, **다 — 첫 변경과 둘째 변경 사이에 걸어도 `MO → then`** 이고 MO 는 **레코드 5개**를 받았다.
 - ★★★ **다의 뜻** — MO 알림은 **첫 변경 때 마이크로태스크 줄에 한 번 섰고**, 뒤의 네 변경은 **자리를 새로 잡지 않고 레코드만 보탰다.** DOM 명세의 글자가 「**If the surrounding agent's mutation observer microtask queued is true, then return.**」 이다. `then` 과 MO 는 **같은 마이크로태스크 줄에 선 순서대로** 돈다 — JS 36편 (1)의 「등록한 순서대로」와 같은 줄이다.
-- ★★ **`setTimeout` 은 세 버전 다 맨 끝** — 태스크는 마이크로태스크가 다 빠진 뒤다.
+- ★★ **`setTimeout` 은 세 판 다 맨 끝** — 태스크는 마이크로태스크가 다 빠진 뒤다.
 
 ### (2) ★★★ 옵션 격자
 

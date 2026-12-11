@@ -175,7 +175,7 @@ $ python3 wa20b-cdp.py page wa20b-23-order.html | sed -n '19,35p'
 (exit 0)
 ```
 
-- **펜은 마우스와 순서가 한 글자도 같다** — `pointerType` 만 `pen` 이다. ★ CDP 의 펜은 **마우스 이벤트에 종류만 바꿔 단 것**이라, 진짜 펜의 호버·압력은 이 버전이 모른다.
+- **펜은 마우스와 순서가 한 글자도 같다** — `pointerType` 만 `pen` 이다. ★ CDP 의 펜은 **마우스 이벤트에 종류만 바꿔 단 것**이라, 진짜 펜의 호버·압력은 이 판이 모른다.
 
 ```text
 $ python3 wa20b-cdp.py page wa20b-23-order.html | sed -n '37,54p'

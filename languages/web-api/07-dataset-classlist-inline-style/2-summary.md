@@ -74,7 +74,7 @@ Google Chrome 151.0.7922.173
 ```
 
 - ★ **이 창은 CSS 갈래에서 왔다.** 거기서는 `cssRules`(담겼나) → `querySelectorAll`(잡혔나) → `getComputedStyle`(이겼나) 셋으로 갈랐다(정본: [CSS 07번 주제](../../css/syntax/07-syntax-and-error-recovery/2-summary.md)). **CSS 는 에러가 없는 언어**라 무효한 선언이 조용히 버려지는데, **`el.style` 은 그 CSS 문법을 그대로 쓰는 표면**이라 같은 성질을 물려받는다.
-- **창 1\~3 으로는 「조용히 버려짐」을 못 가른다.** 값이 안 바뀐 것과 원래 그 값이었던 것이 같아 보이기 때문이다. **쓰기 직전의 값을 잡아 두고 대조**해야 달라진다 — 그것이 창 ④ 가 하는 일이다.
+- **창 1\~3 으로는 「조용히 버려짐」을 못 가른다.** 값이 안 바뀐 것과 원래 그 값이었던 것이 같아 보이기 때문이다. **쓰기 직전의 값을 잡아 두고 대조**해야 갈린다 — 그것이 창 ④ 가 하는 일이다.
 - **세 표면의 실패 방식이 서로 다르다**는 것이 이 주제의 결론 하나다. `dataset` 과 `classList` 는 **예외를 던지는 자리**가 있고 `el.style` 은 **거의 전부 조용하다.**
 
 ## 동작 방식
@@ -796,11 +796,11 @@ if (getComputedStyle(el).color === 'rgb(255, 0, 0)') { }   // 08번 주제
 ## 용어 풀이
 
 - **`DOMStringMap`** — `el.dataset` 의 타입. 키가 **글자열만** 담기는 맵처럼 생긴 객체다.
-- **`DOMTokenList`** — `el.classList` 의 타입. **공백으로 달라진 토큰 목록**을 다루는 라이브 객체. `rel`·`sandbox` 등에도 쓰인다.
+- **`DOMTokenList`** — `el.classList` 의 타입. **공백으로 갈린 토큰 목록**을 다루는 라이브 객체. `rel`·`sandbox` 등에도 쓰인다.
 - **`CSSStyleDeclaration`** — `el.style` 의 타입. **선언 목록**이다. [08번 주제](../08-getcomputedstyle/2-summary.md)의 `getComputedStyle` 도 같은 타입을 돌려주는데 **읽기 전용**이다.
 - **케밥 표기(kebab-case)** — `data-foo-bar` 처럼 `-` 로 잇는 표기. HTML·CSS 쪽 관례다.
 - **카멜 표기(camelCase)** — `fooBar` 처럼 대문자로 잇는 표기. 자바스크립트 쪽 관례다.
-- **토큰(token)** — 공백으로 달라진 한 낱말. 클래스 이름 하나가 토큰 하나다.
+- **토큰(token)** — 공백으로 갈린 한 낱말. 클래스 이름 하나가 토큰 하나다.
 - **정규화(normalize)** — 토큰 목록을 다시 직렬화하면서 여분 공백이 정리되는 것.
 - **단축 속성(shorthand)** — `margin`·`background` 처럼 여러 낱개를 한 번에 정하는 속성.
 - **낱개 속성(longhand)** — `margin-top`·`background-color` 처럼 하나만 정하는 속성. **실제로 담기는 것은 이쪽**이다.

@@ -14,7 +14,7 @@ Google Chrome 151.0.7922.173
 
 | | 칸 | 왜 |
 |---|---|---|
-| **달라지지 않는다** | 호출 순서표 14줄 · `eventPhase` · `target`/`currentTarget` · 비버블 격자 9줄 · 타깃 단계의 순서 · 합성과 진짜의 견줌 · 디스패치 도중 변경 · 함수 하나 세 자리 · `composedPath()` 가짓수 | 같은 판이면 결정적이다. **네 버전이 한 글자도 같았다** |
+| **달라지지 않는다** | 호출 순서표 14줄 · `eventPhase` · `target`/`currentTarget` · 비버블 격자 9줄 · 타깃 단계의 순서 · 합성과 진짜의 견줌 · 디스패치 도중 변경 · 함수 하나 세 자리 · `composedPath()` 가짓수 | 같은 판이면 결정적이다. **네 번이 한 글자도 같았다** |
 | **달라지지 않는다** | 진짜 입력의 좌표 | 매번 요소의 `getBoundingClientRect` 에서 계산해 넣는다. 손으로 적은 숫자가 없다 |
 | **못 잰다** | 디스패치에 걸리는 **시간** | 이 편은 순서만 본다. **재지 않았다** |
 | **실행마다 달라진다** | Chrome 판 번호 | 버전이 오르면 바뀐다 |
@@ -460,7 +460,7 @@ $ python3 wa16b-cdp.py page wa16b-16-order.html | sed -n '18,21p'
 (exit 0)
 ```
 
-- **줄 수가 셋 다 14** 이고, **순서표가 달라진 줄이 0 / 14** 다. 합성 `new MouseEvent('click', { bubbles: true })`·`el.click()`·진짜 클릭이 **같은 경로를 같은 순서로** 지났다.
+- **줄 수가 셋 다 14** 이고, **순서표가 갈린 줄이 0 / 14** 다. 합성 `new MouseEvent('click', { bubbles: true })`·`el.click()`·진짜 클릭이 **같은 경로를 같은 순서로** 지났다.
 - ★ **달라진 것은 `isTrusted` 하나**다 — 진짜만 `true` 다.
 - ★ **그러나 「합성은 늘 진짜와 같다」로 일반화하지 마라.** 이 버전에서 같았던 것은 **순서**다. **생성자 기본값**이 다르면 경로 자체가 달라진다 — `new MouseEvent('click')` 은 `bubbles` 가 `false` 다((5)). 그림자 경계에서는 `composed` 가 달라진다([12번 주제](../12-shadow-dom/2-summary.md)).
 
@@ -611,7 +611,7 @@ scroll      false      1         1             0            1                 1
 ```
 
 - **`e.bubbles` 가 `false` 인 것은 다섯** — `focus`·`blur`·`mouseenter`·`load`·`scroll`.
-- ★★ **그 다섯 줄 전부에서 부모의 bubble 칸이 0 이고 capture 칸이 1** 이다. 마지막 줄 **「달라진 줄 = 5 / 9」가 정확히 그 다섯**이다.
+- ★★ **그 다섯 줄 전부에서 부모의 bubble 칸이 0 이고 capture 칸이 1** 이다. 마지막 줄 **「갈린 줄 = 5 / 9」가 정확히 그 다섯**이다.
 - ★ **올라오지 않는 이벤트도 내려가는 길은 지난다** — 그래서 **부모의 capture 리스너**와 **`document` 의 capture 리스너**가 받는다.
 - ★ **`focusin`·`focusout` 은 버블한다** — `focus`·`blur` 의 **버블하는 짝**이다. 부모에서 bubble 로 받고 싶으면 이쪽을 쓴다.
 - **`mouseover` 는 버블한다** — `mouseenter` 의 버블하는 짝이다(다만 자식 사이를 옮길 때마다 또 난다 — [18번 주제](../18-event-delegation/2-summary.md)).
