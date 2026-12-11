@@ -454,7 +454,7 @@ transform: rotateY(45deg) perspective(400px);   /* 회전한 뒤에 원근이 �
 | `perspective` 가 **쌓임 맥락·포함 블록**을 만드는 것 | **명세** — 실측 표는 [22번](../22-stacking-context-and-z-index/2-summary.md)·[21번](../21-position-and-containing-block/2-summary.md) |
 | 좌표의 소수점(`96.47`·`53.20`) | ★ **한 판의 값**. 결론은 「기준값과 같냐 다르냐」에만 세웠다 |
 
-★ **구현마다 달라지는 항목 / 달라지지 않는 항목**
+★ **실행마다 달라지는 항목 / 달라지지 않는 항목**
 
 ```text
   안 흔들린다   깨졌나 안 깨졌나 (손자 폭이 기준값과 같은가)
