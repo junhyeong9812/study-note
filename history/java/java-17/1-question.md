@@ -3,7 +3,7 @@
 ## 질문
 
 1. (왜) 17의 sealed에서 `permits`로 허용한 하위 타입은 저마다 `final` · `sealed` · `non-sealed` 가운데 하나여야 한다. 셋이 각각 무엇을 뜻하는지 말하고, `permits`로 닫은 계층에 대해 원문이 컴파일러가 무엇을 보장한다고 하는지 말하라.
-2. (왜) sealed `Shape`의 넓이를 구하는 switch에 `case Circle c`와 `case Rectangle r`만 두고 `default`를 뺐다. 17의 switch 패턴 매칭에서 이것이 받아들여지는 조건과, 그때 컴파일러가 대신 따져 주는 것을 말하라. 이 편에서 이 코드를 돌리려면 무엇이 필요한가?
+2. (왜) sealed `Shape`의 넓이를 구하는 switch에 `case Circle c`와 `case Rectangle r`만 두고 `default`를 뺐다. 17의 switch 패턴 매칭에서 이것이 받아들여지는 조건과, 그때 컴파일러가 대신 따져 주는 것을 말하라.
 3. (적용) 한 프로젝트가 `Random` · `SplittableRandom` · `ThreadLocalRandom`을 곳곳에서 섞어 쓰는데, 난수 알고리즘을 바꿔 가며 써 보고 싶다. 17의 새 API가 기존 셋을 어떻게 다루는지, 알고리즘을 어떻게 고르게 했는지 말하라.
 4. (적용) 16으로 올리며 `--illegal-access` 옵션으로 캡슐화를 풀어 버티던 앱이 17로 올라간다. 17에서 무엇이 달라지는지, 무엇은 여전히 접근할 수 있는지, 그래서 그 앱 쪽에 무엇이 사실상 강제되는지 말하라.
 5. (왜) 오래 쓰여 온 두 기능, Security Manager와 Applet API가 17에서 제거 예정으로 표시되었다. 원문이 각각에 대해 든 까닭을 말하라.
