@@ -16,7 +16,7 @@
 - 17의 switch 패턴 매칭은 switch에서 타입 패턴(`case Circle c`처럼 `case` 자리에 타입을 적는 것)으로 분기하게 한다.
 - `Shape`가 sealed이고 모든 하위 타입을 다뤘다면 `default`가 필요 없다(원문 주석).
 - sealed 타입과 결합하면 컴파일러가 모든 경우를 다뤘는지(exhaustiveness) 검사해 줘, 안전한 분기를 쓸 수 있다.
-- 17에서 이 기능은 preview라 `--enable-preview`가 필요하다. 정식화는 Java 21의 JEP 441에서 이뤄진다.
+- 정식화는 Java 21의 JEP 441에서 이뤄진다(이 편에서는 preview).
 - 근거: 「sealed 클래스 정식화 (JEP 409)」 · 「switch 패턴 매칭 (JEP 406, preview)」
 
 ### 3. 한 인터페이스 아래로 묶고, 이름으로 고른다
