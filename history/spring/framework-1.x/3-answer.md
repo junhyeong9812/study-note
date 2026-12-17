@@ -28,7 +28,7 @@
 
 - `PlatformTransactionManager` 인터페이스 하나로 JDBC · JTA · Hibernate 등 백엔드와 무관하게 같은 방식으로 트랜잭션을 다룬다 — EJB의 CMT를 대체한 것이다.
 - 1.x에서는 `TransactionProxyFactoryBean`으로 선언적 트랜잭션을 적용했다 — 여닫는 코드를 쓰지 않고, `transactionAttributes`에 `transfer*`는 `PROPAGATION_REQUIRED`, `get*`은 `PROPAGATION_REQUIRED,readOnly`처럼 메서드 이름 패턴으로 선언한다.
-- 원문이 "백엔드와 무관하게"가 이 XML에서 가리키는 자리로 든 곳은 `transactionManager` 빈의 `class`(예시에서는 `DataSourceTransactionManager`)다.
+- 본문은 "백엔드와 무관하게"가 이 XML에서 가리키는 자리를 `transactionManager` 빈의 `class`(예시에서는 `DataSourceTransactionManager`)로 짚는다 — 백엔드가 바뀔 때 달라지는 자리가 이 클래스이고, 서비스 쪽 선언은 그대로다.
 - 근거: 「선언적 트랜잭션 추상화」
 
 ### 5. 뼈대는 템플릿이 쥐고, 예외는 런타임 계층으로
@@ -53,9 +53,10 @@
 - ORM: Hibernate · JDO · iBATIS 등을 위한 통합 템플릿(`HibernateTemplate` 등)과 일관된 예외 변환을 제공했다.
 - 근거: 「선언적 트랜잭션 추상화」 · 「JDBC 추상화 (JdbcTemplate)」 · 「ORM / 데이터 접근 통합」 · 「영향과 의의」
 
-### 8. 컨테이너에 묶인 컴포넌트와 `new`로 만드는 POJO
+### 8. EJB 3.0이 받아들인 셋은 1.x에 이미 있었다
 
-- EJB 2.x는 컨테이너에 강하게 결합되어 단위 테스트가 사실상 불가능했고, 무거운 애플리케이션 서버가 반드시 필요했다.
-- 1.x의 `AccountServiceImpl`은 어떤 Spring 인터페이스도 구현하지 않는 순수 POJO여서, 컨테이너 없이도 `new`로 만들어 단위 테스트할 수 있다 — 생성과 연결은 컨테이너가 맡되, 클래스 자체는 컨테이너에 묶이지 않는다.
-- 원문은 Spring이 IoC/DI를 자바 엔터프라이즈의 표준 설계 원칙으로 정착시키고 테스트 가능성을 1급 관심사로 끌어올렸다고 하며, EJB 3.0(2006)이 의존성 주입 · POJO · 어노테이션을 받아들인 것은 Spring의 영향이 컸다고 적는다.
-- 근거: 「시대적 배경」 · 「IoC / DI 컨테이너 (BeanFactory, ApplicationContext)」 · 「영향과 의의」
+- 의존성 주입: 1.x는 컨테이너가 XML 빈 정의를 읽고 `<property>`(setter 주입)와 `<constructor-arg>`(생성자 주입)로 의존성을 넣었다.
+- POJO: `AccountServiceImpl`은 어떤 Spring 인터페이스도 구현하지 않는 순수 POJO였다.
+- 어노테이션: 1.2부터 JDK 1.5 환경에서 `@Transactional` 어노테이션을 쓸 수 있었다 — 원문은 1.2를 이후 어노테이션 시대로 가는 징검다리라 부른다.
+- 「영향과 의의」는 Spring이 IoC/DI를 자바 엔터프라이즈의 표준 설계 원칙으로 정착시켰고, 테스트 가능성(testability)을 1급 관심사로 끌어올렸다고 한다.
+- 근거: 「IoC / DI 컨테이너 (BeanFactory, ApplicationContext)」 · 「설정 스타일의 변화」 · 「마이너 버전별 변화」 · 「영향과 의의」
