@@ -59,7 +59,7 @@
 
 ### 8. 같은 표현식, 다른 자리
 
-- 공유하는 것: 두 예시 모두 AspectJ의 포인트컷 표현식 `execution(* com.example.service.*.*(..))`으로 대상을 고른다. 그리고 `@Aspect` 스타일은 Spring 자체 AOP(프록시 기반)를 그대로 유지한 채 추가로 채택한 것이다.
+- 공유하는 것: 두 예시 모두 AspectJ의 포인트컷 표현식 `execution(* com.example.service.*.*(..))`으로 대상을 고른다.
 - XML 쪽: `<aop:pointcut>`에 표현식을 적고 `<aop:advisor>`가 그것을 어드바이스(`txAdvice`)와 짝짓는다.
 - `@Aspect` 쪽: 어드바이스와 포인트컷을 XML이 아니라 클래스에 어노테이션으로 적는다 — `@Around(…)`의 괄호 안이 포인트컷 표현식이고, 메서드 몸통이 어드바이스다.
 - 원문은 AspectJ 통합으로 AOP가 훨씬 강력하고 표현력 있게 바뀌었고, 실무에서 본격적으로 쓰일 만큼 강력해졌다고 본다.
