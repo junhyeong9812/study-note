@@ -17,12 +17,12 @@
 - 비-세대 모드는 이후 Java 24의 JEP 490에서 제거된다.
 - 근거: 「ZGC: Generational Mode by Default (JEP 474, 정식)」
 
-### 3. 원시 타입까지, 다만 프리뷰로
+### 3. 객체 쪽 문법을 원시 타입까지, 이 편에서 처음
 
 - 이 편의 기능은 패턴 매칭, `instanceof`, `switch` 를 모든 원시 타입에 대해 쓸 수 있게 확장한다 — 패턴 매칭은 원래 객체 쪽의 문법이었다.
-- 그래서 `obj instanceof int i` 로 `Object` 에 담긴 값을 `int` 로 받고, `case int i when i > 0 -> "양수"` 처럼 원시 타입에 대한 패턴 switch를 쓸 수 있다.
-- 이 편에서 이 기능은 프리뷰이고, 같은 시리즈의 마지막 편까지도 프리뷰로 남는다(24 2차 · 25 3차 · 26 4차).
-- 근거: 「Primitive Types in Patterns, instanceof, and switch (JEP 455, 프리뷰)」
+- 이 편의 코드에서 `obj instanceof int i` 와 `case int i when i > 0` 이 원시 타입을 패턴 자리에 쓴 모습이다.
+- 이 기능은 이 편에서 처음 나왔다 — 「한눈에」의 요약이 "새로 프리뷰한" 것으로 적고, 표의 「그 앞」 칸이 "— (이 편이 1차)"다.
+- 근거: 「한눈에 — 쉽게 말하면」 · 「이 편의 기능은 지금 어디쯤인가」 · 「Primitive Types in Patterns, instanceof, and switch (JEP 455, 프리뷰)」
 
 ### 4. 모듈이 내놓은 패키지 전부, 그리고 내 코드는 모듈이 아니어도 된다
 
