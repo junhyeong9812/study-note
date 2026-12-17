@@ -24,9 +24,8 @@
 - 레코드 패턴은 `instanceof` 와 `switch` 모두에서 쓸 수 있다.
 - 근거: 「레코드 패턴 (JEP 440, Final/정식) ⭐」
 
-### 4. 값이 없는 경우도 한 갈래로, 나머지는 `default` 로
+### 4. `Object` 대상이라 나머지는 `default` 로
 
-- `null` 을 `case null` 로 명시적으로 다룰 수 있다 — `describe` 는 `null` 을 다른 타입들과 같은 switch 안에서 한 갈래로 받는다.
 - 패턴 switch는 모든 입력값을 빠짐없이 처리(전체성)해야 한다.
 - `describe` 는 대상이 `Object` 라 `default` 가 붙어 있다 — 이 편은 두 코드블록의 전체성이 다르게 채워진다며 이 블록을 그렇게 적는다.
 - 근거: 「switch를 위한 패턴 매칭 (JEP 441, Final/정식) ⭐」
@@ -57,5 +56,5 @@
 
 - 레코드 패턴이 `case Circle(double r)` · `case Rectangle(double w, double h)` 처럼 갈래 안에서 레코드를 분해해 컴포넌트를 바로 바인딩한다.
 - switch 패턴 매칭이 `case` 라벨의 패턴으로 `Shape` 의 타입에 따라 갈래를 나눈다.
-- 패턴 switch는 모든 입력값을 빠짐없이 처리(전체성)해야 하므로, 이 switch 식은 빠진 경우가 없는지 검사까지 함께 받는다 — 원문 주석의 "sealed → 컴파일러가 전체성 보장"이다.
+- `Shape` 가 `permits Circle, Rectangle` 로 닫혀 있어 컴파일러가 전체성을 보장한다 — 원문 주석의 "sealed → 컴파일러가 전체성 보장, default 불필요"다.
 - 근거: 「레코드 패턴 (JEP 440, Final/정식) ⭐」 · 「switch를 위한 패턴 매칭 (JEP 441, Final/정식) ⭐」 · 「영향과 의의」
