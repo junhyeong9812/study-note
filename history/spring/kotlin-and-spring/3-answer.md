@@ -7,7 +7,8 @@
 - 코틀린이 Spring 진영에 처음 들어온 자리는 Boot 2.0이 아니라 start.spring.io다 — 2016년 초 Kotlin 언어 옵션이 실험적으로 추가됐고, 이것이 Spring Framework 5.0 발표보다 앞섰다.
 - 원문 「주의」의 순서는 "프로젝트 생성기에서 먼저 실험 → 프레임워크 본체(5.0)에서 1급 지원 → Spring Boot 2.0에서 스타터·플러그인까지 정식 지원"이다.
 - 코루틴(`suspend`) 1급 지원은 그 다음 단계인 Spring Framework 5.2(2019)에서 별도로 추가됐다 — 그래서 "Boot 2.0에서 코틀린 지원이 모두 끝났다"는 뜻이 아니다.
-- 근거: 「타임라인: Spring의 Kotlin 채택」
+- Spring Framework 5.2부터 컨트롤러/핸들러에서 `suspend` 함수와 `Flow`를 직접 쓸 수 있다.
+- 근거: 「타임라인: Spring의 Kotlin 채택」 · 「코루틴 지원 (suspend 함수, Spring 5.2+ / WebFlux 코루틴)」
 
 ### 2. Spring이 달아 둔 메타데이터, 그리고 타입으로 적는 required
 

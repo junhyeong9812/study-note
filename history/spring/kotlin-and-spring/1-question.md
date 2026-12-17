@@ -2,7 +2,7 @@
 
 ## 질문
 
-1. (경계) 한 선배가 "Spring의 코틀린 지원은 Spring Boot 2.0에서 시작해 거기서 다 갖춰졌다"고 말한다. 원문의 타임라인과 「주의」로 이 말의 두 군데를 바로잡아라 — 코틀린이 Spring 진영에 처음 들어온 자리는 어디였고, Boot 2.0 뒤에 따로 더해진 것은 무엇인가?
+1. (경계) 한 선배가 "Spring의 코틀린 지원은 Spring Boot 2.0에서 시작해 거기서 다 갖춰졌다"고 말한다. 원문의 타임라인과 「주의」로 이 말의 두 군데를 바로잡아라 — 코틀린이 Spring 진영에 처음 들어온 자리는 어디였고, Boot 2.0 뒤에 따로 더해진 것은 무엇이고, 그것으로 컨트롤러 · 핸들러에서 무엇을 직접 쓸 수 있게 되었는가?
 2. (적용) 코틀린으로 Spring 컨트롤러를 쓰는 개발자가 두 가지를 겪는다. Spring API가 돌려주는 값을 받을 때 그 타입이 `String`인지 `String?`인지가 분명하게 나오고, `@RequestParam name: String?`으로 선언한 파라미터는 `required=false`를 적지 않았는데도 선택 파라미터로 다뤄진다. 앞의 것이 가능한 까닭을 원문의 "플랫폼 타입"과 함께 말하고, 뒤의 것이 자바와 어떻게 다른지 말하라.
 3. (왜) 자바에서는 `restTemplate.getForObject(url, User::class.java)`처럼 쓰던 호출을 코틀린에서는 `restTemplate.getForObject<User>(url)`로 쓴다. Spring이 이 모양을 주려고 `RestTemplate`의 기존 API를 고쳤는지 말하고, 어떤 코틀린 문법 둘이 이 모양을 만들었는지, 그 가운데 무엇이 `Class<T>` 인자를 없앴는지 말하라.
 4. (경계) 한 개발자가 "코루틴 지원은 결국 코틀린 타입과 Reactor 타입을 서로 바꿔 주는 것이니, `CoroutineCrudRepository`도 `ReactiveCrudRepository`로 바꿔 쓰는 변환일 것"이라고 한다. 원문은 `suspend` 함수 · `Flow`와 Reactor 타입의 관계를 무엇이라 부르는지 말하고, `CoroutineCrudRepository`는 그것과 어떻게 다른 관계라고 하는지 말하라.
