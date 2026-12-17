@@ -18,11 +18,12 @@
 - 이것은 Java 25의 AOT 작업(JEP 514 · 515)을 GC 선택과 무관하게 쓸 수 있게 넓힌 후속이다.
 - 근거: 「Ahead-of-Time Object Caching with Any GC (JEP 516, 정식)」
 
-### 3. 하나는 경고 단계, 하나는 끝까지 왔다
+### 3. 우회를 막아 무결성으로, 유물을 치워 한 시대를 마감
 
-- deep reflection으로 `final` 필드를 변경(mutate)하려 하면, 이 편에서는 런타임 경고가 발생한다 — 이 편의 `final` 은 아직 막히지 않았다.
-- 향후 릴리스에서는 기본적으로 예외를 던질 예정이고, 이 편은 "integrity by default"(무결성 기본화)를 향한 준비 단계다 — 직렬화 프레임워크 · 테스트 도구 등이 final 필드를 우회 수정하던 관행을 점진적으로 막는다.
-- Applet API는 이 편에서 완전히 제거되었다 — 브라우저 플러그인 시대의 유물인 `java.applet` API다(`java-17.md` 의 JEP 398이 제거 예정으로 표시했었다).
+- `final` 쪽이 겨누는 것은 직렬화 프레임워크 · 테스트 도구 등이 final 필드를 우회 수정하던 관행이고, 이 편은 그것을 점진적으로 막는다.
+- 그 방향은 "integrity by default"(무결성 기본화)다 — 이 편의 JEP 500은 그쪽을 향한 준비 단계다.
+- Applet API(`java.applet`)는 브라우저 플러그인 시대의 유물이고, 원문은 그 제거를 한 시대를 마감하는 정리 작업이라 부른다.
+- 「영향과 의의」는 두 변경이 플랫폼의 장기 방향(안전한 기본값 · 레거시 정리)을 보여 준다고 적는다.
 - 근거: 「Prepare to Make Final Mean Final (JEP 500, 정식)」 · 「그 외 변경」 · 「영향과 의의」
 
 ### 4. 만드는 법만 건네 두고, 처음 읽을 때 만든다
@@ -30,7 +31,6 @@
 - Lazy Constants는 `final` 의 불변성과 지연 초기화의 유연성을 결합한 "단 한 번만 설정되는" 컨테이너다(Java 25의 Stable Values가 개명 · 진전한 것).
 - `static final LazyConstant<ExpensiveObject> INSTANCE = LazyConstant.of(ExpensiveObject::new);` 처럼 만드는 법만 건네 두고 선언한다 — 원문 주석대로 Holder 패턴을 대체한다.
 - 객체는 `INSTANCE.get()` 이 처음 불릴 때 1회 초기화되고, 그 뒤로는 상수처럼 취급된다 — 내부적으로 JVM의 `@Stable` 의미론에 저장돼 JIT가 상수처럼 최적화한다.
-- 프리뷰(2차) 기능이므로 `--enable-preview` 가 필요하다.
 - 근거: 「Lazy Constants (JEP 526, 2차 프리뷰)」
 
 ### 5. 잃는 것이 없을 때만 맞는다
