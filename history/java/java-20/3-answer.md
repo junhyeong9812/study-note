@@ -7,8 +7,8 @@
 - 20의 레코드 패턴 2차 프리뷰는 향상된 `for` 루프 헤더에서의 레코드 패턴 사용을 추가했다.
 - 제네릭 레코드 패턴의 타입 추론을 다듬었다.
 - 명명된 레코드 패턴(named record patterns) 지원은 제거했다 — 프리뷰 단계에서는 들어왔던 것이 도로 빠지기도 한다.
-- 이것은 LTS 직전 비-LTS 릴리스에서 프리뷰 기능을 한 번 더 검증 · 정련해 피드백을 흡수한 뒤, LTS에서 안정적으로 정식화하는 전략의 한 라운드다. 레코드 패턴의 정식화는 21(JEP 440)이다.
-- 근거: 「시대적 배경」 · 「레코드 패턴 (JEP 432, Second Preview/2차 프리뷰)」
+- 레코드 패턴의 정식화는 21(JEP 440)이다.
+- 근거: 「레코드 패턴 (JEP 432, Second Preview/2차 프리뷰)」
 
 ### 2. 레코드 패턴과 함께 자라도록
 
@@ -17,7 +17,7 @@
 - 정식화는 21(JEP 441)이다.
 - 근거: 「Pattern Matching for switch (JEP 433, Fourth Preview/4차 프리뷰)」
 
-### 3. 합치고, 봉인하고, 나눴다 — 패턴 매칭과 어울리게
+### 3. 레이아웃 계층을 봉인했다 — 패턴 매칭과 어울리게
 
 - 합친 것: `MemorySegment`와 `MemoryAddress` 추상화를 하나로 통합했다.
 - 봉인한 것: `MemoryLayout` 계층을 sealed로 만들었다 — 패턴 매칭과 잘 어울리게 하려는 것이다.
@@ -30,7 +30,7 @@
 - `ThreadLocal`은 가변 · 상속 비용 · 생명주기 관리가 문제다.
 - 그 문제는 가상 스레드가 수천~수만 개 존재하는 환경에서 특히 부담이 크다.
 - Scoped Value는 정해진 동적 범위(바운드 영역) 안에서만 값이 유효하고 불변이라 가볍고 안전하다.
-- 원문 코드는 `ScopedValue.where(CURRENT_USER, loggedInUser).run(() -> handleRequest())`로 범위를 열고, 그 안에서 불린 `handleRequest()`가 명시적 인자 전달 없이 `CURRENT_USER.get()`으로 값에 접근한다 — 이 범위 안에서만 `get()`이 유효하다.
+- 범위를 열면, 그 안에서 불린 코드가 명시적 인자 전달 없이 값을 읽는다 — 그 범위 안에서만 유효하다(원문 코드의 `ScopedValue.where(CURRENT_USER, loggedInUser).run(() -> handleRequest())`와 `handleRequest()` 안의 `CURRENT_USER.get()`).
 - 근거: 「가상 스레드 (JEP 436, Second Preview/2차 프리뷰) ⭐」 · 「Scoped Values (JEP 429, Incubator/1차 인큐베이터)」
 
 ### 5. 자식 스레드로 넘어가는 값을, 작업을 묶는 쪽도 넘긴다
