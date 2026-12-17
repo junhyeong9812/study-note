@@ -6,7 +6,7 @@
 
 - 4.0의 최소 자바 버전은 Java 17(호환 유지)이므로, Java 17만 깔린 팀도 4.0을 쓸 수 있다.
 - 그와 별개로 원문은 최신 LTS Java 25를 1급(first-class) 지원한다고 적는다 — 바닥이 17이라는 말과, 25를 공식으로 받아들였다는 말은 서로 다른 칸이다.
-- 4.0의 다른 baseline은 Kotlin 2.2+와 네이티브 이미지의 GraalVM 25+다 — Kotlin 2.1로 네이티브 빌드를 해 온 팀은 Kotlin을 2.2 이상으로, GraalVM을 25 이상으로 먼저 올려야 한다.
+- 4.0의 다른 baseline은 Kotlin 2.2+와 네이티브 이미지의 GraalVM 25+다 — Kotlin 2.1과 25보다 낮은 GraalVM으로 네이티브 빌드를 해 온 팀은 Kotlin을 2.2 이상으로, GraalVM을 25 이상으로 먼저 올려야 한다.
 - 근거: 「릴리스 정보」
 
 ### 2. 한 덩어리에서 기술별 모듈로
@@ -55,6 +55,6 @@
 ### 8. 모듈마다 스타터가 생기며 이름이 갈렸다
 
 - 4.0에서 `spring-boot-starter-web`은 `spring-boot-starter-webmvc`로 리네임된다(같은 꼴로 AOP 스타터 → `spring-boot-starter-aspectj`, `spring-boot-data-mongodb` → `spring-boot-mongodb`, 테스트는 `spring-boot-starter-<tech>-test`).
-- 모듈화 절은 4.0이 단일 자동 설정 jar를 기술별 모듈로 나누고 각 모듈이 자체 스타터를 갖는다고 적고, 원문 그림의 웹 MVC 모듈은 `spring-boot-webmvc`다 — 새 스타터 `spring-boot-starter-webmvc`와 기술 이름 `webmvc`로 짝을 이룬다.
+- 모듈화 절은 4.0이 단일 자동 설정 jar를 기술별 모듈로 나누고 각 모듈이 자체 스타터를 갖는다고 적고, 원문 그림의 웹 MVC 모듈은 `spring-boot-webmvc`다 — 새 스타터 `spring-boot-starter-webmvc`와 이름의 `webmvc`가 겹친다. 다만 본문은 이 모듈의 스타터가 무엇인지를 따로 적지 않으므로, 둘을 짝이라고까지 말할 근거는 없다.
 - 원문은 점진적 마이그레이션을 위해 Classic Starter POM도 제공된다고 적는다.
 - 근거: 「마이그레이션 관점 (3.x → 4.0)」 · 「코드베이스 모듈화 (모놀리식 자동 설정 jar의 분리)」
