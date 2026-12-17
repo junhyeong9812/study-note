@@ -39,9 +39,8 @@
 - 4.x는 `spring-websocket` 모듈로 표준 WebSocket(JSR-356)과 SockJS 폴백, STOMP 메시징을 지원하고, 실시간 양방향 통신을 위한 메시징 인프라(`spring-messaging`)를 들였다.
 - 근거: 「WebSocket / SockJS / STOMP」
 
-### 6. 넷이 공존했지만, 바뀐 것은 바깥에서 왔다
+### 6. 바뀐 것은 바깥에서 왔다
 
-- 설정 스타일은 XML / 어노테이션 / Java Config / Groovy DSL 4종이 공존하되, 무게중심이 완전히 Java Config + 어노테이션으로 이동했다.
 - 결정적 변화는 외부에서 왔다 — Spring Boot가 4.x의 `@Conditional` · `@Enable*` · Java Config를 활용해 "설정을 거의 작성하지 않는" 자동 구성 모델을 제시했다.
 - 그래서 실무 표준이 "XML 작성"에서 "스타터 의존성 추가 + 프로퍼티 몇 줄"로 바뀌었다.
 - 근거: 「설정 스타일의 변화」
