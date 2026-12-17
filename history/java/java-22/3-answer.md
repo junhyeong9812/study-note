@@ -28,7 +28,6 @@
 
 - 이 편은 Stream API에 사용자 정의 중간 연산을 만들 수 있는 `Stream.gather(Gatherer)` 를 더했다.
 - 기존에 부족했던 윈도잉, 폴드, 커스텀 변환 등을 이것으로 표현할 수 있다.
-- `Gatherers.windowFixed(2)` 는 고정 크기 윈도우로 묶는 기본 제공 gatherer이고, 결과는 `[[1, 2], [3, 4], [5]]` 다 — 다섯 개를 둘씩 묶으니 마지막 묶음은 하나뿐이다.
 - 이 편에서는 프리뷰다.
 - 근거: 「Stream Gatherers (JEP 461, 프리뷰)」
 
@@ -39,10 +38,9 @@
 - 단, 그 앞자리 문장에서도 생성 중인 인스턴스를 참조하는 것은 불가하다.
 - 근거: 「Statements before super(...) (JEP 447, 프리뷰)」
 
-### 6. 나중에 정식이 될 것들이 처음 모습을 드러냈다 — 다만 전부는 아니다
+### 6. 나중에 정식이 될 것들이 처음 모습을 드러냈다
 
 - Stream Gatherers는 이 편에서 프리뷰로 처음 나왔고 Java 24에서 정식화되었다.
 - 생성자 본문 유연화(이 편의 Statements before super(...))도 이 편에서 프리뷰로 처음 나왔고 Java 25에서 정식화되었다.
 - 원문은 이렇게 이후 정식화될 기능들이 본격적으로 모습을 드러낸 릴리스라서 "Java 25 LTS로 가는 길목"의 성격이 강하다고 적는다.
-- 그러나 프리뷰가 반드시 정식이 되는 계단은 아니다 — 같은 편의 String Templates는 설계상의 문제로 Java 23에서 프리뷰에서도 제거되어 재설계에 들어갔다.
-- 근거: 「Stream Gatherers (JEP 461, 프리뷰)」 · 「Statements before super(...) (JEP 447, 프리뷰)」 · 「String Templates (JEP 459, 2차 프리뷰)」 · 「영향과 의의」
+- 근거: 「Stream Gatherers (JEP 461, 프리뷰)」 · 「Statements before super(...) (JEP 447, 프리뷰)」 · 「영향과 의의」
