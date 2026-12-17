@@ -28,7 +28,7 @@
 ### 4. 앞의 case가 뒤의 case를 가린다 — 지배 관계
 
 - 앞에 쓴 `case`가 뒤의 `case`를 가려 버리는 관계를 지배 관계(dominance)라 한다.
-- `case Integer i`를 먼저 적으면, 그것이 뒤의 `case Integer i && i > 0`을 가려 버린다. 원문 코드가 가드 붙은 `case Integer i && i > 0`을 `case Integer i`보다 앞에 두는 까닭이다.
+- `case Integer i`를 먼저 적으면, 그것이 뒤의 `case Integer i && i > 0`을 가려 버린다. 원문 코드에서도 가드 붙은 `case Integer i && i > 0`이 `case Integer i`보다 앞에 있다.
 - 18의 2차 프리뷰는 패턴의 지배 관계 검사를 강화했다(가드 패턴 표기 정련, `null` · 전체성 처리 개선과 함께).
 - 근거: 「Pattern Matching for switch (JEP 420, Second Preview/2차 프리뷰)」
 
@@ -44,6 +44,6 @@
 - 18은 거대한 신기능을 한 번에 터뜨리기보다 프리뷰와 인큐베이터 단계를 거쳐 점진적으로 성숙시키는 개발 방식이 확립된 시기의 릴리스다.
 - 「시대적 배경」의 세 프로젝트 가운데 18은 Amber와 Panama의 진행에 초점을 맞췄고, Loom은 18에서 아직 직접적인 기능이 들어오지 않았다(다음 릴리스를 향한 준비가 한창이었다).
 - Amber 쪽 switch 패턴 매칭은 17의 1차에 이은 2차 프리뷰로, 가드 패턴 표기 정련과 `null` · 전체성 처리 개선 등으로 다듬어졌다. 정식화는 21이다.
-- Panama 쪽 FFM API는 2차 인큐베이터로 API 사용성과 안전성을 다듬었고, 19에서 정식 패키지 `java.lang.foreign`의 프리뷰로 승격된다.
+- Panama 쪽 FFM API는 2차 인큐베이터로 API 사용성과 안전성을 다듬었다.
 - 원문은 이 단계적 진행이 Java 19~21에서 폭발할 가상 스레드 · 패턴 매칭 · 네이티브 상호운용의 토대를 다졌다고 적는다.
 - 근거: 「시대적 배경」 · 「Pattern Matching for switch (JEP 420, Second Preview/2차 프리뷰)」 · 「Foreign Function & Memory API (JEP 419, Second Incubator/2차 인큐베이터)」 · 「영향과 의의」
