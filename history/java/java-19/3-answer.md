@@ -21,7 +21,7 @@
 ### 3. 연관 작업을 한 단위로 묶고, 생명주기를 코드 블록에 맞춘다
 
 - 구조적 동시성은 여러 스레드에서 실행되는 연관 작업들을 하나의 작업 단위로 묶어 다루는 API다(`jdk.incubator.concurrent`의 `StructuredTaskScope`).
-- 원문 코드는 `new StructuredTaskScope.ShutdownOnFailure()` 안에서 `scope.fork(() -> findUser())`와 `scope.fork(() -> fetchOrder())`로 두 작업을 띄우고, `scope.join()`으로 두 작업 완료를 대기하고, `scope.throwIfFailed()`로 하나라도 실패하면 예외를 전파한다.
+- 두 작업을 한 범위 안에서 띄우고, 둘이 끝나기를 기다리고, 하나라도 실패하면 예외를 위로 올린다(원문 코드의 `ShutdownOnFailure` 범위에서 `fork` · `join()` · `throwIfFailed()`).
 - 이 API는 부모-자식 작업의 생명주기가 코드 블록 구조와 일치하도록 강제해, 오류 전파 · 취소 · 관찰성을 단순화한다.
 - "한 작업이 실패하면 형제 작업을 자동 취소", "모두 끝날 때까지 대기" 같은 패턴을 안전하게 표현한다.
 - 근거: 「구조적 동시성 (JEP 428, Incubator/1차 인큐베이터)」
@@ -30,7 +30,7 @@
 
 - 19의 3차 프리뷰에서 가장 눈에 띄는 변화는 가드 조건을 `&&`가 아니라 `when` 키워드로 표현하게 바뀐 점이다.
 - 그래서 그 줄은 `case Integer i when i > 100 -> "큰 수";`가 된다(원문 코드).
-- 이 라운드에서는 `null` 케이스 처리와 패턴 지배 규칙도 더 정련되었다. 정식화는 21(JEP 441)이다.
+- 정식화는 21(JEP 441)이다.
 - 근거: 「Pattern Matching for switch (JEP 427, Third Preview/3차 프리뷰)」
 
 ### 5. 작업마다 스레드를 띄울 수 있어야 묶을 것이 생긴다
