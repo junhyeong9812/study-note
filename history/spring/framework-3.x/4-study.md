@@ -3,7 +3,7 @@
 ## 절
 
 ### 시대적 배경
-- 읽기 전 질문: 2.5까지 Spring 코어에는 자바 코드만으로 빈을 "정의"하는 수단이 없었다. 그 사이 자바 진영에는 순수 코드만으로 의존성을 주입하는 다른 DI 컨테이너가 나와 주목받았고, 자바 5가 충분히 보급되었다. 다른 컨테이너의 성공은 Spring에게 무엇을 보여 주었겠는가? 자바 5가 충분히 보급되었다는 것은, 프레임워크가 자기 코드베이스의 기준을 정하는 데 어떤 의미가 있겠는가?
+- 읽기 전 질문: 2.5까지 Spring 코어에는 자바 코드만으로 빈을 "정의"하는 수단이 없었다. 그 사이 자바 진영에는 순수 코드만으로 의존성을 주입하는 다른 DI 컨테이너가 나와 주목받았다. 다른 컨테이너의 성공은 Spring에게 무엇을 보여 주었겠는가?
 - 퀴즈: Q1
 
 ### Java 기반 설정 (@Configuration / @Bean) — 3.x의 핵심
@@ -27,7 +27,7 @@
 - 퀴즈: Q6
 
 ### 설정 스타일의 변화
-- 읽기 전 질문: 앞 절들의 자바 설정 클래스는 XML 파일에 견주어 개발 도구 안에서 어떤 점이 나아지겠는가 — 클래스 이름을 바꾸거나, 설정을 따라가며 디버깅할 때를 떠올려 보라. 3.1에서 더해진 환경 · 프로퍼티 · 모듈 활성화 장치들은 "XML 없이 구성하기"를 어디까지 밀어 주겠는가?
+- 읽기 전 질문: 3.1에서 더해진 환경 · 프로퍼티 · 모듈 활성화 장치들은 "XML 없이 구성하기"를 어디까지 밀어 주겠는가?
 - 퀴즈: Q7
 
 ## 힌트
@@ -126,7 +126,6 @@
 
 ### Q2
 - 3.0의 Java Config에서 `accountDao` 빈이 `dataSource` 빈을 받는 코드는 어떻게 적혔나? — 답: `new JdbcAccountDao(dataSource())`처럼 `dataSource()` 메서드를 불러 넘긴다.
-- XML의 `<constructor-arg ref="accountDao"/>`는 3.0의 Java Config에서 어떤 코드가 되었나? — 답: `new AccountServiceImpl(accountDao())`라는 자바 호출이 되었다.
 
 ### Q3
 - REST 갈래에서 컨트롤러가 돌려준 객체가 JSON이 되는 곳은 그림의 어느 칸인가? — 답: `HttpMessageConverter`다 — `HandlerAdapter`가 객체를 넘기면 JSON으로 직렬화한다.
@@ -151,5 +150,5 @@
 - 원문은 3.x가 없었다면 무엇도 없었다고 하나? — 답: Spring Boot다.
 
 ## 통합
-- 연결 쓰기: 「Java 기반 설정 (@Configuration / @Bean) — 3.x의 핵심」의 `AppConfig`는 `@Bean` 메서드로 빈을 정의하는데, 「선언적 비동기 / 스케줄링 (@Async, @Scheduled)」의 `TaskConfig`는 `@Configuration`이 붙었는데도 몸통이 비어 있다. 두 설정 클래스가 각각 무엇을 하는지를 「c: 네임스페이스, @EnableXxx 모듈 활성화」의 `@Enable*`로 이어 써라.
+- 연결 쓰기: 「Java 기반 설정 (@Configuration / @Bean) — 3.x의 핵심」의 `AppConfig`와 「환경 추상화 / 프로파일 (@Profile) — 3.1」의 `DevDataSourceConfig` · `ProdDataSourceConfig`를 견주어, 두 절의 예시가 `@Configuration` 클래스를 각각 몇 개 두고 각 클래스에 어떤 빈을 정의했는지 써라.
 - 퀴즈: Q8
