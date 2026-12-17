@@ -15,8 +15,7 @@
 - 1.2 이전의 자료구조 API는 `Vector`/`Hashtable` 수준으로 일관성이 떨어졌고, 원문은 이것을 "기존의 산발적인 `Vector`/`Hashtable`"이라 부른다.
 - 컬렉션 프레임워크는 `List`, `Set`, `Map` 인터페이스와 `ArrayList`, `HashMap`, `TreeMap`, `LinkedList` 등 구현체, 그리고 `Collections`/`Arrays` 유틸리티, `Iterator`를 통합 제공했다.
 - 이것이 산발적인 `Vector`/`Hashtable`을 일관된 체계로 대체해 자바 프로그래밍의 데이터 처리 방식을 표준화했다.
-- 원문은 컬렉션 프레임워크가 오늘날까지 모든 자바 코드의 기본 도구로 쓰인다고 적는다.
-- 근거: 「시대적 배경」 · 「컬렉션 프레임워크(Collections Framework)」 · 「영향과 의의」
+- 근거: 「시대적 배경」 · 「컬렉션 프레임워크(Collections Framework)」
 
 ### 3. Windows 한정 지원에서 기본 포함으로
 
@@ -37,4 +36,5 @@
 - Swing은 AWT의 네이티브 피어 의존을 벗어나, 순수 자바로 그려지는 경량(lightweight) GUI 툴킷이다 — 운영체제의 화면 부품을 빌리지 않고 자바가 직접 그린다.
 - 그래서 모든 플랫폼에서 동일하게 동작하고, Look & Feel을 교체할 수 있다.
 - Swing은 이후 10여 년간 자바 데스크톱 GUI의 표준이 되었다(컴포넌트 이름 앞에 `J`가 붙는다 — `JButton`, `JFrame`, `JTable` 등).
+- 원문은 「영향과 의의」에서 Swing은 데스크톱 자바의 표준이 되었고, 컬렉션 프레임워크는 오늘날까지 모든 자바 코드의 기본 도구로 쓰인다고 적는다.
 - 근거: 「Swing」 · 「영향과 의의」
