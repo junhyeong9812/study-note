@@ -16,9 +16,10 @@
 - 원문은 이것이 학습 · 스크립팅 · 프로토타이핑에 유용하다고 적는다.
 - 근거: 「단일 파일 소스 코드 실행 (JEP 330)」
 
-### 3. 유니코드 공백을 더 정확히
+### 3. 유니코드 공백을 더 정확히, 파일 ↔ 문자열은 한 줄로
 
 - `strip()`은 유니코드 인지 공백 제거로, 원문 주석대로 "trim보다 유니코드 공백을 더 정확히 처리"한다.
+- `Files.readString(Path)`, `Files.writeString(Path, CharSequence)`가 추가되어 파일 ↔ 문자열 변환이 한 줄로 가능해졌다 — 원문의 `Files.readString(Path.of("data.txt"))` · `Files.writeString(Path.of("out.txt"), "Hello, Java 11")`.
 - 근거: 「새로운 String / Files 메서드 (API)」
 
 ### 4. 몇 대에 한 번, 오래 타도 되는 열차
