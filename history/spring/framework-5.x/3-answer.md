@@ -5,7 +5,6 @@
 ### 1. 빠르다가 아니라 적은 스레드로 많은 요청을
 
 - 원문이 적은 수요는 "적은 스레드로 높은 동시성을 처리하려는 수요"다 — "빠르다"는 원문이 리액티브의 이점으로 든 말이 아니다.
-- 그 배경으로 원문은 Node.js의 이벤트 루프 모델, RxJava의 확산, Reactive Streams 표준(JDK 9의 `java.util.concurrent.Flow`로 편입)을 든다.
 - Spring은 기존 서블릿 기반 `spring-webmvc`를 고치지 않고, 그와 별개로 논블로킹 웹 스택 `spring-webflux`를 새로 만들었다.
 - 근거: 「한눈에 — 쉽게 말하면」 · 「시대적 배경」
 
@@ -17,19 +16,18 @@
 - WebFlux는 Netty/Undertow 이벤트 루프의 소수 스레드가 Mono/Flux 파이프라인을 구성하고, 논블로킹 IO를 등록한 뒤 스레드를 즉시 반환한다 — 데이터가 준비되면 콜백/구독으로 재개된다.
 - 근거: 「Spring WebFlux — 리액티브 웹 스택」
 
-### 3. 컴파일러가 읽을 표시와, 언어에 맞춘 API
+### 3. 언어 기능에 맞춘 API와 DSL
 
-- Spring API에 JSR-305 기반 `@Nullable`/`@NonNull` 메타 어노테이션을 붙여, Kotlin 컴파일러가 Spring API의 널 가능 여부를 타입 시스템으로 인식하게 했다.
-- 확장 함수로 Kotlin에서 더 자연스러운 API를 주었다 — 예: reified 제네릭을 쓰는 `getBean<T>()`(자바 쪽 표기는 `ctx.getBean(AccountService::class.java)`).
-- `@Configuration`/`@Bean` 없이 람다로 빈을 등록하는 함수형 빈 정의 DSL(`beans { }`)과, WebFlux 라우팅을 Kotlin으로 적는 라우터 DSL(`router { }`)을 만들었다.
-- 5.2부터는 코루틴 지원이 더해졌다.
+- 원문은 Spring 5가 단순히 "Kotlin에서 호출 가능"한 수준이 아니라, Kotlin 언어 기능에 맞춰 API와 DSL을 설계했다고 적는다.
+- 함수형 빈 정의 DSL은 `@Configuration`/`@Bean` 없이 람다로 빈을 등록한다 — `beans { bean<AccountServiceImpl>() … }` 모양이다.
+- 라우터 DSL은 WebFlux 라우팅을 Kotlin DSL로 적는다 — `router { "/accounts".nest { GET("/{id}", handler::get) … } }` 모양이다.
 - 근거: 「Kotlin 1급 지원 — Spring 5의 또 다른 핵심」
 
-### 4. Spring이 코루틴과 Reactor 사이를 바꿔 준다
+### 4. 모양은 명령형, 아래는 Reactor
 
-- 컨트롤러/핸들러를 `suspend` 함수로 쓰면 Spring이 내부적으로 Reactor와 연결한다 — 5.2부터 코루틴과 Reactor 사이를 양방향으로 자동 변환한다.
-- `suspend` 함수는 단일 비동기 결과인 `Mono`로, `Flow`는 0..N 스트림인 `Flux`로 대응된다.
-- 그래서 "리액티브를 명령형처럼" 작성할 수 있다.
+- 컨트롤러/핸들러를 `suspend` 함수로 작성하면 Spring이 내부적으로 Reactor와 연결한다.
+- 원문이 `suspend fun get(...)`에 단 주석은 "suspend, 논블로킹"이다 — 명령형 MVC로 돌아가는 것이 아니다.
+- 그래서 개발자는 "리액티브를 명령형처럼" 작성할 수 있다.
 - 근거: 「Kotlin 1급 지원 — Spring 5의 또 다른 핵심」
 
 ### 5. 함수형 DSL이라는 넷째 선택지
