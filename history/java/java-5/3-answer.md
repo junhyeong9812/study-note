@@ -29,6 +29,7 @@
 
 - 도입 전에는 넣을 때 `nums.add(Integer.valueOf(10))`로 수동 박싱하고, 꺼낼 때 `nums.get(0).intValue()`로 수동 언박싱해야 했다.
 - 오토박싱 / 언박싱은 기본형과 래퍼 타입 간 변환을 자동화한다.
+- 손으로 쓰던 변환 코드를 컴파일러가 대신 넣어 준다.
 - 도입 후에는 `nums.add(10)`이 자동 박싱(int -> Integer), `int x = nums.get(0)`이 자동 언박싱(Integer -> int)이다.
 - 근거: 「오토박싱 / 언박싱 (Autoboxing/Unboxing, JSR 201)」
 
