@@ -251,7 +251,7 @@ spring.io/security 의 권고 목록(458건, 2026-12-10)에서 게시일이 **20
 |----------|------|------|
 | Spring Cloud | **2025.1.1**(Oakwood) | 2026-01-29 |
 | Spring Cloud | **2025.1.2** — "compatible with Spring Boot `4.0.7` and **introduces compatibility for Spring Boot `4.1.0`**" | 2026-06-11 |
-| Spring Cloud | **2025.1.3**(Oakwood) — 공지가 적는 기반은 **Spring Boot 4.0.8** 이다 | 2026-08-20 |
+| Spring Cloud | **2025.1.3**(Oakwood) — 공지가 적는 기반은 **Spring Boot 4.0.8** 이다. 「정정(2026-12-10)」 공지는 패치 번호를 적지 않는다 — "This release is based on Spring Boot 4.0.x and is compatible with the Spring Boot 4.1.x line as well." 이다(2026-12-17 에 공지를 다시 열어 확인했다) | 2026-08-20 |
 | Spring Modulith | **2.1 GA**(2.0.7 · 1.4.12 동시) | 2026-06-11 |
 | Spring Modulith | **2.2 M1**(2.1.1 · 2.0.8 · 1.4.13 동시) — M1 은 마일스톤이고, Boot **4.2 M1** · Framework **7.1 M1** 로 지원을 올렸다 | 2026-08-26 |
 | Spring AI | **2.0.1** | 2026-08-21 |
