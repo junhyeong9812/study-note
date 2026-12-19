@@ -324,3 +324,72 @@ def worker(batch):
 손실이 안 되면 역압(2), 호출자를 막으면 안 되면 즉시 에러(1), 최신만 중요하면 drop-oldest(3)를 고른다.\
 시간 상한은 개별 호출이 아니라 **요청 전체**에 걸어야 합성이 예산을 넘지 않고(5), 작업량이 입력에 비례하면 고정값 대신 크기에 맞춘다(8).\
 상한을 걸 수 없거나 걸기 전이라면 피크 자체를 줄이는 것(7)과, 상한이 없을 때 사망 흔적이 어디 남는지 아는 것(6)이 보완책이다.
+
+## 방안 비교 — 자식 프로세스의 출력: 크기를 미리 아는가, 읽으면서 세는가
+
+같은 원리(4번 — 상한 검사가 적재보다 뒤에 있으면 상한이 메모리를 지키지 못한다)가 **자식 프로세스의 출력**에서 나타난 사례.\
+저장소의 파일 내용을 외부 명령(`git cat-file`)으로 읽어 화면에 보이는데, 크기 상한(수 MB)을 넘는 파일은 내용 대신 "너무 큼"으로 답해야 했다.\
+변환 없이 저장된 내용을 읽을 때는 저장소가 크기를 먼저 알려 주므로(`ls-tree -l`) 읽기 전에 걸렀다.\
+그런데 내용을 체크아웃 형태로 바꿔 읽게 되자(줄 끝 변환·smudge 필터 — 변환은 크기를 어느 쪽으로든 바꾼다) 미리 알던 크기는 쓸모가 없어졌고, 첫 구현은 **출력을 끝까지 읽은 뒤에** 상한과 비교했다.\
+리뷰에서 재현했다 — 상한 1,000바이트로 3MB 파일을 읽자 결과가 `TooLarge { size: 3000000, limit: 1000 }` 였다. 거절은 했지만 3MB 는 이미 메모리에 올라온 뒤다.
+
+```text
+[처음]   spawn ─▶ stdout 끝까지 read_to_end ─▶ len > limit ? TooLarge : 내용
+                    ▲ 여기서 이미 전부 적재 (작은 객체를 크게 펼치는 필터면 더 크다)
+
+[고침]   spawn ─▶ stdout.take(limit + 1) ─▶ 읽은 양 > limit ?
+                                              ├─ 예  → kill + wait(회수) → TooLarge { 적어도: limit + 1 }
+                                              └─ 아니오 → wait → 종료 코드 확인 → 내용
+         stderr ─▶ 별도 스레드: 앞 64KiB 만 보관, 나머지는 버리며 끝까지 비움(가득 찬 파이프에 자식이 막히지 않게)
+```
+
+### 방안 1 — 크기를 미리 알면 읽기 전에 거른다 (변환 없는 경로)
+```rust
+let (oid, size) = ls_tree_entry(rev, path)?;     // 저장소가 크기를 먼저 알려 준다
+if size > limit { return Ok(TooLarge { size, limit }); }   // 한 바이트도 읽지 않는다 — 크기도 정확
+classify(git_bytes(&["cat-file", "blob", &oid])?)
+```
+
+### 방안 2 — 크기를 모르면 읽으면서 세고, 넘으면 생산자를 끝낸다 (변환 경로 — 이 사례의 고침)
+① 문제 코드
+```rust
+let out = Command::new("git").args(args).output()?;   // stdout 전부 적재
+if out.stdout.len() as u64 > limit { return Ok(TooLarge { size: out.stdout.len() as u64, limit }); }
+```
+② 고친 코드
+```rust
+fn run_capped(args: &[&str], limit: u64) -> Result<Capped, String> {
+    let mut child = spawn(args, Stdio::null(), Stdio::piped(), Stdio::piped())?;
+    let mut err = child.stderr.take().unwrap();
+    let err_thread = thread::spawn(move || {           // stderr 를 비우지 않으면 수다스러운 필터가 막힌다
+        let mut kept = Vec::new();
+        let _ = (&mut err).take(STDERR_KEEP).read_to_end(&mut kept);
+        let _ = io::copy(&mut err, &mut io::sink());
+        kept
+    });
+    let mut out = Vec::new();
+    let read = child.stdout.take().unwrap().take(limit + 1).read_to_end(&mut out);   // 메모리 ≤ limit + 1
+    if out.len() as u64 > limit {
+        let _ = child.kill();                          // 넘었다: 생산자를 끝내고
+        let _ = child.wait();                          // 회수한다 — 죽인 종료 코드는 실패가 아니다
+        return Ok(Capped::Over { read: out.len() as u64 });   // stderr 스레드는 기다리지 않는다(손자가 파이프를 쥘 수 있다)
+    }
+    let status = child.wait().map_err(|e| e.to_string())?;
+    let err = err_thread.join().unwrap_or_default();
+    read.map_err(|e| e.to_string())?;
+    if !status.success() { return Err(String::from_utf8_lossy(&err).trim().to_string()); }
+    Ok(Capped::Within(out))
+}
+// 화면: Over 의 크기는 하한이다 → "3.0 MB 이상"
+```
+무엇이 깨졌나: 미리 알던 크기가 변환 뒤에는 맞지 않게 되자 검사를 "다 읽은 뒤"로 옮겼고, 상한이 거절만 하고 적재는 막지 못했다.
+
+| 방안 | 전제 | 비용 | 실패 모드 | 맞는 조건 |
+|------|------|------|-----------|-----------|
+| 1. 메타데이터로 읽기 전 거름 | 생산자가 결과 크기를 먼저 알려 주고, 그 크기가 받을 바이트와 같다 | 조회 한 번 | 변환·압축 해제처럼 결과 크기가 달라지는 경로에 그대로 쓰면 틀린 크기로 판정 | 저장된 바이트를 그대로 읽을 때 |
+| 2. 읽으며 세고 생산자 종료 | 생산자를 중간에 끝내도 부작용이 없다 | 정확한 크기를 잃는다(하한만) · 파이프 두 개를 따로 비워야 한다 | 생산자가 띄운 손자가 파이프를 쥐면 종료가 늦다 · 죽인 종료 코드를 실패로 읽으면 오보 | 크기를 미리 모르는 출력(변환·필터·스트림) |
+
+**결론**: 크기를 **받을 바이트 그대로** 미리 알 수 있으면 1이 싸고 정확하다. 변환이 끼어 크기를 모르면 2 — 상한 + 1 바이트까지만 읽고 생산자를 끝낸 뒤 회수한다.\
+2의 대가(크기는 하한뿐)는 숨기지 않고 화면 문구("이상")와 응답 타입의 주석으로 드러낸다.\
+남긴 한계: 상한을 넘겨 자식을 죽일 때, 자식이 띄운 필터 손자는 파이프가 닫혀 받는 SIGPIPE 에 기대어 끝난다 — 입력을 무시하고 출력하지 않는 장수 필터라면 남을 수 있어 프로세스 그룹 단위 종료를 후보로 적었다([process-group-and-tree-termination](../../os/process-group-and-tree-termination/)).\
+검증 기록: 2026-12-19 사건 기록·리뷰 기록(재현 값 포함)·고친 뒤 코드 대조·추상화(Claude 초안).
