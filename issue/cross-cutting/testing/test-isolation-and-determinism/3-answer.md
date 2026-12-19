@@ -340,3 +340,181 @@ apply_mutation "$mutation_dir/src/Service.kt"; run_tests_in "$mutation_dir"
 검토 결과를 받을 때는 지적의 근거가 된 줄을 커밋에서 다시 읽어 확인한다 — HEAD 의 SHA 만으로는 무엇을 읽었는지 알 수 없다.
 
 검증 기록: 2026-12-10 — 사건 기록(재점검 회수 줄)·두 검토자의 보고 전문·커밋의 해당 줄 대조·추상화. 시각과 "15 가운데 6 실패"는 기록의 값이고, 명령은 일반 형태로 줄였다.
+
+## 방안 비교 — 테스트가 띄운 고루틴이 테스트보다 오래 살면 `t.TempDir()` 정리와 겹친다, 그리고 따로 일어나는 두 사건 중 하나만 기다린 경합
+
+같은 원리(변형 E — 관측하거나 정리하기 전에 대상 상태가 **확정됐음**을 보장한다, 그리고 위 "순서가 정해진 두 사건 중 무엇을 기다리나")가 Go 테스트의 **정리 차례**에서 나타난 사례다.\
+주기 수집기는 tick 을 받을 때마다 주기 하나를 **따로 고루틴으로** 띄우고, 그 고루틴을 기다리지 않는다.\
+앞 주기가 아직 돌고 있으면 새 주기를 건너뛰고 그 수를 센다.\
+주기는 끝날 때 "어디까지 읽었나"를 적은 자리 파일을 쓴다 — 테스트에서는 그 파일이 `t.TempDir()` 아래에 있다.
+
+테스트는 "읽기가 2초 붙잡히는 주기"를 하나 시작하고, 곧바로 tick 을 하나 더 보내 건너뜀이 세어지는 것을 본 뒤 로그 글을 단언하고 돌아왔다.\
+맥락 취소는 `defer cancel()` 이었다.\
+CI 러너에서 이 테스트가 든 검사를 두 번 돌려 두 번 모두 다음 글로 떨어졌다(같은 테스트가 다른 PR 의 실행에서도 함께 떨어졌다).
+
+```text
+testing.go:1617: TempDir RemoveAll cleanup: unlinkat <임시>: directory not empty
+```
+
+실패 글은 테스트 본문의 단언이 아니라 `testing` 패키지가 **테스트가 돌아온 뒤 임시 폴더를 지우는 정리**에서 나왔다.
+
+### 진단의 차례
+
+1. **추정** — 코드만 읽고 세운 가설: 테스트가 돌아오면 `defer cancel()` 로 붙잡힌 주기가 풀리고, 그 주기가 자리 파일을 쓰는 동안 `t.TempDir()` 의 정리가 폴더를 지운다 → 지우는 도중에 새 파일이 생겨 `directory not empty`.
+2. **재현** — 같은 테스트만 되풀이해 돌렸다. 고치기 전 200번에 GOMAXPROCS=24 에서 12번, 2 에서 10번, 1 에서 21번 떨어졌고 글은 러너와 같았다. 테스트 본문은 0.16초쯤에 끝나는데 붙잡힌 주기는 2초 기한이라, 테스트가 끝날 때 주기가 늘 살아 있었다.
+3. **첫 수정** — 정리 차례에서 `cancel()` 한 뒤 "주기가 도는 중" 표지(`inFlight`)가 풀리기를 기다리게 했다. 고친 쪽에서 600번 돌려 **0번** 실패였다.
+4. **다시 돌리니 3/200** — 같은 커밋을 새 복사본에서 GOMAXPROCS=1 로 200번 돌리니 PASS 197 · FAIL 3 이었다(같은 글). 기다림을 뺀 것은 같은 조건에서 FAIL 14 — 기다림이 줄이긴 했지만 없애지는 못했다. 600번의 0 은 "드물다"를 "없다"로 읽은 것이었다.
+5. **남은 실패 셋을 가름** — 실패를 하나씩 열어 보니 원인이 둘이었다.
+   - 하나는 여전히 `directory not empty`. 수집 루프가 tick 을 **이미 받았지만 아직 주기를 띄우지 않은** 차례에 정리 차례가 `inFlight == false` 를 보고 지나갔고, 그 뒤 루프가 주기를 띄워 자리 파일을 썼다. 임시 진단을 넣어 세어 보니 이 차례가 첫 수정에서 1000번에 6번, 최종본에서 0번 나왔다. 루프의 반환을 기다리는 줄만 뺀 판에서는 "기다림이 끝난 **뒤에** 시작된 주기"가 1000번에 197번 있었다.
+   - 둘은 **다른 경합**이었다 — 로그 글의 단언이 떨어졌다. 수집기는 건너뜀을 뮤텍스 안에서 센 뒤 **뮤텍스를 풀고** 로그를 적는다. 테스트는 센 값이 1이 되기를 기다리고 곧바로 로그를 읽었으므로, 그 사이에 로그가 아직 없을 수 있었다.
+6. **최종 수정** — 정리 차례를 `cancel()` → 루프가 **돌아오기**를 기다림 → `inFlight` 가 풀리기를 기다림 으로 바꾸고, 건너뜀 로그가 적히기를 따로 기다린 뒤 글을 단언한다. 단언과 기한은 하나도 바꾸지 않았고 운영 코드도 바꾸지 않았다.
+7. **확인** — 최종본을 GOMAXPROCS=1 과 24 에서 1000번씩: 둘 다 FAIL 0. `-race` 200번 경합 보고 0. 고장 내기로 `inFlight` 기다림만 빼면 500번에 37번 `directory not empty` 가 돌아온다. 러너에서 같은 실행을 두 번 돌려 두 번 초록.
+
+```text
+수집 루프        :  ← tick 받음 ─────────────────────────────┐ (아직 주기를 띄우지 않음)
+테스트 본문      :  단언 통과 → return                        │
+정리(LIFO)       :  cancel() → inFlight == false ? ✓ ──▶ 다음 정리로
+                                                              ▼
+수집 루프        :                                  startCycle() → go 주기 → 자리 파일 쓰기
+t.TempDir 정리   :                          RemoveAll(<임시>) ──── 지우는 도중 파일이 생김 → directory not empty
+
+고친 뒤          :  cancel() → 루프가 돌아옴(이제 새 주기가 생길 수 없다) → inFlight == false → RemoveAll
+```
+
+```text
+startCycle (겹친 tick)   :  lock → skipped++ → unlock ───────────── log("cycle skipped …")
+테스트                   :         poll skipped == 1 ✓ → 로그 읽기 ✗ (아직 없음)
+고친 뒤                  :         poll skipped == 1 ✓ → poll 로그에 "cycle skipped" 있음 ✓ → 글 단언
+```
+
+> **`t.Cleanup` 의 차례** — 나중에 등록한 정리가 먼저 돈다(LIFO). `t.TempDir()` 도 자기 정리(폴더 지우기)를 등록하므로, 그보다 **뒤에** 등록한 정리 안에서 기다리면 폴더를 지우기 전에 기다림이 끝난다.\
+> **`defer` 와 `t.Cleanup`** — `defer` 는 테스트 함수가 돌아올 때 돌고, `t.Cleanup` 은 테스트(와 하위 테스트)가 모두 끝난 뒤 돈다. `defer cancel()` 은 취소만 하고 아무것도 기다리지 않는다.
+
+### 방안 1 — 취소만 한다 (문제 코드)
+```go
+func TestCycles(t *testing.T) {
+    harness := startedHarness(t)          // 안에서 t.TempDir() — 자리 파일이 거기 있다
+    ctx, cancel := context.WithCancel(context.Background())
+    defer cancel()                        // 취소만 — 주기가 끝나기를 기다리지 않는다
+    ticks := make(chan time.Time)
+    go harness.collector.Run(ctx, ticks)  // Run 이 돌아왔는지도 모른다
+    // ... 붙잡히는 주기를 시작하고 겹친 tick 을 보낸다
+    waitFor(t, func() bool { return harness.collector.Health().Skipped == 1 })
+    assertLogsContain(t, harness.logs, "cycle skipped")   // 센 값만 기다리고 로그를 읽음
+}
+```
+
+### 방안 2 — 취소한 뒤 "도는 중" 표지만 기다린다 (첫 수정 — 1000번에 6번 남음)
+```go
+    t.Cleanup(func() {                    // TempDir 의 정리보다 뒤에 등록 → 먼저 돈다
+        cancel()
+        waitFor(t, func() bool {
+            harness.collector.mutex.Lock()
+            defer harness.collector.mutex.Unlock()
+            return !harness.collector.inFlight
+        })
+    })
+    go harness.collector.Run(ctx, ticks)
+```
+표지를 본 순간 "주기가 없다"는 참이지만, **주기를 만드는 쪽(루프)이 아직 살아 있어** 그 뒤에 새 주기가 생길 수 있다.
+
+### 방안 3 — 만드는 쪽이 멈춘 것을 먼저 기다리고, 그다음 남은 일을 기다린다 (이 사례에서 적용)
+```go
+    runDone := make(chan struct{})
+    t.Cleanup(func() {
+        cancel()
+        select {                          // 1) 루프가 돌아옴 — 이제 새 주기는 생기지 않는다
+        case <-runDone:
+        case <-time.After(5 * time.Second):
+            t.Fatal("Run 이 돌아오지 않는다")
+        }
+        waitFor(t, func() bool {          // 2) 이미 떠 있던 주기가 끝남
+            harness.collector.mutex.Lock()
+            defer harness.collector.mutex.Unlock()
+            return !harness.collector.inFlight
+        })
+    })
+    go func() {
+        defer close(runDone)
+        harness.collector.Run(ctx, ticks)
+    }()
+    // ...
+    waitFor(t, func() bool { return harness.collector.Health().Skipped == 1 })
+    waitFor(t, func() bool { return logsContain(harness.logs, "cycle skipped") })   // 뒤 사건을 따로 기다린다
+    assertLogsContain(t, harness.logs, "cycle skipped")
+```
+
+실제 diff(테스트 파일 하나, +29 −2 — 이름을 일반화하고 단언 줄은 생략):
+
+```diff
+ 	ctx, cancel := context.WithCancel(context.Background())
+-	defer cancel()
+ 	ticks := make(chan time.Time)
+-	go harness.collector.Run(ctx, ticks)
++	runDone := make(chan struct{})
++	// Run 은 주기를 기다리지 않는다 — 붙잡힌 주기를 끊고 그 주기가 읽은 자리 파일을 다 쓴 뒤에 임시 폴더를 지우게 한다
++	t.Cleanup(func() {
++		cancel()
++		// 받은 tick 의 주기를 아직 시작하지 않았을 수 있다 — Run 이 돌아온 뒤에는 새 주기가 시작되지 않는다
++		select {
++		case <-runDone:
++		case <-time.After(5 * time.Second):
++			t.Fatal("Run 이 돌아오지 않는다")
++		}
++		waitFor(t, func() bool {
++			harness.collector.mutex.Lock()
++			defer harness.collector.mutex.Unlock()
++			return !harness.collector.inFlight
++		})
++	})
++	go func() {
++		defer close(runDone)
++		harness.collector.Run(ctx, ticks)
++	}()
+@@
+ 	waitFor(t, func() bool { return harness.collector.Health().SkippedCycles == 1 })
++	// 건너뜀은 센 뒤 뮤텍스 밖에서 로그를 적는다 — 그 로그가 적힐 때까지 기다린다(글은 아래에서 본다)
++	waitFor(t, func() bool {
++		for _, line := range harness.logs.snapshot() {
++			if strings.HasPrefix(line.message, "cycle skipped:") {
++				return true
++			}
++		}
++		return false
++	})
+```
+
+### 방안 4 — 루프 자신이 띄운 주기를 기다리고 돌아오게 한다 (선택하지 않은 방법 — 운영 코드를 바꾼다)
+```go
+func (collector *Collector) Run(ctx context.Context, ticks <-chan time.Time) {
+    var cycles sync.WaitGroup
+    defer cycles.Wait()                   // 돌아오기 전에 띄운 주기를 모두 기다린다
+    for {
+        select {
+        case <-ctx.Done():
+            return
+        case _, open := <-ticks:
+            if !open {
+                return
+            }
+            collector.startCycle(ctx, &cycles)   // 주기를 띄우기 전에 cycles.Add(1)
+        }
+    }
+}
+```
+이번에는 "테스트만 고친다"는 범위였으므로 쓰지 않았다.
+
+| 방안 | 전제 | 비용 | 실패 모드 | 맞는 조건 |
+|------|------|------|-----------|-----------|
+| 1. 취소만 (`defer cancel()`) | 취소하면 일이 곧바로 사라진다 | 없음 | 취소 뒤에도 고루틴이 테스트 자원(임시 폴더·서버)을 만진다 → 정리 실패가 드물게 | 테스트가 띄운 고루틴이 없을 때 |
+| 2. 취소 + "도는 중" 표지만 기다림 | 표지를 본 뒤로는 새 일이 생기지 않는다 | 표지를 엿보는 폴링 | 만드는 쪽이 살아 있으면 표지를 본 **뒤에** 새 일이 생긴다(1000번에 6번) | 만드는 쪽이 이미 멈춘 것이 확실할 때 |
+| 3. 만드는 쪽의 반환 → 남은 일 | 만드는 쪽이 돌아온 것을 볼 수 있다(채널 닫기) | 정리 코드 십여 줄 · 기한 | 만드는 쪽이 돌아오지 않으면 기한 뒤 명확한 실패, 표지 기다림을 빼면 다시 드물게 실패 | 운영 코드를 바꿀 수 없고 테스트에서 상태를 읽을 수 있을 때 |
+| 4. 루프가 자기 일을 기다리고 돌아옴 | 운영 코드를 바꿀 수 있다 | 운영 코드 변경 · 종료가 그만큼 늦어짐 | 일이 취소를 무시하면 종료가 멈춘다 | 운영에서도 종료 때 쓰기 도중 끊기는 일을 막고 싶을 때 |
+
+**결론**: 테스트가 끝나기 전에 기다려야 하는 것은 "지금 도는 일"만이 아니라 **"일을 새로 만들 수 있는 쪽"** 이다 — 만드는 쪽이 살아 있는 한 "지금 없다"는 다음 순간 거짓이 된다. 그래서 차례는 ① 취소 → ② 만드는 쪽이 돌아옴 → ③ 남은 일이 끝남 이고, 이것을 `t.TempDir()` 보다 뒤에 등록한 `t.Cleanup` 에 둔다(3).\
+운영 코드를 바꿀 수 있다면 루프가 자기 일을 기다리고 돌아오게 하는 것(4)이 테스트와 운영 모두에서 같은 보장을 주므로 더 낫다 — 그러면 테스트는 반환 하나만 기다리면 된다.\
+"센 값"과 "로그"처럼 한 사건처럼 보이지만 **잠금 하나로 묶이지 않은** 두 쓰기는 따로 일어나는 두 사건이다 — 단언이 둘 다를 본다면 둘 다(또는 뒤에 일어나는 쪽을) 기다린다.\
+드문 실패의 "고친 뒤 0번"은 그 실패가 드러날 수 있었던 횟수와 조건일 때만 증거다 — 600번 0 뒤에 다른 조건의 200번에서 3번이 나왔다. 고장 내기(기다림을 빼면 다시 떨어지는지)로 그 횟수가 실패를 잡을 수 있음을 함께 보인다.\
+한계: ②의 기다림(만드는 쪽의 반환)만 빼면 3000번에도 실패로는 드러나지 않았다 — 진단으로만 그 차례가 실제로 있음(1000번에 197번)을 보였다. 이 줄을 지키는 테스트는 없고 주석이 까닭을 적어 둔다.
+
+검증 기록: 2026-12-19 — 사건 기록(재현 수·첫 수정의 다시 돌림·남은 실패의 가름·최종 수와 고장 내기)·고치기 전과 두 수정 커밋의 테스트 diff·수집 루프와 주기 시작 코드 대조·추상화. 실패 글의 임시 경로는 `<임시>` 로 줄였고, 로그 글과 이름은 일반화했다. 방안 4 의 코드는 실제로 쓰지 않은 예시다.
