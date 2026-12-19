@@ -215,3 +215,68 @@ SQL 자체의 성질(덮어쓰기·멱등·빈 DB 무동작)은 방안 1로 여�
 방안 1만 쓸 때는 래퍼에 "도구와 같은 경계"라는 근거를 주석으로 남겨, 도구의 실행 방식이 바뀌면 함께 의심하게 한다.
 
 검증 기록: 2026-10-12 — 사건 기록 대조·추상화(Claude 초안).
+
+## 방안 비교 — 가짜 레이아웃 API 는 "닫으면 이웃이 깨어난다"를 모른다
+
+같은 원리(변형 A — 더블이 검증 대상 동작을 구현하지 않으면 결과가 결함과 무관하다)가 **도킹 레이아웃 라이브러리**에서 나타난 사례.\
+파일 미리보기를 덮개(화면 위에 얹는 층)에서 도킹 탭으로 바꿨다. 트리에서 `Esc` 를 누르면 미리보기 탭을 닫고 포커스를 트리로 돌려준다.\
+실제 라이브러리는 탭을 닫으면 **이웃 탭을 활성화**하고, 이웃이 터미널 같은 패널이면 그 패널은 "활성화될 때" 스스로 포커스를 잡는다 — 이 모든 것이 닫기 호출 안에서 **동기로** 일어난다.\
+그래서 `Esc` 처리에서 트리에 준 포커스가 이웃의 포커스에 덮였고, 이어 누른 `↑`·`Enter` 가 셸로 들어갔다(덮개 시절엔 아래 층이 다시 활성화되지 않아 없던 일이다).\
+기존 테스트는 레이아웃 API 의 `close` 가 가짜라 이웃 활성화가 없었다 — 모두 초록이었다.\
+처음 세운 원인 가설("이웃이 마운트될 때 포커스를 잡는다")도 틀렸다. 실제 라이브러리를 jsdom 에 세운 뒤에야 재현됐고, 원인은 마운트가 아니라 **활성화 알림**에서 잡는 포커스였다.
+
+```text
+[가짜 API]   esc ─▶ tree.focus() · api.close(preview)   (아무 일 없음)        ─▶ 포커스 = 트리 ✓  (초록)
+[실제]       esc ─▶ tree.focus() · api.close(preview)
+                                     └▶ 이웃 탭 활성화 ─▶ onActiveChange ─▶ term.focus()   ─▶ 포커스 = 터미널 ✗
+[고침]       esc ─▶ api.close(preview) ─▶ (이웃이 포커스를 가져감) ─▶ tree.focus()          ─▶ 포커스 = 트리 ✓
+```
+
+### 방안 A — 레이아웃 API 를 가짜로 둔다 (처음 형태)
+```tsx
+const api = { close: vi.fn(), panels: [] };                 // 닫기는 기록만 — 이웃 활성화 없음
+render(<Tree layout={api} />);
+press("Escape");
+expect(api.close).toHaveBeenCalled();
+expect(document.activeElement).toBe(tree);                  // 무엇이 포커스를 뺏을 수 있는지를 표현하지 못한다
+```
+
+### 방안 B — 실제 라이브러리를 jsdom 에 세우고, 잎 패널만 동작을 흉내 낸 대역으로 (이 사례에서 적용)
+```tsx
+beforeAll(() => {                                           // jsdom 에 없는 브라우저 API 만 채운다
+  globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
+  Range.prototype.getClientRects = () => emptyRects;
+  Element.prototype.scrollIntoView ??= function () {};
+});
+
+function GrabsFocus({ api }: PanelProps) {                  // 터미널 대역: 실제 터미널처럼
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    ref.current?.focus();                                    // 마운트될 때
+    const d = api.onDidActiveChange(() => { if (api.isActive) ref.current?.focus(); });   // 활성화될 때
+    return () => d.dispose();
+  }, [api]);
+  return <textarea className="stub-term" ref={ref} />;
+}
+
+render(<RealDockLayout components={{ term: GrabsFocus, preview: Viewer, tree: Tree }} />);
+openPreview("a.md"); focus(tree);
+press("Escape");
+expect(document.activeElement).toBe(tree);                  // 고친 줄을 지우면 → expected <textarea class="stub-term"> to be <div class="tree">
+```
+고친 코드는 순서 하나다.
+```tsx
+case "Escape":
+  closePreview(dock);            // 이웃이 활성화되며 포커스를 가져간다
+  treeEl.focus();                // 그 뒤에 되찾는다
+```
+
+| 방안 | 전제 | 비용 | 실패 모드 | 맞는 조건 |
+|------|------|------|-----------|-----------|
+| A. 가짜 레이아웃 API | 검증할 동작이 우리 코드 안에서 끝난다 | 거의 없음 | 라이브러리가 호출 안에서 일으키는 부수 효과(이웃 활성화·포커스 이동)를 표현하지 못해 늘 초록 | 호출 여부·인자만 볼 때 |
+| B. 실제 라이브러리 + 잎 대역 | 라이브러리가 jsdom 에서 돌고, 빠진 브라우저 API 를 채울 수 있다 | 설치 코드·느린 테스트 · 대역이 실제 패널의 포커스 규칙을 흉내 내야 한다 | 대역이 흉내 내지 않은 규칙(비동기 포커스·다음 프레임)은 여전히 못 본다 · 같은 테스트로 닫기와 포커스의 **순서**까지 고정하지는 못했다(순서를 바꿔도 통과하는 경로가 남아 한계로 적음) | 라이브러리의 상태 전이가 검증 대상일 때 |
+
+**결론**: "누가 포커스·상태를 바꿀 수 있는가"가 검증 대상이면, 그것을 바꾸는 주체(라이브러리)는 진짜로 두고 그 주체가 깨우는 잎만 대역으로 둔다 — 대역은 실제 패널의 규칙(마운트·활성화 때 포커스)을 그대로 흉내 내야 한다.\
+가짜 API 는 호출 여부만 확인할 때 싸고 충분하다. 그러나 이 사례처럼 덮개 → 탭으로 구조를 바꾸면 "전에는 없던 라이브러리 동작"이 생기므로, 그 경계의 테스트를 실제 라이브러리로 옮긴다.\
+실제 라이브러리 테스트는 원인 가설을 가르는 데도 썼다 — 같은 방식으로 "다른 경로에서도 포커스가 새어 나간다"는 추론을 돌려 통과(반증)함을 보이고, 지키는 줄을 지우면 실패함을 확인해 테스트로 남겼다.\
+검증 기록: 2026-12-19 사건 기록·리뷰 기록·고친 뒤 코드와 테스트 대조·추상화(Claude 초안). 실패 메시지는 기록된 고장 내기 결과다.
