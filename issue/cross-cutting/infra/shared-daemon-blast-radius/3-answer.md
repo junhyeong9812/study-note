@@ -94,3 +94,105 @@ diff others-before.txt others-after.txt && echo "이웃 상태 같음" || alert 
 
 ## 검증 기록
 - 2026-12-04: 사건 기록·결과 문서 대조·추상화. 데몬의 종료 시각·문장은 그 서버의 시스템 기록에서 읽은 것이다. `unless-stopped`인데 다시 뜨지 않은 까닭, 데몬 안 경쟁 결함의 근본 원인, `live-restore` 설정 여부는 확인하지 못했다. 이미지를 한 번만 짓는 변경은 아직 적용 전이다.
+
+## 방안 비교 — 프로젝트 이름(`-p`)은 이름을 고정한 볼륨을 나누지 않는다
+
+같은 원리(변형 C — "건드리지 않는다"를 내 명령의 범위로만 지킴)가 데몬이 아니라 **이름을 고정한 볼륨**에서 나타난 사례다.\
+compose 파일의 볼륨 하나가 프로젝트 이름이 앞에 붙지 않게 이름을 고정해 두었다 — 운영에서 데이터가 사는 자리다.
+
+```yaml
+services:
+  store:
+    volumes:
+      - store-data:/data
+volumes:
+  scratch-data:                 # 이름 없음 → <프로젝트>_scratch-data
+  store-data:
+    name: store-data            # 이름 고정 → 어느 프로젝트에서 띄워도 store-data
+```
+
+### 사건
+
+개발 기계에서 곁 서비스 하나를 바꾸고 스모크를 돌리려고, 같은 compose 파일을 **다른 프로젝트 이름**으로 띄웠다(`docker compose -p smoke-x up`).\
+지시는 "컨테이너 이름이 기존 것과 겹치지 않게" 뿐이었고, 이름을 고정한 볼륨은 짚지 않았다.\
+스모크가 끝나고 `docker compose -p smoke-x down -v` 로 정리하자 이 기계의 볼륨 `store-data` 가 지워졌다.\
+운영 서버와는 상관없는 개발 기계였다. 그 볼륨이 스모크 **전부터** 있었는지는 확정하지 못했다 — 이 기계에 그 compose 의 컨테이너가 없었고, 이름이 고정되지 않은 다른 볼륨(`<프로젝트>_…`)도 없었으므로 스모크가 새로 만든 것일 가능성이 높다고 보았다(추정).
+
+### 동작 확인 — 고정 이름 볼륨과 두 프로젝트
+
+사건 뒤 Docker 29.1.3 · Compose 2.40.3 에서 빈 볼륨 하나로 따로 재 보았다(이름은 바꿈).
+
+```text
+[경우 1] A 가 만든 store-data 를 B 가 띄움
+  $ docker compose -p B up -d
+  level=warning msg="volume \"store-data\" already exists but was created for project \"A\" (expected \"B\"). Use `external: true` to use an existing volume"
+  $ docker compose -p B exec -T box cat /data/marker
+  from-a                                   ← B 의 컨테이너가 A 의 데이터를 그대로 마운트했다(쓸 수도 있다)
+  $ docker compose -p B down -v            → 볼륨 남음(라벨의 프로젝트가 A)
+
+[경우 2] 볼륨이 없을 때 B 가 띄움
+  $ docker compose -p B up -d              → B 의 라벨로 store-data 를 새로 만든다
+  $ docker compose -p B down -v
+   Volume store-data  Removing
+   Volume store-data  Removed              ← 지워진다
+
+[경우 3] B 가 만든 뒤 A(진짜 프로젝트)가 띄우고 down -v
+  → 볼륨 남음 — 진짜 프로젝트가 그 이름을 B 의 것으로 본다
+```
+
+그러니 `-p` 는 이름 없는 자원에만 경계를 준다.\
+이름을 고정한 볼륨은 ① 이미 있으면 **경고 한 줄과 함께 남의 데이터를 공유**하고(스모크가 운영 데이터 자리에 쓸 수 있다), ② 없으면 **그 이름을 먼저 차지**하며, 정리(`down -v`)는 차지한 쪽의 라벨을 따른다.\
+사건에서 볼륨이 지워진 것은 경우 2 와 맞는다 — 위 추정과 같은 쪽이다. 경우 1 이었다면 지워지지는 않았겠지만 스모크가 남의 데이터에 썼을 것이다.
+> **compose 프로젝트 라벨** — compose 가 만든 컨테이너 · 네트워크 · 볼륨에 붙이는 `com.docker.compose.project` 라벨. `down` 이 무엇을 지울지 고를 때 이 라벨을 본다(이 판에서 확인).
+
+### 방안 1 — 같은 compose 파일을 다른 `-p` 로 올리고 내린다 (문제 코드)
+```sh
+docker compose -p smoke-x up -d store side-job        # 고정 이름 볼륨은 나뉘지 않는다
+run_smoke
+docker compose -p smoke-x down -v                     # 그 이름을 이 프로젝트가 만들었으면 지운다
+```
+
+### 방안 2 — compose 를 쓰지 않고 접미사 이름으로 따로 띄운다 (이 사례 뒤의 규칙)
+```sh
+suffix="check-$$"
+docker network create "net-$suffix"
+docker run -d --name "store-$suffix" --network "net-$suffix" --network-alias store -v "store-$suffix:/data" store-image
+docker run -d --name "side-job-$suffix" --network "net-$suffix" side-job-image
+run_smoke
+docker rm -f -v "store-$suffix" "side-job-$suffix"   # 자기가 만든 이름만 지운다
+docker volume rm "store-$suffix"; docker network rm "net-$suffix"
+```
+그 저장소의 기존 확인 스크립트가 이미 이 방식(접미사 붙은 컨테이너 · 볼륨, 끝에서 남은 것 0 확인)이었고, 사건 뒤 스모크는 `compose up` · `down -v` 없이 이 방식만 쓰기로 했다.
+
+### 방안 3 — 스모크용 덮어쓰기 파일로 볼륨 이름을 바꾼다 (일반 원리 — 이 사례에서 쓰지 않음)
+```yaml
+# compose.smoke.yml
+volumes:
+  store-data:
+    name: smoke-x-store-data
+```
+```sh
+docker compose -p smoke-x -f compose.yml -f compose.smoke.yml up -d
+```
+덮어쓰기 파일을 빠뜨리고 부르면 방안 1 로 돌아간다.
+
+### 방안 4 — 시작 · 끝에 이웃 자원의 목록을 견준다 (위 변형 C 의 방식 — 탐지 층)
+```sh
+docker volume ls --format '{{.Name}}' | sort > volumes-before.txt
+run_smoke_and_cleanup
+docker volume ls --format '{{.Name}}' | sort > volumes-after.txt
+comm -23 volumes-before.txt volumes-after.txt     # 시작 때 있었는데 사라진 볼륨 — 0 이어야 한다
+```
+
+| 방안 | 전제 | 비용 | 실패 모드 | 맞는 조건 |
+|------|------|------|-----------|-----------|
+| 1. 다른 `-p` 로 up/down -v | compose 파일의 모든 자원 이름에 프로젝트가 붙는다 | 없음 | 고정 이름 볼륨을 공유하거나 차지했다가 지운다 — 경고 한 줄 말고는 알림이 없다 | 고정 이름 자원이 없는 파일 |
+| 2. 접미사 이름의 `docker run` | 스모크에 필요한 서비스가 적다 | 띄우는 명령을 따로 적는다 | compose 파일과 설정이 어긋날 수 있다(스모크가 보는 것이 실제 구성과 다름) | 서비스 한두 개의 스모크 · 공유 기계 |
+| 3. 덮어쓰기 파일로 이름 바꾸기 | 부를 때마다 덮어쓰기를 잊지 않는다 | 파일 하나 | 빠뜨리면 1 과 같다 | 전체 구성을 그대로 띄워야 하는 스모크 |
+| 4. 이웃 목록 대조 | 시작 · 끝에 목록을 뜬다 | 몇 줄 | 막지는 못한다 — 사라진 뒤에 안다 | 1~3 과 함께 두는 두 번째 층 |
+
+**결론**: 프로젝트 이름은 **이름을 compose 가 지을 때만** 경계가 된다 — 이름을 고정한 자원은 프로젝트 밖의 전역 이름이라, 다른 프로젝트 이름으로 띄워도 같은 자원을 가리킨다.\
+공유 기계의 스모크는 고정 이름 자원이 있는 파일을 그대로 올리지 않는다(방안 2, 전체 구성이 필요하면 3). 어느 쪽이든 끝에서 이웃 자원의 목록을 견주어(4) "건드리지 않았다"를 상태로 확인한다.\
+브리핑에 "무엇과 겹치지 말라"를 적을 때 컨테이너 이름만이 아니라 볼륨 · 네트워크의 **고정 이름**도 적어야 한다 — 이 사례의 빈틈은 거기였다.
+
+검증 기록(이 절): 2026-12-21 — 사건 기록(지워진 볼륨 · 다른 볼륨 0 · 추정)과 compose 파일 대조·추상화. 세 경우는 이 날 Docker 29.1.3 · Compose 2.40.3 에서 빈 볼륨으로 직접 잰 것이다(다른 판에서는 다를 수 있다). 방안 3 의 코드는 쓰지 않은 예시다.
