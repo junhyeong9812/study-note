@@ -340,3 +340,147 @@ exec 8>>"$dest" && flock -x -w 2 8 || { to_sidecar; exit 0; }
 잠금을 잡지 못한 경로는 아무것도 보호하지 못하므로, 그 경로의 정리는 잠금 안으로 옮기거나 그럴 수 없으면 **하지 않는 쪽**(8)이 낫다 — 잔해 하나는 남의 기록을 지우는 것보다 싸다.
 
 검증 기록(이 절): 2026-11-20 사건 기록·코드 대조·추상화(Claude 초안) — 세션별 잠금에서의 동시 기록 손상(실측), 목적지 fd 잠금 뒤 동시 기록 실험 3회, 잠금 실패 경로 삭제의 경합 재현과 삭제 제거를 작업 기록·코드와 대조.
+
+## 방안 비교 — 로그 보내기 같은 부수 I/O 를 로그를 남긴 스레드에서 하면, 느린 저장소가 앱의 잠금을 붙잡는다
+
+같은 원리(4번 — 락 보유 시간 = 가장 느린 I/O 시간, 5번 — 역압이 락을 타고 무관한 경로로 번진다)가 **로그 보내기**에서 나타난 사례다.\
+앱 넷이 표준 출력에 남기던 로그 줄을 원격 저장소의 스트림(Redis Stream, `XADD logs MAXLEN ~ 10000 * level <수준> line <줄>`)에도 넣게 바꿨다.\
+새 의존성을 들이지 않으려고 각 앱이 소켓을 열어 Redis 의 프로토콜(RESP)을 직접 썼다.\
+요구는 둘이었다 — "출력의 줄은 그대로" 와 "로그 보내기의 실패가 앱의 일을 멈추거나 늦추지 않는다".\
+처음 구현에서 넷의 보내는 방식이 갈렸다 — 둘은 **로그를 남긴 스레드가 그 자리에서** 보냈고(연결 · 응답 읽기 300ms 제한, 실패하면 30초 쉼, 오류는 삼킴), 둘은 대기열에 넣고 일꾼 하나가 보냈다.
+
+```text
+[처음 — 부른 스레드에서 보냄]
+
+  감시 바퀴 스레드 ─ log.warn() ─▶ appender ─ sendLock.lock() ─ connect · write · read ─▶ Redis
+  요청 스레드     ─ log.info() ─▶ appender ─ sendLock.lock() ⏳ (앞 스레드가 쥔 채 쓰기에서 멈춤)
+
+  요청 A ─ run_lock 획득 ─ 작업 실행 ─ log_run("run …") ─ XADD … 느린 답(0.25초) ─ run_lock 해제
+  요청 B ─────────────────────────────── run_lock.acquire(blocking=False) ✗ ─▶ 429 busy
+
+[고친 뒤 — 대기열 + 일꾼 하나]
+
+  어느 스레드든 ─ log.x() ─▶ 대기열에 넣기(넘치면 그 줄만 버림) ─▶ 곧 돌아옴
+                                   │
+                        일꾼 스레드 하나 ─ connect · write · read(기한) ─▶ Redis
+```
+
+### 증상
+
+명세에서 출발해 따로 쓴 테스트가 둘 모두에서 이 요구를 깼다.
+
+- **JVM 의 감시 서버** — appender 가 보내기를 잠금 하나(`sendLock`)로 줄 세웠다. 읽지 않는 상대에게 약 5MB 짜리 줄을 보내자 로그 호출이 **15초가 넘도록** 돌아오지 않았고, 그동안 다른 스레드의 로그 호출도 그 잠금에서 기다렸다(감시 바퀴 스레드가 붙잡히는 길). 재현 테스트 둘을 다시 돌린 결과는 `2 tests completed, 2 failed` 였다.
+- **Python 의 실행 서버** — 실행 자리는 하나(`run_lock`)이고, 자리를 얻지 못한 요청은 기다리지 않고 `429 busy` 를 받는다. 실행 결과 줄(`run …`)은 자리를 놓기 **전에** 남기는데, 그 줄의 보내기가 같은 스레드에서 돌았다. 시간 제한(0.3초) **안에서** 0.25초 늦게 답하는 가짜 Redis 아래, A 의 결과 줄을 보내는 동안 들어온 B 가 `429 busy` 를 받았다. 이름 풀이가 2초 걸리게 하자 로그 한 줄에 2.0초가 걸렸다.
+
+### 진단의 차례
+
+1. 네 구현의 보내는 방식이 갈린 것을 보고, "실패가 앱을 늦추지 않는다"를 구현을 보지 않고 명세의 눈으로 시험하게 했다 — 닫힌 포트 · 답하지 않음 · 읽지 않음 + 큰 줄 · 늦게 답함 · 느린 이름 풀이.
+2. 닫힌 포트 · 답하지 않음은 시간 제한 덕에 짧게 끝났다 — 처음 구현의 스모크(응답 없는 소켓에서 `/health` 6~7ms)도 이 경우만 보았다.
+3. 늦지만 **성공하는** 답(0.25초 < 0.3초)은 시간 제한에 걸리지 않는다 — 실패가 아니므로 쉬지도 않고, 줄마다 그 시간을 부른 스레드가 낸다. 부른 스레드가 잠금을 쥐고 있으면 그 시간은 잠금을 기다리는 모두의 시간이 된다.
+4. 이름 풀이(`getaddrinfo`)에는 연결 시간 제한이 걸리지 않는다 — 2초 풀이가 그대로 2초 로그 호출이 됐다.
+5. 결론: 문제는 시간 제한의 크기가 아니라 **누가 기다리나** 였다. 제한을 줄여도 "제한 안의 느린 성공"과 "제한 밖의 단계(이름 풀이)"는 부른 스레드에 남는다.
+
+### 방안 1 — 로그를 남긴 스레드가 그 자리에서 보낸다 (처음 형태)
+```kotlin
+class StreamAppender : UnsynchronizedAppenderBase<LogEvent>() {
+    private val sendLock = ReentrantLock()
+    override fun append(event: LogEvent) {
+        if (now() < pausedUntil) return
+        sendLock.lock()                                   // 한 번에 한 줄 — 앞 줄이 멈추면 모두 기다린다
+        try {
+            if (!send(host, event.level, line(event))) pausedUntil = now() + PAUSE
+        } catch (error: Exception) {
+            pausedUntil = now() + PAUSE
+        } finally {
+            sendLock.unlock()
+        }
+    }
+}
+```
+```python
+def handle_run(self, request):
+    if not self.server.run_lock.acquire(blocking=False):
+        raise Rejection(429, "busy")                      # 기다리지 않는다
+    try:
+        result = run_job(request)
+        log_line(request.id, f"run {result.summary}")     # 자리를 쥔 채 — 안에서 원격 저장소로 보낸다
+        return result
+    finally:
+        self.server.run_lock.release()
+
+def log_line(request_id, message):
+    print(f"{request_id}:{SERVICE}:{message}", flush=True)
+    log_stream.send(message)                              # 연결 · 쓰기 · 응답 — 느리면 부른 스레드가 그만큼 기다린다
+```
+
+### 방안 2 — 대기열에 넣고 일꾼 하나가 보낸다, 넘치면 그 줄만 버린다 (이 사례에서 적용)
+```kotlin
+class StreamAppender : AsyncAppender() {                  // 로깅 라이브러리의 비동기 appender — 대기열 + 일꾼 스레드
+    init {
+        queueSize = 1024
+        isNeverBlock = true                               // 대기열이 차도 부른 스레드는 기다리지 않는다(그 줄은 버림)
+    }                                                     // 80% 가 차면 info 이하부터 버린다(라이브러리의 기본)
+    override fun append(event: LogEvent) {
+        if (host == null || sending.get()) return         // 일꾼이 보내는 동안 일꾼에서 생긴 로그는 넣지 않는다(되먹임)
+        super.append(event)                               // 대기열에 넣기만
+    }
+    private inner class Sender : UnsynchronizedAppenderBase<LogEvent>() {   // 일꾼 스레드에서만 돈다
+        override fun append(event: LogEvent) {
+            if (now() < pausedUntil) return               // 쉼은 일꾼만 본다 — 잠금이 없다
+            if (!send(host, event.level, line(event))) pausedUntil = now() + PAUSE
+        }
+    }
+}
+```
+```python
+class LogStream:
+    def __init__(self, address):
+        self.pending = collections.deque()
+        self.condition = threading.Condition()
+        threading.Thread(target=self.send_pending, daemon=True).start()
+        atexit.register(self.flush, 1.0)                  # 끝날 때 길어야 1초 비운다 — 시작 실패의 줄도 닿게
+
+    def enqueue(self, level, line):                       # 부른 스레드는 여기까지만
+        with self.condition:
+            if len(self.pending) >= 1000:
+                return                                    # 넘치면 그 줄은 스트림에 가지 않는다(출력에는 남았다)
+            self.pending.append((level, line))
+            self.condition.notify_all()
+
+    def send_pending(self):                               # 일꾼 하나
+        while True:
+            with self.condition:
+                self.condition.wait_for(lambda: self.pending)
+                level, line = self.pending.popleft()
+            try:
+                self.send(level, line)                    # 느린 답 · 이름 풀이는 일꾼만 기다린다
+            except Exception:
+                pass                                      # 일꾼이 죽어 뒤의 줄이 조용히 멈추지 않게
+```
+나머지 둘도 같은 꼴이다 — 버퍼 1024칸의 채널 뒤 고루틴 하나(Go), 같은 비동기 appender(다른 JVM 앱).
+
+### 방안 3 — 유계 큐 + 대기 상한, 넘으면 에러로 알린다 (위 변형 C)
+```rust
+fn input(&self, bytes: Vec<u8>) -> Result<(), SendError> {
+    self.input.send_timeout(bytes, INPUT_WAIT).map_err(|_| SendError::Stalled)   // 버리지 않고 실패를 돌려준다
+}
+```
+일꾼에게 넘기는 것은 같고, 넘칠 때 **버리지 않고** 부른 쪽에 실패를 알린다.
+
+### 확인
+
+- 고장 내기 — Python 쪽은 대기열에 넣는 줄(`enqueue`)을 곧바로 보내는 줄(`send`)로 되돌리자 22개 가운데 FAIL 3 · ERROR 1(busy · 이름 풀이 · 대기열 · 일꾼 예외)이었다.
+- JVM 쪽은 처음 테스트가 `neverBlock` 을 지워도 모두 통과했다 — 대기열을 채울 만큼 느린 상대가 없었다. 답을 250ms 늦추는 가짜 Redis 에 1100줄을 남기는 테스트를 더해 "대기열이 차도 로그 호출이 막히지 않고, 대기열 크기 안의 줄은 버리지 않는다"를 보게 했다.
+- 실행 서버의 자리 테스트 — A 의 결과 줄이 느린 가짜 Redis 에 붙잡혀 있는 동안 `run_lock.locked()` 가 거짓이고, 곧바로 온 B 가 `200` 을 받는다.
+
+| 방안 | 전제 | 비용 | 실패 모드 | 맞는 조건 |
+|------|------|------|-----------|-----------|
+| 1. 부른 스레드에서 보냄 | 상대가 늘 빠르다 | 없음(코드가 가장 짧다) | 느린 성공 · 이름 풀이 · 막힌 쓰기가 부른 스레드와 그 스레드가 쥔 잠금 전부를 붙잡는다 | 부르는 쪽이 잠금을 쥐지 않고, 늦어져도 되는 일괄 작업 |
+| 2. 대기열 + 일꾼 하나, 넘치면 버림 | 그 일은 잃어도 되는 부수 작업이다 | 스레드 하나 · 대기열 · 끝날 때 비우기 | 넘쳐 버린 줄은 흔적이 없다 · 쉬는 30초 동안의 줄도 가지 않는다 · 일꾼이 멈추면 뒤의 줄 전부가 멈춘다(그래서 일꾼의 I/O 에도 기한이 필요하다) | 로그 · 지표처럼 앱의 일보다 덜 중요한 내보내기 |
+| 3. 유계 큐 + 대기 상한, 넘으면 에러 | 잃으면 안 되는 데이터다 | 3 과 같음 + 부른 쪽의 에러 처리 | 상한 동안은 부른 쪽이 기다린다 | 터미널 입력처럼 한 바이트도 버리면 안 되는 흐름 |
+
+**결론**: 부수 I/O 의 실패 정책("삼키고 쉰다")만으로는 "앱을 늦추지 않는다"가 지켜지지 않는다 — 느리지만 성공하는 경우와 시간 제한 밖의 단계는 실패가 아니므로 정책이 손대지 않는다.\
+그 I/O 를 **누가 기다리나**를 정해야 하고, 잠금을 쥔 스레드는 기다리는 쪽이 되면 안 된다. 잃어도 되는 내보내기는 방안 2, 잃으면 안 되는 흐름은 방안 3 이 맞다.\
+일꾼으로 옮겨도 일꾼 자신의 I/O 에 기한이 없으면 일꾼이 멈추고 그 뒤의 줄이 조용히 사라진다 — 이 사례에서 그 기한이 쓰기에 걸리지 않았던 일은 [http-request-timeout-scope](../../../java/http-request-timeout-scope/) 의 「방안 비교」에 있다.
+
+검증 기록(이 절): 2026-12-21 — 사건 기록(재현 수 · 고장 내기 결과)과 네 구현의 고치기 전후 코드 대조·추상화. 15초 · 0.25초 · 2.0초 · 22개 가운데 FAIL 3 · ERROR 1 은 사건 기록의 값이다. 넘쳐 버린 줄의 수를 남기는 일은 하지 않았다.
