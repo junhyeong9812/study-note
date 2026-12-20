@@ -231,3 +231,76 @@ function onKeyDown(e) {                 // document 캡처 리스너 하나
 }
 ```
 
+
+## 방안 비교 — 프로바이더가 없는 다른 창: 배선할까, 없음을 받아들일까
+
+변형 B 의 고친 코드는 "프로바이더 밖 호출은 throw 로 드러내고, 빠진 가지에 프로바이더를 배선한다"였다.\
+같은 원리(**Context 는 트리상 조상 프로바이더에서만 온다**)에서, throw 가 결함을 드러내는 대신 **창 하나를 통째로 내린** 사례.\
+앱에는 주 창과, 탭을 끌어내 만든 분리 창이 있다. 분리 창은 자기 React 루트를 따로 그리고, 그 루트에는 "작업 영역" 프로바이더가 없다 — 분리 창에는 작업 영역이 없기 때문이다.\
+한 패널(세션 탭)에 새 기능을 붙이며 그 패널이 부르는 훅이 `useWorkspaceId()` 를 무조건 부르게 됐다. 이 훅은 프로바이더 밖이면 throw 한다.\
+세션 탭은 분리 창으로 옮겨 갈 수 있는 패널이다. 옮기면 렌더마다 throw → 그 창에는 에러 경계가 없어 **창의 렌더 트리 전체가 언마운트**됐다(빈 창). 되던 분리 창이 죽는 회귀였다.\
+각 기능 단위의 리뷰를 모두 통과한 뒤, 전체 변경을 한 번에 읽는 마지막 확인에서 발견했다 — 훅을 붙인 기능과 패널을 다른 창으로 옮기는 기능이 서로 다른 작업이었다.
+
+```text
+주 창 루트                                   분리 창 루트
+└ WorkspaceProvider(id)                      └ DockLayout            ← 프로바이더 없음 (작업 영역이 없다)
+   └ DockLayout                                 └ SessionPanel  ──드래그로 옮겨 옴──
+      └ SessionPanel                               └ useReviewAction()
+         └ useReviewAction()                          └ useWorkspaceId()  → throw
+            └ useWorkspaceId() ✓                         → 에러 경계 없음 → 창 전체 언마운트
+```
+
+### 방안 1 — 빠진 가지에 프로바이더를 배선한다 (변형 B)
+```tsx
+<Panel id="sidebar"><ScopeProvider id="primary">{sidebar}</ScopeProvider></Panel>
+```
+"논리적으로 같은 영역"인데 배선만 빠졌을 때 맞다. 분리 창에는 공급할 작업 영역 자체가 없으므로 이 방안은 거짓 값을 지어내게 된다.
+
+### 방안 2 — "밖일 수 있는" 호출처에는 null 을 돌려주는 변형 훅, 없으면 그 기능의 진입점을 내지 않는다 (이 사례에서 적용)
+① 문제 코드
+```ts
+function useReviewAction(project: string | null) {
+  const workspaceId = useWorkspaceId();                 // 프로바이더 밖이면 throw
+  const request = useStore((s) => s.requestReview);
+  return useMemo(
+    () => (project ? (t: Target) => request(review(project, t), workspaceId) : undefined),
+    [project, workspaceId, request],
+  );
+}
+```
+② 고친 코드
+```ts
+/** 이 작업 영역의 id, 작업 영역 밖(분리 창)이면 null — 창 사이를 오가는 패널이 쓴다. */
+export function useWorkspaceIdOrNull(): WorkspaceId | null {
+  return useContext(WorkspaceContext)?.workspaceId ?? null;
+}
+
+function useReviewAction(project: string | null) {
+  const workspaceId = useWorkspaceIdOrNull();
+  const request = useStore((s) => s.requestReview);
+  return useMemo(
+    () => (project && workspaceId ? (t: Target) => request(review(project, t), workspaceId) : undefined),
+    [project, workspaceId, request],                    // undefined → 패널이 그 버튼을 그리지 않는다
+  );
+}
+```
+throw 하는 원래 훅은 그대로 둔다 — 작업 영역 안에서만 그려지는 컴포넌트에게는 여전히 "밖에서 불렀다"는 결함을 시끄럽게 알려 준다.\
+테스트: 이 경로를 지키는 테스트를 두고, 훅을 throw 하는 원래 훅으로 되돌리면 그 테스트가 실패함을 확인했다.\
+범위 확인: 분리 창에서 그려질 수 있는 패널들의 import 를 재귀로 따라가, 작업 영역 훅을 부르는 곳이 이 한 곳뿐임을 셌다.
+
+### 방안 3 — 창 루트마다 에러 경계를 둔다 (일반 원리 — 이 사례에서 적용하지 않음)
+```tsx
+root.render(<ErrorBoundary fallback={<WindowCrashed />}><DockLayout /></ErrorBoundary>);
+```
+한 패널의 렌더 예외가 창 전체를 내리는 것을 막는다. 다만 예외의 원인(밖에서 부른 훅)은 그대로이므로 방안 1·2 를 대신하지 않고, 그 위의 백스톱이다.
+
+| 방안 | 전제 | 비용 | 실패 모드 | 맞는 조건 |
+|------|------|------|-----------|-----------|
+| 1. 프로바이더 배선 | 그 가지에도 공급할 진짜 값이 있다 | 배선 한 곳 | 값이 없는 곳에 배선하면 거짓 값(기본 id)으로 조용히 오동작 | 같은 영역인데 배선만 빠진 가지 |
+| 2. null 변형 훅 + 진입점 숨김 | "없음"일 때 할 일이 정해져 있다(기능을 내지 않는다) | 호출처마다 null 처리 | 안에 있어야 할 컴포넌트가 변형 훅을 쓰면 배선 누락이 조용해진다 | 창·루트 사이를 오가는 패널 |
+| 3. 창 루트 에러 경계 | 패널 단위로 실패를 보여 줄 화면이 있다 | 경계 컴포넌트 · 복구 UI | 원인이 남아 같은 패널이 계속 실패 | 모든 창의 최후 방어선 |
+
+**결론**: throw 하는 훅은 "반드시 안에 있다"는 컴포넌트에게 맞고, 컴포넌트가 **밖에도 있을 수 있게 된 순간**(다른 창·다른 루트로 옮겨 갈 수 있게 된 순간) 그 호출처는 없음을 정상 상태로 받아야 한다.\
+그때 거짓 값을 지어내 배선하지 말고(1의 실패 모드), null 을 받아 그 기능의 진입점을 내지 않는다 — 죽는 것보다, 할 수 없는 기능을 보이지 않는 쪽이 정직하다.\
+훅을 둘로 두면 "어느 컴포넌트가 밖에 있을 수 있나"가 호출처에 드러난다. 창 루트의 에러 경계(3)는 그 판단을 놓친 다음 결함을 창 하나가 아니라 패널 하나로 줄이는 백스톱이다.\
+검증 기록: 2026-12-19 사건 기록·수정 전후 코드 대조·추상화(Claude 초안) — 에러 경계가 없었다는 것은 기록의 확인이고, 방안 3 은 일반 원리다.
