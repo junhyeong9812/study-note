@@ -319,3 +319,96 @@ Go 에서는 `WaitDelay` 가 그 상한이지만 `Wait` 가 관리하는 파이�
 손자 자체를 끝내는 것은 여전히 프로세스 그룹 종료의 몫이다([process-group-and-tree-termination](../process-group-and-tree-termination/)) — 방안 3 은 응답이 늦지 않게 할 뿐이다.
 
 검증 기록: 2026-11-23 — 사건 기록·리뷰 기록·수정 전후 코드 대조·추상화. 8.0초는 리뷰 전 코드에서 테스트가 잰 값이다. 세 흐름의 시간 비교는 Go 1.27.1 에서 직접 확인했다.
+
+## 방안 비교 — 표준 입력으로 보낸 스크립트를 스크립트 안의 `docker exec -i` 가 먹는다
+
+같은 원리(변형 D — 열린 stdin, 위 「루프의 입력을 루프 안 자식이 먹는다」)인데, 이번에 먹힌 입력은 루프의 데이터가 아니라 **스크립트 자신**이다.\
+원격 서버에서 컨테이너 안의 설정 API 를 불러 설정 판을 하나 더하는 스크립트를, 로컬 파일 그대로 `ssh` 의 표준 입력으로 보내 실행했다.
+
+```sh
+ssh server 'bash -s' < add-revision.sh
+```
+
+### 증상
+
+스크립트가 오류 없이 끝났다. 그런데 바로 다음 실행이 판 번호를 읽어 보니 **앞 판 그대로**였다 — 아무 요청도 가지 않았다.\
+스크립트를 서버에 파일로 올려 실행하자 판이 하나 늘었다(`201` · 새 판 번호).
+
+### 원인
+
+`bash -s` 는 실행할 명령을 표준 입력에서 한 줄씩 읽는다 — 스크립트의 **나머지는 아직 표준 입력에 남아 있다**.\
+스크립트 안에서 부른 `docker exec -i` 는 그 표준 입력을 물려받고, `-i` 이므로 거기서 읽은 것을 컨테이너 안의 명령으로 넘긴다 — 컨테이너 안의 명령이 입력을 읽든 말든 상관없이.\
+`docker exec` 가 돌아온 뒤 `bash` 가 다음 줄을 읽으려 하면 이미 입력의 끝이다. `bash` 는 마지막으로 돈 명령의 종료 코드(0)로 끝난다.
+
+```text
+ssh 의 표준 입력 = [줄1][줄2: docker exec -i …][줄3][줄4: 요청 보내기]…
+bash -s  ── 줄1 읽고 실행 ── 줄2 읽고 실행 ─┐
+                                          └─ docker exec -i 가 [줄3][줄4]… 를 읽어 컨테이너로 넘김
+bash -s  ── 다음 줄 읽기 → 입력 끝 → 종료 코드 0
+```
+
+### 재현 — 로컬에서 같은 꼴 (2026-12-21)
+
+컨테이너 안의 명령을 입력을 **읽지 않는** `true` 로 두어도 같다.
+
+```text
+=== docker exec -i via bash -s < script
+step 1 — before exec
+exit=0                                   ← step 2 · step 3 이 사라졌다
+=== docker exec (no -i) via bash -s < script
+step 1 — before exec
+step 2 — after exec
+step 3 — the request we meant to send
+exit=0
+=== docker exec -i < /dev/null
+step 1 — before exec
+step 2 — after exec
+exit=0
+=== file run: bash script.sh
+step 1 — before exec
+step 2 — after exec
+exit=0
+```
+
+### 방안 1 — 스크립트를 표준 입력으로 보낸다 (문제 코드)
+```sh
+# add-revision.sh
+latest=$(docker exec -i app sh -c 'curl -s http://local/settings' | read_latest)   # 남은 스크립트를 먹는다
+body=$(build_body "$latest")
+printf '%s' "$body" | docker exec -i app sh -c 'curl -s -X POST --data-binary @- http://local/settings/revisions'
+```
+```sh
+ssh server 'bash -s' < add-revision.sh    # 첫 docker exec -i 뒤의 줄은 실행되지 않는다 — 종료 코드 0
+```
+
+### 방안 2 — 스크립트를 파일로 올려 실행한다 (이 사례에서 적용)
+```sh
+scp add-revision.sh server:/tmp/add-revision.sh
+ssh server 'bash /tmp/add-revision.sh' < /dev/null    # bash 는 파일에서 읽는다 — 표준 입력은 스크립트가 아니다
+```
+
+### 방안 3 — 입력이 필요 없는 자식의 입력을 끊는다 (고친 스크립트에도 함께 적용)
+```sh
+get() { docker exec app sh -c "curl -s http://local$1" < /dev/null; }      # -i 를 빼고, 입력도 끊는다
+printf '%s' "$body" | docker exec -i app sh -c 'curl … --data-binary @-'   # -i 가 필요한 곳은 자기 파이프를 준다
+```
+
+### 방안 4 — 결과를 상태로 확인한다 (탐지 층 — 이 사례에서 알아챈 길)
+```sh
+before=$(read_latest_revision)
+run_change
+after=$(read_latest_revision)
+[ "$after" -eq $((before + 1)) ] || fail "판이 늘지 않았다($before → $after)"
+```
+
+| 방안 | 전제 | 비용 | 실패 모드 | 맞는 조건 |
+|------|------|------|-----------|-----------|
+| 1. 스크립트를 표준 입력으로 | 스크립트 안의 어떤 자식도 표준 입력을 읽지 않는다 | 없음(파일을 올리지 않는다) | `docker exec -i` · `ssh` · `read` 를 쓰는 자식 하나가 나머지를 먹고, 종료 코드 0 으로 조용히 끝난다 | 자식이 없는 짧은 스크립트 |
+| 2. 파일로 올려 실행 | 원격에 쓸 자리가 있다 | 올리기 · 지우기 | 파일을 남기면 비밀 · 낡은 판이 남는다 | 자식을 부르는 스크립트 전부 |
+| 3. 자식의 입력 끊기 | 어느 자식이 입력을 쓰는지 안다 | 호출마다 한 토막 | 새 호출에 빠뜨리면 재발 | 1 · 2 와 함께 — 자식이 표준 입력을 물려받지 않게 |
+| 4. 상태로 확인 | 바꾼 것을 다시 읽을 수 있다 | 앞뒤 읽기 | 막지는 못한다 | 모든 원격 변경 — 종료 코드 0 은 "다 돌았다"가 아니다 |
+
+**결론**: 스크립트를 표준 입력으로 보내면 스크립트와 자식이 **같은 입력**을 나눠 쓴다 — 자식 하나가 읽으면 스크립트의 나머지가 사라지고, 셸은 그것을 오류로 보지 않는다.\
+자식을 부르는 스크립트는 파일로 실행하고(2), 입력이 필요 없는 자식에는 입력을 주지 않는다(3). 원격 변경은 늘 앞뒤 상태로 확인한다(4) — 이 사례에서도 알아챈 것은 종료 코드가 아니라 그대로인 판 번호였다.
+
+검증 기록(이 절): 2026-12-21 — 사건 기록(첫 시도가 아무것도 보내지 않고 끝남 · 판 그대로 · 파일로 올려 `201`)과 고친 스크립트 대조·추상화. 첫 시도의 스크립트 원문은 남아 있지 않아 방안 1 의 코드는 고친 스크립트에서 입력 처리만 되돌린 꼴이다. 재현은 이 날 로컬에서 `bash -s` 와 작은 컨테이너로 직접 돌린 출력이다.

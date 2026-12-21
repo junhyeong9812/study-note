@@ -148,3 +148,101 @@ fun stalledBodyIsDownWithinLimit() {
 - 2026-12-17: 사건 기록 대조·추상화. 재현 값(8초 뒤에도 끝나지 않음 · 완료된 확인 0 · 상태 꺼짐)과 고장 내기 결과(9개 가운데 2개 실패)는 사건 기록의 값이다.\
   원리는 JDK 21 `HttpRequest.Builder.timeout` 설명서(https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html)와 OpenJDK 변경 제안(https://github.com/openjdk/jdk/pull/27469 — JDK-8208693)의 문장으로 확인했다.\
   확인하지 못한 것: 본문까지 넓힌 변경이 들어간 JDK 판 · 취소를 오래 반복했을 때의 스레드 수.
+
+## 방안 비교 — `Socket` 의 연결 · 읽기 시간 제한은 쓰기를 재지 않는다
+
+같은 원리(6번 — 시간 제한의 이름이 아니라 **재는 구간**을 확인한다)가 HTTP 클라이언트가 아니라 **맨 소켓**(`java.net.Socket`)에서 나타난 사례다.\
+JVM 앱 둘이 로그 줄을 원격 Redis 에 넣으려고 소켓을 열어 프로토콜(RESP)을 직접 썼다. 시간 제한은 두 군데 걸었다 — `connect(address, 300ms)` 와 `soTimeout = 300ms`.\
+"연결 · 응답 읽기에 300ms 씩 걸었으니 보내기는 길어야 약 600ms 안에 끝난다"가 가정이었다.
+
+```text
+[보내기 한 번이 겪는 일 — java.net.Socket]
+
+  connect ──▶ write(명령 바이트) ──▶ flush ──▶ read(응답 첫 바이트)
+  |<- 300ms ->|                               |<- soTimeout 300ms ->|
+              |<--- 여기는 재지 않는다 --->|
+                     ▲
+     상대가 읽지 않음 + 줄이 송신 · 수신 버퍼보다 큼 → write 가 돌아오지 않는다
+```
+
+### 증상
+
+- 첫 앱(로그를 남긴 스레드에서 보냄) — 읽지 않는 상대에게 약 5MB 짜리 줄을 보내자 로그 호출이 **15초가 넘도록** 돌아오지 않았다. 연결도 읽기도 제한이 걸려 있었는데 둘 다 동작하지 않았다 — 멈춘 곳은 그 사이의 `write` 였다.
+- 둘째 앱(이미 대기열 뒤 일꾼 하나가 보냄) — 같은 조건에서 **일꾼 스레드가 멈추고, 그 뒤로 경고 줄이 하나도 가지 않았다.** 앱 스레드는 붙잡히지 않았지만 보내기 전체가 조용히 멈췄다.
+- 처음 구현의 스모크는 이것을 보지 못했다 — 응답 없는 소켓에서 헬스 응답 6~7ms. 작은 줄은 버퍼에 다 들어가 `write` 가 곧 돌아오고, 그 뒤의 `read` 는 `soTimeout` 이 끊는다.
+
+### 진단의 차례
+
+1. 막힌 곳이 연결 · 쓰기 · 읽기 가운데 어디인지 가렸다 — 닫힌 포트(연결 거절)와 답하지 않는 상대(읽기)는 제한 안에 끝났고, **읽지 않는 상대 + 큰 줄**에서만 멈췄다.
+2. 큰 줄이어야 하는 까닭 — 보내는 쪽 커널의 송신 버퍼와 받는 쪽의 수신 버퍼가 받아 주는 만큼은 `write` 가 곧 돌아온다. 그보다 크면 상대가 읽어서 버퍼를 비워야 하는데, 읽지 않는 상대는 영영 비우지 않는다(버퍼의 크기는 운영체제 설정에 따른다 — 일반 지식).
+3. `soTimeout` 의 범위 — JDK 설명서는 그것을 "이 소켓의 `InputStream` 에서의 `read()` 가 막히는 시간"으로 적는다. 쓰기는 들어가지 않는다(블로킹 `Socket` 의 출력 스트림에는 시간 제한을 걸 자리가 없다 — 일반 지식).
+4. 같은 작업의 Python · Go 구현은 같은 꼴의 시험(읽지 않는 상대 + 버퍼보다 큰 줄 — Go 는 5MB, Python 은 약 9MB)을 따로 장치 없이 통과했다 — 둘의 시간 제한은 쓰기도 덮는다.
+
+### 방안 1 — 연결 · 읽기 시간 제한만 건다 (처음 형태)
+```kotlin
+private fun send(host: String, line: String): Boolean {
+    Socket().use { socket ->
+        socket.connect(InetSocketAddress(host, port), TIMEOUT_MILLIS)   // 연결
+        socket.soTimeout = TIMEOUT_MILLIS                                // read 만
+        val output = socket.getOutputStream()
+        output.write(command(line))                                      // 상대가 읽지 않으면 여기서 끝나지 않는다
+        output.flush()
+        return socket.getInputStream().read() == '$'.code
+    }
+}
+```
+
+### 방안 2 — 기한이 되면 다른 스레드가 소켓을 닫는다 (이 사례에서 적용)
+```kotlin
+private val deadlines = ScheduledThreadPoolExecutor(1) { task -> Thread(task, "send-deadline").apply { isDaemon = true } }
+    .apply { removeOnCancelPolicy = true }                               // 제때 끝나 취소한 예약이 쌓이지 않게
+
+private fun send(host: String, line: String): Boolean {
+    val bytes = command(line)
+    Socket().use { socket ->
+        socket.connect(InetSocketAddress(host, port), TIMEOUT_MILLIS)
+        socket.soTimeout = TIMEOUT_MILLIS
+        val closer = deadlines.schedule({ runCatching { socket.close() } }, TIMEOUT_MILLIS.toLong(), TimeUnit.MILLISECONDS)
+        try {
+            val output = socket.getOutputStream()
+            output.write(bytes)                                          // 막혀 있으면 close 가 예외로 깨운다
+            output.flush()
+            return socket.getInputStream().read() == '$'.code            // 쓰기 + 읽기 전체가 기한 하나 안
+        } finally {
+            closer.cancel(false)
+        }
+    }
+}
+// 앱이 내려갈 때 deadlines.shutdownNow()
+```
+다른 스레드에서 `close()` 하면 그 소켓에서 막힌 `write` · `read` 가 `SocketException` 으로 깨어난다 — 그 예외는 보내기의 실패로 세어 쉼에 들어간다.
+
+### 방안 3 — 쓰기까지 덮는 시간 제한을 주는 런타임에 맡긴다 (같은 작업의 다른 두 구현)
+```python
+with socket.create_connection(address, timeout=0.3) as connection:   # 이 timeout 은 연결 · 쓰기 · 읽기 모두에 걸린다
+    connection.sendall(command)                                      # 3.5 부터 sendall 전체가 하나의 기한
+    reply = connection.recv(128)
+```
+```go
+connection, err := net.DialTimeout("tcp", address, sendTimeout)
+// ...
+connection.SetDeadline(time.Now().Add(sendTimeout))                  // 읽기와 쓰기 둘 다의 절대 기한
+```
+Python 의 소켓 시간 제한과 Go 의 `SetDeadline` 이 쓰기를 덮는다는 것은 두 언어의 설명서 내용이다(일반 지식). 이 사례에서 확인한 것은 두 구현이 "읽지 않는 상대 + 큰 줄" 시험을 기한 안에 통과했다는 것까지다.
+
+### 확인
+
+- 고장 내기 — 기한 뒤 닫는 줄(`socket.close()`)을 빈 것으로 바꾸자 첫 앱은 막힘 테스트 넷 가운데 하나(`큰 줄의 쓰기가 막혀도 일꾼이 기한 뒤 풀려 쉼이 끝나면 다음 줄을 보낸다() FAILED`), 둘째 앱은 둘 가운데 둘이 떨어졌다 → 되돌린 뒤 전체 통과.
+- 시험 서버는 "연결은 받되 읽지 않는다" 와 "줄이 버퍼보다 크다" 를 **함께** 만들어야 한다 — 하나만 있으면 `write` 가 곧 돌아와 결함이 숨는다.
+
+| 방안 | 전제 | 비용 | 실패 모드 | 맞는 조건 |
+|------|------|------|-----------|-----------|
+| 1. 연결 + `soTimeout` 만 | 보내는 바이트가 늘 버퍼보다 작다 · 상대가 늘 읽는다 | 없음 | 큰 줄 + 읽지 않는 상대에서 `write` 가 끝나지 않는다 — 스모크의 작은 줄로는 드러나지 않는다 | 바이트 수에 상한이 있고 작을 때뿐 |
+| 2. 기한 뒤 다른 스레드가 `close()` | 닫으면 막힌 호출이 깨어난다 | 예약 스레드 하나 · 예약 · 취소 · 종료 처리 | 기한이 연결 뒤부터라 이름 풀이 · 연결은 따로 잰다(이름 풀이에는 여전히 제한이 없다) · 기한 안에 못 보내는 큰 줄은 늘 실패 | 블로킹 `Socket` 을 그대로 쓰는 JVM 코드 |
+| 3. 쓰기도 덮는 런타임 기한 | 런타임이 쓰기 기한을 준다 | 한두 줄 | 언어마다 "연산마다"와 "전체"가 다르다 — 설명서로 확인해야 한다 | Python · Go 처럼 그 기능이 있을 때 |
+
+**결론**: "연결 시간 제한 + 읽기 시간 제한" 은 교환 전체의 기한이 아니다 — 블로킹 `Socket` 에서는 그 사이의 쓰기가 비어 있다.\
+JVM 에서 교환 전체에 기한을 두려면 시작 시각 하나를 기준으로 다른 스레드가 닫게 하고(방안 2), 시간 제한이 쓰기를 덮는 런타임이면 그것으로 충분하다(방안 3).\
+어느 쪽이든 시험은 구간마다 멈추는 상대로 한다 — 연결을 받지 않음 · 읽지 않음(+ 큰 줄) · 답하지 않음 · 늦게 답함.
+
+검증 기록(이 절): 2026-12-21 — 사건 기록(15초 · 일꾼 멈춤 · 고장 내기 결과)과 두 JVM 구현의 고치기 전후 코드, Python · Go 구현의 보내기 코드 대조·추상화. 버퍼 크기 · `soTimeout` 의 범위 · Python 과 Go 의 기한 범위는 일반 지식으로 적었고 이 사례에서 따로 재지 않았다.
