@@ -67,7 +67,7 @@ TypeScript 가 하는 일 (명세 1장의 예 [9])
 그 팀들은 C++ · C# 의 타입 시스템과 Visual Studio 가 주던 생산성 도구와 확신을 그리워했다 [3].
 
 표준 쪽의 큰 시도는 그 전에 멈췄다 — [js 01 편의 「2000s 중반 — ES4의 좌초」](../js/01-탄생-ES5.md)는 선택적 정적 타입까지 넣으려던 ES4 를 2008년에 두 진영이 버리기로 타협했다고 적는다.\
-TypeScript 를 시작할 때도 ES6 가 ES4 보다 나을지는 미리 알 수 없었다고 Hoban 은 적는다 [3].
+TypeScript 팀이 클래스를 표준에 맞추기로 했을 때도 ES6 가 ES4 보다 나을지는 미리 알 수 없었다고 Hoban 은 적는다 [3].
 
 ## 주요 변화 (언제·왜)
 
@@ -115,7 +115,8 @@ Hoban 은 2010 가을에 Steve Lucco 와 함께 이 일을 시작했고, 2010 �
 
 타입을 이름 뒤에 쓰게 바꾼 까닭을 Hoban 은 둘로 든다.\
 타입을 앞에 두면 문법을 해석할 때 문제가 여럿 생겼고, ActionScript 와 폐기된 ECMAScript 4 처럼 `name: string` 꼴을 쓴 JavaScript 비슷한 언어의 선례가 있었다 [3].\
-`double` 을 버린 까닭도 같은 방향이다 — `int` 도 더할까 생각했지만 그것은 JavaScript 의 의미에서 멀어지는 일이었다고 적는다 [3].
+숫자 타입은 시연 때 `double` 이었고, `int` 도 더할까 생각했지만 그것은 JavaScript 의 의미에서 멀어지는 일이었다고 적는다 [3].\
+(`double` 이 `number` 로 바뀐 것을 같은 방향 — JavaScript 의 의미에 가깝게 — 으로 읽는 것은 이 편의 설명이다. 출처는 `double` 을 버린 까닭을 따로 적지 않는다.)
 
 페이지에서 바로 컴파일하는 꼴은 작은 CoffeeScript 프로젝트에서 흔했지만, 큰 개발 팀과 이야기해 보니 실제 운영 흐름에는 맞지 않았다 [3].\
 시연 뒤 Lucco 가 첫 진짜 TypeScript 컴파일러를 만들었고, 그것으로 첫 사내 고객 — 뒤에 VS Code 가 될 것을 만들던 팀 — 이 TypeScript 를 실제로 쓰기 시작했다 [3].
@@ -142,7 +143,7 @@ TypeScript 의 클래스 선언 문법은 "emerging ECMAScript 6 standard" 의 �
 Microsoft 개발자 사업부의 부사장 S. Somasegar [2] 는 2012-10-01 의 글에서 TypeScript 를 "a new programming language that solves a very specific problem – getting JavaScript development to scale" 라고 소개했다 [1].\
 같은 날 npm 에 `typescript` 0.8.0 이 올라갔다 [4].\
 TypeScript 팀은 1.0 공지에서 첫 판을 "TypeScript 0.8 in October 2012" 라고 적고 [7], 10주년 글에서 공개일을 "October 1st, 2012" 로 적는다 [11].\
-Anders Hejlsberg 는 공개 때 Channel 9 의 「Introducing TypeScript」 영상으로 언어를 소개했다 [2].
+Anders Hejlsberg 는 공개 때 Channel 9 의 「Introducing TypeScript」 영상으로 언어를 소개했다 [1] [2].
 
 공개 글이 내건 약속은 넷이다 [1].
 
@@ -335,7 +336,7 @@ TypeScript 는 JavaScript 를 대신하는 언어가 되려 하지 않았다.\
 - [3] 은 Microsoft 의 공식 글이 아니라 초기 작업을 맡았던 당사자의 회고다. 2010 ~ 2011 의 사내 일은 이 글 하나에만 기대므로, 「연표 정보」의 2010 · 2011 두 줄과 1) · 2) · 3)절의 Strada 이야기는 그 글의 주장으로 읽는다.
 - [3] 의 원래 자리(Medium)는 열람이 막혀(403) 같은 저자의 HackerNoon 게재본을 열었다.
 - [10] 의 편집 기록은 위키 저장소(`TypeScript.wiki.git`)를 받아 `git log` 로 읽었다 — 첫 판 `53ffa9b`(2014-07-28) · 1.0 호환 목표를 더한 `18b9d50`(2014-09-16).
-- [9] 는 1.0 뒤의 첫 명세다. 1.0 판 명세는 GitHub 저장소에서 찾지 못해(저장소는 2014-06-17 에 만들어졌다 — GitHub API 의 `created_at`) 1.1 판을 썼다.
+- [9] 는 1.0 뒤의 첫 명세다(저장소의 커밋 `542f3601` 「Language Specification updated to version 1.1」, 2014-09-03). 1.0 판 명세(Version 1.0, April 2014)도 저장소의 첫 커밋 `214df64e`(2014-07-12)의 `doc/` 에 있고, 이 편이 인용한 1장의 문장과 예는 두 판이 글자까지 같다.
 
 ### 확인하지 못해 뺀 것
 
@@ -345,6 +346,5 @@ TypeScript 는 JavaScript 를 대신하는 언어가 되려 하지 않았다.\
 |------------------|--------------|------------------|
 | Anders Hejlsberg 가 언어의 설계를 이끌었다 | [1] · [2] · [3] | [2] 는 그가 소개 영상에 나왔다고만, [3] 은 "Anders and the team" 이라고만 적는다. 설계를 이끌었다는 문장은 없다 |
 | 1.0 을 어느 행사에서 발표했나 | [7] | 행사 이름 |
-| 1.0 판 언어 명세의 본문 | microsoft/TypeScript 저장소의 `v1.1` 태그 `doc/` | 1.0 판 파일(1.1 판만 있다) |
 | Channel 9 「Introducing TypeScript」 영상의 내용 | 열지 않았다 | 영상의 말 — 그래서 영상의 내용은 적지 않았다 |
 | DefinitelyTyped 를 누가 만들었나 | [5] | 만든 사람(저장소 기록은 만든 날만 준다) |

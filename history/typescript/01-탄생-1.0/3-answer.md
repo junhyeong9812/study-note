@@ -21,7 +21,7 @@
 ### 3. 이름 뒤의 타입과 `number`
 
 - 타입을 이름 앞에 두면 문법을 해석할 때 문제가 여럿 생겼고, ActionScript 와 폐기된 ECMAScript 4 처럼 `name: string` 꼴을 쓴 JavaScript 비슷한 언어의 선례가 있었다.
-- `double` 을 쓰고 `int` 까지 더하는 것은 JavaScript 의 의미에서 멀어지는 일이었다 — 그래서 `number` 하나가 되었다.
+- `double` 에 `int` 까지 더하는 것은 JavaScript 의 의미에서 멀어지는 일이었다 — `double` 이 `number` 가 된 것도 같은 방향으로 읽는 것은 이 편의 설명이다(출처는 `double` 을 버린 까닭을 따로 적지 않는다).
 - 공통 방향: C# 의 습관(앞에 쓰는 타입 · `double` · `class Foo : Bar`)을 버리고 JavaScript 와 그 둘레 언어의 모습에 맞춘다.
 - 근거: 「2) 사내 곁가지 프로젝트 Strada 와 첫 시연 (2010 ~ 2011)」
 
