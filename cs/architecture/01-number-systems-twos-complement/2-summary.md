@@ -91,7 +91,7 @@
                  무부호: 0 (자리올림 발생)    2의 보수: 0 (정답)
 ```
 
-- 4비트 덧셈기는 결과의 하위 4비트만 남긴다. 그 결과가 무부호로도, 2의 보수로도 "2⁴로 나눈 나머지" 의미에서 맞다.
+- 4비트 덧셈기는 결과의 하위 4비트만 남긴다. 그 결과는 무부호로 읽어도 2의 보수로 읽어도 "2⁴로 나눈 나머지"라는 뜻에서 맞다.
 - 그래서 x86-64 같은 CPU는 부호 있는 덧셈과 부호 없는 덧셈에 **같은 명령**을 쓴다. 다른 것은 "넘쳤는지"를 알려 주는 플래그뿐이다.
   - 넘침 처리는 ISA마다 다르다. MIPS32는 넘치면 예외를 내는 `ADD`와 같은 덧셈을 하되 예외를 내지 않는 `ADDU`를 따로 둔다(MIPS32 Architecture for Programmers Vol. II, ADD 항목). 결과 하위 비트는 둘이 같다.
   - x86-64(gcc 13.3 `-O2`)에서 `__builtin_add_overflow`를 부호 있는 `int`와 `unsigned`로 각각 쓰면 둘 다 `add` 명령 하나다. 넘침 판정만 `seto`(부호 있는 넘침, OF)와 `setb`(자리올림, CF)로 나뉜다. 자세한 것은 [02-integer-overflow-and-truncation](../02-integer-overflow-and-truncation/2-summary.md) 실험.
@@ -261,7 +261,7 @@ boolean b = Integer.compareUnsigned(a, c) < 0;     // 무부호 비교
 
 ### 1. `-1 > 0u` — 음수 길이가 경계 검사를 통과 (⚠ 커리큘럼)
 
-- **현상**: `int len`, `int max`일 때 클라이언트가 보낸 길이 −1은 `if (len > max)` 검사를 그대로 통과한다(둘 다 부호 있는 비교). 이어서 `memcpy(dst, src, len)`의 `size_t` 인자로 바뀌며 거대 길이가 된다. 반대로 `max`가 `size_t`면 −1이 `SIZE_MAX`가 되어 `len > max`가 참이다. 이번엔 정상 경로가 엉뚱하게 막힌다.
+- **현상**: `int len`, `int max`일 때 클라이언트가 보낸 길이 −1은 `if (len > max)` 검사를 그대로 통과한다(둘 다 부호 있는 비교). 이어서 `memcpy(dst, src, len)`의 `size_t` 인자로 바뀌며 거대 길이가 된다. 반대로 `max`가 `size_t`면 −1이 `SIZE_MAX`가 되어 `len > max`가 참이다. 이번엔 걸러지기는 하지만, 부호를 검사해서가 아니라 −1이 가장 큰 양수로 읽혀서다.
 - **보이는 형태**: 컴파일 경고 `-Wsign-compare`(켜져 있다면). 런타임에는 아무 표시 없이 잘못된 분기. 뒤따라 거대 `memcpy`로 `SIGSEGV`.
 - **원인**: 부호 있는 `int`가 `unsigned`/`size_t`와 만나는 자리(섞인 비교, 무부호 인자 전달)에서 무부호로 바뀌었다(5절).
 - **대처**: 부호를 먼저 검사한다. 길이·인덱스 타입을 한 가지로 맞춘다. CI에서 `-Wall -Wextra -Werror=sign-compare`. 넘침까지 이어지는 경우는 [02](../02-integer-overflow-and-truncation/2-summary.md)·[security/24-memory-safety-exploits](../../security/24-memory-safety-exploits/2-summary.md).
