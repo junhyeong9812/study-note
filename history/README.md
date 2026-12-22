@@ -22,6 +22,7 @@
 | [python](python/) | 7 | 탄생·Python 2 → 3 전환 · 현대 Python · 패키징 · 데이터·ML · 개념사 | [README](python/README.md) |
 | [spring](spring/) | 13 | Framework 1.x\~7.x · Boot 1.x\~4.x · Kotlin과 Spring | [README](spring/README.md) |
 | [java](java/) | 28 | JDK 1.0 \~ Java 26, 버전마다 한 편 | [README](java/README.md) |
+| [linux-container](linux-container/) | 1 (계획 8) | 유닉스에서 리눅스로 — 원본 저장소 없이 1차 출처에서 새로 쓰는 갈래(나머지 편은 준비 중) | [README](linux-container/README.md) |
 
 8주제 91편(주제 README 포함)으로 이관이 끝났다.
 
