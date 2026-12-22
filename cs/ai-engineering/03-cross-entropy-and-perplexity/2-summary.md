@@ -24,7 +24,7 @@
 
 실무 예:
 - 토크나이저가 다른 두 모델의 perplexity를 나란히 놓고 고른다 → 단위가 달라 결론이 무의미하다(⚠).
-- 자체 평가 코드에서 `log(0)` 한 번으로 평균 손실이 `Infinity`, 순진한 softmax로 `NaN`이 나온다(실험 C·D).
+- 자체 평가 코드에서 `log(0)` 한 번으로 평균 손실이 `Infinity`, 순진한(식을 그대로 옮긴) softmax로 `NaN`이 나온다(실험 C·D).
 
 ## 동작·원리
 
@@ -217,7 +217,7 @@ static double[] stableLogSoftmax(double[] z) {
 ### 2. 평가 코드에서 손실을 계산할 때 (Java 21)
 
 - 확률을 받지 말고 로짓을 받아 `stableLogSoftmax`로 로그 확률을 직접 구한다(실험 D).
-- 평균 손실을 내기 전에 `Double.isFinite`로 검사하고, 비유한 값이 나온 토큰 위치를 함께 기록한다. 클리핑은 무한을 숨긴다.
+- 평균 손실을 내기 전에 `Double.isFinite`로 검사하고, 유한하지 않은 값(inf·NaN)이 나온 토큰 위치를 함께 기록한다. 클리핑은 무한을 숨긴다.
 - 집계 단위를 이름에 넣는다: `loss_nats_per_token`, `bits_per_byte`.
 
 ### 3. 제공자 API에서 로그 확률을 받을 때
@@ -285,7 +285,7 @@ static double[] stableLogSoftmax(double[] z) {
   - [06-transformer-and-attention](../06-transformer-and-attention/2-summary.md) — 어텐션 안의 softmax(같은 안정화)
   - 같은 영역 [04편](../04-tokenization-and-token-cost/2-summary.md)(tokenization-and-token-cost) — 토크나이저와 토큰 수, [07편](../07-decoding-and-nondeterminism/2-summary.md)(decoding) — 로짓 → softmax → 샘플링, [19편](../19-llm-evaluation/2-summary.md)(llm-evaluation) — 작업 평가
 - 교재·문서
-  - Goodfellow·Bengio·Courville, 『Deep Learning』(2016) 3.13 Information Theory — 식 3.51 `H(P,Q) = H(P) + D_KL(P‖Q)`, 교차 엔트로피 최소화 = KL 최소화 <https://www.deeplearningbook.org/contents/prob.html> · 6.2.1.1 — NLL = 데이터와 모델 분포의 교차 엔트로피 · 6.2.2.3 Softmax Units — 상수 이동 불변, `softmax(z − maxᵢ zᵢ)`, `log softmax(z)ᵢ = zᵢ − log Σⱼ exp(zⱼ)` <https://www.deeplearningbook.org/contents/mlp.html> (2026-10-08 열람)
+  - Goodfellow·Bengio·Courville, 『Deep Learning』(2016) 3.13 Information Theory — 식 3.51 `H(P,Q) = −E_{x∼P} log Q(x)`과 그 앞 문장의 분해 `H(P,Q) = H(P) + D_KL(P‖Q)`, 교차 엔트로피 최소화 = KL 최소화 <https://www.deeplearningbook.org/contents/prob.html> · 6.2.1.1 — NLL = 데이터와 모델 분포의 교차 엔트로피 · 6.2.2.3 Softmax Units — 상수 이동 불변, `softmax(z − maxᵢ zᵢ)`, `log softmax(z)ᵢ = zᵢ − log Σⱼ exp(zⱼ)` <https://www.deeplearningbook.org/contents/mlp.html> (2026-10-08 열람)
   - Jurafsky·Martin, SLP3 초안(2026-08-19판) 3.1.3 로그 확률 · 3.3 Perplexity(식 3.14, 어휘가 같을 때만 비교, 시험셋을 모르는 모델, 작업 평가로 확인) · 3.3.1 가중 평균 분기 계수 · 3.6 zeros와 평활 · 3.7 식 3.42 · 7.7.1 Evaluating LLMs: Perplexity(평균 교차 엔트로피 손실의 exp, 토크나이저 민감) <https://web.stanford.edu/~jurafsky/slp3/>
   - OpenAI API reference "Create chat completion" — `logprobs.content[]`의 `token`·`bytes`·`logprob`, 상위 20위 밖이면 −9999.0, `bytes`는 null일 수 있음 <https://developers.openai.com/api/docs/api-reference/chat/create> (2026-10-08 확인)
 - 실험 목록(scratchpad `ai/01/e03/`, `sn-ai-w01-*` 일회용 컨테이너 `--network none`)
