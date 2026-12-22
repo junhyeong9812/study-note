@@ -50,7 +50,7 @@ JVM 위의 다른 언어를 쓴다                  새 언어를 만든다 (Kot
 2010년의 Java는 7이 나오기 전이었다.\
 Java 7의 정식 출시(General Availability)는 2011-07-28이다([S13](https://openjdk.org/projects/jdk7/)).\
 Java 언어에 람다 식이 들어온 것은 그보다 뒤인 Java 8이고, Java 8의 정식 출시는 2014-03-18이다([S14](https://openjdk.org/projects/jdk8/) · [JEP 126](https://openjdk.org/jeps/126)).\
-그러니 Kotlin이 공개된 2011년에 Java로 "함수를 값으로 넘기는" 코드를 쓰려면 익명 클래스를 써야 했다(JEP 126이 람다를 "Add"한다고 적은 것에서 나온 추론이다).
+그러니 Kotlin이 공개된 2011년의 Java 언어에는 람다 식이 없었다(JEP 126이 람다를 Java에 "Add"한다고 적은 것에서 나온 추론이다).
 
 > **람다 식(lambda expression)** — 이름 없는 함수를 값처럼 만들어 다른 함수에 넘기는 문법.\
 > 예: 아래 3)절의 `users.filter { it.age < 21 }`에서 중괄호 부분이 람다다.
@@ -149,6 +149,7 @@ Scala는 "aims to give library designers as much power as possible"이고 정교
 컬렉션이 이 선택을 가장 잘 보여 준다.\
 Breslav는 Scala의 경험을 들어, 자기만의 컬렉션 라이브러리는 이점이 크지만 Java와 맞물릴 때 "all the data needs to be converted/wrapped"라는 대가가 있고, 그래서 코드가 보기 나빠지며 성능이 크게 깎이기도 한다고 했다([S5]).\
 그래서 Kotlin은 "we use vanilla Java collections"를 고르고, 그 위에 읽기 전용 인터페이스를 따로 뽑고 선언 지점 변성(declaration-site variance)을 들였다고 했다([S5]).\
+그 읽기 전용 인터페이스는 "virtual"이다 — 실행 중에는 JDK의 클래스를 그대로 쓰고, 컴파일 때에만 그 인터페이스가 들어온다([S5]).\
 1.0 발표문도 같은 결정을 되짚는다 — JDK 호환 컬렉션 인터페이스에 공을 들인 까닭은 "tons and tons of Java code work with JDK collections, and converting data on the boundary would be a pain"이기 때문이다([S6](https://blog.jetbrains.com/kotlin/2016/02/kotlin-1-0-released-pragmatic-language-for-jvm-and-android/)).
 
 > **변성(variance)** — `List<String>`을 `List<Object>` 자리에 넘겨도 되는지처럼, 타입 매개변수의 상하 관계가 감싼 타입에도 이어지는지를 정하는 규칙.\
@@ -198,7 +199,7 @@ Null safety 문서도 Kotlin에서 NPE(NullPointerException)가 날 수 있는 �
 
 | 물음 (1.0 발표문) | 답 (1.0 발표문) |
 |------|------|
-| 왜 자체 패키지 관리자 · 빌드 시스템이 없나 | "Because Maven and Gradle already exist" |
+| 왜 자체 패키지 관리자 · 빌드 시스템이 없나 | "Because Maven and Gradle already exist, and reusing their huge number of plugins is crucial for many projects" |
 | 왜 JDK 호환 컬렉션 인터페이스에 공을 들였나 | JDK 컬렉션을 쓰는 Java 코드가 아주 많아 경계에서 변환하면 고통이라서 |
 | 왜 Java 6 바이트코드를 지원하나 | "many people are still running Java 6 (Android, most notably, but not only)" |
 
@@ -237,7 +238,7 @@ JetBrains는 이미 지난 두 해 동안 실제 프로젝트에서 Kotlin을 �
 
 **서버 쪽은 Java 프레임워크 위에 올라섰다.**\
 2011년 글은 Kotlin으로 만든 프로젝트에서도 Spring · Hibernate를 계속 쓰게 될 것이라 했고([S2]), 1.0 발표문은 같은 날 Spring Boot의 Kotlin 지원이 나왔다고 적었다([S6]).\
-Spring이 Kotlin을 받아들인 과정은 이 저장소의 [Kotlin과 Spring](../../spring/kotlin-and-spring/post.md)에 있으니 여기서 되풀이하지 않는다.
+Spring이 Kotlin을 받아들인 과정은 이 저장소의 [Kotlin과 Spring](../spring/kotlin-and-spring.md)에 있으니 여기서 되풀이하지 않는다.
 
 **JavaScript는 1.0의 약속 밖에 남았다.**\
 2012년 오픈 소스 글이 이미 "Java and JavaScript platforms"를 말했지만([S3]), 1.0의 호환 약속은 JVM/Android에만 걸렸다([S6]).\
@@ -250,12 +251,12 @@ Spring이 Kotlin을 받아들인 과정은 이 저장소의 [Kotlin과 Spring](.
 
 **고르지 않은 것들도 남았다.**\
 Breslav는 기능 목록을 짧게 두려 했고[S5], 지금의 「Comparison to Java」 문서는 "What Java has that Kotlin does not" 목록에 검사 예외와 삼항 연산자 `a ? b : c`(Kotlin은 `if` 식으로 대신한다) 등을 적는다([S9]).\
-이 기능들이 왜 그런 기본값인지는 [Kotlin 언어 특성](../../../languages/kotlin/언어-특성/README.md)이 기능마다 다룬다.
+이 기능들이 왜 그런 기본값인지는 [Kotlin 언어 특성](../../languages/kotlin/언어-특성/README.md)이 기능마다 다룬다.
 
 ## 다른 글과 겹치는 것
 
-- [Kotlin과 Spring](../../spring/kotlin-and-spring/post.md) 「코틀린 언어 약사」 — 2011 공개 ~ 2.0을 표 하나로 요약한다. 이 편은 그 가운데 1.0까지를 출처와 함께 넓혔다.
-- [Kotlin 언어 특성](../../../languages/kotlin/언어-특성/README.md) — null · sealed · 검사 예외 폐지 · Java 상호운용이 "무엇을 사고팔았나". 이 편은 "언제 · 무엇에 대한 반작용이었나"만 쓴다.
+- [Kotlin과 Spring](../spring/kotlin-and-spring.md) 「코틀린 언어 약사」 — 2011 공개 ~ 2.0을 표 하나로 요약한다. 이 편은 그 가운데 1.0까지를 출처와 함께 넓혔다.
+- [Kotlin 언어 특성](../../languages/kotlin/언어-특성/README.md) — null · sealed · 검사 예외 폐지 · Java 상호운용이 "무엇을 사고팔았나". 이 편은 "언제 · 무엇에 대한 반작용이었나"만 쓴다.
 - `languages/kotlin/syntax/` — 문법 하나씩(예: `03-null-safe-types` · `05-platform-types` · `13-extension-functions-and-properties`).
 
 ## 용어 풀이
