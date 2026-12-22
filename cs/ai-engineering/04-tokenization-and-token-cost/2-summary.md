@@ -49,7 +49,7 @@
 ```
 
 - *바이트 수준 BPE*: 기본 어휘가 바이트 256개다. 어떤 문자열이든 최소한 바이트 토큰으로 떨어지므로 "어휘표에 없음(UNK)"이 생기지 않는다(GPT-2 §2.2: 유니코드 코드포인트 기준이면 기본 어휘가 13만 개를 넘는다고 지적).
-- GPT-2는 바이트에 BPE를 그대로 적용하면 `dog.`·`dog!`·`dog?` 같은 변형이 따로 병합돼 어휘 칸을 낭비해서, 문자 종류(글자·구두점 등)를 넘는 병합을 막았다. 공백에는 예외를 두었다(§2.2 — 압축 효율이 크게 좋아졌다고 적는다).
+- 바이트에 BPE를 그대로 적용하면 `dog.`·`dog!`·`dog?` 같은 변형이 따로 병합돼 어휘 칸을 낭비한다. 그래서 GPT-2는 문자 종류(글자·구두점 등)를 넘는 병합을 막았다. 공백에는 예외를 두었다(§2.2 — 압축 효율이 크게 좋아졌다고 적는다).
 - 한글 음절은 UTF-8에서 3바이트다. 병합 규칙이 없으면 음절 하나가 토큰 3개가 된다([architecture/04](../../architecture/04-character-encoding-unicode/2-summary.md)).
 
 ### 2. BPE 학습 — 가장 잦은 인접 쌍을 하나로 합치기를 반복
@@ -306,7 +306,7 @@ anthropic refusal -> OTHER
   - [database/46-full-text-search-and-analyzers](../../database/46-full-text-search-and-analyzers/2-summary.md) — 검색 분석기의 토큰화와 대비
   - [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md) · [data-structure/07-heap](../../data-structure/07-heap/2-summary.md)
 - 논문
-  - Sennrich·Haddow·Birch, "Neural Machine Translation of Rare Words with Subword Units", ACL 2016 — Algorithm 1(BPE 학습 파이썬 코드와 예제 어휘), 최종 어휘 = 기본 기호 + 병합 수, §3.2 테스트 때 미등록으로 남는 것은 처음 보는 문자뿐 <https://arxiv.org/abs/1508.07909>
+  - Sennrich·Haddow·Birch, "Neural Machine Translation of Rare Words with Subword Units", ACL 2016 — Algorithm 1(BPE 학습 파이썬 코드와 예제 어휘), 최종 어휘 = 기본 기호 + 병합 수, §3.2 각주 3: 테스트 때 미등록으로 남는 것은 처음 보는 문자와, 학습 글에서 나올 때마다 더 큰 기호로 병합된 기호뿐 <https://arxiv.org/abs/1508.07909>
   - Radford 외, "Language Models are Unsupervised Multitask Learners"(GPT-2, 2019) §2.2 Input Representation — 바이트 수준 BPE, 기본 어휘 256, 유니코드 기준이면 13만 초과, 문자 종류를 넘는 병합 금지·공백 예외 <https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf>
   - Kudo·Richardson, "SentencePiece", EMNLP 2018 demo — 사전 분할 없이 원문 문장에서 직접 서브워드 학습, 언어 독립, §3.4 기본 NFKC 정규화 <https://arxiv.org/abs/1808.06226>
 - 교재: Jurafsky·Martin, 『Speech and Language Processing』 3판 초안(2026-08-19판) 2장 Words and Tokens <https://web.stanford.edu/~jurafsky/slp3/>
