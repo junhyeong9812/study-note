@@ -10,7 +10,7 @@
 - 있으면 한 번만, 값은 `—` 또는 `YYYY-MM-DD`(뒤에 ` (…)` 허용) — 기존 초안 · 검수 · 학습 칸과 같은 꼴의 규칙
   (괄호는 없어도 되고, 있으면 안이 비지 않는다 · 없는 날짜는 틀림).
   틀리면 오류 줄 `metadata.md: …` 에 `확인` 과 `YYYY-MM-DD` 가 들어간다.
-- 미래의 날짜는 틀림 — 오류 줄에 `확인` 과 `미래`. 오늘은 검사기를 돌린 날(주입할 길이 없어 먼 미래 9999-01-01 로 본다).
+- 미래의 날짜는 틀림 — 오류 줄에 `확인` 과 `미래`. 오늘은 검사기를 돌린 날이고 시간대 차이로 하루의 여유를 둔다(내일은 통과 · 모레부터 틀림).
 - `확인` 은 단계의 차례 규칙("뒤 단계에 날짜가 있으면 오류")에 들지 않는다. 기존 네 칸의 규칙은 그대로.
 - 칸의 차례는 보지 않는다(기존 검사도 보지 않는다) · 모르는 칸(예 `메모`)은 지금처럼 오류가 아니다.
 - 틀 templates/metadata.md 는 `확인` 칸을 기존 네 칸 뒤에 담고, 그대로 검사를 통과한다.
@@ -41,6 +41,20 @@ class CheckedDateTestCase(PracticeTestCase):
 
     def assert_metadata_rejected(self, *keywords):
         return self.assert_rejected('metadata.md', *keywords)
+
+
+class TimeZoneSlackTests(CheckedDateTestCase):
+    """글은 한국 시각의 날짜로 적고 검사는 UTC 인 CI 에서도 돈다 — 내일까지는 미래로 치지 않고 모레부터 틀림."""
+
+    def test_확인_칸이_내일이면_통과한다(self):
+        tomorrow = datetime.date.today() + datetime.timedelta(days=1)
+        self.write_metadata(metadata_text(checked=f'{tomorrow.isoformat()} (대조)'))
+        self.assert_passes()
+
+    def test_확인_칸이_모레면_미래로_틀림(self):
+        day_after_tomorrow = datetime.date.today() + datetime.timedelta(days=2)
+        self.write_metadata(metadata_text(checked=f'{day_after_tomorrow.isoformat()} (대조)'))
+        self.assert_metadata_rejected('확인', '미래')
 
 
 # ---------------------------------------------------------------- 1. 칸이 없어도 통과한다

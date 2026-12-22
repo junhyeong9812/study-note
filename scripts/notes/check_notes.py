@@ -125,7 +125,8 @@ def metadata_errors(mt):
             ok = False
         if not ok:
             errs.append(f'metadata.md: {k} 칸은 `—` 또는 `YYYY-MM-DD` ({v})')
-        elif k == CHECKED and ok > datetime.date.today():
+        # 단순화: 하루의 여유를 둔다 — 글은 한국 시각의 날짜로 적고 검사는 UTC 인 CI 에서도 돈다(자정 앞뒤로 하루가 어긋난다).
+        elif k == CHECKED and ok > datetime.date.today() + datetime.timedelta(days=1):
             errs.append(f'metadata.md: {k} 칸의 날짜가 미래 ({v})')
         dated[k] = True
     if errs:
