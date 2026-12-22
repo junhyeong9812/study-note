@@ -9,7 +9,8 @@
   `20[0-9]{2}(년|-[0-9]{2}(-[0-9]{2})?)? ?(기준|현재|확인 시)|현재 최신|최신 (릴리스|안정|정식)|아직 (RFC|초안|표준이 아니|정식|실험)|as of 20`
   처음 무늬(`최신 버전` 포함)는 "레코드의 최신 버전"(MVCC·쿼럼·LWW) 같은 뜻에 걸려 거짓 양성이 많아 `최신 버전` 을 뺐다. 걸린 주제를 `metadata.md` 의 「초안」 날짜가 오래된 순 · 같은 날이면 경로 차례로 세우고, 걸린 문장이 역사적 사실이나 옛 글의 서술을 옮긴 출처 메모뿐인 주제는 뺐다.
 - **본 문장**: 열 주제의 `2-summary.md` 를 끝까지 읽고 시간이 지나면 틀릴 수 있는 문장(지금의 최신 판 · "아직 ~ 않다" · 기본값 · 한도 수치 · 제품의 상태)을 뽑았다. 도입 판 표기와 역사적 사실(사고 경과 · 옛 논문의 서술)은 뽑지 않았다.
-- **결과**: 본 문장 **55**개 — 그대로 맞음 **40** · 낡음 **13** · 틀림 **0** · 확인하지 못함 **2**. 제안 **7**개(P-01 ~ P-07). 낡은 13개는 모두 IETF 초안의 판이 바뀌었거나(세 초안) 명세의 새 판이 나온 것(GraphQL)이다 — 기본값 · 한도 수치 · 제품 문서는 모두 맞았다.
+- **결과**: 본 문장 **56**개 — 그대로 맞음 **40** · 낡음 **14** · 틀림 **0** · 확인하지 못함 **2**. 제안 **7**개(P-01 ~ P-07). 낡은 14개는 모두 IETF 초안의 판이 바뀌었거나(세 초안) 명세의 새 판이 나온 것(GraphQL)이다 — 기본값 · 한도 수치 · 제품 문서는 모두 맞았다.
+- **출처 대조**(같은 날, 쓴 사람과 다른 작업자): 제안 일곱의 판 번호 · 날짜 · 매개변수 이름 · 절 번호와 주제마다 한 줄씩 고른 "그대로 맞음" 열 줄을 원문을 새로 받아 맞춰 보았다 — 모두 같았다. 빠졌던 `api-design/14` 의 126행(클라이언트 흐름도의 `r·t`)을 표와 P-03 에 더했다.
 - **받아 둔 원문**: `/home/jun/.cache/claude-worktrees/deploy-study-note/review/nf-src/`(저장소 밖 — 아래 표의 "원문 파일"이 그 안의 이름).
 
 ### 고른 열 주제
@@ -37,7 +38,7 @@
 |---|---|---|
 | P-01 | distributed/03 | Idempotency-Key 초안: "-07 · Expired" → -09(2026-11-21) · Active |
 | P-02 | network/42 | Resumable Uploads 초안: "draft-12" → draft-16(2026-11-22) · WG Last Call |
-| P-03 | api-design/14 | RateLimit 헤더의 매개변수 이름이 -12 에서 `r`→`a`, `t`→`w` 로 바뀜(그림 · 풀이 · 질문 5 · 정답 5) |
+| P-03 | api-design/14 | RateLimit 헤더의 매개변수 이름이 -12 에서 `r`→`a`, `t`→`w` 로 바뀜(그림 · 풀이 · 클라이언트 흐름도 · 질문 5 · 정답 5) |
 | P-04 | api-design/14 | 초안 판 -11 → -12 와 바뀐 절 번호(5·6·8절, 4.1.2) · 질문 6 · 정답 5·6 |
 | P-05 | api-design/14 | 서버 필터 예시 코드의 헤더 값을 -12 꼴로 |
 | P-06 | api-design/14 | 핵심 문장 · 근거 목록의 "-11" |
@@ -167,6 +168,7 @@
 | `2-summary.md:85` | `draft-ietf-httpapi-ratelimit-headers-11`(2026-05-23 게시, 2026-11-24 만료, 초안) 기준 | **낡음** | -12(2026-11-20 게시, 2027-05-24 만료). RFC 아님 | 이력 "2026-11-20 12 Darrel Miller New version available: draft-ietf-httpapi-ratelimit-headers-12.txt" (`ratelimit-headers-history.html`) · API `rev: 12`, `expires: 2027-05-24` (`ratelimit-headers-api.json`) | 2026-12-23 |
 | `2-summary.md:88-91` | 클라이언트 쪽 규칙(초안 7절) · 서버 쪽 규칙(6절) · 문제 유형(5절) · 보안(8절) | **낡음**(규칙 내용은 맞고 절 번호가 바뀜) | -12 에서 클라이언트 7절(그대로) · 서버 5절 · 문제 유형 8절 · 보안 9절. 7절의 세 규칙(MUST NOT 가정 · 틀린 헤더 무시 · `Retry-After` 우선)과 문제 유형 셋 · `violated-policies` 는 그대로 | -12 목차 "5. Server Behavior" · "7. Client Behavior" · "8. Problem Types" · "9. Security Considerations". 7절 "A client receiving RateLimit header fields MUST NOT assume that future responses will contain the same RateLimit header fields" · "Malformed RateLimit header fields MUST be ignored." · "the Retry-After field MUST take precedence" | 2026-12-23 |
 | `2-summary.md:106` | 초안의 `t`는 남은 초 … (4.1.2) | **낡음** | 이름이 `w`, 절은 3.1.2. 까닭(시계 동기화에 기대지 않음 · thundering herd)은 그대로 | -12 §3.1.2 "The "w" parameter indicates effective window … it does not rely on clock synchronization … it mitigates the risk related to thundering herd" | 2026-12-23 |
+| `2-summary.md:126` | 클라이언트 흐름도 `├─ 2xx: RateLimit의 r·t를 보고 속도를 미리 줄인다(선택)` | **낡음** | -12 의 이름은 `a` · `w` | 위 `:78-83` 과 같음 | 2026-12-23 |
 | `2-summary.md:133` | Stripe 문서는 … 클라이언트 쪽 토큰 버킷을 권한다 | 그대로 맞음 | 같음 | "A common technique for controlling API usage is to implement a client-side token bucket rate-limiting algorithm." | 2026-12-23 |
 | `2-summary.md:205-206` | 예시 코드 주석 `"per-key";r=37;t=21` | **낡음** | -12 꼴은 `a=37;w=21` | 위 `:78-83` 과 같음 | 2026-12-23 |
 | `2-summary.md:298` | `RateLimit` 헤더는 2026-10 현재 IETF 초안(-11)이다 | **낡음** | -12 | 위 `:85` 와 같음 | 2026-12-23 |
@@ -190,9 +192,10 @@
   (같은 `w` 가 두 필드에서 뜻이 조금 다르다 — 정책의 창 / 지금 남은 양을 쓸 초. -12 §2.1.3 · §3.1.2.)
 - 87행 `- \`RateLimit\`: 지금 남은 양(\`r\`)과 그 양을 써야 하는 초(\`t\`).` → `- \`RateLimit\`: 지금 남은 양(\`a\`)과 그 양을 써야 하는 초(\`w\`). 요청 비용 \`c\`는 선택이다.`
 - 88행 "양수 `r`이" → "양수 `a`가".
+- 126행(클라이언트 흐름도) "RateLimit의 r·t를 보고" → "RateLimit의 a·w를 보고".
 - 함께 고칠 질문: `1-question.md:9`(질문 5)의 `RateLimit: "burst";r=50;t=30` → `RateLimit: "burst";a=50;w=30`.
 - 함께 고칠 정답: `3-answer.md:38` → `- \`RateLimit: "burst";a=50;w=30\` = burst 정책에서 지금 50 남았고, 30초 안에 그 이상 쓰지 말라.` · `3-answer.md:40` "양수 `r`이면" → "양수 `a`면".
-- 고치지 않는 것: 실험 코드(148-149행)와 실험 출력(165행)의 `r=` · `t=` 는 -11 꼴로 돌린 **기록**이다. 바꾸지 않고, 실험 머리에 "(-11 꼴로 실험)" 한마디를 덧붙일지만 고른다.
+- 고치지 않는 것: 실험 코드(148-149행)와 실험 출력(165행)의 `r=` · `t=` 는 -11 꼴로 돌린 **기록**이다. 바꾸지 않고, 실험 설명(138행)의 "초안 형식 `RateLimit` 헤더"를 "초안(-11) 형식 `RateLimit` 헤더"로 덧붙일지만 고른다(실험한 2026-10-04 에는 -11 이 지금 판이었다 — -11 게시 2026-05-23, -12 게시 2026-11-20).
 
 **P-04** — 판(-11 → -12)과 절 번호
 
@@ -239,6 +242,6 @@
 
 ## 다음 묶음을 고를 때
 
-- 낡은 13개가 모두 **IETF 초안의 판**과 **명세의 새 판**에서 나왔다. 다음 묶음은 "draft-…-NN" · "판" · "최신 릴리스"를 적은 글을 앞에 두면 낡은 것을 더 많이 만난다. 같은 초안을 적은 열 밖 글: `api-design/05-idempotency-keys` · `reliability/13-idempotency`(Idempotency-Key 초안) · `reliability/11-rate-limiter`(RateLimit 초안).
+- 낡은 14개가 모두 **IETF 초안의 판**과 **명세의 새 판**에서 나왔다. 다음 묶음은 "draft-…-NN" · "판" · "최신 릴리스"를 적은 글을 앞에 두면 낡은 것을 더 많이 만난다. 같은 초안을 적은 열 밖 글: `api-design/05-idempotency-keys` · `reliability/13-idempotency`(Idempotency-Key 초안) · `reliability/11-rate-limiter`(RateLimit 초안).
 - 기본값 · 한도 수치(nginx · Spring Boot · S3 · ALB · Tomcat · Stripe · GitHub)는 전부 맞았다 — 2026-10 의 글에서 두 달 사이에는 잘 안 바뀐다.
 - `network/45` 의 `draft-pantos-hls-rfc8216bis` 는 RFC Editor 의 마지막 단계(In Final Review)에 있다. RFC 번호가 붙으면 142 · 291 · 340행이 낡는다.
