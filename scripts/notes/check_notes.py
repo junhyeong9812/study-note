@@ -98,21 +98,23 @@ def title_error(f, title, rel):
 
 STAGES = ('원고', '초안', '검수', '학습')
 CHECKED = '확인'   # 내용을 마지막으로 확인한 날 — 없어도 되고, 단계의 차례에 들지 않는다
+KOREA_TIME_ZONE = datetime.timezone(datetime.timedelta(hours=9))
 
 def metadata_errors(mt):
     """단계 칸 정확히 하나 · 초안·검수·학습 칸은 각 하나, 값은 `—` 또는 `YYYY-MM-DD`(뒤에 ` (…)` 허용) ·
     현재 단계의 날짜 칸은 채워져 있고, 그 뒤 단계의 날짜 칸은 `—` ·
-    확인 칸은 없거나 하나, 값은 날짜 칸과 같은 꼴이고 미래의 날이 아니다(단계의 차례와는 무관)."""
+    확인 칸의 오류(checked_errors)는 그 뒤에 덧붙인다 — 단계 칸이 틀려도 함께 낸다."""
+    return stage_errors(mt) + checked_errors(mt)
+
+def stage_errors(mt):
     errs = []
     rows = re.findall(r'^\| 단계 \| (\S+) \|', mt, flags=re.M)   # 생성기와 같은 파서
     if len(rows) != 1 or rows[0] not in STAGES:
         return [f'metadata.md: 단계 칸은 원고·초안·검수·학습 중 정확히 하나 ({rows})']
     st = rows[0]
     dated = {}
-    for k in STAGES[1:] + (CHECKED,):
+    for k in STAGES[1:]:
         v = re.findall(r'^\| ' + k + r' \| (.*?) \|\s*$', mt, flags=re.M)
-        if k == CHECKED and not v:
-            continue
         if len(v) != 1:
             errs.append(f'metadata.md: {k} 칸이 정확히 하나가 아님 ({len(v)})'); continue
         v = v[0].strip()
@@ -125,9 +127,6 @@ def metadata_errors(mt):
             ok = False
         if not ok:
             errs.append(f'metadata.md: {k} 칸은 `—` 또는 `YYYY-MM-DD` ({v})')
-        # 단순화: 하루의 여유를 둔다 — 글은 한국 시각의 날짜로 적고 검사는 UTC 인 CI 에서도 돈다(자정 앞뒤로 하루가 어긋난다).
-        elif k == CHECKED and ok > datetime.date.today() + datetime.timedelta(days=1):
-            errs.append(f'metadata.md: {k} 칸의 날짜가 미래 ({v})')
         dated[k] = True
     if errs:
         return errs
@@ -138,6 +137,33 @@ def metadata_errors(mt):
         if dated[k]:
             errs.append(f'metadata.md: 단계가 {st}인데 뒤 단계 {k} 날짜가 있음')
     return errs
+
+def checked_errors(mt):
+    """확인 칸은 없거나 하나 · 줄의 꼴은 다른 칸과 같다(`| 확인 | 값 |` — 확인 칸으로 읽히는 줄이 모두 이 꼴) ·
+    값은 날짜 칸과 같은 꼴 · 한국 시각의 오늘보다 뒤면 미래로 틀림. 단계의 차례와는 무관하다."""
+    lines = re.findall(r'^\s*\|\s*' + CHECKED + r'\s*\|', mt, flags=re.M)
+    values = re.findall(r'^\| ' + CHECKED + r' \| (.*?) \|\s*$', mt, flags=re.M)
+    if len(lines) != len(values):
+        return [f'metadata.md: {CHECKED} 칸의 줄 꼴은 `| {CHECKED} | 값 |` '
+                f'({len(lines)}줄 가운데 {len(lines) - len(values)}줄이 그 꼴이 아님)']
+    if not values:
+        return []
+    if len(values) != 1:
+        return [f'metadata.md: {CHECKED} 칸이 정확히 하나가 아님 ({len(values)})']
+    value = values[0].strip()
+    if value == '—':
+        return []
+    match = re.match(r'^(\d{4}-\d{2}-\d{2})( \(.+\))?$', value)
+    try:
+        checked_date = datetime.date.fromisoformat(match.group(1)) if match else None
+    except ValueError:
+        checked_date = None
+    if checked_date is None:
+        return [f'metadata.md: {CHECKED} 칸은 `—` 또는 `YYYY-MM-DD` ({value})']
+    # 글의 날짜는 한국 시각으로 적는다 — 검사가 UTC 인 CI 에서 돌아도 같은 날을 본다.
+    if checked_date > datetime.datetime.now(KOREA_TIME_ZONE).date():
+        return [f'metadata.md: {CHECKED} 칸의 날짜가 미래 ({value})']
+    return []
 
 def section(text, name):
     m = re.search(r'^## ' + re.escape(name) + r'\s*$(.*?)(?=^## |\Z)', text, flags=re.M | re.S)
