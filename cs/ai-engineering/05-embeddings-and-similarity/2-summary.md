@@ -297,10 +297,10 @@ static double dot(Embedding a, Embedding b) {
 - 논문
   - Reimers·Gurevych, "Sentence-BERT", EMNLP 2019 — 1만 문장 최다 유사 쌍: BERT 약 65시간 → SBERT 약 5초, 코사인으로 비교하는 문장 임베딩 <https://arxiv.org/abs/1908.10084>
   - Karpukhin 외, "Dense Passage Retrieval", EMNLP 2020 §3.1 — 문서 인코더 E_P·질의 인코더 E_Q를 독립 BERT 두 개로 두고 함께 학습 <https://arxiv.org/abs/2004.04906>
-  - Kusupati 외, "Matryoshka Representation Learning"(arXiv 2022, 게재처 [?]) — 거친 것부터 세밀한 것 순으로 담는 표현, 같은 정확도에 최대 14배 작은 임베딩(ImageNet-1K) <https://arxiv.org/abs/2205.13147>
+  - Kusupati 외, "Matryoshka Representation Learning"(NeurIPS 2022) — 거친 것부터 세밀한 것 순으로 담는 표현, 같은 정확도에 최대 14배 작은 임베딩(ImageNet-1K) <https://arxiv.org/abs/2205.13147>
 - 교재: Jurafsky·Martin, 『Speech and Language Processing』 3판 초안(2026-08-19판) 5장 Embeddings <https://web.stanford.edu/~jurafsky/slp3/>
 - 문서 (2026-10-08 확인)
-  - OpenAI "Embeddings" 가이드 — 기본 차원 1536·3072, `dimensions` 파라미터, 직접 자르면 재정규화, FAQ "OpenAI embeddings are normalized to length 1" <https://developers.openai.com/api/docs/guides/embeddings>
+  - OpenAI "Embeddings" 가이드 — 기본 차원 1536·3072, `dimensions` 파라미터, 직접 자르면 재정규화, FAQ "Which distance function should I use?"의 "OpenAI embeddings have unit length"(2026-12-23 다시 확인 — 문장이 바뀌었고 뜻은 같다) <https://developers.openai.com/api/docs/guides/embeddings>
   - pgvector README(0.8.7) — `<->`·`<#>`(음의 내적)·`<=>`·`<+>`, 정규화된 벡터면 내적 권장, `l2_normalize`(0.7.0), 다른 차원 저장 FAQ(`model_id` + 표현식·부분 인덱스) <https://github.com/pgvector/pgvector>
 - 실험 목록
   - 정규화·절단·공간 혼합(직교 회전) 최근접 모형 — Python 3.12 `python:3.12-slim`, seed 2026·5, 2회 실행 동일
