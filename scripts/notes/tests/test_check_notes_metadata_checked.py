@@ -214,6 +214,7 @@ class BrokenLineTests(CheckedDateTestCase):
             '이름 뒤 공백 둘': '| 확인  | 9999-01-01 |',
             '앞에 공백': ' | 확인 | 9999-01-01 |',
             '공백 없음': '|확인|2026-13-01|',
+            '둘째 | 가 빠짐': '| 확인 9999-01-01 |',
         }
         for description, line in broken_lines.items():
             with self.subTest(description, line=line):

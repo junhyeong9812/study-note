@@ -141,7 +141,7 @@ def stage_errors(mt):
 def checked_errors(mt):
     """확인 칸은 없거나 하나 · 줄의 꼴은 다른 칸과 같다(`| 확인 | 값 |` — 확인 칸으로 읽히는 줄이 모두 이 꼴) ·
     값은 날짜 칸과 같은 꼴 · 한국 시각의 오늘보다 뒤면 미래로 틀림. 단계의 차례와는 무관하다."""
-    lines = re.findall(r'^\s*\|\s*' + CHECKED + r'\s*\|', mt, flags=re.M)
+    lines = re.findall(r'^\s*\|\s*' + CHECKED + r'(?:\s|\|)', mt, flags=re.M)   # 둘째 `|` 가 빠진 줄도 확인 칸으로 읽는다
     values = re.findall(r'^\| ' + CHECKED + r' \| (.*?) \|\s*$', mt, flags=re.M)
     if len(lines) != len(values):
         return [f'metadata.md: {CHECKED} 칸의 줄 꼴은 `| {CHECKED} | 값 |` '
