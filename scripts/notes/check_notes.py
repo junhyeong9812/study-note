@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """cs 노트 검증기 — 인자: 노트 폴더(여러 개) 또는 --all(cs/ 아래 1-question.md가 있는 폴더 전부 + 그 밖의 `practice/` +
   history/ 아래 학습 파일(대소문자 무시)이 있는 편 + 저장소 전체(.git 제외)의 history/ 안을 가리키는 심볼릭 링크).
-error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불릿 0 · 새 상대 링크 실존 · metadata.md 단계·날짜 ·
+error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불릿 0 · 새 상대 링크 실존 · metadata.md 단계·날짜(확인 칸 포함) ·
   제목 형식 · 제목 아래 머리말 없음 · 코드 펜스 언어 태그 · 리프 md만(예외: 실습 폴더 `practice/<NN-이름>/`) ·
   실습 폴더의 꼴(들어 있는 것 · practice.json 칸(같은 칸 한 번 · title에 제어 문자 없음 ·
   time_limit_seconds는 반드시 적고 정수 1~45) ·
@@ -97,18 +97,22 @@ def title_error(f, title, rel):
     return None
 
 STAGES = ('원고', '초안', '검수', '학습')
+CHECKED = '확인'   # 내용을 마지막으로 확인한 날 — 없어도 되고, 단계의 차례에 들지 않는다
 
 def metadata_errors(mt):
     """단계 칸 정확히 하나 · 초안·검수·학습 칸은 각 하나, 값은 `—` 또는 `YYYY-MM-DD`(뒤에 ` (…)` 허용) ·
-    현재 단계의 날짜 칸은 채워져 있고, 그 뒤 단계의 날짜 칸은 `—`."""
+    현재 단계의 날짜 칸은 채워져 있고, 그 뒤 단계의 날짜 칸은 `—` ·
+    확인 칸은 없거나 하나, 값은 날짜 칸과 같은 꼴이고 미래의 날이 아니다(단계의 차례와는 무관)."""
     errs = []
     rows = re.findall(r'^\| 단계 \| (\S+) \|', mt, flags=re.M)   # 생성기와 같은 파서
     if len(rows) != 1 or rows[0] not in STAGES:
         return [f'metadata.md: 단계 칸은 원고·초안·검수·학습 중 정확히 하나 ({rows})']
     st = rows[0]
     dated = {}
-    for k in STAGES[1:]:
+    for k in STAGES[1:] + (CHECKED,):
         v = re.findall(r'^\| ' + k + r' \| (.*?) \|\s*$', mt, flags=re.M)
+        if k == CHECKED and not v:
+            continue
         if len(v) != 1:
             errs.append(f'metadata.md: {k} 칸이 정확히 하나가 아님 ({len(v)})'); continue
         v = v[0].strip()
@@ -121,6 +125,8 @@ def metadata_errors(mt):
             ok = False
         if not ok:
             errs.append(f'metadata.md: {k} 칸은 `—` 또는 `YYYY-MM-DD` ({v})')
+        elif k == CHECKED and ok > datetime.date.today():
+            errs.append(f'metadata.md: {k} 칸의 날짜가 미래 ({v})')
         dated[k] = True
     if errs:
         return errs
