@@ -2,7 +2,7 @@
 
 - 무엇을: `cs/ai-engineering/` 주제의 정리 글 · 질문 · 정답을 끝까지 읽고 여섯 가지(사실 · 질문과 정답 · 이해 · 최신성 · 설명 구조 · 문장)를 봤다. 이 영역의 주제에는 `4-study.md` 가 없다.
 - 어떻게: 사실은 1차 출처의 원문을 `curl` · `gh api` 로 받아 글자 그대로 대조했다(받은 날 2026-12-23). 실험의 수치는 Python 으로 다시 계산했다(Docker 는 쓰지 않았다 — 이 PC 의 Java 는 8 이라 Java 21 코드는 돌리지 못하고 읽어서 확인했다).
-- 고친 것: 명세의 "바로 고친다"에 드는 것만. 제목 · 질문 번호 · 질문의 글 · 파일 이름은 그대로다. 받아 둔 원문은 `~/.cache/claude-worktrees/deploy-study-note/review/vf-src/ai-engineering/` 에 있다.
+- 고친 것: 명세의 "바로 고친다"에 드는 것만. 제목 · 질문 번호 · 질문의 글 · 파일 이름은 그대로다. 받아 둔 원문은 저장소에 싣지 않았다.
 
 ## 묶음 01 (2026-12-23) — 01 ~ 05
 
@@ -19,7 +19,7 @@
 | tiktoken README · pgvector README · pgvector 태그(`gh api`) | `tiktoken-README.md` · `pgvector-README.md` | "about 4 bytes" · `<#>` 음의 내적과 그 까닭 · `l2_normalize` 0.7.0 · 다른 차원 FAQ |
 | Gemini API "Tokens" · vLLM "Metrics" · Elasticsearch `search_analyzer` · scikit-learn `StratifiedGroupKFold` | `gemini-tokens.html` · `vllm-metrics.html` · `es-search-analyzer.html` · `sklearn-sgkf.html` | 약 4글자 · 60 ~ 80 단어 · TPOT 식 · 같은 분석기와 예외 둘 · "as much as possible" |
 
-다시 계산한 것(`review/vf-tmp/ai-engineering/verify.py`): 01 의 0.75 · 65536 = 655×100 + 36 · 02 의 실험 A(기울기 셋 · 버그 값) · 실험 B(다섯 학습률의 궤적 · 470 · 471걸음) · 손실 감시의 창 5 · 창 20 출력 · 실험 C(네 사슬) · 03 의 1.304 · 3.68 · 7.2452 · 2.6917 · 0.4840 · 3.95 · 27.631 · log-softmax 세 줄 · 04 의 Sennrich 병합 열 번 · 바이트 수 · 05 의 pgvector 값 아홉. 모두 글의 수치와 같았다.
+다시 계산한 것(계산 스크립트는 저장소에 싣지 않았다): 01 의 0.75 · 65536 = 655×100 + 36 · 02 의 실험 A(기울기 셋 · 버그 값) · 실험 B(다섯 학습률의 궤적 · 470 · 471걸음) · 손실 감시의 창 5 · 창 20 출력 · 실험 C(네 사슬) · 03 의 1.304 · 3.68 · 7.2452 · 2.6917 · 0.4840 · 3.95 · 27.631 · log-softmax 세 줄 · 04 의 Sennrich 병합 열 번 · 바이트 수 · 05 의 pgvector 값 아홉. 모두 글의 수치와 같았다.
 
 ### 01-ml-in-one-page
 
