@@ -594,7 +594,7 @@ USPTO 상표심판원의 사건 기록(취소 사건 92086835)을 직접 열면 
 
 - 공지는 끝에서 "TypeScript 7.1 is now officially stable and ready for use in all your projects" 라고 적는다.
 - 프로그래매틱 API 는 RC 와 같은 문장("TypeScript 7.1 ships a new API that allows building powerful tools and utilities using our syntactic and semantic analyses.")과 같은 진입점(`typescript/sync`·`typescript/async`·`typescript/fs`·`typescript/ast` 등)으로 실렸다. 베타가 적은 한계도 정식 공지에 그대로 있다 — "If you need to provide some level of file watching, that currently needs to be done separately."
-- RC 뒤에 더해진 것으로 공지는 실험 기능인 WebAssembly 패키지를 든다 — "TypeScript 7.1 introduces experimental wasip1/wasm support", 패키지 이름은 `@typescript/typescript-wasip1-wasm` 이다.
+- 베타 뒤에 더해진 것으로 공지는 실험 기능인 WebAssembly 패키지를 든다(RC 공지에도 이미 있던 항목이다) — "TypeScript 7.1 introduces experimental wasip1/wasm support", 패키지 이름은 `@typescript/typescript-wasip1-wasm` 이다.
 - 공지는 7.1 이 `es2026` 을 "a stable --target and --lib option" 으로 받는다고 적는다.
 - 다음 판에 대해서는 "TypeScript 7.2 will have a strong emphasis on unlocking improvements in build speed and memory efficiency." 라고만 적고 날짜는 없다.
 
@@ -643,7 +643,8 @@ React 는 이 열이틀에 새 권고도 블로그 글도 없었다. (출처: [r
 
 #### 언어 — TC39 회의는 없었고, Temporal 은 Baseline 브라우저 넷에 다 들어갔다
 
-tc39/proposals 에 2026-12-09 뒤 커밋이 없다 — 단계가 바뀐 제안이 없다. (출처: [tc39/proposals 커밋 기록](https://github.com/tc39/proposals/commits/main), 1차)
+tc39/proposals 에 2026-12-09 뒤 커밋이 없다 — 단계가 바뀐 제안이 없다. (출처: [tc39/proposals 커밋 기록](https://github.com/tc39/proposals/commits/main), 1차)\
+TC39 안건 저장소에서 117번째 회의는 2026-11-30 \~ 12-03 이고, 다음 118번째 회의는 2027-02-01 에 시작한다 — 이 열이틀에 회의가 없었다. (출처: [tc39/agendas](https://github.com/tc39/agendas), 1차)
 
 명세 초안은 한 번 더 갱신돼 표지가 "Draft ECMA-262 / December 17, 2026" 이다.\
 **Temporal API 는 이 초안에도 없다** — `Temporal` 로 시작하는 글자는 이번에도 `TemporalDecimalSeparator`·`TemporalDecimalFraction` 뿐이다. (출처: [ECMA-262 초안](https://tc39.es/ecma262/), 2026-12-17 판, 1차)
@@ -844,6 +845,7 @@ WebKit 블로그의 「WebKit Features for Safari 27.3」(2026-12-14)이 "Safari
 | 83 | WebKit Features for Safari 27.3 | https://webkit.org/blog/18661/webkit-features-for-safari-27-3/ | 2026-12-14 |
 | 84 | webstatus.dev — temporal · `baseline_date:2026-12-11..2026-12-22` 질의 | https://api.webstatus.dev/v1/features/temporal · https://api.webstatus.dev/v1/features?q=baseline_date:2026-12-11..2026-12-22 | 2026-12-22 열람 |
 | 85 | Deno 블로그 피드 | https://deno.com/feed | 2026-12-22 열람 |
+| 86 | tc39/agendas — 117번째(2026-11) · 118번째(2027-02) 회의 안건 | https://github.com/tc39/agendas | 2026-12-22 열람 |
 
 2026-12-22 판에서 다시 연 앞 번호의 목록 페이지는 tc39/proposals 커밋 기록 · denoland/deno 릴리스 · react/react 보안 권고 · React 블로그 목록 · USPTO 사건 기록(마지막 기록이 여전히 2026-11-23 의 29·30번)이다.
 

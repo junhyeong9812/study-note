@@ -384,13 +384,13 @@ webstatus.dev 에서 `baseline_date:2026-12-11..2026-12-22` 로 물으면 **24�
 - **갈래 ③ · 쿠키 뒷정리의 줄기** — `gpc`(Global Privacy Control)가 newly(2026-12-14)다. WebKit 글은 "Safari 27.3 adds an advanced user setting to enable Global Privacy Control." 이라 적는다. ⚠️ 위 「중단된 API 의 뒷정리」 절은 ChromeStatus 를 따라 GPC 를 Chrome 157 항목으로 적었는데, webstatus.dev 의 `gpc` 항목은 Chrome 의 구현을 159(2026-12-08)로 적는다 — 두 1차 출처의 버전이 다르고, 이 문서는 맞추는 설명을 찾지 못했다.
 - `popover-hint`(`popover="hint"`)와 `dialog-closedby` 도 같은 날 newly 다 — 위 「popover」 줄의 이웃 기능이다.
 
-⚠️ **WebGPU 는 그대로 limited 다.** Safari 27.3 글에서 WebGPU 는 Web Inspector 의 Canvas 탭 개선으로만 나온다. Speculation Rules 도 그대로 limited 다(webstatus.dev, 2026-12-22).
+⚠️ **WebGPU 는 그대로 limited 다.** Safari 27.3 글은 WebGPU 에 subgroups 지원 등을 더하고 Web Inspector 의 Canvas 탭을 개선했다고 적지만("WebGPU adds support for subgroups"), webstatus.dev 의 `webgpu` 항목은 그대로 limited 다. Speculation Rules 도 그대로 limited 다(webstatus.dev, 2026-12-22).
 
 #### 2026-12-10 뒤 — Chrome · Firefox 는 수정판만, 독립 엔진 쪽은 Servo 0.9.0
 
 - **Chrome** — chromiumdash 일정표가 Chrome 160 의 정식일을 **2027-01-05** 로 적는다 — 159(2026-12-08) 다음 메이저는 이 열이틀에 없다. Chrome Releases 블로그의 2026-12-10 \~ 12-22 글(데스크톱 정식 업데이트 12-15 · 12-17 포함)에 "in the wild" 를 적은 글은 없다.
-- **Firefox** — 162 의 수정판 162.0.1(2026-12-15) · 162.0.2(2026-12-21)만 나왔다(Mozilla 의 product-details 데이터). 두 노트의 「Fixed」 항목은 시작 지연 · 화면 공유 · 오른쪽에서 왼쪽으로 쓰는 글자 같은 버그 수정이다.
-- **Servo** — 0.9.0 이 2026-12-11 에 나왔다. 글은 "Servo 0.9.0 is out, with 585 commits since 0.8.0!" 로 시작하고, `popover` 속성 지원을 첫 항목으로 든다. Ladybird 는 알파 뒤 새 글이 없다(뉴스 목록의 맨 위가 2026-11-23 의 알파 글이다).
+- **Firefox** — 162 의 수정판 162.0.1(2026-12-15) · 162.0.2(2026-12-21)만 나왔다(Mozilla 의 product-details 데이터). 두 노트의 「Fixed」 항목은 시작 지연 · 화면 공유 · 오른쪽에서 왼쪽으로 쓰는 글자 같은 버그 수정이고, 162.0.1 은 "Various security fixes." 한 줄도 적는다.
+- **Servo** — 0.9.0 이 2026-12-11 에 나왔다. 글은 "Servo 0.9.0 is out, with 585 commits since 0.8.0!" 로 시작하고, `popover` 속성 지원을 첫 항목으로 든다. Ladybird 는 2026-12-10 뒤 새 글이 없다(뉴스 목록의 맨 위가 2026-11-30 의 「This Month in Ladybird - November 2026」이고, 그 앞이 2026-11-23 의 알파 글이다).
 
 #### 2026-12-10 뒤 — Interop 2027: 선정 기한은 지났지만 발표는 아직이다
 

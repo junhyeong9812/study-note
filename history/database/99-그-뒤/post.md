@@ -454,7 +454,7 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 
 #### 2026-09-20 뒤 — pgvector 1.0.0 (2026-12-08), MongoDB 9.0 (2026-09-28)
 
-**pgvector 가 1.0.0 이 됐다 — 2026-12-08, 이 문서 기준일의 이틀 전이다.**\
+**pgvector 가 1.0.0 이 됐다 — 2026-12-08, 2026-12-10 판 기준일의 이틀 전이다.**\
 그 앞에는 0.8.7(2026-10-01)이 있었다 — "Fixed buffer overflow with IVFFlat index build" 와 `avg` 오류 수정 둘뿐인 수정판이다.
 
 1.0.0 의 CHANGELOG 는 기본값을 바꾸는 항목으로 시작한다.
@@ -489,7 +489,7 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 ### 2026-12-10 뒤 — 2026-12-22 까지: 아홉 제품을 다시 훑었다
 
 2026-12-22 에 **같은 아홉 제품**의 같은 색인을 다시 열어 2026-12-10 뒤의 항목을 날짜로 걸렀다(범위를 넓히지 않았다).\
-열이틀 동안 **새 메이저 정식판은 없었다.** 눈에 띄는 것은 MySQL 의 다음 Early Access 하나이고, 나머지는 패치이거나 항목이 없다.
+열이틀 동안 **새 메이저 정식판은 없었다.** 눈에 띄는 것은 MySQL 의 다음 Early Access 와 PostgreSQL 의 마이너 릴리스 일정 변경 발표이고, 나머지는 패치이거나 항목이 없다.
 
 **MySQL — 27.1.0 Early Access (2026-12-11).**\
 26.10 릴리스 노트 색인의 맨 위 항목이 "Changes in MySQL 27.1.0 (2026-12-11 (Early Access Release))" 다 — 9월의 26.10.0 처럼 **Early Access 로 먼저 나온 판**이다.\
@@ -501,7 +501,7 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 
 | 제품 | 2026-12-10 \~ 12-22 에서 확인한 것 | 연 곳 |
 |---|---|---|
-| **PostgreSQL** | 뉴스 색인의 마지막 항목이 여전히 "PostgreSQL 19 Released!"(2026-11-19) — 새 발표 0건 | 뉴스 색인 |
+| **PostgreSQL** | 새 릴리스 0건. 발표 하나 — "Changes to the PostgreSQL Minor Release Schedule"(2026-12-11): 2027-02 부터 마이너 업데이트를 짝수 달 둘째 목요일에 낸다("the second Thursday of even numbered months"), 2027년 첫 날짜는 2027-02-11 | 뉴스 색인 · 발표 본문 |
 | **DuckDB** | 버전 릴리스 0건. 「Release」 분류 글은 하나 — "The dux Local User Interface for DuckDB (Preview)"(12-16), 요약 첫 문장 "We're previewing dux, a new native DuckDB app for macOS and Windows." | 뉴스 색인 · 글 본문 |
 | **CockroachDB** | 권고 색인에 새 항목 0건(맨 위가 여전히 2026-11-18 의 C20261118-1). 「Upcoming」 표의 v27.1 은 그대로 Innovation · "2027 Q1" | 권고 색인 · 릴리스 색인 |
 | **YugabyteDB** | 새 시리즈 없음. v2026.1 의 패치 v2026.1.3.3(12-16) | 릴리스 색인 + v2026.1 시리즈 노트 |
@@ -510,7 +510,7 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 | **pgvector** | 릴리스 0건 — CHANGELOG 맨 위가 "1.0.1 (unreleased)" | CHANGELOG |
 | **MongoDB** | 9.0.10(Dec 16, 2026) — "Issues fixed" 다섯 줄. 9.0.9 와 달리 CVE 항목이 없다(`CVE` 0회) | 9.0 릴리스 노트 |
 
-출처 — [MySQL 26.10 Release Notes 색인 (dev.mysql.com)](https://dev.mysql.com/doc/relnotes/mysql/26.10/en/) · [Changes in MySQL 27.1.0 (dev.mysql.com)](https://dev.mysql.com/doc/relnotes/mysql/26.10/en/news-27-1-0.html) · [MySQL 9.7 Release Notes 색인](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/) · [The dux Local User Interface for DuckDB (Preview) (duckdb.org, 2026-12-16)](https://duckdb.org/2026/12/16/dux-preview.html) · [Release Notes for MongoDB 9.0 (mongodb.com)](https://www.mongodb.com/docs/manual/release-notes/9.0/) · 그 밖의 색인은 앞 절들의 출처와 같다
+출처 — [Changes to the PostgreSQL Minor Release Schedule (postgresql.org, 2026-12-11)](https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/) · [MySQL 26.10 Release Notes 색인 (dev.mysql.com)](https://dev.mysql.com/doc/relnotes/mysql/26.10/en/) · [Changes in MySQL 27.1.0 (dev.mysql.com)](https://dev.mysql.com/doc/relnotes/mysql/26.10/en/news-27-1-0.html) · [MySQL 9.7 Release Notes 색인](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/) · [The dux Local User Interface for DuckDB (Preview) (duckdb.org, 2026-12-16)](https://duckdb.org/2026/12/16/dux-preview.html) · [Release Notes for MongoDB 9.0 (mongodb.com)](https://www.mongodb.com/docs/manual/release-notes/9.0/) · 그 밖의 색인은 앞 절들의 출처와 같다
 
 ---
 
@@ -692,6 +692,7 @@ CockroachDB 의 「Upcoming」 표는 v27.1 을 여전히 "2027 Q1" 로 적고, 
 | P23 | The dux Local User Interface for DuckDB (Preview) | 2026-12-16 | https://duckdb.org/2026/12/16/dux-preview.html |
 | P24 | Release Notes for MongoDB 9.0 (다시 열람 — 9.0.10) | 9.0.10 = 2026-12-16 | https://www.mongodb.com/docs/manual/release-notes/9.0/ |
 | P25 | v2026.1 series 릴리스 노트 (다시 열람 — v2026.1.3.3) | v2026.1.3.3 = 2026-12-16 | https://docs.yugabyte.com/preview/releases/ybdb-releases/v2026.1/ |
+| P26 | Changes to the PostgreSQL Minor Release Schedule | 2026-12-11 | https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/ |
 
 **색인 출처** — 「없었다」를 세기 위해 연 목록 페이지들
 
@@ -711,7 +712,7 @@ CockroachDB 의 「Upcoming」 표는 v27.1 을 여전히 "2027 Q1" 로 적고, 
 | X12 | 2026-09-20 뒤 — TiDB 릴리스 (0건) | https://github.com/pingcap/tidb/releases |
 | X13 | 2026-09-20 뒤 — Valkey 릴리스 태그·날짜 (2026-09-20 판의 창도 다시 봄) | https://github.com/valkey-io/valkey/releases |
 | X14 | 2026-09-20 뒤 — MongoDB Current Stable Release (9.0-series) | https://www.mongodb.com/docs/manual/release-notes/ |
-| X15 | 2026-12-10 뒤 — 같은 아홉 제품의 색인을 다시 연 것: PostgreSQL 뉴스(0건) · MySQL 26.10 · 9.7 노트 색인(WebFetch) · DuckDB 뉴스 · CockroachDB 릴리스 · 권고 색인 · YugabyteDB 색인 · TiDB · Valkey GitHub releases · pgvector CHANGELOG · MongoDB 색인 | X1 · X8 · X6 · X9 · X10 · P18b · X11 · X12 · X13 · P20 · X14 의 URL |
+| X15 | 2026-12-10 뒤 — 같은 아홉 제품의 색인을 다시 연 것: PostgreSQL 뉴스(발표 1건 — P26) · MySQL 26.10 · 9.7 노트 색인(WebFetch) · DuckDB 뉴스 · CockroachDB 릴리스 · 권고 색인 · YugabyteDB 색인 · TiDB · Valkey GitHub releases · pgvector CHANGELOG · MongoDB 색인 | X1 · X8 · X6 · X9 · X10 · P18b · X11 · X12 · X13 · P20 · X14 의 URL |
 
 **2차 출처** — 길잡이로만 썼고, 본문 사실은 전부 위 1차에서 확인했다.\
 이 문서 본문에는 2차 출처에만 근거한 문장이 **없다.**

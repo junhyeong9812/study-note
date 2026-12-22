@@ -334,7 +334,7 @@ CRITICAL 4건은 이렇다(권고 제목 그대로).
 ### 9. 2026-12-10 뒤 — 12월의 패치 날: 2026-12-17
 
 7절의 새 방식으로 두 번째 패치 날이 왔다.\
-GitHub releases 가 적는 시각(UTC)으로 Framework **v7.1.1 · v7.0.12** 는 2026-12-17, Boot **v4.2.1 · v4.1.4 · v4.0.11** 은 2026-12-18 이고, 블로그 공지 「Spring Boot 4.2.1 available now」의 날짜는 2026-12-17 이다.\
+GitHub releases 가 적는 시각(UTC)으로 Framework **v7.1.1 · v7.0.12** 는 2026-12-17, Boot **v4.2.1 · v4.1.4 · v4.0.11** 은 2026-12-18 이고, 블로그 공지 「Spring Boot 4.2.1 available now」 · 「Spring Boot 4.1.4 available now」 · 「Spring Boot 4.0.11 available now」의 날짜는 모두 2026-12-17 이다.\
 같은 공지는 4.2.1 이 "78 bug fixes, documentation improvements, and dependency upgrades" 를 담았고 CVE 네 건(CVE-2026-59463 \~ 59466)을 고쳤다고 적는다.
 
 ⚠️ **날짜가 7절의 규칙과 맞지 않는다.**\
@@ -407,14 +407,14 @@ CRITICAL 두 건은 모두 Spring LDAP 이다(권고 제목 그대로).
 - **Spring Boot 4.0.x 의 OSS 지원** — 2026-12-31 에 끝난다(3절). 아직 끝나지 않았다.
 - **Spring Framework 7.1.1** — 7.1 릴리스 노트가 Hibernate Validator 9.2 지원을 7.1.1 의 일로 적지만, 2026-12-10 의 릴리스 목록에서는 `7.1.1-SNAPSHOT` 이다(1절).
 - **Spring Boot 4.2 와 Spring Cloud Bindings 의 비호환** — 4.2 릴리스 노트가 "Until this is addressed" 라 적은 채로 열려 있다(2절).
+- **Spring AI Agent** — Spring AI 2.1.0 GA 공지가 "starts incubating in early December" 라 적은 새 프로젝트다. 인큐베이팅은 정식이 아니다.\
+  예고대로 2026-12-03 의 글 「Introducing Spring AI Agent: Type-Safe Agentic Foundations for Java and Kotlin」이 공개를 알렸다 — "Spring AI Agent is incubating in spring-projects-experimental/spring-ai-agent for the next few months" 이고, 그 뒤 "We then plan to merge it into Spring AI as part of Spring AI 3.0 to be released in May 2027." 라 적는다. 같은 글은 JetBrains 와 협업해("Built in strategic collaboration with JetBrains") 만들었고 Java 와 Kotlin 개발자 둘 다를 겨냥한다고 적는다("the goal to give both Java and Kotlin developers a robust and powerful agentic framework on the JVM"). Spring AI 3.0 은 **계획**이지 나온 것이 아니다.
 
 2026-12-10 뒤 — 위 다섯 줄을 2026-12-22 에 다시 본 결과다.\
 `RestTemplate` 의 제거와 Spring AI Agent 는 바뀐 것이 없다.\
 4.0.x 의 OSS 지원은 2026-12-31 종료를 앞두고 4.0.11 이 OSS 로 나왔다.\
 **Framework 7.1.1 은 나왔다**(2026-12-17 — 9절).\
 Spring Cloud Bindings 의 비호환은 4.2 릴리스 노트에 같은 문장 그대로다(위키 표기 "edited this page Nov 20, 2026").
-- **Spring AI Agent** — Spring AI 2.1.0 GA 공지가 "starts incubating in early December" 라 적은 새 프로젝트다. 인큐베이팅은 정식이 아니다.\
-  예고대로 2026-12-03 의 글 「Introducing Spring AI Agent: Type-Safe Agentic Foundations for Java and Kotlin」이 공개를 알렸다 — "Spring AI Agent is incubating in spring-projects-experimental/spring-ai-agent for the next few months" 이고, 그 뒤 "We then plan to merge it into Spring AI as part of Spring AI 3.0 to be released in May 2027." 라 적는다. 같은 글은 JetBrains 와 협업해("Built in strategic collaboration with JetBrains") 만들었고 Java 와 Kotlin 개발자 둘 다를 겨냥한다고 적는다("the goal to give both Java and Kotlin developers a robust and powerful agentic framework on the JVM"). Spring AI 3.0 은 **계획**이지 나온 것이 아니다.
 
 ### 2026-09-20 에 적은 것 — 그 뒤
 
@@ -463,8 +463,8 @@ Spring Cloud Bindings 의 비호환은 4.2 릴리스 노트에 같은 문장 그
   찾지 못했다. 같은 releases 목록에서 Spring Security 의 마지막 글은 2026-10-23 의 「Spring Security 7.2.0-RC1 Available Now」 와 「Spring Security 7.0.8 and 7.1.2 Available Now」다. 6절의 날짜는 GitHub releases 의 것이다.
 - **2026-12-10 뒤 — 12월의 패치 날이 7절의 규칙보다 한 주 앞(12-17)인 까닭.**\
   찾지 못했다. 연 곳: 블로그 releases 목록과 블로그 첫 화면의 2026-12-01 \~ 12-22 글 주소(제목) — 날짜를 옮긴다고 알리는 글이 없다. 「Spring Boot 4.2.1 available now」 본문에도 그런 문장이 없다. 12월의 패치 날이 17일이었다는 것만 위 릴리스 날짜로 확인했다.
-- **2026-12-10 뒤 — Spring Framework 7.1.1 · 7.0.12 와 Boot 4.1.4 · 4.0.11 의 블로그 공지.**\
-  찾지 못했다. 같은 목록의 2026-12-17 · 18 글은 Boot 4.2.1 · Batch · Data · Spring-WS · AI · AMQP · Cloud · Integration 이고, 이 넷의 공지는 없다. 9절의 날짜는 GitHub releases 의 것이다.
+- **2026-12-10 뒤 — Spring Framework 7.1.1 · 7.0.12 의 블로그 공지.**\
+  찾지 못했다. 같은 목록의 2026-12-17 · 18 글은 Boot 4.2.1 · 4.1.4 · 4.0.11 · Batch · Data · Spring-WS · AI · AMQP · Cloud · Integration 이고, Framework 의 두 판의 공지는 없다. 9절의 Framework 날짜는 GitHub releases 의 것이다.
 
 ## 용어 풀이
 
@@ -625,6 +625,8 @@ GA·마일스톤·OSS/상용 지원은 본문 첫 등장 자리에 이미 풀어
 | v7.1.1 릴리스 페이지(Hibernate Validator 9.2 BeanProvider SPI 항목) | 2026-12-17 | https://github.com/spring-projects/spring-framework/releases/tag/v7.1.1 |
 | Releases · spring-projects/spring-boot (GitHub) — v4.2.1 · v4.1.4 · v4.0.11 | 2026-12-18 (UTC) | https://github.com/spring-projects/spring-boot/releases |
 | Spring Boot 4.2.1 available now | 2026-12-17 | https://spring.io/blog/2026/12/17/spring-boot-4-2-1-available-now |
+| Spring Boot 4.1.4 available now | 2026-12-17 | https://spring.io/blog/2026/12/17/spring-boot-4-1-4-available-now |
+| Spring Boot 4.0.11 available now | 2026-12-17 | https://spring.io/blog/2026/12/17/spring-boot-4-0-11-available-now |
 | Spring Framework releases API(7.1.1 · 7.0.12 GA) | (수시 갱신) | https://api.spring.io/projects/spring-framework/releases |
 | Spring Boot releases API(4.2.1 · 4.1.4 · 4.0.11 GA) | (수시 갱신) | https://api.spring.io/projects/spring-boot/releases |
 | Spring Boot generations API(4.0.x OSS 지원 종료 2026-12-31 그대로) | (수시 갱신) | https://api.spring.io/projects/spring-boot/generations |
