@@ -7,20 +7,21 @@
 ## 한눈에 — 쉽게 말하면
 
 짐을 싸다가 가방이 닫히지 않을 때, 더 큰 가방을 사는 사람이 있고 짐을 덜어 내는 사람이 있다.\
-2007년 9월, C++ 표준 위원회가 다음 판에 넣을 새 기능을 소개하는 강연을 들은 Rob Pike 는 뒤쪽을 골랐다 — 그는 그때 "C++ 의 문제가 기능이 모자라서라고 위원회가 정말 믿는가"를 스스로에게 물었다고 적는다([Less is exponentially more](https://commandcenter.blogspot.com/2012/06/less-is-exponentially-more.html), 2012-06-25).\
-그 뒤 4년 반 동안 Go 팀은 언어를 공개해 놓고 계속 고쳤고, 2012-03-28 의 Go 1 에서 "이제부터는 고치더라도 지금 쓴 코드를 깨지 않는다"고 약속했다([Go version 1 is released](https://go.dev/blog/go1), 2012-03-28).
+2007년 9월, C++ 표준 위원회에서 일하는 Google 직원들이 다음 판에 들어올 새 기능을 소개하는 강연을 들은 Rob Pike 는 뒤쪽을 골랐다 — 그는 그때 "C++ 의 문제가 기능이 모자라서라고 위원회가 정말 믿는가"를 스스로에게 물었다고 적는다([Less is exponentially more](https://commandcenter.blogspot.com/2012/06/less-is-exponentially-more.html), 2012-06-25).\
+그 뒤 Go 팀은 2009년 11월에 언어를 공개하고도 계속 고쳤고, 2012-03-28 의 Go 1 에서 "이제부터는 고치더라도 지금 쓴 코드를 깨지 않는다"고 약속했다([Go version 1 is released](https://go.dev/blog/go1), 2012-03-28).
 
 ```text
-2007-09   빌드를 기다리던 세 사람이 새 언어의 목표를 칠판에 적는다
+2007-09   세 사람이 새 언어의 목표를 칠판에 적는다
    |
    v
-2008      컴파일러 둘이 따로 자란다 (Ken Thompson 의 컴파일러 · Ian Taylor 의 GCC 앞단)
+2008      컴파일러 둘이 따로 자란다 (Ken Thompson 의 컴파일러 · Ian Taylor 의 GCC 앞단,
+          GCC = GNU Compiler Collection, GNU 프로젝트의 컴파일러 모음)
    |
    v
 2009-11   공개 — "실험적인 새 언어"
    |
    v
-2009 ~ 2012   공개한 채로 고친다 — 주간 스냅샷, gofmt 로 일괄 수정, gofix 로 API 이전
+2009 ~ 2012   공개한 채로 고친다 — 주간 스냅샷, gofmt 로 일괄 수정, gofix 로 API(라이브러리를 부르는 약속) 이전
    |
    v
 2012-03   Go 1 — 고칠 것을 한꺼번에 고치고, 그 뒤로는 소스 호환을 약속한다
@@ -35,18 +36,18 @@
 | 사건 | 날짜 | 출처 |
 |------|------|------|
 | 세 사람이 칠판에 새 언어의 목표를 적기 시작 | 2007-09-21 | [Go FAQ — What is the history of the project?](https://go.dev/doc/faq#history) |
-| 언어 명세의 첫 커밋 "Go spec starting point." | 2008-03-03 (커밋 기록의 UTC 시각) | [golang/go 커밋 18c5b48](https://github.com/golang/go/commit/18c5b488a3b2e218c0e0cf2a7d4820d9da93a554) |
+| 언어 명세의 첫 커밋 "Go spec starting point." | 2008-03-03 (커밋 기록의 UTC 시각 — UTC 는 협정 세계시) | [golang/go 커밋 18c5b48](https://github.com/golang/go/commit/18c5b488a3b2e218c0e0cf2a7d4820d9da93a554) |
 | Ian Taylor 가 GCC 앞단을 따로 시작 | 2008-05 | [Go FAQ](https://go.dev/doc/faq#history) |
 | 공개 오픈 소스 프로젝트가 됨 | 2009-11-10 | [Go FAQ](https://go.dev/doc/faq#history) · [Hey! Ho! Let's Go!](https://opensource.googleblog.com/2009/11/hey-ho-lets-go.html) |
 | 첫 "안정 릴리스" 태그 r56 | 2011-03-16 | [Pre-Go 1 Release History](https://go.dev/doc/devel/pre_go1) |
 | Go 1 | 2012-03-28 | [Release History](https://go.dev/doc/devel/release) · [Go version 1 is released](https://go.dev/blog/go1) |
 
-설계자 셋은 Robert Griesemer · Rob Pike · Ken Thompson 이다([Go FAQ](https://go.dev/doc/faq#history)).
+설계자 셋은 Robert Griesemer · Rob Pike · Ken Thompson 이다([Go FAQ](https://go.dev/doc/faq#history) — FAQ 는 Frequently Asked Questions, 자주 묻는 질문에 답한 공식 문서).
 
 ## 시대적 배경 — 그전에는 어땠나
 
 Go FAQ 는 2007년의 세상을 이렇게 적는다 — 운영 소프트웨어는 대개 C++ 나 Java 로 쓰였고, GitHub 는 아직 없었고, 대부분의 컴퓨터는 아직 멀티프로세서가 아니었다([Go FAQ — What is the purpose of the project?](https://go.dev/doc/faq#What_is_the_purpose_of_the_project)).\
-FAQ 가 꼽는 불만은 언어의 표현력이 아니라 일의 방식이었다 — "One had to choose either efficient compilation, efficient execution, or ease of programming; all three were not available in the same mainstream language."([Go FAQ — Why did you create a new language?](https://go.dev/doc/faq#creating_a_new_language))\
+FAQ 는 불만을 이렇게 적는다 — "One had to choose either efficient compilation, efficient execution, or ease of programming; all three were not available in the same mainstream language."([Go FAQ — Why did you create a new language?](https://go.dev/doc/faq#creating_a_new_language))\
 빠르게 컴파일되는 언어, 빠르게 실행되는 언어, 쓰기 쉬운 언어 가운데 하나를 골라야 했다는 뜻이다.\
 같은 답은 그 결과도 적는다 — "Programmers who could were choosing ease over safety and efficiency by moving to dynamically typed languages such as Python and JavaScript rather than C++ or, to a lesser extent, Java."(같은 곳)
 
@@ -80,13 +81,13 @@ C++ 의 의존성 (2007, Google 의 큰 바이너리 하나)
 
 ### 1) 45분짜리 빌드와 C++0x 강연 (2007-09)
 
-Rob Pike 는 2012년 6월 Go SF 모임에서 한 강연의 원고를 자기 블로그에 올렸다([Less is exponentially more](https://commandcenter.blogspot.com/2012/06/less-is-exponentially-more.html), 2012-06-25 — 아래 이 절의 문장은 모두 이 글).\
+Rob Pike 는 2012년 6월 Go SF(샌프란시스코) 모임에서 한 강연의 원고를 자기 블로그에 올렸다([Less is exponentially more](https://commandcenter.blogspot.com/2012/06/less-is-exponentially-more.html), 2012-06-25 — 아래 이 절의 문장은 모두 이 글).\
 그는 "Back around September 2007" 큰 Google C++ 프로그램을 고치고 있었고, 컴파일이 분산 컴파일 클러스터에서 약 45분 걸렸다("my compilations were taking about 45 minutes on our huge distributed compile cluster").\
 그때 C++ 표준 위원회에서 일하는 Google 직원들이 C++0x(지금의 C++11)에 들어올 것을 소개하는 강연이 있었고, 한 시간 동안 "something like 35 new features" 를 들었다고 적는다.\
 그가 스스로에게 던진 물음은 이것이었다 — "Did the C++ committee really believe that was wrong with C++ was that it didn't have enough features?"
 
 > **C++0x** — 2000년대에 준비하던 C++ 의 다음 표준을 부르던 이름. 그 표준이 2011년에 나와 C++11 이 되었다(Pike 의 글: "It's now known as C++11").\
-> 예: Pike 가 그 강연에서 들었다고 든 기능은 rvalue 참조, 가변 인자 템플릿, 사용자 정의 리터럴이다.
+> 예: Pike 가 그 강연에서 들은 기능의 예로 든 것은 rvalue 참조, 가변 인자 템플릿, 사용자 정의 리터럴이다.
 
 Pike 는 그보다 몇 달 전 1980년대에 만든 동시성 장난감 언어 Newsqueak 에 대한 강연을 했고, 그 생각을 C++ 에 들여오려다 실패해 접어 두었다고 적는다.\
 강연에서 돌아와 컴파일을 다시 걸어 놓고 Robert Griesemer 에게 질문을 쏟아냈고, 컴파일이 끝나기 전에 Ken Thompson 을 끌어들여 무언가를 하기로 정했다고 한다.\
@@ -94,7 +95,7 @@ Pike 는 그보다 몇 달 전 1980년대에 만든 동시성 장난감 언어 N
 이름도 그 메일에서 나왔다 — "Rob: name: 'go'. you can invent reasons for this name but it has nice properties. it's short, easy to type."
 
 Go FAQ 는 이 시작을 날짜로 적는다 — "Robert Griesemer, Rob Pike and Ken Thompson started sketching the goals for a new language on the white board on September 21, 2007."([Go FAQ](https://go.dev/doc/faq#history))\
-「Go at Google」은 "45분짜리 빌드 도중에 Go 가 구상됐다"는 이야기를 사실이 아니라 **"The origin myth for Go"** 라고 부른다([Go at Google](https://go.dev/talks/2012/splash.article) §6).\
+「Go at Google」은 "45분짜리 빌드 도중에 Go 가 구상됐다"는 이야기를 **"The origin myth for Go"**(Go 의 기원 신화)로 소개한다([Go at Google](https://go.dev/talks/2012/splash.article) §6).\
 그래서 이 편은 그것을 사실로 단정하지 않는다. 확인되는 것은 Pike 자신이 적은 두 가지 — 컴파일이 45분 걸리던 때였다는 것, 그리고 C++0x 강연 직후에 세 사람이 모였다는 것 — 이다.
 
 ### 2) 무엇을 빼고 무엇을 넣었나 — 설계의 기준 (2007 ~ 2008)
@@ -177,7 +178,7 @@ FAQ 의 역사 절은 2008년을 이렇게 적는다([Go FAQ](https://go.dev/doc
 "Russ Cox joined in late 2008 and helped move the language and libraries from prototype to reality."\
 저장소에 남은 명세의 첫 커밋은 Robert Griesemer 의 "Go spec starting point." 이고, 기록된 시각은 2008-03-03 04:47 UTC 다([golang/go 커밋 18c5b48](https://github.com/golang/go/commit/18c5b488a3b2e218c0e0cf2a7d4820d9da93a554)).
 
-컴파일러를 무엇으로 쓸지에서 Go 는 [Rust](../rust/01-탄생-1.0.md) 와 다른 길을 갔다. Rust 는 LLVM 을 백엔드로 삼았지만, Go FAQ 는 이렇게 적는다 — "At the beginning of the project we considered using LLVM for gc but decided it was too large and slow to meet our performance goals."([Go FAQ — What compiler technology is used to build the compilers?](https://go.dev/doc/faq#What_compiler_technology_is_used_to_build_the_compilers))\
+컴파일러를 무엇으로 쓸지에서 Go 는 [Rust](../rust/01-탄생-1.0.md) 와 다른 길을 갔다. Rust 는 LLVM(여러 언어의 컴파일러가 함께 쓰는 코드 생성 · 최적화 기반)을 백엔드로 삼았지만, Go FAQ 는 이렇게 적는다 — "At the beginning of the project we considered using LLVM for gc but decided it was too large and slow to meet our performance goals."([Go FAQ — What compiler technology is used to build the compilers?](https://go.dev/doc/faq#What_compiler_technology_is_used_to_build_the_compilers))\
 같은 답은 기본 컴파일러 gc 가 처음에 C 로 쓰였다고 적는다 — "Gc was originally written in C because of the difficulties of bootstrapping". Go 환경을 세우려면 Go 컴파일러가 먼저 있어야 한다는 뜻이다("you’d need a Go compiler to set up a Go environment").\
 그리고 처음부터 Go 로 Go 를 컴파일하지 않은 것을 장점으로 본다 — "Not being self-hosting from the beginning allowed Go’s design to concentrate on its original use case, which was networked servers."\
 gc 가 Go 로 다시 쓰인 것은 1.5 에서다(같은 곳). 그 이야기는 03편(준비 중)이 맡는다.
@@ -209,7 +210,7 @@ gofmt -r 'a[b:len(a)] -> a[b:]'
 > **gofmt** — Go 소스를 정해진 한 가지 꼴로 다시 찍어 내는 도구.\
 > 예: FAQ 는 여는 중괄호를 다음 줄에 둘 수 없는 까닭을 설명하며 "the advantages of a single, programmatically mandated format for all Go programs greatly outweigh any perceived disadvantages of the particular style" 이라고 적는다([Go FAQ](https://go.dev/doc/faq#semicolons)).
 
-API 가 바뀔 때는 gofix 를 만들었다. Russ Cox 는 2011-04-15 글에서 HTTP 서버 핸들러 · `net.Dial` · `os.Open` · `reflect` 를 쓰는 코드가 다음 판에서 빌드되지 않을 것이라고 알리며 "Gofix is a new tool that reduces the amount of effort it takes to update existing code." 라고 적는다([Introducing Gofix](https://go.dev/blog/introducing-gofix), 2011-04-15).\
+API 가 바뀔 때는 gofix 를 만들었다. Russ Cox 는 2011-04-15 글에서 HTTP(웹의 요청 · 응답 규약) 서버 핸들러 · `net.Dial` · `os.Open` · `reflect` 를 쓰는 코드가 다음 판에서 빌드되지 않을 것이라고 알리며 "Gofix is a new tool that reduces the amount of effort it takes to update existing code." 라고 적는다([Introducing Gofix](https://go.dev/blog/introducing-gofix), 2011-04-15).\
 gofix 는 옛 API 를 쓰는 자리를 찾아 새 API 로 고쳐 쓰고, 기계로 못 고치는 자리는 파일 이름과 줄 번호로 경고한다(같은 곳).\
 「Go at Google」은 이 도구 덕에 Go 1 직전에 맵 항목을 지우는 문법, 시간 값 API 같은 큰 변경을 할 수 있었다고 적는다([Go at Google](https://go.dev/talks/2012/splash.article) §17).
 
@@ -234,12 +235,12 @@ delete(m, k)
 
 (두 줄 모두 Go 1 릴리스 노트의 예 그대로다. go fix 는 앞의 꼴을 뒤의 꼴로 바꾸되, 안전하게 바꿀 수 없는 자리는 사람이 보도록 표시한다.)\
 같은 판에 `error` 가 `os.Error` 에서 내장 인터페이스 타입으로 옮겨졌고, 오류가 운영 체제보다 더 근본적이라는 것이 그 까닭이었다(같은 곳 「The error type and errors package」).\
-빌드 도구도 바뀌었다 — 새 `go` 명령은 소스 코드에서 의존성을 찾아 makefile 을 없앴고, 발표 글은 "No more build scripts!" 라고 적는다([Go version 1 is released](https://go.dev/blog/go1)).
+빌드 도구도 바뀌었다 — 새 `go` 명령은 Go 소스 자체에서 빌드 방법을 끌어내 Makefile 이 필요 없게 했고, 발표 글은 "No more build scripts!" 라고 적는다([Go version 1 is released](https://go.dev/blog/go1)).
 
 약속의 내용은 「Go 1 and the Future of Go Programs」 문서에 있다([go1compat](https://go.dev/doc/go1compat) — 지금 열리는 판이고, Go 1.4 의 syscall 동결처럼 뒤에 더한 문장도 들어 있다).\
 "It is intended that programs written to the Go 1 specification will continue to compile and run correctly, unchanged, over the lifetime of that specification."\
 약속의 범위는 소스다 — "Compatibility is at the source level." 컴파일된 패키지의 바이너리 호환은 약속하지 않는다(같은 곳).\
-예외도 처음부터 적어 두었다 — 보안 문제, 명세에 없는 동작에 기댄 프로그램, 명세의 오류, 버그에 기댄 프로그램, 키 없는 구조체 리터럴, `import .`, `unsafe` 가 그것이다(같은 곳 「Expectations」).
+예외도 적어 두었다 — Go 1 때의 판(go1 태그)에 이미 보안 문제, 명세에 없는 동작에 기댄 프로그램, 명세의 오류, 버그에 기댄 프로그램, 키 없는 구조체 리터럴, `import .` 여섯이 있었고([go1 태그의 go1compat](https://github.com/golang/go/blob/go1/doc/go1compat.html) 「Expectations」), 지금 판에는 메서드를 더해 생기는 이름 충돌과 `unsafe` 가 더해져 있다(같은 곳 · [go1compat](https://go.dev/doc/go1compat)).
 
 ```text
 Go 1 전 (2009-11 ~ 2012-03)              Go 1 뒤 (2012-03 ~ )
@@ -260,8 +261,7 @@ Go 1 전 (2009-11 ~ 2012-03)              Go 1 뒤 (2012-03 ~ )
 *(이 절은 이 편의 출처가 직접 적은 평가만 옮긴다. 뒤의 사건은 해당 편으로 넘긴다.)*
 
 **기능을 뺀 결정은 쓰는 사람을 바꿔 놓았다.** Pike 는 Go 를 내놓고 가장 놀란 것이 사용자의 출신이라고 적는다 — "most Go programmers come from languages like Python and Ruby. Very few come from C++."([Less is exponentially more](https://commandcenter.blogspot.com/2012/06/less-is-exponentially-more.html))\
-그의 풀이는 이렇다 — Python · Ruby 사용자는 표현력을 크게 잃지 않고 성능과 동시성을 얻지만, C++ 사용자는 애써 얻은 세밀한 통제를 내놓고 싶어 하지 않는다(같은 곳).\
-이것은 FAQ 의 첫 불만(쓰기 쉬운 언어와 빠른 언어 가운데 하나를 골라야 했다)에 대한 답이 어느 쪽 사람들에게 먼저 닿았는지를 보여 준다.
+그의 풀이는 이렇다 — Python · Ruby 사용자는 표현력을 크게 잃지 않고 성능과 동시성을 얻지만, C++ 사용자는 애써 얻은 세밀한 통제를 내놓고 싶어 하지 않는다(같은 곳).
 
 **Go 1 의 약속은 그 뒤 모든 변경의 틀이 되었다.** go1compat 는 "At some indefinite point, a Go 2 specification may arise" 라고 여지를 남겼지만, 그때까지 Go 1 프로그램은 점 릴리스에서도 계속 돈다고 적는다([go1compat](https://go.dev/doc/go1compat)).\
 약속을 지키며 언어의 동작을 어떻게 바꿨는지(루프 변수 · GODEBUG 등)는 06편(준비 중)이 다룬다.
@@ -278,7 +278,7 @@ Go 가 10주년에 돌아본 자리는 클라우드 인프라였다 — Russ Cox
 
 본문 안에서 이미 인용 블록으로 푼 말(`#include` · C++0x · 가비지 컬렉션 · 자체 호스팅 · gofmt)은 그 자리에 두고 여기서 되풀이하지 않았다.
 
-- **Newsqueak · Limbo** — Go FAQ 가 Go 의 동시성 쪽 조상으로 드는 언어들. Tony Hoare 의 CSP 에서 영향을 받았다([Go FAQ — What are Go’s ancestors?](https://go.dev/doc/faq#ancestors)).
+- **Newsqueak · Limbo** — Go FAQ 가 Go 의 동시성 쪽 조상으로 드는 언어들. Tony Hoare 의 CSP(Communicating Sequential Processes — 따로 도는 프로세스들이 메시지를 주고받는 모델)에서 영향을 받았다([Go FAQ — What are Go’s ancestors?](https://go.dev/doc/faq#ancestors)).
 - **gc · gccgo** — Go 의 두 컴파일러. gc 는 Go 배포판에 든 기본 컴파일러, gccgo 는 GCC 백엔드를 쓰는 C++ 로 쓴 앞단이다([Go FAQ](https://go.dev/doc/faq#What_compiler_technology_is_used_to_build_the_compilers)). go1compat 는 Go 1 이 이 두 컴파일러로 나왔다고 적는다.
 - **주간 스냅샷(weekly) / 안정 릴리스(release)** — Go 1 전의 판 내기 방식. 매주 태그를 달다가 2011-03 부터 한두 달에 한 번 고른 판에 `release` 태그를 달았다.
 - **gofix(go fix)** — 옛 API 를 쓰는 코드를 새 API 로 고쳐 쓰는 도구.
@@ -303,6 +303,7 @@ Go 가 10주년에 돌아본 자리는 클라우드 인프라였다 — Russ Cox
 | 11 | Go 1 Release Notes | https://go.dev/doc/go1 | 문서에 날짜 표기 없음 (2026-12-22 열람) |
 | 12 | Go 1 and the Future of Go Programs (go1compat) | https://go.dev/doc/go1compat | 지금 판 (2026-12-22 열람) |
 | 13 | Russ Cox — Go Turns 10 | https://go.dev/blog/10years | 2019-11-08 |
+| 14 | golang/go 저장소 go1 태그의 doc/go1compat.html (Go 1 때의 약속 문서) | https://github.com/golang/go/blob/go1/doc/go1compat.html | go1 태그 (2012-03) |
 
 ### 2차 출처
 
@@ -316,3 +317,4 @@ Go 가 10주년에 돌아본 자리는 클라우드 인프라였다 — Russ Cox
 | 2009-11 공개 때의 소개 영상 · 기술 강연의 내용 | 공지 글의 "Check out the video" 링크 | 영상은 열지 않았다. 그 내용은 쓰지 않았다 |
 | 2008-03-03 커밋의 현지 시각 | GitHub API 의 커밋 기록 | 기록은 UTC 시각만 준다. 그래서 날짜를 UTC 기준으로 적었다 |
 | Go 1 이 나온 정확한 시각 · 공지가 먼저인지 태그가 먼저인지 | Release History · 주간 스냅샷 기록 · 발표 글 | 날짜(2012-03-28)와 대응 스냅샷(weekly.2012-03-27)만 확인했다 |
+| "Pike 가 놀란 사용자의 출신이 FAQ 의 첫 불만에 대한 답이 어느 쪽에 먼저 닿았는지를 보여 준다"(영향과 의의의 첫 문단 끝) | Pike 의 글 · Go FAQ | 두 출처를 이은 이 편의 풀이이고, 어느 출처도 그렇게 적지 않는다. 그 절은 출처가 직접 적은 평가만 옮기므로 뺐다 |
