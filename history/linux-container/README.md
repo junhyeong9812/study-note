@@ -25,7 +25,8 @@
 ```
 
 그림 읽는 법 — 세로선은 읽는 순서이고, 편 사이의 인과를 뜻하지 않는다.\
-02 \~ 99 의 시기와 내용은 쓰기 전의 계획이다 — 편을 쓰며 1차 출처로 확인해 바뀔 수 있다.
+02 \~ 99 의 시기와 내용은 쓰기 전의 계획이다 — 편을 쓰며 1차 출처로 확인해 바뀔 수 있다.\
+그림의 약어 — GNU(Gnu's Not Unix) · GPL(GNU General Public License) · LXC(Linux Containers) · OCI(Open Container Initiative) · CRI(Container Runtime Interface) · CNCF(Cloud Native Computing Foundation).
 
 ## 구성
 

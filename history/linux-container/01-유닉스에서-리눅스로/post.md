@@ -9,12 +9,12 @@
 집을 짓는 모임이 있었다.\
 벽 · 창문 · 가구 · 연장은 거의 다 만들었는데, 집이 올라설 **기초**만 아직 붓지 못했다.\
 그때 다른 동네의 대학생이 자기 방에서 쓰려고 기초를 부어 보았고, 그 기초가 마침 모임의 집과 맞았다.\
-리눅스가 들어선 자리가 이렇다 — GNU 프로젝트가 운영체제의 나머지를 거의 다 만들어 두었고, 비어 있던 것은 커널이었다 [7].
+리눅스가 들어선 자리가 이렇다 — GNU(Gnu's Not Unix) 프로젝트가 운영체제의 나머지를 거의 다 만들어 두었고, 비어 있던 것은 커널이었다 [7].
 
 | 비유 | 실체 |
 |------|------|
 | 집을 짓는 모임 | GNU 프로젝트 — 1983 년에 Unix 와 호환되는 자유 소프트웨어 체계를 만들겠다고 나섰다 [4] |
-| 벽 · 창문 · 연장 | 컴파일러(GCC) · 셸 · 편집기 같은 GNU 의 프로그램들 [7] |
+| 벽 · 창문 · 연장 | 컴파일러 GCC(GNU 의 C 컴파일러) · 셸 · 편집기 같은 GNU 의 프로그램들 [7] |
 | 아직 붓지 못한 기초 | 커널 — GNU 의 커널 Hurd 는 1991 년에도 준비되지 않았다 [6] [13] |
 | 대학생이 부은 기초 | 헬싱키 대학의 Linus Torvalds 가 1991 년에 쓴 커널 [11] |
 | 기초를 누구나 쓰게 한 약속 | 1992 년 2 월 1 일부터 커널에 걸기로 한 GNU 일반 공중 사용 허가서(GPL) [12] |
@@ -51,13 +51,13 @@
 | 1983-09-27 | Richard Stallman 이 GNU 프로젝트를 알림(실제 시작은 1984-01) | [4] |
 | 1987 | Tanenbaum 이 교재의 부록으로 MINIX 의 전체 소스를 냄 | [3] |
 | 1989-02 · 1991-06 | GPL 1 판 · 2 판 | [8] [9] |
-| 1991-06 | 버클리의 Networking Release 2 — AT&T 코드를 걷어 낸 BSD 의 큰 덩어리 | [2] |
+| 1991-06 | 버클리의 Networking Release 2 — AT&T 코드를 걷어 낸 BSD(Berkeley Software Distribution, 버클리 대학이 유닉스 위에 쌓은 판)의 큰 덩어리 | [2] |
 | 1991-08-25 | Torvalds 가 comp.os.minix 에 "just a hobby" 글을 올림 | [11] |
 | 1991-09 | 0.01 소스 공개(공식 발표 없이 관심 있는 사람에게만 알림) | [11] [16] |
 | 1991-10-05 | 0.02 를 알리는 글 | [11] |
 | 1992-01-05 | 0.12 공개 — 저작권 조건을 GPL 로 바꾸겠다고 알림 | [11] [12] |
 | 1992-01-29 | Tanenbaum 의 "LINUX is obsolete" 글과 Torvalds 의 답글 | [13] |
-| 1992 \~ 1994-01 | USL(AT&T 의 자회사)이 BSDI 와 캘리포니아 대학을 상대로 낸 소송, 1994-01 에 합의 | [2] |
+| 1992 \~ 1994-01 | USL(Unix System Laboratories, AT&T 의 자회사)이 BSDI 와 캘리포니아 대학을 상대로 낸 소송, 1994-01 에 합의 | [2] |
 | 1994-03 | 리눅스 1.0 (kernel.org 의 `v1.0` 폴더에 1994-03-13 날짜로 놓임) | [15] |
 | 1994-06 | 소송이 풀린 BSD 판 4.4BSD-Lite 공개 | [2] |
 
@@ -68,22 +68,23 @@ kernel.org 에 남은 `linux-0.01.tar.gz` 를 풀면 가장 늦은 파일 날짜
 
 ### 1) 유닉스 — 함께 쓰는 시스템 (1969 ~ 1973)
 
-유닉스는 벨 연구소가 Multics 공동 개발에서 빠져나오던 1968 \~ 1969 년에 시작됐다 [1].\
+벨 연구소는 1968 \~ 1969 년에 Multics 공동 개발에서 빠져나오고 있었고, 유닉스는 그 어수선한 때인 1969 년에 태어났다 [1].\
 Ritchie 는 그때 지키고 싶었던 것을 "not just a good environment in which to do programming, but a system around which a fellowship could form" 이라고 적었다 [1].\
 첫 판은 잘 쓰이지 않던 PDP-7 컴퓨터 위에서 만들어졌고, 이름 "Unix" 는 1970 년에 Brian Kernighan 이 Multics 를 비틀어 지었다 [1].
 
 1973 년에는 커널을 C 로 다시 썼다 — Ritchie 는 이것을 "Perhaps the most important watershed" 라고 부른다 [1].\
+Ritchie 가 든 까닭은 이때 시스템이 지금의 꼴을 갖췄다는 것이다 — 밖에서 보이는 변화는 적었지만 속 구조가 "much more rational and general" 해졌고, C 가 시스템 프로그래밍에 쓸 만한 도구임을 확인했다 [1].\
 커널이 어셈블리가 아니라 C 로 쓰이자, C 컴파일러가 있는 기계라면 유닉스를 옮겨 갈 수 있게 됐다 [14].\
 뒤에 Torvalds 도 같은 말을 한다 — "The Unix kernel, like many kernels, counts on the existence of C to give it the majority of the portability it needs. Likewise for Linux." [14]
 
-> **커널(kernel)** — 운영체제의 한가운데에서 기계의 자원(CPU · 메모리 · 장치)을 다른 프로그램에게 나눠 주는 프로그램.\
+> **커널(kernel)** — 운영체제의 한가운데에서 기계의 자원(CPU — 중앙 처리 장치 · 메모리 · 장치)을 다른 프로그램에게 나눠 주는 프로그램.\
 > 예: Stallman 은 리눅스를 이렇게 정의한다 — "Linux is the kernel: the program in the system that allocates the machine's resources to the other programs that you run." [7]
 
 ### 2) 유닉스가 상품이 되다 — 소스를 보려면 허가가 든다 (1974 ~ 1991)
 
 유닉스는 1973 년 11 월 학회 발표로 바깥에 알려졌고, 버클리 대학은 1974 년 1 월에 Version 4 테이프를 받아 설치했다 [2].\
 버클리는 그 위에 자기 판(BSD)을 쌓았지만, 4.3BSD-Tahoe 까지는 BSD 를 받는 모든 곳이 **먼저 AT&T 의 소스 허가를 받아야** 했다 [2].\
-BSD 가 TCP/IP 를 품고 퍼진 이야기는 [network 02 편](../network/02-프로토콜-스택.md)이 다룬다 — 여기서는 그 코드가 AT&T 허가에 묶여 있었다는 점만 본다.
+BSD 가 TCP/IP(인터넷의 기본 통신 규약 묶음)를 품고 퍼진 이야기는 [network 02 편](../network/02-프로토콜-스택.md)이 다룬다 — 여기서는 그 코드가 AT&T 허가에 묶여 있었다는 점만 본다.
 
 허가의 값은 학생이 낼 수 있는 수준이 아니었다.\
 Tanenbaum 은 1987 년 무렵의 값을 "a university educational license for UNIX cost $300, a commercial license for a university cost $28,000" 라고 적는다 [3].\
@@ -114,7 +115,7 @@ MINIX 는 금세 comp.os.minix 라는 뉴스그룹을 거느렸지만, Tanenbaum
 1985 년에는 같은 뜻을 넓혀 GNU 운영체제 개발에 도움을 청하는 「GNU 선언문(The GNU Manifesto)」을 썼다 [5].
 
 실제로는 커널이 맨 뒤로 밀렸다.\
-GNU 는 처음에 MIT 의 TRIX 를 커널로 삼으려다, 카네기멜런 대학의 Mach 를 쓰는 쪽으로 기울었다 [6].\
+GNU 는 처음에 MIT(Massachusetts Institute of Technology)의 TRIX 를 커널로 삼으려다, 카네기멜런 대학의 Mach 를 쓰는 쪽으로 기울었다 [6].\
 1990 년 1 월의 소식지는 "we aren't doing any kernel work" 라고 적었다 [6].\
 1991 년 1 월의 소식지는 카네기멜런 대학의 변호사들이 Mach 를 GNU 가 나눌 수 있는 조건으로 내놓을지 정하는 중이라고 적었다 [6].\
 1991 년 11 월의 소식지에 와서야 Mach 위에서 도는 Hurd 가 GNU 의 공식 커널로 적혔다 [6].
@@ -140,7 +141,7 @@ Stallman 은 그 사이 나머지가 어떻게 됐는지를 이렇게 적는다 
 
 안내문은 빈칸을 무엇으로 채우는지도 적는다 [10].\
 셸 · 컴파일러 · 라이브러리가 따로 있어야 하고, "Most of the tools used with linux are GNU software" 라고 적는다 [10].\
-커널은 Torvalds 가, 그 위의 거의 모든 것은 GNU 가 — 리눅스는 처음부터 이렇게 나뉜 채 태어났다.
+커널은 Torvalds 가, 그 위 도구의 대부분은 GNU 가 — 리눅스는 처음부터 이렇게 나뉜 채 태어났다.
 
 ```text
 0.01 이 돌기 위해 필요했던 것 (RELNOTES-0.01 [10] 의 서술)
@@ -199,7 +200,7 @@ Torvalds 는 뒤에 이 조건을 "much more restrictive than the GNU copyleft" 
 > "If the GNU kernel had been ready last spring, I'd not have bothered to even start my project: the fact is that it wasn't and still isn't. Linux wins heavily on points of being available now." [13]
 
 이식성에는 다른 답을 냈다 — 리눅스는 표준에 맞춰 만들었으니 "Porting things to linux is generally /much/ easier than porting them to minix." 라고 했다 [13].\
-커널을 다른 칩으로 옮기는 것보다 **그 위의 프로그램을 옮기기 쉬운 것**이 중요하다는 말이다 — "adhering to a portable API is good enough" [13].\
+커널을 다른 칩으로 옮기는 것보다 **그 위의 프로그램을 옮기기 쉬운 것**이 중요하다는 말이다 — "adhering to a portable API is good enough" [13]. API(Application Programming Interface)는 프로그램이 운영체제의 기능을 불러 쓰는 약속이다.\
 1999 년의 글에서 그는 마이크로커널을 실험적이고 더 복잡하며 "executed notably slower than monolithic kernels" 라고 보았다고 돌아본다 [14].
 
 ### 7) BSD 의 발이 묶인 2 년 (1992 ~ 1994)
@@ -207,10 +208,10 @@ Torvalds 는 뒤에 이 조건을 "much more restrictive than the GNU copyleft" 
 리눅스와 같은 때, 버클리 쪽에서도 자유로운 유닉스가 거의 다 와 있었다 [2].\
 1991-06 의 Networking Release 2 는 AT&T 코드를 걷어 내고 커널 파일 여섯 개만 빠진 채 나왔고, 반년 안에 Bill Jolitz 가 그 여섯을 새로 써서 386 PC 용 386/BSD 를 냈다 [2].
 
-그런데 BSDI 라는 회사가 이 코드로 만든 제품을 1992 년 1 월부터 팔며 1-800-ITS-Unix 라는 전화번호를 광고하자, USL 이 소송을 걸었다 [2].\
+그런데 BSDI(Berkeley Software Design, Incorporated)라는 회사가 이 코드로 만든 제품을 1992 년 1 월부터 팔며 1-800-ITS-Unix 라는 전화번호를 광고하자, USL 이 그 광고를 멈추라는 편지를 보냈고, 전화번호를 내린 뒤에도 소송을 걸었다 [2].\
 USL 은 McKusick 의 표현으로 "a mostly-owned subsidiary of AT&T" 였고, 소송은 뒤에 캘리포니아 대학까지 상대로 넓어졌다 [2].\
 합의는 1994 년 1 월에야 이뤄졌고, 소송 걱정이 없는 판 4.4BSD-Lite 는 1994 년 6 월에 나왔다 [2].\
-그 사이 BSD 를 바탕으로 하던 무리들은 모두 4.4BSD-Lite 로 코드를 다시 시작해야 했다 [2].
+합의 뒤 그때 BSD 판을 내던 무리들(BSDI · NetBSD · FreeBSD)은 모두 4.4BSD-Lite 로 코드를 다시 시작해야 했다 [2].
 
 Tanenbaum 은 이 소송이 리눅스에 틈을 주었다고 본다 [3].\
 "This delay in getting free BSD out there gave Linux the breathing space it needed to catch on." [3]\
@@ -249,7 +250,7 @@ mount /dev/hdX /user
 | Tanenbaum (2004) | BSD 가 소송에 묶인 동안 리눅스가 "breathing space" 를 얻었다. GNU 는 "sort of went nowhere" | [3] |
 
 셋은 서로 부딪치지 않고 겹쳐 읽힌다.\
-GNU 는 커널 밖을 채워 두었고 [7], 커널 자리의 두 경쟁자 가운데 Hurd 는 준비되지 않았으며 [6] [13], BSD 는 1992 \~ 1994 년 내내 소송에 묶여 있었다 [2].\
+GNU 는 커널 밖을 채워 두었고 [7], Tanenbaum 이 자유 유닉스의 자리를 채우리라 본 둘(GNU · 버클리) [3] 가운데 Hurd 는 준비되지 않았으며 [6] [13], BSD 는 1992 \~ 1994 년 소송에 걸려 있었다 [2] [3].\
 그 자리에 "지금 돌아가는" 커널이 GNU 와 같은 허가서를 달고 나타났다 [12] [14].
 
 무엇을 내려놓았나도 세 출처에 그대로 있다.\
@@ -272,8 +273,8 @@ Torvalds 는 이론과 미학의 점수를 내주었고("From a theoretical (and
 이 저장소의 `cs/os/28-containers-namespaces-cgroups` 노트는 컨테이너를 "커널을 공유하는 보통 프로세스" 로 설명한다 — 커널과 그 위를 나눠 생각하는 습관이 그 설명의 바탕이다.\
 격리의 조각이 쌓인 순서는 「04 격리의 역사」 편(준비 중)의 몫이다.
 
-이 편의 물음으로 돌아가면 답은 이렇다.\
-리눅스가 빈자리를 채운 것은 설계가 가장 앞서서가 아니라, **Hurd 는 준비되지 않았고 BSD 는 소송에 묶여 있던 때에 지금 돌아가는 커널로 그 자리에 있었기 때문**이다 [2] [3] [13].\
+이 편의 물음으로 돌아가면, 세 당사자의 글을 겹쳐 읽은 답은 이렇다.\
+리눅스가 빈자리를 채운 것은 설계가 가장 앞서서가 아니라, **Hurd 는 준비되지 않았고 BSD 는 소송에 걸려 있던 때에 지금 돌아가는 커널로 그 자리에 있었기 때문**이다 [2] [3] [13].\
 그리고 GPL 로 바꾼 덕에 그 커널은 GNU 의 나머지와 같은 조건으로 묶여 나갈 수 있었다 [7] [12].
 
 ## 용어 풀이
@@ -313,7 +314,8 @@ Torvalds 는 이론과 미학의 점수를 내주었고("From a theoretical (and
 
 - [11] 은 Torvalds 가 1992-07-31 에 1991 년의 뉴스그룹 글을 모으고 주석을 단 글을 카네기멜런 대학 서버가 옮겨 둔 사본이다. 원래의 뉴스그룹 글(Google Groups 보관본)은 열어 보지 않았다.
 - [13] 은 1992 년 comp.os.minix 의 글들을 1999 년 책 Open Sources 가 부록으로 다시 실은 것이다. 날짜와 글은 그 부록에 실린 머리줄(`Date:`) 그대로다.
-- [15] · [16] 의 날짜는 kernel.org 의 폴더 목록과 압축 파일 안의 파일 날짜다. 같은 폴더의 `linux-0.11.tar.gz` 가 1994-12-04 로 찍혀 있듯이, 폴더 목록의 날짜는 올린 날일 수 있어 릴리스 날과 같다고 보장하지 않는다 — 그래서 1.0 은 "1994-03" 까지만 본문 제목에 썼다.
+- [15] · [16] 의 날짜는 kernel.org 의 폴더 목록과 압축 파일 안의 파일 날짜다. [16] 의 `old-versions` 폴더에서 `linux-0.11.tar.gz` 가 1994-12-04 로 찍혀 있듯이, 폴더 목록의 날짜는 올린 날일 수 있어 릴리스 날과 같다고 보장하지 않는다 — 그래서 1.0 은 "1994-03" 까지만 본문 제목에 썼다.
+- 0.12 의 날짜 1992-01-05 는 [11] 의 "Actually, 0.12 was out January 5th" 를 따랐다. [16] 의 `linux-0.12.tar.gz` 안 파일 날짜(가장 늦은 것 1992-01-16)는 그보다 늦다 — 지금 남은 압축 파일이 1 월 5 일에 낸 그대로의 판은 아닐 수 있다.
 
 ### 확인하지 못해 뺀 것
 
