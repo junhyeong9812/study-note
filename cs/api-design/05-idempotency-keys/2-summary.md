@@ -125,14 +125,14 @@ DELETE → 클라이언트: 응답 200                 서버가 받은 /x-DELET
 
 출처마다 규칙이 다르다. "멱등 키"라는 같은 이름 아래 약속이 다르므로, 쓰는 API의 문서를 확인해야 한다.
 
-| 항목 | IETF draft-ietf-httpapi-idempotency-key-header-07 (초안, 2025-10-15, 만료 2026-04-18) | Stripe API v1 | Stripe API v2 | Google AIP-155 |
+| 항목 | IETF draft-ietf-httpapi-idempotency-key-header-09 (초안, 2026-11-21, 2027-05-25에 만료) | Stripe API v1 | Stripe API v2 | Google AIP-155 |
 |---|---|---|---|---|
-| 지위 | 만료된 Internet-Draft — RFC 아님 | 회사 관례 | 회사 관례 | 회사 설계 지침 |
+| 지위 | 작업 중인 Internet-Draft(2026-12-23 확인: Active) — RFC 아님 | 회사 관례 | 회사 관례 | 회사 설계 지침 |
 | 전달 | `Idempotency-Key` 헤더, 값은 Structured Field **String**(따옴표) | `Idempotency-Key` 헤더 | `Idempotency-Key` 헤더 | 요청 메시지의 `request_id` 필드 |
 | 형식 | UUID 등 무작위 값 권장 | V4 UUID 등 충분한 엔트로피, 최대 255자, 개인정보 금지 | UUID 권장, 안 주면 Stripe가 생성 | UUID를 받을 수 있어야(should), UUID만 허용해도 됨 |
 | 대상 메서드 | POST·PATCH 같은 비멱등 메서드 | POST만. GET·DELETE에 보내면 효과 없음 | POST·DELETE | 표준 메서드 포함 요청 메시지 |
 | 보관 | 서버가 정해 문서화(SHOULD) | 24시간 이상 지나면 지울 수 있음 | 30일 안, 같은 API·같은 계정 | "합리적 기간" |
-| 실패 응답 | 완료된 결과는 성공이든 에러든 재생 | 첫 결과를 성공·실패 무관 저장, 500도 재생 | 실패했던 요청은 부작용 없이 **다시 실행**해 새 응답 | 이전 **성공** 응답을 돌려준다(should) |
+| 실패 응답 | 끝난 요청의 재시도에는 "사용자 의도대로 요청이 끝난 것과 맞는 응답"(SHOULD, §2.6). -07의 "성공이든 에러든 앞 결과로 응답"은 -08에서 빠졌다. 그 밖의 4xx·5xx는 자원의 문서를 따른다(§2.7) | 첫 결과를 성공·실패 무관 저장, 500도 재생 | 실패했던 요청은 부작용 없이 **다시 실행**해 새 응답 | 이전 **성공** 응답을 돌려준다(should) |
 | 다른 본문 | 422 | 에러(파라미터 비교) | — [?] | — |
 | 처리 중 재요청 | 409 | 409 Conflict("같은 멱등 키 등으로 다른 요청과 충돌"), 저장하지 않으니 재시도 가능 | — [?] | — |
 
@@ -343,7 +343,7 @@ curl -i -X POST https://api.example.com/payments \
 - 후속(AI 엔지니어링): [ai-engineering/20-agent-loop-and-tool-safety](../../ai-engineering/20-agent-loop-and-tool-safety/2-summary.md) — 에이전트 도구 재시도의 중복 부작용
 - 근거
   - RFC 9110 §9.2.1 Safe Methods, §9.2.2 Idempotent Methods(정의, 자동 재시도 SHOULD NOT) <https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2>
-  - IETF draft-ietf-httpapi-idempotency-key-header-07(2025-10-15 게시, 2026-04-18 만료 — RFC 아님): §2.1 Item Structured Header String, §2.2 유일성·UUID, §2.3 만료 정책 공개, §2.4 지문, §2.6 재생·409, §2.7 400·422·409, §5 저엔트로피 키·복합 키 <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/>
+  - IETF draft-ietf-httpapi-idempotency-key-header-09(2026-11-21 게시, 2027-05-25 만료 예정 — 2026-12-23 확인: Active, RFC 아님): §2.1 Item Structured Header Field String, §2.2 유일성·UUID, §2.3 만료 정책 공개, §2.4 지문, §2.6 끝난 요청의 재시도·처리 중 재요청, §2.7 400·422·409, §5 저엔트로피 키·복합 키 <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/>
   - Stripe API "Idempotent requests"(성공·실패 무관 저장, 500 포함, 255자, V4 UUID, 개인정보 금지, 24시간 이후 정리 가능, 파라미터 비교, 실행 시작 전 실패는 저장 안 함, POST만) <https://docs.stripe.com/api/idempotent_requests>
   - Stripe "Advanced error handling"(400·500 저장, 429는 멱등 계층 앞, `Idempotent-Replayed: true`, 409 Conflict, 장바구니 ID에서 키 파생, 원 요청을 고치면 새 키) <https://docs.stripe.com/error-low-level>
   - Stripe "API v2 overview" §Idempotency(30일, POST·DELETE, 실패 요청 재실행) <https://docs.stripe.com/api-v2-overview>
