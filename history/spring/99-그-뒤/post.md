@@ -1,6 +1,7 @@
-# Spring — 그 뒤 (2026-12-10 기준)
+# Spring — 그 뒤 (2026-12-22 기준)
 
-> 이 편은 2026-09-20 에 처음 썼고 2026-12-10 에 이어 썼다.\
+> 이 편은 2026-09-20 에 처음 썼고 2026-12-10 · 2026-12-22 에 이어 썼다.\
+> 2026-12-22 에 이은 자리는 **「2026-12-10 뒤」** 라고 표시했다 — 그 표시가 없는 문장은 2026-12-10 판 그대로다.\
 > 이어 쓴 자리는 소제목·표의 행·문단 머리에 **「2026-09-20 뒤」** 라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장만 고쳤다.\
 > 2026-09-20 판의 문장이 틀렸던 자리는 지우지 않고 **「정정(2026-12-10)」** 표시와 함께 고쳤다.\
 > 2026-12-10 뒤에 출처를 다시 열어 2026-09-20 판의 문장이 틀렸음을 알게 된 자리도, 지우지 않고 같은 **「정정(2026-12-10)」** 표시로 바로 옆에 고쳤다(2026-12-17 에 다시 열어 확인했다).
@@ -330,6 +331,41 @@ CRITICAL 4건은 이렇다(권고 제목 그대로).
 
 2026-10 의 인증 기관(eMudhra) 중간 인증서 사고에 스프링 쪽이 낸 것은 **찾지 못했다**(어디를 열었는지는 아래 「확인하지 못한 것」).
 
+### 9. 2026-12-10 뒤 — 12월의 패치 날: 2026-12-17
+
+7절의 새 방식으로 두 번째 패치 날이 왔다.\
+GitHub releases 가 적는 시각(UTC)으로 Framework **v7.1.1 · v7.0.12** 는 2026-12-17, Boot **v4.2.1 · v4.1.4 · v4.0.11** 은 2026-12-18 이고, 블로그 공지 「Spring Boot 4.2.1 available now」의 날짜는 2026-12-17 이다.\
+같은 공지는 4.2.1 이 "78 bug fixes, documentation improvements, and dependency upgrades" 를 담았고 CVE 네 건(CVE-2026-59463 \~ 59466)을 고쳤다고 적는다.
+
+⚠️ **날짜가 7절의 규칙과 맞지 않는다.**\
+7절의 글은 날짜를 "the Thursday after the third Monday of the month" 로 정했는데, 2026년 12월의 셋째 월요일은 21일이라 그 규칙대로면 24일이다 — 실제 릴리스는 한 주 앞인 17일(목)에 나왔다(이 판단은 달력과 날짜를 맞춰 본 것이다).\
+까닭을 적은 1차 출처는 찾지 못했다(아래 「확인하지 못한 것」).
+
+**이 날 나온 판이 2026-12-10 판이 열어 둔 두 줄을 닫았다.**
+
+- **Spring Framework 7.1.1** — 1절이 「7.1 릴리스 노트가 미리 적은 판」으로 둔 그 판이다. `api.spring.io` 릴리스 목록에서 7.1.1 이 `GENERAL_AVAILABILITY` 가 됐고, GitHub 릴리스 노트에 "Support for Hibernate Validator 9.2 BeanProvider SPI" 항목이 있다.
+- **Spring Boot 4.0.11** — 3절이 「OSS 로 나올지 확인하지 못했다」고 적은 그 판이다. GitHub releases 에 v4.0.11 이 올라왔고, `api.spring.io` 릴리스 목록도 4.0.11 을 `GENERAL_AVAILABILITY` 로 적는다. 4.0.x 의 OSS 지원 종료일은 generations 데이터에서 여전히 **2026-12-31** 이다.
+
+**보안 권고도 같은 날 한꺼번에 나왔다.**\
+spring.io/security 의 권고 목록에서 2026-12-10 뒤 게시일을 가진 권고는 **58건이고, 전부 2026-12-17** 이다(목록의 페이지 데이터를 이 문서가 센 값).
+
+| 심각도 | 건수 |
+|--------|------|
+| CRITICAL | 2 |
+| HIGH | 9 |
+| MEDIUM | 42 |
+| LOW | 5 |
+
+프로젝트별로는 Spring AI · Spring Security 8건씩, Spring Authorization Server 7건, Spring Framework 6건 순이다(같은 방법으로 센 값).\
+CRITICAL 두 건은 모두 Spring LDAP 이다(권고 제목 그대로).
+
+| CVE | 프로젝트 | 제목 |
+|-----|----------|------|
+| CVE-2026-59455 | Spring LDAP | "Embedded ApacheDS Test LDAP Server Binds to All Network Interfaces in Spring LDAP" |
+| CVE-2026-59484 | Spring LDAP | "Spring LDAP Authentication Skips Password Verification with ExternalTlsDirContextAuthenticationStrategy" |
+
+8절의 「OSS 수정판과 상용 수정판을 나눠 적는다」는 그대로다 — 예를 들어 CVE-2026-59455 는 4.2.1 · 4.1.4 · 4.0.8 을 OSS 로, 4.2.0.1 · 4.1.3.1 · 4.0.7.1 · 3.3.11 · 3.2.21 · 2.4.8 을 "Enterprise Support Only" 로 적는다.
+
 ## 원문이 「예정」이라 한 것은 어떻게 됐나
 
 원본 두 편(`framework-7.x.md`·`boot-4.x.md`)에서 앞을 내다본 문장은 **한 줄뿐**이다.
@@ -355,6 +391,10 @@ CRITICAL 4건은 이렇다(권고 제목 그대로).
 | Modulith 2.2 · Batch 6.1 · Data 2026.1.0 — M1 까지 | **모두 나왔다** — 2026-11-19 GA | spring.io 블로그 |
 | Boot 4.0.x — OSS 지원 종료 2026-12-31 | **아직이다** — 날짜 그대로 | generations 데이터 |
 
+2026-12-10 뒤 — 2026-12-10 판이 열어 둔 두 줄의 결과다(9절).\
+**Framework 7.1.1** 은 2026-12-17 에 나왔고 Hibernate Validator 9.2 쪽 항목을 담았다.\
+**Boot 4.0.11** 은 OSS 판으로 나왔다(GitHub releases 2026-12-18 UTC). 4.0.x 의 OSS 지원 종료일 2026-12-31 은 2026-12-22 에도 **아직 오지 않았다**.
+
 ## 아직 안 끝난 것
 
 ### 2026-12-10 현재
@@ -367,6 +407,12 @@ CRITICAL 4건은 이렇다(권고 제목 그대로).
 - **Spring Boot 4.0.x 의 OSS 지원** — 2026-12-31 에 끝난다(3절). 아직 끝나지 않았다.
 - **Spring Framework 7.1.1** — 7.1 릴리스 노트가 Hibernate Validator 9.2 지원을 7.1.1 의 일로 적지만, 2026-12-10 의 릴리스 목록에서는 `7.1.1-SNAPSHOT` 이다(1절).
 - **Spring Boot 4.2 와 Spring Cloud Bindings 의 비호환** — 4.2 릴리스 노트가 "Until this is addressed" 라 적은 채로 열려 있다(2절).
+
+2026-12-10 뒤 — 위 다섯 줄을 2026-12-22 에 다시 본 결과다.\
+`RestTemplate` 의 제거와 Spring AI Agent 는 바뀐 것이 없다.\
+4.0.x 의 OSS 지원은 2026-12-31 종료를 앞두고 4.0.11 이 OSS 로 나왔다.\
+**Framework 7.1.1 은 나왔다**(2026-12-17 — 9절).\
+Spring Cloud Bindings 의 비호환은 4.2 릴리스 노트에 같은 문장 그대로다(위키 표기 "edited this page Nov 20, 2026").
 - **Spring AI Agent** — Spring AI 2.1.0 GA 공지가 "starts incubating in early December" 라 적은 새 프로젝트다. 인큐베이팅은 정식이 아니다.\
   예고대로 2026-12-03 의 글 「Introducing Spring AI Agent: Type-Safe Agentic Foundations for Java and Kotlin」이 공개를 알렸다 — "Spring AI Agent is incubating in spring-projects-experimental/spring-ai-agent for the next few months" 이고, 그 뒤 "We then plan to merge it into Spring AI as part of Spring AI 3.0 to be released in May 2027." 라 적는다. 같은 글은 JetBrains 와 협업해("Built in strategic collaboration with JetBrains") 만들었고 Java 와 Kotlin 개발자 둘 다를 겨냥한다고 적는다("the goal to give both Java and Kotlin developers a robust and powerful agentic framework on the JVM"). Spring AI 3.0 은 **계획**이지 나온 것이 아니다.
 
@@ -415,6 +461,10 @@ CRITICAL 4건은 이렇다(권고 제목 그대로).
   찾지 못했다. 블로그 releases 목록(spring.io 의 페이지 데이터, 2026-12-10)에서 제목에 「Spring Framework」가 든 마지막 글이 2026-06-08 의 7.0.8 · 6.2.19 공지다. engineering · news 목록의 2026-09-15 뒤 글 제목에도 없었다. 그래서 1절의 날짜는 GitHub releases 의 것이다.
 - **2026-09-20 뒤 — Spring Security 7.2.0 GA 의 블로그 공지.**\
   찾지 못했다. 같은 releases 목록에서 Spring Security 의 마지막 글은 2026-10-23 의 「Spring Security 7.2.0-RC1 Available Now」 와 「Spring Security 7.0.8 and 7.1.2 Available Now」다. 6절의 날짜는 GitHub releases 의 것이다.
+- **2026-12-10 뒤 — 12월의 패치 날이 7절의 규칙보다 한 주 앞(12-17)인 까닭.**\
+  찾지 못했다. 연 곳: 블로그 releases 목록과 블로그 첫 화면의 2026-12-01 \~ 12-22 글 주소(제목) — 날짜를 옮긴다고 알리는 글이 없다. 「Spring Boot 4.2.1 available now」 본문에도 그런 문장이 없다. 12월의 패치 날이 17일이었다는 것만 위 릴리스 날짜로 확인했다.
+- **2026-12-10 뒤 — Spring Framework 7.1.1 · 7.0.12 와 Boot 4.1.4 · 4.0.11 의 블로그 공지.**\
+  찾지 못했다. 같은 목록의 2026-12-17 · 18 글은 Boot 4.2.1 · Batch · Data · Spring-WS · AI · AMQP · Cloud · Integration 이고, 이 넷의 공지는 없다. 9절의 날짜는 GitHub releases 의 것이다.
 
 ## 용어 풀이
 
@@ -448,8 +498,8 @@ GA·마일스톤·OSS/상용 지원은 본문 첫 등장 자리에 이미 풀어
 이 문서는 재서술이 아니라 **새로 쓴 것**이다.\
 `history/spring/` 의 다른 편은 모두 원본 repo(`~/project/java-history/spring/`)를 정본으로 두고 옮긴 것이지만, 이 편만 원본이 없다.\
 그래서 원문 대조 자리를 **출처 접지**가 대신한다 — 본문의 사실 주장은 전부 아래 「출처」 절의 항목으로 되돌아간다.\
-처음 기준일은 **2026-09-20** 이었고, **2026-12-10** 에 이어 썼다.\
-이 문서는 여기서 멈춘다 — 2026-12-10 뒤의 일은 담기지 않았다.
+처음 기준일은 **2026-09-20** 이었고, **2026-12-10** · **2026-12-22** 에 이어 썼다.\
+이 문서는 여기서 멈춘다 — 2026-12-22 뒤의 일은 담기지 않았다.
 
 **1차 출처** — spring.io 공식 블로그의 릴리스 공지, spring-projects GitHub 위키의 릴리스 노트, spring.io 의 지원 정책 페이지.\
 2026-09-20 뒤의 출처는 맨 아래 「2026-09-20 뒤에 더한 출처」에 따로 모았고, 열람일은 모두 2026-12-10 이다(GitHub releases · spring.io/security · api.spring.io 포함).
@@ -566,6 +616,23 @@ GA·마일스톤·OSS/상용 지원은 본문 첫 등장 자리에 이미 풀어
 | Introducing Spring AI Agent: Type-Safe Agentic Foundations for Java and Kotlin | 2026-12-03 | https://spring.io/blog/2026/12/03/spring-ai-agent-announcement |
 | Spring Tools 5.5.0 released | 2026-12-09 | https://spring.io/blog/2026/12/09/spring-tools-5-5-0-released |
 | Spring 블로그 releases 카테고리(전체 목록 — 페이지 데이터 `spring.io/page-data/blog/category/releases/page-data.json`) | (수시 갱신) | https://spring.io/blog/category/releases/ |
+
+### 2026-12-10 뒤에 더한 출처 (열람일 2026-12-22)
+
+| 제목 | 발행일 (페이지가 보여 주는 날짜) | URL |
+|------|-------------------------------|-----|
+| Releases · spring-projects/spring-framework (GitHub) — v7.1.1 · v7.0.12 | 2026-12-17 (UTC) | https://github.com/spring-projects/spring-framework/releases |
+| v7.1.1 릴리스 페이지(Hibernate Validator 9.2 BeanProvider SPI 항목) | 2026-12-17 | https://github.com/spring-projects/spring-framework/releases/tag/v7.1.1 |
+| Releases · spring-projects/spring-boot (GitHub) — v4.2.1 · v4.1.4 · v4.0.11 | 2026-12-18 (UTC) | https://github.com/spring-projects/spring-boot/releases |
+| Spring Boot 4.2.1 available now | 2026-12-17 | https://spring.io/blog/2026/12/17/spring-boot-4-2-1-available-now |
+| Spring Framework releases API(7.1.1 · 7.0.12 GA) | (수시 갱신) | https://api.spring.io/projects/spring-framework/releases |
+| Spring Boot releases API(4.2.1 · 4.1.4 · 4.0.11 GA) | (수시 갱신) | https://api.spring.io/projects/spring-boot/releases |
+| Spring Boot generations API(4.0.x OSS 지원 종료 2026-12-31 그대로) | (수시 갱신) | https://api.spring.io/projects/spring-boot/generations |
+| Spring Security Advisories(권고 목록 — 페이지 데이터 `spring.io/page-data/security/page-data.json`) | (수시 갱신) | https://spring.io/security |
+| CVE-2026-59455 — Embedded ApacheDS Test LDAP Server Binds to All Network Interfaces in Spring LDAP | 2026-12-17 | https://spring.io/security/cve-2026-59455 |
+| CVE-2026-59484 — Spring LDAP Authentication Skips Password Verification with ExternalTlsDirContextAuthenticationStrategy | 2026-12-17 | https://spring.io/security/cve-2026-59484 |
+| Spring Boot 4.2 Release Notes (wiki, 다시 열람 — "edited this page Nov 20, 2026") | (수시 갱신) | https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.2-Release-Notes |
+| Spring 블로그 releases 카테고리 · 블로그 첫 화면(2026-12-10 \~ 12-22 글 목록 확인용) | (수시 갱신) | https://spring.io/blog/category/releases/ · https://spring.io/blog/ |
 
 **2차 출처** — 이 문서는 본문 사실에 2차 출처를 쓰지 않았다.\
 검색 결과에 섞여 있던 2차 출처(엔드오브라이프 집계 사이트·개인 블로그의 EOL 정리 등)는 1차로 가는 길잡이로만 썼고, 1차로 확인되지 않은 항목은 「확인하지 못한 것」으로 남겼다.
