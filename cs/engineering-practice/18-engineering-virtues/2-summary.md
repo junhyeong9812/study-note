@@ -227,5 +227,5 @@ System.out.printf("build %.1fs, test %.1fs%n", (t1 - t0) / 1e9, (t2 - t1) / 1e9)
   - Larry Wall, "Diligence, Patience, and Humility", 『Open Sources: Voices from the Open Source Revolution』(O'Reilly, 1999): https://www.oreilly.com/openbook/opensources/book/larry.html
   - Wall·Christiansen·Orwant, 『Programming Perl』 3판(2000)·4판(2012, Christiansen·foy·Wall·Orwant) 용어집 — 책 본문은 열지 않았고 perlglossary로 대신 확인.
 - 실험 목록
-  - 원문 대조: `extract.sh`(awk로 세 항목 추출) + `git diff --no-index --word-diff=plain`, 입력 `old.pod`(perl 5.8.8)·`new.pod`(perlfaq 5.20250619), git 2.43.0. 실험 대신 원문 대조로 대신한 주제다(태도 노트).
+  - 원문 대조: `extract.sh`(awk로 세 항목 추출) + `git diff --no-index --word-diff=plain`, 입력 `old.pod`(perl 5.8.8)·`new.pod`(perlfaq 5.20250619), git 2.43.0. 실험을 원문 대조로 대신한 주제다(태도 노트).
   - 자동화 손익분기 계산: `BreakEven.java`, `docker run eclipse-temurin:21-jdk java BreakEven.java`, JDK 21.0.12(temurin). 입력은 예시 값.
