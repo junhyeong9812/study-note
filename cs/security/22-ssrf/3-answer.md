@@ -20,7 +20,7 @@
 ### 4. contains 우회
 
 - 통과한다. `169.254.169.254.partner.example.attacker.test`는 `partner.example`을 문자열로 포함하지만 실제 등록 도메인은 `attacker.test`다. 실험의 `naive`가 이렇게 뚫렸다(`naive=ALLOW`).
-- 올바른 검사: URL을 파싱해 **호스트 전체**를 허용 집합과 정확히 비교한다(21번 Origin 검사와 같은 교훈). 실험 `guarded=DENY host=...`.
+- 올바른 검사: URL을 파싱해 **호스트 전체**를 허용 집합과 정확히 비교한다(21번 Origin 검사와 같은 교훈). 실험에서 같은 호스트의 `https` URL이 `guarded=DENY host=...`로 거부됐다(질문의 `http` URL은 `https`만 허용하는 가드에서 그보다 앞선 스킴 단계에 걸린다).
 
 ### 5. 허용 이름이 내부로 해석
 
