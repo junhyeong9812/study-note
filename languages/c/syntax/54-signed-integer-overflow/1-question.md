@@ -7,9 +7,11 @@
 - 문항 끝마다 스스로 물어라 — 「**이 검사는 연산의 앞에 있나 뒤에 있나**」.
 - `int` 는 32비트다(`INT_MAX` = 2147483647 · `INT_MIN` = -2147483648).
 
-## 이 파일이 싣는 소스
+## 질문
 
-질문은 아래 `## 질문` 에 한 줄씩 있고, 질문이 가리키는 소스는 여기 모았다.
+<!-- 질문 하나 = 번호 하나. 그 질문이 쓰는 소스는 번호 줄 아래에 둔다. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. (예측) ★ `s54a.c` 를 `-fsanitize=undefined` 로 빌드해 돌리면 여덟 줄 가운데 UBSan 이 `runtime error` 를 적는 것은 어느 함수들인가? `bump` · `narrow` · `uadd` 가 거기 들지 않는 까닭을 하나씩 말하라.
 
 ```c
 /* s54a.c */
@@ -39,6 +41,10 @@ int main(void) {
 }
 ```
 
+조건 — gcc 13.3.0 · x86-64 Linux · `-std=c17 -Wall -Wextra -pedantic` · `int` 는 32비트.
+
+2. (예측) `s54b.c` 를 인자 없이 돌리면(`INT_MIN / -1`) gcc `-O0` 빌드와 gcc `-O2` 빌드는 각각 어떻게 끝나나? 인자를 하나 주면(`INT_MIN % -1`) 수학적 나머지는 0 인데 표준은 이 식을 무엇이라고 하나? 나눗셈 앞에 둘 검사는 몇 가지인가?
+
 ```c
 /* s54b.c */
 #include <limits.h>
@@ -58,17 +64,21 @@ int main(int argc, char **argv) {
 }
 ```
 
+조건 — gcc 13.3.0 · x86-64 Linux · `-std=c17 -Wall -Wextra -pedantic` · `int` 는 32비트.
+
+3. (왜) ★ `s54d.c` 의 `after` 와 `before` 는 `-O0` 과 `-O2` 에서 각각 무엇을 돌려주나? `after` 의 `if` 가 `-O2` 에서 하는 일이 달라지는 까닭을 「컴파일러가 무엇을 가정하나」로 설명하라.
+
 ```c
 /* s54d.c */
 #include <limits.h>
 #include <stdio.h>
 
-int after(int a, int b) {              /* 더한 뒤에 본다 */
+int after(int a, int b) {
     int sum = a + b;
     if (b > 0 && sum < a) return -1;
     return sum;
 }
-int before(int a, int b) {             /* 더하기 전에 본다 */
+int before(int a, int b) {
     if (b > 0 && a > INT_MAX - b) return -1;
     if (b < 0 && a < INT_MIN - b) return -1;
     return a + b;
@@ -82,6 +92,12 @@ int main(int argc, char **argv) {
     return 0;
 }
 ```
+
+조건 — gcc 13.3.0 · x86-64 Linux · `-std=c17 -Wall -Wextra -pedantic` · `int` 는 32비트.
+
+4. (경계) ★ `int` 둘의 덧셈 `a + b` 가 넘치는지를 더하기 전에 묻는 식을 `b` 의 부호로 나눠 써라. `a + b > INT_MAX` 라고 쓰면 왜 안 되고, `b` 가 음수일 때 `INT_MAX - b` 를 쓰면 왜 안 되나? 곱셈은 무엇으로 묻나?
+
+5. (예측) `s54e.c` 의 `wide_late(65536, 65536)` 과 `wide_early(65536, 65536)` 은 각각 무엇을 찍나? 캐스트의 자리가 무엇을 바꾸나? 넓은 타입으로 계산하는 방법의 한계 둘은?
 
 ```c
 /* s54e.c */
@@ -98,6 +114,10 @@ int main(void) {
     return 0;
 }
 ```
+
+조건 — gcc 13.3.0 · x86-64 Linux · `-std=c17 -Wall -Wextra -pedantic` · `int` 는 32비트, `long long` 은 64비트.
+
+6. (예측) `s54f.c` 에서 `__builtin_add_overflow(30000, 30000, &s)`(`s` 는 `short`)와 `__builtin_add_overflow(1, -2, &u)`(`u` 는 `unsigned`)는 각각 무엇을 돌려주고 무엇을 저장하나? 「넘쳤다」를 정하는 것은 피연산자의 타입인가 결과의 타입인가?
 
 ```c
 /* s54f.c */
@@ -119,6 +139,10 @@ int main(void) {
 }
 ```
 
+조건 — gcc 13.3.0 · x86-64 Linux · `-std=c17 -Wall -Wextra -pedantic` · `int` 는 32비트, `short` 는 16비트.
+
+7. (경계) `s54g.c` 를 이 판의 gcc 13.3 과 clang 18.1 에서 `-std=c2x` 로 컴파일하면 각각 어떻게 되나? `ckd_add` 가 `true` 를 돌려줄 때 `*result` 에는 무엇이 들어 있나? `<stdckdint.h>` 에 없는 연산은?
+
 ```c
 /* s54g.c */
 #include <limits.h>
@@ -135,6 +159,10 @@ int main(void) {
     return 0;
 }
 ```
+
+조건 — gcc 13.3.0 · clang 18.1.3 · glibc 2.39 · x86-64 Linux · `int` 는 32비트.
+
+8. (예측) `s54h.c` 를 gcc `-O2` 에 ① 플래그 없이 ② `-fwrapv` ③ `-ftrapv` ④ `-fsanitize=signed-integer-overflow` 로 빌드해 돌리면 각각 `end` 까지 가나, 종료 코드는 무엇인가? 넷 가운데 「합계가 맞게 나오는」 빌드가 있나?
 
 ```c
 /* s54h.c */
@@ -153,19 +181,12 @@ int main(int argc, char **argv) {
 }
 ```
 
-## 질문
+조건 — gcc 13.3.0 · x86-64 Linux · `-std=c17 -Wall -Wextra -pedantic` · `int` 는 32비트.
 
-<!-- 질문 하나 = 번호 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. (예측) ★ `s54a.c` 를 `-fsanitize=undefined` 로 빌드해 돌리면 여덟 줄 가운데 UBSan 이 `runtime error` 를 적는 것은 어느 함수들인가? `bump` · `narrow` · `uadd` 가 거기 들지 않는 까닭을 하나씩 말하라.
-2. (예측) `s54b.c` 를 인자 없이 돌리면(`INT_MIN / -1`) gcc `-O0` 빌드와 gcc `-O2` 빌드는 각각 어떻게 끝나나? 인자를 하나 주면(`INT_MIN % -1`) 수학적 나머지는 0 인데 표준은 이 식을 무엇이라고 하나? 나눗셈 앞에 둘 검사는 몇 가지인가?
-3. (왜) ★ `s54d.c` 의 `after` 와 `before` 는 `-O0` 과 `-O2` 에서 각각 무엇을 돌려주나? `after` 의 `if` 가 `-O2` 에서 하는 일이 달라지는 까닭을 「컴파일러가 무엇을 가정하나」로 설명하라.
-4. (경계) ★ `int` 둘의 덧셈 `a + b` 가 넘치는지를 더하기 전에 묻는 식을 `b` 의 부호로 나눠 써라. `a + b > INT_MAX` 라고 쓰면 왜 안 되고, `b` 가 음수일 때 `INT_MAX - b` 를 쓰면 왜 안 되나? 곱셈은 무엇으로 묻나?
-5. (예측) `s54e.c` 의 `wide_late(65536, 65536)` 과 `wide_early(65536, 65536)` 은 각각 무엇을 찍나? 캐스트의 자리가 무엇을 바꾸나? 넓은 타입으로 계산하는 방법의 한계 둘은?
-6. (예측) `s54f.c` 에서 `__builtin_add_overflow(30000, 30000, &s)`(`s` 는 `short`)와 `__builtin_add_overflow(1, -2, &u)`(`u` 는 `unsigned`)는 각각 무엇을 돌려주고 무엇을 저장하나? 「넘쳤다」를 정하는 것은 피연산자의 타입인가 결과의 타입인가?
-7. (경계) `s54g.c` 를 이 판의 gcc 13.3 과 clang 18.1 에서 `-std=c2x` 로 컴파일하면 각각 어떻게 되나? `ckd_add` 가 `true` 를 돌려줄 때 `*result` 에는 무엇이 들어 있나? `<stdckdint.h>` 에 없는 연산은?
-8. (예측) `s54h.c` 를 gcc `-O2` 에 ① 플래그 없이 ② `-fwrapv` ③ `-ftrapv` ④ `-fsanitize=signed-integer-overflow` 로 빌드해 돌리면 각각 `end` 까지 가나, 종료 코드는 무엇인가? 넷 가운데 「합계가 맞게 나오는」 빌드가 있나?
 9. (경계) 다음 다섯을 「표준이 정한 동작」 / 「구현 정의」 / 「UB」로 나눠라 — ① `UINT_MAX + 1u` 가 0 이다 ② `(int)2147483648L` 의 값 ③ `INT_MAX + 1` ④ `INT_MIN % -1` ⑤ `short s = 32767; s++;` 뒤의 `s`.
+
+조건 — gcc 13.3.0 · x86-64 Linux · `int` 와 `long` 은 각각 32비트 · 64비트, `short` 는 16비트.
+
 10. (연결) ★ 주문 합계를 `int total = price * count; if (total < 0) return ERR;` 로 계산하는 코드를 고쳐야 한다. 이 검사가 틀린 까닭을 말하고, 고치는 길 셋(사전 검사 식 · 넓은 타입 · 내장 함수나 `ckd_mul`)이 각각 무엇을 요구하는지 견줘라. `-fwrapv` 를 켜는 것은 왜 고침이 아닌가?
 
 ## 실행 환경
