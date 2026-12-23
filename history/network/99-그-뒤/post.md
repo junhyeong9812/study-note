@@ -1,6 +1,7 @@
-# 네트워크 — 그 뒤 (2026-12-10 기준)
+# 네트워크 — 그 뒤 (2026-12-22 기준)
 
-> 이 편은 2026-09-20 에 처음 썼고 2026-12-10 에 이어 썼다.\
+> 이 편은 2026-09-20 에 처음 썼고 2026-12-10 · 2026-12-22 에 이어 썼다.\
+> 2026-12-22 에 이은 자리는 **「2026-12-10 뒤」** 라고 표시했다 — 그 표시가 없는 문장은 2026-12-10 판 그대로다.\
 > 이어 쓴 자리는 소제목·표의 열·문단 머리에 **「2026-09-20 뒤」** 라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장과 기준일·간격·이어 읽을 자리를 말하는 문장만 고쳤다.\
 > 「**정정(2026-12-10)**」은 그날 이미 틀렸거나 낡은 문장을 고친 자리, 「**보충(2026-12-10)**」은 틀리지 않았지만 빠뜨린 사실을 더한 자리다.
 
@@ -252,6 +253,21 @@ eMudhra가 같은 기록에 올린 사고 보고서(82번 글, 2026-11-10)는 �
 - 그래서 초록의 결론: *"operators should not associate BGP Prefix Origin Validation state with BGP routes using any form of BGP Communities carried across EBGP sessions."*
 - 3절은 이 지침이 ROA 검증만이 아니라 ASPA·BGPsec 같은 다른 RPKI 기반 검증에도 적용된다고 적는다.
 
+### 13. 2026-12-10 뒤 — ASPA 검증 문서가 IESG 심사를 거쳤고, 개정본을 요구받았다 (2026-12-17)
+
+「아직 안 끝난 것」 표가 2026-12-10 에 "2026-12-17 IESG telechat 안건 · DISCUSS 1건" 이라 적은 문서다.\
+데이터트래커의 기록(history)이 그 telechat 앞뒤를 이렇게 적는다.
+
+- **2026-12-14** — IESG 위원 한 사람이 두 번째 **DISCUSS** 를 냈다. 2026-12-22 의 ballot 페이지 요약은 "Has 2 DISCUSSes. Needs 2 more YES or NO OBJECTION positions to pass." 다.
+- **2026-12-17** — IESG state 가 "IESG Evaluation::Revised I-D Needed" 로 바뀌었다 — 승인하지 않고 **개정본을 요구한** 것이다.
+- **같은 날** — 개정 -34 가 올라왔고, 하위 상태가 "AD Followup" 으로 바뀌었다 — 기록은 같은 날 action holder 를 Mohamed Boucadair 로 바꿨다(12-02 에 이 문서를 telechat 안건에 올린 사람이다).
+
+⚠️ **2026-12-22 현재 ASPA 검증 문서는 승인 전이고 RFC가 아니다** — IESG state 는 여전히 IESG Evaluation 이고, DISCUSS 둘이 걸려 있다.\
+같은 표의 나머지 둘은 바뀌지 않았다 — DELEG 는 개정 -13(마지막 변경 2026-10-29) · In WG Last Call, BBR 은 개정 -07 · 목표 상태 Experimental 이다.
+
+이 열이틀(2026-12-10 \~ 12-22)에 RFC 는 일곱 편이 나왔다(데이터트래커의 "RFC published" 기록 — RFC 10085 · 10092 · 10093 · 10095 · 10096 · 10101 · 10107).\
+BGP 쪽 셋(10085 · 10093 · 10101)과 *OAuth Identity and Authorization Chaining Across Domains* · *Protecting Credentials with HTTP APIs* · VRRP 의 YANG 모델 · *Text in RFCs* 다 — 이 편이 따라가는 줄기(TCP · QUIC · TLS · DNS · RPKI 기반 경로 검증)에 닿는 것은 없어 더 다루지 않는다.
+
 ## 원문이 「예정」이라 한 것은 어떻게 됐나
 
 원본 6편이 앞날에 대해 적은 문장은 많지 않다.\
@@ -283,6 +299,7 @@ eMudhra가 같은 기록에 올린 사고 보고서(82번 글, 2026-11-10)는 �
 - 같은 문서의 제목도 바뀌었다 — 개정 -31(2026-11-17)까지는 "BGP AS_PATH **Verification** Based on Autonomous System Provider Authorization (ASPA) Objects" 였고, -32(2026-12-01)부터 "BGP AS_PATH **Validation** Based on …" 이다(문서 이름 `draft-ietf-sidrops-aspa-verification` 은 그대로).
 - **DELEG** 는 2026-10-29 WG state가 잠시 WG Document 로 돌아갔다가 같은 날 다시 In WG Last Call 이 됐고, 그때 "Waiting for Referenced Document" 태그가 붙었다.
 - **BBR** 은 2026-11-18 데이터트래커의 Intended Status 칸이 Experimental 로 적혔고, IETF 127(샌프란시스코, 2026-11-14 시작) ccwg 세션 안건에 올랐다.
+- 2026-12-10 뒤 — 2026-12-22 에 다시 열었다. **ASPA** 는 2026-12-17 telechat 에서 개정본을 요구받았고(IESG Evaluation::Revised I-D Needed → 개정 -34 · AD Followup), DISCUSS 가 둘이 됐다 — 여전히 RFC가 아니다(13절). **DELEG** · **BBR** 은 위 표의 오른쪽 열 그대로다.
 
 > **BBR 항목을 특히 조심해서 읽을 것.**\
 > 원본 02편은 혼잡 제어 계보를 "Reno → CUBIC → BBR"로 적는다.\
@@ -349,7 +366,7 @@ HTTP/3·IPv6·RPKI의 **실제 배포 비율**은 이 문서에 적지 않았다
 이 문서는 **재서술이 아니라 새로 쓴 것**이다.\
 앞의 여섯 편은 `~/project/network-history/`를 정본으로 두고 옮긴 것이지만, 이 편에는 대조할 원본이 없다.\
 그래서 문장마다 원문 대신 **출처**를 근거로 둔다 — 출처로 확인하지 못한 것은 적지 않았다.\
-기준일은 **2026-12-10**이고(첫 판 2026-09-20), 다루는 범위는 **원본이 멈춘 2022년 6월 이후**다.
+기준일은 **2026-12-22**이고(첫 판 2026-09-20, 둘째 판 2026-12-10), 다루는 범위는 **원본이 멈춘 2022년 6월 이후**다.
 
 아래 2026-09-20 판의 출처는 모두 2026-09-20에 직접 열어 본문 주장과 대조했다.\
 2026-09-20 뒤를 이어 쓴 9\~12절과 「아직 안 끝난 것」의 오른쪽 열 출처는 맨 아래 「2026-09-20 뒤」 소제목들에 따로 모았고, 모두 2026-12-10에 직접 열었다.\
@@ -407,6 +424,12 @@ RFC의 상태 등급은 각 RFC의 [rfc-editor info 페이지](https://www.rfc-e
 - [Bug 2083449 — eMudhra: Private key compromise of Intermediate Certificates — Mozilla Bugzilla](https://bugzilla.mozilla.org/show_bug.cgi?id=2083449) · 0번 글(경위, Mozilla) · 1번 글(폐기 시각) · 5번 글(키 분석, Mozilla) · 18번 글(G3 루트 신뢰 철회 결정, Mozilla) · 43번 글(TLS 사업 철수, eMudhra) · 82번 글(사고 보고서, eMudhra)
 - [Protecting Chrome and Android Users from Compromised eMudhra Intermediate CA Certificates — Google Blog (Chrome Security)](https://blog.google/security/protecting-chrome-and-android-users-from-compromised-emudhra-intermediate-ca-certificates/) · 2026-10-20 · 2026-11-04 갱신 포함
 - [Microsoft Trusted Root Program — Announcements](https://github.com/TrustedRootProgram/Program-Requirements/blob/87e1355dc6acae4fae4f161d218a90cfe4410739/Announcements.md) · 2026-10-26 · 2026-11-10 공지
+
+### 2026-12-10 뒤 — 1차 출처 — IETF 데이터트래커 (열람일 2026-12-22)
+
+- [draft-ietf-sidrops-aspa-verification — 문서 기록(history)](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/history/) · 2026-12-14 DISCUSS · 2026-12-17 "IESG Evaluation::Revised I-D Needed" · 개정 -34 · "AD Followup" · [ballot 페이지](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/ballot/) "Has 2 DISCUSSes"
+- [draft-ietf-deleg](https://datatracker.ietf.org/doc/draft-ietf-deleg/) · 개정 -13 그대로 · [draft-ietf-ccwg-bbr](https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/) · 개정 -07 그대로
+- [데이터트래커 API — 2026-12-10 뒤의 "RFC published" 기록](https://datatracker.ietf.org/api/v1/doc/docevent/?type=published_rfc&time__gte=2026-12-10) · 일곱 건
 
 ### 2차 출처
 

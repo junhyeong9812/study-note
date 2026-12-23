@@ -16,8 +16,9 @@
 
 - **언어 릴리스**는 **Python 3.13(2024-10) 다음**부터.
 - **패키징**은 **2025년 4월 다음**부터.
-- 기준일은 **2026-12-10**.\
+- 기준일은 **2026-12-22**.\
   처음 판은 **2026-09-20** 까지를 담았고, 그 뒤의 일은 「2026-09-20 뒤」 소제목(6\~8절)과 표의 덧붙인 행으로 이었다.\
+  2026-12-10 판 뒤의 12일은 「2026-12-10 뒤」 소제목과 문단 머리의 같은 표시로 한 번 더 이었다 — 표시가 없는 문장은 2026-12-10 판 그대로다.\
   「**정정(2026-12-10)**」은 2026-12-10 에 이미 틀렸거나 낡은 문장을 고친 자리, 「**보충(2026-12-10)**」은 틀리지 않았지만 빠뜨린 사실을 더한 자리다.
 
 원문이 앞을 내다본 문장도 하나 있다.\
@@ -291,7 +292,45 @@ pip 은 2026-09-20 뒤 두 번 나왔다(pip 변경 이력).
 
 uv 는 **0.13** 으로 올라갔지만 여전히 **1.0 이 아니다.**\
 0.13.0(2026-10-09 — 3.15.0 정식과 같은 날)의 릴리스 노트 첫 문장이 "uv 0.13.0 makes Python 3.15 the default stable Python version." 이고, 같은 노트가 깨지는 변경(breaking changes) 여덟 가지를 함께 적는다.\
-기준일 현재 GitHub 릴리스 목록의 최신은 **0.13.13(2026-12-04)** 이다.
+2026-12-10 현재 GitHub 릴리스 목록의 최신은 **0.13.13(2026-12-04)** 이었다(그 뒤 0.14.0 — 아래 「2026-12-10 뒤」 절).
+
+### 2026-12-10 뒤 — 2026-12-22 까지
+
+여기부터가 2026-12-22 판에서 이은 부분이다.\
+열이틀 사이에 이 편의 줄기에 닿은 일은 셋이다 — 3.16 의 세 번째 알파, pip 의 수정판, uv 0.14.
+
+#### 9. Python 3.16 알파 3 — 일정대로 2026-12-15, 그리고 `??` 연산자
+
+7절 표에서 「Expected」였던 알파 3 이 그 날짜에 나왔다.\
+PEP 826 은 이제 이 줄을 「Actual」 칸에 "3.16.0 alpha 3: Tuesday, 2026-12-15" 로 옮겨 적고, python.org 의 소스 다운로드 목록도 "Python 3.16.0a3 - Dec. 15, 2026" 이다.\
+릴리스 페이지는 이 판을 "the third of seven planned alphas" 라 부르고, 기능을 더할 수 있는 기한을 "Features can be added until beta 1 on May 4, 2027" 로 적는다 — **3.16 은 여전히 정식이 아니다.**
+
+같은 페이지가 알파 3 에서 새로 들어온 것으로 맨 앞에 드는 것이 **None 병합 연산자 `??`(PEP 824)** 다.
+
+> "None-coalescing operator ?? (PEP 824). New in alpha 3, value ?? fallback uses fallback only if value is None."
+
+> **None 병합 연산자(None-coalescing operator)** — 왼쪽 값이 `None` 이 아니면 그 값을, `None` 이면 오른쪽 값을 돌려주는 연산자. `or` 가 참거짓(truthiness)을 보는 것과 달리 `None` 인지만 본다.\
+> 예 — PEP 824 의 초록은 `a ?? b` 가 대략 `_t if ((_t := a) is not None) else b` 와 같다고 적는다("It is roughly equivalent to").
+
+PEP 824 의 머리는 Status `Final`, Python-Version `3.16`, Resolution 24-Nov-2026 이다.\
+⚠️ 그러니 `??` 는 **3.15 에는 없고**, 지금 쓸 수 있는 곳은 3.16 의 알파뿐이다 — 릴리스 페이지가 알파를 두고 "not recommended for production use" 라 적는다.
+
+#### 10. 패키징 — pip 26.3.1, 그리고 uv 0.14.0
+
+**pip 26.3.1(2026-12-10)** 은 2026-12-10 판에 없던 수정판이다.\
+변경 이력의 항목은 버그 수정 둘뿐이다 — "Fix wheel installation when Python uses the distutils install scheme." · "Fix an import error on no-op installs with legacy .egg-info metadata."\
+`pylock.toml` 의 실험 표기를 바꾸는 줄은 이번에도 없다.
+
+**uv 0.14.0 이 2026-12-17 에 나왔다** — 릴리스 노트 첫머리가 "Released on 2026-12-17." 이고, 2026-12-22 의 GitHub 릴리스 목록에서도 맨 위다.\
+**여전히 1.0 이 아니다.**\
+노트는 깨지는 변경(breaking changes)을 길게 나열하면서도 "We expect most users to be able to upgrade without making changes." 라 적는다 — 그 절의 항목은 23개다(직접 센 값).
+
+그 가운데 6절의 인증서 사고와 이어지는 항목이 하나 있다.\
+macOS · Windows 에서 uv 가 자기 안에 묶어 둔 Mozilla 루트 인증서 대신 **운영체제의 인증서 저장소**를 기본으로 쓴다("Use system certificates by default on macOS and Windows").\
+노트가 든 까닭이 바로 그 사고다 — "when we removed an eMudhra root certificate in uv 0.13.4, you had to upgrade uv to pick up the change. Now, if a certificate authority is compromised, uv can stop trusting it as soon as your system does, without waiting for a new uv release."\
+⚠️ Linux 는 그대로다 — 노트는 "On Linux, uv still uses the bundled roots by default because minimal container images often lack system certificates." 라 적는다.
+
+캐시 쪽 변화도 하나 옮긴다 — 같은 wheel 을 내용으로 한 벌만 저장하는 방식(content-addressed cache)이 기본이 됐고, 노트는 이것이 "This stabilizes the `content-addressed-cache` preview feature." 라 적는다.
 
 ## 원문이 「예정」이라 한 것은 어떻게 됐나
 
@@ -317,13 +356,17 @@ uv 는 **0.13** 으로 올라갔지만 여전히 **1.0 이 아니다.**\
 | tail-call 인터프리터의 GCC 지원 — "a future release of GCC is expected to support this as well" | **확인하지 못했다**(아래 「확인하지 못한 것」) | — |
 | uv 1.0 — "오지 않았다" | **여전히 오지 않았다.** 0.13 으로 올라갔고 최신은 0.13.13(2026-12-04) | astral-sh/uv 릴리스 목록 |
 
+2026-12-10 뒤 — 2026-12-10 판이 7절 표에서 「Expected」로 옮긴 3.16 알파 3 은 **그 날짜(2026-12-15)에 나왔다**(9절).\
+같은 판이 「오지 않았다」고 적은 uv 1.0 은 2026-12-22 에도 오지 않았다 — 최신은 0.14.0(2026-12-17)이다(10절).
+
 ## 아직 안 끝난 것
 
-기준일(2026-12-10) 현재 **정식이 아니거나 기본이 아닌** 것들이다.\
+2026-12-10 현재 **정식이 아니거나 기본이 아닌** 것들이다.\
 정식·기본으로 읽지 말 것.
 
 - **Python 3.16** — 정식이 아니다.\
   **알파 2(2026-11-10)** 까지 나왔고, 정식은 PEP 826 이 **2027-10-05**, 개발자 가이드와 python.org 가 **2027-10-06** 으로 적는 예정이다.\
+  2026-12-10 뒤 — 알파 3(2026-12-15)이 나왔다. 여전히 알파다(9절).\
   (2026-09-20 판에서 이 자리에 있던 3.15 는 **2026-10-09 에 정식이 됐다** — 6절.)
 - **free-threading 의 기본값화** — 오지 않았다.\
   PEP 779 의 **Phase III** 이고, 3.14 가 들어간 것은 Phase II(공식 지원·여전히 선택)다.\
@@ -335,7 +378,8 @@ uv 는 **0.13** 으로 올라갔지만 여전히 **1.0 이 아니다.**\
 - **pip 의 `pylock.toml`** — 만드는 쪽(`pip lock`, 25.1)도 읽는 쪽(`-r pylock.toml`, 26.1)도 changelog 표현이 **experimental** 이다.\
   26.3(2026-11-02)이 읽는 쪽에 기능을 더했지만 그 표현을 바꾸는 줄은 없다.
 - **uv 1.0** — 오지 않았다.\
-  최신은 **0.13.13(2026-12-04)** 이다(2026-09-20 판에서는 0.12.17(2026-09-18)).
+  최신은 **0.13.13(2026-12-04)** 이다(2026-09-20 판에서는 0.12.17(2026-09-18)).\
+  2026-12-10 뒤 — 0.14.0(2026-12-17)이 나왔지만 1.0 은 아니다(10절).
 
 ### 확인하지 못한 것
 
@@ -399,7 +443,7 @@ uv 는 **0.13** 으로 올라갔지만 여전히 **1.0 이 아니다.**\
 이 문서는 재서술이 아니라 **새로 쓴 것**이다.\
 `history/python/` 의 다른 편은 모두 원본 repo(`~/project/python-history/`)를 정본으로 두고 옮긴 것이지만, 이 편만 원본이 없다.\
 그래서 원문 대조 자리를 **출처 접지**가 대신한다 — 본문의 사실 주장은 전부 아래 「출처」 절의 항목으로 되돌아간다.\
-기준일은 **2026-12-10** 이다(처음 판 2026-09-20, 이어 쓴 판 2026-12-10).\
+기준일은 **2026-12-22** 이다(처음 판 2026-09-20, 이어 쓴 판 2026-12-10 · 2026-12-22).\
 그 뒤의 일은 담기지 않았다 — 이 문서는 여기서 멈춘다.
 
 **1차 출처** — python.org 의 What's New 문서, peps.python.org 의 PEP 원문, 파이썬 개발자 가이드, pip 의 변경 이력, uv 저장소의 릴리스 목록.
@@ -436,6 +480,17 @@ uv 는 **0.13** 으로 올라갔지만 여전히 **1.0 이 아니다.**\
 | pip — Release Notes (다시 열람) | 최신 **26.3 — 2026-11-02** | https://pip.pypa.io/en/stable/news/ |
 | uv 0.13.0 (GitHub 릴리스) | 2026-10-09 | https://github.com/astral-sh/uv/releases/tag/0.13.0 |
 | Releases · astral-sh/uv (다시 열람) | 최신 **0.13.13 — 2026-12-04** | https://github.com/astral-sh/uv/releases |
+
+2026-12-22 판에서 더하거나 다시 연 1차 출처다(열람일 모두 **2026-12-22**).
+
+| 제목 | 발행일·상태 | URL |
+|------|-------------|-----|
+| Python 3.16.0a3 (python.org 릴리스 페이지) | **2026-12-15** | https://www.python.org/downloads/release/python-3160a3/ |
+| Python Source Releases (python.org — 소스 릴리스 목록) | 수시 갱신 — 3.16.0a3 Dec. 15, 2026 · 3.15.3 Dec. 8, 2026 | https://www.python.org/downloads/source/ |
+| PEP 826 (다시 열람) | 알파 3 이 「Actual」 칸 · Last modified 2026-12-15 | https://peps.python.org/pep-0826/ |
+| PEP 824 – None-coalescing operators | Status: **Final**, Python-Version 3.16, Resolution 24-Nov-2026 | https://peps.python.org/pep-0824/ |
+| pip — Release Notes (다시 열람) | 최신 **26.3.1 — 2026-12-10** | https://pip.pypa.io/en/stable/news/ |
+| uv 0.14.0 (GitHub 릴리스) | **2026-12-17** — 2026-12-22 의 목록에서 최신 | https://github.com/astral-sh/uv/releases/tag/0.14.0 |
 
 **2차 출처** — 이 문서는 본문 사실에 2차 출처를 쓰지 않았다.\
 검색 과정에서 본 2차 출처(패키징 도구 대응 현황을 정리한 블로그·포럼 글 등)는 1차로 가는 길잡이로만 썼고, 1차로 확인되지 않은 항목(poetry·PDM 의 PEP 751 대응 범위 등)은 「확인하지 못한 것」으로 남겼다.
