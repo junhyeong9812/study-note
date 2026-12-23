@@ -117,3 +117,133 @@
 - 「실행하지 않음 — 문법 오류」라고만 적힌 주제는 정답 코드를 꺼내 돌려 자리를 찾는다. 실습의 시작 코드가 그 틀린 줄을 그대로 싣고 있을 수 있다.
 - 「특히 Windows」 · 「기본은 fork」처럼 시작 방식에 기댄 문장은 3.14 의 바뀐 기본(POSIX 는 forkserver)으로 낡았을 수 있다 — `python-concurrency` 의 다른 주제에서도 본다.
 - 이 기계에는 pip 이 없다. 외부 라이브러리가 필요한 주제는 PyPI 의 휠을 받아 풀어 `PYTHONPATH` 로 돌렸다.
+
+## 묶음 02 (2026-12-24)
+
+기준 `origin/main` = `8f8ba0c5a` · 묶음 01 의 커밋 위에 이었다. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+다섯 주제 모두 원본 예제가 코드를 세 따옴표 문자열로 찍기만 해서 글에 실제 계산값이 없었다. 정답 코드의 조각을 꺼내 저장소 밖에서 돌렸다(Python 3.12.3 · NumPy 2.5.5 · SciPy 1.18.1 · SymPy 1.14.0 · scikit-learn 1.10.0 — PyPI 의 휠을 풀어 씀). 근거는 그 판의 함수 설명글(docstring)과 scikit-learn 저장소의 문서 원문(`doc/whats_new/v1.2.rst` · `v1.6.rst` · `doc/modules/ensemble.rst` · `doc/glossary.rst`)이다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### python-data-science/02-scipy-optimize
+
+본 것: `2-summary.md` 346줄 · `1-question.md` 198줄 · `3-answer.md` 438줄. 조각 넷을 돌려 퀴즈 1 · 2 · 3 · 5 · 7 · 8 과 「문법」 절의 예를 대조했다 — 퀴즈 3 의 `fsolve(f, x0=1.5)` 만 원본 주석(근 2)과 달랐고(3.0000), 글은 이미 「장담할 수 없다」고 적고 있었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:248 · 286 · 343 · 3-answer:36 ~ 37 | 사실 | `fsolve(f, x0=1.5)` 가 어느 근에 닿는지 「확인 필요」 → 돌려 본 판에서는 근 3(`근 2: 3.0000`) | 실행(SciPy 1.18.1). 뉴턴 한 걸음도 1.5 − 0.375 / (−0.25) = 3.0 | 고침 |
+| 2-summary:253 · 3-answer:68 | 사실 | `brentq` 가 부호가 같은 구간에서 내는 「오류의 종류는 확인 필요」 → `ValueError`(`f(a) and f(b) must have different signs`) | 실행(`brentq(f, 0.5, 0.9)` · `brentq(f, 0.5, 2.5)`) · `brentq` 설명글: "f(a) and f(b) must have opposite signs" | 고침 |
+| 2-summary:289 · 342 | 사실 | 기울기를 주지 않으면 「함수값 차이로 어림한다(확인 필요)」 → 2점 유한차분 | `minimize` 설명글 `jac`: "If None or False, the gradient will be estimated using 2-point finite difference estimation with an absolute step size." | 고침 |
+| 2-summary:341 | 사실 | `method` 를 주지 않을 때의 고르기(확인 필요) → 표시를 뗌 | 같은 글: "If not given, chosen to be one of ``BFGS``, ``L-BFGS-B``, ``SLSQP``, depending on whether or not the problem has constraints or bounds." · 소스(`constraints` → SLSQP · `bounds` → L-BFGS-B · 그 밖 BFGS) | 고침 |
+| 2-summary:343 | 사실 | `fsolve` 가 `hybrd` 를 「쓴다고 알려져 있다」 → `hybrd` · `hybrj` 를 감싼 함수 | `fsolve` 설명글: "``fsolve`` is a wrapper around MINPACK's hybrd and hybrj algorithms." | 고침 |
+| 2-summary:344 | 사실 | `curve_fit` 의 `p0` 기본값 · `bounds` 를 주면 바뀌는 방법(확인 필요 둘) → 모두 1 · `'lm'` 에서 `'trf'` 로 | `curve_fit` 설명글: "If None, then the initial values will all be 1" · "Default is 'lm' for unconstrained problems and 'trf' if `bounds` are provided." | 고침 |
+| 2-summary:345 · 346 | 사실 | 전역 최적화 함수 · `root_scalar` 의 method(확인 필요 둘) → 표시를 뗌 | `basinhopping`: "Find the global minimum of a function using the basin-hopping algorithm." · `root_scalar` 의 method 목록에 `bisect` · `newton` · `secant` | 고침 |
+| 2-summary:287 | 사실 | `np.random.seed` 의 「버전 간 동일성은 확인 필요」 → NumPy 문서의 약속 | NumPy 2.5.5 `RandomState` 설명글 「Compatibility Guarantee」: "A fixed bit generator using a fixed seed and a fixed series of calls to 'RandomState' methods using the same parameters will always produce the same results up to roundoff error except when the values were incorrect." | 고침 |
+| 3-answer:10 · 23 · 35 | 질문정답 | 「예상 (실행하지 않음 …)」 셋 → 돌려 본 값을 덧붙임(`3.0000, 5.0000` · `[5. 5.]` `75.0000` · `1.0000` `3.0000` `3.0000`) | 실행 | 고침 |
+| 3-answer:33 | 구조 | 정답 3 의 제목 「… 1.5 → 장담할 수 없다」 — 돌려 본 판의 값(근 3)을 제목에 넣는 안. 제목은 바꾸지 않았다 | 위 실행 | 제안 |
+| 2-summary:289 | 사실 | 「`Nelder-Mead` 가 알맞은 것은 함수가 매끄럽지 않을 때(원본에 근거 없음 — 추론)」 — 출처를 열지 않아 표시를 그대로 둠 | — | 확인하지 못함 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 12 · 질문정답 3 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-data-science/03-scipy-interpolate
+
+본 것: `2-summary.md` 358줄 · `1-question.md` 196줄 · `3-answer.md` 459줄. 조각 넷을 돌려 퀴즈 1 · 3 · 4 · 6 · 7 과 「문법」 절의 예를 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:130 | 사실 | 「y 는 0.9 에서 0.1, -0.8 로 내려가므로, x=2~3 사이에서 곡선이 0 을 지난다」 → x=3(0.1) 과 x=4(-0.8) 사이 · 첫 점 (0, 0) 도 근 | 원본 데이터 `y = [0, 0.8, 0.9, 0.1, -0.8, -1.0]` — 부호가 바뀌는 곳은 x=3 과 4 사이다 · 실행: 근 `3.0963` | 고침 |
+| 2-summary:130 아래 · 3-answer:92 | 사실 | `roots()` 가 데이터 범위 밖의 근까지 돌려준다는 말이 없었다 → 더함(`[-2.6905  0.  3.0963]` · `extrapolate=False`) | 실행 · `CubicSpline.roots` 설명글: "extrapolate … If bool, determines whether to return roots from the polynomial extrapolated based on first and last intervals" | 고침 |
+| 2-summary:76 | 사실 | 「`kind` 의 값은 다섯 가지다」 → 원본이 꼽는 값이 다섯이고 문서에는 아홉 가지와 정수 차수 | `interp1d` 설명글: "The string has to be one of 'linear', 'nearest', 'nearest-up', 'zero', 'slinear', 'quadratic', 'cubic', 'previous', or 'next'." | 고침 |
+| 2-summary:293 · 355 | 사실 | not-a-knot 에서 3차 미분이 이어지는 이음매가 「일부로 한정될 가능성이 크다(확인 필요)」 → 양 끝에서 하나씩 안쪽의 두 곳 · 점 4개 이상이면 3차 이하 다항식을 되살림 | `CubicSpline` 설명글: "'not-a-knot' (default): The first and second segment at a curve end are the same polynomial." · 실행(원본 여섯 점: x=1 · 4 에서만 3차 미분의 좌우가 같다 · 3차식 데이터 4점 · 6점을 그대로 되살리고 `'natural'` 은 어긋난다) | 고침 |
+| 2-summary:299 · 300 | 사실 | `interp1d` 의 기본 동작 · `griddata` 의 `NaN`(확인 필요 둘) → 문서의 말 | `interp1d`: "If True, a ValueError is raised any time interpolation is attempted on a value outside of the range of x … By default, an error is raised unless ``fill_value=\"extrapolate\"``." · `griddata`: "Value used to fill in for requested points outside of the convex hull of the input points. If not provided, then the default is ``nan``. This option has no effect for the 'nearest' method." | 고침 |
+| 2-summary:104 · 3-answer:35 | 사실 | 범위 밖의 「에러」 → `ValueError` | 위 문서 · 실행 | 고침 |
+| 2-summary:353 | 낡음 | `interp1d` 를 레거시로 둔다고 「알려져 있다(확인 필요)」 → 1.18.1 문서가 `interp1d` 와 `UnivariateSpline` 둘 다 레거시로 표시(`UnivariateSpline` 은 `make_splrep` 을 권함) | `interp1d` 설명글: "Interpolate a 1-D function (legacy). .. legacy:: class For a guide to the intended replacements for `interp1d` see …" · `UnivariateSpline`: ".. legacy:: class Specifically, we recommend using `make_splrep` instead." | 고침 |
+| 2-summary:354 · 356 · 357 · 358 | 사실 | `bc_type` 의 `'periodic'` 과 미분값 · `s` 의 기본값 · `RBFInterpolator` · 들로네(확인 필요 넷) → 표시를 뗌(`s` 는 「가중치의 개수」로 바로잡음) | `CubicSpline` `bc_type` · `UnivariateSpline`: "If `s` is None, `s` will be set as `len(w)`" · `RBFInterpolator`: "Radial basis function interpolator in N ≥ 1 dimensions." · `griddata`: "tessellate the input point set to N-D simplices" · `LinearNDInterpolator` 의 `points` 가 "a precomputed Delaunay triangulation" 을 받음 | 고침 |
+| 2-summary:302 | 사실 | `np.random.seed` 의 재현 범위(확인 필요) → NumPy 문서의 약속 | 02 와 같은 대목 | 고침 |
+| 2-summary:170 | 이해 | 「잔차 — 차이를 모은 크기」에 `get_residual()` 이 돌려주는 것(차이의 제곱합)을 덧붙임 | `get_residual` 설명글: "Return weighted sum of squared residuals of the spline approximation." | 고침 |
+| 2-summary:287 아래 | 사실 | 「주석의 값은 예상」이라는 절에 돌려 본 결과를 더함 — 2.5 · 2.25 · 6.25 · 25.0 은 맞고 `spline(np.pi)` 는 「≈ 0」이 아니라 `-0.0920` | 실행 | 고침 |
+| 3-answer:43 · 54 | 질문정답 | 퀴즈 4 의 예상 출력이 `0.0000` 둘인데 돌리면 첫 줄이 `-0.0000` 이다(값 `-4.44e-16`) → 그렇게 적음(「가능성은 있다 — 추론」을 실제 값으로) | 실행 | 고침 |
+| 3-answer:10 · 75 · 85 | 질문정답 | 「예상 (실행하지 않음 …)」 둘과 `[3. 6.]` 의 추론 표시 → 돌려 확인한 값 | 실행 | 고침 |
+| 3-answer:45 ~ 48 | 구조 | 퀴즈 4 의 예상 블록의 첫 줄을 `-0.0000` 으로 바꾸는 안 — 판과 플랫폼에 따라 다를 수 있어 블록은 두고 글로 적었다 | 위 실행 | 제안 |
+| 2-summary:158 | 구조 | (4) 의 그림이 `spline(np.pi)` 를 「원본 주석: ≈ 0」으로만 보인다 — 돌려 본 값(-0.0920 · 매듭점 2 와 28 · 잔차 0.8172)을 그림 옆에 싣는 안 | 위 실행 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 14 · 질문정답 4 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### python-data-science/04-sympy-basics
+
+본 것: `2-summary.md` 340줄 · `1-question.md` 199줄 · `3-answer.md` 441줄. 조각 다섯을 돌려 주석의 값 전부와 퀴즈 1 · 2 · 3 · 7 · 8 · 9 를 대조했다. 정답 파일의 「실행 결과」 블록은 정답 코드를 다시 돌린 출력과 글자까지 같았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:134 · 140 아래 | 질문정답 | (5) 의 그림이 `diff(f, x, y) ──▶ 2y` 라고 적어, 같은 주제의 정답 3(「원본 주석 2y 는 틀렸고 2x + 3y² 이다」)과 어긋났다 → `2x + 3y²` 로 고치고 원본 주석이 틀렸다는 줄을 더함 | 손계산 ∂/∂y(2xy + y³) = 2x + 3y² · 실행(SymPy 1.14.0): `2*x + 3*y**2` | 고침 |
+| 2-summary:45 | 이해 | 깨진 글자 「언제 �르나」 → 「언제 쓰나」(다른 절의 같은 자리와 맞춤) | 같은 글의 (2) ~ (8) 절 첫 줄 | 고침 |
+| 2-summary:217 | 이해 | 「문법」 예의 `print(integrate(x**2, (x, 0, oo)) if False else integrate(x**2, x))` — 늘 뒤쪽만 도는 뜻 없는 조건식 → `print(integrate(x**2, x))` | 실행: 두 꼴의 출력이 같다(`x**3/3`) | 고침 |
+| 3-answer:45 ~ 55 | 이해 | 정답 3 의 풀이가 「… 가 아니라, 원본 주석은 2y 라 적는다」로 갔다가 되돌아와 읽기 어려웠다 → 계산 → 원본의 주장 → 왜 틀렸나의 차례로 정리(결론은 그대로 `2x + 3y²`) | 위 실행 | 고침 |
+| 3-answer:42 | 구조 | 정답 3 의 제목 「`2*x*y + y**3` 꼴과 `2*y` 꼴」이 본문의 결론(`2x + 3y²`)과 어긋난다 — 제목을 「… 과 `2*x + 3*y**2` 꼴」로 바꾸는 안. 제목은 바꾸지 않고 본문 첫 줄에 그 사정을 적었다 | 위 실행 | 제안 |
+| 2-summary:242 · 3-answer:83 | 사실 | `NameError`(코드를 읽어 추론) → 돌려 확인(`name 'sin' is not defined`) | 실행 | 고침 |
+| 2-summary:250 · 255 · 334 · 3-answer:91 | 사실 | `collect` 와 부등식 해가 찍히는 꼴(확인 필요 셋) → `x**2*(y + 1) + x*(y + 1)` · `(-2 < x) & (x < 2)` | 실행 | 고침 |
+| 2-summary:274 · 275 | 사실 | `sqrt(8)` · `solve` 의 답 꼴(확인 필요 둘) → 1.14.0 에서 돌린 값(다른 판의 꼴은 확인하지 않았다고 적음) | 실행 | 고침 |
+| 2-summary:335 ~ 340 | 사실 | `solveset` · `eigenvals` · 복소근의 꼴 · `.evalf(n)` · `lambdify` · `ln`(확인 필요 여섯) → 돌린 값(`Interval.open(-2, 2)` · `{2, 3}` · `{5/2 - sqrt(33)/2: 1, 5/2 + sqrt(33)/2: 1}` · `[1, -1/2 - sqrt(3)*I/2, -1/2 + sqrt(3)*I/2]` · `2.8284` · `ln is log`) | 실행 · `solveset` 설명글: "Set — A set of values for `symbol` for which `f` is True or is equal to zero." | 고침 |
+| 2-summary:200 | 사실 | 「→ 값들은 원본 주석이 적은 값」에 돌려 본 결과를 더함 — 주석의 값은 `diff(f, x, y)` 의 `2y` 하나만 빼고 모두 맞다 | 실행(조각 다섯) | 고침 |
+| 3-answer:33 · 44 | 질문정답 | 「예상 (실행하지 않음 …)」 둘 → 돌려 본 값 | 실행 | 고침 |
+| 2-summary:267 · 290 · 3-answer:69 | 사실 | `import *` 의 이름 충돌 · 「큰 배열은 수치 계산 도구」(원본에 근거 없음 — 추론) — 출처를 열지 않아 표시를 그대로 둠 | — | 확인하지 못함 |
+| 2-summary:335 | 사실 | 앞 글의 「`solveset` 은 더 새 인터페이스」 — 언제 들어왔는지 확인하지 않아 그 말을 빼고 돌려 본 값만 적었다 | — | 확인하지 못함 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 13 · 질문정답 3 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### python-data-science/09-sklearn-preprocessing
+
+본 것: `2-summary.md` 338줄 · `1-question.md` 144줄 · `3-answer.md` 538줄. 조각 일곱을 소스에서 꺼내 돌려 주석의 값 전부(`[1 2 1 0 2 0]` · `['bird' 'cat' 'dog']` · 원-핫 다섯 행 · `[0. 1. 2. 1.]` · `yellow` 의 `[0. 0. 0.]`)와 퀴즈 1 · 2 · 3 을 대조했다 — 모두 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:247 · 333 | 사실 | `handle_unknown` 없이는 「안전하게 처리하지 않는다」 · 기본값 `'error'`(확인 필요) → `transform` 에서 `ValueError` | `OneHotEncoder` 설명글: "handle_unknown : {'error', 'ignore', 'infrequent_if_exist', 'warn'}, default='error'" · 실행: `Found unknown categories ['yellow'] in column 0 during transform` | 고침 |
+| 2-summary:278 · 334 | 낡음 | `sparse_output` 이 「버전에 따라 다르다 · 예전에는 `sparse`(확인 필요)」 → 1.2 에서 이름이 바뀜 · 1.4 에서 없앤다고 예고 · 1.10.0 에서 `sparse=` 는 `TypeError` | 같은 글: ".. versionadded:: 1.2 `sparse` was renamed to `sparse_output`" · `doc/whats_new/v1.2.rst`: "The `sparse` parameter of :class:`preprocessing.OneHotEncoder` is now deprecated and will be removed in version 1.4. Use `sparse_output` instead." · 실행 | 고침 |
+| 2-summary:335 | 사실 | 표준편차가 n 으로 계산된다(확인 필요) → 문서의 말과 원본 데이터의 값(111.80 · n−1 이면 129.10) | `StandardScaler` 설명글: "We use a biased estimator for the standard deviation, equivalent to `numpy.std(x, ddof=0)`." · 실행 | 고침 |
+| 2-summary:332 | 사실 | `LabelEncoder` 가 타깃용으로 「안내된다(확인 필요)」 → 문서의 말 | `LabelEncoder` 설명글: "This transformer should be used to encode target values, *i.e.* `y`, and not the input `X`." | 고침 |
+| 2-summary:336 | 사실 | 열 이름을 쓰려면 `DataFrame` 이어야 한다(확인 필요) → 확인 | `ColumnTransformer` 설명글: "strings can reference DataFrame columns by name" · 실행: `Specifying the columns using strings is only supported for dataframes.` | 고침 |
+| 2-summary:337 · 338 | 사실 | `단계이름__인자` · `OrdinalEncoder` 의 기본 순서(확인 필요 둘) → 표시를 뗌(기본 순서면 `high=0, low=1, medium=2` 가 된다는 것을 더함) | `Pipeline` 설명글: "setting parameters of the various steps using their names and the parameter name separated by a `'__'`" · 실행: `categories_` = `['high', 'low', 'medium']` | 고침 |
+| 2-summary:277 | 사실 | `classes_` · `categories_` 의 정렬 「(원본 주석 기준)」 → 돌려 확인 | 실행 | 고침 |
+| 2-summary:217 | 사실 | 「메서드는 넷이다」 — `Normalizer` 에는 `inverse_transform` 이 없다는 한정을 더함 | 실행: `hasattr(Normalizer(), 'inverse_transform')` 가 `False` | 고침 |
+| 2-summary:264 ~ 266 | 사실 | 주석의 값은 「주석이 주장하는 값」 → 돌려 보니 모두 맞았다는 것 · 화면에 찍힌 글자를 복사해 돌리면 `\n` 이 줄바꿈이 되어 `SyntaxError` 가 난다는 것을 더함 | 실행: `unterminated f-string literal` | 고침 |
+| 3-answer:10 · 21 | 질문정답 | 「예상 (실행하지 않음 …)」 둘 → 돌려 본 값 | 실행 | 고침 |
+| 2-summary:249 | 구조 | `ColumnTransformer` 예의 `OneHotEncoder()` 에 `handle_unknown` 이 없다는 줄 — 그 예는 `fit` 을 부르지 않는 조각이라 「실제로 터지는 자리」를 보이려면 작은 `DataFrame` 예가 하나 있으면 좋다 | — | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 11 · 질문정답 2 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-data-science/10-sklearn-models
+
+본 것: `2-summary.md` 370줄 · `1-question.md` 244줄 · `3-answer.md` 576줄. 조각 다섯을 따로따로, 그리고 한 이름 공간에서 이어 돌렸다(그리드 탐색 180번 학습 포함). 퀴즈 3 · 7 · 10 을 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:112 · 125 아래 | 사실 | (3) 의 트리 그림 둘째 질문 「petal width <= 1.75 ?」 → 「petal length <= 4.75 ?」(원본 설정으로 학습한 트리의 둘째 층) | 실행(scikit-learn 1.10.0 · `export_text`): `petal length (cm) <= 2.45` → `petal length (cm) <= 4.75` → 셋째 층에서 `petal width (cm) <= 1.55` · `<= 1.75` | 고침 |
+| 2-summary:268 아래 · 311 · 3-answer:80 아래 | 낡음 | `AdaBoostClassifier(..., algorithm='SAMME')` 가 받아들여지는지 「버전에 따라 다르다(확인 필요)」 → 1.6 에서 폐기 예고 · 1.10.0 에서 `TypeError`. 조각을 새 판에서 돌리려면 그 인자를 빼야 한다는 것을 「어디서 틀리나 2」와 정답 7 에 더함 | `doc/whats_new/v1.6.rst`: "The parameter `algorithm` of :class:`ensemble.AdaBoostClassifier` is deprecated and will be removed in 1.8." · 실행: `AdaBoostClassifier.__init__() got an unexpected keyword argument 'algorithm'` | 고침 |
+| 2-summary:275 | 사실 | `random_state` 없는 `train_test_split` 이 「같게 나올 가능성이 높다(확인 필요)」 → 전역 난수 생성기를 쓰므로 조각을 처음부터 다시 돌리면 같다 · 같은 프로세스에서 다시 부르면 다르다 | `doc/glossary.rst` `random_state`: "None (default) Use the global random state instance from :mod:`numpy.random`. Calling the function multiple times will reuse the same instance, and will produce different results." · 실행(두 번 돌려 계수가 같음 · 잇따라 두 번 부르면 분할이 다름) | 고침 |
+| 2-summary:365 ~ 370 | 사실 | 중요도의 합 1 · 확률 평균 · 순열 중요도 · `refit` · `oob_score` 와 `bootstrap` · 음수 R²(확인 필요 여섯) → 표시를 떼고 근거를 적음 | `feature_importances_`: "computed as the (normalized) total reduction of the criterion brought by that feature" · "… high cardinality features (many unique values). See :func:`sklearn.inspection.permutation_importance` as an alternative." · `doc/modules/ensemble.rst`: "the scikit-learn implementation combines classifiers by averaging their probabilistic prediction, instead of letting each classifier vote for a single class." · `GridSearchCV` `refit`: "default=True — Refit an estimator using the best found parameters on the whole dataset." · `oob_score`: "Only available if `bootstrap=True`." · `score`: "The best possible score is 1.0 and it can be negative" · 실행(합 1.0 · `ValueError: Out of bag estimation only available if bootstrap=True` · R² −3.0) | 고침 |
+| 3-answer:74 | 질문정답 | 정답 6 의 「성능이 멈춘다는 부분은 원본에 근거 없음 — 추론」 → 사용자 안내서의 말 | `doc/modules/ensemble.rst`: "The larger the better, but also the longer it will take to compute. In addition, note that results will stop getting significantly better beyond a critical number of trees." | 고침 |
+| 3-answer:45 · 100 · 107 | 질문정답 | 정답 3 의 예상 → 돌려 본 값(`[ 3.0278  1.9842 -0.943 ]`) · 정답 10 의 「한 번 더 학습하는 단계(추론)」 → `refit=True` 가 기본이고 넣으면 181번 · 101번 | 실행 · 위 `refit` 대목 | 고침 |
+| 2-summary:309 | 사실 | 「`random_state` 를 고정해도 버전이 다르면 숫자가 달라질 수 있다(확인 필요)」 — 다른 판으로 돌리지 않아 표시를 그대로 둠 | — | 확인하지 못함 |
+| 2-summary:285 | 사실 | 「학습 · 예측 시간은 트리 수에 비례」 — 한 번 재 보니 50그루 1.2초 · 500그루 12.3초(3000행 · 20열 · 코어 하나)로 맞았으나, `n_jobs` 를 쓰는 경우와 예측 시간은 재지 않았다 | 실행(한 가지 크기) | 확인하지 못함 |
+| 2-summary:149 · 3-answer:62 ~ 65 | 구조 | 본문은 「투표」라고 쓰고 「더 들어가면」은 「확률 평균」이라고 쓴다 — (4) 절에 「scikit-learn 은 표를 세지 않고 확률을 평균한다」는 한 줄을 두는 안(정답 5 의 뜻이 달라지지는 않는다) | 위 `ensemble.rst` 대목 | 제안 |
+| 2-summary 「어디서 틀리나 4」 ~ 「7」 | 구조 | 제목이 원본 팁의 문장을 따옴표째 옮긴 것이라 「틀리는 곳」이 아니라 「팁」으로 읽힌다 — 제목을 틀리는 읽기(「트리를 늘리면 끝없이 좋아진다고 읽는다」 꼴)로 바꾸는 안. 제목은 바꾸지 않았다 | — | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 8 · 질문정답 4 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 2.
+
+### 묶음 02 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL.
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(15 · 26 · 32 · 18 · 28)와 `3-answer.md` 의 `### N.` 수(9 · 9 · 9 · 9 · 10)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: 없다(`1-question.md` 다섯 모두 `origin/main` 과 같다).
+- 정리 글에서 바뀐 줄: 12 · 16 · 17 · 13 · 11 줄 — 모두 정리 글의 2할에 한참 못 미친다.
+
+### 다음 묶음이 알아야 할 것
+
+- `python-data-science` 의 글은 원본이 코드를 문자열로 찍기만 해서 값이 모두 「원본 주석」에 기댄다. 조각을 꺼내 돌리면 주석이 틀린 곳(SymPy 의 `2y` · `fsolve` 의 근 2)과 글이 주석을 옮기다 생긴 어긋남(보간의 「x=2~3 사이」 · 트리 그림의 둘째 질문)이 드러난다. 조각은 **소스에서** 꺼낸다 — 찍힌 출력은 `\n` 이 줄바꿈이 되어 문법 오류가 난다.
+- 정리 글의 그림(```text 블록)과 정답의 풀이가 같은 값을 다르게 적은 곳이 있었다(04 의 `diff(f, x, y)`). 정답이 「원본 주석이 틀렸다」고 적은 값은 정리 글의 그림에서도 찾아본다.
+- 라이브러리의 인자가 없어진 곳이 있다(`AdaBoostClassifier(algorithm=)` · `OneHotEncoder(sparse=)`). scikit-learn 을 쓰는 남은 주제(05 ~ 08 · 11 ~)에서도 「버전에 따라 다르다(확인 필요)」는 `doc/whats_new/` 로 풀린다.
+- 조각을 돌리는 데 든 휠: numpy · scipy · sympy · mpmath · scikit-learn · joblib · threadpoolctl · cloudpickle · narwhals.
