@@ -68,7 +68,7 @@ diataxis.fr "The compass"의 진리표다.
 | 있는 것을 기술한다 | 기술을 기르는 데 | 설명 |
 
 - 질문 두 개면 된다: **행동인가 인지인가? 습득인가 적용인가?**
-  - 사이트는 2026년 9월에 표의 낱말을 바꿨다. 앞 판은 "informs action / informs cognition"과 "acquisition of skill"이었고, 지금 판의 두 질문은 "direction or description? development or application of skill?"이다. 낱말의 풀이는 그대로다. describes what is는 "이론·명제 지식, 생각", development of skill은 "공부, 습득"이다. 이 글은 앞 판의 낱말대로 짧게 행동/인지, 습득/적용이라 부른다.
+  - 사이트는 2026년 12월에 표의 낱말을 바꿨다. 앞 판은 "informs action / informs cognition"과 "acquisition of skill"이었고, 지금 판의 두 질문은 "direction or description? development or application of skill?"이다. 낱말의 풀이는 거의 그대로다. describes what is는 "이론·명제 지식, 생각", development of skill은 "공부, 습득"이다. 이 글은 앞 판의 낱말대로 짧게 행동/인지, 습득/적용이라 부른다.
 - 문서 전체에도, 문단·문장 하나에도 쓴다. "이 문단은 지금 이 문서의 유형에 맞나?"
 
 ### 3. 섞이면 무너진다
