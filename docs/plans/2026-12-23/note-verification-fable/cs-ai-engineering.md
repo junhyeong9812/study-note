@@ -385,3 +385,122 @@
 - **`23-llm-observability-and-cost` 의 OTel 주소**: `gen-ai-metrics.md` 는 없다. 속성(`gen_ai.request.model` 등)은 `docs/gen-ai/registry/README.md`, 지표는 `registry/metrics/` 아래에 있다.
 - 되풀이된 꼴: "(2026-10-08 확인)"이 붙은 제공자 문서의 요약(이번 묶음의 낡음 42 가운데 거의 전부) · 따옴표로 옮긴 영어 문장이 그 사이 바뀜 · 풀이 없이 처음 나오는 약어(RPM · ITPM · TTFT · ANN · HNSW · BM25 · TF-IDF · ACL) · 직역 낱말("두 자릿수 크기") · 실험을 가리키는 말이 다른 절의 출력을 가리킴 · 제목에 든 확인 날짜.
 - 제공자 문서는 주소 끝에 `.md` 를 붙이면 원문이 온다(Anthropic · OpenAI 둘 다) — HTML 에서 글을 뽑는 것보다 대조가 쉽다.
+
+## 묶음 04 (2026-12-23) — 16 ~ 20
+
+대조한 출처(모두 2026-12-23 에 받음 — 받아 둔 원문은 저장소에 싣지 않았다):
+
+| 출처 | 대조한 것 |
+|---|---|
+| pgvector 저장소 — README(`master` = 1.0.0 판 · `v0.8.7` 태그 판) · `CHANGELOG.md` · `src/hnsw.h`(v0.8.7 · v1.0.0) · `src/hnsw.c` · `src/ivfflat.c`(v1.0.0) · 태그 목록(`gh api`) | 1.0.0 = 2026-12-08 · "Enabled iterative index scans by default for HNSW" · "Changed default probes to `sqrt(lists)` for IVFFlat" · `HNSW_ITERATIVE_SCAN_STRICT` · `IVFFLAT_ITERATIVE_SCAN_OFF` · `HnswGetLayerM`(126 ~ 127행 — 두 판 같음) · m 16 · ef_construction 64 · ef_search 40 · max_scan_tuples 20,000 · lists · probes 권고 · "perfect recall" · "different results" · "Filtering" · "Multitenancy" · "Monitoring" · "Troubleshooting"(두 판의 차이) · FAQ 의 다른 차원 · 2,000 / 4,000 차원 · "Vacuuming" · "Hybrid Search" |
+| arXiv 1603.09320(초록 쪽 · PDF) · 2401.08281(초록 쪽 · PDF) | HNSW 초록의 문장(지수 감소 확률 · 로그 스케일링 · 스킵 리스트) · 알고리즘 2 `SEARCH-LAYER` 와 "two priority queues" · Faiss 초록 · 5.1절 "inverted lists, forming an inverted file (IVF)" |
+| Cormack 외 SIGIR '09 PDF(글의 주소가 302 로 `cormack.uwaterloo.ca` 로 넘어간다 — 따라가면 받아진다) · Robertson · Zaragoza PDF | `RRFscore` 식 · "k = 60 was fixed during a pilot investigation" · "each a permutation on 1..\|D\|" · FnTIR 3(4) 333–389 (2009) |
+| arXiv 1901.04085(초록 쪽 · PDF) · Anthropic "Contextual Retrieval"(묶음 01 에서 받은 것) | 27% (relative) MRR@10 · 문장 A / B · 64토큰 · 512토큰 · `[CLS]` · BM25 뒤의 2단계 · "TS-999" · 49% · 67% · 2024-09-19 |
+| PostgreSQL 17 문서 12.3 "Controlling Text Search" · Sentence Transformers `CrossEncoder` 쪽 · OpenAI "Embeddings"(`.md`) | 12.3.2 의 `plainto_tsquery` 문장 · `predict(…, batch_size: int = 32, …)` · 1536 · 3072 · `dimensions` |
+| arXiv 2005.11401(묶음 03 에서 받은 PDF) | 초록의 "open research problems" · "Index hot-swapping"(82명 · 70% · 68% · 12% · 4%) |
+| arXiv 2306.05685 · 2411.00640(초록 쪽 · PDF) | Zheng 외: 초록(80% 초과) · 표 2(65.0 · 46.2 · 23.8 · 75.0%) · "all of them exhibit strong position bias" · 표 3(91.3 · 91.3 · 8.7% · 답 23개) · 자기 선호 단락 · 3.3 · 3.4절의 번호와 문장 / Miller: 초록 · 권고 다섯 · 2.2절 식 4 · 표 3 · 표 4(3.05 · 1.10 · 1.88) · 3.1절(`E[σ²]/K ≪ Var(x)` · "inconsistent") · 3.3절 · 4.1절 · 4.2절 · 2024-11-01 |
+| Anthropic 문서(`.md`) "How tool use works" · "Handle tool calls" · "Stop reasons and fallback" · "Manage tool context" · Anthropic "Building effective agents" | `while` 루프와 빠져나오는 중단 사유 넷 · "The model can't run your code" · `tool_use_id` · `is_error` · `"failed"` 대신 쓸 오류 메시지 · 중단 사유 표의 아홉 값 · 문맥 편집 · 2024-12-19 · 워크플로 / 에이전트의 정의 · ground truth · 최대 반복 수 · compounding errors · 가장 단순한 해법 · 머리의 고지 |
+| arXiv 2210.03629(초록 쪽) · MCP 명세 2026-07-28 "Tools"(`.md`) · "Versioning" · RFC 9110 · OWASP LLM06:2025 · Stripe "Idempotent requests" | ReAct 초록(34% · 10% absolute · v3 = ICLR 카메라 레디) · 사람이 거부할 수 있어야 함(SHOULD) · Error Handling 의 두 경로 · Expiry errors · 클라이언트 SHOULD 목록 · 지금의 판이 2026-07-28 · 15.6.4 · 완화책 1 ~ 8 · "errors if they're not the same" |
+
+다시 계산한 것(계산 스크립트는 저장소에 싣지 않았다): 16 의 25배 · 0.77개 · 7,000행 · 17 의 RRF 값(0.0164 · 0.0161 · 0.0143 · 0.0091 · 0.0306 · 0.0287 · 0.0277) · 20/60 · 19 의 `[−4.3, +8.3]` · 15.7%p · 58% · 실험 A · C 의 비율을 정규 근사로(34.2 · 9.9 · 25.7 · 78.1 · 47.6 · 9.6%가 근사값과 같은 크기) · 실험 B 의 고정 순서 0.65 · 0.75 · 실험 D 의 3.05 · 1.37 · 0.68%p(글의 3.15 · 1.42 · 0.67 과 같은 크기) · `PairedGate` 의 0.1 · −0.1045 · 0.3045 · 20 의 식(12,400 · 150,350,000 · 18,500 · 1,300) · 턴 10 의 REPEAT · 마감 5,600ms · 실험 C 의 6회 가운데 4회. 돌리지 못한 것: PostgreSQL · pgvector 실험(16 · 17 · 18) · Java 21 실행(17 · 19 · 20) · 난수에 기대는 Python 실험의 출력(17 · 18 · 19 — 스크립트가 저장소에 없다). 읽어서 대조했다.
+
+### 16-vector-index-ann
+
+본 것: `2-summary.md` 343줄 · `1-question.md` 19줄 · `3-answer.md` 93줄. 질문과 정답의 번호 · 수치는 정리 글과 같다. 가장 큰 일은 **pgvector 1.0.0(2026-12-08)** 이다 — 글은 0.8.7 의 README 와 0.8.7 에서 돌린 실험으로 쓰였고, 1.0.0 에서 기본값 둘이 바뀌었다. 실험 기록은 그대로 두고 판을 밝히는 말을 더했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:49 | 낡음 | "`ivfflat.probes` … 기본 1" → "0.8.7까지 기본 1 … 1.0.0(2026-12-08)부터는 기본이 −1이고 이 값은 `sqrt(lists)`를 뜻한다" | README 1.0.0 "Query Options": "Specify the number of probes (-1 by default, which means `sqrt(lists)`)" · CHANGELOG 1.0.0 "Changed default probes to `sqrt(lists)` for IVFFlat" <https://github.com/pgvector/pgvector/blob/v1.0.0/CHANGELOG.md> | 고침 |
+| `2-summary.md`:55 ~ 56 | 낡음 | "결과 수도 이 후보 목록 크기에 묶인다. README Troubleshooting …" → "0.8.7까지는 …(0.8.7 README)" + 한 줄: 1.0.0 부터는 `hnsw.max_scan_tuples` 와 `work_mem` × `hnsw.scan_mem_multiplier` 로 제한 | README 1.0.0 "Troubleshooting": "Results are limited by the max number of tuples to visit (`hnsw.max_scan_tuples`) and max amount of memory to use (`work_mem` * `hnsw.scan_mem_multiplier`). Before 1.0, enable iterative index scans" | 고침 |
+| `2-summary.md`:137 ~ 139 | 낡음 | "README \"Filtering\": … 평균 4행" → "0.8.7 README …" + 한 줄: 1.0.0 부터 HNSW 는 반복 스캔이 기본(소스의 기본값 `strict_order`) · "평균 4행" 문장은 1.0.0 README 에서 빠짐 · IVFFlat 의 반복 스캔은 기본이 꺼짐 | README 1.0.0 "Upgrade Notes": "pgvector 1.0 enables iterative index scans by default for HNSW" · `src/hnsw.c`: `HNSW_ITERATIVE_SCAN_STRICT` · `src/ivfflat.c`: `IVFFLAT_ITERATIVE_SCAN_OFF` · 두 판 README 의 diff | 고침 |
+| `2-summary.md`:145 · 267 · 277 · 297 · 323 | 낡음 | 실험 2 의 머리 · 적용 3 의 SQL 주석과 CTE 문장 · 장애 2 의 원인 · 핵심 문장에 "반복 스캔이 꺼져 있을 때(0.8.7까지의 기본)"임을 밝힘(다섯 곳) | 위와 같음 | 고침 |
+| `2-summary.md`:338 ~ 340 | 낡음 | 근거에 v0.8.7 README 의 주소와 1.0.0 줄(바뀐 것 넷과 소스의 기본값)을 더함 · `hnsw.h` 줄에 "v1.0.0에서도 같은 줄" | 위와 같음 · v1.0.0 `src/hnsw.h` 126 ~ 127행 | 고침 |
+| `3-answer.md`:38 · 42 | 낡음 | 정답 3 · 4 의 README 인용에 "0.8.7" 과 1.0.0 의 달라진 점을 한 구절씩 | 위와 같음 | 고침 |
+| `2-summary.md`:204 | 사실 | "(논문 알고리즘의 구현 세부는 본문 미열람 [?])" → 알고리즘 2 `SEARCH-LAYER` 의 C · W 와 "우선순위 큐 둘" | arXiv 1603.09320 본문: "C ← ep // set of candidates", "W ← ep // dynamic list of found nearest neighbors", "the list is emulated via two priority queues" | 고침 |
+| `2-summary.md`:205 | 사실 | "(이름의 유래는 기억 [?])" → Faiss 논문 5.1절의 문장 · 문서 역색인과의 대응은 해석이라고 밝힘 | arXiv 2401.08281 5.1절: "stored contiguously into inverted lists, forming an inverted file (IVF)" | 고침 |
+| `2-summary.md`:203 | 이해 | "`top-N heapsort`(실험 2절)" → "(동작·원리 2절의 실행 계획)" | 그 출력은 실험 2 가 아니라 2절에 있다 | 고침 |
+| `2-summary.md`:49 · 55 | 이해 | "플래너" · "죽은 튜플"을 처음 나오는 곳에서 한 번 풀어 씀 | 설명 없이 나온 용어 | 고침 |
+| `1-question.md`:7 · 8 (질문 3 · 4) | 질문정답 | 질문 3 의 "`ef_search = 5`에 `LIMIT 10`이면 몇 행" · 질문 4 의 "HNSW 기본 설정으로 돌리면 평균 몇 행"은 1.0.0 의 기본값에서는 답이 달라진다. 안: "(pgvector 0.8.7 — 반복 스캔 꺼짐)"을 질문에 밝힌다 | 질문이 "실험 1 · 2 로 확인"을 달고 있고 실험은 0.8.7 이라 틀린 질문은 아니다 — 글을 바꾸지 않고 정답에 판을 밝혔다 | 제안 |
+| `2-summary.md` 실험 1 · 2 | 구조 | 1.0.0 에서 실험 1(probes 기본 줄) · 실험 2(반복 스캔 기본)를 다시 돌려 "0.8.7 / 1.0.0" 두 열로 싣는다 | 이 PC 에서는 Docker 를 쓰지 못해 돌리지 못했다 | 제안 |
+| `2-summary.md`:341 | 사실 | HNSW 논문의 학술지판 "IEEE TPAMI 2020" — arXiv 쪽에는 학술지 정보가 없다 | 학술지 쪽을 열지 못했다(글의 [?] 그대로) | 확인하지 못함 |
+| `3-answer.md`:38 | 낡음 | 1.0.0 에서 `ef_search = 5` · `LIMIT 10` 이 실제로 몇 행을 주는가 | README 의 문장으로는 "제한이 바뀌었다"까지만 말할 수 있다 — 돌려 보지 못했다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 11 · 이해 3 · 문장 0 · 구조 제안 2 · 확인하지 못함 2.
+
+### 17-hybrid-search-and-reranking
+
+본 것: `2-summary.md` 317줄 · `1-question.md` 18줄 · `3-answer.md` 70줄. 사실 · 낡음 · 질문과 정답은 문제 없음(RRF 논문의 식과 인용 · Nogueira–Cho 의 초록과 본문 · Anthropic 글의 49% · 67% · PostgreSQL 12.3.2 · `batch_size` 32 · pgvector 1.0.0 README 의 "Hybrid Search" 가 글과 같고, RRF 값과 실험 진단의 수가 다시 계산한 값과 같다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:61 | 이해 | "\"목록에 없으면 0\"으로 처리하는 것은 그 관례다" → "논문의 정의가 아니라 구현의 관례다" | "그"가 가리키는 것이 없다. 논문은 "a set of rankings R, each a permutation on 1..\|D\|" 로 둔다 | 고침 |
+| `2-summary.md`:76 | 이해 | 양방향 인코더의 풀이에 한 문장: "양방향"은 인코더가 둘이라는 뜻이고 BERT 의 bidirectional 과 다른 말 | bi-encoder 의 옮김말이 BERT 의 "양방향(bidirectional)"과 겹쳐 읽힌다 — 같은 절에 BERT 가 나온다 | 고침 |
+| `1-question.md`:10 · `2-summary.md`:76 | 구조 | 낱말 "양방향 인코더"를 "이중 인코더(bi-encoder)"로 바꾼다 | 질문 6 의 글에 든 낱말이라 바꾸지 않았다 | 제안 |
+| `2-summary.md` "실험 3" 의 자리 | 구조 | 실험 3 이 "적용" 2절 아래에 있으면서 "동작·원리" 2절의 표를 가리킨다. 안: 제목 아래 첫 줄에 "(동작·원리 2절의 A · B 표)"를 밝힌다 | 제목은 바꾸지 않는다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 18-index-freshness-and-reembedding
+
+본 것: `2-summary.md` 320줄 · `1-question.md` 18줄 · `3-answer.md` 74줄. 사실 · 질문과 정답은 문제 없음(OpenAI 안내의 1536 · 3072 · `dimensions` · pgvector FAQ 의 식 · 부분 인덱스 · Lewis 외의 초록과 "Index hot-swapping" 의 네 수가 글과 같다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:253 | 낡음 · 이해 | "죽은 튜플은 결과 수를 줄일 수 있다(Troubleshooting)" → "죽은 튜플(지워졌지만 아직 정리되지 않은 행)은 …(0.8.7 README Troubleshooting — 1.0.0 README에서는 이 문장이 빠졌다)" | v0.8.7 README: "There may be even less results due to dead tuples or filtering conditions in the query." — 1.0.0 판에는 없다 | 고침 |
+| `2-summary.md`:292 | 낡음 | "(README, v0.8.7 기준)" → "(README, v0.8.7 기준 — 1.0.0에서도 같다)" | README 1.0.0: "`vector` - up to 2,000 dimensions", "`halfvec` - up to 4,000 dimensions" | 고침 |
+| `2-summary.md`:313 | 낡음 | 근거의 pgvector 줄에 판을 밝힘: FAQ · 차원 한도 · "Vacuuming" 은 1.0.0 에서도 같고 죽은 튜플 문장은 0.8.7 판에만 | 두 판 README 의 diff | 고침 |
+| `2-summary.md`:151 | 이해 | "실험 1의 \"조용한 붕괴\"가 이쪽이다" → "실험 1에서 본, 오류 없이 품질만 무너지는 경우가 이쪽이다" | 따옴표로 옮긴 말이 실험 1 에 없다 | 고침 |
+| `2-summary.md` 실험 2 의 출력 | 구조 | 다섯 단계의 출력이 한 블록에 이어져 어느 줄이 어느 단계인지 스크립트와 견주어야 읽힌다. 안: 블록 위에 "(1) 오류 한 줄 → (2) 표 → (3) 계획 → (4) naive · keyed → (5) 삭제" 한 줄을 둔다 | 실험 기록은 고치지 않는다 | 제안 |
+| `2-summary.md`:316 | 사실 | Kleppmann 『DDIA』 1판 11 · 12장 — 파생 데이터 재구축 | 책을 열지 못했다(글의 [?] 그대로) | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 3 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 19-llm-evaluation
+
+본 것: `2-summary.md` 311줄 · `1-question.md` 18줄 · `3-answer.md` 56줄. 낡음은 문제 없음. 두 논문의 절 · 표 번호와 수치는 글과 같다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:125 | 사실 | "결정된 쌍 약 900~1200개 … (SE 약 1.5~1.7%p — 계산)" → "(SE 약 1.4~1.7%p — 계산)" | 표의 무승부 39.1% · 54.9% 로 결정된 쌍은 1,218 · 902 개 — 0.5/√1218 = 1.43%p · 0.5/√902 = 1.66%p | 고침 |
+| `2-summary.md`:14 | 이해 | "초모집단"에 풀이 한 문장(super-population — 낼 수 있는 문항 전체의 가상 집합) | 풀이 없이 나온 직역 낱말. Miller 2절: "drawn at random from a (hypothetical, infinite, unseen) super-population of questions" | 고침 |
+| `2-summary.md`:94 · `3-answer.md`:27 | 이해 | "SE는 일관되지 않다" → "일관되지 않다(inconsistent — 표본을 늘려도 참값으로 모이지 않는다는 통계 용어)" + 까닭 한 문장 | 통계 용어의 직역. Miller 3.1절: "computing a pooled standard error across all KN answers will be inconsistent, as multiple answers to the same question would violate the assumption of independent draws" | 고침 |
+| `3-answer.md`:39 | 질문정답 | 정답 6 의 "대처는 루브릭에 … 감점 기준"에 "(해석 — 루브릭 기준은 논문이 내놓은 대처가 아니다. 결정적 채점 우선은 정리 글 1절)" | 정리 글에 없는 대처가 Zheng 외의 문단 바로 아래에 출처 표시 없이 있었다 | 고침 |
+| `2-summary.md`:52 | 구조 | 실험 A 의 머리에 "짝 상관 0.7"을 밝힌다(지금은 정답 2 와 끝의 실험 목록에만 있다) | 실험 머리는 실험 기록이라 손대지 않았다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 20-agent-loop-and-tool-safety
+
+본 것: `2-summary.md` 276줄 · `1-question.md` 17줄 · `3-answer.md` 51줄. 실험 A · B · C 의 수는 식으로 다시 계산한 값과 같고, MCP 명세의 지금 판은 글대로 2026-07-28 이다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:40 | 낡음 | 중단 사유의 문장에 더함: 2026-12-23 의 표에는 `server_timeout`(베타)과 `schema_enforcement_failed`(응답을 버리고 그 안의 도구 호출을 실행하지 않는다)가 더 있다 | <https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons> "Quick reference": "`schema_enforcement_failed` … Discard the response, and don't run its tool calls." · "`server_timeout` (beta) … Treat the response as truncated." | 고침 |
+| `2-summary.md`:270 | 낡음 | 근거의 "Stop reasons and fallback(중단 사유 표)"에 "2026-12-23 확인: 두 줄이 더 있다" | 위와 같음 | 고침 |
+| `2-summary.md`:96 | 질문정답 · 문장 | "턴은 적어도 한 턴이 거대할 수 있고(토큰), 토큰은 적어도 …" → "턴 수가 적더라도 … 토큰이 적더라도 …" + "마감만 두면 그 시간 안에 빠른 호출을 많이 해 비용이 튈 수 있다(해석)" | "적어도"가 "최소한"으로 읽힌다 · 질문 3 이 네 예산마다 까닭을 묻는데 마감의 까닭이 정답 3 에만 있었다 | 고침 |
+| `2-summary.md`:110 | 질문정답 | "모르는 도구·잘못된 요청은 JSON-RPC 오류" → "모르는 도구·잘못된 요청·서버 오류는 …" | 정답 6 에만 있던 셋째 항목. MCP "Tools" Error Handling: "Unknown tool / Malformed requests / Server errors" | 고침 |
+| `2-summary.md`:137 | 질문정답 | MCP 의 "서버를 부르기 전에 도구 입력을 사용자에게 보여 주라(클라이언트 SHOULD)"와 OWASP 의 "확장 기능·권한을 줄이고 사용자의 맥락으로 실행"을 정리 글에 더함 | 정답 8 에만 있었다. MCP: "Show tool inputs to the user before calling the server" · OWASP LLM06 완화책 1 ~ 7 | 고침 |
+| `3-answer.md`:8 | 사실 | "에이전트는 지연·비용을 내고 유연성을 산다" → "에이전트 방식은 지연·비용을 내고 과제 성능을 산다" + 원문 | "Building effective agents": "Agentic systems often trade latency and cost for better task performance" | 고침 |
+| `2-summary.md`:200 | 이해 | "아래 실험용 `PaymentTool`" → "위 실험용 `PaymentTool`" | 코드는 그 문장 위에 있다 | 고침 |
+| `2-summary.md`:62 · 113 | 이해 | "스텁" · "업스트림"을 한 번씩 풀어 씀 | 설명 없이 나온 용어 | 고침 |
+| `2-summary.md` "실험: 예산·종료 조건이 …" 의 자리 | 구조 | 번호 없는 실험 절이 2절과 3절 사이에 있고 그 안의 출력은 "A"만이며, 실험 B · C 는 4 · 5절 안에 있다. 안: 실험 절의 첫 줄에 "(실험 A — B 는 4절 · C 는 5절)"을 둔다 | 제목은 바꾸지 않는다 | 제안 |
+
+문장 다듬기: 1줄(위 표의 96줄).
+
+갈래별 수: 사실 1 · 질문정답 3 · 낡음 2 · 이해 3 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 04 의 합과 다음 묶음이 알아야 할 것
+
+합: 본 줄 2,001 · 사실 4 · 질문정답 4 · 낡음 16 · 이해 13 · 문장 1 · 제안 7 · 확인하지 못함 3. 질문의 글은 다섯 주제 모두 그대로다. 검사: 검사기 테스트 301 · 동기화 테스트 35 통과 · `check_notes.py --all` 869 PASS / 0 FAIL · 생성 문서 같음.
+
+- **pgvector 1.0.0(2026-12-08)**: HNSW 의 반복 인덱스 스캔이 기본으로 켜지고(`strict_order`) IVFFlat 의 `probes` 기본이 `sqrt(lists)` 가 됐다. README 에서 "Iterative Index Scans" 절과 "평균 4행" · "죽은 튜플" 문장이 빠졌다. `25-ai-symptom-index` 의 "LIMIT보다 적게 옴" 가지와 `15-rag-pipeline` 248줄(이미 끝난 묶음 — "결과가 모자랄 수 있다"는 말이라 틀리지는 않다)이 이 동작을 가리킨다 — 25 를 볼 때 판을 밝힌다.
+- **Anthropic 중단 사유 표가 아홉 값**이다(`server_timeout` · `schema_enforcement_failed` 가 더해짐). 도구 루프를 적는 뒤 주제(`21-mcp-protocol` · `22-prompt-injection-and-llm-security` · `25`)에서 "중단 사유는 ~ 이다" 꼴의 문장을 이 표로 대조한다.
+- 되풀이된 꼴: 근거로 든 README 의 문장이 새 판에서 빠짐(판을 밝혀 남긴다) · 정답에만 있는 항목(20 에서 셋) · 글의 다른 자리를 가리키는 말이 어긋남("실험 2절" · "아래" · 실험에 없는 따옴표 말) · 통계 용어의 직역("초모집단" · "일관되지 않다") · 풀이 없이 나온 용어(플래너 · 죽은 튜플 · 스텁 · 업스트림) · 글이 스스로 단 [?] 가운데 논문 본문으로 풀리는 것.
