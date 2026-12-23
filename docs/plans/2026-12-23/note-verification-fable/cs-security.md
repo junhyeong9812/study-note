@@ -170,3 +170,79 @@
 - NIST PDF 의 표에서 "≤"가 밑줄 친 "<"로 조판돼 있어 글자만 뽑으면 "<"로 읽힌다(SP 800-57 표 1). "미만 / 이하"가 걸린 수는 쪽을 그림으로 바꿔 보거나 본문의 문장("no more than")으로 다시 확인한다.
 - `sec.gov` · `uber.com` · `ftc.gov` 는 자동 요청을 막는다 — 보관본(web.archive.org)으로 읽고 그렇게 적는다.
 - 이 영역의 Java 실험 가운데 `java.util.Random` · `SHA1PRNG` · HMAC 계산처럼 판과 무관한 것은 JRE 8 의 `jjs` 나 Python 으로 다시 계산할 수 있다. 글 안에서 다른 절을 가리키는 번호("아래 §4")는 절 제목과 하나씩 맞춰 본다.
+
+## 묶음 03 (2026-12-23) — 11 ~ 15
+
+기준 `origin/main` = `a6b11ef7`(앞 묶음의 커밋 위에서 이어 작업). 검사: 검사기 테스트 · 동기화 스크립트 테스트 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전과 같다) · `gen_area_readme.py --check` 통과. 다섯 주제 모두 제목 줄 · 질문과 정답의 번호와 수(9 · 9 · 9 · 9 · 10) · 파일 목록이 `origin/main` 과 같다(질문 파일과 정답 파일은 한 글자도 바꾸지 않았다). 이 다섯 주제에도 `4-study.md` 가 없다.
+
+다시 돌린 것: PKCE 의 S256 계산(Python 3) · JWT payload 를 읽는 셸 한 줄 · JCA 의 알고리즘 이름(`jjs`, JRE 8)은 다시 돌렸다. Java 21 실험(검증기 비교 · JWKS 캐시 · 가상 인가 서버 · `AccessDemo`)과 Chrome 실험은 돌리지 못해 출력과 그 아래 풀이의 수가 서로 맞는지만 읽어서 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 11-sessions-and-cookie-security
+
+본 것: `2-summary.md` 306줄 · `1-question.md` 18줄 · `3-answer.md` 80줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:91 | 이해 | "SOP와 쿠키의 경계가 다르다" → "동일 출처 정책(SOP, 21번)과 쿠키의 경계가 다르다" | 이 글에서 풀이 없이 처음 나온 줄임말 — 풀이는 `21-same-origin-and-cors` 에 있다 | 고침 |
+| `2-summary.md`:47 | 질문정답 | "유휴 만료: 마지막 요청 뒤 일정 시간." → "마지막 요청 뒤 일정 시간이 지나면 끝. 자리를 비운 채 열려 있는 세션을 닫는다." | 질문 8 이 "각각 무엇을 막나"를 묻는데 정리 글에는 절대 만료가 막는 것만 있었다. 정답 8 의 문장("자리를 비운 공용 PC의 세션을 닫는다")에 맞춤 | 고침 |
+
+대조해 맞은 것: 6265bis 초안은 오늘도 22판(2025-12-01)이고 IESG 상태가 "RFC Ed Queue"(편집자 상태 "In Final Review")라 "RFC 편집 대기 중"이 그대로 맞다 <https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/> — §4.1.3 접두 · 알 수 없는 `SameSite` 값의 기본 강제 모드 · §5.6.7.2 "a cookie age of 2 minutes or less to be a reasonable limit"(MAY · SHOULD) · `https` 와 `localhost` 의 예 / RFC 6265 §8.5 "Cookies do not provide isolation by port" / Chromium "SameSite Updates"의 2020-07-14 · 2020-08-11 문장과 Lax + POST 임시 조치 / OWASP Session Management Cheat Sheet(64비트 · 이름 `id` · 권한 수준이 바뀔 때 재발급 · `__Host-` 권장 · 유휴와 절대 만료) / Spring Security Session Management(`changeSessionId` 가 Servlet 3.1 이상의 기본) / Spring Boot 공통 프로퍼티(`server.servlet.session.timeout` 기본 `30m` · `tracking-modes` · `cookie.same-site`). 실험 출력과 "관찰" 줄 · 정답 4 의 표가 서로 맞는다.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 12-tokens-and-jwt
+
+본 것: `2-summary.md` 278줄 · `1-question.md` 18줄 · `3-answer.md` 69줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:149 | 사실 | 취약 예의 `Mac.getInstance("Hmac" + alg.substring(2))`(= `"Hmac256"`) → `"HmacSHA" + alg.substring(2)`(= `"HmacSHA256"`) | `Hmac256` 은 JCA 에 없는 이름이다 — JRE 8 에서 `Mac.getInstance("Hmac256")` 은 `NoSuchAlgorithmException`, `"HmacSHA256"` 은 통과(다시 돌림). 바로 아랫줄도 `"HmacSHA256"` 을 쓴다 | 고침 |
+| `2-summary.md`:136 · 188 | 이해 | 차단 목록의 TTL 이 글 안에서 어긋남 — 115줄과 표(109줄)는 "exp + 시계 여유", 136줄은 "남은 수명 · `EX <exp-now>`", 188줄의 주석은 "TTL = exp − now" → 두 곳을 "남은 수명에 시계 여유를 더한 값 · `EX <exp-now+여유>`" · "TTL = exp − now + 시계 여유"로 | 115줄이 스스로 "`exp`에 바로 지우면 여유 구간 동안 폐기 토큰이 다시 통과한다"고 적고, 정답 7 도 "TTL(= exp − 지금 + 시계 여유)"다 | 고침 |
+
+문장 다듬기: 1줄 — `2-summary.md`:115 의 문장 차례("…지워도 된다. `exp`에 바로 지우면 … 다시 통과한다. 그래서 크기가 … 제한된다." → "…지워도 된다. 그래서 크기가 … 제한된다. `exp`에 바로 지우면 … 다시 통과하므로 여유까지 기다린다." — "그래서"가 앞앞 문장을 받고 있었다).
+
+대조해 맞은 것: RFC 7519 §4.1.4 · §4.1.5("usually no more than a few minutes") · §7.2(MUST 거부 · 알고리즘 SHOULD) / RFC 8725 §2.1 · §2.2 · §2.7 · §3.1("each key MUST be used with exactly one algorithm") · §3.5 · §3.8 ~ §3.12 의 절 번호와 내용 / NVD CVE-2015-9235(설명 문장 · CVSS 3.0 9.8) · CVE-2022-21449(17.0.2 · 18 · CVSS 3.1 7.5) / Spring Security main 소스(`JwtValidators.createDefault` 의 셋 · `createAtJwtValidator` · `JwtTimestampValidator` 의 60초 · `allowEmptyExpiryClaim = true` · 오류 문구 둘 · `NimbusJwtDecoder` 의 기본 `RS256`) / 진단용 셸 한 줄(다시 돌려 payload 가 나옴). RFC 8725 를 고쳐 쓰는 초안(`draft-ietf-oauth-rfc8725bis` 10판)이 "RFC Ed Queue"에 있다 — 아직 RFC 가 아니라 글의 절 번호는 그대로 두었다. 새 RFC 로 나오면 절 번호를 다시 맞춰야 한다 <https://datatracker.ietf.org/doc/draft-ietf-oauth-rfc8725bis/>.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 13-jwks-and-key-rotation
+
+본 것: `2-summary.md` 272줄 · `1-question.md` 18줄 · `3-answer.md` 69줄. 문제 없음.
+
+대조해 맞은 것: OIDC Core §10.1("multiple keys … a kid value MUST be provided") · §10.1.1(재량 · 낯선 `kid` 재페치 · "SHOULD retain recently decommissioned signing keys for a reasonable period") / OIDC Discovery 의 `jwks_uri`(REQUIRED · https MUST · 서명과 암호화 키가 함께면 `use` REQUIRED) / RFC 7517 §4.5 · RFC 7515 §4.1.4 · RFC 7518 §6.3.1 / RFC 8725 §2.9 · §3.10 / Nimbus `JWKSourceBuilder`(master — 5분 · 15초 · 30초 · 30초, 기본 켜짐 셋 · 꺼짐 둘) · `JWKSetBasedJWKSource.get`(`referenceComparison`) · `DefaultJWTProcessor` 의 문구 / Spring Security main 의 `jwkSource()`(`refreshAheadCache(false)` · `rateLimited(false)`) · 오류 문구의 틀 / 원본 `foundations/security/jwks.md` 의 §1 ~ §6 과 `[Claude 추가]` 의 문장. 실험 A ~ D 의 출력과 풀이의 수(500건 · t=600 · 페치 1 · 2회 · t=2590 · 1400건) · 정답 3 · 5 의 수가 서로 맞는다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 14-oauth2-and-oidc
+
+본 것: `2-summary.md` 297줄 · `1-question.md` 18줄 · `3-answer.md` 79줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:258 | 질문정답 | "비교를 느슨하게 바꾸지 않는다." 뒤에 "접두·정규화 비교를 허용하면 같은 접두를 쓰는 다른 발급자(여러 테넌트를 두는 IdP의 다른 테넌트 등)의 토큰을 받아들일 수 있다."를 덧붙임 | 질문 9 가 "느슨하게 바꾸면 안 되는 이유"를 묻는데 그 답(정답 9)이 정리 글에 없었다 | 고침 |
+
+문장 다듬기: 1줄 — `2-summary.md`:15("서명 생략(`alg=none`)은 인가 코드 흐름처럼 인가 엔드포인트가 ID 토큰을 주지 않고, 클라이언트가 등록 때 명시 요청한 경우에만 허용된다" → "…은 두 조건이 모두 맞을 때만 허용된다. 인가 코드 흐름처럼 인가 엔드포인트가 ID 토큰을 주지 않는 흐름이고, 클라이언트가 등록 때 `none`을 명시해 요청한 경우다" — 두 조건이 한 문장에 엉켜 읽혔다. OIDC Core §2 의 문장과 뜻이 같다).
+
+대조해 맞은 것: RFC 9700 §2.1(정확 일치 MUST · localhost 포트 예외 · CSRF 의 세 갈래) · §2.1.1(공개 MUST · 기밀 RECOMMENDED · "S256 is the only such method" · AS 는 PKCE 지원 MUST · 다운그레이드) · §2.1.2 · §2.3 · §2.4 · §4.11 / RFC 6749 §4.1.2(10분 RECOMMENDED · 재사용 MUST 거부 · SHOULD 폐기) · §4.1.2.1 · §5.1 · §5.2 / RFC 7636 §4.1 과 부록 B(다시 계산해 challenge 일치) / RFC 6750 §3.1 / OIDC Core §2(`alg` none 의 조건 · `iat` REQUIRED · `auth_time` · `amr`) · §3.1.3.7 의 항목 / Spring Security 소스(main · 7.0.x 의 `requireProofKey = true` · 6.5.x 는 기본 false · 6.4.x 에는 `ClientSettings` 가 없음 · 인가 코드가 아니면 false · `DefaultOAuth2AuthorizationRequestResolver` 의 nonce 해시와 PKCE 조건 · `OidcIdTokenValidator` 의 문구) / 원본 `foundations/security/oidc.md` 의 절과 `[Claude 추가]`. 글이 "main = 7.2.0-SNAPSHOT, 2026-10-07 조회"라고 날짜를 달아 적은 곳은 그대로 두었다(오늘의 main 은 7.3.0-SNAPSHOT 이지만 적힌 사실은 오늘의 main 에서도 같다).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 15-access-control-models
+
+본 것: `2-summary.md` 324줄 · `1-question.md` 19줄 · `3-answer.md` 81줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:222 · 322 | 낡음 | "Spring Security 7.1 문서 Method Security" → "7.2 문서" (두 곳) | 같은 주소가 지금 7.2.1 문서를 낸다(쪽의 판 표시 `7.2.1`). 글이 든 내용(`@PostAuthorize("returnObject.owner == authentication.name")` · 거부 시 `AccessDeniedException` → 403 · "@PostAuthorize is not recommended for classes that perform database writes" · `@EnableTransactionManagement` 를 앞에)은 7.2.1 에도 그대로 있다 <https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html> | 고침 |
+| `2-summary.md`:315 | 사실 | 근거 목록의 "55.6 RBAC" → "55.6 접근 제어 장치의 실제(RBAC가 여기서 나온다)" | OSTEP 55장의 55.6 절 이름은 "Practicalities Of Access Control Mechanisms"이고 RBAC 는 그 절 안의 한 대목이다 <https://pages.cs.wisc.edu/~remzi/OSTEP/security-access.pdf> | 고침 |
+
+대조해 맞은 것: OWASP Top 10 2021 A01("Moving up from the fifth position, 94% of applications were tested …" · 3.81% · CWE 34) · 2025 A01("100% of the applications tested were found to have …" · 최대 커버리지 100.00% · 3.74% · CWE 40 · CWE-918) · 예방 항목 셋과 기록 항목 / OWASP API 2023 API1 · API5 와 "Write tests to evaluate …" / OWASP Authorization Cheat Sheet / CWE-639 의 이름 / RFC 9562 §8("MUST NOT be used as security capabilities") / RFC 9110 §15.5.4(MAY) / Saltzer–Schroeder 의 두 문장 / OSTEP 55.3 · 55.4(열쇠 · 표의 비유 · 회수의 쉬움과 어려움) / NIST SP 800-162 의 PEP · PDP / NIST RBAC 쪽(2000 통합 모델 · 359-2004 · 359-2012) / Zanzibar 논문(초록의 수 · 표 1 · 그림 1 · §2.2 의 예 A · B 와 zookie · §2.3.1 의 합집합 · 교집합 · 제외). 실험 출력과 "관찰" 줄 · 정답 4 · 5 가 서로 맞는다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 다음 묶음이 알아야 할 것 (묶음 03 뒤)
+
+- 이 묶음의 결함은 사실의 틀림보다 **글 안의 어긋남**이었다 — 한 절이 고쳐 적은 규칙(차단 목록의 TTL 에 시계 여유를 더한다)이 같은 글의 다른 절 · 코드 주석에는 옛 꼴로 남은 것, 질문이 묻는 "왜"의 답이 정답에만 있는 것. 수 · 식이 글 안에 두 번 넘게 나오면 서로 맞춰 본다.
+- 초안 둘이 "RFC Ed Queue"에 있다 — `draft-ietf-httpbis-rfc6265bis`(22판) · `draft-ietf-oauth-rfc8725bis`(10판). RFC 로 나오면 `11` · `12` · `13` 과 뒤의 `17` · `20` 이 든 절 번호와 "초안"이라는 말을 다시 맞춰야 한다. 뒤 주제가 이 둘을 들면 datatracker 의 상태를 한 번 연다.
+- Spring 문서 주소는 "지금의 판"을 낸다(오늘 7.2.1). 글에 "7.1 문서"라고 박힌 곳은 내용이 그대로인지 보고 판 번호만 고친다. "main, 2026-10-07 조회"처럼 날짜를 단 소스 인용은 그대로 둔다.
+- 코드 예의 JCA 이름 · 셸 한 줄은 JRE 8 의 `jjs` 와 bash 로 돌려 볼 수 있다.
