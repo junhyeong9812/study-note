@@ -504,3 +504,138 @@
 - **pgvector 1.0.0(2026-12-08)**: HNSW 의 반복 인덱스 스캔이 기본으로 켜지고(`strict_order`) IVFFlat 의 `probes` 기본이 `sqrt(lists)` 가 됐다. README 에서 "Iterative Index Scans" 절과 "평균 4행" · "죽은 튜플" 문장이 빠졌다. `25-ai-symptom-index` 의 "LIMIT보다 적게 옴" 가지와 `15-rag-pipeline` 248줄(이미 끝난 묶음 — "결과가 모자랄 수 있다"는 말이라 틀리지는 않다)이 이 동작을 가리킨다 — 25 를 볼 때 판을 밝힌다.
 - **Anthropic 중단 사유 표가 아홉 값**이다(`server_timeout` · `schema_enforcement_failed` 가 더해짐). 도구 루프를 적는 뒤 주제(`21-mcp-protocol` · `22-prompt-injection-and-llm-security` · `25`)에서 "중단 사유는 ~ 이다" 꼴의 문장을 이 표로 대조한다.
 - 되풀이된 꼴: 근거로 든 README 의 문장이 새 판에서 빠짐(판을 밝혀 남긴다) · 정답에만 있는 항목(20 에서 셋) · 글의 다른 자리를 가리키는 말이 어긋남("실험 2절" · "아래" · 실험에 없는 따옴표 말) · 통계 용어의 직역("초모집단" · "일관되지 않다") · 풀이 없이 나온 용어(플래너 · 죽은 튜플 · 스텁 · 업스트림) · 글이 스스로 단 [?] 가운데 논문 본문으로 풀리는 것.
+
+## 묶음 05 (2026-12-23) — 21 ~ 26
+
+대조한 출처(모두 2026-12-23 에 받음 — 받아 둔 원문은 저장소에 싣지 않았다):
+
+| 출처 | 대조한 것 |
+|---|---|
+| MCP 명세 2026-07-28(`.md`) — "Key Changes" · "Overview" · "Versioning and Compatibility" · "Discovery" · "Caching" · "Tools" · "stdio" · "Streamable HTTP" · "Transports" · "Cancellation" · "Security Best Practices", 그리고 판 목록 "Versioning" | 지금의 판이 2026-07-28 · 주요 변경 1 ~ 9 · 부 변경 3 · 5 · 6 · 12 · 요청 ID 의 제약 · `resultType` · 오류 코드 구간과 재번호 · Statelessness 의 MUST / MUST NOT · 필수 `_meta` 와 `-32602` · 400 · `-32021` · `-32022` 의 `data` · `server/discover`(MUST / MAY / SHOULD) · `serverInfo` SHOULD NOT · 호환표 아홉 줄 · 캐시 대상 여섯 · `ttlMs` 의 네 규칙 · 신선 조건 · 캐시 키 · `cacheScope` · 폴링의 지터 · 알림의 무효화 · stdio 의 줄 단위 · stdout / stderr · 종료 신호 · probe 의 RECOMMENDED · 취소의 두 방식 · 타임아웃 · 모르는 ID 의 취소 · 도구 오류의 두 경로 · 서버 MUST 넷 · 클라이언트 SHOULD · annotations MUST · 사람을 루프에(SHOULD) · `tools/list` 의 인가별 변화 · 결정적 순서 · SSE 재개 없음 · `MCP-Protocol-Version` · Token Passthrough 의 위험과 MUST NOT · Scope Minimization |
+| JSON-RPC 2.0 Specification | 4.1 Notification(MUST NOT reply · 오류를 알 수 없음) · 5.1 의 예약 구간 |
+| OWASP Top 10 for LLM Applications 2025 — LLM01 · LLM02 · LLM05 · LLM07 · LLM10(이번에 받음) · LLM06(묶음 04 에서 받은 것) | 직접 · 간접의 정의 · 탈옥의 구분 · "unclear if there are fool-proof methods" · 완화책 1 ~ 7 · 시나리오 2 · 9 · LLM05 의 흔한 예 다섯 · 제로 트러스트 · 시나리오 3 · LLM06 의 세 원인 · 완화책 1 ~ 7 · 메일 예 · LLM07 의 네 문단 · 완화책 4 · LLM10 의 세 위험과 완화책 · LLM02 의 완화책 |
+| arXiv 2302.12173(초록 쪽 · v2 PDF) · 2503.18813(초록 쪽) | Greshake 외: 초록 · 제출 이력(v1 2023-02-23 · v2 2023-05-05) · 3절의 분류 · 4.1절 환경 · 4.2절 머리의 세 관찰 · 5.1 · 5.2 · 5.6절의 문장 / CaMeL: 초록(77% · 84%) · 2025-03-24 |
+| OpenTelemetry `semantic-conventions-genai` 저장소(`gh api` — main `e451ac96`) — `docs/README.md` · `docs/gen-ai/client-inference.md` · `registry/spans/gen_ai.client.inference.md` · `registry/metrics/` 의 지표 다섯 쪽 · `docs/anthropic/README.md` · 디렉터리 목록 · 커밋 기록, 그리고 묶음 02 가 받아 둔 2026-10-07 시점의 `client-inference.md` · `gen-ai-metrics.md` | 상태 Development · `gen-ai-spans.md` · `gen-ai-token-metrics.md` · `docs/gen-ai/anthropic.md` 가 404(마지막 커밋 2026-12-16 #797) · 스팬 이름 · 종류 · 재시도 포함 구간 · `finish_reasons` 의 `error` / `interrupted` · usage 각주 · Anthropic 의 MUST · 원문 기록 선택지 셋 · "Inference token metrics" · 카운터 / 히스토그램 · 버킷 경계 · #374(2026-09-22) · #521(2026-10-06) |
+| `open-telemetry/semantic-conventions` v1.37.0 `gen-ai-metrics.md` · OpenTelemetry "Baggage" | `gen_ai.client.token.usage`(히스토그램 · `gen_ai.token.type`) · `gen_ai.client.operation.duration` · Baggage 의 보안 고려 |
+| Anthropic 문서(`.md`) "Prompt caching" · "Stop reasons"(묶음 03 · 04 에서 받은 것) · "Rate limits"(다시 받음 — 같은 글) · OpenAI "Prompt caching"(묶음 03 에서 받은 것) | usage 필드와 총 입력 식 · 1.25배 · 2배 · 0.1배와 각주 · `retired` 표시 · 캐시 인지 ITPM(예외 모델 없음) · `server_timeout` · `schema_enforcement_failed` · 비용 예제의 식 · 수명별 쓰기 단가 · 0.05배 모델 다섯 |
+| arXiv 2106.09685(초록 쪽 · PDF) · 2305.14314 · 2606.02606(초록 쪽) · 2005.14165(PDF) · SLP3 차례 쪽(묶음 01 에서 받은 것) | LoRA: 초록(10,000배 · 3배) · 4.1절 · 4.2절(2/3 · 1.2TB → 350GB · 35MB · 배치의 한계) · 5.1절의 식 · 7.1절 표 5 / QLoRA 초록 / ReLoRA 초록과 제출일 / GPT-3 표 2.1(96층 · 12,288) / 2026-08-19 판의 8장 이름 |
+| *Mata v. Avianca* 결정문(CourtListener RECAP PDF, 43쪽) · Anthropic "A postmortem of three recent issues"(묶음 02 에서 받은 것) | 첫 문단 · 2쪽의 날짜와 문장 · 사실 인정 36 · 39 · 40 · 45항 · 결론의 명령 넷 / 세 버그의 날짜 · 비율 · 모델 · 해결 · 심층 설명 · 탐지가 늦은 까닭 · 각주 1 · 3 |
+
+다시 계산한 것(계산 스크립트는 저장소에 싣지 않았다): 21 의 실험 5(서버 호출 4번 가운데 2번) · 23 의 실험 A 네 값($0.009300 · −$0.017700 · $0.036300 · $0.033600 · 3.9배 · 3.6배) · 실험 B 의 해시 앞자리(`d70eb9a7`)와 글자 수 19 · 실험 C 의 증가분 · 24 의 파라미터 수(18,874,368 · 9,272배 · 150,994,944 · 98,304 · 1536배 · 37.7MB) · 25 의 SQL 출력끼리의 합(1,800,000 · 1,792,000 · 2.45 · 4.10 · 0.833 · 1.120 · 5.00 · 0.0196) · `Triage.java` 의 집계 · 25 가 가리키는 leaf 번호(`NN-k`) 전부를 01 ~ 24 의 장애 시나리오 제목과 대조 · 26 의 `sticky.py` 를 발췌대로 다시 짜서 돌림(네 줄의 범위가 글과 같다) · 확인 계산식. 돌리지 못한 것: Java 21 실행(21 · 22 · 23 · 24 · 25) · PostgreSQL 실험(25) · 24 의 `lora.py`(발췌만 있다 — 식으로 대조). 읽어서 대조했다.
+
+### 21-mcp-protocol
+
+본 것: `2-summary.md` 316줄 · `1-question.md` 18줄 · `3-answer.md` 52줄. 명세의 지금 판은 글대로 2026-07-28 이고, 글이 옮긴 MUST / SHOULD / MAY 와 오류 코드 · 호환표 · 캐시 규칙은 원문과 같다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:101 | 낡음 | "Key Changes 부 변경 5의 목록에는 `server/discover`가 없지만 …" → "부 변경 5의 목록도 같은 여섯을 든다(2026-12-23 확인 — 2026-10-08에 읽었을 때는 빠져 있었고 …)" | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> Minor changes 5: "Require `ttlMs` and `cacheScope` fields on results returned by `server/discover`, `tools/list`, `prompts/list`, `resources/list`, `resources/read`, and `resources/templates/list`" | 고침 |
+| `2-summary.md`:282 | 질문정답 | 장애 4 의 대처에 "명세는 도구 호출을 거부할 수 있는 사람을 늘 루프에 두라고 권한다(SHOULD, \"Tools\")" | 정답 9 에만 있었다. "Tools": "there **SHOULD** always be a human in the loop with the ability to deny tool invocations" | 고침 |
+| `2-summary.md`:76 | 이해 | "옛 판에 `initialize`를 보내는 옛 클라이언트에게 새 서버는" → "옛 판대로 `initialize`를 보내는 옛 클라이언트에게, 새 판만 지원하는 서버는" | "옛 판에 보낸다"가 뜻이 통하지 않는다. 원문: "A server that supports only modern versions **SHOULD** name the protocol versions it supports in any error it returns to an `initialize` request" | 고침 |
+| `2-summary.md`:111 | 이해 | SSE 를 한 번 풀어 씀(Server-Sent Events — 응답 하나를 열어 둔 채 이벤트를 이어 보내는 HTTP 스트림) | 설명 없이 나온 약어 | 고침 |
+| `2-summary.md` "실험: 로컬 stdio 모형 서버·클라이언트" 의 관찰 | 구조 | 관찰 줄의 "1절 ~ 5절"이 실험 출력의 `== 1.` ~ `== 5.` 를 가리키는데, 「동작·원리」의 1 ~ 6절과 번호가 겹쳐 읽힌다. 안: 관찰 줄을 "실험 1 ~ 5"로 적는다 | 정답이 "실험 1절"로 부르고 있어 관찰 줄만 바꾸면 된다 — 번호 붙은 줄을 여럿 바꾸는 일이라 남긴다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 22-prompt-injection-and-llm-security
+
+본 것: `2-summary.md` 270줄 · `1-question.md` 18줄 · `3-answer.md` 54줄. 사실 · 낡음은 문제 없음(OWASP 여섯 항목의 정의 · 완화책 번호 · 시나리오 번호, Greshake 외 · CaMeL 의 초록, MCP "Security Best Practices" 가 글과 같다). 실험의 수는 Java 21 을 돌리지 못해 식으로만 봤다(오염 세션 약 210 × p 와 같은 크기).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:152 | 질문정답 | Token Passthrough 문장 뒤에 한 문장: 토큰의 대상(audience)에 기대는 레이트 리밋 · 요청 검증 같은 통제가 우회되는 것과 감사 기록에서 어느 클라이언트의 호출인지 가릴 수 없게 되는 것 | 정답 9 에만 있었다. <https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices> "Risks": "Security Control Circumvention … rate limiting, request validation, or traffic monitoring, that depend on the token audience" · "Accountability and Audit Trail Issues — The MCP Server will be unable to identify or distinguish between MCP Clients" | 고침 |
+| `2-summary.md`:148 | 이해 | "1절의 모델 안 방어다" → "2절의 모델 안 방어다" | 모델 안 / 밖의 표는 2절에 있다 | 고침 |
+| `2-summary.md`:123 | 이해 | "위 표의 왼쪽 다섯 가지가" → "위 그림의 다섯 경로가" | 위에 있는 것은 표가 아니라 화살표 그림이다 | 고침 |
+| `2-summary.md`:74 | 이해 | "스텁"을 한 번 풀어 씀(진짜 대신 세워 둔 흉내 코드) | 설명 없이 나온 용어 | 고침 |
+| `2-summary.md` 실험의 출력 표 | 구조 | 세 열("외부 전송" · "외부 링크 노출" · "정상 메일(요청 수)")의 뜻이 표 위에 없고 아래 관찰을 읽어야 안다. 안: 표 위에 열의 뜻 한 줄 | 실험 기록은 손대지 않았다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 23-llm-observability-and-cost
+
+본 것: `2-summary.md` 331줄 · `1-question.md` 18줄 · `3-answer.md` 53줄. 실험 A ~ D 의 수와 스팬 JSON 의 해시는 다시 계산한 값과 같다. 가장 큰 일은 **OTel GenAI 문서가 2026-12-16 에 나뉜 것**과 그 사이 바뀐 정의 둘이다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:54 · `3-answer.md`:52 | 낡음 | "끝 이벤트를 못 받고 스트림이 끊기거나 취소되면 그 자리에 `error`" → 생성 실패 · 예상 밖 종료는 `error`, 호출한 쪽이 오류 없이 스트림을 닫은 취소는 `interrupted` | 스팬 쪽 <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.client.inference.md> 주 22: "instrumentations SHOULD report `interrupted` when the caller closes or disposes of the stream without an error, and `error` if generation fails or the stream ends unexpectedly." 2026-10-07 판: "because generation failed, was cancelled, or a stream ended before the final event, instrumentations SHOULD report `error`" | 고침 |
+| `2-summary.md`:198 | 낡음 | "버킷 경계는 OTel 문서가 지수 경계를 권한다(0.01 ~ 81.92초)" → `gen_ai.client.inference.duration` 의 지금 경계 `[0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60]` 와 옛 값 | `registry/metrics/gen_ai.client.inference.duration.md`: "ExplicitBucketBoundaries of `[0.01, 0.025, …, 30, 60]`" · 2026-10-07 판: `[0.01, 0.02, 0.04, …, 81.92]` | 고침 |
+| `2-summary.md`:50 · 326 | 낡음 | 본문에 "2026-12-23에 다시 보니 상태는 그대로이고 2026-12-16에 문서가 나뉘었다" · 근거의 주소 셋(`gen-ai-spans.md` · `gen-ai-token-metrics.md` · `docs/gen-ai/anthropic.md`)을 지금의 자리(스팬 쪽 · `docs/README.md` · `docs/anthropic/README.md` · 지표별 쪽)로 | `gh api …/contents/docs/gen-ai/<세 파일>` 이 404 · 세 파일의 마지막 커밋이 2026-12-16 "Generate registry pages per signal and split docs per operation (#797)" · `docs/README.md` 에 "Capturing instructions, inputs, and outputs" · "Inference token metrics" 절 | 고침 |
+| `2-summary.md`:73 · 329 | 낡음 | OpenAI 의 단가 문장: "쓰기 1.25배·읽기 0.1배(GPT-6.1 Sol은 0.05배)" → 쓰기 1.25배(`30m`) · 2.5배(Responses API 의 `12h`), 읽기 0.05배인 모델 다섯 · 확인 날짜 | <https://developers.openai.com/api/docs/guides/prompt-caching>: "cache writes cost 1.25× … In the Responses API, you can choose a 12-hour minimum lifetime at a write rate of 2.5×" · "0.05× on GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Sol, and GPT-6.1 Terra"(묶음 03 의 12 에서 본 것과 같다) | 고침 |
+| `2-summary.md`:74 · 328 · `3-answer.md`:25 | 낡음 | "대부분 모델에서 캐시 읽기 토큰이 ITPM에 들어가지 않는다" · 정답 4 의 "일부 모델(문서의 각주 표시 모델)은 캐시 읽기도 센다" → 2026-12-23 의 문서에는 예외 모델이 없다 | <https://platform.claude.com/docs/en/api/rate-limits> "Cache-aware ITPM": "The API's default ITPM rate limits count only uncached input tokens." — 쪽 전체에 각주 표시(†)가 없다 | 고침 |
+| `2-summary.md`:145 ~ 146 | 이해 | 목록 줄과 "(실험 B, …)" 사이에 빈 줄 | 실험 머리가 앞 목록 항목에 이어 붙어 그 항목의 일부로 읽힌다 | 고침 |
+| `2-summary.md` 4절의 표 | 구조 | 표에 "2026-12-23" 행을 더한다(이름은 2026-10-07 과 같고 버킷 경계 · `finish_reasons` · 문서 자리가 바뀜) — 지금은 본문 여러 곳에 흩어 적었다 | 표를 다시 짜는 일이라 남긴다 | 제안 |
+| `2-summary.md` 실험의 차례 | 구조 | 출력이 A · C · D(2절 아래) → B(3절 안)의 차례다. 안: 실험 절 첫 줄에 "B 는 3절"을 밝힌다 | 제목과 차례는 바꾸지 않는다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 8 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+(낡음 8 = 본문 54 · 198 · 50 · 73 · 74, 근거의 줄들 하나, 정답 25 · 52.)
+
+### 24-fine-tuning-vs-rag-decision
+
+본 것: `2-summary.md` 268줄 · `1-question.md` 18줄 · `3-answer.md` 66줄. 사실 · 낡음은 문제 없음(LoRA 의 절 번호 · 식 · 수치, QLoRA · ReLoRA · RAG 의 초록, GPT-3 표 2.1, SLP3 의 판과 장 이름, Anthropic 가격 표의 `retired` 표시가 글과 같고, 실험의 수는 식으로 다시 계산한 값과 같다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:45 | 질문정답 | "병합하지 않고 요청마다 어댑터를 고르면 가능하지만 연산이 더 든다(4.2절)" → "… 가능하다 — 대신 병합으로 없앤 추가 연산이 다시 붙으므로, 논문은 지연이 덜 중요할 때의 방법으로 적는다(4.2절)" | 정리 글은 "(지연이 덜 중요할 때)"라고 적는데 정답은 논문에 없는 말로 적었다. arXiv 2106.09685 4.2절: "it is possible to not merge the weights and dynamically choose the LoRA modules to use for samples in a batch for scenarios where latency is not critical" | 고침 |
+| `2-summary.md`:78 | 문장 | "`ΔW x`를 `α/r`로 곱한다" → "`ΔW x`에 `α/r`을 곱한다" | 조사가 어긋난 문장. 4.1절: "We then scale ΔWx by α/r" | 고침 |
+| `2-summary.md` 「해결하는 문제」의 "똑같은 구조다." | 구조 | 다른 주제에서는 이 줄 뒤에 "A = B" 꼴의 대응 풀이가 오는데 여기서는 Lewis 외의 인용이 온다. 안: 대응 한 줄(최신 매뉴얼 = 색인 · 연수 = 가중치 학습)을 넣고 인용은 다음 문단으로 | 문단을 다시 짜는 일이라 남긴다 | 제안 |
+
+문장 다듬기: 1줄(위 표의 78줄).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 25-ai-symptom-index
+
+본 것: `2-summary.md` 664줄 · `1-question.md` 18줄 · `3-answer.md` 73줄. 이 글이 가리키는 leaf 번호(`NN-k`) 전부와 「…」로 든 절 이름을 01 ~ 24 의 제목과 대조했다 — 어긋난 곳 없음. 두 실험의 출력끼리의 합과 비율도 맞는다. 고친 것은 앞선 묶음에서 leaf 가 바뀐 곳을 따라간 것이다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:258 · `3-answer.md`:39 | 낡음 | "\"첫 청크\"는 OTel 클라이언트 지표의 정의다. `message_start` 가 먼저 오므로 첫 출력 토큰 시각은 따로 남긴다" → OTel 의 지금 정의로는 `message_start` 가 첫 청크가 아니고 첫 `content_block_delta` 가 첫 청크 · 받은 첫 이벤트를 재는 계측이면 이름을 달리해 남긴다 | 묶음 02 의 10 에서 확인한 것과 같다 — `registry/README.md`: "A chunk is a decoded provider stream event carrying new, non-empty output … MUST NOT treat empty start events or events carrying only usage, roles, IDs, signatures, keep-alives … as chunks" | 고침 |
+| `2-summary.md`:393 | 낡음 | 6절 표 아래에 한 줄: `LIMIT` 보다 적게 오는 증상은 반복 스캔이 꺼져 있을 때의 일 · 0.8.7 까지 기본 꺼짐 · 1.0.0(2026-12-08)부터 HNSW 기본 켜짐 · 먼저 판과 `hnsw.iterative_scan` 을 본다 | 묶음 04 의 16 에서 확인한 것과 같다 — pgvector README 1.0.0 "Upgrade Notes": "pgvector 1.0 enables iterative index scans by default for HNSW" | 고침 |
+| `2-summary.md`:112 | 낡음 | `stopReason` 모형의 풀이 뒤에: 모형의 `switch` 는 잘림 · 거부만 가르고 나머지는 자연 종료처럼 흘린다 · Anthropic 표에는 `schema_enforcement_failed` · `server_timeout`(베타)도 있다 · 모르는 값을 성공으로 흘리지 않는다 | <https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons> "Quick reference" 의 두 줄(묶음 03 · 04 에서 확인) | 고침 |
+| `2-summary.md`:631 · `3-answer.md`:72 | 질문정답 | 장애 3 의 원인 "0-1절의 ②③이 기록되지 않았다" → "①(시도 번호)과 ②(요청·응답 모델·프롬프트 버전)" · 정답 9 의 "그리고 라우팅 이유·폴백 여부·시도 번호" → 시도 번호는 ①, 라우팅 이유 · 폴백 여부는 0-1절 목록에 따로 없다고 밝힘 | 0-1절의 ③은 결말(HTTP 상태 · 중단 사유)이고 시도 번호는 ①에 있다 — 정리 글과 정답이 서로 다른 번호를 가리켰다 | 고침 |
+| `2-summary.md`:84 | 이해 | "0-1절 ③④의 필드를 정해진 순서로" → "①~④의 필드를" | `triage` 가 시도 수(①)와 요청 · 응답 모델(②)도 본다 | 고침 |
+| `2-summary.md`:55 | 이해 | "11절은 원리 leaf(01~03·06·08·09)의 나머지 증상을 모았다" → "…와 24의 나머지 증상을" | 11절 표의 끝 네 줄이 24 를 가리키고 0절 지도의 11행에도 24 가 있다 | 고침 |
+| `2-summary.md` 0-2절의 SQL 발췌 | 구조 | 발췌에는 (2) · (3) · (6)만 있고 출력에는 (1) ~ (6)이 다 있다. 안: 발췌 위에 "(1) · (4) · (5)는 적용 2의 질의와 같은 꼴"이라고 밝히거나 여섯 질의를 다 싣는다. 6절 표의 `WHERE … LIMIT 10` 행에도 "pgvector 판 · `hnsw.iterative_scan`"을 1차 확인으로 넣는다(지금은 표 아래 한 줄로 적었다) | 실험 기록과 표의 칸을 바꾸는 일이라 남긴다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 2 · 낡음 4 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+(질문정답 2 = 정리 글 631 · 정답 72. 낡음 4 = 정리 글 258 · 393 · 112, 정답 39.)
+
+### 26-ai-incidents
+
+본 것: `2-summary.md` 332줄 · `1-question.md` 18줄 · `3-answer.md` 75줄. 사건 1 · 2 · 3 의 인용 · 날짜 · 수치 · 항 번호는 원문과 같다(Mata 결정문 43쪽 · Anthropic 사후 분석 · Greshake 외 v2). `sticky.py` 는 발췌대로 다시 짜서 돌렸고 네 줄의 범위가 글과 같다. 사건 4 는 원문을 열지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:331 | 낡음 | 근거에 한 줄: 2026-12-23 다시 대조 — Mata · Anthropic · Greshake 는 그대로 · CRT 공식 페이지는 이날 자동 요청에 403 이라 사건 4 는 다시 대조하지 못함 | `curl` 로 CRT 결정 페이지(`index.do` · `?iframe=true` · `document.do`)와 CanLII 사본이 모두 403(봇 차단 쪽) | 고침 |
+| `2-summary.md`:27 | 이해 | "7·11절 지식이 규정과 다름" → "6·7·11절" | 같은 글의 「네 사건을 나란히」 표가 사건 4 를 25 의 "6·7·11"로 적는다 | 고침 |
+| `2-summary.md`:44 · 49 · 50 | 이해 | 법률 용어 셋을 한 번씩 풀어 씀: Order to Show Cause(제재하지 않을 이유를 대라는 명령) · Rule 11(연방민사소송규칙 11조 — 제출 서면의 정확성을 변호사에게 지우는 규칙) · jointly and severally(연대하여) | 설명 없이 나온 용어. 결정문 첫 문단: "existing rules impose a gatekeeping role on attorneys to ensure the accuracy of their filings. Rule 11, Fed. R. Civ. P." | 고침 |
+| `2-summary.md`:89 · 94 | 이해 | XLA:TPU(각주 1 의 풀이) · bf16(16비트 부동소수) · fp32(32비트)를 한 번씩 풀어 씀 | 사후 분석 각주 1: "XLA:TPU is the optimizing compiler that translates XLA High Level Optimizing language … to TPU machine instructions" · 본문 "bf16 (16-bit floating point)" · "fp32 (32-bit)" | 고침 |
+| `2-summary.md`:167 | 이해 | RLHF · "Whack-A-Mole" 을 한 번씩 풀어 씀 | 설명 없이 나온 약어와 직역하지 않은 관용구 | 고침 |
+| `2-summary.md`:91 | 구조 | ③ 시작일의 풀이(개요의 "August 25 and 26"과 심층 설명의 "August 26")가 표 아래 따로 있다. 안: 표의 "2025-08-25(배포)" 칸에 "아래 풀이" 표시를 둔다 | 표의 칸을 바꾸는 일이라 남긴다 | 제안 |
+| `2-summary.md`:193 ~ 204 · `3-answer.md` 정답 8 | 사실 | 사건 4 의 인용 · 항 번호(3 · 11 · 14 · 15 · 16 ~ 17 · 22 · 27 · 28 · 29 · 44) · 금액($812.02 = $650.88 + $36.14 + $125 · 청구 $880) | CRT 공식 페이지와 CanLII 가 모두 403 — 글이 2026-10-08 에 읽은 그대로 두었다 | 확인하지 못함 |
+| `3-answer.md` 정답 8 의 첫 줄 | 질문정답 | "사실상 챗봇이 별개의 법적 주체라는 주장"이 정답에만 있고 정리 글 201줄에는 없다. 안: 원문 27항을 다시 연 뒤 그 문장을 정리 글에 옮긴다 | 원문을 열지 못해 정리 글에 옮기지 않았다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 7 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+(이해 7 = 27 · 44 · 49 · 50 · 89 · 94 · 167 의 일곱 줄.)
+
+### 묶음 05 의 합과 다음 묶음이 알아야 할 것
+
+합: 본 줄 2,662 · 사실 0 · 질문정답 5 · 낡음 14 · 이해 15 · 문장 1 · 제안 7 · 확인하지 못함 2. 질문의 글은 여섯 주제 모두 그대로다. 검사: 검사기 테스트 301 · 동기화 테스트 35 통과 · `check_notes.py --all` 869 PASS / 0 FAIL · 생성 문서 같음. 이 영역의 주제 26개를 모두 봤다.
+
+- **OTel GenAI 문서의 자리**: `docs/gen-ai/` 아래 `gen-ai-spans.md` · `gen-ai-token-metrics.md` · `gen-ai-metrics.md` · `anthropic.md` 는 2026-12-16 부터 없다. 가로지르는 안내(원문 기록 · 토큰 집계)는 `docs/README.md`, 스팬 · 지표의 정의는 `docs/gen-ai/registry/spans/` · `registry/metrics/`, 제공자별 규약은 `docs/<제공자>/README.md` 에 있다. `finish_reasons` 에 `interrupted` 가 생겼고 추론 지연의 버킷 경계가 바뀌었다.
+- **Anthropic "Rate limits"**: 캐시 인지 ITPM 에 예외 모델이 없다. **OpenAI "Prompt caching"**: 읽기 0.05배인 모델이 다섯이다.
+- **CRT(브리티시컬럼비아 민사 분쟁 해결 재판소)와 CanLII 는 `curl` 요청을 막는다** — Moffatt v. Air Canada 를 인용한 글은 다시 대조하지 못한다.
+- 되풀이된 꼴: 색인 글(25)이 leaf 의 바뀐 사실을 따라가지 못함(leaf 를 고친 뒤 색인을 한 번 훑는다) · 정답에만 있는 항목(21 · 22 · 26 에서 하나씩) · 글 안의 번호 가리킴이 어긋남("1절" · "②③" · "위 표") · 풀이 없이 나온 약어(SSE · RLHF · bf16)와 법률 용어 · 근거로 든 저장소 문서의 주소가 사라짐.
