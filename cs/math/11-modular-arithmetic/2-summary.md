@@ -142,7 +142,7 @@
 
 ### 실험: 나머지 부호, MIN_VALUE, 편향, gcd, 거듭제곱 넘침, 역원
 
-`Mod11.java` 핵심(전체는 scratchpad `math/04/Mod11.java`):
+`Mod11.java` 핵심:
 
 ```java
 static long powNaiveOverflow(long a, long e, long m) {        // long 곱 그대로 — m이 크면 넘친다
@@ -187,7 +187,7 @@ egcd(6,9) g=3 -> no inverse
 
 ```text
 >>> -7 % 3, -7 // 3, 7 % -3, divmod(-7, 3), pow(3, -1, 7)
-2 -3 -2 (-3, 2) 5
+(2, -3, -2, (-3, 2), 5)
 >>> pow(6, -1, 9)
 ValueError: base is not invertible for the given modulus
 ```
