@@ -54,7 +54,7 @@ SELECT count(*) FROM t51_a;
 
 3. 왜 그런가 (왜)
 
-이 질문이 가리키는 2번의 코드다.
+이 질문이 가리키는 2번의 코드다. 2번은 두 엔진에서 마지막 `count(*)` 가 각각 얼마인지를 묻는다.
 
 ```sql
 BEGIN;  TRUNCATE t51_a;  SELECT count(*) FROM t51_a;  ROLLBACK;

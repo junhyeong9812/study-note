@@ -93,6 +93,13 @@ INSERT INTO t45_def (id) VALUES (2);
 
 6. `DEFAULT` 를 바꾸면 기존 행은 (예측)
 
+`t45_def` 는 이렇게 만든 표이고, `id` 1 · 2 두 행이 들어 있다.
+
+```sql
+CREATE TABLE t45_def (id int PRIMARY KEY, ts timestamp DEFAULT CURRENT_TIMESTAMP,
+                      g varchar(5) DEFAULT 'B');
+```
+
 ```sql
 ALTER TABLE t45_def ALTER COLUMN g SET DEFAULT 'Z';
 INSERT INTO t45_def (id) VALUES (3);

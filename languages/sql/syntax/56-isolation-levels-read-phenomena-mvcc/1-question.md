@@ -196,6 +196,15 @@ B: UPDATE t56_duty SET on_duty = false WHERE id = 2;    B: COMMIT;
 
 9. 두 에러가 공통으로 시키는 것 (연결)
 
+8번은 7번의 아래 시나리오를 `SERIALIZABLE` 로 올렸을 때 PG 와 MySQL 에서 각각 **누가 어느 줄에서 무슨 에러**를 받는지를 묻는다.
+
+```text
+A: BEGIN; SELECT count(*) FROM t56_duty WHERE on_duty;  -> 2
+B: BEGIN; SELECT count(*) FROM t56_duty WHERE on_duty;  -> 2
+A: UPDATE t56_duty SET on_duty = false WHERE id = 1;    A: COMMIT;
+B: UPDATE t56_duty SET on_duty = false WHERE id = 2;    B: COMMIT;
+```
+
 - 8번의 두 에러 메시지가 애플리케이션에 요구하는 것은 무엇인가?
 
 10. ★ PG 의 `REPEATABLE READ` 에서 같은 행을 둘이 고치면 (예측)

@@ -54,6 +54,13 @@ DELETE FROM t44_p WHERE id=10;             -- 자식이 10 을 가리키는 중
 
 4. `NULL` 인 참조 열 (예측)
 
+`t44_c` 는 이렇게 표 수준 `FOREIGN KEY` 로 만든 표다.
+
+```sql
+CREATE TABLE t44_c (id int PRIMARY KEY, pid int, name varchar(10),
+                    FOREIGN KEY (pid) REFERENCES t44_p(id));
+```
+
 ```sql
 INSERT INTO t44_c VALUES (4,NULL,'dan');
 ```
@@ -124,6 +131,8 @@ DELETE FROM t44_p WHERE id=80;
 - `FOREIGN KEY (pid) REFERENCES t44_p(id)` 를 선언한 뒤 `pid` 에 인덱스가 있는가 — 두 엔진에서 각각?
 
 9. 그 인덱스는 무엇에 쓰이나 (왜)
+
+8번은 `FOREIGN KEY (pid) REFERENCES t44_p(id)` 를 선언한 뒤 `pid` 에 인덱스가 있는지를 묻는다.
 
 - 8번의 인덱스가 없으면 어떤 조작이 느려지는가?
 
