@@ -391,7 +391,7 @@ grep -A3 'Flakes' target/surefire-reports/*.txt
   - Maven Surefire 「Rerun Failing Tests」 <https://maven.apache.org/surefire/maven-surefire-plugin/examples/rerun-failing-tests.html> — `rerunFailingTestsCount`, `failOnFlakeCount`(3.0.0-M6+)
   - 메시지는 각 leaf의 실험 출력을 따른다: JUnit 5.13.4·surefire 3.5.3(07·09), Mockito 5.18.0(02·04)·5.24.0(03), AssertJ 3.27.3(03·05·06)·3.27.6(07), H2 2.3.232(03)·2.5.252(08), PostgreSQL 17.11·JDBC 42.7.13·Testcontainers 2.0.5(08), Pact JVM 4.7.5(13), fast-check 4.10.2(14), PIT 1.20.4·JaCoCo 0.8.14(15·16), jsdom 26.1.0·@testing-library/dom 10.4.2(18), k6 1.2.3(19)
 - 실험 목록
-  - 이 노트는 새 실험을 돌리지 않았다(종합 노트 — 브리핑 §5에서 선택). 메시지·수치는 leaf 01~19의 실험 출력에서 옮겼다.
+  - 이 노트는 새 실험을 돌리지 않았다(다른 노트를 묶는 종합 노트라서). 메시지·수치는 leaf 01~19의 실험 출력에서 옮겼다.
   - 반복 실행 확률 계산: Python 3 `(1-p)**n`, `ceil(log(0.05)/log(1-p))` — 결과 0.358·0.366, 29·59·299.
-  - 사실 점검 대조(2026-10-03): leaf 01~19의 「장애 시나리오와 대처」를 다시 뽑아 90개 시나리오 제목과 이 노트의 `NN-k` 링크를 맞추고, 표의 메시지·수치를 각 leaf 실험 출력과 대조했다.
-  - 링크 검증: `scratchpad/ts/20/render20.py`가 leaf 「장애 시나리오와 대처」의 `### k.` 목록을 다시 뽑아, 이 노트에 90개 시나리오가 모두 `[NN-k](../NN-slug/2-summary.md)`로 걸렸는지와 링크 경로가 실재하는지 확인.
+  - leaf와의 대조(2026-10-03): leaf 01~19의 「장애 시나리오와 대처」를 다시 뽑아 90개 시나리오 제목과 이 노트의 `NN-k` 링크를 맞추고, 표의 메시지·수치를 각 leaf 실험 출력과 대조했다.
+  - 링크 검증: 따로 짠 스크립트(이 저장소에 싣지 않았다)가 leaf 「장애 시나리오와 대처」의 `### k.` 목록을 다시 뽑아, 이 노트에 90개 시나리오가 모두 `[NN-k](../NN-slug/2-summary.md)`로 걸렸는지와 링크 경로가 실재하는지 확인.
