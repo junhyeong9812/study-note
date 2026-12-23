@@ -41,7 +41,7 @@ Ubuntu 24.04.5 LTS
 | 칸 | 달라지나 | 까닭 |
 |---|---|---|
 | 고른 줄 · 고친 글 · 종료 상태 | 달라지지 않음 | 같은 입력 · 같은 도구면 같다 |
-| `getconf ARG_MAX` 의 값 · `/bin/echo` 가 실패하기 시작하는 인자 수 | **시스템과 설정에 따라 다르다** | (7)절 — 리눅스는 스택 한도의 1/4 이고, 환경 변수의 크기도 함께 센다 |
+| `getconf ARG_MAX` 의 값 · `/bin/echo` 가 실패하기 시작하는 인자 수 | **시스템과 설정에 따라 다르다** | (7)절 — 리눅스는 스택 한도의 1/4(아래로 128KiB · 위로 6MiB 까지)이고, 환경 변수의 크기도 함께 센다 |
 | `xargs` 가 명령을 돌린 횟수(16 · 4) · 마지막 `total` 의 수(114) | **구현과 입력에 따라 다르다** | (7)절 — GNU xargs 의 기본 버퍼(128KiB)와 이름의 길이가 정한다 |
 | `find` 가 이름을 내는 차례 · awk 의 `for (c in n)` 차례 | 다를 수 있다 | 정해져 있지 않다. 출력은 `sort` 로 차례를 고정했다 |
 
@@ -107,7 +107,7 @@ grep: w/nofile: No such file or directory
 - **`-c` 는 맞은 횟수가 아니라 고른 줄의 수다.** 표준: "Write only a count of selected lines". `500` 이 두 번 든 줄 하나에 `-c` 는 1 을 냈다(2번 줄). 횟수를 세려면 맞은 부분만 한 줄씩 찍는 `-o` 를 `wc -l` 에 잇는다(3번 줄 — 2).
 - 종료 상태는 셋이다. 표준: 0 은 "One or more lines were selected", 1 은 "No lines were selected", 1 보다 큰 수는 "An error occurred". 맞는 줄이 없을 때 1 이었고(4번 줄) 없는 파일에 GNU grep 은 2 를 냈다(5번 줄). 1 을 실패로 읽지 않는 법은 [07번 주제](../07-strict-mode-errexit-pipefail-nounset/2-summary.md)의 (7)절이다.
 - `-v` 는 맞지 않는 줄을 고르고, `-l` 은 줄 대신 **맞는 줄이 든 파일의 이름**을 낸다. `-l` 의 출력이 (8)절에서 `xargs` 의 입력이 된다.
-- **표준의 옵션은 `-E -F -c -l -q -i -n -s -v -x -e -f` 가 전부다**(POSIX.1-2024 `grep` 의 SYNOPSIS). `-o` · `-r` · `-w` · `-Z` · `-P` 는 표준에 없고 GNU grep 의 것이다. 폴더를 내려가며 찾는 `grep -r` 을 표준으로만 적으면 `find … -exec grep … {} +` 다.
+- **표준의 옵션은 `-E -F -c -l -q -i -n -s -v -x -e -f` 가 전부다**(POSIX.1-2024 `grep` 의 SYNOPSIS). `-o` · `-r` · `-w` · `-Z` · `-P` 는 표준에 없고 GNU grep 의 것이다. 폴더를 내려가며 찾는 `grep -r` 을 표준으로만 적으면 `find … -exec grep … {} +` 다(찾은 파일이 하나뿐이면 줄 앞에 파일 이름이 붙지 않는다 — `/dev/null` 을 함께 주면 붙는다).
 
 ### (2) ★ 정규식의 두 문법 — 기본(BRE)과 확장(ERE)
 
@@ -140,7 +140,7 @@ grep -F '1.5'      w/in | show "8 grep -F '1.5'"
 - **BRE 에서 `\+` 가 되는가는 구현에 달렸다**(3번 줄). 표준: "it is implementation-defined whether "\?", "\+", and "\|" each match the literal character '?', '+', or '|', respectively, or behave as described for the ERE special characters"(XBD 9.3.2). GNU grep 은 뒤쪽이고(매뉴얼: "instead use the backslashed versions \?, \+, \{, \|, \(, and \)") BusyBox 의 grep 도 같은 줄을 골랐다(`v-more.sh`). 어디서나 같게 하려면 `-E` 를 쓴다.
 - 횟수를 적는 꼴은 두 문법에 다 있고 적는 법만 다르다. BRE 는 `a\{3\}`, ERE 는 `a{3}` 이다(6번 줄). 묶음도 BRE 는 `\( \)`, ERE 는 `( )` 다.
 - **`.` 은 아무 글자 하나다.** `grep '1.5'` 는 `125` 도 골랐다(7번 줄). 글자 그대로 찾으려면 `-F`(표준: "Match using fixed strings")를 쓴다(8번 줄). 사용자가 준 글을 패턴 자리에 넣을 때는 `-F` 가 기본이다.
-- `\d` 는 두 문법 어디에도 없다. 표준: BRE 에서 보통 글자 앞의 백슬래시는 "undefined" 다(XBD 9.3.2 — ERE 도 9.4.2 에 같은 문장이 있다). GNU grep 은 `grep '\d'` · `grep -E '\d'` 로 `a1` 을 고르지 못했고 GNU 의 `-P`(Perl 꼴)만 골랐다(`v-more.sh`). 표준의 숫자는 `[0-9]` 나 `[[:digit:]]` 다.
+- `\d` 는 두 문법 어디에도 없다. 표준: BRE 에서 보통 글자 앞의 백슬래시는 위의 `\+` 처럼 따로 정한 몇을 빼고 "undefined" 다(XBD 9.3.2 — ERE 도 9.4.2 에 같은 문장이 있다). GNU grep 은 `grep '\d'` · `grep -E '\d'` 로 `a1` 을 고르지 못했고 GNU 의 `-P`(Perl 꼴)만 골랐다(`v-more.sh`). 표준의 숫자는 `[0-9]` 나 `[[:digit:]]` 다.
 - **패턴은 작은따옴표로 싼다.** 따옴표가 없으면 셸이 `*` · `?` · `[ ]` 를 파일 이름으로 먼저 펼친다(02번 주제). `a1` · `a2` 가 있는 폴더에서 `grep a* in` 은 `grep a1 a2 in` 이 됐다(`v-more.sh`).
 
 ### (3) sed — 줄마다 주소를 보고 명령을 건다
@@ -204,7 +204,7 @@ sed: can't read s/old/new/: No such file or directory
 - GNU sed 의 `-i` 는 임시 파일에 쓰고 이름을 바꾼다. 설명서: "GNU sed does this by creating a temporary file and sending output to this file rather than to the standard output" · "the temporary file is renamed to the output file’s original name". 그래서 **고친 뒤의 `f` 는 다른 파일이다** — inode 가 바뀌었다(1번 줄).
 - 그 결과가 둘이다. 같은 파일을 가리키던 하드 링크는 옛 내용에 남는다(2번 줄 — `hard=old`, 링크 수 1). 심볼릭 링크에 `-i` 를 하면 링크가 보통 파일로 바뀌고 링크가 가리키던 원본은 그대로다(3번 줄). 링크를 따라가 원본을 고치게 하는 것은 GNU 의 `--follow-symlinks` 다(`v-more.sh`).
 - **`-i` 뒤에 무엇이 오는가는 구현마다 다르다.** GNU 는 뒷글을 붙여 쓴다(`-i.bak` — 옛 내용이 `.bak` 파일로 남았다. `v-more.sh`). FreeBSD 의 `sed` 는 SYNOPSIS 가 `[-i extension]` 이라 뒷글을 따로 받고, 빈 글을 주면 "no backup will be saved" 다(FreeBSD sed(1)). 그 꼴(`sed -i '' 's/…/…/' f`)을 GNU sed 에 주면 빈 글이 스크립트가 되고 `s/…/…/` 이 파일 이름이 된다(4번 줄 — 종료 상태 2).
-- 어디서나 도는 꼴은 `sed '…' f > f.tmp && mv f.tmp f` 다. 일어나는 일은 `-i` 와 같다 — 새 파일이 그 이름을 차지한다.
+- 어디서나 도는 꼴은 `sed '…' f > f.tmp && mv f.tmp f` 다. `-i` 처럼 새 파일이 그 이름을 차지한다. 다만 권한은 이어지지 않는다 — 755 이던 파일이 GNU 의 `-i` 뒤에는 755, 이 꼴 뒤에는 새로 만든 파일의 권한 644 였다(umask 022).
 
 ### (5) awk — 줄을 필드로 나누고 패턴에 동작을 건다
 
@@ -241,7 +241,7 @@ echo '10 9' | awk '{ print ($1 > $2), ("10" > "9") }'         | show "9 수인�
 - **기본 구분자는 "빈칸 한 개"가 아니라 "빈칸의 덩어리"다.** 표준: FS 가 빈칸이면 "skip leading and trailing <blank> and <newline> characters; fields shall be delimited by sets of one or more <blank> or <newline> characters". 앞뒤와 사이에 빈칸이 여럿인 줄에서 awk 의 `$2` 는 `b` 였고, 빈칸 하나하나를 구분자로 세는 `cut -d' ' -f2` 는 빈 글을 냈다(7 · 8번 줄). `-F:` 처럼 다른 글자를 주면 그 글자 하나하나가 구분자다(표준: "delimited by each single occurrence of c").
 - **없던 변수는 0 이자 빈 글이다.** 표준: "An uninitialized value shall have both a numeric value of zero and a string value of the empty string". 그래서 `sum += $2` 와 `n[$3]++` 를 미리 0 으로 두지 않고 쓴다(3 · 4번 줄). 배열의 색인은 글이고, `for (c in n)` 의 차례는 "in an unspecified order" 라 `sort` 로 맞췄다.
 - ★ **셸의 값은 `-v` 로 건넨다.** 값을 프로그램 글에 끼우면 그 값이 awk 의 코드로 읽힌다. `awk "\$1 == $name"` 은 `$1 == bob` 이 되고, `bob` 은 없던 변수라 빈 글이다 — 아무 줄도 맞지 않았다(5번 줄). `-v name="$name"` 은 값을 변수에 넣는다(6번 줄 — 표준: 대입은 "shall occur prior to executing the awk program"). 끼운 값에 `{ print … }` 가 들어 있으면 그것이 실행됐다(`v-more.sh`).
-- **필드끼리의 비교는 수로, 글 상수끼리의 비교는 글로 한다**(9번 줄 — `$1 > $2` 는 1, `"10" > "9"` 는 0). 표준은 입력에서 온 수 꼴의 글(numeric string)끼리는 "shall be made numerically", 그 밖에는 글로 비교하게 한다. 글의 차례에서는 `1` 이 `9` 보다 앞이라 `"10"` 이 `"9"` 보다 작다.
+- **수 꼴의 필드끼리는 수로, 글 상수끼리는 글로 비교한다**(9번 줄 — `$1 > $2` 는 1, `"10" > "9"` 는 0). 표준은 입력에서 온 수 꼴의 글(numeric string)끼리는 "shall be made numerically" 하고, 한쪽이라도 수 꼴이 아니면 글로 비교하게 한다 — `10 9x` 에 `$1 > $2` 는 0 이었다. 글의 차례에서는 `1` 이 `9` 보다 앞이라 `"10"` 이 `"9"` 보다 작다.
 
 ### (6) ★ xargs — 표준 입력을 잘라 명령의 인자로 붙인다
 
@@ -280,7 +280,7 @@ xargs: unmatched single quote; by default quotes are special to xargs unless you
 - 표준: `xargs` 는 "construct a command line consisting of the utility and argument operands specified followed by as many arguments read in sequence from standard input as fit in length and number constraints" 한다. 파이프는 글을 **표준 입력**으로 넘기고, `rm` · `sed -i` 같은 명령은 대상을 **인자**로 받는다 — `xargs` 가 그 둘을 잇는다.
 - **기본으로는 빈칸과 줄바꿈에서 자른다**(1번 줄). 표준: 인자는 "delimited by unquoted <blank> characters, unescaped <blank> characters, or <newline> characters". 그래서 `a b.txt` 는 두 인자가 됐다(2번 줄 — 종료 상태는 0 이다. 틀린 인자로 명령을 돌렸을 뿐 `xargs` 는 실패를 모른다). 따옴표와 백슬래시도 `xargs` 가 읽는다. `it's.txt` 는 닫히지 않은 따옴표라 거절됐다(3번 줄). 표준: "the quoting rules used by xargs are not the same as in the shell".
 - **이름을 그대로 넘기려면 NUL 로 끊는다**(4번 줄). `-0` 은 "Use a null byte as the input argument delimiter and do not treat any other input bytes as special". 파일 이름에 들 수 없는 바이트는 NUL 과 `/` 뿐이다(XBD 3.146: "shall not contain the <NUL> or <slash> characters"). `xargs -0` 과 `find -print0` 은 POSIX.1-2024 에서 표준이 됐다("Austin Group Defect 243 is applied, adding the -r and -0 options").
-- `-n 수` 는 한 번에 붙일 인자 수의 **위쪽 끝**이다 — 다섯 낱말에 `-n 2` 는 명령을 세 번 돌렸다(`v-more.sh`). `-I{}` 는 입력 한 줄을 인자 하나로 보고 줄마다 명령을 한 번 돌린다(5번 줄 — 줄 안의 빈칸에서 자르지 않았다). 표준에서 `-I` 는 XSI 확장이다.
+- `-n 수` 는 한 번에 붙일 인자 수의 **위쪽 끝**이다 — 다섯 낱말에 `-n 2` 는 명령을 세 번 돌렸다(`v-more.sh`). `-I{}` 는 입력 한 줄을 인자 하나로 보고 줄마다 명령을 한 번 돌린다(5번 줄 — 줄 안의 빈칸에서 자르지 않았다). 다만 줄 앞의 빈칸은 버리고 따옴표와 백슬래시는 여전히 읽어서, `it's.txt` 같은 이름은 `-I{}` 로도 거절된다. 표준에서 `-I` 는 XSI 확장이다.
 - ★ **입력이 비어도 명령은 한 번 돈다**(6번 줄). 표준: "shall be executed exactly once if the -r option is not specified". `-r` 을 주면 돌지 않는다(7번 줄). BusyBox 의 `xargs` 도 빈 입력에 한 번 돌렸다(`v-more.sh`).
 - 돌린 명령 가운데 하나가 1 ~ 125 로 끝나면 GNU xargs 는 **123** 으로 끝난다(8번 줄 — 나머지 두 번은 그대로 돌았다). 표준은 이 경우를 "1-125" 로만 적는다. 255 로 끝나면 남은 입력을 버리고 멈췄고(124), 없는 명령은 127 이었다(`v-more.sh`).
 
@@ -319,7 +319,7 @@ echo "10 find . -type f | xargs cat | wc -l = $(find . -type f | xargs cat | wc 
 
 - **한계는 프로그램을 실행하는 자리(exec)에 있다.** 표준의 `ARG_MAX` 는 "Maximum length of argument to the exec functions including environment data" 이고, 넘으면 exec 가 `E2BIG` 로 실패한다. 셸은 그것을 `Argument list too long` 으로 찍고 126 을 남겼다(2번 줄). 표준이 보장하는 최소는 4096 바이트(`_POSIX_ARG_MAX`)다.
 - 내장 명령은 exec 를 거치지 않아 한계가 없다(3번 줄 — 01번 주제의 내장 명령). `for x in $(seq 1 300000)` 도 30만 번을 다 돌았다(`v-more.sh`). `*` 가 수십만 개로 펼쳐져도 그 줄이 외부 명령을 부를 때만 실패한다.
-- 이 PC의 2097152 는 리눅스가 스택 한도에서 셈한 값이다. execve(2): "the total size is limited to 1/4 of the allowed stack size"(`ulimit -s` 가 8192KB 였다). 글자의 합(1988895)이 그보다 작은데 실패한 것은 리눅스가 **인자마다의 포인터도 세기** 때문이다(커널 `fs/exec.c` 의 주석: "We must account for the size of all the argv and envp pointers"). 표준도 이것을 구현에 맡긴다("implementation-defined whether null terminators, pointers, and/or any alignment bytes are included").
+- 이 PC의 2097152 는 리눅스가 스택 한도에서 셈한 값이다. execve(2): "the total size is limited to 1/4 of the allowed stack size"(`ulimit -s` 가 8192KB 였다). 1/4 은 늘 맞지는 않는다 — 스택 한도가 커도 6MiB("3/4 of the value of the kernel constant _STK_LIM")에서 멈추고 작아도 128KiB(32쪽)는 남긴다. 글자의 합(1988895)이 그보다 작은데 실패한 것은 리눅스가 **인자마다의 포인터도 세기** 때문이다(커널 `fs/exec.c` 의 주석: "We must account for the size of all the argv and envp pointers"). 표준도 이것을 구현에 맡긴다("implementation-defined whether null terminators, pointers, and/or any alignment bytes are included").
 - **`xargs` 는 한계 안에 들도록 명령을 나눠 돌린다**(4 ~ 6번 줄 — 16번, 빠진 인자는 없다). 표준은 `ARG_MAX` 에서 2048 을 뺀 값을 넘지 않게 하고, GNU xargs 는 기본을 더 작게 잡는다(매뉴얼: "If this value is more than 128KiB, 128Kib is used as the default value"). `-n 100000` 을 줘도 16번이었다 — `-n` 은 위쪽 끝이고 크기가 먼저 찼다.
 - ★ **나눠 돈다는 것이 답을 바꾸는 명령이 있다.** 한 줄짜리 파일 12000개의 줄 수를 `xargs wc -l` 로 세면 `total` 이 네 번 찍히고 마지막 것은 114 였다(8 · 9번 줄). `find -exec … {} +` 도 이름을 "aggregated into sets" 로 모아 묶음마다 한 번 돌리므로 같았다. 전부를 한 번에 받아야 하는 셈은 인자가 아니라 표준 입력으로 받게 한다 — `xargs cat | wc -l` 은 12000 이었다(10번 줄).
 - 인자 **하나**에도 한계가 있다. execve(2): "the limit per string is 32 pages (the kernel constant MAX_ARG_STRLEN)". 131071 바이트의 인자는 되고 131072 바이트는 실패했다(`v-more.sh`). 20만 바이트의 값 하나는 `xargs` 로도 나눌 수 없다(7번 줄). 자라는 데이터를 인자로 넘기다 난 사고는 [`issue/shell/argument-size-limit`](../../../../issue/shell/argument-size-limit/2-summary.md) 카드다.
@@ -354,7 +354,7 @@ sed: no input files
 - **1 — 반만 고쳐졌다.** `my notes.txt` 가 두 인자로 잘려 `sed` 가 두 이름을 읽지 못했다. `a.txt` 와 `z.txt` 는 고쳐졌고 `my notes.txt` 에만 `oldapi` 가 남았다. 종료 상태 123 을 보지 않으면 끝난 줄로 안다.
 - **2 — 이름을 NUL 로 끊으면 전부 고쳐진다.** `grep -Z` 는 GNU 의 옵션이다(매뉴얼: "Output a zero byte (the ASCII NUL character) instead of the character that normally follows a file name").
 - **3 — 고를 것이 없는 날에 실패한다.** 입력이 비어도 `xargs` 는 `sed -i` 를 인자 없이 한 번 돌리고((6)절), `sed` 는 `no input files` 로 끝났다. `-r` 을 주면 0 이다(4번 줄). 빈 입력에 `xargs wc -l` 은 `0` 을 찍었다(`v-more.sh`) — 오류가 아니라 그럴듯한 답이 나오는 쪽이 더 위험하다.
-- 표준으로만 적으면 `find … -exec sed … {} +` 로 `find` 가 직접 모아 돌린다. `xargs` 의 APPLICATION USAGE: "in most cases it is preferable just to have find do the argument aggregation itself by using -exec with a '+' terminator". 이름이 표준 입력을 거치지 않으므로 자를 일이 없다. `find … -exec grep -l … {} +` 는 빈칸 든 이름을 그대로 냈고, 찾은 것이 없을 때는 명령을 돌리지 않았다(`v-more.sh`).
+- 고르고 넘기는 자리를 표준으로만 적으면 `find … -exec sed … {} +` 로 `find` 가 직접 모아 돌린다(`sed -i` 는 여전히 GNU 의 것이다). `xargs` 의 APPLICATION USAGE: "in most cases it is preferable just to have find do the argument aggregation itself by using -exec with a '+' terminator". 이름이 표준 입력을 거치지 않으므로 자를 일이 없다. `find … -exec grep -l … {} +` 는 빈칸 든 이름을 그대로 냈고, 찾은 것이 없을 때는 명령을 돌리지 않았다(`v-more.sh`).
 
 ## 문법 — 형태와 규칙
 
@@ -397,7 +397,7 @@ sed: no input files
 | `xargs` 는 빈칸 · 줄바꿈에서 자르고 따옴표를 읽는다 · 빈 입력에 한 번 돈다 | **POSIX 보장** | `xargs` |
 | 명령이 1 ~ 125 로 끝나면 `xargs` 가 123 이다 · 기본 버퍼가 128KiB 다 | **구현(GNU findutils 4.9.0)** — 표준은 "1-125" 로만 적는다 | xargs(1) · (6) · (7)절 실측 |
 | 인자와 환경의 합이 `ARG_MAX` 를 넘으면 exec 가 실패한다 | **POSIX 보장** | `<limits.h>` · `exec` |
-| `ARG_MAX` 가 스택 한도의 1/4 이다 · 포인터도 센다 · 인자 하나는 32쪽(131072바이트)까지다 | **구현(리눅스)** | execve(2) · `fs/exec.c` · (7)절 실측 |
+| `ARG_MAX` 가 스택 한도의 1/4(128KiB ~ 6MiB 안에서)이다 · 포인터도 센다 · 인자 하나는 32쪽(131072바이트)까지다 | **구현(리눅스)** | execve(2) · `fs/exec.c` · (7)절 실측 |
 | 12000개의 이름에 `xargs` 와 `find -exec +` 가 명령을 4번 돌렸다 | **이 PC의 관찰** | (7)절 |
 
 ## 언제 쓰고 언제 안 쓰나
