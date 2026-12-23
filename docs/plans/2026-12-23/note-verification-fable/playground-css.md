@@ -1145,3 +1145,115 @@
 - **원본 팁이 옛 명세의 문장일 수 있다** — 지금의 초안에 없는 규칙이면 옛 후보 권고와 CSSWG 이슈의 결의를 열어 본다(`column-fill: auto` 의 「높이가 없으면 `balance`」가 그랬다). 제목에 그 문장이 박혀 있으면 본문에서 "제목이 말하는 것은 옛 동작"이라 밝히고 제목은 제안으로 남긴다.
 - 불연속 속성의 "`transition` 을 걸면" — 전환이 시작되지 않고 곧바로 바뀐다(`allow-discrete` 가 있어야 절반 지점). 「추론」 표시가 붙은 줄은 `getAnimations()` 로 잴 수 있다.
 - `(확인 필요)` 가운데 "계산값이 0 이 된다" 꼴은 38 · 39 처럼 명세의 바뀐 내력에서 빠진 특례일 수 있다.
+
+## 묶음 10 (layout 43 ~ 47) — 기준 `577546241`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 387 · sync 테스트 35 통과, 생성 문서 `--check` 통과.
+
+글의 예제는 "실행하지 않음"이라 밝힌 것이라 글의 실행 기록은 손대지 않았다. 고친 문장과 질문의 답을 확인하려고 작은 페이지를 Chrome 159 에서 열어 쟀다 — 화면의 것은 요소 조각의 자리(`getClientRects`) · 줄이 놓인 열 · 계산값 · `CSS.supports` · `getAnimations()`, 인쇄의 것은 PDF 로 뽑아 쪽 수와 쪽마다의 글. 아래 표의 "Chrome 159 에서 잰 값"이 그것이다. 다른 브라우저는 재지 않았고 Firefox 는 저장소의 소스와 호환 자료로 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+다섯 주제에 공통인 출처: CSS Fragmentation Module Level 3 편집자 초안(2025-10-22 판) <https://drafts.csswg.org/css-break-3/> · Level 4 편집자 초안 <https://drafts.csswg.org/css-break-4/> · CSS Multi-column Layout 1 「Overflow」 · CSS Paged Media 3 · Firefox 저장소 `servo/components/style/values/specified/box.rs` 의 `BreakBetween` · `BreakWithin` · MDN 호환 자료 `css/properties/{break-before,break-after,break-inside,orphans,widows,page-break-before}.json`.
+
+### layout/43-break-before
+
+본 것: `2-summary.md` 250줄 · `1-question.md` 112줄 · `3-answer.md` 190줄(552줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:71 · 153(새 줄) · 205 · 207 | 사실 | `always` 를 다른 값과 나란히 쓸 수 있는 값으로 적음 → Level 4 초안의 값이고(가장 가까운 흐름의 나누기를 강제) Chrome 159 는 받지 않는다. Firefox 는 거꾸로 `column` · `avoid-column` · `avoid-page` 를 받지 않는다 | Level 3 의 값 `auto \| avoid \| avoid-page \| page \| left \| right \| recto \| verso \| avoid-column \| column \| avoid-region \| region`(`always` 없음) · Level 4 "always — Always force a break before/after the principal box. The type of this break is that of the immediately-containing fragmentation context." · Chrome 159 `CSS.supports('break-before','always')` 거짓(인쇄에서도 쪽이 넘어가지 않음) · Firefox `pub enum BreakBetween { Always, Auto, Page, Avoid, Left, Right }` · 호환 자료 `always` chrome false · firefox 65, `column` firefox false, `avoid` 의 firefox · safari 덧말 "The value is recognized, but has no effect." | 고침 |
+| `2-summary.md`:90 · 193 · 206, `3-answer.md`:67 | 사실 | 피하기 값이 요청이라는 줄의 "(원본에 근거 없음 — 추론)" · "(확인 필요)" → 명세의 규칙으로 적음 | "avoid — Avoid a break before/after the principal box." · 4.4 "If the above doesn’t provide enough break points to keep content from overflowing the fragmentainer, then rule 3 is dropped … then rules 1, 2 and 4 are dropped in order to find additional breakpoints." | 고침 |
+| `2-summary.md`:177 · 208 ~ 209 · 253, `3-answer.md`:44 | 사실 | 화면에서 `page` · `left` · `right` 가 변화 없음 (확인 필요) → 명세의 규칙. `left` · `right` 는 명세로는 쪽을 맞추지만 Chrome 159 의 PDF 인쇄는 `page` 처럼 한 번만 넘긴다(표에 한 줄 · 「더 들어가면」에 한 줄 · 정답 3 에 한 줄 — 정답의 제목 「매번 오른쪽 페이지에서 시작한다」는 명세의 동작이다) | "Page Break Values — These values only have an effect in paginated contexts; if the flow is not paginated, they have no effect." · "right — Force one or two page breaks before/after the principal box so that the next page is formatted as a right page." · Chrome 159 에서 잰 값(화면의 2단 상자 안 제목에 `page` · `left` — `auto` 와 같은 자리. PDF 인쇄 — `h2 { break-before: right }` 둘이 든 글이 3쪽, `@page :left` 의 머리글이 찍힌 2쪽에 첫 제목. `left` · `recto` · `verso` · `page` 도 같은 3쪽) | 고침 |
+| `2-summary.md`:167 · 250 ~ 252 · 254 | 사실 | 「더 들어가면」의 (확인 필요) 넷 → 확인 표시를 뗌(`recto` · `verso` · `region` · `avoid-region` · `page-break-before` 의 옮김 · 넘침 열) | 위의 값 목록 · 3.4 "UAs that conform to [CSS2] must alias the page-break-before, page-break-after, and page-break-inside properties to break-before, break-after, and break-inside by treating the page-break-* properties as legacy shorthands" · 옮김 표 `always` → `page` · Chrome 159(`page-break-before: always` 뒤 `style.breakBefore` 가 `page` · `recto` · `verso` 는 받고 `region` · `avoid-region` 은 받지 않음 · 2단 상자의 문단 넷에 `break-before: column` — `scrollWidth` 1220px(상자 600px), 열 넷) · multicol "Columns that appear outside the multicol container in continuous contexts are called overflow columns." | 고침 |
+| `2-summary.md`:137 ~ 138, `1-question.md`:107(실습의 확인 방법) | 이해 | 데모와 실습이 `break-before` 줄 없이도 같은 모습이라 줄이 먹었는지 가릴 수 없다 → 잰 값과 가리는 법(마지막 문단을 두 번 더 넣는다)을 덧붙임. 퀴즈 질문의 글은 그대로다 | Chrome 159 에서 잰 값(데모 — 창 폭 320 ~ 1600px 여덟 곳 모두 `auto` 와 같은 자리. 실습 — 480px 에서만 다름. 문단을 둘 더하면 여덟 곳 모두 다름 — `auto` 는 제목이 왼쪽 열) | 고침 |
+| `2-summary.md`:156 · 205 | 사실 | "애니메이션되지 않는다"의 근거 → 명세의 유형 `discrete` 를 적음 | "Animation type: discrete" · Chrome 159(`transition: break-before 1s` — 전환 0개, 값은 곧바로 `column`) | 고침 |
+| `2-summary.md`:217, `1-question.md`:29 ~ 38 | 구조(제안) | 「책처럼 새 장을 오른쪽 페이지에서 — `break-before: right`」와 질문 3 은 Chrome 에서 보이지 않는 동작이다 — 질문 3 에 "명세대로라면"을 넣거나 `page` 의 질문으로 바꾸는 안 | 셋째 줄과 같음 | 제안 |
+| `2-summary.md`:140 ~ 150 | 구조(제안) | 값 표에 "받는 브라우저" 칸을 더하는 안(지금은 표 아래 한 줄로 적었다) | 첫 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 기본값 `auto` · 상속 안 됨 · 컨테이너에 준 값은 안쪽에 닿지 않음(잰 값) · 다단이 아닌 블록에서는 변화 없음(잰 값) · 질문 1 · 2 · 4 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 2(Safari 가 다단 안의 `column` 을 따르는지 — 호환 자료의 `column` 과 `multicol_context` 줄이 서로 다르다 · Firefox 의 실제 화면).
+
+### layout/44-break-after
+
+본 것: `2-summary.md` 261줄 · `1-question.md` 107줄 · `3-answer.md` 175줄(543줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:81 · 162(새 줄) · 217 · 263 · 265 | 사실 | `always` 의 "(원본에 근거 없음 — 추론)" → Level 4 초안의 값 · Chrome 159 는 받지 않음. 값 목록의 `all` 도 Level 4 의 것으로 가름. Firefox 는 `column` 을 받지 않고 다단 안의 `always` 는 인쇄에서만 | 43 의 첫 줄과 같은 대목 · Level 4 "all — Always force a break before/after the principal box. This value breaks through all containing fragmentation contexts." · 호환 자료 `break-after.multicol_context.always` firefox 65 "Only supported in print mode." | 고침 |
+| `2-summary.md`:57 · 116 · 196 ~ 198 · 216, `3-answer.md`:52 ~ 53 | 사실 | 방지는 보장이 아니라는 줄의 "(추론)" · "세부는 확인 필요" → 명세의 규칙과 지켜지는 예 | 43 의 둘째 줄과 같은 대목 · "Column Break Values — These values only have an effect in multi-column contexts" · Chrome 159 에서 잰 값(2단 상자에 세 줄 문단 · 제목 · 네 줄 문단 — 제목이 왼쪽 열 끝. 제목에 `break-after: avoid` — 제목이 오른쪽 열 맨 위) | 고침 |
+| `2-summary.md`:202 ~ 203 · 207 · 218 · 264, `3-answer.md`:65 | 사실 | 화면의 다단에서 `page` "기대와 다를 수 있다 (확인 필요)" → 열이 끊기지 않는다 · `page-break-after` 가 열을 못 다룸 "(추론)" → 값 목록 · `left` · `right` 의 빈 페이지 (확인 필요) → 명세는 하나 또는 둘을 넘기고 Chrome 159 는 끼우지 않음 | 43 의 셋째 · 넷째 줄과 같은 대목 · Chrome 159 에서 잰 값(화면 2단의 제목에 `break-after: page` — `auto` 와 같은 자리) | 고침 |
+| `2-summary.md`:261 ~ 262 | 사실 | 강제가 방지보다 앞선다 (확인 필요) → 확인 표시를 뗌 | 4.3 "A forced break occurs at a class A break point if, among the break-after properties specified on or propagated to the earlier sibling box and the break-before properties specified on or propagated to the later sibling box there is at least one with a forced break value. (Thus a forced break value effectively overrides any avoid break value that also applies at that break point.)" | 고침 |
+| `2-summary.md`:92 ~ 93, `1-question.md`:102(실습의 확인 방법) | 이해 | 데모와 실습이 `break-after` 줄 없이도 같은 모습 → 잰 값과 가리는 법을 덧붙임. 퀴즈 질문의 글은 그대로다 | Chrome 159 에서 잰 값(데모 — 여덟 폭 모두 같음. 실습 — 400px 에서만 다름. 문단을 둘 더하면 여덟 폭 모두 다름 — `auto` 는 첫 문단이 왼쪽 열) | 고침 |
+| `2-summary.md`:21 ~ 28 | 구조(제안) | 머리의 그림 「표시 없음 — 제목 · 문단 1 \| 문단 2」는 이 예의 글 길이에서 Chrome 이 그리는 모습(제목 \| 문단 1 · 문단 2)과 다르다 — 그림의 문단을 넷으로 늘리는 안 | 위 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 질문 1 · 2 의 자리(잰 값 — 제목 \| 문단 둘, 제목 · 첫 문단 \| 둘째 문단) · 컨테이너에 건 값은 안의 배치를 바꾸지 않음(잰 값) · 기본값 · 상속 · 질문 3 ~ 5 · 7 · 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(Safari 의 열 나누기 값).
+
+### layout/45-break-inside
+
+본 것: `2-summary.md` 255줄 · `1-question.md` 98줄 · `3-answer.md` 163줄(516줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:103(새 줄) · 217 · 259 | 사실 | `avoid-region` 의 지원 "확인 필요" → Chrome 159 와 Firefox 는 값 자체를 받지 않는다 | `CSS.supports('break-inside','avoid-region')` 거짓 · Firefox `pub enum BreakWithin { Auto, Avoid, AvoidPage, AvoidColumn }` · 호환 자료에 `avoid-region` 줄이 없음 | 고침 |
+| `2-summary.md`:126 ~ 127(새 줄), `3-answer.md`:34(새 줄) | 이해 | 컨테이너에 걸어도 안 되는 까닭을 "상속되지 않아서"로만 설명 → 상속과 「안쪽 전체를 지킨다」를 가름: 다단 컨테이너에 건 값은 그 컨테이너가 만든 열 사이에 닿지 않고, 다단 안의 감싸는 요소에 건 값은 상속 없이도 안의 카드들을 묶는다 | "avoid — Avoid breaks within the box." · Rule 4 "breaking at class B or class C break points is allowed only if the break-inside property of all ancestors is auto" · Chrome 159 에서 잰 값(`.multicol` 에만 `avoid` — 여섯 줄 카드가 네 줄 · 두 줄로 갈림. 다단 안의 `div` 에 `avoid` 를 걸고 카드 둘을 넣음 — 두 카드가 왼쪽 열에 통째로. 그 `div` 의 자식의 계산값은 `auto`) | 고침 |
+| `2-summary.md`:207 ~ 208 · 214 ~ 216 | 사실 | 열보다 긴 `avoid` 요소 (확인 필요) · 표의 (확인 필요) 셋 → 명세의 규칙과 잰 값 | 43 의 둘째 줄과 같은 대목 · "Animation type: discrete" · 4.5 "it does not define whether content breaks at a particular allowed break. However, it is recommended … Make all fragmentainers that don’t end with a forced break appear to be equally filled with content." · Chrome 159 에서 잰 값(높이 72px 열 · 여섯 줄 `avoid` 카드 — 72px 씩 두 열) | 고침 |
+| `2-summary.md`:256 ~ 260 | 사실 | 「더 들어가면」의 (확인 필요) 다섯 → 확인 표시를 뗌 | 3.4 의 옮김 표(`page-break-inside` 는 `auto \| avoid`) · 3.3 · Chrome 159 에서 잰 값(`page-break-inside: avoid` 뒤 `style.breakInside` 가 `avoid`. 두 줄 · 네 줄 · 세 줄 카드 — `auto` 는 상자 높이 120px, `avoid` 는 왼쪽 열 144px · 오른쪽 열 72px) | 고침 |
+| `2-summary.md`:101 · 150 ~ 151, `1-question.md`:93(실습의 확인 방법), `3-answer.md`:155 | 이해 | 실습의 카드는 `break-inside` 줄이 없어도 갈리지 않는다 — "창 너비를 줄여 본다"로는 가릴 수 없다 → 잰 값과 가리는 법(카드 1 의 문장을 네 번 넣고 600px 이하로)을 덧붙임. 데모에는 줄을 지웠을 때의 모습을 적음 | Chrome 159 에서 잰 값(실습 — 여덟 폭 모두 `auto` 와 같음. 문장을 네 번 넣으면 600px 이하에서 `auto` 만 갈림. 데모 — `avoid` 는 여덟 폭 모두 갈리지 않고, `auto` 는 1000px 이하에서 둘째 카드가 갈림. `avoid-page` 는 화면에서 `auto` 와 같음) | 고침 |
+| `1-question.md`:22 ~ 24, `3-answer.md`:31 | 구조(제안) | 질문 3 의 정답 제목 「막을 수 없다 — `break-inside` 는 상속되지 않는다」는 까닭의 절반이다 — 「막을 수 없다 — 컨테이너의 값은 자기가 만든 열에 닿지 않는다」로 바꾸는 안 | 둘째 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 문법 `auto | avoid | avoid-page | avoid-column | avoid-region`(명세) · 기본값 · 상속 · `avoid` 와 `avoid-column` 이 카드를 한 열에 둠(잰 값) · 전환이 시작되지 않고 곧바로 바뀜(잰 값) · 질문 1 · 2 · 4 ~ 7 의 답.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(다단 컨테이너에 건 `avoid` 가 인쇄에서 컨테이너를 한 쪽에 묶는지).
+
+### layout/46-orphans
+
+본 것: `2-summary.md` 226줄 · `1-question.md` 102줄 · `3-answer.md` 164줄(492줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:144 · 182 · 200 | 사실 | "애니메이션할 수 없다(원본 재료) — `transition` 을 걸어도 중간 값을 거치지 않는다" → 명세의 유형은 「계산값의 유형대로」(정수)이고 사이의 정수를 거친다 | 3.3 `orphans, widows` "Animation type: by computed value type" · Chrome 159 에서 잰 값(`transition: orphans 1s linear` 로 2 → 5 — 계산값이 0.2초에 3, 0.5초에 4, 0.85초에 5. 기본 타이밍 함수에서도 2 · 4 · 5 를 거침) | 고침 |
+| `3-answer.md`:32 ~ 40 | 질문정답 | 정답 3 「아니다 — 차례로 바뀌지 않는다」의 본문 → "위 제목은 원본 재료를 따른 답이고 틀렸다 — 차례로 바뀐다"와 까닭. 질문의 글과 제목은 그대로다 | 위와 같음 | 고침 |
+| `2-summary.md`:183 · 222 ~ 225 | 사실 | 「더 들어가면」의 (확인 필요) 넷과 표의 하나 → 확인 표시를 뗌(짝 `widows` · 명세의 자리 · 지킬 자리가 없으면 규칙을 푼다 · Firefox 는 지원하지 않음) | "The widows property specifies the minimum number of line boxes of a block container that must be left in a fragment after a break." · 4.4 "then rule 3 is dropped to provide more break points" · 호환 자료 `orphans` firefox false · chrome 25 · safari 1.3 · Chrome 159 에서 잰 값(두 줄 열 · `orphans: 3` · 일곱 줄 단락 — 2 · 2 · 2 · 1) | 고침 |
+| `2-summary.md`:132 ~ 133 · 158, `3-answer.md`:67 · 156 | 이해 | 데모와 실습에서 값의 차이가 보이는지가 "(추론)"으로만 적힘 → 잰 값을 덧붙임 | Chrome 159 에서 잰 값(데모 — 여덟 폭 모두 `orphans` 3 과 2 가 같은 모습. 실습 — 400 · 1000 · 1280px 에서만 다름. 다섯 줄 열에 한 줄 단락 + 여섯 줄 단락 — `orphans` 2 · 3 모두 4 · 2) | 고침 |
+| `1-question.md`:23 ~ 31, `3-answer.md`:30 | 구조(제안) | 정답 3 의 제목을 「그렇다 — 2 · 3 · 4 · 5 를 차례로 거친다」로 바꾸는 안(지금은 제목이 본문과 반대다) | 첫 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 값 `<integer [1,∞]>` · 기본값 2 · 상속 · `orphans: 0` · `3px` 는 버려져 계산값 2(잰 값) · 질문 1(0줄 · 5줄) · 2(2줄 · 3줄)의 자리(잰 값 — 다섯 줄 열 · 세 줄 단락 뒤의 다섯 줄 단락) · 질문 4 ~ 8 의 답.
+
+갈래별 수: 사실 2 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(「orphan 과 widow 의 뜻을 반대로 쓰는 전통」— 1차 출처를 찾지 못해 표시를 그대로 둠).
+
+### layout/47-widows
+
+본 것: `2-summary.md` 248줄 · `1-question.md` 101줄 · `3-answer.md` 161줄(510줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:159 · 224 | 사실 | "애니메이션이 되지 않는다. `transition` 으로 값을 바꿔도 사이 값을 거치지 않는다" → 사이의 정수를 거친다 | 46 의 첫 줄과 같은 대목 · Chrome 159 에서 잰 값(`widows` 2 → 5 의 전환이 2 · 4 · 5 를 거침) | 고침 |
+| `3-answer.md`:52 ~ 55 | 질문정답 | 정답 6 「서서히 바뀌지 않는다 — 애니메이션 불가 속성이다」의 본문 → "위 제목은 원본 재료를 따른 답이고 틀렸다 — 3, 4 를 거쳐 바뀐다"와 까닭. 질문의 글과 제목은 그대로다 | 위와 같음 | 고침 |
+| `2-summary.md`:109 ~ 110 · 207, `3-answer.md`:69 ~ 70 | 사실 | 두 조건을 다 못 지킬 때 (확인 필요) → 명세의 말과 Chrome 159 의 선택 | 4.4 Rule 3 과 "rule 3 is dropped" · Chrome 159 에서 잰 값(세 줄 열 · `orphans: 2; widows: 2` · 세 줄 문단 — 앞에 두 줄 문단이 있어 자리가 한 줄이면 0 · 3, 앞에 한 줄 문단이 있어 자리가 두 줄이면 2 · 1. 네 줄 문단에 `widows: 3` — 2 · 2. 다섯 줄 문단에 `widows: 4` — 2 · 3) | 고침 |
+| `2-summary.md`:192 ~ 193 · 208 · 248 ~ 252 | 사실 | `height` 와 넘침 · 지원 브라우저 · 명세의 자리 · `break-inside: avoid` 의 (확인 필요) → 확인 표시를 뗌. 줄 수가 값보다 적은 문단의 규칙을 한 줄 더함 | "If a block contains fewer lines than the value of widows or orphans, the rule simply becomes that all lines in the block must be kept together." · 호환 자료 `widows` firefox false · Chrome 159 에서 잰 값(원본 예제 — 창 폭 480px 이하에서 `scrollWidth` 가 상자보다 208 ~ 416px 큼) | 고침 |
+| `2-summary.md`:151 ~ 152, `1-question.md`:96(실습의 확인 방법) | 이해 | 데모는 `widows` 를 바꿔도 같은 모습이고, 실습의 "3 · 4 로 바꿔 비교"는 창 폭에 따라 차이가 없다 → 잰 값을 덧붙임 | Chrome 159 에서 잰 값(데모 — 열한 줄이 6 · 5 로, `widows` 1 · 2 · 3 · 5 모두 같음. 실습 — 800px 에서 `widows: 2` 는 3 · 2, `widows: 3` 은 2 · 3. 1000px 이상에서는 2 ~ 4 가 모두 같음) | 고침 |
+| `1-question.md`:38 ~ 40, `3-answer.md`:50 | 구조(제안) | 정답 6 의 제목을 「3 · 4 를 차례로 거친다」로 바꾸는 안(지금은 제목이 본문과 반대다) | 첫 줄과 같음 | 제안 |
+| `2-summary.md`:133 ~ 152 | 구조(제안) | 데모의 글을 줄이거나 `height` 를 주어 `widows: 3` 이 실제로 줄을 옮기는 예로 바꾸는 안(지금은 값이 아무 일도 하지 않는 예다) | 다섯째 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 기본값 2 · 상속 · `widows: 0` · `-1` 은 버려져 계산값 2(잰 값) · (1)절의 그림(세 줄 열 · 네 줄 문단 — `widows: 2` 는 2 · 2, `widows: 1` 은 3 · 1 — 잰 값) · 높이가 없어도 두 열로 나뉨(잰 값) · 질문 1 ~ 5 · 7 의 답.
+
+갈래별 수: 사실 3 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 이 영역의 다음 묶음이 알아야 할 것(묶음 10 에서 더한 것)
+
+- **원본 재료의 "애니메이션: 아니다"는 정수 속성에서 틀릴 수 있다** — 명세의 「Animation type」이 `by computed value type` 이면 `transition` 이 사이 값을 거친다(`orphans` · `widows` 가 그랬다). `discrete` 인 속성만 "곧바로 바뀐다"가 맞다. 정답의 제목이 그 답이면 제목은 두고 본문 첫 줄에서 바로잡는다.
+- **원본의 「구문」 줄에 든 값이 브라우저에서 올바른 값이 아닐 수 있다** — `CSS.supports` 로 값마다 재고, Firefox 는 저장소의 값 열거형으로 대조한다(`break-*` 의 `always` · `column` · `avoid-region` 이 그랬다).
+- **「코드에서 읽은」 데모가 그 속성 줄 없이도 같은 모습일 수 있다** — 속성 줄을 뺀 것과 나란히 재서, 같으면 가리는 법(글을 얼마나 늘리면 달라지는지)을 잰 값으로 적는다.
+- 인쇄의 동작은 `--print-to-pdf` 로 뽑아 쪽 수와 쪽마다의 글로 잴 수 있다(`@page :left` 의 머리글로 왼쪽 · 오른쪽 쪽도 가려진다).
