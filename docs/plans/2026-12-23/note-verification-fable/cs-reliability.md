@@ -256,7 +256,7 @@
 |---|---|---|---|---|
 | `2-summary.md`:98 | 질문정답 | (없음) → "둘이 잘 맞는 까닭도 같은 글이 적는다: CoDel이 짧은 타임아웃으로 긴 큐가 쌓이지 않게 하고, 적응형 LIFO가 새 요청을 큐 앞에 두어 그 타임아웃 안에 끝날 가능성을 높인다." | 질문 6 의 뒷부분("적응형 LIFO는 왜 CoDel과 잘 맞나")의 답이 정답 6 에만 있었다. 원문: "CoDel sets short timeouts, preventing long queues from building up, and adaptive LIFO places new requests at the front of the queue, maximizing the chance that they will meet the deadline set by CoDel" — <https://queue.acm.org/detail.cfm?id=2839461>(보관본으로 확인) | 고침 |
 | `2-summary.md`:111 | 질문정답 | (없음) → "중요도는 사용자와 가까운 곳(대개 HTTP 프런트엔드)에서 정한다. 서비스는 예상되는 `CRITICAL`·`CRITICAL_PLUS` 트래픽을 모두 처리할 용량을 미리 확보해 둔다(같은 장)." | 정답 7 의 두 불릿(프런트엔드에서 정함 · 용량 확보)이 정리 글에 없었다. 원문: "set the criticality as close as possible to the browsers or mobile clients—typically in the HTTP frontends" · "Services are expected to provision enough capacity for all expected CRITICAL and CRITICAL_PLUS traffic" — <https://sre.google/sre-book/handling-overload/> | 고침 |
-| `2-summary.md`:59 | 이해 | "이것은 리틀의 법칙(평균끼리의 관계)이 아니라 처리율이 일정하다는 가정의 근사다. …" → "이 셈은 처리율이 일정하다고 본 근사다. 리틀의 법칙은 평균끼리의 관계라서, 과부하가 이어져 큐가 계속 가득 차 있을 때(평균 L ≈ 한도, λ ≈ 처리율) 같은 값을 **평균** 대기로 준다. …" | 이 줄은 "한도 ÷ 처리율"이 리틀의 법칙이 아니라고 하는데, 같은 글의 「적용」 1 의 3번 · 장애 1 의 대처 · 근거 줄은 같은 셈을 "리틀의 법칙"이라 부르고 정답 2 도 L = λW 로 푼다. 정답 2 가 적은 조건(큐가 계속 가득 차 평균 L ≈ 한도)을 옮겨 두 쪽을 이었다. 식: 큐가 늘 K 로 차 있고 나가는 비율이 μ 면 W = L/λ = K/μ | 고침 |
+| `2-summary.md`:59 | 이해 | "이것은 리틀의 법칙(평균끼리의 관계)이 아니라 처리율이 일정하다는 가정의 근사다. …" → "이 셈은 처리율이 일정하다고 본 근사다. 리틀의 법칙은 평균끼리의 관계라서, 과부하가 이어져 큐가 계속 가득 차 있을 때(평균 L ≈ 한도, 거절된 것을 뺀 큐에 들어가는 비율 λ ≈ 처리율) 같은 값을 **평균** 대기로 준다. … 개별 요청의 대기는 이보다 길어질 수 있다." | 이 줄은 "한도 ÷ 처리율"이 리틀의 법칙이 아니라고 하는데, 같은 글의 「적용」 1 의 3번 · 장애 1 의 대처 · 근거 줄은 같은 셈을 "리틀의 법칙"이라 부르고 정답 2 도 L = λW 로 푼다. 정답 2 가 적은 조건(큐가 계속 가득 차 평균 L ≈ 한도)을 옮겨 두 쪽을 이었다. 식: 큐가 늘 K 로 차 있고 나가는 비율이 μ 면 W = L/λ = K/μ. λ 는 제안된 도착률이 아니라 거절을 뺀 비율이다(300/s 를 넣고 200/s 로 처리하면 200/s). 처리 시간이 흔들리면 짧게 기다리는 요청도 있어 "길어진다"를 정답 2 와 같은 "길어질 수 있다"로 맞췄다 | 고침 |
 
 - 문장 다듬기: 0줄.
 - 사실 · 낡음: 고칠 것을 찾지 못했다. SRE 두 장 · RFC 8289 · JDK 21 문서의 따온 문장이 오늘의 원문과 같다.
@@ -291,7 +291,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:54 · 335 | 낡음 | "쿠버네티스 문서 "Pod Lifecycle — Termination of Pods"의 순서다." → "쿠버네티스 문서 "Termination of Pods"의 순서다(전에는 "Pod Lifecycle" 쪽의 한 절이었고, 2026-06부터 따로 떨어진 쪽이다 — 2026-12-23 확인)." · 근거 줄의 주소를 새 쪽으로 바꾸고 전의 자리에는 요약과 링크만 남았다고 적음 | 종료 순서(2초 연장 · "At the same time as the kubelet is starting graceful shutdown of the Pod, …" · "Terminating endpoints always have their `ready` status as `false`")가 새 쪽 `pod-termination.md` 로 옮겨졌다(저장소의 첫 커밋 2026-06-06 "Add pod termination concept page"). `pod-lifecycle.md` 의 그 절에는 지금 요약과 "see Termination of Pods" 만 있고 글이 따온 문장이 없다 — <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/> | 고침 |
+| `2-summary.md`:54 · 335 | 낡음 | "쿠버네티스 문서 "Pod Lifecycle — Termination of Pods"의 순서다." → "쿠버네티스 문서 "Termination of Pods"의 순서다(전에는 "Pod Lifecycle" 쪽의 한 절이었고, 2026-11부터 따로 떨어진 쪽이다 — 2026-12-23 확인)." · 근거 줄의 주소를 새 쪽으로 바꾸고 전의 자리에는 요약과 링크만 남았다고 적음 | 종료 순서(2초 연장 · "At the same time as the kubelet is starting graceful shutdown of the Pod, …" · "Terminating endpoints always have their `ready` status as `false`")가 새 쪽 `pod-termination.md` 로 옮겨졌다(PR #56041 "Simplify Pod Lifecycle page and add dedicated Pod termination page" 이 2026-11-15 에 `main` 으로 병합됐다. 커밋 "Add pod termination concept page"의 날짜 2026-06-06 은 PR 가지에서 쓴 날이라 공개된 때가 아니다 — 처음에 2026-06 으로 적었던 것을 바로잡았다). `pod-lifecycle.md` 의 그 절에는 지금 요약과 "see Termination of Pods" 만 있고 글이 따온 문장이 없다 — <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/> | 고침 |
 | `2-summary.md`:183 | 질문정답 | "기한은 … 종료 시작 시각 + N으로 정한다." 뒤에 "길이는 가장 긴 정상 요청 시간을 기준으로 잡는다 — 평균으로 잡으면 그보다 오래 걸리는 요청이 잘릴 수 있다(원본 ops-patterns/19의 측정)." | 정답 7 의 "드레이닝 기한: 가장 긴 정상 요청 시간 기준"이 정리 글에 없었다. 원본 `ops-patterns/19-graceful-shutdown` 이 "최악 요청 기준으로 잡는다 — 평균이면 절반이 잘린다"고 적는다. "절반"은 원본의 측정 조건에서 나온 수라 옮기지 않고 "잘릴 수 있다"로만 적었다 | 고침 |
 
 - 문장 다듬기: 0줄.
@@ -327,7 +327,7 @@
 ### 다음 묶음이 알아야 할 것 (묶음 03 뒤)
 
 - 이 묶음에서 틀린 사실은 하나도 나오지 않았다. 결함은 두 꼴이다 — **정답에만 있고 정리 글에 없는 답**(다섯 주제에서 일곱 곳)과 **출처가 그 사이 바뀐 자리**(IETF 초안 둘의 판 · Stripe 문서의 문장 · 쿠버네티스 문서의 쪽이 갈라짐).
-- 글이 따옴표로 옮긴 문장을 출처에서 찾지 못하면 틀렸다고 보기 전에 **쪽이 갈라졌는지** 본다 — 쿠버네티스 문서는 2026-06 에 파드 종료를 따로의 쪽으로 옮겼다(전의 주소와 닻은 살아 있어 링크 검사로는 드러나지 않는다). 문서 저장소의 그 파일 커밋 기록으로 언제 옮겼는지 확인할 수 있다.
+- 글이 따옴표로 옮긴 문장을 출처에서 찾지 못하면 틀렸다고 보기 전에 **쪽이 갈라졌는지** 본다 — 쿠버네티스 문서는 2026-11 에 파드 종료를 따로의 쪽으로 옮겼다(전의 주소와 닻은 살아 있어 링크 검사로는 드러나지 않는다). 언제 옮겼는지는 문서 저장소에서 그 파일을 더한 PR 의 병합 날짜로 확인한다(커밋 날짜는 가지에서 쓴 날이라 몇 달 앞설 수 있다).
 - Stripe 문서는 이제 API v1 과 v2 를 나눠 적는다. Stripe 의 멱등 키 · 재시도 동작을 적은 글은 어느 쪽 이야기인지 밝혀야 한다.
 - `blog.nginx.org` · `docs.stripe.com` · `brandur.org` · `12factor.net` · `logging.apache.org` · `man7.org` 는 `curl` 로 열린다. 쿠버네티스 · Docker · OWASP · OTel 문서는 저장소의 원본 마크다운을 받는 편이 글자 대조에 낫다.
 
@@ -336,4 +336,4 @@
 - `cs/api-design/05-idempotency-keys`(`2-summary.md` :128 · :346 · `3-answer.md` :81) · `cs/distributed/03-partial-failure-and-timeouts/2-summary.md` :294: 멱등 키 초안을 "-07 · 2026-04-18 만료 · 만료된 Internet-Draft"로 적는다 — 지금 판은 -09(2026-11-21 게시 · 2027-05-25 만료)이고 살아 있는 초안이다(2026-12-23 확인).
 - `cs/api-design/05-idempotency-keys/2-summary.md` :134 · `cs/distributed/03-partial-failure-and-timeouts`(`2-summary.md` :266 · `3-answer.md` :72): "Stripe 는 24시간 이상 지난 키를 지울 수 있다" — 지금 문서는 "For API v1, Stripe automatically removes keys after they're at least 24 hours old" 다.
 - `cs/api-design/14-rate-limit-and-quota-contracts`(`2-summary.md` :85 · :315 · `3-answer.md` :39): 한도 헤더 초안을 "-11 · 2026-11-24 만료"로 적는다 — 지금 판은 -12(2026-11-20 게시 · 2027-05-24 만료)다.
-- `cs/os/06-signals/2-summary.md` :384 · `cs/ops-patterns/19-graceful-shutdown/2-summary.md` :279: 쿠버네티스 문서 "Pod Lifecycle — Termination of Pods" 를 근거로 든다 — 종료 순서의 본문은 2026-06 부터 따로의 쪽 "Termination of Pods"(`/docs/concepts/workloads/pods/pod-termination/`)에 있다.
+- `cs/os/06-signals/2-summary.md` :384 · `cs/ops-patterns/19-graceful-shutdown/2-summary.md` :279: 쿠버네티스 문서 "Pod Lifecycle — Termination of Pods" 를 근거로 든다 — 종료 순서의 본문은 2026-11 부터 따로의 쪽 "Termination of Pods"(`/docs/concepts/workloads/pods/pod-termination/`)에 있다.

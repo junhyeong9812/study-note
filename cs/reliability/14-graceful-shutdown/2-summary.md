@@ -51,7 +51,7 @@
             → 유예 시간(terminationGracePeriodSeconds, 기본 30초) 끝 → SIGKILL │
 ```
 
-- 쿠버네티스 문서 "Termination of Pods"의 순서다(전에는 "Pod Lifecycle" 쪽의 한 절이었고, 2026-06부터 따로 떨어진 쪽이다 — 2026-12-23 확인).
+- 쿠버네티스 문서 "Termination of Pods"의 순서다(전에는 "Pod Lifecycle" 쪽의 한 절이었고, 2026-11부터 따로 떨어진 쪽이다 — 2026-12-23 확인).
   - kubelet이 종료를 시작하는 **것과 같은 때에** 컨트롤 플레인이 EndpointSlice에서 파드를 빼는 일을 평가한다("At the same time as the kubelet is starting graceful shutdown").
   - 종료 중인 엔드포인트는 `ready=false`로 노출된다. 그래서 LB가 일반 트래픽을 보내지 않게 된다.
   - 기본 유예 시간은 30초다. `preStop`이 유예 시간을 다 쓰면 kubelet은 2초를 한 번 더 준다.
@@ -332,7 +332,7 @@ ss -tan state established '( sport = :8080 )' | wc -l
   - [23-deployment-strategies](../23-deployment-strategies/2-summary.md) — 롤링·블루그린·카나리
   - [distributed/18-consumer-failure-handling](../../distributed/18-consumer-failure-handling/2-summary.md) — 컨슈머 재처리
 - 문서·소스
-  - Kubernetes 문서 "Termination of Pods"(기본 유예 30초, preStop 2초 연장, EndpointSlice 동시 평가, terminating 엔드포인트 ready=false) <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/> — 2026-06부터 따로 떨어진 쪽이다. 전의 자리 "Pod Lifecycle — Termination of Pods"(<https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination>)에는 요약과 이 쪽으로 가는 링크만 남았다(2026-12-23 확인)
+  - Kubernetes 문서 "Termination of Pods"(기본 유예 30초, preStop 2초 연장, EndpointSlice 동시 평가, terminating 엔드포인트 ready=false) <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/> — 2026-11부터 따로 떨어진 쪽이다. 전의 자리 "Pod Lifecycle — Termination of Pods"(<https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination>)에는 요약과 이 쪽으로 가는 링크만 남았다(2026-12-23 확인)
   - Kubernetes 문서 "Container Lifecycle Hooks"(Sleep 핸들러) <https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/>
   - Docker 문서 `docker container stop`(SIGTERM 뒤 유예, Linux 기본 10초) <https://docs.docker.com/reference/cli/docker/container/stop/>, Dockerfile reference(셸 형식 ENTRYPOINT는 신호를 전달하지 않음) <https://docs.docker.com/reference/dockerfile/>
   - pid_namespaces(7) — init 프로세스의 신호 처리 <https://man7.org/linux/man-pages/man7/pid_namespaces.7.html>
