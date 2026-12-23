@@ -77,7 +77,7 @@
 ```
 
 - 스탬프가 있으면 재계산은 "그 판으로 다시 계산해 같은가"라는 단순 비교가 된다. 기준 시각으로 판을 다시 찾을 필요도 없다.
-- 결정 하나를 재현하는 데 필요한 것(입력 스냅숏·규칙 ID와 판·중간 산출·결정 시각)을 한 레코드로 남기는 일반형은 [22-decision-log-and-provenance](../22-decision-log-and-provenance/2-summary.md)가 다룬다.
+- 결정 하나를 재현하는 데 필요한 것(입력 스냅샷·규칙 ID와 판·중간 산출·결정 시각)을 한 레코드로 남기는 일반형은 [22-decision-log-and-provenance](../22-decision-log-and-provenance/2-summary.md)가 다룬다.
 
 ### 4. 미래 발효 예약 — 공표 시각 ≠ 발효 시각 ≠ 배포 시각
 
@@ -93,7 +93,7 @@
 
 ### 실험: PostgreSQL 17로 덮어쓰기 vs 판, 경계, 미래 발효, 배포 지연
 
-스키마(핵심, `scratchpad/dm/12/exp23.sql`):
+스키마(핵심, 실험 목록의 `exp23.sql`):
 
 ```sql
 CREATE EXTENSION btree_gist;

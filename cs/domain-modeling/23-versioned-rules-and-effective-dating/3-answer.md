@@ -50,7 +50,7 @@
 ### 7. 버전 스탬프의 효과
 
 - 스탬프가 있으면 재계산은 `(rule_id, rule_version)`으로 판을 바로 조인해 "다시 계산한 값 = 저장값"인지 보는 비교다. 기준 시각으로 판을 다시 찾지 않으니 기준 시각 논쟁·빈틈과 무관하게 점검된다.
-- 22번(결정 기록)은 판 외에 **입력 스냅숏·중간 산출·결정 시각**까지 한 레코드로 남겨, 입력 데이터가 바뀐 뒤에도 같은 결과를 재현하게 한다([22-decision-log-and-provenance](../22-decision-log-and-provenance/2-summary.md)).
+- 22번(결정 기록)은 판 외에 **입력 스냅샷·중간 산출·결정 시각**까지 한 레코드로 남겨, 입력 데이터가 바뀐 뒤에도 같은 결과를 재현하게 한다([22-decision-log-and-provenance](../22-decision-log-and-provenance/2-summary.md)).
 
 ### 8. `floorEntry`와 빈틈
 
