@@ -14,7 +14,7 @@
 ```
 
 - 해법: 클라이언트가 **필요한 필드 모양을 쿼리로 적어 보내고**, 서버가 그 모양대로 채워 준다.
-  - *GraphQL*: 타입 시스템(스키마)으로 데이터 그래프를 정의하고, 클라이언트가 보낸 쿼리 문서를 그 스키마에 맞춰 검증·실행하는 질의 언어와 실행 규칙. 명세는 spec.graphql.org(최신 릴리스 September 2025판).
+  - *GraphQL*: 타입 시스템(스키마)으로 데이터 그래프를 정의하고, 클라이언트가 보낸 쿼리 문서를 그 스키마에 맞춰 검증·실행하는 질의 언어와 실행 규칙. 명세는 spec.graphql.org(최신 릴리스 September 2026판 — 2026-11-12 게시, 2026-12-23 확인).
 - 쉬운 예: 식당 메뉴판(스키마)을 보고 "밥 + 국 + 반찬 2개"로 주문서(쿼리)를 쓰면 주방(리졸버)이 그 구성대로 한 쟁반에 담아 준다.
 - 똑같은 구조다. 대신 **주문서를 손님이 마음대로 쓴다**는 점이 새 문제를 만든다.
   - 반찬 하나 담을 때마다 창고에 따로 다녀오면 느리다 → **N+1**.
@@ -115,7 +115,7 @@ N=100 DataLoader             SQL    2개  errors=0
 ```
 
 - 관찰: 목록 필드를 한 단계 더 겹칠 때마다 응답 크기가 약 10배(사용자당 글 10개)로 커졌다. 응답 크기·SQL 수는 실행마다 같다. 시간은 실행마다 다르다(같은 환경에서 네 번 돌려 깊이+3이 294~379ms, 깊이+2가 58~72ms).
-- 해석: 쿼리 문자열 길이는 거의 그대로인데 서버 일은 지수로 는다. 이것이 "쿼리 하나로 DoS"의 모양이다. DataLoader는 N+1만 줄일 뿐, 데이터 양 자체의 폭발은 막지 못한다.
+- 해석: 쿼리 문자열은 한 단계에 `posts { author { } }` 한 겹(스무 글자쯤)만 길어지는데 서버 일은 지수로 는다. 이것이 "쿼리 하나로 DoS"의 모양이다. DataLoader는 N+1만 줄일 뿐, 데이터 양 자체의 폭발은 막지 못한다.
 - 마지막 줄은 직접 만든 깊이 제한 검증 규칙(최대 5)이 깊이 9인 쿼리를 **실행 전에** 거절한 결과다.
 
 ### 4. 쿼리 비용 제한 — 실행 전에 거절한다
@@ -127,14 +127,14 @@ N=100 DataLoader             SQL    2개  errors=0
 
 - graphql.org "Security" 페이지가 드는 방어
   - *깊이 제한*: 한 연산의 필드 중첩 깊이 상한. 목록 중첩에는 더 작은 별도 상한을 권한다.
-  - *폭·배치 제한*: 최상위 필드·별칭(alias) 수, 한 배치 요청의 연산 수 상한.
+  - *폭·배치 제한*: 최상위 필드·별칭(alias — 같은 필드를 다른 이름으로 여러 번 고르는 문법) 수, 한 배치 요청의 연산 수 상한.
   - *복잡도(비용) 분석*: 타입·필드에 가중치를 매겨 요청 비용을 추정하고, 상한을 넘으면 거절.
   - *신뢰 문서(trusted documents, persisted queries)*: 허용된 연산 목록만 실행. 1차 클라이언트(자사 앱)에서만 쓸 수 있다.
   - 목록 필드는 페이지 단위로 내보내 한 번에 나가는 항목 수를 제한한다([06-pagination](../06-pagination/2-summary.md)).
-  - 1차 클라이언트(자사 앱)만 쓰는 API라면 개발 외 환경에서 인트로스펙션을 막을 수 있다. 이것만으로는 부족하다(숨기기일 뿐 — 신뢰 문서·인가가 더 효과적).
+  - 1차 클라이언트(자사 앱)만 쓰는 API라면 개발 외 환경에서 인트로스펙션(스키마가 어떤 타입·필드를 가졌는지를 쿼리로 물어보는 기능)을 막을 수 있다. 이것만으로는 부족하다(숨기기일 뿐 — 신뢰 문서·인가가 더 효과적).
   - 상세 오류 메시지는 개발 외 환경에서 가린다(실행 중 오류의 내부 정보 포함).
 - graphql-js 16.14 기준
-  - 일반 깊이 제한 규칙은 **내장돼 있지 않다**. `specifiedRules`에는 인트로스펙션 쿼리 전용 `MaxIntrospectionDepthRule`(목록 깊이 3)만 들어 있다(소스 `validation/specifiedRules.js`). 일반 깊이 제한은 커스텀 규칙이나 별도 라이브러리로 붙인다.
+  - 일반 깊이 제한 규칙은 **내장돼 있지 않다**. `specifiedRules`에는 인트로스펙션 쿼리 전용 `MaxIntrospectionDepthRule`(목록 깊이 3)만 들어 있다(소스 `validation/specifiedRules.js`). 일반 깊이 제한은 커스텀 규칙이나 별도 라이브러리로 붙인다. 17.1.0(2026-11-04)의 `specifiedRules`도 같다(2026-12-23 확인).
   - `parse()`에 `maxTokens` 옵션이 있다. 타입 정의 주석: 파싱은 검증보다 먼저라 잘못된 쿼리도 CPU·메모리를 태울 수 있으니 토큰 수 상한을 두라는 설명이다.
 
 ### 5. 오류 형식 — HTTP 상태가 아니라 응답 본문에
@@ -149,7 +149,7 @@ N=100 DataLoader             SQL    2개  errors=0
 (실험 출력 그대로, 위와 같은 환경)
 
 - GraphQL 명세(October 2021판 7.1·7.1.2)
-  - `errors`의 각 항목은 `message`가 필수다. 결과의 특정 필드와 연결되는 오류(필드 오류)는 `path`를 넣어야 한다(must). 문서 위치와 연결되면 `locations`를 넣는다(should). `extensions`는 선택.
+  - `errors`의 각 항목은 `message`가 필수다. 결과의 특정 필드와 연결되는 오류(필드 오류)는 `path`를 넣어야 한다(must). 문서 위치와 연결되면 `locations`를 넣는다(should). `extensions`는 선택. September 2025판부터는 이 절이 7.1.6이고 필드 오류를 *실행 오류(execution error)* 라고 부른다(위 규칙은 같다).
   - 실행 전 요청 오류(파싱·검증 실패)면 `data`가 없다. 실행 중 필드 오류면 `data`가 있고 그 필드가 null이 된다 — **부분 성공**.
   - non-null 필드가 오류를 내면 null이 부모로 번진다. 루트까지 번지면 `data` 전체가 null.
 - 위 출력에서 `boom`은 nullable이라 그 자리만 null이 됐고 `posts`는 정상으로 왔다.
@@ -247,7 +247,7 @@ DataFetcher<CompletableFuture<User>> author = env -> {
 
 - GraphQL은 클라이언트가 필드 모양을 쿼리로 적어 보내고, 서버가 스키마로 검증한 뒤 필드마다 리졸버를 불러 채운다.
 - 리졸버가 필드 단위라서 목록 아래 필드는 원소마다 조회되기 쉽다(1 + N). DataLoader는 같은 틱의 키를 모아 한 번에 보내고 요청 범위로 캐시한다.
-- 목록 필드가 겹치면 쿼리 길이는 그대로인데 일은 곱으로 는다. 깊이·복잡도·토큰 수 제한은 실행 **전에** 걸어야 한다.
+- 목록 필드가 겹치면 쿼리는 몇 글자 길어질 뿐인데 일은 곱으로 는다. 깊이·복잡도·토큰 수 제한은 실행 **전에** 걸어야 한다.
 - GraphQL은 부분 성공을 `data` + `errors`로 돌려주고 HTTP는 2xx일 수 있다. 오류 관측은 본문 `errors`를 기준으로 한다.
 - graphql-js 16에는 일반 깊이 제한 규칙이 내장돼 있지 않다 — 직접 붙인다.
 
@@ -263,7 +263,7 @@ DataFetcher<CompletableFuture<User>> author = env -> {
   - reliability [11-rate-limiter](../../reliability/11-rate-limiter/2-summary.md) · [05-timeouts-and-deadline-propagation](../../reliability/05-timeouts-and-deadline-propagation/2-summary.md)
   - reliability [40-batching-and-round-trips](../../reliability/40-batching-and-round-trips/2-summary.md) — 배치로 왕복 줄이기
 - 명세·문서
-  - GraphQL 명세 September 2025판(최신), October 2021판 7장 Response(7.1.2 Errors: `message` 필수, 필드 오류면 `path` must, `locations` should, `extensions` 선택) <https://spec.graphql.org/>
+  - GraphQL 명세 September 2026판(최신 릴리스 — 2026-11-12 게시), October 2021판 7장 Response(7.1.2 Errors: `message` 필수, 필드 오류면 `path` must, `locations` should, `extensions` 선택) <https://spec.graphql.org/>
   - GraphQL over HTTP (Working Draft, 2026-10-04 열람) — GET은 쿼리만, 뮤테이션 GET 금지(405 권장), 5.4 Status Codes의 400·422·2xx(MUST)·294(SHOULD) 규칙, 6.1 Partial success <https://http-spec.graphql.org/draft/>
   - graphql.org "Security"(깊이·폭·배치 제한, 복잡도 분석, 신뢰 문서, 페이지, 1차 클라이언트 API의 인트로스펙션 차단, 오류 가리기) <https://graphql.org/learn/security/>
   - graphql.org "Performance"(N+1과 DataLoader, GET 캐시와 persisted queries) <https://graphql.org/learn/performance/>
