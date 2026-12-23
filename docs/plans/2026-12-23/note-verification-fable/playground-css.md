@@ -1025,3 +1025,123 @@
 - **다단 속성이 다른 초안으로 넓어졌다** — `column-rule` 계열은 CSS Gap Decorations 에서 그리드 · 플렉스에도 적용되고 값이 목록이 됐다. 38 ~ 40(`column-rule-width` · `-style` · `-color`)의 "다단에서만" · "값은 하나" 같은 문장을 그 초안과 대조한다. `medium` 의 px 도 같은 대목이다(3px).
 - 같은 속성을 다루는 이웃 주제끼리 풀이가 어긋난다(34 의 "열은 200px 이상"과 35 의 "최소 너비가 아니다"). 짝 주제를 함께 읽는다.
 - 구분선처럼 그려지는 것은 화면 그림의 픽셀로 잴 수 있다(선의 색을 한 가지로 두고 그 색이 놓인 x 범위를 읽는다).
+
+## 묶음 09 (layout 38 ~ 42) — 기준 `8b7156e8d`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 · sync 테스트 통과, 생성 문서 `--check` 통과.
+
+재는 법: 명세의 속성 정의와 대조한 뒤, 작은 페이지를 Chrome 159(화면 없는 모드)로 열어 계산값 · `CSS.supports()` · 글 조각의 상자(`getClientRects()`) · 화면 그림의 픽셀을 읽었다. 글의 데모와 실습 코드는 창 폭 240 ~ 1280px 일곱 가지로 넣어 몇 열에 글이 놓이는지 쟀다. 받아 둔 원문과 재는 페이지는 저장소에 싣지 않았다.
+
+### layout/38-column-rule-width
+
+본 것: `2-summary.md` 240줄 · `1-question.md` 119줄 · `3-answer.md` 162줄(521줄).
+
+대조한 출처: CSS Multi-column Layout 1 편집자 초안 <https://drafts.csswg.org/css-multicol-1/> 「Column Gaps and Rules」 · `column-rule-width` · `column-rule-style` 의 정의와 바뀐 내력 · CSS Backgrounds and Borders 3 의 `<line-width>` · CSS 2 「Box model」 §8.5.1 · CSS Gap Decorations 1 <https://drafts.csswg.org/css-gaps-1/> 「Gap decoration width」.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:98 · 189 ~ 190 · 199 · 241, `3-answer.md`:44 | 낡음 | "키워드 셋은 「얇다 ≤ 보통 ≤ 두껍다」의 순서만 정한다" · "각 키워드가 정확히 몇 px 인가 — 브라우저 · 명세 판에 따라 다를 수 있음 (확인 필요)" → 지금의 명세로는 `thin` 1px · `medium` 3px · `thick` 5px, 순서만 정한 것은 옛 CSS 2 | css-backgrounds-3 "`<line-width> = <length [0,∞]> \| thin \| medium \| thick`" · "The thin, medium, and thick keywords are equivalent to 1px, 3px, and 5px, respectively." · CSS 2 "The interpretation of the first three values depends on the user agent. … 'thin' <='medium' <= 'thick'." · Chrome 159 의 계산값(1px · 3px · 5px) | 고침 |
+| `2-summary.md`:242 | 낡음 | "`none` 이나 `hidden` 이면 계산된 두께 자체가 0 이 된다는 규칙이 있다 (확인 필요)" → 그 특례는 2024-05 후보 권고 뒤의 판에서 빠졌고, 쓰이는 두께만 0 이다 | 바뀐 내력 "Changes from the Candidate Recommendation (CR) of 16 May 2024 — Removed the special case of column-rule-width having a computed value of 0 when column-rule-style is none or hidden. (Issue 11494)" · "The none and hidden values force the used value of column-rule-width to be 0." · "Computed value: absolute length, snapped as a border width" · Chrome 159 의 계산값(스타일 없이 `3px` — `3px`, `hidden` 도 `3px`) | 고침 |
+| `2-summary.md`:67 · 127 · 216, `1-question.md`:113(실습의 확인 방법), `3-answer.md`:25 · 152 | 사실 | "열이 N 개면 선은 N−1 개" · 데모와 실습의 "열 사이 두 곳에 선" → 선은 양쪽 열에 내용이 있을 때만 그려진다 — 글이 짧고 상자가 넓으면 한두 열만 차서 선이 하나이거나 없다 | "Column rules are only drawn between two columns that both have content." · Chrome 159 에서 잰 값 — 실습 코드를 창 폭 600px 로 열면 파란 선이 둘(x 203 ~ 205 · 394 ~ 396), 900px 에 하나, 1280px 에 없음. 데모의 글은 상자 폭 464px 에서 세 열, 624 ~ 1008px 에서 두 열, 1264px 에서 한 열 | 고침 |
+| `2-summary.md`:82 · 240 · 243 | 사실 | 스타일의 기본값 `none` · 선이 간격 가운데에 그려지고 넘치면 겹침 · 백분율은 받지 않음의 (확인 필요) → 확인 표시를 뗌(겹칠 때 선이 내용 아래에 깔린다는 것과 `em` 은 받는다는 것을 덧붙임) | `column-rule-style` "Initial: none" · "A column rule is drawn in the middle of the column gap" · "If a column rule is wider than its gap, the adjacent column boxes will overlap the rule" · "Percentages: N/A" · `CSS.supports('column-rule-width', '10%')` 거짓 · `'1em'` 참 · `'-2px'` 거짓 | 고침 |
+| `2-summary.md`:175 · 244 | 낡음 | "다단이 아닌 요소에 주면 아무것도 보이지 않는다"에 새 초안이 그리드 · 플렉스의 간격에도 이 선을 그리게 넓혔다는 것과, 값이 쉼표 목록이 됐다는 것을 덧붙임 | css-gaps-1 "Value: `<line-width-list> \| <auto-line-width-list>`" · "Applies to: grid containers, flex containers, multicol containers, and grid lanes containers" · `CSS.supports('column-rule-width', '1px, 2px')` 참(Chrome 159) · 그리드 · 플렉스에 그려지는 것은 묶음 08 에서 잰 값 | 고침 |
+| `2-summary.md`:186 | 구조(제안) | 「어디서 틀리나 5」의 제목 "키워드의 정확한 px 을 가정한다" — 지금의 명세는 px 을 못 박았으므로 "틀리는 곳"이 아니게 됐다. "키워드 대신 길이를 써야 할 때"로 바꾸는 안 | 위의 `<line-width>` 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 기본값 `medium` · 상속 안 됨(부모 8px 아래의 자식 계산값 3px) · 음수는 선언이 무시됨(`7px` 뒤의 `-2px` — 계산값 `7px`, 앞선 값이 없으면 `3px`) · 두께는 서서히 바뀜("Animation type: by computed value type" · 전환이 `column-rule-width` 로 시작됨) · 질문 1 · 3 · 4 · 6 ~ 8 의 답.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 3 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(그리드 · 플렉스의 구분선과 값 목록을 다른 브라우저가 받는지 — 글에도 그렇게 적었다).
+
+### layout/39-column-rule-style
+
+본 것: `2-summary.md` 242줄 · `1-question.md` 111줄 · `3-answer.md` 161줄(514줄).
+
+대조한 출처: CSS Multi-column Layout 1 `column-rule-style` · CSS Backgrounds and Borders 3 「Line Patterns」 · CSS 2 「Tables」의 테두리 스타일 · Web Animations 1 의 「discrete」 · CSS Gap Decorations 1 「Gap decoration style」.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:105 · 111 · 145 ~ 146 | 사실 | "`inset` / `outset` → 안쪽 / 바깥쪽 그림자처럼 보이는 입체 선" → 구분선에서는 `inset` 이 `ridge` 와, `outset` 이 `groove` 와 같게 그려진다 | css-multicol-1 "The `<line-style>` values are interpreted as in the collapsing border model." · css-backgrounds-3 `inset` "Treated as ridge in the collapsing border model." · `outset` "Treated as groove in the collapsing border model." · CSS 2 "In the collapsing border model, drawn the same as 'ridge'." · Chrome 159 의 화면 그림(폭 40px · 색 `#808080` 의 구분선 — `inset` 과 `ridge` 는 왼쪽 절반 `rgb(212, 212, 212)` · 오른쪽 `rgb(44, 44, 44)`, `outset` 과 `groove` 는 그 반대. 같은 값의 테두리는 한 색) | 고침 |
+| `2-summary.md`:244, `3-answer.md`:55 | 사실 | "`transition` 을 걸어도 값이 단번에 바뀐다 (확인 필요 — 바뀌는 시점은 …)" · 정답 6 의 "바뀌는 정확한 시점은 원본에 없다 (추론)" → `transition` 만 걸면 전환이 시작되지 않아 곧바로 바뀌고, `transition-behavior: allow-discrete` 를 주면 진행의 절반에서 한 번에 바뀐다 | "Animation type: discrete" · web-animations-1 "discrete — The property's values cannot be meaningfully combined … Interpolation swaps from Va to Vb at 50% (p=0.5)" · Chrome 159 에서 잰 값(`transition: column-rule-style 1s` — 전환 0개 · 값은 곧 `dotted`. `allow-discrete` 를 더하면 전환 1개. `animate()` 의 49.9% 에 `solid` · 50.1% 에 `dotted`) | 고침 |
+| `2-summary.md`:239 | 낡음 | "`none` 이나 `hidden` 이면 `column-rule-width` 의 계산값이 0이 된다고 알려져 있다 (확인 필요)" → 쓰이는 두께가 0 이고, 계산값의 특례는 빠졌다 | 38 의 둘째 줄과 같음 | 고침 |
+| `2-summary.md`:195 ~ 197 · 238 · 240 ~ 242 | 사실 | `hidden` 의 명세 문구 · 입체 효과의 색 · 점과 대시의 길이 · 단축 속성 · 선의 자리 · 표에서의 `hidden` · 얇을 때의 입체 효과의 (확인 필요) → 확인 표시를 뗌(잰 값을 덧붙임) | css-backgrounds-3 `hidden` "Same as none, but has different behavior in the border conflict resolution rules for border-collapsed tables" · `groove` "This is typically achieved by creating a “shadow” from two colors that are slightly lighter and darker than the specified border-color." · "Note: There is no control over the spacing of the dots and dashes, nor over the length of the dashes." · css-multicol-1 "The none and hidden values force the used value of column-rule-width to be 0." · Chrome 159 의 화면 그림(1px 의 `groove` · `inset` 은 `solid` 와 같은 한 색 `rgb(128, 128, 128)`, 2px 부터 두 색) | 고침 |
+| `2-summary.md`:74, `1-question.md`:105(실습의 확인 방법), `3-answer.md`:14 · 151 | 사실 | 데모 · 실습 · 정답 1 의 "선이 두 줄" → 양쪽 열에 내용이 있을 때만이라는 조건과 넓은 상자에서 잰 값을 덧붙임 | 38 의 셋째 줄과 같음(데모의 글 — 상자 폭 464px 에서 세 열, 624 ~ 1008px 에서 두 열, 1264px 에서 한 열) | 고침 |
+| `2-summary.md`:245 | 낡음 | 새 초안이 값을 쉼표 목록으로 넓히고 그리드 · 플렉스에도 적용한다는 줄을 더함 | css-gaps-1 "Value: `<line-style-list> \| <auto-line-style-list>`" · `CSS.supports('column-rule-style', 'solid, dashed')` 참(Chrome 159) | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 값 열 가지(`<line-style>`) · 기본값 `none` · 상속 안 됨 · `hidden` 과 `none` 모두 선이 없음(화면 그림) · `dashed` 는 대시("A series of square-ended dashes") · `dotted` 는 점("A series of round dots") · `double`(40px 가운데 13px 씩 두 줄) · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### layout/40-column-rule-color
+
+본 것: `2-summary.md` 246줄 · `1-question.md` 110줄 · `3-answer.md` 168줄(524줄).
+
+대조한 출처: CSS Multi-column Layout 1 `column-rule-color` · CSS Color 4 「Color Space for Interpolation」 · CSS Backgrounds and Borders 3 `border-color` · CSS Gap Decorations 1 「Gap decoration color」 · MDN 호환 자료 `css/properties/column-rule-color.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:139 | 이해 | 데모의 "1px 점선(dashed)" → "1px 대시선(`dashed`)" — 이웃 주제 39 가 `dotted` 는 점선 · `dashed` 는 대시선으로 가르고 원본 주석의 「점선」을 틀린 곳으로 든다. 넓은 상자에서 잰 값도 덧붙임 | 39 의 「어디서 틀리나 2」 · css-backgrounds-3 `dashed` "A series of square-ended dashes." · Chrome 159(데모의 글 — 상자 폭 464px 에서 세 열, 624 ~ 784px 에서 두 열, 1008px 부터 한 열) | 고침 |
+| `2-summary.md`:167 | 이해 | "선이 안 보이면 색보다 먼저 스타일과 두께가 정해져 있는지 본다" → 스타일만 본다 — 두께는 기본값 `medium` 이 있어 빼도 보인다(질문 3 의 코드가 `column-rule: solid` 로 두께 없이 선을 그린다) | `column-rule-width` "Initial: medium" · `column-rule-style` "Initial: none" · Chrome 159 의 계산값(`column-rule: solid` — 두께 3px) | 고침 |
+| `2-summary.md`:198, `3-answer.md`:42 | 사실 | "중간 색이 정확히 어떻게 섞이나 — 명세의 색 보간 규칙 · 브라우저 구현 (확인 필요)" → 옛 꼴의 색끼리는 sRGB 공간에서 섞이고 `gray` → `red` 의 한가운데는 `rgb(192, 64, 64)`, 새 꼴의 색이 끼면 Oklab | css-color-4 "If the host syntax does not define what color space interpolation should take place in, it defaults to Oklab. However, user agents must handle interpolation between two sRGB-interpolating colors in gamma-encoded sRGB space. … legacy sRGB content interpolates in the sRGB space by default." · Chrome 159 에서 잰 값(`gray` → `red` 50% 에 `rgb(192, 64, 64)` · `oklch(0.6 0.2 30)` → `red` 50% 에 `oklab(…)`) | 고침 |
+| `2-summary.md`:242 ~ 246 | 사실 | 스타일의 기본값 · 선의 자리와 겹침 · 단축 속성 · `border-color` 의 기본값 · 반투명 색의 (확인 필요) → 확인 표시를 뗌("흔히 쓴다"는 "쓸 수 있다"로) | 38 의 넷째 줄 · css-backgrounds-3 `border-*-color` "Initial: currentColor" · `column-rule-color` "Value: `<color>`" · Chrome 159(`rgb(0 0 0 / 0)` → `red` 의 전환이 `rgba(255, 0, 0, 0.5)` 를 거침) | 고침 |
+| `1-question.md`:104(실습의 확인 방법), `3-answer.md`:72 | 사실 | "빨간 실선 두 줄" · "열이 3개면 구분선도 2줄" → 양쪽 열에 내용이 있을 때라는 조건을 덧붙임 | 38 의 셋째 줄과 같음(실습의 글과 상자가 38 과 같다) | 고침 |
+| `2-summary.md`:247 | 낡음 | 새 초안이 색을 쉼표 목록으로 넓히고 그리드 · 플렉스에도 적용한다는 줄을 더함 | css-gaps-1 "Value: `<line-color-list> \| <auto-line-color-list>`" · 호환 자료 `multiple_colors` — chrome 149(실험 표시) · firefox false · safari false | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 기본값 `currentcolor` · 상속 안 됨 · 질문 1(`color: blue` — 계산값 `rgb(0, 0, 255)`) · 질문 2(바깥 `color: green; column-rule-color: red` 안의 다단 — `rgb(0, 128, 0)`) · `hsl(220 70% 50%)` 는 파란 계열(`rgb(38, 98, 217)`) · 색은 서서히 바뀜("Animation type: by computed value type") · 질문 4 ~ 7 의 답.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### layout/41-column-span
+
+본 것: `2-summary.md` 226줄 · `1-question.md` 102줄 · `3-answer.md` 161줄(489줄).
+
+대조한 출처: CSS Multi-column Layout 1 「Spanning Columns」 · 「Filling Columns」 · CSS Multi-column Layout 2 편집자 초안 <https://drafts.csswg.org/css-multicol-2/> 의 `column-span` · MDN 호환 자료 `css/properties/column-span.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:225 | 낡음 | "다음 단계에서 정수 값을 논의한 적이 있다고 하나, 현재 문법은 `none \| all` 이다 (확인 필요)" → Level 2 편집자 초안이 `none \| <integer [1,∞]> \| all \| auto` 로 넓혀 두었으나 초안 스스로 정의가 모자란다고 밝혔고 Chrome 159 는 받지 않는다 | css-multicol-2 "Value: none \| `<integer [1,∞]>` \| all \| auto" · "This definition is insufficient." · `CSS.supports('column-span', '2')` · `'auto'` 거짓(Chrome 159) | 고침 |
+| `2-summary.md`:182 · 226 | 사실 | 지원 시점의 (확인 필요) → Chrome 50(접두사 꼴 6) · Safari 9(접두사 꼴 5.1) · Firefox 71 | 호환 자료 `column-span` 의 `version_added` | 고침 |
+| `2-summary.md`:222 ~ 224 | 사실 | 적용 대상 · 직계 자식이 아니어도 됨 · 스패너 앞의 열 균형의 (확인 필요) → 확인 표시를 뗌("균형을 맞추는 경향"은 "늘 고르게 나뉜다 — `column-fill: auto` 여도"로, 줄 단위로만 끊긴다는 것을 덧붙임) | "Applies to: in-flow block-level elements" · "to span across all columns of the nearest multicol ancestor in the same block formatting context" · "Content in the normal flow that appears before the element is automatically balanced across all columns in the immediately preceding multi-column line" · `column-fill` "specifies whether content in a multi-column line that does not immediately precede a spanner is balanced across columns or not" · Chrome 159 에서 잰 값(`float` · `position: absolute` 의 제목은 가로지르지 않음 · 보통 `div` 안의 제목은 가로지름(600px) · `overflow: hidden` 인 `div` 안의 제목은 열 폭 187px · 스패너 앞의 다섯 줄은 2 · 2 · 1 줄) | 고침 |
+| `2-summary.md`:167, `3-answer.md`:49 | 사실 | "(원본에 근거 없음 — 추론: 값이 즉시 바뀐다)" → 잰 값으로 바꿈 | "Animation type: discrete" · Chrome 159(`transition: column-span 1s` — 전환 0개 · 값은 곧 `all`) | 고침 |
+| `2-summary.md`:106 · 227, `3-answer.md`:62 | 사실 | "다단 컨테이너 밖에서는 `all` 을 걸어도 보이는 변화가 없다" → 폭은 그대로지만 그 요소가 따로의 서식 맥락을 이루는 차이는 남는다(글자만 든 제목에서는 드러나지 않는다) | "The element establishes an independent formatting context. Note: Whether the element establishes a new formatting context does not depend on whether the element is a descendant of a multicol or not. When column-span is all, it always does." · Chrome 159 에서 잰 값(다단 밖 — 떠 있는 50px 자식을 둔 상자의 높이가 `all` 이면 50px · 없으면 0, 바깥 여백 20px 인 문단을 둔 상자를 감싼 부모의 높이가 64px · 없으면 24px) | 고침 |
+| `2-summary.md`:116 | 사실 | 데모의 "첫 문단이 열들로 나뉘고" → 넓은 상자에서는 문단이 두 줄에 들어가 첫 열에만 놓인다는 것을 덧붙임 | Chrome 159(데모 — 상자 폭 464 ~ 624px 에서 첫 문단이 두 열, 784px 부터 한 열. 둘째 문단은 1008px 부터 한 열) | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 값 `none \| all` · 기본값 · 상속 안 됨(스패너의 자식 계산값 `none`, 자식 블록의 폭은 600px) · 스패너 뒤의 문단이 띠 아래 첫 열에서 시작(잰 자리 x 0) · `column-span` 을 빼면 제목이 열 폭(187px) · `column-span: 2` 는 계산값 `none` 으로 열 안에 남음 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### layout/42-column-fill
+
+본 것: `2-summary.md` 226줄 · `1-question.md` 103줄 · `3-answer.md` 161줄(490줄).
+
+대조한 출처: CSS Multi-column Layout 1 「Filling Columns」 · 「Overflow」 · 2011-04-12 후보 권고 <https://www.w3.org/TR/2011/CR-css3-multicol-20110412/> 의 `column-fill` · CSSWG 이슈 4689 · 3064 · Chromium 의 `column_layout_algorithm.cc` · Firefox 저장소의 웹 플랫폼 시험 기대 결과(`column-fill-valid.html.ini`) · MDN 호환 자료 `css/properties/column-fill.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:15 · 97 ~ 107 · 156 ~ 157 · 187 · 203, `3-answer.md`:20 ~ 26 · 43 | 낡음 | "높이가 없으면 `auto` 는 `balance` 와 같다"(원본 팁) → 옛 명세의 규칙이고 그 문장은 명세에서 빠졌다. 지금의 Chrome 은 높이 없는 `auto` 에서 글을 모두 첫 열에 넣는다 | 2011 후보 권고 "In continuous media, this property will only be consulted if the length of columns has been constrained. Otherwise, columns will automatically be balanced." — 지금의 초안에는 이 문장이 없다(`auto` 는 "fill columns sequentially" 뿐) · 이슈 4689 "This was commented out in the spec in 2012. Chrome and Webkit implemented column-fill as per this line … Firefox is consulting the column-fill property and because the container is unconstrained fills the first column with all content." · 2020-01-23 결의 "Confirm that we do indeed want (at least generally) Firefox's behavior" · Chromium 소스의 균형 조건이 `GetColumnFill() == EColumnFill::kBalance` 와 바깥 분절뿐(높이가 없다는 조건이 없다) · Chrome 159 에서 잰 값(폭 600px · 3단 · 여섯 줄 — `auto` 에 높이가 없으면 한 열에 144px, `height: 120px` 이면 첫 열 다섯 줄 · 둘째 열 한 줄, `balance` 는 2 · 2 · 2 줄) | 고침 |
+| `1-question.md`:26 · 34, `3-answer.md`:20 ~ 26 · 43 | 질문정답 | 질문 2 "이 컨테이너의 열 채우기는 어느 값과 같은 모습이 되나?" → "원본 팁은 … 어느 값과 같은 모습이 된다고 했고, 지금의 Chrome 에서는 글이 실제로 어디에 놓이나?" · 질문 4 "왜 높이가 있어야 `balance` 와 다르게 동작하나?" → "글이 둘째 열로 넘어가려면 왜 높이가 있어야 하나?" — 앞의 꼴은 답("`balance` 와 같다")이 지금의 동작과 어긋난다. 정답의 본문도 맞춤(제목은 그대로) | 위와 같음 | 고침 |
+| `2-summary.md`:58 · 66 · 89 · 168 ~ 170, `1-question.md`:97(실습의 확인 방법), `3-answer.md`:49 · 153 | 사실 | "`balance` 면 짧은 글도 세 열 모두에 놓인다" · 데모의 "한 문장이 세 열에 나뉘어" → 줄 단위로만 나뉘고 기본으로 두 줄은 가르지 않는다 — 상자가 넓어 문장이 두 줄 안에 들어가면 `balance` 여도 첫 열에만 놓인다 | "If columns are balanced, user agents should try to minimize variations in column height, while honoring forced breaks, widows and orphans, and other properties that may affect column heights." · Chrome 159 에서 잰 값(두 줄 — 한 열 · 세 줄 — 2 · 1 · 네 줄 — 2 · 2 · 다섯 줄 — 2 · 2 · 1 · `orphans: 1; widows: 1` 이면 세 줄이 1 · 1 · 1. 데모의 문장 — 상자 폭 224 ~ 304px 에서 세 열, 464 ~ 624px 에서 두 열, 784px 부터 한 열) | 고침 |
+| `2-summary.md`:120 · 122 · 175 · 188, `3-answer.md`:57 | 사실 | "`balance` 는 분절된 곳에서 일부 조각만 맞출 수 있다" → "마지막 조각만" · `balance-all` 의 지원 범위 (확인 필요) → Chrome 159 와 Firefox 는 받지 않는다 | `balance` "In fragmented contexts, only the last fragment is balanced." · `balance-all` "In fragmented contexts, all fragments are balanced." · `CSS.supports('column-fill', 'balance-all')` 거짓 · `column-fill: balance-all` 의 계산값 `balance`(Chrome 159) · Firefox 의 기대 결과 "`e.style['column-fill'] = \"balance-all\" should set the property value` — expected: FAIL" · 호환 자료에는 `auto` · `balance` 만 있다 | 고침 |
+| `2-summary.md`:142 · 229 ~ 231 | 사실 | 넘침 열 · `max-height` · 인쇄에서의 `balance` 의 (확인 필요) → 확인 표시를 뗌(잰 값을 덧붙임) | "In continuous contexts, this property does not have any effect when there are overflow columns." · Chrome 159 에서 잰 값(높이 48px · 3단 · 열 줄 — `auto` 도 `balance` 도 두 줄씩 다섯 열 · 넘친 폭 1013px. `max-height: 120px` — `auto` 는 120px 까지 채우고 다음 열, `balance` 는 48px 로 줄어듦. `min-height: 120px` 의 `auto` — 한 열 144px) | 고침 |
+| `2-summary.md`:91 · 152, `3-answer.md`:18 | 구조(제안) | 소절 제목 "(3) 높이가 없을 때 — `auto` 가 `balance` 처럼 된다" · "1. `auto` 를 줬는데 고르게 나뉜다" · 정답 2 의 제목 "`balance` 와 같은 모습이 된다"는 옛 동작을 말한다 — 제목은 고치지 못해 본문에서 "제목과 원본 팁이 말하는 모습"이라 밝혔다. "(3) 높이가 없을 때 — 첫 열이 글을 다 받는다" · "1. 높이 없이 `auto` 를 준다" · "2. 팁은 `balance` 와 같다고 했으나 지금은 첫 열에 다 놓인다"로 바꾸는 안 | 첫 줄과 같음 | 제안 |
+| `1-question.md`:38 | 구조(제안) | 질문 5 "문장이 말하는 모습이 화면에 나오지 않는 까닭"은 좁은 상자에서만 참이다(넓으면 `balance` 여도 뒤쪽 열이 빈다) — 정답에 조건을 적었다. 질문에 "문장이 여러 줄로 접히는 좁은 상자에서"를 넣는 안 | 셋째 줄과 같음 | 제안 |
+| `1-question.md`:53 ~ 62 | 구조(제안) | 실습 1 "짧은 글을 세 열에 고르게 펼치기"의 문장(영어 56자)은 창 폭 약 320px 이하에서만 세 열에 놓인다 — 문장을 여섯 줄쯤으로 늘리거나 상자에 `width` 를 주는 안(실습 폴더의 코드와 함께 바꿔야 한다) | 셋째 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 문법 `auto \| balance \| balance-all` · 기본값 `balance` · 상속 안 됨 · 불연속("Animation type: discrete" · 전환 0개) · `balance` 는 높이가 있어도 고르게 나눈 높이에서 멈춤(상자 120px · 열의 글 48px) · 높이가 있는 `auto` 의 짧은 문장은 첫 열에만(상자 폭 464px 부터) · 질문 1 · 3 · 6 · 7 의 답.
+
+갈래별 수: 사실 3 · 질문정답 1(질문 둘) · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 3 · 확인하지 못함 2(Safari 가 높이 없는 `auto` 를 어느 쪽으로 그리는지 · Safari 의 `balance-all`).
+
+### 이 영역의 다음 묶음이 알아야 할 것(묶음 09 에서 더한 것)
+
+- **「코드에서 읽은」 데모와 실습의 모습이 창 폭에 달려 있다** — 다단 주제의 예는 글이 짧아(한 문장), 넓은 창에서는 한두 줄에 다 들어가 한 열에만 놓인다. Chrome 은 기본으로 두 줄을 가르지 않으므로(`orphans` · `widows` 2) "세 열로 나뉜다" · "선이 두 줄" · "두 열에 나뉘어"가 성립하는 폭을 재서 조건을 적는다. 43 ~ 47(`break-*` · `orphans` · `widows`)의 예도 같은 문장을 쓴다.
+- **원본 팁이 옛 명세의 문장일 수 있다** — 지금의 초안에 없는 규칙이면 옛 후보 권고와 CSSWG 이슈의 결의를 열어 본다(`column-fill: auto` 의 「높이가 없으면 `balance`」가 그랬다). 제목에 그 문장이 박혀 있으면 본문에서 "제목이 말하는 것은 옛 동작"이라 밝히고 제목은 제안으로 남긴다.
+- 불연속 속성의 "`transition` 을 걸면" — 전환이 시작되지 않고 곧바로 바뀐다(`allow-discrete` 가 있어야 절반 지점). 「추론」 표시가 붙은 줄은 `getAnimations()` 로 잴 수 있다.
+- `(확인 필요)` 가운데 "계산값이 0 이 된다" 꼴은 38 · 39 처럼 명세의 바뀐 내력에서 빠진 특례일 수 있다.
