@@ -20,8 +20,9 @@
 
 **분량을 간격에 맞춘다.** 언어 절이 길고 나머지가 짧은 것은 그 때문이다.
 
-기준일은 **2026-12-10**이다.\
+기준일은 **2026-12-22**이다.\
 처음 판은 **2026-09-20**까지를 담았고, 그 뒤의 일은 「2026-09-20 뒤」 소제목(5절)과 「예정」 절에 덧붙인 표로 이었다.\
+2026-12-10 판 뒤의 열이틀은 「2026-12-10 뒤」 소제목(6절)과 문단 머리의 같은 표시로 한 번 더 이었다 — 그 표시가 없는 문장은 2026-12-10 판 그대로다.\
 1\~4절은 2026-09-20 판의 기록이다 — 사실이 바뀐 자리에만 5절을 가리키는 줄을 달았다.\
 「**정정(2026-12-10)**」은 2026-12-10 에 이미 틀렸거나 낡은 문장을 고친 자리, 「**보충(2026-12-10)**」은 틀리지 않았지만 빠뜨린 사실을 더한 자리다.
 
@@ -580,6 +581,82 @@ USPTO 상표심판원의 사건 기록(취소 사건 92086835)을 직접 열면 
   2026-08-28은 2026-09-20 판의 기준일보다 앞이다 — 그 판은 Deno 블로그만 보고 이 기록을 보지 않았다.
 - 기록의 문구는 「합의 협상 중」이지 「합의했다」가 아니다. **결론은 2026-12-10 에도 없다.**\
   Deno 블로그의 이 사건 글은 2025-09-18의 모금 글이 마지막이고, 10-09의 Cloudflare 글은 이 사건을 다루지 않는다. (출처: [Deno 블로그 목록](https://deno.com/blog)·[Deno is joining Cloudflare](https://deno.com/blog/cloudflare), 1차)
+### 6. 2026-12-10 뒤 — 2026-12-22 까지
+
+여기부터가 2026-12-22 판에서 이은 부분이다.\
+열이틀 사이의 큰 일은 둘이다 — **TypeScript 7.1 이 정식이 됐고**, **Temporal 이 Baseline 브라우저 넷에 모두 들어갔다**.\
+나머지는 런타임의 새 판과 정기·비정기 보안 릴리스다.
+
+#### 빌드·도구 — TypeScript 7.1 정식 (2026-12-17)
+
+5절이 「RC까지」라고 적은 7.1 이 정식이 됐다.\
+공지 「Announcing TypeScript 7.1」의 게시 시각은 2026-12-17이고, GitHub 릴리스는 같은 날의 `v7.1.2`("TypeScript 7.1.2")다 — RC 가 "TypeScript 7.1.1 RC" 였으므로 정식의 첫 번호는 7.1.2 다. (출처: [Announcing TypeScript 7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/)·[microsoft/TypeScript 릴리스](https://github.com/microsoft/TypeScript/releases), 1차)
+
+- 공지는 끝에서 "TypeScript 7.1 is now officially stable and ready for use in all your projects" 라고 적는다.
+- 프로그래매틱 API 는 RC 와 같은 문장("TypeScript 7.1 ships a new API that allows building powerful tools and utilities using our syntactic and semantic analyses.")과 같은 진입점(`typescript/sync`·`typescript/async`·`typescript/fs`·`typescript/ast` 등)으로 실렸다. 베타가 적은 한계도 정식 공지에 그대로 있다 — "If you need to provide some level of file watching, that currently needs to be done separately."
+- 베타 뒤에 더해진 것으로 공지는 실험 기능인 WebAssembly 패키지를 든다(RC 공지에도 이미 있던 항목이다) — "TypeScript 7.1 introduces experimental wasip1/wasm support", 패키지 이름은 `@typescript/typescript-wasip1-wasm` 이다.
+- 공지는 7.1 이 `es2026` 을 "a stable --target and --lib option" 으로 받는다고 적는다.
+- 다음 판에 대해서는 "TypeScript 7.2 will have a strong emphasis on unlocking improvements in build speed and memory efficiency." 라고만 적고 날짜는 없다.
+
+> 공지가 "officially stable" 이라 부르는 것은 **7.1 이라는 릴리스**다.\
+> 공지 본문에서 `stable` 은 이 문장과 `--target es2026` 의 문장 두 곳에만 나온다 — API 를 따로 안정판이라 부르는 문장은 찾지 못했다.
+
+#### 런타임 — Node.js 26.15.1: JSON.parse 의 critical 취약점 (2026-12-17)
+
+12-09 보안 릴리스(5절) 여드레 뒤, 26.x 에만 critical 하나가 더 나왔다.\
+공지는 "Node.js 26.15.1 fixes a critical memory corruption vulnerability in JSON.parse() that affects every earlier release of the 26.x line." 이라 적고, CVE 는 CVE-2026-143945 다.\
+**24·22 는 해당하지 않는다** — "Node.js 24 and 22 are not affected." 공지는 그 까닭을 두 계열이 그 코드가 없는 옛 V8 을 싣고 있어서라고 적는다.
+
+이 공지는 릴리스보다 **뒤에** 나왔다 — "The fix shipped in Node.js 26.15.1, a regular release, on December 17th. The full security impact was confirmed by the project only after that release was prepared."\
+5절의 세 번은 미리 날을 잡은 보안 릴리스였는데, 이번은 공지의 표현으로 "This vulnerability is rated critical, so it did not follow our regular security release schedule." 이다.\
+(출처: [Node.js 26.15.1 fixes a critical vulnerability in JSON.parse](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability), 2026-12-17, 1차)
+
+#### 런타임 — Bun 1.5 (2026-12-18)
+
+Bun 1.4.5(5절) 다음 판은 1.5.0 이다 — 공지 「Bun 1.5」의 날짜가 December 18, 2026 이다.
+
+- 공지의 첫 문장이 "Bun 1.5 compiles TypeScript and JavaScript to machine code, ahead of time." 이다 — 새 명령은 `bun compile` 이다.
+- 공지는 "Bun also has a built-in type checker, linter and formatter now" 라 적고 세 명령을 `bun check`·`bun lint`·`bun fmt` 로 든다 — 앞의 둘(`bun check`·`bun fmt`)은 5절의 1.4.3·1.4.4 에서 들어온 것이다.
+- "Bun 1.5 has breaking changes." — 예로 `Bun.serve()` 와 `bun build` 가 기본으로 production 이 됐다고 든다.
+- "Bun 1.5 includes security fixes for TLS, HTTP, WebSocket, archive extraction, the database clients and the package manager."
+
+(출처: [Bun 1.5](https://bun.com/blog/bun-v1.5), 2026-12-18, 1차)
+
+Deno 는 이 열이틀에 릴리스가 없었다 — GitHub 릴리스 목록의 맨 위가 여전히 2.9.9(게시 2026-12-09)이고, 블로그 피드의 마지막 글도 10-09 의 Cloudflare 글이다. (출처: [denoland/deno 릴리스](https://github.com/denoland/deno/releases)·[Deno 블로그 피드](https://deno.com/feed), 1차)
+
+#### 빌드·도구 — Next.js 12월 정기 보안 릴리스 (2026-12-15)
+
+5절이 「12-01 글이 예고한 12-15」라고 적은 정기 보안 릴리스가 그날 나왔다.\
+공지는 "Updates are now available in v16.5.2 (Active LTS) and v15.5.31 (Maintenance LTS) to address these issues." 라 적고, 고친 항목은 여덟이다 — High 다섯(서버 액션 리다이렉트로 플랫폼 자격 증명이 새는 것, 안전하지 않은 `distDir`, 스트리밍 Route Handler 의 HEAD 처리와 이미지 최적화 두 건의 서비스 거부), Medium 셋.\
+(출처: [December 2026 Security Release](https://nextjs.org/blog/december-2026-security-release), 2026-12-15, 1차 · [vercel/next.js 보안 권고](https://github.com/vercel/next.js/security/advisories), 1차)
+
+같은 공지가 **분류 방식 하나를 바꿨다** — "Starting with this release, we no longer classify Proxy (middleware) bypasses as vulnerabilities."\
+까닭은 "Proxy is not an authorization boundary." 이고, 예고 글에서 센 두 건을 그래서 버그로 돌렸다고 적는다.\
+⚠️ 그런데 같은 공지의 Medium 셋 가운데 하나가 "Authorization bypass in Next.js middleware (proxy) via duplicate query parameters" 다 — 이 문서는 두 문장을 맞추는 설명을 공지에서 찾지 못했다.
+
+#### 프레임워크·도구 — Angular · Vite 의 권고
+
+- **Angular** — v22.3.4(2026-12-16)가 나왔고, angular/angular 의 보안 권고 목록에 2026-12-10 뒤 공개된 항목이 셋 더해졌다 — high 하나("Angular: SSR XSS via Split Text Nodes and Unterminated Comments in Fallback Raw-Content Elements")와 medium 둘이다. 5절이 적은 high 셋처럼 서버 사이드 렌더링(SSR) 쪽이다 — 다만 이번 high 는 서비스 거부가 아니라 XSS 다. (출처: [angular/angular 릴리스](https://github.com/angular/angular/releases)·[보안 권고](https://github.com/angular/angular/security/advisories), 1차)
+- **Vite** — 8.4 계열의 수정판 8.4.3(12-14)·8.4.4(12-15)·8.4.5(12-21)가 나왔다. 2026-12-22 에 `@vitejs/plugin-legacy` 의 medium 권고("DOM clobbering of the injected loader enables XSS or blocks the app from loading") 하나가 공개됐다 — vite 본체가 아니라 같은 저장소의 플러그인이다. (출처: [vitejs/vite 릴리스](https://github.com/vitejs/vite/releases)·[보안 권고](https://github.com/vitejs/vite/security/advisories), 1차)
+
+React 는 이 열이틀에 새 권고도 블로그 글도 없었다. (출처: [react/react 보안 권고](https://github.com/react/react/security/advisories)·[React 블로그 목록](https://react.dev/blog), 1차)
+
+#### 언어 — TC39 회의는 없었고, Temporal 은 Baseline 브라우저 넷에 다 들어갔다
+
+tc39/proposals 에 2026-12-09 뒤 커밋이 없다 — 단계가 바뀐 제안이 없다. (출처: [tc39/proposals 커밋 기록](https://github.com/tc39/proposals/commits/main), 1차)\
+TC39 안건 저장소에서 117번째 회의는 2026-11-30 \~ 12-03 이고, 다음 118번째 회의는 2027-02-01 에 시작한다 — 이 열이틀에 회의가 없었다. (출처: [tc39/agendas](https://github.com/tc39/agendas), 1차)
+
+명세 초안은 한 번 더 갱신돼 표지가 "Draft ECMA-262 / December 17, 2026" 이다.\
+**Temporal API 는 이 초안에도 없다** — `Temporal` 로 시작하는 글자는 이번에도 `TemporalDecimalSeparator`·`TemporalDecimalFraction` 뿐이다. (출처: [ECMA-262 초안](https://tc39.es/ecma262/), 2026-12-17 판, 1차)
+
+그런데 **브라우저 쪽은 한 걸음 더 갔다.**\
+WebKit 블로그의 「WebKit Features for Safari 27.3」(2026-12-14)이 "Safari 27.3 adds support for Temporal, the new built-in API for dates and times." 라 적고, webstatus.dev 의 `temporal` 항목은 Safari 27.3 을 마지막 합류로 세어 **Baseline newly(2026-12-14)** 로 적는다 — 같은 항목에 Chrome 144(2026-01-13)·Firefox 139(2025-05-27)의 구현 날짜가 있다.\
+같은 날 newly 가 된 항목에는 `explicit-resource-management`·`iterator-join`·`iterator-includes`·`iterator-zip-zipkeyed` 도 있다.\
+(출처: [WebKit Features for Safari 27.3](https://webkit.org/blog/18661/webkit-features-for-safari-27-3/), 2026-12-14, 1차 · [webstatus.dev — temporal](https://api.webstatus.dev/v1/features/temporal)·[`baseline_date:2026-12-11..2026-12-22` 질의](https://api.webstatus.dev/v1/features?q=baseline_date:2026-12-11..2026-12-22), 1차)
+
+> 「아직 안 끝난 것」의 「"런타임에서 쓸 수 있다"와 "현재 판 표준에 실려 있다"가 갈라져 있다」가 더 벌어졌다.\
+> Temporal 은 이제 Baseline 이 세는 브라우저 모두에 있지만, 2026-12-17 초안 본문에도 아직 없다 — 어느 판에 실리는지는 2027 년 Ecma 총회의 일이다(5절).
+
 ---
 
 ## 원문이 「예정」·「진행 중」이라 한 것은 어떻게 됐나
@@ -607,6 +684,14 @@ USPTO 상표심판원의 사건 기록(취소 사건 92086835)을 직접 열면 
 | Next.js 16의 Build Adapters API **alpha**, 파일시스템 캐싱 **beta** | **2026-09-20 전에 이미 stable이었다** — 그 판의 잘못이다. 캐싱(`next dev`)은 16.1, Adapter API는 16.2 |
 | Node.js 26 = Current, 24 = Active LTS | **예정대로 넘어갔다.** 26 → Active LTS(10-28, 'Lithium'), 24 → Maintenance LTS(10-20) |
 
+2026-12-10 뒤 — 2026-12-10 판이 「예정」이나 「아직」으로 적은 것을 2026-12-22 에 다시 보면 이렇다(근거는 6절).
+
+| 2026-12-10 판의 서술 | 2026-12-22 에 다시 보니 |
+|---------------------|------------------------|
+| TypeScript 7.1 — RC(12-04), 정식은 **아직** | **정식이 됐다.** 2026-12-17, 첫 번호 7.1.2 |
+| Next.js — 12-15 정기 보안 릴리스 **예고** | **나왔다.** 16.5.2 · 15.5.31, 여덟 항목 |
+| Temporal API — 2026-11-24 ES2027 초안에 **아직 없다** | 2026-12-17 초안에도 **없다**. 브라우저 쪽은 Safari 27.3 으로 Baseline newly(2026-12-14) |
+
 ---
 
 ## 아직 안 끝난 것
@@ -618,11 +703,13 @@ USPTO 상표심판원의 사건 기록(취소 사건 92086835)을 직접 열면 
   다만 **런타임에는 이미 있다** — Node.js 26은 Temporal을 기본으로 켜고, Node.js 24는 `using`을 들여왔고, Node.js 27 알파는 `Iterator.zip`·`join`·`includes`를 기본으로 켰다.\
   "런타임에서 쓸 수 있다"와 "현재 판 표준에 실려 있다"가 지금 갈라져 있다.
 - **Stage 3 제안 8건** — Legacy RegExp features, Source Phase Imports, Deferring Module Evaluation, Non-extensible Applies to Private, Error Stack Accessor, RegExp Buffer Boundaries, Await Dictionary, Curtailing the power of "Thenables". 구현·피드백 단계이고, 표준 편입이 보장된 단계가 아니다.
-- **TypeScript 7.1** — 프로그래매틱 API를 실은 7.1은 2026-12-10 현재 **RC**다. 정식 날짜는 RC 공지에 박혀 있지 않고, RC 공지도 그 API를 stable이라 부르지 않는다.
+- **TypeScript 7.1** — 프로그래매틱 API를 실은 7.1은 2026-12-10 현재 **RC**다. 정식 날짜는 RC 공지에 박혀 있지 않고, RC 공지도 그 API를 stable이라 부르지 않는다.\
+  2026-12-10 뒤 — 7.1 은 2026-12-17 에 정식이 됐다(6절). 이 줄은 이제 「안 끝난 것」이 아니다 — 다만 정식 공지도 API 를 따로 안정판이라 부르지는 않는다.
 - **"JavaScript" 상표 취소 청구** — 사기 주장은 2025-06-18 각하, 일반명칭화·포기 주장은 남아 있다. 2026-08-28 부터 합의 협상을 이유로 **중지(suspended)** 상태이고, **결론은 없다.**
 - **Deno 런타임** — Deno 팀은 Cloudflare로 간다. 「정정(2026-12-10)」 공지(2026-10-09)는 런타임을 "another year" — 1년 더 — 버그 수정·보안 업데이트를 담은 월간 릴리스로 지원한 뒤 그 팀의 개발을 끝낸다고 적는다(1년을 언제부터 세는지는 적지 않는다). 그 뒤를 누가 잇는지는 정해지지 않았다(글은 "we welcome others"라고만 적는다).
 - **Node.js 27** — 알파 단계다. 일정표의 Current Start는 2027-04-22이고, 일정표는 "Dates are subject to change"를 함께 적는다.
-- **Next.js 17** — 16.4 공지가 「Cache Components가 17에서 기본이 된다」고 적었을 뿐, 2026-12-10 현재 17은 나오지 않았다. 12-15 정기 보안 릴리스가 예고돼 있다.
+- **Next.js 17** — 16.4 공지가 「Cache Components가 17에서 기본이 된다」고 적었을 뿐, 2026-12-10 현재 17은 나오지 않았다. 12-15 정기 보안 릴리스가 예고돼 있다.\
+  2026-12-10 뒤 — 2026-12-22 에도 17 은 없다. 12-15 보안 릴리스는 16.5.2 · 15.5.31 로 나왔다(6절).
 - **ES2026의 판별 설명** — 「정정(2026-12-10)」 17판 서문에는 없고, 2026-11-24 의 ES2027 초안 서문에 실려 있다(초안이라 판이 아니다). 이 문서의 ES2026 목록은 TC39 완료 제안 목록과 본문 확인에 근거한 것이다.
 
 ---
@@ -665,8 +752,8 @@ USPTO 상표심판원의 사건 기록(취소 사건 92086835)을 직접 열면 
 이 문서는 **재서술이 아니라 새로 쓴 것**이다.\
 앞의 01\~06편은 `~/project/js-history/`의 원문을 정본으로 두고 옮긴 것이지만, 이 편에는 대조할 원문이 없다.\
 그래서 원문 대조가 하던 자리를 **출처**가 대신한다 — 아래 모든 사실 주장에는 출처가 붙어 있고, 확인하지 못한 것은 적지 않았다.\
-기준일은 **2026-12-10**이다. 이 날 이후의 일은 담기지 않았다.\
-처음 판의 기준일은 2026-09-20이었고, 아래 표의 1\~31은 그 판의 출처, 32부터는 2026-12-10 판에서 더한 출처다.\
+기준일은 **2026-12-22**이다. 이 날 이후의 일은 담기지 않았다.\
+처음 판의 기준일은 2026-09-20이었고, 아래 표의 1\~31은 그 판의 출처, 32\~73은 2026-12-10 판에서 더한 출처, 74부터는 2026-12-22 판에서 더한 출처다(74번부터는 모두 2026-12-22 에 열었다).\
 32번부터는 모두 2026-12-10 에 열었다(70\~73번만은 2026-12-11 에 열었다 — 2026-12-10 판의 「정정」·「보충」을 받치려고 더한 출처다). 1\~31번의 「2026-09-20 열람」 표기는 그 판에서 연 날이며, 그중 이 판에서 다시 연 것은 표 아래에 따로 적었다.
 
 ### 1차 출처 (표준 문서 · 릴리스 노트 · 공식 블로그)
@@ -746,6 +833,21 @@ USPTO 상표심판원의 사건 기록(취소 사건 92086835)을 직접 열면 
 | 71 | Next.js 16.3 | https://nextjs.org/blog/next-16-3 | 2026-08-03 |
 | 72 | npm 레지스트리 — vite (판별 게시 시각) | https://registry.npmjs.org/vite | 2026-12-11 열람 |
 | 73 | npm 레지스트리 — react-server-dom-webpack (판별 게시 시각) | https://registry.npmjs.org/react-server-dom-webpack | 2026-12-11 열람 |
+| 74 | Announcing TypeScript 7.1 | https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/ | 2026-12-17 |
+| 75 | microsoft/TypeScript 릴리스 (v7.1.2) | https://github.com/microsoft/TypeScript/releases | 2026-12-17 |
+| 76 | Node.js 26.15.1 fixes a critical vulnerability in JSON.parse | https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability | 2026-12-17 |
+| 77 | Bun 1.5 | https://bun.com/blog/bun-v1.5 | 2026-12-18 |
+| 78 | December 2026 Security Release (Next.js) | https://nextjs.org/blog/december-2026-security-release | 2026-12-15 |
+| 79 | vercel/next.js 보안 권고 (2026-12-15 공개 여덟) | https://github.com/vercel/next.js/security/advisories | 2026-12-15 |
+| 80 | angular/angular 릴리스 · 보안 권고 (다시 열람) | https://github.com/angular/angular/releases · https://github.com/angular/angular/security/advisories | 2026-12-22 열람 |
+| 81 | vitejs/vite 릴리스 · 보안 권고 (다시 열람) | https://github.com/vitejs/vite/releases · https://github.com/vitejs/vite/security/advisories | 2026-12-22 열람 |
+| 82 | ECMA-262 초안 (표지 "December 17, 2026") | https://tc39.es/ecma262/ | 2026-12-17 판 |
+| 83 | WebKit Features for Safari 27.3 | https://webkit.org/blog/18661/webkit-features-for-safari-27-3/ | 2026-12-14 |
+| 84 | webstatus.dev — temporal · `baseline_date:2026-12-11..2026-12-22` 질의 | https://api.webstatus.dev/v1/features/temporal · https://api.webstatus.dev/v1/features?q=baseline_date:2026-12-11..2026-12-22 | 2026-12-22 열람 |
+| 85 | Deno 블로그 피드 | https://deno.com/feed | 2026-12-22 열람 |
+| 86 | tc39/agendas — 117번째(2026-11) · 118번째(2027-02) 회의 안건 | https://github.com/tc39/agendas | 2026-12-22 열람 |
+
+2026-12-22 판에서 다시 연 앞 번호의 목록 페이지는 tc39/proposals 커밋 기록 · denoland/deno 릴리스 · react/react 보안 권고 · React 블로그 목록 · USPTO 사건 기록(마지막 기록이 여전히 2026-11-23 의 29·30번)이다.
 
 1\~31번 가운데 이 판에서 다시 연 것은 3·4·5·12·16·18·19·23·29번(목록·일정 페이지)이다 — 2026-12-10 에 다시 열어 그 뒤의 항목을 읽었다. 표의 열람일 칸은 처음 판의 것을 그대로 두었다.
 
@@ -777,4 +879,4 @@ USPTO 상표심판원의 사건 기록(취소 사건 92086835)을 직접 열면 
 
 ---
 
-> 이 문서는 여기서 멈춘다. 2026-12-10 이후의 일은 다시 「그 뒤」가 필요하다.
+> 이 문서는 여기서 멈춘다. 2026-12-22 이후의 일은 다시 「그 뒤」가 필요하다.
