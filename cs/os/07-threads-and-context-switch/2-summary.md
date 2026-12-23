@@ -88,14 +88,14 @@
 
 - (1) 유저 모드에서 커널로 들어올 때 유저 레지스터를 커널 스택에 저장한다. 원고가 말한 "PCB에 저장"은 리눅스에서 커널 스택과 `task_struct->thread`에 나뉘어 있다.
 - (2) 스케줄러가 다음에 돌릴 task를 고른다(08번).
-- (3) `context_switch()`는 다음 task가 유저 task면 `switch_mm_irqs_off()`를 부른다(kernel/sched/core.c). x86은 이전·다음 주소 공간이 **같으면** 보통 페이지 테이블 교체를 생략한다(arch/x86/mm/tlb.c `if (prev == next)` "Not actually switching mm's"). 예외로 lazy TLB 상태에서 그사이 TLB가 낡았거나, 6.15+에서 그 `mm`이 전역 ASID로 옮겨 가는 중이면 다시 적재한다.
+- (3) `context_switch()`는 다음 task가 유저 task면 `switch_mm_irqs_off()`를 부른다(kernel/sched/core.c). x86은 이전·다음 주소 공간이 **같으면** 보통 페이지 테이블 교체를 생략한다(arch/x86/mm/tlb.c `if (prev == next)` "Not actually switching mm's"). 예외로 lazy TLB 상태(커널 스레드가 도는 동안 앞 task의 주소 공간을 그대로 얹어 두고, 그사이의 TLB 무효화 통지는 받지 않던 상태)에서 그사이 TLB가 낡았거나, 6.15+에서 그 `mm`이 전역 ASID(아래)로 옮겨 가는 중이면 다시 적재한다.
 - (4) `switch_to()`가 커널 스택을 바꾼다. x86-64 `__switch_to_asm`은 callee-saved 레지스터를 push하고 `rsp`를 A의 `thread.sp`에 저장한 뒤 B의 값으로 바꾼다(arch/x86/entry/entry_64.S).
 - (5) B는 자기가 멈췄던 커널 지점에서 이어 달리다가 유저 모드로 돌아간다.
 
 **같은 프로세스의 스레드 간 스위칭 vs 다른 프로세스 간 스위칭**
 - 레지스터 저장·복원은 같다(OSTEP 26 "the register state of T1 must be saved and the register state of T2 restored").
 - 다른 점은 주소 공간이다. 스레드 간에는 페이지 테이블을 바꾸지 않는다(OSTEP 26). 주소 공간이 다른 프로세스 간에는 CR3를 바꾼다. (드물게 `clone(CLONE_VM)`만 주고 `CLONE_THREAD`는 뺀 두 프로세스는 `mm`을 공유하니 교체가 없다 — clone(2))
-- x86 리눅스는 PCID(프로세스 문맥 ID)로 CPU마다 동적 ASID 슬롯 6개를 두고, 최근 주소 공간의 TLB 항목을 구분해 둔다(arch/x86/include/asm/tlbflush.h `TLB_NR_DYN_ASIDS 6`). 리눅스 6.15+에서 `INVLPGB`를 지원하는 CPU는 이와 별도로 전역 ASID도 쓴다(arch/x86/mm/tlb.c `allocate_global_asid()`). 그래서 CR3를 바꿔도 TLB를 매번 전부 비우지는 않는다(10번).
+- x86 리눅스는 PCID(프로세스 문맥 ID)로 CPU마다 동적 ASID(address space ID — TLB 항목이 어느 주소 공간의 것인지 가르는 번호) 슬롯 6개를 두고, 최근 주소 공간의 TLB 항목을 구분해 둔다(arch/x86/include/asm/tlbflush.h `TLB_NR_DYN_ASIDS 6`). 리눅스 6.15+에서 `INVLPGB`를 지원하는 CPU는 이와 별도로 전역 ASID도 쓴다(arch/x86/mm/tlb.c `allocate_global_asid()`). 그래서 CR3를 바꿔도 TLB를 매번 전부 비우지는 않는다(10번).
 
 **자발적 vs 비자발적 스위치**
 
@@ -123,9 +123,9 @@
 ```
 
 - 같은 CPU에서 한 번의 스위치(파이프 read/write 포함)는 약 2 µs였다. 이 측정에서는 프로세스와 스레드의 차이가 작았다. 작업 집합이 작고, PCID 덕에 TLB를 비우지 않기 때문으로 보인다.
-- CPU를 고정하지 않으면 오히려 느렸다. 상대 CPU를 깨우는 비용(IPI, 유휴 상태 탈출)이 더해진다.
+- CPU를 고정하지 않으면 오히려 느렸다. 상대 CPU를 깨우는 비용(IPI — CPU가 다른 CPU에 보내는 인터럽트 — 와 유휴 상태 탈출)이 더해진다.
 - OSTEP 6장은 1996년 측정(200 MHz)에서 컨텍스트 스위치 약 6 µs, 현대 시스템은 서브 마이크로초라고 적는다(lmbench 기준). 측정 방법마다 수치가 다르므로 **자릿수**로만 기억한다.
-- 간접 비용은 작업 집합이 클수록 커진다. 이 측정은 간접 비용을 거의 담지 못한다.
+- 간접 비용은 작업 집합(스레드가 한동안 되풀이해 건드리는 메모리 범위)이 클수록 커진다. 이 측정은 간접 비용을 거의 담지 못한다.
 
 ### 1:1, M:N — 런타임이 스레드를 다루는 방식
 
