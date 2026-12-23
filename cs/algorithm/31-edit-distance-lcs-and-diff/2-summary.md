@@ -5,7 +5,7 @@
 "이 두 문자열은 얼마나 다른가", "두 파일에서 무엇이 그대로이고 무엇이 바뀌었는가"에 수 하나와 편집 목록 하나로 답하는 것이 이 주제다.
 
 이 글이 메우는 자리부터 적는다.
-[21-dp-basics](../21-dp-basics/2-summary.md)는 표에 답을 적어 두는 법을 피보나치 · 배낭 · LIS로 익혔고, diff와 편집 거리는 "같은 모양의 표"라고 이름만 불렀다.
+[21-dp-basics](../21-dp-basics/2-summary.md)는 표에 답을 적어 두는 법을 피보나치 · 배낭 · LIS로 익혔고, diff와 편집 거리는 쓰이는 곳으로 한 줄씩만 적었다.
 이 글은 그 표를 실제로 채우고, 표를 다 채우지 않는 `git diff`의 탐색까지 간다.
 읽는 자리는 21 뒤, 22 앞이다. 여기서 쓰는 "두 열의 위치 쌍이 상태"라는 2차원 표가 [22-dp-advanced](../22-dp-advanced/2-summary.md)의 더 큰 상태로 넘어간다.
 코드 리뷰 화면이 보여 주는 diff가 어디서 나오는지는 [engineering-practice/03](../../engineering-practice/03-version-control-and-git-internals/2-summary.md)과 이어진다.
@@ -30,7 +30,7 @@
 실무 예:
 - 줄이 수만 개인 두 파일을 교과서 표로 견주다 `OutOfMemoryError`가 난다(장애 1).
 - 생성된 파일의 diff가 필요 이상으로 길게 나온다. 기본 diff는 가장 짧은 것을 약속하지 않는다(장애 2).
-- 문서 유사도 점수가 문서가 200줄을 넘는 순간 절반으로 떨어진다(장애 3).
+- 문서 유사도 점수가 문서가 200줄에 이르는 순간 뚝 떨어진다(장애 3).
 
 ## 동작·원리
 
@@ -58,7 +58,7 @@
 
 ### 2. LCS — 표를 채우고 되짚는다
 
-상태는 "A의 앞 i개와 B의 앞 j개"이고, 적어 둘 답은 그 둘의 LCS 길이 `L[i][j]`다. 21에서 본 "여기까지 어떻게 왔는지는 앞으로의 답에 영향을 주지 않는다"가 그대로 성립한다.
+상태는 "A의 앞 i개와 B의 앞 j개"이고, 적어 둘 답은 그 둘의 LCS 길이 `L[i][j]`다. 21에서 본 조건(여기까지 어떻게 왔는지가 앞으로의 답에 영향을 주지 않는다)이 그대로 성립한다.
 
 ```text
   L[i][0] = L[0][j] = 0
@@ -109,8 +109,8 @@ Myers 논문의 그림 1에 나오는 두 열이다. 이 글의 코드는 A를 �
 
 - 식은 Jurafsky · Martin의 식 2.19와 같은 꼴이다. LCS 표와 견주면 대각선으로 오는 길이 "같을 때만"에서 "늘 있되 다르면 값을 낸다"로 바뀌었다.
 - 교체 비용을 2로 두면 교체는 삭제 하나와 삽입 하나보다 싸지 않다. 그러면 답은 삽입 · 삭제만 쓴 최단 편집 스크립트의 길이, 곧 `N + M − 2L`과 같아진다. 같은 책은 이것을 레벤슈타인이 함께 내놓은 다른 판이라고 적는다.
-- 이 표의 이름을 붙인 것은 Wagner와 Fischer(1974)이고 여러 사람이 따로 찾아냈다고 같은 절이 적는다. Myers의 논문도 Wagner · Fischer의 알고리즘이 `O(N²)` 시간과 공간이라고 쓴다.
-- 표를 채우는 것보다 뚜렷하게 빠른 방법은 알려져 있지 않다. Backurs · Indyk(arXiv 2014)는 어떤 상수 δ > 0에 대해 `O(n^(2−δ))`에 편집 거리를 구할 수 있다면 강한 지수 시간 가설(SETH)이 깨진다는 것을 보였다. 증명된 하한이 아니라 가설에 기댄 근거다.
+- 이 알고리즘에 이름을 붙인 것은 Wagner와 Fischer(1974)이고 여러 사람이 따로 찾아냈다고 같은 절이 적는다. Myers의 논문도 Wagner · Fischer의 알고리즘이 `O(N²)` 시간과 공간이라고 쓴다.
+- 최악의 경우까지 따지면 표를 채우는 것보다 뚜렷하게 빠른 방법은 알려져 있지 않다. Backurs · Indyk(arXiv 2014)는 어떤 상수 δ > 0에 대해 `O(n^(2−δ))`에 편집 거리를 구할 수 있다면 강한 지수 시간 가설(SETH)이 깨진다는 것을 보였다. 증명된 하한이 아니라 가설에 기댄 근거다.
 
 ### 실험: 편집 거리 표와 세 가지 거리의 관계
 
@@ -222,7 +222,7 @@ D=5  k=-5:(3,8)  k=-3:(4,7)  k=-1:(5,6)  k=+1:(7,6)
 
 - 표는 차이가 몇 개든 4억 칸을 채우고 3.7 ~ 4.2초가 걸렸다(네 번의 범위).
 - 탐색이 본 대각선의 수는 약 `D²/2`다. 10줄을 바꾸면 221번, 1,000줄이면 200만 번이다. 스네이크 걸음은 같은 줄의 수라 2만을 넘지 않는다.
-- 차이가 커지면 뒤집힌다. 절반을 바꾸면 표와 비슷하고(4.4 ~ 4.6초), 전부 다르면 대각선을 8억 번 봐서 표보다 두 배 넘게 느리다(9.0 ~ 11.9초). 논문도 D가 크면 다른 알고리즘이 낫다고 적는다.
+- 차이가 커지면 뒤집힌다. 절반을 바꾸면 표와 비슷하고(4.4 ~ 4.6초), 전부 다르면 대각선을 8억 번 봐서 표보다 두 배 넘게 느리다(9.0 ~ 11.9초). 논문도 두 파일이 전혀 다를 때처럼 D가 크면 다른 알고리즘이 나은 경우가 있다고 적는다.
 - 맨 아래 줄은 적용 3의 "띠"다. 거리가 2 이하인지만 물으면 약 10만 칸으로 끝난다.
 
 ### 5. 길까지 내놓을 때의 공간 — 두 줄과 가운데 나누기
@@ -241,13 +241,14 @@ git 문서(`--diff-algorithm`, master, 2026-12-24에 받음)가 적는 네 가�
 | 이름 | 문서의 설명 | 하는 일 |
 |---|---|---|
 | `myers` | "The basic greedy diff algorithm. Currently, this is the default." | 4 · 5절의 탐색에 시간 한도를 둔 것 |
-| `minimal` | "Spend extra time to make sure the smallest possible diff is produced." | 한도 없이 가장 짧은 것까지 찾는다 |
+| `minimal` | "Spend extra time to make sure the smallest possible diff is produced." | 탐색을 일찍 끊지 않고 가장 짧은 것을 찾는다 |
 | `patience` | "Use "patience diff" algorithm when generating patches." | 두 파일에 한 번씩만 나오는 줄을 먼저 맞춘다 |
 | `histogram` | patience를 넓혀 "support low-occurrence common elements" | 한 번씩만이 아니라 드물게 나오는 줄도 뼈대로 쓴다 |
 
 - 기본값 `myers`는 가장 짧은 것을 약속하지 않는다. `xdiffi.c`에는 탐색을 일찍 끊는 지름길이 둘 있다. 편집 비용이 256을 넘고 긴 스네이크를 만났으면 그럴듯한 점에서 나눈다. 비용이 한도(`mxcost` — 대각선 수의 제곱근 근사, 최소 256)에 이르면 그때까지 가장 멀리 간 점에서 나눈다. 뒤쪽의 주석은 "Enough is enough. We spent too much time here"다. `minimal`은 두 지름길을 끈다(장애 2).
+- 탐색에 앞서 줄을 덜어 내는 단계(`xprepare.c`)에도 어림이 하나 있다. 상대 파일에 여러 번 나오는 줄이 짝 없는 줄들 사이에 끼어 있으면 맞춰 보지 않고 "바뀐 줄"로 친다. master는 `--minimal`일 때 이 어림도 끄지만 2.43.0의 소스에는 그 조건이 없다. 그래서 git 2.43.0에서는 `--minimal`도 가장 짧지 않을 수 있다. 짝 없는 줄 200개 사이에 `x` 한 줄이 낀 파일과 `x`가 100번 든 106줄짜리 파일을 견주면 LCS가 1인데 `--minimal`이 201줄을 전부 지우고 106줄을 전부 넣었다(직접 돌림, 2026-12-24).
 - `patience`는 두 파일 모두에서 한 번씩만 나오는 줄을 "공통으로 보고 싶은 줄"로 삼는다(`xpatience.c`의 주석). 그런 줄의 짝 가운데 두 파일에서 차례가 맞는 가장 긴 열을 뼈대로 잡고, 뼈대 사이를 재귀로 풀며, 더 맞출 줄이 없는 구간은 Myers에 넘긴다. "차례가 맞는 가장 긴 열"이 21의 LIS다.
-- 빈 줄이나 `}`만 있는 줄은 어디에나 있어서 우연히 맞기 쉽다. `patience`와 `histogram`은 그런 줄을 뼈대로 쓰지 않는다. 그 대신 결과가 가장 짧다는 보장은 없다.
+- 빈 줄이나 `}`만 있는 줄은 어디에나 있어서 우연히 맞기 쉽다. `patience`는 두 번 이상 나오는 줄을 뼈대로 쓰지 않고, `histogram`은 드물게 나오는 줄부터 뼈대로 고른다(더 드문 공통 줄이 없으면 되풀이되는 `}`도 뼈대가 된다). 그 대신 결과가 가장 짧다는 보장은 없다.
 - 길을 고른 뒤에도 손질이 남는다. git은 덩어리의 경계를 읽기 좋게 옮기는 들여쓰기 휴리스틱을 기본으로 켠다(`--indent-heuristic`: "This is the default").
 
 ### 실험: 같은 길이, 다른 diff
@@ -380,7 +381,7 @@ Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
  1 file changed, 2774 insertions(+), 2774 deletions(-)   <- histogram
 ```
 
-- 원인: 기본 `myers`는 편집 비용이 커지면 탐색을 일찍 끊는다(6절). 같은 줄이 여러 번 나오고 차이가 큰 입력에서 한도에 닿는다. `patience`와 `histogram`은 처음부터 가장 짧은 것을 목표로 하지 않는다.
+- 원인: 기본 `myers`는 편집 비용이 커지면 탐색을 일찍 끊는다(6절). 같은 줄이 여러 번 나오고 차이가 큰 입력에서 한도에 닿는다. 이 두 파일에서 걸린 것은 비용 한도(256)다. 이어진 공통 조각이 가장 길어야 4줄이라 긴 스네이크(20줄)를 찾는 지름길은 켜질 수 없고, 모든 줄이 상대 파일에 있어 미리 덜어 낼 줄도 없다. `patience`와 `histogram`은 처음부터 가장 짧은 것을 목표로 하지 않는다.
 - 대처: 가장 짧은 diff가 필요한 자리에만 `--minimal`(또는 `diff.algorithm=minimal`)을 쓴다. 값이 있다. 줄 20,000개짜리 같은 꼴의 파일에서 `myers`는 0.13초, `minimal`은 3.25초였다(같은 환경, 한 번 잼). 사람이 읽을 diff라면 짧은 것보다 읽기 좋은 것을 고른다.
 
 ### 3. 유사도 점수가 긴 입력에서 갑자기 떨어진다
@@ -401,7 +402,7 @@ Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
 ```
 
 - 원인 하나: `SequenceMatcher`는 LCS를 구하지 않는다. 문서는 가장 긴 **이어진** 공통 조각을 찾고 그 왼쪽과 오른쪽을 재귀로 푼다고 적는다. `cbac`와 `bc`에서 이어진 조각 `c`를 먼저 잡아 `b`를 놓쳤다. 무작위 쌍의 약 9%에서 LCS보다 적게 맞췄다.
-- 원인 둘: 둘째 열이 200개 이상이면 그 열의 1%를 넘게 차지하는 원소를 잡음으로 다루는 휴리스틱이 기본으로 켜져 있다(문서의 autojunk 설명). 300줄에서 여섯 번씩 나오는 줄은 2%라 50가지가 모두 걸렸다.
+- 원인 둘: 둘째 열이 200개 이상이면 그 열의 1%를 넘게 차지하는 원소를 잡음으로 다루는 휴리스틱이 기본으로 켜져 있다(문서의 autojunk 설명). 300줄에서 여섯 번씩 나오는 줄은 2%라 50가지가 모두 걸렸다. 실마리가 하나도 남지 않으면 두 열의 맨 앞에서부터 같은 줄만 이어 맞추고 바뀐 줄에서 멈춘다. 그래서 비율은 바뀐 줄의 자리를 따라간다. 가운데(151번째)를 바꾸면 0.5, 76번째면 0.25, 첫 줄이면 0이다(직접 돌림).
 - 대처: 유사도를 판정에 쓰면 `autojunk=False`를 주고, 길이 200 앞뒤의 입력을 테스트에 넣는다. 최단 편집이나 LCS 길이가 필요하면 그것을 구하는 구현을 쓴다. 문서도 이 모듈의 `Differ`가 만든 diff는 가장 짧다고 주장하지 않는다고 적는다("make no claim to be minimal diffs").
 
 ### 4. 눈에는 같은 문자열인데 거리가 0이 아니다
@@ -432,7 +433,7 @@ Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
 - D. S. Hirschberg, "A Linear Space Algorithm for Computing Maximal Common Subsequences"(Communications of the ACM 18권, 1975-06) — 초록과 Algorithm A · B · C <https://www.ics.uci.edu/~dan/pubs/p341-hirschberg.pdf>
 - Daniel Jurafsky · James H. Martin, 『Speech and Language Processing』 3판 초안(2026-08-19 판) 2.9절 — 편집 거리의 정의 · 레벤슈타인 거리의 두 판 · 식 2.19 · `intention`/`execution` <https://web.stanford.edu/~jurafsky/slp3/2.pdf>
 - Arturs Backurs · Piotr Indyk, "Edit Distance Cannot Be Computed in Strongly Subquadratic Time (unless SETH is false)"(arXiv 1412.0348) — 초록만 읽었다 <https://arxiv.org/abs/1412.0348>
-- git 저장소 master(`GIT-VERSION-GEN`의 `DEF_VER=v2.98.0`): `Documentation/diff-algorithm-option.adoc` · `Documentation/diff-options.adoc`(`--minimal` · `--indent-heuristic`) · `xdiff/xdiffi.c`(`XDL_MAX_COST_MIN 256`, `mxcost`, 주석) · `xdiff/xpatience.c`(머리 주석) · `xdiff/xhistogram.c` <https://github.com/git/git>
+- git 저장소 master(`GIT-VERSION-GEN`의 `DEF_VER=v2.98.0`): `Documentation/diff-algorithm-option.adoc` · `Documentation/diff-options.adoc`(`--minimal` · `--indent-heuristic`) · `xdiff/xdiffi.c`(`XDL_MAX_COST_MIN 256`, `mxcost`, 주석) · `xdiff/xpatience.c`(머리 주석) · `xdiff/xhistogram.c`(`find_lcs`) · `xdiff/xprepare.c`(`xdl_cleanup_records`, 2.43.0 판과 견줌) <https://github.com/git/git>
 - Python 3 문서 `difflib` — "The difflib algorithm", autojunk의 200개 · 1%, `ratio()`의 식, "make no claim to be minimal diffs" <https://docs.python.org/3/library/difflib.html>
 - Elasticsearch 문서 "Fuzziness"(current) <https://www.elastic.co/guide/en/elasticsearch/reference/current/common-options.html>
 - Java SE 21 API `java.lang.String.length()` <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>
