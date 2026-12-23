@@ -26,7 +26,7 @@ OpenJDK `Net.c`의 `handleSocketErrorWithMessage` 기준이다(`java.net.Socket`
 
 - `BindException`이라는 이름은 "서버가 포트를 못 잡았다"로 읽힌다. 그래서 listen 쪽을 뒤진다.
 - 하지만 connect도 내부에서 로컬 임시 포트를 bind한다. 클라이언트의 connect에서 난 `BindException: Cannot assign requested address`는 대개 **내 호스트의 임시 포트 고갈**이다.
-- 옛 구현(JDK 8 등)의 매핑은 다를 수 있다. 확인하지 못했다.
+- JDK 8의 옛 구현은 connect의 `EADDRNOTAVAIL`을 `NoRouteToHostException`으로 올린다(jdk8u `PlainSocketImpl.c`). 나머지 셋은 같다.
 
 ### 3. connect의 `EADDRNOTAVAIL` vs bind의 `EADDRNOTAVAIL`
 
