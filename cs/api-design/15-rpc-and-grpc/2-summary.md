@@ -268,9 +268,10 @@ class StatusMappingInterceptor implements ServerInterceptor {
 grpcurl -plaintext -max-time 0.5 localhost:50051 list
 grpcurl -plaintext -max-time 0.5 -d '{"id":"ord_123"}' localhost:50051 shop.OrderService/GetOrder
 # 연결 편중: 서버별 RPC 수 지표(이름은 예시)를 Pod별로 비교
-#   sum by (pod) (rate(grpc_server_handled_total[1m]))            ← 오류만 보려면 {grpc_code!="OK"}를 붙인다
+#   grpc_server_handled_total{grpc_code!="OK"} by (pod)
 ```
 
+- 위 지표 식의 `grpc_code!="OK"`는 오류로 끝난 RPC만 센다. 연결 편중을 볼 때는 이 조건을 빼고 Pod별 전체 RPC 수를 비교한다.
 - 오류 지표는 HTTP 상태가 아니라 `grpc-status`(코드별)로 본다. gRPC 서버가 낸 응답은 오류여도 HTTP 상태가 200이다.
 
 ## 장애 시나리오와 대처
