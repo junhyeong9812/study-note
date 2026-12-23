@@ -308,3 +308,104 @@
 - 이 다섯에서도 따옴표와 수는 거의 다 출처와 맞았다. 나온 결함은 **여러 가정을 한 괄호에 줄이다 뜻이 틀어진 요약**(Redlock 의 시간 가정) · **약속과 목표를 뒤섞은 한 낱말**("목표 1초") · **질문이 까닭이나 이름을 묻는데 정답과 근거 목록에만 있는 것**(둘) · **실험 번호의 가리킴**("실험 2" ↔ "실험 1 의 2번 출력")이었다. 질문마다 정리 글의 본문(근거 목록 말고)에서 답의 자리를 찾아본다.
 - `dev.mysql.com` 은 이날 `curl` 에 "Technical Difficulties" 쪽만 돌려주었다 — MySQL 매뉴얼을 근거로 든 주제는 다시 받아 본다. 이 환경에는 `javac` 가 없어 Java 예는 읽어서만 대조한다.
 - 받아 둔 원문에 더한 것: ZooKeeper 논문 · Kleppmann 과 antirez 의 락 글 · redis.io 의 락 문서 · RFC 9562 · Snowflake README 와 `IdWorker.scala` · PostgreSQL `uuid.c` · 6.5840 의 2PC · ZooKeeper 노트와 일정표 · Sagas 논문 · Azure 의 두 패턴 · Kafka 4.1.0 / 4.4.0 `KafkaProducer.java` — 뒤 묶음(16 outbox · 23 · 28)에서 다시 쓸 수 있다.
+
+## 묶음 04 (16 ~ 20)
+
+기준 `origin/main` = `a6b11ef7`. 검사기(`check_notes.py --all`)는 시작할 때 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 출처는 2026-12-23 에 `curl` · `gh api` 로 직접 받았고(요약 도구로 본 것 없음) 받아 둔 원문은 저장소에 싣지 않았다. Kafka · PostgreSQL · Java 21 실험은 다시 돌리지 못했다(컨테이너 · Java 21 없음) — 출력의 수는 손과 작은 스크립트로 다시 계산해 맞춰 보았고, Java 코드 예는 읽어서 대조했다.
+
+### 16-outbox-and-dual-write
+
+본 것: `2-summary.md` 298줄 · `1-question.md` 18줄 · `3-answer.md` 68줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:166` | 질문정답 | "여러 릴레이가 같은 행을 잡지 않게 한다. 중복은 줄지만 …" → "여러 릴레이가 같은 행을 잡지 않게 한다. 릴레이를 늘려 발행을 나눠 맡기면 처리량을 늘릴 수 있다. 중복은 줄지만 …" | 질문 6 이 릴레이를 둘로 늘리면 "무엇이 좋아지고"를 묻는데 정답의 "처리량"이 정리 글 어디에도 없었다(깨지는 쪽만 있었다). 브로커나 DB 가 병목이면 늘지 않으므로 "늘릴 수 있다"로 한정했다 | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): microservices.io "Transactional outbox"("The database and/or the message broker might not support 2PC. Also, it's often undesirable to couple the service to both the database and the message broker." · "Messages are guaranteed to be sent if and only if the database transaction commits" · "Messages are sent to the message broker in the order they were sent by the application" · "The Message relay might publish a message more than once." · "a message consumer must be idempotent") · "Polling publisher"("Tricky to publish events in order") · "Transaction log tailing"("MySQL binlog" · "Postgres WAL" · "AWS DynamoDB table streams" · "Tricky to avoid duplicate publishing") · Debezium "Outbox Event Router"(오늘의 stable 은 3.8 — `aggregateid` 의 "This is important for maintaining correct order in Kafka partitions." · `id` 의 "You can use this ID, for example, to remove duplicate messages." · `route.topic.replacement` 기본 `outbox.event.${routedByValue}`) · Kafka 4.1 Producer Configs(`enable.idempotence` 의 "Default: true" · "with message ordering preserved for any allowable value") · PostgreSQL 17 47.2("Replication slots persist across crashes and know nothing about the state of their consumer(s). They will prevent removal of required resources even when there is no connection using them.") · 19.6(`max_slot_wal_keep_size` 의 "-1 (the default)" · "the standby using the slot may no longer be able to continue replication due to removal of required WAL files").
+
+다시 계산한 것(모두 글과 같음): 실험 A(200건 · 10건마다 죽음 → 20번 · 180건) · 실험 B 를 작은 계산으로 따라감(1 ~ 200 의 9의 배수 22개 · 배치 10 · 배치 끝 커밋 → 다시 나간 행 9+8+7+6+5+4+3+2+11 을 두 번 더하고 9+8 = 127 · 릴레이 실행 23회 · 127 ÷ 22 ≈ 5.8) · 재발행 폭주(94 × 7 = 658).
+
+열지 않은 출처(의심은 없다): Richardson 『Microservices Patterns』 3장(책).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 17-queues-logs-and-delivery-semantics
+
+본 것: `2-summary.md` 316줄 · `1-question.md` 18줄 · `3-answer.md` 69줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:53` | 낡음 | "기본으로는 꺼져 있고 `share.version=1`로 켠다." → "4.1에서는 기본으로 꺼져 있고 `share.version=1`로 켠다. Kafka 4.2 업그레이드 노트는 이 기능을 정식(production-ready)이라고 적는다." | "경계가 흐려지고 있다"의 예로 든 미리보기 기능이 그 사이 정식이 됐다. Kafka 4.2 Upgrade "Notable changes in 4.2.0": "Queues for Kafka (KIP-932) is production-ready in Apache Kafka 4.2." <https://kafka.apache.org/42/getting-started/upgrade/> · 4.1 쪽 문장("ships with a preview of Queues for Kafka" · "use the kafka-features.sh tool to upgrade to share.version=1")은 글과 같다 | 고침 |
+| `2-summary.md:178` | 사실 | "…5개까지만 기억하기 때문이다(`enable.idempotence`·`max.in.flight.requests.per.connection` 설정 문서)." → "…(순서와 상한은 `enable.idempotence`·`max.in.flight.requests.per.connection` 설정 문서, 5개는 브로커 소스 `ProducerStateEntry.NUM_BATCHES_TO_RETAIN = 5` @ 4.1.0)." | 설정 문서에는 "less than or equal to 5 (with message ordering preserved for any allowable value)"만 있고 "최근 배치 5개를 기억한다"는 까닭은 없다. 까닭의 근거는 소스다: `storage/src/main/java/org/apache/kafka/storage/internals/log/ProducerStateEntry.java` @ 4.1.0 의 `public static final int NUM_BATCHES_TO_RETAIN = 5;` 와 "We will retain at most {@link ProducerStateEntry#NUM_BATCHES_TO_RETAIN}". 글의 내용은 맞고 근거의 가리킴만 바로잡았다 | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): Kafka 4.1 Design 4.6("it is important to read the fine print" · 소비자 · 발행자 장애 · 소비자 여럿 · 디스크 유실의 세 경우 · "letting the consumer store its offset in the same place as its output") · "A write to a Kafka partition is not considered committed until all in-sync replicas have received the write." · 4.1 Upgrade(share group 의 "per-record acknowledgement and counting of delivery attempts" · "rather than as part of an ordered stream") · Producer Configs(`enable.idempotence` 의 "If conflicting configurations are set and idempotence is not explicitly enabled, idempotence is disabled." · `max.in.flight.requests.per.connection` 의 재시도 순서 뒤바뀜) · KIP-98("we can only guarantee idempotent production within a single producer session") · Kreps 외 2011(3.2 의 컨슈머 그룹 · 3.3 의 "In general, Kafka only guarantees at-least-once delivery.").
+
+다시 계산한 것(모두 글과 같음): `murmur2` 를 작은 스크립트로 옮겨 키 A · D · F 의 파티션(1 · 0 · 2) · 커밋 순서 실험(처리 전 커밋 85회 · 유실 15 / 처리 후 커밋 105회 · 중복 5) · 트랜잭션 실험의 빈 오프셋(5 · 11).
+
+열지 않은 출처(의심은 없다): DDIA 1판 11장(책).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 18-consumer-failure-handling
+
+본 것: `2-summary.md` 297줄 · `1-question.md` 19줄 · `3-answer.md` 78줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:243` | 이해 | "전문은 §2 실험 출력" → "전문은 §3 실험 출력" | `CommitFailedException` 의 전문이 찍힌 실험은 「3. 리밸런스」의 "처리 시간 > max.poll.interval.ms"다. 「2. 실패를 나누고 다르게 다룬다」의 실험은 poison pill 이라 그 문구가 없다 | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): KafkaConsumer javadoc 4.1("Using automatic offset commits can also give you "at-least-once" delivery, but the requirement is that you must consume all data returned from each call to poll(Duration) before any subsequent calls, or before closing the consumer." · "livelock" · "the client will proactively leave the group" · `CommitFailedException`) · kafka-clients 4.1.0 `ConsumerCoordinator.java`("consumer is not part of an active group for auto partition assignment; it is likely that the consumer …" · `UNKNOWN_MEMBER_ID` · `ILLEGAL_GENERATION` 갈래) · `CommitFailedException.java` 의 기본 생성자 문구 · Consumer Configs 4.1(`max.poll.interval.ms` 의 "For consumers using a non-null group.instance.id which reach this timeout, partitions will not be immediately reassigned." · 기본 300000 · `max.poll.records` 500 · `group.protocol` 기본 classic · `group.instance.id` 의 "in combination with a larger session timeout") · 4.1 Upgrade(KIP-848 "is now Generally Available (GA) in Apache Kafka 4.0") · Design 의 Static Membership 절 · Spring for Apache Kafka "Handling Exceptions"(기본 `FixedBackOff(0L, 9)` · fatal 예외 여섯) · "Non-Blocking Retries › Features"("The default back off is a FixedBackOff with 1000ms intervals, with a maximum of 3 attempts." · "The first attempt counts against maxAttempts") · spring-kafka `RetryableTopic.java`(오늘의 main: `String attempts() default "3"` · `BackOff backOff()` — 글의 예와 같은 철자. 3.3 대에서는 `Backoff backoff()` 였다).
+
+다시 계산한 것(모두 글과 같음): 자동 커밋 실험(동기 처리 → 커밋 없음 · 중복 35 / 스레드풀 → 커밋 100 · 유실 50) · poison pill(커밋 10 · lag 10 / 19건 + DLT 1건).
+
+열지 않은 출처(의심은 없다): DDIA 1판 11장(책).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 19-message-types-channels-and-endpoints
+
+본 것: `2-summary.md` 421줄 · `1-question.md` 18줄 · `3-answer.md` 97줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:155` | 낡음 | "`share.version=1`로 켜야 한다." → "4.1에서는 `share.version=1`로 켜야 한다. Kafka 4.2 업그레이드 노트는 이 기능을 정식(production-ready)이라고 적는다." | `17` 의 53행과 같은 근거(Kafka 4.2 Upgrade: "Queues for Kafka (KIP-932) is production-ready in Apache Kafka 4.2.") | 고침 |
+| `2-summary.md:111` | 이해 | "응답자가 둘 이상이면 응답 순서는 요청 순서와 달라진다." → "… 달라질 수 있다." | 실험은 "순서가 실행마다 섞였다"를 보였을 뿐 늘 달라진다는 것은 아니다. 같은 글의 핵심 문장("응답 순서는 요청 순서와 다를 수 있다")과도 맞춘다 | 고침 |
+| `2-summary.md:336` · `:408` | 구조 | 멱등성 노트를 "reliability/13 멱등성 노트" · "reliability `13-idempotency`"라고 글자로만 가리킨다 — 지금은 `cs/reliability/13-idempotency` 가 있으니 링크로 바꾸는 안 | 폴더가 있음을 확인했다. 링크를 더하는 일은 바로 고치는 갈래에 들지 않아 남긴다 | 제안 |
+
+출처로 맞춰 본 것(모두 글과 같음): EIP 사이트의 패턴 요약 — Command Message("There is no specific message type for commands; a Command Message is simply a regular message that happens to contain a command.") · Event Message("a matter of timing and content" · "Many events are empty" · "Message Expiration can be very helpful") · Document Message("Guaranteed Delivery may be a consideration; Message Expiration probably is not.") · Request-Reply("almost always point-to-point" · Asynchronous Callback 의 "multiple outstanding requests to share a single reply channel") · Return Address("put in the header of a message") · Correlation Identifier(응답자가 request ID 를 correlation ID 로) · Message Expiration("as if it where never sent in the first place" · Azure 예의 "expire at the earliest of") · Point-to-Point("do not have to coordinate with each other") · Datatype Channel · Dead Letter Channel("cannot or should not deliver" · SQS 의 receive count · Kafka Connect 의 `errors.deadletterqueue.topic.name`) · Invalid Message Channel · Competing Consumers(Kafka 예의 "consumers don't actually compete" · "there can't be more competing consumers in a consumer group than there are partitions") · Selective Consumer("until Message Expiration occurrs") · Azure Competing Consumers("isn't guaranteed" · "Tasks must run in a specific sequence.") · Queue-Based Load Leveling("If your average producer rate exceeds the consumer rate, the queue continues to grow and latency increases." · "Autoscaling without bounding consumers' aggregate downstream rate only moves the overload to downstream dependencies.") · Priority Queue("lower-priority messages being continually delayed and potentially never processed" · "dynamically increase the priority of old messages") · Sequential Convoy(오늘의 판 — `SessionId` · "too coarse … too fine" · "Out-of-order message delivery" · "Poison message handling") · RabbitMQ `docs/ttl.md`("the lower value between the two will be chosen" · "the `expiration` field must be a string" · 클래식 큐의 두 경우 · "The server **guarantees** that expired messages will not be delivered" · "written to the socket but before it has reached a consumer") · Microsoft Learn "Message expiration"("The expiration doesn't affect messages that are currently locked for delivery." · "If the lock expires or the message is abandoned, the expiration takes immediate effect.") · Kafka 4.1 Design("consumed by exactly one consumer within each subscribing consumer group at any given time") · `BuiltInPartitioner.partitionForKey`(`Utils.toPositive(Utils.murmur2(serializedKey)) % numPartitions`) · Broker Configs(`log.retention.hours` 기본 168).
+
+다시 계산한 것(모두 글과 같음): `murmur2` 로 `order-1` ~ `order-6` 의 파티션(1 · 0 · 0 · 2 · 2 · 0 — 출력의 3 : 1 : 2 와 같다) · 우선순위 시뮬레이션을 작은 스크립트로 옮겨 다시 돌림(엄격 1000 / 0 / 200 · 에이징 863 / 137 / 63 · 평균 대기 248틱 — 출력과 같다) · 도착률 1 + 1/5 = 1.2.
+
+열지 않은 출처(의심은 없다): Hohpe · Woolf 의 책 본문(사이트의 요약 쪽만 열었다).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 20-data-ownership-and-cross-service-queries
+
+본 것: `2-summary.md` 297줄 · `1-question.md` 19줄 · `3-answer.md` 62줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:280` · `:282` | 구조 | "domain-modeling `21-cqrs`" · "reliability `47-server-design-antipatterns`"를 글자로만 가리키고 원고로 돌려 보낸다 — 지금은 두 주제 폴더가 있으니 링크로 바꾸는 안 | 두 폴더가 있음을 확인했다. 링크를 더하는 일은 바로 고치는 갈래에 들지 않아 남긴다 | 제안 |
+
+고친 곳 없음.
+
+출처로 맞춰 본 것(모두 글과 같음): microservices.io "Shared database"("Each service freely accesses data owned by other services using local ACID transactions." · "Development time coupling" · "Runtime coupling … if long running CustomerService transaction holds a lock on the ORDER table then the OrderService will be blocked.") · "Database per service"(Private-tables-per-service · Schema-per-service · Database-server-per-service · "assign a different database user id to each service and use a database access control mechanism such as grants" · "developers will always be tempted to bypass a service's API") · "API Composition"("performs an in-memory join of the results" · "An API Gateway often does API composition." · "inefficient, in-memory joins of large datasets") · "Command-side replica"("a read-only replica of the data from the provider service" · "the replica is potentially stale" · 제공자의 이벤트 발행 · 설계 시점 결합) · Azure "Materialized View"("completely disposable because they can be entirely rebuilt from the source data stores" · "Query consumers don't update the view directly." · "the view silently serves stale results. Monitor refresh recency and alert when the view age exceeds the acceptable staleness window.") · Azure "Index Table"(세 구성 · "design the application around an eventual consistency model" · "consume a database change feed, use the Transactional Outbox pattern") · OpenJDK 21u `ServerConfig.java`(`noDelay = Boolean.getBoolean("sun.net.httpserver.nodelay");`) · 원고 `server-design/11-antipatterns` 의 1절 · 3절 제목과 `03-data-layer` 의 3절(CQRS).
+
+다시 계산한 것(모두 글과 같음): 1 + 2 × 20 = 41 · 0.95^20 ≈ 0.358 · 14 / 200 = 7%.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 04 의 합
+
+사실 1 · 질문정답 1 · 낡음 2 · 이해 2 · 문장 0 · 제안 2 · 확인하지 못함 0. 질문의 글(`1-question.md`)과 정답 글은 고치지 않았다(고친 여섯 곳은 모두 정리 글). 제목 줄 · 질문과 정답의 번호와 수(9 · 9 · 10 · 9 · 10) · 파일 목록은 다섯 주제 모두 `origin/main` 과 같다.
+
+### 다른 영역에 알릴 것(묶음 04)
+
+- 없다. share group(KIP-932)을 "미리보기"로 적은 곳은 `cs/` 에서 이 두 주제(`17` · `19`)뿐이었다.
+
+### 다음 묶음이 알아야 할 것(묶음 04)
+
+- 이 다섯에서도 따옴표와 수는 모두 출처와 맞았다(Azure 의 패턴 문서는 2026 년에 고쳐 쓰였지만 글이 옮긴 대목은 그대로다). 나온 결함은 **그 사이 판이 올라 상태가 바뀐 기능**(Kafka 4.1 의 미리보기 → 4.2 의 정식) · **근거로 든 문서에 그 까닭이 없는 곳**(설정 문서 ↔ 소스) · **절 번호의 가리킴**("§2 실험" ↔ 3절의 실험) · **질문이 묻는데 정답에만 있는 것**(하나)이었다.
+- Kafka 4.1 을 기준으로 "preview" · "early access" · "기본 classic"이라 적은 문장은 4.2 이후의 업그레이드 노트와 맞춰 본다 — `21-kafka-internals` 에서 다시 나올 수 있다. 글이 "4.1 에서는"이라고 판을 못 박았으면 틀린 것은 아니니 지금 상태를 한 문장 덧붙이는 데서 멈춘다.
+- 받아 둔 원문에 더한 것: microservices.io 의 패턴 일곱 · EIP 요약 쪽 열넷 · Azure 패턴 여섯 · RabbitMQ `ttl.md` · Service Bus 만료 · Kafka 4.1 의 Producer / Consumer Configs · KafkaConsumer javadoc · 4.1 / 4.2 Upgrade · `ConsumerCoordinator` · `ProducerStateEntry` · `BuiltInPartitioner` · KIP-98 · Kreps 2011 · Spring Kafka 의 두 쪽과 `RetryableTopic.java` · PostgreSQL 17 의 두 쪽 · Debezium Outbox Event Router — 뒤 묶음(21 · 22 · 23 · 29 · 34)에서 다시 쓸 수 있다.
