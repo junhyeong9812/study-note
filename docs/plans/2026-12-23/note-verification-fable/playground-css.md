@@ -497,3 +497,137 @@
 - `min-*` 의 초기값은 CSS Sizing 3 이 `auto`, CSS Logical Properties 1 의 표와 MDN 자료가 `0` 이다 — 오늘도 그대로다.
 - `outline-*` 의 글: `outline-style: none` 일 때 `outline-width` 가 0 으로 계산된다는 원본의 팁은 CSS 2 · CSS UI 3 의 말이고, Level 3 권고의 2026-04 판은 빼자는 정정 후보를 달았으며 Level 4 초안은 뺐다. Chrome 159 는 적힌 두께를 그대로 계산값으로 낸다. `outline` · `outline-style` · `outline-color` · `outline-offset` 을 볼 때 같은 대목으로 대조한다(`outline-color` 의 `invert` 는 Level 4 에서 물러났고 `auto` 가 들어왔다 — 바뀐 것 목록에 있다).
 - 캐스케이드 글: 원본은 명시도를 네 칸(인라인이 첫 칸)으로 적는다 — CSS 2 의 표기다. 지금의 차례(출처와 중요도 → 맥락 → 요소에 붙은 스타일 → 계층 → 명시도 → 나온 순서)로 `02-cascade-order` · `04-important` 를 대조한다.
+
+## 묶음 05 (cascade-specificity 02 · 04 · 06 · 07 · 09) — 기준 `882ddf5bd`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 생성 문서 `--check` 통과. 검사기 테스트 통과, sync 테스트 35 는 세 번 돌려 세 번 모두 통과.
+
+이 묶음에서 새로 받은 출처: CSS Custom Properties for Cascading Variables 1 · 2 편집자 초안(2026-10-09) <https://drafts.csswg.org/css-variables-1/> · <https://drafts.csswg.org/css-variables-2/> · CSS Values and Units 5 <https://drafts.csswg.org/css-values-5/> · CSS Properties and Values API 1 편집자 초안(2026-11-27) <https://drafts.css-houdini.org/css-properties-values-api-1/> · CSS Display 4 <https://drafts.csswg.org/css-display-4/> · CSS Transitions 1 <https://drafts.csswg.org/css-transitions-1/> · CSS Shadow 1 <https://drafts.csswg.org/css-shadow-1/> · Chrome 개발자 도구 문서 「Find invalid, overridden, inactive, and other CSS」 <https://developer.chrome.com/docs/devtools/css/issues> · MDN 호환 자료 `css/at-rules/property.json` · `css/properties/all.json` · `css/properties/custom-property.json` · `css/types/global_keywords.json`. 앞 묶음에서 받은 CSS Cascading 5 편집자 초안(2026-04-13) · Selectors 4 · CSS 2 「Assigning property values, Cascading, and Inheritance」 · HTML 표준 「Rendering」 · CSS Box 4 · CSS Box Alignment 3 · CSS Flexible Box Layout 1 · 호환 자료 `css/at-rules/layer.json` 도 다시 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+글의 예제는 "실행하지 않음"이라 밝힌 것이라 글의 실행 기록은 손대지 않았다. 다만 고친 문장과 질문의 답을 확인하려고 작은 페이지를 Chrome 159 에서 열어 계산값을 쟀다(레이어 안팎의 일반 · `!important` 선언, `all: unset` 을 준 버튼의 포커스 외곽선, 09 의 질문 2 · 3, 06 의 질문 3, flex 아이템인 `h3` 의 `display`) — 아래 표의 "Chrome 159 에서 잰 값"이 그것이다. 다른 브라우저는 재지 않았다.
+
+### cascade-specificity/02-cascade-order
+
+본 것: `2-summary.md` 319줄 · `1-question.md` 117줄 · `3-answer.md` 213줄(649줄).
+
+대조한 출처: CSS Cascading 5 §6.1 「Cascade Sorting Order」 · §6.4.3 「Layer Ordering」 · §7 · 「revert」 · 「revert-layer」 · Selectors 4 · HTML 표준 「Rendering」 · MDN 호환 자료 `css/at-rules/layer.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:156 · 253 ~ 255 | 사실 | 「어디서 틀리나 6」 "레이어 밖이 더 세고 `!important` 에서는 뒤집힌다는 설명이 흔하다 — 원본 팁과 정반대다 (확인 필요)" · "정확한 순서는 명세에서 확인해야 한다 (확인 필요)" → "명세는 정반대로 정한다. 레이어에 넣지 않은 선언은 맨 마지막 레이어에 든 것으로 치고, 일반 선언끼리는 나중 레이어가, `!important` 선언끼리는 앞선 레이어가 이긴다" · "표의 `@layer` 자리는 두 줄 모두 거꾸로 읽어야 한다". (4)절 아래의 가리킴말 "의심스러운 점은" → "명세와 어긋나는 점은". 원본 팁을 옮긴 표는 두었다 | css-cascade-5 「Layers」 "any declaration not assigned to an explicit layer is added to an implicit final layer." · "for normal rules the declaration whose cascade layer is latest in the layer order wins, and for important rules the declaration whose cascade layer is earliest wins." · §6.4.3 "Unlayered rules are sorted later than any layered rules within the same parent layer" · Chrome 159 에서 잰 값(레이어 밖 `.l1` 이 레이어 안 `#l1` 을 이김 · 레이어 안 `.imp !important` 가 레이어 밖 `#imp !important` 를 이김) | 고침 |
+| `2-summary.md`:270 | 사실 | UA 스타일시트 "명세는 권장 스타일만 제시한다 (확인 필요)" → "HTML 표준의 렌더링 절은 권하는 스타일을 적어 둘 뿐, 꼭 그렇게 그리라고 요구하지 않는다" | HTML 「Rendering」 "User agents are not required to present HTML documents in any particular way. However, this section provides a set of suggestions for rendering HTML documents" | 고침 |
+| `2-summary.md`:271 | 낡음 | `@layer` 의 지원 범위 (확인 필요) → Chrome 99 · Firefox 97 · Safari 15.4 부터 | 호환 자료 `layer` 의 `version_added` | 고침 |
+| `2-summary.md`:316 | 사실 | 인라인 `style` "선택자 명시도와 따로 취급되어 … 세다는 설명이 일반적이다 (확인 필요)" → "명시도보다 앞선 「요소에 직접 붙은 스타일」 단계에서, 선택자로 닿은 같은 중요도의 선언을 이긴다" | css-cascade-5 「Element-Attached Styles」 "Separately for normal and important declarations, declarations that are attached directly to an element (such as the contents of a style attribute) … take precedence over declarations the same importance that are mapped via style rule." | 고침 |
+| `2-summary.md`:317 | 사실 | "최근 명세에는 … 단계가 더 있다고 한다 (확인 필요)" → "명세의 차례에는 출처·중요도와 `@layer` 사이에 두 단계가 더 있다" | 같은 절의 차례 Origin and Importance → Context → Element-Attached Styles → Layers → Specificity → Order of Appearance | 고침 |
+| `2-summary.md`:318 | 사실 | `:where()` 의 명시도 0 (확인 필요) → 확인 표시를 뗌 | selectors-4 "The specificity of a :where() pseudo-class is replaced by zero." | 고침 |
+| `2-summary.md`:319 | 사실 | "`revert` · `revert-layer` 키워드는 캐스케이드의 앞 단계 값으로 되돌린다 (확인 필요)" → "`revert` 는 앞 출처의 값으로, `revert-layer` 는 앞 레이어의 값으로" | css-cascade-5 "The revert CSS-wide keyword rolls back the cascade to the cascaded value of the earlier origin." · "The revert-layer CSS-wide keyword rolls back the cascade similar to revert, except it works by cascade layer rather than by cascade origin." | 고침 |
+| `2-summary.md`:320 | 사실 | 상속된 값 (확인 필요) → 확인 표시를 떼고 "캐스케이드가 값을 내지 못했을 때만"을 덧붙임 | css-cascade-5 §7 "When the cascade does not result in a value, the specified value must be found some other way. Inherited properties draw their defaults from their parent element through inheritance" | 고침 |
+| `2-summary.md`:147 ~ 152 · 289 | 구조(제안) | (4)절의 표가 원본 팁의 `@layer` 자리를 그대로 싣는다(「어디서 틀리나 6」에서 바로잡는다). 표 자체를 명세의 여덟 줄(전환 → 중요 UA → 중요 사용자 → 중요 작성자 → 애니메이션 → 일반 작성자 → 일반 사용자 → 일반 UA)로 바꾸고 레이어는 그 안의 다음 단계로 따로 적는 안 | css-cascade-5 「Origin and Importance」의 목록 | 제안 |
+| `2-summary.md`:25 ~ 39 · 191 · 285 | 구조(제안) | 글 전체의 축이 네 단계(출처와 중요도 → `@layer` → 명시도 → 소스 순서)다 — 원본의 구문을 따른 것이다. 그림에 "명세에는 문맥 · 요소에 붙은 스타일 두 단계가 더 있다"를 한 줄 올리는 안(지금은 「더 들어가면」에만 있다) | 위의 차례 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 전환 > `!important` > 애니메이션 > 일반 선언의 차례와 정답 8번 · `!important` 에서 출처의 순서가 거꾸로인 것 · (5)절의 예(`base` 의 `.btn.primary` 가 `theme` 의 `.btn` 에 진다 — Chrome 159 에서도 파랑) · 「어디서 틀리나 5」의 네 자리 표기(CSS 2 의 표기) · 명시도 `0,2,1` · `0,1,1` 의 셈 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 7 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### cascade-specificity/04-important
+
+본 것: `2-summary.md` 229줄 · `1-question.md` 117줄 · `3-answer.md` 204줄(550줄).
+
+대조한 출처: CSS Cascading 5 §6.1 · CSS 2 §6.4.3 · Selectors 4 · CSS Transitions 1 · Chrome 개발자 도구 문서.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:173 | 이해 | "네 자리 표기는 맨 앞에 칸 하나를 더 둔 꼴" — 무슨 칸인지 풀이가 없었다 → "맨 앞에 인라인 `style` 속성을 세는 칸 하나를 더 둔 꼴" | CSS 2 §6.4.3 "count 1 if the declaration is from is a 'style' attribute rather than a rule with a selector, 0 otherwise (= a)" | 고침 |
+| `2-summary.md`:225 | 사실 | "`!important` 가 붙으면 이 출처들의 우선순위가 뒤집힌다고 알려져 있다 (확인 필요)" → 확인 표시를 떼고 두 차례(일반: 작성자 > 사용자 > 브라우저 기본 · 중요: 브라우저 기본 > 사용자 > 작성자)를 적음 | css-cascade-5 「Origin and Importance」 "Important user agent declarations · Important user declarations · Important author declarations · Animation declarations · Normal author declarations · Normal user declarations · Normal user agent declarations" | 고침 |
+| `2-summary.md`:226 | 사실 | 인라인 `style` 의 일반 선언이 스타일시트의 `!important` 를 못 이긴다 (확인 필요) → 확인 표시를 떼고 까닭(중요도를 견주는 단계가 먼저)을 덧붙임 | 같은 절의 차례(Origin and Importance 가 Element-Attached Styles 보다 앞) · "Separately for normal and important declarations" | 고침 |
+| `2-summary.md`:227 | 사실 | "맨 앞 칸은 인라인 스타일을 세는 칸으로 쓰이는 경우가 많다 (확인 필요)" → "인라인 스타일을 세는 칸이다 — 옛 CSS 2 명세의 표기다. 지금의 선택자 명세는 세 칸만 세고 …" | CSS 2 §6.4.3(위) · selectors-4 의 A · B · C 세 칸 | 고침 |
+| `2-summary.md`:228 | 사실 | `@layer` 에서 `!important` 의 층 순서가 반대 (확인 필요) → 확인 표시를 떼고 "일반 선언끼리는 나중 층이, `!important` 선언끼리는 앞선 층이 이긴다" | 02 의 「Layers」 대목 | 고침 |
+| `2-summary.md`:229 | 사실 | 개발자 도구에서 진 선언에 줄이 그어진다 (확인 필요) → 확인 표시를 뗌 | Chrome 개발자 도구 문서 "The Styles pane crosses out properties that are overridden by other properties according to the Cascading order." | 고침 |
+| `2-summary.md`:230(새 줄) | 사실 | 본문의 "`!important` 는 다른 `!important` 로만 덮인다"는 선언끼리의 말이다 — 전환 중인 값은 `!important` 보다 앞이라는 줄을 「더 들어가면」에 더함(02 의 표와 맞춘다 · 본문과 질문 5 는 두었다) | css-cascade-5 의 목록 첫 줄 "Transition declarations" · css-transitions-1 "the transition adds a style called the current value to the CSS cascade at the level defined for CSS Transitions" | 고침 |
+| `2-summary.md`:94 ~ 95 · 135 ~ 139 | 구조(제안) | 캐스케이드 용어 상자의 예 "`!important` 여부 → 명시도 → 선언 순서"와 승자 표에 레이어가 없다. 레이어를 쓰면 `!important` 끼리는 명시도보다 층이 먼저 갈린다는 줄을 표 아래에 올리는 안 | 02 의 「Layers」 대목 · Chrome 159 에서 잰 값 | 제안 |
+| `2-summary.md`:160 ~ 168 · 202 | 구조(제안) | "정당한 사용은 두 가지뿐"은 원본 팁의 판단이다 — 「구현 세부사항 대 언어 보장」 표에 "정당한 사용의 목록 = 관행상의 판단" 줄을 더하는 안 | 명세에 없는 말(명세는 `!important` 의 쓰임을 접근성 요구로만 든다) | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `!important` 가 명시도와 상관없이 일반 선언을 이기는 것 · `!important` 끼리 명시도 → 나온 순서 · 선언 하나에만 걸리는 것 · 질문 3 의 답(`class` 속성 안의 차례는 상관없다) · 질문 1 ~ 7 의 답.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### cascade-specificity/06-custom-properties
+
+본 것: `2-summary.md` 258줄 · `1-question.md` 140줄 · `3-answer.md` 259줄(657줄).
+
+대조한 출처: CSS Custom Properties 1 · 2 · CSS Values and Units 5 「Resolving in Properties」 · 「Invalid Substitution」 · CSS Properties and Values API 1 · CSS Box 4 · MDN 호환 자료 `css/at-rules/property.json` · `css/properties/custom-property.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:210 | 낡음 | `@property` "브라우저마다 지원 시점이 다르다 (확인 필요)" → Chrome 85 · Firefox 128 · Safari 16.4 부터 | 호환 자료 `property` 의 `version_added` | 고침 |
+| `2-summary.md`:254 | 사실 | `var()` 를 미디어 쿼리 · 선택자에 못 쓴다 (확인 필요) → 확인 표시를 떼고 "속성의 값 자리가 아닌 곳에서는 유효하지 않다" | css-values-5 "arbitrary substitution functions can be used in place of any part of any property’s value (including within other functional notations); and are not valid in any other context." | 고침 |
+| `2-summary.md`:255 | 사실 | "`@property` 로 `syntax` 를 준 변수는 … 부드럽게 바뀌게 할 수 있다 (확인 필요)" → "`syntax` 에 `<length>` · `<color>` 같은 타입을 준 변수는 … — 그 타입의 값으로 사이 값을 계산한다"(`syntax: '*'` 로 등록한 변수는 등록하지 않은 것과 같아 "syntax 를 준"만으로는 넓다) | css-properties-values-api-1 §2.5 "custom property values interpolate by computed value, in accordance with the type that they parsed as." · §2.4 "If the registration’s syntax is the universal syntax definition, the computed value is the same as for unregistered custom properties" · css-variables-2 의 `--*` 정의 "Animation type: discrete" | 고침 |
+| `2-summary.md`:256 | 사실 | 대체값 안의 `var()` (확인 필요) → 확인 표시를 뗌 | css-variables-2 「replace a var() function」 "If result contains the guaranteed-invalid value, and second arg was provided, set result to the result of substitute arbitrary substitution functions on second arg." | 고침 |
+| `2-summary.md`:257 | 사실 | 순환 참조 (확인 필요) → 확인 표시를 떼고 "정의되지 않은 변수와 같은 상태다"를 덧붙임 | css-variables-2 "both --one and --two compute to the guaranteed-invalid value, since their substitution contexts have been marked as cyclic." | 고침 |
+| `2-summary.md`:258 | 사실 | `getPropertyValue('--bg')` (확인 필요) → 확인 표시를 뗌 | css-variables-1 「APIs」 "They can still be accessed by their proper name via getPropertyValue()/etc." | 고침 |
+| `3-answer.md`:43 | 사실 | 정답 3번 "(초기값이 0 이라는 점은 `padding` 의 일반 지식이다 — 원본에 근거 없음 — 추론)" → "(`padding` 의 초기값이 0 이라는 점은 원본에 없다 — 명세가 정한 값이다)" | css-box-4 의 `padding-*` "Initial: 0" · Chrome 159 에서 잰 값(질문 3 의 `.box` 는 `padding-top` 이 0px) | 고침 |
+| `2-summary.md`:160 · 166 · 169 · 228 | 구조(제안) | "대체값은 변수가 정의되지 않았을 때만"은 명세로는 "변수의 값이 반드시 무효인 값일 때"다 — 선언이 없을 때 말고도 순환일 때와 `--x: initial` 로 되돌렸을 때가 든다. 「더 들어가면」에 한 줄 올리는 안(핵심 문장 4 와 질문 2 는 그대로 맞다) | css-variables-2 "a fallback value, which is used as the substitution value when the value of the referenced custom property is the guaranteed-invalid value." · "one wants to manually reset a custom property to the guaranteed-invalid value, using the keyword initial will do this." | 제안 |
+| `2-summary.md`:119 ~ 136 | 구조(제안) | 지금의 편집자 초안(2026-11-27)은 `@property` 의 세 설명자를 모두 생략할 수 있다고 적는다("While the <custom-property-name> is required, all of the descriptors are optional." · `inherits` 의 "Initial: true"). 글은 셋을 다 적은 예만 보여 틀린 곳은 없다 — 브라우저가 따라오면 (5)절에 한 줄 올리는 안 | 위의 대목(브라우저의 지원은 확인하지 않았다) | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 이름의 대소문자 구분("custom property names are not ASCII case-insensitive") · 기본 상속("Inherited: yes") · 값이 맞지 않을 때의 처리(css-values-5 "Either the property’s inherited value or its initial value depending on whether the property is inherited or not, respectively, as if the property’s value had been specified as the unset keyword." 와 "rather than falling back to an earlier value in the cascade") · `:root` 의 명시도 (0,1,0) · `inherits: false` 일 때 자손이 `initial-value` 를 보는 것 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### cascade-specificity/07-custom-properties-scope
+
+본 것: `2-summary.md` 247줄 · `1-question.md` 173줄 · `3-answer.md` 255줄(675줄).
+
+대조한 출처: CSS Custom Properties 1 · 2 · CSS Values and Units 5 「Invalid Substitution」 · CSS Properties and Values API 1.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:228 ~ 229 | 문장 | 「관련 자료」의 마지막 줄과 `## 용어 풀이` 사이에 빈 줄이 없었다 → 빈 줄을 넣음(제목 줄은 그대로) | 다른 주제의 같은 자리 | 고침 |
+| `2-summary.md`:244 | 사실 | 변수도 폴백도 없으면 계산값 시점에 무효 → `unset` 처럼 (확인 필요) → 확인 표시를 뗌 | css-values-5 「Invalid Substitution」의 "Otherwise" 갈래(06 의 대목)와 "The same would happen if the custom property itself was unset, or contained an invalid var() function." | 고침 |
+| `2-summary.md`:245 | 사실 | 값이 속성에 맞지 않으면 폴백도 쓰이지 않는다 (확인 필요) → 확인 표시를 뗌 | 같은 절의 예 `:root { --not-a-color: 20px; } p { background-color: var(--not-a-color); }` "the <p> elements will have transparent backgrounds" · 폴백은 변수의 값이 반드시 무효인 값일 때만(06 의 대목) | 고침 |
+| `2-summary.md`:246 | 사실 | `inherits: false` "그러면 이 문서의 스코프 규칙이 달라진다 (확인 필요)" → "그러면 자손은 조상의 값이 아니라 등록할 때 준 초기값을 보므로 …" | css-properties-values-api-1 §3.2 "controlling whether or not the property inherits by default" · §3.3 "controlling the property’s initial value" | 고침 |
+| `2-summary.md`:247 | 사실 | 이름의 대소문자 구분 (확인 필요) → 확인 표시를 뗌 | css-variables-2 "While both --foo and --FOO are valid, they are distinct properties" | 고침 |
+| `2-summary.md`:248 | 사실 | `setProperty` 로 "그 아래만 다시 칠하게 할 수 있다 (확인 필요)" → "한 요소의 변수만 바꿀 수 있다 — 인라인 스타일로 선언한 것과 같아서, 그 요소와 자손의 `var(--accent)` 만 새 값을 쓴다"("다시 칠한다"는 브라우저의 그리기에 대한 말이라 출처가 없어 값의 범위로 바꿨다) | css-variables-1 「APIs」(`getPropertyValue()` · `setProperty()` 로 이름 그대로 다룬다) · 상속("Inherited: yes") | 고침 |
+| `2-summary.md`:106 ~ 107 · 186 · 219 | 구조(제안) | 06 과 같다 — "폴백은 변수가 정의되지 않았을 때만"에 순환 · `initial` 의 경우를 「더 들어가면」에 한 줄 올리는 안 | 06 의 대목 | 제안 |
+
+문장 다듬기: 1줄(빈 줄 하나 — 위 표).
+
+맞다고 확인한 것(고치지 않음): 선언된 요소와 자손에서만 보이는 것(상속) · 가장 가까운 조상의 값 · `:root` 에 같은 이름이 있으면 폴백이 쓰이지 않는 것 · 한 요소에서 변수 선언끼리 명시도로 겨루는 것 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### cascade-specificity/09-all-property
+
+본 것: `2-summary.md` 277줄 · `1-question.md` 145줄 · `3-answer.md` 244줄(666줄).
+
+대조한 출처: CSS Cascading 5 「Resetting All Properties: the all property」 · 「revert」 · 「revert-layer」 · 「revert-rule」 · CSS Display 4 · CSS Flexible Box Layout 1 · CSS Box Alignment 3 · HTML 표준 「Rendering」 · MDN 호환 자료 `css/properties/all.json` · `css/types/global_keywords.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:190 | 이해 | 「어디서 틀리나 2」 "`inline` 이 되는 것은 사실이지만" — 바로 앞 줄이 블록 수준으로 바뀐다고 해 앞뒤가 엇갈려 읽힌다 → "지정된 값이 `inline` 이 되는 것은 사실이지만"(정답 7번의 제목 "지정값은 `inline` 이지만"과 맞춘다) | css-flexbox-1 "The display value of a flex item is blockified" · Chrome 159 에서 잰 값(flex 컨테이너 안의 `all: unset` `h3` 는 계산된 `display` 가 `block`) | 고침 |
+| `2-summary.md`:273 | 사실 | `direction` · `unicode-bidi` 가 빠진 까닭 "… 망가뜨리지 않게 하려는 것으로 보인다 (확인 필요)" → "명세는 이렇게 적는다 — 두 속성은 사실 마크업 수준의 기능이라, 글 방향은 작성자의 스타일시트가 아니라 HTML 의 `dir` 속성 같은 마크업으로 정해야 한다" | css-cascade-5 "Note: The excepted CSS properties direction and unicode-bidi are actually markup-level features, and should not be set in the author’s style sheet. … Authors should use the appropriate markup, such as HTML’s dir attribute, instead." | 고침 |
+| `2-summary.md`:274 | 사실 | `all` 은 CSS 속성만 건드린다 (확인 필요) → 확인 표시를 뗌 | 같은 절 "The all property is a shorthand that resets all CSS properties except direction and unicode-bidi." | 고침 |
+| `2-summary.md`:275 | 사실 | "키보드 포커스 표시까지 사라질 수 있어 (확인 필요)" → "사라진다 — 브라우저 기본 스타일의 `:focus-visible { outline: auto; }` 도 작성자 선언인 `all: unset` 에 진다" | HTML 「Rendering」 ":focus-visible { outline: auto; }" · 출처의 차례(일반 작성자 선언이 일반 UA 선언보다 앞) · Chrome 159 에서 잰 값(포커스를 준 `all: unset` 버튼의 `outline-style` 은 `none`, 보통 버튼은 `auto`) | 고침 |
+| `2-summary.md`:276 | 사실 | `:host { all: initial; }` (확인 필요) → 명세가 드는 쓰임(위젯의 루트 요소)을 앞에 적고 확인 표시를 뗌 | css-cascade-5 "if an author specifies all: initial on an element, it will block all inheritance and reset all properties … This can be useful for the root element of a \"widget\" included in a page, which does not wish to inherit the styles of the outer page." | 고침 |
+| `2-summary.md`:277 | 낡음 | "`revert` · `revert-layer` 를 지원하기 시작한 시점은 다르다 (확인 필요)" → `all` Chrome 37 · Firefox 27 · Safari 9.1 · `revert` Chrome 84 · Firefox 67 · Safari 9.1 · `revert-layer` Chrome 99 · Firefox 97 · Safari 15.4 | 호환 자료의 `version_added` | 고침 |
+| `2-summary.md`:278(새 줄) | 낡음 | 문법 줄 `all: initial \| inherit \| unset \| revert \| revert-layer` 는 원본의 구문이다 — 지금의 편집자 초안은 `revert-rule` 을 더했다는 줄을 「더 들어가면」에 더함(문법 줄과 표는 두었다) | css-cascade-5(2026-04-13) `all` "Value: initial \| inherit \| unset \| revert \| revert-layer \| revert-rule" · "the cascaded value is rolled back such that the specified value is calculated as if the current style rule had not been present at all." · 호환 자료 `revert-rule` chrome 148 · firefox 150 · safari 27 | 고침 |
+| `2-summary.md`:161 · 167 ~ 173 | 구조(제안) | 문법 줄과 키워드 표에 `revert-rule` 줄을 더하는 안(질문 9 는 두 키워드만 묻는다) | 위의 대목 | 제안 |
+| `2-summary.md`:136 ~ 137, `3-answer.md`:92 | 구조(제안) | "`revert-layer` 는 … 바로 앞 레이어의 값을 쓴다"에 "같은 출처에 앞 레이어의 선언이 없으면 앞 출처로 물러난다"를 덧붙이는 안 | css-cascade-5 "Note: If there are no lower-precedence declarations in the same cascade origin as the revert-layer value, the cascaded value will roll back to the previous origin." | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `all` 이 커스텀 속성을 건드리지 않는 것("It does not reset custom properties") · 키워드만 받는 것("It only accepts the CSS-wide keywords.") · `display` 의 초기값 `inline` · `align-self` 의 초기값 `auto` · 작성자 출처의 `revert` 가 사용자 → UA 로 물러나고 거기에도 없으면 `unset` 과 같은 것 · 질문 2(Chrome 159 에서 `align-self` 가 `auto` 가 되고 버튼이 컨테이너의 너비 400px 로 늘어남) · 질문 3(테두리 `rgb(255, 99, 71)` · 글 방향 `rtl`) · 질문 1 ~ 9 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 2 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 이 영역의 다음 묶음이 알아야 할 것(묶음 05 에서 더한 것)
+
+- 캐스케이드 갈래의 글도 본문과 질문에는 틀린 곳이 없었다 — 고친 것은 거의 「더 들어가면」의 `(확인 필요)` 줄과 지원 범위 칸이다. 틀린 것은 원본 팁의 `@layer` 자리 하나(레이어 밖이 일반 선언에서 더 세고 `!important` 에서는 레이어 안이 더 세다 — 원본은 둘 다 거꾸로다)였다. `layer` 를 다루는 글이 나오면 같은 대목(「Layers」 · §6.4.3)으로 대조한다.
+- 변수의 글: `var()` 의 치환과 "계산값 시점의 무효"는 Level 2 초안에서 CSS Values 5 로 옮겨 갔다 — 대목을 찾을 때 css-values-5 의 「Resolving in Properties」 · 「Invalid Substitution」을 본다. 폴백이 쓰이는 조건은 "선언이 없을 때"가 아니라 "값이 반드시 무효인 값일 때"다(순환 · `initial` 포함).
+- CSS 전역 키워드에 `revert-rule` 이 더해졌다(편집자 초안 2026-04-13 · Chrome 148 · Firefox 150 · Safari 27). `initial-inherit-unset-revert` 류의 글에서 키워드의 목록을 "다섯"이라고 세면 대조한다.
+- `@property` 의 설명자는 지금의 초안에서 모두 생략할 수 있다 — "셋 다 꼭 적어야 한다"는 문장이 나오면 초안과 브라우저의 동작을 따로 확인한다.
