@@ -105,3 +105,118 @@
 - `check_notes.py --all`: 고치기 전 901 PASS / 0 FAIL → 고친 뒤 901 PASS / 0 FAIL. `check_question_form.py --all` · `gen_area_readme.py --check` · 두 시험 묶음 통과.
 - 불변식 1: 다섯 주제 모두 `origin/main` 과 견준 제목 줄의 차이 0 · 질문 수(6 · 20 · 11 · 20 · 12)와 정답 번호 수가 고치기 전과 같다 · 파일 목록이 같다 · `1-question.md` 는 한 줄도 바뀌지 않았다.
 - 다음 묶음이 알아야 할 것: 이 영역의 앞쪽 주제는 원고를 옮긴 글이라 실험 기록이 없고, 틀린 곳은 끝의 `[Claude 추가]` 와 용어 풀이의 한 줄 요약에 몰려 있다(비유가 사실과 반대 · 설정의 범위가 원문보다 넓음 · 제품의 바뀐 이름과 바뀐 기본값). 정답 글에 굵은 글씨가 따옴표 안에서 닫힌 곳(`"…**"`)이 있는데 틀린 것이 아니다 — 밖으로 옮기면 뒤에 한글이 붙을 때 굵은 글씨가 깨지므로 고치지 않는다.
+
+## 묶음 02 (kafka-why-fast ~ orchestration-choreography) — 기준 `7144d192`
+
+이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 돌려 볼 실험 기록은 없고, 글의 수식(WAF · 가용성의 곱 · 매핑 테이블의 크기)은 손으로 다시 셈했다. 받은 원문은 저장소에 싣지 않았다.
+
+### kafka-why-fast
+
+본 것: `2-summary.md` 361줄 · `1-question.md` 17줄 · `3-answer.md` 35줄.
+
+대조한 출처: Apache Kafka 저장소의 `docs/design/design.md` · `docs/operations/hardware-and-os.md` · `docs/getting-started/upgrade.md` · `storage/.../LogValidator.java` · 3.6.0 과 3.9.0 태그의 `docs/ops.html` · `docs/upgrade.html` · Apache 위키의 KIP-1150.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:17 | 사실 | (없음) → "*(600 MB/s는 Kafka 설계 문서가 든 수인데, 디스크 한 대가 아니라 7200rpm SATA 디스크 여섯 대를 묶은 배열에서 잰 순차 쓰기다. 같은 문서는 그 배열의 랜덤 쓰기를 약 100 kB/s로 적고 차이를 "6000배 넘게"라고 한다.)*" | 글은 "같은 HDD 기준 … 같은 디스크인데"라고 적어 디스크 한 대의 수로 읽혔다. 원문: "the performance of linear writes on a JBOD configuration with six 7200rpm SATA RAID-5 array is about 600MB/sec but the performance of random writes is only about 100kB/sec--a difference of over 6000X." — <https://github.com/apache/kafka/blob/trunk/docs/design/design.md>. 원고의 표와 정답 1 의 글은 그대로 두고 조건만 덧붙였다 | 고침 |
+| `2-summary.md`:99 · `3-answer.md`:11 | 사실 | "압축도 프로듀서가 배치 단위로 하고 브로커는 풀지 않는다." → "압축도 프로듀서가 배치 단위로 한다. 브로커는 받을 때 배치를 검증하려고 한 번 풀어 볼 뿐, 압축된 그대로 로그에 쓰고 컨슈머에게도 압축된 채로 보낸다(브로커·토픽의 압축 설정이 프로듀서와 다를 때만 다시 압축한다)." · 정답 2 의 "(… 브로커는 안 풂)" → "(… 브로커는 받을 때 검증하려고 풀어 볼 뿐 압축된 그대로 저장·전달한다)" | 원문: "The broker decompresses the batch in order to validate it. … This batch of messages is then written to disk in compressed form. The batch will remain compressed in the log and it will also be transmitted to the consumer in compressed form." — 같은 설계 문서. 다시 압축하는 조건은 `LogValidator.java` 의 주석 "We cannot do in place assignment in one of the following situations: 1. Source and target compression codec are different" | 고침 |
+| `2-summary.md`:342 | 낡음 | "…Kafka 브로커에 바로 적용되지는 않는다**(정확한 현황은 확인 필요)." → "…**(Kafka 설계 문서도 커널 안에서 암호화하는 `SSL_sendfile`은 지금 지원하지 않아 SSL을 켜면 `sendfile`을 쓰지 않는다고 적는다. JDK 쪽의 현황은 확인하지 못했다)." | 원문: "TLS/SSL libraries operate at the user space (in-kernel `SSL_sendfile` is currently not supported by Kafka). Due to this restriction, `sendfile` is not used when SSL is enabled." — 같은 설계 문서. JDK 의 `SSLEngine` 이 kTLS 를 쓰는지는 열지 않았다 | 고침 |
+| `2-summary.md`:354 | 낡음 | "3.6에서 early access, 3.9에서 GA(정확 버전은 확인 필요)." → "3.6에서 early access, 3.9에서 GA(production ready)가 됐다." | 3.6.0 의 `upgrade.html`: "Early access of tiered storage feature is available, and it is not recommended for use in production environments." · 3.9.0 의 `upgrade.html`: "Tiered storage is now a production ready feature." | 고침 |
+| `2-summary.md`:355 | 낡음 | 'KIP-1150 "Diskless Topics" 제안)' → '채택된 KIP-1150 "Diskless Topics")' | 위키의 KIP-1150 쪽 상태 줄이 "Current state: Accepted" 다 — <https://cwiki.apache.org/confluence/x/agyWF> | 고침 |
+| `2-summary.md`:321 | 구조 | "따라 친 원본 노트(직접 작성)" 줄이 저장소 밖 PC 의 절대 경로를 싣고 있다. 안: 아래 「출처」 절처럼 저장소 이름부터의 경로로 줄인다 | 같은 꼴이 `cs/` 의 246 파일에 있어 이 묶음에서만 고치지 않았다(lsm-tree:131 · nand-flash:211 도 같다) | 제안 |
+
+- 대조해 그대로 둔 것: KRaft 가 3.3 에서 production-ready · 4.0 에서 ZooKeeper 모드가 빠짐("at least 3.3.x (the first version when KRaft mode was deemed production ready)" · "Apache Kafka 4.0 only supports KRaft mode - ZooKeeper mode has been removed") · 일반 경로의 "four copies and two system calls" · 컨슈머가 따라붙으면 디스크 읽기가 없다는 것("you will see no read activity on the disks whatsoever") · 기본 flush 설정이 fsync 를 끈다는 것("We recommend using the default flush settings which disable application fsync entirely") · dirty 페이지가 밀리면 쓰는 프로세스가 막힌다는 것("it will eventually cause the writing process to block").
+- 질문과 정답: 일곱 질문 모두 정리 글만으로 풀 수 있고 번호가 맞물린다. 정답 6 의 ⑤ ⑥ 은 정리 글의 「컨슈머 · 컨슈머 그룹」 · 「리더 · 팔로워 · ISR」에 있다.
+
+갈래별 수 — 사실 2 · 질문정답 0 · 낡음 3 · 이해 0 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
+
+### lsm-tree
+
+본 것: `2-summary.md` 173줄 · `1-question.md` 16줄 · `3-answer.md` 31줄.
+
+대조한 출처: RocksDB 위키의 "RocksDB Bloom Filter" · Apache Cassandra 저장소의 `conf/cassandra.yaml`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:150 | 낡음 | "key당 10비트 정도에서 ~1% 수준이 흔히 인용된다(확인 필요)." → "key당 10비트 정도에서 ~1% 수준이다(RocksDB 문서의 수 — 9.9비트에서 1%)." | 원문: "9.9 bits per key (1% false positive rate)" · "This generates filters using about 10 bits of space per key" — <https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter> | 고침 |
+| `2-summary.md`:22 · :41 · :68 | 구조 | 절의 번호가 2 → 4 → 3 차례로 놓여 있다(원고의 3절 「읽기와 그 대가」가 틀의 「쓰이는 자료구조·알고리즘」 아래로 옮겨져 4절 Compaction 뒤에 온다). 4절은 "읽기가 느려지고"로 시작해 3절의 read amplification 을 먼저 알아야 읽힌다. 안: 3절을 「동작·원리」 안의 2절 뒤로 옮긴다 | 절의 차례를 바꾸는 일이다(불변식 3) | 제안 |
+
+- 대조해 그대로 둔 것: Cassandra 의 기본 compaction 이 STCS(`# default_compaction: class_name: SizeTieredCompactionStrategy`).
+- 질문과 정답: 여섯 질문 모두 정리 글만으로 풀 수 있다. 정답 4 의 "대역폭과 지연을 잠식한다"는 정리 글에 없는 덧말이지만 답의 뼈대(시키지 않은 쓰기 = write amplification)는 4절에 있다.
+- 읽어서 틀린 곳을 찾지 못해 출처를 열지 않은 것: `[Claude 추가]` D 의 LevelDB · RocksDB 의 풀이, A 의 "최악엔 디스크 2배" · "레벨당 ~10배".
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
+
+### multi-tenancy
+
+본 것: `2-summary.md` 349줄 · `1-question.md` 49줄 · `3-answer.md` 116줄.
+
+대조한 출처: PostgreSQL 문서 "Row Security Policies" · Microsoft Learn 의 "Row-level security" · AWS Well-Architected SaaS Lens 의 "Silo, pool, and bridge models" · OWASP Top 10 저장소의 A01(2021 · 2025).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:81 | 이해 | "위로 갈수록 격리가 약하고 싸다." → "아래 그림에서 아래로 갈수록 격리가 약하고 싸다." | 바로 아래 그림은 위가 "강함(인스턴스 분리)" · 아래가 "약함(행 단위)"이라 문장과 반대였다. 정답 2 의 차례(행 단위 → … → 인스턴스 분리 = 약 → 강)와도 그림이 맞다 | 고침 |
+| `2-summary.md`:122 | 이해 | "그건 다음 절(권한 누수)이 아니라 인가(authorization) 모델의 몫이다." → "그건 뒤의 「권한 누수」 절이 다루는 데이터 누수가 아니라 인가(authorization) 모델의 몫이다." | 「권한 누수」는 다음 절이 아니라 두 `##` 뒤(「장애 시나리오와 대처」)에 있다 | 고침 |
+| `2-summary.md`:181 | 이해 | "저장소만 보면 절반(L6·L8)은 안 보인다." → "저장소만 보면 이 가운데 둘(L6·L8)은 안 보인다." | 여덟 가운데 둘은 절반이 아니다. 질문 5 · 정답 5 도 "경로 둘"이라고 한다 | 고침 |
+| `2-summary.md`:309 | 이해 | "같은 폴더의 형제 주제: `../../ops-patterns/`" → "다른 영역의 주제 묶음: `../../ops-patterns/`" | 가리키는 곳이 같은 폴더가 아니라 `cs/ops-patterns/` 영역이다 | 고침 |
+| `2-summary.md`:310 | 사실 | "OWASP, "Broken Access Control" / IDOR — 권한 누수(L1~L8)의 보안 관점 원 출처. *(… 확인 필요)*" → "OWASP Top 10의 A01 "Broken Access Control" — 권한 누수를 보안 쪽에서 부르는 이름이다. 흔한 취약점의 하나로 "고유 식별자를 넣어 남의 계정을 보거나 고칠 수 있는 것(insecure direct object references)"을 든다(2021·2025판 모두 1위). L1~L8이라는 분류는 원고의 것이다." | L1 ~ L8 의 분류는 OWASP 에 없다 — 한 줄 요약이 원문보다 넓었다. 원문: "Permitting viewing or editing someone else's account by providing its unique identifier (insecure direct object references)" · 2025: "Maintaining its position at #1 in the Top Ten" · 2021: "Moving up from the fifth position" — <https://github.com/OWASP/Top10> 의 `2025/docs/en/A01_2025-Broken_Access_Control.md` · `2021/docs/en/A01_2021-Broken_Access_Control.md` | 고침 |
+| `2-summary.md`:339 | 사실 | "단, DB superuser·`BYPASSRLS` 권한은 예외라 운영 계정 관리가 함께 필요하다. *(확인 필요 — DB별 세부 문법)*" → "단, 예외가 있다 — PostgreSQL에서는 superuser와 `BYPASSRLS` 속성을 가진 역할이 정책을 늘 건너뛰고, **테이블 소유자도 기본으로는 건너뛴다**(`ALTER TABLE ... FORCE ROW LEVEL SECURITY`를 걸어야 소유자에게도 적용된다). 애플리케이션이 테이블 소유자 계정으로 접속하면 RLS가 걸러 주지 않으므로 접속 계정 관리가 함께 필요하다. SQL Server는 문법이 달라 `CREATE SECURITY POLICY`와 인라인 테이블 값 함수로 건다." | 빠진 예외(테이블 소유자)가 "쿼리를 우회할 수 없다"를 가장 흔히 깨는 경우다. 원문: "Superusers and roles with the `BYPASSRLS` attribute always bypass the row security system when accessing a table. Table owners normally bypass row security as well, though a table owner can choose to be subject to row security with `ALTER TABLE ... FORCE ROW LEVEL SECURITY`." — <https://www.postgresql.org/docs/current/ddl-rowsecurity.html> · "Implement RLS by using the CREATE SECURITY POLICY Transact-SQL statement, and predicates created as Inline table-valued functions." — <https://learn.microsoft.com/en-us/sql/relational-databases/security/row-level-security> | 고침 |
+| `2-summary.md`:340 | 이해 | "§3의 리소스 편중을 부르는 표준 용어다." → "위 「리소스 편중」 절의 현상을 부르는 표준 용어다." | 이 글의 절에는 번호가 없다(§3 은 원고의 번호다) | 고침 |
+| `1-question.md`:27 (질문 12) | 구조 | "이 한 줄 요구사항(운영자가 결제를 보류한다)"이라는 글귀와 "되돌릴 권한"은 정리 글에 없다 — 정리 글에는 운영자 조작의 보기(보류 · 통지 …)와 권한 단계(조회만 / 정정까지 / 승인필요)만 있다. 안: 정리 글의 「현장에서 만나는 상황 — 인가 구멍」에 "운영자가 결제를 보류한다" 한 줄에 빠진 결정(어느 운영자 · 푸는 권한)을 한 문단 덧붙인다 | 힌트가 답의 방향을 주어 풀 수는 있다. 덧붙일 글의 줄기가 원고에 없어 고르시도록 남긴다 | 제안 |
+| `2-summary.md`:330 | 구조 | 용어 풀이의 "결과적 일관성"이 본문 · 질문 · 정답 어디에도 쓰이지 않는다. 안: 줄을 지우거나 expand-contract 의 공존 구간에 이어 쓴다 | 틀린 글이 아니다 | 제안 |
+
+- 대조해 그대로 둔 것: silo · pool · bridge("These patterns fall into one of three categories—silo, bridge, and pool" · "each tenant of your system has a separate database … we refer to this as a silo").
+- 질문과 정답: 스무 질문의 번호와 정답이 맞물린다. 질문 14 의 "원장이 대신할 수 없는 까닭"은 `[Claude 추가]` 에 있다. 질문 19 · 20 은 정리 글의 한 줄(「전체 흐름」의 판별 · 핵심 문장)에서 풀어 쓴 답이다.
+
+갈래별 수 — 사실 2 · 질문정답 0 · 낡음 0 · 이해 5 · 문장 0줄 · 구조 제안 2 · 확인하지 못함 0.
+
+### nand-flash
+
+본 것: `2-summary.md` 253줄 · `1-question.md` 17줄 · `3-answer.md` 35줄.
+
+대조한 출처: OSTEP 44장 "Flash-based SSDs" · util-linux 저장소의 `fstrim.8.adoc` · `fstrim.timer` · NVM Express 의 FDP 글 · SK hynix 뉴스룸의 321단 양산 글.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:191 · `3-answer.md`:15 | 사실 | "p≈0.6 → … WAF 3~10" → "p≈0.6~0.9 → … WAF 2.5~10" · 정답 3 의 "p≈0.6\~0.9 → WAF 3\~10" → "… WAF 2.5\~10" | 같은 글의 수식 WAF = 1 / (1 − p) 로 다시 셈하면 p = 0.6 → 2.5 · p = 0.9 → 10 이다. p ≈ 0.6 하나로는 10 이 나오지 않는다(그림의 블록은 유효 5 / 8 = 0.625 → 2.7). 정리 글의 p 범위를 정답 3 과 맞췄다 | 고침 |
+| `2-summary.md`:151 | 이해 | "실제 스파이크 폭은 장치마다 다름[?] — p99" → "… 장치마다 다름 — p99" | 남은 표시 `[?]`. 앞의 수는 든 출처와 맞다. 원문: "read latencies are quite good, taking just 10s of microseconds to complete. … erases are quite expensive, taking a few milliseconds typically." — <https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf> | 고침 |
+| `2-summary.md`:71 | 낡음 | "워드라인(게이트)을 200~300층 깔아두고" → "워드라인(게이트)을 200~300층(2024년 말부터는 321층 제품도 양산된다) 깔아두고" | 원문: "SK hynix began mass production of the world's first 321-layer 1Tb 4D TLC NAND"(2024-11-21) — <https://news.skhynix.com/sk-hynix-starts-mass-production-of-world-first-321-high-nand/>. 정답 6 의 "200\~300층"은 정리 글의 수와 같아 그대로 두었다 | 고침 |
+| `2-summary.md`:223 | 낡음 | "…권장된다(확인 필요: 배포판별 기본값)." → "…권장된다(util-linux의 `fstrim.timer`는 주 1회 돌고, `fstrim` 매뉴얼도 대부분의 데스크톱·서버에는 주 1회면 충분하다고 적는다. 이 타이머를 기본으로 켜 두는지는 배포판마다 다르다)." | 원문: "Running fstrim frequently, or even using mount -o discard, might negatively affect the lifetime of poor-quality SSD devices. For most desktop and server systems a sufficient trimming frequency is once a week." · `fstrim.timer` 의 `OnCalendar=weekly` — <https://github.com/util-linux/util-linux/tree/master/sys-utils> | 고침 |
+| `2-summary.md`:241 | 낡음 | "p를 낮춘다(확인 필요: 표준화 시점·지원 제품)." → "p를 낮춘다(NVM Express가 TP4146으로 비준한 표준이다. 지원 제품은 확인하지 못했다)." | 원문: "Download the recently ratified specification, TP4146, on the NVM Express website" · "FDP defines hints that the host specifies based on the logical block addresses being written which the device then uses for optimal physical media placement." — <https://nvmexpress.org/nvmeflexible-data-placement-fdp-blog/> | 고침 |
+| `1-question.md`:5 · `2-summary.md`:200 · `3-answer.md`:7 | 구조 | 질문 1 과 핵심 문장은 네 제약(페이지 단위 · 블록 지우기 · 덮어쓰기 불가 · 유한 수명)이 "전부" 직렬 배선이라는 한 결정에서 나온다고 하는데, 본문 1절이 직렬 구조에서 끌어내는 것은 앞의 둘뿐이고, 정답 1 도 유한 수명은 "전자를 절연층 너머로 통과시킬 때의 손상"(2절 — 셀의 원리)으로 풀이한다. 안: 핵심 문장과 질문을 "접근 단위의 두 제약은 직렬 배선에서, 덮어쓰기 불가와 유한 수명은 전하를 가두는 셀의 원리에서"로 나눈다 | 질문의 글과 글의 줄기를 바꾸는 일이다. NOR 플래시에도 지우기 · 수명의 제약이 있는지는 출처를 열지 않았다 | 제안 |
+| `2-summary.md`:91 · :105 · :157 · :172 | 구조 | 절의 번호가 5 → 7 → 6 → 8 → 10 → 9 차례다(원고의 절이 틀의 `##` 아래로 나뉘면서 섞였다). 7절 RMW 는 6절 FTL 보다 먼저 와도 읽히지만, 10절 「Kafka로 돌아와서」는 "p=0 → WAF=1"을 쓰는데 p 와 WAF 의 풀이는 뒤의 9절에 있다. 안: 9절을 10절 앞으로 | 절의 차례를 바꾸는 일이다 | 제안 |
+| `2-summary.md`:59 ~ 62 | 사실 | 셀 종류별 P/E 횟수(SLC ~100,000 · MLC ~3,000 · TLC ~1,000 · QLC ~300) | OSTEP 은 SLC 100,000 · MLC 10,000 을 든다("MLC-based blocks as having a 10,000 P/E cycle lifetime … usually 100,000 P/E cycles") — MLC 의 수가 글과 다르다. 다만 OSTEP 의 수는 옛 평면 NAND 의 것이고 TLC · QLC 의 수는 실려 있지 않다. 공정 세대마다 다른 어림값이라 다른 1차 출처 없이 고치지 않았다 | 확인하지 못함 |
+
+- 다시 셈해 맞은 것: 1 TB / 4 KB = 2.5억 엔트리 × 4 B ≈ 1 GB · 1 TB × P/E 1,000 = 1 PB, WAF 5 면 200 TB · p = 0.8 → 80 복사 + 20 기록 = WAF 5 · TLC → QLC 용량 4/3(+33%).
+- 질문과 정답: 일곱 질문의 번호와 정답이 맞물린다. 질문 3 의 "5 ~ 10배"는 정리 글 194줄의 글귀 그대로다.
+
+갈래별 수 — 사실 1 · 질문정답 0 · 낡음 3 · 이해 1 · 문장 0줄 · 구조 제안 2 · 확인하지 못함 1.
+
+### orchestration-choreography
+
+본 것: `2-summary.md` 603줄(고친 뒤 609줄) · `1-question.md` 45줄 · `3-answer.md` 109줄.
+
+대조한 출처: Garcia-Molina · Salem 의 논문 "Sagas"(SIGMOD 1987) · microservices.io 의 "Pattern: Saga" · Spring for Apache Kafka 저장소의 `KafkaTemplate.java` · `KafkaOperations.java`. Spring 코드 예는 브로커 없이 돌리지 못해 소스의 서명과 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:265 | 질문정답 | (없음) → "God Service로 커지는 것을 막는 원칙 한 줄: **조율자는 순서(조율)만 알고, 업무 규칙은 각 참여자에 둔다.** *(Claude 보강 — 원고에는 비대화의 지적만 있고 이 문구는 없다)*" | 질문 6 의 둘째 물음("막는 원칙 한 줄은?")의 답이 정답 6 에만 있었다(정답도 "원본에 없음 — 내 추론"이라고 적는다). 덧붙인 것은 정답 6 의 문장이다 | 고침 |
+| `2-summary.md`:342 | 질문정답 | (없음) → "발행자는 다음에 누가 듣는지 모르므로, **이벤트를 발행했는데 아무도 듣지 않는 상황**(구독 누락·소비자 부재)은 코드로는 드러나지 않는다. 발행량 대비 소비량·소비 지연(consumer lag) 같은 운영 지표와 데드레터 알림으로 잡는다. *(Claude 보강 — …)*" | 질문 8 의 답이 정답 8 에만 있었다. 덧붙인 것은 정답 8 의 줄기다 | 고침 |
+| `2-summary.md`:487 | 사실 | (없음) → "위 코드는 뼈대만 보인 것이다. `kafkaTemplate.send()`는 비동기라 결과를 `CompletableFuture`로 돌려주고, 브로커가 받지 못해도 그 자리에서 예외가 나지 않는다. 실제 코드에서는 이 future가 성공으로 끝난 것을 확인한 뒤에 `markPublished()`를 불러야 "실패하면 다음 주기에 재시도"가 성립한다." | 코드의 주석 "실패하면 다음 주기에 재시도된다"는 `send()` 가 실패를 그 자리에서 던질 때만 맞다 — 그대로 두면 유실을 막으려는 Outbox 의 예가 유실을 낸다. 서명: `CompletableFuture<SendResult<K, V>> send(String topic, @Nullable V data);` · "@return a Future for the SendResult" — <https://github.com/spring-projects/spring-kafka/blob/main/spring-kafka/src/main/java/org/springframework/kafka/core/KafkaOperations.java>. 코드 블록은 고치지 않고 아래에 한 문단을 달았다 | 고침 |
+| `2-summary.md`:600 | 낡음 | "…재해석했다. *(확인 필요 — 논문 연도)*" → "…재해석했다(논문의 저작권 줄이 "1987 ACM"이다)." | 논문 첫 쪽: "SAGAS · Hector Garcia-Molina · Kenneth Salem · Department of Computer Science · Princeton University" · "© 1987 ACM 0-89791-236-5/87/0005/0249" — <https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf>. "Long lived transactions (LLTs) hold on to database resources for relatively long periods of time"도 글의 풀이와 같다 | 고침 |
+| `2-summary.md`:571 | 낡음 | "형제 주제 후보 … *(Claude 보강 — 실존 경로 아님, 추출 후보)*" 뒤에 "그 뒤 같은 폴더에 [event-sourcing](../event-sourcing/)(이벤트 소싱·CQRS)과 [outbox-vs-dispatch-log](../outbox-vs-dispatch-log/)(Outbox)가 생겼다." 를 덧붙임 | 두 폴더가 지금 `cs/systems/` 에 있고 event-sourcing 의 정리 글이 CQRS 를 다룬다 | 고침 |
+| `2-summary.md`:150 · :166 · `3-answer.md`:20 | 사실 | ACID 표의 "원자성 ❌ — 중간 상태가 외부에 보인다" · 정답 3 의 "원자성(A)·격리성(I)을 포기" — 중간 상태가 보이는 것은 격리성이 없어서이고, Saga 는 보상으로 "결국 전부 되거나 전부 되돌려진다"를 지킨다고 보는 글이 있다. 안: 원자성 줄을 "△ 자동 롤백이 없다 — 보상을 직접 짜야 결국 전부 / 전무가 된다"로 | microservices.io 의 Saga 쪽은 단점으로 "Lack of automatic rollback" 과 "Lack of isolation (the "I" in ACID)" 둘만 든다 — 원자성을 잃는다고는 적지 않는다. 그러나 "Saga 는 ACD" 라고 적었다는 책(Microservices Patterns 4장)은 열지 못했고, 고치면 질문 3 의 답이 바뀐다 | 확인하지 못함 |
+| `3-answer.md`:46 (정답 8) | 구조 | "일정 시간 처리되지 않은 이벤트를 데드레터 큐로 보내"는 듣는 쪽이 있을 때의 장치다 — 구독자가 아예 없으면 데드레터로 보낼 주체도, 그 그룹의 lag 지표도 없다. 안: "토픽마다 기대하는 소비자 그룹의 목록을 두고, 그 그룹의 커밋 위치가 발행 위치를 따라오는지 본다"로 | 정답이 스스로 "내 추론"이라고 밝힌 대목이고 틀을 다시 쓰는 일이라 남긴다 | 제안 |
+| `1-question.md`:37 (질문 17) | 구조 | 괄호가 답의 목록을 통째로 싣는다("최소 넷 — 방식·조율자 위치·피벗 위치·보상 순서·멱등키 정책 등"). 안: "최소 넷"만 남긴다 | 질문의 글을 바꾸는 일이고 틀린 글은 아니다(묶음 01 의 event-sourcing 질문 19 · 20 과 같은 꼴) | 제안 |
+
+- 다시 셈해 맞은 것: 0.999⁵ = 0.99501(글의 99.5%).
+- 대조해 그대로 둔 것: 두 방식의 정의("Choreography - each local transaction publishes domain events that trigger local transactions in other services · Orchestration - an orchestrator (object) tells the participants what local transactions to execute") · Outbox 가 필요한 까닭("a service must atomically update its database and publish a message/event. It cannot use the traditional mechanism of a distributed transaction").
+- 질문과 정답: 열여덟 질문의 번호와 정답이 맞물린다. 질문 7(프로세스 매니저) · 16(effectively-once)의 답은 `[Claude 추가]` 에 있다.
+
+갈래별 수 — 사실 1 · 질문정답 2 · 낡음 2 · 이해 0 · 문장 0줄 · 구조 제안 2 · 확인하지 못함 1.
+
+### 묶음 02 의 검사
+
+- `check_notes.py --all`: 고치기 전 901 PASS / 0 FAIL → 고친 뒤 901 PASS / 0 FAIL. `check_question_form.py --all` · `gen_area_readme.py --check` · 두 시험 묶음(387 · 35) 통과.
+- 불변식 1: 다섯 주제 모두 `origin/main` 과 견준 제목 줄의 차이 0 · 질문 수(7 · 6 · 20 · 7 · 18)와 정답 번호 수가 고치기 전과 같다 · 파일 목록이 같다 · `1-question.md` 는 한 줄도 바뀌지 않았다.
+- 다음 묶음이 알아야 할 것: ① `[Claude 추가]` 의 "(확인 필요)" 표시는 거의 다 1차 출처 한 번으로 풀린다(이 묶음에서 여덟 곳) — 지우기 전에 원문을 열어 맞는지와 빠진 예외가 없는지를 함께 본다(RLS 의 테이블 소유자처럼). ② 원고의 절을 틀의 `##` 아래로 옮긴 글은 절의 번호가 섞여 있고 "다음 절" · "§3" · "위로 갈수록" 같은 가리킴말이 옮긴 뒤의 자리와 어긋난다. ③ 정답이 "원본에 없음 — 내 추론"이라고 적은 질문은 정리 글에 답이 없다. ④ 글의 수식이 있으면 범위의 두 끝을 다시 셈한다.
