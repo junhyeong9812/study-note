@@ -123,7 +123,7 @@ case Call x -> {
   - **이름 → 칸 번호.** 함수가 선언한 변수에 0, 1, 2…를 매긴다. 실행 때는 `LOAD 1`처럼 배열의 칸을 바로 읽는다. 해시도 사슬도 없다.
   - **제어 흐름 → 점프.** `while`은 "조건, 거짓이면 끝으로 점프, 몸통, 처음으로 점프"가 된다. 끝의 주소는 몸통을 다 적어야 알므로, 빈칸으로 적어 두고 나중에 채운다.
     - *뒤채움(backpatching)*: 아직 모르는 점프 목적지를 비워 두고, 목적지가 정해진 뒤 돌아가 채우는 기법.
-  - **없는 이름 찾기.** 번호를 매기려면 선언을 찾아야 한다. 못 찾으면 실행하기 전에 오류다(7절).
+  - **없는 이름 찾기.** 번호를 매기려면 선언을 찾아야 한다. Mini처럼 모든 이름에 번호를 매기는 번역기는 못 찾으면 실행하기 전에 오류를 낸다(7절 — 전역을 실행 때 이름으로 찾는 언어는 다르다).
 
 ```text
   i = 0; s = 0; while (i < N) { s = s + i * 2; i = i + 1 }; s      (실험 C의 번역 결과에서 반복 부분 — `;` 와 `←` 뒤는 덧붙인 설명)
@@ -223,7 +223,7 @@ VM   down(1000000) → MiniError: stack overflow: 프레임 200000개(상한 200
 ```
 
 - 관찰 1 — 두 방식의 값이 같다. `1 + 2 * 3`의 피연산자 스택은 가장 깊을 때 3칸이다.
-- 관찰 2 — VM이 실행한 명령 수는 트리의 노드 방문 수보다 **많다**(251750 > 218911). 트리에 없던 `POP` · `JUMP` · `RET` 같은 명령이 생기기 때문이다. 번역이 일의 "개수"를 줄여 주지는 않는다. 사라진 것은 해시 조회다(98508 → 0).
+- 관찰 2 — VM이 실행한 명령 수는 트리의 노드 방문 수보다 **많다**(251750 > 218911). 트리에 없던 `POP` · `JUMP` · `RET` 같은 명령이 생기기 때문이다. 번역이 일의 "개수"를 줄여 주지는 않는다. 사라진 것은 해시 조회다(98508 → 0. VM 쪽 0은 센 값이 아니라, 실행 루프의 코드에 해시 맵이 아예 없다는 뜻이다).
 - 관찰 3 — 트리 평가기는 대상 언어의 호출 한 번에 `eval`을 여러 겹 부른다(`Call` → `If` → `Bin` → `Call`). 기본 스택 크기의 JVM에서 깊이 300은 됐고 1000은 죽었다(3회 같음). `-Xss64m`을 주면 100000도 된다.
 - 관찰 4 — VM은 프레임을 자기 배열에 쌓으므로 깊이 100000이 호스트 스택과 무관하게 돈다. 상한을 넘으면 호스트의 오류가 아니라 **VM이 만든 오류**로 끝난다. 이 오류는 대상 언어의 예외로 바꿔 줄 수 있다.
 - 시간도 쟀다. 이 구현에서는 VM이 더 빠르지 않았다 — `fib(27)` 8회 가운데 뒤 5회가 트리 153~160 ms, VM 170~181 ms(한 번 더 돌린 실행의 뒤 3회는 트리 128~137 ms, VM 177~185 ms). 두 쪽 다 호스트 JVM의 JIT가 기계어로 바꾸고, 값을 `Long` 객체로 싸는 비용이 같이 들기 때문으로 **해석**한다(따로 확인하지 않음). "바이트코드면 빠르다"가 아니라는 것만 읽는다. 속도는 실험 C에서 따로 본다.
@@ -354,11 +354,12 @@ c1 과 c2 가 같은 상자인가: False
 검증 → MiniError: verify(bad): pc=2 ADD — 스택에 1개, 2개 필요
 ```
 
-- 트리 평가기는 **지나간 가지의 오류만** 본다. 없는 이름 `x`는 그 가지가 실행되는 날 터진다. 번역기는 가지를 모두 훑으므로 실행 전에 잡는다. (트리 평가기 앞에 분석 단계를 따로 두어도 된다 — 2절의 hops 계산이 그런 단계다.)
+- 트리 평가기는 **지나간 가지의 오류만** 본다. 없는 이름 `x`는 그 가지가 실행되는 날 터진다. Mini의 번역기는 가지를 모두 훑어 이름마다 칸 번호를 매기므로 실행 전에 잡는다. (트리 평가기 앞에 분석 단계를 따로 두어도 된다 — 2절의 hops 계산이 그런 단계다.)
+  - 바이트코드로 번역하면 언제나 잡히는 것은 아니다. 전역을 실행 때 이름으로 찾는 언어는 번역기가 "전역일 것"으로 보고 넘긴다. CPython 3.12.3에서 `def g(c): return 7 if c else x`는 `x`가 없어도 번역되고 `g(1)`은 7을 낸다(실험 — `x`는 `LOAD_GLOBAL`이 된다). Crafting Interpreters의 clox도 이 오류를 실행 때에야 낸다(25장).
 - 스택 기계의 명령은 "스택에 값이 몇 개 있다"를 믿고 돈다. 믿음이 깨지면 VM 자체가 망가진다.
   - Mini의 `verify`는 명령마다 스택 깊이를 따라가 본다. 점프로 갈리는 길은 작업 목록에 넣어 둘 다 본다. 부족하면 거절하고, 가장 깊은 값을 "최대 스택"으로 적어 둔다.
   - JVM이 이 일을 클래스를 연결할 때 한다. 명세 4.10은 링크 때 검증해 두면 인터프리터가 명령마다 할 비싼 검사를 뺄 수 있다고 적고, 그 첫 예로 "There are no operand stack overflows or underflows"를 든다. `max_stack`은 `Code` 속성의 한 칸이다. 클래스 파일의 생김새는 [28](../28-bytecode-reading-and-asm/2-summary.md).
-  - CPython은 바이트코드를 검증하지 않는다. `.pyc`를 읽는 `marshal` 문서는 "not intended to be secure against erroneous or maliciously constructed data"라고 경고한다.
+  - CPython은 바이트코드를 검증하지 않는다. 저장소의 `bogus_code_obj.py`는 "Broken bytecode objects can easily crash the interpreter. This is not going to be fixed."라고 적는다. `.pyc`를 읽는 `marshal` 문서는 "not intended to be secure against erroneous or maliciously constructed data"라고 경고한다.
 
 ## 쓰이는 자료구조·알고리즘
 
@@ -397,13 +398,14 @@ c1 과 c2 가 같은 상자인가: False
 - **현상**: 파이썬 판을 올린(또는 내린) 뒤 특정 모듈만 import에 실패한다.
 - **보이는 형태**: `ImportError: bad magic number in 'mod': b'\x00\x00\r\n'`(실험 환경 3.12.3에서 `.pyc`의 앞 2바이트를 바꿔 재현).
 - **원인**: 바이트코드는 구현 세부라 판마다 명령이 바뀐다. 그래서 `.pyc`의 머리에 판을 나타내는 값이 있다 — `importlib.util.MAGIC_NUMBER`는 "The bytes which represent the bytecode version number"다. 소스가 옆에 있으면 인터프리터가 다시 번역해 쓰므로 드러나지 않는다(실험: 소스를 둔 채 캐시의 앞 2바이트를 바꾸자 오류 없이 돌았고 캐시가 새로 쓰였다). 소스 없이 `.pyc`만 배포했을 때 터진다.
-- **대처**: 바이트코드는 그것을 돌릴 인터프리터와 같은 판으로 만든다(이미지 빌드 단계에서 그 이미지의 파이썬으로). 소스를 함께 넣는 편이 안전하다. JVM의 같은 증상(`Unsupported class file major version`)은 [28](../28-bytecode-reading-and-asm/2-summary.md).
+- **대처**: 바이트코드는 그것을 돌릴 인터프리터와 같은 판으로 만든다(이미지 빌드 단계에서 그 이미지의 파이썬으로). 소스를 함께 넣는 편이 안전하다. 클래스 파일에서 닮은 증상(바이트코드를 읽는 라이브러리가 내는 `Unsupported class file major version`)은 [28](../28-bytecode-reading-and-asm/2-summary.md).
 
 ### 3. 순수 파이썬 반복문이 CPU 한 코어를 다 쓴다
 
 - **현상**: 배치나 요청 하나가 느리고 프로세스의 CPU가 100%(한 코어)에 붙는다. I/O 대기는 없다.
 - **보이는 형태**: 프로파일의 시간이 파이썬 함수의 반복문 줄에 몰려 있다. 호출하는 C 함수는 안 보인다.
-- **원인**: 평가 루프는 명령 하나마다 꺼내고 가른다. 실험 환경(CPython 3.12.3)에서 1000만까지 더하는 `for` 문은 반복 한 번에 명령 7개(`FOR_ITER` · `STORE_FAST` · `LOAD_FAST` · `LOAD_FAST` · `BINARY_OP` · `STORE_FAST` · `JUMP_BACKWARD`)였고 0.941~1.016초가 걸렸다. 같은 일을 `sum(range(N))`으로 하면 0.366~0.383초였다(각 5회). 반복이 C 안에서 돌아 가르기가 없어진다.
+- **원인**: 평가 루프는 명령 하나마다 꺼내고 가른다. 실험 환경(CPython 3.12.3)에서 1000만까지 더하는 `for` 문은 `dis`로 보면 반복 한 번에 명령 7개(`FOR_ITER` · `STORE_FAST` · `LOAD_FAST` · `LOAD_FAST` · `BINARY_OP` · `STORE_FAST` · `JUMP_BACKWARD`)였고 0.941~1.016초가 걸렸다. 같은 일을 `sum(range(N))`으로 하면 0.366~0.383초였다(각 5회). 반복이 C 안에서 돌아 가르기가 없어진다.
+  - 실제로 가르는 수는 7보다 하나 적다. CPython 3.12는 이어진 `STORE_FAST` · `LOAD_FAST`를 한 명령 `STORE_FAST__LOAD_FAST`로 합쳐 두고 실행한다(`dis.dis(함수, adaptive=True)`로 보인다 — `specialize.c`의 `_PyCode_Quicken`). 7은 "번역된 명령의 수"로 읽는다.
 - **대처**: 반복을 내장 함수 · 컴프리헨션 · 배열 연산 라이브러리로 옮겨 "반복 한 번의 바이트코드 수"를 줄인다. 그래도 모자라면 런타임을 바꾸는 문제다([01](../01-compile-interpret-jit/2-summary.md) · [23](../23-jit-tiered-compilation-and-warmup/2-summary.md)). 스레드를 늘리는 것은 답이 아닐 수 있다([15](../15-gil-and-runtime-constraints/2-summary.md)).
 
 ### 4. 믿을 수 없는 바이트코드를 읽어 들인다
@@ -439,11 +441,11 @@ c1 과 c2 가 같은 상자인가: False
   - Robert Nystrom, 『Crafting Interpreters』 웹판 — 2.2.2(트리 워킹) · 7장(후위 순회) · 8.5(환경) · 10.6(클로저) · 11장(hops) · 14.1.1(트리의 지역성) · 15장(가르기 · 레지스터 기반 바이트코드 노트) · 24.3(호출 프레임) · 25.2~25.4(업밸류) <https://craftinginterpreters.com/contents.html>
   - Ierusalimschy · de Figueiredo · Celes, "The Implementation of Lua 5.0"(J.UCS 2005) — 5절(클로저와 업밸류) · 7절(레지스터 기계, 그림 10) <https://www.lua.org/doc/jucs05.pdf>
   - Python 3.12 문서 — `dis`(`MAKE_CELL` · `LOAD_CLOSURE` · `LOAD_DEREF` · `COPY_FREE_VARS`, 바이트코드는 구현 세부) <https://docs.python.org/3.12/library/dis.html> · 데이터 모델(`__closure__` · `cell_contents`) <https://docs.python.org/3.12/reference/datamodel.html> · `importlib.util.MAGIC_NUMBER` <https://docs.python.org/3.12/library/importlib.html> · `marshal` <https://docs.python.org/3.12/library/marshal.html> · What's New In Python 3.11("Inlined Python function calls") <https://docs.python.org/3.12/whatsnew/3.11.html> · 3.12(`sys.setrecursionlimit` 항목) <https://docs.python.org/3.12/whatsnew/3.12.html>
-  - CPython v3.12.3 `Python/ceval_macros.h` — `USE_COMPUTED_GOTOS` · `DISPATCH_GOTO()` <https://github.com/python/cpython/blob/v3.12.3/Python/ceval_macros.h> · GCC 13.3 설명서 6.3 "Labels as Values" — `&&` · `goto *exp;` · 점프 표 <https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Labels-as-Values.html>
+  - CPython v3.12.3 `Python/ceval_macros.h` — `USE_COMPUTED_GOTOS` · `DISPATCH_GOTO()` <https://github.com/python/cpython/blob/v3.12.3/Python/ceval_macros.h> · `Python/specialize.c` — `_PyCode_Quicken`(이어진 명령 합치기) <https://github.com/python/cpython/blob/v3.12.3/Python/specialize.c> · `Lib/test/crashers/bogus_code_obj.py` — 바이트코드 검증기를 두지 않는 까닭 <https://github.com/python/cpython/blob/v3.12.3/Lib/test/crashers/bogus_code_obj.py> · GCC 13.3 설명서 6.3 "Labels as Values" — `&&` · `goto *exp;` · 점프 표 <https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Labels-as-Values.html>
   - JVMS SE 21 — 2.5.2(스택과 `StackOverflowError`) · 2.6(프레임) <https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html> · 4.7.3(`max_stack`) · 4.10(검증) <https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html>
   - Ertl · Gregg, "The Structure and Performance of Efficient Interpreters"(JILP 5, 2003) — 초록 <https://www.jilp.org/vol5/v5paper12.pdf> · Rohou · Swamy · Seznec, "Branch Prediction and the Performance of Interpreters — Don't Trust Folklore"(CGO 2015) — 초록 <https://inria.hal.science/hal-01100647>
 - 실험 목록(2026-12-24, Linux 7.0 x86-64 · i7-13700HX · 일반 사용자)
   - Mini(Java, Temurin 21.0.5): `1 + 2 * 3`의 스택 추적 · 카운터(두 방식 + 부모를 부른 자리로 바꾼 판) · 일의 양(fib(20) · loop(100000)) · 깊은 재귀(트리 100~100000, VM 100000 · 1000000, `-Xss64m`) · 번역 결과 보기 · 검증(없는 이름 · 스택 모자람) · 시간(fib(27) · loop(3e6) 각 8회, 2회 실행)
   - 세 실행기(C, gcc 13.3.0 `-O2`): N = 1000만, 3회 실행 × 5라운드. N = 1억으로도 한 번 돌렸고 비율이 같았다(트리 10.1~10.9초 · switch 9.4~9.8초 · computed goto 4.8~4.9초)
-  - CPython 3.12.3: 카운터의 `dis`와 `__closure__` · `.pyc`의 매직 넘버 바꾸기 · `for` 문과 `sum(range)`(N = 1000만, 각 5회) · 재귀 상한(기본 1000, 100만으로 올린 뒤 깊이 200000)
+  - CPython 3.12.3: 카운터의 `dis`와 `__closure__` · `.pyc`의 매직 넘버 바꾸기 · `for` 문과 `sum(range)`(N = 1000만, 각 5회) · 재귀 상한(기본 1000, 100만으로 올린 뒤 깊이 200000) · 없는 이름을 쓰는 가지의 번역과 실행 · `dis`의 `adaptive=True`
   - 돌리지 않음: Lua의 업밸류와 레지스터 기계(논문의 설명과 수치를 인용), JVM의 검증 거절(명세 인용), 분기 예측 실패 수의 계측
