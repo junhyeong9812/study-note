@@ -73,8 +73,9 @@ class FormErrorsTests(unittest.TestCase):
                                         ('````', '```', '````'), ('   ```', '```java', '   ```')):
             fenced = f'{opening}\n{inner}\n1. 줄\n## 제목\n### 2. 줄\n{closing}'
             with self.subTest(opening=opening):
-                self.assertEqual([], checker.form_errors(QUESTION.replace('- 무엇인가?', fenced),
-                                                         ANSWER.replace('본문', fenced)))
+                # 두 글을 따로 본다 — 둘 다 똑같이 잘못 세면 번호의 짝이 맞아 버린다.
+                self.assertEqual([], checker.form_errors(QUESTION.replace('- 무엇인가?', fenced), ANSWER))
+                self.assertEqual([], checker.form_errors(QUESTION, ANSWER.replace('본문', fenced)))
 
     def test_뒤에_백틱이_있는_백틱_줄은_울타리가_아니다(self):
         self.assertEqual([], checker.form_errors(QUESTION.replace('- 무엇인가?', '```코드``` 는 무엇인가?'), ANSWER))
