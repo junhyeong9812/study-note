@@ -99,11 +99,11 @@ TERM
 (exit 0)
 ```
 
-- 셸에서는 **0 이 성공**이고 0 이 아닌 값이 실패다(bash(1) EXIT STATUS: "An exit status of zero indicates success. A non-zero exit status indicates failure"). 성공은 한 가지이고 실패의 까닭은 여럿이라서 0 하나를 성공에 쓴다.
+- 셸에서는 **0 이 성공**이고 0 이 아닌 값이 실패다(bash(1) EXIT STATUS: "An exit status of zero indicates success. A non-zero exit status indicates failure"). 성공은 한 가지이고 실패의 까닭은 여럿이라서 0 하나를 성공에 쓴다(Bash Reference Manual 3.7.5).
 - `true` 는 늘 0, `false` 는 늘 0 이 아닌 값을 낸다. 표준은 `false` 를 "a value between 1 and 125, inclusive" 로만 정한다(POSIX `false`). 이 PC에서는 1 이었다.
 - 0 이 아닌 값의 뜻은 **명령마다 다르다.** `grep` 의 1 은 오류가 아니라 "맞는 줄이 없다"다. 종료 상태로 길을 고르기 전에 그 명령의 문서에서 값의 뜻을 본다. 이 차이에서 난 사고는 [`issue/shell/exit-status-semantics`](../../../../issue/shell/exit-status-semantics/2-summary.md)에 있다.
 - 값은 8비트에 담긴다. `exit 300` 은 44(300 − 256)로 보였다. 표준은 C 프로그램의 값이 "modulo 256" 이라고 적는다(XCU 2.8.2). 셸의 `exit` 에 255 보다 큰 수를 준 결과는 표준이 대부분 정하지 않으므로(`exit`: "unspecified") 0 ~ 255 만 쓴다. 커널 쪽의 까닭은 [`cs/os/05-fork-exec-wait`](../../../../cs/os/05-fork-exec-wait/2-summary.md)에 있다.
-- 셸이 스스로 만드는 값이 셋 있다(XCU 2.8.2). 명령을 못 찾으면 127, 찾았으나 실행할 수 없으면 126(01번 주제), 시그널로 끝났으면 "an exit status greater than 128" 이다. bash 는 그 값을 128 + 시그널 번호로 쓴다(bash(1)). SIGTERM(15)으로 끝난 명령이 143 인 까닭이다.
+- 명령이 낸 값이 아니라 셸이 붙이는 값으로 표준이 적은 것이 셋이다(XCU 2.8.2). 명령을 못 찾으면 127, 찾았으나 실행할 수 없으면 126(01번 주제), 시그널로 끝났으면 "an exit status greater than 128" 이다. bash 는 그 값을 128 + 시그널 번호로 쓴다(bash(1)). SIGTERM(15)으로 끝난 명령이 143 인 까닭이다. 표준은 시그널로 끝난 명령에 255 보다 큰 값을 붙이는 것도 허락하므로, "0 ~ 255"는 이 글의 두 셸에서 본 범위다.
 - `kill -l 143` 은 그 수를 시그널 이름으로 되돌려 `TERM` 을 찍었다. 표준이 정한 쓰임이다(POSIX `kill`).
 - **`$?` 는 바로 앞 명령의 것이다.** 마지막 두 줄에서 `false` 뒤의 첫 `echo` 는 1 을 찍었고, 둘째 `echo` 는 첫 `echo` 의 성공인 0 을 찍었다. 뒤에 쓸 값이면 바로 변수에 옮긴다 — `cmd; rc=$?`.
 
@@ -195,7 +195,7 @@ else 안에서 본 $? -> 3
 
 - `if` 뒤에 오는 것은 참 · 거짓의 식이 아니라 **명령 목록**이다. 셸은 그것을 실행하고 종료 상태가 0 이면 `then` 쪽을 실행한다(XCU 2.9.4.4: "if its exit status is zero, the then compound-list shall be executed"). 그래서 `if grep -q …; then` 처럼 명령을 바로 쓴다.
 - `while` 은 조건 명령이 0 인 동안, `until` 은 0 이 아닌 동안 몸통을 되풀이한다(2.9.4.5 · 2.9.4.6).
-- **조건이 거짓이고 실행된 가지가 없으면 `if` 의 종료 상태는 0 이다.** 표준: "or zero, if none was executed". 조건 명령의 실패는 `if` 의 실패가 아니다.
+- **조건이 거짓이고 실행된 가지가 없으면 `if` 의 종료 상태는 0 이다.** 표준: "or zero, if none was executed". 조건 명령의 실패는 `if` 의 실패가 아니다. 몸통이 한 번도 돌지 않은 `while` · `until` 도 0 이다(2.9.4.5 · 2.9.4.6).
 - 조건 명령의 종료 상태는 `then` · `else` 안의 첫 명령에서 `$?` 로 볼 수 있다(셋째 출력 줄의 3).
 - `cmd` 를 돌린 뒤 `if [ $? -ne 0 ]` 로 묻는 꼴은 한 단계가 더 있다. `[` 도 명령이라서 `then` 안에서 본 `$?` 는 `[` 의 0 이다(마지막 줄). `if ! cmd; then` 이 같은 뜻이고, 값이 필요하면 `cmd; rc=$?` 로 먼저 옮긴다.
 
@@ -238,15 +238,15 @@ e5-test-args.sh: line 3: [a: command not found
 |---|---|
 | 0 | 거짓(1) |
 | 1 | 그 인자가 빈 글자가 아니면 참 |
-| 2 | 첫째가 `!` 면 둘째가 비었을 때 참 · 첫째가 `-n` 같은 한 인자 연산자면 그 검사 |
-| 3 | 둘째가 `=` 같은 두 인자 연산자면 그 비교 · 첫째가 `!` 면 두 인자 검사를 뒤집는다 |
+| 2 | 첫째가 `!` 면 둘째가 비었을 때 참 · 첫째가 `-n` 같은 한 인자 연산자면 그 검사 · 그 밖은 정하지 않음 |
+| 3 | 둘째가 `=` 같은 두 인자 연산자면 그 비교 · 첫째가 `!` 면 두 인자 검사를 뒤집는다 · 그 밖은 정하지 않음 |
 | 4 | 첫째가 `!` 면 세 인자 검사를 뒤집는다 · 그 밖은 정하지 않음 |
 | 5 이상 | 정하지 않음 |
 
 - **`[ -n $x ]` 는 `x` 가 비었는데 참이다.** 인용 없는 빈 변수는 인자 0개가 된다(02번 주제 (3)절). 남는 것은 `[ -n ]` — 인자 **하나**이고, 한 인자 규칙은 "`-n` 이라는 글자가 비어 있지 않은가"다. `[ -f ]` 가 0 인 것도 같은 까닭이다.
 - `[ -n "$x" ]` 는 빈 인자가 자리를 지켜 인자 둘이 되고, 그제야 `-n` 이 연산자로 읽힌다.
 - `[ -z $x ]` 는 답이 맞게 나오지만 같은 사고다. `[ -z ]` 가 "`-z` 는 빈 글자가 아니다"로 0 이 됐을 뿐이다.
-- 종료 상태는 참 0 · 거짓 1 · 오류는 1 보다 큰 값이다(표준의 종료 상태 표: "`>1` An error occurred"). 인자 셋이어야 할 자리가 둘이 되면 오류 쪽으로 간다 — `x` 가 빈 `[ $x = yes ]` 가 2 로 끝나는 것은 02번 주제의 「어디서 틀리나」 2번에 있다.
+- 종료 상태는 참 0 · 거짓 1 · 오류는 1 보다 큰 값이다(표준의 종료 상태 표: "`>1` An error occurred"). 인자 셋이어야 할 자리가 둘이 되면 표준이 정하지 않은 꼴이 되기도 한다 — `x` 가 빈 `[ $x = yes ]` 가 bash 와 dash 에서 오류(2)로 끝나는 것은 02번 주제의 「어디서 틀리나」 2번에 있다.
 
 ### (6) 글자 비교와 수 비교 — `=` 와 `-eq`, 그리고 `<`
 
@@ -319,7 +319,7 @@ e8-dbracket.sh: line 12: [: my: binary operator expected
 - 안에서 `&&` · `||` · `!` · 괄호를 쓸 수 있고, `=~` 는 오른쪽을 확장 정규식(POSIX extended regular expression)으로 맞춘다. 괄호로 묶은 부분은 `BASH_REMATCH` 배열에 남는다.
 - **`-eq` 의 양쪽은 산술식으로 읽힌다.** `n=abc` 일 때 `[[ $n -eq 0 ]]` 는 오류가 아니라 **참**이다. `abc` 가 변수 이름으로 읽히고, 없는 변수는 0 이기 때문이다(bash(1): "When used with the [[ command, Arg1 and Arg2 are evaluated as arithmetic expressions"). `[ "$n" -eq 0 ]` 는 같은 값에 오류(2)를 낸다.
 
-- **`[[` 는 표준에 없다.** POSIX.1-2024 는 `[[` 를 "may be recognized as reserved words, in which case the results are unspecified" 인 낱말로만 적는다(XCU 2.4). `test` 의 근거 절은 Issue 8 에 넣자는 제안이 "too much variation in behavior between shells that support it" 때문에 거절됐다고 적는다.
+- **`[[` 는 표준에 없다.** POSIX.1-2024 는 `[[` 를 "may be recognized as reserved words, in which case the results are unspecified" 인 낱말로만 적는다(XCU 2.4). `test` 의 근거 절은 Issue 8 에 넣자는 제안이 "too much variation in behavior between shells that support it" 때문에 거절됐다고 적는다. 이미 있는 구현들이 옛 `test` 와 비슷하게 틀리기 쉽다는 것이 함께 적힌 다른 까닭이다.
 - 이 PC의 dash 는 `[[` 를 명령으로 찾다가 `[[: not found` 와 함께 127 을 냈다. `f=abc` 뒤의 `if [[ $f = a* ]]; then … else … fi` 는 bash 에서 `then` 으로, dash 에서는 **멈추지 않고 `else` 로 갔고** 스크립트는 0 으로 끝났다(`e8b-dbracket-sh.sh`). 127 도 0 이 아닌 값일 뿐이라서다.
 
 ### (8) `(( … ))` — 식의 값이 0 이 아니면 종료 상태 0
@@ -372,7 +372,7 @@ j=$(( j + 1 )) -> 0   (j=1)
 
 ### 2. ★ `[` 안의 변수를 인용하지 않는다
 
-- (5)절 그대로다. 빈 값이면 인자 수가 줄어 `[ -n $x ]` 는 참이 되고 `[ $x = yes ]` 는 오류가 된다. 빈칸이 든 값이면 인자 수가 늘어 오류가 된다.
+- (5)절 그대로다. 빈 값이면 인자 수가 줄어 `[ -n $x ]` 는 참이 되고 `[ $x = yes ]` 는 오류가 된다. 빈칸이 든 값이면 인자 수가 늘어 오류가 되거나 다른 검사로 읽힌다 — `x='a b'` 면 `[ -n $x ]` 는 오류(2)이고, `x='= b'` 면 `-n` 과 `b` 를 견주는 비교가 되어 오류 없이 1 이다(bash · dash).
 - 고치는 법 — `[ -n "$x" ]`. `[` 는 명령이고 인자는 02번 주제의 규칙을 다 거친 뒤에 간다.
 
 ### 3. 수를 `=` · `<` 로 견준다
@@ -382,7 +382,7 @@ j=$(( j + 1 )) -> 0   (j=1)
 
 ### 4. `#!/bin/sh` 스크립트에 `[[` · `((` · `==` 를 쓴다
 
-- (7) · (8)절 그대로다. dash 는 `[[` 와 `((` 에서 127 을 내고 `if` 는 `else` 로 흘러간다. `[ abc == abc ]` 도 dash 에서는 `unexpected operator` 와 함께 2 였다(`e11-eqeq.sh`) — 표준의 `test` 에는 `=` 만 있다.
+- (7) · (8)절 그대로다. 두 절의 예에서 dash 는 127 을 내고 `if` 는 `else` 로 흘러갔다. 안에 든 글자에 따라서는 다르게 끝난다 — `[[ v1 =~ ^v([0-9]+)$ ]]` 는 괄호 때문에 문법 오류로 스크립트가 2 로 끝났다. `[ abc == abc ]` 도 dash 에서는 `unexpected operator` 와 함께 2 였다(`e11-eqeq.sh`) — 표준의 `test` 에는 `=` 만 있다.
 - 고치는 법 — 첫 줄을 `#!/bin/bash` 로 하거나 `[ … ]` 와 `=` 만 쓴다(10번 주제).
 
 ## 구현 세부사항 대 언어 보장
@@ -395,7 +395,7 @@ j=$(( j + 1 )) -> 0   (j=1)
 | `&&` 와 `\|\|` 는 우선순위가 같고 왼쪽부터 묶인다 | **POSIX 보장** | XCU 2.9.3 |
 | `[` 의 뜻은 인자 수로 정해지고 5개 이상은 정하지 않는다 | **POSIX 보장** | POSIX `test` |
 | `[ a == a ]` 가 된다 | **구현(bash)** — dash 0.5.12 는 오류 | 「어디서 틀리나」 4번 실측 |
-| `[[ … ]]` · `(( … ))` | **구현(bash)** — 표준은 결과를 정하지 않음 | XCU 2.4 · 2.9.4.1 · (7) · (8)절 실측 |
+| `[[ … ]]` · `(( … ))` | **구현(bash)** — 표준은 `[[` 의 결과를 정하지 않고, `((` 는 산술로 읽어도 된다고 허락만 한다 | XCU 2.4 · 2.9.4.1 · (7) · (8)절 실측 |
 | `local x=$(false)` 가 0 | **구현(bash · dash)** — `local` 은 표준의 유틸리티가 아니다 | bash(1) `local` · (2)절 실측 |
 | `false` 의 종료 상태가 1 이다 | **이 PC의 관찰** — 표준은 1 ~ 125 | POSIX `false` · (1)절 실측 |
 
@@ -439,11 +439,11 @@ j=$(( j + 1 )) -> 0   (j=1)
 
 ## 더 들어가면
 
-- `test` 의 `-a`(그리고) · `-o`(또는) · 괄호는 POSIX.1-2024 에서 빠졌다. 표준: "The -a and -o binary primaries and the '(' and ')' operators have been removed"(`test` APPLICATION USAGE). 앞 판(Issue 7)에서는 폐기 예정(`OB XSI`) 표시로 남아 있었다. 까닭은 값에 따라 식의 읽기가 갈리기 때문이다("ambiguously defined by the grammar depending on the specific expressions being evaluated"). `a='!'` · `b=''` 일 때 `[ "$a" -a "$b" ]` 는 bash 에서 1, dash 에서 `-a: unexpected operator` 와 함께 2 였다. `a='='` 일 때 `[ -d "$a" -o -d /tmp ]` 는 두 셸 모두 오류(2)였다. `[ … ] && [ … ]` 로 나누면 두 경우 모두 두 셸이 같은 답을 냈다(`e10-ao.sh`).
+- `test` 의 `-a`(그리고) · `-o`(또는) · 괄호는 POSIX.1-2024 에서 빠졌다. 표준: "The -a and -o binary primaries and the '(' and ')' operators have been removed"(`test` APPLICATION USAGE). 앞 판(Issue 7)에서는 폐기 예정(`OB XSI`) 표시로 남아 있었다. 까닭은 값에 따라 식의 읽기가 갈리기 때문이다("ambiguously defined by the grammar depending on the specific expressions being evaluated"). `a='!'` · `b=''` 일 때 `[ "$a" -a "$b" ]` 는 bash 에서 1, dash 에서 `-a: unexpected operator` 와 함께 2 였다. `a='='` 일 때 `[ -d "$a" -o -d /tmp ]` 는 두 셸 모두 오류(2)였다. `[ … ] && [ … ]` · `[ … ] || [ … ]` 로 나누면 두 경우 모두 두 셸이 같은 답을 냈다(`e10-ao.sh`).
 - `[[ … ]]` 안의 `-eq` 는 산술식이라서 `08` 을 8진수로 읽으려다 실패한다. `[[ 08 -eq 8 ]]` 은 `value too great for base` 오류와 함께 1 이었고, `[ 08 -eq 8 ]` 은 0 이었다(`v-bash.sh` · `v-variants.sh`). 같은 8진수 사고가 [`issue/shell/exit-status-semantics`](../../../../issue/shell/exit-status-semantics/2-summary.md)에 있다.
 
 ## 실행 환경
 
-**기준 소스** — POSIX.1-2024(The Open Group Base Specifications Issue 8) XCU 2.4 · 2.5.2 · 2.8.2 · 2.9.1.3 · 2.9.2 · 2.9.3 · 2.9.4.1 · 2.9.4.4 ~ 2.9.4.6 · 2.9.5 · `exit` 와 유틸리티 `test` · `false` · `kill`, 앞 판(Issue 7 · 2018)의 `test`. bash 는 이 PC의 `man bash`(GNU Bash 5.2 · 2022 September 19)와 웹의 Bash Reference Manual(Edition 5.3), dash 는 이 PC의 `man dash`.\
+**기준 소스** — POSIX.1-2024(The Open Group Base Specifications Issue 8) XCU 2.4 · 2.5.2 · 2.8.2 · 2.9.1.3 · 2.9.2 · 2.9.3 · 2.9.4.1 · 2.9.4.4 ~ 2.9.4.6 · 2.9.5 · `exit` 와 유틸리티 `test` · `false` · `true` · `kill`, 앞 판(Issue 7 · 2018)의 `test`. bash 는 이 PC의 `man bash`(GNU Bash 5.2 · 2022 September 19)와 웹의 Bash Reference Manual(Edition 5.3), dash 는 이 PC의 `man dash`.\
 **실행 검증** — 출력은 전부 「이 판」의 셸에서 2026-12-23 에 실제로 돌려 받은 것이고 고친 글자가 없다. 스크립트 이름만 적은 실험(`e6` · `e8b` · `e10` ~ `e13` · `v-bash` · `v-variants`)도 같은 날 돌렸다. `e8` · `e9` · `v-bash` 는 bash 문법이라 dash 의 출력은 본문에 적은 한 줄씩만 확인했다.\
 **판** — 셸마다 다르다고 적은 자리(`[[` · `((` · `==` · `-a` · 리디렉션 실패의 종료 상태)는 bash 5.2.21 과 dash 0.5.12 에서 본 것이다. 다른 판에서는 다시 확인한다.
