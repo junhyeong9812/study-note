@@ -345,6 +345,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 
 | slug | 요지 | 선행 | ⚠ 깨지면 | 🔧 쓰이는 곳 | 📚 | 등급 | 기존 |
 |---|---|---|---|---|---|---|---|
+| 37-automata-and-chomsky-hierarchy | 유한 오토마타 ⊂ 푸시다운 ⊂ 튜링 기계, 문법의 네 유형, 정규식으로 못 하는 것의 까닭(읽는 자리: 39 뒤 · 40 앞) | language/02-lexing-and-regular-languages, language/03-parsing-grammars-ast, math/03-sets-relations-orders | 중첩 JSON을 정규식으로 뽑음 → 깊이가 생긴 줄에서만 잘린 조각; 역참조 패턴을 선형 엔진으로 옮김 → `invalid escape sequence`; 규칙을 스크립트로 받음 → 규칙끼리 같은지 확인 불가 | 렉서·파서의 분업, 입력 검증 형식 선택, 제약 디코딩 | Sipser 18.404 강의 3–5·7·10 · Chomsky 1956 · W3C TAG "Rule of Least Power" | 권장 | 신규 |
 | 39-randomized-algorithms | 라스베이거스·몬테카를로, 기대 복잡도 | math/08-expectation-variance-tails | 결정적 시드 → 적대적 입력에 최악 재현 | 랜덤 피벗, 스킵 리스트, 샘플링 | CLRS 5 · 7.3 | 심화 | 신규 |
 | 40-complexity-p-np | P·NP·NP완전·환원·근사 | 02 | NP-hard 문제에 정확해 고집 → 무한 대기; 근사·휴리스틱 선택 기준 부재 | 스케줄링·빈 패킹·SAT 솔버 | CLRS 34 · Sipser 3부 [?] | 권장 | 신규 |
 | 41-computability-and-halting | 정지 문제·라이스 정리 | 40 | "모든 버그를 잡는 정적 분석기" 기대 → 오탐/미탐 불가피성 오해 | 정적 분석·타입 검사의 한계 | Sipser 4·5장 [?] | 심화 | 신규 |

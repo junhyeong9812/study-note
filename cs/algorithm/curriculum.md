@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §3에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 43 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 44 · 검수 완료 0
 
 > **번호 = 권장 학습 순서**(2026-09-28 재번호). 기존 노트 폴더(`algorithm/01~30`)는 원래 번호 그대로 — 노트 링크 칸이 대응. 🔧 칸 = "쓰이는 곳".
 
@@ -76,6 +76,7 @@
 
 | # | 주제 | 요지 | 등급 | 상태 | 노트 |
 |---|---|---|---|---|---|
+| 37 | `automata-and-chomsky-hierarchy` | 유한 오토마타 ⊂ 푸시다운 ⊂ 튜링 기계, 문법의 네 유형, 정규식으로 못 하는 것의 까닭(읽는 자리: 39 뒤 · 40 앞) | 권장 | 초안(Claude) | [37-automata-and-chomsky-hierarchy](37-automata-and-chomsky-hierarchy/) |
 | 39 | `randomized-algorithms` | 라스베이거스·몬테카를로, 기대 복잡도 | 심화 | 초안(Claude) | [39-randomized-algorithms](39-randomized-algorithms/) |
 | 40 | `complexity-p-np` | P·NP·NP완전·환원·근사 | 권장 | 초안(Claude) | [40-complexity-p-np](40-complexity-p-np/) |
 | 41 | `computability-and-halting` | 정지 문제·라이스 정리 | 심화 | 초안(Claude) | [41-computability-and-halting](41-computability-and-halting/) |
