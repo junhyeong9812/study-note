@@ -1,7 +1,7 @@
 # cs/language — 글 검증 기록
 
 - 무엇을: `cs/language/` 의 주제를 다섯씩 묶어, 주제마다 세 파일(`2-summary.md` · `1-question.md` · `3-answer.md` — 이 영역의 첫 다섯 주제에는 `4-study.md` 가 없다)을 끝까지 읽고 여섯 가지(사실 · 질문과 정답 · 이해 · 최신성 · 설명 구조 · 문장)를 보았다.
-- 어떻게: 사실은 1차 출처(명세 · 공식 문서 · 공식 저장소의 소스)를 직접 받아 글자 그대로 대조했고, 이 PC 에서 돌릴 수 있는 예(Python 3.12.3 · Node 18 · JDK 8 의 `jjs`)는 저장소 밖 임시 자리에서 돌려 보았다. Java 21 · Go · Docker 실험은 다시 돌리지 못해 읽어서 대조했다(실험 기록의 수는 고치지 않았다).
+- 어떻게: 사실은 1차 출처(명세 · 공식 문서 · 공식 저장소의 소스)를 직접 받아 글자 그대로 대조했고, 이 PC 에서 돌릴 수 있는 예(Python 3.12.3 · Node 18 · JDK 8 의 `jjs`)는 저장소 밖 임시 자리에서 돌려 보았다. Java 21 · Go · Docker 실험은 처음에는 읽어서만 대조했고, 출처 대조 때 JDK 21.0.5 로 일부를 돌렸다(묶음의 끝에 적음. 실험 기록의 수는 고치지 않았다).
 - 남긴 것: 고친 것은 주제마다의 표에 앞 → 뒤와 근거를 적었다. 받아 둔 출처 원문은 저장소에 싣지 않았다. 절의 제목 · 질문과 정답의 번호와 수 · 파일 이름은 바꾸지 않았다.
 
 ## 묶음 01 (2026-12-23) — 01 ~ 05
@@ -33,9 +33,9 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:135 | 사실 | "Python·node는 n이 2 늘 때마다 약 3.2~4.4배다" → "Python은 잰 구간 전체에서, node는 n=18부터 … node의 n=14→18은 네 글자에 약 2배뿐이다(4.3~5.2ms → 9.0~10.4ms). 작은 n에서는 나눔 시도와 상관없는 시간이 섞인 것으로 **해석**한다" | 같은 글의 실험 표: node n=14 4.3~5.2ms · n=18 9.0~10.4ms → 네 글자에 2.0~2.1배(지수라면 약 16배). Python 은 n=14→18 이 15~16배라 문장이 맞는다. Node 18 로 같은 패턴을 다시 돌려도 n=14 · 16 이 7.4ms · 4.0ms 로 지수 구간 밖이었다(판이 달라 수는 옮기지 않음) | 고침 |
+| `2-summary.md`:135 | 사실 | "Python·node는 n이 2 늘 때마다 약 3.2~4.4배다" → "Python은 잰 구간 전체에서, node는 n=18부터 … node의 n=14→18은 네 글자에 약 2배뿐이다(4.3~5.2ms → 9.0~10.4ms). V8은 정규식의 첫 실행을 느린 바이트코드 인터프리터로 돌리고 다음 실행부터 기계어로 컴파일한다(`--regexp-tier-up`, 기본 켜짐). 맨 먼저 잰 n=14만 인터프리터로 돌아 느렸던 것으로 **해석**한다" | 같은 글의 실험 표: node n=14 4.3~5.2ms · n=18 9.0~10.4ms → 네 글자에 2.0~2.1배(지수라면 약 16배). Python 은 n=14→18 이 15~16배라 문장이 맞는다. Node 18.19.1 로 n=14 부터 차례로 돌리면 첫 n=14 는 5.4ms, 같은 프로세스의 둘째 바퀴 n=14 는 0.67ms 로 지수 기울기 위에 있다. `--no-regexp-tier-up` 이면 첫 실행도 0.9ms, `--regexp-interpret-all` 이면 늘 7ms 안팎이다. n=1 의 첫 실행은 0.2ms 뿐이라 "나눔 시도와 상관없는 시간"(처음 고친 글의 해석)으로는 설명되지 않아 바로잡았다. 플래그는 node v22 의 V8 `flag-definitions.h` 에서도 기본 켜짐 · `regexp_tier_up_ticks` 1(<https://github.com/nodejs/node/blob/v22.x/deps/v8/src/flags/flag-definitions.h>). 판이 달라 수는 글에 옮기지 않음 | 고침 |
 | `3-answer.md`:44 | 질문정답 | node 줄의 경향 "같은 기울기, …" → "n=18부터 같은 기울기(n=14→18은 약 2배뿐), …" | 위와 같다(정답의 표가 n=14 → n=24 를 "같은 기울기"로 묶으면 606/4.3 = 141배 = 2^7.1 로 Python 의 2^10.2 와 다르다) | 고침 |
-| `2-summary.md`:239 ↔ `3-answer.md` 10번 | 질문정답 | "검증에는 `matches()`(또는 `^…$`와 `\z`)를 쓴다" → "검증에는 `matches()`를 쓴다. `find()`를 그대로 둘 거면 패턴을 `^…\z`로 앞뒤에 고정한다" | 정답 10번은 "`^…\z`로 고정"이라 적는데 정리 글은 `$` 와 `\z` 를 나란히 적어 뜻이 통하지 않았다. `java.util.regex` 로 돌려 봄(JDK 8 `jjs`): `^[0-9]+$` 는 `"12\n"` 에 `find()` 가 참, `^[0-9]+\z` 는 거짓 | 고침 |
+| `2-summary.md`:239 ↔ `3-answer.md` 10번 | 질문정답 | "검증에는 `matches()`(또는 `^…$`와 `\z`)를 쓴다" → "검증에는 `matches()`를 쓴다. `find()`를 그대로 둘 거면 패턴을 `^…\z`로 앞뒤에 고정한다. 선택이 있으면 `^(?:a\|b)\z`처럼 묶는다(…)" | 정답 10번은 "`^…\z`로 고정"이라 적는데 정리 글은 `$` 와 `\z` 를 나란히 적어 뜻이 통하지 않았다. `java.util.regex` 로 돌려 봄(JDK 8 `jjs`): `^[0-9]+$` 는 `"12\n"` 에 `find()` 가 참, `^[0-9]+\z` 는 거짓(JDK 21.0.5 도 같다). 선택이 든 패턴은 그대로 감싸면 새어 나간다 — JDK 21.0.5 에서 `^cat\|dog\z` 는 `"catx"` 에 `find()` 가 참 | 고침 |
 
 대조했고 맞은 것: JLS 21 §3.2("The longest possible translation is used at each step, even if the result does not ultimately make a correct program while another lexical translation would" · `a--b` 예 · "contextual keywords and adjacent > characters (§3.5)") · Cox 2007("regular expressions with backreferences are not regular expressions" · "the best known implementations require exponential search algorithms" · 절 제목 "Caching the NFA to build a DFA") · Cloudflare 2019-07-02 글(13:42 · 27 minutes · "The Lua WAF uses PCRE internally, and it uses backtracking for matching and has no mechanism to protect against a runaway expression" · `.*(?:.*=.*)` · "Switching to either the re2 or Rust regex engine") · jdk21u `Pattern.java`(`hasGroupRef` · `topClosureNodes` · `Loop.match` 의 `localsPos` · 주석 "Optimize the greedy Loop to prevent exponential backtracking, IF there is no group ref in this pattern") · jdk21u `String.java` 의 `split` 빠른 경로 주석 · Go 1.23 `regexp.go`("guaranteed to run in time linear in the size of the input") · jdk21u `globals.hpp`(`MaxJavaStackTraceDepth` 1024). Python 3.12.3 에서 원자 그룹 · 소유 수량자가 빠른 것, Node 18 에서 `l` 플래그와 역참조의 "Cannot be executed in linear time" 를 다시 보았다.
 
@@ -111,6 +111,12 @@
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 10 · 10 · 10 · 9)와 정답 제목 수가 앞과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기 요청 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전과 같다) · `gen_area_readme.py --check` 통과.
 
+### 출처 대조 (묶음 01)
+
+- 사실 · 질문정답 · 낡음으로 고친 다섯 줄을 출처와 실행으로 다시 대조했다. 바로잡은 것은 둘이다(둘 다 02 의 표에 반영): node n=14 가 느린 까닭의 해석, `^…\z` 로 고정할 때 선택(`|`)을 묶는 조건.
+- Jackson: 태그 `jackson-core-3.0.0` · `3.1.0` 은 `DEFAULT_MAX_DEPTH = 500`, 2.15 · 2.17 브랜치와 태그 `2.20.0` 은 1000. RFC 9112 §6.3 의 "overrides" 도 원문과 같다.
+- JDK 21.0.5 로 돌려 본 것: `(a+)+$` 는 n=14 ~ 30 에서 늘지 않음 · `8-3-2` 는 반복문 3, 오른쪽 재귀 7 · 작은 재귀 하강 파서는 1,000단계 통과, 5,000단계 `StackOverflowError` · `instanceof List<String>`(`Object` 에서) · `new T[1]` · `T.class` 는 컴파일 오류. gcc 의 `-Wsign-compare` 경고와 `n < sizeof(buf)` 가 거짓이 되는 것도 글과 같다.
+
 ### 다른 영역에 알릴 것
 
 - `cs/algorithm/03-recursion`(`2-summary.md` · `3-answer.md`)도 Jackson 의 `maxNestingDepth` 기본값을 1000 으로 적는다(2.15+ 로 한정해 적어 틀리지는 않다). Jackson 3.0 부터 500 이라는 한 줄이 거기에도 필요한지 그 영역에서 본다.
@@ -118,5 +124,5 @@
 ### 다음 묶음이 알아야 할 것
 
 - 이 영역의 글은 출처와 실험이 꼼꼼해 사실의 틀림이 드물다. 걸리는 꼴은 (1) 실험 표 아래 "관찰" · 정답의 요약이 표의 일부 구간에서만 맞는 것 (2) 글 안의 가리킴말("1절" · "실험 7" · "시나리오 위 적용 3" · 실험 목록의 횟수) (3) 라이브러리의 큰 판이 오르며 바뀐 기본값(Jackson 3.0)이다.
-- Python 3.12 · Node 의 실험은 이 PC 에서 다시 돌릴 수 있다. `javac` 가 없어 Java 는 `jjs`(JDK 8)로 표준 라이브러리의 동작만 볼 수 있다.
+- Python 3.12 · Node 의 실험은 이 PC 에서 다시 돌릴 수 있다. Java 는 기본 `java` 가 JDK 8 이지만 SDKMAN 으로 깐 JDK 17 · 21 · 25 가 있어 `javac` 까지 돌릴 수 있다.
 - 낱말 표에 걸리는 말은 "갈린다 · 갈려 있다" · "이긴다" · "평평" 이 주제마다 한두 곳씩 나온다 — 문맥을 읽고 한 곳씩 고친다.
