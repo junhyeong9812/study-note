@@ -301,6 +301,7 @@ set_config('app.tenant_id', v, true)  세 번째 인자 true = local     권장
 ### 관련 자료
 
 - 같은 폴더의 형제 주제: [`../multi-tenancy/`](../multi-tenancy/) — RLS는 그 문서의 "권한 누수(L1~L8)를 막는 강한 수단"에 해당한다. 격리 모델 전체 그림은 그쪽에서 본다.
+- 같은 주제를 실험으로 다시 쓴 글: [`../../database/43-row-level-security/`](../../database/43-row-level-security/) — 이 글의 두 대목을 PostgreSQL 17에서 돌려 본 기록이 있다. 캐스팅(`::bigint`)을 빼면 계획이 나빠지는 것이 아니라 정책 생성이 `operator does not exist: bigint = text`로 실패했고, `SET LOCAL`을 한 번 거친 세션에서는 변수가 NULL이 아니라 빈 문자열로 남아 `''::bigint`가 오류를 냈다(그래도 닫히는 쪽이다). 「함정 ①」·「함정 ②」의 해당 문장은 그 기록과 함께 읽는다.
 - 형제 주제 [`../clickhouse-mergetree/`](../clickhouse-mergetree/) — `tenant_id`를 정렬·파티션 키로 두면 격리와 프루닝을 한 번에 얻는 구조가 반복된다.
 
 ---
