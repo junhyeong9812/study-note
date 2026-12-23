@@ -595,3 +595,108 @@
 - 실험의 "관찰" 줄은 출력의 수로 직접 빼 보아야 드러난다 — 합이 맞아도 "얼마나 더"가 틀릴 수 있다.
 - CockroachDB 의 `stable` 주소는 오늘 v26.4 를 연다(글의 표기는 v26.3). 뒤 주제가 같은 문서를 가리키면 기본값이 그대로인지만 본다.
 - 받아 둔 원문에 더한 것: Kulkarni 외 2014 · Spanner 2012 · CockroachDB 의 세 쪽 · 6.5840 L13 노트와 CR FAQ · van Renesse · Schneider 2004 · BookKeeper 의 protocol · 설정 참조 · administration · concepts · "Transactional outbox" · MapReduce 2004 · Flink 2.1 time · Kafka 4.1.0 의 `core-concepts.html` · `StreamsConfig.java` · `TimeWindows.java` · `KStreamWindowAggregate.java` · `AbstractKStreamTimeWindowAggregateProcessor.java` — 뒤 묶음(31 · 33 과 스트림 · 저장소 쪽)에서 다시 쓸 수 있다.
+
+## 묶음 07 (31 ~ 36)
+
+기준 `origin/main` = `a6b11ef7`. 검사기(`check_notes.py --all`)는 시작할 때 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL. 여섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 출처는 2026-12-23 에 `curl` · `gh api` 로 직접 받았고(요약 도구로 본 것 없음) 받아 둔 원문은 저장소에 싣지 않았다. Java 21 · Redis · Kafka 실험은 다시 돌리지 않았다(컨테이너를 쓰지 않았다) — 출력의 수는 손과 작은 스크립트로 다시 계산해 맞춰 보았다. Node 18 로 도는 둘(`33` 의 Yjs 13.6.33 · `36` 의 유체 모델)은 저장소 밖에서 다시 돌렸다.
+
+### 31-byzantine-and-blockchain
+
+본 것: `2-summary.md` 274줄 · `1-question.md` 19줄 · `3-answer.md` 97줄. 문제 없음.
+
+출처로 맞춰 본 것(모두 글과 같음): Castro · Liskov 1999(초록과 1절의 "only 3% slower" · 1절 "an efficient authentication scheme based on message authentication codes during normal operation; public-key cryptography … is used only when there are faults" · 2절 "We assume independent node failures" 와 서로 다른 구현 · N-version · 3절의 `n − f` 논증과 "delay(t) does not grow faster than t indefinitely" · delay 의 정의("the time between the moment t when a message is sent for the first time and the moment when it is received by its destination (assuming the sender keeps retransmitting…)") · "it must rely on synchrony to provide liveness; otherwise it could be used to implement consensus in an asynchronous system, which is not possible" · 4절 "the additional replicas degrade performance (since more and bigger messages are being exchanged) without providing improved resiliency" · 주 = `v mod |R|` · 4.1 의 `f + 1` 응답 · 4.2 · 4.3 Garbage Collection · 4.4 View Changes · 5.2 Cryptography) · Nakamoto 2008(4절 "one-IP-address-one-vote … could be subverted by anyone able to allocate many IPs" · "one-CPU-one-vote" · "a moving average targeting an average number of blocks per hour" · 5절 가장 긴 사슬 · 11절의 표 값과 "P < 0.001" 의 z = 5 · 24 · "the attacker's potential progress will be a Poisson distribution") · MIT 6.5840 L20 노트(머리말 "6.5840 2026 Lecture 20: Bitcoin" · "appear, then disappear!" · "should wait for a few" 블록 · "51% attack" · "10 minutes * 1 MB blocks -> about 5 transactions/second") · L21 노트(머리말 "6.5840 2024 Lecture 22" — 글이 그렇게 적어 둠 · "BFT is not widely-used today / people rely on prevention and detection of compromised nodes" · "Stellar generalizes PBFT" · "IBM's hyperledger uses PBFT" · design 2 의 "f+1 matching replies might be f bad nodes and just 1 good" · "so all sets of 2f+1 overlap in at least one good node" · "is it OK to trigger a view change if just one replica asks? no: faulty replicas might cause constant view changes" · "primary is v mod n") · 6.5840 2026 일정표(LEC 20 Bitcoin · LEC 21 Byzantine Fault Tolerance) · Lamport "Paxos Made Simple" 2.1 · 2.3 의 두 문장 · 원본 `ops-patterns/18-blockchain` 의 측정(12 · 235 · 2,173 · 25,807회).
+
+다시 계산한 것(모두 글과 같음): 이중 발언 표의 일곱 줄(`2q − n` · `≥ f + 1` · `q ≤ n − f`) · 11절의 식을 옮겨 q = 0.1 의 z = 1 · 2 · 5 · 10 과 q = 0.3 의 z = 5 · 10 · 24(0.0008106 — 논문 표에는 z = 24 가 없고 글은 "재계산"이라 적음) · 블록 경주의 정확한 값(음이항 분포로 q = 0.1, z = 5 는 0.0017818 · q = 0.3, z = 24 는 0.0040007 · z = 1 은 0.2) · 0.00001 × 200000 = 2회.
+
+열지 않은 출처(의심은 없다): DDIA 1판 8장(책).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 32-distributed-cache-consistency
+
+본 것: `2-summary.md` 373줄 · `1-question.md` 18줄 · `3-answer.md` 103줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:209` | 이해 | "Gutter는 어떤 키든 가질 수 있어서 모든 무효화를 Gutter에도 보내야 하고, 그러면 삭제 트래픽이 최소 두 배가 된다." → "…가질 수 있어서, 무효화를 보내려면 모든 무효화를 Gutter에도 보내야 하고 그러면 삭제 트래픽이 최소 두 배가 된다 — 그래서 보내지 않는다는 것이다." | L16 노트의 물음은 "why aren't invalidates (deletes) sent to Gutter servers?" 이고 추측은 그 까닭이다("so all invalidates would have to be sent to Gutter / this at least doubles delete traffic"). 앞 문장은 실제로 보낸다는 말로 읽혀 바로 윗줄("Gutter에 무효화를 보내지 않아도 되게 한다")과 어긋났다. 정답 7 은 처음부터 "무효화를 보내려면"으로 적혀 있다 | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): Nishtala 외 2013(2절 "deletes are idempotent" · 3.2.1 Leases 의 stale set · thundering herd 정의 · "64-bit token" · "load-link/store-conditional" · "only once every 10 seconds per key" · "within a few milliseconds" · 17K/s → 1.3K/s · stale values · 3.2.3 Replication Within Pools · 3.3 의 "approximately 1%" · "Entries in Gutter expire quickly to obviate Gutter invalidations" · "a single key can account for 20% of a server's requests" · "by 99% and converts 10%–25% of failures into hits each day" · "exceed 35% in under 4 minutes and often approach 50%" · 4.1 의 mcsqueal · "only 4% of all deletes issued" · "an 18× improvement in the median number of deletes per packet" · 웹 서버 방송의 두 문제와 "rolling restart" · 로그 재생 · 4.3 의 "a few hours instead of a few days" · "two second hold-off" · "The failure of the add indicates that newer data is available" · 5절 "best-effort eventual consistency" · remote marker 세 단계 · "one operation may delete a remote marker that should remain present" · "Databases and mcrouters buffer deletes" · 7.3 의 "one out of a million deletes" · 네 9 · 다섯 9 · 세 9 · 네 9) · MIT 6.5840 2026 L16 노트("performance vs consistency vs practicality" · look-aside · "a 1% decrease in hit rate *doubles* DB load" · "they mean how out-of-date a read might be" · "eventual consistency / *and* \"read-your-own-writes\"" · set 대신 delete 의 경합 · lease · "why not have only DB install values in mc" 의 두 답 · LRU) · Redis "Client-side caching"(저장소 원문과 누리집 둘 다 — "the server may evict an older entry by pretending that such key was modified (even if it was not)" · "if the connection is lost, the local cache is flushed" · BCAST 는 서버 메모리를 쓰지 않음 · OPTIN · NOLOOP).
+
+다시 계산한 것(모두 글과 같음): 1,000 − 100 = 900 · 재실행 범위(고착 2 ~ 7 · 동시 miss 26 ~ 50)가 본문 · 장애 절 · 정답 · 실험 목록에서 서로 맞음.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 33-collaborative-editing-ot-and-sequence-crdt
+
+본 것: `2-summary.md` 285줄 · `1-question.md` 19줄 · `3-answer.md` 68줄. 문제 없음.
+
+출처로 맞춰 본 것(모두 글과 같음): Wikipedia "Operational transformation"(원문 위키 글 — CP1/TP1 의 식과 "required only if the OT system allows any two operations to be executed in different orders" · CP2/TP2 와 그 전제 · "pioneered by C. Ellis and S. Gibbs in the GROVE … system in 1989. Several years later, some correctness issues were identified" · 상태 벡터 · 비교표의 Jupiter 와 Wave 줄 — 제어 알고리즘 CP2/TP2 · 변환 함수 CP1/TP1 · "Central transformation server + stop'n'wait propagation protocol") · Google Wave OT 백서("The starting point for Wave OT was the paper \"High-latency, low-bandwidth windowing in the Jupiter collaboration system\"" · "Wave OT modifies the basic theory of OT by requiring the client to wait for acknowledgement from the server before sending more operations" · "a client can infer the server's OT path") · Figma 블로그 2019("They're a great way of editing long text documents with low memory and performance overhead, but they are very complicated and hard to implement correctly" · "combinatorial explosion of possible states" · "similar to a last-writer-wins register … except we don't need a timestamp because the server can define the order of events" · "the end result will be either AB or BC but never ABC" · 오프라인 재적용 · fractional indexing · 클라이언트 id 로 만드는 객체 id) · Yjs `INTERNALS.md`(v13.6.33 태그와 지금의 기본 가지 둘 다 — YATA 2016 · `originRight` · `ID(clientID, clock)` 와 Lamport Timestamp · run 과 쪼개짐 · "a cache of the 80 most recently looked up insert positions" · "insertions are … a sequential operation based CRDT, but deletions are treated as a simpler state based CRDT" · sync step 1) · Yjs README("We can't garbage collect deleted structs (tombstones) while ensuring a unique order of the structs" · Relative Positions) · y-protocols README("a client whose state has not been refreshed for 30 seconds is dropped locally") · Kleppmann 외 2019(Logoot · LSEQ 의 끼워짐 · "We performed tests with open source implementations … and observed this interleaving anomaly occurring in practice" · RGA 의 약한 끼워짐과 거꾸로 입력) · Local-first 글(일곱 이상의 셋째 "The network is optional" · "store all history, including character-by-character text edits … someone might reconnect to your shared document after six months away").
+
+다시 돌린 것: `yjs@13.6.33`(오늘도 npm 의 `latest` · 2026-09-23 배포) 을 Node 18 로 — 동시 삽입이 한 문서로 수렴(이번에는 `abYXcd` — 글이 "실행마다 다를 수 있다"고 적은 대로) · 오프라인 병합 "Hi Bob Alice!"(단어가 섞이지 않음) · 순차 1만 글자 10015 B → 다 지운 뒤 24 B · 무작위 1만 글자 약 168 KB → GC 뒤 약 158 KB(글의 "점검 때 다시 짠 코드"의 수와 같은 자리) · 상대 위치 3. OT 의 두 예와 `[변환 없음]` 줄 · 커서 예는 손으로 따라가 맞음. 기대값 1/4 × 1/7 × 1만 ≈ 357 맞음.
+
+낡음으로 본 것: Yjs 의 기본 가지는 14 판 후보(`v14.0.0-rc`)로 넘어가 있고 y-protocols README 는 `@y/protocols` 로 이름을 바꿨다. 글은 실험을 13.6.33 으로 못 박았고 글이 옮긴 문장은 두 판에 다 있어 고치지 않았다 — 14 가 정식으로 나오면 적용 절의 TypeScript 예(`doc.getText` · `Y.createRelativePositionFromTypeIndex`)를 다시 본다.
+
+열지 않은 출처(의심은 없다): Ellis · Gibbs 1989(글은 위키 글이 옮긴 범위 — GROVE · 상태 벡터 · 우선순위 — 만 쓴다. "우선순위로 동률을 깼다"는 원 논문에서 확인하지 않았다).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 34-message-routing-and-transformation
+
+본 것: `2-summary.md` 324줄 · `1-question.md` 18줄 · `3-answer.md` 108줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:13` | 낡음 | "(Azure Pipes and Filters 문서의 \"monolithic module\" 문제)" → "(Azure Pipes and Filters 문서가 \"Context and problem\"에서 드는 문제 — 한 모듈이 순서 전체를 담으면 단계들이 서로 얽힌다)" | Azure 문서가 2026-11-16 에 고쳐 쓰였다(쪽의 `ms.date`). 지금 글에는 "monolithic module" 이라는 말이 없고 "If one module contains the whole sequence, tasks can become tightly coupled … Individual tasks can also become difficult to reuse … you can't scale or deploy them independently … harder to insert or reorder tasks" 로 적는다 <https://learn.microsoft.com/en-us/azure/architecture/patterns/pipes-and-filters> | 고침 |
+| `2-summary.md:42` | 낡음 | "*Pipe*: 필터를 잇는 채널. 라우팅이나 다른 로직을 하지 않는다(Azure …)" → "…데이터를 나르기만 하고 처리 로직은 필터에 있다(Azure …)" | 같은 문서의 지금 문장은 "Pipes carry data between filters, while the filters contain the processing logic." — 라우팅을 따로 말하지 않는다 | 고침 |
+| `2-summary.md:46` | 낡음 | "(Azure \"Idempotency\"·\"Repeated messages\")" → "(Azure \"Repeated messages and idempotency\")" | 지금 문서는 두 항목을 하나로 합쳤다: "Repeated messages and idempotency. A filter might send its result to the next step but fail before reporting that it finished. Retrying the work can then send the same result again. Design each filter to be idempotent" | 고침 |
+| `2-summary.md:105` | 이해 | "10만 주문 중 5,872개가 미완성으로 남았다." → "10만 주문 중 5,872개 묶음이 미완성으로 버퍼에 남았다(완료되지 않은 주문은 100,000 − 94,125 = 5,875개다. 나머지 3개는 버퍼에도 없다 — 이 코드에서는 세 조각이 모두 유실돼 한 조각도 도착하지 않은 주문뿐이다)." | 출력의 `completed=94125` 와 `groups still buffered=5872` 를 빼 보면 3 이 남는다(타임아웃 쪽도 5719 + 153 = 5872). 글의 코드에서는 조각이 하나라도 오면 완료되거나 버퍼에 남으므로, 둘 어디에도 없는 주문은 조각이 하나도 오지 않은 것뿐이다(기댓값 0.02³ × 10만 = 0.8건) | 고침 |
+| `3-answer.md:77` | 질문정답 | "두 경우 모두 오프셋은 늘지 않았다(`w34-orders:0:1` 그대로)." → "브로커가 거절한 이 전송에서도 오프셋은 늘지 않았다(`w34-orders:0:1` 그대로 — 1은 그 앞에 성공한 900,000바이트 한 건이다)." | 정리 글의 출력에서 `0:1` 은 900,000바이트가 들어간 **뒤**의 값이다("900KB는 들어가 오프셋 1까지 찼다"). 프로듀서가 거절한 첫 전송은 그보다 앞이어서 "`0:1` 그대로"일 수 없다 | 고침 |
+
+고치지 않고 적어 두는 것: `2-summary.md:43` 과 정답 1 의 "처리량은 가장 느린 필터가 정한다(Azure)" — 지금 문서는 "The filter, pipe, or shared resource with the lowest capacity limits that rate"로 범위를 넓혀 적는다. 글의 문장이 틀린 것은 아니어서 두었다.
+
+출처로 맞춰 본 것(모두 글과 같음): EIP 요약 쪽 열일곱(Pipes and Filters "add new filters, omit existing ones or rearrange them … without having to change the filters themselves" · Content-Based Router "existence of fields, specific field values" 와 "a point of frequent maintenance" · Message Filter "only a single output" · Recipient List 의 신용평가 예 · Splitter · Aggregator "Use a stateful filter" 와 완료 전략 다섯의 이름 · "if not all items are received within a certain time-out period an error condition should be raised" · Resequencer 와 "order-preserving" 출력 채널 · Scatter-Gather 의 두 방식과 "relinquishes control" · Routing Slip · Message Translator "the messaging equivalent of the Adapter pattern described in [GoF]" · Content Enricher 의 세 출처 · Claim Check · Normalizer "over 1700" · Canonical Data Model 의 2 / 4 · 6 / 6 · 30 / 12 · Messaging Bridge · Wire Tap "a fixed Recipient List with two output channels" · Message Store 의 "fire-and-forget" 과 핵심 필드) · Azure Claim Check(2026-08-31 판 — "aren't in one atomic transaction" · 고아 payload · "Publish the token only after the payload write succeeds" · Idempotent Consumer · "Payload lifecycle ownership" · "Broker resource pressure" · "Alternatives" 의 압축과 Splitter · Aggregator · 민감한 payload) · Azure Messaging Bridge("4 MB in MSMQ but only 64 KB in Azure Storage queues") · Azure Pipes and Filters 의 "typically stateless" · "Context and state" · Apache Camel Aggregate EIP("Completion is mandatory and must be configured on the aggregation." · "the first that triggers that wins" · `completionTimeout` 은 "an inactivity timeout") · Resequence EIP("by default, the batch size is 100, and the timeout is 1000 ms" · 스트림 모드의 간격 감지) · Kafka 4.1 설정 문서(`max.request.size` 1048576 · `message.max.bytes` 1048588).
+
+다시 계산한 것(모두 글과 같음): 1 − 0.98³ = 5.88% · 5719 + 153 = 5872 · Resequencer 의 도착 열아홉 개에서 1 ~ 6 이 나가고 8 ~ 20 의 13개가 남음 · 오프셋 1 → 3(실패한 첫 참조 한 건 + 성공한 참조 한 건) · n(n − 1) 과 2n.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 3 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 35-distributed-symptom-index
+
+본 것: `2-summary.md` 582줄 · `1-question.md` 19줄 · `3-answer.md` 93줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:79` | 이해 | "**누적·크기**(툼스톤, 슬롯, 버퍼)다. §8·§9에 둔다." → "…다. 둘 다 §9에 둔다." | 이 글의 절 번호는 0 부터다 — 8 은 「음수 시간·시계 증상」이고 두 무리의 표는 모두 9(「부하 증폭·폭주와 누적」)에 있다 | 고침 |
+| `2-summary.md:149` | 이해 | "벽시계였다면 시계 문제(§7)다." → "…(§8)다." | 7 은 「블로킹·진행 없음」, 시계는 8 이다. 같은 글의 다른 가리킴(§0 · §2 · §3 · §4 · §5 · §6 · §11 · 적용 3 · 4)은 모두 맞았다 | 고침 |
+
+leaf 가리킴의 전수 대조: 표 열 개의 `[NN §k]` 를 모두 뽑아(218 곳) 가리키는 주제의 「장애 시나리오와 대처」 k 번째 제목과 스크립트로 나란히 놓고 읽었다 — 번호가 없는 곳 · 주제와 링크가 어긋난 곳 · 증상과 제목이 맞지 않는 곳은 하나도 없었다. 정답의 표(2 · 8번)가 든 번호도 같다.
+
+출처로 맞춰 본 것(모두 글과 같음): etcd v3.6.5 `errors.go`("etcdserver: request timed out" · "etcdserver: no leader" · "etcdserver: leader changed") · etcd raft v3.6.0 `raft.go`("%x became candidate at term %d" · "%x is starting a new election at term %d") 와 `node.go`("raft.node: %x lost leader %x at term %d") · Kafka 4.1.0 `Errors.java`(`NOT_ENOUGH_REPLICAS` 의 "Messages are rejected since there are fewer in-sync replicas than required.") · `ConsumerCoordinator.java`("Offset commit cannot be completed since the consumer is not part of an active group …") · `AbstractCoordinator.java`("consumer poll timeout has expired.") · `UnifiedLog.java`("Deleting segment {} due to log retention time {}ms breach …" · "Incremented log start offset to {} due to {}" · "Truncating to offset {}") · `AbstractFetcherThread.scala`("Truncating partition $tp with $truncationState …") · `ConsumerConfig.java`(`DEFAULT_ISOLATION_LEVEL` = `READ_UNCOMMITTED`) · Cassandra Java 드라이버 `UnavailableException.java`("Not enough replicas available for query at consistency %s (%d required but only %d alive)") · PostgreSQL REL_17_STABLE `postgres.c`("canceling statement due to lock timeout") · Redis 7.4 `server.c`("-NOREPLICAS Not enough good replicas to write.") · Go `math/rand`("invalid argument to Int63n") · OpenJDK 21 `RandomSupport.java`("bound must be positive") · ZooKeeper 3.9.3 Internals("This too does not strictly guarantee up-to-date data because sync is not currently a quorum operation") · etcd 3.6 의 `--pre-vote 'true'`.
+
+다시 계산한 것(모두 글과 같음): `SymptomGuard` 의 여섯 도착을 코드대로 따라가 APPLY · APPLY · DUPLICATE · APPLY · STALE · APPLY 와 1 · 1.
+
+돌리지 않은 것: 적용 3 의 SQL 셋(PostgreSQL 없음) — 읽어서 뜻만 대조했다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 36-distributed-incidents
+
+본 것: `2-summary.md` 478줄 · `1-question.md` 19줄 · `3-answer.md` 98줄. 문제 없음.
+
+출처로 맞춰 본 것(모두 글과 같음): GitHub "October 21 post-incident analysis"(43초 · "24 hours and 11 minutes" · "built on top of Raft for consensus" · "It's possible for Orchestrator to implement topologies that applications are unable to support" · 시각 22:52 · 22:54 · "By 23:02 UTC" · 23:13 · 23:19 · 06:51 · 11:12 · 13:15 · 16:24 · 16:45 · 23:03 · "nearly 40 minutes" 와 바로 다음 문단의 "30+ minutes of data written" · "linearly interpolated" · "a power decay function instead of a linear trajectory" · "over five million hook events and 80 thousand Pages builds" · "~200,000 webhook payloads that had outlived an internal TTL and were dropped" · "954 writes" · "Orchestrator's actions behaved as configured" · "Leader-election within a region is generally safe, but the sudden introduction of cross-country latency was a major contributing factor" · "emergent behavior" · active/active/active · "fault injection and chaos engineering tooling") · Cloudflare 윤초 글("the belief that time cannot go backwards" · "would always be, at worst, zero" · "does not guarantee monotonicity" · issue 12914 · `rand.Int63n()` · "caught using the recover feature" · "102 data centers" · "approximately 0.2% of DNS queries" · "less than 1% of all HTTP requests" · "patched in 90 minutes" · "allowed RRDNS to forget about current upstream performance" · "Restarting all the RRDNS servers" · 시각 열 줄) · AWS 2011 요약(12:47 AM PDT · "aggressively provisions new replicas" · "occurs in milliseconds" · "This is required for consistency of EBS volume data under all potential failure modes" · "re-mirroring storm" · 약 13% · "configured with a long time-out period" · "a regional pool of available threads" · 2:40 AM · 2:50 AM · "did not back off aggressively enough" · 경쟁 조건 · 5:30 AM · 8:20 AM · 11:30 AM 과 추가 5% · 12:04 PM · 04-22 02:00 AM · 12:30 PM 의 2.2% · 04-23 "shortly after 11:30 AM" · 3:35 PM · 6:15 PM · 04-24 12:30 PM 의 1.04% · 0.07% · "does not reuse the failed node until every data replica is successfully re-mirrored. This is a conscious decision" · RDS 의 45% 와 2.5% · "not safe for our monitoring agent to automatically fail over … without risking data loss" · "back off more aggressively and focus on re-establishing connectivity with previous replicas" · "three separate protections") · Bronson 외 2021(1절의 정의 · "a denial-of-service attack, limplock, or livelock, are not metastable" · 2.1 의 300 QPS · 100 ms · 1 s · 280 QPS · 10 s · 560 QPS · 150 QPS · "limiting retries to less than 20 QPS" · 3절 "We consider the root cause of a metastable failure to be the sustaining feedback loop, rather than the trigger" · 정책 바꾸기의 목록 · "the minimum queueing latency over a sliding window, as in Codel" · look-aside 와 read-through 의 우선순위 · 크기 제한 큐와 카운터 · 표본 · characteristic metric · 숨은 용량 3,000 / 300 QPS) · Huang 외 2022("22 metastable failures from 11 different organizations" · "We identify 21" · "at least 4 out of 15 major outages" · "1.5 to 73.53 hours, with 4 to 10 hours … (35%)" · 45% · 35% · 45% · 재시도 "more than 50%" · 부하 차단 "over 55%" · 표 1 의 AWS1 줄 — 04/21/11 · 66.7 · network config change · retry · load shedding · capacity increase · 방아쇠와 증폭의 두 종류씩 · `Lsys(t) < Csys(t)` · 4절 Twitter 의 GC) · Go 1.9 릴리스 노트 "Transparent Monotonic Time support" · orchestrator `configuration-recovery.md`(두 설정의 "defaults `false`").
+
+다시 돌린 것: 본문의 유체 모델 코드를 그대로 옮겨 Node 18 로 — 세 경우의 goodput · 시도율 여섯 줄이 글의 출력과 글자까지 같다. "관찰"의 구간(120 ~ 140초 · 140 ~ 160초)도 출력의 칸과 맞다.
+
+leaf 가리킴: 타임라인 표 둘과 해석 절의 `[NN §k]` 를 `35` 와 같은 식으로 대조 — 모두 맞음.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 07 의 합
+
+사실 0 · 질문정답 1 · 낡음 3 · 이해 4 · 문장 0 · 제안 0 · 확인하지 못함 0. 질문의 글(`1-question.md`)은 고치지 않았다. 정답 글은 `34` 의 한 줄만 고쳤다. 제목 줄 · 질문과 정답의 번호와 수(10 · 9 · 10 · 9 · 10 · 10) · 파일 목록은 여섯 주제 모두 `origin/main` 과 같다. 검사 넷(검사기 테스트 335 · 동기 스크립트 테스트 35 · `check_notes.py --all` 873 PASS / 0 FAIL · 생성 문서 대조)은 모두 통과했다.
+
+### 다음 묶음이 알아야 할 것(묶음 07)
+
+- 이 여섯은 따옴표 · 절 번호 · 실험의 수가 거의 모두 출처와 맞았다(`31` · `33` · `36` 은 고친 곳이 없다). 나온 결함은 **그 사이 고쳐 쓰인 외부 문서의 따옴표와 항목 이름**(Azure Pipes and Filters — 2026-11-16) · **0 부터 세는 절 번호의 가리킴**(§7 ↔ §8) · **출력의 두 수를 빼 보면 남는 차이를 뭉갠 관찰 줄**(94,125 + 5,872 ≠ 100,000) · **출력의 한 줄을 그보다 앞선 단계에도 붙인 정답** 이었다.
+- Azure Architecture Center 의 패턴 문서는 2026 년에 여러 편이 고쳐 쓰였다. 따옴표로 옮긴 말과 항목 이름("Idempotency" 같은 소제목)은 지금 쪽에서 다시 찾아본다 — 쪽의 `ms.date` 로 글의 실험 날짜보다 뒤에 바뀌었는지 먼저 본다.
+- 받아 둔 원문에 더한 것: PBFT 1999 · Nakamoto 2008 · 6.5840 의 Bitcoin · BFT · Memcache 노트 · Nishtala 외 2013 · Redis client-side caching · 위키 "Operational transformation" · Wave OT 백서 · Figma 블로그 · Yjs README · INTERNALS(두 판) · y-protocols README · Kleppmann 외 2019 · Local-first · EIP 요약 쪽 열일곱 · Azure 패턴 셋 · Camel 의 두 EIP · Kafka 4.1 설정 둘과 4.1.0 소스 다섯 · etcd v3.6.5 `errors.go` · raft v3.6.0 `node.go` · Redis 7.4 `server.c` · Go `math/rand` · `RandomSupport.java` · PostgreSQL 17 `postgres.c` · AWS 2011 요약 · Bronson 외 2021 · Huang 외 2022 · orchestrator `configuration-recovery.md`.
