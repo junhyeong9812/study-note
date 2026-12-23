@@ -319,3 +319,107 @@
 - **WHATWG HTML 은 글을 쓴 뒤(2026-10-04)에도 바뀐다.** "구현이 정한다(implementation-defined)" · "UA 재량"이라고 적은 자리는 지금의 원문에서 그 낱말을 찾아본다 — 없으면 `gh api search/commits`(`repo:whatwg/html` + 낱말)로 바뀐 커밋과 날짜를 찾을 수 있다. 16 ~ 23 가운데 이미지 · 로딩을 다시 말하는 글(17 · 20 · 23)에 "srcset 후보는 브라우저 재량"이 있는지 본다.
 - 관찰 줄의 수가 출력과 어긋난 것이 이 영역에서 네 번째다(13 의 "1초 넘게" · "18ms"). 한 값만 적힌 수는 출력의 범위 안에 있는지, "N 넘게"는 베이스라인을 빼고도 그런지 본다.
 - 이 묶음의 표준 인용 · Chromium 상수 · web.dev 의 수는 모두 지금 원문과 같았다. 근거 목록의 MDN 은 절 이름이 바뀌어 있을 수 있다(mdn/content 의 원문 `index.md` 에서 `^#` 로 제목을 본다).
+
+## 묶음 04 (16 ~ 20) — 기준 `20454a09`(가지의 앞 묶음 끝) · `origin/main` 은 `a6b11ef7`
+
+검사: `check_notes.py --all` 은 시작 전 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL(WARN 290 그대로). 검사기 테스트 335 · sync 테스트 35 통과, 생성 문서 `--check` 통과. 제목 줄 · 질문과 정답의 번호와 수(9 · 9 · 9 · 10 · 10) · 파일 목록은 `origin/main` 과 같다. 질문의 글은 고치지 않았다. 이 다섯 주제에도 `4-study.md` 는 없다. 글의 실험(headless Chrome 151 · Playwright · React 19.2.8)은 다시 돌리지 않았고, 출력과 관찰 줄의 수 · 산수만 대조했다. 20 의 번들 크기 실험만 Node 18 로 저장소 밖에서 다시 돌렸다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 16-long-tasks-and-web-workers
+
+본 것: `2-summary.md` 256줄 · `1-question.md` 18줄 · `3-answer.md` 64줄(338줄).
+
+대조한 출처: web.dev "Optimize long tasks" · "Interaction to Next Paint (INP)" · "Use web workers to run JavaScript off the browser's main thread" · W3C Event Timing(편집자 초안) · Chrome for Developers "Long Animation Frames API" · WHATWG HTML(structured-data · workers).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:15 | 이해 | "페이지의 상호작용 중 가장 느린 축(50번당 최고 1개는 제외)을 고르고" → "… 가장 느린 것(50번당 최고 1개는 제외)을 고르고" | "축"이 "느린 편"으로도 "좌표축"으로도 읽혀 무엇을 고르는지 흐렸다. 정답 3번은 "가장 느린 상호작용(50번당 최고 1개 제외)"이라고 적는다. 원문: "we ignore one highest interaction for every 50 interactions … so the worst interaction is most often reported" | 고침 |
+| `2-summary.md`:84 · 253 ~ 256 | 구조 | 코드 머리와 실험 목록의 `scratchpad/wp/16/…` · `scratchpad/wp/fc-16/…` 은 저장소에 없는 자리다 — 스크립트를 `practice/` 로 옮기거나 경로를 빼는 안 | 앞 묶음과 같은 꼴(제안으로만) | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): "Any task that takes longer than 50 milliseconds is a long task … the task's total time minus 50 milliseconds is known as the task's blocking period" · INP 의 200 · 500ms 와 "75th percentile" · 세 조각(input delay · processing duration · presentation delay) · Event Timing 의 "rounded to the nearest 8ms" · "let minDuration be 104" · "the maximum between 16 and options's durationThreshold" · `scheduler.yield()` 의 "its continuation is prioritized" · `setTimeout` 의 "that task gets added to the end of the queue" · "A common deadline is 50 milliseconds" · "We no longer recommend using this API"(`isInputPending`) · "OMT makes your app reliably run on a wider range of devices, but it doesn't make your app faster" · "can sometimes make things marginally slower" · "stringified JSON representation is less than 10 KB" · "Transferring is an irreversible and non-idempotent operation" · StructuredSerializeInternal 의 memory 맵("to avoid serializing objects twice") · LoAF 의 "for scripts longer than 5 milliseconds" 와 "Cross-origin iframes, web workers, service workers, and extension code … won't have script attribution" · Performance 패널의 빨간 삼각형. 실험 출력과 관찰 줄(312 · 242~246 · 302~306 · 56~65 · 8~9, 복제 39.6~48.6 · 240.5~304.7)은 출력의 범위 안이거나 "재실행 포함"으로 넓혀 적혀 있다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 17-list-virtualization
+
+본 것: `2-summary.md` 224줄 · `1-question.md` 18줄 · `3-answer.md` 59줄(301줄).
+
+대조한 출처: web.dev "Virtualize large lists with react-window" · "content-visibility" · react-window 1.8.11 `src/createListComponent.js` · react-window 2.3.3 `dist/react-window.d.ts` · `@tanstack/virtual-core` 3.17.11 `src/index.ts` · CSS Scroll Anchoring(편집자 초안) · CSS Containment 2(편집자 초안) · WAI-ARIA 1.2 · MDN "Window: find()"(mdn/content 원문) · npm 레지스트리.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:79 · 220 ~ 223 | 구조 | 코드 머리와 실험 목록의 `scratchpad/wp/16/…` · `scratchpad/wp/fc-16/…` — 16 과 같은 안 | 앞 묶음과 같은 꼴 | 제안 |
+
+문장 다듬기: 0줄. 본 것 · 문제 없음(구조 제안 하나).
+
+맞다고 확인한 것(고치지 않음): web.dev 의 "has a default value of 1" 과 react-window 1.8.11 의 `overscanCount: 2` · `_getRangeToRender`(멈춰 있거나 진행 방향이면 `Math.max(1, overscanCount)`, 아니면 1) · 2.3.3 의 `List` · `Grid` · `rowHeight` · TanStack 의 첫 측정 분기(`isFirstMeasure ? itemStart < scrollOffsetWithAdj`) · Scroll Anchoring 의 excluded subtree 다섯 조건 · WAI-ARIA 의 "Not required if all elements in the set are present in the DOM" 과 "if only a portion of the rows is present in the DOM" · web.dev 의 "remains available in the document object model and therefore, the accessibility tree" · `content-visibility` 가 CSS Containment 2 의 4절 · `Window.find()` 의 non-standard 표시. 산수: 99840/30 = 3328, (99840+600)/30 = 3348 → 3323 ~ 3353(31행) · 맨 위 26행과 9974 · 108,589/300 ≈ 362 · 2000 × 335 = 670,000 · 누적 높이 예(0 · 31 · 80 · 147 · 232 · 335 …)와 `scrollTop` 150 → 3 · `scrollTop` 12000 에서 179(실제 높이)와 400(추정) · 관찰 줄의 범위(로드 · 레이아웃 · p50 · 최대)가 실린 출력과 맞는다. react-window 의 지금 최신은 2.5.7 이고 글은 "2.3.3 확인"이라고 판을 적어 두었다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 18-ui-rerender-and-memoization
+
+본 것: `2-summary.md` 222줄 · `1-question.md` 18줄 · `3-answer.md` 61줄(301줄).
+
+대조한 출처: react.dev "memo" · "useMemo" · "useCallback"(reactjs/react.dev 원문) · legacy.reactjs.org "Reconciliation"(원문) · LIPIcs ESA 2025 논문 94(PDF 의 초록과 서론) · vuejs.org "Rendering Mechanism" · "Performance"(vuejs/docs 원문) · React DevTools 의 `GeneralSettings.js` · `ProfilerSettings.js`(main).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:90 · 221 ~ 222 | 구조 | 코드 머리와 실험 목록의 `scratchpad/wp/16/…` · `scratchpad/wp/fc-16/…` — 16 과 같은 안 | 앞 묶음과 같은 꼴 | 제안 |
+
+문장 다듬기: 0줄. 본 것 · 문제 없음(구조 제안 하나).
+
+맞다고 확인한 것(고치지 않음): "memoization is a performance optimization, not a guarantee" · "By default, React will compare each prop with `Object.is`" · "`memo` is completely useless if the props passed to your component are *always different*" · "only valuable when your component re-renders often with the same exact props, and its re-rendering logic is expensive" · "accept JSX as children" · "Prefer local state" · React Compiler 의 "automatically applies the equivalent of `memo`" · `useMemo` 의 "(say, `1ms` or more)" 와 "You should only rely on `useMemo` as a performance optimization" · Reconciliation 의 O(n³) · 두 가정 · `Math.random()` key · ESA 2025 의 Demaine 외 O(n³) · Mao O(n^2.9546) · O(n^2.6857) · Vue 의 "a child component only updates when at least one of its received props has changed" · DevTools 문구 둘. 산수: 3000 × 5 = 15,000 · 첫 묶음의 중앙값(plain 626 · memo-broken 674) · 표의 범위가 실린 출력을 품는다(재실행으로 넓힌 범위라고 적혀 있다).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 19-hydration-cost-and-partial-hydration
+
+본 것: `2-summary.md` 315줄 · `1-question.md` 19줄 · `3-answer.md` 96줄(430줄).
+
+대조한 출처: web.dev "Rendering on the Web" · react.dev "Server Components" · `'use client'`(원문) · React PR #22448(GitHub API) · React 18 WG discussion 37(GitHub API) · react-dom 19.2.8 `cjs/react-dom-client.development.js` · React v18.0.0 `ReactDOMEventListener.js` · Qwik "Resumable"(qwik.dev 의 지금 화면과 QwikDev/qwik main 의 원문) · Astro "Islands" · "Template directives reference" · "Scripts and event handling"(withastro/docs 원문) · 이 영역의 10번 글.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:28 | 사실 | "문서가 두 배 가까이 커진다(실험 ③의 HTML 크기)" → "문서가 두 배 넘게 커진다(실험 ③의 HTML 크기 — 2.3~2.4배, 행마다의 버튼 마크업 포함)" | 글의 출력으로 계산: 58852/25500 = 2.31 · 236144/100146 = 2.36 · 593744/250446 = 2.37. 같은 글의 관찰 줄은 "약 2.3~2.4배", 정답 5번은 n=5000 에서 "약 2.4배(2.37)"라고 적는다. "두 배 가까이"는 10번 실험(마크업 109,251B + JSON 87,981B — 1.8배)의 수다 | 고침 |
+| `2-summary.md`:302 | 확인하지 못함 | patterns.dev "Islands Architecture" 의 한 줄 요약("islands와 점진 하이드레이션의 차이(트리를 클라이언트에서 조립하지 않음)")을 원문과 대조하지 못했다 | 12-23 에 `patterns.dev` · `www.patterns.dev` 의 이름 풀이(DNS)가 실패해 원문을 받지 못했다 | 확인하지 못함 |
+| `2-summary.md`:312 | 구조 | 실험 목록의 "작업 scratchpad `wp/10/e19/`" — 16 과 같은 안 | 앞 묶음과 같은 꼴 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): PR #22448 의 제목과 병합 날짜(2021-10-04) · 글의 링크 `github.com/react/react/pull/22448` 은 지금 열린다(저장소가 `react/react` 로 옮겨졌고 `facebook/react` 는 그리로 넘어간다) · WG 글의 날짜(2021-06-05)와 글쓴이 · react-dom 19.2.8 의 `dispatchEvent`(연속 이벤트는 `queueIfContinuousEvent`, `discreteReplayableEvents` 면 막는 경계를 동기 레인으로 하이드레이션하는 반복문, 끝에 `null !== blockedOn && nativeEvent.stopPropagation()`) · `discreteReplayableEvents` 의 목록에 click · keydown · input · `unstable_scheduleHydration` 의 우선순위 자리 찾기와 `splice` · v18.0.0 의 `attemptSynchronousHydration` 과 `stopPropagation` · react.dev 의 "renders ahead of time, before bundling, in an environment separate from your client app or SSR server" · "an additional 75K (gzipped) of libraries" · "`'use client'` introduces a server-client boundary in the module dependency tree" · Qwik 의 세 가지(Listeners · Component tree · Application state) · web.dev 의 "can appear to be loaded and interactive, but can't actually respond to input until the client-side scripts for components are executed and event handlers have been attached" · progressive("individual pieces … are "booted up" over time") · partial("reducing their client-side footprint to nearly zero") · Astro 의 "stripping out all client-side JavaScript automatically" 와 지시어 다섯 · Next.js 문서(`streaming.mdx`)의 `self.__next_f` · 10번 글의 수(FCP 632~748 · 반응 시작 3070~3623 · 109,251B · 87,981B) · 출력의 범위(`bLayout` 3856~3980 · `heavyLayout` 4414~4582 · 70~122ms).
+
+Qwik 의 리스너 직렬화 예 `<button on:click="./chunk.js#handler_symbol">` 은 12-23 의 qwik.dev 화면과 같다. 다만 저장소 main 의 원문은 2026-02-03 커밋(`ec571e3a`)에서 `q-e:click` 으로 바뀌어 있다(다음 큰 판의 문서). qwik.dev 가 그 원문으로 바뀌면 이 줄과 정답은 낡는다 — 지금은 고치지 않았다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 20-performance-budgets-and-regression-gates
+
+본 것: `2-summary.md` 316줄 · `1-question.md` 19줄 · `3-answer.md` 73줄(408줄).
+
+대조한 출처: web.dev "Performance budgets 101" · "Web Vitals" · "Why lab and field data can be different" · "How the Core Web Vitals metrics thresholds were defined" · "Total Blocking Time (TBT)" · Chrome for Developers "Lighthouse performance scoring" · Lighthouse `docs/variability.md` · `docs/throttling.md` · `core/config/default-config.js`(v13.9.1) · v10.0.0 · v12.0.0 릴리스 노트(GitHub API) · Lighthouse CI `docs/configuration.md` · webpack `lib/config/defaults.js`(main) · 글이 든 공개 PR(GitHub API) · npm 레지스트리.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:47 | 이해 | TTI 가 풀이 없이 세 번 나온다 → 첫 자리에 "*TTI(Time to Interactive)*는 페이지가 입력에 안정적으로 반응하게 되는 시점이다. Lighthouse는 10.0부터 이 지표를 점수와 리포트 화면에서 뺐다(결과 JSON에는 남아 있다 — Lighthouse v10.0.0 릴리스 노트)."를 덧붙임 | web.dev: "Time to Interactive (TTI) measures how long it takes for a page to become fully interactive and reliably respond to user input". Lighthouse v10.0.0 릴리스 노트(2023-02-09): "Time to Interactive (TTI) no longer contributes to the performance score and is not displayed in the report. However, it is still accessible in the Lighthouse result JSON." v13.9.1 의 설정에도 `{id: 'interactive', weight: 0, group: 'hidden'}`. 같은 글이 Lighthouse 10+ 의 가중치(TTI 없음)를 바로 아래에 적어, 풀이가 없으면 왜 예산의 기준에만 TTI 가 있는지 읽히지 않는다 | 고침 |
+| `3-answer.md` 10번 | 이해 | "p75가 기준을 넘지 않으면 조회의 75%가 그 기준 이상이다" → "p75가 "좋음" 기준 안에 들면 조회의 75% 이상이 그 기준을 충족한다" | "기준 이상"이 수로 읽으면 "기준보다 크다(= 더 나쁘다)"가 되어 뜻이 거꾸로다. 원문: "if at least 75 percent of page views to a site meet the "good" threshold, the site is classified as having "good" performance for that metric" | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 예산 세 종류(Quantity-based · Milestone timings · Rule-based) · "Under 5 s Time to Interactive" · "Under 170 KB of critical-path resources (compressed/minified)" · "real-world baseline devices and 3G network speed" · Lighthouse 의 가중치(FCP 10 · SI 10 · LCP 25 · TBT 30 · CLS 25 — 12-19 에 나온 v13.9.1 의 설정도 같다) · variability 의 일곱 원천 · "The median Lighthouse score of 5 runs is twice as stable as 1 run" · "Minimum 2 dedicated cores (4 recommended)" · "Minimum 2GB RAM (4-8GB recommended)" · "**DO NOT** collect multiple Lighthouse reports at the same time on the same machine" · 서버리스 · 버스트형 인스턴스를 피하라는 줄 · throttling 의 "Latency: 150ms" · "1.6Mbps down / 750 Kbps up" · 4× · LHCI 의 `numberOfRuns` 기본 3 · `{"aggregationMethod": "optimistic", "minScore": 1}` · 모으는 법 넷 · `off` · `warn` · `error` · `resource-summary:<resourceType>:(size|count)` · v12.0.0(2024-04-22)의 "remove budgets (#15950)" · 공개 PR 의 제목("fix(ci): enforce Lighthouse budgets via supported resource-summary assertions", 2026-09-29 병합) · webpack 의 250000 둘과 `production ? "warning" : false` · web.dev 의 "75th percentile of page loads, segmented across mobile and desktop devices" 와 "75th percentile value of all page views" · CrUX 의 28일 · TBT 의 "after First Contentful Paint (FCP)".
+
+다시 돌려 본 것: 번들 크기 실험을 저장소 밖 임시 자리에서 Node 18.19 · esbuild 0.28.1 · lodash 4.17.23 · lodash-es 4.18.1 로 돌렸다(진입 파일은 글의 주석대로 새로 썼다 — 글의 것과 글자까지 같지는 않다). `full-lodash min=72.2KB gzip=26.1KB br=23.4KB inputs=2` · `es-lodash min=2.9KB gzip=1.4KB br=1.3KB inputs=641` — 글의 72.3 · 26.3 · 3.0 · 1.5 와 0.2KB 안에서 같고 입력 수 641 은 같다. A/A 의 산수는 글의 배열로 다시 셌다: 한계 508 을 넘는 값이 A2 에 3개(544 · 512 · 512) · noisy 에 5개, 532 를 넘는 값이 각 1개, 다섯 개씩의 중앙값 476 · 484 · 492 와 504 · 500 · 484, 세 묶음의 중앙값 484 · 484 · 500. 전송 KB 는 gzip 크기에 2.8KB(문서)를 더한 값으로 세 변형이 맞는다(0.2 → 3 · 26.3 → 29.1 · 1.5 → 4.3).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 04 의 수
+
+본 줄: 1,778줄. 고침: 사실 1 · 이해 3. 구조 제안 4 · 확인하지 못함 1.
+
+### 다음 묶음(21 ~ 24)이 알아야 할 것
+
+- 16 ~ 20 은 앞 묶음보다 결함이 적었다(다섯 주제에 고침 넷). 인용 · 소스 상수 · 릴리스 노트는 모두 지금 원문과 같았다 — 억지로 채우지 않는다.
+- **같은 수를 글머리의 "실무 예"가 다르게 말하는 꼴**: 19 의 글머리가 실험 ③을 가리키며 10번 실험의 배율을 적었다. 글머리 · 장애 시나리오 · 핵심 문장이 실험을 가리킬 때는 그 실험의 출력으로 다시 계산한다.
+- **Qwik 문서는 저장소 main 과 qwik.dev 화면이 다르다**(main 은 `q-e:click`, 화면은 `on:click`). 22(islands)가 Qwik 의 속성 이름을 적으면 qwik.dev 화면을 기준으로 보고, 바뀌었으면 고친다.
+- React 저장소의 주소는 `react/react` 다(`facebook/react` 는 넘어간다). `patterns.dev` 는 12-23 에 이름 풀이가 되지 않았다 — 22 가 이 글을 근거로 들면 다시 받아 본다.
+- 풀이 없이 나온 지표 약어(TTI 같은 것)는 08 에 풀이가 있는지 먼저 보고, 없으면 첫 자리에 한 번 푼다.
