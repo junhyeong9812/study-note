@@ -57,13 +57,13 @@
 ### 6. 공백 시각과 거부 정책
 
 - `LocalDateTime.parse("2026-03-08T02:30").atZone(America/New_York)` → `2026-03-08T03:30-04:00`. 예외 없이 공백 길이(1시간)만큼 앞으로 민다(`ZonedDateTime` javadoc, [java/syntax/51](../../../languages/java/syntax/51-java-time-types/2-summary.md) (3)).
-- 거부하려면 `zone.getRules().getValidOffsets(ldt).isEmpty()`를 검사하거나 `ZonedDateTime.ofStrict`를 쓴다. 실험 D 출력 끝에서 `2026-03-08 02:30 유효 오프셋 = []`.
+- 거부하려면 `zone.getRules().getValidOffsets(ldt).isEmpty()`를 검사하거나 `ZonedDateTime.ofStrict`를 쓴다. 공백 시각 `2026-03-08T02:30`의 유효 오프셋 목록은 비어 있다(`[]`).
 
 ### 7. 여러 층의 tzdata
 
 - 같은 순간을 서로 다른 판으로 해석하면 앱과 DB의 현지 시각이 1시간 다를 수 있다. 앱이 파생 UTC를 계산한 판과 DB가 `AT TIME ZONE`으로 계산한 판도 다를 수 있다.
 - 판이 같아도 중복 시각은 해석이 달라진다. Java 기본은 이른 오프셋, PostgreSQL은 전이 직후 오프셋(뉴욕에서는 표준시)이다(문서 B.2, 17.11 재현: 2026-11-01 01:30 뉴욕 → `06:30:00+00`). 두 층 비교 진단에서는 중복 구간 행을 따로 다룬다.
-- 실측: JDK 21.0.12 번들은 2026b, JDK 17.0.19 번들은 2026a, postgres:17(17.11) 이미지가 쓰는 OS 사본은 2026c, IANA 최신은 2026e(2026-09-29).
+- 실측: JDK 21.0.12 번들은 2026b, JDK 17.0.19 번들은 2026a, postgres:17(17.11) 이미지가 쓰는 OS 사본은 2026c, 글을 쓴 때(2026-10-03)의 IANA 최신은 2026e(2026-09-29)였다(그 뒤 2026-10-27에 2026f가 나왔다 — IANA NEWS).
 - PostgreSQL 17 문서 8.5.3: 미래에는 "the latest known rules ... will continue to be observed indefinitely far into the future"라고 가정한다. 즉 미래 순간은 지금 아는 규칙으로 계산된다. PostgreSQL은 자체 tz 데이터를 포함하고, `--with-system-tzdata`로 빌드하면 OS 사본을 쓴다.
 
 ### 8. RFC 9557
