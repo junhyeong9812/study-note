@@ -36,7 +36,7 @@
 
 ### 5. 멈칫과 첫 토큰 지연
 
-- 첫 토큰이 늦다 → **TTFT**(보냄 → 첫 청크)를 클라이언트·서버 두 위치로 본다. 첫 청크가 메타데이터 이벤트(Anthropic `message_start`)일 수 있으니 첫 출력 토큰 시각은 따로 남긴다([10](../10-inference-latency-metrics/2-summary.md)). 차이가 크면 네트워크·게이트웨이([10-2](../10-inference-latency-metrics/2-summary.md)). 프롬프트 길이에 따라 가파르게 늘면 프리필([06-2](../06-transformer-and-attention/2-summary.md)). 부하 때만이면 대기열·선점([09-4](../09-inference-serving-and-batching/2-summary.md)). 배포 직후 첫 요청만이면 스키마 문법 컴파일([14-4](../14-structured-output-and-tool-calling/2-summary.md)).
+- 첫 토큰이 늦다 → **TTFT**(보냄 → 첫 청크)를 클라이언트·서버 두 위치로 본다. 받은 첫 이벤트가 메타데이터 이벤트(Anthropic `message_start`)일 수 있다. OTel의 정의로는 그것이 첫 청크가 아니므로(새 출력을 실은 이벤트만 청크다), 계측이 받은 첫 이벤트를 재는지 첫 출력(첫 `content_block_delta`)을 재는지 확인하고 둘을 다른 이름으로 남긴다([10](../10-inference-latency-metrics/2-summary.md)). 차이가 크면 네트워크·게이트웨이([10-2](../10-inference-latency-metrics/2-summary.md)). 프롬프트 길이에 따라 가파르게 늘면 프리필([06-2](../06-transformer-and-attention/2-summary.md)). 부하 때만이면 대기열·선점([09-4](../09-inference-serving-and-batching/2-summary.md)). 배포 직후 첫 요청만이면 스키마 문법 컴파일([14-4](../14-structured-output-and-tool-calling/2-summary.md)).
 - 스트림이 멈칫한다 → **청크 간격의 p99와 요청별 최대 간격**을 본다. 여러 스트림이 같은 순간 멈추면 다른 요청의 긴 프리필이 디코드를 막는 경우([09-3](../09-inference-serving-and-batching/2-summary.md)).
 - 평균 TPOT가 놓치는 이유: TPOT는 요청마다 평균 하나라, 한 번의 긴 간격이 그 요청의 수십 토큰에 나눠진다([10-1](../10-inference-latency-metrics/2-summary.md)). 이벤트 간격(ITL)과 토큰 간격(TPOT)을 같은 이름으로 그려도 비교가 틀린다([10-3](../10-inference-latency-metrics/2-summary.md)).
 
@@ -69,5 +69,5 @@
 ### 9. "일부 사용자만"을 재현하지 못함
 
 - 답하지 못하는 질문: 적용 1의 **②(누구에게?)** — 응답 모델·라우팅 경로로 나눠 보는 것.
-- 없는 필드: 0-1절 ②의 **요청 모델 · 응답 모델 · 프롬프트 버전**, 그리고 라우팅 이유·폴백 여부·시도 번호. 이것들이 없으면 경로별로 품질 지표를 나눌 수 없어 "일부 사용자"가 무작위 잡음처럼 보인다([13-3](../13-model-routing-and-fallback/2-summary.md) · [23](../23-llm-observability-and-cost/2-summary.md)).
+- 없는 필드: 0-1절 ②의 **요청 모델 · 응답 모델 · 프롬프트 버전**, ①의 시도 번호, 그리고 라우팅 이유·폴백 여부(0-1절 목록에는 따로 없다 — ②와 함께 남긴다). 이것들이 없으면 경로별로 품질 지표를 나눌 수 없어 "일부 사용자"가 무작위 잡음처럼 보인다([13-3](../13-model-routing-and-fallback/2-summary.md) · [23](../23-llm-observability-and-cost/2-summary.md)).
 - sticky 라우팅이면 문제가 일부 사용자에게 몰린다. [26](../26-ai-incidents/2-summary.md) 사건 2의 실험이 그 모양을 보인다.
