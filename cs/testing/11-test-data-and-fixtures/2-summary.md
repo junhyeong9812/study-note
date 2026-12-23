@@ -64,10 +64,10 @@ JUnit 5(Jupiter)의 경우(User Guide 5.13.4 "Test Instance Lifecycle"):
 
 - *Fresh Fixture*: "Each test constructs its own brand-new test fixture for its own private use."
 - *Shared Fixture*: "We reuse the same instance of the test fixture across many tests." 느린 준비(DB 등)를 아끼려고 쓴다.
-  - 가장 큰 문제(Meszaros): 테스트 간 "collisions" → *Erratic Test*. 하위 원인이 *Interacting Tests*(한 테스트가 다른 테스트의 결과에 기댄다)다.
+  - 가장 큰 문제(Meszaros): 테스트끼리 부딪쳐("collisions") *Erratic Test*(어떤 때는 통과하고 어떤 때는 실패하는 테스트)가 된다. 그 원인 가운데 하나가 *Interacting Tests*(한 테스트가 다른 테스트의 결과에 기댄다)다.
   - 완화책: 공유하되 아무도 고치지 않는 *Immutable Shared Fixture*. Meszaros는 Fresh가 너무 느릴 때 Shared보다 이것을 먼저 고려하라고 한다.
 - *Minimal Fixture*: "Use the smallest and simplest fixture possible for each test."
-- *Standard Fixture*: 여러 테스트가 같은 설계의 픽스처를 쓴다. 많은 테스트를 섬기다 보면 한 테스트에 필요한 것보다 커지고, 그 테스트가 무엇에 기대는지 안 보인다(*General Fixture*·*Obscure Test* 스멜, 12번 노트).
+- *Standard Fixture*: 여러 테스트가 같은 설계의 픽스처를 쓴다. 많은 테스트에 두루 쓰이다 보면 한 테스트에 필요한 것보다 커지고, 그 테스트가 무엇에 기대는지 안 보인다(*General Fixture*·*Obscure Test* 스멜, 12번 노트).
 
 ### 실험 A: 공유 픽스처 → 순서에 따라 통과·실패
 
@@ -199,7 +199,7 @@ builder: 컴파일 오류 0개  []
    테스트별 DB·스키마·컨테이너    통째로 새로                           느리다
 ```
 
-- Meszaros는 DB에 들어간 픽스처는 테스트가 끝나도 "hang around"해서, 같은 테스트의 다음 실행(*Unrepeatable Test*)이나 다른 테스트(*Interacting Tests*, *Test Run War*)와 충돌할 수 있다고 쓴다(xunitpatterns.com "Fresh Fixture").
+- Meszaros는 DB에 들어간 픽스처는 테스트가 끝나도 그대로 남아서("hang around"), 같은 테스트의 다음 실행(*Unrepeatable Test*)이나 다른 테스트(*Interacting Tests*, *Test Run War*)와 충돌할 수 있다고 쓴다(xunitpatterns.com "Fresh Fixture").
   - *Test Run War*: 같은 공유 자원을 쓰는 여러 사람·여러 CI 작업의 테스트 실행이 서로를 깨는 것.
 - 실제 DB 컨테이너를 쓰는 통합 테스트는 08번 노트, 트랜잭션 경계는 database [24-transaction-boundaries-in-app-code](../../database/24-transaction-boundaries-in-app-code/2-summary.md).
 
@@ -237,14 +237,14 @@ builder: 컴파일 오류 0개  []
 # JUnit Jupiter: 메서드 순서를 섞어 돌린다(시드를 바꿔 여러 번)
 mvn test -Djunit.jupiter.testmethod.order.default='org.junit.jupiter.api.MethodOrderer$Random' \
          -Djunit.jupiter.execution.order.random.seed=7
-# Surefire: 테스트 클래스 순서를 섞는다(기본값 filesystem). 실패하면 출력된 시드로 재현
+# Surefire: 테스트 클래스 순서를 섞는다(기본값 filesystem. 3.6.0부터는 클래스 안 메서드 순서도 섞는다). 실패하면 출력된 시드로 재현
 mvn test -Dsurefire.runOrder=random -Dsurefire.runOrder.random.seed=7
 # 공유 상태 후보 찾기: 테스트 코드의 변경 가능한 static 필드
 grep -rnE 'static [A-Z][A-Za-z<>]* [A-Za-z_]+ *(=|;)' src/test/java | grep -v final
 ```
 
 - 첫 명령은 실험 A의 공유 픽스처 클래스(`-Dtest=SharedFixtureSpec`)에 직접 돌려 확인했다. 시드 2·6은 `Tests run: 3, Failures: 0`, 시드 1·3은 `Failures: 1`(`nothingReservedYet`)로, Launcher 실험의 같은 시드 결과와 일치했다(Maven 명령줄 `-D` 값이 포크된 테스트 JVM의 JUnit 설정으로 전달됐다).
-- Surefire `runOrder`는 테스트 **클래스** 순서를 정한다. 값은 alphabetical·reversealphabetical·random·failedfirst·balanced·filesystem이고 기본은 filesystem이다(maven-surefire-plugin `test` 목표 문서). `runOrder.random.seed`는 3.0.0-M6부터.
+- Surefire `runOrder`는 테스트 **클래스** 순서를 정한다. 값은 alphabetical·reversealphabetical·random·failedfirst·balanced·filesystem이고 기본은 filesystem이다(maven-surefire-plugin `test` 목표 문서). `runOrder.random.seed`는 3.0.0-M6부터. 3.6.0부터는 alphabetical·reversealphabetical·random이 JUnit 5·6 테스트의 클래스 안 메서드 순서도 함께 정한다(`@TestMethodOrder`를 붙인 클래스는 제 순서를 지킨다. 같은 문서, 2026-12-23 확인).
 - 혼자 돌리면 통과하고 전체로 돌리면 실패하면 순서 의존을 먼저 의심한다(반대로, 전체에선 통과하고 혼자 돌리면 실패하는 *Lonely Test*도 있다).
 
 ## 장애 시나리오와 대처
@@ -263,7 +263,7 @@ grep -rnE 'static [A-Z][A-Za-z<>]* [A-Za-z_]+ *(=|;)' src/test/java | grep -v fi
 
 - 현상: 실패한 테스트를 열어 보면 `setUp()`이 100줄이고, 단언 `assertThat(report.total()).isEqualTo(48_300)`의 48,300이 어디서 왔는지 모른다.
 - 보이는 형태: 테스트 본문에 입력이 안 보인다(*Mystery Guest*·*General Fixture*·*Obscure Test*, 12번 노트). 원인 파악에 시간이 오래 걸린다.
-- 원인: 여러 테스트를 섬기는 표준 픽스처가 커졌고, 각 테스트가 그중 일부에 몰래 기댄다.
+- 원인: 여러 테스트가 함께 쓰는 표준 픽스처가 커졌고, 각 테스트가 그중 일부에 몰래 기댄다.
 - 대처: Minimal Fixture로 줄이고, 결과를 좌우하는 값은 테스트 본문에 드러낸다(빌더의 `with*`). 기대값과 입력의 관계가 보이게 쓴다.
 
 ### 3. 오브젝트 마더 데이터 수정 → 무관한 테스트 파손
@@ -309,13 +309,13 @@ grep -rnE 'static [A-Z][A-Za-z<>]* [A-Za-z_]+ *(=|;)' src/test/java | grep -v fi
 - 문헌
   - Meszaros, 『xUnit Test Patterns』(2007) · xunitpatterns.com — "Fresh Fixture"(책 311쪽), "Shared Fixture"(317쪽), "Minimal Fixture"(302쪽), "Standard Fixture"(305쪽), "Creation Method"(415쪽), "Erratic Test"(Interacting Tests·Lonely Test·Test Run War) <http://xunitpatterns.com/Fresh%20Fixture.html>
   - Fowler, "ObjectMother"(bliki, 2006-10-24) <https://martinfowler.com/bliki/ObjectMother.html>
-  - Nat Pryce, "Test Data Builders: an alternative to the Object Mother pattern"(2007-08-27) <http://www.natpryce.com/articles/000714.html>
+  - Nat Pryce, "Test Data Builders: an alternative to the Object Mother pattern"(2007-08-27) <https://natpryce.com/articles/000714.html>
   - Freeman·Pryce, 『GOOS』 22장 "Constructing Complex Test Data"(Test Data Builders, Creating Similar Objects, Combining Builders) — 목차 <https://growing-object-oriented-software.com/toc.html>
   - 『Software Engineering at Google』 12장 "Unit Testing" — Tests and Code Sharing: DAMP, Not DRY · Shared Values · Shared Setup · Defining Test Infrastructure <https://abseil.io/resources/swe-book/html/ch12.html>
 - 제품 문서
   - JUnit 5.13.4 User Guide — 2.11 Test Execution Order("deterministic but intentionally nonobvious", `MethodOrderer.Random`), 2.12 Test Instance Lifecycle(per-method 기본) <https://docs.junit.org/5.13.4/user-guide/index.html> · `MethodOrderer$Random`의 설정 키 `junit.jupiter.execution.order.random.seed`(junit-jupiter-api 5.13.4 클래스 파일에서 확인)
-  - maven-surefire-plugin `test` 목표 — `runOrder`(기본 filesystem), `runOrder.random.seed`(3.0.0-M6) <https://maven.apache.org/surefire/maven-surefire-plugin/test-mojo.html>
-- 실험 목록(코드는 scratchpad `ts/03/fixtures`, `ts/03/builder`, `ts/03/builder-run`)
+  - maven-surefire-plugin `test` 목표 — `runOrder`(기본 filesystem, 3.6.0부터 메서드 순서도 정함), `runOrder.random.seed`(3.0.0-M6) <https://maven.apache.org/surefire/maven-surefire-plugin/test-mojo.html>
+- 실험 목록(실험 코드는 이 저장소에 싣지 않았다)
   - A: `maven:3.9-eclipse-temurin-21`(Maven 3.9.16, JDK 21.0.11), JUnit Platform Launcher로 공유·새 픽스처 클래스를 기본 순서 + 시드 1~20 — 공유 12/20 실패·기본 순서 실패, 새 0/20
   - B: `eclipse-temurin:21-jdk`(JDK 21.0.12) `javac` — 생성자 인자 추가 시 컴파일 오류 직접 6·마더 3·빌더 1
   - C: 마더의 `regular()` 데이터 변경 — 마더 기존 테스트 6개 중 2개 실패, 빌더 기존 테스트 0개
