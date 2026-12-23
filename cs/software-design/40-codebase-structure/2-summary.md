@@ -48,7 +48,7 @@ Simon Brown은 "주문 상태 보기" 기능 하나로 배치들을 비교한다
 
 ### 2. 전부 `public`이면 배치는 폴더일 뿐이다
 
-Brown의 핵심 주장: 모든 타입이 `public`이면 패키지는 캡슐화가 아니라 정리(폴더)일 뿐이다. 그러면 네 가지 배치는 의존 화살표가 똑같아진다.
+Brown의 핵심 주장: 모든 타입이 `public`이면 패키지는 캡슐화가 아니라 정리(폴더)일 뿐이다. 그러면 Brown이 견주는 네 가지 배치(위의 셋과 포트와 어댑터)는 의존 화살표가 똑같아진다.
 
 ```text
  가시성으로 줄일 수 있는 것 (Brown의 표를 요약)
@@ -193,7 +193,7 @@ Robert C. Martin, "Screaming Architecture"(2011-09-30 블로그): 최상위 디�
 - 마지막에서 두 번째 줄 `com.shop.web -> com.shop.repository`가 우회 간선이다. 자기 자신으로 가는 줄(`service -> service`)은 같은 패키지 안의 참조다.
 
 - **가시성 = 그래프에 넣을 수 있는 간선의 제한** — `public` 타입 수가 "들어올 수 있는 간선의 끝점" 수다. package-private은 패키지 밖에서 들어오는 간선을 컴파일 단계에서 막는다.
-- **모듈 그래프(JPMS)** — `requires`가 가독성(readability) 간선, `exports`가 그 간선으로 볼 수 있는 패키지 집합이다(JEP 261).
+- **모듈 그래프(JPMS)** — `requires`가 "읽는다" 간선(JEP 261의 readability edge — 한 모듈이 다른 모듈을 읽을 수 있다는 뜻이지, 글이 잘 읽힌다는 뜻의 가독성이 아니다), `exports`가 그 간선으로 볼 수 있는 패키지 집합이다(JEP 261).
 - **순환 탐지(SCC)** — 패키지 그래프에 순환이 생기면 모듈로 떼어낼 수 없다. 탐지와 제거는 [41](../41-architecture-fitness-rules/2-summary.md), 알고리즘은 [algorithm/18-scc](../../algorithm/18-scc/2-summary.md).
 
 ## 적용 — 풀어나가는 법
@@ -291,7 +291,7 @@ git diff --dirstat=files,0 HEAD~1
   - [algorithm/18-scc](../../algorithm/18-scc/2-summary.md) — 순환 탐지
 - 글·문서
   - Simon Brown, "Package by component" 재게시본(원래 2016 Coding the Architecture 블로그, 『Clean Architecture』 "The Missing Chapter"로도 실렸다고 본인 페이지에 적음) <https://simonbrown.je/modular-monolith>
-  - Robert C. Martin, 『Clean Architecture』(2017) — 장 번호(21장 Screaming Architecture, 34장 The Missing Chapter)는 독자 요약 저장소 목차로만 확인, 본문 미열람 [?] <https://github.com/serodriguez68/clean-architecture>
+  - Robert C. Martin, 『Clean Architecture』(2017) — 장 번호(21장 Screaming Architecture, 34장 The Missing Chapter)는 InformIT 목차로 확인, 본문 미열람 <https://www.informit.com/store/clean-architecture-a-craftsmans-guide-to-software-structure-9780134494166>
   - Robert C. Martin, "Screaming Architecture", 2011-09-30 <https://blog.cleancoder.com/uncle-bob/2011/09/30/Screaming-Architecture.html>
   - JEP 261: Module System (Java 9 전달, `exports`·`requires`·readability) <https://openjdk.org/jeps/261>
 - 실험 목록 (코드: scratchpad `sd/40/e40/`, JDK 21.0.12 temurin 컨테이너 `--cpus=2`)
