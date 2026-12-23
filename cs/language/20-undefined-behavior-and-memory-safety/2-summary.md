@@ -108,7 +108,7 @@ C 컴파일러는 "UB는 일어나지 않는다"를 전제로 코드를 줄인�
   초기화(init)     : 쓰기 전 읽기        — 이전 사용자의 데이터가 남은 메모리
 ```
 
-- 네 축 분류는 Google "Secure by Design: Google's Perspective on Memory Safety"(2024)를 따른 원고 [languages/c-cpp-csharp.md](../../../languages/c-cpp-csharp.md) 「C의 실패 계급」 절에 있다. 기초(C가 검사를 넣지 않은 설계 이유, RAII가 지우는 것과 못 지우는 것)는 원고를 본다.
+- 네 축 분류는 Google "Secure by Design: Google's Perspective on Memory Safety"(2024)를 따른 원고 [languages/c-cpp-csharp.md](../../../languages/c-cpp-csharp.md) 「C의 실패 계급」 절에 있다. Google의 글은 다섯째로 데이터 경쟁 안전(data-race safety)도 들지만, 따로 다룰 갈래라며 그 글의 논의에서는 뺀다. 기초(C가 검사를 넣지 않은 설계 이유, RAII가 지우는 것과 못 지우는 것)는 원고를 본다.
 - 공격 관점(스택 스매싱·ASLR·NX·카나리)과 Heartbleed형 over-read·UAF의 ASan 실험은 [security/24-memory-safety-exploits](../../security/24-memory-safety-exploits/2-summary.md)에 있다. 이 노트는 언어 의미론 쪽만 다룬다.
 - 메모리 안전 언어의 대가: 경계 검사·GC·소유권 규칙. 언어별로 틀렸을 때 어떻게 틀리는지의 실측 비교는 [language 21](../21-language-choice-tradeoffs/2-summary.md).
 
