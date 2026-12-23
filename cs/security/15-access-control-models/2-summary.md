@@ -219,7 +219,7 @@ SecurityFilterChain api(HttpSecurity http) throws Exception {
 }
 ```
 
-- 메서드 단위는 `@EnableMethodSecurity` + `@PreAuthorize("hasRole('ADMIN')")`. 거부되면 `AccessDeniedException` → `ExceptionTranslationFilter`가 403으로 바꾼다(Spring Security 7.1 문서 Method Security).
+- 메서드 단위는 `@EnableMethodSecurity` + `@PreAuthorize("hasRole('ADMIN')")`. 거부되면 `AccessDeniedException` → `ExceptionTranslationFilter`가 403으로 바꾼다(Spring Security 7.2 문서 Method Security).
 - `@PostAuthorize("returnObject.owner == authentication.name")`도 IDOR를 막는다(같은 문서). 단, 메서드가 **먼저 실행된 뒤** 검사한다. 쓰기 메서드에 쓰면 검사 전에 DB 변경이 일어난다(트랜잭션이 검사까지 감싸 거부 예외로 롤백되게 순서를 맞춘 경우는 예외 — 문서는 `@EnableTransactionManagement`를 `@EnableMethodSecurity`보다 앞에 두라고 한다. 외부 호출 같은 부수 효과는 롤백되지 않는다). 거부 응답은 403이라 존재 여부가 샌다. 같은 문서도 쓰기에는 권장하지 않으니 읽기 전용에만 쓴다.
 
 ### 3. 결정 지점을 한 곳으로 모은다
@@ -312,13 +312,13 @@ void userCannotCallAdminApi() throws Exception {
   - [reliability/10-circuit-breaker](../../reliability/10-circuit-breaker/2-summary.md)
 - 1차 출처
   - Saltzer & Schroeder, "The Protection of Information in Computer Systems", Proc. IEEE 63(9), 1975 — Complete mediation·Fail-safe defaults·Least privilege <https://www.cs.virginia.edu/~evans/cs551/saltzer/>
-  - OSTEP 55 "Access Control"(Peter Reiher) — 55.3 ACL, 55.4 capability, 55.5 MAC/DAC, 55.6 RBAC <https://pages.cs.wisc.edu/~remzi/OSTEP/security-access.pdf>
+  - OSTEP 55 "Access Control"(Peter Reiher) — 55.3 ACL, 55.4 capability, 55.5 MAC/DAC, 55.6 접근 제어 장치의 실제(RBAC가 여기서 나온다) <https://pages.cs.wisc.edu/~remzi/OSTEP/security-access.pdf>
   - OWASP Top 10 2021 A01 Broken Access Control(94% 시험, 평균 발생률 3.81%, CWE 34개, IDOR·force browsing·JWT 무효화, 예방 목록) <https://owasp.org/Top10/2021/A01_2021-Broken_Access_Control/> · 2025 A01(100%, 평균 발생률 3.74%, CWE 40개, SSRF 포함) <https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/>
   - OWASP API Security Top 10 2023 API1 BOLA·API5 BFLA <https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/>
   - OWASP Authorization Cheat Sheet <https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html>
   - CWE-639 Authorization Bypass Through User-Controlled Key <https://cwe.mitre.org/data/definitions/639.html>
   - NIST SP 800-162 Guide to ABAC(2014-01, 2019-08-02 갱신) <https://csrc.nist.gov/pubs/sp/800/162/upd2/final> · NIST RBAC 프로젝트(ANSI/INCITS 359-2004) <https://csrc.nist.gov/projects/role-based-access-control>
   - Pang 외, "Zanzibar: Google's Consistent, Global Authorization System", USENIX ATC 2019 — 표 1 튜플, 그림 1 재작성, §2.2 new enemy, zookie <https://www.usenix.org/conference/atc19/presentation/pang>
-  - Spring Security 7.1 Method Security(`@EnableMethodSecurity`, `@PreAuthorize`, `@PostAuthorize`의 returnObject 예, 거부 시 403) <https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html>
+  - Spring Security 7.2 Method Security(`@EnableMethodSecurity`, `@PreAuthorize`, `@PostAuthorize`의 returnObject 예, 거부 시 403) <https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html>
   - RFC 9110 §15.5.4 403 Forbidden(404로 숨길 수 있음, MAY)
 - 실험: `AccessDemo.java`(JDK `HttpServer`·`HttpClient`, 127.0.0.1, 컨테이너 `--network none`) — v1/v2 주문 조회, v1/v2 관리자 API, 관계 튜플 DFS check
