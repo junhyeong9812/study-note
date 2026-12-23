@@ -458,7 +458,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:235 | 질문정답 | "원인: 경합(α)·일관성 비용(β). 노드끼리 상태를 맞추는 일이 N(N−1)로 는다." → "원인: 일관성 비용(β). 노드끼리 상태를 맞추는 일이 N(N−1)로 는다. 경합(α)만 있으면 처리량이 1/α 쪽으로 평평해질 뿐 줄지는 않는다(§3) — 줄었다면 β가 0보다 크다." | 정답 9 는 원인을 "β(조율 비용)" 하나로 적는다. 같은 글의 §3 도 "β > 0이면 … 줄어든다"고 적고, 출처도 같다: "A non-zero value of β is associated with measured throughput that goes retrograde" · β = 0 이면 "the scalability curve simply approaches a ceiling at 1/α". β = 0 일 때 C(N) = N ÷ (1 + α(N − 1)) 은 α < 1 인 한 N 에 대해 늘기만 한다 | 고침 |
+| `2-summary.md`:235 | 질문정답 | "원인: 경합(α)·일관성 비용(β). 노드끼리 상태를 맞추는 일이 N(N−1)로 는다." → "원인: 일관성 비용(β). 노드끼리 상태를 맞추는 일이 N(N−1)로 는다. USL에서는 경합(α)만 있으면 상대 처리량이 1/α 쪽으로 평평해질 뿐 줄지는 않는다(§3). 줄어드는 모양은 β > 0일 때 나온다." | 정답 9 는 원인을 "β(조율 비용)" 하나로 적는다. 같은 글의 §3 도 "β > 0이면 … 줄어든다"고 적고, 출처도 같다: "A non-zero value of β is associated with measured throughput that goes retrograde" · β = 0 이면 "the scalability curve simply approaches a ceiling at 1/α". β = 0 일 때 C(N) = N ÷ (1 + α(N − 1)) 은 α < 1 인 한 N 에 대해 늘기만 한다 | 고침 |
 | `2-summary.md`:158 | 이해 | "coherence N=64 한 행을 빼면 λ×W와 측정 L이 소수 둘째 자리까지 거의 같다." → "… 거의 같다(contention과 coherence의 나머지 행은 차이 0.01 이하, parallel은 가장 큰 N=64에서 63.77 vs 63.93으로 0.16)." | 같은 절의 출력에서 parallel 의 N=64 는 63.77 과 63.93, N=32 는 31.92 와 31.95 다 — "소수 둘째 자리까지"는 parallel 줄에 맞지 않는다. 출력의 스물한 줄을 줄마다 빼 보았다 | 고침 |
 
 - 문장 다듬기: 1줄. :56 "지연이 같다면 처리량을 10배 하려면" → "지연이 같을 때 처리량을 10배로 늘리려면".
@@ -475,7 +475,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:205 | 질문정답 | "SRE 22장: 과부하로 서버가 죽기 시작하면, 부하를 장애 직전 수준 아래로 조금 내려서는 회복되지 않는다." 뒤에 "— 10,000 QPS에서 건강하던 서비스가 11,000 QPS에서 무너지기 시작했다면 9,000 QPS로 줄여도 멈추지 않는다. 건강한 서버가 일부뿐이라, 줄어든 용량으로 그 부하를 받아야 하기 때문이다." 를 더함 | 정답 10 의 예(10,000 · 11,000 · 9,000 QPS)와 까닭("건강한 서버가 일부뿐")이 정리 글에 없었다. 원문: "This is because the service will be handling increased demand with reduced capacity; only a small fraction of servers will usually be healthy enough to handle requests." — <https://sre.google/sre-book/addressing-cascading-failures/> | 고침 |
+| `2-summary.md`:205 · `3-answer.md`:73 | 질문정답 | "SRE 22장: 과부하로 서버가 죽기 시작하면, 부하를 장애 직전 수준 아래로 조금 내려서는 회복되지 않는다." 뒤에 "— 10,000 QPS에서 건강하던 서비스가 11,000 QPS에서 무너지기 시작했다면 9,000 QPS로 줄여도 거의 확실히 멈추지 않는다. 건강한 서버가 일부뿐이라, 줄어든 용량으로 그 부하를 받아야 하기 때문이다." 를 더함. 정답 10 에도 "거의 확실히"를 넣음 | 정답 10 의 예(10,000 · 11,000 · 9,000 QPS)와 까닭("건강한 서버가 일부뿐")이 정리 글에 없었다. 원문은 "will almost certainly not stop the crashes" 라 한정어를 살렸다. 까닭: "This is because the service will be handling increased demand with reduced capacity; only a small fraction of servers will usually be healthy enough to handle requests." — <https://sre.google/sre-book/addressing-cascading-failures/> | 고침 |
 
 - 문장 다듬기: 0줄.
 - 사실 · 낡음: 고칠 것을 찾지 못했다.
@@ -493,7 +493,7 @@
 |---|---|---|---|---|
 | `2-summary.md`:39 | 질문정답 | 그림의 카나리 단계 "5% ─(지표 비교)─> 10% → 50% → 100%" → "… 25% → 50% → 100%" | 같은 글의 「쓰이는 자료구조·알고리즘」(`카나리 5% → 25% → 50% → 100%`)과 정답 2 의 그림, 질문 3 의 세 비율(5 · 25 · 50%)이 모두 25% 다. 그림만 10% 였다 | 고침 |
 | `2-summary.md`:153 | 질문정답 | §6 첫 줄 끝에 "같은 장은 카나리와 control이 백엔드·네트워크·저장소를 함께 쓰면 카나리의 나쁜 동작이 control까지 나쁘게 만들어 둘이 같이 움직일 수 있다고도 적는다. 그래서 둘의 비교에 더해 SLO 같은 고정 기준도 함께 본다." 를 더함 | 정답 8 의 "백엔드를 공유하면 서로 영향을 줄 수 있으니 SLO 같은 고정 기준도 함께 본다"가 정리 글에 없었다. 원문: "the canary and the control may share backends, frontends, networks, data stores, and other infrastructure" · "bad behavior of the canary deployment can also negatively impact the control … both A and B can change in tandem … It is important to also use absolute measures, such as defined SLOs" — <https://sre.google/workbook/canarying-releases/> | 고침 |
-| `2-summary.md`:246 | 질문정답 | 장애 4 의 대처에 "비멱등 요청은 멱등 키를 붙여야 재시도할 수 있다([13-idempotency])." 를 더함 | 정답 9 의 "비멱등 요청은 멱등 키를 붙여 재시도한다(13)"가 정리 글에 없었다. 정답의 글을 옮긴 것이다 | 고침 |
+| `2-summary.md`:246 | 질문정답 | 장애 4 의 대처에 "비멱등 요청은 멱등 키를 붙여 재시도한다([13-idempotency])." 를 더함 | 정답 9 의 "비멱등 요청은 멱등 키를 붙여 재시도한다(13)"가 정리 글에 없었다. 정답의 글을 옮긴 것이다 | 고침 |
 | `2-summary.md`:126 · :133 | 사실 | 카나리 실행의 합계는 badToken 176 인데 관찰 3 은 "카나리 구간 거절 174건"이고 "철회 뒤에는 0이다" — 나머지 2건이 어느 구간의 것인지 | 카나리 실행의 줄별 출력이 글에 없어(합계만 있다) 맞춰 볼 수 없었다. 실험 기록이라 글자를 그대로 두었다 | 확인하지 못함 |
 | `2-summary.md`:118 · :282 (24 :248 · 25 :296 도 같다) | 구조 | 실험 출력의 "전체는 scratchpad `e23/out-rolling.txt`" 와 실험 목록의 "코드 scratchpad `rel/23/…`" — 읽는 사람이 갈 수 없는 자리를 가리킨다. 가리킴을 떼거나 `practice/` 로 옮길지 | 저장소에 그 파일이 없다. 실험 목록의 꼴에 걸린 것이고 세 주제에 같은 꼴이라 고치지 않았다 | 제안 |
 
@@ -529,7 +529,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:151 · `3-answer.md`:67 | 사실 | "서부에 이미 30분 넘는 쓰기가 쌓이자" → "서부가 이미 40분 가까이 쓰기를 받은 뒤라" (정답 7 도 같은 낱말로) | 원문: "by this point the West Coast database cluster had ingested writes from our application tier for nearly 40 minutes" — <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/> | 고침 |
+| `2-summary.md`:151 · `3-answer.md`:67 | 사실 | "서부에 이미 30분 넘는 쓰기가 쌓이자"(정답 7 도 같은 수)를 "40분 가까이"로 고쳤다가 처음 글로 되돌림 | 같은 원문이 두 수를 다 쓴다. 조사 시점의 서술은 "for nearly 40 minutes" 이고, 되돌리지 않기로 한 까닭을 적은 문장은 "the 30+ minutes of data written to the US West Coast data center prevented us from considering options other than failing-forward" 다. 글의 문장은 뒤의 것을 옮긴 것이라 틀리지 않았다 — <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/> | 되돌림(고칠 것 없음) |
 | `2-summary.md`:294 | 사실 | AWS 백서의 근거 줄에서 "Detection" 을 선택지 쪽의 절처럼 적은 것 → 그림 6 은 선택지 쪽의 주소로, "Detection" 은 같은 백서의 따로의 쪽 주소로 나눠 적음 | 깊은 헬스체크와 불필요한 페일오버의 문장은 `detection.html` 쪽에 있다. 글이 단 주소(선택지 쪽)에는 그 절이 없다 — <https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/detection.html> | 고침 |
 | `2-summary.md`:267 | 질문정답 | 장애 5 의 원인에 "승격 직후 클라이언트가 한꺼번에 다시 붙는 커넥션 재수립 폭주." 를, 대처에 "재연결에는 지터·백오프를 둔다([06-retry-backoff-jitter])." 를 더함 | 정답 10 의 원인 "커넥션 재수립 폭주"와 고칠 것 "재연결에 지터·백오프(06)"가 장애 5 에 없었다(장애 1 의 "보이는 형태"에만 낱말이 있었다). 정답의 글을 옮긴 것이다 | 고침 |
 | `2-summary.md`:185 | 이해 | "짝수 대수는 1:1 분할에서 아무도 과반이 못 된다" → "짝수 대수는 반반으로 갈리면(예: 4대가 2:2) 어느 쪽도 과반이 못 된다" | "1:1"은 한 대씩 갈린 것으로 읽힌다(두 대일 때만 맞다). 뜻은 반반으로 갈린 경우다 | 고침 |
@@ -538,18 +538,18 @@
 - 낡음: 고칠 것을 찾지 못했다. 프로브의 기본값은 v1.38 문서에서도 같다.
 - 질문의 글은 고치지 않았다.
 
-갈래별 수 — 사실 2 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+갈래별 수 — 사실 1 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
 
 ### 묶음 05 의 합
 
 - 읽은 줄: 1,903줄(다섯 주제 × 세 파일).
-- 고친 것: 사실 3 · 질문정답 7 · 낡음 0 · 이해 3 · 문장 1줄. 제안 1 · 확인하지 못함 1. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 25 의 한 줄(40분)만 고쳤고 나머지는 모두 `2-summary.md` 다.
+- 고친 것: 사실 2 · 질문정답 7 · 낡음 0 · 이해 3 · 문장 1줄. 제안 1 · 확인하지 못함 1. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 22 의 한 줄("거의 확실히")만 고쳤고 나머지는 모두 `2-summary.md` 다.
 - 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과(처음 한 번은 하나가 실패했고, 글을 바꾸지 않은 채 다시 돌린 네 번은 모두 통과했다 — 이 묶음이 고친 파일과 무관한 테스트다) · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
 - 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(10 · 10 · 10 · 10 · 10)와 파일 목록이 그대로다.
 
 ### 다음 묶음이 알아야 할 것 (묶음 05 뒤)
 
-- 이 묶음에서도 틀린 수치는 거의 없었다(하나 — GitHub 사고의 "30분 넘는"은 원문이 "nearly 40 minutes"). 가장 많이 나온 꼴은 여전히 **정답에만 있고 정리 글에 없는 답**(다섯 주제에서 일곱 곳)이다. 특히 장애 진단 질문의 정답이 "대처"에 한 줄을 더 얹는 일이 잦다(멱등 키 · 지터 · SRE 책의 예) — 정답의 마지막 불릿을 정리 글의 그 장애 절에서 찾아 본다.
+- 이 묶음에서도 틀린 수치는 찾지 못했다. 한 원문이 같은 일을 두 수로 적기도 한다(GitHub 사고의 "nearly 40 minutes" 와 "30+ minutes") — 수가 다르게 보이면 원문 전체에서 글의 수를 먼저 찾아본다. 가장 많이 나온 꼴은 여전히 **정답에만 있고 정리 글에 없는 답**(다섯 주제에서 일곱 곳)이다. 특히 장애 진단 질문의 정답이 "대처"에 한 줄을 더 얹는 일이 잦다(멱등 키 · 지터 · SRE 책의 예) — 정답의 마지막 불릿을 정리 글의 그 장애 절에서 찾아 본다.
 - **글의 코드 조각 둘을 이어 컴파일해 본다**: 24 의 평가기는 다른 절의 `bucket(...)`(checked 예외 선언)을 부르는데 `RuntimeException` 만 잡아 컴파일되지 않았다. 이 PC 에는 SDKMAN 아래에 JDK 17 · 21 · 25 가 있다(`PATH` 에는 JDK 8 의 `java` 뿐이고 `javac` 는 없다) — 컨테이너 없이 되는 Java 조각은 컴파일하고 돌릴 수 있다.
 - 새로 덧붙이는 문장에 "절대" · "항상" · "반드시"를 쓰면 검사기의 WARN 이 하나 는다 — 끝낸 뒤 WARN 수도 시작할 때와 맞춰 본다.
 - 그림 속의 수(AWS 백서의 그림 6)는 그림 파일을 받아 눈으로 읽으면 확인된다. `docs.aws.amazon.com` · `martinfowler.com` · `nginx.org` · `openjdk.org` · `kubernetes.io` 는 `curl` 로 열린다. 쿠버네티스의 프로브 개념 쪽은 문서 저장소의 그 경로에 마크다운이 없어(404) 사이트의 HTML 로 읽었다.
@@ -557,4 +557,4 @@
 
 ### 다른 영역에 알릴 것 (묶음 05)
 
-- `cs/database/57-db-incidents/3-answer.md` :76: GitHub 2018-10-21 사고에서 "서부에는 이미 30분 넘게 쌓인 사용자 쓰기가 있어" — 원문은 "for nearly 40 minutes" 다(`reliability/25` 는 이번에 고쳤다).
+- 없음. (`cs/database/57-db-incidents/3-answer.md` :76 의 "30분 넘게"는 원문의 "30+ minutes of data" 와 맞는다 — 고치지 않는다.)

@@ -243,7 +243,7 @@ sum by (version) (rate(http_requests_total{code=~"5.."}[5m]))
 - 현상: 블루그린 전환이나 프록시 설정 reload 직후 짧게 연결 오류가 튄다.
 - 보이는 형태: 실험의 netErr(`UND_ERR_SOCKET`), "connection reset", "socket hang up". 한 번 튀고 사라진다.
 - 원인(해석): 옛 워커·옛 인스턴스가 keep-alive 연결을 닫는 순간에 보낸 요청이 실패한다.
-- 대처: 멱등 요청은 클라이언트에서 한 번 재시도한다. 비멱등 요청은 멱등 키를 붙여야 재시도할 수 있다([13-idempotency](../13-idempotency/2-summary.md)). 옛 인스턴스는 바로 죽이지 말고 드레이닝([14-graceful-shutdown](../14-graceful-shutdown/2-summary.md)).
+- 대처: 멱등 요청은 클라이언트에서 한 번 재시도한다. 비멱등 요청은 멱등 키를 붙여 재시도한다([13-idempotency](../13-idempotency/2-summary.md)). 옛 인스턴스는 바로 죽이지 말고 드레이닝([14-graceful-shutdown](../14-graceful-shutdown/2-summary.md)).
 
 ### 5. 카나리가 통과했는데 전체 배포에서 터진다
 
