@@ -157,7 +157,8 @@ INSERT INTO t49_p VALUES (3);     -- t49_p 는 열이 둘(id, name)이다
 
 8. `NOT NULL` 을 어기는 두 가지 방법 (경계)
 
-환경 — PostgreSQL 18.6 · MySQL 8.4.10, MySQL 의 `sql_mode` 에 `STRICT_TRANS_TABLES` 가 켜져 있다.
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+MySQL 의 `sql_mode` 는 기본값이다.
 
 아래 표에서 답한다.
 

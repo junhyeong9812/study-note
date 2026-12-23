@@ -100,13 +100,6 @@ EXPLAIN SELECT * FROM t38 WHERE code LIKE '%00123';    -- (b)
 
 7. 정규식으로 접두사를 찾으면 (경계)
 
-★ **환경을 먼저 읽어라.**
-
-```text
-PG    데이터베이스 collate = en_US.utf8  (libc 제공자, 결정적)
-MySQL 기본 collation      = utf8mb4_0900_ai_ci
-```
-
 두 엔진에 같은 모양으로 만든 표 `t38` 을 쓴다.
 
 ```text

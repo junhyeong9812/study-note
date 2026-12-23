@@ -18,10 +18,8 @@
 다른 설정이면 **같은 엔진에서도 답이 달라진다.**
 
 ```text
-PG     pg_database.datcollate    = en_US.utf8     (datlocprovider = c → libc)
-       server_encoding            = UTF8
-MySQL  @@collation_server         = utf8mb4_0900_ai_ci
-       @@collation_connection     = utf8mb4_0900_ai_ci
+PG    데이터베이스 collate = en_US.utf8
+MySQL 기본 collation      = utf8mb4_0900_ai_ci
        (클라이언트를 --default-character-set=utf8mb4 로 붙였다)
 ```
 
@@ -39,10 +37,8 @@ SELECT 'abc' = 'ABC' AS same_case, 'e' = 'é' AS accent, 'a' = 'a ' AS trailing_
 다른 설정이면 **같은 엔진에서도 답이 달라진다.**
 
 ```text
-PG     pg_database.datcollate    = en_US.utf8     (datlocprovider = c → libc)
-       server_encoding            = UTF8
-MySQL  @@collation_server         = utf8mb4_0900_ai_ci
-       @@collation_connection     = utf8mb4_0900_ai_ci
+PG    데이터베이스 collate = en_US.utf8
+MySQL 기본 collation      = utf8mb4_0900_ai_ci
        (클라이언트를 --default-character-set=utf8mb4 로 붙였다)
 ```
 
@@ -63,10 +59,8 @@ ORDER BY v COLLATE utf8mb4_bin;      -- (b) MySQL
 다른 설정이면 **같은 엔진에서도 답이 달라진다.**
 
 ```text
-PG     pg_database.datcollate    = en_US.utf8     (datlocprovider = c → libc)
-       server_encoding            = UTF8
-MySQL  @@collation_server         = utf8mb4_0900_ai_ci
-       @@collation_connection     = utf8mb4_0900_ai_ci
+PG    데이터베이스 collate = en_US.utf8
+MySQL 기본 collation      = utf8mb4_0900_ai_ci
        (클라이언트를 --default-character-set=utf8mb4 로 붙였다)
 ```
 
@@ -88,8 +82,7 @@ INSERT INTO t VALUES ('ABC');
 다른 설정이면 **같은 엔진에서도 답이 달라진다.**
 
 ```text
-MySQL  @@collation_server         = utf8mb4_0900_ai_ci
-       @@collation_connection     = utf8mb4_0900_ai_ci
+MySQL 기본 collation      = utf8mb4_0900_ai_ci
        (클라이언트를 --default-character-set=utf8mb4 로 붙였다)
 ```
 
@@ -106,10 +99,8 @@ SELECT 'a' = 'a ' COLLATE utf8mb4_general_ci AS pad_space,
 다른 설정이면 **같은 엔진에서도 답이 달라진다.**
 
 ```text
-PG     pg_database.datcollate    = en_US.utf8     (datlocprovider = c → libc)
-       server_encoding            = UTF8
-MySQL  @@collation_server         = utf8mb4_0900_ai_ci
-       @@collation_connection     = utf8mb4_0900_ai_ci
+PG    데이터베이스 collate = en_US.utf8
+MySQL 기본 collation      = utf8mb4_0900_ai_ci
        (클라이언트를 --default-character-set=utf8mb4 로 붙였다)
 ```
 
@@ -130,10 +121,8 @@ SELECT ('abc' COLLATE utf8mb4_0900_as_cs) = ('ABC' COLLATE utf8mb4_general_ci) A
 다른 설정이면 **같은 엔진에서도 답이 달라진다.**
 
 ```text
-PG     pg_database.datcollate    = en_US.utf8     (datlocprovider = c → libc)
-       server_encoding            = UTF8
-MySQL  @@collation_server         = utf8mb4_0900_ai_ci
-       @@collation_connection     = utf8mb4_0900_ai_ci
+PG    데이터베이스 collate = en_US.utf8
+MySQL 기본 collation      = utf8mb4_0900_ai_ci
        (클라이언트를 --default-character-set=utf8mb4 로 붙였다)
 ```
 
