@@ -303,3 +303,104 @@
 - 11 ~ 15번은 문서 절 번호 · 기본값 · 인용이 모두 맞았다. 결함은 글 안의 가리킴말("아래 3절" · 링크 글자와 주소), 풀이 없이 나온 내부 용어(rw 의존 · MultiXact · LWLock · left-deep), 질문의 "왜"가 정답에만 있는 조각에서 나왔다. 16번부터도 이 셋을 먼저 본다.
 - Spring 의 예외 번역 문장(14 · 15번)은 6.2.x 소스와 맞는다(`40001` → `CannotAcquireLockException` · 그 밖의 `40` → `PessimisticLockingFailureException` · `55P03` 은 표에 없음 · Connector/J 가 1205 를 `40001` 로 바꿈). 18 · 56번도 같은 문장을 쓰는지 대조만 하면 된다.
 - 받아 둔 것: PostgreSQL 17 의 13장 전부 · lmgr `README` · `README-SSI` · `README.tuplock`, MySQL 8.4 의 17.7 절들, CMU 노트 12 · 15 · 16 · 17, Berenson 1995. 16(MVCC) · 17(OCC) · 18 · 19(WAL)에서 다시 쓸 수 있다. 동기화 스크립트 테스트가 한 번 떨어지면 다시 돌려 본다.
+
+## 묶음 04 (2026-12-23 · 기준 `14564c83`)
+
+이 다섯 주제에도 `4-study.md` 가 없다. 새로 받은 출처: CMU 15-445 Fall 2024 노트 18 · 19 · 20 · 21 과 Fall 2023 노트 17(원 주소가 막혀 웹 아카이브의 원문), Kung · Robinson 1981, PostgreSQL 17 의 9.27 · 19.5 · 19.6 · 25.1 · 25.3 · 27.6 · 28.1 ~ 28.6 · `pg_dump` · `pg_basebackup` · `pg_verifybackup` · `INSERT` 문서와 소스 `procarray.c` · `xlog.c` · `pg_combinebackup.c`, PostgreSQL 18 의 19.10, MySQL 8.4 의 17.6.4 · 17.6.5 · 17.7.2.4 · 17.8.9 · 17.18.2 · 9.1 · 9.5.2 · `mysqldump`(웹 아카이브의 원문), Hibernate ORM 6.6 사용자 가이드와 소스, Jakarta Persistence 3.1 · 3.2 의 `Version.java`, GitLab 2017 포스트모템. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 16-mvcc
+
+본 것: `2-summary.md` 319줄 · `1-question.md` 19줄 · `3-answer.md` 111줄(449줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:137 · 313 | 사실 | "오래 열린 트랜잭션 **하나**가 클러스터 전체의 cutoff를 붙잡는다." → "… 그 데이터베이스에 있는 모든 테이블의 cutoff를 붙잡는다(공유 카탈로그의 cutoff는 다른 데이터베이스의 트랜잭션도 붙잡는다)." 근거 목록에 소스 한 줄을 더했다 | 일반 테이블의 cutoff 는 같은 데이터베이스에 붙은 백엔드만 센다. `procarray.c` `ComputeXidHorizons`: `if (proc->databaseId == MyDatabaseId \|\| MyDatabaseId == InvalidOid \|\| (statusFlags & PROC_AFFECTS_ALL_HORIZONS) \|\| in_recovery) { h->data_oldest_nonremovable = TransactionIdOlder(h->data_oldest_nonremovable, xmin); }` · 주석 "Oldest xid for which deleted tuples need to be retained in normal user defined tables" · "This flag is used for hot standby feedback, which can't be tied to a specific database". <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/storage/ipc/procarray.c> | 고침 |
+| 2-summary.md:172 · 3-answer.md:86 | 이해 | 정리 글 "어느 XID든 앞의 약 20억 개는 과거, 뒤의 약 20억 개는 미래다" · 정답 "뒤로 약 20억은 과거, 앞으로 약 20억은 미래다" → 둘 다 "그보다 오래된 쪽 약 20억 … 과거, 새로운 쪽 약 20억 … 미래" | 같은 사실을 정리 글은 "앞 = 과거", 정답은 "뒤 = 과거"로 반대 낱말로 적었다. PostgreSQL 17 24.1.5: "for every normal XID, there are two billion XIDs that are “older” and two billion that are “newer”". <https://www.postgresql.org/docs/17/routine-vacuuming.html> | 고침 |
+| 2-summary.md:123 | 낡음 | autovacuum 의 문턱 식(`50 + 0.2 × 행 수`) 뒤에 "PostgreSQL 18 부터는 이 값에 상한 `autovacuum_vacuum_max_threshold`(기본 1억)가 있다"를 한 줄로 덧붙이는 안. 글이 "PostgreSQL 17 기본"이라고 판을 적어 틀린 문장은 아니어서 고치지 않았다. | PostgreSQL 18 19.10.1: "Specifies the maximum number of updated or deleted tuples needed to trigger a VACUUM in any one table, i.e., a limit on the value calculated with autovacuum_vacuum_threshold and autovacuum_vacuum_scale_factor. The default is 100,000,000 tuples." <https://www.postgresql.org/docs/18/runtime-config-vacuum.html> | 제안 |
+
+- 사실: CMU L19("writers do not block readers and readers do not block writers" · append-only · time-travel · delta · O2N · N2O · 튜플 단위와 트랜잭션 단위 GC), PostgreSQL 17 표 9.83 의 세 성분의 뜻, 24.1.2 의 일반 `VACUUM` 과 `VACUUM FULL`, 24.1.5 의 "two bits per transaction" · 4천만 경고와 3백만 거부 · 두 메시지 · 복구 절차(슈퍼유저 · `VACUUM FULL` 금지 · 단일 사용자 모드), 14 · 16판 문서의 옛 거부 문구, 19.6 `hot_standby_feedback`(off), 19.11 `vacuum_failsafe_age`(16억), 65.7 의 HOT 조건 둘과 "during normal operation, including SELECTs", F.23, 13.2.2 의 스냅샷 시점, MySQL 8.4 17.3(6바이트 `DB_TRX_ID` · 7바이트 `DB_ROLL_PTR` · insert undo 와 update undo), 17.7.2.3 의 Note, 17.8.9("usually less than a few thousand" · `mysqldump --single-transaction` · 자동 커밋을 끈 세션), pg_repack README 의 문장이 글과 같다. 스냅샷 `100:105:101,103` 의 판정 다섯은 표 9.83 의 규칙으로 다시 해 보아 맞았다.
+- 실험 기록(pageinspect · `VACUUM VERBOSE` · History list length)은 다시 돌리지 못해 읽어서 맞춰 보았다(1만 행 갱신 → 20000 remain · 10000 dead, 2,000번 갱신 → 6 → 2008).
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0(낡음 제안 1) · 확인하지 못함 0.
+
+### 17-occ-and-timestamp-ordering
+
+본 것: `2-summary.md` 247줄 · `1-question.md` 19줄 · `3-answer.md` 107줄(373줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:115 · 244, 3-answer.md:58 | 낡음 | "허용 타입: Jakarta Persistence 기준 `int` … `java.sql.Timestamp`. Hibernate는 `Instant` 같은 날짜 타입도 허용한다." → "Jakarta Persistence 3.1(Hibernate 6.6이 따르는 판) 기준 … Jakarta Persistence 3.2부터는 표준에도 `java.time.Instant`·`java.time.LocalDateTime`이 들었다." 정답 6 도 같이 맞추고 근거 목록에 한 줄을 더했다 | 표준이 그 사이 바뀌었다. 3.1 의 `Version.java`: "… <code>long</code>, <code>Long</code>, <code>java.sql.Timestamp</code>." 3.2 의 `Version.java`: "{@code long}, {@link Long}, {@code java.sql.Timestamp}, {@link java.time.Instant}, {@link java.time.LocalDateTime}." Hibernate 6.6 가이드 11.1 의 문장("According to Jakarta Persistence, the valid types … java.sql.Timestamp. However, Hibernate allows you to use even Java 8 Date/Time types, such as Instant.")은 3.1 기준이다. <https://github.com/jakartaee/persistence/blob/3.2-3.2.0-RELEASE/api/src/main/java/jakarta/persistence/Version.java> | 고침 |
+| 2-summary.md:239 | 이해 | 링크 글자 "api-design/03-stock-deduct" → "api-design/24-case-stock-deduct" | 링크가 가리키는 폴더는 `api-design/24-case-stock-deduct` 다(14번에서 고친 것과 같은 꼴). | 고침 |
+
+- 사실: Kung · Robinson 1981 의 검증 조건 (1) ~ (3)("Ti completes its write phase before Tj starts its read phase" · "The write set of Ti does not intersect the read set of Tj, and Ti completes its write phase before Tj starts its write phase" · "… the read set or the write set of Tj, and Ti completes its read phase before Tj completes its read phase"), CMU Fall 2024 L18(세 단계 · 전방과 후방 검증 · 약점 넷 · "daylight savings" 와 카운터의 오버플로 · 읽기 전용과 서로 다른 데이터), Fall 2023 L17(읽기 · 쓰기 규칙 · Thomas Write Rule · "conflict serializable if it does not use Thomas Write Rule" · "no transaction ever waits" · 기아 · "not recoverable"), PostgreSQL 17 13.2.1 의 WHERE 재평가, Hibernate 6.6 가이드(예 458 · "forbidden" · "less reliable" · `update versioned`) · `StaleObjectStateException` 의 메시지 · `Statistics#getOptimisticFailureCount`, Spring 6.2.12 `HibernateJpaDialect`(두 예외 → `ObjectOptimisticLockingFailureException`)가 글과 같다.
+- 질문 3 의 T/O 판정 셋과 토머스 규칙의 범위(`R-TS ≤ TS < W-TS`)는 Fall 2023 L17 의 규칙으로 손으로 다시 해 보아 맞았다. 실험 표의 비율(6605 ÷ 1600 ≈ 4.1 · 17.4 ÷ 4.1 ≈ 4.2 · 1398 ÷ 1600 ≈ 87%)도 맞다.
+- 정답 6 의 "같은 시각 해상도 안의 두 갱신 … [?]"는 글이 스스로 확인하지 못했다고 적은 풀이다. 가이드에는 까닭이 없어 그대로 두었다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 18-app-level-concurrency-patterns
+
+본 것: `2-summary.md` 306줄 · `1-question.md` 19줄 · `3-answer.md` 116줄(441줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:30 · 251 · 287, 3-answer.md:108 | 이해 | "api-design 03" · "api-design 02" · 링크 글자 "api-design/03-stock-deduct" · "api-design/02-coupon-issue" → "api-design 24" · "api-design 23" · "api-design/24-case-stock-deduct" · "api-design/23-case-coupon-issue" | 가리키는 주제의 지금 번호는 24(재고 차감) · 23(쿠폰 발급)이고 링크 주소도 그렇다. `api-design/03` 은 다른 주제(`03-status-codes-for-apis`)다. | 고침 |
+| 2-summary.md:77 | 사실 | "Spring 6 JDBC … SQLSTATE 23505, 또는 23000 + MySQL 1062)" → 끝에 "— 1062를 보는 것은 6.0.4부터다"를 더했다 | 묶음 02 에서 태그로 확인한 것과 같다(10번 표) — v6.0.3 의 번역기는 `"23505".equals(…)` 만 보고, `23000` 과 1062 를 보는 `indicatesDuplicateKey` 는 v6.0.4 부터 있다. 6.2.x: `return ("23505".equals(sqlState) \|\| ("23000".equals(sqlState) && DUPLICATE_KEY_ERROR_CODES.contains(errorCode)));` <https://github.com/spring-projects/spring-framework/issues/29699> | 고침 |
+| 2-summary.md:136 | 질문정답 | (없음) → 줄 끝에 "PostgreSQL이라면 배제 제약(`EXCLUDE USING gist`)으로 겹치는 예약을 DB가 거부하게 할 수도 있다(로컬 재현 — 근거 목록)."를 더했다 | 정답 10 이 배제 제약을 해법으로 드는데 정리 글의 본문에는 없고 근거 목록의 재현 한 줄에만 있었다. | 고침 |
+
+- 사실: PostgreSQL 17 13.2.1(커밋이면 갱신된 행에 WHERE 를 다시 평가 · 롤백이면 원래 행), INSERT 문서("guarantees an atomic INSERT or UPDATE outcome; provided there is no independent error, one of those two outcomes is guaranteed, even under high concurrency"), 부록 A 의 코드(23514 · 23P01 · 25P02 · 25P03), 13.5(23505 · 23P01 도 재시도할 수 있음), MySQL 8.4 15.2.7.2(1 · 2 · 0 과 `CLIENT_FOUND_ROWS` · "multiple unique indexes" · `VALUES()` deprecated), 17.7.1("Gap locks … can co-exist"), 17.7.2.4(`NOWAIT` · `SKIP LOCKED`), 17.20.5, CMU L18 의 index locking 과 gap lock, Spring 6.2.12 `HibernateJpaDialect`(`ConstraintViolationException` → `DataIntegrityViolationException`)가 글과 같다.
+- Spring 의 40001 문장은 이 글에 없다(묶음 03 이 대조하라고 한 것 — 해당 없음).
+- 실험 기록은 읽어서 맞춰 보았다(8세션 × 30번 = 240번 시도 · 재고 100 → 107 판매 · −7, 8 × 200 = 1600).
+- DDIA 의 대목은 글이 스스로 단 출처라 다시 열지 않았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 19-wal-and-logging
+
+본 것: `2-summary.md` 275줄 · `1-question.md` 19줄 · `3-answer.md` 116줄(410줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:200 | 질문정답 | "아카이브(`archive_command`) 실패도 WAL을 쌓는다." → 뒤에 "`pg_stat_archiver`의 `failed_count`·`last_failed_wal`로 확인한다."를 더했다 | 질문 8 이 원인 셋의 확인 쿼리를 묻는데 아카이브 실패를 보는 뷰는 정답 8 에만 있었다. PostgreSQL 17 27.2 `pg_stat_archiver`: "failed_count bigint — Number of failed attempts for archiving WAL files" · "last_failed_wal text". <https://www.postgresql.org/docs/17/monitoring-stats.html> | 고침 |
+| 3-answer.md:97 | 문장 | "[?] — 서머리와 같이 1차 문서 문구는 확인하지 못했다." → "[?] — 정리 글과 같이 …" | 이 저장소는 그 파일을 "정리 글"이라 부른다. 뜻은 그대로다. | 고침 |
+| 2-summary.md:227 · 3-answer.md:97 | 사실 | "`pg_wal` 안의 파일을 손으로 지우지 않는다 [?]" — 글이 스스로 확인하지 못했다고 적은 문장이다. PostgreSQL 17 의 28장 · 25.3 · 27.6 을 찾아보았으나 이 문장을 그대로 적은 대목을 찾지 못했다. | 그대로 두었다. | 확인하지 못함 |
+| 2-summary.md:213 | 사실 | "회전 디스크인데 fsync가 비정상적으로 빠르면 캐시가 거짓말하는 것을 의심한다 [?]" — `pg_test_fsync` 문서를 열지 않았다. | 그대로 두었다. | 확인하지 못함 |
+
+- 사실: CMU L20(steal · force 의 뜻 · "WAL is an example of a STEAL + NO-FORCE system" · "fastest runtime performance" · group commit · 체크포인트의 맞바꿈), PostgreSQL 17 의 장 번호(27.6.2 · 28.1 ~ 28.6 · 19.5 · 표 27.9), 28.1("Avoid disk controllers that have non-battery-backed write caches" · "many of these do not honor cache flush commands by default" · diskchecker), 19.5(`full_page_writes` · `commit_delay` 와 `commit_siblings` 5 · `checkpoint_timeout` 5min · `checkpoint_completion_target` 0.9 · `max_wal_size` "This is a soft limit …" · `wal_skip_threshold` 2MB), 27.6.2("A filled data disk will not result in data corruption" · "database server panic and consequent shutdown might occur"), 표 27.9(`WalSync` "Waiting for a WAL file to reach durable storage" · `WalWrite`), `bufmgr.c` 의 주석, `xlog.c` 의 `ereport(PANIC, … "could not write to log file \"%s\" at offset %u, length %zu: %m")` 와 `"could not write to file \"%s\": %m"`(ERROR), MySQL 8.4 17.6.5("ever-increasing LSN value" · "truncated as the checkpoint progresses" · `#innodb_redo`), 17.18.2("three or four times" · "You cannot cancel transactions that are being rolled back"), 17.14(0 · 1 · 2 의 뜻 · "once per second" 의 한계), 19.1.6.4 의 `sync_binlog`("only in a prepared state")가 글과 같다.
+- 실험 표는 손으로 다시 나눠 보았다(7,312 ÷ 1,830 ≈ 4.0 · 35,411 ÷ 1,461 ≈ 24 · 5초에 1,737 커밋 ≈ 348 TPS).
+- 문장 다듬기: 1줄(위 표).
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 2.
+
+### 20-backup-and-pitr
+
+본 것: `2-summary.md` 331줄 · `1-question.md` 19줄 · `3-answer.md` 93줄(443줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:294 · 327 | 사실 | "결합 단계에서 참조 백업을 찾지 못한다는 오류가 난다 [?] — 정확한 메시지는 확인하지 못했다." → "`pg_combinebackup`은 넘겨받은 백업들이 한 사슬인지 검사하고 아니면 오류로 끝난다. 맨 앞 백업이 전체 백업이 아니면 `… is an incremental backup, but the first backup should be a full backup`, 뒤 증분이 기대는 LSN에서 시작한 백업이 바로 앞에 없으면(사슬 중간이 빠지면) `… starts at LSN …, but expected …`이다(소스의 문구 — 이 환경에서 돌려 보지는 않았다)." 근거 목록에 소스 한 줄을 더했다 | `pg_combinebackup.c`: `if (i == 0 && previous_tli != 0) pg_fatal("backup at \"%s\" is an incremental backup, but the first backup should be a full backup", …)` · `if (i < n_backups - 1 && start_lsn != check_lsn) pg_fatal("backup at \"%s\" starts at LSN %X/%X, but expected %X/%X", …)`. <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/bin/pg_combinebackup/pg_combinebackup.c> | 고침 |
+| 2-summary.md:29 | 질문정답 | "9.6 서버에 9.2 `pg_dump`를 써서 오류로 끝났고," → "백업 작업이 DB 서버가 아닌 앱 서버에서 돌았는데, 거기에는 데이터 디렉터리가 없어 패키지가 기본값인 9.2 `pg_dump`를 골랐다. 서버는 9.6이라 덤프가 매번 오류로 끝났고," | 질문 9 가 원인 사슬을 묻는데 사슬의 첫 두 고리(앱 서버 · 기본값 9.2)는 정답 9 에만 있었다. 포스트모템: "The pg_dump procedure was executed on a regular application server, not the database server. As a result there is no data directory present on these servers, thus Omnibus defaults to PostgreSQL 9.2." <https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/> | 고침 |
+| 2-summary.md:302 | 이해 | "원본 §6 "백업 — 복제와 다르다"([05-ha-topology.md](…))와 같은 결론이다." → "systems/server-design의 [05-ha-topology.md](…) 6절 "백업 — 복제와 다르다"와 같은 결론이다." | "원본"이 무엇인지 글에 없다. 가리키는 글은 `systems/server-design/05-ha-topology.md` 이고 그 6절의 제목이 "백업 — 복제와 다르다"다. | 고침 |
+| 2-summary.md:176 | 문장 | "관계 파일도 **일부만** 바뀐 블록짜리 증분 파일로 바뀐다" → "관계 파일도 전부가 아니라 **일부만** 증분 파일(바뀐 블록만 담은 작은 파일)로 바뀐다" | "일부만"이 "바뀐 블록"에 걸리는지 "바뀐다"에 걸리는지 갈렸다. PostgreSQL 17 25.3.3: "some relation files may be replaced by smaller incremental files which contain only the blocks which have been changed since the earlier backup". | 고침 |
+| 3-answer.md:61 | 사실 | 정답 6 의 "DROP 커밋(22:17:58.783) 직전 80ms 안에 다른 트랜잭션의 커밋이 셋(.705·.717·.720)" — 정리 글의 `pg_waldump` 발췌에는 .682 와 .783 두 커밋만 있다(가운데는 "…"로 줄였다). 어긋나지는 않으나 실험을 다시 돌리지 못해 셋의 시각을 가리지 못했다. | 실험 기록이라 고치지 않았다. | 확인하지 못함 |
+
+- 사실: PostgreSQL 17 25.1(`pg_dumpall --globals-only`), 25.3.1("return zero exit status if and only if it succeeds" · "will remove or recycle it" · "try again periodically until it succeeds" · "refuse to overwrite any pre-existing archive file" · "GNU cp will return status zero when -i is used and the target file already exists"), 25.3.3("non-relation files will be included in their entirety" · "no built-in mechanism to figure out which backups are still needed"), 25.3.5 의 복원 차례와 `recovery.signal`, 25.3.6, 19.5.6("At most one of …" · `pause` 와 `hot_standby` · "change the recovery target settings to a later target" · "the server will shut down with a fatal error"), 19.5.7(`summarize_wal`), 28.5(`archive_timeout` 을 조정하라는 문장), 27.2("it is not safe to assume that all files older than last_archived_wal have also been successfully archived"), `pg_dump`(`ACCESS SHARE` · "it will refuse to even try"), `pg_basebackup`(기본 CRC32C · SHA 는 변조 확인용 · "incremental backup (--incremental) only works with server version 17 and later"), `pg_verifybackup`("you should still perform test restores"), MySQL 8.4 `mysqldump`(REPEATABLE READ 와 `START TRANSACTION` · `ALTER` 등 다섯 문장 · `READ LOCAL` · "only for a short time at the beginning of the dump" · "may get stalled"), 9.1("Physical backup methods are faster than logical" · "Output is more compact" · MySQL Enterprise Backup), 9.5.2 의 제목, GitLab 포스트모템(약 300 GB · 17:20 UTC 의 LVM 스냅숏 · 서두의 "17:20 and 00:00 UTC" 와 뒤의 "17:20 UTC and 23:30 UTC" · 절차 넷 · DMARC · Azure 스냅숏이 DB 서버에는 꺼져 있었음 · "primarily used for failover purposes and not for disaster recovery")가 글과 같다.
+- 실험 기록(`pg_waldump` · 락 대기열 · `SHOW BINLOG EVENTS`)은 다시 돌리지 못해 읽어서 맞춰 보았다(멈출 위치 94423109 = 직전 `Xid` 의 끝).
+- 문장 다듬기: 1줄(위 표).
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 1.
+
+### 묶음 04 의 합과 검사
+
+- 본 줄 수 2,116. 고침: 사실 3 · 질문정답 3 · 낡음 1 · 이해 4 · 문장 2. 제안 1(낡음) · 확인하지 못함 3. 질문 글(`1-question.md`)은 고치지 않았다.
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(다섯 모두 10)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 다른 영역에 알릴 것 (묶음 04)
+
+- 링크 글자 "api-design/03-stock-deduct" · "api-design/02-coupon-issue"(옛 번호)가 다른 영역에도 남아 있다 — `os/19-deadlock` · `os/20-concurrency-bugs` · `domain-modeling/advanced/11-stock-reservation` · `domain-modeling/advanced/02-promotion` · `domain-modeling/basic/13-inventory` · `15-coupon` · `16-promo-code`, 그리고 이 영역의 `52-offline-concurrency-patterns`. 주소는 맞고 글자만 옛 번호다.
+- `api-design/23-case-coupon-issue` 와 `24-case-stock-deduct` 의 정리 글 끝에 원본 과제의 저장소 밖 절대 경로가 적혀 있다(공개 저장소).
+
+### 다음 묶음이 알아야 할 것 (묶음 04 뒤)
+
+- 16 ~ 20번도 문서의 절 번호 · 기본값 · 인용은 거의 다 맞았다. 결함은 (가) 옛 번호로 남은 가리킴말("api-design 03" · "원본 §6"), (나) 질문이 묻는 것의 한 조각이 정답에만 있는 곳, (다) 글이 `[?]` 로 남긴 문장 가운데 소스에서 문구를 찾을 수 있는 것, (라) 범위를 넓게 적은 한 낱말("클러스터 전체")에서 나왔다. `[?]` 는 이 저장소의 약속(확인하지 못한 주장의 표시)이니 지우지 말고, 출처를 찾았을 때만 문장으로 바꾼다.
+- Hibernate 6.6 가이드가 "Jakarta Persistence 에 따르면"이라고 적은 문장은 3.1 기준이다. 3.2(Hibernate 7)에서 달라진 것이 있는지 24 · 52번에서 같은 문장을 보면 `Version.java` 처럼 표준의 소스와 맞춰 본다.
+- 받아 둔 것: CMU 노트 18 ~ 21 · Fall 2023 17, PostgreSQL 17 의 WAL · 백업 장 전부와 `procarray.c` · `xlog.c` · `pg_combinebackup.c`, MySQL 8.4 의 redo · doublewrite · purge · 복구 · `mysqldump` · PITR 절, Hibernate 6.6 가이드 전문, GitLab 포스트모템. 21(복제 전 주제) · 32 · 42 · 57번에서 다시 쓸 수 있다. 웹 아카이브에서 받은 MySQL 문서는 gzip 으로 올 때가 있다 — 풀고 본다.
