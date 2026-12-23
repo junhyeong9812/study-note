@@ -409,6 +409,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 17-nand-flash-ftl | 셀·블록·FTL·GC·쓰기 증폭 | 16 | SSD 내부 GC → 주기적 지연 스파이크; 쓰기 증폭 → 수명 소진·`SMART` 경고 | 로그 구조 매핑, 웨어 레벨링 | OSTEP 44 | 권장 | `systems/nand-flash` |
 | 20-multicore-and-numa | 멀티코어·SMT·NUMA 원격 메모리 | 14 | NUMA 원격 접근 → 같은 코드인데 지연 편차; 코어 수 이상 스레드 → 경합 | 스레드 배치(affinity) | CS:APP 12.6 [?] · Drepper 2007 | 심화 | 신규 |
 | 21-simd-and-gpu | 데이터 병렬(SIMD·GPU)의 모양 | 20 | 분기 많은 코드를 GPU로 → 워프 분기로 느림 | 벡터화 루프 | P&H 6장 [?] | 심화 | 신규 |
+| 24-gpu-architecture-and-memory | GPU의 구조와 메모리: SM · 장치 메모리(VRAM) · 메모리 대역폭, 호스트와 장치 사이의 복사(PCIe · 고정 메모리), 추론 속도의 상한이 메모리에서 정해지는 까닭 — 읽는 자리: 21 뒤, 22 앞 | 11, 15, 21 | 시스템 메모리는 넉넉한데 GPU에 올리면 `out of memory`. GPU 사용률 100%인데 요청을 하나씩 처리해 처리량이 낮음. 배치마다 호스트↔장치 복사 → GPU가 쉼. 넘친 몫이 호스트 메모리에 남아 오류 없이 수 배 느림 | 행렬-벡터 곱 vs 행렬-행렬 곱, 배칭(읽기 비용 나누기), 스테이징 버퍼 | NVIDIA CUDA Programming Guide v13.5 §1.1 · §1.2 · §2.6 · `nvidia-smi` 매뉴얼 · Kwon 외 SOSP 2023 §2.2–2.3 | 심화 | 신규 (연결: `ai-engineering/08-kv-cache-and-inference-memory`, `ai-engineering/09-inference-serving-and-batching`) |
 
 ### 4.5 영역 마감
 
