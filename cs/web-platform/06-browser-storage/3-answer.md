@@ -74,7 +74,7 @@ QuotaExceededError (code 22) at key k4: stored 4 MiB chars + 1020 KiB chars
 
 ### 10. Chromium IndexedDB 백엔드
 
-- LevelDB와 파일 혼합 구현에서 SQLite로 바뀌는 중이다. blink-dev 공지(2026-04-25)의 계획은 148 DevTrial, 150 출시였고, 새 저장소부터 적용하며 기존 데이터 이전은 다음 단계다. 그 뒤 일정이 밀려 Chrome Platform Status(2026-08-17 갱신)는 DevTrial 149, 출시 156으로 적는다.
+- LevelDB와 파일 혼합 구현에서 SQLite로 바뀌는 중이다. blink-dev 공지(2026-04-25)의 계획은 148 DevTrial, 150 출시였고, 새 저장소부터 적용하며 기존 데이터 이전은 다음 단계다. 그 뒤 일정이 밀려 Chrome Platform Status(2026-08-17 갱신)는 DevTrial 149, 출시 156으로 적는다(안정판 159 소스에서도 기본값은 꺼짐 — 실제 적용 범위는 확인하지 못했다).
 - LevelDB = LSM 트리: 쓰기를 순차 로그·메모리 테이블에 모으고 나중에 병합한다. 쓰기에 유리, 읽기·병합 비용.
 - SQLite = B-트리: 페이지 단위 정렬 트리, 제자리 갱신. 범위 읽기가 곧다.
 - 이 노트 실험(Playwright로 띄운 Chrome 151 디스크 프로필)에서는 `*.indexeddb.leveldb` 폴더가 생겼다. 필드 트라이얼을 끈 실행이라 일반 사용자 프로필의 백엔드는 확인 못 했다.

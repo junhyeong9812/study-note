@@ -180,7 +180,7 @@ self.addEventListener('message', e => { if (e.data?.type === 'SKIP_WAITING') sel
 
 ### 3. 배포 체크리스트
 
-1. `sw.js`는 해시 없는 고정 URL. 서버에서 `Cache-Control: no-cache`(기본 `updateViaCache`인 `imports`에서 메인 스크립트는 `max-age`를 무시하고 재검증하지만, `importScripts`로 가져온 스크립트는 HTTP 캐시의 `max-age`를 따른다 — web.dev).
+1. `sw.js`는 해시 없는 고정 URL. 서버에서 `Cache-Control: no-cache`(기본 `updateViaCache`인 `imports`에서 메인 스크립트는 `max-age`를 무시하고 재검증하지만, `importScripts`로 가져온 스크립트는 HTTP 캐시의 `max-age`를 따른다 — web.dev. Chromium은 모듈의 정적 `import`도 그렇다. 마지막 확인이 24시간을 넘었으면 이들도 재검증한다).
 2. 캐시 이름에 빌드 버전. activate에서 옛 캐시 삭제.
 3. HTML을 cache-first로 두지 않는다.
 4. 비상 해제 수단을 미리 둔다: 아무것도 안 하는 워커 배포(`self.registration.unregister()`) 또는 응답 헤더 `Clear-Site-Data: "cache", "storage"`.
@@ -254,7 +254,7 @@ self.addEventListener('message', e => { if (e.data?.type === 'SKIP_WAITING') sel
   - W3C Secure Contexts <https://w3c.github.io/webappsec-secure-contexts/> — 잠재적 신뢰 출처(루프백)
   - web.dev "The service worker lifecycle" <https://web.dev/articles/service-worker-lifecycle> — 갱신 시점, 바이트 비교, 새로고침으로 활성화 안 됨, skipWaiting·clients.claim
   - Chrome for Developers, Workbox "Caching strategies"·"Precaching"·"Handling service worker updates" <https://developer.chrome.com/docs/workbox/>
-  - Chromium main `content/browser/service_worker/service_worker_version.cc`(`ScheduleUpdate`)·`content/public/browser/service_worker_context.h`(`kUpdateDelay = base::Milliseconds(1000)`) <https://chromium.googlesource.com/chromium/src/+/main/content/public/browser/service_worker_context.h>, 66 버전 비교 <https://chromium.googlesource.com/chromium/src/+/66.0.3359.158/content/browser/service_worker/service_worker_version.cc>
+  - Chromium main `content/browser/service_worker/service_worker_version.cc`(`ScheduleUpdate`)·`content/public/browser/service_worker_context.h`(`kUpdateDelay = base::Milliseconds(1000)`) <https://chromium.googlesource.com/chromium/src/+/main/content/public/browser/service_worker_context.h>, 66 버전 비교 <https://chromium.googlesource.com/chromium/src/+/66.0.3359.158/content/browser/service_worker/service_worker_version.cc>, `service_worker_loader_helpers.cc`(`ShouldValidateBrowserCacheForScript` — `imports`면 메인 스크립트만, 24시간이 지나면 모두 재검증)
   - W3C Clear Site Data <https://w3c.github.io/webappsec-clear-site-data/>
 - 실험 목록
   - `exp07-sw.js` — Node 20.19.6 + playwright-core 1.62.1, headless Chrome 151.0.7922.173, 127.0.0.1 Node 서버(상태 플래그로 배포·다운 흉내). cache-first·network-first의 배포 후·서버 다운 결과, `sw.js`(max-age=86400) 갱신 확인 시점, waiting 유지와 탭 닫기 후 활성화, skipWaiting+claim 후 한 번 늦은 반영. 3회 실행 출력 동일.

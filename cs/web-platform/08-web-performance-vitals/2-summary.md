@@ -346,7 +346,7 @@ new PerformanceObserver(l => l.getEntries().forEach(e => e.interactionId && cons
   - web.dev "Total Blocking Time (TBT)" https://web.dev/articles/tbt — FCP~TTI 합산, Timespan 모드
   - W3C Beacon https://www.w3.org/TR/beacon/ — `sendBeacon()` 반환값(대기열 성공 여부)
   - W3C Event Timing https://w3c.github.io/event-timing/ — `durationThreshold` 기본 104·최소 16, 8ms 반올림, `interactionId` 대상 이벤트
-  - W3C Largest Contentful Paint https://w3c.github.io/largest-contentful-paint/ · Layout Instability(WICG 초안 — W3C 표준 트랙 문서가 아니다) https://wicg.github.io/layout-instability/ — §2.4 Input Exclusion(최근 입력 500ms)
+  - W3C Largest Contentful Paint https://w3c.github.io/largest-contentful-paint/ · Layout Instability(WICG 초안 — W3C 표준 트랙 문서가 아니다) https://wicg.github.io/layout-instability/ — §2.4 Input Exclusion(제외할 입력)·§5.1(최근 입력 500ms)
   - Chrome for Developers "CrUX methodology" https://developer.chrome.com/docs/crux/methodology — 사용자·플랫폼·출처 자격
   - Lighthouse "Performance scoring" https://developer.chrome.com/docs/lighthouse/performance/performance-scoring — 가중치 · GoogleChrome/lighthouse `docs/throttling.md` — 150ms·1.6Mbps·CPU 4×
   - `web-vitals` 6.2.2 소스(npm) — `dist/web-vitals.js` 임계값 상수, `dist/modules/lib/InteractionManager.js`(최대 10개·`/50`), `LayoutShiftManager.js`(1000·5000), `onINP.js`(기본 `durationThreshold` 40), README(visibilitychange·sendBeacon·`navigationURL`·`reportSoftNavs`), `types/base.d.ts`(`navigationURL`), `types/lcp·inp·cls.d.ts`(attribution 선택자 필드)

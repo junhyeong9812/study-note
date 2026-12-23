@@ -126,7 +126,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:103 · 296, `3-answer.md` 10번 | 낡음 | "blink-dev 공지(2026-04-25): 148 DevTrial, 150 출시" → "공지의 계획은 148 DevTrial, 150 출시였고 … 그 뒤 일정이 밀려 Chrome Platform Status(2026-08-17 갱신)는 DevTrial 149, 출시 156으로 적는다", 근거 목록에 그 항목의 주소를 덧붙임 | 공지 원문: "Estimated milestones Shipping on desktop 150 DevTrial on desktop 148". <https://chromestatus.com/feature/5161589557821440> 의 API 응답(갱신 2026-08-17): DevTrial 단계 `desktop_first` 149, 출시 단계 `desktop_first` 156 · `browsers.chrome.desktop` 156. 글의 실험(Chrome 151 디스크 프로필에 `*.indexeddb.leveldb`)과도 맞는다 | 고침 |
+| `2-summary.md`:103 · 296, `3-answer.md` 10번 | 낡음 | "blink-dev 공지(2026-04-25): 148 DevTrial, 150 출시" → "공지의 계획은 148 DevTrial, 150 출시였고 … 그 뒤 일정이 밀려 Chrome Platform Status(2026-08-17 갱신)는 DevTrial 149, 출시 156으로 적는다", 근거 목록에 그 항목의 주소를 덧붙임 | 공지 원문: "Estimated milestones Shipping on desktop 150 DevTrial on desktop 148". <https://chromestatus.com/feature/5161589557821440> 의 API 응답(갱신 2026-08-17): DevTrial 단계 `desktop_first` 149, 출시 단계 `desktop_first` 156 · `browsers.chrome.desktop` 156. 글의 실험(Chrome 151 디스크 프로필에 `*.indexeddb.leveldb`)과도 맞는다. 덧붙여 바로잡음: 156 의 안정판 날짜(2026-10-20)가 이미 지나 "출시 156"만 적으면 나온 것으로 읽힌다 — 안정판 159.0.8154.112 의 `content_features.cc` 에서 `kIdbSqliteOnDiskRollout` 이 `FEATURE_DISABLED_BY_DEFAULT` 임을 적고, 실제 적용 범위는 확인하지 못했다고 밝혔다. 사이에 문장이 끼어 가리키는 것이 흐려진 "그 앞 단계에서"는 "디스크에 앞서"로 바꿨다 | 고침 |
 | `2-summary.md`:111 | 이해 | `Secure` 풀이 줄 끝에 이어 붙어 있던 `SameSite` 풀이를 따로의 줄로 나누고 "교차 사이트 요청에 실을지" → "교차 사이트 요청에 쿠키를 실을지 정한다" | 용어 둘이 한 줄에 붙어 `SameSite` 가 `Secure` 풀이의 일부처럼 읽혔다(용어는 나온 자리 아래에서 하나씩 푼다 — `cs/README.md`) | 고침 |
 
 문장 다듬기: 1줄 — "`secure.js`(판정 때 추가)" → "`secure.js`(나중에 덧붙인 확인)".
@@ -143,14 +143,14 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:183 | 이해 | "(기본 `updateViaCache`가 메인 스크립트의 `max-age`를 무시하고 재검증해도, `importScripts`·모듈 의존은 다르다)" → "(기본 `updateViaCache`인 `imports`에서 메인 스크립트는 `max-age`를 무시하고 재검증하지만, `importScripts`로 가져온 스크립트는 HTTP 캐시의 `max-age`를 따른다 — web.dev)" | "다르다"가 무엇이 어떻게 다른지 말하지 않았다. web.dev: "They still respect caching headers when fetching resources loaded inside a service worker via importScripts()". 표준의 importScripts 단계도 캐시 모드를 `no-cache` 로 두는 조건이 `update via cache mode is "none"` 등 셋뿐이다 | 고침 |
-| `2-summary.md`:183 | 사실 | 위 문장에서 "모듈 의존"을 뺐다 — 정적 `import` 로 가져온 모듈이 `imports` 모드에서 HTTP 캐시를 따르는지 | 표준 Update 알고리즘의 "perform the fetch" 훅은 최상위인지 가리기 전에 `update via cache mode is not "all"` 이면 `no-cache` 를 건다 — 글대로면 모듈 의존도 재검증하는 것으로 읽힌다. 구현(Chromium)의 동작은 열어 보지 못했다 | 확인하지 못함 |
+| `2-summary.md`:183 | 이해 | "(기본 `updateViaCache`가 메인 스크립트의 `max-age`를 무시하고 재검증해도, `importScripts`·모듈 의존은 다르다)" → "(기본 `updateViaCache`인 `imports`에서 메인 스크립트는 `max-age`를 무시하고 재검증하지만, `importScripts`로 가져온 스크립트는 HTTP 캐시의 `max-age`를 따른다 — web.dev)" | "다르다"가 무엇이 어떻게 다른지 말하지 않았다. web.dev: "They still respect caching headers when fetching resources loaded inside a service worker via importScripts()". 표준의 importScripts 단계도 캐시 모드를 `no-cache` 로 두는 조건이 `update via cache mode is "none"` · 강제 우회 · 등록이 stale 셋뿐이다. stale(24시간)이면 `importScripts` 도 재검증하므로 그 예외를 문장에 덧붙였다 | 고침 |
+| `2-summary.md`:183 | 사실 | 처음에 위 문장에서 뺐던 "모듈 의존"을 "Chromium은 모듈의 정적 `import`도 그렇다"로 되살림 — 앞의 글이 틀리지 않았다 | 표준 Update 알고리즘의 "perform the fetch" 훅은 최상위인지 가리기 전에 `update via cache mode is not "all"` 이면 `no-cache` 를 건다 — 글대로면 모듈 의존도 재검증하는 것으로 읽힌다. Chromium 구현은 다르다: `service_worker_loader_helpers.cc` 의 `ShouldBypassCacheDueToUpdateViaCache` 는 `kImports` 에서 `is_main_script` 일 때만 참이고, `service_worker_update_checker.cc` 는 URL 이 메인 스크립트와 같을 때만 메인으로 본다. 그래서 Chromium 으로 좁혀 적었다 | 고침 |
 
 문장 다듬기: 3줄 — "Chromium 66판도 1초였다" → "Chromium 66 버전도 1초였다" · "66판 비교" → "66 버전 비교" · "무조건 `skipWaiting`은 옛 페이지가 새 워커의 캐시(옛 청크가 지워진)로 요청하는 혼합 상태를 만들 수 있다" → "묻지 않고 무조건 `skipWaiting`을 하면, 옛 페이지가 옛 청크가 이미 지워진 새 워커의 캐시에 요청하는 혼합 상태가 생길 수 있다".
 
 맞다고 확인한 것: 상태 값 여섯(§2.1) · `updateViaCache` 의 처음 값 `imports` 와 stale 86400초(§2.3) · 메인 스크립트의 `no-cache` 조건 · Try Activate 의 두 조건(활성 워커 없음 / 처리 중 이벤트 없음 + (클라이언트 없음 또는 skip waiting)) · §6.1 Secure Context · 갱신의 세 계기와 24시간 · 바이트 비교 · "clients overlap during a refresh" · `kUpdateDelay = base::Milliseconds(1000)` 과 타이머 `Reset()` · 66 버전의 `FromSeconds(1)` · 실험 출력과 관찰 줄(0.5초 안 0회 · 3.5초 안 1회 · 8 → 9 의 한 박자 늦음).
 
-갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 3 · 구조 제안 0 · 확인하지 못함 1.
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 3 · 구조 제안 0 · 확인하지 못함 0.
 
 ### 08-web-performance-vitals
 
@@ -161,7 +161,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:313 · 344 | 낡음 | "CrUX 반영 방식은 아직 정해지지 않았다" · "CrUX 반영 미정" → "CrUX에는 소프트 내비게이션 지표가 실험 지표로 들어갔고, 2027년 5월에 정식 지표로 올릴 계획이다" | <https://developer.chrome.com/docs/web-platform/soft-navigations> — "We have launched experimental versions of the Core Web Vitals metrics in CrUX. … We plan to graduate these experimental metrics to stable metrics in May 2027." | 고침 |
-| `2-summary.md`:349 | 사실 | "W3C Layout Instability https://wicg.github.io/layout-instability/" → "Layout Instability(WICG 초안 — W3C 표준 트랙 문서가 아니다) … — §2.4 Input Exclusion(최근 입력 500ms)" | 문서의 머리: "Draft Community Group Report, 8 November 2026 … It is not a W3C Standard nor is it on the W3C Standards Track." 본문 4절이 가리키는 "Input Exclusion" 은 이 문서의 §2.4 다 | 고침 |
+| `2-summary.md`:349 | 사실 | "W3C Layout Instability https://wicg.github.io/layout-instability/" → "Layout Instability(WICG 초안 — W3C 표준 트랙 문서가 아니다) … — §2.4 Input Exclusion(제외할 입력)·§5.1(최근 입력 500ms)" | 문서의 머리: "Draft Community Group Report, 8 November 2026 … It is not a W3C Standard nor is it on the W3C Standards Track." 본문 4절이 가리키는 "Input Exclusion" 은 이 문서의 §2.4 다. 500ms 는 §2.4 가 아니라 §5.1 "Report the layout shift"("less than 500 milliseconds in the past")에 있어 자리를 나눠 적었다 | 고침 |
 | `2-summary.md`:147 · 354 ~ 355 | 구조 | 코드 주석과 실험 목록의 `scratchpad/wp/08/…` 는 저장소에 없는 자리다 — 지우거나 "저장소에 싣지 않았다"로 바꾸는 안(10번의 `wp/10/e10/` 도 같다) | 읽는 사람이 열 수 없는 경로다. 실험 목록의 꼴을 바꾸는 일이라 고치지 않았다 | 제안 |
 
 문장 다듬기: 1줄 — "개발자 PC 무스로틀이면 빠른 쪽으로, Lighthouse 기본 모바일(…)이어도 실제 사용자 분포 전체는 대표하지 못한다" → "개발자 PC에서 스로틀 없이 재면 빠른 쪽으로 치우치고, Lighthouse 기본 모바일(…)로 재도 실제 사용자 분포 전체를 대표하지는 못한다".
@@ -206,7 +206,7 @@
 
 ### 묶음 02 의 합
 
-- 본 줄 수 2,072. 고침: 사실 3 · 질문정답 0 · 낡음 2 · 이해 3 · 문장 8. 제안 2. 확인하지 못함 1. 질문의 글을 고친 곳 0.
+- 본 줄 수 2,072. 고침: 사실 4 · 질문정답 0 · 낡음 2 · 이해 3 · 문장 8. 제안 2. 확인하지 못함 0. 질문의 글을 고친 곳 0.
 - 불변식 1 의 기계 확인: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수 10 · 10 · 10 · 10 · 9 와 정답 제목 수가 앞뒤로 같다 · `cs/web-platform` 의 파일 목록이 `origin/main` 과 같다.
 - 다시 돌리지 못한 것: 글의 실험 전부. 출력과 관찰 줄의 산수만 대조했다.
 

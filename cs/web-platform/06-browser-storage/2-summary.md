@@ -100,7 +100,7 @@ HTTP는 요청마다 따로다. 페이지를 새로 열면 메모리의 JS 변�
 - 요청이 실패하면 `error` 이벤트가 난다. 핸들러가 `preventDefault()`를 부르지 않으면 트랜잭션이 abort된다(W3C IndexedDB §5.10 "fire an error event"). 부르면 트랜잭션은 계속된다.
 - 트랜잭션은 **자동 커밋**이다. 대기 중인 요청이 없고 이벤트 루프로 돌아가면 커밋된다. 트랜잭션 도중 `await fetch(...)`를 끼우면 그 사이 트랜잭션이 끝나 `TransactionInactiveError`가 난다.
 - 구현 저장 엔진(표준 밖)
-  - Chromium: LevelDB(LSM 트리)와 파일 혼합 구현을 SQLite로 바꾸는 중이다. blink-dev 공지(2026-04-25)의 계획은 148 DevTrial, 150 출시였고, **새 저장소부터** 적용하며 기존 LevelDB 데이터 이전은 다음 단계다. 그 뒤 일정이 밀려 Chrome Platform Status(2026-08-17 갱신, 2026-12-23 확인)는 DevTrial 149, 출시 156으로 적는다. 그 앞 단계에서 시크릿 같은 메모리 컨텍스트에 먼저 적용했다.
+  - Chromium: LevelDB(LSM 트리)와 파일 혼합 구현을 SQLite로 바꾸는 중이다. blink-dev 공지(2026-04-25)의 계획은 148 DevTrial, 150 출시였고, **새 저장소부터** 적용하며 기존 LevelDB 데이터 이전은 다음 단계다. 그 뒤 일정이 밀려 Chrome Platform Status(2026-08-17 갱신, 2026-12-23 확인)는 DevTrial 149, 출시 156으로 적는다. 다만 안정판 159 소스에서도 이 기능(`kIdbSqliteOnDiskRollout`)의 기본값은 꺼짐이라, 일반 사용자에게 실제로 어디까지 켜졌는지는 확인하지 못했다. 디스크에 앞서 시크릿 같은 메모리 컨텍스트에 먼저 적용했다.
   - Firefox·Safari(WebKit): SQLite 기반(WebKit `SQLiteIDBBackingStore`).
   - 이 노트 실험의 디스크 프로필(Playwright가 띄운 Chrome 151)에서는 `*.indexeddb.leveldb` 폴더가 생겼다(아래 실험 4b). 필드 트라이얼을 끈 실행이라 일반 사용자 프로필과 다를 수 있다 — 일반 프로필의 실제 백엔드는 [?].
 
@@ -294,7 +294,7 @@ const { usage, quota } = await navigator.storage.estimate();   // 추정치
   - Chrome for Developers "Storage Buckets API" <https://developer.chrome.com/docs/web-platform/storage-buckets> — Chromium 122+, 버킷별 삭제 · "Storage partitioning" <https://developer.chrome.com/docs/privacy-sandbox/storage-partitioning> — Chrome 115+ 제3자 저장소 분할
   - MDN "Storage quotas and eviction criteria"(2026-01-05 갱신) <https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria> — 브라우저별 쿼터, LRU 출처 단위 축출, persist 동작, localStorage 5MiB
   - WebKit 블로그 "Full Third-Party Cookie Blocking and More"(2020-03-24) <https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/> — 스크립트 쓰기 저장소 7일 상한
-  - blink-dev "Web-Facing Change PSA: IndexedDB: SQLite backend"(2026-04-25) <https://groups.google.com/a/chromium.org/g/blink-dev/c/jS0khnC5IWA> — 공지 때의 계획은 148 DevTrial·150 출시, 새 저장소부터 · Chrome Platform Status "IndexedDB: SQLite backend" <https://chromestatus.com/feature/5161589557821440> — 2026-08-17 갱신: DevTrial 149·출시 156
+  - blink-dev "Web-Facing Change PSA: IndexedDB: SQLite backend"(2026-04-25) <https://groups.google.com/a/chromium.org/g/blink-dev/c/jS0khnC5IWA> — 공지 때의 계획은 148 DevTrial·150 출시, 새 저장소부터 · Chrome Platform Status "IndexedDB: SQLite backend" <https://chromestatus.com/feature/5161589557821440> — 2026-08-17 갱신: DevTrial 149·출시 156 · Chromium 159.0.8154.112 `content/public/common/content_features.cc`(`kIdbSqliteOnDiskRollout` = `FEATURE_DISABLED_BY_DEFAULT`)
   - Chromium `third_party/blink/public/mojom/dom_storage/storage_area.mojom`(`kPerStorageAreaQuota = 10485760`), `third_party/blink/renderer/modules/storage/storage_area_map.cc`(`QuotaForString` = 길이 × `sizeof(UChar)`) — chromium.googlesource.com main
   - RFC 6265 §6.1 Limits, §8.5 Weak Confidentiality
 - 실험 목록
