@@ -225,3 +225,104 @@
 - **Stripe 문서의 수치**는 조용히 바뀐다(비밀 회전 24시간 → 7일). 재시도 3일 · 수동 재전송 15일 · 30일 · 허용 오차 5분은 2026-12-23 에도 그대로다.
 - **실험 출력 아래 관찰 줄의 셈**(쪽 수와 넘긴 횟수 · 시도와 재시도)이 출력과 한 칸 어긋나는 꼴이 둘 나왔다.
 - 법령은 국가법령정보센터의 조문 화면이 본문을 따로 불러온다 — 화면의 `lsiSeq` 값으로 본문(`lsInfoR.do`)을 받아야 글자가 보인다.
+
+## 묶음 03 (2026-12-23 · 기준 `f68908e2` — 묶음 02 의 끝)
+
+공통: 이 다섯 주제에도 `4-study.md` 가 없다. 실험 출력(JDK 21 · PostgreSQL 17 · nginx · grpc-java 1.72.0 — 모두 컨테이너)은 다시 돌리지 못했다. 출력과 그 아래 관찰 줄 · 표 · 핵심 문장 · 정답의 수는 서로 손으로 대조했고, 실험이 기대는 소스와 문서는 원문으로 대조했다. `1-question.md` 와 `3-answer.md` 는 다섯 모두 손대지 않았다.
+
+### 11-concurrency-control-in-apis
+
+본 것: `2-summary.md` 265줄 · `1-question.md` 19줄 · `3-answer.md` 83줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:60 | 질문정답 | (없음) → 줄 하나를 더함: "반대로 `If-None-Match`는 약한 비교라 `W/"3"`과 현재 `"3"`이 일치한다. 일치하면 조건이 거짓이 되어 서버는 메서드를 실행하지 않고, GET·HEAD에는 304 Not Modified를, 그 밖의 메서드에는 412를 준다(§13.1.2)." | 질문 4 의 뒤 절반("`If-None-Match: W/"3"`으로 GET하면?")의 답 304 가 정답에만 있고 정리 글에는 관련 주제 줄의 낱말뿐이었다. RFC 9110 §13.1.2 <https://www.rfc-editor.org/rfc/rfc9110#section-13.1.2>: "the origin server MUST respond with either a) the 304 (Not Modified) status code if the request method is GET or HEAD or b) the 412 (Precondition Failed) status code for all other request methods" | 고침 |
+| 2-summary.md:109~142 | 사실 | 실험 L1 ~ L5 의 출력 | 다시 돌리지 못함. 관찰 줄 · 장애 4 · 핵심 문장 · 정답 6 의 수(7회 1~14개 · 점검 4회 1·4·15·3 · atomic 매번 1)는 서로 맞는다 | 확인하지 못함 |
+
+대조해 맞은 것: RFC 9110 §13.1.1("MUST NOT perform the requested method if the condition evaluates to false" · "MAY indicate that the conditional request failed by responding with a 412" · "appears to have already been applied … MAY respond with a 2xx" · "(e.g., a nonatomic increment) are likely to collide" · `*` 는 "has a current representation") · §13.1.2(`*` 는 현재 표현이 있으면 거짓 · "lost update" 의 변형) · §13.2.1 · §13.2.2 · RFC 6585 §3 · AIP-154(`etag` 는 문자열 must · 서버가 출력에 must · 불일치 "**must** send an `ABORTED` error response" · 안 보내면 "**should** permit" · "**may** require … `INVALID_ARGUMENT`" · 변경 기록 "2021-03-05: Changed the etag error from `FAILED_PRECONDITION` (which becomes HTTP 400) to `ABORTED` (409)") · `google/rpc/code.proto`("(b) Use `ABORTED` if the client should retry at a higher level. For example, when a client-specified test-and-set fails, indicating the client should restart a read-modify-write sequence" · "HTTP Mapping: 409 Conflict") · Kubernetes API Concepts("the API server returns a `409 Conflict` error response") · nginx CHANGES("Changes with nginx 1.7.3 08 Jul 2014" · "weak entity tags are now preserved on response modifications, and strong ones are changed to weak").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 12-filtering-sorting-search
+
+본 것: `2-summary.md` 399줄 · `1-question.md` 19줄 · `3-answer.md` 83줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:39 | 이해 | ""스키마에 안 맞는다"의 정의가 없는 필드·타입이 다른 값·enum 밖의 값 등이다." → ""스키마에 안 맞는다"는 스키마에 없는 필드, 필드의 타입과 다른 값, enum 밖의 값 같은 것을 말한다." | 앞 문장은 "정의가 없는 필드"로도 읽혀 뜻이 갈린다. AIP-160 §Validation <https://google.aip.dev/160>: "Schematic validation refers, but is not limited to, the following: Fields referenced in the `filter` **must** exist on the filtered schema · Field values … **must** align to the type of the field · Field values for bounded data types e.g. `enum` … **must** be a valid value in the set" | 고침 |
+| 2-summary.md:82~119 · 129~139 · 146~165 · 177~191 · 198~213 · 231~241 · 258~270 | 사실 | 실험 A · B · C · Q6 의 출력 | 다시 돌리지 못함. 셈은 맞다 — 366.446 ÷ 0.139 ≈ 2,636(약 2,600배) · 2,979.7 ÷ 2.481 ≈ 1,201(약 1,200배) · 3,518 ÷ 2.97 ≈ 1,184 · 16,880 + 17,312 + 15,760 = 49,952kB(약 50MB) · 6.554 ÷ 1.150 ≈ 5.7 · 3,480 ÷ 610 ≈ 5.7(약 6분의 1) | 확인하지 못함 |
+
+대조해 맞은 것: AIP-132 §Ordering("comma separated list of fields" · "The default sorting order is ascending" · "`" desc"` suffix" · "Redundant space characters in the syntax are insignificant" · "Subfields are specified with a `.` character") · AIP-160(이항 · 비교 · `NOT` 과 `-` · `.` 은 should · "**must** provide the `:` operator, which means "has"" · "the API **should** error with `INVALID_ARGUMENT`. Wherever validation is relaxed for `filter`, the API **must** document the difference" · "(to avoid "queries of death" or other performance concerns)" · "Further structure or limitations **must** be clearly documented" · 홀로 쓴 리터럴의 대상 필드 "**must** document which fields it considers") · JSON:API 1.1("The sort order for each sort field **MUST** be ascending unless it is prefixed with a minus" · "it **MUST** return `400 Bad Request`" · "The `filter` query parameter family is reserved" · "JSON API is agnostic about the strategies supported by a server") · PostgreSQL 17 `tuplesort.c` 의 `puttuple_common`(`state->memtupcount > state->bound * 2 || (state->memtupcount > state->bound && LACKMEM(state))`) · PostgreSQL 17 문서 "F.33. pg_trgm"("the search string need not be left-anchored" · "a pattern with no extractable trigrams will degenerate to a full-index scan").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 13-long-running-operations
+
+본 것: `2-summary.md` 326줄 · `1-question.md` 19줄 · `3-answer.md` 93줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:221 | 낡음 | "IETF Idempotency-Key 초안(-07, 만료)은 `422`를 쓴다" → "IETF Idempotency-Key 초안(-09, 2026-11-21 — 2026-12-23 확인)은 `422`를 쓴다" | datatracker `doc.json` <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/>: rev 09 · 2026-11-21 · Active(2027-05-25 만료). -09 §2.7: "If there is an attempt to reuse an idempotency key with a different request payload, the resource SHOULD reply with an HTTP 422 status code". 묶음 01 이 `05-idempotency-keys` 를 -09 로 고친 것과 맞춘다 | 고침 |
+| 2-summary.md:79 | 질문정답 | "성공은 보장하지 않는다. 취소에 성공하면…" → "성공은 보장하지 않는다. 서버가 이 메서드를 지원하지 않으면 `UNIMPLEMENTED`를 돌려준다. 취소에 성공하면…" | 정답 7 의 "지원하지 않으면 `UNIMPLEMENTED`"가 정리 글에 없었다. `google/longrunning/operations.proto` <https://github.com/googleapis/googleapis/blob/master/google/longrunning/operations.proto>: "If the server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`" | 고침 |
+| 2-summary.md:135~153 | 사실 | 실험 출력(504 둘 · 리포트 수 · 폴링) · nginx 1.31.6 | 다시 돌리지 못함. 관찰 줄의 셈(폴링 네 번 · 약 6초 뒤 완료)과 정답 3 은 출력과 맞는다 | 확인하지 못함 |
+
+그대로 둔 것: Azure REST API Guidelines 는 글이 읽은 뒤(2026-10-22) 파일이 한 번 바뀌었다(서비스 버전 가이드를 가리키는 줄). 글이 옮긴 LRO 절의 내용은 2026-12-23 의 판에서도 모두 그대로다.
+
+대조해 맞은 것: RFC 9110 §15.3.3("There is no facility in HTTP for re-sending a status code from an asynchronous operation" · "intentionally noncommittal" · "ought to describe the request's current status and point to (or embed) a status monitor") · §15.4.4 · §15.6.5 · AIP-151(머리 `created: 2019-07-25` · 변경 기록의 맨 위 2025-02-04 · "A good rule of thumb is 10 seconds" · `operation_info` must · "the resource **should** indicate that it is not usable, generally with a state enum" · "**must** return `ABORTED` if a user attempts a parallel operation" · "A good rule of thumb for operation expiry is 30 days" · 시작을 막는 오류와 실행 중 실패 must · "is a breaking change") · `operations.proto`(Cancel 의 "success is not guaranteed" · "the operation is not deleted" · "`1`, corresponding to `Code.CANCELLED`" · Wait 의 "on a best-effort basis … even an immediate response is no guarantee that the operation is done") · Azure Guidelines("if the 99th percentile response time is greater than 1 second" · PUT 은 "`201-Created` status code for create or `200-OK` for replace" · DELETE · POST 액션 `202 Accepted` · 자원 없는 액션 `PUT <operation-endpoint>/<operation-id>` → `201 Created` · "**DO NOT** use a long-running POST to create a resource" · "`409-Conflict` if the `Operation-Id` header matches an existing operation unless the request is identical" · status 다섯 · `result` 는 "`status`=="Succeeded" && Action LRO" · "**DO NOT** include a `result` property … that is not an action-type" · `retry-after` 는 초 · "at least 24 hours") · nginx `proxy_read_timeout`(기본 `60s` · "only between two successive read operations") · AWS ALB 문서("sets the idle timeout value for your load balancer to 60 seconds" · "1 to 4000 seconds").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 15-rpc-and-grpc
+
+본 것: `2-summary.md` 337줄 · `1-question.md` 19줄 · `3-answer.md` 76줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:69 · 275 | 질문정답 | "정상 gRPC 응답의 HTTP 상태는 200이다." → :69 "gRPC 서버가 낸 응답은 `grpc-status`가 오류여도 HTTP 상태가 200이다." · :275 "gRPC 서버가 낸 응답은 오류여도 HTTP 상태가 200이다." | 질문 2 는 "오류가 났을 때 HTTP 상태는 무엇인가"를 묻고 정답은 "gRPC 오류여도 200"이다. 정리 글의 "정상 gRPC 응답"은 "성공한 응답"으로 읽혀 답이 나오지 않는다. `PROTOCOL-HTTP2.md` <https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md>: "a gRPC error response, which uses status 200 (OK)" · "**HTTP-Status** → ":status 200"" | 고침 |
+| 2-summary.md:274 | 이해 | (없음) → 진단 코드 아래에 줄 하나를 더함: "위 지표 식의 `grpc_code!="OK"`는 오류로 끝난 RPC만 센다. 연결 편중을 볼 때는 이 조건을 빼고 Pod별 전체 RPC 수를 비교한다." | 코드의 주석은 "서버별 RPC 수를 Pod별로 비교"인데 그 아래 식은 오류만 고른다 — 편중은 전체 수로 봐야 보인다. 코드 줄은 그대로 뒀다(`# ` 로 시작하는 줄이라 제목 줄의 기계 확인에 걸린다) | 고침 |
+| 2-summary.md:108~122 · 154~158 · 187~189 · 237~238 | 사실 | 실험 출력(데드라인 · 전파 · 상태 코드 · LB 정책 · 서비스 설정) | 다시 돌리지 못함. 696ms ≈ 1000 − 300 − 왕복 · 관찰 줄과 정답의 수는 출력과 맞는다 | 확인하지 못함 |
+
+대조해 맞은 것: gRPC Core concepts("both the client and server make independent and local determinations of the success of the call, and their conclusions may not match" · "Changes made before a cancellation are not rolled back") · Deadlines 가이드("By default, gRPC does not set a deadline which means it is possible for a client to end up waiting for a response effectively forever" · "is supported by some gRPC implementations. In some languages this behavior needs to be explicitly enabled (e.g. C++) and in others it is enabled by default (e.g. Java and Go)" · "the server application is responsible for stopping any activity it has spawned" · "This shields your system from any clock skew issues") · Status codes 가이드(코드 번호 열일곱 · `FAILED_PRECONDITION` 줄의 (a) (b) (c) 지침) · Retry 가이드("Jitter of plus or minus 20%" · "unlimited transparent retry when RPC never leaves the client" · "a single transparent retry when RPC reaches the gRPC server library, but has never been seen by the server application logic" · "disable retries entirely … which disables transparent retries and any configured retry policies") · Keepalive 가이드(`MAX_CONNECTION_AGE` "INT_MAX (Infinite)" · `KEEPALIVE_TIME` 클라이언트 "INT_MAX (Disabled)") · `PROTOCOL-HTTP2.md`("at most 8 digits" · 단위 여섯 · "Compressed-Flag … 1 byte" · "Message-Length … 4 byte unsigned integer (big endian)") · `http-grpc-status-mapping.md`(표의 여덟 줄 · "to be used _only_ for clients that received a response that did not include grpc-status" · "Servers _must not_ use this table … neither symmetric nor 1-to-1") · gRPC 블로그의 날짜 2017-06-15 · Kubernetes 블로그(2018-11-07 · William Morgan) · grpc-java v1.72.0 `GrpcUtil.java`(`DEFAULT_MAX_MESSAGE_SIZE = 4 * 1024 * 1024`).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 16-grpc-streaming-modes
+
+본 것: `2-summary.md` 328줄 · `1-question.md` 18줄 · `3-answer.md` 71줄.
+
+사실 · 질문과 정답 · 최신성에서 고칠 것 없음.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:26~27 | 구조 | "똑같은 구조다." 바로 뒤가 "실무 예"다. 다른 주제처럼 비유와 대상을 잇는 한 줄(물 = 메시지 · 꼭지를 잠그기 = 흐름 제어 · 넘친 물 = 버퍼에 쌓인 메시지 · 물이 끊김 = 끝 상태가 OK 가 아닌 종료)을 넣는 안 | 새 줄을 더하는 다리 — 글의 줄기에 닿아 제안으로(08 과 같은 꼴) | 제안 |
+| 2-summary.md:50~51 · 84~87 · 114~123 · 173~177 · 180~186 | 사실 | 실험 출력(절단 · 데드라인 · 느린 소비자) | 다시 돌리지 못함. 셈은 맞다 — 373 − 307 = 66 · 373 − 281 = 92(10KB 씩 약 0.7 ~ 0.9MB) · 292 − 83 = 209MB(약 210MB) · 6,186 − 6,174 = 12ms | 확인하지 못함 |
+
+대조해 맞은 것: gRPC Core concepts("gRPC guarantees message ordering within an individual RPC call" · "The two streams operate independently, so clients and servers can read and write in whatever order they like") · Flow Control 가이드("It applies to streaming RPCs and is not relevant for unary RPCs" · "the gRPC framework will wait before returning from a write call" · "that does not mean that it has gone out over the network" · 교착 경고) · RFC 9113 §5.2.1("operates between the endpoints of a single hop" · "The initial value for the flow-control window is 65,535 octets" · "only DATA frames are subject to flow control") · §6.8("the highest-numbered stream identifier for which the sender of the GOAWAY frame might have taken some action on or might yet take action on") · grpc-java v1.72.0 `NettyChannelBuilder.java`(`DEFAULT_FLOW_CONTROL_WINDOW = 1024 * 1024` · `GRPC_EXPERIMENTAL_AUTOFLOWCONTROL` 이 없으면 `"true"`) · `NettyServerBuilder.java`(`autoFlowControl = true`).
+
+문장 다듬기: 1줄. :148 "쓰기 호출이 돌아오기 전에 멈출 수도 있고, 쓴 데이터는 곧장 선으로 가지 않고 프레임워크 버퍼에 들어간다." → "필요하면 프레임워크가 쓰기 호출에서 돌아오기 전에 기다린다. 쓴 데이터는 곧장 선으로 가지 않고 프레임워크 버퍼에 들어간다."(무엇이 멈추는지가 빠져 있었다 — 원문 "the gRPC framework will wait before returning from a write call")
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 03 의 검사
+
+- `python3 -m unittest discover -s scripts/notes/tests` — 301 OK
+- `python3 -m unittest discover -s scripts/sync/tests` — 35 OK
+- `python3 scripts/notes/check_notes.py --all` — 869 PASS / 0 FAIL
+- `python3 scripts/notes/gen_area_readme.py --check` — 생성 문서 전부 같음
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다. 질문의 수(10 · 10 · 10 · 10 · 9) · 정답의 수 · 번호 · 파일 목록이 `origin/main` 과 같다(바뀐 파일은 다섯 주제의 `2-summary.md` 뿐).
+- 15 는 커밋이 둘이다 — 처음에 진단 코드의 주석 줄(`# ` 로 시작)을 고쳤다가 제목 줄의 기계 확인에 걸려, 그 줄을 되돌리고 코드 아래에 풀이를 더했다.
+- 묶음의 합: 사실 0 · 질문정답 3 · 낡음 1 · 이해 2 · 문장 1 · 구조 제안 1 · 확인하지 못함 5. 본 줄 수 2,155.
+
+### 다음 묶음이 알아둘 것
+
+- **정답에만 있는 답**이 이 묶음에서 가장 많이 나왔다(셋). 질문이 "~ 하면?" 을 둘 묻는 꼴에서 뒤 절반의 답(304 · `UNIMPLEMENTED` · 오류 때의 HTTP 상태)이 정리 글에 없다 — 질문마다 답의 낱말을 정리 글에서 찾아본다.
+- **코드 블록 안의 `# ` 로 시작하는 주석 줄**(bash · PromQL)은 고치면 제목 줄의 기계 확인(`^[-+]#{1,6} `)에 걸린다. 그런 줄은 그대로 두고 코드 아래에 풀이를 더한다.
+- **Idempotency-Key 초안**은 -09(2026-11-21)다. 뒤 주제(14 · 22 ~ 27)가 -07 · "만료"로 적으면 같은 근거로 고친다. gRPC 문서(grpc.io 의 가이드 · `PROTOCOL-HTTP2.md`)는 `grpc/grpc.io` 저장소의 `content/en/docs/…` 원문으로 받으면 글자가 그대로 보인다.
