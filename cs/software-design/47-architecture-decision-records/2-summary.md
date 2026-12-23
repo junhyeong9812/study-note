@@ -155,7 +155,7 @@ src/application.properties:1:payment.retry.max-attempts=2
                        ## Pros and Cons of the Options           (전체판)
 ```
 
-- MADR(Markdown Architectural Decision Records)는 adr GitHub 조직의 템플릿이다. Nygard 형식에 없는 **검토한 대안**과 **확인 방법(Confirmation)**이 들어 있다.
+- MADR(Markdown Architectural Decision Records)는 adr GitHub 조직의 템플릿이다. Nygard 형식에 없는 **검토한 대안**과 **확인 방법(Confirmation)**이 들어 있다. 대안을 적어 두면 같은 대안을 다시 꺼내 다시 기각하는 일이 줄고, 확인 방법(템플릿의 예: 설계·코드 리뷰, ArchUnit 같은 테스트)을 적어 두면 결정이 코드에서 조용히 어겨지는 것을 잡는다(이 노트의 풀이).
 - Thoughtworks Technology Radar는 "Lightweight Architecture Decision Records"를 2017-11과 2018-05에 Adopt로 올렸고, 위키·웹사이트 대신 **소스 관리에 두라**고 권한다. 코드와 동기화된 기록이 되기 때문이라고 적는다.
 
 ## 쓰이는 자료구조·알고리즘
