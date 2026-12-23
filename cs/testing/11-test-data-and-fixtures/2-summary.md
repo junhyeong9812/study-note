@@ -64,7 +64,7 @@ JUnit 5(Jupiter)의 경우(User Guide 5.13.4 "Test Instance Lifecycle"):
 
 - *Fresh Fixture*: "Each test constructs its own brand-new test fixture for its own private use."
 - *Shared Fixture*: "We reuse the same instance of the test fixture across many tests." 느린 준비(DB 등)를 아끼려고 쓴다.
-  - 가장 큰 문제(Meszaros): 테스트끼리 부딪쳐("collisions") *Erratic Test*(어떤 때는 통과하고 어떤 때는 실패하는 테스트)가 된다. 그 원인 가운데 하나가 *Interacting Tests*(한 테스트가 다른 테스트의 결과에 기댄다)다.
+  - 가장 큰 문제(Meszaros): 테스트끼리 부딪쳐("collisions") *Erratic Test*(어떤 때는 통과하고 어떤 때는 실패하는 테스트)가 될 수 있다. 그 원인 가운데 하나가 *Interacting Tests*(한 테스트가 다른 테스트의 결과에 기댄다)다.
   - 완화책: 공유하되 아무도 고치지 않는 *Immutable Shared Fixture*. Meszaros는 Fresh가 너무 느릴 때 Shared보다 이것을 먼저 고려하라고 한다.
 - *Minimal Fixture*: "Use the smallest and simplest fixture possible for each test."
 - *Standard Fixture*: 여러 테스트가 같은 설계의 픽스처를 쓴다. 많은 테스트에 두루 쓰이다 보면 한 테스트에 필요한 것보다 커지고, 그 테스트가 무엇에 기대는지 안 보인다(*General Fixture*·*Obscure Test* 스멜, 12번 노트).
@@ -314,7 +314,7 @@ grep -rnE 'static [A-Z][A-Za-z<>]* [A-Za-z_]+ *(=|;)' src/test/java | grep -v fi
   - 『Software Engineering at Google』 12장 "Unit Testing" — Tests and Code Sharing: DAMP, Not DRY · Shared Values · Shared Setup · Defining Test Infrastructure <https://abseil.io/resources/swe-book/html/ch12.html>
 - 제품 문서
   - JUnit 5.13.4 User Guide — 2.11 Test Execution Order("deterministic but intentionally nonobvious", `MethodOrderer.Random`), 2.12 Test Instance Lifecycle(per-method 기본) <https://docs.junit.org/5.13.4/user-guide/index.html> · `MethodOrderer$Random`의 설정 키 `junit.jupiter.execution.order.random.seed`(junit-jupiter-api 5.13.4 클래스 파일에서 확인)
-  - maven-surefire-plugin `test` 목표 — `runOrder`(기본 filesystem, 3.6.0부터 메서드 순서도 정함), `runOrder.random.seed`(3.0.0-M6) <https://maven.apache.org/surefire/maven-surefire-plugin/test-mojo.html>
+  - maven-surefire-plugin `test` 목표 — `runOrder`(기본 filesystem, 3.6.0부터 alphabetical·reversealphabetical·random은 메서드 순서도 정함), `runOrder.random.seed`(3.0.0-M6) <https://maven.apache.org/surefire/maven-surefire-plugin/test-mojo.html>
 - 실험 목록(실험 코드는 이 저장소에 싣지 않았다)
   - A: `maven:3.9-eclipse-temurin-21`(Maven 3.9.16, JDK 21.0.11), JUnit Platform Launcher로 공유·새 픽스처 클래스를 기본 순서 + 시드 1~20 — 공유 12/20 실패·기본 순서 실패, 새 0/20
   - B: `eclipse-temurin:21-jdk`(JDK 21.0.12) `javac` — 생성자 인자 추가 시 컴파일 오류 직접 6·마더 3·빌더 1

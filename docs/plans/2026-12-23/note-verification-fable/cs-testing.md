@@ -262,9 +262,9 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:247 · 316, `3-answer.md`:60 | 낡음 | "Surefire `runOrder`는 테스트 **클래스** 순서를 정한다 …" 뒤에 한 문장 더함 — "3.6.0부터는 alphabetical·reversealphabetical·random이 JUnit 5·6 테스트의 클래스 안 메서드 순서도 함께 정한다(`@TestMethodOrder`를 붙인 클래스는 제 순서를 지킨다 …)" · 근거 목록과 정답 8 의 명령 주석에도 같은 단서 | Surefire `test` 목표 문서: "Since 3.6.0, alphabetical, reversealphabetical and random also sort the test methods inside each class for JUnit 5/6 tests. A class with @TestMethodOrder keeps its own order." 지금의 판은 3.7.0 이다. 정리 글 코드 블록의 `# Surefire: …` 주석 줄은 손대지 않았다(줄 머리가 `# ` 라 제목 줄 확인에 걸린다) | 고침 |
+| `2-summary.md`:247 · 316, `3-answer.md`:60 | 낡음 | "Surefire `runOrder`는 테스트 **클래스** 순서를 정한다 …" 뒤에 한 문장 더함 — "3.6.0부터는 alphabetical·reversealphabetical·random이 JUnit 5·6 테스트의 클래스 안 메서드 순서도 함께 정한다(`@TestMethodOrder`를 붙인 클래스는 제 순서를 지킨다 …)" · 근거 목록과 정답 8 의 명령 주석에도 같은 단서(근거 목록에는 메서드 순서까지 정하는 값이 셋뿐임을 함께 적었다 — 기본값 filesystem 은 아니다) | Surefire `test` 목표 문서: "Since 3.6.0, alphabetical, reversealphabetical and random also sort the test methods inside each class for JUnit 5/6 tests. A class with @TestMethodOrder keeps its own order." 지금의 판은 3.7.0 이다. 정리 글 코드 블록의 `# Surefire: …` 주석 줄은 손대지 않았다(줄 머리가 `# ` 라 제목 줄 확인에 걸린다) | 고침 |
 | `2-summary.md`:312 | 낡음 | Pryce 글의 주소 `http://www.natpryce.com/articles/000714.html` → `https://natpryce.com/articles/000714.html` | 옛 주소는 `https://www.…` 로 넘어간 뒤 TLS 오류로 열리지 않는다. `www` 없는 주소에서 같은 글(2007-08-27)이 열린다 | 고침 |
-| `2-summary.md`:67 | 이해 | "테스트 간 "collisions" → *Erratic Test*. 하위 원인이 …" → "테스트끼리 부딪쳐("collisions") *Erratic Test*(어떤 때는 통과하고 어떤 때는 실패하는 테스트)가 된다. 그 원인 가운데 하나가 …" | *Erratic Test* 가 풀이 없이 처음 나왔다. 뜻은 그 페이지의 정의 문장 "sometimes they pass and sometimes they fail" | 고침 |
+| `2-summary.md`:67 | 이해 | "테스트 간 "collisions" → *Erratic Test*. 하위 원인이 …" → "테스트끼리 부딪쳐("collisions") *Erratic Test*(어떤 때는 통과하고 어떤 때는 실패하는 테스트)가 될 수 있다. 그 원인 가운데 하나가 …" | *Erratic Test* 가 풀이 없이 처음 나왔다. 뜻은 그 페이지의 정의 문장 "sometimes they pass and sometimes they fail". "될 수 있다"는 Shared Fixture 페이지의 "can lead to “collisions” between tests possibly resulting in Erratic Tests" | 고침 |
 | `2-summary.md`:318 | 이해 | "실험 목록(코드는 scratchpad `ts/03/fixtures`, …)" → "실험 목록(실험 코드는 이 저장소에 싣지 않았다)" | 이 저장소에 없는 자리 | 고침 |
 
 문장 다듬기: 4줄 — `2-summary.md`:70 "많은 테스트를 섬기다 보면" → "많은 테스트에 두루 쓰이다 보면" · :202 "테스트가 끝나도 "hang around"해서," → "테스트가 끝나도 그대로 남아서("hang around")," · :266 "여러 테스트를 섬기는 표준 픽스처가" → "여러 테스트가 함께 쓰는 표준 픽스처가"(`3-answer.md`:81 도 같은 낱말).
@@ -277,7 +277,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:17 | 사실 | "(페이지마다 "책 N쪽을 보라"는 안내가 붙어 있다)" → "(스멜·패턴 페이지 대부분에 …)" | Test-Specific Subclass 페이지에는 쪽 안내가 없다(받은 열여덟 페이지 가운데 하나) — 글의 표도 이 패턴에만 쪽을 적지 않았다 | 고침 |
+| `2-summary.md`:17 | 사실 | "(페이지마다 "책 N쪽을 보라"는 안내가 붙어 있다)" → "(스멜·패턴 페이지 대부분에 …)" | Test-Specific Subclass 페이지에는 쪽 안내가 없다(스멜 목록 페이지를 뺀 열일곱 페이지 가운데 하나) — 글의 표도 이 패턴에만 쪽을 적지 않았다 | 고침 |
 | `2-summary.md`:184 | 이해 | "(실험 출력의 `Suppressed:`·`Multiple Failures`)" → "(실험 출력의 `(3 failures)`·`Multiple Failures`)" | 글에 실린 출력에는 `Suppressed:` 가 없다. 실린 출력에 있는 두 낱말로 가리키게 했다 | 고침 |
 | `2-summary.md`:79 | 이해 | "테스트 특유의 같음 판단·…" → "테스트 특유의 같음 판단(이 테스트에서 무엇을 "같다"고 볼지)·…" | "test-specific equality" 의 직역이 풀이 없이 나왔다(쓰이는 자료구조 절과 정답 6 에도 같은 낱말이 있어 처음 자리에서 한 번 풀었다) | 고침 |
 | `2-summary.md`:94 ~ 123 | 구조 | 실험의 코드 블록에는 a1 · a2 · a3 · b1 · c1 · c2 만 있는데 출력과 표에는 a4 · b2 도 나온다. 안: 코드 블록에 a4(통화 `assertTrue` 한 줄)와 b2(정답 4 의 고친 테스트)를 보탠다 | 읽는 사람이 표의 a4 · b2 가 어떤 코드인지 본문에서 찾을 수 없다(b2 는 정답 4 에만 있다). 실험 코드가 저장소에 없어 줄을 지어 넣지 않았다 | 제안 |
