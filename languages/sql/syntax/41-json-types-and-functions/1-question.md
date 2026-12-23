@@ -2,21 +2,6 @@
 
 예시 테이블은 이 폴더의 SQL 주제들이 공유한다. **새로 만드는 표는 없다** — JSON 문서는 **CTE 안에서** 만든다.
 
-```sql
--- 이 파일의 문항 대부분이 이 한 줄을 머리에 달고 있다
-WITH j AS (SELECT CAST('{"a":1,"boss":{"name":"ann"},"tags":["x","y"]}' AS jsonb) AS doc)
---                                                                        ^^^^^ MySQL 은 JSON
-```
-
-```text
- doc 한 장의 구조
- {
-   "a"    : 1                     스칼라
-   "boss" : { "name": "ann" }     중첩 객체
-   "tags" : [ "x", "y" ]          배열
- }
-```
-
 ## 질문
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
@@ -36,6 +21,24 @@ CAST('{"b":2,"a":1,"a":9,"tags":["x","y","z"],"boss":{"name":"ann","id":1}}' AS 
 
 3. `->` 와 `->>` (예측)
 
+아래 문서 `doc` 에서 답한다.
+
+```sql
+WITH j AS (SELECT CAST('{"a":1,"boss":{"name":"ann"},"tags":["x","y"]}' AS jsonb) AS doc)
+--                                                                        ^^^^^ MySQL 은 JSON
+```
+
+`doc` 의 구조는 이렇다.
+
+```text
+ doc 한 장의 구조
+ {
+   "a"    : 1                     스칼라
+   "boss" : { "name": "ann" }     중첩 객체
+   "tags" : [ "x", "y" ]          배열
+ }
+```
+
 ```sql
 SELECT doc -> 'boss' AS arrow, pg_typeof(doc -> 'boss') AS arrow_type,
        doc ->> 'boss' AS darrow, pg_typeof(doc ->> 'boss') AS darrow_type FROM j;
@@ -45,9 +48,45 @@ SELECT doc -> 'boss' AS arrow, pg_typeof(doc -> 'boss') AS arrow_type,
 
 4. MySQL 에서 `->>` 의 반환 타입 확인하기 (왜)
 
+아래 문서 `doc` 에서 답한다.
+
+```sql
+WITH j AS (SELECT CAST('{"a":1,"boss":{"name":"ann"},"tags":["x","y"]}' AS jsonb) AS doc)
+--                                                                        ^^^^^ MySQL 은 JSON
+```
+
+`doc` 의 구조는 이렇다.
+
+```text
+ doc 한 장의 구조
+ {
+   "a"    : 1                     스칼라
+   "boss" : { "name": "ann" }     중첩 객체
+   "tags" : [ "x", "y" ]          배열
+ }
+```
+
 - MySQL 에는 `pg_typeof` 가 없다. `JSON_TYPE(doc ->> '$.boss.name')` 을 던지면 무엇이 나오고, 그것이 왜 증거가 되는가?
 
 5. 배열의 마지막 원소 (경계)
+
+아래 문서 `doc` 에서 답한다.
+
+```sql
+WITH j AS (SELECT CAST('{"a":1,"boss":{"name":"ann"},"tags":["x","y"]}' AS jsonb) AS doc)
+--                                                                        ^^^^^ MySQL 은 JSON
+```
+
+`doc` 의 구조는 이렇다.
+
+```text
+ doc 한 장의 구조
+ {
+   "a"    : 1                     스칼라
+   "boss" : { "name": "ann" }     중첩 객체
+   "tags" : [ "x", "y" ]          배열
+ }
+```
 
 - 두 엔진에서 `tags` 의 **마지막** 원소를 가리키는 문법은 각각 무엇인가?
 
@@ -57,6 +96,24 @@ SELECT doc -> 'boss' AS arrow, pg_typeof(doc -> 'boss') AS arrow_type,
 
 7. 서로의 경로 문법을 던지면 (예측)
 
+아래 문서 `doc` 에서 답한다.
+
+```sql
+WITH j AS (SELECT CAST('{"a":1,"boss":{"name":"ann"},"tags":["x","y"]}' AS jsonb) AS doc)
+--                                                                        ^^^^^ MySQL 은 JSON
+```
+
+`doc` 의 구조는 이렇다.
+
+```text
+ doc 한 장의 구조
+ {
+   "a"    : 1                     스칼라
+   "boss" : { "name": "ann" }     중첩 객체
+   "tags" : [ "x", "y" ]          배열
+ }
+```
+
 ```sql
 -- (A) PG 에    : doc -> '$.a'
 -- (B) MySQL 에 : doc -> 'a'
@@ -65,6 +122,24 @@ SELECT doc -> 'boss' AS arrow, pg_typeof(doc -> 'boss') AS arrow_type,
 - 두 질의는 각각 무엇을 돌려주는가? **어느 쪽이 더 위험한가?**
 
 8. `#>` 를 MySQL 에 (예측)
+
+아래 문서 `doc` 에서 답한다.
+
+```sql
+WITH j AS (SELECT CAST('{"a":1,"boss":{"name":"ann"},"tags":["x","y"]}' AS jsonb) AS doc)
+--                                                                        ^^^^^ MySQL 은 JSON
+```
+
+`doc` 의 구조는 이렇다.
+
+```text
+ doc 한 장의 구조
+ {
+   "a"    : 1                     스칼라
+   "boss" : { "name": "ann" }     중첩 객체
+   "tags" : [ "x", "y" ]          배열
+ }
+```
 
 - `doc #> '{boss,name}'` 을 MySQL 에 던지면 `Unknown column 'doc'` 이 나온다. **왜 열 이름이 문제가 되는가?**
 

@@ -5,6 +5,14 @@ MySQL 의 `@@foreign_key_checks` 는 **`1`(켜짐)** 이다.
 
 이 편이 쓴 표는 전부 직접 만들었다가 지운 것이다. `emp`·`dept` 는 읽지 않는다.
 
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. ★★ 열 뒤에 `REFERENCES` 를 쓰면 (예측)
+
+아래 표에서 답한다.
+
 ```text
 t44_p (부모)                자식들 — ON DELETE 만 서로 다르다
 +----+-------+              t44_c          (절 없음)      -> 10, 20
@@ -20,12 +28,6 @@ t44_p (부모)                자식들 — ON DELETE 만 서로 다르다
 +----+-------+
 ```
 
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. ★★ 열 뒤에 `REFERENCES` 를 쓰면 (예측)
-
 ```sql
 CREATE TABLE t44_c (id int PRIMARY KEY, pid int REFERENCES t44_p(id), name varchar(10));
 INSERT INTO t44_c VALUES (3,99,'cho');     -- 부모에 99 는 없다
@@ -35,6 +37,14 @@ DELETE FROM t44_p WHERE id=10;             -- 자식이 10 을 가리키는 중
 - 두 엔진에서 세 문이 각각 어떻게 되는가?
 
 2. 1번의 결과를 어떻게 미리 아는가 (연결)
+
+이 질문이 가리키는 1번의 코드다.
+
+```sql
+CREATE TABLE t44_c (id int PRIMARY KEY, pid int REFERENCES t44_p(id), name varchar(10));
+INSERT INTO t44_c VALUES (3,99,'cho');     -- 부모에 99 는 없다
+DELETE FROM t44_p WHERE id=10;             -- 자식이 10 을 가리키는 중
+```
 
 - 외래키가 실제로 만들어졌는지 확인하는 방법은 두 엔진에서 각각 무엇인가?
 
@@ -52,6 +62,23 @@ INSERT INTO t44_c VALUES (4,NULL,'dan');
 
 5. ★★ `ON DELETE` 네 동작 (예측)
 
+아래 표에서 답한다.
+
+```text
+t44_p (부모)                자식들 — ON DELETE 만 서로 다르다
++----+-------+              t44_c          (절 없음)      -> 10, 20
+| id | name  |              t44_noaction   NO ACTION      -> 30
++----+-------+              t44_restrict   RESTRICT       -> 40
+| 10 | sales |              t44_cascade    CASCADE        -> 50
+| 20 | dev   |              t44_setnull    SET NULL       -> 60
+| 30 | a     |              t44_sd         SET DEFAULT    -> 80  (pid 의 DEFAULT 는 20)
+| 40 | b     |
+| 50 | c     |              자식마다 다른 부모 행을 가리키게 해서
+| 60 | d     |              한 동작씩 따로 발동시킬 수 있게 했다
+| 80 | f     |
++----+-------+
+```
+
 ```sql
 DELETE FROM t44_p WHERE id=30;   -- NO ACTION
 DELETE FROM t44_p WHERE id=40;   -- RESTRICT
@@ -66,6 +93,23 @@ DELETE FROM t44_p WHERE id=60;   -- SET NULL
 - 두 엔진에서 각각 같은가 다른가 — 그리고 **그 판정의 근거가 되는 실험**은 무엇인가?
 
 7. ★ 다섯째 동작 (예측)
+
+아래 표에서 답한다.
+
+```text
+t44_p (부모)                자식들 — ON DELETE 만 서로 다르다
++----+-------+              t44_c          (절 없음)      -> 10, 20
+| id | name  |              t44_noaction   NO ACTION      -> 30
++----+-------+              t44_restrict   RESTRICT       -> 40
+| 10 | sales |              t44_cascade    CASCADE        -> 50
+| 20 | dev   |              t44_setnull    SET NULL       -> 60
+| 30 | a     |              t44_sd         SET DEFAULT    -> 80  (pid 의 DEFAULT 는 20)
+| 40 | b     |
+| 50 | c     |              자식마다 다른 부모 행을 가리키게 해서
+| 60 | d     |              한 동작씩 따로 발동시킬 수 있게 했다
+| 80 | f     |
++----+-------+
+```
 
 ```sql
 CREATE TABLE t44_sd (id int PRIMARY KEY, pid int DEFAULT 20,
