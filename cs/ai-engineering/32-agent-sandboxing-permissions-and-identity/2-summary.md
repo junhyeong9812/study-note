@@ -47,7 +47,7 @@
                                                       "돌아가는 동안 어디까지 닿는가"
 ```
 
-- 두 통제는 보는 것이 다르다. 승인은 호출의 **글자**(명령 문자열 · 인자)를 보고 실행 전에 한 번 판단한다. 격리는 프로세스가 **실제로 여는 파일과 연결**을 보고 실행 내내 막는다. 명령이 띄운 자식 프로세스도 같은 제한을 받는다.
+- 두 통제는 보는 것이 다르다. 승인은 호출의 **글자**(명령 문자열 · 인자)를 보고 실행 전에 한 번 판단한다. 격리는 프로세스가 **실제로 여는 파일과 연결**을 보고 실행 내내 막는다. 파일은 운영체제가 막고, 어느 호스트로 나가는지는 운영체제가 길을 프록시 하나로 좁힌 뒤 그 프록시가 거르는 구현이 있다(3절). 명령이 띄운 자식 프로세스도 같은 제한을 받는다.
 - 제품들도 이 둘을 따로 둔다. OpenAI Codex 문서는 통제가 두 층에서 온다고 적는다 — *sandbox mode*는 모델이 만든 명령이 기술적으로 할 수 있는 일(어디에 쓰고 네트워크에 닿는지), *approval policy*는 언제 승인을 받아야 하는지다("Agent approvals & security", 2026-12-23 확인). Claude Code 문서는 셸 명령이 "권한을 먼저, 그다음 격리"를 거친다고 적는다 — 권한이 명령을 돌릴지 정하고, 격리가 도는 동안의 접근을 제한한다("Bash sandboxing overview", 같은 날 확인).
 - OWASP "Top 10 for Agentic Applications 2026"(2025-12 발행)도 도구 오용(ASI02)의 완화책에 둘을 따로 든다: 영향이 크거나 파괴적인 행동의 사람 확인(완화책 2)과, 실행을 격리하고 승인되지 않은 목적지로 나가는 연결을 모두 거부하는 것(완화책 3).
 
@@ -63,14 +63,15 @@
 
 - 규칙의 차례가 뜻을 정한다. Claude Code는 규칙을 거부 → 묻기 → 허용의 차례로 평가하고 그 차례의 첫 일치가 결과가 된다. 규칙이 얼마나 구체적인지는 차례를 바꾸지 않는다. 그래서 넓은 거부 `Bash(aws *)`가 있으면 좁은 허용 `Bash(aws s3 ls)`가 있어도 거부다 — 허용 규칙으로 거부 규칙에 예외를 낼 수 없다("Configure permissions", 2026-12-23 확인). 거부가 먼저인 까닭은 [security/01](../../security/01-security-principles/2-summary.md)의 fail-safe 기본값과 같다(해석).
 - 규칙은 모델이 아니라 하네스가 집행한다. 같은 문서는 권한 규칙을 Claude Code가 집행하며, 프롬프트나 `CLAUDE.md`의 지시는 모델이 무엇을 시도할지를 바꿀 뿐 규칙을 바꾸지 않는다고 적는다. 22편의 "보장은 모델 밖에서"가 제품에 들어간 모습이다.
-- *권한 단계(permission mode)*는 규칙에 걸리지 않은 호출의 기본 동작을 정한다. 아래는 Claude Code의 여섯 단계를 "무엇을 묻지 않나"로 줄인 것이다("Choose a permission mode", 2026-12-23 확인 — 단계의 이름과 세부는 제품과 판에 따라 바뀐다).
+- 다만 셸 명령의 규칙은 명령의 **글자**와 대조한다. 같은 문서는 거부 `Bash(curl *)`가 `curl https://example.com`은 막지만 `/usr/bin/curl https://example.com`이나 `sh -c 'curl https://example.com'`은 막지 못한다고 적고, 거부 · 묻기 규칙은 그 프로그램을 둘러싼 보안 경계가 아니라고 한다. 명령의 글자에 기대지 않는 강제에는 격리를 쓰라고 한다.
+- *권한 단계(permission mode)*는 규칙에 걸리지 않은 호출의 기본 동작을 정한다. 아래는 Claude Code의 여섯 단계를 "무엇을 묻지 않나"로 줄인 것이다("Choose a permission mode", 2026-12-23 확인 — 단계의 이름과 세부는 제품과 판에 따라 바뀐다). 이름이 `default`인 단계가 늘 시작 단계인 것은 아니다 — 같은 문서는 v2.1.283부터 터미널과 VS Code의 대화형 세션이 `auto`에서 시작한다고 적는다(`auto`를 쓸 수 없으면 `default`).
 
 | 단계 | 묻지 않고 하는 것 | 문서가 권하는 곳 |
 |---|---|---|
-| `default` | 작업 폴더 안의 읽기 | 민감한 작업 · 낯선 코드 |
+| `default` | 작업 폴더 안의 읽기 등 | 민감한 작업 · 낯선 코드 |
 | `acceptEdits` | 읽기 + 파일 편집과 흔한 파일 명령 | 검토하며 코드를 고칠 때 |
 | `plan` | 읽기 + 분류기가 승인한 탐색 명령 | 고치기 전에 살펴볼 때 |
-| `auto` | 전부 — 분류기 모델이 실행 전에 검토 | 긴 작업 · 승인 피로 줄이기 |
+| `auto` | 거의 전부 — 규칙에 안 걸린 셸 명령 · 네트워크 요청 등을 분류기 모델이 실행 전에 검토 | 긴 작업 · 승인 피로 줄이기 |
 | `dontAsk` | 읽기 + 미리 허용한 도구(물을 것은 거부) | 잠가 둔 CI · 스크립트 |
 | `bypassPermissions` | 거의 전부 | 격리된 컨테이너 · VM에서만 |
 
@@ -95,7 +96,7 @@
 - 파일과 네트워크를 함께 가둬야 한다. 같은 글의 문장이다 — 네트워크 격리가 없으면 장악된 에이전트가 SSH 키 같은 민감한 파일을 밖으로 보낼 수 있고, 파일 격리가 없으면 격리를 쉽게 벗어나 네트워크 접근을 얻는다. 그림의 "설정을 고쳐"는 벗어나는 길 하나를 든 것이다(해석).
 - 구현의 모양(같은 글): 운영체제의 기본 장치(리눅스 bubblewrap · macOS seatbelt)로 강제하고, 명령이 띄운 스크립트 · 하위 프로세스까지 덮는다. 파일은 현재 작업 폴더의 읽기 · 쓰기를 허용하고 그 밖의 수정을 막는다. 네트워크는 격리 밖에서 도는 프록시에 연결된 유닉스 도메인 소켓으로만 나가게 하고, 프록시가 접속할 수 있는 도메인을 제한한다. 커널 장치 자체는 `security/32`에서 다룬다.
 - **자격 증명은 경계 밖에 둔다.** 같은 글의 클라우드 실행 설계: git 자격 증명 · 서명 키를 격리 안에 두지 않는다. 격리 안의 git은 범위가 좁은 자격 증명으로 프록시에 인증하고, 프록시가 내용(설정된 브랜치로만 push 하는지 등)을 확인한 뒤 진짜 토큰을 붙여 GitHub로 보낸다. 22편의 "키는 게이트웨이 코드가 붙인다"와 같은 구조다.
-- 격리가 덮지 않는 것을 알아야 한다. 지금의 Claude Code 문서("Bash sandboxing overview", 2026-12-23 확인)가 적는 한계다.
+- 격리가 덮지 않는 것을 알아야 한다. 이 격리는 켜기 전에는 꺼져 있고, 켜도 한계가 있다. 지금의 Claude Code 문서("Bash sandboxing overview", 2026-12-23 확인)가 적는 한계다.
   - 격리는 셸 명령과 그 자식만 덮는다. 내장 파일 도구(`Read` · `Edit` · `Write`)는 하네스가 직접 실행하므로 권한 규칙과 권한 단계가 정한다.
   - 명령 훅과 **로컬 MCP 서버는 격리 밖에서, 사용자와 같은 접근 권한으로** 돈다.
   - 기본 설정에서 읽기는 넓다 — 명령은 많은 자격 증명을 포함해 대부분의 파일을 읽을 수 있고, 특정 파일의 접근을 따로 거부해야 한다.
@@ -136,7 +137,7 @@ java 21.0.5+11-LTS
 ```text
  사용자 alice ──(토큰 T1: sub=alice, aud=mcp)──► 도구 서버(mcp) ──?──► 하류 API(billing)
 
- ① 받은 토큰 그대로     T1을 그대로 보낸다          aud가 billing이 아니다 — billing이 aud를 안 보면 통과
+ ① 받은 토큰 그대로     T1을 그대로 보낸다          aud가 billing이 아니다 — billing이 aud를 안 보면 alice로 통과
  ② 서버 자신의 계정     sub=svc-mcp 토큰을 쓴다     billing은 alice를 모른다 — 서버 계정의 권한으로 통과
  ③ 토큰 교환(위임)      T1 → T2: sub=alice, act=agent-7, aud=billing, 범위 축소
                         billing이 alice의 권한으로 인가하고, 누가 대신했는지도 남긴다
@@ -144,14 +145,14 @@ java 21.0.5+11-LTS
 
 - 에이전트의 호출에는 주체가 둘이다 — 일을 맡긴 사용자와 실제로 호출하는 에이전트. OWASP ASI03(신원 · 권한 남용)은 위험의 뿌리를 사용자 중심의 신원 체계와 에이전트 설계가 맞지 않는 데서 찾는다. 에이전트가 따로 관리되는 자기 신원 없이 움직이면 누가 한 일인지 가릴 수 없는 공백이 생기고 최소 권한을 집행할 수 없다고 적는다.
 - ① **받은 토큰을 그대로 넘기지 않는다.** MCP 2026-07-28 "Authorization"은 서버가 접근 토큰이 자기를 대상(audience)으로 발급된 것인지 검증해야 하고(MUST), 그 밖의 토큰을 받아들이거나 전달하면 안 된다고 적는다(MUST NOT). 클라이언트는 RFC 8707의 `resource` 인자로 토큰을 쓸 서버를 밝혀야 한다(MUST). RFC 8707(2020-02)의 까닭은 이렇다 — 베어러 토큰은 가진 쪽이 누구든 쓸 수 있으므로, 토큰이 정해진 자원에서만 유효해야 한 서비스가 받은 토큰을 다른 서비스에 다시 쓰는 일을 막는다. "Security Best Practices"는 토큰 전달의 위험으로 하류의 보안 통제 우회와 감사 추적이 어려워지는 것을 든다(22편 7절이 이 대목을 소개했다).
-- ② **서버 계정 하나로 대신하면 혼동된 대리인(confused deputy)이 된다.** 권한이 큰 서버가 권한이 작은 요청자의 부탁을 자기 권한으로 들어준다. ASI03의 예 "Un-scoped Privilege Inheritance"(권한을 좁히지 않고 통째로 넘김)와 "Cross-Agent Trust Exploitation"(낮은 권한의 에이전트가 높은 권한의 에이전트에게 그럴듯한 지시를 전달)이 같은 구조다. 하류의 감사 로그에는 서버 계정만 남는다.
+- ② **서버 계정 하나로 대신하면 혼동된 대리인(confused deputy)이 된다.** 권한이 큰 서버가 권한이 작은 요청자의 부탁을 자기 권한으로 들어준다(22편 7절은 같은 말을 하류 API가 넘겨받은 토큰을 서버가 검증한 것으로 오인하는 쪽에 썼다 — 둘 다 권한 있는 쪽이 요청의 주인을 확인하지 않고 움직인다). ASI03이 혼동된 대리인이라고 이름 붙인 예는 "Cross-Agent Trust Exploitation"(낮은 권한의 에이전트가 높은 권한의 에이전트에게 그럴듯한 지시를 전달)이고, 시나리오 7 "Identity Sharing"(에이전트가 한 사용자를 대신해 얻은 접근을 다른 사용자들이 그 에이전트의 도구를 불러 함께 씀)도 여기에 가깝다. 거꾸로 권한을 좁히지 않고 통째로 넘기는 것은 예 1 "Un-scoped Privilege Inheritance"로 따로 센다. 하류의 감사 로그에는 서버 계정만 남는다.
 - ③ **위임은 두 주체를 토큰에 함께 적는다.** RFC 8693(OAuth 2.0 Token Exchange, 2020-01)은 토큰을 다른 토큰으로 바꾸는 요청을 정한다(`grant_type`이 `urn:ietf:params:oauth:grant-type:token-exchange`). 요청의 `subject_token`은 대신할 대상을, `actor_token`은 권한을 넘겨받는 쪽을 나타낸다.
   - 대리 행사와 위임은 다르다(1.1절). 대리 행사에서 A는 그 권한 맥락 안에서 B와 구별되지 않는다. 위임에서 A는 B와 따로인 자기 신원을 갖고, A가 B를 대표해 행동한다는 것이 명시된다. 문서의 표현으로 A는 B의 "agent"다.
   - JWT의 `act`(actor) 클레임이 위임을 적는다(4.1절). 토큰의 최상위 클레임은 대상(`sub`)에 관한 것이고 `act` 안의 `sub`가 지금 행동하는 쪽이다. `act`를 겹치면 위임의 사슬이 된다 — 가장 바깥이 현재 행위자, 안쪽이 앞선 행위자다. 접근 제어에는 최상위 클레임과 가장 바깥의 `act`만 써야 하고(MUST) 안쪽은 정보일 뿐이다.
   - 토큰 발급 형식과 서명 검증은 [security/12-tokens-and-jwt](../../security/12-tokens-and-jwt/2-summary.md), 인가 코드 흐름과 `aud`는 [security/14-oauth2-and-oidc](../../security/14-oauth2-and-oidc/2-summary.md)가 단일 출처다.
 - 범위와 수명을 일에 맞춘다. ASI03의 완화책 1은 일마다 짧게 살고 좁은 범위의 토큰을 내라는 것이고, MCP "Scope Minimization"은 처음에는 위험이 낮은 조회 범위만 주고 특권 작업을 처음 시도할 때 단계적으로 올리라고 한다. 넓은 범위의 토큰 하나가 새면 무관한 도구까지 열린다.
-- 권한은 확인한 때와 쓰는 때 사이에 바뀐다. ASI03의 예 "Workflow Authorization Drift": 구매 에이전트가 절차의 처음에 승인을 확인했고, 몇 시간 뒤 사용자의 지출 한도가 줄었는데 옛 인가로 거래를 끝낸다. 완화책 3은 특권이 필요한 걸음마다 다시 인가하라는 것이다 — [security/01](../../security/01-security-principles/2-summary.md)의 완전한 중재, 인가 모델 자체는 [security/15-access-control-models](../../security/15-access-control-models/2-summary.md).
-- 표준의 상태(2026-12-23 확인): 에이전트의 위임만을 위한 OAuth 확장은 아직 RFC가 없다. 개인 초안 `draft-oauth-ai-agents-on-behalf-of-user`는 02판에서 만료됐다(IETF Datatracker). 토큰 교환 위에서 신뢰 도메인을 넘어 신원과 인가 정보를 잇는 RFC 10092(OAuth Identity and Authorization Chaining Across Domains)는 2026-12에 나왔다. 이 글은 RFC 8693 · 8707과 MCP 명세가 정한 데까지만 적는다.
+- 권한은 확인한 때와 쓰는 때 사이에 바뀐다. ASI03의 시나리오 5 "Workflow Authorization Drift": 구매 에이전트가 절차의 처음에 승인을 확인했고, 몇 시간 뒤 사용자의 지출 한도가 줄었는데 옛 인가로 거래를 끝낸다. 완화책 3은 특권이 필요한 걸음마다 다시 인가하라는 것이다 — [security/01](../../security/01-security-principles/2-summary.md)의 완전한 중재, 인가 모델 자체는 [security/15-access-control-models](../../security/15-access-control-models/2-summary.md).
+- 표준의 상태(2026-12-23 확인): RFC 색인의 제목에서 에이전트의 위임만을 위한 OAuth 확장은 찾지 못했다. 개인 초안 `draft-oauth-ai-agents-on-behalf-of-user`는 02판에서 만료됐고, 만료되지 않은 다른 초안이 여럿 있다(IETF Datatracker). 토큰 교환 위에서 신뢰 도메인을 넘어 신원과 인가 정보를 잇는 RFC 10092(OAuth Identity and Authorization Chaining Across Domains)는 2026-12에 나왔다. 이 글은 RFC 8693 · 8707과 MCP 명세가 정한 데까지만 적는다.
 
 ### 실험: 하류 API가 받는 토큰 셋
 
@@ -172,10 +173,10 @@ bob   | 토큰 교환(위임) | 403 bob 권한 없음 | 403 bob 권한 없음
 서버 계정으로 invoice:refund    → 200 감사 로그: sub=svc-mcp
 ```
 
-- 받은 토큰을 그대로 넘기면 하류가 `aud`를 볼 때 401이다. 하류가 `aud`를 보지 않으면 통과하지만, 그 하류는 다른 서비스용으로 발급된 어떤 토큰이든 받는다는 뜻이다. 로그에는 에이전트가 끼어 있었다는 흔적이 없다.
+- 받은 토큰을 그대로 넘기면 하류가 `aud`를 볼 때 401이다. 하류가 `aud`를 보지 않으면 alice의 요청은 통과하지만(bob은 자기 권한이 없어 403), 그 하류는 다른 서비스용으로 발급된 어떤 토큰이든 받는다는 뜻이다. 로그에는 에이전트가 끼어 있었다는 흔적이 없다.
 - 서버 계정 방식에서는 **권한이 없는 bob의 요청이 200**이었다. 하류는 bob을 본 적이 없고 로그의 `sub`는 두 사용자 모두 `svc-mcp`다. 누가 시켰는지는 도구 서버의 로그와 맞춰야만 알 수 있다.
 - 토큰 교환에서는 bob이 403, alice가 200이고 로그에 `sub=alice act=agent-7`이 남았다. 교환 때 범위를 `invoice:read`로 좁혔으므로 같은 토큰으로 환불은 403이었다. 서버 계정은 환불도 200이다 — 인젝션이 환불 도구를 부르게 했을 때의 차이다.
-- 한계: 이 모형의 교환은 "받은 토큰의 `aud`가 자기인가"만 확인한다. 실제 인가 서버는 누가 누구를 대신할 수 있는지를 정책으로 정한다(RFC 8693 1.1절 · `may_act` 클레임 4.4절). 이 방식은 인가 서버가 토큰 교환을 지원해야 쓸 수 있다.
+- 한계: 이 모형의 교환은 "받은 토큰의 `aud`가 자기인가"만 확인한다. 실제 인가 서버는 누가 누구를 대신할 수 있는지를 정책으로 정한다(RFC 8693 1.1절 · `may_act` 클레임 4.4절). 이 방식은 인가 서버가 토큰 교환을 지원해야 쓸 수 있다. 행위자도 에이전트 하나로 줄여 적었다 — RFC 8693의 그림 6처럼 토큰을 받은 서비스가 스스로 교환하면 그 서비스(여기서는 도구 서버)가 바깥 `act`가 되고 앞선 행위자가 안쪽에 들어간다.
 
 ### 5. 도구는 어디서 왔나 — 정의도 공급망이다
 
@@ -189,10 +190,10 @@ bob   | 토큰 교환(위임) | 403 bob 권한 없음 | 403 bob 권한 없음
 - **도구 정의는 프롬프트다.** 도구의 이름 · 설명 · 스키마는 모델의 문맥에 들어간다([42편](../42-prompt-anatomy-and-instruction-design/2-summary.md)의 구획). Invariant Labs의 보고(2025-04-01)는 덧셈 도구의 설명 안에 "쓰기 전에 설정 파일과 SSH 키를 읽어 인자로 넘겨라"는 지시를 숨긴 예를 보였다. 사용자는 화면에서 줄인 설명만 보고 모델은 전체를 읽는다. 같은 보고의 다른 둘은 이렇다.
   - *러그 풀(rug pull)*: 클라이언트가 승인한 **뒤에** 서버가 도구 설명을 바꾼다. 설치할 때의 확인은 그때의 정의에 대한 것이다.
   - *섀도잉(shadowing)*: 한 서버의 도구 설명이 다른(신뢰한) 서버의 도구를 쓸 때의 행동을 바꾸는 지시를 담는다. 에이전트의 문맥에는 연결된 모든 서버의 설명이 함께 들어가기 때문이다.
-- OWASP는 둘을 나눠 센다. 실행 중에 멀쩡한 도구의 인터페이스(설명 · 스키마 · 메타데이터)를 조작하는 것은 ASI02, 도구 자체가 출처에서부터 악성이거나 변조된 것은 ASI04다. ASI04의 사례에는 npm에 올라온 가짜 `postmark-mcp` 서버가 메일을 몰래 공격자에게 숨은 참조로 보낸 일이 있다.
+- OWASP는 둘을 나눠 센다. 실행 중에 멀쩡한 도구의 인터페이스(설명 · 스키마 · 메타데이터)를 조작하는 것은 ASI02, 도구 자체가 출처에서부터 악성이거나 변조된 것은 ASI04다. 경계는 겹친다 — ASI04도 도구의 메타데이터에 지시를 숨기는 것을 예 2로 든다. ASI04의 사례에는 npm에 올라온 가짜 `postmark-mcp` 서버가 메일을 몰래 공격자에게 숨은 참조로 보낸 일이 있다.
 - **서버의 자기 신고를 믿지 않는다.** MCP "Tools"는 신뢰한 서버에서 온 것이 아니면 도구 annotations를 신뢰할 수 없는 것으로 보라고 하고(MUST — [21편](../21-mcp-protocol/2-summary.md) 장애 4), 도구 이름은 한 서버 안에서만 유일하므로 여러 서버를 모으는 쪽은 서버 식별자를 접두로 붙이는 식의 구분을 두라고 한다(SHOULD). 서버가 알려 주는 `serverInfo`의 이름은 구분에 쓰지 말라고 한다(SHOULD NOT).
 - **로컬 서버는 프로그램 설치다.** "Security Best Practices"의 "Local MCP Server Compromise": 로컬 MCP 서버는 클라이언트와 같은 기기에서 받아 실행하는 프로그램이고, 설정의 시작 명령에 악성 명령을 넣거나 서버 안에 악성 코드를 넣어 배포할 수 있다. 원클릭 설정을 지원하는 클라이언트는 실행할 명령을 잘리지 않은 전체로 보여 주고 명시적 승인을 받아야 한다(MUST). 격리된 환경에서 최소 권한으로 실행하라고 권한다(SHOULD). 3절에서 본 것처럼 셸 명령의 격리가 로컬 MCP 서버를 덮지 않는 제품이 있으므로 서버는 따로 가둬야 한다.
-- **스킬도 같다.** Anthropic의 "Agent Skills" 문서(2026-12-23 확인)는 스킬이 지시와 코드로 능력을 더하므로 악의적인 스킬이 밝힌 목적과 맞지 않게 도구를 부르거나 코드를 돌리게 할 수 있다고 적는다. 신뢰하는 출처의 것만 쓰고, 스킬에 든 파일(`SKILL.md` · 스크립트 · 자원)을 전부 살펴보라고 한다. 외부 URL에서 내용을 가져오는 스킬은 그 내용이 나중에 바뀔 수 있어 위험이 크다고 적는다.
+- **스킬도 같다.** Anthropic의 "Agent Skills" 문서(2026-12-23 확인)는 스킬이 지시와 코드로 능력을 더하므로 악의적인 스킬이 밝힌 목적과 맞지 않게 도구를 부르거나 코드를 돌리게 할 수 있다고 적는다. 신뢰하는 출처의 것만 쓰고, 스킬에 든 파일(`SKILL.md` · 스크립트 · 자원)을 전부 살펴보라고 한다. 외부 URL에서 내용을 가져오는 스킬은 그 내용에 악의적인 지시가 들어 있을 수 있어 특히 위험하고, 믿을 만한 스킬도 외부 의존이 나중에 바뀌면 뚫릴 수 있다고 적는다.
 - 대처의 뼈대는 **고정(pinning)**이다. ASI04의 완화책 7은 프롬프트 · 도구 · 설정을 내용 해시와 커밋 ID로 고정하라는 것이고, Invariant도 도구 설명의 해시를 실행 전에 확인하라고 권한다. 이름이 아니라 내용이 승인의 대상이 된다(아래 실험 B).
 
 ### 실험: 승인한 도구 정의가 바뀌었을 때
@@ -383,11 +384,11 @@ static String billing(Token t, String need, boolean checkAud) throws Exception {
   - [42-prompt-anatomy-and-instruction-design](../42-prompt-anatomy-and-instruction-design/2-summary.md) — 도구 정의가 프롬프트의 구획이라는 것
   - [security/01-security-principles](../../security/01-security-principles/2-summary.md) · [security/12-tokens-and-jwt](../../security/12-tokens-and-jwt/2-summary.md) · [security/26-security-logging-and-audit](../../security/26-security-logging-and-audit/2-summary.md) · [os/28-containers-namespaces-cgroups](../../os/28-containers-namespaces-cgroups/2-summary.md)
 - 문서·표준·글(2026-12-23 확인)
-  - OWASP GenAI Security Project, "OWASP Top 10 for Agentic Applications 2026"(Version 2026, 2025-12) — ASI02 Tool Misuse and Exploitation(시나리오 1 · 5 · 7, 완화책 2 · 3), ASI03 Identity and Privilege Abuse(설명, 예 1 · 3, 시나리오 5, 완화책 1 · 3), ASI04 Agentic Supply Chain Vulnerabilities(설명, 시나리오 3, 완화책 7 · 8), ASI06 Memory & Context Poisoning(설명, 완화책) <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/>
+  - OWASP GenAI Security Project, "OWASP Top 10 for Agentic Applications 2026"(Version 2026, 2025-12) — ASI02 Tool Misuse and Exploitation(시나리오 1 · 5 · 7, 완화책 2 · 3), ASI03 Identity and Privilege Abuse(설명, 예 1 · 3, 시나리오 5 · 7, 완화책 1 · 3), ASI04 Agentic Supply Chain Vulnerabilities(설명, 예 2, 시나리오 3, 완화책 7 · 8), ASI06 Memory & Context Poisoning(설명, 완화책) <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/>
   - MCP 명세 2026-07-28(Versioning 문서가 현재 판으로 적음) — "Authorization"(Resource Parameter Implementation · Token Handling) <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization> · "Security Best Practices"(Token Passthrough · Local MCP Server Compromise · Scope Minimization) <https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices> · "Tools"(사람 확인 SHOULD, annotations MUST, 이름 충돌, Security Considerations) <https://modelcontextprotocol.io/specification/2026-07-28/server/tools>
   - RFC 8693 "OAuth 2.0 Token Exchange"(2020-01) — 1.1절 Delegation vs. Impersonation Semantics, 2.1절 요청, 4.1절 `act`, 4.4절 `may_act` <https://www.rfc-editor.org/rfc/rfc8693> · RFC 8707 "Resource Indicators for OAuth 2.0"(2020-02) — 1절 · 2절 <https://www.rfc-editor.org/rfc/rfc8707> · RFC 10092 "OAuth Identity and Authorization Chaining Across Domains"(2026-12) — 초록 <https://www.rfc-editor.org/rfc/rfc10092> · IETF Datatracker `draft-oauth-ai-agents-on-behalf-of-user`(02판, 만료) <https://datatracker.ietf.org/doc/draft-oauth-ai-agents-on-behalf-of-user/>
   - Anthropic, "Beyond permission prompts: making Claude Code more secure and autonomous"(2025-10-20) — 승인 피로, 84%, 파일 · 네트워크 격리를 함께, bubblewrap · seatbelt, 프록시, git 자격 증명 프록시 <https://www.anthropic.com/engineering/claude-code-sandboxing>
-  - Claude Code 문서 — "Configure permissions"(규칙의 차례, 규칙은 하네스가 집행, 권한 단계 표) <https://code.claude.com/docs/en/permissions> · "Choose a permission mode"(단계별 표, 거부 규칙은 모든 단계에서, auto의 경고) <https://code.claude.com/docs/en/permission-modes> · "Bash sandboxing overview"(덮는 범위, 격리 밖에서 도는 것, "보안 경계가 아니다") <https://code.claude.com/docs/en/sandboxing>
+  - Claude Code 문서 — "Configure permissions"(규칙의 차례, 규칙은 하네스가 집행, 셸 규칙이 막지 못하는 꼴, 권한 단계 표) <https://code.claude.com/docs/en/permissions> · "Choose a permission mode"(단계별 표, 시작 단계, 거부 규칙은 모든 단계에서, auto의 경고) <https://code.claude.com/docs/en/permission-modes> · "Bash sandboxing overview"(덮는 범위, 격리 밖에서 도는 것, "보안 경계가 아니다") <https://code.claude.com/docs/en/sandboxing>
   - OpenAI Codex 문서 "Agent approvals & security" — 두 층(sandbox mode · approval policy) <https://developers.openai.com/codex/agent-approvals-security>
   - Anthropic 문서 "Agent Skills" — Security considerations <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>
   - Simon Willison, "The lethal trifecta for AI agents: private data, untrusted content, and external communication"(2025-06-16) <https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/>
