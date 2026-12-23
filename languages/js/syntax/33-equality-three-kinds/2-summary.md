@@ -86,7 +86,7 @@ Google Chrome 151.0.7922.173
 Python 3.12.3
 ```
 
-두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 전문은 [3-answer.md](3-answer.md) 의 「실행 검증」에 있다.
+두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 전문은 `3-answer.md` 의 「실행 검증」에 있다.
 
 `identical 12  ·  differs 0  ·  total 12`
 

@@ -14,7 +14,7 @@ Google Chrome 151.0.7922.173
 |---|---|---|
 | **실행마다 달라진다** | Chrome 판 번호 | 버전이 오르면 바뀐다 |
 | **실행마다 달라진다** | CDP 포트·프로필 경로·서버 포트 | 출력에는 안 들어간다 |
-| **달라지지 않는다** | 접근성 노드의 역할·속성 · 서버가 받은 필드 · `labels.length` · `form.elements` · 그림자 트리의 `pseudo` 이름과 계산된 색 · 「갈린 칸 N / M」 | 탭마다 페이지를 새로 연다 · 같은 판이면 결정적이다 — 캡처 세 번이 한 글자도 같았다([정답](3-answer.md)의 재대조) |
+| **달라지지 않는다** | 접근성 노드의 역할·속성 · 서버가 받은 필드 · `labels.length` · `form.elements` · 그림자 트리의 `pseudo` 이름과 계산된 색 · 「갈린 칸 N / M」 | 탭마다 페이지를 새로 연다 · 같은 판이면 결정적이다 — 캡처 세 번이 한 글자도 같았다(정답의 재대조) |
 | **달라지지 않는다** | `meter` 의 접근성 값 `0.6000000238418579` | 속성 `0.6` 이 **32비트 부동소수**를 거쳐 나온 값이다 — 판마다 같다 |
 
 ### 이 주제가 쓰는 확인 방법 / 해당 없는 확인 방법
@@ -494,7 +494,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The output element」](https://html.spec.whatwg.org/multipage/form-elements.html#the-output-element)(★ **「요소의 값 자체는 폼을 제출할 때 제출되지 않는다」** · `for` 는 **순서 없는 고유 토큰 집합** · value/defaultValue 의 **default value override**), [「The progress element」](https://html.spec.whatwg.org/multipage/form-elements.html#the-progress-element)(★ **`value` 가 없으면 불확정** · 「그냥 계기(gauge)에 `progress` 는 틀린 요소」), [「The meter element」](https://html.spec.whatwg.org/multipage/form-elements.html#the-meter-element)(★ 여섯 점의 계산 순서 · **구역(region) 규칙** · 「UA 는 … 세 구역과의 관계를 **보여야 한다(should)**」), [Rendering 「The meter element」](https://html.spec.whatwg.org/multipage/rendering.html#the-meter-element-2)(「**플랫폼 관례**에 맞는 모양」 · 「원시 모양(primitive appearance)을 **자세히 적어야 한다**」는 명세 쪽 할 일 표시), 그리고 [HTML-AAM](https://w3c.github.io/html-aam/) 의 요소 대응표(`output` → **status** · `progress` → **progressbar**(확정이면 valuemax·valuemin·valuenow) · `meter` → **meter**). **명세 본문은 앞 배치가 2026-09-26 에 받아 둔 사본**(`form-elements` · `rendering` · HTML-AAM)으로 읽었다 — 이 배치는 네트워크를 쓰지 않았다.\
 ★★ **WAI-ARIA 사본은 없다** — `status` 역할이 **암묵 `aria-live=polite`·`aria-atomic=true`** 를 갖는다는 정의는 ARIA 쪽 문장이라 이 배치가 **열지 못했다.** 그래서 (1) 격자의 「라이브」 열은 **명세 열을 비워 두고 세지 않는다**(판정 보류).
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 [29번 주제](../29-constraint-validation/3-answer.md)의 `html29b-form.py`·`html29b-cdp.py`·`html29b-rec.js` 를 `html33b-` 로 복사한 것이고, 이 묶음이 **실행기 하나**(`html33b-run.py`)를 더했다 — 전문과 29번 판과의 차이는 [정답 파일](3-answer.md)의 `## 실행 검증` 에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 29번 주제(`29-constraint-validation/3-answer.md`)의 `html29b-form.py`·`html29b-cdp.py`·`html29b-rec.js` 를 `html33b-` 로 복사한 것이고, 이 묶음이 **실행기 하나**(`html33b-run.py`)를 더했다 — 전문과 29번 판과의 차이는 정답 파일의 `## 실행 검증` 에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 명세 사본의 지원 표는 `output` 을 **Chrome 10+**, `progress`·`meter` 를 **Chrome 6+** 로 적는다(이 배치는 따로 조회하지 않았다).
 **선행** — [25번 주제](../25-label-association/2-summary.md)(★ **`output`·`progress`·`meter` 는 셋 다 labelable** — 라벨의 `for` 로 이름을 받는다 · ★ **`output` 에도 `for` 가 있는데 뜻이 다르다** — (3)).

@@ -617,7 +617,7 @@ $ python3 html17b-cdp.py page --hyphen html17b-20-lang.html
 > **보이는 것** — 첫 줄은 **`3` 이 맨 왼쪽**, 그 오른쪽에 `:`, 히브리 이름, 그리고 **`개` 만 이름 오른쪽**에 떨어져 있다. 둘째 줄은 **이름 · `:` · `3개`** 로 쓴 순서대로 선다. 두 줄의 마크업은 이름을 감싼 요소(`span` / `bdi`) 하나만 다르다.\
 > **바꿔 볼 것** — 첫 줄의 `<span>` 에 `dir="auto"` 를 주면 둘째 줄처럼 돌아온다((1) 의 「span dir=auto」 실측)
 
-*(Chrome 151 headless 실측, 창 폭 1000: 첫 줄 이름 상자 x 25\~61 · `3` 의 x 8 — `3` 이 이름 왼쪽 / 둘째 줄 이름 상자 x 8\~44 · `3` 의 x 52 — 이름 오른쪽. 검증 파일은 [3-answer.md](3-answer.md) 의 `## 실행 검증`, 출력은 아래)*
+*(Chrome 151 headless 실측, 창 폭 1000: 첫 줄 이름 상자 x 25\~61 · `3` 의 x 8 — `3` 이 이름 왼쪽 / 둘째 줄 이름 상자 x 8\~44 · `3` 의 x 52 — 이름 오른쪽. 검증 파일은 `3-answer.md` 의 `## 실행 검증`, 출력은 아래)*
 
 ```text
 $ google-chrome --headless --disable-gpu --no-sandbox --window-size=1000,800 --dump-dom html17b-20-democheck.html 2>/dev/null | sed -n '/^--OUT$/,/^OUT--$/{//!p}'
@@ -753,7 +753,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [`lang` 속성](https://html.spec.whatwg.org/multipage/dom.html#the-lang-and-xml:lang-attributes)(「빈 문자열은 **주 언어를 모른다**는 뜻」)·[`dir` 속성](https://html.spec.whatwg.org/multipage/dom.html#the-dir-attribute)(auto 방향성 — 「첫 L·AL·R 글자」 · `bdi`·`script`·`style`·`textarea`·`dir` 을 가진 요소는 건너뛴다 · 입력 요소는 값을 본다)와 [렌더링 절 15.3.5 「Bidirectional text」](https://html.spec.whatwg.org/multipage/rendering.html#bidirectional-text)(`[dir]`·`bdi` 의 `unicode-bidi: isolate` · `bdo` 의 `isolate-override`), [Unicode Standard Annex #9 「Unicode Bidirectional Algorithm」](https://www.unicode.org/reports/tr9/)(Revision 52, Unicode 18.0.0 — P2·W6·W7·N1·I1·L2), [HTML-AAM](https://w3c.github.io/html-aam/)(편집본 — `bdi`·`bdo` → `generic` · `lang`·`dir` 은 **텍스트 속성**으로). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다(캡처 조립기). 하네스는 [17번 주제의 3-answer.md](../17-table-structure/3-answer.md) `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다(캡처 조립기). 하네스는 17번 주제의 `17-table-structure/3-answer.md` `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다** — 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — `api.webstatus.dev` 조회로 **`<bdi>` 는 Baseline widely**(newly 2020-01-15 → widely 2022-07-15), **`<bdo>`·`:lang()` 은 widely**(2018-01-29), **`:dir()` 은 widely**(newly 2023-12-07 → widely 2026-06-07), **Hyphenation(`hyphens`) 은 widely**(newly 2023-09-18 → widely 2026-03-18), **`direction`·`unicode-bidi`(Layout direction override) 는 widely**(2022-07-15).
 **선행** — [13번 주제](../13-phrasing-semantics/2-summary.md)(구절 시맨틱 — `bdi`·`bdo` 도 구절 요소다) · [14번 주제](../14-quotation-edits-and-time/2-summary.md)(`q` 의 따옴표 모양을 `lang` 이 고른 실측).

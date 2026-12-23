@@ -404,6 +404,6 @@ CSS 는 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [CSS Cascading and Inheritance Level 6](https://drafts.csswg.org/css-cascade-6/) 의 「Scoped Styles」·「Cascade Sorting Order」(Scope Proximity) 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 색은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle` 로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 색은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle` 로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — ★ `@scope` 는 Baseline **newly available**(2026-03-24 — Safari 26.4 가 마지막으로 따라왔다). **widely 는 아직 아니다.** 「그냥 써도 되는 것」 기준선(주요 엔진 30개월)에 못 미치므로, 쓸 때 대체 경로를 함께 생각한다. 출처는 [목록 README](../README.md) 의 지원 표(`webstatus.dev` API 조회, 2026-09-21).

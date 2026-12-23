@@ -677,6 +677,6 @@ DOCTYPE 앞에 무언가를 둔다        주석·BOM 아닌 글자 하나면 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The html element」](https://html.spec.whatwg.org/multipage/semantics.html#the-html-element)·[「Writing HTML documents」](https://html.spec.whatwg.org/multipage/syntax.html#writing)·[「Parsing HTML documents」](https://html.spec.whatwg.org/multipage/parsing.html) 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** Firefox 155.0.1 이 설치돼 있으나 이 환경에서 headless 산출이 **조용히 실패**하고 WebKit 은 없다. 그러므로 이 갈래는 **「이식성」을 주장하지 않는다** — 「두 엔진에서 확인했다」·「모든 브라우저가 이렇게 한다」고 적지 않는다.
 **버전** — HTML 에는 언어 버전이 없다(「HTML5」는 더 이상 기준이 아니다). 지원 상태는 **Baseline** 으로 읽는다. 이 주제가 다루는 것은 전부 **20년 넘게 안정된 표면**이다.

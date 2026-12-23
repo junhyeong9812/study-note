@@ -487,6 +487,6 @@ CSS.registerProperty({
 ## 실행 환경
 
 **기준 소스** — [CSS Properties and Values API Level 1](https://drafts.csswg.org/css-properties-values-api-1/) 의 「The `@property` Rule」·「`registerProperty()`」·「Syntax Strings」 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `document.styleSheets[…].cssRules`·`getComputedStyle`·`CSS.registerProperty` 로 읽은 것이다. 애니메이션 중간값은 **음수 지연 + `paused`** 로 시각을 고정해 읽었고, 전환은 **CDP 로 실제 마우스를 움직여** `:hover` 를 발생시킨 뒤 샘플링했다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `document.styleSheets[…].cssRules`·`getComputedStyle`·`CSS.registerProperty` 로 읽은 것이다. 애니메이션 중간값은 **음수 지연 + `paused`** 로 시각을 고정해 읽었고, 전환은 **CDP 로 실제 마우스를 움직여** `:hover` 를 발생시킨 뒤 샘플링했다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — CSS 에 언어 버전은 없다. 등록 커스텀 속성(registered custom properties)은 Baseline **newly**(2024-07-09, 아직 widely 아님) — `api.webstatus.dev` 의 `registered-custom-properties` 조회 결과.

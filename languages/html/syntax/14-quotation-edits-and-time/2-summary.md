@@ -804,7 +804,7 @@ RootWebArea    이름='14 따옴표를 손으로 또 쓰면'
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The `q` element」](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-q-element)·[「The `cite` element」](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-cite-element)·[「The `time` element」](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-time-element)·[「Edits」](https://html.spec.whatwg.org/multipage/edits.html)·[「The `blockquote` element」](https://html.spec.whatwg.org/multipage/grouping-content.html#the-blockquote-element) 절, [렌더링 절](https://html.spec.whatwg.org/multipage/rendering.html)의 `q::before`/`q::after` 규칙, 그리고 [HTML-AAM](https://w3c.github.io/html-aam/). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다. 하네스는 [13번 주제의 3-answer.md](../13-phrasing-semantics/3-answer.md) `## 실행 검증` 절에 있다(이 배치가 공유한다).\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다. 하네스는 13번 주제의 `13-phrasing-semantics/3-answer.md` `## 실행 검증` 절에 있다(이 배치가 공유한다).\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 이 주제의 요소들은 전부 오래된 표면이다. ★ 다만 **`quotes: auto`**(언어에 맞춰 따옴표를 고르는 CSS 값)는 CSS 쪽의 비교적 새 표면이고, **HTML 명세 렌더링 절에는 이제 언어별 따옴표 표가 없다**(렌더링 절 전문에서 `quotes` 를 찾아 확인했다 — `q::before { content: open-quote }` 두 줄만 있다).
 **선행** — [13번 주제](../13-phrasing-semantics/2-summary.md)(같은 구절 시맨틱 묶음 · 창 ② × 창 ⑦ 대조).

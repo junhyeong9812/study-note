@@ -13,7 +13,7 @@ Google Chrome 151.0.7922.173
 | | 칸 | 왜 |
 |---|---|---|
 | **실행마다 달라진다** | Chrome 판 번호 · CDP 포트·프로필 경로·서버 포트 | 버전이 오르면 · 출력에는 안 들어간다 |
-| **달라지지 않는다** | 받은 파일 · 요청 수 · `currentSrc` · 로드 전후 상자 · `aspect-ratio` 계산값 · 접근성 역할·이름 · 「N / M」 | 칸마다 새 탭 · 캐시 끔 · 캡처 세 번이 한 글자도 같았다([33번 정답](../33-output-progress-meter/3-answer.md)의 재대조) |
+| **달라지지 않는다** | 받은 파일 · 요청 수 · `currentSrc` · 로드 전후 상자 · `aspect-ratio` 계산값 · 접근성 역할·이름 · 「N / M」 | 칸마다 새 탭 · 캐시 끔 · 캡처 세 번이 한 글자도 같았다(33번 정답(`33-output-progress-meter/3-answer.md`)의 재대조) |
 | ★ **실행마다 달라진다** | 함께 나간 두 요청(`k=p` · `k=s`)이 서버에 닿는 순서((2)) | 세 판 중 두 판에서 자리를 바꿨다 — 그래서 페이지가 **표지 사이 묶음 안만 이름순으로** 찍는다(표지와의 앞뒤는 달라지지 않는다) |
 | **달라지지 않는다(이 머신)** | 깨진 `t3` 의 상자 높이 `24` | 대체 글자 한 줄의 높이 — 글꼴에 달린 칸 |
 
@@ -520,7 +520,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The picture element」·「The source element」](https://html.spec.whatwg.org/multipage/embedded-content.html#the-picture-element) 와 [「Images」 절](https://html.spec.whatwg.org/multipage/images.html)의 소스 고르기 — ★★★ **이 배치의 명세 사본에 이 절들이 없다**(네트워크를 쓰지 않는 배치라 새로 받지도 못했다). 그래서 **`source` 를 고르는 규칙의 명세층은 판정 보류**다. 사본에 있는 것 셋만 명세로 적는다 — [콘텐츠 카테고리의 「Embedded content」 목록](https://html.spec.whatwg.org/multipage/dom.html#embedded-content-category)(★ **`picture` 가 들어 있다**) · [Rendering 「Attributes for embedded content and images」](https://html.spec.whatwg.org/multipage/rendering.html#attributes-for-embedded-content-and-images)(★ 「`img` 의 **dimension attribute source** 의 `width`·`height`」 — 그 말의 **정의**는 사본에 없다) · [HTML-AAM](https://w3c.github.io/html-aam/) 의 `picture`·`source` 대응(★ **「Not mapped」** — 뜻은 「노출할 **필요가 없다**」 · 「그려지면 **`generic` 으로 대응해야 한다(SHOULD)**」). 사본은 앞 배치가 2026-09-26 에 받아 둔 것이다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 [33번 주제](../33-output-progress-meter/3-answer.md)의 `## 실행 검증` 에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 33번 주제(`33-output-progress-meter/3-answer.md`)의 `## 실행 검증` 에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 ★★ **「AVIF 가 작다」 같은 포맷 비교는 하지 않는다** — (B) 가 묻는 것은 **어느 `source` 를 골라 무엇을 받았나**뿐이다.
 **버전** — HTML 에는 언어 버전이 없다. 이 배치는 지원 표를 따로 조회하지 않았다.

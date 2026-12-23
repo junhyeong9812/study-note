@@ -436,7 +436,7 @@ k (correlation 1)   인덱스 순서대로 읽으면 표도 앞에서 뒤로 읽
 
 ★★ **이 자리에서 드리프트를 실제로 만났다.** 처음 쟀을 때 `k <= 10000`(50%)은 **`Index Scan`** 이었는데,\
 제출 직전에 다시 찍으니 **`Seq Scan`** 이었다. 데이터도 버전도 안 바꿨고 **인덱스를 둘 추가하고 `ANALYZE` 를 다시 돌린 것**뿐이다.\
-경위와 판정은 [3-answer.md](3-answer.md) 의 「실행 검증」에 적었다 — **계획을 문서에 박으면 안 되는 이유의 실물**이다.
+경위와 판정은 `3-answer.md` 의 「실행 검증」에 적었다 — **계획을 문서에 박으면 안 되는 이유의 실물**이다.
 
 ### 4. 이미 실측된 세 자리 — **다시 재지 않고 결론만 받는다**
 
@@ -638,7 +638,7 @@ SQL 이 보장하는 것은 **결과**이지 **방법**이 아니다. 그래서 
 **기준 소스** — [PostgreSQL 18 · Using EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html) · [PostgreSQL 18 · Indexes](https://www.postgresql.org/docs/18/indexes.html) · [MySQL 8.4 · EXPLAIN Output Format](https://dev.mysql.com/doc/refman/8.4/en/explain-output.html) · [MySQL 8.4 · Optimization and Indexes](https://dev.mysql.com/doc/refman/8.4/en/optimization-indexes.html)\
 **실행 검증** — **PostgreSQL 18.6**(도커 `postgres:18`) · **MySQL 8.4.10**(도커 `mysql:8.4`), 2026-09-21.\
 ★ **측정 조건** — 20,000행 `t47`, **`ANALYZE`/`ANALYZE TABLE` 직후**, 기본 설정, 다른 부하 없음.\
-★★ **실행 계획은 관찰이지 보장이 아니다.** 본문의 계획은 **제출 직전에 다시 찍어 대조했다** — 드리프트 여부는 [3-answer.md](3-answer.md) 의 「실행 검증」에 적었다.\
+★★ **실행 계획은 관찰이지 보장이 아니다.** 본문의 계획은 **제출 직전에 다시 찍어 대조했다** — 드리프트 여부는 `3-answer.md` 의 「실행 검증」에 적었다.\
 **버전** — 이 주제의 동작에 「어느 버전부터」가 붙는 것을 두 매뉴얼에서 찾지 못해 **적지 않는다.**\
 ★ **이 편이 만든 표와 그 뒷정리** — `study` DB 에 20,000행짜리 `t47` 을 만들어 인덱스를 얹고 **지웠다.** `emp`·`dept` 는 **읽지도 않았다.**\
 **선행** — [35 타입 체계와 캐스팅](../35-type-system-and-casting/) · [46 인덱스 정의](../46-index-definition-composite-partial-expression/).\

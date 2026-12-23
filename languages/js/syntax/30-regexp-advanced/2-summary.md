@@ -129,7 +129,7 @@ go version go1.27.1 linux/amd64
 Python 3.12.3
 ```
 
-두 node 판 대조기의 집계 줄(이 배치의 모든 node probe). 이 주제의 probe 중 판에 따라 달라진 것은 `js28b-30a`·`30c`·`30d` 셋이다. 전문은 [3-answer.md](3-answer.md) 의 「실행 검증」에 있다.
+두 node 판 대조기의 집계 줄(이 배치의 모든 node probe). 이 주제의 probe 중 판에 따라 달라진 것은 `js28b-30a`·`30c`·`30d` 셋이다. 전문은 `3-answer.md` 의 「실행 검증」에 있다.
 
 `identical 19  ·  differs 6  ·  total 25`
 
@@ -556,7 +556,7 @@ show("/^\\p{Emoji}$/u on face / '1'", () => [face, "1"].map((c) => /^\p{Emoji}$/
 - ★★ **`[5]` `\p{…}` 도 `u`(또는 `v`) 가 있어야 한다** — 없으면 `\p` 가 그냥 글자 `p` 라서 `/\p{L}/` 이 **글자 `p{L}` 을 찾는다**(`'p{L}'` 에 `true`, `'a'` 에 `false`). **에러가 안 난다**는 것이 함정이다.
   `u` 가 있으면 `\p{L}` 이 `a`·é·한글에 `true`, `1` 에 `false` 다. 모르는 속성 이름은 `SyntaxError 「… Invalid property name」`.
   ★ `\p{Emoji}` 는 숫자 `'1'` 에도 `true` 다 — 유니코드의 `Emoji` 속성은 **키캡 이모지의 재료가 되는 숫자**까지 포함한다. 「이모지만」 고르려면 동작 (4)의 `RGI_Emoji` 를 본다.
-- ★★ **node18 은 `v` 열이 전부 `SyntaxError`** 다 — 판에 따라 달라진 블록이다(node18 블록은 [3-answer.md](3-answer.md) 3번에 있다).
+- ★★ **node18 은 `v` 열이 전부 `SyntaxError`** 다 — 판에 따라 달라진 블록이다(node18 블록은 `3-answer.md` 3번에 있다).
 
 ### (4) ★★ `v` 플래그(ES2024) — 집합 연산, 글자열 속성, 그리고 더 엄격한 문법
 
@@ -837,7 +837,7 @@ show("new RegExp('(?g:a)')", () => String(new RegExp("(?g:a)")));
 - ★★ **중복 명명 그룹은 「다른 갈래」에서만** — 두 형식이 다 `groups.y = "2026"` 이고, 배열에는 **칸이 둘**(참여 안 한 쪽은 `<undefined>`). 같은 갈래 안의 중복은 여전히 `Duplicate capture group name`.
   `$<y>` 치환과 `\k<y>` 역참조는 **참여한 쪽**을 가리킨다(`bb` 가 매치).
 - ★★ **수정자 `(?i:…)`** — 괄호 안만 대소문자를 무시한다(`aBc` 는 `true`, `ABc` 는 `false`). `(?-i:…)` 는 반대로 끈다. 켤 수 있는 것은 `i`·`m`·`s` 셋이고 `(?g:…)` 는 `Invalid group` 이다.
-- ★★ **두 node 판에서 같은 세 줄은** `TypeError 「RegExp.escape is not a function」` · 중복 이름 `Duplicate capture group name` · 수정자 `Invalid group` 이다([3-answer.md](3-answer.md) 8번 블록).
+- ★★ **두 node 판에서 같은 세 줄은** `TypeError 「RegExp.escape is not a function」` · 중복 이름 `Duplicate capture group name` · 수정자 `Invalid group` 이다(`3-answer.md` 8번 블록).
   ★ 셋 다 **「기능이 없다」가 아니라 「문법 오류」나 「함수가 아니다」로** 보인다 — **없는 판에서 이 문구를 보고 「패턴이 틀렸다」로 읽으면 안 된다.**
 
 ### (7) ★★★ 입력 길이 × 엔진 — 「2초 안에 끝났나」 격자 (본체 1)
@@ -1224,7 +1224,7 @@ patterns on which the three engines do not all agree: 11 / 12
    켜도 l 이 받는 것은 좁다  -> 역참조·둘러보기·i·\p 를 거절 (Cannot be executed in linear time)
 ```
 
-- ★★★ **두 node 판 모두 스위치가 있다**(판별 블록과 거절 목록은 [3-answer.md](3-answer.md) 11번) — 없다고 적기 전에 `--v8-options` 에게 물었다.
+- ★★★ **두 node 판 모두 스위치가 있다**(판별 블록과 거절 목록은 `3-answer.md` 11번) — 없다고 적기 전에 `--v8-options` 에게 물었다.
 - ★★★ **스위치 없이는 `l` 플래그 자체가 `SyntaxError 「Invalid flags supplied to RegExp constructor 'l'」`** 이다 — 표준 플래그가 아니다(**ECMA-262 에 `l` 은 없다**).
 - ★★★ **켜도 받는 것은 열하나 중 여섯** — 역참조·룩어헤드·룩비하인드뿐 아니라 **`i` 플래그와 `\p{L}` 까지** `Cannot be executed in linear time` 으로 거절했다(이 두 판에서). 동작 (9)의 RE2 보다도 좁다.
 - ★★ **그래서 실무의 답은 「이 엔진에 기대라」가 아니라 「폭발하는 모양을 안 쓴다 · 입력 길이를 자른다 · 신뢰할 수 없는 패턴을 받지 않는다」다**. 선형 엔진은 V8 의 **실험 플래그**이고 명세도 호스트도 보장하지 않는다.

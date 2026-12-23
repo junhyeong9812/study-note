@@ -83,7 +83,7 @@ Google Chrome 151.0.7922.173
   ES2026  Array.fromAsync                             yes
 ```
 
-두 node 판 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제에서 달라진 것은 `25a` · `25b` · `25c` · `25f` 넷이고, 달라진 판의 전문은 [3-answer.md](3-answer.md) 의 9번에 있다.
+두 node 판 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제에서 달라진 것은 `25a` · `25b` · `25c` · `25f` 넷이고, 달라진 판의 전문은 `3-answer.md` 의 9번에 있다.
 
 `identical 26  ·  differs 4  ·  total 30`
 
@@ -250,7 +250,7 @@ methods that returned with zero write traps: 9 / 17
 ★★★ **같은 격자를 node 18 에 던지면 집계 줄이 달라진다** — `methods that threw: 4 / 17` · `methods that returned with zero write traps: 5 / 17`.
 복사 메서드 넷이 **없어서 `TypeError` 로 던지고**, 던진 행은 쓰기 트랩이 **0 인 채로** 끝난다.
 ★★ **「던진 행」을 따로 안 세면** 없는 메서드가 「원본을 안 바꾼 메서드」로 세어진다 — 그래서 격자에 `threw` 칸을 둔다(그 전 판의 출력은 캡처로 남기지 않았으므로 싣지 않는다).
-**0 이 결론인 격자일수록 그 0 이 「안 썼다」인지 「돌지도 않았다」인지를 따로 세어야 한다**(규칙 22 와 같은 집안). 전문은 [3-answer.md](3-answer.md) 9번.
+**0 이 결론인 격자일수록 그 0 이 「안 썼다」인지 「돌지도 않았다」인지를 따로 세어야 한다**(규칙 22 와 같은 집안). 전문은 `3-answer.md` 9번.
 
 ### (2) ★★ 쓰기 하나에 트랩이 둘 — `set` 뒤에 `defineProperty`
 

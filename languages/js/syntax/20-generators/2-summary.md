@@ -850,7 +850,7 @@ row("GenProto.return.call({})", () => GenProto.return.call({}));
 - ★★★ **`() => { yield 1; }` 은 `SyntaxError 「Unexpected number」`** — **`yield` 가 아니라 `1` 에서 막혔다.**
   비엄격 스크립트의 평범한 함수 안에서 **`yield` 는 키워드가 아니라 식별자**라서, `yield 1` 이 「식별자 뒤에 숫자」로 읽혔다.
 - ★★ **제너레이터 안의 콜백 `x => { yield x; }` 도 막힌다** — `yield` 는 **그것을 직접 감싼 함수**가 제너레이터여야 한다. 콜백은 평범한 화살표다.
-  ★ **이 줄이 두 판이 달라진 유일한 줄이다** — node18 은 `Unexpected identifier`, node20 은 `Unexpected identifier 'x'`(node18 판 블록은 [3-answer.md](3-answer.md) 의 같은 문항에 있다).
+  ★ **이 줄이 두 판이 달라진 유일한 줄이다** — node18 은 `Unexpected identifier`, node20 은 `Unexpected identifier 'x'`(node18 판 블록은 `3-answer.md` 의 같은 문항에 있다).
 - ★ **객체·클래스의 `*m() {}` 는 된다** — 제너레이터 **메서드**의 문법이다.
 - ★★★ **`[3]` 실행 중에 자기 `next()` 를 부르면 `TypeError 「Generator is already running」`.**
   명세의 `GeneratorValidate` — "If state is executing, throw a TypeError exception."
@@ -859,7 +859,7 @@ row("GenProto.return.call({})", () => GenProto.return.call({}));
   `%GeneratorPrototype%` 의 메서드는 받는 쪽이 **제너레이터의 내부 슬롯(`[[GeneratorState]]`)을 가졌나**를 본다(`GeneratorValidate`).
   ★ 동작 (1)의 `[object Generator]` 는 **`Symbol.toStringTag` 프로퍼티**가 낸 글자라 이것과 성격이 다르다 — 22번 주제가 그 바꿔치기를 다룬다.
 
-두 판 대조기의 집계 줄 — 이 배치 네 주제의 node probe 전부를 센다(대조기 전문과 출력은 [3-answer.md](3-answer.md) 의 실행 검증에 있다).
+두 판 대조기의 집계 줄 — 이 배치 네 주제의 node probe 전부를 센다(대조기 전문과 출력은 `3-answer.md` 의 실행 검증에 있다).
 
 `identical 18  ·  differs 6  ·  total 24`
 

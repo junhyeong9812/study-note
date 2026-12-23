@@ -582,7 +582,7 @@ document.body.appendChild(q);
 >
 > *(Chrome 151 headless 실측, 창 폭 780: `span` 이 만든 상자 3개 · `div` 가 만든 상자 1개 · `div` 너비 764 · `span` 높이 96)*
 
-★ 「보이는 것」과 「바꿔 볼 것」의 단언을 **각각 따로 던져** 확인했다 — [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 두 블록이 있다.
+★ 「보이는 것」과 「바꿔 볼 것」의 단언을 **각각 따로 던져** 확인했다 — `3-answer.md` 의 `## 실행 검증` 절에 두 블록이 있다.
 
 ## 문법 — 형태와 규칙
 
@@ -705,7 +705,7 @@ HTML 파서는 **절대 멈추지 않는다**([03번 주제](../03-parser-and-er
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Kinds of content」](https://html.spec.whatwg.org/multipage/dom.html#kinds-of-content)·[「Transparent content models」](https://html.spec.whatwg.org/multipage/dom.html#transparent-content-models)·[「Parsing HTML documents」](https://html.spec.whatwg.org/multipage/parsing.html) 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** Firefox 155.0.1 이 설치돼 있으나 이 환경에서 headless 산출이 **조용히 실패**하고 WebKit 은 없다. 그러므로 이 갈래는 **「이식성」을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 지원 상태는 **Baseline** 으로 읽는다.
 

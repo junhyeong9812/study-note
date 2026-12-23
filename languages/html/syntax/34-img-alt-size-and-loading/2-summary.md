@@ -15,7 +15,7 @@ Google Chrome 151.0.7922.173
 | **실행마다 달라진다** | Chrome 판 번호 · CDP 포트·프로필 경로·서버 포트 | 버전이 오르면 · 출력에는 안 들어간다 |
 | ★ **실행마다 달라진다** | **표지 사이에 붙어 온 요청들이 서버에 닿는 순서**((1)·(2)) | 세 판 중 한 판에서 `위-eager`·`아래-eager` 가 자리를 바꿨다 — 그래서 페이지가 **표지 사이 묶음 안만 이름순으로** 찍는다(표지와의 앞뒤는 달라지지 않는다) |
 | ★ **실행마다 달라진다** | **붙잡힌 여섯 요청이 서버에 닿는 순서**((4)) | 20 판에 **한 가지가 아니었다**(첫 판은 일곱 가지) — 그래서 한 판의 순서를 싣지 않고 **가짓수를 센다**(규칙 11) · 그 블록의 판 수 칸은 재대조에서도 실행마다 달라진다 |
-| **달라지지 않는다** | 로드 전후의 상자 크기 · `aspect-ratio` 계산값 · 「움직인 칸 N / M」 · 요청이 `DOMContentLoaded`·`load`·스크롤보다 먼저 왔나 · CDP 의 처음 우선순위 · 접근성 역할·이름 | 캡처 세 번이 한 글자도 같았다([33번 정답](../33-output-progress-meter/3-answer.md)의 재대조) |
+| **달라지지 않는다** | 로드 전후의 상자 크기 · `aspect-ratio` 계산값 · 「움직인 칸 N / M」 · 요청이 `DOMContentLoaded`·`load`·스크롤보다 먼저 왔나 · CDP 의 처음 우선순위 · 접근성 역할·이름 | 캡처 세 번이 한 글자도 같았다(33번 정답(`33-output-progress-meter/3-answer.md`)의 재대조) |
 | **달라지지 않는다(이 머신)** | 깨진 이미지 `alt` 글자 상자의 폭 `94.09375` | **글꼴에 달린 칸**이다 — 다른 머신에서는 다를 수 있다 |
 
 ### 이 주제가 쓰는 확인 방법 / 해당 없는 확인 방법
@@ -566,7 +566,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 
 - [05번 주제](../05-content-categories-and-models/2-summary.md) — `img` 의 콘텐츠 카테고리(흐름·구절·임베디드).
 - [08번 주제](../08-script-loading/2-summary.md) — `DOMContentLoaded` 와 `load` · 창 ⑤ 의 처음.
-- [33번 주제](../33-output-progress-meter/3-answer.md) — 이 묶음의 실행기·이미지 생성기 전문.
+- 33번 주제(`33-output-progress-meter/3-answer.md`) — 이 묶음의 실행기·이미지 생성기 전문.
 - [CSS 31번](../../../css/syntax/31-intrinsic-sizing-and-aspect-ratio/2-summary.md) — `aspect-ratio` 의 `auto <ratio>` 뜻 — 경계: **그쪽은 속성 자체, 여기는 `img` 의 HTML 속성이 그것으로 번역되는 자리.**
 - [CSS 44번](../../../css/syntax/44-backgrounds-and-object-fit/2-summary.md) — `object-fit` — 경계: **(1) D 의 찌그러짐을 「자르기」로 바꾸는 것은 그쪽.**
 - [35번 주제](../35-srcset-and-sizes/2-summary.md)(`srcset`/`sizes`) · [web-api 35번](../../../web-api/35-intersection-observer/2-summary.md)(`IntersectionObserver` — 스크립트로 직접 지연 로딩).
@@ -590,7 +590,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [Rendering 「Attributes for embedded content and images」](https://html.spec.whatwg.org/multipage/rendering.html#attributes-for-embedded-content-and-images)(★ **`width`·`height` 는 차원 속성 `width`·`height` 로, 그리고 둘 다 있으면 `aspect-ratio: auto w / h` 로 번역된다** — 「map to the aspect-ratio property (using dimension rules)」), [Rendering 「Images」](https://html.spec.whatwg.org/multipage/rendering.html#images-3)(★ 그림이 없을 때 — **`alt` 가 없으면 아이콘 · 글자를 나타내면 글자 · 아무것도 안 나타내면 크기 0**), [HTML-AAM](https://w3c.github.io/html-aam/) 의 `img` 대응(★ **`alt` 가 공백뿐이면 `none`/`presentation`**)과 「img 의 이름 계산」(★ **`alt` → `title` → figcaption 조건 → 이름 없음** — 파일 이름은 없다). **명세 본문은 앞 배치가 2026-09-26 에 받아 둔 사본**(`rendering` · HTML-AAM)으로 읽었다 — 이 배치는 네트워크를 쓰지 않았다.\
 ★★ **`img` 요소 절 · `loading` 속성(지연 로딩) 절 · `fetchpriority` 절은 이 배치의 사본에 없다** — 그래서 `loading`·`decoding`·`fetchpriority` 의 **명세층은 판정 보류**이고, 이 편은 그 셋을 **요청 순서·시점 참/거짓과 CDP 의 우선순위**로만 적는다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 [33번 주제](../33-output-progress-meter/3-answer.md)의 `## 실행 검증` 에 있다(29번 하네스 + 이 묶음의 실행기).\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 33번 주제(`33-output-progress-meter/3-answer.md`)의 `## 실행 검증` 에 있다(29번 하네스 + 이 묶음의 실행기).\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 ★★★ **성능 수치는 없다** — 「`lazy` 가 LCP 를 나쁘게 한다」·「`fetchpriority` 가 빨리 받는다」 같은 **시간 주장을 하지 않는다.** 이 편이 재는 것은 **요청이 갔나 · 무엇보다 먼저 갔나 · 우선순위 이름** 셋뿐이다.
 **버전** — HTML 에는 언어 버전이 없다. 이 배치는 지원 표를 따로 조회하지 않았다.
