@@ -332,3 +332,88 @@
 - 6265bis 는 오늘도 22판 · "RFC Ed Queue"다. RFC 10017 이 `__Host-Http-` 의 근거로 다른 초안(`draft-ietf-httpbis-layered-cookies`)을 든다 — 쿠키 접두를 다루는 뒤 주제는 어느 문서를 근거로 드는지 본다.
 - `19` · `20` 의 실험 목록 끝에 저장소에 없는 `scratchpad/…` 경로가 있다(제안으로 남김). 같은 날 쓴 뒤 주제(`21` ~ )에도 있으면 같은 제안으로 묶는다.
 - 다른 영역에 알릴 것: `cs/foundations/security/identity-and-ids.md` 가 드는 GitHub OIDC 문서에 "2026-07-15 뒤에 만든 저장소는 소유자 · 저장소 ID 가 든 불변 `sub` 꼴을 기본으로 쓴다"는 대목이 생겼다(글의 "이름 claim 대신 수치 ID claim" 권고와 맞닿는다 — 고치지 않았다).
+
+## 묶음 05 (2026-12-23) — 21 ~ 25
+
+기준 `origin/main` = `a6b11ef7` · 묶음을 시작할 때의 작업 트리 = `46333d1d`. 검사: 검사기 테스트 둘 통과(335 · 35) · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전과 같다) · `gen_area_readme.py --check` 통과. 다섯 주제 모두 제목 줄 · 질문과 정답의 번호와 수 · 파일 목록이 `origin/main` 과 같다(질문 파일은 한 글자도 바꾸지 않았다). 다섯 주제 모두 `4-study.md` 가 없다.
+
+돌려 본 것: `24` 의 실험 넷(카나리 · `GNU_STACK` · PIE · over-read 와 UAF 의 일반 빌드와 ASan 빌드)을 이 PC 의 gcc 13.3.0 으로 다시 돌려 글의 출력 · exit 코드와 같았다. `25` 의 실험(락파일의 integrity 기록 · 내용을 바꾼 tarball 의 `EINTEGRITY` · 같은 캐시에서는 경보 없이 옛 바이트 설치)은 Node 18.19.1 / npm 9.2.0 으로 다시 돌려 같은 동작을 보았다(글은 Node 22 · npm 10 — 판이 달라 경고 줄의 머리말 `npm WARN` · `npm ERR!` 만 다르다). 돌리지 못한 것: `21` 의 headless Chrome 실험 · `22` · `23` 의 Java 21 실험(이 PC 에 JDK 가 없다) — 출력과 풀이가 서로 맞는지만 읽어서 대조했다.
+
+### 21-same-origin-and-cors
+
+본 것: `2-summary.md` 209줄 · `1-question.md` 18줄 · `3-answer.md` 50줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:164 | 사실 | "쿠키 자체는 `SameSite=None; Secure`여야 교차 사이트에 실린다" 뒤에 한 문장 — 제3자 쿠키를 막는 브라우저(Safari 의 기본 설정 등)에서는 그렇게 해도 실리지 않는다 | 이 속성은 필요한 조건이지 넉넉한 조건이 아니다 — WebKit: "Cookies for cross-site resources are now blocked by default across the board." <https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/> (`20` 의 묶음 04 고침과 같은 근거) | 고침 |
+| `2-summary.md`:15 | 문장 | "`http`·`https` 같은 URL 기준이다" → "이 세 요소로 출처가 정해지는 것은 `http`·`https`처럼 호스트가 있는 URL이다" | 무엇의 기준인지가 빠진 문장 — RFC 6454 §4 는 이름 권한(호스트)이 없는 URI 에 고유 식별자를 준다 <https://www.rfc-editor.org/rfc/rfc6454> | 고침 |
+| `2-summary.md`:209 | 구조 | 실험 목록의 "코드: `scratchpad/…`" 줄을 지우는 안(`19` · `20` 과 같은 제안) | 저장소에 없는 자리 | 제안 |
+
+대조해 맞은 것: WHATWG Fetch(2026-12-23 받음) — credentials mode "Unless stated otherwise, it is "same-origin"" · "If max-age is failure or null, then set max-age to 5" · 그 다음 줄의 "imposed limit"(브라우저마다의 상한) · CORS-preflight cache 는 오늘도 §4.9 이고 항목이 (network partition key · origin · URL · max-age · credentials · method · header name) · preflight 는 "ok status"(200 ~ 299)여야 한다 <https://fetch.spec.whatwg.org/> / Spring Framework 문서의 "Wildcards are not authorized in allowedOrigins, but alternatively the allowedOriginPatterns property may be used" <https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html> / RFC 6454 §4. 실험 출력과 풀이 · 정답 2 · 4 · 5 · 6 이 서로 맞는다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 22-ssrf
+
+본 것: `2-summary.md` 219줄 · `1-question.md` 18줄 · `3-answer.md` 50줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:23 | 질문정답 | "실험 `guarded=DENY host=...`" → "실험에서 같은 호스트의 `https` URL이 `guarded=DENY host=...`로 거부됐다(질문의 `http` URL은 `https`만 허용하는 가드에서 그보다 앞선 스킴 단계에 걸린다)" | 질문 4 의 URL 은 `http://` 이고 실험의 줄은 `https://` 다. 정리 글의 가드는 스킴을 먼저 보므로(`2-summary.md` 의 실험: `http://169.254.169.254/…` 가 `DENY scheme=http`) 질문의 URL 이 `host=` 로 거부된 것처럼 읽히면 실험과 어긋난다 | 고침 |
+| `2-summary.md`:51 | 이해 | "`naive`(…)는 허용 목록을 쉽게 속는다: `...attacker.test`가 `partner.example`을 포함하면 통과" → "…는 쉽게 속는다: `...attacker.test`로 끝나는 호스트라도 문자열에 `partner.example`이 들어 있으면 통과한다" | "허용 목록을 속는다"는 말이 서지 않는다(깨진 문장) | 고침 |
+| `2-summary.md`:37 | 구조 | 절 제목 "방어는 "요청/객체를 거부하는 것"을 보인다"의 "객체"는 이 주제에 없는 낱말이다(`23` 과 함께 쓴 틀의 흔적으로 보인다) — "방어는 "요청을 거부하는 것"으로 보인다" 꼴로 바꾸는 안 | 제목은 불변식 1 의 자리 | 제안 |
+| `2-summary.md`:219 | 구조 | 실험 목록의 "코드: `scratchpad/…`" 줄을 지우는 안 | 저장소에 없는 자리 | 제안 |
+
+대조해 맞은 것: OWASP Top 10 2021 A10("SSRF flaws occur whenever a web application is fetching a remote resource without validating the user-supplied URL" · "even when protected by a firewall, VPN" · "Do not send raw responses to clients" · "Disable HTTP redirections" · "Be aware of the URL consistency to avoid attacks such as DNS rebinding and … TOCTOU" · "Do not mitigate SSRF via the use of a deny list or regular expression. Attackers have payload lists, tools, and skills to bypass deny lists.") · 2025 A01 이 CWE-918 을 든다 / CWE-918 의 "expected destination" / AWS "Use IMDSv2"("PUT requests are rejected if they contain an X-Forwarded-For header" · "By default, the response to PUT requests has a response hop limit (time to live) of 1") · "Configure instance metadata options for new instances"(계정 기본값이면 2 · 무선호 + `ImdsSupport: v2.0` 이면 2 아니면 1 · 컨테이너 환경 권장 2) / OpenJDK jdk21u `HttpURLConnection.followRedirect0` 의 `if (!url.getProtocol().equalsIgnoreCase(locUrl.getProtocol())) return false;`. 코드 예 `isInternal` 은 읽어서 대조했다(100.64/10 과 fc00::/7 의 비트 식이 맞다). 실험 출력과 풀이 · 정답 5 · 6 · 7 이 서로 맞는다.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 23-deserialization-and-parser-attacks
+
+본 것: `2-summary.md` 332줄 · `1-question.md` 17줄 · `3-answer.md` 82줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:85 | 질문정답 | "결과는 `ALLOWED`·`REJECTED`·`UNDECIDED` 셋이다" 뒤에 — 어느 패턴에도 맞지 않으면 `UNDECIDED`이고 `ObjectInputStream`은 `UNDECIDED`를 거부로 치지 않으므로 그 클래스는 그대로 읽힌다 | 질문 3("끝의 `!*`를 빼면")의 답이 정답에만 있고 정리 글에 없었다. OpenJDK jdk21u `ObjectInputStream.filterCheck`: `if (serialFilter != null && (status == null \|\| status == ObjectInputFilter.Status.REJECTED)) throw new InvalidClassException("filter status: " + status, ex);` — `UNDECIDED` 는 통과한다 <https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/io/ObjectInputStream.java> | 고침 |
+| `2-summary.md`:117 · 171 | 낡음 | 관찰 2 의 JDK 21 기본 한도 뒤에 — 이 기본값은 판마다 다르다 · JDK 25 의 `java.xml` 모듈 문서에는 셋이 2,500 · 100,000 · 100,000 으로 낮아져 있다(2026-12-23 열람) / 171줄 "(JDK 64,000)" → "(JDK 21 기본 64,000)" | JDK 25 `java.xml` 모듈 문서의 표: `jdk.xml.entityExpansionLimit` 2500 · `jdk.xml.totalEntitySizeLimit` 100000 · `jdk.xml.entityReplacementLimit` 100000. JDK 21 의 같은 표는 64000 · 5x10^7 · 3x10^6(글의 값과 같다) <https://docs.oracle.com/en/java/javase/25/docs/api/java.xml/module-summary.html>. 어느 판에서 바뀌었는지는 열어 보지 않아 적지 않았다 | 고침 |
+| `2-summary.md`:56 ~ 61 | 사실 | 실험 출력에서 `Job` 바이트를 두 번 읽는데(`성공: Job` 과 `ClassCastException`) `[Job.readObject 실행]` 줄은 한 번만, 그것도 첫 `Job 바이트` 줄보다 앞에 찍혀 있다 | 실험 코드가 저장소에 없고 이 PC 에 JDK 가 없어 다시 돌리지 못했다 — 출력의 차례가 버퍼링 때문인지 기록을 줄인 것인지 알 수 없다(실험 기록은 지어 고치지 않는다) | 확인하지 못함 |
+
+대조해 맞은 것: NVD(2026-12-23 API 조회) — CVE-2021-44228 의 설명 문장 · 게시 2021-12-10 · 10.0 · KEV 2021-12-10 / 45046(9.0 · `$${ctx:loginId}`) / 45105(5.9 · "uncontrolled recursion from self-referential lookups") / 44832(6.6 · "2.17.1, 2.12.4, and 2.3.2") / CVE-2022-1471(NVD 9.8 · Google 8.3 · "upgrading to version 2.0 and beyond") / Apache 보안 페이지의 44832 표는 오늘도 "2.3.1 (for Java 6), 2.12.3 (for Java 7), or 2.17.0 (for Java 8 and later)" — 글이 적은 출처 사이의 차이가 그대로다 · "Applications using only the log4j-api JAR file without the log4j-core JAR file are not impacted by this vulnerability" <https://logging.apache.org/security.html> / OWASP XXE Prevention Cheat Sheet("Disable document type definitions (DTDs) whenever possible. Reject DOCTYPE declarations if the parser supports it." · "do not catch the exception and continue parsing") / Deserialization Cheat Sheet(`AC ED 00 05` · `rO0` · "BinaryFormatter type is dangerous and cannot be secured" · "never unpickle untrusted data" · "Only Deserialize Signed Data") / OWASP 2021 A05("Notable CWEs included are CWE-16 Configuration and CWE-611") · A08 의 직렬화 문장 · 2025 의 A08 이름 · 2017 A4 / Java 21 `ObjectInputFilter.Config`("the requested filter replaces the static JVM-wide filter, unless it has already been set" · "The first pattern that matches, working from left to right" · `.**`) / jdk21u `VersionHelper.java` 의 `trustURLCodebase` 기본 `"false"`. 실험 출력(XML · Log4j)과 풀이 · 정답 4 · 5 가 서로 맞는다.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 24-memory-safety-exploits
+
+본 것: `2-summary.md` 254줄 · `1-question.md` 17줄 · `3-answer.md` 51줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:148 | 이해 | "위 실험의 `Shadow bytes` 출력이 그것이다" → "ASan 보고의 끝에 붙는 `Shadow bytes around the buggy address` 표가 그 테이블의 한 부분이다(위 실험 기록에서는 줄였다)" | 글의 실험 기록에는 `Shadow bytes` 줄이 없어 가리키는 것을 찾을 수 없었다. 다시 돌린 ASan 출력에 "Shadow bytes around the buggy address:" 가 있다 | 고침 |
+
+대조해 맞은 것: 다시 돌린 실험 — 카나리 on 의 `*** stack smashing detected ***: terminated` 와 exit 134 · off 의 exit 139 · 기본 `GNU_STACK … RW 0x10` 과 `-z execstack` 의 `RWE` · `Type: DYN (Position-Independent Executable file)` · 일반 빌드의 over-read 와 UAF 가 exit 0(UAF 의 첫 바이트는 원래 글자가 아니었다) · ASan 의 `heap-buffer-overflow` · "0x502000000014 is located 0 bytes after 4-byte region" · `in memcpy` · `heap-use-after-free` · exit 1. ASLR 출력의 code 와 global 의 차이는 네 줄 모두 0x2e8b 다(다시 계산). NVD CVE-2014-0160(게시 2014-04-07 · 7.5 · KEV 2022-05-04) / heartbleed.com("OpenSSL 1.0.1 through 1.0.1f (inclusive) are vulnerable" · "1.0.1g released on 7th of April 2014" · "does not leave any trace of anything abnormal happening to the logs" · "There is no total of 64 kilobytes limitation to the attack, that limit applies only to a single heartbeat") / Chromium Memory safety("Around 70% of our high severity security bugs are memory unsafety problems … Half of those are use-after-free bugs. (Analysis based on 912 high or critical …") / GCC 문서의 `-fstack-protector`("The guards are initialized when a function is entered and then checked when the function exits") / google/sanitizers 위키("One class of bugs currently not properly detected by AddressSanitizer is intra-object-overflow"). 정답 여덟이 정리 글과 맞는다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 25-supply-chain-security
+
+본 것: `2-summary.md` 256줄 · `1-question.md` 17줄 · `3-answer.md` 52줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:70 | 이해 | "…(실험, 같은 환경, 2026-10-07). 재현 설치(§1)의 "같은 입력 → 같은 바이트"를 깨는 바꿔치기(④의 일부)를 잡는다." → 마지막 문장 앞에 "어느 쪽이든 integrity 대조는" | 주어가 없어 무엇이 잡는다는 것인지 알 수 없었다. 다시 돌린 실험에서 빈 캐시는 `EINTEGRITY`, 같은 캐시는 옛 바이트 설치 — 두 경우 모두 바꾼 내용은 설치되지 않았다 | 고침 |
+| `2-summary.md`:104 | 문장 | "Trillian — "Verifiable Data Structures" 백서(…)를 구현한 **머클 트리** 기반(…)." → "Trillian은 … 구현한 **머클 트리** 기반 로그다(…)." | 서술어가 없는 명사 토막 | 고침 |
+| `2-summary.md`:105 | 낡음 | "(SLSA v1.0 Build track)" 뒤에 — 2026-12-23 의 최신 판은 v1.2 이고 아래 L1 ~ L3 의 풀이에 옮긴 문장은 v1.2 에도 그대로 있다 | `https://slsa.dev/spec/` 가 `v1.2/` 로 넘어간다. v1.2 "Build track basics" 에 "but is trivial to bypass or forge" · "requires an explicit "attack"" · "vulnerability that is beyond the capabilities of most adversaries" 가 그대로 있다 <https://slsa.dev/spec/v1.2/build-track-basics> | 고침 |
+| `2-summary.md`:27 · 123 · 251, `3-answer.md`:51 | 사실 | GAO-18-559 에서 옮긴 것(1억 4,550만 명 · 2017-03-10 · 05-13 · 약 76일 · 약 10개월 · 수신자 목록 · "the scan did not detect the vulnerability on the online dispute portal") | GAO 의 쪽과 PDF 가 이 PC 의 요청에 403 을 냈다(govinfo 의 주소도 PDF 를 주지 않았다) — 원문을 열지 못했다 | 확인하지 못함 |
+
+대조해 맞은 것: OWASP 2025 A03 Background("the risk has grown in scope to include all supply chain failures, not just ones involving known vulnerabilities") · 2021 A08 의 SolarWinds 문장("more than 18,000 organizations, of which around 100 or so were affected") / NVD CVE-2017-5638(게시 2017-03-11 · 9.8 · KEV) · CVE-2024-3094(게시 2024-03-29 · 10.0) / oss-security 의 Andres Freund 글("logins with ssh taking a lot of CPU, valgrind errors" · "The upstream xz repository and the xz tarballs have been backdoored." · "One portion of the backdoor is *solely in the distributed tarballs*" · 5.6.0 과 5.6.1) / SLSA v1.0 levels 의 세 문장 / Sigstore 개요("an immutable, append-only ledger known as Rekor" · "short-lived certificate") · Security Model("If no third parties monitor the logs, then any misbehavior by Rekor and Fulcio might go undetected.") · Rekor 문서("Trillian, which provides Rekor's verifiable log") / Trillian README("Trillian is in maintenance mode. The next generation of transparency logs uses Tiled APIs and are better supported by Tessera" · "Verifiable Data Structures") / Renovate — 문서에는 지금 `minimumReleaseAge` 만 있고 옛 이름은 저장소의 `stability-days-migration.ts`(`stabilityDays` → `minimumReleaseAge`)로 확인 / endoflife.date(18: 2025-04-30 · 20: 2026-04-30 · 22: 2027-04-30 · 24: 2028-04-30) / Cox "Minimal Version Selection"("Our algorithms must not assume the module requirement graph is acyclic.") / npm `package-lock.json` 문서(`link`: "If this is present, no other fields are specified") / reproducible-builds.org 의 정의. 실험 출력과 풀이 · 정답 3 · 5 · 7 이 서로 맞는다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 1.
+
+### 다음 묶음이 알아야 할 것 (묶음 05 뒤)
+
+- 이 다섯 주제는 출처에서 옮긴 문장과 수치가 거의 다 맞았다. 걸린 것은 **주어 · 서술어가 빠진 문장**(실험 풀이 끝에 붙은 한 줄 · 낱말 풀이의 명사 토막)과 **질문의 예와 실험의 예가 한 글자 다른 곳**(`22` 의 `http` 와 `https`) · **정답에만 있는 답**(`23` 의 `UNDECIDED`)이었다. 질문이 "~ 를 빼면 · 바꾸면"을 물으면 그 결과가 정리 글에 있는지 먼저 본다.
+- "JDK 기본 한도" · "기본값" 같은 문장은 글이 쓴 판(JDK 21)에서는 맞아도 최신 LTS(JDK 25)에서 값이 바뀌었다(XML 엔티티 한도 64,000 → 2,500). `28-dos-and-abuse` 가 같은 한도를 들면 같은 꼴로 판을 한정한다.
+- GAO 의 문서(gao.gov)는 이 PC 의 요청에 403 을 낸다 — `30-security-incidents` 의 Equifax 대목도 같은 문서에 기대면 "확인하지 못함"이 된다. NVD 는 API(`services.nvd.nist.gov/rest/json/cves/2.0?cveId=…`)로 게시일 · 점수 · KEV 등재일을 한 번에 받을 수 있다.
+- C 실험(gcc 13.3.0)과 npm 실험은 이 PC 에서 다시 돌릴 수 있다. `javac` 가 없어 Java 코드 예는 읽어서만 대조한다.
+- `21` · `22` 의 실험 목록 끝에도 저장소에 없는 `scratchpad/…` 경로가 있다(`19` · `20` 과 같은 제안으로 묶는다). `23` ~ `25` 에는 없다.
+- 다른 영역에 알릴 것: `languages/web-api/28-cors-simple-and-preflight` · `29-credentials-and-cookies` 와 `cs/web-platform/05-fetch-from-browser` 가 "`SameSite=None; Secure` 면 교차 사이트에 실린다"를 적으면 제3자 쿠키를 막는 브라우저의 한정이 빠져 있을 수 있다(열어 보지 않았다) · `cs/engineering-practice/07` 이 SLSA 를 v1.0 으로 들면 지금 판은 v1.2 다.
