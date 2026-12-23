@@ -175,7 +175,7 @@ public class Member { ... }
 public class Member { ... }
 ```
 
-- `@SoftDelete`는 Hibernate 6.4에서 새로 생겼다. 6.6 문서 기준 표시 컬럼은 참/거짓 값이다(`ACTIVE`/`DELETED` 전략). `@OneToMany`에 달면 예외다(문서).
+- `@SoftDelete`는 Hibernate 6.4에서 새로 생겼다. 6.6 문서 기준 표시 컬럼은 참/거짓 값이다(`ACTIVE`/`DELETED` 전략). `@OneToMany`에 달면 예외다(문서). Hibernate 7.0부터는 삭제한 시각을 적는 `SoftDeleteType.TIMESTAMP` 전략도 있다(소스 `SoftDeleteType`, 기본 컬럼 `deleted`).
 - 두 방식 모두 **Hibernate가 만드는 SQL에만** 붙는다. 직접 쓴 SQL, 다른 서비스, DB 직접 조회에는 붙지 않는다. 그래서 2의 뷰·부분 인덱스처럼 DB 쪽 장치도 함께 둔다.
 
 **4) 하드 삭제 배치는 작게 나눠, 자식부터.**
@@ -251,7 +251,7 @@ SELECT count(*) FROM users WHERE deleted_at < now() - interval '30 days';
   - [26-schema-migration](../26-schema-migration/2-summary.md) — 기존 UNIQUE를 부분 인덱스로 바꾸는 절차
   - [28-key-strategy-surrogate-natural-public-id](../28-key-strategy-surrogate-natural-public-id/2-summary.md) — 자연키 UNIQUE
   - [34-large-backfill-and-batch-dml](../34-large-backfill-and-batch-dml/2-summary.md) — 하드 삭제 배치의 청크·스로틀
-  - `33-partitioning-and-sharding` — 초안 [systems/partitioning-vs-sharding](../../systems/partitioning-vs-sharding/)
+  - [33-partitioning-and-sharding](../33-partitioning-and-sharding/2-summary.md) — 기초 [systems/partitioning-vs-sharding](../../systems/partitioning-vs-sharding/)
   - [43-row-level-security](../43-row-level-security/2-summary.md) — 원고 [systems/postgres-rls](../../systems/postgres-rls/)
   - [security/27-pii-classification-masking-retention](../../security/27-pii-classification-masking-retention/2-summary.md)
 - 글·문서
@@ -261,6 +261,6 @@ SELECT count(*) FROM users WHERE deleted_at < now() - interval '30 days';
   - MySQL 8.4 Reference Manual 17.8.9 Purge Configuration(삭제 표시 행의 나중 제거) <https://dev.mysql.com/doc/refman/8.4/en/innodb-purge-configuration.html>
   - MySQL 8.4 Reference Manual 15.1.15 CREATE INDEX(함수 키 파트) <https://dev.mysql.com/doc/refman/8.4/en/create-index.html> · 15.1.20.8 CREATE TABLE and Generated Columns <https://dev.mysql.com/doc/refman/8.4/en/create-table-generated-columns.html> — 유니크 인덱스는 NULL을 여러 개 허용(15.1.15)
   - Hibernate ORM 6.6 User Guide §3.12 Soft Delete(`@SoftDelete`, 6.4 신설), §6.9.1 `@SQLRestriction` <https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html>
-  - 개인정보 보호법 제21조(개인정보의 파기), 법률 제19234호, 2023-09-15 시행본 — 국가법령정보센터 <https://www.law.go.kr/법령/개인정보보호법>
+  - 개인정보 보호법 제21조(개인정보의 파기), 법률 제19234호, 2023-09-15 시행본(2026-09-11 시행본인 법률 제21445호에서도 제21조는 같다) — 국가법령정보센터 <https://www.law.go.kr/법령/개인정보보호법>
   - GDPR Art. 17, Art. 12(3) — 조문 사본 <https://gdpr-info.eu/art-17-gdpr/>
 - 로컬 재현(PostgreSQL 17.11, MySQL 8.4.10): UNIQUE vs 부분 유니크 재가입, 부분 인덱스 사용·미사용 EXPLAIN, 소프트 삭제 부모 조인·하드 삭제 FK 위반, MySQL 생성 컬럼·함수 인덱스 유니크, `UNIQUE(email, deleted_at)` 중복 허용, 하드 삭제 배치와 복구의 경합(READ COMMITTED)
