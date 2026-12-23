@@ -98,7 +98,7 @@ gcc -L. -Wl,-Bstatic -ladd -Wl,-Bdynamic main.o      -> undefined reference to `
 ```
 
 - 동적 링크 실행 파일에는 `INTERP` 프로그램 헤더가 있다. 커널은 이 경로의 로더를 같이 올리고 로더부터 실행한다(fs/binfmt_elf.c `load_elf_interp`, `AT_BASE`·`AT_ENTRY`).
-- 로더가 없으면 **실행 파일이 있어도** `execve`가 `ENOENT`로 실패한다. execve(2): "The file pathname or a script or ELF interpreter does not exist."
+- 로더가 없으면 **실행 파일이 있어도** `execve`가 `ENOENT`로 실패한다. execve(2): "path or a script or ELF interpreter does not exist."(man-pages 6.20의 문장이다. 작성 환경의 6.7판은 "The file pathname or a script or ELF interpreter does not exist."였다)
 
 ```text
 $ readelf -l dyn | grep interpreter
@@ -145,6 +145,7 @@ $ readelf -d dyn | grep -E 'NEEDED|FLAGS'
 - **GOT**: 외부 심볼의 실제 주소를 담는 표다. 데이터 영역이라 프로세스마다 따로 채운다.
 - **PLT**: 외부 함수 호출용 작은 점프 코드다. `jmp *GOT[add]`처럼 GOT를 거친다.
 - **지연 바인딩(lazy)**: 첫 호출 때 로더가 주소를 찾아 GOT를 채운다. **즉시 바인딩(BIND_NOW)**: 시작할 때 전부 채운다.
+  - 지연 바인딩은 시작이 빠른 대신 첫 호출이 느리다. 즉시 바인딩은 없는 심볼을 첫 호출 때가 아니라 시작할 때 바로 드러낸다.
   - 작성 환경의 Ubuntu gcc 기본 산출물은 `BIND_NOW`였다. `-Wl,-z,lazy`를 주자 `BIND_NOW`가 사라졌다(로컬 재현).
 - `-fPIC` 없이 만든 목적 파일로 공유 라이브러리를 만들면 링커가 거절한다.
 
@@ -153,7 +154,7 @@ $ gcc -c -fno-pic add.c && gcc -shared add.o -o libadd.so
 relocation R_X86_64_PC32 against symbol `counter' can not be used when making a shared object; recompile with -fPIC
 ```
 
-  - 작성 환경은 gcc 기본이 PIE(`--enable-default-pie`)였는데, **PIE용 `.o`로도 같은 에러**가 났다(로컬 재현). PIE는 "실행 파일 자신의 전역은 가로채이지 않는다"고 가정해 GOT를 안 거치기 때문이다. 공유 라이브러리는 `-fPIC`가 따로 필요하다.
+  - 작성 환경은 gcc 기본이 PIE(position-independent executable — 실행 파일 자신도 아무 주소에나 올릴 수 있게 만든 것, `--enable-default-pie`)였는데, **PIE용 `.o`로도 같은 에러**가 났다(로컬 재현). PIE는 "실행 파일 자신의 전역은 가로채이지 않는다"고 가정해 GOT를 안 거치기 때문이다. 공유 라이브러리는 `-fPIC`가 따로 필요하다.
 
 ### 6. 심볼 버전 — 같은 이름, 다른 판
 
@@ -215,7 +216,7 @@ strace -e trace=openat,mmap ./app   # 커널 쪽에서 본 open·mmap
 
 - **가장 오래된 대상 시스템(또는 그 컨테이너 이미지)에서 빌드**한다.
 - 또는 대상과 같은 베이스 이미지로 빌드·실행한다(멀티스테이지 빌드의 빌드 단계와 실행 단계 베이스를 맞춘다).
-- 정적 링크도 방법이다. 단 glibc의 정적 링크는 NSS(`getaddrinfo` 등)·`dlopen`과 얽혀 제약이 있다. 크기도 커진다.
+- 정적 링크도 방법이다. 단 glibc의 정적 링크는 NSS(Name Service Switch — 호스트·사용자 이름 조회를 설정에 따라 실행 때 여는 라이브러리에 맡기는 장치. `getaddrinfo` 등이 쓴다)·`dlopen`과 얽혀 제약이 있다. 크기도 커진다.
   - 작성 환경에서 `getaddrinfo`를 쓰는 코드를 `-static`으로 링크하자 링커가 경고했다: `warning: Using 'getaddrinfo' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking`(로컬 재현). 정적이어도 실행 때 같은 판 glibc 공유 라이브러리가 필요하다는 뜻이다.
 
 ### 5. 앱 런타임에서 보이는 모습
@@ -265,13 +266,13 @@ int (*add)(int, int) = (int (*)(int, int))dlsym(h, "add");
 
 - **현상**: `COPY`로 넣은 바이너리가 분명히 있는데 실행이 안 된다.
 - **보이는 형태**
-  - `sh: ./app: not found`(작성 환경의 dash). bash 5.2라면 `bash: ./app: cannot execute: required file not found`(한국어 로캘: "실행할 수 없음: 필요한 파일이 없습니다"). exit 127(로컬 재현).
+  - `sh: 1: ./app: not found`(작성 환경의 dash. `1:`은 dash가 붙이는 줄 번호다). bash 5.2라면 `bash: ./app: cannot execute: required file not found`(한국어 로캘: "실행할 수 없음: 필요한 파일이 없습니다"). exit 127(로컬 재현).
   - `strace`로 보면 `execve(...) = -1 ENOENT`.
   - 작성 환경에서 인터프리터 경로를 없는 파일로 바꿔 링크해 같은 증상을 재현했다(로컬 재현).
 - **원인**
   - alpine은 C 라이브러리가 musl이다. glibc 로더 `/lib64/ld-linux-x86-64.so.2`가 없다.
   - 커널이 `PT_INTERP`의 로더를 못 찾으면 `execve`가 `ENOENT`를 돌려준다. 셸은 이것을 "파일이 없다"로 보여 준다.
-  - 로더 경로를 억지로 맞춰도 끝이 아니다. musl 로더는 glibc식 심볼 버전 중 "기본 판 고르기"만 지원한다(musl wiki "Functional differences from glibc" — Symbol versioning). glibc에만 있는 심볼·ABI 차이로 심볼 해석이나 실행 중에 실패할 수 있다.
+  - 로더 경로를 억지로 맞춰도 끝이 아니다. musl 로더는 glibc식 심볼 버전 중 "기본 판 고르기"만 지원한다(musl wiki "Functional differences from glibc" — Symbol versioning). glibc에만 있는 심볼·ABI(바이너리끼리 맞춰야 하는 호출 방식·자료 배치의 약속) 차이로 심볼 해석이나 실행 중에 실패할 수 있다.
 - **대처**: glibc 기반 베이스(slim·distroless 등)를 쓰거나, musl 환경에서 다시 빌드하거나, 정적 링크한다.
 
 ### 5. `LD_PRELOAD`·경로 순서로 엉뚱한 함수가 불린다
@@ -305,9 +306,9 @@ int (*add)(int, int) = (int (*)(int, int))dlsym(h, "add");
 - Linux man-pages
   - ld.so(8) — 탐색 순서(RPATH·LD_LIBRARY_PATH·RUNPATH·캐시·기본 경로), `LD_DEBUG`, `LD_PRELOAD`, `LD_BIND_NOW` <https://man7.org/linux/man-pages/man8/ld.so.8.html>. "DT_RPATH는 deprecated" 문장은 작성 환경의 로컬 ld.so(8)에 있고 man7.org 최신판에는 없다
   - ld(1) `--enable-new-dtags`(RUNPATH/RPATH 선택)
-- musl wiki "Functional differences from glibc" — Symbol versioning <https://wiki.musl-libc.org/functional-differences-from-glibc.html>
   - execve(2) — `ENOENT`: "a script or ELF interpreter does not exist" <https://man7.org/linux/man-pages/man2/execve.2.html>
   - ldd(1) — 신뢰할 수 없는 실행 파일에 쓰지 말 것 · dlopen(3) · elf(5)
+- musl wiki "Functional differences from glibc" — Symbol versioning <https://wiki.musl-libc.org/functional-differences-from-glibc.html>
 - 커널 소스 fs/binfmt_elf.c — `PT_INTERP`, `load_elf_interp`, `AT_BASE`·`AT_ENTRY` <https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/fs/binfmt_elf.c>
 - glibc 소스 elf/dl-lookup.c — GNU 해시의 블룸 비트마스크(`l_gnu_bitmask`)와 버킷 <https://sourceware.org/git/?p=glibc.git;a=blob;f=elf/dl-lookup.c>
 - Java SE `System.loadLibrary` — `UnsatisfiedLinkError` <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html>
