@@ -12,7 +12,7 @@
  복제는 고장을 막는다                              복제는 손상도 같이 옮긴다 → 시점 백업이 필요
 ```
 
-- AWS 백서 "Disaster Recovery of Workloads on AWS"는 이 둘을 구분한다. 가용성은 작업의 **구성 요소**를, DR은 작업 전체의 **별도 사본**을 다룬다("High availability is not disaster recovery" 절).
+- AWS 백서 "Disaster Recovery of Workloads on AWS"는 이 둘을 구분한다. 가용성은 작업(workload — 함께 하나의 서비스를 이루는 구성 요소의 묶음)의 **구성 요소**를, DR은 작업 전체의 **별도 사본**을 다룬다("High availability is not disaster recovery" 절).
 - 같은 절: 계속 복제하는 저장소는 주 쪽에서 지우거나 망가뜨린 파일도 복제한다. 그래서 DR 전략에는 시점(point-in-time) 백업도 들어가야 한다.
 
 쉬운 예: 집에 불이 났을 때의 가족사진이다.
@@ -173,7 +173,7 @@ pg2 rows=478 max(id)=478 마지막 행 커밋 시각=06:15:53.812(UTC)
 2. RPO에 맞는 데이터 경로를 고른다. RPO ≈ 0 → 동기 복제(쓰기 지연·가용성 비용 수용). RPO 분 단위 → 비동기 복제 + 지연 경보. RPO 시간 단위 → 백업.
 3. RTO에 맞는 전략(백업·복원/파일럿 라이트/웜 스탠바이/액티브-액티브)을 고른다.
 4. 복제 외에 **시점 백업**을 다른 장애 도메인(다른 리전·다른 계정)에 둔다.
-5. 런북을 쓴다. 전환은 데이터 플레인 작업으로만 되게 한다(미리 구성한 상태 검사 결과로 라우팅이 바뀌게 하거나, Route 53 ARC 라우팅 제어를 켜고 끄는 식). 레코드 값·가중치를 API로 바꾸는 것은 제어 플레인 작업이다(AWS 백서 "AWS Fault Isolation Boundaries" 부록 B).
+5. 런북을 쓴다. 전환은 데이터 플레인 작업으로만 되게 한다(미리 구성한 상태 검사 결과로 라우팅이 바뀌게 하거나, Route 53 ARC 라우팅 제어를 켜고 끄는 식). 레코드 값·가중치를 API로 바꾸는 것은 제어 플레인 작업이다(AWS 백서 "AWS Fault Isolation Boundaries"의 "Partitional services best practices" 절 — 2026-10-29 개정 전에는 부록 B <https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html>).
 6. 훈련한다. 정기적으로 실제 전환하고, 걸린 시간·잃은 데이터를 잰다. 그것이 실측 RTO·RPO다.
 7. 드리프트를 관리한다. DR 리전의 이미지·설정·할당량·비밀을 주 리전과 비교하는 검사를 자동으로 돈다.
 
