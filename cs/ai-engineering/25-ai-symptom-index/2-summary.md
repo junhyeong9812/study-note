@@ -390,7 +390,7 @@ FROM llm_call GROUP BY 1 ORDER BY 1;
 | 규정 변경 뒤에도 옛 숫자 | 원천 `updated_at` vs 인덱스 `indexed_at` | 변경 이벤트 유실·청크 단위 upsert | [18-4](../18-index-freshness-and-reembedding/2-summary.md) |
 | 같은 문장이 top-k 여러 칸 | `(doc_id, chunk_no, model)`별 count > 1 | 재임베딩 배치 재실행 중복 | [18-3](../18-index-freshness-and-reembedding/2-summary.md) |
 
-- `LIMIT`보다 적게 오는 증상(16-2)은 pgvector의 반복 스캔이 꺼져 있을 때의 일이다. 0.8.7까지는 기본이 꺼짐이고 1.0.0(2026-12-08)부터 HNSW는 기본이 켜짐이다. 그래서 `EXPLAIN ANALYZE`보다 먼저 pgvector 판과 `hnsw.iterative_scan` 설정을 본다([16-2](../16-vector-index-ann/2-summary.md)).
+- `LIMIT`보다 적게 오는 16-2의 모양(필터가 후보 ef_search개 뒤에 적용됨)은 pgvector의 반복 스캔이 꺼져 있을 때의 일이다. 0.8.7까지는 기본이 꺼짐이고 1.0.0(2026-12-08)부터 HNSW는 기본이 켜짐이다(IVFFlat은 여전히 꺼짐). 켜져 있어도 방문할 튜플 수의 상한(`hnsw.max_scan_tuples`)이나 메모리 상한에 닿으면 적게 올 수 있다(16 「동작·원리」 1절). 그래서 `EXPLAIN ANALYZE`보다 먼저 pgvector 판과 `hnsw.iterative_scan` 설정을 본다([16-2](../16-vector-index-ann/2-summary.md)).
 - 권한 쪽 증상(권한 없는 문서가 답에 섞임)은 10절에서 다룬다([15-4](../15-rag-pipeline/2-summary.md) · [22-5](../22-prompt-injection-and-llm-security/2-summary.md)).
 - BM25 식·분석기는 [database/46](../../database/46-full-text-search-and-analyzers/2-summary.md), 코사인·내적은 [math/13](../../math/13-linear-algebra-essentials/2-summary.md)이 정본이다.
 
