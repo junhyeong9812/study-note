@@ -1,6 +1,12 @@
 # sql/34-집합 연산 — `UNION`·`INTERSECT`·`EXCEPT` 와 `ALL` — 질문
 
-예시 테이블은 이 폴더의 SQL 주제들이 공유한다. **새로 만드는 표는 없다.**
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. 셋의 행 수 (예측)
+
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -14,13 +20,7 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것과 `dan` 의 `dept_id` 가 **`NULL`** 이라는 것이 여러 문항의 열쇠다.
-
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. 셋의 행 수 (예측)
+`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것과 `dan` 의 `dept_id` 가 **`NULL`** 이라는 것이 이 문항의 열쇠다.
 
 ```sql
 -- (A) SELECT dept_id FROM emp UNION     SELECT id FROM dept;
@@ -33,6 +33,22 @@ emp (사원)                          dept (부서)
 
 2. `ALL` 을 붙이면 (예측)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것과 `dan` 의 `dept_id` 가 **`NULL`** 이라는 것이 이 문항의 열쇠다.
+
 ```sql
 -- (A) SELECT dept_id FROM emp UNION ALL     SELECT id      FROM dept;
 -- (B) SELECT dept_id FROM emp EXCEPT ALL    SELECT id      FROM dept;
@@ -42,6 +58,22 @@ emp (사원)                          dept (부서)
 - 세 질의는 각각 몇 행이고, `ALL` 이 붙으면 무엇을 세는 연산이 되는가?
 
 3. `UNION` 이 접는 것 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것이 이 문항의 열쇠다.
 
 ```sql
 -- (A)
@@ -53,6 +85,22 @@ SELECT dept_id FROM emp WHERE dept_id = 10 UNION ALL SELECT dept_id FROM emp WHE
 - 두 질의의 행 수는 각각 몇이고, 그 차이가 알려 주는 **`UNION` 의 성질**은 무엇인가?
 
 4. 16번이 당한 함정 (연결)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것과 `dan` 의 `dept_id` 가 **`NULL`** 이라는 것이 이 문항의 열쇠다.
 
 ```sql
 SELECT e.dept_id AS e_dept, d.id AS d_id FROM emp e LEFT  JOIN dept d ON e.dept_id = d.id
@@ -67,6 +115,20 @@ SELECT e.dept_id,           d.id        FROM emp e RIGHT JOIN dept d ON e.dept_i
 - `SELECT id, name FROM emp UNION SELECT id FROM dept` 는 두 엔진에서 각각 무엇이라고 하는가?
 
 6. 타입이 다르면 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT id FROM emp UNION SELECT name FROM dept;
