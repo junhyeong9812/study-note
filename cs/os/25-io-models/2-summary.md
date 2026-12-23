@@ -121,7 +121,7 @@ else             { /* 진짜 에러 */ }
 
 **정규 파일에는 논블로킹이 없다.**
 - open(2): `O_NONBLOCK`은 정규 파일과 블록 장치에 효과가 없다. 장치 작업이 필요하면 (잠깐) 블록된다.
-- poll(2)·select(2)·epoll은 "블로킹 모드로 해도 안 막힐까"를 알려 준다. 정규 파일은 poll·select에서 항상 "준비됨"으로 나온다(poll(2)).
+- poll(2)·select(2)·epoll은 "블로킹 모드로 해도 안 막힐까"를 알려 준다. 정규 파일은 poll·select에서 항상 "준비됨"으로 나온다(poll(2), POSIX `select()`).
 - epoll에는 정규 파일을 아예 못 넣는다(`EPERM`, epoll_ctl(2)).
 
 ```text
@@ -308,6 +308,7 @@ vmstat 1                       # b 열 = I/O 완료를 기다리는 수(procs_bl
   - open(2) — `O_NONBLOCK`은 정규 파일·블록 장치에 효과 없음, `O_ASYNC`(SIGIO) <https://man7.org/linux/man-pages/man2/open.2.html>
   - socket(7) — 논블로킹 소켓 `EAGAIN`, `connect`의 `EINPROGRESS` <https://man7.org/linux/man-pages/man7/socket.7.html>
   - connect(2) ERRORS — `EINPROGRESS` 조건, UNIX 도메인 소켓은 `EAGAIN` <https://man7.org/linux/man-pages/man2/connect.2.html>
+  - poll(2) — 정규 파일은 늘 바로 준비됨 <https://man7.org/linux/man-pages/man2/poll.2.html>, POSIX `select()` — 정규 파일의 fd는 읽기·쓰기 준비가 늘 참 <https://man7.org/linux/man-pages/man3/pselect.3p.html>
   - epoll_ctl(2) — 정규 파일·디렉터리는 `EPERM` <https://man7.org/linux/man-pages/man2/epoll_ctl.2.html>
   - aio(7) — glibc 사용자 공간 구현의 한계 <https://man7.org/linux/man-pages/man7/aio.7.html>
   - proc_pid_stat(5) — `/proc/<pid>/stat` 상태 `S`·`D`, `wchan` <https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html>
