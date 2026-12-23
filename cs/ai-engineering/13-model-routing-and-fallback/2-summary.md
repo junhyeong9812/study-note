@@ -113,7 +113,7 @@ LLM 호출을 모델 하나·제공자 하나에 직접 묶으면 세 가지가 
   전면 장애면 제공자 호출 = 3 × 3 × 2 = 18회
 ```
 
-- 공식 SDK도 재시도한다(2026-12-23 다시 확인): Anthropic SDK는 연결 오류·타임아웃·408·409·429·5xx를 기본 2회 재시도하고(응답에 `x-should-retry` 헤더가 있으면 그 값을 따른다), Gemini Python SDK는 일시 오류를 최대 4회 재시도한다(문서 "Troubleshooting"). OpenAI 문서는 워커가 재시도를 관리하면 두 층이 곱해지지 않게 SDK 재시도를 끄라고 적는다 — 예로 워커 시도 3번 × SDK 재시도 2회면 요청이 9번 나간다.
+- 공식 SDK도 재시도한다(2026-12-23 다시 확인): Anthropic SDK는 연결 오류·타임아웃·408·409·429·5xx를 기본 2회 재시도하고(응답에 `x-should-retry` 헤더가 있으면 그 값을 따른다), Gemini Python SDK는 일시 오류를 최대 4회 재시도한다(문서 "Troubleshooting"). OpenAI 문서는 워커가 재시도를 관리하면 두 층이 곱해지지 않게 SDK 재시도를 끄라고 적는다 — 예로 워커 시도 3번에 시도마다 SDK 재시도 2회(시도 3번)면 3 × 3 = 9번이 나간다.
 - 계층마다 곱해지는 원리와 재시도 예산은 [reliability/06-retry-backoff-jitter](../../reliability/06-retry-backoff-jitter/2-summary.md)가 단일 출처다.
 
 ### 실험: 재시도 증폭과 라우터·서킷·폴백 상태 기계
@@ -294,7 +294,7 @@ Served call(Request req) {
   - Chen·Zaharia·Zou, "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance", arXiv 2023-05-09 — 요금 차이 자릿수 둘(약 100배), 프롬프트 적응·LLM 근사·LLM 캐스케이드, 최대 98% 비용 절감 <https://arxiv.org/abs/2305.05176>
   - Ong 외, "RouteLLM: Learning to Route LLMs with Preference Data", arXiv 2024-06-26 — 사람 선호 데이터로 학습한 강·약 라우터, 일부 경우 2배 넘는 비용 절감 <https://arxiv.org/abs/2406.18665>
 - 문서(2026-10-08 확인, 2026-12-23 다시 확인)
-  - OpenAI "Rate limits" — SDK 자동 재시도(429·503), 재시도를 직접 관리하면 SDK 재시도를 끔(워커 3번 × SDK 2회 = 9번) <https://developers.openai.com/api/docs/guides/rate-limits>
+  - OpenAI "Rate limits" — SDK 자동 재시도(429·503), 재시도를 직접 관리하면 SDK 재시도를 끔(워커 시도 3번 × SDK 시도 3번(재시도 2회) = 9번) <https://developers.openai.com/api/docs/guides/rate-limits>
   - Anthropic "Errors" — SDK 기본 2회 재시도(연결 오류·타임아웃·408·409·429·5xx, `x-should-retry` 우선), `max_retries` <https://platform.claude.com/docs/en/api/errors>
   - Gemini API "Troubleshooting" — Python SDK 일시 오류 재시도 최대 4회 <https://ai.google.dev/gemini-api/docs/troubleshooting>
   - Anthropic "Structured outputs schema rules"(숫자 제약 미지원, 문자열 길이는 받되 강제하지 않음 — 2026-10-08에는 "Structured outputs" 한 쪽에 있었다) <https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules> · "Refusals and fallback" <https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback> · OpenAI "Structured Outputs"(minimum·maximum 지원) <https://developers.openai.com/api/docs/guides/structured-outputs>

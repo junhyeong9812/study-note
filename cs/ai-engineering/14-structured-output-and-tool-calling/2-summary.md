@@ -164,7 +164,7 @@ enum 대소문자        순진: 실행: Refund o-17 amount=3000            | �
 
 ```text
   ① 중단 사유      잘림 → 한도 올려 재요청/실패 · 거부 → 재시도 없이 처리 · 도구 호출 → ②로
-                  그 밖의 사유(schema_enforcement_failed 등) → 응답을 버린다(도구 호출도 실행하지 않는다)
+                  end_turn·tool_use 밖의 사유(schema_enforcement_failed 등) → 응답을 버린다(도구 호출도 실행하지 않는다)
   ② 문법           JSON 파싱 — 실패하면 재요청 1회
   ③ 정규화          대소문자 등 문서가 경고한 흔들림만 좁게 — 스키마 검증 **전에**(enum은 정확 일치라 "Refund" ≠ "refund")
   ④ 스키마          JSON Schema 2020-12 검증기 — API가 강제하지 못한 키워드(범위·길이)까지
