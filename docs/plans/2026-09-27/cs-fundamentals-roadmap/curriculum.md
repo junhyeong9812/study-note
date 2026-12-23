@@ -681,6 +681,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 48-firewalls-and-network-policy | 상태 방화벽·보안 그룹·iptables/nftables | 11 | drop(→ `ETIMEDOUT`) vs reject(→ `ECONNREFUSED`) 증상 차이 무시; 규칙 수천 개 → 선형 매칭 지연 | 규칙 선형 탐색 vs ipset 해시·nftables 집합 | `iptables(8)` · `nft(8)` | 권장 | 신규 |
 | 49-what-happens-when-url | 종합: URL 입력 → DNS → TCP → TLS → HTTP → 렌더링 | 26, 28, 29, 33 | (구간별 실패 지도) | — | alex/what-happens-when | 필수 | 신규 |
 | 50-network-diagnostics | `ss`·`tcpdump`/Wireshark·`curl -v`·`openssl s_client`·`dig`·`mtr`·`ip route` | 49 | 도구 없이 추측 진단 | BPF 필터 | 각 man page | 필수 | 신규 |
+| 56-container-and-cluster-networking | 컨테이너 네트워크(호스트 한 대): 네트워크 네임스페이스·veth·브리지·masquerade·포트 게시(DNAT)·컨테이너 DNS — 읽는 자리는 48 뒤·49 앞 | os/28-containers-namespaces-cgroups, 06, 08, 11, 28, 48 | 컨테이너의 `localhost`는 호스트가 아님(→ `ECONNREFUSED`); 게시한 포트는 FORWARD를 지나 호스트 INPUT 방화벽을 지나침; default bridge에서는 이름으로 서로를 못 찾음 | 브리지 MAC 학습 표(해시)·LPM·conntrack 변환표 | `network_namespaces(7)` · `veth(4)` · Docker Engine 문서(network) · moby 소스 | 필수 | 신규 |
 
 ### 7.10 영역 마감
 
