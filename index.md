@@ -15,8 +15,6 @@
 | [decisions](decisions/) | 설계 판단 기록 — 상황별 선택과 얻는 것·내주는 것·근거(실측·내 판단·일반 지식), cs 주제와 실험으로 링크 | 갈래 2(communication·code) · 정하려는 것 5 · 문서 17 | [decisions/index.md](decisions/index.md) |
 | [portfolio](portfolio/) | 대외용 산문 정리 — project·lab에서 추림 | markview · k-brand-guard | [portfolio/index.md](portfolio/index.md) |
 | [history](history/) | 기술 변천사 — 왜 지금 모양이 되었나(읽는 문서) | 8주제 91편 (database·java·js·network·python·rust·spring·web) | [history/README.md](history/README.md) |
-| [독후감](독후감/) | 책 후기 — 책=폴더, 챕터별 | 아키텍트-첫걸음 | [독후감/index.md](독후감/index.md) |
-| [세미나](세미나/) | 컨퍼런스·세미나 후기 | nerdcon | [세미나/index.md](세미나/index.md) |
 | [reference](reference/) | 작성·공부 방법의 근거 문서 | study-note-guide · organize-guide · render-rules · writing · learning · tools | [reference/index.md](reference/index.md) |
 | [templates](templates/) | 1-question/2-summary/3-answer 포맷 | 3종 + project-issue | [templates/README.md](templates/README.md) |
 | [workflow](workflow/) | 이 저장소 배포 시스템의 동작 흐름 문서 | content · sync · search · chat-design · streaming · deploy · logging | [workflow/README.md](workflow/README.md) |
