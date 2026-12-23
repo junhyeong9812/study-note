@@ -632,3 +632,140 @@
 - 변수의 글: `var()` 의 치환과 "계산값 시점의 무효"는 Level 2 초안에서 CSS Values 5 로 옮겨 갔다 — 대목을 찾을 때 css-values-5 의 「Resolving in Properties」 · 「Invalid Substitution」을 본다. 폴백이 쓰이는 조건은 "선언이 없을 때"가 아니라 "값이 반드시 무효인 값일 때"다(순환 · `initial` 포함).
 - CSS 전역 키워드에 `revert-rule` 이 더해졌다(편집자 초안 2026-04-13 · Chrome 148 · Firefox 150 · Safari 27). `initial-inherit-unset-revert` 류의 글에서 키워드의 목록을 "다섯"이라고 세면 대조한다.
 - `@property` 의 설명자는 지금의 초안에서 모두 생략할 수 있다 — "셋 다 꼭 적어야 한다"는 문장이 나오면 초안과 브라우저의 동작을 따로 확인한다.
+
+## 묶음 06 (color-background 18 · 21 · 22 · 23 · filter-effects 16) — 기준 `2bc385b2c`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 생성 문서 `--check` 통과. 검사기 테스트 387 · sync 테스트 35 통과.
+
+이 묶음에서 새로 받은 출처: CSS Images 3 · 4 편집자 초안 <https://drafts.csswg.org/css-images-3/> · <https://drafts.csswg.org/css-images-4/> · CSS Color Adjustment 1 <https://drafts.csswg.org/css-color-adjust-1/> · CSS Masking 1 <https://drafts.csswg.org/css-masking-1/> · Chrome 개발자 도구 문서 「Emulate CSS media features」 <https://developer.chrome.com/docs/devtools/rendering/emulate-css> · MDN 호환 자료 `css/types/gradient.json` · `css/properties/caret-color.json` · `caret-shape.json` · `caret-animation.json` · `forced-color-adjust.json` · `print-color-adjust.json` · `mask-type.json` · `css/at-rules/media.json`. 앞 묶음이 받아 둔 CSS UI 4(2026-11-13 판) · CSS Backgrounds 3 · CSS Color 4 · Media Queries 5 도 다시 썼다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+글의 예제는 "실행하지 않음"이라 밝힌 것이라 글의 실행 기록은 손대지 않았다. 고친 문장과 질문의 답은 작은 페이지를 Chrome 159 에서 열어 쟀다 — 계산값(`getComputedStyle`), 강제 색상 모드(`--force-high-contrast` 로 띄운 창 — `forced-colors: active` 가 참), 화면 그림의 픽셀 값(마스크), PDF 인쇄의 픽셀 값. 아래 표의 "Chrome 159 에서 잰 값"이 그것이다. 다른 브라우저는 재지 않았다.
+
+### color-background/18-repeating-radial-gradient
+
+본 것: `2-summary.md` 237줄 · `1-question.md` 120줄 · `3-answer.md` 172줄(529줄).
+
+대조한 출처: CSS Images 3 「Radial Gradients」 · 「Repeating Gradients」 · 「Interpolation」 · CSS Images 4 「Interpolating `<gradient>`」 · MDN 호환 자료 `css/types/gradient.json` · `css/at-rules/property.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:190 | 사실 | "`at` 생략 시 중심이 상자 가운데다 — CSS 명세 (확인 필요)" → 확인 표시를 뗌 | css-images-3 "`<position>` … If this argument is omitted, it defaults to center." | 고침 |
+| `2-summary.md`:191 | 사실 | "애니메이션 가능하지 않다 — 원본 데이터의 주장 — 명세 세부는 확인 필요" → "CSS Images 3 — 이미지 값의 보간은 이 단계에서 정하지 않고, 구현은 중간 단계 없이 바꿔야 한다. 그라디언트끼리의 보간은 Level 4 초안에 적혀 있지만 Chrome 159 에서는 `transition` 이 시작되지 않는다" | css-images-3 §6 "Interpolation of `<image>` values is not defined in this level. Implementations must abruptly transition them" · css-images-4 §7.4 "Gradient images can be interpolated directly in CSS transitions and animations" · Chrome 159 에서 잰 값(`transition: background-image 2s` 를 건 뒤 1초 시점의 계산값이 이미 끝 값이고, 돌고 있는 전환 목록에 `background-image` 가 없다) | 고침 |
+| `2-summary.md`:232 | 사실 | "모양을 생략하면 기본값은 `ellipse` 라고 알려져 있다 (확인 필요)" → "`ellipse` 다. 다만 크기를 길이 하나로 적었으면 `circle` 이 된다" | "If `<radial-shape>` is omitted, the ending shape defaults to a circle if the `<radial-size>` is a single `<length>`, and to an ellipse otherwise." | 고침 |
+| `2-summary.md`:233 | 사실 | `<size>` 를 생략하면 `farthest-corner` (확인 필요) → 확인 표시를 떼고 "길이로 적을 때 원은 반지름 하나, 타원은 가로 · 세로 둘"을 덧붙임 | "If omitted it defaults to farthest-corner." · `<radial-size> = <radial-extent> \| <length [0,∞]> \| <length-percentage [0,∞]>{2}` | 고침 |
+| `2-summary.md`:234 | 사실 | "첫 정지점이 0 이 아니면 반복은 중심 쪽으로도 거꾸로 이어진다고 명세가 정한다 (확인 필요)" → 확인 표시를 떼고 명세의 말을 옮김 | "the color-stops are repeated infinitely in both directions, with their positions shifted by multiples of the difference between the last specified color-stop’s position and the first specified color-stop’s position." | 고침 |
+| `2-summary.md`:237 | 사실 · 이해 | "그라디언트 대신 `@property` 로 등록한 사용자 정의 속성을 정지점 위치에 넣으면 움직이는 물결을 만들 수 있다고 알려져 있다 (확인 필요)" → "그라디언트를 통째로 바꿔 끼우는 대신, 길이로 등록한 속성을 정지점 위치에 넣고 그 속성에 `transition` 을 걸면 …"(「그라디언트 대신」이 무엇을 대신하는지 읽히지 않았다) + 지원 범위 | Chrome 159 에서 잰 값(`--r` 을 `<length>` 로 등록하고 0px → 20px 로 2초 전환, 1초 시점에 `--r` 이 9.9996px 이고 배경의 정지점이 9.9996px · 19.9996px · 29.9996px) · 호환 자료 `@property` chrome 85 · firefox 128 · safari 16.4 | 고침 |
+| `2-summary.md`:192 · 235 · 236 | — | 날카로운 경계의 매끈함이 렌더러마다 다르다 · 1 ~ 2px 반복이 모아레처럼 보인다 · `conic-gradient()` 와 겹쳐 레이더 바늘을 만든다 — 화면을 눈으로 봐야 하는 주장이라 출처로 확인하지 못했다. 표시는 그대로 두었다. 명세가 적는 것은 "출력 기기의 해상도로 그릴 수 없을 만큼 반복 단위가 짧으면 평균 색의 단색으로 칠한다"는 것뿐이다 | css-images-3 "the implementation must find the average color of the gradient and render the gradient as a solid-color image" | 확인하지 못함 |
+| `2-summary.md`:138 ~ 139 | 구조(제안) | 문법 줄 `[<shape> <size> at <position>,]?` 는 원본의 구문이다. 명세의 꼴은 `[ <radial-shape> \|\| <radial-size> ]? [ at <position> ]?` 로 셋을 따로 생략할 수 있고 모양과 크기의 차례도 자유롭다 — 「문법」에 한 줄 더하는 안 | 위의 문법 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 반복 단위의 길이 = 마지막 정지점 − 첫 정지점 · 같은 위치의 두 정지점에서 색이 바로 바뀌는 것("In effect, the color suddenly changes at that position") · 끝 색과 시작 색이 다르면 마디의 경계가 끊기는 것("will produce sharp transitions if the gradient does not start and end with the same color") · 위치를 적지 않으면 한 마디가 그라디언트 전체를 덮는 것 · 질문 1 ~ 8 의 답(질문 7 은 Chrome 159 에서 잰 값과 같다).
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### color-background/21-caret-color
+
+본 것: `2-summary.md` 232줄 · `1-question.md` 121줄 · `3-answer.md` 179줄(532줄).
+
+대조한 출처: CSS UI 4(2026-11-13 판) 「Insertion caret」 · 「Coloring the Insertion Caret: the caret-color property」 · `caret-animation` · `caret-shape` · MDN 호환 자료 `css/properties/caret-color.json` · `caret-shape.json` · `caret-animation.json` · 이 저장소의 원본 항목 데이터(`playground/_source/css/color-background.json`).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:118, `3-answer.md`:53 | 사실 | "(원본에 근거 없음 — 추론: 색 값은 사이 값을 계산할 수 있다)" → 명세의 근거를 적음("애니메이션 방식은 「계산값으로」"). 정답 5번의 근거 줄에서도 같은 단서를 뗌 | css-ui-4 `caret-color` "Animation type: by computed value" · Chrome 159 에서 잰 값(아래 228줄) | 고침 |
+| `2-summary.md`:161 | 이해 | "키워드에 「커서색상」이 있어 헷갈리기 쉽다" — 어떤 키워드인지 풀이가 없다(CSS 키워드로 읽힌다) → "원본 항목의 검색 키워드에" | 원본 항목 데이터의 `keywords` 에 "커서색상" | 고침 |
+| `2-summary.md`:187 | 낡음 | "캐럿의 모양 · 굵기 · 깜빡임 속도 — 이 속성의 범위 밖 — 브라우저와 운영체제가 정한다 (확인 필요)" → 범위 밖인 것은 맞고, 모양과 깜빡임은 `caret-shape` · `caret-animation` 이 다룬다고 덧붙임 | css-ui-4 "The caret-color, caret-animation, and caret-shape properties give the author some amount of control over the appearance of the caret." | 고침 |
+| `2-summary.md`:228 | 사실 | "`:focus` 와 `transition` 으로 캐럿 색이 서서히 바뀌게 할 수 있다 (확인 필요)" → 확인 표시를 떼고 잰 값을 적음 | Chrome 159 에서 잰 값(`red` → `blue` 2초 전환의 1초 시점 계산값 `rgb(128, 0, 127)`) | 고침 |
+| `2-summary.md`:229 | 사실 | "명세는 `auto` 일 때 브라우저가 배경과 대비가 충분한 색을 고르도록 권한다는 설명이 있다 (확인 필요)" → "`currentcolor` 를 쓰는 것이 좋다고 적고, 대비가 나게 스스로 조정해도 된다고 허락한다 — 「해야 한다」가 아니라 「해도 된다」" | "auto — User agents should use currentColor. User agents may automatically adjust the color of caret to ensure good visibility and contrast with the surrounding content" | 고침 |
+| `2-summary.md`:230 | 낡음 | "캐럿의 모양을 정하는 별도 속성이 제안된 적이 있다 (확인 필요)" → `caret-shape`(`auto \| bar \| block \| underscore`) · `caret-animation` 과 지원 범위(Chrome 144 · 140, Firefox · Safari 없음) | css-ui-4 `caret-shape` "Value: auto \| bar \| block \| underscore" · 호환 자료의 `version_added` | 고침 |
+| `2-summary.md`:231(새 줄) | 낡음 | 문법 줄 `caret-color: auto \| <color>` 는 원본의 구문이다 — 2026-11-13 의 초안은 둘째 값을 더했다는 줄을 「더 들어가면」에 더함(문법 줄과 표는 두었다) | css-ui-4 "Value: auto \| `<color>` [auto \| `<color>`]?" · "If caret-shape is block … then it determines the color of the text overlapping the caret." · Chrome 159 에서 `CSS.supports('caret-color', 'black yellow')` 가 `false` | 고침 |
+| `2-summary.md`:232 | — | "비밀번호 입력칸이나 숫자 입력칸에서도 같은 방식으로 작동하는지는 브라우저마다 다를 수 있다 (확인 필요)" — Chrome 159 에서 두 입력칸의 계산값은 지정한 색이지만 캐럿이 실제로 그 색으로 그려지는지는 화면 없이 재지 못했다 | — | 확인하지 못함 |
+| `2-summary.md`:175 | 구조(제안) | 「어디서 틀리나 5」의 제목 "글자 색과 같은 배경에서 캐럿이 묻힌다"는 본문("캐럿 색을 배경색과 비슷하게 고르면")과 어긋난다 — 제목을 "배경과 비슷한 캐럿 색은 묻힌다" 쪽으로 바꾸는 안 | 본문과 제목의 대조 | 제안 |
+| `2-summary.md`:76 ~ 78 · 171 ~ 172 | 구조(제안) | "`auto` 는 `currentcolor` 또는 브라우저 기본값 — 어느 쪽인지는 브라우저가 고른다"는 원본의 말이다. 명세는 "`currentcolor` 가 권장, 대비를 위해 조정해도 된다"로 더 좁다 — 본문을 명세의 말로 바꾸는 안(질문 2 · 8 의 답과 핵심 문장 2 가 걸려 있어 두었다. 틀린 말은 아니다) | 위의 `auto` 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 초기값 `auto` · 상속됨("Inherited: yes" — Chrome 159 에서 `form` 에 준 값이 `input` · `textarea` 의 계산값으로 내려간다) · 적용 대상("text or elements that accept text input") · 마우스 포인터는 캐럿이 아닌 것("is not a caret (it’s a cursor)") · 지원 범위를 적은 문장은 없다 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 3 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### color-background/22-forced-color-adjust
+
+본 것: `2-summary.md` 226줄 · `1-question.md` 110줄 · `3-answer.md` 155줄(491줄).
+
+대조한 출처: CSS Color Adjustment 1 「Forced Color Palettes」 · 「Properties Affected by Forced Colors Mode」 · 「Opting Out of a Forced Color Palette: the forced-color-adjust property」 · Media Queries 5 「Detecting Forced Colors Mode」 · Chrome 개발자 도구 문서 「Emulate CSS media features」 · MDN 호환 자료 `css/properties/forced-color-adjust.json` · `css/at-rules/media.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:24 · 34 ~ 35 · 87 ~ 102 · 149 · 190 · 197 | 사실 | `preserve-parent-color` 는 "`color` 는 부모 것을 상속, 나머지는 `auto` 처럼 자동 조정"(원본 데이터의 말) → "물려받는 `color` 는 부모에서 실제로 쓰인 색, 나머지는 `none` 과 같다(조정받지 않는다)". 한눈에 표 · 그림 · 「동작 방식 (3)」 · 값 표 · 「언제 쓰고 언제 안 쓰나」 · 핵심 문장 3 을 함께 고침. 쓰임(글 속 SVG)을 덧붙임 | css-color-adjust-1 "preserve-parent-color — In forced colors mode, if the color property inherits from its parent (i.e. there is no cascaded value or the cascaded value is currentColor, inherit, or another keyword that inherits from the parent), then it computes to the used color of its parent’s color value. **In all other respects, behaves the same as none.**" · "Note: This value is intended solely to get a reasonable behavior from embedded SVG elements" · Chrome 159 에서 잰 값(강제 색상 모드에서 부모의 `color` 가 `rgb(0, 0, 0)` 으로 조정될 때, 이 값을 준 자식은 `color` 가 `rgb(0, 0, 0)`, 지정한 배경색 `rgb(59, 130, 246)` · 테두리색 · `box-shadow` · 그라디언트는 그대로. `color` 를 직접 적은 자식은 그 색이 남고, `none` 을 준 자식은 부모의 원래 색 `rgb(1, 2, 3)` 을 물려받는다) | 고침 |
+| `3-answer.md`:59 ~ 60 | 질문정답 | 정답 7번 "`color` 만 부모의 값을 이어받게 하고, 배경 등 나머지 색은 `auto` 처럼 자동 조정한다. 모든 색을 지키려면 `none` 이 필요하다" → "`none` 과 다르게 다뤄지는 것은 `color` 하나다 … 나머지 색은 `none` 과 똑같이 조정받지 않는다" | 위와 같은 대목 | 고침 |
+| `1-question.md`:48 | 질문정답 | 질문 7 "조정을 받지 않는 색은 어디까지인가?" → "`none` 을 적었을 때와 다르게 다뤄지는 색은 어디까지인가?" — 앞의 물음대로면 바른 답이 "`color` 를 뺀 나머지 전부"가 되어 정답의 제목("`color` 하나뿐이다" — 바꾸지 못하는 자리)이 틀린 답이 된다. 질문과 정답이 틀린 사실 위에 짝지어 있어 질문의 글을 고쳤다(질문의 제목 줄 · 번호는 그대로) | 위와 같은 대목 | 고침 |
+| `2-summary.md`:178 | 사실 | "값 셋 · 기본값 · 상속 · 애니메이션 불가 — CSS 명세 (원본 재료의 서술)" → 명세의 속성 정의로 확인했다고 적음 | "Value: auto \| none \| preserve-parent-color · Initial: auto · Inherited: yes · Animation type: not animatable" | 고침 |
+| `2-summary.md`:180 | 사실 | "강제 색상 모드를 켜는 방법 — 운영체제 · 브라우저 (확인 필요)" → "운영체제(색 테마) · 브라우저" | "Operating systems can provide built-in color themes, such as Windows’ high contrast black-on-white and high-contrast white-on-black themes." | 고침 |
+| `2-summary.md`:181 | 낡음 | "어느 브라우저가 지원하나 — 브라우저마다 다름 (확인 필요)" → Chrome 89 · Edge 79 · Firefox 113 · Safari 없음 · `preserve-parent-color` 는 Chrome 106 부터, Firefox 없음 | 호환 자료의 `version_added` | 고침 |
+| `2-summary.md`:219 ~ 220 | 사실 | `@media (forced-colors: active)` · 시스템 색 키워드 (확인 필요) → 확인 표시를 떼고 "시스템 색으로 적은 색은 `auto` 에서도 바뀌지 않는다"를 덧붙임 | "user agents will match the forced-colors media query and must provide the required color palette through the CSS system colors" · "if its computed value is a color other than a system color, its used value is instead forced to a system color" · Chrome 159 에서 잰 값(`Canvas` · `LinkText` · `ButtonText` 로 적은 색은 그대로) | 고침 |
+| `2-summary.md`:221 | 사실 | 조정 대상 · 그림자 · 배경 이미지 "…고 알려져 있다 (확인 필요)" → 확인 표시를 떼고 "`background-color` 는 투명도를 지킨다"를 덧붙임 | 명세의 속성 목록 · "box-shadow and text-shadow compute to none · background-image computes to none unless the original value contains a url() function" · "its alpha channel is taken from the original background-color value" · Chrome 159 에서 잰 값(`rgba(255, 0, 0, 0.5)` → `rgba(255, 255, 255, 0.5)`) | 고침 |
+| `2-summary.md`:222 | 사실 | "대표적인 강제 색상 모드는 Windows 의 고대비(대비 테마) 기능이다 (확인 필요)" → "Windows 의 고대비 테마다 — 명세도 이것을 예로 든다" + Apple 의 플랫폼에는 없다는 것. 「대비 테마」라는 이름은 받아 둔 출처에 없어 뺐다 | 위의 「Forced Color Palettes」 대목 · 호환 자료 `forced-colors` 의 safari 주석 "`forced-colors: active` is never true, as Apple platforms have no forced colors mode." | 고침 |
+| `2-summary.md`:223 | 사실 | "개발자 도구에서 `forced-colors` 를 흉내 내어 켜 볼 수 있는 경우가 있다 (확인 필요)" → Chrome 개발자 도구 Rendering 탭의 항목 이름을 적음 | Chrome 개발자 도구 문서 "Emulate CSS media feature forced-colors" | 고침 |
+| `2-summary.md`:224 ~ 226(새 줄 셋) | 사실 | 「더 들어가면」에 더함 — 명세가 `none` 을 쓰라고 하는 때(작성자가 스스로 색을 조정할 때만) · UA 스타일시트가 `svg` 에 `preserve-parent-color` 를 주는 것 · 명세의 "애니메이션할 수 없음"과 Chrome 의 동작 | "Authors should only use this value when they are themselves adjusting the colors to support the user’s color and contrast needs" · "svg\|svg { forced-color-adjust: preserve-parent-color; }" · Chrome 159 에서 잰 값(강제 색상 모드에서 `svg` 의 계산값이 `preserve-parent-color`, `@keyframes` 에 적은 값은 절반 지점에서 바뀐다) | 고침 |
+| `2-summary.md`:153 ~ 156 | 구조(제안) | 「어디서 틀리나 1」의 "색이 의미를 담을 때만 `none`"은 원본 팁의 기준이고 명세의 기준("작성자가 스스로 조정할 때만")과 다르다 — 본문을 명세의 기준으로 다시 쓰고 `@media (forced-colors: active)` 의 예를 더하는 안(질문 4 · 핵심 문장 5 가 걸려 있다) | 위의 `none` 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `auto` 에서 배경 · 글자색이 시스템 색으로 바뀌는 것(Chrome 159: 배경 `rgb(255, 255, 255)` · 글자 `rgb(0, 0, 0)` · 그라디언트는 `none`) · `none` 에서 그대로 남는 것 · 부모의 `none` 이 자식에게 상속되는 것(질문 1) · 모드가 꺼져 있으면 차이가 없는 것(질문 3) · 질문 1 ~ 6 · 8 의 답.
+
+갈래별 수: 사실 8 · 질문정답 2 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### color-background/23-print-color-adjust
+
+본 것: `2-summary.md` 225줄 · `1-question.md` 108줄 · `3-answer.md` 162줄(495줄).
+
+대조한 출처: CSS Color Adjustment 1 「Performance-based Color Adjustments」 · 「Ink Economy: the print-color-adjust property」 · 「The color-adjust Shorthand」 · MDN 호환 자료 `css/properties/print-color-adjust.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:129 · 176 · 189, `3-answer.md`:61 ~ 62 | 사실 | "애니메이션할 수 없다 — `transition` 이나 `@keyframes` 로 두 값 사이를 옮겨 갈 수 없다" → "서서히 바꿀 수 없다 — 중간 값이 없다. 원본 데이터는 「불가」, 명세의 표기는 「불연속」 — `@keyframes` 에 적으면 절반 지점에서 한 번에 바뀐다". 보장 표 · 「언제 쓰고 언제 안 쓰나」 · 정답 7번의 본문을 함께 맞춤 | css-color-adjust-1 `print-color-adjust` "Animation type: discrete" · Chrome 159 에서 잰 값(4초 `@keyframes` 의 1초 시점 `economy`, 3초 시점 `exact`) | 고침 |
+| `2-summary.md`:159 · 179 | 사실 | "브라우저가 글자색도 함께 조정하는지는 브라우저마다 다를 수 있다 (확인 필요)" → 명세가 드는 예(배경을 무시하고 글자색을 어둡게)를 적고, 실제로 하는지는 브라우저가 정한다고 적음 | "economy — For example, if the document is being printed, a user agent might ignore any backgrounds and adjust text color to be sufficiently dark, to minimize ink usage." | 고침 |
+| `2-summary.md`:165 | 낡음 | "어떤 브라우저 버전부터 표준 이름을 받는지는 이 문서의 재료에 없다 (확인 필요)" → Chrome 136 · Firefox 97 · Safari 15.4 부터, 그 앞의 Chrome(17) · Safari(6)는 `-webkit-` 판만 | 호환 자료의 `version_added` 와 `prefix` | 고침 |
+| `2-summary.md`:218 | 사실 | "사용자 옵션과 `print-color-adjust` 가 함께 결과를 정한다 (확인 필요)" → 명세는 사용자의 선택을 이 힌트보다 앞세우라고 적는다 | "If user agents allow users to control this aspect of the document’s display, the user preference must be respected more strongly than the hint provided by print-color-adjust." · `exact` "should not be tweaked or changed except at the user’s request" | 고침 |
+| `2-summary.md`:219 | 사실 | "인쇄뿐 아니라 색 최적화 전반에 대한 힌트로 정의되어 있다는 설명이 있다 (확인 필요)" → 명세의 말을 옮김(프린터나 그 비슷한 기기) | "provides a hint to the user-agent about how it should treat color and style choices that might be expensive or generally unwise on a printer or similar device" | 고침 |
+| `2-summary.md`:220 | 낡음 | "예전에는 `color-adjust` 라는 이름도 쓰였다 (확인 필요)" → Firefox 48 부터의 이름 · 명세에는 단축 속성으로 남아 있지만 쓰지 말라고 적혀 있다 · Chrome 159 는 받지 않는다 | 호환 자료 firefox `alternative_name: color-adjust` 48 · "The color-adjust shorthand is currently deprecated." · Chrome 159 에서 `CSS.supports('color-adjust', 'exact')` 가 `false` | 고침 |
+| `2-summary.md`:221 ~ 222 | 사실 | `@media print` · `forced-color-adjust` (확인 필요) → 확인 표시를 뗌("흔히 모아 둔다"는 "모아 둘 수 있다"로 — 얼마나 흔한지는 출처가 없다) | Media Queries 5 의 `print` 미디어 타입 · 같은 명세의 `forced-color-adjust` | 고침 |
+| `2-summary.md`:223 ~ 225(새 줄 셋) | 사실 | 「더 들어가면」에 더함 — Chrome · Safari 는 `<body>` 의 배경을 인쇄하지 않는다 · Chrome 에서 `-webkit-` 판은 표준 이름의 다른 이름이고 뒤에 적은 쪽이 남는다(「문법」의 "뒤의 표준 값이 남는다"의 근거) · `economy` 에서도 배경이 찍힌 한 예 | 호환 자료의 주석 "Chrome does not print backgrounds of the `<body>` element. If this property is set to `exact` for the `<body>` element, it will apply only to its descendants." · Chrome 159 에서 잰 값(`-webkit-print-color-adjust: exact` 만 적은 요소의 `print-color-adjust` 계산값이 `exact`, 표준 뒤에 `-webkit-…: economy` 를 적으면 `economy` · 화면 없이 띄워 PDF 로 인쇄한 그림에서 `economy` 상자 자리의 픽셀이 `(59, 130, 246)`) | 고침 |
+| `3-answer.md`:59 | 구조(제안) | 정답 7번의 제목 "만들 수 없다 — 애니메이션 가능하지 않은 속성이다"는 원본 데이터의 말이다(명세는 불연속) — 제목은 고치지 못해 본문에서 풀었다. 제목을 "만들 수 없다 — 두 값 사이에 중간 값이 없다"로 바꾸는 안 | 위의 "Animation type: discrete" | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 값 둘 · 초기값 `economy` · 상속됨("Inherited: yes") · `economy` 가 「해도 된다」인 것("should make adjustments … as it deems necessary and prudent") · `exact` 의 뜻 · 그라디언트가 배경 이미지인 것 · 질문 1 ~ 6 · 8 의 답.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### filter-effects/16-mask-type
+
+본 것: `2-summary.md` 221줄 · `1-question.md` 115줄 · `3-answer.md` 149줄(485줄).
+
+대조한 출처: CSS Masking 1 「Mask Source Interpretation: the mask-type property」 · 「Mask Image Interpretation: the mask-mode property」 · 「Mask processing」 · CSS Color 4 「Calculating Luminance」 · MDN 호환 자료 `css/properties/mask-type.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:138 · 143 · 172 · 178 · 196 | 사실 | "애니메이션 — 되지 않는다" · "애니메이션 가능 속성이 아니므로" → "서서히는 바뀌지 않는다(원본 데이터는 「불가」, 명세의 표기는 「불연속」)" · "두 값 사이에 중간 값이 없으므로". 성질 표 · 규칙 줄 · 「어디서 틀리나 5」 · 보장 표 · 핵심 문장 4 를 함께 맞춤 | css-masking-1 `mask-type` "Animation type: discrete" | 고침 |
+| `2-summary.md`:179 | 사실 | "`<mask>` 요소에만 효과가 있다 — CSS 속성 정의(원본 재료의 팁)" → 명세의 적용 대상으로 확인했다고 적음 | "Applies to: mask elements" · Chrome 159 에서 잰 값(마스크를 건 `rect` 에 `mask-type: alpha` 를 줘도 구멍이 그대로) | 고침 |
+| `2-summary.md`:180 | 낡음 | "어느 브라우저가 언제부터 지원하나 — 이 문서는 다루지 않는다 (확인 필요)" → Chrome 24 · Firefox 35 · Safari 7 | 호환 자료의 `version_added` | 고침 |
+| `2-summary.md`:218 | 사실 | "휘도 마스크는 밝기와 알파를 함께 반영한다고 알려져 있다 (확인 필요)" → 확인 표시를 떼고 명세의 셈(휘도 × 알파)과 잰 값을 적음 | "Multiply the computed luminance value by the corresponding alpha value to produce the mask value." · Chrome 159 에서 잰 값(불투명도 0.5 의 흰색 마스크와 `gray` 마스크 아래의 `tomato` 가 둘 다 `(255, 177, 163)`) | 고침 |
+| `2-summary.md`:219 | 사실 | `mask-mode` 의 `match-source` "…따른다고 한다 (확인 필요)" → 확인 표시를 떼고 "기본값"과 "직접 적으면 그쪽이 앞선다"를 덧붙임 | `mask-mode` "Initial: match-source" · "If the `<mask-reference>` of the mask-image property is of type `<mask-source>` the value specified by the referenced mask element’s mask-type property must be used." · "the author can override this preference by setting the mask-mode value to something different than match-source on the masked content" | 고침 |
+| `2-summary.md`:220 | 사실 | SVG 속성으로도 쓸 수 있다 "…고 한다 (확인 필요)" → 확인 표시를 뗌 | "The mask-type property is a presentation attribute for SVG elements." · 명세의 예 `<mask id="SVGMask" mask-type="alpha" …>` · Chrome 159 에서 잰 값(속성 꼴로 적은 마스크의 계산값이 `alpha`) | 고침 |
+| `2-summary.md`:221 | 사실 | 휘도의 가중치 (확인 필요) → 확인 표시를 떼고 계수(약 0.2126 · 0.7152 · 0.0722)와 "초록이 가장 많이, 파랑이 가장 적게"를 덧붙임 | css-color-4 「Calculating Luminance」의 행렬 가운데 줄 `87098 / 409605, 175762 / 245763, 12673 / 175545` · Chrome 159 에서 잰 값(`#f00` · `#0f0` · `#00f` 마스크 아래의 검정이 흰 바탕에서 201 · 73 · 237 — 비친 정도 0.21 · 0.71 · 0.07) | 고침 |
+| `3-answer.md`:34 ~ 37 | 구조(제안) | 정답 3번 "정확히 얼마나 비치는지는 이 문서가 다루지 않는다" — `gray`(`rgb(128, 128, 128)`)는 약 절반(잰 값으로 `tomato` 가 흰 바탕과 반씩 섞인 `(255, 177, 163)`)이라는 것을 더하는 안 | 위의 잰 값 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 초기값 `luminance` · 상속되지 않음("Inherited: no" — Chrome 159 에서 `<svg style="mask-type: alpha">` 안의 `<mask>` 는 계산값이 `luminance` 이고 구멍이 뚫린다) · 「동작 방식 (3)」의 데모(왼쪽 가운데가 흰 바탕 `(255, 255, 255)`, 오른쪽 가운데가 `(255, 99, 71)`) · `alpha` 가 색을 보지 않는 것("The color channels do not contribute to the mask value") · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 이 영역의 다음 묶음이 알아야 할 것(묶음 06 에서 더한 것)
+
+- 원본 항목 데이터의 **값 풀이가 명세와 반대**인 곳이 있었다(`preserve-parent-color` — "나머지는 자동 조정"이 아니라 "나머지는 `none` 과 같다"). 값 표의 풀이는 `(확인 필요)` 가 없어도 명세의 값 정의와 한 줄씩 대조한다. 정답의 제목이 그 틀린 사실에 걸려 있으면 제목은 두고 질문의 글을 맞췄다.
+- 원본 데이터의 "애니메이션 불가"는 명세의 "discrete(불연속)"인 때가 많다(`print-color-adjust` · `mask-type`). "서서히 바뀌지 않는다"는 맞지만 "`@keyframes` 로 옮겨 갈 수 없다"는 틀리다 — 속성 정의의 "Animation type" 줄을 본다. 명세가 "not animatable" 이라 적는 속성(`forced-color-adjust`)도 Chrome 159 에서는 절반 지점에서 바뀐다.
+- 강제 색상 모드는 Chrome 을 `--force-high-contrast` 로 띄우면 `forced-colors: active` 가 참이 되어 계산값으로 잴 수 있다. 인쇄는 `--print-to-pdf` 로 뽑은 PDF 를 그림으로 바꿔 픽셀을 읽었다. 마스크 같은 그림은 `--screenshot` 의 픽셀로 쟀다.
+- CSS UI 4 는 2026-11-13 판에서 `caret-color` 에 둘째 값을, 그리고 `caret-shape` · `caret-animation` 을 두고 있다 — "캐럿의 모양은 정할 수 없다"는 문장이 나오면 대조한다.
