@@ -1,7 +1,7 @@
 # 학습 글 검증 기록 — cs/distributed
 
 - 무엇을: `cs/distributed/` 의 주제를 다섯씩 묶어 끝까지 읽고 여섯 가지(사실 · 질문과 정답 · 이해 · 최신성 · 설명 구조 · 문장)를 보았다. 고칠 것은 고치고, 절의 차례 · 제목처럼 학습 기록이 붙는 자리는 손대지 않고 제안으로 남겼다.
-- 어떻게: 글이 근거로 든 1차 출처(RFC · 논문 · 공식 문서 · 공식 저장소)를 2026-12-23 에 `curl` 로 직접 받아 글의 문장과 맞춰 보았다. 요약 도구로 본 출처는 없다. 받아 둔 원문은 저장소에 싣지 않았다. 실험 기록은 다시 돌리지 못했고(이 환경에는 Java 21 · 컨테이너가 없다) 출력의 수를 손으로 다시 계산해 "관찰" 줄과 맞춰 보았다.
+- 어떻게: 글이 근거로 든 1차 출처(RFC · 논문 · 공식 문서 · 공식 저장소)를 2026-12-23 에 `curl` 로 직접 받아 글의 문장과 맞춰 보았다. 요약 도구로 본 출처는 없다. 받아 둔 원문은 저장소에 싣지 않았다. 실험 기록은 다시 돌리지 않았고(컨테이너를 쓰지 않았고, 기본 경로의 Java 는 8 이다 — `22` 의 Jackson 재생만 따로 있던 JDK 21 로 돌렸다) 출력의 수를 손으로 다시 계산해 "관찰" 줄과 맞춰 보았다.
 - 지킨 것: 제목 줄 · 질문과 정답의 번호와 수 · 파일 목록은 `origin/main` 과 같다(주제마다 기계로 확인). `metadata.md` 는 건드리지 않았다.
 
 ## 묶음 01 (01 ~ 05)
@@ -412,7 +412,7 @@
 
 ## 묶음 05 (21 ~ 25)
 
-기준 `origin/main` = `a6b11ef7`. 검사기(`check_notes.py --all`)는 시작할 때 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 출처는 2026-12-23 에 `curl` · `gh api` 로 직접 받았고(요약 도구로 본 것 없음) 받아 둔 원문은 저장소에 싣지 않았다. Kafka · PostgreSQL · Java 21 실험은 다시 돌리지 못했다(컨테이너 · Java 21 없음) — 출력의 수는 손과 작은 스크립트로 다시 계산해 맞춰 보았고, Java 코드 예는 읽어서 대조했다.
+기준 `origin/main` = `a6b11ef7`. 검사기(`check_notes.py --all`)는 시작할 때 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 출처는 2026-12-23 에 `curl` · `gh api` 로 직접 받았고(요약 도구로 본 것 없음) 받아 둔 원문은 저장소에 싣지 않았다. Kafka · PostgreSQL · Java 21 실험은 다시 돌리지 않았다(컨테이너를 쓰지 않았다. `22` 의 Jackson 재생만 기본 경로 밖에 있던 JDK 21 로 돌렸다) — 출력의 수는 손과 작은 스크립트로 다시 계산해 맞춰 보았고, Java 코드 예는 읽어서 대조했다.
 
 ### 21-kafka-internals
 
@@ -433,7 +433,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md:57` | 질문정답 | (없던 줄) → "검증은 ③에서 한 번만 하고, 이벤트를 접는(재생하는) 코드에는 넣지 않는다. 이벤트는 그때의 규칙으로 이미 승인된 사실이다. 접는 코드에 오늘의 규칙(`잔액 < 0`이면 예외)을 넣으면, 규칙이 바뀌기 전에 승인된 옛 이벤트에서 예외가 나 그 스트림을 더 접지 못한다(원본 ops-patterns/16 「동작 — 접기」)." | 질문 3 이 "재생 중에는 왜 검증하지 않나 · 넣으면 무엇이 깨지나"를 묻는데 정리 글에는 "검증은 여기 한 번"이라는 그림의 표시와 원본을 가리키는 한 줄뿐이었다. 까닭은 정답과 원본 `ops-patterns/16-event-sourcing` 의 「동작 — 접기」("재생하면서 검증하면 안 된다 … 과거를 부정하는 것")에만 있었다 | 고침 |
-| `2-summary.md:160` · `:320` · `3-answer.md:40` · `:43` | 낡음 | "Jackson 기본 설정(`FAIL_ON_UNKNOWN_PROPERTIES` 켜짐)에서는 …" → "Jackson 2.19 기본 설정(…)에서는 …. Jackson 3.0부터는 이 기능의 기본값이 꺼짐으로 바뀌었다(3.x 소스의 `DeserializationFeature` 주석). 3.x에서 모르는 필드를 실패로 드러내려면 직접 켜야 한다. 이 실험은 2.19로만 돌렸다." · 근거 목록과 정답 5 에도 같은 사실을 한 줄씩 | jackson-databind `3.x` 가지의 `DeserializationFeature.java`: "Feature is disabled by default as of Jackson 3.0 (in 2.x it was enabled)." · `FAIL_ON_UNKNOWN_PROPERTIES(false)` <https://github.com/FasterXML/jackson-databind/blob/3.x/src/main/java/tools/jackson/databind/DeserializationFeature.java> · 2.19.0 의 같은 파일은 `FAIL_ON_UNKNOWN_PROPERTIES(true)`. 글의 실험은 2.19 라 출력은 그대로 맞다. 3.x 에서 같은 실험이 어떻게 나오는지는 돌려 보지 못해(Java 17 이상이 없다) 글에 적지 않았다 — 기본값이 바뀌었다는 것까지만 적었다 | 고침 |
+| `2-summary.md:160` · `:320` · `3-answer.md:40` · `:43` | 낡음 | "Jackson 기본 설정(`FAIL_ON_UNKNOWN_PROPERTIES` 켜짐)에서는 …" → "Jackson 2.19 기본 설정(…)에서는 …. Jackson 3.0부터는 이 기능의 기본값이 꺼짐으로 바뀌었다(3.x 소스의 `DeserializationFeature` 주석). 3.x에서 모르는 필드를 실패로 드러내려면 직접 켜야 한다." + 같은 재생의 3.x 결과(3.2.0 ~ 3.3.1 은 예외 없이 `amountMinor=0` · 3.0.0 ~ 3.1.10 은 값이 없는 `long` 때문에 `MismatchedInputException`) · 근거 목록과 정답 5 에도 같은 사실을 한 줄씩 | jackson-databind `3.x` 가지의 `DeserializationFeature.java`: "Feature is disabled by default as of Jackson 3.0 (in 2.x it was enabled)." · `FAIL_ON_UNKNOWN_PROPERTIES(false)` <https://github.com/FasterXML/jackson-databind/blob/3.x/src/main/java/tools/jackson/databind/DeserializationFeature.java> · 2.19.0 의 같은 파일은 `FAIL_ON_UNKNOWN_PROPERTIES(true)`. 글의 실험은 2.19 라 출력은 그대로 맞다. 3.x 는 JDK 21 에서 `Deposited(long amountMinor, String currency)` 로 `{"amount":100}` 을 3.0.0 ~ 3.3.1 의 정식 판 모두로 읽어 확인했다. 2.19.0 은 글의 두 출력과 같았다. 처음 고친 정답의 "3.x에서는 실패로 드러내려면 이 기능을 직접 켜야 한다"는 3.0 ~ 3.1 의 이 예에서 틀려(기본 설정으로도 실패한다 — `FAIL_ON_NULL_FOR_PRIMITIVES(true)`, "Feature is enabled by default as of Jackson 3.0 (in 2.x it was disabled).") 바로잡았다 | 고침 |
 | `1-question.md:9` | 구조 | 질문 5 의 "Jackson 기본 설정으로"를 "Jackson 2.x 기본 설정으로"로 판을 못 박는 안 | 3.0 부터 기본값이 달라 판에 따라 답이 갈린다. 정리 글의 실험이 2.19 로 못 박혀 있어 정리 글만 읽고 풀 수는 있으므로 질문의 글은 그대로 두었다(고치면 이미 푼 기록이 풀린다) | 제안 |
 
 출처로 맞춰 본 것(모두 글과 같음): Fowler "Event Sourcing"(2005-12-12 — "Capture all changes to an application state as a sequence of events." · Complete Rebuild · Temporal Query · Event Replay · "could be started at the beginning of the day from an overnight snapshot" · "The official system of record can either be the event logs or the current application state" · External Updates 의 게이트웨이 · External Queries 의 "If I ask for an exchange rate on December 5th and replay that event on December 20th, I will need the exchange rate on Dec 5 not the later one." · "design the gateway to the external system so that it remembers the responses to its queries and uses them during replay") · PostgreSQL 17 "62.5. Index Uniqueness Checks"("the would-be inserter must wait to see if that transaction commits. If it rolls back then there is no conflict. If it commits without deleting the conflicting row again, there is a uniqueness violation.") · Kafka 4.1 Design("Log compaction ensures that Kafka will always retain at least the last known value for each message key") · 원본 두 편의 절 이름(「재생 비용과 스냅샷」 · 「판별 기준 — 언제 쓰나」 · ops-patterns/16 의 재생 중 검증 금지와 잔액 −4000 의 예).

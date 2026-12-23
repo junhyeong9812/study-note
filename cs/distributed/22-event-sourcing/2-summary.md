@@ -157,7 +157,7 @@ static JsonNode upcast(JsonNode n) {                              // v1 → v2, 
 [schema] 업캐스터를 거쳐 재생: Account[balance=300, version=2]
 ```
 
-- Jackson 2.19 기본 설정(`FAIL_ON_UNKNOWN_PROPERTIES` 켜짐)에서는 옛 필드 `amount` 하나 때문에 재생 전체가 실패했다. Jackson 3.0부터는 이 기능의 기본값이 꺼짐으로 바뀌었다(3.x 소스의 `DeserializationFeature` 주석). 3.x에서 모르는 필드를 실패로 드러내려면 직접 켜야 한다. 이 실험은 2.19로만 돌렸다.
+- Jackson 2.19 기본 설정(`FAIL_ON_UNKNOWN_PROPERTIES` 켜짐)에서는 옛 필드 `amount` 하나 때문에 재생 전체가 실패했다. Jackson 3.0부터는 이 기능의 기본값이 꺼짐으로 바뀌었다(3.x 소스의 `DeserializationFeature` 주석). 3.x에서 모르는 필드를 실패로 드러내려면 직접 켜야 한다. 같은 재생을 3.x 기본 설정으로 돌리면 판에 따라 갈린다. 3.2.0~3.3.1은 예외 없이 `amountMinor=0`으로 읽는다. 3.0.0~3.1.10은 `MismatchedInputException`으로 실패하는데, 모르는 필드 때문이 아니라 값이 없는 `long` 필드 때문이다(3.0부터 기본으로 켜진 `FAIL_ON_NULL_FOR_PRIMITIVES`).
 - 반대로 이 설정을 끄기만 하면 예외 없이 읽히지만 값이 비어 **잔액이 조용히 틀린다**.
 
 ```text
@@ -317,7 +317,7 @@ SELECT type, schema_ver, count(*) FROM events GROUP BY type, schema_ver ORDER BY
   - Martin Fowler, "Event Sourcing", 2005-12-12 — 정의, Complete Rebuild·Temporal Query·Event Replay, 스냅샷, External Updates·External Queries <https://martinfowler.com/eaaDev/EventSourcing.html>
   - DDIA 1판 11장 Stream Processing — 이벤트 소싱, 변경 데이터 캡처, 상태·스트림·불변성
   - PostgreSQL 17 문서 — 유일 인덱스 삽입 시 커밋 안 된 충돌 행을 기다리는 동작(62.5 Index Uniqueness Checks) <https://www.postgresql.org/docs/17/index-unique-checks.html>
-  - Jackson 2.19 `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES`(기본 켜짐) — 실험 출력으로 확인. 3.0부터는 기본 꺼짐(jackson-databind 3.x `DeserializationFeature` 주석 "Feature is disabled by default as of Jackson 3.0 (in 2.x it was enabled)") <https://github.com/FasterXML/jackson-databind/blob/3.x/src/main/java/tools/jackson/databind/DeserializationFeature.java>
+  - Jackson 2.19 `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES`(기본 켜짐) — 실험 출력으로 확인. 3.0부터는 기본 꺼짐(jackson-databind 3.x `DeserializationFeature` 주석 "Feature is disabled by default as of Jackson 3.0 (in 2.x it was enabled)"). 3.x의 재생 결과는 JDK 21에서 3.0.0~3.3.1을 직접 돌려 확인(2026-12-23) <https://github.com/FasterXML/jackson-databind/blob/3.x/src/main/java/tools/jackson/databind/DeserializationFeature.java>
 - 실험 목록
   - 일회용 `sn-dw-w17-pg`(PostgreSQL 17.11): 기대 버전 검사 없음(잔액 −400·이벤트 5건) vs (stream_id, version) PK(23505, 잔액 300·이벤트 4건), B가 A 커밋까지 대기 후 오류
   - `Es22.java`(eclipse-temurin 21 JDK, Jackson 2.19.0, `--cpus=1`): 100만 이벤트 재생 333~1196ms vs 스냅샷 + 137건 0.05~0.10ms, 결과 동일 / 필드 이름 변경 → `UnrecognizedPropertyException`, 업캐스터 → 잔액 300

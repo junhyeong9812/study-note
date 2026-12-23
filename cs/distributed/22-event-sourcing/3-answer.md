@@ -40,7 +40,7 @@
 - 기본 설정(실험의 Jackson 2.19): `UnrecognizedPropertyException: Unrecognized field "amount" ...`로 재생이 실패한다.
 - `FAIL_ON_UNKNOWN_PROPERTIES=false`: 예외 없이 `Deposited[amountMinor=0, currency=null]`로 읽힌다(실험).
 - 더 위험한 것은 후자다. 잔액이 조용히 틀리고 아무도 모른다. 전자는 적어도 드러난다. 이름 변경은 업캐스터로 명시적으로 옮긴다.
-- Jackson 3.0부터는 `FAIL_ON_UNKNOWN_PROPERTIES`의 기본값이 꺼짐이다. 3.x에서는 실패로 드러내려면 이 기능을 직접 켜야 한다.
+- Jackson 3.0부터는 `FAIL_ON_UNKNOWN_PROPERTIES`의 기본값이 꺼짐이다. 이 예를 기본 설정으로 재생하면 3.2.0~3.3.1은 예외 없이 `amountMinor=0`으로 읽는다. 3.0.0~3.1.10은 값이 없는 `long` 필드 때문에 실패한다(`FAIL_ON_NULL_FOR_PRIMITIVES` 기본 켜짐). 모르는 필드를 실패로 드러내려면 `FAIL_ON_UNKNOWN_PROPERTIES`를 직접 켠다.
 
 ### 6. 이벤트 형식 변경 다루기
 
