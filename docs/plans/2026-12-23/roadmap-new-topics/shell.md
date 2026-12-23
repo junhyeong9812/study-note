@@ -407,3 +407,64 @@
 ### 출처 대조
 
 다른 워커가 2026-12-23 에 정리 글 · 정답 글 · 단계 학습의 사실을 불릿과 표의 줄로 세어 약 230줄(글끼리 되풀이된 것 포함) 대조했다. POSIX.1-2024 의 XCU 2장 · `grep` · `diff`, Issue 7 의 XCU 2장, Bash Reference Manual(5.3), dash 저장소의 매뉴얼 둘(`v0.5.12` · `v0.5.13`)은 원문을 새로 받았고 이 PC의 `man bash` · `man dash` · `man 2 execve` 를 다시 읽었다. 영문 인용은 모두 원문과 글자가 같았다. 글에 실린 스크립트 여덟(`e1` ~ `e8`)은 글에서 뽑아 적힌 셸마다 다시 돌려 출력이 같음을 보았고, `v-more` · `v-bash` · `v-shebang` 과 바꾼 질문의 답은 쓴 워커의 스크립트를 다시 돌려 글의 서술과 같음을 보았다. 정리 글에서 고친 것은 여덟이다. (1) `e2` 의 여섯 줄이 모두 "실패한 명령을 품었고 표준이 무시하라고 한 자리"라던 것을 1 ~ 5번 줄로 좁혔다(`! true` 에는 실패한 명령이 없고, `false | true` 는 파이프라인 전체가 0 이라 지나간다). (2) `pipefail` 이 멀쩡한 줄을 실패로 만드는 자리가 "둘"이라던 단정을 풀었다. (3) 141 이 나는 파이프를 쓰는 쪽이 계속 쓸 때로 좁혔다. (4) 새 프로세스가 옵션을 받지 않는다는 규칙에 `SHELLOPTS` 의 예외를 이었다. (5) 켜는 길이 "둘"이라던 문장을 풀었다. (6) `pipefail` 을 `set -o pipefail` 로"만" 켠다던 것을 고쳤다(`bash -o pipefail` 도 된다). (7) `ERR` 트랩이 "실패마다" 돈다던 것을 `-e` 가 끝냈을 실패로 좁혔다. (8) 치환 안의 `-e` 를 끄는 bash 의 동작이 표준의 예와 다르다는 것을 표에 더했다. 질문은 9번의 ② · ③ 에 셸을 밝히고(밝히지 않으면 두 셸의 답이 같다는 「실행 환경」의 문장과 어긋났다) `pipefail` 대목이 bash 의 답임을 적었다. 정답은 2번의 제목과 실행 검증 표의 한 줄을, 단계 학습은 셋째 칸이 남긴 걸음을 미리 주던 Q9 의 둘째 칸 힌트를 고쳤다. 남은 약한 곳 — `-u` 의 1 · 127 · 2 와 dash 의 산술 확장은 실행 결과에 기댄다. `v-*` 는 글에 소스가 없어 읽는 사람이 그대로 다시 돌릴 수 없다. bash 5.3 과 dash 0.5.13 은 돌리지 않았다.
+
+## 08-signals-trap-and-cleanup — 시그널 · trap · 뒷정리 (2026-12-23)
+
+### 범위
+
+- 스크립트가 끝나는 길마다 뒷정리가 도는가: `trap` 을 걸고 · 보고 · 푸는 문법(조건의 이름 · 빈 글과 `-` · 따옴표와 펼치는 때) · EXIT 트랩(끝줄 · `exit` · `set -e` · 트랩 안의 `$?` 와 `exit` · 두 번 걸기 · `exec`) · 시그널로 끝날 때 EXIT 트랩이 도는가(bash 와 dash 의 차이 · `trap 'exit 143' TERM` · `exit` 없는 시그널 트랩 · SIGKILL) · `mktemp` 와 EXIT 트랩으로 임시 폴더 치우기 · 트랩이 도는 때(앞에서 도는 명령이 끝난 뒤 · `wait` 중에는 곧바로) · `&` 와 `$!` · `wait`(PID 를 준 것과 인자 없는 것 · 다시 기다리기) · 트랩이 서브셸 · 자식 프로세스 · `&` 로 띄운 것에 닿는 범위 · 스크립트가 끝난 뒤 남는 작업과 `& wait` 꼴.
+- 문법(언어) 쪽만 맡았다. 시그널의 전달 · 처리 방식 · fork · exec 때 남는 것은 `cs/os/06` 을 가리켰다. 세션 · 프로세스 그룹 · 터미널의 SIGHUP 은 쓰지 않았다(`cs/os` 쪽 — 「더 들어가면」의 `nohup` 한 문단만).
+- 파일: `1-question.md`(9문항) · `2-summary.md`(448줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 README 의 주제 목록에 08번 줄을 더했다.
+- 10번 주제는 아직 쓰이지 않았다(글에서 "10번 주제"라고 글로만 가리키고 링크는 걸지 않았다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `issue/` 에서 `trap` · `mktemp` · `wait` 와 `$!` · `nohup` · `disown` · EXIT 트랩을 찾았다. `trap` 의 규칙을 설명한 주제 글은 없었다(`cs/` 에서 걸린 `trap` 은 CPU 의 트랩이다).
+- `cs/os/06-signals` 가 시그널의 일생 · 세 가지 처리 방식 · 128 + N · fork · exec 때 남는 것(핸들러는 되돌리고 무시는 유지) · SIGKILL 을 다룬다. 다시 설명하지 않고 가리켰다. 이 글 (7)절은 그 사실이 셸의 `trap` 에서 어떻게 보이는지만 실험으로 보였다.
+- `issue/shell/closed-pipe-sigpipe` 가 `trap '' PIPE` 를 서브셸 안에만 거는 까닭을 사고로 다룬다. (7)절에서 한 줄로 가리켰고 SIGPIPE 는 다루지 않았다.
+- `issue/shell/script-modified-while-running` 이 `mktemp -d` 사본과 EXIT 트랩의 뒷정리(경로 가드)를 쓴다. 「관련 자료」에서 가리켰다.
+- 같은 갈래가 이미 다룬 것은 다시 쓰지 않고 가리켰다: 시그널로 끝난 명령의 종료 상태와 `kill -l`(03번 (1)절) · 서브셸이 생기는 자리와 서브셸의 `$$`(06번 (5)절) · `set -e` 가 무시되는 자리와 bash 의 `ERR` 트랩(07번 (2)절 · 「더 들어가면」) · 인용과 펼치는 때(02번).
+- `cs/os/28-containers-namespaces-cgroups` 의 "PID 1 이 셸이면 SIGTERM 이 앱에 닿지 않는다"는 이 글에 쓰지 않았다(분량 때문에 「관련 자료」에서도 뺐다 — 아래 넣을 링크).
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- POSIX.1-2024(Issue 8) XCU 2장 — 2.15 의 `trap`(DESCRIPTION 전체 · RATIONALE · CHANGE HISTORY 의 Defect 621 · 1211 · 1212) · `exit`(EXIT 트랩이 도는 때 · 트랩 안의 `exit`) · 2.12 Signals and Error Handling(트랩이 미뤄지는 규칙 · `wait` 가 곧바로 돌아오는 규칙 · `&` 로 띄운 명령의 SIGINT · SIGQUIT 무시) · 2.9.3.1 Asynchronous AND-OR Lists(서브셸에서 돈다 · 종료 상태 0 · 끝날 때 기다리지 않는다 · 표준 입력) · 2.13(서브셸의 환경에 드는 것) · 2.8.2(시그널로 끝난 명령의 종료 상태) · `set` 의 `-m`. <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
+- POSIX.1-2024 유틸리티 `wait`(인자 없는 `wait` 의 0 · 모르는 PID 의 127 · 기다린 PID 를 목록에서 지운다 · EXIT STATUS) · `kill`(`-s` 가 기본 꼴이고 `-이름` · `-번호` 는 XSI · 이름 `0`) · `nohup`(SIGHUP 을 무시로 둔다) · `jobs`(받기만 하고 글에 쓰지 않았다). <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/wait.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/kill.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/nohup.html>
+- POSIX.1-2024 유틸리티 목록 — `mktemp` 가 없음을 확인했다(`utilities/mktemp.html` 은 404). <https://pubs.opengroup.org/onlinepubs/9799919799/idx/utilities.html>
+- POSIX.1-2017(Issue 7 · 2018 Edition) XCU 2장 — `trap` 에 "terminates normally" 문장과 `-p` 가 없음을 확인했다. <https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html>
+- 이 PC의 `man bash`(GNU Bash 5.2) — SIGNALS 절(트랩이 미뤄지는 것 · `wait` · Ctrl+C 가 프로세스 그룹에 가는 것) · `trap` · `wait`(`-n` · `-p`) · `disown` · `kill`. 글의 bash 인용은 여기서 글자 대조했다.
+- Bash Reference Manual(Edition 5.3 · 2025-05-18) — 절 번호(3.7.6 · 4.1 · 7.2)와 같은 문장이 5.3 에도 있는지를 보았다. <https://www.gnu.org/software/bash/manual/bash.html>
+- 이 PC의 `man dash`(0.5.12)의 `trap` · `wait`, `man mktemp`(GNU coreutils 9.4), `man 7 signal`(SIGKILL · SIGSTOP 은 잡을 수 없다 · SIGUSR1 = 10 · SIGHUP 의 설명).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: bash 5.2.21(1)-release · dash 0.5.12-6ubuntu5 · GNU coreutils 9.4 · Ubuntu 24.04.5 LTS · `LC_ALL=C`. 스크립트마다 bash · dash · `bash --posix` 세 가지로 돌렸다. 시그널을 받을 셸을 따로 띄우는 스크립트에는 돌린 셸의 이름을 `SH` 변수로 건넸다.
+- 돌린 것: 걸고 · 보고 · 푼다(`e1`) · EXIT 트랩의 여섯 길(`e2`) · 시그널과 EXIT(`e3`) · 임시 폴더(`e4`) · 트랩이 도는 때(`e5`) · `&` 와 `wait`(`e6`) · 트랩이 가는 곳(`e7`) · 띄운 작업(`e8`) · 따옴표와 펼치는 때 · 조건의 이름(`SIGTERM` · `term` · `15` · 없는 이름 · `KILL`) · `trap -p` · 서브셸과 `$( )` 의 `trap` 목록 · 치환 안과 함수 안의 EXIT · `set -u` 로 끝날 때의 EXIT · 트랩을 풀고 다시 보내기(파이썬 `subprocess` 로 wait 상태 확인) · 같은 함수를 EXIT · INT · TERM 에 걺 · `nohup` · 없는 PID 와 `wait p1 p2` · 서브셸 안의 `wait` · 앞에서 돌던 명령이 남는 것 · SIGKILL(`v-more`) · `wait -n` · `-p` · `disown` · `BASH_COMMAND`(`v-bash`) · 단계 학습의 바꾼 질문에 적은 답 여덟(`v-study`).
+- 글의 출력은 틀 파일의 자리표를 실행 결과로 채워 만들었다(손으로 옮기지 않았다). "같은 출력"이라고 적은 자리는 채우는 스크립트가 셸끼리의 출력을 견줘 확인했다.
+- 셸이 표준 오류에 찍는 `Terminated` · `Killed` 줄은 PID 가 들어 있어 스크립트의 `exec 2>/dev/null` 로 버렸다(`e3` · `e4` · `e7` · `e8`).
+- 돌리지 않은 것: bash 5.3 · dash 0.5.13 · zsh · ksh · busybox sh · 터미널의 Ctrl+C(프로세스 그룹에 가는 SIGINT) · 터미널이 끊길 때의 SIGHUP · 대화형 셸의 작업 제어(`jobs` · `fg` · `bg`) · macOS.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 넣으면 좋은 한 줄이다.
+
+- `languages/shell/syntax/06-functions-subshells-and-scope/2-summary.md` 들머리의 "서브셸에서 `trap` 이 처음 값으로 돌아가는 것과 `&` 로 띄운 작업을 기다리는 일은 08번 주제로" — 글자만 있고 링크가 없다. `../08-signals-trap-and-cleanup/2-summary.md` 로 건다.
+- `languages/shell/syntax/07-strict-mode-errexit-pipefail-nounset/2-summary.md` 들머리의 "`trap … EXIT` 는 08번 주제로" — 같은 링크.
+- `languages/shell/syntax/03-exit-status-and-conditionals/2-summary.md` (1)절의 시그널로 끝난 명령(143) 대목 — "시그널에 명령을 거는 `trap` 은 08번 주제".
+- `languages/shell/syntax/README.md` 의 06 · 07번 줄 끝의 "08번" — 같은 링크(목록의 다른 줄은 기존 줄이라 고치지 않았다).
+- `cs/os/06-signals/2-summary.md` 의 「관련 주제·근거」 — "셸에서 시그널에 명령을 거는 문법(`trap`)과 시그널로 끝날 때의 뒷정리는 `languages/shell/syntax/08-signals-trap-and-cleanup`".
+- `cs/os/28-containers-namespaces-cgroups/2-summary.md` 의 「PID 1을 제대로 세운다」 — "진입 스크립트가 `exec` 로 앱에 넘기면 그 스크립트의 EXIT 트랩은 돌지 않는다 — `languages/shell/syntax/08` (2)절".
+- `issue/shell/closed-pipe-sigpipe/2-summary.md` 의 "무시 상태는 자식 명령에도 이어진다" 줄 — 같은 주제 (7)절.
+- `issue/shell/script-modified-while-running/2-summary.md` 의 "정리" 줄 — 같은 주제 (4)절(임시 폴더와 EXIT 트랩).
+
+### 확인하지 못한 것
+
+- 시그널로 끝날 때 EXIT 트랩을 bash 는 돌리고 dash 는 돌리지 않는다는 것은 실행 결과다. 두 셸의 매뉴얼에서 이 동작을 적은 문장은 찾지 못했다(bash 의 `exit` 설명은 `exit` 로 끝날 때만 적는다). dash 0.5.13 과 bash 5.3 에서 같은지는 돌려 보지 않았다.
+- 이미 기다린 PID 를 다시 `wait` 한 결과(bash 기본 · dash 는 앞의 수 · `bash --posix` 는 127)도 실행 결과에만 기댄다.
+- `mktemp` 가 POSIX 에 없다는 것은 POSIX.1-2024 의 유틸리티 목록과 404 로 확인했다. 다른 시스템(BSD · busybox)의 `mktemp` 가 같은 기본 이름 · 권한인지는 보지 않았다. "`-u` 가 unsafe 인 까닭"으로 적은 "이름을 지은 때와 만드는 때 사이가 벌어진다"는 매뉴얼의 낱말 "(unsafe)" 를 풀어 쓴 것이고, 그 까닭을 적은 1차 문장은 인용하지 않았다.
+- 터미널의 Ctrl+C 가 셸과 앞에서 도는 명령에 함께 간다는 것은 bash 매뉴얼의 문장만 인용했다. 돌려 보지 않았다.
+- 띄우자마자(0.2초를 기다리지 않고) 시그널을 보내면 결과가 흔들렸다 — bash 에서 `&` 로 띄운 `sleep` 이 SIGINT 에 130 으로 끝나고 부모의 EXIT 트랩이 한 번 더 찍힌 실행이 있었다. 띄운 쪽이 아직 시그널 처리를 바꾸기 전이었던 것으로 보이나 확인하지 않았고 글에 쓰지 않았다. 글의 스크립트는 `sleep 0.2` 뒤에 보낸다.
+- "몇 초"는 `date +%s` 의 차라 초의 경계에서 1 이 다를 수 있다. 세 셸 · 여러 번의 실행에서 같은 값이 나왔다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0 — 절 이름이 정리 글의 제목과 같은지도 이 함수가 본다) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 영문 인용 스물아홉과 받은 원문의 글자 대조(매뉴얼의 줄 나눔은 이어 붙여 대조)는 따로 대조했다.
