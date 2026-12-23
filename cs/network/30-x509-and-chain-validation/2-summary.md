@@ -110,8 +110,8 @@ RFC 5280은 번호를 루트 쪽부터 매긴다. 인증서 1은 신뢰 앵커�
 ```
 
 - 한 인증서가 경로에 두 번 나오면 안 된다(MUST NOT).
-- 체인 검증이 끝나도 **이름 확인은 따로**다. RFC 5280은 이름과 키의 묶음이 유효한지만 본다. "내가 접속하려던 이름이 맞나"는 호스트명 검증(§5)이 한다.
-- `basicConstraints cA=FALSE`인 리프 인증서로 다른 인증서에 서명해도, [k] 단계에서 막힌다. 과거 일부 구현이 이 검사를 빠뜨려 CA가 아닌 인증서로도 아무 도메인 인증서를 서명할 수 있었던 사례가 있다(iOS 4.3.5 이전, CVE-2011-0228).
+- 체인 검증이 끝나도 **이름 확인은 따로**다. RFC 5280은 이름과 키의 묶음이 유효한지만 본다. "내가 접속하려던 이름이 맞나"는 호스트명 검증(이 글의 5번 절)이 한다.
+- `basicConstraints cA=FALSE`인 리프 인증서로 다른 인증서에 서명해도, [k] 단계에서 막힌다. 과거 일부 구현이 이 검사를 빠뜨려 CA가 아닌 인증서로도 아무 도메인 인증서를 서명할 수 있었던 사례가 있다(iOS 4.2.10 이전과 4.3.x의 4.3.5 이전, CVE-2011-0228).
 
 ### 4. 경로 **구축**은 규격 밖 — 그래프 탐색
 
@@ -362,7 +362,7 @@ sock.on('error', (e) => console.error(e.code)); // UNABLE_TO_GET_ISSUER_CERT_LOC
   - §4.1 인증서 필드 · §4.1.2.5 유효기간 · §4.2 critical 확장 거부(MUST) · §4.2.1.1–2 키 식별자 · §4.2.1.3 keyUsage · §4.2.1.6 SAN · §4.2.1.9 basicConstraints · §4.2.1.12 EKU · §4.2.2.1 AIA
   - §6.1 경로 검증(6.1.3 기본 처리, 6.1.4 CA 단계 (k)(l)(m)(n))
 - RFC 9525 서비스 신원 검증(RFC 6125 대체) §6.3 DNS 이름 비교·와일드카드 · 부록 A CN-ID 폐지 <https://www.rfc-editor.org/rfc/rfc9525>
-- RFC 8446 §4.4.2 Certificate 메시지 순서 · §4.4.2.4 · §6.2 alert(bad_certificate 42, certificate_expired 45, unknown_ca 48) <https://www.rfc-editor.org/rfc/rfc8446>
+- RFC 8446 §4.4.2 Certificate 메시지 순서 · §4.4.2.4 · §6.2 alert(bad_certificate 42, certificate_expired 45, unknown_ca 48) <https://www.rfc-editor.org/rfc/rfc8446> — 2026년 7월에 RFC 9846이 대체했다. 새 판에서는 §4.4.2가 §4.5.1, §4.4.2.4가 §4.5.1.3이고 §6.2는 그대로다 <https://www.rfc-editor.org/rfc/rfc9846>
 - RFC 4158 인증 경로 구축(Informational) <https://www.rfc-editor.org/rfc/rfc4158>
 - OpenSSL 검증 오류 문구 `crypto/x509/x509_txt.c` <https://github.com/openssl/openssl/blob/master/crypto/x509/x509_txt.c> · `openssl-verify` <https://docs.openssl.org/3.0/man1/openssl-verify/>
 - Oracle JSSE Reference Guide(트러스트스토어 선택 순서, 엔드포인트 식별) <https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.html>
