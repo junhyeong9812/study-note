@@ -274,3 +274,81 @@
 - `basic/` 의 글에는 원본 과제의 절대 경로가 여러 줄 있다(예: `basic/13-inventory` 의 관련 주제 절). 공개 저장소이니 그 묶음에서 본다.
 - 이 PC 의 JDK 8(`jjs`)로 `java.time` · `BigDecimal` · `java.util.Random` 의 계산을 옮겨 돌릴 수 있다(번들 tzdb 는 2026f). 실험의 seed 와 범위가 글에 적혀 있으면 수가 글자 그대로 다시 나온다.
 - 글 안의 "§N" 가리킴은 절 번호와 하나씩 대조한다(13 의 "적용 §3" · 14 의 "§5"가 한 칸씩 어긋나 있었다).
+
+## 묶음 04 (16 ~ 20)
+
+- 기준: 묶음 03 의 끝 1bb841f6(`origin/main` a6b11ef7 위) · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과 · 생성 문서 비교 통과.
+- 이 다섯 주제에도 `4-study.md` 가 없어 세 파일만 봤다.
+- 실험: JDK 21 실험(16 · 18 · 19 · 20 의 Java 프로그램과 `git diff --stat`)은 원본 코드가 저장소에 없어 다시 돌리지 못했다. 출력을 글의 그림 · 코드 조각 · 관찰과 손으로 대조했다(16 의 파일 수 1 · 2 · 2 · 1 · 3 과 필드별 사용 컨텍스트, 18 의 그래프에서 번지는 곳 5 · 2 · 1, 19 의 4파일 · 3파일 · 1파일, 20 의 두 보드의 이벤트 · 명령 · 정책 수 3 / 2 / 1 과 7 / 6 / 5 · 반응 없는 이벤트). 17 의 시간대 실험은 Python `zoneinfo` 로 옮겨 돌렸다 — 2026 · 2027년 모두 고정 UTC-5 가 238일, "4 ~ 10월" 규칙이 24일 틀리고 틀린 날의 처음 · 끝(2026-03-08 ~ 03-31 · 2027-03-14 ~ 11-06)이 글과 같다.
+- 대조한 출처(직접 받음, 2026-12-23): Evans 『DDD Reference』(2015) PDF(묶음 01 에서 받은 것 — Definitions · Bounded Context · Continuous Integration · IV부 정의 셋과 패턴 아홉 · V부 Core Domain · Generic Subdomains · Domain Vision Statement · Highlighted Core · Segregated Core · 목차 끝 각주) · Fowler bliki `BoundedContext` · Vernon 『IDDD』 Pearson 견본 PDF(목차 · 색인) · Evans 2003년 책의 목차(InformIT) · 2차 정리 블로그(글이 Khononov 의 근거로 든 것) · IANA tzdb NEWS · DDD Crew 저장소 셋의 README 와 라이선스 파일(`gh api` — core-domain-charts · context-mapping · eventstorming-glossary-cheat-sheet) · Robinson "Consumer-Driven Contracts" · Conway 의 누리집 · Azure Architecture Center "Anti-Corruption Layer pattern" · Stack Overflow 답변 909287(Stack Exchange API) · Software Architecture wiki 의 ACL 쪽 · AWS Prescriptive Guidance 의 ACL 쪽(열림만 확인) · JEP 441 · Brandolini 2013년 글 · Leanpub 의 책 쪽 · eventstorming.com · Spring Framework 레퍼런스 "Standard and Custom Events". 받아 둔 원문은 저장소에 싣지 않았다.
+- 열지 못한 것: Evans 2003년 책 · Vernon 『IDDD』 · Khononov 『Learning DDD』의 본문. 글이 이미 그 대목마다 `[?]` 나 "2차 정리로 확인"을 달아 두었고, 그 표시는 그대로 맞다(새로 확인하지 못한 의심은 없다).
+
+### 16-bounded-contexts
+
+- 본 것: `2-summary.md` 300줄(고친 뒤 301줄) · `1-question.md` 18줄 · `3-answer.md` 71줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:27 (새 줄) | 질문정답 | 용어 풀이에 한 줄을 더함: "*컨텍스트(context)*: 단어나 문장이 놓인 배경. 그 배경이 뜻을 정한다(같은 문서 \"Definitions\")." | 질문 2 가 모델 · 컨텍스트 · 바운디드 컨텍스트 셋의 정의를 묻는데 컨텍스트의 정의는 정답에만 있었다. Reference "Definitions": "context The setting in which a word or statement appears that determines its meaning." <https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf> | 고침 |
+
+- 맞음을 확인한 것: Reference 의 model · bounded context 정의 · Bounded Context 처방 네 문장("Explicitly set boundaries in terms of team organization, usage within specific parts of the application, and physical manifestations such as code bases and database schemas." 등) · "Multiple models are inevitable, yet when code based on distinct models is combined, software becomes buggy, unreliable, and difficult to understand." · Continuous Integration 의 "as few as three or four people can encounter serious problems" 와 "breaking down the system into ever-smaller contexts eventually loses a valuable level of integration and coherency" · Context Map 의 "Name each bounded context, and make the names part of the ubiquitous language." · 머리말의 "my 2004 book" · Fowler 글의 날짜(15 January 2014) · 전력 회사의 "meter" 예 · "Time and time again I see this confusion recur with polysemes like “Customer” and “Product”" · "Bounded Contexts have both unrelated concepts (such as a support ticket only existing in a customer support context) but also share concepts" · "Usually the dominant one is human culture" · IDDD 목차의 2장 "Size of Bounded Contexts"(68쪽) · 2003년 책의 14장 제목 · 2차 정리의 "Breaking down the ubiquitous language into bounded contexts is a design decision, while subdomains are discovered." · 실험 출력과 관찰 여섯(연체 45일의 티켓이 두 설계 모두 HIGH 로 바뀌는 것까지).
+- 문장 다듬기: 2줄 — "버그가 늘고, 신뢰가 떨어지고, 이해가 어려워진다" → "소프트웨어에 버그가 늘고, 믿기 어려워지고, 이해하기 어려워진다"(원문의 주어가 software 다) · "(사실 점검 재실행 변형, 같은 환경: …)" → "(이 변형을 같은 환경에서 다시 돌린 결과: …)".
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 2 · 구조 제안 0 · 확인하지 못함 0.
+
+### 17-subdomains
+
+- 본 것: `2-summary.md` 243줄 · `1-question.md` 18줄 · `3-answer.md` 72줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:127 | 낡음 | "IANA 최신판은 2026e(2026-09-29 공표, IANA tzdb NEWS)라서, JDK에 든 판은 IANA보다 늦을 수 있다." → "실험한 때(2026-10-03)의 IANA 최신판은 2026e(2026-09-29 공표, IANA tzdb NEWS)였고 그 뒤 2026-10-27에 2026f가 나왔다. 이렇게 JDK에 든 판은 IANA보다 늦을 수 있다." | NEWS 맨 위: "Release 2026f - 2026-10-27 23:16:49 -0700" · "Release 2026e - 2026-09-29 17:14:38 -0700" <https://data.iana.org/time-zones/tzdb/NEWS>(13 의 정답 7 과 같은 꼴) | 고침 |
+| 3-answer.md:71 (정답 9) | 질문정답 | "폴더(서브도메인)별 커밋·서로 다른 작성자 수를 센다." → "폴더(서브도메인)별 서로 다른 작성자 수를 센다." | 정리 글의 진단 명령은 `sort -u` 로 (폴더, 작성자) 쌍을 하나씩만 남긴 뒤 세므로 커밋 수는 나오지 않는다 — 정리 글도 "폴더별 서로 다른 작성자 수"라고만 적는다 | 고침 |
+
+- 맞음을 확인한 것: Reference "Core Domain" 의 "scarce, highly skilled developers tend to gravitate to technical infrastructure or neatly definable domain problems that can be understood without specialized domain knowledge" · 처방("Boil the model down." · "Make the core small." · "Apply top talent to the core domain, and recruit accordingly." · "Justify investment in any other part by how it supports the distilled core.") · "Generic Subdomains" 의 처방 넷과 "(because they will gain little domain knowledge from them)" · "supporting model and code" · "supporting players" · Domain Vision Statement 의 "(about one page)" · "Write this statement early and revise it as you gain new insight." · Highlighted Core 의 "Flag the elements of the core domain within the primary repository of the model" · IDDD 색인의 "types of, 52" · "Supporting Subdomains, 52" · "Generic Subdomains, 52" · 목차의 "Focus on the Core Domain … 50" · "Subdomains and Bounded Contexts at Work … 44" · 2차 정리의 일반 · 지원 정의 문장 · DDD Crew core-domain-charts 의 두 축(business differentiation · complexity)과 라이선스 둘(README CC BY 4.0 · `LICENCE.md` CC BY-SA 4.0 — 오늘도 같다) · 실험의 수(위 — 옮겨 돌림) · "두 전이일 사이는 늘 34주"와 "틀린 날 24는 해마다 같다"(3월 둘째 일요일이 d일이면 3월의 틀린 날 32 − d, 11월의 틀린 날 d − 8 이라 합이 늘 24 — d = 8 ~ 14 를 모두 넣어 봤다).
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 18-context-mapping
+
+- 본 것: `2-summary.md` 256줄 · `1-question.md` 19줄 · `3-answer.md` 73줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:85 | 사실 | ACL 처방의 "안에서 양방향으로 번역한다" → "안에서 필요에 따라 한쪽 또는 양쪽 방향으로 번역한다" | Reference "Anticorruption Layer": "Internally, the layer translates in one or both directions as necessary between the two models." — 요약이 원문보다 좁았다(19 의 정리 글은 "한 방향이나 양방향"으로 바르게 적는다) | 고침 |
+| 2-summary.md:87 | 질문정답 | Published Language 줄의 "OHS와 자주 함께 쓴다" → "OHS와 자주 함께 쓴다(OHS가 여는 접점에서 주고받는 언어가 PL이다)" | 질문 7 의 "왜 자주 함께 쓰나"의 답(열린 접점과 그 접점의 언어)이 정답에만 있었다. 정답 7 의 문장을 옮겼고 새 사실은 없다. Reference: "Published language is often combined with open-host service." | 고침 |
+
+- 맞음을 확인한 것: Reference IV부의 정의 셋(강을 낀 두 도시의 예 · "The upstream team may succeed independently of the fate of the downstream team." · mutually dependent · free) · Context Map 처방("This includes the implicit models of non-object-oriented subsystems." · "Map the existing terrain. Take up transformations later.") · 패턴 아홉의 처방 요약(Partnership 의 "Interdependent features should be scheduled so that they are completed for the same release." 와 서버 쪽 CI 의 테스트 · Shared Kernel 의 "Keep this kernel small." · Customer/Supplier 의 "Adding these tests to the upstream team’s test suite" · Conformist 의 "slavishly adhering" · Open-host Service 의 "use a one-off translator" 와 "typically some of them will be conformist and some will build anticorruption layers" · Published Language 의 "it essentially becomes frozen" · Separate Ways 의 "Integration is always expensive, and sometimes the benefit is small." · Big Ball of Mud 의 셋) · ACL 절의 "The models of legacy systems are usually weak (if not big balls of mud) … making it impractical to conform" · 목차의 `*` 표시 셋과 각주 "* New term introduced since the 2004 book." · DDD Crew context-mapping README 의 "nine context map patterns and three different team relationships" 와 라이선스 둘 · 2차 정리의 묶음(협력 둘 · 고객-공급자 아래 셋) · Robinson 글의 날짜(12 June 2006)와 "provider contracts emerge to meet consumer expectations and demands" · Conway 의 "Datamation … published it April 1968" · IDDD 목차의 3장 Context Maps · 실험 출력과 그림의 맞물림(모두 순응이면 5곳 · 고른 맵은 Ordering · Search 2곳 · Shipping 변경은 Tracking 1곳).
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 19-anti-corruption-layer
+
+- 본 것: `2-summary.md` 277줄 · `1-question.md` 19줄 · `3-answer.md` 66줄. 문제 없음(고친 곳 없음).
+- 맞음을 확인한 것: Reference "Anticorruption Layer" 의 "A large interface with an upstream system can eventually overwhelm the intent of the downstream model altogether, causing it to be modified to resemble the other system’s model in an ad hoc fashion." · "As a downstream client, create an isolating layer …" · "requiring little or no modification to the other system" · "in one or both directions as necessary" · Azure 문서(`ms.date` 2026-05-28 — 글이 적은 판 그대로다)의 "Communication between subsystem A and the anti-corruption layer always uses the data model and architecture of subsystem A." · "You can implement the layer as a component within the application or as an independent service." · 고려점(지연 · 서비스 하나 더 · 확장 · "monitoring, release, and configuration processes" · 영구인가 걷어 낼 것인가 · "enforcing input validation and sanitization at this boundary" · "correlation IDs and structured logging") · 맞지 않는 때("no significant semantic differences" · "Avoid placing business rules or orchestration in the layer.") · Stack Overflow 답변이 옮긴 원문 문장("One way of organizing the design of the ANTICORRUPTION LAYER is as a combination of FACADES, ADAPTERS (both from Gamma et al. 1995), and translators …") · wiki 의 퍼사드 · 어댑터 풀이 · JEP 441(Release 21 · Delivered) · software-design/50 의 5절이 ACL 절인 것 · 실험 출력과 관찰 다섯(4파일 가운데 3파일을 고침 · 번역기 11줄).
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 20-event-storming
+
+- 본 것: `2-summary.md` 266줄 · `1-question.md` 19줄 · `3-answer.md` 96줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:25 | 사실 | "2013년 여름 직전에 지금 이름을 붙였다." → "2013년 여름에 널리 퍼지기 직전에 지금 이름을 붙였다." | Brandolini 2013: "I managed to find a cooler name - EventStorming - just before the whole thing exploded in summer 2013." — 원문은 여름에 퍼지기 직전이라 한다 <https://ziobrando.blogspot.com/2013/11/introducing-event-storming.html> | 고침 |
+| 3-answer.md:90 (정답 9) | 이해 | "양쪽에만 있는 이름을 모두 신호로 본다." → "어느 한쪽에만 있는 이름(코드에만 있는 것·보드에만 있는 것)을 모두 신호로 본다." | "양쪽에만 있는"은 뜻이 통하지 않는다. 정리 글의 진단 절: "코드에만 있고 보드에 없는 이벤트, 보드에만 있고 코드에 없는 이벤트가 둘 다 신호다." | 고침 |
+
+- 맞음을 확인한 것: 원글의 날짜(Monday, November 18, 2013) · "Event-Based modelling workshop that I presented at Italian Agile Day 2012" · "in hours instead of weeks" · "a large meeting room with 6..8 people" · "an Ikea paper roll" · 주황 · 파랑 · 보라의 쓰임("Explore the origin of Domain Events") · 애그리거트의 풀이("the portion of the system that receives commands and decides whether to execute them or not, thus producing a domain event") · "The resulting model is fully behavioral: there is no underlying data model that constraints the implementation" · eventstorming.com 의 "EventStorming is a flexible workshop format for collaborative exploration of complex business domains." · DDD Crew 용어집의 색 여덟 · "A Domain Event is a verb at the past tense." · Big Picture 의 "10-30+ people on one paper roll" · 단계 넷(Chaotic exploration · Enforce the timeline · Hotspots · Add concepts when needed) · Pivotal Events 의 "the events with the highest number of people interested" · Constraint 의 "It was called an aggregate before which is now officially a legacy word in EventStorming" · 라이선스 둘(README CC BY 4.0 · `LICENSE` CC BY-SA 4.0) · Leanpub 의 70% · 마지막 펴냄 2021-08-26 · 목차의 세 장 이름(오늘도 그대로다) · Spring 문서의 "by default, event listeners receive events synchronously" · "publishEvent() method blocks until all listeners have finished processing the event" · "it operates inside the transaction context of the publisher if a transaction context is available" · 실험의 두 보드에서 나오는 빈틈(첫 보드 셋 · 고친 보드의 "환불 완료됨"과 핫스폿 하나).
+- 최신성: 판 번호 없는 Spring 문서 주소는 오늘 7.1.1 을 낸다. 글은 "Framework 7.0 … 6.2판 문서도 같은 문장"이라 적고, 옮긴 세 문장은 7.1.1 에도 그대로 있어 고치지 않았다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 04 의 합
+
+- 본 줄 수 1,813 · 고침: 사실 2 · 질문정답 3 · 낡음 1 · 이해 1 · 문장 2줄 · 제안 0 · 확인하지 못함 0.
+- 질문의 글(`1-question.md`)은 고치지 않았다. 제목 줄 · 질문 번호와 수(16 · 17 은 9, 나머지는 10) · 정답 번호 · 파일 목록은 `origin/main` 과 같다.
+
+### 다음 묶음이 알아야 할 것
+
+- 되풀이되는 꼴 둘: 질문이 "셋을 정의하라" · "왜 함께 쓰나"를 묻는데 그 가운데 한 조각이 정답에만 있다(16 의 질문 2 · 18 의 질문 7) · Reference 의 처방을 옮긴 표의 한 칸이 원문보다 좁다(18 의 "양방향").
+- DDD Crew 저장소 셋 · Azure 의 ACL 문서 · Leanpub 의 책 쪽 · Brandolini 2013년 글은 오늘도 글이 적은 그대로다. `21-cqrs` 부터 이 출처들을 다시 쓰면 받아 둔 것으로 대조할 수 있다.
+- 16 ~ 20 의 실험은 원본 코드가 저장소에 없어 출력을 그림 · 관찰과 손으로 맞췄다. 시간대 계산은 Python `zoneinfo` 로도 옮겨 돌릴 수 있다.
