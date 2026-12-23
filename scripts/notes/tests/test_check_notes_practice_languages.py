@@ -38,6 +38,17 @@ Java · Kotlin(P7-2b — 러너의 README "Java · Kotlin" · TESTING.md "Java �
   — 어느 깊이든)은 경고 줄(`     WARN practice/<실습>/tests/<경로>: …쓰이지 않…`)을 내고 PASS 그대로다(러너는 이미지의 고정 명령으로
   컴파일 · 실행한다 — typescript 의 `tests/tsconfig.json` 과 같은 자리). 다른 언어의 문제에는 이 경고가 없다.
 - 그대로인 것: python · javascript · typescript 문제에는 JVM 의 규칙이 걸리지 않고, java · kotlin 문제에는 Node 의 규칙이 걸리지 않는다.
+
+Go(러너의 README "거절하는 제출 파일 — Go" · internal/submission/go_rejection_test.go 의 표와 같은 경계):
+- `tests/go.mod` 가 있어야 한다. 없으면 오류 줄 `practice/<실습>/tests/go.mod: …없음…`. 하위 폴더의 `go.mod` 는 오류 줄
+  `practice/<실습>/tests/<경로>: …모듈…`(따로 된 모듈이 되어 그 아래의 테스트가 조용히 빠진다).
+- `tests/` 의 `go.work` · `go.work.sum`(어느 깊이든) · 폴더 `vendor` 아래의 파일은 오류 줄 `practice/<실습>/tests/<경로>: …두지 않…`.
+- go 의 테스트 파일 = `tests/` 아래 어느 깊이든 마지막 조각이 `_test.go` 로 끝나는 것. 조각 하나라도 `_` · `.` 으로 시작하거나 폴더 조각이
+  `testdata` · `vendor` 면 세지 않는다(Go 가 건너뛴다). 없으면 오류 줄 `practice/<실습>/tests: …없음…` 에 `_test.go` 를 담는다.
+- `starter/` · `solution/` 의 경로가 러너의 Go 거절 규칙에 걸리면 그 경로마다 오류 줄 `practice/<실습>/<starter|solution>/<경로>: …러너…`.
+  거절: 마지막 조각이 `_test.go` 로 끝남 · `go.work` · `go.work.sum` · 폴더 조각 하나가 `vendor`(파일 이름은 아니다) ·
+  `tests/` 에 같은 경로가 없는 `go.mod`(같은 경로가 있으면 러너는 덮고, 검사기는 경로 겹침으로 틀림을 낸다).
+- 그대로인 것: 다른 언어의 문제에는 Go 의 규칙이 걸리지 않고, go 문제에는 Node · JVM 의 규칙이 걸리지 않는다.
 """
 import json
 import unittest
@@ -428,14 +439,16 @@ class OtherLanguagesUnchangedTests(LanguageTestCase):
 
     def test_java_kotlin_go_rust_문제에는_Node_의_규칙이_걸리지_않는다(self):
         # P7-2b: java · kotlin 은 이제 그 언어의 테스트 파일이 있어야 맞는 꼴이다 — 테스트 파일 하나를 더해 Node 의 규칙만 본다
-        jvm_test_files = {'java': 'tests/TwoSumTest.java', 'kotlin': 'tests/TwoSumTest.kt'}
+        # go 도 `*_test.go` 와 tests/go.mod 가 있어야 맞는 꼴이다
+        required_test_files = {'java': {'tests/TwoSumTest.java': 'class TwoSumTest\n'},
+                               'kotlin': {'tests/TwoSumTest.kt': 'class TwoSumTest\n'},
+                               'go': {'tests/two_sum_test.go': 'package twosum_test\n', 'tests/go.mod': 'module twosum\n\ngo 1.27\n'}}
         for language in ('java', 'kotlin', 'go', 'rust'):
             with self.subTest(language=language):
                 files = code_practice_files(language)
                 del files['tests/test_two_sum.py']
                 files['tests/two_sum_check.txt'] = 'x\n'
-                if language in jvm_test_files:
-                    files[jvm_test_files[language]] = 'class TwoSumTest\n'
+                files.update(required_test_files.get(language, {}))
                 files.update(self.NODE_LOOKING_FILES)
                 self.fresh_repository(files)
                 self.assert_passes()
@@ -661,6 +674,199 @@ class JvmUnusedBuildFileTests(LanguageTestCase):
         output = self.assert_passes()
         self.assertFalse([line for line in self.warning_lines(output) if 'build.gradle' in line],
                          f'starter/ · solution/ 의 빌드 파일에 경고가 나오면 안 됨:\n{output}')
+
+
+# ---------------------------------------------------------------- 10. Go 의 tests 아래
+
+GO_MODULE = 'module mathutil\n\ngo 1.27\n'
+
+
+def go_practice_files():
+    """꼴이 맞는 go code 실습 폴더 — `tests/go.mod` 와 테스트 파일 `tests/mathutil_test.go`(바깥 테스트 패키지)."""
+    return {
+        'problem.md': '# 수 다루기\n\nClamp 를 만든다.\n',
+        'practice.json': json.dumps({'language': 'go', 'kind': 'code', 'title': '수 다루기',
+                                     'time_limit_seconds': 20}, ensure_ascii=False),
+        'starter/mathutil.go': 'package mathutil\n\nfunc Clamp(value, low, high int) int { panic("TODO") }\n',
+        'solution/mathutil.go': 'package mathutil\n\nfunc Clamp(value, low, high int) int { return min(max(value, low), high) }\n',
+        'tests/go.mod': GO_MODULE,
+        'tests/mathutil_test.go': ('package mathutil_test\n\nimport (\n\t"testing"\n\n\t"mathutil"\n)\n\n'
+                                   'func TestClampInside(t *testing.T) {\n\tif got := mathutil.Clamp(5, 0, 10); got != 5 {\n'
+                                   '\t\tt.Fatalf("Clamp = %d", got)\n\t}\n}\n'),
+    }
+
+
+def go_files_with_tests(*test_paths):
+    """맞는 go 실습 폴더에서 테스트 파일만 [test_paths] 로 바꾼 것(`tests/go.mod` 는 둔다 — 이 규칙은 파일 이름만 본다)."""
+    files = go_practice_files()
+    del files['tests/mathutil_test.go']
+    for test_path in test_paths:
+        files[f'tests/{test_path}'] = 'package mathutil_test\n'
+    return files
+
+
+class GoTestFolderTests(LanguageTestCase):
+
+    def test_꼴이_맞는_go_문제는_통과한다(self):
+        self.repository.add_practice(go_practice_files())
+        self.assert_passes()
+
+    def test_Go_가_줍는_테스트_파일을_어느_깊이든_받는다(self):
+        for path in ('x_test.go', 'sub/x_test.go', 'a/b/c/x_test.go', 'Upper_test.go', 'vendors/x_test.go'):
+            with self.subTest(path=path):
+                self.fresh_repository(go_files_with_tests(path))
+                self.assert_passes()
+
+    def test_Go_가_줍는_테스트_파일이_없으면_틀림(self):
+        """보조 파일뿐 · 다른 언어의 테스트 · 이웃 이름 · Go 가 건너뛰는 자리(`_` 로 시작하는 조각 · testdata)."""
+        for test_paths in (('helper.go',), ('test_mathutil.py',), ('MathutilTest.go', 'mathutil_test.go.txt', 'X_TEST.GO'),
+                           ('_x_test.go',), ('_skipped/x_test.go',), ('testdata/x_test.go',), ('sub/testdata/deep/x_test.go',)):
+            with self.subTest(tests=test_paths):
+                self.fresh_repository(go_files_with_tests(*test_paths))
+                self.assert_rejected(f'{PRACTICE}/tests:', '없음', '_test.go')
+
+    def test_vendor_아래의_테스트_파일은_세지_않는다(self):
+        self.repository.add_practice(go_files_with_tests('vendor/x_test.go'))
+        output = self.assert_rejected(f'{PRACTICE}/tests:', '없음', '_test.go')
+        self.assert_error_line(output, f'{PRACTICE}/tests/vendor/x_test.go', '두지 않')
+
+    def test_tests_에_go_mod_가_없으면_틀림(self):
+        files = go_practice_files()
+        del files['tests/go.mod']
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests/go.mod', '없음')
+
+    def test_하위_폴더의_go_mod_는_틀림(self):
+        files = go_practice_files()
+        files['tests/sub/go.mod'] = GO_MODULE
+        self.repository.add_practice(files)
+        output = self.assert_rejected(f'{PRACTICE}/tests/sub/go.mod', '모듈')
+        self.assert_no_error_line_for(output, f'{PRACTICE}/tests/go.mod')
+
+    def test_하위_폴더에만_go_mod_가_있으면_루트의_것이_없다고도_말한다(self):
+        files = go_practice_files()
+        files['tests/sub/go.mod'] = files.pop('tests/go.mod')
+        self.repository.add_practice(files)
+        output = self.assert_rejected(f'{PRACTICE}/tests/go.mod', '없음')
+        self.assert_error_line(output, f'{PRACTICE}/tests/sub/go.mod', '모듈')
+
+    def test_tests_의_작업_공간과_vendor_는_틀림(self):
+        for path in ('go.work', 'go.work.sum', 'sub/go.work', 'vendor/modules.txt', 'sub/vendor/m/x.go'):
+            with self.subTest(path=path):
+                files = go_practice_files()
+                files[f'tests/{path}'] = 'x\n'
+                self.fresh_repository(files)
+                self.assert_rejected(f'{PRACTICE}/tests/{path}', '두지 않')
+
+    def test_tests_의_이웃_이름은_통과한다(self):
+        for path in ('go.sum', 'go.mod.txt', 'vendors/x.go', 'sub/vendor.go', 'testdata/input.txt', 'helper.go', 'vendor'):
+            with self.subTest(path=path):
+                files = go_practice_files()
+                files[f'tests/{path}'] = 'x\n'
+                self.fresh_repository(files)
+                self.assert_passes()
+
+
+# ---------------------------------------------------------------- 11. Go 의 starter · solution 의 경로
+
+# 러너 internal/submission/go_rejection_test.go 의 표와 같은 경로 — tests/ 에는 루트의 go.mod 만 있다.
+GO_REJECTED_PATHS = (
+    'x_test.go',                        # 테스트 생성기가 줍는다
+    'a/b/x_test.go',                    # 어느 깊이든
+    'testdata/x_test.go',               # 폴더 이름과 상관없이
+    'go.work',                          # 작업 공간
+    'a/go.work.sum',                    # 어느 깊이든
+    'vendor/m/x.go',                    # 폴더 조각 vendor
+    'a/vendor/x.go',                    # 어느 깊이의 폴더 조각이든
+    'vendor/modules.txt',               # Go 가 아닌 파일도
+    'b/go.mod',                         # tests/ 에 같은 경로가 없는 go.mod
+)
+GO_NEIGHBOR_PATHS = (
+    'helper.go',
+    'testdata/x_test.txt',              # .go 가 아니다
+    'x_test.go.txt',                    # _test.go 로 끝나지 않는다
+    'X_TEST.GO',                        # 대소문자
+    'vendors/x.go',                     # 폴더 조각이 vendor 가 아니다
+    'a/vendor.go',
+    'vendor',                           # vendor 라는 파일
+    'go.sum',                           # 의존성이 없어 읽히지 않는다
+    'go.mod.txt',
+    'x.s', 'x.c', 'x.swig',
+    '_helper.go',
+    'conftest.py',                      # 다른 언어의 규칙은 Go 에 걸리지 않는다
+    'package.json',
+    'a.test.js',
+    'META-INF/x',
+    'ExtraTest.java',
+)
+
+
+class GoSubmissionPathTests(LanguageTestCase):
+    """모범 답안 · 시작 코드가 러너에 거절되면 그 문제는 baseline 부터 깨진다(Node · JVM 과 같은 수준)."""
+
+    def test_starter_와_solution_의_경로가_러너의_Go_거절_규칙에_걸리면_둘_다_틀림(self):
+        for path in GO_REJECTED_PATHS:
+            with self.subTest(path=path):
+                files = go_practice_files()
+                files[f'starter/{path}'] = 'x\n'
+                files[f'solution/{path}'] = 'x\n'
+                self.fresh_repository(files)
+                output = self.assert_rejected(f'{PRACTICE}/starter/{path}', '러너')
+                self.assert_error_line(output, f'{PRACTICE}/solution/{path}', '러너')
+
+    def test_solution_에만_있는_경로도_러너의_Go_거절_규칙에_걸리면_틀림(self):
+        files = go_practice_files()
+        files['solution/extra_test.go'] = 'package mathutil\n'
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/solution/extra_test.go', '러너')
+
+    def test_테스트_파일과_같은_경로의_test_go_도_러너의_거절_줄이_난다(self):
+        """거절이 덮어쓰기보다 먼저다 — 경로 겹침의 오류도 함께 난다."""
+        files = go_practice_files()
+        files['solution/mathutil_test.go'] = 'package mathutil\n'
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/solution/mathutil_test.go', '러너')
+
+    def test_tests_와_같은_경로의_go_mod_는_거절이_아니라_경로_겹침이다(self):
+        files = go_practice_files()
+        files['starter/go.mod'] = GO_MODULE
+        files['solution/go.mod'] = GO_MODULE
+        self.repository.add_practice(files)
+        output = self.assert_rejected(f'{PRACTICE}/tests/go.mod', '겹', 'starter')
+        self.assertFalse([line for line in self.error_lines(output) if '러너' in line],
+                         f'tests/ 에 같은 경로가 있는 go.mod 를 러너의 거절로 말했다:\n{output}')
+
+    def test_tests_에_go_mod_가_없으면_루트의_go_mod_도_거절이다(self):
+        files = go_practice_files()
+        files['starter/go.mod'] = files['solution/go.mod'] = files.pop('tests/go.mod')
+        self.repository.add_practice(files)
+        output = self.assert_rejected(f'{PRACTICE}/starter/go.mod', '러너')
+        self.assert_error_line(output, f'{PRACTICE}/solution/go.mod', '러너')
+
+    def test_러너가_거절하지_않는_이웃_이름은_통과한다(self):
+        for path in GO_NEIGHBOR_PATHS:
+            with self.subTest(path=path):
+                files = go_practice_files()
+                files[f'starter/{path}'] = 'x\n'
+                files[f'solution/{path}'] = 'x\n'
+                self.fresh_repository(files)
+                self.assert_passes()
+
+    def test_다른_언어의_문제에는_Go_의_규칙이_걸리지_않는다(self):
+        # `*_test.go` 는 Node 의 거절 무늬(`*_test.*`)와 겹쳐 python · java 에서만 본다
+        go_looking = ('go.work', 'a/go.work.sum', 'vendor/m/x.go', 'a/go.mod', 'go.mod')
+        cases = {'python': code_practice_files('python'), 'java': jvm_practice_files('java')}
+        for files in cases.values():
+            files['starter/x_test.go'] = files['solution/x_test.go'] = 'x\n'
+        cases.update({language: node_practice_files(language) for language in NODE_LANGUAGES})
+        for language, files in cases.items():
+            with self.subTest(language=language):
+                for path in go_looking:
+                    files[f'starter/{path}'] = 'x\n'
+                    files[f'solution/{path}'] = 'x\n'
+                files['tests/sub/go.work'] = 'x\n'
+                self.fresh_repository(files)
+                self.assert_passes()
 
 
 if __name__ == '__main__':

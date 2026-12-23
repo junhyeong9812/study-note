@@ -14,6 +14,9 @@ error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불�
   java·kotlin이면 더: tests/에 JUnit 런처가 줍는 이름의 테스트 파일(java는 .java · kotlin은 .kt — 확장자를 뗀 이름이
   Test로 시작하거나 Test·Tests로 끝남, 대소문자 그대로) · starter/·solution/에 러너가 JVM 제출에서 거절하는 경로 없음
   (module-info.java · junit-platform.properties · 조각 META-INF · 위 무늬의 .java·.kt — 러너 jvm_rejection_test.go와 같은 경계).
+  go이면 더: tests/에 go.mod(루트에만)와 `go test ./...`가 줍는 *_test.go · tests/에 go.work·go.work.sum·폴더 vendor 없음 ·
+  starter/·solution/에 러너가 Go 제출에서 거절하는 경로 없음(*_test.go · go.work · go.work.sum · 폴더 vendor 아래 ·
+  tests/에 같은 경로가 없는 go.mod — 러너 go_rejection_test.go와 같은 경계).
   실습 폴더의 오류 줄 = `<주제 폴더 기준 경로>: <까닭>`, 틀린 곳은 전부 낸다. 실습 폴더 안의 md는 글 규칙의 대상이 아니다.
   학습 콘텐츠 `4-study.md`(선택 — 있을 때만): 파일별 규칙(제목 끝 조각이 정확히 `학습` · 빈 절 · 빈 불릿 · 링크 · 언어 태그) ·
   제목과 첫 `##` 사이에는 빈 줄만 · 코드 울타리를 두지 않는다(판정은 backend `DocumentSections` 와 같게 — 이 검사만) · 질문 번호는 `## 질문` 절의 ASCII `N. ` ·
@@ -347,6 +350,23 @@ def rejected_by_jvm_runner(path):
     return (segments[-1] in ('module-info.java', 'junit-platform.properties') or 'META-INF' in segments
             or picked_by_junit_launcher(path, ('java', 'kt')))
 
+def rejected_by_go_runner(path, test_paths):
+    """러너가 Go 제출에서 거절하는 경로인가 — 러너 internal/language/go.go 의 goRejectedPaths 와 같은 경계
+    (path = starter/·solution/ 기준, test_paths = tests/ 기준 파일 경로들, 대소문자 그대로). `go.mod` 는 tests/ 에 같은 경로가
+    있으면 거절하지 않고 덮는다. `vendor` 라는 이름의 파일은 거절하지 않는다."""
+    segments = path.split('/')
+    last = segments[-1]
+    if last.endswith('_test.go') or last in ('go.work', 'go.work.sum') or 'vendor' in segments[:-1]:
+        return True
+    return last == 'go.mod' and path not in test_paths
+
+def picked_by_go_test(path):
+    """`go test ./...` 가 테스트로 줍는 파일인가 — 마지막 조각이 `_test.go` 로 끝나고, 어느 조각도 `_` · `.` 으로 시작하지 않으며,
+    폴더 조각에 `testdata` · `vendor` 가 없는 것(Go 가 건너뛰는 자리)."""
+    segments = path.split('/')
+    return (segments[-1].endswith('_test.go') and not any(segment.startswith(('_', '.')) for segment in segments)
+            and not any(segment in ('testdata', 'vendor') for segment in segments[:-1]))
+
 def practice_folder_errors(practice_folder, relative):
     """실습 폴더 하나(`practice/<번호-이름>/`)의 꼴 — (틀린 곳 전부, 경고 전부)를 돌려준다(줄 = 주제 폴더 기준 경로: 까닭)."""
     kinds, sizes, errors = practice_tree(practice_folder, relative)
@@ -466,6 +486,25 @@ def practice_folder_errors(practice_folder, relative):
         for path in sorted(trees['tests'][0]):
             if path.rsplit('/', 1)[-1] in JVM_BUILD_FILES:
                 warning_lines.append(f'{relative}/tests/{path}: 쓰이지 않는다 — 러너는 이미지의 고정 명령으로 컴파일 · 실행한다')
+    if language == 'go':
+        test_paths = trees['tests'][0] if 'tests' in trees else set()
+        for top in ('starter', 'solution'):
+            for path in sorted(trees[top][0]) if top in trees else ():
+                if rejected_by_go_runner(path, test_paths):
+                    errors.append(f'{relative}/{top}/{path}: 러너가 Go 제출에서 거절하는 이름 — `*_test.go` · `go.work` · `go.work.sum` · '
+                                  '폴더 `vendor` · tests/ 에 같은 경로가 없는 `go.mod` 는 starter/ · solution/ 에 두지 않는다')
+    if language == 'go' and 'tests' in trees:
+        if 'go.mod' not in test_paths:
+            errors.append(f'{relative}/tests/go.mod: 없음 — Go 문제의 모듈 설정은 tests/ 의 루트에 둔다')
+        for path in sorted(test_paths):
+            segments = path.split('/')
+            if segments[-1] == 'go.mod' and len(segments) > 1:
+                errors.append(f'{relative}/tests/{path}: 하위 폴더의 go.mod — 따로 된 모듈이 되어 그 아래의 테스트가 조용히 빠진다')
+            elif segments[-1] in ('go.work', 'go.work.sum') or 'vendor' in segments[:-1]:
+                errors.append(f'{relative}/tests/{path}: Go 문제의 tests/ 에 `go.work` · `go.work.sum` · 폴더 `vendor` 는 두지 않는다')
+        if not any(picked_by_go_test(path) for path in test_paths):
+            errors.append(f'{relative}/tests: go 테스트 파일(`*_test.go`)이 없음 — `_` · `.` 으로 시작하는 이름과 '
+                          '`testdata` · `vendor` 아래의 것은 Go 가 건너뛰어 세지 않는다')
     return errors, warning_lines
 
 def practice_errors(folder):
