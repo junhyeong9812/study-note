@@ -144,7 +144,7 @@ FinallyLint.java:4: warning: [finally] finally clause cannot complete normally
 
 - 예외가 로그도 없이 사라졌다. 이 경고는 기본으로 켜져 있지 않아 `-Xlint:finally`(또는 `-Xlint:all`)를 줘야 보였다.
 - `try`에서 `return x` 뒤 `finally`에서 `x`를 바꿔도 반환값은 그대로다(`overwrite() = 1`). 반환할 값이 이미 정해졌기 때문이다.
-- Python·JS도 같다. 로컬 실행(호스트 CPython 3.12.3 `fin.py`, `node:22-alpine` v22.23.2 `fin.js`)에서 `raise`/`throw` 뒤 `finally: return 1`이 `python f() = 1`, `js f() = 1`을 냈다(예외 없음).
+- Python·JS도 같다. 로컬 실행(호스트 CPython 3.12.3 `fin.py`, `node:22-alpine` v22.23.2 `fin.js`)에서 `raise`/`throw` 뒤 `finally: return 1`이 `python f() = 1`, `js f() = 1`을 냈다(예외 없음). Python은 3.14부터 `finally`를 벗어나는 `return`·`break`·`continue`에 컴파일러가 `SyntaxWarning`을 낸다(PEP 765, Python 3.14 "What's New" — 3.14로 돌려 보지는 않았다).
 
 ### 5. 런타임이 스택 트레이스를 생략한다 — HotSpot fast throw
 
