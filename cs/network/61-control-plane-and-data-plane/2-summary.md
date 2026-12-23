@@ -46,7 +46,7 @@
 - **데이터 평면** — 들어온 패킷을 받아 표를 조회하고, 다음 홉과 나갈 인터페이스를 정해 내보낸다(RFC 6192 §1의 forwarding plane). RFC 7426은 이쪽을 전달 평면(forwarding plane)이라 부르고 "트래픽을 전달하는 일을 맡은 자원의 모음"으로 정의한다. 이 글에서 데이터 평면과 전달 평면은 같은 것을 가리킨다.
 - **제어 평면** — 장비에게 패킷을 어떻게 처리하고 전달할지 지시하는 기능의 모음이다(RFC 7426 §2). 주된 일은 망의 토폴로지나 바깥의 요청에 맞춰 전달 평면의 전달 표를 손보는 것이다(§3.1). 기능의 예로 드는 것은 토폴로지 발견, 경로 선택, 장애 때의 경로 전환이다(§3.3).
   - *평면(plane)*: 한 장비 안의 부품을 가리키는 말이 아니라, 같은 종류의 일을 하는 기능의 묶음을 가리키는 말이다. 한 장비 안에 함께 있을 수도, 다른 장비에 떨어져 있을 수도 있다(RFC 7426 §3).
-- **관리 평면**(management plane) — 장비를 감시하고 설정하고 유지하는 기능이다(§2). 사람이나 자동화 도구가 장비의 설정을 바꾸는 쪽이다. RFC 6192는 이것을 따로 떼지 않고, 라우팅과 관리 기능을 함께 받치는 쪽을 통틀어 라우터 제어 평면이라 부른다(§1). 제어 평면은 대략 밀리초 단위로 자주 고치고, 관리 평면은 분 · 시간 · 일 단위로 움직인다(§3.5.1). 제어 평면의 상태(계산한 경로)는 휘발성이고, 관리 평면의 상태(설정)는 재부팅을 넘어 남는다(§3.5.2).
+- **관리 평면**(management plane) — 장비를 감시하고 설정하고 유지하는 기능이다(§2). 사람이나 자동화 도구가 장비의 설정을 바꾸는 쪽이다. RFC 6192는 이것을 따로 떼지 않고, 라우팅과 관리 기능을 함께 받치는 쪽을 통틀어 라우터 제어 평면이라 부른다(RFC 6192 §1). 제어 평면은 대략 밀리초 단위로 자주 고치고, 관리 평면은 분 · 시간 · 일 단위로 움직인다(RFC 7426 §3.5.1). 제어 평면의 상태(계산한 경로)는 대개 휘발성이고, 관리 평면의 상태(설정)는 대개 재부팅을 넘어 남는다(RFC 7426 §3.5.2).
 
 두 평면은 요구가 정반대다.
 
@@ -82,7 +82,7 @@ RFC 6192 §1은 이 나눔의 구현을 이렇게 적는다. 전달 평면은 �
 - 리눅스에서 라우터 소프트웨어 FRR은 이 구조 그대로다. 프로토콜마다 데몬이 따로 있고, 가운데의 `zebra`가 경로 결정을 조율하고 데이터 평면과 말한다(FRR 문서 "About FRR"). zebra는 커널의 라우팅 표를 고친다(같은 문서 "Zebra"). 문서는 가장 흔한 구성을 "FRR이 경로 결정을 OS 커널에 설치하고, 커널의 네트워크 스택이 그에 따라 전달을 정한다"고 적는다.
 - FRR의 `show ip route` 출력에서 `>`는 고른 경로, `*`는 FIB에 들어간 경로다. 문서는 `*`를 "데이터 평면, 곧 FIB에 설치됐다"는 뜻이라고 적는다. 고른 것과 설치된 것을 따로 표시한다는 것은 둘이 어긋날 수 있다는 뜻이다(적용 1).
 - 커널은 경로마다 **누가 넣었는지**를 적어 둔다. 경로 메시지의 `rtm_protocol` 칸이다(rtnetlink(7)). 커널 헤더는 `RTPROT_KERNEL`(2) · `RTPROT_BOOT`(3) · `RTPROT_STATIC`(4)을 정하고, 4 이상의 값은 커널이 해석하지 않고 사용자 공간이 준 대로 돌려준다고 적는다. 그 위에 `RTPROT_ZEBRA`(11) · `RTPROT_DHCP`(16) · `RTPROT_BGP`(186) · `RTPROT_OSPF`(188) 같은 값이 있다(`include/uapi/linux/rtnetlink.h`).
-- `proto`는 꼬리표일 뿐이다. 커널은 그 경로를 넣은 프로세스가 아직 살아 있는지를 따지지 않는다(해석). 경로를 거두는 것은 데몬이 끝나면서 스스로 하는 일이다. zebra의 `-r`(`--retain`) 옵션이 "끝날 때 zebra가 넣은 경로를 커널에서 지우지 않는다"인 것이 이것을 보인다(FRR 문서 "Zebra"). 데몬이 정리할 틈 없이 죽으면 표는 그대로 남는다.
+- `proto`는 꼬리표일 뿐이다. 커널은 그 경로를 넣은 프로세스가 아직 살아 있는지를 따지지 않는다(해석). 경로를 거두는 것은 데몬이 끝나면서 스스로 하는 일이다. zebra의 `-r`(`--retain`) 옵션이 "끝날 때 zebra가 넣은 경로를 커널에서 지우지 않는다"인 것이 이것을 보인다(FRR 문서 "Zebra"). 데몬이 정리할 틈 없이 죽으면 표는 그대로 남는다(해석). zebra의 `-K`(`--graceful_restart`) 옵션도 이것을 전제한다. 시작할 때 커널의 경로를 읽어 들여, 자기가 넣었던 것을 정한 시간 뒤에 쓸어 낸다(같은 문서).
 
 이 PC의 커널 표에서 `proto` 칸을 세면 아래와 같다. 라우팅 데몬이 없는 PC라서 넣은 쪽은 커널 자신과 DHCP 클라이언트 둘뿐이다.
 
@@ -132,7 +132,7 @@ broadcast 127.255.255.255 dev lo proto kernel scope link src 127.0.0.1
 - (2): 제어 평면이 없어도 전달은 그대로다. 데이터 평면은 이미 받은 표만 있으면 일한다.
 - (3): 우회로 A-C-D가 살아 있는데도 패킷은 전부 버려진다. 우회로를 **아는** 쪽이 제어 평면이기 때문이다. 데이터 평면은 틀린 표를 충실히 따른다.
 - (4): 제어 평면이 돌아오자 계산 한 번으로 길이 바뀐다.
-- 마지막 줄이 두 평면의 일의 양을 보인다. 계산은 토폴로지가 바뀔 때만(라우터 셋이 두 번), 조회는 패킷이 홉을 지날 때마다 일어났다.
+- 마지막 줄이 두 평면의 일의 양을 보인다. 계산은 제어 평면이 뜰 때만(라우터 셋이 두 번), 조회는 패킷이 홉을 지날 때마다 일어났다.
 
 ### 3. 제어 평면이 멈췄을 때 — 마지막 표로 계속 간다
 
@@ -144,9 +144,9 @@ broadcast 127.255.255.255 dev lo proto kernel scope link src 127.0.0.1
   - BGP: 13이 적은 예외가 이것이다. 재시작하는 쪽은 전달 상태를 지켰는지를 F 비트(Forwarding State)로 알리고(RFC 4724 §3), 이웃은 그 경로를 낡은 것(stale)으로 표시한 채 계속 쓴다. 약속한 Restart Time 안에 세션이 돌아오지 않으면 지운다(§4.2).
 - 살아 있음을 확인하는 일도 평면을 가려서 한다. BFD는 전달 평면의 다음 홉과 통신이 되는지를 보려고 만든 프로토콜이고, 전달 쪽에 구현하면 라우팅 프로토콜 프로세스의 운명과 떨어진다(RFC 5880 §2). BFD 패킷에는 "이 구현은 제어 평면과 운명을 같이하지 않는다"를 알리는 C 비트가 있다(§4.1). RFC 4724 §4.2는 이웃의 전달 상태가 아직 쓸 만한지를 BFD 같은 수단으로 알아내 낡은 경로를 일찍 지워도 된다고 적는다.
 
-대가는 실험의 (3)이다. 낡은 표로 가는 동안 망이 바뀌면 블랙홀이나 루프가 생긴다. 그래서 "제어 평면 없이 가는 시간"에는 상한이 붙는다. OSPF의 유예 기간, BGP의 Restart Time이 그 상한이다.
+대가는 실험의 (3)이다. 낡은 표로 가는 동안 망이 바뀌면 블랙홀이나 루프가 생긴다. 그래서 "제어 평면 없이 가는 시간"에는 상한이 붙는다. OSPF의 유예 기간이 그 상한이다. BGP의 Restart Time은 세션이 다시 맺힐 때까지의 상한이고, 낡은 경로를 붙드는 시간 전체의 상한은 구현이 타이머로 따로 둘 수 있다(RFC 4724 §4.2).
 
-같은 성질을 클라우드 사업자는 **정적 안정성**(static stability)이라고 부른다.
+같은 성질을 AWS는 **정적 안정성**(static stability)이라고 부른다.
 
 - AWS는 낱말을 이렇게 넓힌다. 제어 평면은 시스템에 변경을 가하고(자원을 더하고 지우고 고치고) 그 변경을 필요한 곳까지 퍼뜨리는 장치이고, 데이터 평면은 그 자원들이 하는 일상의 일이다(AWS Builders' Library "Static stability using Availability Zones", 2019). 같은 글은 이 낱말이 네트워킹에서 온 말이라고 밝힌다.
 - 같은 글은 EC2의 데이터 평면이 제어 평면의 장애에 정적으로 안정되게 설계됐다고 적는다. 인스턴스가 도는 물리 서버가 패킷을 보내는 데 필요한 정보를 **로컬에** 갖고 있어서, 제어 평면이 고장 나면 새 변경(새 인스턴스, 새 보안 그룹 규칙)만 반영되지 않고 이미 되던 통신은 계속 된다.
@@ -169,12 +169,13 @@ broadcast 127.255.255.255 dev lo proto kernel scope link src 127.0.0.1
 - 두 길의 처리 능력이 크게 다르다. 제어 평면의 하드웨어는 고속 패킷 처리에 맞춰져 있지 않아서, 전달 평면의 ASIC보다 서비스 거부 공격에 쉽게 압도된다(RFC 6192 §1).
 - 그래서 제어 평면으로 올라가는 길목에 필터와 속도 제한을 둔다. 이것을 제어 평면 보호라고 한다. 필터가 전달 평면의 하드웨어에 가까울수록 효과가 크다(같은 절). RFC 6192 §3.1의 본보기 정책은 OSPF · BGP · SSH를 아는 상대에게서만 받고, ICMP는 받되 500 kbps로 제한한다.
 - 이 필터는 라우터 **자신에게 온** 트래픽에만 걸린다. 라우터를 지나가는 트래픽에는 걸리지 않는다(RFC 6192 §1).
+- 목적지가 라우터 자신이 아닌데 올라가는 패킷도 있다. TTL이 다한 패킷이다. ICMP 오류를 만들어 돌려줘야 해서 제어 평면으로 갈 수 있고, 이것에도 속도 제한을 둔다(RFC 6192 §4). traceroute의 탐침이 중간 홉에서 이 길을 탄다([09](../09-icmp-ping-traceroute/2-summary.md)).
 
 여기서 진단의 규칙 하나가 나온다(해석). 라우터가 `ping`이나 traceroute에 답하는 일은 느린 길의 일이다. 그 답이 느리거나 빠진다고 해서 그 라우터의 빠른 길이 느린 것은 아니다. [50](../50-network-diagnostics/2-summary.md)이 "중간 홉만 손실이고 목적지는 멀쩡하면 경로에는 문제가 없다"고 적은 까닭이 이것이다. 거꾸로 손실이 그 홉부터 목적지까지 이어지면 지나가는 트래픽이 실제로 버려지는 것이다(같은 글).
 
 ### 5. SDN — 제어 평면을 장비 밖으로 꺼낸다
 
-1 ~ 4절의 제어 평면은 장비마다 하나씩 있고, 서로 프로토콜로 말해 망 전체의 길을 맞춘다. RFC 7426 §3.1은 이것을 "장비와 단단히 묶여 있고, 통째로 보면 망 전체에 분산된" 제어 평면이라고 적는다.\
+1 ~ 4절의 제어 평면은 장비마다 하나씩 있고, 서로 프로토콜로 말해 망 전체의 길을 맞춘다. RFC 7426 §3.1은 이것을 대개 장비와 단단히 묶어 구현돼 왔고, 통째로 보면 망 전체에 분산된 제어 평면이라고 적는다.\
 SDN(Software-Defined Networking)은 그 묶음을 푼다. RFC 7426 §2의 정의는 "표준화된 인터페이스를 통해 제어 평면과 전달 평면의 분리를 지원하는, 프로그래밍할 수 있는 네트워크 접근법"이다.
 
 ```text
@@ -186,18 +187,18 @@ SDN(Software-Defined Networking)은 그 묶음을 푼다. RFC 7426 §2의 정의
 ```
 
 - 컨트롤러와 장비 사이의 인터페이스가 핵심이다. RFC 7426은 이것을 제어 평면의 남쪽 인터페이스(CPSI)라 부르고, 예로 OpenFlow와 ForCES를 든다(§3.3). 두 평면이 한 장비 안에 있으면 이 인터페이스는 API나 프로세스 간 통신이어도 되지만, 떨어져 있으면 프로토콜이어야 한다(§3.1). 2절의 netlink가 앞의 경우이고 OpenFlow가 뒤의 경우다.
-- OpenFlow는 2008년 논문에서 나왔다. 착안은 이렇다. 스위치와 라우터에는 이미 흐름 표(flow table)가 있고 제조사마다 다르지만 공통된 기능이 있다. 그 표를 밖에서 채우는 열린 프로토콜을 정하면, 제조사는 내부를 열지 않고도 스위치를 프로그래밍할 수 있게 해 줄 수 있다(McKeown 외 2008 초록 · §2). 역사의 흐름은 변천사 `history/network/06-현대-네트워킹`의 3절이 다룬다.
-- OpenFlow 스위치의 데이터 평면은 **맞으면 한다**(match-action)의 표다. 흐름 항목 하나는 맞춰 볼 칸(들어온 포트와 패킷 헤더), 우선순위, 카운터, 할 일(instructions), 만료 시간으로 이뤄진다(OpenFlow 1.5.1 §5.2). 08의 FIB가 "목적지 접두사 → 다음 홉" 하나만 보는 표라면, 이것은 그 일반형이다.
+- OpenFlow는 2008년 논문에서 나왔다. 착안은 이렇다. 요즘의 이더넷 스위치와 라우터 대부분에는 이미 흐름 표(flow table)가 있고 제조사마다 다르지만 공통된 기능이 있다. 그 표를 밖에서 채우는 열린 프로토콜을 정하면, 제조사는 내부를 열지 않고도 스위치를 프로그래밍할 수 있게 해 줄 수 있다(McKeown 외 2008 초록 · §2). 역사의 흐름은 변천사 `history/network/06-현대-네트워킹`의 3절이 다룬다.
+- OpenFlow 스위치의 데이터 평면은 **맞으면 한다**(match-action)의 표다. 흐름 항목 하나는 맞춰 볼 칸(들어온 포트와 패킷 헤더), 우선순위, 카운터, 할 일(instructions), 만료 시간에 컨트롤러가 붙이는 값(cookie)과 관리용 플래그로 이뤄진다(OpenFlow 1.5.1 §5.2). 08의 FIB가 "목적지 접두사 → 다음 홉" 하나만 보는 표라면, 이것은 그 일반형이다.
 - 표에 맞는 항목이 없는 패킷이 **table miss**다. 어떻게 할지는 table-miss 항목이 정한다. 컨트롤러로 올려 보내거나, 버리거나, 다음 표로 넘긴다. 그 항목이 없으면 기본은 버림이다(§5.4).
 - 컨트롤러가 표를 채우는 때는 둘이다. 패킷을 보고 나서 채우는 것(reactive)과 미리 채워 두는 것(proactive)이다(§2). 2008년 논문은 앞의 것을 "새 흐름의 첫 패킷을 컨트롤러로 보내고, 컨트롤러가 흐름 항목을 더하면 뒤의 패킷은 흐름 표가 회선 속도로 처리한다"고 적는다(§2 · §3).
 - 흐름 항목에는 만료가 있다. `idle_timeout`은 그 시간 동안 맞은 패킷이 없으면, `hard_timeout`은 맞은 패킷 수와 상관없이 그 시간이 지나면 항목을 지운다. 만료는 스위치가 컨트롤러 없이 스스로 돌린다(§6.5).
 - 컨트롤러와 끊겼을 때의 동작도 표준이 정한다(§6.3.5). 스위치는 둘 가운데 한 방식으로 들어간다.
   - **fail secure** — 달라지는 것은 컨트롤러로 가려던 패킷과 메시지가 버려진다는 것뿐이다. 이미 있는 흐름 항목은 계속 쓰이고 만료도 계속 된다.
-  - **fail standalone** — 스위치가 OpenFlow가 아닌 보통의 스위치 · 라우터처럼 동작한다. 대개 보통의 전달 기능을 함께 가진 스위치에서만 쓸 수 있다.
+  - **fail standalone** — 스위치가 모든 패킷을 OpenFlow가 아닌 보통의 스위치 · 라우터처럼 처리한다. 흐름 표의 항목은 스위치가 마음대로 지우거나 고쳐도 된다. 대개 보통의 전달 기능을 함께 가진 스위치에서만 쓸 수 있다.
 - Open vSwitch의 `fail_mode`가 이 둘이다. 문서는 컨트롤러가 흐름을 전부 세우는 구성에서 연결이 끊기면 새 연결을 맺을 수 없고, 끊긴 채로 충분히 오래 지나면 어떤 패킷도 지나가지 못한다고 적는다. 값을 정하지 않았을 때의 기본은 `standalone`이다. 이 방식은 업링크가 둘 이상인 브리지에서 STP 없이는 전달 루프를 만들 수 있다고도 적는다(`vswitch.xml`의 `fail_mode`).
 - 같은 나눔은 호스트 한 대 안에도 있다. Open vSwitch의 커널 모듈은 흐름 표를 갖고, 맞는 흐름이 없는 패킷은 사용자 공간으로 올린다. 사용자 공간은 대개 같은 종류의 뒤따르는 패킷을 커널 안에서 처리하도록 흐름을 세운다(리눅스 `Documentation/networking/openvswitch.rst`).
 
-RFC 7426 §3.5.4는 중앙 집중의 값을 CAP으로 적는다([distributed/08](../../distributed/08-cap-and-pacelc/2-summary.md)). 중앙 컨트롤러는 일관된 전역 데이터베이스처럼 동작한다. 그 대신 컨트롤러에 닿지 못하는 스위치에서는 연결이 돌아올 때까지 흐름을 쓸 수 없다. 떨어진 곳에 컨트롤러를 여럿 두면 분할에 강해지지만 완전한 일관성을 잃는다.
+RFC 7426 §3.5.4는 중앙 집중의 값을 CAP으로 적는다([distributed/08](../../distributed/08-cap-and-pacelc/2-summary.md)). 중앙 컨트롤러는 일관된 전역 데이터베이스처럼 동작한다. 그 대신 컨트롤러에 닿지 못하는 스위치에서는 연결이 돌아올 때까지 흐름을 쓸 수 없다. 떨어진 곳에 컨트롤러를 여럿 두면 분할에 강해질 수 있지만 완전한 일관성을 잃는다.
 
 ### 실험: 흐름 표의 빠른 길과 느린 길 — 제어 평면 프로세스를 죽이면
 
@@ -229,10 +230,10 @@ fail standalone으로 바꾸면 (5)와 (6) 두 줄만 달라진다.
 ```
 
 - (1)과 (2): 첫 패킷만 제어 평면에 다녀온다. (2)와 (3) 사이에 같은 흐름을 10만 번 더 보냈고 전부 표에서 끝났다(`hit=100002`).
-- 걸린 시간(8번의 범위): 표에서 끝난 패킷은 하나에 0.94 ~ 1.11 µs였다. 이미 열린 연결로 컨트롤러에 다녀온 (3)은 657 ~ 807 µs, 연결부터 맺은 (1)은 1973 ~ 2613 µs였다. Python과 루프백의 수치라서 크기 자체에는 뜻이 없다. 느린 길이 빠른 길보다 수백 배 느리다는 방향만 본다.
+- 걸린 시간(8번의 범위): 표에서 끝난 패킷은 하나에 0.94 ~ 1.11 µs였다. 이미 열린 연결로 컨트롤러에 다녀온 (3)은 657 ~ 807 µs, 연결부터 맺은 (1)은 1973 ~ 2613 µs였다. Python과 루프백의 수치라서 크기 자체에는 뜻이 없다. 느린 길이 빠른 길보다 수백 배 넘게 느리다는 방향만 본다.
 - (4)와 (5): 제어 평면이 죽은 직후의 증상은 "되던 것은 되고 새것만 안 된다"다.
 - (6): 시간이 지나면 되던 것도 안 된다. 항목이 만료됐는데 다시 채워 줄 쪽이 없다. Open vSwitch 문서의 "충분히 오래 끊기면 아무 패킷도 못 지나간다"가 이것이다.
-- fail standalone의 (5) · (6): 끊기지는 않는다. 그 대신 정책 없이 전달한다. h9로 가는 패킷이었다면 (3)의 "버림"이 지켜지지 않았을 것이다. 두 방식은 **가용성과 정책** 가운데 무엇을 내주느냐의 선택이다.
+- fail standalone의 (5) · (6): 끊기지는 않는다. 그 대신 정책 없이 전달한다. h9로 가는 패킷이었다면 (3)의 "버림"이 지켜지지 않았을 것이다. 두 방식은 **가용성과 정책** 가운데 무엇을 내주느냐의 선택이다. 이 모형은 표에 없는 패킷만 보통의 스위치처럼 넘긴다. 표준의 fail standalone은 표에 있던 흐름까지 모든 패킷을 그렇게 처리한다(5절).
 
 ### 6. 같은 나눔이 다른 계층에서 되풀이된다
 
@@ -241,7 +242,7 @@ fail standalone으로 바꾸면 (5)와 (6) 두 줄만 달라진다.
   라우터             FIB 조회 (ASIC · 커널)           OSPF · BGP 프로세스           RIB -> FIB 설치
   리눅스 + FRR       커널의 전달 경로                  bgpd · ospfd · zebra          netlink
   OpenFlow 망        스위치의 흐름 표                  컨트롤러                      OpenFlow
-  쿠버네티스          노드의 kubelet · 전달 규칙        API 서버 · 컨트롤러들          API 서버의 watch
+  쿠버네티스          노드의 전달 규칙                 API 서버 · 컨트롤러들          API 서버의 watch
   서비스 메시         파드 옆의 프록시                  설정 · 인증서를 나눠 주는 서버   설정 배포
   클라우드 (EC2)      서버가 로컬 정보로 패킷 전달       인스턴스 생성 · 규칙 변경 API   설정 전파
 ```
@@ -251,7 +252,7 @@ fail standalone으로 바꾸면 (5)와 (6) 두 줄만 달라진다.
 
 ## 쓰이는 자료구조·알고리즘
 
-- **트라이(최장 접두사 매칭)** — FIB의 조회다. 데이터 평면이 패킷마다 도는 유일한 알고리즘이라 구조가 조회 속도에 맞춰져 있다. [08](../08-routing-and-longest-prefix-match/2-summary.md), [data-structure/20-radix-trie](../../data-structure/20-radix-trie/2-summary.md).
+- **트라이(최장 접두사 매칭)** — FIB의 조회다. 데이터 평면이 패킷마다 하는 조회라 구조가 조회 속도에 맞춰져 있다. [08](../08-routing-and-longest-prefix-match/2-summary.md), [data-structure/20-radix-trie](../../data-structure/20-radix-trie/2-summary.md).
 - **최단 경로(다익스트라) · 경로 선택** — 제어 평면의 계산이다. 토폴로지가 바뀔 때만 돈다. 첫 실험의 제어 평면이 다익스트라다. [algorithm/14-dijkstra](../../algorithm/14-dijkstra/2-summary.md), [13](../13-routing-protocols-ospf-bgp/2-summary.md).
 - **우선순위가 있는 맞춤 표** — OpenFlow의 흐름 표는 항목을 우선순위 순으로 맞춰 보고 처음 맞는 것을 쓴다(OpenFlow 1.5.1 §2). 하드웨어에서는 흔히 TCAM으로 만든다(McKeown 외 2008 §2).
 - **해시 표 + 만료 시각** — 정확히 일치하는 흐름을 캐시하는 꼴이다. 둘째 실험의 흐름 표가 `(출발, 도착)`을 키로 하는 해시 표이고 항목마다 마지막으로 맞은 시각을 둔다. [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md).
@@ -275,7 +276,7 @@ fail standalone으로 바꾸면 (5)와 (6) 두 줄만 달라진다.
 ```bash
 ip route show proto bgp                 # 커널 FIB 에서 BGP 데몬이 넣은 줄만 (proto 칸으로 거른다)
 ip route get 203.0.113.7                # 데이터 평면이 이 목적지에 실제로 쓰는 줄 (08, 50)
-ip monitor route                        # 표가 바뀌는 순간을 본다. 제어 평면이 멎으면 조용해진다
+ip monitor route                        # 표가 바뀌는 순간을 본다. 바뀌는 것이 없으면 조용하다
 vtysh -c 'show ip route 203.0.113.0/24' # FRR 의 RIB. 줄 머리의 > 는 고름, * 는 FIB 에 설치됨
 ovs-vsctl get-fail-mode br0             # Open vSwitch: 컨트롤러와 끊기면 어떻게 할지
 ovs-ofctl dump-flows br0                # 지금 흐름 표에 무엇이 있나
@@ -356,7 +357,7 @@ WARN refresh: empty table rejected, keeping last known good
 - **대처**
   - 제어 평면의 생사를 데이터 평면의 지표와 따로 감시한다. 사용자 지표가 멀쩡한 동안이 고칠 수 있는 시간이다.
   - 버티는 시간을 복구에 걸리는 시간보다 길게 잡는다. 같은 보고의 재발 방지가 "fail static으로 더 오래 가게 한다"다.
-  - 제어 평면이 자기 설정을 잃지 않게 저장해 둔다. 같은 보고는 이것으로 복구 시간이 한 자릿수(an order of magnitude) 줄어든다고 적는다.
+  - 제어 평면이 자기 설정을 잃지 않게 저장해 둔다. 같은 보고는 이것으로 복구 시간이 10분의 1쯤으로(by an order of magnitude) 줄어든다고 적는다.
   - 제어 평면의 사본들이 한 번의 조작으로 함께 내려가지 않게 한다([reliability/51](../../reliability/51-cells-stamps-and-blast-radius/2-summary.md)).
 
 ### 2. 재시작 중인 라우터가 낡은 표로 패킷을 삼킨다
@@ -376,7 +377,7 @@ WARN refresh: empty table rejected, keeping last known good
 - **원인**: 장비 자신에게 온 패킷은 느린 길로 제어 평면 CPU에 올라간다(4절). RFC 6192 §1은 제어 평면의 하드웨어가 이런 부하에 압도되기 쉽다고 적는다. CPU가 그것을 처리하느라 이웃의 keepalive를 제때 처리하지 못하면 세션이 끊기고, 세션이 끊기면 경로가 거둬진다(13). 제어 평면이 굶어서 데이터 평면의 표가 비는 것이다(사슬의 뒤쪽은 해석).
 - **대처**
   - 제어 평면으로 올라가는 길목에 필터와 속도 제한을 건다. 라우팅 프로토콜은 아는 이웃에게서만 받는다(RFC 6192 §3.1).
-  - 제한에 걸려 버려진 수를 감시한다. RFC 6192 §3.3은 속도 제한기를 명시적으로 두면 그것이 동작했음을 감시 도구가 알 수 있다고 적는다.
+  - 제한에 걸려 버려진 수를 감시한다. RFC 6192 §4는 속도 제한기를 명시적으로 두면 그것이 동작했음을 감시 도구가 알 수 있다고 적는다.
   - 장비의 관리 주소를 바깥에서 닿지 않는 대역에 둔다.
 
 ### 4. 컨트롤러와 끊긴 스위치 — 새 연결부터 안 되다가 전부 안 된다
@@ -393,7 +394,7 @@ WARN refresh: empty table rejected, keeping last known good
 
 - **현상**: 설정 변경이나 자동화의 버그로 제어 평면이 경로를 거두거나 틀린 경로를 낸다. 서버와 링크는 전부 살아 있다.
 - **보이는 형태**: 장비 고장 경보는 없다. 여러 장비가 동시에 같은 틀린 동작을 한다. 바깥에서는 "그 주소로 가는 길이 없다"로 보인다.
-- **원인**: 데이터 평면은 표가 옳은지 판단하지 않는다(실험 1의 3). 제어 평면이 중앙에 모일수록 틀린 결정 하나가 닿는 범위가 넓다. [53](../53-network-incidents/2-summary.md)의 Facebook 2021 사건이 이 꼴이다. 살아 있던 DNS 서버의 경로를 제어 쪽이 스스로 거뒀다.
+- **원인**: 데이터 평면은 표가 옳은지 판단하지 않는다(실험 1의 3). 제어 평면이 중앙에 모일수록 틀린 결정 하나가 닿는 범위가 넓다. [53](../53-network-incidents/2-summary.md)의 Facebook 2021 사건이 이 꼴이다. 백본이 끊기자 DNS 서버들이 자기 대역의 BGP 광고를 스스로 거둬, 서버는 살아 있는데 가는 길이 사라졌다.
 - **대처**
   - 변경을 한 번에 전부가 아니라 일부부터 내린다. 내리기 전에 결과로 생길 표를 지금의 표와 견준다.
   - 받는 쪽에서 거른다. 표가 통째로 비거나 크게 줄면 적용하지 않고 경보를 낸다(적용 3의 넷째).
@@ -420,7 +421,7 @@ WARN refresh: empty table rejected, keeping last known good
   - 변천사 `history/network/06-현대-네트워킹` 3절 — SDN과 OpenFlow가 나온 흐름.
 - 표준
   - RFC 7426 "Software-Defined Networking (SDN): Layers and Architecture Terminology"(2015, IRTF) §2 · §3.1 · §3.3 · §3.5 <https://www.rfc-editor.org/rfc/rfc7426.html>
-  - RFC 6192 "Protecting the Router Control Plane"(2011) §1 · §3.1 · §3.3 <https://www.rfc-editor.org/rfc/rfc6192.html>
+  - RFC 6192 "Protecting the Router Control Plane"(2011) §1 · §3.1 · §4 <https://www.rfc-editor.org/rfc/rfc6192.html>
   - RFC 3623 "Graceful OSPF Restart" §1 <https://www.rfc-editor.org/rfc/rfc3623.html> · RFC 4724 "Graceful Restart Mechanism for BGP" §1 · §3 · §4.2 <https://www.rfc-editor.org/rfc/rfc4724.html> · RFC 5880 "Bidirectional Forwarding Detection (BFD)" §2 · §4.1 <https://www.rfc-editor.org/rfc/rfc5880.html>
   - OpenFlow Switch Specification 1.5.1(ONF, 2015) §2 · §5.2 · §5.4 · §6.3.5 · §6.5 <https://opennetworking.org/wp-content/uploads/2014/10/openflow-switch-v1.5.1.pdf>
 - 논문 · 사건 보고 · 사업자의 글
@@ -428,7 +429,7 @@ WARN refresh: empty table rejected, keeping last known good
   - Google Cloud Networking Incident #19009(2019-06-02) <https://status.cloud.google.com/incident/cloud-networking/19009>
   - AWS Builders' Library, "Static stability using Availability Zones"(2019-12-05) <https://aws.amazon.com/builders-library/static-stability-using-availability-zones/>
 - 구현의 문서 · 소스(2026-12-24에 받은 것)
-  - FRR 문서 "About FRR" <https://github.com/FRRouting/frr/blob/master/doc/user/about.rst> · "Zebra"(`-r` · `show ip route`의 `>` · `*`) <https://github.com/FRRouting/frr/blob/master/doc/user/zebra.rst>
+  - FRR 문서 "About FRR" <https://github.com/FRRouting/frr/blob/master/doc/user/about.rst> · "Zebra"(`-r` · `-K` · `show ip route`의 `>` · `*`) <https://github.com/FRRouting/frr/blob/master/doc/user/zebra.rst>
   - 리눅스 `include/uapi/linux/rtnetlink.h`(`RTPROT_*`) <https://github.com/torvalds/linux/blob/master/include/uapi/linux/rtnetlink.h> · `Documentation/networking/openvswitch.rst` <https://github.com/torvalds/linux/blob/master/Documentation/networking/openvswitch.rst> · rtnetlink(7) · ip-route(8) · ip-monitor(8)(이 PC의 매뉴얼)
   - Open vSwitch `vswitchd/vswitch.xml`(`fail_mode`) <https://github.com/openvswitch/ovs/blob/main/vswitchd/vswitch.xml> · ovs-vsctl(8) `get-fail-mode` · ovs-ofctl(8) `dump-flows` <https://github.com/openvswitch/ovs/tree/main/utilities>
 - 교재
