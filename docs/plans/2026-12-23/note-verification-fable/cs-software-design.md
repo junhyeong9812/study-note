@@ -1077,3 +1077,140 @@
 - 질문이 "두 가지" · "어떤 실패를 막나"처럼 수나 까닭을 물으면, 정답의 항목마다 정리 글에 그 말이 있는지 하나씩 짚는다(47 · 50 — 이름만 있고 까닭이 없거나, 둘 중 하나만 있었다).
 - 정답이 원본 주제의 번호(L3 · L4 같은 것)로만 가리키면 정리 글에 그 번호의 풀이가 있는지 본다(49).
 - "A 를 사고 B 를 낸다" 꼴의 맞교환 문장은 어느 쪽이 값인지 거꾸로 읽히지 않는지 본다(49). 판 마디가 없는 docs.spring.io 주소는 쪽의 `<meta name="version">` 으로 지금 여는 판을 알 수 있다.
+
+## 묶음 11 (2026-12-23) — 51 ~ 56
+
+기준: `origin/main` a6b11ef7 · 시작할 때의 HEAD f406735c · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치. 이 묶음은 영역의 마지막 여섯 주제다.
+
+### 51-legacy-change-techniques
+
+본 것: `2-summary.md` 327줄 · `1-question.md` 19줄 · `3-answer.md` 92줄.
+
+대조한 출처: 『Working Effectively with Legacy Code』 출판사 공개 샘플(목차 — 2장 "Working with Feedback" 안의 "The Legacy Code Change Algorithm … 18" · 3장 "Sensing and Separation" · 6장의 Sprout Method 59 · Sprout Class 63 · Wrap Method 67 · Wrap Class 71 · 11장 "Reasoning About Effects" · "Effect Propagation" · 12장 "Interception Points" · "Judging Design with Pinch Points" · 23장 "Lean on the Compiler … 315" · 25장의 기법 이름을 세어 24개 / 머리말 "To me, legacy code is simply code without tests." · "The refactorings in Dependency-Breaking Techniques are special in that they are meant to be done without tests, in the service of putting tests in place." / 4장 "A seam is a place where you can alter behavior in your program without editing in that place." · "Every seam has an enabling point, a place where you can make the decision to use one behavior or another." · "Let's look at a Java example: cell.Recalculate();" · `buildMartSheet()` 예와 "Is the call to Recalculate an object seam? No. There is no enabling point." · "the enabling point is the argument list of buildMartSheet" · "If you use link seams, make sure that the difference between test and production environments is obvious." · "If we can replace behavior at seams, we can selectively exclude dependencies in our tests. We can also run other code where those dependencies were if we want to sense conditions in the code") · Agile in a Flash 의 글(다섯 단계 — identify change points · find test points · break dependencies · write tests · make changes and refactor) · Mark Needham 의 글(sprout method / class · wrap method / class 의 한 줄 풀이, "Typically the decorator pattern") · Danilo Sato "ParallelChange"("13 May 2014" · "also known as expand and contract" · 세 단계의 풀이 · "in the case of external clients, this will be the longest phase" · "The migrate phase can be short, but it is an alternative to leaning on the compiler to find all the usages that need to be fixed." · "A variant implementation … is to implement the old method in terms of the new API" · "If the contract phase is not executed you might end up in a worse state than you started" · "Adding deprecation notes, documentation or TODO notes").
+
+다시 계산한 것: 실험 C 의 수끼리(A1 + A2 = 41파일 · B 의 1 + 10 × 4 + 1 = 42 번의 파일 변경 가운데 `Billing.java` 가 두 번 · 이른 contract 의 20건 = 남은 두 묶음 × 10)와 관찰 · 6번 정답의 "점검한 지점(B1 · B2-1 · B2-3 · B3)"이 출력의 줄임 표기와 맞다. 실험(JDK 21 · git)은 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:24 | 이해 | "50(Strangler Fig)이 시스템을 통째로 옮기는 법이라면, 이 노트는 그 안의 코드 한 줄을 바꾸는 법이다." → "50(Strangler Fig)이 시스템 하나를 기능 단위로 조금씩 옮기는 법이라면, …" | 50번 정리 글은 Strangler Fig 를 "통째로 다시 짓는 대신, 방 하나씩 고치며"(쉬운 예) · "기능을 하나씩 옮기고 … 점진 이전"(핵심 문장)으로 풀고, "통째로 바꾸는" 쪽을 이 패턴이 맞지 않는 경우로 든다. "통째로 옮기는 법"은 그 반대(한 번에 갈아 끼우기)로 읽힌다. 크기의 대비(시스템 하나 ↔ 코드 한 줄)는 남겼다. | 고침 |
+
+그대로 둔 것: 3번 질문의 `buildMartSheet()` 라는 메서드 이름은 정리 글에 없지만(정리 글은 "메서드 안에서 `new FormulaCell(...)`"), 묻는 것은 정리 글의 두 줄로 풀린다. 9번 정답의 "404"와 2번 정답의 "깊은 private 메서드"는 정리 글보다 자세할 뿐 답을 바꾸지 않는다. 「동작·원리」 100줄의 3장 풀이는 글이 스스로 `[?]` 로 밝혀 두었다(3장 본문은 샘플에 없다).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 52-complexity-metrics
+
+본 것: `2-summary.md` 285줄 · `1-question.md` 18줄 · `3-answer.md` 90줄.
+
+대조한 출처: McCabe "A Complexity Measure"(1976 — "v(G) = e − n + p" · 프로그램에는 "v = e − n + 2p" · 성질 여섯("v(G) ≥ 1" · "the maximum number of linearly independent paths in G; it is the size of a basis set" · "Inserting or deleting functional statements to G does not affect v(G)" · "Inserting a new edge in G increases v(G) by unity" · "depends only on the decision structure of G") · "a 50 line program consisting of 25 consecutive "IF THEN" constructs. Such a program could have as many as 33.5 million distinct control paths" · "10 which seems like a reasonable, but not magical, upper limit" · "The only situation in which this limit has seemed unreasonable is when a large number of independent cases followed a selection function (a large case statement)" · "compound predicates such as IF "c1 AND c2" THEN are treated as contributing two to complexity … more convenient to count conditions instead of predicates" · "v is only the minimal number of independent paths that should be tested. There are often additional paths to test.") · SonarSource 백서(지금도 "29 August 2023, Version 1.7" — 세 규칙의 원문 · "it accurately calculates the minimum number of test cases required to fully cover a method" · "each method has a minimum Cyclomatic Complexity score of one …" · "A switch and all its cases combined incurs a single structural increment." · 논리 연산자 열 · 람다 · 중첩 메서드는 중첩 단계만 올림) · PMD 저장소의 `pmd_releases/7.28.0` 규칙 소스(`CyclomaticComplexityRule` — `defaultValue(80)` · `defaultValue(10)` · `classWmc >=` · `cyclo >=` / `CognitiveComplexityRule` — `defaultValue(15)` · `cognitive >= reportLevel` / `NPathComplexityRule` — `defaultValue(200)` · `npath >= reportLevel` / `AvoidDeeplyNestedIfStmtsRule` — `defaultValue(3)`) · 같은 파일의 `pmd_releases/7.30.0`(가장 새 릴리스 2026-11-27 — 네 규칙의 기본값과 비교식이 그대로다) · PMD 규칙 문서("The NPath complexity of a method is the number of acyclic execution paths through that method … That metric grows exponentially, as it multiplies the complexity of statements in the same block." · "A threshold of 200 is generally considered the point …") · sonar-java master 의 `CognitiveComplexityMethodCheck`(`@Rule(key = "S3776")` · `DEFAULT_MAX = 15` · `if (total > max)`) · `MethodComplexityCheck`(`S1541` · `DEFAULT_MAX = 10` · `if (size > max)`).
+
+다시 계산한 것: `fee` 의 N 7 · E 8 → V 3 · NPath 4 · 인지 4(`if` 둘 + `else` 둘) · 실험 b 의 11(1 + 2 + 3 + 4 + `else` 1) · 4 · 실험 c 의 14(`if` 8 + `&&` 5 + 1) · 쪼갠 쪽 순환 3 + 4 + 7 + 5 = 19 · 인지 2 + 3 + 6 + 4 = 15 · 백서 예의 합 9(1 + 2 + 3 + 1 + 2) · 2^25 = 33,554,432("3,350만"). 실험(PMD · JDK 21)은 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:279 | 낡음 | "… · 문서 <https://docs.pmd-code.org/latest/pmd_rules_java_design.html>" → 끝에 "(2026-12-23 현재 이 주소는 7.30.0의 쪽을 연다 — 위 네 규칙의 기본값과 `>=` 비교는 7.30.0 소스에서도 그대로다)"를 더함 | 같은 줄이 "PMD 7.28.0"의 설명이라고 적는데 `latest` 주소는 지금 7.30.0 의 쪽을 연다(쪽 안의 판 표기 "7.30.0" · 릴리스 2026-11-27). 네 규칙의 `defaultValue` 와 `>=` 비교는 7.30.0 소스에서도 같다(바뀐 것은 방문자 메서드의 반환 꼴뿐). 본문의 "PMD 7.28.0"은 실험에 쓴 판이라 두었다. | 고침 |
+
+그대로 둔 것: sonar-java 의 "2026-10-02 조회"는 날짜를 밝힌 기록이고 master 의 값도 지금 같다. 「동작·원리」 2절의 백서 문장 풀이("완전히"는 기저 경로 기준)는 글이 "해석"이라고 밝혀 두었다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 53-code-forensics-hotspots
+
+본 것: `2-summary.md` 268줄 · `1-question.md` 19줄 · `3-answer.md` 77줄.
+
+대조한 출처: code-maat README(git2 로그 꼴 `--pretty=format:'--%h--%ad--%aN' --no-renames` · 제외 경로 `-- . ":(exclude)vendor/*"` · 옵션 표의 기본값 `--min-revs 5` · `--min-shared-revs 5` · `--min-coupling 30` · `--max-changeset-size 30` "Maximum number of modules in a change set if it shall be included in a coupling analysis" · 분석 이름 `main-dev` · `main-dev-by-revs` · `authors` · `revisions` · `summary` · "the coupling analysis also supports `--verbose-results`") · 소스 `logical_coupling.clj`("revisions divided by the average number of revisions" — `(m/as-percentage (/ shared-revs average-revs))` · `:average-revs (math/ceil average-revs)`) · 릴리스 목록(가장 새 것이 v1.0.4 2023-02-20) · 출판사 쪽의 『Your Code as a Crime Scene, Second Edition』("Pages: 336" · "Published: February 2024" · 목차 "Be Aware That Hotspots Reflect Probabilities" · "Calculate Complexity Trends from Your Code's Shape" · "Understand Change Coupling Algorithms" · "Measure the Truck Factor in Unhealthy Code" · "Build a Knowledge Map of Your System") · 『Software Design X-Rays』("Published: March 2018" · 목차의 둘째 장 "Identify Code with High Interest Rates" 와 그 아래 "Prioritize Technical Debt with Hotspots" · 셋째 장 "Coupling in Time").
+
+다시 계산한 것: 핫스팟 점수 여섯(40/60 × 2141/7000 = 0.20 · 60/60 × 811/7000 = 0.12 · 3/60 × 7000/7000 = 0.05 · 55/60 × 236/7000 = 0.03 · 10/60 × 410/7000 = 0.01 · 30/60 × 81/7000 = 0.01) · degree 55 ÷ 57.5 = 95.7 → 95 · 평균 57.5 의 올림 58 · 지지도 55/203 = 0.271 · 신뢰도 55/60 = 0.92 · 55/55 = 1.00 · `main-dev` 의 비율 넷(202/213 = 0.95 · 602/643 = 0.94 · 302/363 = 0.83 · 122/178 = 0.69) · `main-dev-by-revs` 의 비율 넷(10/12 = 0.83 · 30/42 = 0.71 · 19/62 = 0.31 · 17/57 = 0.3) · 40 × 39 ÷ 2 = 780 · `git shortlog` 의 10 + 1 + 1 = 12 가 `authors` 의 `3,12` 와 맞다. 실험(합성 저장소 · JDK 21 · code-maat jar)은 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:41 | 문장 | "- Tornhill 2판 목차 절 「Be Aware That Hotspots Reflect Probabilities」, 『X-Rays』 목차 「…」·「…」. 핫스팟은 **확률적 우선순위**다. 결함이 거기 있다는 증명이 아니다." → "- 핫스팟은 **확률적 우선순위**다. 결함이 거기 있다는 증명이 아니다. 근거로 본 것은 절 제목이다 — Tornhill 2판 목차의 「…」, 『X-Rays』 목차의 「…」·「…」." | 첫 문장이 서술어 없이 절 제목만 늘어놓고 끝나, 무엇을 말하려는 줄인지가 둘째 문장에서야 나온다. 말하려는 것을 앞에 두고 절 제목을 근거로 뒤에 붙였다. 절 제목 셋과 "목차로만 보았다"는 한정은 그대로다. | 고침 |
+| `2-summary.md`:92 · 121 | 이해 | 코드 주석은 "'아는 사람 0명' 파일이 절반을 넘을 때의 인원", 출력 줄은 "파일 절반 이상이 '아는 사람 0명'이 될 때까지"다 — "넘을 때"와 "이상"이 다르다. | 분석 코드(`Forensics.java`)가 저장소에 없어 어느 쪽이 맞는지 알 수 없다. 파일 40개에서 정확히 20개가 되는 경우에만 결과가 갈린다. 출력 줄은 실험 기록이라 손대지 않았다. | 확인하지 못함 |
+
+그대로 둔 것: 「적용」 1절의 명령 예 `--after=2025-10-01` 은 쓴 때(2026-10)의 "최근 12개월"을 든 예다. 『X-Rays』의 "저자 인터뷰로 확인"은 어느 인터뷰인지 글에 없어 대조하지 않았고, 그 줄이 옮긴 것은 절 제목뿐이다.
+
+문장 다듬기: 1줄 · 대표 하나(위 표의 41줄).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 1.
+
+### 54-designing-for-deletion
+
+본 것: `2-summary.md` 328줄 · `1-question.md` 19줄 · `3-answer.md` 111줄.
+
+대조한 출처: tef "Write code that is easy to delete, not easy to extend."("2016-02-13" · EWD 1036 인용 "we should not regard them as "lines produced" but as "lines spent"" · "If we see 'lines of code' as 'lines spent', then when we delete lines of code, we are lowering the cost of maintenance." · "repeat yourself to avoid creating dependencies, but don't repeat yourself to manage them" · "The more consumers of an API you have, the more code you must rewrite to introduce changes." · "The programmers using your function will not rely on what you document, but what they observe. It's simpler to delete the code inside a function than it is to delete a function." · Parnas 인용 · "it is more important that 'each hard problem is only handled by one module'" · "Loose coupling is about being able to change your mind without changing too much code." · "Code that is loosely coupled isn't necessarily easy-to-delete, but it is much easier to replace, and much easier to change too." · "A single util file will always grow until it is too big and yet too hard to split apart." · "Writing extensible code is hoping that in three months time, you got everything right. Writing code you can delete is working on the opposite assumption.") · Hodgson "Feature Toggles"("09 October 2017" · 절 이름 "De-coupling decision points from decision logic" · "Inversion of Decision" · "Managing the carrying cost of Feature Toggles" · Toggle Point · Toggle Router · "adding a toggle removal task onto the team's backlog whenever a Release Toggle is first introduced" · "expiration dates" · ""time bombs" which will fail a test (or even refuse to start an application!)" · "placing a limit on the number of feature flags") · JEP 277("Release 9" · `forRemoval()` — "earmarked for removal in a future release" · `since()` · "removal warnings" · `@SuppressWarnings("deprecation")` 로 막아 둔 자리에도 removal 경고가 나오게 한 까닭) · JDK 21 의 `jdeps` 문서("-filter:package Filters dependences within the same package. This is the default." · "-filter:none") · 이 저장소의 `cs/reliability/24-feature-flag-lifecycle/2-summary.md`(Knight Capital — 플래그 재사용 · 여덟 대 중 한 대).
+
+다시 계산한 것: 실험 F2 의 제거 커밋(scattered — 다섯 파일이 각각 +1 −5 · `Flags.java` +1 −1 → "6 insertions(+), 26 deletions(-)" / central — +1 −3 과 −1 → "1 insertion(+), 4 deletions(-)") · 실험 F1 의 정적 후보 셋에서 적재된 하나를 빼면 둘. 실험(JDK 21)은 다시 돌리지 못했다 — `jdeps` 와 `javac` 의 출력 줄은 문서 · JEP 과 대조했다.
+
+본 것 · 문제 없음. 고친 곳이 없다.
+
+그대로 둔 것: 정리 글이 `jdeps --help` 의 말로 옮긴 "Filter dependences …"는 온라인 문서의 "Filters dependences …"와 한 글자 다르다 — 글이 근거로 든 것은 도구의 도움말 출력이고 이 PC 에는 JDK 21 이 없어 그 출력을 보지 못했다(뜻은 같다). tef 의 "It's simpler to delete …"를 "쉽다"로 옮긴 것은 뜻이 같다. 10번 정답의 "기동을 거부하는"은 Hodgson 의 괄호 안 말이고 정리 글의 "시한폭탄"을 더 풀었을 뿐이다. 실험 F3 의 주석 "2026-12 제거 예정"은 예시 코드의 글이다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 55-design-symptom-index
+
+본 것: `2-summary.md` 488줄 · `1-question.md` 19줄 · `3-answer.md` 95줄.
+
+대조한 것: 이 주제는 다른 주제의 「장애 시나리오와 대처」를 `NN-k` 로 가리키는 색인이다. 정리 글과 정답의 `NN-k` 를 모두 뽑아(링크 꼴과 글자 꼴 — 정리 글 약 200줄에 걸쳐 있다) 가리키는 주제에 그 번호의 시나리오가 있는지와 링크의 폴더 이름이 번호와 맞는지를 기계로 보았다 — 없는 번호 0 · 어긋난 폴더 0. 그다음 줄마다 색인의 증상 · 원인 칸과 가리킨 시나리오의 제목을 나란히 놓고 읽었다(의심한 넷 — `49-1` 의 캐시 키 · `02-2` 의 내부 컬렉션 · `45-1` 의 `NoSuchFieldError` · `10-1` 의 사본 — 은 그 시나리오의 본문까지 읽어 맞음을 확인했다). 색인이 옮긴 수와 메시지는 가리킨 주제의 정리 글에서 찾아 대조했다 — 32 의 "3/3" · 10 의 "8개 중 4개 … 타입 정보를 주면 5개" · 34 의 Express 5.2.1 "1505" · Koa 2.16.4 · 43 의 "103" · "1001" · Jackson 2.22.3 · Hibernate ORM 7.4.11 · 27 의 "6 files changed, 19 insertions" 대 "1 file changed, 10 insertions" · 44 의 4파일 · 12 의 "7 files changed, 20 insertions(+), 8 deletions(-)" · 29 의 `6 pass, 0 fail` · `label=?` · 45 의 서비스 3개 · 09 의 "31 insertions(+), 25 deletions(-)" · 21 의 "최대 2배" · 25 의 6.3.5절 · 실험 E · 36 의 `overriding is disabled` · `주입된 구현=Default` · 24 의 `NOT VALID` · 33 의 C3 · `cannot get proxied via CGLIB` · 39 의 `package comp.web does not exist` · 40 의 `cyclic dependence involving a` · 「관련 주제·근거」의 도구 판 열한 가지. 바깥 출처는 JEP 358("the variable name if a local variable table is available, otherwise "<parameter i>" or "<local i>"" · Release 14)과 커리큘럼 §12 머리말("크래시가 아니라 **변경 비용 폭증·조용한 결합**으로 보인다").
+
+돌려 본 것: 「적용」 2절의 git 명령 가운데 변경 빈도 줄 · 공동 변경 awk · 작성자 분포 줄을 커밋 다섯 개짜리 임시 저장소(두 파일이 네 번 함께 바뀌게 만든 것)에서 돌려 `4 Order.java + OrderMapper.java` 꼴의 출력이 글과 같게 나왔다. JDK 21 실험(보존 정책 · helpful NPE · sealed `switch`)은 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:428 | 이해 | "바뀐 파일을 사본과 통과 계층으로 분류한다(§동작·원리 결정 트리)." → "… 분류한다(「쓰이는 자료구조·알고리즘」의 "파일 N개" 결정 트리 그림)." | "파일 N개" 결정 트리 그림은 「동작·원리」가 아니라 「쓰이는 자료구조·알고리즘」에 있다(271 ~ 278줄 — 같은 절의 266줄이 "아래 "파일 N개" 그림이 그렇다"고 가리킨다). 「동작·원리」에는 표만 있다. | 고침 |
+
+그대로 둔 것: 7번 질문(`@Audited` 가 조용히 꺼짐)의 칸은 정리 글의 6절 줄("404, 오류·경고 없음")과 「실행 확인」의 관찰에서 따라 나온다. 8번 정답의 둘째 줄이 `25-4` 를 함께 드는 것은 정리 글의 옆 줄("테스트에 DB·mock 도배")의 leaf 다. 4번 정답의 대처("final 을 떼거나 … JDK 프록시")는 33번의 내용이고 질문이 묻는 것은 아니다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 56-design-incidents
+
+본 것: `2-summary.md` 410줄 · `1-question.md` 19줄 · `3-answer.md` 90줄.
+
+대조한 출처: Leveson–Turner 논문의 원 지면 스캔(24쪽 — "Between June 1985 and January 1987, six known accidents involved massive overdoses" · "Eleven Therac-25s were installed: five in the US and six in Canada" · "The machine was recalled in 1987 for extensive design changes, including hardware safeguards against software errors." · "there is no guarantee that the documentation itself is correct" · "AECL claims proprietary rights to its software design … we can build a rough picture of it" · "decided not to duplicate all the existing hardware safety mechanisms and interlocks" · "the software allows concurrent access to shared memory, that there is no real synchronization aside from data stored in shared variables, and that the "test" and "set" for such variables are not indivisible operations" · "The quality assurance manager was apparently unaware that some Therac-20 routines were also used in the Therac-25" · 여섯 사고의 날짜와 수(June 3, 1985 "one or two doses of radiation in the 15,000- to 20,000-rad range" · "Typical single therapeutic doses are in the 200-rad range" / July 26, 1985 "H-tilt" · "no dose" · "treatment pause" · "repeated this process four times after the original attempt" · "between 13,000 and 17,000 rads" · "at least five orders of magnitude" / March 21, 1986 "Malfunction 54" · "dose input 2" · "6 monitor units delivered, whereas the operator had requested 202" · "16,500 to 25,000 rads in less than 1 second over an area of about 1 cm" · April 7 복귀 / April 11 · May 1, 1986 · Fritz Hager · "(at the center of the field) to be 25,000 rads" / April 15 의 키캡 · 절연 테이프 서한 / May 2, 1986 FDA / January 17, 1987 "4 and 3 rads, plus a 79-rad" · "86 rads" · "4,000 to 5,000" · "8,000 to 10,000" · "The patient died in April" / February 10, 1987 "Notice of Adverse Findings" / "On July 21, 1987, AECL issued the fifth and final") · Tyler 결함(MEOS 의 상위 · 하위 바이트 · "takes about 8 seconds" · Ptime · "only indicates that the cursor has been down to the command line, not that it is still there. A potential race condition is set up." · 두 가지 수정) · Yakima 결함("Since the Class3 variable is 1 byte, it can only contain a maximum value of 255 decimal. Thus, on every 256th pass …" · "the Class3 variable is set to some fixed nonzero value each time through Set-Up Test instead of being incremented" · "would have prevented the Yakima accident") · "five to three" · Miller 의 1987-01-26 회의 기록과 "operator action within very narrow time-frame windows was necessary" · "The Therac-25 software "lied" to the operators" · "the reasons for design decisions should be recorded so that decisions are not inadvertently undone in future modifications" · 기여 요인 넷 · "Both conclusions are overly pessimistic. We must approach the problem of accidents in complex systems from a system-engineering point of view and consider all possible contributing factors.") · GAO-14-694 전문(66쪽 — "when key technical requirements were unknown, including the number and composition of states to be supported and, importantly, the number of potential enrollees" · "From September 2011 to February 2014, FFM obligations increased from $56 million to more than $209 million. Similarly, data hub obligations increased from $30 million to nearly $85 million." · "moving an assessment of FFM readiness from March to September 2013 … and did not receive required approvals. As a result, CMS launched Healthcare.gov without verification that it met performance requirements." · "only 65 percent of the FFM and 75 percent of the data hub would be ready by September 2013" · "In April 2013, CMS extended the requirements analysis and design phase." · "In April and November 2013, CMS provided written concerns" · "about $267,000" · "$91 million in January 2014 … over $175 million" as of June 2014 · "only one of the three key components … the plan management module was complete") · HHS OIG OEI-06-14-00350 전문("of the 60 Federal Marketplace contracts, 55 were awarded under previously established contracts" 13쪽 · "only four contractors submitted proposals for the FFM build, and only that of CGI Federal was deemed technically acceptable" · "January 2012 Technical Direction Letter (TDL) … cannot alter the contract cost" 17쪽 · 가족 신원 확인 19쪽 · 시스템 통합 책임자 22쪽 · "36 States, including 7 State-partnership marketplaces" 27쪽 · "did not request additional time or formally request that CMS delay the launch" 28쪽 · "250,000 concurrent users" · "within 2 hours of launch" · "five times the number of simultaneous users anticipated" · "only six consumers" 32쪽 · "a small, one-lane onramp to a major highway" · "did not know that all visitors to the website would have to enter through the EIDM system" · anonymous shopper 와 CMS 의 확인 · "The FFM was actually the bigger problem …" 33쪽 · "responsible for monitoring their own systems and unable to see other systems" 34쪽 · "42 percent in early November to over 90 percent" · "more than 35,000 concurrent users" · "waiting rooms" 39쪽 · "Most critical was the absence of clear leadership" · "5.4 million" · "You can't test what is not built." · "ruthless prioritization").
+
+출처를 연 길: GAO 사이트는 자동 요청을 막아(403) `curl` 로는 열리지 않았다 — 가져오기 도구로 Highlights 쪽을 읽고, 같은 도구가 내려받아 둔 전문 PDF 를 글자로 풀어 대조했다. 논문의 재수록 HTML 주소는 본문을 열지 못했다(아래 표). 받아 둔 원문은 저장소에 싣지 않았다.
+
+다시 계산한 것: 1,024 ÷ 256 = 4(모형의 "check skipped on 4 passes") · 처방 4 + 3 + 79 = 86 rad. 모형(JDK 21)은 다시 돌리지 못했다(이 PC 에는 컴파일러가 없다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:152 | 질문정답 | "Leveson–Turner의 결론은 "소프트웨어 버그 하나"가 아니다. 논문은 기여 요인으로 …" → 두 문장 사이에 "논문은 원인을 소프트웨어 오류로 돌리면 남는 결론이 "완벽한 소프트웨어를 만든다"와 "이런 시스템에 소프트웨어를 쓰지 않는다" 둘뿐이고 둘 다 지나치게 비관적이라고 적는다. 그래서 사고를 시스템 공학의 눈으로 보고 기여 요인을 모두 따지라고 한다."를 더함 | 5번 질문이 "왜 경계했나"를 묻고 정답이 이 까닭을 답하는데, 정리 글에는 기여 요인 넷만 있고 까닭이 없었다. 원문: "If we assign software error as the cause of the Therac-25 accidents, we are forced to conclude that the only way to prevent such accidents in the future is to build perfect software … or not to use software at all in these types of systems. Both conclusions are overly pessimistic. We must approach the problem of accidents in complex systems from a system-engineering point of view and consider all possible contributing factors." | 고침 |
+| `2-summary.md`:406 | 낡음 | "… 저자 허락 재수록 HTML(같은 본문) <…/Therac_1.html>(1~5쪽)." → "(1~5쪽 — 2026-12-23 현재 이 주소는 학과 첫 화면으로 넘어가 본문이 열리지 않는다. 원 지면 스캔은 열린다)." | 그 주소는 지금 https 로 넘어간 뒤 `Therac_1` ~ `Therac_5` 가 모두 같은 학과 첫 화면을 돌려준다(쪽 제목 "Computer Science and Engineering | College of Engineering | Michigan State University"). 서버 인증서를 이 PC 가 확인하지 못해 인증서 확인을 끄고 열어 본 결과다. 원 지면 스캔(24쪽)은 열리고 이 묶음의 대조는 모두 그것으로 했다. | 고침 |
+| `2-summary.md`:408 | 낡음 | "… <https://oig.hhs.gov/oei/reports/oei-06-14-00350.pdf> — 요약 …" → 주소 뒤에 "(2026-12-23 현재 이 주소는 PDF가 아니라 보고서 소개 쪽으로 넘어간다. 전문 PDF는 그 쪽에 걸린 <https://oig.hhs.gov/documents/evaluation/2981/OEI-06-14-00350-Complete%20Report.pdf>이고, 아래 쪽 번호는 이 PDF의 인쇄 쪽 번호와 맞다)"를 더함 | 옛 주소는 301 로 `/reports/all/2016/healthcaregov-case-study-of-cms-management-of-the-federal-marketplace/` 로 넘어간다. 그 쪽에 걸린 PDF 에서 글이 든 쪽 번호 열(13 · 17 · 19 · 22 · 27 · 28 · 32 · 33 · 34 · 39쪽)이 인쇄 쪽 번호와 맞는 것을 쪽마다 확인했다. | 고침 |
+
+그대로 둔 것: GAO 의 주소는 사람이 여는 브라우저에서 열리는지 이 PC 에서 볼 수 없어 손대지 않았다(자동 요청에만 403). 7번 정답의 "시험 환경도 부족했다" · "제때 출시를 시험·문제 해결보다 우선했다"와 8번 정답의 "필요한 승인을 받지 않았다"는 OIG · GAO 원문에 있는 말이고 정리 글의 답("부품이 너무 늦게 도착")을 바꾸지 않는다. 해석 표의 leaf 대응(`13-1` 을 "부품 단위 초록" 줄에 든 것 등)은 글이 "해석"이라고 밝혀 둔 것이라 두었다. Tphase 의 값(1 · 3 · 2)은 본문의 "from 1 (Data Entry) to 3 (Set-Up Test)"까지만 글자로 확인했고 2(Set-Up Done)는 그림 안의 글이라 스캔에서 글자로 읽히지 않았다 — 본문은 Set-Up Test 다음이 Set-Up Done 임을 적는다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 11 의 합
+
+- 본 줄: 2,774줄(여섯 주제 · 세 파일씩).
+- 고침 7: 사실 0 · 질문정답 1 · 낡음 3 · 이해 2 · 문장 1. 구조 제안 0 · 확인하지 못함 1.
+- 질문의 글을 고친 곳: 없음. 정답 글을 고친 곳도 없다(바뀐 파일은 다섯 주제의 `2-summary.md` 뿐이고 54 는 고친 곳이 없다).
+- 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 10/10(51 · 53 · 54 · 55 · 56) · 9/9(52)로 앞뒤 같음 · 파일 목록 같음 · `1-question.md` 변경 없음.
+- 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작과 같음) · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치.
+- 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 다른 영역에 알릴 것 (묶음 11)
+
+- `oig.hhs.gov/oei/reports/….pdf` 꼴의 옛 주소는 보고서 소개 쪽으로 넘어간다(전문 PDF 는 `oig.hhs.gov/documents/…` 아래). OIG 보고서를 이 꼴로 단 다른 글이 있으면 볼 일이다.
+- `gao.gov` 는 자동 요청을 403 으로 막는다 — GAO 보고서를 근거로 단 글을 대조할 때 `curl` 로는 열리지 않는다.
+- `docs.pmd-code.org/latest/…` 는 지금 PMD 7.30.0 의 쪽을 연다. "7.28.0"과 이 주소를 함께 단 글이 다른 영역에 있으면 볼 일이다(이 저장소를 찾아본 바로는 `software-design/52` 뿐이다).
+- Therac-25 논문의 재수록 HTML(`cse.msu.edu/~cse470/…/Therac_N.html`)은 본문이 열리지 않는다. 이 주소를 단 글은 이 저장소에 `software-design/56` 하나다.
+
+### 다음 묶음이 알아야 할 것 (묶음 11 뒤)
+
+- 이 영역의 주제는 56 까지다 — 남은 묶음이 없다.
+- 색인 꼴의 주제(다른 주제의 시나리오를 번호로 가리키는 글)는 가리킴 번호를 모두 뽑아 "그 번호의 시나리오가 있는가 · 폴더 이름이 번호와 맞는가"를 기계로 먼저 보고, 그다음 증상 칸과 시나리오 제목을 나란히 읽는다(55 — 어긋난 번호는 없었고, 어긋난 것은 글 안의 절을 가리키는 말 하나였다).
+- 정부 · 대학 사이트의 주소는 그 사이 옮겨 간 것이 많다 — 근거 줄의 주소는 열리는지와 여는 것이 그 문서인지를 함께 본다(56 — 둘이 옮겨 갔다).
