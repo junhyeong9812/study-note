@@ -62,7 +62,7 @@
 
 - 원인
   - 닫힌 판(`while (lo <= hi)`)에 반열린 판의 `hi = mid`를 섞음: `lo == hi == mid`일 때 `hi = mid`가 아무것도 안 바꿔 제자리다.
-  - `lo = mid`: 구간이 2칸일 때 `mid = lo`라 `lo`가 안 움직인다.
+  - `lo = mid`: 구간이 2칸 이하일 때 `mid = lo`라 `lo`가 안 움직인다.
   - 처방: 판 하나로 고정하고, "mid가 아직 답 후보인가"로 `hi = mid`(남김)와 `mid - 1`(버림)을 정한다([binary-search 2](../06-binary-search/2-summary.md)).
 - 같은 모양의 다른 사례
   - 펜윅 트리 `add`에 0 인덱스: `0 & -0 == 0`이라 `x`가 안 움직이고 `0 <= n`이 계속 참([data-structure/17-fenwick-tree](../../data-structure/17-fenwick-tree/2-summary.md) 장애 1).

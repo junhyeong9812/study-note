@@ -216,7 +216,7 @@ HashSet  | n=10,000      1.61 ms | n=20,000      3.54 ms (x2.2) | n=40,000      
 
 | 보이는 것 (메시지·수치·도구 판) | 흔한 원인 | 첫 진단 | leaf |
 |---|---|---|---|
-| CPU 한 코어 100%, 덤프 여러 장이 같은 `search` 프레임·같은 줄 | 닫힌 판(`lo <= hi`)에 `hi = mid`(`lo == hi`인 1칸에서 제자리), 또는 `lo = mid`(구간 2칸에서 제자리) | 판(닫힌/반열린)과 갱신식이 한 판으로 맞나 | [binary-search 2](../06-binary-search/2-summary.md) |
+| CPU 한 코어 100%, 덤프 여러 장이 같은 `search` 프레임·같은 줄 | 닫힌 판(`lo <= hi`)에 `hi = mid`(`lo == hi`인 1칸에서 제자리), 또는 `lo = mid`(구간 2칸 이하에서 제자리) | 판(닫힌/반열린)과 갱신식이 한 판으로 맞나 | [binary-search 2](../06-binary-search/2-summary.md) |
 | `ArrayIndexOutOfBoundsException: Index -1073741824 out of bounds for length 1073741825`(가상 배열 실험, OpenJDK 21.0.12) | `(low + high)`가 `int` 최대를 넘어 음수 | n이 2^30 근처 이상인가, 중간값 계산식 | [binary-search 1](../06-binary-search/2-summary.md) · [43-alg-incidents](../43-alg-incidents/2-summary.md) 사건 1 |
 | `Arrays.binarySearch`가 음수(없음), 선형으로 훑으면 있음 | 정렬 안 됨, 정렬·탐색 비교자 다름 | 디버그 빌드에서 `isSorted` | [binary-search 3](../06-binary-search/2-summary.md) · [algorithm-basics 4](../01-algorithm-basics/2-summary.md) |
 | 펜윅 `add` 한 번이 끝나지 않음(테스트 30초 제한) | 1-base 구조에 0 인덱스 — `0 & -0 == 0` | 진입점에서 `+1` 했나 | [data-structure/17-fenwick-tree](../../data-structure/17-fenwick-tree/2-summary.md) 장애 1 |
