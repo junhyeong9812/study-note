@@ -209,7 +209,7 @@ smartctl -a /dev/sdX                              # 재할당·보류 섹터 수
 - **보이는 형태**: `dmesg`에 남은 디스크의 읽기 오류(`I/O error`, `Medium Error`/`Unrecovered read error` 류), `/proc/mdstat`의 두 번째 `(F)` 표시, 앱의 `EIO`.
 - **원인**
   - RAID5는 재구축 동안 중복이 없다. 남은 디스크 전부를 끝까지 읽어야 한다.
-  - 그때 다른 디스크의 읽을 수 없는 섹터(LSE, 데이터시트의 말로는 URE — unrecoverable read error, 복구 불가 읽기 오류)나 고장이 나면 그 스트라이프는 되살릴 수 없다(OSTEP 45.2).
+  - 그때 다른 디스크의 읽을 수 없는 섹터(LSE. 복구 불가 읽기 오류, 곧 URE(unrecoverable read error)라고도 한다)나 고장이 나면 그 스트라이프는 되살릴 수 없다(OSTEP 45.2).
   - 같은 시기에 산 디스크는 비슷한 시기에 늙는다는 경험칙이 있다 [?].
 - **대처**
   - 큰 디스크·많은 디스크는 RAID6·RAID10을 쓴다.
