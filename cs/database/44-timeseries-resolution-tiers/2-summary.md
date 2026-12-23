@@ -235,7 +235,7 @@ SELECT x.b, x.metric, x.n AS raw_n, r.n AS rollup_n
 - **현상**: 대시보드(롤업)와 원본 드릴다운의 숫자가 다르다.
 - **보이는 형태**: 로컬 재현 00:00 버킷 롤업 3600 / 원본 3601.
 - **원인**: 버킷을 닫고 롤업한 뒤 그 구간의 행이 도착했다. 수집 지연·재전송·기기 시계 오차.
-- **대처**: 최근 N개 버킷을 매번 덮어써 재계산한다. 원본 보존 > 허용 지연 + 재계산 창. 너무 늦은 행은 버리되 **센다**(원고 ops-patterns/17의 lateDrops).
+- **대처**: 최근 N개 버킷을 매번 덮어써 재계산한다. 원본 보존 > 허용 지연 + 재계산 창. 너무 늦은 행은 버리되 **센다**([ops-patterns/17-timeseries](../../ops-patterns/17-timeseries/2-summary.md)의 lateDrops).
 
 ## 핵심 문장
 
@@ -253,7 +253,7 @@ SELECT x.b, x.metric, x.n AS raw_n, r.n AS rollup_n
   - [ops-patterns/17-timeseries](../../ops-patterns/17-timeseries/2-summary.md) — 버킷·접기·반열린 구간·lateDrops의 인메모리 구현
   - [systems/clickhouse-mergetree](../../systems/clickhouse-mergetree/2-summary.md) — database 45의 원고
   - [34-large-backfill-and-batch-dml](../34-large-backfill-and-batch-dml/2-summary.md) — 과거 구간 롤업 백필
-  - [33-partitioning-and-sharding](../33-partitioning-and-sharding/2-summary.md) — 범위 파티셔닝. 초안: [systems/partitioning-vs-sharding](../../systems/partitioning-vs-sharding/2-summary.md)
+  - [33-partitioning-and-sharding](../33-partitioning-and-sharding/2-summary.md) — 범위 파티셔닝. 원고: [systems/partitioning-vs-sharding](../../systems/partitioning-vs-sharding/2-summary.md)
   - [16-mvcc](../16-mvcc/2-summary.md) — DELETE가 dead tuple을 남기는 이유
 - PostgreSQL 17 문서
   - 9.9 Date/Time Functions — `date_bin(stride, source, origin)` <https://www.postgresql.org/docs/17/functions-datetime.html>
