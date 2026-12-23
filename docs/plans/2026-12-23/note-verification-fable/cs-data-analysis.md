@@ -448,3 +448,118 @@
 - `27-da-symptom-index` 의 `2-summary.md`:165 에도 "이름표가 … 하루 앞이 됐다"가 있다 — 17 에서 "하루 전"으로 고친 것과 같은 말이니 그 묶음에서 맞춘다.
 - 묶음 02 가 적어 둔 둘(`26` 의 "연구 가설" · `23` 의 "몇 일")은 아직 그대로다.
 - Kohavi 6장의 분류 이름(목표 · 동인 · 가드레일)은 이번에도 본문을 열지 못했다(Cambridge 의 6장 쪽에는 Summary 만 있다) — 16 의 `[?]` 는 그대로 뒀다.
+
+## 묶음 05 (2026-12-23 · 기준 `bc4f44b`)
+
+이 다섯 주제에도 `4-study.md` 가 없다(주제마다 세 파일 + `metadata.md`).
+
+묶음에 두루 쓴 출처(전부 2026-12-23 에 받음 · 원문은 저장소에 싣지 않았다):
+
+| 줄임 | 출처 |
+|---|---|
+| OS-pdf · OS-tex | 묶음 03 과 같은 파일(OpenIntro 4판 PDF 와 7장의 원본 `.tex`) |
+| FPP-장 | <https://otexts.com/fpp3/> 의 2장(2.3 · 2.9) · 3장(3.1 · 3.2 · 3.3 · 3.6) · 5장(5.2) · 8장(8.1) 쪽 — 옛 절 주소(`tspatterns.html` 등)는 이제 장 쪽의 절 자리로 넘겨 준다. 13.9 는 묶음 04 의 파일 |
+| WGP | Wilson 외 2017 — <https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510> |
+| PIM · PIM-cr | Pimentel 외 2019 의 저자 사본 PDF(<http://www.ic.uff.br/~leomurta/papers/pimentel2019a.pdf>) · Crossref 의 서지(<https://api.crossref.org/works/10.1109/MSR.2019.00077>) |
+| PY-rand · PY-stat · PY-cmd · PY-std · PY-graph | Python 3.12 문서의 `random` · `statistics`(묶음 04 의 파일) · `using/cmdline` · `stdtypes` · `graphlib` |
+| PR2 · PR3 | Pearl · Glymour · Jewell 의 2장 · 3장 PDF — <http://bayes.cs.ucla.edu/PRIMER/> 의 `primer-ch2.pdf` · `primer-ch3.pdf` |
+| WI-25 · WI-26 | Hernán · Robins 의 PDF 두 판 — <https://miguelhernan.org/whatifbook> 에 걸린 2025-01-02판과 2026-08-19판 |
+| NX | <https://networkx.org/documentation/stable/reference/algorithms/d_separation.html> |
+
+실행: Python 3.12.3 으로 다시 계산했다. t · F 꼬리는 정규화 불완전 베타 함수를 따로 짜서 썼다. **글에 적힌 설정만으로 코드를 다시 짜서 글자 그대로 같은 출력이 나온 것** — 21 의 t 표(꼬리 여섯 · t* 여섯) · 닫힌 식 대조 넷 · 교재 대조 두 줄(1.63 · 2.20 · 0.0313 · (0.33, 6.83) · 0.258 · 1.55 · 0.127 · df 108.5 · 0.124 · T 1.54 의 한쪽 0.065 와 양쪽 0.130) · ANOVA 두 줄 가운데 중간고사(1261.7 · 29877 · 630.84 · 185.57 · 3.399 · 0.0358 · 쌍별 셋) · 책의 F 를 꼬리에 넣은 값(0.0331 · 0.0066) · 실험 (A)(시드 21 — 66.7 · 51.1 · 69.0 · 51.6 · 2.30 · 3.10 · t 4.07 · p 3.30e-04 · Welch 0.17 · df 58.0 · 0.863 · 느려진 것 24개 · 처음 세 줄의 값) · (B)(시드 210 — 4000 / 0) · (C) 의 첫째 · 셋째 줄(시드 2121 — 0.283 · 0.051 / 0.054 · 0.049) · (D)(시드 99 — 0.16 · 0.872) / 22 의 실험 셋 전부(공선성 표의 예순 칸과 상관 0.999 · 0.689 · 단순 회귀 기울기 1.8625 / 잡음 변수 표의 열여덟 칸 / 로지스틱의 계수 셋 · AUC 0.832 · 0.990 · 0.831 · 정확도 0.772 · 0.977 · 0.622 · leak 계수 7.55 · 0.003 · 0.381) / 23 의 [1] ~ [4] 전부(경보 수와 요일별 수 · 지연 다섯 · [2b] · [2c] · 요일 계수 일곱 · 급락 전후 여섯 줄 · 직전 주 조정값의 범위) / 24 의 A 가운데 시드 7 의 구간 [12.08, 31.92] · B 의 `PYTHONHASHSEED` 0 · 1 · 2 의 순서 · C 의 셋 · D 의 실행 순서 · E 의 65.0 · 28.6 · 13.5 · 13 · 14 / 25 의 회귀 실험 다섯 줄(시드 25) · 경로 판정 표(규칙을 손으로 따라가 맞춤). 글에 코드가 일부만 있어 생성 차례를 어림해 맞춘 것 — 22 는 "x₁ ~ N(0, 3) · 잡음 표준편차 3 · 목록마다 차례로 뽑기" · "x ~ N(0, 1) · 잡음 표준편차 2" · "행마다 x₁ · x₂ · 이탈 · leak 의 차례"로, 23 은 "수준 1000 × (1 + 0.002t) · 곱하는 정규 잡음"으로, 25 는 "난수기 하나로 목록마다 차례로"로 글자까지 같았다. 다시 돌리지 못한 것 — PostgreSQL 의 출력(Docker 를 쓰지 않는다) · Java 골격(이 PC 에 `javac` 가 없다 — 손으로 따라가 대조) · 컨테이너 Python 3.12.14 의 출력 · 25 의 DiD · IV(코드가 글에 없다).
+
+### 21-numerical-inference-t-anova
+
+본 것: `2-summary.md` 314줄 · `1-question.md` 18줄 · `3-answer.md` 67줄.
+
+대조해 맞은 것: 절 번호 5.3.1 · 7.1.2 · 7.1.3 · 7.2.1 · 7.2.2 · 7.3.1 · 7.3.2 · 7.3.4 · 7.5.1 ~ 7.5.6 · 5.3.1 의 "even if we fail to reject the null hypothesis, we typically do not accept the null hypothesis as true" · 7.1.3 의 "exactly the correction needed to resolve the problem of using s in place of σ" · "a single parameter: degrees of freedom" · 7.1.2 의 n < 30 / n ≥ 30 규칙 · 7.2.1 의 "each observation in one set has a special correspondence" · 교재 가격 예의 68 · 3.58 · 13.42 · 1.63 · 0.0312 · (0.32, 6.84) · 7.3.1 의 "The official formula for the degrees of freedom is quite complex and is generally computed using software, so instead you may use the smaller of n1 − 1 and n2 − 1 … if software isn't readily available" · 출생 체중 예의 0.40 · 0.26 · 1.54 · df 49 · "The one tail area is 0.065; doubling …" 뒤의 0.135(글이 짚은 대로 0.065 × 2 = 0.130 이고 직접 계산도 0.130 이다) · 7.3.4 의 "only appropriate when background research indicates the population standard deviations are nearly equal" · 7.5.1 의 세 조건 · 그림 7.19 · 예제 7.44 의 "data snooping or data fishing" · MLB 예의 5.077 · 0.0066 · 요약 표(160 · 205 · 64 / 0.320 · 0.318 · 0.302 / 0.043 · 0.038 · 0.038) · 중간고사 표(58 · 55 · 51 / 75.1 · 72.0 · 78.9) · ANOVA 표의 1290.11 · 29810.13 · 3.48 · 0.0330 · 7.5.6 의 "this does not invalidate the ANOVA conclusion"(OS-pdf · OS-tex) · `stddev_samp` 가 PostgreSQL 17 의 9.21 에 있다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:187 | 이해 | "… 그룹별 (n, 평균, 분산)만 있으면 된다. 대응 t는 … 짝별 차이의 (n, 평균, sd)를 보관해야 한다(OpenIntro 7.2.2). 그래서 원자료 없이 대시보드 요약으로도 계산할 수 있다." → "… 만 있으면 된다. 그래서 이 셋은 원자료 없이 대시보드 요약으로도 계산할 수 있다. 대응 t는 … 보관해야 한다(OpenIntro 7.2.2)." | "그래서"가 바로 앞의 "대응 t 는 그룹별 요약으로는 안 된다"를 받아 앞뒤가 뒤집혀 읽혔다. 두 문장의 차례만 바꿨다(사실은 그대로) | 고침 |
+| `2-summary.md`:300 | 이해 | "범주형 데이터의 짝(카이제곱)" → "범주형 데이터의 추론(비율·카이제곱)" | 이 글에서 "짝"은 대응 표본의 짝을 뜻하는 말이라, 20 을 가리키는 줄에서는 대응 표본의 범주형 판으로 읽힌다. 20 은 비율과 카이제곱 검정의 글이다 | 고침 |
+| `2-summary.md`:92 | 문장 | "독립 t는 진짜 효과(+3ms)가 있는데도 4000번 중 한 번도 기각하지 못했다. 두 그룹이 … 크게 잡기 때문이다(해석)." → "독립 t가 진짜 효과(+3ms)를 한 번도 기각하지 못한 까닭: 두 그룹이 … 크게 잡는다(해석)." | 바로 윗줄이 같은 사실("독립 t는 한 번도 못 잡았다")을 이미 적어 한 번 더 되풀이됐다 | 고침 |
+| `2-summary.md`:235 ~ 241 · 171 | 사실 | PostgreSQL 의 출력(n 30 · 2.30 · 3.10 · 4.07 · Welch 0.17)은 다시 돌리지 못했다. MLB 예의 "SSG=0.015869 …" 한 줄은 책의 반올림 요약으로 다시 계산하지 않았다(중간고사 줄만 다시 계산) | SQL 의 네 값은 Python 으로 다시 만든 (A) 의 값과 같다 | 확인하지 못함 |
+
+문장 다듬기: 1줄(위 표의 것).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 1 · 제안 0 · 확인하지 못함 1.
+
+### 22-multiple-and-logistic-regression
+
+본 것: `2-summary.md` 294줄 · `1-question.md` 18줄 · `3-answer.md` 76줄.
+
+대조해 맞은 것: 절 번호 9.1.1 · 9.1.2 · 9.1.3 · 9.2.2 · 9.2.3 · 9.5.2 · 예 9.12 의 0.74 → 0.39 와 풀이("some predictors are correlated … we were unable to control for other variables") · "We say the two predictor variables are collinear … when they are correlated, and this collinearity complicates model estimation. While it is impossible to prevent collinearity from arising in observational data, experiments are usually designed to prevent predictors from being collinear" · "a categorical predictor with p levels will contribute p − 1" · 수정 R² 의 식 · "backward elimination and forward selection" · "Logistic regression is a generalized linear model where the outcome is a two-level categorical variable" · "the right-hand side could take values outside of this range" · 그림 9.22 의 점((−5.0, 0.007) · (−3.0, 0.05) · (−1.0, 0.27) · (0.0, 0.50) · (1.0, 0.73) · (3.0, 0.95) · (5.0, 0.993))(OS-pdf) · `linear_regression` · `correlation` 의 "Added in version 3.10"(PY-stat) · 이론값 e^1.5 ≈ 4.48 · 정답 6 의 `exp(1000)` 넘침.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:183 | 질문정답 | "leak을 빼도 x₁·x₂ 계수의 순서 정보는 남기 때문이다." → "leak을 0으로 고정해도 x₁·x₂로 매긴 순서는 남기 때문이다." | 이 줄이 푸는 출력은 누설 모형에 `leak = 0` 을 넣은 것이다(변수를 뺀 모형이 아니다). 정답 7 은 "leak을 0으로 고정해도 x₁·x₂로 매긴 순서는 남는다"로 적는다. 다시 돌린 값도 그렇다(leak 을 0 으로 둔 누설 모형의 AUC 0.831) | 고침 |
+| `2-summary.md`:183 | 문장 | "누설은 지표 하나만 봐서는 크기를 다 보지 못한다." → "누설의 크기는 지표 하나만 봐서는 다 드러나지 않는다." | 주어와 풀이말이 맞지 않았다(누설이 본다 → 크기가 드러난다) | 고침 |
+| `2-summary.md`:82 · 217 ~ 223 | 사실 | 단순 회귀의 "절편 1.8089" 는 다시 만든 자료(같은 기울기 1.8625)에서 0.4338 이 나왔다 — 글에 생성 코드가 없어 어느 쪽이 다른지 가리지 못했다(기울기와 표의 예순 칸은 글자까지 같다). 적용 2절의 SQL 은 다시 돌리지 못했다 | 절편은 풀이에 쓰이지 않는다. SQL 은 읽어서 대조했다(`LEFT JOIN` 뒤 `FILTER` 의 NULL 은 세지 않는다) | 확인하지 못함 |
+
+문장 다듬기: 1줄(위 표의 것).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 1 · 제안 0 · 확인하지 못함 1.
+
+### 23-time-series-basics
+
+본 것: `2-summary.md` 279줄 · `1-question.md` 18줄 · `3-answer.md` 53줄.
+
+대조해 맞은 것: 2.3 의 "Seasonality is always of a fixed and known period" · "rises and falls that are not of a fixed frequency … usually due to economic conditions … The duration of these fluctuations is usually at least 2 years" · "Many people confuse cyclic behaviour with seasonal behaviour" · 2.9 의 "Time series that show no autocorrelation are called white noise" · 3.1 의 "If any value of the original series is zero or negative, then logarithms are not possible" · 3.2 의 가법 · 승법의 갈림과 "y_t − S_t … y_t / S_t" · 로그로 바꾸기 · 3.3 의 "m = 2k + 1" · "If the seasonal period is odd and of order m, we use a m-MA" · 5.2 의 "we set each forecast to be equal to the last observed value from the same season" · 8.1 의 식 (8.1) 과 "0 ≤ α ≤ 1 is the smoothing parameter" · "the weights decrease exponentially" · 3.6 의 절 이름(FPP-장) · 13.9 의 "This is the rule we prefer to use"(묶음 04 의 파일) · 머리 그림의 −16%(0.80/0.95) · +47%(1.25/0.85) · 막대 길이 일곱 · 평균 나이 (m − 1)/2 · (1 − α)/α 의 2.33 · 9 · "임계 10% 에서 2일 · 15% 에서 3일" · Java 골격의 두 입력 줄(손으로 따라감) · 17 의 7절 "날짜 경계"가 실제로 있다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:94 | 이해 | "사분위 범위(IQR)의 3배 밖을 이상치로 보는 규칙을 선호한다고 적는다." → "가운데 50%(1사분위~3사분위)에서 사분위 범위(IQR)의 3배보다 멀리 떨어진 값을 이상치로 보는 규칙을 선호한다고 적는다." | "IQR 의 3배 밖"은 어디에서 잰 3배인지 읽히지 않는다. FPP 13.9: "those that are greater than 3 IQRs from the central 50% of the data … This is the rule we prefer to use". 묶음 04 가 18 에서 같은 말을 같은 꼴로 고쳤다 | 고침 |
+| `2-summary.md`:250 | 문장 | "급변을 몇 일 늦게 잡을지는" → "급변을 며칠 늦게 잡을지는" | 맞춤법("며칠"이 바른 표기다). 묶음 02 가 적어 둔 곳이다 | 고침 |
+| `2-summary.md`:100 | 구조 | 실험 설정의 "수준 1,000에서 하루 0.2% 성장"을 "하루에 처음 수준의 0.2%(2)씩 느는 직선 성장"으로 풀어 적는 안 | 글의 출력은 수준을 `1000 × (1 + 0.002t)` 로 두어야 글자까지 같다. `1000 × 1.002^t` 로 두면 급락 전후의 값이 1032 · 994 · 933 … 으로 어긋난다. 틀린 말은 아니라(두 뜻으로 읽힐 뿐) 실험 설정의 글을 바로 고치지 않았다 | 제안 |
+| `2-summary.md`:166 ~ 183 · 193 ~ 203 | 사실 | Java 골격을 컴파일해 돌리지 못했다(`javac` 없음). 진단 SQL 도 다시 돌리지 못했다 | 골격은 근거 목록의 두 입력 줄을 손으로 따라가 경보 자리가 글과 같았다(월요일 넷 뒤 880 · 870 / 화요일 700 · NaN) | 확인하지 못함 |
+
+문장 다듬기: 1줄(위 표의 것).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 제안 1 · 확인하지 못함 1.
+
+### 24-reproducible-analysis
+
+본 것: `2-summary.md` 282줄 · `1-question.md` 18줄 · `3-answer.md` 60줄.
+
+대조해 맞은 것: "1,159,166 unique notebooks collected from 264,023 GitHub repositories" · "out of 863,878 attempted executions … only 24.11% executed without errors and only 4.03% produced the same results" · "We collected 912,343 notebooks with unambiguous execution order, 36.36% have cells out-of-order"(PIM) · 학회 이름 · pp. 507 – 517 · 저자 넷(PIM-cr) · "Published: June 22, 2017" · Box 1 의 여섯 줄과 번호(1a · 1e · 2g · 2h · 4c · 5h) · "It is tempting to overwrite raw data files with cleaned-up versions, but faithful retention is essential for rerunning analyses from start to finish" · "The best way to do this is to write scripts for every stage of data processing" · "Instead, put if/else statements in the program" · "raw data should not change and therefore should not require version tracking … However, if data and results are small, we still recommend versioning them" · "you should avoid making local copies of large, stable databases. In that case, record the exact procedure used to obtain the raw data, as well as … an official version number or the date of download" · "What we left out"의 "newcomers can achieve the same behavior by writing shell scripts that rerun everything"(WGP) · "By reusing a seed value, the same sequence should be reproducible from run to run as long as multiple threads are not running" · 보장 둘 · "If a is omitted or None, the current system time is used. If randomness sources are provided by the operating system, they are used instead"(PY-rand) · "If this variable is not set or set to random, a random value is used to seed the hashes of str and bytes objects" · "the value 0 will disable hash randomization"(PY-cmd) · "Dictionaries preserve insertion order"(PY-std) · `graphlib` 의 "Added in version 3.9" 와 `CycleError`(PY-graph) · 질문 6 의 열두 값으로 정답 6 의 두 식.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:81 | 사실 | "표본에서 더 극단값이 나올 수 있는 데이터에 쓰며, `inclusive`는 모집단 데이터나 최소·최대를 포함하는 표본에 쓴다고 적는다." → "모집단에 표본에서 본 것보다 더 극단적인 값이 있을 수 있는 데이터에 쓰며, `inclusive`는 모집단 데이터나 모집단의 가장 극단적인 값이 들어 있다고 아는 표본에 쓴다고 적는다." | PY-stat: "The default method is "exclusive" and is used for data sampled from a population that can have more extreme values than found in the samples. … "inclusive" is used for describing population data or for samples that are known to include the most extreme values from the population." 더 극단적인 값이 있을 수 있는 곳은 표본이 아니라 모집단이고, 표본이 담는 것은 제 최소 · 최대가 아니라 모집단의 것이다 | 고침 |
+| `1-question.md`:11 · `3-answer.md`:47 | 구조 | 질문 7 의 "데이터 관리·소프트웨어 실천 중 이 노트가 고른 다섯 가지"를 "이 노트가 고른 여섯 가지 실천"으로 바꾸는 안 | 정리 글 5절은 여섯을 든다(1a · 1e · 2g · 2h · 4c · 5h). 논문의 갈래로 데이터 관리(1) · 소프트웨어(2)에 드는 것은 넷이고 4c 는 프로젝트 구성 · 5h 는 변경 추적이다. 정답은 다섯을 대고 "그리고 5h"를 덧붙여 풀 수는 있다 — 질문의 글이라 바로 고치지 않았다 | 제안 |
+| `2-summary.md`:77 ~ 78 · 134 ~ 147 · 169 | 사실 | PostgreSQL 의 `percentile_cont(0.9)` = 28.600000000000005 · `percentile_disc(0.9)` = 30 과 컨테이너 Python 3.12.14 의 출력은 다시 돌리지 못했다. 시드 없는 세 줄(A)과 해시 시드를 정하지 않은 세 줄(B)은 다시 만들 수 없는 값이다 | `percentile_disc` 의 30 은 정의대로 열한째 값이고(0.9 × 12 = 10.8), `percentile_cont` 는 inclusive 와 같은 식이다. 시드 7 의 구간과 `PYTHONHASHSEED` 0 · 1 · 2 의 순서는 글자까지 같다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 제안 1 · 확인하지 못함 1.
+
+### 25-causal-inference-basics
+
+본 것: `2-summary.md` 284줄 · `1-question.md` 18줄 · `3-answer.md` 67줄.
+
+대조해 맞은 것: 절 이름 2.2 "Chains and Forks" · 2.3 "Colliders" · 2.4 "d-separation" · 3.3 "The Backdoor Criterion" · 2.3 의 "does conditioning on any descendant of a collider" · 2.4 의 "d-separated … definitely independent; … d-connected … possibly, or most likely, dependent" 와 그 각주("dependent for almost all sets of functions assigned to arrows in the graph") · 정의 2.4.1 의 두 규칙("A collider that is not conditioned on … and that has no descendants in Z" · "A chain or fork whose middle node is in Z")(PR2) · 정의 3.3.1 의 글("no node in Z is a descendant of X, and Z blocks every path between X and Y that contains an arrow into X") · 조정 공식 · 세 요건("We block all spurious paths … We leave all directed paths from X to Y unperturbed. We create no new spurious paths")(PR3) · 기술 노트 2.3 의 양성성 · 기술 노트 7.3 의 제목과 "additive equi-confounding" 의 식 · "it requires measurement of the outcome both pre- and post-treatment (or at least … measured on the same scale)" · 16.1 의 세 조건(글자 그대로) · "double-blind placebo-controlled randomized trial" · "condition (iii) is expected by the random assignment of Z" · "only condition (i) is empirically verifiable" · 16.3 의 "The most extreme, and oldest, version of homogeneity condition (iv)" · 16.4 의 "under monotonicity (iv), the usual IV estimand equals the average causal effect of treatment in the compliers"(WI-25 · WI-26 둘 다) · "The implementation is based on the conceptually simple linear time algorithm presented in [2]" 와 [2] = Darwiche (2009)(NX) · 이론값 2.2 · 0.5 + 2/2.16 ≈ 1.43 · 표준오차 0.45 · 1.42/0.54 ≈ 2.6배 · 질문 6 의 +3.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:277 | 낡음 | "… 2025-01-02판 PDF(…): … PDF 본문에서 확인." 뒤에 한 문장을 더함: "같은 쪽의 최신판은 2026-08-19판으로 바뀌었고(2026-12-23 확인), 여기 든 절·기술 노트의 번호와 내용은 그 판에서도 같다." | 글이 건 쪽의 "Get the latest version of the book here"가 이제 2026-08-19판을 준다(표지에 "August 19, 2026"). 그 쪽은 "we may revise and correct the text without documenting the changes. Please make sure that you use the latest version"이라고 적는다. 두 판을 받아 기술 노트 2.3 · 7.3 과 16.1 · 16.3 · 16.4 의 자리와 글을 대조했다(쪽수만 여섯 쪽 밀렸다) | 고침 |
+| `2-summary.md`:130 | 이해 | "이 판정은 그래프 단위의 간단 버전이다. 모든 경로를 나열하므로 노드가 많으면 경로 수가 폭증한다." → "이 판정은 경로를 하나씩 나열해 보는 간단 버전이다. 그래서 노드가 많으면 경로 수가 폭증한다." | "그래프 단위"가 무엇을 가리키는지 읽히지 않는다. 바로 위의 코드와 뒤의 문장은 경로를 모두 찾아 하나씩 판정하는 방식을 말한다 | 고침 |
+| `2-summary.md`:255 ~ 256 | 구조 | 장애 5 의 현상 "매출이 1.4배라는 수치"를 "기능을 쓰면 매출이 1.4 오른다는 회귀 계수"로 바꾸는 안 | 같은 장애의 "보이는 형태"는 그 수를 회귀 계수(1.42)로 받는데, 계수는 더하는 크기고 "1.4배"는 곱하는 크기다(22 의 장애 4 가 바로 이 단위의 혼동을 다룬다). 꾸민 사례의 글이라 바로 고치지 않았다 | 제안 |
+| `2-summary.md`:167 ~ 170 · 220 | 사실 | DiD · IV 의 네 줄(시드 7)과 SQL 의 3.667 · −0.223 을 글자 그대로 다시 만들지 못했다(코드가 글에 없다 · PostgreSQL 을 돌리지 못한다) | 수끼리는 맞는다 — 33.19 − 8.08 의 얼개(수준 차 약 30 · 계절 +5 · 효과 +3) · 7.14 ≈ 3.36 + 4 · 1.418 ≈ 이론 1.43 · 1단계 0.828(설정 0.8) | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 제안 1 · 확인하지 못함 1.
+
+### 이 묶음에서 되풀이된 꼴
+
+- 수 · 인용 · 절 번호는 이번에도 거의 다 맞았고, 실험 출력은 세 주제(22 · 23 · 25 의 회귀)에서 글자까지 다시 만들어졌다. 어긋난 것은 (1) 외부 문서의 한 문장을 옮기며 "어디에 더 극단적인 값이 있나"가 뒤집힌 곳(24 의 `quantiles`) (2) 관찰 줄이 출력을 만든 조작("0 으로 고정")을 다른 말("빼도")로 적어 정답과 갈린 곳(22) (3) 이음말 "그래서"가 엉뚱한 앞 문장을 받는 곳(21) (4) 글 안에서 뜻이 정해진 낱말("짝")을 다른 뜻으로 쓴 곳(21)이다.
+- 판이 날짜로 매겨지는 온라인 책(What If)은 글이 적은 판과 지금 걸린 판이 달라진다 — 두 판을 받아 든 자리를 대조하고 날짜를 덧붙였다.
+- "IQR 의 N배 밖"이 18 에 이어 23 에도 있었다(같은 꼴로 고침).
+
+### 다음 묶음이 알아야 할 것
+
+- OpenIntro 9장은 묶음 03 의 PDF 글에서 대조했다. fpp3 의 2 · 3 · 5 · 8장 · Wilson 2017 · Pimentel 2019 · Primer 2 · 3장 · What If 두 판 · NetworkX 의 d-분리 쪽 · Python 3.12 의 `cmdline` · `stdtypes` · `graphlib` 문서를 받아 두었다(저장소에 싣지 않았다).
+- `26-bayesian-thinking` 의 "연구 가설"(묶음 02 가 적어 둔 것)과 `27-da-symptom-index` 의 "하루 앞"(묶음 04 가 적어 둔 것)은 아직 그대로다. `23` 의 "몇 일"은 이번에 고쳤다.
+- `27` 이 22 · 23 · 24 · 25 의 수(0.622 · 0.003 · 12회 → 5회 · 28.6 · −0.676 따위)를 다시 적는다면 이 묶음의 출력과 대조한다 — 넷 다 다시 계산해 맞은 값이다.
+- 글에 실험 코드가 "핵심"만 있어도, 설정 문장의 수(표준편차 · 표본 크기 · 시드)와 "목록마다 차례로 뽑기"를 어림해 짜면 글자까지 같은 출력이 나오는 일이 많다 — 한두 가지 차례를 돌려 보고 그래도 안 맞으면 "확인하지 못함"으로 적는다.
