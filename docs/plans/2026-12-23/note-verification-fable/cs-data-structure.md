@@ -426,3 +426,118 @@
 - JDK 의 동작을 든 문장(`Comparator.comparingDouble` · `removeAll`)은 OpenJDK 저장소의 소스 한 줄로 확인된다(`gh api` 로 `openjdk/jdk` 의 파일을 받는다). 손으로 쓴 비교자와 라이브러리 비교자를 섞어 적은 곳이 있었다.
 - 테스트 이름으로 "실제로 확인한다" 고 적은 문장은 그 테스트의 입력 순서가 정말 그 모양(사슬 · 깊은 나무)을 만드는지 본다 — `union(i - 1, i)` 는 크기로 붙이면 별 모양이다.
 - 19-probabilistic-counting 에 HyperLogLog 의 메모리와 오차를 짝지은 문장이 있으면 12KB ↔ 0.81%(Redis) · 1.5KB ↔ 2%(원논문 초록)의 짝을 맞대어 본다.
+
+## 묶음 05 (2026-12-23)
+
+기준 `origin/main` a6b11ef7, 시작한 때의 작업 트리 fc3d026b. 이 다섯 주제에는 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 제목 줄 · 질문 번호와 수 · 파일 목록은 `origin/main` 과 같다(기계로 확인). 질문의 글은 고치지 않았다.
+
+원본 과제의 구현을 JDK 21 로 그대로 컴파일해 글의 추적과 수치를 다시 냈다(19-probabilistic-counting · 20-radix-trie · 21-suffix-array). 19-lsm-merge-model 의 시뮬레이션은 글에 실린 두 함수와 설명대로 다시 짜서 돌렸다.
+
+### 19-lsm-merge-model
+
+본 것: `2-summary.md` 316줄 · `1-question.md` 19줄 · `3-answer.md` 66줄 = 401줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:293 | 낡음 | "참고: 원본 「세 가지 증폭의 트레이드오프」 표의 '읽기 증폭 낮음(레벨당 파일 1개)'은 … 가 맞다" → 이 글을 쓸 때(2026-10-05, 고치기 전)의 원본이 그렇게 적었고 지금의 원본은 고쳐져 있다고 밝힘 | 이 저장소의 원본 글 `cs/data-structure/lsm-merge-model/2-summary.md` 가 커밋 d7fc2deb(2026-10-05)로 고쳐져 있다 — 지금은 "낮음(레벨당 run 1개*)" 와 각주 "레벨당 파일 1개가 아니라 sorted run 1개다" 다 | 고침 |
+| 2-summary.md:294 | 낡음 | "참고: 원본 「[Claude 추가]」의 '… FTL과 정확히 같다'는 과장이다" → 그때의 원본에 있던 문장이고 지금의 원본은 "같은 발상이다 … 구조까지 같지는 않다" 로 고쳐져 있다고 밝힘 | 같은 커밋. 지금의 원본 286행: "SSD 내부의 FTL(Flash Translation Layer)과 같은 발상이다 … 다만 구조까지 같지는 않다" | 고침 |
+| 1-question.md:14 | 구조 | 질문 10 "원본 노트는 '… 정확히 같다'고 적었다" 는 지금의 원본에 없는 문장을 가리킨다 → "고치기 전의 원본 노트는" 으로 바꾸는 안 | 정리 글에 그때의 원본이라고 밝혔으므로 지금도 풀 수 있어 질문의 글은 고치지 않았다 | 제안 |
+| 2-summary.md:282 | 사실 | 장애 5 의 "전략 전환 시 전체 재병합" — 글이 스스로 `[?]` 로 둔 곳 | Cassandra 문서의 compaction 개요에서 그 문장을 찾지 못했다(JMX 로 한 노드만 바꿔 보는 대목은 있다) | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): Dostoevsky 논문(<https://nivdayan.github.io/dostoevsky.pdf>) — "an entry gets merged on average T/2, or O(T), times per level", 각주 4 "if the largest level is not filled to capacity, space-amplification may be higher than 1/T, but it is straightforward to dynamically enforce the size ratio", "When the size ratio is set to its lower limit of 2, the performance characteristics for leveling and tiering converge … a tiered LSM-tree degenerates into a log whereas a leveled LSM-tree degenerates into a sorted array", lazy leveling 의 "at most T − 1" · 갱신 O((L+T)/B) · 공간 증폭 O(1/T). RocksDB wiki Compaction: "Classic Leveled … minimizes space amplification at the cost of read and write amplification", "Tiered compaction minimizes write amplification at the cost of read and space amplification", "The per-level write amplification is 1", "Tiered+Leveled has less write amplification than leveled and less space amplification than tiered", `kCompactionStyleNone`. Leveled-Compaction: "90% of data is stored in the last level, 9% data in the second last level". `advanced_options.h`(`level_compaction_dynamic_level_bytes = true` · `max_bytes_for_level_multiplier = 10` · `compaction_style = kCompactionStyleLevel`) · `universal_compaction.h`(`size_ratio(1)` · `min_merge_width(2)` · `max_size_amplification_percent(200)`). Universal Compaction: "the DB will be temporarily double the disk space usage". Compaction Stats: "W-Amp: (total bytes written to level N+1) / (total bytes read from level N)". Prefix-Seek 의 접두사 블룸 필터. Cassandra 문서(latest 는 지금도 5.0 판): "UCS is a good choice for most workloads and is recommended for new workloads", "STCS is the default compaction strategy, because it is useful as a fallback", LCS 의 `sstable_size_in_mb` 160 · `fanout_size` 10 · "needing only approximately 10% of disk" · "not a good choice for write-heavy workloads" · L0 32개.
+- 다시 돌린 것: 시뮬레이션의 출력 열두 줄 전부(WA · run 수 · SA — 시드 1 의 `update-heavy` 까지 글자 그대로 나왔다. 레벨 쪽 WA 는 flush 한 번을 더한 값이다), "관찰" 줄의 범위(2.3 ~ 4.7배 · 7 ~ 10개 · 3.47 ~ 4.37).
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 19-probabilistic-counting
+
+본 것: `2-summary.md` 664줄 · `1-question.md` 34줄 · `3-answer.md` 1,865줄 = 2,563줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:1043–1049 | 사실 | 분모 손계산 "2^-1 x 5개 = 2.5 · 2^-2 x 4개 = 1.0 · 소계 3.501953125"(랭크 1 이 5개, 2 가 4개) → "x 6개 = 3.0 · x 3개 = 0.75 · 소계 3.751953125"(랭크 1 이 6개, 2 가 3개) | 바로 위 표의 랭크가 1 · 1 · 1 · 2 · 1 · 1 · 2 · 9 · 2 · 1 이고(다시 돌려 같은 표), 몇 줄 아래가 "켜진 칸 기여가 3.751953125" · "합계 16377.751953125" 다 | 고침 |
+| 3-answer.md:1059 | 사실 | "= 193,601,xxx / 16377.75" → "193,609,7xx" | 0.7212525 x 268,435,456 = 193,609,74x. 결과 11,822 는 그대로다 | 고침 |
+| 3-answer.md:1070 | 사실 | "분모는 16377.75 -> 16374.x -> 16371.x" → "16377.75 -> 16370.3 -> 16364.0" | 같은 식(i*7+1)으로 20개 · 30개를 넣어 재면 16370.314… · 16364.001… 이다(다시 돌림). 원소 하나가 분모를 평균 2/3 쯤 줄인다 — "거의 안 움직인다" 는 그대로 맞다 | 고침 |
+| 3-answer.md:1805 | 사실 | "노드 수 : 09번은 글자 수만큼 (여기서는 19개쯤)" → "겹치는 접두사를 한 번만 센 글자 수만큼 (여기서는 뿌리 빼고 12개)" | romane · romanus · romulus 의 서로 다른 접두사는 12개다(r ro rom roma roman romane · romanu romanus · romu romul romulu romulus). 20-radix-trie 의 정리 글과 정답이 같은 세 단어를 "노드 12개 (root 제외)" 로 적는다 | 고침 |
+| 3-answer.md:399 | 사실 | "프레스토·스파크의 `approx_distinct`" → "프레스토의 `approx_distinct`, 스파크의 `approx_count_distinct`" | Spark SQL 내장 함수 목록(<https://spark.apache.org/docs/latest/api/sql/index.html>)에 `approx_count_distinct` 만 있고 `approx_distinct` 는 없다. Trino 문서의 집계 함수에는 `approx_distinct()` 가 있다 | 고침 |
+| 3-answer.md:1535 | 사실 | "레디스의 HyperLogLog 가 실제로 그렇게 한다(sparse → dense 전환)"(정확 집계로 가다가 스케치로 갈아탄다는 문장의 예) → 레디스의 두 단계는 정확 집계가 아니라 레지스터를 런 길이로 줄여 적는 표현이라고 고침 | Redis `src/hyperloglog.c` 머리 주석: "A 'sparse' representation using run length compression …", "The sparse representation encodes registers using a run length encoding" | 고침 |
+| 3-answer.md:1733 | 사실 | "README 의 '변종 25개 중 넷이 안 잡혔다' 표가 이 넷이다" → 그 표는 앞의 둘(랭크 상한 · `zeros > 0`)에 "샤드별 스케치 없이 바로 넣기" 와 "레지스터 번호를 하위 p비트로"(동치)를 더한 넷이라고 고침 | 원본 과제 README 의 표 네 줄. 앞 문장이 센 넷(11번 · 18번 · 여기 · 둘 더)과 표의 넷이 다르다 | 고침 |
+| 2-summary.md:14 · 532, 3-answer.md:1848 | 질문정답 | "스케치 (CMS / HLL) … 답 = 어림값, 틀려도 한 방향(>= 실제)" · "① 답이 위로만 틀려도 되는지" · 정답 15 "답이 위로만 틀려도 되는가" → 한 방향은 CMS 뿐이고 HLL 은 위아래로 틀린다고 밝힘("답이 어림값이어도 되는지") | 같은 정답의 4번: "HyperLogLog 는 이 성질이 없다 — 조화평균 추정치는 위로도 아래로도 틀린다", 10번 표: "오차 … 양쪽으로. 표준 오차 1.04/sqrt(m)". 글의 실측도 1000개 → 995(아래) · 100,000개 → 101,347(위)다 | 고침 |
+| 3-answer.md:642 | 이해 | "(`\|A\|=101,347` 처럼 위로도, 링크 오차로 아래로도)" → "(8번의 `\|A\|=101,347`(실제 100,000) 처럼 위로도, 7번의 995(실제 1000) 처럼 아래로도)" | "링크 오차" 는 글 어디에도 풀이가 없는 깨진 낱말이다. 아래로 틀린 예는 같은 정답 7번의 경우 B 다 | 고침 |
+| 3-answer.md:1141 | 이해 | "11,822 배 틀리던 것이 정확히 10 이 된다. 1,182배 개선이다" → "10 을 11,822 라 하던(1,182배 틀리던) 것이 정확히 10 이 된다" | 11,822 는 배수가 아니라 추정치다. 11,822 / 10 = 1,182 | 고침 |
+| 3-answer.md:1612 | 이해 | "5번의 실측으로 보면 평균 초과분이 314 여야 할 것이 400 이 된다" → 314 는 행 7개의 값이라고 밝히고 "행 1개의 400 쪽으로 돌아가는 셈" 으로 | 5번의 실측은 "행 1개 400 · 행 7개 314" 다. 이 절은 d = 5 를 말하고 있다(같은 조건으로 다시 재면 행 5개는 326 이다 — 글에는 넣지 않았다) | 고침 |
+| 3-answer.md:1815 | 이해 | "… 압축 효과가 줄고, 긴 고유 접미사가 많으면 크게 준다" → "… 노드 수가 크게 줄어든다" | "효과가 줄고 … 크게 준다" 는 무엇이 주는지 읽히지 않는다 | 고침 |
+| 2-summary.md:630 · 636–639, 3-answer.md 의 코드 머리 | 구조 | 저장소 밖 절대 경로(앞선 묶음과 같은 꼴) | 공개 저장소 | 제안 |
+| 2-summary.md:523, 3-answer.md:1843 | 사실 | "BigQuery(`APPROX_COUNT_DISTINCT`, HLL++)" | BigQuery 문서의 근사 집계 함수 쪽은 `APPROX_COUNT_DISTINCT` 가 HLL++ 라고 적지 않는다("To specify precision with sketches, use … HyperLogLog++ functions"). 같은 알고리즘인지 문서로 확인하지 못했다 | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): RedisBloom `src/cms.c` 의 `CMS_DimFromProb` — `*width = ceil(2 / error); *depth = ceil(log10f(delta) / log10f(0.5));`. ClickHouse 문서 — `uniq` "uses an adaptive sampling algorithm", `uniqCombined` "a combination of three algorithms: array, hash table, and HyperLogLog with an error correction table", `uniqHLL12` "using the HyperLogLog algorithm". 원본 과제의 `impl/CountMinSketch.java` 35 · 46행, README 의 "96개 중 90개" · "2929배" · 안 잡힌 변종 넷.
+- 다시 돌린 것(JDK 21 로 원본 과제의 구현을 컴파일): `heavyHitters` 추적 `[{7,5},{5,4},{1,3}]`, 40만 스트림의 40,125, 샤드 여덟의 166,620, `indexes(7 · 16 · 0)` = `[7,1,1]` · `[7,9,1]` · `[7,4,1]` 과 추정 3 · 5 · 2(행 1개면 10), `mix64(50)` 의 비트와 랭크 9, 10개를 넣은 레지스터 표와 분모 16377.751953125 · raw 11,822, 빈 스케치 raw 11,817, 1000개의 zeros 15,419 · raw 12,299 · 추정 995, p=10 에 2만 개의 zeros 0, 포함배제 표 네 줄(50,425 · 5,502 · 983 · 820)과 겹침 0 의 801, 독 짝의 `0x00000000ABCDEF01` 과 `[1,2,3,4,5]`, 2719 x 5 = 108,760 바이트, 행 1개 400 · 행 7개 314. 손으로 센 것: 폭 · 깊이 표 열 줄, 메모리 배분 표(55.6% · 0.0025% · 117.7배), 비율 표(6.1 · 24 · 244 · 2,441 · 2,929.7), 588배 · 2,930배.
+- 갈래별 수: 사실 7 · 질문정답 1 · 낡음 0 · 이해 4 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 20-radix-trie
+
+본 것: `2-summary.md` 542줄 · `1-question.md` 33줄 · `3-answer.md` 2,113줄 = 2,688줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:119 | 사실 | "자식이 하나뿐인 통과점(o, m, a, l, u ...)" → "(r, o, a, l, u ...)" | 바로 위 그림 [A] 에서 `m` 은 `a` 와 `u` 로 갈라지는 갈림길이다. 자식이 하나뿐인 것은 `r` · `o` · `a` · `l` · `u` 다 | 고침 |
+| 3-answer.md:465–468 | 사실 | "압축 불변식 덕에 그런 노드는 아래에 키가 최소 2개 있으므로, 지나친 갈림길 수는 담은 키 수를 넘지 않는다" → 한 키까지의 길에 놓인 노드 수는 그 키의 길이를 넘지 않아 O(k·L) 에 든다고 고치고, 앞의 단정은 성립하지 않는다고 반례를 적음 | `b, ab, aab, aaab, aaaa` 를 넣으면 모양이 `a → a → a → {a*, b*}` 다(원본 과제의 구현으로 확인). `autocomplete("", 1)` 은 값 없는 갈림길 셋을 지나 키 하나를 담는다 — 3 > 1 | 고침 |
+| 3-answer.md:1078–1080 | 사실 | "리눅스 `fib_trie` 는 … '건너뛸 비트 수'만 정수로 들고, 실제 비트는 키에서 읽는다 … 건너뛴 구간이 실제로 맞는지를 잎에서 한 번 더 확인해야 한다" → 노드마다 키(`t_key key`)와 `pos` · `bits` 를 들고, 건너뛴 비트의 어긋남을 내려가는 노드마다 XOR 한 값으로 확인한다고 고침 | 리눅스 v6.6 `net/ipv4/fib_trie.c`: `struct key_vector { t_key key; unsigned char pos; unsigned char bits; unsigned char slen; … }`, `fib_find` 의 주석 "if (index >= (1ul << bits)) we have a mismatch in skip bits and failed" | 고침 |
+| 2-summary.md:409 | 질문정답 | HTTP 라우터 줄에 "(이 노트로 치면 `get` 하강의 변형이다)" 를 더함 | 질문 13(C2)이 "각각 이 노트의 어떤 메서드에 대응하는가" 를 묻고 정답이 "`get`의 변형" 이라 하는데, 정리 글은 리눅스(`RoutingTable`) · etcd(`keysWithPrefix`)만 메서드를 적고 HTTP 라우터에는 적지 않았다 | 고침 |
+| 2-summary.md:511 · 517–520, 3-answer.md 의 코드 머리 | 구조 | 저장소 밖 절대 경로(앞선 묶음과 같은 꼴) | 공개 저장소 | 제안 |
+| 3-answer.md:1671–1674 | 사실 | 글이 스스로 "README 는 구조 테스트 3개가 깨진다고 적지만 복제해 돌리면 4개" 라고 적은 곳 | 병합을 뺀 변종의 모양(`[0:, 1:r, 2:ub, 3:ic, 4:undus*]`)과 6000스텝 뒤의 수(690 대 703 · 위반 13)는 다시 돌려 같았다. 테스트 묶음 자체는 돌리지 않아 3 과 4 가운데 어느 쪽인지는 가리지 못했다 | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): `fib_trie.c` 머리의 "IP-address lookup using LC-tries. Stefan Nilsson and Gunnar Karlsson". httprouter README: "it is basically a *compact* prefix tree (or just Radix tree)". gin README: "It uses a custom version of HttpRouter". etcd `server/storage/mvcc/index.go` 의 `tree *btree.BTree[*keyIndex]`. Redis `src/stream.h` 의 `rax *rax; /* The radix tree holding the stream. */`. 원본 과제 README 의 "94개 중 92개" · "94개 중 18개" · "구조 테스트 3개뿐(94개 중 91개 통과)" · 한계 표(60/3 · 27/13 · 13/8 · 26/26).
+- 다시 돌린 것: ROMAN 일곱의 노드 누계 1 · 3 · 5 · 7 · 9 · 11 · 13 과 모양(`romanShape`), `autocomplete(t, "rub", 3)` = `[rubens, ruber, rubicon]`, 무작위 2000개의 노드 740 · 키 689, `add("10.1.2.3/16")` 뒤 `add("10.1.0.0/16")` 의 `size()` 1 과 덮어쓰기. 손으로 센 것: 09번식 누계 6 · 8 · 12 · 17 · 18 · 22 · 27, 간선 글자 합 27, car … dog 의 13 대 8, 528 글자, 2n − 1.
+- 갈래별 수: 사실 3 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 21-suffix-array
+
+본 것: `2-summary.md` 630줄 · `1-question.md` 35줄 · `3-answer.md` 1,968줄 = 2,633줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:180–181 | 사실 | "임계점은 n = 65,536 부근 — n*(n+1) 이 2^32 를 넘는 순간이다" → "n = 46,341 — n*(n+1) 이 int 최댓값 2^31 - 1 을 넘는 순간이다(46340 x 46341 = 2,147,441,940 은 담기고 46341 x 46342 = 2,147,534,622 는 넘친다)" | `int` 는 2^31 - 1 = 2,147,483,647 을 넘으면 넘친다. n 이 46,341 ~ 65,535 일 때도 곱이 음수로 접혀 이미 틀린다 | 고침 |
+| 3-answer.md:469 | 사실 | `a@aa` 표의 순위 3 줄 "sa 2 · 접미사 `a@`" → "`aa`" | `a@aa` 의 자리 2 에서 시작하는 접미사는 `aa` 다(다시 돌려 sa = [1, 3, 0, 2] · lcp = [0, 0, 1, 1]) | 고침 |
+| 3-answer.md:275 | 사실 | "(2,5) anana vs nana = 0   min(3,0,0,2)" → "min(0,0,2)" | 같은 절의 식 `LCP(sa[i], sa[j]) = min(lcp[i+1], …, lcp[j])` 로 (2,5)는 lcp[3] · lcp[4] · lcp[5] = 0 · 0 · 2 다. lcp[2] = 3 은 들지 않는다 | 고침 |
+| 3-answer.md:1455 | 사실 | "글자 하나가 바뀌면 그 뒤 모든 접미사의 내용이 바뀌고" → "그 자리나 그 앞에서 시작하는 모든 접미사" | 같은 절의 그림: "위치 3 의 'a' 를 바꾸면 ana · anana · banana · nana 네 접미사가 동시에 바뀐다"(시작 자리 3 · 1 · 0 · 2). 13번 답의 그림도 "그 앞 모든 접미사" 다 | 고침 |
+| 3-answer.md:1906–1908 | 사실 | 스파스 테이블 그림의 풀이 "위치 하나가 log n 개 구간에 들어 있고 … 고쳐야 할 곳이 정해지지 않는다" → "층 k 마다 최대 2^k 개 구간에 들어 있다(그림은 층마다 하나씩만 그렸다 — 다 합치면 O(n) 칸) … 고칠 칸이 표의 큰 부분이다" | 스파스 테이블은 모든 시작 자리에 길이 2^k 칸을 둔다 — 자리 i 를 덮는 층 k 의 칸은 시작 자리가 i − 2^k + 1 … i 인 것들이다. 22-sparse-table 정답 9번: "층 k 에는 그 값을 포함하는 칸이 최대 2^k 개다" | 고침 |
+| 2-summary.md:475 · 579, 3-answer.md:1966 | 사실 | "부분 문자열 수 49억" · "정답은 약 49억" → "약 50억(테스트의 무작위 입력에서 4,999,299,684)" | 같은 정답 1번: "`hundredThousand` 는 무작위 10만 입력에서 답이 `4,999,299,684` 라고 못 박고" — 49.99억이다 | 고침 |
+| 3-answer.md:86 | 이해 | "이미 있음: na, n?" 와 그 아래 "^ 정확히는 "n", "na" 두 개다" 한 줄 → "이미 있음: n, na" 한 줄 | 풀이를 적다 만 줄과 그것을 바로잡는 줄이 같이 남아 있었다 | 고침 |
+| 2-summary.md:399 | 이해 | "(… 사전순으로 더 가까우니 겹침이 더 길다)" → "겹침이 그보다 짧지 않다" | 같거나 길다(h − 1 이상)가 맞다 — 정답 8번이 "공유가 h-1 이상이다" 로 적는다 | 고침 |
+| 3-answer.md:1882–1883 | 문장 | 삼각형 표의 아래 두 줄이 칸이 밀려 "O(1)    불가능 O(n log n)" 으로 붙어 있던 것을 머리 줄에 맞춤 | 글자는 그대로다 | 고침 |
+| 2-summary.md:598 · 604–607, 3-answer.md 의 코드 머리 | 구조 | 저장소 밖 절대 경로(앞선 묶음과 같은 꼴) | 공개 저장소 | 제안 |
+| 3-answer.md:1597 | 사실 | "SA-IS … 현재 실무 접미사 배열 라이브러리의 기본값이다" | 넓은 단정이다. 1차 출처를 열지 않았다 | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 원본 과제 README 의 "90개 중 83개" · "35개" · "22개" · "5개" · "4개" · "33번" · "7,412,860번" · "정렬 11번", 예외 문장 둘("빈 패턴은 모든 자리에 있으므로 질문이 되지 않는다" · "구분자로 쓰는 \u0001 이 입력에 들어 있다").
+- 다시 돌린 것: banana 의 sa · rank · lcp 와 배가법 두 라운드, Kasai 의 글자 비교 5회, `abcabdbc` 의 sa · lcp 와 답 "ab", `aaa` 와 `a@aa` · `a@a@` 의 sa · lcp, `ab` x 1000 의 7,412,860 과 11 라운드, `a` x 2000 의 lcp 합 1,999,000 · 비교 1,999 · 11 라운드(`a` x 1000 은 10), `find("a")` = [1, 3, 5] 와 찔러보기 6회, 작은 예 여섯(15 · 53 · 54 · 7 · 9 · 12), "anana" · "a". 손으로 센 것: 100000 x 100001 의 넘침(1,410,165,408 → 705,082,704), 범위 밖을 0 으로 본 `aaa` 의 sa [2, 0, 1], 묶지 않은 순위 [3, 1, 4, 2, 5, 0]. 작은 스크립트로 본 것: Kasai 에서 h 가 늘어난 총량이 n 을 넘는 입력이 있는지 — 길이 12 까지의 두 글자 문자열 전부와 무작위 600개에서 한 번도 넘지 않았다("최대 n 번 늘고" 는 그대로 두었다).
+- 돌리지 못한 것(글의 값을 그대로 둠): 무작위 1,951개 · 347쌍 · 1,678쌍의 변종 대조, 길이 10만의 구축 시간.
+- 갈래별 수: 사실 6 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 1 · 구조 제안 1 · 확인하지 못함 1.
+
+### 22-sparse-table
+
+본 것: `2-summary.md` 634줄 · `1-question.md` 34줄 · `3-answer.md` 1,010줄 = 1,678줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:567, 3-answer.md:999 | 사실 | "`table[k][i]`는 한 원소를 덮는 칸이 층마다 하나씩 있어" → "한 원소를 덮는 `table[k][i]` 칸이 층 k마다 최대 2^k개 있어" | 같은 정답 9번: "한 원소가 층마다 여러 칸에 들어가 있기 때문이다 — 층 k 에는 그 값을 포함하는 칸이 최대 2^k 개다". 정리 글의 표로 세어도 자리 3 은 k = 2 에서 `table[2][0..3]` 네 칸에 든다. 정답 16 은 한 문장 안에서 "층마다 하나씩" 과 "여러 칸" 을 같이 적고 있었다 | 고침 |
+| 3-answer.md:167 | 사실 | "n = 1,000 이면 접근 1 도 최악 `1000 x 500 = 50만` 번" → "최악(k = 500) `501 x 500 ≈ 25만` 번" | 같은 절의 식 `(n - k + 1) x k` 와 "k = n/2 일 때 최악이라 n^2/4 규모" — 1000^2 / 4 = 25만이다 | 고침 |
+| 3-answer.md:175 | 사실 | "n = 1억이면 접근 3 의 표는 `28 x 10^8` 칸" → "`27 x 10^8` 칸" | floor(log2 10^8) = 26 이라 층이 27 이다. 같은 정답 2번의 "n = 1억이면 표가 27 x 10^8 칸" 과 어긋나 있었다 | 고침 |
+| 3-answer.md:43 | 사실 | "04-queue-deque/README.md 68~70줄" → "67~69줄 — 거기서는 최댓값 판 `slidingWindowMax` 다" | 원본 과제의 그 README 67행이 "문제 2번이 함정입니다. `slidingWindowMax` 에 100만 x k=5만 시간 제한이 있습니다" 다(4.75e10 은 72행) | 고침 |
+| 2-summary.md:600 · 606–609, 3-answer.md:43 | 구조 | 저장소 밖 절대 경로(앞선 묶음과 같은 꼴) | 공개 저장소 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): 원본 과제 README 의 "90개 중 89개" · "41개" · "87개" · "12개" · "그 하나만" · "18배" · "40,974번", 다른 주제 README 를 줄 번호로 든 곳(11번 58 · 64, 13번 78 ~ 84, 16번 83, 18번 56 · 62, 20번 89, 21번 80, 22번 14 · 93 ~ 99, 23번 6), `impl/SparseTable.java` 의 46 ~ 50 · 83 ~ 86행, 테스트의 `37_798` · `40_974` · `53_248` · `2080` · `{100, 7, 896}`.
+- 손으로 다시 센 것: 예 배열 `5 2 9 1 7 4 6 3` 의 `table[1]` · `table[2]` · `table[3]`, Disjoint 표의 세 층(17 12 10 1 7 11 17 20 · 7 2 9 10 11 4 6 9)과 `query(1, 6)` = 29, 슬라이딩 윈도우와 덱의 추적, 전처리 combine 수(n = 16 은 38 · n = 4096 은 40,974 · n = 20만은 3,137,875), 81,950,000 과 1,907배, 손익분기 2,290, 합으로 만든 표의 2 · 10 · 8, 메모리(n = 8 · 16 · 1000 의 32 · 80 · 10,000, 1,000만의 1.92GB, 100만의 160MB), `log[to - from]` 변종이 덮는 까닭.
+- 갈래별 수: 사실 4 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 05 합계
+
+본 줄 9,963. 고침: 사실 20 · 질문정답 2 · 낡음 2 · 이해 6 · 문장 1(= 31). 구조 제안 5 · 확인하지 못함 4. 질문의 글을 고친 곳 없음. 문장은 읽으며 다듬을 곳을 찾았으나 뜻을 바꾸지 않고 손댈 곳이 표의 줄맞춤 하나였다. 받아 둔 출처 원문(Dostoevsky 논문 · RocksDB wiki 와 헤더 · Cassandra 문서 · RedisBloom `cms.c` · Redis `hyperloglog.c` · ClickHouse · BigQuery · Spark · Trino 문서 · 리눅스 `fib_trie.c` · httprouter README · etcd `index.go`)은 저장소에 싣지 않았다.
+
+### 다음 묶음이 알아야 할 것 (묶음 05)
+
+- **손계산 블록의 "몇 개 x 값" 줄을 바로 위 표와 맞대어 센다.** 표는 맞고 그것을 옮긴 셈 줄만 틀린 곳이 있었다(랭크 1 이 6개인데 5개로 셈). 같은 블록의 "합계" 가 표와 맞으면 가운데 줄이 틀린 것이다.
+- **같은 수가 한 글 안에서 두 번 나오면 둘을 맞대어 본다**(1억의 층 27 대 28 · 최악 n^2/4 대 "1000 x 500" · 정답 4,999,299,684 대 "약 49억"). 원본 과제 README 의 어림을 그대로 옮긴 수가 본문의 계산과 어긋난다.
+- **"내 추론" 이라고 단 일반화 문장은 작은 반례를 찾아 본다.** 실제 시스템을 든 추론(`fib_trie` 가 무엇을 드는가 · Redis HLL 의 sparse 가 무엇인가)은 소스 머리 주석 한 대목으로 가려진다.
+- `int` 넘침의 임계를 적은 곳은 2^31 − 1 로 다시 센다(2^32 로 적은 곳이 있었다).
+- 한 구조의 성질을 다른 주제의 글이 다르게 적은 곳이 있다(스파스 테이블에서 한 원소를 덮는 칸의 수 — 21번 · 22번의 정리 글은 "층마다 하나", 22번 정답 9번은 "층 k 마다 최대 2^k"). 뒤 주제(23-splay-tree 부터)가 앞 주제를 요약한 문장은 앞 주제의 정답과 맞대어 본다.
+- 원본 과제를 "원본" 이라 부르며 그 흠을 짚는 "참고" 줄은 이 저장소의 원본 글이 그 사이 고쳐졌는지 `git log` 로 본다(19-lsm-merge-model · 묶음 01 의 01 번과 같은 꼴).
