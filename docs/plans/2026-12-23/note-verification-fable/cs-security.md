@@ -417,3 +417,104 @@
 - C 실험(gcc 13.3.0)과 npm 실험은 이 PC 에서 다시 돌릴 수 있다. `javac` 가 없어 Java 코드 예는 읽어서만 대조한다.
 - `21` · `22` 의 실험 목록 끝에도 저장소에 없는 `scratchpad/…` 경로가 있다(`19` · `20` 과 같은 제안으로 묶는다). `23` ~ `25` 에는 없다.
 - 다른 영역에 알릴 것: `languages/web-api/28-cors-simple-and-preflight` · `29-credentials-and-cookies` 와 `cs/web-platform/05-fetch-from-browser` 가 "`SameSite=None; Secure` 면 교차 사이트에 실린다"를 적으면 제3자 쿠키를 막는 브라우저의 한정이 빠져 있을 수 있다(열어 보지 않았다) · `cs/engineering-practice/07` 이 SLSA 를 v1.0 으로 들면 지금 판은 v1.2 다.
+
+## 묶음 06 (2026-12-23) — 26 ~ 30
+
+기준 `origin/main` = `a6b11ef7` · 묶음을 시작할 때의 작업 트리 = `edc06bf9`. 검사: 검사기 테스트 둘 통과(335 · 35) · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전과 같다) · `gen_area_readme.py --check` 통과. 다섯 주제 모두 제목 줄 · 질문과 정답의 번호와 수 · 파일 목록이 `origin/main` 과 같다(질문 파일은 한 글자도 바꾸지 않았다). 다섯 주제 모두 `4-study.md` 가 없다.
+
+돌려 본 것: `28` 의 토큰 버킷 실험(용량 20 · 보충 5/s · 60초)을 Python 으로 다시 계산해 세 줄(허용 60 / 319 / 31 · 429 0 / 2,681 / 269 · DB 비용 60 / 319 / 310)이 글과 같았다. `26` · `27` · `28` · `29` 의 진단 명령(`grep` · `awk` · `cut | tr | base64 -d`)은 작은 가짜 로그와 가짜 토큰으로 돌려 보았다. 돌리지 못한 것: `26` · `27` · `29` · `30` 의 Java 21 실험과 `28` 의 slowloris 실험(코드가 저장소에 없다) — 출력과 풀이가 서로 맞는지만 읽어서 대조했다.
+
+### 26-security-logging-and-audit
+
+본 것: `2-summary.md` 241줄 · `1-question.md` 17줄 · `3-answer.md` 52줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:175 | 사실 | `grep -E 'password=\|authorization: bearer\|[0-9]{13,16}'` → `grep -iE …` | 헤더는 보통 `Authorization: Bearer` 로 적힌다. 그 한 줄과 `password=x` 한 줄을 넣은 가짜 로그에서 앞의 명령은 1줄, `-i` 를 붙인 명령은 2줄을 잡았다(돌려 봄) | 고침 |
+| `2-summary.md`:125 | 이해 | "집합(폐기·허용 목록)" → "집합(허용·거부 목록)" | 같은 줄의 풀이가 "로그 필드 필터는 허용/거부 목록"이다. "폐기 목록"은 이 주제에 없는 낱말(토큰 폐기 주제의 것)이다 | 고침 |
+| `2-summary.md`:140 | 이해 | "reliability/18 … §2가 정본" → "…의 적용 §2가 정본" | 가리킨 글에는 §2 가 둘이다(동작·원리 §2 "판정" · 적용 §2 "환불과 감사를 한 트랜잭션에"). 코드가 있는 곳은 적용 §2 | 고침 |
+| `2-summary.md`:37 | 이해 | "head 샘플링이면" → "head 샘플링(요청이 시작될 때 남길지 버릴지를 정하는 방식)이면" | 풀이 없이 나온 낱말 — OpenTelemetry 문서: "Head sampling is a sampling technique used to make a sampling decision as early as possible. A decision to sample or drop a span or trace is not made by inspecting the trace as a whole." <https://opentelemetry.io/docs/concepts/sampling/> | 고침 |
+| `2-summary.md`:134 · 206 | 이해 | "공용 redaction" 과 "WORM 저장소" 에 한 번씩 풀이를 붙임(로그에 쓰기 전에 민감한 값을 가리거나 빼는 처리 · 한 번 쓰면 고치거나 지울 수 없는 저장소) | 풀이 없이 나온 낱말 | 고침 |
+
+대조해 맞은 것: OWASP Top 10 2021 A09 — "This category expands beyond CWE-778 Insufficient Logging to include CWE-117 Improper Output Neutralization for Logs, CWE-223 Omission of Security-relevant Information, and CWE-532 Insertion of Sensitive Information into Log File." · "Auditable events, such as logins, failed logins, and high-value transactions, are not logged." · "Logs are only stored locally."(글의 주소는 지금 `top10.owasp.org` 로 넘어간다 — 주소는 그대로 통한다) / 2025판의 A09 이름 "Security Logging and Alerting Failures" / OWASP Logging Cheat Sheet — "The application logs must record "when, where, who and what" for each event." · "Where possible, always log" 목록(입력 검증 실패 · 인증 성공과 실패 · 인가 실패 · 관리 행위 · 민감 데이터 접근) · "Data to exclude" 목록(세션 식별 값 · 접근 토큰 · 비밀번호 · 암호 키 · 결제 카드 데이터 · 민감 개인정보) · "Build in tamper detection" · "must not be destroyed before the duration of the required data retention period, and must not be kept beyond this time" <https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html> / Logback `KeyValuePairConverter` 소스 — 값을 `String.valueOf(kvp.value)` 그대로 따옴표 사이에 붙인다(개행을 바꾸지 않는다) · Logback 문서의 `JsonEncoder`("line feed, carriage return characters are escaped according to … RFC-8259") / 원본 `foundations/security/audit-enforce-rollout.md` 의 §1 · §3 · §4(틀린 서명은 두 모드 다 거절 · 기본값 enforce · 키가 없으면 audit 여도 기동 거부 · 잘못된 모드 문자열은 기동 거부)와 `reliability/18` §4 · §5 가 글이 가리킨 대로다. 실험 출력과 풀이 · 정답 여덟이 정리 글과 맞는다(정답 8 의 "끝부분을 지우면"은 덧붙인 설명이다).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 5 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 27-pii-classification-masking-retention
+
+본 것: `2-summary.md` 251줄 · `1-question.md` 17줄 · `3-answer.md` 53줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:246 | 낡음 | "「가명정보 처리 가이드라인」(2024-02 개정판) — 가명처리 기준[?] (2025 개정안 의견수렴 중)" → "(…) (그 뒤 2026-03 개정판이 나왔다 — 2026-12-23 위원회 누리집의 지침 목록에서 확인, 개정판의 본문은 대조하지 않았다)" | 개인정보보호위원회 누리집의 지침 게시판 목록에 "가명정보 처리 가이드라인(2026.3. 개정)" 이 "가명정보 처리 가이드라인(2024.2.)" 위에 올라 있다 <https://www.pipc.go.kr/np/cop/bbs/selectBoardList.do?bbsId=BS217&mCode=D010030000> | 고침 |
+| `2-summary.md`:54 · 245 | 낡음 | "PCI DSS v4.0 요건 3.4.1" 뒤에 — v4.0 은 2024-12-31 에 물러났고 뒤를 이은 v4.0.1 은 요건을 더하거나 빼지 않은 한정 개정이다 · 근거 목록에 PCI SSC 블로그 주소를 더함 | PCI SSC: "PCI DSS v4.0 will be retired on 31 December 2024. After that point, PCI DSS v4.0.1 will be the only active version of the standard supported by PCI SSC." · "There are no additional or deleted requirements in this revision." <https://blog.pcisecuritystandards.org/just-published-pci-dss-v4-0-1> | 고침 |
+| `2-summary.md`:180 | 사실 | `grep -E '…\|bearer [A-Za-z0-9._-]+'` → `grep -iE …` | `26` 과 같은 까닭 — `Bearer` 로 적힌 줄을 놓친다(돌려 봄) | 고침 |
+| `2-summary.md`:123 | 이해 | "**생일 경계** — 짧은 랜덤 ID·작은 값 공간은 충돌·열거가 쉽다(실험의 전화번호 열거)" → "**생일 경계와 값 공간의 크기** — 짧은 랜덤 ID는 충돌이 일찍 나고(생일 경계), 작은 값 공간은 후보를 다 돌리는 열거가 쉽다(… — 이쪽은 충돌이 아니라 후보 수의 문제다)" | 실험의 열거(후보 1만 개를 다 돌림)는 생일 경계(충돌의 확률)로 설명되지 않는다 — 두 성질이 한 이름 아래 섞여 있었다 | 고침 |
+| `2-summary.md`:6 · 102 · 220 | 이해 | "분석 DW" · "에스크로 사본" · "k-익명성" 에 한 번씩 풀이를 붙임 | 풀이 없이 나온 낱말 | 고침 |
+| `2-summary.md`:246 | 사실 | 가명정보 처리 가이드라인의 가명처리 기준(글이 `[?]` 로 둔 것) | 2026-03 개정판의 본문을 열지 않았다 — `[?]` 를 그대로 두었다 | 확인하지 못함 |
+
+대조해 맞은 것: NIST SP 800-122(2010-04) — "The PII confidentiality impact level—low, moderate, or high—indicates the potential harm that could result to the subject individuals and/or the organization if PII were inappropriately accessed, used, or disclosed." <https://csrc.nist.gov/pubs/sp/800/122/final> / PCI SSC FAQ 1492 — "Requirement 3.4.1 requires that no more than the BIN and last four digits of the PAN are displayed … unless there is a documented business justification" · "These requirements are different and distinct" · 저장 보호의 네 방법 <https://www.pcisecuritystandards.org/faqs/1492/> / GDPR 17조 — (1) "without undue delay" · (3) 의 다섯 예외 <https://gdpr-info.eu/art-17-gdpr/> / 영국 ICO 삭제권 지침의 백업 항목 — "The key issue is to put the backup data 'beyond use', even if it cannot be immediately overwritten."(ico.org.uk 는 이 PC 의 요청에 403 — Internet Archive 2026-12-17 사본으로 읽었다) / NIST SP 800-88 은 2025-09 에 Rev. 2 가 나왔다 — "Sanitization using CE should not be trusted on ISM that have been backed up or escrowed unless the organization has a high level of confidence regarding how and where the keys were stored and managed outside of the ISM." · 암호가 뒤에 깨질 때의 한계도 같은 절에 있다(글은 판 번호 없이 "SP 800-88 Cryptographic Erase" 라고만 적어 고치지 않았다) <https://csrc.nist.gov/pubs/sp/800/88/r2/final> / NIST SP 800-38G(2016-03 — Rev. 1 은 2025-02 의 두 번째 공개 초안 그대로다). 실험 출력(거부 목록에서 샌 세 칸 · 표시 마스킹 6 + 6 + 4 자리)과 풀이 · 정답 여덟이 정리 글과 맞는다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 2 · 이해 4 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 28-dos-and-abuse
+
+본 것: `2-summary.md` 229줄 · `1-question.md` 17줄 · `3-answer.md` 65줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:164 | 사실 | `awk '{print $7, $NF}' access.log \| sort \| tail` → `awk '{print $NF, $7}' access.log \| sort -n \| tail   # 줄의 마지막 칸이 요청 시간인 로그 형식일 때 — 느린 요청이 끝에 모인다` | 주석은 "어떤 엔드포인트가 비싼가 (요청당 시간)"인데 앞의 명령은 경로의 글자 차례로 줄을 세워 끝 열 줄을 낸다 — 느린 요청이 아니라 이름이 뒤인 경로가 나온다(세 줄짜리 가짜 로그로 돌려 봄) | 고침 |
+| `2-summary.md`:94 | 이해 | "토큰 버킷의 다섯 세는 법·분산 경합·제품별 구현은" → "토큰 버킷을 비롯한 세는 방법 다섯·분산 경합·제품별 구현은" | `reliability/11` §1 의 제목이 "세는 방법 다섯"이고 토큰 버킷은 그 가운데 하나다 — "토큰 버킷의 다섯 세는 법"은 뜻이 서지 않는다 | 고침 |
+| `2-summary.md`:42 · 172 | 이해 | "network/15 §4" → "network/15의 "큐가 가득 찼을 때 리눅스가 하는 일" 절" (두 곳) | `network/15` 의 절에는 번호가 없다. SYN cookie 를 적은 절의 이름으로 바꿨다 | 고침 |
+| `2-summary.md`:144 · 153, `3-answer.md`:78 | 이해 | "reliability/11 §2·§3" → "…의 적용 §2·§3" · "reliability/11 §4" → "reliability/11의 장애 시나리오 §4" | 가리킨 글에는 §4 가 둘이다(적용 §4 "nginx" · 장애 시나리오 §4 "IP로 세서 회사 하나가 통째로 막힌다") | 고침 |
+| `2-summary.md`:118 | 이해 | "우선순위 셰딩" 에 풀이를 붙임(덜 중요한 요청부터 버려 중요한 요청을 살리는 것) | 풀이 없이 나온 낱말 | 고침 |
+| `2-summary.md`:123 | 문장 | nginx 설정 예의 머리 주석 "(기본값 — 확인한 판)"을 "(아래 넷은 nginx 문서에 적힌 기본값)" 꼴로 바꾸는 안 | "확인한 판"이 무엇을 가리키는지 알 수 없다. 코드 블록 안의 `# ` 로 시작하는 줄이라 제목 줄의 기계 확인에 걸려 고치지 않았다 | 제안 |
+
+대조해 맞은 것: GitHub 의 사후 보고 — "peaked at 1.35Tbps via 126.9 million packets per second" · "the amplification factor is up to 51,000" · "GitHub.com was unavailable from 17:21 to 17:26 UTC and intermittently unavailable from 17:26 to 17:30 UTC" · Akamai 로 옮긴 것(글의 주소는 지금 `github.blog/news-insights/company-news/ddos-incident-report/` 로 넘어간다) / NVD CVE-2023-44487(게시 2023-10-10 · 7.5 · KEV 2023-10-10 · "request cancellation can reset many streams quickly") / OWASP DoS Cheat Sheet — "Using validation that is cheap in resources first" / Apache 2.4 `mod_reqtimeout` — "Default: RequestReadTimeout handshake=0 header=20-40,MinRate=500 body=20,MinRate=500" / nginx 문서의 기본값 넷(`client_header_timeout 60s` · `client_body_timeout 60s` · `client_max_body_size 1m` · `keepalive_timeout 75s`)과 `limit_conn` 의 "a connection is counted only if it has a request being processed by the server and the whole request header has already been read". `23` 의 "641바이트 → 10^10" 이 그 글과 같다. slowloris 실험의 25바이트는 `GET / HTTP/1.1\r\nHost: x\r\n` 의 길이와 같다(16 + 9). 정답 여덟이 정리 글과 맞는다(정답 2 의 "NTP monlist · BCP 38"은 덧붙인 설명이다).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 4 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 29-security-symptom-index
+
+본 것: `2-summary.md` 443줄 · `1-question.md` 19줄 · `3-answer.md` 87줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:37 | 이해 | "급하게 "보호를 끄는" 처방을 쓰면 (나)를 만든다(장애 시나리오 1~3)" → "(장애 시나리오 2·3)" | 장애 시나리오 1 은 401 폭증을 공격으로 읽고 정상 사용자를 막은 사고다 — 보호를 끈 것이 아니고 (나)를 만들지도 않는다. 정답 1 도 2 · 3 을 든다 | 고침 |
+| `2-summary.md`:160 | 이해 | "9절 표의 "`alg: none`·HS/RS 혼동 수락", "검증 생략"을 본다" → "9절 표의 "`alg: none`·HS/RS 혼동 수락"과 그 표 아래에 적은 서명 검증 생략(06 장애 1)을 본다" | 9절의 표에는 "검증 생략"이라는 줄이 없다. 서명 검증 생략은 표 아래의 문장이 `06 장애 1` 로 가리킨다 | 고침 |
+| `2-summary.md`:201 | 이해 | 4절 그림 아래에 한 줄 — `ACAO` 는 `Access-Control-Allow-Origin`, `ACAC` 는 `Access-Control-Allow-Credentials` 를 줄여 쓴 것이다 | 그림에만 나오고 풀이가 없는 줄임말 | 고침 |
+| `2-summary.md`:282 · 363 | 이해 | "SBOM" · "카디널리티" 에 한 번씩 풀이를 붙임 | 풀이 없이 나온 낱말 | 고침 |
+| `2-summary.md`:442 | 구조 | 실험 목록의 "코드 `scratchpad/…`" 를 지우는 안(`19` ~ `22` 와 같은 제안) | 저장소에 없는 자리 | 제안 |
+
+대조해 맞은 것: 표와 그림의 leaf 가리킴(`NN 장애 k` · `NN 적용 k`) 일흔여 곳을 `01` ~ `28` 의 장애 시나리오 · 적용 절 제목과 하나씩 맞춰 보았다 — 모두 그 번호의 절이 글이 적은 내용이다. `30 사건 2`(만료 인증서) · `30 사건 3`(Capital One) · `network/52` 6절(TLS 증상)도 맞다. RFC 9110 §15.5.2("The server generating a 401 response MUST send a WWW-Authenticate header field" · "The user agent MAY repeat the request with a new or replaced Authorization header field") · §15.5.4("SHOULD NOT automatically repeat the request with the same credentials" · 404 로 숨기는 MAY) · §15.5.5 / RFC 6750 §3("the resource server SHOULD include the "error" attribute") · §3.1(`invalid_token` 과 401 · `insufficient_scope` 와 403 · "SHOULD NOT include an error code") / Nimbus JOSE+JWT 9.40 의 `DefaultJWTProcessor`(Maven Central 의 sources jar) — `Signed JWT rejected: Invalid signature` · `Signed JWT rejected: Another algorithm expected, or no matching key(s) found` / Spring Security 태그 `6.5.5` 와 오늘의 `main` 둘 다 — `NimbusJwtDecoder` 가 `RemoteKeySourceException` 을 `JwtException` 으로 · `JwtAuthenticationProvider` 가 `BadJwtException` 이 아닌 `JwtException` 을 `AuthenticationServiceException` 으로 · `AuthenticationEntryPointFailureHandler` 의 `rethrowAuthenticationServiceException = true` · `JwtValidationException extends BadJwtException`(글의 3절과 적용 2 가 오늘의 `main` 에서도 성립한다) / Jakarta Servlet 명세 본문에 "must ensure to send a response with status 500" 이 있다(저장소 검색). `13` 의 실험 수(t=600 · 1000건 → 1000회 · 30초면 1회) · `10` 의 0.0 ms 대 약 90 ms 가 그 글과 같다. 실험 출력(401 네 줄 · 403 세 줄 · 취약 판 200 과 고친 판 503)과 풀이 · 정답 열이 정리 글과 맞는다. 토큰 머리를 읽는 한 줄(`cut -d. -f1 … | tr '_-' '/+' | base64 -d`)은 가짜 토큰으로 돌려 JSON 이 나왔다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 5 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 30-security-incidents
+
+본 것: `2-summary.md` 471줄 · `1-question.md` 19줄 · `3-answer.md` 87줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:109 · 346 | 사실 | 흐름 그림 "3/10 스캔 → 5/13 진입" → "3/10 스캔·명령 실행 확인(반출 없음) → 5/13 다시 진입" · 적용 1 의 ② "3/8 공개 → 5/13 진입 → 7/29 탐지" → "3/8 공개 → 3/10 첫 접근 → 5/13 추출 시작 → 7/29 탐지" | GAO-18-559: 3월 10일에 "subsequently gained unauthorized access to the Equifax portal and confirmed that they could run commands. No data was taken at this time." · 5월 13일은 "in a separate incident following the initial unauthorized access". 같은 글의 타임라인 표는 이렇게 적는데 한 줄 요약 둘이 3/10 을 "스캔"으로만 좁혔고, ②가 재려는 "공개부터 악용까지"(2일)가 가려졌다(Internet Archive 의 PDF 사본) <https://www.gao.gov/products/gao-18-559> | 고침 |
+| `2-summary.md`:264 | 질문정답 | 실험의 한계 줄에 — 위 코드는 안에 든 항목의 이름이 `.jar` 로 끝날 때만 열고 들어간다 · `.war`·`.ear` 나 컨테이너 이미지 레이어처럼 jar 가 아닌 꼴로 든 것은 보지 않는다 | 질문 7 이 "놓칠 수 있는 경우 둘"을 묻는데 둘째(jar 가 아닌 형식)가 정답에만 있었다. 정리 글의 코드 `e.getName().endsWith(".jar")` 로 확인되는 만큼만 적었다 | 고침 |
+| `2-summary.md`:206 | 질문정답 | CSRB 평가의 첫 줄에 — 보고서는 이어 나온 추가 취약점이 혼란과 "patching fatigue"를 키웠고 방어자가 연구자의 스캔과 공격자의 스캔을 가르기 어려웠다고도 적는다 | 질문 6 의 "대응을 어렵게 한 요인"에 정답이 든 둘이 정리 글에 없었다. CSRB 보고서: "security researchers quickly found additional vulnerabilities in Log4j, contributing to confusion and "patching fatigue"; defenders struggled to distinguish vulnerability scanning by bona fide researchers from threat actors"(Internet Archive 의 PDF 사본) | 고침 |
+| `2-summary.md`:177 · 225 · 315 | 이해 | "egress 정책" · "셰이딩된 jar" 에 풀이를 붙이고, "(`minimumReleaseAge`)" → "(Renovate의 `minimumReleaseAge` 같은 설정)" | 풀이 없이 나온 낱말 · 어느 도구의 설정인지 없는 이름(`25` 의 묶음 05 대조에서 Renovate 의 설정으로 확인) | 고침 |
+| `2-summary.md`:155 · 180, `3-answer.md`:62 | 사실 | 공소장(Case 2:19-mj-00344)의 ¶10 ~ 11 · ¶13 에서 옮긴 문장("A firewall misconfiguration permitted commands to reach and be executed by that server…" · `*****-WAF-Role` · "does not, in the ordinary course of business, invoke the List Buckets Command") | 공소장은 글이 적은 대로 스캔 PDF 라 글자로 대조하지 못했다. 같은 사건의 보도자료 둘은 맞다(아래) | 확인하지 못함 |
+| `2-summary.md`:470 | 구조 | 실험 목록의 "코드 `scratchpad/…`" 를 지우는 안(`29` 와 같은 제안) | 저장소에 없는 자리 | 제안 |
+
+대조해 맞은 것: NVD API(2026-12-23 조회) — CVE-2014-0160(게시 2014-04-07 · 7.5 · 벡터 · KEV 2022-05-04 · "as demonstrated by reading private keys") · CVE-2017-5638(2017-03-11 · 9.8 · KEV 2021-11-03 · 2.3.32 / 2.5.10.1) · CVE-2021-44228(2021-12-10 · 10.0 · KEV 2021-12-10 · 설명 문장) · CVE-2021-44832("2.17.1, 2.12.4, and 2.3.2") · CVE-2024-3094(2024-03-29 · 10.0 · KEV 표기는 오늘도 없다) / OpenSSL 권고 [07 Apr 2014] 의 네 문장(주소는 지금 `openssl-library.org` 로 넘어간다) / heartbleed.com(2011년 12월 · 2012-03-14 · Codenomicon 과 Neel Mehta · "Page updated 2025-03-07") / GAO-18-559 — 타임라인 표의 아홉 줄 · 규모(145.5 million · nearly 1 million · 209,000 · 182,000 · 2.4 million) · 네 요인과 덧붙인 하나("approximately 9,000 such queries—many more than would be needed for normal operations") · "electronic logs that had not been damaged or erased by the attackers" · "The certificate had expired about 10 months before the breach occurred" / Apache Struts S2-045("Upgrade to Struts 2.3.32 or Struts 2.5.10.1") / Capital One 의 공지(3월 22 · 23일 · 약 1억 명과 600만 명 · 140,000 · 80,000 · 약 100만 · 4,700 과 두 날짜 · 7월 17일과 19일) / 미 법무부 보도자료 2019-07-29("misconfigured web application firewall") · 2022-06-17(평결의 죄목 · "more than 30 entities" · 8천만 달러와 1억 9천만 달러) — Internet Archive 사본 / OCC NR 2020-101 의 제재 사유 문장 / Wyden · Warren 보도자료(2019-10-24)의 SSRF 문장 — Internet Archive 사본 / AWS Security Blog 2019-11-19 의 제목 / CSRB 보고서 — 2013 · 11-24 · 12-05 · 12-06 · 12-09 · 12-10 · "customer list" · 33,000시간 · "lower levels than many experts predicted" · "endemic vulnerability" · 권고 12 / Apache Logging 보안 페이지(44228 의 영향 판 · Chen Zhaojun · 44832 의 수정 판은 오늘도 2.3.1 · 2.12.3 · 2.17.0 — 글이 적은 NVD 와의 차이가 그대로다) / Freund 의 글(여덟 대목) · CISA Alert("XZ Utils 5.4.6 Stable") · Collin 의 쪽("created and signed by Jia Tan" · "New, clean XZ Utils releases were made on 2024-05-29"). `24` 의 실험(READ of size 64 · exit 0) · `23` 의 2.14.1 과 2.24.3 이 그 글과 같다. 정답 열이 정리 글과 맞는다.
+
+갈래별 수: 사실 1 · 질문정답 2 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 06 의 합
+
+본 줄 2,068 · 고침: 사실 4 · 질문정답 2 · 낡음 2 · 이해 21 · 문장 0 · 제안 3 · 확인하지 못함 2. 질문의 글을 고친 곳은 없다.
+
+### 다음 묶음이 알아야 할 것 (묶음 06 뒤)
+
+- 이 다섯 주제도 출처에서 옮긴 문장 · 수치는 거의 다 맞았다(사건 다섯의 날짜 · 규모 · 따옴표 문장은 원문과 같다). 걸린 것은 **글 안의 가리킴**(다른 글의 "§4"가 그 글에서 둘이거나 번호가 없는 절 · 표에 없는 줄을 가리킨 말 · 장애 시나리오 번호의 범위)과 **풀이 없이 나온 낱말**(redaction · WORM · 셰딩 · 셰이딩 · egress · 카디널리티 · 줄임말 ACAO), **진단 명령 한 줄의 결함**(`grep -E` 가 대소문자를 가려 `Bearer` 를 놓침 · `sort` 가 시간이 아니라 경로로 줄을 세움)이었다. 진단 명령은 작은 가짜 입력으로 한 번 돌려 본다.
+- 코드 블록 안의 `# ` 로 시작하는 주석 줄을 고치면 제목 줄의 기계 확인(`git diff origin/main | grep -E '^[-+]#{1,6} '`)에 걸린다. 그 줄은 그대로 두고 풀이는 명령 줄 끝의 주석이나 블록 아래의 문장으로 옮긴다.
+- GAO-18-559 는 Internet Archive 의 PDF 사본(옛 자산 주소 `gao.gov/assets/700/694158.pdf` 의 사본)으로 열린다. 묶음 05 가 `25` 에서 "확인하지 못함"으로 둔 값(1억 4,550만 명 · 2017-03-10 · 05-13 · 약 76일 · 약 10개월 · 수신자 목록 · "the scan did not detect the vulnerability on the online dispute portal")은 이 PDF 에 그대로 있다. `ico.org.uk` · `justice.gov` · `cisa.gov` · `wyden.senate.gov` 도 Internet Archive 사본으로 읽었다.
+- 판이 박힌 문장 둘을 오늘의 것으로 한정했다 — PCI DSS v4.0(2024-12-31 은퇴 · 뒤는 v4.0.1) · 개인정보보호위원회 「가명정보 처리 가이드라인」(2026-03 개정판). NIST SP 800-88 은 Rev. 2(2025-09)가 나와 있다.
+- 다른 영역에 알릴 것: 없다(가명정보 지침 · PCI DSS v4.0 · GAO-18-559 를 드는 글은 이 영역뿐이었다 — `cs/` 를 낱말로 찾아 봄).
