@@ -340,3 +340,145 @@
 - 코드 블록 안의 `# …` 주석 줄(bash)은 고치지 마라 — 제목 줄 기계 확인(`^[-+]#{1,6} `)에 걸린다. 고칠 말은 블록 아래의 풀이 줄에 적는다(11 에서 한 번 걸려 되돌렸다).
 - **닿지 않는 주소**가 이 묶음의 꼴이다: 옛 대학 서버의 논문 PDF(시간 초과) · `http://www.` 로 적힌 개인 블로그(TLS 오류) · 판 없는 `current` 주소(jqwik 은 1.10.2 로 넘어갔다). 근거 목록의 주소는 하나씩 열어 본다. 논문은 DOI 로 바꾸고 Crossref 로 서지를 맞춘다.
 - Surefire 는 3.6.0 에서 `runOrder` 가 메서드 순서까지 정하게 바뀌었다(지금 3.7.0) — 16 뒤의 글이 `runOrder` · `hourly` 를 들면 같이 본다. 작업 낱말("scratchpad" · "사실 점검 재실행" · "커리큘럼 ⚠ 칸")은 16 ~ 21 에도 남아 있을 것이다. JS 로 된 실험(fast-check)은 Node 18 에서 다시 돌려 볼 수 있다.
+
+## 묶음 04 (2026-12-23) — 16 ~ 21
+
+대조한 출처(모두 2026-12-23 에 받음 — 받아 둔 원문은 저장소에 싣지 않았다):
+
+| 출처 | 받은 파일 | 대조한 것 |
+|---|---|---|
+| JaCoCo 문서 셋 <https://www.jacoco.org/jacoco/trunk/doc/counters.html> · `flow.html` · `changes.html` | `jacoco-*.{html,txt}` | 명령 · 분기 · 줄의 정의 · "exception handling is not considered as branches" · `v(G) = B - D + 1` · 줄 색 셋("Only a part of the instruction …") · `boolean[]` 프로브 · "about 30%" · "typically is less than 10%" · 0.8.0 의 "Private empty no-argument constructors" |
+| Google Testing Blog "Code Coverage Best Practices"(2020-08-07) | `google-coverage.*` | 60 · 75 · 90% · "project wide goals above 90% are most likely not worth it" · per-commit 99% · 90% · "paramount" · "incidental" · "a low code coverage number does guarantee …" · 변이 테스트 |
+| Fowler "TestCoverage"(2012-04-17) | `fowler-testcoverage.*` | 날짜 · "of little use as a numeric statement" · "upper 80s or 90s" · "suspicious of anything like 100%" |
+| ISTQB CTFL v4.0.1 4.3.1 ~ 4.3.3(앞 묶음에서 받은 PDF) | `ctfl401.*` | 분기의 정의 · 0 으로 나누는 예 · "a specific path" · "Branch coverage subsumes statement coverage" · "defects of omission". 글이 적은 주소도 200 |
+| Hayhurst 외, NASA/TM-2001-210876 | `nasa-mcdc.*` | 2.3.5 의 "a minimum of n+1 test cases" · 2.3.6 의 2ⁿ · DO-178B level A |
+| Inozemtseva · Holmes, ICSE 2014 | `inozemtseva.*` | 31,000 스위트 · 다섯 시스템 · "up to 724,000 lines" · "low to moderate correlation" · "stronger forms of coverage do not provide greater insight" · "should not be used as a quality target" |
+| 『Software Engineering at Google』 11 · 13 · 14장(앞 묶음에서 받음) | `ch11.*` · `ch13.*` · `ch14.*` | "A Note on Code Coverage"의 세 문단 · Seams 의 정의와 의존성 주입 · "environment of highest fidelity" · "configuration changes are the number one reason for our major outages" · prober 의 정의 · "already affecting end users" · Webdriver Torso · UI 테스트의 두 어려움과 "split the tests … at the UI/API boundary" |
+| Feathers "Characterization Testing"(2016-08-08) | `feathers-char.*` | 날짜 · placeholder 절차 · "document your system's actual behavior, not check for the behavior you wish your system had" · "it becomes its own specification" · 버그를 기능으로 여긴 사용자 |
+| WELC 출판사 공개 샘플 PDF | `welc-sample.*` | "To me, legacy code is simply code without tests." · 4장의 seam 정의 · 3 · 11 · 12 · 13장의 제목과 절 이름. 3 · 11 · 12 · 13장 본문은 샘플에 없다 |
+| Wikipedia 「Characterization test」(원문 위키 글) · ApprovalTests.Java README(`gh api`) | `wiki-chartest.txt` · `approvaltests-README.md` | "This term was coined by Michael Feathers" · `*.received.*` → `*.approved.*` · "must be checked into … source control" · `Approvals.verifyAll("", names)` |
+| Wacker "Just Say No to More End-to-End Tests"(2015-04-22) | `wacker.*` | 90% 조건 · 날짜별 통과율 아홉 · "Rounds up to 90%" · "a week late" · 70/20/10 |
+| Testing Library "About Queries" · "Guiding Principles" | `tl-queries.*` · `tl-principles.*` | 우선순위의 차례 · `getBy` · `queryBy` · `findBy` 의 표 · "default timeout of 1000ms" · "your test should resemble how users interact with your code" |
+| Playwright "Locators" · "Auto-waiting" · 저장소의 `docs/src/actionability.md` 와 그 커밋 기록(`gh api`) | `pw-locators.*` · `pw-actionability.*` · `pw-actionability-src.md` | "CSS and XPath are not recommended …" · 권장 로케이터 목록 · `TimeoutError` · 클릭의 검사 목록 — **Not Inert 가 더해져 있다**(2026-11-03 커밋 "wait for elements to be non-inert") |
+| jsdom README(`gh api`) | `jsdom-README.md` | "Unimplemented parts of the web platform"의 Navigation · Layout · "returning zeros for many layout-related properties" |
+| SRE Workbook 16장 "Canarying Releases" | `srewb-canary.*` | 저자 · "a partial and time-limited deployment …" · "perhaps no more than a dozen" · "clearly attributable to the change we are canarying" · "Before/After Evaluation Is Risky" |
+| Spinnaker "Canary Best Practices" · "How the NetflixACAJudge works" | `spin-best.*` · `spin-judge.*` | "deployed at the same time" · 같은 크기 · "cache warmup time, the heap size" · "at least 50 pieces of time series data per metric" · "several hours" · Mann-Whitney U(분포 가정 없음) · Pass · High · Low · 점수 |
+| k6 "Checks" · k6 저장소 `errext/exitcodes/codes.go`(`gh api`) | `k6-checks.*` · `k6-codes.go` | "will not return a 'failed' exit status" · "combine checks with thresholds" · `ThresholdsHaveFailed ExitCode = 99` |
+| nginx `ngx_http_mirror_module` · Envoy `RequestMirrorPolicy` | `nginx-mirror.*` · `envoy-route.*` | (1.13.4) · "Responses to mirror subrequests are ignored" · 예제 설정 · "fire and forget" · `-shadow` |
+| Maven Surefire "Rerun Failing Tests"(3.7.0) · JUnit 5.13.4 문서 두 주소 | `surefire-rerun.*` | "Since 3.0.0-M6 … failOnFlakeCount" · 두 주소 모두 200 |
+| Apple 보안 업데이트 목록(2014) · iOS 7.0.6 · OS X 10.9.2 의 보안 내용 | `apple-*.{html,txt}` | 날짜 넷(02-21 셋 · 02-25) · "Secure Transport failed to validate the authenticity of the connection. This issue was addressed by restoring missing validation steps." · 옛 주소가 지금도 `101445` 로 넘어감 |
+| NVD CVE-2014-1266(API 2.0) | `nvd-2014-1266.json` | published 2014-02-22 · 설명 원문 · CVSS v3.1 7.4 HIGH · v2 5.8 MEDIUM |
+| Apple 공개 소스 `Security` 의 두 태그의 `sslKeyExchange.c`(`gh api`) | `Security-55471.c` · `Security-55471.14.c` | `diff` 가 `631d630` 한 줄 · 글의 코드 블록이 618 ~ 650행과 글자까지 같음 · 836 ~ 843행의 TLS 1.2 갈림 · 845 ~ 848행의 호출자 |
+| Langley "Apple's SSL/TLS bug"(2014-02-22) | `langley.*` | 인용 여섯(시험의 어려움 · GCC 4.8.2 · Clang 3.3 · `-Wunreachable-code` · 코드 리뷰 · TLS 1.2 와 판 고르기 · 암호 스위트) |
+| CrowdStrike PIR(2024-07-25 1900 UTC 갱신판) · RCA PDF(2024-08-06 · 12쪽) | `cs-pir.*` · `cs-rca.*` | 날짜와 시각(02-28 · 03-05 · 04-08 ~ 04-24 · 07-19 04:09 · 05:27 · 07-25 · 07-27 · 08-09 · 08-19) · 21 / 20 · "configuration data; it is not code or a kernel driver" · 정적 시험 사례 12개 · 소견 1 ~ 6 의 제목과 조치 · 요약 문단 · 덤프의 `r11=…14` 와 주소 · 센서 릴리스의 단계와 N / N-1 / N-2 |
+| JLS SE 21 §14.22 | `jls14.*` | "It is a compile-time error if a statement cannot be executed because it is unreachable." |
+
+다시 계산하거나 돌려 본 것(다시 짠 코드는 저장소에 싣지 않았다):
+
+- 17 의 실험 B · B′ 를 글의 코드와 입력 조합대로 작은 스크립트로 옮겨 계산했다(레거시는 `double` 과 `floor(x + 0.5)`, B 는 10진 `HALF_UP`). 정확히 .5 인 총액 17개(음수 3개) · 음수 방지를 빼면 둘이 달라지는 3줄(SILVER,100,0.5 · SILVER,101,10.0 · BRONZE,101,0.5) · B 와 달라지는 15줄 · `1.005 * 100` = 100.49999999999999 가 모두 글과 같다. 손 테스트 셋과 `S|101|-41` 도 맞다.
+- 19 의 카나리 표는 난수 생성기의 코드가 글에 다 실리지 않아 같은 수를 다시 내지 못했다. 대신 식으로 어림했다 — 같은 판에서 순진 규칙이 실패로 보는 비율은 (1 − 두 오류 수가 같을 확률) / 2 로 n = 200 에서 약 40%, 2,000 에서 약 47%, 20,000 에서 약 49% · z-검정의 검출력은 n = 200 에서 약 21%(이산 분포라 표의 23.7 ~ 25.3% 와 조금 다르다), 2,000 에서 약 83%. 글의 표와 어긋나지 않는다. 섀도 실험의 예(990 × 0.85 = 841.5 → 842 / 841)와 k6 의 수(15개 가운데 10개 = 66.66%)도 맞다.
+- 20 의 확률 셋(0.95²⁰ = 0.358 · 0.99¹⁰⁰ = 0.366 · 29 · 59 · 299번)을 다시 계산했다. `NN-k` 가리킴 90개가 모두 leaf 의 「장애 시나리오와 대처」에 있고 빠진 시나리오도 없음을 스크립트로 세었고, 표에 옮겨 적힌 메시지 · 수 약 80개가 leaf 01 ~ 19 의 글에 그대로 있는지 하나씩 찾아봤다(모두 있음 — 12-1 줄의 `48_300` 은 11-2 의 예다. 그 줄이 11-2 도 함께 가리키므로 틀리지 않다).
+- 21 의 실험 B 는 글에 실린 모듈 코드를 그대로 Node 18 에서 불러 봤다 — 와일드카드만이면 통과 · 21번째에 정규식을 넣으면 정의(21)와 대조한 검증은 통과하고 `TypeError: Cannot read properties of undefined (reading 'buf')` · 넘기는 수(20)와 대조하면 `field count 21 != 20` · 범위 검사를 켜면 `false` · 필드마다 하나씩 넣으면 21번째에서만 터진다. 글의 출력과 같다(테스트 파일은 글에 없어 테스트의 수 5 / 3 / 2 는 다시 세지 못했다).
+
+돌리지 못한 것(Java 21 · Docker · 실험 코드가 글에 다 실리지 않음): 16 의 JaCoCo · PIT 실험, 17 의 실험 A · C, 18 의 jsdom 실험, 19 의 k6 실험, 21 의 실험 A-1 ~ A-3. 출력과 표 · 관찰 · 정답의 수를 서로 맞춰 봤다 — 16 의 네 스위트의 줄 · 분기 · 변이 수(1 / 14 = 7% · 6 / 14 = 43% · 11 / 14 = 79%)와 입력으로 따져 본 덮인 분기(PartialTest 4 / 8 · WeakTest 7 / 8), 18 의 판 × 스타일 여덟 줄과 표, 21 의 A-2 세 실행과 A-3 의 줄 번호 풀이.
+
+### 16-coverage-and-its-limits
+
+본 것: `2-summary.md` 244줄 · `1-question.md` 19줄 · `3-answer.md` 85줄. 사실 · 질문정답 · 낡음은 문제 없음(JaCoCo 문서 셋, Google · Fowler · SWE@G 의 입장과 수치, ISTQB 4.3.1 ~ 4.3.3, NASA 튜토리얼의 n+1 · 2ⁿ, Inozemtseva–Holmes 의 수와 결론이 글과 같다. 정답에만 있는 두 대목 — "낮은 커버리지는 넓은 영역이 테스트되지 않음을 보장한다" · "최대 72만 4천 줄" — 도 원문에 있다. 판을 밝힌 JaCoCo 0.8.14 · PIT 1.20.4 의 설명은 낡지 않는다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:241 | 이해 | "실험 목록(2026-10-03, 코드는 scratchpad/ts/07/m/ — 15번 노트와 같은 실행)" → "실험 목록(2026-10-03, 15번 노트와 같은 실행 — 실험 코드는 이 저장소에 싣지 않았다)" | 이 저장소에 없는 자리 | 고침 |
+| `2-summary.md`:244 | 이해 | "사실 점검 재실행(같은 환경) — …" → "같은 환경에서 다시 돌린 결과 — …" | 글을 쓰던 때의 작업 낱말 — 결과는 그대로 | 고침 |
+| `2-summary.md`:115 | 이해 | "`MathUtil`(private 생성자 있음)도 PIT 2/3" → "15번 노트의 `MathUtil`(…)도 PIT 2/3" | `MathUtil` 은 이 글에 나오지 않는 클래스다(15번 노트의 등가 변이체 실험) | 고침 |
+| `3-answer.md`:78 | 이해 | "변이 테스트(Test strength)로" → "변이 테스트(PIT의 Test strength — 실행된 변이 가운데 죽인 비율, 15번 노트)로" | 정리 글에 없는 낱말이 풀이 없이 나왔다. 풀이는 15번 노트의 정의(죽인 수 / (죽인 수 + 생존 수) · 실행되지 않은 변이는 뺌) | 고침 |
+
+문장 다듬기: 1줄 — `2-summary.md`:135 "커버리지 종류는 전부 CFG 위의 덮개 문제다" → "… CFG 위에서 무엇을 덮느냐의 문제다"(뒤따르는 "노드 덮기 · 간선 덮기 · 경로 덮기"와 맞춤).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 4 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 17-characterization-tests-legacy
+
+본 것: `2-summary.md` 309줄 · `1-question.md` 18줄 · `3-answer.md` 80줄. 사실 · 질문정답 · 낡음은 문제 없음(Feathers 글의 날짜 · 절차 · 인용 둘, WELC 샘플의 머리말 문장 · seam 정의 · 장과 절의 이름, ApprovalTests README, SWE@G 13장 Seams 가 글과 같다. 실험 B 의 수는 다시 계산해 같았다 — 위).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:131 · 305 · 308 | 이해 | "코드 `scratchpad/ts/adj-09/e17/src/legacy/RoundProbe.java`, 같은 105조합을 …" → "따로 짠 `RoundProbe.java`로 같은 105조합을 …" · "실험 목록(코드: `scratchpad/ts/09/e17/` — …" → "실험 목록(실험 코드는 이 저장소에 싣지 않았다 — …" · "반올림 재검(`scratchpad/…/RoundProbe.java`, …" → "반올림 재검(`RoundProbe.java`, …" | 이 저장소에 없는 자리 | 고침 |
+| `2-summary.md`:246 | 구조 | 장애 시나리오 1 의 제목 끝 "(⚠ 커리큘럼)"은 글을 쓰던 때의 표시다. 안: 제목에서 떼어 낸다 | 제목이라 손대지 않았다(절의 식별자가 제목에서 나온다). 01 ~ 19 의 여러 글에 같은 표시가 있다(18 · 19 는 제목 앞의 "⚠") | 제안 |
+| `2-summary.md`:54 · 187 · 199 | 확인하지 못함 | WELC 3 · 11 · 12 · 13장 본문에 기대는 세 대목은 글이 이미 `[?]` 와 "본문 미열람"으로 적어 두었다 | 출판사 샘플에는 그 장들의 본문이 없다. 장과 절의 이름까지만 확인했다 — 표시는 그대로 둔다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 18-e2e-and-ui-testing
+
+본 것: `2-summary.md` 257줄 · `1-question.md` 18줄 · `3-answer.md` 73줄. 사실은 문제 없음(Fowler · Wacker 의 인용과 수, SWE@G 14장, Testing Library 의 우선순위와 1000ms, Playwright Locators 의 문장, jsdom README 가 글과 같다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:142 · 254 | 낡음 | actionability 검사의 풀이를 "(클릭이라면 보임·안정(애니메이션 끝)·이벤트를 받음·활성)"으로 한정하고 한 문장 더함 — "이 노트를 쓴 뒤 문서가 여기에 Not Inert(`inert` 속성이 붙은 요소나 그 안의 요소가 아님)를 더해, 지금(2026-12 확인) 클릭의 검사는 다섯이다." · 근거 목록의 검사 이름에도 Not Inert | Playwright "Auto-waiting": "for locator.click(), Playwright will ensure that: … element is Visible · element is Stable … · element Receives Events … · element is Enabled · element is Not Inert" · "Element is considered not inert when it is not a part of an inert subtree." 저장소의 문서 원본에 2026-11-03 커밋("feat(actionability): wait for elements to be non-inert")으로 들어갔다 — 글은 2026-10-03 에 썼다 | 고침 |
+| `3-answer.md`:56 | 낡음 | 정답 6 의 네 검사 뒤에 한 문장 더함 — "지금의 문서(2026-12 확인)는 여기에 Not Inert(…)를 더해 클릭의 검사가 다섯이다." | 위와 같다 | 고침 |
+| `1-question.md`:10 | 질문정답 | 질문 6 "… Playwright의 actionability 검사 네 가지는?" → "… Playwright가 클릭 전에 보는 actionability 검사는?" | 문서가 드는 클릭의 검사가 다섯이 되어 "네 가지"가 틀린 수가 됐다(문서의 표에는 Editable 까지 여섯 칸이 있다 — 동작마다 다르다). 수를 빼고 "클릭 전에"로 한정했다. **질문의 글을 고친 곳** | 고침 |
+| `2-summary.md`:34 | 이해 | "… 빨강 → 커리큘럼 ⚠ 칸 "선택자 취약 → UI 변경마다 대량 실패"." → "… 빨강 → 선택자가 마크업에 묶여 UI 변경마다 대량으로 실패한다(아래 장애 시나리오 1)." | 작업 낱말. 같은 장애가 장애 시나리오 1 이다 | 고침 |
+| `2-summary.md`:257 | 이해 | "점검 재실행 1회는 3031ms" → "뒤에 다시 돌린 1회는 3031ms" | 작업 낱말 — 수는 그대로 | 고침 |
+
+문장 다듬기: 3줄 — `2-summary.md`:48 "공개 API로 E2E를 몰아가는 편이 쉬운 경우가 많다고 적는다" → "E2E 테스트는 공개 API를 불러서 돌리는 편이 쉬운 경우가 많다고 적는다"(14장의 "use the public API to drive the end-to-end tests") · :237 같은 문장 · :65 "DOM은 자주 바뀌어 탄력 없는 테스트로 이어지므로" → "DOM은 자주 바뀌어 테스트가 잘 깨지게 되므로"("leading to non resilient tests").
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 2 · 이해 2 · 문장 3 · 구조 제안 0 · 확인하지 못함 0.
+
+### 19-testing-in-production
+
+본 것: `2-summary.md` 288줄 · `1-question.md` 18줄 · `3-answer.md` 73줄. 사실 · 질문정답 · 낡음은 문제 없음(SWE@G 14장의 인용 넷과 Webdriver Torso, SRE Workbook 16장, Spinnaker 문서 둘, k6 Checks 와 종료 코드 99, nginx · Envoy 의 문장이 글과 같다. 카나리 표는 식으로 어림한 값과 어긋나지 않는다 — 위. 장애 2 가 가리키는 reliability/23 의 "장애 5"도 그 글의 다섯째 시나리오가 맞다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:29 | 이해 | "… 안다(커리큘럼 ⚠ 칸 "운영 검증 없이 배포 → 테스트 환경에서 재현 안 되는 장애")." → "… 안다(아래 장애 시나리오 1)." | 작업 낱말. 같은 장애가 장애 시나리오 1 이다 | 고침 |
+| `2-summary.md`:183 | 이해 | "지표는 변경에 귀속되는 소수(…)로 고른다" → "지표는 변경에 귀속되는(값이 움직인 까닭이 이번 변경이라고 가를 수 있는) 소수(…)로 고른다" | "attributable" 의 직역이 풀이 없이 처음 나왔다. SRE Workbook: "The source of changes in the observed metrics should be clearly attributable to the change we are canarying, and should not be influenced by external factors." | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 20-test-symptom-index
+
+본 것: `2-summary.md` 397줄 · `1-question.md` 19줄 · `3-answer.md` 106줄. 사실 · 질문정답 · 낡음은 문제 없음(`NN-k` 90개와 옮겨 적힌 메시지 · 수가 leaf 와 맞고 — 위 — 확률 계산, Surefire 의 `failOnFlakeCount`(3.0.0-M6), JUnit 의 두 설정 키가 맞다. 앞 묶음들이 leaf 01 ~ 15 를 고친 뒤에도 시나리오의 번호와 이 글이 옮긴 수는 달라지지 않았다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:394 | 이해 | "(종합 노트 — 브리핑 §5에서 선택)" → "(다른 노트를 묶는 종합 노트라서)" | 작업 낱말 | 고침 |
+| `2-summary.md`:396 | 이해 | "사실 점검 대조(2026-10-03): …" → "leaf와의 대조(2026-10-03): …" | 작업 낱말 | 고침 |
+| `2-summary.md`:397 | 이해 | "링크 검증: `scratchpad/ts/20/render20.py`가 …" → "링크 검증: 따로 짠 스크립트(이 저장소에 싣지 않았다)가 …" | 이 저장소에 없는 자리 | 고침 |
+| `3-answer.md`:43 | 이해 | "(사실 점검 재실행에서는 6번 모두 `Flakes: 1` — …)" → "(같은 명령으로 따로 다시 돌렸을 때는 6번 모두 `Flakes: 1` — …)" | 작업 낱말. 09 노트의 말("같은 명령으로 따로 다시 돌렸을 때는 …")에 맞췄다 — 수는 그대로 | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 4 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 21-test-incidents
+
+본 것: `2-summary.md` 504줄 · `1-question.md` 17줄 · `3-answer.md` 80줄. 사실 · 질문정답은 문제 없음(Apple 문서 셋의 날짜와 문장, NVD 의 설명 · 게시일 · 점수, 두 태그의 소스와 줄 번호, Langley 의 인용, PIR · RCA 의 날짜 · 수 · 인용 · 소견 번호, JLS 14.22 가 글과 같다. 실험 B 의 모듈은 다시 불러 같은 결과를 봤다 — 위).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:168 · 169 | 낡음 | "… 정식 배포 예정" → "… 정식 배포 예정(RCA를 낸 2024-08-06 기준의 계획)" · "… 검사 추가 예정" → "… 검사 추가 예정(같은 기준의 계획)" | 두 줄의 "예정"은 2024-08-06 의 RCA 가 적은 계획이다(RCA: "This release will be generally available by August 9, 2024." · "This fix will be released to production by August 19, 2024."). 지금 읽으면 아직 남은 일처럼 읽혀 기준 날짜를 밝혔다 | 고침 |
+| `3-answer.md`:66 | 낡음 | "검사 추가(2024-08-19까지 예정)." → "검사 추가(RCA를 낸 2024-08-06 기준으로 2024-08-19까지 예정)." | 위와 같다 | 고침 |
+| `2-summary.md`:497 · 501 · 504 | 이해 | "실험 목록(모두 scratchpad `ts/20/`, 컨테이너 …" → "실험 목록(실험 코드는 이 저장소에 싣지 않았다. 모두 컨테이너 …" · "공용 로컬 저장소 `ts/m2`" → "미리 채워 둔 Maven 로컬 저장소" · "사실 점검 재실행(같은 코드·같은 이미지, …)" → "같은 코드·같은 이미지로 다시 돌린 결과(…)" | 이 저장소에 없는 자리 · 작업 낱말 — 결과는 그대로 | 고침 |
+| `2-summary.md`:168 · 169 | 확인하지 못함 | 두 조치가 그 날짜에 실제로 나갔는지 | RCA 뒤의 1차 문서를 찾아 열지 못했다. 글은 RCA 의 계획으로만 적는다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 3 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 묶음 04 의 합과 확인
+
+- 본 줄: 2,605줄(여섯 주제의 세 파일씩 · `metadata.md` 는 빼고 셈).
+- 갈래별 합: 사실 0 · 질문정답 1 · 낡음 4 · 이해 18 · 문장 4 · 구조 제안 1 · 확인하지 못함 2. 질문의 글은 한 곳(18 의 질문 6)을 고쳤다.
+- 불변식 1: 주제 여섯 모두 `git diff origin/main` 에 제목 줄 변경 0 · 질문 수(10 · 9 · 9 · 9 · 10 · 8)와 정답 제목의 번호가 앞과 같음 · `metadata.md` 변경 없음 · 파일 목록 같음. `1-question.md` 는 18 의 한 줄만 바뀌었다(번호 그대로).
+- 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · 검사기 테스트 335개 · 동기화 스크립트 테스트 35개 통과 · `gen_area_readme.py --check` 통과.
+
+### 다음 묶음이 알아야 할 것
+
+- `cs/testing/` 의 스물한 주제를 모두 봤다(01 ~ 21).
+- 이 묶음의 꼴: 글을 쓴 뒤 **제품 문서에 항목이 더해져 수가 달라진 곳**(Playwright 의 actionability — 넷이 다섯으로). 글이 "네 가지" · "세 가지"처럼 수로 묻거나 적은 목록은 지금의 문서에서 다시 센다. 사고 보고서의 "예정"은 보고서를 낸 날의 계획임을 밝힌다.
+- 제목에 남은 "(⚠ 커리큘럼)" · "⚠" 표시는 제목이라 손대지 않았다 — 따로 정할 일이다.
