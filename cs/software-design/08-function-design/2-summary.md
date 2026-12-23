@@ -79,7 +79,7 @@
 ```
 
 - *가드 절(guard clause)*: 함수 앞에서 특수한 경우를 바로 반환해, 정상 경로를 들여쓰기 없이 남기는 조건문. Fowler 카탈로그 "Replace Nested Conditional with Guard Clauses".
-- 정상 경로가 왼쪽 끝 한 줄기로 읽힌다. 인지 복잡도는 중첩에 가중치를 주므로 가드 절로 줄어든다(SonarSource 「Cognitive Complexity」 백서 1.7판(2023-08-29): 흐름 단절(`if`·반복문·`catch`처럼 위에서 아래로 곧게 읽히던 흐름이 끊기는 곳)마다 +1, 중첩된 흐름 단절에 추가 증가. 52 complexity-metrics에서 자세히).
+- 정상 경로가 왼쪽 끝 한 줄기로 읽힌다. 인지 복잡도는 중첩에 가중치를 주므로 가드 절로 줄어든다(SonarSource 「Cognitive Complexity」 백서 1.7판(2023-08-29): 흐름 단절(`if`·반복문·`catch`처럼 위에서 아래로 곧게 읽히던 흐름이 끊기는 곳. 조기 `return`은 세지 않는다)마다 +1, 중첩된 흐름 단절에 추가 증가. 52 complexity-metrics에서 자세히).
 
 ### 5. 길이보다 깊이 — 두 입장
 

@@ -139,7 +139,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:82 | 이해 | "흐름 단절마다 +1" → "흐름 단절(`if`·반복문·`catch`처럼 위에서 아래로 곧게 읽히던 흐름이 끊기는 곳)마다 +1" | "흐름 단절"은 백서의 "break in the linear flow" 를 옮긴 낱말인데 풀이 없이 나왔다. 백서 <https://www.sonarsource.com/docs/CognitiveComplexity.pdf> 의 "Increment for breaks in the linear flow" 절이 드는 것(조건문 · 반복문 · catch 등)으로 한 번 풀었다. | 고침 |
+| `2-summary.md`:82 | 이해 | "흐름 단절마다 +1" → "흐름 단절(`if`·반복문·`catch`처럼 위에서 아래로 곧게 읽히던 흐름이 끊기는 곳. 조기 `return`은 세지 않는다)마다 +1" | "흐름 단절"은 백서의 "break in the linear flow" 를 옮긴 낱말인데 풀이 없이 나왔다. 백서 <https://www.sonarsource.com/docs/CognitiveComplexity.pdf> 의 "Increment for breaks in the linear flow" 절이 드는 것(조건문 · 반복문 · catch 등)으로 한 번 풀었다. 처음 풀이는 "끊기는 곳마다"만 적어 바로 앞의 가드 절 `return`도 세는 것으로 읽힐 수 있어, 출처 대조에서 예외를 덧붙였다(같은 백서 "Jumps to labels" 절: "because an early return can often make code much clearer, no other jumps or early exits cause an increment"). | 고침 |
 
 문장 다듬기: 0줄.
 
@@ -170,7 +170,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:145 | 질문정답 | "못 잡은 것: Feature Envy, Repeated Switches(…" → "못 잡은 것: Feature Envy(PMD 7.28.0 Java 규칙 목록에 이 스멜을 직접 찾는 규칙이 없다. 판정하려면 메서드가 어느 클래스의 데이터를 더 쓰는지 봐야 한다), Repeated Switches(…" | 7번 질문이 "못 잡은 것과 그 이유"를 묻고 정답은 Feature Envy 의 이유를 적는데 정리 글에는 그 이유가 없었다(다른 셋만 이유가 있다). PMD 7.28.0 의 Java 규칙 목록 <https://docs.pmd-code.org/pmd-doc-7.28.0/pmd_rules_java.html> 에 Feature Envy 를 이름으로 한 규칙이 없음을 확인. | 고침 |
-| `2-summary.md`:84 | 질문정답 | Comments 의 풀이에 "그래서 먼저 리팩터링(Extract Method·Rename Method·Introduce Assertion)으로 주석이 필요 없게 해 보라고 한다. 주석이 제자리인 때는 둘이다. 무엇을 해야 할지 모를 때 확신이 없는 곳을 적는 것, 그리고 왜 그렇게 했는지 적는 것이다"를 덧붙임 | 10번 정답이 드는 리팩터링 셋과 "무엇을 해야 할지 모를 때"가 정리 글에 없었다. 1판 샘플 PDF <https://ptgmedia.pearsoncmg.com/images/9780201485677/samplepages/9780201485677.pdf> 의 Comments 절: "try Extract Method … use Rename Method … use Introduce Assertion" · "A good time to use a comment is when you don't know what to do. In addition to describing what is going on, comments can indicate areas in which you aren't sure. A comment is a good place to say why you did something." | 고침 |
+| `2-summary.md`:84 | 질문정답 | Comments 의 풀이에 "그래서 먼저 리팩터링(Extract Method·Rename Method·Introduce Assertion)으로 주석이 필요 없게 해 보라고 한다. 주석을 쓰기 좋은 때로는 무엇을 해야 할지 모를 때 확신이 없는 곳을 적는 것과, 왜 그렇게 했는지 적는 것을 든다"를 덧붙임 | 10번 정답이 드는 리팩터링 셋과 "무엇을 해야 할지 모를 때"가 정리 글에 없었다. 1판 샘플 PDF <https://ptgmedia.pearsoncmg.com/images/9780201485677/samplepages/9780201485677.pdf> 의 Comments 절: "try Extract Method … use Rename Method … use Introduce Assertion" · "A good time to use a comment is when you don't know what to do. In addition to describing what is going on, comments can indicate areas in which you aren't sure. A comment is a good place to say why you did something." 처음에는 "제자리인 때는 둘이다"라고 적었으나 원문은 수를 한정하지 않아 출처 대조에서 바로잡았다. | 고침 |
 
 그대로 둔 것: 61줄의 2003 → 2006 분류 변경은 글이 스스로 "2003 논문 원문 미열람 [?]"로 표시했다 — 이번에도 2003 논문은 열지 못했고 표시를 그대로 두었다(수에 넣지 않았다).
 
