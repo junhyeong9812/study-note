@@ -187,7 +187,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:351 | 질문정답 | 적용 4절에 한 줄 더함 — "격리한 테스트도 버려 두지 않는다. 격리 스위트로 계속 돌려 실패율을 보고 고쳐졌는지 확인한다(Fowler: 한 팀은 격리 스위트를 건강한 테스트 바로 다음 단계에서 돌렸다)." | 정답 7 의 셋째 조건("격리 스위트도 계속 돌리고 실패율을 측정")이 정리 글에 없었다. Fowler: "You should not abandon such tests" · "Our Mingle team puts its quarantine suite into the deployment pipeline one stage after its healthy tests." | 고침 |
+| `2-summary.md`:351 | 질문정답 | 적용 4절에 한 줄 더함 — "격리한 테스트도 버려 두지 않는다. 격리 스위트로 계속 돌려 실패율을 보고 고쳐졌는지 확인한다(Fowler: 한 팀은 격리 스위트를 배포 파이프라인에서 건강한 테스트 바로 다음 단계에 두었다. 다만 대부분의 팀에는 주 파이프라인 밖에 두라고 권한다)." | 정답 7 의 셋째 조건("격리 스위트도 계속 돌리고 실패율을 측정")이 정리 글에 없었다. Fowler: "You should not abandon such tests" · "Our Mingle team puts its quarantine suite into the deployment pipeline one stage after its healthy tests." · "So for most teams I'd advise keeping the quarantined tests out of the main pipeline."(이 단서를 빼면 다음 줄의 "주 경로에서 뺌"과 어긋나 보인다) | 고침 |
 | `2-summary.md`:421 | 낡음 | "Awaitility Usage(…) <https://github.com/awaitility/awaitility/wiki/Usage>" → "Awaitility Usage — Defaults(…) <https://www.awaitility.org/docs/usage/defaults/>" | 옛 위키의 Defaults 절은 지금 "Moved to www.awaitility.org/docs/usage/defaults/" 한 줄뿐이다. 새 쪽: "If you don’t specify any timeout Awaitility will wait for 10 seconds … By default the poll interval and poll delay are 100 milliseconds." | 고침 |
 | `2-summary.md`:205 | 이해 | "사실 점검 재실행(같은 코드·같은 명령, 조건마다 3번 더, 2026-10-03): … 조건 판은 아홉 번 모두 0회였다." → "같은 코드·같은 명령으로 조건마다 3번 더 돌렸다(2026-10-03). … 신호를 기다리는 판은 아홉 번 모두 0회였다." | 작업 낱말 · "조건 판"은 글의 다른 곳에 없는 이름이다(다른 곳은 "신호를 기다리는 판") — 수치는 그대로 | 고침 |
 | `2-summary.md`:206 · 208 | 이해 | "위 출력과 재실행을 합친 다섯 번" → "위 출력과 다시 돌린 것을 합친 다섯 번" · "재실행 포함" → "다시 돌린 것 포함" | 실험 C 에서 "재실행"은 Surefire 의 재시도를 가리킨다 — 같은 낱말이 두 뜻으로 쓰였다 | 고침 |
@@ -206,7 +206,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:214 | 낡음 | Lincheck 줄 끝에 한 문장 더함 — "3.0부터는 자료구조만이 아니라 임의의 동시 코드도 `Lincheck.runConcurrentTest { ... }`로 감싸 인터리빙을 탐색한다(README의 "Lincheck 3.0 Changes", 2026-12-23 확인)." | 지금의 README 머리: "Lincheck now focuses on testing arbitrary concurrent code still providing declarative API for testing concurrent data structures" · 빠른 시작이 `Lincheck.runConcurrentTest` 다. 글의 앞 문장(자료구조 · 스트레스 / 모델 체킹 · linearizability by default · 실행 흔적)은 README 에 그대로 있어 두었다 | 고침 |
+| `2-summary.md`:214 | 낡음 | Lincheck 줄 끝에 한 문장 더함 — "3.0부터는 임의의 동시 코드를 시험하는 데 초점을 둔다. 코드를 `Lincheck.runConcurrentTest { ... }`로 감싸면 인터리빙을 탐색하고, 자료구조용 선언형 API도 그대로 있다(README의 "Lincheck 3.0 Changes"와 "Quick Start", 2026-12-23 확인)." | 지금의 README 머리: "Lincheck now focuses on testing arbitrary concurrent code still providing declarative API for testing concurrent data structures" · 빠른 시작이 `Lincheck.runConcurrentTest` 다. `runConcurrentTest` 는 2.39 소스에도 실험 표시(`@ExperimentalModelCheckingAPI`)로 있어, "3.0 부터 된다"가 아니라 "3.0 부터 초점을 둔다"로 적었다. 글의 앞 문장(자료구조 · 스트레스 / 모델 체킹 · linearizability by default · 실행 흔적)은 README 에 그대로 있어 두었다 | 고침 |
 | `2-summary.md`:388 | 낡음 | Awaitility 의 주소를 09 와 같이 새 문서 쪽으로 | 09 의 줄과 같은 근거 | 고침 |
 | `2-summary.md`:126 | 이해 | 3절의 그림 아래 용어 풀이 한 줄 더함 — "*가상 시간(virtual time)*: 실제로 기다리지 않고, 테스트가 시계 값을 직접 앞으로 돌려 만드는 시간의 흐름." | "가상 시간"이 절 제목 둘과 본문에 풀이 없이 쓰였다 · `cs/README.md` 3절(용어는 처음 나오는 자리 아래에서 푼다). 3절은 그림뿐이고 글이 없었다 | 고침 |
 | `2-summary.md`:130 · 175 · 218 | 이해 | "범위는 집필 3번 + 사실 점검 재실행 4번, 총 7번" 셋 → "범위는 처음 3번 + 같은 명령으로 다시 돌린 4번, 총 7번" | 작업 낱말 — 수는 그대로 | 고침 |

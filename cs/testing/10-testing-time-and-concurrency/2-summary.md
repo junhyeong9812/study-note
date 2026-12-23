@@ -211,7 +211,7 @@ D. 백오프
   - 이 훅은 운영에서는 아무 일도 안 하는 이음새(seam)다. 이음새 개념은 [17](../17-characterization-tests-legacy/2-summary.md)·[software-design/51](../../software-design/51-legacy-change-techniques/2-summary.md)에 있다.
 - 도구(문서 확인 범위):
   - OpenJDK jcstress — "JVM, 클래스 라이브러리, 하드웨어의 동시성 지원 정확성 연구를 돕는 실험적 하네스와 테스트 모음"(README).
-  - JetBrains Lincheck — JVM 동시성 자료구조가 기본으로 선형화 가능성(linearizability)을 지키는지 검사한다. 무작위 시나리오를 반복하는 스트레스 모드와, 제한된 범위의 인터리빙을 체계적으로 탐색하는 모델 체킹 모드가 있다. 실패하면 재현 가능한 실행 흔적을 낸다(README). 3.0부터는 자료구조만이 아니라 임의의 동시 코드도 `Lincheck.runConcurrentTest { ... }`로 감싸 인터리빙을 탐색한다(README의 "Lincheck 3.0 Changes", 2026-12-23 확인).
+  - JetBrains Lincheck — JVM 동시성 자료구조가 기본으로 선형화 가능성(linearizability)을 지키는지 검사한다. 무작위 시나리오를 반복하는 스트레스 모드와, 제한된 범위의 인터리빙을 체계적으로 탐색하는 모델 체킹 모드가 있다. 실패하면 재현 가능한 실행 흔적을 낸다(README). 3.0부터는 임의의 동시 코드를 시험하는 데 초점을 둔다. 코드를 `Lincheck.runConcurrentTest { ... }`로 감싸면 인터리빙을 탐색하고, 자료구조용 선언형 API도 그대로 있다(README의 "Lincheck 3.0 Changes"와 "Quick Start", 2026-12-23 확인).
 
 ### 실험 E: check-then-act — 출발선 유무와 강제 끼어들기
 
