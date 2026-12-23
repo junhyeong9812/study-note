@@ -154,6 +154,7 @@
 - 구현: `CompletableFuture`는 뒤에 매달린 작업들을 Treiber 스택(CAS로 쌓는 연결 스택)으로 들고 있다가, 완료 순간에 꺼내 실행한다(OpenJDK 21 `CompletableFuture.java` 필드 `stack` 주석).
 - **기본 실행기**: executor를 안 받는 `*Async` 메서드는 `ForkJoinPool.commonPool()`에서 돈다. `thenApply` 같은 비동기형이 아닌 단계는 앞 단계를 완료한 스레드나 완료 메서드를 부른 스레드에서 돌 수 있다. 단, 공용 풀 병렬도가 2 미만이면 **작업마다 새 스레드**를 만든다(Java 21 `CompletableFuture` 문서, 소스 `USE_COMMON_POOL = getCommonPoolParallelism() > 1`).
 - 공용 풀 병렬도 기본값 = `availableProcessors() - 1`, 최소 1(OpenJDK 21 `ForkJoinPool.java`).
+- "병렬도 2 미만이면 작업마다 새 스레드"는 **JDK 24까지**의 동작이다. JDK 25부터는 executor를 안 받는 `*Async` 메서드가 병렬도와 상관없이 늘 공용 풀에서 돈다(JDK 25 릴리스 노트 JDK-8319447 — "all async methods without an explicit Executor are performed using the ForkJoinPool common pool", 소스에서 `USE_COMMON_POOL`이 빠졌다). 이 노트의 실험 3은 JDK 21 기준이다.
 
 ### 실험 3: 공용 풀에서 블로킹 (`CommonPoolBlock.java`)
 
@@ -172,6 +173,7 @@
 - 코어 4개로 보이면 공용 풀 워커는 3개다. 블로킹 8개가 3개씩 차례로 돌아 약 1.5초가 걸렸다.
 - 그 뒤에 들어온 가벼운 작업은 **1초를 기다렸다.** 같은 JVM의 다른 `supplyAsync`·병렬 스트림도 같은 풀을 쓴다.
 - 코어 2개로 보이면 병렬도 1이라 작업마다 새 스레드(`Thread-N`)가 떴다. 그래서 0.5초에 끝났다. **개발 PC·작은 컨테이너에서는 안 보이던 정지가, 코어가 많은 서버에서 나타날 수 있다**는 뜻이다.
+  - JDK 25부터는 반대다. 병렬도 1이어도 공용 풀 워커 하나가 8개를 차례로 돌린다. 같은 코드를 JDK 25.0.1에서 `-XX:ActiveProcessorCount=2`로 돌리니 블로킹 8개에 약 4초가 걸렸고, 가벼운 작업도 약 4초를 기다렸다(스레드 이름 `ForkJoinPool.commonPool-worker-N`).
 - 블로킹 작업용 전용 풀을 주면 다른 작업에 영향이 없었다.
 
 ### 실험 4: 예외가 사라지는 길 (`Silent.java`)
@@ -394,7 +396,7 @@ CompletableFuture.supplyAsync(() -> pgClient.approve(req), paymentPool)   // 블
 - **현상**: 외부 API 하나가 느려진 날, 그 API와 무관한 비동기 작업·병렬 스트림까지 느려진다.
 - **보이는 형태**: 스레드 덤프에서 `ForkJoinPool.commonPool-worker-*`가 전부 소켓 읽기·`sleep`·`park`. 지연이 `blocking 시간 × (작업 수 ÷ 워커 수)` 꼴로 계단처럼 는다(실험 3: 가벼운 작업이 1초 대기).
 - **원인**: executor 없는 `supplyAsync`·`runAsync`·병렬 스트림이 한 공용 풀(기본 `코어 수 - 1`)을 나눠 쓴다.
-- **대처**: 블로킹 호출에는 전용 executor를 준다(또는 가상 스레드 executor). 코어가 적은 환경에선 증상이 안 보일 수 있으므로(병렬도 1이면 작업마다 새 스레드) 운영과 같은 코어 수로 시험한다.
+- **대처**: 블로킹 호출에는 전용 executor를 준다(또는 가상 스레드 executor). JDK 24까지는 코어가 적은 환경에서 증상이 안 보일 수 있으므로(병렬도 1이면 작업마다 새 스레드) 운영과 같은 코어 수로 시험한다. JDK 25부터는 코어가 적을수록 워커가 적어 더 오래 막힌다.
 
 ### 3. `volatile` 없는 DCL → 반쯤 생성된 객체
 
