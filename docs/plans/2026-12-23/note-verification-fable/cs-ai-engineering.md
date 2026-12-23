@@ -89,3 +89,142 @@
 | `2-summary.md`:134 ~ 161 · 242 ~ 248 | 사실 | pgvector 실험과 Java 21 코드를 다시 돌리지 못했다 | Docker 금지 · Java 8. pgvector 출력의 값 아홉(−2.300 · −0.980 · 0.015 · 0.359 · −0.985 · −0.641)은 손 계산과 같다 | 확인하지 못함 |
 
 문장 다듬기: 0줄.
+
+## 묶음 02 (2026-12-23) — 06 ~ 10
+
+대조한 출처(모두 2026-12-23 에 받음 — 받아 둔 원문은 저장소에 싣지 않았다):
+
+| 출처 | 대조한 것 |
+|---|---|
+| arXiv 1706.03762(PDF) · SLP3 7장(묶음 01 에서 받은 2026-08-19판) | 3.2.1 식 (1) · 각주 4 · 3.2.2(h = 8 · 64 · "averaging inhibits this") · 3.2.3 의 −∞ 마스크 · 3.5 · 표 1 · 표 3 (E) · SLP3 7.1 · 7.3 · 7.4 · 7.6 · 7.8 · 그림 7.23 |
+| arXiv 초록 쪽 2307.03172 · 2205.14135 · 1911.02150 · 2211.17192 · 1904.09751 · ACL Anthology 2024.tacl-1.9 · flash-attention README(`gh api`) | Lost in the Middle 초록("often highest") · TACL 12권 157–173 · FlashAttention 초록 · README Tests 절 "up to some numerical tolerance" · MQA 초록 · speculative decoding 초록 · Holtzman 초록("bland and strangely repetitive") |
+| arXiv 1904.09751(PDF) | 2.2 · 3.1 식 (2) · 3.2 · 3.3 식 (4) |
+| Thinking Machines "Defeating Nondeterminism in LLM Inference" <https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/> | 2025-09-10 · Qwen3-235B · 1000 · 80 · 78 · 102 · 103 · 992 / 8 · "concurrency + floating point" · Split-K Matmul · fixed split-size |
+| Anthropic "A postmortem of three recent issues" <https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues> | 2025-09-17 · 세 번째 버그(8월 25일 · XLA:TPU · 근사 top-k) · 2024-12 우회책 · bf16 / fp32 · 정확 top-k · 각주 4 |
+| Anthropic 문서 "Create a Message" · "API versions" · "Migrating to API version 2026-10-21" · "Streaming messages"(`.md`) | 오늘의 레퍼런스에 temperature · top_p · top_k 항목이 없음 · `2026-10-21` 에서 셋을 없앰 · `message_delta` 의 usage 가 누적값 · 이벤트 흐름 |
+| OpenAI "Create chat completion"(묶음 01 에서 받은 것과 같은 쪽) | temperature 0 ~ 2 · "altering this or top_p but not both" · `seed`(Deprecated · Beta · best effort) · `system_fingerprint`(Deprecated) · `top_logprobs` 0 ~ 20 |
+| arXiv 2309.06180 · 2310.06825 · 2305.13245 · 2307.09288 · 2302.13971(PDF) | vLLM 논문 1절 · 그림 1 ~ 3 · 2.2 · 2.3 · 3 · 3.1 · 4.4 · 4.5 · Mistral 7B 표 1 · Rolling Buffer Cache · Pre-fill and Chunking · GQA 2.2 · Llama 2 의 "34B and 70B" · LLaMA 표 2 |
+| USENIX OSDI '22 Orca 쪽과 논문 PDF · OSDI '24 Sarathi-Serve 쪽 · arXiv 2403.02310 · 2401.09670(초록 · PDF) | Orca 초록(36.9배) · 본문 §3 S2 · Sarathi-Serve 초록(2.6배 · 3.7배) · §4.3 · §5.4.1(약 25%) · 표 4 · DistServe 초록(7.4배 · 12.6배 · 90%) · §1 goodput 정의 |
+| vLLM 문서 "Metrics"(묶음 01 에서 받은 것) | 지표 이름과 설명 · TPOT 식 · 0 기록과 `vllm bench serve` 제외 · arrival_time · 단조 시계 · 선점 뒤 프리필 재시작 · `--swap-space` 제거 · `block_size="16"` · `kv_cache_usage_perc` 의 "Fraction of used KV cache blocks (0–1)" |
+| OpenTelemetry `semantic-conventions-genai` 저장소(`gh api`) — 오늘의 `server-inference.md` · `client-inference.md` · `registry/README.md` · `registry/metrics/` 의 지표 다섯 쪽, 그리고 2026-10-07 커밋 시점의 `gen-ai-metrics.md` · `client-inference.md` | 지표 이름 · 정의 · 버킷 경계 · 청크의 뜻 · 문서가 2026-12-16 에 나뉜 것 · 10-08 에 글이 본 정의 |
+
+다시 계산한 것(계산 스크립트는 저장소에 싣지 않았다): 06 의 점수 행렬 크기 셋 · 실험 B(d = 4 · 64 · 256 을 다른 난수로 돌려 분산과 최대 가중치가 같은 크기임을 봄) · 실험 D 의 `−∞ − (−∞)` · `edgeOrder` 의 차례(손으로 따라감) · 07 의 softmax 세 줄 · 누적합 · 여섯 설정의 1만 회 뽑기(T = 0.2 줄은 글과 같은 9782 / 178 / 39 / 1 이 나왔고 나머지 줄은 난수의 쓰임이 달라 값이 조금 다르나 정확한 확률과 맞는 범위다) · `1 − 0.9798^200` · 08 의 실험 A · A′ · A″ · B 의 값 전부와 투영 횟수 6112 · 49024 · 09 의 실험 B 의 84.1% · 실험 C 의 여덟 값 · 3.66 GiB · 10 의 TPOT · ITL 평균 · 435 · 17.98 / 23.97. 모두 글의 수치와 같았다.
+
+### 06-transformer-and-attention
+
+본 것: `2-summary.md` 287줄 · `1-question.md` 18줄 · `3-answer.md` 53줄. 사실 · 낡음 · 질문과 정답은 문제 없음(Vaswani 외의 절 · 식 · 각주 · 표, Liu 외 초록과 게재처, FlashAttention 초록과 README, SLP3 7장의 절 번호가 글과 같다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:98 | 이해 | "q·k의 성분이 평균 0·분산 1로 독립이면 내적의 분산은 d_k다" → "q와 k의 성분이 … 내적 q·k의 분산은 d_k다" | "q·k의 성분"은 내적의 성분으로 읽힌다. 각주 4: "the components of q and k are independent random variables with mean 0 and variance 1. Then their dot product, q · k …, has mean 0 and variance d_k" | 고침 |
+| `2-summary.md`:145 | 이해 | "타일링으로 GPU HBM과 온칩 SRAM 사이" → "타일링(블록 단위로 나눠 계산)으로 GPU의 큰 메모리(HBM, high bandwidth memory)와 칩 안의 작고 빠른 메모리(SRAM) 사이" | 풀이 없이 나온 낱말 셋. 초록: "uses tiling to reduce the number of memory reads/writes between GPU high bandwidth memory (HBM) and GPU on-chip SRAM" | 고침 |
+| `2-summary.md`:165 ~ 169 | 이해 | 실험 D 의 `(실험, …)` 라벨이 출력 블록 뒤에 있던 것을 앞으로 옮김 | `cs/README.md` 3절 "출력 블록 앞에 `(실험, <환경·버전>, <날짜>)` 라벨을 단다" — 글자는 그대로 | 고침 |
+| `1-question.md`:8 (질문 4) | 질문정답 | "q·k 성분이 평균 0·분산 1일 때"를 "q와 k의 성분이"로 | 뜻은 통하고 답이 바뀌지 않아 질문의 글은 그대로 두었다 | 제안 |
+| `2-summary.md` 실험 D 의 자리 | 구조 | 실험 D(전부 가려진 행)가 6절과 7절 사이에 있다. 마스크(2절)와 softmax 를 다루므로 실험 A 뒤가 맞다 | 절의 차례는 바꾸지 않는다 | 제안 |
+| `3-answer.md` 정답 9 | 구조 | 정답 9 가 KV 캐시 크기 식과 MQA · GQA 의 뜻까지 적는데 정리 글 4절은 이름만 든다(식은 08편). 안: 4절에 식을 한 줄 더하거나 정답을 "이름 + 08편"으로 줄인다 | 틀린 것은 아니고 정답이 정리 글보다 넓다 | 제안 |
+| `2-summary.md`:80 ~ 91 · 151 ~ 158 | 사실 | 실험 A(seed 6)와 실험 C(시간)의 값을 다시 내지 못했다 | 글에 실린 코드는 핵심만이고 난수를 만드는 부분이 없다. 실험 A 의 꼴(하삼각 · 행 합 1 · 마스크가 있으면 앞 위치 변화 0)은 식으로 맞다 | 확인하지 못함 |
+
+문장 다듬기: 4줄. 대표 셋:
+- 145줄: "근사가 아니므로 같은 어텐션 식을 계산하고(부동소수 … 검증), 줄이는 것은 메모리 이동이다." → "근사가 아니므로 계산하는 어텐션 식은 같고, 줄이는 것은 메모리 이동이다. 다만 부동소수 계산 순서가 달라 … 날 수 있다(… 검증한다)." (괄호가 문장을 가르던 것을 둘로)
+- 225줄: "약 4배 쪽으로 간다" → "약 4배가 된다"
+- 241줄: "실험 C의 길이 2배 → 시간 약 4배(…)." → "실험 C에서는 길이가 2배가 될 때마다 시간이 약 4배가 됐다(…)." (서술어가 없는 문장) · 243줄: "IO 인식 커널" → "메모리 사이 읽기·쓰기를 줄이는(IO 인식) 커널"
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 4 · 구조 제안 3 · 확인하지 못함 1.
+
+### 07-decoding-and-nondeterminism
+
+본 것: `2-summary.md` 298줄 · `1-question.md` 18줄 · `3-answer.md` 62줄. 논문 · 글의 사실은 문제 없음(Holtzman 외의 절 · 식, Thinking Machines 글의 수 일곱, Anthropic 사후 분석의 날짜 · 원인 · 각주, OpenAI 문서의 문장이 글과 같다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:165 · 172 ~ 174 | 낡음 | 표의 Anthropic 칸 머리에 "(API 버전 `2023-06-01` 기준 — …)"을 달고, 표 아래에 "2026-12-23 다시 확인" 세 줄을 더함: `2026-10-21` 에서 `temperature` · `top_p` · `top_k` 를 없앴고 보내면 기본값이어도 어느 모델에서든 400 · 표는 `2023-06-01` 의 동작 · 빼면 기본값으로 샘플링하고 대신할 설정은 없음 | <https://platform.claude.com/docs/en/api/versioning>: "The `temperature`, `top_p`, and `top_k` request parameters are removed. A request that sends any of them returns a 400 error on every model." · <https://platform.claude.com/docs/en/api/migration-2026-10-21>: "returns a 400 error, even at the parameter's default value … Models that already accept only the defaults, such as Claude 4.7 and later models, sample as before. On models that accept other values, such as Claude Sonnet 4.6, … No other setting replaces it. … either stop sending the parameter, or keep that request on `2023-06-01`." | 고침 |
+| `2-summary.md`:195 | 낡음 | 적용 1 표의 "모델 업그레이드 뒤 요청이 400" 줄에 "API 버전 `2026-10-21`은 모든 모델에서 거부"와 확인할 것 "`anthropic-version` 헤더(SDK 주 버전)"를 더함 | 위와 같은 문서. 이주 안내: "If you use an SDK, your requests use the API version that was current when your SDK's major version was released." | 고침 |
+| `2-summary.md`:243 | 낡음 | "Anthropic 문서도 … 적는다" → "적었다(2026-10-08 확인 — API 버전 `2026-10-21`의 레퍼런스에는 temperature 항목 자체가 없다)" | 오늘의 "Create a Message" 쪽에 temperature 라는 낱말이 없다(본문 매개변수 목록 열일곱 가운데 없음) | 고침 |
+| `2-summary.md`:264 ~ 265 | 낡음 | 장애 4 의 원인에 "SDK를 새 주 버전으로 올려 API 버전이 `2026-10-21`이 되면 모델과 상관없이 셋 중 하나만 보내도 400이다" · 대처에 "SDK 주 버전 교체 시"를 더함 | 위와 같은 문서 | 고침 |
+| `2-summary.md`:299 | 낡음 | 근거 목록에 "API versions" · "Migrating to API version 2026-10-21" 한 줄을 더함 | 위와 같은 문서 | 고침 |
+| `3-answer.md`:37 | 낡음 | "적는다(2026-10-08 확인)" → "적었다(2026-10-08 확인)" | 위 243줄과 같은 까닭 | 고침 |
+| `3-answer.md`:56 | 낡음 | 정답 8 에 한 줄을 더함: API 버전 `2026-10-21` 로 보내면 모델과 상관없이 400 — 모델 ID 만 바꿨으면 모델별 제한, SDK 도 올렸으면 버전 변경이 원인일 수 있다 | 위와 같은 문서. 질문 8 의 글과 원래의 답(모델별 제한 · 재시도로 낫지 않음)은 그대로다 | 고침 |
+| `2-summary.md`:131 ~ 132 | 이해 | "리덕션" · "split-K"의 풀이 두 줄을 더함 | 두 낱말이 풀이 없이 나온다. Thinking Machines 글: "Splitting along the reduction dimension in a matmul is known as a Split-K Matmul" · "we split each reduction across two cores, which would accumulate separately" | 고침 |
+| `2-summary.md`:181 | 이해 | "누적합이 p를 넘는 지점에서 자른다" → "누적합이 처음 p 이상이 되는 지점에서 자른다" | 같은 글 55줄 · 코드(`acc >= top_p`) · Holtzman 식 (2)(≥ p)와 어긋났다 | 고침 |
+| `2-summary.md`:182 | 이해 | "누적합 배열에서 u가 처음 넘는 칸." → "누적합이 처음 u를 넘는 칸을 고른다." | 주어와 목적어가 뒤집혀 있었다 — 46줄의 그림과 코드(`u < acc`)는 누적합이 u 를 넘는 칸이다 | 고침 |
+| `2-summary.md`:278 | 이해 | 핵심 문장 "원인은 둘이다" → "주된 원인은 둘이다" | 26줄은 "주된 원인은 두 가지 … 이 밖에 제공자 쪽 구현 버그·백엔드 변경도"라고 적고 장애 5 가 그 셋째를 다룬다 | 고침 |
+| `2-summary.md` "### 3. … (2026-10-08 확인)" | 구조 | 제목에 확인 날짜가 들어 있어 다시 확인할 때마다 제목과 본문이 어긋난다. 안: 날짜를 본문 첫 줄로 내린다 | 제목은 바꾸지 않는다 — 이번에는 표 아래에 다시 확인한 날을 적었다 | 제안 |
+| `1-question.md`:12 (질문 8) | 질문정답 | 질문이 "모델 ID만 … 바꿨더니"만 묻는다. API 버전을 올린 경우를 묻는 질문을 따로 두는 안 | 질문을 더하는 일이라 남긴다. 지금의 질문과 답은 틀리지 않다(`2023-06-01` 에서의 모델별 제한) | 제안 |
+| `2-summary.md`:167 ~ 169 | 낡음 | 표의 "0.0이어도 완전히 결정적이지 않다" · top_p 0.99 이상 · top_k 거부를 오늘의 문서로 대조하지 못했다 | 오늘의 레퍼런스에는 세 매개변수의 항목이 없다. 이주 안내는 "Claude 4.7 and later models"가 기본값만 받는다고만 적는다 — 글의 10-08 기록으로 두고 버전을 밝혔다 | 확인하지 못함 |
+| `2-summary.md`:139 ~ 156 · 194 ~ 221 | 사실 | float32 리덕션 실험(seed 11)과 Java 21 코드를 다시 돌리지 못했다 | 글의 코드는 가운데가 생략돼 있고 이 PC 의 Java 는 8 이다. `(0.1 + 1e20) − 1e20 = 0.0` 과 1906 / 2000 = 95% 는 맞고, Java 예의 정규식 · `computeIfAbsent` 는 읽어서 출력 일곱 줄과 맞는 것을 봤다 | 확인하지 못함 |
+
+문장 다듬기: 1줄. 160줄: "로짓이 95%(1,906/2,000) 경우에 달라졌다" → "2,000쌍 중 1,906쌍(95%)에서 로짓이 달라졌다".
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 7 · 이해 4 · 문장 1 · 구조 제안 2 · 확인하지 못함 2.
+
+### 08-kv-cache-and-inference-memory
+
+본 것: `2-summary.md` 262줄 · `1-question.md` 18줄 · `3-answer.md` 52줄. 질문과 정답 · 낡음은 문제 없음(아홉 질문이 정리 글로 풀리고 수치가 같다. vLLM 문서의 `vllm:kv_cache_usage_perc` 설명은 오늘도 "Fraction of used KV cache blocks (0–1)"이다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:48 | 사실 | "메모리 대역폭에 묶인다(같은 절 — autoregressive generation phase, 한 요청 기준)"의 괄호에 "논문의 낱말은 memory-bound이고, \"메모리 대역폭\"이라는 말은 아래 Shazeer 초록의 것이다"를 더함 | Kwon 외 2.2: "this phase severely underutilizes GPU computation and becomes memory-bound" — 대역폭이라는 말은 없다. Shazeer 초록: "the memory-bandwidth cost of repeatedly loading the large \"keys\" and \"values\" tensors". 근거의 요약이 원문보다 넓었다 | 고침 |
+| `2-summary.md`:161 | 이해 | "캐시 없이 `Σ(64..64+s−1)` — 생성 256개면" → "캐시가 없으면 `Σ(64..64+s−1)`(s = 생성 토큰 수)이다 — 생성 256개면" | 식의 s 가 무엇인지 적혀 있지 않았다 | 고침 |
+| `2-summary.md`:181 | 이해 | "(vLLM 문서 \"Metrics\", 2026-10-08 확인 — sources)" → "(…, 2026-10-08 확인)" | 글을 쓸 때의 작업 메모가 남은 것 — 읽는 사람에게 가리키는 곳이 없다 | 고침 |
+| `2-summary.md`:258 | 이해 | "(2026-10-08 확인, 작업 폴더 sources.md #56)" → "(2026-10-08 확인)" | 위와 같다(`cs/README.md` 5절 — 진행 기록은 cs 밖에) | 고침 |
+| `1-question.md`:5 (질문 1) | 질문정답 | "왜 … 디코드는 메모리 대역폭에 묶이나"의 "메모리 대역폭"은 vLLM 논문의 낱말(memory-bound)보다 좁다. 안: "메모리에 묶이나(memory-bound)" | 답은 바뀌지 않아 질문의 글은 그대로 두었다 | 제안 |
+| `2-summary.md` "### 5. 캐시가 아끼는 일 (실험 C)" | 구조 | 캐시가 무엇을 아끼는지 보이는 실험이 크기 식 · MQA · 상한 뒤 맨 끝에 있다. 1절(프리필과 디코드) 바로 뒤가 읽는 차례에 맞다 | 절의 차례는 바꾸지 않는다 | 제안 |
+| `2-summary.md`:149 ~ 158 | 사실 | 실험 C 의 시간과 "출력 동일" 줄을 다시 내지 못했다 | 글의 코드는 핵심 여섯 줄뿐이다. 투영 횟수 6112 · 49024 · 128 · 320 과 캐시 길이 127 · 319 는 계산으로 맞다. Java 21 의 `KvBudget` 도 돌리지 못했으나 실험 A · B 의 값은 Python 으로 다시 계산해 전부 같았다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 09-inference-serving-and-batching
+
+본 것: `2-summary.md` 342줄 · `1-question.md` 19줄 · `3-answer.md` 88줄. 낡음은 문제 없음(vLLM 문서 "Metrics"의 오늘 글에도 선점 뒤 프리필 재시작 · `--swap-space` 제거 · 지표 이름 다섯 · `block_size="16"` 이 그대로 있다. Sarathi-Serve 초록은 arXiv 3판과 USENIX 쪽이 같고 글의 2.6배 · 3.7배와 같다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:74 | 사실 | "어떤 연산을 빼는지는 본문을 확인하지 않았다 [?]." → "빼는 것은 어텐션 연산이다 — 요청마다 처리한 토큰 수가 달라 입력 텐서의 모양이 제각각이므로 어텐션만 요청별로 따로 돌리고, 나머지 연산은 배칭한다(본문 §3 S2, 2026-12-23 확인)." | Orca 논문(USENIX 의 PDF) 1절: "non-batchable tensor operations whose input tensors have variable shapes depending on the number of processed tokens … selective batching splits the batch and processes each request individually for the Attention operation while applying batching to other operations of the Transformer model" · §3 S2 에도 같은 말 | 고침 |
+| `3-answer.md`:55 | 질문정답 | "한 반복의 길이는 그 반복에서 처리하는 프리필 토큰 수에 비례한다." → "… 프리필 토큰 수가 많을수록 길다(모형: `5 + 0.02 × 프리필 토큰 + 0.1 × 디코드 수` ms)." | 정리 글의 비용 모형에는 고정비 5 ms 가 있어 비례가 아니다. 바로 다음 줄의 답("반복마다 드는 고정비가 쌓여")이 그 고정비에 기댄다 | 고침 |
+| `2-summary.md`:256 | 질문정답 | 적용 2 의 지표 목록에 `vllm:request_prompt_tokens` 한 줄을 더함 | 정답 9 가 "확인"에 이 지표를 드는데 정리 글에는 없었다. vLLM 문서: "vllm:request_prompt_tokens (Histogram) - Histogram of input prompt token counts." | 고침 |
+| `2-summary.md`:48 | 이해 | "반복 횟수는 출력 토큰 수 − 1이다" → "디코드 반복 횟수는 출력 토큰 수 − 1이다" | 요청 전체의 반복은 프리필까지 출력 토큰 수와 같다(바로 위 그림 #1 ~ #5) | 고침 |
+| `2-summary.md`:191 | 이해 | "새 요청의 TTFT는" → "새 요청의 TTFT(첫 토큰까지 시간)는" | TTFT 가 풀이 없이 처음 나온다(뜻은 204줄에야 10편을 가리킨다) | 고침 |
+| `2-summary.md`:206 | 이해 | goodput 정의 뒤에 "(SLO = 서비스 수준 목표 — 여기서는 TTFT·TPOT 지연 목표)"를 더함 | SLO 가 풀이 없이 처음 나온다. DistServe 1절: "given the application's TTFT and TPOT requirements … adhering to the SLO attainment goal (say, 90%)" | 고침 |
+| `3-answer.md`:28 (정답 3) | 질문정답 | 정답 3 의 초당 6건 범위(364 ~ 382 tok/s · 711 ~ 763 tok/s · p99 746 ~ 1,343 ms · 평균 대기 147,156 ~ 166,350 ms)가 정리 글에는 없다(정리 글은 시드 1 의 출력과 "시드 2·3도 같은 모양"뿐). 안: 정리 글 108줄에 초당 6건의 범위를 더한다 | 시드 1 의 값은 그 범위 안이라 어긋나지는 않는다. 실험 기록의 값이라 워커가 옮겨 적지 않았다 | 제안 |
+| `2-summary.md`:55 ~ 69 | 구조 | 2절 그림은 출력 N토큰 = 슬롯 N칸으로 그리고, 1절은 "디코드 반복 = 출력 − 1"로 센다. 안: 그림에 "칸 하나 = 반복 하나(프리필 포함)"를 한 줄 더한다 | 그림을 고치는 일이라 남긴다. 질문 2 와 정답 2 도 같은 그림을 쓴다 | 제안 |
+| `2-summary.md`:77 ~ 106 | 사실 | 실험 [A](정적 · 연속 배칭 시뮬레이션)의 값을 다시 내지 못했다 | 글의 코드는 핵심 열 줄뿐이다. 도착 부하(초당 6건 × 평균 124토큰 ≈ 744 tok/s)와 출력의 크기는 맞는다. 실험 [B] 의 84.1% · 8개와 실험 [C] 의 여덟 값은 비용 모형으로 다시 계산해 같았다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 2 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 10-inference-latency-metrics
+
+본 것: `2-summary.md` 250줄 · `1-question.md` 19줄 · `3-answer.md` 72줄. vLLM 쪽 사실은 문제 없음(문서 "Metrics"의 오늘 글이 TPOT 식 · 0 기록 · `vllm bench serve` 제외 · "tokenization begins" · 단조 시계 · speculative decoding 예를 그대로 적는다). Anthropic "Streaming messages"의 "cumulative"도 그대로다. OpenTelemetry 쪽이 10-08 뒤에 바뀌었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:66 | 낡음 | `time_to_first_chunk` 의 정의 "클라이언트가 요청을 보낸 때부터 첫 청크를 받을 때까지" → "논리적 추론 작업의 시작(인증·첫 시도 전)부터 스트림의 첫 청크를 다 받을 때까지. 실패한 시도·재시도 대기도 포함" · 단위 "요청" → "요청(재시도를 묶은 작업 하나)" | 오늘의 `registry/metrics/gen_ai.client.inference.time_to_first_chunk.md`: "Time from the start of a logical inference operation to the first chunk in its streaming response." · `registry/README.md` 의 `gen_ai.response.time_to_first_chunk` 주: "measure the time from the start of the logical inference operation, before authentication and the first attempt, to when the first chunk is fully received by the client … SHOULD include authentication, failed attempts, and retry backoff." 2026-10-07 커밋의 글은 "measured from when the client issues the generation request to when the first chunk is received in the response stream"이었다 | 고침 |
+| `2-summary.md`:64 | 낡음 | "규약 설명: 대기열·프리필에 쓴 시간을 보는 데 도움" → "규약의 주: 대기열 시간과 프리필 단계를 포함한다" | 오늘: "Includes queue time and the prefill phase." (10-07 커밋: "It helps measure the time spent in the queue and the prefill phase.") | 고침 |
+| `2-summary.md`:69 ~ 70 | 낡음 | 출처 줄의 `gen-ai-metrics.md` → `server-inference.md` · `client-inference.md` · `registry/metrics/` 로, 확인 날짜를 2026-12-23 으로. 아래에 "OTel 쪽은 2026-10-08에 본 뒤로 바뀌었다 …" 한 줄을 더함 | `gh api …/contents/docs/gen-ai/gen-ai-metrics.md` 가 404. 그 파일의 마지막 커밋이 2026-12-16 "Generate registry pages per signal and split docs per operation (#797)" | 고침 |
+| `2-summary.md`:141 | 낡음 | 버킷 경계 `[0.001, 0.005, …, 10.0]` · `[0.01, 0.025, …, 2.5]`(2026-10-08) → `[0.001, 0.0025, …, 10]` · `[0.001, 0.0025, …, 1]`(2026-12-23 — 앞의 값도 함께 적음) | 오늘: `[0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]` · `[0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1]`. 10-07 커밋: `[0.001, 0.005, 0.01, 0.02, …, 7.5, 10.0]` · `[0.01, 0.025, 0.05, 0.075, …, 1.0, 2.5]` | 고침 |
+| `2-summary.md`:165 ~ 166 | 낡음 | "OTel은 \"응답 스트림에서 받은 첫 청크\"까지로만 정의한다 … 첫 글자까지를 재려면 OTel 이름과 섞지 말고 별도 이름으로" → 청크의 새 정의(새 출력을 실은 이벤트만 — 빈 시작 이벤트 · 사용량 · keep-alive 는 아님)로 `message_start` 는 첫 청크가 아니고 글자 응답이면 첫 `content_block_delta` 가 첫 청크라는 것 · 시작점이 논리적 작업의 시작이라 `sentNs` 가 시도 한 번의 시각이면 따로 이름 지으라는 것 | `registry/README.md` 주 38: "A chunk is a decoded provider stream event carrying new, non-empty output: text, refusals, reasoning (including opaque payloads), audio, images, or tool-call names or arguments. Instrumentations MUST NOT treat empty start events or events carrying only usage, roles, IDs, signatures, keep-alives, progress/status updates, or end markers as chunks." — 앞의 권고(첫 글자는 OTel 이름과 따로)가 이제는 거꾸로다 | 고침 |
+| `2-summary.md`:246 | 낡음 | 근거 목록의 주소 `…/docs/gen-ai/gen-ai-metrics.md` → `…/docs/gen-ai/server-inference.md`, "2026-12-16부터 … 지표별 쪽에 있다"를 더함 | 위 69줄과 같다. 오늘의 `server-inference.md` 에 지표 셋(`request.duration` · `time_per_output_token` · `time_to_first_token`)이 있다 | 고침 |
+| `2-summary.md`:247 | 낡음 | client-inference 줄에 "2026-12-23 다시 확인"과 "청크의 뜻과 재는 구간은 `registry/README.md`의 이 속성 주에 있다"를 더함 | 오늘의 `client-inference.md` 는 지표의 표만 두고 정의는 registry 로 보낸다 | 고침 |
+| `3-answer.md`:40 | 낡음 | 정답 5 의 표: "서버(규약 설명: 대기열·프리필 시간을 보는 지표)" → "서버(규약의 주: 대기열 시간과 프리필 단계를 포함)" | 위 64줄과 같다 | 고침 |
+| `3-answer.md`:41 | 낡음 | 정답 5 의 표: "클라이언트가 요청을 보낸 때 / 첫 청크를 받은 때" → "클라이언트에서 논리적 추론 작업을 시작한 때(인증·첫 시도 전 — 재시도 포함) / 첫 청크를 다 받은 때" | 위 66줄과 같다. 질문 5 의 답("사용자 체감에 가장 가까운 것은 클라이언트 쪽")은 그대로다 | 고침 |
+| `3-answer.md`:44 | 낡음 | "이름이 바뀔 수 있다(2026-10-08 확인)" → "이름·정의가 바뀔 수 있다(2026-12-23 확인 — 실제로 2026-10-08 뒤에 클라이언트 쪽 시작점의 정의가 바뀌었다)" | 오늘도 상태는 Development 다(`server-inference.md` · `client-inference.md` 머리) | 고침 |
+| `2-summary.md`:24 | 이해 | "챗봇 SLO를" → "챗봇 SLO(서비스 수준 목표)를" | SLO 가 풀이 없이 처음 나온다 | 고침 |
+| `2-summary.md` 2절의 표 | 구조 | 표 하나에 vLLM(10-08 확인 · 그대로)과 OTel(12-23 에 다시 확인 · 바뀜) 두 출처가 섞여 있다. 안: 출처마다 표를 나누고 확인 날짜를 표마다 단다 | 표를 다시 짜는 일이라 남긴다 | 제안 |
+| `2-summary.md`:151 ~ 159 (`StreamTiming`) | 구조 | `sentNs` 가 시도 한 번의 보낸 시각인지 재시도를 묶은 작업의 시작인지 이름으로 드러나지 않는다. 안: `operationStartNs` · `attemptSentNs` 둘로 나눈다 | 코드 예를 바꾸는 일이고 실험 코드(`t0`)와 맞물려 남긴다 — 본문 166줄에 말로 적었다 | 제안 |
+| `2-summary.md`:102 ~ 130 | 사실 | 모형 SSE 서버 실험(Java 21)을 다시 돌리지 못했다 | 이 PC 의 Java 는 8 이다. 출력의 TPOT 여덟 값 · ITL 평균 · 간격 435개 · 멈칫 5개(1.1%) · 17.98 ↔ 23.97 · 차이 약 145 ms 는 출력의 다른 칸에서 다시 계산해 같았다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 10 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 묶음 02 의 합과 다음 묶음이 알아야 할 것
+
+합: 본 줄 1,858 · 사실 2 · 질문정답 2 · 낡음 17 · 이해 14 · 문장 5 · 제안 11 · 확인하지 못함 6. 질문의 글은 다섯 주제 모두 그대로다. 검사: 검사기 테스트 301 · 동기화 테스트 35 통과 · `check_notes.py --all` 869 PASS / 0 FAIL · 생성 문서 같음.
+
+- **OpenTelemetry GenAI 규약이 2026-12-16 에 다시 짜였다**: `gen-ai-metrics.md` 가 없어지고 작업별 쪽(`server-inference.md` · `client-inference.md` …)과 `registry/` 로 나뉘었다. 지표 이름은 그대로이나 버킷 경계 · 클라이언트 첫 청크의 시작점 · 청크의 뜻이 바뀌었다. 이 영역의 `13-model-routing-and-fallback` · `23-llm-observability-and-cost` 가 같은 저장소와 옛 파일을 가리킨다 — 그 묶음에서 오늘의 글로 다시 대조한다.
+- **Anthropic API 버전 `2026-10-21`**: `temperature` · `top_p` · `top_k` 가 없어졌고(보내면 모든 모델에서 400), 레퍼런스 "Create a Message"는 새 버전의 매개변수만 싣는다. 뒤 주제(11 의 클라이언트 계약 · 14 의 구조화 출력 · 12 의 캐시 등)의 요청 예와 "(2026-10-08 확인)" 문장은 "API versions" · 이주 안내와 함께 대조한다.
+- 되풀이된 꼴: "(2026-10-08 확인)"이 붙은 외부 문서의 요약 · 정리 글에 남은 작업 메모("sources" · "작업 폴더 sources.md #…") · 정답에만 있는 지표 이름이나 수 · 풀이 없이 처음 나오는 약어(TTFT · SLO · HBM) · 근거의 한 줄 요약이 다른 출처의 낱말을 빌려 쓴 것(memory-bound ↔ 메모리 대역폭).
+- 실험의 스크립트는 저장소에 핵심만 실려 있어 난수에 기대는 출력은 다시 내지 못한다 — 식 · 산술 모형으로 계산되는 값만 다시 계산했다.
