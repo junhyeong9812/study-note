@@ -101,8 +101,10 @@ EQUAL 지터  50~100 100~200 200~400 …               절반은 반드시 기�
 
 단계 (그림 해설):
 
-- Fixed: 항상 같은 값을 돌려준다 — 구현은 제일 짧고, 몰림은 제일 심하다.
-- Exponential: `baseMillis << (attempt-1)`, 단 **shift가 63 이상이거나 `base > (max >> shift)`면 그냥 max를 돌려준다** — 곱하기 전에 미리 검사해서 오버플로를 막는다.
+- Fixed: 항상 같은 값을 돌려준다 — 구현은 제일 짧고, 몰림은 제일 심하다.\
+  그런데도 먼저 만드는 까닭은, 나쁜 베이스라인을 손으로 만들어 무엇이 문제인지 봐야 다음 정책이 왜 필요한지 알기 때문이다.
+- Exponential: `baseMillis << (attempt-1)`, 단 **shift가 63 이상이거나 `base > (max >> shift)`면 그냥 max를 돌려준다** — 곱하기 전에 미리 검사해서 오버플로를 막는다.\
+  선형이 아니라 2배씩 늘리는 까닭은 상대가 얼마나 아픈지 모르기 때문이다 — 잠깐 흔들린 것이면 첫 재시도에서 끝나고, 오래 아프면 빠르게 물러난다.
 - 지터는 별도 정책이 아니라 **기존 정책을 감싸는 래퍼**다: delegate가 계산한 backoff를 받아 FULL은 `[0, backoff]`에서, EQUAL은 `[backoff/2, backoff]`에서 무작위로 뽑는다.
 
   > **지터(jitter)** — 대기 시간에 섞는 무작위.\
@@ -132,7 +134,7 @@ EQUAL에는 홀수 backoff에서만 드러나는 경계 함정이 있다 — `ha
 [2] 실패인데 retryable 이 아니면(예: 400류) 즉시 그대로 던진다     (이유 2: 영구 실패)
 [3] 시도 횟수를 다 썼으면 던진다 — 시도 3번이면 대기는 2번뿐,
     마지막 실패 뒤에는 기다릴 이유가 없다                         (이유 3: 횟수 소진)
-[4] 다음 대기(delay)가 남은 시간(deadline - now)보다 길면
+[4] 다음 대기(delay)가 남은 시간(deadline - now)보다 길거나 같으면
     자지 않고 포기한다                                          (이유 4: 데드라인)
 [5] 넷 다 아니면 ticker.sleep(delay) 하고 [1]로
 ```
@@ -144,7 +146,7 @@ EQUAL에는 홀수 backoff에서만 드러나는 경계 함정이 있다 — `ha
 > **데드라인(deadline)** — 이 절대 시각까지는 끝나야 한다는 약속.\
 > 예: 남은 시간보다 긴 대기는 무의미하다 — 호출자가 3초 뒤에 떠나는데 5초를 자는 셈이다.
 
-- "데드라인 없음"은 `NO_DEADLINE = Long.MAX_VALUE` **센티널을 만나면 검사 자체를 건너뛴다.**\
+- "데드라인 없음"은 `NO_DEADLINE = Long.MAX_VALUE` 센티널로 나타내고, **이 값을 만나면 검사 자체를 건너뛴다.**\
   그냥 MAX_VALUE로 계산하면 now가 이미 큰 값일 때 `MAX - now`가 작아져 **데드라인이 없는데도 포기한다**(원본 저자가 실제로 이렇게 썼다가 변종 검증에서 잡힌 결함).
 
   > **센티널(sentinel)** — "특별한 의미"를 약속해 둔 값.\
@@ -173,7 +175,7 @@ EQUAL에는 홀수 backoff에서만 드러나는 경계 함정이 있다 — `ha
   **상한이 없으면 한가할 때 모아둔 예산으로 장애 때 폭주한다.**
 - `tryRetry()`: 토큰이 1개 이상 있으면 1개 쓰고 true, 아니면 false(재시도 포기).
 - 정상일 때는 재시도가 드무니 제약이 없고, **다 죽었을 때만 걸린다** — 그게 정확히 필요한 시점이다.\
-  (Hystrix, 구글 SRE 책, gRPC retry throttling이 전부 이 모양이다.)
+  (Finagle의 `RetryBudget`, 구글 SRE 책의 클라이언트별 재시도 예산(재시도 비율 10% 미만), gRPC retry throttling이 이 모양이다.)
 
 후 상태: 장애 중에도 재시도 총량 ≤ 전체 트래픽의 10%.
 
@@ -262,7 +264,7 @@ EQUAL 지터         500개 미만 (FULL 보다는 몰리지만 최소 간격 �
 - **지수 백오프인데도 1000개다.**\
   백오프는 "얼마나 자주"를 줄이지 "언제"를 흩뿌리지 않는다 — 같은 시각에 실패했으면 같은 시각에 100ms를 세고 같은 시각에 다시 온다.
 - 지터는 공짜에 가깝다: 흩어지는 대가로 느려지는 게 아니라 FULL의 평균 대기는 backoff/2라 **총 대기 시간이 오히려 짧다**(테스트가 이것까지 확인한다).
-- 오버플로 실패 모드: 대기 시간 계산이 음수로 넘치면 `sleep`이 즉시 반환해 **오버플로가 정확히 막으려던 것(폭풍)을 만든다.**\
+- 오버플로 실패 모드: 대기 시간 계산이 음수로 넘치면 `sleep`이 즉시 반환해 **백오프가 막으려던 바로 그것(폭풍)을 오버플로가 만든다.**\
   조용히 최악으로 간다 — 그래서 Exponential은 곱하기 전에 상한을 검사한다.
 
 > **오버플로(overflow)** — 정수 최대값을 넘어 음수로 뒤집히는 것.\
@@ -285,7 +287,7 @@ EQUAL 지터         500개 미만 (FULL 보다는 몰리지만 최소 간격 �
 - 재료 — [04-rate-limiter](../04-rate-limiter/2-summary.md): `RetryBudget`은 토큰 버킷이다.
 - 곁 — [deadline-propagation](../deadline-propagation/2-summary.md): 호출자 타임아웃과 재시도 대기의 정렬.
 - 영역 표 — [reliability/README.md](../../reliability/README.md) `06-retry-backoff-jitter`.
-- 교재 — Google SRE 책 22장 "Addressing Cascading Failures"(재시도 예산·지터 — sre.google/sre-book 목차 확인) · AWS Architecture Blog "Exponential Backoff And Jitter"(Brooker, 2015).
+- 교재 — Google SRE 책 21장 "Handling Overload"(클라이언트별 재시도 예산 — 재시도 비율 10% 미만) · 22장 "Addressing Cascading Failures"(프로세스 단위 재시도 예산·무작위를 섞은 지수 백오프 — sre.google/sre-book 본문 확인 2026-12-23) · AWS Architecture Blog "Exponential Backoff And Jitter"(Brooker, 2015).
 - myway 원본 — `/home/jun/project/myway/ops-patterns/01-retry-backoff/` (README.md · impl/*.java · src/test/.../RetryStormTest.java).
 
 ### 관련 자료

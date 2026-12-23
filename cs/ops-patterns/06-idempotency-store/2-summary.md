@@ -102,9 +102,10 @@ expiresAtMillis 언제까지 유효한가. 이게 없으면 저장소가 무한�
 - **대기는 자원을 잡는다.**\
   스레드가 묶이고, 몰리면 그 자체가 장애가 된다.\
   스트라이프는 **409 Conflict**를 즉시 준다 — 이 코드도 `ConflictException`을 던진다.
+- 05번의 FAIL 정책·03번의 `BulkheadFullException`과 같은 모양이다 — 기다리게 하지 않고 즉시 알려서, 무엇을 할지(재시도·폴백·포기)는 호출자가 고르게 한다.
 
-> **409 Conflict** — "지금 처리 중이니 나중에 다시 와라"는 HTTP 응답 코드.\
-> 예: 대기 대신 즉시 알림이다.
+> **409 Conflict** — 요청이 자원의 지금 상태와 부딪쳐 끝낼 수 없다는 HTTP 응답 코드.\
+> 예: 여기서는 "같은 키가 지금 처리 중이니 나중에 다시 와라"는 뜻으로 쓴다 — 대기 대신 즉시 알림이다.
 
 ## 쓰이는 자료구조·알고리즘
 
@@ -114,7 +115,7 @@ expiresAtMillis 언제까지 유효한가. 이게 없으면 저장소가 무한�
 - **TTL + 스위퍼** — 만료 시각을 기록에 넣고 주기적으로 청소한다. [data-structure/10-lru-cache](../../data-structure/10-lru-cache/2-summary.md)가 크기로 버리는 것을 여기서는 시간으로 버린다.
 - **상태 기계** — IN_PROGRESS → COMPLETED / FAILED. FAILED만 재선점을 허용하는 전이 규칙이 본체다.
 - **불변 레코드** — 상태가 바뀌면 새 객체로 갈아끼운다. 절반만 바뀐 기록을 아무도 못 보게 하는 기본 기법.
-- 실제 시스템 — Stripe `Idempotency-Key` 헤더(TTL 24시간·409 Conflict), AWS API의 client token, Redis `SET key value NX EX ttl`(선점을 명령 하나로), Kafka idempotent producer(프로듀서 ID + 파티션별 시퀀스 번호로 브로커가 중복을 버린다 — KIP-98).
+- 실제 시스템 — Stripe `Idempotency-Key` 헤더(API v1 기준 키 보관 최소 24시간·409 Conflict), AWS API의 client token, Redis `SET key value NX EX ttl`(선점을 명령 하나로), Kafka idempotent producer(프로듀서 ID + 파티션별 시퀀스 번호로 브로커가 중복을 버린다 — KIP-98).
 
 ## 적용 — 풀어나가는 법
 
@@ -144,7 +145,7 @@ expiresAtMillis 언제까지 유효한가. 이게 없으면 저장소가 무한�
 아래 서머리는 이 문제(README)를 분석·정리한 것이다.
 
 실제 시스템에 붙일 때의 순서: ① **키의 범위**를 정한다(전역이 아니라 사용자·테넌트 안에서 유일) → ② 지문에 넣을 필드를 정한다(의미 있는 값만, 요청 시각 같은 가변 필드는 제외) → ③ 선점을 원자 연산 하나로 만든다(`compute`·`SET NX`) → ④ 응답까지 저장한다 → ⑤ TTL을 **선택**한다 → ⑥ 처리 중 재요청의 계약(409)을 클라이언트와 합의한다.\
-위 「문제」절의 TODO는 ③을 일부러 틀린 판부터 만들어 깨지는 것을 본 뒤 고친 판을 만든다.
+위 「문제」절의 TODO는 ③을 일부러 틀린 판부터 만들어 깨지는 것을 보게 한 뒤 고친 판을 만들게 한다.
 
 ## 장애 시나리오와 대처
 
@@ -243,6 +244,8 @@ TTL + 주기적 청소:         보관 최대 198개, 유효 99개
 - **키는 반드시 클라이언트가 만든다.**\
   서버가 만들면 재시도가 언제나 "처음 보는 키"라 저장소가 빈 껍데기가 된다(실행 2회, 재생 0회).\
   클라이언트가 만들어도 **시도마다** 새로 만들면 똑같다 — 키는 요청 단위지 시도 단위가 아니다.
+- 키의 타입은 `String`이 아니라 값 객체(`IdempotencyKey`)다 — `String`이면 주문번호·사용자 ID·지문이 전부 같은 타입이라 인자 순서를 바꿔 넣어도 컴파일되고, 값 객체로 두면 검증(빈 값·공백·길이 상한)이 한 군데로 모인다.\
+  길이 상한은 255다(스트라이프와 같다) — 키는 클라이언트 입력이고 저장소에서 인덱스 키가 되므로, 상한이 없으면 아주 긴 키로 인덱스를 부풀리는 것이 공짜가 된다.
 
 ### 한계 (이 구현이 고칠 수 없는 것)
 - **소유권 토큰이 없다.**\
@@ -254,6 +257,8 @@ TTL + 주기적 청소:         보관 최대 198개, 유효 99개
 
 - **응답 저장과 실제 작업이 원자적이지 않다.**\
   포인트는 깎였는데 `complete` 직전에 죽으면 기록이 IN_PROGRESS로 남는다 — 07-outbox가 이걸 정면으로 다룬다.
+- **변종 23개 중 2개가 안 잡혔다.**\
+  만료 시각을 반복문 밖에서 계산하는 것과 `compute` 람다 안에서 `now`를 읽는 것 — 둘 다 동작이 같은 동치 변환이라 테스트로 구별할 수 없고, 구별할 필요도 없다.
 
 ## 핵심 문장
 
@@ -269,7 +274,7 @@ TTL + 주기적 청소:         보관 최대 198개, 유효 99개
 - 후속 — [07-outbox](../07-outbox/2-summary.md): 응답 저장과 실제 작업의 비원자성(한계 2)을 기록과 발행을 한 트랜잭션에 묶어 다룬다.
 - 후속 — [11-distributed-lock](../11-distributed-lock/2-summary.md): 소유권 토큰(펜싱 토큰)의 한계 1이 정면으로 나온다.
 - 곁 — [04-rate-limiter](../04-rate-limiter/2-summary.md): 분산 카운터의 get-후-INCR가 같은 TOCTOU다.
-- 곁 — [api-design/06-refund](../../api-design/27-case-refund/2-summary.md): 부분 환불 이중 처리 — 멱등 키가 필요한 자리의 실전 예.
+- 곁 — [api-design/27-case-refund](../../api-design/27-case-refund/2-summary.md): 부분 환불 이중 처리 — 멱등 키가 필요한 자리의 실전 예.
 - 영역 표 — [reliability/README.md](../../reliability/README.md) `13-idempotency`.
 - 근거 — Stripe 문서 "Idempotent requests" · IETF draft `draft-ietf-httpapi-idempotency-key-header`(초안 — 아직 RFC 아님).
 - myway 원본 — `/home/jun/project/myway/ops-patterns/06-idempotency-store/` (README.md · impl/InMemoryIdempotencyStore.java · impl/NonAtomicStore.java · impl/IdempotentExecutor.java · src/test/.../AtLeastOnceTest.java · StoreAtomicityTest.java).
@@ -297,8 +302,8 @@ TTL + 주기적 청소:         보관 최대 198개, 유효 99개
   `compute`가 검사+기록을 원자로 만든다.
 - **선점(tryBegin)**: "이 키는 내가 처리 중"이라고 자리를 먼저 잡는 것.\
   성공한 하나만 실행한다.
-- **409 Conflict**: "지금 처리 중이니 나중에 다시 와라"는 HTTP 응답 코드.\
-  대기 대신 즉시 알림.
+- **409 Conflict**: 요청이 자원의 지금 상태와 부딪쳐 끝낼 수 없다는 HTTP 응답 코드.\
+  여기서는 "같은 키가 지금 처리 중이니 나중에 다시 와라"는 뜻으로 쓴다 — 대기 대신 즉시 알림.
 - **TTL(time-to-live)**: 기록의 유효 기간.\
   지나면 청소 대상.
 - **스위퍼(sweeper)**: 만료된 기록을 주기적으로 지우는 청소 루틴.
