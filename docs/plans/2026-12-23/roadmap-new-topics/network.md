@@ -202,3 +202,67 @@
 ### 출처 대조
 
 다른 워커가 출처를 새로 받아(쿠버네티스 문서 열세 쪽의 main 원문 · 기능 게이트 `NetworkIsolatedPods` 쪽 · 블로그 "Ingress NGINX Retirement" · GitHub API 의 저장소 상태와 릴리스 목록, kubernetes 태그 `v1.38.0` 의 소스 전체, CNI 명세와 bridge 플러그인 문서, RFC 7348, 커널 문서 vxlan 과 커널 소스 `vxlan_core.c` · `br_netfilter_hooks.c`, flannel Backends, iptables(8)) 정리 글의 사실 문장 약 90개와 정답 · 단계 학습의 대응 문장을 견주었다. 정리 글에서 고친 것은 10곳이다 — kubelet 의 `hairpin-mode` 를 맞추면 된다는 문장(문서에는 그렇게 적혀 있으나 v1.38.0 소스에서 이 값은 설정의 정의 · 기본값 · 검증에만 나온다)을 브리지 포트의 hairpin 은 네트워크 플러그인이 켠다로(bridge 플러그인의 `hairpinMode`), hairpin 실험의 결과가 `br_netfilter` 가 켜진 상태의 것임을 해석에도 밝힘, 경로만 쓰는 길이면 바깥 망이 늘 Pod 대역을 알아야 하는 것처럼 읽히던 맞바꿈을 "같은 2계층 망이거나 사이의 라우터가 알아야 한다"로(장애 2 의 원인도), 네트워크 모델의 예외(일부러 나눈 망 · 1.38 알파 `podNetwork: Isolated`)를 더함, 옛 컨테이너 시스템의 설명 · 낮은 TTL 의 부하 · 리눅스 노드의 모드 셋 · Service 종류의 쌓임에 문서의 단서를 되살림, ClusterIP 로 부를 때 출발지가 그대로라는 문장에 자기 자신을 고른 때의 예외를 붙임, DNAT 가 첫 패킷에서만 평가된다는 근거를 그 문장이 없는 11번 대신 iptables(8) 로. 정답 두 줄과 단계 학습 두 줄도 같게 맞췄다. 남은 약한 곳: 실험은 이번에도 다시 돌리지 못했다(사용자 네임스페이스의 `uid_map` 쓰기가 거부된다) — 스크립트를 읽고 남아 있는 세 실행의 출력을 서로 견주었으며, 글의 출력 블록이 첫 실행의 출력과 줄마다 같은지까지만 봤다. kubelet 의 `hairpin-mode` 는 소스를 낱말로 찾은 결과이고 실제 클러스터에서 확인하지 않았다.
+
+## 54-ssh-protocol-and-tunnels — SSH 프로토콜과 터널
+
+### 범위
+
+- SSH 의 세 층(전송 · 사용자 인증 · 연결)과 차례 → 전송 층(버전 줄 · 알고리즘 협상 · 교환 해시와 호스트 키의 서명 · 세션 식별자 · 키 다시 교환 · OpenSSH 의 지금 기본값) → 호스트 키와 첫 접속의 신뢰(RFC 의 두 신뢰 모델 · `known_hosts` · `StrictHostKeyChecking` 의 네 값 · 첫 접속을 확인하는 길) → 사용자 인증(서버가 이끈다 · 비밀번호와 공개키 · 서명에 든 세션 식별자 · `authorized_keys` 의 옵션 · 키의 종류) → 에이전트와 에이전트 포워딩 → 채널(종류 · 채널마다의 윈도우) → 포트 포워딩(`-L` · `-R` · `-D`)과 점프 호스트(`ProxyJump`) → 클라이언트 설정과 서버 설정 굳히기.
+- 프로토콜은 RFC 4251 ~ 4254, 구현의 기본값은 OpenSSH 10.6(받은 날의 가장 새 릴리스 — 포터블 10.6p2, 2026-11-05)의 매뉴얼과 릴리스 노트 기준. 실험은 이 PC 의 9.6p1.
+- 장애 넷: 바뀐 호스트 키의 경고 · 키를 올렸는데 `Permission denied (publickey)` · `Too many authentication failures`(+ 출발지별 벌점) · 점프 호스트에 넘긴 에이전트.
+- 파일: 정리 글(480줄 — 실험 출력 블록 다섯과 그림 넷이 들어 상한 450을 넘는다. 장애 둘과 설정 예 하나를 줄이고도 남은 길이다) · 질문 10 · 정답 10 · 단계 학습(절 11 · 통합 1) · `metadata.md`.
+- 읽는 자리: 32(mTLS) 뒤, 33(HTTP 의미) 앞.
+- 영역 목록: 커리큘럼 정본의 7.9 절 50번 줄 아래(56번 줄 위)에 54번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 `권장`으로 적었다(분석의 A 등급을 옮긴 것 — 바꿔도 된다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 서명과 Ed25519 · RSA 는 `security/06`, Diffie-Hellman · 전방 비밀성 · 인증 없는 키 합의의 중간자는 `security/07` — 다시 정의하지 않고 가리켰다. passphrase 의 KDF 는 `security/08`, 해시는 `security/04`.
+- 인증서 사슬로 서버를 믿는 쪽은 `network/29` ~ `32` — 견주는 세 문장만 쓰고 가리켰다.
+- 길이 접두 프레이밍은 `network/24`, 윈도우 방식의 흐름 제어는 `network/17` · `36`, NAT 의 idle timeout 은 `network/11`, TCP keepalive 와 앱 heartbeat 의 구별은 `network/21`, 방화벽은 `network/48`, 시도 한도는 `security/28`, xz 백도어는 `security/30` — 모두 가리키기만 했다.
+- 프로그램에서 SSH 를 쓰는 법(Python paramiko 의 `SSHClient` · `exec_command` · SFTP · 터널)은 `playground/python/python-networking/07-ssh-remote` 에 있다 — 쓰지 않고 가리켰다. 그 글은 라이브러리의 쓰임이고 프로토콜 · 호스트 키의 신뢰 · 서버 설정은 다루지 않는다.
+- `languages/` 에는 이 범위를 다루는 글이 없었다(낱말 검색: ssh · known_hosts · ssh-agent · ProxyJump · 포트 포워딩). `cs/` 에서 SSH 가 가장 많이 나오는 곳은 `security/30`(xz 사건)이고 프로토콜의 설명은 없다.
+- SFTP · scp 의 프로토콜, X11 포워딩, `tun` 장치로 하는 VPN(`PermitTunnel`), 연결 공유(`ControlMaster`), FIDO 키, 사용자 인증서의 발급 운영은 쓰지 않았다(범위 밖 — VPN 은 55번의 몫).
+
+### 연 출처(원문을 받아 대조한 것)
+
+- RFC 4251 §1 · §4.1 — 세 구성 요소, 호스트 키와 두 신뢰 모델, 첫 접속을 확인하지 않을 때의 약점. <https://www.rfc-editor.org/rfc/rfc4251.html>
+- RFC 4253 §4.1 · §4.2 · §6 · §7.1 · §7.2 · §8 · §9 · §10 — 포트 22, 버전 줄, 패킷의 꼴, 알고리즘 고르기, 세션 식별자와 키 유도, 교환 해시와 서명, 키 다시 교환, 서비스 요청. <https://www.rfc-editor.org/rfc/rfc4253.html>
+- RFC 4252 §4 · §5 · §5.2 · §7 · §8 — 서버가 이끄는 인증, 서비스 이름, `none`, 공개키 인증의 두 메시지와 서명 데이터, 비밀번호. <https://www.rfc-editor.org/rfc/rfc4252.html>
+- RFC 4254 §5.1 · §5.2 · §6.5 · §6.10 · §7.1 · §7.2 — 채널 열기, 윈도우, 셸 · 명령 · 하위 시스템, 종료 코드, `tcpip-forward`, `direct-tcpip` · `forwarded-tcpip`. <https://www.rfc-editor.org/rfc/rfc4254.html>
+- RFC 9987(2026-05) §1 · §5.6 · §10 — 에이전트 프로토콜, 서명 요청, 보안 고려. OpenSSH 의 `PROTOCOL.agent` 가 이 RFC 를 가리키는 것을 보고 받았다. <https://www.rfc-editor.org/rfc/rfc9987.html>
+- RFC 8332(RSA 의 SHA-2 서명) · RFC 4255(SSHFP) — 이름과 요지만 확인했다.
+- openssh-portable 저장소의 태그 `V_10_6_P2`(받은 날의 가장 새 태그) — `ssh.1` · `ssh_config.5` · `sshd_config.5` · `sshd.8` · `ssh-keygen.1` · `ssh-agent.1` · `ssh-add.1` · `ssh-keyscan.1` · `PROTOCOL` · `PROTOCOL.agent` · `version.h`. 매뉴얼은 `man -l` 로 글로 바꿔 읽었다. <https://github.com/openssh/openssh-portable/tree/V_10_6_P2>
+- OpenSSH 릴리스 노트(한 쪽에 모인 것) — 10.6 · 10.6p2 · 10.1 · 10.0 · 9.9 · 9.8 · 9.6 · 9.5 · 8.8. <https://www.openssh.com/releasenotes.html>
+- Debian 패키지의 `user-group-modes.patch`(salsa 의 master) — 실험에서 775 폴더가 통과한 까닭. <https://salsa.debian.org/ssh-team/openssh/-/blob/master/debian/patches/user-group-modes.patch>
+- curl(1) 의 종료 코드 56 — 이 PC 의 curl 8.5.0 매뉴얼.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 루프백의 `sshd` 둘(22022 · 22023)과 `ssh` · `ssh-keygen` · `ssh-keyscan` · `ssh-agent` · `ssh-add` 로 일곱 가지: 처음 보는 호스트 키(`yes` · `accept-new`)와 지문 견주기 / `ssh -v` 의 세 층 / 바뀐 호스트 키 / 키 인증이 거절되는 세 경우(목록에 없는 키 · `StrictModes` · 에이전트의 키 일곱)와 `IdentitiesOnly` / 포트 포워딩(`-L` · `-R` 의 듣는 주소 · `AllowTcpForwarding no`) / 점프 호스트(명령줄 `-i` 만 준 경우와 설정 파일에 적은 경우 · 두 서버의 로그) / `sshd -T` 의 기본값과 비밀번호를 끈 서버. OpenSSH 9.6p1 Ubuntu-3ubuntu13.20 · Ubuntu 24.04 · Linux 7.0.0 · curl 8.5.0 · Python 3.12.3. 5회 돌려 지문과 키 값만 달랐다.
+- `sshd` 는 이 PC 에 깔려 있지 않아 배포판 패키지 `openssh-server`(클라이언트와 같은 판)를 `apt-get download` 로 받아 저장소 밖의 임시 자리에 풀고 일반 사용자로 띄웠다(sudo 없이 · 설치하지 않음 · `UsePAM no` · `StrictModes no`, 둘째 경우만 `yes`). 클라이언트는 `-F` 로 실험용 설정만 읽게 해 사용자의 `~/.ssh` 를 건드리지 않았다.
+- 글의 출력 블록 다섯은 마지막 실행의 출력을 절에 맞춰 나눈 것이다(스크립트가 사용자 이름 · 실험 폴더 경로 · 출발 포트를 가린다). 바뀐 호스트 키의 경고에서 다섯 줄, `yes` 의 경우, `known_hosts` 의 줄, `sshd -T` 의 목록은 글에 싣지 않았고 그렇게 적었다.
+- 돌리지 못했다 — 네트워크 네임스페이스로 "내 PC 에서 닿지 않는 안쪽 망"을 만드는 것(사용자 네임스페이스의 `uid_map` 쓰기가 거부된다). 그래서 포워딩과 점프 호스트는 한 PC 의 루프백에서 "누가 연결을 맺나"만 보였고 글에 그렇게 밝혔다.
+- 돌리지 않았다 — OpenSSH 10.x(이 PC 에 없다 · 10.x 의 기본 키 교환 `mlkem768x25519-sha256` 과 경고는 인용), 에이전트 포워딩, 호스트 인증서, SSHFP, `PerSourcePenalties`(9.8 부터의 기능이라 9.6 에 없다), `ServerAliveInterval` 의 끊김.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/network/32-mtls-and-cert-operations/2-summary.md` "관련 주제·근거"의 후속 · 연결에 한 줄 — 인증 기관 없이 서버와 클라이언트를 인증하는 쪽은 `[54-ssh-protocol-and-tunnels](../54-ssh-protocol-and-tunnels/2-summary.md)`.
+- `cs/network/29-tls-handshake/2-summary.md` "관련 주제·근거"의 후속 · 연결에 한 줄 — 같은 키 교환 + 서명의 구조를 쓰는 다른 프로토콜.
+- `cs/security/07-key-exchange-forward-secrecy/2-summary.md` 의 "인증이 없는 DH는 중간자에 열려 있다" 절이나 "관련 주제·근거" — SSH 의 교환 해시와 호스트 키 서명이 그 인증의 한 예.
+- `cs/security/06-public-key-and-signatures/2-summary.md` "관련 주제·근거"의 후속에 한 줄 — 서명으로 하는 로그인(공개키 인증).
+- `cs/security/30-security-incidents/2-summary.md` 의 xz 절 — `sshd` 와 인증 과정의 설명은 이 글.
+- `cs/network/50-network-diagnostics/2-summary.md` "관련 주제·근거" — `ssh -v` 로 층을 가르는 법.
+- `playground/python/python-networking/07-ssh-remote/2-summary.md` — 호스트 키 정책(`AutoAddPolicy`)과 터널의 원리는 이 글.
+- `cs/network/21-tcp-keepalive-and-user-timeout/2-summary.md` 의 앱 heartbeat 절 — `ServerAliveInterval` 이 그 한 예.
+
+### 확인하지 못한 것
+
+- 정리 글이 상한(450줄)을 30줄 넘는다.
+- "설정을 바꾼 뒤 지금 세션을 닫지 않고 새 창에서 확인한다 — 이미 인증된 세션은 이어진다"는 관행으로 적고 `[?]` 를 붙였다(근거 문서를 찾지 않았다).
+- 글의 `(해석)` 표시 다섯 곳(협상 목록을 고치면 교환 해시가 달라진다 · 가짜 서버에 비밀번호가 간다 · 서명이 다른 연결에 맞지 않는다 · 점프 호스트는 암호화된 바이트만 나른다 · PAM 에서 둘을 함께 꺼야 한다)은 출처의 문장을 이은 추론이다.
+- "한 연결의 인증 시도가 `MaxAuthTries` 에 이르면 끊는다"에서 서버가 무엇을 한 번의 시도로 세는지(키를 묻는 요청마다인지)는 실험의 결과(키 일곱에서 끊김)로만 봤고 소스로 확인하지 않았다.
+- 10.6 의 매뉴얼은 `MaxStartups` 의 기본값을 `10:30:100` 이라 적고 바로 아래 설명의 괄호에는 60 을 적는다(예시 `10:30:60` 의 수가 남은 것으로 보인다). 글에는 기본값 `10:30:100` 과 "100개에서 전부 거절"로 적었다.
+- 매뉴얼의 링크는 man.openbsd.org 로 적었지만 읽은 것은 포터블 저장소의 태그 `V_10_6_P2` 의 파일이다. 두 곳의 글이 같은지는 견주지 않았다.
+- Debian 패치는 master 의 오늘 판이다. 이 PC 의 패키지(9.6p1-3ubuntu13.20)에 같은 패치가 들어 있는지는 실험의 결과(775 통과 · 777 거절)로만 봤다.
+- 글에 문서용 예시 대역이 아닌 주소는 루프백(`127.0.0.1` · `[::1]`)과 포워딩 인자의 `0.0.0.0` 뿐이다. 호스트 이름은 `example.com` 과 지어낸 `*.internal` 만 썼다.
+- 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
