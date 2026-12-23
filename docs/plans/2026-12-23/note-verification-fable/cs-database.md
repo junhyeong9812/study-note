@@ -516,3 +516,94 @@
 - 21 ~ 25번은 기본값 · 문서 인용 · 소스의 문구가 거의 다 맞았다(HikariCP · PostgreSQL · MySQL · Spring · Hibernate · Fowler 카탈로그를 모두 열어 대조). 결함은 (가) 질문이 센 수("두 가지" · "각각의")와 정답 · 정리 글의 수가 어긋나는 곳, (나) "셋이다" 뒤의 목록이 넷인 곳처럼 목록과 머리말이 어긋나는 곳, (다) 소스의 메서드 이름을 한 줄에 둘 적으며 일을 잘못 나눈 곳, (라) 다른 주제의 규칙을 줄여 옮기다 좁아진 곳에서 나왔다.
 - Hibernate 6.6 가이드 7.1.3 은 글과 예가 서로 어긋난다(네이티브 부트스트랩의 `Session` 이 네이티브 쿼리 앞에서 flush 하는가). 소스(`NativeQueryImpl.shouldFlush`)가 기준이다. 51 · 52번이 같은 대목을 쓰면 소스로 본다.
 - Spring Framework 7.0 에서 바뀐 것: `JpaTransactionManager` 의 `nestedTransactionAllowed` 기본이 false(24번은 이미 적었다). 받아 둔 것: Spring 6.2.x 와 main 의 트랜잭션 문서 다섯과 소스, HikariCP 6.3.0 소스, Fowler 카탈로그 일곱 쪽, pgjdbc · node-postgres · PgBouncer 문서 — 26(스키마 이관의 `lock_timeout`) · 51 · 52 · 56번에서 다시 쓸 수 있다.
+
+## 묶음 06 (2026-12-23 · 기준 `abb87fd5`)
+
+이 다섯 주제에는 `4-study.md` 가 없다. 새로 받은 출처: PostgreSQL 17 문서(8.5 · 9.9 · 5.3)와 `timestamp.h`, PostgreSQL 18 문서(ALTER TABLE · 9.14)와 11 · 15 릴리스 노트, MySQL 8.4 문서 일곱 쪽과 8.0 "What Is New", Connector/J 문서 두 쪽, pgJDBC 문서, RFC 9562 · RFC 3339, Hibernate 7.0 소스와 `whats-new.adoc`, Flyway 소스, gh-ost README, pt-online-schema-change 문서, Brandur 의 글, Stripe 의 글, "Scaling Memcache at Facebook"(NSDI 2013), GDPR 제12 · 17조, 국가법령정보센터의 개인정보 보호법 제21조. MySQL 문서는 원 주소가 막혀 웹 아카이브에 보관된 원문(2026년 보관본)을 받았다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 26-schema-migration
+
+본 것: `2-summary.md` 344줄 · `1-question.md` 19줄 · `3-answer.md` 110줄(473줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:88 | 질문정답 | (없음) → "행 락 대기의 상한은 `innodb_lock_wait_timeout`(8.4 기본값 50초)이라는 다른 변수다(22번 노트)."를 더했다 | 질문 10 이 "두 변수의 8.4 기본값"을 묻는데 정리 글에는 `lock_wait_timeout` 의 기본값만 있고 `innodb_lock_wait_timeout` 은 이름도 없었다(정답 10 에만 50초). MySQL 8.4 17.14 InnoDB Startup Options and System Variables: `innodb_lock_wait_timeout` "Default Value 50". <https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html> | 고침 |
+| 2-summary.md:139 | 낡음 | "`NOT VALID`는 FOREIGN KEY와 CHECK에만 쓸 수 있다(문서)." → "PostgreSQL 17에서 `NOT VALID`는 FOREIGN KEY와 CHECK에만 쓸 수 있다(문서). 그래서 NOT NULL이 목표일 때 CHECK를 거쳐 간다. PostgreSQL 18부터는 NOT NULL 제약에도 `NOT VALID`를 붙일 수 있다(18 문서 ALTER TABLE)." | 17 문서: "the option NOT VALID, which is currently only allowed for foreign key and CHECK constraints." 18 문서: "which is currently only allowed for foreign-key, CHECK, and not-null constraints." 18 릴리스 노트: "Allow ALTER TABLE to set the NOT VALID attribute of NOT NULL constraints". <https://www.postgresql.org/docs/18/sql-altertable.html> | 고침 |
+| 2-summary.md:125 | 이해 | "참고: 원본 §2 표의" → "참고: 원고 §2 표의" | 같은 글(`server-design/08-deployment-ops.md`)을 27 · 153줄은 "원고"라 부른다. 이 글에서 "원본"은 복제의 원본 DB(204 · 291줄)를 가리키는 말이기도 하다. 그 글 §2 의 표에 "`NOT NULL` 컬럼 즉시 추가 → 테이블 전체 락 (DB·버전에 따라)" 줄이 있다. | 고침 |
+
+- 확인해서 맞은 것: PostgreSQL 17 ALTER TABLE("an ACCESS EXCLUSIVE lock is acquired unless explicitly noted" · Notes 의 비휘발 기본값 "stored in the table's metadata" · 휘발 기본값과 타입 변경의 재작성 · "binary coercible" · "The rewriting forms of ALTER TABLE are not MVCC-safe" · `VALIDATE CONSTRAINT` 의 SHARE UPDATE EXCLUSIVE · 유효한 CHECK 가 있으면 `SET NOT NULL` 의 스캔 생략), CREATE INDEX(두 번의 스캔 · "ignored for querying purposes … still consume update overhead" · "the “invalid” index continues to enforce its uniqueness constraint afterwards"), 13.3 "Once acquired, a lock is normally held until the end of the transaction", 19.11 의 `lock_timeout`, 27.2, 11 릴리스 노트 "Allow ALTER TABLE to add a column with a non-null default without doing a table rewrite". MySQL 8.4 17.12.1("INSTANT is the default algorithm in MySQL 8.4" · `ROW_FORMAT=COMPRESSED` 와 FULLTEXT · "The maximum number of row versions permitted is 64 (255 as of MySQL 9.1.0)" · `ERROR 4092 (HY000): Maximum row versions reached …` · `OPTIMIZE TABLE` 로 0 · "Changing the column data type is only supported with ALGORITHM=COPY"), 17.12.2(세 단계와 "a pending exclusive metadata lock requested by an online DDL operation blocks subsequent transactions on the table"), 15.1.1 "Atomic DDL is not transactional DDL", 7.4.4(커밋 전까지 캐시에 모았다가 "writes the entire transaction to the binary log"), `lock_wait_timeout` 31536000. Flyway `FlywayModel.java` 의 `model.setTable("flyway_schema_history")`, gh-ost README("triggerless" · "uses the binary log stream"), pt-online-schema-change 문서의 트리거.
+- 실험 기록(pg_locks · metadata_locks · filenode · `NOT VALID` → `VALIDATE` · INVALID 인덱스 · 1846 · DDL 과 ROLLBACK)은 다시 돌리지 못해 읽어서 맞춰 보았다. 정리 글과 정답의 수치(3.8 ms · 2.7 ms · pid)는 서로 어긋나지 않는다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 27-temporal-types-and-session-timezone
+
+본 것: `2-summary.md` 259줄 · `1-question.md` 18줄 · `3-answer.md` 101줄(378줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:102 | 질문정답 | (없음) → `connectionTimeZone` 풀이 끝에 "`SERVER`로 두면 서버 세션 변수(`time_zone`·`system_time_zone`)에서 세션 시간대를 알아내려 한다."를 더했다 | 정답 4 가 해결 예로 `connectionTimeZone=SERVER`("서버에 물어 변환")를 드는데 정리 글에는 `LOCAL` 뿐이었다. Connector/J 6.3.11: "If set to "SERVER" then the driver attempts to detect the session time zone from the values configured on the MySQL server session variables 'time_zone' or 'system_time_zone'." <https://dev.mysql.com/doc/connector-j/en/connector-j-connp-props-datetime-types-processing.html> | 고침 |
+
+- 확인해서 맞은 것: PostgreSQL 17 8.5.1.3("silently ignore any time zone indication" · 저장은 UTC), 표 8.9(8 bytes · 294276 AD · 1 microsecond), 8.5.3, 9.9.2 `date_trunc(field, source [, time_zone ])`, 9.9.4, `timestamp.h` 의 `#define POSTGRES_EPOCH_JDATE 2451545 /* == date2j(2000, 1, 1) */`. MySQL 8.4 13.2.2("MySQL converts TIMESTAMP values from the current time zone to UTC for storage, and back from UTC to the current time zone for retrieval. (This does not occur for other types such as DATETIME.)" · 범위 `'1970-01-01 00:00:01.000000'` ~ `'2038-01-19 03:14:07.499999'` · `'9999-12-31 23:59:59.499999'` · "zero" 값), 7.1.15(`SYSTEM` · `ERROR 1298 (HY000): Unknown or incorrect time zone` · `mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root -p mysql`). Connector/J 6.3.11(`preserveInstants` true · `connectionTimeZone` "Default is "LOCAL"" · `forceConnectionTimeZoneToSession` false · 셋 다 8.0.23 · "this option has no effect if used in conjunction with "connectionTimeZone=LOCAL"" · `serverTimezone` 은 별칭). pgJDBC("ZonedDateTime, Instant and OffsetTime / TIME WITH TIME ZONE are not supported. Also note that all OffsetDateTime instances will have be in UTC (have offset 0)"). Hibernate 6.6 의 `hibernate.jdbc.time_zone`. RFC 3339 5.6(`time-offset = "Z" / time-numoffset`) · 4.3.
+- 계산: 2026-09-30 15:30:00 UTC = 1790782200(`date` 로 확인) · 2^31 − 1 초 = 2038-01-19 03:14:07 UTC · 일별 합계 600/400 과 100/900 · 1988-07-01 12:00 Asia/Seoul = 02:00 UTC(이 PC 의 tzdata 로 확인).
+- 실험 기록(세션 시간대별 표시 · −09:00:00 · `date_trunc` · 2038 경계 · 오프셋 리터럴)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 28-key-strategy-surrogate-natural-public-id
+
+본 것: `2-summary.md` 257줄 · `1-question.md` 18줄 · `3-answer.md` 88줄(363줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:84 · 176 | 낡음 | "PostgreSQL 17에는 `uuidv7()` 함수가 없다 … SQL 함수로 만들었다." 뒤에 "PostgreSQL 18부터는 내장 `uuidv7()`이 있다(18 문서 9.14 UUID Functions)."를 더했다 · 176줄 "PostgreSQL 17은 앱에서 생성하거나 함수를 둔다" 뒤에 "(18부터는 내장 `uuidv7()`)" | 지금의 판(18)에는 함수가 있다. PostgreSQL 18 9.14: "uuidv7 ( [ shift interval ] ) → uuid". 18 릴리스 노트: "Add UUID version 7 generation function uuidv7()". <https://www.postgresql.org/docs/18/functions-uuid.html> | 고침 |
+
+- 확인해서 맞은 것: RFC 9562 §2.1("have poor database-index locality") · §5.4 · §5.7(unix_ts_ms 48 · ver 4 · rand_a 12 · var 2 · rand_b 62) · §6.2 Method 3("Replace Leftmost Random Bits with Increased Clock Precision") · §6.11("sort as opaque raw bytes") · §6.13("requiring 288 bits … SHOULD be stored … as the underlying 128-bit binary value" · "Postal codes, license or other identification numbers" · "avoid name-based UUID natural keys and, instead, to utilize time-based UUID surrogate keys") · §8("SHOULD NOT assume that UUIDs are hard to guess" · "MUST NOT be used as security capabilities" · "a very small attack surface" · "UUIDv4 (Section 5.4) SHOULD be utilized"). PostgreSQL 17 5.3("An identity column, however, does not guarantee uniqueness …"), CREATE INDEX(fillfactor 90 · "when extending the index at the right (adding new largest key values)"), F.31. MySQL 8.4 17.6.2.1 · 17.6.2.2("about 15/16 full" · "from 1/2 to 15/16 full") · 14.23(`UUID()` 는 버전 1 · `swap_flag` 가 time-low 와 time-high 를 바꿈). Stripe 의 글(2022-08-30 · 접두어로 종류를 알아봄 · "know which table to query" · "since 2012").
+- 코드 예: Node 18 로 돌렸다 — `JSON.parse('{"id":9007199254740993}').id` → `9007199254740992` · `1234567890123456789` → `1234567890123456800` · `JSON.stringify({id: 1n})` → `Do not know how to serialize a BigInt`. 22 × log2(62) ≈ 130.99.
+- 실험 기록(`pgstatindex` · `data_length` · 시퀀스 빈틈)은 다시 돌리지 못해 읽어서 맞춰 보았다(4408 → 8456 kB ≈ 1.92배 · 417 → 867페이지 ≈ 2.08배 · 08번의 "약 1.4배"와 같다).
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 29-soft-delete-and-data-lifecycle
+
+본 것: `2-summary.md` 266줄 · `1-question.md` 18줄 · `3-answer.md` 94줄(378줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:178 | 낡음 | "6.6 문서 기준 표시 컬럼은 참/거짓 값이다 … `@OneToMany`에 달면 예외다(문서)." 뒤에 "Hibernate 7.0부터는 삭제한 시각을 적는 `SoftDeleteType.TIMESTAMP` 전략도 있다(소스 `SoftDeleteType`, 기본 컬럼 `deleted`)."를 더했다 | 바로 위의 코드 주석이 "`deleted_at` 타임스탬프를 유지하려면 조회 조건만 붙인다"고 적는데, 지금의 판에는 시각을 적는 전략이 있다. Hibernate 7.0 `whats-new.adoc`: "Soft-delete now supports the strategy of tracking the timestamp at which the soft-delete occurred". 7.0 의 `SoftDeleteType.java` 에 `TIMESTAMP( "deleted" )`, 6.6 의 같은 파일에는 `ACTIVE` · `DELETED` 뿐이다. <https://github.com/hibernate/hibernate-orm/blob/7.0/whats-new.adoc> | 고침 |
+| 2-summary.md:254 | 낡음 | "`33-partitioning-and-sharding` — 초안 [systems/partitioning-vs-sharding]" → "[33-partitioning-and-sharding](../33-partitioning-and-sharding/2-summary.md) — 기초 [systems/partitioning-vs-sharding]" | 33번 글이 아직 없던 때의 줄이다. 지금은 `33-partitioning-and-sharding/2-summary.md` 가 있고 그 글이 `systems/partitioning-vs-sharding` 을 "원본(기초)"로 가리킨다. | 고침 |
+| 2-summary.md:264 | 낡음 | "법률 제19234호, 2023-09-15 시행본" → 뒤에 "(2026-09-11 시행본인 법률 제21445호에서도 제21조는 같다)"를 더했다 | 국가법령정보센터의 지금 조문: "[시행 2026. 9. 11.] [법률 제21445호, 2026. 3. 10., 일부개정] 제21조(개인정보의 파기) ① … 지체 없이 그 개인정보를 파기하여야 한다. 다만, 다른 법령에 따라 보존하여야 하는 경우에는 그러하지 아니하다. <개정 2023.3.14> ② … 복구 또는 재생되지 아니하도록 조치하여야 한다. ③ … 다른 개인정보와 분리하여서 저장ㆍ관리하여야 한다." 정리 글 116줄 · 정답 6 의 세 항과 같다. <https://www.law.go.kr/법령/개인정보보호법> | 고침 |
+
+- 확인해서 맞은 것: Brandur 의 글(Jul 19, 2022 · 첫째 단점 "soft deletion logic bleeds out into all parts of your code" 와 ORM 이 붙여 줘도 운영자가 빠뜨린다는 대목 · "foreign keys are effectively lost" · `deleted_record` 와 `to_jsonb(deleted.*)` · 되돌리기가 "isn’t easily reversible"), PostgreSQL 17 11.8(예 11.3 "enforces uniqueness among the rows that satisfy the index predicate" · "x < ?" · 계획 시점의 대조), 13.2.1, 24.1, 5.5.5, 15 릴리스 노트의 `UNIQUE NULLS NOT DISTINCT`, MySQL 8.4 15.1.15(함수 키 파트 · "permits multiple NULL values") · 15.1.20.8 · 17.8.9, Hibernate 6.6 가이드 3.12("The @SoftDelete annotation is new in 6.4" · `ACTIVE`/`DELETED` 와 기본 컬럼 `active`/`deleted` · "Annotating a @OneToMany association with @SoftDelete will throw an exception") · 6.9.1, GDPR 제17조("without undue delay") · 제12조 3항("within one month of receipt of the request … may be extended by two further months").
+- 실험 기록(재가입 · 부분 인덱스의 계획 · FK 위반 · 생성 컬럼 · 배치와 복구의 경합)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 3 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 30-caching-with-databases
+
+본 것: `2-summary.md` 250줄 · `1-question.md` 19줄 · `3-answer.md` 84줄(353줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:248 | 사실 | "MySQL 8.0 Reference Manual 1.4 What Is New in MySQL 8.0" → "… 1.3 What Is New in MySQL 8.0" | 8.0 문서의 그 쪽 제목은 "1.3 What Is New in MySQL 8.0"이다(웹 아카이브 2026-12-12 보관본). 인용한 문장 "The query cache was removed."는 그 쪽에 그대로 있다. <https://dev.mysql.com/doc/refman/8.0/en/mysql-nutshell.html> | 고침 |
+| 2-summary.md:56 | 이해 | "참고: 원본 §3 "갱신 vs 삭제"의 예제는" → "참고: 원고 §3 …" | 이 글에서 "원본"은 DB(18 · 84 · 90 · 101줄)를 가리키고, `server-design/04-caching.md` 는 다른 줄에서 모두 "원고"라 부른다. 그 글 §3 에 "갱신 vs 삭제 — 삭제가 안전하다" 절과 `@Transactional` 안의 `cache.delete` 예가 있다. | 고침 |
+| 2-summary.md:53 · 157 | 구조 | 제안: 커밋 후 삭제가 실패했을 때를 한 줄로 잇는 안 — "`@TransactionalEventListener`(`AFTER_COMMIT`)에서 던진 예외는 호출자에게 가지 않고 로그만 남는다. 삭제가 실패해도 요청은 성공으로 끝나므로 TTL 이 마지막 장치다" | 묶음 05 의 24번에서 대조한 것(`TransactionSynchronizationUtils.invokeAfterCompletion` 이 예외를 잡아 로그만 남긴다). 정리 글 101줄의 "캐시 쪽 실패는 삭제 + TTL로 수렴"과 53줄의 커밋 후 훅 사이에 다리가 없다. 새 사실을 더하는 일이라 고치지 않았다. | 제안 |
+
+- 확인해서 맞은 것: "Scaling Memcache at Facebook" §2("We choose to delete cached data instead of updating it because deletes are idempotent" · 원본이 아니므로 "allowed to evict cached data") · §3.2.1 Leases("a 64-bit token bound to the specific key" · "similar to how load-link/store-conditional operates" · "return a token only once every 10 seconds per key" · "peak database query rate of 17K/s … 1.3K/s") · §4.1(mcsqueal · "invalidated once the transaction commits") · §5(remote marker · "deleting or evicting keys is always a safe action; it may induce more load on databases, but does not impair consistency"), Spring 6.2 "Transaction-bound Events"(기본 `AFTER_COMMIT`), 원고 `04-caching.md` 의 절 이름(§2 캐시 패턴 · §3 "그래도 남는 경쟁 상태" · §4 의 "10배" · §6 "먼저 쿼리를 고치고, 그래도 안 되면 캐시")과 `08-deployment-ops.md` §1 "포맷 바꿀 땐 키를 바꾼다". 정리 글이 "§3.2 "Leases""라고 적은 곳은 논문의 3.2 Reducing Load 아래 3.2.1 Leases 다 — 근거 목록이 "§3.2 Reducing Load의 Leases"로 풀어 적어 그대로 두었다.
+- 계산: 1 ÷ (1 − 0.9) = 10 · 20,000 × 0.05 = 1,000 · 1 ÷ (1 − 0.95) = 20.
+- 질문 7 은 "대처 세 가지"를 묻고 정리 글(장애 ②)은 넷을 든다. 정답 7 이 둘을 묶어 셋으로 적고 넷 가운데 어느 셋을 대도 답이 되므로 그대로 두었다.
+- 실험 기록(커밋 전 3초 동안 1000 을 읽음)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 06 의 합과 검사
+
+- 본 줄 수 1,945. 고침: 사실 1 · 질문정답 2 · 낡음 5 · 이해 2 · 문장 0. 제안 1(구조) · 확인하지 못함 0. 질문 글(`1-question.md`)은 고치지 않았다.
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 9 · 9 · 9 · 10)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 다음 묶음이 알아야 할 것 (묶음 06 뒤)
+
+- 26 ~ 30번은 문서 인용 · 기본값 · 절 번호가 거의 다 맞았다. 결함은 (가) "17에는 없다" · "17에서는 ~ 만 된다"처럼 한 판에 묶어 적은 문장이 그 뒤 판에서 풀린 곳(PostgreSQL 18 의 `uuidv7()` · NOT NULL 의 `NOT VALID`, Hibernate 7.0 의 `SoftDeleteType.TIMESTAMP`), (나) 뒤 번호의 글이 없던 때에 링크 없이 적어 둔 줄(29번의 33번), (다) 질문이 묻는 값이 정답에만 있는 곳, (라) 원고(`systems/server-design/…`)를 한 군데만 "원본"이라 부른 곳에서 나왔다. 31 ~ 35번도 원고를 가리키는 "참고:" 인용 줄과 "관련 주제"의 링크 없는 번호를 먼저 본다.
+- MySQL 문서의 장 번호는 판마다 다르다 — 8.0 의 "What Is New"는 1.3 이고, 8.4 의 번호(17.12 · 15.1.1 · 13.2.2 · 7.1.15 · 14.23)는 글과 같았다. INSTANT 의 행 버전 상한은 8.4 에서 64, 9.1.0 부터 255 다.
+- 받아 둔 것: "Scaling Memcache at Facebook" 전문(31 · 49번의 캐시 글), MySQL 8.4 Online DDL 두 쪽과 binlog(32 · 34번), RFC 9562, PostgreSQL 18 ALTER TABLE, Connector/J 의 날짜 · 시간 속성 쪽.
