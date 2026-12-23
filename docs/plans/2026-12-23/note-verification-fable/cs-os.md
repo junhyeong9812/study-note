@@ -224,3 +224,113 @@
 ### 다른 영역에 알릴 것 (묶음 02)
 
 - 쿠버네티스의 "Termination of Pods"가 `pod-lifecycle` 에서 `pod-termination` 쪽으로 나뉘었다. `STOPSIGNAL` · 종료 절차를 `pod-lifecycle` 링크로 댄 다른 영역의 글(ops-patterns 의 graceful shutdown 등)이 있으면 같은 손질이 든다.
+
+## 묶음 03 (11 ~ 15) — 2026-12-23
+
+기준: 묶음 02 의 끝 02bec761(`origin/main` a6b11ef7 에서 갈라진 가지). 검사기 `check_notes.py --all` 은 시작 전 873 PASS / 0 FAIL, 끝난 뒤에도 같다.
+
+공통으로 대조한 출처(리눅스는 v7.0 태그 — 글의 로컬 재현 환경과 같은 판):
+
+- `mm/oom_kill.c` · `mm/util.c` · `mm/vmscan.c` · `mm/workingset.c` · `mm/mincore.c` · `mm/page-writeback.c` · `mm/fadvise.c` · `mm/Kconfig` · `fs/proc/base.c` · `fs/ext4/inode.c` · `include/linux/mm.h` · `mm_inline.h` · `mmzone.h` · `xarray.h` · `radix-tree.h` · `fs.h` · `include/uapi/linux/oom.h`
+- 커널 문서(v7.0): `sysctl/vm.rst` · `cgroup-v2.rst` · `psi.rst` · `mm/overcommit-accounting.rst` · `mm/multigen_lru.rst` · `admin-guide/mm/multigen_lru.rst` · `core-api/xarray.rst`
+- 판의 경계: 커밋 134fca9063ad("mm/mincore.c: make mincore() more conservative")는 v5.1 에 없고 v5.2 에 있다(GitHub compare 의 ahead / behind 로 확인).
+- man7.org: mallopt(3) · malloc(3) · malloc_trim(3) · proc_buddyinfo(5) · posix_fadvise(2) · mlock(2) · tmpfs(5) · vmstat(8) · proc_pid_oom_score_adj(5) · proc_pid_oom_score(5) · proc_meminfo(5) · proc_sys_vm(5) · proc_pid_status(5) · mmap(2) · msync(2) · mincore(2) · open(2) · access(2) · lseek(2) · free(1)
+- glibc 2.39 `malloc/malloc.c` · `malloc/arena.c` · `sysdeps/generic/malloc-machine.h` — OpenJDK 21(jdk21u) `Direct-X-Buffer.java.template` · `unsafe.cpp` · `VM.java` · `Bits.java` · `arguments.cpp` · `gc_globals.hpp` · `handshake.cpp`(master 도 같은 문장) — CPython 3.12 `Python/bytecodes.c`
+- OSTEP 17 · 21 · 22 · 23 · 26장 PDF · HotSpot Glossary · Java 21 `java` 명령 문서 · Java SE 21 API(`MappedByteBuffer` · `ConcurrentHashMap`) · JLS 21 17장 · cppreference C "Memory model" · PostgreSQL "Transaction Isolation"(current) · 쿠버네티스 문서 원본(`assign-memory-resource.md`) · Kafka 4.1 Design · procps-ng `NEWS` · kernelnewbies Linux 4.20 · 6.1 · 파이썬 3.12 용어집 · Crossref 의 서지(Denning 1968)
+- MySQL 8.4 "Buffer Pool"은 원문이 막혀(403) 요약 도구로 문장을 받아 대조했다("3/8 of the buffer pool is devoted to the old sublist" · "inserts it at the midpoint (the head of the old sublist)").
+- 다시 돌린 실험(리눅스 7.0.0-44 · glibc 2.39 · gcc 13.3 · Node.js v18.19.1 · CPython 3.12.3 · OpenJDK 8u514): `malloc(100)` → `brk` 로 0x21000 늘림 · `malloc(200*1024)` → `mmap` 208896 · `free` 에 `munmap` · 256바이트 10만 개의 해제 방식별 RSS(28868 → 2312 kB 대 28864 kB 그대로) · double free 메시지와 exit 134 · ASan 의 heap-use-after-free · FIFO / CLOCK / LRU / OPT 폴트 수(9 · 10 / 9 · 10 / 10 · 8 / 7 · 6) · 캐시 49칸 looping 의 적중률(LRU · FIFO · CLOCK 0%, OPT 는 1만 번 접근에서 97.47%) · `-XX:MaxRAM` 200m · 400m · 1g · 4g 의 기본 최대 힙(100 · 126 · 256 · 1024 MiB) · 매핑 파일 절단 뒤 `p[200]=0` 과 SIGBUS(exit 135) · `mincore` 로 본 캐시 페이지 수(4096 → fsync 뒤 `FADV_DONTNEED` 0 → 앞 4 MiB 읽기 1056) · `counter++` 의 `mov` / `add` / `mov` 와 유실 · `lock addq` 대 `lock xadd` · TSan 보고 · `dis` 의 네 바이트코드 · Node 의 재고 1개 다섯 주문 모두 OK. 글의 값과 같았다(비결정적인 값은 범위 안 — 아래 14 · 15 의 줄 참조). `vmstat` · `/proc/pressure/memory` 의 찍은 값 · `oom_score` 733 · `/proc/meminfo` 의 값 · 두 목록 장난감 시뮬레이션은 다시 돌리지 않고 식과 읽기로 대조했다.
+
+### 11-heap-allocation
+
+본 것: `2-summary.md` 370줄 · `1-question.md` 19줄 · `3-answer.md` 98줄 · `4-study.md` 223줄(합 710줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:34 | 이해 | "프로세스 RSS가 안 줄어든다" → "프로세스 RSS(프로세스가 지금 물리 메모리에 올려 둔 양)가 안 줄어든다" | 이 영역에서 풀이 없이 쓰이던 줄임말이고 이 글의 중심 지표다. proc_pid_status(5): "VmRSS  Resident set size." | 고침 |
+| `2-summary.md`:289 | 이해 | "AddressSanitizer를 켠다" → "AddressSanitizer(ASan — 컴파일할 때 `-fsanitize=address`로 메모리 접근마다 검사 코드를 넣어, 해제된 메모리를 읽고 쓰는 것 같은 잘못된 접근을 그 자리에서 멈추고 알리는 도구)를 켠다" | 뒤의 장애 절 · 핵심 문장 · 질문 8 · 9 의 정답이 "ASan"을 쓰는데 그 줄임말이 무엇인지 적은 곳이 없었다. 다시 돌린 재현이 첫 접근에서 `heap-use-after-free` 로 멈춘다. | 고침 |
+| `2-summary.md`:306 | 이해 | "jemalloc·tcmalloc으로 바꿔 비교한다" → "jemalloc·tcmalloc 같은 다른 할당자로 바꿔 비교한다" | 풀이 없이 나온 이름. | 고침 |
+| `4-study.md`:18 | 이해 | "앞 절의 `brk` 힙이" → "앞에서 본 `brk` 힙이" | `brk` 힙은 바로 앞 절(청크와 free list)이 아니라 두 절 앞(세 층의 할당자)에서 나온다. | 고침 |
+| `2-summary.md`:358 | 사실 | CS:APP 3판 9.9 의 절 번호 | 책 원문을 열 수 없었다. | 확인하지 못함 |
+
+- 대조해 맞은 것: mallopt(3) 의 `M_MMAP_THRESHOLD`("greater than or equal to … that can't be satisfied from the free list") · 동적 조정과 상한 `4*1024*1024*sizeof(long)` · "Dynamic adjustment of the mmap threshold is disabled if any of the M_TRIM_THRESHOLD, M_TOP_PAD, M_MMAP_THRESHOLD, or M_MMAP_MAX parameters is set" · trim 임계값이 "twice the dynamic mmap threshold" · `M_TOP_PAD` · `M_TRIM_THRESHOLD` 기본 128*1024 · `M_MXFAST` 기본 `64*sizeof(size_t)/4` · malloc_trim(3) "Since glibc 2.8 this function frees memory in all arenas and in all chunks with whole free pages" · glibc 2.39 의 `TCACHE_MAX_BINS 64` · `TCACHE_FILL_COUNT 7` · `NARENAS_FROM_NCORES`(64비트 × 8) · `DEFAULT_TOP_PAD`(`malloc.c` 는 `(0)`, `malloc-machine.h` 는 131072) · `no_dyn_threshold` · `HEAP_MAX_SIZE (2 * DEFAULT_MMAP_THRESHOLD_MAX)` · `heap_max_size` 의 `hp_pagesize * 4` · `sysmalloc` 의 `new_heap` 과 `heap->prev = old_heap` · `sysmalloc_mmap_fallback` · `malloc_printerr` 의 메시지 다섯 · 1537행의 bin 설명 · `MIN_LARGE_SIZE` · `MAX_PAGE_ORDER 10` · `config SLUB` 의 `def_bool y` 와 `SLUB_TINY` · proc_buddyinfo(5) · OSTEP 17(네 정책 · worst fit "most studies show that it performs badly" · buddy 의 "single bit" · 내부 단편화 · Bonwick 의 slab) · HotSpot Glossary 의 TLAB("bump a high-water mark") · `UNSAFE.allocateMemory(size)` · `Unsafe_AllocateMemory0` 의 `os::malloc(sz, mtOther)`. 계산(100만 × 4 KiB ≈ 4 GB · 0x21000 = 132 KiB · 208896 = 200 KiB + 4 KiB)과 바꾼 질문의 답(16 × 8 = 128 · 0x6000 XOR 0x1000 · 512바이트 5만 개에서 셋 중 둘을 풀면 trim 뒤에도 그대로 — 다시 돌려 27688 kB 그대로)도 맞았다.
+- 문장 다듬기: 1줄 — `2-summary.md`:139 "RSS가 안 줄어드는 이유는 외부 단편화의 사용자 공간 판이다." → "RSS가 안 줄어드는 것은 외부 단편화가 사용자 공간에서 나타난 모습이다."
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 4 · 문장 1 · 구조 제안 0 · 확인하지 못함 1.
+
+### 12-swapping-and-page-replacement
+
+본 것: `2-summary.md` 316줄 · `1-question.md` 19줄 · `3-answer.md` 105줄 · `4-study.md` 198줄(합 638줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:312 | 사실 | 근거 목록의 `tmpfs(5) "pages ... can be swapped out"` → `tmpfs(5) "The filesystem can employ swap space when physical memory pressure demands it"` | 따옴표로 옮긴 문장이 지금의 tmpfs(5) 에 없다. 그 자리의 문장은 "The filesystem can employ swap space when physical memory pressure demands it." 이다. <https://man7.org/linux/man-pages/man5/tmpfs.5.html> | 고침 |
+| `2-summary.md`:155 | 질문정답 | "100이면 두 I/O 비용을 같다고 본다" → "100이면 두 I/O 비용을 같다고 보고, 값이 낮을수록 스왑 I/O를 더 비싸게 본다" | 정답 10 과 `4-study.md` 의 정답의 요소(Q10 "값이 낮을수록 스왑을 비싸게 본다") · 바꾼 질문의 답이 이 문장에 기대는데 정리 글에 없었다. sysctl/vm.rst: "lower values signify more expensive swap IO, higher values indicates cheaper". <https://docs.kernel.org/admin-guide/sysctl/vm.html> | 고침 |
+| `2-summary.md`:9 | 이해 | "… 디스크에 둔다"로 이 착각을 유지한다." → "… 디스크에 둔다"는 방법으로, 프로세스마다 메모리가 넉넉한 것처럼 보이게 한다." | "이 착각"이 가리키는 말이 앞에 없었다(앞 문장은 "합이 물리 메모리보다 클 수 있다"뿐이다). | 고침 |
+| `2-summary.md`:214 | 이해 | "PSI의 `full`이" → "PSI(pressure stall information — task가 자원을 기다리느라 멈춘 시간을 재는 커널 통계, 08번)의 `full`이" | 이 글에서 풀이 없이 나온 줄임말(08번과 같은 풀이). | 고침 |
+| `4-study.md`:25 | 이해 | "앞 절의 스래싱이" → "앞에서 본 스래싱이" | 스래싱 절과 이 절 사이에 「쓰이는 자료구조·알고리즘」이 끼어 있다. | 고침 |
+| `2-summary.md`:115 | 구조 | 제안: "LRU와 OPT는 스택 성질이 있다 …(OSTEP 22)" — OSTEP 22 는 LRU 만 스택 성질의 예로 든다("LRU has what is known as a stack property [M+70]"). OPT 쪽의 근거(Mattson 외 1970)를 따로 달거나 괄호를 LRU 문장에만 붙인다. | OPT 가 스택 알고리즘이라는 말 자체는 틀리지 않았고 다시 돌린 시뮬레이션(7 → 6)과도 맞는다. Mattson 의 원문은 열지 않아 글을 고치지 않았다. | 제안 |
+
+- 대조해 맞은 것: OSTEP 21.1 · 21.6 의 HW / LW · 22 의 use bit · "0% hit rate"(캐시 49 · 50페이지) · Belady 의 참조열과 "FIFO and Random (among others) clearly do not obey the stack property" · 22.11 의 thrashing · admission control · "some versions of Linux run an out-of-memory killer" · 22.12 의 scan resistance · ARC · 23.2 의 "a modified form of 2Q replacement" · `folio_is_file_lru` 주석("0 if @folio is a normal anonymous folio, a tmpfs folio or otherwise ram or swap backed folio") · `workingset.c` 의 "Double CLOCK lists"("Pages that are accessed multiple times on the inactive list are promoted") · `get_scan_count` 의 `cgroup_reclaim(sc) && !swappiness` → `SCAN_FILE` · `min_type` / `max_type` 와 `get_type_to_scan` · `mm/multigen_lru.rst` "Evictable pages are divided into multiple generations" · `lru_gen/enabled` 의 `0x0007` · `LRU_GEN_ENABLED` · sysctl/vm 의 swappiness(0 ~ 200 · 기본 60 · "At 0, the kernel will not initiate swap until …") · `watermark_scale_factor`("The default value of 10 means the distances between watermarks are 0.1%" · allocstall) · psi.rst("extended time in this state is considered to be thrashing") · posix_fadvise(2)("Requests to discard partial pages are ignored") · mlock(2) 의 `RLIMIT_MEMLOCK` · `CAP_IPC_LOCK` · vmstat(8) 의 `b` · `si` · `so` · kernelnewbies 6.1("an optional MGLRU memory management algorithm") · Belady 외 CACM 12:6, 1969 · Denning CACM 11(5), 1968(323 ~ 333쪽). 정답 5 의 FIFO 표(9 · 10)와 바꾼 질문의 답(CLOCK 의 희생 D · 캐시 99칸 0% · 9 GB 대 8 GB)도 다시 따라가 맞았다.
+- 다시 돌릴 때 본 것: CLOCK 의 9 → 10 은 새 페이지를 use=1 로 넣는 구현에서 나온다(use=0 으로 넣으면 10 → 8). 글은 "이 시뮬레이션에서는"이라고 한정해 적었으므로 고치지 않았다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 13-oom-and-memory-limits
+
+본 것: `2-summary.md` 296줄 · `1-question.md` 19줄 · `3-answer.md` 97줄 · `4-study.md` 223줄(합 635줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:195 | 이해 | "NMT는 JVM이 아는 native 영역 …" → "NMT(Native Memory Tracking — JVM이 스스로 쓴 native 메모리를 영역별로 세는 기능)는 JVM이 아는 native 영역 …" | 줄임말이 옵션 이름(`-XX:NativeMemoryTracking`)과 이어지지 않은 채 쓰였다. Java 21 `java` 문서: "Specifies the mode for tracking JVM native memory usage … summary: Tracks memory usage only by JVM subsystems, such as Java heap, class, code, and thread." | 고침 |
+| `3-answer.md`:61 · 76 · 81 | 구조 | 제안: 정답에만 있는 곁가지 셋 — 정답 4 의 "`memory.oom.group` 의 그룹 kill 에서도 예외" · 정답 6 의 "`memory.stat` 의 `anon` 을 따로 본다" · 정답 7 의 "헬스 체크 실패 뒤 강제 종료". 앞의 둘은 정리 글에 한 구절씩 옮기고, 셋째는 빼거나 "종료 유예 시간 초과"에 합친다(헬스 체크 실패의 종료도 SIGTERM 뒤 유예를 넘겨야 SIGKILL 이다). | 앞의 둘은 cgroup-v2.rst 와 맞다("Tasks with the OOM protection (oom_score_adj set to -1000) are treated as an exception and are never killed"). 정답의 요소에는 들어 있지 않아 채점에는 걸리지 않는다. | 제안 |
+
+- 대조해 맞은 것: `oom_badness` 의 `get_mm_rss_sum + MM_SWAPENTS + mm_pgtables_bytes / PAGE_SIZE` · `adj *= totalpages / 1000` · `OOM_SCORE_ADJ_MIN` 이면 `LONG_MIN` · 루트 보너스가 없음(v7.0 에도 없다 · man 에는 "root processes are given 3% extra memory"가 남아 있다) · `proc_oom_score` 의 `(1000 + badness * 1000 / (long)totalpages) * 2 / 3` 과 "[0, 2000] range" · `__oom_kill_process` 의 로그 형식과 `SIGKILL` · "Out of memory" / "Memory cgroup out of memory" · `__vm_enough_memory` 의 `pages > totalram_pages() + total_swap_pages` · `__set_oom_adj` 의 `oom_score_adj_min` 과 `CAP_SYS_RESOURCE` · proc_sys_vm(5) 의 `CommitLimit` 식 · overcommit-accounting.rst(세 모드 · "default is 50%" · "will not be killed while accessing pages but will receive errors on memory allocation" · 매핑별 비용) · cgroup-v2.rst("Going over the high limit never invokes the OOM killer and under extreme conditions the limit may be breached" · `memory.events` 의 `oom` · `oom_kill` · `memory.oom.group` · `memory.peak` · `memory.swap.max`) · proc_pid_oom_score_adj(5)(−1000 ~ +1000 · "+500 … roughly equivalent to allowing the remainder of tasks sharing the same system, cpuset, mempolicy, or memory controller resources to use at least 50% more memory") · Java 21 문서(`MaxRAMPercentage` 25 · `MinRAMPercentage` 50 · "A small heap is a heap of approximately 125 MB" · `MaxMetaspaceSize` "By default, the size isn't limited") · `VM.java` `saveProperties` 의 `Runtime.getRuntime().maxMemory()` · `arguments.cpp` 의 "Small physical memory" 갈래 · `MaxHeapSize` 기본 `ScaleForWordSize(96*M)` · `Bits.java` 의 `OutOfMemoryError` · 쿠버네티스 문서의 `reason: OOMKilled` · `exitCode: 137` · OSTEP 22.11. 계산(38.7 × 0.5 + 8.4 ≈ 27.7 · 80781816 / 27729884 ≈ 2.9 · (1000 + 100) × 2 / 3 ≈ 733 · 바꾼 질문의 51.2 GB · 12 GB · 333 · 867 · 2 GiB · 256 MiB)도 다시 셈해 맞았다.
+- 다시 돌릴 때 본 것: 기본 최대 힙은 이 PC 의 OpenJDK 8u514(글은 8u504)로 돌려 글의 네 값과 같았다. `-XX:MaxRAM=249m` 은 126 MiB 로 나온다(50% 인 124.5 MiB 가 힙 정렬 단위로 올림된다) — 글의 "약 250MiB 미만이면 50%"는 "약"으로 한정돼 있어 고치지 않았다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 14-mmap-and-page-cache
+
+본 것: `2-summary.md` 289줄 · `1-question.md` 19줄 · `3-answer.md` 84줄 · `4-study.md` 208줄(합 600줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:112 | 이해 | (없음) → "*flusher 스레드*: dirty 페이지를 디스크에 기록하는 커널의 백그라운드 스레드다(kernel.org sysctl/vm "background kernel flusher threads")." 한 줄을 더함 | 그림 · 본문 · 정답 4 가 "flusher"를 쓰는데 풀이가 없었다. sysctl/vm.rst: "the number of pages at which the background kernel flusher threads will start writing out dirty data" · "The kernel flusher threads will periodically wake up and write `old` data out to disk". | 고침 |
+| `2-summary.md`:227 | 이해 | "sparse 파일의 구멍에" → "sparse 파일(크기만 잡혀 있고 디스크 블록이 아직 배정되지 않은 구간이 있는 파일)의 구멍에" | 풀이 없이 나온 용어. lseek(2): "subsequent reads of the data in the gap (a "hole") return null bytes ('\0') until data is actually written into the gap". | 고침 |
+| `2-summary.md`:188 · `3-answer.md`:56 | 구조 | 제안: "(fsync 없이 바로 FADV_DONTNEED) … 2048 / 4096"은 돌릴 때마다 달라진다 — 다시 돌린 네 번은 2048 · 2560 · 2048 · 0 이었다. 출력 아래에 "남는 수는 그 사이 기록이 얼마나 끝났느냐에 달려 돌릴 때마다 다르다"를 한 줄로 적고 값을 범위로 바꾼다(이 저장소의 규칙: 비결정적 값은 여러 번 돌린 범위로). | 글의 실험 기록이라 고치지 않았다. `mm/fadvise.c` 의 `POSIX_FADV_DONTNEED` 는 먼저 `filemap_flush_range()` 로 기록을 걸고 나서 버리고, posix_fadvise(2) 는 "The implementation may attempt to write back dirty pages in the specified region, but this is not guaranteed. Any unwritten dirty pages will not be freed."라고 적는다. 정답의 풀이("기록이 끝난 일부만 버려진 것")는 이와 맞다. | 제안 |
+| `2-summary.md`:275 | 사실 | CS:APP 3판 9.8 의 절 번호 | 책 원문을 열 수 없었다. | 확인하지 못함 |
+
+- 대조해 맞은 것: mmap(2) 의 `MAP_SHARED` · `MAP_PRIVATE`("Create a private copy-on-write mapping") · SIGBUS("Attempted access to a page of the buffer that lies beyond the end of the mapped file") · 끝 페이지의 0 채움 · msync(2) "Without use of this call, there is no guarantee that changes are written back before munmap(2) is called" · open(2) `O_DIRECT`("Try to minimize cache effects") · `struct address_space` 의 `struct xarray i_pages` · `XA_CHUNK_SHIFT`(`CONFIG_BASE_SMALL` 이 아니면 6) · `#define radix_tree_root xarray` · kernelnewbies 4.20 의 XArray · OSTEP 23.2("kept in a page cache hash table" · 2Q · 백그라운드 기록) · `page-writeback.c` 의 기본값 넷(10 · 20 · `5 * 100` · `30 * 100`)과 "force the caller to wait once crossing the (background_thresh + dirty_thresh) / 2" · sysctl/vm 의 `dirty_ratio`("a process which is generating disk writes will itself start writing out dirty data") · "The total available memory is not equal to total system memory" · `can_do_mincore` 와 `memset(vec, 1, pages)` · mincore(2) 에 그 조건이 없음 · free(1)(`buff/cache` = buffers + cache · cache = "page cache and slabs (Cached and SReclaimable)" · `available` 은 3.14 부터 · `used` = "total - available") · procps-ng NEWS 4.0.1 "Used memory is Total - Available" · `vmf_fs_error` 의 "-ENOSPC, -EDQUOT, -EIO ..." → `VM_FAULT_SIGBUS` · `ext4_page_mkwrite` 의 `ret = vmf_fs_error(err)` · `handshake.cpp` 의 "a fault occurred in an unsafe memory access operation" · `MappedByteBuffer` "remain valid until the buffer itself is garbage-collected" · Kafka Design("this cache will stay warm even if the service is restarted" · "sendfile is not used when SSL is enabled"). 계산(free 출력의 37775 − 3166 = 34609 · 1 MiB / 4 KiB = 256 · 바꾼 질문의 16,384번 · 2048 · 9.6 GB)도 맞았다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 15-race-conditions
+
+본 것: `2-summary.md` 297줄 · `1-question.md` 19줄 · `3-answer.md` 89줄 · `4-study.md` 193줄(합 598줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:108 | 이해 | (없음) → "*happens-before*: 언어 명세가 정한 "먼저 일어남" 순서다. 한 스레드가 뮤텍스를 푼 일은 다른 스레드가 그 뮤텍스를 그 뒤에 잡는 일보다 happens-before다(cppreference "Memory model", JLS 17.4.5). 그래서 같은 락으로 감싼 접근끼리는 순서가 정해져 data race가 아니다." 한 줄을 더함 | data race 의 정의와 질문 5 의 정답이 이 낱말에 기대는데 풀이가 없었다. cppreference: "mtx_unlock is synchronized-with, and therefore, happens-before mtx_lock of the same mutex by another thread, which makes it possible to use mutex locks to guard against data races" · JLS 17.4.5: "An unlock on a monitor happens-before every subsequent lock on that monitor." | 고침 |
+| `2-summary.md`:89 | 이해 | "GIL 양보 요청(eval breaker)을" → "GIL(한 번에 한 스레드만 바이트코드를 실행하게 하는 인터프리터의 잠금, 원고 §12) 양보 요청(eval breaker)을" | 풀이 없이 나온 줄임말. 파이썬 3.12 용어집: "The mechanism used by the CPython interpreter to assure that only one thread executes Python bytecode at a time." | 고침 |
+| `2-summary.md`:227 | 이해 | "TSan은" → "TSan(ThreadSanitizer)은" | 줄임말이 위의 명령 · 출력의 이름과 이어지지 않았다. | 고침 |
+| `4-study.md`:66 | 이해 | 힌트 Q7 "앞 절의 틈은" → "앞에서 본 검사와 행동 사이의 틈은" | "틈"은 바로 앞 절(경계를 찾는다)이 아니라 세 절 앞(check-then-act)에서 나온 말이다. | 고침 |
+| `2-summary.md`:210 | 구조 | 제안: TSan 명령 아래에 "gcc 13 의 libtsan 은 주소 무작위화 비트가 큰 커널에서 `FATAL: ThreadSanitizer: unexpected memory mapping` 으로 끝날 수 있다 — `setarch -R ./counter_tsan 0` 으로 돌린다"를 한 줄 더한다. | 이 PC(리눅스 7.0.0-44 · gcc 13.3)에서 글의 명령 그대로는 스무 번 가운데 열여섯 번이 그 FATAL 로 끝났고, `setarch -R` 로는 글과 같은 꼴의 보고가 나왔다. 글의 실험 기록이고 원인을 1차 출처로 대지 못해 고치지 않았다. | 제안 |
+| `2-summary.md`:147 | 구조 | 제안: "(커리큘럼 🔧 칸도 비어 있다)"를 뺀다. | 학습자가 볼 수 없는 표(커리큘럼)의 칸을 가리키는 말이고, 이 저장소의 규칙(cs = 지식 본문만)과 맞지 않는다. 내용을 지우는 일이라 고치지 않았다. | 제안 |
+
+- 대조해 맞은 것: OSTEP 26.4 와 Figure 26.7 · "race condition (or, more specifically, a data race)" · 네 용어의 정의 · [NM92] 의 "this chapter (and the next few), we focus on data races" · cppreference("has a data race unless either both conflicting evaluations are atomic operations [or] one of the conflicting evaluations happens-before another" · "If a data race occurs, the behavior of the program is undefined") · JLS 17.4.5 "When a program contains two conflicting accesses (§17.4.1) that are not ordered by a happens-before relationship, it is said to contain a data race" · 17.4.3 "Sequential consistency and/or freedom from data races still allows errors arising from groups of operations that need to be perceived atomically and are not" · access(2) 의 "creates a security hole" · open(2) 의 `O_EXCL` 과 NFS 문단(NFSv3 · 커널 2.6 · `link(2)` 대안) · PostgreSQL 13.2.1 "The search condition of the command (the WHERE clause) is re-evaluated to see if the updated version of the row still matches" · `ConcurrentHashMap` 의 "except that the action is performed atomically" · "The entire method invocation is performed atomically" · CPython 3.12 `bytecodes.c`(`RESUME` 은 `eval_breaker` 를 직접 읽고, `CHECK_EVAL_BREAKER()` 는 `JUMP_BACKWARD` 와 `CALL` 계열 열둘에 있다). 바꾼 질문의 답(재고 2 · 주문 4 → 모두 OK · 재고 1 — 다시 돌려 같음 · UPDATE 의 1 · 1 · 0)도 맞았다.
+- 다시 돌릴 때 본 것: 반복 1000번 × 200회의 정답 수는 187(글은 194) — 비결정적인 값이고 "대부분 맞는다"는 결론은 같다.
+- 문장 다듬기: 1줄 — `2-summary.md`:9 "**누가 언제 실행됐는지**에 달라진다." → "**누가 언제 실행됐는지**에 따라 달라진다."
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 4 · 문장 1 · 구조 제안 2 · 확인하지 못함 0.
+
+### 묶음 03 의 합
+
+- 본 줄: 3,181줄(주제 다섯 × 네 파일).
+- 고친 것: 사실 1 · 질문정답 1 · 낡음 0 · 이해 14 · 문장 2. 제안 5 · 확인하지 못함 2(모두 CS:APP 의 절 번호).
+- 질문의 글(`1-question.md`)은 한 글자도 고치지 않았다.
+- 불변식 1 의 기계 확인: 주제 다섯 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 10 · 10 · 10)와 정답 제목 수가 `origin/main` 과 같고, 파일 목록이 같다.
+- 검사: `notes-check.yml` 의 명령 넷 통과(검사기 테스트 335 · 동기화 스크립트 테스트 35 · `check_notes.py --all` 873 PASS / 0 FAIL · `gen_area_readme.py --check`).
+
+### 다음 묶음이 알아야 할 것 (묶음 03 뒤)
+
+- 이 다섯 주제도 수치 · 소스 이름 · 식은 모두 맞았다. 어긋남은 **근거 목록에 따옴표로 옮긴 man 문장이 원문에 없는 꼴**(12 의 tmpfs(5))과 **정답의 요소가 정리 글에 없는 문장에 기대는 꼴**(12 의 swappiness)에서 나왔다. 근거 목록의 따옴표 문장은 하나씩 원문에서 찾아본다.
+- `4-study.md` 의 "앞 절"은 정리 글의 차례로 센다 — 학습에 적지 않은 절(「쓰이는 자료구조·알고리즘」 · 적용의 다른 소절)이 사이에 끼면 "앞 절"이 아니다(11 · 12 · 15).
+- 실험 기록 가운데 비결정적인 값(14 의 `FADV_DONTNEED` 뒤 남는 수 · 15 의 정답 횟수)은 다시 돌리면 다르게 나온다 — 고치지 않고 제안으로 남겼다. gcc 13 의 TSan 은 이 PC 에서 `setarch -R` 없이는 대개 FATAL 로 끝난다(뒤 주제의 TSan 재현에도 같다). 이 PC 의 JDK 는 8u514 다.
