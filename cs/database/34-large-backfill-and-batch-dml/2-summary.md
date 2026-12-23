@@ -133,7 +133,7 @@ UPDATE orders SET amount_krw = amount * 1300;      -- 1억 행 (예시)
 
 - **keyset 범위 스캔** — B+트리 인덱스에서 `id > last_id`의 첫 잎을 찾고 옆으로 1000개를 읽는다. 청크마다 O(log n + 청크). OFFSET은 건너뛸 행을 매번 읽는다. [data-structure/15-b-tree](../../data-structure/15-b-tree/2-summary.md)
 - **체크포인트 커서** — `(job, last_id, done_rows)` 한 행. 커서 전진과 청크 변경을 한 트랜잭션에 묶는다. 배치 잡의 재시작 일반은 [reliability/31-batch-job-restart-and-checkpoint](../../reliability/31-batch-job-restart-and-checkpoint/2-summary.md).
-- **멱등 변환** — "원본 → 다른 컬럼" 함수이거나, "이미 목표 상태인 행 제외" 조건. reliability `13-idempotency`(원고: [ops-patterns/06-idempotency-store](../../ops-patterns/06-idempotency-store/2-summary.md))의 키 기반 멱등과 같은 목표다.
+- **멱등 변환** — "원본 → 다른 컬럼" 함수이거나, "이미 목표 상태인 행 제외" 조건. [reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md)(원고: [ops-patterns/06-idempotency-store](../../ops-patterns/06-idempotency-store/2-summary.md))의 키 기반 멱등과 같은 목표다.
 - **피드백 스로틀** — 지연이 임계값을 넘으면 멈추고, 내려오면 재개하는 제어 루프. [ops-patterns/05-backpressure](../../ops-patterns/05-backpressure/2-summary.md)
 - **MVCC 버전 체인** — 옛 버전이 남는 이유(PostgreSQL 힙 튜플, InnoDB undo). [16-mvcc](../16-mvcc/2-summary.md).
 
@@ -250,7 +250,7 @@ SELECT count(*) FILTER (WHERE won_v2 IS NULL)         AS missing,
 - **원인**: DELETE는 dead tuple을 남긴다. 표준 VACUUM은 공간을 OS에 돌려주지 않는다(24.1). 지우는 동안 열린 긴 트랜잭션이 있으면 VACUUM이 그 행을 치우지도 못한다.
 - **대처**
   - 청크 사이에 VACUUM을 돌린다(UPDATE 문서의 권고).
-  - 공간 회수가 꼭 필요하면 VACUUM FULL(ACCESS EXCLUSIVE 락) 대신 온라인 재구성 도구(확장 `pg_repack` — 처리 중에는 배타 락을 쥐지 않고 시작·끝에만 짧게 잡는다)를 검토한다.
+  - 공간 회수가 꼭 필요하면 VACUUM FULL(ACCESS EXCLUSIVE 락) 대신 온라인 재구성 도구(확장 `pg_repack` — 처리 중에는 배타 락을 잡지 않고 시작·끝에만 짧게 잡는다)를 검토한다.
   - 앞으로 시간 기준으로 지울 데이터는 파티션으로 나눠 DROP한다.
 
 ### 5. 긴 스냅샷이 purge를 막는다 (MySQL)
