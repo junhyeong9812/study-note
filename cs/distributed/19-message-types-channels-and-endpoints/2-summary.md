@@ -108,7 +108,7 @@ replies=100  FIFO matching wrong=95  correlation-id matching wrong=0  unmatched 
 after 2s outage: no-expiry-check executed=10   with expiry check executed=3 expired->DLQ=7
 ```
 
-- 응답자가 둘 이상이면 응답 순서는 요청 순서와 달라진다. 순서로 짝지으면 100건 중 85~95건이 틀렸다(위 3회). 점검 재실행 12회에서는 80~96건이었다.
+- 응답자가 둘 이상이면 응답 순서는 요청 순서와 달라질 수 있다. 순서로 짝지으면 100건 중 85~95건이 틀렸다(위 3회). 점검 재실행 12회에서는 80~96건이었다.
 - correlation ID로 찾으면 0건이다. 순서와 무관하다.
 - 만료 검사가 없으면 시한이 지난 7건도 실행된다. 검사하면 3건만 실행하고 7건을 dead-letter로 돌린다.
 
@@ -152,7 +152,7 @@ after 2s outage: no-expiry-check executed=10   with expiry check executed=3 expi
 - Kafka에서 경쟁 소비자는 파티션 단위다.
   - EIP 사이트의 Kafka 예: 파티션 각각이 P2P 채널이고, 소비자는 사실 경쟁하지 않고 미리 배정된 채널을 읽는다. 한 채널이 비어도 그 소비자가 다른 채널을 돕지 못한다. 그룹 안 경쟁 소비자 수는 파티션 수를 넘을 수 없다고 적는다.
   - 파티션 하나를 그룹 소비자 하나만 읽으므로(Design 절), 소비자가 파티션보다 많으면 남는 소비자는 받을 파티션이 없다.
-  - Kafka 4.1에는 파티션 배정 없이 레코드 단위로 나눠 받는 **share group**(KIP-932)이 preview로 들어 있다. 레코드별 확인(ack)과 배달 횟수를 센다. 순서 있는 스트림이 아니라 한 건씩 처리할 때 쓰라고 업그레이드 노트가 적는다. `share.version=1`로 켜야 한다.
+  - Kafka 4.1에는 파티션 배정 없이 레코드 단위로 나눠 받는 **share group**(KIP-932)이 preview로 들어 있다. 레코드별 확인(ack)과 배달 횟수를 센다. 순서 있는 스트림이 아니라 한 건씩 처리할 때 쓰라고 업그레이드 노트가 적는다. 4.1에서는 `share.version=1`로 켜야 한다. Kafka 4.2 업그레이드 노트는 이 기능을 정식(production-ready)이라고 적는다.
 
 #### 4-2. 순서가 필요한 메시지 — Sequential Convoy
 
