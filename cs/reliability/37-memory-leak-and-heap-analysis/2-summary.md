@@ -220,7 +220,7 @@ State: OOMKilled=true ExitCode=137
 1. **바닥선을 본다.** GC 로그의 `A->B(C)`에서 B(GC 후)의 추세 — young GC는 old를 보통 치우지 않으므로 Full GC 뒤 값을 본다(G1 mixed GC는 old 일부만 치운다) —, 또는 `jvm_memory_used_bytes{area="heap"}`의 GC 직후 값.
 2. 힙이면 히스토그램을 **시간 간격을 두고 두 번** 떠서 늘어난 클래스를 본다(실험 A의 2단계 vs 6단계).
 3. 힙 덤프를 떠 MAT로 연다: Dominator Tree → retained 상위 → "Path to GC Roots"로 누가 쥐나.
-4. 힙 밖이면 NMT를 켜고 기준점(baseline) 대비 증가를 본다. NMT 합계와 RSS는 집계 기준이 달라 차이가 보통 있다. 그 차이가 계속 벌어지면 NMT가 못 보는 메모리를 의심하고 매핑(`/proc/<pid>/smaps`)을 본다. 그렇게 설명 안 되는 RSS는 JVM 밖 `malloc`(native 라이브러리)일 수 있다 — async-profiler `nativemem` 모드로 free 짝이 없는 할당(누수 후보 — 아직 쓰는 정상 할당일 수도 있다. 그래서 `--leak`은 기본으로 마지막 10% 구간의 할당을 뺀다)을 본다.
+4. 힙 밖이면 NMT를 켜고 기준점(baseline) 대비 증가를 본다. NMT 합계와 RSS는 집계 기준이 달라 차이가 보통 있다. 그 차이가 계속 벌어지면 NMT가 못 보는 메모리를 의심하고 매핑(`/proc/<pid>/smaps`)을 본다. 그래도 설명 안 되는 RSS는 JVM 밖 `malloc`(native 라이브러리)일 수 있다 — async-profiler `nativemem` 모드로 free 짝이 없는 할당(누수 후보 — 아직 쓰는 정상 할당일 수도 있다. 그래서 `--leak`은 기본으로 마지막 10% 구간의 할당을 뺀다)을 본다.
 
 ### 2. 명령
 
