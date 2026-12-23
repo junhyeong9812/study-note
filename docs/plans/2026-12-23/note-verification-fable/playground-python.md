@@ -377,3 +377,124 @@
 - 정답 글의 「정답 코드」와 「실행 결과」는 스크립트로 꺼내 돌려 견주면 한 번에 확인된다(이 묶음의 다섯은 글자까지 같았다).
 - 표준 모듈과 같은 이름의 정답 코드 파일(`reference/bisect.py`)은 그대로 돌리면 자기 자신을 가져와 오류가 난다 — `python-data-structures` 의 남은 주제(`heapq` · `collections` 따위)에서도 같은 일이 있는지 본다.
 - 더 든 휠: pandas · matplotlib(contourpy · cycler · fonttools · kiwisolver · pyparsing · pillow · packaging · python-dateutil · six) · seaborn · plotly · statsmodels · patsy · tzdata · pytz. Dash · pmdarima · kaleido 는 깔지 않았다.
+
+## 묶음 04 (2026-12-24)
+
+기준 `origin/main` = `8f8ba0c5a` · 이 묶음을 시작한 자리 `4cc1f9c79`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+돌린 판: Python 3.12.3(이 PC) · 3.11.18(이 PC) · 3.13.18 · 3.14.11 · 3.15.3(python-build-standalone 의 2026-12-15 배포본을 저장소 밖에 풀어 씀) · requests 2.31.0 · urllib3 2.0.7(리눅스 x86-64).\
+정답 글의 「정답 코드」 블록은 다섯 주제 모두 꺼내 돌렸다. 「실행 결과」 블록이 있는 넷은 찍힌 것이 글자까지 같았고(3.12.3), `02-requests-advanced` 는 블록이 없어 찍힌 것을 퀴즈 1 ~ 3 의 답과 견주었다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### python-data-structures/11-linked-list
+
+본 것: `2-summary.md` 333줄 · `1-question.md` 238줄 · `3-answer.md` 426줄(셋 다 끝까지 읽음). (3) ~ (5) 절의 손 흐름(중간 노드 · 사이클에서 만나는 자리 4 · 시작점 3 · a=2, b=1, c=3)과 퀴즈 1 ~ 4 · 8 의 값을 돌려 확인했다 — 모두 맞았다. `1-question.md` 는 고친 곳이 없다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:279 | 사실 | 「`list` 는 동적 배열」 줄의 「언어 명세가 내부 구조를 정하는지는 (확인 필요)」 → 문서의 설계 FAQ 가 CPython 의 구현으로 답한다는 것 | [CPython `Doc/faq/design.rst`](https://github.com/python/cpython/blob/3.14/Doc/faq/design.rst) 「How are lists implemented in CPython?」: "CPython's lists are really variable-length arrays, not Lisp-style linked lists. The implementation uses a contiguous array of references to other objects" | 고침 |
+| 2-summary:328 | 사실 | 앞쪽 중간을 주는 조건이 「흔하다(확인 필요)」 → 돌려 본 범위(길이 1 ~ 11)와 빈 리스트에서 나는 오류 | 실행(3.12.3): 길이 2 · 4 · 6 · 8 · 10 에서 1 · 2 · 3 · 4 · 5 번째, 홀수에서는 한가운데 · `head=None` 이면 "AttributeError: 'NoneType' object has no attribute 'next'" | 고침 |
+| 2-summary:330 | 사실 | 재귀 역전이 한도에 「걸릴 수 있다(확인 필요)」 → 돌린 값 | 실행(3.12.3 · 한도 1000): 노드 990개는 뒤집힘 · 1000개는 "RecursionError: maximum recursion depth exceeded" | 고침 |
+| 2-summary:331 | 사실 | `deque` 의 「내부가 블록을 이은 구조라는 설명이 있다(확인 필요)」 → 문서의 O(1) 과 CPython 코드의 주석 | [`collections.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/collections.rst): "memory efficient appends and pops from either side of the deque with approximately the same O(1) performance in either direction" · [`Modules/_collectionsmodule.c`](https://github.com/python/cpython/blob/3.14/Modules/_collectionsmodule.c): "#define BLOCKLEN 64" · "Data for deque objects is stored in a doubly-linked list of fixed length blocks." | 고침 |
+| 2-summary:332 | 사실 | `__slots__` 가 메모리를 「줄일 수 있다는 이야기가 있다(확인 필요)」 → 문서의 말과 잰 값 | [`datamodel.rst`](https://github.com/python/cpython/blob/3.14/Doc/reference/datamodel.rst): "The space saved over using `__dict__` can be significant." · 실행(3.12.3 · `tracemalloc` · 노드 10만 개): 노드 하나에 약 120 → 약 88바이트 | 고침 |
+| 3-answer:42 | 질문정답 | 정답 3 의 「예상(실행하지 않음)」 → 돌려 확인한 것으로 | 실행: `3 -> 2 -> 1` · `1` | 고침 |
+| 2-summary:333 | 사실 | Brent 의 방법(확인 필요) — 1차 출처(Brent 1980 의 논문)를 열지 못해 표시를 그대로 둠 | — | 확인하지 못함 |
+| 2-summary 「어디서 틀리나 8」 · (1) 절의 첫 문단 | 구조 | (1) 절 51줄의 「바꿀 자리의 노드 참조를 쥐고 있으면 참조 몇 개만 바꾸면 되고」가 「어디서 틀리나 8」(단일 연결의 삭제는 **직전** 노드를 쥐고 있어야 O(1))보다 넓게 읽힌다 — 51줄에 「삭제는 직전 노드를」 한 마디를 더하는 안 | 정답 코드의 `delete`(직전 노드에서 멈춤) | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 5 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-data-structures/15-two-pointers
+
+본 것: `2-summary.md` 354줄 · `1-question.md` 157줄 · `3-answer.md` 354줄(셋 다 끝까지 읽음). (1) · (3) ~ (6) 절의 손 흐름과 「어디서 틀리나 3 ~ 8」의 장면을 정답 코드의 함수로 돌렸다 — `target=16` 의 `(2, 5)` · 최소 길이 2 · `"abba"` 의 `('ab', 2)`(검사를 빼면 `('bba', 3)`) · `{0: 1}` 을 빼면 3 이 2 · `None` 을 받은 출력 줄의 `TypeError` 까지 글과 같았다. 틀린 곳은 하나였다. `1-question.md` 는 고친 곳이 없다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:281 | 사실 | 「`i` 중복을 건너뛰지 않으면 `[-1, -1, 2]` 같은 조합이 두 번 들어간다」 → 예제 입력에서 두 번 들어가는 것은 `[-1, 0, 1]` | 실행(3.12.3): `i` 건너뛰기만 뺀 `three_sum([-1, 0, 1, 2, -1, -4])` = `[[-1, -1, 2], [-1, 0, 1], [-1, 0, 1]]`(`[-1, -1, 2]` 가 겹치려면 `-1` 이 셋 있어야 한다 — `[-1, -1, -1, 2]` 에서 겹침) | 고침 |
+| 2-summary:260 · 266 · 3-answer:68 · 75 | 질문정답 | 「(손으로 따라간 것 — 실행 아님)」 넷 → 정답 코드의 함수로 돌려 확인한 것으로 | 실행: `min_subarray_len(4, [2, -5, 4])` = 0 · `remove_duplicates([1, 2, 1])` = 3, 리스트는 그대로 | 고침 |
+| 2-summary:300 | 사실 | dict 의 평균 O(1) 줄의 「(확인 필요)」 → 설계 FAQ 의 말(가정까지) | [`Doc/faq/design.rst`](https://github.com/python/cpython/blob/3.14/Doc/faq/design.rst) 「How are dictionaries implemented in CPython?」: "CPython's dictionaries are implemented as resizable hash tables." · "Assuming that you're storing keys that all have different hash values, this means that dictionaries take constant time -- O(1), in Big-O notation -- to retrieve a key." | 고침 |
+| 2-summary:301 | 사실 | `list.sort()` 가 제자리 · 안정 정렬이라는 줄의 「(확인 필요)」 → 문서의 두 문장 | [`Doc/builtins/stdtypes.rst`](https://github.com/python/cpython/blob/3.14/Doc/builtins/stdtypes.rst)(3.14 가지에서는 이 자리로 옮겨져 있다): "This method sorts the list in place, using only `<` comparisons" · "The `sort()` method is guaranteed to be stable." | 고침 |
+| 2-summary:302 | 사실 | Timsort 줄 — CPython 이 Timsort 를 쓴다는 것은 확정, O(n log n) 이라는 수치를 적은 문서 대목은 찾지 못해 그 부분만 표시를 남김 | [`Doc/howto/sorting.rst`](https://github.com/python/cpython/blob/3.14/Doc/howto/sorting.rst): "The Timsort algorithm used in Python does multiple sorts efficiently" · [`Objects/listsort.txt`](https://github.com/python/cpython/blob/3.14/Objects/listsort.txt) | 고침(일부는 확인하지 못함) |
+| 2-summary:350 ~ 354 | 사실 | 「더 들어가면」의 다섯 줄(해시맵 두 수의 합 · 빈도 dict 윈도우 · 단조 덱 · 4Sum · 사이클의 slow/fast) — 「흔하다」 · 「기법이 있다」는 말을 받칠 1차 출처가 없어 표시를 그대로 둠 | — | 확인하지 못함 |
+| 2-summary 「어디서 틀리나 7」 | 구조 | 고친 줄이 길어졌다 — 「`i` 를 건너뛰지 않은 결과」와 「답을 찾은 뒤 `left`/`right` 를 건너뛰지 않은 결과」를 (7) 절의 그림 아래 두 줄짜리 표로 옮기는 안 | 위 실행 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 4 · 질문정답 4 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 6(302줄의 수치 하나 + 「더 들어가면」 다섯).
+
+### python-data-structures/17-recursion
+
+본 것: `2-summary.md` 410줄(고친 뒤 415) · `1-question.md` 199줄 · `3-answer.md` 393줄(셋 다 끝까지 읽음). 퀴즈 1 ~ 3 · 5 · 6 · 9 와 (5) ~ (8) 절의 손 흐름을 돌려 확인했다 — 모두 맞았다. 깊은 재귀는 다섯 판(3.11.18 ~ 3.15.3)으로 돌렸다. `1-question.md` 는 고친 곳이 없다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:316 ~ 320 · 3-answer:92 | 낡음 | 「한도를 너무 크게 잡으면 스택 오버플로로 프로세스가 죽을 위험」 뒤에, 실제로 어떻게 끝나는지가 버전과 호출 경로에 달렸다는 다섯 줄을 더함(순수 Python 재귀는 한도를 올리면 깊이 999,950 까지 돎 · C 내장 함수를 거치는 재귀는 3.11.18 에서 죽고 3.12 부터 `RecursionError`). 정답 7 에 그 대목을 가리키는 말을 더함 | [3.11 의 새 기능 글](https://github.com/python/cpython/blob/3.14/Doc/whatsnew/3.11.rst) 「Inlined Python function calls」: "Most Python function calls now consume no C stack space … This also means recursive functions can recurse significantly deeper (if the user increases the recursion limit with `sys.setrecursionlimit`)." · [3.12 의 새 기능 글](https://github.com/python/cpython/blob/3.14/Doc/whatsnew/3.12.rst): "The recursion limit now applies only to Python code. Builtin functions do not use the recursion limit, but are protected by a different mechanism that prevents recursion from causing a virtual machine crash." · [`sys.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/sys.rst) `setrecursionlimit`: "a too-high limit can lead to a crash" · 실행: 한도 1,000,100 에서 `depth(999950)` 이 다섯 판 모두 0.5초쯤에 끝남 · `max([n-1], key=f)` 로 자신을 부르는 깊이 10^5 재귀는 3.11.18 세그멘테이션 오류 · 3.12.3 · 3.13.18 "maximum recursion depth exceeded" · 3.14.11 · 3.15.3 "Stack overflow (used 8152 kB)" 라는 `RecursionError` | 고침 |
+| 2-summary:412 | 낡음 | 「최근 CPython 버전에서 … 따로 다루도록 바뀌었다는 이야기가 있다 — 버전별 동작은 확인 필요」 → 3.11 · 3.12 의 두 변경 | 위 두 새 기능 글 | 고침 |
+| 2-summary:331 | 사실 | 절반을 두 번 부르면 이점이 사라진다(추론) → 센 값 | 실행: `exp = 1024` 에서 호출 12번 / 3071번(`exp = 4096` 은 14 / 12287) | 고침 |
+| 2-summary:336 · 3-answer:106 | 질문정답 | `<` 로 바꾸면 차례가 안 지켜진다(추론) · 정답 9 의 「예상(실행하지 않음)」 → 표시를 단 값으로 돌려 확인 | 실행: `<=` 는 `[1R, 2L, 5L, 5R, 9R]` · `<` 는 `[1R, 2L, 5R, 5L, 9R]` | 고침 |
+| 2-summary:344 · 359 | 사실 | 큰 `int` 의 곱셈 비용(확인 필요) 둘 → 잰 값 | 실행(3.12.3): 10자리 수의 제곱 0.7 µs · 1만 자리 1.0 ms · 10만 자리 37 ms · 100만 자리 1.55 s | 고침 |
+| 2-summary:351 | 사실 | 기본 한도 1000 이 「CPython 구현의 기본값(확인 필요)」 → 코드의 상수와 문서가 수를 적지 않는다는 것 | [`Include/internal/pycore_ceval.h`](https://github.com/python/cpython/blob/3.14/Include/internal/pycore_ceval.h): "#  define Py_DEFAULT_RECURSION_LIMIT 1000" · `sys.rst`: "The highest possible limit is platform-dependent." · 실행: 다섯 판 모두 1000 | 고침 |
+| 2-summary:352 | 사실 | `RecursionError` 가 「CPython 구현」 → 문서의 내장 예외 설명(다른 구현이 언제 알아채는지는 표시를 남김) | [`Doc/builtins/exceptions.rst`](https://github.com/python/cpython/blob/3.14/Doc/builtins/exceptions.rst): "It is raised when the interpreter detects that the maximum recursion depth (see `sys.getrecursionlimit()`) is exceeded. … versionadded:: 3.5 Previously, a plain `RuntimeError` was raised." | 고침 |
+| 2-summary:410 · 411 · 413 · 414 | 사실 | `(확인 필요)` 넷의 표시를 떼고 근거를 적음(`lru_cache` · `threading.stack_size` · 너무 낮은 한도 · Timsort 와 안정 정렬) | [`functools.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/functools.rst)의 `fib` 예 · 실행(`fib(25)` 의 본문 실행 242,785 → 26) · [`threading.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/threading.rst) `stack_size`: "must be 0 (use platform or configured default) or a positive integer value of at least 32,768 (32 KiB)" · `sys.rst`: "If the new limit is too low at the current recursion depth, a `RecursionError` exception is raised. … versionchanged:: 3.5.1" · 실행: "cannot set the recursion limit to 10 at the recursion depth 52: the limit is too low" · 정렬은 15-two-pointers 의 근거와 같음 | 고침 |
+| 3-answer:54 · 77 | 질문정답 | 정답 3 의 「예상(실행하지 않음)」 · 정답 5 의 추론 표시 → 돌려 확인한 것으로 | 실행: `exp` 가 `[10, 5, 4, 2, 1, 0]` 여섯 번 · `reversed` 를 뺀 판은 `[8, 7, 6, 5, 4, 3, 2, 1]` | 고침 |
+| 2-summary:353 | 사실 | 「꼬리 재귀도 프레임을 쌓는다 — 다른 Python 구현의 동작은 확인 필요」 — CPython 은 `factorial_tail(100000)` 이 `RecursionError` 인 것을 돌려 보았고, 다른 구현은 보지 못해 표시를 그대로 둠 | 실행(3.12.3) | 확인하지 못함 |
+| 2-summary (4) 절의 그림 · 1-question 7 | 구조 | (4) 절의 그림은 「한도는 높지만 실제 스택이 모자람 → 스택 오버플로」를 한 갈래로만 그린다 — 3.12 부터의 세 갈래(순수 Python 호출은 돎 · C 를 거치면 `RecursionError` · 그래도 문서는 크래시를 경고)로 나누는 안. 질문 7 「한도를 `10**6` 으로 올리면 깊이 `10**6` 의 재귀가 안전해지는가」는 답(「안전해지지 않는다」)이 문서의 경고로는 맞지만 지금 판에서 순수 Python 재귀는 실제로 돈다 — 「무엇이 여전히 보장되지 않는가」로 물음을 좁히는 안 | 위 실행 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 9 · 질문정답 4 · 낡음 3 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2(다른 구현의 `RecursionError` · TCO).
+
+### python-interview/13-memory-management
+
+본 것: `2-summary.md` 335줄(고친 뒤 339) · `1-question.md` 280줄 · `3-answer.md` 409줄(셋 다 끝까지 읽음). 정답 코드를 다섯 판으로 돌려 출력을 줄마다 견주었다 — 3.11.18 · 3.12.3 은 글의 「실행 결과」와 같고, 3.14.11 · 3.15.3 은 임계값 줄 하나, 3.13.18 은 임계값 줄과 「수집된 객체」 줄이 달랐다. `1-question.md` 는 고친 곳이 없다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:64 · 230 ~ 236 · 3-answer:30 | 낡음 | 「`getrefcount` 는 … 늘 실제보다 1 크게 보인다」 → 「늘」을 떼고, 3.14 부터 함수 안에서는 1 · 2 · 5 가 나온다는 것과 문서의 한정을 「어디서 틀리나 1」에 더함. 정답 2 에도 한 마디 | [3.14 의 새 기능 글](https://github.com/python/cpython/blob/3.14/Doc/whatsnew/3.14.rst): "The interpreter internally avoids some reference count modifications when loading objects onto the operands stack by borrowing references when possible. This can lead to smaller reference count values compared to previous Python versions." · [`sys.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/sys.rst) `getrefcount`: "The count returned is generally one higher than you might expect" · "do not rely on the returned value to be accurate, other than a value of 0 or 1" · 실행: 1절의 코드를 함수에 넣으면 3.11.18 · 3.12.3 · 3.13.18 은 `(2, 3, 6)`, 3.14.11 · 3.15.3 은 `(1, 2, 5)` · 모듈 최상위에서는 다섯 판 모두 2 | 고침 |
+| 2-summary:273 ~ 275 · 283 · 3-answer:112 | 낡음 | 「CPython 의 버전에 따라 세대 구조나 기본 임계값이 달라질 수 있다(확인 필요)」 → 임계값이 3.13 부터 `(2000, 10, 10)` · 세대가 3.14.0 ~ 3.14.4 에서 둘이었다가 3.14.5 · 3.15 에서 셋으로 돌아옴 | 실행: `gc.get_threshold()` 가 3.11.18 · 3.12.3 `(700, 10, 10)` · 3.13.18 · 3.14.11 · 3.15.3 `(2000, 10, 10)` · [3.14 의 새 기능 글](https://github.com/python/cpython/blob/3.14/Doc/whatsnew/3.14.rst): "Python 3.14.0-3.14.4 shipped with a new incremental GC. However, due to a number of reports of significant memory pressure in production environments, it has been reverted back to the generational GC from 3.13. This is the GC now used in Python 3.14.5 and later." · "There are now only two generations: young and old."(3.14.0 ~ 3.14.4 의 설명) · [3.15 의 새 기능 글](https://github.com/python/cpython/blob/3.15/Doc/whatsnew/3.15.rst): "This is the GC now used in Python 3.14.5 and later and Python 3.15." · [`gc.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/gc.rst): "versionchanged:: 3.14.5 Generation 1 is reintroduced to maintain GC behavior from 3.13." | 고침 |
+| 2-summary:339 | 낡음 | 「점진적 GC 가 진행됐다(확인 필요)」 → 실렸다가 되돌려진 판 | 위 두 새 기능 글 | 고침 |
+| 2-summary:284 · 3-answer:55 | 사실 | `gc.collect()` 의 2 가 「버전에 따라 다를 수 있다(확인 필요)」 → 문서의 말과 판마다의 값(3.13.18 의 첫 호출은 9) | `gc.rst`: "The sum of collected objects and uncollectable objects is returned." · 실행: 3절의 호출이 3.11.18 · 3.12.3 · 3.14.11 · 3.15.3 은 2, 3.13.18 은 9(4절의 호출은 다섯 판 모두 2) | 고침 |
+| 2-summary:281 | 사실 | 「언어 명세는 해제 시점을 약속하지 않는다(확인 필요)」 → 데이터 모델 장의 말 | [`datamodel.rst`](https://github.com/python/cpython/blob/3.14/Doc/reference/datamodel.rst): "CPython currently uses a reference-counting scheme with (optional) delayed detection of cyclically linked garbage … Other implementations act differently and CPython may change. Do not depend on immediate finalization of objects when they become unreachable" | 고침 |
+| 2-summary:258 · 269 · 3-answer:83 · 401 | 질문정답 | 추론 표시 넷(꺼낸 값을 이름에 담으면 강한 참조 · 6절의 `gc.collect()` 는 안전장치 · 꺼진 동안의 즉시 해제 · 풀이 요점) → 돌려 확인한 것으로 | 실행(3.12.3): `h = w()` 를 쥔 채 `del o` 하면 `w()` 가 객체, `del h` 에서 `__del__` · `WeakValueDictionary` 는 `gc.collect()` 없이 `del` 바로 뒤 `len` 0 · `gc.disable()` 뒤 `del` 한 객체의 `__del__` 이 그 자리에서 불림 | 고침 |
+| 2-summary:332 ~ 338 | 사실 | `(확인 필요)` 일곱의 표시를 떼고 근거를 적음(PEP 442 · 약한 참조를 못 받는 타입 · `finalize` · 끝날 때의 `__del__` · 꺼 둔 채 `collect` · PyPy · 불멸 객체) | `gc.rst` `garbage`: "versionchanged:: 3.4 Following PEP 442, objects with a `__del__()` method don't end up in `gc.garbage` anymore." · [`weakref.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/weakref.rst): "Several built-in types such as `list` and `dict` do not directly support weak references but can add support through subclassing" · "Other built-in types such as `tuple` and `int` do not support weak references even when subclassed."(CPython 구현 세부) · `finalize(obj, func, /, *args, **kwargs)`: "Return a callable finalizer object which will be called when *obj* is garbage collected." · `datamodel.rst`: "It is not guaranteed that `__del__()` methods are called for objects that still exist when the interpreter exits." · "Without a `__weakref__` variable for each instance, classes defining `__slots__` do not support weak references to its instances." · `gc.rst` `disable`: "Disable automatic garbage collection." · [PyPy `cpython_differences.rst`](https://github.com/pypy/pypy/blob/main/pypy/doc/cpython_differences.rst): "The garbage collectors used or implemented by PyPy are not based on reference counting, so the objects are not freed instantly when they are no longer reachable." · "PyPy does not implement that[`sys.getrefcount`]" · `sys.rst`: "versionchanged:: 3.12 Immortal objects have very large refcounts that do not match the actual number of references to the object." · 실행: `weakref.ref(5)` · `[1]` · `(1,)` 는 `TypeError`, `list` 의 하위 클래스는 됨, `int` · `tuple` 의 하위 클래스는 안 됨 · `sys.getrefcount(None)` 4294967295(3.12.3 · 3.13.18) · 3221225472(3.14.11 · 3.15.3) | 고침 |
+| 1-question 2 의 제목 「`sys.getrefcount` 가 늘 하나 크게 보이는 까닭」 · 2-summary (1) 절의 표 | 구조 | 「늘」이 3.14 부터 함수 안에서는 맞지 않는다(질문의 두 물음은 모듈 최상위의 예제를 두고 물어 답이 그대로 맞으므로 고치지 않았다) — 제목의 「늘」을 「이 예제에서」로 바꾸는 안. (1) 절의 표에 「함수 안(3.14 부터)」 열을 더하는 안 | 위 실행 | 제안 |
+| 3-answer 「실행 결과」 · 2-summary (4) 절 135줄 | 구조 | 「실행 결과」가 3.12.3 의 것 하나다 — 임계값 줄이 `(2000, 10, 10)` 으로 찍히는 판(3.13 부터)의 것을 나란히 싣는 안(실험 기록은 지어 고치지 않았다) | 위 실행 | 제안 |
+| 2-summary:284 | 사실 | 3.13.18 에서 첫 `gc.collect()` 가 9 를 돌려주는 까닭(이 예제의 두 `Node` 말고 무엇이 세어졌는지) | — | 확인하지 못함 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 10 · 질문정답 4 · 낡음 7 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### python-libraries/02-requests-advanced
+
+본 것: `2-summary.md` 384줄(고친 뒤 385) · `1-question.md` 175줄 · `3-answer.md` 353줄(셋 다 끝까지 읽음). 글은 「실행하지 않음」으로 적혀 있었다 — 정답 코드를 requests 2.31.0 · urllib3 2.0.7 로 돌려 끝까지 도는 것(exit 0)과 퀴즈 1 ~ 3 의 답을 확인했고, 재시도 · 타임아웃은 이 PC 안에 세운 작은 HTTP 서버(늘 503 · `Retry-After` 를 단 429 · 한 바이트씩 흘려보내기)로 돌려 보았다. `1-question.md` 는 고친 곳이 없다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:282 ~ 284 · 114 | 사실 | 원본 주석 「`backoff_factor=1` 이면 1초, 2초, 4초…」가 「의심스럽다 — 첫 재시도에 기다리지 않는 버전이 있는 것으로 안다(확인 필요)」 → 틀렸다: 0초, 2초, 4초(1.26 · 2.x 가 같다). 114줄의 「의심점」도 「틀린 까닭」으로 | [urllib3 `util/retry.py`](https://github.com/urllib3/urllib3/blob/main/src/urllib3/util/retry.py): "A backoff factor to apply between attempts after the second try (most errors are resolved immediately by a second try without a delay). … if the backoff_factor is 0.1, then `Retry.sleep` will sleep for [0.0s, 0.2s, 0.4s, 0.8s, ...] between retries. No backoff will ever be longer than `backoff_max`." · `get_backoff_time`: `if consecutive_errors_len <= 1: return 0` · [1.26.x 의 같은 파일](https://github.com/urllib3/urllib3/blob/1.26.x/src/urllib3/util/retry.py): `backoff_value = self.backoff_factor * (2 ** (consecutive_errors_len - 1))` · 실행(2.0.7): `get_backoff_time()` 이 `[0, 2.0, 4.0]` · 늘 503 인 서버에 요청 넷, 6.0초 | 고침 |
+| 2-summary:292 ~ 294 · 319 | 사실 | 「`ConnectTimeout` 은 두 부모를 둔다고 알려져 있다(확인 필요)」 → 코드로 확정 · 원본 그림에 없는 클래스의 이름 | [requests `exceptions.py`](https://github.com/psf/requests/blob/main/src/requests/exceptions.py): `class ConnectTimeout(ConnectionError, Timeout):` · `class ProxyError(ConnectionError):` · `class SSLError(ConnectionError):` · `class RetryError(RequestException):` · 실행(2.31.0): 닿지 않는 주소에 `timeout=(0.5, 1)` → `except ConnectionError` 절이 `ConnectTimeout` 을 잡음 | 고침 |
+| 2-summary:308 | 사실 | 내장 `ConnectionError` 로는 「놓칠 수 있다(확인 필요)」 → 놓친다 | 같은 파일: `class RequestException(IOError):` · `class ConnectionError(RequestException):` · 실행: `issubclass(requests.exceptions.ConnectionError, builtins.ConnectionError)` 거짓 · `except ConnectionError:`(내장)가 `ConnectTimeout` 을 못 잡음 | 고침 |
+| 2-summary:316 · 380 | 낡음 | 「매개변수 이름은 버전마다 다를 수 있다(확인 필요)」 · 「예전에는 `method_whitelist`(확인 필요)」 → 바뀐 판 | [urllib3 `CHANGES.rst`](https://github.com/urllib3/urllib3/blob/main/CHANGES.rst) 1.26.0: "Deprecated `Retry` options … `Retry(method_whitelist=...)` in favor of … `Retry(allowed_methods=...)`" · 2.0.0: "Removed deprecated `Retry` options `method_whitelist`, …" · 실행(2.0.7): "TypeError: Retry.__init__() got an unexpected keyword argument 'method_whitelist'" | 고침 |
+| 2-summary:315 · 379 | 사실 | read timeout 이 「침묵 한도로 알려져 있다(확인 필요)」 → 문서의 말과 돌린 값. 「`timeout` 을 안 주면」 줄에 문서의 말 | [requests `quickstart.rst`](https://github.com/psf/requests/blob/main/docs/user/quickstart.rst): "`timeout` is not a time limit on the entire response download; rather, an exception is raised if the server has not issued a response for `timeout` seconds (more precisely, if no bytes have been received on the underlying socket for `timeout` seconds). If no timeout is specified explicitly, requests do not time out." · 실행: 0.3초마다 한 바이트씩 여섯 바이트 · `timeout=0.5` → 1.8초에 끝까지 받음 | 고침 |
+| 2-summary:381 ~ 383 | 사실 | `(확인 필요)` 셋의 표시를 떼고 확인한 값을 적음(기본 재시도 메서드 · `Retry-After` · 재시도를 다 썼을 때) | `retry.py`: `DEFAULT_ALLOWED_METHODS = frozenset(["HEAD", "GET", "PUT", "DELETE", "OPTIONS", "TRACE"])` · `RETRY_AFTER_STATUS_CODES = frozenset([413, 429, 503])` · "By default, we only retry on methods which are considered to be idempotent" · 실행: `POST` 는 한 번만 감 · `Retry-After: 1` 을 단 429 에 1.0초 기다림 · 다 쓰면 `RetryError`(요청 셋) · `raise_on_status=False` 면 503 응답을 돌려줌(요청 셋) | 고침 |
+| 2-summary:384 | 낡음 | 멱등 키(확인 필요) → IETF 초안의 이름과 지금의 지위(판 번호는 적지 않음) | IETF datatracker 의 문서 목록(`draft-ietf-httpapi-idempotency-key-header` — 「The Idempotency-Key HTTP Header Field」 · 2026-11-21 에 고쳐진 초안 · RFC 번호 없음) | 고침 |
+| 3-answer:10 · 24 · 40 | 질문정답 | 정답 1 ~ 3 의 「예상(실행하지 않음)」 → 돌려 확인한 것으로 | 실행: `HTTP 에러: 404 Not Found` · 세 줄의 `{'user': 'admin'}` · `Timeout 발생! 재시도 또는 fallback 처리` | 고침 |
+| 2-summary:5 · 3-answer 「실행 결과」 · 「실행 검증」 | 구조 | 세 자리의 「실행하지 않음 — `requests` 없이 만들어」는 그대로 두었다(글의 실험 기록) — 이번에 돌린 출력(requests 2.31.0 · 36줄 · exit 0)을 「실행 결과」 블록으로 싣고 머리 줄을 고치는 안 | 실행 | 제안 |
+| 2-summary (6) 절의 계층 그림 · 3-answer 9 | 구조 | 계층 그림이 `ConnectTimeout` 을 `Timeout` 아래에만 그린다 — 「원본이 보인 계층」 아래에 「실제 코드의 계층」(`ConnectTimeout` 이 두 부모 아래)을 하나 더 두고, 정답 9 에 「연결 타임아웃은 `ConnectionError` 로도 잡힌다」를 잇는 안 | 위 `exceptions.py` | 제안 |
+| 2-summary:125 ~ 126 | 구조 | 「지수 백오프 — 예: 1초 → 2초 → 4초」는 일반 뜻풀이로는 맞지만 바로 위의 `Retry` 가 실제로 내는 값(0 · 2 · 4초)과 다르다 — 예를 「2초 → 4초 → 8초」처럼 `Retry` 와 겹치지 않는 수로 바꾸는 안 | 위 실행 | 제안 |
+| 2-summary 전체 | 사실 | 가장 새 판(requests 2.34.2 · urllib3 2.x 의 지금 판)으로는 돌리지 않았다 — 코드와 문서는 두 저장소의 `main` 으로 읽었고 실행은 이 PC 에 깔린 2.31.0 · 2.0.7 이다 | [requests `HISTORY.md`](https://github.com/psf/requests/blob/main/HISTORY.md): "2.34.2 (2026-05-14)" | 확인하지 못함 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 10 · 질문정답 3 · 낡음 3 · 이해 0 · 문장 0 · 구조 제안 3 · 확인하지 못함 1.
+
+### 묶음 04 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험 387 · 동기화 시험 35 통과 · `gen_area_readme.py --check` 통과.
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(31 · 17 · 20 · 21 · 18)와 `3-answer.md` 의 `### N.` 수(10 · 9 · 9 · 9 · 9)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: 없다(`1-question.md` 다섯 모두 `origin/main` 과 같다).
+- 정리 글에서 바뀐 줄: 5 · 6 · 16 · 21 · 17 줄 — 모두 정리 글의 2할에 한참 못 미친다.
+- 커밋: 주제마다 하나씩.
+
+### 다음 묶음이 알아야 할 것
+
+- 「CPython 구현 · 버전 의존(확인 필요)」이라고만 적힌 줄이 실제로 그 사이 바뀐 곳이 둘 있었다 — `gc` 의 기본 임계값(3.13 부터 `(2000, 10, 10)`)과 `sys.getrefcount` 의 「늘 하나 크다」(3.14 부터 함수 안에서는 아니다). 글의 「실행 결과」는 3.12.3 의 것이라 지금 판(3.14 · 3.15)의 배포본을 저장소 밖에 받아 정답 코드를 다시 돌려 견주면 달라진 줄이 바로 드러난다. 한 번 실렸다가 되돌려진 변경(3.14.0 ~ 3.14.4 의 점진적 GC)은 새 기능 글이 두 시기를 나란히 적는다 — 「바뀌었다」로만 고치지 말고 패치 판까지 본다.
+- CPython 3.14 가지에서는 내장 타입 · 내장 예외의 문서가 `Doc/library/` 가 아니라 `Doc/builtins/`(`stdtypes.rst` · `exceptions.rst`)에 있다 — 옛 경로로 받으면 404 다.
+- 원본 주석의 수치가 틀린 곳이 또 있었다(`backoff_factor=1` 의 「1초, 2초, 4초」 → 0 · 2 · 4초). 라이브러리 주제는 「실행하지 않음」이라고 적혀 있어도 이 PC 에 깔린 판으로 돌고, 네트워크가 필요한 동작은 `http.server` 로 세운 작은 서버로 볼 수 있다.
+- 「~ 같은 조합이 두 번 들어간다」처럼 예를 든 줄은 그 예가 예제 입력에서 실제로 나오는지 돌려 본다(15 의 `[-1, -1, 2]` 는 `[-1, 0, 1]` 이었다).
+- 다른 영역에 알릴 것: `cs/language/09-memory-management-models/2-summary.md` 83줄이 기본 임계값 `(700, 10, 10)` 을 3.12 의 실험 값으로 적는다(3.12 로 한정해 적어 틀리지는 않다) — 3.13 부터 `(2000, 10, 10)` 이라는 것과 3.14.0 ~ 3.14.4 의 세대 구조를 한 줄 더할 만하다. `cs/foundations/variables-and-memory/README.md` 256 ~ 262줄의 `sys.getrefcount(None)  # 4294967295` 는 3.12 · 3.13 의 값이고 3.14 · 3.15 에서는 3221225472 다.
