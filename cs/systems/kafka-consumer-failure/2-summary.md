@@ -6,7 +6,7 @@
 발행 측만 설명하면 "메시지를 보냈다"까지만 보장하고, **"처리됐다"는 보장하지 못한다.**
 
 > **컨슈머 오프셋(consumer offset)** — 컨슈머가 "내가 이 파티션을 어디까지 읽었다"를 표시하는 커서(숫자 하나).\
-> 예: 오프셋 105를 커밋했다면 재시작 시 106부터 읽는다. 이 커밋 시점이 모든 신뢰성 논의의 중심이다.
+> 예: 오프셋 105까지 처리했다면 106을 커밋하고(커밋하는 값은 "다음에 읽을 위치"다), 재시작 시 106부터 읽는다. 이 커밋 시점이 모든 신뢰성 논의의 중심이다.
 
 ---
 
@@ -107,7 +107,8 @@ poll → 오프셋 커밋 → 처리 중 크래시
 결과: 재시작 시 이미 커밋된 지점 이후부터 읽음 → 건너뜀 = 유실
 ```
 
-자동 커밋은 백그라운드에서 주기적으로 커밋하므로, **처리 완료와 무관하게 커밋될 수 있다** → **at-most-once**.
+자동 커밋은 백그라운드에서 주기적으로 커밋하므로, **처리 완료와 무관하게 커밋될 수 있다** → **at-most-once**.\
+단, 늘 그런 것은 아니다 — `poll()`이 돌려준 레코드를 다음 `poll()`이나 `close()` 전에 모두 처리하면 자동 커밋으로도 at-least-once가 된다(KafkaConsumer Javadoc). 레코드를 다른 스레드에 넘기는 것처럼 이 조건을 어길 때 커밋이 처리를 앞질러 유실이 난다.
 
 #### 케이스 B — 처리 후 커밋
 
@@ -234,6 +235,9 @@ public void dlt(OrderEvent e, @Header(KafkaHeaders.ORIGINAL_TOPIC) String topic)
 }
 ```
 
+이 설정의 재시도 간격은 1초 → 3초 → 9초다(시도 4번 = 첫 시도 1 + 재시도 3. 위 그림의 1s·10s·1m은 단계마다 간격이 늘어난다는 예시다).\
+위 코드는 Spring Kafka 3.x까지의 꼴이다. 4.0부터는 Spring Retry 의존이 빠지면서 `backoff = @Backoff(...)`가 `backOff = @BackOff(...)`로 바뀌었다.
+
 #### DLT 운영 (자주 빠뜨리는 부분)
 
 - **DLT 유입 건수에 알림을 건다.** 안 그러면 조용히 유실된 것과 같다.
@@ -266,7 +270,7 @@ public void dlt(OrderEvent e, @Header(KafkaHeaders.ORIGINAL_TOPIC) String topic)
 - **리밸런싱 중 커밋 유실**: `ConsumerRebalanceListener.onPartitionsRevoked`에서 커밋한다.
 - **정적 멤버십(`group.instance.id`)**: 배포로 인한 불필요한 리밸런싱을 억제한다.
 
-> **리밸런싱(rebalancing)** — 그룹 내 파티션 배분을 다시 정하는 것. 이 동안 소비가 멈춘다.\
+> **리밸런싱(rebalancing)** — 그룹 내 파티션 배분을 다시 정하는 것. 기본 할당 방식(eager)에서는 이 동안 가진 파티션을 모두 내놓아 소비가 멈춘다(협력적(cooperative) 방식은 옮겨 갈 파티션만 내놓는다).\
 > 예: 처리가 느려 컨슈머가 죽은 걸로 판단되면 리밸런싱이 돌고, 그 사이 커밋 못한 메시지가 다른 컨슈머에서 재처리된다.
 
 **비용** — 리밸런싱은 소비를 멈추고 재처리를 유발한다. 처리 시간·`max.poll.records`·정적 멤버십으로 빈도를 줄이는 게 표준 처방이다.
@@ -297,7 +301,7 @@ public void dlt(OrderEvent e, @Header(KafkaHeaders.ORIGINAL_TOPIC) String topic)
 - **컨슈머 오프셋(consumer offset)** — 컨슈머가 어디까지 읽었는지 표시하는 커서(숫자).
 - **보존형 로그(retention log)** — 소비돼도 메시지를 지우지 않고 보존 기간 동안 두는 저장 방식.
 - **at-most-once / at-least-once / exactly-once** — 각각 유실 가능 / 중복 가능 / 정확히 한 번의 전달 보장.
-- **자동 커밋(auto commit)** — 처리 완료와 무관하게 주기적으로 오프셋을 커밋하는 설정. 사실상 at-most-once.
+- **자동 커밋(auto commit)** — 처리 완료와 무관하게 주기적으로 오프셋을 커밋하는 설정. 처리가 다음 `poll()` 전에 끝나지 않으면 at-most-once가 된다.
 - **수동 커밋(manual commit)** — 처리 완료 후 코드가 명시적으로 커밋하는 방식. at-least-once의 전제.
 - **인박스 패턴(inbox pattern)** — 처리한 메시지 ID를 유니크 제약 테이블에 남겨 중복을 스킵하는 멱등 장치.
 - **멱등(idempotent)** — 같은 연산을 여러 번 해도 결과가 한 번 한 것과 같은 성질.
