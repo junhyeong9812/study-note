@@ -431,3 +431,154 @@
 - **과제 이식 글(22 ~ 27)은 회사 사례를 원본 과제의 근거 모음에서 옮겼다.** 옮기면서 따옴표 안의 문장이 원문과 달라지거나("없거나" → "읽거나") 원문보다 넓어진 곳("글이 소개한다" → "그 회사가 쓴다")이 나왔다. `27-case-refund` 의 정리 글과 정답에 같은 Twilio 문장 · 같은 토스페이먼츠 422 가 있다 — 같은 근거로 고친다.
 - 과제 이식 글은 **체크리스트의 구획(A ~ J) 가운데 정리 글에 빠진 것**이 없는지 질문의 절 이름과 맞춰 본다(22 는 F 가 빠져 있었다).
 - medium.com 과 dev.mysql.com · techblog.woowahan.com 은 `curl` 이 막힌다. 뒤의 둘은 요약 도구로 열렸고 medium 은 그것도 막혔다. Azure 아키텍처 센터는 `learn.microsoft.com` 의 HTML 을 그대로 받으면 된다(GitHub 의 원고 저장소는 열리지 않았다).
+
+## 묶음 05 (2026-12-23 · 기준 `a94837e9` — 묶음 04 의 끝)
+
+공통: 이 일곱 주제에는 `4-study.md` 가 없다(볼 것 없음). 23 ~ 27 은 과제 이식 글이라 원본 과제의 지문 · 체크리스트 · 근거 모음과 대조했고, 근거 모음이 든 바깥 글은 원문을 `curl` 로 받아 대조했다(받아 둔 원문은 저장소에 싣지 않았다). 28 은 01 ~ 27 의 장애 시나리오를 가리키는 색인이라, 가리킴(`NN-k`)이 실재하는지와 옮겨 적은 메시지 · 수치가 가리킨 글에 있는지를 작은 스크립트와 눈으로 대조했다. 22 의 구조 제안("한눈에" 절과 되풀이되는 용어 상자)과 저장소 밖 절대 경로 문제는 23 ~ 27 에도 그대로 해당한다 — 22 의 기록에 한 번 적었으므로 여기서 다시 세지 않는다.
+
+### 23-case-coupon-issue
+
+본 것: `2-summary.md` 316줄 · `1-question.md` 108줄 · `3-answer.md` 320줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:146 | 사실 | 따옴표 안 "전체가 과부하일 때 재시도는 부하를 늘리고 복구를 막는다" → "… 부하를 늘리고 복구 가능성을 낮춘다" | Slack "Slack's Incident on 2-22-22" <https://slack.engineering/slacks-incident-on-2-22-22/>: "when the whole system is in overload, retries increase load and make recovery less likely". 정답 5 의 같은 인용은 이미 "복구 가능성을 낮춘다"였다 | 고침 |
+| 2-summary.md:257 · 3-answer.md:167 | 사실 | "캐시 25%가 빈 채로 교체" → "Consul 에이전트를 플릿의 25%에서 올리는 단계에서 memcached 노드가 차례로 빠져 빈 노드로 교체" | 같은 글: "The PBR step on February 22 updated Consul on 25% of the fleet" · "When the agent restart occurs on a memcached node, the node that leaves the service catalog gets replaced by Mcrib. The new cache node will be empty" · "As cache nodes were removed sequentially from the fleet". 25% 는 캐시가 빈 비율이 아니라 에이전트를 올린 단계의 크기다 | 고침 |
+| 2-summary.md:289 | 질문정답 | "짝이 되는 실습" 줄의 상자 넷에 축 이름을 붙임 — `01-lost-update`(A 수량) · `02-toctou-idempotency`(B 인당 제한) · `03-partial-failure`(C 응답 시점) · `05-read-consistency`(F 조회) | 질문 8 이 "축(A·B·C·F)은 어느 박스와 각각 짝인가"를 묻는데 정리 글에는 상자 이름만 있고 어느 축의 짝인지가 없었다. 원본 체크리스트의 "연결된 디버깅 박스" 표 | 고침 |
+| 3-answer.md:304 | 이해 | "`CHECK (remaining >= 0)`으로 DB가 상한을 지킨다" → "… 남은 수량이 음수가 되는 것을 DB가 막는다" | 식은 남은 수량의 아래쪽 끝을 지키는데 "상한"이라고 적혀 있었다(발급 수의 상한이라는 뜻으로만 읽힌다) | 고침 |
+| 2-summary.md:261 · 3-answer.md:194 · 255 | 사실 | Netflix 분산 카운터(`event_time + event_id + event_item_key` · rollup) | 원문(netflixtechblog.com — medium)이 403 으로 막혔다. 원본 과제의 근거 모음과는 맞는다 | 확인하지 못함 |
+
+그대로 둔 것: 정리 글의 "나머지 축 — 짧게"에는 F(조회)가 없지만 응답 시점 절(129줄)이 복제 지연과 "(F)"를 다루고 질문 4 의 답도 거기 있다.
+
+대조해 맞은 것: 올리브영 "올영세일 선착순 쿠폰"("평균 미발급률 : 약 0.014% (10,000건당 약 1.4건 수준)" · "‘GET’과 ‘INCR’ 로직이 분리되어 수행" · "온라인몰 앞단에서 선차감" · "선차감했던 수량을 다시 원상복구(Rollback)" · "발급 정확도는 100%로 향상 되었고, 미발급 건수는 0건") · Slack 같은 글("scatter query" — "sends the query to every shard in the keyspace" · "Metastable States in Distributed Systems") · AWS "Exponential Backoff And Jitter" <https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/>("the total amount of work done by the system increases with N2" · "In the case with 100 contending clients, we’ve reduced our call count by more than half") · Shopify "We replaced Redis with MySQL for inventory reservations" <https://shopify.engineering/scaling-inventory-reservations>("those two operations couldn't be wrapped in a single atomic step" · "we tell a buyer something is sold out when it isn't, and the merchant loses a sale") · incident.io "Building Workflows, Part 2"(`once_for` 열) · 원본 체크리스트의 구획 A ~ I 와 자가 채점 표.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 24-case-stock-deduct
+
+본 것: `2-summary.md` 321줄 · `1-question.md` 106줄 · `3-answer.md` 312줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:296 | 질문정답 | "짝이 되는 실습" 줄에 축 이름을 붙임 — `01-lost-update`(A 차감 방식) · `04-lock-ordering`(B 잠금 순서) · `02-toctou-idempotency` · `06-retry-duplication`(C 멱등성) · `03-partial-failure`(F 부분 실패) | 질문 8 이 축과 상자의 짝을 묻는데 정리 글에는 상자 이름만 있었다. 원본 체크리스트의 표 | 고침 |
+| 1-question.md:19~21 · 3-answer.md:147 | 구조 | 정답 5 가 지문의 배경으로 따옴표에 넣은 "결제 화면에서 이탈하는 사용자가 많아"는 원본 지문에는 있지만 질문 글이 옮긴 지문 발췌에는 빠져 있다. 발췌에 그 구절을 되살리는 안 | 질문의 글을 바꾸는 일이라 고치지 않았다(질문이 틀린 것은 아니다 — 답은 정리 글의 예약 절로 풀린다) | 제안 |
+| 2-summary.md:269 · 3-answer.md:107 · 263 | 사실 | Netflix 분산 카운터 | 23 과 같은 까닭(원문 403) | 확인하지 못함 |
+
+그대로 둔 것: 정리 글의 저장소 선택 그림("Redis 먼저 성공 + DB 실패 = 언더셀 / DB 먼저 성공 + Redis 실패 = 오버셀")은 재고 수를 두 곳에 두는 일반 모양의 풀이다. Shopify 의 글이 적은 방향("overselling (item sold but was never deducted from the ledger) or underselling (item deducted and still marked reserved)")은 예약과 원장을 나눈 모양이라 풀이가 다르지만, 글은 방향을 Shopify 의 것으로 적지 않았다.
+
+대조해 맞은 것: Shopify 같은 글("one row per inventory unit instead of one row per item" · "capped at 1,000 per item/location combination" · "from REPEATABLE READ (MySQL default) to READ COMMITTED" · "The fix was to standardize the order: reserve always DELETEs from the units table firs…") · Shopify "Mitigating Deadlocks in High Concurrency Environments" <https://shopify.engineering/mitigating-deadlocks-in-high-concurrency-environments>("Despite the fact that each process is targeting a different set of `transaction` records, the lock requirements amongst them can overlap" · "a gap lock will target the actual record being updated and the one right before it in the index structure" · 복합 기본 키) · incident.io "Debugging deadlocks in Postgres" <https://incident.io/blog/debugging-deadlocks-in-postgres>("having been placed in a map before being converted back into a slice" · "Postgres acquires locks individually and sequentially during a bulk insert, rather than locking all affected rows at the beginning of the statement") · Mercari "デッドロックおじさん戦記"("トランザクション中で存在しない行に対してUPDATEなどを実行すると、インデックスのスキマ全域に対してロックがかかります") · 원본 체크리스트의 구획 A ~ I · 글이 "CHECKLIST 원문"으로 옮긴 문장 둘 · 정답 10 의 대기 그래프 논증(잠금 순서를 지키면 기다리는 행의 번호가 화살표를 따라 커지기만 한다).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 25-case-settlement-report
+
+본 것: `2-summary.md` 323줄 · `1-question.md` 110줄 · `3-answer.md` 325줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:122 · 258 · 3-answer.md:140 · 254 · 256 | 사실 | "replica는 '건강'했고 그냥 뒤처져 있어서 알람에도 안 걸렸다" · "알람 임계치에도 안 걸렸다" → "replica는 뒤처진 것이 아니라 정상이었다 — 워커가 평소의 복제 지연보다 빨리 읽었을 뿐이라 'replica가 뒤처졌다'는 알람으로는 잡히지 않는다" (다섯 곳을 같은 뜻으로) | incident.io "Don't add a read replica until you've read this" <https://incident.io/blog/dont-add-a-read-replica-until-youve-read-this>: "the time between publishing a message to the message queue and the worker pulling that message to process it be shorter than the replication lag to the replica. This wasn’t because the replica was falling behind, it was doing just fine, it was just that occasionally the event was processed incredibly quickly". 원문은 replica 가 뒤처지지 않았다고 적고, 알람의 임계치 이야기는 없다(오히려 오류가 알림으로 왔다 — "not something we wanted to keep getting alerted on"). 질문 8 의 "알람에는 왜 안 걸렸는가"는 replica 의 지연 알람으로 읽으면 그대로 답이 되어 고치지 않았다 | 고침 |
+| 2-summary.md:262 · 3-answer.md:267 | 사실 | "예외를 안 던지는 실패(0.1% 미스케줄)" · "'… 0.1%가 스케줄되지 않았다' — … 에러 리포팅에 안 잡혔다"(일어난 일처럼) → "그 회사가 든 예 — 결제의 0.1%가 스케줄되지 않는 버그" · "Monzo가 든 예: '… 예정대로 스케줄되지 않는' 경우 — 예외가 없으면 에러 리포팅에 안 잡힌다" | Monzo "Processing payments safely at scale" <https://monzo.com/blog/2022/02/08/processing-payments-safely-at-scale>: "These coherence checks could catch issues such as: the scheduling service has a subtle bug that means 0.1% of payments are not being scheduled as expected" · "Consider the example where …". 실제 사고가 아니라 점검이 잡을 수 있는 일의 예다 | 고침 |
+| 2-summary.md:94~96 · 3-answer.md:92~94 | 사실 | 커서 쿼리의 절 순서 `ORDER BY … / WHERE … / LIMIT` → `WHERE … / ORDER BY … / LIMIT` | SQL 의 `SELECT` 는 `WHERE` 가 `ORDER BY` 앞에 온다(정답은 `sql` 코드 블록이라 그대로는 문법 오류). 같은 글 정답 14 의 예는 이미 `WHERE … LIMIT` 차례다 | 고침 |
+| 2-summary.md:254 | 질문정답 | INSERT-only 용어 상자의 "예: 감사 가능 + 데드락 감소." 뒤에 "— 기존 행을 고치지 않으니 여러 트랜잭션이 같은 행의 잠금을 서로 다른 순서로 잡을 일이 준다."를 더함 | 질문 8 이 "INSERT-only 원장이 감사 외에 데드락까지 줄이는 이유"를 묻는데 정리 글에는 결과만 있고 까닭이 없었다(정답 8 에만 있었다) | 고침 |
+| 2-summary.md:297 | 질문정답 | "짝이 되는 실습" 줄에 축 이름을 붙임 — `05-read-consistency`(A 합계 일치 · B 페이지네이션 · C read replica) · `03-partial-failure`(D 추적 가능성) | 질문 8 이 축(A·B·C·D)과 상자의 짝을 묻는다. 원본 체크리스트의 표 | 고침 |
+
+그대로 둔 것: Cloudflare 의 "약 60개에서 200개 초과로 두 배"는 수가 어색하지만(60 의 두 배는 120) 원문의 세 문장을 그대로 이은 것이다("That feature file, in turn, doubled in size" · "that limit is set to 200, well above our current use of ~60 features" · "the bad file with more than 200 features"). 토스페이먼츠의 "5분 간격"은 원문이 "매시 5분 간격으로 실행되어"라고 적는다 — 같은 글의 다른 배치는 "매 5분마다"다.
+
+대조해 맞은 것: 토스페이먼츠 "레거시 정산 개편기"("하나의 거대한 쿼리로 처리" · "거래 A, B, C 중 어떤 건에서 오류가 났는지 추적이 불가능" · "다른 목적(예: 가맹점별·상품별 조회)에 데이터를 재활용하기도 어려웠어요") · 같은 시리즈 5편("INSERT-only 원칙으로 변경했습니다. 이로써 데이터의 불변성을 보장하고, 데드락을 방지하며" · "매시 5분 간격으로 실행되어 복제 지연을 고려하면서 누락된 데이터를 재적재") · Cloudflare "18 November 2025 outage" <https://blog.cloudflare.com/18-november-2025-outage/>(11:20 UTC 시작 · "As of 17:06 all systems at Cloudflare were functioning as normal" — 약 5시간 46분 · "the file was being generated every five minutes") · incident.io 같은 글("something between 0.1 and 0.5% of messages" · LSN 비교 · "we just keep nacking the messages … with exponential backoff") · GitHub "October 21 post-incident analysis" <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/>("restored in 43 seconds" · "24 hours and 11 minutes of service degradation" · "We believe that the extended degradation of service was worth ensuring the consistency of our users’ data" · "prioritize data integrity over site usability and time to recovery") · PostgreSQL 기본 격리 수준(READ COMMITTED — 문장마다 스냅샷)과 MySQL InnoDB 기본(REPEATABLE READ) · 원본 체크리스트의 구획 A ~ H.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 3 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 26-case-delivery-webhook
+
+본 것: `2-summary.md` 312줄 · `1-question.md` 105줄 · `3-answer.md` 306줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:246 | 사실 | "토스는 body 가 다르면 422·진행 중이면 409" → "토스페이먼츠는 진행 중이면 409(body 가 다르면 422라는 구분은 그 회사 글이 IETF 초안의 제안으로 소개한다)" | 묶음 04 의 22 와 같은 근거 — 토스페이먼츠 "멱등성이 뭔가요?": "IETF 명세를 살펴보면 아래 세 가지 시나리오에 대응하는 방법을 제안하고 있어요". 같은 회사의 API 문서에 실린 멱등키 에러는 400 과 409 둘이다 | 고침 |
+| 2-summary.md:95 | 질문정답 | (없음) → 중복 수신 절에 한 줄: 중복으로 판정한 이벤트에는 200 을 주고 조용히 버린다 · 클라이언트가 재시도하는 API 는 같은 키의 재요청에 첫 응답을 다시 줄지 · 충돌로 답할지 · 진행 중을 구분할지를 정해 문서로 고정해야 한다 | 질문 8 이 "웹훅 수신 API와 클라이언트 재시도 API의 멱등 응답 계약은 어떻게 다른가"를 묻는데 정리 글에는 그 이야기가 없었다(정답 8 과 원본 근거 모음의 "멱등 응답 계약 참고"에만 있었다) | 고침 |
+| 2-summary.md:247 | 질문정답 | Segment 줄 끝에 "— 창을 시간이 아니라 크기로 잡으면 트래픽이 갑자기 늘어도 저장 공간의 상한이 고정된다(대신 창의 시간 폭이 줄어든다)"를 더함 | 질문 8 이 "크기 기반인 것의 이점"을 묻는데 정리 글에는 "크기 기반"이라는 말만 있었다. Segment "Delivering billions of messages exactly once" <https://www.twilio.com/en-us/blog/insights/exactly-once-delivery/>: "we decided to limit by size rather than limit to a set time window. This allows us to set a max size for each RocksDB instance, and deal with sudden spikes or increases in load. The side-effect is that this can lower the de-duplication window to under 24 hours" | 고침 |
+| 2-summary.md:283 | 질문정답 | "짝이 되는 실습" 줄에 축 이름을 붙임 — `06-retry-duplication`(A 중복 수신) · `02-toctou-idempotency`(A의 조회 후 처리) · `03-partial-failure`(C · D 유실) | 질문 8 이 축(A·C·D)과 상자의 짝을 묻는다. 원본 체크리스트의 표 | 고침 |
+| 2-summary.md:158 · 3-answer.md:97 · 180 | 사실 | Uber 의 DLQ(Kafka Consumer Proxy — 느린 Visa 가 Mastercard 를 막는 예) · 순번을 가진 entity change log | 원문 두 편(uber.com)이 406 으로 막혔다. 원본 과제의 근거 모음과는 맞는다 | 확인하지 못함 |
+
+그대로 둔 것: 정리 글 · 정답의 "at-least-once 선언"은 2026-09-28 의 정정 줄이 이미 "중복 가능 선언"으로 바로잡아 읽게 한다.
+
+대조해 맞은 것: incident.io "Building Workflows, Part 2"("Pub/Sub could deliver this message to more than one consumer, causing two consumer to attempt execution of the same workflow run concurrently") · Segment 같은 글("approximately 0.6% of events that are ingested within a 4-week window are duplicate messages" · "a 0.6% discrepancy can mean the difference between a profit and a loss of millions" · "1.5 TB worth of keys" · "approximately 60B keys") · CircleCI 사고 보고 <https://status.circleci.com/incidents/kvzp8x242n34>("On December 2, 2025, at 16:20, we deployed a code change to workflow status computation that introduced a race condition" · "38 projects were impacted by the auto-rerun issue with a total of 33,135 duplicate workflows created" · "approximately 3,500 jobs were delayed" · "8,000 jobs became stuck in a canceling state") · Grab "Turbocharging GrabUnlimited with Temporal"("This generates a new idempotency key, meaning the Reward system wouldn’t recognize the retry and will award Benefits1 twice") · AWS 사고 요약 <https://aws.amazon.com/message/101925/>("started at 11:48 PM PDT on October 19" · "the first Enactor (which had been unusually delayed) applied its much older plan to the regional DDB endpoint, overwriting the newer plan" · "all IP addresses for the regional endpoint were immediately removed") · GitHub 2018("over five million hook events and 80 thousand Pages builds queued" · "~200,000 webhook payloads that had outlived an internal TTL and were dropped") · AWS Builders' Library("recording the idempotent token and all mutating operations … must meet the properties for an atomic, consistent, isolated, and durable (ACID) operation") · 원본 지문과 체크리스트의 구획 A ~ J · 자가 채점 표.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 3 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 27-case-refund
+
+본 것: `2-summary.md` 341줄 · `1-question.md` 139줄 · `3-answer.md` 455줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:93 · 3-answer.md:80 · 432 | 사실 | 정리 글 "토스페이먼츠는 body 다르면 422/진행 중 409" → "토스페이먼츠는 진행 중이면 409(body가 다르면 422라는 구분은 그 회사 글이 IETF 초안의 제안으로 소개한다)" · 정답 2 "토스페이먼츠는 **422**(body 가 다르면)" → "IETF 초안은 **422**(body 가 다르면)를 제안하고(토스페이먼츠의 글이 이 제안을 소개한다)" · 정답 13 "토스페이먼츠식 선택이고" → "토스페이먼츠의 글이 IETF 초안의 제안으로 소개한 구분이고" | 묶음 04 의 22 와 같은 근거(토스페이먼츠의 글과 API 문서). IETF 초안 `draft-ietf-httpapi-idempotency-key-header`: "the resource SHOULD reply with an HTTP 422 status" | 고침 |
+| 2-summary.md:269 · 3-answer.md:224 | 사실 | "잔액을 읽거나 쓸 수 없으면 …" → "잔액 데이터가 없거나 잔액을 쓸 수 없으면 청구하지도, 정지하지도 않는다" (따옴표 안의 문장 둘) | 묶음 04 의 22 와 같은 근거 — Twilio "Billing Incident Post-Mortem": "if billing balances don’t exist or cannot be written, the system will not suspend accounts or charge credit cards" | 고침 |
+| 2-summary.md:307 | 질문정답 | "짝이 되는 실습" 줄에 축 이름을 붙임 — `02-toctou-idempotency` · `06-retry-duplication`(A 멱등성) · `01-lost-update`(B 누적 상한) · `03-partial-failure`(C 부분 실패) · `04-lock-ordering`(C 잠금 순서) | 질문 9 가 축(A·B·C)과 상자의 짝을 묻는다. 원본 체크리스트의 표 | 고침 |
+| 3-answer.md:187 · 203 · 349 | 구조 | 정답 4 · 8 의 본문은 "1단계와 2단계(PG 결과) 기록이 남아"라고 적고 바로 아래 2026-09-28 의 정정 줄이 "2) PG 호출은 우리 DB에 기록을 남기지 않는다"로 뒤집는다(정리 글 135줄 · 139줄도 같은 꼴). 정정 줄을 본문에 녹여 한 번만 말하게 고쳐 쓰는 안 — 이 글에는 정정 줄이 여덟 군데다 | 본문과 정정이 나란히 있어 읽는 사람이 두 번 읽어야 한다. 글의 큰 줄기를 다시 쓰는 일이라 고치지 않았다 | 제안 |
+| 2-summary.md:87 · 95 · 141 · 260 · 3-answer.md:62~63 · 86 · 112 · 307 · 361~372 | 사실 | Airbnb(request-level 과 entity-level 키 · Orpheus 의 3단계 · row-level lease 락 · master 에서만 읽고 쓰기 · 5XX/4XX 분류) | 원문(medium.com)이 403 으로 막혔다(묶음 04 와 같다). 원본 과제의 근거 모음과는 맞는다 | 확인하지 못함 |
+| 2-summary.md:272 · 3-answer.md:388 · 395 | 사실 | Uber(immutable Money Order · 합이 0 인 복식부기) | 원문(uber.com)이 406 으로 막혔다. 원본 과제의 근거 모음과는 맞는다 | 확인하지 못함 |
+
+그대로 둔 것: 정리 글 162줄의 정정(3,334원 · 3,332원의 예)은 다시 계산해 맞았다 — 3,334 ÷ 3 = 1,111.33…(버림 1,111 × 3 = 3,333, 1원 모자람) · 3,332 ÷ 3 = 1,110.67(반올림 1,111 × 3 = 3,333, 1원 넘침). 안분 예(2만/5만 = 40% → 포인트 1,200원 · 현금 18,800원)도 맞다.
+
+대조해 맞은 것: Grab 같은 글("If step 3 fails due to an outage, and the step is retried and re-queued in SQS, it would restart from step 1" · "If the “AssignBenefits2” step fails, and the process is retried by Temporal, it will restart directly from that step, thus preventing the double awarding") · Atlassian "Post-Incident Review on the Atlassian April 2022 outage" <https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage>("an immediate deletion of 883 sites (representing 775 customers) between 07:38 UTC and 08:01 UTC on Tuesday, April 5th, 2022" — 23분 · "The outage spanned up to 14 days for a subset of these customers" · "It did not cross-check the provided cloud site IDs to validate whether they referred to the Insight App or to the entire site" · "Establish universal “soft deletes” across all systems") · Shopify "Building Resilient Payment Systems" <https://shopify.engineering/building-resilient-payment-systems>("the MismatchCaptureStatusAnomaly, expressing the status of a captured local charge wasn’t the same as the status as returned by our financial partners") · AWS Builders' Library("we return a validation error indicating a parameter mismatch between idempotent requests" · "limit the time period to the lifetime of the resource, plus an interval after which it is reasonable to assume that any late arriving requests would either have arrived or would no longer be valid") · 토스페이먼츠 API 문서("멱등키는 처음 요청에 사용한 날부터 15일간 유효합니다. 처음 요청한 날부터 15일이 지났다면 새로운 멱등키로 요청하세요") · 원본 지문("평균 800ms, 간혹 5초 이상")과 체크리스트의 구획 A ~ J.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### 28-api-symptom-index
+
+본 것: `2-summary.md` 461줄 · `1-question.md` 19줄 · `3-answer.md` 99줄.
+
+본 것 · 문제 없음.
+
+대조한 법: 이 글이 가리키는 `NN-k`(줄 머리의 그림과 표를 합쳐 150여 곳)를 작은 스크립트로 뽑아 01 ~ 27 의 「장애 시나리오와 대처」 절에 그 번호의 시나리오가 실재하는지 확인했다(빠진 것 0). 표의 줄마다 가리킨 시나리오의 제목을 나란히 놓고 증상과 맞는지 읽었다(어긋난 것 0). 표에 옮겨 적은 메시지 · 수치는 가리킨 글의 실험 출력에서 찾아 대조했다 — `payment 행 4` · `{201=1, 409=9}`(05) · `중복 40` · `누락 33` · `233.113 ms` · `0.120 ms`(06) · Jackson 2.19.2 / 3.0.0 의 `FAIL_ON_UNKNOWN_PROPERTIES`(07) · `9007199254740992  safe? false` · `1234567890123456800`(08) · 실험 C 의 도착 순서와 `600s`(09) · `도착 3통` · `도착 1통`(10) · L1 ~ L4 의 줄과 `{200=2, 412=18}`(11) · `366.446` · `2879.601` · `16880kB` · `1299.773` · `4.046` · `76.107`(12) · `{"syncReports":2,"asyncReports":0}`(13) · `84 … 64` · `23 … 3` · `267/300` · `99 … 1/10`(14) · `4194304` · `UNKNOWN(2)`(15) · `RSS 83MB → 292MB`(16) · `SQL 101` · `275541` · `1112`(17) · `3053` · `307`(19) · `"POST /graphql":5`(18) · `서버 도착=19 … 5xx=11`(03) — 모두 가리킨 글과 같다. 앞선 묶음이 고친 01 ~ 22 의 문장(09 의 Stripe 재전송 기간 · 05 의 초안 판 · 22 의 토스페이먼츠 422)은 이 색인이 옮긴 대목과 겹치지 않는다.
+
+그대로 둔 것: binary64 의 "2^60~2^61 구간에서는 인접한 표현 가능 값 사이가 256"은 다시 계산해 맞았다(2^(60−52) = 256).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 29-api-incidents
+
+본 것: `2-summary.md` 322줄 · `1-question.md` 19줄 · `3-answer.md` 91줄.
+
+고칠 것 없음.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:82~121 · 3-answer.md:47~64 | 사실 · 낡음 | Optus 사건의 인용(OAIC 2025-08-08 보도자료 · Optus 2022-09-22 보도자료 · ACMA 소송을 옮긴 보도)과 "2026-10-04 기준 두 소송의 판결·제재금 확정 여부는 확인하지 못했다" | OAIC · Optus 의 원문은 `curl` 과 요약 도구 모두 403 으로 막혔고 CSO Online 의 글은 주소를 찾지 못했다. 2026-12-23 의 검색에서도 두 소송의 판결을 알리는 글은 찾지 못했다(2차 자료 — 2026년의 글 하나는 OAIC 의 소송이 진행 중이라고 적는다). 글은 날짜를 박아 "확인하지 못했다"고 적으므로 그대로 둔다 | 확인하지 못함 |
+
+다시 돌린 것: 실험 A 를 Node 18.19.1 로 다시 돌렸다(글은 Node v22.23.2 — 판이 다르다. `BigInt` 와 `JSON.parse` 의 동작은 같다). `twepoch = 2010-11-04T01:42:54.657Z` · 2^53 을 넘는 시각 `2010-11-28T22:14:18.305Z` · 공지의 시험 값 → `10765432100123458000` · 2026-10-04 의 ID `2106534764344389632`(61비트) · 연속 1000개 → 서로 다른 값 5개 · 원래 값과 다른 것 996개 · `2106534764344389633 -> 2106534764344389600` · 문자열 1000개 일치 · 경계 두 값이 글과 글자까지 같았다. 관찰의 계산(2006 epoch 였다면 2^31 ms 의 약 68배 · 60비트 · 2^31 ms = 약 24.86일)도 같은 스크립트로 다시 나왔다(67.92 · 60 · 24.855). 실험 B(서버 셋)는 다시 돌리지 않았다 — 코드가 발췌뿐이다. 출력의 셈(5000 = 999 + 4001)은 맞는다.
+
+대조해 맞은 것: Snowflake 저장소 `snowflake-2010` 태그의 `README.mkd`("As we at Twitter move away from Mysql towards Cassandra, we've needed a new way to generate id numbers. There is no sequential id generation facility in Cassandra" · "machines generating ids should not have to coordinate with each other" · "(they let you look things up "since this id")" · "we need to keep our ids under 64bits" · "time - 41 bits (millisecond precision w/ a custom epoch gives us 69 years)" · "configured machine id - 10 bits" · "sequence number - 12 bits - rolls over every 4096 per machine") · `IdWorker.scala`(`twepoch = 1288834974657L` · `workerIdBits = 5L` · `datacenterIdBits = 5L` · `sequenceBits = 12L` · 식) · GitHub API 의 저장소 생성 시각 `2010-06-01T20:32:15Z` 와 커밋 이력(`eacb6135ae` 2010-11-03T21:53:37Z "update the twepoch" · `5d1ccf6437` 2010-11-04T01:17:54Z · `1cd0af14db` 2010-11-04T01:44:21Z "another twepoch" · 마지막 변경 2012-03-01) · Twitter 개발자 그룹의 2010-10-19 공지와 후속 답 <https://groups.google.com/g/twitter-development-talk/c/ahbvo3VTIYI>("some programming languages such as Javascript cannot support numbers with >53bits" · 일정표의 세 날짜 · "Status, User, Direct Message and Saved Search IDs in the Twitter API will now be returned as an integer and a string in JSON responses" · "31bits is only enough for 24 days" · "24 days after Snowflake starts counting" · "Is it safe to parse and store IDs as signed 64bit Integers? Yes.") · X 개발자 문서 "X IDs" <https://docs.x.com/fundamentals/x-ids>(2026-12-23 에 받음 — "In JavaScript, integers are limited to 53 bits" · `"10765432100123458000"` · "X API v2 … IDs are returned as strings by default" · "X API v1.1 … Returns both id (integer) and id_str (string)").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 묶음 05 의 검사
+
+- `python3 -m unittest discover -s scripts/notes/tests` — 301 OK
+- `python3 -m unittest discover -s scripts/sync/tests` — 35 OK
+- `python3 scripts/notes/check_notes.py --all` — 869 PASS / 0 FAIL
+- `python3 scripts/notes/gen_area_readme.py --check` — 생성 문서 전부 같음
+- 제목 줄: 일곱 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다. 질문의 수(14 · 14 · 14 · 14 · 15 · 10 · 10) · 정답의 수 · 번호 · 파일 목록이 `origin/main` 과 같다. 바뀐 파일은 23 · 25 · 26 · 27 의 `2-summary.md` · `3-answer.md` 와 24 의 `2-summary.md` 다. 28 · 29 는 고치지 않았다. 질문의 글은 고치지 않았다.
+- 묶음의 합: 사실 8 · 질문정답 8 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 6. 본 줄 수 4,910.
+
+### 다음 묶음이 알아둘 것
+
+- 이 영역의 주제는 이 묶음으로 끝이다(01 ~ 29).
+- **과제 이식 글의 "실패 사례"는 원본 근거 모음의 한 줄 요약을 다시 줄인 것이라, 원문이 "예"로 든 것이 "일어난 일"로 바뀌거나(Monzo 의 0.1%) 원문이 부정한 말이 들어간 곳(incident.io 의 "뒤처져 있었다")이 나왔다.** 다른 영역의 이식 글(`ops-patterns` · `domain-modeling`)도 같은 근거 모음에서 옮겼으면 같은 문장이 있을 수 있다.
+- 과제 이식 글의 질문 끝에는 "이 문제의 축은 debugging 저장소의 어느 박스와 짝인가"가 있고, 정리 글에는 상자 이름만 있었다(23 ~ 27 다섯 주제 모두).
+- netflixtechblog.com(medium) · uber.com · oaic.gov.au · optus.com.au 는 `curl` 이 막힌다. Google 그룹의 옛 글 · shopify.engineering · slack.engineering · toss.tech · incident.io · status.circleci.com · atlassian.com 은 HTML 을 그대로 받으면 된다.
