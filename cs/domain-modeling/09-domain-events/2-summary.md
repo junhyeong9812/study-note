@@ -46,7 +46,7 @@
 - 『DDD Reference』 "Domain Events" 절의 요지(원문 확인, domainlanguage.com PDF):
   - 엔티티는 지금 상태만 들고 있어 "왜 이렇게 됐나"가 드러나지 않는다. 그래서 도메인 활동을 **이산적인 이벤트의 연속**으로 모델링하고, 각 이벤트를 도메인 객체로 표현한다.
   - 소프트웨어 내부 활동을 나타내는 *시스템 이벤트*와는 구분한다.
-  - 이벤트는 과거의 기록이라 보통 불변이다. 보통 일어난 시각과 관련 엔티티의 ID를 담는다. 시스템에 입력된 시각·입력한 사람을 따로 담기도 한다.
+  - 이벤트는 과거의 기록이라 보통 불변이다. 이벤트의 설명(무슨 일이 일어났나)에 더해, 보통 일어난 시각과 관련 엔티티의 ID를 담는다. 시스템에 입력된 시각·입력한 사람을 따로 담기도 한다.
   - 쓸모가 있으면 이벤트의 식별자를 이 속성들의 조합으로 만들 수 있다. 그러면 같은 이벤트가 두 번 도착해도 같은 것으로 알아본다. (실무에서는 따로 `eventId`(UUID 등)를 붙이는 경우가 많다 — 이것은 원문이 아닌 관행이다.)
 - Evans의 2003년 책에는 이 패턴이 정식으로 없었다. 『DDD Reference』 목차는 "Domain Events"에 `*`를 달고 "`*` New term introduced since the 2004 book"이라고 적는다. Vernon 『IDDD』(2013) 견본 페이지(Pearson)의 8장 안내도 "Domain Events were not formally introduced by Eric Evans as part of DDD until after his book was published"라고 적는다.
   - *애그리거트(aggregate)*: 한 트랜잭션에서 함께 일관성을 지키는 객체 묶음. 루트를 통해서만 바꾼다. 기초는 [05-aggregates-and-invariants](../05-aggregates-and-invariants/2-summary.md).
@@ -313,7 +313,7 @@ SELECT count(*), now() - min(created_at) FROM outbox WHERE published_at IS NULL;
   - Evans, 『Domain-Driven Design Reference』 2015, "Domain Events" 절 — https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf (원문 확인)
   - Vernon, 『Implementing Domain-Driven Design』 2013, 8장 "Domain Events" — 장 구성은 Pearson 견본 페이지·O'Reilly 목차로 확인, 본문 세부는 미확인 `[?]`
   - Spring Framework 문서 "Transaction-bound Events" — https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
-  - Spring `TransactionSynchronization` Javadoc(`afterCommit`·`afterCompletion`) — https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/support/TransactionSynchronization.html
+  - Spring `TransactionSynchronization` Javadoc(`afterCommit`·`afterCompletion`) — https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/support/TransactionSynchronization.html (`current` 주소는 그때그때의 최신 판을 보여 준다 — 2026-12-23에는 7.1.1이고, 이 글이 옮긴 6.2의 두 문장은 그대로다)
   - spring-framework 이슈 #30679, #31414, #31907 — https://github.com/spring-projects/spring-framework/issues/31414
   - Spring Data Commons "Publishing Events from Aggregate Roots" — https://docs.spring.io/spring-data/commons/reference/repositories/core-domain-events.html
 - 실험 목록
