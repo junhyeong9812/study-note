@@ -370,3 +370,71 @@
 다른 모델이 정리 글 · 질문 · 정답 · 단계 학습의 사실 문장을 약 120개로 나누어 2026-12-24에 원문을 새로 받아 대조했다(RFC 9669 · man7.org · 커널 `v7.0` 태그의 문서와 소스 · bpftrace `v0.20.2`와 `v0.27.1` · Cilium 저장소). 실험은 다시 컴파일하고 돌려 출력이 글과 같았다. 고친 것은 열이다. ① 예로 든 배열 맵과 상수 키 `0`은 리눅스 6.14부터 널 검사를 빼도 검증기가 받아들인다(커널의 selftest `verifier_array_access.c`에 같은 경우가 성공으로 적혀 있다). 예를 해시 맵으로 바꾸고(바이트코드는 같다) 예외를 적었다. ② 쓴 적 없는 스택 읽기는 `CAP_PERFMON`이 있으면 거부되지 않아 조건을 달고, 그것을 묻던 바꾼 질문 하나를 범위 밖 읽기로 바꿨다. ③ "추적 전에 들어간 호출의 반환이 잡힌다"는 튜토리얼의 설명은 kretprobe의 동작과 어긋나, 두 probe가 붙는 사이의 틈으로 바로잡았다. ④ kprobe가 걸릴 때마다 트랩이 든다는 문장에 점프 최적화와 ftrace를 더했다. ⑤ 커널 잠금에 두 단계가 있음을 적었다. ⑥ 링 버퍼의 덮어쓰기 모드를 더했다. ⑦ fentry가 "트랩 대신"이라는 말과 ⑧ "받는 프로세스는 깨어나지도 않았다"는 근거가 없어 뺐다. ⑨ "helper 호출로만"에 kfunc를 더했다. ⑩ 모듈의 버그로 "커널이 죽는다"는 단정을 풀었다.
 
 남은 약한 곳: 검증기의 거부와 통과 · kprobe 붙이기 · 이벤트 손실은 root가 없어 소스와 문서로만 보았다. 특히 ①과 ②는 이 PC의 커널에 실어 확인하지 못했다. 장애 시나리오의 "가장 바쁜 순간의 것일수록 빠진다" 같은 증상 서술은 장치에서 끌어낸 것이고 빈도의 근거는 없다.
+
+## 43-debuggers-core-dumps-and-symbols — 디버거 · 코어 덤프 · 심볼 (2026-12-24)
+
+### 범위
+
+- ptrace(붙는 단위 · 시작하는 두 길 · 시그널이 올 때의 멈춤 · 읽고 쓰는 명령 · 한 명령 실행 · tracer는 하나), 브레이크포인트(`int3`을 심고 되돌리는 차례 · 디버그 레지스터 · 워치포인트의 두 구현), 심볼과 디버그 정보(`.symtab` · `.dynsym` · DWARF의 DIE · 줄 번호 표 · CFI · `.eh_frame` · build ID · 떼어 둔 디버그 파일 · debuginfod), 코어 덤프(Core 동작의 시그널 · ELF의 note와 세그먼트 · `coredump_filter` · `core_pattern`의 파일과 파이프 · 쓰이지 않는 조건 · `gcore`), 런타임의 스레드 덤프(HotSpot의 SIGQUIT · 동적 attach · Serviceability Agent), ptrace 접근 검사와 Yama `ptrace_scope`.
+- 맡은 것은 **장치**까지다. 가설을 세우고 좁히는 방법은 `engineering-practice/21`의 몫이라 가리키기만 했다. gdb의 명령은 적용 절에 코어를 여는 데 필요한 여덟 줄만 두었다.
+- 읽는 자리는 29 뒤, 30 앞이다. 폴더 번호는 43이라 커리큘럼의 5.5 소절에서 29번 줄 바로 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 43 → 44).
+- 파일: `1-question.md`(10문항 — 질문마다 쓰는 코드 · 표 · 출력이 그 질문의 몸 안에 있다) · `2-summary.md`(420줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합 · 새 질문 1) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/`의 정리 글에서 ptrace · 코어 덤프 · core dump · DWARF · 브레이크포인트 · `int3` · `core_pattern` · build-id · debuginfod · addr2line · jstack을 찾았다. 걸린 글은 "코어 덤프를 gdb로 열어 `bt`를 본다" · "strace는 ptrace로 멈춰 가며 본다"처럼 **쓰기만** 했다. build-id · debuginfod · addr2line은 한 곳에도 없었다. 정의하는 글이 없어 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: 트랩과 `int3` → SIGTRAP의 벡터 표(`os/03`) · 시그널의 기본 동작과 핸들러(`os/06`) · `.symtab` · `.dynsym` · 동적 링커(`os/29`) · 스택 프레임과 인자 레지스터 · 프레임 포인터의 사슬(`architecture/10`) · ptrace의 비용 수치(`os/02` · `os/31`) · setuid · capability · LSM(`os/40`) · kprobe(`os/42`) · 프로세스 상태 `t`(`os/37`) · `core_pattern`이 namespace로 나뉘지 않는다는 보안 쪽 서술(`security/32`) · 교착을 `thread apply all bt` · `jstack`으로 읽는 법(`os/19`).
+- `os/02`가 이미 `ptrace_scope` 1과 `PR_SET_PTRACER`를 한 문단으로 적었다. 여기서는 네 값의 표와 접근 검사의 세 문으로 넓히고 겹치는 문장은 짧게 두었다.
+- 뺀 것: `libthread_db`(GDB 매뉴얼에서 확인했으나 글에 쓰지 않았다) · rr 같은 기록-재생 디버거(`engineering-practice/21`에 있다) · minidump · Go · Python 런타임의 덤프(출처를 열지 않았다) · `systemd-coredump`의 설정값 · split DWARF.
+
+### 연 출처
+
+모두 2026-12-24에 원문을 받아 읽었다.
+
+- ptrace(2)(man-pages 6.20) — tracee의 단위, 시작하는 길, 시그널에서의 멈춤과 SIGKILL 예외, `PTRACE_PEEKTEXT` · `POKETEXT` · `GETREGS` · `CONT` · `SINGLESTEP` · `ATTACH` · `SEIZE` · `DETACH`, `ESRCH` · `EPERM`, tracer가 죽을 때, "Ptrace access mode checking"의 여섯 단계, `ptrace_scope`. <https://man7.org/linux/man-pages/man2/ptrace.2.html>
+- core(5) — 쓰이지 않는 조건, `core_pattern`의 지정자와 파이프(root · 처음의 namespace · `RLIMIT_CORE` 미적용), `coredump_filter`의 비트와 기본값, systemd 절, `gcore`. <https://man7.org/linux/man-pages/man5/core.5.html>
+- signal(7)(Core 동작의 시그널 표) · elf(5)(`SHF_ALLOC` · `.symtab` · `.dynsym` · `.note.gnu.build-id`) · PR_SET_DUMPABLE(2const)(dumpable이 꺼지는 경우) · proc_pid_status(5)(`TracerPid`) · proc_pid_coredump_filter(5) · proc_sys_kernel(5) · systemd-coredump(8)(받아 두기만 했다).
+- 커널 소스와 문서(태그 v7.0, `gh api`) — Documentation/admin-guide/LSM/Yama.rst(네 값과 까닭) · fs/binfmt_elf.c(`fill_files_note`의 `NT_FILE` 형식 주석, 스레드마다의 note, vma마다 `PT_LOAD`) · fs/coredump.c(파이프일 때 상한을 `RLIM_INFINITY`로 두는 자리와 값 1의 특별 취급) · arch/x86/kernel/traps.c(`do_int3_user`) · arch/x86/include/uapi/asm/debugreg.h · arch/x86/kernel/ptrace.c(`u_debugreg`).
+- DWARF 5 표준(2017-02-13, PDF를 글로 풀어 읽음) 2.1절 · 6.2절 · 6.4절 · 6.4.1절. dwarfstd.org 첫 쪽에서 버전 6이 작업 초안임을 확인. <https://dwarfstd.org/doc/DWARF5.pdf>
+- LSB 5.0 Core 10.6절 "Exception Frames" — `.eh_frame`의 용도와 `.debug_frame`과의 관계.
+- GDB 매뉴얼 "Separate Debug Files"(build ID · debug link · 찾는 차례 · `objcopy` 절차) · "Set Watchpoints"(소프트웨어 워치포인트의 속도) · "Core File Generation"(`gcore` · `use-coredump-filter`) · "Debuginfod" · "Threads" · "Files", GDB Wiki "Internals/Breakpoint Handling"(2015-02-15에 마지막으로 고쳐진 글). <https://sourceware.org/gdb/current/onlinedocs/gdb.html/>
+- GNU ld 매뉴얼 `--build-id` · elfutils "debuginfod services"(0.178+ · HTTP).
+- OpenJDK "HotSpot Serviceability"(Dynamic Attach · Serviceability Agent — 오래된 글이라 리눅스의 차례는 JDK 21에서 `strace`로 다시 확인했다) · JDK 21 Troubleshooting Guide "Diagnostic Tools"(SIGQUIT의 스레드 덤프 · `jcmd Thread.print` · `jhsdb`) · JDK 21 `jstack` · `jcmd` 매뉴얼.
+
+### 돌린 실험과 돌리지 못한 것
+
+리눅스 7.0 · Ubuntu 24.04 · x86-64 · gcc 13.3 · binutils 2.42 · gdb 15.1 · strace 6.8 · JDK 21.0.5, 일반 사용자, sudo 없이.
+
+- ptrace로 `int3`을 심고 되돌리는 tracer를 써서 `add_score`에 세 번 멈춤(시그널 5 · `rip` 0x401866 · 한 명령 뒤 0x401869). 같은 자리를 gdb의 브레이크포인트로 걸고 `x/1xb`가 `0xf3`을 보이는 것.
+- `crash.c`를 `-g -O0`으로 빌드해 `strip -g` · `strip` · `objcopy --only-keep-debug` 네 벌의 절 · 크기 · `nm` · `nm -D` · build ID. 같은 소스의 재빌드는 같은 build ID, 문자열 하나를 바꾼 빌드는 다른 build ID. `addr2line` · `readelf --debug-dump`(줄 번호 표 · DIE · 프레임 표).
+- `ulimit -c unlimited`에서 죽여 커널이 쓴 코어(apport가 저장)의 `readelf -l` · `-n`과, 세 실행 파일 · 다른 빌드로 연 `bt`. `frame 2`의 `p order`, 힙의 문자열 읽기. `coredump_filter` 0x3f에서의 크기. `ulimit -c 0`에서 셸이 `(core dumped)`를 찍지만 보관소에 파일이 없는 것.
+- `jstack`을 `strace` 아래에서 돌려 `ptrace` 0건과 `.attach_pid` · SIGQUIT · `.java_pid` 소켓을 봄. `kill -QUIT`의 스레드 덤프. `jhsdb jstack --pid`가 `PTRACE_ATTACH`의 `EPERM`으로 실패.
+- `ptrace_scope` 1에서 자손이 아닌 `sleep`에 `gdb -p` · `strace -p`가 실패하는 문구, `strace` 아래 자식의 `TracerPid`.
+- 돌리지 못한 것: `systemd-coredump` · `coredumpctl`(이 PC는 apport다), debuginfod 서버에서 받기, 하드웨어 워치포인트와 소프트웨어 워치포인트의 속도 비교, `ptrace_scope` 0 · 2 · 3(값을 바꾸려면 권한이 필요하다), 컨테이너 안에서의 코어와 ptrace(Docker를 쓰지 않았다), 이미 추적 중인 대상에 다시 붙을 때의 `EPERM`, `gcore`, `objcopy --add-gnu-debuglink`.
+- 글의 출력에서 실험 폴더의 경로는 뺐고 PID는 `PID`로 바꿨다. `readelf -SW`와 `bt`의 출력은 해당 줄만 추렸다고 라벨에 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 검증 브랜치가 병합된 뒤에 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/os/29-linking-and-loading/2-summary.md` — "관련 주제·근거"의 후속에: `[43-debuggers-core-dumps-and-symbols](../43-debuggers-core-dumps-and-symbols/2-summary.md) — 심볼 테이블을 디버거가 쓰는 법, DWARF와 build ID`.
+- `cs/os/03-interrupts-traps-faults/2-summary.md` — 장애 절의 "코어 덤프를 `gdb`로 열어 `bt`·`x/i $pc`" 줄(271행 부근)과 관련 주제의 후속에: `43 — int3으로 만드는 브레이크포인트, 코어 덤프에 들어 있는 것`.
+- `cs/os/06-signals/2-summary.md` — 기본 동작을 말하는 자리나 관련 주제에: `43 — Core 동작이 쓰는 파일과 core_pattern`.
+- `cs/os/09-address-space/2-summary.md` — "이 환경의 `core_pattern`은 apport로 넘긴다"(181행 부근)와 장애의 "코어 덤프로 크래시 지점을 찾는다" 줄에 43번.
+- `cs/os/02-system-calls/2-summary.md` — `ptrace_scope`를 적은 문단(160행 부근)에: `43 — 접근 검사의 세 문과 ptrace_scope의 네 값`. `cs/os/31-os-observability-tools/2-summary.md`의 strace 줄에도.
+- `cs/os/19-deadlock/2-summary.md` — `gdb -p … thread apply all bt`와 `gcore`를 적은 줄(197 · 273행 부근)에 43번.
+- `cs/os/37-os-symptom-index/2-summary.md` — 종료 코드 표의 "코어 `bt`" 칸이나 표 아래에: `코어가 없거나 ??뿐일 때 → 43`. `cs/architecture/22-arch-symptom-index/2-summary.md`도 같다.
+- `cs/architecture/10-calling-convention-and-stack-frame/2-summary.md` — "디버거(gdb)는 프레임 포인터 없이도 DWARF 되감기 정보(`.eh_frame`)로 스택을 복원한다 [?]"(150행 부근)에 43번. 이 글의 CFI 문단(DWARF 5 6.4절 · LSB 10.6절)이 그 `[?]`의 근거가 될 수 있다 — 고치는 일은 검증 작업의 몫이다.
+- `cs/engineering-practice/21-debugging-methodology/2-summary.md` — "7. 디버거 · 로그 · 추적 가운데 고르기"에: `디버거와 코어 덤프가 무엇을 읽는지는 os/43`.
+- `cs/security/32-container-and-sandbox-isolation/2-summary.md` — `core_pattern`을 말하는 줄(238행 부근)에: `os/43 — 코어를 프로그램에 넘기는 설정의 동작`.
+- `cs/os/40-users-permissions-and-capabilities/2-summary.md` — setuid가 ptrace 아래에서 무시된다는 줄이나 관련 주제에: `43 — dumpable 플래그와 ptrace 접근 검사`.
+
+### 확인하지 못한 것
+
+- gdb가 심볼을 뗀 파일의 프레임을 거슬러 갈 때 실제로 `.eh_frame`을 썼는지는 gdb의 소스로 확인하지 않았다. 글은 "세 파일에 모두 그 절이 있다"와 DWARF · LSB가 적는 용도만 말한다.
+- `ulimit -c 0`에서 apport가 코어를 저장하지 않은 까닭은 apport의 소스를 열지 않아 "그 값을 보고 저장하지 않은 것으로 보인다"로 적었다.
+- `PTRACE_POKETEXT`가 쓰기 금지된 코드 페이지에 써지는 커널 안의 경로(사유 사본을 만드는지)는 열지 않았다. 글에는 "써진다"는 실험 결과만 있다.
+- GDB Wiki의 브레이크포인트 글은 2015년의 것이다. 되돌리고 한 명령을 실행하고 다시 심는 차례는 실험의 tracer로 같은 결과를 보았으나, 지금의 gdb가 모든 경우에 그 차례를 쓰는지(자리를 옮겨 실행하는 방식 등)는 확인하지 않았다.
+- HotSpot Serviceability 문서는 오래됐다. 동적 attach의 리눅스 쪽 차례는 JDK 21에서 `strace`로 확인했지만, Serviceability Agent가 "주로 ptrace"라는 서술은 `jhsdb`의 오류 문구(`PTRACE_ATTACH`)로만 뒷받침된다.
+- 장애 시나리오 4 · 5의 증상(헬스 체크 실패 · 재시작 루프에서 코어가 쌓임)은 장치에서 끌어낸 것이고 사례의 출처는 없다.
+- 컨테이너 런타임의 기본 seccomp 프로필이 `ptrace`를 어떻게 다루는지는 출처를 열지 않아 글에서 뺐다.
