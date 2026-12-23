@@ -170,7 +170,7 @@ ASVS 5.0.0 릴리스 태그의 장 파일 17개에서 요구사항 행(`| **x.y.
 - ASVS 5.0.0 문서 자체("For Users Of 4.0" 장)도 "70 L1 requirements out of a total of 345 requirements"라고 적어 계수와 일치한다.
 - 참고: 원본 security-standards의 "약 350개"는 릴리스 태그 기준 345개다(위 계수·ASVS 5.0.0 본문).
 - "우리 서비스는 ASVS L2"라고 말하는 순간 검증 범위의 **출발 집합**이 253개 항목으로 정해진다. 보안 기준이 검증 가능한 계약이 되는 지점이다.
-- 단, 실제 범위는 적용 가능성을 따져 정한다. 같은 장은 조직이 쓰지 않는 장(예: GraphQL·WebSocket·SOAP)을 빼고 맞춤 ASVS를 만들라고 권한다("omitting irrelevant sections"). 이때도 요구사항 번호의 뜻은 유지해야 한다(추적성).
+- 단, 실제 범위는 적용 가능성을 따져 정한다. "What is the ASVS" 장은 조직이 쓰지 않는 장(예: GraphQL·WebSocket·SOAP)을 빼고 맞춤 ASVS를 만들라고 권한다("omitting irrelevant sections"). 이때도 요구사항 번호의 뜻은 유지해야 한다(추적성).
 
 ## 쓰이는 자료구조·알고리즘
 
