@@ -84,6 +84,7 @@ Ubuntu 24.04.5 LTS
 
 ```text
 ===== 소스: e1-kinds.sh (앞 절반) =====
+# 이름 다섯의 종류
 for name in if cd echo ls nosuch; do
   type "$name"; echo "  (type 의 종료 상태 $?)"
 done
@@ -102,13 +103,14 @@ e1-kinds.sh: line 3: type: nosuch: not found
 
 - 이름은 **별칭(alias) · 예약어(keyword) · 함수 · 내장 명령 · 파일** 가운데 하나다. bash 의 `type -t` 는 이 다섯을 `alias` · `keyword` · `function` · `builtin` · `file` 한 낱말로 답한다(bash(1) `type`).
 - 같은 스크립트의 뒤 절반은 `command -v` 로 같은 다섯 이름을 묻는다. 출력은 `if` · `cd` · `echo` · `/usr/bin/ls` 이고, `nosuch` 는 **아무것도 쓰지 않고** 종료 상태 1 이다(dash 는 127).
-- 스크립트에서 "이 명령이 있나"를 물을 때는 `command -v` 를 쓴다. 표준이 출력 꼴을 정했기 때문이다 — 파일은 절대 경로, 함수와 내장 명령은 이름만, 없으면 출력 없이 0보다 큰 종료 상태(POSIX `command`).
+- 스크립트에서 "이 명령이 있나"를 물을 때는 `command -v` 를 쓴다. 표준이 출력 꼴을 정했기 때문이다 — 파일은 절대 경로, 함수 · 특수 내장 명령 · 예약어 · PATH 찾기와 무관한 내장 명령은 이름만, 없으면 출력 없이 0보다 큰 종료 상태(POSIX `command`). 표준은 PATH 찾기에 묶인 보통 내장 명령도 절대 경로로 쓰라고 하지만, bash · dash 는 `echo` 를 이름으로 썼다(「더 들어가면」의 첫 항목과 같은 자리다).
 - `type` 은 표준에 있지만 XSI 선택 기능이고 출력은 "unspecified format" 이다(POSIX `type`). `which` 는 POSIX.1-2024 의 유틸리티 목록에 없는 바깥 프로그램이라, 셸 안의 함수와 내장 명령을 알지 못한다.
 
 ### (2) ★ 찾는 차례 — 함수가 내장 명령과 파일을 가린다
 
 ```text
 ===== 소스: e2-order.sh =====
+# 같은 이름이 함수 · 내장 · 파일에 다 있을 때
 echo() { printf 'fn-echo: %s\n' "$*"; }
 echo hello
 command echo hello
@@ -146,6 +148,7 @@ hello
 
 ```text
 ===== 소스: e3-special.sh =====
+# 특수 내장 명령과 같은 이름의 함수
 set() { printf 'fn-set: %s\n' "$*"; }
 set a b
 printf 'args=%s\n' "$#"
@@ -189,7 +192,7 @@ env: 'cd': No such file or directory
 - 그래서 `cd` 가 파일이라면 셸은 자식을 만들어 그 자식의 폴더만 바꾸고 끝난다. 셸 자신의 상태를 바꾸는 명령은 **셸 안에서 돌아야** 한다.
 - 표준도 같은 까닭을 적는다. `hash` 의 설명: "Since hash affects the current shell execution environment, it is always provided as a shell regular built-in."
 - `env cd` 는 `env` 가 `cd` 라는 **파일**을 찾는다. 이 PC에는 `/usr/bin/cd` 가 없어서 127 이다.
-- 반대로 `echo` · `test` · `pwd` · `printf` · `kill` · `true` 는 셸 상태와 무관한데도 bash 에 내장돼 있다. 까닭은 속도다 — 표준은 내장을 "to increase the performance of frequently used utilities" 로 설명한다(XCU 1.6). 이들은 파일로도 있다.
+- 반대로 `echo` · `test` · `pwd` · `printf` · `true` 는 셸 상태와 무관한데도 bash 에 내장돼 있다. 까닭은 속도다 — 표준은 내장을 "to increase the performance of frequently used utilities" 로 설명한다(XCU 1.6). 이들은 파일로도 있다.
 
 ```text
 ===== 명령: bash -c 'type -a test; enable -n test; type test' =====
