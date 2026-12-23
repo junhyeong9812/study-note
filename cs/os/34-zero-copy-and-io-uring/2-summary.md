@@ -73,7 +73,7 @@ Axboe는 스펙터·멜트다운 완화 이후 이 비용이 더 커졌다고 �
 - NIC가 **gather**(흩어진 메모리 조각을 모아 전송)를 지원하면 소켓 버퍼에 데이터 대신 위치·길이만 붙인다. CPU 복사가 0이 된다. 이것이 좁은 뜻의 "zero-copy"다(Linux Journal 2003, 리눅스 2.4의 소켓 버퍼 변경).
   - *scatter/gather*: 한 번의 DMA가 여러 떨어진 메모리 구역을 읽거나(gather) 쓰는(scatter) 기능이다.
 - sendfile(2)의 규칙
-  - `in_fd`는 mmap 비슷한 동작을 지원하는 파일이어야 한다. 소켓은 안 된다. (5.12부터 `out_fd`가 파이프면 내부적으로 splice가 된다.)
+  - `in_fd`는 mmap 비슷한 동작을 지원하는 파일이어야 한다. 소켓은 안 된다. (예외: 5.12부터 `out_fd`가 파이프면 내부적으로 splice가 되어, 이 조건 대신 splice의 조건이 적용된다.)
   - `out_fd`는 2.6.33 전에는 소켓만, 그 뒤로는 아무 파일이나 된다.
   - 한 번에 최대 `0x7ffff000`(2,147,479,552)바이트. 요청보다 **적게 보낼 수 있다**. 남은 만큼 다시 불러야 한다.
   - 소켓·파이프로 zero-copy 전송 중에는, 받는 쪽이 다 소비할 때까지 그 파일 구간을 고치면 안 된다(sendfile(2) NOTES). 페이지를 복사하지 않고 참조하기 때문이다.
@@ -154,7 +154,7 @@ Axboe는 스펙터·멜트다운 완화 이후 이 비용이 더 커졌다고 �
 
 - Google(2023-06): kCTF VRP 제출의 **60%가 io_uring**을 악용했고, 완화책을 우회한 제출은 모두 io_uring 취약점을 썼다.
   - 조치: ChromeOS에서 비활성, Android 앱은 seccomp로 접근 차단, **Google 운영 서버에서 비활성**. "신뢰된 구성 요소만" 쓰는 것이 안전하다고 봤다.
-- Docker 25.0부터 기본 seccomp 프로필이 `io_uring_*` 시스템 콜을 막는다(moby PR #46762, containerd 기본 프로필과 맞춤). 기본 동작이 `SCMP_ACT_ERRNO`(errno 1)라 호출하면 `EPERM`이다.
+- Docker 25.0부터 기본 seccomp(프로세스가 부를 수 있는 시스템 콜을 걸러 내는 커널 기능) 프로필이 `io_uring_*` 시스템 콜을 막는다(moby PR #46762, containerd 기본 프로필과 맞춤). 기본 동작이 `SCMP_ACT_ERRNO`(errno 1)라 호출하면 `EPERM`이다.
 - 리눅스 6.6부터 sysctl `kernel.io_uring_disabled`
   - 0: 모두 허용(기본값).
   - 1: `CAP_SYS_ADMIN`이 없거나 `kernel.io_uring_group`에 속하지 않은 프로세스는 `io_uring_setup()`이 `EPERM`.
