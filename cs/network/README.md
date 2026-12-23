@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §7에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 58 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 59 · 검수 완료 0
 
 > **프로세스 → 소켓 → 커널 스택 → NIC → 스위치(MAC) → 라우터(IP) → … → 역방향 디캡슐화**. 지도(계층·캡슐화)를 먼저 그리고 아래 계층부터 올라온 뒤, 소켓·커널 경로로 "내 프로세스"와 잇고, DNS·TLS·HTTP로 올라가 종합한다.
 > 장애의 중심은 TCP(15~22). "TCP 통신 도중 끊기면?"의 본체가 19·20·21이다.
@@ -118,6 +118,7 @@
 | 56 | `container-and-cluster-networking` | 컨테이너 네트워크(호스트 한 대): 네트워크 네임스페이스·veth·브리지·masquerade·포트 게시(DNAT)·컨테이너 DNS — 읽는 자리는 48 뒤·49 앞 | 필수 | 초안(Claude) | [56-container-and-cluster-networking](56-container-and-cluster-networking/) |
 | 57 | `ipv6-operations` | IPv6 운영: 이웃 탐색(NDP — 요청 노드 멀티캐스트·Hop Limit 255), 라우터 광고와 주소 자동 설정(SLAAC·DAD·임시 주소), DHCPv6와 M·O 플래그, 듀얼 스택(주소 정렬·`IPV6_V6ONLY`)과 Happy Eyeballs, NAT 없는 방화벽(상태 추적·ICMPv6 골라 열기) — 읽는 자리는 12 뒤·13 앞 | 권장 | 초안(Claude) | [57-ipv6-operations](57-ipv6-operations/) |
 | 58 | `cluster-networking-overlay-pod-service-ingress` | 클러스터 네트워크(56의 뒤 편): Pod마다 주소 하나·노드 사이의 경로와 오버레이(VXLAN)·Service 가상 주소와 kube-proxy·NodePort와 출발지 주소·Ingress와 Gateway — 읽는 자리는 56 바로 뒤·49 앞 | 필수 | 초안(Claude) | [58-cluster-networking-overlay-pod-service-ingress](58-cluster-networking-overlay-pod-service-ingress/) |
+| 59 | `dns-security-and-private-dns` | DNS 보안과 사설 DNS: DNSSEC의 신뢰 사슬(DS·DNSKEY·RRSIG)과 검증 실패(`SERVFAIL`·`+cd`), NSEC·NSEC3, 암호화된 질의(DoT·DoH·DoQ)와 리졸버 건너뛰기, 안팎이 다른 답(split-horizon)과 가려짐, 내부 이름(`.internal`·`home.arpa`·부정 신뢰 앵커), mDNS와 `.local` — 읽는 자리는 28 뒤·29 앞 | 권장 | 초안(Claude) | [59-dns-security-and-private-dns](59-dns-security-and-private-dns/) |
 
 ## 7.10 영역 마감
 

@@ -423,3 +423,76 @@
 정리 글에서 고친 것은 15가지다 — ULA 와 IPv4 의 차례(RFC 6724 의 표만 적어 "기본 정책으로는 IPv4 가 먼저"라고 했으나, 2026-11 의 RFC 10076 이 그 표를 고쳤고 glibc 는 RFC 3484 의 값을 써서 둘 다 ULA 가 앞선다), 전달을 켜면 커널이 RA 로 배운 기본 경로를 바로 지운다는 것(수명이 끝나서가 아니다), RA 를 관리 데몬이 처리하는 호스트의 `accept_ra`(본문 · 적용 1 · 장애 4), Node.js 의 기다림(v26 은 500 ms)과 나란히 시도하지 않는다는 것, RS 의 횟수(RFC 7559), `::` 에서 온 물음의 답은 모든 노드에게 간다는 것, 링크 로컬 주소가 먼저인 까닭, DAD 앞의 무작위 지연, 2시간 규칙의 남은 경우, "IPv6 가 멀쩡하면 IPv4 는 시도하지 않는다"의 범위, RA 간격을 무작위로 하는 까닭, RDNSS 를 "더했다"는 표현, 출처가 없던 "목적지 캐시는 해시 표"(뺐다), nftables 규칙이 RFC 4890 목록의 일부라는 것, Hop Limit 검사와 출발지 규칙의 절 번호. 정답은 세 곳(1 · 7 · 10번), 질문 7번과 단계 학습 7번의 요소 하나를 같은 뜻으로 맞췄다.
 
 남은 약한 곳: 실제 링크에서 본 것이 하나도 없다. glibc 에서 ULA 가 앞선다는 것과 전달을 켤 때 기본 경로가 지워진다는 것은 소스에서 읽은 것이고 돌려 보지 않았다. 배포판이 RFC 10076 의 표를 언제 받아들이는지는 보지 않았다. 장애 2 ~ 5 의 화면은 상황을 설명하려고 적은 것이다.
+
+## 59-dns-security-and-private-dns — DNS 보안과 사설 DNS
+
+### 범위
+
+- DNSSEC: 데이터 서명과 구간 암호화의 구분, 더한 레코드와 비트, KSK · ZSK, RRSIG 의 유효 기간과 TTL 이 다른 시계라는 것, 신뢰 사슬(DS = 자식 DNSKEY 의 해시)과 신뢰 앵커, 네 상태(Secure · Insecure · Bogus · Indeterminate), 검증의 주체와 AD · CD 비트, 확장 오류 코드, NSEC · NSEC3 와 영역 훑기.
+- 암호화된 질의: DoT · DoH · DoQ 의 싣는 길과 포트, 엄격 · 기회적 방식, DDR, 가려지는 구간과 리졸버 건너뛰기, Firefox 의 카나리아 도메인.
+- 안팎이 다른 답(split-horizon): 정의(RFC 9499), 만드는 세 방법, 깨지는 네 곳(가려짐 · 캐시 · DNSSEC · 암호화된 DNS), 전용 하위 영역과의 맞바꿈.
+- 내부 이름: 가진 도메인의 하위 · `.internal` · `home.arpa` · `.local` · 시험용 이름 · 등록하지 않은 최상위 이름, 검증하는 리졸버와의 충돌과 부정 신뢰 앵커, 리바인딩 방어와의 충돌.
+- mDNS: 멀티캐스트 주소와 포트, `.local`, 탐침, TTL, "없다"가 기다림이 되는 까닭, 인증 없음, 리눅스의 두 길(`nss-mdns` · `systemd-resolved`).
+- 적용 셋(서명과 검증 확인 · 내부 이름 설계 · 암호화된 DNS 를 켜기 전), 장애 다섯(서명 만료와 DS 불일치 · 브라우저 DoH · 가려진 공개 이름 · `.local` 사내 도메인 · 검증을 켠 뒤 내부 영역 실패).
+- 파일: 정리 글(467줄 — 권장 줄 수 450 을 조금 넘는다. 실험 블록 다섯과 근거 목록 때문이고 같은 영역의 54 · 56 · 58 과 비슷하다) · 질문 10 · 정답 10 · 단계 학습(절 14 · 통합 1) · `metadata.md`.
+- 읽는 자리: 28(DNS 캐시와 TTL) 뒤, 29(TLS 핸드셰이크) 앞. 영역 목록: 커리큘럼 정본의 58번 줄 아래에 59번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 `권장`으로 적었다(분석의 등급 B).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 스텁 · 재귀 리졸버 · 권한 서버 · 영역 · 위임 · RCODE 의 정의는 `network/27` — 다시 정의하지 않고 가리켰다.
+- "DNSSEC 검증 실패도 SERVFAIL 이 된다"와 `dig +cd` 로 가르는 법은 `network/27`(장애 1) · `network/50`(dig 옵션) · `network/52`(증상 사전 — `dnssec-failed.org` 의 EDE 9 실측)에 이미 있다. 이 글은 그 까닭(사슬 · 상태)을 풀고 진단법은 한 줄로 가리켰다. 같은 시험 영역을 다시 물은 실험은 `delv` 의 세 결과와 나란히 두려고 실었다.
+- TTL · 부정 캐시 · 검색 도메인 · ndots · `resolv.conf` 는 `network/28` — 쓰지 않고 가리켰다(작업 목록의 메모대로).
+- 컨테이너 DNS(내장 DNS · `resolv.conf` 의 물려받기)는 `network/56`, 클러스터 DNS 는 `network/58` 과 `network/28` 의 ndots 절 — 쓰지 않았다. `cluster.local` 도 다루지 않았다.
+- 인증서 사슬과 신뢰 앵커(`network/30`), TLS(`network/29`), 가장 긴 접두사 일치(`network/08`), 주소 중복 검사와 Hop Limit 255(`network/57`)는 견줌으로만 가리켰다.
+- `cs/security` · `languages/` · `playground/` · `history/` 에는 이 범위의 글이 없었다(낱말 검색: DNSSEC · DoH · DNS over · split-horizon · mDNS · multicast DNS — 걸린 것은 `security/09` 의 Debian 2008 사건 한 줄과 `math/17` 뿐).
+- 쓰지 않은 것: 영역을 서명하는 도구와 키 교체의 단계(Pre-Publish · Double-Signature), CDS · CDNSKEY 자동화, 루트 KSK 교체의 경과, TSIG · 영역 전송의 보호, DANE · TLSA, ECH 와 HTTPS 레코드, Oblivious DoH, DNS 리바인딩 공격의 원리(방어 설정과의 충돌만 한 문단), LLMNR · NetBIOS, DNS-SD 의 레코드 꼴(한 줄만), 캐시 오염 공격(Kaminsky)의 내용.
+
+### 연 출처(원문을 받아 대조한 것)
+
+- RFC 4033 §3 · §3.1 · §4 · §5 · §7 · §8.1 · §8.2 — DNSSEC 이 주는 것과 주지 않는 것, 네 상태, 스텁과 AD · CD, TTL 과 서명 유효 기간. <https://www.rfc-editor.org/rfc/rfc4033.html>
+- RFC 4034 §2.1.1 · §3.1 · §3.1.5 · §4 · §5.1.4 · 부록 B — DNSKEY flags, RRSIG 의 칸과 유효 기간, NSEC, DS 다이제스트의 식, 키 태그 계산. RFC 4035 §3.1.3.2 · §3.2.3 · §4.3 · §5.5 — 이름 없음의 NSEC 둘, AD 비트, 네 상태, RCODE 2.
+- RFC 9364(BCP 237) 머리, RFC 6781 §3.1 · §4.1.2 — KSK · ZSK 를 나누는 까닭, KSK 교체는 부모와 주고받는다. RFC 5155 §1 · §5, RFC 9276 §3.1 — NSEC3 와 권고 값.
+- RFC 9904(2025-11 · RFC 8624 대체) 머리와 초록, IANA "DNS Security Algorithm Numbers" 의 CSV — 8 · 13 · 15 가 서명에 RECOMMENDED, 5 · 7 은 MUST NOT. IANA `root-anchors.xml` — 키 태그 20326 · 38696.
+- RFC 8914 §4.7 · §4.8 · §4.10, RFC 7646 §1 · §1.1, RFC 6840 §5.7 · §5.8(글에는 쓰지 않았다).
+- RFC 7858 §3.1, RFC 8310 §5, RFC 8484 §4.1 · §5.1 · §5.2, RFC 9250 §4.1 · §4.1.1, RFC 9462 §1 · §4.
+- RFC 9499 §2(mDNS · 사설 DNS) · §6(Split DNS · View), RFC 9704 초록 · §7.
+- RFC 6762 §3 · §5.4 · §6.1 · §8.1 · §10 · §11 · §18.1 · §21 · §22.1 · 부록 G, RFC 6763 초록. RFC 6761 §6.2, RFC 8375 §1 · §7, IANA "Special-Use Domain Names" CSV.
+- ICANN 이사회 2024-07-29 특별 회의의 결의문 — 결의 2024.07.29.06(`.INTERNAL` 을 루트 영역에 위임하지 않도록 영구 예약).
+- resolved.conf(5) · systemd-resolved.service(8)(freedesktop.org 의 latest) — `DNSSEC=` · `DNSOverTLS=` 의 값과 기본, `.local` 과 라우팅 도메인. resolvectl(1) 과 delv(1) 은 이 PC 의 매뉴얼(systemd 255 · BIND 9.18.39).
+- dnsmasq 매뉴얼(thekelleys.org.uk) — `--server` · `--stop-dns-rebind` · `--rebind-domain-ok` · `--dnssec` · `--trust-anchor`. Unbound `doc/unbound.conf.rst`(master) — `domain-insecure` · `private-address` · `private-domain`. BIND 9 `doc/arm/reference.rst`(main) — `view` · `match-clients`.
+- nss-mdns 태그 `v0.15.1` 의 `README.md` · `src/nss.c` · `src/util.c` — `mdns4_minimal`, 두 라벨 제한, SOA 확인, 물러날 때의 반환값.
+- AWS Route 53 개발자 안내서 "Considerations when working with a private hosted zone" — Split-view DNS, 사설 영역에 없는 이름은 NXDOMAIN.
+- Firefox 저장소(main)의 `toolkit/components/doh/DoHHeuristics.sys.mjs`(`globalCanary`) · `netwerk/docs/dns/dns-over-https-trr.md`. curl 저장소(master)의 `docs/cmdline-opts/doh-url.md`.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — `example.com` 의 DS 와 DNSKEY 를 받아 DNSKEY 마다 SHA-256 다이제스트와 키 태그를 Python 으로 계산해 DS 와 견줌(3회 같은 값). 같은 이름의 `dig +dnssec` 에서 RRSIG 한 줄을 옮겼다.
+- 돌렸다 — 검증하는 공용 리졸버에 `dig` · `dig +cd` · `delv` 로 서명된 영역 · 서명 없는 영역 · `dnssec-failed.org` 를 질의(각 2회). 루트 서버에 루트 DNSKEY 의 서명 키 태그, 없는 최상위 이름과 `internal.` 의 NSEC 답, `com` 서버에 없는 이름의 NSEC3 답과 `NSEC3PARAM` 을 물음. NSEC3 해시는 Python 으로 직접 계산해 받은 레코드의 범위에 드는지 봤다.
+- 돌렸다 — 같은 리졸버에 평문 · `+tls` · `+https` 로 질의, curl 8.5.0 의 `--doh-url`(각 1회).
+- 돌렸다 — dnsmasq 2.91 넷을 루프백의 높은 포트에 띄워 안팎이 다른 답 · 가려지는 이름 · 전용 하위 영역을 견줌(3회 같은 출력).
+- 돌렸다 — mDNS 질의 하나와 응답 하나를 바이트 단위로 만들어 pcap 에 쓰고 tcpdump 4.99.4 로 읽음(3회). 실제 링크에는 질의를 뿌리지 않았다.
+- 돌렸다 — `getent hosts` 로 없는 `.local` 이름(라벨 둘 · 셋)과 `.example` 이름의 풀이 시간, `resolvectl query` · `resolvectl status`, `nsswitch.conf` 의 `hosts:` 줄.
+- 돌리지 못했다 — 영역을 서명하고 키를 가는 일(이 PC 에 서명 도구가 없다), 검증하는 리졸버에 부정 신뢰 앵커를 넣는 일, BIND 의 view, VPN 의 링크별 라우팅 도메인, 브라우저의 DoH 와 카나리아 도메인, 실제 링크에서의 mDNS 탐침과 이름 충돌. 표준과 구현의 문서 · 소스에서 옮겼다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/network/27-dns-resolution/2-summary.md` 장애 1 "권한 서버 장애 → `SERVFAIL`"의 "DNSSEC 검증 실패도 SERVFAIL이 된다" 줄 뒤나 "관련 주제·근거"의 후속 — 검증이 왜 실패하는지(서명 만료 · DS 불일치)와 신뢰 사슬은 `[59-dns-security-and-private-dns](../59-dns-security-and-private-dns/2-summary.md)`.
+- `cs/network/28-dns-caching-and-ttl/2-summary.md` "관련 주제·근거"의 후속 — 읽는 차례의 다음. 답이 위치에 따라 다를 때의 캐시, `.local` 이름의 길.
+- `cs/network/29-tls-handshake/2-summary.md` "관련 주제·근거"의 선행 — 읽는 차례의 앞. DoT 와 DoH 가 TLS 위에 얹힌다.
+- `cs/network/50-network-diagnostics/2-summary.md` 의 `dig +cd` 를 말하는 줄(72 · 79째 줄 언저리) — `delv`, `dig +tls` · `+https`, DS 와 DNSKEY 를 견주는 차례.
+- `cs/network/52-network-symptom-index/2-summary.md` 의 `SERVFAIL` 줄(193째 줄 언저리)의 원인 leaf 칸에 59 를 더한다.
+- `cs/network/56-container-and-cluster-networking/2-summary.md` 의 컨테이너 DNS 절 — 조건부 전달과 내부 이름의 선택.
+- `cs/network/55-vpn-tunnels-and-overlay-networks/2-summary.md` "관련 주제·근거"의 후속 — VPN 이 넣는 DNS 라우팅 도메인과 split-horizon.
+
+### 확인하지 못한 것
+
+- `getent hosts` 가 없는 `.local` 이름에 5.00초를 기다리는 까닭(어느 구성 요소의 시간 제한인가)은 보지 않았다. 글에 `[?]` 로 표시했다.
+- 글의 `해석` 표시 여섯 곳(NSEC3 해시의 사전 대입 · DoT 는 전용 포트라 막기 쉽다 · DoH 는 여느 HTTPS 와 구별되지 않는다 · 암호화된 DNS 는 보는 주체를 옮긴다 · DNSSEC 을 켜고 끄는 차례 · 관리되는 기기는 브라우저 정책으로)은 출처의 글자가 아니라 따라 나오는 결과로 적은 것이다.
+- 장애 1 · 2 · 3 · 5 의 "보이는 형태"와 질문 5 · 8 · 10 의 출력은 상황을 설명하려고 적은 것이고 실제 장애에서 본 것이 아니다. 질문 10 의 `0.00s` · `5.00s` · `resolvectl` 의 문장은 이 PC 에서 없는 이름으로 본 값을 옮겼다(사내 DNS 가 `.local` 을 갖고 있는 망에서 본 것은 아니다).
+- `systemd-resolved` 의 `DNSSEC=` 기본값: 문서는 `allow-downgrade` 라고 적고 이 PC(Ubuntu 24.04)는 `no` 로 떠 있다. 배포판의 빌드 설정은 읽지 않았다.
+- Firefox 의 카나리아 도메인은 소스의 함수 하나와 문서 한 편에서 옮겼다. Mozilla 의 사용자 안내 글은 자동 요청이 막혀 열지 못했다. Chrome 등 다른 브라우저의 동작은 쓰지 않았다.
+- 루트 영역의 DNSKEY 가 키 태그 38696 으로 서명돼 있다는 것은 2026-12-24(한국 시각)의 질의 한 번으로 본 것이다. 교체의 일정과 경과 문서는 열지 않았다.
+- Route 53 · BIND · Unbound · dnsmasq 의 문서는 가지의 최신 판(master · main · latest)을 받았다. 판을 고정하지 않았으므로 뒤에 옵션의 설명이 달라질 수 있다.
+- 실험 출력의 주소 칸은 뺐거나 `<주소>` 로 바꿨다(공개 이름의 실제 주소를 글에 적지 않으려고). 글의 주소는 문서용 대역과 mDNS 의 멀티캐스트 주소(`224.0.0.251` · `ff02::fb`)뿐이다. `example.com` · `dnssec-failed.org` · `use-application-dns.net` 은 공개된 서비스 · 시험용 이름이다.
+- `metadata.md` 의 초안 칸과 실험의 날짜는 실제로 쓴 날인 2026-12-24(한국 시각)로 적었다(기록 글의 폴더는 2026-12-23).
+- 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
