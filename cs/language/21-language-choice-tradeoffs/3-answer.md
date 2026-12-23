@@ -38,7 +38,7 @@
 ### 4. Go 에러 무시와 node 거부
 
 - `n, _ := strconv.Atoi(s)`: 컴파일 통과. 에러가 버려지고 `n`은 0(실험 1).
-- `n, err := ...`에서 `err`를 안 쓰면: **컴파일 오류** `declared and not used: err`(실험 1 `unused.go`). Go는 "받고 잊기"는 막지만 "명시적으로 버리기"는 막지 않는다. 그래서 `errcheck` 같은 린터가 필요하다(원고 go 언어-특성 §6).
+- `n, err := ...`에서 `err`를 안 쓰면: **컴파일 오류** `declared and not used: err`(실험 1 `unused.go`). Go는 이렇게 "받고 잊기"는 막지만, 앞에서 이미 쓴 `err`에 다시 받고 잊는 것과 "명시적으로 버리기"는 막지 않는다. 그래서 `errcheck` 같은 린터가 필요하다(원고 go 언어-특성 §6).
 - node 22: 처리 안 한 `Promise.reject`가 잡히지 않은 예외로 올라가 프로세스가 exit 1로 끝났다. Node.js 문서: `--unhandled-rejections`의 기본이 v15.0.0부터 `throw`(그 전엔 경고).
 
 ### 5. 두 축과 통화

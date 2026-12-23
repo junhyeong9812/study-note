@@ -42,6 +42,7 @@ JVM에서 `long` 하나는 8바이트지만, `Long` 하나를 리스트에 넣�
 - *정렬(alignment)*: 객체 크기를 8바이트 배수로 맞춘다(`ObjectAlignmentInBytes` 기본 8, JDK 21 `PrintFlagsFinal`). 남는 칸이 패딩이다. 정렬·패딩의 일반 원리는 [architecture/06](../../architecture/06-byte-order-and-alignment/2-summary.md).
 - `long` 필드는 8바이트 경계에 놓인다. 그래서 `Long`은 헤더(12) 뒤에 4바이트를 비우고 16에서 값이 시작한다(실험 1).
 - 필드 배치는 **선언 순서가 아니다.** JVM이 크기·정렬에 맞게 재배치한다(실험 1의 `Order`: 선언은 `paid, amount, qty, status, customer`, 배치는 `qty@12, amount@16, paid@24, status@25, customer@28`). JLS는 필드 배치를 정하지 않으므로 이것은 HotSpot 구현 동작이다.
+- 위 그림과 이 노트의 수치는 JDK 21 기본 배치(헤더 12B)다. 그 뒤 판에서 헤더를 8B로 줄인 *compact object headers*가 들어왔다: JDK 24에서 실험 기능(JEP 450), JDK 25에서 정식 기능(JEP 519 — `-XX:+UseCompactObjectHeaders`로 켠다), JDK 27부터 기본(JEP 534)이다. 켜면 `Long`의 값이 오프셋 8에서 시작해 `Long`은 16B가 된다(JDK 25.0.1에서 이 옵션으로 확인: `Long 8 long value`).
 
 ### 2. 압축 참조 (compressed oops)
 
@@ -128,7 +129,7 @@ List<Long> boxed = new ArrayList<>(n); for (...) boxed.add(i * 1_000L);
 
 - *TLAB(thread-local allocation buffer)*: Eden을 스레드별 구간으로 나눠 주고, 그 안에서는 포인터만 미는(bump) 할당. 다른 스레드와 경쟁하지 않는다(`UseTLAB` 기본 true). bump 할당 구조는 [data-structure/35-allocator](../../data-structure/35-allocator/2-summary.md), 자바 할당과 `malloc`의 관계는 [os/11 §2 자바](../../os/11-heap-allocation/2-summary.md).
 - 그래서 객체 하나 만드는 비용 자체는 작다. 비싼 것은 **할당이 쌓여 Young GC를 부르는 빈도**와, 오래 살아 Old로 승격되는 객체다.
-  - 흔한 오해: "new는 비싸니 객체를 재사용해야 한다." 할당은 bump라 싸고, 비용은 수명에서 나온다. 재사용(풀링)은 수명을 늘려 오히려 비싸질 수 있다(5절, 실험 4).
+  - 흔한 오해: "new는 비싸니 객체를 재사용해야 한다." 할당은 bump라 싸고, 비용은 수명에서 나온다. 재사용(풀링)은 수명을 늘려 오히려 비싸질 수 있다(6절, 실험 4).
 
 ### 5. 탈출 분석과 스칼라 치환
 
@@ -259,7 +260,7 @@ long perCall = (mx.getThreadAllocatedBytes(Thread.currentThread().getId()) - b0)
 ### 2. ⚠ 초당 GB 단위 할당 → 잦은 Young GC, p99 상승
 
 - **현상**: 트래픽에 비례해 Young GC 빈도가 오르고 p99가 따라 오른다.
-- **보이는 형태**: GC 로그에서 할당률 계산(11번 §4: 이 노트의 부하는 약 1.95GB/s). 실험 3에서 탈출 분석을 꺼(`-XX:-DoEscapeAnalysis`) 할당이 약 두 배가 되자 Young GC도 11 → 21회.
+- **보이는 형태**: GC 로그에서 할당률 계산(11번 §4: 그 노트의 부하는 약 1.95GB/s). 실험 3에서 탈출 분석을 꺼(`-XX:-DoEscapeAnalysis`) 할당이 약 두 배가 되자 Young GC도 11 → 21회.
 - **원인**: 요청마다 임시 객체·박싱·큰 버퍼. 할당 자체는 bump라 싸지만, Eden이 빨리 차 GC가 자주 온다.
 - **대처**: 상위 할당 지점만 고친다. 탈출 분석이 지울 수 있게 객체를 메서드 밖으로 안 내보낸다. Young 크기는 수집기에 맡긴다(11번 — `-Xmn` 고정 비권장).
 
@@ -284,7 +285,7 @@ long perCall = (mx.getThreadAllocatedBytes(Thread.currentThread().getId()) - b0)
 
 ## 핵심 문장
 
-- HotSpot 객체에는 헤더(압축 클래스 포인터면 12B)가 붙고 8B 단위로 정렬된다. 그래서 `Long`은 24B, `Integer`는 16B다.
+- HotSpot 객체에는 헤더(압축 클래스 포인터면 12B)가 붙고 8B 단위로 정렬된다. 그래서 `Long`은 24B, `Integer`는 16B다(JDK 21 기본 배치 — JDK 27부터는 8B 헤더가 기본이다).
 - `List<Long>`은 원소당 참조 4B + `Long` 24B = 28B로 `long[]`(8B)의 3.5배였다. 압축 참조를 끄면 4배.
 - 할당 자체는 TLAB bump라 싸다. 비용은 할당이 쌓여 부르는 Young GC 빈도와, 오래 살아 승격되는 객체에서 나온다.
 - 탈출 분석은 메서드 밖으로 나가지 않는 객체를 스칼라 치환으로 없앤다(스택 할당이 아니다). C2에서만, 그리고 깨지기 쉽게 동작한다.

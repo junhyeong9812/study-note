@@ -80,5 +80,5 @@ handler() 실패: java.lang.TypeNotPresentException: Type dep.OrderHandler not p
   - JDK 24 이상만 지원하면 되는 읽기·생성: Class-File API(버전 시차가 없다).
   - 낮은 JDK까지 지원, 빠른 저수준 스캔·변환: ASM.
   - 프록시·에이전트를 고수준 API로: Byte Buddy(ASM 위, Mockito가 사용 — asm.ow2.io).
-  - 소스 문자열로 메서드 본문을 주고 싶을 때: Javassist [?].
+  - 소스 문자열로 메서드 본문을 주고 싶을 때: Javassist.
   - 이미 로드된 클래스·로드해도 되는 소수 클래스: 리플렉션.

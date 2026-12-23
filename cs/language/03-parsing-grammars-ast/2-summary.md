@@ -82,7 +82,7 @@ Node factor() {
 ```
 
 - *재귀 하강(recursive descent)*: 비단말마다 함수를 하나 만들고, 규칙의 오른쪽을 그대로 함수 호출로 옮기는 파서. 위에서 아래로(top-down) 트리를 만든다.
-- 괄호 한 겹 = `factor → expr → term → factor` 호출 한 바퀴다. **호출 스택이 1절의 "괄호를 세는 스택"** 이다.
+- 괄호 한 겹 = `factor → expr → term → factor` 호출 한 바퀴다. **호출 스택이 「해결하는 문제」에서 본 "괄호를 세는 스택"** 이다.
 
 ```text
   입력 ((1)) 을 읽는 중의 호출 스택 (위가 최신)
@@ -166,7 +166,7 @@ Node factor() {
                   → 남은 바이트를 Q는 "다음 요청"으로 읽는다
 ```
 
-- HTTP/1.1에서 본문 길이는 `Content-Length`나 `Transfer-Encoding: chunked`로 정한다. 둘 다 오면 RFC 9112 §6.3은 "Transfer-Encoding이 Content-Length를 이긴다", "요청 밀반입 시도일 수 있으니 오류로 처리하는 게 좋다"고 적는다.
+- HTTP/1.1에서 본문 길이는 `Content-Length`나 `Transfer-Encoding: chunked`로 정한다. 둘 다 오면 RFC 9112 §6.3은 "Transfer-Encoding이 Content-Length보다 우선한다", "요청 밀반입 시도일 수 있으니 오류로 처리하는 게 좋다"고 적는다.
   - *request smuggling*: 수신자들 사이의 파싱 차이를 이용해 무해해 보이는 요청 안에 다른 요청을 숨기는 기법(RFC 9112 §11.2).
 - 본문 길이 규칙 자체는 [network/40-chunked-and-streaming-responses](../../network/40-chunked-and-streaming-responses/2-summary.md), 공격·방어 쪽은 [security/23-deserialization-and-parser-attacks](../../security/23-deserialization-and-parser-attacks/2-summary.md)가 맡는다. 여기서는 공격을 재현하지 않고, **무해한 불일치**로 원리만 본다.
 
@@ -192,7 +192,7 @@ Node factor() {
 ## 적용 — 풀어나가는 법
 
 1. **신뢰 못 할 입력을 받는 파서마다 세 가지 상한을 확인한다.** 크기(바이트), 깊이(중첩), 개수(원소·키). RFC 8259 §9도 "구현은 텍스트 크기·최대 중첩 깊이에 상한을 둘 수 있다"고 적는다.
-   - Jackson은 2.15부터 `StreamReadConstraints`가 있다(클래스 `@since 2.15`). jackson-core 2.15·2.17 소스 모두 기본 최대 깊이는 `DEFAULT_MAX_DEPTH = 1000`이다. 넘으면 `StreamConstraintsException`이다. 메시지는 버전마다 다르다(2.17: `Document nesting depth (…) exceeds the maximum allowed (1000, …)`, 2.15 브랜치: `Depth (…) exceeds the maximum allowed nesting depth (1000)`).
+   - Jackson은 2.15부터 `StreamReadConstraints`가 있다(클래스 `@since 2.15`). jackson-core 2.15·2.17 소스 모두 기본 최대 깊이는 `DEFAULT_MAX_DEPTH = 1000`이다(Jackson 3.0부터는 500으로 낮췄다 — jackson-core 3.x 소스 주석 "was 1000 in Jackson 2.x; lowered in 3.0"). 넘으면 `StreamConstraintsException`이다. 메시지는 버전마다 다르다(2.17: `Document nesting depth (…) exceeds the maximum allowed (1000, …)`, 2.15 브랜치: `Depth (…) exceeds the maximum allowed nesting depth (1000)`).
    - 직접 쓴 재귀 하강이면 `depth` 카운터를 둔다(실험의 `maxDepth`).
 2. **`StackOverflowError`는 `Exception`이 아니다.** `catch (Exception e)`로는 안 잡힌다. 깊이 상한으로 막는 게 맞고, 잡아서 계속 쓰는 것은 권하지 않는다(상태가 어중간할 수 있다).
 3. **한 메시지는 한 파서로 한 번만 해석한다.** 검사(앞단)와 사용(뒷단)이 다른 라이브러리를 쓰면 중복 키·중복 헤더·인코딩 해석이 달라진다.
@@ -228,7 +228,7 @@ Node factor() {
 
 - **현상**: 계산식·필터식 기능에서 `8-3-2`가 7로 나온다. 또는 어떤 입력을 넣어도 시작하자마자 `StackOverflowError`다.
 - **보이는 형태**: 값이 틀린 경우는 예외 없이 결과만 다르다. 무한 재귀는 첫 호출부터 같은 함수가 반복된 트레이스다.
-- **원인**: `expr ::= term '-' expr`(오른쪽 재귀 → 오른쪽 결합, 실험 7). `expr ::= expr '-' term`을 그대로 옮김(왼쪽 재귀 → 입력 소비 없이 자기 호출, 실험 `StackOverflowError`).
+- **원인**: `expr ::= term '-' expr`(오른쪽 재귀 → 오른쪽 결합, 실험에서 7이 나왔다). `expr ::= expr '-' term`을 그대로 옮김(왼쪽 재귀 → 입력 소비 없이 자기 호출, 실험에서 `StackOverflowError`).
 - **대처**: `term ('-' term)*` 반복문으로 바꾼다. 결합성 테스트(`8-3-2 == 3`, `2**3**2 == 512`처럼 언어가 정한 값)를 넣는다.
 
 ## 핵심 문장
@@ -236,7 +236,7 @@ Node factor() {
 - 파서는 토큰 줄의 구조를 알아낸다(컴파일러에서는 보통 트리로 만든다). 괄호 깊이를 세야 하므로 유한 오토마타가 아니라 스택이 필요하다.
 - 우선순위는 문법의 층으로, 결합성은 재귀 방향(또는 반복문)으로 정한다. 재귀 하강에서 왼쪽 재귀는 무한 재귀다.
 - 재귀 하강의 호출 스택이 곧 괄호 스택이다. 중첩 깊이에 비례해 스택을 쓰므로, 신뢰 못 할 입력에는 깊이 상한이 필요하다.
-- 이 실험에서 Java 기본 스택의 재귀 하강은 1,000단계는 통과하고 5,000단계에서 넘쳤다. CPython `json`은 약 1만 단계에서, V8 `JSON.parse`는 100만 단계에서도 버텼다. 한계는 런타임마다 다르다.
+- 이 실험에서 Java 기본 스택의 재귀 하강은 1,000단계는 통과하고 5,000단계에서 넘쳤다. CPython `json`은 약 1만 단계에서 멈췄고, V8 `JSON.parse`는 100만 단계에서도 버텼다. 한계는 런타임마다 다르다.
 - 같은 바이트를 두 파서가 다르게 읽으면 보안 문제다(request smuggling, 중복 키). 애매한 입력은 거부하고 한 번만 파싱한다.
 
 ## 관련 주제·근거
@@ -255,10 +255,10 @@ Node factor() {
   - RFC 9112 HTTP/1.1 — §6.3 Message Body Length(TE와 CL 동시 존재), §11.2 Request Smuggling <https://www.rfc-editor.org/rfc/rfc9112>
   - RFC 8259 JSON — §4 이름 중복 시 동작 예측 불가, §9 Parsers(크기·중첩 깊이 상한 허용) <https://www.rfc-editor.org/rfc/rfc8259>
   - `java` 도구 문서(JDK 21) `-Xss` — Linux/x64 기본 1024KB <https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html>
-  - jackson-core 2.15·2.17 `StreamReadConstraints.java` — `@since 2.15`, `DEFAULT_MAX_DEPTH = 1000`, 깊이 초과 메시지(버전별) · `JsonParser.java` — `STRICT_DUPLICATE_DETECTION(false)`, `@since 2.3` <https://github.com/FasterXML/jackson-core>
+  - jackson-core 2.15·2.17 `StreamReadConstraints.java` — `@since 2.15`, `DEFAULT_MAX_DEPTH = 1000`(3.x 브랜치는 500), 깊이 초과 메시지(버전별) · `JsonParser.java` — `STRICT_DUPLICATE_DETECTION(false)`, `@since 2.3` <https://github.com/FasterXML/jackson-core>
   - Aho 외 『Compilers』(Dragon Book) 4장 `[?]`
 - 실험 목록
-  - 재귀 하강 파서 AST·평가·깊이별 `StackOverflowError`·`-Xss8m`·깊이 상한(`Rd.java`), 한계 이분 탐색 3회(`Probe.java`), 결합성 세 문법(`Assoc.java`) — Temurin 21.0.12, `--cpus=2 --network none`
+  - 재귀 하강 파서 AST·평가·깊이별 `StackOverflowError`·`-Xss8m`·깊이 상한(`Rd.java`), 한계 이분 탐색 5회(집필 3 + 점검 2, `Probe.java`), 결합성 세 문법(`Assoc.java`) — Temurin 21.0.12, `--cpus=2 --network none`
   - CPython 3.12.14 `json.loads` 깊이(이분 탐색, 2회 모두 9,997), `ast.dump`(`8-3-2`, `2**3**2`) — `python:3.12-slim` · 한도 근거: CPython 3.12 `Modules/_json.c`·`Include/cpython/pystate.h`(`C_RECURSION_LIMIT`)
   - node 22.23.2 `JSON.parse` 깊이, 직접 재귀 1e6 — `node:22-alpine`
   - 쿼리 문자열 중복(`parse_qs`·`parse_qsl` vs `URLSearchParams`)과 JSON 중복 키(두 런타임)

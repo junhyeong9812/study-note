@@ -182,7 +182,7 @@ eager inside try: [user_001, user_002]
 ```java
 // 나쁜 예: 파이프라인 안의 부수효과 + 지연 스트림 재사용
 Stream<Order> paid = orders.stream().filter(Order::isPaid);
-paid.map(o -> { audit.log(o); return o; }).count();   // 크기를 알 수 있으면 audit.log가 안 불릴 수 있다
+paid.map(o -> { audit.log(o); return o; }).count();   // 앞에 filter가 있어 여기서는 불리지만, filter가 없어 크기를 알 수 있으면 audit.log가 안 불릴 수 있다
 paid.forEach(this::ship);                               // IllegalStateException
 
 // 나은 예: 한 번 모으고, 부수효과는 최종 단계에서 명시적으로
