@@ -221,7 +221,7 @@ try (CSVReader r = new CSVReader(new FileReader("items.csv"))) {
 인자 있는 생성자만 두면 Java 는 기본 생성자를 만들어 주지 않는다.
 OpenCSV 가 객체를 만들 수 없어 매핑이 실패한다.
 클래스가 `public` 이 아니어도 같은 자리에서 막힌다.
-원본 예제는 `Employee` 를 `public` 없이 `class Employee` 로 선언하는데, 이대로 opencsv 5.9 · JDK 21 로 돌리면 `parse()` 가 `CsvBeanIntrospectionException` 으로 멈춘다(`=== CsvToBean: CSV -> 객체 ===` 머리 줄까지만 찍힌다).
+원본 예제는 `Employee` 를 `public` 없이 `class Employee` 로 선언하는데, 이대로 opencsv 5.9 · JDK 21 로 돌리면 `parse()` 가 `RuntimeException`(원인은 `CsvBeanIntrospectionException`)을 던지며 멈춘다(`=== CsvToBean: CSV -> 객체 ===` 머리 줄까지만 찍힌다).
 `Employee` 를 `public class` 로 바꿔 따로 `Employee.java` 에 두면 끝까지 돈다.
 
 ### 4. `CSVWriter` 에 헤더를 안 쓴다

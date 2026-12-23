@@ -145,15 +145,16 @@
 
 본 것: `2-summary.md` 325줄 · `1-question.md` 185줄 · `3-answer.md` 457줄.
 
-돌려서 맞춰 본 것: **정답 코드를 그대로 돌리면 끝까지 돌지 않는다** — `=== CsvToBean: CSV -> 객체 ===` 머리 줄 다음 `parse()` 에서 `CsvBeanIntrospectionException`(원인 `IllegalAccessException: … cannot access a member of class Employee with modifiers "public"`). `Employee` 를 `public class` 로 바꿔 따로 두면 끝까지 돌고, 그때의 출력은 글의 예상과 같다(퀴즈 1 · 2 · 3 의 줄 · 개발팀 `7167만원` · 부서 줄의 차례는 디자인팀 → 기획팀 → 개발팀으로 CSV 의 차례와 다름). 그 밖에: `CSVWriter` 는 기본으로 모든 값을 큰따옴표로 감쌈 · `writeNext(배열, false)` 는 필요한 값만 · 손으로 따옴표를 붙인 `"a"` 는 `"""a"""` · `StatefulBeanToCsv` 의 헤더는 `"부서","연봉","이름","입사년도","직급"`(이름순 · 영문 `column` 은 대문자로) · setter 가 없어도 필드에 값이 들어감 · 기본 생성자가 없으면 `CsvBeanIntrospectionException` · `for (Employee e : csvToBean)` 가능 · 열 차례를 바꾼 CSV 도 이름 매핑으로 맞게 읽힘.
+돌려서 맞춰 본 것: **정답 코드를 그대로 돌리면 끝까지 돌지 않는다** — `=== CsvToBean: CSV -> 객체 ===` 머리 줄 다음 `parse()` 가 `RuntimeException` 을 던진다(원인 `CsvBeanIntrospectionException` ← `IllegalAccessException: … cannot access a member of class Employee with modifiers "public"`). `Employee` 를 `public class` 로 바꿔 따로 두면 끝까지 돌고, 그때의 출력은 글의 예상과 같다(퀴즈 1 · 2 · 3 의 줄 · 개발팀 `7167만원` · 부서 줄의 차례는 디자인팀 → 기획팀 → 개발팀으로 CSV 의 차례와 다름). 그 밖에: `CSVWriter` 는 기본으로 모든 값을 큰따옴표로 감쌈 · `writeNext(배열, false)` 는 필요한 값만 · 손으로 따옴표를 붙인 `"a"` 는 `"""a"""` · `StatefulBeanToCsv` 의 헤더는 `"부서","연봉","이름","입사년도","직급"`(이름순 · 영문 `column` 은 대문자로) · setter 가 없어도 필드에 값이 들어감 · 기본 생성자가 없으면 `CsvBeanIntrospectionException` · `for (Employee e : csvToBean)` 가능 · 열 차례를 바꾼 CSV 도 이름 매핑으로 맞게 읽힘.
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:100 · 223–225 · `3-answer.md`:447 | 사실 | (없음) → Bean 클래스도 `public` 이어야 한다 · 원본처럼 `class Employee` 로 두면 opencsv 5.9 · JDK 21 에서 `parse()` 가 `CsvBeanIntrospectionException` 으로 멈추고, `public class` 로 따로 두면 끝까지 돈다 | 위 실행 · `AbstractMappingStrategy.createBean()` 이 `type.newInstance()` 를 그대로 부른다(접근 열기 없음). 정답 코드 · 시작 코드의 글은 원본을 옮긴 것이라 그대로 두고 풀이로 알렸다 | 고침 |
+| `2-summary.md`:100 · 223–225 · `3-answer.md`:447 | 사실 | (없음) → Bean 클래스도 `public` 이어야 한다 · 원본처럼 `class Employee` 로 두면 opencsv 5.9 · JDK 21 에서 `parse()` 가 `RuntimeException`(원인은 `CsvBeanIntrospectionException`)을 던지며 멈추고, `public class` 로 따로 두면 끝까지 돈다 | 위 실행 · `AbstractMappingStrategy.createBean()` 이 `type.newInstance()` 를 그대로 부른다(접근 열기 없음). 정답 코드 · 시작 코드의 글은 원본을 옮긴 것이라 그대로 두고 풀이로 알렸다. 처음에는 던져지는 타입을 `CsvBeanIntrospectionException` 으로 적었는데, `parse()` 를 `catch` 로 받아 보니 `RuntimeException` 이 그것을 감싸고 있어 바로잡았다 | 고침 |
 | `2-summary.md`:102–103 · 254–258 | 사실 | "`withIgnoreLeadingWhiteSpace(true)` 는 셀 앞쪽 공백을 지운다" → "따옴표로 감싼 값에서 여는 따옴표 앞의 공백을 무시하게 하는 설정이다. 따옴표 없는 값의 앞 공백은 그대로 남는다" + 「어디서 틀리나 8」에 원본 주석과 다른 점 · 기본값 `true` · 빌더에 `CSVReader` 를 넘기면 쓰이지 않는다는 것 | `CSVParserBuilder` 의 문서 "white space in front of a quote in a field is ignored" · 기본값 상수 · `build()` 의 갈래(위 표). 돌려 보니 `  홍,  개,…` 의 앞 공백은 설정과 무관하게 남고, `   "홍"` 은 `Reader` 를 넘긴 빌더에서 `true` 면 `홍`, `false` 면 `   "홍`, `CSVReader` 를 넘긴 빌더에서는 두 값 모두 `홍` | 고침 |
 | `2-summary.md`:241 | 사실 | (원본 주석의 `CsvException` 만 적음) → opencsv 5.9 에서 `parse()` 가 던지는 것은 `RuntimeException` 이고 원인이 `CsvException` 의 하위 `CsvDataTypeMismatchException` 이다 — `catch (CsvException e)` 로는 잡히지 않는다 | 실행(`RuntimeException: Error parsing CSV line: 2` ← `CsvDataTypeMismatchException: Conversion of 칠천 to int failed`) · 소스의 상속 줄 | 고침 |
 | `3-answer.md`:20 | 질문정답 | "여섯 번째 호출에서 `null`" → "루프 조건의 여섯 번째 호출(헤더까지 세면 일곱 번째 `readNext()`)에서 `null`" | 정리 글 「동작 방식 (1)」의 그림은 "readNext() 7번째 → null" 로 센다 — 세는 기준이 달라 어긋나 보였다 | 고침 |
 | `3-answer.md`:67 | 이해 | "「어어디서 틀리나 2」" → "「어디서 틀리나 2」" | 깨진 가리킴 | 고침 |
+| `1-question.md`:89 (실습의 단계 6) | 구조 | "셀 앞쪽 공백을 무시한다" 를 "따옴표 앞의 공백을 무시한다" 로 바꾸는 안 | 정리 글의 고친 설명과 말이 다르다. 쓸 설정은 달라지지 않아 그대로 뒀다 | 제안 |
 | `1-question.md` 의 시작 코드 · 정답 코드 · 원본 조각의 `class Employee` | 구조 | `public class Employee` 로 바꾸고 파일을 나누는 안(실습의 "확인 방법"에도 한 줄) | 지금의 시작 코드를 채워 돌리면 위 예외로 멈춘다. 원본(study-practice 의 기준 코드)과 같이 고쳐야 해서 이 묶음에서는 풀이로만 알렸다 | 제안 |
 | `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안 | 위 실행 | 제안 |
 
@@ -161,7 +162,7 @@
 
 문장 다듬기: 없음.
 
-갈래별 수: 사실 3 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+갈래별 수: 사실 3 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 3 · 확인하지 못함 0.
 
 ### java-data-processing/06-excel-poi
 
@@ -216,7 +217,7 @@
 
 ### 묶음 02 의 합과 다음 묶음에 알릴 것
 
-- 합: 본 줄 5,039 · 사실 4 · 질문정답 1 · 낡음 2 · 이해 3 · 문장 1 · 구조 제안 8 · 확인하지 못함 0.
+- 합: 본 줄 5,039 · 사실 4 · 질문정답 1 · 낡음 2 · 이해 3 · 문장 1 · 구조 제안 9 · 확인하지 못함 0.
 - 바깥 라이브러리를 쓰는 주제는 글에 적힌 판의 jar 를 받아 정답 코드를 그대로 돌려야 한다 — 읽어서는 보이지 않는 결함이 나왔다(공개가 아닌 Bean 클래스에서 OpenCSV 가 멈춤). 같은 파일에 `class X` 로 둔 Bean 을 리플렉션 라이브러리에 넘기는 예제가 이 갈래에 더 있을 수 있다.
 - 되풀이될 만한 결함의 꼴: ① 원본 주석이 설정의 뜻을 넓게 적음(`withIgnoreLeadingWhiteSpace` = "앞 공백 제거") ② 원본 주석의 예외 이름이 실제로 던져지는 타입의 부모 ③ 원본이 고른 판 뒤에 바뀐 동작(POI 5.3.0 의 `close()`) — 소스 jar 를 두 판 받아 견주면 바로 갈린다 ④ "getter" 라고만 적었지만 실제 조건은 getter/setter 쌍.
 - 소스 jar 는 Maven Central 의 `<아티팩트>-<판>-sources.jar` 로 받는다(문서 사이트의 판별 경로는 막혀 있었다).

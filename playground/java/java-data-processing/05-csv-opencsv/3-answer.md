@@ -444,7 +444,7 @@ public class CsvOpenCsvDemo {
 - 읽기는 두 층이다 — `CSVReader` 는 `String[]`, `CsvToBean` 은 그 위에서 어노테이션으로 객체를 만든다.
 - `CSVReader` 는 헤더를 모르므로 루프 전 `readNext()` 한 번으로 헤더를 떼어 낸다.
 - Bean 에는 기본 생성자가 있어야 하고, 숫자 필드는 OpenCSV 가 문자열에서 변환한다.
-- 위 정답 코드는 원본대로 `Employee` 를 `public` 없이 선언해, opencsv 5.9 · JDK 21 로 그대로 돌리면 `parse()` 에서 `CsvBeanIntrospectionException` 으로 멈춘다 — `Employee` 를 `public class` 로 바꿔 `Employee.java` 에 따로 두면 끝까지 돈다(2-summary 「어디서 틀리나 3」).
+- 위 정답 코드는 원본대로 `Employee` 를 `public` 없이 선언해, opencsv 5.9 · JDK 21 로 그대로 돌리면 `parse()` 가 `RuntimeException`(원인은 `CsvBeanIntrospectionException`)을 던지며 멈춘다 — `Employee` 를 `public class` 로 바꿔 `Employee.java` 에 따로 두면 끝까지 돈다(2-summary 「어디서 틀리나 3」).
 - 쓰기도 두 층이다 — `CSVWriter` 는 헤더까지 손으로, `StatefulBeanToCsv` 는 어노테이션에서 헤더를 뽑는다.
 - `parse()` 는 전부를 메모리에 올리므로 큰 파일에는 한 줄씩 처리하는 길을 고른다.
 - 부서별 평균 줄의 차례는 약속되지 않으니 차례에 기대는 검사를 하지 않는다.
