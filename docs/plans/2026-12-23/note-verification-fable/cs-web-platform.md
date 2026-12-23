@@ -113,3 +113,105 @@
 - 이 영역의 글은 표준의 절 번호와 인용이 대체로 정확하다. 틀림은 **글 자신의 실험 출력과 그 아래 관찰 줄 사이**(배수 · "셋 다" 같은 수)와 **근거의 절 이름**(같은 문서의 다른 절)에서 나왔다 — 출력의 수로 관찰 줄을 다시 계산해 본다.
 - 실험이 나중에 끼어든 자리에서 "환경: 위와 같음"이 다른 환경을 가리킨다(04). 실험 절마다 바로 위 실험의 환경을 확인한다.
 - "판"(버전의 뜻) · "흔들리다"(실행마다 달라진다는 뜻)가 주제마다 한두 곳 남아 있다. `w3c.github.io/longtasks` 는 `wicg.github.io/longtasks` 로 옮겨졌다 — 08 · 16 에서 같은 주소를 쓰는지 본다.
+
+## 묶음 02 (06 ~ 10) — 기준 `09094c97`(가지의 앞 묶음 끝) · `origin/main` 은 `a6b11ef7`
+
+검사: `check_notes.py --all` 은 시작 전 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL(WARN 290 그대로). 검사기 테스트 335 · sync 테스트 35 통과, 생성 문서 `--check` 통과. 이 다섯 주제에도 `4-study.md` 는 없다. 글의 실험(headless Chrome 151 · Playwright · esbuild · React 19.2.8)은 다시 돌리지 않았고, 출력과 관찰 줄의 수 · 산수만 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 06-browser-storage
+
+본 것: `2-summary.md` 302줄 · `1-question.md` 19줄 · `3-answer.md` 80줄(401줄).
+
+대조한 출처: WHATWG Storage 표준(§7 · §7.1) · W3C IndexedDB(키 비교 · §5.10) · MDN "Storage quotas and eviction criteria"(mdn/content 원문과 마지막 커밋 날짜) · WebKit 블로그(2020-03-24) · Chromium 소스 `storage_area.mojom` · `storage_area_map.cc` · Chrome for Developers "Storage Buckets" · "Storage partitioning" · blink-dev 공지(2026-04-25) · Chrome Platform Status 항목 5161589557821440 · RFC 6265 §6.1.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:103 · 296, `3-answer.md` 10번 | 낡음 | "blink-dev 공지(2026-04-25): 148 DevTrial, 150 출시" → "공지의 계획은 148 DevTrial, 150 출시였고 … 그 뒤 일정이 밀려 Chrome Platform Status(2026-08-17 갱신)는 DevTrial 149, 출시 156으로 적는다", 근거 목록에 그 항목의 주소를 덧붙임 | 공지 원문: "Estimated milestones Shipping on desktop 150 DevTrial on desktop 148". <https://chromestatus.com/feature/5161589557821440> 의 API 응답(갱신 2026-08-17): DevTrial 단계 `desktop_first` 149, 출시 단계 `desktop_first` 156 · `browsers.chrome.desktop` 156. 글의 실험(Chrome 151 디스크 프로필에 `*.indexeddb.leveldb`)과도 맞는다 | 고침 |
+| `2-summary.md`:111 | 이해 | `Secure` 풀이 줄 끝에 이어 붙어 있던 `SameSite` 풀이를 따로의 줄로 나누고 "교차 사이트 요청에 실을지" → "교차 사이트 요청에 쿠키를 실을지 정한다" | 용어 둘이 한 줄에 붙어 `SameSite` 가 `Secure` 풀이의 일부처럼 읽혔다(용어는 나온 자리 아래에서 하나씩 푼다 — `cs/README.md`) | 고침 |
+
+문장 다듬기: 1줄 — "`secure.js`(판정 때 추가)" → "`secure.js`(나중에 덧붙인 확인)".
+
+맞다고 확인한 것(고치지 않음): `kPerStorageAreaQuota = 10485760` · `QuotaForString` = 길이 × `sizeof(UChar)` · 키 비교의 타입 차례(array > binary > string > date > number) · §5.10 "Firing an error event"(`canceled flag` 가 false 면 abort) · Storage §7.1 "least impacts the user" 와 버킷을 통째로 지움("cleared in its entirety") · MDN 의 60% · 10%/10 GiB · 50%/8 TiB · macOS 14/iOS 17 · LRU · Firefox 만 묻는다는 것 · Safari 7일과 서버 쿠키 제외 · MDN 글의 마지막 갱신 2026-01-05 · WebKit 의 저장소 목록과 홈 화면 웹 앱의 따로 세기 · Storage Buckets 는 Chromium 122 · 저장소 분할은 Chrome 115 · RFC 6265 §6.1 의 4096 · 50 · 3000 · 실험 출력의 산수(4Mi + 1020Ki ≈ 5Mi 문자 · 42~54ms 는 16.7ms 의 2.5~3.2배).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 07-service-workers-and-offline
+
+본 것: `2-summary.md` 261줄 · `1-question.md` 19줄 · `3-answer.md` 90줄(370줄).
+
+대조한 출처: W3C Service Workers(§2.1 · §2.3 · Update · importScripts · Try Activate · §6.1) · web.dev "The service worker lifecycle" · Chromium 소스 `service_worker_context.h` · `service_worker_version.cc`(main 과 66.0.3359.158).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:183 | 이해 | "(기본 `updateViaCache`가 메인 스크립트의 `max-age`를 무시하고 재검증해도, `importScripts`·모듈 의존은 다르다)" → "(기본 `updateViaCache`인 `imports`에서 메인 스크립트는 `max-age`를 무시하고 재검증하지만, `importScripts`로 가져온 스크립트는 HTTP 캐시의 `max-age`를 따른다 — web.dev)" | "다르다"가 무엇이 어떻게 다른지 말하지 않았다. web.dev: "They still respect caching headers when fetching resources loaded inside a service worker via importScripts()". 표준의 importScripts 단계도 캐시 모드를 `no-cache` 로 두는 조건이 `update via cache mode is "none"` 등 셋뿐이다 | 고침 |
+| `2-summary.md`:183 | 사실 | 위 문장에서 "모듈 의존"을 뺐다 — 정적 `import` 로 가져온 모듈이 `imports` 모드에서 HTTP 캐시를 따르는지 | 표준 Update 알고리즘의 "perform the fetch" 훅은 최상위인지 가리기 전에 `update via cache mode is not "all"` 이면 `no-cache` 를 건다 — 글대로면 모듈 의존도 재검증하는 것으로 읽힌다. 구현(Chromium)의 동작은 열어 보지 못했다 | 확인하지 못함 |
+
+문장 다듬기: 3줄 — "Chromium 66판도 1초였다" → "Chromium 66 버전도 1초였다" · "66판 비교" → "66 버전 비교" · "무조건 `skipWaiting`은 옛 페이지가 새 워커의 캐시(옛 청크가 지워진)로 요청하는 혼합 상태를 만들 수 있다" → "묻지 않고 무조건 `skipWaiting`을 하면, 옛 페이지가 옛 청크가 이미 지워진 새 워커의 캐시에 요청하는 혼합 상태가 생길 수 있다".
+
+맞다고 확인한 것: 상태 값 여섯(§2.1) · `updateViaCache` 의 처음 값 `imports` 와 stale 86400초(§2.3) · 메인 스크립트의 `no-cache` 조건 · Try Activate 의 두 조건(활성 워커 없음 / 처리 중 이벤트 없음 + (클라이언트 없음 또는 skip waiting)) · §6.1 Secure Context · 갱신의 세 계기와 24시간 · 바이트 비교 · "clients overlap during a refresh" · `kUpdateDelay = base::Milliseconds(1000)` 과 타이머 `Reset()` · 66 버전의 `FromSeconds(1)` · 실험 출력과 관찰 줄(0.5초 안 0회 · 3.5초 안 1회 · 8 → 9 의 한 박자 늦음).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 3 · 구조 제안 0 · 확인하지 못함 1.
+
+### 08-web-performance-vitals
+
+본 것: `2-summary.md` 355줄 · `1-question.md` 19줄 · `3-answer.md` 82줄(456줄).
+
+대조한 출처: web.dev "Web Vitals" · "LCP" · "Optimize LCP" · "INP" · "CLS" · "Why lab and field data can be different" · "TBT" · Chrome for Developers "Measuring soft navigations" · "CrUX methodology" · Lighthouse "Performance scoring" · `docs/throttling.md` · Layout Instability(WICG) · `web-vitals` 6.2.2 npm 꾸러미의 소스와 README.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:313 · 344 | 낡음 | "CrUX 반영 방식은 아직 정해지지 않았다" · "CrUX 반영 미정" → "CrUX에는 소프트 내비게이션 지표가 실험 지표로 들어갔고, 2027년 5월에 정식 지표로 올릴 계획이다" | <https://developer.chrome.com/docs/web-platform/soft-navigations> — "We have launched experimental versions of the Core Web Vitals metrics in CrUX. … We plan to graduate these experimental metrics to stable metrics in May 2027." | 고침 |
+| `2-summary.md`:349 | 사실 | "W3C Layout Instability https://wicg.github.io/layout-instability/" → "Layout Instability(WICG 초안 — W3C 표준 트랙 문서가 아니다) … — §2.4 Input Exclusion(최근 입력 500ms)" | 문서의 머리: "Draft Community Group Report, 8 November 2026 … It is not a W3C Standard nor is it on the W3C Standards Track." 본문 4절이 가리키는 "Input Exclusion" 은 이 문서의 §2.4 다 | 고침 |
+| `2-summary.md`:147 · 354 ~ 355 | 구조 | 코드 주석과 실험 목록의 `scratchpad/wp/08/…` 는 저장소에 없는 자리다 — 지우거나 "저장소에 싣지 않았다"로 바꾸는 안(10번의 `wp/10/e10/` 도 같다) | 읽는 사람이 열 수 없는 경로다. 실험 목록의 꼴을 바꾸는 일이라 고치지 않았다 | 제안 |
+
+문장 다듬기: 1줄 — "개발자 PC 무스로틀이면 빠른 쪽으로, Lighthouse 기본 모바일(…)이어도 실제 사용자 분포 전체는 대표하지 못한다" → "개발자 PC에서 스로틀 없이 재면 빠른 쪽으로 치우치고, Lighthouse 기본 모바일(…)로 재도 실제 사용자 분포 전체를 대표하지는 못한다".
+
+맞다고 확인한 것: 임계값 셋과 p75 · 모바일/데스크톱 분리 · INP 의 2023 pending · 2024 stable · LCP 후보 요소와 크기 규칙 · 제외 휴리스틱 셋 · 입력 뒤 새 항목 없음 · bfcache · 네 조각의 비중(~40% · <10% · ~40% · <10%) · INP 의 대상 입력과 "50번마다 하나 무시" · CLS 의 세션 창(1초 · 5초) · 영향 비율 × 거리 비율 · `hadRecentInput` 500ms 와 이산 입력 · CrUX 의 사용자 조건 셋과 빠지는 플랫폼 · 28일 · TBT 의 정의와 200ms · Lighthouse 10 의 가중치 · 150ms · 1.6Mbps/750Kbps · CPU 4× · "bottom 25% of 4G … top 25% of 3G" · Chrome 151 의 소프트 내비게이션 기본 켬 · `web-vitals` 의 최대 10개 · `/50` · `< 1000` · `< 5000` · `['event', 'first-input']` · `navigationURL`. 산수: 0.6169 × 0.375 = 0.2313 · 바운딩 박스면 0.2938 · 20명의 nearest-rank 로 p50 은 10번째(데스크톱) · p75 는 15번째(모바일) · p95 는 19번째(저사양) · 저사양이 6명 이상이면 p75 가 넘어감 · 상호작용 500번에서 `min(9, 10)` = 9.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 09-js-modules-and-bundling
+
+본 것: `2-summary.md` 309줄 · `1-question.md` 19줄 · `3-answer.md` 89줄(417줄).
+
+대조한 출처: ECMA-262(§16.2 Modules, 여러 쪽 판) · tc39/ecma262 의 커밋 기록 · WHATWG HTML(module map) · esbuild API 문서 · webpack "Tree Shaking" 가이드(원문) · webpack `lib/web/JsonpChunkLoadingRuntimeModule.js` · Vite `docs/guide/build.md` · Vite 8 발표 글(2026-03-12) · npm 의 esbuild 판 목록.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:49 · 182 · 300, `3-answer.md` 3번 | 사실 | "`[[DFSIndex]]`·`[[DFSAncestorIndex]]`로 순환(강연결 요소)을 묶어 처리한다" → "방문 순번과 `[[DFSAncestorIndex]]` 필드로 … (방문 순번을 담던 `[[DFSIndex]]` 필드는 2025-06 편집 변경으로 알고리즘 안의 지역 변수가 됐다)" | 지금의 ECMA-262 §16.2 에는 `[[DFSIndex]]` 가 한 번도 나오지 않고 `[[DFSAncestorIndex]]` 만 있다("If [[Status]] is either linking or evaluating, this is either the module's depth-first traversal index or that of an "earlier" module in the same strongly connected component" · `InnerModuleLinking ( module, stack, index )`). tc39/ecma262 의 커밋 "Editorial: Replace [[DFSIndex]] with a local variable (#3625)"(2025-06-27) | 고침 |
+
+문장 다듬기: 1줄 — "개별 import·ESM 판 교체" → "개별 import·ESM 버전으로 교체".
+
+맞다고 확인한 것: 없는 이름의 import 는 링크 때 `SyntaxError` · 모듈 맵의 키 = (URL, 모듈 타입) · esbuild "It currently only works with the esm output format" · esbuild 0.28.2 는 있는 판(2026-08-08) · webpack 의 `error.name = 'ChunkLoadError'` 와 `'Loading chunk ' + chunkId + ' failed.'` · `sideEffects` 의 CSS 예외와 `/*#__PURE__*/` · Vite 의 `vite:preloadError` 와 HTML `Cache-Control: no-cache` · Vite 8 의 Rolldown(2026-03-12 발표, 그 앞은 Rollup). 실험의 산수: 번들 없음 약 870ms ≈ 8 왕복 · preload 약 330ms ≈ 3 왕복 · 번들 약 225ms ≈ 2 왕복 · 서버 도착 시각(138 ~ 153ms 에 여섯, 249ms 에 entry)과 풀이가 맞는다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 10-rendering-strategies
+
+본 것: `2-summary.md` 320줄 · `1-question.md` 18줄 · `3-answer.md` 90줄(428줄).
+
+대조한 출처: web.dev "Rendering on the Web" · "TBT" · react.dev `hydrateRoot` · `renderToString` · `renderToPipeableStream` · React 19.2 블로그(reactjs/react.dev 원문) · React 소스 `ReactDOMFizzInstructionSetShared.js`(v19.2.0) · Google Search Central "JavaScript SEO basics" · Lighthouse "Time to Interactive" · Steam 공지 · Qwik 문서 "Resumable" · reactwg/react-18 토론 37.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:141, `3-answer.md` 3번 | 사실 | "CSR의 FCP(3.7~4.4초)는 SSR(0.63~0.75초)의 약 5배다" → "6배쯤이다(범위의 같은 끝끼리 견주면 약 5.8배, 재실행 둘에서는 약 4.8~6.1배)" · 정답 "약 5배 빠르다" → "6배쯤 빠르다(같은 끝끼리 견주면 약 5.8배)" | 글의 출력으로 다시 계산: 3652/632 = 5.78 · 4380/748 = 5.86. 재실행 3452/564 = 6.12 · 3540/744 = 4.76, 3684/612 = 6.02 · 4172/804 = 5.19. 첫 출력에서 5배에 닿으려면 범위를 엇갈려(3652/748 = 4.9) 견줘야 한다 | 고침 |
+| `2-summary.md`:212 | 이해 | "한 단계짜리 피할 수 없는 차이(타임스탬프 등)는 `suppressHydrationWarning`을 쓸 수 있다" → "한 요소의 속성이나 텍스트가 피할 수 없이 다르면(타임스탬프 등) `suppressHydrationWarning`으로 경고를 끌 수 있다. 한 단계 깊이에만 적용된다" | "한 단계짜리 차이"가 뜻이 통하지 않았다. react.dev: "If a single element's attribute or text content is unavoidably different … you may silence the hydration mismatch warning" · "This only works one level deep, and is intended to be an escape hatch" | 고침 |
+| `2-summary.md`:223 · 241 | 구조 | 장애 1 · 2 의 제목 끝 "(⚠ 커리큘럼)"은 읽는 사람에게 뜻이 없는 만든 이의 표시다 — 떼거나 06 ~ 09 처럼 증상 낱말("⚠ 텍스트 불일치" 꼴)로 바꾸는 안 | 제목은 학습 기록의 자리라 고치지 않았다 | 제안 |
+
+문장 다듬기: 2줄 — 표의 머리 "예 → 쪽으로" → "예라면 고를 쪽" · "CSR을 유지하면 코드 분할(09번)과 데이터 요청을 HTML에서 미리 시작(…)한다" → "CSR을 유지한다면 코드를 분할하고(09번), 데이터 요청을 HTML에서 미리 시작한다(…)".
+
+맞다고 확인한 것: web.dev 의 용어 정의와 2019-02-06 · 2026-01-05 · "most server-side rendering solutions serialize …" · 정적 렌더링의 TTFB · CSR 과 INP · `hydrateRoot` 의 "the same output" · 속성 차이는 고쳐진다는 보장 없음 · 불일치 원인 목록 · "will not attempt to patch mismatched text content" · `renderToString` 의 스트리밍 · 데이터 대기 미지원과 fallback · `onShellReady` · `onAllReady`(크롤러 · 정적 생성) · React 19.2 의 경계 모으기와 2.5초 · 소스의 `FALLBACK_THROTTLE_MS = 300` · `TARGET_VANITY_METRIC = 2300` 과 `requestAnimationFrame` · `setTimeout` · "not all bots can run JavaScript" · Lighthouse 10 의 TTI 제거 · Steam 공지의 문장(11:50 ~ 13:20 PST · 약 34k · 두 번째 캐시 설정) · Qwik 의 셋(리스너 · 컴포넌트 트리 · 애플리케이션 상태) · 토론 37 의 날짜 2021-06-05 · React 19.2.8 은 있는 판. 산수: FCP 와 반응 시작의 간격(SSR 2.3~3.0초 · SSG 2.4~3.2초 · 스트리밍 3.3~3.7초) · 109,251 + 87,981 = 197,232(HTML 198,212 의 나머지 980B 는 머리 · 스크립트 태그).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 2 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 02 의 합
+
+- 본 줄 수 2,072. 고침: 사실 3 · 질문정답 0 · 낡음 2 · 이해 3 · 문장 8. 제안 2. 확인하지 못함 1. 질문의 글을 고친 곳 0.
+- 불변식 1 의 기계 확인: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수 10 · 10 · 10 · 10 · 9 와 정답 제목 수가 앞뒤로 같다 · `cs/web-platform` 의 파일 목록이 `origin/main` 과 같다.
+- 다시 돌리지 못한 것: 글의 실험 전부. 출력과 관찰 줄의 산수만 대조했다.
+
+### 다음 묶음이 알아야 할 것
+
+- 이 묶음의 틀림은 **글을 쓴 뒤(또는 쓰기 전에 이미) 바뀐 바깥 문서**에서 나왔다: 일정이 밀린 기능(Chrome Platform Status 의 지금 값과 공지 때의 값) · "아직 정해지지 않았다"던 것이 정해짐 · 명세에서 사라진 필드 이름. "~ 하는 중" · "미정" · 표준의 내부 필드 이름은 지금의 원문에서 글자로 찾아본다(`chromestatus.com/api/v0/features/<번호>` 는 JSON 으로 바로 받을 수 있다).
+- 관찰 줄의 "약 N배"는 이 영역에서 세 번째로 어긋났다(02 · 05 · 10). 출력의 범위로 같은 끝끼리 나눠 본다.
+- `wicg.github.io` 주소에 "W3C" 이름표가 붙은 근거 줄이 또 있었다(08). 16 의 Long Tasks 도 같은지 본다. 근거 목록의 `scratchpad/…` · `wp/…` 경로는 제안으로만 남겼다.
