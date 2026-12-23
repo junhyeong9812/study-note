@@ -67,7 +67,7 @@ npm error sha512-eOphyG8p... integrity checksum failed when using sha512:
 ```
 
 - 관찰: 이름·버전이 같아도 **내용 해시가 다르면** `npm ci`가 `EINTEGRITY`로 거부했다(npm 캐시가 빈 새 컨테이너 기준).
-- 조건: 점검 재실행에서 `npm install`과 `npm ci`를 **같은 컨테이너**(같은 `~/.npm` 캐시)에서 돌리자, `npm ci --offline`은 오류 없이 끝났고 설치된 내용은 바뀌기 **전** 바이트였다. 캐시가 integrity 해시로 내용을 찾기 때문이다. 바꿔치기가 설치되지 않은 것은 같지만, `EINTEGRITY` 경보는 뜨지 않았다(실험, 같은 환경, 2026-10-07). 재현 설치(§1)의 "같은 입력 → 같은 바이트"를 깨는 바꿔치기(④의 일부)를 잡는다.
+- 조건: 점검 재실행에서 `npm install`과 `npm ci`를 **같은 컨테이너**(같은 `~/.npm` 캐시)에서 돌리자, `npm ci --offline`은 오류 없이 끝났고 설치된 내용은 바뀌기 **전** 바이트였다. 캐시가 integrity 해시로 내용을 찾기 때문이다. 바꿔치기가 설치되지 않은 것은 같지만, `EINTEGRITY` 경보는 뜨지 않았다(실험, 같은 환경, 2026-10-07). 어느 쪽이든 integrity 대조는 재현 설치(§1)의 "같은 입력 → 같은 바이트"를 깨는 바꿔치기(④의 일부)를 잡는다.
 - 한계: 이 해시는 **애초에 락파일에 박힌 그 바이트**를 기준으로 한다. 유지보수자가 처음부터 악성 버전을 정식 배포하면(②), 그 악성 바이트의 해시가 락파일에 박힐 뿐이다. 그래서 해시 고정만으로는 ②를 못 막는다 — 서명과 출처(§4)가 필요하다.
 
 ### 3. SBOM — 내가 실제로 싣는 것의 명세서
@@ -101,8 +101,8 @@ bomFormat CycloneDX 1.5
 - *Sigstore*: 키 관리 부담을 줄인 서명 체계.
   - Fulcio: OIDC 신원을 확인하고 **짧은 수명 인증서**를 발급(14번 OIDC). 장기 키를 안 들고 다닌다("keyless").
   - Cosign: 서명 클라이언트.
-  - Rekor: 서명 기록을 담는 **immutable, append-only ledger**(Sigstore 문서). 공개 Rekor 로그는 Trillian 위에서 돌았다(Sigstore Rekor 문서. Trillian README는 차세대 로그가 타일 방식 Tessera로 옮겨 간다고 적는다). Trillian — "Verifiable Data Structures" 백서(Certificate Transparency의 일반화)를 구현한 **머클 트리** 기반(network/31 CT, [data-structure/27-merkle-tree](../../data-structure/27-merkle-tree/2-summary.md)).
-- *SLSA*: 빌드 출처(provenance)의 성숙도 단계(SLSA v1.0 Build track).
+  - Rekor: 서명 기록을 담는 **immutable, append-only ledger**(Sigstore 문서). 공개 Rekor 로그는 Trillian 위에서 돌았다(Sigstore Rekor 문서. Trillian README는 차세대 로그가 타일 방식 Tessera로 옮겨 간다고 적는다). Trillian은 "Verifiable Data Structures" 백서(Certificate Transparency의 일반화)를 구현한 **머클 트리** 기반 로그다(network/31 CT, [data-structure/27-merkle-tree](../../data-structure/27-merkle-tree/2-summary.md)).
+- *SLSA*: 빌드 출처(provenance)의 성숙도 단계(SLSA v1.0 Build track. 2026-12-23의 최신 판은 v1.2이고, 아래 L1 ~ L3의 풀이에 옮긴 문장은 v1.2에도 그대로 있다).
   - L0: 보장 없음. L1: provenance가 있으나 위조·우회가 쉬움("trivial to bypass or forge"). L2: 호스팅 빌드 플랫폼 — 위조에 "explicit 'attack'"이 필요(쉬울 수는 있음). L3: 강화된 빌드 — 위조에 "대부분의 공격자 능력을 넘는 취약점 악용"이 필요.
 - *재현 빌드(reproducible build)*: 같은 소스 + 같은 빌드 환경 + 같은 빌드 지시 → 누가 빌드해도 **같은 바이트**(reproducible-builds.org 정의). 서명된 소스와 내가 빌드한 바이트가 같은지 제3자가 검증할 수 있다(engineering-practice/07 재현 빌드).
 
