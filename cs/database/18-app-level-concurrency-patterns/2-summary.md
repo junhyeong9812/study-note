@@ -27,7 +27,7 @@ DDIA 7장은 이것을 lost update 방지(원자적 쓰기·명시적 잠금·�
 
 실무 예:
 - 회원 가입 버튼 더블 클릭 → 같은 이메일 계정 두 개.
-- 선착순 쿠폰·재고 → 재고가 음수가 된다(api-design 03).
+- 선착순 쿠폰·재고 → 재고가 음수가 된다(api-design 24).
 - 결제 API를 트랜잭션 안에서 호출 → 결제사가 느려지자 재고 행 락이 수 초씩 잡혀 전체가 멈춘다.
 
 ## 동작·원리
@@ -74,7 +74,7 @@ DDIA 7장은 이것을 lost update 방지(원자적 쓰기·명시적 잠금·�
 - 오류 형태
   - PostgreSQL: SQLSTATE `23505`
   - MySQL: `ERROR 1062 (23000): Duplicate entry ...`
-  - Spring 6 JDBC(`JdbcTemplate`): 둘 다 `DuplicateKeyException`(기본 번역기 `SQLStateSQLExceptionTranslator.indicatesDuplicateKey`: SQLSTATE 23505, 또는 23000 + MySQL 1062)
+  - Spring 6 JDBC(`JdbcTemplate`): 둘 다 `DuplicateKeyException`(기본 번역기 `SQLStateSQLExceptionTranslator.indicatesDuplicateKey`: SQLSTATE 23505, 또는 23000 + MySQL 1062 — 1062를 보는 것은 6.0.4부터다)
   - Spring JPA/Hibernate(`saveAndFlush` 등): 보통 `DataIntegrityViolationException`(`HibernateJpaDialect`가 Hibernate `ConstraintViolationException`을 이렇게 번역). 그래서 「적용」 2절 코드는 이 상위 타입을 잡는다.
 
 ### 3. 원자적 upsert — "없으면 넣고 있으면 고친다"를 한 문장으로
@@ -133,7 +133,7 @@ COMMIT;
 
 - 갭 락은 "그 틈에 넣지 마라"만 막는다. 같은 갭에 여러 트랜잭션이 동시에 갭 락을 가질 수 있다(17.7.1). 그래서 "없으면 넣기"를 FOR UPDATE로 지키려 하면 교착이 된다.
 - PostgreSQL은 없는 행에 행 락을 걸지 않는다(SERIALIZABLE의 SIRead 술어 락은 별개 — 이것은 막지 않고, 위험을 검출하면 문장 실행 중이나 커밋 때 40001로 실패시킨다. 동시 키 INSERT에서는 23505로 나오기도 한다, 13.2.3·13.5). 두 세션 모두 0행을 보고 지나가 결국 INSERT에서 부딪힌다.
-- 결론: "없는 것"은 **유니크 제약 + upsert**로 막는다. 잠글 대상이 없으면 DDIA 7장의 **충돌 구체화**(잠글 행을 미리 만들어 두기, 예: 회의실 × 시간 칸 테이블)를 쓴다.
+- 결론: "없는 것"은 **유니크 제약 + upsert**로 막는다. 잠글 대상이 없으면 DDIA 7장의 **충돌 구체화**(잠글 행을 미리 만들어 두기, 예: 회의실 × 시간 칸 테이블)를 쓴다. PostgreSQL이라면 배제 제약(`EXCLUDE USING gist`)으로 겹치는 예약을 DB가 거부하게 할 수도 있다(로컬 재현 — 근거 목록).
 
 ### 6. 트랜잭션 안의 원격 호출 — 락을 잡은 채 기다린다
 
@@ -248,7 +248,7 @@ SELECT ENGINE_TRANSACTION_ID, INDEX_NAME, LOCK_MODE, LOCK_STATUS, LOCK_DATA FROM
 - **대처**
   - `UPDATE ... SET qty = qty - :n WHERE id = :id AND qty >= :n`, 영향 행 수 0이면 품절.
   - `CHECK (qty >= 0)`을 추가해 마지막 방어선으로 둔다.
-  - 경합이 매우 크면 행 하나에 모든 쓰기가 줄 서므로, 재고를 여러 행(버킷)으로 나누거나 앞단에서 줄을 세우는 설계를 검토한다(api-design 03).
+  - 경합이 매우 크면 행 하나에 모든 쓰기가 줄 서므로, 재고를 여러 행(버킷)으로 나누거나 앞단에서 줄을 세우는 설계를 검토한다(api-design 24).
 
 ### 3. 트랜잭션 안 원격 호출 → 락 장기 보유
 
@@ -284,7 +284,7 @@ SELECT ENGINE_TRANSACTION_ID, INDEX_NAME, LOCK_MODE, LOCK_STATUS, LOCK_DATA FROM
   - [17-occ-and-timestamp-ordering](../17-occ-and-timestamp-ordering/2-summary.md) — 버전 컬럼과 경합 비용
 - 연결
   - [16-mvcc](../16-mvcc/2-summary.md) — RR에서도 막히지 않는 lost update
-  - [api-design/03-stock-deduct](../../api-design/24-case-stock-deduct/2-summary.md) — 재고 차감 설계(여러 상품 잠금 순서, 복원, 예약) · [api-design/02-coupon-issue](../../api-design/23-case-coupon-issue/2-summary.md)
+  - [api-design/24-case-stock-deduct](../../api-design/24-case-stock-deduct/2-summary.md) — 재고 차감 설계(여러 상품 잠금 순서, 복원, 예약) · [api-design/23-case-coupon-issue](../../api-design/23-case-coupon-issue/2-summary.md)
   - [ops-patterns/failure-modes](../../ops-patterns/failure-modes/2-summary.md) — F-01 lost update, F-02 데드락, F-05 롱 트랜잭션
   - [languages/sql/syntax/52-upsert](../../../languages/sql/syntax/52-upsert/2-summary.md) · [languages/sql/syntax/57](../../../languages/sql/syntax/57-explicit-locking-and-deadlock/2-summary.md) — upsert·잠금 문법과 재현
   - database [14-isolation-levels-and-anomalies](../14-isolation-levels-and-anomalies/2-summary.md)(write skew), [22-database-side-timeouts](../22-database-side-timeouts/2-summary.md), [24-transaction-boundaries-in-app-code](../24-transaction-boundaries-in-app-code/2-summary.md), [52-offline-concurrency-patterns](../52-offline-concurrency-patterns/2-summary.md)
