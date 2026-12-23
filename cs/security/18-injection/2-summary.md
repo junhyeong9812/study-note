@@ -101,7 +101,7 @@ DETAIL:  Parameters: $1 = 'nobody'' OR ''1''=''1'
   - 같은 생각이 XSS의 문맥별 인코딩(19번)과 이어진다.
 - **허용 목록 = 해시 집합·맵 조회**: 식별자 선택은 `Map<String, String>`에서 키로 찾는다. 키가 없으면 거부한다(O(1)).
 - **프로그램 실행 인자 = 문자열 배열(argv)**: 셸 파싱 없이 운영체제 `execve`에 그대로 전달된다.
-- 문자열 매칭(정적 분석 도구가 "연결된 문자열이 실행 메서드에 닿는 흐름"을 찾는 것)은 데이터 흐름 분석이다 — [engineering-practice/15-security-standards](../../engineering-practice/15-security-standards/2-summary.md)의 SAST 실험.
+- 정적 분석 도구가 "연결된 문자열이 실행 메서드에 닿는 흐름"을 찾는 일은 글자를 맞춰 보는 문자열 매칭이 아니라 데이터 흐름 분석이다 — [engineering-practice/15-security-standards](../../engineering-practice/15-security-standards/2-summary.md)의 SAST 실험.
 
 ## 적용 — 풀어나가는 법
 
