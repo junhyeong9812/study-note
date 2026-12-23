@@ -956,3 +956,124 @@
 - O'Reilly 의 책은 장 쪽이 403 이어도 목차 API(`/api/v2/epubs/urn:orm:book:<ISBN>/table-of-contents/`)가 열린다 — "장 제목만 확인 [?]"이 남은 O'Reilly 책(Richards · Ford 포함)은 이것으로 장 번호와 제목을 확인할 수 있다.
 - 글 안의 표 · 그림의 칸을 "오른쪽 위" 같은 말로 가리키면 그림에서 그 칸을 짚어 본다(45). 출력 머리의 "(N times)"와 아래에 옮긴 줄 수가 다르면 줄였다는 표시가 있는지 본다(44).
 - 셸 진단 명령은 임시 폴더에서 한 번 돌려 본다(43 의 `**`). 정답이 "~도 든다"로 더한 항목은 정리 글에 있는지 본다(43 · 44).
+
+## 묶음 10 (2026-12-23) — 46 ~ 50
+
+기준: `origin/main` a6b11ef7 · 시작할 때의 HEAD 24608ea5 · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 검사기 테스트 335 OK · sync 테스트 35 OK(아래 "묶음 10 의 합"의 덧말) · 생성 문서 일치.
+
+### 46-quality-attributes-and-tradeoffs
+
+본 것: `2-summary.md` 253줄 · `1-question.md` 18줄 · `3-answer.md` 85줄.
+
+대조한 출처: iso25000.com 의 ISO/IEC 25010 해설 쪽(쪽 셋 — "comprises the nine quality characteristics" · 하위 특성 40개의 이름: Functional completeness / correctness / appropriateness · Time behaviour / Resource utilization / Capacity · Co-existence / Interoperability · Appropriateness recognizability … Self-descriptiveness 여덟 · Faultlessness / Availability / Fault tolerance / Recoverability · Confidentiality … Resistance 여섯 · Modularity … Testability 다섯 · Adaptability / Scalability / Installability / Replaceability · Operational constraint … Safe integration 다섯 · "Modularity - Degree to which a system or computer program is composed of discrete components such that a change to one component has minimal impact on other components.") · ATAM 기술 보고서 CMU/SEI-2000-TR-004("August 2000" · 아홉 단계와 "5. Generate quality attribute utility tree" · "the stakeholders cannot reliably and repeatably make finer distinctions than High, Medium, and Low" · "by the importance of each node to the success of the system and the degree of perceived risk posed by the achievement of this node (i.e., how easy the architecture teams feel this level … will be to achieve)" · "A sensitivity point is a property of one or more components (and/or component relationships) that is critical for achieving a particular quality attribute response." · "A tradeoff point is found in the architecture when a parameter of an architectural construct is host to more than one sensitivity point where the measurable quality attributes are affected differently by changing that parameter. For example, if increasing the speed of the communication channel mentioned above improves throughput but reduces its reliability, then the speed of that channel is a tradeoff point.") · 『Software Architecture in Practice』 2판 4장의 강의용 사본("It consists of six parts." · Source of stimulus / Stimulus / Environment / Artifact / Response / Response measure) · O'Reilly 의 4판 목차(2021-08-03 · "3. Understanding Quality Attributes" · "3.3 Specifying Quality Attribute Requirements: Quality Attribute Scenarios") · 이 저장소의 `cs/engineering/engineering-axes/README.md`("A를 위해 B를 얼마만큼 내줬고, 그 판단 근거는 C였습니다.").
+
+다시 계산한 것: 2114.5 ÷ 56.6 = 37.4("약 37배") · TTL 0 의 읽기 수(3초 ÷ (2.1ms + 0.2ms) ≈ 1,300 — 출력 1,252) · TTL 10 의 읽기당 DB 호출 0.0264 가 1% 를 넘어 p99 가 2.1ms 에 남고 TTL 100 의 0.0027 은 1% 아래라 p99 가 2.2μs 로 내려가는 것 · 말하기 틀의 "p99 2.2ms → 2μs대 · 낡은 값 약 89%"(TTL 0 의 2223.1μs · TTL 100 의 2.2μs · 89.7%)가 표와 맞다. 실험(JDK 21)은 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:251 | 낡음 | "… 6요소(강의용 사본으로 열람). 최신판의 장 번호·변경 내용은 확인하지 못했다 [?]" → "… 6요소(강의용 사본으로 열람). 4판(2021)에서는 3장 "Understanding Quality Attributes"의 3.3절 "Specifying Quality Attribute Requirements: Quality Attribute Scenarios"로 옮겨졌다(O'Reilly 목차로 장·절 제목만 확인, 4판 본문은 열지 못했다)" | 확인 표시를 갱신한 것이다. O'Reilly 의 목차 API(`/api/v2/epubs/urn:orm:book:9780136885979/table-of-contents/`)에 "Part II: Quality Attributes" 아래 "3. Understanding Quality Attributes" 와 그 3.3절이 있다. 4판에서 요소의 수와 이름이 그대로인지는 본문을 열지 못해 적지 않았다. | 고침 |
+
+그대로 둔 것: ISO 표준 본문은 글이 스스로 밝힌 대로 해설 쪽으로만 대조했다(해설 쪽의 9특성 · 하위 특성은 글의 그림과 모두 맞다). 4번 정답의 "성능·가용성·보안·수정성"은 보고서의 "performance, modifiability, security, and availability"와 같다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 47-architecture-decision-records
+
+본 것: `2-summary.md` 289줄 · `1-question.md` 18줄 · `3-answer.md` 98줄.
+
+대조한 출처: Nygard "Documenting Architecture Decisions"("Blindly accept the decision." · "Blindly change it." · "the development team becomes afraid to change anything and the project collapses under its own weight" · "(E.g., the decision supported a non-functional requirement that hasn't been tested yet.)" · "those that affect the structure, non-functional characteristics, dependencies, interfaces, or construction techniques" · "We will keep ADRs in the project repository under doc/arch/adr-NNN.md" · "Numbers will not be reused." · "it may be marked as "deprecated" or "superseded" with a reference to its replacement" · "ADR 9: LDAP for Multitenant Integration" · "technological, political, social, and project local" · "All consequences should be listed here, not just the "positive" ones." · "one or two pages long") · adr-tools 저장소(커밋 `b3279ba` 2020-03-30 — 저장소의 가장 새 커밋 · `src/adr-new` 103행 `slug=$(echo -n $title | tr -Ccs [:alnum:] - | …)` · 117행 `"Superceded by"` · 119행 `"Supercedes"`) · MADR 저장소(릴리스 4.0.0 2024-09-17 — 지금도 가장 새 릴리스 · `template/adr-template.md` 의 메타데이터 다섯과 절 이름 · `adr-template-minimal.md` 의 절 넷 · Confirmation 의 안내 "E.g., a design/code review or a test with a library such as ArchUnit can help validate this.") · adr.github.io(AD · ASR · ADR · decision log 의 정의) · Thoughtworks Radar("Nov 2017 Adopt" · "May 2018 Adopt" · "We recommend storing these details in source control, instead of a wiki or website, as then they can provide a record that remains in sync with the code itself.").
+
+돌려 본 것: `printf '결제 abc' | tr -Ccs '[:alnum:]' -` → `-abc`(GNU coreutils 9.4 · ko_KR.UTF-8 — 관찰 2 와 같다). 「진단·점검 스크립트」의 역링크 검사는 ADR 둘짜리 임시 폴더에서 돌려 글의 출력과 같은 두 경우(정상 — 출력 없음 · 역링크를 지운 뒤 — `역링크 없음: doc/adr/0002-.md -> doc/adr/0004-2.md`)가 나왔다. adr-tools 로 만드는 실험과 git 실험은 다시 돌리지 않고 소스와 대조했다(한글 제목 둘의 slug `""` · `2`, 영문이 섞인 제목의 `redis`).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:158 | 질문정답 | MADR 을 소개하는 줄 끝에 "대안을 적어 두면 같은 대안을 다시 꺼내 다시 기각하는 일이 줄고, 확인 방법(템플릿의 예: 설계·코드 리뷰, ArchUnit 같은 테스트)을 적어 두면 결정이 코드에서 조용히 어겨지는 것을 잡는다(이 노트의 풀이)."를 더함 | 7번 질문이 "어떤 실패를 막나"를 묻고 정답이 이 둘을 답하는데, 정리 글에는 두 절의 이름만 있었다. 예는 MADR 4.0.0 템플릿의 Confirmation 안내문에서 옮겼고, 막는 실패의 풀이는 출처의 말이 아니라서 "이 노트의 풀이"라고 밝혔다. | 고침 |
+
+그대로 둔 것: 7번 질문의 "절 두 가지"는 정리 글이 굵게 든 둘(검토한 대안 · 확인 방법)로 답이 정해지고, 정답이 전체판의 나머지 둘(Decision Drivers · Pros and Cons)을 따로 밝혀 둔다. 2번 정답의 제목 예와 "기술·정치·사회·프로젝트"는 Nygard 원문 그대로다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 48-configuration-and-12factor
+
+본 것: `2-summary.md` 296줄 · `1-question.md` 19줄 · `3-answer.md` 98줄.
+
+대조한 출처: 12factor.net 의 네 쪽(바닥글 "Written by Adam Wiggins • Last updated 2017" — 지금도 같다 · Background 의 "via our work on the Heroku platform" · III 의 설정 세 가지 · "A litmus test … whether the codebase could be made open source at any moment, without compromising any credentials." · "does not include internal application config, such as config/routes.rb in Rails, or how code modules are connected in Spring. This type of config does not vary between deploys, and so is best done in the code." · 환경 변수의 근거 세 가지 · "new environment names are necessary, such as staging or qa … joes-staging, resulting in a combinatorial explosion of config" · "env vars are granular controls, each fully orthogonal to other env vars" · V 의 "it is impossible to make changes to the code at runtime, since there is no way to propagate those changes back to the build stage" · "Releases are an append-only ledger and a release cannot be mutated once it is created. Any change must create a new release." · X 의 "The tools gap") · Spring Boot 레퍼런스 "Externalized Configuration"(지금 여는 판 4.2.0 — "Later property sources can override the values defined in earlier ones." · 소스 열다섯의 순서 · 설정 데이터 파일 넷의 순서 · "Replace dots (.) with underscores (_)." "Remove any dashes (-)." "Convert to uppercase." · `SPRING_MAIN_LOGSTARTUPINFO`) · Maven Central 의 `spring-boot-dependencies-4.1.1.pom`(`<spring-framework.version>7.0.9</spring-framework.version>` — 실험 표기와 같다).
+
+돌려 본 것: 「진단 — 환경 사이 드리프트」의 스크립트를 예시 설정 두 벌로 돌려 `FEATURE_NEW_CHECKOUT` 과 `PAYMENT_RETRY_MAX: 2 vs 5` 가 나왔다(허용 목록의 `DB_URL` 은 빠진다). 한 키가 다른 키의 앞머리인 경우(`A` · `A_B` · `A-C`)도 C 로캘과 ko_KR 로캘에서 맞게 나왔다. Spring Boot 실험과 Docker 실험은 다시 돌리지 못해 출력 안의 값끼리 대조했다(1000 → 3000 → 4000 → 5000 · 키 길이 23 = `sk_test_FAKE_0123456789` 의 글자 수).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:291 | 낡음 | "…환경 변수 이름 규칙(2026-10-02 열람, 현재판)" → "…환경 변수 이름 규칙(2026-10-02 열람 — 2026-12-23 현재 이 주소는 4.2.0의 쪽을 열고, 소스의 순서와 이름 규칙 세 줄은 그대로다)" | 판 마디가 없는 주소가 지금은 4.2.0 을 연다(쪽의 `version` 4.2.0). "현재판"은 읽는 때에 따라 달라지는 말이다. 글이 옮긴 순서(기본 속성 → `@PropertySource` → 설정 데이터 → OS 환경 변수 → 시스템 속성 → … → 명령줄 인자 → 테스트용)와 이름 규칙은 4.2.0 의 쪽에서도 같다. | 고침 |
+
+그대로 둔 것: 우선순위 그림은 "발췌"라고 밝혀 두었고 설정 데이터와 OS 환경 변수 사이의 `RandomValuePropertySource` 를 뺀 것은 순서를 바꾸지 않는다. 8번 정답의 "프로세스 환경을 덤프하는 로그·진단 도구"와 10번 정답의 "캐시·레지스트리의 옛 태그"는 정리 글보다 자세할 뿐 답을 바꾸지 않는다. whiteout 과 레이어의 설명은 글이 밝힌 대로 실험 출력이 근거다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 49-multi-tenancy
+
+본 것: `2-summary.md` 262줄 · `1-question.md` 19줄 · `3-answer.md` 90줄.
+
+대조한 출처: AWS SaaS Lens "Silo, Pool, and Bridge Models"("tenants are provided dedicated resources" · "a fully independent infrastructure stack. Or, perhaps each tenant of your system has a separate database" · "a silo environment still relies on a shared identity, onboarding, and operational experience … This differentiates SaaS from a managed service model" · "including compute, storage, messaging, etc." · "The regulatory profile of a service's data and its noisy neighbor attributes might steer a microservice to a silo model. Meanwhile the agility, access patterns, and cost profile of another microservice could tip it toward a pool model.") · Azure "Tenancy models"("Automated single-tenant deployments" · "Fully multitenant deployments" · "Vertically partitioned deployments" — "most of your customers' data and application tiers on multitenant infrastructures, but you deploy single-tenant infrastructures for customers who require higher performance or data isolation") · Azure "Noisy Neighbor antipattern"("also occurs when each individual tenant consumes only a small portion of the system's capacity. However, the combined resource usage of many tenants can result in a peak in overall usage" · "In most cases, individual tenants don't intend to cause noisy neighbor problems." · "Regardless of the cause, it's important to treat these problems as resource governance problems and to apply usage quotas, throttling, and governance controls" · "Be transparent with clients about any throttling mechanisms or usage quotas that you enforce.") · Spring Framework 레퍼런스의 캐시 쪽(지금 여는 판 7.1.1 — "If no parameters are given, return SimpleKey.EMPTY." "If only one parameter is given, return that instance." "If more than one parameter is given, return a SimpleKey that contains all parameters.") · 이 저장소의 `cs/systems/multi-tenancy/2-summary.md`(「새는 경로 여덟」의 L1 ~ L8).
+
+다시 계산한 것: 실험 B — A 의 200개 × 20ms ÷ 워커 4 = 1,000ms(출력 1,026) · 동시 3개로 묶으면 200 × 20 ÷ 3 ≈ 1,333ms(출력 1,367) · B 가 0 ~ 95ms 에 낸 작업이 A 의 줄 끝(약 1초)을 기다리므로 920 ~ 1,011ms. 실험(JDK 21)은 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:129 | 이해 | "**쿼터는 공정함을 사고 최대 처리량을 낸다.**" → "**쿼터는 최대 처리량을 내주고 공정함을 산다.**" | "처리량을 낸다"는 "처리량을 만들어 낸다"로 읽혀 바로 앞 문장(A 의 배치가 1026ms → 1367ms 로 늦어졌다 · "워커 하나를 B 몫으로 남겨 둔 비용")과 거꾸로다. 값을 치른다는 뜻이 드러나게 고쳤다. | 고침 |
+| `3-answer.md`:58 | 이해 | "쿼터는 공정함을 사고 큰 테넌트의 최대 처리량을 낸다." → "쿼터는 큰 테넌트의 최대 처리량을 내주고 공정함을 산다." | 위와 같은 문장이다. | 고침 |
+| `3-answer.md`:75 | 이해 | "그 밖에 조건 누락 경로(L1·L3·L4)도 점검한다." → "그 밖에 조건 누락 경로도 점검한다 — 원본의 L1(조회에 소유자 조건 누락)·L3(목록은 막았는데 집계·통계 경로가 안 막힘)·L4(조인한 반대편 테이블에 조건 없음)." | 정리 글은 L1 · L6 · L8 만 풀어 쓰고 L3 · L4 가 무엇인지 적지 않는다. 원본의 표("L3 집계·통계 경로 — 목록은 막았는데 합계 API가 안 막혔다" · "L4 조인의 반대편 — 계좌는 필터했는데 조인한 거래 테이블은 안 했다")에서 옮겨 한 번 풀었다. | 고침 |
+| `2-summary.md`:259 | 낡음 | "Spring Framework 7.0.9 레퍼런스, Cache Abstraction "Default Key Generation"" → "…"Default Key Generation"(7.0.9 때 읽음 — 2026-12-23 현재 이 주소는 7.1.1의 쪽을 열고, 기본 키 규칙 세 줄은 그대로다)" | 판 마디가 없는 주소가 지금은 7.1.1 을 연다(쪽의 `version` 7.1.1). 규칙 세 줄은 글이 옮긴 것과 같다. 본문 94줄과 5번 정답의 "Spring Framework 7.0.9 레퍼런스"는 읽은 판을 적은 것이라 두었다. | 고침 |
+
+그대로 둔 것: 59줄의 "참고"(원본의 "절반(L6·L8)"은 여덟 중 둘)는 원본이 지금도 그렇게 적혀 있어 맞는 말이다 — 원본 쪽을 고칠 일이라 아래 "다른 영역에 알릴 것"에 적었다. 2번 정답의 "스키마 분리는 … 중간"은 정리 글의 "행 단위가 풀, DB·인스턴스 분리가 사일로 쪽"에서 따라 나온다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 3 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 50-legacy-migration-strangler-fig
+
+본 것: `2-summary.md` 281줄 · `1-question.md` 19줄 · `3-answer.md` 89줄.
+
+대조한 출처: Fowler "Strangler Fig"("22 August 2024" · "we've seen this simple-sounding plan go down in flames most of the time. Replacing a serious IT system takes a long time, and the users can't wait for new features. Replacements seem easy to specify, but often it's hard to figure out the details of existing behavior. What's worse, much of that behavior is stuff that isn't really wanted, so building it is a waste." · 네 활동의 첫째 "Understand the outcomes you want to achieve" · "While this may appear to be a waste, the reduced risk and earlier value from the gradual approach outweigh its costs.") · 원 글("29 June 2004") · "BranchByAbstraction"("7 January 2014" · "Paul Hammant introduced the term "Branch by Abstraction" while arguing in favor of Trunk Based Development (he credits Stacy Curl with originally coming up with it)" · 순서 다섯과 "We may also choose to delete the abstraction layer once we no longer need it for migration.") · "DarkLaunching"("29 April 2020" · "to assess the additional load and performance impacts" · "Dark launching can also enable parallel running of a re-implemented feature.") · "Patterns of Legacy Displacement"(요인 셋 — "the organization; specifically it's leadership, structure and ways of working" · "a widening gap between what the business actually needed and what was actually signed off at the start of the programme" · "A third key factor in several of the failures was the desire for Feature Parity … it led to a plan for a large single "big bang" cut-over release.") · GitHub Scientist README("`experiment.run` will always return whatever the `use` block returns" · 뒤에서 하는 일 여섯 · "it *does not* protect you from timeouts" · "running the experiment on a low percentage" · "modify both the existing and new systems simultaneously anywhere writes happen, and verify the results at read time" · "data reconciliation scripts" · `compare` · `compare_errors` · `ignore`) · Azure "Strangler Fig pattern"(그림 넷의 설명 · "you typically remove the strangler fig façade. Alternatively, you can maintain the façade as an adapter for legacy clients" · "Make sure that the façade keeps up with the migration." · "Make sure that the façade doesn't become a single point of failure or a performance bottleneck." · "Without this adapter, cross-system dependencies can break components or force the new system to adopt legacy conventions." · 맞지 않는 경우 넷 · 데이터베이스 세 단계 · "You can roll back to the monolithic database during phase 2 and at the start of phase 3 … you must restore those objects and replay data changes … Treat the removal of legacy objects as a deliberate final step") · microservices.io 의 쪽(열림).
+
+다시 계산한 것: 실험 A 의 입력 범위 전체(금액 1,000 ~ 99,999 × 할인 1 ~ 30% — 2,970,000 쌍)를 정수 셈으로 세어 보았다. 금액 × 할인율이 정확히 x.5 인 쌍은 2.63%, 그 가운데 x 가 짝수인 쌍은 1.32% 다 — 무작위 10만 건의 ".5 입력 2,629건 · 짝수 1,279건 · 불일치 1,289건(1.29%)"과 맞는 크기다. 같은 범위에서 `double` 나눗셈 뒤 올림(`Math.round` 의 셈)이 정수 셈의 반올림과 어긋나는 쌍은 0 이라, v2(HALF_UP)의 불일치 0 도 범위 전체에서 성립한다. 샘플 셋(14446.5 · 9768.5 · 15304.5)은 모두 정수부가 짝수다. 해시 버킷의 "9.98% · 9980/9980"은 서로 맞는다. 실험 자체(JDK 21 · 고객 ID 의 꼴은 글에 없다)는 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:48 | 질문정답 | "Azure 문서의 주의: 퍼사드가 단일 장애 지점이나 성능 병목이 되지 않게 한다. 요청을 가로챌 수 없거나, 시스템이 작아 통째로 바꾸는 편이 쉬우면 이 패턴이 맞지 않는다." → "… 되지 않게 한다. 퍼사드가 이전의 진행을 따라가게 유지한다. 요청을 가로챌 수 없거나, 시스템이 작아 통째로 바꾸는 편이 쉽거나, 원 시스템을 빨리 완전히 없애야 하면 이 패턴이 맞지 않는다." | 2번 질문이 "퍼사드에 대해 Azure 문서가 주의하라는 것 두 가지"를 묻고 정답의 둘째("퍼사드가 이전 진행을 따라가게 유지한다")와 "원 시스템을 빨리 없애야 할 때"가 정리 글에 없었다. 원문: "Make sure that the façade keeps up with the migration." · "You need to fully decommission the original solution quickly." | 고침 |
+| `1-question.md`:6 | 구조 | 2번 질문의 "주의하라는 것 두 가지"를 "퍼사드에 대해 주의하라는 것은"으로 바꾸는 안. Azure 문서의 "Problems and considerations"에는 퍼사드에 관한 두 줄 말고도 공유 자원 · 교차 의존 · 고칠 수 없는 구 컴포넌트에 관한 줄이 더 있어, "두 가지"는 퍼사드에 관한 두 줄을 가리킨다는 것을 알아야 답이 하나로 정해진다. | 정리 글을 맞춘 뒤에는 정리 글만으로 풀 수 있어 질문의 글은 고치지 않았다(불변식 2). | 제안 |
+
+그대로 둔 것: Azure 의 "맞지 않는 경우"에는 넷째(구 시스템의 소스를 고칠 수 없고 다른 연결 자리도 없을 때)가 더 있으나, 정리 글과 정답은 모두를 든다고 하지 않는다. 1번 정답의 "다른 요인"(조직 · 요구의 격차)은 원문의 첫째 · 둘째 요인과 같고 답을 바꾸지 않는다. 3번 정답의 Stacy Curl 은 Fowler 의 글 그대로다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 10 의 합
+
+- 본 줄: 1,934줄(다섯 주제 · 세 파일씩).
+- 고침 8: 사실 0 · 질문정답 2 · 낡음 3 · 이해 3 · 문장 0. 구조 제안 1 · 확인하지 못함 0.
+- 질문의 글을 고친 곳: 없음. 정답 글을 고친 곳은 49 의 6번 · 9번 둘이다.
+- 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 9/9(46 · 47) · 10/10(48 · 49 · 50)으로 앞뒤 같음 · 파일 목록 같음(바뀐 파일은 다섯 주제의 `2-summary.md` 와 49 의 `3-answer.md` 뿐이고 더하거나 지운 파일 없음) · `1-question.md` 변경 없음.
+- 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작과 같음) · 검사기 테스트 335 OK · 생성 문서 일치.
+- sync 테스트의 덧말: 35 OK 이나, 되풀이해 돌리면 열 번에 한 번쯤 `test_실제_요청_연결이_안_되면_열_번_뒤_실패한다` 하나가 떨어진다. 이 테스트는 "아무도 듣지 않는 포트"를 잡았다 놓고 거기로 요청을 보내는데, 같은 PC 에서 다른 작업이 나란히 돌 때 그 포트를 다른 프로세스가 다시 잡으면 기대한 기다림(60초 × 9)과 달라진다. 이 테스트는 학습 글을 읽지 않고, 스크립트와 테스트는 고치지 않았다.
+- 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 다른 영역에 알릴 것 (묶음 10)
+
+- `cs/systems/multi-tenancy/2-summary.md` 의 「새는 경로 여덟」에 "저장소만 보면 절반(L6·L8)은 안 보인다"가 있다 — 여덟 중 둘이라 "절반"이 아니다(`software-design/49` 의 59줄이 이것을 참고로 적어 둔다).
+- 판 마디가 없는 Spring Boot 문서 주소(`docs.spring.io/spring-boot/reference/…`)는 지금 4.2.0 을, Spring Framework 문서 주소(`docs.spring.io/spring-framework/reference/…`)는 7.1.1 을 연다. "현재판" · 판 번호와 함께 이 주소를 단 다른 영역의 글이 있으면 볼 일이다.
+- 『Software Architecture in Practice』 4판(2021)은 품질 속성 시나리오를 3장 3.3절에 둔다(2판은 4장). 이 책을 단 다른 글(`reliability/48` · `software-design/02` · `37`)이 판과 장을 밝혀 두었는지 볼 일이다.
+- `scripts/sync/tests` 의 연결 실패 테스트는 놓은 포트를 다른 프로세스가 다시 잡으면 떨어진다(나란히 도는 작업이 많을 때).
+
+### 다음 묶음이 알아야 할 것 (묶음 10 뒤)
+
+- 질문이 "두 가지" · "어떤 실패를 막나"처럼 수나 까닭을 물으면, 정답의 항목마다 정리 글에 그 말이 있는지 하나씩 짚는다(47 · 50 — 이름만 있고 까닭이 없거나, 둘 중 하나만 있었다).
+- 정답이 원본 주제의 번호(L3 · L4 같은 것)로만 가리키면 정리 글에 그 번호의 풀이가 있는지 본다(49).
+- "A 를 사고 B 를 낸다" 꼴의 맞교환 문장은 어느 쪽이 값인지 거꾸로 읽히지 않는지 본다(49). 판 마디가 없는 docs.spring.io 주소는 쪽의 `<meta name="version">` 으로 지금 여는 판을 알 수 있다.
