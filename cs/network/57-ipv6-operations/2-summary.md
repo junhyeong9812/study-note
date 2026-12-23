@@ -46,8 +46,8 @@ NDP는 RFC 4861, 주소 자동 설정은 RFC 4862, 주소 고르기는 RFC 6724,
 
 - RFC 4861 §3.1은 NDP가 IPv4의 ARP, ICMP 라우터 찾기, ICMP 리다이렉트를 합친 것에 해당한다고 적는다. IPv4에서는 따로 놀던 셋이 한 프로토콜이 됐다.
 - NDP는 IP 위의 ICMPv6에 실린다. ARP는 IP가 아닌 별도의 이더넷 종류였다(05). 그래서 **ICMPv6를 막는 방화벽 규칙은 주소 풀이까지 막는다**(8절).
-- 받는 쪽은 Hop Limit이 255가 아닌 NDP 메시지를 버린다(RFC 4861 §6.1.1 · §6.1.2). 라우터를 하나라도 지나면 255보다 작아지므로, 255는 "같은 링크에서 보냈다"는 증거다. 링크 밖의 누군가가 가짜 RA나 리다이렉트를 보내는 길이 이것으로 막힌다(§3.1).
-- RA와 Redirect의 출발지는 라우터의 **링크 로컬 주소**여야 한다(§4.2 · §6.1.2). 그래서 IPv6 호스트의 기본 경로는 `default via fe80::…` 꼴이다. 망의 글로벌 접두사가 바뀌어도 라우터를 가리키는 주소는 그대로다(§3.1).
+- 받는 쪽은 Hop Limit이 255가 아닌 NDP 메시지를 버린다(RFC 4861 §6.1.1 · §6.1.2 · §7.1.1 · §7.1.2 · §8.1). 라우터를 하나라도 지나면 255보다 작아지므로, 255는 "같은 링크에서 보냈다"는 증거다. 링크 밖의 누군가가 가짜 RA나 리다이렉트를 보내는 길이 이것으로 막힌다(§3.1).
+- RA와 Redirect의 출발지는 라우터의 **링크 로컬 주소**여야 한다(§6.1.2 · §8.1). 그래서 IPv6 호스트의 기본 경로는 `default via fe80::…` 꼴이다. 망의 글로벌 접두사가 바뀌어도 라우터를 가리키는 주소는 그대로다(§3.1).
 
 ### 2. 주소 풀이 — 브로드캐스트 대신 요청 노드 멀티캐스트
 
@@ -65,7 +65,7 @@ NDP는 RFC 4861, 주소 자동 설정은 RFC 4862, 주소 고르기는 RFC 6724,
 - 07이 적었듯 IPv6에는 브로드캐스트가 없다. ARP는 "이 주소 누구냐"를 링크의 전원에게 뿌렸지만, NS는 **목표의 요청 노드 멀티캐스트**로 간다(RFC 4861 §7.2.2).
 - 이더넷에서는 멀티캐스트 주소의 아래 32비트 앞에 `33:33`을 붙인 MAC으로 보낸다(RFC 2464 §7). 네트워크 카드는 가입한 멀티캐스트의 프레임만 받으므로([04](../04-ethernet-and-mac/2-summary.md)), 그 MAC을 듣지 않는 노드는 이 물음을 보지도 않는다.
 - RFC 4861 §3.1은 이 방식이 주소 풀이의 멀티캐스트를 1,600만(2^24) 개 주소에 흩어, 목표가 아닌 노드가 받는 인터럽트를 크게 줄인다고 적는다.
-- NS에는 묻는 쪽의 MAC이 옵션으로 실려 있어(§7.2.2), 목표는 답을 유니캐스트로 돌려준다. NA의 플래그 셋은 R(보낸 쪽이 라우터) · S(물음에 대한 답) · O(기존 캐시를 덮어쓰라)다(§4.4).
+- NS에는 묻는 쪽의 MAC이 옵션으로 실려 있어(§7.2.2), 목표는 답을 유니캐스트로 돌려준다. 출발지가 `::`인 물음(4절의 DAD)에는 돌려줄 주소가 없어 모든 노드(`ff02::1`)에게 답한다(§7.2.4). NA의 플래그 셋은 R(보낸 쪽이 라우터) · S(물음에 대한 답) · O(기존 캐시를 덮어쓰라)다(§4.4).
 - 답을 받아 채운 이웃 캐시와 그 상태(REACHABLE · STALE · PROBE · FAILED)는 ARP와 같은 기계다. 리눅스가 ARP에도 NDP의 상태 기계를 쓰기 때문이고, 상태의 뜻과 타이머는 05에 있다.
 - 다음 홉을 정하는 법도 05와 같은 물음이다. 호스트는 목적지를 **접두사 목록**에서 찾아 같은 링크인지 본다. 같은 링크면 목적지가 곧 다음 홉이고, 아니면 기본 라우터 목록에서 라우터를 고른다(§5.2).
 
@@ -110,14 +110,15 @@ RA 한 장이 DHCP의 "서브넷 마스크 · 게이트웨이 · DNS"에 해당�
   - A(autonomous): 이 접두사로 주소를 스스로 만들어도 된다(4절).
   - valid time · pref. time: 그렇게 만든 주소의 수명이다. 기본값은 30일과 7일이다(§6.2.1).
 - **mtu option** — 링크의 MTU를 라우터가 알려 준다. 링크의 노드들이 같은 값을 쓰게 하려는 것이다(§3.1).
-- **rdnss option** — 재귀 DNS 서버의 주소다. RFC 4861에는 없던 옵션으로 RFC 8106이 더했다(타입 25, 검색 도메인 목록은 타입 31).
+- **rdnss option** — 재귀 DNS 서버의 주소다. RFC 4861에는 없는 옵션으로 RFC 8106이 정한다(타입 25, 검색 도메인 목록은 타입 31).
 
 RA는 두 경우에 나온다.\
 라우터가 주기적으로 모든 노드에게 보낸다. 간격은 최솟값과 최댓값 사이의 무작위 값이고 최댓값의 기본은 600초다(§6.2.1 · §6.2.4).\
-막 켜진 호스트는 그때까지 기다리지 않고 RS를 보내 재촉한다. 4초 간격으로 세 번까지다(§6.3.7 · §10).
+막 켜진 호스트는 그때까지 기다리지 않고 RS를 보내 재촉한다. RFC 4861은 4초 간격으로 세 번까지라고 적는다(§6.3.7 · §10). 이것을 고친 RFC 7559는 기본 경로를 주는 RA가 올 때까지 간격을 늘려 가며 계속 보내게 한다(§2 · §2.1).
 
 - RA는 인증이 없다. 링크에 붙은 누구라도 RA를 보낼 수 있고, 호스트는 그것으로 기본 경로와 주소를 바꾼다. 실수로 켜진 것이든 공격이든 가짜 RA는 링크의 호스트를 부분적으로 또는 통째로 못 쓰게 만든다(RFC 9099 §2.3.2.1 — 장애 4).
-- 리눅스는 **패킷을 전달하는 장비(라우터)이면 RA를 듣지 않는다**. `accept_ra`의 기본 동작이 "전달이 꺼져 있으면 받고, 켜져 있으면 받지 않는다"다. 컨테이너나 VPN 때문에 전달을 켠 호스트가 얼마 뒤 IPv6 기본 경로와 주소를 잃는 까닭이 이것이다(배운 것이 수명이 끝나도 갱신되지 않는다 — 해석). 전달을 켠 채로 RA를 받으려면 `accept_ra=2`로 둔다(`ip-sysctl.rst`).
+- 리눅스는 **패킷을 전달하는 장비(라우터)이면 RA를 듣지 않는다**. `accept_ra`의 기본 동작이 "전달이 꺼져 있으면 받고, 켜져 있으면 받지 않는다"다. 컨테이너나 VPN 때문에 전달을 켠 호스트가 IPv6 기본 경로를 잃는 까닭이 이것이다. 전달을 켜는 순간 커널은 RA로 배운 기본 경로를 지운다(커널 v7.0 `rt6_purge_dflt_routers`). RA로 만든 주소는 더 갱신되지 않아 수명이 끝나면 사라진다(해석). 전달을 켠 채로 RA를 받으려면 `accept_ra=2`로 둔다(`ip-sysctl.rst`). 이 값이면 기본 경로도 지우지 않는다.
+- 커널이 아니라 **네트워크 관리 데몬이 RA를 처리하는 호스트도 있다.** systemd-networkd는 커널의 RA 처리를 늘 끄고 스스로 처리한다(systemd.network(5) `IPv6AcceptRA=`). NetworkManager도 기본(`ipv6.method auto`)에서 RA를 스스로 쓴다(nm-settings-nmcli(5)). 그런 호스트에서는 `accept_ra`가 0이어도 RA로 주소와 경로를 받는다. NetworkManager를 쓰는 이 PC의 유선 인터페이스도 `accept_ra`가 0이었다.
 
 ### 4. SLAAC — 호스트가 스스로 주소를 만든다
 
@@ -133,9 +134,9 @@ RA는 두 경우에 나온다.\
   (6) 기본 경로를 넣는다             default via <RA 의 출발지(링크 로컬)>
 ```
 
-- **링크 로컬 주소가 먼저다.** RA를 받기 전에도 인터페이스마다 `fe80::/64`의 주소를 하나 만든다(RFC 4862 §5.3). RS와 NS를 보낼 출발지가 필요하기 때문이다. 이 주소는 라우터를 넘지 못한다(RFC 4291 §2.5.6).
+- **링크 로컬 주소가 먼저다.** RA를 받기 전에도 인터페이스마다 `fe80::/64`의 주소를 하나 만든다(RFC 4862 §5.3). 라우터가 없어도 같은 링크 안에서 통하고, 이웃 탐색에 쓰라고 둔 주소다. 이 주소는 라우터를 넘지 못한다(RFC 4291 §2.5.6).
 - **DAD(Duplicate Address Detection, 주소 중복 검사)** — 주소를 쓰기 전에 그 주소를 목표로 NS를 보낸다. 출발지는 지정 안 됨 주소 `::`다. 아직 그 주소가 내 것이 아니기 때문이다(§5.4.2). 누군가 NA로 답하면 그 주소를 쓰지 못한다.
-  - 검사 중인 주소는 tentative(잠정) 상태이고, 그 주소로 온 다른 패킷은 버린다(§2 · §5.4). 기본은 NS 한 번에 1초 기다림이다(`DupAddrDetectTransmits` 1 · RFC 4861 `RETRANS_TIMER` 1,000 ms). 그래서 인터페이스를 올린 뒤 주소를 쓸 수 있기까지 1초쯤 걸린다(계산).
+  - 검사 중인 주소는 tentative(잠정) 상태이고, 그 주소로 온 다른 패킷은 버린다(§2 · §5.4). 기본은 NS 한 번에 1초 기다림이다(`DupAddrDetectTransmits` 1 · RFC 4861 `RETRANS_TIMER` 1,000 ms). 그래서 검사를 시작한 뒤 주소를 쓸 수 있기까지 1초쯤 걸린다(계산). 시작하기 전에 0~1초의 무작위 지연이 더 붙기도 한다(§5.4.2).
   - 손으로 넣은 주소와 DHCPv6로 받은 주소도 DAD를 거친다(§5.4). 05의 ARP Probe가 IPv4에서 하는 일이다.
 - **접두사는 /64여야 한다.** 접두사 길이와 인터페이스 ID 길이의 합이 128이 아니면 호스트는 그 접두사 옵션을 무시한다(§5.5.3). 이더넷의 인터페이스 ID가 64비트이므로(07), /64가 아닌 접두사를 광고하면 SLAAC가 조용히 일어나지 않는다.
 - **인터페이스 ID를 무엇으로 짓나** — 세 가지가 있다.
@@ -144,7 +145,7 @@ RA는 두 경우에 나온다.\
   - 임시 주소(RFC 8981): 무작위 인터페이스 ID로 주소를 **하나 더** 만들어 나가는 연결에 쓰고 주기적으로 바꾼다. 기본 수명은 선호 1일 · 유효 2일이다(§3.8).
 - 그래서 한 인터페이스에 주소가 셋 이상 붙는 것이 보통이다. 링크 로컬 하나, 안정 주소 하나, 임시 주소 하나 이상이다.
 - **수명이 둘이다** — 선호 수명이 끝나면 주소는 deprecated(쓰지 말 것)가 된다. 새 연결의 출발지로는 쓰지 않지만 그 주소로 오가던 패킷은 그대로 전달된다. 유효 수명이 끝나면 주소가 사라진다(RFC 4862 §2). 망의 접두사를 바꿀 때 기존 연결을 끊지 않고 옮겨 가게 하는 장치다.
-  - RA가 유효 수명을 2시간보다 짧게 줄이려 하면 호스트는 2시간으로만 줄인다. 가짜 RA 한 장이 링크의 모든 주소를 곧바로 없애는 공격을 막으려는 것이다. 선호 수명은 받은 값으로 곧바로 바뀐다(§5.5.3 e).
+  - RA가 유효 수명을 2시간보다 짧게 줄이려 하면 호스트는 2시간으로만 줄인다. 남은 수명이 이미 2시간 아래면 그대로 둔다. 가짜 RA 한 장이 링크의 모든 주소를 곧바로 없애는 공격을 막으려는 것이다. 선호 수명은 받은 값으로 곧바로 바뀐다(§5.5.3 e).
 - 리눅스에서는 `addr_gen_mode`(0 = EUI-64, 2 · 3 = RFC 7217)와 `use_tempaddr`(0 이하 = 끔, 1 = 만들되 안정 주소를 먼저 씀, 2 이상 = 임시 주소를 먼저 씀)가 이것을 정한다. 커널의 기본은 둘 다 0이고(`ip-sysctl.rst`), 이 PC(Ubuntu 24.04)는 `use_tempaddr`가 2였다.
 
 ### 5. DHCPv6와 RA의 M · O 플래그 — 누가 무엇을 주나
@@ -168,7 +169,7 @@ IPv6에는 DHCP도 있다. 다만 맡는 범위가 IPv4와 다르다. 아래 표
 
   - *듀얼 스택(dual stack)*: 한 호스트가 IPv4와 IPv6를 함께 쓰는 구성이다. 인터페이스에 두 주소 체계(address family)의 주소가 다 있고, 이름 하나에 A와 AAAA 레코드가 다 있다.
 
-**나가는 쪽** — 이름을 풀면 주소가 여럿 나온다. 어느 것부터 시도할지는 `getaddrinfo`가 돌려주는 차례가 정하고, 그 정렬 규칙이 RFC 6724다.
+**나가는 쪽** — 이름을 풀면 주소가 여럿 나온다. 어느 것부터 시도할지는 `getaddrinfo`가 돌려주는 차례가 정하고, 그 정렬 규칙을 정한 표준이 RFC 6724다.
 
 ```text
   접두사           우선순위   라벨
@@ -178,9 +179,13 @@ IPv6에는 DHCP도 있다. 다만 맡는 범위가 IPv4와 다르다. 아래 표
   fc00::/7              3     13     ULA
 ```
 
-- 위 표가 기본 정책 표의 일부다(RFC 6724 §2.1). 목적지 후보마다 가장 길게 맞는 줄을 찾아 우선순위가 높은 것을 앞에 둔다(§6의 규칙 6).
+- 위 표가 RFC 6724가 정한 기본 정책 표의 일부다(§2.1). 목적지 후보마다 가장 길게 맞는 줄을 찾아 우선순위가 높은 것을 앞에 둔다(§6의 규칙 6).
 - 글로벌 IPv6(40)가 IPv4(35)보다 높다. RFC 6724 §10.3은 이 표가 두 쪽이 똑같이 쓸 만할 때 IPv6를 먼저 쓰게 만든다고 적는다. 우선순위보다 앞선 규칙도 있다. 호스트의 IPv6 주소가 링크 로컬뿐이면 주소의 범위가 맞는 IPv4 목적지가 앞에 온다(규칙 2, §10.3의 둘째 예).
-- ULA(`fc00::/7`, 07)의 우선순위는 3으로 IPv4보다 낮다. 안쪽 이름에 ULA의 AAAA와 사설 IPv4의 A를 함께 달면 기본 정책으로는 IPv4가 먼저 시도된다(표에서 따라 나오는 결과 — 해석). glibc에서는 이 표를 `/etc/gai.conf`로 바꾼다(gai.conf(5)).
+- ULA(`fc00::/7`, 07)의 우선순위는 3으로 IPv4보다 낮다. 안쪽 이름에 ULA의 AAAA와 사설 IPv4의 A를 함께 달면 이 표로는 IPv4가 먼저 시도된다(표에서 따라 나오는 결과 — 해석).
+- **ULA와 IPv4의 차례는 표준과 구현이 갈린다.** 쓰는 시스템에서 확인할 일이다.
+  - 2026년 11월에 나온 RFC 10076이 RFC 6724의 이 표를 고쳤다. `fc00::/7`은 30, IPv4는 20이 되어 차례가 뒤집힌다. 자기 망의 것으로 확인된 ULA 접두사는 45로 글로벌 IPv6보다도 앞선다(§3.1 · §3.3).
+  - glibc는 2.39와 2026-12-24의 최신 소스 모두 더 옛 RFC 3484의 값을 쓴다. IPv4가 10이고 ULA의 줄이 따로 없어 `::/0`의 40에 맞으므로, 기본 설정으로는 ULA가 앞선다(소스 `nss/getaddrinfo.c`에서 읽은 것 — 돌려 보지 않았다). 표는 `/etc/gai.conf`로 바꾼다(gai.conf(5)).
+  - 글로벌 IPv6가 IPv4보다 앞서는 것은 세 표가 모두 같다.
 - 런타임이 차례를 바꾸기도 한다. Java는 기본값이 IPv4 주소를 먼저 쓰는 것이다(`java.net.preferIPv6Addresses`의 기본 false — JDK 21 Networking Properties). 같은 호스트에서 `curl`과 JVM이 다른 주소 체계로 나가는 까닭이다.
 
 **받는 쪽** — IPv6 소켓 하나가 IPv4 연결도 받을 수 있다.
@@ -228,14 +233,14 @@ IPv6에는 DHCP도 있다. 다만 맡는 범위가 IPv4와 다르다. 아래 표
 - **이름 풀이도 나란히** — AAAA를 먼저, A를 바로 이어 보내고 둘 다 오기를 기다리지 않는다. A가 먼저 오면 AAAA를 50 ms만 더 기다린다(RFC 8305 §3). IPv6에 먼저 기회를 주되 느린 AAAA 답에 붙잡히지 않으려는 것이다.
 - **주소를 섞는다** — RFC 6724로 정렬한 뒤 주소 체계를 번갈아 놓는다. 첫 주소가 IPv6면 둘째는 IPv4다(§4). IPv6 주소가 열 개여도 둘째 시도는 IPv4다.
 - **시도 사이의 간격** — 권장 기본은 250 ms다. 최소 100 ms를 권하고 10 ms보다 짧아서는 안 되며, 최대는 2초를 권한다(§5 · §8). 하한이 있는 까닭은 손실이 많은 망에서 시도가 몰려 혼잡을 키우지 않게 하려는 것이다(§5).
-- **동시에 다 보내지 않는다** — §5는 망의 부하를 까닭으로 연결 시도를 한꺼번에 시작하지 말라고 적는다. IPv6가 멀쩡하면 간격 안에 붙으므로 IPv4 쪽은 시도조차 하지 않는다.
+- **동시에 다 보내지 않는다** — §5는 망의 부하를 까닭으로 연결 시도를 한꺼번에 시작하지 말라고 적는다. IPv6가 간격 안에 붙으면 IPv4 쪽은 시도조차 하지 않는다. 멀쩡해도 왕복이 간격보다 길면 IPv4 시도도 나간다.
 
 구현마다 기본값이 다르다. 아래 표는 이 글을 쓰며 문서로 확인한 것이다.
 
 | 클라이언트 | Happy Eyeballs | 기다림의 기본값 | 근거 |
 |---|---|---|---|
 | curl | 켜져 있다 | 200 ms | `--happy-eyeballs-timeout-ms`의 설명(8.5.0) |
-| Node.js | v20부터 기본으로 켜져 있다 | 250 ms | `net` 문서의 `autoSelectFamily` |
+| Node.js | v20부터 기본으로 켜져 있다. 나란히가 아니라, 기다림이 지나면 그 시도를 끝내고 다음 주소로 간다 | v24까지 250 ms, v26은 500 ms | `net` 문서의 `autoSelectFamily`, 소스 `src/node_options.h` |
 | Python `asyncio` | `happy_eyeballs_delay`를 줘야 켜진다 | 없음(문서가 0.25를 권한다) | `loop.create_connection` 문서(3.12) |
 | Python `socket.create_connection` | 없다 — 주소를 차례로 시도한다 | 해당 없음 | `socket` 문서(3.12) |
 
@@ -288,10 +293,10 @@ RFC 4864 §2.2는 그렇지 않다고 적는다. 헤더의 주소 비트를 바�
 
 ## 쓰이는 자료구조·알고리즘
 
-- **해시 표** — 이웃 캐시(IPv6 주소 → MAC과 상태)와 목적지 캐시. 구조와 넘침은 05와 같다. [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md). 방화벽이 나간 흐름을 기억하는 상태 추적 표도 해시 표다(11 · 48의 conntrack).
+- **해시 표** — 이웃 캐시(IPv6 주소 → MAC과 상태). 구조와 넘침은 05와 같다. [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md). 방화벽이 나간 흐름을 기억하는 상태 추적 표도 해시 표다(11 · 48의 conntrack).
 - **가장 긴 접두사 일치** — 접두사 목록으로 "같은 링크인가"를 정하고(RFC 4861 §5.2), 주소 정책 표에서 우선순위와 라벨을 찾는다. RFC 6724 §2.1은 정책 표를 "라우팅 표와 비슷한, 가장 길게 맞는 접두사를 찾는 표"라고 부른다. [08](../08-routing-and-longest-prefix-match/2-summary.md) · [data-structure/09-trie](../../data-structure/09-trie/2-summary.md).
 - **수명이 달린 표와 타이머** — 기본 라우터 목록, 접두사 목록, 주소마다의 선호 · 유효 수명. RA가 올 때마다 타이머를 다시 맞추고, 끝나면 항목을 지운다(RFC 4861 §6.3.5).
-- **무작위 지연** — RA의 간격, 첫 RS 앞의 지연, DAD 앞의 지연에 무작위 값을 넣어 정전 뒤 한꺼번에 켜진 노드들이 같은 순간에 보내지 않게 한다(RFC 4861 §6.2.4 · §6.3.7, RFC 4862 §5.4.2).
+- **무작위 지연** — RA의 간격을 무작위로 해 라우터들의 광고가 같은 때에 몰리지 않게 하고, 첫 RS와 DAD 앞에 무작위 지연을 넣어 정전 뒤 한꺼번에 켜진 노드들이 같은 순간에 보내지 않게 한다(RFC 4861 §6.2.4 · §6.3.7, RFC 4862 §5.4.2).
 - **시차를 둔 경주** — Happy Eyeballs. 후보를 정렬하고, 일정 간격으로 하나씩 출발시키고, 먼저 끝난 것을 쓰고 나머지를 취소한다.
 
 ## 적용 — 풀어나가는 법
@@ -312,7 +317,7 @@ ss -ltn                         # *:포트 = 두 주소 체계 다, [::]:포트 
 ```
 
 - `ip -6 addr`의 표시가 4절의 상태다. `tentative`는 DAD 중, `dadfailed`는 DAD에 실패한 주소, `deprecated`는 선호 수명이 끝난 주소, `temporary`는 임시 주소다(ip-address(8)).
-- 기본 경로가 없으면 RA를 받지 못한 것이다. `accept_ra`와 `forwarding`을 먼저 보고(3절), `tcpdump`로 RA가 링크에 오는지 본다.
+- 기본 경로가 없으면 RA를 받지 못한 것이다. `accept_ra`와 `forwarding`을 먼저 보고(3절 — 관리 데몬이 RA를 처리하는 호스트면 그 데몬의 설정을 본다), `tcpdump`로 RA가 링크에 오는지 본다.
 - 링크 로컬 주소는 링크마다 같은 대역이라, 쓸 때 **어느 인터페이스인지**를 함께 적는다. 표기는 `fe80::1%eth0`처럼 `%` 뒤에 영역 이름을 붙인다(RFC 4007 §11). 이 PC에서 영역 없이 `fe80::1`에 `connect`하니 `OSError [Errno 22] Invalid argument`였다(Python 3.12.3).
 
 ### 2. 서비스에 IPv6를 연다 — AAAA는 맨 마지막에
@@ -322,7 +327,7 @@ ss -ltn                         # *:포트 = 두 주소 체계 다, [::]:포트 
 똑같은 구조다. AAAA 레코드가 간판이다. 달리는 순간 IPv6를 먼저 쓰는 클라이언트가 그 주소로 온다(6절).
 
 1. **서버가 듣는가** — `ss -ltn`에 `*:443`이나 `[::]:443`이 있는지 본다. `0.0.0.0:443`뿐이면 IPv4만 듣는다.
-2. **방화벽이 두 주소 체계를 다 보는가** — 48의 `inet` 뼈대에 ICMPv6 줄을 더한다. 아래 규칙은 RFC 4890 §4.4.1의 목록을 옮긴 것이고 **이 PC에서 적용하지 않았다**(규칙을 넣을 권한이 없다. 타입 이름만 `nft describe icmpv6 type`으로 확인했다).
+2. **방화벽이 두 주소 체계를 다 보는가** — 48의 `inet` 뼈대에 ICMPv6 줄을 더한다. 아래 규칙은 RFC 4890 §4.4.1의 목록에서 고른 것이고(역방향 이웃 탐색 141 · 142, 서명을 붙이는 보안 이웃 탐색(SEND) 148 · 149, 멀티캐스트 라우터 찾기 151~153은 뺐다. Hop Limit 조건은 1절의 검사를 옮긴 것이다) **이 PC에서 적용하지 않았다**(규칙을 넣을 권한이 없다. 타입 이름만 `nft describe icmpv6 type`으로 확인했다).
 
 ```nft
 table inet filter {
@@ -396,7 +401,7 @@ curl -v https://example.com/ 2>&1 | grep -E 'Trying|Connected'   # 어느 주소
 - **대처**
   - `tcpdump`로 RA의 출발 MAC을 찾아 그 기기를 고친다(적용 1).
   - 스위치의 RA-Guard로 라우터가 붙은 포트에서 온 RA만 통과시킨다(RFC 6105). 12의 가짜 DHCP 서버와 DHCP snooping의 관계와 같다.
-  - 주소를 손으로 넣는 서버는 `accept_ra=0`으로 RA를 받지 않게 한다.
+  - 주소를 손으로 넣는 서버는 `accept_ra=0`으로 RA를 받지 않게 한다(관리 데몬이 RA를 처리하면 그 데몬의 설정에서 끈다 — 3절).
 
 ### 5. 허용 목록에 넣은 주소가 다음 날 맞지 않는다
 
@@ -429,18 +434,18 @@ curl -v https://example.com/ 2>&1 | grep -E 'Trying|Connected'   # 어느 주소
   - [27-dns-resolution](../27-dns-resolution/2-summary.md) — AAAA 레코드. [28-dns-caching-and-ttl](../28-dns-caching-and-ttl/2-summary.md) — A와 AAAA를 따로 묻는 비용.
   - [48-firewalls-and-network-policy](../48-firewalls-and-network-policy/2-summary.md) — 상태 추적, drop과 reject, `inet` 뼈대. [49-what-happens-when-url](../49-what-happens-when-url/2-summary.md) — 접속 전체 흐름 속의 Happy Eyeballs. [50-network-diagnostics](../50-network-diagnostics/2-summary.md) — `tcpdump` · `ss` · `dig`.
 - 표준
-  - RFC 4861 "Neighbor Discovery for IP version 6" §3.1 IPv4와의 비교, §4 메시지와 옵션, §5.2 다음 홉 정하기, §6.1 검증(Hop Limit 255), §6.2.1 라우터의 설정 변수와 기본값, §6.3.7 RS, §7.2 주소 풀이, §10 상수 <https://www.rfc-editor.org/rfc/rfc4861.html>
+  - RFC 4861 "Neighbor Discovery for IP version 6" §3.1 IPv4와의 비교, §4 메시지와 옵션, §5.2 다음 홉 정하기, §6.1 · §7.1 · §8.1 검증(Hop Limit 255), §6.2.1 라우터의 설정 변수와 기본값, §6.3.7 RS, §7.2 주소 풀이, §10 상수 <https://www.rfc-editor.org/rfc/rfc4861.html> · RFC 7559 §2 RS의 재전송 <https://www.rfc-editor.org/rfc/rfc7559.html>
   - RFC 4862 "IPv6 Stateless Address Autoconfiguration" §2 주소의 상태와 수명, §5.3 링크 로컬 주소, §5.4 DAD, §5.5.3 RA 처리(길이의 합 128 · 2시간 규칙) <https://www.rfc-editor.org/rfc/rfc4862.html>
   - RFC 4291 "IP Version 6 Addressing Architecture" §2.5.6 링크 로컬, §2.7.1 요청 노드 멀티캐스트 · 모든 노드 · 모든 라우터, §2.8 노드가 듣는 주소 <https://www.rfc-editor.org/rfc/rfc4291.html> · RFC 2464 "Transmission of IPv6 Packets over Ethernet Networks" §4 인터페이스 ID, §7 멀티캐스트의 MAC <https://www.rfc-editor.org/rfc/rfc2464.html> · RFC 4007 §11 영역을 적는 표기 <https://www.rfc-editor.org/rfc/rfc4007.html>
   - RFC 7217 §1(MAC을 넣은 주소의 문제) <https://www.rfc-editor.org/rfc/rfc7217.html> · RFC 8064 §3 <https://www.rfc-editor.org/rfc/rfc8064.html> · RFC 8981 "Temporary Address Extensions" §3.8 <https://www.rfc-editor.org/rfc/rfc8981.html> · RFC 8106 "IPv6 Router Advertisement Options for DNS Configuration" §5.1 · §5.2(옵션 타입 25 · 31) <https://www.rfc-editor.org/rfc/rfc8106.html>
   - RFC 9915 "Dynamic Host Configuration Protocol for IPv6 (DHCPv6)"(2026-01, RFC 8415 대체) §6.1 · §6.3 · §7.2 · §11 <https://www.rfc-editor.org/rfc/rfc9915.html> · RFC 8504 "IPv6 Node Requirements" §8.2 <https://www.rfc-editor.org/rfc/rfc8504.html>
-  - RFC 6724 "Default Address Selection for IPv6" §2.1 정책 표, §6 목적지 정렬 규칙, §10.3 · §10.3.1 <https://www.rfc-editor.org/rfc/rfc6724.html> · RFC 3493 §5.3 `IPV6_V6ONLY` <https://www.rfc-editor.org/rfc/rfc3493.html>
+  - RFC 6724 "Default Address Selection for IPv6" §2.1 정책 표, §6 목적지 정렬 규칙, §10.3 · §10.3.1 <https://www.rfc-editor.org/rfc/rfc6724.html> · RFC 10076 "Prioritizing Known-Local IPv6 ULAs Through Address Selection Policy"(2026-11, RFC 6724를 고침) §3.1 · §3.3 <https://www.rfc-editor.org/rfc/rfc10076.html> · RFC 3493 §5.3 `IPV6_V6ONLY` <https://www.rfc-editor.org/rfc/rfc3493.html>
   - RFC 8305 "Happy Eyeballs Version 2" §3 · §4 · §5 · §7.1 · §8 · §9.3 <https://www.rfc-editor.org/rfc/rfc8305.html> · `draft-ietf-happy-happyeyeballs-v3-06`(2026-11-27, 초안) <https://datatracker.ietf.org/doc/draft-ietf-happy-happyeyeballs-v3/> · RFC 6146(NAT64) <https://www.rfc-editor.org/rfc/rfc6146.html> · RFC 6147(DNS64) <https://www.rfc-editor.org/rfc/rfc6147.html>
   - RFC 4864 "Local Network Protection for IPv6" §2.2 · §4.2 <https://www.rfc-editor.org/rfc/rfc4864.html> · RFC 6092 "Simple Security in IPv6 Gateway CPE" §2 <https://www.rfc-editor.org/rfc/rfc6092.html> · RFC 4890 "ICMPv6 Filtering Recommendations" §4.3.1 · §4.4.1 <https://www.rfc-editor.org/rfc/rfc4890.html> · RFC 6105 "IPv6 Router Advertisement Guard" <https://www.rfc-editor.org/rfc/rfc6105.html> · RFC 6583 "Operational Neighbor Discovery Problems" <https://www.rfc-editor.org/rfc/rfc6583.html> · RFC 9099 "Operational Security Considerations for IPv6 Networks" §2.3.2.1 <https://www.rfc-editor.org/rfc/rfc9099.html>
 - 구현의 문서(2026-12-24에 받은 것)
-  - 리눅스 커널 v7.0 `Documentation/networking/ip-sysctl.rst` — `accept_ra` · `forwarding` · `addr_gen_mode` · `use_tempaddr` · `bindv6only` · `disable_ipv6` · `tcp_syn_retries` <https://github.com/torvalds/linux/blob/v7.0/Documentation/networking/ip-sysctl.rst> · ip-address(8) — 주소의 표시 <https://man7.org/linux/man-pages/man8/ip-address.8.html> · gai.conf(5) <https://man7.org/linux/man-pages/man5/gai.conf.5.html> · nft(8) — 이 PC의 nftables v1.0.9
+  - 리눅스 커널 v7.0 `Documentation/networking/ip-sysctl.rst` — `accept_ra` · `forwarding` · `addr_gen_mode` · `use_tempaddr` · `bindv6only` · `disable_ipv6` · `tcp_syn_retries` <https://github.com/torvalds/linux/blob/v7.0/Documentation/networking/ip-sysctl.rst> · ip-address(8) — 주소의 표시 <https://man7.org/linux/man-pages/man8/ip-address.8.html> · gai.conf(5) <https://man7.org/linux/man-pages/man5/gai.conf.5.html> · glibc 2.39 `nss/getaddrinfo.c`의 `default_precedence` <https://sourceware.org/git/?p=glibc.git;a=blob;f=nss/getaddrinfo.c;hb=refs/tags/glibc-2.39> · 커널 v7.0 `net/ipv6/addrconf.c` · `net/ipv6/route.c`(`rt6_purge_dflt_routers`) <https://github.com/torvalds/linux/blob/v7.0/net/ipv6/route.c> · systemd.network(5) <https://www.freedesktop.org/software/systemd/man/latest/systemd.network.html> · nm-settings-nmcli(5) — 이 PC의 NetworkManager 1.46.0 · nft(8) — 이 PC의 nftables v1.0.9
   - curl 8.5.0 `--happy-eyeballs-timeout-ms` · `--resolve`의 설명 <https://github.com/curl/curl/blob/curl-8_5_0/docs/cmdline-opts/happy-eyeballs-timeout-ms.d> · Python 3.12 `loop.create_connection`(`happy_eyeballs_delay` · `interleave`) <https://docs.python.org/3.12/library/asyncio-eventloop.html> · `socket.create_connection` <https://docs.python.org/3.12/library/socket.html>
-  - Node.js `net` 문서 — `autoSelectFamily`(v20.0.0부터 기본 true), 시도마다의 한도 250 ms <https://nodejs.org/api/net.html> · JDK 21 "Networking Properties" — `java.net.preferIPv4Stack` · `java.net.preferIPv6Addresses` <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/doc-files/net-properties.html>
+  - Node.js `net` 문서 — `autoSelectFamily`(v20.0.0부터 기본 true), 시도마다의 한도는 태그 v24.12.0과 v26.8.0의 `src/node_options.h` <https://nodejs.org/api/net.html> <https://github.com/nodejs/node/blob/v26.8.0/src/node_options.h> · JDK 21 "Networking Properties" — `java.net.preferIPv4Stack` · `java.net.preferIPv6Addresses` <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/doc-files/net-properties.html>
   - APNIC 블로그 "Google hits 50% IPv6"(2026-04-28) <https://blog.apnic.net/2026/04/28/google-hits-50-ipv6/>
 - 실험 목록
   - NDP 메시지 넷(NS · NA · RS · RA)을 손으로 만든 pcap을 `tcpdump -v`로 읽음 — Python 3.12.3, tcpdump 4.99.4(libpcap 1.10.4), Ubuntu 24.04. 3회 같은 출력(2026-12-24).
