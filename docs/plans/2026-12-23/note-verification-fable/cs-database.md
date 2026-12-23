@@ -1100,6 +1100,11 @@
 - 불변식 1: 일곱 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 9 · 9 · 9 · 10 · 10 · 10)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
 
+### 묶음 11 의 출처 대조로 바로잡은 것
+
+- 51 `2-summary.md:293`: 더한 풀이의 두 이름(`order_lines` · `Order_OrderLine`)은 맞지만 엔티티에 `@Table` 로 이름을 주지 않았을 때만 그렇다. 같은 글의 테이블은 `orders` 라서 그 조건을 덧붙였다. Hibernate 6.6.29 로 단방향 `@OneToMany List<OrderLine> lines` 의 메타데이터를 만들어 테이블 이름을 뽑았다(Spring 쪽은 `SpringImplicitNamingStrategy` 의 식을 옮긴 클래스와 `CamelCaseToUnderscoresNamingStrategy`): 이름을 주지 않으면 `Order_OrderLine` / `order_lines`, `@Table(name = "orders")` 이면 `orders_OrderLine` / `orders_lines`. Spring Boot 3.5.x `HibernateProperties` 는 이 두 규칙을 기본으로 건다. <https://github.com/spring-projects/spring-boot/blob/3.5.x/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/orm/jpa/HibernateProperties.java>
+- 나머지 둘(51 의 23번 글 링크 · 52 의 재고 차감 글 이름)은 링크가 가리키는 파일과 그 제목으로 맞춰 보았고 맞았다.
+
 ### 다음 묶음이 알아야 할 것 (묶음 11 뒤)
 
 - 51 ~ 57번은 문서 인용 · 절 번호 · 소스의 식 · 사후 분석의 시각과 수가 모두 맞았다. 결함은 (가) 그 사이 생긴 글을 이름만으로 가리키는 줄, (나) 링크의 글자와 가는 곳이 다른 줄, (다) 같은 것을 정리 글과 정답이 다른 이름 규칙으로 적어 어긋나 보이는 곳에서만 나왔다. (다)는 한쪽을 지우기 전에 두 이름이 각각 어디서 나오는지 소스로 본다 — `order_lines` 는 Spring Boot 의 이름 규칙으로 맞는 이름이었다.
