@@ -1103,7 +1103,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:113 | 이해 | "작업자 수가 같다면 k가 클수록 '전부 겹칠 확률'은 줄고 …" → "작업자 수가 같다면 k가 작업자 수의 절반을 넘지 않는 범위에서 k가 클수록 '전부 겹칠 확률'은 줄고(조합의 수 C(n,k)는 k = n/2에서 가장 크고, 그보다 크면 다시 준다 — 8대면 C(8,4)=70, C(8,6)=28) …" | 전부 겹칠 확률은 1/C(n,k) 인데 C(8,k) 는 8 · 28 · 56 · 70 · 56 · 28 · 8 이다. k 가 절반을 넘으면 조합이 줄어 확률이 다시 는다 — "클수록 준다"는 절반까지만 맞다(셈) | 고침 |
+| `2-summary.md`:113 | 이해 | "작업자 수가 같다면 k가 클수록 '전부 겹칠 확률'은 줄고 …" → "작업자 수가 같다면 k가 작업자 수의 절반을 넘지 않는 범위에서 k가 클수록 '전부 겹칠 확률'은 줄고(조합의 수 C(n,k)는 k가 n의 절반일 때 가장 크고(n이 홀수면 절반 양옆의 두 정수에서 같다), 그보다 크면 다시 준다 — 8대면 C(8,4)=70, C(8,6)=28) …" | 전부 겹칠 확률은 1/C(n,k) 인데 C(8,k) 는 8 · 28 · 56 · 70 · 56 · 28 · 8 이다. k 가 절반을 넘으면 조합이 줄어 확률이 다시 는다 — "클수록 준다"는 절반까지만 맞다(셈) | 고침 |
 | `2-summary.md`:128 | 질문정답 | "Best practices" 풀이 끝에 "백서의 'Best practices'는 넷이다. 나머지 둘은 지금의 스택을 '셀 0'으로 보고 그 앞에 라우터를 붙여 트래픽을 조금씩 나누라는 것과, 셀의 고장 모드 분석(failure mode analysis)을 하라는 것이다 — 셀을 이루는 구성 요소마다 부분·전체 고장의 영향을 적고 다른 셀에 번지지 않는지 확인한다." 를 더함 | 정답 10 의 넷째(고장 모드 분석)가 정리 글에 없었다. 백서 "Best practices": "Perform a failure mode analysis of your cell … analyze which services make up your cell and what is the effect of each component failing partially or completely and make sure that other cells are not impacted" — <https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/best-practices.html> | 고침 |
 
 - 문장 다듬기: 0줄.
@@ -1121,14 +1121,15 @@
 |---|---|---|---|---|
 | `2-summary.md`:256 | 이해 | "배포 직후 오류율이 꺾였는데 원인 분석만 한 시간" → "배포 직후 오류율이 올랐는데 원인 분석만 한 시간" | "꺾였는데"는 오류율이 내려갔다는 뜻으로 읽힌다. 가리키는 leaf 26-1 의 현상은 "배포 직후 오류율이 올랐는데 담당자가 로그를 한 시간째 읽고 있다"다 | 고침 |
 | `2-summary.md`:421 | 이해 | "C-1·C-2 부하 쏠림·핫스팟 → §2 마지막 줄" → "§2 첫 표의 마지막 줄" | §2 에는 표가 넷이고 §2 의 마지막 줄은 마이크로벤치 줄이다. 핫스팟 줄(한 셀 · 한 샤드 · 한 파티션만 느림)은 첫 표의 마지막 줄이다 | 고침 |
-| `2-summary.md`:584 | 질문정답 | 장애 3 의 대처 "참이면 RSS vs 힙, NMT diff. 거짓이면 종료 직전 로그와 `/proc/1/cmdline`." → 참일 때 `MaxDirectMemorySize` 를 컨테이너 한도 안쪽으로 두는 것 · 거짓일 때 exec 형식으로 바꾸는 것 · 유예를 거꾸로 셈해 잡는 것(14-4)을 풀어 씀 | 질문 4 가 "각 경우의 원인 · 대처"를 묻고 정답이 이 셋을 답으로 드는데 정리 글의 대처에는 확인할 것만 있었다. 내용은 leaf 37-2 · 14-2 · 14-4 의 대처와 같다 | 고침 |
+| `2-summary.md`:584 | 질문정답 | 장애 3 의 대처 "참이면 RSS vs 힙, NMT diff. 거짓이면 종료 직전 로그와 `/proc/1/cmdline`." → 참일 때 `MaxDirectMemorySize` 를 다른 메모리의 몫을 남기고 컨테이너 한도 안쪽으로 두는 것 · 거짓일 때 exec 형식으로 바꾸는 것(`--init` 만으로는 모자란다) · 유예를 거꾸로 셈해 잡는 것(14-4)을 풀어 씀 | 질문 4 가 "각 경우의 원인 · 대처"를 묻고 정답이 이 셋을 답으로 드는데 정리 글의 대처에는 확인할 것만 있었다. 내용은 leaf 37-2 · 14-2 · 14-4 의 대처에서 왔다 | 고침 |
+| `3-answer.md`:49 | 사실 | 정답 4 의 대처 "exec 형식 ENTRYPOINT·`exec java`·`--init`" → "… `exec java`(`--init`만으로는 `sh` 아래의 앱에 신호가 닿지 않음)" | 원인이 "`sh`가 PID 1"인 경우의 대처인데 init 은 바로 아래 자식(`sh`)에게만 신호를 넘긴다. tini README: "By default, Tini only kills its immediate child process" — <https://github.com/krallin/tini#process-group-killing>. Docker 는 `-g` 없이 `init -- 명령` 으로 띄운다(moby v28.0.0 `daemon/oci_linux.go`). 자식에게만 SIGTERM 을 넘기는 작은 init 으로 다시 해 보니 `sh -c 'app'` 의 앱은 신호를 받지 못했고 `sh -c 'exec app'` 은 받았다(dash) | 고침 |
 | `2-summary.md`:254 | 구조 | "배포 직후 캐시 값 역직렬화 실패" 줄은 첫 진단 칸에 다른 영역의 색인으로 가는 링크만 있다. 첫 진단 한 가지(캐시에 든 값의 형식 판과 새 코드가 읽는 판)를 적고 링크는 leaf 칸으로 옮기는 안 | 표의 칸 뜻에 걸려 고치지 않았다 | 제안 |
 
 - 문장 다듬기: 0줄.
-- 사실 · 낡음: 찾지 못했다(문구는 모두 판을 못 박은 소스의 글자와 같다).
+- 문구 사전의 문구는 모두 판을 못 박은 소스의 글자와 같다. 낡음은 찾지 못했다.
 - 알아 둘 것: 질문 8 의 "각 대처"는 정리 글의 표에 없고 leaf 에 있다. 정리 글이 "대처 · 재현 실험 · 진단 명령은 그쪽이 정본"(적용 5)이라 밝히고 표의 "흔한 원인" · "첫 진단" 칸에서 대처가 따라 나와 고치지 않았다. 정답 6 의 "+Inf 버킷이면 두 번째로 높은 경계값"은 정리 글에 없는 덧붙임이지만 질문의 답(원인과 첫 진단)은 정리 글에 다 있다.
 
-갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
+갈래별 수 — 사실 1 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
 
 ### 53-reliability-incidents
 
@@ -1139,8 +1140,8 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:113 | 사실 | "오류율을 낮출 만큼 프로비저닝하는 데 한 시간 더(…)" → "… 한 시간이 걸렸다고 원문은 적는다(어느 시각부터의 한 시간인지는 밝히지 않는다. …)" | 원문: "by around 9:15am PST Slack was degraded, not down. It took an hour to provision enough instances to reduce our error rates to a low level for two reasons." — 09:15 뒤로 한 시간이 "더" 걸렸다는 말은 원문에 없다(08:15 ~ 09:15 의 한 시간으로도 읽힌다) — <https://slack.engineering/slacks-outage-on-january-4th-2021/> | 고침 |
-| `2-summary.md`:376 | 사실 | "TechTarget(Dark Reading)" → "TechTarget(SearchSecurity)" | 기사의 주소가 `techtarget.com/searchsecurity/news/…` 이고 본문이 "TechTarget Editorial asked for additional information"이라 적는다. Dark Reading 은 지금 그 사이트의 머리에 걸린 자매 매체의 이름일 뿐이다 | 고침 |
-| `2-summary.md`:157 | 질문정답 | "복귀 시도 2 (진단 3): 비필수 Consul 사용을 끄고 …" → "복귀 시도 2 (진단 3): 수천 개 컨테이너가 한꺼번에 다시 붙으려는 부하가 클러스터를 도로 밀어 넣는다고 의심해, 비필수 Consul 사용을 끄고 …" | 정답 7 의 표가 셋째 시도의 가설(재연결 폭주)을 답으로 드는데 타임라인의 줄에는 한 일만 있었다. 원문: "Was the cluster simply getting pushed back into an unhealthy state by the sheer volume of thousands of containers trying to reconnect?" | 고침 |
+| `2-summary.md`:376 | 사실 | "TechTarget(Dark Reading)" → "TechTarget(SearchSecurity)" | 기사의 주소가 `techtarget.com/searchsecurity/news/…` 이고 본문이 "TechTarget Editorial asked for additional information"이라 적는다. 2024-12-25 보관본의 쪽 설정에도 `"siteName":"searchSecurity"` 가 있다(지금은 `techtarget.com/news/…` 로 넘어간다). Dark Reading 은 지금 그 사이트의 머리에 걸린 자매 매체의 이름일 뿐이다 | 고침 |
+| `2-summary.md`:157 | 질문정답 | "복귀 시도 2 (진단 3): 비필수 Consul 사용을 끄고 …" → "복귀 시도 2 (진단 3): 수천 개 컨테이너가 한꺼번에 다시 붙으려는 부하가 클러스터를 비정상 상태로 도로 밀어 넣는다고 의심해, 비필수 Consul 사용을 끄고 …" | 정답 7 의 표가 셋째 시도의 가설(재연결 폭주)을 답으로 드는데 타임라인의 줄에는 한 일만 있었다. 원문: "Was the cluster simply getting pushed back into an unhealthy state by the sheer volume of thousands of containers trying to reconnect?" | 고침 |
 | `2-summary.md`:216 | 낡음 | "… 정식 배포 예정 / … 운영 투입 예정" 뒤에 "(둘 다 8-06자 RCA가 적은 계획이다)" | "예정"이 지금의 일로 읽힌다. RCA 는 "This release will be generally available by August 9, 2024" · "This fix will be released to production by August 19, 2024"라 적었고, 그 뒤의 결과를 적은 CrowdStrike 의 글은 열어 보지 않았다 — 그래서 계획임만 밝혔다 | 고침 |
 | `2-summary.md`:289 | 이해 | "네 사건 모두 복구 구간이 길었다." 뒤에 "Roblox는 그 앞의 진단 구간도 길었다 — 10-28 13:37의 첫 징후에서 10-30 15:51에 streaming을 다 끄기까지 이틀이 넘었다(계산)." | 같은 글이 "진단이 네 번 빗나갔다"고 적고 표의 "복구를 늦춘 것"에도 "오진 네 번"을 든다. 73시간 가운데 50시간이 원인을 찾기까지였는데 "복구 구간"만 들면 앞뒤가 어긋난다(13:37 → 이틀 뒤 15:51 = 2일 2시간 14분) | 고침 |
 | `2-summary.md`:111 | 구조 | Slack 타임라인의 "자원 한도 [49-1]"은 쌓이기만 하는 자원에 정리 장치가 없는 장애를 가리키는데, 이 줄의 일은 한꺼번에 몰린 프로비저닝이 open files 한도와 할당량에 걸린 것이다. 가리킴을 빼거나 22(용량 · 부하 시험) 쪽으로 바꾸는 안 | 표의 leaf 칸을 다시 짜는 일이라 고치지 않았다 | 제안 |
@@ -1153,7 +1154,7 @@
 ### 묶음 11 의 합
 
 - 읽은 줄: 1,603줄(세 주제 × 세 파일).
-- 고친 것: 사실 2 · 질문정답 3 · 낡음 1 · 이해 4 · 문장 0줄. 제안 2 · 확인하지 못함 0. 질문의 글(`1-question.md`)과 정답의 글은 고치지 않았다 — 고친 열 곳이 모두 `2-summary.md` 다.
+- 고친 것: 사실 3 · 질문정답 3 · 낡음 1 · 이해 4 · 문장 0줄. 제안 2 · 확인하지 못함 0. 질문의 글(`1-question.md`)은 고치지 않았다 — 고친 열한 곳 가운데 열이 `2-summary.md`, 하나가 52 의 `3-answer.md` 다.
 - 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
 - 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(10 · 10 · 10)와 파일 목록이 그대로다.
 

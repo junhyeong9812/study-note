@@ -581,7 +581,7 @@ java.net.http.HttpTimeoutException: request timed out
 - **현상**: 파드가 137로 재시작한다. `-Xmx`를 올렸더니 오히려 더 자주 죽는다.
 - **보이는 형태**: 힙 그래프는 평평, RSS는 우상향, `OOMKilled=true`. 다른 경우에는 `OOMKilled=false`인 137이 배포 때마다 유예 시간에 맞춰 난다.
 - **원인**: 137은 SIGKILL일 뿐이다. 앞의 경우는 힙 밖 메모리 누수인데 힙을 늘려 컨테이너 한도 안의 남은 자리를 줄였다([37-2](../37-memory-leak-and-heap-analysis/2-summary.md)). 뒤의 경우는 SIGTERM을 못 받은 종료다([14-2](../14-graceful-shutdown/2-summary.md)).
-- **대처**: `OOMKilled`부터 본다. 참이면 RSS와 힙을 견주고 NMT diff로 힙 밖의 어느 영역이 자라는지 좁힌다. direct buffer면 `MaxDirectMemorySize`를 컨테이너 한도 안쪽으로 둬, 커널 kill 대신 JVM 예외가 나게 한다. 거짓이면 종료 직전 로그와 `/proc/1/cmdline`을 본다. `sh`가 PID 1이면 exec 형식(`ENTRYPOINT ["java", …]`·`exec java …`·`--init`)으로 바꿔 앱이 SIGTERM을 받게 한다. 유예가 드레이닝 기한보다 짧은 경우는 유예를 전파 대기 + 드레이닝 기한 + 정리에서 거꾸로 셈해 잡는다([14-4](../14-graceful-shutdown/2-summary.md)).
+- **대처**: `OOMKilled`부터 본다. 참이면 RSS와 힙을 견주고 NMT diff로 힙 밖의 어느 영역이 자라는지 좁힌다. direct buffer면 `MaxDirectMemorySize`를 컨테이너 한도 안쪽으로 두되 힙·스레드 등 다른 메모리의 몫을 남긴다. 그러면 direct buffer가 그 한도에 먼저 닿을 때 커널 kill 대신 JVM 예외가 난다. 거짓이면 종료 직전 로그와 `/proc/1/cmdline`을 본다. `sh`가 PID 1이면 exec 형식 `ENTRYPOINT ["java", …]`이나 스크립트 끝의 `exec java …`로 바꿔 앱이 SIGTERM을 받게 한다. `docker run --init`만 더하면 모자란다 — init은 바로 아래 자식에게만 신호를 넘기므로, 그 자식이 `sh`면 앱에는 여전히 닿지 않는다. 유예가 드레이닝 기한보다 짧은 경우는 유예를 전파 대기 + 드레이닝 기한 + 정리에서 거꾸로 셈해 잡는다([14-4](../14-graceful-shutdown/2-summary.md)).
 
 ### 4. 재시도 폭풍을 "부하가 많다"로 읽고 증설만 한다
 
