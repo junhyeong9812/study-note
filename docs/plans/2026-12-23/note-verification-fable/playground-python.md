@@ -657,3 +657,151 @@
 - 초안이 「클래스」 · 「함수」라고 부른 것의 실제 종류를 `type()` 으로 확인한다(`sessionmaker(...)` 의 결과는 클래스가 아니라 `sessionmaker` 객체였다 — 정답 코드의 주석에서 온 말이다).
 - 문자열로 코드를 찍기만 하는 예제(03 · 04 · 12)는 조각을 실제 앱 · 명령으로 옮겨 `TestClient` · `CliRunner` 로 부르면 퀴즈의 「예상」이 모두 확인된다. 다만 WebSocket 두 연결을 `TestClient` 로 함께 열거나, 입력을 주지 않은 `prompt` 를 옛 Click(8.1.6)으로 부르면 끝나지 않는다 — 시간 제한을 걸고 돌린다.
 - 다른 영역에 알릴 것: 이 묶음에서는 찾지 못했다(FastAPI · SQLAlchemy · Click 을 다루는 `cs/` 의 글은 대조하지 않았다).
+
+## 묶음 06 (2026-12-24)
+
+기준 `origin/main` = `8f8ba0c5a` · 이 묶음을 시작한 자리 `d5abe5262`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+`python-libraries/` 의 셋(Rich · HTTPX · Celery)과 `python-networking/` 의 둘(SMTP · FTP/SFTP)이다. 글에 `(확인 필요)` · `(원본에 근거 없음 — 추론)` 로 남아 있던 줄을 라이브러리 저장소의 문서 원문 · 코드 · 인터넷 표준 문서(RFC)와 실행으로 확인했다.\
+실행 환경: 저장소 밖에 지금 판을 받아 돌렸다 — Rich 15.0.0 · httpx 0.29.0(h2 4.4.1) · Celery 5.7.0 · paramiko 5.1.0 · aiosmtpd 1.4.6 · pyftpdlib 2.2.0(Python 3.13.18 · 리눅스 x86-64). 바깥 서버에는 붙지 않았다 — HTTP · SMTP · FTP · SSH 는 로컬에 띄운 작은 서버로, Celery 는 Redis 대신 메모리 브로커 · 메모리 백엔드와 같은 프로세스 안의 워커로 돌렸다. TLS 를 쓰는 경로(`starttls` · `SMTP_SSL` · `FTP_TLS` · HTTP/2)와 SFTP 의 파일 연산은 돌리지 않고 문서와 코드로 대조했다. 다섯 주제 모두 `1-question.md` 는 고친 곳이 없다.
+
+### python-libraries/13-rich-output
+
+본 것: `2-summary.md` 355줄 · `1-question.md` 179줄 · `3-answer.md` 317줄(셋 다 끝까지 읽음). 정답 코드를 Rich 15.0.0 으로 돌렸다(exit 0 · 102줄 — 표 · 트리 · 상자가 그려지고 Progress · Logging 절은 코드 글자로 찍힘). 퀴즈 1 ~ 4 의 답은 따로 스크립트로 확인했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:349 | 사실 | `[/]` 가 최근 스타일을 닫는다고 「알려져 있다(확인 필요)」 → 문서의 말 · 돌린 결과 · 닫을 것이 없을 때의 `MarkupError` | [Rich `docs/source/markup.rst`](https://github.com/Textualize/rich/blob/master/docs/source/markup.rst): "If you omit the style name from the closing tag, Rich will close the last style." · 실행: `"[bold][red]a[/]b[/]c"` 의 색 코드가 `\x1b[1;31ma\x1b[0m\x1b[1mb\x1b[0mc` · `"no tags[/]"` → `MarkupError: closing tag '[/]' at position 7 has nothing to close` | 고침 |
+| 2-summary:350 | 사실 | `escape` · `\[` (확인 필요) → 돌린 결과 | 같은 문서: "You can *escape* a tag by preceding it with a backslash." · "The function `escape` will handle escaping of text for you." · 실행: `[bold]y[/bold] [bold]z` 가 글자 그대로 | 고침 |
+| 2-summary:351 | 사실 | 터미널이 아니면 색 코드를 뺀다고 「알려져 있다(확인 필요)」 → 문서의 말 · `force_terminal` | [Rich `docs/source/console.rst`](https://github.com/Textualize/rich/blob/master/docs/source/console.rst) 「Terminal detection」: "If Rich detects that it is not writing to a terminal it will strip control codes from the output. If you want to write control codes to a regular file then set `force_terminal=True` on the constructor." · 실행: `Console(file=io.StringIO())` 의 출력에 제어 코드 없음(`is_terminal` 거짓) | 고침 |
+| 2-summary:352 · 3-answer:36 | 사실 | `total` 을 넘긴 `advance` (확인 필요) · 정답 3 의 「그때 어떻게 보이는지는 원본으로 알 수 없다」 → 돌린 값 | 실행: `total=10` 에 `advance=25` → `completed` 25 · `percentage` 100.0 · `finished` 참 · 퀴즈 3 의 `task2` 는 `completed` 약 60 · 퍼센트 100 · Rich 15.0.0 `progress.py` 의 `percentage`: `min(100.0, max(0.0, completed))` | 고침 |
+| 2-summary:353 ~ 355 | 사실 | `Text.stylize` · `traceback.install()` · `track` (확인 필요) → 문서의 예 | [Rich `docs/source/text.rst`](https://github.com/Textualize/rich/blob/master/docs/source/text.rst): `text.stylize("bold magenta", 0, 6)`(실행: `Span(0, 6, 'bold magenta')`) · [`traceback.rst`](https://github.com/Textualize/rich/blob/master/docs/source/traceback.rst): "Rich can be installed as the default traceback handler so that all uncaught exceptions will be rendered with highlighting." · [`progress.rst`](https://github.com/Textualize/rich/blob/master/docs/source/progress.rst): "For basic usage call the `track` function" · `for i in track(range(20), description="Processing..."):` | 고침 |
+| 2-summary:185 · 297 | 사실 | `Syntax` 가 Pygments 기반이라는 「원본 주석의 주장」 → README 의 말 | [Rich `README.md`](https://github.com/Textualize/rich/blob/master/README.md): "Rich uses the pygments library to implement syntax highlighting." · [`syntax.rst`](https://github.com/Textualize/rich/blob/master/docs/source/syntax.rst): "a `theme` attribute which should be the name of a Pygments theme" | 고침 |
+| 2-summary:256 | 사실 | 머리 줄에 색이 입혀지지 않는다고 「보는 것이 맞다(추론)」 → 돌린 결과 | 실행: 정답 코드의 `=== Rich 기본 출력 ===` 줄은 내장 `print` 가 꾸밈 없이 찍음 | 고침 |
+| 2-summary:288 | 사실 | Jupyter 에서 「잘 동작한다(원본 팁)」 → 문서가 적는 두 조건을 덧붙임 | [Rich `docs/source/introduction.rst`](https://github.com/Textualize/rich/blob/master/docs/source/introduction.rst): "If you intend to use Rich with Jupyter then there are some additional dependencies which you can install with … `pip install "rich[jupyter]"`" · `progress.rst`: "Progress works with Jupyter notebooks, with the caveat that auto-refresh is disabled. You will need to explicitly call `refresh()` … Or use the `track` function" | 고침 |
+| 2-summary:263 | 사실 | 반환값을 안 받으면 `src/` 밑에 자식을 「달 길이 없다」 → `tree.children` 에서 다시 찾아야 한다 | 실행: `t.children[0] is r` 가 참 · `t.children[0].add("late")` 로 자식이 달림 | 고침 |
+| 2-summary:127 | 이해 | 「받아 두지 않은 노드는 그 뒤로 손댈 수 없으니 변수가 필요 없다」(까닭과 결론이 이어지지 않음) → 「밑에 더 달 것이 없는 노드는 변수에 받아 둘 필요가 없다」 | 논리 — 잎을 받지 않는 까닭은 더 달 것이 없어서다(정답 6 과 같은 말) | 고침 |
+| 3-answer:10 · 20 · 29 ~ 30 · 35 · 40 | 질문정답 | 정답 1 ~ 4 의 「예상(실행하지 않음)」 → 돌려 확인한 것으로 · 정답 3 의 「약 200번째」 → 167번째 · 200번째 · 「약 4초(추론)」 → 잰 값 | 실행: 「에러:」 `\x1b[1;31m` · 나머지 `\x1b[1m` · `pyproject.toml` 이 뿌리 밑 · 반복 200번(`task2` 는 167번째에 끝남) · 4.16초 · Progress 절은 코드 글자 | 고침 |
+| 2-summary:5 · 3-answer 「실행 결과」 · 「실행 검증」 | 구조 | 「실행하지 않음」 세 자리는 그대로 두었다 — 이번에 돌린 출력(15.0.0 · 102줄 · exit 0)을 싣는 안 | 실행 | 제안 |
+
+문장 다듬기: 1줄 — 「Rich 도 똑같은 구조다 — 우리는 …」 → 「곧 우리는 …」(Rich 를 Rich 에 견준 꼴이었다).\
+갈래별 수 — 사실 11 · 질문정답 2 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-libraries/14-httpx
+
+본 것: `2-summary.md` 358줄(고친 뒤 359) · `1-question.md` 195줄 · `3-answer.md` 521줄(셋 다 끝까지 읽음). 원본 예제는 httpx 를 부르지 않는다(문자열로 찍기만) — 조각의 동작은 httpx 0.29.0 에 가짜 전송 계층(`MockTransport`)과 로컬 HTTP 서버를 붙여 확인했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:182 · 270 · 290 · 3-answer:66 ~ 69 | 사실 | 기본 timeout 5초가 「원본 주석의 주장 · 버전에 따라 다를 수 있음(확인 필요)」 → 문서의 말 · 5초가 재는 것(요청 전체가 아니라 움직임 없는 시간) | [httpx `docs/advanced/timeouts.md`](https://github.com/encode/httpx/blob/master/docs/advanced/timeouts.md): "The default behavior is to raise a `TimeoutException` after 5 seconds of network inactivity." · "The **read** timeout specifies the maximum duration to wait for a chunk of data to be received" · 실행: `httpx.Client().timeout` 이 `Timeout(timeout=5.0)` · 0.4초마다 한 조각씩 1.7초 동안 보내는 서버에 `timeout=1.0` 으로 요청하면 성공 · 첫 응답이 늦으면 `ReadTimeout` | 고침 |
+| 2-summary:179 · 3-answer:75 | 사실 | `pool` 타임아웃의 뜻 (추론) → 문서의 말 · `PoolTimeout` | 같은 문서: "The **pool** timeout specifies the maximum duration to wait for acquiring a connection from the connection pool. If HTTPX is unable to acquire a connection within this time frame, a `PoolTimeout` exception is raised." · 실행: `max_connections=1` · `pool=0.3` 에 1초짜리 요청 셋 → `[200, PoolTimeout, PoolTimeout]` | 고침 |
+| 2-summary:289 | 사실 | 함수형 API 가 클라이언트를 새로 만든다 (확인 필요) → 코드와 문서 | [httpx `_api.py`](https://github.com/encode/httpx/blob/master/httpx/_api.py) 의 `request`: `with Client(…) as client: return client.request(…)` · [`docs/advanced/clients.md`](https://github.com/encode/httpx/blob/master/docs/advanced/clients.md): "HTTPX has to establish a new connection _for every single request_ (connections are not reused)." | 고침 |
+| 2-summary:263 · 292 · 353 | 사실 | `http_version` 이 협상 결과라는 것 (추론 · 확인 필요) → 문서의 말 · 돌린 값 | [httpx `docs/http2.md`](https://github.com/encode/httpx/blob/master/docs/http2.md): "Enabling HTTP/2 support on the client does not *necessarily* mean that your requests and responses will be transported over HTTP/2, since both the client *and* the server need to support HTTP/2." · `print(response.http_version)  # "HTTP/1.0", "HTTP/1.1", or "HTTP/2".` · 실행: HTTP/1.1 로컬 서버에 `AsyncClient(http2=True)` → `'HTTP/1.1'` | 고침 |
+| 2-summary:157 | 사실 | extras 가 `h2` 를 깐다는 「원본 주석」 → 패키지 정의 | [httpx `pyproject.toml`](https://github.com/encode/httpx/blob/master/pyproject.toml): `http2 = ["h2>=3,<5"]` | 고침 |
+| 2-summary:352 | 사실 | HTTP/2 다중화 (확인 필요) → 문서의 말 | 같은 `http2.md`: "where HTTP/1.1 requires one TCP stream for each concurrent request, HTTP/2 allows a single TCP stream to handle multiple concurrent requests." | 고침 |
+| 2-summary:354 | 사실 | `Timeout(10.0)` (확인 필요) → 돌린 값 · 일부만 주면 `ValueError` | 실행: `Timeout(10.0, connect=60.0)` → `Timeout(connect=60.0, read=10.0, write=10.0, pool=10.0)` · `Timeout(connect=5.0)` → `ValueError: httpx.Timeout must either include a default, or set all four parameters explicitly.` · 같은 `timeouts.md` 의 예 | 고침 |
+| 2-summary:355 | 사실 | `Semaphore` 로 묶는 「경우가 많다(확인 필요)」 → 묶지 않으면 생기는 일 · 돌린 값 | 실행: 위 `PoolTimeout` 실험을 `asyncio.Semaphore(1)` 로 감싸면 `[200, 200, 200]` | 고침 |
+| 2-summary:356 ~ 358 | 사실 | `raise_for_status` · `aiter_text` · 동기 스트리밍 (확인 필요) → 돌린 값 · 문서 | 실행: 404 응답의 `is_success` 거짓 · `raise_for_status()` → `HTTPStatusError` · `aiter_text()` · `iter_lines()` 가 본문을 내놓음 · [httpx `docs/async.md`](https://github.com/encode/httpx/blob/master/docs/async.md): "`Response.aiter_bytes()` … `Response.aiter_text()` … `Response.aiter_lines()`" | 고침 |
+| 2-summary:110 · 3-answer:34 ~ 41 | 질문정답 | 직렬 · `gather` 의 시간 (추론 · 「예상」) → 잰 값 | 실행(다섯 번씩): `serial()` 0.0314 ~ 0.0319초 · `together()` 0.0110 ~ 0.0111초 | 고침 |
+| 2-summary:301 | 사실 | 동기 requests 가 「루프를 막는다(추론)」 → Python 문서의 말 | [CPython `Doc/library/asyncio-dev.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/asyncio-dev.rst) 「Running Blocking Code」: "Blocking code, whether CPU-bound or I/O-bound, should not be called directly from the event loop thread. For example, if a function performs a CPU-intensive calculation for 1 second, all concurrent asyncio Tasks and IO operations would be delayed by 1 second." | 고침 |
+| 2-summary:246(새 줄) | 사실 | `async with` 를 못 쓰는 자리의 닫는 법을 한 줄 더함 | 같은 `async.md`: "Alternatively, use `await client.aclose()` if you want to close a client explicitly" · 실행: `aclose()` 뒤 `is_closed` 참 | 고침 |
+| 3-answer:24 ~ 26 | 질문정답 | 정답 2 의 「예상」 → 돌려 확인한 것으로 · 닫힌 뒤의 요청 | 실행: 요청 주소 `https://api.example.com/users` · 블록 뒤 `client.is_closed` 참 · 닫힌 뒤 요청 → `RuntimeError: Cannot send a request, as the client has been closed.` | 고침 |
+| 2-summary (6) 절 · 정답 코드의 「고급 설정」 | 구조 | 원본이 적은 `Limits(max_connections=100, max_keepalive_connections=20)` 은 httpx 의 기본값과 같다 — 「기본값을 다시 적은 예」임을 알리는 안 | [httpx `docs/advanced/resource-limits.md`](https://github.com/encode/httpx/blob/master/docs/advanced/resource-limits.md): "`max_keepalive_connections` … (Defaults 20)" · "`max_connections` … (Default 100)" | 제안 |
+| 2-summary 「어디서 틀리나 9」 | 구조 | 타임아웃 예외의 네 갈래(`ConnectTimeout` · `ReadTimeout` · `WriteTimeout` · `PoolTimeout`)를 `Timeout` 의 네 칸과 나란히 적는 표를 더하는 안 | 같은 `timeouts.md` | 제안 |
+
+문장 다듬기: 1줄(`3-answer.md`) — 「본문 전체를 메모리에 올려 메모리에서 깨진다」 → 「본문 전체를 메모리에 올리므로 메모리가 모자라 깨진다」.\
+갈래별 수 — 사실 18 · 질문정답 4 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 2 · 확인하지 못함 0.
+
+### python-libraries/15-celery-basics
+
+본 것: `2-summary.md` 453줄 · `1-question.md` 171줄 · `3-answer.md` 456줄(셋 다 끝까지 읽음). 원본 예제는 Celery 를 부르지 않는다 — 조각의 태스크를 Celery 5.7.0 에 메모리 브로커(`memory://`) · 메모리 백엔드(`cache+memory://`)를 붙이고 같은 프로세스 안의 워커(`celery.contrib.testing.worker.start_worker` · `solo` 풀)로 돌렸다. Redis · 프리포크 풀 · Beat · Flower 는 돌리지 않았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:339 · 386 · 3-answer:94 | 사실 | `PENDING` 이 「기록 없음」과 구별되지 않는다는 것 (추론) → 문서의 말 · 돌린 값 | [Celery `docs/userguide/tasks.rst`](https://github.com/celery/celery/blob/main/docs/userguide/tasks.rst) 의 `PENDING`: "Task is waiting for execution or unknown. Any task id that's not known is implied to be in the pending state." · 실행: `app.AsyncResult('no-such-id').state` 가 `'PENDING'` | 고침 |
+| 2-summary:388 | 사실 | `time_limit` 이 「풀 종류에 따라 다를 수 있다(확인 필요)」 → 받쳐 주는 풀 | [Celery `docs/userguide/workers.rst`](https://github.com/celery/celery/blob/main/docs/userguide/workers.rst) 「Time Limits」: ":pool support: *prefork/gevent (see note below)*" · "the maximum number of seconds a task may run before the process executing it is terminated and replaced by a new process" · "Time limits don't currently work on platforms that don't support the SIGUSR1 signal." · "The gevent pool does not implement soft time limits. Additionally, it will not enforce the hard time limit if the task is blocking." | 고침 |
+| 2-summary:389 | 사실 | `--concurrency` 가 「다른 풀이면 뜻이 다를 수 있다(확인 필요)」 → 문서의 말 | 같은 문서 「Concurrency」: "The number of worker processes/threads can be changed using the `--concurrency` argument and defaults to the number of CPUs available on the machine." | 고침 |
+| 2-summary:390 | 사실 | Beat 중복 발행 「원본 주석」 → 문서의 말 | [Celery `docs/userguide/periodic-tasks.rst`](https://github.com/celery/celery/blob/main/docs/userguide/periodic-tasks.rst): "You have to ensure only a single scheduler is running for a schedule at a time, otherwise you'd end up with duplicate tasks." | 고침 |
+| 2-summary:446 | 사실 | JSON 을 거치면 튜플이 리스트로 (확인 필요) → 돌린 값 | 실행(JSON 직렬화): 인자 `(1, 2)` 를 그대로 돌려주는 태스크의 결과 `[1, 2]` · `{'t': (1, 2), 1: 'k'}` → `{'t': [1, 2], '1': 'k'}` | 고침 |
+| 2-summary:447 ~ 448 | 사실 | 멱등 · `acks_late` (확인 필요 · 「알려져 있다」) → 문서의 말 · 자식 프로세스만 죽은 경우 | 같은 `tasks.rst`: "Ideally task functions should be idempotent" · "the default behavior is to acknowledge the message in advance, just before it's executed" · "If your task is idempotent you can set the `acks_late` option to have the worker acknowledge the message *after* the task returns instead." · "the worker will acknowledge the message if the child process executing the task is terminated (either by the task calling `sys.exit`, or by signal) even when `acks_late` is enabled." | 고침 |
+| 2-summary:449 | 사실 | `max_retries` 를 다 쓰면 (알려져 있다 · 확인 필요) → 돌린 값 · 문서 | 실행: 늘 `ValueError` 를 내는 `max_retries=3` 태스크 — 실행 때의 `request.retries` 가 `[0, 1, 2, 3]`(네 번) · 상태 `FAILURE` · `get()` 이 `ValueError` · 같은 `tasks.rst`: "the current exception will be re-raised if the max number of retries has been exceeded, but this won't happen if: An `exc` argument wasn't given. In this case the `MaxRetriesExceededError` exception will be raised." | 고침 |
+| 2-summary:450 | 사실 | `task_always_eager` (확인 필요) → 문서의 말 · 돌린 값 | [Celery `docs/userguide/configuration.rst`](https://github.com/celery/celery/blob/main/docs/userguide/configuration.rst): "Default: Disabled. If this is True, all tasks will be executed locally by blocking until the task returns. `apply_async()` and `Task.delay()` will return an `EagerResult` instance" · 실행: `delay([5])` 가 `EagerResult` | 고침 |
+| 2-summary:451 | 사실 | `chain` · `group` · `chord` (확인 필요) → 가져오는 자리 | 실행: `from celery import chain, group, chord` · [Celery `docs/userguide/canvas.rst`](https://github.com/celery/celery/blob/main/docs/userguide/canvas.rst) | 고침 |
+| 2-summary:452 | 사실 | `revoke()` 하면 「그때 상태가 `REVOKED` 가 된다(확인 필요)」 → 워커가 받아 건너뛸 때 적힌다 · 만료도 `REVOKED` | 실행: `countdown=3` 으로 보내고 1초 뒤 `revoke()` — 직후 `PENDING` · 실행 시각 뒤 `REVOKED`(`get()` 은 `TaskRevokedError`) · `expires` 가 지난 태스크도 `REVOKED` · [Celery `docs/userguide/calling.rst`](https://github.com/celery/celery/blob/main/docs/userguide/calling.rst): "When a worker receives an expired task it will mark the task as `REVOKED` (`TaskRevokedError`)." | 고침 |
+| 2-summary:453 | 사실 | Windows 에서 「다른 풀을 고른다는 말이 있다(확인 필요)」 → FAQ 의 말 | [Celery `docs/faq.rst`](https://github.com/celery/celery/blob/main/docs/faq.rst) 「Does Celery support Windows?」: "**Answer**: No. Since Celery 4.x, Windows is no longer supported due to lack of resources. But it may still work and we are happy to accept patches." | 고침 |
+| 3-answer:10 · 16 · 26 · 40 | 질문정답 | 정답 1 ~ 3 의 「예상(실행하지 않음)」 → 돌려 확인한 것으로(정답 2 는 `countdown` 을 2초로 줄여 돌렸다고 적음) | 실행: 워커 없이 `delay` → `AsyncResult` · `PENDING` · `ready()` 거짓 · `task_track_started=True` 면 `PENDING` → `STARTED` → `SUCCESS`, 끄면 `PENDING` → `SUCCESS` · `countdown=2` 직후 `ready()` 거짓, 2.5초 뒤 `{'status': 'sent', 'to': …}` · `process_data.delay([1, 2, 3]).get()` → `{'processed': [2, 4, 6], 'count': 3}` | 고침 |
+| 2-summary (3) 절 · 「어디서 틀리나」 | 구조 | 원본은 `queue='high-priority'` 로 보내지만 실행 명령의 워커(`celery -A celery_app worker`)는 그 큐를 받겠다고 하지 않는다 — 「보낸 큐를 받는 워커가 있어야 한다(`-Q high-priority`)」를 「어디서 틀리나」에 더하는 안 | [Celery `docs/userguide/routing.rst`](https://github.com/celery/celery/blob/main/docs/userguide/routing.rst): `celery -A proj worker -Q feeds` · `-Q feeds,celery` — 돌려서는 확인하지 않았다(메모리 브로커 · 한 워커) | 제안 |
+| 2-summary (4) 절의 상태 표 | 구조 | `REVOKED` 의 원본 설명 「취소됨」에 「만료된 태스크도 이 상태가 된다」를 덧붙이는 안(표는 「원본의 설명」 칸이라 그대로 두었다) | 위 `calling.rst` | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 13 · 질문정답 4 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### python-networking/05-smtp-email
+
+본 것: `2-summary.md` 398줄(고친 뒤 400) · `1-question.md` 217줄 · `3-answer.md` 431줄(셋 다 끝까지 읽음). 정답 코드를 Python 3.12.3 · 3.13.18 로 돌려 글의 「실행 결과」와 글자까지 같음을 확인했다. 보내는 쪽은 로컬에 띄운 SMTP 서버(aiosmtpd 1.4.6)로 받아 배달 대상(`RCPT TO`)과 받은 글을 견주었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:186 · 283 ~ 286 · 334 · 3-answer:57 ~ 60 | 사실 | 「`msg['Bcc']` 를 넣으면 숨은 참조 명단이 드러난다」(무조건) → `sendmail` 에 글을 그대로 넘기면 드러나고, `send_message` 는 `Bcc` 헤더를 지우고 보낸다 | [CPython `Doc/library/smtplib.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/smtplib.rst) `send_message`: "Regardless of the values of *from_addr* and *to_addrs*, `send_message` does not transmit any Bcc or Resent-Bcc headers that may appear in *msg*." · 실행: `Bcc` 헤더가 든 메시지를 `send_message(msg)` → 받은 글에 `Bcc:` 없음 · `sendmail(…, msg.as_string())` → 받은 글에 `Bcc:` 있음 | 고침 |
+| 2-summary:215 · 289 · 331 · 391 ~ 392 · 3-answer:87 | 사실 | `send_message` 가 「헤더의 To/Cc 를 자동으로 쓴다」(원본 주석) · 「Bcc 헤더까지 읽는다고 알려져 있다(확인 필요)」 → 문서의 말 · `Bcc` 헤더도 없고 `to_addrs` 도 안 넘기면 BCC 에 배달되지 않는다 | 같은 문서: "*to_addrs* combines the values (if any) of the To, Cc, and Bcc fields from *msg*." · 실행: `Bcc` 헤더가 든 메시지 → 배달 대상에 `secret@ex.com` 있음 · 헤더 없는 메시지를 `send_message(msg)` → `['a@ex.com', 'b@ex.com', 'cc@ex.com']` 뿐 · `send_message(msg, to_addrs=all_recipients)` → 넷 모두 | 고침 |
+| 2-summary:330 · 3-answer:64 | 사실 | `alternative` 는 마지막 파트가 우선 「MIME 규격의 권고(확인 필요)」 → 규격의 문장 | [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046.txt) 5.1.4: "the alternatives appear in an order of increasing faithfulness to the original content. In general, the best choice is the LAST part of a type supported by the recipient system's local environment." | 고침 |
+| 2-summary:274 | 사실 | 텍스트/HTML 을 `mixed` 에 넣으면 (추론) → 규격의 뜻 | 같은 RFC 5.1.3: "The "mixed" subtype of "multipart" is intended for use when the body parts are independent and need to be bundled in a particular order." | 고침 |
+| 2-summary:321 · 3-answer:73 | 사실 | 8비트 전송 확장이 「있다고 알려져 있어 … 지나칠 수 있다(확인 필요)」 → `8BITMIME` | [RFC 6152](https://www.rfc-editor.org/rfc/rfc6152.txt) 「SMTP Service Extension for 8-bit MIME Transport」: "the EHLO keyword value associated with the extension is 8BITMIME" · "a MIME message … with arbitrary octet content" · 실행: 로컬 SMTP 서버의 `EHLO` 응답에 `8bitmime` | 고침 |
+| 2-summary:306 | 사실 | base64 없이 둔 바이트가 「깨질 수 있다」에 돌린 결과를 덧붙임 | 실행: `MIMEBase` 에 `set_payload(bytes(range(256)))` 만 한 파트 — `Content-Transfer-Encoding` 헤더 없음 · `as_string()` 의 끝이 대체 문자(`�`) | 고침 |
+| 2-summary:329 | 사실 | `MIMEMultipart()` 의 기본 하위 형식 (확인 필요) → 문서 · 돌린 값 | [CPython `Doc/library/email.mime.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/email.mime.rst): "*_subtype* … defaults to `mixed`" · 실행: `MIMEMultipart().get_content_type()` → `'multipart/mixed'` | 고침 |
+| 2-summary:332 | 사실 | 587 · 465 가 「관례 · 설정」 → 표준 문서의 권고를 덧붙임 | [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314.txt) 3.3: "clients and servers SHOULD implement both STARTTLS on port 587 and Implicit TLS on port 465 for this transition period." | 고침 |
+| 2-summary:333 | 낡음 | Gmail 앱 비밀번호 「바뀔 수 있다(확인 필요)」 → 2026-12 의 도움말이 적는 조건 | [Google 계정 도움말 「Sign in with app passwords」](https://support.google.com/accounts/answer/185833?hl=en)(2026-12-24 에 받음): "An app password is a 16-digit passcode that gives a less secure app or device permission to access your Google Account. App passwords can only be used with accounts that have 2-Step Verification turned on." · "App passwords aren't recommended and are unnecessary in most cases." | 고침 |
+| 2-summary:393 | 사실 | `starttls()` 가 `ehlo` 를 먼저 부른다고 「알려져 있어 … 경우가 많다(확인 필요)」 → 문서의 말 | 같은 `smtplib.rst` `starttls`: "If there has been no previous EHLO or HELO command this session, this method tries ESMTP EHLO first."(`login` · `sendmail` 에도 같은 문장) | 고침 |
+| 2-summary:394 ~ 395 | 사실 | base64 본문 · 인코딩된 제목이 「보이지 않을 수 있다 · 찍힐 수 있다(확인 필요)」 → 글의 「실행 결과」가 이미 보여 주는 것으로 | `3-answer.md` 「실행 결과」 1절: `Content-Transfer-Encoding: base64` · `Subject: =?utf-8?b?7YWM7Iqk7Yq4IOydtOuplOydvA==?=` — 이번에 다시 돌려 같은 출력 | 고침 |
+| 2-summary:396 ~ 397 | 사실 | `EmailMessage` API 「최신 Python 에는(확인 필요)」 · `mimetypes.guess_type` (확인 필요) → 들어온 판 · 돌린 값 | [CPython `Doc/library/email.message.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/email.message.rst): "versionadded:: 3.6" · `email.mime.rst`: "This module is part of the legacy (`Compat32`) email API." · 실행: `set_content` → `add_alternative` → `add_attachment` 의 `walk()` 가 `mixed` · `alternative` · `plain` · `html` · `octet-stream` · `mimetypes.guess_type('report.pdf')` → `('application/pdf', None)` | 고침 |
+| 2-summary:158 · 3-answer:103 | 질문정답 | 겹쳐 담은 구조 (추론) → 돌려 확인한 것으로 | 실행: `mixed` 에 `alternative`(텍스트 → HTML)와 첨부를 붙여 `walk()` → 다섯 형식이 그림의 차례대로 | 고침 |
+| 3-answer:10 · 27 · 41 | 질문정답 | 정답 1 ~ 3 의 「예상(질문용 발췌는 실행하지 않음)」 → 돌려 확인한 것으로 | 실행: 발췌 셋의 출력이 정답의 글자와 같음(없는 경로를 넘긴 경우도 `['multipart/mixed', 'text/plain']`) | 고침 |
+| 2-summary (6) 절 · 「어디서 틀리나」 | 구조 | `starttls()` 와 `SMTP_SSL` 은 `context` 를 주지 않으면 서버 인증서와 호스트 이름을 확인하지 않는 컨텍스트를 쓴다 — 「암호화된다」 옆에 「`context=ssl.create_default_context()` 를 넘겨야 상대가 진짜 서버인지도 확인한다」를 더하는 안 | CPython 3.13 · 3.14 `Lib/smtplib.py`: `if context is None: context = ssl._create_stdlib_context()` · 실행: 그 컨텍스트의 `verify_mode` 0(`CERT_NONE`) · `check_hostname` 거짓 | 제안 |
+| 1-question:54(질문 4) | 구조 | 「`msg['Bcc']` 헤더에 넣으면 왜 안 되나」의 전제는 `send_message` 로 보낼 때는 맞지 않는다 — 질문은 그대로 두고 정답과 정리 글에 두 경우를 적었다. 질문을 「헤더가 그대로 전송되면 왜 문제인가」로 좁히는 안 | 위 `smtplib.rst` | 제안 |
+| 2-summary:68 · 257 · 387 | 구조 | 「RFC 822 형식」은 원본 주석의 말이다 — 지금의 규격 이름(RFC 5322)을 용어 풀이에 덧붙이는 안 | 같은 `smtplib.rst` 가 메시지 헤더의 규격으로 RFC 5322 를 든다 | 제안 |
+| 2-summary:400 | 사실 | 네이버 SMTP 를 쓰려면 메일 설정에서 SMTP 사용을 켜야 하는지 — 네이버의 도움말을 열지 않았다. `(확인 필요)` 를 그대로 두었다 | — | 확인하지 못함 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 11 · 질문정답 2 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 3 · 확인하지 못함 1.
+
+### python-networking/06-ftp-sftp
+
+본 것: `2-summary.md` 417줄(고친 뒤 419) · `1-question.md` 223줄 · `3-answer.md` 432줄(셋 다 끝까지 읽음). 정답 코드를 Python 3.12.3 과 `paramiko` 를 깔지 않은 3.14.11 로 돌려 글의 「실행 결과」와 글자까지 같음을 확인했다. 정답 코드의 `FTPClient` 는 로컬에 띄운 FTP 서버(pyftpdlib 2.2.0)에 붙여 돌렸고, SSH 접속 · 인증은 paramiko 5.1.0 으로 만든 로컬 SSH 서버에 붙여 확인했다(SFTP 의 `put` · `get` 과 FTPS 는 돌리지 않았다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:199 | 사실 | 「인증은 비밀번호와 키 파일 둘 다 된다」에 원본 주석의 `key_filename='~/.ssh/id_rsa'` 가 그대로는 돌지 않는다는 것을 더함 | 실행: 로컬 SSH 서버에 `connect(…, key_filename='~/.ssh/id_rsa')` → `FileNotFoundError: [Errno 2] No such file or directory: '~/.ssh/id_rsa'` · `os.path.expanduser` 로 펼쳐 넘기면 인증 성공 · [paramiko `client.py`](https://github.com/paramiko/paramiko/blob/main/paramiko/client.py): `expanduser` 는 `known_hosts` 와 기본 키 경로에만 쓰이고 `key_filename` 은 그대로 연다 | 고침 |
+| 2-summary:224 · 333 · 3-answer:95 | 사실 | `prot_p()` 를 빼면 데이터 채널이 보호되지 않은 채 「남을 수 있다」 → 남는다 | [CPython `Doc/library/ftplib.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/ftplib.rst) `FTP_TLS`: "Connect to port 21 implicitly securing the FTP control connection before authenticating." · "The user must explicitly secure the data connection by calling the `prot_p` method." | 고침 |
+| 2-summary:287 | 사실 | `storlines` 에 `'rb'` 파일을 넘기는 까닭 「으로 보인다(확인 필요)」 → 문서의 말 · 텍스트 모드의 오류 | 같은 문서 `storlines`: "Lines are read until EOF from the file object *fp* (opened in binary mode) using its `readline()` method" · 실행: `'r'` 로 연 파일 → `TypeError: a bytes-like object is required, not 'str'` | 고침 |
+| 2-summary:302 ~ 303 | 사실 | 이진 파일을 `storlines` 로 보내면 생기는 일을 돌린 결과로 덧붙임 | 실행: `\r` · `\n` 이 섞인 1128바이트를 `storlines` 로 올리면 서버의 파일이 원본과 다름(`storbinary` 로 올린 것은 같음) · 줄바꿈 없는 9000바이트 → `ftplib.Error: got more than 8192 bytes` | 고침 |
+| 2-summary:307 · 312 · 3-answer:46 · 52 | 사실 | 「부를 수 없다」 · 「바이트다」에 실제 오류를 적음 | 실행: `retrbinary('RETR …', f)` → `TypeError: '_io.BufferedWriter' object is not callable` · 텍스트 모드 파일을 `storbinary` 에 → `TypeError: a bytes-like object is required, not 'str'` · `bytes` 를 그대로 → `AttributeError: 'bytes' object has no attribute 'read'` | 고침 |
+| 2-summary:324 ~ 325 · 3-answer:73 ~ 74 | 질문정답 | 로그인이 실패하면 `__exit__` 가 불리지 않는다 (추론) → 돌려 확인한 것으로 | 실행: 틀린 비밀번호 → `error_perm: 530 Authentication failed.` · `__exit__` 를 센 하위 클래스의 호출 수 0 | 고침 |
+| 2-summary:246 · 342 · 3-answer:38 | 사실 | 한글이 두 칸으로 그려진다는 것 (추론) → 유니코드의 너비 속성 · 센 값 | 실행: `unicodedata.east_asian_width('암')` → `'W'`(넓음) · `len(줄)` 44 · 넓은 글자를 2로 세면 56 | 고침 |
+| 2-summary:410 | 사실 | `AutoAddPolicy` (알려져 있다 · 확인 필요) → paramiko 의 설명 · 기본 정책 | [paramiko `client.py`](https://github.com/paramiko/paramiko/blob/main/paramiko/client.py) `AutoAddPolicy`: "Policy for automatically adding the hostname and new host key to the local `HostKeys` object, and saving it." · `set_missing_host_key_policy`: "`RejectPolicy` (the default)" · 실행: 정책을 안 바꾸고 모르는 서버에 `connect` → `SSHException: Server '[127.0.0.1]:…' not found in known_hosts` | 고침 |
+| 2-summary:411 ~ 412 | 사실 | 패시브가 기본 · 패시브의 뜻 (확인 필요) → 문서 · 규격 | 같은 `ftplib.rst` `set_pasv`: "Passive mode is on by default." · 실행: `ftp.passiveserver` 참 · [RFC 959](https://www.rfc-editor.org/rfc/rfc959.txt) `PASV`: "This command requests the server-DTP to "listen" on a data port (which is not its default data port) and to wait for a connection rather than initiate one upon receipt of a transfer command." | 고침 |
+| 2-summary:413 ~ 414 | 사실 | `blocksize` · `callback` · `quit` 과 `close` (확인 필요) → 문서 · 돌린 값 | 같은 문서: `FTP.storbinary(cmd, fp, blocksize=8192, callback=None, rest=None)` · `quit`: "This is the "polite" way to close a connection, but it may raise an exception if the server responds with an error to the QUIT command." · `close`: "Close the connection unilaterally." · 실행: 20000바이트의 조각 `[8192, 8192, 3616]` · 서버가 먼저 끊은 뒤 `quit()` → `EOFError` | 고침 |
+| 2-summary:415 | 사실 | `FTP_TLS` 가 명시적 방식 「이라고 알려져 있다(확인 필요)」 → 문서 · 규격 | 같은 문서: "An FTP subclass which adds TLS support to FTP as described in RFC 4217." · [RFC 4217](https://www.rfc-editor.org/rfc/rfc4217.txt): "'234' is the server response to an 'AUTH TLS' command" · CPython 3.13 `Lib/ftplib.py` 의 `auth()`: `self.voidcmd('AUTH TLS')` | 고침 |
+| 2-summary:416 ~ 417 | 사실 | `put` · `get` 의 콜백 · `pyftpdlib` (확인 필요) → 함수 설명글 · 이번 확인에 쓴 것 | [paramiko `sftp_client.py`](https://github.com/paramiko/paramiko/blob/main/paramiko/sftp_client.py) `put`: "optional callback function (form: `func(int, int)`) that accepts the bytes transferred so far and the total bytes to be transferred" | 고침 |
+| 3-answer:10 · 22 · 58 | 질문정답 | 정답 1 · 2 · 5 의 「예상」 → 돌려 확인한 것으로 | 실행: `paramiko` 없는 3.14 에서 exit 0 · 셋째 줄 `len()` 44 · `list_files('/logs')` 뒤 `pwd()` 가 `/logs` 이고 `upload('a.txt', 'a.txt')` 의 파일이 서버의 `/logs/a.txt` 에 생김(`/a.txt` 는 없음) | 고침 |
+| 2-summary (6) 절의 그림 182줄 · 정답 코드의 주석 | 구조 | `key_filename='~/.ssh/id_rsa'` 가 그림과 정답 코드에 그대로 남아 있다(코드 블록은 고치지 않았다) — `os.path.expanduser(…)` 로 적는 안 | 위 실행 | 제안 |
+| 2-summary (6) 절 | 구조 | 본문의 흐름이 `AutoAddPolicy()` 를 경고 없이 쓴다(경고는 「더 들어가면」에만 있다) — 그림 해설에 한 줄 옮기는 안 | 위 paramiko 설명 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 11 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 묶음 06 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험 387 · 동기화 시험 35 통과 · `gen_area_readme.py --check` 통과.
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(25 · 23 · 19 · 23 · 26)와 `3-answer.md` 의 `### N.` 수(9 · 9 · 9 · 10 · 10)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: 없다(`1-question.md` 다섯 모두 `origin/main` 과 같다).
+- 정리 글에서 바뀐 줄: 14 · 18 · 13 · 24 · 19 줄 — 모두 정리 글의 2할에 한참 못 미친다.
+- 커밋: 주제마다 하나씩.
+
+### 다음 묶음이 알아야 할 것
+
+- 원본 주석이 「자동으로 ~ 한다」 · 「~ 하면 안 된다」고 적은 자리는 문서와 견주면 절반만 맞는 경우가 있다 — `send_message` 는 To/Cc 만이 아니라 Bcc 헤더도 읽고, 그 헤더를 지우고 보낸다. 그래서 「Bcc 헤더를 넣으면 드러난다」는 `sendmail` 에만 맞고, 「목록에만 넣는다」는 `to_addrs` 를 넘기지 않으면 배달이 빠진다. 받는 쪽 서버를 로컬에 띄워 배달 대상과 받은 글을 직접 보면 갈린다.
+- 문자열 안의 코드 조각도 그대로 돌려 본다 — `key_filename='~/.ssh/id_rsa'` 는 paramiko 가 `~` 를 펼치지 않아 `FileNotFoundError` 였다. 다음 주제 `python-networking/07-ssh-remote` 도 paramiko 를 쓰므로 같은 꼴(`~` 경로 · `AutoAddPolicy`)이 있는지 먼저 본다.
+- 바깥 서비스가 있어야 도는 주제는 로컬 대역으로 돌릴 수 있다 — Celery 는 `memory://` 브로커 + `cache+memory://` 백엔드 + `celery.contrib.testing.worker.start_worker(app, perform_ping_check=False, pool='solo')`, SMTP 는 `aiosmtpd`, FTP 는 `pyftpdlib`, SSH 는 paramiko 의 `ServerInterface`. 돌리지 못한 경로(TLS · 프리포크 · Redis)는 기록에 그렇게 적는다.
+- 오류를 일부러 낸 뒤의 FTP 연결은 명령 채널의 응답이 밀려 다음 호출이 엉뚱한 오류(`error_reply: 200 …`)를 낸다 — 오류 실험은 연결을 새로 열어 하나씩 한다.
+- 시스템 Python 3.12 에는 `paramiko` 가 깔려 있다 — 「없는 환경」을 확인할 때는 따로 받은 3.14 를 쓴다.
+- 다른 영역에 알릴 것: `smtplib` 의 `starttls()` · `SMTP_SSL` 이 `context` 없이 쓰이면 인증서를 확인하지 않는다는 것은 `cs/security` · `cs/network` 의 TLS 글과 닿는다(그 글들은 대조하지 않았다).
