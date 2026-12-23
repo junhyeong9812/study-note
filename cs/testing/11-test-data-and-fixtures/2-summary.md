@@ -237,7 +237,7 @@ builder: 컴파일 오류 0개  []
 # JUnit Jupiter: 메서드 순서를 섞어 돌린다(시드를 바꿔 여러 번)
 mvn test -Djunit.jupiter.testmethod.order.default='org.junit.jupiter.api.MethodOrderer$Random' \
          -Djunit.jupiter.execution.order.random.seed=7
-# Surefire: 테스트 클래스 순서를 섞는다(기본값 filesystem. 3.6.0부터는 클래스 안 메서드 순서도 섞는다). 실패하면 출력된 시드로 재현
+# Surefire: 테스트 클래스 순서를 섞는다(기본값 filesystem). 실패하면 출력된 시드로 재현
 mvn test -Dsurefire.runOrder=random -Dsurefire.runOrder.random.seed=7
 # 공유 상태 후보 찾기: 테스트 코드의 변경 가능한 static 필드
 grep -rnE 'static [A-Z][A-Za-z<>]* [A-Za-z_]+ *(=|;)' src/test/java | grep -v final
