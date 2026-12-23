@@ -187,7 +187,7 @@ public MemberView memberView(long id) {                     // 응답 모델은 
 ```bash
 # 컨트롤러가 엔티티를 반환하는가 (@Entity 클래스 이름 목록과 컨트롤러 반환 타입 대조)
 grep -rl '@Entity' src/main/java | xargs -n1 basename | sed 's/.java//' > entities.txt
-shopt -s globstar   # bash: 이것을 켜야 아래의 ** 가 여러 단계 폴더에 맞는다(끄면 "No such file"로 끝난다)
+shopt -s globstar   # bash: 이것을 켜야 아래의 ** 가 여러 단계 폴더에 맞는다(끄면 한 단계만 맞아 "No such file"이 나오거나 더 깊은 폴더가 말없이 빠진다)
 grep -rhoE 'public (ResponseEntity<)?[A-Z][A-Za-z]+' src/main/java/**/web | grep -wFf entities.txt
 # 기동 로그에 open-in-view 경고가 있는가
 grep 'spring.jpa.open-in-view is enabled by default' app.log

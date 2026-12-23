@@ -847,7 +847,7 @@
 | `2-summary.md`:256 | 낡음 | "(설정: setup.cfg·.importlinter·pyproject.toml — …)" → "(설정: setup.cfg·.importlinter·pyproject.toml·importlinter.toml(2.18부터) — …)" | 설정 문서: "`setup.cfg` (INI format) · `.importlinter` (INI format) · `pyproject.toml` (TOML format) · `importlinter.toml` (TOML format)". 릴리스 노트 "2.18 (2026-12-17) … Add support for `importlinter.toml` configuration files." | 고침 |
 | `2-summary.md`:127 | 이해 | "6단계: 기존 위반을 고치자 저장소가 3줄 → 0줄이 됐다." 뒤에 "3줄 가운데 도메인 → 웹 1건은 5단계(아래 실험 C의 Java 쪽)에서, 우회 2건은 이 6단계에서 고쳤다."를 더함 | 출력의 6단계 제목은 "기존 우회 고친 뒤"인데 우회는 위반 셋 가운데 둘뿐이다. 남은 하나(도메인 → 웹)는 실험 목록이 "C — `run2.sh` 5단계"로 적은 단계에서 고쳤고, 실험 C 의 출력에 우회 2건만 남은 것이 그것을 보인다. 그 설명 없이는 3 → 0 이 맞지 않는다. | 고침 |
 | `2-summary.md`:318 | 사실 | "2장 "Fitness Functions" — O'Reilly 장 페이지 제목으로 확인, 본문 미열람 [?]" → "… O'Reilly 목차로 확인, 본문 미열람" | 틀린 것을 바로잡은 것이 아니라 확인 표시를 갱신한 것이다. O'Reilly 의 목차에 "2. Fitness Functions"가 있다(장 쪽 자체는 403). 규칙 글 1절: `[?]` 는 확인하지 못한 것에만. | 고침 |
-| `3-answer.md`:8 | 이해 | "② 패키지·모듈 사이 순환(같은 컴파일 단위 안)" → "② 패키지·모듈 사이 순환(한꺼번에 컴파일되는 한 묶음 안에서는 컴파일러가 막지 않는다)" | Java 에서 "컴파일 단위"는 소스 파일 하나를 가리키는 말(JLS 7.3)이라 "파일 하나 안의 순환"으로 읽힌다. 뜻한 것은 함께 컴파일되는 묶음이다. | 고침 |
+| `3-answer.md`:8 | 이해 | "② 패키지·모듈 사이 순환(같은 컴파일 단위 안)" → "② 패키지·모듈 사이 순환(한꺼번에 컴파일되는 한 묶음 안의 패키지 순환은 컴파일러가 막지 않는다. Java 모듈 시스템(JPMS)의 `requires` 순환만은 컴파일 오류다)" | Java 에서 "컴파일 단위"는 소스 파일 하나를 가리키는 말(JLS 7.3)이라 "파일 하나 안의 순환"으로 읽힌다. 뜻한 것은 함께 컴파일되는 묶음이다. 출처 대조에서 범위를 좁혔다 — 처음 고친 글은 모듈까지 막지 않는다고 읽히는데, JLS 21 7.7.1절은 모듈이 "directly or indirectly expresses a dependence on itself"이면 해석이 실패해 컴파일 오류라고 적는다. | 고침 |
 
 그대로 둔 것: 정리 글 10줄의 "패키지·모듈 사이 순환"에서 JPMS 모듈끼리의 순환은 컴파일러가 막지만, 글은 가시성으로 막히지 않는 것을 말하는 자리라 두었다. 8번 정답의 "5번" 가리킴은 맞다. `consideringOnlyDependenciesInLayers()` 는 실험 기록의 코드다. Checkstyle `ImportControl` 은 글의 `[?]` 그대로다.
 
@@ -865,15 +865,15 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:252 | 낡음 | Reenskaug 자료 페이지의 주소 뒤에 "(2026-12-23 현재 이 주소는 404로 열리지 않는다)"를 더함 | 그 주소와 그 위 폴더가 모두 404 이고, 안내 쪽은 옮기지 않은 개인 쪽이라고 적는다. 보관본을 찾으려 했으나 Internet Archive 가 "Temporarily Offline"이어서 바꿔 달 주소를 확인하지 못했다. | 고침 |
+| `2-summary.md`:252 | 낡음 | Reenskaug 자료 페이지의 주소 뒤에 "(2026-12-23 현재 이 주소는 404 — 2023-12-13 보관본 <https://web.archive.org/web/20231213040901/https://folk.universitetetioslo.no/trygver/themes/mvc/mvc-index.html>)"를 더함 | 그 주소와 그 위 폴더가 모두 404 이고, 안내 쪽은 옮기지 않은 개인 쪽이라고 적는다. 처음에는 Internet Archive 가 "Temporarily Offline"이어서 보관본을 찾지 못했으나, 출처 대조 때 2023-12-13 보관본이 열려 그 주소를 달았다. | 고침 |
 | `2-summary.md`:236 | 문장 | "Flux 자체가 강제하는 것은 디스패치 중 디스패치 거부다 — 디스패처는 디스패치 중 디스패치를 거부해 연쇄를 막는다." → "Flux 자체가 강제하는 것은 따로 있다 — 디스패처가 디스패치 도중의 디스패치를 거부해 연쇄를 막는다." | 같은 말이 줄표 앞뒤로 두 번 나왔다. 뜻은 같다. | 고침 |
-| `2-summary.md`:29 · 41 · 252 | 사실 | Smalltalk MVC 의 "1978–79 Xerox PARC"(Reenskaug 자료 페이지가 근거). 쪽이 열리지 않고 보관본도 열지 못했다. Fowler 의 글은 "in the 70's"까지만 적는다. | — | 확인하지 못함 |
+| `2-summary.md`:29 · 41 · 252 | 사실 | Smalltalk MVC 의 "1978–79 Xerox PARC"(Reenskaug 자료 페이지가 근거). 원래 쪽은 404 다. | 보관본의 제목이 "MVC XEROX PARC 1978-79"이고 본문이 "from the summer og 1978 to the summer of 1979"라고 적는다. 글이 맞다. | 문제 없음 |
 
 그대로 둔 것: Elm Architecture 의 시작 연도는 글이 스스로 확인하지 않았다고 적었다. 120줄과 4번 정답의 "`--stack-size=2000`에서 4190회"는 그때의 재실행 기록이다. 정답 5 의 `waitFor([토큰…])` 는 정리 글의 `waitFor()` 와 같은 것이다.
 
 문장 다듬기: 1줄(위 표).
 
-갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 1.
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
 
 ### 43-data-across-boundaries
 
@@ -885,7 +885,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:190 | 사실 | 진단 명령의 둘째 줄 앞에 `shopt -s globstar   # bash: 이것을 켜야 아래의 ** 가 여러 단계 폴더에 맞는다(끄면 "No such file"로 끝난다)` 한 줄을 더함 | `src/main/java/**/web` 은 bash 의 기본 설정에서 `**` 가 `*` 처럼 한 단계에만 맞는다. `src/main/java/com/shop/web/` 을 둔 임시 폴더에서 글의 명령은 "그런 파일이나 디렉터리가 없습니다"로 끝났고(종료 코드 1), `globstar` 를 켜니 `public ResponseEntity<Member` · `public Member` 두 줄이 나왔다. | 고침 |
+| `2-summary.md`:190 | 사실 | 진단 명령의 둘째 줄 앞에 `shopt -s globstar   # bash: 이것을 켜야 아래의 ** 가 여러 단계 폴더에 맞는다(끄면 한 단계만 맞아 "No such file"이 나오거나 더 깊은 폴더가 말없이 빠진다)` 한 줄을 더함 | `src/main/java/**/web` 은 bash 의 기본 설정에서 `**` 가 `*` 처럼 한 단계에만 맞는다. `src/main/java/com/shop/web/` 을 둔 임시 폴더에서 글의 명령은 "그런 파일이나 디렉터리가 없습니다"로 끝났고(종료 코드 1), `globstar` 를 켜니 `public ResponseEntity<Member` · `public Member` 두 줄이 나왔다. 출처 대조에서 끈 상태로 한 단계 폴더(`x/web`)를 함께 두니 그 한 줄만 나오고 `com/shop/web` 은 오류 없이 빠졌다(종료 코드 0) — 주석에 그 경우도 적었다. | 고침 |
 | `2-summary.md`:116 | 질문정답 | "… 도메인에서 DTO로 옮기는 매핑 일이 생긴다." 뒤에 ""나중에 분산할지 모르니" 미리 둔다는 주장도, 추측으로 원격 경계를 긋는 일이라며 받아들이지 않는다."를 더함 | 6번 정답이 이 반론을 답의 하나로 드는데 정리 글에 없었다. 원문: "Another argument I've heard is using them in case you want to distribute later. This kind of speculative distribution boundary is what I rail against with the FirstLaw." | 고침 |
 | `3-answer.md`:58 | 이해 | ""나중에 분산할지 몰라서"도 투기적이라고 본다." → ""나중에 분산할지 몰라서" 미리 두는 것도 추측으로 원격 경계를 긋는 일이라고 본다." | "투기적"은 speculative 의 직역이라 뜻이 통하지 않는다(여기서는 추측에 기댄다는 뜻). 정리 글에 더한 문장과 말을 맞췄다. | 고침 |
 
@@ -938,7 +938,7 @@
 ### 묶음 09 의 합
 
 - 본 줄: 1,935줄(다섯 주제 · 세 파일씩).
-- 고침 15: 사실 3 · 질문정답 2 · 낡음 4 · 이해 5 · 문장 1. 구조 제안 1 · 확인하지 못함 1.
+- 고침 15: 사실 3 · 질문정답 2 · 낡음 4 · 이해 5 · 문장 1. 구조 제안 1 · 확인하지 못함 0.
 - 질문의 글을 고친 곳: 없음. 정답 글을 고친 곳은 41 의 1번 · 43 의 6번 둘이다.
 - 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 9/9(41 · 42 · 43 · 45) · 10/10(44)로 앞뒤 같음 · 파일 목록 같음(바뀐 파일은 다섯 주제의 `2-summary.md` 와 41 · 43 의 `3-answer.md` 뿐이고 더하거나 지운 파일 없음) · `1-question.md` 변경 없음.
 - 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작과 같음) · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치.
@@ -948,7 +948,7 @@
 
 - import-linter 는 2.17(2026-11-18)에 `private_modules` 계약을, 2.18(2026-12-17)에 `importlinter.toml` 설정 파일과 `ignored_imports`(옛 `ignore_imports` 는 경고와 함께 아직 동작)를 더했다. 계약 종류 · 설정 파일 · 그 옵션 이름을 적은 다른 영역의 글(`languages/python` 등)이 있으면 볼 일이다.
 - 판 마디가 없는 Spring Modulith 문서 주소(`docs.spring.io/spring-modulith/reference/…`)는 지금 2.2.0 을 연다.
-- Reenskaug 의 MVC 자료 쪽(`folk.universitetetioslo.no/trygver/…`)은 404 다. 같은 주소를 단 글(변천사 · `web-platform` 등)이 있으면 볼 일이다.
+- Reenskaug 의 MVC 자료 쪽(`folk.universitetetioslo.no/trygver/…`)은 404 다(보관본 <https://web.archive.org/web/20231213040901/https://folk.universitetetioslo.no/trygver/themes/mvc/mvc-index.html>). 같은 주소를 단 글(변천사 · `web-platform` 등)이 있으면 볼 일이다.
 - bash 에서 `**` 를 쓰는 진단 명령은 `shopt -s globstar` 없이는 한 단계에만 맞는다. 다른 영역의 진단 명령에도 같은 꼴이 있을 수 있다.
 
 ### 다음 묶음이 알아야 할 것 (묶음 09 뒤)

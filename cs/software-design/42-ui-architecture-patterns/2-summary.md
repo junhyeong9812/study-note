@@ -249,7 +249,7 @@ const view = (s: State) => {                         // 파생값은 그릴 때 
 - 글·문서
   - Martin Fowler, "GUI Architectures", 2006-07-18 — Forms and Controls, MVC, 표현 분리, 옵서버/흐름 동기화, MVP(Taligent·Potel·Dolphin), Supervising Controller, Passive View, Presentation Model <https://martinfowler.com/eaaDev/uiArchs.html>
   - Fowler, PoEAA 카탈로그: Model View Controller, Front Controller, Page Controller, Template View <https://martinfowler.com/eaaCatalog/>
-  - Trygve Reenskaug, MVC 자료 페이지(Xerox PARC 1978–79) <https://folk.universitetetioslo.no/trygver/themes/mvc/mvc-index.html> (2026-12-23 현재 이 주소는 404로 열리지 않는다)
+  - Trygve Reenskaug, MVC 자료 페이지(Xerox PARC 1978–79) <https://folk.universitetetioslo.no/trygver/themes/mvc/mvc-index.html> (2026-12-23 현재 이 주소는 404 — 2023-12-13 보관본 <https://web.archive.org/web/20231213040901/https://folk.universitetetioslo.no/trygver/themes/mvc/mvc-index.html>)
   - John Gossman, "Introduction to Model/View/ViewModel pattern for building WPF apps"(2005년 10월, Microsoft Learn 보관본) <https://learn.microsoft.com/en-us/archive/blogs/johngossman/introduction-to-modelviewviewmodel-pattern-for-building-wpf-apps>
   - Flux "In-Depth Overview"(양방향 바인딩의 연쇄 갱신, 단일 디스패처, `waitFor`) <https://github.com/facebookarchive/flux/blob/main/docs/In-Depth-Overview.md> · `Dispatcher.js` 소스 <https://github.com/facebookarchive/flux/blob/main/src/Dispatcher.js> (저장소는 보관(archive) 상태)
   - Spring Framework 문서 "DispatcherServlet"(front controller 패턴) <https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html>
