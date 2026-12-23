@@ -120,7 +120,7 @@
 ### 2. 느린 요청 방어 (서버 설정)
 
 ```nginx
-# nginx: 수신 타임아웃·바디 크기 (아래 넷은 nginx 문서에 적힌 기본값 그대로)
+# nginx: 수신 타임아웃·바디 크기 (기본값 — 확인한 판)
 client_header_timeout 60s;   # 헤더 받는 시간
 client_body_timeout   60s;   # 바디 청크 사이 간격
 client_max_body_size  1m;    # 바디 상한 (기본 1m)
@@ -160,8 +160,8 @@ ss -tan state syn-recv | wc -l
 nstat -az | grep -i syncookie
 # 앱형: 429 비율, 느린 요청
 grep -c ' 429 ' access.log
-# 어떤 엔드포인트가 비싼가 (요청당 시간 — 줄의 마지막 칸에 요청 시간을 남기는 로그 형식일 때, 느린 순으로 끝에 모인다)
-awk '{print $NF, $7}' access.log | sort -n | tail
+# 어떤 엔드포인트가 비싼가 (요청당 시간)
+awk '{print $NF, $7}' access.log | sort -n | tail   # 줄의 마지막 칸이 요청 시간인 로그 형식일 때 — 느린 요청이 끝에 모인다
 ```
 
 ## 장애 시나리오와 대처
