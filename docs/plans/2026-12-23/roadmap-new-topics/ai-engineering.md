@@ -388,3 +388,78 @@ Python 3.12.3(표준 라이브러리만) · JDK 21.0.5 temurin · Linux x86_64, 
 ### 출처 대조
 
 다른 모델이 2026-12-23에 원문을 새로 받아 대조했다 — Anthropic 문서 여덟, OpenAI 가이드 둘과 Model Spec 2026-10-29판, 논문 셋의 PDF. 정리 글의 사실 문장 약 110개와 질문 · 정답 · 단계 학습을 보았다. 실험 A · B는 같은 서버 빌드와 모델 파일로, 실험 C는 JDK 21.0.5로 다시 돌려 출력이 글의 블록과 같았다. 정리 글에서 고친 내용은 일곱이다. (1) 실험 A에서 "한쪽 레이블만 넣으면 그쪽으로 쏠렸다"는 예시가 없을 때(긍정 판정 14/20)를 빼고 읽은 것이라, 뚜렷이 움직인 것은 `NNNN`(14 → 7)이고 `PPPP`(14 → 15)는 예시의 영향이라 말할 수 없다고 고침(머리의 실무 예 · 관찰 3 · 장애 2). (2) 같은 권한의 뒤 지시가 앞의 것을 대신한다는 말을 둘이 부딪칠 때로 좁힘. (3) Anthropic이 공개하는 앱의 시스템 프롬프트는 지금 모델에서 웹 검색을 끈 대화 일부에 쓰는 한 판뿐이라는 것을 더함. (4) 예시가 형식을 가르치는 "가장 빠른 길"이라는 근거 없는 말을 문서의 세기("믿을 만한 방법")로 낮춤. (5) Zhao 외의 54% → 93%와 90%가 GPT-3 2.7B의 값임을 밝힘. (6) OpenAI가 다시 쓰는 지시를 `instructions` 인자가 아니라 첫 `developer` 메시지에 두라고 하는 것과 그 까닭(캐시)을 더함. (7) Claude Fable 5.2 안내의 "읽고 지우거나 시험하라"가 있는 절("Where to start")을 더함. 질문 하나와 정답 둘을 (1) · (2)에 맞췄다. 단계 학습은 Q5의 힌트와 요소를 (1)에 맞추고, 첫 칸에서 답을 흘리던 힌트 둘(Q2 · Q6)을 고치고, 바꾼 질문 셋에 답을 달고, 통합에 이미 Q10이 있어 규칙에 맞지 않던 새 질문 N1을 뺐다. 남은 약한 곳: 역할의 우선순위 · 프리필의 400 · 옛 모델용 강조가 지나치게 먹는 것은 제공자 문서의 말에만 기대고, 실험 A · B는 작은 모델 하나와 검증 20개의 결과다.
+
+## 32-agent-sandboxing-permissions-and-identity — 에이전트의 격리 · 권한 · 신원 (2026-12-23)
+
+### 범위
+
+- 에이전트에만 있는 것 다섯: 승인과 격리라는 두 통제의 나눔, 승인 규칙의 차례(거부 → 묻기 → 허용)와 권한 단계 · 승인 피로, 격리가 승인을 대신하는 자리(파일과 나가는 길을 함께 · 자격 증명을 경계 밖에 · 격리가 덮지 않는 것), 사용자를 대신하는 호출(받은 토큰 그대로 · 서버 계정 · 토큰 교환과 `act`), 도구 정의의 공급망(도구 중독 · 러그 풀 · 섀도잉 · 로컬 서버 · 스킬 · 지문으로 고정), 기억 오염.
+- 목록은 "1 ~ 2편"을 허락했으나 한 편으로 썼다(401줄). 다섯 갈래가 "승인 창이 뜨지 않았는데 난 사고"라는 한 진단으로 이어져 나누지 않았다.
+- 읽는 자리는 22 뒤(`security/32` 뒤)다. 커리큘럼에는 새 소절 "22.12 에이전트의 격리 · 권한 · 신원"을 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다.
+- 파일: `1-question.md`(10문항) · `2-summary.md` · `3-answer.md` · `4-study.md`(절 9개 + 통합, 새 질문 없음 — 통합은 기존 질문 10번) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 샌드박스 · sandbox · 승인 · 혼동된 대리인 · confused deputy · 토큰 교환 · token exchange · tool poisoning · 도구 중독 · rug pull · 기억 오염 · RFC 8693 · 8707 · 9728 · seccomp · bubblewrap을 찾았다. 에이전트의 승인 · 격리 · 위임 · 도구 정의의 공급망을 깊게 다룬 글은 없어 주제를 썼다.
+- 일부가 다뤄져 있어 짧게 쓰고 가리킨 것.
+  - `ai-engineering/22` 7절 — MCP의 토큰 전달(MUST NOT) · 혼동된 대리인 · 범위 최소화가 세 줄로 있다. 이 글은 그 세 줄을 다시 풀지 않고 "하류가 보는 주체"의 세 방식 비교와 RFC 8693의 위임으로 이었다.
+  - `ai-engineering/22` 4절 — 과도한 에이전시(기능 · 권한 · 자율성)와 사람 승인. 다시 정의하지 않았다.
+  - `ai-engineering/20` 4절 — 되돌릴 수 없는 행동 앞의 사람 확인. 가리키기만 했다.
+  - `ai-engineering/21` 장애 4 — annotations · `serverInfo`는 자기 신고. 가리켰다.
+  - `ai-engineering/29` 7절 — "저장소는 신뢰 경계"와 기억에 적힌 지시가 다음 세션에 남는다는 한 줄(해석). 이 글 6절이 그 한 줄을 OWASP ASI06 · 논문 둘 · 실험으로 넓혔다. 기억의 구조와 잊기는 29편을 가리켰다.
+- 다시 정의하지 않고 가리킨 것: fail-safe 기본값 · 완전한 중재(`security/01`) · JWT와 서명 검증(`security/12`) · 인가 코드 흐름과 `aud`(`security/14`) · 인가 모델(`security/15`) · 락파일 · 서명 · SBOM(`security/25`) · 감사 로그(`security/26`) · 해시(`security/04`) · HMAC(`security/05`) · namespace와 cgroup(`os/28`) · 도구 정의가 프롬프트의 구획이라는 것(`ai-engineering/42`).
+- 격리의 커널 장치(사용자 namespace · seccomp · 읽기 전용 루트 · 샌드박스 런타임)는 `security/32`의 몫이라 쓰지 않았다. 그 주제는 다른 영역의 브랜치에서 쓰이는 새 주제라 이 작업 트리에 폴더가 없다 — 링크하지 않고 경로를 글자로만 적었다(들머리와 "관련 주제·근거"). 나가는 길 막기의 네트워크 바탕(`network/60`)도 없는 주제라 적지 않았다.
+- 여러 에이전트 사이의 통신(ASI07) · 연쇄 실패(ASI08) · 사람의 신뢰 악용(ASI09) · 통제를 벗어난 에이전트(ASI10)는 범위 밖이라 쓰지 않았다.
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- OWASP GenAI Security Project "OWASP Top 10 for Agentic Applications 2026"(Version 2026, 2025-12) — 자료 페이지에서 PDF를 받아 `pdftotext`로 뽑은 글자로 읽었다. ASI02 · ASI03 · ASI04 · ASI05 · ASI06의 설명 · 예 · 시나리오 · 완화책. <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/>
+- MCP 명세 — "Versioning"(현재 판 2026-07-28) · "Authorization" · "Security Best Practices" · "Tools"(사이트의 `.md` 원문). <https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices>
+- RFC 8693(1.1절 · 2.1절 · 4.1절 · 4.4절) · RFC 8707(1절 · 2절) · RFC 9728(머리만) · RFC 10092(머리와 초록). <https://www.rfc-editor.org/rfc/rfc8693>
+- IETF Datatracker — `draft-oauth-ai-agents-on-behalf-of-user`(02판 · 만료) · `draft-ietf-oauth-identity-chaining`(RFC 10092로 나옴)의 상태 JSON과 문서 페이지.
+- Anthropic "Beyond permission prompts: making Claude Code more secure and autonomous"(2025-10-20) — HTML에서 태그를 지워 읽음. <https://www.anthropic.com/engineering/claude-code-sandboxing>
+- Claude Code 문서(`.md` 원문) — "Configure permissions" · "Choose a permission mode" · "Bash sandboxing overview" · "Security". <https://code.claude.com/docs/en/permissions>
+- OpenAI Codex 문서 "Agent approvals & security" — HTML에서 태그를 지워 읽음. <https://developers.openai.com/codex/agent-approvals-security>
+- Anthropic 문서 "Agent Skills" overview의 Security considerations(`.md` 원문). <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>
+- Simon Willison "The lethal trifecta for AI agents"(2025-06-16). <https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/>
+- Invariant Labs "MCP Security Notification: Tool Poisoning Attacks"(2025-04-01). <https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks>
+- arXiv 초록 둘(본문은 열지 않았다) — AgentPoison 2407.12784 · MINJA 2503.03704 v5.
+
+### 돌린 실험과 돌리지 못한 것
+
+JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `AgentBoundary.java`(표준 라이브러리만, 난수 없음) · 2026-12-23. 두 번 돌려 출력이 같았다. 넷 모두 손으로 만든 모형이다.
+
+- A. 호출 12개(정상 8 · 위험 4)를 설정 다섯에 넣어 물음 수 · 규칙 거부 · 격리 거부 · 실행된 위험 수(꼼꼼한 사람 · 지친 사람)를 셈.
+- B. 도구 정의(서버 · 이름 · 설명 · 스키마)의 SHA-256 지문으로 승인 뒤의 변경을 탐지, 이름이 같은 도구 둘의 등록.
+- C. HMAC-SHA256으로 서명한 토큰 모형 — 하류 호출의 세 방식 × 사용자 둘 × `aud` 검사 유무, 환불 호출.
+- D. 기억의 정책 셋(출처 없음 · 출처 태그 · 쓰기 보류)에서 세션 2의 외부 전송(22편 실험의 `argFromTrusted`와 같은 검사).
+- 돌리지 못한 것: 실제 샌드박스(이 PC에서 `unshare -rn`이 권한 없는 사용자 namespace 제한으로 실패했고 Docker · sudo는 쓰지 않았다), 실제 에이전트 하네스의 권한 단계, 실제 인가 서버의 토큰 교환, 실제 모델에 대한 도구 중독 · 기억 오염. 이 대목은 문서와 글을 인용했고 글의 실험 목록에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/22-prompt-injection-and-llm-security/2-summary.md` — "7. MCP 같은 도구 규약에서의 경계" 끝이나 "관련 주제·근거"의 "후속·연결"에 `[32편](../32-agent-sandboxing-permissions-and-identity/2-summary.md) — 승인과 격리, 사용자를 대신하는 호출, 도구 정의의 공급망, 기억 오염`.
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` — "4. 부작용 도구"의 사람 확인 줄이나 "관련 주제·근거"의 후속 목록에 `[32편] 2 · 3절 — 무엇을 묻고 무엇을 격리에 맡기나`.
+- `cs/ai-engineering/21-mcp-protocol/2-summary.md` — 장애 "4. 신뢰하지 않은 서버의 annotations를 믿고 확인 생략"의 대처에 `[32편] 5절 — 도구 중독 · 러그 풀과 정의의 지문`.
+- `cs/ai-engineering/29-context-engineering-and-agent-memory/2-summary.md` — "7. 문맥 밖에 적는다"의 "저장소는 신뢰 경계다" 줄 끝에 `[32편] 6절 — 기억 오염과 쓰기의 출처`.
+- `cs/ai-engineering/30-agent-evaluation/2-summary.md` — "관련 주제·근거"의 "후속·연결"에 `[32편] — 격리 · 권한 통제를 지키는지를 과제로`.
+- `cs/ai-engineering/25-ai-symptom-index/2-summary.md` — 요청하지 않은 외부 전송 · 변경을 다루는 줄의 leaf 목록에 32편(승인 없이 실행됨 · 외부 내용 없는 세션의 전송). 증상 지도의 칸을 고치는 일이라 검증 작업의 몫이다.
+- `cs/security/14-oauth2-and-oidc/2-summary.md` — "관련 주제·근거"의 후속 목록에 `ai-engineering/32 — 토큰 교환과 `act`: 에이전트가 사용자를 대신할 때`.
+- `cs/security/25-supply-chain-security/2-summary.md` — "관련 주제·근거"의 후속 목록에 `ai-engineering/32 — 실행 중에 짜이는 공급망(도구 정의 · MCP 서버 · 스킬)`.
+- `cs/security/32-container-and-sandbox-isolation/2-summary.md`(쓰이면) — "관련 주제·근거"의 후속 목록에 `ai-engineering/32 — 에이전트에서 격리가 승인을 대신하는 자리`. 거꾸로 이 글의 들머리와 "관련 주제·근거"에 글자로만 적은 `security/32`를 그 주제가 병합된 뒤 링크로 바꾼다.
+
+### 확인하지 못한 것
+
+- 제품 문서(Claude Code · Codex)의 권한 단계 이름 · 기본값 · 격리의 범위는 2026-12-23의 문서를 옮긴 것이고 실행해 확인하지 않았다. 판에 따라 바뀌는 대목이라 글에 확인 날짜를 적었다. Claude Code 문서의 세부 조건(판 번호가 붙은 예외들)은 옮기지 않았다.
+- Anthropic의 2025-10 글은 "성공한 인젝션도 완전히 격리된다"고 적고 지금의 Claude Code 문서는 셸 격리가 "보안 경계가 아니다"라고 적는다. 글은 둘을 함께 적고 지금의 문서 쪽을 한계로 삼았다. 두 문서가 가리키는 구현이 같은 판인지는 확인하지 않았다.
+- "84%"는 Anthropic 내부 사용의 수치로 글에 그렇게 적었다. 재는 법은 원문에 없다.
+- OWASP 문서는 PDF에서 뽑은 글자로 읽었다. ASI02 시나리오 4의 제목은 글자가 깨져 읽지 못했고 쓰지 않았다. ASI05(뜻밖의 코드 실행)는 읽었지만 격리의 세부가 `security/32`의 몫이라 글에 따로 옮기지 않았다.
+- 논문 둘은 초록만 열었다. AgentPoison의 "80% 초과 · 1% 미만", MINJA의 "질의와 출력 관찰만으로"는 초록의 문장이다. MINJA 줄의 "기억을 여러 사용자가 나눠 쓰는 에이전트에서 한 사용자의 질의가 다른 사용자의 질의 처리에 닿는다"는 초록의 "victim user's query" · "any user to influence agent memory"를 풀어 쓴 것이다.
+- 해석으로 밝힌 곳: 거부가 먼저인 까닭(fail-safe), 분류기가 "모델 안" 통제라는 것, 치명적 세 가지 가운데 격리가 줄이는 것, 경계 안의 일은 격리가 막지 않는다는 것, 파일 격리가 없을 때 벗어나는 길의 예, 기억 오염이 간접 인젝션과 다른 점 둘.
+- RFC 10092는 머리와 초록만 읽었다. 에이전트의 위임을 위한 다른 초안(WIMSE · Transaction Tokens 등)은 상태만 보았고 글에 쓰지 않았다.
+- 실험 넷은 모형이다. A의 "지친 사람은 전부 승인"과 D의 "모델이 기억하라는 문장을 그대로 넘긴다"는 가정이고 글에 밝혔다.
+- 단계 학습(`4-study.md`)은 검사기만 통과시켰고 사이트의 읽기로는 확인하지 않았다.
+- 검사: `check_notes.py --all`은 879 → 880 PASS · FAIL 0, `gen_area_readme.py --check` 같음, `scripts/notes/tests` 301개 통과. `scripts/sync/tests`는 처음 돌렸을 때 35개 가운데 하나가 실패했고 다시 돌리니 35개가 통과했다(다른 검사와 함께 돌릴 때의 일로 보이며 이 주제의 파일과 무관하다).
