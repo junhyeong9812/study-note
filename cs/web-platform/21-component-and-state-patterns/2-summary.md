@@ -93,7 +93,7 @@ UI가 커지면 두 질문이 계속 나온다. **상태를 어디에 두나**, 
 
 | 패턴 | 생김새 | 지금의 위치 |
 |---|---|---|
-| Container/Presentational | 데이터 가져오는 컨테이너 + props만 그리는 표시 컴포넌트 | patterns.dev: Hooks가 대부분 대체 |
+| Container/Presentational | 데이터 가져오는 컨테이너 + props만 그리는 표시 컴포넌트 | patterns.dev: 많은 경우 Hooks로 대체할 수 있다 |
 | 커스텀 훅 | `useOrders()`가 로직·상태를 담고, 어느 컴포넌트든 호출 | 현재 주된 방식 |
 | Render props | `<DataSource render={data => <List data={data} />} />` | 훅 이전의 로직 공유 방식 |
 | Compound | `<Tabs><Tabs.List/><Tabs.Panel/></Tabs>`가 내부 Context로 상태 공유 | 디자인 시스템 컴포넌트에 흔함 |
@@ -302,7 +302,7 @@ function Editor({ initialText }: { initialText: string }) {
   - The Elm Architecture <https://guide.elm-lang.org/architecture/>
   - react.dev "Choosing the State Structure"(원칙 5개, Don't mirror props in state, `initial`·`default` 예외) <https://react.dev/learn/choosing-the-state-structure>
   - react.dev "Sharing State Between Components"(끌어올리기, 제어·비제어, 단일 진실 원천) <https://react.dev/learn/sharing-state-between-components>
-  - patterns.dev "Container/Presentational Pattern"(Hooks가 대부분 대체), Compound·Render Props 패턴 <https://www.patterns.dev/react/presentational-container-pattern/>
+  - patterns.dev "Container/Presentational Pattern"("In many cases, the Container/Presentational pattern can be replaced with React Hooks"), Compound·Render Props 패턴 <https://www.patterns.dev/react/presentational-container-pattern/>
   - TanStack Query "Important Defaults" <https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults>
 - 실험 목록(작업 scratchpad `wp/10/e21/`)
   - ① 상태 위치(global·local·store) 1000행, CPU 4×, 3회: 행 렌더 수·Event Timing·`ScriptDuration`.
