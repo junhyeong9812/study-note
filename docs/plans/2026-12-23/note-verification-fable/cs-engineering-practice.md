@@ -77,7 +77,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| 3-answer.md:61 | 질문정답 | "5. 추상을 지운다(필요 없으면)." → "5. 추상을 지운다." | 정리 글은 다섯째 단계를 "⑤ 추상 제거" 로만 적고, 출처의 "Ideal steps" 도 조건 없이 "Remove the abstraction" 이다(https://trunkbaseddevelopment.com/branch-by-abstraction/). 정답에만 조건이 붙어 있었다 | 고침 |
+| 3-answer.md:61 | 질문정답 | "5. 추상을 지운다(필요 없으면)." — 조건을 지웠다가 되돌려 처음 글 그대로 둠 | 출처의 "Ideal steps" 는 조건 없이 "Remove the abstraction" 이지만, 같은 쪽의 뒤 문단이 "As it happens you could leave the abstraction in place, if your unit tests are able to benefit because of the possibility of another seam that can be mocked." 라고 적는다(https://trunkbaseddevelopment.com/branch-by-abstraction/). 조건이 맞는 한정어이고 정리 글의 "⑤ 추상 제거" 와도 부딪치지 않는다 | 문제 없음 |
 
 대조해 맞은 것(고치지 않음):
 - trunkbaseddevelopment.com: 한 줄 정의("a single branch called 'trunk' … resist any pressure to create other long-lived development branches by employing documented techniques") · 짧은 기능 브랜치("should only last a couple of days. Any longer than two days, and there is a risk …" · "one (or two if pair-programming)") · Branch by Abstraction 의 다섯 단계 · Branch for release("reproduce the bug on the trunk, fix it there with a test … then cherry-pick that to the release branch" · "Release branches are not merged back into trunk").
@@ -90,7 +90,7 @@
 
 문장 다듬기: 0줄.
 
-갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
 
 ### 05-code-review
 
@@ -116,13 +116,13 @@
 
 ### 묶음 01 의 합계와 검사
 
-- 고침: 사실 2 · 질문정답 3 · 낡음 1 · 이해 2 · 문장 0. 제안 1 · 확인하지 못함 2.
+- 고침: 사실 2 · 질문정답 2 · 낡음 1 · 이해 2 · 문장 0. 제안 1 · 확인하지 못함 2.
 - 질문의 글(`1-question.md`)은 고치지 않았다.
 - 제목 줄의 diff 0 · 질문 수(10 · 9 · 9 · 9 · 9)와 정답 수가 앞과 같음 · 파일 목록 같음.
 - 검사: 검사기 테스트 335 OK · 동기화 스크립트 테스트 35 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · 생성 문서 일치.
 
 ### 다음 묶음이 알아야 할 것
 
-- 이 영역의 글은 출처의 원문을 따옴표로 옮긴 곳이 많고 거의 맞다. 어긋남은 바깥 사실보다 글 안쪽에서 나왔다 — 실험 출력 아래 관찰 줄의 수 · "아래/위 N절" 가리킴말 · 정답에만 있는 조건이나 항목 · 명령의 출력 꼴(어느 옵션에서 그 꼴이 나오나).
+- 이 영역의 글은 출처의 원문을 따옴표로 옮긴 곳이 많고 거의 맞다. 어긋남은 바깥 사실보다 글 안쪽에서 나왔다 — 실험 출력 아래 관찰 줄의 수 · "아래/위 N절" 가리킴말 · 정답에만 있는 항목(조건은 출처의 뒤 문단까지 읽고 판단한다) · 명령의 출력 꼴(어느 옵션에서 그 꼴이 나오나).
 - git 을 다루는 주제는 일회용 저장소에서 다시 돌릴 수 있다(git 2.43.0). 메시지를 대조할 때는 `LC_ALL=C` 로 돌려야 글의 영어 출력과 맞춰 볼 수 있다. JDK 21 실험은 값만 다른 도구(`sha1sum` 따위)로 대조한다.
 - SWEBOK v4 의 장 번호는 IEEE CS 페이지의 장별 웨비나 목록으로 확인된다 — `[?]` 로 남은 장 번호가 뒤 주제에 있으면 같은 길로 푼다.
