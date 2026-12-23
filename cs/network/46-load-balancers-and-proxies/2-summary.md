@@ -126,7 +126,7 @@ tcp   0   0 172.28.0.3:8081     172.28.0.2:38266    ESTABLISHED    ← 연결①
 
 - HAProxy 문서는 `leastconn`을 LDAP·SQL처럼 **아주 긴 세션**에 권하고, HTTP처럼 짧은 세션에는 잘 맞지 않는다고 적는다.
 - Envoy 문서는 P2C가 전체를 훑는 O(N) 방식과 거의 같다는 결과를 Mitzenmacher 외의 연구로 든다. 원 논문 서지는 `[?]`.
-- 참고: 원고 §3 분배 표의 Least Connections '함정' 칸에 있는 "일반적으로 가장 무난한 기본값"은 함정이 아니라 평가이고, 근거도 없다. nginx·ALB의 기본은 라운드로빈이다. HAProxy 문서는 짧은 HTTP 세션에 `leastconn`이 잘 맞지 않는다고 적는다. least_conn의 실제 함정은 원고가 다음 줄에 쓴 "새로 뜬 서버로 쏠림"과 아래 실험의 조건(동시 처리 수가 차이를 드러낼 만큼 있어야 함)이다.
+- 참고: 원고 §3 분배 표의 Least Connections '함정' 칸에는 예전에 "일반적으로 가장 무난한 기본값"이라고 적혀 있었다. 함정이 아니라 평가였고 근거도 없어서 지금은 고쳐져 있다. nginx·ALB의 기본은 라운드로빈이다. HAProxy 문서는 짧은 HTTP 세션에 `leastconn`이 잘 맞지 않는다고 적는다. least_conn의 실제 함정은 원고가 지금 그 칸에 적은 "새로 뜬 서버로 쏠림"과 아래 실험의 조건(동시 처리 수가 차이를 드러낼 만큼 있어야 함)이다.
 
 #### 슬로우 스타트 — 새 서버로 한꺼번에 몰리지 않게
 
@@ -300,7 +300,7 @@ static int[] populate(long[][] offSkip, int M) {
 
 #### 헬스체크 3종과 무엇을 검사하나
 
-- liveness·readiness·startup의 뜻은 원고 §3 표를 본다.
+- liveness·readiness·startup의 뜻은 원고 §3 표를 본다. startup probe는 기동이 오래 걸리는 앱에 둔다. 이것이 성공할 때까지 liveness·readiness 검사는 시작되지 않는다(probe 문서).
 - Kubernetes에서 readiness가 실패하면 EndpointSlice 컨트롤러가 그 Pod IP를 서비스 엔드포인트에서 뺀다(probe 문서). 재시작은 liveness 실패 때 일어난다.
 - 무엇을 검사할지에 대해 두 1차 문서가 강조점이 다르다.
   - Kubernetes 문서: 앱이 뒤쪽 서비스에 엄격히 의존하면 readiness가 필요한 뒤쪽 서비스까지 확인하게 할 수 있다고 적는다. 오류만 낼 Pod에 트래픽을 보내지 않으려는 목적이다.
@@ -741,7 +741,7 @@ static String clientIp(String socketPeer, List<String> xffHeaders, Predicate<Str
   - HAProxy 3.0.29 설정 문서(`balance`, `inter`·`fall`·`rise`, `slowstart`) <https://docs.haproxy.org/3.0/configuration.html>
   - Envoy 문서(1.40-dev): Supported load balancers(least request P2C, ring hash, Maglev 65537) <https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers> · Cluster API(`lb_policy` 기본 `ROUND_ROBIN`, Maglev `table_size`) <https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/cluster/v3/cluster.proto> · Panic threshold <https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/panic_threshold> · Outlier detection <https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier> · HTTP header manipulation(XFF, `use_remote_address`, `xff_num_trusted_hops`) <https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_conn_man/headers>
   - AWS ALB 대상 그룹 헬스체크(기본값, fail open) <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html> · 대상 그룹 속성(deregistration delay 300초, 라우팅 알고리즘, slow start, sticky sessions) <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html> · X-Forwarded 헤더(`xff_header_processing.mode`) <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/x-forwarded-headers.html>
-  - Kubernetes "Liveness, Readiness, and Startup Probes"(기본값, readiness 실패 시 EndpointSlice 제외, 뒤쪽 서비스 확인) <https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/>
+  - Kubernetes "Liveness, Readiness, and Startup Probes"(기본값, readiness 실패 시 EndpointSlice 제외, 뒤쪽 서비스 확인) <https://kubernetes.io/docs/concepts/workloads/pods/probes/>
   - Spring Boot Actuator "Endpoints"(헬스 그룹, 쿠버네티스 probe와 외부 상태) <https://docs.spring.io/spring-boot/reference/actuator/endpoints.html>
   - MDN X-Forwarded-For(보안·파싱·주소 고르기) <https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For>
 - 실험 목록(모두 2026-10-07, 리눅스 7.0.0-34 호스트, Docker 29.1.3, 컨테이너마다 `--cpus=2`, 외부와 끊긴 `--internal` 도커 네트워크 또는 `--network none`, nginx 1.27.5 `nginx:1.27-alpine`, eclipse-temurin:21-jdk 21.0.12)
