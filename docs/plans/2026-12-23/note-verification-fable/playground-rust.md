@@ -528,3 +528,147 @@
 | `rust-practical/09-testing/2-summary.md`:383 | 사실 | "`tests/` 의 통합 테스트는 라이브러리 crate 에만 걸 수 있다" → 바이너리 crate 에서 안 되는 것은 함수를 `use` 로 가져오는 일이고, 실행 파일을 돌려 보는 통합 테스트는 쓸 수 있다 | `book:ch11-03-test-organization.md` "we can’t create integration tests in the _tests_ directory and bring functions defined in the _src/main.rs_ file into scope with a `use` statement" · 돌림 — 라이브러리가 없는 패키지의 `tests/bin.rs` 에서 `env!("CARGO_BIN_EXE_…")` 로 실행 파일을 돌린 테스트가 통과 | 고침 |
 | `rust-practical/10-logging/2-summary.md`:326 | 사실 | "`#[tracing::instrument]` 는 함수의 인자를 `Debug` 로 기록하므로" → 기본 타입이 아닌 인자를 `Debug` 로 찍는다 | `tracing:tracing-attributes/src/lib.rs` "Arguments that are `tracing` [primitive types] implementing the [`Value` trait] will be recorded as fields of that type. Types which do not implement `Value` will be recorded using [`fmt::Debug`]." | 고침 |
 | `rust-practical/11-config/2-summary.md`:318 | 사실 | "구분자를 지정하지 않으면 중첩을 풀지 않는다" → "이름 속 밑줄을 중첩으로 풀지 않는다" | 돌림 — `with_prefix("APP")` 만 준 채로 이름에 점이 든 `APP_DATABASE.URL` 을 주면 `database.url` 이 덮인다(`APP_DATABASE__URL` 은 덮지 못한다) | 고침 |
+
+## 묶음 05 (2026-12-24) — rust-project-structures 08 · 09 · 10, rust-systems 03 · 13
+
+기준 `origin/main` = `8f8ba0c5a`(앞선 묶음의 커밋 `275aebe00` 위에 이어 했다). 검사기 기준 수(시작 전) 901 PASS / 0 FAIL.
+
+다섯 주제의 정답 코드는 rustc 1.92.0(64비트 Linux · glibc 2.39)으로 모두 컴파일해 돌렸고, 퀴즈의 「예상」 출력과 경계 질문의 답은 작은 프로그램을 따로 지어 하나씩 돌려 견주었다. 문자열로만 찍는 「실제 크레이트 사용법」은 jsonwebtoken 12.0.0 · memmap2 0.9.12 로 작은 프로젝트를 지어 원본의 꼴 그대로 돌려 보았다(tower · tower-http · axum 은 소스와 문서로만 대조했다).
+
+출처의 줄임 — `jwt:<경로>` 는 <https://github.com/Keats/jsonwebtoken/blob/master/> · `tower:<경로>` 는 <https://github.com/tower-rs/tower/blob/master/> · `tower-http:<경로>` 는 <https://github.com/tower-rs/tower-http/blob/main/tower-http/> · `axum:<경로>` 는 <https://github.com/tokio-rs/axum/blob/main/axum/> · `memmap2:<경로>` 는 <https://github.com/RazrFalcon/memmap2-rs/blob/master/> · `reference:<파일>` 은 <https://github.com/rust-lang/reference/blob/master/src/> · `edition:<파일>` 은 <https://github.com/rust-lang/edition-guide/blob/master/src/> · `rustc-book:<파일>` 은 <https://github.com/rust-lang/rust/blob/1.92.0/src/doc/rustc/src/> · `RELEASES` 는 <https://github.com/rust-lang/rust/blob/1.92.0/RELEASES.md> · `man:<이름>` 은 <https://man7.org/linux/man-pages/> 의 쪽 · `posix:<이름>` 은 <https://pubs.opengroup.org/onlinepubs/9699919799/functions/> 의 쪽이다. RFC 는 <https://www.rfc-editor.org/rfc/> 의 글이다.
+
+### rust-project-structures/08-auth-jwt
+
+본 것: `2-summary.md` 378줄 · `1-question.md` 204줄 · `3-answer.md` 398줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:320 | 낡음 | `encode` · `decode` 의 꼴이 "버전마다 다를 수 있음 (확인 필요)" → 원본의 꼴은 11 까지의 것 · 12.0.0(2026-11-13)부터 `from_secret` 이 `Result` 를 돌려줘 `?` 가 붙는다 · 10.0.0 부터 암호 구현 feature 를 골라야 한다 · `Claims` 는 serde derive 가 있어야 한다 | `jwt:CHANGELOG.md` "## 12.0.0 (2026-11-13) … BREAKING: `EncodingKey` and `DecodingKey` reject empty HMAC keys" · "## 10.0.0 (2025-09-29) BREAKING: now using traits for crypto backends, you have to choose between `aws_lc_rs` and `rust_crypto`" · `jwt:src/encoding.rs` `pub fn from_secret(secret: &[u8]) -> Result<Self>`(v11.1.0 태그에서는 `-> Self`) · 돌림(12.0.0 · `rust_crypto`) — 원본 꼴 그대로는 E0308 "expected `&EncodingKey`, found `&Result<EncodingKey, Error>`", `?` 를 붙이면 발급 · 검증이 돈다 | 고침 |
+| `2-summary.md`:375 | 사실 | `Validation::default()` 의 "(확인 필요)" → `validate_exp: true` · `exp` 가 없으면 오류 · leeway 60초 · 허용 알고리즘 HS256 | `jwt:src/validation.rs` `required_claims.insert("exp".to_owned())` · `leeway: 60` · `validate_exp: true` · "Defaults to `vec![Algorithm::HS256]`" · 돌림 — 30초 전에 만료된 토큰은 통과, 90초 전에 만료된 토큰은 `ExpiredSignature` | 고침 |
+| `2-summary.md`:287 | 사실 | "아주 큰 만료 초를 주면 넘칠 수 있다" → 만료 초 `u64::MAX` 로 디버그 빌드의 `generate` 가 패닉한다 | 돌림 — "attempt to add with overflow"(`-O` 로 지으면 패닉 없음) | 고침 |
+| `2-summary.md`:291 | 사실 | 쓰지 않는 import 경고의 "(확인 필요)" → 경고 글 | 돌림 — "warning: unused import: `std::collections::HashMap`" | 고침 |
+| `2-summary.md`:315 | 사실 | 일반 `+` 넘침의 "(확인 필요)" → Reference 의 말과 돌린 결과 | `reference:expressions/operator-expr.md` "Integer operators will panic when they overflow when compiled in debug mode. The `-C debug-assertions` and `-C overflow-checks` compiler flags can be used to control this more directly." | 고침 |
+| `2-summary.md`:316 | 사실 | `SystemTime` 의 "(확인 필요)" → 문서의 말 | `std:std/src/time.rs` "Distinct from the [`Instant`] type, this time measurement **is not monotonic**. … comparing two `SystemTime` instances … returns a [`Result`]" | 고침 |
+| `2-summary.md`:373 | 사실 | base64url 의 "(확인 필요)" → RFC | RFC 7519 3절 "A JWT is represented as a sequence of URL-safe parts separated by period ('.') characters. Each part contains a base64url-encoded value." · 돌림 — 12.0.0 이 낸 토큰의 가운데 조각이 base64url 인 JSON | 고침 |
+| `2-summary.md`:374 | 사실 | 일정 시간 비교의 "(확인 필요)" → RFC 가 적는 범위를 덧붙임(「일정 시간 비교」라는 방법까지는 적지 않는다) | RFC 7515 10.9절 "When cryptographic algorithms are implemented in such a way that successful operations take a different amount of time than unsuccessful operations, attackers may be able to use the time difference to obtain information about the keys employed. Therefore, such timing differences must be avoided." | 고침 |
+| `2-summary.md`:376 | 사실 | `alg: none` 의 "(확인 필요)" → RFC | RFC 8725 2.1절 "The algorithm can be changed to "none" by an attacker, and some libraries would trust this value" · 3.1절 "Libraries MUST enable the caller to specify a supported set of algorithms" | 고침 |
+| `2-summary.md`:377 | 사실 | 401 · 403 의 "(확인 필요)" → RFC | RFC 9110 15.5.2절 "lacks valid authentication credentials for the target resource" · 15.5.4절 "the server understood the request but refuses to fulfill it. … the server considers them insufficient to grant access" | 고침 |
+| `2-summary.md`:321 | 사실 | 「`jsonwebtoken` 이 Rust 에서 가장 많이 쓰인다」 — 내려받은 수를 견준 1차 자료를 열지 않았다 | — | 확인하지 못함 |
+| `2-summary.md`:378 | 사실 | 「JWT 는 발급 뒤 개별로 취소하기 어렵다」 — 규격의 문장으로는 찾지 못했다(RFC 7519 · 8725 에 `revoc` 로 시작하는 낱말이 없다) | — | 확인하지 못함 |
+| `2-summary.md` 「어디서 틀리나 3」 | 구조 | 「HTTP 의 인증 방식 이름(`Bearer`)은 대소문자를 가리지 않는다 — 이 예제의 `strip_prefix` 는 가린다」를 한 줄 더하는 안 | RFC 9110 11.1절 "It uses a case-insensitive token to identify the authentication scheme" | 제안 |
+
+돌려서 맞은 것: 정답 코드 전체(다섯 시나리오의 줄 · 끝의 중괄호) · 퀴즈 1 ~ 3 의 「예상」 · 퀴즈 4(`exp` 를 늘리면 `InvalidSignature`) · 퀴즈 7(`kim.lee` 통과 · `kim:lee` 는 `InvalidFormat`) · 퀴즈 8(만료 초 0 으로 `now == exp` 일 때 `Ok`) · 퀴즈 9(`bearer abc.def` · `Bearer ` 둘 다 「잘못된 토큰 형식」) · 「어디서 틀리나 3」의 `Bearer  x`(토큰이 `" x"`) · 「어디서 틀리나 5」의 빈 비밀키(어떤 페이로드든 `0000000000000000`).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 9 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### rust-project-structures/09-middleware-tower
+
+본 것: `2-summary.md` 353줄 · `1-question.md` 198줄 · `3-answer.md` 401줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:352 | 낡음 | `tower-http` 의 기능 플래그 "(확인 필요)" → 모든 미들웨어가 기본으로 꺼져 있다 · 원본 예시의 `TimeoutLayer::new` 는 `tower-http` 의 것이라면 0.6.7 부터 deprecated(`with_status_code` 를 쓴다) · `tower` 에도 `TimeoutLayer::new` 가 따로 있다 | `tower-http:src/lib.rs` "All middleware are disabled by default and can be enabled using [cargo features]." · `tower-http:CHANGELOG.md` "# 0.6.7 … `TimeoutLayer::new()` should be replaced with `TimeoutLayer::with_status_code()`" · `tower-http:src/timeout/service.rs` `#[deprecated(since = "0.6.7", note = "Use `TimeoutLayer::with_status_code` instead")]` · `tower:tower/src/timeout/layer.rs` `pub const fn new(timeout: Duration) -> Self` | 고침 |
+| `2-summary.md`:351 | 사실 | axum 의 "(확인 필요)" → `MethodRouter::layer` · `route_layer` · `Router::layer` 를 이어 부르면 대체로 아래에서 위로 · `ServiceBuilder` 로 모으면 위에서 아래로 | `axum:src/docs/middleware.md` "To method routers with [`MethodRouter::layer`] and [`MethodRouter::route_layer`]" · "Generally speaking, this results in middleware being executed from bottom to top." · "`ServiceBuilder` works by composing all layers into one such that they run top to bottom." | 고침 |
+| `2-summary.md`:347 | 사실 | 실제 `Service` 의 "(확인 필요)" → `Service<Request>` · `poll_ready(&mut self, cx)` · `call(&mut self, req)` | `tower:tower-service/src/lib.rs` `pub trait Service<Request>` · `type Response` · `type Error` · `type Future` · `fn poll_ready(&mut self, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>>` · `fn call(&mut self, req: Request) -> Self::Future` | 고침 |
+| `2-summary.md`:348 | 사실 | 실제 `Layer` 의 "(확인 필요)" → 단정 | `tower:tower-layer/src/lib.rs` `pub trait Layer<S> { type Service; fn layer(&self, inner: S) -> Self::Service; }` | 고침 |
+| `2-summary.md`:350 | 사실 | 정적 디스패치 · `Box<dyn Service>` 의 "(확인 필요)" → 돌린 결과 | 돌림 — `std::any::type_name` 이 `…CorsMiddleware<…AuthMiddleware<…LoggingMiddleware<…AppHandler>>>` · `impl Service for Box<dyn Service>` 를 더한 뒤 `Box<dyn Service>` 를 `LoggingMiddleware` 로 다시 감싸 부름 · `book:ch10-01-syntax.md` "Rust accomplishes this by performing monomorphization of the code using generics at compile time." | 고침 |
+| `2-summary.md`:353 | 사실 | dead code 경고의 "(확인 필요)" → 경고 글 | 돌림 — "warning: field `body` is never read … `Request` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis" | 고침 |
+| `2-summary.md`:296 | 사실 | `Instant` 의 "(확인 필요)" → 문서의 표와 덧붙인 말 | `std:std/src/time.rs` "The following system calls are [currently] being used by `now()` … UNIX … [clock_gettime] with `CLOCK_MONOTONIC` … **Disclaimer:** These system calls might change over time." | 고침 |
+| `2-summary.md`:275 | 사실 | 「헤더 이름은 대소문자를 가리지 않는다」에 출처를 붙임 | RFC 9110 5.1절 "Field names are case-insensitive" | 고침 |
+| `2-summary.md`:349 | 사실 | 「타임아웃은 동기 `call` 로는 바깥에서 끊기 어렵다」 — 설계의 풀이라 문서의 문장으로 대조하지 못했다(`tower:tower/src/timeout/mod.rs` 는 "If the response does not complete within the specified timeout, the response will be aborted." 라고만 적는다) | — | 확인하지 못함 |
+
+`ServiceBuilder` 의 차례(위에 쓴 층이 바깥)는 맞았다 — `tower:tower/src/builder/mod.rs` "Layers that are added first will be called with the request first. The argument to `service` will be last to see the request."
+
+돌려서 맞은 것: 정답 코드 전체(네 요청의 줄) · 퀴즈 1 ~ 3 · 8 의 「예상」 · 퀴즈 6(`[CORS] 거부: http://b.com` 을 찍고도 200) · 퀴즈 7(`"Bearer 토큰값입니다"` 는 "byte index 17 is not a char boundary; it is inside '입' (bytes 16..19)" 로 패닉) · 「문법」의 `PathPrinter` · 소문자 `authorization` 은 401.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 7 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### rust-project-structures/10-testing-patterns
+
+본 것: `2-summary.md` 358줄 · `1-question.md` 209줄 · `3-answer.md` 373줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:190 · 269 · 349 | 낡음 | (새 줄 · 덧붙임) 지금 문서의 이름은 `--no-capture` 이고 `--nocapture` 는 옛 이름이다 | `rustc-book:tests/index.md` "#### `--no-capture` … `--nocapture` is a deprecated alias for `--no-capture`." · 돌림 — 1.92 에서 둘 다 통한다 | 고침 |
+| `2-summary.md`:189 · 268 | 사실 | "테스트 안의 `println!` 은 기본으로 감춰지고" · "표준 출력을 가둔다" → 감춰지는 것은 통과한 테스트의 출력이고 실패한 테스트의 것은 보여 준다 | `rustc-book:tests/index.md` "Usually the output is captured, and only displayed if the test fails." · `book:ch11-02-running-tests.md` "By default, if a test passes, Rust’s test library captures anything printed to standard output." · 돌림 — 실패한 테스트의 `println!` 만 `---- … stdout ----` 아래에 찍힘 | 고침 |
+| `2-summary.md`:236 | 사실 | "`#[test]` 함수 자체는 테스트 빌드가 아니면 실행되지 않지만, 모듈 안의 다른 항목은 실린다" → "컴파일되지 않지만 … 컴파일된다" | `reference:attributes/testing.md` "These functions are only compiled when in test mode." · 돌림 — `#[cfg(test)]` 없는 `mod tests` 안의 `#[test]` 함수가 없는 함수를 불러도 `rustc` 는 통과하고 `rustc --test` 에서만 E0425 | 고침 |
+| `2-summary.md`:280 | 사실 | 쓰이지 않는 코드 경고의 "(확인 필요)" → 경고 글 | 돌림 — "warning: method `is_positive` is never used" | 고침 |
+| `2-summary.md`:298 | 사실 | `mockall` · `proptest` 의 "확인 필요" 를 뗌 | `mockall` 소스의 문서 주석 "`#[automock]` … It can mock most traits, or structs" · `proptest` README(아래 줄) | 고침 |
+| `2-summary.md`:299 | 사실 | `i64` 넘침의 "(확인 필요)" → 돌린 결과 | 돌림 — `Money::new(i64::MAX / 2, "KRW").multiply(3)` 은 `cargo test` 에서 "attempt to multiply with overflow", `cargo test --release` 에서 통과 · `reference:expressions/operator-expr.md`(08 과 같은 대목) | 고침 |
+| `2-summary.md`:354 | 사실 | `Result` 를 돌려주는 테스트와 `#[should_panic]` 의 "(확인 필요)" → 책 | `book:ch11-01-writing-tests.md` "You can’t use the `#[should_panic]` annotation on tests that use `Result<T, E>`." | 고침 |
+| `2-summary.md`:355 | 사실 | `#[ignore]` 의 "(확인 필요)" → 책 · 돌림 | `book:ch11-02-running-tests.md` "we can use `cargo test -- --ignored`" · 돌림 | 고침 |
+| `2-summary.md`:356 | 사실 | 문서 테스트의 "(확인 필요)" → 「라이브러리 크레이트라면」을 붙여 단정 | Cargo 문서 `cargo test` "Documentation tests are also run by default, which is handled by rustdoc." · "--doc Test only the library's documentation." | 고침 |
+| `2-summary.md`:357 | 사실 | `ok_or` 의 "(확인 필요)" → 문서의 말 | `std:core/src/option.rs` "Arguments passed to `ok_or` are eagerly evaluated; if you are passing the result of a function call, it is recommended to use [`ok_or_else`], which is lazily evaluated." | 고침 |
+| `2-summary.md`:358 | 사실 | 축소의 "(확인 필요)" → README 의 말 | <https://github.com/proptest-rs/proptest/blob/main/proptest/README.md> "the input is automatically reduced to a _minimal_ test case" | 고침 |
+| `2-summary.md`:359 | 사실 | `unwrap()` 의 패닉 메시지 "(확인 필요)" → 실제 메시지 | 돌림 — ``panic message: "called `Result::unwrap()` on an `Err` value: \"통화 불일치: KRW vs USD\""`` · `expected` 가 안 맞으면 "panic did not contain expected string" | 고침 |
+| `3-answer.md`:30 | 사실 | "정확한 Debug 표기 꼴은 … 추론한 것이다" → 돌려 확인 | 돌림 — `add: Ok(Money { amount: 3000, currency: "KRW" })` · `다른 통화: Err("통화 불일치: KRW vs USD")` | 고침 |
+
+돌려서 맞은 것: 정답 코드의 `main` 출력 · 테스트 아홉이 모두 통과 · 퀴즈 1(`cargo test test_money_add` 는 둘만 · "7 filtered out") · 퀴즈 3(같은 통화로 바꾸면 "test did not panic as expected") · 「어디서 틀리나 9」(USD 를 주는 가짜는 `Err("통화 불일치: KRW vs USD")`).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 12 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### rust-systems/03-ffi-c-calling
+
+본 것: `2-summary.md` 330줄 · `1-question.md` 155줄 · `3-answer.md` 316줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:325 | 낡음 | 2024 에디션의 "(확인 필요)" → 단정 · 원본은 `rustc --edition 2024` 로 지어지지 않는다 · `cargo new` 가 만드는 프로젝트는 2024 라 원본을 그대로 붙이면 안 된다 | `edition:rust-2024/unsafe-extern.md` "Starting with the 2024 Edition, it is now required to include the `unsafe` keyword on an `extern` block." · `edition:rust-2024/unsafe-attributes.md` 의 `#[unsafe(no_mangle)]` · 돌림 — "error: extern blocks must be unsafe" · "error: unsafe attribute used without unsafe" · `cargo new` 의 `Cargo.toml` 에 `edition = "2024"` · rustc 책 "The default is `2015`" | 고침 |
+| `2-summary.md`:331 | 낡음 | "패닉이 … C 로 풀려 나가는 것은 문제가 되므로 (확인 필요)" → Rust 1.81 부터 프로세스를 중단시킨다 · `catch_unwind` 로도 못 잡는다 | `RELEASES` 1.81.0 "Abort on uncaught panics in `extern "C"` functions." · 돌림 — `extern "C" fn` 안의 `panic!` 을 `catch_unwind` 로 감싸도 "panic in a function that cannot unwind … aborting"(종료 코드 134) | 고침 |
+| `2-summary.md`:326 · 266 | 사실 | "2024 에디션의 `unsafe extern` 블록 안에서는 … `safe fn`" → Rust 1.82 부터 모든 에디션 · 표의 「호출은 `unsafe` 가 필요하다」에 그 예외를 붙임 | `edition:rust-2024/unsafe-extern.md` "Rust 1.82 added the ability in all editions to mark [`extern` blocks] with the `unsafe` keyword." · "Items marked as `safe` can be used without an `unsafe` block." · 돌림 — `safe fn abs` 를 `unsafe` 없이 부름 | 고침 |
+| `2-summary.md`:144 · 205 · 249 ~ 250 · `3-answer.md`:306 | 사실 | `from_bytes_with_nul` 은 "마지막이 `\0` 인지 검증" → 내부의 `\0` 도 거부한다 | `std:core/src/ffi/c_str.rs` "ensuring that the byte slice is nul-terminated and does not contain any interior nul bytes" · 돌림 — `b"hello"` 는 `Err(NotNulTerminated)`, `b"he\0llo\0"` 는 `Err(InteriorNul { position: 2 })` | 고침 |
+| `2-summary.md`:244 · 273 · `3-answer.md`:71 | 사실 | `abs(INT_MIN)` 의 "(원본에 근거 없음 — 추론)" → POSIX 의 문장 | `posix:abs.html` "If the result cannot be represented, the behavior is undefined."(쪽 머리에 ISO C 를 따른다고 적혀 있다 — ISO C 원문은 열지 않았다) | 고침 |
+| `2-summary.md`:246 | 사실 | `checked_abs` 의 "(확인 필요)" → 돌린 결과 | 돌림 — `i32::MIN.checked_abs()` 는 `None` | 고침 |
+| `2-summary.md`:255 · 270 | 사실 | `size_t` 와 `usize` 의 "(확인 필요)" → 표준 라이브러리의 불안정 별칭 | `std:core/src/ffi/primitives.rs` "Equivalent to C's `size_t` type" · `pub type c_size_t = usize;`(`#[unstable(feature = "c_size_t", …)]`) | 고침 |
+| `2-summary.md`:259 ~ 260 | 사실 | `12.0` 의 "(추론, 확인 필요)" → 돌린 결과 | 돌림 — `sqrt(144) = 12` · `{:?}` 는 `12.0` | 고침 |
+| `2-summary.md`:269 | 사실 | `c_char` 의 "(확인 필요)" → `i8` 또는 `u8` · `c_int` 는 AVR · MSP430 에서 `i16` | `std:core/src/ffi/primitives.rs` 의 `c_char_definition`("These are the targets on which c_char is unsigned" … `pub(super) type c_char = u8;` · "On every other target, c_char is signed.") · `c_int = i16` 갈래 | 고침 |
+| `2-summary.md`:272 | 사실 | `sqrt` 와 libm 의 "(확인 필요)" → 이 환경에서 본 것 | 돌림 — glibc 2.39 에서 `gcc -fno-builtin` 은 `-lm` 없이 "undefined reference to `sqrt'" · rustc 로 지은 예제의 `nm` 은 `U abs` · `U strlen`(glibc)과 지역 심볼 `t sqrt` · `ldd` 에 `libm` 없음 · `libcompiler_builtins` rlib 에 약한 심볼 `W sqrt` | 고침 |
+| `2-summary.md`:225 | 사실 | (새 줄) 한 줄로 쓴 `as_ptr()` 에 rustc 가 기본으로 경고한다 | 돌림 — "warning: a dangling pointer will be produced because the temporary `CString` will be dropped … `#[warn(dangling_pointers_from_temporaries)]` on by default" | 고침 |
+| `2-summary.md`:327 | 사실 | `std::ffi::c_char` 의 "(확인 필요)" → 1.64 부터 | `RELEASES` 1.64.0 의 안정화 목록 `ffi::c_char` | 고침 |
+| `2-summary.md`:328 | 사실 | `c"hello"` 의 "(확인 필요)" → 1.77 부터 | `RELEASES` 1.77.0 "Stabilize C-string literals." · 돌림 | 고침 |
+| `2-summary.md`:329 | 사실 | `into_raw` · `from_raw` 의 "(확인 필요)" → 문서 | `std:alloc/src/ffi/c_str.rs` 의 `into_raw` · `from_raw` 문서 · 돌림(왕복) | 고침 |
+| `2-summary.md`:330 | 사실 | 「`bindgen` 으로 헤더에서 뽑는 일이 많다 · `libc` 크레이트를 쓰기도 한다」 — 쓰임새의 말이라 1차 자료로 대조하지 못했다 | — | 확인하지 못함 |
+
+돌려서 맞은 것: 정답 코드 전체(원본 주석의 `12.0` 만 다르다 — 정리 글 「어디서 틀리나 9」가 이미 짚었다) · 퀴즈 1(`5` · `true`) · 퀴즈 2(`[72, 101, 108, 108, 111]` · `16`) · 퀴즈 3(`to_str` 은 `Utf8Error`, `to_string_lossy` 는 `ab�cd`) · `null 포함` 줄은 `Err(NulError(5, [104, …]))`.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 12 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### rust-systems/13-mmap
+
+본 것: `2-summary.md` 364줄 · `1-question.md` 182줄 · `3-answer.md` 281줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:299 · 364 | 사실 | 신호 · Windows 의 "(확인 필요)" → POSIX 의 SIGBUS · Windows 의 `EXCEPTION_IN_PAGE_ERROR` | `posix:mmap.html` "references within the address range starting at pa and continuing for len bytes to whole pages following the end of an object shall result in delivery of a SIGBUS signal" · <https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/Memory/reading-and-writing-from-a-file-view.md> "Reading from or writing to a file view of a file other than the page file can cause an **EXCEPTION_IN_PAGE_ERROR** exception." · 돌림(memmap2 0.9.12) — 매핑한 뒤 파일을 길이 0 으로 줄이고 `mmap[5000]` 을 읽으면 버스 오류(종료 코드 135) | 고침 |
+| `2-summary.md`:298 · 361 | 사실 | 공유 매핑의 "(확인 필요)" → `map` · `map_mut` 은 `MAP_SHARED`, `map_copy` 는 `MAP_PRIVATE` | `memmap2:src/unix.rs` 의 `libc::MAP_SHARED \| populate \| no_reserve` · `libc::MAP_PRIVATE …` · `man:man2/mmap.2.html` "MAP_SHARED Share this mapping. Updates to the mapping are visible to other processes mapping the same region" · "MAP_PRIVATE Create a private copy-on-write mapping." · 돌림 — 다른 쓰기 매핑이 쓴 42 가 읽기 매핑에서 바로 보임 | 고침 |
+| `2-summary.md`:167 | 사실 | (덧붙임) 같은 프로세스 안에서 파일을 고쳐도 마찬가지다 | `memmap2:src/lib.rs` "All file-backed memory map constructors are marked `unsafe` because of the potential for *Undefined Behavior* (UB) using the map if the underlying file is subsequently modified, in or out of process." | 고침 |
+| `2-summary.md`:227 | 사실 | (덧붙임) 쓰기 전용으로 연 파일에 `map_mut` 은 `PermissionDenied` | 돌림(memmap2 0.9.12 · Linux) · `man:man2/mmap.2.html` 의 `EACCES`("MAP_SHARED was requested and PROT_WRITE is set, but fd is not open in read/write (O_RDWR) mode") | 고침 |
+| `2-summary.md`:242 ~ 243 | 사실 | `read` 의 "(확인 필요)" → 문서의 말 | `std:std/src/io/mod.rs` "It is not an error if the returned value `n` is smaller than the buffer size, even when the reader is not at the end of the stream yet." · `fn read_exact` | 고침 |
+| `2-summary.md`:291 | 사실 | `/tmp` 의 "실패할 수 있다 (확인 필요)" → 없는 디렉터리 아래면 `NotFound` · `std::env::temp_dir()` | 돌림 — 없는 디렉터리 아래의 경로로 `File::create` 는 `Err(NotFound)` | 고침 |
+| `2-summary.md`:360 | 사실 | 페이지 폴트의 "(확인 필요)" → `MAP_POPULATE` 의 문장 | `man:man2/mmap.2.html` "MAP_POPULATE … Populate (prefault) page tables for a mapping. … This will help to reduce blocking on page faults later." | 고침 |
+| `2-summary.md`:362 | 사실 | `Deref` 의 "(확인 필요)" → 소스와 돌림 | `memmap2:src/lib.rs` `impl Deref for Mmap { type Target = [u8];` · 돌림 — `&mmap` 을 `&[u8]` 인자로 넘김 | 고침 |
+| `2-summary.md`:363 | 사실 | `madvise` 의 "(확인 필요)" → 두 힌트와 `Mmap::advise` | `man:man2/madvise.2.html` "MADV_RANDOM Expect page references in random order. (Hence, read ahead may be less useful than normally.)" · "MADV_SEQUENTIAL … (Hence, pages in the given range can be aggressively read ahead …)" · `memmap2:src/lib.rs` `pub fn advise(&self, advice: Advice)` | 고침 |
+| `2-summary.md`:365 | 사실 | 파일 잠금의 "(확인 필요)" → 문서의 말 | `man:man2/flock.2.html` "flock() places advisory locks only; given suitable permissions on a file, a process is free to ignore the use of flock() and perform I/O on the file." · `memmap2:src/lib.rs` "Solutions such as file permissions, locks or process-private (e.g. unlinked) files exist but are platform specific and limited." | 고침 |
+| `3-answer.md`:34 | 이해 | "2번 줄 안의 14번째 자리" → "2번 줄의 시작(86)에서 14바이트 떨어진 자리(0 부터 세어 14번)" — 「14번째」로 읽으면 한 칸 앞(`,`)이 된다 | 논리 — 86 + 14 = 100 · 돌림(오프셋 100 의 첫 바이트가 공백) | 고침 |
+| `3-answer.md` 퀴즈 2 의 제목 | 구조 | 제목의 "14번째 바이트부터" 를 "오프셋 14 부터" 로 바꾸는 안 — 제목 줄이라 그대로 두었다 | 위와 같다 | 제안 |
+
+돌려서 맞은 것: 정답 코드 전체(파일 크기 44890 · 세 빈도 1000 · 두 조각 · `[36, 79, 122]`) · 「동작 방식 (6)」의 계산 · 퀴즈 6(`"xxABCDEF"` 는 `[]`, 길이가 같은 `"ABCDEF"` 도 `[]`, `"ABCDEFx"` 는 `[0]`) · memmap2 0.9.12 로 원본의 읽기 · 쓰기 매핑 꼴이 그대로 돈다(빈 파일의 매핑은 길이 0 으로 성공). `memmap2` 의 지금 판은 0.9.12 라 원본의 `"0.9"` 는 그대로 맞다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 05 의 끝
+
+- 검사: `check_notes.py --all` 901 PASS / 0 FAIL(시작 전과 같다) · `check_question_form.py --all` 통과(playground 243 PASS / 0 FAIL) · `gen_area_readme.py --check` 통과 · 검사기의 테스트 387개와 동기화 스크립트의 테스트 35개 통과.
+- 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 질문 수(10 · 10 · 9 · 9 · 9)와 정답 수가 고치기 전과 같음 · 파일 목록 같음 · `1-question.md` 는 다섯 주제 모두 고치지 않음.
+- 다른 글에 알릴 것: `languages/rust/syntax/58-testing-unit-integration-and-doc-tests` 와 `playground/rust/rust-practical/09-testing` 에도 `--nocapture` 가 나온다(지금 문서의 이름은 `--no-capture`). `languages/rust/syntax/47-editions-2021-vs-2024-and-cargo-fix` · `history/rust/02-에디션` 은 `extern "C" {` 블록을 다룬다 — `safe fn` 이 「2024 에디션의 것」이 아니라 1.82 부터 모든 에디션의 것이라는 점을 같이 볼 만하다.
+- 이 갈래에서 되풀이되는 꼴(묶음 01 ~ 04 에 더해): ⑫ 원본이 문자열로 찍는 바깥 크레이트의 호출 꼴이 그 사이의 큰 판 올림으로 깨졌다(jsonwebtoken 12 의 `from_secret` 이 `Result` · tower-http 0.6.7 의 `TimeoutLayer::new` deprecated) — CHANGELOG 의 BREAKING · Deprecated 줄을 읽고, 지을 수 있으면 원본 꼴 그대로 지어 본다. ⑬ 원본이 옛 에디션의 꼴이다(`extern "C" { }` · `#[no_mangle]`) — `rustc 파일.rs` 로는 통하지만 `cargo new` 의 기본 에디션(2024)으로는 지어지지 않는다. `--edition 2024` 로 한 번 더 지어 본다. ⑭ 「2024 에디션부터」로 적힌 기능이 실은 그 앞의 판에서 모든 에디션에 들어왔고 에디션은 의무로만 바꾼 것(`unsafe extern` · `safe fn` 은 1.82). ⑮ 검증 함수의 조건을 하나만 적은 글(`from_bytes_with_nul` 은 끝의 `\0` 과 내부의 `\0` 을 함께 본다) — 오류 타입의 변형을 모두 읽는다. ⑯ 정답의 「몇 번째」가 0 부터 센 오프셋과 섞였다 — 오프셋 계산은 돌려서 그 자리의 바이트를 본다.
