@@ -45,7 +45,7 @@ CDN(Content Delivery Network)은 사용자 가까운 곳에 **공유 캐시 서�
 
 - 계층이 깊을수록 원점에 닿는 요청이 줄어든다.
 - Cloudflare Tiered Cache: 하위 계층(보통 방문자에 가장 가까운 데이터센터)에 없으면 상위 계층에 묻는다. **상위 계층만 원점에 요청**한다. 원점 연결도 적은 수의 데이터센터로 모인다(Cloudflare 문서).
-- CloudFront: 엣지 로케이션 → 지역 엣지 캐시(regional edge cache)를 거친다. Origin Shield를 켜면 그 앞에 한 층을 더 둔다. 모든 지역 캐시의 원점 요청이 Origin Shield를 지난다(AWS 문서).
+- CloudFront: 엣지 로케이션 → 지역 엣지 캐시(regional edge cache)를 거친다. Origin Shield를 켜면 지역 엣지 캐시와 원점 사이에 한 층을 더 둔다. 모든 지역 캐시의 원점 요청이 Origin Shield를 지난다(AWS 문서).
 
   - *공유 캐시(shared cache)*: 여러 사용자의 응답을 저장하고 재사용하는 캐시다. CDN·리버스 프록시가 여기에 속한다. 브라우저 캐시는 *사설 캐시(private cache)* 다(RFC 9111 §1).
 
@@ -215,7 +215,7 @@ curl -s -b 'session=B' https://www.example.com/account | sha256sum
 - **원인**
   - CDN 규칙(예: "모든 것을 캐시")이 개인화 경로까지 캐시했다. 캐시 키에는 쿠키가 없다.
   - RFC 9111 §7.3: `Set-Cookie`가 있어도 캐시는 막히지 않는다. 캐시 가능한 응답은 `Set-Cookie`가 있어도 재사용될 수 있다. 원점이 `Cache-Control`로 막아야 한다.
-  - 일부 CDN·프록시는 `Set-Cookie` 응답을 기본적으로 캐시하지 않는다(Cloudflare 기본 동작, nginx 문서). 이 기본값에 기대면, 규칙 하나로 깨진다.
+  - 일부 CDN·프록시는 `Set-Cookie` 응답을 기본적으로 캐시하지 않는다(Cloudflare 기본 동작, nginx 문서). 이 기본값에 기대면, 설정 하나로 깨진다. 예: Cloudflare에서 "모든 것을 캐시" 규칙에 원점 헤더를 무시하는 엣지 TTL까지 정하면, `Set-Cookie`를 떼어 내고 응답을 캐시한다(Cloudflare 문서).
 - **대처**
   - 즉시: 해당 경로 퍼지 + CDN 규칙에서 개인화 경로 제외.
   - 원점: 개인화 응답에 `Cache-Control: private` 또는 `no-store`를 항상 붙인다.
