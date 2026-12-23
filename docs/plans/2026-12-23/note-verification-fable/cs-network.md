@@ -320,3 +320,108 @@
 - 정답에만 있는 답이 또 둘 나왔다(11 의 정답 10 · 15 의 정답 9). "왜 ~ 라고 하나" 꼴의 질문은 정리 글이 그 까닭까지 적는지 본다.
 - RFC 의 근거가 내용을 규정하는 절이 아니라 소개하는 절을 가리키는 곳이 있었다(13 의 RFC 2453 §3.1 → §3.4 · §3.8, RFC 4271 §3.1 → §3.2). 근거 목록의 절 번호는 원문의 목차로 본다.
 - CISA(cisa.gov)와 Cisco 문서는 이 PC 에서 접근 거부로 받아지지 않았다. 같은 출처가 뒤 주제에 나오면 다른 길이 있는지부터 본다.
+
+## 묶음 04 (2026-12-23) — 16 ~ 20
+
+기준: `origin/main` a6b11ef7(작업 트리의 시작 0f3fdfb3). 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 교재(Kurose & Ross 8판 · Stevens 2판)의 절 · 장 번호는 원문을 열 수 없어 대조하지 못했다(의심되는 곳은 없었다).
+
+### 16-tcp-reliability-retransmission
+
+본 것: `2-summary.md` 386줄 · `1-question.md` 19줄 · `3-answer.md` 92줄.
+
+대조한 출처: RFC 9293 §3.3.1 · §3.4 · §3.4.1 · §3.8.1(MUST-18) · §3.8.2(MUST-19) · §3.8.3(SHLD-10 · SHLD-11), RFC 6298 (2.1) ~ (2.5) · §3 · (5.3) ~ (5.5) · §5 끝의 Note, RFC 5681 §3.2 · §4.2, RFC 2018 §2 · §3 · §4 · §8, RFC 8985 §1 · §3.1 · §3.3.2 · §4 · §7.2("PTO = 2 * SRTT"), RFC 2991 §2 · §6, tcp(7)(`tcp_retries2` · `tcp_reordering` · `tcp_sack` · `tcp_dsack`), 커널 문서 ip-sysctl master(`tcp_retries2` 924.6초 · `tcp_rto_min_us` 200000 · `tcp_rto_max_ms` 120,000 · `tcp_recovery` · `tcp_early_retrans` 3 · `tcp_syn_linear_timeouts` 4), 리눅스 소스 master `include/net/tcp.h`(`TCP_RTO_MIN` · `TCP_RTO_MAX_SEC 120` · `TCP_TIMEOUT_INIT`) · `net/ipv4/tcp_timer.c`(`icsk->icsk_rto = min(icsk->icsk_rto << 1, tcp_rto_max(sk))`) · `net/ipv4/tcp.c`(`tcpi_retrans = tp->retrans_out`) · `net/ipv4/inet_diag.c` · `include/linux/tcp.h`(`out_of_order_queue`), iproute2 `misc/ss.c`, ss(8), 커널 문서 snmp_counter, LWN 735881, kernelnewbies "Linux_4.15". RTO 추정기의 Java 코드는 JDK 21 에서 컴파일해 돌렸다. 924.6초는 다시 셈했다(0.2 + 0.4 + … + 102.4 = 204.6 과 120 × 6 = 720). 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:246 | 사실 | "RTT가 100ms와 400ms를 오가면 RTTVAR가 커져 RTO가 1초를 넘는다" → "그러다 RTT가 100ms와 400ms를 오가면 RTTVAR가 커져 계산값(SRTT + 4·RTTVAR)이 약 0.1초에서 약 0.9초로 뛴다. 아직 하한 아래라 RTO는 1초 그대로다. 100ms와 600ms를 오가면 계산값이 약 1.4초가 되어 RTO가 1초를 넘는다" | 글의 코드를 그대로 돌린 결과: 100ms 표본 열 번 뒤 100 · 400ms 를 번갈아 넣으면 `rto()` 는 줄곧 1.0(하한을 뺀 계산값은 0.88 ~ 0.90 으로 모인다), 100 · 600ms 는 최대 1.433. 100 · 500ms 는 1.17, 50 · 400ms 는 0.98 이었다. 다만 첫 표본이 400ms 이면 RTO 가 1.2 로 시작하므로, 문장을 "100ms 로 고르다가" 로 한정했다 | 고침 |
+| `2-summary.md`:210 | 사실 | "연결마다 재전송·TLP·지연 ACK 타이머가 붙는다. 리눅스는 이를 하나의 "on" 타이머로 보여 준다" → "`ss -o`는 이 가운데 재전송 계열(재전송·TLP 등)을 "on" 하나로 묶어 보여 준다. 지연 ACK 타이머는 "on"에 들지 않고, 지금의 ss(8)는 `delack`이라는 따로의 이름으로 적는다" | ss(8) "on : means one of these timers: TCP retrans timer, TCP early retrans timer and tail loss probe timer … delack : delayed ACK timer" <https://man7.org/linux/man-pages/man8/ss.8.html> · 리눅스 `net/ipv4/inet_diag.c` 가 `ICSK_TIME_RETRANS` · `ICSK_TIME_REO_TIMEOUT` · `ICSK_TIME_LOSS_PROBE` 에만 `IDIAG_TIMER_ON` 을, 지연 ACK 에는 `IDIAG_TIMER_DELACK` 을 준다 | 고침 |
+| `2-summary.md`:26 | 사실 | "재전송이 수십 번 반복되다가 약 15분 뒤에야" → "재전송이 열 번 넘게 반복되다가 약 15분 뒤에야 …(리눅스 기본값 기준)" | ip-sysctl `tcp_retries2` "would retransmit N times before killing the connection at the (N+1)th RTO" · 기본 15 <https://docs.kernel.org/networking/ip-sysctl.html>. RTO 가 1초에서 시작하면 1 + 2 + … + 64 = 127초 뒤 120초씩 일곱 번으로 14번쯤이다 — 수십 번이 아니다 | 고침 |
+| `2-summary.md`:286 | 사실 | 멱등한 요청을 다른 연결로 다시 보내면 테일 레이턴시가 준다(hedged request `[?]`) — 글이 단 `[?]`. 1차 출처를 찾지 않았다 | — | 확인하지 못함 |
+| `2-summary.md`:330 | 사실 | Java `SocketException: Connection timed out` `[?]` — 글이 단 `[?]`. 재전송 한도 끝의 읽기 · 쓰기에서 나는 글귀는 이 PC 에서 다시 만들지 못했다 | — | 확인하지 못함 |
+
+문장 다듬기: 1줄. `2-summary.md`:201 "왼쪽 끝(SND.UNA)이 오른쪽으로 민다" → "왼쪽 끝(SND.UNA)이 오른쪽으로 밀린다".
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 2.
+
+### 17-tcp-flow-control
+
+본 것: `2-summary.md` 336줄 · `1-question.md` 19줄 · `3-answer.md` 86줄.
+
+대조한 출처: RFC 9293 §3.3.1 · §3.8.4(MUST-26) · §3.8.6(SHLD-14 · MUST-34) · §3.8.6.1(MUST-36 · MAY-8 · MUST-37 · SHLD-29 · SHLD-30 · "printer ran out of paper") · §3.8.6.2.1(MUST-38 · 보내는 조건 넷 · Fs = 1/2) · §3.8.6.2.2(MUST-39 · `min( Fr * RCV.BUFF, Eff.snd.MSS )` · 버퍼의 세 부분), RFC 7323 §2.1 · §2.2 · §2.3, RFC 5681 §3.1, tcp(7)(`tcp_moderate_rcvbuf` · `tcp_adv_win_scale` · `tcp_window_scaling` · "prior to the listen(2) or connect(2) calls" · `TCP_USER_TIMEOUT`), socket(7)(`SO_RCVBUF` 두 배), ip-sysctl master · v6.4 · v6.5 · v6.15 · v6.16 · v6.17(`tcp_rmem` · `tcp_adv_win_scale` "Obsolete since linux-6.6"), snmp_counter(`TcpExtTCPToZeroWindowAdv` · `TcpExtTCPFromZeroWindowAdv`), ss(8)(`persist` · `rcv_space` · `skmem`), 리눅스 소스 master `net/ipv4/tcp_timer.c` `tcp_keepalive_timer`(`if (tp->packets_out || !tcp_write_queue_empty(sk)) goto resched;`) · `include/net/sock.h` · `include/linux/tcp.h`, Node.js `net` 문서("socket.write() always works … memory may grow"), Java 21 `WritableByteChannel.write` · `java.net.Socket`(`setSoTimeout` · `setReceiveBufferSize`), Cloudflare "When TCP sockets refuse to die", LWN 92727. 셈은 다시 했다(65,535 × 8 / 0.1 ≈ 5.2 Mbit/s · 1 Gbit/s × 100ms = 12.5MB · 200 Mbit/s × 150ms = 3.75MB · 512 << 7 = 65,536). 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:135 · 326 | 낡음 | `tcp_rmem` 의 max 기본값 "RAM에 따라 131072 ~ 32MB" 에 판이 없었다 → 그림 아래에 "위 그림의 max 기본값 상한 32MB는 리눅스 6.16부터의 값이다. 6.15까지의 커널 문서는 6MB로 적는다" 를 더하고, 근거 목록의 줄에도 같은 판을 적음 | ip-sysctl 의 v6.4 · v6.5 · v6.15 "Default: between 131072 and 6MB, depending on RAM size" · v6.16 · v6.17 · master "between 131072 and 32MB" <https://docs.kernel.org/networking/ip-sysctl.html>. 같은 영역의 03 이 이미 이렇게 적는다 | 고침 |
+| `2-summary.md`:247 | 이해 | "`tcp[14:2] = 0` 필터는 SYN이 아닌 세그먼트의 스케일 전 필드값이다. 스케일이 있어도 0은 0이다" (필터가 값이라고 읽히고, 필터는 SYN 도 가리지 않는다) → "`tcp[14:2]`는 스케일을 곱하기 전의 헤더 필드값이다. 스케일이 있어도 0은 0이므로 이 필터로 zero window를 잡을 수 있다" | 논리 · RFC 7323 §2.3(윈도 필드는 스케일 전의 값) | 고침 |
+| `2-summary.md`:282 | 사실 | 장비의 TCP 옵션 정규화 · "TCP 정리" 기능을 끈다 `[?]` — 글이 단 `[?]`. 장비마다 이름이 달라 한 출처로 확정하지 못했다 | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 18-tcp-congestion-control
+
+본 것: `2-summary.md` 362줄 · `1-question.md` 19줄 · `3-answer.md` 94줄.
+
+대조한 출처: RFC 5681 §3 · §3.1(IW · `cwnd += min (N, SMSS)` · "ACK Division" · LW · 식 (4)) · §3.2(단계 2 ~ 6 · Note) · §4.1(RW = min(IW,cwnd) · 버스트) · §4.2 · §4.3, RFC 6298 (5.3), RFC 9293 §3.8.2(MUST-19) · 부록의 SHLD-8, RFC 6928(식 (1) · Experimental), RFC 2001 §1, RFC 9438 §1 · §3.3 · §4.2 · §4.3 · §4.6 · §4.8 · §4.10 · §5.1 · §5.4, RFC 9406(Standards Track), RFC 8289 · RFC 8290(Experimental), draft-ietf-ccwg-bbr-07(2026-11-02 · 지금도 Active Internet-Draft · Intended status Experimental · "This document specifies version 3 of the BBR algorithm"), 리눅스 소스 master `include/net/tcp.h`(`TCP_INIT_CWND 10`) · `net/ipv4/tcp_cong.c` `tcp_slow_start` · `net/ipv4/tcp_output.c` `tcp_cwnd_restart` · `net/ipv4/Kconfig`(`DEFAULT_CUBIC` · `TCP_CONG_BBR` "It requires the fq ("Fair Queue") pacing packet scheduler") · `include/uapi/linux/tcp.h`, ip-sysctl(`tcp_congestion_control` · `tcp_slow_start_after_idle` · `tcp_min_rtt_wlen` 300), 커널 문서 sysctl/net(`default_qdisc`), systemd `sysctl.d/50-default.conf`, ss(8), bufferbloat.net "Introduction", HPBN "Building Blocks of TCP". TypeScript 모델의 세 값(1 · 3 · 7)은 다시 셈해 맞았다(685 세그먼트 · 10 + 20 + … + 320 = 630).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:111 | 질문정답 | 질문 5 가 "ACK 클럭으로 설명하라"고 묻는데, ACK 클럭이 무엇인지는 정답에만 있었다(정리 글은 표와 6절에서 풀이 없이 썼다) → 표 아래에 "*ACK 클럭(ACK clock)*: 수신자에 세그먼트가 도착할 때마다 ACK가 돌아오고, 송신자가 그 ACK에 맞춰 새 세그먼트를 내보내는 박자다. 망을 떠난 만큼만 새로 들여보내게 된다" 를 더함 | 정답 5 의 첫 줄 · RFC 5681 §3.1 "the "ACK clock" used by the TCP sender to release data into the network" · §4.1 "TCP cannot use the ACK clock to strobe new segments into the network, as all the ACKs have drained from the network" <https://www.rfc-editor.org/rfc/rfc5681> | 고침 |
+| `2-summary.md`:96 | 사실(근거 자리) | "이 방식을 **손실 기반**이라 한다(§3)" — 앞 문장들의 흐름으로는 RFC 5681 §3 인데, 그 문서에는 이 이름이 없다 → "(loss-based)이라 한다(RFC 9438 §5.4가 Reno와 CUBIC을 그렇게 부른다)" | RFC 5681 에는 "loss-based" 가 한 번도 나오지 않는다 · RFC 9438 §5.4 "Same as Reno, CUBIC is a loss-based congestion control algorithm" <https://www.rfc-editor.org/rfc/rfc9438> | 고침 |
+| `1-question.md`:13 | 구조 | 질문 9 "BBR은 손실 기반 알고리즘과 무엇을 신호로 쓰는가?" 는 조사가 어색하다("~ 과 달리" 의 뜻). 뜻은 통하므로 고치지 않음. 안: "BBR과 손실 기반 알고리즘은 각각 무엇을 신호로 쓰는가?" | 불변식 2 | 제안 |
+| `2-summary.md`:199 | 사실 | 앱 수준의 적응형 동시성 제한 `[?]` — 글이 단 `[?]` | — | 확인하지 못함 |
+| `2-summary.md`:304 | 사실 | 병목보다 조금 낮게 쉐이핑해 큐를 내 쪽으로 가져온다 `[?]` — 글이 단 `[?]` | — | 확인하지 못함 |
+| `2-summary.md`:323 | 사실 | 다른 알고리즘끼리는 버퍼 크기에 따라 한쪽이 더 가져간다 `[?]` — 글이 단 `[?]`. 초안의 본문에서 이 문장을 받치는 대목을 찾지 못했다 | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 3.
+
+### 19-tcp-termination-fin-rst-half-open
+
+본 것: `2-summary.md` 516줄 · `1-question.md` 19줄 · `3-answer.md` 122줄.
+
+대조한 출처: RFC 9293 §3.3.2(Figure 5 · Note 3) · §3.4.2("the MSL is taken to be 2 minutes") · §3.5.1(Figure 10) · §3.5.2(세 그룹 · "should enter the TIME-WAIT state") · §3.5.3 · §3.6(Figure 12 의 SEQ · ACK 값 · Figure 13 · MUST-12) · §3.6.1(MAY-1 · SHLD-3 · MUST-13) · §3.8.4(MUST-25 · MUST-28) · §3.10.7.4(challenge ACK · "All segment queues should be flushed"), RFC 1122 §4.2.2.13, RFC 2525 §2.17, 리눅스 소스 master `net/ipv4/tcp_input.c`(`tcp_reset()` 의 `TCP_CLOSE_WAIT` → `EPIPE` · "RFC 1122 says we MUST send a reset") · `net/core/stream.c` `sk_stream_error()` · `net/ipv4/tcp.c` `__tcp_close()`("As outlined in RFC 2525, section 2.17") · `net/ipv4/tcp_timer.c` `tcp_orphan_retries()` · `include/net/tcp.h`(`TCP_TIMEWAIT_LEN (60*HZ)`) · `include/net/inet_hashtables.h`, recv(2), send(2), signal(7), tcp(7)(`tcp_fin_timeout` 60 · `tcp_orphan_retries` 8 · keepalive 7200 · 75 · 9 · `TCP_USER_TIMEOUT`), ss(8), Bash 매뉴얼 "Exit Status", Oracle "Orderly Versus Abortive Connection Release in Java", OpenJDK `signals_posix.cpp`("Ignore SIGPIPE and SIGXFSZ"), Node.js `net` 문서(`allowHalfOpen` · `resetAndDestroy()` "Added in: v18.3.0, v16.17.0") · `process` 문서("'SIGPIPE' is ignored by default"), Go `os/signal` 문서, Cloudflare "When TCP sockets refuse to die"("they will remain in that state forever, even if the communication is broken" · "The connection indeed died at ~940 seconds"). 이 PC(리눅스 7.0)의 `tcp_orphan_retries` 가 0 임을 보았다. 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:59 | 이해 | "2번과 3번 사이에 B는 아직 데이터를 보낼 수 있다" — 글의 패킷 교환도에는 번호가 없다(RFC 의 Figure 12 에는 줄 번호가 있고, 거기서는 3번과 4번 사이다) → "둘째 세그먼트(B의 ACK)와 셋째 세그먼트(B의 FIN) 사이에" | 글의 그림 · RFC 9293 Figure 12(2 = A 의 FIN, 3 = B 의 ACK, 4 = B 의 FIN) <https://www.rfc-editor.org/rfc/rfc9293> | 고침 |
+| `2-summary.md`:449 | 사실 | "대략 `KEEPIDLE + KEEPINTVL × KEEPCNT`로 맞추라는 권고가 있다(Cloudflare)" → "user timeout을 `KEEPIDLE + KEEPINTVL × KEEPCNT`보다 조금 작게 두라는 권고가 있다" | 원문 "the only sensible USER_TIMEOUT value is slightly smaller than: TCP_KEEPIDLE + TCP_KEEPINTVL * TCP_KEEPCNT" <https://blog.cloudflare.com/when-tcp-sockets-refuse-to-die/> | 고침 |
+| `2-summary.md`:296 | 낡음 | `ss -o` 의 타이머 이름이 "`on`·`keepalive`·`timewait`·`persist`다" → "…·`persist`(제로 윈도 probe)·`delack`(지연 ACK)이고, 어느 것도 아니면 `unknown`이다" | 지금의 ss(8) "there are six kinds of timer names: on … keepalive … timewait … persist … delack : delayed ACK timer … unknown : none of the above timers" <https://man7.org/linux/man-pages/man8/ss.8.html> | 고침 |
+| `2-summary.md`:441 | 사실 | Java `SocketException: Connection timed out` `[?]` — 글이 단 `[?]`(16 의 같은 줄과 같은 것) | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 20-time-wait-and-close-wait
+
+본 것: `2-summary.md` 337줄 · `1-question.md` 19줄 · `3-answer.md` 96줄.
+
+대조한 출처: RFC 9293 §3.4.2 · §3.5.2 · §3.6(Case 2) · §3.6.1(MUST-13 · MAY-2 의 두 조건 · SHLD-4), RFC 6191(BCP 159), tcp(7)(`tcp_max_tw_buckets` · `tcp_tw_reuse` "Boolean; default: disabled" — 지금의 man-pages 6.20 도 그렇게 적는다 · `tcp_tw_recycle` "Linux 2.4 to Linux 4.11" · `tcp_rfc1337` · `tcp_fin_timeout`), ip-sysctl master(`tcp_tw_reuse` 0 · 1 · 2 와 "Default: 2" · `tcp_tw_reuse_delay` 1000 · `tcp_max_tw_buckets` "you _must_ not lower the limit artificially" · `tcp_fin_timeout` · `ip_local_port_range` 32768 · 60999), 리눅스 소스 master `include/net/tcp.h` · `net/ipv4/inet_timewait_sock.c`(`tw_timer` · ehash) · `net/ipv4/tcp_timer.c` `tcp_keepalive_timer`(CLOSE · SYN_SENT 만 뺀다), connect(2)(`EADDRNOTAVAIL`), accept(2)(`EMFILE`), getrlimit(2)("one greater than the maximum file descriptor number"), socket(7)(`SO_REUSEADDR`), IP_BIND_ADDRESS_NO_PORT(2const)("Linux 4.2"), ss(8)(`bucket`), OpenJDK `src/java.base/unix/native/libnio/ch/Net.c`(`EADDRNOTAVAIL` → `BindException`), Node.js `net` 문서, Bernat 2014("less than 10 MiB" · "2.5 MiB of additional memory" · "this duration is not tunable" · "useless for incoming connections" · "do not let clients close first"). 셈은 다시 했다(60999 − 32768 + 1 = 28,232 · ÷ 60 ≈ 470). 이 PC(리눅스 7.0)의 `tcp_tw_reuse` 2 · `ip_local_port_range` 32768 60999 를 보았다. 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+본 것 · 문제 없음(고친 곳 없음).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:134 | 사실 | 대부분의 서버 프레임워크는 `SO_REUSEADDR` 를 기본으로 켠다 `[?]` — 글이 단 `[?]`. 프레임워크마다의 일이라 한 출처로 확정하지 못했다 | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 묶음 04 의 합과 검사
+
+- 합: 사실 5 · 질문정답 1 · 낡음 2 · 이해 2 · 문장 1 · 구조 제안 1 · 확인하지 못함 8. 질문의 글은 한 곳도 고치지 않았다. 정답 파일도 고친 곳이 없다(고친 열한 곳이 모두 `2-summary.md`).
+- 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(다섯 모두 10)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
+
+### 다음 묶음이 알아야 할 것
+
+- 21 의 정리 글 132줄 · 225줄과 정답 61줄 · 81줄이 Cloudflare 의 권고를 "`KEEPIDLE + KEEPINTVL × KEEPCNT`로 맞춘다" 로 적는다. 원문은 "slightly smaller than" 이다(19 에서 고친 것과 같은 문장) — 21 을 볼 때 맞춘다.
+- `ss -o` 의 타이머 이름은 지금 여섯이다(`delack` 이 더해졌다). "on" 은 재전송 · early retransmit · TLP 만 뜻한다. 뒤 주제(21 · 22)가 타이머 이름을 늘어놓거나 지연 ACK 를 "on" 에 넣으면 같은 식으로 본다.
+- 글이 "돌려 보면 ~ 가 보인다"고 적은 예시의 수는 글의 코드를 그대로 돌려 본다(16 의 RTO 예시는 코드가 내는 값과 어긋났다). 받아 둔 JDK 21 로 컴파일된다.
+- 판에 달린 기본값이 판 없이 적힌 곳이 하나 더 나왔다(17 의 `tcp_rmem` — 6.16 에서 6MB → 32MB). 태그별 `ip-sysctl.rst`(v6.4 · v6.5 · v6.15 ~ v6.19 · v7.0 · master)가 받아 둔 원문에 있다.
+- 근거의 "(§3)" 처럼 문서 이름 없이 절 번호만 적힌 곳은 앞 문장의 문서로 읽힌다. 그 문서에 그 낱말이 있는지 원문에서 찾아본다(18 에서 하나).
+- 이 다섯 주제의 `[?]` 여덟은 모두 글이 스스로 단 것이고, 운영 경험의 일반화이거나 런타임의 글귀라 1차 출처로 확정하지 못했다.
