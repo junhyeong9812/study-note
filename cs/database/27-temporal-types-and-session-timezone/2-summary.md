@@ -99,7 +99,7 @@ DB 세션 시간대와 별개로 **드라이버**도 변환을 한다. 계층이
 
 - **MySQL Connector/J 8.0.23+**(문서 6.3.11 Datetime types processing)
   - `preserveInstants`(기본 true): `java.sql.Timestamp`·`OffsetDateTime` 같은 순간 값을 순간 그대로 보존하려고 변환한다.
-  - `connectionTimeZone`(기본 `LOCAL`): 드라이버가 "DB 세션 시간대"를 무엇으로 가정할지. `LOCAL`이면 **JVM 기본 시간대와 같다고 가정**한다.
+  - `connectionTimeZone`(기본 `LOCAL`): 드라이버가 "DB 세션 시간대"를 무엇으로 가정할지. `LOCAL`이면 **JVM 기본 시간대와 같다고 가정**한다. `SERVER`로 두면 서버 세션 변수(`time_zone`·`system_time_zone`)에서 세션 시간대를 알아내려 한다.
   - `forceConnectionTimeZoneToSession`(기본 false): true면 그 시간대를 세션 `time_zone`에 실제로 설정한다.
   - 함정: 기본 조합(`LOCAL` + force=false)에서 JVM은 KST, 서버 세션은 UTC이면 가정이 틀린다. 드라이버는 변환하지 않고, 서버는 받은 글자를 UTC로 읽는다 → 9시간 밀림.
   - `serverTimezone`은 8.0.23부터 `connectionTimeZone`의 별칭이다.
