@@ -287,3 +287,92 @@
 - **원본 주석의 풀이가 식과 어긋나는 곳**이 또 나왔다(13 의 "41비트를 넘기면 노드 자리를 침범" — 시각은 윗자리라 부호 비트로 넘친다 · 11 의 "갱신이 토큰을 올리면 낡은 쓰기가 통과" — 거절되는 것은 같은 점유의 쓰기다). 비트 식 · 토큰 비교는 작은 스크립트로 옮겨 극단 값을 넣어 본다.
 - **다른 상자를 가리키는 번호**("15번 B-트리" · "12번 스킵 리스트" · "34번 의존성 해석기")는 원본 과제의 data-structure 상자 번호다 — 이 영역의 번호와 겹치면 "data-structure" 를 앞에 붙인다. 16 뒤의 주제에도 있을 것이다.
 - 다른 영역에 알릴 것: `cs/distributed/05-logical-clocks/2-summary.md` 273줄의 "참고" 가 14 의 "실무 예: DynamoDB/Riak의 버전 벡터" 를 어긋난 원본으로 인용한다 — 이번에 그 줄을 바로잡았으니 그 참고도 맞춰야 한다.
+
+## 묶음 04 (2026-12-23)
+
+기준 `origin/main` a6b11ef7(앞 묶음들의 커밋 위에서 이어 함). 주제는 넷(16 ~ 19 — 이 영역의 마지막 번호 주제)이고, 넷 모두 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 네 주제 모두 제목 줄의 diff 가 비어 있고, 질문 · 정답의 번호와 수(13 · 12 · 11 · 15) · 파일 목록이 `origin/main` 과 같다. `1-question.md` 는 네 주제 모두 고치지 않았다. 원본 과제의 impl 과 테스트를 따로 복사해 JDK 21.0.5 로 돌렸다(16 ~ 19 차례로 19 · 18 · 17 · 15, 실패 · 건너뜀 0) — 글의 수는 그 출력과 맞대었고, 원본 주석의 풀이가 의심스러운 곳은 impl 을 한 줄만 바꾼 변형을 만들어 돌려 보았다. 뼈대(TODO 상태)의 "N개 중 M개가 실패한다" 는 돌리지 않았다. 받아 둔 출처 원문과 스크립트는 저장소에 싣지 않았다.
+
+### 16-event-sourcing
+
+본 것: `2-summary.md` 348줄 · `1-question.md` 146줄 · `3-answer.md` 300줄 = 794줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:215 · 218, 3-answer.md:42 · 244 | 사실 | 스레드 8개 × 50번에 "성공 400건·충돌로 거절 146건이 나온다" → "146건 나왔다(README의 측정 — 충돌 수는 돌릴 때마다 다르다)" + 정리 글에 "같은 테스트를 JDK 21.0.5로 열한 번 다시 돌리니 59\~129건" 한 줄 | 테스트 `concurrentAppendsNeverLoseEvents` 는 실제 스레드 8개가 겨루므로 충돌 수가 정해져 있지 않다(단언은 성공 400 · 잔액 400 · 버전 401 뿐). 다시 돌린 열한 번: 59 · 64 · 70 · 78 · 78 · 84 · 92 · 99 · 105 · 129 · 129, 성공은 늘 400. 원본 과제에 남아 있는 예전 출력은 119, README 는 146 | 고침 |
+| 2-summary.md:106 | 질문정답 | 버전 검사 없이 붙이면 "순서가 뒤엉킬 뿐이고, 접은 상태가 틀린다" 뒤에 예 한 줄을 더함 — "둘이 똑같이 잔액 1000을 보고, 한쪽이 900 출금을 붙인 뒤 다른 쪽이 1000 출금을 그대로 붙이면 접은 잔액이 -900" | 질문 1 의 "정확히 무엇이 잘못되는가" 의 답(검증을 통과한 적 없는 상태)이 정답에만 있었다. 같은 차례로 `EventStore.append` 를 "지금 버전" 으로 두 번 부르면 사건 넷이 그대로 남고 접은 잔액이 -900(스크립트로 확인) | 고침 |
+| 2-summary.md:145 | 이해 | "계좌를 닫고 같은 번호로 다시 열면(… 스트림이 실제로 생긴다)" 뒤에 "이 구현의 `open`은 닫힌 계좌도 '이미 있는 계좌'로 거절하므로, 이런 스트림은 서비스를 거치지 않고 저장소에 바로 붙이는 경로(스트림 이름을 다시 쓰는 마이그레이션 등)에서 생긴다" 를 더함 | 같은 글의 "같은 계좌를 두 번 열면 거절해야 한다" 와 맞부딪혀 보였다. `AccountService.open` 은 `state.exists()`(계좌 id 가 있음)면 거절한다 — 열고 · 넣고 · 닫은 뒤 `open` 을 부르면 "이미 있는 계좌다"(돌려 확인). 테스트 `openedResetsTheState` 도 저장소에 직접 붙이고, 주석이 "스트림 이름을 재사용하는 마이그레이션" 을 든다 | 고침 |
+| 2-summary.md:248 | 낡음 | "실제 시스템 — EventStoreDB" → "KurrentDB(옛 이름 EventStoreDB)" | 공식 저장소 README: "Event Store – the company and the product – are rebranding as Kurrent." · "EventStoreDB will be referred to as KurrentDB"(<https://github.com/kurrent-io/KurrentDB>) | 고침 |
+| 2-summary.md:286 | 구조 | 장애 3 의 "(정답 6번 참고)" — 정리 글이 정답 파일을 가리킨다 → 같은 글의 「동작 — 낙관적 잠금」 절을 가리키는 안 | 규칙 글은 세 파일을 섞지 않게 한다. 가리킴말만이라 고치지 않았다 | 제안 |
+| 2-summary.md:16 · 49 · 51 · 248 | 구조 | git 비유가 네 곳에 나오고 그 가운데 한 곳(49줄 "현재 코드는 재생 결과")만 틀린 채 남아 아래의 "⚠ 정정" 상자가 바로잡는다 → 49줄을 16줄의 말로 맞추고 상자를 없애는 안 | 글의 큰 줄기와 상자의 꼴이라 고치지 않았다 | 제안 |
+| 2-summary.md:321 | — | Kleppmann 『DDIA』 1판 11장 "Stream Processing" · Axon Framework | 책과 Axon 문서는 열지 않았다 | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 셋이 impl(`EventStore` · `AccountProjection` · `AccountService`)과 같다 · 테스트 수 19 · 재생 결과 −4000 · 사건 4개 · "기대 1, 실제 2" · 접기 횟수 10 / 100 / 1,000 / 10,000 · 스냅샷 뒤 501개 · Fowler "Event Sourcing" 의 날짜("12 December 2005" — <https://martinfowler.com/eaaDev/EventSourcing.html>) · Pro Git 의 "Git Objects" 절(<https://git-scm.com/book/en/v2/Git-Internals-Git-Objects>).
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 17-timeseries
+
+본 것: `2-summary.md` 330줄 · `1-question.md` 135줄 · `3-answer.md` 271줄 = 736줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:114–115, 3-answer.md:100–101 | 사실 | 이미 접힌 구간의 값을 넣으면 "같은 값이 두 번 세어지거나 요약이 두 갈래로 나뉜다" → "이미 접힌 자리에 가는 버킷이 다시 생겨 같은 구간의 요약이 두 갈래로 나뉘고, 이미 접어 둔 구간의 답이 뒤늦게 달라진다" + "원본의 '두 번 세어진다' 는 이 구현에서 일어나지 않는다" | `record` 의 버리는 줄만 뺀 변형을 돌림: `record(0,1)` → 3시간 뒤 `rollUp` → `record(0,999)` 뒤 `summarize(0,1h)` 는 2개(값 1 과 999 가 한 번씩), 가는 `{0: 1개}` · 굵은 `{0: 1개}`, 다시 `rollUp` 하면 굵은 `{0: 2개}`. `summarize` 는 가는 쪽과 굵은 쪽을 한 번씩만 더하고 `rollUp` 은 합친 뒤 가는 쪽에서 지우므로 한 값이 두 번 들어갈 길이 없다. 질문 글의 TODO 인용은 원문이라 그대로 두었다 | 고침 |
+| 2-summary.md:163–164, 3-answer.md:114–115 | 사실 | 컷오프에 걸린 버킷을 접으면 "그 버킷으로 늦게 도착하는 값이 버려지기 시작한다(lateDrops 증가)" → "README 는 그렇게 적지만, 이 구현의 `record` 는 시각만 보므로 아직 보존 기간 안의 값은 버려지지 않고 방금 접힌 자리에 가는 버킷을 다시 만든다" | `headMap(cutoff, true)` 로 바꾼 변형: 지금 = 1시간 1분에 `rollUp` 하면 1분 버킷까지 접힘 → `record(1분 30초, 7)` 뒤 `lateDrops` 0, 가는 `{60000: 1개}` 가 새로 생김. `record` 의 버리는 조건은 `at < now − retention` 하나뿐이다 | 고침 |
+| 2-summary.md:116–117 | 이해 | "버릴지는 시각만으로 정한다(`at < 지금 - 보존기간`) — 그 구간이 실제로 접혔는지는 보지 않는다 … 컷오프에 걸려 아직 안 접힌 버킷의 값도 이 선보다 앞이면 버려진다" 를 더함 | 전체 흐름의 "at 이 이미 접힌 구간이면 버림" 과 코드의 조건이 다르다. 원래 impl 로 지금 = 1시간 1분 30초에 `record(1분 10초, 9)` 를 넣으면 1분 버킷이 아직 가는 쪽에 있는데도 `lateDrops` 1 | 고침 |
+| 2-summary.md:170 | 사실 | 배수가 아니면 "굵은 버킷 하나가 가는 버킷 여럿에 걸쳐, 접을 때 값이 두 굵은 버킷에 나뉘어 들어가 합계가 틀린다" → "가는 버킷 하나가 굵은 버킷 둘의 경계에 걸친다 — 버킷은 통째로만 합칠 수 있어 그 값이 한쪽 굵은 버킷에 몰려 들어가고, 굵은 버킷마다의 합계가 틀린다" | 굵은 버킷이 가는 버킷 여럿을 담는 것은 배수일 때도 같다. `rollUp` 은 `bucketStart(start, coarse)` 한 곳에 통째로 합친다 — 가는 60초 · 굵은 90초면 가는 `[60,120)` 이 굵은 `[0,90)` 에 통째로 들어가 90 ~ 119초의 값이 옆 칸에 실린다(전체 합은 그대로). 정답 2 의 풀이와 같은 뜻으로 맞춤 | 고침 |
+| 2-summary.md:45 | 사실 | "실무 예: Prometheus·InfluxDB의 다운샘플링/보존 정책" → "InfluxDB의 다운샘플링·보존 정책, Prometheus의 보존 기간(다운샘플링은 Thanos 같은 바깥 구성요소가 한다)" | 같은 글 16줄과 어긋났다. Prometheus 의 storage 문서에는 보존(`--storage.tsdb.retention.time` · `.size`)만 있고 "downsampl" 이 한 번도 없다(<https://github.com/prometheus/prometheus/blob/main/docs/storage.md>) · Thanos: "Compactor is also responsible for downsampling of data."(<https://github.com/thanos-io/thanos/blob/main/docs/components/compact.md>) · InfluxDB v2 문서: "In previous versions of InfluxDB, continuous queries filled this role."(<https://github.com/influxdata/docs-v2/blob/master/content/influxdb/v2/process-data/common-tasks/downsample-data.md>) | 고침 |
+| 3-answer.md:225 | 질문정답 | "원본의 '19번 확률적 집계' 는 … 현재 저장소의 19번은 graceful-shutdown 이다 — 원본의 낡은 참조로 보인다" → "이 영역의 19번이 아니라 data-structure 상자의 19번 — `data-structure/19-probabilistic-counting` 이다" | 낡은 참조가 아니라 다른 상자의 번호다 — 원본 과제의 data-structure 19번이 `19-probabilistic-counting`, 32번이 `32-inverted-index` 이고 이 저장소에도 같은 폴더가 있다 | 고침 |
+| 2-summary.md:207 · 269 · 306, 3-answer.md:46 · 232 | 이해 | "32번 역색인" · "19번 확률적 집계" · "32-inverted-index" → 앞에 "data-structure" 를 붙임 | 이 영역의 19번은 graceful-shutdown 이고 32번은 없다 | 고침 |
+| 2-summary.md:100 | 이해 | "지금이 3시간째. [0,1h)는 이미 접혔다" → "[0,2h)는 이미 접혔다" | 바로 아래 그림의 굵은 버킷이 `[0h] [1h]` 둘이다. 보존 1시간에 지금이 3시간이면 컷오프는 2시간 | 고침 |
+| 2-summary.md:246, 3-answer.md:268 | 이해 | "버킷 수 = 시계열 수 × 버킷 수" → "전체 버킷 수 = 시계열 수 × 시계열 하나의 버킷 수" | 같은 낱말이 양쪽에 있어 뜻이 통하지 않았다 | 고침 |
+| 2-summary.md:207 | 이해 | "버킷은 TreeMap에서 시각으로 바로 찾는다" 뒤에 "(가는 버킷 쪽 — 이 구현은 굵은 버킷을 전부 돌며 겹치는지 본다)" 를 더함 | `summarize`: 가는 쪽은 `fine.subMap(from, true, to, false)`, 굵은 쪽은 `coarse.entrySet()` 을 전부 돈다 | 고침 |
+| 1-question.md:6번(둘째 줄) | 구조 | "전부 훑는 베이스라인은 32번 역색인의 무엇과 같은 자리인가?" → "data-structure 32번 역색인" 으로 적는 안 | 질문의 글은 틀린 사실이 아니라 고치지 않았다(정답에서 상자를 밝혔다) | 제안 |
+| 2-summary.md:273 | 구조 | 분위수 카드의 "인덱스를 한 칸 틀리면 1분위가 한 바퀴 돌아 최소가 나온다" — `q × 개수` 로 잡으면 먼저 범위를 벗어나고, 나머지 연산으로 감쌌을 때에만 한 바퀴 돈다(정답 1 에만 있다) → 카드에 그 전제를 한 마디 넣는 안 | 원본 TODO 의 문장이고 질문 1 이 묻는 대목이라 카드는 그대로 두었다 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 넷이 impl(`RawSeries` · `RollingSeries`)과 같다 · 테스트 수 18 · 86,400점 대 24버킷(가는 0 · 굵은 24) · `60개 평균 100.0 (0.0 ~ 6000.0)` · 원본의 중앙값 0 · 중앙값 1 / 100 / 전체 1 · 두 중앙값의 평균 50.5 · 평균 100(1개) + 평균 0(4개) = 20 · 앞 10분을 물으면 60개 · 600점을 훑음 · `bucketStart(-1, 1분) = -1분` · Graphite whisper("Whisper allows for higher resolution (seconds per point) of recent data to degrade into lower resolutions for long-term retention" — <https://github.com/graphite-project/whisper>) · RRDtool("New values are written to the Round Robin Archive in, you guessed it, a round robin manner." — <https://oss.oetiker.ch/rrdtool/doc/rrdtool.en.html>) · t-digest("can be used with map-reduce very easily because digests can be merged" — <https://github.com/tdunning/t-digest>) · HdrHistogram `add`("Add the contents of another histogram to this one." — <https://github.com/HdrHistogram/HdrHistogram>).
+- 갈래별 수: 사실 4 · 질문정답 1 · 낡음 0 · 이해 5 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 18-blockchain
+
+본 것: `2-summary.md` 305줄 · `1-question.md` 132줄 · `3-answer.md` 270줄 = 707줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:10–11 · 41, 3-answer.md:39–40 | 사실 | 맨 위 그림 "#1 의 내용을 고치면 … '#2 부터 깨짐'" · "블록 5 의 내용을 고친다 … 검사하면 '#6 부터 깨짐'" → "저장된 해시를 그대로 뒀으면 그 칸부터(#1 · #5), 해시까지 고쳤으면 다음 칸부터(#2 · #6)". 정답 1 에도 같은 말을 한 줄 더함 | 같은 글의 「검사」 절과 어긋났다("3번 칸의 내용만 고쳤다: #3 부터 깨짐"). `verify` 는 칸마다 앞 해시보다 먼저 `sha256(payload)` 와 저장된 해시를 견준다. 다시 돌린 출력: "3번 칸을 고쳤더니: #3 부터 깨짐: 내용과 해시가 안 맞는다" · "3번 칸의 해시까지 고쳤더니: #4 부터 깨짐: 앞 해시가 안 맞는다" | 고침 |
+| 2-summary.md:198–199, 3-answer.md:187–189 | 사실 | nonce 넘침 "난이도가 높으면 실제로 도달할 수 있다" · "long 이 오버플로하면 음수로 돌아 같은 nonce 들을 다시 도는 무한 루프" → "이 구현의 nonce 는 `long` 이고 난이도 상한이 6(평균 16^6 ≈ 1,678만 번)이라 2^63 에는 닿지 않는 방어 코드다 — 원본 TODO 의 말은 nonce 가 32비트일 때의 이야기(난이도 8 의 평균 16^8 = 2^32 번이 `int` 의 끝 2^31 을 넘는다)" | impl: `long nonce` · 생성자가 `difficulty > 6` 이면 던진다 · 넘치면 `Long.MIN_VALUE` 부터 음수를 지나가므로 "같은 nonce 를 다시 돈다" 도 2^64 번 뒤의 일이다. 16^6 = 16,777,216 · 16^8 = 4,294,967,296 = 2^32 | 고침 |
+| 2-summary.md:186 · 189 · 193, 3-answer.md:180 · 221 | 사실 | 측정 표 옆 "한 단계마다 약 16배" · "대략 16배씩 자란다" → "기대값으로 한 단계마다 16배" + "이 측정의 비는 약 19.6배·9.2배·11.9배 — 10칸뿐이라 운에 따라 흔들린다. 200칸이면 15.6\~16.3배" | 12 → 235 → 2,173 → 25,807 의 비가 19.6 · 9.2 · 11.9 다(다시 돌린 출력이 글의 수와 같다 — 입력이 정해져 있어 매번 같다). 같은 impl 로 200칸: 202 · 3,174 · 49,573 · 778,491 · 12,668,743(비 15.7 · 15.6 · 15.7 · 16.3) | 고침 |
+| 3-answer.md:253 | 낡음 | "(RFC 6962 — Merkle audit proof·consistency proof)" 뒤에 "2021년의 RFC 9162가 6962를 대체했고 audit proof를 inclusion proof라 부른다" 를 더함 | RFC 9162(December 2021): "This document obsoletes RFC 6962." · 2.1.3 "Merkle Inclusion Proofs" · 2.1.4 "Merkle Consistency Proofs"(<https://www.rfc-editor.org/rfc/rfc9162.txt>) · RFC 6962 의 2.1.1 "Merkle Audit Paths" · 2.1.2 "Merkle Consistency Proofs" | 고침 |
+| 2-summary.md:16 | 낡음 | "작업 증명이 그 비용을 키운다. 실무 예: … 비트코인·이더리움" → "이더리움(이더리움은 2022년 9월부터 작업 증명 대신 지분 증명을 쓴다 — 칸이 앞 칸의 해시를 담는 구조는 그대로다)" | ethereum.org: "The Merge was executed on September 15, 2022. This completed Ethereum's transition to proof-of-stake consensus, officially deprecating proof-of-work" · 블록 문서의 `parent_hash`("hash of the parent block")(<https://github.com/ethereum/ethereum-org-website/tree/dev/public/content>) | 고침 |
+| 2-summary.md:183 | 이해 | "난이도 0: 12회" 옆에 "10칸 + 제네시스 2회(부모 생성자에서 한 번, 난이도를 넣어 다시 한 번)" 를 더함 | 10칸에 12회인 까닭이 정리 글에 없었다. 테스트 `zeroDifficultyMeansNoWork`: `assertEquals(chain.size() + 1, chain.hashCalls())` 와 그 주석 | 고침 |
+| 2-summary.md:166 | 이해 | 작업 증명 그림(nonce=2 에서 "00c…") 앞에 "(아래의 nonce와 해시 값은 설명용 예시)" 를 더함 | 규칙 글: 설명용으로 든 수치는 "(예시)" 를 붙인다. 난이도 2 는 평균 256번이 든다 | 고침 |
+| 2-summary.md:101 · 286, 3-answer.md:57 · 63 | 이해 | "05번 해시맵" · "27번 머클 트리" → 앞에 "data-structure" 를 붙임 | 이 영역의 05번은 backpressure 이고 27번은 없다 | 고침 |
+| 1-question.md:1번(둘째 줄) | 구조 | "블록 5의 내용을 고치면 왜 블록 6에서 티가 나는가?" — 이 구현의 검사는 5번에서 먼저 잡는다 → "블록 5의 내용과 해시를 고치면 왜 블록 6에서 티가 나는가?" 로 바꾸는 안 | 사슬의 원리를 묻는 질문으로는 통하고 정답에서 풀었으므로 질문의 글은 그대로 두었다 | 제안 |
+| 1-question.md:5번(둘째 줄) · 1번(여섯째 줄) | 구조 | "27번 머클 트리" · "05번 해시맵" → "data-structure" 를 붙이는 안 | 질문의 글이라 고치지 않았다 | 제안 |
+| 2-summary.md:275 | — | Haber & Stornetta(Journal of Cryptology, 1991)가 "해시 사슬로 문서 시점을 증명한 원형" | 논문은 열지 않았다. 비트코인 백서가 인용한다는 것은 확인("[3] S. Haber, W.S. Stornetta, "How to time-stamp a digital document," In Journal of Cryptology, vol 3, no 2, pages 99-111, 1991." — <https://bitcoin.org/bitcoin.pdf>) | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 넷이 impl(`HashChain` · `ProofOfWorkChain`)과 같다 · 테스트 수 17 · 1000칸에 1,001회 · 500번부터 501회 · 12 / 235 / 2,173 / 25,807 · "번호만 99 로 바꿨더니: #2 부터 깨짐" · 검사의 차례(번호 → 내용과 해시 → 앞 해시 → 작업 증명) · 비트코인의 난이도 조정("Every 2,016 blocks … The ideal value is 1,209,600 seconds (two weeks)." — <https://developer.bitcoin.org/devguide/block_chain.html>) · CloudTrail 다이제스트("Each digest file contains … the digital signature of the previous digest file." — <https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-digest-file-structure.html>).
+- 갈래별 수: 사실 3 · 질문정답 0 · 낡음 2 · 이해 3 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 19-graceful-shutdown
+
+본 것: `2-summary.md` 315줄 · `1-question.md` 140줄 · `3-answer.md` 259줄 = 714줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:126 · 169, 3-answer.md:227–228 | 사실 | "`terminationGracePeriodSeconds`는 SIGTERM 뒤 SIGKILL까지의 유예" → "종료가 시작된 때부터 SIGKILL까지의 유예다 — `preStop`이 돌기 전부터 센다". 정리 글의 실제 시스템 줄 · SIGTERM 카드에도 같은 뜻을 넣고, readiness 풀이에 "삭제로 종료가 시작된 Pod는 probe와 상관없이 EndpointSlice에서 `ready`가 false로 바뀐다" 를 더함 | Kubernetes 문서(Container Lifecycle Hooks): "The Pod's termination grace period countdown begins before the `PreStop` hook is executed" · "This grace period applies to the total time it takes for both the `PreStop` hook to execute and for the Container to stop normally."(<https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/>) · Termination of Pods: "Terminating endpoints always have their `ready` status as `false`"(<https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/>). 같은 글의 장애 2("유예 시간 ≥ 전파 대기 + 배수 기한 + 여유")는 이미 이 뜻이다 | 고침 |
+| 2-summary.md:199, 3-answer.md:175–176 | 사실 | 기한 표의 "400ms -> 3건 잃음 <- 평균쯤으로 잡아도 잘린다" → "요청 시간(500ms)보다 짧으면 셋 다 잘린다". 정답 6 의 "400ms 에서도 3건을 그대로 잃는 것이 그 증거다" → "이 측정은 요청 셋이 모두 500ms 라, 그보다 짧은 400ms 에서는 3건을 전부 잃는다" + "평균보다 오래 걸리는 요청이 대략 절반(분포가 치우치면 달라진다)" | 테스트 `aGenerousDeadlineLosesNothing`: 요청 셋이 모두 500ms 시점에 끝난다 — 400ms 는 평균(500ms)이 아니라 그보다 짧은 값이고, 잃는 것은 절반이 아니라 전부다. "평균이면 절반" 은 README 의 일반론이라 한정어만 더했다 | 고침 |
+| 2-summary.md:169 | 낡음 | "Spring Boot `server.shutdown=graceful`" 뒤에 "(3.4부터는 이 값이 기본이고 끄려면 `immediate`)" 를 더함 | Spring Boot 문서: "Graceful shutdown is enabled by default with all three embedded web servers" · "To disable graceful shutdown, configure the `server.shutdown` property … `immediate`"(<https://github.com/spring-projects/spring-boot/blob/main/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/graceful-shutdown.adoc>) · 3.4 릴리스 노트: "Graceful shutdown of the embedded web server … is now enabled by default."(<https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.4-Release-Notes>) | 고침 |
+| 2-summary.md:114–115 | 이해 | 「우아한 종료」 절의 전 상태는 처리 중 3건(`r1, r2, r3`)인데 후 상태의 보고가 "300ms 기다려 10건 완료" → "…ms 기다려 3건 완료 (거절 n)" + "(처리 중 10건으로 잰 README 의 측정에서는 '300ms 기다려 10건 완료')" | 한 걸음씩 따라가는 그림의 앞뒤 건수가 달랐다. 10건 · 300ms 는 다른 테스트(나란히 비교)의 출력이다 | 고침 |
+| 2-summary.md:240 | 구조 | 장애 2 의 "증상은 정답 7번의 '신호를 못 받은 경우'와 같다" — 정리 글이 정답 파일을 가리킨다 → 같은 글의 「한계」 절을 가리키는 안 | 16 의 "정답 6번 참고" 와 같은 꼴 | 제안 |
+| 네 주제의 2-summary.md 끝 「관련 주제·근거」 · 「관련 자료」, 19 의 3-answer.md 끝 | 구조 | 원본 과제의 절대 경로(개인 PC 의 홈 폴더)가 본문에 적혀 있다 → 저장소 이름과 상대 경로만 남기는 안 | 이 저장소는 공개다. 01 ~ 15 에도 같은 줄이 있고 영역 전체의 꼴이라 이번에 손대지 않았다 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 넷이 impl(`AbruptServer` · `GracefulServer`)과 같다 · 테스트 수 15 · "0ms 기다렸는데 10건이 남았다" · "300ms 기다려 10건 완료" · 기한 100 / 400 / 600ms 에 3 / 3 / 0건 · 누적 완료 5 에 보고된 완료 3 · 배수 중 100건 거절 · 처리 중 집합이 `LinkedHashSet` + `synchronized` · 쿠버네티스 유예의 기본 30초("The default `terminationGracePeriodSeconds` setting is 30 seconds.") · `preStop` 이 SIGTERM 보다 먼저("the hook must complete before the TERM signal to stop the container can be sent") · PID 1("A process running as PID 1 inside a container is treated specially by Linux: it ignores any signal with the default action." — <https://github.com/docker/cli/blob/master/docs/reference/commandline/container_run.md>) · Go `http.Server.Shutdown`("Shutdown gracefully shuts down the server without interrupting any active connections. Shutdown works by first closing all open listeners, then closing all idle connections") · Java `ExecutorService.shutdown`("This method does not wait for previously submitted tasks to complete execution. Use `awaitTermination` to do that.") · `reliability/14-graceful-shutdown` 의 Spring Boot 3.3 / 3.4 기본값 풀이와 어긋나지 않음.
+- 갈래별 수: 사실 2 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 묶음 04 의 합과 다음 묶음이 알아야 할 것
+
+- 합: 본 줄 2,951 · 사실 10 · 질문정답 2 · 낡음 4 · 이해 10 · 문장 0 · 구조 제안 8 · 확인하지 못함 2.
+- **원본 주석이 "이렇게 하면 이런 일이 난다" 고 적은 곳은 impl 을 그 한 줄만 바꿔 돌려 본다.** 17 의 둘(늦은 값을 안 버리면 "두 번 세어진다" · 일찍 접으면 "버려지기 시작한다")은 돌려 보니 일어나지 않았다 — 변종 실험의 결과(테스트가 잡는다)와 주석의 풀이(왜 잡히나)는 다른 것이다.
+- **스레드가 겨루는 측정의 수는 한 번의 값이다**(16 의 충돌 146 — 다시 돌리면 59 ~ 129). 입력이 정해진 측정(18 의 해시 횟수 · 17 의 버킷 수)은 다시 돌려도 같다. 글이 "나온다" 고 단정한 수가 어느 쪽인지 테스트를 읽어 가른다.
+- **작은 표본의 비를 이론값으로 적은 곳**(18 의 "약 16배" — 10칸의 비는 9.2 ~ 19.6)은 표본을 키워 한 번 더 돌려 이론값에 붙는지 보고, 글에는 "기대값" 과 "이 측정의 비" 를 갈라 적는다.
+- 이 영역의 번호 주제는 19 로 끝난다. 남은 것은 번호 없는 셋(`deadline-propagation` · `failure-at-scale` · `failure-modes`)이다.
+- 다른 영역에 알릴 것: `cs/systems/event-sourcing/2-summary.md` 350줄의 "EventStoreDB, Axon 등" — 제품 이름이 KurrentDB 로 바뀌었다(16 과 같은 사실).
