@@ -66,7 +66,7 @@ RPC 프레임워크가 해 주는 것은 "전화 거는 절차"다. "언제 포�
 - gRPC over HTTP/2 명세(grpc/grpc `doc/PROTOCOL-HTTP2.md`)
   - `grpc-timeout`: 최대 8자리 정수 + 단위(H·M·S·m·u·n).
   - 메시지마다 1바이트 압축 플래그와 4바이트 길이가 앞에 붙는다.
-  - 결과는 트레일러의 `grpc-status`·`grpc-message`에 있다. 정상 gRPC 응답의 HTTP 상태는 200이다.
+  - 결과는 트레일러의 `grpc-status`·`grpc-message`에 있다. gRPC 서버가 낸 응답은 `grpc-status`가 오류여도 HTTP 상태가 200이다.
 - 그래서 HTTP 상태 코드만 세는 L7 지표·로그는 gRPC 오류를 놓친다. `grpc-status`를 따로 봐야 한다.
 - 다중화·흐름 제어·GOAWAY 같은 HTTP/2 자체 동작은 [network/36-http2-multiplexing](../../network/36-http2-multiplexing/2-summary.md).
 
@@ -268,10 +268,10 @@ class StatusMappingInterceptor implements ServerInterceptor {
 grpcurl -plaintext -max-time 0.5 localhost:50051 list
 grpcurl -plaintext -max-time 0.5 -d '{"id":"ord_123"}' localhost:50051 shop.OrderService/GetOrder
 # 연결 편중: 서버별 RPC 수 지표(이름은 예시)를 Pod별로 비교
-#   grpc_server_handled_total{grpc_code!="OK"} by (pod)
+#   sum by (pod) (rate(grpc_server_handled_total[1m]))            ← 오류만 보려면 {grpc_code!="OK"}를 붙인다
 ```
 
-- 오류 지표는 HTTP 상태가 아니라 `grpc-status`(코드별)로 본다. 정상 gRPC 응답의 HTTP 상태는 200이다.
+- 오류 지표는 HTTP 상태가 아니라 `grpc-status`(코드별)로 본다. gRPC 서버가 낸 응답은 오류여도 HTTP 상태가 200이다.
 
 ## 장애 시나리오와 대처
 
