@@ -1,6 +1,7 @@
 # Rust — 그 뒤 (2026-12 기준)
 
-> 기준일은 **2026-12-10**이다. 처음 판은 **2026-09-20**까지를 담았다.\
+> 기준일은 **2026-12-22**이다. 처음 판은 **2026-09-20**까지, 두 번째 판은 **2026-12-10**까지를 담았다.\
+> 2026-12-10 뒤의 열이틀은 「**2026-12-10 뒤**」라고 표시한 소제목과 문단으로 한 번 더 이었다 — 그 표시가 없는 문장은 2026-12-10 판 그대로다.\
 > 이어 쓴 자리는 소제목·표의 열·문단 머리에 「**2026-09-20 뒤**」라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장만 고쳤다.\
 > 「**정정(2026-12-10)**」은 그날 이미 틀렸거나 낡은 문장을 고친 자리, 「**보충(2026-12-10)**」은 틀리지 않았지만 빠뜨린 사실을 더한 자리다.
 
@@ -409,6 +410,42 @@ RustSec 권고 RUSTSEC-2026-0382(2026-10-20 발행, 패키지 `rustls-webpki`)�
 
 ---
 
+### 2026-12-10 뒤 — 2026-12-22 까지
+
+여기부터가 2026-12-22 판에서 이은 부분이다.\
+열이틀 사이에 **stable 릴리스는 없었다** — 최신 stable 은 여전히 1.100.1(2026-11-27)이다.\
+대신 이 편이 「예정」으로 남긴 Polonius Alpha 에 안정화 PR 이 열렸고, 도구 쪽 공지가 둘 나왔다.
+
+### 11. 2026-12-10 뒤 — Polonius Alpha: 안정화 PR 이 열렸다 (2026-12-21, 초안)
+
+2절과 「아직 안 끝난 것」이 "안정화 목표 2026년 말(예정)"이라 적고, 2026-12-10 판이 "안정화 PR도 찾지 못함"이라 적은 자리다.
+
+- **2026-12-16** — 목표 추적 이슈에 lqd 가 7월 뒤 처음으로 진행 소식을 올렸다. 퍼징으로 찾은 건전성(soundness) 문제들을 고쳤고, 컴파일 시간 부담은 남아 있지만 "low enough to be acceptable in our opinion" 이라 적은 뒤, 마지막 건전성 PR 이 들어가면 "we plan to open a stabilization PR soon" 이라고 했다. (출처: [rust-lang/goals#118 — 2026-12-16 댓글](https://github.com/rust-lang/goals/issues/118#issuecomment-7776584874), 1차)
+- **2026-12-21 (UTC)** — 안정화 PR [rust-lang/rust#167995](https://github.com/rust-lang/rust/pull/167995)("Stabilize Polonius Alpha")가 열렸다(API 값 `2026-12-21T17:17:18Z`). 본문 첫 문장이 "This PR stabilizes Polonius Alpha." 다. (출처: 같은 PR, GitHub API 로 상태·생성 시각 확인, 1차)
+
+⚠️ **2026-12-22 현재 이 PR 은 병합 전이고, 초안(draft)이다** — 상태 `open`, `draft: true`, 라벨에 `S-waiting-on-author` 가 붙어 있다.\
+7절의 차세대 트레이트 해결기와 견주면 그 PR 이 FCP 를 마치고 병합되기 전의 자리다. 어느 stable 버전에 들어갈지는 PR 에 마일스톤이 없어 적지 않는다.
+
+PR 본문은 2절이 적은 「되돌림」을 그대로 적는다 — "It is not fully equivalent to original formulations of Polonius, since there are known programs that we would like to compile that don't."\
+그리고 안정화해도 되는 까닭을 이렇게 적는다 — 나이틀리에서 찾은 건전성 문제는 고쳤고 "seemingly all were found artificially rather than in real-world code", 남은 성능 회귀는 "should not block stabilization".
+
+> **두 1차 출처의 날짜가 이틀 다르다.** 2절의 블로그 글은 2026-08-04 자이고, 이 PR 본문은 "Polonius Alpha has been enabled on nightly since August 6th." 라 적는다.\
+> 이 문서는 2절에서 블로그 글의 날짜를 썼고, 두 날짜를 맞추는 설명은 찾지 못했다.
+
+### 12. 2026-12-10 뒤 — 1.101.0 은 RELEASES.md 에 먼저 올라왔다 (날짜 2026-12-24)
+
+2026-12-22 에 연 RELEASES.md 의 맨 위 항목은 `Version 1.101.0 (2026-12-24)` 이다.\
+⚠️ **날짜가 2026-12-22 뒤라 아직 나오지 않은 릴리스다** — Rust 블로그 피드에도 1.101.0 공지가 없다. 그래서 이 문서는 그 항목의 내용을 옮기지 않는다.\
+7절의 트레이트 해결기와 2절의 Polonius 는 그 항목에서 찾지 못했다(`solver`·`polonius` 0회) — 해결기의 stable 도착이 1.102 예정이라는 7절과 어긋나지 않는다.\
+(출처: [RELEASES.md](https://github.com/rust-lang/rust/blob/master/RELEASES.md) · [Rust 블로그 피드](https://blog.rust-lang.org/feed.xml), 2026-12-22 열람, 1차)
+
+### 13. 2026-12-10 뒤 — 도구 쪽: rustup 1.29.4, crates.io API 의 바뀌는 기본값
+
+- **rustup 1.29.4 (2026-12-17)** — 공지가 첫 항목으로 "rustls and OpenSSL are updated to make rustup use post-quantum cryptography key exchange algorithms whenever possible." 를 든다. 9절의 1.29.2 가 인증서 사고에 대응한 릴리스였다면, 이번은 키 교환 쪽이다. 둘째 항목은 Windows 에서 MSVC 를 자동으로 설치할 때 Visual Studio 2026 을 기본으로 쓰고 ARM64 호스트를 지원한다는 것이다. (출처: [Announcing rustup 1.29.4](https://blog.rust-lang.org/2026/12/17/Rustup-1.29.4/), 2026-12-17, 1차)
+- **crates.io API (2026-12-18 공지 · 2027-02-01 적용 예정)** — 공지의 요약 첫 줄이 "On 2027-02-01, GET /api/v1/crates/{name} will stop returning versions, keywords and categories by default." 이고, 같은 날 `/versions` 는 기본 10개씩 나눠 준다. 공지는 "API clients that ignore meta.next_page will silently miss versions after this change." 라 경고하면서, "cargo does not use these endpoints and is unaffected." 라 적는다. 까닭으로 이 엔드포인트가 주당 약 6,200만 요청("roughly 62 million requests per week")을 받는 가장 바쁜 API 라는 점을 든다. ⚠️ 2027-02-01 은 **예정**이다. (출처: [crates.io: API changes for crate versions](https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/), 2026-12-18, 1차)
+
+---
+
 ## 원문이 「예정」·「진행 중」이라 한 것은 어떻게 됐나
 
 | 원문의 서술 | 원문 위치 | 그 뒤 (2026-09-20) | 2026-09-20 뒤 (2026-12-10) |
@@ -430,6 +467,10 @@ RustSec 권고 RUSTSEC-2026-0382(2026-10-20 발행, 패키지 `rustls-webpki`)�
 | TAIT·RTN — 해결기 안정화 뒤 | **여전히 해결기 다음 차례.** #164209 본문이 "The most immediate impact will likely be the stabilization of TAIT/RTN"이라 적는다 | 7절 |
 | 다음 에디션 | **여전히 발표 없음** | 「확인하지 못해 뺀 것」 |
 
+2026-12-10 뒤 — 2026-12-22 에 다시 본 것.\
+**Polonius Alpha** 는 안정화 PR(#167995)이 2026-12-21 에 초안으로 열렸다 — 아직 병합 전이고 stable 이 아니다(11절).\
+**차세대 트레이트 해결기**는 그대로 1.102 예정이다 — 1.102 는 나오지 않았고, 먼저 올라온 1.101.0 항목(2026-12-24 자)에도 해결기 항목이 없다(12절).
+
 ---
 
 ## 아직 안 끝난 것
@@ -450,6 +491,7 @@ RustSec 권고 RUSTSEC-2026-0382(2026-10-20 발행, 패키지 `rustls-webpki`)�
 - Polonius Alpha에는 **되돌림도 있다** — 원래 Polonius에서는 통과하던 일부 프로그램이 Alpha에서는 통과하지 않는다. 그래서 "NLL의 모든 한계가 풀렸다"로 읽으면 안 된다.
 - 위 두 나이틀리 항목은 **서로 다른 작업**이다. 하나는 빌림 검사기(수명), 하나는 트레이트 해결기(where 절·연관 타입). 같은 날짜 근처에 발표됐다는 이유로 묶으면 안 된다.
 - 2026-09-20 뒤 — 병렬 프런트엔드는 **셋째 작업**이다. 앞의 둘이 "무엇을 받아들이나"를 바꾸는 일이라면, 이것은 같은 검사를 **여러 스레드로 돌리는** 일이다.
+- 2026-12-10 뒤 — **Polonius Alpha 의 「PR 이 열렸다」도 「stable 에 있다」가 아니다.** 2026-12-22 현재 #167995 는 초안이고 병합 전이다(11절). 트레이트 해결기는 같은 날에도 결정만 됐고 stable 에 오지 않았다.
 - 2026-09-20 뒤 — **"결정됐다"와 "stable에 있다"를 섞지 마라.** 차세대 트레이트 해결기는 2026-12-10 현재 병합은 됐지만, 그 변경이 실린 stable 릴리스(1.102)는 아직 나오지 않았다.
 
 ---
@@ -491,7 +533,7 @@ RustSec 권고 RUSTSEC-2026-0382(2026-10-20 발행, 패키지 `rustls-webpki`)�
 이 문서는 **재서술이 아니라 새로 쓴 것**이다.\
 앞의 01~06편은 `~/project/rust-history/`의 원문을 정본으로 두고 옮긴 것이지만, 이 편에는 대조할 원문이 없다.\
 그래서 원문 대조가 하던 자리를 **출처**가 대신한다 — 아래 모든 사실 주장에는 출처가 붙어 있고, 확인하지 못한 것은 적지 않았다.\
-기준일은 **2026-12-10**이다(처음 판은 2026-09-20). 이 날 이후의 일은 담기지 않았다.
+기준일은 **2026-12-22**이다(처음 판은 2026-09-20, 두 번째 판은 2026-12-10). 이 날 이후의 일은 담기지 않았다.
 
 ### 1차 출처 (릴리스 노트 · 공식 블로그 · 프로젝트 문서)
 
@@ -535,6 +577,18 @@ RustSec 권고 RUSTSEC-2026-0382(2026-10-20 발행, 패키지 `rustls-webpki`)�
 | 31 | GitHub 보안 권고 목록 — rust-lang/rust · rust-lang/cargo | https://github.com/rust-lang/rust/security/advisories · https://github.com/rust-lang/cargo/security/advisories | 2026-12-10 열람 |
 | 32 | Edition Guide — Cargo: Override inherited default-features | https://doc.rust-lang.org/edition-guide/rust-2024/cargo-inherited-default-features.html | 2026-12-10 열람 |
 
+2026-12-10 뒤에 더한 출처다(모두 2026-12-22 열람).
+
+| # | 제목 | URL | 발행일 |
+|---|------|-----|--------|
+| 33 | rust-lang/goals#118 — Stabilize and model Polonius Alpha (2026-12-16 댓글) | https://github.com/rust-lang/goals/issues/118#issuecomment-7776584874 | 2026-12-16 |
+| 34 | rust-lang/rust#167995 — Stabilize Polonius Alpha (본문·상태·초안 여부) | https://github.com/rust-lang/rust/pull/167995 | 2026-12-21 열림 |
+| 35 | rust-lang/rust — RELEASES.md (맨 위 `Version 1.101.0 (2026-12-24)`) | https://github.com/rust-lang/rust/blob/master/RELEASES.md | 상시 갱신 (2026-12-22 열람) |
+| 36 | Rust Blog · Inside Rust 블로그 피드 (2026-12-10 \~ 2026-12-22 의 글 제목·날짜) | https://blog.rust-lang.org/feed.xml · https://blog.rust-lang.org/inside-rust/feed.xml | 2026-12-22 열람 |
+| 37 | Rust Blog — Announcing rustup 1.29.4 | https://blog.rust-lang.org/2026/12/17/Rustup-1.29.4/ | 2026-12-17 |
+| 38 | Rust Blog — crates.io: API changes for crate versions | https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/ | 2026-12-18 |
+| 39 | GitHub 보안 권고 목록 — rust-lang/rust · rust-lang/cargo (다시 열람) | https://github.com/rust-lang/rust/security/advisories · https://github.com/rust-lang/cargo/security/advisories | 2026-12-22 열람 |
+
 ### 2차 출처
 
 본문의 사실 주장에 쓴 2차 출처는 **없다**. 검색은 1차로 가는 길잡이로만 썼다.
@@ -558,7 +612,9 @@ RustSec 권고 RUSTSEC-2026-0382(2026-10-20 발행, 패키지 `rustls-webpki`)�
 | eMudhra 사고에 대응한 곳은 rustup | Rust 블로그 피드 · 이 기간의 Rust 블로그 글 전부 | eMudhra를 언급한 글은 rustup 1.29.2 공지 하나다. 컴파일러·Cargo의 릴리스 노트에서는 찾지 못했다 |
 | 1.101.0은 아직 없음 | RELEASES.md(2026-12-10) · Rust 블로그 목록 | 맨 위 항목이 1.100.1이다 |
 | 차세대 트레이트 해결기의 stable 도착 날짜 | PR #164209 · goals#113 | 버전(1.102)만 있고, 1.102의 릴리스 날짜를 적은 1차 출처는 열어 보지 않았다 |
+| 2026-12-10 뒤 — 이 열이틀에 stable 릴리스가 없었다 | RELEASES.md · Rust 블로그 피드(2026-12-22) | 맨 위 항목 1.101.0 의 날짜가 2026-12-24 이고, 피드에 1.101.0 공지가 없다 |
+| 2026-12-10 뒤 — 컴파일러·Cargo 보안 권고 없음 | GitHub API 로 rust-lang/rust·rust-lang/cargo 보안 권고 목록(2026-12-22) | 가장 최근이 여전히 2025-10-01(rust)·2026-05-25(cargo)다 |
 
 ---
 
-> 이 문서는 여기서 멈춘다. 2026-12-10 이후의 일은 다시 「그 뒤」가 필요하다.
+> 이 문서는 여기서 멈춘다. 2026-12-22 이후의 일은 다시 「그 뒤」가 필요하다.

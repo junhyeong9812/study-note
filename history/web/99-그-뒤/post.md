@@ -1,6 +1,7 @@
-# 웹 플랫폼 — 그 뒤 (2026-12-10 기준)
+# 웹 플랫폼 — 그 뒤 (2026-12-22 기준)
 
-> 이 편은 2026-09-20 에 처음 썼고 2026-12-10 에 이어 썼다.\
+> 이 편은 2026-09-20 에 처음 썼고 2026-12-10 · 2026-12-22 에 이어 썼다.\
+> 2026-12-22 에 이은 자리는 **「2026-12-10 뒤」** 라고 표시했다 — 그 표시가 없는 문장은 2026-12-10 판 그대로다.\
 > 이어 쓴 자리는 소제목·표의 열·문단 머리에 **「2026-09-20 뒤」** 라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장과 기준일·간격을 말하는 문장만 고쳤다.\
 > 2026-09-20 판의 문장이 그날 이미 틀렸거나 낡았던 것은 지우지 않고 **「정정(2026-12-10)」** 이라고 적어 바로 옆에 고쳤다.\
 > 2026-12-10 에 이어 쓴 문장 가운데 그날 읽은 상태 데이터가 그 뒤 고쳐져 그날 이미 틀린 것이 된 문장도, 지우지 않고 같은 **「정정(2026-12-10)」** 표시로 바로 옆에 고쳤다(2026-12-11 에 다시 열어 확인했다).\
@@ -366,6 +367,37 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 
 > 프레임워크 쪽 변화(번들러·메타프레임워크)는 이 저장소의 **`js` 주제**가 다루는 범위여서 여기서는 다루지 않는다.
 
+### 2026-12-10 뒤 — 2026-12-22 까지: Safari 27.3 이 Baseline 을 한꺼번에 움직였다
+
+여기부터가 2026-12-22 판에서 이은 부분이다.\
+열이틀 사이에 이 편의 갈래 넷에 닿은 일은 대부분 **Safari 27.3 하나**에서 나왔다. Chrome 과 Firefox 는 새 정식 메이저를 내지 않았다.
+
+#### 2026-12-10 뒤 — Safari 27.3 (2026-12-14): 하루에 Baseline newly 24건
+
+WebKit 블로그의 「WebKit Features for Safari 27.3」(2026-12-14)은 첫 문단에서 이 판의 규모를 "90 new features and 435 bug fixes in all" 이라 적는다.\
+webstatus.dev 에서 `baseline_date:2026-12-11..2026-12-22` 로 물으면 **24건이 나오고, 24건 모두 newly 날짜가 2026-12-14** 다 — 그날 Safari 27.3 이 마지막으로 합류한 기능들이다(항목을 열어 Safari 27.3 의 구현 날짜를 직접 본 것은 `wasm-memory64` · `wasm-multi-memory` · `wasm-simd-relaxed` · `attr` · `popover-hint` · `gpc` · `temporal` 일곱이다).
+
+그중 이 편의 줄기에 닿는 것만 옮긴다.
+
+- **갈래 ③ · WebAssembly 3.0 의 기능** — `wasm-memory64`(64비트 주소 공간) · `wasm-multi-memory`(다중 메모리) · `wasm-simd-relaxed`(완화된 벡터 명령)가 newly(2026-12-14)가 됐다. 셋 다 위 「WebAssembly 3.0」 절의 발표문이 이름을 든 변경이다. WebKit 글의 표현은 "Safari 27.3 adds support for relaxed SIMD instructions and Memory64 in WebAssembly." 이고, Memory64 에는 대가를 함께 적는다 — "comes at a performance cost relative to 32-bit memories".
+- **갈래 ② · Interop 2026 의 focus area** — `attr`(CSS `attr()`)이 newly(2026-12-14)가 됐다. 위 Interop 표에서 2026-12-09 값이 135 였던 그 focus area 다 — 데이터는 Firefox 155 · Chrome 133 · Safari 27.3 을 구현 날짜로 적는다.
+- **갈래 ③ · 쿠키 뒷정리의 줄기** — `gpc`(Global Privacy Control)가 newly(2026-12-14)다. WebKit 글은 "Safari 27.3 adds an advanced user setting to enable Global Privacy Control." 이라 적는다. ⚠️ 위 「중단된 API 의 뒷정리」 절은 ChromeStatus 를 따라 GPC 를 Chrome 157 항목으로 적었는데, webstatus.dev 의 `gpc` 항목은 Chrome 의 구현을 159(2026-12-08)로 적는다 — 두 1차 출처의 버전이 다르고, 이 문서는 맞추는 설명을 찾지 못했다.
+- `popover-hint`(`popover="hint"`)와 `dialog-closedby` 도 같은 날 newly 다 — 위 「popover」 줄의 이웃 기능이다.
+
+⚠️ **WebGPU 는 그대로 limited 다.** Safari 27.3 글은 WebGPU 에 subgroups 지원 등을 더하고 Web Inspector 의 Canvas 탭을 개선했다고 적지만("WebGPU adds support for subgroups"), webstatus.dev 의 `webgpu` 항목은 그대로 limited 다. Speculation Rules 도 그대로 limited 다(webstatus.dev, 2026-12-22).
+
+#### 2026-12-10 뒤 — Chrome · Firefox 는 수정판만, 독립 엔진 쪽은 Servo 0.9.0
+
+- **Chrome** — chromiumdash 일정표가 Chrome 160 의 정식일을 **2027-01-05** 로 적는다 — 159(2026-12-08) 다음 메이저는 이 열이틀에 없다. Chrome Releases 블로그의 2026-12-10 \~ 12-22 글(데스크톱 정식 업데이트 12-15 · 12-17 포함)에 "in the wild" 를 적은 글은 없다.
+- **Firefox** — 162 의 수정판 162.0.1(2026-12-15) · 162.0.2(2026-12-21)만 나왔다(Mozilla 의 product-details 데이터). 두 노트의 「Fixed」 항목은 시작 지연 · 화면 공유 · 오른쪽에서 왼쪽으로 쓰는 글자 같은 버그 수정이고, 162.0.1 은 "Various security fixes." 한 줄도 적는다.
+- **Servo** — 0.9.0 이 2026-12-11 에 나왔다. 글은 "Servo 0.9.0 is out, with 585 commits since 0.8.0!" 로 시작하고, `popover` 속성 지원을 첫 항목으로 든다. Ladybird 는 2026-12-10 뒤 새 글이 없다(뉴스 목록의 맨 위가 2026-11-30 의 「This Month in Ladybird - November 2026」이고, 그 앞이 2026-11-23 의 알파 글이다).
+
+#### 2026-12-10 뒤 — Interop 2027: 선정 기한은 지났지만 발표는 아직이다
+
+`2027/README.md` 가 제안 선정을 "Before December 17th 2026" 로 적었던 그 기한이 지났다.\
+그러나 2026-12-22 에 연 Interop 저장소의 첫 README 는 여전히 Interop 2026 을 "the current iteration" 으로 가리키고, 저장소에는 2026-12-09 뒤의 커밋이 없다.\
+**선정 결과는 이 문서가 연 곳에서 확인하지 못했다** — 범위 공개는 저장소 문서대로 2027-02 예정이다.
+
 ## 원문이 「예정」·「현재 상태」라고 한 것은 어떻게 됐나
 
 원본 6편은 미래를 예고하기보다 **"지금 이런 상태다"** 로 닫는 편이다.\
@@ -400,7 +432,12 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 
 > Interop focus area에 있다는 것은 "**올해 벤더들이 고치기로 합의한 목록에 있다**"는 뜻이지, "표준이 됐다"도 "쓸 수 있다"도 아니다.
 
-이 문서는 **2026-12-10** 에서 멈춘다. 다음 갱신은 이 표의 오른쪽 열과 「출처」 절의 「다시 찾아보지 않은 것」 표에서 시작한다 — 가까운 것으로는 Interop 2027 범위 공개(2027-02 예정)가 있다.
+2026-12-10 뒤 — 위 표를 2026-12-22 에 다시 보았다.\
+앵커 포지셔닝 · 스크롤 연동 애니메이션 · 뷰 전환(문서 간 포함) · 스코프 있는 레지스트리 · JSPI 는 newly 그대로이고, **Speculation Rules 는 그대로 limited** 다.\
+**Ladybird** 는 여전히 알파다.\
+**Interop 2027** 은 선정 기한(12-17)이 지났지만 발표 전이다(위 「Interop 2027: 선정 기한은 지났지만 발표는 아직이다」).
+
+이 문서는 **2026-12-22** 에서 멈춘다. 다음 갱신은 이 표의 오른쪽 열과 「출처」 절의 「다시 찾아보지 않은 것」 표에서 시작한다 — 가까운 것으로는 Interop 2027 범위 공개(2027-02 예정)가 있다.
 
 ## 용어 풀이
 
@@ -460,7 +497,7 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 이 문서는 **재서술이 아니라 새로 쓴 것**이다.\
 앞의 여섯 편은 `~/project/web-history/`를 정본으로 두고 옮긴 것이지만, 이 편에는 대조할 원본이 없다.\
 그래서 문장마다 원문 대신 **출처**를 근거로 둔다 — 출처로 확인하지 못한 것은 적지 않았다.\
-기준일은 **2026-12-10**이고(첫 판 2026-09-20), 다루는 범위는 **원본이 멈춘 2023년 이후**다.
+기준일은 **2026-12-22**이고(첫 판 2026-09-20, 둘째 판 2026-12-10), 다루는 범위는 **원본이 멈춘 2023년 이후**다.
 
 아래 「2026-09-20 판」 목록은 모두 2026-09-20에 직접 열어 본문 주장과 대조했다.\
 맨 아래 「2026-09-20 뒤」 목록은 2026-12-10 에 직접 열었다(열람일 2026-12-10).\
@@ -537,6 +574,17 @@ W3C 뉴스 피드의 같은 기간 글에도 HTML · CSS · 브라우저 API 쪽
 - [webstatus.dev — `baseline_date:2026-09-21..2026-12-10` 질의](https://api.webstatus.dev/v1/features?q=baseline_date:2026-09-21..2026-12-10) · 12건(2026-12-08 newly 여섯 포함)
 - [npm 레지스트리 — web-features](https://registry.npmjs.org/web-features) · 3.49.0(2026-12-03T15:56Z 게시)의 `data.json` 은 기간 안 newly 6건, 3.50.0(2026-12-10T17:47Z 게시)은 12건
 - [Firefox 162.0 릴리스 노트](https://www.firefox.com/en-US/firefox/162.0/releasenotes/) · 2026-12-08 — 뷰 전환 · 앵커 포지셔닝을 적은 줄이 없다
+
+### 1차 출처 — 2026-12-10 뒤 (열람일 2026-12-22)
+
+- [WebKit Features for Safari 27.3 — WebKit Blog](https://webkit.org/blog/18661/webkit-features-for-safari-27-3/) · 2026-12-14 · "90 new features and 435 bug fixes" · WebAssembly · GPC · Web Inspector 의 WebGPU
+- [webstatus.dev — `baseline_date:2026-12-11..2026-12-22` 질의](https://api.webstatus.dev/v1/features?q=baseline_date:2026-12-11..2026-12-22) · 24건, 모두 2026-12-14 · 개별 항목 `wasm-memory64` · `wasm-multi-memory` · `wasm-simd-relaxed` · `attr` · `popover-hint` · `gpc` · `temporal` 의 브라우저 구현 날짜 · `webgpu` · `speculation-rules` · `cross-document-view-transitions` · `anchor-positioning` 의 상태
+- [Chrome milestone schedule — chromiumdash](https://chromiumdash.appspot.com/fetch_milestone_schedule?mstone=159&n=3) · Chrome 160 정식 2027-01-05
+- [Chrome Releases 블로그 피드](https://chromereleases.googleblog.com/feeds/posts/default) · 2026-12-10 \~ 12-22 글 — "in the wild" 0건
+- [Mozilla product-details — firefox_history_stability_releases](https://product-details.mozilla.org/1.0/firefox_history_stability_releases.json) · 162.0.1(2026-12-15) · 162.0.2(2026-12-21) · Firefox 릴리스 노트 [162.0.1](https://www.firefox.com/en-US/firefox/162.0.1/releasenotes/) · [162.0.2](https://www.firefox.com/en-US/firefox/162.0.2/releasenotes/)
+- [Servo 0.9.0 (or November in Servo) — Servo Blog](https://servo.org/blog/2026/12/11/servo-0.9.0-release/) · 2026-12-11
+- [Ladybird 공식 사이트](https://ladybird.org/) · 글 목록
+- [web-platform-tests/interop 저장소](https://github.com/web-platform-tests/interop) · 첫 README · 커밋 목록(2026-12-09 뒤 0건)
 
 ### 2026-09-20 뒤 — 다시 찾아보지 않은 것 · 찾지 못한 것
 
