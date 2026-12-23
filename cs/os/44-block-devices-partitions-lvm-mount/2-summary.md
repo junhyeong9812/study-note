@@ -43,7 +43,7 @@
 ```
 
 - *블록 장치*: 고정 크기 블록의 배열로 보이고 아무 위치나 읽고 쓸 수 있는 장치다. `/dev` 아래의 장치 파일로 나타나고, `ls -l`의 첫 글자가 `b`다. 장치 파일의 정체는 이름이 아니라 **major · minor 번호 한 쌍**이다. major가 드라이버를, minor가 그 드라이버 안의 몇 번째 장치인지를 가리킨다(커널 문서 admin-guide/devices).
-  - SCSI · SATA 디스크는 major 8이고 디스크마다 minor를 16개씩 쓴다. `sda`가 0, `sdb`가 16이고 그 사이가 파티션이라 파티션은 15개까지다(같은 문서). 그보다 많은 파티션과 NVMe의 파티션은 major 259("Block Extended Major")에서 번호를 동적으로 받는다.
+  - SCSI · SATA 디스크는 첫 16대(`sda` ~ `sdp`)가 major 8이고 디스크마다 minor를 16개씩 쓴다. `sda`가 0, `sdb`가 16이고 그 사이가 파티션이라 파티션은 15개까지다(같은 문서). 그보다 많은 파티션은 major 259("Block Extended Major")에서 번호를 동적으로 받고, NVMe는 디스크와 파티션이 모두 259에서 받는다(아래 실험).
 - *섹터*: 블록 장치의 주소 단위다. 커널과 도구는 장치의 크기와 위치를 512바이트 섹터의 수로 센다(`blockdev --getsz`의 설명 "size in 512-byte sectors"). 섹터의 번호를 LBA(logical block address)라 부른다.
   - 장치가 알리는 블록 크기는 둘이다. `logical_block_size`는 장치가 주소로 가리킬 수 있는 가장 작은 단위이고 보통 512바이트다. `physical_block_size`는 장치가 한 번에 원자적으로 쓸 수 있는 가장 작은 단위이고, 4 KB 섹터를 쓰면서 512바이트로 보이게 하는 디스크에서는 더 크다(커널 문서 ABI/stable/sysfs-block). 파티션 도구가 파티션의 시작을 장치가 알린 I/O 단위나 1 MiB 경계에 맞추는 까닭이 여기 있다(sfdisk(8) — 첫 파티션의 기본 시작이 1 MiB). 어긋나면 파일 시스템의 블록 하나가 물리 섹터 둘에 걸친다.
 - 이름은 믿을 것이 못 된다. `/dev/sdb` 같은 이름은 커널이 장치를 찾은 차례로 붙는다. fstab(5)는 장치 이름이 "하드웨어를 찾는 차례의 우연"이라 디스크를 더하거나 빼면 바뀔 수 있다고 적고, 그래서 `UUID=`나 `LABEL=`로 적기를 권한다.
@@ -92,14 +92,14 @@ $ stat -c '%n dev=%Hd:%Ld' /
 - GPT(GUID Partition Table)의 칸은 시작과 끝을 64비트로 적고, 종류를 가리키는 GUID와 그 파티션 고유의 GUID(= `PARTUUID`), 이름을 함께 적는다(커널 소스 block/partitions/efi.h `gpt_entry`). 헤더에는 헤더 자신의 CRC32와 칸 배열의 CRC32, 사본 헤더의 위치(`alternate_lba`)가 있다(`gpt_header`).
   - 헤더와 칸 배열을 디스크의 끝에 한 벌 더 둔다. 첫 헤더가 깨졌을 때 파티션 도구는 사본으로 표를 읽고 고친다(아래 실험). 커널은 더 조심스럽다. 첫 헤더가 깨졌으면 커널 명령줄에 `gpt`를 주지 않는 한 사본을 보지 않는다. 크기를 잘못 알리는 장치 때문이고, 사본을 쓸지는 사람이 정하게 한 것이다(block/partitions/efi.c `find_valid_gpt`의 주석). 둘 다 읽혔을 때는 서로를 가리키는지와 사본이 디스크의 마지막 섹터에 있는지를 확인해 아니면 경고를 낸다(`compare_gpts`).
   - LBA 0에는 디스크 전체를 종류 `0xEE` 파티션 하나로 적은 *보호용 MBR*을 둔다(efi.h `EFI_PMBR_OSTYPE_EFI_GPT`). GPT를 모르는 옛 도구가 디스크를 "비어 있다"고 보고 덮어쓰지 않게 하는 것이다.
-- 종류 GUID는 표지일 뿐이다. "리눅스 파일 시스템" · "LVM" 같은 종류는 도구와 부트 과정이 참고하는 값이고, 커널의 GPT 읽기 코드(efi.c)는 종류에 따라 쓸 수 있는 것을 가르지 않는다. 펌웨어가 읽는 ESP가 그 표지를 쓰는 예다(39번).
+- 종류 GUID는 표지일 뿐이다. "리눅스 파일 시스템" · "LVM" 같은 종류는 도구와 부트 과정이 참고하는 값이고, 커널의 GPT 읽기 코드(efi.c)는 종류에 따라 쓸 수 있는 것을 가르지 않는다(RAID 종류만 따로 표시해 소프트웨어 RAID 드라이버에 알린다). 펌웨어가 읽는 ESP가 그 표지를 쓰는 예다(39번).
 - 표를 고친 뒤에는 커널이 다시 읽어야 한다. 커널은 디스크를 찾았을 때 읽은 표를 메모리에 들고 있다. `partprobe`는 "파티션 표가 바뀌었음을 커널에 알리는" 프로그램이다(partprobe(8)).
 
 ### 실험: 64 MiB 이미지 파일에 GPT를 만들고 바이트로 읽는다
 
 파티션 도구는 보통 파일에도 그대로 동작한다. 64 MiB 파일에 16 MiB짜리 리눅스 파티션과 나머지를 차지하는 LVM 파티션을 만들고 앞머리를 읽었다.
 
-(실험, util-linux 2.39.3의 `sfdisk` · `xxd`, 2026-12-24 — GUID는 앞 여덟 글자만 남겼다)
+(실험, util-linux 2.39.3의 `sfdisk` · `xxd`, 2026-12-24 — GUID는 앞 여덟 글자만 남겼고 `sfdisk -d`의 머리 줄은 일부만 두었다)
 
 ```text
 $ truncate -s 64M disk.img
@@ -166,7 +166,7 @@ The backup GPT table is not on the end of the device.
 
 - LVM의 낱말 셋은 lvm(8)의 정의 그대로다. 물리 장치 하나가 *PV*(physical volume), PV 하나 이상의 모음이 *VG*(volume group), VG에서 떼어 낸 가상 블록 장치가 *LV*(logical volume)다. LV의 블록이 어느 PV의 어디에 놓이는지는 커널의 device mapper가 처리한다(같은 글).
   - *PE*(physical extent): PV를 나누는 고정 크기의 조각이고 할당의 단위다. 크기는 VG를 만들 때 정한다(vgcreate(8) `-s`). lvm2의 기본값은 4 MiB다(lvm2 소스 lib/config/defaults.h `DEFAULT_EXTENT_SIZE` 4096 KB).
-  - `pvcreate`는 장치의 512바이트째에 LVM 라벨을, 그 뒤에 VG의 메타데이터(글자로 된 사본)를 쓴다. 기본 설정에서 데이터가 놓이는 첫 PE는 장치의 1 MiB 자리에서 시작한다(pvcreate(8)).
+  - `pvcreate`는 장치의 512바이트째에 LVM 라벨을, 그 뒤에 VG의 메타데이터(글자로 된 사본)를 쓴다. 기본 설정에서 데이터가 놓이는 첫 PE는 장치의 1 MiB 자리에서 시작한다. PV는 파티션이 아니라 디스크를 통째로 써서 만들 수도 있다(pvcreate(8)).
 - *device mapper*: 가상 블록 장치의 섹터 구간마다 "어느 target이 처리하는가"를 적은 표를 커널에 싣는 틀이다. 표의 한 줄은 `시작_섹터 섹터_수 target 인자…` 꼴이다(dmsetup(8) TABLE FORMAT). `linear` target은 그 구간을 다른 장치의 한 구간으로 옮긴다. 커널 문서는 이것을 "논리 볼륨 관리자의 기본 부품"이라 부른다(admin-guide/device-mapper/linear). 암호화(`crypt`) · 스냅샷 · thin도 같은 틀의 target이다.
 
 ```text
@@ -260,7 +260,7 @@ Either the superblock or the partition table is likely to be corrupt!
 - 플래그는 두 층에 걸린다(mount(2) "Additional mount flags").
   - **마운트 지점마다**: `nodev` · `noexec` · `nosuid` · `noatime` · `relatime`, 그리고 `ro`.
   - **슈퍼블록마다**(그 파일 시스템의 모든 마운트가 함께 쓴다): `sync` · `dirsync` · `lazytime` 등. `ro`는 여기에도 걸 수 있다. 마운트 지점과 슈퍼블록 가운데 어느 쪽에도 읽기 전용이 걸려 있지 않아야 쓸 수 있다.
-  - 접근 시각은 2.6.30부터 `relatime`이 기본이다. atime이 mtime · ctime보다 이르거나 하루 넘게 묵었을 때만 고친다(같은 글).
+  - 접근 시각은 2.6.30부터 `relatime`이 기본이다. atime이 mtime이나 ctime보다 이르거나 같을 때, 또는 하루 넘게 묵었을 때만 고친다(같은 글).
 - `mount(2)` 하나가 플래그에 따라 다섯 가지 일을 한다(같은 글). 새 마운트, 다시 마운트(`MS_REMOUNT` — 풀지 않고 옵션만 바꾼다), bind 마운트(`MS_BIND` — 이미 보이는 디렉터리를 다른 경로에도 보이게 한다), 전파 종류 바꾸기, 옮기기(`MS_MOVE`)다.
   - bind 마운트에 `MS_REMOUNT|MS_BIND|MS_RDONLY`를 걸면 **그 경로로만** 읽기 전용이 된다. 같은 파일 시스템의 다른 마운트는 그대로다.
   - 전파(shared · private · slave)는 "이 마운트 아래에서 일어난 mount가 짝이 되는 마운트에도 나타나는가"를 정한다. 마운트 표는 mount namespace마다 따로다(28번). systemd는 부팅 때 모든 마운트를 shared로 바꾼다(mount_namespaces(7)).
@@ -275,7 +275,7 @@ Either the superblock or the partition table is likely to be corrupt!
 
 - 칸은 차례로 마운트 ID · 부모 ID · `major:minor` · 그 파일 시스템 안의 어느 디렉터리가 뿌리인가 · 마운트 지점 · **마운트마다의 옵션** · 선택 칸(`shared:1`) · `-` · 종류 · source · **슈퍼블록의 옵션**이다(proc_pid_mountinfo(5)).
 - 루트의 `259:2`가 위에서 본 `nvme0n1p2`의 번호다. `tmpfs`는 장치가 없어 major가 0이다.
-- 푸는 것은 `umount(2)`다. 그 파일 시스템의 파일이 열려 있거나 어떤 프로세스의 작업 디렉터리가 그 안이면 `EBUSY`로 실패한다(umount(2) · umount(8)). `MNT_DETACH`(`umount -l`)는 트리에서 당장 떼어 내고 실제 해제는 쓰는 곳이 없어질 때로 미룬다. 쓰던 프로세스는 계속 쓰므로 그 상태로 장치를 빼면 데이터를 잃는다. 쓰는 프로세스는 `fuser -vm <마운트 지점>`으로 찾는다(fuser(1)).
+- 푸는 것은 `umount(2)`다. 그 파일 시스템의 파일이 열려 있거나 어떤 프로세스의 작업 디렉터리가 그 안이면 `EBUSY`로 실패한다(umount(2) · umount(8)). `MNT_DETACH`(`umount -l`)는 트리에서 당장 떼어 내고 실제 해제는 쓰는 곳이 없어질 때로 미룬다. 쓰던 프로세스는 계속 쓰므로 그 상태로 장치를 빼면 데이터를 잃을 수 있다. 쓰는 프로세스는 `fuser -vm <마운트 지점>`으로 찾는다(fuser(1)).
 
 ### fstab — 부팅 때 무엇을 어디에 붙일지 적은 표
 
@@ -287,11 +287,12 @@ Either the superblock or the partition table is likely to be corrupt!
 UUID=<UUID>                                 /data     ext4   defaults,nofail   0      2
 ```
 
-- 칸은 여섯이다(fstab(5)). 장치(이름 · `UUID=` · `LABEL=` · `PARTUUID=`), 마운트 지점, 종류, 옵션, dump 여부, fsck의 차례다. 여섯째 칸은 루트가 1, 나머지가 2이고 0이면 검사하지 않는다.
+- 칸은 여섯이다(fstab(5)). 장치(이름 · `UUID=` · `LABEL=` · `PARTUUID=`), 마운트 지점, 종류, 옵션, dump 여부, fsck의 차례다. 여섯째 칸은 루트가 1, 나머지가 2이고 0이면 검사하지 않는다. systemd는 이 칸을 검사하는가(0인가 아닌가)로만 읽고 차례는 버린다. 루트를 검사한다면 다른 것보다 먼저 한다(systemd-fstab-generator(8)).
 - `defaults`는 커널과 파일 시스템의 기본 옵션을 쓴다는 뜻이고, 보통 `rw` · `suid` · `dev` · `exec` · `auto` · `nouser` · `async`다(같은 글).
 - systemd를 쓰는 배포판에서 부팅 때 fstab을 읽는 것은 systemd다. 부팅 초기에 `systemd-fstab-generator`가 줄마다 mount 유닛을 만든다(systemd-fstab-generator(8)). 그래서 fstab을 고친 뒤 `systemctl daemon-reload`를 하라고 fstab(5)가 적는다.
   - 로컬 파일 시스템의 mount 유닛은 `local-fs.target`보다 먼저 끝나야 하고, `local-fs.target`이 그 유닛을 **필요로 한다**(`Requires=`). 한 줄이라도 실패하면 `local-fs.target`이 실패하고, 이 타깃의 유닛 파일에는 `OnFailure=emergency.target`이 적혀 있다(작성 환경 systemd 255의 `local-fs.target`). `emergency.target`은 root 로그인을 받는 비상 셸(`emergency.service`)만 띄운다. 데이터 디스크 한 대 때문에 서버가 SSH도 없이 서는 길이다.
   - 옵션 `nofail`을 주면 그 관계가 "원한다"(`Wants=`)로 약해지고 차례 제약도 빠진다. 부팅은 그 마운트를 기다리지 않고, 성공 여부와 상관없이 이어진다(systemd.mount(5)).
+  - 마운트 지점 디렉터리가 없으면 systemd의 mount 유닛은 그것을 만들고 붙인다(systemd.mount(5) `Where=`). 손으로 부르는 `mount`는 없는 경로에 붙이지 못한다(mount(2) `ENOENT`).
 - 고친 fstab은 재부팅 전에 검사할 수 있다. `findmnt --verify`가 줄마다 장치와 마운트 지점이 있는지 본다.
 
 (실험, util-linux 2.39.3 · 일반 사용자, 2026-12-24 — 시험용 파일에 없는 UUID와 없는 디렉터리를 적었다. 넷 가운데 두 줄과 그 결과만 추렸다)
@@ -314,7 +315,7 @@ $ findmnt --verify --tab-file fstab.test
 
 요청을 어떤 차례로 내보내면 헤드가 덜 움직이는가(SCAN · SSTF)와 리눅스의 `none`은 [architecture/16-storage-media-workload](../../architecture/16-storage-media-workload/2-summary.md)가 다뤘다. 여기서는 그 스케줄러가 스택의 어디에 있고 무엇을 고를 수 있는지만 본다.
 
-- 블록 층(blk-mq)은 요청을 CPU마다 있는 소프트웨어 큐에 모았다가 장치의 하드웨어 큐로 내보낸다. 스케줄러는 그 사이에서 차례를 정한다. 같은 큐 안의 요청끼리만 다룬다(커널 문서 block/blk-mq).
+- 블록 층(blk-mq)에는 큐가 두 단이다. CPU(나 NUMA 노드)마다 있는 소프트웨어 큐와 장치의 하드웨어 큐다. 스케줄러가 붙어 있거나 요청을 합치려 할 때는 소프트웨어 큐를 거치고, 아니면 곧바로 하드웨어 큐로 보낸다. 스케줄러는 그 두 단 사이에서 차례를 정한다. 같은 큐 안의 요청끼리만 다룬다(커널 문서 block/blk-mq).
 - 장치마다 따로 고른다. `/sys/block/<장치>/queue/scheduler`를 읽으면 고를 수 있는 이름이 나오고 지금 것이 `[ ]` 안에 있다. 이름을 쓰면 바뀐다(커널 문서 block/switching-sched).
 
 | 이름 | 하는 일 | 맞는 자리 |
@@ -326,12 +327,12 @@ $ findmnt --verify --tab-file fstab.test
 
 - 표의 근거는 커널 문서 block/deadline-iosched(`read_expire` · `writes_starved`) · kyber-iosched · bfq-iosched와 커널 소스 block/Kconfig.iosched의 설명이다("맞는 자리" 열 가운데 `none`과 `mq-deadline`은 아래 기본값에서 미뤄 적었다).
 - 공짜가 아니다. bfq 문서는 요청 하나를 다루는 데 드는 시간을 bfq 1.9 µs, mq-deadline 0.7 µs로 적는다(옛 노트북 CPU에서 잰 값). 요청이 초당 수십만 개인 장치에서는 이 값이 처리량의 상한이 된다.
-- 커널이 처음 고르는 값은 이렇다. 하드웨어 큐가 하나인 장치는 `mq-deadline`, 여럿이면 `none`이다(커널 소스 block/elevator.c의 주석 "For single queue devices, default to using mq-deadline"). 작성 환경의 NVMe는 하드웨어 큐가 24개이고 `[none] mq-deadline`이었다(실험, 2026-12-24).
+- 커널이 처음 고르는 값은 이렇다. 하드웨어 큐가 하나인 장치는 `mq-deadline`, 여럿이면 `none`이다(커널 소스 block/elevator.c의 주석 "For single queue devices, default to using mq-deadline"). 예외가 둘 있다. 큐가 여럿이라도 태그(요청 번호)를 큐끼리 나눠 쓰는 장치는 `mq-deadline`이고, 드라이버가 기본 스케줄러를 끄면(`BLK_MQ_F_NO_SCHED_BY_DEFAULT`) `none`이다(같은 파일). 작성 환경의 NVMe는 하드웨어 큐가 24개이고 `[none] mq-deadline`이었다(실험, 2026-12-24).
 
 ### 디스크 상태 점검 — 장치가 스스로 적는 건강 기록
 
 - *SMART*(Self-Monitoring, Analysis and Reporting Technology): 디스크가 자기 신뢰성을 지켜보고 고장을 예고하며 자가 검사를 돌리게 하는 기능이다. 대부분의 ATA · SCSI 디스크와 SSD에 들어 있고 `smartctl`로 읽는다(smartctl(8)).
-- `smartctl -H`의 "실패"는 장치가 이미 고장 났거나 24시간 안의 고장을 스스로 예고한다는 뜻이다(같은 글). 거꾸로 "PASSED"는 "속성이 임계값을 넘지 않았다"일 뿐이다.
+- `smartctl -H`의 "실패"는 장치가 이미 고장 났거나 24시간 안의 고장을 스스로 예고한다는 뜻이다(같은 글). 거꾸로 통과는 장치가 스스로 실패를 알리지 않았다는 것뿐이다. ATA에서 이 판정은 장치가 돌려주는 참 · 거짓 값 하나다(같은 글).
 - 속성마다 정규화된 값과 임계값이 있다. 값이 임계값 **이하**로 내려가면 그 속성이 실패한 것이다. 종류가 Pre-fail이라는 것만으로는 고장이 임박했다는 뜻이 아니다(같은 글).
 - 자가 검사는 `-t short`(보통 10분 안)와 `-t long`이 있다. 서비스 중에 돌릴 수 있지만 장치의 성능이 떨어질 수 있다(같은 글).
 - NVMe는 SMART 로그의 "Critical Warning" 바이트로 건강을 알린다(같은 글).
@@ -446,7 +447,7 @@ umount /data && mount /data               # fstab 의 줄만으로 붙는지 본
   - block/partitions/efi.h · efi.c(GPT 헤더와 칸의 구조 · 사본 검사 · 경고 문구) · core.c · include/linux/msdos_partition.h(MBR 칸) · block/elevator.c · block/Kconfig.iosched
   - admin-guide/device-mapper/linear · snapshot · thin-provisioning <https://docs.kernel.org/admin-guide/device-mapper/index.html>
   - block/blk-mq · switching-sched · deadline-iosched · kyber-iosched · bfq-iosched <https://docs.kernel.org/block/index.html>
-- lvm2 소스 lib/config/defaults.h(`DEFAULT_EXTENT_SIZE` · `DEFAULT_THIN_POOL_AUTOEXTEND_THRESHOLD` — main 가지, 2026-12-24) <https://github.com/lvmteam/lvm2> · 교재: OSTEP 39장 "Files and Directories"의 mount 대목 [?] — 장 번호는 기억으로 적었다
+- lvm2 소스 lib/config/defaults.h(`DEFAULT_EXTENT_SIZE` · `DEFAULT_THIN_POOL_AUTOEXTEND_THRESHOLD` — main 가지, 2026-12-24) <https://github.com/lvmteam/lvm2> · 교재: OSTEP 39장 "Files and Directories" <https://pages.cs.wisc.edu/~remzi/OSTEP/>
 - 실험 목록(리눅스 7.0, Ubuntu 24.04, x86-64, 일반 사용자, sudo 없이, 2026-12-24)
   - `lsblk` · `/sys/block` · `stat`으로 장치 번호와 섹터 수 읽기 · `/proc/self/mountinfo` 읽기 · NVMe의 스케줄러와 하드웨어 큐 수 · 설치된 `local-fs.target` 유닛 파일 읽기
   - 64 MiB 이미지에 `sfdisk`로 GPT 만들기 · `xxd`로 헤더와 보호용 MBR 읽기 · 첫 헤더와 사본 헤더를 지운 뒤의 `sfdisk -l` · 이미지를 128 MiB로 키운 뒤의 경고와 파티션 늘리기

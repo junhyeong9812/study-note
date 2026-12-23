@@ -450,11 +450,11 @@
 
 - 디스크와 경로 사이의 층을 아래에서부터 정의했다. 블록 장치(major · minor · 섹터 · 이름이 바뀌는 까닭과 UUID · PARTUUID), 파티션(MBR의 32비트 한계 · GPT의 헤더 두 벌 · CRC · 보호용 MBR), LVM(PV · VG · LV · PE · device mapper의 구간 표 · 늘리기 · `pvmove` · COW 스냅샷과 thin), 파일 시스템을 만드는 일(장치의 크기와 파일 시스템의 크기는 따로 · `resize2fs` · `xfs_growfs` · discard), mount(가려지는 내용 · 플래그의 두 층 · 다섯 가지 동작 · mountinfo의 칸 · `EBUSY`), fstab(여섯 칸 · systemd의 mount 유닛과 `local-fs.target` · `nofail` · `findmnt --verify`), I/O 스케줄러(자리 · 넷의 비교 · 처음 고르는 기준), 디스크 상태 점검(SMART의 판정이 뜻하는 것).
 - 읽는 자리는 21 · 40 뒤, 22 앞이다. 폴더 번호는 44라 커리큘럼의 5.4 소절에서 21번 줄 바로 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 44 → 45).
-- 파일: `1-question.md`(10문항 — 질문마다 쓰는 표 · 명령 · 출력이 그 질문의 몸 안에 있다) · `2-summary.md`(454줄) · `3-answer.md` · `4-study.md`(절 7개 + 통합 · 새 질문 없음) · `metadata.md`.
+- 파일: `1-question.md`(10문항 — 질문마다 쓰는 표 · 명령 · 출력이 그 질문의 몸 안에 있다) · `2-summary.md`(455줄) · `3-answer.md` · `4-study.md`(절 7개 + 통합 · 새 질문 없음) · `metadata.md`.
 
 ### 이미 있어 뺀 것과 가리킨 글
 
-- 쓰기 전에 `cs/` · `languages/` · `playground/`의 정리 글에서 LVM · 논리 볼륨 · fstab · 마운트 · `mount(2)` · 파티션 · GPT · `lsblk` · `blkid` · device mapper · I/O 스케줄러 · `mq-deadline` · SMART · `smartctl` · TRIM · discard를 찾았다. LVM · device mapper · fstab은 `cs/`의 정리 글 어디에도 없었다. 마운트는 `os/22`(슈퍼블록을 "마운트할 때 가장 먼저 읽는다") · `os/23`(`errors=remount-ro` · 마운트 옵션) · `os/28`(Mount namespace 한 줄) · `os/39`(initramfs가 루트를 마운트 · ESP · GPT라는 낱말)에 쓰임으로만 나왔다.
+- 쓰기 전에 `cs/` · `languages/` · `playground/`의 정리 글에서 LVM · 논리 볼륨 · fstab · 마운트 · `mount(2)` · 파티션 · GPT · `lsblk` · `blkid` · device mapper · I/O 스케줄러 · `mq-deadline` · SMART · `smartctl` · TRIM · discard를 찾았다. LVM · device mapper · fstab을 설명하는 정리 글은 `cs/`에 없었다(LVM은 `database/20` · `database/57`에 GitLab 사고의 스냅숏 이름으로만 나온다). 마운트는 `os/22`(슈퍼블록을 "마운트할 때 가장 먼저 읽는다") · `os/23`(`errors=remount-ro` · 마운트 옵션) · `os/28`(Mount namespace 한 줄) · `os/39`(initramfs가 루트를 마운트 · ESP · GPT라는 낱말)에 쓰임으로만 나왔다.
 - 다시 정의하지 않고 가리킨 것: 슈퍼블록 · inode · VFS(`os/22`) · 경로와 inode 번호(`os/21`) · 요청 정렬 알고리즘(SCAN · SSTF)과 `none`의 뜻(`architecture/16` — 이 글의 스케줄러 절은 자리 · 넷의 비교 · 고르는 기준만 짧게 두었다) · fsck와 `errors=remount-ro`(`os/23`) · RAID(`os/32`) · 재할당 · 보류 섹터와 스크럽(`os/32` · `os/33` — SMART 절은 판정의 뜻만) · `iostat`(`os/31`) · mount namespace와 전파(`os/28` — 한 문장) · ESP와 루트를 붙이는 차례(`os/39`) · 유닛의 의존(`os/45`) · `CAP_SYS_ADMIN`(`os/40`).
 - 뺀 것: dm-crypt · LUKS(target의 이름만 한 번) · LVM RAID · 캐시 · VDO · btrfs와 ZFS의 볼륨 관리 · 새 마운트 API(`fsopen` · `fsmount`) · autofs와 `x-systemd.automount` · swap · NFS 마운트 · 멀티패스 · NVMe namespace · zoned 장치 · `ionice`와 cgroup io 제어기. 출처를 열지 않았거나 범위 밖이다.
 
@@ -505,7 +505,13 @@
 - LVM 절 전체가 매뉴얼과 커널 문서의 설명이다. `pvmove`가 서비스 중에 되는지, thin pool이 가득 찼을 때의 실제 증상(파일 시스템 쪽에서 보이는 오류)은 돌려 보지 못했다. device mapper 표의 예는 꾸민 것이고 섹터 셈은 손으로 했다.
 - lvm2의 기본값(PE 4 MiB · 자동 확장 임계값 100)은 저장소의 main 가지에서 읽었다. 배포판이 싣는 `lvm.conf`의 값은 다를 수 있고 확인하지 않았다.
 - fstab의 한 줄이 실패했을 때 비상 셸로 가는 길은 systemd.mount(5)의 의존 설명과 설치된 `local-fs.target` 유닛 파일(`OnFailure=emergency.target`)을 이어 적은 것이다. 실제 부팅으로 보지는 않았다. 장치를 기다리는 시간(기본 시간 제한)은 글에 수치를 적지 않았다.
-- "종류 GUID가 쓸 수 있는 것을 가르지 않는다"는 efi.c에 그런 검사가 없다는 것에서 끌어낸 말이다.
+- "종류 GUID가 쓸 수 있는 것을 가르지 않는다"는 efi.c에 그런 검사가 없다는 것에서 끌어낸 말이다(RAID 종류에 표시를 다는 줄은 있다).
 - I/O 스케줄러 표의 "맞는 자리" 열은 문서의 설명과 커널의 기본 선택에서 미뤄 적은 것이고 측정이 아니다. bfq 문서의 1.9 µs · 0.7 µs는 문서가 옛 CPU에서 잰 값이다. kyber가 v7.0에 그대로 있는지는 `block/kyber-iosched.c`가 있는 것으로만 확인했다.
 - `mount`가 마운트 지점의 내용을 가린다는 것, bind 마운트의 읽기 전용 다시 마운트, `umount`의 `EBUSY`는 매뉴얼의 설명이다.
-- 장애 시나리오의 증상 문구(비상 셸의 화면 · `umount`의 메시지)는 원문 그대로를 확인하지 못해 풀어 적었다. OSTEP의 장 번호는 `[?]`로 두었다.
+- 장애 시나리오의 증상 문구(비상 셸의 화면 · `umount`의 메시지)는 원문 그대로를 확인하지 못해 풀어 적었다.
+
+### 출처 대조 (2026-12-24)
+
+다른 모델이 정리 글 · 질문 · 정답 · 단계 학습의 사실 문장을 약 130개로 나누어 원문을 새로 받아 대조했다(man7.org의 man-pages 6.20 · util-linux · systemd · lvm2 · e2fsprogs · 커널 `v7.0` 태그의 문서와 소스 · lvm2와 smartmontools 저장소 · OSTEP 차례). 실험은 이미지 만들기부터 다시 돌렸고 GUID와 CRC처럼 돌릴 때마다 달라지는 값 말고는 글과 같았다. 고친 것은 열둘이다. ① `smartctl -H`의 통과를 "속성이 임계값을 넘지 않았다"로 적었는데, 매뉴얼에서 이 판정은 장치가 스스로 돌려주는 값이다(정규화된 값은 임계값 이하일 때 실패라 방향도 헷갈린다). ② 커널이 처음 고르는 스케줄러에 예외 둘(태그를 큐끼리 나눠 쓰는 장치 · 드라이버가 끈 경우)을 더했다. ③ 요청이 언제나 소프트웨어 큐에 모이는 것은 아니다. 스케줄러도 합칠 것도 없으면 곧바로 하드웨어 큐로 간다. ④ systemd는 fstab의 여섯째 칸에서 차례를 버리고 검사 여부로만 읽는다. ⑤ `relatime`의 조건은 "이르거나 같을 때"다. ⑥ major 8은 첫 16대까지다. NVMe는 디스크 자체도 259다. ⑦ GPT 종류 가운데 RAID는 커널이 따로 표시한다. ⑧ 마운트 지점이 없으면 systemd가 만든다. 단계 학습의 7번 바꾼 질문이 이 점에서 틀린 답을 부르기 쉬워 답을 달았다. ⑨ 1번 질문의 "없어도 되는 층"은 답이 둘이라(파티션 없이 디스크를 통째로 쓸 수도 있다) LVM을 짚어 묻게 바꿨다. ⑩ 4번 질문의 minor 설명이 2번의 답을 미리 말해 뺐다. ⑪ 9번 질문의 `sda`를 SATA라고 한 것은 커널 문서에 없어 뺐다. ⑫ 이 기록의 "LVM이 `cs/`에 없다"를 바로잡았고, OSTEP의 장 번호는 차례에서 확인해 `[?]`를 뗐다.
+
+남은 약한 곳: LVM · mount · umount · fstab 오류로 멈추는 부팅은 root가 없어 매뉴얼과 소스로만 보았다. `pvmove`와 `lvextend`가 서비스 중에 된다는 말은 매뉴얼의 동작 순서와 구간 표에서 끌어낸 것이고, 매뉴얼에 "쓰는 중에"라고 적힌 문장은 찾지 못했다. 장애 시나리오의 증상 서술에는 사례의 출처가 없다.
