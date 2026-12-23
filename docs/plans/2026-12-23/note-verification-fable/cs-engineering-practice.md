@@ -126,3 +126,129 @@
 - 이 영역의 글은 출처의 원문을 따옴표로 옮긴 곳이 많고 거의 맞다. 어긋남은 바깥 사실보다 글 안쪽에서 나왔다 — 실험 출력 아래 관찰 줄의 수 · "아래/위 N절" 가리킴말 · 정답에만 있는 항목(조건은 출처의 뒤 문단까지 읽고 판단한다) · 명령의 출력 꼴(어느 옵션에서 그 꼴이 나오나).
 - git 을 다루는 주제는 일회용 저장소에서 다시 돌릴 수 있다(git 2.43.0). 메시지를 대조할 때는 `LC_ALL=C` 로 돌려야 글의 영어 출력과 맞춰 볼 수 있다. JDK 21 실험은 값만 다른 도구(`sha1sum` 따위)로 대조한다.
 - SWEBOK v4 의 장 번호는 IEEE CS 페이지의 장별 웨비나 목록으로 확인된다 — `[?]` 로 남은 장 번호가 뒤 주제에 있으면 같은 길로 푼다.
+
+## 묶음 02 (06 ~ 10) — 2026-12-23
+
+이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 다시 돌린 것은 make 의 시각 판정(GNU Make 4.3)과 rebase · `merge --squash` 의 날짜(git 2.43.0)다. JDK 21 · Maven · Docker 가 필요한 실험은 다시 돌리지 못해 출력과 풀이의 셈을 읽어서 대조했다.
+
+### 06-ci-cd-pipelines
+
+본 것: `2-summary.md` 359줄 · `1-question.md` 18줄 · `3-answer.md` 69줄(446줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:307 | 사실 | "회사 보도자료(2012-08-02)는 세전 실현 손실 약 4.4억 달러" | 보도자료 원문을 찾아 열지 못했다. 같은 줄의 SEC 명령서 대목은 아래처럼 맞았다 | 확인하지 못함 |
+
+대조해 맞은 것(고치지 않음):
+- SWE@G 23장(https://abseil.io/resources/swe-book/html/ch23.html): 지은이 Rachel Tannenbaum · "integrate their work frequently [...] Each integration is verified by an automated build (including test)" · "only fast, reliable ones" 와 "accept some number of rollbacks" · "We call this a mid-air collision" 과 "serializing submits" · "Rolling a change back is often the fastest and safest route to fix a build" · "Policies that say, "Nobody can commit if our latest CI results aren't green" are probably misguided … if the root cause is well understood and clearly would not affect production, blocking commits is unreasonable" · hotlist · "it's expensive for engineers to be blocked on presubmit by failures arising from instability or flakiness" · TAP 이 실패한 배치를 개별 변경으로 쪼개 다시 돌림.
+- SWE@G 24장: "smaller batches of changes result in higher quality; in other words, faster is safer".
+- Fowler "Continuous Integration"(https://martinfowler.com/articles/continuousIntegration.html): "18 January 2024" · 실천 열하나(그 가운데 "Everyone Pushes Commits To the Mainline Every Day") · Semantic Conflicts 문단(이름을 바꾼 함수 · 정적 타입의 컴파일 실패 · 본문의 미묘한 변경 · self-testing code) · "the XP guideline of a ten minute build is perfectly within reason" · "Usually the best way to fix the build is to revert the latest commit from the mainline" · "deployment pipeline (also known as build pipeline or staged build)".
+- Fowler bliki "ContinuousDelivery": "a software development discipline where you build software in such a way that the software can be released to production at any time" · "Continuous Deployment means that every change goes through the pipeline and automatically gets put into production".
+- Humble–Farley 5장의 InformIT 발췌(seqNum=2 · 3 · 4): "an automated manifestation of your process for getting software from version control into the hands of your users" · 실천 여섯의 절 제목 · "should be exactly the same as those that went through the acceptance test process" · "The commit stage should ideally take less than five minutes to run, and certainly no more than ten minutes."
+- GitHub 문서: `jobs.<job_id>.needs` — "If a job fails or is skipped, all jobs that need it are skipped unless the jobs use a conditional expression … a failure or skip applies to all jobs in the dependency chain" · "jobs, which run in parallel by default" · 호스팅 러너 "With the exception of single-CPU runners, each GitHub-hosted runner is a new virtual machine … Single-CPU runners are hosted in a container on a shared VM" · merge queue "provides the same benefits as the Require branches to be up to date before merging branch protection, but does not require a pull request author to update their pull request branch".
+- Maven Failsafe "Usage": `integration-test` · `verify` goal 을 `pom.xml` 에 넣어야 쓰인다.
+- SWEBOK v4(PDF 목차): 8장 6절 "Software Release Management and Delivery" · 6장 3.2절 "Deployment/Release Engineering".
+- SEC 명령 34-70694(sec.gov 가 막혀 Internet Archive 사본으로 받음): ¶1 "Ultimately, Knight lost over $460 million" · ¶15 "one of Knight's technicians did not copy the new code to one of the eight SMARS computer servers. Knight did not have a second technician review this deployment … Knight had no written procedures that required such a review." · ¶17 "in approximately 45 minutes … Ultimately, Knight realized a $460 million loss on these positions."
+- 글 안의 셈: 합 1+3+2+5+8+2+3+2+3 = 29 · 임계 경로 1+3+8+2+3+2+3 = 22 · 실패 실행의 `package start=12 end=12 skipped` 는 코드의 `est = 선행 끝 시각의 최댓값` 과 맞는다. 실험 출력 · 관찰 · 정답 3 · 4 · 5 · 8 이 서로 맞는다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 07-build-systems-and-reproducibility
+
+본 것: `2-summary.md` 396줄 · `1-question.md` 19줄 · `3-answer.md` 77줄(492줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:110 · 385 | 낡음 | "가이드는 Maven 4.0.0-beta-5부터 기본으로 켜진다고 쓴다" → "가이드는 Maven 3.10.0과 4.0.0-beta-5부터 이 속성을 주지 않아도 재현 가능 모드가 기본으로 켜진다고 쓴다. 아래 실험은 그 앞 판인 3.9.16으로 돌렸다." (근거 목록의 "4.0.0-beta-5 기본" → "3.10.0·4.0.0-beta-5부터 기본") | https://maven.apache.org/guides/mini/guide-reproducible-builds.html — "Notice: starting with Maven 3.10.0 and 4.0.0-beta-5, Reproducible Builds mode is active by default (see MNG-8258), without modifying project's pom.xml." 내려받기 쪽은 지금 3.10.3 과 3.9.16 을 함께 싣는다. 실험의 판은 실험 라벨("Maven 3.9.16")에서 옮겼다 — 3.10 에서는 `outputTimestamp` 없이도 해시가 같을 수 있어, 실험이 어느 판의 결과인지 밝혀 둔다 | 고침 |
+| 2-summary.md:94 | 질문정답 | 3절의 SWE@G 인용 아래에 "같은 장이 드는 작업 기반의 약점 셋: 빌드 단계를 병렬로 돌리기 어렵다. 증분 빌드가 어렵다(작업이 파일을 내려받거나 타임스탬프를 쓸 수 있어, 소스가 그대로여도 다시 돌려야 하는지 도구가 확신하지 못한다). 빌드 스크립트를 유지하고 디버깅하기 어렵다." 를 보탬 | 질문 7("그 종류의 약점으로 무엇을 드나")의 정답은 병렬화와 타임스탬프 · 다운로드를 드는데 정리 글에는 "증분·캐시가 어렵다"만 있었다. 원문(https://abseil.io/resources/swe-book/html/ch18.html)의 소제목 "Difficulty of parallelizing build steps" · "Difficulty performing incremental builds" · "Difficulty maintaining and debugging scripts" 와 "maybe the task downloads a file that could have changed, or maybe it writes a timestamp that could be different on each run" | 고침 |
+| 2-summary.md:303 | 이해 | "실행 2 — Hello.java 한 파일만 고친 뒤, 그리고 Maven 없이 … 같은 삭제를 했다" → "실행 2 — 먼저 Hello.java 한 파일만 고쳐 다시 빌드했다. 이어서 Maven 없이 … 같은 삭제를 했다" | "고친 뒤"를 받는 서술어가 없어 문장이 끊겨 있었다. 아래 출력의 두 구획(한 파일 수정 뒤의 Maven 빌드 · 손 스크립트의 삭제)과 맞췄다 | 고침 |
+| 2-summary.md:323 | 이해 | "소스 삭제는 감지해 옛 클래스를 jar에 넣지 않았다" → "기본 모드의 플러그인은 소스 삭제를 감지해 옛 클래스를 jar에 넣지 않았다(실행 1의 3)" | 주어가 없고 바로 위가 `useIncrementalCompilation=false` 실험이라, 어느 모드가 삭제를 감지했는지 잘못 읽힌다. 삭제를 감지한 출력("Recompiling the module because of added or removed source files")은 기본 설정으로 돌린 실행 1 의 3 이다 | 고침 |
+
+대조해 맞은 것(고치지 않음):
+- 다시 돌린 것(GNU Make 4.3): 첫 빌드 `cp` · 변경 없음 "up to date" · `touch` 만 해도 `cp` · 내용을 바꾸고 mtime 을 2000-01-01 로 돌리면 "up to date" 이고 `out.txt = a`.
+- SWE@G 18장: 지은이 Erik Kuefler · "Most major build systems in use today, such as Ant, Maven, Gradle, Grunt, and Rake, are task based." · "the system can't have enough information to always be able to run builds quickly and correctly" · "the same set of inputs will produce exactly the same output on any machine" · "keyed on both its target and a hash of its inputs" · "each action can see only a restricted view of the filesystem that includes the inputs it has declared" · Blaze 에서 나온 Bazel · Pants · Buck.
+- reproducible-builds.org: 정의 "A build is reproducible if given the same source code, build environment and build instructions, any party can recreate bit-by-bit identical copies of all specified artifacts." · SOURCE_DATE_EPOCH "a standardised environment variable that distributions can set centrally … specifies the last modification of something, usually the source code, measured in the number seconds since the Unix epoch" · `export SOURCE_DATE_EPOCH=$(git log -1 --pretty=%ct)`.
+- Maven 가이드의 나머지: `mvn artifact:check-buildplan` · `mvn clean verify artifact:compare` · diffoscope · 남는 차이("Require no version ranges in dependencies" · Windows 와 Unix 의 줄 끝 · "the major version only of the JDK" · "environment leaks (username, current directory, …)").
+- Docker 문서 "Build cache invalidation": "The modification time of a file (mtime) is not taken into account when calculating the cache checksum."
+- Gradle 문서(지금 9.x): "Since a task describes all of its inputs and outputs, Gradle can compute a build cache key that uniquely defines the task's outputs based on its inputs." · Compilation avoidance("typically, changing only the body of a method").
+- maven-compiler-plugin `compile-mojo`: `useIncrementalCompilation` 의 "true (default) … the compiler plugin recompiles all sources" · "false (not recommended) this only compiles source files which are newer than their corresponding class files … This does not recompile other classes which use the changed class".
+- SLSA: 지금 판이 v1.2 이고 "Verifying artifacts" 쪽이 있다. SWEBOK v4(PDF 목차): 8장 6.1절 "Software Building".
+- 글 안의 셈: 진입 차수(util 0 · domain 1 · api 1 · service 2 · app 2)와 Kahn 순서 · 역방향 도달 집합 · 기준 시각 2026-10-04T20:00:00Z 의 서울 날짜(10-05)와 UTC 날짜(10-04) · zip 로컬 헤더의 수정 시각 필드가 11번째 바이트에서 시작함(서명 4 · 버전 2 · 플래그 2 · 압축 2 다음).
+- 다시 돌리지 않고 읽어서 대조한 것: jar 해시 · MiniBuild · EnvDep · Maven reactor · 증분 컴파일 실험(JDK 21 · Maven · Docker 가 없다). 정답 3 의 "08 실험 5/5" 는 08 의 정리 글과 맞는다.
+
+문장 다듬기: 0줄(위 이해 둘은 뜻이 서지 않던 문장이라 따로 셌다).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 08-container-image-optimization
+
+본 것: `2-summary.md` 364줄 · `1-question.md` 19줄 · `3-answer.md` 88줄(471줄).
+
+본 것 · 문제 없음.
+
+대조해 맞은 것(고치지 않음):
+- Docker 문서: "Once the cache is invalidated, all subsequent Dockerfile commands generate new images and the cache isn't used." · COPY · ADD 의 체크섬과 mtime · "The cache for RUN instructions isn't invalidated automatically between builds." · "The contents of build secrets are not part of the build cache." · "Steps that change often should appear near the end of the Dockerfile" · 캐시 마운트의 예 `RUN --mount=type=cache,target=/root/.npm npm install` · "The legacy Docker Engine builder processes all stages of a Dockerfile leading up to the selected --target … BuildKit only builds the stages that the target stage depends on." · "A Dockerfile-specific ignore-file takes precedence over the .dockerignore file at the root of the build context if both exist." (`build.Dockerfile.dockerignore` 의 예) · "BuildKit is the default builder for Docker Desktop and Docker Engine users." · scratch.
+- distroless README(`gh api`): "They do not contain package managers, shells or any other programs you would expect to find in a standard Linux distribution." · "`gcr.io/distroless/static-debian13`, is around 2 MiB. That's about 50% of the size of `alpine` (~5 MiB), and less than 2% of the size of `debian` (124 MiB)." · `java21-debian13` · `:debug` 의 busybox 셸.
+- musl wiki: "musl's resolver queries them all in parallel" · "did not support the use of DNS over TCP until version 1.2.4" · "a default thread stack size of 128k (80k prior to 1.1.21)".
+- gcompat README(Adélie Linux 저장소의 `README.rst`): "provides glibc-compatible APIs for use on musl libc systems … designed to be used for binaries that are already compiled against glibc" · "additionally provides a loader stub".
+- Kubernetes 문서: `ImagePullBackOff` 의 뜻과 "(for reasons such as invalid image name, or pulling from a private registry without imagePullSecret)" · "a compiled-in limit, which is 300 seconds (5 minutes)" · `imagePullPolicy` 를 생략했을 때의 네 경우 · `kubectl debug -it ephemeral-demo --image=busybox:1.28 --target=ephemeral-demo` · "a container image doesn't include debugging utilities, such as with distroless images".
+- OCI image-spec(`gh api`): manifest.md 의 "`layers` array of objects" · descriptor.md 의 "uniquely identifies content by taking a collision-resistant hash of the bytes".
+- Docker Hub 태그 목록 API: `eclipse-temurin` 의 `21-jre-alpine` 태그가 지금도 있다.
+- 글 안의 셈: 그림의 레이어 크기 합(78.1 + 42.8 + 165 ≈ 286MB) 과 레이어 수 6 · 474 ≈ 308 + 100 + 67 · 474 − 286 = 188 · 654 − 504 = 150 · 504 = 474 + 30 · pull 시간(234 · 108 · 71MB ÷ 12.5MB/s ≈ 19 · 9 · 6초) · 캐시 적중 수와 다시 실행된 단계 목록(5단계 · 6단계 Dockerfile) · `rm` 앞뒤의 바이트 수(286,266,344)와 레이어 5 → 6. 정리 글 · 정답 2 · 3 · 4 · 7 · 9 · 10 이 서로 맞는다.
+- Docker 는 쓰지 않았다 — 이미지 실험은 모두 읽어서 대조했다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 09-dora-metrics
+
+본 것: `2-summary.md` 311줄 · `1-question.md` 17줄 · `3-answer.md` 69줄(397줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:82 · 98 · 308 | 사실 | 글이 `[?]` 로 둔 두 자리 — 2025 보고서의 프로필 일곱이 예전의 네 군을 대체했는가 · Goodhart(1975)와 Strathern(1997)의 원문 | 보고서 본문과 두 논문을 열지 못했다. 글이 이미 단정하지 않고 `[?]` 로 두어 그대로 둔다 | 확인하지 못함 |
+
+대조해 맞은 것(고치지 않음):
+- dora.dev 가이드(https://dora.dev/guides/dora-metrics/ — 지금도 "Last updated: January 5, 2026"): 다섯 지표의 정의 문장 · 처리량 셋과 불안정성 둘 · "speed and stability are not tradeoffs. In fact, we see that the metrics are correlated for most teams." · Common pitfalls 일곱의 이름과 설명("Every application must deploy multiple times per day by year's end" · "a mobile app and a mainframe system") · Next steps(변경 묶음의 크기를 줄임 · Quick Check · "how long code reviews take or the quality of your tests") · "DORA is a program run by Google Cloud."
+- dora.dev history 글(Nathen Harvey, "January 2, 2026"): 2014 의 변수 넷과 "latent construct" · 2015 의 처리량과 안정성 · 2018 availability 와 SDO · 2021 reliability 와 "inaccurately called … the "fifth metric"" · 2023 "renamed and redefined as failed deployment recovery time" 과 그 까닭(외부 요인을 가리지 않음) · 2024 재작업률과 "acted as a proxy for the amount of rework".
+- Google Cloud 블로그: `datePublished` 2025-09-23 · "a cluster analysis that reveals seven common team profiles or archetypes" · 'Foundational challenges' · 'Harmonious high achievers'.
+- 다시 돌린 것(git 2.43.0): rebase 뒤 작성자 날짜는 그대로이고 커미터 날짜만 바뀐다 · `git merge --squash` 뒤의 커밋은 작성자 날짜도 커밋한 시각이다(정답 6).
+- 글 안의 셈: 9 ÷ 3.4 = 2.6 · 26 ÷ 3.4 = 7.6 · 19 ÷ 3.3 = 5.8 · 2/9 = 22.2% · 2/26 = 7.7% · 2/19 = 10.5% · 1/9 = 11.1% · 1/19 = 5.3% · 복구 시간의 중앙값 (0.75 + 6) ÷ 2 = 3.38 · 배포 9 + 재배포 17 = 26 · 기능 커밋 20 + 핫픽스 1 = 21. 실험 출력 · 관찰 · 정답 3 · 4 가 서로 맞는다. 계산 스크립트 전문이 글에 없어 실험은 다시 돌리지 않았다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 10-technical-debt
+
+본 것: `2-summary.md` 282줄 · `1-question.md` 17줄 · `3-answer.md` 68줄(367줄).
+
+본 것 · 문제 없음.
+
+대조해 맞은 것(고치지 않음):
+- Cunningham(http://c2.com/doc/oopsla92.html): "March 26, 1992" · "Another, more serious pitfall is the failure to consolidate." 와 "Shipping first time code is like going into debt. A little debt speeds development so long as it is paid back promptly with a rewrite. … The danger occurs when the debt is not repaid. Every minute spent on not-quite-right code counts as interest on that debt. Entire engineering organizations can be brought to a stand-still under the debt load of an unconsolidated implementation" 이 같은 문단에 있다.
+- Fowler "TechnicalDebt"(https://martinfowler.com/bliki/TechnicalDebt.html): "21 May 2019" · cruft 의 정의 · 4일 · 6일 · 5일과 "nine days instead of six" · "if I have two more similar features coming up, then I'll end up faster by removing the cruft first" · "none of these costs are objectively measurable" · "pay the principal off gradually" · "crufty but stable areas of code can be left alone … areas of high activity need a zero-tolerance attitude to cruft" · "this is a place where the metaphor breaks down" · "maxing out all their credit cards" · "teams hit that line in weeks rather than months".
+- Fowler "TechnicalDebtQuadrant"(https://martinfowler.com/bliki/TechnicalDebtQuadrant.html): "14 October 2009" · 그림 속 네 문장(그림 파일을 받아 눈으로 읽음) · Uncle Bob 의 "a mess is not a debt" · "the useful distinction isn't between debt or non-debt, but between prudent and reckless debt" · "it can take a year of programming on a project before you understand what the best design approach should have been" · "This is the kind of debt that Ward talked about in his video" · "this kind of debt is inevitable and thus should be expected".
+- SonarQube Server 문서("Understanding measures and metrics"): "sqale_debt_ratio = technical debt /(cost to develop one line of code * number of lines of code)" · "by default, 30 minutes" · 예(122,563 · 63,987 · 6.4%) · 등급 "A ≤ 5% … B ≥ 5% to <10% C ≥ 10% to <20% D ≥ 20% to < 50% E ≥ 50%".
+- 글 안의 셈: 5 + 4 = 9 > 6 · 6 × 3 = 18 과 5 + 4 × 3 = 17 · 누적 줄 수(debt 8 · 20 · 24 / repay 14 · 16 · 19 · 20)와 누적 파일 수 · 1250 × 0.08 = 100 · 122,563 ÷ (63,987 × 30) ≈ 6.4%. 실험 출력 · 관찰 · 정답 4 · 5 · 6 · 7 이 서로 맞는다. 저장소를 만드는 스크립트가 글에 없어 실험은 다시 돌리지 않았다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 02 의 합계와 검사
+
+- 고침: 사실 0 · 질문정답 1 · 낡음 1 · 이해 2 · 문장 0(모두 07). 제안 0 · 확인하지 못함 2.
+- 질문의 글(`1-question.md`)은 고치지 않았다.
+- 제목 줄의 diff 0 · 질문 수(9 · 10 · 10 · 8 · 8)와 정답 수가 앞과 같음 · 파일 목록 같음.
+- 검사: 검사기 테스트 335 OK · 동기화 스크립트 테스트 35 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · 생성 문서 일치.
+
+### 다음 묶음이 알아야 할 것(묶음 02 뒤)
+
+- 06 ~ 10 은 따옴표로 옮긴 원문과 글 안의 셈이 거의 다 맞았다. 고친 것은 모두 07 에서 나왔다 — 문서가 그 사이 바뀐 "어느 판부터 기본"(Maven 가이드에 3.10.0 이 더해짐) · 정답에만 있던 항목 · 주어나 서술어가 빠진 실험 풀이 문장.
+- 판 번호가 붙은 "~ 부터 기본" · "지금 판" 문장은 문서와 내려받기 쪽을 함께 본다. 실험이 옛 판의 결과면 글이 그 판을 밝히는지도 본다.
+- sec.gov 는 이 User-Agent 를 막는다 — SEC 문서는 Internet Archive 사본(`web.archive.org/web/2020id_/…`)으로 받는다. 그림 안의 글(Fowler 의 사분면)은 그림 파일을 받아 읽으면 된다.
+- "사실 점검 재실행" 이라는 낱말이 이 영역의 실험 풀이에 여러 번 나온다(07 정답 5 · 08 의 캐시 실험). 뜻이 통해 그대로 두었다.
