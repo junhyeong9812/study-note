@@ -3,6 +3,16 @@
 ★ **이 주제는 한쪽에서만 결론이 선다.** MySQL 8.4.10 에는 `RETURNING` 도, CTE 안의 변경문도 없다.\
 아래 동작 문항의 답은 전부 PostgreSQL 18.6 의 것이다.
 
+아래 질의는 전부 `BEGIN`/`ROLLBACK` 으로 감싸 돌린다 — 매번 질문에 적은 상태에서 시작한다.
+
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. `RETURNING` 은 어느 문에 붙나 (예측)
+
+아래 상태에서 시작한다.
+
 ```text
 t54_a                            t54_log
 +----+------+-----+              +----+------+-----+-------+
@@ -15,14 +25,6 @@ t54_a                            t54_log
 +----+------+-----+
 ```
 
-아래 질의는 전부 `BEGIN`/`ROLLBACK` 으로 감싸 돌린다 — 매번 위 상태에서 시작한다.
-
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. `RETURNING` 은 어느 문에 붙나 (예측)
-
 ```sql
 INSERT INTO t54_a VALUES (5,'eve',50)        RETURNING id, name, qty;
 UPDATE t54_a SET qty = qty + 1 WHERE id <= 2 RETURNING id, name, qty;
@@ -33,9 +35,31 @@ DELETE FROM t54_a WHERE id = 5               RETURNING id, name, qty;
 
 2. 별칭 없이 쓴 열은 앞 값인가 뒤 값인가 (경계)
 
+이 질문이 가리키는 1번의 코드다.
+
+```sql
+INSERT INTO t54_a VALUES (5,'eve',50)        RETURNING id, name, qty;
+UPDATE t54_a SET qty = qty + 1 WHERE id <= 2 RETURNING id, name, qty;
+DELETE FROM t54_a WHERE id = 5               RETURNING id, name, qty;
+```
+
 - 1번의 `UPDATE` 가 돌려준 `qty` 는 `+1` 하기 전인가 후인가? `DELETE` 는?
 
 3. ★ `OLD` 와 `NEW` (예측)
+
+아래 상태에서 시작한다.
+
+```text
+t54_a                            t54_log
++----+------+-----+              +----+------+-----+-------+
+| id | name | qty |              | id | name | qty | note  |
++----+------+-----+              +----+------+-----+-------+
+|  1 | ann  |  10 |              (비어 있다)
+|  2 | bob  |  20 |
+|  3 | cho  |  30 |   <- qty >= 30
+|  4 | dan  |  40 |   <- qty >= 30
++----+------+-----+
+```
 
 ```sql
 UPDATE t54_a SET qty = qty*2 WHERE id <= 2 RETURNING id, OLD.qty AS before, NEW.qty AS after;
@@ -56,6 +80,20 @@ SELECT (SELECT count(*) FROM (WITH d AS (DELETE FROM t54_a WHERE id=4 RETURNING 
 
 5. ★★ 같은 문 안에서 세면 (예측)
 
+아래 상태에서 시작한다.
+
+```text
+t54_a                            t54_log
++----+------+-----+              +----+------+-----+-------+
+| id | name | qty |              | id | name | qty | note  |
++----+------+-----+              +----+------+-----+-------+
+|  1 | ann  |  10 |              (비어 있다)
+|  2 | bob  |  20 |
+|  3 | cho  |  30 |   <- qty >= 30
+|  4 | dan  |  40 |   <- qty >= 30
++----+------+-----+
+```
+
 ```sql
 WITH moved AS (DELETE FROM t54_a WHERE qty >= 30 RETURNING *),
      ins   AS (INSERT INTO t54_log SELECT id, name, qty, 'moved' FROM moved RETURNING *)
@@ -68,9 +106,33 @@ SELECT (SELECT count(*) FROM t54_a) AS a_seen_in_same_stmt,
 
 6. 왜 그런가 (왜)
 
+이 질문이 가리키는 5번의 코드다.
+
+```sql
+WITH moved AS (DELETE FROM t54_a WHERE qty >= 30 RETURNING *),
+     ins   AS (INSERT INTO t54_log SELECT id, name, qty, 'moved' FROM moved RETURNING *)
+SELECT (SELECT count(*) FROM t54_a) AS a_seen_in_same_stmt,
+       (SELECT count(*) FROM moved) AS moved_rows,
+       (SELECT count(*) FROM ins)   AS logged_rows;
+```
+
 - 5번처럼 설계한 이유는 무엇인가? PostgreSQL 문서는 그것을 어떻게 적는가?
 
 7. 두 번 참조하면 두 번 도나 (예측)
+
+아래 상태에서 시작한다.
+
+```text
+t54_a                            t54_log
++----+------+-----+              +----+------+-----+-------+
+| id | name | qty |              | id | name | qty | note  |
++----+------+-----+              +----+------+-----+-------+
+|  1 | ann  |  10 |              (비어 있다)
+|  2 | bob  |  20 |
+|  3 | cho  |  30 |   <- qty >= 30
+|  4 | dan  |  40 |   <- qty >= 30
++----+------+-----+
+```
 
 ```sql
 WITH d AS (DELETE FROM t54_a WHERE id=4 RETURNING *)
@@ -80,6 +142,20 @@ SELECT (SELECT count(*) FROM d) AS c1, (SELECT count(*) FROM d) AS c2;
 - `c1`·`c2` 는 각각 얼마이고, 몇 행이 지워지는가?
 
 8. ★ 아무도 안 읽으면 (예측)
+
+아래 상태에서 시작한다.
+
+```text
+t54_a                            t54_log
++----+------+-----+              +----+------+-----+-------+
+| id | name | qty |              | id | name | qty | note  |
++----+------+-----+              +----+------+-----+-------+
+|  1 | ann  |  10 |              (비어 있다)
+|  2 | bob  |  20 |
+|  3 | cho  |  30 |   <- qty >= 30
+|  4 | dan  |  40 |   <- qty >= 30
++----+------+-----+
+```
 
 ```sql
 WITH gone AS (DELETE FROM t54_a WHERE id=4 RETURNING *)
@@ -103,6 +179,20 @@ SELECT (SELECT count(*) FROM u1) AS u1_rows, (SELECT count(*) FROM u2) AS u2_row
 - 끝난 뒤 `id=1` 의 `qty` 는 얼마인가? 그 값을 코드에서 기대해도 되는가?
 
 11. MySQL 에 무엇이 있고 무엇이 없나 (경계)
+
+아래 상태에서 시작한다.
+
+```text
+t54_a                            t54_log
++----+------+-----+              +----+------+-----+-------+
+| id | name | qty |              | id | name | qty | note  |
++----+------+-----+              +----+------+-----+-------+
+|  1 | ann  |  10 |              (비어 있다)
+|  2 | bob  |  20 |
+|  3 | cho  |  30 |   <- qty >= 30
+|  4 | dan  |  40 |   <- qty >= 30
++----+------+-----+
+```
 
 ```sql
 WITH moved AS (DELETE FROM t54_a WHERE qty >= 30 RETURNING *) SELECT * FROM moved;   -- (a)
