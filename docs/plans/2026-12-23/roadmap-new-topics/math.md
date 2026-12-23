@@ -79,7 +79,7 @@
 - 고유값 · 고유벡터(정의 · `det(A − λI) = 0` · 대각합과 행렬식 · 복소수 고유값 · 고유벡터가 모자란 행렬), 대각화와 거듭제곱(`Aᵏ = SΛᵏS⁻¹` · 피보나치 · 1을 넘는 고유값), 대칭 행렬(`A = QΛQᵀ` · `AᵀA`의 고유값이 0 이상), SVD(정의 · `AᵀA`와의 관계 · A의 고유값과 다른 수라는 것), 특이값으로 읽는 랭크 · 2-노름 조건수 · 유사역행렬, 저랭크 근사(에카르트–영 정리 · 남긴 비율 · 저장 수), PCA(두 길 · 평균 빼기 · 크기 맞추기 · 맞지 않는 경우), 라이브러리의 약속(`eig` · `eigh` · `svd`의 순서와 부호 · `full_matrices`).
 - 두 편(19 · 20)으로 나눈 주제의 뒤 편이다. 19가 미뤄 둔 두 가지(조건수를 특이값으로 적기 · 차원을 줄일 때 잃는 양)를 5절 · 6절에서 받았다.
 - 읽는 자리는 19 뒤, 14 앞이다. 커리큘럼의 1.4 소절 19 줄 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 18 → 19).
-- 파일: `1-question.md`(10문항) · `2-summary.md`(452줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합, 새 질문 1개) · `metadata.md`.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합, 새 질문 1개) · `metadata.md`.
 - 표기: 제목과 본문은 '고유값'으로 적었다. `cs/ai-engineering/02`는 '고윳값'으로 적는다 — 본문 2절에 같은 말이라고 한 번 밝혔다.
 
 ### 이미 있어 뺀 것과 가리킨 글
@@ -151,3 +151,72 @@
 ### 출처 대조
 
 정리 글의 목록 줄 134개("관련 주제·근거" 앞까지)와 정답 · 단계 학습을 새로 받은 출처(18.06SC 요약 7편 · Higham의 글 둘 · CS168 강의 노트 셋 · LAPACK Users' Guide · NumPy 문서와 2.5.5 소스 · scikit-learn 문서와 1.10.0 · 1.5.1 소스 · PyPI의 최신 판), 다시 돌린 실험, 식의 유도로 대조했다(2026-12-23). 글에 실은 실험 출력 74줄은 다시 돌린 출력과 글자까지 같았다. 고친 것은 아홉 가지다. (1) 거듭 곱하면 "가장 큰 고유값의 방향만 남는다"에 조건(절댓값이 가장 큰 고유값이 하나 · 시작 벡터에 그 성분이 있음)이 없던 것 — `[[0,1],[1,0]]`은 고유값이 1과 −1이라 `(1,0)`이 두 방향을 오간다. 거듭제곱 반복의 가정도 "절댓값이 가장 큰"으로 고쳤다. (2) 평균을 빼지 않으면 첫 방향이 평균 쪽이라는 말에 조건(평균이 퍼진 폭보다 훨씬 클 때)을 달았다 — 같은 자료의 평균을 `(1,1,1)`로 옮기면 내적이 0.37이다. (3) "숫자가 큰 열"이 방향을 정한다 → 퍼진 폭의 숫자가 큰 열(값이 100만 근처여도 거의 변하지 않는 열은 첫 방향을 차지하지 않는다). (4) 정답 8의 "비율 0.99는 한 열의 분산이 나머지보다 훨씬 크다는 뜻" — ms 자료에서 응답 시간의 분산은 전체의 87%이고, 0.99에는 세 열이 함께 움직이는 몫이 섞여 있다. (5) `svd_flip`의 규칙이면 부호가 정해진다고 읽히던 대처 — 표준화한 자료에서 200번 가운데 13번 뒤집혔다(`flip.py`). (6) 대칭 행렬에 `eig`를 쓰면 "정렬되지 않은 결과를 받는다" → 순서가 보장되지 않는다. (7) 실험 (5)가 25걸음 뒤에 커진다고 한 것(가장 작은 것은 38걸음째). (8) SVD의 '회전'에 뒤집기도 들어간다는 것. (9) 양의 준정부호의 출처가 없던 것. 남은 약한 곳: 에카르트–영 정리의 증명은 보지 않았고, 장애 1 · 2 · 5의 현상은 실제 사례의 출처가 없는 설명용 상황이다.
+
+## 21-derivatives-gradients-and-chain-rule — 미분 · 기울기 · 연쇄 법칙 (2026-12-23)
+
+### 범위
+
+- 미분(할선의 극한 · 차분 몫 · 변화율 · 꺾인 점 · 손으로 쓰는 법칙 여섯), 1차 근사(정의를 뒤집어 읽은 식 · 오차가 거리의 제곱 · 2차 근사는 식만), 한 변수의 연쇄 법칙, 편미분과 접평면 근사(선형화 · 매끄러움 가정 · 민감도와 단위), 기울기 벡터와 방향 미분(가장 가파른 방향 · 등고선에 직각 · 반대 방향이 최솟값을 가리키지 않는 경우), 여러 변수의 연쇄 법칙(두 길의 합 · 야코비 행렬의 곱 · 순방향과 역방향의 비용 한 줄), 수치 미분(전진 · 중앙 차분 · 절단 오차와 반올림 오차 · 도구의 기본 걸음).
+- 읽는 자리는 20 뒤, 14 앞이다. 커리큘럼의 1.4 소절 20 줄 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 19 → 20).
+- 파일: `1-question.md`(10문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합, 새 질문 없음) · `metadata.md`.
+- 표기: 벡터 `∇f`는 '기울기 벡터', 한 변수의 것은 '미분'이나 '기울기'로 적었다. `cs/ai-engineering/02` · `cs/data-analysis/22`는 벡터도 '기울기'로 적는다 — 5절에 같은 말이라고 한 번 밝혔다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 편미분 · 연쇄 법칙 · chain rule · 도함수 · 야코비 · 자동 미분 · autograd · 테일러를 찾았다.
+- `cs/ai-engineering/02`: 계산 그래프 · 그래프 위의 연쇄 법칙(경로의 곱과 합 · `+=` 누적) · 역전파 · 중앙 차분으로 하는 기울기 검사(실험 A) · 학습률과 발산 · 기울기 소실과 폭주를 깊게 다룬다. 이 주제는 그 글이 정의 없이 쓰는 것(미분 · 편미분 · 기울기 벡터 · 연쇄 법칙이 왜 곱이고 왜 합인가)만 쓰고, 역전파 · 학습률 · 소실과 폭주는 한 줄씩 두고 그 글로 보냈다. 기울기 검사는 그 글에 한 번 나오므로 여기서는 "검사가 식이 맞아도 실패하는 경우"(걸음 · 자료형 · 꺾인 점)를 썼다.
+- `cs/data-analysis/22`: 경사 하강의 정의(단일 출처)와 정규방정식. 다시 정의하지 않고 가리켰다.
+- `cs/math/10`: `ρ/(1−ρ)`. 실험의 함수로 빌려 쓰고 가리켰다. `cs/math/13`: 내적과 `cos θ`. `cs/math/15`: ulp · 기계 엡실론 · 파국적 상쇄. `cs/math/19`: 행렬 = 선형 변환 · 곱 = 이어 붙이기. 넷 다 다시 정의하지 않았다.
+- `cs/data-analysis/13`: 외삽. 장애 4에서 가리켰다. 그 글의 '기울기'는 회귀 직선의 계수라 미분의 정의와 겹치지 않는다.
+- `playground/cse/01-calculus`: 미적분 한 장 전체(극한 · 미분 · 적분 · 급수 · 다변수 · 벡터 미적분)를 다룬 글이다. 절의 제목과 6.2 · 6.3절을 읽어 이 주제와 다르게 적은 곳이 없는지 보았다. `cs/` 밖의 다른 꼴(실험 없음 · 근거 표기 없음)의 글이라 19 · 20 때와 같이 원고로 옮기지 않고, 사실은 아래 출처에서 새로 확인했다. 그 글에 있고 이 주제에 없는 것: 극한의 ε-δ 정의 · 적분 · 급수와 수렴 판정 · 테일러 급수 · 헤시안 · 라그랑주 승수법 · 벡터 미적분.
+- `playground/python/python-data-science/04-sympy-basics`(기호 미분 도구의 사용법) 등 나머지 걸린 글은 쓰임이 달라 겹치지 않는다.
+- 그 밖에 뺀 것: 극한과 연속의 엄밀한 정의, 몫의 법칙 · 삼각함수의 미분 · 음함수 미분, 적분, 테일러 급수의 일반 꼴, 헤시안과 2계 조건, 뉴턴법, 자동 미분의 구현(이중수 · 테이프).
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- MIT OCW 18.01SC Single Variable Calculus(Fall 2010) 강의 노트 PDF — "Geometric Interpretation of Differentiation" · "Geometric definition of the derivative" · "Slope as Ratio" · "Main Formula" · "Rates of Change" · "Physical Interpretation of Derivatives" · "Differentiable Implies Continuous" · "Introduction to General Rules for Differentiation" · "Product formula (General)" · "Chain Rule" · "Natural log" · "Derivative of aˣ" · "The Most Natural Logarithmic Function" · "Introduction to Linear Approximation" · "Linear Approximation and the Definition of the Derivative" · "The Formula for Quadratic Approximation". 정의 · 식 · `sin¹⁰t`의 예를 여기서 가져왔다. <https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/>
+- MIT OCW 18.02SC Multivariable Calculus(Fall 2010) 강의 노트 PDF — "Partial derivatives" · "The Tangent Approximation"(1 · 2절) · 같은 노트의 4절 "Critique of the approximation formula" · "Chain rule" · "Gradient: definition and properties" · "Directional Derivatives". 정의 · 식 · 예 셋(`x³ + 3y²` · `x³y⁴` · 상자의 부피)과 연쇄 법칙의 예를 여기서 가져왔다. <https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/>
+  - "Chain rule" 노트는 `w = x²y + y² + x`, `x = u²v`, `y = uv²`, `(u, v) = (1, 2)`의 답을 `(5)(4) + (12)(4) = 68`로 적는다. `x = 2`, `y = 4`를 `∂w/∂x = 2xy + 1`에 넣으면 17이라 `17 × 4 + 12 × 4 = 116`이 맞다. 수치 미분으로도 116이 나왔다. 글에는 116을 쓰고 본문(6절 실험 아래)과 "근거"에 노트의 값이 다르다고 적었다.
+  - "Directional Derivatives" 노트의 기울기 기호는 받은 글에서 `V`로 깨져 읽힌다(∇). 식은 문맥으로 읽었다.
+- Goodfellow · Bengio · Courville, 『Deep Learning』(2016) 웹판 4장(4.3 · 4.3.1 · 그림 4.6의 설명)과 6장 6.5.2(식 6.44 ~ 6.46). 웹판은 쪽을 그림처럼 놓은 HTML이라 글자만 뽑아 읽었다(식의 일부 기호는 빠져 있어 앞뒤 문장으로 확인했다). <https://www.deeplearningbook.org/contents/numerical.html> · <https://www.deeplearningbook.org/contents/mlp.html>
+- Baydin · Pearlmutter · Radul · Siskind, "Automatic Differentiation in Machine Learning: a Survey"(arXiv 1502.05767 v4, 2018-02-05) 2 · 2.1 · 3.1 · 3.2절과 그림 3 — 수치 미분의 두 오차 · 전진과 중앙 차분 · O(n) · 순방향과 역방향의 비용. <https://arxiv.org/abs/1502.05767>
+- SciPy 문서(1.18.0) `scipy.optimize.approx_fprime` · `check_grad`, PyPI의 최신 판(1.18.1), GitHub 태그 `v1.18.1`의 `scipy/optimize/_numdiff.py` · `_optimize.py`와 실험에 쓴 1.17.1의 `_numdiff.py`(`approx_derivative`가 `x + h == x`이면 상대 걸음으로 바꾸는 줄).
+- PyTorch 문서(2.16) `torch.autograd.gradcheck` · "Autograd mechanics"의 "Gradients for non-differentiable functions", PyPI의 최신 판(2.16.0).
+- 받아 두었으나 글에 쓰지 않은 것: 18.01SC "Physical Interpretation of Derivatives"(호박 떨어뜨리기 예), Baydin 외의 3.1절(이중수).
+
+### 돌린 실험과 돌리지 못한 것
+
+리눅스 7.0 x86-64, 2026-12-23. 모두 두 번 돌려 출력이 같음을 확인했다. 글에 실은 출력 줄은 스크립트로 실행 출력과 글자까지 대조했다(다른 줄 0).
+
+- `Deriv.java`(OpenJDK 21.0.5 temurin, 외부 라이브러리 없음): 할선의 기울기 / 1차 근사의 오차와 먼 곳 / 수치 미분의 걸음(`double` · `float` · 값이 큰 입력) / 편미분 · 방향 미분 · 접평면 근사 / 연쇄 법칙(두 길의 합 · 야코비 전치의 곱 · `sin¹⁰t`) / 민감도와 단위 / 골짜기에서의 방향 / 꺾인 점 / 기울기 검사. 줄 수 때문에 여러 묶음에서 일부 줄만 실었고 실험 표시마다 몇 줄 가운데 몇 줄인지 적었다. (4b) 접평면 근사의 출력은 글에 싣지 않았다.
+- `gradcheck.py`(Python 3.12.7 Anaconda 배포 + PyTorch 2.10.0 + SciPy 1.17.1 + NumPy 1.26.4): `gradcheck`의 `float64` · `float32` / 꺾인 점의 자동 미분 값과 `gradcheck` / `approx_fprime` · `check_grad`.
+- 처음에는 "SciPy의 기본 걸음(절대값 1.49×10⁻⁸)이 `x = 10⁹`에서 0을 돌려준다"를 보이려 했으나 그렇게 나오지 않았다(`approx_fprime`이 2×10⁹를 돌려줬다). 소스를 읽어 걸음이 0이 되면 상대 걸음으로 바꾼다는 것을 확인하고, 직접 짠 차분에서만 0이 나온다는 쪽으로 고쳐 적었다.
+- 글을 다 쓴 뒤 두 프로그램을 한 번 더 돌려, 글에 실은 출력 78줄이 실행 출력과 글자까지 같음을 다시 확인했다(이 PC의 기본 `python3`에는 NumPy · PyTorch가 없어 Anaconda 배포의 것으로 돌렸다). 정리 글을 450줄에 맞추느라 출력 세 줄((3b)의 h = 10⁻³ · (4)의 0° · (12)의 수치 기울기)을 빼고 줄 수 표시를 고쳤다.
+- 돌리지 않은 것: PyTorch 2.16 · SciPy 1.18에서의 같은 실험(이 PC의 판은 2.10.0 · 1.17.1이다), GPU에서의 `gradcheck`, 입력이 많은 함수에서의 수치 미분과 자동 미분의 시간 비교.
+
+### 넣을 링크
+
+기존 글과 19 · 20편은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/ai-engineering/02-gradient-descent-and-backprop/2-summary.md` — "관련 주제·근거"의 "선행" 목록에: `[math/21-derivatives-gradients-and-chain-rule](../../math/21-derivatives-gradients-and-chain-rule/2-summary.md) — 미분 · 편미분 · 기울기 벡터 · 연쇄 법칙의 정의`. "해결하는 문제"의 "*기울기(gradient)*" 풀이 줄 끝과 2절의 "*연쇄 법칙(chain rule)*" 줄 끝에도 같은 링크(각각 21의 5절 · 3절과 6절).
+- `cs/data-analysis/22-multiple-and-logistic-regression/2-summary.md` — 4절의 "*경사 하강(gradient descent)*" 줄 끝에: `math/21 5절 — 기울기 벡터의 반대 방향이 가장 빨리 주는 방향인 까닭`. 1절의 "*정규방정식*: 잔차 제곱합의 기울기를 0으로 놓아" 줄에: `math/21 4 · 5절`.
+- `cs/data-analysis/13-linear-regression/2-summary.md` — 6절(외삽)의 끝이나 "관련 주제·근거"에: `math/21 2절 — 1차 근사의 오차가 거리의 제곱으로 커지는 까닭`.
+- `cs/math/10-queueing-and-littles-law/2-summary.md` — 2절의 `ρ/(1−ρ)` 표 아래나 "관련 주제·근거"에: `21 — 이 곡선의 기울기 1/(1−ρ)²와 1차 근사의 범위`.
+- `cs/math/15-numerical-stability/2-summary.md` — 5절(파국적 상쇄)의 끝이나 "관련 주제·근거"에: `21 7절 — 수치 미분의 걸음(절단 오차와 반올림 오차의 맞바꿈)`.
+- `cs/math/13-linear-algebra-essentials/2-summary.md` — "관련 주제·근거"의 같은 영역 목록에: `21 — 미분 · 기울기 벡터(내적으로 읽는 방향 미분)`.
+- `cs/math/19-matrices-as-transformations/2-summary.md` · `cs/math/20-eigen-and-svd/2-summary.md` — "관련 주제·근거"의 "후속" 자리에: `[21-derivatives-gradients-and-chain-rule](../21-derivatives-gradients-and-chain-rule/2-summary.md) — 야코비 행렬(그 점에서 가장 잘 맞는 선형 변환)`.
+- `cs/math/16-math-symptom-index/2-summary.md` — 증상 표에 "수치 기울기가 0 · 기울기 검사의 `Jacobian mismatch` · 한 점의 배율로 한 예측이 크게 틀림" 줄을 넣을 때 21번으로.
+
+### 확인하지 못한 것
+
+- 18.01SC의 강의 노트는 2006년 가을 강의(Jerison)를 정리한 것이다. 강사 이름은 강좌의 첫 쪽에서만 확인했다.
+- "1차 근사의 오차는 대략 `(f″/2)·Δx²`" · "전진 차분의 절단 오차는 h에 비례" · "야코비 행렬은 그 점에서 가장 잘 맞는 선형 변환"은 연 출처의 한 문장으로 적혀 있지 않아 2차 근사의 식 · 접평면 근사에서 끌어낸 해석으로 표시했다(앞의 둘은 실험으로 확인).
+- 기계 엡실론의 제곱근이 전진 차분에 알맞은 걸음이라는 것은 SciPy의 기본값과 이 실험의 한 함수(`eˣ`, `x = 1`)에서만 보았다. 일반 규칙의 출처(수치해석 교재)는 열지 않아 글에 규칙으로 적지 않았다.
+- `10⁻⁵ × max(1, |x|)`라는 중앙 차분의 걸음은 이 실험에서 고른 값이다. 다른 함수에서 가장 좋은 걸음은 다를 수 있다.
+- PyTorch 2.16 · SciPy 1.18에서의 실행 결과는 보지 않았다. 문서(2.16 · 1.18.0)와 실험 환경(2.10.0 · 1.17.1)의 판이 다르다. `gradcheck`의 기본값(`eps` · `atol` · `rtol`)은 2.10.0의 실행이 같은 값으로 움직이는지 따로 확인하지 않았다(경고 글과 실패는 문서의 설명과 맞았다).
+- `relu` · `abs`의 0에서 자동 미분이 0을 돌려주는 것은 문서의 규칙(볼록하면 길이가 가장 짧은 부분 기울기)과 2.10.0의 실행으로 확인했다. `abs`의 출력은 글에 싣지 않았다.
+- 장애 1 ~ 5의 현상은 실제 사례의 출처가 없는 설명용 상황이다(원인과 수치는 실험으로 보였다). 다섯 곳 모두 본문에 "(설명용 상황)"을 적었다.
+- 검사기의 경고 하나: 정리 글에 '절대'가 세 번 나온다('절대 걸음' · '절대 변화' · '절대 크기' — 상대의 반대말로 쓴 것이다).
+- 읽는 차례("20 뒤 · 14 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 20 뒤, 영역의 끝에 놓인다.
