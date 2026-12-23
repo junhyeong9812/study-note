@@ -383,3 +383,138 @@
 | `rust-patterns/14-extension-trait/2-summary.md`:87 · 90, `3-answer.md`:96 | 사실 | "고유 메서드가 같은 타입에 있으면 고유 메서드가 먼저 불린다" → `self` 를 받는 꼴도 같을 때로 한정하고, 후보 차례에 빠져 있던 `&T` · `&mut T` 를 적음 | `ref:expressions/method-call-expr.md` "Then, for each candidate `T`, add `&T` and `&mut T` to the list immediately after `T`." · "because `&self` methods are looked up first, the trait method is found before the struct's `&mut self` method is found" · 돌림 — 한 타입에 고유 `&mut self` 와 트레이트 `&self` 를 두면 트레이트 메서드가 불린다 | 고침 |
 | `rust-patterns/14-extension-trait/2-summary.md`:361 | 사실 | "트레이트 메서드끼리 이름이 겹치면 … 모호성 오류가 난다" → `self` 를 받는 꼴까지 같을 때로 한정 | 돌림 — `i32` 에 `clamp(self, ..)` 를 붙이면 E0034, `clamp(&self, ..)` 를 붙이면 오류 없이 `Ord::clamp` 가 불린다(`5_i32.clamp(0, 3)` = 3) | 고침 |
 | `rust-practical/05-http-reqwest/2-summary.md`:399 | 사실 | "「나중 값이 이긴다」는 이 시뮬레이션의 `HashMap` 에서만 맞는 말이다" → `header` 에 한정하고, 덮어쓰는 길로 `headers(..)` 를 적음 | `reqwest:src/async_impl/request.rs` 의 `header_sensitive` 는 `append`, `headers` 는 `replace_headers` · 돌림(두 판 모두) — `.header("x-a", "1").headers({x-a: 2})` 뒤 `x-a` 는 `2` 하나 | 고침 |
+
+## 묶음 04 (2026-12-24) — rust-practical 08 · 09 · 10 · 11, rust-project-structures 03
+
+기준 `origin/main` = `8f8ba0c5a`(앞선 묶음의 커밋 `3ef196887` 위에 이어 했다). 검사기 기준 수(시작 전) 901 PASS / 0 FAIL.
+
+이 묶음의 다섯 주제는 모두 바깥 크레이트(sqlx · log · env_logger · tracing · tracing-subscriber · config · dotenv)를 표준 라이브러리로 흉내 낸 예제다. 정답 코드는 rustc 1.92.0 으로 모두 컴파일해 돌렸고, 「실제 크레이트에서는」으로 적힌 서술은 크레이트의 공식 저장소 소스와 문서 주석을 받아 대조했다. config 0.15.27 과 tracing-subscriber 0.3.24 는 작은 프로그램을 지어 직접 돌렸다. sqlx 는 DB 가 있어야 돌아 소스와 문서로만 대조했다.
+
+출처의 줄임 — `sqlx:<경로>` 는 <https://github.com/launchbadge/sqlx/blob/main/> · `tracing:<경로>` 는 <https://github.com/tokio-rs/tracing/blob/main/> · `env_logger:<경로>` 는 <https://github.com/rust-cli/env_logger/blob/main/> · `log:<경로>` 는 <https://github.com/rust-lang/log/blob/master/> · `config:<경로>` 는 <https://github.com/rust-cli/config-rs/blob/main/> · `book:<파일>` 은 <https://github.com/rust-lang/book/blob/main/src/> 아래의 파일이다. 크레이트의 판과 날짜는 crates.io 의 API(`/api/v1/crates/<이름>`)에서 2026-12-24 에 읽었다.
+
+### rust-practical/08-database-sqlx
+
+본 것: `2-summary.md` 359줄 · `1-question.md` 175줄 · `3-answer.md` 742줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:25 ~ 37 | 질문정답 | 퀴즈 2 의 예상 출력 "Charlie: 0건, 0원 · Diana: 0건, 0원" → "0건, -0원"(rustc 1.92 로 돌린 결과), 풀이의 "Rust 버전에 따라 … 찍힐 수 있다 (확인 필요)" → "Rust 1.82 부터 빈 `f64` 합은 `-0.0`" | 정답 코드를 rustc 1.92 로 돌린 출력 "Charlie: 0건, -0원" · `std:core/src/iter/traits/accum.rs` 의 `float_sum_product!` 가 `iter.fold(-0.0, …)` · rust-lang/rust PR 129321 "Change neutral element of <fNN as iter::Sum> to neg_zero"(2024-08-21 병합 · 마일스톤 1.82.0) | 고침 |
+| `2-summary.md`:361 | 사실 | "부호가 Rust 버전에 따라 … `-0.0` 일 수 있고 … (확인 필요)" → "Rust 1.82 부터 `-0.0` 이다 … `0원` 으로 찍으려면 `fold(0.0, …)`" | 위와 같다 | 고침 |
+| `2-summary.md`:67 · 313 | 사실 | "쿼리 결과를 구조체로 받기 — `query_as!(User, …)` + `FromRow`" → 매크로 `query_as!` 는 `FromRow` 를 쓰지 않고, `FromRow` 를 쓰는 것은 함수 `query_as` 라는 것을 적음 | `sqlx:src/macros/mod.rs` "**This macro does not use [`FromRow`][crate::FromRow]**; in fact, no trait implementations are required at all" · `sqlx:sqlx-core/src/query_as.rs` "A single SQL query as a prepared statement, mapping results using [`FromRow`]." | 고침 |
+| `2-summary.md`:219 ~ 220 | 낡음 | 원본의 `sqlx = "0.7"` · `runtime-tokio-native-tls` 뒤에 "최신은 0.9.1 · 0.9.0 에서 묶은 feature 이름이 지워졌다 · 0.9 에서는 `runtime-tokio` 와 `tls-native-tls` 를 따로"를 덧붙임 | crates.io 의 `sqlx`(0.9.0 = 2026-05-21 · 0.9.1 = 2026-11-18) · `sqlx:CHANGELOG.md` 0.9.0 의 "Deleted deprecated combination runtime+TLS features (e.g. `runtime-tokio-native-tls`)" · `v0.7.4` 와 `v0.8.6` 의 `Cargo.toml` 에는 `runtime-tokio-native-tls = ["runtime-tokio", "tls-native-tls"]` 가 있다 | 고침 |
+| `2-summary.md`:290 ~ 291 | 사실 | "쓰이지 않는 import 라 컴파일러 경고 대상이다(… 추론)" · "`next_order_id` · `status` 필드와 `find_by_id` · `deactivate` 메서드도 … 쓰이지 않는다" → 실제 경고 여섯 개의 대상으로 | rustc 1.92 의 경고: "unused import: `std::collections::HashMap`" · "field `email` is never read" · "fields `id` and `status` are never read" · "field `next_order_id` is never read" · "method `find_user_by_id` is never used" · "methods `find_by_id` and `deactivate` are never used" | 고침 |
+| `2-summary.md`:303 | 사실 | `$1` 자리표시자의 "(확인 필요)" → MySQL/MariaDB 는 `?` | `sqlx:README.md` "use a question mark `?` instead of `$1` for MySQL/MariaDB" | 고침 |
+| `2-summary.md`:358 | 사실 | 오프라인 모드의 "(확인 필요)" → `.sqlx` 폴더 · `SQLX_OFFLINE` | `sqlx:README.md` "The `DATABASE_URL` environment variable must be set at build time to a database which it can prepare queries against" · `sqlx:sqlx-cli/README.md` "Invoking `prepare` saves query metadata to `.sqlx` in the current directory." · "The presence of a `DATABASE_URL` environment variable will take precedence over the presence of `.sqlx`" | 고침 |
+| `2-summary.md`:359 | 사실 | `Transaction` 이 drop 되면 롤백의 "(확인 필요)" → 단정 | `sqlx:sqlx-core/src/transaction.rs` "If neither are called before the transaction goes out-of-scope, [`rollback`] is called. In other words, [`rollback`] is called on `drop` if the transaction is still in-progress." | 고침 |
+| `2-summary.md`:360 | 사실 | 시퀀스의 "되돌아가지 않는다고 알려져 있다 … (확인 필요)" → 단정 | <https://www.postgresql.org/docs/current/functions-sequence.html> "the value obtained by `nextval` is not reclaimed for re-use if the calling transaction later aborts. This means that transaction aborts or database crashes can result in gaps in the sequence of assigned values." | 고침 |
+| `2-summary.md`:362 | 사실 | 격리의 "(확인 필요)" → 기본 격리 수준을 적음 | <https://www.postgresql.org/docs/current/transaction-iso.html> "Read Committed is the default isolation level in PostgreSQL." | 고침 |
+| `2-summary.md`:363 · `3-answer.md`:65 | 사실 | 함수형 API 의 "(확인 필요)" · "(원본에 근거 없음 — 추론)" → `FromRow` 가 열마다 타입을 보고 맞지 않으면 오류 | `sqlx:sqlx-core/src/query_as.rs` "The `FromRow` implementation will check [`Type::compatible()`] for each column … If an incompatible mapping is detected, an error is returned. To statically assert compatible types at compile time, see the `query!()` family of macros." | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체 · 퀴즈 1(`User { id: 4, … }` · `User { id: 2, … active: false }`) · 퀴즈 3(5 → 4 → 5, `[TX]` 줄 넷) · Frank 의 `id` 6. sqlx 를 부르는 「문법」의 최소 예제는 돌리지 못했다(DB 가 있어야 컴파일된다) — 매크로 문서의 꼴과 읽어 대조했다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 9 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### rust-practical/09-testing
+
+본 것: `2-summary.md` 390줄 · `1-question.md` 223줄 · `3-answer.md` 717줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:45 ~ 51 | 질문정답 | 퀴즈 3 의 예상 "총 결과: 11 성공, 0 실패" · "모두 11개다" → "12 성공" · "모두 12개다" | 정답 코드를 rustc 1.92 로 돌린 마지막 줄 "총 결과: 12 성공, 0 실패" · 같은 글의 7 + 5 · `1-question.md` 의 실습도 "12개 검사"라 적는다 | 고침 |
+| `3-answer.md`:43 | 질문정답 | 퀴즈 3 의 절 제목 "「총 결과: 11 성공, 0 실패」 — 열한 검사가 모두 통과한다" 를 "12 성공 … 열두 검사"로 | 위와 같다. 제목 줄은 바꾸지 않는 자리라 그대로 두고, 본문에 「제목의 11 · 열한은 잘못 센 수다」를 한 줄 적었다 | 제안 |
+| `2-summary.md`:81 · `3-answer.md`:79 | 이해 | "`#[test]` 가 붙은 함수를 하나씩 돌리고" → "저마다 따로 돌리고" | 같은 글의 「더 들어가면」이 "기본으로 테스트를 여러 스레드에서 나란히 돌리며"라 적어 「하나씩」과 어긋난다 · `book:ch11-02-running-tests.md` "by default they run in parallel using threads" | 고침 |
+| `2-summary.md`:210 ~ 211 · 279 | 사실 | "`cargo test` 는 테스트 안의 `println!` 출력을 기본으로 가린다" → 가려지는 것은 통과한 테스트의 출력이고 실패한 테스트의 출력은 보여 준다 | `book:ch11-02-running-tests.md` "if we call `println!` in a test and the test passes, we won’t see the `println!` output in the terminal … If a test fails, we’ll see whatever was printed to standard output with the rest of the failure message." | 고침 |
+| `2-summary.md`:324 | 낡음 | `--nocapture` 의 줄에 "rustc 1.92 의 실행기 도움말은 `--no-capture` 로 적고, `--nocapture` 도 그대로 받는다"를 덧붙임 | `rustc --test` 로 지은 실행 파일의 `--help` 가 "--no-capture    don't capture stdout/stderr of each task"를 적는다 · 두 이름 모두로 돌려 가려지던 출력이 나오는 것을 확인 | 고침 |
+| `2-summary.md`:326 · 390 | 사실 | mockall 의 "(확인 필요)" 둘 → `.times(1)` · `#[automock]` | <https://github.com/asomers/mockall/blob/master/mockall/src/lib.rs> 의 문서 주석 — 예제의 `mock.expect_foo() … .times(1)` · "[`#[automock]`](attr.automock.html). It can mock most traits, or structs" | 고침 |
+| `2-summary.md`:383 | 사실 | 비공개 함수 시험의 "(확인 필요)" → 단정 + 통합 테스트는 라이브러리 crate 에만 | `book:ch11-03-test-organization.md` "Rust’s privacy rules do allow you to test private functions" · "using only the public interface" · 「Integration Tests for Binary Crates」 절 · 돌림(비공개 `priv_fn` 을 `mod tests` 에서 불러 통과) | 고침 |
+| `2-summary.md`:384 ~ 386 | 사실 | `should_panic(expected)` · `Result` 를 돌려주는 테스트 · `--test-threads=1` 의 "(확인 필요)" → 단정 | `book:ch11-01-writing-tests.md` "You can’t use the `#[should_panic]` annotation on tests that use `Result<T, E>`" · `book:ch11-02-running-tests.md` "`$ cargo test -- --test-threads=1`" · 돌림(`#[should_panic(expected = "3자리")]` 통과 · `Err` 를 돌려준 테스트는 FAILED) | 고침 |
+| `2-summary.md`:387 | 사실 | 패닉 훅의 "함께 나올 수 있다 (확인 필요)" → "`✗` 줄 앞에 `thread 'main' panicked at …` 이 나온다" | 돌림 — `catch_unwind` 로 잡은 `assert_eq!` 의 패닉 메시지가 표준 에러에 찍힌 뒤 `is_err()` 가 참 | 고침 |
+| `2-summary.md`:388 | 사실 | "`AssertUnwindSafe` 없이도 컴파일될 수 있다 … (확인 필요)" → "컴파일된다(이 예제의 열두 블록)" | 정답 코드에서 `AssertUnwindSafe(…)` 를 뗀 것을 rustc 1.92 로 지어 돌림 — 오류 없이 "총 결과: 12 성공, 0 실패". 「이 예제에서」로 한정했다 | 고침 |
+| `2-summary.md`:389 | 사실 | "쓰이지 않는 코드 경고를 낼 수 있다 (확인 필요)" → 경고 다섯 개의 대상 | rustc 1.92 의 경고: "unused variable: `amount`" · "unused variable: `transaction_id`" · "method `refund` is never used" · "struct `StripeGateway` is never constructed" · "field `refund_result` is never read" | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체 · 퀴즈 1(`-150 / 100 = -1` · `-150 % 100 = -50` · `-50 / 100 = 0`) · 퀴즈 7(`"원".len()` = 3 · `to_uppercase()` 는 그대로) · 퀴즈 8(`Debug` 를 뺀 `Money` 의 `assert_eq!` 는 E0277 "`Money` doesn't implement `Debug`", 필드 비교는 그대로 됨) · `String` 과 `&str` 의 `assert_eq!`.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 7 · 질문정답 1 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### rust-practical/10-logging
+
+본 것: `2-summary.md` 324줄 · `1-question.md` 232줄 · `3-answer.md` 612줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:320 · 267 | 사실 | "실제 `env_logger` 는 … 가장 구체적인(긴) 이름을 고른다고 알려져 있다(확인 필요)" → 단정 + 차례를 바꿔 적어도 같다는 예 · 표의 "같다고 보장하지 않는다" → "다르다" | `env_logger:crates/env_filter/src/filter.rs` "Sort the directives by length of their name" · `env_logger:crates/env_filter/src/directive.rs` "Search for the longest match, the vector is assumed to be pre-sorted." `for directive in directives.iter().rev()` · 같은 파일의 시험 `filter_beginning_longest_match` | 고침 |
+| `2-summary.md`:228 | 사실 | 「접두사 일치는 이름 경계를 모른다」에 "실제 `env_logger` 도 접두사로 찾으므로 같은 일이 생긴다"를 덧붙임 | `env_logger:src/lib.rs` "the log can be filtered using prefix-search based on the specified log target. For example, `RUST_LOG=example` would match the following targets: … `examples::and_more_examples`" | 고침 |
+| `2-summary.md`:67 | 사실 | "변형(variant)을 **선언한 차례대로** 작은 것부터 큰 것이 된다" → 값을 직접 매기면 그 값을 따른다는 한정을 덧붙임(조사 「을」도 「이」로) | `std:core/src/cmp.rs` "When `derive`d on enums, variants are ordered primarily by their discriminants." · 돌림 — `enum L { A = 5, B = 1 }` 에서 `L::A < L::B` 는 `false` | 고침 |
+| `2-summary.md`:264 | 사실 | `Duration` 의 `Debug` 꼴 "(확인 필요)" → 표준 문서의 말과 1.92 의 꼴 | `std:core/src/fmt/mod.rs` "`Debug` implementations of types provided by the standard library (`std`, `core`, `alloc`, etc.) are not stable, and may also change with future Rust versions." · 돌림 — `1.5ms` · `42ns` | 고침 |
+| `2-summary.md`:321 | 사실 | "레벨을 먼저 확인한 뒤에야 메시지를 꾸민다고 알려져 있다(확인 필요)" → 단정 | `log:src/macros.rs` `if lvl <= $crate::STATIC_MAX_LEVEL && lvl <= $crate::max_level() { … }` 안에서 `format_args!` 를 넘긴다 | 고침 |
+| `2-summary.md`:322 | 사실 · 이해 | 파사드의 "(확인 필요)" → 단정 + 「파사드」를 한 번 풀어 씀 + `RUST_LOG` 가 없으면 `error` 만 | `log:src/lib.rs` "If no logging implementation is selected, the facade falls back to a “noop” implementation that ignores all log messages." · `env_logger:src/lib.rs` "**By default all logging is disabled except for the `error` level**" | 고침 |
+| `2-summary.md`:323 | 사실 | `let _ =` 의 "(확인 필요)" → "(rustc 1.92 로 확인)" | 돌림 — `let _ = S("a");` 는 다음 줄보다 먼저 `drop a` 를 찍고, `let _b = S("b");` 는 함수 끝에서 찍는다 | 고침 |
+| `2-summary.md`:324 | 사실 | `%` · `?` 의 "(확인 필요)" → 단정 | `tracing:tracing/src/lib.rs` "The `?` sigil is shorthand that specifies a field should be recorded using its [`fmt::Debug`] implementation" · "The `%` sigil operates similarly, but indicates that the value should be recorded using its [`fmt::Display`] implementation" | 고침 |
+| `2-summary.md`:325 | 사실 | "`tracing` 은 스팬에 들어가고 나오는 일을 재개 시점마다 다시 맞춰 준다(확인 필요)" → 그렇게 해 주는 것은 `#[instrument]` · `.instrument(span)` 이고, `enter()` 의 가드를 `.await` 너머로 쥐면 틀어진다 | `tracing:tracing/src/span.rs` "`Span::enter` should be used very carefully or avoided entirely. Holding the drop guard returned by `Span::enter` across `.await` points will result in incorrect traces." · "This will enter the span _every_ time the future is polled, and exit it whenever the future yields." | 고침 |
+| `2-summary.md`:326 | 사실 | (새 줄) 「동작 방식 (6)」의 `.json()` 은 `json` feature 가 있어야 하고, `#[instrument]` 는 인자를 `Debug` 로 기록한다 | `tracing:tracing-subscriber/Cargo.toml` `default = ["smallvec", "fmt", "ansi", "tracing-log", "std"]` · `json = [...]` · 돌림(tracing-subscriber 0.3.24 — `json` 없이 `.json()` 은 E0599) · `tracing:tracing-attributes/src/lib.rs` "arguments passed to `skip` do _not_ need to implement `fmt::Debug`" | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체(경고 없음) · 퀴즈 1(여섯 줄, `db::pool` 의 `Trace` 만 빠짐) · 퀴즈 2(시작 둘 → `db_query 완료` → `http_request 완료`, 필드는 완료 줄에만). 퀴즈 3 · 6 은 `enabled` 를 읽어 대조했다.
+
+글이 「원본에 근거 없음 — 추론」으로 둔 "한국에서 보면 시가 9시간 어긋난다"는 맞다(`UNIX_EPOCH` 는 UTC 기준) — 표시는 그대로 두었다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### rust-practical/11-config
+
+본 것: `2-summary.md` 374줄 · `1-question.md` 248줄 · `3-answer.md` 689줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:371 · 229 · 318 | 사실 | "`__` 를 중첩 구분자로 쓰려면 `Environment::with_prefix("APP").separator("__")` 처럼 … (확인 필요)" → 그 꼴은 `APP__DATABASE__URL` 을 찾는다 · 팁의 `APP_DATABASE__URL` 은 `.prefix_separator("_").separator("__")` · `with_prefix("APP")` 만으로는 중첩이 풀리지 않는다 | `config:src/env.rs` 의 `prefix_separator` 문서 "Defaults to [`separator`](Environment::separator()) if that is set, otherwise `_`." 와 `collect` 의 `(None, Some(sep)) => sep` · 돌림(config 0.15.27 — `APP_DATABASE__URL` 을 준 채로: `with_prefix` 만 = 파일 값 · `.separator("__")` = 파일 값(`APP_PORT` 도 무시) · `.prefix_separator("_").separator("__")` = 환경변수 값 · `APP__DATABASE__URL` 을 주면 `.separator("__")` 가 읽음) · `v0.14.0` 의 `src/env.rs` 도 같은 식 | 고침 |
+| `2-summary.md`:299 · `3-answer.md`:89 | 사실 | "… 구분자를 `__` 로 따로 둔다는 것이 팁의 뜻으로 읽힌다(원본에 근거 없음 — 추론)" → 단정 + `max_connections` 의 예 | `config:src/env.rs` "Consider a nested configuration such as `redis.password`, a separator of `_` would allow an environment key of `REDIS_PASSWORD` to match." · 돌림 — `.separator("_")` 에 `APP_DATABASE_MAX_CONNECTIONS=50` 을 주면 `database.max.connections` = `50` 이 되고 `max_connections` 필드는 파일 값 10 이 남는다 | 고침 |
+| `2-summary.md`:317 · 372 | 사실 | "뒤에 더한 소스가 이기는 것으로 알려져 있다(확인 필요)" · 표의 "(원본 팁의 주장 · 확인 필요)" → 단정 | `config:src/builder.rs` "It registers ordered sources of configuration to later build consistent [`Config`] from them." · 돌림 — 파일 → 환경변수 차례면 환경변수 값, 환경변수 → 파일 차례면 파일 값 | 고침 |
+| `2-summary.md`:231 | 낡음 | 원본의 `config = "0.14"` · `toml = "0.8"` · `dotenv = "0.15"` 뒤에 지금의 최신 판을 덧붙임 | crates.io — `config` 0.15.27(0.15.0 = 2024-12-17) · `toml` 1.2.3 · `dotenv` 0.15.0(2019 뒤로 새 판 없음) | 고침 |
+| `2-summary.md`:373 | 사실 | "`dotenv` 크레이트는 관리가 멈춰 … 알려져 있다(확인 필요)" → RustSec 의 알림 번호와 대안 | <https://github.com/rustsec/advisory-db/blob/main/crates/dotenv/RUSTSEC-2021-0141.md> `informational = "unmaintained"` · `date = "2021-12-24"` · "# dotenv is Unmaintained" · Alternatives: dotenvy · <https://github.com/allan2/dotenvy/blob/main/README.md> "A well-maintained fork of the dotenv crate." | 고침 |
+| `2-summary.md`:370 | 사실 | `try_deserialize` 의 "(확인 필요)" → `T: Deserialize` | `config:src/config.rs` `pub fn try_deserialize<'de, T: Deserialize<'de>>(self) -> Result<T>` | 고침 |
+| `2-summary.md`:322 | 사실 | `derive(Debug)` 꼴의 "(확인 필요)" → 표준 문서의 말 | `std:core/src/fmt/mod.rs` "Derived `Debug` formats are not stable, and so may change with future Rust versions." | 고침 |
+| `2-summary.md`:374 | 사실 | "커맨드라인 층은 흔히 `clap` 크레이트로 읽어 마지막에 덮는다(확인 필요)" | 「흔히」를 받쳐 줄 1차 출처가 없다(clap 이 있다는 것은 crates.io 로 확인 — 4.6.10) | 확인하지 못함 |
+| `2-summary.md`:375 | 사실 | "민감 필드는 `Debug` 를 직접 구현해 가리는 방식이 쓰인다(확인 필요)" | 비밀 값을 감싸는 크레이트(secrecy)의 README 는 "secrets aren't accidentally copied, logged, or otherwise exposed" 까지만 적는다 — 「`Debug` 를 직접 구현」이라는 꼴을 받쳐 주는 문장을 찾지 못했다 | 확인하지 못함 |
+
+돌려서 맞은 것: 정답 코드 전체(경고 하나 — `timeout_secs` 가 읽히지 않음) · 퀴즈 1(소스 목록 `["defaults", "toml_file", "env_vars"]` · `0.0.0.0:9090 (workers: 2)` · `debug (json)`) · 퀴즈 2(`port=8080, log=warn, db_pool=50, workers=8`) · 퀴즈 3(`[info"  # trace, debug, info, warn, error]`) · 퀴즈 7(`abc` · `70000` 은 아래 층의 3000 이 남고 `build` 는 통과, `0` 은 `Err`) · 퀴즈 8(`[logging]` 아래의 `url` 이 `database.url` 로) · 모르는 프로필 `prod` 는 `sources` 에만 남음.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
+
+### rust-project-structures/03-logging-tracing
+
+본 것: `2-summary.md` 392줄 · `1-question.md` 252줄 · `3-answer.md` 358줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:70 ~ 71 · 283 ~ 284 · 331 · `3-answer.md`:345 | 사실 | "차례를 바꾸면 비교 결과도 함께 바뀌고" · "derive 한 비교는 변형의 차례(이 코드에서는 판별값 0~4 와 같다)를 따른다" · 표의 "어느 쪽을 따르는지는 확인 필요" → derive 한 비교는 판별값을 따른다(이 코드는 판별값을 직접 적었으므로 선언 차례만 바꿔서는 비교가 바뀌지 않는다) | `std:core/src/cmp.rs` "When `derive`d on enums, variants are ordered primarily by their discriminants. … However, manually setting the discriminants can override this default behavior" · 돌림 — `enum L { A = 5, B = 1 }` 에서 `L::A < L::B` 는 `false` | 고침 |
+| `2-summary.md`:218 | 사실 | (새 줄) 예제의 `Cargo.toml` 은 `env-filter` 만 켜는데 초기화 코드의 `.json()` 은 `json` 기능이 있어야 한다 | `tracing:tracing-subscriber/Cargo.toml` 의 `default` 에 `json` 이 없다 · 돌림(tracing-subscriber 0.3.24 · `features = ["env-filter"]`) — `fmt().with_env_filter(EnvFilter::from_default_env()).json()` 은 E0599 "no method named `json` found for struct `SubscriberBuilder…`" | 고침 |
+| `2-summary.md`:322 | 사실 | 「필드 없는 Span」의 "(코드에서 읽은 것)" → "(rustc 1.92 로 확인)" | 돌림 — 필드 없는 Span 의 줄이 `  SPAN [outer]  elapsed=10.183ms`(공백 둘) | 고침 |
+| `2-summary.md`:332 | 사실 | `thread::sleep` 의 "(확인 필요)" → 문서의 말 | `std:std/src/thread/mod.rs` "The thread may sleep longer than the duration specified due to scheduling specifics or platform-dependent functionality. It will never sleep less." | 고침 |
+| `2-summary.md`:334 | 사실 | `{:.3?}` 의 "(정확한 꼴은 확인 필요)" → 1.92 의 꼴 | 돌림 — `10.168ms` · `1.500µs` · `2.000s` · `std:core/src/fmt/mod.rs` 의 `Debug` 가 안정적이지 않다는 문장 | 고침 |
+| `2-summary.md`:389 ~ 390 | 사실 | `skip` · `%` · `?` 의 "(확인 필요)" → 단정 | `tracing:tracing-attributes/src/lib.rs` "To skip recording one or more arguments to a function or method, pass the argument's name inside the `skip()` argument … arguments passed to `skip` do _not_ need to implement `fmt::Debug`" · `tracing:tracing/src/lib.rs` 의 `?` · `%` 문장 · 돌림(`#[instrument(skip(db))]` 의 줄이 `get_user{id=3}` — `db` 는 없다) | 고침 |
+| `2-summary.md`:391 | 사실 | `init()` 은 패닉 · `try_init()` 은 오류의 "(확인 필요)" → "(0.3.24 로 확인)" | `tracing:tracing-subscriber/src/util.rs` "This method panics if a global default subscriber has already been set" · 돌림 — 두 번째 `try_init()` 은 `Err`, 두 번째 `init()` 은 "Unable to install global subscriber" 패닉 | 고침 |
+| `2-summary.md`:392 | 사실 | `exit` · `forget` 의 "찍히지 않을 수 있다(확인 필요)" → "찍히지 않는다" | `std:std/src/process.rs` "no destructors on the current stack or any other thread's stack will be run" · `std:core/src/mem/mod.rs` "Takes ownership and “forgets” about the value **without running its destructor**." | 고침 |
+| `2-summary.md`:393 | 사실 | `Instrument` 의 "(확인 필요)" → poll 마다 들어가고 나온다 · `enter()` 의 경고 | `tracing:tracing/src/span.rs` — rust-practical/10 과 같은 대목 | 고침 |
+| `2-summary.md`:394 ~ 395 | 사실 | `Instant` 의 "(확인 필요)" → 표준 문서의 말 · (새 줄) `EnvFilter::from_default_env()` 는 `RUST_LOG` 가 없으면 `ERROR` 만 | `std:std/src/time.rs` "A measurement of a monotonically nondecreasing clock." · `tracing:tracing-subscriber/src/filter/env/mod.rs` `pub const DEFAULT_ENV: &'static str = "RUST_LOG";` · "a default directive enabling the [`ERROR`] level is added" · 돌림 — `RUST_LOG` 없이는 `info!` 가 한 줄도 안 찍히고, `RUST_LOG=info,trtest::handlers=debug` 로는 `DEBUG trtest::handlers: …` 까지 찍힌다 | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체(경고 하나 — `Trace` · `Warn` 변형이 만들어지지 않음) · 퀴즈 1(네 줄의 차례 · `db_query` 10.168ms ≤ `handle_request` 11.278ms) · 퀴즈 2(`b` 만) · 퀴즈 3(`let _` 은 SPAN 줄이 먼저 · `let _guard` 는 `작업 중` 이 먼저) · 퀴즈 10(`{ version = "0.3", … }`) · 「어디서 틀리나 2」(`drop` 을 빼면 `db_query` 줄이 마지막 로그 뒤, 바깥 Span 줄 바로 앞). 실제 tracing 으로 맞은 것: `target` 이 모듈 경로(`trtest::handlers`)로 찍히고 `RUST_LOG` 의 `trtest::handlers=debug` 가 그 모듈의 `debug!` 만 연다.
+
+다른 글과 어긋나는 곳: 없다. 「`tracing` 은 `log` 의 상위 호환」은 원본 팁의 말로 적혀 있다 — `tracing` 문서는 `tracing-log` 라는 「compatibility layer」가 `log` 의 기록을 `tracing` 이벤트로 바꿔 준다고만 적는다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 04 의 끝
+
+- 검사: `check_notes.py --all` 901 PASS / 0 FAIL(시작 전과 같다) · `check_question_form.py --all` 통과(playground 243 PASS / 0 FAIL) · `gen_area_readme.py --check` 통과 · 검사기의 테스트 통과. 동기화 스크립트의 테스트는 첫 번에 하나가 떨어졌고(다른 검사와 한꺼번에 돌린 때) 이어서 세 번 다시 돌려 세 번 모두 35개가 통과했다 — 글과 무관한, 시간을 재는 시험이다.
+- 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 질문 수(9 · 10 · 9 · 10 · 10)와 정답 수가 고치기 전과 같음 · 파일 목록 같음 · `1-question.md` 는 다섯 주제 모두 고치지 않음.
+- 제목에 틀린 수가 든 곳 하나: `rust-practical/09-testing/3-answer.md` 의 퀴즈 3 정답 제목("11 성공 … 열한 검사")은 12 가 맞다. 제목 줄이라 그대로 두고 본문에 한 줄을 적었다 — 제목을 고칠지는 따로 정한다.
+- 이 갈래에서 되풀이되는 꼴(묶음 01 ~ 03 에 더해): ⑧ 「예상」으로 적힌 퀴즈 출력이 돌려 보면 다르다 — 빈 `f64` 합의 `-0`(Rust 1.82 부터) · 검사 수를 잘못 센 합. 정답 코드는 빠짐없이 돌려 출력과 견준다. ⑨ 원본이 문자열로만 찍는 「실제 크레이트 사용법」은 그대로는 돌지 않는 곳이 있다 — 켜지 않은 feature 의 메서드(`.json()`) · 기본으로는 켜지지 않는 동작(config 의 `__` 중첩). 작은 프로그램을 지어 원본의 꼴 그대로 돌려 본다. ⑩ 원본 `Cargo.toml` 주석의 판이 그 사이 올랐다(sqlx 0.9 · config 0.15 · toml 1.x) — 지워진 feature 이름까지 CHANGELOG 로 본다. ⑪ derive 한 `PartialOrd` 를 「선언 차례」로 풀이한 글 — 판별값을 직접 적은 enum 에서는 판별값을 따른다.
