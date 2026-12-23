@@ -707,7 +707,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 > 원리 → 암호 기초 → 인증·인가 → 웹/앱 공격 → 공급망·운영. **TLS/PKI 본문은 network/29~32에만** 둔다(단일 출처) — 여기선 암호 부품과 신뢰 모델까지.
 > 뼈대: OSTEP 53~57(Security 파트), K&R 8장, OWASP Top 10 2021·2025, Aumasson 『Serious Cryptography』 [?], RFC.
 
-**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → (network/29~32) → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 23 → 24 → 25 → 26 → 27 → 28 → 29 → 30
+**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → (network/29~32) → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 23 → 24 → 32 → 25 → 26 → 27 → 28 → 29 → 30
 
 ### 8.1 원리
 
@@ -761,6 +761,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 26-security-logging-and-audit | 보안 로그·감사 추적·단계적 강제(audit→enforce) | 01 | 로그에 토큰·비밀번호·PII 기록; 감사 로그 부재 → 침해 범위 산정 불가(OWASP A09) | 해시 체인(변조 탐지) | OWASP A09 | 권장 | `foundations/security/audit-enforce-rollout.md` (연결: `engineering/development-standards/security-standards`, `reliability/18-logs-traces-audit-roles`) |
 | 28-dos-and-abuse | 볼륨·프로토콜·애플리케이션 계층 DoS, 봇·남용 | network/15-tcp-handshake-and-backlog | SYN flood, slowloris → 커넥션 고갈; 비싼 엔드포인트 반복 호출 → DB 과부하 | 토큰 버킷(reliability/11) | K&R 8장 [?] · Cloudflare 학습 센터 | 권장 | 신규 |
 | 27-pii-classification-masking-retention | 데이터 분류, 마스킹·토큰화·가명화, 로그·트레이스·에러 리포트 유출 차단(redaction), 보관 기한과 파기(백업 포함), 운영 데이터를 테스트에 복제 금지 | 26-security-logging-and-audit, 09-randomness-and-key-management | 요청 바디 전체 로깅 → 카드번호·주민번호가 로그 수집기와 외부 SaaS로 복제. 예외 메시지에 이메일 포함 → Sentry 등 에러 트래커에 노출. 탈퇴 회원 데이터가 백업·분석 DW에 영구 잔존. 운영 DB 덤프로 스테이징 구성 → 스테이징 유출이 실유출이 됨 | 형식 보존 토큰화, 키 파기로 삭제(crypto-shredding) | NIST SP 800-122 · OWASP Logging Cheat Sheet · GDPR Art. 17 · 개인정보보호위원회 "가명정보 처리 가이드라인" [?] | 필수 | 신규 (연결: `engineering-practice/17-legal-standards`, `data-engineering/12-data-retention-and-erasure`) |
+| 32-container-and-sandbox-isolation | 컨테이너는 보안 경계인가 — user namespace·rootless, capability 줄이기, no_new_privs, seccomp 프로필, 읽기 전용 루트, 샌드박스 런타임(gVisor·경량 VM), 이미지 검사, 탈출의 꼴(읽는 자리: 25 앞) | os/28-containers-namespaces-cgroups, 01-security-principles | Docker 소켓을 넘겨받은 컨테이너 침해 → 호스트 root; `--privileged`로 여러 층을 한 번에 품; 런타임 취약점 탈출(CVE-2019-5736 · CVE-2024-21626); 굳힌 뒤 `Read-only file system` · `Operation not permitted`로 앱이 뜨지 않음 | 비트 집합(capability), 구간 매핑 표(uid_map), BPF 필터(허용 목록) | user_namespaces(7) · seccomp(2) · 커널 문서 "No New Privileges Flag" · Docker Engine security · OCI runtime-spec · Kubernetes Pod Security Standards · NIST SP 800-190 · gVisor Security Model | 권장 | 신규 (연결: `engineering-practice/08-container-image-optimization`, `25-supply-chain-security`) |
 
 ### 8.6 영역 마감
 
