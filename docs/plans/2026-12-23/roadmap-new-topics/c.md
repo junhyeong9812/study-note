@@ -272,3 +272,65 @@
 ### 출처 대조 (2026-12-23)
 
 정리 글의 사실을 새로 받은 원문(N3220 · glibc 2.39 `malloc.c` · GCC 13.3 문서 · AddressSanitizer 위키의 알고리즘 · 플래그 · 직접 표시하기 · Clang 18.1 AddressSanitizer 문서 · `mallopt(3)`)과 다시 돌린 실험(`s57a` ~ `s57h` — gcc 와 clang 의 `-O0` · `-O1` · `-O2`, gcc 의 ASan 과 `-fanalyzer`)에 맞춰 보았다. 대조한 항목은 약 95(불릿 · 표의 줄 · 출력 블록 · 인용)다. 영문 인용과 표의 값 · 종료 코드 · 경고 수 · 호출 수 · 9542211 과 37388 은 글과 같았다. glibc 소스는 GitHub 미러의 태그 `glibc-2.39` 로 받았다. 고친 것: 이중 해제가 「최적화하지 않은 빌드에서만」 드러난다는 문장은 gcc `-O2` 도 134 였으므로 「해제가 바이너리에 남아 있을 때」로 바꿨다. 해제 뒤의 `alias` 가 널이 아니라는 것을 어느 C 구현에서도 같다고 적은 곳은, 그 비교부터 UB 라는 이 편의 규칙과 어긋나 이 판의 관찰로 옮겼다. 「풀은 ASan 이 보지 못한다」는 직접 돌려 확인하고, 풀이 접근 금지를 스스로 표시하면 보고된다는 조건을 붙였다. 실행마다 · 빌드마다 달라지는 항목의 목록에 빠진 것을 채웠다. 까닭을 모른다고 둔 셋은 확인해 채웠다 — `l` 이 드물게 139 인 것(주소의 네 비트를 찍어 400번), `MALLOC_PERTURB_` 로도 7 이 남는 것(소스와 캐시를 끈 실행), 질문 10번의 139(디버거). 질문 6번이 7번의 `v` 결과를 미리 말하던 것과 답을 말하던 힌트(Q7 · Q9)를 고쳤다. 남은 약한 곳: `-O2` 에서 결과가 갈린 까닭은 여전히 기계어로 가르지 않았고 (5)절의 설명은 표준과 GCC 문서에 기댄 해석이다. 9번의 ② · ⑥ · ⑧ 은 앞 질문(4 · 6 · 8번)에서 본 결과를 다시 부르므로 9번을 먼저 풀면 그 답이 보인다. 격리가 도는 횟수는 이 판의 관찰뿐이다.
+
+## 58-ub-tools-warnings-and-sanitizers — 미정의 동작을 잡는 도구 — 경고와 새니타이저 (2026-12-23)
+
+### 범위
+
+- 경고 플래그의 층(플래그 없음 → `-Wall` → `-Wextra` → `-Wconversion` → `-Wshadow` → `-Wwrite-strings` → `-Wformat=2` → `-pedantic` 이 한 파일에서 더한 경고 · `-Werror` 와 `-Werror=` · 표준이 진단을 요구하는 범위), 경고가 최적화 수준과 컴파일러에 따라 달라지는 것(같은 파일의 gcc `-O0` · `-O1` · `-O2` 와 clang · `-fanalyzer`), UBSan(켜는 법 · 회복이 기본 · 같은 자리는 한 번 · 멈추는 플래그와 트랩 · 묶음에 든 검사와 빠진 검사 · gcc 와 clang 의 차이), ASan(켜는 법 · 보고의 네 덩이 · 첫 건에서 멈춤 · 누수 검사 · `ASAN_OPTIONS`), 위반 열넷을 빌드 아홉으로 돌린 격자(어느 도구가 무엇을 보고 무엇은 아무도 못 보나), 함께 못 켜는 조합과 TSan · MSan · 빌드별 시간과 메모리, 조용함의 세 경우(실행되지 않은 경로 · 계측되지 않은 코드 · 최적화가 지운 접근).
+- 파일: `1-question.md`(10문항 — 소스는 질문마다 그 몸 안에) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합 · 새 질문 없음) · `metadata.md`.
+
+### 꼴에서 정한 것
+
+- 54 ~ 57번과 같은 꼴을 따랐다(제목 `# c/syntax/58 — …` · `## 질문` 아래 번호 한 줄 · 정리 글 300 ~ 450줄 · 별표는 핵심 줄에만).
+- 영역 목록(`languages/c/syntax/README.md`)에는 58번 줄이 이미 있었다. 줄을 더하지 않고 제목에 폴더 링크만 걸었다. 목록 줄의 제목(「UB 를 잡는 도구 — 경고 플래그·sanitizer」)과 분류(관용구) · 선수 칸(「54, 55, 56, 57」)은 있던 그대로 두었다. 글의 선행은 목록의 선수 칸을 따랐다 — 작업 목록이 적은 선수(03 · 15 · 33 · 37)는 54 ~ 57번을 거쳐 닿는 것이라 따로 적지 않았다.
+- 형제 글들은 `sanitizer` 라고 영어로 적는다. 이 편은 작업 목록의 제목대로 「새니타이저」를 쓰고 처음 나온 자리에서 원어를 함께 적었다. 도구의 이름(ASan · UBSan · MSan · TSan · LSan)은 그대로 썼다.
+- 형제 글의 절 이름 「이 판」을 그대로 따랐다(영역의 꼴).
+- 목록의 「다루지 않는 것」은 GNU 확장을 58번에서 「플래그 수준으로」 다룬다고 적는다. 이 편은 `-pedantic` 이 확장(`0b101`)을 알리는 것까지만 실었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `languages/` · `cs/` · `playground/` 에서 「58번」 · `fsanitize` · `sanitizer` · 새니타이저 · `Wconversion` 을 찾았다. 이 편을 가리키며 넘긴 글이 `languages/c/syntax` 에 스무 편 남짓 있었다(05 · 10 · 11 · 13 · 15 · 19 · 20 · 23 · 26 · 27 · 28 · 30 · 32 · 33 · 35 · 37 · 38 · 50 · 54 ~ 57).
+- 54번 (7)절(`-fwrapv` · `-ftrapv` · `-fsanitize=signed-integer-overflow` 의 일곱 플래그 격자) · 55번 (7)절(`-Wstrict-aliasing` 의 세 수준 · TypeSanitizer) · 56번 (7)절(경고 · UBSan 의 `bounds` 와 `object-size` · ASan 의 레드존) · 57번 (7)절(`-Wuse-after-free` · `-fanalyzer` · ASan 의 격리와 직접 표시) — 위반 하나에 맞춘 세부는 다시 싣지 않고 가리켰다. 이 편은 넷을 가로지르는 것(층 · 기본값 · 격자 · 조합 · 조용함)만 실었다.
+- 11번 (8)절 — UBSan 이 같은 소스 위치를 한 번만 보고한 실험(아홉 번 지나간 시프트). (3)절의 「세 번 넘친 줄의 보고는 한 줄」에서 먼저 보인 글로 가리켰다.
+- 10번(평가 순서) · 23번(`union`) — 실행 도구가 보지 않는 UB. (5) · (7)절에서 가리켰다.
+- 30번(불확정 값 — MSan · `-fanalyzer`) · 32번(`volatile` — 데이터 레이스와 TSan) · 13번(실패 경로의 누수) · 20번(문자열 리터럴 — `-Wwrite-strings`) · 19번(`-pedantic`) — 규칙 쪽은 그 글들에 두고 도구를 켜는 법만 실었다.
+- `cs/language/20-undefined-behavior-and-memory-safety`(UB 에 기댄 컴파일러의 추론) · `cs/security/24-memory-safety-exploits`(스택 보호 · `_FORTIFY_SOURCE` 같은 완화책) · `cs/os/15-race-conditions`(레이스의 원리) · `languages/go/syntax/35-data-races-and-the-race-detector`(Go 의 레이스 검출기)는 관련 자료와 본문에서 가리켰다.
+- 새니타이저가 안에서 움직이는 원리(섀도 메모리)와 퍼징은 싣지 않았다. 종합의 정리대로 `cs/testing` 의 퍼징 · 새니타이저 주제 몫인데, 이 작업 트리에는 그 폴더가 아직 없어 링크 없이 글자로만 적었다.
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- C23 대응 공개 초안 N3220 — 3.5.3(미정의 동작의 정의와 주석) · 5.1.1.3(진단) · J.3(진단을 알아보게 하는 방식이 구현 정의). <https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf>
+- GCC 13.3 문서 — Warning Options(`-Wall` · `-Wextra` 의 목록 · `-Wpedantic` · `-pedantic-errors` · `-Werror` · `-Werror=` · `-Wconversion` · `-Wsign-conversion` · `-Wshadow` · `-Wwrite-strings` · `-Wmaybe-uninitialized` · `-Warray-bounds` · `-Wsequence-point` · 최적화와 경고의 문단) · Static Analyzer Options(`-fanalyzer` 의 설명) · Instrumentation Options(`-fsanitize=address` · `thread` · `leak` · `undefined` 와 아래 검사들 · `float-cast-overflow` · `float-divide-by-zero` · `-fsanitize-recover` · `-fsanitize-trap` · `-fno-sanitize=all`). C Dialect Options 와 Debugging Options 도 받았으나 글에는 쓰지 않았다. <https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/>
+- Clang 18.1 문서 — UndefinedBehaviorSanitizer(검사의 목록 · `undefined` 와 `integer` 묶음 · 회복과 트랩 · `UBSAN_OPTIONS` · 「not expected to produce false positives」) · AddressSanitizer(쓰는 법 · 첫 오류에서 끝냄 · 누수 검사 · 한계) · ThreadSanitizer · MemorySanitizer(모든 코드의 계측) · LeakSanitizer · 사용 설명서(`-Weverything`). 진단 목록(DiagnosticsReference)도 받았으나 글에는 쓰지 않았다. <https://releases.llvm.org/18.1.0/tools/clang/docs/>
+- 새니타이저 위키(google/sanitizers) — SanitizerCommonFlags(`exitcode` 1 · `abort_on_error` · `log_path` · `detect_leaks`) · AddressSanitizerFlags(`halt_on_error`) · AddressSanitizerLeakSanitizer(`exitcode` 23) · AddressSanitizer · ThreadSanitizerCppManual · MemorySanitizer. <https://github.com/google/sanitizers/wiki>
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: gcc 13.3.0(Ubuntu 13.3.0-6ubuntu2~24.04.2) · clang 18.1.3 · glibc 2.39 · x86-64 리눅스(커널 7.0) · `LC_ALL=C` · `-std=c17`.
+- 돌린 것: 경고의 층(`s58a` — 두 컴파일러 × 플래그 여덟 단계 · clang `-Weverything` · `-Werror` · `-Werror=format` · 플래그 없는 빌드의 출력) · 최적화 수준과 경고(`s58b` — gcc 와 clang 의 `-O0` · `-O1` · `-O2` · `-fanalyzer` · 새니타이저를 켠 컴파일의 경고 · 네 빌드의 실행) · UBSan 의 방식(`s58d` — 기본 · `-fno-sanitize-recover` · `-fsanitize-trap` · `halt_on_error` · `print_stacktrace` · clang 의 `integer` 묶음 · `ldd` 로 런타임 링크 여부) · ASan(`s58e` — `-g` 유무 · `ASAN_OPTIONS` 넷 · `-fsanitize-recover=address` · 고친 판의 누수 · `-fsanitize=leak` 단독) · 격자(`s58c` — 갈래 열넷 × 빌드 아홉, 두 번씩 · gcc 와 clang 의 UBSan `-O1` · `-O2` · 경고와 `-fanalyzer`) · 조합(빈 `main` 을 열 가지 조합으로 두 컴파일러) · TSan(`s58f` — 일반 빌드 세 수준 여섯 번씩 · ASan + UBSan · 두 컴파일러의 TSan · `setarch -R`) · 시간과 메모리(`s58h` — 열 가지 빌드 세 번씩, 두 차례 · `quarantine_size_mb=16`) · 조용한 세 경우(`s58g` + `s58g_lib` — 계측 유무 × 인자 · 세 최적화 수준, 두 컴파일러) · 단계 학습 「바꾼 질문」 가운데 Q1 의 둘 · Q5 · Q6 의 둘 · Q8 의 둘.
+- 출력에서 바꾼 것: 표는 빌드와 인자마다의 출력과 종료 코드를 한 줄씩 모은 요약이다. 새니타이저의 보고는 종류를 말하는 줄만 옮기고 주소 · 경로 · 프로세스 번호를 뺐다. 시간은 어림수다. 질문 글의 소스는 돌린 파일 그대로다.
+- 돌리지 않은 것: Valgrind · clang-tidy · cppcheck(이 PC 에 없다) · gcc 의 MSan(이 판에 없다) · TypeSanitizer(clang 18.1 에 없다) · `-fsanitize=hwaddress`(AArch64 만) · `bounds-strict` · `local-bounds` · `pointer-compare` · 억제 목록 · 정답 10번의 고친 `make` 조각 · 정리 글 「문법 — 형태」의 다섯 줄 가운데 TSan 줄(다른 넷은 `s58d` 로 컴파일과 실행을 확인했다) · 단계 학습 「바꾼 질문」의 나머지 답(규칙과 정리 글의 표로 적었다).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다. 모두 「목록의 **58번 주제**」라고 글자로만 적힌 자리에 `[58번 형제](../58-ub-tools-warnings-and-sanitizers/)` 링크를 거는 것이다.
+
+- `languages/c/syntax/54-…` · `55-…` 의 `2-summary.md` 들머리와 (7)절, `56-…/2-summary.md` 의 (7)절 끝 줄 · 「더 들어가면」, `57-…/2-summary.md` 의 들머리 · (7)절 끝 줄 · 「더 들어가면」 · 「실행 환경」의 경계.
+- `languages/c/syntax/05-…` · `10-…` · `11-…` · `13-…` · `15-…` · `19-…` · `20-…` · `23-…` · `26-…` · `27-…` · `28-…` · `30-…` · `32-…` · `33-…` · `35-…` · `37-…` · `38-…` · `50-…` 의 `2-summary.md` 「관련 자료」(와 일부는 「실행 환경」의 경계 줄), `26-…` · `28-…` · `30-…` · `32-…` 의 `3-answer.md` 경계 표.
+- `cs/language/20-undefined-behavior-and-memory-safety/2-summary.md` 의 관련 주제 — C 에서 경고와 새니타이저를 켜는 법은 `languages/c/syntax/58-ub-tools-warnings-and-sanitizers`.
+- `cs/security/24-memory-safety-exploits/2-summary.md` 의 「관련 주제·근거」 — 완화책이 아니라 찾는 도구 쪽은 58번.
+- `cs/testing` 에 퍼징 · 새니타이저 주제가 쓰이면 그 글의 관련 주제에 이 편을, 이 편의 「실행 환경」 경계 줄에 그 글의 링크를 넣는다.
+
+### 확인하지 못한 것
+
+- clang 의 ASan 단독 빌드가 `s58c` 의 누수(`l`)를 다섯 번 가운데 다섯 번 놓친 까닭(`-O0` · `-O1` 둘 다. 같은 clang 의 ASan + UBSan 빌드와 gcc 는 보고했다)은 캐지 않았다. 글에는 관찰만 적었다.
+- gcc 의 TSan 빌드가 이 PC 에서 `FATAL: ThreadSanitizer: unexpected memory mapping` 으로 시작하지 못한 까닭은 캐지 않았다. `setarch x86_64 -R` 로 돌았다는 것까지다(커널의 주소 무작위화 설정값은 권한이 없어 읽지 못했다).
+- gcc 가 `s58b` 의 `pick`(초기화하지 않은 값)을 세 최적화 수준에서 알리지 않은 까닭은 보지 않았다. `s58c` 의 `i` 갈래는 gcc `-O2` 가 `-Wmaybe-uninitialized` 로 알렸다.
+- 플래그 없이 나온 서식 경고와, 기본으로 켜진 스택 보호 · `_FORTIFY_SOURCE` 가 배포판의 설정이라는 것은 문서로 확인하지 않았다. 글에는 `gcc -Q --help` 와 미리 정의된 매크로의 출력만 적었다.
+- TSan 의 종료 코드 66 은 관찰이다. 위키의 TSan 플래그 표는 열지 않았다.
+- (6)절의 시간과 메모리는 작은 프로그램 하나를 한 PC 에서 잰 것이다. ASan 의 316 MB 가 격리 때문이라는 것은 `quarantine_size_mb=16` 으로 28 MB 가 된 것에 기댔다.
+- 「같은 소스 위치의 보고는 한 번」은 이 판의 두 런타임에서 본 것이고, 문서에서 그 문장을 찾지는 않았다(공통 플래그 표의 `suppress_equal_pcs` 는 ASan 의 것이다).
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 절 이름 8개가 정리 글의 제목과 글자까지 같은지 · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 질문 글의 꼴 검사(`check_question_form.py` PASS) · 영문 인용이 받은 원문에 글자 그대로 있는지를 따로 대조했다.

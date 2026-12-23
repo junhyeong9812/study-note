@@ -80,7 +80,7 @@ C 는 기능이 적은 언어라 “기능 목록”으로 자르면 30개면 �
 | 55 | [엄격한 앨리어싱 규칙](55-strict-aliasing-rule/) | 문법 | 어떤 타입으로 같은 메모리를 읽는 것이 허용되는지 말하고, 포인터 캐스트로 읽는 코드를 `memcpy` 로 바꿀 수 있다 | 05, 23 | — | B |
 | 56 | [공간 위반 — 배열 밖 접근·널 역참조](56-spatial-violations-out-of-bounds-and-null/) | 문법 | 경계를 넘는 접근이 “죽는 것”이 아니라 **성공할 수 있는 것**임을 설명하고, 오프바이원이 생기는 반복 조건을 찾아낼 수 있다 | 15, 16 | [`../../c-cpp-csharp.md`](../../c-cpp-csharp.md) — *왜 최악인가*는 거기, 여기는 **어떤 코드가 만드나** | A |
 | 57 | [시간 위반 — 해제 후 사용·이중 해제·댕글링](57-temporal-violations-use-after-free-and-dangling/) | 문법 | 지역 변수 주소 반환·`free` 후 포인터 사용·이중 해제를 코드에서 찾아내고, 해제 후 `NULL` 대입 관례의 효과와 한계를 판단할 수 있다 | 37, 38 | [`../../c-cpp-csharp.md`](../../c-cpp-csharp.md) — 실패 계급 논증은 거기, 여기는 **코드 패턴** | A |
-| 58 | UB 를 잡는 도구 — 경고 플래그·sanitizer | 관용구 | `-Wall -Wextra -Wconversion`·`-fsanitize=address,undefined` 를 켜서 위 54~57을 실제로 재현·검출하고, 정적 검사로 잡히지 않는 것을 말할 수 있다 | 54, 55, 56, 57 | — | A |
+| 58 | [UB 를 잡는 도구 — 경고 플래그·sanitizer](58-ub-tools-warnings-and-sanitizers/) | 관용구 | `-Wall -Wextra -Wconversion`·`-fsanitize=address,undefined` 를 켜서 위 54~57을 실제로 재현·검출하고, 정적 검사로 잡히지 않는 것을 말할 수 있다 | 54, 55, 56, 57 | — | A |
 
 **주제 수 58** — 문법 41 · 표준 라이브러리 10 · 관용구 7 / 우선 A 31 · B 18 · C 9.
 
