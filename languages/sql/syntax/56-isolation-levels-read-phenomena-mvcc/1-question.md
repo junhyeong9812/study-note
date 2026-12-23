@@ -1,16 +1,5 @@
 # sql/56-격리 수준과 읽기 이상 현상·MVCC — 질문
 
-```text
-t56_item (재고 · 3행)              t56_duty (당직 · 2행)
-+----+-----+-----+                 +----+------+---------+
-| id | grp | qty |                 | id | name | on_duty |
-+----+-----+-----+                 +----+------+---------+
-|  1 |  10 |   5 |                 |  1 | ann  | true    |
-|  2 |  10 |   7 |                 |  2 | bob  | true    |
-|  3 |  20 |   9 |                 +----+------+---------+
-+----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
-```
-
 ## 질문
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
@@ -26,6 +15,19 @@ SELECT @@transaction_isolation;      -- MySQL
 
 2. ★ `READ UNCOMMITTED` 로 남의 미커밋 값을 읽으면 (예측)
 
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
+
 ```text
 세션 A: BEGIN; UPDATE t56_item SET qty = 999 WHERE id = 1;   (커밋 안 함)
 세션 B: BEGIN <READ UNCOMMITTED>; SELECT qty FROM t56_item WHERE id = 1;
@@ -35,9 +37,42 @@ SELECT @@transaction_isolation;      -- MySQL
 
 3. PG 가 `read uncommitted` 라고 보고하는데 더티 리드가 안 나는 이유 (왜)
 
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
+
+이 질문이 가리키는 2번의 코드다.
+
+```text
+세션 A: BEGIN; UPDATE t56_item SET qty = 999 WHERE id = 1;   (커밋 안 함)
+세션 B: BEGIN <READ UNCOMMITTED>; SELECT qty FROM t56_item WHERE id = 1;
+```
+
 - `SHOW transaction_isolation` 이 `read uncommitted` 를 돌려주는데도 999 가 안 보이는 것을 어떻게 설명하는가?
 
 4. 반복 불가능 읽기와 팬텀 — 기본값에서 (예측)
+
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
 
 ```text
 세션 B: BEGIN;  SELECT qty ... id=1;  SELECT count(*) ... grp=10;
@@ -49,6 +84,27 @@ SELECT @@transaction_isolation;      -- MySQL
 
 5. ★ MySQL `REPEATABLE READ` 에서 일반 읽기와 잠금 읽기를 나란히 던지면 (예측)
 
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
+
+이 질문이 가리키는 4번의 코드다.
+
+```text
+세션 B: BEGIN;  SELECT qty ... id=1;  SELECT count(*) ... grp=10;
+세션 A: UPDATE ... qty=50 WHERE id=1;  INSERT INTO t56_item VALUES (4,10,1);   (자동 커밋)
+세션 B: SELECT qty ... id=1;  SELECT count(*) ... grp=10;
+```
+
 ```sql
 SELECT count(*) FROM t56_item WHERE grp = 10;             -- (가)
 SELECT count(*) FROM t56_item WHERE grp = 10 FOR SHARE;   -- (나)
@@ -58,9 +114,50 @@ SELECT count(*) FROM t56_item WHERE grp = 10 FOR SHARE;   -- (나)
 
 6. 그러면 MySQL 의 `REPEATABLE READ` 는 팬텀을 막는가 (경계)
 
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
+
+이 질문이 가리키는 4번의 코드다.
+
+```text
+세션 B: BEGIN;  SELECT qty ... id=1;  SELECT count(*) ... grp=10;
+세션 A: UPDATE ... qty=50 WHERE id=1;  INSERT INTO t56_item VALUES (4,10,1);   (자동 커밋)
+세션 B: SELECT qty ... id=1;  SELECT count(*) ... grp=10;
+```
+
+이 질문이 가리키는 5번의 코드다.
+
+```sql
+SELECT count(*) FROM t56_item WHERE grp = 10;             -- (가)
+SELECT count(*) FROM t56_item WHERE grp = 10 FOR SHARE;   -- (나)
+```
+
 - 5번의 결과를 근거로 「막는다/안 막는다」 중 무엇이라고 답해야 하는가?
 
 7. ★ 쓰기 왜곡 — 둘이 동시에 퇴근하면 (예측)
+
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
 
 ```text
 A: BEGIN; SELECT count(*) FROM t56_duty WHERE on_duty;  -> 2
@@ -73,6 +170,28 @@ B: UPDATE t56_duty SET on_duty = false WHERE id = 2;    B: COMMIT;
 
 8. ★ 같은 시나리오를 `SERIALIZABLE` 로 올리면 (예측)
 
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
+
+이 질문이 가리키는 7번의 코드다.
+
+```text
+A: BEGIN; SELECT count(*) FROM t56_duty WHERE on_duty;  -> 2
+B: BEGIN; SELECT count(*) FROM t56_duty WHERE on_duty;  -> 2
+A: UPDATE t56_duty SET on_duty = false WHERE id = 1;    A: COMMIT;
+B: UPDATE t56_duty SET on_duty = false WHERE id = 2;    B: COMMIT;
+```
+
 - PG 와 MySQL 에서 각각 **누가 어느 줄에서 무슨 에러**를 받는가?
 
 9. 두 에러가 공통으로 시키는 것 (연결)
@@ -80,6 +199,19 @@ B: UPDATE t56_duty SET on_duty = false WHERE id = 2;    B: COMMIT;
 - 8번의 두 에러 메시지가 애플리케이션에 요구하는 것은 무엇인가?
 
 10. ★ PG 의 `REPEATABLE READ` 에서 같은 행을 둘이 고치면 (예측)
+
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
 
 ```text
 A: BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT qty ... id=1;
@@ -95,6 +227,19 @@ B: UPDATE t56_item SET qty = qty - 1 WHERE id = 1;
 - PG 가 내는 `concurrent update` 쪽과 `read/write dependencies` 쪽은 각각 언제 나오는가?
 
 12. ★ `SET TRANSACTION` 을 `SESSION` 없이 치면 (예측)
+
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
 
 ```sql
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;   -- MySQL, SESSION 없이
@@ -120,6 +265,19 @@ SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 
 15. ★ 스냅샷은 언제 찍히나 (예측)
 
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
+
 ```text
 B: BEGIN <REPEATABLE READ>;            (아무것도 안 읽는다)
 A: UPDATE t56_item SET qty = 77 WHERE id = 2;   (자동 커밋)
@@ -133,6 +291,28 @@ B: SELECT qty ... id=2;                <- 첫 읽기
 - 막을 수 있다면 어느 수준부터이고, 그 전에 검토할 더 싼 수단은 무엇인가?
 
 17. 「에러 없이 돌았다」의 함정 (왜)
+
+아래 표에서 답한다.
+
+```text
+t56_item (재고 · 3행)              t56_duty (당직 · 2행)
++----+-----+-----+                 +----+------+---------+
+| id | grp | qty |                 | id | name | on_duty |
++----+-----+-----+                 +----+------+---------+
+|  1 |  10 |   5 |                 |  1 | ann  | true    |
+|  2 |  10 |   7 |                 |  2 | bob  | true    |
+|  3 |  20 |   9 |                 +----+------+---------+
++----+-----+-----+                 불변식: on_duty 인 사람이 최소 한 명
+```
+
+이 질문이 가리키는 7번의 코드다.
+
+```text
+A: BEGIN; SELECT count(*) FROM t56_duty WHERE on_duty;  -> 2
+B: BEGIN; SELECT count(*) FROM t56_duty WHERE on_duty;  -> 2
+A: UPDATE t56_duty SET on_duty = false WHERE id = 1;    A: COMMIT;
+B: UPDATE t56_duty SET on_duty = false WHERE id = 2;    B: COMMIT;
+```
 
 - 7번의 `REPEATABLE READ` 실행은 에러가 하나도 없었다. 그런데 무엇이 잘못됐는가?
 

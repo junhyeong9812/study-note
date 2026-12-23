@@ -4,14 +4,6 @@
 
 이 편이 쓴 표는 전부 직접 만들었다가 지운 것이다. `emp`·`dept` 는 읽지 않는다.
 
-```text
-t43_pk (id int PRIMARY KEY, code varchar(10) UNIQUE, name varchar(10))
-        -> 처음에 (1,'A','ann') 한 행이 들어 있다
-
-t43_comp (a int, b int, UNIQUE (a,b))       -> 비어 있다
-t43_addpk (id int, v varchar(5))            -> (1,'a') 와 (NULL,'b') 가 들어 있다
-```
-
 ## 질문
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
@@ -21,6 +13,13 @@ t43_addpk (id int, v varchar(5))            -> (1,'a') 와 (NULL,'b') 가 들어
 - `id int PRIMARY KEY` 라고만 썼을 때 엔진이 만드는 것 **세 가지**는 무엇인가?
 
 2. 세 가지 위반의 에러가 다른가 (예측)
+
+아래 표에서 답한다.
+
+```text
+t43_pk (id int PRIMARY KEY, code varchar(10) UNIQUE, name varchar(10))
+        -> 처음에 (1,'A','ann') 한 행이 들어 있다
+```
 
 ```sql
 INSERT INTO t43_pk VALUES (NULL,'B','bob');   -- (a)
@@ -32,6 +31,13 @@ INSERT INTO t43_pk VALUES (2,'A','dan');      -- (c)
 
 3. ★ `UNIQUE` 열에 `NULL` 을 두 번 넣으면 (예측)
 
+아래 표에서 답한다.
+
+```text
+t43_pk (id int PRIMARY KEY, code varchar(10) UNIQUE, name varchar(10))
+        -> 처음에 (1,'A','ann') 한 행이 들어 있다
+```
+
 ```sql
 INSERT INTO t43_pk VALUES (3,NULL,'eve');
 INSERT INTO t43_pk VALUES (4,NULL,'fay');
@@ -40,6 +46,20 @@ INSERT INTO t43_pk VALUES (4,NULL,'fay');
 - 두 엔진에서 각각 어떻게 되는가?
 
 4. ★ 왜 그렇게 되나 (왜)
+
+아래 표에서 답한다.
+
+```text
+t43_pk (id int PRIMARY KEY, code varchar(10) UNIQUE, name varchar(10))
+        -> 처음에 (1,'A','ann') 한 행이 들어 있다
+```
+
+이 질문이 가리키는 3번의 코드다.
+
+```sql
+INSERT INTO t43_pk VALUES (3,NULL,'eve');
+INSERT INTO t43_pk VALUES (4,NULL,'fay');
+```
 
 - 3번의 결과를 [04 의 3값 논리](../04-null-three-valued-logic/)로 설명하면 어떤 한 줄인가?
 
@@ -55,6 +75,12 @@ INSERT INTO t43_nnd VALUES (NULL);
 
 6. ★ 복합 `UNIQUE` 에서 한 칸만 `NULL` 이면 (예측)
 
+아래 표에서 답한다.
+
+```text
+t43_comp (a int, b int, UNIQUE (a,b))       -> 비어 있다
+```
+
 ```sql
 -- t43_comp 는 UNIQUE (a,b)
 INSERT INTO t43_comp VALUES (1,NULL);   -- 두 번
@@ -65,6 +91,12 @@ INSERT INTO t43_comp VALUES (1,2);      -- 두 번
 
 7. 이미 `NULL` 이 든 열에 PK 를 붙이면 (예측)
 
+아래 표에서 답한다.
+
+```text
+t43_addpk (id int, v varchar(5))            -> (1,'a') 와 (NULL,'b') 가 들어 있다
+```
+
 ```sql
 -- t43_addpk 에는 id 가 NULL 인 행이 있다
 ALTER TABLE t43_addpk ADD PRIMARY KEY (id);
@@ -73,6 +105,19 @@ ALTER TABLE t43_addpk ADD PRIMARY KEY (id);
 - 두 엔진에서 각각 어떻게 되는가?
 
 8. 42번과 무엇이 다른가 (연결)
+
+아래 표에서 답한다.
+
+```text
+t43_addpk (id int, v varchar(5))            -> (1,'a') 와 (NULL,'b') 가 들어 있다
+```
+
+이 질문이 가리키는 7번의 코드다.
+
+```sql
+-- t43_addpk 에는 id 가 NULL 인 행이 있다
+ALTER TABLE t43_addpk ADD PRIMARY KEY (id);
+```
 
 - 7번에서 MySQL 이 거부했는데, [42번의 `ADD COLUMN ... NOT NULL`](../42-create-alter-drop-table/) 은 통과시켰다 — 그 차이의 이유는 무엇인가?
 

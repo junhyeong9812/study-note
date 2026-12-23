@@ -1,5 +1,13 @@
 # go/syntax/41 — 모듈: `go.mod`·버전 선택·워크스페이스 — 질문
 
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. `a v1.1.0` 과 `b v1.0.0` 을 요구하면 (예측)
+
+의존 모듈은 아래 프록시에서 온다.
+
 ```text
 ===== 명령: find . -type f | sort; echo; grep -r "^require\|^replace" --include=go.mod . | sort =====
 ./example.com/a@v1.0.0/go.mod
@@ -38,13 +46,7 @@
 (exit 0)
 ```
 
-- `a vX`·`b vX` 는 전부 `func Which() string` 을 가지고, **「자기 판 → 자기가 빌드될 때 붙은 `c.V`」** 를 돌려준다(예 `a v1.1.0 → c v…`). `c vX` 의 `V` 는 `"c vX"` 다.
-
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. `a v1.1.0` 과 `b v1.0.0` 을 요구하면 (예측)
+`a vX`·`b vX` 는 전부 `func Which() string` 을 가지고, **「자기 판 → 자기가 빌드될 때 붙은 `c.V`」** 를 돌려준다(예 `a v1.1.0 → c v…`). `c vX` 의 `V` 는 `"c vX"` 다.
 
 ```text
 ===== 소스: go.mod =====
@@ -80,6 +82,46 @@ func main() {
 
 2. `a`·`b` 의 판을 바꿔 가며 (예측)
 
+의존 모듈은 아래 프록시에서 온다.
+
+```text
+===== 명령: find . -type f | sort; echo; grep -r "^require\|^replace" --include=go.mod . | sort =====
+./example.com/a@v1.0.0/go.mod
+./example.com/a@v1.0.0/t41a100.go
+./example.com/a@v1.1.0/go.mod
+./example.com/a@v1.1.0/t41a110.go
+./example.com/a@v1.2.0/go.mod
+./example.com/a@v1.2.0/t41a120.go
+./example.com/b@v1.0.0/go.mod
+./example.com/b@v1.0.0/t41b100.go
+./example.com/b@v1.1.0/go.mod
+./example.com/b@v1.1.0/t41b110.go
+./example.com/b@v1.2.0/go.mod
+./example.com/b@v1.2.0/t41b120.go
+./example.com/c@v1.0.0/go.mod
+./example.com/c@v1.0.0/t41c100.go
+./example.com/c@v1.1.0/go.mod
+./example.com/c@v1.1.0/t41c110.go
+./example.com/c@v1.2.0/go.mod
+./example.com/c@v1.2.0/t41c120.go
+./example.com/c@v1.3.0/go.mod
+./example.com/c@v1.3.0/t41c130.go
+./example.com/d/v2@v2.0.0/go.mod
+./example.com/d/v2@v2.0.0/t41d200.go
+./example.com/r@v1.0.0/go.mod
+./example.com/r@v1.0.0/t41r100.go
+
+./example.com/a@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/a@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/a@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/b@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/b@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/b@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:replace example.com/c v1.1.0 => example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:require example.com/c v1.1.0
+(exit 0)
+```
+
 <!-- 1번과 같은 main.go 로, go.mod 의 a·b 판을 v1.0.0·v1.1.0·v1.2.0 에서 각각 골라 아홉 번 go list -m -f '{{.Version}}' example.com/c 를 묻는다. 스크립트가 마지막에 「요구 중 최댓값을 고른 칸」과 「최신을 고른 칸」을 센다. 프록시의 c 는 v1.0.0 v1.1.0 v1.2.0 v1.3.0 이다. -->
 
 - 아홉 칸 각각 고른 `c` 는? 마지막 두 줄의 수는?
@@ -89,6 +131,48 @@ func main() {
 - 2번의 규칙에서 **잠금 파일 없이 빌드가 재현되는** 까닭은? 그 대가로 사용자가 해야 하는 일은?
 
 4. `go get` 으로 올리고 내리면 (예측)
+
+의존 모듈은 아래 프록시에서 온다.
+
+```text
+===== 명령: find . -type f | sort; echo; grep -r "^require\|^replace" --include=go.mod . | sort =====
+./example.com/a@v1.0.0/go.mod
+./example.com/a@v1.0.0/t41a100.go
+./example.com/a@v1.1.0/go.mod
+./example.com/a@v1.1.0/t41a110.go
+./example.com/a@v1.2.0/go.mod
+./example.com/a@v1.2.0/t41a120.go
+./example.com/b@v1.0.0/go.mod
+./example.com/b@v1.0.0/t41b100.go
+./example.com/b@v1.1.0/go.mod
+./example.com/b@v1.1.0/t41b110.go
+./example.com/b@v1.2.0/go.mod
+./example.com/b@v1.2.0/t41b120.go
+./example.com/c@v1.0.0/go.mod
+./example.com/c@v1.0.0/t41c100.go
+./example.com/c@v1.1.0/go.mod
+./example.com/c@v1.1.0/t41c110.go
+./example.com/c@v1.2.0/go.mod
+./example.com/c@v1.2.0/t41c120.go
+./example.com/c@v1.3.0/go.mod
+./example.com/c@v1.3.0/t41c130.go
+./example.com/d/v2@v2.0.0/go.mod
+./example.com/d/v2@v2.0.0/t41d200.go
+./example.com/r@v1.0.0/go.mod
+./example.com/r@v1.0.0/t41r100.go
+
+./example.com/a@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/a@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/a@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/b@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/b@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/b@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:replace example.com/c v1.1.0 => example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:require example.com/c v1.1.0
+(exit 0)
+```
+
+`a vX`·`b vX` 는 전부 `func Which() string` 을 가지고, **「자기 판 → 자기가 빌드될 때 붙은 `c.V`」** 를 돌려준다(예 `a v1.1.0 → c v…`). `c vX` 의 `V` 는 `"c vX"` 다.
 
 ```text
 ===== 소스: go.mod =====
@@ -124,6 +208,48 @@ func main() {
 - 둘째 `go get` 은 `c` 말고 **무엇을 더** 바꾸나? `go run` 이 찍는 두 줄은?
 
 5. `exclude` 를 적으면 (예측)
+
+의존 모듈은 아래 프록시에서 온다.
+
+```text
+===== 명령: find . -type f | sort; echo; grep -r "^require\|^replace" --include=go.mod . | sort =====
+./example.com/a@v1.0.0/go.mod
+./example.com/a@v1.0.0/t41a100.go
+./example.com/a@v1.1.0/go.mod
+./example.com/a@v1.1.0/t41a110.go
+./example.com/a@v1.2.0/go.mod
+./example.com/a@v1.2.0/t41a120.go
+./example.com/b@v1.0.0/go.mod
+./example.com/b@v1.0.0/t41b100.go
+./example.com/b@v1.1.0/go.mod
+./example.com/b@v1.1.0/t41b110.go
+./example.com/b@v1.2.0/go.mod
+./example.com/b@v1.2.0/t41b120.go
+./example.com/c@v1.0.0/go.mod
+./example.com/c@v1.0.0/t41c100.go
+./example.com/c@v1.1.0/go.mod
+./example.com/c@v1.1.0/t41c110.go
+./example.com/c@v1.2.0/go.mod
+./example.com/c@v1.2.0/t41c120.go
+./example.com/c@v1.3.0/go.mod
+./example.com/c@v1.3.0/t41c130.go
+./example.com/d/v2@v2.0.0/go.mod
+./example.com/d/v2@v2.0.0/t41d200.go
+./example.com/r@v1.0.0/go.mod
+./example.com/r@v1.0.0/t41r100.go
+
+./example.com/a@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/a@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/a@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/b@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/b@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/b@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:replace example.com/c v1.1.0 => example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:require example.com/c v1.1.0
+(exit 0)
+```
+
+`a vX`·`b vX` 는 전부 `func Which() string` 을 가지고, **「자기 판 → 자기가 빌드될 때 붙은 `c.V`」** 를 돌려준다(예 `a v1.1.0 → c v…`). `c vX` 의 `V` 는 `"c vX"` 다.
 
 ```text
 ===== 소스: go.mod =====
@@ -181,6 +307,48 @@ func main() { fmt.Println(a.Which()) }
 
 6. 의존 모듈이 들고 온 `replace` (예측)
 
+의존 모듈은 아래 프록시에서 온다.
+
+```text
+===== 명령: find . -type f | sort; echo; grep -r "^require\|^replace" --include=go.mod . | sort =====
+./example.com/a@v1.0.0/go.mod
+./example.com/a@v1.0.0/t41a100.go
+./example.com/a@v1.1.0/go.mod
+./example.com/a@v1.1.0/t41a110.go
+./example.com/a@v1.2.0/go.mod
+./example.com/a@v1.2.0/t41a120.go
+./example.com/b@v1.0.0/go.mod
+./example.com/b@v1.0.0/t41b100.go
+./example.com/b@v1.1.0/go.mod
+./example.com/b@v1.1.0/t41b110.go
+./example.com/b@v1.2.0/go.mod
+./example.com/b@v1.2.0/t41b120.go
+./example.com/c@v1.0.0/go.mod
+./example.com/c@v1.0.0/t41c100.go
+./example.com/c@v1.1.0/go.mod
+./example.com/c@v1.1.0/t41c110.go
+./example.com/c@v1.2.0/go.mod
+./example.com/c@v1.2.0/t41c120.go
+./example.com/c@v1.3.0/go.mod
+./example.com/c@v1.3.0/t41c130.go
+./example.com/d/v2@v2.0.0/go.mod
+./example.com/d/v2@v2.0.0/t41d200.go
+./example.com/r@v1.0.0/go.mod
+./example.com/r@v1.0.0/t41r100.go
+
+./example.com/a@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/a@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/a@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/b@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/b@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/b@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:replace example.com/c v1.1.0 => example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:require example.com/c v1.1.0
+(exit 0)
+```
+
+`a vX`·`b vX` 는 전부 `func Which() string` 을 가지고, **「자기 판 → 자기가 빌드될 때 붙은 `c.V`」** 를 돌려준다(예 `a v1.1.0 → c v…`). `c vX` 의 `V` 는 `"c vX"` 다.
+
 ```text
 ===== 소스: go.mod =====
 module example.com/c
@@ -214,6 +382,48 @@ func main() { fmt.Println(r.Which()) }
 - `[1]`·`[2]`·`[3]` 에서 `r v1.0.0 → …` 의 `…` 는 각각?
 
 7. `go.work` (예측)
+
+의존 모듈은 아래 프록시에서 온다.
+
+```text
+===== 명령: find . -type f | sort; echo; grep -r "^require\|^replace" --include=go.mod . | sort =====
+./example.com/a@v1.0.0/go.mod
+./example.com/a@v1.0.0/t41a100.go
+./example.com/a@v1.1.0/go.mod
+./example.com/a@v1.1.0/t41a110.go
+./example.com/a@v1.2.0/go.mod
+./example.com/a@v1.2.0/t41a120.go
+./example.com/b@v1.0.0/go.mod
+./example.com/b@v1.0.0/t41b100.go
+./example.com/b@v1.1.0/go.mod
+./example.com/b@v1.1.0/t41b110.go
+./example.com/b@v1.2.0/go.mod
+./example.com/b@v1.2.0/t41b120.go
+./example.com/c@v1.0.0/go.mod
+./example.com/c@v1.0.0/t41c100.go
+./example.com/c@v1.1.0/go.mod
+./example.com/c@v1.1.0/t41c110.go
+./example.com/c@v1.2.0/go.mod
+./example.com/c@v1.2.0/t41c120.go
+./example.com/c@v1.3.0/go.mod
+./example.com/c@v1.3.0/t41c130.go
+./example.com/d/v2@v2.0.0/go.mod
+./example.com/d/v2@v2.0.0/t41d200.go
+./example.com/r@v1.0.0/go.mod
+./example.com/r@v1.0.0/t41r100.go
+
+./example.com/a@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/a@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/a@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/b@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/b@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/b@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:replace example.com/c v1.1.0 => example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:require example.com/c v1.1.0
+(exit 0)
+```
+
+`a vX`·`b vX` 는 전부 `func Which() string` 을 가지고, **「자기 판 → 자기가 빌드될 때 붙은 `c.V`」** 를 돌려준다(예 `a v1.1.0 → c v…`). `c vX` 의 `V` 는 `"c vX"` 다.
 
 ```text
 ===== 소스: go.mod =====
@@ -271,13 +481,81 @@ const V = "c (작업 공간의 로컬 사본)"
 
 11. 요구 그래프와 빌드 목록 (왜)
 
+의존 모듈은 아래 프록시에서 온다.
+
+```text
+===== 명령: find . -type f | sort; echo; grep -r "^require\|^replace" --include=go.mod . | sort =====
+./example.com/a@v1.0.0/go.mod
+./example.com/a@v1.0.0/t41a100.go
+./example.com/a@v1.1.0/go.mod
+./example.com/a@v1.1.0/t41a110.go
+./example.com/a@v1.2.0/go.mod
+./example.com/a@v1.2.0/t41a120.go
+./example.com/b@v1.0.0/go.mod
+./example.com/b@v1.0.0/t41b100.go
+./example.com/b@v1.1.0/go.mod
+./example.com/b@v1.1.0/t41b110.go
+./example.com/b@v1.2.0/go.mod
+./example.com/b@v1.2.0/t41b120.go
+./example.com/c@v1.0.0/go.mod
+./example.com/c@v1.0.0/t41c100.go
+./example.com/c@v1.1.0/go.mod
+./example.com/c@v1.1.0/t41c110.go
+./example.com/c@v1.2.0/go.mod
+./example.com/c@v1.2.0/t41c120.go
+./example.com/c@v1.3.0/go.mod
+./example.com/c@v1.3.0/t41c130.go
+./example.com/d/v2@v2.0.0/go.mod
+./example.com/d/v2@v2.0.0/t41d200.go
+./example.com/r@v1.0.0/go.mod
+./example.com/r@v1.0.0/t41r100.go
+
+./example.com/a@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/a@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/a@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/b@v1.0.0/go.mod:require example.com/c v1.0.0
+./example.com/b@v1.1.0/go.mod:require example.com/c v1.1.0
+./example.com/b@v1.2.0/go.mod:require example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:replace example.com/c v1.1.0 => example.com/c v1.2.0
+./example.com/r@v1.0.0/go.mod:require example.com/c v1.1.0
+(exit 0)
+```
+
+이 질문이 가리키는 1번의 코드다.
+
+```text
+===== 소스: go.mod =====
+module ex
+
+go 1.27
+
+require (
+	example.com/a v1.1.0
+	example.com/b v1.0.0
+)
+===== 소스: t41main.go =====
+package main
+
+import (
+	"fmt"
+
+	"example.com/a"
+	"example.com/b"
+)
+
+func main() {
+	fmt.Println(a.Which())
+	fmt.Println(b.Which())
+}
+```
+
 - 1번 모듈에서 `go mod graph` 에 `example.com/b@v1.0.0 example.com/c@v1.0.0` 줄이 **있다**. 그런데 왜 `c v1.0.0` 은 빌드에 안 쓰이나? 두 출력은 각각 무엇을 말하나?
 
 ## 실행 환경
 
 ★★★ **모든 문제에서 「이 규칙은 명세인가, `go` 명령인가」를 먼저 적어라.**
 ★★ 실험 환경 — 의존 모듈은 **로컬 파일 프록시**에서 온다(`GOPROXY=file://<프록시>` · `GOSUMDB=off` · `GOFLAGS=-mod=mod -modcacherw` · `GOTOOLCHAIN=local`). 블록마다 **모듈 캐시를 새로** 쓴다.
-프록시에 든 모듈과 각 `go.mod` 의 요구는 맨 위 블록과 같다 — 문제마다 이것을 본다.
+프록시에 든 모듈과 각 `go.mod` 의 요구는 질문 안에 넣은 목록과 같다 — 문제마다 이것을 본다.
 
 ## 복습 기록
 

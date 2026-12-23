@@ -2,20 +2,6 @@
 
 구조를 보는 질의는 기존 `emp`·`dept` 를 읽고, 숫자 칸은 20만 행짜리 `t58_big` 을 쓴다.
 
-```text
-emp (사원)                          dept (부서)
-+----+------+---------+--------+    +----+-------+
-| id | name | dept_id | salary |    | id | name  |
-+----+------+---------+--------+    +----+-------+
-|  1 | ann  |      10 |    300 |    | 10 | sales |
-|  2 | bob  |      10 |    500 |    | 20 | dev   |
-|  3 | cho  |      20 |   NULL |    | 30 | hr    |
-|  4 | dan  |    NULL |    400 |    +----+-------+
-+----+------+---------+--------+
-
-t58_big : id(PK) 1..200000 · grp = id % 1000 · pad = 'x' 20개
-```
-
 ## 질문
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
@@ -36,6 +22,20 @@ t58_big : id(PK) 1..200000 · grp = id % 1000 · pad = 'x' 20개
 
 2. ★ 01 의 논리 순서와 어긋나는 자리 (연결)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
 ```sql
 EXPLAIN SELECT d.name, count(*) FROM emp e JOIN dept d ON e.dept_id = d.id
 WHERE e.salary > 100 GROUP BY d.name;
@@ -53,6 +53,12 @@ WHERE e.salary > 100 GROUP BY d.name;
 
 5. `SELECT *` 를 `SELECT id` 로 줄이면 (예측)
 
+아래 표에서 답한다.
+
+```text
+t58_big : id(PK) 1..200000 · grp = id % 1000 · pad = 'x' 20개
+```
+
 ```sql
 EXPLAIN SELECT * FROM t58_big;    -- (A)
 EXPLAIN SELECT id FROM t58_big;   -- (B)
@@ -61,6 +67,12 @@ EXPLAIN SELECT id FROM t58_big;   -- (B)
 - (A)와 (B)에서 `cost` 와 `width` 는 각각 어떻게 달라지는가?
 
 6. ★ 정렬에 `LIMIT 1` 을 붙이면 (예측)
+
+아래 표에서 답한다.
+
+```text
+t58_big : id(PK) 1..200000 · grp = id % 1000 · pad = 'x' 20개
+```
 
 ```sql
 EXPLAIN SELECT id FROM t58_big ORDER BY pad;           -- (A)
@@ -71,6 +83,12 @@ EXPLAIN SELECT id FROM t58_big ORDER BY pad LIMIT 1;   -- (B)
 
 7. 정렬 키에 인덱스가 있으면 (예측)
 
+아래 표에서 답한다.
+
+```text
+t58_big : id(PK) 1..200000 · grp = id % 1000 · pad = 'x' 20개
+```
+
 ```sql
 EXPLAIN SELECT id FROM t58_big ORDER BY id LIMIT 1;
 ```
@@ -78,6 +96,20 @@ EXPLAIN SELECT id FROM t58_big ORDER BY id LIMIT 1;
 - 자식 노드의 전체 비용이 6679 인데 `Limit` 의 전체 비용은 얼마쯤인가?
 
 8. ★ 같은 질의, 두 엔진의 출력 형식 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 EXPLAIN SELECT d.name, count(*) AS c FROM emp e JOIN dept d ON e.dept_id = d.id
@@ -87,6 +119,13 @@ WHERE e.salary > 100 GROUP BY d.name ORDER BY c DESC LIMIT 2;
 - PostgreSQL 의 출력은 몇 줄이고 MySQL 의 출력은 몇 줄인가, 무엇이 그 차이를 만드는가?
 
 9. MySQL 표에서 정렬과 집계는 어디에 나오나 (경계)
+
+이 질문이 가리키는 8번의 코드다.
+
+```sql
+EXPLAIN SELECT d.name, count(*) AS c FROM emp e JOIN dept d ON e.dept_id = d.id
+WHERE e.salary > 100 GROUP BY d.name ORDER BY c DESC LIMIT 2;
+```
 
 - 8번의 MySQL 출력에 `Sort`·`Aggregate` 같은 줄이 없는데, 그 두 연산은 어느 칸에서 확인하는가?
 
@@ -100,6 +139,12 @@ WHERE e.salary > 100 GROUP BY d.name ORDER BY c DESC LIMIT 2;
 
 12. ★ `Index Cond` 와 `Filter` (왜)
 
+아래 표에서 답한다.
+
+```text
+t58_big : id(PK) 1..200000 · grp = id % 1000 · pad = 'x' 20개
+```
+
 ```sql
 EXPLAIN SELECT grp, count(*) c FROM t58_big WHERE id < 5000
 GROUP BY grp HAVING count(*) > 4 ORDER BY c DESC LIMIT 3;
@@ -109,13 +154,41 @@ GROUP BY grp HAVING count(*) > 4 ORDER BY c DESC LIMIT 3;
 
 13. `HAVING` 이 붙는 자리 (예측)
 
+이 질문이 가리키는 12번의 코드다.
+
+```sql
+EXPLAIN SELECT grp, count(*) c FROM t58_big WHERE id < 5000
+GROUP BY grp HAVING count(*) > 4 ORDER BY c DESC LIMIT 3;
+```
+
 - 12번 질의에서 `HAVING count(*) > 4` 는 PostgreSQL 과 MySQL 의 계획에서 각각 어디에 나타나는가?
 
 14. `SELECT` 목록은 계획 어디에 있나 (경계)
 
+이 질문이 가리키는 12번의 코드다.
+
+```sql
+EXPLAIN SELECT grp, count(*) c FROM t58_big WHERE id < 5000
+GROUP BY grp HAVING count(*) > 4 ORDER BY c DESC LIMIT 3;
+```
+
 - 12번 계획에서 `SELECT grp, count(*)` 에 해당하는 노드는 무엇인가?
 
 15. 없는 표에 `EXPLAIN` (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 EXPLAIN SELECT * FROM nope;

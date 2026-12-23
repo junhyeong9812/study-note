@@ -2,22 +2,6 @@
 
 이 편은 기존 `emp`·`dept` 를 바꾸지 않기 위해 **같은 4행을 담은 `t48_emp`** 를 따로 만들어 쓴다.
 
-```text
-t48_emp                             emp (기존 · 건드리지 않는다)
-+----+------+---------+--------+    +----+------+---------+--------+
-| id | name | dept_id | salary |    | id | name | dept_id | salary |
-+----+------+---------+--------+    +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    |  1 | ann  |      10 |    300 |
-|  2 | bob  |      10 |    500 |    |  2 | bob  |      10 |    500 |
-|  3 | cho  |      20 |   NULL |    |  3 | cho  |      20 |   NULL |
-|  4 | dan  |    NULL |    400 |    |  4 | dan  |    NULL |    400 |
-+----+------+---------+--------+    +----+------+---------+--------+
-```
-
-```sql
-CREATE VIEW v48_high AS SELECT id, name, salary FROM t48_emp WHERE salary >= 400;
-```
-
 ## 질문
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
@@ -33,6 +17,12 @@ SELECT pg_get_viewdef('v48_high', true);
 
 2. 뷰에 대고 `EXPLAIN` 을 찍으면 (예측)
 
+`v48_high` 는 이렇게 만든 뷰다.
+
+```sql
+CREATE VIEW v48_high AS SELECT id, name, salary FROM t48_emp WHERE salary >= 400;
+```
+
 ```sql
 EXPLAIN SELECT * FROM v48_p WHERE id = 2;   -- v48_p: emp 위에 만든 같은 모양의 뷰
 ```
@@ -40,6 +30,26 @@ EXPLAIN SELECT * FROM v48_p WHERE id = 2;   -- v48_p: emp 위에 만든 같은 �
 - 계획에 `v48_p` 라는 이름이 나오는가?
 
 3. ★ 같은 순간의 뷰와 구체화 뷰 (예측)
+
+아래 표에서 답한다.
+
+```text
+t48_emp                             emp (기존 · 건드리지 않는다)
++----+------+---------+--------+    +----+------+---------+--------+
+| id | name | dept_id | salary |    | id | name | dept_id | salary |
++----+------+---------+--------+    +----+------+---------+--------+
+|  1 | ann  |      10 |    300 |    |  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |    |  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |    |  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |    |  4 | dan  |    NULL |    400 |
++----+------+---------+--------+    +----+------+---------+--------+
+```
+
+`v48_high` 는 이렇게 만든 뷰다.
+
+```sql
+CREATE VIEW v48_high AS SELECT id, name, salary FROM t48_emp WHERE salary >= 400;
+```
 
 ```sql
 UPDATE t48_emp SET salary = 900 WHERE name = 'ann';
@@ -86,6 +96,26 @@ INSERT INTO v48_agg VALUES (30, 1);
 
 9. ★ `WITH CHECK OPTION` 이 없을 때 (예측)
 
+아래 표에서 답한다.
+
+```text
+t48_emp                             emp (기존 · 건드리지 않는다)
++----+------+---------+--------+    +----+------+---------+--------+
+| id | name | dept_id | salary |    | id | name | dept_id | salary |
++----+------+---------+--------+    +----+------+---------+--------+
+|  1 | ann  |      10 |    300 |    |  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |    |  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |    |  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |    |  4 | dan  |    NULL |    400 |
++----+------+---------+--------+    +----+------+---------+--------+
+```
+
+`v48_high` 는 이렇게 만든 뷰다.
+
+```sql
+CREATE VIEW v48_high AS SELECT id, name, salary FROM t48_emp WHERE salary >= 400;
+```
+
 ```sql
 INSERT INTO v48_high VALUES (6,'fox',100);   -- v48_high 는 salary >= 400 만 보여 준다
 SELECT * FROM v48_high;
@@ -95,6 +125,20 @@ SELECT * FROM t48_emp WHERE id = 6;
 - 세 문의 결과는 각각 무엇이고, 무엇이 「조용한」가?
 
 10. `WITH CHECK OPTION` 을 붙이면 (예측)
+
+아래 표에서 답한다.
+
+```text
+t48_emp                             emp (기존 · 건드리지 않는다)
++----+------+---------+--------+    +----+------+---------+--------+
+| id | name | dept_id | salary |    | id | name | dept_id | salary |
++----+------+---------+--------+    +----+------+---------+--------+
+|  1 | ann  |      10 |    300 |    |  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |    |  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |    |  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |    |  4 | dan  |    NULL |    400 |
++----+------+---------+--------+    +----+------+---------+--------+
+```
 
 ```sql
 CREATE VIEW v48_high_chk AS SELECT id, name, salary FROM t48_emp WHERE salary >= 400 WITH CHECK OPTION;
@@ -106,6 +150,12 @@ UPDATE v48_high_chk SET salary = 10 WHERE id = 2;
 
 11. ★ 뷰가 참조하는 표를 지우면 (예측)
 
+`v48_high` 는 이렇게 만든 뷰다.
+
+```sql
+CREATE VIEW v48_high AS SELECT id, name, salary FROM t48_emp WHERE salary >= 400;
+```
+
 ```sql
 DROP TABLE t48_emp;
 ```
@@ -113,6 +163,12 @@ DROP TABLE t48_emp;
 - PostgreSQL 18.6 과 MySQL 8.4.10 의 반응은 어떻게 달라지는가?
 
 12. MySQL 에서 뷰가 쓰는 열을 지운 뒤 (예측)
+
+`v48_high` 는 이렇게 만든 뷰다.
+
+```sql
+CREATE VIEW v48_high AS SELECT id, name, salary FROM t48_emp WHERE salary >= 400;
+```
 
 ```sql
 ALTER TABLE t48_emp DROP COLUMN salary;

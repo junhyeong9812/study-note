@@ -2,18 +2,7 @@
 
 예시 테이블은 이 폴더의 네 주제가 공유한다. 이 주제는 `dept` 만 쓴다.
 
-```text
-dept                                CREATE TABLE dept (
-+----+-------+                        id   int PRIMARY KEY,     -- 유니크 제약 1
-| id | name  |                        name text UNIQUE NOT NULL -- 유니크 제약 2
-+----+-------+                      );
-| 10 | sales |
-| 20 | dev   |
-| 30 | hr    |
-+----+-------+
-```
-
-아래 질의는 전부 `BEGIN` / `ROLLBACK` 으로 감싸 돌린다 — 매번 위 세 행에서 시작한다.
+아래 질의는 전부 `BEGIN` / `ROLLBACK` 으로 감싸 돌린다 — 매번 질문에 적은 세 행에서 시작한다.
 
 ## 질문
 
@@ -25,6 +14,19 @@ dept                                CREATE TABLE dept (
 
 2. ★ 같은 입력, 다른 답 (예측)
 
+아래 상태에서 시작한다.
+
+```text
+dept                                CREATE TABLE dept (
++----+-------+                        id   int PRIMARY KEY,     -- 유니크 제약 1
+| id | name  |                        name text UNIQUE NOT NULL -- 유니크 제약 2
++----+-------+                      );
+| 10 | sales |
+| 20 | dev   |
+| 30 | hr    |
++----+-------+
+```
+
 ```sql
 -- PG
 INSERT INTO dept VALUES (40, 'hr') ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
@@ -35,6 +37,19 @@ INSERT INTO dept VALUES (40, 'hr') AS new ON DUPLICATE KEY UPDATE name = new.nam
 - 두 엔진에서 각각 무엇이 일어나고, 끝난 뒤 `id = 40` 인 행이 존재하는가?
 
 3. 영향 행 수 (예측)
+
+아래 상태에서 시작한다.
+
+```text
+dept                                CREATE TABLE dept (
++----+-------+                        id   int PRIMARY KEY,     -- 유니크 제약 1
+| id | name  |                        name text UNIQUE NOT NULL -- 유니크 제약 2
++----+-------+                      );
+| 10 | sales |
+| 20 | dev   |
+| 30 | hr    |
++----+-------+
+```
 
 ```sql
 INSERT INTO dept VALUES (40,'legal')  AS new ON DUPLICATE KEY UPDATE name = new.name;
@@ -50,6 +65,19 @@ INSERT INTO dept VALUES (40,'legal2') AS new ON DUPLICATE KEY UPDATE name = new.
 
 5. 대상을 안 적으면 (경계)
 
+아래 상태에서 시작한다.
+
+```text
+dept                                CREATE TABLE dept (
++----+-------+                        id   int PRIMARY KEY,     -- 유니크 제약 1
+| id | name  |                        name text UNIQUE NOT NULL -- 유니크 제약 2
++----+-------+                      );
+| 10 | sales |
+| 20 | dev   |
+| 30 | hr    |
++----+-------+
+```
+
 ```sql
 INSERT INTO dept VALUES (30,'people') ON CONFLICT DO UPDATE SET name = EXCLUDED.name;
 INSERT INTO dept VALUES (40,'hr')     ON CONFLICT DO NOTHING;
@@ -58,6 +86,19 @@ INSERT INTO dept VALUES (40,'hr')     ON CONFLICT DO NOTHING;
 - PostgreSQL 18.6 에서 두 문은 각각 통과하는가?
 
 6. 한 문 안에 같은 키가 둘 (예측)
+
+아래 상태에서 시작한다.
+
+```text
+dept                                CREATE TABLE dept (
++----+-------+                        id   int PRIMARY KEY,     -- 유니크 제약 1
+| id | name  |                        name text UNIQUE NOT NULL -- 유니크 제약 2
++----+-------+                      );
+| 10 | sales |
+| 20 | dev   |
+| 30 | hr    |
++----+-------+
+```
 
 ```sql
 INSERT INTO dept VALUES (40,'legal'), (40,'legal2') ... 충돌 처리 ...
