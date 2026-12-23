@@ -1,6 +1,12 @@
 # sql/05-NULL 비교 — IS NULL·IS DISTINCT FROM·NULL 안전 등호 — 질문
 
-예시 테이블은 이 폴더의 SQL 주제들이 공유한다.
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. `= NULL` 은 왜 에러가 아닌가 (왜)
+
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -14,12 +20,6 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. `= NULL` 은 왜 에러가 아닌가 (왜)
-
 ```sql
 SELECT id, name FROM emp WHERE salary = NULL;
 ```
@@ -27,6 +27,26 @@ SELECT id, name FROM emp WHERE salary = NULL;
 - 이 질의의 결과 행 수는 몇이고, 에러가 아닌 것이 왜 위험한가?
 
 2. 뒤집어도 같은가 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+1번의 질의는 아래와 같다.
+
+```sql
+SELECT id, name FROM emp WHERE salary = NULL;
+```
 
 ```sql
 SELECT id, name FROM emp WHERE salary <> NULL;
@@ -59,6 +79,20 @@ SELECT 1 <=> 1, 1 <=> 2, 1 <=> NULL, NULL <=> NULL;
 
 6. ★ `NOT IN` 에 `NULL` 이 섞였을 때 (예측)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
 ```sql
 SELECT id, name FROM dept WHERE id NOT IN (SELECT dept_id FROM emp);
 ```
@@ -67,6 +101,26 @@ SELECT id, name FROM dept WHERE id NOT IN (SELECT dept_id FROM emp);
 
 7. `IN` 은 왜 멀쩡한가 (왜)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+6번의 질의는 아래와 같다.
+
+```sql
+SELECT id, name FROM dept WHERE id NOT IN (SELECT dept_id FROM emp);
+```
+
 ```sql
 SELECT id, name FROM dept WHERE id IN (SELECT dept_id FROM emp);
 ```
@@ -74,6 +128,20 @@ SELECT id, name FROM dept WHERE id IN (SELECT dept_id FROM emp);
 - 6번과 달리 이쪽은 왜 제대로 도는가?
 
 8. probe 쪽이 `NULL` 일 때 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 -- (A)
@@ -85,6 +153,26 @@ SELECT id, name FROM emp WHERE dept_id NOT IN (10, 20, 30);
 - (A)와 (B)의 행 수를 더하면 4가 되는가?
 
 9. 처방 셋 (연결)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+6번의 질의는 아래와 같다.
+
+```sql
+SELECT id, name FROM dept WHERE id NOT IN (SELECT dept_id FROM emp);
+```
 
 - 6번을 고치는 방법 셋은 각각 무엇이고, 어느 것이 가장 강한가?
 

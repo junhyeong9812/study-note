@@ -1,6 +1,12 @@
 # sql/18-USING 과 NATURAL JOIN — 질문
 
-예시 테이블은 이 폴더의 SQL 주제들이 공유한다.
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. `ON` 과 `USING` 의 결과 (예측)
+
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -14,28 +20,11 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-★ **이 두 표의 열 이름을 먼저 본다.**
-
-```text
- emp  : id   name   dept_id   salary
- dept : id   name
-        ↑     ↑
-  겹치는 이름은 둘인데, 정작 붙여야 할 짝(emp.dept_id ↔ dept.id)은 이름이 다르다
-```
-
-`USING` 이 도는 모습을 보는 문항에서는 `dept` 를 파생 테이블로 감싸 이름만 바꿔 쓴다 — `dept` 자체는 안 바꾼다.
+`dept` 를 파생 테이블로 감싸 이름만 바꿔 쓴다 — `dept` 자체는 안 바꾼다.
 
 ```text
 d = (SELECT id AS dept_id, name AS dept_name FROM dept)     열: dept_id, dept_name
 ```
-
-10번에서만 표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 정답 파일에 있다.
-
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. `ON` 과 `USING` 의 결과 (예측)
 
 ```sql
 -- (A)
@@ -56,6 +45,26 @@ SELECT dept_id FROM emp e JOIN (SELECT id AS dept_id, name AS dept_name FROM dep
 
 3. 외부 조인에서 합쳐진 열 (예측)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+`dept` 를 파생 테이블로 감싸 이름만 바꿔 쓴다 — `dept` 자체는 안 바꾼다.
+
+```text
+d = (SELECT id AS dept_id, name AS dept_name FROM dept)     열: dept_id, dept_name
+```
+
 ```sql
 SELECT dept_id, e.dept_id AS from_e, d.dept_id AS from_d
 FROM emp e RIGHT JOIN (SELECT id AS dept_id, name AS dept_name FROM dept) d USING (dept_id);
@@ -65,9 +74,44 @@ FROM emp e RIGHT JOIN (SELECT id AS dept_id, name AS dept_name FROM dept) d USIN
 
 4. 그것이 왜 문제인가 (왜)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+3번의 질의는 아래와 같다.
+
+```sql
+SELECT dept_id, e.dept_id AS from_e, d.dept_id AS from_d
+FROM emp e RIGHT JOIN (SELECT id AS dept_id, name AS dept_name FROM dept) d USING (dept_id);
+```
+
 - 3번의 결과 때문에, 외부 조인 + `USING` 에서 **짝이 없었다는 사실**을 어떻게 확인해야 하는가?
 
 5. `USING` 에 없는 열을 적으면 (경계)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT * FROM emp e JOIN dept d USING (dept_id);
@@ -77,6 +121,29 @@ SELECT * FROM emp e JOIN dept d USING (dept_id);
 
 6. `NATURAL JOIN` 의 0행 (왜)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+**이 두 표의 열 이름을 먼저 본다.**
+
+```text
+ emp  : id   name   dept_id   salary
+ dept : id   name
+        ↑     ↑
+  겹치는 이름은 둘인데, 정작 붙여야 할 짝(emp.dept_id ↔ dept.id)은 이름이 다르다
+```
+
 ```sql
 SELECT COUNT(*) FROM emp NATURAL JOIN dept;
 ```
@@ -85,6 +152,29 @@ SELECT COUNT(*) FROM emp NATURAL JOIN dept;
 
 7. `NATURAL LEFT JOIN` (예측)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+**이 두 표의 열 이름을 먼저 본다.**
+
+```text
+ emp  : id   name   dept_id   salary
+ dept : id   name
+        ↑     ↑
+  겹치는 이름은 둘인데, 정작 붙여야 할 짝(emp.dept_id ↔ dept.id)은 이름이 다르다
+```
+
 ```sql
 SELECT * FROM emp NATURAL LEFT JOIN dept;
 ```
@@ -92,6 +182,20 @@ SELECT * FROM emp NATURAL LEFT JOIN dept;
 - 결과 행 수와 열 목록은 무엇이고, 그 결과가 **무엇과 구분되지 않는가**?
 
 8. 공통 열이 하나도 없으면 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT COUNT(*) FROM emp NATURAL JOIN (SELECT id AS d_id, name AS d_name FROM dept) x;
@@ -105,6 +209,22 @@ SELECT COUNT(*) FROM emp NATURAL JOIN (SELECT id AS d_id, name AS d_name FROM de
 
 10. 열 하나를 추가하면 (예측)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 정답 파일에 있다.
+
 ```sql
 -- deptx 의 열 = dept_id, dept_name 일 때
 SELECT COUNT(*) FROM emp NATURAL JOIN deptx;
@@ -116,9 +236,57 @@ SELECT COUNT(*) FROM emp NATURAL JOIN deptx;
 
 11. `USING` 이었다면 (연결)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 정답 파일에 있다.
+
+10번의 질의는 아래와 같다.
+
+```sql
+-- deptx 의 열 = dept_id, dept_name 일 때
+SELECT COUNT(*) FROM emp NATURAL JOIN deptx;
+-- ALTER TABLE deptx ADD COLUMN name …;  뒤에 같은 문을 다시
+SELECT COUNT(*) FROM emp NATURAL JOIN deptx;
+```
+
 - 10번을 `USING (dept_id)` 로 썼다면 각각 어떻게 됐겠는가?
 
 12. `USING` 도 조용할 수 있나 (경계)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+**이 두 표의 열 이름을 먼저 본다.**
+
+```text
+ emp  : id   name   dept_id   salary
+ dept : id   name
+        ↑     ↑
+  겹치는 이름은 둘인데, 정작 붙여야 할 짝(emp.dept_id ↔ dept.id)은 이름이 다르다
+```
 
 ```sql
 SELECT * FROM emp e JOIN dept d USING (id, name);

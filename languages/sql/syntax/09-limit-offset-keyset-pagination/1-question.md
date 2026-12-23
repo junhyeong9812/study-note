@@ -1,6 +1,12 @@
 # sql/09-LIMIT·OFFSET·FETCH FIRST 와 키셋 페이지네이션 — 질문
 
-예시 테이블은 이 폴더의 SQL 주제들이 공유한다.
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. `LIMIT` 이 일을 줄여 주나 (왜)
+
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -13,14 +19,6 @@ emp (사원)                          dept (부서)
 |  4 | dan  |    NULL |    400 |    +----+-------+
 +----+------+---------+--------+
 ```
-
-비용 측정 문항(6·7번)은 `study` 안에 만든 **20만 행 세션 임시 표**(`big(id PK, val)`)를 쓴다.
-
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. `LIMIT` 이 일을 줄여 주나 (왜)
 
 ```sql
 SELECT id, name FROM emp ORDER BY id LIMIT 2 OFFSET 1;
@@ -55,6 +53,20 @@ SELECT id FROM emp ORDER BY id LIMIT ALL;   -- (B)
 
 5. `WITH TIES` (예측)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
 ```sql
 SELECT id, dept_id FROM emp ORDER BY dept_id FETCH FIRST 1 ROWS WITH TIES;
 ```
@@ -62,6 +74,8 @@ SELECT id, dept_id FROM emp ORDER BY dept_id FETCH FIRST 1 ROWS WITH TIES;
 - 「1행만」이라고 했는데 몇 행이 나오는가?
 
 6. ★ `OFFSET` 이 깊어지면 (예측)
+
+`study` 안에 만든 **20만 행 세션 임시 표**(`big(id PK, val)`)를 쓴다.
 
 ```sql
 EXPLAIN ANALYZE SELECT id FROM big ORDER BY id LIMIT 10 OFFSET 100000;
@@ -71,6 +85,14 @@ EXPLAIN ANALYZE SELECT id FROM big ORDER BY id LIMIT 10 OFFSET 100000;
 
 7. ★ 키셋으로 바꾸면 (예측)
 
+`study` 안에 만든 **20만 행 세션 임시 표**(`big(id PK, val)`)를 쓴다.
+
+6번의 질의는 아래와 같다.
+
+```sql
+EXPLAIN ANALYZE SELECT id FROM big ORDER BY id LIMIT 10 OFFSET 100000;
+```
+
 ```sql
 EXPLAIN ANALYZE SELECT id FROM big WHERE id > 100000 ORDER BY id LIMIT 10;
 ```
@@ -78,6 +100,20 @@ EXPLAIN ANALYZE SELECT id FROM big WHERE id > 100000 ORDER BY id LIMIT 10;
 - 6번과 결과 행은 같은데 자식 노드의 `actual rows` 는 얼마인가?
 
 8. ★ 페이지 사이에 행이 들어오면 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 -- page1
@@ -91,9 +127,59 @@ SELECT id, name FROM emp ORDER BY id LIMIT 2 OFFSET 2;
 
 9. 행이 삭제되면 (예측)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+8번의 질의는 아래와 같다.
+
+```sql
+-- page1
+SELECT id, name FROM emp ORDER BY id LIMIT 2 OFFSET 0;
+INSERT INTO emp VALUES (0,'zed',10,100);
+-- page2
+SELECT id, name FROM emp ORDER BY id LIMIT 2 OFFSET 2;
+```
+
 - 8번에서 `INSERT` 대신 `DELETE FROM emp WHERE id = 1` 이 일어나면 page2 에 무엇이 나오는가?
 
 10. 키셋이 8·9번을 고치나 (연결)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
+8번의 질의는 아래와 같다.
+
+```sql
+-- page1
+SELECT id, name FROM emp ORDER BY id LIMIT 2 OFFSET 0;
+INSERT INTO emp VALUES (0,'zed',10,100);
+-- page2
+SELECT id, name FROM emp ORDER BY id LIMIT 2 OFFSET 2;
+```
+
+9번은 8번에서 `INSERT` 대신 `DELETE FROM emp WHERE id = 1` 이 일어난 경우다.
 
 ```sql
 SELECT id, name FROM emp WHERE id > 2 ORDER BY id LIMIT 2;
@@ -102,6 +188,20 @@ SELECT id, name FROM emp WHERE id > 2 ORDER BY id LIMIT 2;
 - 같은 시점에 이 질의는 무엇을 주는가, 왜 영향을 안 받는가?
 
 11. 복합 키 키셋 (경계)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT id, dept_id FROM emp WHERE (dept_id, id) > (10, 1) ORDER BY dept_id, id LIMIT 2;
