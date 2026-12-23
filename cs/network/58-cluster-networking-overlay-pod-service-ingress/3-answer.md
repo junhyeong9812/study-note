@@ -134,5 +134,5 @@ a: 연결 하나로 요청 40번   b=40
   - 출발지만 바꾸고 hairpin이 꺼져 있으면: 브리지는 기본으로 받은 포트에 프레임을 되돌려 보내지 않는다. 패킷이 Pod으로 돌아가지 못한다.
   - hairpin만 켜면: Pod은 출발지가 자기 주소인 패킷을 받는다. 실험에서 이 상태의 연결은 시간 초과됐다.
 - 실험에서 둘 다 넣자 연결이 됐고 Pod이 본 출발지는 브리지의 주소 192.0.2.1이었다.
-- 쿠버네티스의 대응: kube-proxy의 `iptables` 모드는 끝점 사슬마다 "출발지가 그 끝점 자신이면 masquerade 표시를 한다"는 규칙을 둔다. kubelet의 `hairpin-mode`는 `hairpin-veth`나 `promiscuous-bridge`여야 한다.
-- 진단: kubelet의 `hairpin-mode` 설정과 로그의 실제 적용 값을 보고, 노드에서 `bridge -d link`로 브리지 포트의 hairpin 값을 본다.
+- 쿠버네티스의 대응: kube-proxy의 `iptables` 모드는 끝점 사슬마다 "출발지가 그 끝점 자신이면 masquerade 표시를 한다"는 규칙을 둔다. 브리지 포트의 hairpin은 네트워크 플러그인이 켠다(CNI의 bridge 플러그인이면 `hairpinMode`, 기본 `false`).
+- 진단: 노드에서 `bridge -d link`로 브리지 포트의 hairpin 값을 보고, 꺼져 있으면 플러그인의 설정을 본다. 문서는 kubelet의 `hairpin-mode`를 보라고 하지만 v1.38.0의 kubelet에는 그 값을 읽어 망을 고치는 코드가 없다.

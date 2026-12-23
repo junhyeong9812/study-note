@@ -145,7 +145,7 @@
 - "패킷이 어디로 가나"에 필요한 만큼만 Pod · Service 를 정의했다. 조정 루프 · 스케줄러 · 롤링 교체는 쓰지 않았다(reliability 영역의 오케스트레이션 주제의 몫 — 아직 없어 글자로만 가리켰다).
 - 쿠버네티스 v1.38 의 문서와 `v1.38.0` 태그의 소스 기준(받은 날의 가장 새 릴리스 — 2026-12-16).
 - 장애 다섯: 끝점이 빈 Service 의 연결 거부 · 다른 노드의 Pod 으로만 안 됨(오버레이 포트 · 2계층 조건 · MTU) · 자기 Service 를 부르는 Pod 의 hairpin · 노드 주소로 찍히는 클라이언트 · 연결 단위 분산의 쏠림.
-- 파일: 정리 글(453줄 — 실험 출력 블록 넷이 들어 상한 450을 조금 넘는다) · 질문 10 · 정답 10 · 단계 학습(절 11 · 통합 1) · `metadata.md`.
+- 파일: 정리 글(457줄 — 실험 출력 블록 넷이 들어 상한 450을 조금 넘는다) · 질문 10 · 정답 10 · 단계 학습(절 11 · 통합 1) · `metadata.md`.
 - 읽는 자리: 56 바로 뒤, 49 앞.
 - 영역 목록: 커리큘럼 정본의 7.9 절 56번 줄 아래에 58번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 앞 편과 같게 `필수`로 적었다.
 
@@ -196,5 +196,9 @@
 - kube-proxy 의 규칙은 `iptables` 모드의 소스에서 읽었다. 실제 클러스터에서 떠 본 규칙과 견주지 않았고 `nftables` 모드는 끝점 고르기 한 줄만 봤다.
 - 장애 1의 "끝점이 없으면 연결 거부"는 `iptables` 모드 소스의 `REJECT` 에서 읽은 것이다. 다른 서비스 프록시(플러그인이 스스로 구현한 것)의 동작은 보지 않았다.
 - 쿠버네티스 문서 · CNI 명세 · flannel 문서 · 커널 문서는 기본 가지의 오늘 판이다. flannel 의 특정 릴리스와 견주지 않았다.
-- `externalTrafficPolicy` 의 기본값 `Cluster` 는 Service Internal Traffic Policy 문서의 "When it's `Cluster` (the default)" 문장에서 확인했다(정리 글의 근거 목록에는 그 쪽을 따로 적지 않았다).
+- `externalTrafficPolicy` 의 기본값 `Cluster` 는 Virtual IPs and Service Proxies 의 "Interaction with Traffic Policies" 절("is set to `Cluster` (the default)" — 두 정책을 함께 말한다)에서 확인했다. 처음에 근거로 적었던 Service Internal Traffic Policy 문서의 같은 말은 `internalTrafficPolicy` 이야기다.
 - 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
+
+### 출처 대조
+
+다른 워커가 출처를 새로 받아(쿠버네티스 문서 열세 쪽의 main 원문 · 기능 게이트 `NetworkIsolatedPods` 쪽 · 블로그 "Ingress NGINX Retirement" · GitHub API 의 저장소 상태와 릴리스 목록, kubernetes 태그 `v1.38.0` 의 소스 전체, CNI 명세와 bridge 플러그인 문서, RFC 7348, 커널 문서 vxlan 과 커널 소스 `vxlan_core.c` · `br_netfilter_hooks.c`, flannel Backends, iptables(8)) 정리 글의 사실 문장 약 90개와 정답 · 단계 학습의 대응 문장을 견주었다. 정리 글에서 고친 것은 10곳이다 — kubelet 의 `hairpin-mode` 를 맞추면 된다는 문장(문서에는 그렇게 적혀 있으나 v1.38.0 소스에서 이 값은 설정의 정의 · 기본값 · 검증에만 나온다)을 브리지 포트의 hairpin 은 네트워크 플러그인이 켠다로(bridge 플러그인의 `hairpinMode`), hairpin 실험의 결과가 `br_netfilter` 가 켜진 상태의 것임을 해석에도 밝힘, 경로만 쓰는 길이면 바깥 망이 늘 Pod 대역을 알아야 하는 것처럼 읽히던 맞바꿈을 "같은 2계층 망이거나 사이의 라우터가 알아야 한다"로(장애 2 의 원인도), 네트워크 모델의 예외(일부러 나눈 망 · 1.38 알파 `podNetwork: Isolated`)를 더함, 옛 컨테이너 시스템의 설명 · 낮은 TTL 의 부하 · 리눅스 노드의 모드 셋 · Service 종류의 쌓임에 문서의 단서를 되살림, ClusterIP 로 부를 때 출발지가 그대로라는 문장에 자기 자신을 고른 때의 예외를 붙임, DNAT 가 첫 패킷에서만 평가된다는 근거를 그 문장이 없는 11번 대신 iptables(8) 로. 정답 두 줄과 단계 학습 두 줄도 같게 맞췄다. 남은 약한 곳: 실험은 이번에도 다시 돌리지 못했다(사용자 네임스페이스의 `uid_map` 쓰기가 거부된다) — 스크립트를 읽고 남아 있는 세 실행의 출력을 서로 견주었으며, 글의 출력 블록이 첫 실행의 출력과 줄마다 같은지까지만 봤다. kubelet 의 `hairpin-mode` 는 소스를 낱말로 찾은 결과이고 실제 클러스터에서 확인하지 않았다.

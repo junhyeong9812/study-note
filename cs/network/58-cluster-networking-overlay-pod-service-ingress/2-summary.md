@@ -51,7 +51,8 @@
   - Pod마다 클러스터 전체에서 하나뿐인 주소를 받는다.
   - 모든 Pod은 같은 노드에 있든 다른 노드에 있든 다른 모든 Pod과 통신할 수 있다. 프록시나 주소 변환(NAT) 없이 **직접** 한다.
   - 노드의 에이전트(시스템 데몬, kubelet)는 그 노드의 모든 Pod과 통신할 수 있다.
-- 문서는 이 모델의 까닭도 적는다. 옛 컨테이너 시스템에서는 다른 호스트의 컨테이너에 닿으려면 컨테이너 포트를 호스트 포트에 매핑해야 했다. 쿠버네티스에서는 그럴 필요가 없고, Pod을 포트 할당 · 이름 · 서비스 찾기 · 부하 분산의 관점에서 가상 머신이나 물리 호스트처럼 다룰 수 있다.
+  - 예외도 적혀 있다. 일부러 망을 나눈 경우는 빼고 하는 말이다. 1.38에 알파로 들어온 `podNetwork: Isolated`를 켠 Pod은 Pod 망에 붙지 않고 주소도 없다.
+- 문서는 이 모델의 까닭도 적는다. 옛 컨테이너 시스템에서는 다른 호스트의 컨테이너에 닿으려고 컨테이너 사이의 링크를 직접 만들거나 컨테이너 포트를 호스트 포트에 매핑해야 하는 일이 잦았다. 쿠버네티스에서는 그럴 필요가 없고, Pod을 포트 할당 · 이름 · 서비스 찾기 · 부하 분산의 관점에서 가상 머신이나 물리 호스트처럼 다룰 수 있다.
 - 56과 견주면 이렇다.
 
 | 견줄 것 | 56 (호스트 한 대의 Docker 브리지) | 이 글 (쿠버네티스의 Pod 망) |
@@ -104,7 +105,7 @@
   - 포트가 둘이다. IANA가 정한 목적지 포트는 4789인데, 리눅스 구현은 그 결정보다 먼저 나와서 따로 고른 값을 기본으로 쓴다(커널 문서 vxlan). flannel 문서는 리눅스의 기본을 8472로 적는다. 노드 사이의 방화벽은 **실제로 쓰는 포트**를 열어야 한다(장애 2).
   - 감싼 만큼 패킷이 커진다. 안쪽 MTU를 줄여야 하는 까닭과 50바이트의 계산은 02와 [10](../10-fragmentation-mtu-pmtud/2-summary.md)에 있다. RFC 7348 §4.3은 VTEP이 VXLAN 패킷을 조각내면 안 된다고 정한다.
   - flannel 문서는 `vxlan` · `host-gw` 백엔드가 노드 사이의 트래픽을 **인증하지도 암호화하지도 않는다**고 적는다. 노드의 백엔드 포트로 패킷을 보낼 수 있는 호스트는 오버레이 안으로 패킷을 넣을 수 있으므로, 그 포트는 노드끼리만 닿게 막으라고 한다("Security considerations").
-- 맞바꿈은 이렇다. 경로만 쓰는 길은 덧붙는 헤더가 없고 바깥 망에서 Pod 주소가 그대로 보이지만, 바깥 망이 Pod 대역을 알아야 한다. 오버레이는 바깥 망을 가리지 않지만 MTU가 줄고 감싸고 푸는 일이 든다. flannel은 같은 서브넷의 호스트끼리는 직접 경로를 쓰고 다른 서브넷으로만 VXLAN을 쓰는 옵션(`DirectRouting`)도 둔다.
+- 맞바꿈은 이렇다. 경로만 쓰는 길은 덧붙는 헤더가 없고 바깥 망에서 Pod 주소가 그대로 보이지만, 노드들이 같은 2계층 망에 있거나 사이의 라우터가 Pod 대역을 알아야 한다. 오버레이는 바깥 망을 가리지 않지만 MTU가 줄고 감싸고 푸는 일이 든다. flannel은 같은 서브넷의 호스트끼리는 직접 경로를 쓰고 다른 서브넷으로만 VXLAN을 쓰는 옵션(`DirectRouting`)도 둔다.
 
 ### 실험: 노드 둘 사이의 길 둘 — 경로와 VXLAN
 
@@ -174,14 +175,14 @@ Pod 주소는 서로 닿지만 오래가지 않는다. Pod이 다시 뜨면 주�
 - 가상 주소를 실제 Pod으로 바꾸는 것은 노드마다 도는 서비스 프록시다. 기본 구현이 kube-proxy다(쿠버네티스 문서 Virtual IPs and Service Proxies).
   - kube-proxy는 Service와 EndpointSlice가 더해지고 빠지는 것을 지켜본다.
   - Service마다 그 노드가 ClusterIP와 포트로 가는 트래픽을 **잡아서** 끝점 가운데 하나로 돌리게 설정한다.
-  - 모드는 셋이다. `iptables`가 1.38의 기본이고, 문서는 앞으로 기본이 `nftables`로 바뀔 것이라고 적는다. `nftables` 모드는 커널 5.13 이상이 필요하다. `ipvs` 모드는 1.35에서 사용 중단(deprecated)됐고 1.40부터 기본으로 꺼지며 1.43에서 없어진다(같은 문서 "Proxy modes"). 두 백엔드의 조회 비용 차이는 48의 kube-proxy 사례에 있다.
+  - 리눅스 노드의 모드는 셋이다. `iptables`가 1.38의 기본이고, 문서는 앞으로 기본이 `nftables`로 바뀔 것이라고 적는다. `nftables` 모드는 커널 5.13 이상이 필요하다. `ipvs` 모드는 1.35에서 사용 중단(deprecated)됐고 1.40부터 기본으로 꺼지며 1.43에서 없어진다(같은 문서 "Proxy modes"). 두 백엔드의 조회 비용 차이는 48의 kube-proxy 사례에 있다.
 - `iptables` 모드의 흐름은 문서가 이렇게 적는다. 가상 주소에서 Service별 규칙으로, 거기서 끝점별 규칙으로 가고, 끝점별 규칙이 **목적지 NAT**로 패킷을 끝점에 보낸다. 끝점은 세션 고정이 없으면 무작위로 고른다. 이때 클라이언트의 주소는 바꾸지 않는다("iptables proxy mode").
   - 소스에서는 Service 사슬(`KUBE-SVC-…`)의 규칙마다 `-m statistic --mode random --probability …`를 붙이고 마지막 규칙은 조건 없이 맞게 한다. 끝점 사슬(`KUBE-SEP-…`)의 끝이 `-j DNAT --to-destination <끝점>`이다(kubernetes v1.38.0 `pkg/proxy/iptables/proxier.go`).
 - 여기서 세 가지가 따라온다.
   - **가상 주소는 어느 인터페이스에도 없다.** 규칙이 잡아채는 목적지일 뿐이다. 규칙이 없는 곳(클러스터 밖, 프록시가 죽은 노드)에서는 그 주소로 가는 길이 없다.
-  - **고르는 단위는 연결이다.** DNAT 규칙은 연결의 첫 패킷에서만 평가되고 그 뒤는 conntrack의 변환표가 한다([11](../11-nat-and-conntrack/2-summary.md)). 한 연결로 보낸 요청은 모두 같은 Pod으로 간다(장애 5).
+  - **고르는 단위는 연결이다.** DNAT 규칙이 든 `nat` 표는 새 연결을 만드는 패킷에서만 본다(iptables(8) "nat"). 그 뒤 패킷은 conntrack의 변환표가 바꾼다([11](../11-nat-and-conntrack/2-summary.md)). 한 연결로 보낸 요청은 모두 같은 Pod으로 간다(장애 5).
   - **끝점이 하나도 없으면 거절한다.** `iptables` 모드는 그런 Service의 주소로 오는 패킷에 `REJECT` 규칙을 건다(같은 소스의 "has no endpoints"). 클라이언트는 시간 초과가 아니라 연결 거부를 본다(장애 1). drop과 reject의 증상 차이는 48에 있다.
-- 문서는 DNS에 Pod 주소 여럿을 넣고 돌려쓰는 대신 프록시를 쓰는 까닭을 셋 든다. DNS 구현들이 TTL을 지키지 않아 온 역사가 길다. 어떤 앱은 이름을 한 번만 풀고 끝없이 쥔다. TTL을 0에 가깝게 두면 DNS의 부하가 커진다(Virtual IPs and Service Proxies). 28번과 56의 장애 5가 겪은 그 문제다.
+- 문서는 DNS에 Pod 주소 여럿을 넣고 돌려쓰는 대신 프록시를 쓰는 까닭을 셋 든다. DNS 구현들이 TTL을 지키지 않아 온 역사가 길다. 어떤 앱은 이름을 한 번만 풀고 끝없이 쥔다. TTL을 낮거나 0으로 두면 DNS의 부하가 커질 수 있다(Virtual IPs and Service Proxies). 28번과 56의 장애 5가 겪은 그 문제다.
 - 같은 클라이언트의 연결을 같은 Pod으로 보내려면 `.spec.sessionAffinity`를 `ClientIP`로 둔다. 기본은 `None`이고 고정이 유지되는 시간의 기본값은 10800초다("Session affinity").
 
 ### 실험: 가상 주소를 끝점 둘로 나눈다
@@ -227,7 +228,7 @@ Service의 가상 주소도 외울 것은 아니다. 클러스터의 DNS가 Serv
 
 ### 6. 밖에서 들어오기 — NodePort · LoadBalancer와 클라이언트의 주소
 
-ClusterIP는 클러스터 안에서만 닿는다. 밖에서 들어오는 길은 Service의 종류로 연다. 종류는 앞의 것 위에 뒤의 것을 쌓는 꼴이다(Service "Service type").
+ClusterIP는 클러스터 안에서만 닿는다. 밖에서 들어오는 길은 Service의 종류로 연다. 종류는 앞의 것 위에 뒤의 것을 쌓는 꼴이다. 예외로 LoadBalancer는 노드 포트 할당을 끌 수 있다(Service "Service type").
 
 - **NodePort** — 컨트롤 플레인이 포트 하나를 할당하고(기본 범위 30000-32767), **모든 노드**가 그 포트로 온 것을 Service로 넘긴다. Pod이 없는 노드로 와도 된다.
 - **LoadBalancer** — 바깥 로드 밸런서로 Service를 연다. 쿠버네티스는 로드 밸런서를 직접 주지 않는다. 클라우드 제공자와 엮거나 따로 마련해야 한다.
@@ -326,7 +327,7 @@ curl <Pod 주소>:<targetPort>                                   # (다른 Pod �
 - 먼저 어느 층에서 주소가 바뀌는지 가른다. 4계층이면 노드의 masquerade이고(동작·원리 6절), 7계층 프록시를 지나면 프록시가 새 연결을 연 것이다.
 - 4계층에서 주소를 지키려면 `externalTrafficPolicy: Local`로 둔다. 치르는 값은 둘이다. Pod이 없는 노드로 온 패킷은 버려지므로 앞단이 헬스 체크로 그런 노드를 빼야 하고, Pod이 한 노드에 몰려 있으면 분산이 고르지 않다.
 - 7계층 프록시 뒤에서는 헤더를 읽되, 어느 프록시가 쓴 값까지 믿을지를 정한다(46).
-- 클러스터 **안**에서 ClusterIP로 부를 때는 `iptables` 모드에서 출발지가 바뀌지 않는다. Pod은 부른 Pod의 주소를 본다(Using Source IP, 위 실험 4).
+- 클러스터 **안**에서 ClusterIP로 부를 때는 `iptables` 모드에서 출발지가 바뀌지 않는다. Pod은 부른 Pod의 주소를 본다(Using Source IP, 위 실험 4). 끝점 고르기가 부른 Pod 자신을 고른 때는 다르다(아래 4).
 
 ### 4. Pod이 자기 자신이 끝점인 Service를 부를 때
 
@@ -356,7 +357,9 @@ b -> 203.0.113.11:80       b 가 본 출발지 = 192.0.2.1
 - 풀려면 **둘 다** 있어야 했다.
   - 브리지 포트의 hairpin. `b`의 패킷은 `veth-b`로 브리지에 들어와 목적지가 `b`로 바뀐 뒤 **같은 포트로** 나가야 한다. 브리지는 기본으로 받은 포트에 프레임을 되돌려 보내지 않는다(56의 hairpin).
   - 출발지 바꾸기. hairpin만 켜면 `b`는 출발지가 자기 주소인 패킷을 받는다. 출발지를 노드의 주소로 바꾸자 연결이 됐고, `b`가 본 출발지는 브리지의 주소 192.0.2.1이다.
-- 쿠버네티스의 대응도 둘이다. kube-proxy의 `iptables` 모드는 끝점 사슬마다 "출발지가 그 끝점 자신이면 masquerade 표시를 한다"는 규칙을 둔다(소스의 주석 "Handle traffic that loops back to the originator with SNAT"). kubelet의 `hairpin-mode`는 `hairpin-veth`나 `promiscuous-bridge`여야 한다(Debug Services).
+- 이 결과는 `br_netfilter`가 브리지 안의 프레임에도 DNAT를 거는 상태의 것이다. 커널은 DNAT된 목적지가 들어온 그 브리지에 있으면 라우팅하지 않고 브리지로 넘긴다(`br_netfilter_hooks.c`의 주석). 이 값을 끈 상태는 돌려 보지 않았다.
+- 쿠버네티스에서도 둘을 나눠 맡는다. kube-proxy의 `iptables` 모드는 끝점 사슬마다 "출발지가 그 끝점 자신이면 masquerade 표시를 한다"는 규칙을 둔다(소스의 주석 "Handle traffic that loops back to the originator with SNAT"). 브리지 포트 쪽은 네트워크 플러그인의 몫이다. CNI의 bridge 플러그인은 `hairpinMode`가 `true`면 포트의 hairpin을 켜고 기본은 `false`다.
+  - Debug Services 문서는 kubelet의 `hairpin-mode`를 `hairpin-veth`나 `promiscuous-bridge`로 두라고 적는다. 그런데 v1.38.0 소스에서 이 값은 설정의 정의 · 기본값 · 검증에만 나오고 망을 고치는 코드에서는 읽지 않는다. kubelet이 CNI를 관리하지 않게 된 것(2절)과 맞는다.
 
 ## 장애 시나리오와 대처
 
@@ -376,7 +379,7 @@ b -> 203.0.113.11:80       b 가 본 출발지 = 192.0.2.1
 - **보이는 형태**: 시간 초과. 또는 연결과 작은 요청은 되는데 큰 응답에서만 멈춘다. 재시작해 Pod이 같은 노드에 뜨면 사라진다.
 - **원인**: 노드 사이의 길이 끊겼다.
   - 노드 사이의 방화벽이나 보안 그룹이 오버레이의 포트를 막았다. 리눅스의 flannel은 기본으로 UDP 8472를 쓰고 표준 포트는 4789다. 연 포트와 쓰는 포트가 다를 수 있다(동작·원리 3절).
-  - 경로만 쓰는 방식인데 노드가 서로 다른 2계층 망에 있다.
+  - 경로만 쓰는 방식인데 노드가 서로 다른 2계층 망에 있고 사이의 라우터가 Pod 대역을 모른다.
   - 큰 응답에서만 멈추면 안쪽 MTU가 감싼 크기를 넘는 것이다(02, 10의 오버레이 장애).
 - **대처**
   - 다른 노드의 **Pod 주소로 직접** ping과 TCP 연결을 해 본다. Service를 빼고 길만 본다.
@@ -389,8 +392,8 @@ b -> 203.0.113.11:80       b 가 본 출발지 = 192.0.2.1
 - **보이는 형태**: 일부만 실패한다(끝점을 무작위로 고르므로 자기 자신이 뽑힌 연결만이다). 복제본을 하나로 줄이면 전부 실패한다. 다른 Pod에서 같은 Service를 부르면 된다.
 - **원인**: 끝점 고르기가 부른 Pod 자신을 골랐고, 그 노드의 망이 되돌아오는 트래픽(hairpin)에 맞게 설정되지 않았다(적용 4의 실험).
 - **대처**
-  - 문서의 절차대로 kubelet의 `hairpin-mode`가 `hairpin-veth`나 `promiscuous-bridge`인지, kubelet 로그의 실제 적용 값이 무엇인지 본다.
   - 브리지 포트의 hairpin 값을 노드에서 직접 본다(`bridge -d link`).
+  - 꺼져 있으면 네트워크 플러그인의 설정을 본다(bridge 플러그인이면 `hairpinMode`). kubelet의 `hairpin-mode`만 고쳐서는 v1.38에서 포트의 값이 바뀌지 않는다(적용 4).
 
 ### 4. 앱이 보는 클라이언트 주소가 전부 노드의 주소다
 
@@ -443,10 +446,11 @@ b -> 203.0.113.11:80       b 가 본 출발지 = 192.0.2.1
 - kubernetes 소스(태그 `v1.38.0`)
   - `pkg/proxy/iptables/proxier.go` — Service 사슬의 무작위 고르기, 끝점 사슬의 DNAT, 되돌아오는 트래픽의 masquerade 표시, 끝점 없는 Service의 `REJECT`, 노드를 건널 때의 masquerade <https://github.com/kubernetes/kubernetes/blob/v1.38.0/pkg/proxy/iptables/proxier.go>
   - `pkg/proxy/nftables/proxier.go` — `numgen random mod` <https://github.com/kubernetes/kubernetes/blob/v1.38.0/pkg/proxy/nftables/proxier.go>
+  - `pkg/kubelet/apis/config` · `cmd/kubelet/app/options/options.go` — `HairpinMode`가 나오는 자리 <https://github.com/kubernetes/kubernetes/tree/v1.38.0/pkg/kubelet/apis/config>
 - 그 밖의 규격과 구현
-  - CNI 명세 1.1.0(containernetworking/cni 저장소의 `SPEC.md`) — 실행 파일과 환경 변수, `ADD` · `DEL` <https://github.com/containernetworking/cni/blob/main/SPEC.md>
+  - CNI 명세 1.1.0(containernetworking/cni 저장소의 `SPEC.md`) — 실행 파일과 환경 변수, `ADD` · `DEL` <https://github.com/containernetworking/cni/blob/main/SPEC.md> · bridge 플러그인 문서 — `hairpinMode` <https://www.cni.dev/plugins/current/main/bridge/>
   - RFC 7348 — VXLAN. §4 24비트 VNI, §4.3 조각내기 금지, §5 포트 4789 <https://www.rfc-editor.org/rfc/rfc7348>
-  - 커널 문서 vxlan — 1대 N, 전달 항목, 리눅스의 기본 포트 <https://docs.kernel.org/networking/vxlan.html>
+  - 커널 문서 vxlan — 1대 N, 전달 항목, 리눅스의 기본 포트 <https://docs.kernel.org/networking/vxlan.html> · 커널 소스 `net/bridge/br_netfilter_hooks.c` — 브리지에서 DNAT된 패킷 <https://github.com/torvalds/linux/blob/master/net/bridge/br_netfilter_hooks.c> · iptables(8) — `nat` 표 <https://man7.org/linux/man-pages/man8/iptables.8.html>
   - flannel Backends — `vxlan`(리눅스 기본 포트 8472, `Learning`, `DirectRouting`), `host-gw`의 2계층 조건, "Security considerations" <https://github.com/flannel-io/flannel/blob/master/Documentation/backends.md>
 - 실험 목록
   - 손으로 조립한 노드 둘짜리 클러스터(네임스페이스 여섯 · 노드마다 브리지 · 경로와 VXLAN · nftables로 흉내 낸 가상 주소와 노드 포트) — Linux 7.0.0, Ubuntu 24.04, iproute2 6.1.0, nftables 1.0.9, tcpdump 4.99.4, Python 3.12. `unshare -Urnm`으로 연 사용자 네임스페이스 안에서 돌렸다(루트 권한 없이). 3회 실행에서 무작위로 나뉜 수 말고는 같은 출력(2026-12-23). 글의 출력 블록 넷은 그 가운데 한 실행의 출력을 절에 맞춰 나눈 것이다(끝의 규칙 목록과 `ip`의 안내 줄은 싣지 않았다).
