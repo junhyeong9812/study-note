@@ -334,3 +334,119 @@
 - 이 다섯 주제도 수치 · 소스 이름 · 식은 모두 맞았다. 어긋남은 **근거 목록에 따옴표로 옮긴 man 문장이 원문에 없는 꼴**(12 의 tmpfs(5))과 **정답의 요소가 정리 글에 없는 문장에 기대는 꼴**(12 의 swappiness)에서 나왔다. 근거 목록의 따옴표 문장은 하나씩 원문에서 찾아본다.
 - `4-study.md` 의 "앞 절"은 정리 글의 차례로 센다 — 학습에 적지 않은 절(「쓰이는 자료구조·알고리즘」 · 적용의 다른 소절)이 사이에 끼면 "앞 절"이 아니다(11 · 12 · 15).
 - 실험 기록 가운데 비결정적인 값(14 의 `FADV_DONTNEED` 뒤 남는 수 · 15 의 정답 횟수)은 다시 돌리면 다르게 나온다 — 고치지 않고 제안으로 남겼다. gcc 13 의 TSan 은 이 PC 에서 `setarch -R` 없이는 대개 FATAL 로 끝난다(뒤 주제의 TSan 재현에도 같다). 이 PC 의 JDK 는 8u514 다.
+
+## 묶음 04 (16 ~ 20) — 2026-12-23
+
+기준: `origin/main` a6b11ef7. 검사기 `check_notes.py --all` 은 시작 전 873 PASS / 0 FAIL, 끝난 뒤에도 같다.
+
+공통으로 대조한 출처:
+
+- OSTEP 28 · 29 · 30 · 31 · 32장과 부록 D 의 PDF(절 번호 · 그림 번호 · 인용 문장을 글자로 찾았다).
+- man7.org: futex(7) · futex(2) · FUTEX_WAIT(2const) · FUTEX_WAKE(2const) · FUTEX_LOCK_PI(2const) · pthread_spin_init(3) · sem_overview(7) · sem_wait(3) · sem_post(3) · sem_getvalue(3) · flock(2) · ps(1) · signal-safety(7) · proc_loadavg(5) · sched(7)
+- POSIX.1-2024: `pthread_cond_wait`(`pthread_cond_clockwait` · `pthread_cond_timedwait` 와 한 쪽) · `pthread_cond_signal` · `pthread_mutex_lock` · `sem_post` · `pthread_mutexattr_setprotocol`
+- 리눅스 v7.0 태그: `Documentation/locking/mutex-design.rst` · `lockdep-design.rst` · `rt-mutex-design.rst` · `kernel/locking/qspinlock.c` · `lockdep.c` · `kernel/futex/core.c` · `waitwake.c` · `mm/filemap.c` · `mm/rmap.c` · `fs/proc/array.c`
+- glibc 2.39: `sysdeps/nptl/lowlevellock.h`(master 도 같은 `__lll_unlock`) · `nptl/lowlevellock.c` · `nptl/pthread_mutex_lock.c` · `sysdeps/nptl/pthread.h`
+- OpenJDK: jdk21u 와 master 의 `x86.ad`(`onspinwait`) · `os_linux.cpp`(`os::set_native_priority`) · jdk21u `threadService.cpp` · master `ArrayBlockingQueue.java` — Java SE 21 API(`ReentrantLock` · `Thread` · `Condition` · `Object` · `Semaphore` · `ThreadMXBean`)와 Java SE 25 의 `ThreadMXBean`
+- EWD 623 전사본 · Lu 외(ASPLOS 2008) PDF · Jones 와 Reeves 의 Mars Pathfinder 글 · google/sanitizers 위키 "ThreadSanitizerAlgorithm" · felixcloutier 의 `PAUSE` · `XADD`
+- PostgreSQL 문서(current = 19: 13.3.4 · 19.11 · 19.12 · 9.28 · 부록 A)와 17 · 18 의 같은 쪽 · 저장소 master 의 `src/backend/storage/lmgr/README` · `deadlock.c`
+- Spring Framework main: `sql-error-codes.xml` · `SQLErrorCodeSQLExceptionTranslator` · `SQLExceptionSubclassTranslator` · `SQLStateSQLExceptionTranslator` · `JdbcAccessor` · `DeadlockLoserDataAccessException` · `CannotAcquireLockException`
+- MySQL 8.4 문서(17.7.5 · 17.7.5.2 · `innodb_lock_wait_timeout` · 서버 오류 목록의 1205 · 1213)는 원문이 막혀 요약 도구로 문장을 받아 대조했다("InnoDB tries to pick small transactions to roll back, where the size of a transaction is determined by the number of rows inserted, updated, or deleted" · "has reached a limit of 200" · "the current statement is rolled back (not the entire transaction)" · "even if your application logic is correct, you must still handle the case where a transaction must be retried").
+- 다시 돌린 실험(리눅스 7.0.0-44 · glibc 2.39 · gcc 13.3): 뮤텍스를 다투는 작업 스레드 넷과 join 만 하는 메인 스레드의 문맥 전환 수(작업 스레드의 `status` 는 자발적 전환 약 2만 3천 ~ 2만 7천, 프로세스의 `status` 는 2) · 조건 변수와 세마포어 대기의 `strace`(`FUTEX_WAIT_BITSET_PRIVATE|FUTEX_CLOCK_REALTIME` 로 잠들고 `FUTEX_WAKE_PRIVATE` 로 깨운다 — 글과 같다). JDK 21 로 돌린 글의 실험(스레드 덤프 · `Semaphore` · `findDeadlockedThreads`)은 다시 돌리지 못해 문서와 소스로 읽어 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 16-locks-and-spinlocks
+
+본 것: `2-summary.md` 322줄 · `1-question.md` 18줄 · `3-answer.md` 102줄 · `4-study.md` 207줄(합 649줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:223 · 241 · `3-answer.md`:80 · `4-study.md`:152 | 사실 | "`/proc/<pid>/status`의 `voluntary_ctxt_switches`는 거의 안 오르고 …" · `grep ctxt /proc/<pid>/status` → 작업 스레드는 `/proc/<pid>/task/<tid>/status`로 본다는 것과 "`/proc/<pid>/status`는 메인 스레드 하나의 값"이라는 것을 네 곳에 밝힘(근거 목록에 `fs/proc/array.c` 한 줄을 더함) | `fs/proc/array.c` 의 `task_context_switch_counts()` 는 그 태스크 하나의 `p->nvcsw` · `p->nivcsw` 만 찍는다. 다시 돌린 실험에서 뮤텍스를 다투는 작업 스레드는 자발적 전환이 2만 번대였는데 프로세스의 `status` 는 2였다. 락을 다투는 쪽은 대개 작업 스레드라 글의 명령대로 보면 두 경우가 구분되지 않는다. 20번 글은 이미 같은 사실을 적고 있다. | 고침 |
+| `2-summary.md`:150 | 이해 | "스피너들은 MCS 락으로 줄을 세운다." → "스피너(돌며 기다리는 스레드)들은 MCS 락(대기자를 연결 리스트로 줄 세우는 스핀락, 아래 「쓰이는 자료구조·알고리즘」)으로 줄을 세운다." | 두 낱말이 풀이보다 먼저 나왔다(풀이는 열아홉 줄 뒤). mutex-design.rst: "The mutex spinners are queued up using MCS lock". | 고침 |
+| `2-summary.md`:230 | 이해 | (없음) → "`wchan`은 스레드가 잠들어 있는 커널 함수의 이름이다(ps(1))." 한 줄을 더함 | 진단 명령 · 장애 절 · 정답 7 이 `wchan` 을 쓰는데 풀이가 없었다. ps(1): "name of the kernel function in which the process is sleeping." | 고침 |
+| `1-question.md`:11 | 구조 | 제안: 질문 7 의 "`/proc/<pid>/status`"를 "`/proc/<pid>/task/<tid>/status`"로 바꾼다. | 위의 사실과 같은 까닭. 질문의 글은 그대로도 풀 수 있어(정리 글과 정답이 어느 파일을 볼지 밝힌다) 고치지 않았다. | 제안 |
+
+- 대조해 맞은 것: OSTEP 28.4 ~ 28.16 의 절 번호와 그림 28.10("the high bit of the integer … and the number of waiters") · "ticket lock, as introduced by Mellor-Crummey and Scott" · "it only spins once; a generalization of this could spin in a loop" · 32.3 의 "Mutual Exclusion" 소절과 `AtomicIncrement` · 29.1 approximate counter · 29.4 hash table — futex(7) "Futex operation occurs entirely in user space for the noncontended case" · futex(2) 의 32비트 · 4바이트 정렬 · `FUTEX_PRIVATE_FLAG (since Linux 2.6.22)` · FUTEX_WAIT(2const) "The purpose of the comparison with the expected value is to prevent lost wake-ups" 와 `EAGAIN` · FUTEX_WAKE(2const) "No guarantee is provided about which waiters are awoken" · pthread_spin_init(3) NOTES 의 네 문장 — glibc 의 상태 0 / 1 / >1 · `__lll_lock_wait` 의 `atomic_exchange_acquire (futex, 2)` · `__lll_unlock` 의 `atomic_exchange_release (__futex, 0)` 과 `__oldval > 1` · ADAPTIVE 의 `exp_backoff` · `max_cnt` — mutex-design 의 fastpath · midpath · slowpath 와 "cacheline bouncing" · `qspinlock.c` 의 "to make it fit the 4 bytes" · v7.0 의 `futex_hash()` · `futex_do_wait()` — `ReentrantLock` 의 "often much slower" · "does not honor the fairness setting" · `tryLock(0, TimeUnit.SECONDS)` · `Thread.onSpinWait` · `x86.ad` 의 `match(OnSpinWait)` → `pause`(jdk21u · master).
+- 다시 돌리지 않은 것: 처리량 · CPU 시간 표와 futex 호출 수(비결정적인 값 — 글이 "예시"로 적었다).
+- 문장 다듬기: 2줄 — `2-summary.md`:26 "(락 경합에 의한 처리량 역전, …)" → "(락 경합으로 처리량이 역전된다, …)" · `2-summary.md`:268 "스레드별 카운터 후 합산, `LongAdder`, 샤딩한다." → "스레드별 카운터로 세어 나중에 합치거나, `LongAdder`를 쓰거나, 샤딩한다(데이터를 여러 조각으로 나눠 조각마다 따로 잠근다)."
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 2 · 구조 제안 1 · 확인하지 못함 0.
+
+### 17-condition-variables-and-monitors
+
+본 것: `2-summary.md` 318줄 · `1-question.md` 18줄 · `3-answer.md` 92줄 · `4-study.md` 182줄(합 610줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:166 | 이해 | "**원형 버퍼(bounded buffer)** — 생산자/소비자의 공유 버퍼다." → "**원형 버퍼** — 생산자/소비자의 공유 버퍼(bounded buffer, 크기가 정해진 버퍼)를 배열 하나로 만든 것이다." | 괄호의 영어가 앞 낱말의 뜻이 아니었다(bounded buffer 는 "크기가 정해진 버퍼"이고 원형 버퍼는 그것을 만드는 한 가지 꼴이다). OSTEP 30.2 의 제목이 "The Producer/Consumer (Bounded Buffer) Problem"이고 그림 30.13 이 `fill_ptr = (fill_ptr + 1) % MAX` 다. | 고침 |
+| `2-summary.md`:312 | 이해 | "락 없이 호출 시 에러 또는 UB" → "락 없이 호출 시 에러 또는 정의되지 않은 동작" | 풀이 없이 나온 줄임말(본문은 "정의되지 않은 동작"이라고 쓴다). | 고침 |
+| `1-question.md`:5 | 구조 | 제안: 질문 1 의 "큐가 빌 때까지 기다리기"를 "큐에 원소가 생길 때까지 기다리기"로 바꾼다. | 정리 글과 정답은 소비자가 "큐가 비어 있지 않을 때까지" 기다리는 경우를 다룬다("큐를 채워 줄 생산자가 락을 잡지 못한다"). 묻는 것(락만으로 기다리는 두 방법)은 그대로 풀 수 있어 질문의 글은 고치지 않았다. | 제안 |
+
+- 대조해 맞은 것: POSIX 의 "shall behave as if it were issued after the about-to-block thread has blocked" · "there is always a Boolean predicate" · "Spurious wakeups … may occur" · "shall have no effect" · "unblock at least one" · RATIONALE "Multiple Awakenings by Condition Signal" 과 "more robust" · "If no clock attribute has been set, the default shall be CLOCK_REALTIME" · 락 없이 부를 때 "an error (for PTHREAD_MUTEX_ERRORCHECK and robust mutexes) or undefined behavior (for other mutexes)" — OSTEP 그림 30.3 ~ 30.5 · 30.11 · 30.12 · 30.13 · 30.14 · "Virtually every system ever built employs Mesa semantics" · covering condition([LR80]) · 부록 D "Monitors (Deprecated)" · [H74] 의 CACM 17:10 — JLS 17.1 · 17.2 · `Object.notify` 의 "The choice is arbitrary" · `Object.wait` 의 "recommended approach" · `Condition` 의 "should always be waited upon in a loop" · "assumed to hold the lock" · `ArrayBlockingQueue` 의 `notEmpty` · `notFull` 과 `while (count == items.length) notFull.await()`.
+- 다시 돌린 것: 조건 변수 대기와 깨우기의 futex 호출이 글과 같다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 18-semaphores
+
+본 것: `2-summary.md` 275줄 · `1-question.md` 18줄 · `3-answer.md` 110줄 · `4-study.md` 201줄(합 604줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:8 | 이해 | "permit을 두 개 쓴다" → "permit(세마포어가 내주는 통과 허가 — 값 1이 permit 하나다)을 두 개 쓴다" | 글 전체가 쓰는 낱말인데 풀이가 없었다. Java SE `Semaphore`: "Conceptually, a semaphore maintains a set of permits." | 고침 |
+
+- 대조해 맞은 것: OSTEP 그림 31.2 의 두 정의 · "the value of the semaphore, when negative, is equal to the number of waiting threads" · 31.1 각주의 P / V 어원 · 그림 31.11 · 31.12 · 31.6 의 "this is how Dijkstra himself solved the problem" · 31.7 "a form of admission control" · 31.8 "matches the current Linux implementation" — sem_overview(7)("never allowed to fall below zero" · 커널 지속성 · `/dev/shm` 의 `sem.somename`) · sem_getvalue(3) "Linux adopts the former behavior" · sem_post(3) `EOVERFLOW` · sem_wait(3) 예제의 `EINTR` 재시도 · signal-safety(7) 목록의 `sem_post` · POSIX "The sem_post() function shall be async-signal-safe" · flock(2) "when all such file descriptors have been closed" — `Semaphore` 의 "no notion of ownership" · "deadlock recovery" · "There is no requirement that a thread that releases a permit must have acquired that permit" · "initialized as fair" · 시간 제한 없는 `tryAcquire` 의 barging · `ThreadMXBean` 의 "object monitors or ownable synchronizers".
+- 바꾼 질문의 답을 다시 계산했다: 초깃값 1 에 A · B · C 가 wait 하면 Dijkstra식 값은 −2 · `Semaphore(10)` 에 release 세 번이면 13.
+- 다시 돌린 것: 값 0 인 `sem_wait` 와 `sem_post` 의 futex 호출이 글과 같다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 19-deadlock
+
+본 것: `2-summary.md` 325줄 · `1-question.md` 19줄 · `3-answer.md` 125줄 · `4-study.md` 225줄(합 694줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:186 · 244 · 324 | 사실 | "Spring JDBC는 MySQL 1213, PostgreSQL 40P01을 `DeadlockLoserDataAccessException`으로 바꾼다" · "Spring이면 `DeadlockLoserDataAccessException`" → 그 변환은 오류 코드 변환기(`SQLErrorCodeSQLExceptionTranslator`)의 것이고, 6.0부터의 기본 변환기(`SQLExceptionSubclassTranslator`)는 SQLSTATE 40001 을 `CannotAcquireLockException`, 그 밖의 40 계열을 `PessimisticLockingFailureException`으로 바꾼다고 밝힘 | `JdbcAccessor.getExceptionTranslator()` 는 사용자가 둔 `sql-error-codes.xml` 이 있을 때만 오류 코드 변환기를 쓰고 아니면 `new SQLExceptionSubclassTranslator()` 다("serves as the default translator as of 6.0"). 그 변환기와 뒤를 받는 `SQLStateSQLExceptionTranslator` 는 `indicatesCannotAcquireLock`("40001") 이면 `CannotAcquireLockException`, 아니면 `PessimisticLockingFailureException` 을 돌려준다. 글의 원래 문장대로 `DeadlockLoserDataAccessException` 만 잡으면 기본 설정에서는 잡히지 않는다. <https://github.com/spring-projects/spring-framework/blob/main/spring-jdbc/src/main/java/org/springframework/jdbc/support/JdbcAccessor.java> | 고침 |
+| `2-summary.md`:210 · 319 | 낡음 | "PostgreSQL 9.27 시스템 정보 함수" → "PostgreSQL 19 문서의 9.28 시스템 정보 함수, 18까지는 9.27" | 글의 링크는 `docs/current/` 인데 지금의 current(19)에서 그 절은 "9.28. System Information Functions and Operators"다(17 · 18 은 9.27). 13.3.4 · 19.11 · 19.12 는 19 에서도 같은 번호다. <https://www.postgresql.org/docs/current/functions-info.html> | 고침 |
+| `2-summary.md`:60 | 이해 | "교착은 WFG에 사이클이 있을 때" → "교착은 WFG(wait-for 그래프)에 사이클이 있을 때" | 풀이 없이 나온 줄임말. lmgr README: "There is a deadlock condition if and only if the WFG contains a cycle". | 고침 |
+
+- 대조해 맞은 것: OSTEP 그림 32.6 · 32.7 · 네 조건([C+71]) · 주소 순서(`if (m1 > m2)`) · "partial lock ordering can be seen in the memory mapping code" · 임베디드 한정과 "can limit concurrency" · "if an OS froze once a year" — EWD 623 의 `cap` · `loan` · `need` · `claim` · `cash` 와 예(`cap = 4, need[0] = need[1] = 3, loan[0] = loan[1] = 2, cash = 0`) · "an example of a method for deadlock prevention" — POSIX `pthread_mutex_lock` 의 Relock 열(NORMAL = deadlock · ERRORCHECK = error returned · DEFAULT = undefined behavior†)과 "may fail … [EDEADLK] A deadlock condition was detected" — glibc `pthread_mutex_lock.c` 의 "POSIX requires that pthread_mutex_lock deadlocks for normal mutexes" · `pthread.h` 의 `PTHREAD_MUTEX_DEFAULT = PTHREAD_MUTEX_NORMAL` — v7.0 `mm/filemap.c` 의 "Lock ordering:"(`i_mmap_rwsem` → `private_lock` → `swap_lock`) · `mm/rmap.c` "Lock ordering in mm:" · `lockdep.c` 의 경고 문장 · lockdep-design "two locks can not be taken in inverse order" — PostgreSQL 13.3.4 의 세 문장 · `deadlock_timeout` 풀이 · `lock_timeout` "A value of zero (the default) disables the timeout" · `pg_blocking_pids` · `40P01 deadlock_detected` · `deadlock.c` 의 `FindLockCycleRecurse` 와 `"Process %d waits for %s on %s; blocked by process %d."` — MySQL 의 문장들(위 공통 출처) — `ThreadMXBean` "Cycles that include virtual threads are not found by this method"(21 · 25) · `threadService.cpp` 의 "Found one Java-level deadlock:" · `sql-error-codes.xml` 의 `deadlockLoserCodes`(MySQL `149,1213` · PostgreSQL `40P01`) · `DeadlockLoserDataAccessException` 의 `@Deprecated(since = "6.0.3")`.
+- 은행원 알고리즘의 예와 바꾼 질문의 답을 다시 계산했다(cash 3 · claim [5, 2, 4] → P1 · P0 · P2 · P0 의 요청 뒤에는 cash 1 로 불안전 · P1 의 요청 뒤에는 claim [5, 0, 4] 로 안전).
+- 고치지 않은 것: 근거 목록의 "[api-design/03-stock-deduct]"는 링크의 폴더(`24-case-stock-deduct`)와 번호가 다르지만, 그 영역의 색인이 쓰는 과제의 원래 번호다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 20-concurrency-bugs
+
+본 것: `2-summary.md` 314줄 · `1-question.md` 18줄 · `3-answer.md` 85줄 · `4-study.md` 176줄(합 593줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:141 | 사실 | `(Mike Jones, "What really happened on Mars?", 1997)` → `(Mike Jones, "What really happened on Mars Rover Pathfinder", 1997)` | Jones 의 글의 제목은 "What really happened on Mars Rover Pathfinder"이고 "What really happened on Mars? -- Authoritative Account"는 Reeves 의 글이다(같은 글의 근거 목록은 바르게 적었다). <https://www.cs.cornell.edu/courses/cs614/1999sp/papers/pathfinder.html> | 고침 |
+| `2-summary.md`:230 | 이해 | "드물게 NPE가 난다." → "드물게 NPE(`NullPointerException`)가 난다." | 제목과 본문이 줄임말을 먼저 쓰고 풀어 쓴 이름은 네 줄 뒤에 나온다. | 고침 |
+| `2-summary.md`:253 | 이해 | "(지수 백오프 + 지터)" → "(지수 백오프 + 지터 — 지연 시간에 섞는 무작위 값)" | 풀이 없이 나온 낱말. | 고침 |
+| `2-summary.md`:125 | 이해 | "(OSTEP 28장 aside)" → "(OSTEP 28장의 곁글(aside) "More Reason To Avoid Spinning: Priority Inversion")" | 원어 낱말이 풀이 없이 쓰였다. 그 곁글은 28.14 안에 있고 해법 셋(스핀락을 피한다 · priority inheritance · "ensure all threads have the same priority")이 글과 같다. | 고침 |
+| `2-summary.md`:109 · 253 · `3-answer.md`:57 · `4-study.md`:104 | 구조 | 제안: "약 16분의 1" · "약 16배"를 "약 17배"로 바꾼다. | 표의 수로 계산하면 (321,492 + 334,862) ÷ (19,075 + 20,515) = 16.6 이다. "약"으로 한정돼 있고 네 곳이 같은 수를 써서 고치지 않았다. | 제안 |
+
+- 대조해 맞은 것: Lu 외의 Findings (1) 97% · (2) 32% · (3) 96%("guaranteed to manifest if certain partial order between 2 threads is enforced") · (4) 22% · (5) 66% · (7) 97% · 105 = 74 + 31 · "72 out of 74" — OSTEP 그림 32.1 ~ 32.5 와 두 정의의 인용 · "one could add a random delay" · 31.5 의 "for readers to starve writers" — rt-mutex-design 의 "Unbounded Priority Inversion" · "PI chain" · waiters rbtree · `pi_waiters` — futex(2) "Priority-inheritance futexes" 의 "transitive" — sched(7) 의 "a factor of 1.25" · `RLIMIT_RTPRIO` — `os::set_native_priority` 의 `if (!UseThreadPriorities || ThreadPriorityPolicy == 0) return OS_OK;`(jdk21u · master) — Reeves 의 `bc_dist` · `bc_sched` · ASI/MET · `select()` 의 "wait list" · Jones 의 "a few days into the mission" · "watchdog timer" · "spacecraft replica … with tracing turned on" · "changed the values of these variables from FALSE to TRUE" · "one or two system resets had occurred in their months of pre-flight testing" · "it was probably caused by a hardware glitch" — 위키의 `HappensBefore` — `task_context_switch_counts()`.
+- 표의 수를 다시 계산했다: 성공 39,590(약 4만) · 재시도 1,937,081(약 194만) · 실패 비율 98.0% · 무작위 지연의 성공 656,354(약 66만) · 재시도 12,689(약 1만 3천).
+- 다시 돌리지 않은 것: 라이브락의 횟수(비결정적인 값) · Node 재현.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 04 의 합
+
+- 본 줄: 3,150줄(주제 다섯 × 네 파일).
+- 고친 것: 사실 3 · 질문정답 0 · 낡음 1 · 이해 9 · 문장 2. 제안 3 · 확인하지 못함 0.
+- 질문의 글(`1-question.md`)은 한 글자도 고치지 않았다.
+- 불변식 1 의 기계 확인: 주제 다섯 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 9 · 9 · 10 · 9)와 정답 제목 수가 `origin/main` 과 같고, 파일 목록이 같다.
+- 검사: `notes-check.yml` 의 명령 넷 통과(검사기 테스트 335 · 동기화 스크립트 테스트 35 · `check_notes.py --all` 873 PASS / 0 FAIL · `gen_area_readme.py --check`).
+
+### 다른 영역에 알릴 것 (묶음 04)
+
+- `cs/database/14-isolation-levels-and-anomalies` · `15-two-phase-locking-and-deadlock` · `56-db-symptom-index` 도 `DeadlockLoserDataAccessException` 을 적는다 — Spring 6.0부터의 기본 변환기에서는 그 예외가 나오지 않는다(19번 표의 근거).
+- `cs/database/48-search-index-sync-and-reindexing` 의 "9.27 System Information Functions"는 PostgreSQL 19 문서에서 9.28 이다(`cs/database/16-mvcc` 는 "PostgreSQL 17"로 판을 밝혀 두어 그대로 맞다).
+
+### 다음 묶음이 알아야 할 것 (묶음 04 뒤)
+
+- 코드 블록 안의 셸 주석(`# …`)을 고치면 불변식 1 의 기계 확인(`^[-+]#{1,6} `)에 제목 줄처럼 걸린다 — 풀이는 블록 아래의 글머리표에 적는다.
+- `docs/current/` 를 가리키는 PostgreSQL 의 절 번호는 지금 19판의 번호와 대조한다(9장의 뒤쪽 절이 하나씩 밀렸다). MySQL 문서는 원문이 막혀 요약 도구로 받는다.
+- 이 영역의 글끼리 같은 사실을 다르게 적은 곳이 있었다(16번의 `/proc/<pid>/status` 와 20번의 풀이) — 뒤 주제가 앞 주제의 명령을 다시 쓸 때 서로 견준다. 근거 목록과 본문이 같은 글의 제목을 다르게 적은 곳도 있었다(20번의 Jones).
