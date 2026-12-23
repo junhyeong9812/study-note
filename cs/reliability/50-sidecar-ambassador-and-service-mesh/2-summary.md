@@ -66,7 +66,7 @@
 - 위임할 수 **없는** 것: 업무 의미가 있는 판단. 어떤 연산이 멱등인지, 재시도해도 되는지, 폴백 값이 무엇인지는 앱만 안다.
 - 기본값이 바깥에서 붙는다는 점이 함정이다.
   - Istio 문서("Traffic Management"): HTTP 요청의 기본 재시도는 실패 시 **두 번 재시도**다. 재시도 간격(25ms 이상)은 Istio가 정한다.
-  - Istio VirtualService 레퍼런스: 지정하지 않았을 때의 메시 전체 기본 정책은 `attempts: 2`, `retryOn: "connect-failure,refused-stream,unavailable,cancelled"`다(MeshConfig `defaultHttpRetryPolicy`로 바꿀 수 있다). 즉 기본으로는 연결 실패·거절된 스트림·gRPC UNAVAILABLE·CANCELLED에서 재시도하고, 일반 HTTP 5xx 응답 전체가 대상은 아니다. 누군가 `retryOn: 5xx`를 넣으면 아래 실험의 모양이 된다.
+  - Istio VirtualService 레퍼런스: 지정하지 않았을 때의 메시 전체 기본 정책은 `attempts: 2`, `retryOn: "connect-failure,refused-stream,unavailable,cancelled"`다(MeshConfig `defaultHttpRetryPolicy`로 바꿀 수 있다). 즉 기본으로는 연결 실패·거절된 스트림·gRPC UNAVAILABLE·CANCELLED에서 재시도하고, 일반 HTTP 5xx 응답 전체가 대상은 아니다. (MeshConfig 문서와 Istio 소스의 기본값에는 `retriable-status-codes`가 하나 더 붙어 있다. 재시도할 상태 코드를 정책이나 헤더로 따로 지정했을 때만 듣는 조건이고 기본 정책에는 지정된 코드가 없어, 기본으로 5xx를 재시도하지 않는다는 점은 같다.) 누군가 `retryOn: 5xx`를 넣으면 아래 실험의 모양이 된다.
   - Envoy route `retry_policy.num_retries`는 정책을 둘 때 기본 1이다(Envoy API 문서 route_components).
   - 앱에도 재시도가 있으면 둘이 **곱해진다**(아래 실험).
 
