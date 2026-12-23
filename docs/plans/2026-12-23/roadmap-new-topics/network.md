@@ -504,3 +504,69 @@
 정리 글에서 고친 것은 20가지다 — 받은 `com` 의 NSEC3 는 Opt-Out 이라 "사이가 비었다"의 증거가 아니라는 것, `dig +dnssec DNSKEY` 는 검증하는 리졸버에서 `SERVFAIL` 만 오므로 `+cd` 가 있어야 한다는 것(적용 1 · 장애 1), `delv` 는 CD 비트를 스스로 켜지 않는다는 것, 5초의 출처(`[?]` 를 없앴다), mDNS 의 IP TTL 255 는 옛 질의자와의 호환이고 지금의 규칙은 주소로 가린다는 것, dnsmasq 의 이름만 적은 `--trust-anchor` 는 2.92부터라는 것(2.91 은 거절), `.internal` 을 이미 검증에서 뺀 구현(`systemd-resolved` 의 내장 목록), Firefox 는 방식에 따라 OS 의 길로 되묻는다는 것(6절 · 장애 2), DHCP · RA 도 암호화된 리졸버를 알려 줄 수 있다는 것(RFC 9463), 엄격 방식에 이름이 꼭 필요하다는 말, 기회적 방식이 공격자를 "막지 못한다"는 단정, DS 가 있어도 Insecure 가 되는 예외, Indeterminate 의 두 정의, 캐시 TTL 의 상한(MUST), 한 키로 서명하는 방식, 부모가 "KSK 만" 가리킨다는 단정, NSEC 훑기를 막는 즉석 서명(RFC 4470), Route 53 의 되묻는 설정, cache-flush 의 1초, SNI 로 이름이 보인다는 것. 정답은 일곱 곳(1 · 3 · 5 · 7 · 8 · 9번), 질문은 두 곳(3번의 시각이 UTC 라는 것, 8번의 브라우저 설정), 단계 학습은 세 곳을 같은 뜻으로 맞췄다.
 
 남은 약한 곳: 검증하는 리졸버가 내부 영역을 거절하는 모습(장애 5)은 문서에서 끌어낸 것이고 재현하지 못했다. 오히려 dnsmasq 2.91 은 조건부 전달로 받은 서명 없는 `.internal` · `corp.example.com` 의 답을 그대로 내주었다. 브라우저의 DoH 와 되묻기, 실제 링크의 mDNS 충돌은 돌려 보지 않았다.
+
+## 60-forward-proxy-and-egress-control — 나가는 쪽 프록시와 나가는 연결 통제
+
+### 범위
+
+- 중개자의 구분: 프록시(포워드) · 게이트웨이(리버스) · 터널 · 가로채는 프록시(RFC 9110 §3.7), "투명 프록시"의 두 뜻.
+- 평문 HTTP 의 absolute-form 과 `Host` 교체 · `Via`, 이름 풀이가 프록시로 옮겨 가는 것.
+- `CONNECT` 터널: authority-form, 2xx 뒤의 터널, 임의의 TCP 라는 점과 포트 제한, 프록시 인증(407), HTTP/2 · HTTP/3 의 스트림 하나, `connect-udp` 와 SOCKS 5 는 한 줄씩.
+- 프록시가 보는 깊이: `CONNECT` 의 대상 · SNI · `Host` 세 곳, Squid 의 `splice` · `peek` · `bump`, ECH(RFC 9849).
+- 프록시를 쓰게 만드는 두 길: 환경 변수(curl · Go · Python · Node.js · JDK 가 읽는 법의 차이)와 가로채기(`REDIRECT` · `SO_ORIGINAL_DST` · `TPROXY`).
+- 허용 목록의 두 겹: 방화벽이 프록시 밖의 길을 막고 프록시가 이름으로 고른다. DNS 에 기댄 IP 규칙(Cilium `toFQDNs`), NetworkPolicy 의 한계, 프록시 자신의 통제, DNS 의 나가는 길.
+- 적용 넷(증상 표 · 확인 명령 · 허용 목록으로 바꾸는 차례 · Java 코드), 장애 다섯(`NO_PROXY` 누락 · 변수를 읽지 않는 런타임 · 끊어 읽는 프록시 뒤의 인증서 오류 · 열린 `CONNECT` · 허용한 이름 뒤의 다른 곳).
+- 파일: 정리 글(429줄) · 질문 9 · 정답 9 · 단계 학습(절 10 · 통합 1) · `metadata.md`.
+- 읽는 자리: 46(로드밸런서와 리버스 프록시) 뒤, 47(CDN) 앞. 영역 목록: 커리큘럼 정본의 59번 줄 아래에 60번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 `권장`으로 적었다(분석의 등급 B — 정본의 등급 칸에 쓰이는 값은 필수 · 권장 · 심화 셋이다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 리버스 프록시 · "프록시에는 연결이 둘" · `X-Forwarded-For` 는 `network/46` — 다시 쓰지 않고 가리켰다.
+- 기본 거부 · drop 과 reject · NetworkPolicy 의 egress · DNS egress 를 먼저 허용하는 일은 `network/48` — 가리켰다. 이 글은 "프록시만 나가게 한다"는 한 겹으로만 썼다.
+- SSRF 의 방어(푼 주소의 검사 · DNS 리바인딩 · 리다이렉트 · 메타데이터 주소)는 `security/22` — 프록시 쪽에서 같은 검사가 필요하다는 것만 적고 가리켰다. `security/22` 는 "전용 egress 프록시가 해석 · 검사 · 연결을 한 번에"를 한 줄로만 적는다.
+- 에이전트의 나가는 길을 호스트 허용 목록(프록시 경유)으로 막는 설계는 `ai-engineering/32` 3절 — 가리켰다. 이 글이 그 네트워크 쪽 바탕이다.
+- `network/33` 은 `CONNECT` 를 메서드 표의 "터널" 한마디로만 적는다. `network/54` 의 `-D`(SOCKS), `network/11` 의 NAT 와 conntrack, `network/30` 의 신뢰 목록, `network/34` 의 공유 캐시는 가리키기만 했다.
+- `languages/` · `playground/` 에는 이 범위의 글이 없었다(낱말 검색: 포워드 프록시 · forward proxy · CONNECT · 투명 프록시 · egress · HTTPS_PROXY · NO_PROXY · squid — `cs/security` 의 egress 몇 줄과 `network/48` 밖에는 걸린 것이 없다).
+- 쓰지 않은 것: PAC 파일과 WPAD, 프록시 인증의 방식(Basic · Negotiate), 캐시하는 프록시의 운영, PROXY protocol, HTTP/2 의 확장 CONNECT(RFC 8441)와 MASQUE 의 세부, 서비스 메시의 egress 게이트웨이, 클라우드의 NAT 게이트웨이와 관리형 방화벽 제품.
+
+### 연 출처(원문을 받아 대조한 것)
+
+- RFC 9110 §3.7 · §7.6.3 · §9.3.6 · §11.7.1 · §11.7.2 · §15.5.8 — 중개자의 정의와 가로채는 프록시, `Via`, `CONNECT`(포트 필수 · 2xx 뒤 터널 · 포트 25 의 예와 SHOULD), 프록시 인증. <https://www.rfc-editor.org/rfc/rfc9110.html>
+- RFC 9112 §3.2.2 · §3.2.3 — absolute-form(`Host` 를 새로 만든다는 MUST), authority-form. RFC 9113 §8.5, RFC 9114 §4.4 — 스트림 하나의 터널. RFC 9298 초록.
+- RFC 3040 §2.1 · §2.5 — interception proxy 라는 말을 들인 까닭. RFC 1928 §1 · §4 — SOCKS 5 요청의 `ATYP`.
+- RFC 6066 §3 · §11.1 — `server_name`, 응용 프로토콜의 이름과의 견줌. RFC 9849(2026-03) §1 · §8.1 · §8.2 — 평문 SNI, 기업 환경에서 ECH 를 끄는 것과 TLS 를 가로채는 것.
+- curl 저장소(master)의 `docs/cmdline-opts/_ENVIRONMENT.md` · `proxy.md` · `noproxy.md` · `proxytunnel.md`, `docs/libcurl/libcurl-env.md` — `http_proxy` 는 소문자만, `NO_PROXY` 의 맞춤과 CIDR(7.86.0).
+- Go 태그 `go1.27.1` 의 `src/net/http/transport.go`(`ProxyFromEnvironment` 의 주석), `golang.org/x/net` 의 `http/httpproxy/proxy.go`(master) — `NoProxy` 의 표기, CGI 환경의 거절.
+- CPython 3.12 의 `Doc/library/urllib.request.rst` — `getproxies` 와 `REQUEST_METHOD`. Node.js 의 `doc/api/cli.md`(main 과 태그 `v18.19.1`) — `NODE_USE_ENV_PROXY=1` 은 v24.0.0 · v22.21.0 에 더해졌고 18 의 문서에는 없다. JDK 21 "Networking Properties".
+- Squid 저장소(master)의 `src/cf.data.pre` — `acl SSL_ports port 443`, `http_access deny CONNECT !SSL_ports`, `ssl_bump` 의 동작들, `ssl::server_name`, `http_port` 의 `intercept` · `tproxy`(인증이 꺼진다).
+- 리눅스 저장소(master)의 `Documentation/networking/tproxy.rst`, `include/uapi/linux/netfilter_ipv4.h`, `net/netfilter/nf_conntrack_proto.c`(`getorigdst`). 이 PC 의 iptables-extensions(8) `REDIRECT` · `owner`, nft(8) `meta skuid` · `redirect`.
+- Cilium 저장소(main)의 `Documentation/security/policy/layer3.rst` "DNS based". 쿠버네티스 website 저장소(main)의 `network-policies.md` "What you can't do with network policies".
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — Python 3.12.3 으로 짠 포워드 프록시(허용 목록 · `CONNECT` · 터널 첫 레코드의 SNI 읽기)와 원 서버(HTTP · HTTPS · 배너만 내는 포트)를 루프백에 띄우고 curl 8.5.0 · OpenBSD netcat 으로 요청 일곱 가지를 보냄(3회 같은 출력 — 포트 번호와 서버 쪽 바이트 수만 달랐다). 프록시의 포트 검사를 끈 것과 SNI 를 견주게 한 것은 2회.
+- 돌렸다 — 같은 프록시에 curl · Python `urllib.request` · Go 1.27.1 `net/http` · Node.js 18.19.1 `fetch` 로 환경 변수 네 조합(대문자만 · 소문자만 · `NO_PROXY` · CGI 로 보이는 환경)을 줌(3회 같은 출력).
+- 돌렸다 — JDK 21.0.5 `HttpClient` 로 환경 변수 · 시스템 속성 · 코드의 세 방식, `https.proxyHost` 가 따로인 것, 거절 두 가지의 꼴(각 1회). curl 종료 코드 60 의 문구(1회).
+- 돌리지 못했다 — `REDIRECT` · `TPROXY` 로 가로채는 구성과 `SO_ORIGINAL_DST`, nftables 로 프록시 밖의 길을 막는 규칙(권한이 필요하다. 사용자 네임스페이스로 돌리는 길도 이 PC 에서는 막혀 있었다), Squid 와 `ssl_bump`, TLS 를 끊어 읽는 프록시, ECH, HTTP/2 · HTTP/3 의 `CONNECT`, SOCKS, Cilium 의 `toFQDNs`. 표준과 구현의 문서 · 소스에서 옮겼고 글에 그렇게 적었다.
+- 실험의 이름은 예약된 `.example` 이고 프록시 안의 표로 풀었다. 포트 18080 · 18443 은 80 · 443 의 자리다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/network/46-load-balancers-and-proxies/2-summary.md` "관련 주제·근거"의 후속 — 읽는 차례의 다음. 클라이언트 쪽에 서는 프록시와 `CONNECT` 는 `[60-forward-proxy-and-egress-control](../60-forward-proxy-and-egress-control/2-summary.md)`.
+- `cs/network/33-http-semantics/2-summary.md` 메서드 표 아래(82째 줄 언저리의 `CONNECT … 터널`)나 "관련 주제·근거"의 후속 — `CONNECT` 가 여는 터널과 absolute-form.
+- `cs/network/47-cdn-and-edge/2-summary.md` "관련 주제·근거"의 선행 — 읽는 차례의 앞.
+- `cs/network/48-firewalls-and-network-policy/2-summary.md` 적용 5 "클라우드·쿠버네티스 정책을 바꿀 때"나 "관련 주제·근거" — IP 가 바뀌는 대상을 이름으로 허용하려면 프록시와 두 겹으로.
+- `cs/security/22-ssrf/2-summary.md` 3절의 "전용 egress 프록시가 해석·검사·연결을 한 번에" 줄(64째 줄 언저리)과 5절 "egress 방화벽" 줄 — 그 프록시의 동작은 `[network/60](../../network/60-forward-proxy-and-egress-control/2-summary.md)`.
+- `cs/ai-engineering/32-agent-sandboxing-permissions-and-identity/2-summary.md` 3절의 "나가는 연결 = 허용한 호스트(프록시 경유)" 그림 아래(92째 줄 언저리) — 프록시가 이름을 보는 자리와 한계.
+- `cs/network/52-network-symptom-index/2-summary.md` — `CONNECT tunnel failed` · `407` 을 증상 줄로 더할 때 원인 leaf 로 60.
+
+### 확인하지 못한 것
+
+- 가로채는 구성 전부(`REDIRECT` · `TPROXY` · `SO_ORIGINAL_DST`)는 문서와 소스의 글자만 봤다. 적용 3 의 nftables 뼈대는 문법 검사도 하지 못했다(`nft -c` 가 권한을 요구했다) — nft(8) 의 예를 따라 적었다.
+- Squid 의 동작은 `cf.data.pre`(master)의 설명만 봤다. 배포판이 싣는 판의 기본 설정이 같은지, `peek` 뒤의 실제 흐름은 돌려 보지 않았다.
+- `NO_PROXY` 의 맞춤 규칙은 curl 과 Go 의 문서만 대조했다. Python · Node.js · JDK(`nonProxyHosts`)의 세부(CIDR · 점으로 시작하는 이름 · 포트)는 견주지 않았다. 실험 (다)는 "도메인을 적으면 하위 이름이 맞는다" 하나만 본 것이다.
+- Node.js 는 18.19.1 만 돌렸다. `NODE_USE_ENV_PROXY=1` 이 실제로 듣는 판(22.21 · 24)은 문서로만 확인했다.
+- 장애 1 의 "프록시가 풀지 못하거나 닿지 못하면 5xx" 는 구현마다 다르므로 코드 번호를 적지 않았다. 실험의 프록시는 그 경우를 다루지 않는다.
+- 장애 5(허용한 이름 뒤의 다른 계정)는 4절 실험 (6)의 원리에서 끌어낸 것이다. 특정 클라우드 서비스에서 재현하지 않았다.
+- ECH 의 보급 정도(어느 브라우저 · 어느 서비스가 켜 두었나)는 확인하지 않아 글에 적지 않았다.
+- 질문 6 의 표는 실험 출력을 본으로 이름과 포트를 바꿔 다시 적은 상황이다(실험 출력 그대로가 아니다).
