@@ -46,13 +46,14 @@ RAG([15번](../15-rag-pipeline/2-summary.md))의 검색 단계는 "질의 벡터
 - **전수 탐색**: pgvector의 기본값이다. README: "By default, pgvector performs exact nearest neighbor search, which provides perfect recall."
 - **IVFFlat**: README는 "벡터를 목록(lists)으로 나누고, 질의 벡터에 가장 가까운 목록 일부만 탐색한다"고 설명한다. 인덱스 생성 단계 이름에 `performing k-means`가 있다(README "Indexing Progress").
   - *lists*: 목록(군집) 개수. 시작점 권고 = 100만 행 이하 `rows / 1000`, 초과 `sqrt(rows)`(README).
-  - *ivfflat.probes*: 질의 때 볼 목록 개수. 기본 1, 시작점 권고 `sqrt(lists)`. probes = lists면 정확 탐색이고 플래너는 인덱스를 쓰지 않는다(README).
+  - *ivfflat.probes*: 질의 때 볼 목록 개수. 0.8.7까지 기본 1, 시작점 권고 `sqrt(lists)`. 1.0.0(2026-12-08)부터는 기본이 −1이고 이 값은 `sqrt(lists)`를 뜻한다(README 1.0.0 "Query Options" · "Upgrade Notes"). probes = lists면 정확 탐색이고 플래너(질의의 실행 계획을 고르는 부분)는 인덱스를 쓰지 않는다(README).
 - **HNSW**: README: "다층 그래프를 만든다. IVFFlat보다 속도-recall 절충이 좋고, 구축이 느리고 메모리를 더 쓴다. 학습 단계가 없어 빈 테이블에도 만들 수 있다."
   - Malkov–Yashunin(arXiv 1603.09320) 초록: 원소마다 최대 층을 **지수적으로 줄어드는 확률**로 무작위로 정한다. 위층부터 탐색해 로그 복잡도 스케일링을 얻는다. 구조가 스킵 리스트와 비슷하다.
   - *m*: 노드당 연결 최대 수(기본 16). README는 "층마다(per layer)"라고만 적지만, pgvector v0.8.7 소스(`src/hnsw.h` `HnswGetLayerM`)는 층 0만 `2 × m`(기본 32), 위층은 `m`이다.
   - *ef_construction*: 그래프를 만들 때 쓰는 동적 후보 목록 크기(기본 64). 크면 recall이 오르고 구축·삽입이 느려진다(README).
   - *hnsw.ef_search*: 질의 때 동적 후보 목록 크기(기본 40). 크면 recall이 오르고 느려진다(README).
-  - 결과 수도 이 후보 목록 크기에 묶인다. README "Troubleshooting": 결과는 `hnsw.ef_search` 크기로 제한되고, 죽은 튜플이나 필터 조건 때문에 더 적을 수 있다.
+  - 0.8.7까지는 결과 수도 이 후보 목록 크기에 묶인다. 0.8.7 README "Troubleshooting": 결과는 `hnsw.ef_search` 크기로 제한되고, 죽은 튜플(지워졌지만 아직 정리되지 않은 행)이나 필터 조건 때문에 더 적을 수 있다.
+  - 1.0.0부터는 HNSW의 반복 인덱스 스캔(3절)이 기본으로 켜져 있어 이 제한이 바뀌었다. README 1.0.0 "Troubleshooting": 결과는 방문할 튜플 수의 상한(`hnsw.max_scan_tuples`)과 메모리 상한(`work_mem` × `hnsw.scan_mem_multiplier`)으로 제한된다. 아래 실험은 모두 0.8.7에서 돌린 것이다.
 
 ### 실험 1: 같은 데이터, 세 방식의 recall@10과 지연
 
@@ -133,14 +134,15 @@ RAG([15번](../15-rag-pipeline/2-summary.md))의 검색 단계는 "질의 벡터
                                                                           LIMIT 10인데 4건
 ```
 
-- README "Filtering": "근사 인덱스에서는 필터가 인덱스 스캔 **후에** 적용된다. 조건이 행의 10%에 맞으면, HNSW와 기본 `hnsw.ef_search` 40에서 평균 4행만 맞는다."
-- 0.8.0부터 *반복 인덱스 스캔(iterative index scan)*이 있다. 결과가 모자라면 인덱스를 더 훑는다. `hnsw.max_scan_tuples`(기본 20,000)나 `ivfflat.max_probes`에서 멈춘다(README).
+- 0.8.7 README "Filtering": "근사 인덱스에서는 필터가 인덱스 스캔 **후에** 적용된다. 조건이 행의 10%에 맞으면, HNSW와 기본 `hnsw.ef_search` 40에서 평균 4행만 맞는다."
+- 0.8.0부터 *반복 인덱스 스캔(iterative index scan)*이 있다. 결과가 모자라면 인덱스를 더 훑는다. `hnsw.max_scan_tuples`(기본 20,000)나 `ivfflat.max_probes`에서 멈춘다(0.8.7 README "Iterative Index Scans").
+- **1.0.0부터 HNSW는 반복 스캔이 기본으로 켜져 있다**(README 1.0.0 "Upgrade Notes": "pgvector 1.0 enables iterative index scans by default for HNSW" — 소스의 기본값은 `strict_order`). 위 "평균 4행" 문장은 1.0.0 README에서 빠졌다. 0.8.7까지의 기본 동작이고, 1.0.0에서는 `hnsw.iterative_scan = off`로 껐을 때의 동작이다. IVFFlat의 반복 스캔은 1.0.0에서도 기본이 꺼짐이다(소스 `src/ivfflat.c`).
   - `strict_order`: 결과를 거리 순서 그대로 지킨다.
   - `relaxed_order`: 순서가 조금 어긋날 수 있지만 recall이 더 좋다(README).
 
 ### 실험 2: 선택도 10% 필터와 결과 수 부족
 
-(실험 1과 같은 환경·데이터, 질의 200개, `WHERE cat = 3`. 정답 = 필터를 건 정확 top-10. 각 줄 = `bench(3)` 한 번의 출력 행)
+(실험 1과 같은 환경·데이터(pgvector 0.8.7 — 반복 스캔의 기본이 꺼짐), 질의 200개, `WHERE cat = 3`. 정답 = 필터를 건 정확 top-10. 각 줄 = `bench(3)` 한 번의 출력 행)
 
 ```text
   방식                                       recall@10  반환 행(평균)  p50 ms  p95 ms
@@ -198,7 +200,7 @@ RAG([15번](../15-rag-pipeline/2-summary.md))의 검색 단계는 "질의 벡터
 
 ## 쓰이는 자료구조·알고리즘
 
-- **상위 k 힙** — 전수 탐색의 `Sort Method: top-N heapsort`(실험 2절). [data-structure/07-heap](../../data-structure/07-heap/2-summary.md)
+- **상위 k 힙** — 전수 탐색의 `Sort Method: top-N heapsort`(동작·원리 2절의 실행 계획). [data-structure/07-heap](../../data-structure/07-heap/2-summary.md)
 - **계층 근접 그래프(HNSW)** — 층을 지수 감소 확률로 정하고 위층부터 탐욕 탐색(Malkov–Yashunin 초록). 층 배정 방식이 [data-structure/12-skip-list](../../data-structure/12-skip-list/2-summary.md)와 닮았다. 탐색 중 후보 목록은 거리 순 우선순위 큐로 관리한다(논문 알고리즘의 구현 세부는 본문 미열람 [?]).
 - **k-평균 군집 + 목록(IVFFlat)** — 중심마다 벡터 목록을 둔다. "용어 → 문서 목록"의 역색인과 같은 꼴이라 이름이 *inverted file*이다(이름의 유래는 기억 [?]). [data-structure/32-inverted-index](../../data-structure/32-inverted-index/2-summary.md)
 - **B-tree(필터 열)** — 선택도가 낮은 필터는 필터 열 인덱스로 후보를 줄인 뒤 정확 탐색(README "Filtering"). [database/08-btree-indexes](../../database/08-btree-indexes/2-summary.md)
@@ -262,7 +264,7 @@ static double recallAtK(List<Long> approx, List<Long> exact) {
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT id FROM items WHERE cat = 3 ORDER BY embedding <=> $1 LIMIT 10;
 
--- 2) 반복 스캔(0.8.0+) — 한 질의에만
+-- 2) 반복 스캔(0.8.0+ · 1.0.0부터 HNSW는 strict_order 가 기본) — 한 질의에만
 BEGIN;
 SET LOCAL hnsw.iterative_scan = relaxed_order;
 SELECT id FROM items WHERE cat = 3 ORDER BY embedding <=> $1 LIMIT 10;
@@ -272,7 +274,7 @@ COMMIT;
 CREATE INDEX ON items USING hnsw (embedding vector_cosine_ops) WHERE (cat = 3);
 ```
 
-- 거리 순서가 꼭 맞아야 하면 `strict_order`를 쓰거나, README처럼 `relaxed_order` 결과를 `MATERIALIZED` CTE에 담아 다시 정렬한다(PostgreSQL 17+에서는 `ORDER BY distance + 0`).
+- 거리 순서가 꼭 맞아야 하면 `strict_order`를 쓰거나, 0.8.7 README처럼 `relaxed_order` 결과를 `MATERIALIZED` CTE에 담아 다시 정렬한다(PostgreSQL 17+에서는 `ORDER BY distance + 0`).
 
 ### 4. 파라미터를 질의 단위로
 
@@ -292,7 +294,7 @@ CREATE INDEX ON items USING hnsw (embedding vector_cosine_ops) WHERE (cat = 3);
 
 - 현상: `WHERE tenant_id = ? … LIMIT 10`이 2~4건을 돌려준다.
 - 보이는 형태: 화면의 추천 목록이 비거나 짧다. `EXPLAIN ANALYZE`의 `Rows Removed by Filter`가 크다.
-- 원인: 필터가 후보 ef_search개 뒤에 적용된다. 선택도 10%에서 평균 4.26행(실험 2).
+- 원인: 필터가 후보 ef_search개 뒤에 적용된다. 선택도 10%에서 평균 4.26행(실험 2). 반복 스캔이 꺼져 있을 때의 일이다 — 0.8.7까지는 기본이 꺼짐이고, 1.0.0부터는 HNSW에서 기본이 켜짐이다.
 - 대처: 반복 스캔(`hnsw.iterative_scan`)·ef_search 상향·부분 인덱스·파티션. 선택도가 아주 낮으면 필터 열 인덱스 + 정확 탐색.
 
 ### 3. IVFFlat recall이 처음부터 낮다 (⚠ 커리큘럼)
@@ -318,7 +320,7 @@ CREATE INDEX ON items USING hnsw (embedding vector_cosine_ops) WHERE (cat = 3);
 
 - 전수 탐색은 recall 1.0이고 비용이 N에 비례한다. 근사 인덱스는 빠른 대신 결과가 바뀐다.
 - HNSW는 `ef_search`, IVFFlat은 `probes`가 recall과 지연을 함께 움직이는 조절 수단이다. 기본값부터 시작해 recall을 재고 바꾼다.
-- 필터는 인덱스 탐색 뒤에 적용된다. 선택도 10% + ef_search 40이면 평균 4행이다. 반복 스캔·부분 인덱스·파티션으로 푼다.
+- 필터는 인덱스 탐색 뒤에 적용된다. 반복 스캔이 꺼져 있으면(0.8.7까지의 기본) 선택도 10% + ef_search 40에서 평균 4행이다. 반복 스캔(1.0.0부터 HNSW의 기본)·부분 인덱스·파티션으로 푼다.
 - IVFFlat은 k-평균으로 목록을 만들므로 데이터를 넣은 뒤 만든다. HNSW는 학습 단계가 없다.
 - recall은 표본 질의로 근사 결과와 정확 결과를 비교해 운영 지표로 둔다.
 
@@ -333,8 +335,9 @@ CREATE INDEX ON items USING hnsw (embedding vector_cosine_ops) WHERE (cat = 3);
   - [18-index-freshness-and-reembedding](../18-index-freshness-and-reembedding/2-summary.md) — 임베딩 모델 교체와 버전별 부분 인덱스
   - [data-structure/12-skip-list](../../data-structure/12-skip-list/2-summary.md) · [data-structure/07-heap](../../data-structure/07-heap/2-summary.md) · [data-structure/32-inverted-index](../../data-structure/32-inverted-index/2-summary.md)
 - 문서·논문
-  - pgvector README(설치 안내 v0.8.7 기준, 2026-10-08 확인) <https://github.com/pgvector/pgvector> — "Indexing"(기본 정확 탐색, 근사 인덱스 후 결과 변화) · "HNSW"(m 16·ef_construction 64·ef_search 40, 구축·메모리 절충, 학습 단계 없음) · "IVFFlat"(lists·probes 권고, probes = lists면 정확) · "Filtering"(필터는 스캔 후, 10% → 평균 4행) · "Iterative Index Scans"(0.8.0+, max_scan_tuples 20,000) · "Multitenancy" · "Monitoring" · "Troubleshooting"(ORDER BY·LIMIT 조건, 결과 수 제한, little data)
-  - pgvector v0.8.7 소스 `src/hnsw.h` 126~127행 — `/* 2 * M connections for ground layer */`, `HnswGetLayerM(m, layer) (layer == 0 ? (m) * 2 : (m))`(2026-10-08 확인) <https://github.com/pgvector/pgvector/blob/v0.8.7/src/hnsw.h>
+  - pgvector README(설치 안내 v0.8.7 기준, 2026-10-08 확인 — 그 판은 <https://github.com/pgvector/pgvector/tree/v0.8.7>) <https://github.com/pgvector/pgvector> — "Indexing"(기본 정확 탐색, 근사 인덱스 후 결과 변화) · "HNSW"(m 16·ef_construction 64·ef_search 40, 구축·메모리 절충, 학습 단계 없음) · "IVFFlat"(lists·probes 권고, probes = lists면 정확) · "Filtering"(필터는 스캔 후, 10% → 평균 4행) · "Iterative Index Scans"(0.8.0+, max_scan_tuples 20,000) · "Multitenancy" · "Monitoring" · "Troubleshooting"(ORDER BY·LIMIT 조건, 결과 수 제한, little data)
+  - pgvector 1.0.0(2026-12-08 — 2026-12-23 확인): README "Upgrade Notes" · `CHANGELOG.md` — HNSW 반복 스캔이 기본으로 켜짐 · IVFFlat `probes` 기본이 `sqrt(lists)` · "Iterative Index Scans" 절과 "Filtering"의 "평균 4행" 문장이 README에서 빠짐 · "Troubleshooting"의 결과 수 제한이 `hnsw.max_scan_tuples`와 메모리 상한으로 바뀜. 기본값은 소스 `src/hnsw.c`(`HNSW_ITERATIVE_SCAN_STRICT`) · `src/ivfflat.c`(`IVFFLAT_ITERATIVE_SCAN_OFF`) <https://github.com/pgvector/pgvector/blob/v1.0.0/CHANGELOG.md>
+  - pgvector v0.8.7 소스 `src/hnsw.h` 126~127행 — `/* 2 * M connections for ground layer */`, `HnswGetLayerM(m, layer) (layer == 0 ? (m) * 2 : (m))`(2026-10-08 확인 · v1.0.0에서도 같은 줄) <https://github.com/pgvector/pgvector/blob/v0.8.7/src/hnsw.h>
   - Malkov, Yashunin, "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs", arXiv 1603.09320 (2016-03-30) — 초록 확인. 학술지판(IEEE TPAMI 2020) 미열람 [?] <https://arxiv.org/abs/1603.09320>
   - Douze 외, "The Faiss library", arXiv 2401.08281 (2024) — 벡터 검색의 색인·압축·절충 공간(초록) <https://arxiv.org/abs/2401.08281>
 - 실험 목록(모두 PostgreSQL 17.11 + pgvector 0.8.7, Docker `pgvector/pgvector:pg17` `--cpus=2 --memory=1g`, `/dev/shm` 64MB, `maintenance_work_mem` 256MB, `max_parallel_maintenance_workers` 0, 2026-10-08)
