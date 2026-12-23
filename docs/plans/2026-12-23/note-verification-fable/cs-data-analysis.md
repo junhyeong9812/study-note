@@ -212,3 +212,125 @@
 - `23-time-series-basics` 의 `2-summary.md`:250 에 "몇 일"이 있다("며칠").
 - OpenIntro 의 6장 · 7장 · 8장 원문과 Think Stats 8장 · 9장 · Python `random` 문서 · ASA 성명은 받아 두었다(저장소에 싣지 않았다).
 - 검사 넷 가운데 `scripts/sync/tests` 가 한 번 실패 1 로 나왔다가 이어서 세 번은 통과했다(다른 작업이 나란히 돌 때의 흔들림으로 보인다 — 글과는 무관).
+
+## 묶음 03 (2026-12-23 · 기준 `bc4f44b`)
+
+이 다섯 주제에도 `4-study.md` 가 없다(주제마다 세 파일 + `metadata.md`).
+
+묶음에 두루 쓴 출처(전부 2026-12-23 에 받음 · 원문은 저장소에 싣지 않았다):
+
+| 줄임 | 출처 |
+|---|---|
+| OS-pdf | OpenIntro Statistics 4판의 PDF(화면 낭독기용 판) — <https://www.openintro.org/book/os/> 의 `os4_for_screen_reader` 내려받기. 절 번호와 예제 번호를 PDF 의 것으로 대조했다 |
+| OS-7 | 묶음 02 와 같은 파일(7장의 TeX) |
+| BH | <https://www.math.tau.ac.il/~ybenja/MyPapers/benjamini_hochberg1995.pdf>(스캔 사본 — 글자가 뽑히지 않아 290 ~ 293쪽을 그림으로 읽었다) |
+| BY | <https://www.math.tau.ac.il/~ybenja/MyPapers/benjamini_yekutieli_ANNSTAT2001.pdf> |
+| IO | <https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.0020124> 의 원고 XML(`article/file?…&type=manuscript`) |
+| ASA | 묶음 02 와 같은 파일 |
+| PR-1 · PR-toc | <https://bayes.cs.ucla.edu/PRIMER/primer-ch1.pdf> · <https://bayes.cs.ucla.edu/PRIMER/primer-toc.pdf> |
+| FB | <https://exp-platform.com/Documents/2019_KDDFabijanGupchupFuptaOmhoverVermeerDmitriev.pdf> |
+| DKL | 묶음 02 와 같은 파일(Deng · Knoblich · Lu, KDD 2018) |
+| JO | <https://arxiv.org/abs/1512.04922>(초록) |
+| KTX | <https://www.cambridge.org/core/books/trustworthy-online-controlled-experiments/D97B26382EB0EB2DC2019A7A7B518F59> 의 차례(1쪽 · `?pageNum=2`) |
+| K09 | <https://ai.stanford.edu/~ronnyk/2009controlledExperimentsOnTheWebSurvey.pdf>(Kohavi 외 2009 — 글이 단 출처는 아니고 14 의 낱말 둘을 대조하려고 열었다) |
+| PY | 묶음 01 과 같은 파일 |
+| PG-agg · PG-te · PG-se · PG-tw · PG-fw | PostgreSQL 17 문서의 `functions-aggregate` · `queries-table-expressions` · `sql-expressions` · `tutorial-window` · `functions-window` |
+| CR | Crossref API(Baba · Sibuya 2005 · Hernán · Robins 2006 · Gelman · Stern 2006) |
+
+실행: 글에 코드나 설정이 적힌 실험은 Python 3.12.3 으로 다시 돌렸다. **글자 그대로 같은 수가 나온 것** — 11 의 실험 A(시드 20261008 — 0.630 · 1.00 · 개수 분포 일곱 칸) · 실험 C(시드 44 — 0.8915) · 실험 E(시드 5 — 여덟 수 전부) · PPV 표 · 적용 2절의 `bonferroni` · `bh`(2 · 3 · 4개) / 12 의 실험 B(시드 12 — 표본 수와 비율 여섯 칸 전부) · 실험 E 의 y = x²(0.000 · 0.000) · 표준화 83.3 / 77.9% / 13 의 실험 B(시드 13 — 기울기 0.808062 · 절편 19.955791 · 거꾸로 적합 1.0896) · 실험 C(0.474 · 0.572 · h 0.482 · −126.1 · 0.802 · −239.2 · 0.550) · 실험 D(R² 0.950 · 2.30 · 2.83 · 3.10 · 3.23) · 실험 E(같은 난수에 이어서 — 0.937 · +4.8 · −4.2 · −5.8 · +5.2) · 실험 A 의 계산 / 14 의 해시 실험 전부(Java 의 부호 있는 `floorMod` 를 Python 으로 옮김 — 50012 : 49988 · 49503 · 24661 · 19258 · 4259 · 50087 : 49913 · 49597 · 24712 · 15002 · 7496 · salt 여덟 쌍 두 줄 · 칸 차이 1789 / 8211 각 15000) · 표본 크기 셋 / 15 의 SRM 표 일곱 줄 · `srm(50_800, 49_200)` · 봇 필터 실험(시드 2019 — 세 줄 전부) · SQL 출력의 p값(전체 · 일별 · 구간별을 수로 다시 계산). 코드가 다 적히지 않은 시뮬레이션(11 의 실험 B · 14 의 단위 불일치 · 검정력 · 15 의 엿보기)은 같은 설정을 다시 돌려 표집 오차 안에서 맞는지만 봤다. Java · PostgreSQL 의 실행 기록은 다시 돌리지 못했다(JDK 8 뿐 · Docker 를 쓰지 않는다) — 읽어서 대조했다.
+
+### 11-multiple-comparisons
+
+본 것: `2-summary.md` 354줄 · `1-question.md` 18줄 · `3-answer.md` 66줄. 고친 것 없음.
+
+대조해 맞은 것: 1 − 0.95^m 표의 여섯 칸 · 1 − (5/6)^20 ≈ 0.97 · n = 10 단측 정확 이항의 0.0107(11/1024) · 190쌍 · 1 − 0.9975^20 = 0.0488 과 표준오차 0.0015 · 3σ 양쪽 꼬리 0.0027 과 1500 × 0.0027 ≈ 4.0(다시 계산) · 7.5.6 "Multiple comparisons and controlling Type 1 Error rate" · 예제 7.44 의 "This is called data snooping or data fishing" · 상자의 "α* = α/K … K = k(k−1)/2"(OS-pdf · OS-7 2835 ~ 3300줄) · BH 의 표 1(U · V · T · S · m0 · m − R · R) · 2절의 "Testing individually each hypothesis at level α/m guarantees that P(V ≥ 1) ≤ α" · 2.1절의 "We define Q = 0 when V + S = 0" · 성질 (a) "If all null hypotheses are true, the FDR is equivalent to the FWER" · (b) "When m0 < m, the FDR is smaller than or equal to the FWER … a gain in power may be expected" · 3.1절의 절차 (1) "let k be the largest i for which P(i) ≤ (i/m)q*" · 정리 1 "For independent test statistics and for any configuration of false null hypotheses" · 보조정리의 E(Q) ≤ (m0/m)q* ≤ q* · 비고 "the independence of the test statistics corresponding to the false null hypotheses is not needed"(BH 290 ~ 293쪽) · 정리 1.2 "PRDS on the subset of test statistics corresponding to true null hypotheses … controls the FDR at level less than or equal to (m0/m)q" · 정리 1.3 의 q/Σ(1/i)(BY 205 ~ 226줄) · PPV = (1 − β)R/(R − βR + α) · 따름정리 1 · 3 · 4 의 문장 · 편향 u 와 여러 팀의 식이 따로 있다는 것(IO) · "practices called by such names as 'p-hacking' and 'data dredging' that emphasize the search for small p-values"(ASA) · `binomialvariate` 3.12 · PostgreSQL 17 의 3.5 "Window Functions" · 9.22 "Window Functions"(PG-tw · PG-fw) · SQL 출력의 판정 열(임계선 · 2 · 3 · 4개).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:220 · 344 ~ 351 · `3-answer.md`:55 | 구조 | "Gelman·Stern 2006"이 증상 표와 정답 8 에 나오는데 문헌 목록에 없다 — 목록에 한 줄을 더하는 안: Gelman, Stern (2006) "The Difference Between 'Significant' and 'Not Significant' is not Itself Statistically Significant", The American Statistician 60(4):328–331 | CR(DOI 10.1198/000313006x152649). 서지만 확인했고 본문은 열지 않았다 | 제안 |
+| `2-summary.md`:159 | 구조 | 그림 안의 "순위가 낮을수록 문턱이 느슨해진다" — "순위가 낮다"가 k 가 작다는 뜻으로도 읽힌다. "뒤 순위일수록(k 가 클수록)"으로 바꾸는 안 | 문턱 (k/m)·q 는 k 가 클수록 커진다. 그림 안의 글이라 바로 고치지 않았다 | 제안 |
+| `2-summary.md`:166 ~ 181 · 264 ~ 282 | 사실 | 실험 B(시드 7)와 SQL 실험(시드 77)의 수를 글자 그대로 다시 만들지 못했다(효과를 넣는 코드가 글에 없고 PostgreSQL 을 돌리지 못한다) | 표 안의 셈은 맞는다 — 검정력 4.72/5 · 3.46/5 · 4.21/5 = 0.94 · 0.69 · 0.84 · 상한 (15/20)·0.05 = 0.0375 · SQL 출력의 판정 열 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 제안 2 · 확인하지 못함 1.
+
+### 12-correlation-vs-causation
+
+본 것: `2-summary.md` 294줄 · `1-question.md` 18줄 · `3-answer.md` 66줄.
+
+대조해 맞은 것: 1.2절 "Simpson's Paradox" · 표 1.1 의 여섯 칸(81/87 · 234/270 · 192/263 · 55/80 · 273/350 · 289/350) · 표 1.2 의 "numerically identical to Table 1.1, with the exception of the column labels, which have been switched" · "we would only see the drug's toxic effect" · "the correct result lies in the segregated data for the former and the aggregate data for the latter" · "None of the information that allowed us to make a treatment decision … was found in the data" · 운동 – 콜레스테롤 예(PR-1 75 ~ 262줄) · 차례의 2.3 "Colliders" · 3.3 "The Backdoor Criterion"(PR-toc) · 1.2.5 의 상자 "In general, association does not imply causation, and causation can only be inferred from a randomized experiment" · 1.3.4 의 "a variable that is correlated with both the explanatory and response variables" · 8.1.4 의 "describes the strength of the linear relationship" · 각주의 식 · "Nonlinear trends, even when strong, sometimes produce correlations that do not reflect the strength of the relationship"(OS-pdf) · `correlation` 의 "Added in version 3.10" · "Changed in version 3.12: Added support for Spearman's rank correlation coefficient" · "Ties are averaged"(PY) · 7.2.4 "GROUPING SETS, CUBE, and ROLLUP" · 4.2.7 "Aggregate Expressions"(PG-te · PG-se) · 가중 평균의 셈 · 2/√10 ≈ 0.632 · 층의 크기(5000 × P(|Z| < 0.1) ≈ 398 — 글의 411) · 차이의 표준오차 약 0.1%p · SQL 출력의 전체 행과 표준화 값(기기별 값과 표본 수로 다시 계산해 4.45 · 6.94 · 5.94 · 5.46 ~ 5.47) · `03` 의 장애 시나리오 3(처치 후 변수로 "통제").
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:14(정답 1) | 질문정답 | "데이터에는 화살표가 없으므로 셋 이상이 같은 숫자를 낼 수 있다." → "… 다섯 갈래 어느 것이든 같은 숫자를 낼 수 있다." | 정리 글 71줄 "데이터는 ①~⑤ 어느 것이든 같은 상관을 낼 수 있다" · 핵심 문장 "같은 상관을 인과·역인과·교란·선택·우연이 모두 만들 수 있다". "셋 이상"은 정리 글에 없는 수이고 무엇을 세는지 읽히지 않는다 | 고침 |
+| `2-summary.md`:86 · 287 ~ 291 · `3-answer.md`:53 | 구조 | "Baba·Sibuya 2005"(정리 글) · "Hernán·Robins 2006"(정답 7)이 문헌 목록에 없다 — 두 줄을 더하는 안: Baba, Sibuya (2005) "Equivalence of Partial and Conditional Correlation Coefficients", Journal of the Japan Statistical Society 35(1):1–19 · Hernán, Robins (2006) "Estimating causal effects from epidemiological data", Journal of Epidemiology and Community Health 60(7):578–586 | CR(DOI 10.14490/jjss.35.1 · 10.1136/jech.2004.029496) | 제안 |
+| `3-answer.md`:53(정답 7) · `2-summary.md`:220 | 구조 | 정답 7 의 전제 가운데 "각 기기에 두 화면 사용자가 모두 있어야 한다(양성 조건)"는 정리 글에 없다. 정리 글 220줄 아래에 한 줄을 두는 안 | 정리 글은 "잰 변수만 맞춘다 · 재지 않은 교란이 남으면 틀린다"까지만 적는다. 정답의 중심 답은 정리 글에 있어 질문은 풀 수 있다 | 제안 |
+| `2-summary.md`:86 · `3-answer.md`:53 | 사실 | 편상관과 조건부 상관이 일반적으로 다를 수 있다는 문장 · 양성 조건의 출처 | 두 논문은 서지만 확인했고(CR) 본문은 열지 못했다 | 확인하지 못함 |
+| `2-summary.md`:50 ~ 52 · 78 ~ 81 · 145 · 202 ~ 217 | 사실 | 실험 E 의 30쌍(시드 9) · 실험 D(시드 3) · 실험 C · SQL 실험의 수를 글자 그대로 다시 만들지 못했다(코드가 글에 없다 · PostgreSQL 을 돌리지 못한다) | 이론값과 맞는다 — 0.635 대 0.632 · +0.63%p 대 +0.5%p ± 0.1%p. SQL 출력은 행끼리의 셈이 맞는다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 제안 2 · 확인하지 못함 2.
+
+### 13-linear-regression
+
+본 것: `2-summary.md` 358줄 · `1-question.md` 18줄 · `3-answer.md` 62줄.
+
+대조해 맞은 것: 절 번호 8.1.3 "Residuals" · 8.1.4 · 8.2.2 "An objective measure for finding the best line" · 8.2.3 "Conditions for the least squares line" · 8.2.4 "Finding the least squares line" · 8.2.6 "Extrapolation is treacherous" · 8.2.7 "Using R² to describe the strength of a fit" · "we are making an unreliable bet that the approximate linear relationship will be valid in places where it has not been analyzed" · 예제 8.14 의 `24,319 − 0.0431 × 1,000,000 = −18,781` · "s²aid ≈ 29.8 million … s²RES ≈ 22.4 million" · 회귀 출력의 `(Intercept) 24319.3` · `family income −0.0431 0.0108 −3.98 0.0002` · `−0.0431 ± 2.01 × 0.0108 → (−0.0648, −0.0214)` · 8.3 의 "Points that fall horizontally away from the center of the cloud tend to pull harder on the line, so we call them points with high leverage" · "had we fitted the line without it, the influential point would have been unusually far from the least squares line" · "Don't do this without a very good reason. Models that ignore exceptional (and interesting) cases often perform poorly" · 8.4.2 의 "we must still verify conditions are met"(OS-pdf 18864 ~ 19890줄 — 책이 요약 통계로 구한 절편은 24,327 이고 정답 2 의 "반올림한 −0.0431을 넣으면 24,327"과 같다) · 표 9.61 "Aggregate Functions for Statistics" · `regr_slope ( Y, X )` · "Where the description mentions N, it means the number of input rows for which all the input expressions are non-null" · "Aggregate functions that support Partial Mode are eligible to participate in various optimizations, such as parallel aggregation"(PG-agg) · `linear_regression` 의 "Added in version 3.10" · "Changed in version 3.11: Added support for proportional"(PY) · 레버리지의 합 2 · 2/201 ≈ 0.0100 · r²/b1 = 1.0896 · 1/b1 = 1.2375 · 신뢰구간 (0.7663, 0.8498) · `se_slope` 의 식(SSE = Syy − b1²·Sxx).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:211 | 문장 | "잰 구간 안에서도 R² 0.950이다. 그런데 …" → "잰 구간 안에서는 R²가 0.950으로 높다. 그런데 …" | "안에서도"가 뒤의 "그런데 … 과소 예측한다"와 맞서지 않아 문장이 걸렸다. 수와 뜻은 그대로다 | 고침 |
+| `2-summary.md`:234 | 문장 | "b0 24328 vs 책 24319는 반올림된 요약 통계(…)를, t −3.99 vs −3.98은 반올림된 기울기·표준오차(…)를 나눴기 때문이다" → 두 문장으로 나눔: "b0가 24328로 책의 24319와 다른 것은 반올림된 요약 통계(…)로 계산했기 때문이다. t가 −3.99로 책의 −3.98과 다른 것은 반올림된 기울기·표준오차(…)를 나눴기 때문이다" | 서술어 "나눴기"가 앞 절(절편)에도 걸려 "요약 통계를 나눴다"로 읽혔다. 절편은 나눗셈이 아니다(ȳ − b1·x̄) | 고침 |
+
+문장 다듬기: 2줄(위 표의 두 줄).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 2 · 제안 0 · 확인하지 못함 0.
+
+### 14-ab-testing-design
+
+본 것: `2-summary.md` 357줄 · `1-question.md` 18줄 · `3-answer.md` 67줄(고친 뒤 69줄).
+
+대조해 맞은 것: 1.4.1 "Principles of experimental design" 의 Controlling · Randomization · Replication · Blocking(OS-pdf) · 5.1 의 세 요구("equally likely to see each variant" · "repeat assignments of a single end user must be consistent" · "there must be no correlation between experiments") · "For 365 different seeds, you only need around 23 experiments to have a 50% chance of at least one pair of experiments sharing a seed" · 배타적 배정("no user should be exposed to both experiments at the same time … a separate population for each experiment or by running experiments in different time frames")(FB 425 ~ 497줄) · 3.1 의 "it cannot be more granular than the analysis unit, otherwise the analysis unit would contain observations under both treatment and control" · 식 (6) · 식 (5)의 ρ = τ²/(σ² + τ²) · 3.3 의 "the naive method under-estimates the true variance"(DKL 583 ~ 805줄) · 7.4.3 의 80% · 90%(묶음 02 에서 대조) · 장 제목 2 · 3 · 7 · 14 · 15 · 23(KTX) · 신규성 효과와 초두 효과의 뜻 · 신규 사용자만 따로 보는 확인법("Primacy and newness effects … compute the OEC only for new users")(K09) · P mod 10,000 = 8,211 · 1 − 2 × 0.1789 = 64.22% · 50,000 ± 158 · −3.1 · −2.5 표준편차와 p ≈ 0.0017 · 0.011 · 여덟 쌍 가운데 일곱이 2 표준편차 밖 · 표본 오차 ±0.04 · ±1%p · 6.2일 · `27-ab-assign` 의 규칙 1.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:59 | 사실 | 그림의 "칸 3,721" → "칸 3,721 (예시)" | 글의 `bucket("exp-checkout", "user_000123")` 를 그대로 옮겨 돌리면 칸은 355(FNV-1a 단독) · 6,408(fmix64 를 더한 판 — 이때는 A)이다. 3,721 은 설명용 수다 — 글의 규칙 "설명용으로 든 수치는 (예시)를 붙인다". 그림의 흐름은 그대로 뒀다 | 고침 |
+| `3-answer.md`:67 ~ 69(정답 9) | 질문정답 | 표 아래에 한 줄을 더함: "정리 글 적용 1절 체크리스트의 앞 다섯 줄과 같은 내용이고 묶은 자리만 다르다(…). 여섯째 줄인 배정 검증(A/A 실험·SRM 검사)을 들어도 맞다. 건너뛰면 배정 버그를 효과로 착각한다." | 질문 9 는 "다섯 가지"를 묻는데 정리 글의 체크리스트(246 ~ 253줄)는 여섯 줄이고, 정답의 다섯은 체크리스트와 다르게 묶여 있다(분석 단위 · 판단 지표를 한 줄 · 가드레일을 따로). 체크리스트대로 답한 사람이 틀린 것으로 읽힌다. 더한 문장의 뒷부분은 체크리스트의 "틀리면" 칸을 옮긴 것이다 | 고침 |
+| `2-summary.md`:131 · `3-answer.md`:25 | 문장 | "원인(…)은 이 실험만으로 가르지 않는다" → "… 가를 수 없다"(두 곳) | "가르지 않는다"는 하지 않기로 했다는 뜻으로 읽힌다. 문맥은 쌍 하나로는 가를 수 없다는 뜻이다 | 고침 |
+| `2-summary.md`:227 · 345 ~ 349 | 구조 | 신규성 효과 · 초두 효과의 풀이에 출처가 없다 — 근거 목록에 Kohavi · Longbotham · Sommerfield · Henne (2009) "Controlled experiments on the web: survey and practical guide" 를 더하는 안 | K09 의 "Primacy and newness effects" 항목이 글의 풀이와 같다. 서지의 권 · 쪽은 따로 확인하지 않았다 | 제안 |
+| `2-summary.md`:170 ~ 171 · 206 · 357 | 사실 | 단위 불일치 실험(시드 1 · 2) · 검정력 시뮬레이션(시드 7) · 적용 3절의 SQL 실행 기록을 글자 그대로 다시 만들지 못했다(코드의 일부만 글에 있다) | 같은 설정을 600회 돌린 값은 0.133 · 0.045 로 글의 0.128 · 0.051 과 표집 오차 안이다 | 확인하지 못함 |
+
+문장 다듬기: 2줄(위 표의 셋째 줄 — 두 파일에 한 줄씩).
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 2 · 제안 1 · 확인하지 못함 1.
+
+### 15-ab-pitfalls-srm-peeking
+
+본 것: `2-summary.md` 305줄 · `1-question.md` 18줄 · `3-answer.md` 57줄.
+
+대조해 맞은 것: 1장의 MSN 캐러셀(12 → 16 · "the treatment group … had fewer users in the analysis") · 2.3.1 의 "a ratio of 50.2/49.8 (821,588 versus 815,482 users) … the probability that it happened by chance is less than 1 in 500k" · "a chi-square test can be used" · 4.1 의 "approximately 6% of experiments at Microsoft exhibit an SRM" · 4.2 의 "SRMs cause a selection bias that invalidates any causal inference" · 4.4 의 "the chart of assignments to treatment and control over time, at a fairly low granularity, e.g. 1 hour" · 4.5 의 "redirect both control and treatment variations" · 4.6 · 5.1 의 "one thousand buckets … the control variant was assigned one less bucket … a 49.9/50 split" · 5.2 의 "experiments not redirecting all variants of a web page may have an SRM as some redirects may fail" · 5.3 의 "the most engaged users in the treatment group were being classified as computer bots … the results were flipped" · "at Booking.com, data processing pipelines determine user attributes, such as their bot detection status, at first exposure to the experiment and disallow changes after this point" · 5.5 의 강제 배정 URL · 변형 일시 중지 · 주입 공격 · "In most cases, however, rerunning the experiment will be necessary" · 5.6 의 "25 distinct causes" · 6장의 "ten rules of thumb" 와 경험칙 1 · 2 · 3 · 4 · 6 · 7 의 내용(FB) · 6.3 "Testing for goodness of fit using chi-square" 의 "Each expected count must be at least 5" · "When examining a table with just two bins, pick a single bin and use the one-proportion methods"(OS-pdf) · 초록의 "wholly unreliable if users endogenously choose samples sizes by continuously monitoring their tests" · "always valid p-values and confidence intervals"(JO) · 장 제목 19 · 21 · 22(KTX) · χ² = 25.6 과 표의 p값 일곱 · SQL 출력의 p값 열 개 · 합성 노출 140,000건에서 B 가 준 수(138,808).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:84 | 이해 | "B는 이미 활발한 사용자(평소 10회 이상)를 1.6배 더 클릭하게 만든다." → "B는 이미 활발한 사용자(평소 10회 이상)의 클릭 수를 1.6배로 늘린다." | 바로 아래 코드가 `base = int(base * 1.6)` 다. "1.6배 더"는 2.6배로도 읽힌다. 고친 설정으로 실험을 다시 돌려 세 줄이 글자 그대로 나왔다 | 고침 |
+| `2-summary.md`:205 ~ 220 | 구조 | SQL 발췌에는 `chi2` 열이 없는데 출력에는 있다 — 발췌의 SELECT 에 `chi2` 식을 한 줄 더하는 안 | 발췌는 "핵심"이라고 적혀 있고 출력은 원본 파일의 것이다. 실행 기록이라 바로 고치지 않았다(χ² = 11.33 은 a · b 로 다시 계산해 맞다) | 제안 |
+| `2-summary.md`:106 · 171 | 구조 | "`25` 의 충돌 변수 절" — `25-causal-inference-basics` 에는 그 이름의 절이 없다. 충돌 변수는 그 글의 1절("인과 DAG — 세 가지 기본 모양")과 장애 시나리오 2 에 있다. 가리키는 자리를 절 번호로 적는 안 | `25` 의 제목 줄을 읽어 대조했다. 링크는 맞고 읽는 데 막히지는 않는다 | 제안 |
+| `2-summary.md`:132 ~ 141 · 217 ~ 236 | 사실 | 엿보기 실험(시드 11 · 12)과 SQL 실험의 표본 수를 글자 그대로 다시 만들지 못했다(코드의 일부만 글에 있다 · PostgreSQL 을 돌리지 못한다) | 같은 설정을 다시 돌린 값은 한 번만 0.050 · 0.049 · 매일 0.243 · 0.253 · 0.05/20 기준 0.016 · 0.018 로 글의 값과 표집 오차 안이다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 제안 2 · 확인하지 못함 1.
+
+### 이 묶음에서 되풀이된 꼴
+
+- 수치는 이번에도 거의 다 맞았다 — 시드와 코드가 글에 적힌 실험은 전부 글자 그대로 다시 나왔다. 어긋난 것은 수가 아니라 (1) 정답의 한 줄이 정리 글과 다른 수를 말한 곳(12 정답 1 의 "셋 이상") (2) 질문이 묻는 개수와 정리 글의 표가 다르게 묶인 곳(14 질문 9 의 "다섯"과 체크리스트 여섯 줄) (3) 그림 속의 설명용 수에 "(예시)"가 빠진 곳(14)이다.
+- 본문과 정답에서 "저자 · 연도"로만 든 논문이 근거 목록에 없는 곳이 셋 있었다(11 의 Gelman · Stern · 12 의 Baba · Sibuya 와 Hernán · Robins). 서지는 Crossref 로 확인했고 목록에 더하는 것은 제안으로 남겼다.
+- "~ 배 더"처럼 곱인지 더하기인지 갈리는 말은 바로 옆의 코드와 맞춰 본다(15).
+
+### 다음 묶음이 알아야 할 것
+
+- OpenIntro 4판의 PDF(화면 낭독기용 판)를 받아 두었다 — 절 번호 · 예제 번호 · 상자의 문장을 TeX 대신 PDF 로 바로 대조할 수 있다(예제 번호는 TeX 로는 셀 수 없다). Fabijan 외 2019 · Kohavi 책의 차례 두 쪽 · Primer 1장과 차례 · PostgreSQL 17 의 문서 다섯 쪽도 받아 두었다(저장소에 싣지 않았다).
+- `16` 이후의 글도 14 · 15 처럼 `scratchpad/…` 로 시작하는 실험 파일 이름을 적는다 — 저장소 안의 상대 경로 꼴이라 그대로 뒀다.
+- 묶음 02 가 적어 둔 둘(`26` 의 "연구 가설" · `23` 의 "몇 일")은 아직 그대로다.
