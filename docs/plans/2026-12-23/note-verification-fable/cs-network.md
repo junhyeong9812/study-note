@@ -229,7 +229,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:164 ~ 166 | 질문정답 | 정답 10("보낼 게 없으면 아무 패킷도 오가지 않는다. `read()`는 타임아웃이 없으면 영원히 블록한다")이 정리 글에 없었다 → "이쪽이 보낼 것 없이 상대의 데이터만 기다리고 있으면 오가는 패킷이 없다. 읽기 타임아웃을 걸지 않았다면 읽기 호출이 끝없이 기다린다" 를 조용히 버리는 장비의 줄 아래에 더함 | 논리(매핑이 지워지고 RST 도 없으면 어느 쪽도 패킷을 내지 않는다) · 정답 10 | 고침 |
+| `2-summary.md`:164 ~ 166, `3-answer.md`:82 | 질문정답 | 정답 10("보낼 게 없으면 아무 패킷도 오가지 않는다. `read()`는 타임아웃이 없으면 영원히 블록한다")이 정리 글에 없었다 → "이쪽이 보낼 것 없이 상대의 데이터만 기다리고 있으면, 상대가 보내는 것도 NAT에서 버려져 이쪽에는 아무것도 오지 않는다. 읽기 타임아웃도 keepalive도 없으면 읽기 호출이 끝없이 기다린다" 를 조용히 버리는 장비의 줄 아래에 더함. 정답 10 의 둘째 줄도 같은 조건으로 맞춤(상대는 보낼 수 있고, keepalive 를 켰으면 probe 가 답을 못 받아 `read()` 가 에러로 끝난다) | 정답 10 의 첫 줄(상대가 보내는 데이터는 NAT 에서 버려진다)과 넷째 줄(대처에 keepalive) · tcp(7) `tcp_keepalive_probes` <https://man7.org/linux/man-pages/man7/tcp.7.html> | 고침 |
 | `2-summary.md`:165 · 362 | 이해 | "half-open" 이 풀이 없이 나옴(질문 10 이 이 개념을 묻는다) → 용어 풀이 한 줄과 근거 목록 한 줄 | RFC 9293 §3.5.1 "An established connection is said to be "half-open" if one of the TCP peers has closed or aborted the connection at its end without the knowledge of the other" <https://www.rfc-editor.org/rfc/rfc9293> | 고침 |
 | `2-summary.md`:137 | 이해 | "이유: STUN 같은 …" — 바로 앞 줄이 "리눅스는 EIM 을 보장하지 않는다" 라서 "이유" 가 그 줄의 이유로 읽힘 → "RFC가 EIM을 요구하는 이유: …" | RFC 4787 REQ-1 Justification "In order for UNSAF methods to work, REQ-1 needs to be met. Failure to meet REQ-1 will force the use of a UDP relay" <https://www.rfc-editor.org/rfc/rfc4787> | 고침 |
 | `1-question.md`:14 | 구조 | 질문 10 "클라이언트가 보내기만 기다리고 있으면" 은 누가 보내는지가 빠져 "보낼 차례만 기다린다"로도 읽힌다(정답의 제목은 "read만 기다리면"). 질문의 글이라 그대로 둠. 안: "클라이언트가 상대의 데이터만 기다리고(읽기만 하고) 있으면" | 불변식 2 | 제안 |
@@ -264,8 +264,8 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:94 · 156 · 312 | 사실 | RIP 의 30초 업데이트와 벨만-포드 식의 근거가 둘 다 "RFC 2453 §3.1" 이었다 → 30초는 §3.8, 식은 §3.4 로. 근거 목록의 줄도 "§3.1 벨만-포드 기반, §3.4 거리 벡터의 식, §3.8 30초 업데이트" 로 | §3.1 은 "RIP is a routing protocol based on the Bellman-Ford (or distance vector) algorithm" 과 Berkeley routed 의 내력만 적는다 · 식은 §3.4 "D(i,j) = min [d(i,k) + D(k,j)]" · §3.8 "Every 30 seconds, the RIP process is awakened to send an unsolicited Response message" <https://www.rfc-editor.org/rfc/rfc2453> | 고침 |
-| `2-summary.md`:160 | 사실 | RIB 셋의 근거 "RFC 4271 §1.1·§3.1" → "§1.1·§3.2" | §3.1 "Routes are stored in the Routing Information Bases (RIBs): namely, the Adj-RIBs-In, the Loc-RIB, and the Adj-RIBs-Out, as described in Section 3.2" · §3.2 의 제목이 "Routing Information Base" <https://www.rfc-editor.org/rfc/rfc4271> | 고침 |
+| `2-summary.md`:94 · 156 · 312 | 사실(근거 자리) | RIP 의 30초 업데이트와 벨만-포드 식의 근거가 둘 다 "RFC 2453 §3.1" 이었다 → 30초는 §3.8, 식은 §3.4 로. 근거 목록의 줄도 "§3.1 벨만-포드 기반, §3.4 거리 벡터의 식, §3.8 30초 업데이트" 로 | 문장의 사실은 맞았고 근거의 자리를 더 정확히 했다. §3.1 은 알고리즘의 이름("based on the Bellman-Ford (or distance vector) algorithm")과 routed 의 내력("routing updates limited to one every 30 seconds")을 적을 뿐 식과 타이머의 규정은 없다 · 식은 §3.4 "D(i,j) = min [d(i,k) + D(k,j)]" · §3.8 "Every 30 seconds, the RIP process is awakened to send an unsolicited Response message" <https://www.rfc-editor.org/rfc/rfc2453> | 고침 |
+| `2-summary.md`:160 | 사실(근거 자리) | RIB 셋의 근거 "RFC 4271 §1.1·§3.1" → "§1.1·§3.2" | §3.1 "Routes are stored in the Routing Information Bases (RIBs): namely, the Adj-RIBs-In, the Loc-RIB, and the Adj-RIBs-Out, as described in Section 3.2" · §3.2 의 제목이 "Routing Information Base" <https://www.rfc-editor.org/rfc/rfc4271> | 고침 |
 | `2-summary.md`:160 | 이해 | "RIB 단계" 의 RIB 가 풀이 없이 나옴 → "RIB(Routing Information Base)는 라우터가 가진 경로 정보의 모음이다" 를 앞에 더함 | RFC 4271 §3.2 | 고침 |
 | `2-summary.md`:249 | 이해 | "SERVFAIL" 이 풀이 없이 나옴(질문 7 의 정답도 쓴다) → "SERVFAIL(이름 서버 쪽 문제로 질의를 처리하지 못했다는 DNS 응답 코드, RFC 1035 §4.1.1)" | RFC 1035 §4.1.1 RCODE 2 "Server failure - The name server was unable to process this query due to a problem with the name server" <https://www.rfc-editor.org/rfc/rfc1035> | 고침 |
 | `2-summary.md`:264 | 사실 | 링크 혼잡 · CPU 과부하 · MTU 문제로 BGP 메시지가 늦거나 사라진다 `[?]` — 글이 단 `[?]`. 운영 경험의 일반화라 1차 출처를 찾지 못했다 | — | 확인하지 못함 |
@@ -318,5 +318,5 @@
 - 이 다섯 주제는 버전에 달린 값(6.5 의 `tcp_syn_linear_timeouts` · 6.13 의 hash4 · 5.4 의 `somaxconn`)을 이미 판과 함께 적고 있었고, 태그별 소스로 대조해 모두 맞았다. 뒤의 TCP 주제도 같은 식으로 태그별 `ip-sysctl.rst` 와 소스를 본다(받아 둔 원문에 v6.4 · v6.5 · v6.12 · v6.13 이 더해졌다).
 - man7.org 는 소켓 옵션의 설명을 ip(7) · tcp(7) 에서 따로의 `…(2const)` 페이지로 옮기고 있다. 글이 "ip(7) `IP_…`" 로 적은 근거는 지금의 ip(7) 에 그 설명이 남아 있는지 본다(14 에서 하나).
 - 정답에만 있는 답이 또 둘 나왔다(11 의 정답 10 · 15 의 정답 9). "왜 ~ 라고 하나" 꼴의 질문은 정리 글이 그 까닭까지 적는지 본다.
-- RFC 의 절 번호가 한 칸씩 어긋난 근거가 있었다(13 의 RFC 2453 §3.1 → §3.4 · §3.8, RFC 4271 §3.1 → §3.2). 근거 목록의 절 번호는 원문의 목차로 본다.
+- RFC 의 근거가 내용을 규정하는 절이 아니라 소개하는 절을 가리키는 곳이 있었다(13 의 RFC 2453 §3.1 → §3.4 · §3.8, RFC 4271 §3.1 → §3.2). 근거 목록의 절 번호는 원문의 목차로 본다.
 - CISA(cisa.gov)와 Cisco 문서는 이 PC 에서 접근 거부로 받아지지 않았다. 같은 출처가 뒤 주제에 나오면 다른 길이 있는지부터 본다.
