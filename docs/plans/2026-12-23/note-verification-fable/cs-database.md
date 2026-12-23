@@ -413,3 +413,96 @@
 - 16 ~ 20번도 문서의 절 번호 · 기본값 · 인용은 거의 다 맞았다. 결함은 (가) 옛 번호로 남은 가리킴말("api-design 03" · "원본 §6"), (나) 질문이 묻는 것의 한 조각이 정답에만 있는 곳, (다) 글이 `[?]` 로 남긴 문장 가운데 소스에서 문구를 찾을 수 있는 것, (라) 범위를 넓게 적은 한 낱말("클러스터 전체")에서 나왔다. `[?]` 는 이 저장소의 약속(확인하지 못한 주장의 표시)이니 지우지 말고, 출처를 찾았을 때만 문장으로 바꾼다.
 - Hibernate 6.6 가이드가 "Jakarta Persistence 에 따르면"이라고 적은 문장은 3.1 기준이다. 3.2(Hibernate 7)에서 달라진 것이 있는지 24 · 52번에서 같은 문장을 보면 `Version.java` 처럼 표준의 소스와 맞춰 본다.
 - 받아 둔 것: CMU 노트 18 ~ 21 · Fall 2023 17, PostgreSQL 17 의 WAL · 백업 장 전부와 `procarray.c` · `xlog.c` · `pg_combinebackup.c`, MySQL 8.4 의 redo · doublewrite · purge · 복구 · `mysqldump` · PITR 절, Hibernate 6.6 가이드 전문, GitLab 포스트모템. 21(복제 전 주제) · 32 · 42 · 57번에서 다시 쓸 수 있다. 웹 아카이브에서 받은 MySQL 문서는 gzip 으로 올 때가 있다 — 풀고 본다.
+
+## 묶음 05 (2026-12-23 · 기준 `0e33505e`)
+
+이 다섯 주제에도 `4-study.md` 가 없다. 새로 받은 출처: HikariCP 6.3.0 태그의 README · `HikariPool.java` · `HikariConfig.java` · `PoolBase.java` · `ConcurrentBag.java` · `ProxyLeakTask.java` · `MicrometerMetricsTracker.java` 와 위키 "About Pool Sizing", PostgreSQL 17 의 19.3 · 50.2 · 53.2 문서와 소스 `proc.c` · `postgres.c` · `timeout.c` · `errcodes.txt`, MySQL 8.4 의 7.1.12.1 · B.3.2.5 · 15.3.3 과 Connector/J 의 네트워크 속성(원 주소가 막혀 웹 아카이브의 원문), node-postgres 의 `pool.mdx` · `client.mdx` · `transactions.mdx` 와 `pg-pool/index.js`, PgBouncer 기능 표, pgjdbc `use.md`, Spring Framework 6.2.x 와 main 의 트랜잭션 문서(adoc) · `JpaTransactionManager.java` · `HibernateJpaDialect.java` · `HibernateJpaVendorAdapter.java` · `DataSourceUtils.java` · `Transactional.java` · `TransactionSynchronization.java` · `AbstractPlatformTransactionManager.java` · `TransactionalEventListener.java` · `LazyConnectionDataSourceProxy.java`, Spring Boot 1.5.x · 2.0.x 의 `DataSourceBuilder.java` 와 3.5.x 의 `JpaBaseConfiguration.java`, Hibernate ORM 6.6 의 `StatefulPersistenceContext.java` · `NativeQueryImpl.java` · `QueryLogging.java` · `StatementPreparerImpl.java`, Jakarta Persistence 3.1 의 연관 어노테이션 넷과 명세, Fowler 카탈로그의 일곱 쪽, Rails 가이드, TypeORM 문서, Spring Data JPA `query-methods.adoc`, JDK 21 `ForkJoinTask.java`. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 21-connection-pooling
+
+본 것: `2-summary.md` 326줄 · `1-question.md` 19줄 · `3-answer.md` 90줄(435줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:72 | 이해 | "DB 쪽 세션이 적은데 풀이 비었다면 누수다." → "DB에서 보면 세션이 거의 다 `idle`인데(하는 일이 없는데) 풀은 전부 `active`라면 누수다." | 질문 8 의 로그는 `total=10, active=10` 이다. 풀이 연 커넥션 열 개는 반납되지 않았어도 DB 에 세션으로 그대로 있으니 "세션이 적다"로는 누수를 가릴 수 없다. 누수된 커넥션은 일을 하지 않아 DB 에서는 `idle` 로 보이고(트랜잭션을 연 채면 2번 항목의 `idle in transaction`), 풀은 빌려 준 것으로 센다. | 고침 |
+| 2-summary.md:155 | 이해 | `setConnectionTimeout(0)` 풀이 줄이 위키의 최소 크기 식과 `Tn` · `Cm` 풀이 사이에 끼어 있었다 → 바로 위의 재현 줄 아래로 옮겼다(글자는 그대로) | 식(`Tn × (Cm − 1) + 1`) 바로 아래 줄이 식의 기호 풀이가 아니어서 `Tn` · `Cm` 풀이가 식과 떨어졌다. | 고침 |
+| 2-summary.md:56 | 문장 | "풀 2개, `connectionTimeout` 1000ms" → "풀 크기 2, …" | 풀이 둘이라는 뜻으로 읽힌다. 출력은 `total=2` 인 풀 하나다. | 고침 |
+
+- 사실: HikariCP 6.3.0 README(`connectionTimeout` 30000 · 최소 250 · `keepaliveTime` 120000 과 "must be less than the `maxLifetime`" · `maxLifetime` 1800000 과 "several seconds shorter than any database or infrastructure imposed connection time limit" · 최소 30000 · "An in-use connection will never be retired" · `minimumIdle` 을 두지 말라는 권고 · `validationTimeout` 5000 과 "must be less than the `connectionTimeout`" · `leakDetectionThreshold` 0 과 2000), `HikariPool.java`(`aliveBypassWindowMs` 500 · `lifeTimeVarianceFactor` 4 와 주석 "default variance upto 25% of the maxLifetime" · 시간 초과 메시지 · `recycle()` 의 `isMarkedEvicted`), `HikariConfig.java`(0 → `Integer.MAX_VALUE` · 250 미만 거부), `ConcurrentBag.java`(`threadList` → `sharedList` 의 CAS → `handoffQueue.poll` · 상태 값 넷 · 머리 주석의 "superior performance to LinkedBlockingQueue"), `ProxyLeakTask.java` 의 경고 문구, 마이크로미터 지표 이름 여섯, 위키("provided by the PostgreSQL project as a starting point" · `((core_count * 2) + effective_spindle_count)` · "9 = ((4 * 2) + 1)" · "there hasn't been any analysis so far regarding how well the formula works with SSDs" · "Axiom: You want a small pool, saturated with threads waiting for connections" · `Tn × (Cm − 1) + 1` 과 8 · 3 → 17 · "not necessarily the optimal pool size, but the minimum required to avoid deadlock"), PostgreSQL 17 50.2("process per user" · postmaster), 19.3.1("typically 100" · 예약 3 과 0 · "can only be set at server start" · "including shared memory"), `postinit.c` 와 `proc.c` 의 두 `FATAL` 문구와 `ERRCODE_TOO_MANY_CONNECTIONS`, MySQL 8.4 7.1.12.1(연결마다 전용 스레드) · B.3.2.5(`max_connections + 1` 과 `CONNECTION_ADMIN`), node-postgres(`max` 10 · `idleTimeoutMillis` 10000 · `connectionTimeoutMillis` 0 · `maxLifetimeSeconds` · `pg-pool/index.js` 의 `if (!this.options.connectionTimeoutMillis) { this._pendingQueue.push(…) }` 와 "timeout exceeded when trying to connect"), PgBouncer 기능 표(`SET/RESET` 과 세션 수준 advisory lock 이 transaction 모드에서 "Never"), Spring Boot 의 기본 풀(1.5.x `DataSourceBuilder` 는 Tomcat 풀이 첫째, 2.0.x 는 Hikari 가 첫째), Spring 의 "Could not open JDBC Connection for transaction"이 글과 같다.
+- 계산: 400 × 0.020 = 8 · 400 × 0.060 = 24 · 97 − 7 = 90 · 90 ÷ 12 = 7.5 → 7 · 2³¹ ms ≈ 24.86일. 정답 9 의 "97번째를 넘기는 순간"은 `postinit.c` 의 검사(자기 자리를 잡은 뒤 남은 자리가 3보다 적으면 거부)로 따져 보아 맞다.
+- 실험 기록(풀 고갈 · 풀 교착 · `wait_timeout`)은 다시 돌리지 못해 읽어서 맞춰 보았다. `waiting=0` 은 시간이 다 된 스레드가 대기 수에서 먼저 빠진 뒤 메시지를 만들기 때문이다(`ConcurrentBag.borrow` 의 `finally`).
+- 문장 다듬기: 1줄(위 표).
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 22-database-side-timeouts
+
+본 것: `2-summary.md` 343줄 · `1-question.md` 19줄 · `3-answer.md` 111줄(473줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:179 | 이해 | "이 절 §2의 "주인 잃은 쿼리"가 쌓인다." → "§2에서 본 쿼리, 곧 클라이언트는 떠났는데 서버에서 계속 도는 "주인 잃은 쿼리"가 쌓인다." | "주인 잃은 쿼리"라는 말은 §2 에 없고 정답 10 의 제목에만 있다. 따옴표로 가리킨 말을 풀어 적었다. | 고침 |
+| 2-summary.md:313 | 이해 | "`maxLifetime` < 경로상 가장 짧은 idle 한도." → 뒤에 "21번이 적은 대로 idle 한도는 `keepaliveTime`을 그보다 짧게 두어도 피할 수 있고, `maxLifetime`으로 맞추는 쪽이 더 보수적이다."를 더했다 | 이 장애는 "21 §장애 4 와 같다"고 적는데 21번의 대처는 `keepaliveTime` 이 먼저이고 `maxLifetime` 은 "더 보수적인 방법"이다. HikariCP README: `keepaliveTime` — "in order to prevent it from being timed out by the database or network infrastructure". <https://github.com/brettwooldridge/HikariCP> | 고침 |
+
+- 사실: PostgreSQL 17 19.11.1(`statement_timeout` "from the time a command arrives at the server until it is completed" · 넷 모두 "A value of zero (the default) disables" · "not recommended because it would affect all sessions" 셋 · `lock_timeout` "applies separately to each lock acquisition attempt" · "rather pointless" · `transaction_timeout` "shorter or equal … the longer timeout is ignored" · "Prepared transactions are not subject to this timeout" · `idle_in_transaction_session_timeout` 의 두 쓰임), 19.3.1 `client_connection_check_interval`("polling the socket" · 기본 0 · "Linux, macOS, illumos and the BSD family" · TCP keepalive 를 함께 맞추라는 문단), 53.2.8(새 연결 · PID 와 비밀 키 · "no direct way to tell whether a cancel request has succeeded"), `postgres.c` 의 메시지 여섯과 `errcodes.txt`(25P03 · 25P04 · 55P03 · 57014 · 57P05), `timeout.c`("Routines to multiplex SIGALRM interrupts for multiple timeout reasons" · "List of active timeouts ordered by their fin_time and priority"), lmgr `README`(규칙 1 "does not conflict with any existing or waiting lock request" · 깨우는 조건 (a)(b) · "Rule (b) ensures that conflicting requests are granted in order of arrival" · soft edge), MySQL 8.4(`max_execution_time` "applies to read-only SELECT statements" · "ignored for SELECT statements in stored programs" · `SET_VAR` Yes, `innodb_lock_wait_timeout` 50 · `SET_VAR` No · "the current statement is rolled back (not the entire transaction)" · `--innodb-rollback-on-timeout` · "does not apply to waits for table locks", `lock_wait_timeout` 31536000, 15.3.3), pgjdbc(`socketTimeout` 초 · 기본 0 · `cancelSignalTimeout` 10 · "sent out of band over its own connection"), Connector/J(`socketTimeout` 밀리초 · 기본 0), node-postgres 의 `Client` 설정 주석 넷, Spring 6.2.x `DataSourceUtils.applyTimeout`(`stmt.setQueryTimeout(holder.getTimeToLiveInSeconds())`) · `HibernateJpaDialect`(`session.getTransaction().setTimeout`), Hibernate 6.6 `StatementPreparerImpl.setStatementTimeout`, PgBouncer 기능 표가 글과 같다.
+- 실험 기록(소켓 타임아웃과 쿼리 타임아웃 · 락 대기열 · 25P03 · 1205)은 다시 돌리지 못해 읽어서 맞춰 보았다. 정리 글 · 정답의 수치(2023ms · 2013ms · 2047ms · pid)는 서로 어긋나지 않는다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 23-orm-and-n-plus-one
+
+본 것: `2-summary.md` 265줄 · `1-question.md` 18줄 · `3-answer.md` 70줄(353줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:5 · 68 | 이해 | "(원고 §1)" → "(원고 [jpa.md](…) §1 — 아래의 "원고 §N"은 모두 이 글의 절이다)" · "원본 [jpa.md]" → "원고 [jpa.md]" | "원고"가 어느 글인지는 맨 끝 절에 가서야 나오고, 같은 글을 한 곳은 "원본"이라 불렀다. 가리키는 글은 `engineering/data-access/jpa.md` 이고 §1 · §2 · §4 · §5 의 제목이 글과 맞는다. | 고침 |
+| 2-summary.md:64 ~ 67 | 이해 | "flush가 일어나는 때는 셋이다" 아래 목록이 넷이었다 → 넷째 줄("겹치지 않는 테이블을 조회하면 flush하지 않는다")을 둘째 줄(겹치는 JPQL/HQL 쿼리 직전) 뒤로 붙이고 절 번호 7.1.2 를 적었다 | 넷째 줄은 flush 가 일어나는 때가 아니라 둘째의 단서다. Hibernate 6.6 가이드 7.1.2: "The reason why the Advertisement entity query didn’t trigger a flush is that there’s no overlapping between the Advertisement and the Person tables". | 고침 |
+
+- 사실: Hibernate 6.6 가이드 6.2.2("walk every entity associated with the persistence context" · "a performance-inhibiting approach" · 바이트코드 강화), 7.1 의 세 절과 예 441 ~ 443, 16.3.7("Read-only entities are skipped by the dirty checking mechanism"), "As of Hibernate 6, duplicate results arising from the use of join fetch are automatically removed by Hibernate in memory", "must retrieve all matching results from the database and apply the limit in memory", A.17.4(기본 false), "The effect of an update or delete statement is not reflected in the persistence context …" 와 "It is the responsibility of the application …", "fetch all the required associations prior to closing the Persistence Context", 소스 `StatefulPersistenceContext`(`private HashMap<EntityKey, EntityHolderImpl> entitiesByKey;`) · `QueryLogging`(`"firstResult/maxResults specified with collection fetch; applying in memory", id = 90003004`), Jakarta Persistence 3.1 의 `fetch()` 기본값 넷, Spring 6.2.x `HibernateJpaVendorAdapter`(`jpaProperties.put(AvailableSettings.CONNECTION_HANDLING, PhysicalConnectionHandlingMode.DELAYED_ACQUISITION_AND_HOLD)` · JTA 는 제외), Spring Boot 3.5.x `JpaBaseConfiguration`(`@ConditionalOnBooleanProperty(name = "spring.jpa.open-in-view", matchIfMissing = true)`)이 글과 같다.
+- 네이티브 SQL 의 flush(2-summary.md:67): 가이드 7.1.3 의 글은 "by default, the Session API will trigger a flush automatically when executing a native query"인데 바로 아래 예 442 는 flush 되지 않는 것을 보이고 "To flush the Session, the query must use a synchronization"이라고 적어 가이드 안에서 서로 어긋난다. 정리 글은 예 쪽을 따랐고 소스와 맞다 — `NativeQueryImpl.shouldFlush`: `if ( effectiveFlushMode == FlushMode.AUTO ) { return getSession().getFactory().getSessionFactoryOptions().isJpaBootstrap(); }`. 고치지 않았다.
+- 계산: 1 + 100 = 101 · 1 + ⌈100 ÷ 30⌉ = 5 · 100 × 5 = 500행 · 1 + ⌈5 ÷ 2⌉ = 4.
+- 실험 기록(문장 수 6 → 2 → 1 · EAGER 의 추가 5문장 · HHH90003004)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 24-transaction-boundaries-in-app-code
+
+본 것: `2-summary.md` 367줄 · `1-question.md` 19줄 · `3-answer.md` 87줄(473줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:179 | 사실 | "`HibernateJpaDialect.prepareFlushMode`가 readOnly면 `FlushMode.MANUAL`로 바꾸고, 트랜잭션 로컬 EntityManager면 `session.setDefaultReadOnly(true)`를 부른다." → "`prepareFlushMode`가 readOnly면 `FlushMode.MANUAL`로 바꾼다. 이것을 부르는 `beginTransaction`은 트랜잭션 로컬 EntityManager이고 readOnly면 `session.setDefaultReadOnly(true)`도 부른다." | `setDefaultReadOnly` 를 부르는 곳은 `prepareFlushMode` 가 아니라 `beginTransaction` 이다. Spring 6.2.x: `FlushMode previousFlushMode = prepareFlushMode(session, definition.isReadOnly()); if (definition instanceof ResourceTransactionDefinition rtd && rtd.isLocalResource()) { previousFlushMode = null; if (definition.isReadOnly()) { session.setDefaultReadOnly(true); } }`. <https://github.com/spring-projects/spring-framework/blob/6.2.x/spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaDialect.java> | 고침 |
+| 3-answer.md:66 ~ 70 | 질문정답 | 질문 8 은 "두 가지 주의점"을 묻는데 정답의 주의점이 셋이었다 → "트랜잭션이 없으면 호출되지 않는다"를 동작 쪽으로 옮기고 주의점을 `afterCommit` javadoc 의 둘로 맞췄다 | 정리 글 198줄이 "주의 둘(`TransactionSynchronization.afterCommit` javadoc)"로 자원이 묶여 있음과 예외의 전파를 들고, 트랜잭션이 없을 때의 동작은 그 앞줄에서 따로 적는다. javadoc: "Use PROPAGATION_REQUIRES_NEW for any transactional operation that is called from here" · "will be propagated to the caller". | 고침 |
+
+- 사실: Spring 6.2.x 문서 "Using @Transactional"("only external method calls coming in through the proxy are intercepted" · `@PostConstruct` · "Consider using AspectJ mode" · "merely metadata"), "Rolling Back"("only in the case of runtime, unchecked exceptions" · Vavr `Try` · "As of Spring Framework 6.1 … `CompletableFuture` (and general `Future`) return values … exceptionally completed at the time of being returned"), "Transaction Propagation"("silently ignoring the local isolation level, timeout value, or read-only flag" · `validateExistingTransaction` · `UnexpectedRollbackException` 의 취지 · "exceeding the number of concurrent threads by at least 1" · NESTED 와 JDBC savepoints), "Transaction-bound Events"(phase 넷 · "the listener is not invoked at all" · `fallbackExecution`), 반응형의 Reactor context, javadoc(`readOnly` "just serves as a hint … not necessarily cause failure of write access attempts … silently ignore the hint" · `afterCommit` · `setEnforceReadOnly` 의 "SET TRANSACTION READ ONLY" · `LazyConnectionDataSourceProxy` "not until first creation of a Statement"), `JpaTransactionManager`(6.2.x 는 `setNestedTransactionAllowed(true)` 와 "defaults to "true" but should rather be "false" … As of Spring Framework 7.0, the default will be "false"", main 은 "defaults to "false"" 이고 생성자의 그 줄이 없다), `HibernateJpaDialect.beginTransaction` 의 `prepareConnection` 과 `ON_CLOSE` 조건, `AbstractPlatformTransactionManager` 의 로그와 예외 문구 다섯, pgjdbc `readOnlyMode`(기본 `transaction` · "sending `BEGIN READ ONLY`"), node-postgres "Transactions"("You must use the same client instance for all statements within a transaction … Do not use transactions with the pool.query method"), JDK 21 `ForkJoinTask.invoke()`("Commences performing this task, awaits its completion if necessary")가 글과 같다.
+- 계산: 20 × (2 − 1) + 1 = 21.
+- 실험 기록(프록시 클래스 이름 · 자기 호출 · 롤백 규칙 · 55P03 · 풀 고갈)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 25-data-source-patterns
+
+본 것: `2-summary.md` 281줄 · `1-question.md` 18줄 · `3-answer.md` 78줄(377줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:208 | 질문정답 | (없음) → 선택지 (b) `orm.xml` 아래에 "→ 대신 XML을 따로 유지해야 하고, 이름을 바꿀 때 리팩터링 도구가 덜 돕는다"를 더했다 | 질문 8 이 선택지 셋의 "각각의 비용"을 묻는데 (a) · (c)의 비용만 정리 글에 있고 (b)의 비용은 정답 8 에만 있었다. | 고침 |
+| 2-summary.md:116 | 이해 | 표의 "DB 없이 규칙 테스트" 칸 "스크립트를 목(mock)으로" → "게이트웨이를 목(mock)으로 바꾸면 된다" | 게이트웨이 구조에서 규칙은 스크립트에 있고 DB 를 아는 것은 게이트웨이다. 규칙을 DB 없이 돌리려면 바꿔 끼울 것은 게이트웨이다. | 고침 |
+| 3-answer.md:22 | 문장 | 정답 3 의 첫 줄에서 "테스트가 느려지고, 데이터 준비가 필요하다."가 단서 문장(규칙과 저장을 나누면 따로 테스트할 수 있다) 뒤에 있었다 → 앞 문장(DB 가 필요하다) 바로 뒤로 옮겼다 | 단서 뒤에 오면 "나눠 두어도 느려진다"로 읽힌다. 낱말은 그대로다. | 고침 |
+| 2-summary.md (동작·원리 · 적용) | 구조 | 이 주제에는 `### 실험: …` 절이 없다. 쿼리 객체의 `toSql` 을 돌린 출력(정답 6 이 "로컬에서 Java 21로 실행해 확인"이라고 적은 것)을 라벨을 붙여 실험 절로 싣는 안 | `cs/README.md` 3절 "편마다 실행으로 보일 수 있는 핵심 주장을 1개 이상 싣는다". 절을 더하는 일이라 고치지 않았다. | 제안 |
+
+- 사실: Fowler 카탈로그의 일곱 쪽(Table Data Gateway "One instance handles all the rows in the table" · "Mixing SQL in application logic can cause several problems …" · Row Data Gateway "Testing is awkward too since, if your in-memory objects are tied to a database, tests are slower to run" · Active Record "the most obvious approach" · Data Mapper "keeping them independent of each other and the mapper itself" · "needn't know even that there's a database present" · Metadata Mapping "a simple tabular form" · Query Object "an interpreter" · Repository "acting like an in-memory domain object collection" · "one-way dependency" · 쪽마다의 장 번호 10 · 13), Jakarta Persistence 3.1 명세의 6장 Criteria API · 12장 XML Object/Relational Mapping Descriptor, Rails 가이드("The Active Record pattern is described by Martin Fowler in the book …"), TypeORM("In TypeORM you can use both the Active Record and the Data Mapper patterns" · `BaseEntity`), Spring Data JPA("the method name parser does not support the keyword one wants to use or the method name would get unnecessarily ugly" · 이름 있는 쿼리 · `@Query`), 원고 `spring-data-jdbc.md` §6 의 제목과 `comparison.md` 의 "그래프 저장이냐 조건부 상태 전이냐"가 글과 같다.
+- 코드 예: `toSql` 은 이 PC 의 JDK(8)로 돌리지 못해 같은 재귀를 Python 으로 옮겨 돌렸다 — `status = ? AND (amount > ? OR vip = ?)` · `[PAID, 1000, true]` 로 글과 같다. 왼쪽이 `Or` 인 트리로도 돌려 괄호가 붙는 것을 보았다(`(a = ? OR b = ?) AND c = ? AND d = ?`).
+- 문장 다듬기: 1줄(위 표).
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 05 의 합과 검사
+
+- 본 줄 수 2,111. 고침: 사실 1 · 질문정답 2 · 낡음 0 · 이해 7 · 문장 2. 제안 1(구조) · 확인하지 못함 0. 질문 글(`1-question.md`)은 고치지 않았다.
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 9 · 10 · 9)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 다음 묶음이 알아야 할 것 (묶음 05 뒤)
+
+- 21 ~ 25번은 기본값 · 문서 인용 · 소스의 문구가 거의 다 맞았다(HikariCP · PostgreSQL · MySQL · Spring · Hibernate · Fowler 카탈로그를 모두 열어 대조). 결함은 (가) 질문이 센 수("두 가지" · "각각의")와 정답 · 정리 글의 수가 어긋나는 곳, (나) "셋이다" 뒤의 목록이 넷인 곳처럼 목록과 머리말이 어긋나는 곳, (다) 소스의 메서드 이름을 한 줄에 둘 적으며 일을 잘못 나눈 곳, (라) 다른 주제의 규칙을 줄여 옮기다 좁아진 곳에서 나왔다.
+- Hibernate 6.6 가이드 7.1.3 은 글과 예가 서로 어긋난다(네이티브 부트스트랩의 `Session` 이 네이티브 쿼리 앞에서 flush 하는가). 소스(`NativeQueryImpl.shouldFlush`)가 기준이다. 51 · 52번이 같은 대목을 쓰면 소스로 본다.
+- Spring Framework 7.0 에서 바뀐 것: `JpaTransactionManager` 의 `nestedTransactionAllowed` 기본이 false(24번은 이미 적었다). 받아 둔 것: Spring 6.2.x 와 main 의 트랜잭션 문서 다섯과 소스, HikariCP 6.3.0 소스, Fowler 카탈로그 일곱 쪽, pgjdbc · node-postgres · PgBouncer 문서 — 26(스키마 이관의 `lock_timeout`) · 51 · 52 · 56번에서 다시 쓸 수 있다.
