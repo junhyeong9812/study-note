@@ -352,3 +352,83 @@
 - 되풀이되는 꼴 둘: 질문이 "셋을 정의하라" · "왜 함께 쓰나"를 묻는데 그 가운데 한 조각이 정답에만 있다(16 의 질문 2 · 18 의 질문 7) · Reference 의 처방을 옮긴 표의 한 칸이 원문보다 좁다(18 의 "양방향").
 - DDD Crew 저장소 셋 · Azure 의 ACL 문서 · Leanpub 의 책 쪽 · Brandolini 2013년 글은 오늘도 글이 적은 그대로다. `21-cqrs` 부터 이 출처들을 다시 쓰면 받아 둔 것으로 대조할 수 있다.
 - 16 ~ 20 의 실험은 원본 코드가 저장소에 없어 출력을 그림 · 관찰과 손으로 맞췄다. 시간대 계산은 Python `zoneinfo` 로도 옮겨 돌릴 수 있다.
+
+## 묶음 05 (21 ~ 25)
+
+- 기준: 묶음 04 의 끝 bf27bb20(`origin/main` a6b11ef7 위) · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과 · 생성 문서 비교 통과.
+- 이 다섯 주제에도 `4-study.md` 가 없어 세 파일만 봤다.
+- 실험: 다섯 주제의 실험은 PostgreSQL 17.11 컨테이너와 JDK 21 에서 돌린 것이라 다시 돌리지 못했다(Docker 를 쓰지 않았고 원본 스크립트가 저장소에 없다). 출력을 그림 · 관찰 · 정답의 수와 손으로 대조했다 — 21 의 누락 수와 대기 시간, 22 의 40 = 33 + 7 과 주문 3 의 10,300 × 0.90 = 9,270, 23 의 599 + 403 = 1,002 와 `TreeMap` 네 줄(시각을 +09 로 옮겨 구간과 맞춤), 24 의 전표 번호 1 · 4 · 5 와 동시 이체 세 경우의 잔액 · 커밋 시간의 배수(14,307 / 2,412 ≈ 5.9 · 19,536 / 3,472 ≈ 5.6), 25 의 총액 차 16,873 = 5,171 + 2,651 + 8,571 + 5,000 − 4,519 − 1 과 `EXCEPT` 두 방향의 줄 · 분류별 건수의 합 1,001.
+- 대조한 출처(직접 받음, 2026-12-23): Fowler bliki `CQRS` · `CommandQuerySeparation`(묶음 01 에서 받은 것) · eaaDev 의 `Effectivity` · `TemporalProperty` · `AccountingTransaction` · `AccountingNarrative` · 목록 쪽 · Evans 『DDD Reference』(2015) 감사의 글 · W3C PROV-DM · PostgreSQL 17 문서(9장 목차 · 9.17 · 9.28.10 · 8장 목차 · 8.5 · 8.14 · 부록 F 목차 · CREATE TRIGGER · 13.2 · 7.2 · 7.4 · 19.6 의 `max_slot_wal_keep_size`) · PostgreSQL 18 릴리스 노트 · Square 개발자 블로그의 Books 글 · Modern Treasury "Accounting for Developers, Part I" · InformIT 의 『Analysis Patterns』 목차 · Stripe 문서 셋(Payout reconciliation report · 보고서 열 설명 · Idempotent requests) · 토스페이먼츠 API 레퍼런스. 받아 둔 원문은 저장소에 싣지 않았다.
+- 열지 못한 것: Kleppmann 『DDIA』 12장 본문 · Meyer 의 책 · Fowler 『Analysis Patterns』 본문. 글이 그 대목마다 "발췌로 확인 · 본문 미열람" · "목차로 확인"이라 적어 두었고 그 표시는 그대로 맞다(새로 확인하지 못한 의심은 없다).
+
+### 21-cqrs
+
+- 본 것: `2-summary.md` 285줄 · `1-question.md` 19줄 · `3-answer.md` 65줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:161 | 이해 | "위치가 단조 증가한다는 가정이 시퀀스 구멍에서 깨진다(실험)." → "\"위치보다 작은 seq는 모두 이미 읽었다\"는 가정이 시퀀스 구멍에서 깨진다(실험 — 위치 자체는 계속 커지기만 했다)." | 같은 글의 실험 그림에서 체크포인트는 40 → 42 로 커지기만 한다. 깨진 것은 "42 아래는 다 읽었다"는 가정이다(41 이 뒤늦게 커밋된다) — 앞 문장은 실험과 맞지 않았다 | 고침 |
+| 2-summary.md:162 | 이해 | "`Hash Anti Join`(해시 반조인)" → "`Hash Anti Join`(해시 안티 조인 — 짝이 없는 행만 남기는 조인)" | "반조인"은 흔히 세미 조인(semi join)을 가리키는 말이라 안티 조인의 풀이로 쓰면 거꾸로 읽힌다. 풀이 없이 나온 직역 낱말 | 고침 |
+
+- 맞음을 확인한 것: Fowler `CQRS` 의 날짜(14 July 2011) · "It's a pattern that I first heard described by Greg Young." · "you can use a different model to update information than the model you use to read information" · "beware that for most systems CQRS adds risky complexity" · "split that conceptual model into separate models for update and display, which it refers to as Command and Query respectively following the vocabulary of CommandQuerySeparation" · "so far the majority of cases I've run into have not been so good, with CQRS seen as a significant force for getting a software system into serious difficulties" · "CQRS should only be used on specific portions of a system (a BoundedContext in DDD lingo)" · `CommandQuerySeparation` 의 "The term 'command query separation' was coined by Bertrand Meyer in his book “Object Oriented Software Construction”" · Reference 감사의 글의 "Let me start with Greg Young, Udi Dahan and the people inspired by them, for CQRS and Event Sourcing." · PostgreSQL 17 의 절 번호 9.17 · 9.28.10 과 "the value obtained by nextval is not reclaimed for re-use if the calling transaction later aborts. This means that transaction aborts or database crashes can result in gaps in the sequence of assigned values." · `max_slot_wal_keep_size` 의 "the standby using the slot may no longer be able to continue replication due to removal of required WAL files" · 다른 글을 가리키는 자리 넷(distributed/20 의 실험 이름과 p50 15ms · max 3006ms · database/32 의 절 이름 · distributed/16 의 3절과 장애 5 · server-design/03 의 3절 · 4절과 표의 "CDC ✅ 유실 없음, 순서 보장").
+- 문장 다듬기: 2줄 — "집필 3회 + 사실 점검 재실행 3회에서 14~25건" → "집필 3회 + 재실행 3회에서 14~25건"(94줄 · 실험 목록 282줄도 같은 꼴 — 정답 4 의 표기와 맞췄다).
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 2 · 구조 제안 0 · 확인하지 못함 0.
+
+### 22-decision-log-and-provenance
+
+- 본 것: `2-summary.md` 284줄 · `1-question.md` 19줄 · `3-answer.md` 63줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:38 | 이해 | 결정 레코드 그림의 "seq 40"(주문 3 의 행) → "seq 3" | 같은 글의 해시 체인 실험 출력에서 seq 40 은 주문 40 의 행이다(`40 | 40 | t | f`). 그림의 나머지 값(주문 3 · 10,300 · 9,270 · 09:03+09)은 실험의 주문 3 행과 같으므로 seq 만 다른 행의 것이었다. 실험의 원본 스크립트는 열지 못했고, 글 안의 두 자리를 맞춘 것이다 | 고침 |
+
+- 맞음을 확인한 것: PROV-DM 의 판(W3C Recommendation 30 April 2013)과 정의 "provenance is defined as a record that describes the people, institutions, entities, and activities involved in producing, influencing, or delivering a piece of data or a thing" · 관계의 방향(`wasGeneratedBy` · `used` · `wasDerivedFrom` · `wasAssociatedWith`) · PostgreSQL 17 의 절 번호 9.5 · 8.14 · 8.5.1.3 과 "jsonb does not preserve white space, does not preserve the order of object keys, and does not keep duplicate object keys. If duplicate keys are specified in the input, only the last value is kept." · "When a timestamp with time zone value is output, it is always converted from UTC to the current timezone zone, and displayed as local time in that zone." · 실험의 수(GOLD 33 + 새 GOLD 7 = 40 · 주문 3 의 00:03:00+00 = 09:03+09) · reliability/18 의 4 · 5 · 6절과 "WARN 에서 환불 승인 0/100".
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 23-versioned-rules-and-effective-dating
+
+- 본 것: `2-summary.md` 317줄 · `1-question.md` 19줄 · `3-answer.md` 71줄. 사실 · 질문과 정답 · 낡음 · 이해에서 고친 곳 없음.
+- 맞음을 확인한 것: Fowler `Effectivity` 의 "Add a time period to an object to show when it is effective." 와 날짜(07 March 2004) · `Temporal Property` 의 날짜(07 March 2004) · 두 글 머리의 "this material is very much in draft form" · PostgreSQL 17 의 절 번호 8.17 · F.8 btree_gist · PostgreSQL 18 릴리스 노트의 "Allow the specification of non-overlapping PRIMARY KEY, UNIQUE, and foreign key constraints … This is specified by WITHOUT OVERLAPS for PRIMARY KEY and UNIQUE" · 실험의 수(599 + 403 = 1,002 · 주문 1001 의 3,000 / 3,500 · 72건 가운데 00:00 ~ 02:59 의 36건) · `TreeMap` 출력 네 줄(UTC 시각을 +09 로 옮기면 첫 판 이전 · v1 의 끝 1마이크로초 전 · v2 의 시작 · v3 의 시작) · advanced/09 의 규칙 ① ② 와 `MissingPolicy` · database/50 의 3 · 4 · 5절.
+- 문장 다듬기: 3줄 — "입력 스냅숏" → "입력 스냅샷"(정리 글 80줄 · 정답 7 — 가리키는 22 의 표기와 맞춤) · "스키마(핵심, `scratchpad/dm/12/exp23.sql`):" → "스키마(핵심, 실험 목록의 `exp23.sql`):"(저장소에 없는 작업 자리의 경로를 뺐다).
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 3 · 구조 제안 0 · 확인하지 못함 0.
+
+### 24-double-entry-ledger
+
+- 본 것: `2-summary.md` 445줄 · `1-question.md` 19줄 · `3-answer.md` 94줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:135 | 이해 | "분개 두 줄을 넣는 사이에는 합이 0이 아니다. 문장마다 검사하면 첫 줄에서 거절된다." → "분개를 한 줄씩 따로 넣으면 그 사이에는 합이 0이 아니다. 문장마다 검사하면 첫 줄에서 거절된다." | 같은 글의 `transfer` 함수는 두 줄을 한 `INSERT` 문장으로 넣는다 — 그 경우에는 문장 끝 검사도 통과하므로 "한 줄씩 따로 넣을 때"로 한정해야 맞다. 정답 3 은 이미 "분개를 한 줄씩 넣으면"이라 적는다. PostgreSQL 17 CREATE TRIGGER: "They can be fired either at the end of the statement causing the triggering event, or at the end of the containing transaction" | 고침 |
+| 2-summary.md:371 | 이해 | "대략 제곱으로 자란다(해석)." → "대략 제곱으로 자란다(해석 — 딱 제곱이면 2배에 4배인데 실측은 그보다 컸다)." | 앞 문장의 실측은 2배에 약 5.5 ~ 5.9배다(표의 값으로 14,307 / 2,412 ≈ 5.9 · 19,536 / 3,472 ≈ 5.6). 제곱이면 4배라 읽는 사람이 수가 안 맞는다고 느낀다 — 어긋남을 글에 드러냈다 | 고침 |
+
+- 맞음을 확인한 것: Fowler `Accounting Transaction` 의 "Link two (or more) entries together so that the total of all entries in a transaction is zero" · 날짜(22 January 2005) · "A two-legged transaction only ever has two entries … A multi-legged transaction allows any number of entries" · `AccountingNarrative` 의 세 Adjustment 문장("With Reversal Adjustment you leave the incorrect Accounting Transactions in place, but for each one you post an opposite Accounting Entry to cancel it out." · "leads to lots of entries that just cancel each other out" · Replacement 의 "you lose history of Accounting Transactions within the accounting framework. (You still can reconstitute it used Parallel Model, but that's not as direct.)") · eaaDev 목록의 Accounting Patterns 여섯(Posting Rule 없음) · InformIT 목차의 6장 "Inventory and Accounting" 과 "Posting Rules. … Posting Rule Execution. Posting Rules for Many Accounts." · Square 글의 날짜(October 16, 2019) · 지은이 · "all transactions (which we call “journal entries”) must balance to 0" · "effectively append-only and immutable once stored" · "a monotonic counter for each book reflecting its current version" · Modern Treasury 글의 날짜(펴냄 2022-08-17 · 고침 2025-08-13 — 오늘도 같다) · "Debit normal accounts increase with a debit entry and decrease with a credit entry." · "it's more accurate to store immutable transactions and always compute balances from those transactions" · PostgreSQL 17 의 "Constraint triggers must be AFTER ROW triggers on plain tables" · "triggers may be defined to fire for TRUNCATE, though only FOR EACH STATEMENT" · 13.2.1 의 "The search condition of the command (the WHERE clause) is re-evaluated" · 13.2.2 의 "a snapshot as of the start of the first non-transaction-control statement in the transaction" 와 "(and actually updated or deleted the row, not just locked it)" · 9.17 의 `ON CONFLICT` 로도 번호가 빈다는 문장 · reliability/04 의 F-22 · F-23 · 스냅샷 측정의 범위(11.770 / 9.975ms · 1.464 / 1.450ms).
+- 정답 7 의 Difference Adjustment 풀이("전표 수는 적지만 원래 맞는 값이 한 전표에 드러나지 않는다")는 글쓴이의 풀이이고 틀리지 않다. Fowler 가 든 단점은 "more complicated to do" 다 — 고치지 않았다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 25-reconciliation
+
+- 본 것: `2-summary.md` 351줄 · `1-question.md` 19줄 · `3-answer.md` 90줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:272 | 낡음 | "Stripe 문서는 키를 최소 24시간 뒤 정리할 수 있고, 정리된 뒤 같은 키를 쓰면 새 요청으로 처리한다고 적는다. 키가 정리된 뒤의 재시도는 …" → "Stripe 문서는 API v1에서 만든 지 24시간 이상 된 키를 자동으로 지우고, 지워진 뒤 같은 키를 쓰면 새 요청으로 처리한다고 적는다. 키가 지워진 뒤의 재시도는 …" | 오늘의 문서: "For API v1, Stripe automatically removes keys after they're at least 24 hours old. If you reuse a key after Stripe removes it, Stripe treats the request as new." <https://docs.stripe.com/api/idempotent_requests> — "지울 수 있다"가 "자동으로 지운다"로 바뀌었고 API v1 에 한정됐다 | 고침 |
+| 2-summary.md:342 | 낡음 | 근거 줄의 "키는 최소 24시간 뒤 정리 가능" → "API v1은 24시간 이상 된 키를 자동으로 지움" | 위와 같다 | 고침 |
+| 3-answer.md:67 (정답 7) | 낡음 | "Stripe 문서: 키는 최소 24시간 뒤 정리될 수 있고, 정리된 뒤 같은 키를 쓰면 새 요청으로 처리된다." → "Stripe 문서: API v1에서는 만든 지 24시간 이상 된 키가 자동으로 지워지고, 지워진 뒤 같은 키를 쓰면 새 요청으로 처리된다." | 위와 같다 | 고침 |
+
+- 맞음을 확인한 것: Stripe 보고서 문서의 "The Payout reconciliation report helps you match the payouts you receive in your bank account with the batches of payments and other transactions that they relate to." · "only available if you have Automatic payouts enabled" · "If you use manual payouts … see the Balance report instead." · "reports in the Stripe Dashboard are always for a complete day" · "Report data follows a separate processing schedule" · 열 설명의 "Dates in the requested timezone, or UTC if not provided." · 멱등 문서의 "Stripe saves the status code and body of the first request … Retries with the same key return the saved response" · 토스페이먼츠 레퍼런스의 `GET /v1/payments/orders/{orderId}`("승인된 결제를 orderId 로 조회합니다") · `GET /v1/settlements` 의 `dateType`("soldDate(정산 매출일)나 paidOutDate(정산 지급일) 중 하나") · PostgreSQL 17 의 절 번호 7.2.1.1 · 7.4 와 "duplicates are eliminated unless EXCEPT ALL is used" · 실험의 수(위 — 총액 차의 분해 · `EXCEPT` 에 O303 이 없는 까닭 · `EXCEPT ALL` 여섯 줄 · 993 + 8 = 1,001 · 376 = 375 + O202) · 날짜 경계 그림의 9시간 두 구간 · advanced/18 의 2,893 / 6,000 · reliability/04 의 F-20 · F-21("대사 + 대사가 도는지 감시") · F-23.
+- 문장 다듬기: 1줄 — "그 지급에 묶인 거래 묶음과 맞추게 한다" → "그 지급에 들어 있는 거래 묶음과 맞추게 한다".
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 3 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 05 의 합
+
+- 본 줄 수 2,160 · 고침: 사실 0 · 질문정답 0 · 낡음 3 · 이해 5 · 문장 6줄 · 제안 0 · 확인하지 못함 0.
+- 질문의 글(`1-question.md`)은 고치지 않았다. 제목 줄 · 질문 번호와 수(다섯 모두 10) · 정답 번호 · 파일 목록은 `origin/main` 과 같다.
+- 다른 영역에 알릴 것: `cs/reliability/13-idempotency` 의 정리 글 37줄 · 294줄과 정답 24줄이 Stripe 의 멱등 키를 "24시간 이상 지나면 지울 수 있다"로 적는다 — 오늘의 문서는 "API v1 은 24시간 이상 된 키를 자동으로 지운다"이다(이 묶음에서는 고치지 않았다).
+
+### 다음 묶음이 알아야 할 것
+
+- 되풀이되는 꼴 셋: 글 안의 그림이 실험 출력의 한 행을 옮기면서 한 칸만 다른 행의 값을 쓴다(22 의 seq) · "해석" 줄의 어림(제곱)이 바로 앞의 실측 배수와 어긋난다(24) · 바깥 제품 문서(Stripe)의 "~ 할 수 있다"가 그 사이 "자동으로 ~ 한다"로 바뀐다(25).
+- PostgreSQL 17 문서의 절 번호(7.2.1.1 · 7.4 · 8.5.1.3 · 8.14 · 8.17 · 9.5 · 9.17 · 9.28.10 · 13.2.1 · 13.2.2 · F.8)는 오늘도 글이 적은 그대로다. `26` 부터 같은 번호가 나오면 받아 둔 것으로 대조할 수 있다.
+- 21 ~ 25 의 실험은 PostgreSQL 컨테이너의 것이라 다시 돌리지 못했다. 수는 출력끼리 · 출력과 관찰 사이의 덧셈과 뺄셈으로 맞췄다.
