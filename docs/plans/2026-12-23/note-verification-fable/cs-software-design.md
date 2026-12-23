@@ -596,3 +596,115 @@
 - 그림에 "위 · 아래"로 방향을 말한 줄은 그림이 실제로 그 차례로 그려져 있는지 본다(28).
 - 실험의 코드가 "…"로 줄여진 주제는 출력의 수를 다시 세지 못한다 — 세는 규칙만 도구의 소스로 확인하고 "확인하지 못함"으로 적는다(28 의 PMD 수).
 - 31 이후가 같은 카탈로그(Industrial Logic · martinfowler.com `eaaCatalog` · microservices.io · Azure 「Cloud design patterns」)를 든다면 이번에 받아 둔 원문과 같은 식으로 본다. `engineering/design-patterns-gof` 의 「관련 자료」에는 『Refactoring to Patterns』의 저자가 아직 Fowler 로 적혀 있다(다른 영역 — 27 이 그 틀림을 밝혀 둔다).
+
+## 묶음 07 (2026-12-23) — 31 ~ 35
+
+기준: `origin/main` a6b11ef7 · 묶음 시작 때의 작업 브랜치 끝 0d407ca4 · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 나머지 검사는 아래 "묶음 07 의 합"에 적었다. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다.
+
+### 31-antipatterns
+
+본 것: `2-summary.md` 314줄 · `1-question.md` 17줄 · `3-answer.md` 73줄.
+
+대조한 출처: Wikipedia "Anti-pattern" 원문("The term, coined in 1995 by Andrew Koenig" · "The 1998 book AntiPatterns popularized the idea" · 참고 문헌의 `Journal of Object-Oriented Programming` `volume=8 |issue=1|pages=46–48` · 인용문 "An antipattern is just like a pattern, except that instead of a solution it gives something that looks superficially like a solution, but isn't one.") · Wikipedia "God object" 원문(아래 표 · Riel 의 3.2 인용 "Do not create god classes/objects in your system. Be very suspicious of an abstraction whose name contains Driver, Manager, System, or Subsystem.") · Foote · Yoder "Big Ball of Mud" <http://www.laputan.org/mud/mud.html>("A BIG BALL OF MUD is haphazardly structured, sprawling, sloppy, duct-tape and bailing wire, spaghetti code jungle" · "Information is shared promiscuously among distant elements of the system, often to the point where nearly all the important information becomes global or duplicated." · "the de-facto standard software architecture" · "this most frequently deployed of software architectures" · 힘 여덟 Time · Cost · Experience · Skill · Visibility · Complexity · Change · Scale · "Technical Report #WUCS-97-34" · "Chapter 29 Pattern Languages of Program Design 4") · JDK 21 `HashMap` API 문서("Note that this implementation is not synchronized. If multiple threads access a hash map concurrently, and at least one of the threads modifies the map structurally, it must be synchronized externally.") · openjdk/jdk21u 의 `jdk-21.0.12-ga` 꼬리표 `HashMap.java`(스레드 덤프의 줄 번호 여섯 — 618 `putVal(…)` · 669 `resize()` · 720 `split(…)` · 2104 `balanceInsertion(…)` · 2339 `treeify(tab)` · 2398 이 모두 그 줄에 그 호출로 있다) · ArchUnit 사용 안내(`slices().matching("com.myapp.(*)..").should().beFreeOfCycles()`) · JDK 21 `jdeps` 문서(`-verbose:package` 가 있고 순환을 알리는 옵션은 없다). 실험의 수는 다시 셌다 — 카운트의 40회 범위(219,162 ~ 303,651 과 215,829 ~ 327,778 → 약 21.6만 ~ 32.8만) · `size()` 의 범위(3,464 ~ 5,450 과 3,641 ~ 6,468 → 3,464 ~ 6,468) · 출력 다섯 줄의 값이 범위 안 · 21 + 20 = 41회 · 테스트 넷(둘 + 둘) 가운데 실패 하나. 30 을 가리키는 수(변경 3 — 1파일 대 2파일)는 30 의 실험 출력과 같다. 실험(JDK 21 · git)은 다시 돌리지 못해 읽어서 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:52 | 사실 | "너무 많은 종류를 참조하고, 서로 관련 없는 메서드를 많이 가진 객체" → "서로 다른 타입을 너무 많이 참조하거나, 서로 관련 없는 메서드를 너무 많이 가졌거나, 둘 다인 객체" | Wikipedia "God object": "an object that references a large number of distinct types, has too many unrelated or uncategorized methods, or some combination of both". 원문은 "또는"인데 옮긴 글은 둘을 다 갖춰야 하는 것으로 좁혀 읽혔다. | 고침 |
+| `2-summary.md`:23 | 구조 | 제목의 넷(God Object · 싱글턴 남용 · Big Ball of Mud · 과설계) 가운데 Big Ball of Mud 만 제 절이 없고, 그 정의가 1절 "안티패턴이 생기는 이유" 안에 있다. 1절을 "생기는 이유"와 "Big Ball of Mud" 둘로 나누는 안. | 절을 나누는 일이라 고치지 않았다. | 제안 |
+
+그대로 둔 것: 근거 목록의 "Wikipedia 「Anti-pattern」 … 원문 미열람"은 Koenig 의 칼럼을 열지 못했다는 뜻으로 읽었다(이번에도 칼럼은 열지 못했고 Wikipedia 의 인용으로만 대조했다). 8번 정답의 "멈춘 인스턴스는 재시작이 당장의 대처다"는 정리 글에 없는 말이지만, 정리 글이 "영영 돈다"고 적은 것에서 따라 나오고 질문의 답(원인 · 좁히기 · 고치기)을 바꾸지 않는다. 7번 정답의 "함께 바뀌는 책임을 억지로 쪼갤 때"는 적용 2 의 "함께 바뀌는 필드·메서드 묶음"을 뒤집어 말한 것이다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 32-inversion-of-control-and-framework-flow
+
+본 것: `2-summary.md` 281줄 · `1-question.md` 17줄 · `3-answer.md` 84줄.
+
+대조한 출처: Fowler "InversionOfControl" <https://martinfowler.com/bliki/InversionOfControl.html>(26 June 2005 · "A library is essentially a set of functions that you can call" · "A framework embodies some abstract design, with more behavior built in." · "some people confuse the general principle here with the specific styles of inversion of control (such as dependency injection) that these containers use" · "the term Inversion of Control first came to light in Johnson and Foote's paper Designing Reusable Classes" · "'Hollywood Principle' seems to originate in a paper by Richard Sweet on Mesa in 1983") · Johnson · Foote "Designing Reusable Classes" <http://www.laputan.org/drc/drc.html>("June/July 1988, Volume 1, Number 2, pages 22-35" · "the methods defined by the user to tailor the framework will often be called from within the framework itself … The framework often plays the role of the main program … This inversion of control gives frameworks the power to serve as extensible skeletons." · "We call these white-box frameworks because their implementation must be understood to use them." · "in white-box frameworks, the state of each instance is implicitly available to all the methods in the framework … In a black-box framework, any information passed to constituents of the framework must be passed explicitly.") · Spring Boot 3.5 문서 「Endpoints」(`beans` — "Displays a complete list of all the Spring beans in your application."). 실험 E 의 수(방식 1 — 한 줄 · 3/3 · 방식 2 — 석 줄 · 1/3)와 실험 C 의 스택 차례(안쪽 → 바깥)는 정답 4 · 6 · 8 과 맞는다. 실험(JDK 21 · Spring)은 다시 돌리지 못해 읽어서 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:197 | 질문정답 | "… 마지막 선택지로 둔다." → 그 뒤에 한 문장을 더함: "바뀌는 축이 여럿이라 조합이 필요하면(형식 + 압축 + 암호화처럼) 상속으로는 조합마다 하위 클래스가 하나씩 필요하므로 콜백·전략(합성)으로 간다." | 7번 질문이 "콜백·전략을 고를 신호"를 묻고 정답이 셋을 든다. 앞의 둘(하위마다 다른 요구가 잦다 · 하위가 상위의 안쪽에 기댄다)은 정리 글의 장애 2 와 적용 1 에 있는데, 셋째("하위 조합이 필요하다 — CSV + 압축 + 암호화처럼 축이 여럿")는 정리 글에 없었다. 더한 문장은 정답의 말을 옮긴 것이고, 범위를 "상속으로는"으로 한정했다(한 클래스가 상위를 하나만 두므로 조합 하나에 하위 하나). | 고침 |
+
+그대로 둔 것: 7번 정답의 "공통 헤더 인코딩 수정"은 정리 글의 "줄바꿈 문자 통일"과 같은 갈래의 예다. 8번 정답의 "스케줄·리스너 등록을 한 곳(설정 클래스)에 모은다"는 정리 글에 없는 권고지만 질문이 묻는 "무엇을 남기나"의 답(누가 언제 부르는지를 적는다)은 정리 글에 있다. 진단 3 의 "Spring Boot 3.5 문서"는 판을 밝혀 적은 것이라 그대로다. GoF 책은 글이 스스로 "열람하지 못했다"고 적었다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 33-aop-and-proxies
+
+본 것: `2-summary.md` 384줄 · `1-question.md` 17줄 · `3-answer.md` 99줄.
+
+대조한 출처: Kiczales 외 "Aspect-Oriented Programming"(ECOOP 1997 — 글이 단 PDF: "whenever two properties being programmed must compose differently and yet be coordinated, we say that they cross-cut each other … leading to complexity and tangling in the code") · spring-framework `v6.2.11` 꼬리표의 소스 넷(`DefaultAopProxyFactory.createAopProxy` — `isOptimize() || isProxyTargetClass() || !hasUserSuppliedInterfaces()` 이면 CGLIB, 그 안에서 `targetClass == null || isInterface() || Proxy.isProxyClass(…) || ClassUtils.isLambdaClass(…)` 이면 JDK · `CglibAopProxy.doValidateClass` — `logger.warn("Unable to proxy interface-implementing method [...] because it is marked as final, consider using interface-based JDK proxies instead.")` 와 `logger.debug("Final method [...] cannot get proxied via CGLIB: Calls to this method will NOT be routed to the target instance and might lead to NPEs against uninitialized fields in the proxy instance.")` · `ReflectiveMethodInvocation` 의 `currentInterceptorIndex` · `AdvisedSupport` 의 `methodCache`) · Spring Framework 문서(지금 판 7.1.1) 「Proxying Mechanisms」("repackaged into spring-core" · "final classes cannot be proxied" · "final methods cannot be advised" · "private methods cannot be advised" · "package-private methods in a parent class from a different package – cannot be advised because they are effectively private" · "The constructor of your proxied object will not be called twice, since the CGLIB proxy instance is created through Objenesis." · "This last approach is highly discouraged" · "AspectJ compile-time weaving and load-time weaving do not have this self-invocation issue") · 「Declaring Advice」("The highest precedence advice runs first "on the way in" … "On the way out" from a join point, the highest precedence advice runs last" · "unless you specify otherwise, the order of execution is undefined") · 「AOP Concepts」("In Spring AOP, a join point always represents a method execution.") · 「Using @Transactional」의 설정 표(`order` — `Ordered.LOWEST_PRECEDENCE`) · Spring Boot 3.5 문서 「Aspect-Oriented Programming」("By default, Spring Boot's auto-configuration configures Spring AOP to use CGLib proxies. To use JDK proxies instead, set spring.aop.proxy-target-class to false.") · JDK 21 `Proxy` API 문서(`hashCode` · `equals` · `toString` 이 핸들러로 간다) · TypeScript 5.0 릴리스 노트("This new decorators proposal is not compatible with `--emitDecoratorMetadata`, and it does not allow decorating parameters.") · TS 핸드북 「Decorators」("evaluated top-to-bottom" · "called as functions from bottom-to-top") · tc39/proposal-decorators README 와 tc39/proposals · 2026-05-19 회의록(아래 표). 이 저장소의 `database/24`(「2. 자기 호출 …」 · 장애 1 · 장애 5 의 `UnexpectedRollbackException`) · `reliability/10`(Retry 가 가장 바깥)과도 맞는다.
+
+다시 돌린 것: 실험 F — 정리 글의 코드를 그대로 옮겨 TypeScript 7.0.2(`tsc --target ES2022`) · Node 18.19.1 로 돌리니 출력 열아홉 줄이 글과 한 글자도 다르지 않았고, 내놓은 JS 에 `__esDecorate` 가 있었다. 실험 A ~ E(JDK 21 · Spring)는 다시 돌리지 못해 읽어서 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:217 · 378 | 낡음 | "TypeScript 5.0부터 `--experimentalDecorators` 없이 표준(TC39 Stage 3) 데코레이터를 쓴다." → "… 표준 데코레이터를 쓴다. 여기서 "표준"은 TC39의 데코레이터 제안을 TS 5.0이 구현한 판을 가리킨다 — 제안은 TS 5.0이 나올 때 Stage 3이었고, 2026-05 TC39 회의에서 Stage 2.7로 내려가 아직 ECMAScript 표준에 들어 있지 않다(tc39/proposal-decorators README)." · 근거 목록에 제안의 주소를 더함 | tc39/proposal-decorators 의 README 머리가 "**Stage**: 2.7"이다(2026-06-19 커밋 "doc: Update readme to set stage to 2.7"). tc39/proposals 의 README 도 Decorators 를 "Stage 2.7" 표에 둔다. 2026-05-19 회의록 「Decorators for Stage 2.7」: "Is there any objection to moving this back to stage 2.7? … this is being demoted back to 2.7." 같은 README 의 "Since decorators have reached stage 3 …" 대목과 TS 5.0 이 나온 때(2023-03)로 "그때는 Stage 3"을 확인했다. | 고침 |
+| `2-summary.md`:372 ~ 374 | 낡음 | Spring Framework 문서의 주소 셋 `…/reference/6.2/core/aop/proxying.html` · `…/6.2/core/aop/ataspectj/advice.html` · `…/6.2/data-access/transaction/declarative/annotations.html` → 판 마디를 뺀 지금 판의 주소 + "6.2판의 쪽은 2026-12에 열리지 않는다. 지금 판(7.1.1)의 같은 쪽 주소이고, 이 노트가 옮긴 대목은 그대로 있다" | 세 주소가 모두 404 였다(`…/reference/6.2/index.html` 도 404 · 쪽의 판 고르기에는 7.0 과 7.1 만 남아 있다). 지금 판의 세 쪽에서 글이 옮긴 대목을 하나씩 찾아 그대로 있음을 확인했다(위 "대조한 출처"). 본문의 "Spring 6.2 문서"라는 말은 글이 쓰인 때의 판을 밝힌 것이라 두었다. | 고침 |
+
+그대로 둔 것: 6번 정답의 "재시도 애스펙트가 삼킨 예외는 바깥 트랜잭션 인터셉터가 보지 못해 그 자체로는 롤백을 일으키지 않는다"는 정리 글보다 한 걸음 자세하지만 정리 글의 "첫 시도의 쓰기가 남은 채로"와 같은 말이다. 8번 정답의 "private 메서드"는 정리 글 3절의 한계 목록에 있다. 실험 B 의 `$Proxy19` 같은 번호는 글이 스스로 "환경에 따라 다를 수 있다"고 적었다. Lombok jar 안의 실제 경로는 이 주제가 아니라 35 의 것이다. 질문과 정답의 "TS 표준 데코레이터"라는 말은 정리 글이 이제 뜻을 밝혀 두었으므로 그대로 두었다(질문의 글은 고치지 않았다).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 34-middleware-filter-interceptor-chains
+
+본 것: `2-summary.md` 321줄 · `1-question.md` 17줄 · `3-answer.md` 87줄.
+
+대조한 출처: Jakarta Servlet 6.0 명세 §6.2.1("Alternatively, the filter chain can block the request by not making the call to invoke the next entity, leaving the filter responsible for filling out the response object." · 서블릿의 `service` 는 필터와 같은 스레드) · §6.2.2(요청 · 응답 래퍼) · §6.2.3("… of the filter chain must execute in the same invocation thread.") · §6.2.4(URL 패턴이 맞는 매핑을 배포 기술자에 나온 차례로, 다음에 서블릿 이름이 맞는 매핑을 그 차례로) · Express 문서 「Using middleware」 · 「Writing middleware」("If the current middleware function does not end the request-response cycle, it must call next() … Otherwise, the request will be left hanging." · "middleware functions that are loaded first are also executed first") · 「Error handling」("error-handling functions have four arguments instead of three" · "You define error-handling middleware last, after other app.use() and routes calls") · koajs/compose `4.1.0` 의 `index.js`(`dispatch(i)` 가 `dispatch.bind(null, i + 1)` 을 넘기고 `if (i <= index) return Promise.reject(new Error('next() called multiple times'))`) · spring-framework `v6.2.11` 의 `HandlerInterceptor` Javadoc(아래 표 · "Interceptors are not ideally suited as a security layer due to the potential for a mismatch with annotated controller path matching. Generally, we recommend using Spring Security, or alternatively a similar approach integrated with the Servlet filter chain") · `HandlerExecutionChain.applyPreHandle`(`preHandle` 이 false 면 `triggerAfterCompletion` 을 부르고 `return false` · 통과했을 때만 `interceptorIndex = i`) · `OncePerRequestFilter`(`ALREADY_FILTERED_SUFFIX = ".FILTERED"` · 이름 + 접미사) · apache/tomcat `10.1.46` 의 `ApplicationFilterChain`(`ApplicationFilterConfig[] filters` · `int pos` · `filters[pos++]`) 과 `WebFilter`(속성 열하나 — 순서에 관한 것은 없다) · Spring Boot 3.5 문서 「Servlets, Filters, and Listeners」("You cannot configure the order of a Filter by annotating its bean method with @Order." · `FilterRegistrationBean` 의 `setOrder(int)` · "@FilterRegistration and set the order attribute" · "Avoid configuring a filter that reads the request body at Ordered.HIGHEST_PRECEDENCE" · `logging.level.web=debug`) · Spring Security 6.5 문서 「Architecture」(주소가 열린다 — "the Filter that performs authentication should be invoked before the Filter that performs authorization" · "you can check the FilterOrderRegistration code" · "invoked twice, once by the container and once by Spring Security and in a different order" · `registration.setEnabled(false)`) · NestJS 문서 저장소의 `request-lifecycle.md`(요약의 열 단계 · "the response side … is resolved from route to controller to global") · npm 의 `express@5.2.1` · `koa@2.16.4`(있는 판이다). 실험(Tomcat · Express · Koa)은 코드가 일부만 실려 있어 다시 돌리지 못했고 읽어서 대조했다 — 출력의 차례는 위 소스의 규칙과 맞는다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:67 | 질문정답 | "… 요청·응답 객체를 바꿔 넘길 수 없다." → 그 뒤에 한 문장을 더함: "필터는 multipart 폼·GZIP 압축처럼 요청·응답의 내용을 다루는 일에 맞고, 특정 콘텐츠 유형이나 요청 전체에 매핑할 때 쓴다." | 7번 질문이 "인터셉터와 필터는 무엇이 다른가"를 묻고 정답이 "특정 콘텐츠 유형이나 요청 전체에 매핑하기 좋다(Javadoc의 지침: multipart·GZIP …)"를 드는데 정리 글에는 그 말이 없었다. `HandlerInterceptor` Javadoc: "a Filter is well-suited for request content and view content handling, like multipart forms and GZIP compression. This typically shows when one needs to map the filter to certain content types (for example, images), or to all requests." | 고침 |
+
+그대로 둔 것: 8번 정답의 둘째 원인 후보("같은 필터를 다른 이름으로 두 번 등록 — `FilterRegistrationBean` 둘")는 정리 글의 장애 3 에 없다. 틀린 말은 아니지만(등록 하나가 체인의 한 칸이다) 그 꼴을 적은 1차 출처를 찾지 못해 정리 글에 더하지 않았다 — 아래 "확인하지 못함". 4번 정답의 "첫 번째 순서는 … 처리 비용이 앞쪽 고리에서 생긴다"는 장애 1 의 말이다.
+
+| 파일:줄 | 갈래 | 내용 | 판정 |
+|---|---|---|---|
+| `3-answer.md`:100 | 질문정답 | 정답에만 있는 둘째 원인 후보(같은 필터를 다른 이름으로 두 번 등록). Servlet 명세 §6.2.4 로 "선언 하나가 체인의 한 칸"임은 읽히지만, Spring Boot 에서 그렇게 등록했을 때 실제로 두 번 도는지를 적은 문서를 찾지 못했고 다시 돌려 보지도 못했다. 정답은 그대로 두었다. | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 35-annotation-and-metadata-programming
+
+본 것: `2-summary.md` 441줄 · `1-question.md` 19줄 · `3-answer.md` 91줄.
+
+대조한 출처: JDK 21 `RetentionPolicy` API 문서("Annotations are to be discarded by the compiler." · "… recorded in the class file by the compiler but need not be retained by the VM at run time. This is the default behavior." · "… retained by the VM at run time, so they may be read reflectively.") · `Processor`("Annotation processing happens in a sequence of rounds.") · `Filer`("In general, processors must not knowingly attempt to overwrite existing files that were not generated by some processor." · API Note "Some of the effect of overwriting a file can be achieved by using a decorator-style pattern. Instead of modifying a class directly, the class is designed so that either its superclass is generated by annotation processing or subclasses of the class are generated by annotation processing.") · jcp.org 의 JSR 269 쪽(Final Release — 11 Dec, 2006) · JDK 23 릴리스 노트("Annotation processing in javac disabled by default (JDK-8321314) — As of JDK 23, annotation processing is only run with some explicit configuration … In JDK 21 and 22, javac prints a note identifying such invocations. To preserve the old behavior, "-proc:full" can be passed to javac.") · mapstruct `1.6.3` 꼬리표의 `Mapper.java`(`@Retention(RetentionPolicy.CLASS)`) · lombok `v1.18.42` 의 `Getter.java`(`@Retention(RetentionPolicy.SOURCE)`) · MapStruct 문서(stable — 지금도 "MapStruct 1.6.3 Reference Guide" · "14.2. Lombok" · "Lombok 1.18.16 introduces a breaking change (changelog). The additional annotation processor lombok-mapstruct-binding (Maven) must be added otherwise MapStruct stops working with Lombok." · Maven 예의 차례 `mapstruct-processor` → `lombok` → `lombok-mapstruct-binding`) · spring-framework `v6.2.11` 의 `ClassPathScanningCandidateComponentProvider`("MetadataReader facility, backed by an ASM ClassReader") 와 `CandidateComponentsIndex`(`META-INF/spring.components` · "@deprecated as of 6.1, in favor of the AOT engine." · `@Deprecated(since = "6.1", forRemoval = true)`) · GraalVM latest 문서 「Reachability Metadata」("determining dynamically-accessed application elements via static analysis is infeasible as reachability of those elements depends on data that is available only at run time" · `reachability-metadata.json` · `--exact-reachability-metadata` · "will become the default in future releases of GraalVM" · "throwing MissingReflectionRegistrationError which extends java.lang.Error" — 2026-12 에도 "앞으로 기본값"이라 적혀 있어 글의 "아직 옵션"이 그대로 맞다). 실험 B 의 범위는 다시 셌다(101개 87 · 123 · 129 → 87 ~ 129 · 1001개 322 · 448 · 580 · 5001개 921 · 1347 · 1184 → 921 ~ 1347 · 여섯 번을 합친 범위도 맞다). 실험(JDK 21 · record · Lombok · MapStruct)은 다시 돌리지 못해 읽어서 대조했다.
+
+본 것 · 문제 없음.
+
+그대로 둔 것: 이 주제는 "어노테이션", 33 은 "애너테이션"으로 적는다 — 주제 안에서는 한결같고 제목(파일의 H1)에 든 낱말이라 손대지 않았다. 7번 정답의 "(forRemoval)"은 정리 글에 없는 한 낱말이지만 소스와 맞는다. `[?]`(네이티브 이미지 기본 모드의 실패 꼴)는 네이티브 빌드를 돌리지 못해 그대로다. Lombok jar 안의 핸들러 이름은 글이 "jar 목록 확인"이라고 밝힌 실험 기록이다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 07 의 합
+
+- 본 줄: 2,262줄(다섯 주제 · 세 파일씩).
+- 고침 5: 사실 1 · 질문정답 2 · 낡음 2 · 이해 0 · 문장 0. 구조 제안 1 · 확인하지 못함 1.
+- 질문의 글을 고친 곳: 없음. 정답 글을 고친 곳도 없다(고친 곳은 모두 정리 글이다). 35 는 고친 것이 없다.
+- 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 8/8(31 ~ 34) · 10/10(35)으로 앞뒤 같음 · 파일 목록 같음(바뀐 파일은 31 ~ 34 의 `2-summary.md` 넷뿐이고 더하거나 지운 파일 없음) · `1-question.md` · `3-answer.md` 변경 없음.
+- 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작과 같음) · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치.
+- 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 다른 영역에 알릴 것 (묶음 07)
+
+- TC39 의 데코레이터 제안이 2026-05 에 Stage 3 에서 Stage 2.7 로 내려갔다. `languages/ts/syntax/47-decorators`(질문 글에 "데코레이터는 stage 3 이라 어느 ES 판에도 없다"가 있다)와 `languages/ts/syntax/README.md` 의 47번 줄 · `history/js` 의 데코레이터 대목은 그 영역의 묶음에서 대조해야 한다.
+- Spring Framework 문서의 `…/reference/6.2/…` 주소는 이제 404 다(판 고르기에 7.0 · 7.1 만 남았다). 같은 꼴의 주소를 단 다른 영역의 글(`database/24` 등)도 같은지 볼 일이다.
+
+### 다음 묶음이 알아야 할 것 (묶음 07 뒤)
+
+- 판 마디가 든 문서 주소(`docs.spring.io/spring-framework/reference/6.2/…`)는 먼저 열어 본다. 404 면 판 마디를 뺀 지금 판의 쪽에서 글이 옮긴 대목을 하나씩 다시 찾고, 그대로 있을 때만 주소를 바꾼다. `spring-boot/3.5/…` · `spring-security/reference/6.5/…` 는 2026-12 에 열린다.
+- "표준" · "Stage N" · "아직 옵션"처럼 표준화의 단계를 적은 말은 제안 저장소의 README 와 회의록으로 본다(이번의 데코레이터). GraalVM 의 `--exact-reachability-metadata` 는 아직 기본값이 아니다.
+- 원문의 "A or B, or both"를 "A 하고 B"로 좁혀 옮긴 정의가 있었다(31). 한 줄 정의는 접속사까지 원문과 맞춘다.
+- TypeScript · Node 로 된 실험은 이 PC 에서 다시 돌릴 수 있다(TS 7.0.2 가 npm 에 있다). 36 이후에 TS 실험이 있으면 코드를 그대로 옮겨 돌려 본다.
+- 정답이 Javadoc · 문서의 지침을 정리 글보다 한 줄 더 옮긴 곳이 있다(34 의 필터 쓰임새). 그 문서를 열어 맞으면 정리 글에 한 문장으로 더한다.
