@@ -525,3 +525,107 @@
 - "아래 표" · "아래 4번" 같은 가리킴말이 이 영역에서 계속 나온다(22 · 26). 가리키는 것이 정말 그 방향에 있는지, 번호가 둘 이상의 절에 있는지 본다.
 - 질문이 "MUST/MAY" 처럼 갈래를 이름으로 묻는데 정리 글에 한쪽만 있는 꼴이 나왔다(26 의 질문 5). 질문의 괄호 안 낱말을 정리 글에서 하나씩 찾아본다.
 - 받아 둔 원문에 packagecloud 두 글 · 커널 문서 `napi` · `scaling` · `driver` · `kapi` · gRPC keepalive · AWS NLB · Node `net` · `http`(v26.15.1) · libuv `stream.c` · `tcp.c` · iproute2 `ipaddress.c` 가 더해졌다.
+
+## 묶음 06 (2026-12-23) — 27 ~ 31
+
+기준: `origin/main` a6b11ef7(작업 트리의 앞선 커밋 ab3bb961 위에서). 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 교재(Kurose & Ross)의 절 번호는 원문을 열 수 없어 대조하지 못했다. 이 묶음에서 가장 큰 것은 둘이다 — TLS 1.3 의 정본이 2026년 7월에 RFC 8446 에서 RFC 9846 으로 옮겨 가 4장의 절 번호가 달라진 것(29 · 30 · 31), JDK 24 부터 보안 관리자를 켤 수 없어 JVM 이름 캐시의 "영원히" 기본값이 없어진 것(28).
+
+### 27-dns-resolution
+
+본 것: `2-summary.md` 319줄 · `1-question.md` 19줄 · `3-answer.md` 93줄.
+
+대조한 출처: RFC 1034 §3.6.2("If a CNAME RR is present at a node, no other data should be present") · §4.2.1(glue — "only necessary if the name server's name is "below" the cut") · §4.3.1("All name servers must implement non-recursive queries" · "RA bit, is set or cleared by a name server in all responses … RA signals availability rather than use"), RFC 2181 §10.1("may have no other data"), RFC 7766 §4("it takes the TC flag as an indication that it should retry over TCP instead") · §5("MUST support both UDP and TCP transport"), RFC 8914 §4.7 · §4.23, RFC 4035 §3.2.2 · §5.5("MUST return RCODE 2"), IANA "Root Servers"("a network of hundreds of servers … 13 named authorities"), resolv.conf(5)(MAXNS 3 · `timeout` 5 · `attempts` 2 · "If no nameserver entries are present, the default is to use the name server on the local machine"), Node `dns` 문서(`ENOTFOUND` 와 "no available file descriptors" · 스레드풀) · `lib/internal/errors.js`(`UV_EAI_NODATA` · `UV_EAI_NONAME` 만 `ENOTFOUND`), JEP 418("By default, InetAddress uses the operating system's native resolver"), BIND 9 dig 매뉴얼("+cd is equivalent to +cdflag" · "Recursion is automatically disabled when the +nssearch or +trace query option is used") · `bin/dig/dighost.c`("Truncated, retrying in TCP mode." · "no servers could be reached"), glibc `resolv/res_query.c`(`SERVFAIL` → `TRY_AGAIN`) · `nss/getaddrinfo.c`(`TRY_AGAIN` → `EAI_AGAIN`).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:239 | 질문정답 | 질문 8 이 "`dig`로 좁히는 순서"를 묻고 정답의 넷째 걸음이 `dig +cd` 인데 정리 글에는 `+cd` 가 없었다(근거 목록에 RFC 4035 §3.2.2 만 있었다) → 「장애 시나리오 1」의 대처에 "DNSSEC이 의심되면 `dig +cd <이름>`으로 검증을 끈 결과와 비교한다 … CD 없이는 SERVFAIL인데 `+cd`를 주었을 때 답이 온다면 DNSSEC 검증 실패다" 한 줄을 더함 | RFC 4035 §5.5 "the name server MUST return RCODE 2 to the originating client. However, it MUST return the full response if and only if the original query had the CD bit set" <https://www.rfc-editor.org/rfc/rfc4035> · dig 매뉴얼 "+cd is equivalent to +cdflag" <https://bind9.readthedocs.io/en/latest/manpages.html> | 고침 |
+| `2-summary.md`:89 | 이해 | "NS 서버의 이름이 그 영역 안에 있을 때" → "NS 서버의 이름이 위임되는 영역 안에 있을 때(예: `example.com`의 NS가 `ns1.example.com`), 부모가 …" | "그 영역"이 앞 줄의 어느 영역인지 읽히지 않았다. 정답 4 는 "위임되는 영역 안"이라고 적는다 · RFC 1034 §4.2.1 "below the cut" | 고침 |
+
+문장 다듬기: 1줄 — "별명 이름에는 DNSSEC 레코드 외에 다른 데이터가 "may have no other data"라고 명확히 했다" → "별명 이름은 DNSSEC 레코드 말고는 다른 데이터를 가질 수 없다("may have no other data")고 분명히 했다"(`2-summary.md`:145).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 28-dns-caching-and-ttl
+
+본 것: `2-summary.md` 311줄 · `1-question.md` 18줄 · `3-answer.md` 88줄.
+
+대조한 출처: RFC 2181 §5.2 · §8(0 ~ 2147483647), RFC 2308 §3("the minimum of the MINIMUM field of the SOA record and the TTL of the SOA itself") · §5("Values of one to three hours … Values exceeding one day have been found to be problematic"), RFC 8767 §4("SHOULD be capped on the order of days to weeks, with a recommended cap of 604,800 seconds (7 days)" · "MUST set the TTL of each expired record … to a value greater than 0, with a RECOMMENDED value of 30 seconds") · §5("The suggested value is between 1 and 3 days"), resolv.conf(5)(`ndots` 기본 1), Kubernetes "DNS for Services and Pods"(파드 resolv.conf 의 예 · `dnsConfig`), CoreDNS `cache`(3600 · 1800 · `serve_stale` · `prefetch`), nginx upstream 문서("Prior to version 1.27.3, this parameter was available only as part of our commercial subscription"), Unbound `cache-min-ttl`("longer than the domain owner intended"), nscd.conf(5), AWS SDK for Java("a TTL value of 5 seconds" · "cannot be set with the -D command-line flag"), Node `dns` 문서(`ttl` 옵션), Oracle Java Networking 문서(21 ~ 25 판), OpenJDK `java.security` · `InetAddressCachePolicy.java`(jdk-21-ga 와 master), JEP 486. 이 PC 의 JDK 21.0.5 와 25.0.1 로 `InetAddressCachePolicy.get()` 을 찍어 둘 다 30 임을 보았고, 25 는 `-Djava.security.manager` 를 주면 시작하지 못함을 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:97 ~ 99 · 308 ~ 309 | 낡음 | "Oracle 문서: … 보안 관리자가 설치돼 있으면 −1(영원히)" → "Oracle 문서(Java 21): …" + "JDK 24부터는 보안 관리자를 켤 수 없다(JEP 486). 그래서 "영원히"가 기본이 되는 경우가 없어졌고, Oracle 문서의 표도 Java 24부터 기본값을 30으로 적는다" · 근거 목록에 Java 25 판과 JEP 486 을 더함 | Oracle 문서의 표: 21 ~ 23 판은 기본값 "-1" 과 "The default value is -1 (forever) if a security manager is installed and implementation-specific if no security manager is installed", 24 · 25 판은 "30" <https://docs.oracle.com/en/java/javase/25/core/java-networking.html> · OpenJDK master `InetAddressCachePolicy.java` 는 `cachePolicy = DEFAULT_POSITIVE`(30)이고 jdk-21-ga 는 `cachePolicy = FOREVER` 뒤 `System.getSecurityManager() == null` 이면 30 · JEP 486(Release 24) <https://openjdk.org/jeps/486> | 고침 |
+| `2-summary.md`:225 | 낡음 | "보안 관리자가 설치된 환경이면 기본값이 "영원히"(−1)다(Oracle 문서)" → "JDK 23까지는 … (Oracle 문서, Java 21). JDK 24부터는 보안 관리자를 켤 수 없어 이 경우가 없다" | 위와 같다 | 고침 |
+| `2-summary.md`:210 | 사실 | 끝에 점이 붙은 이름이 `Host` 헤더 · SNI 에 그대로 들어가는지 `[?]` — 글이 단 `[?]` | 클라이언트마다 다른 동작이라 한 출처로 가릴 수 없었다 | 확인하지 못함 |
+
+문장 다듬기: 1줄 — "만료된 답을 TTL 30초(권장)로 붙여 돌려준다" → "만료된 답에 TTL 30초(권장)를 붙여 돌려준다"(`2-summary.md`:138).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 1.
+
+### 29-tls-handshake
+
+본 것: `2-summary.md` 530줄 · `1-question.md` 19줄 · `3-answer.md` 131줄.
+
+대조한 출처: RFC 8446 과 RFC 9846 의 원문을 나란히 놓고 보았다 — §1.2("all public-key based key exchange mechanisms now provide forward secrecy") · §4.1.2("version intolerance" · `legacy_version` 0x0303) · §4.1.3(하향 표식 `44 4F 57 4E 47 52 44 01`) · §4.1.4("a second HelloRetryRequest … MUST abort the handshake with an "unexpected_message" alert") · §4.4.2.2("clients SHOULD send this extension, when applicable") · §6 의 alert 번호 · §8("would accept 0-RTT for the same 0-RTT handshake at most once" · "MUST only send early data which they deem safe to be replayed" · "The second class of attack cannot be prevented at the TLS layer") · §8.2("MUST respond to apparent replay by rejecting 0-RTT but MUST NOT abort the handshake") · §9.2("Servers MAY require clients to send a valid "server_name" extension …") · 부록 A · B.4(암호군 다섯). 이 문장들은 RFC 9846 에도 같은 글자로 있다. RFC 5246 §7.3 · §7.4.7.1, RFC 6066 §3("SHOULD take one of two actions" · "Literal IPv4 and IPv6 addresses are not permitted"), RFC 7301 §3.2, RFC 8470 §3 · §4("MUST NOT send unsafe methods (or methods whose safety is not known) in early data") · §5.1 · §5.2, RFC 5869, RFC 9849(2026년 3월), nginx `ngx_http_ssl_module`(`ssl_protocols` 기본 "TLSv1.2 TLSv1.3" · "used by default since 1.23.4" · `ssl_early_data off` · `ssl_reject_handshake`) · "Configuring HTTPS servers", OpenSSL `s_client` 문서(3.0 과 master — "Note on Non-Interactive Use" · "This is the default since OpenSSL 1.1.1") · `apps/lib/s_cb.c`(3.0 과 master 모두 ALPN 을 찍는 줄이 없다), curl `lib/vtls/openssl.c`("SSL: no alternative certificate subject name matches target %s '%s'"). Java · Node 의 코드 예는 조각이라 돌리지 않고 API 이름만 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:38 · 514 ~ 515 | 낡음 | 글 전체가 RFC 8446 의 절 번호로 근거를 단다 → 첫 그림 아래에 "이 글의 절 번호는 RFC 8446의 것이다. 2026년 7월에 이를 대체한 RFC 9846은 내용은 거의 같지만 4장의 절 번호가 다르다" 한 줄 · 근거 목록에 대체된 사실과 번호 대응(§1.2 → §1.3 · §4.1.x → §4.2.x · §4.2.x → §4.3.x · §4.4.1 → §4.1 · §4.4.2.2 → §4.5.1.2 · §4.4.3 → §4.5.2 · §4.4.4 → §4.5.3 · §4.6.1 → §4.7.1 · D.4 → E.4 · 이름 Master Secret → Main Secret, `resumption_master_secret` → `resumption_secret`)을 더함 | RFC 9846 머리 "Obsoletes: 5077, 5246, 6961, 7627, 8422, 8446 … July 2026" · §1.2 "a minor update to TLS 1.3 that retains the same version number and is backward compatible … removes the use of the term "master" as applied to secrets in favor of the term "main"" <https://www.rfc-editor.org/rfc/rfc9846> · 두 문서의 절 제목을 줄 단위로 맞대어 보았다(§5 ~ §9 는 번호가 같다) | 고침 |
+| `2-summary.md`(절 번호가 든 줄 47) · `3-answer.md`(24) | 구조 | 본문의 절 번호를 RFC 9846 의 것으로 모두 옮기는 안. 옮길 곳이 많고 정답 글 · 다른 주제(30 · 31 · 32 · 43 · 52 · security/06 · 07 · 29)와 함께 바꿔야 해서 이번에는 대응 표만 달았다 | 위와 같다 | 제안 |
+| `2-summary.md`:260 | 이해 | "치명 `unrecognized_name`(112)로 끊거나" → "치명(fatal — 연결을 끝내는 등급) alert `unrecognized_name`(112)를 보내 끊거나" | "치명"이 풀이 없이 처음 나왔다(뒤의 "치명 alert"보다 앞) · RFC 6066 §3 "sending a fatal-level unrecognized_name(112) alert" | 고침 |
+| `2-summary.md`:305 | 이해 | "Extract는 엔트로피를 고른 키로 압축한다" → "Extract는 입력 키 재료에 흩어져 있는 엔트로피를 짧은 의사 난수 키 하나로 모은다" | "고른"이 "골라낸"으로도 "균일한"으로도 읽혔다 · RFC 5869 §1 "to "concentrate" the possibly dispersed entropy of the input keying material into a short, but cryptographically strong, pseudorandom key" <https://www.rfc-editor.org/rfc/rfc5869> | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 30-x509-and-chain-validation
+
+본 것: `2-summary.md` 377줄 · `1-question.md` 19줄 · `3-answer.md` 109줄.
+
+대조한 출처: RFC 5280 §4.1.2.5("from notBefore through notAfter, inclusive") · §4.2("MUST reject the certificate if it encounters a critical extension it does not recognize") · §6.1("certificate 1 is issued by the trust anchor" · "A certificate MUST NOT appear more than once in a prospective certification path" · "The procedure performed to obtain this sequence of certificates is outside the scope of this specification"), RFC 9525 §6.3("The wildcard character appears only as the complete content of the left-most label" · "can only match one label") · §6.4 · 부록 A, RFC 8446 §4.4.2("a certificate that specifies a trust anchor MAY be omitted"), OpenSSL `crypto/x509/x509_txt.c`(3.5 는 "certificate is not yet valid", 3.6 과 master 는 "… or the system clock is incorrect") · `X509_check_host(3)`("the default is to use the subject DN when no corresponding subject alternative names are present"), Oracle JSSE 가이드("do not automatically verify that the host name in a URL matches" · "Since JDK 7, the HTTPS endpoint identification is enforced during handshaking for HttpsURLConnection by default" · `jssecacerts` → `cacerts`) · PKI 가이드(`com.sun.security.enableAIAcaIssuers` "disabled by default"), Node `tls` 문서("the default list would be completely replaced") · CLI 문서("Neither the well known nor extra certificates are used when the ca options property is explicitly specified" · `--use-system-ca`), Let's Encrypt DST 문서("In OpenSSL 1.0.x, a quirk in certificate verification"), NVD CVE-2011-0228. 이 PC 의 OpenSSL 3.0.13 으로 `x509 -ext subjectAltName,basicConstraints` 와 `verify -verify_hostname` 을 돌려 SAN `*.example.com` 에 `api.example.com` 은 통과, `a.b.example.com` 과 `example.com` 은 "error 62 … hostname mismatch" 임을 보았다. Java 예는 JDK 17 에서 컴파일됨을 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:113 | 이해 | "호스트명 검증(§5)이 한다" → "호스트명 검증(이 글의 5번 절)이 한다" | 바로 앞 문장이 "RFC 5280은 …"이고 이 절의 다른 `§` 는 모두 RFC 의 절이라 RFC 5280 §5(CRL)로 읽혔다 | 고침 |
+| `2-summary.md`:114 | 사실 | "(iOS 4.3.5 이전, CVE-2011-0228)" → "(iOS 4.2.10 이전과 4.3.x의 4.3.5 이전, CVE-2011-0228)" | NVD "Apple iOS before 4.2.10 and 4.3.x before 4.3.5 does not check the basicConstraints parameter" <https://nvd.nist.gov/vuln/detail/CVE-2011-0228> | 고침 |
+| `2-summary.md`:365 | 낡음 | 근거 목록의 RFC 8446 줄에 "2026년 7월에 RFC 9846이 대체했다. 새 판에서는 §4.4.2가 §4.5.1, §4.4.2.4가 §4.5.1.3이고 §6.2는 그대로다"를 더함 | RFC 9846 의 절 제목("4.5.1. Certificate" · "4.5.1.3. Receiving a Certificate Message" · "6.2. Error Alerts") <https://www.rfc-editor.org/rfc/rfc9846> | 고침 |
+| `1-question.md`:6 | 구조 | 질문 2 가 "호스트명 검증에 쓰이는 확장을 두 개 이상"이라 묻는데 정리 글에서 호스트명 검증에 쓰이는 확장은 `subjectAltName` 하나다(정답은 "넓게 보면 `extKeyUsage`"로 채운다). "체인 검증에 쓰이는 확장 둘 이상과 호스트명 검증에 쓰이는 확장"으로 바꾸는 안 | 정리 글 「5. 호스트명 검증」 · 정답 2 | 제안 |
+| `2-summary.md`:144 | 사실 | "OpenSSL·Node·curl: 보통 AIA를 따라가지 않는다 `[?]`" — 글이 단 `[?]` | curl 의 `docs/SSLCERTS.md` · `TODO.md` · `KNOWN_BUGS.md` 를 받아 보았으나 AIA 를 적은 줄이 없었다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 31-revocation-ocsp-ct
+
+본 것: `2-summary.md` 333줄 · `1-question.md` 19줄 · `3-answer.md` 108줄.
+
+대조한 출처: RFC 5280 §4.2.1.13 · §5.1.2.5("Conforming CRL issuers MUST include the nextUpdate field in all CRLs" · "The next CRL could be issued before the indicated date") · §5.3.1(사유 코드의 번호), RFC 6960 §2.2("does not necessarily mean that the certificate was ever issued" · "This state MAY also be returned if the associated CA has no record of ever having issued" · Trusted Responder) · §2.3("These messages are not signed") · §4.2.2.1("If nextUpdate is not set, the responder is indicating that newer revocation information is available all the time"), RFC 6066 §8, RFC 8446 §4.4.2.1, RFC 7633 §4.2.3.1, RFC 6962 §3.1("a special critical poison extension"), RFC 9162 §1("The logs do not themselves prevent misissuance") · §2.1.1(`HASH(0x00 || d[0])` · `HASH(0x01 || …)`) · §4.8 · §6, Let's Encrypt "Ending OCSP Support in 2025"(세 날짜) · "Decreasing Certificate Lifetimes to 45 Days"(2026-05-13 · 2027-02-10 · 2028-02-16) · "Profiles"(`classic` 90일 · `tlsserver` 45일 · `shortlived` "6ish days"), CA/Browser Forum SC-081v3 · DigiCert 의 일정 표(200일 2026-03-15 · 100일 2027-03-15 · 47일 2029-03-15), Chromium "CRLSets"("Online (i.e. OCSP and CRL) checks are not generally performed by Chrome"), Chrome CT 정책("<= 180 days 2 · > 180 days 3" · "at least two SCTs must be issued from distinct CT log operators"), Mozilla Hacks CRLite 글, nginx `ssl_stapling` 들(기본 `off` · `resolver`), Oracle JSSE · PKI 가이드(`com.sun.net.ssl.checkRevocation` · `ocsp.enable` · `com.sun.security.enableCRLDP`), OpenJDK `RevocationChecker.java`("Unable to determine revocation status due to network error"), Chromium `net_error_list.h`(`CERTIFICATE_TRANSPARENCY_REQUIRED, -214`). 이 PC 의 OpenSSL 3.0.13 으로 `x509 -ext crlDistributionPoints,ct_precert_scts` · `-ocsp_uri` 가 받아들여짐을 보았고, Java 예는 JDK 17 에서 컴파일됨을 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:28 | 낡음 | "공인 인증서 최대 수명이 2026년부터 단계적으로 줄어든다" → "공인 인증서 최대 수명은 2026년 3월에 200일로 줄었고, 2029년 47일까지 단계적으로 더 줄어든다" | 오늘(2026-12-23)은 첫 단계가 지난 뒤다 · DigiCert 표 "200 days Between March 15, 2026, and March 15, 2027 … 47 days After of March 15, 2029" <https://knowledge.digicert.com/alerts/public-tls-certificates-199-day-validity> | 고침 |
+| `2-summary.md`:137 · 327 | 낡음 | "`tlsserver` 프로필은 2026-05-13부터 45일 인증서" → "`tlsserver` 프로필은 2026-05-13에 45일 인증서로 바꾼다고 했고, 프로필 문서의 지금 값도 45일이다" · 근거 목록에 "Profiles" 문서를 더함 | 공지 "May 13, 2026: Let's Encrypt will switch our tlsserver ACME profile to issue 45-day certificates" · 프로필 문서의 `tlsserver` 표 "Validity Period 45 days"(`classic` 은 아직 90 days) <https://letsencrypt.org/docs/profiles/> | 고침 |
+| `2-summary.md`:322 | 낡음 | 근거 목록의 RFC 8446 §4.4.2.1 에 "(2026년 7월에 RFC 9846이 대체 — 새 판의 §4.5.1.1)"을 더함 | RFC 9846 "4.5.1.1. OCSP Status and SCT Extensions" <https://www.rfc-editor.org/rfc/rfc9846> | 고침 |
+| `2-summary.md`:117 | 사실 | "Firefox는 137 버전부터 CRLite를 쓴다" → "Firefox는 데스크톱 137 버전부터 CRLite를 쓴다" | Mozilla Hacks "We enabled CRLite for all Firefox desktop (Windows, Linux, MacOS) users starting in Firefox 137 … We are hopeful that we can replicate our success in other, more constrained, environments as well" <https://hacks.mozilla.org/2025/08/crlite-fast-private-and-comprehensive-certificate-revocation-checking-in-firefox/> | 고침 |
+| `2-summary.md`:81 | 이해 | "soft-fail 대 hard-fail(§4)" → "soft-fail 대 hard-fail(아래 4번 절)" | 이 절의 다른 `§` 는 모두 RFC 6960 의 절이라 RFC 의 §4 로 읽혔다 | 고침 |
+| `2-summary.md`:260 | 사실 | "nginx는 첫 요청 때 응답을 가져오기 시작한다 `[?]`" — 글이 단 `[?]` | nginx 문서에는 이 동작을 적은 문장이 없다. 소스는 이번에 열어 보지 않았다 | 확인하지 못함 |
+
+문장 다듬기: 1줄 — "RFC 9162(CT 2.0, Experimental)가 6962를 대체 문서로 냈다" → "RFC 9162(CT 2.0, Experimental)가 6962를 대체하는 문서로 나와 있다"(`2-summary.md`:161).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 3 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 1.
+
+### 묶음 06 의 합과 검사
+
+- 합: 사실 2 · 질문정답 1 · 낡음 7 · 이해 5 · 문장 3 · 구조 제안 2 · 확인하지 못함 3. 질문의 글은 한 곳도 고치지 않았다. 정답 파일도 고친 곳이 없다(고친 곳이 모두 `2-summary.md`).
+- 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(27 · 29 · 30 · 31 은 10, 28 은 9)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
+
+### 다음 묶음이 알아야 할 것
+
+- **RFC 8446 을 드는 주제가 더 있다**(32 · 43 · 52). 2026년 7월의 RFC 9846 이 대체했고 4장의 절 번호가 다르다 — 29 의 근거 목록에 적은 대응 표를 그대로 쓰면 된다. 문장은 두 판이 거의 같아서(이번에 본 열 몇 곳은 글자까지 같았다) 고칠 것은 번호와 "대체됐다"는 한 줄이다. RFC 5246 · 5077 · 6961 · 7627 · 8422 도 같은 문서가 obsolete 로 돌렸다.
+- 근거가 "RFC … §n" 으로 줄지어 나오는 절 안에서 `(§4)` · `(§5)` 가 **이 글의 절**을 가리키는 꼴이 두 번 나왔다(30 · 31). `§` 가 붙은 번호는 어느 문서의 것인지 하나씩 본다.
+- 날짜가 박힌 일정(인증서 수명 단축 · Let's Encrypt 의 프로필)은 오늘 기준으로 지난 날짜가 "~부터" · "예정"의 말투로 남아 있는지 본다. 32 가 같은 일정(ARI · 45일)을 다룬다.
+- Java 의 기본값은 판을 적는다. 보안 관리자에 기대는 문장은 JDK 24 부터 성립하지 않는다(JEP 486).
+- 이 PC 에는 sdkman 아래에 JDK 17 · 21 · 25 가 있다(`PATH` 에는 없다). Java 21 의 예를 컴파일하고 돌려 볼 수 있다.
+- 받아 둔 원문에 RFC 1034 · 2181 · 2308 · 4035 · 5246 · 5280 · 5869 · 6066 · 6960 · 6962 · 7301 · 7633 · 8446 · 8470 · 8767 · 8914 · 9162 · 9525 · 9608 · 9773 · 9846 · 9849, OpenSSL `x509_txt.c`(3.5 · 3.6 · master) · `s_cb.c` · `s_client` 문서, nginx ssl · upstream 문서, Oracle JSSE · PKI · Networking(21 ~ 25), Node `dns` · `tls` · `cli`, Let's Encrypt 글 넷, Chrome CT 정책, CoreDNS `cache`, Kubernetes DNS 문서가 더해졌다.
