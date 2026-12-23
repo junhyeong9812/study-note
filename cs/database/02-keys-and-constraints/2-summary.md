@@ -53,7 +53,7 @@ DB 제약은 "확인"과 "쓰기"를 **한 자리(인덱스 삽입·검사)**에
 | `CHECK (식)` | 식이 **거짓**인 행 | 식이 NULL(알 수 없음)이면 **통과** | 없음 |
 | `UNIQUE` | 같은 값 두 번 | 기본은 NULL끼리 다르다고 봄 → **NULL 여러 개 허용** | 유일 B-tree 자동 생성 |
 | `PRIMARY KEY` | 중복 + NULL | `UNIQUE` + `NOT NULL` | 유일 B-tree 자동 생성 |
-| `FOREIGN KEY` | 없는 부모를 가리킴 | PostgreSQL 17 기본(`MATCH SIMPLE`)은 참조 열 하나라도 NULL이면 **검사 안 함**(5.5.5). 로컬 재현에서 `parent_id` NULL 행이 들어갔다 | 부모 쪽은 PK·UNIQUE 제약 또는 부분 아닌 유일 인덱스 필요(PostgreSQL 17 5.5.5. 지연 가능(DEFERRABLE) UNIQUE는 안 된다 — CREATE TABLE `REFERENCES`. MySQL 8.4는 비유일·부분 키 참조를 폐기 예정 확장으로 두고, 기본 `restrict_fk_on_non_standard_key = ON`이 이를 막는다(7.1.8)). 자식 쪽은 제품마다 다름(아래) |
+| `FOREIGN KEY` | 없는 부모를 가리킴 | PostgreSQL 17 기본(`MATCH SIMPLE`)은 참조 열 하나라도 NULL이면 **검사 안 함**(5.5.5). 로컬 재현에서 `parent_id` NULL 행이 들어갔다 | 부모 쪽은 PK·UNIQUE 제약 또는 부분 인덱스가 아닌 유일 인덱스 필요(PostgreSQL 17 5.5.5. 지연 가능(DEFERRABLE) UNIQUE는 안 된다 — CREATE TABLE `REFERENCES`. MySQL 8.4는 비유일·부분 키 참조를 폐기 예정 확장으로 두고, 기본 `restrict_fk_on_non_standard_key = ON`이 이를 막는다(7.1.8)). 자식 쪽은 제품마다 다름(아래) |
 
 - CHECK와 NULL: PostgreSQL 17 5.5.1 "check 식이 참 **또는 NULL**이면 만족". MySQL 8.4 15.1.20.6 "TRUE 또는 UNKNOWN(NULL)이어야 한다". 로컬 재현에서 `qty int CHECK (qty > 0)`에 `NULL`이 들어갔다.
 - UNIQUE와 NULL: PostgreSQL 17 5.5.3 "기본적으로 두 NULL은 같다고 보지 않는다". MySQL 8.4 15.1.15 "UNIQUE 인덱스는 NULL을 여러 개 허용한다". 로컬 재현에서 두 제품 모두 `(NULL),(NULL)`이 들어갔다.
@@ -157,6 +157,7 @@ try {
 - 사전 조회(`SELECT … WHERE email = ?`)는 **사용자 안내용**으로만 쓴다. 최종 판정은 제약이 한다.
 - 조용히 건너뛰려면 PostgreSQL은 `INSERT … ON CONFLICT (email) DO NOTHING`을 쓴다. MySQL `INSERT … ON DUPLICATE KEY UPDATE`는 건너뛰기가 아니라 중복 시 기존 행에 지정한 `UPDATE`를 실행한다(MySQL 8.4 15.2.7.2)([18-app-level-concurrency-patterns](../18-app-level-concurrency-patterns/2-summary.md)). MySQL `INSERT IGNORE`는 중복 키만이 아니라 "무시 가능한" 오류 전반을 경고로 바꾼다(MySQL 8.4 15.2.7 INSERT). 조용히 버려지는 행이 생기므로 조심한다.
 - 에러 → 예외 매핑(Spring `sql-error-codes.xml`)
+  - 이 표로 번역하는 것은 Spring Framework 5.x까지의 기본 동작이다. 6.0부터는 클래스패스 루트에 직접 둔 `sql-error-codes.xml`이 있을 때만 이 표를 쓰고, 없으면 `SQLExceptionSubclassTranslator`가 기본 번역기다(`JdbcAccessor.java`). 기본 번역기에서도 SQLSTATE `23505`, 또는 SQLSTATE `23000`에 에러 번호 `1062`면 `DuplicateKeyException`이 되고, 그 밖의 무결성 위반(SQLSTATE `23…`)은 `DataIntegrityViolationException`이 된다(`SQLStateSQLExceptionTranslator.java`).
   - PostgreSQL(SQLSTATE 기준): `23505` → `DuplicateKeyException`, `23502`·`23503`·`23514` → `DataIntegrityViolationException`.
   - MySQL(에러 번호 기준): `1062` → `DuplicateKeyException`, `1451`·`1452` 등 → `DataIntegrityViolationException`. CHECK 위반 `3819`(SQLSTATE `HY000`, 로컬 재현)는 목록에 없어 폴백 번역기(`SQLExceptionSubclassTranslator` → SQLSTATE 기반)로 넘어간다(`SQLErrorCodeSQLExceptionTranslator.java`). 최종 예외 타입은 드라이버가 던진 `SQLException` 하위 타입과 SQLSTATE에 달렸다.
 
@@ -202,7 +203,7 @@ SELECT * FROM performance_schema.data_lock_waits;
 
 - **현상**: 같은 이메일 계정이 둘, 같은 주문 번호가 둘 생긴다. 평소에는 안 나고 더블 클릭·재시도·트래픽 몰림에서 난다.
 - **보이는 형태**: 에러 없음. 나중에 `NonUniqueResultException`(JPA 단건 조회가 두 행을 받음) 같은 엉뚱한 곳에서 터진다.
-- **원인**: "조회 → 없으면 삽입" 사이의 틈. 두 요청이 둘 다 "없음"을 본다. 기본 격리 수준(PostgreSQL 17 기본 READ COMMITTED, MySQL 8.4 InnoDB 기본 REPEATABLE READ — 로컬 재현 컨테이너에서 확인)에서 로컬 재현이 두 행을 만들었다. 격리 수준별 차이는 [14-isolation-levels-and-anomalies](../14-isolation-levels-and-anomalies/2-summary.md).
+- **원인**: "조회 → 없으면 삽입" 사이의 틈. 두 요청이 둘 다 "없음"을 본다. 기본 격리 수준(PostgreSQL 17 기본 READ COMMITTED, MySQL 8.4 InnoDB 기본 REPEATABLE READ — 로컬 재현 컨테이너에서 확인)에서도 로컬 재현에서 두 행이 들어갔다. 격리 수준별 차이는 [14-isolation-levels-and-anomalies](../14-isolation-levels-and-anomalies/2-summary.md).
 - **대처**
   - `UNIQUE` 제약을 건다. 기존 중복은 먼저 정리한다.
   - 앱은 위반을 예외(`DuplicateKeyException`)로 받아 "이미 사용 중"으로 응답한다.
@@ -269,5 +270,6 @@ SELECT * FROM performance_schema.data_lock_waits;
   - 15.1.15 CREATE INDEX(UNIQUE는 NULL 다중 허용) <https://dev.mysql.com/doc/refman/8.4/en/create-index.html>
   - 15.2.7 INSERT(`IGNORE`는 무시 가능한 오류를 경고로) <https://dev.mysql.com/doc/refman/8.4/en/insert.html>
 - Spring Framework `SQLErrorCodeSQLExceptionTranslator.java`(목록에 없는 코드는 폴백 `SQLExceptionSubclassTranslator`로) <https://github.com/spring-projects/spring-framework/blob/main/spring-jdbc/src/main/java/org/springframework/jdbc/support/SQLErrorCodeSQLExceptionTranslator.java>
+- Spring Framework `JdbcAccessor.java`(6.0부터의 기본 번역기 선택) · `SQLStateSQLExceptionTranslator.java`(`23505`, `23000` + 알려진 에러 번호 → `DuplicateKeyException`) <https://github.com/spring-projects/spring-framework/tree/main/spring-jdbc/src/main/java/org/springframework/jdbc/support>
 - Spring Framework `sql-error-codes.xml`(PostgreSQL `duplicateKeyCodes` 23505, `dataIntegrityViolationCodes` 23502·23503·23514 / MySQL 1062, 1451·1452) <https://github.com/spring-projects/spring-framework/blob/main/spring-jdbc/src/main/resources/org/springframework/jdbc/support/sql-error-codes.xml>
 - 로컬 재현(PostgreSQL 17.11, MySQL 8.4.10): 기본 격리 수준 확인, 부모 삭제 트리거 시간(자식 FK 인덱스 유무), 앱 검증 경쟁(제약 없음 2행 / UNIQUE 1행+23505), 커밋 전 유일 충돌 대기(`Lock/transactionid`), FK 없는 고아 행 vs FK의 부모 삭제 대기·23503, UNIQUE NULL 다중 허용(두 제품)과 `NULLS NOT DISTINCT`, CHECK의 NULL 통과, 제약별 에러 코드(23502·23503·23514 / 1048·1062·1451·1452·3819), MySQL FK 인덱스 자동 생성

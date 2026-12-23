@@ -83,5 +83,5 @@ ALTER TABLE orders VALIDATE CONSTRAINT orders_member_fk;
 
 - PostgreSQL: SQLSTATE `23505`(`duplicate key value violates unique constraint "…"`).
 - MySQL: `ERROR 1062 (23000): Duplicate entry 'a@x.com' for key 'm.email'`(로컬 재현).
-- Spring `sql-error-codes.xml`: PostgreSQL은 SQLSTATE로 번역하며 `23505` → `DuplicateKeyException`. MySQL은 에러 번호로 번역하며 `1062` → `DuplicateKeyException`. 둘 다 `DataIntegrityViolationException`의 하위다.
+- Spring `sql-error-codes.xml`: PostgreSQL은 SQLSTATE로 번역하며 `23505` → `DuplicateKeyException`. MySQL은 에러 번호로 번역하며 `1062` → `DuplicateKeyException`. 둘 다 `DataIntegrityViolationException`의 하위다. Spring Framework 6.0부터는 클래스패스 루트에 직접 둔 `sql-error-codes.xml`이 없으면 이 표 대신 `SQLExceptionSubclassTranslator`가 기본 번역기인데, 여기서도 `23505`와 MySQL `1062`(SQLSTATE `23000`)는 `DuplicateKeyException`이 된다.
 - 처리: 예외를 잡아 "이미 사용 중" 같은 비즈니스 오류로 바꾼다. 트랜잭션 안이면 PostgreSQL은 그 트랜잭션이 중단 상태가 되므로 롤백 후 다시 시작해야 한다. 멱등 처리가 목적이면 `ON CONFLICT DO NOTHING`(PG)으로 예외 없이 처리한다.
