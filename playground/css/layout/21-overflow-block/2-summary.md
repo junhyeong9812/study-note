@@ -223,6 +223,6 @@ CSS 는 해석하지 못한 선언을 무시한다.
 ## 더 들어가면
 
 - 명세에서 한 축만 `visible` 이고 다른 축이 `hidden` · `scroll` · `auto` 면, `visible` 쪽은 `auto` 로 계산된다 — 한쪽만 스크롤시키고 다른 쪽만 삐져나오게 하는 조합은 안 된다.
-- `clip` 과 함께 `overflow-clip-margin` 으로 잘라 내는 경계를 상자 밖으로 조금 넓힐 수 있다 — 스크롤 컨테이너(`hidden` · `scroll` · `auto`)에서는 경계가 padding box(안쪽 여백까지의 상자)를 벗어나지 못해 넓어지지 않는다. MDN 호환 자료(2026-12 확인)로는 Chrome 90 · Firefox 102 부터이고 Safari 는 아직 지원하지 않는다.
+- `clip` 과 함께 `overflow-clip-margin` 으로 잘라 내는 경계를 상자 밖으로 조금 넓힐 수 있다 — 스크롤 컨테이너(`hidden` · `scroll` · `auto`)에서는 경계가 padding box(안쪽 여백까지의 상자)를 벗어나지 못해 넓어지지 않는다. Chrome 은 두 축이 모두 `clip` 일 때만 넓힌다(Chrome 159 에서 `overflow-block: clip` 만 준 상자는 넓어지지 않고, `overflow: clip` 을 준 상자는 넓어진다). MDN 호환 자료(2026-12 확인)로는 Chrome 90 · Firefox 102 부터이고 Safari 는 아직 지원하지 않는다.
 - `overflow-block` · `overflow-inline` 은 MDN 기준 Baseline 2025(2025년 9월부터 최신 주요 브라우저 모두)다 — 처리하지 못하는 옛 판(브라우저마다 판이 다르다)을 함께 받아야 하면 물리 속성 `overflow-x` · `overflow-y` 를 대비책으로 둔다.
 - 스크롤바가 생겼다 사라질 때 폭이 흔들리는 문제는 `scrollbar-gutter: stable` 로 자리를 미리 잡아 두는 방법도 있다 — 이 속성이 다루는 것은 인라인 방향의 양 끝에 서는 스크롤바(가로쓰기에서는 세로 스크롤바)의 자리뿐이다. MDN 호환 자료(2026-12 확인)로는 Chrome 94 · Firefox 97 · Safari 18.2 부터다.

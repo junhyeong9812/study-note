@@ -942,6 +942,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:226 | 사실 · 낡음 | "`overflow-clip-margin` 으로 … 넓힐 수 있다고 한다 (확인 필요)" → 확인 표시를 떼고, 스크롤 컨테이너에서는 넓어지지 않는다는 것과 지원 범위(Chrome 90 · Firefox 102 부터, Safari 는 아직)를 덧붙임 | "This property defines the overflow clip edge of the box" · "If the box is a scroll container (whether single or dual-axis): the overflow clip edge is clamped to stay within the element’s padding box." · `overflow-clip-margin.json`(Safari `false`) | 고침 |
+| `2-summary.md`:226 | 사실 | 위의 고친 줄에 "Chrome 은 두 축이 모두 `clip` 일 때만 넓힌다"를 덧붙임 — 이 주제의 속성(`overflow-block: clip`)만 주면 Chrome 에서는 넓어지지 않는데 그 말이 빠져 있었다 | `overflow-clip-margin.json` 의 Chrome 줄 `partial_implementation` · "Only works when both axes are using `overflow: clip`" · Chrome 159 에서 잰 값(높이 20px · `overflow-clip-margin: 20px` — `overflow-block: clip` 은 20px 까지, `overflow: clip` 은 40px 까지 그려짐) | 고침(출처 대조) |
 | `2-summary.md`:228 | 사실 · 낡음 | "`scrollbar-gutter` 로 자리를 미리 잡아 두는 방법도 있다 (확인 필요)" → 값(`stable`)을 적고, 이 속성이 다루는 것이 인라인 방향 양 끝의 스크롤바(가로쓰기의 세로 스크롤바) 자리뿐이라는 것과 지원 범위(Chrome 94 · Firefox 97 · Safari 18.2)를 덧붙임 | "Value: auto \| stable && both-edges?" · "This property affects the presence of scrollbar gutters placed at the inline start edge or inline end edge of the box. The presence of a scrollbar gutter at the block start edge and block end edge of the box cannot be controlled in this level" · `scrollbar-gutter.json` | 고침 |
 | `2-summary.md`:225 | 사실 | "`visible` 쪽은 `auto` 로 계산된다고 한다 (확인 필요)" → 확인 표시를 뗌 | 20 의 같은 대목 · Chrome 159 의 계산값(`overflow-block: scroll` 만 준 세로쓰기 상자가 `overflow-x: scroll` · `overflow-y: auto`) | 고침 |
 | `2-summary.md`:146 · 183, `3-answer.md`:60 | 사실 | "애니메이션 가능하지 않다" · "원본 재료에 「애니메이션 가능: 아니오」"에 "명세의 표기는 「불연속」 — 두 값 사이에 중간 값이 없다"를 덧붙임 | "Animation type: discrete" · Chrome 159 에서 잰 값(전환 0개) | 고침 |
@@ -952,7 +953,7 @@
 
 맞다고 확인한 것(고치지 않음): `hidden` 상자가 스크롤 컨테이너인 것("They cause the box to be a scroll container") · `clip` 이 스크립트 스크롤도 막는 것 · 가로쓰기에서 `overflow-y`, 세로쓰기에서 `overflow-x` 자리 · 지원 범위의 줄(185 · 227 — 판 번호 Chrome 135 · Firefox 69 · Safari 26 은 호환 자료와 맞는다. "2025년 9월"이라는 날짜는 이번에 따로 대조하지 않았다) · 질문 1 ~ 8 의 답(2번 — `scroll` 만 준 세로쓰기 상자는 내용이 짧아도 가로 스크롤바 자리 15px 이 잡힌다).
 
-갈래별 수: 사실 5 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
 
 ### layout/34-column-count
 
