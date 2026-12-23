@@ -247,3 +247,129 @@
 - 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 질문 수(9 · 9 · 9 · 10 · 10)와 정답 수가 고치기 전과 같음 · 파일 목록 같음 · `1-question.md` 는 다섯 주제 모두 고치지 않음.
 - 이 묶음에서 새로 보인 꼴: ① 정답 코드가 컴파일되지 않는 주제가 있다(anyhow — 글이 한 곳을 의심만 했고 실제로는 두 곳이다). 정답 코드는 먼저 그대로 컴파일해 본다. ② 원본 과제의 팁 · 주석이 틀린 곳(「stdin 은 줄 버퍼링」 · 「`flush()` → 디스크에 즉시 반영」)을 글이 "의심스럽다(확인 필요)"로 남겨 두었다 — 표준 라이브러리 소스의 구조체 정의와 문서 주석으로 판정된다. ③ 바깥 크레이트(anyhow · csv · tempfile)의 서술은 크레이트 저장소의 문서 주석과 CHANGELOG 로, csv 는 저장소 밖 임시 프로젝트에서 돌려 확인했다. ④ 「도입 버전 확인 필요」는 소스의 `#[stable(since = …)]` 한 줄로 끝난다. ⑤ 운영체제에 따라 갈리는 서술은 Linux 쪽만 돌려 확인하고 다른 쪽은 표시를 남겼다.
 - 검사: `check_notes.py --all` 901 PASS / 0 FAIL(시작 전과 같다) · `check_question_form.py --all` 통과(playground 243 PASS / 0 FAIL) · `gen_area_readme.py --check` 통과 · 검사기의 테스트 387개와 동기화 스크립트의 테스트 35개 통과.
+
+## 묶음 03 (2026-12-24) — rust-patterns 02 · 04 · 14, rust-practical 04 · 05
+
+기준 `origin/main` = `8f8ba0c5a`(묶음 02 의 커밋 위에 이었다). 검사기 기준 수(시작 전) 901 PASS / 0 FAIL.
+
+출처의 줄임(이 묶음에서 더한 것) — `ref:<경로>` 는 Rust Reference <https://github.com/rust-lang/reference/blob/master/src/> · `book:<경로>` 는 The Rust Programming Language <https://github.com/rust-lang/book/blob/main/src/> · `regex:<경로>` 는 <https://github.com/rust-lang/regex/blob/master/> (받은 때의 판 1.13.2) · `reqwest:<경로>` 는 <https://github.com/seanmonstar/reqwest/blob/master/> (0.13.5) 아래의 파일이다. 「돌림」은 rustc 1.92.0(64비트 Linux)으로 컴파일해 돌린 것이고, 크레이트를 쓰는 것은 cargo 로 regex 1.13.2 · reqwest 0.13.5 · tokio 1 을 받아 돌렸다(reqwest 는 바깥 서버가 아니라 같은 프로그램 안에 띄운 로컬 TCP 서버에 보냈다).
+
+### rust-patterns/02-newtype-pattern
+
+본 것: `2-summary.md` 349줄 · `1-question.md` 253줄 · `3-answer.md` 372줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:216 | 사실 | "`Copy` 를 파생하려면 `Clone` 도 함께 파생해야 하고" → "`Clone` 도 구현되어 있어야 하고(보통 함께 파생한다)" | 돌림 — `#[derive(Copy)]` 에 `Clone` 을 손으로 구현하면 컴파일되고, `Clone` 이 아예 없으면 E0277(`B: Clone` is not satisfied). 필요한 것은 파생이 아니라 구현이다 | 고침 |
+| `2-summary.md`:291 · `3-answer.md`:103 | 사실 | zero-cost 줄의 "(확인 필요)" → 기본 표현이 약속하는 배치는 안전에 필요한 것뿐이고 `repr(transparent)` 일 때 안쪽 타입과 같다고 약속됨을 밝힘 | `ref:type-layout.md` "The only data layout guarantees made by this representation are those required for soundness. These are: 1. The offset of a field is divisible by that field's alignment. 2. The alignment of the type is at least the maximum alignment of its fields." · "For structs, it is further guaranteed that the fields do not overlap." · "Structs and enums with this representation have the same layout and ABI as the only non-size 0 non-alignment 1 field" | 고침 |
+| `2-summary.md`:294 | 사실 | `binary_search` 의 "(확인 필요)" → "같은 입력에는 늘 같은 위치를 주지만 그 위치는 판이 바뀌면 달라질 수 있다" | `std:core/src/slice/mod.rs` "If there are multiple matches, then any one of the matches could be returned. The index is chosen deterministically, but is subject to change in future versions of Rust." | 고침 |
+| `2-summary.md`:295 | 사실 | `{:.2}` 반올림의 "(확인 필요)" → 돌려 본 값(`2.675` → `2.67`, `0.125` → `0.12`, `0.375` → `0.38`)을 적음 | 돌림. 문서의 문장으로 확인한 것이 아니라 1.92 의 실행 결과다 — 그렇게 적었다 | 고침 |
+| `2-summary.md`:345 | 사실 | `repr(transparent)` 의 "(확인 필요)" → "배치와 ABI 가 안쪽 타입과 같다" | 위 `ref:type-layout.md` 의 transparent 절 | 고침 |
+| `2-summary.md`:346 | 사실 | 고아 규칙 우회의 "(확인 필요)" → 책의 예임을 밝힘 | `book:ch20-02-advanced-traits.md` "let’s say we want to implement `Display` on `Vec<T>`, which the orphan rule prevents us from doing directly … We can make a `Wrapper` struct that holds an instance of `Vec<T>`" (Listing 20-24 의 제목이 "Creating a `Wrapper` type around `Vec<String>` to implement `Display`") | 고침 |
+| `2-summary.md`:347 | 사실 | `From` · `TryFrom` 의 "(확인 필요)" → 컴파일해 확인했고, `TryFrom` 은 2021 에디션부터 `use` 없이 쓰인다는 것을 덧붙임 | 돌림 — 에디션을 주지 않은 `rustc` 는 E0405("'std::convert::TryFrom' is included in the prelude starting in Edition 2021"), `--edition 2021` 은 통과 | 고침 |
+| `2-summary.md`:348 | 사실 | "`derive_more` 가 그중 하나로 알려져 있다 (확인 필요)" → 무엇을 주는지 적음 | crates.io 의 `derive_more` 2.1.1 "Adds #[derive(x)] macros for more traits" · 저장소 README 의 목록에 `From` · `Display` · `Deref` | 고침 |
+| `2-summary.md`:349 | 사실 | `Wrapping<T>` 의 "(확인 필요)" → 표시를 뗌 | `std:core/src/num/wrapping.rs` "Provides intentionally-wrapped arithmetic on `T`." · "The underlying value can be retrieved through the `.0` index of the `Wrapping` tuple." | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체(`42.20km` · `42195.0m` · `26.22mi` · 주문 두 줄 · 오류 문장 · `[1, 1, 2, 3, 4, 5, 9]` · `길이: 7, 첫 번째: 1` · `contains 7: false`) · 퀴즈 1 ~ 3 · `binary_search(&2)` = `Err(2)` · 한 모듈 안의 `Email("bad".to_string())` 은 컴파일됨 · `"@."` 은 검사를 통과 · `sorted.push(0)` 은 E0599, `sorted.sort()` 는 E0596, `sorted[0] = 5` 는 E0594 · `Copy` 를 뺀 타입의 둘째 호출은 E0382 · `let wrong: Meters = Kilometers(5.0);` 은 E0308. 문서로 맞은 것: 모듈 가시성(`ref:visibility-and-privacy.md` "If an item is private, it may be accessed by the current module and its descendants.").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 9 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### rust-patterns/04-strategy-pattern
+
+본 것: `2-summary.md` 339줄 · `1-question.md` 196줄 · `3-answer.md` 397줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:203 · 225 ~ 227 | 사실 | "`if` 의 두 갈래가 서로 다른 클로저를 돌려주면 타입이 맞지 않는다" → 「값을 붙잡은」 클로저로 한정하고, 두 갈래가 모두 아무것도 붙잡지 않으면 함수 포인터로 바뀌어 컴파일된다는 예외를 덧붙임 | 돌림 — `fn pick(v: bool) -> impl Fn(f64) -> f64 { if v { \|p\| p * 0.8 } else { \|p\| p } }` 는 오류 없이 컴파일되고, 두 갈래가 `r` 을 붙잡으면 E0308("`if` and `else` have incompatible types"). `ref:type-coercions.md` "Non capturing closures to `fn` pointers" 와 최소 상한 강제(LUB coercion — `if`/`else` 갈래의 타입 맞추기) · `ref:types/closure.md` "Non-async, non-capturing closures can be coerced to function pointers" | 고침 |
+| `1-question.md`:69 | 질문정답 | 질문 8 "서로 다른 클로저를 돌려주는 `fn pick` … 는 만들 수 있는가?" → "값을 붙잡은 서로 다른 클로저를 돌려주는 …" | 위와 같다 — 앞의 글로는 답이 둘이다(붙잡지 않는 클로저면 「만들 수 있다」). 정답의 제목 「만들 수 없다」가 맞도록 질문을 좁혔다 | 고침 |
+| `3-answer.md`:96 · 98 | 질문정답 | 정답 8 에 「값을 붙잡은」 한정과, 붙잡지 않는 클로저 둘은 함수 포인터로 맞춰진다는 한 줄을 더함 | 위와 같다 | 고침 |
+| `3-answer.md`:24 | 사실 | "(원본에 근거 없음 — 추론)" → "이 예의 두 곱셈은 … `90000.0` · `80000.0` 으로 딱 떨어진다" | 돌림 — `100000.0 * (1.0 - 0.1)` 과 `100000.0 * (1.0 - 0.2)` 를 `{:?}` 로 찍으면 `90000.0` · `80000.0` | 고침 |
+| `2-summary.md`:275 | 사실 | 필드 없는 구조체의 크기 "정확한 보장 문구는 (확인 필요)" → 언어 보장 | `ref:type-layout.md` "For structs with no fields or where all fields are zero sized, it is further guaranteed that the structs are themselves zero sized." · 돌림 `size_of::<BubbleSort>()` = 0 | 고침 |
+| `2-summary.md`:276 | 사실 | 제네릭의 타입별 코드 "언어 명세의 문구는 (확인 필요)" → 책이 단형화라 부르는 `rustc` 의 방식 | `book:ch10-01-syntax.md` "Rust accomplishes this by performing monomorphization of the code using generics at compile time. _Monomorphization_ is the process of turning generic code into specific code by filling in the concrete types that are used when compiled." | 고침 |
+| `2-summary.md`:278 | 사실 | `dyn` 호출의 "구체 방식(메서드 표)은 `rustc` 구현 (확인 필요)" → Reference 가 vtable 을 적는다 | `ref:types/trait-object.md` "a _virtual method table_, often just called a _vtable_ …" · "Calling a method on a trait object results in virtual dispatch at runtime: that is, a function pointer is loaded from the trait object vtable and invoked indirectly." | 고침 |
+| `2-summary.md`:280 | 사실 | `{:.0}` 의 "반올림 세부 규칙은 (확인 필요)" → 돌려 본 값(`0.5` → `0`, `1.5` → `2`, `2.5` → `2`) | 돌림(1.92 의 실행 결과로 적었다) | 고침 |
+| `2-summary.md`:335 | 사실 | 함수 포인터 필드의 "(확인 필요)" → 표시를 떼고 붙잡지 않는 클로저가 그 자리에 들어감을 덧붙임 | 돌림 — `struct H { f: fn(f64) -> f64 }` 에 함수와 `\|x\| x * 2.0` 을 넣어 호출 | 고침 |
+| `2-summary.md`:336 | 사실 | "크기 0 인 값을 `Box::new` 로 감싸면 … 알려져 있다 (확인 필요)" → 문서의 동작 | `std:alloc/src/boxed.rs` `Box::new` "This doesn't actually allocate if `T` is zero-sized." | 고침 |
+| `2-summary.md`:338 | 사실 | `Send` 의 "(확인 필요)" → E0277 | 돌림 — `Box<dyn Fn(f64) -> f64>` 를 `thread::spawn` 의 클로저로 옮기면 E0277("cannot be sent between threads safely"), `+ Send` 를 붙이면 통과 | 고침 |
+| `2-summary.md`:340 | 사실 | "외부 크레이트가 있다고 알려져 있다 (확인 필요)" → `enum_dispatch` | crates.io 의 `enum_dispatch` 0.3.13 "Near drop-in replacement for dynamic-dispatched method calls with up to 10x the speed" | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체(네 금액 · 세 정렬의 `[11, 12, 22, 25, 34, 64, 90]` · 검증 네 줄 · 비교 세 줄) · 퀴즈 1 ~ 3 · 「문법」 절의 예(컴파일됨) · `self.strategy(price)` 는 E0599 · `move` 를 뺀 팩토리는 E0373 · 지역 변수를 빌린 클로저를 `'static` 자리에 넣으면 E0373 · `"가나".len()` = 6 · 빈 `Vec` 의 버블 정렬은 패닉하지 않음. 문서로 맞은 것: `Box<dyn Trait>` 의 기본 수명이 `'static`(`ref:lifetime-elision.md` "If the trait has no lifetime bounds, then the lifetime is inferred in expressions and is `'static` outside of expressions.").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 10 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### rust-patterns/14-extension-trait
+
+본 것: `2-summary.md` 362줄 · `1-question.md` 209줄 · `3-answer.md` 678줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:79 · 81 · 87 · 90 · 301, `3-answer.md`:96 | 사실 | 메서드 찾기 그림의 "① 이 타입(과 자동 역참조한 타입)에 고유 메서드 … ② 없으면 범위의 트레이트" → ① · ② 를 후보 타입 하나마다 차례로 따진다고 고치고, 「고유 메서드가 먼저」를 같은 타입 안의 말로 한정. 표의 "(확인 필요)" 는 그 규칙으로 바꿈 | `ref:expressions/method-call-expr.md` "Then, for each candidate type `T`, search for a visible method with a receiver of that type in the following places: 1. `T`'s inherent methods … 1. Any of the methods provided by a visible trait implemented by `T`." · "The lookup is done for each type in order, which can occasionally lead to surprising results." · 돌림 — `String` 에 `trim` 을 가진 트레이트를 구현하면 `String` 값의 `s.trim()` 은 `str` 의 고유 메서드가 아니라 그 트레이트 메서드를 부르고(앞의 그림대로라면 고유 메서드가 불려야 한다), 같은 트레이트의 `len` 은 `String` 의 고유 메서드에 진다 | 고침 |
+| `2-summary.md`:292 | 사실 | "끝난 뒤에 원소가 더 나올 수 있다 (원본에 근거 없음 — 추론)" → 돌려 본 결과를 적음 | 돌림 — `Some(1), None, Some(3), None, …` 을 내는 반복자를 `intersperse_with(0)` 으로 감싸 여섯 번 부르면 `Some(1) Some(3) None Some(5) Some(7) None` | 고침 |
+| `2-summary.md`:357 | 사실 | 구현 일관성의 "(확인 필요)" → Reference 의 정의 | `ref:items/implementations.md` "A trait implementation is considered incoherent if either the orphan rules check fails or there are overlapping implementation instances." · "It prevents conflicting trait implementations across different crates and is key to ensuring coherence." | 고침 |
+| `2-summary.md`:359 | 사실 | `itertools` 의 "(확인 필요)" → 실제 선언을 적음 | <https://github.com/rust-itertools/itertools/blob/master/src/lib.rs> `pub trait Itertools: Iterator {` · `impl<T> Itertools for T where T: Iterator + ?Sized {}` | 고침 |
+| `2-summary.md`:360 | 낡음 | `intersperse` 와 `unstable_name_collisions` 의 "(확인 필요)" → 이 예제의 `intersperse_with` 가 바로 그 경우이고 1.92 에서 경고가 나며, 2026-12 의 개발 판에서도 불안정임을 적음 | `std:core/src/iter/traits/iterator.rs` 와 `master` 의 같은 파일 모두 `#[unstable(feature = "iter_intersperse", issue = "79524")]` 아래 `fn intersperse_with` · 돌림 — 실습의 「확인 방법」대로 `vec!["a", "b", "c"].into_iter().intersperse_with("-")` 를 부르면 `["a", "-", "b", "-", "c"]` 가 나오되 "a method with this name may be added to the standard library in the future" 경고 | 고침 |
+| `2-summary.md`:361 | 사실 | "모호성 오류가 날 수 있다 (확인 필요)" → `f64` 는 고유 메서드, `i32` 는 E0034 | 돌림 — `clamp` 를 가진 트레이트를 `f64` · `i32` 에 구현하면 `2.5_f64.clamp(0.0, 1.0)` 은 통과, `5_i32.clamp(0, 3)` 은 E0034("multiple applicable items in scope") | 고침 |
+| `2-summary.md`:362 | 사실 | 봉인된 트레이트의 "(확인 필요)" → 방법 한 줄과 출처 | <https://github.com/rust-lang/api-guidelines/blob/master/src/future-proofing.md> "Sealed traits protect against downstream implementations (C-SEALED)" · "The empty private `Sealed` supertrait cannot be named by downstream crates" | 고침 |
+| `2-summary.md`:363 | 사실 | "경고 대상이 될 수 있다 (확인 필요)" → 실제 경고 둘 | 돌림 — "method `intersperse_with` is never used" · "struct `IntersperseWith` is never constructed" | 고침 |
+| `3-answer.md`:110 · 111 | 사실 | "`len()` 이 10을 넘는다 … (한 글자의 바이트 수는 원본에 근거 없음 — 추론)" → "한글 한 글자가 UTF-8 로 3바이트라 `len()` 이 18" | 돌림 — `"가나다라마바".len()` = 18, `truncate_with_ellipsis(10)` = `"가나다라마바..."` | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체(`'Hello World ...'` · `'Hello World Rust'` · `'ha, ha, ha'` · 정렬 · 중복제거 `[3, 1, 4, 5, 9, 2, 6]` · 「처리: n -> n²」 다섯 줄 · `100` · `0` · `true` · `false`) · 퀴즈 3 ~ 6 · 빈도 줄의 동점 순서가 실행마다 달라짐(네 번 돌려 네 번 다름 — 퀴즈 8) · `-5_i32.clamp_to(0, 100)` = `-5` · `truncate_with_ellipsis(2)` = `"..."` · `"abcdefghij"` 를 6 으로 자르면 `"abc..."` · `vec![2, 1, 2, 3].unique()` = `[2, 1, 3]` · `IntersperseWith` 의 표(빈 반복자 `[]` · 원소 하나 `[1]` · 셋 `a - b - c`) · `use` 없이 부르면 E0599("items from traits can only be used if the trait is in scope") · `impl Display for Vec<i32>` 는 E0117 · `'ß'.to_uppercase()` 는 `"SS"`(여러 글자) · 소비하지 않은 `tap_each` 의 콜백은 0번.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 8 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### rust-practical/04-regex-rust
+
+본 것: `2-summary.md` 359줄 · `1-question.md` 226줄 · `3-answer.md` 594줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:204 | 낡음 | `OnceLock` · `lazy_static!` 만 적은 줄에 "크레이트의 문서가 지금 권하는 것은 `std::sync::LazyLock`(Rust 1.80 부터)" 를 덧붙임 | `regex:src/lib.rs` "Instead, we recommend using [`std::sync::LazyLock`], or the [`once_cell`] crate, if you can't use the standard library." · 릴리스 노트 1.80.0(2024-07-25)의 안정화 목록에 `LazyLock` | 고침 |
+| `2-summary.md`:268 | 사실 | "역추적에 기대는 기능(앞뒤 살피기 등)은 … 막혀 있을 수 있다(확인 필요)" → 앞뒤 살피기와 역참조는 지원하지 않고 `Regex::new` 가 `Err` | `regex:src/lib.rs` "it lacks several features that are not known how to implement efficiently. This includes, but is not limited to, look-around and backreferences." · 돌림 — `a(?=b)` 는 "look-around, including look-ahead and look-behind, is not supported", `(a)\1` 은 "backreferences are not supported" | 고침 |
+| `2-summary.md`:298 | 사실 | 「선형 시간」의 보장 줄에 문서의 정확한 약속(검색 한 번이 최악 O(m × n), `find_iter` · `captures_iter` 는 최악 O(m × n²))을 덧붙임 | `regex:src/lib.rs` "all regex searches in this crate have worst case `O(m * n)` time complexity, where `m` is proportional to the size of the regex and `n` is proportional to the size of the string being searched" · "if you consider `m` to be a constant … then the search can be said to run in \"linear time.\"" · "routines like [`Regex::find_iter`] and [`Regex::captures_iter`] actually have worst case `O(m * n^2)` search time" | 고침 |
+| `2-summary.md`:300 | 사실 | "얼마나 큰지는 확인 필요" → "패턴의 크기에 따라 몇 마이크로초에서 몇 밀리초" | `regex:src/lib.rs` "It takes anywhere from a few microseconds to a few **milliseconds** depending on the size of the pattern." (돌림 — 로그 패턴의 컴파일 1000번 2.2초, 같은 패턴의 `is_match` 1000번 0.3밀리초) | 고침 |
+| `2-summary.md`:353 | 사실 | `Match::start()` 의 "(확인 필요)" → 퀴즈 2 의 문장에서 바이트 위치 8 · 26 · 44 · 58 | `regex:src/regex/string.rs` 의 문서 주석(바이트 오프셋) · 돌림 | 고침 |
+| `2-summary.md`:354 | 사실 | 유니코드 `\d` 의 "(확인 필요)" → `٣` 의 예 | 돌림 — `^\d$` 는 `٣` 에 맞고 `^(?-u:\d)$` · `^[0-9]$` 는 맞지 않음 | 고침 |
+| `2-summary.md`:355 ~ 357 | 사실 | `$name` · `${1}` · `Regex::split` · `RegexSet` 의 "(확인 필요)" → 표시를 떼고 예를 적음 | 돌림 — `replace_all("2026-04 2025-12", "$m/$y")` = `04/2026 12/2025` · `"${1}년"` = `2026년` · `split` = `["a", "b", "c"]` · `RegexSet::matches` = `[0, 1]` | 고침 |
+| `2-summary.md`:358 | 낡음 | "`(?<name>...)` 꼴도 받는다(크레이트 버전에 따라 다름 — 확인 필요)" → "`regex` 1.8.0 — 2023-04 — 부터" | `regex:CHANGELOG.md` 1.8.0 (2023-04-20) "Named captures can now be written as `(?<name>re)` in addition to `(?P<name>re)`." | 고침 |
+| `2-summary.md`:359 | 사실 | `fancy-regex` 의 "(확인 필요)" → 그런 기능을 쓰는 패턴은 역추적으로 돈다 | <https://github.com/fancy-regex/fancy-regex/blob/main/README.md> "it uses backtracking to implement \"fancy\" features such as look-around and backtracking" · crates.io 의 `fancy-regex` 0.22.0 | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체(이메일 다섯 · 전화번호 넷 · IP 다섯 · URL 셋 · 숫자 넷 · 마스킹 · 로그 넷 · 에러 로그 1건) · 퀴즈 1 ~ 3(`(4, 15000)` · `(16, -3000)` · `(28, 12000)` · `(40, 10.5)` · `a` 와 `b` 의 `path` 가 둘 다 `/` · `c` 는 `None`) · 퀴즈 7(`010-1111-2222` 는 그대로 남고 `\d{4}` 의 `replace_all` 은 `010-****-****`) · 퀴즈 8(`is_email("a+b@example.com")` = `false`, 주석의 정규식은 맞음) · 「문법」 절의 예(`true INFO 서버 시작됨`) · 「어디서 틀리나 4」(손 구현은 `1.2.3` · `5.` 을 한 덩어리로, 정규식은 `1.2` · `3` · `5` 로) · 포트가 `u16` 을 넘거나 숫자가 아니면 `None`.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 9 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### rust-practical/05-http-reqwest
+
+본 것: `2-summary.md` 406줄 · `1-question.md` 235줄 · `3-answer.md` 801줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:337 | 낡음 | "reqwest 0.12 · tokio 1 — 다른 버전의 API 는 확인 필요" → 2025-12 에 0.13 이 나왔고 「동작 방식 (5)」 꼴의 코드가 0.13.5 에서도 `json` feature 만으로 돈다는 것, 0.13 에서 달라진 것 둘을 적음 | crates.io 의 `reqwest`(0.13.0 = 2025-12-30 · 최신 0.13.5 = 2026-09-08) · `reqwest:CHANGELOG.md` v0.13.0 "`rustls` is now the default TLS backend, instead of `native-tls`." · "`query` and `form` are now crate features, disabled by default." · 돌림(0.13.5 — `Vec<User>` 로 받기 · `json!` 으로 보내기) | 고침 |
+| `2-summary.md`:399 | 사실 | `HeaderMap` 의 "(확인 필요)" → 이름을 소문자로 맞춰 담고, 실제 `header` 는 같은 이름을 덮지 않고 덧붙인다는 것을 적음 | <https://github.com/hyperium/http/blob/master/src/header/name.rs> 의 문서 주석(이름을 `HeaderName` 으로 바꿀 때 소문자로) · RFC 9110 5.1 절 "Field names are case-insensitive" (<https://www.rfc-editor.org/rfc/rfc9110.txt>) · 돌림 — `.header("content-type", "a").header("Content-Type", "b")` 뒤 `get_all("CONTENT-TYPE")` = `["a", "b"]` | 고침 |
+| `2-summary.md`:400 | 사실 | "`Err` 로 바꾸지 않는 것으로 안다 … (확인 필요)" → 단정으로 | 돌림 — 404 를 주는 로컬 서버에 `send().await` 는 `Ok`, `status()` = 404, `error_for_status()` 는 `Err` · `reqwest:src/async_impl/response.rs` `pub fn error_for_status(self) -> crate::Result<Self>` | 고침 |
+| `2-summary.md`:401 · 403 · 406 | 사실 | 타임아웃 · `blocking` · `thiserror` 의 "(확인 필요)" → 표시를 뗌 | 돌림 — `Client::builder().timeout(Duration::from_secs(5)).build()?` · `reqwest::blocking::Client::new().get(..).send()` = 200 · <https://github.com/dtolnay/thiserror/blob/master/README.md> "A `Display` impl is generated for your error if you provide `#[error(\"...\")]`" 와 `#[from]` 의 예 | 고침 |
+| `2-summary.md`:402 | 사실 | "`Arc` 로 감싸 `clone()` 이 가볍다고 알려져 있다 (확인 필요)" → 문서의 말로 | `reqwest:src/async_impl/client.rs` "The `Client` holds a connection pool internally to improve performance … it is advised that you create one and **reuse** it. You do **not** have to wrap the `Client` in an [`Rc`] or [`Arc`] to **reuse** it, because it already uses an [`Arc`] internally." | 고침 |
+| `2-summary.md`:404 | 사실 | `Deserialize` 의 "(확인 필요)" → `T: DeserializeOwned` | `reqwest:src/async_impl/response.rs` `pub async fn json<T: DeserializeOwned>(self) -> crate::Result<T>` | 고침 |
+| `2-summary.md`:405 | 사실 | "`Put` 변형 · `timeout_ms` · `Request.headers` · `Response.headers` … dead_code 경고가 날 수 있다 (확인 필요)" → `Client::put` 을 더해 다섯 개가 난다고 적음 | 돌림 — rustc 1.92 의 경고 다섯("variant `Put` is never constructed" · "field `headers` is never read" 둘 · "field `timeout_ms` is never read"(`Client` 의 것) · "method `put` is never used") | 고침 |
+| `3-answer.md`:136 | 질문정답 | 요구 조건 15 의 자리 "`map_err(ApiError::Network)?` · `map_err(ApiError::Parse)`" → 정답 코드에 적힌 꼴 "`map_err(\|e\| ApiError::Network(e))?` · `map_err(\|e\| ApiError::Parse(e))`" | 같은 파일의 정답 코드가 클로저 꼴로 적혀 있어 표가 가리키는 글자가 코드에 없었다(동작은 같다) | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체(GET · POST · DELETE · 에러 처리 네 구간의 줄 · 끝의 중괄호가 하나씩 찍힘) · 퀴즈 1 ~ 4 · 퀴즈 7(`other` → 다음 요청은 `rust-app/1.0` · `text/plain` 이 남고 바디는 그대로) · DELETE 응답의 `json::<String>()` 은 `Err("JSON 파싱 실패")` · `json::<Vec<i32>>()` 도 `String` 을 줌 · `(200..300)` 에 300 은 들지 않음 · `map_err` 를 뺀 `?` 는 E0277("`?` couldn't convert the error to `ApiError`"). 실제 reqwest 0.13.5 로 맞은 것: `.send().await?.json().await?` 로 `Vec<User>` 받기 · `.json(&json!(..))` 가 `content-type: application/json` 과 직렬화된 바디를 보냄 · 연결 실패는 `is_connect()`, 형이 맞지 않는 바디는 `is_decode()` 인 오류(「에러 세 갈래」의 실제 짝).
+
+다른 글과 어긋나는 곳은 없었다. 「동작 방식 (4)」의 `ApiError::Network` 풀이에 있는 "DNS 실패 등"은 원본 주석의 말이다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 8 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 03 의 끝
+
+- 검사: `check_notes.py --all` 901 PASS / 0 FAIL(시작 전과 같다) · `check_question_form.py --all` 통과(playground 243 PASS / 0 FAIL) · `gen_area_readme.py --check` 통과 · 검사기와 동기화 스크립트의 테스트 통과.
+- 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 질문 수(열씩)와 정답 수가 고치기 전과 같음 · 파일 목록 같음. `1-question.md` 는 Strategy 의 질문 8 한 줄만 고쳤다(답이 둘이 되는 질문).
+- 이 갈래에서 되풀이되는 꼴(묶음 01 · 02 에 더해): ④ 「늘 그렇다」로 적힌 컴파일러 규칙에 예외가 있다 — 클로저의 타입(붙잡지 않으면 함수 포인터로 맞춰진다) · 메서드 찾기(후보 타입마다 고유 → 트레이트). 규칙 문장은 작은 반례를 컴파일해 본다. ⑤ 외부 크레이트를 흉내 낸 예제는 「실제 크레이트에서는」 줄이 손 구현과 다르게 움직인다(reqwest 의 `header` 는 덧붙이고, regex 의 위치는 바이트) — 크레이트를 받아 돌려 대조한다. ⑥ 크레이트의 판과 권고가 그 사이 바뀐다(reqwest 0.13 · `LazyLock`) — crates.io 와 CHANGELOG 를 연다. ⑦ 에디션을 주지 않은 `rustc` 는 2015 에디션이다 — 글의 「확인 방법」이 `rustc 파일.rs` 인 주제에서 2021 의 것(`TryFrom` 의 prelude 등)을 덧붙일 때 적어 둔다.
