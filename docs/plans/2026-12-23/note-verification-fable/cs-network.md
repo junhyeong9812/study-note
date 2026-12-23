@@ -817,3 +817,102 @@
 - "재전송"이 손실 복구(retransmission)와 다시 보내기 공격(replay) 두 뜻으로 쓰인다(37 · 29). 0-RTT 를 다루는 뒤 주제(43 · 52)에서 같은 낱말이 나오면 어느 뜻인지 한 번 풀어 준다. "첫 비행"(flight)은 29 의 174줄에도 풀이 없이 있다(이번 묶음 밖이라 두었다).
 - 글이 단 `[?]` 가운데 nginx 의 동작은 소스 한 줄로 가려지는 것이 있다(39 의 `ngx_http_gzip_ok`). "흔하다" · "대개" 같은 일반화는 그대로 `[?]` 로 둔다.
 - 받아 둔 원문에 RFC 6202 · 7692 · 7838 · 7932 · 8878 · 9000 · 9001 · 9002 · 9204 · 9308 · 9312 · 9659 · 9842, WHATWG HTML 의 server-sent events 장, IANA WebSocket 등록부 · HTTP 매개변수 등록부, MDN `EventSource`, nginx 의 v3 · websocket · gzip 문서와 CHANGES · `ngx_http_core_module.c`, Node `zlib` · `stream` 문서(main), gRPC `PROTOCOL-HTTP2.md`, Spring Boot `Compression.java`, GNU Wget 매뉴얼, Amazon S3 presigned URL 문서가 더해졌다.
+
+## 묶음 09 (2026-12-23) — 42 ~ 46
+
+기준: `origin/main` a6b11ef7(작업 트리의 앞선 커밋 feca15ab 위에서). 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 사실이 틀린 곳은 찾지 못했다 — 이 묶음에서 나온 것은 거의 낡음이다(인터넷 초안의 판 둘 · TLS 1.3 의 정본 · 그 사이 고쳐진 원고를 가리키던 줄 · 옮겨 간 문서 주소). 46 의 실험 일곱은 Docker 와 JDK 21 이 필요해 다시 돌리지 못했고, 출력과 "관찰" 줄 · 정답의 수를 맞대어 읽었다.
+
+### 42-large-file-upload-patterns
+
+본 것: `2-summary.md` 405줄 · `1-question.md` 19줄 · `3-answer.md` 111줄.
+
+대조한 출처: RFC 7578 — §4.1("the boundary delimiter MUST NOT appear inside any of the encapsulated parts") · §4.2("Each part MUST contain a Content-Disposition header field" · "a name for the file SHOULD be supplied as well") · §4.4("defaults to "text/plain"" · "SHOULD be labeled with an appropriate media type, if known, or "application/octet-stream""), tus 1.0.x 원문("MUST respond with the 409 Conflict status without modifying" · "SHOULD always attempt to store as much of the received data as possible" · "Cache-Control: no-store" · "460 Checksum Mismatch" · "400 Bad Request if the checksum algorithm is not supported" · "MUST support at least the SHA1 checksum algorithm" · `Upload-Concat: final;/files/a /files/b`), IETF datatracker 의 `draft-ietf-httpbis-resumable-upload`(16판 · 2026-11-23 · IESG state "I-D Exists" · 4.1.1 Upload-Offset · 4.2.1 Upload-Complete · 4.3.1 Upload-Length · 5.1 Upload-Limit · "Status Code 104 (Upload Resumption Supported)"), Amazon S3 — 멀티파트 한도("48.8 TiB" · "10,000" · "5 MiB to 5 GiB. There is no minimum size limit on the last part") · 멀티파트 개요("100 MB or larger" · "stop the multipart upload to stop incurring charges" · "maintain your own list of the part numbers" · `BadDigest`) · 객체 무결성(composite 체크섬 · "the entity tag (ETag) for the object is not an MD5 digest of the entire object") · presigned URL("multiple times, up to the expiration date and time" · "bearer tokens" · "Valid up to 7 days" · "expires when the role session expires" · "checks the expiration date and time of a signed URL at the time of the HTTP request"), nginx core · proxy 모듈(`client_max_body_size 1m` · 413 · `client_body_timeout 60s` "only for a period between two successive read operations" · 408 · `proxy_request_buffering on`) · CHANGES 1.21.4("support for SSL_sendfile() when using OpenSSL 3.0"), ALB 속성 문서("send at least 1 byte of data before each idle timeout period elapses" · 60초), Spring Boot 공통 속성(`max-file-size` 1MB · `max-request-size` 10MB · `file-size-threshold` 0B), multer README("can cause your application to run out of memory when memory storage is used"), `sendfile(2)`("at most 0x7ffff000 (2,147,479,552) bytes" · "since Linux 5.12 and if out_fd is a pipe"), RFC 9110 §10.1.1 · §15.5.14(앞 묶음이 받아 둔 원문).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:136 · 393 | 낡음 | "2026-07 기준 draft-12, 아직 RFC가 아니다" → "2026-12 기준 draft-16(2026-11-23)이고 아직 RFC가 아니다" · 근거 목록의 "draft-12" → "draft-16". 글이 든 헤더 넷과 104 상태 코드는 16판에도 그대로 있다 | datatracker 의 문서 기록(rev 16 · rfc_number 없음)과 16판 본문 머리("draft-ietf-httpbis-resumable-upload-16" · "23 November 2026") <https://datatracker.ietf.org/doc/draft-ietf-httpbis-resumable-upload/> | 고침 |
+| `2-summary.md`:33 | 이해 | "HTML 폼 파일 업로드의 와이어 형식이다" → "… 와이어 형식(연결 위로 실제 오가는 바이트의 꼴)이다" | 풀이 없이 나온 직역 낱말 | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 43-compression-side-channels
+
+본 것: `2-summary.md` 319줄 · `1-question.md` 18줄 · `3-answer.md` 84줄.
+
+대조한 출처: RFC 7457 §2.6(CRIME CVE-2012-4929 · "We are not aware of mitigations at the TLS protocol level to the BREACH attack, and so application-level mitigations are needed" · "will need to randomize them"), RFC 8446 §1.2("the removal of compression") · §4.1.2("MUST contain exactly one byte, set to zero" · "MUST abort the handshake with an "illegal_parameter" alert")와 RFC 9846 의 같은 대목(§1.3 · §4.2.2), RFC 7541 §7.1("it only provides a limited amount of protection for the length of that content" · "reducing an exponential-time attack into a linear-time attack") · §7.1.1("by forcing a guess to match an entire header field value" · "values with low entropy remain vulnerable") · §7.1.3("An intermediary MUST NOT re-encode a value that uses the never-indexed literal representation with another representation that would index it"), RFC 9110 §17.6, RFC 9113 §10.6(MUST NOT 둘) · §10.7("disabling or limiting compression might be preferable to padding" · "At best, padding only makes it more difficult"), RFC 1951(32K), breachattack.com(조건 셋 · "agnostic to the version of TLS/SSL" · "just a few thousand requests, and can be executed in under a minute" · "CRIME was mitigated by disabling TLS/SPDY compression" · 대처 일곱의 차례 "ordered by effectiveness" · HTB), Spring Security `CsrfFilter.java` 5.8.0 태그(`new CsrfTokenRequestAttributeHandler()`)와 6.0.0 태그(`new XorCsrfTokenRequestAttributeHandler()`) · CSRF 문서("includes randomness on every request by default"), Django CSRF 문서("The mask is generated randomly on every call to get_token()"), OpenSSL 3.0 `s_client`("TLS compression is not recommended and is off by default as of OpenSSL 1.1.0"), nginx gzip 모듈(`gzip off` · "Responses with the "text/html" type are always compressed"), MDN `Set-Cookie`(`SameSite`). 1절의 길이 표는 Node 18 에서 다시 돌렸다 — 비밀이 든 짧은 HTML 하나를 지어 네 추측을 넣자 121 · 120 · 121 · 120 바이트로 글과 같았다(글이 쓴 HTML 은 남아 있지 않아 같은 입력인지는 알 수 없다. 다른 HTML 로도 "한 글자 더 맞으면 1바이트 준다"는 꼴은 같았다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:307 | 낡음 | 근거 목록의 RFC 8446 줄 아래에 "2026년 7월에 RFC 9846이 대체했다. 두 규칙은 그대로이고 절 번호만 §1.2 → §1.3 · §4.1.2 → §4.2.2로 바뀌었다"를 더함(29 ~ 32 에서 한 것과 같은 꼴) | RFC 9846 머리 "Obsoletes: … 8446" · §1.3 "the removal of compression" · §4.2.2 "this list MUST contain exactly one byte, set to zero … MUST abort the handshake with an "illegal_parameter" alert" <https://www.rfc-editor.org/rfc/rfc9846> | 고침 |
+| `2-summary.md`:186 | 이해 | "6.0+는 기본 핸들러로 BREACH를 막는다. 5.x의 기본은 마스킹 없는 …다. 토큰에 무작위성을 섞어 요청마다 다른 값을 내보낸다." — 셋째 문장이 5.x 의 핸들러를 말하는 것처럼 읽혔다 → 셋째 문장을 "이 핸들러는 …"으로 바꿔 둘째 자리로 옮김 | Spring Security 문서 "By default, the XorCsrfTokenRequestAttributeHandler is used for providing BREACH protection" — 무작위성을 섞는 것은 6.0+ 의 기본 핸들러다 | 고침 |
+| `2-summary.md`:81 | 사실 | CRIME 발표가 "2012년 9월"이라는 달 | 연 출처(RFC 7457 · breachattack.com "At ekoparty 2012")에는 해만 있다 | 확인하지 못함 |
+| `2-summary.md`:126 · `3-answer.md`:65 | 사실 | 글이 단 `[?]` 둘(Brotli · zstd 의 실측 공격 난이도 · 빌드에 따라 `-comp` 로도 압축을 제시하지 못할 수 있음) | 한 출처로 가릴 수 없었다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 3.
+
+### 44-websocket-compression
+
+본 것: `2-summary.md` 301줄 · `1-question.md` 18줄 · `3-answer.md` 87줄.
+
+대조한 출처: RFC 7692 — §6(첫 조각의 "Per-Message Compressed" 비트) · §7("A client MUST _Fail the WebSocket Connection_ if the peer server accepted … with an extension negotiation response meeting any of the following conditions") · §7.1.2.1 · §7.1.2.2("between 8 to 15" · "up to 32,768 bytes" · "MUST NOT include the "client_max_window_bits" extension parameter") · §7.2.1("MUST start compressing each new message with an empty LZ77 sliding window. Otherwise, the client MAY take over") · §7.2.2 · §7.2.3.1 · §7.2.3.2(`f2 48 cd c9 c9 07 00` · `f2 00 11 00 00` · "they don't affect the LZ77 sliding window") · §7.3(`Z_SYNC_FLUSH` · "1,024 or more is RECOMMENDED") · §8, Node `zlib` 문서의 Memory usage tuning(`(1 << (windowBits + 2)) + (1 << (memLevel + 9))` · "128K for windowBits = 15 + 128K for memLevel = 8"), `ws` — `doc/ws.md`(`maxPayload` "Defaults to 104857600 (100 MiB)" · `threshold` "will not be compressed if context takeover is disabled. Defaults to 1024 bytes" · `concurrencyLimit` "Default 10") · README("disabled by default on the server and enabled by default on the client" · "catastrophic memory fragmentation") · `lib/permessage-deflate.js`(`this._inflate.reset()` · `this._deflate.reset()` · `WS_ERR_UNSUPPORTED_MESSAGE_LENGTH` · 1009), zlib manual(`deflateReset` · `inflateReset` "does not free and reallocate the internal compression state"), RFC 9842(`Use-As-Dictionary` · `Available-Dictionary`). 5절의 셈은 다시 했다(288KB · 68KB + 1KB).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:127 | 질문정답 | "연결 1만개 : ≈ 2.8GB" → "≈ 2.9GB" | 정답 5 는 같은 288KB 로 "20,000 × 288KB ≈ 5.8GB"라고 센다(1GB = 100만 KB). 같은 셈이면 10,000 × 288KB = 2,880,000KB ≈ 2.9GB 다. 정리 글의 2.8 을 두 배 하면 5.6 이 되어 정답과 어긋났다 | 고침 |
+| `2-summary.md`:266 | 사실 | 글이 단 `[?]`(`no_context_takeover` 에서 압축 결과를 한 번 만들어 다시 쓰는 구현이 있는가) | 구현마다 달라 한 출처로 가릴 수 없었다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 45-adaptive-media-streaming
+
+본 것: `2-summary.md` 346줄 · `1-question.md` 19줄 · `3-answer.md` 91줄.
+
+대조한 출처: RFC 8216 — §3("SHOULD contain an Instantaneous Decoding Refresh (IDR)") · §4.3.3.1 · §4.3.4.2("peak segment bit rate" · "MUST be the largest sum of peak segment bit rates that is produced by any playable combination of Renditions" · "An inaccurate value can cause playback stalls" · "Every EXT-X-STREAM-INF tag MUST include the BANDWIDTH attribute") · §6.2.2("less than three times the target duration" · "the duration of the segment plus the duration of the longest Playlist file" · "SHOULD ensure that the HTTP response contains an Expires header") · §6.2.4("MUST have matching timestamps" · "MUST have the same target duration. The only exceptions are SUBTITLES Renditions and Media Playlists containing an EXT-X-I-FRAMES-ONLY tag") · §6.3.3("SHOULD NOT choose a segment that starts less than three target durations from the end") · §6.3.4("MUST NOT attempt to reload the Playlist file more frequently" · "MUST wait for at least the target duration" · "one-half the target duration") · §8.2 · §8.4, datatracker 의 `draft-pantos-hls-rfc8216bis`(22판 · 2026-05-01 · "Obsoletes: 8216 (if approved)" · `EXT-X-PART` · "Blocking Playlist Reload"), Shaka Player `ewma_bandwidth_estimator.js`("adapting down quickly, but up more slowly") · `ewma.js` · `player_configuration.js`(`fastHalfLife: 2` · `slowHalfLife: 5`), dash.js ABR 설정 문서("If both throughputRule and bolaRule are enabled dash.js dynamically switches between those two rules based on the current buffer level"), Huang 외 SIGCOMM 2014 의 저자 공개본("capacity estimation is unnecessary in steady state" · "reduce the rebuffer rate by 10–20% compared to Netflix's then-default ABR algorithm" — ACM 의 주소는 자동 요청을 막아 열지 못했다), CloudFront Origin Shield 문서("consolidated with other requests for the same object"), DASH-IF IOP 4.2("The update frequency is controlled by MPD based on the attribute MPD@minimumUpdatePeriod"). 4절 코드의 EWMA 는 Shaka 의 `sample` 과 식이 같음을 읽어 맞대었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:142 | 낡음 | "… `draft-pantos-hls-rfc8216bis`에 있다. 아직 RFC가 아니다." → "… 2026-12 기준 22판(2026-05)이 마지막이고 아직 RFC가 아니다(IETF datatracker)." — "아직"에 때를 붙였다 | datatracker 의 문서 기록(rev 22 · rfc_number 없음)과 22판 머리("1 May 2026" · "Expires: 2 November 2026") <https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/> | 고침 |
+| `2-summary.md`:168 | 이해 | "처리량 추정의 평활." → "처리량 추정의 평활(들쭉날쭉한 샘플을 고르게 펴는 일)." | "평활"이 풀이 없이 다섯 번 나온다 | 고침 |
+| `2-summary.md`:342 | 사실 | ISO/IEC 23009-1 원문 | 유료라 글도 "직접 확인하지 못했다"고 적었다. 이번에도 열지 못했다 | 확인하지 못함 |
+
+문장 다듬기: 2줄 — "창이 앞으로 민다" → "창이 앞으로 밀린다"(`2-summary.md`:88) · "평활이 약하거나 표본이 짧은 세그먼트 하나다." → "평활이 약하거나, 추정에 쓰는 표본이 짧은 세그먼트 하나뿐이어서다."(`2-summary.md`:298).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 2 · 구조 제안 0 · 확인하지 못함 1.
+
+### 46-load-balancers-and-proxies
+
+본 것: `2-summary.md` 755줄 · `1-question.md` 18줄 · `3-answer.md` 109줄.
+
+대조한 출처: nginx upstream 모듈(`max_fails` 1 · `fail_timeout` 10초 · `slow_start` "commercial subscription" · "cannot be used along with the hash, ip_hash, and random" · "If there is only a single server in a group … will never be considered unavailable" · ketama · "The first three octets of the client IPv4 address, or the entire IPv6 address" · sticky "Prior to version 1.29.6") · proxy 모듈("error, timeout and invalid_header are always considered unsuccessful attempts" · "http_403 and http_404 are never considered unsuccessful attempts" · `non_idempotent` 1.9.13 · "only possible if nothing has been sent to a client yet" · `proxy_next_upstream_tries 0` · `$proxy_add_x_forwarded_for`) · realip 모듈 · 1.27.5 소스 `ngx_http_upstream_round_robin.c`(`peer->current_weight += peer->effective_weight` · `best->current_weight -= total` · `peer->effective_weight -= peer->weight / peer->max_fails` · `effective_weight++`), HAProxy 3.0 설정 문서(지금은 3.0.33 — `leastconn` "recommended where very long sessions are expected, such as LDAP, SQL, TSE, etc... but is not very well suited for protocols using short sessions such as HTTP" · `random` "The default value is 2" · `inter` 2000ms · `fall` 3 · `rise` 2 · "If "timeout check" is not set HAProxy uses "inter"" · `slowstart` "linearly from 0 to 100%"), Envoy 문서(지금은 1.41.0-dev — P2C "nearly as good as an O(N) full scan" · Maglev "fixed table size of 65537" · "approximately 10x and 5x respectively when using a large ring size of 256K entries" · "approximately double the keys will move" · `table_size` "prime number limited to 5000011" · `ROUND_ROBIN (DEFAULT)` · "The default panic threshold is 50%" · `use_remote_address` "false (the default)"), AWS — ALB 헬스체크(30초 · 5초 · 2 · 5 · "fails open") · 대상 그룹 속성(300초 · "500-level error response" · 라우팅 알고리즘 셋 · slow start 와 함께 못 쓰는 둘 · 스티키) · X-Forwarded 헤더(`append` 기본) · ELB 동작 문서("The TCP sequence number") · NLB 리스너("passes encrypted traffic through to the targets without decrypting it"), Kubernetes probe 문서(EndpointSlice · "When your app has a strict dependency on back-end services" · 기본값 10초 · 1초 · 3 · 1), Spring Boot Actuator 문서("might restart all application instances and create cascading failures" · "you have to make a judgement call" · "does not accept any incoming connections"), MDN `X-Forwarded-For`("must only use IP addresses added by a trusted proxy" · "must be treated as a single list"), RFC 7239 §7.5 · §8.1, Maglev 논문(§3.3 · §3.4 "relatively prime" · "larger than 100 × N" · O(M log M) · O(M²) · §5.3 "1.8ms to 22.9ms"). 실험 2 의 ① 은 글의 `populate` 를 작은 스크립트로 옮겨 다시 돌렸다 — before `B2 B1 B2 B1 B3 B3 B1` · after `B1 B1 B1 B1 B3 B3 B3` 로 글 · 논문과 같았다. 나머지 실험은 다시 돌리지 못해 출력과 관찰 줄 · 정답의 수를 읽어 맞대었다(실험 1 의 범위 · 실험 2 의 표와 "1.4 ~ 1.8배" · 실험 3 의 89건 = 3 + 20 × 4 + 6 · 실험 4 ~ 7 의 건수 — 어긋난 곳 없음).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:129 | 낡음 | "원고 §3 분배 표의 Least Connections '함정' 칸에 있는 "일반적으로 가장 무난한 기본값"은 함정이 아니라 평가이고, 근거도 없다. … 원고가 다음 줄에 쓴 "새로 뜬 서버로 쏠림"…" → "… 칸에는 예전에 "…"이라고 적혀 있었다. 함정이 아니라 평가였고 근거도 없어서 지금은 고쳐져 있다. … 원고가 지금 그 칸에 적은 "새로 뜬 서버로 쏠림"…" | 원고 `cs/systems/server-design/02-request-path.md` 의 그 칸은 지금 "새로 뜬 서버로 쏠림(아래) · 짧은 HTTP 세션엔 잘 맞지 않음(HAProxy 문서) · 동시 처리 수가 적으면 차이를 못 냄"이다 — 그 낱말은 저장소의 기록에서 한 번 들어왔다가 고침 커밋에서 빠졌다. 정리 글은 없는 글귀를 "있는"이라고 가리키고 있었다 | 고침 |
+| `2-summary.md`:303 | 질문정답 | "liveness·readiness·startup의 뜻은 원고 §3 표를 본다." 뒤에 "startup probe는 기동이 오래 걸리는 앱에 둔다. 이것이 성공할 때까지 liveness·readiness 검사는 시작되지 않는다(probe 문서)."를 더함 | 질문 9 가 셋에 각각 무엇을 넣는지 묻고 정답이 startup 을 이렇게 답하는데, 정리 글에는 startup 의 뜻이 없었다. Kubernetes 문서 "If a startup probe is configured, Kubernetes does not execute liveness or readiness probes until the startup probe succeeds" · "useful for Pods that have containers that take a long time to come into service" | 고침 |
+| `2-summary.md`:744 | 낡음 | 근거 목록의 Kubernetes 주소 `…/docs/concepts/configuration/liveness-readiness-startup-probes/` → `…/docs/concepts/workloads/pods/probes/` | 옛 주소가 301 로 새 주소에 넘긴다. 글의 제목과 글이 옮긴 대목은 새 자리에 그대로 있다 <https://kubernetes.io/docs/concepts/workloads/pods/probes/> | 고침 |
+| `2-summary.md`:335 · 750 | 이해 | 실험 3 의 관찰은 "합계를 확인한 4회 모두 89건", 실험 목록은 "deep·reject 3회"라고 적는다 | 어느 수가 맞는지 실험을 다시 돌려야 알 수 있다(Docker · JDK 21). 실험 기록이라 고치지 않았다 — 다른 실험처럼 "3회 + 점검 재실행 1회"일 수 있다 | 확인하지 못함 |
+| `2-summary.md`:128 · 735 | 사실 | 글이 단 `[?]`(Mitzenmacher 의 원 논문 서지 · Karger 외 STOC 1997 원문) | 글도 열지 못했다고 적었다. 이번에도 Envoy · HAProxy 문서의 인용까지만 확인했다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
+
+### 묶음 09 의 합과 검사
+
+- 합: 사실 0 · 질문정답 2 · 낡음 5 · 이해 3 · 문장 2 · 구조 제안 0 · 확인하지 못함 7. 질문의 글은 한 곳도 고치지 않았다. 정답 파일도 고친 곳이 없다(고친 곳이 모두 `2-summary.md`).
+- 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(42 · 45 는 10, 43 · 44 · 46 은 9)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
+
+### 다음 묶음이 알아야 할 것
+
+- 이 다섯 주제는 수치 · 절 번호 · MUST/SHOULD · 제품 기본값이 모두 원문과 맞았다. 나온 것은 **때가 지나 달라진 것**이다 — 초안의 판 번호 옆에 "~ 기준"이 있으면 datatracker 의 문서 기록(`/api/v1/doc/document/<이름>/?format=json` 의 `rev` · `rfc_number`)으로 지금의 판을 본다. "아직 RFC가 아니다"처럼 때가 없는 문장에는 때를 붙인다.
+- 정리 글이 **저장소의 다른 글(원고)을 따옴표로 옮겨 비판하는 줄**은 그 글이 그 사이 고쳐졌는지 연다(46 의 129줄). 47 · 49 · 52 도 원고 `systems/server-design/` 을 가리킨다.
+- 제품 문서의 판을 적은 곳(46 의 "HAProxy 3.0.29" · "Envoy 1.40-dev")은 확인한 때의 기록이라 그대로 두었다. 지금의 판(3.0.33 · 1.41.0-dev)에서도 글이 옮긴 대목은 같다.
+- 문서 주소가 옮겨 간 곳이 있다(Kubernetes probe 문서). 근거 목록의 주소는 301 이 나는지 한 번 본다.
+- 받아 둔 원문에 RFC 3749 · 7239 · 7457 · 7578 · 8216, `draft-ietf-httpbis-resumable-upload-16` · `draft-pantos-hls-rfc8216bis-22` 와 두 초안의 datatracker 기록, tus 1.0 원문, S3 의 멀티파트 · 한도 · 무결성 · 수명 주기 문서, ALB 의 헬스체크 · 대상 그룹 속성 · X-Forwarded 문서와 ELB 동작 · NLB 리스너 문서, nginx 의 core · proxy · upstream · realip 문서와 1.27.5 `ngx_http_upstream_round_robin.c`, HAProxy 3.0 설정 문서, Envoy 문서 넷, Kubernetes probe 문서(개념 · 과제), Spring Boot 공통 속성 · Actuator 문서, Spring Security CSRF 문서와 `CsrfFilter.java` 두 태그, Django CSRF 문서, OpenSSL 3.0 `s_client`, breachattack.com, `ws` 의 README · `doc/ws.md` · `permessage-deflate.js`, zlib manual, multer README, `sendfile(2)`, kernel TLS 문서, Shaka Player 소스 셋, dash.js ABR 문서, CloudFront Origin Shield 문서, DASH-IF IOP 4.2, Huang 외 SIGCOMM 2014 · Maglev NSDI 2016 논문, MDN `Set-Cookie` · `X-Forwarded-For` 가 더해졌다.
