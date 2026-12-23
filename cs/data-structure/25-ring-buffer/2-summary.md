@@ -208,7 +208,7 @@ take 뒤 producer 상태=TERMINATED 큐=[2, 3]
   - *release / acquire*: release 쓰기 전의 메모리 쓰기는, 그 값을 acquire로 읽은 스레드에게 보인다. Java에서는 `AtomicLong.lazySet`(release 쓰기)·`get`(volatile 읽기)으로 표현했다.
 - Michael–Scott 1996 논문은 Lamport의 대기 없는(wait-free) 큐를 "단일 enqueuer와 단일 dequeuer로 동시성을 제한한" 알고리즘으로 소개한다. SPSC 링이 이 계열이다. 정의(lock-free·wait-free)는 [29-concurrent-data-structures](../29-concurrent-data-structures/2-summary.md)에서 나눈다.
 - 생산자나 소비자가 둘 이상이면 이 전제가 깨진다. 같은 칸을 둘이 쓰거나 위치를 둘이 올린다. CAS나 락이 필요하다(아래 실험).
-- *거짓 공유(false sharing)*: 서로 다른 변수인데 같은 캐시 라인에 있어서, 한 코어의 쓰기가 다른 코어의 캐시 라인을 무효화하는 현상이다. Disruptor 논문은 "independent, but concurrently written, variables do not share the same cache-line"이 되게 하라고 적는다. 위 실험 코드는 패딩을 하지 않았다.
+- *거짓 공유(false sharing)*: 서로 다른 변수인데 같은 캐시 라인에 있어서, 한 코어의 쓰기가 다른 코어의 캐시 라인을 무효화하는 현상이다. Disruptor 논문은 "independent, but concurrently written, variables do not share the same cache-line"이 되게 하라고 적는다. 아래 실험 코드는 패딩을 하지 않았다.
 
 #### 실험: SPSC 락 없는 링 vs `ArrayBlockingQueue` (`SpscBench.java`)
 
@@ -333,7 +333,7 @@ final class RecentEvents<T> {
 }
 ```
 
-- 1절 실험의 `SeqRing.put`과 같은 방식이다. 용량 4에 1..10을 넣으면 `[7, 8, 9, 10]`, 덮어쓴 수 6(실험 출력).
+- `RingFull.java` 실험의 `SeqRing.put`과 같은 방식이다. 용량 4에 1..10을 넣으면 `[7, 8, 9, 10]`, 덮어쓴 수 6(실험 출력).
 
 ### 3. 생산자-소비자 경계에는 기존 큐를 쓴다
 

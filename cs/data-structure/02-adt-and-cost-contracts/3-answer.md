@@ -11,7 +11,7 @@
 ### 2. get(i) 루프 vs for-each
 
 - `ArrayList` get 루프: 두 배 → 약 2배(선형). `LinkedList` get 루프: 두 배 → 약 4배(제곱).
-- 실험(OpenJDK 21.0.12, --cpus=2): `ArrayList` 0.28 → 0.50 → 1.06 ms, `LinkedList` 120.18 → 506.84 → 1861.54 ms(×4.2, ×3.7). 40,000개 3회 범위 `LinkedList` 1682~2098 ms vs `ArrayList` 0.71~1.26 ms.
+- 실험(OpenJDK 21.0.12, --cpus=2): `ArrayList` 0.28 → 0.50 → 1.06 ms, `LinkedList` 120.18 → 506.84 → 1861.54 ms(×4.2, ×3.7). 40,000개 5회(집필 3회 + 점검 2회) 범위 `LinkedList` 1682~2098 ms vs `ArrayList` 0.71~1.26 ms.
 - for-each는 반복자가 다음 노드로 한 칸씩만 가므로 둘 다 선형이다. 실험에서 n=40,000에도 둘 다 2 ms 미만이다(`ArrayList` 1.55 ms, `LinkedList` 0.85 ms — 이 크기는 노이즈가 커서 비율은 의미가 약하다).
 
 ### 3. `LinkedList.get(i)` 내부

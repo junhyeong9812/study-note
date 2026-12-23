@@ -189,7 +189,7 @@ ArrayDeque.contains(없는 값) 1000번 n=40000   136.77ms
 - 정상 상태(길이 1000 유지, 넣고 빼기 반복): 집필 3회·점검 2회 모두 `ArrayDeque`가 빨랐다(m=10,000,000에서 79~125 ms vs 158~193 ms). 이 측정은 넣는 값이 `i & 127`이라 캐시된 `Integer`를 써서 박싱 할당이 없다. `LinkedList`는 여전히 노드를 할당한다.
 - 한꺼번에 n개를 채운 뒤 비우기: 모든 실행에서 n=250,000·500,000은 `LinkedList`가 빨랐다. n=1,000,000은 회차에 따라 승자가 바뀌었다. 집필 3회는 `ArrayDeque`가 빨랐고(`ArrayDeque` 336~375 ms, `LinkedList` 398~685 ms), 사실 점검 재실행 2회는 `LinkedList`가 빨랐다(`ArrayDeque` 391~478 ms, `LinkedList` 259~271 ms). 같은 코드의 앞선 시험 실행 3회에서도 `LinkedList`가 빨랐다. 이 측정은 값 `i`(최대 100만)를 박싱하므로 `Integer` 할당·GC가 시간을 크게 차지해 구조 차이를 덮는다(해석).
   - 해석: Javadoc의 "`ArrayDeque`는 큐로 쓸 때 `LinkedList`보다 빠를 가능성이 높다(likely)"는 **상수에 대한 경향**이지 계약이 아니다. 점근 계약은 둘 다 양 끝 O(1)이다(`ArrayDeque`는 배열 확장 때문에 분할상환, `LinkedList`는 노드 연결이라 호출당). 그 차이를 빼면 상수는 작업 모양·GC에 따라 달라진다. 결정이 중요하면 자기 작업 모양으로 잰다([reliability/38-microbenchmarking](../../reliability/38-microbenchmarking/2-summary.md)).
-- `contains`: Javadoc대로 선형이다. 두 배 → 약 2배(n=10,000 → 40,000에서 약 3.4~4배, 집필·점검 실행).
+- `contains`: Javadoc대로 선형이다. 두 배 → 약 2배(n=10,000 → 40,000에서 약 3.4~4.3배, 집필·점검 실행 — 위 출력은 31.85 → 136.77 ms로 4.3배).
 
 ## 쓰이는 자료구조·알고리즘
 
