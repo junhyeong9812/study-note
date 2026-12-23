@@ -152,7 +152,7 @@ before = -1
 ```
 
 - **`-O0` 에서는 두 컴파일러 모두 두 함수가 같은 답(-1)을 냈고, `-O2` 에서는 `after` 만 -2147483559 를 돌려줬다.** clang `-O2` 의 출력도 위와 같았다.
-- **clang `-O2` 의 `after` 는 명령 둘이다 — 더하고 돌아간다.** 소스의 `if` 가 기계어에 없다. `a + b` 가 넘치면 이미 UB 이므로 컴파일러는 「넘치지 않았다」고 놓고 `b > 0 && sum < a` 를 거짓으로 접는다. 이 추론의 설명과 다른 예는 [`cs/language/20`](../../../../cs/language/20-undefined-behavior-and-memory-safety/)의 「컴파일러는 "UB는 없다"로 추론한다」 절이 정본이다.
+- **clang `-O2` 의 `after` 는 명령 둘이다 — 더하고 돌아간다.** 소스의 `if` 가 기계어에 없다. gcc `-O2` 는 떼어 놓은 `after` 에는 비교를 남겼지만, 위 출력처럼 `main` 에서 부른 결과는 clang 과 같았다. `a + b` 가 넘치면 이미 UB 이므로 컴파일러는 「넘치지 않았다」고 놓고 `b > 0 && sum < a` 를 거짓으로 접는다. 이 추론의 설명과 다른 예는 [`cs/language/20`](../../../../cs/language/20-undefined-behavior-and-memory-safety/)의 「컴파일러는 "UB는 없다"로 추론한다」 절이 정본이다.
 - **`before` 는 어느 빌드에서도 -1 이다.** 검사하는 식 `INT_MAX - b` 가 넘치지 않기 때문에 컴파일러가 지울 근거가 없다.
 - **UBSan 은 `after` 의 덧셈을 짚는다** — gcc `-O0 -fsanitize=undefined` 의 첫 줄이 `s54d.c:6:9: runtime error: signed integer overflow: 2147483637 + 100 cannot be represented in type 'int'` 였다. 검사 코드가 있어도 넘침은 이미 일어난 뒤다.
 
@@ -356,7 +356,7 @@ s54i.c:5:1: warning: overflow in constant expression [-Woverflow]
 s54i.c:6:30: warning: integer overflow in expression of type 'int' results in '-2147483648' [-Woverflow]
 ```
 
-`s54i.c` 의 4 ~ 6 줄은 `int a = INT_MAX + 1;` · `int b = 50000 * 50000;` · `int f(void) { return INT_MAX + 1; }` 이다. 컴파일러가 넘침을 경고하는 것은 **두 피연산자가 다 상수일 때**뿐이다. 같은 파일 7 줄의 `int g(int x) { return x + 1; }` 에는 한 줄도 없었다.
+`s54i.c` 의 4 ~ 6 줄은 `int a = INT_MAX + 1;` · `int b = 50000 * 50000;` · `int f(void) { return INT_MAX + 1; }` 이다. `-Woverflow` 는 컴파일러가 **값을 미리 계산할 수 있는 상수식**에 나온다. 같은 파일 7 줄의 `int g(int x) { return x + 1; }` 에는 한 줄도 없었다. 변수가 든 식이 늘 조용한 것은 아니다 — 도는 횟수가 정해진 루프 안의 넘침은 gcc 가 최적화하다가 다른 경고(`-Waggressive-loop-optimizations`)로 알리기도 한다([03번 형제](../03-integer-promotion-and-usual-arithmetic-conversions/) (4)절). 그 경고를 검사로 믿을 수는 없다.
 
 ### 규칙 불릿
 
@@ -421,7 +421,7 @@ UB 는 사라지지만 랩어라운드한 값은 여전히 틀린 값이다. `ma
 - [37번 형제 — `malloc` · `calloc`](../37-malloc-calloc-realloc-free/) — 부호 없는 곱이 랩어라운드해 작은 덩어리를 받는 사고와 `calloc` 의 검사.
 - [`cs/language/20` — 미정의 동작과 메모리 안전](../../../../cs/language/20-undefined-behavior-and-memory-safety/) — 컴파일러가 「UB 는 없다」로 추론하는 원리. (3)의 정본이다.
 - [`cs/algorithm/06` — 이진 탐색](../../../../cs/algorithm/06-binary-search/) — `(lo + hi) / 2` 대신 `lo + (hi - lo) / 2`. 넘치지 않게 식을 바꾸는 같은 생각이다.
-- 다른 언어의 답 — [Rust 03번](../../../rust/syntax/03-primitive-types-and-integer-overflow/)(검사를 켜면 패닉, 끄면 랩어라운드한다) · [Go 04번](../../../go/syntax/04-numeric-types-conversions-and-integer-division/)(랩어라운드가 명세) · [Java 02번](../../../java/syntax/02-numeric-operations/)(잘라 내는 것이 명세 · `Math.addExact` 는 예외) · [C# 05번](../../../csharp/syntax/05-numeric-types-checked-decimal/). C 만 「약속 없음」을 골랐다.
+- 다른 언어의 답 — [Rust 03번](../../../rust/syntax/03-primitive-types-and-integer-overflow/)(검사를 켜면 패닉, 끄면 랩어라운드한다) · [Go 04번](../../../go/syntax/04-numeric-types-conversions-and-integer-division/)(랩어라운드가 명세) · [Java 02번](../../../java/syntax/02-numeric-operations/)(잘라 내는 것이 명세 · `Math.addExact` 는 예외) · [C# 05번](../../../csharp/syntax/05-numeric-types-checked-decimal/). 이 넷은 결과를 정해 두었고 C 는 정하지 않았다. 언어별 비교표는 [`cs/architecture/02`](../../../../cs/architecture/02-integer-overflow-and-truncation/) 6절에 있다.
 
 ## 용어 풀이
 
@@ -436,7 +436,7 @@ UB 는 사라지지만 랩어라운드한 값은 여전히 틀린 값이다. `ma
 ## 더 들어가면
 
 - **시프트의 넘침** — 부호 있는 값의 왼쪽 시프트가 범위를 넘는 것은 [11번 형제](../11-bitwise-operations-and-shifts/)가 다룬다.
-- **포인터 산술의 넘침** — `-fwrapv-pointer` 라는 따로의 플래그가 있다(GCC 문서). [15번 형제](../15-pointer-arithmetic-and-indexing/) 쪽 일이고 여기서는 돌리지 않았다.
+- **포인터 산술의 넘침** — `-fwrapv-pointer` 라는 따로의 플래그가 있다(GCC 문서). [15번 형제](../15-pointer-arithmetic-and-indexing/)가 `p + huge` 를 던져 보지 않고 이 편으로 넘겼는데, 여기서도 돌리지 않았다 — 아직 빈 자리다.
 - **gcc 14 이상의 `<stdckdint.h>`** — 이 PC 에는 13.3 뿐이라 gcc 로는 돌리지 못했다.
 
 ## 실행 환경
@@ -446,5 +446,5 @@ UB 는 사라지지만 랩어라운드한 값은 여전히 틀린 값이다. `ma
 **표준 조항 번호는 `<stdckdint.h>` 의 7.20 하나만 적었다**(N3220 의 번호다). 나머지는 문장으로 찾을 수 있게 인용했다.
 **실행 검증** — 이 문서의 출력 · 진단 · 기계어는 「이 판」의 버전에서 실제로 돌려 파일로 받은 것이다. 기본은 `-std=c17 -Wall -Wextra -pedantic`, 셸은 `LC_ALL=C` · `ulimit -c 0`. 두 격자((2) · (7))는 스크립트가 칸마다 빌드하고 돌려 만든 요약이고, (2)의 격자에서 실행마다 달라지는 두 칸만 `(실행마다 다른 값)` 으로 바꿔 적었다.
 **버전** — 부호 있는 넘침은 C23 초안(N3220)에서도 UB 다. C23 은 부호 표현을 2의 보수로 정하고 `<stdckdint.h>` 를 더했다(GCC 는 14 판의 변경 목록에 그 헤더를 적었다). `__builtin_*_overflow` 는 GNU 확장이다(clang 도 받는다 — 이 판에서 같은 출력).
-**경계** — 넘침이 UB 라는 사실과 최적화기의 추론은 [03번 형제](../03-integer-promotion-and-usual-arithmetic-conversions/)와 [`cs/language/20`](../../../../cs/language/20-undefined-behavior-and-memory-safety/)이 정본이고, 부호 없는 곱의 랩어라운드과 할당은 [37번 형제](../37-malloc-calloc-realloc-free/)가 정본이다. 여기는 **어느 연산이 넘치고, 넘치기 전에 어떻게 묻나**만 본다.
+**경계** — 넘침이 UB 라는 사실과 최적화기의 추론은 [03번 형제](../03-integer-promotion-and-usual-arithmetic-conversions/)와 [`cs/language/20`](../../../../cs/language/20-undefined-behavior-and-memory-safety/)이 정본이고, 부호 없는 곱의 랩어라운드와 할당은 [37번 형제](../37-malloc-calloc-realloc-free/)가 정본이다. 여기는 **어느 연산이 넘치고, 넘치기 전에 어떻게 묻나**만 본다.
 선행 — [03번 형제](../03-integer-promotion-and-usual-arithmetic-conversions/).
