@@ -192,3 +192,71 @@
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 100여 개(수치 · 기본값 · 판 번호 · 날짜 · 인용 · 코드 예 · 실험 출력)를 출처를 새로 받아 대조했다(2026-12-23 — Kubernetes 문서와 용어집은 main, kubernetes/community 두 문서는 master, 소스는 v1.38.0 태그, Burns 외의 글은 PDF). 수치 · 날짜 · 영문 인용은 모두 출처와 같았고, 기본값(node-monitor 5초 · 50초, 리더 선출 15초 · 10초 · 2초, toleration 300초, etcd 이력 5분)은 v1.38.0 소스의 값과도 같았다. 실험 셋을 다시 돌려 출력이 글자까지 같았고, 단계 학습의 바꾼 질문(이벤트 100개에 조정 한 번 → 12번)도 맞았다. 고친 것은 열이다. ① 2절이 "프로세스가 메모리 부족으로 죽은 것"도 파드 수의 차이로 처리한다고 했으나, 컨테이너만 죽으면 파드는 남고 kubelet 이 다시 시작한다 — 2절 · 9절과 정답 10 · 단계 학습 Q10 을 바로잡고 "Pod Lifecycle"을 근거에 더했다. ② 6절의 expectations 는 "그 객체를 조정하지 않는다"가 아니라 파드를 만들고 지우는 일만 미루고 status 는 고친다(`syncReplicaSet`). ③ 소유자 참조를 "누가 만들었나"로 풀었으나 ReplicaSet 은 남이 만든 파드도 거두므로 "어느 객체에 딸렸나"로 고쳤다. ④ 단계 학습 Q9 의 바꾼 질문에서 손으로 만든 같은 레이블의 파드가 남는다는 상황은 8절(셀렉터에 맞으면 바로 거둔다)과 어긋나 "다른 Job 이 만든 파드"로 바꿨다. ⑤ 정답 2 의 "하나의 실패가 나머지를 멈추지 않는다"는 출처에 없고 5절(컨트롤러들이 한 프로세스)과도 어긋나 문서의 말로 줄였다(힌트도). ⑥ 9절과 정답 10 이 `resourceVersion` 검사를 두 컨트롤러가 동시에 일할 때의 방어라고만 했으나 새로 만들기는 이 검사에 걸리지 않는다 — 막는 것과 다음 조정이 맞추는 것을 나눠 적었다. ⑦ 장애 4 의 예에서 네임스페이스를 뺐다(네임스페이스의 finalizer 는 `metadata.finalizers` 가 아니라 `spec.finalizers` 에 있어 "보이는 형태"와 맞지 않는다). ⑧ 4절의 재확인이 300초에 바로 돈 것은 주기가 정지의 끝과 맞아떨어진 까닭임을 밝혔고, 코드에 빠진 조건을 주석으로 적었다. ⑨ 7절의 "컨트롤러 넷"을 질문 5 와 같이 "구성 요소 넷"으로, 적용 2절의 "재확인이 싸다"를 "쓰기를 내지 않는다"로 고쳤다. ⑩ 온도 조절기의 출처 표시를 문서가 드는 예에만 걸리게 옮기고, `distributed/12` 의 "조정 서비스"(coordination)와 다른 말임을 적었다. 남은 약한 곳: 실험 셋은 정한 값의 모형이고, 장애 여섯의 "보이는 형태"와 `kubectl` 명령은 클러스터에서 보지 않았으며, 장애 6 의 시간은 기본값을 더한 것이다.
+
+## 60-container-workloads-probes-and-resources — 워크로드 · probe · 자원 (오케스트레이션 뒤 편)
+
+### 범위
+
+- 파드: 함께 놓이는 단위(네트워크 namespace · 볼륨), init 컨테이너와 사이드카, 한 번만 스케줄된다는 것, 컨테이너 재시작과 `CrashLoopBackOff`, phase 와 `Ready` 조건.
+- 워크로드의 종류(Deployment · StatefulSet · DaemonSet · Job · CronJob)가 파드에게 지켜 주는 것과 고르는 기준.
+- Service 와 EndpointSlice 의 조건(`serving` · `terminating` · `ready`) — 누가 트래픽을 받는지를 셀렉터와 `Ready` 가 정한다는 데까지.
+- probe 셋과 실패의 결과, "적지 않으면 Success", liveness 의 주의.
+- 자원의 요청과 한도: 읽는 쪽, CPU 와 메모리의 차이, kubelet 의 환산식(quota · shares), QoS 클래스 셋.
+- 스케줄러: 거르기와 점수(요청의 합 · allocatable · `LeastAllocated`), 그 밖의 제약 한 문단, 선점.
+- 노드 자원이 모자랄 때: kubelet 의 축출 차례와 기본 임계값, `oom_score_adj`.
+- 롤링 교체의 두 식(늘리기 · 줄이기)과 가용, 자발적 · 비자발적 중단과 PodDisruptionBudget · Eviction API.
+- 장애 여섯: 한가한 노드의 Pending · liveness 가 시작 중인 앱을 죽임 · readiness 가 없는 롤링 교체 · OOMKilled 와 축출의 구분 · CPU 한도가 probe 를 실패시킴 · drain 과 PDB.
+- 파일: 정리 글(424줄) · 질문 10 · 정답 10 · 단계 학습(절 11 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 54(앞 편) 바로 뒤 — 21 뒤, 23 앞. 폴더 번호는 60 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 11.5 절의 54 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- probe 의 기본값(10초 · 1초 · 3번 · 1번)과 탐지 시간의 셈은 `reliability/25` 3절(`network/46` · `reliability/33` 에도 있다) — 값을 다시 표로 쓰지 않고 가리켰다. startup probe 의 `failureThreshold × periodSeconds` 와 워밍업은 `reliability/42`, 의존성을 보는 헬스체크는 `reliability/47` 장애 2.
+- Deployment 의 롤링 값(25% · `progressDeadlineSeconds` · `revisionHistoryLimit`)과 멈춘 배포의 판정은 `reliability/23` 2절 — 여기서는 컨트롤러가 조정 한 번에 하는 두 셈만 소스에서 옮겼다. 파드의 종료 순서(preStop · SIGTERM · 유예)는 `reliability/14`.
+- cgroup v2 의 `cpu.max` · `cpu.weight` · `memory.max`, CPU 쿼터와 throttling 의 동작, `OOMKilled` 의 커널 쪽은 `os/28` 3 · 4절과 `os/13` 3 · 4 · 5절 — 여기서는 요청과 한도가 그 값으로 바뀌는 환산과 Kubernetes 쪽의 결과만 썼다.
+- HPA 가 요청을 기준으로 삼는 것과 그 식은 `reliability/41`, 존 분산(`topologySpreadConstraints`)의 예는 `reliability/25` 적용 3절, 사이드카의 쓰임은 `reliability/50`, 주기 작업의 겹침은 `reliability/30`, 노드의 수집기는 `reliability/55`.
+- 조정 루프 · 컨트롤러의 사슬 · 레이블과 셀렉터 · 소유자 참조 · `replicas` 의 두 주인은 앞 편 `reliability/54` — 정의하지 않고 가리켰다.
+- 경계(종합 2절 나): 파드와 Service 의 네트워크 쪽(cluster IP 가 파드 IP 로 바뀌는 길 · 파드 사이의 네트워크 · 인그레스)은 `network/56` · `network/58` 의 몫이라 쓰지 않았다. 그 두 글은 이 가지에 아직 없어 링크하지 않았다.
+- 낱말 검색(readinessProbe · liveness · startupProbe · requests · limits · QoS · OOMKilled · throttl · PodDisruptionBudget · maxSurge · StatefulSet · DaemonSet · affinity · taint · EndpointSlice · terminationGracePeriod): `cs/` 에서 워크로드 종류 · QoS 클래스 · 스케줄러의 거르기 · 노드 축출 · PDB 를 설명하는 글은 없었다(PDB 와 QoS 는 `cs/` 에서 0건, StatefulSet · DaemonSet 은 `reliability/55` 가 이름만 든다). `languages/` · `playground/` · `history/` 에서는 걸린 것이 다른 뜻(네트워크 QoS · CORS 의 taint 등)이었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-23)
+
+- Kubernetes 문서(website 저장소 main 가지의 원문) — "Pods"(함께 놓임 · 네트워크와 저장소의 공유 · 파드는 프로세스가 아니다), "Pod Lifecycle"(한 번만 스케줄 · phase 표 · 재시작 백오프 10초 ~ 300초 · 10분 뒤 초기화 · Pod conditions), "Init Containers", "Sidecar Containers"(v1.29 · 종료 순서), "Workloads"(종류의 요약 · 노드 장애는 final). <https://kubernetes.io/docs/concepts/workloads/>
+- 같은 문서 — "StatefulSets"(이름 · 순번 · 차례 · PVC 가 남음), "DaemonSet"(자동 toleration), "Jobs"(`backoffLimit` 6), "CronJob"(`concurrencyPolicy` · 멱등), "Deployments"(75% · 125% · 나쁜 롤아웃을 멈춘다는 주 · Max Unavailable · Max Surge · Min Ready Seconds).
+- 같은 문서 — "Service"(이미지 처리 백엔드의 예 · 셀렉터 · 컨트롤러가 EndpointSlice 를 고침), "EndpointSlices"(조건 셋).
+- 같은 문서 — "Liveness, Readiness, and Startup Probes"(종류 · 실패의 결과 · caution · Probe results · 설정 필드 · 매니페스트의 예). 이 글의 자리는 `concepts/workloads/pods/probes` 다(기존 글들이 적은 `concepts/configuration/…` 주소의 원문은 저장소에 없었다).
+- 같은 문서 — "Resource Management for Pods and Containers"(요청과 한도 · CPU 단위 · 요청으로 하는 스케줄링 · cgroup 으로의 적용 · `FailedScheduling` 의 예와 점검 목록), "Pod Quality of Service Classes"(세 클래스의 조건), "Reserve Compute Resources for System Daemons"(Node Allocatable).
+- 같은 문서 — "Kubernetes Scheduler"(filtering · scoring · binding · 같은 점수는 무작위), "Scheduler Configuration"(`NodeResourcesFit` 의 기본 전략), "Assigning Pods to Nodes"(affinity 두 종류), "Pod Priority and Preemption"(선점 · PDB 는 best effort).
+- 같은 문서 — "Node-pressure Eviction"(기본 hard 임계값 · 축출의 차례 · PDB 와 유예를 지키지 않음 · `oom_score_adj` 표), "Disruptions"(자발적 · 비자발적 · PDB 의 한계), "API-initiated Eviction"(200 · 429 · 500), "Specifying a Disruption Budget for your Application"(0개를 허락하는 예산과 drain).
+- kubernetes 저장소 v1.38.0 태그(최신 릴리스가 v1.38.0, 2026-12-16 임을 릴리스 API 로 확인) — `pkg/controller/deployment/rolling.go`(`reconcileOldReplicaSets` · `scaleDownOldReplicaSetsForRollingUpdate`), `pkg/controller/deployment/util/deployment_util.go`(`NewRSNewReplicas` · `ResolveFenceposts` 의 올림과 내림), `pkg/kubelet/cm/helpers_linux.go`(`MilliCPUToQuota` · `MilliCPUToShares` · 주기 100000 · 최소 shares 2), `pkg/kubelet/qos/policy.go`(−997 · 1000), `pkg/scheduler/framework/plugins/helper/resource_fit.go`(거르기의 비교), `noderesources/least_allocated.go`(점수의 식), `pkg/scheduler/apis/config/v1/defaults.go`(기본 전략), `pkg/apis/core/v1/defaults.go`(probe 기본값), `pkg/apis/apps/v1/defaults.go`(25%), `pkg/kubelet/eviction/defaults_linux.go`(100Mi · 10%). <https://github.com/kubernetes/kubernetes/tree/v1.38.0>
+- 받았지만 글에 쓰지 않은 것: "Scheduling Framework" · "Scheduler Performance Tuning" · "Resource Bin Packing" · "Pod Topology Spread Constraints" · "Safely Drain a Node" · "About cgroup v2" · "Configure Quality of Service for Pods" · "Configure Liveness, Readiness and Startup Probes"(task) · 용어집 열한 항목 · `kubelet.go` · `prober/worker.go` · `eviction/helpers.go` · `disruption.go` · `eviction.go`.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 롤링 교체의 네 경우(Python 3.12.3 · Linux 7.0 · 가상 시간). v1.38.0 의 늘리기 · 줄이기 식을 옮긴 모형이다. 두 번 돌려 출력이 글자까지 같았다. 정리 글의 코드는 돌린 소스의 조정 부분이고, 출력은 환경 줄과 끝의 요약 표를 실었다(경우마다의 시각별 표는 싣지 않았다). 단계 학습의 바꾼 질문(`replicas` 4 → 옛 3 · 새 2 에서 멈춤)은 값을 바꿔 돌려 확인했다.
+- 돌렸다 — 요청으로 거르고 점수 매기기(Java, JDK 21.0.5 temurin · 난수 씨앗 고정). 두 번 돌려 출력이 같았다. 정리 글의 코드는 돌린 소스의 `fits` · `score` · `qos` 다.
+- 돌리지 않았다 — Kubernetes 자체(Docker 를 쓰지 않는다). 동작과 기본값은 문서와 소스에서 옮겼고 글에 그렇게 밝혔다. 적용 3절의 매니페스트와 4절의 `kubectl` 명령, 실제 cgroup 에서의 throttling 과 OOM kill(sudo 가 필요하다 — `os/28` · `os/13` 에 실험이 있다)도 돌리지 않았다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/reliability/54-container-orchestration-and-reconciliation/2-summary.md` — 해결하는 문제의 "이 노트의 뒤 편(오케스트레이션의 워크로드·probe·자원 편)"과 5절의 파드 풀이 "(용어집 — 세부는 뒤 편)", 8절의 Service 풀이 "(세부는 뒤 편)"에 `[60-container-workloads-probes-and-resources](../60-container-workloads-probes-and-resources/2-summary.md)`. "관련 주제·근거"의 후속에도 한 줄.
+- `cs/reliability/23-deployment-strategies/2-summary.md` — 동작·원리 2절의 끝("롤링은 새 파드가 가용한지만 본다")에: 컨트롤러의 두 식과 readiness 가 없을 때의 실험은 60 의 8 · 9절.
+- `cs/reliability/41-autoscaling/2-summary.md` "관련 주제·근거"의 선행 — 요청(requests)이 무엇이고 누가 읽는지는 60 의 5 · 6절.
+- `cs/reliability/25-high-availability-topology/2-summary.md` 3절의 probe 기본값 줄이나 적용 3절 "Kubernetes 예" — probe 셋의 실패 결과와 PDB 는 60 의 4 · 10절.
+- `cs/reliability/14-graceful-shutdown/2-summary.md` "관련 주제·근거" — 유예를 지키지 않는 종료(노드 자원 부족 축출)는 60 의 7절.
+- `cs/reliability/42-cold-start-and-scale-from-zero/2-summary.md` 2절의 파드 시작 순서 그림 아래 — 스케줄과 Pending 은 60 의 6절.
+- `cs/reliability/50-sidecar-ambassador-and-service-mesh/2-summary.md` "관련 주제·근거" — 파드와 사이드카 컨테이너의 정의는 60 의 1절.
+- `cs/os/28-containers-namespaces-cgroups/2-summary.md` 4절(CPU 한도)과 `cs/os/13-oom-and-memory-limits/2-summary.md` 4절의 끝(`resources.limits.memory`) — 요청과 한도가 이 값으로 바뀌는 환산과 QoS · 축출은 60 의 5 · 7절.
+- `cs/reliability/47-server-design-antipatterns/2-summary.md` 장애 2 — probe 셋의 실패 결과가 다른 까닭은 60 의 4절.
+- 이 글 쪽에 나중에 넣을 링크: `network/56` · `network/58` 이 생기면 3절의 끝("이 노트의 범위가 아니다")과 "관련 주제·근거"에 더한다.
+
+### 확인하지 못한 것
+
+- Kubernetes 문서는 website 저장소 main 가지의 지금 글을 받았다. 그것이 v1.38 의 문서인지는 대조하지 않았다. 수치 가운데 소스와 맞춰 본 것은 probe 기본값 · 롤링의 25% 와 올림 · 내림 · 축출의 기본 임계값 · `oom_score_adj` · CPU 환산식이고, 재시작 백오프(10초 ~ 300초 · 10분) · `backoffLimit` 6 · 사이드카의 v1.29 는 문서의 문장만 봤다.
+- cgroup v2 노드에서 CPU 요청은 shares 가 아니라 `cpu.weight` 로 적힌다. 그 변환은 컨테이너 런타임의 몫이고 여기서는 찾아보지 않았다 — 글에는 kubelet 의 shares 환산까지만 적고 "비중"이라고 불렀다.
+- 자원 문서는 "요청의 합이 노드의 용량보다 작다(less than)"고 적지만 소스의 비교는 파드의 요청이 남은 자리보다 클 때만 거른다(꼭 맞으면 놓인다). 실험의 모형은 소스를 따랐고(노드마다 4000m 을 꽉 채운다), 글에는 "넘겨 놓지 않는다"로 적었다.
+- 스케줄러의 점수는 `LeastAllocated` 하나만 모형에 넣었다. 실제 기본 구성에는 다른 점수 플러그인(`NodeResourcesBalancedAllocation` · `PodTopologySpread` · `ImageLocality` 등)이 함께 돌아, 요청이 없는 파드 14개가 실제로 6 · 6 · 2 로 놓인다는 뜻은 아니다. 글의 주장은 "요청이 0이면 거르기가 막지 못한다"까지다. 요청이 없는 파드에 스케줄러가 점수용 기본 요청을 넣는지는 v1.38.0 에서 찾지 못해 쓰지 않았다.
+- 롤링 교체의 모형은 지워지는 파드가 바로 사라진다고 놓았고 `minReadySeconds` · probe 의 연속 실패 횟수 · 스케줄 시간을 뺐다. 컨테이너 시작 2초 · 앱 준비 20초 · probe 주기 5초는 내가 정한 값이다. 실제 컨트롤러는 ReplicaSet 의 status 를 watch 로 받아 움직이므로 1초마다 한 번 조정한다는 것도 모형의 가정이다.
+- 장애 5(CPU 한도 → probe 타임아웃 → 재시작)는 probe 문서의 주의와 `os/28` 의 throttling 동작을 이은 추론이다. 한 출처가 이 사슬을 통째로 적은 것은 아니고, 돌려 재현하지도 않았다.
+- 장애 여섯의 "보이는 형태"와 `kubectl` 의 출력은 클러스터에서 보지 않았다. `kubectl logs --previous` 는 받은 문서에 나오지 않아 `kubectl` 의 보통 쓰임으로 적었다.
+- 축출 문서는 "kubelet 은 QoS 클래스를 축출의 차례에 쓰지 않는다"고 따로 적는다(차례는 요청 초과 · 우선순위 · 요청 대비 사용량이고, QoS 는 그 결과를 어림하는 데 쓸 수 있다). 글은 이 차례를 따랐고 QoS 표의 "먼저 나간다"는 QoS 문서의 문장이다 — 두 문서의 말투가 다르다는 것을 적어 둔다.
