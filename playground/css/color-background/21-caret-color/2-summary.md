@@ -225,8 +225,8 @@ input {                          캐럿을 투명색으로 칠한다            
 
 ## 더 들어가면
 
-- `:focus` 와 `transition` 을 함께 써서, 입력칸에 포커스가 갈 때 캐럿 색이 서서히 바뀌게 할 수 있다. Chrome 159 에서 `red` → `blue` 로 2초 `transition` 을 걸고 1초 뒤의 계산값을 재면 `rgb(128, 0, 127)` 로 두 색의 가운데다.
+- `:focus` 와 `transition` 을 함께 써서, 입력칸에 포커스가 갈 때 캐럿 색이 서서히 바뀌게 할 수 있다. Chrome 159 에서 `red` → `blue` 로 2초 `transition` 을 걸고 정확히 1초 지점의 계산값을 재면 `rgb(128, 0, 128)` 로 두 색의 가운데다.
 - 명세(CSS UI 4 초안)는 `auto` 일 때 브라우저가 `currentcolor` 를 쓰는 것이 좋다고 적고, 잘 보이도록 둘레의 내용과 대비가 나게 색을 스스로 조정해도 된다고 허락한다 — 「해야 한다」가 아니라 「해도 된다」다.
-- 캐럿의 모양을 정하는 속성은 같은 초안의 `caret-shape`(`auto | bar | block | underscore`)이고, 깜빡임은 `caret-animation` 이 정한다. 둘 다 Chrome(144 · 140)만 지원하고 Firefox · Safari 는 지원하지 않는다(MDN 호환 자료, 2026-12 기준).
+- 캐럿의 모양을 정하는 속성은 같은 초안의 `caret-shape`(`auto | bar | block | underscore`)이고, 깜빡임은 `caret-animation` 이 정한다. Chrome 과 Edge 는 `caret-shape` 를 144 부터, `caret-animation` 을 140 부터 지원하고, Firefox · Safari 는 둘 다 지원하지 않는다(MDN 호환 자료, 2026-12 기준).
 - 2026-11-13 의 초안은 `caret-color` 에 둘째 값을 더했다(`auto | <color> [auto | <color>]?`) — 캐럿이 블록 모양일 때 캐럿과 겹치는 글자의 색이다. Chrome 159 는 값 둘을 적은 선언을 아직 받지 않는다(`CSS.supports('caret-color', 'black yellow')` 가 `false`).
 - 비밀번호 입력칸이나 숫자 입력칸에서도 같은 방식으로 작동하는지는 브라우저마다 다를 수 있다 (확인 필요).

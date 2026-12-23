@@ -220,6 +220,6 @@
 - 예전에는 `color-adjust` 라는 이름도 쓰였다 — Firefox 가 48 부터 이 이름으로 지원했다. 명세에는 `color-adjust` 가 단축 속성으로 남아 있지만 「지금은 쓰지 말 것(deprecated)」으로 적혀 있고, Chrome 159 는 이 이름을 받지 않는다.
 - 인쇄 전용 스타일은 `@media print { … }` 안에 모아 둘 수 있다 — 이 속성과 함께 쓰면 인쇄용 규칙을 한곳에서 관리할 수 있다.
 - 고대비 모드처럼 사용자가 색을 강제하는 상황은 같은 명세의 `forced-color-adjust` 라는 별도 속성이 다룬다.
-- Chrome 과 Safari 는 `<body>` 요소의 배경을 인쇄하지 않는다 — `<body>` 에 `exact` 를 적어도 그 자손에만 듣는다(MDN 호환 자료의 주석).
+- Chrome 과 Safari 에서는 `<body>` 에 `exact` 를 적어도 `<body>` 자신의 배경은 지켜지지 않고 그 자손에만 듣는다(MDN 호환 자료의 주석). Chrome 159 에서 PDF 로 인쇄해 보면, 배경 그래픽 인쇄를 끈 때에는 그 주석대로 `<body>` 의 배경이 빠지고, 켠 때에는 `<body>` 의 배경도 찍힌다.
 - Chrome 159 에서 `-webkit-print-color-adjust` 는 표준 이름의 다른 이름으로 다뤄진다 — 이 이름으로 `exact` 를 적으면 `print-color-adjust` 의 계산값이 `exact` 가 되고, 두 이름을 함께 적으면 뒤에 적은 쪽이 남는다.
-- `economy` 가 배경을 반드시 지우지 않는 한 예: Chrome 159 를 화면 없이 띄워 PDF 로 인쇄해 보면 `economy` 상자의 파란 배경(`#3b82f6`)도 그대로 찍혔다.
+- `economy` 의 결과가 사용자 옵션에 따라 갈리는 한 예: Chrome 159 에서 PDF 로 인쇄해 보면 `economy` 상자의 파란 배경(`#3b82f6`)은 배경 그래픽 인쇄를 켜면 그대로 찍히고 끄면 빠진다. `exact` 상자의 배경은 끈 때에도 찍힌다.

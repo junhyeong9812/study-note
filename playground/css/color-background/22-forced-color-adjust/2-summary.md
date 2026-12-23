@@ -221,6 +221,6 @@
 - 명세상 조정 대상에는 `color` · `background-color` · `border-color` · `outline-color` 등이 들어가고, `box-shadow` · `text-shadow` 는 없어지며(`none` 으로 계산), `background-image` 는 `url()` 이 든 값만 남고 그라디언트는 지워진다. `background-color` 는 색이 바뀌어도 투명도는 원래 값을 지킨다.
 - 대표적인 강제 색상 모드는 Windows 의 고대비 테마다 — 명세도 이것을 예로 든다. Apple 의 플랫폼에는 강제 색상 모드가 없어 Safari 에서는 `forced-colors: active` 가 참이 되지 않는다(MDN 호환 자료의 주석).
 - Chrome 개발자 도구의 Rendering 탭에는 `forced-colors` 를 흉내 내는 항목(Emulate CSS media feature forced-colors)이 있어, 운영체제 설정을 바꾸지 않고 켜 볼 수 있다.
-- 명세가 `none` 을 쓰라고 하는 때는 원본 팁보다 좁다 — 작성자가 사용자의 색 · 대비 요구에 맞춰 색을 스스로 조정하고 있을 때만이다. 명세의 뜻대로라면 `none` 을 적은 요소는 `@media (forced-colors: active)` 안에서 시스템 색으로 작성자가 다시 칠해 준다.
+- 명세가 `none` 을 쓰라고 하는 때는 원본 팁보다 좁다 — 작성자가 사용자의 색 · 대비 요구에 맞춰 색을 스스로 조정하고 있을 때만이다. 명세의 뜻대로라면 `none` 을 적은 요소의 색은 작성자가 `@media (forced-colors: active)` 안에서 사용자의 요구에 맞게(예를 들어 시스템 색으로) 다시 정해 준다.
 - 브라우저는 기본 스타일시트에서 `svg` 요소에 `preserve-parent-color` 를 준다(명세의 요구 — Chrome 159 의 강제 색상 모드에서 `svg` 의 계산값이 이 값이다). SVG 그림의 색이 강제 색상 모드에서도 남는 까닭이다.
 - 명세의 표기는 「애니메이션할 수 없음」이다. 다만 Chrome 159 에서 재 보면 `@keyframes` 에 적은 값이 절반 지점에서 한 번에 바뀐다 — 어느 쪽이든 서서히 바뀌지는 않는다.
