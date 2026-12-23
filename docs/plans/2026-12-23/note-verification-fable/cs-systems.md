@@ -336,3 +336,109 @@
 - `check_notes.py --all`: 고치기 전 901 PASS / 0 FAIL → 고친 뒤 901 PASS / 0 FAIL. `check_question_form.py --all` · `gen_area_readme.py --check` · 글 검사기의 시험 묶음(387) 통과. 동기화 스크립트의 시험 묶음(35)은 실제 HTTP 연결의 시간을 재는 `MainOverHttpTest` 만 기계가 바쁠 때 떨어졌고(다른 시험은 모두 통과), 다시 돌려 전부 통과한 것을 한 번 보았다 — 글과 무관하다.
 - 불변식 1: 다섯 주제 모두 `origin/main` 과 견준 제목 줄의 차이 0 · 질문 수(12 · 6 · 11 · 6 · 6)와 정답 번호 수가 고치기 전과 같다 · 파일 목록이 같다. `1-question.md` 는 postgres-rls 의 질문 2 한 줄만 바뀌었다(전제가 공식 문서와 어긋남).
 - 다음 묶음이 알아야 할 것: ① "하나만 걸면 뚫린다" 꼴의 단정은 생략했을 때의 기본 동작을 문서에서 확인한다(생략하면 다른 식이 대신 쓰이는 경우가 있다). ② 프로젝트의 코드를 기준 소스로 든 짧은 글은 예시 명령 · 요소 수 · 응답의 길이가 코드와 어긋나 있기 쉽다 — 코드를 열어 세어 본다. ③ "~ 는 애초에 못 한다"는 문장은 그 뒤에 들어온 기능이 있는지 저장소의 태그로 확인한다. ④ 원본 노트의 경로가 저장소 밖 절대 경로로 남은 곳이 있다. ⑤ 원고를 옮긴 목록에서 마지막 항목만 "~ 등이 대표적이다"로 끝나는 끊긴 문장.
+
+## 묶음 04 (storage-media-workload ~ timeseries-resolution-tiers) — 기준 `2f9b8e91`
+
+다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 받은 원문(제조사 데이터시트 열 · "The Tail at Scale" · Spark · CPython · Go · Envoy · gRPC · BookKeeper · Thanos · VictoriaMetrics · ClickHouse 의 저장소 글 · Kafka 3.9 발표 글 · KIP-1150)은 저장소에 싣지 않았다.
+
+### storage-media-workload
+
+본 것: `2-summary.md` 231줄 · `1-question.md` 31줄 · `3-answer.md` 53줄.
+
+대조한 출처: 글이 「수치 출처」에 단 데이터시트 가운데 열(Seagate Exos X24 · Exos M · Exos 2X18 · WD Ultrastar DC HC580 · He10 · Toshiba MG · Samsung PM893 · PM9A3 · WD·SanDisk SN655 · Kioxia CM7)을 PDF 로 받아 글자로 견주었다. 계산값(회전 대기 · QD1 상한 · 격차의 배수 · PCIe 상한의 비율)은 다시 셈했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:99 | 사실 | "HAMR(Seagate Mozaic)은 28\~32TB 드라이브로 나와 있다" → "24\~32TB 드라이브로 나와 있다" | Exos M 데이터시트(DS2045-4)의 용량 줄이 "32TB · 30TB · 28TB · 24TB" 넷이고 머리말이 "Mozaic 3+ technology" 다 — <https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/exos-m-v1-2/exos-m-v1-2-dsmDS2045-4-2504US-en_US.pdf>. 같은 글의 101줄 · 「수치 출처」 · 정답 6 도 24TB 를 넣어 넷으로 적는다 | 고침 |
+| `2-summary.md`:228 | 이해 | "링크는 맨 아래 "수치 출처"에." → "링크는 바로 위 「수치 출처」에." | 이 문장이 든 「실행 환경」이 「수치 출처」의 아래에 있다 | 고침 |
+| `2-summary.md`:183 | 이해 | "OP 소진과 SLC 캐시 고갈이 겹친 것이다(nand-flash 8절)" → "(nand-flash 3절·8절)" | nand-flash 의 8절(Garbage Collection)은 빈 블록 고갈과 OP 를 다루고, SLC 캐시의 고갈은 3절에 있다(같은 글의 74줄도 "nand-flash 3절"로 가리킨다) | 고침 |
+| `2-summary.md`:114 | 확인하지 못함 | "수십 TB급 콜드 데이터의 단가는 아직 HDD가 앞선다(시점에 따라 다름, 확인 필요)" | 용량당 가격은 데이터시트에 없고 1차 출처라 할 값을 찾지 못했다. 글이 스스로 한정해 두어 그대로 두었다 | 확인하지 못함 |
+
+- 대조해 그대로 둔 것: Exos X24 `168/550` · 285MB/s · Exos M 네 용량 모두 `170 / 350` · `4.16ms` · Exos 2X18 `304/560` · 554MB/s · HC580 `212`(QD=32) · 298MB/s · 인터페이스 600MB/s · EAMR · He10 탐색 `8.0/8.6` · Toshiba MG `4.2` · `8.5` · 204\~260MB/s · PM893 550MB/s · 98 KIOPS · SN655 읽기 890K\~1100K · 6,800MB/s · 지연 78\~125µs(각주 "Average random read latency at 4KiB, QD=1") · 쓰기 29K\~135K(정답 5 의 "2.9만\~13.5만") · PM9A3 580\~1,100 KIOPS(QD32) · Kioxia CM7 14,000MB/s · 2,700 KIOPS. 셈: 60,000 / 7,200 / 2 = 4.17ms · 1,000 / 12.17 = 82 · 6.8 / 7.88 = 86% · 14 / 15.75 = 89% · 170 / 24 = 7.1 · 170 / 32 = 5.3.
+- 질문과 정답: 열한 질문의 번호와 정답이 맞물린다. 질문 11 은 연결 질문이라 답의 절반(시계열을 해상도로 가르는 쪽)이 이 정리 글이 아니라 `timeseries-resolution-tiers` 에 있다 — 질문이 그 글을 링크로 밝혀 두어 그대로 두었다.
+- 문장 다듬기: 0줄.
+
+갈래별 수 — 사실 1 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 1.
+
+### straggler
+
+본 것: `2-summary.md` 180줄 · `1-question.md` 16줄 · `3-answer.md` 31줄.
+
+대조한 출처: Dean · Barroso 의 "The Tail at Scale"(공저자의 자리에 있는 PDF — CACM 의 쪽은 막혀 받지 못했다) · Apache Spark 저장소의 설정 정의와 옮겨 가기 안내 · Envoy 저장소의 outlier detection 글과 `route_components.proto` · gRPC 제안 A6. 0.99^N 의 표는 다시 셈했다(0.99^1000 = 0.0043%).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:175 | 낡음 | "(Spark 기본 `spark.speculation.multiplier` 1.5배, 최소 실행 시간 조건 포함 — 세부 기본값은 확인 필요)" → "(… 기본값은 3.x까지 1.5배였고 4.0부터 3배다 — … `spark.speculation.quantile`도 0.75에서 0.9로 … 최소 실행 시간 조건 `spark.speculation.minTaskRuntime`은 100ms)" | "Since Spark 4.0, Spark performs speculative executions less aggressively with `spark.speculation.multiplier=3` and `spark.speculation.quantile=0.9`. To restore the legacy behavior, you can set `spark.speculation.multiplier=1.5` and `spark.speculation.quantile=0.75`." — <https://github.com/apache/spark/blob/master/docs/core-migration-guide.md>. 설정 정의(`core/…/internal/config/package.scala`)도 branch-3.5 는 `createWithDefault(1.5)` · `0.75`, branch-4.0 과 master 는 `3` · `0.9`, `minTaskRuntime` 은 `100` 이다 | 고침 |
+| `2-summary.md`:174 | 사실 | "outlier detection — 연속 5xx·지연 이상치를 보이는 호스트를 …" → "연속 5xx를 내거나 성공률이 다른 호스트보다 뚜렷이 낮은 호스트를 …(느린 응답은 타임아웃으로 실패가 되어야 잡힌다 — 지연 시간 자체를 재는 감지기는 없다)" | Envoy 의 감지 종류는 Consecutive 5xx · Consecutive Gateway Failure · Consecutive Local Origin Failure · Success Rate · Failure Percentage 다섯이고 지연을 재는 종류는 없다. 타임아웃은 "Various locally originated problems are detected: timeout, TCP reset, ICMP errors, etc." 로 실패에 든다 — <https://github.com/envoyproxy/envoy/blob/main/docs/root/intro/arch_overview/upstream/outlier.rst> | 고침 |
+| `2-summary.md`:140 | 이해 | 원본 노트의 저장소 밖 절대 경로 → `db-engine-lab/docs/study/Straggler.md` | 공개 저장소에 개인 PC 의 경로가 남아 있었다. 같은 글의 「출처」가 이미 이 꼴로 적는다 | 고침 |
+
+- 대조해 그대로 둔 것: hedged request 의 5% — "defer sending a secondary request until the first request has been outstanding for more than the 95th-percentile expected latency … This approach limits the additional load to approximately 5%" · 낮은 우선순위 — "can be further reduced by tagging them as lower priority" · tied request 의 서로 취소(모두 "The Tail at Scale") · gRPC 의 `hedgingDelay` · `maxAttempts`("gRPC retries do not provide a mechanism to specifically mark a method as idempotent") · Envoy 의 `hedge_on_per_try_timeout`.
+- 질문과 정답: 여섯 질문의 번호와 정답이 맞물린다. 질문 5 의 "다섯 가지"는 ⑤ 의 네 줄 가운데 넷째 줄이 둘(GC 튜닝 · 힙 밖으로 빼기)이라 다섯으로 세어진다. 정답 3 의 "ISR에서 빠질 때까지"는 정리 글에 없는 덧붙임이지만 틀리지 않아 두었다.
+- 문장 다듬기: 0줄.
+
+갈래별 수 — 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### striping
+
+본 것: `2-summary.md` 179줄 · `1-question.md` 16줄 · `3-answer.md` 31줄.
+
+대조한 출처: Apache BookKeeper 저장소의 프로토콜 글과 개념 글 · Apache Kafka 3.9.0 발표 글 · KIP-1150 의 위키 쪽. E=5 · Qw=3 의 순환 배치 그림은 손으로 다시 돌려 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:156 | 사실 | "Bookie들을 읽어 "Qa 정족수에 도달한 마지막 entry"까지를 확정 지점으로 닫는다" → "Bookie들이 본 가장 큰 LAC부터 앞으로 한 entry씩 읽어 가며 읽히는 entry를 그 write quorum 전체에 다시 복제하고, 더 읽히지 않는 자리에서 ledger를 닫는다(그래서 옛 writer가 ack를 받지 못한 entry도 어느 Bookie에 남아 있었다면 닫힌 ledger에 들어갈 수 있다)" | "the client asks all bookies for the highest last add confirmed value they have seen … takes the highest response as the entry id to start reading forward from. It then starts reading forward in the ledger, one entry at a time, replicating all entries it sees to the entire write quorum for that entry. Once it can no longer read any more entries, it updates the state in the metadata to `CLOSED`" · "when you get a ledger fenced message for an entry, it doesn't mean that the entry has not been written. It means that the entry may or may not have been written, and this can only be determined after the ledger is recovered." — <https://github.com/apache/bookkeeper/blob/master/site3/website/docs/development/protocol.md> | 고침 |
+| `2-summary.md`:157 | 사실 | "Qa가 Qw의 과반이어야 하는지 등 정족수 간 교집합 조건은 버전별 기본값이 달라 (확인 필요)" → "프로토콜 문서가 요구하는 조건은 E ≥ Qw ≥ Qa뿐이라 Qa가 Qw의 과반일 필요는 없다 — 대신 fencing과 recovery가 write quorum마다 (Qw − Qa) + 1대의 응답을 기다려, 어떤 ack quorum과도 한 대는 겹치게 만든다" | 같은 글: "**E >= Qw >= Qa** … If that condition does not hold, then the ledger creation operation will fail." · "By ensuring we have received a response from at last (Qw - Qa) + 1 bookies in each write quorum, we ensure that, if the old writer is alive and tries to add a new entry there will be no write quorum in which Qa bookies will accept the write." | 고침 |
+| `2-summary.md`:172 | 낡음 | "정식 도입 버전은 (확인 필요)" → "Kafka 3.6에서 early access로 들어왔고 3.9에서 production-ready가 됐다" | "Tiered storage is a feature that has been under development since Kafka 3.6. … Tiered storage is now production-ready in Kafka 3.9." — <https://kafka.apache.org/blog/2024/11/06/apache-kafka-3.9.0-release-announcement/> | 고침 |
+| `2-summary.md`:174 | 낡음 | "최근에는 … "diskless" 계열 제안(KIP-1150 등, 확인 필요)도 논의된다" → "… 제안(KIP-1150 Diskless Topics)도 채택(Accepted)됐다(구현의 세부는 따로 표결하는 하위 KIP-1163·1164에서 다룬다)" | "Current state: Accepted" · "For details on the planned implementation, please see the integral follow-up KIPs: KIP-1163: Diskless Core KIP-1164: Diskless Coordinator Each of these KIPs will have its own discussion and voting." — <https://cwiki.apache.org/confluence/display/KAFKA/KIP-1150%3A+Diskless+Topics>. 같은 영역의 `kafka-why-fast` 도 같은 뜻으로 적는다 | 고침 |
+| `3-answer.md`:15 (정답 3) | 질문정답 | "응답 시간은 6ms 수준을 유지하고" → "응답 시간은 빠른 두 대가 응답하는 시간 그대로이고(200ms를 기다리지 않는다)" | 6ms 는 이 정리 글에 없는 수다(`straggler` 의 그림에 있는 값) | 고침 |
+| `2-summary.md`:138 | 이해 | 원본 노트의 저장소 밖 절대 경로 → `db-engine-lab/docs/study/Striping.md` | 공개 저장소에 개인 PC 의 경로가 남아 있었다 | 고침 |
+
+- 대조해 그대로 둔 것: 저널에 먼저 쓰고 응답 — "Before any update to a ledger takes place, the bookie ensures that a transaction describing the update is written to non-volatile storage" · 인덱스를 늦게 반영하는 sync 스레드 · LAC 까지만 읽기 — "Another client can also read entries in the ledger up as far as the last add confirmed, as we guarantee that all entries thus far have been replicated on Qa nodes" · ensemble change 가 새 fragment 를 메타데이터에 더하는 꼴("It creates a new fragment with this ensemble, starting from the first message that has not been acknowledged to the client").
+- 질문과 정답: 여섯 질문의 번호와 정답이 맞물린다. 정답 3 의 `replica.lag.time.max.ms` 는 정리 글에 없는 덧붙임이지만 틀리지 않아 두었다.
+- 문장 다듬기: 0줄.
+
+갈래별 수 — 사실 2 · 질문정답 1 · 낡음 2 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### thrashing
+
+본 것: `2-summary.md` 202줄 · `1-question.md` 16줄 · `3-answer.md` 35줄.
+
+대조한 출처: CPython 의 `Objects/listobject.c` · Go 의 `src/runtime/slice.go` · OpenJDK 의 `ArrayList.java`. 확장 `size == capacity → ×2` · 축소 `size <= capacity/4 → /2` 규칙을 작은 스크립트로 옮겨 C = 16 · 64 · 1024 에서 돌려 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:178 · `3-answer.md`:35 (정답 6) | 사실 | "축소 직후 size = C'/2이므로 다음 resize까지 최소 C'/2번의 연산이 보장된다" → "… 다음 확장까지는 C'/2번의 추가가, 다음 축소까지는 C'/4번의 삭제가 있어야 한다 — 어느 쪽이든 다음 resize까지 최소 C'/4번의 연산이 보장된다" | 축소 직후(size = C'/2)에 삭제만 이으면 size 가 C'/4 가 되는 C'/4번째에 다시 축소된다. 돌린 결과: C' = 16 → 4번 · 64 → 16번 · 1024 → 256번(추가만 이으면 C'/2 + 1번째에 확장). C'/4 도 C' 에 비례하므로 amortized O(1) 이라는 결론은 그대로다 | 고침 |
+| `2-summary.md`:166 | 낡음 | "[Hysteresis](../Hysteresis/) (작성 예정)" → "(작성 예정)" 을 뗌 | 그 주제가 같은 폴더에 있다 | 고침 |
+| `2-summary.md`:176 | 이해 | "**분할상환(amortized) O**(1)이다" → "**분할상환(amortized) O(1)**이다" | 굵은 글씨의 닫는 표시가 `O` 와 `(1)` 사이에 박혀 있었다 | 고침 |
+| `2-summary.md`:29 ~ 38 · `1-question.md`:6 (질문 2) | 구조 | "절반 이하가 되면 줄인다"는 규칙이면 capacity = 32 · size = 16 은 이미 줄었어야 할 상태라, 거기서 한 개를 지워 15 가 될 때 줄어든다는 시나리오와 한 칸 어긋난다. 안: 규칙을 "절반 미만이 되면"으로 적거나 시나리오를 size = 17 에서 시작한다 | 원고의 시나리오와 질문 2 의 글을 바꾸는 일이고, 경계에서 오가면 재할당이 되풀이된다는 뜻은 그대로 읽힌다 | 제안 |
+
+- 대조해 그대로 둔 것: CPython — `new_allocated = ((size_t)newsize + (newsize >> 3) + 6) & ~(size_t)3` · "If the newsize falls lower than half the allocated size, then proceed with the realloc() to shrink the list"(지금의 main 은 작은 리스트는 줄이지 않는 조건이 하나 더 붙었다) · Go — "Transition from growing 2x for small slices to growing 1.25x for large slices"(경계 256) · Java `ArrayList` 의 1.5배(`oldCapacity >> 1` 을 더함)와 `trimToSize()`.
+- 질문과 정답: 여섯 질문의 번호와 정답이 맞물린다. 질문 6 의 답은 `[Claude 추가]` A 에 있다.
+- 문장 다듬기: 0줄.
+
+갈래별 수 — 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
+
+### timeseries-resolution-tiers
+
+본 것: `2-summary.md` 304줄 · `1-question.md` 29줄 · `3-answer.md` 89줄.
+
+대조한 출처: ClickHouse 저장소의 `AggregateFunction` 자료형 · AggregatingMergeTree · `CREATE VIEW` 글 · Thanos 의 compactor 글 · VictoriaMetrics 의 문서. SQL 예는 돌리지 못해(이 PC 에 ClickHouse 가 없다) 문서의 꼴과 읽어서 견주었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:203 | 사실 | "VictoriaMetrics        다운샘플링 주기 설정" → "… 다운샘플링 주기 설정 (Enterprise — 구간마다 마지막 샘플 하나만 남긴다)" | "VictoriaMetrics Enterprise supports multi-level downsampling via `-downsampling.period=offset:interval` command-line flag. This command-line flag instructs leaving the last sample per each `interval` … while the rest of samples are dropped." — <https://github.com/VictoriaMetrics/VictoriaMetrics/blob/master/docs/victoriametrics/README.md>. 표의 머리가 "같은 원리의 구현"인데 이 방식은 min · max · sum · count 를 저장하지 않는다 | 고침 |
+| `2-summary.md`:194 | 이해 | "위 §3의 "머지 가능한 스케치"" · "§3의 "avg는 sum/count로"" → "위 「계층적 재집계(rollup of rollup)가 성립하는가 — 함수별 정리」의 …" · "같은 표의 …" | 원고의 절 번호라 이 글에는 그 번호의 절이 없다 | 고침 |
+| `2-summary.md`:269 · :270 · :303 | 낡음 | "형제 주제 `clickhouse-mergetree`(이 배치에서 함께 이관) … *(지금은 텍스트 참조)*" · "`lsm-merge-model`(이 배치에서 함께 이관) … *(지금은 텍스트 참조)*" → 두 글로 가는 링크 · 「출처」의 "아직 이관 전인 것은 텍스트로 두었다"를 뗌 | 두 글이 지금 `cs/systems/clickhouse-mergetree` 와 `cs/data-structure/lsm-merge-model` 에 있다 | 고침 |
+| `2-summary.md`:281 | 이해 | "나중에 합쳐도 정확한 근사 자료구조" → "나중에 합쳐도 정확도가 유지되는 근사 자료구조" | "정확한 근사"가 앞뒤가 맞지 않았다. 같은 글의 141줄이 이미 뒤의 꼴로 적는다 | 고침 |
+
+- 대조해 그대로 둔 것: 매개변수가 있는 집계 함수의 자료형 — "`AggregateFunction(quantiles(0.5, 0.9), UInt64)`" · `-State` 로 넣고 `-Merge` 로 읽는 꼴(`sumState` → `sumMerge`) · MV 가 삽입 때만 도는 것 — "Materialized views in ClickHouse are implemented more like insert triggers. If there's some aggregation in the view query, it's applied only to the batch of freshly inserted data."(지금은 `TO` 를 쓴 뷰에도 `POPULATE` 로 과거 데이터를 채울 수 있다는 대목이 있으나, 따로 채워야 한다는 글의 말과 어긋나지 않는다) · Thanos 의 `AggrChunk`(count · sum · min · max · counter). avg of avgs 의 예는 다시 셈했다((10×100 + 1000×200) / 1010 = 199.0).
+- 질문과 정답: 열 질문의 번호와 정답이 맞물린다. 질문 9 · 10 의 답은 `[Claude 추가]` 에 있고 정답이 그 자리를 밝힌다.
+- 문장 다듬기: 0줄.
+
+갈래별 수 — 사실 1 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 04 의 검사
+
+- `check_notes.py --all`: 고치기 전 901 PASS / 0 FAIL → 고친 뒤 901 PASS / 0 FAIL. `check_question_form.py --all` · `gen_area_readme.py --check` · 글 검사기의 시험 묶음(387) · 동기화 스크립트의 시험 묶음(35) 통과.
+- 불변식 1: 다섯 주제 모두 `origin/main` 과 견준 제목 줄의 차이 0 · 질문 수(11 · 6 · 6 · 6 · 10)와 정답 번호 수가 고치기 전과 같다 · 파일 목록이 같다. `1-question.md` 는 한 줄도 바뀌지 않았다.
+- 다음 묶음이 알아야 할 것: ① `[Claude 추가]` 절의 "(확인 필요)"는 대개 출처 한 번으로 풀린다 — 기본값은 저장소의 설정 정의와 옮겨 가기 안내를 함께 본다(판이 오르며 바뀐 값이 있다). ② "다음 resize 까지 최소 n 번" 같은 하한은 한쪽(추가)만 세고 다른 쪽(삭제)을 빠뜨리기 쉽다 — 규칙을 작은 스크립트로 돌려 본다. ③ "같은 원리"로 묶은 제품 표는 제품마다 문서를 열어 방식이 정말 같은지 본다. ④ `db-engine-lab` 의 원본 노트를 가리키는 저장소 밖 절대 경로가 `kafka-why-fast` · `lsm-tree` · `nand-flash` 에 아직 남아 있다(앞선 묶음의 주제 — 이번에는 건드리지 않았다). ⑤ "이 배치에서 함께 이관 … 지금은 텍스트 참조"는 `clickhouse-mergetree` 의 관련 자료에도 남아 있다.
