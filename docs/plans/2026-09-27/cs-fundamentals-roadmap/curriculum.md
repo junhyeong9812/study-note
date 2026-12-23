@@ -136,6 +136,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 01-propositional-logic | 명제·술어 논리, 드모르간, 조건문의 부정 | — | `!(a && b)` 를 `!a && !b` 로 바꿔 경계 조건 누락 → 권한 검사 우회; 단락 평가 순서에 기댄 null 검사 붕괴 | 불리언 대수·진리표·SAT | MCS 1부 Proofs [?] | 필수 | 신규 |
 | 02-induction-and-invariants | 수학적 귀납과 루프 불변식 — 코드 정확성 논증의 기본 도구 | 01 | off-by-one(마지막 원소 누락); 종료 조건 불변식 부재 → 무한 루프·CPU 100% | 루프 불변식(이진 탐색 정확성), 재귀 정당성 | CLRS 3판 2.1 · MCS 귀납 장 [?] | 필수 | 신규 |
 | 03-sets-relations-orders | 집합·함수·동치관계·부분/전순서 | 01 | `equals` 비대칭 → `HashSet` 중복 원소; 비교자 추이성 위반 → `IllegalArgumentException: Comparison method violates its general contract!` | 동치류=union-find, 부분순서=위상정렬, 전순서=정렬 | MCS 관계 장 [?] | 필수 | 신규 |
+| 18-proof-techniques | 직접 증명·대우·귀류·반례와 경우 나누기·대각선 논법(읽는 자리: 01 뒤 · 02 앞) | 01 | 표본 통과를 증명으로 읽음 → `Math.abs(MIN_VALUE)`의 음수 샤드 번호; 역을 증명된 것처럼 씀 → 응답 없는 노드를 죽었다고 판정해 중복 실행; `default`가 새 상태를 받아 경우 누락 | 진리표 전수(경우 나누기), 환원(대우), 정지 문제(대각선) | MCS 1장 · 2.1–2.2 · 8.1–8.2 · JEP 441 | 권장 | 신규 |
 
 ### 1.2 이산 구조·세기
 
