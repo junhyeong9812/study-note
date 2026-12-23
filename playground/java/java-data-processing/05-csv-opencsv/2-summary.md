@@ -97,8 +97,10 @@ CsvToBeanBuilder(reader).withType(Employee.class)
 - `int` 필드는 문자열을 숫자로 자동 변환한다.
   변환이 실패하면 예외(원본 주석은 `CsvException`)가 난다.
 - OpenCSV 가 리플렉션으로 객체를 만들기 때문에 **인자 없는 기본 생성자가 반드시 있어야 한다**.
+  같은 까닭으로 Bean 클래스도 `public` 이어야 한다(「어디서 틀리나」 3).
 - 원본 주석에 따르면 값은 setter 를 불러 채운다.
-- `withIgnoreLeadingWhiteSpace(true)` 는 셀 앞쪽 공백을 지운다.
+- `withIgnoreLeadingWhiteSpace(true)` 는 따옴표로 감싼 값에서 여는 따옴표 앞의 공백을 무시하게 하는 설정이다.
+  따옴표 없는 값의 앞 공백은 그대로 남는다(원본 주석의 「셀 앞쪽 공백 자동 제거」와 다르다 — 「어디서 틀리나」 8).
 - `parse()` 는 **전체 데이터를 한 번에 `List` 로 메모리에 올린다**.
   큰 파일에서는 이것이 함정이다(「어디서 틀리나」 2).
 
@@ -218,6 +220,9 @@ try (CSVReader r = new CSVReader(new FileReader("items.csv"))) {
 
 인자 있는 생성자만 두면 Java 는 기본 생성자를 만들어 주지 않는다.
 OpenCSV 가 객체를 만들 수 없어 매핑이 실패한다.
+클래스가 `public` 이 아니어도 같은 자리에서 막힌다.
+원본 예제는 `Employee` 를 `public` 없이 `class Employee` 로 선언하는데, 이대로 opencsv 5.9 · JDK 21 로 돌리면 `parse()` 가 `CsvBeanIntrospectionException` 으로 멈춘다(`=== CsvToBean: CSV -> 객체 ===` 머리 줄까지만 찍힌다).
+`Employee` 를 `public class` 로 바꿔 따로 `Employee.java` 에 두면 끝까지 돈다.
 
 ### 4. `CSVWriter` 에 헤더를 안 쓴다
 
@@ -233,6 +238,7 @@ OpenCSV 가 객체를 만들 수 없어 매핑이 실패한다.
 
 `int` 필드에 `"칠천"` 같은 값이 오면 변환이 실패해 예외가 난다.
 원본 주석은 이 예외를 `CsvException` 이라 부른다.
+opencsv 5.9 로 돌리면 `parse()` 가 던지는 것은 `RuntimeException` 이고, 그 원인(cause)이 `CsvException` 의 하위 타입인 `CsvDataTypeMismatchException` 이다 — `catch (CsvException e)` 로는 잡히지 않는다.
 
 ### 7. 부서별 평균의 차례를 믿는다
 
@@ -245,6 +251,10 @@ CSV 에 나온 차례대로 찍히리라 기대하면 안 된다.
   **왜 의심스러운가**: setter 가 없을 때 필드에 직접 넣는 경로가 있을 수 있다(확인 필요).
 - **원본의 주장**: `StatefulBeanToCsv` 의 헤더는 「어노테이션의 column 속성에서 추출」.
   **왜 의심스러운가**: 헤더 열의 차례와 글자 꼴(대소문자)이 `column` 에 적은 그대로라고는 말하지 않는다 — 필드 선언 차례와 다를 수 있다(확인 필요).
+- **원본의 주장**: `withIgnoreLeadingWhiteSpace(true)` 가 「셀 앞쪽 공백 자동 제거」.
+  **왜 틀렸나**: OpenCSV 문서는 이 설정을 「필드에서 따옴표 앞의 공백을 무시한다」로 적고, 기본값도 `true` 다.
+  `  홍길동` 처럼 따옴표 없는 값의 앞 공백은 지워지지 않는다.
+  또 예제처럼 빌더에 `CSVReader` 를 넘기면 빌더는 파서를 새로 만들지 않아 이 설정이 쓰이지 않는다 — 넘긴 `CSVReader` 의 설정대로 읽는다.
 
 ### 9. 따옴표 · 쉼표를 손으로 이스케이프한다
 
