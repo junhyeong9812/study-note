@@ -26,7 +26,7 @@
 
 - 신버전은 구버전이 쓴 형식을 읽을 수 있어야 한다.
 - 구버전은 신버전이 쓴 새 형식·필드를 만나도 오류 없이 처리해야 한다. 롤백도 같은 상황이다(AWS: 캐시 데이터를 영속 저장소처럼 다룬다).
-- Jackson `FAIL_ON_UNKNOWN_PROPERTIES`의 기본값은 `true`다. 구버전이 신버전 값의 새 필드를 만나면 실패한다.
+- Jackson 2의 `FAIL_ON_UNKNOWN_PROPERTIES` 기본값은 `true`다(3.0부터는 `false`). 구버전이 신버전 값의 새 필드를 만나면 실패한다.
   - `GenericJackson2JsonRedisSerializer` 기본 생성자는 자체 `new ObjectMapper()`라 이 기본값을 받는다.
   - `@class` 타입 힌트 때문에 클래스 이름·패키지 변경도 깨진다.
 

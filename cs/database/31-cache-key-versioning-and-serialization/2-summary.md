@@ -57,11 +57,11 @@ DB 앞에 캐시(cache-aside)를 두면 읽기가 빨라진다. 패턴·무효�
   - TTL: 영구(eternal). null 값 캐싱: 예.
 - **Spring 캐시의 기본 오류 처리**(`SimpleCacheErrorHandler`)는 캐시 get 오류를 **그대로 다시 던진다.** 그래서 역직렬화 실패는 "미스"가 아니라 **요청 실패**다. AWS 글이 말하는 poison pill이다.
   - *poison pill*: 읽기만 하면 처리하는 쪽을 죽이는 데이터 항목.
-- **Jackson JSON**: `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES`의 기본값은 `true`다(jackson-databind 소스).
+- **Jackson JSON**: `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES`의 기본값은 Jackson 2에서 `true`다(jackson-databind 2.x 소스).
   - Spring Data Redis의 `GenericJackson2JsonRedisSerializer` 기본 생성자는 자체 `new ObjectMapper()`를 쓴다. 그래서 이 기본값을 그대로 받는다. 구버전이 새 필드를 만나면 실패한다.
   - 값에 `@class` 타입 힌트를 넣으므로, 클래스 이름·패키지를 바꾸면 옛 값을 못 읽는다.
   - Spring의 `Jackson2ObjectMapperBuilder`는 이 기능을 끈다(소스 주석). "어느 ObjectMapper인가"에 따라 동작이 달라진다.
-  - Spring Data Redis 4.0부터 Jackson 2 기반 직렬화기(`GenericJackson2JsonRedisSerializer`·`Jackson2JsonRedisSerializer`)는 deprecated다(Jackson 3 기반 `GenericJacksonJsonRedisSerializer`·`JacksonJsonRedisSerializer`로 이동). 이 절은 3.x 기준이다. Jackson 3.0부터는 `FAIL_ON_UNKNOWN_PROPERTIES`의 기본값이 `false`다(jackson-databind 3.x 소스 주석).
+  - Spring Data Redis 4.0부터 Jackson 2 기반 직렬화기(`GenericJackson2JsonRedisSerializer`·`Jackson2JsonRedisSerializer`)는 deprecated다(Jackson 3 기반 `GenericJacksonJsonRedisSerializer`·`JacksonJsonRedisSerializer`로 이동). 이 절은 Spring Data Redis 3.x(Jackson 2) 기준이다. Jackson 3.0부터는 `FAIL_ON_UNKNOWN_PROPERTIES`의 기본값이 `false`다(jackson-databind 3.x 소스 주석).
 
 ### 3. 버전을 어디에 두나
 

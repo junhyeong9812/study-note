@@ -698,6 +698,15 @@
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 10 · 10 · 9)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
 
+### 묶음 07 의 출처 대조로 바로잡은 것
+
+되돌린 것은 없다. 질문정답 둘 · 낡음 넷을 출처를 새로 받아(jackson-databind 2.18 · 3.x, Spring Data Redis 4.0.x, MySQL 8.4 19.1.6.2) 또는 링크가 가리키는 파일로 대조했고 모두 맞았다. 31번의 낡음 수정이 남긴 어긋남만 고쳤다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 31 2-summary.md:60 · 3-answer.md:29 | 질문정답 | "기본값은 `true`다" → 정리 글 "기본값은 Jackson 2에서 `true`다(jackson-databind 2.x 소스)" · 정답 4 "Jackson 2의 … 기본값은 `true`다(3.0부터는 `false`)" | 64줄에 "3.0부터는 `false`"를 더한 뒤 60줄과 정답 4 는 판 없이 `true` 라고만 적어 서로 어긋났다. jackson-databind 2.18 `FAIL_ON_UNKNOWN_PROPERTIES(true)` · 3.x `FAIL_ON_UNKNOWN_PROPERTIES(false)`. | 고침 |
+| 31 2-summary.md:64 | 이해 | "이 절은 3.x 기준이다." → "이 절은 Spring Data Redis 3.x(Jackson 2) 기준이다." | 바로 뒤에 "Jackson 3.0부터는"이 붙어 "3.x"가 Jackson 3 으로도 읽혔다. | 고침 |
+
 ### 다음 묶음이 알아야 할 것 (묶음 07 뒤)
 
 - 31 ~ 35번도 문서 인용 · 기본값 · 절 번호는 모두 맞았다. 결함은 (가) 질문이 묻는 것이 정답과 원고에만 있고 정리 글에 없는 곳(32번의 "복제가 못 푸는 것" · `AFTER_COMMIT`), (나) 뒤에 생긴 글을 링크 없이 번호만 적어 둔 "관련 주제" 줄(reliability 13 · 29번, distributed 06 · 07 · 10번), (다) 한 판의 기본값을 판 이름 없이 적은 곳(Jackson 2 의 `FAIL_ON_UNKNOWN_PROPERTIES` — 3.0 부터 `false`)에서 나왔다.
