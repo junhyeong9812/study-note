@@ -82,10 +82,10 @@ hello, world
 ```
 
 - ★ **`-Wall` 만으로는 열셋 가운데 셋이었다.** GCC 문서는 `-Wall` 을 「some users consider questionable, and that are easy to avoid」인 구성의 경고를 켜는 것이라고 적고, 바로 아래에 「Note that some warning flags are not implied by -Wall.」이라고 적는다. 이름과 달리 「쉽게 피할 수 있는 것」의 묶음이다.
-- ★ **틀린 값을 낸 줄의 경고는 뒤쪽 층에 있었다.** 출력의 `4` 는 「2 이상인 원소의 수」인데 답은 3 이다 — `values[i] >= minimum` 에서 −1 이 `size_t` 로 바뀌어 큰 수가 됐고([03번 형제](../03-integer-promotion-and-usual-arithmetic-conversions/)), 그 줄은 `-Wextra` 의 `-Wsign-compare` 가 알린다. `14464` 는 80000 이 `short` 에 잘린 값이고 `-Wconversion` 이 알린다. `-Wall` 이 알린 것은 `big = 705032704`(서식 불일치)와 `if (argc = 1)` 이다.
+- ★ **틀린 값을 낸 세 줄 가운데 둘의 경고는 뒤쪽 층에 있었다.** 출력의 `4` 는 「2 이상인 원소의 수」인데 답은 3 이다 — `values[i] >= minimum` 에서 −1 이 `size_t` 로 바뀌어 큰 수가 됐고([03번 형제](../03-integer-promotion-and-usual-arithmetic-conversions/)), 그 줄은 `-Wextra` 의 `-Wsign-compare` 가 알린다. `14464` 는 80000 이 `short` 에 잘린 값이고 `-Wconversion` 이 알린다. `-Wall` 까지에서 알려진 틀린 값은 `big = 705032704`(서식 불일치) 하나다.
 - **`-Wconversion` 은 값이 바뀔 수 있는 묵시적 변환을 알린다.** 문서의 말로는 「implicit conversions that may alter a value」이고, C 에서는 부호가 바뀌는 변환의 경고(`-Wsign-conversion`)도 함께 켠다. 명시적 캐스트에는 내지 않는다 — 캐스트는 「알고 한다」는 표시가 된다.
 - **`-Wwrite-strings` 가 `-Wall` 에 없는 까닭을 문서가 적는다.** 선언과 원형에 `const` 를 꼼꼼히 쓴 코드가 아니면 성가실 뿐이라 「This is why we did not make -Wall request these warnings.」라고 한다. 문자열 리터럴에 쓰는 것이 왜 UB 인가는 [20번 형제](../20-null-terminated-strings-and-string-literals/)다.
-- **`-pedantic` 은 「표준에 맞는가」의 검사가 아니다.** 문서는 이 플래그가 「finds some non-ISO practices, but not all—only those for which ISO C requires a diagnostic, and some others for which diagnostics have been added」라고 적는다. 표준이 진단을 요구하는 것은 문법 규칙과 제약(constraint)의 위반뿐이다(N3220 5.1.1.3 — 「Diagnostic messages are not required to be produced in other circumstances.」). UB 는 표준이 「아무 요구도 하지 않는」 동작이라(3.5.3) 진단 의무가 없다. 54 ~ 57번의 위반에 컴파일러가 침묵해도 표준에 어긋나지 않는 까닭이다.
+- **`-pedantic` 은 「표준에 맞는가」의 검사가 아니다.** 문서는 이 플래그가 「finds some non-ISO practices, but not all—only those for which ISO C requires a diagnostic, and some others for which diagnostics have been added」라고 적는다. 표준이 진단을 요구하는 것은 문법 규칙과 제약(constraint)의 위반뿐이다(N3220 5.1.1.3 — 「Diagnostic messages are not required to be produced in other circumstances.」). UB 는 표준이 「아무 요구도 하지 않는」 동작이라(3.5.3) UB 라는 것만으로는 진단 의무가 생기지 않는다(같은 코드가 제약도 어기면 그 제약 때문에 진단이 요구된다 — 5.1.1.3). 제약을 어기지 않는 54 ~ 57번의 위반에 컴파일러가 침묵해도 표준에 어긋나지 않는 까닭이다.
 - **경고를 오류로 바꾸는 것은 `-Werror` 다.** `-Wall -Wextra -Werror` 로 컴파일하자 두 컴파일러 모두 종료 코드 1 이었고 목적 파일이 만들어지지 않았다. `-Werror=format` 처럼 이름을 주면 그 경고만 오류가 된다(gcc 에서 서식 경고 둘이 오류, 나머지는 경고로 남았다). 경고 줄 끝의 `[-Wsign-compare]` 가 그 이름이다.
 - **두 컴파일러는 같은 줄에 다른 이름을 붙인다.** `size_t → int` 는 gcc 에서 `-Wconversion`, clang 에서 `-Wshorten-64-to-32` 였다. 끄거나 오류로 바꿀 때 쓰는 이름이 컴파일러마다 다르다.
 - **플래그 없이 나온 서식 경고는 이 판의 관찰이다.** GCC 문서는 `-Wformat` 을 `-Wall` 이 켜는 목록에 두는데, 이 PC 의 gcc 는 플래그 없이도 서식 경고 둘을 냈다(`gcc -Q --help=warnings` 가 `-Wformat-security` 를 `[enabled]` 로 찍었다).
@@ -109,7 +109,7 @@ static int after_release(void) { /* malloc → *slot = 5 → free(slot) → retu
 ```text
 ===== s58b.c — -std=c17 -Wall -Wextra · 경고가 난 함수 =====
 gcc   -O0             | 1건 | after_release
-gcc   -O1             | 2건 | after_release · past_the_end
+gcc   -O1             | 2건 | after_release · fill
 gcc   -O2             | 4건 | after_release · past_the_end · as_float · fill
 clang -O0 · -O1 · -O2 | 1건 | pick
 gcc   -O0 -fanalyzer  | 위의 1건 + 분석기 7건 | pick · past_the_end · fill · after_release
@@ -122,7 +122,7 @@ gcc   -O2 : 「*** buffer overflow detected ***: terminated」 · exit 134
 clang -O0 · -O2 : 한 줄을 찍고 exit 0 — 10 (실행마다 다른 값) 0.000000 twelve bytes (실행마다 다른 값)
 ```
 
-- ★ **gcc 의 경고는 최적화 수준과 함께 늘었다.** GCC 문서는 「some instances of other warnings may not be issued at all unless optimization is enabled」라고 적는다. `element(table, 4)` 가 배열 밖이라는 것은 함수가 인라인된 뒤에야 보이고, `-Warray-bounds` 는 값의 범위를 따지는 최적화가 켜져야 잘 움직인다고 문서가 적는다. 경고는 「컴파일러가 그 수준에서 알아낸 것」의 부산물이다.
+- ★ **gcc 의 경고는 최적화 수준과 함께 늘었다.** GCC 문서는 「some instances of other warnings may not be issued at all unless optimization is enabled」라고 적는다. `element(table, 4)` 가 배열 밖이라는 것은 두 함수를 합쳐 봐야 보인다. `-Warray-bounds` 는 값의 범위를 따지는 최적화(`-ftree-vrp` — `-O2` 부터 기본)가 켜져야 더 잘 움직인다고 문서가 적고, `past_the_end` 의 경고도 `-O2` 에서 처음 나왔다. 경고는 「컴파일러가 그 수준에서 알아낸 것」의 부산물이다.
 - ★ **두 컴파일러가 알린 함수는 하나도 겹치지 않았다.** `pick` 은 clang 만(`-Wsometimes-uninitialized`), 나머지 넷은 gcc 만 알렸다. 이 파일에서 gcc 는 세 수준 어디서도 `pick` 을 알리지 않았다.
 - **`-fanalyzer` 는 `-O0` 에서 넷을 알렸다.** 함수를 넘어 경로를 따라가는 분석이라 인라인 없이도 `element(table, 4)` 를 봤다. 앨리어싱 위반(`as_float`)은 알리지 않았다. GCC 문서는 이 분석이 「much more expensive than other GCC warnings」이고 「neither sound nor complete: it can have false positives and false negatives」라고 적는다. 이 판의 문서는 C 코드에만 맞는다고 적는다.
 - **경고 0건이던 빌드가 실행에서는 달랐다.** gcc 빌드는 134 로 끝났는데, 메시지는 이 PC 의 gcc 가 기본으로 켜 둔 완화책의 것이다(`gcc -Q --help=common` 이 `-fstack-protector-strong` 을 `[enabled]` 로, `-O2` 의 미리 정의된 매크로가 `_FORTIFY_SOURCE 3` 을 찍었다). clang 빌드는 넘친 버퍼를 그대로 찍고 종료 코드 0 이었다. 완화책은 [`cs/security/24`](../../../../cs/security/24-memory-safety-exploits/)가 정본이다 — 잡는 도구가 아니라 피해를 줄이는 장치다.
@@ -140,7 +140,7 @@ unsigned count = 0u - (unsigned)argc;                           /* 부호 없는
 small = 200 + argc;                                             /* signed char 에 201 — UB 아님 */
 ```
 
-켜는 플래그는 `-fsanitize=undefined` 이고, 컴파일과 링크 둘 다에 준다. 보고는 표준 오류에 `파일:줄:칸: runtime error: …` 한 줄로 나온다. 전체 소스는 질문 글 4번에 있다.
+켜는 플래그는 `-fsanitize=undefined` 이고, 컴파일과 링크 둘 다에 준다. 보고는 표준 오류에 `파일:줄:칸: runtime error: …` 한 줄로 나온다(clang 은 그 아래에 `SUMMARY:` 줄을 하나 더 붙인다 — 표의 「보고」는 `runtime error` 줄만 센 것이다). 전체 소스는 질문 글 4번에 있다.
 
 ```text
 ===== s58d.c — -std=c17 -g · 인자 없이 실행 · 두 컴파일러가 같았다 =====
@@ -153,10 +153,10 @@ clang -fsanitize=undefined,integer             | 4줄  | 다 찍힘      | 0
 ```
 
 - ★ **기본은 보고하고 계속 간다 — 종료 코드는 0 이다.** GCC 문서는 이 회복 방식에서 「the exit code of the program may indicate success even when errors have been reported」라고 적는다. 테스트 러너가 종료 코드만 보면 UBSan 빌드는 「통과」다. 첫 건에서 멈추게 하는 것이 `-fno-sanitize-recover=`(보고하고 종료 코드 1)이고, 실행할 때 고르려면 `UBSAN_OPTIONS=halt_on_error=1` 이다.
-- ★ **세 번 넘친 줄의 보고는 한 줄이었다.** 같은 소스 위치의 보고는 한 번만 나온다. 「보고가 한 줄」은 「한 번 일어났다」가 아니다([11번 형제](../11-bitwise-operations-and-shifts/)가 아홉 번 지나간 시프트로 먼저 보였다).
+- ★ **세 번 넘친 줄의 보고는 한 줄이었다.** 이 판의 두 컴파일러에서 같은 소스 위치의 보고는 한 번만 나왔다. 「보고가 한 줄」은 「한 번 일어났다」가 아니다([11번 형제](../11-bitwise-operations-and-shifts/)가 아홉 번 지나간 시프트로 먼저 보였다).
 - **`-fsanitize-trap=` 은 런타임 라이브러리 없이 멈춘다.** 문서의 말로는 보고 대신 `__builtin_trap` 을 넣고, 그래서 라이브러리가 링크되지 않는다. 이 판에서 종료 코드는 132 였고 메시지는 없었다(Clang 문서는 대개 `SIGILL` 이나 `SIGTRAP` 으로 끝난다고만 적는다). 어느 줄인지는 디버거로 찾아야 한다.
 - ★ **「undefined」 묶음에 모든 검사가 들지는 않는다.** GCC 13.3 의 문서는 `-fsanitize=float-cast-overflow` 와 `-fsanitize=float-divide-by-zero` 가 `-fsanitize=undefined` 로 켜지지 않는다고 적는다. Clang 18.1 의 문서는 묶음에서 빠지는 것을 `float-divide-by-zero` · `unsigned-integer-overflow` · `implicit-conversion` · `local-bounds` · `nullability-*` 로 적는다. 그래서 `(int)2e10` 은 같은 플래그에서 clang 만 보고했다((5)의 `f`).
-- **UB 가 아닌 것을 보는 검사도 있다.** 표의 마지막 줄에서 더 나온 둘은 부호 없는 계산의 랩어라운드와 좁히는 변환이다. Clang 문서는 이들을 「not undefined behavior, but are often unintentional」이라고 적고 `-fsanitize=integer` 묶음에 둔다. gcc 13.3 은 그 묶음의 이름을 받지 않았다(`unrecognized argument`). 무엇이 UB 이고 무엇이 정의된 동작인가는 [54번 형제](../54-signed-integer-overflow/)다.
+- **UB 가 아닌 것을 보는 검사도 있다.** 표의 마지막 줄에서 더 나온 둘은 부호 없는 계산의 랩어라운드와 좁히는 변환이다. Clang 문서는 좁히는 변환의 검사가 잡는 것을 「not undefined behavior, but are often unintentional」이라고, 부호 없는 넘침도 같은 뜻으로 적고, 둘 다 `-fsanitize=integer` 묶음에 둔다. gcc 13.3 은 그 묶음의 이름을 받지 않았다(`unrecognized argument`). 무엇이 UB 이고 무엇이 정의된 동작인가는 [54번 형제](../54-signed-integer-overflow/)다.
 - **스택 추적은 따로 켠다.** `UBSAN_OPTIONS=print_stacktrace=1` 을 주자 보고 아래에 호출 스택이 붙었다. Clang 문서는 `-g` 와 `-fno-omit-frame-pointer` 로 컴파일하라고 적는다.
 
 ### (4) ASan — 켜는 법 · 보고를 읽는 법 · 첫 건에서 멈춘다
@@ -193,7 +193,7 @@ malloc(strlen(name) + 1) 로 고친 뒤       : LeakSanitizer: detected memory l
 ```
 
 - ★ **일반 빌드는 맞는 출력을 내고 0 으로 끝났다.** 한 바이트 넘친 쓰기가 아무 증상을 내지 않았다([56번 형제](../56-spatial-violations-out-of-bounds-and-null/)).
-- ★ **보고는 네 덩이로 읽는다.** ① 종류(`heap-buffer-overflow`) ② 무슨 접근인가(`WRITE of size 6` — 여섯 바이트를 쓰려 했다)와 그 호출 스택 ③ 그 주소가 어느 블록의 어디인가(「5바이트 영역의 0바이트 뒤」 — 한 칸 넘쳤다) ④ 그 블록을 어디서 받았나(`allocated by`). 고칠 줄은 대개 ④ 에 있다 — 여기서는 `malloc(strlen(name))` 의 7번 줄이다. 해제 후 사용이면 ⑤ 어디서 해제했나(`freed by`)가 더 붙는다.
+- ★ **보고는 네 덩이로 읽는다.** ① 종류(`heap-buffer-overflow`) ② 무슨 접근인가(`WRITE of size 6` — 여섯 바이트를 쓰려 했다)와 그 호출 스택 ③ 그 주소가 어느 블록의 어디인가(「5바이트 영역의 0바이트 뒤」 — 한 칸 넘쳤다) ④ 그 블록을 어디서 받았나(`allocated by`). 크기를 잘못 셈해 받은 버그라면 고칠 줄은 ④ 에 있다 — 여기서는 `malloc(strlen(name))` 의 7번 줄이다. 크기는 맞고 첨자가 넘친 버그라면 ② 쪽이다. 해제 후 사용이면 ⑤ 어디서 해제했나(`freed by`)가 더 붙는다.
 - **`-g` 가 없으면 줄 번호가 없다.** 같은 보고가 `copy_name (실행 파일+0x12b1)` 꼴로 나왔다. Clang 문서는 더 나은 스택을 위해 `-fno-omit-frame-pointer` 를, 쓸 만한 속도를 위해 `-O1` 이상을 권한다.
 - ★ **첫 건에서 멈춘다 — 종료 코드 1.** Clang 문서는 「AddressSanitizer exits on the first detected error. This is by design」이라고 적고, 까닭으로 메모리가 한 번 망가진 뒤의 보고는 믿기 어렵다는 것을 든다. UBSan 과 기본값이 반대다. 그래서 둘째 호출의 넘침과 누수는 첫 버그를 고치기 전에는 보이지 않았다.
 - **누수 검사는 ASan 에 들어 있다.** Clang 문서는 리눅스에서 누수 검사가 기본으로 켜진다고 적는다. 프로세스가 끝날 때 한 번 돈다. 넘침을 고치자 해제하지 않은 `second` 가 보고됐다. 실패 경로의 정리를 이것으로 검산하는 법은 [13번 형제](../13-goto-cleanup-idiom/)다.
@@ -232,7 +232,7 @@ e 순서 없는 수정        | 4 · 0                  | — · 0              
 - ★ **일반 빌드에서 스스로 멈춘 것은 열넷 가운데 셋(`z` · `n` · `d`)이었다.** 나머지 열하나는 값을 찍고 0 으로 끝났다. 「돌려 보니 죽지 않았다」가 말해 주는 것이 이만큼이다.
 - **초기화하지 않은 값은 MSan 만 봤다.** `i` 는 UBSan · ASan 빌드에서 조용했고 일반 빌드는 컴파일러에 따라 1 과 2 를 찍었다. MSan 은 clang 에만 있다 — gcc 13.3 은 `-fsanitize=memory` 를 `unrecognized argument` 로 거절했다. 불확정 값의 규칙은 [30번 형제](../30-initialization-rules-and-indeterminate-values/)다.
 - **MSan 은 ASan 이 보는 것을 보지 않는다.** 범위 밖 쓰기(`k` · `h`)와 이중 해제(`d`)가 MSan 빌드에서 종료 코드 0 으로 지나갔다. `u` 를 잡은 것도 「해제된 메모리」가 아니라 「초기화되지 않은 값의 사용」으로였다.
-- ★ **`a` 와 `e` 는 어느 빌드에서도 조용했다.** 앨리어싱 위반은 잘못된 주소도 범위 밖의 값도 아니어서 이 넷이 볼 것이 없다([55번 형제](../55-strict-aliasing-rule/) (7)절 — `-O2` 에서는 같은 줄이 1 을 찍었다). 한 식 안의 순서 없는 수정도 마찬가지다([10번 형제](../10-evaluation-order-and-sequence-points/)). 반대로 `e` 는 컴파일 경고가 잡는다 — gcc 는 `-Wsequence-point`, clang 은 `-Wunsequenced` 를 냈다. 실행 도구가 못 보는 것을 정적 도구가 보는 자리다.
+- ★ **`a` 와 `e` 는 어느 빌드에서도 조용했다.** 앨리어싱 위반은 잘못된 주소도 범위 밖의 값도 아니어서 이 도구들이 볼 것이 없다. 격자 밖에서 clang 의 TSan 빌드(`-O0` · `-O2`)로도 돌렸고 둘 다 조용했다([55번 형제](../55-strict-aliasing-rule/) (7)절 — `-O2` 에서는 같은 줄이 1 을 찍었다). 한 식 안의 순서 없는 수정도 마찬가지다([10번 형제](../10-evaluation-order-and-sequence-points/)). 반대로 `e` 는 컴파일 경고가 잡는다 — gcc 는 `-Wsequence-point`, clang 은 `-Wunsequenced` 를 냈다. 실행 도구가 못 보는 것을 정적 도구가 보는 자리다.
 - **같은 이름의 플래그가 컴파일러마다 다른 것을 본다.** `f` 는 clang 의 UBSan 만 보고했고((3)), 누수 `l` 은 gcc 의 ASan 만 보고했다. clang 의 ASan 단독 빌드는 다섯 번 돌려 다섯 번 조용했고, 같은 clang 이라도 `-fsanitize=address,undefined` 빌드는 보고했다. 까닭은 캐지 않았다.
 - **이 격자는 `-O0` 의 것이다.** gcc 의 UBSan 은 `-O1` · `-O2` 에서 `h` 도 보고했다(「store to address … with insufficient space」 — [56번 형제](../56-spatial-violations-out-of-bounds-and-null/) (7)절의 `object-size` 검사). 최적화 수준이 보고를 줄이기도 한다 — (7)절.
 - **컴파일 경고는 열넷 가운데 넷이었다.** gcc `-O2 -Wall -Wextra` 는 `e` · `u` · `d` · `i` 를 알렸고(`-O0` 에서는 `i` 가 빠진 셋), clang 은 `e` 하나였다. `-fanalyzer` 는 여기에 `n` 을 더했다.
@@ -364,7 +364,7 @@ ASAN_OPTIONS=detect_leaks=0  UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1  .
 
 ### 2. 「경고가 0건이면 UB 가 없다」
 
-(2)에서 gcc `-O0` 은 UB 다섯 가운데 하나만 알렸고, (5)의 열넷 가운데 경고가 난 것은 넷이었다. 표준은 UB 에 진단을 요구하지 않는다.
+(2)에서 gcc `-O0` 은 UB 다섯 가운데 하나만 알렸고, (5)의 열넷 가운데 경고가 난 것은 넷이었다. 표준은 UB 라는 까닭만으로 진단을 요구하지 않는다.
 
 ### 3. 「새니타이저 빌드의 테스트가 0 으로 끝났으니 보고가 없었다」
 
@@ -382,7 +382,7 @@ ASAN_OPTIONS=detect_leaks=0  UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1  .
 
 | 층 | 뜻 | 이 주제에서 | 근거 |
 |---|---|---|---|
-| ★ **표준** | 어느 구현에서도 같다 | 진단이 요구되는 것은 문법 규칙과 제약의 위반뿐 · UB 에는 아무 요구가 없다 — 경고도 실행 중의 검사도 표준의 것이 아니다 | N3220 5.1.1.3 · 3.5.3 |
+| ★ **표준** | 어느 구현에서도 같다 | 진단이 요구되는 것은 문법 규칙과 제약의 위반뿐 · UB 라는 것만으로는 아무 요구가 없다 — 경고도 실행 중의 검사도 표준의 것이 아니다 | N3220 5.1.1.3 · 3.5.3 |
 | **구현 정의** | 문서화 의무 | 진단을 어떻게 알아볼 수 있게 내는가 | N3220 J.3 |
 | **컴파일러의 문서** | 그 판이 약속한 것 | `-Wall` · `-Wextra` 의 목록 · `-Wconversion` 의 뜻 · `-fsanitize=undefined` 에 든 검사와 빠진 검사 · 회복 방식의 기본값 · 함께 못 켜는 조합 | GCC 13.3 · Clang 18.1 문서 |
 | **이 판의 관찰** | 돌려서 본 것 | 경고의 수 · 격자의 칸 · 종료 코드 132 · 1 · 23 · 66 · 플래그 없이 나온 서식 경고 · gcc TSan 의 시작 실패 · clang ASan 단독 빌드가 놓친 누수 · 시간과 메모리 | (1) ~ (7) |
@@ -403,8 +403,8 @@ ASAN_OPTIONS=detect_leaks=0  UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1  .
 
 ## 핵심 문장
 
-1. ★ **`-Wall` 은 「쉽게 피할 수 있는 것」의 묶음이다 — 열셋 가운데 셋이었고, 틀린 값을 낸 줄은 `-Wextra` 와 `-Wconversion` 이 알렸다.**
-2. **표준은 UB 에 진단을 요구하지 않는다. 경고는 컴파일러가 그 최적화 수준에서 알아낸 것의 부산물이라 수준과 컴파일러에 따라 달라진다.**
+1. ★ **`-Wall` 은 「쉽게 피할 수 있는 것」의 묶음이다 — 열셋 가운데 셋이었고, 틀린 값을 낸 세 줄 가운데 둘은 `-Wextra` 와 `-Wconversion` 이 알렸다.**
+2. **표준은 UB 라는 까닭만으로 진단을 요구하지 않는다. 경고는 컴파일러가 그 최적화 수준에서 알아낸 것의 부산물이라 수준과 컴파일러에 따라 달라진다.**
 3. ★ **UBSan 은 기본으로 보고하고 계속 가며 종료 코드 0 을 낸다. 같은 줄의 보고는 한 번이다. 멈추게 하려면 `-fno-sanitize-recover=` 를 준다.**
 4. **`-fsanitize=undefined` 는 묶음의 이름이고, 무엇이 드는지는 컴파일러마다 다르다.**
 5. ★ **ASan 은 첫 건에서 멈추고 종료 코드 1 을 낸다. 보고는 종류 · 접근 · 그 주소의 자리 · 할당한 곳의 네 덩이로 읽는다.**
