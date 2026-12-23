@@ -1,13 +1,13 @@
 # cse/08-information-theory — Ch.08 — 정보이론 (Information Theory) — 정리 (힌트)
 
 > 출처 — study-site 항목 `cse/cse-information-theory`(항목 데이터 `data/cse/math.json`) · 장 원본 `cse-fundamentals/08-information-theory/README.md`\
-> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다).
+> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다). 그 뒤 2026-12-24 에 사실이 틀리거나 가리킴이 어긋난 줄만 고쳤다 — 고친 줄은 `docs/plans/2026-12-23/note-verification-fable/playground-cse.md` 에 있다.
 
 ---
 
 # Ch.08 — 정보이론 (Information Theory)
 
-> *"정보의 근본적 문제는 한 지점에서 선택된 메시지를 다른 지점에서 정확히 또는 근사적으로 재생산하는 것이다."* — Claude Shannon, 1948
+> *"통신의 근본적 문제는 한 지점에서 선택된 메시지를 다른 지점에서 정확히 또는 근사적으로 재생산하는 것이다."* — Claude Shannon, 1948
 
 > **상태: ✅ 본문 작성 완료 (원리 중심 서술)**
 
@@ -218,7 +218,8 @@ D_KL(P‖Q) = Σ P(x) log(P(x)/Q(x))
 🟢 [유도 가능]
   H(X|Y) ≤ H(X)  (등호: X와 Y가 독립일 때)
 
-  왜: Y를 아는 것은 불확실성을 줄일 수만 있지, 늘릴 수는 없다.
+  왜: Y를 아는 것은 평균으로 보면 불확실성을 줄일 수만 있지, 늘릴 수는 없다.
+  (평균이 그렇다는 뜻이다 — 특정한 값 y 하나를 알았을 때의 H(X|Y=y)는 H(X)보다 클 수도 있다)
   "정보는 도움이 되거나 최소한 해가 되지 않는다."
 ```
 
@@ -289,7 +290,7 @@ D_KL(P‖Q) = Σ P(x) log(P(x)/Q(x))
 성질:
   D_KL(P ‖ Q) ≥ 0 (항상 비음수, 깁스 부등식)
   D_KL(P ‖ Q) = 0 ⟺ P = Q
-  D_KL(P ‖ Q) ≠ D_KL(Q ‖ P) (비대칭! 거리가 아님!)
+  D_KL(P ‖ Q) ≠ D_KL(Q ‖ P) (일반적으로 — 비대칭! 거리가 아님!)
 
 왜 비대칭인가:
   "P가 참인데 Q를 쓰는 비용"과 "Q가 참인데 P를 쓰는 비용"은 다르다.
@@ -363,7 +364,9 @@ D_KL(P‖Q) = Σ P(x) log(P(x)/Q(x))
 🔵 [CS 연결]
   영어 텍스트: 문자당 엔트로피 ≈ 1~1.5 비트 (ASCII 8비트보다 훨씬 작음)
   → 이론적으로 5~8배 압축 가능
-  실제 압축 알고리즘(ZIP, gzip)이 이 한계에 접근한다.
+  실제 압축 알고리즘은 이 한계를 향해 간다 — 다만 ZIP, gzip은 아직 멀다.
+  (영어 위키백과 글 10⁹바이트로 재는 공개 시험에서 gzip -9는 약 32%, 곧 바이트당 약 2.6비트로
+   줄이고, 문맥을 섞어 다음 글자를 예측하는 압축기들이 10% 아래까지 줄인다)
 ```
 
 ### 7.2 허프만 코딩 — 최적 접두사 코드
@@ -496,9 +499,9 @@ D_KL(P‖Q) = Σ P(x) log(P(x)/Q(x))
   예시:
     분할 전: 양성 50%, 음성 50% → H = 1 비트
     특성 A로 분할 후: 
-      그룹 1 (60%): 양성 90%, 음성 10% → H ≈ 0.47 비트
-      그룹 2 (40%): 양성 10%, 음성 90% → H ≈ 0.47 비트
-    H(Y|A) = 0.6 × 0.47 + 0.4 × 0.47 = 0.47 비트
+      그룹 1 (50%): 양성 90%, 음성 10% → H ≈ 0.47 비트
+      그룹 2 (50%): 양성 10%, 음성 90% → H ≈ 0.47 비트
+    H(Y|A) = 0.5 × 0.47 + 0.5 × 0.47 = 0.47 비트
     IG = 1 - 0.47 = 0.53 비트 → 좋은 분할!
 ```
 
@@ -527,7 +530,7 @@ D_KL(P‖Q) = Σ P(x) log(P(x)/Q(x))
   ├─────────────┼──────────────────────┼────────────────────┤
   │ 허프만 코딩   │ 최적 접두사 코드       │ ZIP, JPEG 내부      │
   │ 산술 코딩     │ H(X)에 가장 근접      │ JPEG2000, H.265    │
-  │ LZ77/LZ78    │ 패턴 반복 이용        │ gzip, PNG          │
+  │ LZ77/LZ78    │ 패턴 반복 이용        │ gzip, PNG (LZ77)   │
   │ LZW          │ 사전 기반 압축        │ GIF                │
   │ BWT+허프만    │ 문맥 변환 + 엔트로피   │ bzip2              │
   │ ANS          │ 산술 코딩의 현대 변형  │ zstd, LZFSE        │
@@ -604,7 +607,7 @@ D_KL(P‖Q) = Σ P(x) log(P(x)/Q(x))
 
 - **Cover & Thomas, *Elements of Information Theory*** — 표준 교과서
 - **MacKay, *Information Theory, Inference, and Learning Algorithms*** — 무료 PDF, ML 연결 탁월
-- **3Blue1Brown, "But what is information entropy?"** — 시각적 직관
+- **3Blue1Brown, "Solving Wordle using information theory" · "How to invent entropy"** — 시각적 직관
 - Khan Academy, **Information Theory** — 기초 입문
 
 ---
