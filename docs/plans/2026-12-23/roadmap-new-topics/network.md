@@ -578,3 +578,66 @@
 정리 글에서 고친 것은 14가지다 — ECH 를 써도 바깥 ClientHello 의 SNI 에 앞단 서비스의 공개 이름이 남는다는 것("IP 만 남는다"는 틀렸다), 가로챈 연결에서 이름이 보이는 곳이 SNI 뿐이라는 말은 TLS 1.3 의 이야기라는 것(1.2 까지는 서버 인증서도 평문), 평문 SNI 를 "가장 민감한 정보"라고 단정한 것(원문은 perhaps), `Proxy-Authorization` 이 "다음 프록시까지만 간다"는 단정(다음 프록시로 넘기는 것이 허용된다), absolute-form 의 예외에 `OPTIONS *` 를 더한 것, 근거 없이 "가장 흔한 구성"이라고 한 말을 지운 것, Squid 가 서버 이름을 셈할 때 뒤의 정보가 앞의 것을 대신한다는 것, Go 는 루프백 주소도 프록시를 쓰지 않는다는 것과 CGI 환경에서 소문자 변수도 거절한다는 것, Node.js 의 `--use-env-proxy`, 실험 출력에서 뺀 줄을 밝힌 것, nftables 뼈대에서 빠지는 것(리졸버 프로세스 · IPv6 이웃 탐색), 다른 글에서 옮긴 인용의 글자 두 곳. 질문은 세 곳(2번 ②가 답을 미리 말하던 것, 9번 ②의 조건과 ECH 의 설명), 정답은 세 곳(6번 · 9번), 단계 학습은 두 곳을 같은 뜻으로 맞췄다.
 
 남은 약한 곳: 가로채기 · TLS 를 끊어 읽는 프록시 · ECH · nftables 규칙은 문서와 소스로만 확인했고 돌려 보지 못했다. nftables 뼈대에서 막히는 것 두 가지는 매뉴얼의 규칙에서 끌어낸 해석이다. 장애 5 는 4절 실험의 원리에서 끌어낸 것이다.
+
+## 61-control-plane-and-data-plane — 제어 평면과 데이터 평면
+
+### 범위
+
+- 두 평면의 정의와 요구의 차이(패킷마다 · 변화마다, ASIC · 범용 CPU), 관리 평면과의 구분(RFC 7426 · RFC 6192).
+- RIB 에서 FIB 로: FRR 의 `zebra` 와 netlink, `show ip route` 의 `>` · `*`, 커널 경로의 `proto` 꼬리표(`RTPROT_*`).
+- 제어 평면이 멈췄을 때: graceful restart(OSPF 의 조건 둘 · BGP 의 F 비트와 Restart Time), BFD 의 C 비트, 낡은 표의 상한, 정적 안정성(AWS 의 낱말 풀이).
+- 느린 길: 라우터 자신에게 온 패킷이 제어 평면으로 올라가는 것, 필터와 속도 제한, 중간 홉의 응답으로 빠른 길을 재지 않는다는 진단 규칙.
+- SDN: RFC 7426 의 정의, 남쪽 인터페이스, OpenFlow 의 흐름 표 · table miss · 채우는 두 때 · 만료 · fail secure 와 fail standalone, Open vSwitch 의 `fail_mode` 와 커널 흐름 표, CAP 으로 본 중앙 집중.
+- 같은 나눔의 되풀이(라우터 · 리눅스와 FRR · OpenFlow · 쿠버네티스 · 메시 · 클라우드)는 표 하나와 가리킴으로만.
+- 적용 넷(증상을 평면으로 가르는 표 · 확인 명령 · 설계 물음 넷 · Java 코드), 장애 다섯(몇 분 뒤 한꺼번에 끊김 · 재시작 중의 낡은 표 · 제어 평면이 굶음 · 컨트롤러와 끊긴 스위치 · 틀린 표).
+- 파일: 정리 글(441줄) · 질문 8 · 정답 8 · 단계 학습(절 10 · 통합 1) · `metadata.md`.
+- 읽는 자리: 13(라우팅 프로토콜) 뒤. 영역 목록: 커리큘럼 정본의 60번 줄 아래에 61번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 `권장`(분석의 등급 B).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- FIB 와 최장 접두사 매칭 · 블랙홀은 `network/08`, 라우팅 프로토콜 · RIB · BGP 세션과 Graceful Restart 의 수신 쪽 규칙은 `network/13` — 다시 정의하지 않고 가리켰다. 13 은 Graceful Restart 를 한 줄의 예외로만 적어, 이 글은 "왜 가능한가(평면의 나눔)"와 조건 · 상한 쪽을 썼다.
+- SDN 과 OpenFlow 의 역사(2008 년 · ONF · NFV · 클라우드 VPC · 서비스 메시로 이어지는 흐름)는 변천사 `history/network/06-현대-네트워킹` 3절이 이미 다룬다 — 역사는 쓰지 않고 글자로 가리켰다(cs 글에서 변천사로 가는 링크의 전례가 없어 링크로 만들지 않았다). 이 글은 표의 꼴과 끊겼을 때의 동작을 표준에서 옮겼다.
+- 서비스 메시의 두 평면은 `reliability/50`(낱말 풀이 두 줄), 정적 안정성은 `reliability/51`(한 줄), 쿠버네티스의 컨트롤 플레인과 "멈춰도 돌던 것은 돈다"는 `reliability/54` 5절 · 9절, kube-proxy 는 `network/58` — 표 한 줄씩으로만 적고 가리켰다.
+- Facebook 2021 사건의 사슬은 `network/53` · `network/13` — 장애 5 에서 한 문장으로 가리켰다. 중간 홉의 ICMP 응답과 손실의 해석은 `network/50` — 까닭(느린 길) 쪽만 썼다. CAP 은 `distributed/08`.
+- `languages/` · `playground/` 에는 이 범위의 글이 없었다(낱말 검색: 제어 평면 · 데이터 평면 · control plane · data plane · 컨트롤 플레인 · SDN · OpenFlow · FIB · RIB).
+- 쓰지 않은 것: P4 와 프로그래밍할 수 있는 데이터 평면, eBPF · XDP, NFV, ForCES 의 세부(이름만), 세그먼트 라우팅 · PCE, 컨트롤러 제품(ONOS · OpenDaylight)과 그 합의, 클라우드 VPC 의 내부, 라우터의 이중 제어 모듈과 무중단 업그레이드(ISSU), 빠른 우회(LFA · FRR 의 backup 경로).
+
+### 연 출처(원문을 받아 대조한 것)
+
+- RFC 7426 §2 · §3 · §3.1 · §3.3 · §3.5.1 ~ §3.5.4 — 평면의 정의, SDN 의 정의, 남쪽 인터페이스, 시간 단위와 상태의 지속, CAP. <https://www.rfc-editor.org/rfc/rfc7426.txt>
+- RFC 6192 §1 · §3.1 · §3.3 — 라우터 제어 평면과 전달 평면의 구현 차이, 보호의 뜻, 본보기 정책(ICMP 500 kbps), 명시적 속도 제한기와 감시.
+- RFC 3623 §1(조건 둘 · 되돌아감), RFC 4724 §1 · §3 · §4.1 · §4.2(F 비트 · stale · Restart Time · BFD 언급), RFC 5880 §2 · §4.1(C 비트). RFC 3746 §1.2(CE · FE 의 정의 — 글에는 ForCES 의 이름만 썼다). RFC 1812 · RFC 4271 은 앞 주제의 낱말을 확인하는 데만 봤다.
+- OpenFlow Switch Specification 1.5.1(ONF PDF 를 글자로 바꿔 봄) §2 · §5.2 · §5.4 · §6.3.5 · §6.5.
+- McKeown 외 2008 "OpenFlow: Enabling Innovation in Campus Networks"(2008-03-14 판 PDF — 원 주소가 받아지지 않아 웹 아카이브의 사본을 받았다) 초록 · §2 · §3.
+- Google Cloud Networking Incident #19009(사고 보고 전문). AWS Builders' Library "Static stability using Availability Zones"(2019-12-05).
+- FRR 저장소(master)의 `doc/user/about.rst` · `doc/user/zebra.rst`. 리눅스 저장소(master)의 `include/uapi/linux/rtnetlink.h` · `Documentation/networking/openvswitch.rst`. Open vSwitch 저장소(main)의 `vswitchd/vswitch.xml` · `utilities/ovs-vsctl.8.in` · `utilities/ovs-ofctl.8.in`. 이 PC 의 rtnetlink(7) · ip-route(8) · ip-monitor(8).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 이 PC 의 커널 라우팅 표에서 루프백 줄과 `proto` 칸의 수(iproute2 6.1.0, 1회). 주소가 든 줄은 글에 싣지 않았다.
+- 돌렸다 — Python 3.12.3 으로 짠 라우터 넷의 모형(제어 평면 = 다익스트라, 데이터 평면 = 표 조회). 제어 평면을 끄고, 링크를 끊고, 다시 켬(3회 같은 출력).
+- 돌렸다 — 스위치와 컨트롤러를 두 프로세스로 띄우고 루프백 TCP 로 이은 모형. 컨트롤러를 `SIGKILL` 로 죽이고 만료를 기다린 뒤 다시 띄움. fail secure 5회 · fail standalone 3회 각각 같은 출력. 시간은 8회의 범위.
+- 돌렸다 — 마지막 표로 버티는 Java 코드(JDK 21.0.5, 1회). 글의 코드는 로그 호출을 로거로 바꾸고 생성자와 `main` 을 줄인 것이다.
+- 돌리지 못했다 — 실제 라우팅 데몬과 커널 FIB(FRR 이 깔려 있지 않고, 경로를 넣는 데 권한이 필요하며, 사용자 네임스페이스로 망 네임스페이스를 만드는 길도 막혀 있었다), graceful restart, BFD, 제어 평면 보호 필터, OpenFlow 스위치와 Open vSwitch. 표준과 구현의 문서 · 소스에서 옮겼고 글에 그렇게 적었다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/network/13-routing-protocols-ospf-bgp/2-summary.md` "관련 주제·근거"의 후속 — 읽는 차례의 다음. 표를 만드는 쪽과 조회하는 쪽의 나눔, Graceful Restart 가 가능한 까닭은 `[61-control-plane-and-data-plane](../61-control-plane-and-data-plane/2-summary.md)`. 같은 글의 Graceful Restart 예외 줄(121째 줄 언저리)에도 맞는다.
+- `cs/network/08-routing-and-longest-prefix-match/2-summary.md` "관련 주제·근거"의 후속 — FIB 를 누가 채우고 채우는 쪽이 멎으면 어떻게 되나.
+- `cs/network/50-network-diagnostics/2-summary.md` 의 "중간 홉만 100%이고 목적지는 0%" 줄(111째 줄 언저리) — 그 까닭(라우터 자신에게 온 패킷의 느린 길).
+- `cs/reliability/50-sidecar-ambassador-and-service-mesh/2-summary.md` 의 데이터 플레인 · 컨트롤 플레인 낱말 풀이(62 ~ 63째 줄) — 낱말의 본래 자리는 `[network/61](../../network/61-control-plane-and-data-plane/2-summary.md)`.
+- `cs/reliability/51-cells-stamps-and-blast-radius/2-summary.md` 의 정적 안정성 줄(120째 줄 언저리)과 `cs/reliability/54-container-orchestration-and-reconciliation/2-summary.md` 9절 "컨트롤 플레인이 멈춰도 돌던 것은 돈다" — 같은 성질의 네트워크 쪽 바탕.
+- `cs/network/58-cluster-networking-overlay-pod-service-ingress/2-summary.md` "관련 주제·근거" — 전달 규칙을 채우는 쪽과 쓰는 쪽의 나눔.
+- `cs/network/52-network-symptom-index/2-summary.md` — "되던 것은 되고 새 연결 · 새 경로만 안 된다"를 증상 줄로 더할 때 원인 leaf 로 61.
+
+### 확인하지 못한 것
+
+- 실험 둘은 모형이다. 커널과 라우팅 데몬, 실제 스위치에서 같은 일이 일어나는지는 문서로만 확인했다. 특히 "데몬이 정리할 틈 없이 죽으면 커널의 경로가 남는다"는 zebra 의 `-r` 옵션 설명과 `rtm_protocol` 의 뜻에서 끌어낸 해석이다.
+- 둘째 실험의 시간(표에서 끝난 패킷 약 1 µs, 컨트롤러에 다녀온 패킷 수백 µs)은 Python 과 루프백의 값이다. 실제 장비의 빠른 길과 느린 길의 비율은 재지 않았다.
+- 4절의 "중간 홉의 응답이 느린 것은 느린 길이라서"는 RFC 6192 의 구조 설명에서 끌어낸 해석이다. 장비마다 ICMP 응답을 어디서 만드는지는 확인하지 않았다.
+- 장애 3 의 사슬(제어 평면 CPU 가 굶음 → keepalive 를 놓침 → 세션이 끊김 → 경로가 거둬짐)은 RFC 6192 §1 과 `network/13` 의 규칙을 이은 해석이다. 특정 사건으로 확인하지 않았다.
+- 적용 2 의 `vtysh` · `ovs-vsctl` · `ovs-ofctl` 명령은 돌리지 않았다(문서의 표기만 확인).
+- OpenFlow 는 1.5.1 판만 봤다. 그 뒤의 판이나 지금 얼마나 쓰이는지는 확인하지 않아 글에 적지 않았다. Open vSwitch 의 `fail_mode` 기본값은 main 가지의 문서 기준이다.
+- K&R 교재의 장 번호(4장 · 5장)는 책을 열지 못해 `[?]` 로 적었다.
+- 6절 표의 쿠버네티스 줄 "API 서버의 watch"와 메시 · 클라우드 줄은 `reliability/54` · `reliability/50` · AWS 글의 내용을 한마디로 줄인 것이다. 이 글에서 따로 출처를 열지 않았다.
+- 질문 4 의 표와 질문 8 의 시각표는 정리 글의 내용을 본으로 만든 상황이다(8번은 사고 보고의 시각을 그대로 썼다).
