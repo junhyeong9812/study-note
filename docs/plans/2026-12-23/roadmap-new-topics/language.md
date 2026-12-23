@@ -65,3 +65,68 @@ Linux 7.0 x86-64 · i7-13700HX(절전 설정) · 일반 사용자, 2026-12-24.
 다른 모델이 정리 글 · 질문 · 정답 · 단계 학습의 사실 문장을 약 90개로 나누어 2026-12-24에 원문을 새로 받아 대조했다(Crafting Interpreters 아홉 장 · Lua 5.0 논문 · Python 3.12 문서 · CPython v3.12.3 소스 · GCC 13.3 설명서 · JVMS SE 21의 2장과 4장 · 두 논문의 초록). 영문 인용은 원문과 글자가 같았다. 실험은 같은 코드로 다시 돌렸고 값 · 명령 수 · 노드 방문 수 · 오류는 글과 같았다. 시간은 비슷한 범위였다(C의 세 실행기 N = 1000만: 트리 1.015 ~ 1.090초 · `switch` 0.948 ~ 0.989초 · computed goto 0.481 ~ 0.528초, 파이썬 `for` 문은 0.999 ~ 1.226초로 글의 범위보다 조금 길었다). 고친 것은 여덟이다: ① "번역기는 없는 이름을 실행 전에 잡는다"는 일반 규칙이 아니었다(CPython과 clox는 실행 때에야 안다) — Mini의 이야기로 좁히고 반례를 돌려 적었고 질문 9의 조건도 분명히 했다 ② 파이썬 반복문의 "명령 7개"는 `dis`에 보이는 수이고 3.12가 실제로 가르는 수는 6이다 ③ VM의 해시 조회 0은 센 값이 아니라 코드에 해시 맵이 없다는 뜻이다(질문 4에서도 바로잡음) ④ CPython이 바이트코드를 검증하지 않는다는 문장에 직접 근거(`bogus_code_obj.py`)를 달았다 ⑤ `Unsupported class file major version`은 JVM이 아니라 바이트코드를 읽는 라이브러리의 오류다(`language/28`) ⑥ 단계 학습 Q4의 바꾼 질문(`1 + 2 * 3`)의 답이 틀렸다 — 그 식에는 이름도 제어 흐름도 없다 ⑦ 단계 학습 Q1의 "괄호 식"은 괄호만으로는 트리가 깊어지지 않을 수 있어 중첩된 덧셈으로 바꿨다 ⑧ 커리큘럼 줄이 `RecursionError`를 트리 평가기의 것으로 적었다.
 
 남은 약한 곳: Mini의 시간이 두 방식에서 비슷한 까닭은 여전히 해석이다. Lua의 업밸류와 레지스터 기계, JVM 검증기의 거절은 돌려 보지 않고 인용만 했다. 두 논문은 초록과 들머리만 보았다. computed goto의 약 2배는 CPU 한 대 · 컴파일러 하나 · 반복문 하나의 값이다.
+
+## 30-ffi-abi-and-language-interop — FFI · ABI · 언어 사이의 호출 (2026-12-24)
+
+### 범위
+
+- C ABI가 공용어인 까닭(이름 맹글링 · 호출 규약 · 구조체의 배치), 런타임이 C 함수를 부르는 길 셋(미리 만든 접착 코드 · 실행 중에 꾸미는 호출 · 같은 ABI로 직접), 값 옮기기와 검사되지 않는 선언, 소유권의 경계(빌려준다 · 넘겨준다 · 복사해 준다 · 콜백), GC와의 경계(핸들 · 고정 · 힙 밖 메모리), 스레드와 런타임의 경계(GIL · 세이프포인트 · 고루틴 스택), 경계를 넘지 못하는 예외 · panic과 호출 한 번의 값.
+- 읽는 자리는 13 뒤, 14 앞이다. 커리큘럼 6.3(메모리 관리) 소절의 13 뒤에 줄을 두었고 요지 칸에 읽는 자리를 적었다. 등급은 심화로 적었다(분석의 등급 B). 영역 README는 생성기로 다시 만들었다(초안 29 → 30).
+- 파일: `1-question.md`(10문항 — 자료는 질문의 몸 안에) · `2-summary.md`(452줄) · `3-answer.md` · `4-study.md`(절 10개 + 새 질문 1 + 통합) · `metadata.md`. 초안 날짜는 쓴 날(한국 시각 2026-12-24)이다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 FFI · JNI · ctypes · cgo · Panama · foreign function · `extern "C"`를 찾았다. `cs/`에는 FFI를 설명하는 글이 없고 언급만 있었다(가장 많은 곳이 `architecture/09` 6절의 JNI `.so`와 아키텍처).
+- `playground/python/python-advanced/05-ctypes-basics`가 `ctypes`의 문법(로드 · `argtypes` · 타입 표 · 구조체 · 포인터 · 콜백)을, `playground/rust/rust-systems/03-ffi-c-calling`이 Rust의 `extern "C"` · `CString` · `CStr` · `#[no_mangle]`을 다룬다. 이 글은 문법을 다시 적지 않고 두 편을 가리켰다. 겹치는 사실(반환 타입의 기본값 · 콜백 객체의 참조)은 실험과 장애의 재료로만 짧게 썼다.
+- 다시 정의하지 않고 가리킨 것: ABI · 호출 규약(`architecture/10`) · 심볼 · 동적 로더 · `dlopen`(`os/29`) · 네 가지 메모리 관리 모델과 GC 루트(`language/09`) · 객체를 옮기는 수집기와 STW(`language/10`) · GIL(`language/15`) · 미정의 동작(`language/20`) · 힙 밖 누수를 찾는 법(`reliability/37`) · RSS와 `OOMKilled`(`os/13`) · `hs_err_pid`(`os/09`) · JNI `.so`와 아키텍처(`architecture/09`).
+- `language/15` 실험 1이 "C 확장이 GIL을 놓으면 스레드로 빨라진다"를 이미 보인다. 이 글의 실험 E는 같은 C 함수를 GIL을 놓는 로더와 놓지 않는 로더로 불러 "경계에서 놓는가"만 다르게 한 것이다.
+- 아키텍처가 다른 `.so`를 올려 나는 `UnsatisfiedLinkError`, glibc 판 · musl 문제는 `architecture/09` · `os/29`에 있어 장애로 다시 쓰지 않고 적용 7에서 가리켰다.
+
+### 연 출처
+
+모두 2026-12-24에 원문을 받아 읽었다(HTML은 글자만 뽑아, PDF는 `pdftotext`로).
+
+- libffi README(3.8.3) — "What is libffi?"(FFI의 뜻 · 가장 아래층 · 위층이 값 변환을 맡는다). <https://github.com/libffi/libffi/blob/master/README.md>
+- Python 3.12 문서 — `ctypes`(반환 타입의 기본값 · `CDLL`과 `PyDLL`의 GIL · 콜백 객체의 참조 경고 · `c_char_p` 반환의 변환 · `faulthandler`) · Python/C API `init`(GIL을 가진 스레드만 객체를 만진다 · `Py_BEGIN_ALLOW_THREADS`) · `intro`(새 참조 · 빌린 참조) · `memory`(C 할당기와 섞지 말 것).
+- CPython v3.12.3 `Modules/_ctypes/callproc.c`(`ffi.h` · `ffi_call`) · `callbacks.c`(`Py_ffi_closure_free` · `PyGILState_Ensure`).
+- JNI 명세(JDK 21) — Design Overview(지역 · 전역 참조 · 지역 참조의 구현 · 배열 접근과 고정 · 예외 처리) · Functions(`GetPrimitiveArrayCritical`).
+- JEP 454(FFM API, JDK 22) · JEP 442(Third Preview, JDK 21 — 상태 줄만) · JEP 472(JDK 24 — 상태 줄과 경고의 예) · `java.lang.foreign.Arena` API 문서(JDK 21). `Linker` API 문서도 받아 두었으나 글의 근거로 쓰지 않았다.
+- OpenJDK jdk-21-ga `globalDefinitions.hpp`(`JavaThreadState`의 주석) · `safepoint.cpp`(세이프포인트로 모으는 다섯 경우의 주석).
+- Go 1.27.1 `src/cmd/cgo/doc.go`(`C.CString` · "Passing pointers") · `src/runtime/cgocall.go`(머리 주석) · `src/runtime/pinner.go`(`Pinner`의 주석).
+- The Rust Reference(저장소의 `external-blocks.md` · `type-layout.md` · `panic.md`) · "Announcing Rust 1.81.0".
+- System V AMD64 ABI Draft 0.99.6 3.1.2 "Aggregates and Unions" · Itanium C++ ABI 5.1.2 "General Structure".
+
+### 돌린 실험과 돌리지 못한 것
+
+Linux 7.0 x86-64 · i7-13700HX(절전 설정) · glibc 2.39 · 일반 사용자, 2026-12-24. 코드는 저장소 밖 임시 자리에 두었다.
+
+- gcc · g++ 13.3.0: `add` 한 줄을 C · C++ · `extern "C"` C++로 컴파일한 심볼, C 호출자와의 링크 실패 · 성공.
+- CPython 3.12.3 `ctypes` + C 공유 라이브러리 하나(`-O2 -shared -fPIC`): 구조체의 배치(정렬 · `_pack_ = 1`) · 반환 타입 없는 포인터(기본 실행과 `-X faulthandler`) · 1 MiB × 200의 누수와 해제(RSS · `tracemalloc`) · 콜백 객체를 변수에 두지 않은 경우(3회) · `CDLL`과 `PyDLL`로 `spin(500)` × 4 스레드(3회).
+- Go 1.27.1 cgo: 문자열 왕복 · 고정하지 않은 포인터의 panic · `runtime.Pinner` · `GODEBUG=cgocheck=0` · Go 호출과 cgo 호출의 시간(2000만 번 × 3회).
+- Temurin 25.0.1 `-Xmx32m`: FFM으로 `strlen` 부르기 · 힙 밖 256 MiB를 채우고 아레나 닫기 · 닫은 뒤의 접근. 같은 소스를 Temurin 21.0.5로 컴파일하면 미리 보기 API라는 오류가 났다.
+- rustc 1.92.0 `-O`: `extern "C"` 함수 안의 panic과 `catch_unwind`.
+- 돌렸으나 싣지 않은 것: `struct.calcsize('@cdi')`가 20인 것(`struct` 모듈은 끝의 패딩을 넣지 않는다 — 이 글의 범위 밖).
+- 돌리지 못한 것: JNI(지역 · 전역 참조 · critical 구간 · 대기 중인 예외 — 명세 인용), HotSpot의 세이프포인트와 네이티브 스레드(소스의 주석 인용), CPython C 확장을 직접 짓는 것(문서 인용), Windows의 `long` 폭(JEP 인용).
+- 콜백 실험의 "다른 함수가 불렸다(1020)"는 이 환경에서 세 번 같았지만 정해진 동작이 아니다. 글에도 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/language/13-language-memory-model/2-summary.md` — "관련 주제·근거"의 후속에: `[30-ffi-abi-and-language-interop](../30-ffi-abi-and-language-interop/2-summary.md) — 읽는 차례의 다음: 언어의 경계에서 메모리와 스레드의 규칙이 끊기는 자리`.
+- `cs/language/09-memory-management-models/2-summary.md` — "관련 주제·근거"의 후속에: `30 — 네 모델이 경계에서 만날 때(누가 푸나 · 핸들 · 고정)`.
+- `cs/language/15-gil-and-runtime-constraints/2-summary.md` — 실험 1 뒤나 "관련 주제·근거"에: `30 — 네이티브 호출이 GIL을 놓는 자리와 놓지 않을 때의 모습`.
+- `cs/architecture/10-calling-convention-and-stack-frame/2-summary.md` — "관련 주제·근거"의 후속에: `language/30 — ABI가 언어 사이의 공용어로 쓰이는 자리`.
+- `cs/os/29-linking-and-loading/2-summary.md` — 적용 5 "앱 런타임에서 보이는 모습" 뒤의 관련 주제에: `language/30 — 불러온 뒤의 문제(선언 · 소유권 · GC)`.
+- `cs/architecture/09-isa-and-machine-code/2-summary.md` — 6절(JNI 네이티브 라이브러리)의 관련 주제에: `language/30`.
+- `cs/reliability/37-memory-leak-and-heap-analysis/2-summary.md` — 장애 2(힙은 정상인데 RSS만 우상향)의 원인 줄 근처 관련 주제에: `language/30 — 경계에서 잃어버린 네이티브 메모리가 생기는 까닭`.
+- `playground/python/python-advanced/05-ctypes-basics/2-summary.md` · `playground/rust/rust-systems/03-ffi-c-calling/2-summary.md` — "관련 자료"에: `cs/language/30 — 문법 뒤의 원리(ABI · 소유권 · 런타임의 경계)`.
+
+### 확인하지 못한 것
+
+- JNI의 동작(등록부 · 고정이냐 복사냐 · critical 구간의 GC 미룸)은 명세의 문장이고 HotSpot에서 재 보지 않았다. 장애 4의 "JVM에서 GC가 미뤄질 수 있다"는 명세의 "a VM may temporarily disable garbage collection"에 기댔다.
+- "네이티브 안의 스레드는 돌아올 때 멈춘다"는 jdk-21-ga 소스의 주석에 기댔다. 다른 판의 구현은 보지 않았다.
+- cgo 호출의 약 40배는 PC 한 대 · Go 판 하나 · 아주 작은 함수의 값이다. 시간이 어디에 드는지(`entersyscall` · 스택 바꾸기)는 소스 주석이 말하는 차례이고 프로파일로 나눠 재지 않았다.
+- 해결하는 문제 절의 "파이썬 · JVM · Go의 라이브러리 가운데 많은 것이 속은 C · C++ · Rust"는 출처를 달지 않은 일반 서술이다.
+- libffi README는 받은 날의 `master`다(3.8.3이라고 적혀 있다). 태그를 고정해 받지 않았다.
+- The Rust Reference도 저장소 `master`의 글이다. `#[unsafe(no_mangle)]` · `unsafe extern`은 2024 에디션의 표기다.

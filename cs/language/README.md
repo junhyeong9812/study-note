@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §6에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 29 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 30 · 검수 완료 0
 
 > **언어 중립 원리**만 둔다(문법 레퍼런스는 CS 밖 — §19 판정). 코드가 실행되기까지(어휘→구문→의미→코드), 타입, 메모리 관리, 동시성 모델, 의존성.
 > 뼈대: Aho 외 『Compilers』(Dragon Book, 장 번호 `[?]`), Pierce 『TAPL』 [?], Jones 외 『The Garbage Collection Handbook』 [?], JSR-133(JMM), CS2023 FPL.
@@ -37,6 +37,7 @@
 | 09 | `memory-management-models` | 수동·참조 카운팅·추적 GC·소유권 | 필수 | 초안(Claude) | [09-memory-management-models](09-memory-management-models/) · [../foundations/variables-and-memory](../foundations/variables-and-memory/) |
 | 10 | `garbage-collection` | mark-sweep·copying·세대·동시 GC(G1·ZGC) | 필수 | 초안(Claude) | [10-garbage-collection](10-garbage-collection/) |
 | 13 | `language-memory-model` | happens-before·data race·volatile·final | 권장 | 초안(Claude) | [13-language-memory-model](13-language-memory-model/) |
+| 30 | `ffi-abi-and-language-interop` | FFI · ABI · 언어 사이의 호출: C ABI라는 공용어(이름 맹글링 · 호출 규약 · 구조체의 배치), 부르는 길 셋(미리 만든 접착 코드 · 실행 중에 꾸미는 호출 · 같은 ABI로 직접), 값 옮기기와 검사되지 않는 선언, 소유권의 경계(빌려준다 · 넘겨준다 · 복사해 준다), GC와의 경계(핸들 · 고정 · 힙 밖 메모리), GIL · 세이프포인트 · 고루틴 스택, 경계를 넘지 못하는 예외와 호출의 값(읽는 자리: 13 뒤 · 14 앞) | 심화 | 초안(Claude) | [30-ffi-abi-and-language-interop](30-ffi-abi-and-language-interop/) |
 
 ## 6.3b 런타임 성능 (2026-09-28 추가)
 
