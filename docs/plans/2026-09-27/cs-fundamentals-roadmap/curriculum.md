@@ -1546,6 +1546,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 12-correlation-vs-causation | 상관·교란·**심슨의 역설** | 03, 09 | 부분군별 추세와 전체 추세 반대 → 잘못된 정책 결정 | — | OpenIntro 8.1 · Pearl 외 『Causal Inference in Statistics: A Primer』 [?] | 필수 | 신규 |
 | 13-linear-regression | 최소제곱·잔차·결정계수·회귀 추론 | 12 | 외삽; 이상치 레버리지로 기울기 왜곡; 잔차 패턴 무시 | 최소제곱(선형대수, math/13) | OpenIntro 8장 | 필수 | 신규 |
 | 22-multiple-and-logistic-regression | 다중 회귀·모델 선택·로지스틱 회귀 | 13 | 다중공선성 → 계수 부호 뒤집힘; 누설 변수(미래 정보)로 과대 성능 | 경사 하강 | OpenIntro 9장 | 권장 | 신규 |
+| 32-classification-metrics-and-thresholds | 혼동 행렬·정밀도·재현율·F·ROC와 PR 곡선·비용으로 고르는 임계값·확률 보정(읽는 자리: 22 뒤 · 25 앞) | 22, math/07-probability-and-bayes | 양성 1%에서 정확도 99%인 탐지기가 아무것도 잡지 않음; AUC는 그대로인데 운영에서 알림의 대부분이 오탐; 양성 비율이 다른 자료의 확률에 임계값을 걸어 양성 판정이 열 배 | 정렬 + 순위 합(AUC), 베이즈 정리(오즈 꼴), 구간 나누기, 뉴턴법 | scikit-learn 사용자 안내서(model evaluation · calibration · decision threshold) · Fawcett 2006 · Davis–Goadrich 2006 · Elkan 2001 | 권장 | 신규 |
 | 25-causal-inference-basics | 인과 DAG·교란 통제·차분의 차분·도구 변수 | 12 | 매개 변수·충돌 변수를 통제 → 편향 유발 | **인과 DAG(그래프)** | Pearl 외 Primer [?] · Angrist–Pischke 『Mostly Harmless Econometrics』 [?] | 심화 | 신규 |
 | 26-bayesian-thinking | 사전·사후·베이즈 갱신 | math/07-probability-and-bayes | 사전분포 무시 → 소표본 극단값(별점 5.0 리뷰 1개) 과신 | 켤레 사전분포 갱신 | Downey 『Think Bayes』 [?] | 심화 | 신규 |
 
