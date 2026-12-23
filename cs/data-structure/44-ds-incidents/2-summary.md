@@ -96,7 +96,7 @@
 | Python 3.3 | "Changed in version 3.3: Hash randomization is enabled by default." (Python 언어 레퍼런스 `__hash__`) |
 | Python 3.4 | PEP 456: `str`·`bytes` 기본 해시를 SipHash(SipHash-2-4)로(64비트 정수형이 있고 정렬 접근 제약이 없는 보통 플랫폼 기준 — 그런 형이 없는 플랫폼·SPARC 등은 FNV를 유지). 이유: 기존 수정 FNV 해시와 그 랜덤화는 공격에 견디지 못하고, 암호학적 해시만 비밀 랜덤화 키의 추출을 막는다(29C3 발표, Aumasson–Bernstein의 시드 복구 시연을 인용) |
 | Python 3.11 | `str`·`bytes` 기본 해시를 SipHash-1-3(`siphash13`)으로 (What's New in Python 3.11, bpo-29410: siphash24와 비슷한 보안 성질, 긴 입력에서 조금 빠름) |
-| Apache Tomcat 7 | `maxParameterCount` — 컨테이너가 자동 파싱하는 파라미터 쌍(GET+POST) 상한, 기본 10000, 넘는 것은 무시 (Tomcat 7.0 HTTP 커넥터 문서) |
+| Apache Tomcat 7 | `maxParameterCount` — 컨테이너가 자동 파싱하는 파라미터 쌍(GET+POST) 상한, 기본 10000, 넘는 것은 무시 (Tomcat 7.0 HTTP 커넥터 문서 — 9.0·10.1 문서도 기본 10000이고, 11.0 문서는 기본 1000에 넘는 요청을 거부한다) |
 
 - 해석: Java가 `String.hashCode`를 랜덤화하지 않은 이유를 JEP 180은 직접 쓰지 않는다. `String.hashCode`의 값이 API 명세에 공식으로 고정돼 있어 바꾸기 어려웠다는 것이 흔한 설명이다 [?] (1차 출처 미확인). JEP 180이 고른 길은 해시 대신 **버킷의 최악 비용**을 바꾸는 것이었다.
 - 두 갈래의 한계가 다르다.
@@ -263,7 +263,7 @@ A.next=B, B.next=A
 | 판정 | 여러 구현의 취약점, CVE 부여(advisory의 CVE 목록에 Java·Python 행은 없음) | "Not an Issue" — 사용법 결함 |
 | 처방 | 입력 상한 + 키 있는 해시 또는 트리 버킷 | `ConcurrentHashMap` 등 동시 컬렉션 |
 
-- 둘 다 **예외 없이 CPU만 쓴다**. 그래서 [43-ds-symptom-index](../43-ds-symptom-index/2-summary.md) 2절은 "덤프 여러 장에서 프레임이 진행하나, 멈췄나"를 첫 질문으로 둔다.
+- 둘 다 **예외 없이 CPU만 쓴다**. 그래서 [43-ds-symptom-index](../43-ds-symptom-index/2-summary.md) 2절은 "덤프 여러 장에서 프레임이 진행하나, 멈췄나"를 둘을 가르는 관찰로 둔다.
 - 둘 다 평소에는 보이지 않는다. HashDoS는 공격 입력이 올 때, 순환은 드문 타이밍이 겹칠 때만 터진다. 정상 부하 테스트로는 잡히지 않는다.
 
 ## 쓰이는 자료구조·알고리즘
@@ -281,7 +281,7 @@ A.next=B, B.next=A
 
 | 점검 질문 | 사건 근거 | 처방 | leaf |
 |---|---|---|---|
-| 외부 입력이 해시 맵의 **키**가 되는 곳은? 요청당 키 수에 상한이 있나? | HashDoS (advisory: 파라미터 수 제한 부족) | 서버·파서의 개수 상한(Tomcat `maxParameterCount` 기본 10000 등), 본문 크기 상한 | [05-hashmap](../05-hashmap/2-summary.md) |
+| 외부 입력이 해시 맵의 **키**가 되는 곳은? 요청당 키 수에 상한이 있나? | HashDoS (advisory: 파라미터 수 제한 부족) | 서버·파서의 개수 상한(Tomcat `maxParameterCount` — 7.0·9.0·10.1 문서는 기본 10000, 11.0 문서는 1000 등), 본문 크기 상한 | [05-hashmap](../05-hashmap/2-summary.md) |
 | 그 맵의 키 타입이 `Comparable`인가? 자체 키라면 `hashCode`가 `equals`에 쓰는 필드를 모두 섞나? | 실험 A (비`Comparable` 31.7초) | `record`·`Objects.hash`, `Comparable` 구현 | [algorithm/12-hash-functions](../../algorithm/12-hash-functions/2-summary.md) |
 | Python 서비스에서 `PYTHONHASHSEED`를 고정했나? | 실험 B | 운영은 기본(`random`) 유지. 재현이 필요하면 테스트에서만 고정 | — |
 | 필드·static으로 둔 `HashMap`을 여러 스레드가 쓰나? | JDK-6423457, 실험 C | `ConcurrentHashMap`, 불변 맵(`Map.copyOf`)으로 발행 | [29-concurrent-data-structures](../29-concurrent-data-structures/2-summary.md) |
