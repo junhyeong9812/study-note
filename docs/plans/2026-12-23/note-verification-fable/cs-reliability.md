@@ -337,3 +337,111 @@
 - `cs/api-design/05-idempotency-keys/2-summary.md` :134 · `cs/distributed/03-partial-failure-and-timeouts`(`2-summary.md` :266 · `3-answer.md` :72): "Stripe 는 24시간 이상 지난 키를 지울 수 있다" — 지금 문서는 "For API v1, Stripe automatically removes keys after they're at least 24 hours old" 다.
 - `cs/api-design/14-rate-limit-and-quota-contracts`(`2-summary.md` :85 · :315 · `3-answer.md` :39): 한도 헤더 초안을 "-11 · 2026-11-24 만료"로 적는다 — 지금 판은 -12(2026-11-20 게시 · 2027-05-24 만료)다.
 - `cs/os/06-signals/2-summary.md` :384 · `cs/ops-patterns/19-graceful-shutdown/2-summary.md` :279: 쿠버네티스 문서 "Pod Lifecycle — Termination of Pods" 를 근거로 든다 — 종료 순서의 본문은 2026-11 부터 따로의 쪽 "Termination of Pods"(`/docs/concepts/workloads/pods/pod-termination/`)에 있다.
+
+## 묶음 04 (16 ~ 20) — 기준 `bcaaef1c`
+
+이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 시작할 때 잰 `check_notes.py --all` 은 873 PASS / 0 FAIL 이다.
+
+### 16-metrics-and-golden-signals
+
+본 것: `2-summary.md` 311줄 · `1-question.md` 19줄 · `3-answer.md` 81줄.
+
+대조한 출처: Google SRE 책 6장("If you can only measure four metrics of your user-facing system, focus on these four" · 빠른 500 · "a slow error is even worse than a fast error" · explicitly / implicitly / by policy · "many systems degrade in performance before they achieve 100% utilization" · "average latency of 100 ms … 1% of requests might easily take 5 seconds" · "by factors of roughly 3") · Gregg "The USE Method"(세 정의 · "Does Low Utilization Mean No Saturation?") · Grafana 블로그 RED(쪽의 날짜 2018-08-03 · "RED Method is about caring about your users … USE Method is about caring about your machines") · Gorilla 논문(16 bytes → 1.37 bytes · 12x · "about 96% of all time stamps" · "Roughly 51% of all values") · Prometheus 문서 저장소의 `metric_types.md`("Do not use a counter to expose a value that can decrease") · `histograms.md`(분위수는 집계할 수 없음 · 220ms 예의 295ms) · `naming.md`(높은 카디널리티 금지) · Prometheus 저장소 `docs/querying/functions.md`(선형 · 지수 보간 · "the upper bound of the second highest bucket is returned" · rate 먼저) · `docs/querying/api.md`(`seriesCountByMetricName` · `labelValueCountByLabelName`) · `tsdb/chunkenc/xor.go`(go-tsz · "Gorilla has a max resolution of seconds, Prometheus milliseconds") · `promql/functions.go`("Counter reset: model as starting from zero") · Prometheus 릴리스 목록(v3.15.0 = 2026-09-25 — 실험 날의 최신). 실험은 다시 돌리지 못했다 — 분포(97% 20~80ms · 3% 1.5~2.5s)에서 평균 0.1085 · coarse p50 0.0515 · fine p50 0.0515 · coarse p99 1 + 9 × 0.667 = 7.0 · fine p99 2.167 을 손으로 계산해 출력과 맞춰 보았고, 버킷 누적 수 · 요청 수의 합(46290 + 251 = 46541) · 시계열 수(5000 + 11 + 4 + 2 와 나머지 10)도 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:140 | 이해 | "이 분포에서 0~0.1s 버킷 안 관측이 고르게 퍼져 있어 선형 보간이 잘 맞았다(우연에 가깝다)." → "선형 보간은 버킷 안 관측이 고르게 퍼져 있다고 본다. 이 분포의 관측(20~80ms)은 0~0.1s 버킷의 가운데(0.05s)를 중심으로 대칭이라 coarse의 추정이 맞았고, fine에서는 p50이 경계 0.05 바로 위에 있어 보간할 거리가 짧았다(우연에 가깝다)." | 관측은 20~80ms 에만 있어 0~0.1s 버킷 안에 고르게 퍼져 있지 않다(같은 절의 실험 조건). 맞은 까닭은 계산으로 드러난다 — coarse: 0.5 ÷ 0.97 × 0.1 = 0.0515(대칭이라 가운데가 맞음) · fine: 0.05 + 0.05 × (0.5 − 0.485) ÷ 0.485 = 0.0515(경계 바로 위) | 고침 |
+| `2-summary.md`:247 | 질문정답 | 장애 1 의 "보이는 형태"에 "같은 응답의 `labelValueCountByLabelName`(레이블 이름별 값의 수) 상위에 그 레이블이 보인다." 를 더함 | 정답 9 의 "볼 것"에 있는 `labelValueCountByLabelName` 이 정리 글에 없었다. 원문: "labelValueCountByLabelName: This will provide a list of the label names and their value count." — Prometheus 저장소 `docs/querying/api.md` | 고침 |
+
+- 문장 다듬기: 2줄. :182 "상대 오차를 해상도만큼으로 묶는다" → "상대 오차가 해상도가 정한 범위를 넘지 않게 한다" · :141 "간격이 컨테이너 CPU 제한에서 흔들린 탓이다" → "간격이 컨테이너 CPU 제한 아래에서 일정하지 않았던 탓이다".
+- 사실 · 낡음: 고칠 것을 찾지 못했다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 2줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 17-distributed-tracing
+
+본 것: `2-summary.md` 298줄 · `1-question.md` 19줄 · `3-answer.md` 82줄.
+
+대조한 출처: W3C Trace Context("W3C Recommendation 23 November 2021") · Trace Context Level 2("W3C Candidate Recommendation Draft 28 March 2024" — 오늘도 이 판이다 · "The second least significant bit of the trace-flags field denotes the random-trace-id flag" · "at least the right-most 7 bytes") · W3C Baggage("W3C Candidate Recommendation Snapshot 30 May 2024" — 오늘도 이 판이다 · 3.3.2 Limits 의 MUST · 64 · 8192 · MAY drop · "minimum requirements" · 5절 "Systems MUST assess the risk of header abuse") · OTel 의미 규약 `messaging-spans.md`("Status: Development" · "SHOULD link to the message's creation context" · "the only option to correlate producer and consumer(s) in batch scenarios" · 메시지가 하나일 때의 MAY) · `http-spans.md` "HTTP client span duration" · OTel 명세 `trace/sdk.md`("The default sampler is `ParentBased(root=AlwaysOn)`" · "The exact algorithm was never specified") · `sdk-environment-variables.md`(`OTEL_TRACES_SAMPLER` 기본 "parentbased_always_on") · Collector contrib `tailsamplingprocessor/README.md`(`decision_wait` 30s · `num_traces` 50000 · 같은 인스턴스 · loadbalancing) · Dapper 논문(2.2 Instrumentation points · 4.4 Adaptive sampling) · OTel Java 릴리스 목록(v1.66.0 = 2026-09-11). 실험은 다시 돌리지 못했다 — 수를 맞춰 보았다: 25 ÷ 212 ≈ 12% · 20 ~ 26개가 남으면 87.7 ~ 90.6% 가 사라짐.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:147 | 낡음 | "명세 main은 이것을 `ProbabilitySampler`로 대체 예정(deprecated)이라고 적는다(2026-10-01 열람)." → "명세 main은 이것을 폐기 예정(deprecated)으로 두고 `ProbabilitySampler`를 대신 쓰라고 적는다. SDK 구현은 적어도 2027-01-01까지 원래 `TraceIdRatioBased`를 없애거나 동작을 바꾸지 않아야 하고, 그 뒤에는 같은 설정의 `ProbabilitySampler`로 조용히 바꾸기를 권한다(2026-12-23 열람)." | 원문: "The `TraceIdRatioBased` sampler is deprecated in favor of the composable `ProbabilitySampler`. … OpenTelemetry SDK implementors SHALL NOT remove or modify the behavior of the original `TraceIdRatioBased` sampler until at least January 1, 2027. At that time, SDK implementors are encouraged to silently replace TraceIdRatioBased configuration with an equally-configured `ProbabilitySampler`." — <https://github.com/open-telemetry/opentelemetry-specification/blob/main/specification/trace/sdk.md>. 기한이 아흐레 뒤라 날짜를 글에 적어 두었다 | 고침 |
+| `2-summary.md`:148 | 사실 | "원하는 초당 트레이스 수로 확률을 조절하는" → "원하는 단위 시간당 트레이스 수로 확률을 조절하는" | 원문(4.4): "parameterized not by a uniform sampling probability, but by a desired rate of sampled traces per unit time" — 논문은 "초"라고 적지 않는다 | 고침 |
+| `2-summary.md`:136 ~ 150 | 구조 | §6 에 `ProbabilitySampler`(tracestate 의 `th` · `rv` 로 결정을 맞추는 일관 확률 샘플링)를 한 항목으로 더하고, 2027-01-01 뒤에 `TraceIdRatioBased` 의 설명을 그쪽으로 옮길지 | 명세가 대체를 적었고 기한이 가깝다. 절의 줄기가 바뀌는 일이라 고치지 않았다 | 제안 |
+
+- 문장 다듬기: 0줄.
+- 질문의 글은 고치지 않았다. 정답 7 의 `TraceIdRatioBased` 풀이는 지금의 명세와 어긋나지 않는다.
+
+갈래별 수 — 사실 1 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
+
+### 18-logs-traces-audit-roles
+
+본 것: `2-summary.md` 275줄 · `1-question.md` 19줄 · `3-answer.md` 103줄.
+
+대조한 출처: OTel 문서 저장소 "Signals"("OpenTelemetry currently supports: Traces · Metrics · Logs · Baggage" · "Also under development or at the proposal stage: Events · Profiles" — 오늘도 같다) · Log4j 2 "Asynchronous loggers"("If logging is part of your business logic, e.g. you are using Log4j as an audit logging framework, we would recommend to synchronously log those audit messages") · OWASP Logging Cheat Sheet("Audit trails" · "Business process monitoring" · "Build in tamper detection so you know if a record has been modified or deleted" · "must not be destroyed before the duration of the required data retention period, and must not be kept beyond this time") · PostgreSQL 17 문서 TRUNCATE("TRUNCATE will not fire any ON DELETE triggers … But it will fire ON TRUNCATE triggers") · SELECT("The use of … FOR UPDATE … requires UPDATE privilege as well") · Explicit Locking 의 자문 잠금 · 삭제권 17조 3항 (b)("for compliance with a legal obligation which requires processing" — 영국 법령 사이트의 같은 조문으로 읽었다). 실험(Logback · PostgreSQL · 해시 체인)은 다시 돌리지 못했다 — 출력과 풀이를 읽어 맞춰 보았고, 17 의 수(212개 중 25개 · 20 ~ 26개)를 옮긴 두 곳도 17 과 같다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:231 | 질문정답 | "트레이스에는 감사 행의 ID를 속성으로 달아 서로 찾아가게만 한다." → "트레이스에는 감사 행의 ID(또는 업무 ID)를 속성으로 달고 감사 행에는 trace ID 칸을 두어, 서로 찾아가게만 한다." | 정답 8 의 "감사 행에 trace ID를 칸으로 둔다"가 정리 글에 없었다(정리 글은 한쪽 방향만 적고 "서로"라고 했다). 정답의 글을 옮긴 것이다 | 고침 |
+| `2-summary.md`:153 | 사실 | 영국 ICO 삭제권 지침의 백업 항목("쓰지 못하게 묶어 두었다가 정해진 주기에 덮어쓴다") | ICO 사이트가 `curl` 을 막아(자바스크립트 확인 쪽) 원문을 열지 못했다. 보관소 사이트도 닫혀 있었다. 글의 문장은 그대로 두었다 | 확인하지 못함 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 고칠 것을 찾지 못했다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 1.
+
+### 19-performance-measurement
+
+본 것: `2-summary.md` 255줄 · `1-question.md` 18줄 · `3-answer.md` 79줄.
+
+대조한 출처: wrk2 README("from the sending of the first byte of the request to the time the complete response was received" · "coordinating with the server to avoid measurement during high latency periods" · "from the time the transmission *should* have occurred" · `--u_latency` · "runs shorter than 10-20 seconds may not present useful information" · 예의 `-t2 -c100 -d30s -R2000`) · HdrHistogram README("between 0 and 3,600,000,000 while maintaining a value precision of 3 significant digits" · "(or 0.1%)" · `recordValueWithExpectedInterval()` 의 "linearly decreasing in steps of expectedIntervalBetweenValueSamples") · k6 문서 저장소의 `open-vs-closed.md`("In some testing literature, this problem is known as coordinated omission") · `dropped-iterations.md` · `constant-arrival-rate.md`(`maxVUs` "If unset, same as `preAllocatedVUs`") · `metrics/reference.md`(`http_req_duration` · `dropped_iterations`) · Prometheus `histograms.md` · Gregg 의 methodology 쪽("Passive Benchmarking Anti-Method" · "Active Benchmarking") · 책 쪽의 목차("12. Benchmarking"). 실험은 다시 돌리지 못했다 — 모델로 다시 계산해 출력과 맞춰 보았다: A 평균 (999 + 1599 × 1.2) ÷ 1600 ≈ 1.8ms · A′ 의 더해진 표본 ⌊(999.3 − 5) ÷ 5⌋ = 198 · A′ 평균 ≈ 56.9ms · A′ p99(위에서 18째) 999 − 17 × 5 = 914ms · B p99(위에서 16째, 한 건에 3.8ms 씩 따라잡음) ≈ 942ms · B 평균 ≈ 83.5ms.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:12 | 이해 | 첫 표의 줄 이름 "계획 시각부터 잼(도착률 고정)" → "계획 시각부터 잼(wrk2 방식)" | 그 줄의 수(84ms · 939ms)는 실험의 B(closed · 계획 시각부터)의 것이다. 도착률을 고정한 것은 C(open — 81.2ms · 935.3ms)다. 같은 글의 실험 출력과 맞췄다 | 고침 |
+| `2-summary.md`:167 | 사실 | 코드 주석 "(k6 문서 constant-arrival-rate 예)" → "(꼴은 k6 문서 constant-arrival-rate 예, 수치는 예시)" | k6 문서의 예는 `rate: 30` · `duration: '30s'` · `preAllocatedVUs: 2` · `maxVUs: 50` 이고 글의 수(200 · 1m · 50 · 300)와 다르다 — <https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/> | 고침 |
+
+- 문장 다듬기: 1줄. :81 "도착률이 응답 시간에 묶인다" → "도착률이 응답 시간에 따라 정해진다".
+- 낡음: 고칠 것을 찾지 못했다. 글이 스스로 `[?]` 로 둔 둘(Gil Tene 의 강연 · 책 12장의 본문)은 이번에도 열지 않았고 표시를 그대로 두었다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 20-performance-method-and-amdahl
+
+본 것: `2-summary.md` 296줄 · `1-question.md` 18줄 · `3-answer.md` 68줄.
+
+대조한 출처: Gregg 의 methodology 쪽(Problem Statement Method 의 질문 여섯 · Scientific Method 의 다섯 단계 · 안티 방법론 여섯의 단계 — Streetlight "familiar · found on the Internet · found at random" · Random Change "Measure a performance baseline … Goto step 1" · Blame-Someone-Else "When proven wrong, go to 1" · Passive Benchmarking "Make a slide deck of the results" · Traffic Light "All green? Assume everything is good.") · 책 쪽의 목차 · Amdahl 1967 의 재수록본(IEEE SSCS News Summer 2007 — "data management housekeeping" · "accounts for 40% of the executed instructions" · 편집자 주 "Interestingly, it has no equations and only a single figure" · "pp. 483–485") · perfdynamics.com 의 USL 쪽(α · β · "contention effects or coherency effects") · HikariCP 소스 `MicrometerMetricsTracker.java`(`hikaricp.connections.acquire` 는 `Timer.builder(...).description(...).tags(...).register(...)` — 히스토그램 설정이 없다 · `hikaricp.connections.pending` 은 Gauge). 실험은 다시 돌리지 못했다(JDK 21 · 코어 고정) — 수를 다시 계산했다: 524 ÷ 271 = 1.93 · 554 ÷ 295 = 1.88 · 518 ÷ 383 = 1.35 · 예측 1 ÷ (0.1 + 0.45) = 1.82 · 1 ÷ 0.75 = 1.33 · 워커 2 · 4 의 W ÷ 15ms(133 · 267) · 4 ÷ 10ms = 400 · 32 ÷ 403 = 79.4ms · 풀 대기 = 평균 − 15.3 · 적용 3 의 56.0 · 6.7 · 3.3%.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:68 | 사실 | "지금 쓰는 식은 그 논증을 후대에 식으로 정리한 것이다 [?] — 원문 PDF를 열지 못해 "원문에 식이 없다"는 점은 2차 출처로만 확인했다." → "지금 쓰는 식은 그 논증을 후대에 식으로 정리한 것이다. 본문은 IEEE SSCS News(Summer 2007)의 재수록본으로 읽었다 — 식이 없고, 재수록본의 편집자 주도 "it has no equations and only a single figure"라고 적는다(2026-12-23 열람)." | 재수록본의 본문을 받아 읽었다(저장소에 싣지 않았다). 본문에 등호가 든 식이 없고 편집자 주가 같은 말을 적는다. 글이 `[?]` 로 미뤄 둔 것을 확인해 표시를 뗀 것이다 | 고침 |
+| `2-summary.md`:217 | 사실 | "위 HikariCP 지표 이름은 Micrometer 연동 기준의 예다. 히스토그램 버킷 노출 여부는 설정에 따른다 [?]." → "위 HikariCP 지표 이름은 Micrometer 연동 기준이다. HikariCP는 획득 시간(`hikaricp.connections.acquire`)을 히스토그램 설정 없는 Timer로 등록한다(HikariCP 소스 `MicrometerMetricsTracker`, 2026-12-23 열람). 그래서 `_bucket` 시계열은 기본으로 나오지 않고, 레지스트리 쪽에서 백분위 히스토그램을 켜야 나온다(16 「적용」 3의 Spring Boot 설정과 같은 방식)." | <https://github.com/brettwooldridge/HikariCP/blob/dev/src/main/java/com/zaxxer/hikari/metrics/micrometer/MicrometerMetricsTracker.java> 의 `connectionObtainTimer` 는 `publishPercentileHistogram` 을 부르지 않는다. 같은 영역 16 의 「적용」 3 이 Spring Boot 의 `percentiles-histogram` 설정을 적는다 | 고침 |
+| `2-summary.md`:73 | 이해 | 실험 1 의 첫 줄 끝에 "이 실험의 s는 §3 식의 배율 s가 아니라 직렬 비율이다 — §3의 기호로는 p = 1 − (직렬 비율), 배율 = P다." | 바로 앞 절(§3)은 s 를 "그 부분을 몇 배 빠르게 했나"로 정의하는데 실험 1 의 글 · 코드 · 출력은 s 를 직렬 비율로 쓴다. 출력은 실험 기록이라 글자를 바꾸지 않고 풀이를 덧붙였다 | 고침 |
+
+- 문장 다듬기: 3줄. "기준선"(baseline 의 뜻) → "베이스라인" 세 곳 — :31 그림의 "② 측정(기준선)"(늘어난 폭만큼 아래 두 줄의 세로줄 자리를 맞췄다) · :189 "기준선: k6 open 200 rps" · :194 "기준선 범위". 같은 글의 :170 과 정답 7 · 8 · 9 가 이미 "베이스라인"이라 적는다.
+- 낡음: 고칠 것을 찾지 못했다. 글이 `[?]` 로 둔 "책 2장의 절 번호"는 그대로 두었다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 2 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 3줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 04 의 합
+
+- 읽은 줄: 1,941줄(다섯 주제 × 세 파일).
+- 고친 것: 사실 4 · 질문정답 2 · 낡음 1 · 이해 3 · 문장 6줄. 제안 1 · 확인하지 못함 1. 질문의 글(`1-question.md`)과 정답의 글(`3-answer.md`)은 한 곳도 고치지 않았다 — 고친 것은 모두 `2-summary.md` 다.
+- 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+- 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(10 · 10 · 10 · 9 · 9)와 파일 목록이 그대로다.
+
+### 다음 묶음이 알아야 할 것 (묶음 04 뒤)
+
+- 이 묶음에서도 틀린 수치는 나오지 않았다. 나온 꼴은 넷이다 — **글이 `[?]` 로 미뤄 둔 것을 출처에서 확인할 수 있는 경우**(Amdahl 의 재수록본 · HikariCP 소스), **절마다 같은 글자를 다른 뜻으로 쓴 기호**(식의 s 와 실험의 s), **머리의 요약 표가 실험의 다른 줄 이름을 단 것**, **"문서의 예"라고 적었는데 수치는 글이 고친 것**.
+- 실험이 결정적 모델이면 출력의 평균 · 분위수를 손으로 다시 계산할 수 있다(19 의 멈춤 1초 · 16 의 두 구간 균등 분포 · 20 의 Amdahl 과 리틀의 법칙). 다시 돌리지 못해도 수는 맞춰 볼 수 있다.
+- OTel 명세의 `TraceIdRatioBased` 는 2027-01-01 을 기한으로 적는다. 그 뒤에 보는 묶음(샘플링을 적은 22 · 34 · 43 등)은 `ProbabilitySampler` 로 바뀌었는지 다시 본다.
+- `ico.org.uk` 는 `curl` 로 열리지 않는다(자바스크립트 확인). `sre.google` · `brendangregg.com` · `www.w3.org/TR` · `www.postgresql.org` · `perfdynamics.com` 은 열린다. Prometheus · k6 · OTel 문서는 저장소의 원본 마크다운이 글자 대조에 낫다.
+
+### 다른 영역에 알릴 것 (묶음 04)
+
+- OTel 의 `TraceIdRatioBased` 를 "대체 예정"으로만 적은 다른 영역의 글이 있으면(이번에는 찾아보지 않았다 — `cs/ai-engineering/23-llm-observability-and-cost` · `cs/distributed` 의 추적을 적은 글이 후보) 2027-01-01 의 기한을 함께 본다.
