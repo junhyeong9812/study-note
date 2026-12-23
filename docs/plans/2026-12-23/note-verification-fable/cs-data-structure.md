@@ -216,7 +216,7 @@
 | 3-answer.md:1403–1411 · 1463 | 사실 | "`"....a"` 는 … 26배씩 퍼진다 … 26^4 = 456,976 배의 차이가 '거르는 시점' 하나에서 난다", 질문별 답 "거르는 시점 하나로 26^4 ≈ 46만 배" → 가지를 못 버린다는 설명은 두고, 배수를 센 값으로: 무작위 5글자 단어 1,000개에서 `"a...."` 120~170 노드 / `"....a"` 약 2,600 노드(15~20배), 10만 개에서 약 8천 / 약 11만(약 14배), 깊이 5 까지 꽉 찬 트라이에서는 두 배쯤 | `"a...."` 는 a 아래 가지를, `"....a"` 는 깊이 4 까지의 모든 노드를 지난다 — 두 방문 수의 비는 26^4 이 될 수 없다(꽉 찬 트라이에서 475,255 대 932,230). 무작위 단어 집합 다섯 벌씩으로 세었다: 1,000개 15.5~20.8배, 10만 개 13.7~14.1배(다시 셈). 뽑기에 따라 달라 범위로 적었다 | 고침 |
 | 2-summary.md:637–638 | 사실 | 문제 2 설명 "접두사에 20만 개가 걸려 있는데 … 매번 20만 개를 다 모은다" → 10만 | 원본 과제의 테스트 `stopsEarly` 가 10만 개(`100_000`)를 넣고 표시 이름도 "10만 개가 걸린 접두사에서 10개만 뽑는다" 다. README 와 같은 설명의 뒷줄도 10만이다. 20만은 문제 설명 주석에 남은 옛 값이다(04-queue-deque 와 같은 꼴) | 고침 |
 | 2-summary.md:642–644 | 사실 | "개수를 확인할 자리가 셋이다 … 셋 중 하나만 있어도 답은 맞다. 나머지는 헛걸음을 줄일 뿐이다" → "셋 중 어느 하나를 빼도 답은 맞다(하나만 남긴다면 진입부 검사여야 한다 — 뒤의 둘은 혼자서는 k 개를 넘겨 담을 수 있다). 개수를 묶는 것은 진입부 검사이고 나머지는 헛걸음을 줄일 뿐이다" | 원본 과제의 주석도 근거를 "변종으로 하나씩 **빼봤는데** 130개가 다 통과했다" 로 든다 — 하나씩 뺀 실험이지 하나만 남긴 실험이 아니다. `collectUpTo` 를 옮겨 세 검사를 켜고 끄는 여덟 조합을 무작위 사전 2,000개로 돌리면 "단어를 담은 직후" 만 · "자식에서 돌아온 직후" 만 남긴 것은 k 개를 넘겨 틀리고(각각 920 · 471 건), 진입부만 남긴 것과 둘 이상 남긴 것은 모두 맞다(다시 셈) | 고침 |
-| 2-summary.md:583 | 낡음 | "Lucene은 용어 사전의 색인에 FST(…)를 쓴다" → "9.x까지 FST 로 두었고, 10.3부터는 용어의 접두사에서 그 용어들이 담긴 디스크 블록으로 가는 트라이로 둔다" | Lucene 9.12 `Lucene90BlockTreeTermsWriter` 문서: "TermsIndex (.tip) --> Header, FSTIndex^NumFields Footer … FSTIndex --> FST<byte[]>". Lucene 10.3 `Lucene103BlockTreeTermsWriter` 문서: "TermsIndex (.tip) --> Header, TrieIndex^NumFields Footer … The .tip file contains a separate trie for each field. The trie maps a term prefix to the on-disk block that holds all terms starting with that prefix." <https://lucene.apache.org/core/10_3_0/core/org/apache/lucene/codecs/lucene103/blocktree/Lucene103BlockTreeTermsWriter.html> | 고침 |
+| 2-summary.md:583 | 낡음 | "Lucene은 용어 사전의 색인에 FST(…)를 쓴다" → "10.2까지 FST 로 두었고, 10.3부터는 용어의 접두사에서 그 용어들이 담긴 디스크 블록으로 가는 트라이로 둔다" | Lucene 9.12 와 10.0 · 10.1 · 10.2 의 `Lucene90BlockTreeTermsWriter` 문서: "TermsIndex (.tip) --> Header, FSTIndex^NumFields Footer … FSTIndex --> FST<byte[]>". Lucene 10.3 `Lucene103BlockTreeTermsWriter` 문서: "TermsIndex (.tip) --> Header, TrieIndex^NumFields Footer … The .tip file contains a separate trie for each field. The trie maps a term prefix to the on-disk block that holds all terms starting with that prefix." <https://lucene.apache.org/core/10_3_0/core/org/apache/lucene/codecs/lucene103/blocktree/Lucene103BlockTreeTermsWriter.html> | 고침 |
 | 3-answer.md:1360–1361 · 1454–1455 | 이해 | (B) 최악 "즉 '길이 5짜리 단어가 하나라도 있나'를 묻는 것과 같고, 트라이 전체를 훑는다" → "… 묻는 것과 같다. 맞는 단어를 만나면 거기서 끝나므로, 최악은 그 길이의 단어가 없어 끝까지 훑을 때다". 질문별 답도 "최악에는 … 맞는 단어를 만나면 거기서 끝나고 없으면 깊이 L 까지를 다 훑는다" | 바로 위에 실린 `search` 가 점 가지에서 `if (search(child, …)) return true;` 로 첫 참에서 돌아온다 | 고침 |
 | 3-answer.md:1617–1618 | 이해 | "느슨한 하한을 쓴 것은 정확히 26배가 아닐 수 있어서다. … 이므로 이론상 정확히 26배다" → "단언은 느슨한 하한을 쓴다. 이 테스트의 세는 법으로는 … 정확히 26배가 나온다" | 한 항목의 두 문장이 서로 어긋났다. 테스트의 `arraySlots = nodes * 26`, `countEntries` 는 뿌리의 자식부터 모든 맵 엔트리를 세어 `nodes` 와 같다 | 고침 |
 | 3-answer.md:458 | 이해 | "시간도 O(n^2) = 10^10 걸음이라 끝나지 않는다" → "10^10 걸음 규모다" | 10^10 걸음은 오래 걸릴 뿐 끝난다 — 못 만드는 까닭은 바로 앞의 메모리(50억 노드)다 | 고침 |
@@ -244,7 +244,7 @@
 
 - 대조만 하고 고치지 않은 것(맞음): Redis 문서 "Key eviction" — "The Redis LRU algorithm uses an approximation of the least recently used keys … It samples a small number of keys at random", "maxmemory-samples 5", "The reason Redis does not use a true LRU implementation is because it costs more memory." <https://redis.io/docs/latest/develop/reference/eviction/> · redis 8.0 `redis.conf` 의 `# maxmemory-samples 5`. 원본 과제의 `LRUCache` · `LinkedHashMapLRU` · `LRUCacheProblems` 인용, 테스트 이름과 수(`largeTrace` 100만 · 키 5,000 · 용량 1,000 · 0.1~0.4, `capacityLargeEnough` 6/9, `large` 100만 · 2,000, 8스레드 x 2만 x 5회, "108개 중 101개"), `Cache.java` 주석 인용. 추적은 코드를 따라가 다시 셈: `hitRatio(2, {1,2,1,3,1,2})` 2/6 · Belady `{1,2,3,1,2,3}` 2/6 · 0,1,2,3 순환 400번에서 LRU 0 · Belady 미스 136 · 적중 264(0.66) · `deduplicateStream` 의 두 결과(`[1,2,3,4,2]` · `[1,2,3,4,1,2]`) · 맵과 줄 한쪽만 지운 두 경우 · `linkLast` 인터리빙의 끝 상태.
 - 출처를 열지 않고 읽기만 한 문장(의심은 없음): InnoDB 버퍼 풀의 중간 지점 넣기 · Linux 6.1 의 MGLRU · Guava 의 세그먼트별 LRU · Caffeine 의 W-TinyLFU 와 접근 기록 버퍼 · OSTEP 22장.
-- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 4 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 3 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
 
 ### 11-bloom-filter
 
@@ -290,7 +290,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
 |---|---|---|---|---|
 | 3-answer.md:539–541 | 사실 | 항등원을 0 으로 둔 최소 트리 "반대로 query(0, 3) 은 node2 가 완전 포함이라 '안 겹침' 가지를 한 번도 안 타서 맞는다. 분할선에 딱 맞는 질문만 골라 테스트하면 이 버그는 영원히 안 보인다" → "query(0, 7) 은 뿌리가 완전 포함이라 … 맞는다. (query(0, 3) 은 node3 [4..7] 이 '안 겹침' 이라 0 이 섞여 틀린다 — 이 배열에서 맞는 것은 전체 구간 하나뿐이다) 전체 구간만 물어 테스트하면 …" | 같은 정답 4번이 `query(0, 3)` 을 "방문 = 1, 2, 3 (node3 은 '안 겹침' 으로 즉시 반환)" 이라고 적는다. 글에 실린 `query` 를 옮겨 그 배열(n = 8)의 모든 구간 36개를 항등원 0 과 `Long.MAX_VALUE` 로 견주면 답이 같은 것은 (0, 7) 하나다(다시 셈) | 고침 |
-| 3-answer.md:361–364 | 사실 | 첫째 분기(안 겹침)를 빼면 "질문 구간 밖의 노드도 계속 쪼개 내려가다 결국 리프에서 `tree[node]` 를 반환하므로, 범위 밖 원소가 답에 섞인다 … `ArrayIndexOutOfBoundsException` 이 될 수도 있다" → "범위 밖 리프에 닿아도 멈출 분기가 없어 같은 구간 `[lo..lo]` 를 끝없이 다시 부른다 — `tree[node]` 는 한 번도 읽지 못하고 `StackOverflowError` 가 난다"(리프에서 값을 돌려주는 분기를 따로 둔 구현이라면 조용히 틀린다는 말을 덧붙임) | 글에 실린 `query` 에는 리프 분기가 따로 없다 — 범위 밖 리프는 완전 포함이 아니라 `mid = lo` 로 다시 쪼개진다. 그 코드를 옮겨 첫 분기만 빼고 `query(2, 6)` 을 돌리면 재귀가 끝나지 않는다(다시 셈) | 고침 |
+| 3-answer.md:361–364 | 사실 | 첫째 분기(안 겹침)를 빼면 "질문 구간 밖의 노드도 계속 쪼개 내려가다 결국 리프에서 `tree[node]` 를 반환하므로, 범위 밖 원소가 답에 섞인다 … `ArrayIndexOutOfBoundsException` 이 될 수도 있다" → "(전체 구간 질문만 빼고) 범위 밖 리프에 닿아도 멈출 분기가 없어 같은 구간 `[lo..lo]` 를 끝없이 다시 부른다 — `tree[node]` 는 한 번도 읽지 못하고 `StackOverflowError` 가 난다"(리프에서 값을 돌려주는 분기를 따로 둔 구현이라면 조용히 틀린다는 말을 덧붙임) | 글에 실린 `query` 에는 리프 분기가 따로 없다 — 범위 밖 리프는 완전 포함이 아니라 `mid = lo` 로 다시 쪼개진다. 그 코드를 옮겨 첫 분기만 빼고 `query(2, 6)` 을 돌리면 재귀가 끝나지 않는다. n = 8 의 모든 구간 36개 가운데 끝나는 것은 (0, 7) 하나다(다시 셈) | 고침 |
 | 3-answer.md:48–55 | 질문정답 | 점 갱신 그림의 "tree[3] (그대로, 읽지도 않음)" 과 tree[2] 에 표시가 없던 것 → tree[2] 에 "다시 계산", tree[3] · tree[4] · t[11] 에 "그대로, 읽기만" | 정리 글의 갱신 절이 "형제는 값이 그대로라 다시 계산할 필요가 없다 — 읽기만 한다" 고 한다. `tree[1] = combine(tree[2], tree[3])` 은 tree[3] 을 읽고, 뿌리에서 리프까지의 한 줄에는 tree[2] 도 든다 | 고침 |
 | 2-summary.md:745 · 751–754 | 구조 | 저장소 밖 절대 경로(09 와 같은 꼴) | 공개 저장소 | 제안 |
 
@@ -300,7 +300,14 @@
 
 ### 묶음 03 합계
 
-본 줄 11,927. 고침: 사실 14 · 질문정답 3 · 낡음 2 · 이해 11 · 문장 1(= 31). 구조 제안 7 · 확인하지 못함 1. 질문의 글을 고친 곳 없음. 문장은 읽으며 다듬을 곳을 찾았으나 뜻을 바꾸지 않고 손댈 만큼 어색한 곳이 한 곳뿐이었다.
+본 줄 11,927. 고침: 사실 14 · 질문정답 3 · 낡음 2 · 이해 10 · 문장 1(= 30). 구조 제안 7 · 확인하지 못함 1. 질문의 글을 고친 곳 없음. 문장은 읽으며 다듬을 곳을 찾았으나 뜻을 바꾸지 않고 손댈 만큼 어색한 곳이 한 곳뿐이었다.
+
+### 묶음 03 의 출처 대조 (2026-12-23)
+
+고친 30 곳을 출처를 새로 받거나 다시 계산해 맞대었다. 되돌린 것은 없고 둘을 바로잡았다(위 표에 반영).
+
+- 09-trie 2-summary.md:583 — Lucene 의 용어 색인이 FST 인 판을 "9.x까지" 로 적어 10.0 ~ 10.2 가 비어 있었다 → "10.2까지". 10.0 · 10.1 · 10.2 의 `Lucene90BlockTreeTermsWriter` 문서가 모두 "FSTIndex --> FST<byte[]>" 이다.
+- 13-segment-tree 3-answer.md:361 — 첫 분기를 빼면 "답이 나오기 전에 죽는다" 가 전체 구간 질문까지 덮었다 → 그 질문은 뿌리에서 바로 끝난다는 예외를 덧붙임.
 
 ### 다음 묶음이 알아야 할 것
 
