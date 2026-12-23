@@ -82,13 +82,14 @@
   r  = remaining(남은 양)       t = 유효 창(초)       pk = partition key(어느 몫인가)
 ```
 
-- IETF `draft-ietf-httpapi-ratelimit-headers-11`(2026-05-23 게시, 2026-11-24 만료, **초안**) 기준. RFC가 아니다. 판이 바뀌면 이름·문법이 바뀔 수 있다.
+- IETF `draft-ietf-httpapi-ratelimit-headers-11`(2026-05-23 게시, **초안**) 기준. RFC가 아니다. 판이 바뀌면 이름·문법이 바뀔 수 있다 — 실제로 다음 판 -12(2026-11-20 게시, 2027-05-24 만료 — 2026-12-23 확인)에서 바뀌었다. 아래 설명과 절 번호, 이 노트의 실험·코드는 -11의 것이고, -12에서 달라진 것은 이 목록 끝에 적는다.
   - `RateLimit-Policy`: 서버의 쿼터 정책(여러 개 가능).
   - `RateLimit`: 지금 남은 양(`r`)과 그 양을 써야 하는 초(`t`).
   - 클라이언트 쪽 규칙(초안 7절): 양수 `r`이 다음 요청 성공을 보장하지 않는다. 다음 응답에도 이 헤더가 있다고 가정하면 안 된다(MUST NOT). 형식이 틀린 헤더는 무시해야 한다(MUST). `Retry-After`와 같이 오면 **`Retry-After`가 우선**이다(MUST).
   - 서버 쪽 규칙(6절): 상태 코드와 상관없이 보낼 수 있다. 과부하·DoS 때는 값을 임의로 낮출 수 있다.
   - 문제 유형(5절): `…#quota-exceeded`, `…#temporary-reduced-capacity`, `…#abnormal-usage-detected`. RFC 9457 problem details 본문에 `violated-policies`를 싣는다 → [04-error-format-problem-details](../04-error-format-problem-details/2-summary.md).
   - 보안(8절): 남은 용량 정보가 공격자에게 서버 포화 시점을 알려 줄 수 있다. 401·403도 쿼터를 깎으면 남의 트래픽을 엿볼 수 있다.
+  - -12에서 달라진 것: `RateLimit`의 남은 양이 `r` → `a`(available)로, 유효 창이 `t` → `w`로 이름이 바뀌었다(초안의 예: `RateLimit: default;a=50;w=30`). 정책 이름은 따옴표 없이도 적을 수 있다. 이 요청이 쓴 비용을 알리는 `c`와, 쿼터를 무엇으로 나눠 세는지 알리는 `RateLimit-Partition` 헤더가 새로 생겼다. 절 번호도 옮겨졌다(유효 창 3.1.2 · 서버 5절 · 문제 유형 8절 · 보안 9절 — 클라이언트는 그대로 7절). 위에 적은 클라이언트 규칙과 문제 유형 셋, 보안 주의는 -12에도 있다.
 - 지금 널리 쓰는 비표준 헤더(실측):
 
 (실험, curl로 api.github.com 인증 없이 1회 조회, 2026-10-04 KST)
@@ -103,7 +104,7 @@ x-ratelimit-resource: core
 x-ratelimit-reset: 1791058648
 ```
 
-- `x-ratelimit-reset`은 **시각**(유닉스 초)이고, 초안의 `t`는 **남은 초**다. 초안은 시계 동기화에 기대지 않고 많은 클라이언트가 같은 시각에 몰리는 것을 줄이려고 초를 택했다고 설명한다(4.1.2).
+- `x-ratelimit-reset`은 **시각**(유닉스 초)이고, 초안의 `t`는 **남은 초**다. 초안은 시계 동기화에 기대지 않고 많은 클라이언트가 같은 시각에 몰리는 것을 줄이려고 초를 택했다고 설명한다(-11의 4.1.2 — -12에서는 이 값의 이름이 `w`다).
 
 ### 4. 요금제 쿼터 vs 보호용 스로틀
 
@@ -124,7 +125,7 @@ x-ratelimit-reset: 1791058648
 ```text
   응답 받음
     ├─ 2xx: RateLimit의 r·t를 보고 속도를 미리 줄인다(선택)
-    ├─ 429 + Retry-After: 그 시간까지 기다린다 (지터를 조금 더한다)
+    ├─ 429 + Retry-After: 그 시간까지 기다린다 (지터 — 무작위로 섞는 짧은 대기 — 를 조금 더한다)
     ├─ 429, Retry-After 없음: 지수 백오프 + 지터, 재시도 상한
     └─ 503 + Retry-After: 같은 규칙. 재시도 예산 안에서만
 ```
@@ -135,7 +136,7 @@ x-ratelimit-reset: 1791058648
 
 ### 실험: Retry-After 무시 vs 준수, 제한 키, 테넌트 공정성
 
-JDK 21 단일 파일. 서버는 `com.sun.net.httpserver`에 API 키별 토큰 버킷(용량 5, 초당 5개 충전)을 두고, 넘으면 `429` + `Retry-After` + 초안 형식 `RateLimit` 헤더 + problem 본문을 준다. 클라이언트는 JDK `HttpClient`로 같은 프로세스 안에서 부른다.
+JDK 21 단일 파일. 서버는 `com.sun.net.httpserver`에 API 키별 토큰 버킷(용량 5, 초당 5개 충전)을 두고, 넘으면 `429` + `Retry-After` + 초안(-11) 형식 `RateLimit` 헤더 + problem 본문을 준다. 클라이언트는 JDK `HttpClient`로 같은 프로세스 안에서 부른다.
 
 ```java
 synchronized long tryTake() {                       // 0 = 통과, 양수 = 다음 토큰까지 기다릴 초(올림)
@@ -194,7 +195,7 @@ C 테넌트별 한도 50: A 성공 50, B 성공 10/10
 2. 키를 정한다: 인증된 요청은 API 키·사용자·테넌트, 인증 전은 IP(넉넉하게), 로그인은 계정 + IP 조합.
 3. 비싼 엔드포인트(검색·내보내기·리스트+확장)는 따로 한도를 둔다.
 4. 429 응답 형식을 고정한다: `Retry-After`(넣는 것을 기본으로), 어떤 정책을 넘었는지, problem details 본문.
-5. 남은 양 헤더를 줄지 정한다: 초안 `RateLimit`/`RateLimit-Policy` 또는 사실상 표준 `X-RateLimit-*`. 초안을 쓰면 판 번호를 문서에 적는다.
+5. 남은 양 헤더를 줄지 정한다: 초안 `RateLimit`/`RateLimit-Policy` 또는 사실상 표준 `X-RateLimit-*`. 초안을 쓰면 판 번호를 문서에 적는다(-11과 -12는 매개변수 이름이 다르다).
 6. 클라이언트 계약과 SDK: `Retry-After` 준수, 백오프 + 지터, 재시도 상한.
 7. 리미터 장애 시 동작(fail open/closed)을 정책별로 정한다(reliability/11 장애 5).
 
@@ -203,7 +204,7 @@ C 테넌트별 한도 50: A 성공 50, B 성공 10/10
 ```java
 Decision d = limiter.check(keyOf(req), endpointOf(req));      // 여러 정책을 모두 검사
 res.setHeader("RateLimit-Policy", d.policyHeader());          // 예: "per-key";q=100;w=60
-res.setHeader("RateLimit", d.remainingHeader());              // 예: "per-key";r=37;t=21
+res.setHeader("RateLimit", d.remainingHeader());              // 예: "per-key";r=37;t=21 (-11 문법)
 if (!d.allowed()) {
     res.setStatus(429);
     res.setHeader("Retry-After", String.valueOf(Math.max(1, d.retryAfterSeconds())));
@@ -262,10 +263,10 @@ curl -s -o /dev/null -D - https://api.github.com/zen | grep -i '^x-ratelimit\|^r
 
 ### 3. 로그인 엔드포인트를 전역 한도에 묶음 → 공격 중 정상 사용자 로그인 불가 (⚠ 커리큘럼)
 
-- 현상: 크리덴셜 스터핑 공격이 시작되자 일반 사용자도 로그인하지 못한다.
+- 현상: 크리덴셜 스터핑(다른 곳에서 새어 나온 아이디·비밀번호 목록을 대량으로 넣어 보는 공격)이 시작되자 일반 사용자도 로그인하지 못한다.
 - 보이는 형태: `/login` 429가 일반 사용자에게 고르게 퍼진다. 공격 IP 수천 개.
 - 원인: `/login` 전체에 한도 하나를 걸었다. 공격 트래픽이 그 한도를 다 먹었다.
-- 대처: 실패 카운터를 계정에 붙이고(OWASP), IP별·계정별 한도를 따로 둔다. 잠금 기간은 고정값 대신 짧게 시작해 실패마다 두 배로 늘리는 지수 잠금도 있다(OWASP가 "일부 애플리케이션이 쓰는" 방식으로 소개). 잠금이 남의 계정을 잠그는 서비스 거부 수단이 되지 않게, OWASP는 잠긴 계정도 비밀번호 찾기 기능으로는 들어올 수 있게 하는 방법을 예로 든다. 봇 판별·CAPTCHA 같은 별도 방어를 앞에 둔다.
+- 대처: 실패 카운터를 계정에 붙이고(OWASP), IP별·계정별 한도를 따로 둔다. 잠금 정책은 임계 횟수·관찰 창·잠금 기간을 함께 정한다(OWASP). 잠금 기간은 고정값 대신 짧게 시작해 실패마다 두 배로 늘리는 지수 잠금도 있다(OWASP가 "일부 애플리케이션이 쓰는" 방식으로 소개). 잠금이 남의 계정을 잠그는 서비스 거부 수단이 되지 않게, OWASP는 잠긴 계정도 비밀번호 찾기 기능으로는 들어올 수 있게 하는 방법을 예로 든다. 봇 판별·CAPTCHA 같은 별도 방어를 앞에 둔다.
 
 ### 4. 테넌트 하나가 공유 한도를 독점 (⚠ 커리큘럼)
 
@@ -295,7 +296,7 @@ curl -s -o /dev/null -D - https://api.github.com/zen | grep -i '^x-ratelimit\|^r
 - 즉시 재시도는 성공을 앞당기지 못하고 거절 처리만 늘린다(실험: 같은 3초 남짓, 요청 약 84 대 23).
 - 인증된 요청은 IP가 아니라 API 키·사용자·테넌트로 센다. 로그인은 계정에 실패 카운터를 붙인다.
 - 요금제 쿼터와 보호용 스로틀은 다른 정책이다. 응답에 어떤 정책을 넘었는지 적는다.
-- `RateLimit` 헤더는 2026-10 현재 IETF 초안(-11)이다. 쓰면 판 번호를 적고, 클라이언트는 남은 양을 보장으로 읽지 않는다.
+- `RateLimit` 헤더는 2026-12 현재도 IETF 초안이다(이 노트는 -11 기준이고, 2026-11-20의 -12에서 매개변수 이름이 바뀌었다). 쓰면 판 번호를 적고, 클라이언트는 남은 양을 보장으로 읽지 않는다.
 
 ## 관련 주제·근거
 
@@ -312,7 +313,7 @@ curl -s -o /dev/null -D - https://api.github.com/zen | grep -i '^x-ratelimit\|^r
 - 표준·문서
   - RFC 6585 §4 429 Too Many Requests <https://www.rfc-editor.org/rfc/rfc6585>
   - RFC 9110 §10.2.3 Retry-After · §15.6.4 503 <https://www.rfc-editor.org/rfc/rfc9110>
-  - IETF draft-ietf-httpapi-ratelimit-headers-11 (2026-05-23, 초안, 2026-11-24 만료) <https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/>
+  - IETF draft-ietf-httpapi-ratelimit-headers-11 (2026-05-23, 초안 — 이 노트의 기준). 최신 판은 -12(2026-11-20, 2027-05-24 만료 — 2026-12-23 확인) <https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/>
   - GitHub "Rate limits for the REST API" <https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api> — 60/5,000 per hour, `x-ratelimit-*`, 403 또는 429, 1차는 reset까지·2차는 retry-after→reset→1분 규칙, 차단 경고
   - Stripe "Rate limits" <https://docs.stripe.com/rate-limits> (2026-10-04 열람) — 초당 100(라이브)·25(샌드박스)·엔드포인트 25, 동시 실행 한도, `Stripe-Rate-Limited-Reason`, `lock_timeout`, 읽기 할당 거래당 500/30일, 클라이언트 토큰 버킷 권고
   - Paul Tarjan, "Scaling your API with rate limiters", Stripe 블로그 2017 <https://stripe.com/blog/rate-limiters> (reliability/11에서 정리)

@@ -36,15 +36,15 @@
 
 - `RateLimit-Policy: "burst";q=100;w=60` = 정책 이름 burst, 60초 창에 100 단위 할당.
 - `RateLimit: "burst";r=50;t=30` = burst 정책에서 지금 50 남았고, 30초 안에 그 이상 쓰지 말라.
-- 정의 문서: IETF `draft-ietf-httpapi-ratelimit-headers-11`(2026-05, 초안). RFC가 아니다.
+- 정의 문서: IETF `draft-ietf-httpapi-ratelimit-headers-11`(2026-05, 초안). RFC가 아니다. 다음 판 -12(2026-11-20)에서는 `r` → `a`, `t` → `w`로 이름이 바뀌어 같은 뜻을 `RateLimit: "burst";a=50;w=30`으로 적는다.
 - 하면 안 되는 가정: 양수 `r`이면 다음 요청이 성공한다(보장 아님). 다음 응답에도 이 헤더가 온다(MUST NOT 가정). 형식이 틀린 헤더는 무시해야 한다.
 - `Retry-After`가 함께 오면 `Retry-After`가 우선한다(MUST).
 
 ### 6. reset 시각 vs 남은 초
 
 - GitHub `x-ratelimit-reset`: 창이 리셋되는 **시각**(UTC 유닉스 초). 실측 값 `1791058648`.
-- 초안 `t`: 남은 **초 수**.
-- 초안의 이유(4.1.2): 클라이언트·서버 시계 동기화에 기대지 않고, 같은 시각에 너무 많은 클라이언트가 몰리는 것(thundering herd)을 줄인다.
+- 초안 `t`: 남은 **초 수**(-12에서는 이름이 `w`).
+- 초안의 이유(-11의 4.1.2): 클라이언트·서버 시계 동기화에 기대지 않고, 같은 시각에 너무 많은 클라이언트가 몰리는 것(thundering herd)을 줄인다.
 
 ### 7. 헤더 없는 Stripe 429, GitHub 상태 코드
 
