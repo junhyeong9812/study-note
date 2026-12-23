@@ -422,3 +422,171 @@
 - **부분집합 기호의 방향**: 조건이 느는 쪽을 ⊂ 의 큰 쪽에 적은 줄(정규형). 뒤의 장(타입 · 복잡도 클래스)의 포함 관계 줄도 본다.
 - **프로토콜 그림의 판**: "TLS 1.3"이라 적은 그림이 1.2 의 차례를 따랐다. 판 번호가 붙은 그림은 그 판의 RFC 그림과 견준다.
 - 다섯 주제 모두 "실행 검증" 표와 정답의 "(직접 계산한 값 — 실행하지 않음)" 줄은 집필 때의 표기라 그대로 두었다.
+
+## 묶음 04 (주제 16 ~ 21 · 부록) — 2026-12-24
+
+기준: 앞 묶음의 끝 34df1041(`origin/main` 8f8ba0c5 위) · 검사기 `check_notes.py --all` 시작 901 PASS / 0 FAIL → 끝 901 PASS / 0 FAIL · `check_question_form.py --all` 통과(playground 243 PASS / 0 FAIL).
+
+이 일곱 주제에도 `4-study.md` 가 없다 — 정리 글 · 질문 · 정답 세 파일을 보았다. 일곱 글 모두 머리말(4번째 줄)에 앞 묶음과 같은 "그 뒤 2026-12-24 에 … 고쳤다" 문장을 덧붙였다. 질문 글(`1-question.md`)은 20-computer-vision 의 한 줄만 고쳤다(발췌에 적힌 값이 틀렸다).
+
+돌린 것: 정답의 계산(암달 10.26 · 5.26 · 구스타프슨 9.1 · 과반수 표 · 해시 링과 `키 % 3` → `키 % 4` · BPE 병합 두 문제 · softmax 0.787 · 0.665 / 0.090 / 0.245 · 0.867 / 0.016 / 0.117 · 연관 규칙 2/5 · 2/3 · 10/9 · F1 8/11 · K-Means 비용 79 → 29.5 → 11.5 → 4 · 컨볼루션 특징 맵 `[[16, 24], [8, 16]]` · IoU 1/7 · 3/5 · 15,052,800 ÷ 9 · 수락률과 읽기 시간 880분 · 1,100분 · `2ⁿ > n²` 의 반례 2 · 3 · 4)을 손과 Python 으로 다시 따졌다. 정답은 모두 같았고, 정리 글의 예 둘(20 장의 컨볼루션 값과 Max Pooling 그림)이 틀렸다.
+
+이 묶음에서 연 출처(받아 둔 원문은 저장소에 싣지 않았다):
+
+| 줄임 | 출처 |
+|---|---|
+| Go mgc | golang/go `src/runtime/mgc.go` 머리 주석(`gh api` 로 받음) |
+| Clojure | clojure.org "Functional Programming" <https://clojure.org/about/functional_programming> |
+| haskell.org · fsharp.org | 두 언어의 첫 화면 <https://www.haskell.org/> · <https://fsharp.org/> |
+| JEP 490 | OpenJDK JEP 490 "ZGC: Remove the Non-Generational Mode" <https://openjdk.org/jeps/490> |
+| Sutter | Herb Sutter, "The Free Lunch Is Over" <http://www.gotw.ca/publications/concurrency-ddj.htm> |
+| CUDA 안내서 | NVIDIA CUDA Programming Guide 1.2.2.2 "Warps and SIMT" <https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html> |
+| BERT | Devlin 외, arXiv 1810.04805 |
+| tiktoken | openai/tiktoken `tiktoken_ext/openai_public.py`(`gh api` 로 받음) |
+| sklearn | scikit-learn 사용자 안내서 "Ensembles" <https://scikit-learn.org/stable/modules/ensemble.html> |
+| ResNet | He 외, arXiv 1512.03385 |
+| DALL-E 1 · 2 | Ramesh 외, arXiv 2102.12092 · arXiv 2204.06125(초록) |
+| Keshav | S. Keshav, "How to Read a Paper"(Stanford 강의 자료로 실린 판 — 3쪽) <https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf> |
+| SPJ | Microsoft Research "How to write a great research paper" <https://www.microsoft.com/en-us/research/academic-program/write-great-research-paper/> |
+| CORE | CORE 학회 포털 <https://portal.core.edu.au/conf-ranks/>(CORE2023 · ICORE2026) |
+| NeurIPS · CVPR | NeurIPS 블로그 2023-12-11 · CVPR 2023 Accepted Papers 쪽 |
+
+### 16-plt
+
+본 것: `2-summary.md` 911줄 · `1-question.md` 142줄 · `3-answer.md` 236줄(전부).
+
+대조해 맞은 것: `3 + 4 * 5` 의 파스 트리 · 정적 / 동적 스코프 예 · 클로저 예 · 꼬리 재귀 예 · 람다 식의 적용 · 정답의 계산 전부(AST 둘 · 참조 수 1 · 2 · 1 · 상태 추적 `{x: 8, y: 6}` · 3 × 4 = 12 대 7). ZGC 는 지금 세대별 방식만 남았다(JEP 490: "Remove the non-generational mode of the Z Garbage Collector") — "ZGC 가 이 원리 기반"은 그대로 맞다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:158-159 | 사실 | "Haskell, Erlang, Clojure, F# — 순수 함수형" → "Haskell — 순수 함수형" / "Erlang, Clojure, F# — 함수형 중심 (순수하지는 않다 — 부수 효과를 막지 않는다)" | Clojure: "Clojure is impure, in that it doesn't force your program to be referentially transparent". haskell.org: "purely functional programming language". fsharp.org 는 "functional first"라고만 적는다. Erlang 은 프로세스끼리 메시지를 보내는 것이 부수 효과다 — 같은 절이 순수 함수를 "외부 상태를 읽지도 쓰지도 않음"으로 정의한다(논리) | 고침 |
+| 2-summary.md:566-567 | 사실 | "→ Java G1GC, ZGC, Go의 GC가 이 원리 기반." → "→ Java의 G1GC, ZGC가 이 원리 기반." + "(Go의 GC는 세대를 나누지 않는다 — 동시(concurrent) Mark-and-Sweep)" | Go mgc: "It is a concurrent mark and sweep that uses a write barrier. It is non-generational and non-compacting." | 고침 |
+| 2-summary.md:128 | 구조 | 상속 계층이 깊어질 때의 문제에 붙은 이름 "갓 클래스"는 보통 한 클래스가 너무 많은 일을 맡는 것을 가리킨다. 이름을 빼거나 "깨지기 쉬운 기반 클래스"로 바꾸는 안 | 출처를 열어 확인하지 않았다 — 낱말의 쓰임에 대한 의견 | 제안 |
+| 2-summary.md:53-56 · 862 | 구조 | 용어 표의 thunk · REPL · monad 와 정리의 "강한 vs 약한"(타입)이 본문에 나오지 않는다. 표에서 빼거나 본문에 한 줄씩 잇는 안 | 용어 표와 본문의 맞물림 | 제안 |
+| 2-summary.md:613 · 736 | 확인하지 못함 | "Haskell, Scheme: TCO 보장"의 Haskell 쪽(언어 보고서가 보장하는지)과 "초기 Python"이 순수 인터프리터였다는 줄 | 두 줄 모두 출처를 열지 않았다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 17-parallel-computing
+
+본 것: `2-summary.md` 395줄 · `1-question.md` 107줄 · `3-answer.md` 308줄(전부).
+
+대조해 맞은 것: 암달 · 구스타프슨의 수 · 과반수 `⌊n/2⌋ + 1` · MapReduce 단어 세기 예 · 일관성 해싱 실습의 배치와 나머지 표 · CAS 의사코드. "warp divergence"는 NVIDIA 의 안내서가 쓰는 말이다("this is sometimes called warp divergence").
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:95 | 사실 | "Speedup = n - (1-p)(n-1) ≈ n·p + (1-p)" → "… = n·p + (1-p)   (전개하면 같은 식 — 근사가 아니다)" | `n − (1−p)(n−1) = n − n + np + 1 − p = np + (1−p)`. 실습 1 의 정답도 "사실 같은 식이다"라고 적는다. 실습 1 의 질문은 이 식을 "근사식"이라 부르는데, 답이 달라지지 않아 질문 글은 그대로 두었다 | 고침 |
+| 2-summary.md:73-75 | 사실 | 1.1 의 "더 이상 주파수를 올려서 빠르게 할 수 없다!" 아래에 "(엄밀히는, 무어의 법칙 — 트랜지스터 집적도의 지수 성장 — 이 이때 끝난 것은 아니다. 멈춘 것은 클록 속도이고, 트랜지스터 수는 그 뒤에도 계속 늘었다)" | Sutter: "Does this mean Moore's Law is over? Interestingly, the answer in general seems to be no. … Despite the wall that chip engineers have hit in juicing up raw clock cycles, transistor counts continue to explode" · "Moore's Law applies principally to transistor densities". 절의 제목("무어의 법칙의 종말")은 그대로 두었다 | 고침 |
+| 2-summary.md:226 | 이해 | "(warp divergence)" 아래에 "(warp = 같은 명령어를 함께 실행하는 스레드 32개 묶음)" | CUDA 안내서: "threads are organized into groups of 32 threads called warps … All threads in the warp execute the same instruction simultaneously". warp 가 풀이 없이 나온다 | 고침 |
+| 2-summary.md:62 | 구조 | 절의 제목 "무어의 법칙의 종말"을 "클록 속도 경쟁의 끝" 쪽으로 바꾸는 안 | 위 Sutter 의 대목 — 제목은 학습 기록이 붙는 자리라 고치지 않았다 | 제안 |
+| 2-summary.md:41 · 372 | 구조 | 용어 표와 정리의 Wait-free 가 본문(2.2)에 나오지 않는다. 2.2 의 Lock-free 아래에 한 줄을 잇는 안 | 용어 표와 본문의 맞물림 | 제안 |
+| 2-summary.md:67 · 295 · 320 | 확인하지 못함 | "클록 속도가 매 2년마다 2배" · "Paxos (Lamport, 1990)"(투고한 해로 보인다 — 실린 해는 1998) · "ZAB (Paxos 변형)" | 세 줄 모두 출처를 열지 않았다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 18-nlp
+
+본 것: `2-summary.md` 578줄 · `1-question.md` 136줄 · `3-answer.md` 308줄(전부).
+
+대조해 맞은 것: BPE 병합 두 문제(쌍의 수 4 · 6 · 2 · 1 / 7 · 6 · 3 · 2) · softmax 의 수 · `0.5¹⁰` · `2¹⁰` · attention 점수 4억 개 · Perplexity 4 · 32 · 4비트 · Self-Attention 식과 `√d_k` 의 까닭 · Positional Encoding 식.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:143 | 사실 | "GPT, BERT 등 대부분의 LLM이 BPE 변형을 사용." → "GPT 계열은 BPE를, BERT는 비슷한 서브워드 방식인 WordPiece를 사용." | BERT: "We use WordPiece embeddings (Wu et al., 2016) with a 30,000 token vocabulary". 같은 절의 위쪽은 BPE 와 WordPiece 를 따로 든다 | 고침 |
+| 2-summary.md:133-134 | 낡음 | "어휘 크기 적당 (보통 30K~50K)" 뒤에 "— BERT 30K, GPT-2 50K 기준. 그 뒤의 GPT 토크나이저 cl100k_base · o200k_base 는 이름대로 10만 · 20만 단위" | BERT 의 30,000(위 대목) · tiktoken: `gpt2` 의 `explicit_n_vocab` 50257, 그 뒤의 인코딩 이름 `cl100k_base` · `o200k_base`. 정답 1 의 "보통 30K~50K"는 본문에 그대로 있어 고치지 않았다 | 고침 |
+| 2-summary.md:54-55 | 구조 | 용어 표의 MoE 가 본문에 나오지 않는다. 표에서 빼는 안 | 용어 표와 본문의 맞물림 | 제안 |
+| 2-summary.md:293-295 | 구조 | "RNN/LSTM 의 또 다른 한계: 전체 입력을 하나의 고정 크기 벡터로 압축"은 RNN 자체가 아니라 인코더-디코더(seq2seq) 구성의 한계다. "RNN 인코더-디코더의 한계"로 한정하는 안 | 논리 — 5.1 의 번역 예가 인코더-디코더를 전제한다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 19-data-mining
+
+본 것: `2-summary.md` 334줄 · `1-question.md` 123줄 · `3-answer.md` 281줄(전부).
+
+대조해 맞은 것: 시그모이드의 값 · 3σ 판정 · 혼동 행렬의 네 지표 · 연관 규칙의 세 지표 · 1차원 K-Means 의 할당과 비용 · 편향-분산 그림의 두 선과 이름표 · Apriori 원리의 방향(빈번한 집합의 부분집합도 빈번하다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:230-231 | 사실 | Boosting 의 "대표: AdaBoost, Gradient Boosting (…)" 아래에 "(가중치를 높이는 것은 AdaBoost의 방식이다. Gradient Boosting은 가중치 대신 앞 모델까지의 손실 기울기(잔차)를 다음 모델이 맞추게 한다 — 앞의 오류를 보완하는 점은 같다)" | sklearn: AdaBoost — "those training examples that were incorrectly predicted … have their weights increased" · Gradient Boosting — "at each iteration, the estimator h_m is fitted to predict the negative gradients of the samples". 앞의 글은 가중치 방식을 Boosting 전체의 정의로 적었다. 정답 11 은 그대로 맞다 | 고침 |
+| 2-summary.md:41 · 46 | 구조 | 용어 표의 AUC-ROC · CRISP-DM 이 본문에 나오지 않는다 | 용어 표와 본문의 맞물림 | 제안 |
+| 2-summary.md:192 | 확인하지 못함 | "UMAP: … 현재 표준." — "표준"이라 할 근거 | 출처를 열지 않았다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 20-computer-vision
+
+본 것: `2-summary.md` 335줄 · `1-question.md` 115줄 · `3-answer.md` 259줄(전부).
+
+대조해 맞은 것: 150,528 · 15,052,800 · 196 패치 · 질문 5 의 풀링 · 실습 1 의 특징 맵 · 실습 2 의 IoU · GAN 의 목적식 · CVPR 의 제출 수(21 장에서 쓴다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:103 · 1-question.md:23 · 3-answer.md:43 | 사실 | 3.1 의 컨볼루션 예 "… + 1×(-1) = -2" → "= -4" · 질문 3 의 발췌 "(… 연산 값은 -2 다)" → "-4" · 정답 3 의 "값은 `[-2, 0]`" → "`[-4, 0]`" | 적힌 아홉 항을 더하면 `1 + 0 − 3 + 0 + 0 − 2 + 1 + 0 − 1 = −4` 다(왼쪽 열 합 2 − 오른쪽 열 합 6). Python 으로도 `[-4, 0]`. 질문의 물음(오른쪽 자리의 값 · 칸 수)과 답(0 · 2칸)은 바뀌지 않는다 | 고침 |
+| 2-summary.md:127 · 129 | 사실 | 3.2 의 Max Pooling 그림의 출력 `3 2 / 2 4` → `3 4 / 2 3` | 입력의 2 × 2 네 구역의 최댓값은 왼쪽 위 3 · 오른쪽 위 4 · 왼쪽 아래 2 · 오른쪽 아래 3 이다 | 고침 |
+| 2-summary.md:177-178 | 사실 | ResNet 의 "문제: 너무 깊으면 오히려 성능이 떨어진다! (기울기 소실/폭발)" → "(degradation 문제 — 학습 오류까지 커진다. 논문은 이것이 과적합도 기울기 소실도 아닌, 깊은 망의 최적화 어려움이라고 본다)" | ResNet: "such degradation is not caused by overfitting, and adding more layers to a suitably deep model leads to higher training error" · "We argue that this optimization difficulty is unlikely to be caused by vanishing gradients". 그 아래 "그래디언트가 skip connection 을 통해 직접 흐름"과 정답 9 는 그대로 두었다 | 고침 |
+| 2-summary.md:256 | 사실 | "DALL-E, Stable Diffusion, Midjourney = Diffusion 기반" → "DALL-E(2부터 — 첫 DALL-E는 자기회귀 Transformer), …" | DALL-E 1: "a transformer that autoregressively models the text and image tokens as a single stream of data" · DALL-E 2: "We use diffusion models for the decoder" | 고침 |
+| 2-summary.md:332 | 낡음 | "Papers With Code — 최신 모델과 벤치마크" 뒤에 "(2026-12 에 열어 보니 이 사이트의 주소는 Hugging Face 의 Trending Papers 로 넘어간다)" | `paperswithcode.com` 이 302 로 `huggingface.co/papers/trending` 을 가리킨다(2026-12-24 에 머리줄만 받아 확인) | 고침 |
+| 2-summary.md:168 | 확인하지 못함 | "LeNet (1998): 최초의 CNN" — 1989년의 LeCun 망과 네오코그니트론이 앞선다고 알고 있다 | 출처를 열지 않았다 | 확인하지 못함 |
+| 2-summary.md:307-308 | 구조 | 연결 표의 "컨볼루션 → Ch.01 미적분" · "필터 = 행렬 곱"은 본문(원소별 곱의 합)과 말이 다르다. "필터 = 원소별 곱의 합(내적)"으로 맞추는 안 | 3.1 의 정의 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 21-research-guide
+
+본 것: `2-summary.md` 367줄 · `1-question.md` 111줄 · `3-answer.md` 281줄(전부).
+
+대조해 맞은 것: 수락률 — NeurIPS 2023 은 블로그의 수(13,300편 가운데 3,540편)로 26.6%, CVPR 2023 은 제출 9,155편(수락 2,360편이면 25.8%)이라 본문의 "~26%" · "~25.8%"와 맞는다. 2차 "1시간"(Keshav: "up to an hour") · 3차 "다시 구현할 수 있을 정도로"("virtually re-implement the paper"). CORE 등급(ICORE2026): AAAI · IJCAI · ICDE · INFOCOM · SIGGRAPH · SIGGRAPH Asia 는 A*, WSDM · NAACL · CSCW · IROS · EuroSys · OOPSLA · ICFP 는 A.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:257-258 · 3-answer.md:134 | 사실 | 1차 읽기 "Title, Abstract, Introduction의 마지막 문단(기여), Section 제목들, Conclusion만 읽기." → "Title, Abstract, Introduction을 꼼꼼히 읽고, Section 제목들과 Conclusion만 읽은 뒤 참고문헌을 훑는다." (정답 12 도 같게) | Keshav: "1. Carefully read the title, abstract, and introduction 2. Read the section and sub-section headings, but ignore everything else 3. Read the conclusions 4. Glance over the references" | 고침 |
+| 2-summary.md:268 | 사실 | "3차 (4~5시간, 필요시만)" → "3차 (초심자 기준 4~5시간, 필요시만)" | Keshav: "This pass can take about four or five hours for beginners, and about an hour for an experienced reader". 실습 2 는 4~5시간을 그대로 쓴다 | 고침 |
+| 2-summary.md:198 | 사실 | 학회 표 아래 "참고:"에 "위 표의 학회가 모두 CORE A*/A 인 것은 아니다 — CoRL 은 CORE 목록에 있지만 등급이 없다(Unranked)." | CORE 포털: "Conference on Robot Learning · CoRL · CORE2023 · Unranked"(ICORE2026 도 같다). 표의 머리는 "탑티어 학회 (CORE A*/A 등급)"이다 | 고침 |
+| 2-summary.md:361 | 사실 | "\"Writing a Great Research Paper\" (Simon Peyton Jones, YouTube)" → "\"How to Write a Great Research Paper\"" | SPJ: 쪽의 제목이 "How to write a great research paper" | 고침 |
+| 2-summary.md:336-337 · 3-answer.md:152 | 낡음 | Papers With Code 설명 아래에 "(2026-12 에 열어 보니 이 주소는 Hugging Face 의 Trending Papers (huggingface.co/papers/trending) 로 넘어간다 — 예전 사이트는 열리지 않는다)" · 정답 13 의 같은 줄에도 덧붙임 | 20 장과 같은 확인(302) | 고침 |
+| 2-summary.md:194 | 확인하지 못함 | Eurographics 본 학회의 CORE 등급 — CORE2023 을 이름으로 찾으면 딸린 심포지엄(SCA · EuroVis 등)만 나온다 | 본 학회의 줄을 찾지 못했다 | 확인하지 못함 |
+| 2-summary.md:85-88 | 구조 | "References"는 Google Scholar 의 기능이 아니라 논문 안의 참고문헌 목록이다("Cited by" · "Related articles"와 달리 검색 결과에 단추가 없다). 한 줄로 가르는 안 | 4절이 셋을 Scholar 의 기능처럼 나란히 든다 — 화면을 열어 확인하지는 않았다 | 제안 |
+| 2-summary.md:210-211 | 구조 | "탑티어: 15~25%" 바로 아래의 두 예(~26% · ~25.8%)가 범위를 넘는다. 범위를 "15~26% 안팎"으로 넓히거나 예를 바꾸는 안 | 같은 절 안의 수 — 정답 실습 1 이 이 어긋남을 짚는다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### appendix-reasoning-and-proofs
+
+본 것: `2-summary.md` 585줄 · `1-question.md` 126줄 · `3-answer.md` 183줄(전부).
+
+대조해 맞은 것: 논증 형식 다섯과 오류 다섯 · 증명 예 전부(짝수의 제곱 · 대우 · √2 · 소수의 무한성 · 소인수 분해) · 정답의 계산(`(2k+1)³` 의 전개 · 합 공식 · `2ⁿ > n²` 의 반례 2). 다른 장을 가리키는 줄: Hoare Logic(Ch.16 의 4.4) · 대각선 논법과 정지 문제(Ch.07 의 3.3) · 소수의 무한성(Ch.05 의 4.2) · 비둘기집 원리(Ch.04 의 8.3)는 그 장에 있다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:101 | 이해 | "수학적 귀납법은 연역적 증명 방법이다 (§4에서 다룸)" → "(§3.4에서 다룸)" | 수학적 귀납법은 이 글의 3.4 절이다. 4절은 "추론과 증명의 전략"이다 | 고침 |
+| 2-summary.md:389 | 질문정답 | "그 최소 n은 기저 이상(P(0)은 참이므로)이고," → "그 최소 n은 기저보다 크고(P(0)은 참이므로 n ≥ 1)," | P(0) 이 참이면 거짓인 최소 n 은 0 일 수 없다 — "이상"이면 n = 0 도 들어가 다음 줄의 P(n−1) 을 쓸 수 없다. 정답 10 은 "기저보다 크고"라고 적는다 | 고침 |
+| 2-summary.md:437-439 | 이해 | 3.5 의 끝에 "(\"더 강력\"은 쓰기 편하다는 뜻이다 — 증명할 수 있는 범위는 일반 귀납과 같다. Q(k) = \"P(0), ..., P(k)가 모두 참\"으로 두면 강한 귀납이 Q에 대한 일반 귀납이 된다)" | 6절의 "유도할 수 있는 것"이 "강한 귀납법이 일반 귀납법과 동치인 이유"를 드는데 본문에는 "더 강력" · "일반 귀납으로는 안 되는가"만 있어 서로 어긋나 보인다. Q(0) = P(0), Q(k) 에서 강한 귀납의 단계로 P(k+1) 을 얻으면 Q(k+1) 이다(논리) | 고침 |
+| 2-summary.md:456 | 이해 | "Curry-Howard 대응: 증명 ↔ 프로그램, 명제 ↔ 타입 (Ch.16)" → "(타입 이론의 결과 — Ch.16 본문에는 나오지 않는다)" | 이 저장소의 16-plt · 07 장 정리 글에 Curry-Howard 가 없다(찾아봄). 5절 표의 "구성적 증명 → Ch.16 PLT → Curry-Howard 대응" 줄은 그대로 두었다 | 고침 |
+| 2-summary.md:541-542 | 이해 | 5절 표의 "Ch.05 정수론 → √2의 무리수성, 소수의 무한성" → "Ch.04 이산수학 → √2의 무리수성" / "Ch.05 정수론 → 소수의 무한성" | √2 의 증명은 04 장(342줄)에 있고 05 장에는 없다. 이 글의 3.3 도 "Ch.04에서 다뤘으나"라고 적는다 | 고침 |
+| 2-summary.md:377-379 | 구조 | "P(0) 또는 P(1)이 참 … → 모든 n ≥ 0에 대해"는 기저가 P(1) 이면 n ≥ 1 이다. "기저 n₀ 부터"로 맞추는 안 | 같은 줄 안의 어긋남 — 뜻은 통한다 | 제안 |
+| 2-summary.md:405-412 | 구조 | 머지 정렬의 증명은 "크기 k 이하"를 가정하는 강한 귀납인데 3.5(강한 귀납)보다 앞에 온다. 예를 3.5 뒤로 옮기거나 "3.5 의 강한 귀납"이라고 미리 가리키는 안 | 정답 11 이 이 점을 덧붙여 설명한다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 4 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 이 묶음에서 되풀이된 결함의 꼴
+
+- **정리 글의 계산 예가 틀리고 질문이 그 값을 옮겨 적음**: 컨볼루션의 `-2`(맞는 값 `-4`)가 질문의 발췌와 정답에 그대로 들어갔다. 그림의 풀링 출력도 틀렸다 — 본문의 작은 예는 항마다 다시 더한다.
+- **목록의 한 항목만 틀린 줄**: "순수 함수형" 네 언어 · "세대별 GC" 세 구현 · "Diffusion 기반" 세 제품 · "CORE A*/A" 표의 한 학회 — 항목마다 따로 대조한다.
+- **널리 도는 설명이 원 논문과 다름**: ResNet 의 문제를 "기울기 소실"로, 3-pass 의 1차를 "서론의 마지막 문단"으로, Boosting 전체를 "가중치 높이기"로 적은 줄 — 글이 이름을 댄 논문 · 문서를 연다.
+- **다른 장을 가리키는 번호**: "§4"(실은 3.4) · "Ch.16"(그 장에 없는 내용) · "Ch.05"(실은 Ch.04) — 가리킨 장의 정리 글을 찾아본다.
+- **문을 닫은 사이트**: Papers With Code — 자료 목록의 주소는 머리줄(302)만 받아도 드러난다.
+- 일곱 주제 모두 "실행 검증" 표와 정답의 "(직접 계산한 값 — 실행하지 않음)" 줄은 집필 때의 표기라 그대로 두었다.
