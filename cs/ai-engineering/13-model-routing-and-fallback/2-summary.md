@@ -11,7 +11,7 @@ LLM 호출을 모델 하나·제공자 하나에 직접 묶으면 세 가지가 
          └ 모델을 바꾸려면 앱 코드·프롬프트·파서를 같이 바꿔야 한다
 ```
 
-- FrugalGPT(Chen 외 2023) 초록: 유료 LLM API들의 가격 구조가 제각각이고, 요금 차이가 두 자릿수 크기(order of magnitude 둘, 약 100배)까지 날 수 있다.
+- FrugalGPT(Chen 외 2023) 초록: 유료 LLM API들의 가격 구조가 제각각이고, 요금이 자릿수 둘만큼(two orders of magnitude — 약 100배)까지 차이 날 수 있다.
 - 그래서 요청마다 **어느 모델로 보낼지**(라우팅), 실패하면 **어디로 돌릴지**(폴백), 망가진 곳에 **언제 그만 보낼지**(서킷 브레이커)를 한곳에서 정한다.
   - *LLM 게이트웨이*: 앱과 LLM 제공자 사이에서 라우팅·폴백·재시도·한도·기록을 맡는 계층. 라이브러리일 수도, 별도 프록시 서비스일 수도 있다.
 
@@ -85,7 +85,8 @@ LLM 호출을 모델 하나·제공자 하나에 직접 묶으면 세 가지가 
   └─────────────────────┴──────────────────────────────────────────────────────┘
 ```
 
-- 구조화 출력 예(2026-10-08 확인): Anthropic Structured outputs 문서는 숫자 범위(`minimum`·`maximum`)·문자열 길이 제약을 지원하지 않는다고 적는다. OpenAI Structured Outputs 가이드는 `minimum`·`maximum`을 지원 목록에 둔다(미세조정 모델은 미지원). 한쪽에서 API가 막아 주던 범위 검사를 다른 쪽에서는 앱이 해야 한다.
+- 구조화 출력 예(2026-12-23 다시 확인): Anthropic 문서("Structured outputs schema rules")는 숫자 범위(`minimum`·`maximum`·`multipleOf`)를 지원하지 않는다고 적고, 문자열 길이(`minLength`·`maxLength`)는 받되 강제하지 않는다고 적는다. OpenAI Structured Outputs 가이드는 `minimum`·`maximum`을 지원 목록에 둔다(미세조정 모델은 미지원). 한쪽에서 API가 막아 주던 범위 검사를 다른 쪽에서는 앱이 해야 한다.
+- *TTFT*: 첫 토큰까지 걸리는 시간([10](../10-inference-latency-metrics/2-summary.md)).
 - 폴백은 평소에 거의 안 쓰인다. 그래서 차이가 **장애 때만** 드러난다. 폴백 경로도 주 경로와 같은 계약 테스트를 정기적으로 돌린다.
 
 ### 4. 서킷 브레이커 — LLM 호출에서 무엇을 실패로 세나
@@ -106,13 +107,13 @@ LLM 호출을 모델 하나·제공자 하나에 직접 묶으면 세 가지가 
 
 ```text
   사용자 요청 1건
-   └ 게이트웨이 재시도 2회 시도
-       └ 앱 재시도 3회 시도
+   └ 게이트웨이 2회 시도
+       └ 앱 3회 시도
            └ SDK 자동 재시도 (Anthropic SDK 기본: 실패 후 2회 → 3회 시도)
   전면 장애면 제공자 호출 = 3 × 3 × 2 = 18회
 ```
 
-- 공식 SDK도 재시도한다(2026-10-08 확인): Anthropic SDK는 연결 오류·429·5xx를 기본 2회 재시도하고, Gemini Python SDK는 일시 오류를 최대 4회 재시도한다(문서 "Troubleshooting"). OpenAI 문서는 앱에서 재시도를 관리하면 SDK 재시도를 끄거나 한도에 합산하라고 적는다.
+- 공식 SDK도 재시도한다(2026-12-23 다시 확인): Anthropic SDK는 연결 오류·타임아웃·408·409·429·5xx를 기본 2회 재시도하고(응답에 `x-should-retry` 헤더가 있으면 그 값을 따른다), Gemini Python SDK는 일시 오류를 최대 4회 재시도한다(문서 "Troubleshooting"). OpenAI 문서는 워커가 재시도를 관리하면 두 층이 곱해지지 않게 SDK 재시도를 끄라고 적는다 — 예로 워커 시도 3번 × SDK 재시도 2회면 요청이 9번 나간다.
 - 계층마다 곱해지는 원리와 재시도 예산은 [reliability/06-retry-backoff-jitter](../../reliability/06-retry-backoff-jitter/2-summary.md)가 단일 출처다.
 
 ### 실험: 재시도 증폭과 라우터·서킷·폴백 상태 기계
@@ -170,7 +171,7 @@ log.append((t, served, outcome))                     # 응답한 모델을 기�
 
 ### 6. 라우팅 결정을 기록한다
 
-- 요청할 때 지정한 모델과 실제로 응답한 모델을 둘 다 남긴다. OpenTelemetry GenAI 규약에는 `gen_ai.request.model`과 `gen_ai.response.model`이 따로 있다(상태 Development, 2026-10-08 확인).
+- 요청할 때 지정한 모델과 실제로 응답한 모델을 둘 다 남긴다. OpenTelemetry GenAI 규약에는 `gen_ai.request.model`과 `gen_ai.response.model`이 따로 있다(상태 Development, 2026-12-23 다시 확인 — 속성 정의는 `registry/README.md`로 옮겨졌다).
 - 같이 남길 것: 라우팅 이유(규칙·가중·캐스케이드 승격), 폴백 여부, 시도 번호, 제공자·리전.
 - 해석: 사용자를 같은 경로로 고정하는(sticky) 라우팅은 문제를 일부 사용자에게 몰아준다. Anthropic의 2025-09-17 사후 분석은 문맥 창 라우팅 오류에서 라우팅이 sticky라 잘못된 서버로 간 사용자의 후속 요청도 같은 서버로 갔다고 적는다. 경로별로 품질 지표를 나눠 보지 않으면 "일부 사용자만 이상하다"는 신고가 원인과 이어지지 않는다.
 
@@ -214,7 +215,7 @@ Served call(Request req) {
 
 - 재시도는 한 층(여기서는 게이트웨이의 후보 순회)에서만 하고, SDK 자동 재시도는 끈다(OpenAI 문서 권고와 같은 이유).
 - 400은 다른 후보로 돌리지 않는다. 요청 형식·내용 문제는 모델을 바꿔도 대개 그대로다.
-- 거부(refusal)는 400과 따로 다룬다. Anthropic "Stop reasons and fallback"(2026-10-08 확인)은 `refusal`이면 `stop_details`를 읽고 다른 모델로 재시도하라고 안내하고, 일부 모델의 거부는 다른 Claude 모델로 재시도하면 대개 처리된다고 적는다. 같은 모델 재시도는 의미가 적다. 다른 모델로 돌릴지는 서비스 정책과 거부 사유로 정한다.
+- 거부(refusal)는 400과 따로 다룬다. Anthropic "Stop reasons and fallback"(2026-10-08 확인)은 `refusal`이면 `stop_details`를 읽고 다른 모델로 재시도하라고 안내하고, 일부 모델의 거부는 다른 Claude 모델로 재시도하면 대개 처리된다고 적는다. 같은 모델 재시도는 의미가 적다. 다른 모델로 돌릴지는 서비스 정책과 거부 사유로 정한다. 2026-12-23 다시 확인: "Refusals and fallback" 문서는 거부가 HTTP 200으로 와서 오류 처리와 자동 재시도에 걸리지 않는다고 적고, 폴백을 서버 쪽(요청의 `fallbacks`)이나 클라이언트 쪽에서 하라고 안내한다.
 
 ### 2. 폴백 경로 점검표
 
@@ -244,7 +245,7 @@ Served call(Request req) {
 
 - 현상: 제공자 장애 순간 호출 수가 평소의 수 배로 치솟고, 회복 뒤에도 429가 이어진다.
 - 보이는 형태: 사용자 요청 수 대비 제공자 호출 수 비율이 급등. 실험 [A]에서 3 × 3 × 2 = 18배.
-- 원인: 층마다 독립적으로 재시도한다. 공식 SDK도 기본 재시도를 한다(Anthropic 2회 등). 실패 요청도 한도를 먹는다([11](../11-llm-api-client-contract/2-summary.md)).
+- 원인: 층마다 독립적으로 재시도한다. 공식 SDK도 기본 재시도를 한다(Anthropic 2회 등). 실패 요청도 한도를 먹을 수 있다([11](../11-llm-api-client-contract/2-summary.md)).
 - 대처: 재시도는 한 층에서만 하고 나머지 층은 끈다. 재시도 예산(전체 중 재시도 비율 상한)을 둔다. 서킷이 열리면 재시도하지 않고 바로 폴백한다.
 
 ### 3. 어느 모델로 라우팅됐는지 기록 안 함 → 품질 회귀 원인 추적 불가 (⚠ 커리큘럼)
@@ -290,14 +291,14 @@ Served call(Request req) {
   - [26-ai-incidents](../26-ai-incidents/2-summary.md) — Anthropic 2025-09-17 사후 분석(문맥 창 라우팅 오류·sticky 라우팅) 사례
   - [api-design/19-api-gateway-and-bff](../../api-design/19-api-gateway-and-bff/2-summary.md), [reliability/28-bulkhead](../../reliability/28-bulkhead/2-summary.md)
 - 논문
-  - Chen·Zaharia·Zou, "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance", arXiv 2023-05-09 — 요금 차이 두 자릿수 크기(약 100배), 프롬프트 적응·LLM 근사·LLM 캐스케이드, 최대 98% 비용 절감 <https://arxiv.org/abs/2305.05176>
+  - Chen·Zaharia·Zou, "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance", arXiv 2023-05-09 — 요금 차이 자릿수 둘(약 100배), 프롬프트 적응·LLM 근사·LLM 캐스케이드, 최대 98% 비용 절감 <https://arxiv.org/abs/2305.05176>
   - Ong 외, "RouteLLM: Learning to Route LLMs with Preference Data", arXiv 2024-06-26 — 사람 선호 데이터로 학습한 강·약 라우터, 일부 경우 2배 넘는 비용 절감 <https://arxiv.org/abs/2406.18665>
-- 문서(모두 2026-10-08 확인)
-  - OpenAI "Rate limits" — SDK 자동 재시도(429·503)와 앱 재시도 합산, SDK 재시도를 끄거나 한도에 포함 <https://developers.openai.com/api/docs/guides/rate-limits>
-  - Anthropic "Errors" — SDK 기본 2회 재시도(연결 오류·429·5xx), `max_retries` <https://platform.claude.com/docs/en/api/errors>
+- 문서(2026-10-08 확인, 2026-12-23 다시 확인)
+  - OpenAI "Rate limits" — SDK 자동 재시도(429·503), 재시도를 직접 관리하면 SDK 재시도를 끔(워커 3번 × SDK 2회 = 9번) <https://developers.openai.com/api/docs/guides/rate-limits>
+  - Anthropic "Errors" — SDK 기본 2회 재시도(연결 오류·타임아웃·408·409·429·5xx, `x-should-retry` 우선), `max_retries` <https://platform.claude.com/docs/en/api/errors>
   - Gemini API "Troubleshooting" — Python SDK 일시 오류 재시도 최대 4회 <https://ai.google.dev/gemini-api/docs/troubleshooting>
-  - Anthropic "Structured outputs"(숫자·문자열 제약 미지원) <https://platform.claude.com/docs/en/build-with-claude/structured-outputs> · OpenAI "Structured Outputs"(minimum·maximum 지원) <https://developers.openai.com/api/docs/guides/structured-outputs>
-  - OpenTelemetry GenAI semantic conventions — metrics(`gen_ai.request.model`·`gen_ai.response.model`, 상태 Development) <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-metrics.md>
+  - Anthropic "Structured outputs schema rules"(숫자 제약 미지원, 문자열 길이는 받되 강제하지 않음 — 2026-10-08에는 "Structured outputs" 한 쪽에 있었다) <https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules> · "Refusals and fallback" <https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback> · OpenAI "Structured Outputs"(minimum·maximum 지원) <https://developers.openai.com/api/docs/guides/structured-outputs>
+  - OpenTelemetry GenAI semantic conventions — 속성 `gen_ai.request.model`·`gen_ai.response.model`(상태 Development) <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/README.md> (2026-12-16부터 `gen-ai-metrics.md`는 없고 속성·지표 정의가 `registry/` 아래에 있다)
   - Anthropic, "A postmortem of three recent issues", 2025-09-17 — 문맥 창 라우팅 오류(08-05 Sonnet 4 요청의 0.8% → 08-29 부하 분산 변경 → 08-31 최악 시간대 Sonnet 4 요청의 16%), sticky 라우팅 <https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues>
 - 실험 목록 (코드: scratchpad `ai/09/routing_sim.py`, `python:3.12-slim` Python 3.12.14, `--network none --cpus=2`, 2026-10-08)
   - [A] SDK·앱·게이트웨이 시도 횟수 조합 5가지의 전면 장애 시 제공자 호출 수
