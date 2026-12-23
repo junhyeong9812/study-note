@@ -323,4 +323,4 @@ log_msg!(logger, Level::Debug, "http::server", "무시됨");          // 버려�
 - `let _ = Span::new(..)` 처럼 이름 없이 `_` 에 받으면 값이 그 문장 끝에서 바로 drop 된다 — 스팬이 곧바로 끝나 버린다. `_span` 처럼 이름을 주어야 범위 끝까지 산다(rustc 1.92 로 확인).
 - `tracing::info!(path = %req.path(), …)` 의 `%` 는 `Display` 로, `?user` 의 `?` 는 `Debug` 로 필드를 기록하는 표기다.
 - async 함수는 `.await` 마다 멈췄다 재개된다. `#[tracing::instrument]` 나 `.instrument(span)` 으로 스팬을 붙인 future 는 poll 될 때마다 스팬에 들어가고 멈출 때 나온다. 반대로 `span.enter()` 의 가드를 `.await` 너머까지 쥐고 있으면 기록이 틀어진다고 `tracing` 문서가 경고한다.
-- 「동작 방식 (6)」의 `.json()` 은 `tracing-subscriber` 의 `json` feature 를 켜야 쓸 수 있다. `#[tracing::instrument]` 는 함수의 인자를 `Debug` 로 기록하므로 인자 타입(`Request`)에 `Debug` 가 없으면 `skip(req)` 로 뺀다.
+- 「동작 방식 (6)」의 `.json()` 은 `tracing-subscriber` 의 `json` feature 를 켜야 쓸 수 있다. `#[tracing::instrument]` 는 함수의 인자를 모두 필드로 기록하는데, 정수 · 문자열 같은 기본 타입이 아니면 `Debug` 로 찍으므로 인자 타입(`Request`)에 `Debug` 가 없으면 `skip(req)` 로 뺀다.

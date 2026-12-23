@@ -380,7 +380,7 @@ Rust 의 정수 나눗셈 `/` 는 0 쪽으로 버리고, `%` 는 왼쪽 피연�
 
 ## 더 들어가면
 
-- 단위 테스트는 같은 모듈 트리 안에 있으므로 `pub` 이 아닌 비공개 함수도 시험할 수 있고, 통합 테스트는 `pub` 항목만 쓸 수 있다(The Rust Programming Language 11.3 절). 또 `tests/` 의 통합 테스트는 라이브러리 crate 에만 걸 수 있다 — `src/main.rs` 뿐인 바이너리 crate 의 함수는 `tests/` 에서 `use` 로 가져올 수 없다.
+- 단위 테스트는 같은 모듈 트리 안에 있으므로 `pub` 이 아닌 비공개 함수도 시험할 수 있고, 통합 테스트는 `pub` 항목만 쓸 수 있다(The Rust Programming Language 11.3 절). 또 `src/main.rs` 뿐인 바이너리 crate 의 함수는 `tests/` 에서 `use` 로 가져올 수 없다 — 그런 crate 의 통합 테스트는 지어진 실행 파일을 돌려 보는 꼴로 쓰고, 함수를 직접 부르려면 라이브러리 crate(`src/lib.rs`)로 옮긴다.
 - `#[should_panic(expected = "3자리")]` 처럼 패닉 메시지 일부를 함께 확인하는 꼴이 있다.
 - 테스트 함수가 `Result<(), E>` 를 돌려주게 짜면 `?` 를 쓸 수 있고, `Err` 를 돌려주면 실패로 센다. 이런 테스트에는 `#[should_panic]` 을 붙일 수 없다.
 - `cargo test` 는 기본으로 테스트를 여러 스레드에서 나란히 돌리며, `-- --test-threads=1` 로 하나씩 돌릴 수 있다.

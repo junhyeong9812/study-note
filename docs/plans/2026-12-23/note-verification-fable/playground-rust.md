@@ -518,3 +518,13 @@
 - 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 질문 수(9 · 10 · 9 · 10 · 10)와 정답 수가 고치기 전과 같음 · 파일 목록 같음 · `1-question.md` 는 다섯 주제 모두 고치지 않음.
 - 제목에 틀린 수가 든 곳 하나: `rust-practical/09-testing/3-answer.md` 의 퀴즈 3 정답 제목("11 성공 … 열한 검사")은 12 가 맞다. 제목 줄이라 그대로 두고 본문에 한 줄을 적었다 — 제목을 고칠지는 따로 정한다.
 - 이 갈래에서 되풀이되는 꼴(묶음 01 ~ 03 에 더해): ⑧ 「예상」으로 적힌 퀴즈 출력이 돌려 보면 다르다 — 빈 `f64` 합의 `-0`(Rust 1.82 부터) · 검사 수를 잘못 센 합. 정답 코드는 빠짐없이 돌려 출력과 견준다. ⑨ 원본이 문자열로만 찍는 「실제 크레이트 사용법」은 그대로는 돌지 않는 곳이 있다 — 켜지 않은 feature 의 메서드(`.json()`) · 기본으로는 켜지지 않는 동작(config 의 `__` 중첩). 작은 프로그램을 지어 원본의 꼴 그대로 돌려 본다. ⑩ 원본 `Cargo.toml` 주석의 판이 그 사이 올랐다(sqlx 0.9 · config 0.15 · toml 1.x) — 지워진 feature 이름까지 CHANGELOG 로 본다. ⑪ derive 한 `PartialOrd` 를 「선언 차례」로 풀이한 글 — 판별값을 직접 적은 enum 에서는 판별값을 따른다.
+
+### 묶음 04 의 교차 대조
+
+사실 · 질문정답 · 낡음으로 고친 것을 모두 출처를 새로 받고 rustc 1.92.0 · config 0.15.27 · tracing-subscriber 0.3.24 · env_logger 0.11 로 다시 돌려 대조했다(sqlx 는 소스와 문서로만 대조했다). 아래 셋은 새로 쓴 문장이 지나치게 넓어 바로잡았고, 나머지는 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `rust-practical/09-testing/2-summary.md`:383 | 사실 | "`tests/` 의 통합 테스트는 라이브러리 crate 에만 걸 수 있다" → 바이너리 crate 에서 안 되는 것은 함수를 `use` 로 가져오는 일이고, 실행 파일을 돌려 보는 통합 테스트는 쓸 수 있다 | `book:ch11-03-test-organization.md` "we can’t create integration tests in the _tests_ directory and bring functions defined in the _src/main.rs_ file into scope with a `use` statement" · 돌림 — 라이브러리가 없는 패키지의 `tests/bin.rs` 에서 `env!("CARGO_BIN_EXE_…")` 로 실행 파일을 돌린 테스트가 통과 | 고침 |
+| `rust-practical/10-logging/2-summary.md`:326 | 사실 | "`#[tracing::instrument]` 는 함수의 인자를 `Debug` 로 기록하므로" → 기본 타입이 아닌 인자를 `Debug` 로 찍는다 | `tracing:tracing-attributes/src/lib.rs` "Arguments that are `tracing` [primitive types] implementing the [`Value` trait] will be recorded as fields of that type. Types which do not implement `Value` will be recorded using [`fmt::Debug`]." | 고침 |
+| `rust-practical/11-config/2-summary.md`:318 | 사실 | "구분자를 지정하지 않으면 중첩을 풀지 않는다" → "이름 속 밑줄을 중첩으로 풀지 않는다" | 돌림 — `with_prefix("APP")` 만 준 채로 이름에 점이 든 `APP_DATABASE.URL` 을 주면 `database.url` 이 덮인다(`APP_DATABASE__URL` 은 덮지 못한다) | 고침 |
