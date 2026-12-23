@@ -248,3 +248,70 @@ JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `java AgentEval.java`, 2026-
 ### 출처 대조
 
 다른 모델이 2026-12-23에 원문을 새로 받아 대조했다 — "Demystifying evals" 전문, τ-bench의 PDF와 ar5iv 본문, Chen 외와 SWE-bench의 ar5iv 본문, 세 논문의 arXiv 쪽. 정리 글의 사실 문장 약 110개와 질문 · 정답 · 단계 학습을 보았다. 실험 넷은 JDK 21.0.5로 다시 돌려 출력이 글의 블록과 줄까지 같았고, A의 참값과 A2 · C의 계산값은 Python으로 따로 셈해 같은 값을 얻었다. 정리 글에서 고친 내용은 일곱이다. (1) n=10 · k=8에서 값을 내는 과제를 "8번 넘게"로 적은 곳을 "8번 이상"으로. (2) SWE-bench가 두 목록의 테스트를 모두 통과해야 해결로 센다는 근거를 부록 A.4의 문장으로 바꾸고, 확인하지 못한 것에서 뺌. (3) "만든 것을 채점하라"는 권고를 출처의 세기("it's often better")로 낮춤. (4) "거의 100%와 하나라도 실패하면 차단은 함께 쓸 수 없다"는 단정에 조건을 더함 — 과제 수와 성공률에 달렸고, 30개에서 잘못 막는 비율이 5% 아래이려면 과제별로 약 99.83%를 넘어야 한다. (5) 들머리의 "절반 가까이 막힌다"에 실험의 조건을 더함. (6) pass@k와 pass^k가 k에 따라 움직인다는 말과 `(c/n)^k`의 치우침에 p가 0이나 1인 경우의 단서를 더함. (7) τ-bench 실패의 셋째 유형 비율(약 19%)을 채움. 정답은 (3) · (4) · (6)에 맞춰 세 줄을 고쳤고 단계 학습은 고치지 않았다. 남은 약한 곳: 채점기와 운영 절차의 근거가 대부분 Anthropic 글 하나에 기대고, 실험은 손으로 만든 기록과 정해 둔 성공률이라 실제 에이전트 · 모의 사용자 · 모델 채점기의 동작은 확인하지 않았다.
+
+## 43-neural-network-layers — 신경망의 층 (2026-12-23)
+
+### 범위
+
+- 완전 연결 층(`W·x + b`와 파라미터 수), 활성화 함수(없으면 선형 층 하나 · XOR · 포화하는 것과 하지 않는 것 · ReLU의 약점 · GELU), 보편 근사 정리가 말하는 것과 말하지 않는 것, 열화 문제와 잔차 연결(차이를 배우기 · 차원 조건 · 기울기 인자의 1), 층 정규화(식 · 배치 정규화와의 차이 · ε), 트랜스포머 블록의 조립(피드포워드 · 잔차 스트림 · 뒤 정규화와 앞 정규화), 파라미터 수 세기(부품마다의 식 · 가중치 묶기 · 버퍼)와 GPT-2 small로 한 대조. 동작 수준까지다.
+- 읽는 자리는 02 뒤, 03 앞이다. 폴더 번호는 43이라 커리큘럼에 새 소절 "22.10 신경망의 층"을 더해 그 아래에 줄을 두었다(요지 칸에 읽는 자리를 적음). 커리큘럼의 "권장 학습 순서" 줄은 고치지 않았다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(437줄) · `3-answer.md` · `4-study.md`(절 12개 + 통합, 새 질문 하나) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 잔차 연결 · residual · 층 정규화 · layer norm · ReLU · GELU · 활성화 함수 · MLP · 피드포워드 · 완전 연결을 찾았다. `ai-engineering/02` · `03` · `06`에는 낱말이 한 번씩만 나오고(06편 적용 2의 "피드포워드" 등) 설명이 없었다. `playground/cse/02-linear-algebra`("딥러닝 = 선형 변환 + 비선형 활성화의 반복" 한 줄)와 `playground/cse/20-computer-vision`(ResNet의 잔차 연결을 몇 줄로 소개)은 얕은 소개라 주제 전체를 썼다. `data-analysis`의 "잔차"는 회귀의 잔차로 다른 뜻이다.
+- 다시 쓰지 않고 가리킨 것: 계산 그래프 · 연쇄 법칙 · 기울기 소실과 폭주 · 학습률(`ai-engineering/02`) · 내적과 행렬곱(`math/13`) · 어텐션 식 · 멀티헤드의 `d_k = d_model / h` · 인과 마스크(`ai-engineering/06`) · 임베딩(`ai-engineering/05`) · safetensors의 형식과 원소당 바이트(`ai-engineering/27`) · KV 캐시(`ai-engineering/08`) · LoRA의 `r(d + k)`(`ai-engineering/24`) · 0 나누기와 수치 오차(`architecture/03` · `math/15`).
+- 02편 실험 C의 σ 사슬을 그대로 이어 받아 잔차만 더했다(같은 값 3.875e-07이 다시 나온다).
+- 범위 밖이라 쓰지 않은 것: 합성곱 층 · 순환 층 · 드롭아웃 · 가중치 초기화의 식 · 배치 정규화의 자세한 동작 · SwiGLU와 RMSNorm의 식(이름과 자리만 한 줄).
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- Goodfellow · Bengio · Courville, 『Deep Learning』 6장(웹 판 HTML에서 글자를 뽑아 읽음) — 6장 머리, 6.1(XOR · 식 6.2~6.6 · 그림 6.1 · 6.3의 설명), 6.3(한쪽 미분), 6.3.1, 6.3.2, 6.4, 6.4.1. <https://www.deeplearningbook.org/contents/mlp.html>
+- Jurafsky · Martin, SLP3 초안(표지의 날짜 2026-08-19) 6장 PDF — 6.1, 6.3, 6.3.1(식 6.14) · 7장 PDF — 7.2, 7.2.1, 7.2.2, 7.2.3. <https://web.stanford.edu/~jurafsky/slp3/>
+- He 외, arXiv 1512.03385v1(PDF) — 초록, 1절, 3.1 · 3.2절, 4.1절, 그림 1, 표 2. <https://arxiv.org/abs/1512.03385>
+- Ba 외, arXiv 1607.06450v1(PDF) — 초록, 2 · 3절(식 2 · 3), 5.1절(표 1 · 식 7), 6절 머리(게인 1 · 편향 0으로 시작). <https://arxiv.org/abs/1607.06450>
+- Vaswani 외, arXiv 1706.03762v7(PDF) — 3.1, 3.3, 3.4. <https://arxiv.org/abs/1706.03762>
+- Hendrycks · Gimpel, arXiv 1606.08415v5(PDF) — 초록, 1 · 2절. <https://arxiv.org/abs/1606.08415>
+- Xiong 외, arXiv 2002.04745v2(PDF) — 초록과 1절. <https://arxiv.org/abs/2002.04745>
+- Radford 외, GPT-2 논문(PDF) — 2.3절, 표 2. <https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf>
+- openai/gpt-2 저장소(커밋 `9b63575e`) — `src/model.py` 전문, `README.md`(파라미터 수 정정의 각주), `model_card.md`, `download_model.py`. <https://github.com/openai/gpt-2>
+- Hugging Face `openai-community/gpt2`(커밋 `607a30d7`) — `config.json`, `model.safetensors`의 앞 64 KiB(헤더)와 `h.0.attn.bias`의 바이트(범위 요청), 파일 크기(응답 헤더). <https://huggingface.co/openai-community/gpt2>
+- huggingface/safetensors `README.md` — Format 절. <https://github.com/huggingface/safetensors>
+
+### 돌린 실험과 돌리지 못한 것
+
+Python 3.12.3(표준 라이브러리만) · JDK 21.0.5 temurin · Linux x86_64, 2026-12-23. Python 쪽은 두 번 돌려 출력이 같았고 글의 블록은 그 출력을 줄 단위로 대조해 옮겼다.
+
+- A. XOR — 선형 모델의 최소제곱 해(경사 하강으로 구함), 활성화 없는 2층과 합친 1층의 차이(seed 43), Goodfellow 외의 은닉 2칸 ReLU 해.
+- B. sigmoid · tanh · ReLU · GELU의 값과 기울기(중앙 차분), GELU의 정확식과 tanh 근사식의 최대 차이.
+- C. σ 사슬(깊이 1~40)의 그냥 · 잔차 기울기, 폭 32 tanh 스택(깊이 1~64)의 그냥 · 잔차 · 잔차 + 앞 정규화의 기울기 배율과 출력 크기(가중치 N(0, g²/폭), g = 0.5 · 2.0, seed 1~5의 중앙값). 층 정규화의 역방향 식은 중앙 차분과 대조했다(최대 차이 3.2e-10).
+- D. 층 정규화의 스케일 · 이동 불변, 배치 통계 정규화와의 대비, 상수 · 거의 상수 벡터와 ε(seed 44).
+- E. GPT-2 small의 파라미터 수를 식으로 세고 safetensors 헤더의 텐서 모양과 대조(차이 0). `h.0.attn.bias`가 하삼각 1 · 나머지 0임을 바이트로 확인. 원소 합 × 4 + 헤더 길이가 파일 크기와 같음을 확인.
+- F. 설정에서 파라미터 수와 F32 · F16 크기를 내는 Java 코드(GPT-2의 네 크기 + 출력층을 따로 센 경우).
+- 돌리지 못한 것: 실제 학습(열화 문제 · 뒤 정규화와 앞 정규화의 학습 비교 · 꺼진 ReLU), GPT-2 가중치를 올린 추론. 이 부분은 논문과 교재를 인용했고 글의 실험 목록에 "돌리지 않은 것"으로 적었다. 실험 C는 무작위 가중치에서 기울기가 지나가는 길만 본 것이라고 글에 밝혔다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/02-gradient-descent-and-backprop/2-summary.md` — "관련 주제·근거"의 후속 목록 맨 앞에 `[43편](../43-neural-network-layers/2-summary.md) — 계산 그래프의 노드가 되는 층 · 활성화 · 잔차 연결`. 5절 "기울기 소실·폭주"의 끝에 "깊은 망이 이것을 피하는 구조는 43편"도 알맞다.
+- `cs/ai-engineering/06-transformer-and-attention/2-summary.md` — "관련 주제·근거"의 선행 목록에 `[43편] — 어텐션을 감싸는 피드포워드 층 · 잔차 연결 · 층 정규화`. 적용 2의 "어텐션 밖의 연산(투영·피드포워드)" 줄에도 알맞다.
+- `cs/ai-engineering/03-cross-entropy-and-perplexity/2-summary.md` — "관련 주제·근거"의 선행 목록에 43편(읽는 자리가 03 앞이다).
+- `cs/ai-engineering/08-kv-cache-and-inference-memory/2-summary.md` — "2. 무엇을 얼마나 저장하나"나 "관련 주제·근거"에 `[43편] — 가중치 쪽의 크기(파라미터 수 세기)`.
+- `cs/ai-engineering/24-fine-tuning-vs-rag-decision/2-summary.md` — "3. LoRA" 절의 `W0 : d × k` 줄 근처에 `[43편] — 이 행렬이 어느 층의 것인지`.
+- `cs/ai-engineering/27-quantization-and-model-formats/2-summary.md` — "1. 가중치당 비트" 절의 "가중치 수"에 43편 7절(같은 브랜치의 새 글이지만 앞선 커밋을 고치지 않으려고 두었다).
+- `cs/math/13-linear-algebra-essentials/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[ai-engineering/43] — 행렬곱이 층 하나가 되는 자리`.
+
+### 확인하지 못한 것
+
+- 『Deep Learning』은 웹 판 HTML에서 글자를 뽑아 읽었다. 수식의 위 · 아래 첨자가 풀려 있어 식 6.4~6.6의 행렬 값은 본문의 풀이(은닉값 · 출력)와 실험 A3의 결과로 맞춰 보았다.
+- 논문의 PDF는 `pdftotext`로 글자를 뽑아 읽었다. Ba 외의 식 3과 표 1은 줄이 흩어져 있어 앞뒤 문장과 함께 읽었다. Hendrycks · Gimpel의 PDF는 변환 때 경고가 났으나 초록과 2절은 읽혔다.
+- 보편 근사 정리 · ReLU의 기본 권고 · 편향을 0.1로 시작하라는 말은 2016년 교재의 서술이다. 원 논문(Hornik 외 · Cybenko · Leshno 외)은 열지 않았다.
+- "지금의 LLM 대부분이 SwiGLU를 쓴다" · "많은 망이 RMSNorm을 쓴다"는 SLP3의 서술을 옮긴 것이고 개별 모델의 설정은 확인하지 않았다.
+- 잔차 스트림이라는 관점의 원출처(Elhage 외 2021)는 열지 않고 SLP3 7.2가 소개한 꼴로만 적었다.
+- 해석 · 계산으로 밝힌 곳: `x + F(x)`의 미분이 `1 + F′(x)`라 인자에 1이 남는다는 것(He 외는 기울기 소실이 원인일 것 같지 않다고 적는다 — 글에 "흔한 오해"로 함께 적음), 앞 정규화에서 끝에 층 정규화가 하나 더 있는 까닭, 잔차 사슬의 값이 2.24 근처에서 멈추는 까닭, 블록 하나가 `12d² + 13d`라는 식, 장애 5(구조 설정이 다르면 오류 없이 다른 함수가 된다 — 사례의 출처 없이 실험 B · D의 값으로 든 것).
+- 파라미터 수의 식은 GPT-2 꼴에 맞춘 것이다. 논문 표 2의 층 수 · 차원으로 낸 네 값이 모델 카드의 124 · 355 · 774 million · 1.5 billion과 맞는 것까지 보았고, 큰 세 모델의 파일 헤더는 받지 않았다.
+- HF 파일의 `attn.bias`가 "학습되지 않는 버퍼"라는 것은 값(하삼각 1)과 공식 TF 코드에 그런 변수가 없다는 것으로 판단했다. 그 파일을 만든 변환 코드는 열지 않았다.
+- 단계 학습(`4-study.md`)은 검사기만 통과시켰고 사이트의 읽기로는 확인하지 않았다.
