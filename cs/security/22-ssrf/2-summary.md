@@ -48,7 +48,7 @@ https://img.partner.example/a.png                       naive=ALLOW guarded=DENY
 file:///etc/passwd                                      naive=DENY  guarded=DENY scheme=file
 ```
 
-- `naive`(문자열에 `partner.example` 포함 검사)는 허용 목록을 쉽게 속는다: `...attacker.test`가 `partner.example`을 포함하면 통과.
+- `naive`(문자열에 `partner.example` 포함 검사)는 쉽게 속는다: `...attacker.test`로 끝나는 호스트라도 문자열에 `partner.example`이 들어 있으면 통과한다.
 - `guarded`는 세 단계로 막는다: ① 스킴 허용 목록(`https`만) ② 호스트 이름 허용 목록 ③ 이름을 해석한 **모든 주소**가 내부 대역이 아닌지. `img.partner.example`은 허용 이름인데 `10.0.0.5`로 해석되어 거부됐다.
 
 ### 3. 왜 "이름"이 아니라 "해석된 주소"를 검사하나 — DNS rebinding

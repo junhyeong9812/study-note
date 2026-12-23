@@ -52,6 +52,7 @@
 ```
 
 - Chrome 80 롤아웃부터 **SameSite 미지정 쿠키는 Lax로 취급**된다(Lax-by-default). 명시한 쿠키는 그 값대로다.
+  - 이 기본값은 Chrome 계열의 동작이다. MDN 호환성 데이터(`Set-Cookie`의 `SameSite` `Lax_default`, 2026-12-23 조회)로는 Firefox는 설정(`network.cookie.sameSite.laxByDefault`)을 켜야 하고 Safari는 지원하지 않는다. 그래서 세션 쿠키에는 `SameSite`를 명시한다.
 - `SameSite=None`은 `Secure`가 없으면 거부된다. `Secure`는 "secure 채널"에서만 보내라는 뜻이고, 무엇이 secure인지는 브라우저가 정한다(보통 HTTPS, RFC 6265bis §4.1.2.5). 단 Chrome은 `http://127.0.0.1`·`localhost`를 보안 문맥으로 보아, 아래 실험에서는 http로도 `Secure` 쿠키가 저장·전송되었다.
 - 로컬 브라우저 실험(headless Chrome 151.0.7922.173, 2026-10-07): bank=`127.0.0.1:A`, 공격 페이지=`localhost:B`(호스트가 달라 다른 사이트). 저장된 쿠키:
 
@@ -163,7 +164,7 @@ if (site != null && !site.equals("same-origin") && !site.equals("same-site") && 
 
 - **현상**: 공격 페이지를 연 로그인 사용자의 계정에서 이체가 일어난다.
 - **보이는 형태**: 서버 로그에 교차 사이트에서 온 상태 변경 요청, `Referer`/`Origin`이 외부.
-- **원인**: 상태 변경을 GET으로 처리 + SameSite 미설정(또는 토큰 없음). `<img src=".../transfer?to=...">`로 유발.
+- **원인**: 상태 변경을 GET으로 처리 + SameSite 미설정(또는 토큰 없음). `<img src=".../transfer?to=...">`로 유발. 미지정 쿠키가 `<img>` 요청에 붙으려면 브라우저에 Lax-by-default가 없고 제3자 쿠키도 막지 않아야 한다(위 실험의 Chrome은 `s_default`를 `<img>` GET에 싣지 않았다. Safari와 Firefox는 Lax-by-default가 없어도 기본 설정에서 제3자 쿠키를 막거나 사이트별로 나눠 둔다). Chrome에서도 쿠키가 `SameSite=None`이면 붙고, 최상위 내비게이션 GET이면 Lax 쿠키도 붙는다.
 - **대처**: 상태 변경은 비안전 메서드로, CSRF 토큰, `SameSite=Lax` 이상. 실험에서 토큰 보호 엔드포인트는 `403`.
 
 ### 2. CSRF 토큰을 빼먹었는데 성공한다
@@ -218,7 +219,7 @@ if (site != null && !site.equals("same-origin") && !site.equals("same-site") && 
   - Chromium SameSite FAQ — Chrome 80 롤아웃 Lax-by-default, Lax+POST("at most 2 minutes old", 임시 완화책), None;Secure <https://www.chromium.org/updates/same-site/faq/>
   - WHATWG HTML §7.1.1.1 Sites(scheme 포함) <https://html.spec.whatwg.org/multipage/browsers.html#sites> · RFC 6749 §10.12 CSRF(`state`) <https://www.rfc-editor.org/rfc/rfc6749#section-10.12> · Spring Security CSRF·"AuthorizationFilter Is Last By Default" <https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html> <https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html>
   - W3C Fetch Metadata Request Headers — `Sec-Fetch-Site` 정의 <https://w3c.github.io/webappsec-fetch-metadata/> (WHATWG Fetch는 요청에 이 헤더를 붙이는 단계만 참조)
-  - Spring Security Reference(7.0.x) — CSRF 기본 ON, HttpSessionCsrfTokenRepository·CookieCsrfTokenRepository, XorCsrfTokenRequestAttributeHandler, `spa()`, AccessDeniedException <https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html> · 보호 제외 메서드: `CsrfFilter.DefaultRequiresCsrfMatcher`(GET·HEAD·TRACE·OPTIONS), `CsrfConfigurer.spa()` `@since 7.0`(spring-security main 소스)
+  - Spring Security Reference(7.2판) — CSRF 기본 ON, HttpSessionCsrfTokenRepository·CookieCsrfTokenRepository, XorCsrfTokenRequestAttributeHandler, `spa()`, AccessDeniedException <https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html> · 보호 제외 메서드: `CsrfFilter.DefaultRequiresCsrfMatcher`(GET·HEAD·TRACE·OPTIONS), `CsrfConfigurer.spa()` `@since 7.0`(spring-security main 소스)
   - CWE-352 <https://cwe.mitre.org/data/definitions/352.html>
 - 실험 목록(2026-10-07, 로컬 127.0.0.1/localhost + headless Chrome만, 가짜 세션)
   - A. SameSite 쿠키 첨부 — bank=`127.0.0.1:A`, 공격=`localhost:B`, Chrome 151: `<img>` GET / 폼 POST / 최상위 내비 GET별 Strict·Lax·None·미지정 쿠키 첨부 여부, 서버의 `sec-fetch-site`·`origin` 로그. 점검 재실행에서 CDP 원값(미지정 = `sameSite` 없음)과 Lax+POST 2분 경계(0초 붙음·126초 빠짐) 추가 확인

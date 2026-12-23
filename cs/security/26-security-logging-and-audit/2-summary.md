@@ -34,7 +34,7 @@
 ```text
   앱 로그(debug)   : 개발자가 디버깅. 샘플링·레벨 조정으로 버려질 수 있다. 짧은 보존.
   메트릭          : 수치 집계(초당 401 수). 개별 사건은 모른다.
-  트레이스        : 요청 하나의 경로·지연. head 샘플링이면 그 요청이 아예 없을 수 있다.
+  트레이스        : 요청 하나의 경로·지연. head 샘플링(요청이 시작될 때 남길지 버릴지를 정하는 방식)이면 그 요청이 아예 없을 수 있다.
   감사 로그(audit) : "누가 무엇을 했다"의 법적·보안적 사실. 지우면 안 되고, 보존 기한이 정해진다.
 ```
 
@@ -122,7 +122,7 @@ enforce 전환 가능? false  ← 무서명 호출자가 남아 있다
 - **해시 체인 / 머클 트리** — 변조 탐지. 체인은 연결 리스트, 다중 증명은 트리. [data-structure/27-merkle-tree](../../data-structure/27-merkle-tree/2-summary.md) · [algorithm/12-hash-functions](../../algorithm/12-hash-functions/2-summary.md)
 - **HMAC** — audit/enforce가 판정하는 요청 서명. [security 05-mac-and-hmac](../05-mac-and-hmac/2-summary.md)
 - **상수 시간 비교** — 서명 대조는 `MessageDigest.isEqual`로. 타이밍 누출을 줄인다(05번).
-- **append-only 저장 + 집합(폐기·허용 목록)** — 감사 테이블은 추가만, 로그 필드 필터는 허용/거부 목록.
+- **append-only 저장 + 집합(허용·거부 목록)** — 감사 테이블은 추가만, 로그 필드 필터는 허용/거부 목록.
 - **인가 결정 흐름** — audit/enforce는 "판정하되 막느냐"의 분기. fail-safe 기본값(security/01).
 
 ## 적용 — 풀어나가는 법
@@ -131,13 +131,13 @@ enforce 전환 가능? false  ← 무서명 호출자가 남아 있다
 
 1. **감사 사건과 앱 로그를 분리**한다. 감사는 업무 트랜잭션과 같은 DB 트랜잭션에 추가만 하는 테이블로(reliability/18 §4가 정본).
 2. 로그에 넣기 전 **제어 문자를 막고**, 가능하면 구조화(JSON) 로그를 쓴다(§3 실험).
-3. **남기지 말 것 목록**(OWASP Data to exclude)을 공용 redaction으로 강제한다(27번).
+3. **남기지 말 것 목록**(OWASP Data to exclude)을 공용 redaction(로그에 쓰기 전에 민감한 값을 가리거나 빼는 처리)으로 강제한다(27번).
 4. 보안 기능을 켤 때는 **audit → enforce** 순서(원본), 전환은 로그로 판정.
 5. 보존 기한을 정하고(27번), 기한 전 파기·기한 후 보관을 둘 다 막는다.
 
 ### 2. 감사와 업무를 한 트랜잭션에 (Java, Spring + JDBC)
 
-- 환불과 감사 기록을 같은 트랜잭션에 묶어 "있어야 할 기록이 없거나, 없던 일이 기록되는" 틈을 없애는 코드는 [reliability/18-logs-traces-audit-roles](../../reliability/18-logs-traces-audit-roles/2-summary.md) §2가 정본이다(여기서 중복하지 않는다).
+- 환불과 감사 기록을 같은 트랜잭션에 묶어 "있어야 할 기록이 없거나, 없던 일이 기록되는" 틈을 없애는 코드는 [reliability/18-logs-traces-audit-roles](../../reliability/18-logs-traces-audit-roles/2-summary.md)의 적용 §2가 정본이다(여기서 중복하지 않는다).
 
 ### 3. 로그 주입 방어 (Java 21)
 
@@ -172,7 +172,7 @@ auth.mode=enforce      # 무서명 거절
 # 무서명 경고 추이 (enforce 전환 판정)
 grep -c 'auth=unsigned' app.log
 # 로그에 들어가면 안 되는 값이 새는지 (헤더·토큰·카드 패턴)
-grep -E 'password=|authorization: bearer|[0-9]{13,16}' app.log | head
+grep -iE 'password=|authorization: bearer|[0-9]{13,16}' app.log | head
 ```
 
 ## 장애 시나리오와 대처
@@ -203,7 +203,7 @@ grep -E 'password=|authorization: bearer|[0-9]{13,16}' app.log | head
 - **현상**: 침해자가 흔적을 지웠을 수 있는데 확인할 길이 없다.
 - **보이는 형태**: 순번이 비거나, 체인 해시가 어긋나거나(탐지됨), 아무 장치도 없어 알 수 없음(최악).
 - **원인**: 변조 탐지 장치 부재, 또는 고정점을 같은 저장소에 둠.
-- **대처**: 해시 체인 + **다른 신뢰 영역의 고정점**, WORM 저장소·별도 계정. 관리자 권한자의 변경은 탐지와 저장소 분리로 다룬다(reliability/18 §5).
+- **대처**: 해시 체인 + **다른 신뢰 영역의 고정점**, WORM 저장소(한 번 쓰면 고치거나 지울 수 없는 저장소)·별도 계정. 관리자 권한자의 변경은 탐지와 저장소 분리로 다룬다(reliability/18 §5).
 
 ### 5. enforce로 바로 켜서 정상 호출이 끊긴다
 

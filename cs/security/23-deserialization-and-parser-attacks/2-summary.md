@@ -82,7 +82,7 @@ Job 바이트   -> InvalidClassException: filter status: REJECTED
 
 - JEP 290(Java 9): 들어오는 직렬화 스트림을 거르는 `ObjectInputFilter`. 시스템 속성 `jdk.serialFilter` 또는 `java.security` 파일로 JVM 전체 필터를 건다.
   - 패턴: `maxdepth=`·`maxrefs=`·`maxbytes=`·`maxarray=` 한도, 클래스 이름(`pkg.*` = 그 패키지, `pkg.**` = 하위 패키지 포함), `!` 접두 = 거부. 앞에서부터 처음 맞는 패턴이 결정한다.
-  - 결과는 `ALLOWED`·`REJECTED`·`UNDECIDED` 셋이다.
+  - 결과는 `ALLOWED`·`REJECTED`·`UNDECIDED` 셋이다. 어느 패턴에도 맞지 않으면 `UNDECIDED`이고, `ObjectInputStream`은 `UNDECIDED`를 거부로 치지 않으므로 그 클래스는 그대로 읽힌다.
 - JEP 415(Java 17): `jdk.serialFilterFactory`로 **역직렬화 작업마다** 필터를 고른다. 라이브러리마다 다른 필터를 쓸 수 있다.
 - 필터는 거부 목록보다 **허용 목록**(끝에 `!*`)으로 쓴다. 거부 목록은 알려진 가젯만 막고, 새 가젯은 못 막는다.
 
@@ -114,7 +114,7 @@ laughs 문서 크기 = 641 바이트
 ```
 
 - 관찰 1: **JDK 21 기본 설정은 외부 `file:` 엔티티를 풀었다.** 파일 내용이 `memo` 본문으로 들어왔다.
-- 관찰 2: 엔티티 폭탄은 JDK 기본 한도(엔티티 확장 64,000회)에서 멈췄다. 이 실험에서 먼저 걸린 것이 확장 횟수 한도였다. JDK 21에는 엔티티 전체 크기(`jdk.xml.totalEntitySizeLimit` 5×10^7)·엔티티 대체 노드 수(`jdk.xml.entityReplacementLimit` 3,000,000) 같은 다른 기본 한도도 있다(Oracle JAXP Security Guide). 외부 `file:` 엔티티는 어느 한도도 막지 않았다(관찰 1).
+- 관찰 2: 엔티티 폭탄은 JDK 기본 한도(엔티티 확장 64,000회)에서 멈췄다. 이 실험에서 먼저 걸린 것이 확장 횟수 한도였다. JDK 21에는 엔티티 전체 크기(`jdk.xml.totalEntitySizeLimit` 5×10^7)·엔티티 대체 노드 수(`jdk.xml.entityReplacementLimit` 3,000,000) 같은 다른 기본 한도도 있다(Oracle JAXP Security Guide). 이 기본값은 판마다 다르다 — JDK 25의 `java.xml` 모듈 문서에는 셋이 2,500·100,000·100,000으로 낮아져 있다(2026-12-23 열람). 외부 `file:` 엔티티는 어느 한도도 막지 않았다(관찰 1).
 - 관찰 3: `disallow-doctype-decl=true`로 DTD 자체를 거부하자 둘 다 파싱 전에 막혔다. OWASP XXE Prevention Cheat Sheet의 General Guidance 첫 권고("Disable document type definitions (DTDs) whenever possible. Reject DOCTYPE declarations if the parser supports it.")와 같다.
 
 ### 4. 문자열 lookup — Log4Shell의 구조
@@ -168,7 +168,7 @@ laughs 문서 크기 = 641 바이트
 
 - **객체 그래프 탐색** — 역직렬화는 스트림에 적힌 객체 그래프를 깊이 우선으로 다시 만든다. `maxdepth`는 그 탐색의 깊이 상한, `maxrefs`는 읽은 객체와 이미 읽은 객체로의 재참조를 합친 누적 참조 수 상한이다(`ObjectInputStream` API 문서). [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md) · [data-structure/08-graph](../../data-structure/08-graph/2-summary.md)
 - **허용 목록 = 집합 소속 판정** — 클래스 이름이 허용 집합에 있나. 거부 목록과 달리 "모르는 것은 거부"가 기본이다(fail-safe 기본값, [security/01-security-principles](../01-security-principles/2-summary.md)).
-- **지수적 확장** — 엔티티 폭탄은 깊이 d, 단계마다 k배면 k^d. 위 실험은 10^10. 방어는 확장 횟수 카운터(JDK 64,000)나 DTD 금지다.
+- **지수적 확장** — 엔티티 폭탄은 깊이 d, 단계마다 k배면 k^d. 위 실험은 10^10. 방어는 확장 횟수 카운터(JDK 21 기본 64,000)나 DTD 금지다.
 - **재귀 치환** — Log4j lookup은 `${...}`를 찾아 바꾼 결과를 다시 훑는다. 자기 참조 lookup의 무한 재귀(uncontrolled recursion)로 서비스 거부를 낸 CVE-2021-45105가 그 부작용이다(NVD·Apache Log4j 보안 페이지, CVSS 3.1 5.9).
 - 파서와 문법 일반은 [language/03-parsing-grammars-ast](../../language/03-parsing-grammars-ast/2-summary.md).
 
