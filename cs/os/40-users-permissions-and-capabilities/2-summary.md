@@ -80,7 +80,7 @@
 - 커널은 세 묶음 가운데 **하나만** 쓴다. 소유자면 첫 묶음, 그룹이 맞으면 둘째, 둘 다 아니면 셋째다(path_resolution(7) "Permissions").
   - 그래서 소유자 칸이 비어 있으면 그 밖 칸이 `rwx`여도 소유자는 거부된다. 커널 코드도 소유자가 맞으면 그 자리에서 결과를 돌려준다(fs/namei.c `acl_permission_check`).
   - 흔한 오해: "세 칸 가운데 하나라도 허용이면 된다". 아래 실험 A가 반례다.
-- 같은 비트가 파일과 디렉터리에서 뜻이 다르다(path_resolution(7)).
+- 같은 비트가 파일과 디렉터리에서 뜻이 다르다. 디렉터리의 `x`를 search 권한이라 부르는 것은 path_resolution(7)이고, 이름을 만들고 지우고 바꿀 때 디렉터리의 쓰기 권한이 걸린다는 것은 open(2) · unlink(2) · rename(2)의 `EACCES` 설명이다. `r`이 이름 목록에 걸리는 것은 아래 실험 C로 보였다.
 
 | 비트 | 보통 파일 | 디렉터리 |
 |---|---|---|
@@ -89,7 +89,7 @@
 | `x` | 실행한다 | 그 아래 이름으로 들어간다(search) |
 
 - 경로를 풀 때 커널은 거쳐 가는 디렉터리마다 search 권한을 본다. 없으면 `EACCES`다(path_resolution(7)).
-- 파일을 지우는 것은 디렉터리에서 이름을 지우는 일이다(21번의 unlink). 그래서 파일의 `w`가 아니라 디렉터리의 **쓰기 비트**가 정한다.
+- 파일을 지우는 것은 디렉터리에서 이름을 지우는 일이다(21번의 unlink). 그래서 파일의 `w`가 아니라 디렉터리의 **쓰기 비트**가 정한다(unlink(2)).
 - sticky 비트가 붙은 디렉터리에서는 파일의 소유자 · 디렉터리의 소유자 · 특권 프로세스만 그 파일을 지우거나 이름을 바꾼다(inode(7)). 작성 환경의 `/tmp`가 `drwxrwxrwt`(1777)다. setgid 비트가 붙은 디렉터리에서는 새 파일이 만든 프로세스의 그룹이 아니라 **디렉터리의 그룹**을 물려받는다(inode(7)).
 
 ### 실험: 권한 비트와 umask
@@ -181,7 +181,7 @@ rm (file 666, dir 500) exit=1
 | permitted | effective가 될 수 있는 한계다. 여기서 뺀 것은 특권 프로그램을 `execve`하지 않는 한 되찾지 못한다 |
 | effective | 커널이 권한 검사에 **실제로 쓰는** 집합이다 |
 | inheritable | `execve`를 건너 보존되는 집합이다 |
-| bounding | `execve`로 얻을 수 있는 것의 상한이다 |
+| bounding | `execve` 때 파일에서 얻을 수 있는 것의 상한이다. inheritable 집합에 이미 있는 것은 가리지 않는다 |
 | ambient | 특권 없는 프로그램을 `execve`해도 유지되는 집합이다(리눅스 4.3부터) |
 
 `execve` 때 커널은 아래 식으로 새 집합을 계산한다(capabilities(7), P = 실행 전 스레드, P' = 실행 뒤, F = 파일).
@@ -408,7 +408,7 @@ code=EACCES syscall=listen port=80
 - 커널은 사용자를 숫자로 안다. 권한 검사에 쓰는 것은 effective(파일은 filesystem) UID이고, real UID는 "누구의 프로세스인가"다.
 - 권한 비트는 소유자 · 그룹 · 그 밖 가운데 **처음 맞는 한 칸만** 본다. 디렉터리의 `r`은 이름 목록, `x`는 통과, `w`는 이름을 만들고 지우기다.
 - setuid 비트는 `execve` 때 effective UID를 파일 소유자로 바꾼다. `no_new_privs` · `nosuid` 마운트 · ptrace 아래에서는 무시된다.
-- capability는 root의 힘을 조각낸 것이다. 검사에 쓰이는 것은 effective 집합이고, bounding 집합은 `execve`로 얻는 것의 상한이다.
+- capability는 root의 힘을 조각낸 것이다. 검사에 쓰이는 것은 effective 집합이고, bounding 집합은 `execve` 때 파일에서 얻는 것의 상한이다.
 - seccomp는 신원과 무관하게 시스템 콜을 거르고, LSM은 권한 비트를 통과한 접근을 정책으로 한 번 더 좁힌다. 둘 다 root도 막는다.
 - "Permission denied"는 누구로(프로세스의 UID · 그룹) · 어느 칸에서(경로의 마디마다) · 어느 층에서(비트 · capability · seccomp · LSM) 막혔는지 차례로 좁힌다.
 
@@ -434,6 +434,7 @@ code=EACCES syscall=listen port=80
   - capabilities(7) — 목록, 다섯 집합, 파일 capability(`security.capability`, 2.6.24), execve 변환식, root의 특별 대접, UID 변화의 효과, "the new root" <https://man7.org/linux/man-pages/man7/capabilities.7.html>
   - seccomp(2) — `SECCOMP_SET_MODE_FILTER`의 조건(`CAP_SYS_ADMIN` 또는 no_new_privs, 아니면 `EACCES`), fork · execve 상속 <https://man7.org/linux/man-pages/man2/seccomp.2.html>
   - proc_pid_status(5) — `Uid` · `Groups` · `CapInh/Prm/Eff/Bnd/Amb` · `NoNewPrivs`(4.10) · `Seccomp` <https://man7.org/linux/man-pages/man5/proc_pid_status.5.html>
+  - open(2) · unlink(2) · rename(2) — 디렉터리의 쓰기 · search 권한이 없을 때의 `EACCES`
   - passwd(5) · chmod(2) · chown(2) · kill(2) · setuid(2) · ip(7)(1024 미만 포트와 `CAP_NET_BIND_SERVICE`) · ld.so(8)("Secure-execution mode") · setcap(8) · systemd.exec(5)(`AmbientCapabilities=` · `CapabilityBoundingSet=` · `NoNewPrivileges=` · `SystemCallFilter=`)
 - 커널 문서 · 소스
   - No New Privileges Flag — 3.5부터, 상속되고 끌 수 없음, setuid · 파일 capability 무력화, `setuid(2)`는 막지 않음 <https://docs.kernel.org/userspace-api/no_new_privs.html>

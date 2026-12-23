@@ -67,7 +67,7 @@
 ### Q6
 1. "0이면 전부, 아니면 전무"인 규칙에서 작은 일 하나가 필요한 서비스가 무엇을 떠안는지 떠올려 보라.
 2. 힘을 조각으로 나누면 필요한 조각만 줄 수 있다. 집합 가운데 하나는 검사에 쓰이고, 하나는 그것의 한계이고, 하나는 실행으로 얻는 것의 상한이다.
-3. effective는 검사에 쓰는 집합, permitted는 그 한계, bounding은 `execve`로 얻는 것의 상한이다. 남은 한 걸음: UID 셋이 모두 0이 아니게 되는 순간 이 집합들에 무슨 일이 생기는가.
+3. effective는 검사에 쓰는 집합, permitted는 그 한계, bounding은 `execve` 때 파일에서 얻는 것의 상한이다. 남은 한 걸음: UID 셋이 모두 0이 아니게 되는 순간 이 집합들에 무슨 일이 생기는가.
 
 ### Q7
 1. 세 프로그램이 평소에 힘을 얻는 길이 공통으로 어느 시스템 콜을 지나는지 떠올려 보라.
@@ -126,7 +126,7 @@
 - 힘이 하나뿐이면 포트 하나가 필요한 서비스도 root 전체를 받아야 한다.
 - effective는 커널이 권한 검사에 실제로 쓰는 집합이다.
 - permitted는 effective가 될 수 있는 한계다.
-- bounding은 `execve`로 얻을 수 있는 capability의 상한이다.
+- bounding은 `execve` 때 파일에서 얻을 수 있는 capability의 상한이다.
 - real · effective · saved UID가 셋 다 0이 아니게 되면 permitted · effective · ambient가 모두 비워진다.
 - 그래서 `setuid()`로 내려온 서비스는 `CAP_NET_BIND_SERVICE`도 잃는다.
 
@@ -182,7 +182,7 @@
 - root 소유의 셸 스크립트에 set-user-ID 비트를 붙였는데 일반 사용자가 실행해도 root로 돌지 않는다. `nosuid` 마운트도 아니고 추적도 없다면 까닭은 무엇인가?
 
 ### Q6
-- root로 도는 서비스의 bounding 집합에서 `CAP_SYS_ADMIN`을 뺐다. 이 서비스가 다른 프로그램을 `execve`하면 그 프로그램은 `CAP_SYS_ADMIN`을 얻는가? 까닭을 bounding 집합의 뜻으로 설명하라. — 답: 얻지 못한다. bounding은 `execve`로 얻을 수 있는 것의 상한이다.
+- root로 도는 서비스의 bounding 집합에서 `CAP_SYS_ADMIN`을 뺐다. 이 서비스가 다른 프로그램을 `execve`하면 그 프로그램은 `CAP_SYS_ADMIN`을 얻는가? 까닭을 bounding 집합의 뜻으로 설명하라. — 답: 얻지 못한다(그 서비스의 inheritable 집합에도 없다면 — 보통 비어 있다). bounding은 `execve` 때 파일에서 얻을 수 있는 것의 상한이다.
 - 어떤 스레드의 permitted에는 `CAP_NET_RAW`가 있고 effective에는 없다. 지금 RAW 소켓을 열 수 있는가? 열려면 무엇을 해야 하는가? — 답: 지금은 못 연다. 검사에 쓰이는 것은 effective이므로 permitted에 있는 것을 effective에 올려야 한다.
 
 ### Q7

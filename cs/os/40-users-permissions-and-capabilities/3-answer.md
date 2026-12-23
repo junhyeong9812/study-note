@@ -57,7 +57,7 @@
 - 세 집합
   - **effective**: 커널이 권한 검사에 실제로 쓰는 집합이다.
   - **permitted**: effective가 될 수 있는 한계다.
-  - **bounding**: `execve`로 얻을 수 있는 capability의 상한이다. 식에서 `F(permitted) & P(bounding)`으로 걸린다.
+  - **bounding**: `execve` 때 파일에서 얻을 수 있는 capability의 상한이다. 식에서 `F(permitted) & P(bounding)`으로 걸린다.
 - real · effective · saved UID 가운데 0이 있다가 셋 다 0이 아니게 되면 permitted · effective · ambient 집합이 모두 비워진다(capabilities(7)). `setuid()`로 내려온 서비스는 `CAP_NET_BIND_SERVICE`도 잃었으므로 80번 포트를 열지 못한다.
 - 그래서 포트는 내려오기 전에 열거나, 내려온 뒤에도 남게 capability를 따로 준다(적용 2).
 
@@ -74,7 +74,7 @@
 - root여도 막힌다. 필터가 정한 처분대로 errno를 받거나(`SECCOMP_RET_ERRNO`) SIGSYS로 죽는다(`SECCOMP_RET_KILL_PROCESS`, 실험에서 exit 159).
 - 권한 비트와 capability는 "이 **신원**이 이 동작을 해도 되나"를 묻는다. seccomp는 신원과 무관하게 "이 **시스템 콜**(번호와 인자)이 들어와도 되나"를 묻는다. 그래서 capability를 더 주어도 풀리지 않는다.
 - 필터는 포인터를 따라가지 못하고 인자 값만 본다. `open`의 경로는 포인터 뒤의 문자열이라 필터가 내용을 볼 수 없다. 경로로 가르는 일은 권한 비트나 LSM의 몫이다.
-- `no_new_privs`를 먼저 켜야 하는 까닭: 필터는 `execve` 뒤에도 남는다. 특권 없는 프로세스가 악의적인 필터(예: `setuid(2)`가 실패했는데 성공한 척 0을 돌려주는 필터)를 걸고 setuid 프로그램을 실행하면 그 프로그램을 속일 수 있다. `no_new_privs`가 켜져 있으면 그 뒤에 실행한 프로그램이 특권을 얻지 못하므로 속여도 얻을 것이 없다(seccomp(2)). 켜지 않으면 `EACCES`다.
+- `no_new_privs`를 먼저 켜야 하는 까닭: 필터는 `execve` 뒤에도 남는다. 특권 없는 프로세스가 악의적인 필터(예: `setuid(2)`를 실제로 부르지 않고 성공한 척 0을 돌려주는 필터)를 걸고 setuid 프로그램을 실행하면 그 프로그램을 속일 수 있다. `no_new_privs`가 켜져 있으면 그 뒤에 실행한 프로그램이 특권을 얻지 못하므로 속여도 얻을 것이 없다(seccomp(2)). 켜지 않으면 `EACCES`다.
 
 ### 9. root도 못 여는 파일
 

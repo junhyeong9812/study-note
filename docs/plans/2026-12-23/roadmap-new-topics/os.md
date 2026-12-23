@@ -68,3 +68,7 @@
 - SELinux는 작성 환경에 없어 동작을 보지 못했다(이름과 갈래만 적었다). AppArmor도 거부를 일으켜 보지는 않았다.
 - `net.ipv4.ip_unprivileged_port_start` sysctl로 1024의 경계를 옮길 수 있다는 것은 글에 싣지 않았다(작성 환경의 값은 1024였다).
 - 읽는 차례("21 뒤 · 22 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 영역의 맨 뒤에 놓인다.
+
+### 출처 대조
+
+다른 모델이 정리 글 · 질문 · 정답 · 단계 학습의 사실 문장 74개를 2026-12-23에 원문을 새로 받아 대조했다(man7.org의 man-pages 6.20 · docs.kernel.org · GitHub `v7.0` 태그의 `fs/namei.c` · `capability.h` · sudo.ws · freedesktop.org의 systemd.exec(5) · OSTEP 55장). 실험 다섯 묶음(권한 비트와 umask · errno 일곱 호출 · 멈춘 `passwd`와 `setpriv --no-new-privs` 아래의 `passwd` · `sudo` · `ping` · seccomp 필터의 네 경우 · JDK와 Node의 80번 포트 bind와 읽기 거부)은 같은 판(리눅스 7.0 · Python 3.12 · gcc 13.3 · JDK 21.0.5 · Node 18.19.1)으로 다시 돌려 출력이 글과 같았다. 고친 것은 넷이다. ① 디렉터리 비트 표의 근거를 path_resolution(7) 하나로 달았으나 그 글은 디렉터리의 `x`(search)만 말한다 — `w`는 open(2) · unlink(2) · rename(2)의 `EACCES` 설명, `r`은 실험 C로 근거를 나누어 달고 관련 목록에 세 man 페이지를 더했다. ② bounding 집합을 "`execve`로 얻을 수 있는 것의 상한"이라고만 적었으나 capabilities(7)은 bounding이 파일의 permitted만 가리고 스레드의 inheritable은 가리지 않는다고 적는다 — 정리 글의 표와 핵심 문장 · 정답 6 · 단계 학습의 힌트 · 정답의 요소 · 바꾼 질문(Q6의 "얻지 못한다"에 inheritable 조건)을 "파일에서 얻는 것의 상한"으로 좁혔다. ③ 정답 8의 악의적 필터 예를 "`setuid(2)`가 실패했는데 성공한 척"에서 seccomp(2)의 말대로 "실제로 부르지 않고 성공한 척"으로 고쳤다. ④ 지우기가 디렉터리의 쓰기 비트에 걸린다는 문장에 unlink(2)를 근거로 달았다. 남은 약한 곳: 정답 10의 "서비스 관리자 설정에 묶인다"는 값은 정리 글에 없는 해석이다. 네 층 그림의 seccomp 칸은 처분을 errno와 SIGSYS 둘로만 적었다(정리 글 아래에서 여덟 처분을 모두 든다). LSM이 비트 뒤에 불린다는 말은 `inode_permission()` 경로에 대한 것이고 다른 훅의 차례는 보지 않았다.
