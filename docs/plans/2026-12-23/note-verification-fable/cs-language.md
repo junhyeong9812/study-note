@@ -368,3 +368,99 @@
 - 11 ~ 15 는 글 안의 사실 틀림이 없었고, 걸린 것은 거의 다 "글이 적힌 뒤에 바뀐 바깥 사실"이다. JDK 26 · 27 이 크게 바꿨다: 기본 수집기(JEP 523) · 객체 헤더(JEP 534) · `LockingMode` · `UseCompressedClassPointers` · `MaxRAM` · `InitiatingHeapOccupancyPercent`(→ `G1IHOP`). HotSpot 옵션이 나오는 글은 jdk26u · jdk27u `src/hotspot/share/runtime/arguments.cpp` 의 `special_jvm_flags` 표(없앨 예정 · 무시 · 끝의 판)를 한 번 보면 빠르다. JEP 는 머리의 Status · Release 와 "Relates to"(뒤의 JEP)를 본다.
 - docs.python.org 의 `/3/` 는 지금 3.15.3 이다. 글이 "용어집"을 근거로 든 문장은 판마다 바뀌었을 수 있다(3.13 용어집의 `-X gil=0` 문장이 빠졌다) — `/3.13/` 같은 판 주소와 견준다.
 - 코드 블록 안의 `# ` 로 시작하는 주석 줄을 고치면 제목 줄을 보는 기계 확인에 걸린다 — 그런 줄은 제안으로 남긴다. mail.openjdk.org 의 메일 보관소는 이 PC 에서 403 이다(PR 의 글은 `gh api` 로 받는다).
+
+## 묶음 04 (2026-12-23) — 16 ~ 20
+
+기준 `origin/main` = `a6b11ef7`(앞 묶음의 끝 `380daa13` 위에서 시작). 검사기 기준 수(시작 전) 873 PASS / 0 FAIL. 이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 돌려 본 것은 JDK 21.0.5 · 25.0.1(SDKMAN) · gcc / g++ 13.3.0 · clang 18.1.3 · Python 3.12.3 · Node 18.19.1 이다(글의 실험 기록은 그때의 판으로 돌린 것이라 수를 고치지 않았다). 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 16-concurrency-design-patterns
+
+본 것: `2-summary.md` 456줄 · `1-question.md` 18줄 · `3-answer.md` 93줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:157(새 줄) | 낡음 | (없음) → ""병렬도 2 미만이면 작업마다 새 스레드"는 **JDK 24까지**의 동작이다. JDK 25부터는 executor를 안 받는 `*Async` 메서드가 병렬도와 상관없이 늘 공용 풀에서 돈다(JDK 25 릴리스 노트 JDK-8319447 — "all async methods without an explicit Executor are performed using the ForkJoinPool common pool", 소스에서 `USE_COMMON_POOL`이 빠졌다). 이 노트의 실험 3은 JDK 21 기준이다." | JDK 25 릴리스 노트 "Updates to ForkJoinPool and CompletableFuture (JDK-8319447)" — "CompletableFuture and SubmissionPublisher are changed so that all async methods without an explicit Executor are performed using the ForkJoinPool common pool. This differs to previous releases where a new thread was created for each async task when the ForkJoinPool common pool was configured with parallelism less than 2."(<https://www.oracle.com/java/technologies/javase/25-relnote-issues.html>). 소스: jdk21u · jdk22u · jdk23u · jdk24u `CompletableFuture.java` 에는 `USE_COMMON_POOL = (ForkJoinPool.getCommonPoolParallelism() > 1)` 가 있고, jdk25u 에는 없으며 `ASYNC_POOL = ForkJoinPool.asyncCommonPool()` 이다. Java 25 API 문서의 그 문단도 "(unless it does not support a parallelism level of at least two …)" 구절이 빠졌다 | 고침 |
+| `2-summary.md`:176(새 줄) | 낡음 | (없음) → "JDK 25부터는 반대다. 병렬도 1이어도 공용 풀 워커 하나가 8개를 차례로 돌린다. 같은 코드를 JDK 25.0.1에서 `-XX:ActiveProcessorCount=2`로 돌리니 블로킹 8개에 약 4초가 걸렸고, 가벼운 작업도 약 4초를 기다렸다(스레드 이름 `ForkJoinPool.commonPool-worker-N`)." | 실험 3 과 같은 꼴의 코드를 다시 짜 돌렸다. JDK 21.0.5: 코어 2 → 가벼운 작업 6ms · 8건 545ms · `Thread-N`, 코어 4 → 1,044ms · 1,578ms(글의 기록과 같은 모양). JDK 25.0.1: 코어 2 → 가벼운 작업 4,030ms · 8건 4,060ms · `ForkJoinPool.commonPool-worker-N`, 코어 4 → 1,034ms · 1,572ms. "코어가 적은 쪽이 오히려 빠르다"는 글의 결론이 JDK 25 에서는 뒤집힌다 | 고침 |
+| `2-summary.md`:399 | 낡음 | "코어가 적은 환경에선 증상이 안 보일 수 있으므로(병렬도 1이면 작업마다 새 스레드) 운영과 같은 코어 수로 시험한다." → "JDK 24까지는 코어가 적은 환경에서 증상이 안 보일 수 있으므로(…) 운영과 같은 코어 수로 시험한다. JDK 25부터는 코어가 적을수록 워커가 적어 더 오래 막힌다." | 위와 같다. `장애 시나리오` 의 대처가 판을 적지 않고 일반으로 말한다 | 고침 |
+| `3-answer.md`:57(새 줄 — 5번) | 낡음 | (없음) → "이것은 JDK 24까지의 동작이다. JDK 25부터는 병렬도 1이어도 공용 풀을 쓰므로, 코어 2 쪽이 워커 하나로 8건을 차례로 돌려 오히려 더 느리다(가벼운 작업 대기 약 4초)." | 위와 같다 | 고침 |
+| `1-question.md`:9 (5번) | 질문정답 | 질문이 판을 적지 않고 "왜 코어가 적은 쪽이 오히려 빠른가"를 묻는다 — JDK 25 부터는 전제가 거꾸로다. 안: 질문의 머리에 "(JDK 21 기준)" 을 넣는다 | 질문의 글은 틀렸을 때만 고친다. 글의 실험이 JDK 21 이라 지금의 질문은 그 실험을 묻는 것으로 읽히고, 정리 글과 정답에 판을 밝혀 두었다 | 제안 |
+
+대조했고 맞은 것: Java 21 `ThreadPoolExecutor` 문서("Thus, no more than corePoolSize threads will ever be created. (And the value of the maximumPoolSize therefore doesn't have any effect.)" · 큐 전략 셋 · "simple feedback control mechanism that will slow down the rate that new tasks are submitted" · "those rare cases in which task completion is never relied upon" · "This policy is rarely acceptable" · `CallerRunsPolicy` 의 "unless the executor is shut down, in which case the task is discarded") · `Executors`("operating off a shared unbounded queue") · `CompletableFuture`(Java 21 — "a new Thread is created to run each task") · `ThreadLocal`("as long as the thread is alive") · jdk21u `ForkJoinPool.java`(`pc = Math.max(1, Runtime.getRuntime().availableProcessors() - 1)` · "push, pop, and poll (aka steal)" · "Dynamic Circular Work-Stealing Deque" by Chase and Lev) · `CompletableFuture.java`("Treiber stacks headed by field "stack"") · `LinkedBlockingQueue.java`("A variant of the "two lock queue" algorithm" · `Integer.MAX_VALUE`) · `ArrayBlockingQueue.java`(`lock` 하나 · `notEmpty` · `notFull`) · JEP 444("Virtual threads are cheap and plentiful, and thus should never be pooled" · "be wary of usages of this idiom … Change such code to use alternative caching strategies") · DCL 선언문("As of JDK5, there is a new Java Memory Model" · "Just define the singleton as a static field in a separate class") · POSA2 저자 사이트("The book presents 17 interrelated patterns" · 4장 Synchronization Patterns · 5장 Concurrency Patterns) · jcip.net 목차. 수의 계산(실험 2 의 처리량 = 400 ÷ 걸린 시간 · 2,000 × 10ms ÷ 3 ≈ 6.7초 · 블로킹 8건을 워커 3개로 3 · 3 · 2 → 1.5초, 가벼운 작업 1초)과 표 · 관찰 · 정답의 수가 서로 맞는다.
+
+다시 돌린 것: 실험 3(위 — JDK 21.0.5 · 25.0.1). 나머지 실험(1 · 2 · 4 ~ 7)은 읽어서 대조했다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 4 · 이해 0 · 문장 0 · 제안 1(질문정답) · 확인하지 못함 0.
+
+### 17-dispatch-and-polymorphism-mechanics
+
+본 것: `2-summary.md` 279줄 · `1-question.md` 18줄 · `3-answer.md` 66줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:158 | 낡음 | "… "[4]: Inline cache miss. We go directly to megamorphic call."" → 뒤에 "JDK 23부터는 이 주석이 그림 대신 문장으로 바뀌었다("If that speculation fails, we transition to megamorphic"). 전이의 뜻은 같다." 를 더함 | jdk21u · jdk22u `src/hotspot/share/code/compiledIC.hpp` 에는 상태 전이 그림과 "[4]: Inline cache miss. We go directly to megamorphic call." 이 있고, jdk23u · jdk25u 에는 그림이 없고 "Typically an inline cache starts in the clean state … Then it typically transitions to monomorphic, assuming the first dynamic receiver will be the only one observed. If that speculation fails, we transition to megamorphic." 이다. 질문 9번이 "`compiledIC.hpp` 주석의 … 전이"를 묻는데 지금의 소스를 열면 그 그림이 없다 | 고침 |
+
+대조했고 맞은 것: JLS SE 21 15.12.2(strict invocation · loose invocation) · 8.4.8.1 · 8.4.9 · JVMS SE 21 5.4.6 Method Selection · jdk21u `compiledIC.hpp`("The CompiledIC represents a compiled inline cache.") · `compiledIC.cpp`(`set_to_clean`) · `klassVtable.hpp`("A klassVtable abstracts the variable-length vtable that is embedded in InstanceKlass" · `Method* _method`) · `c2_globals.hpp`(`UseBimorphicInlining` true "Profiling based inlining for two receivers" · `TypeProfileMajorReceiverPercent` 90 "% of major receiver type to all profiled receivers") · `globals.hpp`(`TypeProfileWidth` 2) · `doCall.cpp`(`have_major_receiver \|\| morphism == 1 \|\| (morphism == 2 && UseBimorphicInlining)` · `optimize_virtual_call`) · GCC 13.3 `-fdevirtualize-speculatively`("Attempt to convert calls to virtual functions to speculative direct calls. … change the call into a conditional deciding between direct and indirect calls." · `-O2` 에서 켜지는 옵션 목록에 있음). C2 플래그 셋의 기본값은 jdk25u 에서도 같다. 실험 C 의 "약 10배"는 2종류 → 4종류의 min 으로 약 7 ~ 10배, 1종류 → 4종류로는 약 12 ~ 17배라 어림으로 맞다.
+
+다시 돌린 것: 실험 B(g++ 13.3.0 `-O2` · `-fno-devirtualize-speculatively` — `mov (%rdi),%rax; jmp *(%rax)` · 기본 `-O2` 의 `lea / cmp / jne / imul / jmp *%rax` · `call_final` 의 `mov 0x8(%rdi),%eax; imul %eax,%eax` · `twice<Circle>` 의 `imul; lea; add` 가 글과 글자까지 같다). 실험 A · C 는 읽어서 대조했다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 제안 0 · 확인하지 못함 0.
+
+### 18-functional-concepts
+
+본 것: `2-summary.md` 256줄 · `1-question.md` 17줄 · `3-answer.md` 62줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:185 | 이해 | 코드 예의 주석 "// 크기를 알 수 있으면 audit.log가 안 불릴 수 있다" → "// 앞에 filter가 있어 여기서는 불리지만, filter가 없어 크기를 알 수 있으면 audit.log가 안 불릴 수 있다" | 그 예의 `paid` 는 `orders.stream().filter(Order::isPaid)` 다. 같은 글의 실험 C 와 153줄이 "중간에 `filter`가 있으면 크기를 몰라 실제로 돈다"고 적는다 — 주석이 붙은 바로 그 줄에서는 `audit.log` 가 불린다. JDK 21.0.5 · 25.0.1 로 `List.of(1,2,3).stream().filter(x -> x > 1)` 뒤의 `map(…).count()` 를 돌려 부수효과가 남는 것(`2 [2, 3]`)을 보았다 | 고침 |
+| `2-summary.md`:214 | 이해 | "실행에 따라 `ArrayIndexOutOfBoundsException`이 날 수도 있다 [?]" 의 `[?]` 를 지울 수 있다. 안: "(JDK 21.0.5 · 25.0.1 의 다른 실행에서 확인)" | 실험 C 의 병렬 `forEach(out::add)` 를 이 PC(컨테이너 밖 · 코어가 더 많다)에서 JDK 21.0.5 로 3라운드 돌리니 두 라운드가 `java.lang.ArrayIndexOutOfBoundsException` 으로 끝났고, JDK 25.0.1 에서도 한 라운드가 그랬다. 글의 실험 환경(`--cpus=2`)과 달라 실험 기록에는 넣지 않았다 | 제안 |
+
+대조했고 맞은 것: Java 21 `Stream` 문서("A stream should be operated on (invoking an intermediate or terminal stream operation) only once. … A stream implementation may throw IllegalStateException if it detects that the stream is being reused." · `count` API Note "An implementation may choose to not execute the stream pipeline (either sequentially or in parallel) if it is capable of computing the count directly from the stream source. In such cases no source elements will be traversed and no intermediate operations will be evaluated.") · `java.util.stream` 패키지 문서("find the first String with three consecutive vowels" need not examine all the input strings · "Stateful operations may need to process the entire input before producing a result." · "Side-effects in behavioral parameters to stream operations are, in general, discouraged, …" · "a stream implementation is free to elide operations (or entire stages) from a stream pipeline if it can prove that it would not affect the result of the computation") · SICP 목차(1.3 · 2.2.1 Representing Sequences · 3.1.3 The Costs of Introducing Assignment · 3.5.1 Streams Are Delayed Lists).
+
+다시 돌린 것(JDK 21.0.5 · 25.0.1 · Python 3.12.3 · Node 18.19.1): 실험 A 의 세로 처리(`map 1 / filter 10 / map 2 / filter 20`) · 실험 B 의 두 번째 소비(Java 의 예외 문구 · Python `[0, 10, 20] []` · JS `[1,2] []` · 배열은 두 번 다 돈다) · 실험 C 의 `count`(`3 []` · `filter` 뒤 `3 [1, 2, 3]`) · 닫힌 `Files.lines`("source already consumed or closed") · 병렬 `add` 의 원소 유실(10만 미만).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 제안 1(이해) · 확인하지 못함 0.
+
+### 19-modules-and-dependency-resolution
+
+본 것: `2-summary.md` 323줄 · `1-question.md` 18줄 · `3-answer.md` 80줄.
+
+**본 것 · 사실 · 질문과 정답 · 최신성에 문제 없음.** 문장 둘만 다듬었다.
+
+문장 다듬기 2줄:
+
+- `2-summary.md`:257 "트리 안에서 판이 갈리면 빌드를 실패시킨다" → "트리 안에서 판이 서로 다르면 빌드를 실패시킨다"
+- `3-answer.md`:51 "싱글턴·`instanceof`가 갈리고, 설치 크기가 는다" → "싱글턴·`instanceof`가 둘로 나뉘고, 설치 크기가 는다"(정리 글 130줄의 "둘로 나뉜다"와 같은 말)
+
+"앞이 이긴다"는 절의 제목(8절)과 질문 9번에 있는 말이라 본문에서도 그대로 두었다.
+
+대조했고 맞은 것: semver.org 2.0.0("Once a versioned package has been released, the contents of that version MUST NOT be modified." · "Major version zero (0.y.z) is for initial development. Anything MAY change at any time. The public API SHOULD NOT be considered stable.") · `node-semver` README(`^1.2.3 := >=1.2.3 <2.0.0-0` · `^0.2.3 := >=0.2.3 <0.3.0-0` · `~1.2.3 := … >=1.2.3 <1.3.0-0` · "do not modify the left-most non-zero element") · Maven 문서("A -> B -> C -> D 2.0 and A -> E -> D 1.0, then D 1.0 will be used" · "nearest definition" · "the first declaration wins") · Gradle "Graph Resolution"("by default, selects the highest version") · Go Modules Reference("Unlike other dependency management systems, the build list is not saved in a "lock" file. MVS is deterministic, and the build list doesn't change when new versions of dependencies are released") · Cox "Version SAT"(네 가정 · "Rust's Cargo uses a basic backtracking solver. It also allows multiple versions of a crate to be linked into the final binary." · "The assumptions are true of every package manager I have looked at: … Node's npmjs …" · "it just might not be the smallest possible combination (that's still NP-complete)" · "attack assumption 1 … a dependency can only specify a minimum version") · Cox "Minimal Version Selection"("the intersection of three of the six tractable SAT subproblems: 2-SAT, Horn-SAT, and Dual-Horn-SAT" · "we already have a linear-time one" · "must not assume the module requirement graph is acyclic" · import compatibility rule) · Node.js 22 `modules`("until the root of the file system is reached") · JVMS SE 21 §5.3.1 · §5.4 · §5.4.3.3("If method lookup failed, method resolution throws a NoSuchMethodError." · "any error detected during resolution must be thrown at a point in the program that (directly or indirectly) uses a symbolic reference") · Python 3.12 `-P`("Don't prepend the potentially unsafe path sys._path0 to sys.path" · Added in version 3.11 · `-I` 가 `-P` 를 포함) · Maven Enforcer `dependencyConvergence`("This rule requires that dependency versions are the same everywhere in the tree.") · npm 블로그(2016-03-23 — "Shortly after 2:30 PM (Pacific Time) on Tuesday, March 22, we began observing hundreds of failures per minute" · "unpublished his kik package and 272 other packages"(kik 을 넣어 273) · "Within ten minutes" · 1.0.0 · `line-numbers` 가 요구한 0.0.3 · "The duration of the disruption was 2.5 hours." · "Unrestricted un-publishing caused a lot of pain."). 주소는 모두 지금도 열린다(npm 블로그는 보관 판).
+
+다시 돌린 것: 실험 1(JDK 21.0.5 로 같은 꼴을 다시 짜 — 클래스패스 끝 네 가지의 결과와 `NoSuchMethodError: 'java.lang.String com.x.Money.fmt(long, java.lang.String)'` · `NoClassDefFoundError: com/x/Money` / `Caused by: java.lang.ClassNotFoundException: com.x.Money` 가 글과 같다) · 실험 5(Python 3.12.3 — 스크립트 옆 `json.py` 가 표준 `json` 을 가리고 `-P` 로 풀린다). 실험 2 ~ 4 는 읽어서 대조했다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 2 · 제안 0 · 확인하지 못함 0.
+
+### 20-undefined-behavior-and-memory-safety
+
+본 것: `2-summary.md` 259줄 · `1-question.md` 18줄 · `3-answer.md` 94줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:111 | 사실 | "네 축 분류는 Google "Secure by Design: Google's Perspective on Memory Safety"(2024)를 따른 원고 … 「C의 실패 계급」 절에 있다." → 그 뒤에 "Google의 글은 다섯째로 데이터 경쟁 안전(data-race safety)도 들지만, 따로 다룰 갈래라며 그 글의 논의에서는 뺀다." 를 더함 | Rebert · Kern, "Secure by Design: Google's Perspective on Memory Safety"(2024, <https://research.google/pubs/secure-by-design-googles-perspective-on-memory-safety/> 의 PDF) "Classes of Memory Safety Bugs" — Spatial Safety · Temporal Safety · Type Safety · Initialization Safety · Data-Race Safety 다섯을 든 뒤 "We currently exclude data-race safety from consideration under rigorous memory safety for the following reasons: Data-race safety is a bug class of its own, and only partially overlaps with memory safety." 근거 글의 분류를 "네 축"으로만 옮겨 원문보다 좁았다 | 고침 |
+
+대조했고 맞은 것: N1570(§3.4.3 의 정의 · NOTE · EXAMPLE "the behavior on integer overflow" · J.2 의 "An array subscript is out of range, even if an object is apparently accessible with the given subscript (as in the lvalue expression a[1][7] given the declaration int a[4][5]) (6.5.6)" · 각주 102 "a null pointer, an address inappropriately aligned for the type of object pointed to, and the address of an object after the end of its lifetime" · 부록 L.2.2 · L.2.3 · L.3 의 목록) · N3220 J.2 의 (46)번(§6.5.7) · GCC 13.3(`-fdelete-null-pointer-checks` — "if a pointer is checked after it has already been dereferenced, it cannot be null. Note however that in some environments this assumption is not true." · "This option is enabled by default on most targets." · `-fwrapv` "signed arithmetic overflow of addition, subtraction and multiplication wraps around" · "The options -ftrapv and -fwrapv override each other" · Integer Overflow Builtins "infinite precision signed type") · Lattner 2011("X+1 > X" · "X*2/2" · "iterate exactly N+1 times" · `-fwrapv`) · Linux 최상위 `Makefile`(`KBUILD_CFLAGS += -fno-delete-null-pointer-checks` · `-fno-strict-overflow` — 오늘의 master) · LWN 342330(Corbet, July 20, 2009, TUN) · Clang ASan 문서("Typical slowdown introduced by AddressSanitizer is 2x.") · Cloudflare 보고서(`if ( ++p == pe ) goto _test_eof;` · "checked using the equality operator" · "Had the check been done using >= instead of ==" · "for many years but no memory was leaked because of the way the internal NGINX buffers were used" · "February 13 and February 18 with around 1 in every 3,300,000 HTTP requests … about 0.00003%" · 0032 · 0119 · "47 minutes" · `fhold` · 2017-02-13 "partially migrated") · NVD CVE-2014-0160(게시 2014-04-07 · "OpenSSL 1.0.1 before 1.0.1g") · CISA 외 "The Case for Memory Safe Roadmaps"(Publication: December 2023 · 저자 기관 여덟 · "About 70 percent of Microsoft … (based on 2006-2018 CVEs)" · Chromium 70 percent · "67 percent of zero-day vulnerabilities in 2021" · 결론의 "two-thirds" — cisa.gov 는 이 PC 에서도 막혀 Internet Archive 의 PDF 사본으로 읽었다) · Go 명세 "Integer overflow" · JLS §15.18.2.
+
+다시 돌린 것(gcc 13.3.0 · clang 18.1.3 — 글의 실험과 같은 판): 실험 1(세 옵션의 기계어와 clang `-O2` 가 글과 같다 · `-Wnull-dereference` 에 경고 없음) · 실험 2(`will_grow` 의 여섯 조합 · gcc `-O0` 의 `mov $0x1,%eax` · `bad_guard` -2147483559 / -1 · `good_guard` 네 조합 모두 -1 · gcc `-O2` 의 `test %esi,%esi / js` · gcc 13.3 에 `<stdckdint.h>` 없음 · clang 18 에 있음 · UBSan 의 문구와 gcc 가 `will_grow` 에서 보고하지 않는 것 · `-fno-sanitize-recover=undefined` 의 exit 1). 실험 3(`overrun.c`)은 코드가 글에 없어 읽어서 대조했다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 제안 0 · 확인하지 못함 0.
+
+### 묶음 04 의 합
+
+- 본 줄: 2,057줄(567 · 363 · 335 · 421 · 371).
+- 합: 사실 1 · 질문정답 0 · 낡음 5 · 이해 1 · 문장 2 · 제안 2(질문정답 1 · 이해 1) · 확인하지 못함 0. 질문의 글(`1-question.md`)은 고치지 않았다.
+- 기계 확인: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 9 · 8 · 9 · 9)와 정답 절의 수 · 파일 목록이 `origin/main` 과 같다.
+
+### 다음 묶음이 알아야 할 것 (묶음 04 뒤)
+
+- 16 ~ 20 도 글 안의 사실 틀림은 거의 없었다. 걸린 꼴은 (1) 글이 적힌 뒤 JDK 가 바꾼 동작과 소스 주석(JDK 25 의 `CompletableFuture` 기본 실행기 · JDK 23 의 `compiledIC.hpp`) (2) 코드 예의 주석이 그 예의 코드와 어긋남 (3) 근거 글의 분류를 원문보다 좁게 옮김이다.
+- `26-pl-symptom-index` 의 정리 글 322줄 · 정답에 "공용 풀 병렬도 … 작업마다 새 스레드"가 있다 — 16 에서 고친 꼴(JDK 24까지 / JDK 25부터)과 맞춘다. JDK 의 `java.util.concurrent` 동작이 나오는 글은 그 판의 릴리스 노트(`…/javase/25-relnote-issues.html` 류)에서 클래스 이름을 찾아보면 빠르다.
+- C · C++ 실험(gcc 13.3.0 · clang 18.1.3)은 글의 실험과 판이 같아 그대로 다시 돌릴 수 있다. cisa.gov 는 이 PC 에서 막혀 있다(Internet Archive `web/2024id_/` 사본으로 읽는다).
