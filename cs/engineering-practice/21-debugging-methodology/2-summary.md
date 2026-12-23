@@ -68,7 +68,7 @@
 ```
 
 - 이 차례는 과학의 가설 검증과 같다. Google 『Site Reliability Engineering』 12장 "Effective Troubleshooting"은 문제 해결을 가설-연역 방법(hypothetico-deductive method)의 적용으로 본다 — 관찰과 시스템 지식에서 원인 후보를 세우고 시험하기를 되풀이한다. 『The Debugging Book』도 같은 차례를 "scientific method"로 적는다(질문 → 가설 → 예측 → 실험 → 반복).
-- ①의 세 칸은 같은 장의 "Problem Report"가 좋은 보고의 조건으로 꼽는 것이다(기대한 동작 · 실제 동작 · 가능하면 재현하는 법).
+- ①의 세 칸은 SRE 12장의 "Problem Report"가 좋은 보고의 조건으로 꼽는 것이다(기대한 동작 · 실제 동작 · 가능하면 재현하는 법).
 - ④가 빠지면 시험이 아니라 구경이 된다. 예측을 먼저 적어야 결과가 가설을 지울 수 있다. 성능 문제에서의 같은 규칙은 [reliability/20](../../reliability/20-performance-method-and-amdahl/2-summary.md)이 다룬다.
 - 시험을 고를 때의 기준(SRE 12장 "Test and Treat")
   - 가설들을 둘로 나누는 시험이 좋다. 한 묶음은 남기고 다른 묶음은 지우는 시험.
@@ -285,7 +285,7 @@ module.exports = { ddmin };
 ## 쓰이는 자료구조·알고리즘
 
 - **이진 탐색(경계 찾기)** — 좋음이 이어지다 나쁨으로 바뀌는 첫 지점을 찾는다. 후보 n개에 시험 약 log₂ n번. 배열이 없어도 "이 지점은 나쁜가"라는 판정만 있으면 된다([algorithm/06](../../algorithm/06-binary-search/2-summary.md)).
-- **DAG 위의 이분 — 최적 시험 지점** — 커밋 이력은 한 줄이 아니라 DAG 다([03](../03-version-control-and-git-internals/2-summary.md)). git 은 "나쁜 커밋의 조상이면서 좋은 커밋의 조상은 아닌" 커밋만 남기고, 커밋 X 마다 min(X 의 조상 수, N − X 의 조상 수)가 가장 큰 X 를 고른다(Couder 2009 "Bisection algorithm" — N 은 남은 커밋 수). 좋음이 나오든 나쁨이 나오든 후보의 절반 가까이를 지우는 지점이다.
+- **DAG 위의 이분 — 최적 시험 지점** — 커밋 이력은 한 줄이 아니라 DAG 다([03](../03-version-control-and-git-internals/2-summary.md)). git 은 "나쁜 커밋의 조상이면서 좋은 커밋의 조상은 아닌" 커밋만 남기고, 커밋마다 남은 커밋 가운데 그 커밋의 조상 수에 1 을 더한 값 a 를 매겨 min(a, N − a)가 가장 큰 커밋을 고른다(Couder 2009 "Bisection algorithm" — N 은 남은 커밋 수). 좋음이 나오든 나쁨이 나오든 후보의 절반 가까이를 지우는 지점이다.
 - **ddmin** — 조각 수를 늘려 가며 "조각 하나" 또는 "조각 하나를 뺀 나머지"로 줄이는 탐욕 탐색. 결과는 1-minimal(5절).
 - **원인-결과 사슬** — 결함 → 감염 → … → 실패. 거꾸로 따라가는 것이 디버깅이다(1절).
 - **가설 표** — 가설 · 예측 · 시험 · 결과를 한 줄씩 덧붙이는 추가 전용 기록. 새 가설을 지난 관찰 전부와 맞춰 볼 수 있다(적용 3).
