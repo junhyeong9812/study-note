@@ -143,3 +143,78 @@ Linux 7.0 x86-64, 2026-12-24, 컨테이너 없이.
 ### 출처 대조
 
 (2026-12-24) 정리 글에서 출처나 실험을 이름으로 든 문장과 표 줄 약 90개를 새로 받은 원문(Myers 1986, Hirschberg 1975, Jurafsky · Martin 2.9절, Backurs · Indyk 초록, git master의 문서와 `xdiff/` 소스, `difflib` 문서, Elasticsearch Fuzziness, Java 21 `String`, Crossref)이나 다시 돌린 출력과 견줬다. 나머지는 설명과 유도라 논증과 반례로 따졌다. 자바 두 프로그램, 파이썬 셋, git 비교를 다시 돌렸고 시간 말고는 출력이 글과 같았다. 정리 글에서 고친 것은 열한 곳이다. 크게는 셋이다. `histogram`이 되풀이되는 줄을 뼈대로 쓰지 않는다던 문장(`}`가 두 번씩 나오는 파일에서 `}`를 맞춘다), `minimal`이 언제나 가장 짧은 것을 낸다고 읽히던 곳(git 2.43.0에서 LCS가 1인데 0줄을 맞춘 반례), 유사도가 200줄부터 "절반으로" 떨어진다던 문장(비율은 바뀐 줄의 자리를 따라간다). 나머지는 21번 글의 인용 둘, Wagner · Fischer가 이름을 붙인 대상, 2차 시간 문장의 "최악의 경우" 조건, D가 클 때에 대한 논문의 말, 장애 2에서 걸린 지름길, 근거 목록이다. 질문 5는 D가 무엇인지 몸 안에 적었고, 정답 7 · 8 · 9번과 단계 학습의 힌트 둘 · 정답의 요소 하나 · 바꾼 질문 둘을 고쳤다. 남은 약한 곳: `minimal`의 어림이 꺼진 판에서 반례를 돌려 보지 못했고(설치된 2.43.0만 돌렸다), 20,000줄의 시간은 기계에 따라 달라지는 값이다(다시 재니 0.12초 · 2.97초).
+
+## 32-parallel-algorithms-fork-join — 병렬 알고리즘과 fork-join (2026-12-24)
+
+### 범위
+
+- 계산 DAG로 본 fork와 join, 일(work) · 스팬(span) · 병렬도와 두 법칙, 탐욕 스케줄러의 한계 `T1/P + T∞`와 그 증명의 뼈대, 작업 훔치기(덱의 두 끝 · 무작위 상대 · 기대 시간과 공간의 한계), 잎의 크기의 식, 병렬 병합 정렬(차례대로 하는 병합과 나눈 병합의 점화식), 병렬 누적합(올라가기 · 내려가기와 결합 법칙), Java의 `Arrays.parallelSort` · `Arrays.parallelPrefix`가 그 구조라는 것, 장애 넷.
+- 읽는 자리는 24 뒤다. 폴더 번호는 32다. 커리큘럼 번호 32는 이미 `bit-manipulation`이 쓰고 있어(폴더는 29) 영역 표에 32가 두 줄이다. 31 · 37과 같은 방식으로 3.3 소절의 `divide-conquer` 줄 아래에 두고 요지 칸에 읽는 자리를 적었다. 영역 표(`cs/algorithm/curriculum.md`)는 생성기로 다시 만들었다(초안 45 → 46). 등급은 심화다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(448줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합, 새 질문 없음) · `metadata.md`.
+- 낱말: work는 "일", span은 "스팬", work stealing은 기존 글(`data-structure/04` · `29`, `language/16`, `os/08`)을 따라 "작업 훔치기", grain은 "잎의 크기"로 적고 처음 나오는 자리에 원어를 붙였다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 fork-join · ForkJoin · 작업 훔치기 · work stealing · Amdahl · parallelPrefix · RecursiveTask를 찾았다. 일과 스팬, 탐욕 스케줄러의 한계, 병렬 병합, 병렬 누적합을 다룬 글은 없었다.
+- `cs/language/16-concurrency-design-patterns`: 공용 풀의 병렬도 기본값, 공용 풀에서의 블로킹(장애 2), 작업 훔치기 덱 한 줄. 이 주제는 풀의 설정과 블로킹을 다시 쓰지 않고 가리켰다(적용 3).
+- `cs/language/14-concurrency-models`: 가상 스레드의 스케줄러가 `ForkJoinPool`이라는 것. 스레드 모델은 그 글의 것으로 두었다.
+- `cs/data-structure/29-concurrent-data-structures` · `04-queue-deque`: 작업 훔치기 덱의 구조(Chase–Lev). 이 주제는 덱의 구현을 쓰지 않고 "어느 끝에서 무엇을 가져가는가와 그 까닭"만 썼다.
+- `cs/os/08-cpu-scheduling` · `cs/architecture/20-multicore-and-numa`: CPU별 큐와 작업 훔치기 한 줄. 어긋나는 곳이 없다.
+- `cs/reliability/20-performance-method-and-amdahl`: Amdahl의 법칙과 실험. 이 주제는 식을 다시 쓰지 않고 "비율을 재는 것과 구조에서 계산하는 것의 차이"만 한 문단으로 적었다.
+- `cs/math/15-numerical-stability`: 병렬 `reduce`에서 부동소수점 합의 끝자리가 병렬도에 따라 달라지는 실험. 가리키기만 했다(적용 3).
+- `cs/algorithm/24-divide-conquer`(마스터 정리) · `02-merge-sort` · `10-prefix-sum` · `06-binary-search`: 정의를 다시 쓰지 않고 가리켰다.
+- `languages/java/syntax/49-parallel-streams`: 병렬 스트림의 쓰임새, `Spliterator`, 공용 풀의 공유. 이 주제는 스트림 API를 쓰지 않았다.
+- `playground/cse/17-parallel-computing`: Amdahl · Gustafson의 계산 문제. 일 · 스팬은 없다.
+- 넣지 않은 것: PRAM 모형의 갈래(EREW · CRCW)의 설명, Gustafson의 법칙, 병렬 퀵 정렬과 표본 정렬, 병렬 그래프 알고리즘, 맵리듀스, GPU, `CountedCompleter`와 `ManagedBlocker`, 가상 스레드. 범위를 "나누고 → 나란히 풀고 → 합치기, 일과 스팬, 작업 훔치기, 병렬 정렬 · 누적합"으로 지켰다.
+
+### 연 출처
+
+모두 2026-12-24에 원문을 받아 읽었다.
+
+- Blumofe · Leiserson, "Scheduling Multithreaded Computations by Work Stealing"(Journal of the ACM 46권 5호, 1999-09, 720–748쪽 — 권 · 쪽은 PDF에 있다). 초록 · 서론 · Theorem 1 · 4절의 규칙 · Theorem 13 · 14. 받은 곳은 대학 강의 자료 사이트의 사본이다(MIT의 원래 주소는 404였다). <https://www.csd.uwo.ca/~mmorenom/CS433-CS9624/Resources/Scheduling_multithreaded_computations_by_work_stealing.pdf>
+- MIT OpenCourseWare 6.172(Fall 2018) 강의 7 · 8의 슬라이드 PDF(글자를 뽑아 읽음 — 코드가 든 칸은 글꼴 때문에 글자가 깨져 나온다). 쓴 것: 가닥과 DAG의 정의, 두 법칙, 직렬 · 병렬 합성, 탐욕 스케줄링의 정리와 증명, 따름정리 둘, 작업 훔치기의 한계와 증명 뼈대, 스택 공간, 잎의 크기의 식, 성능 조언, 병합 정렬과 병렬 병합의 점화식과 표. <https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/>
+- Brent, "The Parallel Evaluation of General Arithmetic Expressions"(JACM 21권 2호, 1974-04) — Lemma 2. 저자 사이트의 스캔 PDF. <https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf>
+- Lea, "A Java Fork/Join Framework" — 저자 사이트의 PDF. 2.1절. <https://gee.cs.oswego.edu/dl/papers/fj.pdf>
+- Blelloch, "Prefix Sums and Their Applications" — 저자 사이트의 PDF. 정의 · 1.2절 · 그림 1.2 · 1.4 · Theorem 1.1. <https://www.cs.cmu.edu/~guyb/papers/Ble93.pdf>
+- Java SE 21 API: `ForkJoinTask` · `ForkJoinPool` · `RecursiveTask` · `Arrays`.
+- OpenJDK jdk21u master의 소스: `Arrays.java` · `ArraysParallelSortHelpers.java` · `DualPivotQuicksort.java` · `ArrayPrefixHelpers.java` · `ForkJoinPool.java`.
+
+### 돌린 실험과 돌리지 못한 것
+
+Linux 7.0 x86-64, 2026-12-24, 컨테이너 없이. Java 실험은 `taskset`으로 서로 다른 물리 코어 8개에 고정했다(성능 코어와 효율 코어가 섞인 CPU라 성능 코어만 썼다). 같은 기계에서 다른 프로세스가 돌고 있어 시간에는 잡음이 있다.
+
+- `greedy_dag.py`(Python 3.12.3): 단위 시간 가닥의 DAG 다섯을 만들어 일 · 스팬을 세고 P = 1 ~ 64의 탐욕 스케줄을 흉내 냄. 모든 경우에 걸음 수가 두 한계 사이(`assert`). 병합을 나눈 판은 두 조각이 절반씩 갈린다고 놓은 모형이다.
+- `ForkJoinLab.java`(OpenJDK 21.0.5 Temurin, 세 번 돌려 같은 모양 — 글에는 첫 회의 출력): 잎의 크기 일곱 가지와 시간 · 훔친 수 / join의 자리 / 병렬도 1 ~ 8의 합 / 원소마다 무거운 계산을 넣은 합 / 직접 짠 병합 정렬(병합은 차례대로)과 `Arrays.sort` · `Arrays.parallelSort` / `Arrays.parallelPrefix`의 시간과 뺄셈을 넘긴 결과.
+- `CpuUse.java`: join의 자리에 따른 CPU 시간(두 번 돌림).
+- `PrefixShape.java`: 길이 8 ~ 1,000에 뺄셈을 넘긴 결과(공용 풀의 병렬도 7 · 1 · 23).
+- `scan_trace.py` · `question_check.py`(Python 3.12.3): 올라가기 · 내려가기의 따라가기, 질문 1 · 4 · 8과 바꾼 질문의 값.
+- 실험을 고친 일 하나. 처음에는 정렬을 원소 838만 개로 돌렸으나 한 번에 2분을 넘겨 419만 개로 줄였다. 장애 2는 처음에 "코어 하나만 일한다"로 적었다가 CPU 시간을 재 보니 3코어분쯤을 쓰고 있어 "한 줄로만 풀린다"로 고쳤다.
+- 돌리지 않은 것: 병렬 병합의 직접 구현, Cilk, 메모리 대역폭의 측정, 코어 8개를 넘는 병렬도, 프로파일러와 스레드 덤프.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/algorithm/24-divide-conquer/2-summary.md` — "관련 주제·근거"의 후속에: `[32-parallel-algorithms-fork-join](../32-parallel-algorithms-fork-join/2-summary.md) — 나눈 조각을 나란히 풀 때의 일과 스팬`.
+- `cs/algorithm/02-merge-sort/2-summary.md` — "쓰이는 자료구조·알고리즘"이나 "관련 주제"에: `32 — 병합이 스팬을 정한다(병렬 병합 정렬)`.
+- `cs/algorithm/10-prefix-sum/2-summary.md` — "관련 주제"에: `32 7절 — 병렬 누적합(트리를 두 번 지나기)`.
+- `cs/language/16-concurrency-design-patterns/2-summary.md` — "쓰이는 자료구조·알고리즘"의 "작업 훔치기 덱" 줄 끝에: `algorithm/32 — 작업 훔치기의 시간 한계와 잎의 크기`.
+- `cs/language/14-concurrency-models/2-summary.md` — "work-stealing 덱" 줄 끝에 같은 링크.
+- `cs/data-structure/29-concurrent-data-structures/2-summary.md` — "작업 훔치기 deque" 줄 끝에: `algorithm/32 4절 — 왜 반대쪽 끝에서 가져가는가`.
+- `cs/reliability/20-performance-method-and-amdahl/2-summary.md` — "관련 주제·근거"에: `algorithm/32 — 직렬 비율을 재지 않고 알고리즘에서 계산하는 일과 스팬`.
+- `cs/math/15-numerical-stability/2-summary.md` — 병렬 합 실험의 자리에: `algorithm/32 7절 · 적용 3 — 나눠 합치는 계산과 결합 법칙`.
+- `languages/java/syntax/49-parallel-streams/2-summary.md` — "작업 훔치기" 풀이 줄에: `cs/algorithm/32`.
+- `cs/algorithm/42-alg-symptom-index/2-summary.md` — 증상 표에 "병렬로 바꿨더니 더 느림" · "코어를 늘려도 정렬이 안 빨라짐" · "병렬 누적합이 에러 없이 틀림" 줄을 넣을 때 32번으로.
+- 학습 경로 설정에서 이 주제의 읽는 자리는 24 뒤다(설정은 이 작업 밖).
+
+### 확인하지 못한 것
+
+- Cilk-5 논문(Frigo · Leiserson · Randall)과 CLRS의 다중 스레드 알고리즘 장은 열지 못했다. "Cilk는 부모를 덱에 두고 자식을 푼다"는 Blumofe · Leiserson 4절의 규칙 1로만 썼다.
+- Lea의 논문이 실린 학회와 연도는 PDF에 없다. PDF의 작성일(2000-04)만 적었다. 이 논문이 다루는 것은 `java.util.concurrent` 이전의 `FJTask` 프레임워크다. JDK의 `ForkJoinPool`이 같은 규칙(주인은 push · pop, 다른 스레드는 poll)이라는 것은 JDK 21 소스의 주석으로 확인했다.
+- Blelloch의 글이 실린 책과 연도는 받은 PDF에 없다. 흔히 불리는 보고서 번호에 `[?]`를 달았다.
+- 덧셈만 하는 합이 P = 4에서 8로 갈 때 줄지 않은 까닭을 "메모리에서 읽어 오는 속도"로 본 것은 재지 않은 풀이다(원소마다 계산을 무겁게 하면 P = 8까지 준다는 대조 실험만 있다). 글에 그렇게 적었다.
+- join이 먼저인 차례에서 CPU 시간이 3코어분쯤 드는 까닭(일 없는 일꾼이 작업을 찾는 것)은 훔친 수(약 987번/회)에서 미룬 것이고 프로파일러로 확인하지 않았다.
+- `parallelPrefix`에 뺄셈을 넘겼을 때 앞의 31칸만 맞는 까닭은 구현 주석("combines first and second pass for leftmost segment")에서 미뤘다. 소스의 흐름을 줄 단위로 따라가지는 않았다. "원소 32개까지 맞는다"는 이 JDK(21.0.5)에서 본 값이다.
+- 탐욕 실험의 [5](병합을 나눈 정렬)는 고르게 갈린다고 놓은 모형이라 일이 2.6배라는 수는 그 모형의 값이다. 실제 구현의 상수는 재지 않았다.
+- 정렬 실험의 속도 향상(1.87 · 3.05 · 3.75배, `parallelSort` 4.5배)은 가장 빠른 회끼리의 비이고 다른 프로세스가 도는 기계에서 잰 값이다.
+- 병합의 스팬 점화식에서 강의는 `T∞(n) ≤ T∞(3n/4) + Θ(lg n)`으로 적는다. 글도 `≤`로 적었다.
