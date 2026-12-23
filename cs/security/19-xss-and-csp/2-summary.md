@@ -135,7 +135,7 @@ Executing inline event handler violates ... The action has been blocked.
 <p dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />
 ```
 
-- 프레임워크별 탈출구: React `dangerouslySetInnerHTML`, Angular `bypassSecurityTrustHtml`, Vue `v-html`, Lit `unsafeHTML`. 이름에 "danger/bypass/unsafe"가 들어간다.
+- 프레임워크별 탈출구: React `dangerouslySetInnerHTML`, Angular `bypassSecurityTrustHtml`, Vue `v-html`, Lit `unsafeHTML`. `v-html`을 빼면 이름에 "danger/bypass/unsafe"가 들어간다.
 
 ### 3. URL·속성 문맥
 
@@ -146,7 +146,7 @@ String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
 if (!Set.of("http", "https", "mailto").contains(scheme)) throw new IllegalArgumentException("bad scheme");
 ```
 
-- 실험 3에서 봤듯 HTML 엔티티 인코딩만으로 `javascript:`는 통과한다. 속성 자체도 항상 따옴표로 감싼다.
+- 동작·원리 2절의 실험에서 봤듯 HTML 엔티티 인코딩만으로 `javascript:`는 통과한다. 속성 자체도 항상 따옴표로 감싼다.
 
 ### 4. CSP를 단계적으로 — 설정과 진단
 
@@ -162,12 +162,13 @@ Content-Security-Policy: script-src 'nonce-{요청별난수}' 'strict-dynamic'; 
 - Spring Security 헤더 설정:
 
 ```java
-// policyDirectives 문자열은 그대로 헤더로 나간다 — Spring Security가 nonce를 만들어 넣지 않는다
+// policyDirectives 문자열은 그대로 헤더로 나간다 — 7.2부터는 {nonce} 자리만 요청마다의 nonce로 바뀐다(아래)
 http.headers(h -> h.contentSecurityPolicy(csp ->
     csp.policyDirectives("script-src 'self'; object-src 'none'; base-uri 'none'")));
 ```
 
-- 여기에 `'nonce-{random}'`처럼 쓰면 그 글자 그대로 고정 값이 된다(`ContentSecurityPolicyHeaderWriter`는 문자열을 그대로 `setHeader`한다). 요청마다 다른 nonce가 필요하면 필터에서 난수를 만들어 헤더와 템플릿에 같은 값을 넣는 코드를 직접 둔다.
+- Spring Security 7.1까지는 Spring Security가 nonce를 만들어 넣지 않는다. 여기에 `'nonce-{random}'`처럼 쓰면 그 글자 그대로 고정 값이 된다(`ContentSecurityPolicyHeaderWriter`는 문자열을 그대로 `setHeader`한다). 요청마다 다른 nonce가 필요하면 필터에서 난수를 만들어 헤더와 템플릿에 같은 값을 넣는 코드를 직접 둔다.
+- 7.2부터는 `policyDirectives` 안의 `{nonce}` 자리를 요청마다 새로 만든 nonce(128비트 난수, 패딩 없는 Base64)로 바꿔 준다 — 예: `script-src 'nonce-{nonce}'`. 같은 nonce가 요청 속성(기본 이름 `_csp`)에도 실려 템플릿이 `<script nonce>`에 넣을 수 있다. `{nonce}`가 아닌 글자(`{random}` 등)는 지금도 그대로 나간다(Spring Security 7.2.1 소스 `ContentSecurityPolicyHeaderWriter`·`ContentSecurityPolicyNonceGeneratingFilter`·`HeadersConfigurer`, 2026-12-23 열람).
 
 ### 5. 쿠키·CSP를 함께
 
