@@ -343,3 +343,75 @@
 다른 워커가 출처를 새로 받아(RFC 2003 · 2784 · 2890 · 7348 · 8926 · 4301 · 7296 · 3948 · 8489 · 8445, IANA 프로토콜 번호 표, WireGuard 문서 다섯 쪽과 백서, 커널 `v7.4` 의 `drivers/net/wireguard/` 와 `ip_tunnel.c`, wireguard-tools v1.0.20210914 의 `wg-quick` · `show.c`, wg(8) · wg-quick(8), Tailscale 의 글 둘) 정리 글의 사실 문장 약 120개와 정답 · 단계 학습의 대응 문장을 견주었다. 두 실험(감싼 길이와 `tcpdump` 출력 · 답하지 않는 수신기)은 다른 폴더에서 다시 돌려 같은 출력을 봤다.
 
 정리 글에서 고친 것은 11가지다 — 노트북 설정에 든 `PersistentKeepalive` 를 뺌(먼저 거는 쪽에는 필요 없다는 본문과 어긋났다), "닫힌 포트와 틀린 키는 구별되지 않는다"를 실험대로 "조용히 버린 것과 틀린 키"로, 조용한 포트가 전혀 드러나지 않는다는 단정을 줄임, 120초에 키를 바꾸는 조건(핸드셰이크를 시작했던 쪽이 데이터를 보낼 때), 채움이 MTU 를 넘지 않게 잘린다는 것, 부하가 높을 때의 쿠키 응답이라는 예외, 포트 없는 패킷을 NAT 가 "포트로" 가를 수 없다는 범위, 답이 없는 터널에서도 빈 패킷만큼은 받은 바이트가 는다는 것, 핸드셰이크 실패의 까닭에 시계, `wg-quick` 이 끝점을 모를 때의 MTU, 키 만들기의 `umask 077`. 약어 여섯(ESP · VNI · MAC · STUN · TURN · ICE)은 처음 나오는 자리에서 풀었다. 정답은 세 곳(2번 한 곳 · 7번 두 곳), 단계 학습은 두 곳(7번의 요소와 바꾼 질문)을 같은 뜻으로 맞췄고, 질문 7번에는 MAC 의 풀이만 더했다. 남은 약한 곳: 터널 장치를 만들어 돌린 것이 하나도 없어 `ENOKEY` 의 화면 · 기본 MTU · 장애 넷째의 모습은 소스에서 끌어낸 값이다. 메시와 구멍 뚫기는 2020년의 제품 글 둘에 기댄다.
+
+## 57-ipv6-operations — IPv6 운영
+
+### 범위
+
+- 이웃 탐색(NDP): 다섯 메시지(RS · RA · NS · NA · Redirect)와 IPv4 의 세 프로토콜과의 대응, ICMPv6 에 실린다는 것의 뜻, Hop Limit 255 검사, 요청 노드 멀티캐스트와 `33:33` MAC 으로 하는 주소 풀이.
+- 라우터 광고와 주소 자동 설정: RA 의 칸(Router Lifetime · M / O · 접두사의 L / A · 수명 · MTU · RDNSS), SLAAC 의 차례(링크 로컬 → DAD → RS → RA → 글로벌 주소), 인터페이스 ID 를 짓는 세 방식(EUI-64 · RFC 7217 · 임시 주소), 선호 수명과 유효 수명 · 2시간 규칙 · /64 조건, 리눅스의 `accept_ra` · `forwarding` · `addr_gen_mode` · `use_tempaddr`.
+- DHCPv6 와 M · O 플래그(무엇이 어디서 오나의 표 · 기본 게이트웨이는 RA 에서만 · DUID · 접두사 위임 · RFC 9915).
+- 듀얼 스택: 주소 정렬(RFC 6724 의 정책 표 · ULA · Java 의 기본값), `IPV6_V6ONLY` 와 IPv4-mapped 주소, NAT64 · DNS64 는 한 줄.
+- Happy Eyeballs(RFC 8305 의 차례 · 50 ms · 250 ms · 하한 · 구현마다의 기본값 · 고장을 숨기는 대가 · v3 초안의 상태).
+- NAT 없는 방화벽: 막아 주던 것은 상태 추적(RFC 4864) · 주소 체계마다 따로인 규칙 · RFC 4890 의 ICMPv6 목록 · 스캔과 /64 · 가짜 RA 와 이웃 캐시 고갈.
+- 적용 셋(호스트의 상태 읽기 · 서비스에 IPv6 를 여는 차례 · 주소 체계를 하나씩 강제해 재기), 장애 다섯(AAAA 와 조용히 버려지는 SYN · ICMPv6 차단 · IPv4 만 닫은 방화벽 · 가짜 RA · 허용 목록과 임시 주소 / IPv4-mapped).
+- 파일: 정리 글(449줄) · 질문 10 · 정답 10 · 단계 학습(절 11 · 통합 1) · `metadata.md`.
+- 읽는 자리: 12(DHCP) 뒤, 13(라우팅 프로토콜) 앞. 영역 목록: 커리큘럼 정본의 56번 줄 아래(58번 줄 위)에 57번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 `권장`으로 적었다(분석의 A 등급을 옮긴 것 — 바꿔도 된다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- IPv6 주소의 표기 · 종류(링크 로컬 · ULA · 멀티캐스트) · 인터페이스 ID 64비트 · IPv4-mapped 주소의 정의는 `network/07` — 다시 정의하지 않고 가리켰다.
+- 이웃 캐시의 상태 기계(REACHABLE · STALE · DELAY · PROBE · FAILED)와 타이머 · 이웃 표 넘침 · ARP Probe 는 `network/05` 가 RFC 4861 §7.3 을 근거로 이미 적었다 — "같은 기계"라고만 쓰고 가리켰다. NUD 는 다시 풀지 않았다.
+- ICMPv6 의 타입 목록 · Packet Too Big 과 PMTUD 블랙홀 · IPv6 라우터가 쪼개지 않는다는 것은 `network/09` · `network/10` — 가리켰다. 상태 추적 · drop 과 reject · nftables 의 뼈대는 `network/48`, NAT 와 conntrack 은 `network/11`, SYN 재전송과 accept 큐는 `network/15`, AAAA 레코드는 `network/27`, DHCPv4 와 가짜 DHCP 서버는 `network/12`.
+- Happy Eyeballs 는 `network/49` 의 "DNS" 절에 두 줄(RFC 8305 §3 · §5 의 AAAA 먼저 · 250 ms)이 있다 — 겹치는 것은 그 두 사실뿐이라 이 글에서 풀어 썼다.
+- `languages/` · `playground/` 에는 이 범위의 글이 없었다(낱말 검색: NDP · 이웃 탐색 · SLAAC · Happy Eyeballs · 듀얼 스택 · ICMPv6 · DHCPv6 · V6ONLY · RFC 4861 / 4862 / 6724 / 8305).
+- 쓰지 않은 것: NUD 의 세부, MLD 와 MLD 스누핑, SEND, 확장 헤더와 그 필터링, IPv6 라우팅 프로토콜(OSPFv3 · BGP 의 IPv6), 464XLAT · 옵션 108(RFC 8925) · PREF64, 6to4 · Teredo 같은 전환용 터널, 접두사 계획(/48 · /56), 클라우드 사업자마다의 IPv6 설정, 쿠버네티스의 듀얼 스택, 기본 라우터 우선순위(RFC 4191), RA-Guard 를 피하는 수법(RFC 7113).
+
+### 연 출처(원문을 받아 대조한 것)
+
+- RFC 4861 §3.1 · §4.1 – §4.6 · §5.2 · §6.1.1 · §6.1.2 · §6.2.1 · §6.2.4 · §6.3.7 · §7.2.2 · §10 — IPv4 와의 비교(2^24 · 255 · 링크 로컬), 메시지와 옵션의 칸, 다음 홉 정하기, 검증 규칙, 라우터 변수의 기본값(600초 · 3배 · 30일 · 7일), RS 의 횟수와 간격, NS 의 목적지와 옵션, 상수. <https://www.rfc-editor.org/rfc/rfc4861.html>
+- RFC 4862 §2 · §5.1 · §5.3 · §5.4 · §5.4.2 · §5.5.3 — 주소의 상태와 수명의 뜻, `DupAddrDetectTransmits` 1, 링크 로컬 주소, DAD 의 NS(출발지 `::`), 길이의 합 128 · 2시간 규칙. <https://www.rfc-editor.org/rfc/rfc4862.html>
+- RFC 4291 §2.5.6 · §2.7.1 · §2.8 — 링크 로컬은 전달하지 않는다, 요청 노드 멀티캐스트 · 모든 노드 · 모든 라우터 주소, 노드가 듣는 주소. RFC 2464 §4 · §7 — EUI-64 로 만든 인터페이스 ID, 멀티캐스트의 `33:33` MAC. RFC 4007 §11 — `%` 표기.
+- RFC 7217 초록 · §1, RFC 8064 §3, RFC 8981 초록 · §3.8 — 안정 주소와 임시 주소, 기본 수명 1일 · 2일. RFC 8106 §5.1 · §5.2 — RDNSS 25 · DNSSL 31.
+- RFC 9915(2026-01 · STD 102 · RFC 8415 대체) 첫 장 · §6.1 · §6.3 · §7.2 · §11 — 상태 없는 DHCP 의 두 메시지, 접두사 위임, 포트 546 / 547, DUID. RFC 8504 §6.5 · §8.2 — "There is no defined DHCPv6 Gateway option."
+- RFC 6724 §2.1 · §3.2 · §6 · §10.3 · §10.3.1 · §10.6 — 정책 표, IPv4 를 IPv4-mapped 로 찾는다, 목적지 정렬 규칙의 이름, IPv6 를 먼저 쓰게 되는 까닭과 "broken IPv6", ULA 의 예. RFC 3493 §5.3 — `IPV6_V6ONLY` 의 기본 꺼짐.
+- RFC 8305 §2 · §3 · §4 · §5 · §7.1 · §8 · §9.3 — 차례, 50 ms, 섞기, 250 ms · 100 ms · 10 ms · 2초, IPv4 주소를 글자로 쓴 경우, 고장을 숨긴다. `draft-ietf-happy-happyeyeballs-v3-06` 의 머리와 §1, datatracker API 의 상태 셋(Active · I-D Exists · In WG Last Call — 2026-12-24).
+- RFC 4864 §2.2 · §4.2, RFC 6092 §2, RFC 4890 §4.3.1 · §4.4.1, RFC 6105 초록, RFC 6583 초록, RFC 9099 §2.3.2.1, RFC 6146 · 6147 초록, RFC 6052 의 `64:ff9b::/96`(글에는 쓰지 않았다).
+- 리눅스 커널 태그 `v7.0` 의 `Documentation/networking/ip-sysctl.rst` — `accept_ra` · `forwarding` · `addr_gen_mode` · `use_tempaddr` · `temp_valid_lft` · `temp_prefered_lft` · `bindv6only` · `dad_transmits` · `disable_ipv6` · `tcp_syn_retries`(131초). 이 PC 의 커널이 7.0.0 이라 그 태그를 받았다.
+- ip-address(8)(man7.org) — 주소의 표시. gai.conf(5)(man7.org). nft(8) 과 ip-route(8) 은 이 PC 의 매뉴얼(nftables v1.0.9 · iproute2 6.1.0)을 읽었다.
+- curl 태그 `curl-8_5_0` 의 `docs/cmdline-opts/happy-eyeballs-timeout-ms.d` · `resolve.d`. CPython 태그 `v3.12.3` 의 `Doc/library/asyncio-eventloop.rst` · `socket.rst`. Node.js `v18.19.1` 과 `v24.x` 가지의 `doc/api/net.md`. JDK 21 "Networking Properties".
+- APNIC 블로그 "Google hits 50% IPv6"(2026-04-28) — 첫 문단만 썼다.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — NS · NA · RS · RA 를 RFC 4861 의 꼴대로 **손으로 이어 붙여**(ICMPv6 체크섬 포함) pcap 파일에 쓰고 `tcpdump -n -t -e -v` 로 읽음(Python 3.12.3 · tcpdump 4.99.4). 요청 노드 멀티캐스트와 `33:33` MAC 의 계산, `hlim 255`, RA 의 칸이 읽히는 것. 3회 같은 출력. 커널이 주고받은 패킷이 아니다. 질문 3 의 RA(O 플래그만 켠 것)도 같은 스크립트로 만들어 `tcpdump` 의 실제 출력을 옮겼다.
+- 돌렸다 — `AF_INET6` 소켓을 `::` 에 묶고 `::1` 과 `127.0.0.1` 로 접속, `IPV6_V6ONLY` 를 기본값과 1 로. 5회 같은 출력. `ss -ltn` 이 두 소켓을 `*:포트` 와 `[::]:포트` 로 찍는 것(1회).
+- 돌렸다 — `::1` 의 포트를 `listen(0)` 으로 열고 대기열을 채워 SYN 이 답 없이 버려지게 한 뒤, curl 8.5.0(`--resolve` 로 주소 둘을 고정 · 기본값 / 1000 ms / `-6` / 닫힌 포트 / 정상)을 5회, Python `asyncio.open_connection`(`getaddrinfo` 를 바꿔치기 · `happy_eyeballs_delay=0.25` 3회 · 옵션 없이 5초 한도 1회 · 한도 없이 1회 135.95초).
+- 돌렸다 — 영역 없는 `fe80::1` 로의 `connect`(`EINVAL`), `nft describe icmpv6 type`(타입 이름), `sysctl` 로 이 PC 의 `bindv6only` · `use_tempaddr` · `tcp_syn_retries` 값.
+- 돌리지 못했다 — 실제 링크에서의 NDP · RA · SLAAC · DAD · DHCPv6. 이 세션에서는 사용자 네임스페이스를 만드는 것이 막혀 있었고(`unshare -Urn` 의 `uid_map` 쓰기 거부) sudo 는 쓰지 않았다. `nft -c` 로 규칙의 문법을 확인하는 것도 권한이 없어 실패했다. 그래서 `ip -6` 명령의 출력, `accept_ra` 와 `forwarding` 의 동작, 적용 2 의 nftables 규칙은 표준과 문서에서 옮긴 것이다.
+- 돌리지 않았다 — Node.js 와 Java 의 주소 고르기(문서만 봤다), NAT64 · DNS64.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/network/07-ip-addressing-cidr/2-summary.md` "IPv6 — 128비트, 표기 규칙부터" 절의 끝이나 "관련 주제·근거"의 후속에 한 줄 — 주소가 어떻게 생기고(RA · SLAAC) 운영에서 무엇이 달라지는지는 `[57-ipv6-operations](../57-ipv6-operations/2-summary.md)`.
+- `cs/network/05-arp/2-summary.md` "해결하는 문제"의 용어 풀이("IPv6는 같은 일을 NDP(RFC 4861)로 한다") 뒤나 "관련 주제·근거"의 후속 — NDP 의 메시지와 요청 노드 멀티캐스트.
+- `cs/network/12-dhcp/2-summary.md` "관련 주제·근거"의 후속 — 읽는 차례의 다음. DHCPv6 가 맡는 범위와 RA 의 M · O 플래그.
+- `cs/network/13-routing-protocols-ospf-bgp/2-summary.md` "관련 주제·근거"의 선행 — 읽는 차례의 앞.
+- `cs/network/49-what-happens-when-url/2-summary.md` 의 Happy Eyeballs 를 말하는 두 줄(122 – 123째 줄 언저리) 뒤 — 알고리즘의 차례와 실험.
+- `cs/network/48-firewalls-and-network-policy/2-summary.md` "3. 호스트 방화벽 기본 뼈대 (nftables)" 절 — IPv6 호스트에서 열어 둘 ICMPv6 의 목록. `cs/network/09-icmp-ping-traceroute/2-summary.md` 의 RFC 4890 을 말하는 줄 · `cs/network/10-fragmentation-mtu-pmtud/2-summary.md` "IPv6 — 라우터는 쪼개지 않는다" 절 · `cs/network/11-nat-and-conntrack/2-summary.md` "관련 주제·근거"의 후속(NAT 가 없을 때 같은 보호를 주는 것) · `cs/network/27-dns-resolution/2-summary.md` 의 AAAA 줄에도 한 줄씩 넣을 만하다.
+
+### 확인하지 못한 것
+
+- **기존 글과 어긋나 보이는 곳 하나**: `network/48` 의 nftables 뼈대는 `table inet` 에 `policy drop` 인데 ICMPv6 를 허용하는 줄이 없다. IPv6 를 쓰는 호스트에 그대로 넣으면 NDP 가 버려진다(RFC 4890 §4.4.1). 이 글은 "48 의 뼈대에 ICMPv6 줄을 더한다"고만 적었고 48 은 고치지 않았다 — 그 글을 확인하는 쪽에서 볼 것.
+- 실제 링크에서 봐야 하는 것 전부(위 "돌리지 못했다"). 특히 `ip -6 route` 의 `proto ra` 는 ip-route(8) 의 설명에서, 주소의 표시(`tentative` · `dadfailed` · `temporary`)는 ip-address(8) 에서 옮긴 것이고 실제 출력을 본 것이 아니다.
+- 글의 `해석` 표시 다섯 곳(전달을 켠 호스트가 기본 경로를 잃는 까닭 · ULA 와 사설 IPv4 를 함께 달면 IPv4 가 먼저 · 서버의 주소는 AAAA 로 공개돼 있다 · IPv6 클라이언트는 /64 를 한 단위로 본다 · ICMPv6 를 막았을 때 보이는 모습)과 "DAD 때문에 1초쯤"(`DupAddrDetectTransmits` 1 × `RETRANS_TIMER` 1,000 ms 의 계산)은 출처의 문장이 아니라 출처에서 끌어낸 것이다.
+- 장애 3 · 4 의 "보이는 형태"와 질문 9 의 `ss` · `iptables -S` · `ip6tables -S` 출력은 상황을 설명하려고 적은 것이고 실제 서버에서 본 것이 아니다(`ss` 의 `*` · `[::]` · `0.0.0.0` 꼴만 이 PC 에서 봤다).
+- 차례로 시도하는 클라이언트의 135.95초는 1회 값이다. 커널 문서는 131초라고 적는다. 5초쯤의 차이가 어디서 오는지는 보지 않았다.
+- `tcpdump` 가 RA 의 M · O 플래그를 `managed` · `other stateful` 로 찍는다는 것은 플래그 값을 바꿔 만든 pcap 셋으로 확인했다(소스는 읽지 않았다).
+- Node.js 의 `autoSelectFamily` 가 v20.0.0 부터 기본 true 라는 것은 `v24.x` 가지의 문서에서 읽었다. 그 문서의 변경 이력은 v18.18.0 도 함께 적는데 `v18.19.1` 의 문서에는 그런 줄이 없어, 글에는 "v20부터"만 적었다.
+- Happy Eyeballs v3 초안의 상태는 2026-12-24 의 것이다. RFC 로 나오면 7절의 마지막 줄을 고쳐야 한다.
+- 구글의 IPv6 50% 는 APNIC 블로그의 글만 봤고 구글의 통계 쪽은 열지 않았다.
+- ip-address(8) · gai.conf(5) 의 링크는 man7.org 로 적었고 그 쪽을 읽었다. nft(8) 은 이 PC 의 v1.0.9 매뉴얼이라 링크를 달지 않았다.
+- 글의 주소는 문서용 대역(`2001:db8::/32` · `192.0.2.0/24`)과 루프백 · 링크 로컬 · 멀티캐스트(`ff02::…`) · 정책 표의 접두사뿐이다. MAC 은 문서용 대역 `00:00:5e:00:53:xx` 다.
+- `metadata.md` 의 초안 칸과 실험의 날짜는 실제로 쓴 날인 2026-12-24 로 적었다(기록 글의 폴더는 2026-12-23).
+- 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
