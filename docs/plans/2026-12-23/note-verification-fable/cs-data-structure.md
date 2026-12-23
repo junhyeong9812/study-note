@@ -785,3 +785,111 @@
 - 27-merkle-tree 3-answer.md:381 — "데이터를 통째로 보내 견주는 것보다 트리가 훨씬 작다" 에 "데이터가 크면" 을 붙였다. 블록이 몇 개 안 되거나 해시보다 작으면 트리가 작지 않다.
 - 다시 잰 것: 1024블록 · 차이 3개에서 방문 55 · 비교 55, 건너뛰기를 빼면 방문 2047 · 비교 1024, 8층의 [1] 은 같고 [2] 는 다름. 흩뿌린 삽입 1000번의 839 · 120(4~31자) · 41 과 합 29,376, 한가운데 삽입의 12 · 3125 → 513 · 4126 → 재균형 뒤 13, 넣는 문자열 32 · 33 · 500자의 0 · 33 · 500, 깊이 2만 5천에서 `toString` · `rebalance` · 끝 쪽 `insert` · `delete` 의 `StackOverflowError`. `hashCode` 가 같은 키 둘은 용량 8 에 들어가고 셋째에서 재해싱 4번 뒤 예외(용량 128). 큐의 세 배수 2.58 · 3.32 · 2.93.
 - 새로 받은 것: RFC 9162 · 6962, 카산드라 Dynamo 문서, rsync 기술 보고서, Rust `RELEASES.md`(1.36.0).
+
+## 묶음 08 (2026-12-23)
+
+기준 `origin/main` a6b11ef7(앞선 묶음의 커밋 c9cb709d 위에서 이어 함). 이 다섯 주제에는 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 원본 과제의 구현(다섯 주제 모두)은 JDK 21 로 그대로 컴파일해 작은 측정 코드로 돌렸다(저장소에 싣지 않았다). 변종(가지치기 한 줄을 뺀 트리 · 빈 부분트리에 0 을 주는 트리 · 삭제에서 `maxEnd` 를 다시 계산하지 않는 트리 · `>>` 를 쓴 점프 해시 · 검은색을 보지 않는 DFS)은 구현을 복사해 한 줄만 바꿔 만들었다.
+
+### 30-interval-tree
+
+본 것: `2-summary.md` 680줄 · `1-question.md` 32줄 · `3-answer.md` 732줄 = 1,444줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:310–312, 3-answer.md:638–640 · 653 | 사실 | "`maxEnd` 가 실제보다 크면 방문 수만 늘고 답은 맞다" → `findAll` 은 방문만 늘지만 한 갈래로만 내려가는 `findAny` 는 그 큰 값을 믿고 왼쪽으로 갔다가 오른쪽의 답을 놓쳐 `null` 을 준다 | 구현을 복사해 빈 부분트리의 `maxEnd` 를 0 으로 바꾼 변종에 음수 좌표 구간 30개 · 질의 2,000번을 넣으면 `findAll` 은 한 번도 안 틀리고(방문은 1,687번에서 더 많다) `findAny` 는 1,074번 틀린다. 삭제에서 `recomputeMaxEnd` 를 뺀 변종도 `findAll` 0번 · `findAny` 25번 틀린다. "왼쪽에서 못 찾으면 오른쪽에도 없다" 는 왼쪽에 `end > qs` 인 구간이 실제로 있을 때만 성립한다. 같은 정답이 README 의 증상을 "답이 12개인데 null" 로 옮겨 적는다(원본 주석의 "답은 안 빠지고 방문 수만 는다" 를 옮긴 풀이였다) | 고침 |
+| 2-summary.md:83 · 556 | 사실 | "두 줄 중 하나만 지워도 방문만 n 으로 뛴다" → "크게 뛴다(측정에서는 질의마다 n 의 절반쯤, 둘 다 지우면 정확히 n)" · "한 줄만 지워도 41만 번대" → "39만~41만 번(왼쪽 줄 412,371 · 오른쪽 줄 392,858)" | 변종 셋을 `PruningTest` 의 시드로 돌리면 구간 4,000개 · 질의 200번에서 왼쪽 줄만 지움 412,371 · 오른쪽 줄만 지움 392,858 · 둘 다 800,000 이다(답은 모두 1,943개). 412,371 / 200 = 2,062 로 n 의 절반이다. 같은 정답 5번의 표가 이미 두 수를 적는다 | 고침 |
+| 3-answer.md:210 · 238 | 사실 | (등호를 넣은 스위핑) "항상 딱 하나만 커진다" · "답이 1 커진다" → 이어달리기에서는 하나, 같은 시각에 둘이 끝나고 둘이 시작하면 그 수만큼 | `[0,10)` 둘 · `[10,20)` 둘을 넣으면 정답 2, `starts[i] <= ends[j]` 변종은 4 다(손으로 따라감) | 고침 |
+| 3-answer.md:563 | 질문정답 | 표의 `NaiveIntervalStore` 짓는 비용 "O(n) 삽입만" → "O(n^2) 중복확인" 과 풀이 두 줄 | 정리 글 179행이 "insert 는 contains 로 중복을 확인하므로 O(n)" 이라 적고, 같은 표의 트리 줄은 n 개를 짓는 비용(O(n log n))이다. `impl/NaiveIntervalStore.java` 의 `insert` 가 `intervals.contains(iv)` 를 부른다 | 고침 |
+| 3-answer.md:680 | 사실 | 31번 칸의 "`ceilingKey` 로" → `ceilingEntry` | 31번 `impl/ConsistentHashRing.java` 129행이 `ring.ceilingEntry(hash.position(key))` 다(묶음 07 이 남긴 말). 06번의 `ceilingKey` 를 말하는 다음 줄은 그대로 두었다 | 고침 |
+| 2-summary.md:650 · 654–657 | 구조 | 저장소 밖 절대 경로(앞선 묶음과 같은 꼴) | 공개 저장소 | 제안 |
+| 2-summary.md:539 · 649 | 확인하지 못함 | "(bedtools 문서)" 가 가리키는 구간 bin 색인은 문서가 아니라 소스(`src/utils/bedFile/bedFile.h` 의 `_binOffsetsExtended` · "Genome binning constants")에서만 확인했다 · CLRS 14.3 의 장 번호는 책을 열지 않았다 | — | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 다시 잰 800,000 · 5,229 · 182,017 · 2,688 과 높이 28, 정렬 삽입의 높이 1,000 대 30 · `findAll` 506 대 17(답 5개) · `findAny` 501 대 13, 500개 트리의 500, 좌표 2,000개(시드 2026), `merge` 의 60 → 48 · 80 → 2, 정리 글의 트리 그림 둘(`maxEnd` 값 · 방문 3)과 `insert([25,45))` 의 길, 정답 2번의 스위핑 따라가기(best 2), 153배 · 68배, 테스트 이름과 단언을 옮긴 따옴표들.
+- 받아서 맞댄 출처: PostgreSQL 「Range Types」(현재 판 — "EXCLUDE USING GIST (room WITH =, during WITH &&)" · "If the third argument is omitted, '[)' is assumed" · "canonical form that includes the lower bound and excludes the upper bound; that is, [)"), bedtools `intersect` 문서("-sorted … invoke a "sweeping" algorithm that requires position-sorted … input"), 리눅스 `include/linux/interval_tree_generic.h`("Template for implementing interval trees" · `ITSUBTREE … holding last-in-subtree`) · `mm/interval_tree.c`("interval tree for address_space->i_mmap").
+- 갈래별 수: 사실 4 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 31-consistent-hashing
+
+본 것: `2-summary.md` 662줄 · `1-question.md` 27줄 · `3-answer.md` 477줄 = 1,166줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:43 | 사실 | "Redis Cluster, CDN, 분산 데이터베이스가 … 바로 이 원(링)을 쓴다" → Memcached 클라이언트(ketama) · CDN · 분산 데이터베이스(Dynamo·Cassandra)로 바꾸고 Redis Cluster 는 해시 슬롯 16384개를 나눠 주는 다른 방식이라고 적음 | Redis 문서 「Scale with Redis Cluster」 "Redis Cluster does not use consistent hashing, but a different form of sharding where every key is conceptually part of what we call a hash slot" · 클러스터 명세 "HASH_SLOT = CRC16(key) mod 16384" (redis/docs 저장소의 원문). 같은 주제의 정답 1번도 Redis Cluster 를 해시 슬롯으로 적는다 | 고침 |
+| 3-answer.md:35 | 사실 | (노드 10 → 9 의 모듈로) "우연히 같을 확률이 대략 1/9 … 남는 키 약 11,111, 움직이는 키 약 88,889" → "1/10(두 나머지의 조합 90가지 가운데 9가지) … 약 10,000 · 약 90,000" | 목록에서 한 노드를 빼면 `h % 10` 과 `h % 9` 의 조합 90가지 가운데 같은 노드를 가리키는 것이 9가지다(세어 봄 — 가운데 노드든 맨 뒤 노드든 9). 실측 89,905 · 89,941 은 90,000 쪽에 붙는다 | 고침 |
+| 2-summary.md:334–335, 3-answer.md:272 | 질문정답 · 이해 | 정리 글의 "node-0 과 node-1 의 자리가 정확히 1 만큼 떨어진다" → "node-0#0 과 node-1#0 의 자리가 961(= 31 x 31)" · 정답에 961 이 나오는 까닭 두 줄을 덧붙임 | 정답 4번과 `BalanceTest` 는 961 을 단언한다(`assertEquals(961, positions[1] - positions[0])`). 원에 올리는 이름이 `node + "#" + i` 라 다른 글자 뒤에 두 글자가 더 있고 `String.hashCode` 가 글자마다 31 을 곱한다. "정확히 1" 은 `Hashing.java` 의 주석을 옮긴 것이었다 | 고침 |
+| 2-summary.md:460 · 482–483 · 651 | 사실 | "`>>` 를 쓰면 … 무한 루프가 된다" → "j 가 뒤로 가서 버킷 번호가 음수나 범위 밖으로 나온다" | `jumpHash` 의 `>>>` 를 `>>` 로 바꾼 변종에 이 주제의 키 2만 개 · 버킷 10 을 넣으면 반복은 모두 끝나고(100만 번 상한에 걸린 것 0), 13,288개가 음수 · 5개가 범위 밖 · 1,152개가 범위 안의 다른 버킷이다. 원본 과제의 주석도 "무한 루프이거나 범위 밖이다" 라고 적는다 | 고침 |
+| 3-answer.md:260 | 사실 | (가상 노드 1,000 이 500 보다 나쁜 까닭) "자리가 많아질수록 … 무작위 변동이 다시 드러나는 구간이 있고, 이 데이터셋에서는 500 근처가 바닥이다" → 평균으로는 줄지만 500 → 1,000 의 개선 폭이 작아 이 노드 이름 · 이 키 집합에서 우연히 500 이 더 고르게 나왔다 · 40가지로 다시 재면 36가지에서 1,000 이 더 고르다 | 구현에 노드 이름 접두사 10가지 x 키 접두사 4가지를 넣어 최대/최소 비를 재면 평균이 가상 노드 100 에서 1.37 · 500 에서 1.167 · 1,000 에서 1.112 이고, 40가지 가운데 36가지에서 1,000 이 500 보다 작다. 테스트가 단언하는 것은 이 한 조합의 `at1000 > at500` 뿐이다 | 고침 |
+| 2-summary.md:504 | 이해 | "가상 노드 5000개짜리 링이 1.106" → "노드마다 가상 노드 500개, 자리 5000개짜리 링" | 1.106 은 10,288 / 9,301 로 가상 노드 500(자리 5,000)의 값이다(정답 4번의 표) | 고침 |
+| 3-answer.md:152 | 이해 | "되감기가 필요한 키를 270개 세어 단언한다" → "자리 6개짜리 링에서" 를 붙임 | 정리 글은 같은 것을 "자리 1000개에 18개" 로 적는다. 270 은 `ConsistentHashRingTest` 가 가상 노드 3 · 노드 2(자리 6)로 만든 링의 값이다. 자리 1,000개의 18 은 다시 재어 같음 | 고침 |
+| 2-summary.md:632 · 659–662 | 구조 | 저장소 밖 절대 경로 | 공개 저장소 | 제안 |
+| 2-summary.md:551–553 | 확인하지 못함 | Karger 외 1997 · Dynamo 2007 · Maglev(NSDI 2016) 논문 본문과 "저자들이 이후 Akamai 를 세웠다" 는 열지 않았다 | — | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 다시 잰 모듈로의 노드별 키 수(node-7 10,029 · node-9 9,996), 가상 노드 100 의 최소 8,136 · 최대 12,044 와 1,000 의 9,278 · 10,513, 점프 해시의 반복 횟수 평균 2.93(= 1 + 1/2 + … + 1/10), 테스트가 단언하는 89,905 · 11,161 · 12,044 · 10,288 · 89,941 · 10,039 · 9,827 · 28,682 · 81,566 · 24,226 · 25,678 · 50,096 · 8,649 · `{1, 100, 500}` · `slotCount` 0 의 세 자리 · 메시지의 `node-4`, 2^32 / 8,649 = 496,585, 6% 와 2.9배, README 의 TODO 수(2 · 6 · 2 · 6 = 항목 8개 x 2).
+- 받아서 맞댄 출처: libketama README("Hash each server string to several (100-200) unsigned ints" · "placed on a circle called the continuum" · "return the first server in the continuum") · `ketama.c`("40 hashes, 4 numbers per hash = 160 points per server" · `ketama_md5_digest`), 점프 해시 논문 초록(arXiv 1406.2294 — "requires no storage" · "Its main limitation is that the buckets must be numbered sequentially, which makes it more suitable for data storage applications than for distributed web caching"), Cassandra 5.0 `cassandra.yaml` 의 `num_tokens`.
+- 갈래별 수: 사실 4 · 질문정답 1 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 32-inverted-index
+
+본 것: `2-summary.md` 805줄 · `1-question.md` 26줄 · `3-answer.md` 958줄 = 1,789줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:744–752 | 사실 | "df(t000) 약 346, df(t001) 그 다음, df(t199) = 2 라고 하자" 와 병합 두 줄의 풀이 → df(t000) = 346 · df(t001) = 352 · df(t199) = 2, `QUERY_ORDER` 는 비교 644(결과 53개) + 39, `SHORTEST_FIRST` 는 첫 병합(비교 231)의 결과가 비어 둘째 병합이 돌지 않는다 | 구현에 `MeasurementTest` 의 말뭉치(시드 31337 · 문서 2,000)를 넣어 재면 t001 의 df 가 t000 보다 크고, `t199 t000` 의 교집합이 0개 · 비교 231 · 방문 233 이다(`intersect` 의 반복 조건이 `!merged.isEmpty()`). `t000 t001` 은 비교 644 · 공통 문서 53개. 합계 231 · 683 은 그대로 맞다 | 고침 |
+| 3-answer.md:42–43 | 사실 | 표의 "제일 흔한 낱말 t000" · "제일 드문 낱말 t199" → "흔한 낱말" · "드문 낱말" 과 df 가 제일 큰 낱말이 t000 이 아니라는 두 줄 | 같은 말뭉치에서 df 가 제일 큰 낱말은 t004(360)이고 t001 이 352, t000 이 346 이다. `skewedWord` 는 번호가 작을수록 흔하게 뽑을 뿐이다. 테스트의 딱지도 "흔한 낱말" · "드문 낱말" 이다 | 고침 |
+| 2-summary.md:706 | 사실 | TODO 7~12 의 목록 "색인 넣기(`insertSorted`) … 통계(`postingCount` / `positionCount`)" → `index` / `insertSorted` · `intersect` · `search` · `searchPhrase` / `containsPhrase`, 통계 둘은 채워져 있다 | 원본 과제의 `InvertedIndexEngine.java` 에서 TODO 7 이 `index`, 10 이 `search` 이고 `postingCount` · `positionCount` 에는 TODO 가 없다. 같은 정리 글의 함수 제목도 그렇게 달려 있다 | 고침 |
+| 2-summary.md:352, 3-answer.md:659 | 사실 | `LinearScanEngine` 의 넣기 "put 하나뿐이다 -> O(1)" → README 의 표는 O(1) 로 적지만 `TreeMap` 의 `put` 이라 O(log 문서 수) | 같은 줄이 `documents` 를 `TreeMap` 이라 적는다. OpenJDK 21u `TreeMap.java` "This implementation provides guaranteed log(n) time cost for the containsKey, get, put and remove operations" | 고침 |
+| 2-summary.md:280 | 사실 | 점수 표의 "quantum … 11.73" → 11.74 | 3 x ln(50) = 11.7361 이다(같은 표의 1.53 · 13.82 는 반올림이 맞다) | 고침 |
+| 2-summary.md:770 · 802–805 | 구조 | 저장소 밖 절대 경로 | 공개 저장소 | 제안 |
+| 2-summary.md:680 · 682, 3-answer.md:519 · 644 | 확인하지 못함 | MySQL 문서의 "inverted index design" 은 문서 서버가 오류 쪽만 돌려주어 받지 못했다 · nori · 건너뛰기 포인터 · WAND 는 출처를 열지 않았다(정답은 "내 추론" 으로 밝힘) | — | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 다시 잰 df 346 · 2 와 `t198 t199` 의 방문 8(df 7 과 2 — 옮기기 2 + 전진 6), 문서 길이 8~40, 정리 글의 작은 예(포스팅 8 · 위치 9 · df 3 · N 4 · 0.2877 · 0.5754 · 0.8631)와 병합 다섯 걸음, 3 x ln 5 = 4.828313737302301 · ln 2.5 와 그 3배, 40,158 / (37,348 + 40,158) = 51.8%, 테스트 이름과 단언들(`shuffledDocIds` 의 인자 · `AnalyzerMismatchTest` 의 네 가지 · `phraseIsStrictlyNarrower`), 33번 `TreeFileSystem.lookup` 을 옮긴 코드, 35번의 자 이름.
+- 받아서 맞댄 출처: Elasticsearch 문서 `standard` 분석기("`stopwords` … Defaults to `_none_`" · "Stop Token Filter (disabled by default)"), SQLite FTS5 문서("FTS5 uses a series of b-trees" · "the keys are document terms or term prefixes and the associated values are "doclists""), PostgreSQL 「Preferred Index Types for Text Search」("GIN indexes are the preferred text search index type. As inverted indexes, they contain an index entry for each word (lexeme), with a compressed list of matching locations").
+- 갈래별 수: 사실 5 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 33-filesystem
+
+본 것: `2-summary.md` 745줄 · `1-question.md` 26줄 · `3-answer.md` 934줄 = 1,705줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:652 · 655 | 사실 | "과제(TODO 24개 …)" → 25개 · `TreeFileSystem` 의 TODO 목록 끝의 "등" → `link` | README 가 `Paths` 5 · `TreeFileSystem` 13 · `FlatPathFileSystem` 7 이라 적고, 같은 정리 글의 함수 제목도 TODO 1~25 다. 13번째가 TODO 18 `link` 다 | 고침 |
+| 3-answer.md:209 | 사실 | "자식 셋을 얻으려고 항목 342개를 전부 본다" → "자식 넷" | `lsCostsTheWholeMapWhenFlat` 이 `fill(fs, "/a", 4, 3)` 으로 `/a` 아래에 d0~d3 넷을 만든다. 같은 정답 3번도 "답의 크기(자식 4개)" 라 적는다 | 고침 |
+| 2-summary.md:681 | 사실 | (지웠는데 용량이 안 준다) "`sizeOf("/")`(실무에서는 `df`)가 그대로다" → "내용이 차지하는 용량(실무에서는 `df`)이 그대로다" | 이 구현의 `size` 는 이름마다 내용 길이를 더하므로 하드 링크 둘 가운데 하나를 `rm` 하면 `size("/")` 는 준다. 그대로인 것은 `Blob` 하나가 차지하는 내용이다. `sizeOf` 는 `private` 이라 경로를 받지 않는다 | 고침 |
+| 2-summary.md:630, 3-answer.md:485 | 낡음 | "계층형 네임스페이스를 가진 저장소는 다를 수 있다 [?]" → S3 디렉터리 버킷은 계층형 네임스페이스를 쓰고 객체 하나의 이름을 바꾸는 `RenameObject` 가 있다 · "S3 에는 디렉터리 이름 바꾸기 API 가 아예 없다" → "S3 범용 버킷에는 폴더 이름 바꾸기가 없다(콘솔 문서도 그렇게 적는다)" | AWS 문서 「Organizing objects … by using folders」 "Amazon S3 general purpose buckets have a flat structure instead of a hierarchy" · "Folders can be created, deleted, and made public, but they can't be renamed" · 「Directory buckets」 "Directory buckets use a hierarchical namespace that organizes objects into directories" · API `RenameObject` "Renames an existing object in a directory bucket that uses the S3 Express One Zone storage class" | 고침 |
+| 2-summary.md:695 | 이해 | "`find`·`sizeOf`·`rmdir -r`가 멈추지 않거나" → "`find`·`size`·`rmr`" | 계약의 연산 이름은 `size` · `rmr` 이다(`rmdir -r` 은 이 글에도 유닉스에도 없는 꼴) | 고침 |
+| 2-summary.md:309 | 이해 | 그림의 "("a" 아래 4 개가 통째로 떨어져 나감)" → ""a" 와 그 아래 3 개" | 그림에서 a 아래는 b · f.txt · g.txt 셋이다 | 고침 |
+| 2-summary.md:715 · 742–745 | 구조 | 저장소 밖 절대 경로 | 공개 저장소 | 제안 |
+| 2-summary.md:629 · 631 · 714, 3-answer.md:297 | 확인하지 못함 | 리눅스 VFS 의 dentry 캐시 · git 트리 객체 · OSTEP 40장의 번호는 출처를 열지 않았다 | — | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 테스트 수(34 x 2 + 12 + 7 + 4 = 91), `fill` 이 만드는 항목 수(21 · 85 · 341 · 342 · 344), 22 · 343 · 345 의 셈, 3,200 = 12 x 200 + 800, `cannotGoAboveRoot` 의 다섯 줄, 테스트의 딱지와 메시지들, `MeasurementTest` 주석의 66(정답이 이미 밝힘). JDK 21 의 `Path.of("/..").normalize()` 는 `/`, `Path.of("/ab").startsWith(Path.of("/a"))` 는 false 로 정리 글의 말과 맞다(돌려 봄).
+- 받아서 맞댄 출처: 위의 AWS 문서 셋.
+- 갈래별 수: 사실 3 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 34-dependency-resolver
+
+본 것: `2-summary.md` 549줄 · `1-question.md` 27줄 · `3-answer.md` 939줄 = 1,515줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:361–363 · 466 · 564 | 사실 | (겹친 다이아몬드 18층에서 검은색을 무시하면) "2^18 = 262,144 번" → l0 에서 1 + 2 + … + 2^18 = 524,287 번, r0 에서 또 그만큼 = 1,048,574 번 | `walk` 의 조건을 `c != GRAY` 로 바꾼 변종을 `memoisationKeepsItLinear` 의 그래프(노드 38)에 돌리면 방문이 1,048,574 다(1 · 2 · 3층에서는 6 · 14 · 30 으로 2^(n+2) - 2). "2^18" 은 테스트 주석의 어림이다 | 고침 |
+| 2-summary.md:385–386, 3-answer.md:745 · 834 | 사실 | DFS 의 `layers()` 가 "후위 순서를 다시 훑어" 계산한다 → `resolve()` 가 낸 순서(후위를 뒤집은 위상 순서)를 앞에서부터 훑는다 | `impl/DfsResolver.java` 의 `layers()` 가 `List<String> order = resolve();` 뒤 `for (String name : order)` 로 돌며 뒤엣것에 `mine + 1` 을 퍼뜨린다. 앞엣것의 층이 먼저 정해져야 하므로 후위 그대로는 성립하지 않는다(원본 주석의 "후위 순서로 훑으면" 을 옮긴 풀이였다) | 고침 |
+| 3-answer.md:691 | 이해 | 순환 측정의 "a -> c, b -> a, c -> b (고리 셋: a -> b -> c -> a 방향)" → "dependsOn(a, c), dependsOn(b, a), dependsOn(c, b) (간선은 a -> b -> c -> a)" | 이 글에서 `->` 는 "먼저 → 나중" 의 간선인데 그 줄만 "기댄다" 방향으로 적혀 간선으로 읽으면 고리가 a → c → b → a 가 된다. 테스트는 `dependsOn` 셋을 부른다 | 고침 |
+| 3-answer.md:385 | 이해 | (검은색을 무시한 작은 다이아몬드) "답은 여전히 맞다" → "(후위 목록에 d 를 두 번 넣지만 않으면)" 을 붙임 | 조건만 바꾼 변종은 `[a, c, d, b, d]` 를 내어 개수 검사에 걸린다. 같은 정답 위쪽도 "중복 추가를 막는 코드가 있으면" 이라 적는다 | 고침 |
+| 2-summary.md:520 · 546–549 | 구조 | 저장소 밖 절대 경로 | 공개 저장소 | 제안 |
+| 2-summary.md:432 | 확인하지 못함 | "npm 은 패키지 간 순환을 허용하고 설치한다" · Gradle 의 순환 오류 — npm 의 `install` 문서에서 그 대목을 찾지 못했고 Gradle 문서는 열지 않았다 | — | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 다시 잰 칸의 `[root, b, m, z, leaf]` 와 DFS 의 `[root, z, m, leaf, b]`, 다이아몬드의 방문 4 대 5, 정리 글의 칸 표 다섯 걸음과 DFS 따라가기(후위 `[d, b, c, a]`), 순환 예의 진입 차수, 99 → 49 → 24 → 11 → 5 → 2 → 0, 231 / 31 과 87%, 테스트의 단언들(`selfLoopPath` · `completedBranchesAreNotPartOfTheCycle` · `reportsOneCycle` · `messageCarriesThePath` · 층이 같다는 단언), 35번 README 의 512 와 17 · 다섯 구현 · first fit, 35번 계약의 자 이름.
+- 받아서 맞댄 출처: Spring Framework 문서 「Dependency Injection」("detects this circular reference at runtime, and throws a `BeanCurrentlyInCreationException`"), Spring Boot 2.6 릴리스 노트("Circular References Prohibited by Default … `spring.main.allow-circular-references`"), Terraform `internal/command/command.go`(`const DefaultParallelism = 10`) · `apply.go` 의 도움말("-parallelism=n  Limit the number of parallel resource operations. Defaults to 10."), Airflow `utils/dag_cycle_tester.py`(`check_cycle` · ":raises AirflowDagCycleException: If cycle is found in the DAG.").
+- 갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 08 합계
+
+본 줄 7,619. 고침: 사실 18 · 질문정답 2 · 낡음 1 · 이해 7 · 문장 0(= 28). 구조 제안 5 · 확인하지 못함 5. 질문의 글을 고친 곳 없음. 문장은 읽으며 다듬을 곳을 찾았으나 뜻을 바꾸지 않고 손댈 곳이 없었다. 받아 둔 출처 원문(PostgreSQL 문서 셋 · bedtools 문서 · 리눅스 소스 둘 · Redis 문서 둘 · libketama 의 README 와 소스 · Elasticsearch 문서 둘 · SQLite FTS5 문서 · AWS 문서 셋 · Spring 문서와 릴리스 노트 · Terraform 소스 둘 · Airflow 소스 · npm 문서)은 저장소에 싣지 않았다.
+
+### 다음 묶음이 알아야 할 것 (묶음 08)
+
+- **"A 가 틀리면 답은 맞고 비용만 는다" 는 문장은 그 값을 쓰는 연산마다 따로 본다.** 요약값이 실제보다 클 때 전부 모으는 쪽(`findAll`)은 답이 맞지만, 한 갈래만 타는 쪽(`findAny`)은 답을 놓쳤다. 원본 과제의 주석을 그대로 옮긴 풀이였고, 변종을 한 줄 바꿔 만들어 임의 입력으로 대조하면 가려진다.
+- **테스트 주석의 "2^N 번" · "무한 루프" 같은 어림은 변종을 돌려 수를 센다.** 2^18 은 1,048,574 였고, `>>` 변종은 무한 루프가 아니라 음수 버킷이었다. 한 조합의 측정(가상 노드 1,000 이 500 보다 나쁘다)에 붙인 까닭도 조합을 바꿔 다시 재면 우연인지 드러난다.
+- **"제일 흔한" · "그 다음" 처럼 순서를 말하는 딱지는 실제 값을 잰다.** 번호가 작을수록 흔하게 뽑는 규칙이지 t000 의 df 가 제일 크지는 않았다. 병합의 풀이("그 결과 x 다음 리스트")도 첫 병합의 결과가 비어 다음 걸음이 없었다.
+- **정리 글의 "TODO N개" 와 목록은 함수 제목에 달린 TODO 번호와 맞댄다**(24 대 25 · 통계 함수가 TODO 목록에 든 것). 정리 글 안의 연산 이름(`sizeOf("/")` · `rmdir -r`)은 계약 절의 이름과 맞댄다.
+- 35-allocator 의 정답이 34번을 번호로 가리키며 요약한 문장(자의 수 · "262,144" 같은 수)이 있으면 이 묶음에서 고친 값과 맞댄다. 35번 README 는 "계약 테스트 117개 · 다섯 구현 · first fit 169 / 1,467" 을 적는다.
