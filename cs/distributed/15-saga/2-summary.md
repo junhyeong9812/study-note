@@ -35,7 +35,7 @@
 - 원래 문제는 단일 DB에서 오래 걸리는 트랜잭션(LLT, long-lived transaction)이 락을 오래 쥐는 것이었다. 사가는 이를 짧은 트랜잭션들로 쪼개 **다른 트랜잭션과 끼워 실행되게** 한다(Garcia-Molina·Salem 1987, 초록).
 - 마이크로서비스는 같은 생각을 "서비스마다 DB가 다른" 상황에 가져왔다(microservices.io "Saga").
 - 대가: **격리(I)가 없다.** T2가 커밋된 뒤 T3 전에 남이 중간 상태를 본다.
-  - Azure "Saga" 패턴은 이때 생기는 이상 현상을 lost update(한 사가가 다른 사가의 변경을 덮어씀)·dirty read(다른 사가가 아직 끝내지 않은 변경을 읽음) 등으로 부르고, 대응책으로 semantic lock·commutative updates·pessimistic view(값 갱신이 재시도 트랜잭션에서 일어나도록 걸음 순서를 바꾼다)·reread values를 든다.
+  - Azure "Saga" 패턴은 이때 생기는 이상 현상을 lost update(한 사가가 다른 사가의 변경을 덮어씀)·dirty read(다른 사가가 아직 끝내지 않은 변경을 읽음) 등으로 부르고, 대응책으로 semantic lock·commutative updates·pessimistic view(값 갱신이 재시도 트랜잭션에서 일어나도록 걸음 순서를 바꾼다)·reread values 등을 든다.
 
 ### 2. 보상은 "옛 값으로 되돌리기"가 아니다
 
