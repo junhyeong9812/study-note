@@ -84,7 +84,7 @@
 
 - namespace 의 뜻과 종류는 `os/28` — 다시 정의하지 않고 가리켰다.
 - 스위치의 자가 학습 · 리눅스 브리지 명령은 `network/06`, "직접 보낼까 게이트웨이에게 줄까"는 `network/08`, SNAT · DNAT · MASQUERADE 의 뜻과 변환표 · conntrack 표가 찼을 때는 `network/11`, netfilter 의 갈고리 그림과 INPUT · FORWARD 는 `network/48` — 모두 가리키기만 했다.
-- `ndots` 와 검색 목록 · 쿠버네티스의 `ndots:5` · 런타임의 DNS 캐시는 `network/28` — 내장 DNS 가 `ndots:0` 을 넣는다는 사실만 적고 가리켰다.
+- `ndots` 와 검색 목록 · 쿠버네티스의 `ndots:5` · 런타임의 DNS 캐시는 `network/28` — 내장 DNS 가 (호스트 설정에 `ndots` 가 없을 때) `ndots:0` 을 넣는다는 사실만 적고 가리켰다.
 - Docker 대역과 사내 대역의 겹침은 `network/07` 의 장애 절에 있다 — 한 줄로 가리켰다.
 - `nsenter -n` 은 `network/50`, 네트워크 네임스페이스를 나눠 쓰는 사이드카는 `reliability/50` — 가리키기만 했다.
 - 쿠버네티스의 NetworkPolicy(`network/48` 7절) · Pod · Service · 오버레이는 뒤 편의 몫이라 쓰지 않았다.
@@ -132,3 +132,7 @@
 - 글에 문서용 예시 대역이 아닌 주소가 둘 있다: Docker 내장 DNS 의 `127.0.0.11`(범위의 사실이라 뺄 수 없다)과 Docker 규칙 속의 `127.0.0.0/8`. Docker 의 기본 주소 풀과 기본 외부 DNS 서버의 주소는 적지 않았다.
 - 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
 - 다른 영역의 작업 트리도 같은 커리큘럼 정본에 줄을 더하면 병합할 때 그 파일에서 겹칠 수 있다(절이 달라 줄은 겹치지 않을 것이다).
+
+### 출처 대조
+
+다른 워커가 출처를 새로 받아(network_namespaces(7) · veth(4) · bridge(8) · curl(1) 종료 코드 · 커널 문서 ip-sysctl · bridge, Docker 문서 일곱 쪽의 main 원문, docker/cli `container_run.md`, moby 태그 `docker-v29.10.2` 의 iptablesdoc 셋 · `bridge_linux.go` · `port_mapping_linux.go` · `proxy_linux.go` · `resolver.go` · `resolver_unix.go` · `sandbox_dns_unix.go` · `resolvconf.go` · `dockerd.md`) 정리 글의 사실 문장 약 70개와 옮긴 규칙 다섯 줄, 정답 · 단계 학습의 대응 문장을 견주었다. 조립 실험 스크립트를 같은 환경(`unshare -Urnm`, 루트 권한 없이)에서 다시 돌려 글의 출력 블록 다섯이 글자까지 같음을 봤고, 네임스페이스를 지우면 호스트 쪽 veth 끝도 없어지는 것을 따로 돌려 확인했다. 고친 것은 6곳이다 — 내장 DNS 가 `ndots:0` 을 늘 넣는다고 한 문장을 "호스트 설정에 올바른 `ndots` 가 없을 때만 더하고 있으면 두고 바꾸지 않는다"로(`TransformForIntNS` 주석), 컨테이너가 끝나면 호스트 쪽 veth 끝도 사라진다는 문장에 출처(man 페이지는 네임스페이스 안의 장치만 말한다) 대신 돌려 본 관찰을 붙임, 적용 3 실험의 차례를 스크립트대로(output 규칙을 더한 뒤 `bridge-nf-call-iptables` 를 0 으로) 바로잡음, default bridge 에서 이름으로 못 찾는다는 근거 절을 "DNS services" 에서 "User-defined networks" 까지로 넓힘, `iptables -I DOCKER-USER -i src_if -o dst_if -j ACCEPT` 의 출처를 "Docker on a router" 에서 "Docker with iptables" 로 바로잡음, iptablesdoc 이 "호스트 자신에서 온 패킷도 FORWARD 를 지난다"고 적은 대목은 호스트가 만든 패킷이 OUTPUT 에서 시작한다는 6절과 어긋나 보여 물리 망에서 온 패킷만 옮김. 남은 약한 곳: 같은 브리지의 컨테이너 · 호스트의 `127.0.0.1` 길을 프록시가 받는다는 것과 내장 DNS 가 호스트 네임스페이스에서 질의한다는 것은 소스 주석의 인용이고 데몬으로 확인하지 않았다. nftables 백엔드에서 "재부팅 뒤 데몬이 뜨지 못한다"는 문서의 옮겨 가기 절 경고다.

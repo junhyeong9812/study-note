@@ -42,7 +42,7 @@
 
   - *veth(virtual Ethernet)*: 둘이 한 쌍으로 만들어지는 가상 이더넷 장치다. 한쪽으로 보낸 패킷은 곧바로 반대쪽에서 받는다(veth(4)).
 - 쌍의 한쪽을 다른 네임스페이스로 옮기면 두 네임스페이스 사이에 랜선 하나가 생긴다. 둘 가운데 한쪽이 내려가면 쌍 전체의 링크가 내려간다(veth(4)).
-- 네임스페이스가 없어지면 그 안의 veth 장치는 없어진다(network_namespaces(7)). 컨테이너가 끝나면 호스트 쪽 끝도 함께 사라지는 까닭이다.
+- 네임스페이스가 없어지면 그 안의 veth 장치는 없어진다(network_namespaces(7)). 아래 실험과 같은 환경에서 컨테이너 쪽 끝이 든 네임스페이스를 지우자 호스트 쪽 끝(`veth-c1`)도 함께 없어졌다. 컨테이너가 끝나면 호스트 쪽 끝도 사라지는 까닭이다.
 - Docker의 브리지 드라이버는 컨테이너마다 쌍을 하나 만든다. 호스트 쪽 끝은 `veth`로 시작하는 이름을 받고, 컨테이너 쪽 끝은 `eth0` 같은 이름이 된다(moby `bridge_linux.go`의 `vethPrefix` · `defaultContainerVethPrefix`, 드라이버 옵션 `container_iface_prefix`의 기본값 `eth`).
 
 ### 3. 브리지 — 호스트 안의 스위치이자 게이트웨이
@@ -196,7 +196,7 @@ ip_forward=1, masquerade:  c1 -> outside  outside 가 본 출발지 = 203.0.113.
 - 읽는 법: 목적지가 **호스트 자신의 주소**(`LOCAL`)인 패킷 가운데 TCP 8080으로 온 것의 목적지를 192.0.2.2:80으로 바꾼다. DNAT가 PREROUTING에 있는 까닭은 11번과 48번의 갈고리 그림에 있다. 라우팅 결정 **전에** 목적지를 바꿔야 "나에게 온 것"이 "지나가는 것"으로 바뀐다.
 - 여기서 세 가지가 따라온다.
   - **컨테이너는 진짜 클라이언트 주소를 본다.** DNAT는 목적지만 바꾼다(아래 실험).
-  - **패킷은 INPUT이 아니라 FORWARD를 지난다.** moby 문서는 Docker가 filter 테이블의 INPUT 체인을 쓰지 않으며, 호스트 밖이나 호스트 자신에서 온 패킷은 브리지 망으로 라우팅되면서 FORWARD 체인을 지난다고 적는다(iptablesdoc `index.md`). 호스트의 "들어오는 연결" 규칙이 게시한 포트에 듣지 않는 까닭이다(장애 2).
+  - **패킷은 INPUT이 아니라 FORWARD를 지난다.** moby 문서는 Docker가 filter 테이블의 INPUT 체인을 쓰지 않으며, 호스트의 물리 망에서 온 패킷은 브리지 망으로 라우팅되면서 FORWARD 체인을 지난다고 적는다(iptablesdoc `index.md`). 호스트의 "들어오는 연결" 규칙이 게시한 포트에 듣지 않는 까닭이다(장애 2).
   - **기본은 모든 주소에 연다.** 호스트 주소를 주지 않으면 `0.0.0.0`과 `[::]`에 게시한다. Docker 문서는 이것을 "insecure by default"라고 적고, 호스트에서만 쓸 포트는 `-p 127.0.0.1:8080:80`처럼 루프백 주소를 붙이라고 한다(Port publishing).
 - 밖에서 컨테이너의 주소로 **직접** 보낸 패킷은 기본으로 버려진다. 위 문서의 raw 테이블에 `-A PREROUTING -d 192.0.2.2/32 ! -i bridge1 -j DROP`이 있다.
 
@@ -310,7 +310,7 @@ Docker에서는 브리지의 주소를 외우지 않고 `docker run --add-host h
 ### 실험: 호스트 자신과 같은 브리지의 컨테이너가 게시 포트로 들어온다
 
 5절의 PREROUTING 규칙만 있는 상태에서, 호스트 자신과 `c2`가 호스트의 8080을 불렀다.\
-도중에 `sysctl -w net.bridge.bridge-nf-call-iptables=0`으로 값을 바꿔 보고, 끝에는 output 갈고리에 `ip daddr != 127.0.0.0/8 fib daddr type local tcp dport 8080 counter dnat to 192.0.2.2:80` 규칙을 더했다.
+그다음 output 갈고리에 `ip daddr != 127.0.0.0/8 fib daddr type local tcp dport 8080 counter dnat to 192.0.2.2:80` 규칙을 더하고 `sysctl -w net.bridge.bridge-nf-call-iptables=0`으로 값을 바꿔 `c2`가 다시 부른 뒤, 값을 1로 되돌리고 호스트 자신이 다시 불렀다(`c2`의 패킷은 output 갈고리를 지나지 않는다).
 
 (실험, 위와 같은 실행 · `br_netfilter` 모듈이 이미 올라 있는 호스트, 2026-12-23)
 
@@ -345,11 +345,11 @@ output 갈고리에 같은 DNAT 을 더한 뒤:
             +---------- 아니면 ------------------------------> 호스트에 설정된 DNS 서버로 넘긴다
 ```
 
-- 컨테이너의 DNS 설정은 붙은 네트워크에 따라 다르다(Docker 문서 Networking overview "DNS services").
+- 컨테이너의 DNS 설정은 붙은 네트워크에 따라 다르다(Docker 문서 Networking overview "DNS services" · "User-defined networks").
   - **default bridge** — 호스트의 `/etc/resolv.conf`를 복사해 받는다. 컨테이너끼리는 주소로만 닿고 **이름으로는 서로를 찾지 못한다**.
   - **사용자가 만든 네트워크** — Docker의 내장 DNS 서버를 쓴다. 주소는 `127.0.0.11`이다. 같은 네트워크의 컨테이너를 이름이나 별칭으로 찾을 수 있고, 그 밖의 이름은 호스트에 설정된 DNS 서버로 넘긴다.
 - `127.0.0.11`은 컨테이너의 루프백 대역이다. Docker는 컨테이너의 네임스페이스 **안에** DNS용 NAT 규칙을 만들어(Docker 문서 "Docker with iptables" 첫 문단), 이 주소의 53번으로 가는 질의를 내장 서버가 실제로 듣는 주소로 돌린다(moby `resolver_unix.go`의 `setupIptablesNAT`).
-- 내장 DNS를 쓰는 컨테이너의 `resolv.conf`에는 `nameserver 127.0.0.11`과 `options ndots:0`이 들어간다(moby `resolver.go`의 `ResolverOptions`, resolvconf 테스트 자료). `ndots`와 검색 목록의 뜻은 28번에 있다.
+- 내장 DNS를 쓰는 컨테이너의 `resolv.conf`에는 `nameserver 127.0.0.11`이 들어가고, 호스트 설정에 올바른 `ndots` 옵션이 없으면 `options ndots:0`이 더해진다. 이미 있으면 그 값을 두고 바꾸지 않는다(moby `resolver.go`의 `ResolverOptions`, `resolvconf.go` `TransformForIntNS`의 주석). `ndots`와 검색 목록의 뜻은 28번에 있다.
 - 호스트의 DNS 서버가 호스트의 루프백 주소여도(예: 로컬 캐시 해석기) 내장 DNS는 그 서버에 물을 수 있다. 호스트 설정에서 읽은 서버에는 **호스트의 네임스페이스에서** 질의를 보낸다(moby `resolvconf.go` `TransformForIntNS`의 주석). default bridge 쪽은 복사본에서 루프백 서버를 걸러 내고, 남는 것이 없으면 기본 외부 서버를 넣는다(같은 파일 `TransformForLegacyNw`).
 - 내장 DNS가 컨테이너 이름에 주는 답의 TTL은 600초다(moby `resolver.go`의 `respTTL`).
 - Compose는 프로젝트마다 `<프로젝트 이름>_default` 네트워크를 만들고 서비스를 거기 붙인다. 서비스 이름이 내장 DNS에 올라가므로 `db:5432`처럼 부른다(Docker 문서 "Networking in Compose").
@@ -399,7 +399,7 @@ output 갈고리에 같은 DNAT 을 더한 뒤:
   - (나) Docker가 전달을 켜면서 filter 테이블 FORWARD 체인의 기본 정책을 `DROP`으로 바꿨다. 문서는 이것이 호스트가 라우터로 동작하는 것을 막는다고 적는다("Docker on a router").
 - **대처**
   - (가) `sysctl net.ipv4.ip_forward`와 NAT 규칙의 카운터를 본다. 밖의 상대에서 패킷을 잡아 출발지가 컨테이너 주소 그대로인지 확인한다.
-  - (나) 지나가야 하는 트래픽을 `DOCKER-USER`에서 허용한다(`iptables -I DOCKER-USER -i src_if -o dst_if -j ACCEPT`). 또는 데몬 설정 `ip-forward-no-drop`으로 정책을 바꾸지 않게 한다(같은 문서).
+  - (나) 지나가야 하는 트래픽을 `DOCKER-USER`에서 허용한다(`iptables -I DOCKER-USER -i src_if -o dst_if -j ACCEPT` — Docker 문서 "Docker with iptables" "Allow forwarding between host interfaces"). 또는 데몬 설정 `ip-forward-no-drop`으로 정책을 바꾸지 않게 한다("Docker on a router").
 
 ### 5. 컨테이너를 다시 만든 뒤 옛 주소로 계속 붙으려 한다
 
