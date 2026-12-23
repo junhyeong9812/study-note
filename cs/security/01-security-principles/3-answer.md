@@ -75,5 +75,5 @@
 ### 9. `permitAll` vs `denyAll`로 끝내기
 
 - `anyRequest().permitAll()`: 새로 만든 `/internal/debug`가 규칙 추가를 잊으면 **열린다**(배제 방식).
-- `anyRequest().denyAll()`: 규칙 추가를 잊으면 **막힌다**. 개발 중 바로 403으로 드러난다(허가 방식 = fail-safe 기본값). Spring Security 레퍼런스(7.1판)도 이를 "규칙 갱신을 잊는 사고를 막는 전략"으로 든다.
+- `anyRequest().denyAll()`: 규칙 추가를 잊으면 **막힌다**. 개발 중 바로 403으로 드러난다(허가 방식 = fail-safe 기본값). Spring Security 레퍼런스(7.2판)도 이를 "규칙 갱신을 잊는 사고를 막는 전략"으로 든다.
 - `AuthorizationFilter`가 REQUEST뿐 아니라 FORWARD·ERROR·INCLUDE 디스패치마다 도는 것은 **완전한 중재**다. 에러 페이지 포워드처럼 눈에 안 띄는 경로도 확인한다. 필요한 디스패치 유형만 명시적으로 허가한다.

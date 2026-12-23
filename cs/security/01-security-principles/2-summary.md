@@ -138,7 +138,7 @@
 
 ## 쓰이는 자료구조·알고리즘
 
-- 이 노트는 원리 노트라 커리큘럼 🔧 칸이 비어 있다. 원칙이 실제로 놓이는 구조만 짚는다.
+- 이 노트는 원리 노트라 커리큘럼 표의 🔧 칸(그 주제 안에서 쓰이는 자료구조·알고리즘을 적는 칸)이 비어 있다. 원칙이 실제로 놓이는 구조만 짚는다.
 - **허용 목록(allowlist) = 집합 소속 판정.** fail-safe 기본값은 "목록에 있으면 허가, 없으면 거부"다. 해시 집합으로 O(1) 판정([data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md)). 반대인 차단 목록은 "모르는 것 = 허가"라 기본값이 뒤집힌다.
 - **규칙 매칭 순서 = 첫 일치 규칙.** Spring Security의 `requestMatchers`는 위에서부터 첫 일치 규칙을 쓴다. 마지막 줄 `anyRequest()`가 기본값이다.
 - **판정 캐시 = TTL 해시 맵.** 완전한 중재를 지키면서 캐시하려면 키 = (주체, 자원, 행위), 값 = 판정, TTL = 허용 가능한 회수 지연. 판정이 시간·위치 같은 환경 조건에도 달린 정책이면 그 조건도 키에 넣거나 그 판정은 캐시하지 않는다(NIST SP 800-162 §2). 권한 변경 이벤트로 키를 지운다([data-structure/10-lru-cache](../../data-structure/10-lru-cache/2-summary.md)).
@@ -161,8 +161,8 @@ http.authorizeHttpRequests(a -> a
         .anyRequest().denyAll());
 ```
 
-- Spring Security 레퍼런스(7.1판)는 `denyAll()`로 끝내는 이유를 "규칙 갱신을 잊는 사고를 막는다"고 적는다.
-- 같은 문서: `AuthorizationFilter`는 요청마다가 아니라 **디스패치마다**(REQUEST·FORWARD·ERROR·INCLUDE) 돈다. 완전한 중재를 프레임워크 수준에서 지키는 설계다. 에러 페이지 포워드가 막혀 예상 밖 `AccessDeniedException`이 나면, 그 디스패치 유형만 명시적으로 허가한다.
+- Spring Security 레퍼런스(7.2판)는 `denyAll()`로 끝내는 이유를 "규칙 갱신을 잊는 사고를 막는다"고 적는다.
+- 같은 문서: `AuthorizationFilter`는 요청마다만이 아니라 **디스패치마다**(REQUEST·FORWARD·ERROR·INCLUDE) 돈다. 완전한 중재를 프레임워크 수준에서 지키는 설계다. 에러 페이지 포워드가 막혀 예상 밖 `AccessDeniedException`이 나면, 그 디스패치 유형만 명시적으로 허가한다.
 
 ### 2. 예외 경로를 fail-closed로
 
@@ -265,6 +265,6 @@ Decision decide(String user) {
   - OSTEP 53 "Introduction to Operating System Security"(Peter Reiher) <https://pages.cs.wisc.edu/~remzi/OSTEP/>
   - OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions — 새 범주, CWE-636 포함, "failing closed" <https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions>
   - CWE-636 Not Failing Securely ('Failing Open') <https://cwe.mitre.org/data/definitions/636.html>
-  - Spring Security Reference(7.1판) "Authorize HttpServletRequests" — `anyRequest().denyAll()`, 디스패치마다 인가 <https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html>
+  - Spring Security Reference(7.2판) "Authorize HttpServletRequests" — `anyRequest().denyAll()`, 디스패치마다 인가 <https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html>
 - 실험
   - E1 `FailSafe.java` — 127.0.0.1 인가 서버(JDK `HttpServer`)를 둔 fail-open/fail-closed 비교, 만료 없는 판정 캐시. OpenJDK 21.0.12(eclipse-temurin:21-jdk), `--network none`, 2026-10-07.
