@@ -1,21 +1,5 @@
 # rust/syntax/58 — 테스트: `#[test]` · 통합 테스트 · 문서 테스트 — 질문
 
-```bash
-# r58_pkg.sh
-# Lay out a one-crate package in ./pkg from the given files (an empty src/lib.rs if no crate root is given).
-#   bash r58_pkg.sh <name> <file>=<path in package> ...
-set -eu
-name=$1; shift
-rm -rf pkg; mkdir -p pkg
-printf '[package]\nname = "%s"\nversion = "0.1.0"\nedition = "2021"\n' "$name" > pkg/Cargo.toml
-for pair in "$@"; do
-  mkdir -p "pkg/$(dirname "${pair#*=}")"
-  cp "${pair%%=*}" "pkg/${pair#*=}"
-done
-[ -e pkg/src/lib.rs ] || [ -e pkg/src/main.rs ] || { mkdir -p pkg/src; : > pkg/src/lib.rs; }
-find pkg -type f | sort
-```
-
 ## 질문
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
@@ -131,6 +115,24 @@ fn main() {
 - part 1 의 네 줄 오른쪽 칸(무엇이 돌았나)을 채워라. 두 개수 줄 `… N / 12` 와 `… N / 4` 의 N 은? part 2 에서 `compiles` 가 아닌 줄의 에러 번호는?
 
 2. ★★★ 틀린 설명서 (예측)
+
+패키지를 만드는 스크립트는 이것이다.
+
+```bash
+# r58_pkg.sh
+# Lay out a one-crate package in ./pkg from the given files (an empty src/lib.rs if no crate root is given).
+#   bash r58_pkg.sh <name> <file>=<path in package> ...
+set -eu
+name=$1; shift
+rm -rf pkg; mkdir -p pkg
+printf '[package]\nname = "%s"\nversion = "0.1.0"\nedition = "2021"\n' "$name" > pkg/Cargo.toml
+for pair in "$@"; do
+  mkdir -p "pkg/$(dirname "${pair#*=}")"
+  cp "${pair%%=*}" "pkg/${pair#*=}"
+done
+[ -e pkg/src/lib.rs ] || [ -e pkg/src/main.rs ] || { mkdir -p pkg/src; : > pkg/src/lib.rs; }
+find pkg -type f | sort
+```
 
 ````rust
 // r58_docfail_lib.rs
@@ -302,17 +304,151 @@ fn b_sets_flag() {
 
 8. ★★ 컴파일되면 실패하는 테스트 (경계)
 
+이 질문이 가리키는 3번의 코드다.
+
+````rust
+// r58_docattrs_lib.rs
+/// Example 1.
+///
+/// ```
+/// assert_eq!(r58a::half(8), 4);
+/// ```
+///
+/// Example 2.
+///
+/// ```no_run
+/// loop { r58a::half(8); }
+/// ```
+///
+/// Example 3.
+///
+/// ```ignore
+/// this is not rust at all
+/// ```
+///
+/// Example 4.
+///
+/// ```should_panic
+/// r58a::half(7);
+/// ```
+///
+/// Example 5.
+///
+/// ```compile_fail
+/// let x: i32 = "text";
+/// ```
+///
+/// Example 6.
+///
+/// ```compile_fail
+/// let x: i32 = r58a::half(8);
+/// ```
+pub fn half(n: i32) -> i32 {
+    assert!(n % 2 == 0, "odd input: {n}");
+    n / 2
+}
+````
+
 - 3번의 33행 예제는 멀쩡한 코드인데 왜 `FAILED` 인가? 그런 표시를 **일부러** 쓰는 자리는 어디인가?
 
 9. ★★ 문구 없는 `should_panic` (경계)
+
+이 질문이 가리키는 4번의 코드다.
+
+```rust
+// r58_attrs_test.rs
+fn first(v: &[i32]) -> i32 {
+    if v.is_empty() {
+        panic!("no elements");
+    }
+    v[0]
+}
+
+#[test]
+fn plain() {
+    assert_eq!(first(&[3, 4]), 3);
+}
+
+#[test]
+#[should_panic]
+fn any_panic() {
+    first(&[]);
+}
+
+#[test]
+#[should_panic(expected = "no elements")]
+fn panic_with_matching_text() {
+    first(&[]);
+}
+
+#[test]
+#[should_panic(expected = "empty slice")]
+fn panic_with_other_text() {
+    first(&[]);
+}
+
+#[test]
+#[ignore = "slow"]
+fn slow_one() {
+    assert_eq!(first(&[9]), 9);
+}
+```
 
 - 4번의 `any_panic` 은 어떤 패닉이든 통과시킨다. 그것이 위험한 이유와, `expected` 는 **어떤 비교**를 하나(4번의 두 판으로)?
 
 10. ★★ `lib.rs` 로 나누면 (왜)
 
+이 질문이 가리키는 5번의 코드다.
+
+```rust
+// r58_bin_main.rs
+pub fn double(n: i32) -> i32 {
+    n * 2
+}
+
+fn main() {
+    println!("{}", double(21));
+}
+```
+
+```rust
+// r58_bin_it.rs
+#[test]
+fn it_double() {
+    assert_eq!(r58b::double(21), 42);
+}
+```
+
 - 5번을 `src/lib.rs` + 얇은 `src/main.rs` 로 나누면 `cargo test` 가 도는 테스트 실행 파일은 **몇 개**이고 각각 무엇인가? 왜 단위 테스트 실행 파일이 둘인가?
 
 11. ★★ Go 와 기본값 (연결)
+
+이 질문이 가리키는 6번의 코드다.
+
+```rust
+// r58_par_test.rs
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
+
+static B_STARTED: AtomicBool = AtomicBool::new(false);
+
+#[test]
+fn a_waits_for_b() {
+    eprintln!("[a] start on thread {:?}", std::thread::current().name());
+    let t = Instant::now();
+    while !B_STARTED.load(Ordering::SeqCst) {
+        assert!(t.elapsed() < Duration::from_secs(2), "timed out waiting for the flag");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    eprintln!("[a] saw b");
+}
+
+#[test]
+fn b_sets_flag() {
+    eprintln!("[b] start on thread {:?}", std::thread::current().name());
+    B_STARTED.store(true, Ordering::SeqCst);
+}
+```
 
 - [Go 49번](../../../go/syntax/49-testing-table-driven-t-run-cleanup-and-parallel/)이 인용한 `go doc testing.T.Parallel` 의 문장과 Book 11.2 의 문장을 나란히 적어라. 두 언어의 기본값은 어떻게 반대인가? 6번의 두 테스트를 Go 로 옮기면(`t.Parallel()` 없이) 어느 쪽 결과에 가까울 것 같은가 — 이 문서는 그것을 쟀나?
 
@@ -322,7 +458,7 @@ fn b_sets_flag() {
 
 ## 실행 환경
 
-★ 던지는 법 — 패키지는 맨 위 `r58_pkg.sh` 로 만든다(`bash r58_pkg.sh <이름> <파일>=<패키지 안 경로> …`). 그다음 `cd pkg && cargo test --offline`. 격자는 `bash r58_grid.sh`. **외부 의존성이 하나도 없다.**
+★ 던지는 법 — 패키지는 2번의 `r58_pkg.sh` 로 만든다(`bash r58_pkg.sh <이름> <파일>=<패키지 안 경로> …`). 그다음 `cd pkg && cargo test --offline`. 격자는 `bash r58_grid.sh`. **외부 의존성이 하나도 없다.**
 ★★★ **테스트 파일을 보면 먼저 물어라** — 「**이것은 내 크레이트 안인가, 밖인가**」와 「**이것을 돌리는 명령은 무엇인가**」.
 
 ## 복습 기록
