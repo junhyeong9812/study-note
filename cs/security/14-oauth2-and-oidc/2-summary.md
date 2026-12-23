@@ -12,7 +12,7 @@
 ```
 
 - *OAuth 2.0*(RFC 6749): 사용자가 비밀번호를 건네지 않고, 제3자 앱에 **범위가 제한된 접근 권한**을 위임하는 인가 프레임워크. 결과물은 *access token*이다.
-- *OpenID Connect(OIDC)*: OAuth 2.0 위에 얹은 **인증** 계층. "이 사용자가 누구인가"를 *ID 토큰*(보통 JWS로 서명된 JWT)으로 알려 준다(OIDC Core 1.0 §1). 서명 생략(`alg=none`)은 인가 코드 흐름처럼 인가 엔드포인트가 ID 토큰을 주지 않고, 클라이언트가 등록 때 명시 요청한 경우에만 허용된다(§2).
+- *OpenID Connect(OIDC)*: OAuth 2.0 위에 얹은 **인증** 계층. "이 사용자가 누구인가"를 *ID 토큰*(보통 JWS로 서명된 JWT)으로 알려 준다(OIDC Core 1.0 §1). 서명 생략(`alg=none`)은 두 조건이 모두 맞을 때만 허용된다. 인가 코드 흐름처럼 인가 엔드포인트가 ID 토큰을 주지 않는 흐름이고, 클라이언트가 등록 때 `none`을 명시해 요청한 경우다(§2).
   - 흔한 오해: "OAuth로 로그인한다" → OAuth 자체는 "무엇을 해도 되나"(인가)다. "누구인가"(인증)는 OIDC가 더한다.
 - RFC 9700(OAuth 2.0 Security BCP, 2025-01) §2.4: 비밀번호를 앱에 직접 주는 *resource owner password credentials* 그랜트는 **쓰면 안 된다**(MUST NOT).
 
@@ -255,7 +255,7 @@ http.authorizeHttpRequests(a -> a
 - **현상**: IdP 설정을 바꾼 뒤 모든 로그인이 콜백에서 실패한다.
 - **보이는 형태**: 로그에 `iss` 불일치(예: 설정은 `https://idp.example`, 토큰은 `https://idp.example/`). Spring Security(main 소스)의 `OidcIdTokenValidator`는 토큰의 `iss`를 provider 메타데이터의 issuer와 비교하고, 다르면 오류 코드 `invalid_id_token`, 설명 `The ID Token contains invalid claims: {iss=…}`로 인증을 실패시킨다.
 - **원인**: OIDC는 `iss`의 **정확한** 일치를 요구한다. 끝 슬래시·경로·대소문자 차이도 다른 발급자다.
-- **대처**: discovery 문서의 `issuer` 값을 그대로 설정에 복사한다(`curl -s $ISSUER/.well-known/openid-configuration | jq -r .issuer`). 비교를 느슨하게 바꾸지 않는다.
+- **대처**: discovery 문서의 `issuer` 값을 그대로 설정에 복사한다(`curl -s $ISSUER/.well-known/openid-configuration | jq -r .issuer`). 비교를 느슨하게 바꾸지 않는다. 접두·정규화 비교를 허용하면 같은 접두를 쓰는 다른 발급자(여러 테넌트를 두는 IdP의 다른 테넌트 등)의 토큰을 받아들일 수 있다.
 
 ### 5. SPA가 토큰을 브라우저에 쥐고 XSS로 털림
 
