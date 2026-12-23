@@ -272,3 +272,68 @@
 다른 워커가 출처를 새로 받아(RFC 4251 ~ 4255 · 8332 · 9987, openssh-portable 태그 `V_10_6_P2` 의 매뉴얼 일곱과 `auth2.c` · `auth2-pubkey.c` · `version.h`, OpenSSH 릴리스 노트, Debian `user-group-modes.patch`, xz 백도어의 첫 공개 글, 이 PC 의 curl(1)) 정리 글의 사실 문장 약 110개와 정답 · 단계 학습의 대응 문장을 견주었다. 9.6p1 실험 스크립트를 다른 폴더에서 다시 돌려 지문 · 키 값과 싣지 않은 경로 줄 하나만 다름을 봤고, 폴더 권한 700 · 775 통과와 777 거절, SIGHUP 뒤의 열린 세션, 설정 예의 `ssh -G` 결과도 따로 돌려 확인했다. 10.6p2 를 소스에서 빌드해 기본 키 교환(`mlkem768x25519-sha256`), `max-pk-ok`(틀린 키 여섯 · 열하나 뒤의 맞는 키는 통과, 열둘은 끊김), 벌점(실패 네 번 뒤 새 연결 거절), 에이전트 포워딩, 호스트 인증서도 돌려 봤다.
 
 정리 글에서 고친 것은 15가지다 — telnet · rlogin 이 "셋 다 하지 않았다"는 근거 없는 문장을 RFC 4251 §4.1 의 말로, 에이전트 소켓의 권한이 "보호의 전부"라는 문장을 RFC 9987 §10 의 말로, 벌점이 주소 "대역"에 쌓인다는 말을 기본값(주소 하나씩)으로 두 곳, `command=` 이 포워딩은 막지 않는다는 단서, `restrict` 가 끄는 것에 `~/.ssh/rc`, `AllowAgentForwarding no` 에도 같은 한계가 있다는 매뉴얼의 말을 두 곳에, `ProxyJump` 의 "위험 없이"를 에이전트를 넘기는 위험으로 좁힘, `ssh-add` 의 근거, `[?]` 이던 "열린 세션은 이어진다"를 SIGHUP 실험으로, 키 수로 끊기는 장애에 10.6 의 바뀐 셈을 두 곳에 더함, 10.x 의 키 교환을 인용에서 실행 결과로, 문구 표의 첫 줄이 실험에서 본 것이 아님을 밝힘, 채널 윈도우의 까닭에 `(해석)` 표시. 정답은 두 줄(6번 · 8번)을 단정을 줄여 고쳤고 단계 학습은 고칠 것이 없었다. 남은 약한 곳: 정리 글이 상한보다 길다. SSHFP 와 10.1 부터의 경고는 돌리지 않았다. 모든 실험이 한 PC 의 루프백이다.
+
+## 55-vpn-tunnels-and-overlay-networks — VPN · 터널 · 오버레이 네트워크
+
+### 범위
+
+- 터널의 뼈대(가상 인터페이스 · 경로 표의 한 줄 · 헤더 한 겹 · 두 번의 경로 조회 · 안쪽 TTL · 끝점으로 가는 길의 루프), 감싸는 꼴의 견줌(IPIP · GRE · VXLAN · WireGuard — 실리는 자리 · 싣는 것 · 덧붙는 바이트 · 2계층과 3계층 · 왜 UDP 이고 왜 TCP 가 아닌가), "터널은 암호화가 아니다".
+- WireGuard: 공개키가 신원 · 허용 대역이 보낼 때의 라우팅 표이자 받을 때의 출발지 검사 · 1왕복 핸드셰이크와 답하지 않는 설계 · 끝점 따라가기와 `PersistentKeepalive` · 덧붙는 60 / 80바이트와 MTU 1420.
+- MTU 의 계산(겹마다 뺀다 · 터널 위의 터널), NAT 뒤의 두 피어(동시 전송으로 구멍 뚫기 · STUN · 안 되는 NAT · 중계), 허브-스포크와 메시, 조정 서버(제어)와 데이터의 나눔.
+- 적용 셋(어떤 터널을 고르나 — IPsec 은 여기서 몇 줄로 · WireGuard 설정 · 바깥에서 안쪽으로 좁히는 진단), 장애 다섯(조용한 핸드셰이크 실패 · 허용 대역 · NAT 매핑 만료 · 전체 터널의 경로 루프 · 터널 위의 터널의 MTU).
+- 파일: 정리 글(397줄) · 질문 10 · 정답 10 · 단계 학습(절 11 · 통합 1) · `metadata.md`.
+- 읽는 자리: 13(라우팅 프로토콜) 뒤, 14(UDP) 앞. 영역 목록: 커리큘럼 정본의 7.9 절 54번 줄 아래(56번 줄 위)에 55번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 `권장`으로 적었다(분석의 A 등급을 옮긴 것 — 바꿔도 된다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- VXLAN 의 헤더 꼴 · 50바이트의 계산 · VTEP 의 조각 금지는 `network/02` 와 `network/10` 이, 리눅스 VXLAN 장치 · 전달 표 · 노드 사이의 실험(장치 MTU 1450 · UDP 4789 로 감싼 패킷)은 `network/58` 이 다룬다 — 견줌표의 한 줄과 두 문장으로 줄이고 가리켰다. "오버레이 네트워크" · "VTEP" 의 정의도 58 의 것을 가리켰다.
+- PMTUD 블랙홀 · MSS 클램핑 · 조각이 나쁜 까닭은 `network/10` — 다시 쓰지 않고, 이 글은 "터널 인터페이스의 MTU 가 얼마여야 하나"와 "터널 위의 터널"만 썼다.
+- NAT 의 매핑 종류(목적지와 무관한 매핑을 RFC 가 요구하는 까닭) · idle timeout 은 `network/11` — 가리켰다. 이 글은 그 위에서 "양쪽이 NAT 뒤일 때 길을 여는 절차"만 썼다.
+- SSH 의 포트 포워딩과 점프 호스트는 `network/54` — "TCP 연결 하나를 싣는 다른 종류의 터널"로만 들고 가리켰다. drop 과 reject 는 `network/48`, AEAD 는 `security/03`, 키 합의와 전방 비밀성은 `security/07`, 트라이는 `data-structure/09` · `20`, 가장 긴 접두사 일치는 `network/08`.
+- `languages/` · `playground/` 에는 이 범위의 글이 없었다(낱말 검색: wireguard · ipsec · vpn · gre · ipip · geneve · 터널). `playground/python/python-networking/07-ssh-remote` 의 "터널"은 SSH 포트 포워딩이다.
+- 쓰지 않은 것: IPsec 의 자세한 동작(SA · SPD · IKEv2 의 교환 — 고르는 기준의 몇 줄만), OpenVPN · L2TP, Geneve 의 옵션, GRE over UDP, IPv6 터널(6in4 · `sit`), TURN 과 ICE 의 절차, 포트 매핑 프로토콜(UPnP · NAT-PMP), 제로 트러스트 접근 제어, WireGuard 핸드셰이크의 키 유도 단계.
+
+### 연 출처(원문을 받아 대조한 것)
+
+- RFC 2003 §3.1 · §3.2 · §5.1 — 바깥 헤더의 칸(Protocol 4 · TTL · DF 를 옮긴다), 경로 루프, 터널의 MTU 와 "너무 크다"를 돌려주는 일. <https://www.rfc-editor.org/rfc/rfc2003.html>
+- RFC 2784 §2 · §2.4 · §6 — GRE 헤더 4바이트, Protocol Type, 보안 고려의 문장. RFC 2890 §2.1 — Key 4옥텟의 쓰임. <https://www.rfc-editor.org/rfc/rfc2784.html>
+- RFC 7348 §5 — 헤더 8바이트 · VNI 24비트 · 포트 4789 · 출발 포트를 안쪽 헤더의 해시로. RFC 8926 §3 · §3.3 — Geneve 의 포트 6081 과 길이가 바뀌는 옵션. <https://www.rfc-editor.org/rfc/rfc7348.html>
+- IANA 프로토콜 번호 표(CSV) — 4 · 47 · 50. <https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml>
+- RFC 4301 §3.2 · §4.1 — ESP 가 주는 것, 전송 모드와 터널 모드, 보안 게이트웨이가 끝이면 터널 모드(예외 둘). RFC 7296 §2 · §2.23 — UDP 500 과 4500. RFC 3948 §1 — ESP 를 UDP 에 넣어 NAT 를 지나는 까닭. <https://www.rfc-editor.org/rfc/rfc4301.html>
+- RFC 8489 §1 · §2 — STUN 이 하는 일과 reflexive transport address. RFC 8445 §2.1 — 후보의 세 종류. RFC 4787 은 받아서 REQ-1 의 자리만 확인했고 글에서는 11번 주제를 가리켰다. <https://www.rfc-editor.org/rfc/rfc8489.html>
+- WireGuard 프로젝트 문서 다섯 쪽 — 첫 화면(Conceptual Overview · Cryptokey Routing · Built-in Roaming) · Protocol & Cryptography(메시지의 꼴 · 타이머 · DoS Mitigation) · Quick Start(키 만들기 · 살려 두기의 25초) · Known Limitations(TCP Mode · Roaming Mischief · Routing Loops) · Routing & Network Namespaces(끝점으로 가는 경로를 따로 두는 옛 방법). <https://www.wireguard.com/>
+- WireGuard 백서(PDF 를 받아 글자로 바꿔 읽음) §1 · §2 · §2.1 · §3 · §4 · §5.3 · §6.5 — 알고리즘을 협상하지 않는다 · 32바이트 공개키 · 끝점 배우기 · 보내고 받는 흐름(`ENOKEY` · ICMP) · 예의 `mtu 1420` · `mac1` 과 조용함. <https://www.wireguard.com/papers/wireguard.pdf>
+- 리눅스 커널 태그 `v7.4`(받은 날 GitHub 의 가장 새 태그)의 `drivers/net/wireguard/` — `messages.h`(메시지 구조 · `REKEY_AFTER_TIME` 120 · `REJECT_AFTER_TIME` 180 · 채움 16 · 카운터 창) · `device.c`(`ENOKEY` 와 ICMP · MTU = 1500 − 80) · `allowedips.c`(트라이 · 같은 접두사는 새 피어로 옮김) · `receive.c`(출발지 검사와 수신 오류 카운터) · `send.c`(채움) · `socket.c`(바깥 패킷의 df 인자 0 · 보낸 바이트) · `peer.c`. `net/ipv4/ip_tunnel.c` 의 `ip_tunnel_bind_dev`(MTU 의 식). <https://github.com/torvalds/linux/tree/v7.4/drivers/net/wireguard>
+- wireguard-tools v1.0.20210914 — 이 PC 의 wg(8) · wg-quick(8) 매뉴얼과 `wg-quick` 스크립트(`set_mtu_up` · `add_default`), 같은 태그의 `src/show.c`(`latest handshake` 줄은 핸드셰이크가 있을 때만 찍는다) · `src/config.c`. <https://git.zx2c4.com/wireguard-tools/>
+- ip-tunnel(8) — 이 PC 의 iproute2 6.1.0 매뉴얼(모드의 목록 · `ttl` · `nopmtudisc`). 글에는 인용하지 않았다.
+- Tailscale 의 글 둘(만든 쪽이 쓴 것) — Avery Pennarun "How Tailscale works"(2020-03-20: 허브-스포크와 메시 · 10 × 9 = 90 · 조정 서버 · DERP 가 내용을 못 보는 까닭), David Anderson "How NAT traversal works"(2020-08-21: 상태 방화벽의 규칙 · 동시 전송 · STUN · 쉬운 NAT 와 어려운 NAT · 중계 · 먼저 중계로 시작해 직접 길로 옮기기). <https://tailscale.com/blog/how-nat-traversal-works>
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 같은 안쪽 패킷(84바이트 ping)을 IPIP · GRE · GRE + key · VXLAN · WireGuard 꼴로 **손으로 이어 붙여** pcap 파일에 쓰고 `tcpdump` 로 읽음(Python 3.12.3 · cryptography 41.0.7 · tcpdump 4.99.4). 길이 104 · 108 · 112 · 134 · 156 과, 앞의 넷은 안쪽이 읽히고 WireGuard 꼴은 `UDP, length 128` 만 찍히는 것을 봤다. 3회 같은 출력. 커널의 터널 장치가 만든 패킷이 아니라는 것을 글에 적었다. WireGuard 꼴의 본문은 임의의 키로 한 ChaCha20-Poly1305 암호문이다(핸드셰이크를 거친 세션 키가 아니다).
+- 돌렸다 — `mac1` 규칙 하나만 옮긴 Python 모형 수신기에 UDP 패킷 넷(닫힌 포트 · 아무 바이트 · 다른 공개키의 MAC · 맞는 MAC). `ECONNREFUSED` / 무응답 / 무응답 / 92바이트. 5회 같은 출력. WireGuard 자체가 아니고, 실제는 MAC 이 맞아도 설정된 피어가 아니면 답하지 않는다는 것을 글에 적었다.
+- 돌렸다 — `wg genkey` · `wg pubkey`(키 32바이트 · base64 44글자 · 같은 개인키에서 같은 공개키).
+- 돌리지 못했다 — 터널 장치(IPIP · GRE · VXLAN · WireGuard)를 만들어 패킷을 실제로 주고받는 일. 이 세션에서는 사용자 네임스페이스를 만드는 것이 막혀 있었고(`unshare -Urnm` 의 `uid_map` 쓰기 거부) sudo 는 쓰지 않았다. 그래서 인터페이스의 기본 MTU(1480 · 1476 · 1420), `ENOKEY` 와 ping 의 오류 문구, 끝점 갱신, `wg show` 의 출력, 적용 2 · 3 의 명령, 장애 4 의 모습은 소스와 문서에서 옮긴 것이고 글에 그렇게 적었다.
+- 돌리지 않았다 — NAT 를 사이에 둔 구멍 뚫기, IPsec, 메시 VPN 제품.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/network/02-encapsulation/2-summary.md` "터널 — 패킷을 통째로 또 캡슐화" 절의 마지막 줄("IPsec·WireGuard·GRE 같은 다른 터널도 구조는 같다") 뒤나 "관련 주제·근거"의 후속에 한 줄 — 터널의 종류와 WireGuard 는 `[55-vpn-tunnels-and-overlay-networks](../55-vpn-tunnels-and-overlay-networks/2-summary.md)`.
+- `cs/network/10-fragmentation-mtu-pmtud/2-summary.md` "관련 주제·근거"의 후속에 한 줄 — 터널마다의 덧붙는 바이트와 터널 위의 터널.
+- `cs/network/11-nat-and-conntrack/2-summary.md` "매핑 동작 — RFC가 요구하는 것" 절의 STUN 을 말하는 줄이나 "관련 주제·근거"의 후속 — NAT 뒤의 두 피어가 직접 붙는 절차.
+- `cs/network/13-routing-protocols-ospf-bgp/2-summary.md` "관련 주제·근거"의 후속 — 읽는 차례의 다음. `cs/network/14-udp/2-summary.md` 의 선행이나 장애 절("오래 쉬던 UDP 세션(VoIP, VPN, 게임)") — VPN 이 UDP 에 실리는 까닭과 살려 두기.
+- `cs/network/58-cluster-networking-overlay-pod-service-ingress/2-summary.md` "3. 노드 사이의 길" 절이나 "관련 주제·근거"의 선행 — 터널 일반과 암호화 없는 오버레이의 한계. `cs/network/54-ssh-protocol-and-tunnels/2-summary.md` "관련 주제·근거"의 후속·연결 — 패킷을 싣는 터널.
+- `cs/network/08-routing-and-longest-prefix-match/2-summary.md` · `09-icmp-ping-traceroute` · `07-ip-addressing-cidr` · `26-packet-journey` · `37-http3-quic` · `56-container-and-cluster-networking` 과 `cs/security/09-randomness-and-key-management` 가 VPN · WireGuard · IPsec 을 예로 든다 — 그 자리에 링크를 걸 수 있다(자리마다의 문장은 확인하지 않았다).
+
+### 확인하지 못한 것
+
+- 장치를 만들어야 보이는 것 전부(위 "돌리지 못했다"). 특히 `ping: sendmsg: Required key not available` 이라는 문구는 `ENOKEY` 의 오류 글자(이 PC 의 Python 으로 확인)와 ping 이 오류를 찍는 꼴을 이은 것이고 실제 출력을 본 것이 아니다. IPIP 1480 · GRE 1476 은 `ip_tunnel_bind_dev` 의 식으로 계산한 값이다.
+- 장애 4 의 "언더레이에 끝점으로 가는 UDP 가 보이지 않는다"는 경로 조회의 차례에서 끌어낸 해석이다. WireGuard 문서는 경로 루프의 감지에 "몇 가지 문제가 있다"고만 적는다.
+- 글의 `해석` 표시 여덟 곳(터널이 `traceroute` 에 한 줄로 보인다 · TCP 위의 TCP 가 나쁜 까닭의 풀이 · 인터페이스 MTU 를 크게 잡으면 바깥이 조각난다 · 조정 서버가 멈춰도 맺은 터널은 간다 · 조정 서버를 믿는다는 전제 · IPsec 은 설정이 맞지 않아 붙지 않는 일이 잦다 · 폐기 목록이 따로 없다 · 장애 4 의 모습)는 출처의 문장이 아니라 출처에서 끌어낸 것이다.
+- TCP 위의 TCP 를 다룬 원래의 글(Olaf Titz)은 받지 못했다(주소가 옮겨져 있었다). WireGuard 문서의 한 문장만 근거로 썼다.
+- 리눅스에 WireGuard 가 들어온 판 번호는 적지 않았다(저장소의 첫 커밋 날짜 2019-12-08 만 봤다).
+- Tailscale 의 두 글은 2020년의 것이다. 제품의 지금 동작과 같은지는 보지 않았고, 글에서는 원리(동시 전송 · STUN · 중계 · 제어와 데이터의 나눔)만 옮겼다. 글의 예시 주소는 문서용 대역이 아니라서 옮기지 않았다.
+- 매뉴얼의 링크는 man7.org 로 적었지만 읽은 것은 이 PC 의 wireguard-tools v1.0.20210914 매뉴얼이다. 두 곳의 글이 같은지는 견주지 않았다.
+- 글에 문서용 예시 대역이 아닌 주소는 허용 대역의 `0.0.0.0/0` 뿐이다. 키는 모두 자리 표시(`<…의 공개키>`)다.
+- `metadata.md` 의 초안 칸과 실험의 날짜는 실제로 쓴 날인 2026-12-24 로 적었다(기록 글의 폴더는 2026-12-23).
+- 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
