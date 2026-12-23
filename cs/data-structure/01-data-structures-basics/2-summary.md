@@ -73,7 +73,7 @@
     - 흔한 오해: "평균적으로 빠르다(운이 좋으면 빠르다)"가 아니다. 입력이 무엇이든 n번 합계가 O(n)이라는 보장이다(CLRS 17장).
 - 표의 근거
   - 동적 배열·연결 리스트: Java 21 Javadoc(`ArrayList`: get/set/size 상수 시간, add 분할상환 상수 시간, 나머지 대략 선형 / `LinkedList`: 인덱스 연산은 가까운 끝에서부터 순회) — 다음 편 [02-adt-and-cost-contracts](../02-adt-and-cost-contracts/2-summary.md)에서 원문과 측정으로 다룬다.
-  - Python list: Python 공식 문서 「Time complexity of operations on built-in types」(python.org 위키의 TimeComplexity 쪽이 이 문서로 옮겨졌다) — append 분할상환 O(1), `pop(k)`·`insert(k, x)` O(n − k)(끝이면 O(1), 맨 앞이면 나머지를 전부 옮긴다), 양 끝 연산이 잦으면 `collections.deque`를 권한다.
+  - Python list: Python 공식 문서 「Time complexity of operations on built-in types」(python.org 위키의 TimeComplexity 쪽이 이 문서로 옮겨졌다) — append 분할상환 O(1), `pop(k)`·`insert(k, x)` O(n − k)(끝이면 분할상환 O(1), 맨 앞이면 나머지를 전부 옮긴다), 양 끝 연산이 잦으면 `collections.deque`를 권한다.
   - BST: CLRS 3판 12장 — 검색·삽입·삭제 O(h).
 
 ### 3. 스택·큐 = "쓸 수 있는 연산을 줄인" 리스트

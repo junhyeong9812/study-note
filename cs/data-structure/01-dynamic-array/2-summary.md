@@ -294,7 +294,7 @@ remove(index) : index 뒤를 전부 한 칸씩 당기고, 마지막 칸 참조�
 - **Go 슬라이스(slice)** — `(포인터, len, cap)` 세 값의 묶음. `len`/`cap`이 곧 `size`/`capacity`이고, `append`는 `cap`이 모자라면 새 배열을 잡아 복사한다.
 - **C++ `std::vector`** — `size()`/`capacity()`/`reserve()`를 그대로 노출한다. 재할당 뒤 옛 반복자가 무효가 되는 것이 대표 함정(아래 장애 시나리오).
 - **JavaScript `Array`** — `push`로 늘어나는 배열. V8 같은 엔진은 원소가 빽빽한 동안 연속 저장(fast elements)으로 유지하고, 구멍이 크게 나면 사전(해시) 저장으로 바꾼다.
-- **Redis 리스트** — 작은 리스트는 연속 메모리 인코딩(listpack — 7.2부터)으로 두다가 커지면 quicklist로 바꾼다. 3.2부터 7.1까지는 크기와 상관없이 quicklist였다(그 노드가 7.0부터 listpack, 그 전에는 ziplist). quicklist는 연속 메모리 덩어리들을 연결 리스트로 이은 구조다.
+- **Redis 리스트** — 작은 리스트는 연속 메모리 인코딩(listpack — 7.2부터)으로 두다가 커지면 quicklist로 바꾼다. 3.2부터 7.0까지는 크기와 상관없이 quicklist였다(그 노드가 7.0부터 listpack, 그 전에는 ziplist). quicklist는 연속 메모리 덩어리들을 연결 리스트로 이은 구조다.
 - **다음 챕터의 재료** — 배열 기반 [스택(03)](../03-stack/2-summary.md)·[큐/덱(04)](../04-queue-deque/2-summary.md)은 동적 배열 위에 세운다.
 
 ## 적용 — 풀어나가는 법
