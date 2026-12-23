@@ -258,15 +258,15 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:199 | 사실 | "키프레임 애니메이션에서 값이 중간 시점에 한 번 바뀌는 식으로 다뤄질 수는 있다(확인 필요)" → "선 모양 값이 구간 진행의 50% 지점에서 한 번에 바뀐다" | 36 의 web-animations-1 대목 "Interpolation swaps from Va to Vb at 50% (p=0.5)" · `border-*-style` 의 "Animation type: discrete" | 고침 |
-| `2-summary.md`:238 · 239 | 사실 | 3D 무늬의 색 나눔 · 점과 선분의 간격 (확인 필요) → 확인 표시를 떼고 명세가 적은 만큼을 덧붙임 | 36 의 `groove` · "There is no control over the spacing of the dots and dashes, nor over the length of the dashes." 대목 | 고침 |
-| `2-summary.md`:280 · 281 | 사실 | `double` · 3D 무늬의 바탕색 (확인 필요) → 명세의 문장(합이 두께와 같다 · 조금 밝은 색과 조금 어두운 색)을 앞에 두고, 얇을 때의 모습 · 검은색일 때의 입체감에만 표시를 남김 | 36 의 `double` · `groove` 대목 | 고침 |
+| `2-summary.md`:238 · 239 | 사실 | 3D 무늬의 색 나눔 · 점과 선분의 간격 (확인 필요) → 확인 표시를 떼고 명세가 적은 만큼을 덧붙임(밝은 색 · 어두운 색의 문장은 `groove` 에만 있어 그렇게 밝혀 적음) | 36 의 `groove` · "Note: Border colors close to black or white may need different color calculations than colors in between in order to create the required “3D” effect of groove, ridge, inset, or outset." · "There is no control over the spacing of the dots and dashes, nor over the length of the dashes." 대목 | 고침 |
+| `2-summary.md`:280 · 281 | 사실 | `double` · 3D 무늬의 바탕색 (확인 필요) → 명세의 문장(합이 두께와 같다 · `groove` 의 조금 밝은 색과 조금 어두운 색 · 검정과 흰색에 가까운 색의 계산)을 앞에 두고, 얇을 때의 모습 · 검은색일 때 입체감이 약해지는 정도에만 표시를 남김 | 36 의 `double` · `groove` 대목 · 위의 "close to black or white" 대목 | 고침 |
 | `2-summary.md`:282 | 사실 | `transition-behavior: allow-discrete` "바뀌는 시점만 정해진다(확인 필요)" → 기본값 `normal` 에서는 전환이 시작되지 않아 즉시 바뀌고, `allow-discrete` 를 주면 선 모양 값은 진행의 50% 지점에서 바뀐다 | 36 의 css-transitions-2 대목 | 고침 |
 | `2-summary.md`:283 | 사실 | `border-inline-start-style` (확인 필요) → 확인 표시를 떼고 "가로쓰기"를 덧붙임(세로쓰기에서는 왼쪽 변이 아니다) | css-logical-1 의 예 "border-inline-start: 5px solid gray; /* border-left in latin, border-right in arabic */" | 고침 |
 | `2-summary.md`:284 | 사실 | "`box-shadow` 의 안쪽 그림자나 `outline` 을 대신 쓰기도 한다(확인 필요)" → 확인 표시를 떼고 "`outline` 은 자리를 차지하지 않는 대신 네 변이 늘 같아서 왼쪽 한 변에만 긋지는 못한다"를 덧붙임 | css-ui-4 "Outlines do not take up space." · "Note: The outline is the same on all sides. In contrast to borders, there are no outline-top, outline-left, etc. properties." | 고침 |
-| `2-summary.md`:285(새 줄) | 낡음 | 본문의 "두께가 0 으로 계산된다 · 계산값은 0"에 대해 「더 들어가면」에 두 판의 말(계산된 값 → 쓰이는 값)을 한 줄 덧붙임(본문은 두었다 — 37 과 같은 처리) | 편집자 초안 "If the border-style corresponding to a given border-width is none or hidden, then the used width is 0." · 2024-03 판의 계산값 칸 "absolute length, snapped as a border width; zero if the border style is none or hidden" | 고침 |
+| `2-summary.md`:285(새 줄) | 낡음 | 본문의 "두께가 0 으로 계산된다 · 계산값은 0"에 대해 「더 들어가면」에 두 판의 말(계산된 값 → 쓰이는 값)을 한 줄 덧붙임(본문은 두었다 — 37 과 같은 처리. 2024-03 판은 W3C 에 지금도 올라 있는 최신 공표판이라 "옛 판"이라 부르지 않는다) | 편집자 초안 "If the border-style corresponding to a given border-width is none or hidden, then the used width is 0." · 2024-03 판의 계산값 칸 "absolute length, snapped as a border width; zero if the border style is none or hidden" | 고침 |
 | `2-summary.md`:83 ~ 84 | 구조(제안) | 용어 상자 "계산값 — 브라우저가 선언을 해석해 최종으로 정한 값"은 쓰이는 값(used value)의 풀이에 가깝다. 상자를 "쓰이는 값"으로 바꾸고 (2)의 "0 으로 계산된다"를 "0 으로 쓰인다"로 맞추는 안 — 질문 1 의 정답 제목 · 핵심 문장까지 걸려 있어 본문은 두었다 | 위와 같은 대목 | 제안 |
 | `2-summary.md`:140 · 166 · 199 | 구조(제안) | "애니메이션 가능: 아님" · "부드럽게 바꿀 수 없다(discrete)" — 36 의 제안과 같다 | 36 의 대목 | 제안 |
-| `2-summary.md`:280 · 281 | 확인하지 못함 | 두께 1 ~ 2px 에서 `double` 의 모습 · 검은색에서 3D 무늬의 입체감 | 명세가 정하지 않는다 — 화면으로 봐야 한다(돌리지 않았다) | 확인하지 못함 |
+| `2-summary.md`:280 · 281 | 확인하지 못함 | 두께 1 ~ 2px 에서 `double` 의 모습 · 검은색에서 3D 무늬의 입체감 | 명세가 정한 모습이 없다 — 화면으로 봐야 한다(돌리지 않았다) | 확인하지 못함 |
 
 문장 다듬기: 0줄.
 
@@ -285,7 +285,7 @@
 | `2-summary.md`:43 | 이해 | "**언제 쓍나**" → "**언제 쓰나**"(깨진 글자) | 다른 절의 같은 머리말 | 고침 |
 | `2-summary.md`:242 | 사실 | `border-inline-end-color` (확인 필요) → 확인 표시를 떼고 "가로쓰기"를 덧붙임 | css-logical-1 의 흐름 상대 속성 묶음 · 38 의 대목 | 고침 |
 | `2-summary.md`:243 | 사실 | `transparent` (확인 필요) → 확인 표시를 떼고 "투명한 검정 · 테두리 자리에는 박스의 배경이 비친다"를 덧붙임 | css-color-4 "transparent specifies a transparent black. It is a type of <named-color>." · css-backgrounds-3 `background-clip` "Initial: border-box" · "Note: The background is always drawn behind the border, if any." | 고침 |
-| `2-summary.md`:244 | 확인하지 못함 | 색이 다른 두 변이 모서리에서 대각선으로 나뉜다 — 표시는 남기고 명세가 적은 만큼만 덧붙임 | "Note: This specification does not define how borders of different styles should be joined in the corner." 색이 다른 변의 이음은 명세에 문장이 없다 — 화면으로 봐야 한다 | 확인하지 못함 |
+| `2-summary.md`:244 | 확인하지 못함 | 색이 다른 두 변이 모서리에서 대각선으로 나뉜다 — 표시는 남기고 명세가 적은 만큼만 덧붙임 | "Note: This specification does not define how borders of different styles should be joined in the corner." 색이 다른 변의 이음은 §4.4 「Color and Style Transitions」가 다룬다: "Color and style transitions must be contained within the segment of the border that intersects the smallest rectangle that contains both border radii as well as the center of the inner curve" · "However it is not defined what these transitions look like" — 대각선인지는 화면으로 봐야 한다 | 확인하지 못함 |
 | `2-summary.md`:204 | 확인하지 못함 | `#ef4444` 의 정확한 빛깔은 브라우저 · 화면 색 관리에 달림 | 화면으로 봐야 한다 | 확인하지 못함 |
 
 문장 다듬기: 0줄.
@@ -364,3 +364,4 @@
 - 표의 속성(`border-spacing` · 뒤에 올 `border-collapse` 따위)은 CSS 의 초기값과 HTML 표준의 기본 스타일시트가 다르다(`border-spacing` 은 0 과 2px). "상속된다"는 문장은 기본 스타일시트가 같은 요소에 값을 주는지와 함께 본다.
 - 원본 재료의 「애니메이션 가능」 칸은 명세의 "Animation type"과 어긋나는 곳이 있다(`border-spacing` 은 원본 False · 명세 by computed value).
 - 깨진 글자("쓍나")와 「관련 자료」 뒤의 빈 줄 빠짐이 한 번씩 더 나왔다.
+- 3D 무늬(`groove` · `ridge` · `inset` · `outset`)의 "조금 밝은 색과 조금 어두운 색"은 명세가 `groove` 에만 적은 문장이다 — 36 의 `2-summary.md`:217 과 37 의 :236 은 네 무늬 모두의 말처럼 적혀 있다(제안: 38 처럼 `groove` 의 문장이라고 밝힌다).
