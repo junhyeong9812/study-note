@@ -98,6 +98,7 @@
 
 - PostgreSQL의 REPEATABLE READ는 문서가 직접 "학계에서 스냅샷 격리라고 부르는 기법"이라고 쓴다(13.2.2).
 - PostgreSQL의 SERIALIZABLE은 *SSI(Serializable Snapshot Isolation)*다. 읽은 범위를 `SIRead` 술어 락으로 기록한다. 이 락은 **아무도 막지 않는다**. 의존 관계만 표시한다(13.2.3).
+  - *rw 의존(rw 충돌)*: 동시에 도는 두 트랜잭션에서 한쪽이 읽은 것을 다른 쪽이 썼는데, 읽은 쪽 스냅샷에는 그 쓰기가 보이지 않는 관계다. 읽은 쪽이 먼저 실행된 것처럼 보이므로 간선은 읽은 쪽 → 쓴 쪽이다(`README-SSI`).
   - SSI의 관찰: SI의 모든 이상은 의존 그래프의 사이클이고, 그 사이클에는 **rw 충돌 간선 두 개가 연달아 있는 위험 구조**가 있다(`README-SSI`).
 
 ```text
@@ -278,7 +279,7 @@ FROM performance_schema.data_locks;
   - database `18-app-level-concurrency-patterns` → [../18-app-level-concurrency-patterns/2-summary.md](../18-app-level-concurrency-patterns/2-summary.md)
   - [engineering/engineering-axes/concurrency.md](../../engineering/engineering-axes/concurrency.md) — 동시성 도구 선택의 개념 정리
   - 문법 쪽: [sql/56 격리 수준·읽기 이상·MVCC](../../../languages/sql/syntax/56-isolation-levels-read-phenomena-mvcc/2-summary.md) · [sql/57 명시적 락·교착](../../../languages/sql/syntax/57-explicit-locking-and-deadlock/2-summary.md)
-  - [api-design/03-stock-deduct](../../api-design/24-case-stock-deduct/2-summary.md) — 재고 차감의 갱신 손실
+  - [api-design/24-case-stock-deduct](../../api-design/24-case-stock-deduct/2-summary.md) — 재고 차감의 갱신 손실
 - 논문·교재
   - H. Berenson, P. Bernstein, J. Gray, J. Melton, E. O'Neil, P. O'Neil, "A Critique of ANSI SQL Isolation Levels", SIGMOD 1995 — P0~P4, A5A 읽기 skew, A5B 쓰기 skew, Remark 3(P0는 모든 수준에서 금지), Remark 8·9(RC ≪ SI, RR »« SI)
   - M. Kleppmann, 『Designing Data-Intensive Applications』 1판 7장 "Weak Isolation Levels" — 당직 의사 예, 충돌 구체화
