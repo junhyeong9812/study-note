@@ -378,7 +378,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
 |---|---|---|---|---|
 | 2-summary.md:294 · 327 | 사실 | "결합 단계에서 참조 백업을 찾지 못한다는 오류가 난다 [?] — 정확한 메시지는 확인하지 못했다." → "`pg_combinebackup`은 넘겨받은 백업들이 한 사슬인지 검사하고 아니면 오류로 끝난다. 맨 앞 백업이 전체 백업이 아니면 `… is an incremental backup, but the first backup should be a full backup`, 뒤 증분이 기대는 LSN에서 시작한 백업이 바로 앞에 없으면(사슬 중간이 빠지면) `… starts at LSN …, but expected …`이다(소스의 문구 — 이 환경에서 돌려 보지는 않았다)." 근거 목록에 소스 한 줄을 더했다 | `pg_combinebackup.c`: `if (i == 0 && previous_tli != 0) pg_fatal("backup at \"%s\" is an incremental backup, but the first backup should be a full backup", …)` · `if (i < n_backups - 1 && start_lsn != check_lsn) pg_fatal("backup at \"%s\" starts at LSN %X/%X, but expected %X/%X", …)`. <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/bin/pg_combinebackup/pg_combinebackup.c> | 고침 |
-| 2-summary.md:29 | 질문정답 | "9.6 서버에 9.2 `pg_dump`를 써서 오류로 끝났고," → "백업 작업이 DB 서버가 아닌 앱 서버에서 돌았는데, 거기에는 데이터 디렉터리가 없어 패키지가 기본값인 9.2 `pg_dump`를 골랐다. 서버는 9.6이라 덤프가 매번 오류로 끝났고," | 질문 9 가 원인 사슬을 묻는데 사슬의 첫 두 고리(앱 서버 · 기본값 9.2)는 정답 9 에만 있었다. 포스트모템: "The pg_dump procedure was executed on a regular application server, not the database server. As a result there is no data directory present on these servers, thus Omnibus defaults to PostgreSQL 9.2." <https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/> | 고침 |
+| 2-summary.md:29 | 질문정답 | "9.6 서버에 9.2 `pg_dump`를 써서 오류로 끝났고," → "백업 작업이 DB 서버가 아닌 앱 서버에서 돌았는데, 거기에는 데이터 디렉터리가 없어 패키지가 기본값인 9.2 `pg_dump`를 골랐다. 서버는 9.6이라 덤프가 매번 오류로 끝났고," | 질문 9 가 원인 사슬을 묻는데 사슬의 첫 두 고리(앱 서버 · 기본값 9.2)는 정답 9 에만 있었다. 포스트모템: "The pg_dump procedure was executed on a regular application server, not the database server. As a result there is no PostgreSQL data directory present on these servers, thus Omnibus defaults to PostgreSQL 9.2." <https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/> | 고침 |
 | 2-summary.md:302 | 이해 | "원본 §6 "백업 — 복제와 다르다"([05-ha-topology.md](…))와 같은 결론이다." → "systems/server-design의 [05-ha-topology.md](…) 6절 "백업 — 복제와 다르다"와 같은 결론이다." | "원본"이 무엇인지 글에 없다. 가리키는 글은 `systems/server-design/05-ha-topology.md` 이고 그 6절의 제목이 "백업 — 복제와 다르다"다. | 고침 |
 | 2-summary.md:176 | 문장 | "관계 파일도 **일부만** 바뀐 블록짜리 증분 파일로 바뀐다" → "관계 파일도 전부가 아니라 **일부만** 증분 파일(바뀐 블록만 담은 작은 파일)로 바뀐다" | "일부만"이 "바뀐 블록"에 걸리는지 "바뀐다"에 걸리는지 갈렸다. PostgreSQL 17 25.3.3: "some relation files may be replaced by smaller incremental files which contain only the blocks which have been changed since the earlier backup". | 고침 |
 | 3-answer.md:61 | 사실 | 정답 6 의 "DROP 커밋(22:17:58.783) 직전 80ms 안에 다른 트랜잭션의 커밋이 셋(.705·.717·.720)" — 정리 글의 `pg_waldump` 발췌에는 .682 와 .783 두 커밋만 있다(가운데는 "…"로 줄였다). 어긋나지는 않으나 실험을 다시 돌리지 못해 셋의 시각을 가리지 못했다. | 실험 기록이라 고치지 않았다. | 확인하지 못함 |
@@ -393,6 +393,15 @@
 - 본 줄 수 2,116. 고침: 사실 3 · 질문정답 3 · 낡음 1 · 이해 4 · 문장 2. 제안 1(낡음) · 확인하지 못함 3. 질문 글(`1-question.md`)은 고치지 않았다.
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(다섯 모두 10)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 묶음 04 의 출처 대조로 바로잡은 것
+
+| 파일:줄 | 처음 고친 글 → 바로잡은 글 | 근거 |
+|---|---|---|
+| 16 · 2-summary.md:313 | "같은 데이터베이스에 붙은 백엔드와 `hot_standby_feedback`만 센다" → "백엔드 가운데서는 같은 데이터베이스에 붙은 것만 세고, `hot_standby_feedback`과 복제 슬롯의 `xmin`은 데이터베이스와 상관없이 센다" | "만"이 복제 슬롯을 빠뜨려 같은 글 139줄(cutoff 를 붙잡는 것에 복제 슬롯이 든다)과 어긋났다. `ComputeXidHorizons` 는 백엔드를 다 센 뒤 `h->data_oldest_nonremovable = TransactionIdOlder(h->data_oldest_nonremovable, h->slot_xmin);` 을 한다. <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/storage/ipc/procarray.c> |
+| 18 · 2-summary.md:77 | "1062를 보는 것은 6.0.4부터다" → "23505는 6.0.3부터, 1062는 6.0.4부터 본다. 그 전 6.0.x는 상위 타입 `DataIntegrityViolationException`" | 처음 글만 보면 23505 는 6.0.0 부터 되는 것처럼 읽힌다. 태그 v6.0.2 의 `SQLStateSQLExceptionTranslator.java` · `SQLExceptionSubclassTranslator.java` 에는 `DuplicateKeyException` 이 없고, v6.0.3 은 `"23505".equals(…)` 만, v6.0.4 는 `indicatesDuplicateKey` 로 1062 까지 본다. |
+
+- 위 20번 표의 GitLab 포스트모템 인용에서 빠진 낱말("PostgreSQL data directory")을 원문대로 채웠다. 나머지 고친 곳은 새로 받은 출처나 글 안의 링크와 대조했고 그대로 두었다.
 
 ### 다른 영역에 알릴 것 (묶음 04)
 

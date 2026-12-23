@@ -74,7 +74,7 @@ DDIA 7장은 이것을 lost update 방지(원자적 쓰기·명시적 잠금·�
 - 오류 형태
   - PostgreSQL: SQLSTATE `23505`
   - MySQL: `ERROR 1062 (23000): Duplicate entry ...`
-  - Spring 6 JDBC(`JdbcTemplate`): 둘 다 `DuplicateKeyException`(기본 번역기 `SQLStateSQLExceptionTranslator.indicatesDuplicateKey`: SQLSTATE 23505, 또는 23000 + MySQL 1062 — 1062를 보는 것은 6.0.4부터다)
+  - Spring 6 JDBC(`JdbcTemplate`): 둘 다 `DuplicateKeyException`(기본 번역기 `SQLStateSQLExceptionTranslator.indicatesDuplicateKey`: SQLSTATE 23505, 또는 23000 + MySQL 1062 — 23505는 6.0.3부터, 1062는 6.0.4부터 본다. 그 전 6.0.x는 상위 타입 `DataIntegrityViolationException`)
   - Spring JPA/Hibernate(`saveAndFlush` 등): 보통 `DataIntegrityViolationException`(`HibernateJpaDialect`가 Hibernate `ConstraintViolationException`을 이렇게 번역). 그래서 「적용」 2절 코드는 이 상위 타입을 잡는다.
 
 ### 3. 원자적 upsert — "없으면 넣고 있으면 고친다"를 한 문장으로

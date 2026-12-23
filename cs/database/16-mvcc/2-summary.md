@@ -310,7 +310,7 @@ ALTER TABLE account SET (autovacuum_vacuum_scale_factor = 0.02);  -- 예시 값
   - 19.6 Replication — `hot_standby_feedback`(off, 주 서버 bloat 가능) <https://www.postgresql.org/docs/17/runtime-config-replication.html> · 19.11 `vacuum_failsafe_age`·`idle_in_transaction_session_timeout`
   - 9.27 System Information Functions — 표 9.83 Snapshot Components(xmin·xmax·xip_list) <https://www.postgresql.org/docs/17/functions-info.html>
   - 65.6 Database Page Layout, 65.7 Heap-Only Tuples(HOT) <https://www.postgresql.org/docs/17/storage-hot.html> · F.23 pageinspect
-  - 소스 `src/backend/storage/ipc/procarray.c`의 `ComputeXidHorizons` — 일반 테이블의 cutoff(`data_oldest_nonremovable`)는 같은 데이터베이스에 붙은 백엔드와 `hot_standby_feedback`만 센다. 공유 카탈로그는 모든 백엔드를 센다 <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/storage/ipc/procarray.c>
+  - 소스 `src/backend/storage/ipc/procarray.c`의 `ComputeXidHorizons` — 일반 테이블의 cutoff(`data_oldest_nonremovable`)는 백엔드 가운데서는 같은 데이터베이스에 붙은 것만 세고, `hot_standby_feedback`과 복제 슬롯의 `xmin`은 데이터베이스와 상관없이 센다. 공유 카탈로그는 모든 데이터베이스의 백엔드를 센다 <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/storage/ipc/procarray.c>
 - MySQL 8.4
   - 17.3 InnoDB Multi-Versioning — DB_TRX_ID·DB_ROLL_PTR·DB_ROW_ID, insert/update undo, purge, 보조 인덱스 <https://dev.mysql.com/doc/refman/8.4/en/innodb-multi-versioning.html>
   - 17.7.2.3 Consistent Nonlocking Reads — 스냅샷 시점, DML은 스냅샷을 따르지 않음 <https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html>
