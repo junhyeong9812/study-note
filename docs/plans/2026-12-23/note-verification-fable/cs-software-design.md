@@ -385,3 +385,112 @@
 - 외부 글의 번호 붙은 항목(#1 · #2 …)을 옮긴 줄은 **항목의 제목과 그 아래의 내용이 같은 항목의 것인지** 원문으로 대조한다(16 — #1 의 내용에 #2 의 제목).
 - 실험 출력의 머리 번호(`== 5.`)를 "5절"이라 부른 가리킴말이 있었다(19). 21 이후에도 "N절"이 실제 절 번호인지 본다.
 - `[?]` 가운데 『Effective Java』의 항목 제목은 Pearson 목차 PDF 로 풀 수 있다. 21(상속보다 합성 — Item 18) · 22 가 같은 책을 든다면 같은 목차로 대조한다.
+
+## 묶음 05 (2026-12-23) — 21 ~ 25
+
+기준: `origin/main` a6b11ef7 · 묶음 시작 때의 작업 브랜치 끝 635bc8d5 · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 검사기 테스트 · sync 테스트 · 생성 문서 일치는 아래 "묶음 05 의 합"에 적었다. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다.
+
+### 21-composition-over-inheritance
+
+본 것: `2-summary.md` 328줄 · `1-question.md` 17줄 · `3-answer.md` 70줄.
+
+대조한 출처: openjdk/jdk21u `AbstractCollection.java`(`addAll` 의 본문 `for (E e : c) if (add(e)) modified = true;` · `@implSpec` "This implementation iterates over the specified collection, and adds each object returned by the iterator to this collection, in turn.") · `HashSet.java`(`addAll` 재정의 없음 — 생성자가 부르는 한 줄뿐) · 저자 저장소 `chapter4/item18`(`InstrumentedHashSet` 의 "Broken - Inappropriate use of inheritance! (Page 87)" · `InstrumentedSet` 의 "Wrapper class - uses composition in place of inheritance (Page 90)" · `ForwardingSet.java` 30줄 · `InstrumentedSet.java` 29줄) · `chapter4/item19`(`Super` 의 "NEVER DO THIS!" · `Sub` 의 `private final Instant instant`) · 『Effective Java』 3판 Pearson 목차("Item 18: Favor composition over inheritance" · "Item 19: Design and document for inheritance or else prohibit it") · Artima 의 Gamma 대담("we know that it's brittle" · "defining that a method can be overridden is a stronger commitment than defining that a method can be called" · "We call this black box reuse" · 리스너 대목 · June 6, 2005) · Wikipedia "Design Patterns" 원문(white-box · black-box 문장) · Crossref(Mikhajlov · Sekerinski — ECOOP'98 · LNCS · 355-382 / Snyder — OOPSLA '86 · 38-45) · Kotlin 문서 "Delegation"("…Kotlin supports it natively requiring zero boilerplate code" · "members overridden in this way do not get called from the members of the delegate object") · "Inheritance"("By default, Kotlin classes are final") · JEP 409(Release 17) · refactoring.com 의 두 카탈로그 쪽 · Lieberman 의 글 원문 <https://web.media.mit.edu/~lieber/Lieberary/OOP/Delegation/Delegation.html>. 실험 출력의 수는 손으로 다시 셌다 — A 의 6 = 3 + 3 · B 의 7 = `addAll` 3 + 자기 호출 3 + `add` 1 · C 의 `count=0 size=2`. Java 실험(JDK 21)은 다시 돌리지 못해 읽어서 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:152 · 320 | 이해 | (없음) → SELF 문제 풀이 아래에 한 줄을 더함: "이름은 Lieberman(OOPSLA '86)의 글에서 왔다. 그 글의 위임은 요청을 넘길 때 처음 요청을 받은 객체도 함께 넘긴다(…). 자바의 래퍼는 그 객체를 넘기지 않아 … 엄밀히 가르면 이 노트의 래퍼는 위임이 아니라 전달이고, SELF 문제는 그 차이에서 나온다." · 근거 목록에 Lieberman 의 글 한 줄 | 21줄이 "엄밀한 구분은 아래 "SELF 문제""라고 가리키는데, 그 절에는 위임과 전달을 가르는 말이 없었다(가리킴이 빈 곳을 가리킴). Lieberman 원문: "whenever a message is delegated, it must also pass along the object that originally received the message" · 그림 제목 "The SELF Problem" 과 점선 거북이의 예("then self will be bound to the solid-line turtle"). 서지는 Crossref(OOPSLA '86 · 214-223 · doi:10.1145/28697.28718). | 고침 |
+
+그대로 둔 것: 7번 정답의 "Kotlin 은 클래스·멤버가 기본 final"은 정리 글("클래스가 기본 final")보다 한 낱말 넓지만 Kotlin 문서와 맞고 질문의 답을 바꾸지 않는다. Item 18 의 요지("본문 미열람")와 GoF 의 white-box · black-box("Wikipedia 요약으로 확인")는 글이 스스로 범위를 밝혀 두었다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 22-solid
+
+본 것: `2-summary.md` 304줄 · `1-question.md` 18줄 · `3-answer.md` 71줄.
+
+대조한 출처: Martin 블로그 "The Single Responsibility Principle"(08 May 2014 · "each software module should have one and only one reason to change" · "the reasons for change are people" · Parnas 1972 를 드는 대목) · "The Open Closed Principle"(12 May 2014 · "In 1988 Bertrand Meyer defined…" · "It should yield modules that are both open and closed" · "You should be able to extend the behavior of a system without having to modify that system.") · 출판사의 『Clean Architecture』 목차(7장 "Symptom 1: Accidental Duplication" · "Symptom 2: Merges" · 9장 "The Square/Rectangle Problem" · "LSP and Architecture" · 10장 "ISP and Language" · "ISP and Architecture" · 11장 "Stable Abstractions" · "Factories" · "Concrete Components") · Liskov 1987 원문 PDF(치환 성질의 문장 · "October 1987 OOPSLA") · Crossref(Liskov — SIGPLAN Notices 23(5) · 17-34 / Liskov · Wing — TOPLAS 16(6) · 1811-1841 · 1994-11) · openjdk/jdk21u `Collection.java`("Certain methods are specified to be optional. If a collection implementation doesn't implement a particular operation, it should define the corresponding method to throw UnsupportedOperationException.") · `List.java`("(optional operation)") · `ImmutableCollections.java`(142줄 `uoe()` · 147줄 `add` — 글의 스택 트레이스와 줄 번호가 같다) · ArchUnit 사용자 가이드("version 1.5.1" · `noClasses().that().resideInAPackage(..).should().dependOnClassesThat().resideInAPackage(..)`) 와 공식 저장소의 릴리스 목록(v1.5.1 — 2026-09-25, 지금의 가장 새 판) · 이 저장소의 `engineering/solid-principles`(가리킨 절 「대가」 · 「계약 관점의 정확한 규칙」의 네 가지 · 「좋은 instanceof와 나쁜 instanceof…」 표의 "컴파일 시점에 드러난다" · 「instanceof를 아예 없애는 방법」 · 「충돌하는 지점」의 DIP ↔ 생산성 · `Cancellable` · `UserReader`/`UserWriter`/`UserSearcher` · 8개). 실험 출력의 수(변경1 — 3 files · 3 + · 1 − / 2 files · 7 + · 1 − · 변경2 — 1 file · 9 + / 4 files · 4 +)는 줄마다 더해 맞았다.
+
+| 파일:줄 | 갈래 | 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:64 · 117 | 구조 | `### 실험 B`(2절 OCP)가 `### 실험 A`(3절 LSP)보다 앞에 있다. 글자를 절의 차례(A = OCP · B = LSP · C = DIP)에 맞추거나 그대로 두고 첫 실험 앞에 "글자는 돌린 차례"라고 한 줄 밝히는 안. | 실험의 이름은 `###` 제목이라 바꾸지 않는 자리다. 질문 2 · 3 과 정답 · 장애 절이 "실험 B"를 이름으로 가리켜, 바꾸면 여러 곳이 함께 바뀐다. | 제안 |
+
+본 것 · 고칠 것 없음.
+
+그대로 둔 것: 표의 ISP · DIP 원 출처 칸이 "—" 다 — 글이 확인하지 않은 것을 비워 둔 것이라 채우지 않았다. 5번 정답의 "넷 다 컴파일은 통과한다"는 그 정답이 옮긴 출력 네 줄을, 정리 글 142줄의 "넷 다 `List` 타입"은 목록 넷을 가리킨다 — 둘 다 맞다. `[?]`(7장의 액터 정의)는 본문을 열지 못해 그대로다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 23-design-by-contract
+
+본 것: `2-summary.md` 288줄 · `1-question.md` 18줄 · `3-answer.md` 76줄.
+
+대조한 출처: Meyer 1992 저자 PDF("Either you have the condition in the Require, or you have it in an If instruction in the body of the routine, but never in both." · "ranging from "demanding" ones where the precondition is strong … to "tolerant" ones where it is weak" · "the key criterion is to maximize the overall simplicity of the architecture" · "Adding possibly redundant code "just in case" only contributes to the software's complexity — the single worst obstacle to software quality in general, and to reliability in particular" · 하청 대목 "guaranteeing that subcontractors honor the prime contractor's promises" · "fooling clients" · "require else new_pre ensure then new_post … new_pre or else original_precondition · new_post and then original_postcondition" · "The notion of class invariant comes directly from Hoare's data invariants") · Crossref(Computer 25(10) · 40-51 · 1992-10) · Eiffel 문서 "Design by Contract and Assertions"("the invariant must be true before and after the execution of every exported routine" · "The contract tells us whose fault it is" · 「Replacing Inherited Feature Assertions」) · Hoare 1969 원문(스캔 PDF 의 577쪽을 눈으로 읽음 — "we introduce a new notation: P {Q} R. This may be interpreted "If the assertion P is true before initiation of a program Q, then the assertion R will be true on its completion."") · Crossref(CACM 12(10) · 576-580) · Oracle "Programming With Assertions"("are disabled by default" · "Do not use assertions for argument checking in public methods." · "Preconditions, Postconditions, and Class Invariants" · 사후조건을 위해 상태를 저장하는 inner class) · JEP 395(Release 16). 실험(JDK 21)은 다시 돌리지 못해 코드와 출력을 읽어 대조했다 — 어긋남이 없었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:123 · 280 | 사실 | "`ensure then`은 원래 사후조건과 **and** 된다(Eiffel 문서)" → "…**and** 된다(두 키워드의 꼴은 Meyer 1992 — "require else new_pre"·"ensure then new_post". Eiffel 문서는 `require else`와 or·and로 합쳐진다는 것을 적고, 사후조건 쪽 키워드는 "and then"이라고만 적는다)" · 근거 목록의 Eiffel 문서 줄 "(…, `require else`·`ensure then`)" → "(…, 재정의에서 사전조건은 or·사후조건은 and로 합쳐짐 — `ensure then`이라는 키워드 꼴은 위 Meyer 1992에서 확인)" | Eiffel 문서의 그 대목은 "Likewise use "and then" to add conditions to a postcondition. The added conditions will be "and-ed" to the original." 이고 `ensure then` 이라는 글자는 그 쪽에 없다. `ensure then` 은 Meyer 1992 에 있다. 규칙(or · and)은 그대로이고 출처의 자리만 바로잡았다. | 고침 |
+| `2-summary.md`:181 | 사실 | "(지금 쓰는 표기, Hoare 1969 원문은 `P {S} Q`)" → "(지금 쓰는 표기. Hoare 1969 원문은 중괄호를 프로그램 쪽에 쳐 `P {Q} R`로 적었다 — 원문의 P가 사전조건, Q가 프로그램, R이 결과)" | 원문 577쪽: "a precondition (P), a program (Q) and a description of the result of its execution (R), we introduce a new notation: P {Q} R." 글의 `P {S} Q` 는 지금의 글자로 바꿔 적은 것이라 "원문은"이라는 말과 맞지 않았다. | 고침 |
+| `2-summary.md`:50 · 102 · 126 · 161 | 구조 | 실험의 차례가 A · D · B · C 다(`### 실험 D` 가 3절에, B 가 4절에, C 가 5절에). 글자를 절의 차례에 맞추는 안. | 실험의 이름은 `###` 제목이고 질문 5 · 정답 · 장애 절이 "실험 D"를 이름으로 가리킨다. 묶음 04 의 18 과 같은 꼴. | 제안 |
+
+그대로 둔 것: 91줄의 "커리큘럼 ⚠ 칸"은 영역의 주제 표(정본 `curriculum.md`)의 칸을 가리킨다 — 07 · 25 도 같은 말을 쓰고 그 표의 23 줄에 "서로 검증 미룸 → 무효 상태 진입"이 있다. 실험 A 의 출력 "…, n=5, qty=2"는 예외 메시지(`…, n=5`) 뒤에 실험 코드가 `qty` 를 덧붙여 찍은 것으로 읽었다(코드 발췌에는 그 줄이 없다 — 실험 기록이라 고치지 않았다).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 24-types-as-invariants
+
+본 것: `2-summary.md` 352줄 · `1-question.md` 18줄 · `3-answer.md` 83줄.
+
+대조한 출처: King "Parse, don't validate"(2019-11-05 · `validateNonEmpty :: [a] -> IO ()` · "a parser is just a function that consumes less-structured input and produces more-structured output" · "Use a data structure that makes illegal states unrepresentable." · "Push the burden of proof upward as far as possible, but no further." · "use an abstract newtype with a smart constructor to "fake" a parser from a validator" · "a phenomenon that the language-theoretic security field calls shotgun parsing") · Minsky "Effective ML Revisited"(Mar 09, 2011 · "I gave a version of the Effective ML talk that I gave last year to the same class" · "Make illegal states unrepresentable" 절의 `connection_info` 와 `option` 필드) · 출판사의 『Refactoring』 2판 목차("Chapter 3: Bad Smells in Code 71 … Primitive Obsession 78") · refactoring.com "Replace Primitive with Object"("aliases Replace Data Value with Object, Replace Type Code with Class") · Crossref(Strom · Yemini — IEEE TSE SE-12(1) · 157-171 · 1986-01) · 출판사의 『Domain Modeling Made Functional』 쪽("Published: January 2018" · 장 이름 셋과 절 이름 둘) · JEP 395("if the canonical constructor is explicitly declared then its access modifier must provide at least as much access as the record class" · Release 16) · JEP 409(Release 17) · JEP 441(Release 21) · openjdk/jdk21u `Objects.java`(259줄 `throw new NullPointerException(message)`) · `LocalDate.java`(323줄 `Objects.requireNonNull(instant, "instant")` — 글의 스택 트레이스와 줄 번호가 같다) · PostgreSQL 의 판 표(17 의 지금 판 17.12 — 글의 실험은 17.11 로 그때의 기록). Java 실험(JDK 21)과 PostgreSQL 실험은 다시 돌리지 못해 읽어서 대조했다. 실험 A 의 조회(주문 10 = 사용자 1 · 주문 1 = 사용자 2 → 뒤바뀐 호출은 `ORDERS.get(1)`)는 손으로 따라가 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:198 | 이해 | "첫 블록: 인증 전 값을 넘기는 호출이 컴파일 오류(…). 둘째 줄: 그 호출을 지운 뒤 …" → "앞의 다섯 줄(`1 error`까지): 인증 전 값을 넘기는 호출이 컴파일 오류(…). 마지막 줄: 그 호출을 지운 뒤 …" | 실험 D 의 출력은 블록 하나에 여섯 줄이다(오류 다섯 줄 + `reset link -> …`). "첫 블록"에 짝이 되는 둘째 블록이 없고, "둘째 줄"은 오류가 난 소스 줄이지 `reset link` 줄이 아니다. | 고침 |
+| `2-summary.md`:302 · 304 | 구조 | 장애 3 의 끝 두 글머리표("`NOT VALID`는 기존 행 검사를 미루고 …" · "먼저 불법 행을 보정하거나, `NOT VALID`로 …")가 같은 말을 두 번 한다. 하나로 합치는 안. | 뜻은 맞고 겹칠 뿐이라 고치지 않았다(글의 줄기를 줄이는 일). | 제안 |
+
+그대로 둔 것: 실험 C 의 "(오류 메시지의 파일명은 실험 중 고치기 전 `Parse.java`)"는 글이 스스로 밝힌 것이다. `[?]`(직렬화 · ORM 변환기 설정)는 그대로다. 6번 정답의 "일반 `final` 클래스"는 정리 글의 "일반 클래스"보다 한 낱말 많지만 어긋남이 아니다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 25-dependency-injection-and-composition-root
+
+본 것: `2-summary.md` 321줄 · `1-question.md` 19줄 · `3-answer.md` 93줄.
+
+대조한 출처: Fowler "Inversion of Control Containers and the Dependency Injection pattern"(23 January 2004 · "Inversion of Control is too generic a term" · "The choice between them is less important than the principle of separating configuration from use") · Seemann "Composition Root"("A Composition Root is a (preferably) unique location in an application where modules are composed together." · "As close as possible to the application's entry point" · Pure DI) · "Service Locator is an Anti-Pattern"("it hides a class' dependencies, causing run-time errors instead of compile-time errors … unclear when you would be introducing a breaking change") · "Captive Dependency"("A Captive Dependency is a dependency with an incorrectly configured lifetime." · "This effect is transitive" · 댓글의 Simple Injector "lifestyle mismatches") · Manning livebook 의 4 · 5 · 6 · 8장 쪽(장 머리의 "In this chapter" 목록과 절 목차) · Spring Framework 문서 「Dependency Injection」("The Spring team generally advocates constructor injection, as it lets you implement application components as immutable objects and ensures that required dependencies are not null … in a fully initialized state" · 「Circular dependencies」의 "unresolvable circular dependency scenario" · `BeanCurrentlyInCreationException`) · 「Bean Scopes」(「Scoped Beans as Dependencies」 · `ObjectProvider` · JSR-330 · `SimpleThreadScope`) · Spring Boot 2.6 릴리스 노트("Circular References Prohibited by Default" · `spring.main.allow-circular-references`) · 공식 저장소 `v3.5.6` 의 `SpringApplication.java`(`prepareContext` 안의 `setAllowCircularReferences(this.properties.isAllowCircularReferences())`) · `v6.2.11` 의 `DefaultSingletonBeanRegistry.java`(`singletonsCurrentlyInCreation`) · 릴리스 날짜(Spring Framework 6.2.11 — 2025-09-11 · Mockito 5.20.0 — 2025-09-20) · openjdk/jdk21u `LocalDate.java`(`now()` 의 본문 `return now(Clock.systemDefaultZone());`). 실험 D 의 수는 다시 셌다 — 2026년에 31일이 있는 달은 일곱(1 · 3 · 5 · 7 · 8 · 10 · 12월) → 버그 판 7회 · 고친 판 12회. Spring · Mockito 실험은 다시 돌리지 못해 읽어서 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:157 · 261 · `3-answer.md`:68 | 사실 | "5.3.1절 제목이 "Accessing time through Ambient Context"다(목차 확인). 시간 접근이 이 안티패턴의 대표 예라는 뜻이다." → "5.3.1절 제목이 "Example: Accessing time through Ambient Context"다(목차 확인). 책이 이 안티패턴의 예로 드는 둘(5.3.1 시간, 5.3.2 "Example: Logging through Ambient Context") 가운데 첫째가 시간 접근이다." · 261줄 `6.3.1 "Dependency cycle caused by an SRP violation"` → `6.3.1 "Example: Dependency cycle caused by an SRP violation"` · 7번 정답의 5.3.1 제목도 같게 | livebook 의 절 목차: "5.3.1 Example: Accessing time through Ambient Context · 5.3.2 Example: Logging through Ambient Context" · "6.3.1 Example: Dependency cycle caused by an SRP violation". "절 제목이 …다"라고 따옴표로 옮긴 글이 원문보다 짧았고, 예가 둘이라 "대표 예"는 목차로 댈 수 있는 말보다 넓었다. 6.3.5 의 제목은 글자까지 맞다. | 고침 |
+| `2-summary.md`:46 | 사실 | "용어는 5장 목차("Making a Volatile Dependency globally available")에서 확인했고" → "용어는 5장 서두의 "In this chapter" 목록("Making a Volatile Dependency globally available with Ambient Context")에서 확인했고" | 그 문장은 절 목차가 아니라 5장 머리의 "In this chapter" 목록에 있다(같은 글의 표는 4장의 같은 목록을 "4장 서두"라고 부른다). 절 목차에는 "Volatile Dependency"가 없다. | 고침 |
+| `2-summary.md`:265 | 구조 | 실험 E 가 「장애 시나리오와 대처」 3번 안에 있다. 규칙 글(3절)은 실험을 「동작·원리」나 「적용」의 `### 실험: …` 절로 둔다 — 동작·원리 3절(실험 A)의 뒤로 옮기는 안. | 절을 옮기는 일이라 고치지 않았다. | 제안 |
+
+그대로 둔 것: 44줄의 "JDK 21 javadoc: `now(Clock.systemDefaultZone())`와 같음"은 javadoc("This will query the system clock in the default time-zone" — `Clock#systemDefaultZone()` 으로 이어짐)과 소스의 본문을 함께 줄인 말로 읽었다. 장애 절 제목의 "(⚠ 커리큘럼)"은 제목이라 건드리지 않았다. 9번 정답의 `mockStatic(LocalDate.class, CALLS_REAL_METHODS)` 는 정리 글보다 자세하지만 실험 기록이고 답을 바꾸지 않는다. `[?]` 둘(변동 의존의 세부 기준 · 정적 호출의 분류)은 책 본문을 열지 못해 그대로다. Spring 6.2.11 · Boot 3.5.6 · Mockito 5.20.0 은 실험을 돌린 판으로 적혀 있어 낡음으로 보지 않았다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 05 의 합
+
+- 본 줄: 2,076줄(다섯 주제 · 세 파일씩).
+- 고침 6: 사실 4 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0. 구조 제안 4 · 확인하지 못함 0.
+- 질문의 글을 고친 곳: 없음. 정답 글은 한 곳(25 의 7번 — 정리 글과 같은 절 제목을 목차 그대로). 22 는 고친 것이 없다.
+- 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 8/8(21) · 9/9(22 · 23 · 24) · 10/10(25)으로 앞뒤 같음 · 파일 목록 같음 · `1-question.md` 변경 없음.
+- 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작과 같음) · 검사기 테스트 335 OK · 생성 문서 일치. sync 테스트 35 개는 이 PC 의 부하가 높을 때(부하 평균 40 안팎) 시간에 기대는 테스트 하나 · 둘이 실패했고, 손대지 않은 `origin/main` 의 `scripts/sync` 를 따로 풀어 돌려도 같은 테스트가 같은 꼴로 실패했다 — 이 묶음은 `scripts/` 를 건드리지 않았다. 몇 번 다시 돌려 35 OK 를 한 번 확인했다.
+- 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 다음 묶음이 알아야 할 것 (묶음 05 뒤)
+
+- 책의 절 제목을 따옴표로 옮긴 줄은 목차의 글자와 대조한다 — "Example: " 같은 머리말이 빠져 있었다(25). Manning livebook 은 장마다의 쪽(`…/chapter-N`)을 그냥 받아도 장 머리의 "In this chapter" 목록과 절 목차가 글로 들어 있다. 26 이후가 같은 책(Seemann–van Deursen)을 든다면 같은 식으로 본다.
+- "(○○ 문서)"라고 출처를 단 키워드 · 문법은 그 문서에 그 글자가 실제로 있는지 본다 — 규칙은 맞는데 글자는 다른 출처(논문)에만 있었다(23 의 `ensure then`).
+- "원문은 …"이라고 옛 표기를 적은 곳은 원문의 글자까지 대조한다(23 의 Hoare — 스캔 PDF 는 글자가 뽑히지 않아 쪽을 그림으로 읽었다).
+- "아래 ○○ 에서 엄밀히 가른다" 같은 앞쪽의 가리킴말은 가리킨 자리에 그 말이 실제로 있는지 본다(21).
+- 실험의 글자가 절의 차례와 어긋난 주제가 이어진다(18 · 22 · 23). 제목이라 고치지 않고 제안으로만 남긴다.
+- sync 테스트는 부하가 높으면 시간 때문에 실패한다 — 실패하면 `origin/main` 의 `scripts/sync` 를 저장소 밖에 풀어 같은 실패인지 보고, 잠시 뒤 다시 돌린다.
