@@ -104,3 +104,79 @@
 | `2-summary.md` 전체 | 구조 | 절 번호가 2.4 → 2.6, 3.3 → 3.5 로 건너뛰고 2.5 · 3.4 가 「장애 시나리오와 대처」에 있다 | 제목이 바뀌는 일이라 제안으로 둔다 | 제안 |
 
 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+## 묶음 02 (2026-12-24) — development-standards/quality-standards · development-standards/security-standards · failure-point-checklist · solid-principles
+
+이 묶음의 네 주제에도 `4-study.md` 가 없다. 대조한 출처(모두 2026-12-24 에 받음 — 받은 원문은 저장소에 싣지 않았다):
+
+| 출처 | 대조한 것 |
+|---|---|
+| ISO/IEC 25010:2023 의 공개 미리보기(표준의 앞쪽 — 머리말 · 소개 · 용어 3.4.4 까지. iTeh 의 표본 PDF) | 머리말의 바뀐 점: "Safety has been added as a quality characteristic with subcharacteristics, i.e. operational constraint, risk identification, fail safe, hazard warning and safe integration." · "Usability and portability have been replaced with interaction capability and flexibility respectively." · "Inclusivity and self-descriptiveness, resistance, and scalability have been added as subcharacteristics of interaction capability, security, and flexibility respectively." · "User interface aesthetics and maturity have been replaced with user engagement and faultlessness respectively." · "Accessibility has been split into inclusivity and user assistance." · 사용 품질이 25019 로 옮겨짐 |
+| ISO 25000 포털 <https://iso25000.com/index.php/en/iso-25000-standards/iso-25010>(정리 글이 단 참고 — ISO 의 것은 아니다) · arc42 "Update on ISO 25010, version 2023" | 아홉 특성과 하위 특성의 이름 · 하위 특성의 한 줄 뜻(기능 적합성 ~ 신뢰성) |
+| OWASP Top 10:2025 — Introduction · A01 · A02 · A09 · A10 · "Establishing a Modern Application Security Program" <https://owasp.org/Top10/2025/> | 열 항목의 이름과 차례 · "two new categories and one consolidation" · SSRF "has been rolled into this category" · A02 "moved up from #5 in 2021 to #2 in 2025" · A03 이 A06:2021 의 확장 · A09 "voted into a position in the list from the community survey" · A10 "failing open" · "anyone wanting to adopt an application security standard to use the OWASP … ASVS" |
+| OWASP ASVS 5.0.0(공식 저장소의 `v5.0.0_release` — `5.0/en/` 의 머리 글 셋과 V6 · V8 · V11) | 2025-05-30 릴리즈 · "around 350 requirements which are divided into 17 chapters"(세어 보면 345) · 17 챕터의 이름 · L1 "a critical starting point" · L2 "Most applications should be striving to achieve this level" · L3 "the highest levels of security" · "Level 1 is not necessarily penetration testable by an external tester without internal access to documentation or code" · 6.2.1(8자) · 6.2.9(64자) · 6.2.12(유출 비밀번호) · 8.2.2 · 8.3.1 · 11.4.2 |
+| NIST CSRC — SP 800-218 <https://csrc.nist.gov/pubs/sp/800/218/final> · SP 800-218 Rev. 1 초안 <https://csrc.nist.gov/pubs/sp/800/218/r1/ipd> | v1.1 이 2022년 2월의 최종본 · v1.2 는 "Initial Public Draft"(2025-12-17, 의견 마감 2026-01-30 — "public comment period is CLOSED") · Rev. 1 의 최종본 쪽은 아직 없다(404) |
+| 미 관리예산처 M-22-18(2022-09) · M-26-05(2026-01-23) | M-22-18 "required to obtain a self-attestation from the software producer" · M-26-05 "OMB Memoranda M-22-18 and M-23-16, a companion policy, are hereby rescinded." · "Agencies may choose to use … the Secure Software Development Attestation Form." |
+| Apache Kafka 4.1 — Topic · Producer · Consumer 설정 문서 · `KafkaConsumer` javadoc | 설정 이름 `unclean.leader.election.enable`(기본 false — "replicas not in the ISR set to be elected as leader as a last resort") · `min.insync.replicas` · `acks` · `enable.idempotence` · `enable.auto.commit` 기본 true · "Using automatic offset commits can also give you 'at-least-once' delivery, but the requirement is that you must consume all data returned from each call to poll(Duration) before any subsequent calls, or before closing the consumer. If you fail to do either of these, it is possible for the committed offset to get ahead of the consumed position, which results in missing records." |
+| Spring Boot 3.0 Migration Guide(공식 저장소 위키) | "Jakarta EE now uses jakarta packages rather than javax." |
+
+손으로 다시 계산한 것: solid-principles 의 정사각형 예(`setWidth(5)` → `setHeight(4)` 뒤 넓이 16) · 저장소 인터페이스의 메서드 수 8 과 "안 쓰는 메서드 7개".
+
+### development-standards/quality-standards
+
+본 것: `2-summary.md` 319줄 · `1-question.md` 23줄 · `3-answer.md` 31줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:101 · 119 · 251 | 사실 | "accessibility는 inclusivity로 이어지고 … user assistance·self-descriptiveness가 신규 추가" · "user assistance (2023 신규)" · "user assistance는 신규" → accessibility 가 inclusivity 와 user assistance 둘로 나뉘고 self-descriptiveness 가 새로 들어왔다 | 표준 머리말 "Accessibility has been split into inclusivity and user assistance." | 고침 |
+| `3-answer.md`:11 | 질문정답 | 2번 정답의 "user assistance와 self-descriptiveness가 신규 추가됐다" → 정리 글과 같게(둘로 나뉨 · self-descriptiveness 가 새로 들어옴). 질문의 글은 그대로 둔다 | 위와 같음 | 고침 |
+| `2-summary.md`:116 ~ 120 · `3-answer.md`:11 | 확인하지 못함 | user assistance 의 뜻을 "도움이 필요한 순간 제품이 도움을 주는가"로 적었다. 포털의 뜻풀이는 "Degree to which a product can be used by people with the widest range of characteristics and capabilities to achieve specified goals in a specified context of use"(옛 accessibility 의 뜻)이고, inclusivity 는 "people of various backgrounds"다. 이대로면 "스크린리더·키보드만으로도" 물음은 user assistance 쪽에 가깝다 | 표준의 용어 절(3.4.7 언저리)은 미리보기에 없고 iso.org 는 자동 요청을 막는다(403). 포털은 1차 출처가 아니라 고치지 않았다 — 표준 본문을 볼 수 있으면 두 항목의 뜻과 물음을 다시 맞추는 안 | 확인하지 못함 |
+| `2-summary.md`:293 ~ 294 · 311 · 315 | 확인하지 못함 | iso.org 의 25010 · 25019 쪽이 지금도 열리는지 · 9126 의 해(2001) · 25022 · 25023 · 25040 의 이름 | iso.org 가 403. 25019 로 사용 품질이 옮겨진 것만 머리말로 확인했다 | 확인하지 못함 |
+
+문장 다듬기: 없음.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
+
+### development-standards/security-standards
+
+본 것: `2-summary.md` 306줄 · `1-question.md` 23줄 · `3-answer.md` 34줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:38 | 낡음 | "미 행정명령 EO 14028 이후 연방 조달의 사실상 요구 기준." → EO 14028 뒤 연방 기관이 공급자의 자기 증명을 받아야 했으나(M-22-18) 2026년 1월 M-26-05 가 그 지침을 폐지해 지금은 기관이 골라 쓰는 참고 기준 · 최종본은 v1.1, v1.2 는 초안 | M-26-05 "M-22-18 and M-23-16 … are hereby rescinded" · NIST CSRC 의 두 쪽 | 고침 |
+| `2-summary.md`:23 | 사실 | 따옴표 안의 "L1이 … 블랙박스 침투테스트만으로 검증 가능한 수준은 아니다" → "… 반드시 검증할 수 있는 것은 아니다"(문서 · 코드를 보지 못하는 외부 시험자라는 조건도 넣음) | ASVS 5.0 "Level 1 is not necessarily penetration testable by an external tester without internal access to documentation or code" — 원문은 "늘 못 한다"가 아니다 | 고침 |
+| `2-summary.md` 전체 | 구조 | 절 번호가 2 · 3 · 4 · 5 로 나오고 "1. OWASP Top 10 (2025)" 가 「장애 시나리오와 대처」 아래 맨 뒤에 있다. 「전체 흐름」은 Top 10 → ASVS → SSDF 의 차례로 읽으라고 한다 — Top 10 의 개요 표만이라도 앞에서 먼저 보이는 안 | 제목과 차례가 바뀌는 일이라 제안으로 둔다 | 제안 |
+
+질문 일곱의 답은 모두 정리 글에 있다(SSRF 의 흡수 · fail-open · 세 기준의 층 · 레벨의 기준 · A02 와 가드레일). 문장 다듬기: 없음.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### failure-point-checklist
+
+본 것: `2-summary.md` 219줄 · `1-question.md` 29줄 · `3-answer.md` 109줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:95 · 114 · 187 · 197 · `3-answer.md`:25 · 80 | 사실 | 설정 이름 `unclean.leader.election`(`=false`) → `unclean.leader.election.enable`(`=false`) · 용어 풀이에 "(ISR에 들지 못한)"을 덧붙임 | Kafka 4.1 Topic 설정 문서의 이름이 `unclean.leader.election.enable` 이다 — 앞의 이름으로는 설정이 먹지 않는다 | 고침 |
+| `2-summary.md`:211 | 사실 | "처리 전에 커밋하면(auto-commit 기본값의 함정)" → "(기본값인 자동 커밋도, 받은 메시지를 다 처리하기 전에 다음 poll을 부르거나 컨슈머를 닫으면 같은 꼴이 된다)" | `KafkaConsumer` javadoc — 자동 커밋도 받은 것을 다 처리한 뒤 다음 `poll` 을 부르면 at-least-once 다. 기본값 자체가 유실을 만드는 것이 아니다 | 고침 |
+| `3-answer.md`:56 | 질문정답 | 6번 질문은 "처리 전에 커밋하면 무엇이, 후에 커밋하면 무엇이 생기는가 · 왜 후자가 나은가"를 묻는데 6번 정답의 본문에는 그 답이 없고 글 끝의 `[Claude 추가]` 로 미뤄져 있었다 → 정답의 첫 줄에 답(전 = 유실 · 후 = 중복 · 중복은 멱등 소비로 흡수)을 적고 정리 글의 어느 대목인지 밝혔다 | 정리 글 211줄(「[Claude 추가] 더 알면 좋은 것」의 첫 항목)에 있는 내용이다 | 고침 |
+
+문장 다듬기: 없음.
+
+갈래별 수: 사실 2 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### solid-principles
+
+본 것: `2-summary.md` 903줄 · `1-question.md` 56줄 · `3-answer.md` 98줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:43 | 질문정답 | "자세한 건 이 폴더의 1-question.md 1번 질문에서 다룬다" → "3번 질문" | SRP 의 판정 기준과 응집도의 차이를 묻고 답하는 것은 3번이다(1번은 원칙 사이의 우선순위) | 고침 |
+| `3-answer.md`:11 ~ 13 | 질문정답 | 2번 정답의 "충돌 해소 4개가 전부 이 축으로 환원된다"(든 것은 셋) → "넷 가운데 셋이 이 물음으로 풀린다" + 나머지 하나(ISP ↔ 파일 수)의 푸는 법을 정리 글대로 적음 · 정리 글에 없는 "동작의 정확성"은 "(정리 글 밖의 덧붙임)"으로 갈라 뒤에 둠 | 정리 글 「충돌하는 지점」의 넷 — ISP ↔ 파일 수는 "구현은 한 클래스로 합쳐도 된다"로 푼다 | 고침 |
+| `2-summary.md`:797 | 낡음 | 위반 신호의 `javax.persistence` → `jakarta.persistence`(Spring Boot 2까지는 `javax.persistence`) | Spring Boot 3.0 Migration Guide "Jakarta EE now uses jakarta packages rather than javax" | 고침 |
+| `2-summary.md`:476 | 구조 | 표의 "빠트리면 — 좋은 instanceof: 컴파일 시점에 드러난다". `instanceof Cancellable` 로 좁히는 자리에서는 새 타입이 `Cancellable` 을 빠트려도 컴파일 오류가 아니라 거절 쪽 가지로 간다 — 컴파일 오류가 되는 것은 `Cancellable` 을 받는 함수에 넘길 때다. 칸을 "`Cancellable` 을 받는 함수에 넘기면 컴파일 오류"로 좁히는 안 | 글쓴이의 표를 고쳐 쓰는 일이라 제안으로 둔다 | 제안 |
+| `1-question.md`:30 ~ 50 · `3-answer.md`:70 ~ 100 | 확인하지 못함 | 7번의 `replayWithLsn` 과 정답의 `Recovery.kt` 발췌가 원본 코드와 같은지 | 원본 저장소가 이 저장소 밖이다. `project/db-engine/08-01-wal-recovery/2-summary.md` 의 설명(1패스에서 `perTxInserts` · `committed` / `aborted` 를 모으고 2패스에서 커밋된 것만 반영 · `replay` 는 `replayWithLsn` 의 래퍼)과는 어긋나지 않는다 | 확인하지 못함 |
+
+문장 다듬기: 2줄 — "도메인 파일에서의 변경이 일어나지 않는다" → "도메인 파일은 바뀌지 않는다"(136) · "그래서 자기 방어를 하게 된다면," → "그래서 호출자는 이렇게 자기 방어를 하게 된다."(450 — 쉼표로 끊긴 채 코드로 넘어가던 문장).
+
+갈래별 수: 사실 0 · 질문정답 2 · 낡음 1 · 이해 0 · 문장 2 · 구조 제안 1 · 확인하지 못함 1.
