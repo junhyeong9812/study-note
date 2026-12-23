@@ -169,7 +169,7 @@ static synchronized Object refresh(String rt) {
 
 - **토큰 패밀리(체인·트리)**: 각 토큰이 부모를 가리키는 연결 구조. 유예 창이 있으면 한 부모에서 두 자식이 나와 트리가 된다. 폐기는 패밀리 ID 하나로 한다(RFC 9700 구현 노트: 토큰에 인가 식별자를 넣으면 폐기 대상을 빨리 찾는다. 그때는 서명으로 무결성을 지켜야 한다 MUST).
 - **해시로 저장**: 서버는 토큰 원문 대신 SHA-256 해시를 키로 둔다. DB가 새도 원문 토큰이 바로 쓰이지 않는다(해시는 [04번](../04-hash-functions-and-digests/2-summary.md)).
-- **폐기 목록(TTL 해시)**: `jti → 폐기` 항목을 토큰의 남은 수명만큼만 둔다. 만료되면 어차피 거부되므로 목록이 무한히 크지 않는다. Redis `SET key 1 EX <남은 초>`, 시간 기반 만료는 [data-structure/26-timer-structures](../../data-structure/26-timer-structures/2-summary.md).
+- **폐기 목록(TTL 해시)**: `jti → 폐기` 항목을 토큰의 남은 수명만큼만 둔다(검증기가 `exp`에 시계 여유를 두면 그 여유만큼 더 — 12번). 만료되면 어차피 거부되므로 목록이 무한히 크지 않는다. Redis `SET key 1 EX <남은 초>`, 시간 기반 만료는 [data-structure/26-timer-structures](../../data-structure/26-timer-structures/2-summary.md).
 - **단일 비행(single-flight)**: 같은 키의 진행 중 작업을 하나로 합쳐 결과를 공유. 캐시 스탬피드 대책과 같은 모양이다([reliability/29-cache-stampede](../../reliability/29-cache-stampede/2-summary.md)).
 - **원자적 상태 전이**: "아직 안 쓴 토큰이면 쓴 것으로 표시"를 한 번에. DB에서는 조건부 UPDATE(`WHERE used_at IS NULL`)의 영향 행 수로 판정한다([database/18-app-level-concurrency-patterns](../../database/18-app-level-concurrency-patterns/2-summary.md)).
 
@@ -226,6 +226,7 @@ RegisteredClient.withId(id)
 - 주의: 이 설정만으로는 8시간 **최종** 만료가 되지 않는다. 기본 생성기 `OAuth2RefreshTokenGenerator`는 회전 때마다 만료를 "발급 시각 + `refreshTokenTimeToLive`"로 새로 계산한다(Spring Security main 소스, 2026-10-07 열람). RFC 10017 §6.3.2.3처럼 처음 만료를 물려주려면 생성기를 직접 바꿔야 한다.
 - 소스 기준 기본값(`TokenSettings.builder()`): access 5분, refresh 60분, `reuseRefreshTokens(true)` = **회전 안 함**. 확인한 소스는 spring-authorization-server 저장소 main과, 이 프로젝트가 옮겨 간 Spring Security main의 같은 클래스다(2026-10-07 열람).
 - `OAuth2RefreshTokenAuthenticationProvider`(같은 저장소)는 토큰을 못 찾거나 비활성이면 `invalid_grant`를 던진다. 열람한 이 클래스에는 재사용 시 패밀리 전체를 폐기하는 분기가 없었다. 탐지가 필요하면 직접 붙여야 한다 `[?]`(다른 확장 지점은 확인하지 않았다).
+  - 2026-12-23에 다시 연 main에는 `OAuth2TokenSingleUseRegistry`(`@since 7.0.9`)가 더해져 있다. 같은 refresh 토큰이 처리 중에 한 번 더 들어오면 뒤의 요청을 `invalid_grant`로 거부하고, 먼저 온 요청이 방금 발급한 토큰도 무효로 한다. 기본 구현은 메모리 캐시라 노드 하나에서만 통하고, 여러 노드면 공유 캐시를 넣으라고 주석이 적는다. 이것은 **동시** 사용에 대한 분기다 — 처리가 끝난 뒤에 옛 토큰이 다시 오면 토큰을 못 찾아 `invalid_grant`만 나가고, 그때 패밀리를 폐기하는 분기는 이 클래스에 여전히 없었다.
 
 ### 3. 브라우저 — 갱신을 하나로 합친다 (TypeScript)
 
