@@ -129,7 +129,7 @@
 
 ## 묶음 02 (06 ~ 10) — 2026-12-23
 
-이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 다시 돌린 것은 make 의 시각 판정(GNU Make 4.3)과 rebase · `merge --squash` 의 날짜(git 2.43.0)다. JDK 21 · Maven · Docker 가 필요한 실험은 다시 돌리지 못해 출력과 풀이의 셈을 읽어서 대조했다.
+이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 다시 돌린 것은 make 의 시각 판정(GNU Make 4.3)과 rebase · `merge --squash` 의 날짜(git 2.43.0)다. JDK 21 · Maven · Docker 가 필요한 실험은 출력과 풀이의 셈을 읽어서 대조했고, 07 의 고침이 기대는 Maven 실험 둘만 뒤의 출처 대조에서 다시 돌렸다(07 절).
 
 ### 06-ci-cd-pipelines
 
@@ -176,7 +176,10 @@
 - maven-compiler-plugin `compile-mojo`: `useIncrementalCompilation` 의 "true (default) … the compiler plugin recompiles all sources" · "false (not recommended) this only compiles source files which are newer than their corresponding class files … This does not recompile other classes which use the changed class".
 - SLSA: 지금 판이 v1.2 이고 "Verifying artifacts" 쪽이 있다. SWEBOK v4(PDF 목차): 8장 6.1절 "Software Building".
 - 글 안의 셈: 진입 차수(util 0 · domain 1 · api 1 · service 2 · app 2)와 Kahn 순서 · 역방향 도달 집합 · 기준 시각 2026-10-04T20:00:00Z 의 서울 날짜(10-05)와 UTC 날짜(10-04) · zip 로컬 헤더의 수정 시각 필드가 11번째 바이트에서 시작함(서명 4 · 버전 2 · 플래그 2 · 압축 2 다음).
-- 다시 돌리지 않고 읽어서 대조한 것: jar 해시 · MiniBuild · EnvDep · Maven reactor · 증분 컴파일 실험(JDK 21 · Maven · Docker 가 없다). 정답 3 의 "08 실험 5/5" 는 08 의 정리 글과 맞는다.
+- 출처 대조에서 다시 돌린 것(JDK 21.0.5 · maven-jar-plugin 3.5.1 · maven-compiler-plugin 3.15.0, 작은 프로젝트를 새로 만듦):
+  - `outputTimestamp` 없이 `clean package` 두 번 — Maven 3.9.16 은 jar 해시가 서로 다르고, 3.10.3 은 같다(엔트리 시각이 1980-02-01 로 고정됨). 110줄의 고침과 맞는다.
+  - Maven 3.9.16 의 증분 컴파일 — 기본 모드는 소스를 지우면 "Recompiling the module because of added or removed source files." 를 내고 jar 에 옛 클래스가 없다. `useIncrementalCompilation=false` 는 "Nothing to compile" 이고 지운 `Legacy.class` 가 jar 에 남는다. 323줄에 "기본 모드의"를 밝힌 것이 맞다.
+- 다시 돌리지 않고 읽어서 대조한 것: MiniBuild · EnvDep · Maven reactor. 정답 3 의 "08 실험 5/5" 는 08 의 정리 글과 맞는다.
 
 문장 다듬기: 0줄(위 이해 둘은 뜻이 서지 않던 문장이라 따로 셌다).
 
