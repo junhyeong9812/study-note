@@ -16,9 +16,9 @@
   - 흔한 오해: 오케스트레이터가 "A 다음에 B"라는 절차를 실행한다고 생각하기 쉽다. Kubernetes 문서는 자신을 "단순한 오케스트레이션 시스템이 아니다"라고 적는다. 정해진 작업 흐름을 실행하는 대신, 독립된 제어 프로세스들이 지금 상태를 원하는 상태 쪽으로 계속 민다(Kubernetes 문서 "Overview").
 - *원하는 상태(desired state)*: 사용자가 적어 둔 결과. "이 이미지로 5개".
 - *실제 상태(current state)*: 지금 관측되는 상태. "4개가 돌고 있다".
-- *조정 루프(reconciliation loop)*: 원하는 상태와 실제 상태를 견줘 차이를 메우는 일을 끝없이 되풀이하는 루프. 이 일을 하는 프로세스를 *컨트롤러*라 부른다.
+- *조정 루프(reconciliation loop)*: 원하는 상태와 실제 상태를 견줘 차이를 메우는 일을 끝없이 되풀이하는 루프. 이 일을 하는 프로세스를 *컨트롤러*라 부른다. [distributed/12-coordination-and-fencing](../../distributed/12-coordination-and-fencing/2-summary.md)의 "조정 서비스"는 coordination이라 다른 말이다.
 
-쉬운 예: 방의 온도 조절기다. 사람은 "22도"만 정한다. 조절기는 지금 온도를 재고, 22도보다 낮으면 난방을 켜고 높으면 끈다. 창문이 열렸는지, 왜 식었는지는 묻지 않는다(Kubernetes 문서 "Controllers"가 드는 예).\
+쉬운 예: 방의 온도 조절기다(Kubernetes 문서 "Controllers"가 드는 예). 사람은 "22도"만 정한다. 조절기는 지금 온도를 재고, 22도보다 낮으면 난방을 켜고 높으면 끈다. 창문이 열렸는지, 왜 식었는지는 묻지 않는다.\
 똑같은 구조다.\
 실무 예: "결제 API 5개"라고 적어 두면, 서버 한 대가 죽어 3개가 됐을 때 컨트롤러가 5와 3의 차이를 보고 다른 서버에 2개를 만든다. 새벽에 사람을 깨우지 않는다.
 
@@ -60,7 +60,8 @@ Kubernetes에서 운영자가 다루는 것은 서버가 아니라 **객체**다
 ```
 
 - 루프는 끝나지 않는다. 문서는 제어 루프를 "시스템의 상태를 조절하는, 끝나지 않는 루프"로 푼다. 클러스터는 계속 바뀌므로 안정된 상태에 영영 닿지 않을 수도 있고, 컨트롤러가 돌며 쓸모 있는 변경을 할 수 있는 한 그것은 문제가 아니라고 적는다(Kubernetes 문서 "Controllers").
-- 컨트롤러는 "왜 달라졌나"를 묻지 않는다. 노드가 죽었든, 사람이 지웠든, 프로세스가 메모리 부족으로 죽었든 같은 한 줄로 처리한다: 5개여야 하는데 4개다.
+- 컨트롤러는 "왜 달라졌나"를 묻지 않는다. 노드가 죽어 파드를 잃었든, 사람이 파드를 지웠든 같은 한 줄로 처리한다: 5개여야 하는데 4개다.
+  - 파드 안의 컨테이너만 죽은 것은 다른 일이다. 파드는 그대로 있고, 그 노드의 kubelet이 `restartPolicy`(기본 `Always`)에 따라 컨테이너를 다시 시작한다(Kubernetes 문서 "Pod Lifecycle"). 파드 수는 줄지 않는다.
 - 컨트롤러 하나는 한 가지만 본다. 문서는 서로 얽힌 큰 제어 루프 하나보다 단순한 컨트롤러 여럿이 쓸모 있고, 컨트롤러는 실패할 수 있으므로 그것을 견디게 설계한다고 적는다.
 - 이 구조는 Kubernetes가 처음 만든 것이 아니다. Google의 세 시스템을 돌아본 글은 조정 컨트롤러 루프가 Borg·Omega·Kubernetes에 공통이라고 적고, 까닭을 이렇게 든다. 동작이 상태 다이어그램이 아니라 **관찰**에 바탕을 두므로, 컨트롤러가 실패하거나 다시 떠도 멈췄던 자리에서 그냥 이어 간다(Burns 외, "Borg, Omega, and Kubernetes", ACM Queue 2016).
 
@@ -91,6 +92,7 @@ Kubernetes에서 운영자가 다루는 것은 서버가 아니라 **객체**다
 - 컨트롤러 셋: 엣지(이벤트가 말하는 변화만큼만 만들고 지운다) / 레벨(이벤트가 오면 지금 수를 세어 차이를 메운다) / 레벨 + 30초마다 이벤트 없이도 다시 센다.
 
 ```python
+# 컨트롤러가 살아 있는 틱에만 돈다
 if kind == "edge":               # 이벤트가 말하는 변화만큼만 움직인다
     for name, old, new in delivered:
         delta = 1 if name == "died" else new - old
@@ -114,7 +116,7 @@ else:                            # 이벤트는 "다시 보라"는 신호일 뿐
 
 - 엣지 컨트롤러는 정지 중에 죽은 2개를 영영 메우지 못했다. 300초에 다시 떴지만 "죽었다" 이벤트는 이미 지나갔다. 400초에 원하는 수가 8에서 3으로 바뀌자 변화량 −5만 적용해 1개가 됐다. 한 번 틀어진 수가 그 뒤의 모든 계산에 실린다. 600초 가운데 347초가 원하는 수와 달랐다.
 - 레벨 컨트롤러는 다시 뜬 뒤 첫 이벤트가 온 319초에 지금 수(6)를 세어 8로 메웠다. 400초의 변경도 3으로 맞았다. 놓친 이벤트가 몇 개였는지는 알 필요가 없었다.
-- 주기 재확인은 "다음 이벤트가 올 때까지"의 틈을 줄인다. 300초에 다시 뜨자마자 재확인이 돌아 8이 됐다. 불일치한 시간이 66초에서 47초로 줄었고, 남은 47초는 전부 컨트롤러가 죽어 있던 구간이다(정지 중 첫 복제본이 죽은 253초부터 299초까지). 컨트롤러가 죽어 있는 동안에는 어느 방식도 고치지 못한다(9절).
+- 주기 재확인은 "다음 이벤트가 올 때까지"의 틈을 줄인다. 300초에 다시 뜨자마자 재확인이 돌아 8이 됐다(30초 주기가 정지의 끝과 맞아떨어졌다 — 어긋나면 길어야 30초 안이다). 불일치한 시간이 66초에서 47초로 줄었고, 남은 47초는 전부 컨트롤러가 죽어 있던 구간이다(정지 중 첫 복제본이 죽은 253초부터 299초까지). 컨트롤러가 죽어 있는 동안에는 어느 방식도 고치지 못한다(9절).
 - 만들기·지우기 호출 수는 셋이 비슷하다(29·30·32). 레벨 방식이 강한 것은 일을 더 해서가 아니라, 일의 양을 지금 상태에서 다시 계산하기 때문이다.
 
 ### 5. 컨트롤 플레인 — API 서버를 가운데 둔 구성
@@ -162,11 +164,11 @@ else:                            # 이벤트는 "다시 보라"는 신호일 뿐
 - 서버는 변화의 이력을 한정된 시간만 둔다. etcd 3을 쓰는 클러스터는 기본으로 최근 5분의 변화를 보존한다. 요청한 판이 없으면 `410 Gone`이 오고, 클라이언트는 캐시를 비우고 목록부터 다시 읽는다. 4절의 "다시 뜬 컨트롤러"가 실제로 하는 일이 이것이다.
 - 클라이언트 라이브러리는 이 목록-뒤-watch를 도구로 준다. Go에서는 `Reflector`이고, 컨트롤러는 그 위의 공유 캐시(`SharedInformer`)를 쓴다. 개발 문서는 공유 캐시가 API 서버로의 연결과 직렬화·캐시 비용을 줄인다고 적는다.
 - 쓰기에도 같은 값을 쓴다. PUT으로 덮어쓸 때 클라이언트는 읽었던 `resourceVersion`을 실어 보낸다. 그사이 객체가 바뀌었으면 API 서버가 `409 Conflict`로 거절한다. 문서는 이것으로 "잃어버린 갱신(lost update)"을 찾아낸다고 적는다. 거절당한 쪽은 다시 읽어 다시 시도한다. 낙관적 동시성 제어 일반은 [database/17-occ-and-timestamp-ordering](../../database/17-occ-and-timestamp-ordering/2-summary.md).
-- 캐시는 늦을 수 있다. 개발 문서는 ReplicaSet의 파드 수 같은 것을 오래된 정보로 계산하면 thrashing이 된다고 적는다. ReplicaSet 컨트롤러는 "만들기 N개가 보이기를 기다린다"를 따로 적어 두고(expectations), 그것이 채워지거나 만료될 때까지 그 객체를 조정하지 않는다. 만료 시간은 5분이다(kubernetes v1.38.0 `pkg/controller/controller_utils.go`의 주석과 `ExpectationsTimeout`).
+- 캐시는 늦을 수 있다. 개발 문서는 ReplicaSet의 파드 수 같은 것을 오래된 정보로 계산하면 thrashing이 된다고 적는다. ReplicaSet 컨트롤러는 "만들기 N개가 보이기를 기다린다"를 따로 적어 두고(expectations), 그것이 채워지거나 만료될 때까지 파드를 더 만들거나 지우지 않는다(status는 그동안에도 고친다). 만료 시간은 5분이다(kubernetes v1.38.0 `pkg/controller/controller_utils.go`의 `ExpectationsTimeout`, `pkg/controller/replicaset/replica_set.go`의 `syncReplicaSet`).
 
 ### 7. 컨트롤러의 사슬 — Deployment에서 컨테이너까지
 
-`replicas: 3`짜리 Deployment 하나를 만들면 컨트롤러 넷이 차례로 움직인다. 누구도 다음 컨트롤러를 부르지 않는다. 각자 자기가 보는 객체가 바뀐 것을 watch로 알고 자기 일을 한다.
+`replicas: 3`짜리 Deployment 하나를 만들면 구성 요소 넷이 차례로 움직인다. 누구도 다음 구성 요소를 부르지 않는다. 각자 자기가 보는 객체가 바뀐 것을 watch로 알고 자기 일을 한다.
 
 ```text
  사람: Deployment 생성 (spec.replicas: 3)
@@ -190,7 +192,7 @@ else:                            # 이벤트는 "다시 보라"는 신호일 뿐
 | 장치 | 어디에 적나 | 무엇에 쓰나 |
 |---|---|---|
 | 레이블과 셀렉터 | `metadata.labels` · `spec.selector` | 묶음을 고른다. ReplicaSet이 셀 파드, Service가 트래픽을 보낼 파드 |
-| 소유자 참조 | 딸린 객체의 `metadata.ownerReferences` | 누가 만들었나. 소유자가 지워지면 딸린 객체도 지운다 |
+| 소유자 참조 | 딸린 객체의 `metadata.ownerReferences` | 어느 객체에 딸렸나. 소유자가 지워지면 딸린 객체도 지운다 |
 | finalizer | `metadata.finalizers` | 지우기 전에 할 정리가 끝날 때까지 삭제를 미룬다 |
 
 - *Service*: 레이블 셀렉터로 고른 파드 묶음으로 트래픽을 보내는 객체(세부는 뒤 편).
@@ -201,12 +203,12 @@ else:                            # 이벤트는 "다시 보라"는 신호일 뿐
 
 ### 9. 컨트롤러 자신의 장애 — 리더 선출, 그리고 컨트롤 플레인이 멈췄을 때
 
-컨트롤러가 둘 동시에 돌면 같은 파드를 두 번 만든다. 그래서 여러 벌을 띄우되 하나만 일한다.
+컨트롤러가 둘 동시에 돌면 같은 파드를 두 번 만들 수 있다. 그래서 여러 벌을 띄우되 하나만 일한다.
 
 - kube-controller-manager와 kube-scheduler는 고가용 구성에서 Lease 객체로 리더를 뽑는다. 한 인스턴스만 일하고 나머지는 대기한다(Kubernetes 문서 "Leases"). kube-controller-manager의 기본값은 `--leader-elect=true`, lease 기간 15초, 갱신 기한 10초, 재시도 주기 2초다(Kubernetes 문서 `kube-controller-manager` 참조).
-- 이 선출도 완전하지 않다. 개발 문서는 리더 선출을 써도 여러 벌이 동시에 활성일 수 있다고("매우 드물지만") 적는다. 리스가 시계에 기대는 까닭과 fencing은 [distributed/10-leader-election](../../distributed/10-leader-election/2-summary.md) · [distributed/12-coordination-and-fencing](../../distributed/12-coordination-and-fencing/2-summary.md). 조정 함수가 멱등이고 쓰기가 `resourceVersion`으로 검사되는 것이 여기서도 방어가 된다.
+- 이 선출도 완전하지 않다. 개발 문서는 리더 선출을 써도 여러 벌이 동시에 활성일 수 있다고("매우 드물지만") 적는다. 리스가 시계에 기대는 까닭과 fencing은 [distributed/10-leader-election](../../distributed/10-leader-election/2-summary.md) · [distributed/12-coordination-and-fencing](../../distributed/12-coordination-and-fencing/2-summary.md). 여기서도 방어가 되는 것은 앞의 두 장치다. 옛 판을 읽고 덮어쓰는 쓰기는 `resourceVersion` 검사가 거절하고, 새로 만들기는 이 검사에 걸리지 않지만 수가 넘치면 다음 조정이 지금 수를 세어 다시 맞춘다.
 - 컨트롤 플레인이 멈춰도 돌던 것은 돈다. 문서는 API 서버가 내려갔을 때의 결과를 둘로 적는다. 새 파드·서비스를 멈추거나 고치거나 띄울 수 없다. 기존 파드와 서비스는 Kubernetes API에 기대지 않는 한 평소대로 계속 일한다(Kubernetes 문서 "Troubleshooting Clusters").
-- 그 대신 그동안 조정이 멈춘다. 4절의 정지 구간이 이것이다. 죽은 파드는 다시 뜨지 않고 수는 맞춰지지 않는다. "서비스가 떠 있다"와 "스스로 고쳐진다"는 다른 성질이고, 컨트롤 플레인 장애는 둘째만 가져간다.
+- 그 대신 그동안 조정이 멈춘다. 4절의 정지 구간이 이것이다. 사라진 파드는 메워지지 않고 수는 맞춰지지 않는다(살아 있는 노드에서 컨테이너만 죽었다면 그 노드의 kubelet이 다시 시작한다 — 2절). "서비스가 떠 있다"와 "스스로 고쳐진다"는 다른 성질이고, 컨트롤 플레인 장애는 둘째만 가져간다.
 
 ## 쓰이는 자료구조·알고리즘
 
@@ -265,7 +267,7 @@ static void reconcile(String key) {
 
 - 큐에 넣는 것은 이벤트가 아니라 키다. 이벤트 1000개가 조정 102번으로 줄었고 끝 상태는 같다. 조정 함수가 이벤트의 내용이 아니라 지금 상태를 읽으므로, 사이의 이벤트 898개는 처리할 까닭이 없다.
 - 이벤트마다 한 칸을 쓰는 큐였다면 같은 시점에 900칸이 밀려 있다. 그 칸들은 이미 지나간 값에 대한 일이다.
-- 마지막 줄이 멱등이다. 다시 불러도 바뀌는 것이 없다. 주기 재확인(동작·원리 4절)이 싼 것은 이 때문이다.
+- 마지막 줄이 멱등이다. 다시 불러도 바뀌는 것이 없다. 주기 재확인(동작·원리 4절)이 맞춰진 키에 쓰기를 내지 않는 것은 이 때문이다.
 - 실제 조정은 실패할 수 있다. 개발 문서는 조정 함수가 다시 넣어야 할 때 오류를 돌려주고, 큐가 백오프를 두고 다시 넣게 하라고 적는다. 실패를 삼키고 다시 넣지 않으면 그 키는 다음 변화가 올 때까지 잊힌다.
 
 ### 3. 한 필드에 주인은 하나 — 실험
@@ -336,14 +338,14 @@ kubectl diff -f <파일>
 
 ### 4. 지워지지 않는 객체
 
-- 현상: 네임스페이스나 볼륨을 지웠는데 몇 시간째 `Terminating`이다.
+- 현상: 볼륨이나 확장 컨트롤러가 맡은 객체를 지웠는데 몇 시간째 `Terminating`이다.
 - 보이는 형태: 객체에 `deletionTimestamp`가 있고 `metadata.finalizers`에 키가 남아 있다.
 - 원인: 그 finalizer를 맡은 컨트롤러가 정리를 끝내지 못했다. 정리할 바깥 자원에 닿지 못하거나, 그 컨트롤러 자체가 내려갔거나 이미 지워졌다. 문서의 예: 파드가 쓰고 있는 PersistentVolume은 `kubernetes.io/pv-protection` finalizer 때문에 파드가 쓰기를 멈출 때까지 지워지지 않는다.
 - 대처: finalizer를 맡은 컨트롤러가 살아 있는지, 무엇을 기다리는지를 먼저 본다. 문서는 삭제에 걸린 객체의 finalizer를 손으로 빼지 말라고 적는다. finalizer는 까닭이 있어 붙은 것이고, 그 목적을 알고 다른 방법으로 이뤘을 때만(예: 딸린 객체를 손으로 정리) 뺀다. 확장 컨트롤러를 지울 때는 그것이 맡은 객체를 먼저 지운다.
 
 ### 5. 컨트롤 플레인 장애 — 돌던 것은 돌지만 고쳐지지 않는다
 
-- 현상: 서비스는 응답하는데 배포가 안 되고 `kubectl`이 시간 초과다. 그사이 죽은 파드가 다시 뜨지 않는다.
+- 현상: 서비스는 응답하는데 배포가 안 되고 `kubectl`이 시간 초과다. 그사이 사라진 파드가 메워지지 않는다.
 - 보이는 형태: 사용자 지표는 한동안 정상이다. 시간이 가면서 준비된 파드 수가 줄고, 부하가 올라도 수가 늘지 않는다. 동작·원리 4절의 정지 구간(250~300초)과 같다.
 - 원인: API 서버나 etcd가 내려가면 조정 루프 전체가 멈춘다. 컨트롤러·스케줄러는 읽지도 쓰지도 못한다. etcd가 과반을 잃으면 쓰기가 멈춘다([distributed/11](../../distributed/11-consensus-raft/2-summary.md) 실험).
 - 대처: 컨트롤 플레인을 여러 대로 두고 etcd를 백업한다(문서의 완화 목록: 고가용 구성, 저장소 스냅숏). 조정이 멈춘 것을 서비스 지표와 따로 경보한다(적용 1절 5). 복구 중에는 컨트롤 플레인이 없이도 버틸 만큼의 여유 용량이 있는지를 본다 — 죽는 파드를 메울 수 없기 때문이다. 제어 플레인이 내려가도 데이터 플레인이 버티게 하는 정적 안정성은 [51-cells-stamps-and-blast-radius](../51-cells-stamps-and-blast-radius/2-summary.md).
@@ -383,6 +385,7 @@ kubectl diff -f <파일>
   - Kubernetes 문서 "Controllers" <https://kubernetes.io/docs/concepts/architecture/controller/> · "Cluster Architecture" <https://kubernetes.io/docs/concepts/architecture/> · "Communication between Nodes and the Control Plane" <https://kubernetes.io/docs/concepts/architecture/control-plane-node-communication/>
   - Kubernetes 문서 "Kubernetes API Concepts"(Efficient detection of changes · 410 Gone · 409 Conflict) <https://kubernetes.io/docs/reference/using-api/api-concepts/> · "Server-Side Apply"(Field management · Conflicts · Transferring ownership) <https://kubernetes.io/docs/reference/using-api/server-side-apply/>
   - Kubernetes 문서 "Deployments" <https://kubernetes.io/docs/concepts/workloads/controllers/deployment/> · "ReplicaSet" <https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/> · "Kubernetes Scheduler" <https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/> · "Horizontal Pod Autoscaling"(Migrating Deployments and StatefulSets to horizontal autoscaling) <https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/>
+  - Kubernetes 문서 "Pod Lifecycle"(How Pods handle problems with containers) <https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/>
   - Kubernetes 문서 "Owners and Dependents" <https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/> · "Garbage Collection" <https://kubernetes.io/docs/concepts/architecture/garbage-collection/> · "Finalizers" <https://kubernetes.io/docs/concepts/overview/working-with-objects/finalizers/>
   - Kubernetes 문서 "Leases" <https://kubernetes.io/docs/concepts/architecture/leases/> · "Nodes"(Node heartbeats · Node controller · Rate limits on eviction) <https://kubernetes.io/docs/concepts/architecture/nodes/> · "Taints and Tolerations" <https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/> · `kube-controller-manager` 참조(leader-elect·node-monitor 플래그의 기본값) <https://kubernetes.io/docs/reference/command-line-tools-reference/kube-controller-manager/>
   - Kubernetes 문서 "Troubleshooting Clusters"(Specific scenarios · Mitigations) <https://kubernetes.io/docs/tasks/debug/debug-cluster/> · "Kubernetes API health endpoints" <https://kubernetes.io/docs/reference/using-api/health-checks/> · "Declarative Management of Kubernetes Objects Using Configuration Files" <https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/>
