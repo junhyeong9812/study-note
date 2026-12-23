@@ -337,7 +337,7 @@ WHERE name LIKE '%parts_to%';
 - **그래뉼(granule)** — `index_granularity`(기본 8192행) 단위의 읽기 블록. 스킵의 최소 단위.
 - **파티션 프루닝(partition pruning)** — 쿼리 조건으로 읽을 파티션을 미리 걸러내는 것.
 - **TTL(Time To Live)** — 데이터의 보관 기간. 기간이 지난 행은 병합 때 지워지고, 파트의 모든 행이 지났으면 파트를 통째로 버리게 할 수 있다(`ttl_only_drop_parts`).
-- **mutation** — ClickHouse에서 `ALTER TABLE ... UPDATE`·`DELETE`를 파트 재작성으로 처리하는 무거운 연산. `DELETE FROM`(가벼운 삭제)은 행에 삭제 표시만 해 두고, 실제로 지우는 일은 뒤의 병합에 맡긴다.
+- **mutation** — ClickHouse에서 `ALTER TABLE ... UPDATE`·`DELETE`를 파트 재작성으로 처리하는 무거운 연산. `DELETE FROM`(가벼운 삭제)도 안에서는 mutation으로 돌지만, 행에 삭제 표시만 해 두고 실제로 지우는 일은 뒤의 병합에 맡겨 훨씬 가볍다(모든 컬럼이 한 파일에 든 compact 파트는 이때도 컬럼을 모두 다시 쓴다).
 - **최종적 일관성(eventual consistency)** — 지금은 중복·불일치가 있어도 병합 후 결국 정리되는 상태.
 
 ---
