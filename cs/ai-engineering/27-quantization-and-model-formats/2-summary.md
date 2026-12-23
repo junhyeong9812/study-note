@@ -151,7 +151,7 @@ def by_block(weights, bits, block=32):
 - 실제 파일에서 확인: Llama 3.1 8B의 `Q4_K_M` 파일은 텐서 292개 가운데 `Q4_K`가 193개, `Q6_K`가 33개(`attn_v` 16개 · `ffn_down` 16개 · `output.weight`), `F32`가 66개(정규화 가중치 등 작은 텐서)다. 평균은 4.8944 bpw다(실험 B).
 - 그래서 "4비트 모델"의 크기를 `가중치 수 × 4 ÷ 8`로 잡으면 모자란다. 4.8944 ÷ 4 ≈ 1.22배다(계산).
 - `IQ`로 시작하는 등급과 *imatrix*(importance matrix — 양자화의 최적화에 쓰는 중요도 자료)도 있다. 문서는 imatrix로 정확도 손실을 줄일 수 있다고 적는다(quantize README). 같은 `q4_K_M`의 KL이 imatrix 없이 0.0313, 있으면 0.0282다(perplexity README의 표).
-- 섞음을 끄거나 바꾸는 옵션도 있다: `--pure`(모든 텐서를 같은 형식으로) · `--output-tensor-type` · `--token-embedding-type`(quantize README). 같은 이름의 파일이라도 만든 사람의 옵션에 따라 속이 다를 수 있다.
+- 섞음을 끄거나 바꾸는 옵션도 있다: `--pure`(섞음을 끄고 양자화하는 텐서를 같은 형식으로 — 모든 텐서를 양자화한다는 뜻은 아니다) · `--output-tensor-type` · `--token-embedding-type`(quantize README). 같은 이름의 파일이라도 만든 사람의 옵션에 따라 속이 다를 수 있다.
 
 ### 5. GGUF — 파일 하나에 메타데이터와 텐서
 
@@ -251,7 +251,7 @@ tensor_infos 끝 = 7,840,907 → 정렬(32) 뒤 tensor_data 시작 = 7,840,928
 | `q4_K_M` | 4.58 | 6.4071 | 0.1755 | 0.0313 | 91.90 |
 | `q2_K` | 2.96 | 9.7516 | 3.5199 | 0.4451 | 71.14 |
 
-- 8비트와 6비트는 perplexity가 소수 둘째 자리에서 달라진다. 4비트는 0.18, 2비트는 3.5가 오른다. 손실은 비트에 고르게 늘지 않고 아래쪽에서 가파르다.
+- perplexity의 오름(ΔPPL)은 8비트 0.003, 6비트 0.02, 4비트 0.18, 2비트 3.5다. 손실은 비트에 고르게 늘지 않고 아래쪽에서 가파르다.
 - `q4_K_M`은 perplexity가 약 2.8% 올랐을 뿐인데(평균 PPL 비 1.0282) 1위 토큰이 달라지는 위치가 8%다. perplexity만 보면 놓치는 변화다.
 - 같은 등급의 손실이 모델마다 다르다. `q4_K_M`의 KL은 LLaMA 2 7B에서 0.0127, LLaMA 3 8B에서 0.0313으로 약 2.5배이고(계산), `q2_K`의 PPL 비는 1.108 대 1.565다(같은 문서의 비교 표).
 
@@ -403,7 +403,7 @@ tokens = int(kv_pool // KV_PER_TOKEN) if kv_pool > 0 else 0
 - 현상: FP8 W8A8 모델의 공개 처리량을 보고 장비를 정했는데 실제 처리량이 못 미친다.
 - 보이는 형태: 오류는 없다. 시작 로그에 활성값을 양자화하지 않고 돌린다는 경고 한 줄이 있다.
 - 원인: GPU가 FP8 연산을 지원하지 않아(compute capability 8.9 미만) vLLM이 가중치 전용 커널(W8A16)로 폴백했다. 정확도는 잃지 않지만 체크포인트를 측정한 방식과 다르다(vLLM "Quantization" · "FP8 W8A8").
-- 대처: 시작 로그의 커널 표와 경고를 확인한다. 조용한 폴백을 막으려면 `VLLM_STRICT_QUANT_SCHEME=1`을 둔다. 용량은 내 장비에서 잰 값으로 잡는다([reliability/22](../../reliability/22-capacity-and-load-testing/2-summary.md)).
+- 대처: 시작 로그에 적히는 선택된 커널(대부분의 양자화 형식에서 시작할 때 기록된다 — vLLM "Kernel Backends")과 경고를 확인한다. 조용한 폴백을 막으려면 `VLLM_STRICT_QUANT_SCHEME=1`을 둔다. 용량은 내 장비에서 잰 값으로 잡는다([reliability/22](../../reliability/22-capacity-and-load-testing/2-summary.md)).
 
 ## 핵심 문장
 
@@ -434,7 +434,7 @@ tokens = int(kv_pool // KV_PER_TOKEN) if kv_pool > 0 else 0
   - llama.cpp `ggml/src/ggml-common.h` — `block_q4_0` · `block_q8_0` · `block_q4_K` · `block_q6_K` 구조체, `QK_K 256` · `K_SCALE_SIZE 12` · `ggml/include/ggml.h` — `enum ggml_type`(`Q4_K = 12` · `Q6_K = 14`)
   - GGUF 명세(ggml `docs/gguf.md`) — 목표 다섯 · 파일 구조(`gguf_header_t` · `gguf_tensor_info_t`) · 정렬(`general.alignment`, 없으면 32) · `general.file_type` 열거값 · `tokenizer.chat_template` <https://github.com/ggml-org/ggml/blob/master/docs/gguf.md>
   - safetensors README — "Format"(8바이트 헤더 길이 + JSON 헤더 + 텐서 바이트) · 형식 비교(pickle: 임의 코드 실행) <https://github.com/huggingface/safetensors> · Hugging Face Hub 문서 "GGUF" — 텐서만 담는 형식과의 대비 <https://huggingface.co/docs/hub/gguf>
-  - vLLM 문서 "Quantization"(지원 목록 · 활성값 양자화의 폴백과 `VLLM_STRICT_QUANT_SCHEME`) · "FP8 W8A8"(E4M3 · E5M2의 범위, 메모리 2배 · 처리량 최대 1.6배, 지원 GPU) · "INT4 W4A16"(표본 자료) · "Quantized KV Cache"(`kv_cache_dtype`) · "GGUF"(실험적 · 플러그인) <https://docs.vllm.ai/en/latest/features/quantization/>
+  - vLLM 문서 "Quantization"(지원 목록 · 활성값 양자화의 폴백과 `VLLM_STRICT_QUANT_SCHEME`) · "FP8 W8A8"(E4M3 · E5M2의 범위, 메모리 2배 · 처리량 최대 1.6배, 지원 GPU) · "INT4 W4A16"(표본 자료) · "Quantized KV Cache"(`kv_cache_dtype`) · "GGUF"(실험적 · 플러그인) · "Kernel Backends"(선택된 커널을 시작 로그에 기록) <https://docs.vllm.ai/en/latest/features/quantization/>
   - Ollama 문서 "Importing a model" — GGUF 가져오기에서는 양자화하지 않는다 <https://docs.ollama.com/import>
   - Python 3.12 `struct` 문서 — `e` 형식 = IEEE 754 binary16(부호 1 · 지수 5 · 정밀도 11비트) <https://docs.python.org/3.12/library/struct.html>
 - 논문(초록을 열람)
