@@ -157,7 +157,7 @@ IP는 "어느 호스트로 갈지"를 정한다.\
 - **CRC-32(순환 중복 검사)** — 프레임 비트열을 다항식으로 보고, 정해진 생성 다항식으로 나눈 나머지를 FCS로 붙인다(K&R 6.2.3).
   - 받는 쪽도 같은 나눗셈을 해서 나머지가 맞는지 본다.
   - 오류를 **검출**만 하고 고치지는 않는다. 틀리면 버린다.
-  - 구현은 바이트 단위 조회 테이블(256칸)로 빠르게 한다 [?].
+  - 구현은 바이트 단위 조회 테이블(256칸)로 빠르게 한다(RFC 1952 §8의 예제 코드가 이 방식이다).
 - **고정 오프셋 레코드** — 목적지 MAC(0~5), 출발 MAC(6~11), EtherType(12~13)은 자리가 고정이다. 목적지가 맨 앞이라 스위치는 앞 6바이트만 읽고도 어디로 보낼지 정할 수 있다.
 - **MAC 테이블(해시)** — 스위치는 "MAC → 포트"를 표로 들고 있다. 06번에서 다룬다. 개념은 [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md).
 - **이진 지수 백오프** — CSMA/CD는 충돌이 반복될수록 재시도 대기 시간의 범위를 두 배씩 넓힌다(K&R 6.3.2). 같은 발상이 앱의 재시도 백오프다([ops-patterns/01-retry-backoff](../../ops-patterns/01-retry-backoff/2-summary.md)).
@@ -215,7 +215,9 @@ crc.reset(); crc.update(frame);
 System.out.println(before != crc.getValue());      // true: 오류 검출
 ```
 
-- `java.util.zip.CRC32`는 CRC-32를 계산한다(Javadoc). 이더넷 FCS와 같은 생성 다항식을 쓴다고 알려져 있다 [?].
+- `java.util.zip.CRC32`는 CRC-32를 계산한다(Javadoc). 이더넷 FCS와 같은 생성 다항식을 쓴다.
+  - `java.util.zip` 패키지 문서는 이 CRC-32가 RFC 1952에 적혀 있다고 한다. RFC 1952 §8의 예제 코드는 상수 `0xedb88320`을 쓴다.
+  - RFC 3385 §3은 IEEE 802의 CRC 다항식을 `104C11DB7`로 적는다. 맨 앞 1을 뺀 `0x04C11DB7`의 비트 순서를 뒤집으면 `0xedb88320`이다(직접 계산).
 
 ## 장애 시나리오와 대처
 
@@ -246,7 +248,7 @@ System.out.println(before != crc.getValue());      // true: 오류 검출
 - **보이는 형태**
   - 같은 링크의 다른 장비에서 `ip neigh`로 보면 두 IP가 같은 MAC을 가리킨다.
   - 스위치의 MAC 테이블에서 같은 MAC이 두 포트 사이를 오간다(MAC flapping).
-- **원인**: MAC은 "같은 링크 안에서 고유"하다는 가정 위에서 동작한다. 복제로 이 가정이 깨졌다. 스위치는 마지막으로 그 MAC을 보낸 포트로만 프레임을 보낸다.
+- **원인**: MAC은 "같은 링크 안에서 고유"하다는 가정 위에서 동작한다. 복제로 이 가정이 깨졌다. 스위치는 그 MAC을 출발 주소로 한 프레임이 마지막으로 들어온 포트로만 프레임을 보낸다.
 - **대처**: 복제한 VM의 MAC을 새로 생성한다. 로컬 관리 비트(0x02)를 켠 주소를 쓰면 제조사 주소와 겹치지 않는다.
 
 ### 4. MTU(점보 프레임) 불일치 — 큰 프레임만 사라진다
@@ -275,7 +277,8 @@ System.out.println(before != crc.getValue());      // true: 오류 검출
   - [ops-patterns/01-retry-backoff](../../ops-patterns/01-retry-backoff/2-summary.md) — 지수 백오프
 - RFC
   - RFC 894 — EtherType 0x0800, 데이터 46~1500, 채움 바이트는 IP 길이에 불포함 <https://www.rfc-editor.org/rfc/rfc894>
-  - RFC 7042 — §2.1 48비트 MAC, OUI, Group 비트(0x01)·Local 비트(0x02) · §2.1.1 IPv4 멀티캐스트 01-00-5E-00-00-00~7F-FF-FF · §3 EtherType ≥ 0x0600 <https://www.rfc-editor.org/rfc/rfc7042>
+  - RFC 7042 — §2.1 48비트 MAC, OUI, Group 비트(0x01)·Local 비트(0x02) · §2.1.1 IPv4 멀티캐스트 01-00-5E-00-00-00~7F-FF-FF · §3 EtherType ≥ 0x0600 · 부록 B EtherType 값 <https://www.rfc-editor.org/rfc/rfc7042>
+    - 2024년 4월에 RFC 9542가 RFC 7042를 대체했다. 이 글이 인용한 값은 그대로이고 절 번호가 바뀌었다 — 첫 옥텟의 두 비트는 §2.1.1(이름은 M 비트·X 비트), IPv4 멀티캐스트 범위는 §2.1.3, EtherType ≥ 0x0600은 §3이다. EtherType 값 목록은 싣지 않고 IANA 등록부를 가리킨다 <https://www.rfc-editor.org/rfc/rfc9542>
 - Cisco
   - "Troubleshoot Switch Port and Interface Problems" — late collision(512비트 시간), 반이중 쪽에서 보임, FCS-Err, 양쪽 설정 일치 권고 <https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6500-series-switches/12027-53.html>
   - "Configure and Verify Ethernet 10/100/1000Mb Half/Full Duplex Auto-Negotiation" — 자동 협상 쪽이 duplex를 알 수 없음, FCS·alignment·runt <https://www.cisco.com/c/en/us/support/docs/lan-switching/ethernet/10561-3.html>
@@ -284,4 +287,5 @@ System.out.println(before != crc.getValue());      // true: 오류 검출
   - ip-link(8) `address` <https://man7.org/linux/man-pages/man8/ip-link.8.html>
   - tcpdump(1) `-e`, `-p` <https://www.tcpdump.org/manpages/tcpdump.1.html>
 - Java `NetworkInterface.getHardwareAddress`, `java.util.zip.CRC32` Javadoc <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/zip/CRC32.html>
+- CRC-32 다항식: RFC 1952 §8(예제 코드, 256칸 표) <https://www.rfc-editor.org/rfc/rfc1952> · RFC 3385 §3(IEEE 802 CRC `104C11DB7`) <https://www.rfc-editor.org/rfc/rfc3385>
 - Kurose & Ross 8판 6.2.3 CRC, 6.3.2 CSMA/CD, 6.4.2 "Ethernet"(프레임 구조, 비연결·비신뢰, 스위치와 전이중)
