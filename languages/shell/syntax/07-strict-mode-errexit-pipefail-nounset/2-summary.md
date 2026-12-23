@@ -125,7 +125,7 @@ echo "7 여기는 오지 않는다"
 (exit 1)
 ```
 
-- 여섯 줄이 저마다 실패한 명령을 품었는데 셸은 끝나지 않았다. 표준이 `-e` 를 **무시하라고** 정한 자리다: "The -e setting shall be ignored when executing the compound list following the while, until, if, or elif reserved word, a pipeline beginning with the ! reserved word, or any command of an AND-OR list other than the last"(`set`).
+- 여섯 줄마다 0 이 아닌 종료 상태가 나왔는데 셸은 끝나지 않았다. 1 ~ 5번 줄은 표준이 `-e` 를 **무시하라고** 정한 자리다: "The -e setting shall be ignored when executing the compound list following the while, until, if, or elif reserved word, a pipeline beginning with the ! reserved word, or any command of an AND-OR list other than the last"(`set`).
 - 까닭은 그 자리의 종료 상태를 **이미 누가 쓰고 있기** 때문이다. `if` 는 조건의 실패를 `else` 로 가라는 답으로 읽는다. 거기서 셸이 끝나면 조건문을 쓸 수 없다. dash 의 매뉴얼은 이것을 "exit immediately if any untested command fails" 라고 적는다 — 끝나는 것은 **아무도 묻지 않은** 실패다.
 - `&&` · `||` 로 이은 줄에서는 **맨 마지막 명령만** 본다. 4번 줄의 `false && echo …` 는 줄 전체의 종료 상태가 1 인데도 지나갔고, 마지막 줄 `true && false` 는 실패한 것이 맨 뒤의 명령이라 셸이 끝났다.
 - `!` 로 뒤집은 파이프라인은 뒤집은 결과가 실패여도 지나간다. 5번 줄의 `! true` 는 `$?` 가 1 이다.
@@ -224,8 +224,8 @@ y
 - 어느 명령이 실패했는지는 이 수 하나로 알 수 없다. bash 에서는 명령마다의 값이 `PIPESTATUS` 에 남는다(04번 주제 (5)절).
 - **`pipefail` 은 표준에 늦게 들어왔다.** POSIX.1-2024 의 `set` 변경 기록에 "Austin Group Defect 789 is applied, adding -o pipefail" 이 있고, 앞 판(Issue 7 · 2018 Edition)의 같은 장에는 이 낱말이 없다. 이 PC의 dash 0.5.12 는 `set: Illegal option -o pipefail` 을 찍고 스크립트를 2 로 끝냈다. dash 의 공식 저장소에서 `v0.5.13` 태그의 매뉴얼에는 `pipefail` 이 있고 `v0.5.12` 의 것에는 없다(0.5.13 은 돌려 보지 않았다).
 - 그래서 `#!/bin/sh` 로 시작하는 스크립트의 `set -euo pipefail` 은 `sh` 가 무엇이냐에 따라 첫 줄에서 끝난다. 이 줄을 쓰려면 `#!/bin/bash` 로 적거나, `sh` 가 받는지부터 확인한다.
-- **켜면 멀쩡한 줄이 실패가 되는 자리가 둘 있다.** 하나는 "못 찾음"을 1 로 답하는 `grep` 이다 — `… | grep ERROR | wc -l` 은 `0` 을 제대로 찍고도 파이프라인이 1 이다((7)절).
-- 또 하나는 **읽는 쪽이 먼저 끝나는 파이프**다. `yes | head -n 1` 은 `head` 가 한 줄을 읽고 끝나자 `yes` 가 SIGPIPE 로 끝났고 파이프라인은 141 이 됐다. `-e` 와 함께 켠 스크립트는 이 줄에서 141 로 끝났다(`v-bash.sh`). 141 이 128 + 13 인 까닭과 커널 쪽은 [`cs/os/30-ipc`](../../../../cs/os/30-ipc/2-summary.md), 이 일의 사고는 [`issue/shell/closed-pipe-sigpipe`](../../../../issue/shell/closed-pipe-sigpipe/2-summary.md)다.
+- **켜면 멀쩡한 줄이 실패가 되기도 한다.** 여기서는 둘을 본다. 하나는 "못 찾음"을 1 로 답하는 `grep` 이다 — `… | grep ERROR | wc -l` 은 `0` 을 제대로 찍고도 파이프라인이 1 이다((7)절).
+- 또 하나는 **읽는 쪽이 먼저 끝났는데 쓰는 쪽이 계속 쓰는 파이프**다. `yes | head -n 1` 은 `head` 가 한 줄을 읽고 끝나자 `yes` 가 SIGPIPE 로 끝났고 파이프라인은 141 이 됐다. `-e` 와 함께 켠 스크립트는 이 줄에서 141 로 끝났다(`v-bash.sh`). 141 이 128 + 13 인 까닭과 커널 쪽은 [`cs/os/30-ipc`](../../../../cs/os/30-ipc/2-summary.md), 이 일의 사고는 [`issue/shell/closed-pipe-sigpipe`](../../../../issue/shell/closed-pipe-sigpipe/2-summary.md)다.
 
 ### (6) `set -u` — 없는 변수를 꺼내면 오류
 
@@ -324,8 +324,8 @@ sh child.sh 뒤 -> 0
 
 - `$-` 는 켜져 있는 옵션의 글자를 담는다. `e` 와 `u` 가 들어 있다(나머지 `h` · `B` 는 bash 가 기본으로 켜 두는 것이다. dash 는 `[ue]` 였다).
 - **서브셸은 옵션을 물려받는다.** 셸 옵션은 서브셸이 베끼는 환경에 든다(06번 주제 (4)절). 표준도 `-e` 를 두고 "This requirement applies to the shell environment and each subshell environment separately" 라고 적는다 — 서브셸 안의 실패는 그 서브셸을 끝내고, 바깥은 서브셸의 종료 상태를 보고 다시 판정한다.
-- **새 프로세스는 받지 않는다.** `sh child.sh` 로 돌린 스크립트의 옵션은 비어 있었고 `false` 를 지나갔다. 옵션은 `export` 되는 변수가 아니다. 부르는 스크립트마다 제 첫머리에서 켜야 한다.
-- 켜는 길은 둘이다. 스크립트 안의 `set -eu` 와, 셸을 부를 때의 `sh -e 파일` 이다. 마지막 줄의 `sh -e child.sh` 는 `false` 에서 1 로 끝났고, 그 실패를 본 부모도 `-e` 로 끝났다.
+- **새 프로세스는 받지 않는다.** `sh child.sh` 로 돌린 스크립트의 옵션은 비어 있었고 `false` 를 지나갔다. 옵션은 `export` 되는 변수가 아니다. 부르는 스크립트마다 제 첫머리에서 켜야 한다(bash 끼리는 `SHELLOPTS` 를 `export` 해 건네는 예외가 있다 — 「더 들어가면」).
+- 불린 스크립트에서 켜려면 스크립트 안에 `set -eu` 를 적거나, 셸을 부를 때 `sh -e 파일` 로 준다. 마지막 줄의 `sh -e child.sh` 는 `false` 에서 1 로 끝났고, 그 실패를 본 부모도 `-e` 로 끝났다.
 - `#!/bin/bash -e` 처럼 첫 줄에 적은 옵션은 파일을 직접 실행할 때만 쓰인다. `./sb.sh` 는 `false` 에서 끝났고 같은 파일을 `bash sb.sh` 로 돌리자 끝까지 갔다(`v-shebang.sh`). 그래서 옵션은 첫 줄이 아니라 `set` 줄로 적는다.
 
 ## 문법 — 형태와 규칙
@@ -381,7 +381,7 @@ sh child.sh 뒤 -> 0
 | `-u` 는 `$@` · `$*` 를 빼고, 비대화형 셸을 끝낸다 | **POSIX 보장** | `set` · XCU 2.8.1 |
 | `-u` 로 끝날 때 bash 는 1, dash 는 2 | **구현(셸마다 다름)** | (6)절 실측 |
 | 산술 확장 안의 없는 변수에 dash 0.5.12 는 `-u` 를 적용하지 않는다 | **구현** — 표준(2024)은 적용하라고 적는다 | `set` · (6)절 실측 |
-| 명령 치환 안에서 bash 기본 모드는 `-e` 를 끈다 | **구현(bash)** — posix 모드와 dash 는 켜 둔다 | bash(1) · (4)절 실측 |
+| 명령 치환 안에서 bash 기본 모드는 `-e` 를 끈다 | **구현(bash)** — posix 모드와 dash 는 켜 둔다. 표준의 예 `set -e; echo $(false; echo one) two` 도 치환의 서브셸이 `false` 에서 끝난다고 적는다 | bash(1) · `set` · (4)절 실측 |
 | `ERR` 트랩 · `inherit_errexit` · `PIPESTATUS` | **구현(bash)** | bash(1) |
 | `/usr/bin/env bash -e` 를 첫 줄에 적으면 `'bash -e'` 라는 파일을 찾는다 | **이 PC의 관찰** | `v-shebang.sh` |
 
@@ -422,13 +422,13 @@ sh child.sh 뒤 -> 0
 
 - **errexit** — `set -e` 의 긴 이름. 묻지 않은 실패에서 셸을 끝내는 옵션.
 - **nounset** — `set -u` 의 긴 이름. 없는 변수를 꺼내면 오류로 만드는 옵션.
-- **pipefail** — 파이프라인의 종료 상태를 모든 명령에서 얻게 하는 옵션. `set -o pipefail` 로만 켠다(한 글자 이름이 없다).
+- **pipefail** — 파이프라인의 종료 상태를 모든 명령에서 얻게 하는 옵션. 한 글자 이름이 없어 `-o` 뒤에 이름으로 적는다.
 - **조건 자리** — 이 글에서 `-e` 가 무시되는 자리를 묶어 부른 말. `if` · `elif` · `while` · `until` 의 조건, `&&` · `||` 의 마지막이 아닌 명령, `!` 뒤의 파이프라인이다.
 - **ERR 트랩** — bash 에서 `-e` 가 셸을 끝낼 조건과 같은 조건에서 도는 명령. 표준에는 없다.
 
 ## 더 들어가면
 
-- bash 의 `trap '…' ERR` 은 `-e` 가 끝낼 자리에서 먼저 돈다("These are the same conditions obeyed by the errexit (-e) option"). `trap 'echo "줄 $LINENO 종료 상태 $?"' ERR` 은 끝나기 전에 줄 번호와 1 을 찍었다. `-e` 없이 걸면 실패마다 돌고 스크립트는 계속 간다. 함수 안의 실패에서는 돌지 않았고 `set -E` 를 켜자 돌았다(`v-bash.sh`). dash 에는 없다.
+- bash 의 `trap '…' ERR` 은 `-e` 가 끝낼 자리에서 먼저 돈다("These are the same conditions obeyed by the errexit (-e) option"). `trap 'echo "줄 $LINENO 종료 상태 $?"' ERR` 은 끝나기 전에 줄 번호와 1 을 찍었다. `-e` 없이 걸면 `-e` 가 끝냈을 실패마다 돌고 스크립트는 계속 간다(`if false` · `false || true` 에서는 돌지 않았다). 함수 안의 실패에서는 돌지 않았고 `set -E` 를 켜자 돌았다(`v-bash.sh`). dash 에는 없다.
 - bash 에서 `set -u` 는 빈 배열의 `"${arr[@]}"` 를 지나가고(매뉴얼: "or array variables subscripted with "@" or "*"") 없는 원소 `${arr[0]}` 에서 끝났다(`v-bash.sh`).
 - 잠깐 끄려면 `set +e` 뒤에 다시 `set -e` 를 한다. 끈 동안 `false` 뒤의 `$?` 는 1 이었고 다시 켠 뒤의 `false` 에서 끝났다(`v-more.sh`). 명령 하나라면 `cmd || rc=$?` 쪽이 켜고 끄는 줄을 잊을 일이 없다.
 - 첫 줄에 `#!/usr/bin/env bash -e` 를 적은 파일은 이 PC에서 `/usr/bin/env: 'bash -e': No such file or directory`(127)였다. `env -S` 를 쓴 `#!/usr/bin/env -S bash -e` 는 돌았다(`v-shebang.sh`). 첫 줄에서 해석기 뒤에 오는 것은 인자 하나(`[optional-arg]`)로 건네진다(리눅스 execve(2)의 Interpreter scripts).
