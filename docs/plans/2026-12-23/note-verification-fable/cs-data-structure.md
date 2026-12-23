@@ -101,3 +101,102 @@
 - 01-dynamic-array · 02-linked-list · 03-stack 은 원본 과제(코드 · 테스트 · README)를 옮긴 옛 꼴의 글이다 — 04-queue-deque 뒤로도 같은 꼴이 이어질 것이다. 풀이의 수(스래싱 예 · 복사 횟수 · 연산자 수)는 원본 과제의 테스트 주석과 작은 스크립트로 다시 세어 본다. "원본에 근거 없음 — 내 추론" 이라고 스스로 표시한 문장과 빈 채로 둔 "- 하는 일:" 칸은 학습자가 채우는 자리라 건드리지 않는다.
 - 01 · 02(ADT) 가 가리키는 "원본" 글(`cs/foundations/…`)은 그 뒤 고쳐져 있을 수 있다 — "원본이 ~ 라고 쓴다 · ~ 가 난다" 는 문장은 지금의 원본과 맞대어 본다.
 - 한 문장 안의 앞뒤 모순 · 추적 그림 주석의 쓰다 만 문장 · 정답 N 과 M 의 어긋남이 긴 정답 글(1,400줄 이상)에 주제마다 두셋씩 있었다. 실험 출력 아래 "범위" 줄은 출력의 값이 그 범위에 드는지 하나씩 나눠 본다.
+
+## 묶음 02 (2026-12-23)
+
+기준 `origin/main` a6b11ef7(앞 묶음의 커밋 위에서 시작). 이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 이 PC 에는 Java 컴파일러가 없어 원본 과제의 코드는 돌리지 못했다 — 코드를 읽어 작은 Python 스크립트로 옮겨 수를 다시 셌다(아래 "다시 셈"이라고 적은 곳).
+
+### 04-queue-deque
+
+본 것: `2-summary.md` 1,045줄 · `1-question.md` 55줄 · `3-answer.md` 1,302줄 = 2,402줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:905 | 사실 | 문제 2 설명 "테스트에 20만 개 x k=1000 케이스와 시간 제한이 있다" → "100만 개 x k=5만" | 원본 과제의 테스트 `mustBeLinear` 가 `n = 1_000_000`, `k = 50_000`(표시 이름 "100만 x k=5만 을 5초 안에")이고, 같은 정리 글의 과제 절과 정답 2번도 100만 x 5만 · 4.75 x 10^10 으로 적는다. 20만 x 1000 은 원본 과제의 문제 설명 주석에 남은 옛 값이다 | 고침 |
+| 2-summary.md:62 · 81, 3-answer.md:1276 | 질문정답 | 전체 흐름 그림 "(wastesSpace: 2048)" · "같은 시나리오에서 용량이 2048까지 는다" · 정답 14번 "같은 시나리오에서 2048" → 1024(README 의 표기는 2048 이라고 밝힘) | 정답 8번과 11번이 코드를 따라가 1024 라고 풀어 둔 것과 어긋났다. 원본 과제의 `ArrayQueue.ensureCapacity`(모자라면 2배)와 `enqueue` 의 `ensureCapacity(head + size + 1)` 를 옮겨 넣고 빼기를 1,000번 돌리면 용량 1024 · head 1000 이다(다시 셈) | 고침 |
+| 2-summary.md:964, 3-answer.md:1296 | 이해 | "`addLast`·`pollFirst`로 `head`를 옮겨 둔" → "`addLast`·`removeFirst`로" | 이 글의 `Deque` 계약에는 `pollFirst` 가 없다 — 정리 글의 계약 절이 `removeFirst` · `removeLast` · `peekFirst` · `peekLast` 만 든다 | 고침 |
+| 3-answer.md:158 | 사실 | "`Character` 는 -128~127 밖에서 같은 값이라도 다른 객체" → "0~127 밖에서" | openjdk/jdk21u `Character.valueOf`: `if (c <= 127) { // must cache  return CharacterCache.cache[(int)c]; }` — `char` 는 음수가 없고 캐시는 0~127 이다(-128~127 은 `Integer` 의 범위) | 고침 |
+| 3-answer.md:409 | 이해 | "k 가 n 에 가까워지면 접근 1은 최악(`k = n/2` 에서 `n^2/4`)에 가까워지는데" → "k 가 n/2 에 가까워지면" | 같은 문장의 괄호가 최악을 `k = n/2` 로 적는다 — 비교 횟수 `(n − k + 1) × k` 는 k = n 에서 n 이다 | 고침 |
+| 3-answer.md:573 | 이해 | "한 번 버려진 문자는 다시 들어오지 않는다" → "다시 들어와도 답이 되지 못한다" | 같은 풀이의 코드가 문자마다 `buffer.enqueue(c)` 를 하고, 추적 그림(i=3)과 한계 줄("큐에 같은 문자가 여러 번 들어갈 수 있어")도 다시 들어간다고 적는다 | 고침 |
+| 3-answer.md:598 | 이해 | "최악 입력은 중복이 없는 긴 문자열이다" → "맨 앞 문자가 끝까지 유일하게 남는 문자열이다(예: `abbbb…`)" | 이 문제의 입력은 소문자 26자라 중복 없는 문자열은 26자를 넘지 못한다. `abbbb…` 는 맨 앞의 `a` 가 끝까지 남아 큐가 한 번도 줄지 않는다(코드를 손으로 따라감) | 고침 |
+| 3-answer.md:919 | 낡음 | "실무 구현(자바 표준 `java.util.ArrayDeque`)이 그렇게 한다(…내 추론)" → "JDK 8 의 `java.util.ArrayDeque` 가 그렇게 했고, JDK 21 의 것은 용량을 2의 거듭제곱으로 묶지 않고 `if (++i >= modulus) i = 0` 꼴의 비교 한 번으로 되감는다" | openjdk/jdk8u `ArrayDeque.java`: "always a power of two", `elements[head = (head - 1) & (elements.length - 1)] = e;` · openjdk/jdk21u `ArrayDeque.java`: `static final int inc(int i, int modulus) { if (++i >= modulus) i = 0; return i; }` — `& (length - 1)` 꼴이 없다 | 고침 |
+| 3-answer.md:983 | 이해 | "impl 의 네 구현이 전부 `elements`, `head`, `size` 세 필드만 쓰고" → "배열판 세 구현이" | `LinkedDeque` 의 필드는 `first` · `last` · `size` 다(정리 글의 필드 절) | 고침 |
+| 1-question.md:8번 | 구조 | 질문 8이 "용량 2048 과 4 로 나뉘는 이유"라고 README 의 수를 그대로 쓴다 → "README 가 2048 이라고 적은" 을 넣는 안 | 정답 8번이 "README 는 2048 · 코드로는 1024" 라고 풀어 주어 정리 글과 정답만으로 답할 수 있다 — 질문의 글은 고치지 않았다 | 제안 |
+| 2-summary.md:998 · 1004–1007 | 구조 | 저장소 밖 절대 경로를 과제 이름과 상대 경로만 남기는 안(앞 묶음과 같은 꼴 — 이 묶음의 다섯 주제에 모두 있다) | 공개 저장소 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): TODO 25 · 테스트 114 · `RecentCounter` 의 경계(`ping(0)` 뒤 `ping(3000)` = 2 · `ping(1)` 뒤 `ping(3001)` · `ping(3002)`) · 10만 번 뒤 3,001개 · `rotate(c, 3_000_000)` · 테스트 이름들 · 950,001 × 50,000 = 4.75 × 10^10 · 복사 4 + 8 + … + 512 = 1,020 · 정답의 추적 그림(단조 덱 · `firstUniqueStream` · 회전)은 코드를 손으로 따라가 맞았다. JDK 21 `ArrayDeque` Javadoc "likely to be faster than Stack when used as a stack, and faster than LinkedList when used as a queue".
+- 출처를 열지 않고 읽기만 한 문장(의심은 없음): NIC 디스크립터 링 · printk 링 버퍼 · `io_uring` 의 큐 · Chase–Lev 덱 · 노드당 메모리 "4~5배".
+- 갈래별 수: 사실 2 · 질문정답 1 · 낡음 1 · 이해 5 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 05-hashmap
+
+본 것: `2-summary.md` 866줄 · `1-question.md` 58줄 · `3-answer.md` 1,673줄 = 2,597줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:776 | 사실 | "Ruby도 2011년 HashDoS 공개 뒤 도입" → "Ruby 1.8 계열도 2011년 HashDoS 공개 뒤 도입. 1.9 계열은 해시 구현이 달라 그 공격의 대상이 아니었다" | ruby-lang.org 2011-12-28 공지(CVE-2011-4815): "Affected versions Ruby 1.8.7-p352 and all prior versions. All Ruby 1.9 series are not affected by this kind of attack. They do not share hash implementations with Ruby 1.8 series." · "Our solution is to scramble the string hash function by some PRNG-generated random bits." <https://www.ruby-lang.org/en/news/2011/12/28/denial-of-service-attack-was-found-for-rubys-hash-algorithm-cve-2011-4815/> | 고침 |
+| 3-answer.md:497 · 502 | 사실 | `"loveleetcode"` 의 세기 결과 "o=3" · "i=1 'o' -> 3" → "o=2" | `l o v e l e e t c o d e` 에서 `o` 는 1번 · 9번 칸 둘뿐이다(다시 셈 — l 2 · e 4 는 맞다). 답(인덱스 2)은 그대로다 | 고침 |
+| 3-answer.md:1192–1198 · 1225 | 이해 | 넣고 지우기 추적 표가 키 0 을 1번 칸에 그리고 "put(1) -> 홈 1 tomb, 기억 -> 2번 EMPTY 에서 확정" 이라 적음 → 키 k 를 k번 칸에(키 0 은 0번), "홈 1 이 EMPTY -> 그 칸에 넣는다" 로. 아래 그림의 "옛:" 줄도 같은 배치로 | `bucketOf(0, 8) = 0` 이다. 그리고 글이 바로 위에 실은 `put` 코드는 기억해 둔 무덤이 있으면 **그 자리에** 넣고 `used` 를 올리지 않는다 — 표의 주석대로라면 `used` 가 1 → 2 로 늘 수 없다. 원본 과제의 `put` · `remove` · `resize` 를 옮겨 돌리면 `[0]` → `[T]` → `[T][1]` → … → `[T][T][T][T]` → 리사이즈 뒤 `[.][.][.][.][4]`, `size` · `used` 열은 글과 같다(다시 셈) | 고침 |
+| 3-answer.md:1001 | 이해 | "아주 큰 맵이면 그 순간 메모리가 1.5배로 튄다" → "버킷 배열이 옛 것의 3배(옛 배열 + 2배짜리 새 배열)만큼 잡힌다 — 노드는 재사용하므로 늘지 않는다" | 무엇의 1.5배인지 적혀 있지 않았다. 같은 절이 "노드 객체는 그대로 재사용하고 next 만 다시 잇는다" 고 한다(앞 묶음 01-dynamic-array 의 같은 꼴) | 고침 |
+| 2-summary.md:815 · 821–824 | 구조 | 저장소 밖 절대 경로(04 와 같은 꼴) | 공개 저장소 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): openjdk/jdk21u `HashMap` — `TREEIFY_THRESHOLD = 8` · `MIN_TREEIFY_CAPACITY = 64` · `if (binCount >= TREEIFY_THRESHOLD - 1) // -1 for 1st` · `(n = tab.length) < MIN_TREEIFY_CAPACITY` 면 `resize()` · `(h = key.hashCode()) ^ (h >>> 16)`. Rust 릴리스 노트 1.36.0(2019-07-04): "`HashMap`'s implementation has been replaced with `hashbrown::HashMap` implementation." Python 문서: "Changed in version 3.3: Hash randomization is enabled by default." CPython 3.13 `Objects/dictobject.c`: `#define USABLE_FRACTION(n) (((n) << 1)/3)` · `perturb >>= PERTURB_SHIFT;` · `DKIX_DUMMY`. 원본 과제의 `LinearProbingHashMap`(리사이즈 식 `size > oldKeys.length * LOAD_FACTOR / 2` · `used + 1 > keys.length * LOAD_FACTOR`) · 줄 번호 인용(`ChainingHashMap.java:104` · `LinkedHashMap.java:80`) · 테스트 이름 · 20개 · 2,000 라운드 · `i * 4001` · 연속 키 1,000개 뒤 용량 2048(다시 셈) · 리사이즈 그림(1 · 9 · 17 · 25 의 갈라짐과 사슬 순서) · `-2147483648 % 7 = -2` · 선형 탐사 비용 `(1 + 1/(1−α))/2` 의 세 값(1.5 · 5.5 · 50).
+- 출처를 열지 않고 읽기만 한 문장(의심은 없음): PostgreSQL `buf_table.c` · InnoDB `page_hash` · `nf_conntrack` · JEP 180 의 번호.
+- 갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 06-binary-search-tree
+
+본 것: `2-summary.md` 604줄 · `1-question.md` 52줄 · `3-answer.md` 1,390줄 = 2,046줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:188 | 이해 | `keysInRange(35, 65)` 그림의 주석 "20 < 35 -> 20 의 왼쪽 서브트리 전체를 버린다" → "30 <= 35 -> 30 의 왼쪽(20)은 보지도 않는다" | 같은 그림 위의 규칙이 "`node.key > from` 이면 왼쪽 재귀" 이고, 정답 2번의 추적이 "[30 에서] … 20 은 방문조차 하지 않는다" 다. 원본 과제의 `collectRange` 도 `if (cmpFrom > 0) collectRange(node.left, …)` — 가지를 자르는 자리는 20 이 아니라 30 이다 | 고침 |
+| 3-answer.md:94 | 사실 | "binarySearch(7) -> 없다 -> 반환 -(1) - 1 = -3 (들어갈 자리 ins = 2)" → "-(2) - 1 = -3" | 바로 아래 줄이 "못 찾으면 -(삽입점) - 1" 이라 하고 삽입점이 2 다 — -(1) - 1 은 -2 다 | 고침 |
+| 3-answer.md:984 | 사실 | 테스트 메시지 인용 "노드 40 이 조상 20 보다 작아야 하는데 아니다" → "노드 40 가 조상 20 보다 …" | 원본 과제의 `assertBstProperty`: `"노드 " + node.key + " 가 조상 " + upper + " 보다 작아야 하는데 아니다"` — 따옴표로 옮긴 글이라 글자를 맞췄다 | 고침 |
+| 3-answer.md:1385 | 질문정답 | "테스트는 결과뿐 아니라 방문 노드 수를 센다" → "방문 노드 수도 세도록 짠다" | 정리 글의 장애 2 는 권고("테스트는 결과만 보지 말고 방문 노드 수를 센다")인데, 정답은 지금 있는 테스트가 그렇게 한다는 말로 읽혔다. 정답 2번이 "여기에는 성능을 잡아주는 테스트가 없으므로" 라고 한다 | 고침 |
+| 3-answer.md:61 | 이해 | "초당 10^9 회를 가정해도 10초가 넘는다" → "10초가 걸린다" | 바로 앞이 10^10 회다 — 10^10 / 10^9 는 10 이다 | 고침 |
+| 2-summary.md:563 · 569–572 | 구조 | 저장소 밖 절대 경로(04 와 같은 꼴) | 공개 저장소 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): 원본 과제의 `BinarySearchTree`(`findNode` · `put` · `remove` · `floorKey` · `ceilingKey` · `collectRange`) 인용 · 테스트 이름과 수(31개 · `(i * 7919) % n` · `(i * 617) % 1000` 에서 높이 50 미만 · `(i * 37) % n` · 경계값 -100 · 100) · `remove(30)` · `remove(50)` 의 추적 · 500,500 · 50배 · 2만 배 · log2(100000) ≈ 16.6. 레드블랙 트리 높이 `2·log2(n+1)` 이하(CLRS 13장의 보조정리 — 책은 열지 않았다).
+- 갈래별 수: 사실 2 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 07-heap
+
+본 것: `2-summary.md` 735줄 · `1-question.md` 34줄 · `3-answer.md` 1,482줄 = 2,251줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:850–886 | 이해 | `poll` 의 구멍 메우기 그림을 배열 `[1, 2, 9, 5, 3]` → `[1, 2, 9, 3, 5]` 로 바꾸고 그에 맞춰 (A) · (B) 의 배열과 트리를 고침 | 틀린 방법 (B)가 "자식 중 앞선 것을 끌어올린다" 인데, 옛 그림은 둘째 걸음에서 앞선 자식 3 이 아니라 5 를 끌어올려 구멍을 3번 칸에 남겼다. 규칙대로 3 을 올리면 구멍이 마지막 칸(4번)에 떨어져 "구멍이 가운데에 남는다" 는 설명이 성립하지 않는다. 새 배열은 앞선 자식만 올려도 구멍이 3번 칸에 남고 4번 칸이 차 있다(손으로 따라감). 올바른 방법 (A)의 끝 상태는 `[2, 3, 9, 5]` 로 같다 | 고침 |
+| 3-answer.md:830 | 사실 | "`<=` 를 쓰는 것은 같을 때 교환하지 않기 위해서다. 같은 값끼리 계속 맞바꾸면 무한 루프가 된다." → "`<` 로 써도 한 번에 한 층씩 내려가다 잎에서 멈추므로 답은 맞지만, 같은 값끼리 필요 없는 교환을 하게 된다." | 글에 실린 `siftDown` 은 교환할 때마다 `index = best` 로 한 층 내려가고 `left >= size` 에서 끝난다. 그 루프를 옮겨 값이 모두 같은 15칸 배열에 돌리면 `<` 는 교환 3번 뒤 멈추고 `<=` 는 0번이다(다시 셈) | 고침 |
+| 3-answer.md:563 · 619 | 사실 | "n = 200,000 (`BinaryHeapTest.mustBeLogarithmic` 의 값) SortedListHeap : 약 2 x 10^10 회 밀기" → "최악 약 2 x 10^10 회(그 테스트의 흩어진 입력으로는 약 1 x 10^10 회)", 질문별 답도 "최악 약" | 2 x 10^10 은 n(n − 1)/2, 곧 오름차순 입력의 값이다. 그 테스트의 입력은 `(i * 7919) % n` 이고, 원본 과제의 `SortedListHeap.insert`(자기보다 작은 것을 모두 민다)로 세면 10,001,206,399 회(약 n²/4)다(다시 셈) | 고침 |
+| 3-answer.md:369 | 이해 | 배열 그림의 "빈 칸 (capacity 8)" → "빈 칸" | 그 그림은 인덱스 0~8, 아홉 칸을 그려 놓았다 | 고침 |
+| 2-summary.md:74–78 | 구조 | 전체 흐름 [3] 의 그림이 새 원소 0 을 부모(2)와 한 번만 바꾼 상태(`[1]` 아래 `[0]`)에서 끝난다 → 뿌리까지 올라간 끝 상태를 하나 더 그리는 안 | 아래 "삽입 (siftUp)" 절의 추적은 뿌리까지 간다. 그림 한 칸을 더하는 일이라 손대지 않았다 | 제안 |
+| 2-summary.md:706 · 712–715 | 구조 | 저장소 밖 절대 경로(04 와 같은 꼴) | 공개 저장소 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): golang/go 1.23 `runtime/time.go`: `const timerHeapN = 4`, "The heap is timerHeapN-ary." · openjdk/jdk21u `ScheduledThreadPoolExecutor`: "A DelayedWorkQueue is based on a heap-based data structure" · Linux v6.6 `kernel/sched/fair.c` 의 `pick_eevdf` 와 `rb_add_augmented_cached(&se->run_node, &cfs_rq->tasks_timeline, …)` · v6.6 `sched-design-CFS.rst` "CFS maintains a time-ordered rbtree" · v6.6 `kernel/time/timer.c` "The timer wheel has LVL_DEPTH array levels." 원본 과제의 TODO 01~12 · "48개 중 47개" · "48개 중 13개" · 테스트 이름과 인용 · 499,500 · 449,550 · 49,995,000 · 높이 표(10 → 3 · 1,000 → 9 · 100만 → 19 · 20만 → 17) · `KthLargest` · `MedianFinder` 의 추적 · 49,999.5 · 정리 글과 정답의 siftUp · siftDown 추적(손으로 따라감).
+- 출처를 열지 않고 읽기만 한 문장(의심은 없음): LSM 컴팩션의 k-way 병합 · 참조 필드 16바이트(글이 스스로 어림이라고 밝힘).
+- 갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 08-graph
+
+본 것: `2-summary.md` 669줄 · `1-question.md` 37줄 · `3-answer.md` 1,754줄 = 2,460줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:700–715 | 사실 | 음수 간선 예 `0→1 (1) · 0→2 (5) · 1→2 (−10)` 과 "1 을 먼저 확정하고 2 도 확정한다 … 2 를 -9 로 고칠 기회가 없다 -> 답이 틀린다" → `0→1 (5) · 0→2 (2) · 1→2 (−10)` 로 바꾸고 "2 를 먼저 꺼내 확정 … -5 로 고칠 기회가 없다(2 로 남는다)". 그 아래에 "위 그림은 꺼낸 정점을 확정으로 못 박는 교과서 구현의 이야기 — 이 글의 impl 은 2 를 다시 넣어 고치지만 같은 정점을 두 번 처리한다" 한 줄을 더함 | 옛 그래프에서는 거리 1 인 정점 1 이 2 보다 먼저 나와 2 를 -9 로 고친 뒤에 2 가 나온다 — 답이 틀리지 않는다. 확정 표시를 두는 구현과 글의 impl(낡은 항목만 거름)을 둘 다 옮겨 돌렸다: 옛 그래프는 둘 다 `[0, 1, -9]`, 새 그래프는 확정 표시 구현이 `[0, 5, 2]`(틀림), impl 꼴이 `[0, 5, -5]`(2 를 두 번 처리)다(다시 셈) | 고침 |
+| 3-answer.md:1581 | 이해 | "매번 새 `ArrayList` 가 생겨 총 2E개의 임시 객체가 만들어진다" → "임시 리스트 V개(담긴 항목은 합쳐 2E개)가 만들어진다" | `neighbors` 는 한 번 부를 때 리스트 하나를 만든다 — V번이면 리스트는 V개다 | 고침 |
+| 2-summary.md:637 · 643–646 | 구조 | 저장소 밖 절대 경로(04 와 같은 꼴) | 공개 저장소 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): RFC 2328 — 16절 "Calculation of the routing table" · 16.1 "Calculating the shortest-path tree for an area" · "Using the Dijkstra algorithm, a tree is formed from …" <https://www.rfc-editor.org/rfc/rfc2328.txt>. 원본 과제의 `GraphProblems` 네 함수 인용 · 줄 번호 인용(`AdjacencyListGraph.java:76`) · 테스트 이름과 수(62개 · 6정점 그래프의 간선과 기대값 `[0, 1, 1, 2, 3, 2]` · 10만 한 줄 · 20만 정점과 "20만^2 = 400억 칸" · 정점 500 · 1,000 · `2L * (n - 1)`) · BFS · DFS · 위상 정렬 추적 · 40GB · 2,000배 · 2만 배.
+- 출처를 열지 않고 읽기만 한 문장(의심은 없음): JVM 기본 스레드 스택 "대략 512KB ~ 1MB" · 손익분기 "V²의 1/8 ~ 1/10"(글이 스스로 어림이라고 밝힘).
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 02 합계
+
+본 줄 11,756. 고침: 사실 9 · 질문정답 2 · 낡음 1 · 이해 12 · 문장 0(= 24). 구조 제안 7 · 확인하지 못함 0. 질문의 글을 고친 곳 없음. 문장은 읽으며 다듬을 곳을 찾았으나 뜻을 바꾸지 않고 손댈 만큼 어색한 곳이 없어 그대로 두었다.
+
+### 다음 묶음이 알아야 할 것
+
+- 이 영역의 과제 이식 글은 **추적 그림이 글에 실린 코드와 어긋나는 곳**이 주제마다 하나씩 나왔다(넣고 지우기 표 · 구멍 메우기 · 범위 조회의 가지치기 자리 · 음수 간선 예). 그림마다 실린 코드를 손이나 작은 스크립트로 한 번 따라가 본다 — 특히 "이러면 틀린다" 를 보이는 예가 정말 틀리는지.
+- 원본 과제의 README · 문제 설명 주석이 코드 · 테스트보다 낡은 수를 들고 있는 곳이 있다(2048 대 1024 · 20만 x 1000 대 100만 x 5만). 글이 README 의 수를 옮겼으면 테스트 코드와 맞대어 본다.
+- "끝나지 않는다" · "다시 들어오지 않는다" · "유일한" 같은 단정은 실린 코드로 반례를 한 번 찾는다. 수는 최악의 값인지 그 테스트 입력의 값인지 가려 적는다.
