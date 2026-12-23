@@ -100,3 +100,107 @@
 - 이 영역의 글은 근거를 꼼꼼히 달아 사실의 틀림이 드물었다(다섯 주제에서 0). 나온 결함은 **글 안의 가리킴 번호**("장애 1" · "1번의 SQL")와 **낱말을 바꾸다 남은 깨진 말**("벽클럭 스큐") · 정답만의 과장("무한 지연")이었다 — 가리킴말은 가리키는 곳을 하나씩 따라가 본다.
 - `docs/plans/2026-12-23/note-freshness/proposals-cs-01.md` 가 `03` · `04` · `33` 의 줄을 가리킨다. 그 제안이 고칠 줄(`03` 의 73 · 294행 · `33` 의 제안 줄)과 바로 붙은 줄은 고치지 않고 제안으로 남긴다.
 - 실험 출력은 다시 돌리지 못하니 식을 손으로 넣어 "관찰" 줄과 맞춘다(이번 묶음은 모두 맞았다). IETF 초안 · Stripe 처럼 판이 바뀌는 출처는 날마다 다시 연다.
+
+## 묶음 02 (06 ~ 10)
+
+기준 `origin/main` = `a6b11ef7`. 검사기(`check_notes.py --all`)는 시작할 때 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 출처는 모두 2026-12-23 에 `curl` 로 직접 받았고(요약 도구로 본 것 없음) 받아 둔 원문은 저장소에 싣지 않았다. 실험은 다시 돌리지 못했다(컨테이너 · Java 21 없음) — 출력의 수는 손으로, 시뮬레이션 둘은 작은 스크립트로 다시 계산해 맞춰 보았다.
+
+### 06-replication-strategies
+
+본 것: `2-summary.md` 342줄 · `1-question.md` 18줄 · `3-answer.md` 106줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:119` · `:337` · `3-answer.md:100` | 사실 | "가장 바쁜 클러스터 하나에서 … 954건" → "가장 바쁜 클러스터들 가운데 하나에서 … 954건"(119행에는 원문 대목도 붙임) | GitHub 사고 보고서 "For example, one of our busiest clusters had 954 writes in the affected window." <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/> — 원문은 "가장 바쁜 축에 드는 한 클러스터"인데 글은 "가장 바쁜 그 한 클러스터"로 읽혀 원문보다 좁았다. 한 사실 · 세 곳 | 고침 |
+| `2-summary.md:185` | 구조 | "*버전*"의 뜻풀이 줄이 "페일오버 없이 계속 쓰고 읽는다" 항목 아래에 매달려 있다 — "버전"이 처음 나오는 183행(읽을 때 옛 판을 버린다) 아래로 옮기는 안 | 뜻풀이가 그 낱말을 쓰는 항목 아래에 있어야 읽는 차례가 맞다(논리) | 제안 |
+
+출처로 맞춰 본 것(모두 글과 같음): Redis replication 문서("it does not turn a set of Redis instances into a CP system with strong consistency: acknowledged writes can still be lost during a failover" · "dramatically reduces the probability of losing a write" · `min-replicas-to-write` 의 "If there are at least N replicas, with a lag less than M seconds, then the write will be accepted" · "best effort data safety mechanism") · `WAIT` 명령 문서("both Sentinel and Redis Cluster will do a best-effort attempt to promote the best replica" · "possible to still lose a write synchronously replicated to multiple replicas") · Cassandra 5.0 Dynamo 절("Write operations are always sent to all replicas, regardless of consistency level" · 읽기 복구와 hinted handoff 는 "only best-effort" · 보장은 Merkle 트리 repair) · Hints("max_hint_window … defaults to 3 h") · Repair("With a default gc grace period of 10 days, repairing every node in your cluster at least once every 7 days") · Dynamo 논문(§4.4 · §4.5 · §4.6 · §4.7 Merkle · §5 read repair · §6 장바구니 병합과 "last write wins") · GitHub 보고서(22:52 UTC · 43초 · Orchestrator 의 서부 승격 · binlog 로 가려내는 중).
+
+다시 계산한 것(모두 글과 같음): LWW 실험의 수(182 − 28 = 154 · 182 − 82 = 100) · 읽기 복구 실험의 어림(R=2 에서 두 곳 다 놓칠 확률 약 1% → 34 / 3000 · 셋째 복제본을 고를 1/3 × 놓칠 10% → 약 100, 출력 108).
+
+열지 않은 출처(의심은 없다): DDIA 1판 5장(책).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 07-consistency-models
+
+본 것: `2-summary.md` 335줄 · `1-question.md` 19줄 · `3-answer.md` 97줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:230` | 이해 | 코드 블록의 주석 "`-consistency=s` 는 직렬화(로컬) 읽기" → "`--consistency=s`"(줄표 둘) | 바로 아래 232행의 명령과 실험 출력은 `--consistency=s` 다. 이 줄은 코드 블록 안의 `# ` 로 시작하는 주석이라 고치면 제목 줄의 기계 확인(`^[-+]#{1,6} `)에 걸린다 — 제목이 아니지만 확인을 비워 두려고 고치지 않았다 | 제안 |
+
+출처로 맞춰 본 것(모두 글과 같음): MIT 6.5840 2026 L8 노트(`put("result", 27)` 예 · 히스토리의 정의 · 예 1 의 점 순서 `Wx1 Rx1 Wx2 Rx2` · 예 3 · 최종 일관성의 이상 목록 · "Amazon's Dynamo; Cassandra" · 서 · 동 해안의 지연 하한) · Jepsen(Sequential 의 Lamport 1979 인용과 "may read arbitrarily stale state. However, once a process A has observed some operation from process B, it can never observe a state prior to B" · Causal 의 점심 예와 "sticky available" · Read Your Writes 의 "does not apply to operations performed by different processes") · Terry 외 1994(§3.1 "Reads within the session may see other Writes that are performed outside the session" · §3.3 "in the ordering of Writes at all servers" · §3.4 "relevant both to the user of a session as well as to users outside the session") · etcd v3.6 API guarantees("etcd ensures durability and strict serializability for all KV api calls" · "serializable, which may access stale data with respect to quorum") · etcd v3.6.5 `server/etcdserver/v3_server.go` 의 로그 문자열 `timed out waiting for read index response (local node might have slow network)` · ZooKeeper 3.9.3 Programmer's Guide(Sequential Consistency · Single System Image · Timeliness "on the order of tens of seconds" · Simultaneously Consistent Cross-Client Views 와 `/a` 의 0 → 1 예 · `sync()`) · Internals("sync is not currently a quorum operation" · "two servers simultaneously think they are the leader" · "an actual quorum operation (e.g., a write) is performed before a read") · Kleppmann 2015("PostgreSQL's SSI provides serializability but not linearizability" · "ZooKeeper by default does not provide linearizable reads").
+
+읽어서 맞춘 것: 판정기 출력 다섯 줄을 정의에 넣어 손으로 다시 판정했다(예 3 은 Rx2 가 끝난 뒤 Rx1 이 시작해 선형화 아님 · 프로세스 순서만 보면 `Wx1 Rx1 Wx2 Rx2` 가 성립). jetcd 예의 API(`Cmp` · `CmpTarget.modRevision` · `Op.put`)는 이름만 대조했고 돌리지 않았다.
+
+열지 않은 출처(의심은 없다): DDIA 1판 9장(책) · Herlihy–Wing 1990 은 받아 두었으나 정의와 지역성은 L8 노트와 맞춰 보는 데 그쳤다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 그 밖의 제안 1(이해) · 확인하지 못함 0.
+
+### 08-cap-and-pacelc
+
+본 것: `2-summary.md` 284줄 · `1-question.md` 19줄 · `3-answer.md` 99줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:38` | 질문정답 | C 의 정의 줄 끝에 덧붙임: "ACID의 C와는 다른 말이다. ACID의 일관성은 트랜잭션에 대한 것이고, 원자적 일관성은 요청/응답 연산 하나하나의 순서에 대한 성질이다(같은 논문 각주 3)." | 질문 1 이 "CAP의 C는 ACID의 C와 같은가?"를 묻는데 정리 글에는 ACID 가 한 번도 나오지 않고 정답(29행)에만 있었다. Gilbert–Lynch 2002 각주 3 "database consistency refers to transactions, while atomic consistency refers only to a property of a single request/response operation sequence" <https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf> | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): Gilbert–Lynch 2002(§2.2 "every request received by a non-failing node in the system must result in a response" · §2.3 "lose arbitrarily many messages sent from one node to another" · §3.1 정리 1 "in all fair executions (including those in which messages are lost)" · 비동기 모델 "there is no clock, and nodes must make decisions based only on the messages received and local computation" · §4.2 정리 2) · Abadi 2012("The default versions of Dynamo, Cassandra, and Riak are PA/EL" · "cannot achieve full consistency as defined by Gilbert and Lynch, even if R + W > N" · VoltDB/H-Store · Megastore · BigTable/HBase 는 PC/EC · MongoDB 는 PA/EC · PNUTS 는 PC/EL 이고 "PC does not indicate that the system is fully consistent" · 평시 선택은 "applies to systems that replicate data") · Kleppmann 2015(CAP 의 범위 · "neither CP nor AP" · ZooKeeper 사례) · Redis replication 문서 · Kafka 4.1 Broker configs(`unclean.leader.election.enable` 기본 false · `min.insync.replicas` 기본 1 · "NotEnoughReplicas or NotEnoughReplicasAfterAppend") · Kafka 4.1 Eligible Leader Replicas("ELR is enabled by default on new clusters starting 4.1") · GitHub 보고서("30+ minutes of data written to the US West Coast" · "unusable for many users" · "the extended degradation of service was worth ensuring the consistency of our users' data" · "2018 October 22 11:12 UTC All database primaries established in US East Coast again" · 24시간 11분 · 리전 경계를 넘는 승격 금지).
+
+다시 계산한 것(모두 글과 같음): etcd 지연 실험의 p50 차이(0.76 · 0.49 · 0.73 ms → "0.5~0.8ms") · Redis 실험의 거절 시점(`min-replicas-max-lag 10` 에서 t=+12s 부터 거절 · 그 앞의 OK 네 건).
+
+곁: Kafka 문서 사이트는 4.1 쪽에 "older version" 띠를 띄운다 — 글은 판을 "4.1"로 못박아 적었으니 틀린 문장은 없다.
+
+열지 않은 출처(의심은 없다): DDIA 1판 9장(책).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 09-quorums
+
+본 것: `2-summary.md` 283줄 · `1-question.md` 19줄 · `3-answer.md` 107줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:80` | 이해 | "이 가운데 하나를 막는 장치로" → "이 가운데 하나(W 미만에서 실패한 쓰기가 보였다 안 보였다 하는 것)를 막는 장치로" | 위 목록의 다섯 가운데 어느 것인지 적혀 있지 않았다. Cassandra 5.0 Read repair "in 2 successive quorum reads, it's guaranteed the 2nd one won't get something older than the 1st one, and this even if a failed quorum write made a write of the most up to date value only to a minority of replicas" <https://cassandra.apache.org/doc/5.0/cassandra/managing/operating/read_repair.html> | 고침 |
+| `2-summary.md:75` | 문장 | "어느 쪽이 이길지 정해야 한다" → "어느 쪽을 남길지 정해야 한다" | 낱말 표(win 의 직역) | 고침 |
+| `2-summary.md:136` | 구조 | "[B] … 그 뒤 R=1 읽기를 두 바퀴 돈다"가 읽기 복구 줄(첫 바퀴 R=2)과 어긋나 보인다 — "첫 바퀴는 읽기 복구 줄만 R=2, 둘째 바퀴는 모두 R=1"을 이 줄에 적는 안 | 149행이 뒤에서 풀어 주지만 출력을 읽기 전에 조건이 다 나와야 한다. 실험 코드를 보지 못해 "복구 없음 · anti-entropy 줄의 첫 바퀴가 R=1"은 수(274 / 3000 ≈ 9%)로만 짐작했다 | 제안 |
+
+출처로 맞춰 본 것(모두 글과 같음): Dynamo 논문(§4.5 "R + W > N yields a quorum-like system" · "dictated by the slowest of the R (or W) replicas" · §4.6 "the first N healthy nodes" · §6 "(3,2,2)" · §5 읽기 복구 "at an opportunistic time") · Cassandra 5.0 Dynamo 절(`ANY` "only accepted for write operations") · Read repair(BLOCKING 기본 · NONE 은 "not monotonic quorum reads" · "it may be visible in one read, and then disappear in a subsequent read") · Hints(3시간 · `write_request_timeout: 2000ms`) · Repair(증분 1 ~ 3일 · 전체 1 ~ 3주 · 10일과 7일) · Cassandra Auto Repair("introduced in Cassandra 6.0 via CEP-37 and backported to 5.0.8" · `-Dcassandra.autorepair.enable=true` · 그 뒤에도 스케줄을 따로 켠다) · DataStax Java Driver 4.17 Retries(Unavailable 은 "a maximum of one retry, to the next node in the query plan" · 쓰기 타임아웃은 "only invoked for idempotent statements") · 드라이버 소스 `UnavailableException` 의 형식 문자열 · Kleppmann 2015("sloppy quorums and read repair can lead to tricky edge cases in which deleted data is resurrected") · Abadi 2012.
+
+다시 계산한 것: [D] Merkle 비교 — 다른 잎 17 · 500 · 1000 의 경로가 지나는 안쪽 노드는 27개이고 루트 1 + 2 × 27 = 55 로 출력과 같다. [A] 는 글의 모델(지연 1 ms + 평균 5 ms 지수분포 · W번째 확인에서 읽기 시작 · 먼저 온 R개)을 작은 스크립트로 옮겨 2만 번 돌렸다 — R+W>N 인 셋은 0%, 나머지는 16.5% · 5.7% · 1.8% 로 글의 17.93% · 6.30% · 1.94% 와 차례와 크기가 같다(난수와 시각의 정수 처리가 달라 값은 같지 않다 — 글의 수는 그때의 실행 기록이라 고치지 않았다).
+
+열지 않은 출처(의심은 없다): DDIA 1판 5장(책).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 10-leader-election
+
+본 것: `2-summary.md` 329줄 · `1-question.md` 18줄 · `3-answer.md` 76줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:115` | 사실 | "둘 다 각자의 무작위 타이머(옛 리더의 CheckQuorum 판정, 과반 쪽의 선거 타임아웃)에 달렸기 때문이다." → "두 시각이 서로 다른 타이머에 달렸기 때문이다. 옛 리더의 CheckQuorum 판정은 선거 타임아웃(기본 1초)마다 한 번 도는 고정 주기라 분할이 그 주기의 어디에 걸렸느냐에 달렸고, 과반 쪽의 선출은 무작위 선거 타임아웃에 달렸다(go.etcd.io/raft v3.6.0 `tickHeartbeat`·`resetRandomizedElectionTimeout`)." | 리더의 CheckQuorum 은 무작위가 아니다. `tickHeartbeat` 는 `if r.electionElapsed >= r.electionTimeout { r.electionElapsed = 0; if r.checkQuorum { … MsgCheckQuorum } }` 로 고정된 `electionTimeout` 을 쓰고, 무작위 값(`randomizedElectionTimeout`)은 팔로워 · 후보의 선거에만 쓰인다 <https://github.com/etcd-io/raft/blob/v3.6.0/raft.go>. 실험의 수(분할 02.415 → 물러남 03.936 = 1.52초)는 주기 하나와 둘 사이라 이 풀이와 맞다 | 고침 |
+| `2-summary.md:177` | 문장 | "저장할 때 디스크에 남겨야 재시작 뒤에도 되돌아가지 않는다" → "바뀔 때마다 디스크에 남겨야 …" | "저장할 때 남겨야"가 같은 말의 되풀이라 뜻이 통하지 않았다. 같은 줄이 근거로 든 Raft 그림 2 의 영속 상태("Updated on stable storage before responding to RPCs")와 맞춘 말 | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): go.etcd.io/raft v3.6.0 `raft.go`(`resetRandomizedElectionTimeout` = `electionTimeout + globalRand.Intn(electionTimeout)` · `becomePreCandidate` 는 term 을 올리지 않는다 · `becomeLeader` 의 `emptyEnt` · 로그 문자열 "stepped down to follower since quorum is not active" · `inLease := r.checkQuorum && …`) · etcd v3.6.5 `server/go.mod`(`go.etcd.io/raft/v3 v3.6.0`) · `server/etcdserver/bootstrap.go`(`CheckQuorum: true` · `PreVote: cfg.PreVote`) · `server/etcdserver/server.go`(`minTTL := time.Duration((3*cfg.ElectionTicks)/2) * heartbeat` · 초로 올림) · `client/v3/concurrency/election.go`(키 = 접두사 + lease ID 의 16진 · `CreateRevision == 0` 일 때만 만드는 txn · 더 작은 create_revision 의 키가 지워지기를 기다림) · etcd v3.6 Tuning("normally around 0.5-1.5x the round-trip time" · "at least 10 times the round-trip time" · "upper limit of election timeout is 50000ms (50s)" · "temporary leader loss" · `ionice` · "should be the same for all members in one cluster") · Kubernetes client-go `leaderelection.go` 의 패키지 주석(오늘의 master 에서도 "does not guarantee that only one client is acting as a leader (a.k.a. fencing)" · "tolerant to arbitrary clock skew, but is not tolerant to arbitrary clock skew rate" · `LeaseDuration` 대 `RenewDeadline` 의 비 — 글의 따옴표와 글자까지 같다) · Raft 논문(그림 3 Election Safety · §5.2 표 갈림 · §9.3 · 그림 2 의 영속 상태) · MIT 6.5840 2026 L4 노트("split brain" · "any two intersect") · L6 노트의 강의 번호 · 원본 `ops-patterns/12` 의 측정(하트비트 1000 ms · 임기 500 ms → 교체 19회).
+
+다시 계산한 것(모두 글과 같음): 실험 A1 의 2회차(kill 47.924 → 리더 48.987 = 1.063초 · 후보 → 리더 6 ms) · 분할 실험의 겹침(03.574 → 03.936 = 0.362초) · 최소 TTL(15틱 × 100 ms = 1.5초 → 2초).
+
+열지 않은 출처(의심은 없다): DDIA 1판 8 · 9장(책) · Hunt 외 2010 의 원문.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 02 의 합
+
+사실 2 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 2 · 제안 3(구조 2 · 이해 1) · 확인하지 못함 0. 질문의 글(`1-question.md`)은 고치지 않았다. 제목 줄 · 질문과 정답의 번호와 수(9 · 10 · 10 · 10 · 9) · 파일 목록은 다섯 주제 모두 `origin/main` 과 같다.
+
+### 다른 영역에 알릴 것(묶음 02)
+
+- GitHub 보고서의 "one of our busiest clusters had 954 writes"를 "가장 바쁜 클러스터 하나"로 옮긴 곳이 더 있다 — `cs/distributed/36-distributed-incidents/2-summary.md:79`(이 영역의 뒤 묶음) · `cs/reliability/25-high-availability-topology/2-summary.md:150` · `:259` · `3-answer.md:66` · `cs/database/57-db-incidents/2-summary.md:208`.
+
+### 다음 묶음이 알아야 할 것(묶음 02)
+
+- 이 다섯에서도 수치와 따옴표는 모두 출처와 맞았다. 나온 결함은 **원문보다 좁게 옮긴 한 줄 요약**("one of our busiest" → "가장 바쁜 하나") · **소스를 근거로 든 풀이가 소스와 다른 곳**(리더의 CheckQuorum 을 "무작위 타이머"라 적음 — 근거로 든 함수 곁의 함수까지 읽는다) · **질문이 묻는데 정리 글에 없는 것**(ACID 의 C)이었다. 질문마다 정리 글에서 답의 자리를 찾아본다.
+- 코드 블록 안의 `# ` 로 시작하는 주석 줄을 고치면 제목 줄의 기계 확인에 걸린다(제목이 아니어도) — 그런 줄은 제안으로 남긴다.
+- GitHub 2018 사고는 `36-distributed-incidents` 에도 나온다 — 받아 둔 보고서 원문으로 그 주제의 수와 인용을 다시 맞춘다.
