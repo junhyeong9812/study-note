@@ -7,7 +7,8 @@
   정답 = 파일 어디서든 0열 `### N.` 제목부터 다음 1~3단계 제목 앞까지. 코드 울타리 안의 줄은 어느 쪽도 보지 않는다.
 error(exit 1):
   짝 — 파일 없음 · `## 질문` 절 없음 · 번호 질문 없음 · 질문이나 정답의 겹친 번호 · 정답 없는 질문 · 질문 없는 정답
-  울타리 — 닫히지 않은 코드 울타리(그 뒤의 질문과 정답이 모두 코드로 읽힌다)
+  울타리 — 닫히지 않은 코드 울타리(그 뒤의 질문과 정답이 모두 코드로 읽힌다) · 울타리 안에서 같은 글자 · 같은 길이에 언어 이름이 붙은 줄
+    (여는 줄을 잃고 남은 닫는 줄이 새 울타리를 연 꼴 — 짝은 맞아 보인다). 여는 줄을 글자로 보여 주려면 바깥 울타리를 더 길게 쓴다.
   빈 정답 — 몸이 비었는데 제목도 비었거나 질문의 제목과 같음. 화면은 정답의 제목도 그리므로 제목에 답을 적은 것은 맞다
   버려지는 글 — 첫 번호 줄 앞의 코드나 표 · 질문들 사이의 제목 아래에서 다음 번호 줄까지의 글 · 정답을 끊은 번호 없는 제목 아래의 글 ·
     질문 절 뒤의 CLOSING_SECTIONS 가 아닌 절의 글(마지막 질문이 거기서 잘렸다). HTML 주석과 구분선(`---`)은 글로 세지 않는다.
@@ -57,9 +58,9 @@ TABLE_ROW = re.compile(r'\s*\|')
 QUESTION_KIND = re.compile(r'\s*\([^()]*\)\s*$')   # 제목 끝의 (왜) · (예측)
 
 def read_lines(text):
-    """([(줄, 울타리 안인가)], 닫히지 않은 울타리의 줄 번호 또는 None). 울타리 안 = 여는 줄 · 닫는 줄 포함.
+    """([(줄, 울타리 안인가)], 닫히지 않은 울타리의 줄 번호 또는 None, 울타리 안의 여는 줄 [(줄 번호, 그 울타리를 연 줄 번호)]). 울타리 안 = 여는 줄 · 닫는 줄 포함.
     들여쓴 울타리도 울타리다(칸 수를 보지 않는다)."""
-    lines, fence, opened_at = [], None, None
+    lines, nested_openings, fence, opened_at = [], [], None, None
     for line_number, line in enumerate(text.split('\n'), 1):
         match = FENCE.fullmatch(line)
         marker, rest = match.groups() if match else ('', '')
@@ -67,10 +68,12 @@ def read_lines(text):
         if inside_fence:
             if marker[:1] == fence[0] and len(marker) >= len(fence) and not rest.strip():
                 fence, opened_at = None, None
+            elif marker == fence:   # 닫는 줄이 아니니 뒤에 언어 이름이 있다
+                nested_openings.append((line_number, opened_at))
         elif marker and not (marker[0] == '`' and '`' in rest):   # 뒤 글에 백틱이 있으면 인라인 코드다
             fence, opened_at, inside_fence = marker, line_number, True
         lines.append((line, inside_fence))
-    return lines, opened_at
+    return lines, opened_at, nested_openings
 
 def visible(lines):
     """HTML 주석 · 구분선 · 빈 줄만 있으면 빈 문자열. 울타리 안의 `---` 도 빼지만 울타리 줄이 남아 빈 글이 되지 않는다."""
@@ -157,7 +160,9 @@ def form_errors(question_text, answer_text):
     """쪼갤 수 없는 까닭과 빈 정답 전부."""
     errors = []
     for file_name, text in ((QUESTION_FILE, question_text), (ANSWER_FILE, answer_text)):
-        opened_at = read_lines(text)[1]
+        _, opened_at, nested_openings = read_lines(text)
+        for line_number, outer_line_number in nested_openings:
+            errors.append(f'{file_name}: {line_number}행의 여는 울타리가 {outer_line_number}행에서 연 울타리 안에 있음')
         if opened_at:
             errors.append(f'{file_name}: {opened_at}행의 코드 울타리가 닫히지 않음')
     questions, answers = read_questions(question_text)[0], read_answers(answer_text)[0]
