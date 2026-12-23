@@ -38,7 +38,7 @@
 - *핫스팟(hotspot)*: 변경 빈도와 복잡도가 모두 높은 파일(또는 함수). 리팩터링·리뷰·테스트를 먼저 투자할 후보다.
 - 변경 빈도: 기간 안에 그 파일을 건드린 커밋 수. `git log --numstat`로 센다.
 - 복잡도: 줄 수, 순환 복잡도(52), 또는 **들여쓰기 모양**. Tornhill 2판 목차에 「Calculate Complexity Trends from Your Code's Shape」 절이 있다(본문 미열람 — 들여쓰기 합을 복잡도 근사로 쓰는 방식은 이 실험에서 이 노트가 정의해 쓴다).
-- 핫스팟은 **확률적 우선순위**다. 결함이 거기 있다는 증명이 아니다. 근거로 본 것은 절 제목이다 — Tornhill 2판 목차의 「Be Aware That Hotspots Reflect Probabilities」, 『X-Rays』 목차의 「Identify Code with High Interest Rates」·「Prioritize Technical Debt with Hotspots」.
+- 핫스팟은 **확률적 우선순위**다. 결함이 거기 있다는 증명이 아니다. 근거로 본 것은 목차의 제목이다 — Tornhill 2판 목차의 「Be Aware That Hotspots Reflect Probabilities」, 『X-Rays』 목차의 「Identify Code with High Interest Rates」·「Prioritize Technical Debt with Hotspots」.
 
 ### 2. change coupling — 함께 바뀌는 파일
 
