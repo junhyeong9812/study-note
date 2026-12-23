@@ -53,8 +53,8 @@
 - 유저 공간은 4단계 페이지 테이블에서 약 128 TB(`0` ~ `00007fffffffefff`)다. 커널은 위쪽 절반에 있고, 사이는 쓸 수 없는 구멍이다(Documentation/arch/x86/x86_64/mm.rst).
 - 5단계 페이지 테이블(57비트 가상 주소)을 쓰면 유저 공간이 약 64 PB로 512배 커진다(같은 문서 "48- and 57-bit virtual addresses").
 - **힙(brk)은 위로, 스택은 아래로** 자란다. 큰 `malloc`·공유 라이브러리·스레드 스택은 그 사이 mmap 영역에 놓인다.
-- glibc `malloc`은 기본적으로 128 KB 이상 요청을 `mmap`으로 받는다. 이 임계값은 동적으로 오른다(mallopt(3) `M_MMAP_THRESHOLD`). 임계값 이상이어도 기존 빈 청크로 채울 수 있으면 그쪽을 쓰고, 메인 스레드가 아닌 스레드의 작은 요청은 `mmap`으로 만든 별도 arena에서 나올 수 있다(glibc `malloc/arena.c`). 위 예(메인 스레드)에서 64바이트는 `[heap]`, 1 MB는 익명 mmap 영역에 있었다.
-- 주소가 매번 다른 것은 ASLR이다. `randomize_va_space = 2`면 스택·mmap·vDSO·힙까지 무작위 배치한다(proc_sys_kernel(5)).
+- glibc `malloc`은 기본적으로 128 KB 이상 요청을 `mmap`으로 받는다. 이 임계값은 동적으로 오른다(mallopt(3) `M_MMAP_THRESHOLD`). 임계값 이상이어도 기존 빈 청크로 채울 수 있으면 그쪽을 쓰고, 메인 스레드가 아닌 스레드의 작은 요청은 `mmap`으로 만든 별도 arena(할당기가 스레드들에 나눠 주는 힙 덩어리, 11번)에서 나올 수 있다(glibc `malloc/arena.c`). 위 예(메인 스레드)에서 64바이트는 `[heap]`, 1 MB는 익명 mmap 영역에 있었다.
+- 주소가 매번 다른 것은 ASLR(address space layout randomization — 영역의 위치를 실행마다 무작위로 바꾸는 보호 기법)이다. `randomize_va_space = 2`면 스택·mmap·vDSO·힙까지 무작위 배치한다(proc_sys_kernel(5)).
 
   - *VMA(가상 메모리 영역)*: `maps`의 한 줄이다. 시작·끝 주소, 권한(`rwxp`), 원본 파일로 이뤄진 연속 구간이다.
   - *익명 매핑*: 파일 없이 0으로 채워진 메모리다. 힙·스택·큰 `malloc`이 여기에 속한다.
@@ -102,7 +102,7 @@
 - 세그먼트별 권한 비트로 코드를 읽기 전용으로 만들고 공유할 수 있다.
 - **"세그멘테이션 폴트"라는 이름이 여기서 왔다.** 세그먼트 밖 주소 접근을 가리키던 말이다(OSTEP 16). 지금 리눅스에서는 페이지 단위 검사로 나는 SIGSEGV를 여전히 이렇게 부른다.
 - 문제: 세그먼트 크기가 제각각이라 물리 메모리에 구멍이 생긴다(외부 단편화). 그래서 고정 크기로 쪼개는 페이징이 이어진다(10번).
-- x86-64 리눅스는 세그먼트 베이스를 사실상 0으로 둔 평면(flat) 모델이다. FS·GS 레지스터의 베이스만 실제로 쓰인다. 유저 공간 TLS는 보통 FS를 쓴다(arch_prctl(2) `ARCH_SET_FS`). 유저 GS는 정해진 용도가 없고, 커널은 GS를 CPU별 데이터에 쓴다(Documentation/arch/x86/x86_64/fsgs.rst).
+- x86-64 리눅스는 세그먼트 베이스를 사실상 0으로 둔 평면(flat) 모델이다. FS·GS 레지스터의 베이스만 실제로 쓰인다. 유저 공간 TLS(스레드 지역 저장소)는 보통 FS를 쓴다(arch_prctl(2) `ARCH_SET_FS`). 유저 GS는 정해진 용도가 없고, 커널은 GS를 CPU별 데이터에 쓴다(Documentation/arch/x86/x86_64/fsgs.rst).
 
 ### 리눅스가 주소 하나를 판정하는 법
 
@@ -152,7 +152,7 @@ ulimit -s                            # 메인 스레드 스택 한도 (KB)
 cat /proc/sys/vm/mmap_min_addr /proc/sys/kernel/randomize_va_space
 ```
 
-- `VmSize`(가상 크기)가 커도 놀라지 않는다. 예약만 한 영역(JVM 힙, 스레드 스택)이 포함된다. 실제 사용은 `VmRSS`·`smaps_rollup`의 PSS로 본다.
+- `VmSize`(가상 크기)가 커도 놀라지 않는다. 예약만 한 영역(JVM 힙, 스레드 스택)이 포함된다. 실제 사용은 `VmRSS`·`smaps_rollup`의 PSS(공유 페이지를 함께 쓰는 프로세스 수로 나눠 센 실사용량)로 본다.
 
 ### 2. SIGSEGV 원인 주소를 잡는다 — C
 
@@ -257,8 +257,8 @@ int main(void) {
   - [29-linking-and-loading](../29-linking-and-loading/2-summary.md) — ELF 적재·PIE.
   - [architecture/10-calling-convention-and-stack-frame](../../architecture/10-calling-convention-and-stack-frame/2-summary.md).
 - Kernel 문서·소스
-  - Documentation/arch/x86/x86_64/mm.rst — 4단계 유저 공간 `0000000000000000 - 00007fffffffefff` ~128 TB, 비정규 구멍 `0000800000000000 - ffff7fffffffffff`, 5단계(57비트) ~64 PB
-  - security/commoncap.c `cap_mmap_addr()` — `mmap_min_addr` 아래는 `CAP_SYS_RAWIO` 필요 · Documentation/admin-guide/sysctl/vm.rst `mmap_min_addr` <https://docs.kernel.org/arch/x86/x86_64/mm.html>
+  - Documentation/arch/x86/x86_64/mm.rst — 4단계 유저 공간 `0000000000000000 - 00007fffffffefff` ~128 TB, 비정규 구멍 `0000800000000000 - ffff7fffffffffff`, 5단계(57비트) ~64 PB <https://docs.kernel.org/arch/x86/x86_64/mm.html>
+  - security/commoncap.c `cap_mmap_addr()` — `mmap_min_addr` 아래는 `CAP_SYS_RAWIO` 필요 · Documentation/admin-guide/sysctl/vm.rst `mmap_min_addr` <https://docs.kernel.org/admin-guide/sysctl/vm.html>
   - arch/x86/Kconfig — `default VMSPLIT_3G`(x86-32)
   - include/linux/mm_types.h — `struct maple_tree mm_mt` · Documentation/core-api/maple_tree.rst
 - Documentation/arch/x86/x86_64/fsgs.rst — FS는 보통 TLS, 유저 GS는 공통 용도 없음 <https://docs.kernel.org/arch/x86/x86_64/fsgs.html> · mm/mmap.c `expand_stack()`(스택 VMA 아래 접근 시 확장)
