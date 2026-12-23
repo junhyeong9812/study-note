@@ -770,3 +770,112 @@
 ### 다른 영역에 알릴 것 (묶음 07)
 
 - 없음. (`HPAConfigurableTolerance` 와 "Airflow 3.3"을 `cs/` 전체에서 찾아보았다 — reliability 의 33 · 32 에만 있다. `keep_firing_for` 는 같은 영역의 43 · 52 에도 나온다 — 그 묶음이 본다.)
+
+## 묶음 08 (36 ~ 40) — 기준 `6361a7ac`
+
+이 다섯 주제에도 `4-study.md` 가 없다 — 주제마다 세 파일을 보았다. 실험(JDK 21 · JDK 25 · PostgreSQL · Redis 컨테이너)은 다시 돌리지 못해 출력의 합 · 비율 · 풀이를 다시 계산해 대조했다. 받은 원문은 저장소에 싣지 않았다.
+
+### 36-profiling
+
+본 것: `2-summary.md` 259줄 · `1-question.md` 18줄 · `3-answer.md` 61줄.
+
+대조한 출처: async-profiler v4.5 의 `README.md`("does not suffer from the Safepoint bias problem") · `docs/ProfilingModes.md`("sample all threads equally every given period of time regardless of thread status: Running, Sleeping or Blocked" · "Wall-clock profiler is most useful in per-thread mode" · `perf_events` 와 `AsyncGetCallTrace` 의 결합 · `nativemem`) · `StackWalkingModes.md`("Since async-profiler 4.2, this is the default mode when running on the HotSpot JVM" · AGCT 의 "random crashes and missing stack traces") · `CpuSamplingEngines.md`("transparently falls back to `ctimer` mode" · ctimer "does not allow collecting kernel stacks") · `ProfilingInContainer.md`(선택지 셋) · `ProfilerOptions.md`(`ann` 의 `_[j]` · `_[i]` · `_[0]` · `_[1]` · `--loop` · `--all` 의 "not recommended for production") · brendangregg.com "Flame Graphs"("sorted alphabetically (it is not the passage of time)" · "flame charts put the passage of time on the x-axis") · "Off-CPU Analysis"("complementary to CPU analysis, so that 100% of thread time can be understood" · "involuntary context switching") · Wakart 2016-02("VisualVM, NB Profiler(same thing), YourKit and JProfiler all provide a sampling CPU profiler which samples at a safepoint" · "biased towards the next available safepoint poll location") · Wakart 2016-06("This is different from safepoint bias, since you actually can sample anywhere, but the translation from PC to BCI kills you") · JDK 21 `jfrThreadSampler.cpp`(`JfrGetCallTrace`) · JDK 21 `jcmd` 문서(`Thread.print` · `JFR.start`). async-profiler 의 가장 새 판은 4.6(2026-10-19)이지만 글은 "4.5 문서 기준"으로 못 박아 적어 낡지 않았다. 출력의 합을 다시 셌다: 595 + 592 + 3 + 2 + 1 = 1193 · 434 + 156 + 2 = 592 · 351 + 131 = 482 · 434 : 156 = 2.78 · 355 : 72 = 4.93 · 407 : 48 = 8.48 · 351 : 131 = 2.68.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:166(새 줄) | 질문정답 | 적용 1 의 2번에 "전체 평균이 낮아도 스레드 하나·코어 하나만 꽉 찬 것일 수 있다. 코어별·스레드별 사용률(`mpstat -P ALL`, `top -H`)도 본다." 를 더함 | 정답 7 의 "단일 스레드·한 코어만 포화돼도 전체 평균은 낮게 보이므로 …"가 정리 글에 없었다 | 고침 |
+| `2-summary.md`:185(새 줄) | 질문정답 | 명령 블록에 `jcmd <pid> Thread.print` 한 줄을 더함 | 질문 7 이 "명령도 적어라"고 하고 정답 7 이 `Thread.print` 를 적는데 정리 글에는 근거 목록에만 있었다. JDK 21 `jcmd` 문서 "Thread.print … Prints all threads with stacktraces. Impact: Medium" — <https://docs.oracle.com/en/java/javase/21/docs/specs/man/jcmd.html> | 고침 |
+| `2-summary.md`:216 ~ 219 | 문장 | 장애 2 의 대처 한 줄(줄표 셋으로 이은 한 문장)을 네 줄로 나눔 — 프로파일러의 갈래 / `DebugNonSafepoints` 가 꺼졌을 때 / JDK 21 의 기본값 | 뜻 · 수치 · `[?]` 표시는 그대로. "디버그 정보 해상도 때문에"를 "해상도가 거칠기 때문이다"로 풀었다 | 고침 |
+
+- 문장 다듬기: 1줄(위 표의 것). 대표: "세이프포인트 밖에서 찍는 다른 프로파일러 — AsyncGetCallTrace 기반 프로파일러, 그리고 … JFR(JMC) — 도 … 흐려진다 — Wakart … 적는다." → "세이프포인트 밖에서 찍는 프로파일러는 더 있다. AsyncGetCallTrace 기반 프로파일러가 그렇고, JFR(JMC)도 그렇다. …"
+- 사실 · 낡음: 찾지 못했다. 질문의 글은 고치지 않았다.
+- 고치지 않고 둔 것: 실험 목록의 E2 는 "기본 플래그 3회"라 적고 본문은 "집필 3회 + 재실행 2회"라 적는다(재실행을 목록에 넣지 않은 것으로 읽힌다 — 실험 기록이라 손대지 않았다).
+
+갈래별 수 — 사실 0 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 1줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 37-memory-leak-and-heap-analysis
+
+본 것: `2-summary.md` 336줄 · `1-question.md` 19줄 · `3-answer.md` 72줄.
+
+대조한 출처: Eclipse MAT 도움말 "Dominator Tree"("every path in the object graph from the start (or the root) node to y must go through x" · "The objects belonging to the sub-tree of x … represent the retained set of x" · "The edges in the dominator tree do not directly correspond to object references") · "Shallow vs. Retained Heap" · "Garbage Collection Roots"("System Class — Class loaded by bootstrap/system class loader" · JNI Global · Thread · Busy Monitor · Java Local) · MAT 소스 `DominatorTree.java`(`semi` · `bucket`) · Cooper · Harvey · Kennedy 의 초록("an O(N²) algorithm that runs faster, in practice, than the classic Lengauer-Tarjan algorithm, which has a timebound of O(E ∗ log(N))") · JDK 21 `jcmd` 문서(`GC.heap_info` Impact: Medium · `GC.class_histogram` Impact: High · `GC.heap_dump` "Impact: High … Request a full GC unless the -all option is specified" · `VM.native_memory`) · async-profiler v4.5 `ProfilingModes.md` "Native memory leaks"("ignores tail allocations made in the last 10% of the profiling period" · `jfrconv --total --nativemem --leak`). 실험 B 의 수를 다시 더했다: 2064 + 24 = 2088 · + 32 = 2120 · × 3 + 80 = 6440 · + 48 = 6488 · + 16 = 6504 · + 120 + 40 = 6664 · 히스토그램 3 × 2064 = 6192. 실험 C: 99622912 = 95 MiB + 8 KiB · 한도 100663296 = 96 MiB(남은 1040384 < 1048576 이라 1 MiB 할당이 실패한다) · 65546KB ≈ 64 MiB. 실험 A: 74980681바이트 = 75.0 MB · 10 MiB ÷ 5000 ≈ 2.1 KiB.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:8 | 질문정답 | "static 필드를 가진 시스템 클래스(System Class)" → "부트스트랩·시스템 클래스로더가 올린 클래스(System Class — 그 클래스의 static 필드가 가리키는 객체가 여기서 닿는다)" | 정리 글 1절과 MAT 문서는 System Class 를 "Class loaded by bootstrap/system class loader"로 정의한다. 정답의 풀이는 그 정의가 아니었다 — <https://help.eclipse.org/latest/topic/org.eclipse.mat.ui.help/concepts/gcroots.html> | 고침 |
+| `2-summary.md`:223 | 질문정답 | 적용 1 의 4번에 "NMT 합계와 RSS는 집계 기준이 달라 차이가 보통 있다. 그 차이가 계속 벌어지면 NMT가 못 보는 메모리를 의심하고 매핑(`/proc/<pid>/smaps`)을 본다." 를 더함 | 정답 8 의 3번(차이가 벌어지는지 · smaps)이 정리 글에 없었다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 찾지 못했다. 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 38-microbenchmarking
+
+본 것: `2-summary.md` 269줄 · `1-question.md` 19줄 · `3-answer.md` 80줄.
+
+대조한 출처: JMH 1.37 `Defaults.java`(`WARMUP_ITERATIONS = 5` · `WARMUP_TIME = 10초` · `MEASUREMENT_ITERATIONS = 5` · `MEASUREMENT_FORKS = 5` · `THREADS = 1` · `Mode.Throughput`) · `Level.java`("HERE BE DRAGONS" · "only usable for benchmarks taking more than a millisecond" · "(coordinated) omission") · `ProfilerFactory.java`(`perfasm`) · `BaseRunner.java`("Use non-forked runs only for debugging purposes") · jmh-samples 의 08 · 09("You will see measureWrong() running on-par with baseline()") · 10 · 11("the loop is heavily unrolled/pipelined") · 12("different tests can mix their profiles together") · 그 저장소의 커밋 기록. JMH 의 가장 새 태그는 지금도 1.37 이다. 다시 계산: 37.475 ± 16.724 = [20.751, 54.199] · 16.724 ÷ 37.475 = 45% · √(17² + 5²) = 17.7.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:52 | 이해 | "실제로는 아무 일도 안 하는 것처럼 보이도록 비용이 작게 설계됐다." → "실제로 하는 일은 거의 없어서 비용이 작다." | Blackhole 은 "쓰이는 것처럼" 보이게 하는 물건인데 문장은 "아무 일도 안 하는 것처럼 보이도록"이라 앞 문장과 거꾸로 읽혔다 | 고침 |
+| `2-summary.md`:169 | 이해 | "JIT가 값의 사용을 증명할 수 없게 설계된다." → "JIT가 "이 값은 안 쓰인다"고 증명할 수 없게 설계된다." | DCE 는 "쓰이지 않음"을 증명해야 지운다 — 막아야 하는 것은 그 증명이다. 앞의 문장은 방향이 뒤집혀 있었다 | 고침 |
+| `2-summary.md`:66 | 낡음 | 코드의 주석 "(샘플은 double·Math.PI, 여기서는 int·42)" → "(JMH 1.37의 샘플은 double·Math.PI, 여기서는 int·42 — master의 샘플도 2024-12부터 int·42)" | 근거 목록이 가리키는 `master` 의 `JMHSample_08` · `_10` 은 2024-12-13 의 커밋 "7903641: JMH: Rework samples to avoid excess double and volatile cases"부터 `int x = 42` · `d * d / 42` 다. 태그 1.37 의 샘플은 `double x = Math.PI` 그대로다 — <https://github.com/openjdk/jmh/blob/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_10_ConstantFold.java> | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실: 찾지 못했다. 질문의 글은 고치지 않았다.
+- 알아 둘 것: `master` 의 `JMHSample_10` 은 주석의 차례가 바뀌어 "this field could be final"이 먼저 온다(1.37 은 "convert this field to local variable"이 먼저) — 정답 3 이 둘을 다 적어 어긋나지 않는다.
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 39-async-io-gains-and-limits
+
+본 것: `2-summary.md` 287줄 · `1-question.md` 19줄 · `3-answer.md` 87줄.
+
+대조한 출처: JEP 444("The scalability of server applications is governed by Little's Law" · "They exist to provide scale (higher throughput), not speed (lower latency)" · 이득 조건 둘 · 고정의 두 경우 "inside a synchronized block or method" · "a native method or a foreign function" · "The scheduler does not compensate for pinning by expanding its parallelism" · "compensate for the capture of the OS thread by temporarily expanding the parallelism of the scheduler" · "work-stealing ForkJoinPool that operates in FIFO mode" · "stack chunk objects" · `jdk.VirtualThreadPinned` "enabled by default, with a threshold of 20ms" · `jdk.tracePinnedThreads`) · JEP 491(Release 24 · 네이티브 코드를 거친 블로킹은 여전히 고정) · HikariCP `dev` 의 README(`connectionTimeout` "Default: 30000" · "Lowest acceptable connection timeout is 250 ms" · `maximumPoolSize` "Default: 10") · `HikariPool.java`(`" - Connection is not available, request timed out after "` … `"(total=" … ", active=" … ", idle=" … ", waiting="`) · `MicrometerMetricsTracker.java`(`hikaricp`) · Reactor Netty `LoopResources.java`(`Math.max(Runtime.getRuntime().availableProcessors(), 4)`). 다시 계산: 10000 ÷ 5.10 = 1961 · 15944 ÷ 1962 = 8.1 · 13375 ÷ 1962 = 6.8 · 20878 ÷ 1962 = 10.6 · 10 × (300 ÷ 20) = 150 · 100 × 50ms ÷ 2 = 2.5초 · 3706 × 64KB ≈ 232MB · 6000 × 0.2 ÷ 200 = 6초.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:262 | 이해 | "줄던 대기 시간은 사라질 수 있다." → "줄 서서 기다리던 시간은 사라질 수 있다." | "줄던"은 뜻이 통하지 않는다. 같은 글의 6줄 · 99줄이 "줄 서서 기다리던 시간이 사라지면" · "줄 서서 기다린 시간이 없어졌기 때문"이라 적는다 | 고침 |
+| `2-summary.md`:237 | 질문정답 | 장애 2 의 대처에 "풀부터 키우면 병목이 DB의 CPU·락으로 다시 옮겨 갈 뿐이고, 인스턴스 수 × 풀 크기가 DB의 연결 한도를 넘을 수도 있다." 를 더함 | 질문 10 이 "풀 크기를 키우는 것이 왜 첫 대처가 아닌가"를 묻고 정답 10 이 이 둘을 답하는데, 정리 글에는 "DB가 감당하는지 본다"만 있었다 | 고침 |
+| `3-answer.md`:84 ~ 87 | 구조 | 정답 파일의 끝에 빈 `## 복습 기록` 표가 있다(복습 기록은 질문 파일의 것이다). 지우는 안 | 제목 줄을 지우는 일이라 고치지 않았다. 같은 영역의 21 · 22 · 41 · 42 의 정답 파일에도 같은 절이 있다 | 제안 |
+| `2-summary.md`:101 · `3-answer.md`:33 | 질문정답 | 실험 C 의 실패 수의 범위를 정리 글은 "3회 1,840~1,850", 정답은 "4회 1,840~1,850"으로 적는다 | 실험 기록이라 어느 쪽이 맞는지 알 수 없다(같은 글의 A · B 는 "4회", 실험 목록은 "3회") | 확인하지 못함 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 찾지 못했다(가상 스레드의 고정을 "JDK 21"로 못 박아 적었고, `jdk.tracePinnedThreads` 의 명령에도 "JDK 21:" 이 붙어 있다 — JEP 491 은 이 속성이 더는 필요 없다고 적는다). 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 1.
+
+### 40-batching-and-round-trips
+
+본 것: `2-summary.md` 364줄 · `1-question.md` 19줄 · `3-answer.md` 86줄.
+
+대조한 출처: Redis 문서 "Redis pipelining"("if the RTT time is 250 milliseconds … even if the server is able to process 100k requests per second, we'll be able to process at max four requests per second" · "many commands are usually read with a single read() system call, and multiple replies are delivered with a single write() system call" · "eventually reaches 10 times the baseline" · "for instance 10k commands") · PostgreSQL 17 문서 14.4("COPY is almost always faster than using INSERT, even if PREPARE is used and multiple insertions are batched into a single transaction") · 28.4 "Asynchronous Commit"("the most recent transactions may be lost if the database should crash" · "for short transactions this delay is a major component of the total transaction time") · pgjdbc 문서(`reWriteBatchedInserts` "Default false … this provides 2-3x performance improvement" · "With the extended query protocol a statement is limited to 65535 bind parameters") · MySQL 8.4 문서 "Packet Too Large"(원문이 `curl` 에 403 이라 요약 도구로 받았다 — "issues an ER_NET_PACKET_TOO_LARGE error and closes the connection" · "default … 64MB" · mysql 클라이언트 "16MB" · "1GB") · DataLoader README("a single frame of execution (a single tick" · "The Array of values must be the same length as the Array of keys" · `maxBatchSize` `Infinity` · `batchScheduleFn: callback => setTimeout(callback, 100)`) · Kafka 4.1 `ProducerConfig.java`(`BATCH_SIZE_CONFIG … 16384` · `LINGER_MS_CONFIG … 5`) · MySQL Connector/J `PropertyDefinitions.java`. 다시 계산: 16567 ÷ 5000 = 3.313 · 14461 ÷ 5000 = 2.892 · 14461 ÷ 812 = 17.8 · 14441 ÷ 966 = 14.9 · 98425.20 ÷ 11504.83 = 8.6 · 222717.16 ÷ 11504.83 = 19.4 · 143062 ÷ 15676 = 9.1 · 218341 ÷ 15676 = 13.9 · 150 ÷ 75 = 2.0 · 1500 ÷ 137 = 10.9 · 100 ÷ 5000 = 20ms · 3 ~ 4ms × 10만 = 5 ~ 6.7분.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:189 | 사실 | "다른 드라이버(예: MySQL Connector/J)는 설정에 따라 실패 뒤에도 계속 실행할 수 있다 [?]" → "다른 드라이버는 다르게 움직일 수 있다. 예를 들어 MySQL Connector/J에는 한 문장이 실패해도 배치의 나머지를 계속 처리할지 정하는 `continueBatchOnError` 설정이 있고 기본값이 `true`다(Connector/J 소스 `PropertyDefinitions.java`)" | 글이 `[?]` 로 남긴 것을 소스로 확인했다: `new BooleanPropertyDefinition(PropertyKey.continueBatchOnError, DEFAULT_VALUE_TRUE, …)` · 풀이 "Should the driver continue processing batch commands if one statement fails. The JDBC spec allows either way." — <https://github.com/mysql/mysql-connector-j/blob/trunk/src/main/core-api/java/com/mysql/cj/conf/PropertyDefinitions.java> | 고침 |
+
+- 문장 다듬기: 0줄.
+- 질문정답 · 낡음: 찾지 못했다(Kafka 는 "4.1", PostgreSQL 은 "17", MySQL 은 "8.4"로 못 박아 적었다). 질문의 글은 고치지 않았다.
+- 알아 둘 것: pgjdbc 문서에 `reWriteBatchedInsertsSize`(한 문장으로 합치는 행 수의 상한 — 기본은 min(65535 ÷ 행의 파라미터 수, 32768))가 새로 생겼다. 글의 65535 한도와 어긋나지 않아 더하지 않았다.
+
+갈래별 수 — 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 08 의 합
+
+- 읽은 줄: 1,995줄(다섯 주제 × 세 파일).
+- 고친 것: 사실 1 · 질문정답 5 · 낡음 1 · 이해 3 · 문장 1줄. 제안 1 · 확인하지 못함 1. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 37 의 한 줄만 고쳤고 나머지는 모두 `2-summary.md` 다.
+- 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
+- 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(9 · 10 · 10 · 10 · 10)와 파일 목록이 그대로다.
+
+### 다음 묶음이 알아야 할 것 (묶음 08 뒤)
+
+- 이 묶음도 틀린 수치는 없었다. 찾은 것은 거의 **정답에만 있는 답**(다섯)과 **방향이 뒤집힌 풀이 문장**(38 의 Blackhole 둘 · 39 의 "줄던")이다. 용어를 한 줄로 푼 문장은 "무엇이 무엇을 못 하게 하는가"의 방향을 따로 읽어 본다.
+- 코드 블록에 `# ` 로 시작하는 주석 줄을 새로 더하면 불변식 1 의 기계 확인(`^[-+]#{1,6} `)에 걸린다 — 명령의 뒤에 붙여 쓴다.
+- 21 · 22 · 39 · 41 · 42 의 `3-answer.md` 끝에 빈 `## 복습 기록` 절이 있다(제목 줄이라 지우지 않고 제안으로 남긴다).
+- `dev.mysql.com` 은 `curl` 에 403 이다(요약 도구로는 열린다 · Connector/J 의 설정은 GitHub 의 `mysql/mysql-connector-j` 소스로 대조할 수 있다). `help.eclipse.org` · `openjdk.org` · `redis.io` · `jdbc.postgresql.org` · `www.postgresql.org` · `www.brendangregg.com` 은 `curl` 로 열린다.
+- 판이 올라간 것: async-profiler 4.6(글은 4.5 로 못 박음) · JMH 는 여전히 1.37 이지만 `master` 의 샘플 코드는 2024-12 에 바뀌었다(샘플을 "그대로" 옮겼다는 문장은 태그와 `master` 를 둘 다 본다). 42-cold-start 가 JIT 워밍업 · JMH 를 다시 다루면 받아 둔 JMH 파일을 쓰면 된다.
+
+### 다른 영역에 알릴 것 (묶음 08)
+
+- 없음. (`continueBatchOnError` 와 `JMHSample` 을 `cs/` · `languages/` · `playground/` 에서 찾아보았다 — 앞의 것은 40 에만 있고, 뒤의 것은 38 과 `cs/language/22-ir-and-optimization` 의 정답 한 줄(`JMHSample_10_ConstantFold` 의 이름만 — 바뀐 샘플 코드에 기대지 않는다)에 있다.)
