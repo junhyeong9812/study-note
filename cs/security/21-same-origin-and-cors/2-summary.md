@@ -12,7 +12,7 @@
 ```
 
 - *출처(origin)*: `scheme + host + port` 세 요소. 하나라도 다르면 다른 출처(RFC 6454).
-  - `http`·`https` 같은 URL 기준이다. `data:` 등은 이 튜플 대신 고유 식별자(불투명 출처)를 받는다(RFC 6454 §4).
+  - 이 세 요소로 출처가 정해지는 것은 `http`·`https`처럼 호스트가 있는 URL이다. `data:` 등은 이 튜플 대신 고유 식별자(불투명 출처)를 받는다(RFC 6454 §4).
   - 흔한 오해: "포트만 다르면 같은 출처." 포트도 출처의 일부다. `https://a:443`과 `https://a:8443`은 다르다.
 - *SOP(Same-Origin Policy, 동일 출처 정책)*: 한 출처의 문서·스크립트가 다른 출처의 리소스를 **읽는** 것을 기본 차단한다.
 - *CORS(Cross-Origin Resource Sharing)*: 서버가 특정 교차 출처에 읽기를 **허용**한다고 응답 헤더로 선언하는 완화 규약(WHATWG Fetch).
@@ -161,7 +161,7 @@ CorsConfigurationSource corsConfig() {
 - **현상**: 로그인 세션이 있는데 교차 출처 API가 비인증으로 처리된다.
 - **보이는 형태**: 요청에 쿠키 없음, 또는 `ACAO: *`로 응답이 거부됨.
 - **원인**: 클라이언트가 `credentials: 'include'`를 안 줬거나, 서버가 `*`/`ACAC` 누락.
-- **대처**: 클라 `credentials: 'include'`, 서버 정확한 출처 + `ACAC: true` + `Vary: Origin`. 쿠키 자체는 `SameSite=None; Secure`여야 교차 사이트에 실린다(20번).
+- **대처**: 클라 `credentials: 'include'`, 서버 정확한 출처 + `ACAC: true` + `Vary: Origin`. 쿠키 자체는 `SameSite=None; Secure`여야 교차 사이트에 실린다(20번). 제3자 쿠키를 막는 브라우저(Safari의 기본 설정 등)에서는 그렇게 해도 실리지 않는다.
 
 ### 4. ⚠ Origin 반사 + credentials = 전면 노출
 
