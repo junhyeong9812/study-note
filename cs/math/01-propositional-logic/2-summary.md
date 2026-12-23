@@ -21,7 +21,7 @@
 실무 예:
 - `if (!(isOwner && !isLocked)) throw forbidden;`를 읽기 쉽게 바꾸다가 경계 두 줄이 사라져 남의 문서를 수정할 수 있게 된다.
 - `user.isAdmin() && user != null`처럼 순서를 바꾸자 `NullPointerException`이 난다.
-- "필요한 역할을 전부 가졌나"를 `required.stream().allMatch(...)`로 쓰고, 설정 누락으로 `required`가 비자 누구나 통과한다.
+- "필요한 역할을 전부 가졌나"를 `required.stream().allMatch(...)`로 쓰고, 설정 누락으로 `required`가 비어서 누구나 통과한다.
 
 ## 동작·원리
 
@@ -102,7 +102,7 @@
 - *충족 가능(satisfiable)*: 참이 되는 대입이 하나라도 있는 식. *타당(valid)*: 어느 대입에서도 참인 식(MCS 3.3.2).
 - 두 식 F·G가 동치인지는 `F IFF G`가 타당한지와 같다(MCS 3.3.2). 그래서 "리팩터링 전후 조건이 같은가"는 SAT 문제로 바꿀 수 있다: `F XOR G`가 충족 불가능하면 같다.
 - 변수가 많으면 진리표는 2^n으로 커진다. 30개면 10억 줄이 넘는다(MCS 3.4.2). SAT를 다항 시간에 푸는 방법은 알려져 있지 않다(MCS 3.5) → [algorithm/40-complexity-p-np](../../algorithm/40-complexity-p-np/2-summary.md).
-- 실무 조건식은 변수가 대개 몇 개라 전수 검사로 충분하다(아래 실험).
+- 실무 조건식은 변수가 대개 몇 개라 전수 검사로 충분하다(아래 실험). 변수가 수십 개로 늘거나 조건이 숫자 범위·문자열을 담으면 조합을 다 적을 수 없다. 그때는 SAT 풀이 도구나 속성 기반 테스트(아래 「쓰이는 자료구조·알고리즘」)로 간다.
 
 ### 실험: 진리표 전수로 리팩터링 검사, 단락 평가, 공허한 참
 
@@ -230,12 +230,12 @@ boolean ok = required.stream().allMatch(user.roles()::contains);
 - **현상**: 잠긴 문서를 소유자가 아닌 사람이 수정했다. 또는 미인증 회원이 유료 기능을 썼다.
 - **보이는 형태**: 예외·에러 없음. 감사 로그에 권한 없는 사용자의 성공 요청(200)이 남는다. 리팩터링 커밋 직후부터다.
 - **원인**: `!(a && b)`를 `!a && !b`로 바꿨다. 새 식은 "둘 다 아닐 때만" 거부해 "하나만 만족"하는 두 경우를 통과시킨다(실험 1).
-- **대처**: 원래 식으로 되돌리고, 진리표 전수 테스트를 회귀 테스트로 둔다. 거부 조건 대신 허용 조건을 양(긍정)의 식으로 쓴다(적용 §2).
+- **대처**: 원래 식으로 되돌리고, 진리표 전수 테스트를 회귀 테스트로 둔다. 거부 조건 대신 허용 조건을 부정 없는 식으로 쓴다(적용 §2).
 
 ### 2. 단락 평가 순서에 기댄 null 검사 붕괴 (⚠ 커리큘럼)
 
 - **현상**: 비로그인 요청에서만 500이 난다.
-- **보이는 형태**: 도움말 NPE 메시지(JEP 358). 실행해 보면(OpenJDK 21.0.12, `Npe.java`) `javac -g`로 컴파일한 클래스는 `Cannot invoke "Npe$User.isAdmin()" because "u" is null`, `-g` 없이(또는 `java Npe.java` 소스 실행) 컴파일하면 `... because "<parameter1>" is null`이다. 변수 이름은 디버그 정보가 있을 때만 나온다.
+- **보이는 형태**: 무엇이 null인지 알려 주는 NPE 메시지(Helpful NullPointerExceptions, JEP 358). 실행해 보면(OpenJDK 21.0.12, `Npe.java`) `javac -g`로 컴파일한 클래스는 `Cannot invoke "Npe$User.isAdmin()" because "u" is null`, `-g` 없이(또는 `java Npe.java` 소스 실행) 컴파일하면 `... because "<parameter1>" is null`이다. 변수 이름은 디버그 정보가 있을 때만 나온다.
 - **원인**: `u != null && u.isAdmin()`을 "가독성"이나 "조건 정렬" 이유로 `u.isAdmin() && u != null`로 바꿨다. 또는 `&&`를 `&`로 바꿨다. 논리값으로는 같지만 평가 순서가 달라 가드가 사라진다(실험 3).
 - **대처**: 가드를 맨 앞에 두고 `&&`·`||`만 쓴다. `Objects.requireNonNull`이나 `Optional`로 null 가능성을 타입·입구에서 끊는다. 정적 분석 도구의 null 경고를 켠다.
 
