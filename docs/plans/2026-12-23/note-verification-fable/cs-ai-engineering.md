@@ -436,7 +436,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:61 | 이해 | "\"목록에 없으면 0\"으로 처리하는 것은 그 관례다" → "논문의 정의가 아니라 구현의 관례다" | "그"가 가리키는 것이 없다. 논문은 "a set of rankings R, each a permutation on 1..\|D\|" 로 둔다 | 고침 |
-| `2-summary.md`:76 | 이해 | 양방향 인코더의 풀이에 한 문장: "양방향"은 인코더가 둘이라는 뜻이고 BERT 의 bidirectional 과 다른 말 | bi-encoder 의 옮김말이 BERT 의 "양방향(bidirectional)"과 겹쳐 읽힌다 — 같은 절에 BERT 가 나온다 | 고침 |
+| `2-summary.md`:76 | 이해 | 양방향 인코더의 풀이에 한 문장: "양방향"은 인코더가 둘이라는 뜻이고 BERT 의 bidirectional 과 다른 말 · (출처 대조로 바로잡음) "인코더가 둘"을 "질의와 문서가 두 갈래로 따로 인코더를 지난다(인코더는 하나를 함께 쓰기도 한다)"로 | bi-encoder 의 옮김말이 BERT 의 "양방향(bidirectional)"과 겹쳐 읽힌다 — 같은 절에 BERT 가 나온다. Sentence Transformers "Cross-Encoders" 쪽: "We pass to a BERT independently the sentences A and B" — 인코더가 꼭 둘은 아니다 <https://sbert.net/examples/cross_encoder/applications/README.html> | 고침 |
 | `1-question.md`:10 · `2-summary.md`:76 | 구조 | 낱말 "양방향 인코더"를 "이중 인코더(bi-encoder)"로 바꾼다 | 질문 6 의 글에 든 낱말이라 바꾸지 않았다 | 제안 |
 | `2-summary.md` "실험 3" 의 자리 | 구조 | 실험 3 이 "적용" 2절 아래에 있으면서 "동작·원리" 2절의 표를 가리킨다. 안: 제목 아래 첫 줄에 "(동작·원리 2절의 A · B 표)"를 밝힌다 | 제목은 바꾸지 않는다 | 제안 |
 
