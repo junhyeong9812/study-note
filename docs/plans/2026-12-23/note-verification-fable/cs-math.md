@@ -251,3 +251,174 @@
 - 06 ~ 10 에서도 MCS 의 번호와 계산된 수는 전부 맞았다. 고칠 것은 수가 아니라 글 사이의 가리킴에서 나왔다 — 다른 글(원고 · 다른 영역)을 따옴표로 옮겨 "틀렸다"고 적은 문장은 그 글의 지금 판을 열어 본다(10 의 넷이 이 꼴이었다).
 - 실험 코드 머리 주석과 "실험 목록"의 `scratchpad/math/…` 경로가 07 ~ 09 에 있었다 — 11 부터도 같은 날 쓴 글이면 남아 있을 수 있다(파일 이름만 남긴다).
 - 「핵심 문장」의 한 줄 요약이 본문 · 정답보다 세게 적힌 곳(08 의 "독립이 필요하다")과, 관찰 줄의 배율 · 오차 범위가 표의 값과 조금 어긋난 곳을 표의 값으로 다시 나눠 본다.
+
+## 묶음 03 (주제 11 ~ 17) — 2026-12-23
+
+기준: `origin/main` a6b11ef7 · 묶음 02 의 끝 cb16a3ef 위에서 · 검사기 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL. 이 일곱 주제에도 `4-study.md` 는 없다(세 파일만 보았다).
+
+돌리지 못한 것: Java 21 실험(`Mod11.java` · `HmStride.java` · `Prng.java` · `LinAlg.java` · `Codes.java` · `Numeric.java` · `FloatAgg.java` · `Par.java` · `MathTriage.java` · `PidKeys.java` · `RowTol.java` · `RunStack.java`)과 Node 22 실험(`sortshuffle.js`)은 다시 돌리지 않았다(이 PC 에는 JDK 8 · Node 18 뿐이다). 결정적인 수는 Python 3.12.3 · gcc 13.3.0 으로 다시 계산해 대조했고, 시간 · 시드에 달린 값은 앞뒤가 맞는지만 보았다. 실험 기록의 수는 고치지 않았다(11 의 Python 대화형 출력 두 줄은 같은 판으로 돌려 꼴만 바로잡았다 — 아래 표).
+
+다시 돌려 글과 같았던 것(같은 판): `entropy.py` 의 핵심(시드 2026 의 무기억 4기호 218,609 / 263,115 B · 쌍 구조 238,235 / 165,354 B · 한 기호 1MB → 1,004 B · 0 ~ 255 반복 1,024,000 B → 4,311 B · raw DEFLATE 263,004 B · `Z_HUFFMAN_ONLY` 234,539 B · 무작위 1MB → +328 B) · `kahan.c`(`-O2` 101000000.000000 · `-O2 -ffast-math` 100999999.940395 · `gcc -S` 의 `subsd` 3 대 0) · `(1 − cos x)/x²` 의 여섯 값 · `uniq.c` 의 최솟값 34,316,557.
+
+이 묶음에서 새로 연 출처(MCS · JLS 21 의 15장은 묶음 01 의 표와 같다):
+
+| 줄임 | 출처 |
+|---|---|
+| jdk21u | 공식 저장소 `openjdk/jdk21u` 의 `Random.java` · `Math.java` · `Collections.java` · `SplittableRandom.java` · `ThreadLocalRandom.java` · `RandomGenerator.java` · `BigInteger.java` · `DoubleStream.java` · `TimSort.java` |
+| 옛 JDK | 공식 저장소 `openjdk/jdk7u` · `jdk8u` · `jdk10u` · `jdk11u` 의 `TimSort.java` · `jdk8u` 의 `LayoutComparator.java` |
+| JLS 4 | <https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html> |
+| Python | <https://docs.python.org/3/reference/expressions.html> · <https://docs.python.org/3/library/math.html> · <https://docs.python.org/3/library/functions.html> · 3.12.3 의 `random` 모듈 문서 문자열 |
+| pgvector | 공식 저장소 `pgvector/pgvector` 의 `README.md` |
+| SBERT | <https://sbert.net/examples/sentence_transformer/training/multilingual/README.html> |
+| Goldberg | <https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html> |
+| Shannon | 1948 논문의 공개 사본(대학 수학과 자리의 PDF) |
+| Crossref | `api.crossref.org/works/<doi>` — Hamming 1950 · Peterson · Brown 1961 · de Gouw 외 2015 |
+| RAS | <https://docs.kernel.org/admin-guide/RAS/main.html> |
+| DSA-1571 | <https://lists.debian.org/debian-security-announce/2008/msg00152.html> |
+| NVD | NVD API 의 CVE-2008-0166 |
+| SSLkeys | <https://wiki.debian.org/SSLkeys> |
+| debian-security | <https://lists.debian.org/debian-security/2008/05/msg00271.html> |
+| Oracle 호환성 | <https://www.oracle.com/java/technologies/compatibility.html> |
+| JDK 7 | <https://openjdk.org/projects/jdk7/> |
+| JBS | `bugs.openjdk.org` 의 JDK-6804124 · 7075600 · 8048887 · 8072909 · 8203864 — 원 사이트는 오늘도 오류 페이지를 내서 Internet Archive 사본으로 읽었다 |
+| 블로그 | de Gouw 의 2015-02-24 글 — 원 사이트가 자동 요청을 막아 Internet Archive 사본으로 읽었다 |
+| arXiv | arXiv API 의 1805.08612 |
+
+### 11-modular-arithmetic
+
+본 것: `2-summary.md` 314줄 · `1-question.md` 18줄 · `3-answer.md` 71줄(전부).
+
+대조해 맞은 것: MCS 정리 9.1.4(Division Theorem — "0 ≤ r < |d|") · 정리 9.2.2 와 9.2.2 절 The Pulverizer · 9.6 의 합동 정의와 보조정리 9.6.1 · 9.6.4 · 보조정리 9.7.1 과 "the ring of integers modulo n" · 정리 9.9.5(세 조건이 같다 · k ∈ [0..n)) · 정리 9.10.3 · 9.11 의 절 이름. JLS 21 의 4.2.2 "The integer operators do not indicate overflow or underflow in any way" · 15.17.2 의 "Overflow occurs in this case, but no exception is thrown" · 예제 15.17.3-1. Python 참조 6.7 의 "always yields a result with the same sign as its second operand (or zero)" · `x == (x//y)*y + (x%y)`(절 번호도 오늘 6.7 그대로). jdk21u `Math.java` 의 "the result is that same value, which is negative" · `absExact` 의 `@since 15` · `BigInteger.modPow` 의 예외 조건("m ≤ 0 or the exponent is negative and this BigInteger is not relatively prime to m") · `RandomGenerator.nextInt(int)` 의 "the result is re-calculated by invoking nextInt() until …" · `Random.nextInt(int)` 의 "It rejects values that would result in an uneven distribution".
+
+다시 계산해 같았던 수: `isqrt(2^63 − 1)` = 3,037,000,499 · (3,037,000,500)² > 2^63 − 1 · 8^7 mod 9 = 8(n = 9, k = 8 의 우연한 역원) · 바이트 % 10 의 26 / 25 · `floorMod(MIN_VALUE, 10)` = 2 · `MIN_VALUE % 10` = −8 · 간격 8 의 칸 수 8 · 61 · 15 와 256 / 8 = 32.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:190 | 사실 | `>>>` 줄 아래 출력 "2 -3 -2 (-3, 2) 5" → "(2, -3, -2, (-3, 2), 5)" | 쉼표로 이은 식은 튜플이라 대화형 창은 괄호와 쉼표를 붙여 찍는다. 글과 같은 Python 3.12.3 으로 그 줄을 돌려 "(2, -3, -2, (-3, 2), 5)"를 보았다(값은 같고 꼴만 다르다) | 고침 |
+| 3-answer.md:19 | 사실 | "2 -3 -2" → "(2, -3, -2)" | 위와 같음 | 고침 |
+| 2-summary.md:145 | 이해 | "`Mod11.java` 핵심(전체는 scratchpad `math/04/Mod11.java`):" → "`Mod11.java` 핵심:" | 읽는 이가 갈 수 없는 작업 자리 낱말(묶음 01 · 02 와 같은 꼴) | 고침 |
+| 2-summary.md:305 | 확인하지 못함 | CLRS 3판 31장의 절 번호(31.2 · 31.4 · 31.6 · 31.7) | 교재 본문을 열 수 없다. 고치지 않음 | 확인하지 못함 |
+
+문장 다듬기: 0줄. 정답 9 의 "앞의 약 20억 개는 과거"와 "순번이 int 범위를 넘어 감겨도 연속성이 유지된다"는 정리 글에 없고 이어진 주제(`database/16-mvcc` · `data-structure/25-ring-buffer`)에 있는 풀이다 — 질문이 "(연결)"이라 그대로 두었다.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 12-randomness-and-prng
+
+본 것: `2-summary.md` 339줄 · `1-question.md` 18줄 · `3-answer.md` 62줄(전부).
+
+대조해 맞은 것: jdk21u `Random.java` 의 "its period is only 2^48" · Knuth 3.2.1 인용 · "Instances of java.util.Random are not cryptographically secure. Consider instead using java.security.SecureRandom" · `this(seedUniquifier() ^ System.nanoTime())` · `nextDouble` 의 `(((long)(next(Double.PRECISION - 27)) << 27) + next(27)) * DOUBLE_UNIT` · `nextInt(bound)` 주석의 "known to have short periods in the sequence of values of their low-order bits". `Math.java` 의 `RandomNumberGeneratorHolder`. `Collections.java` 의 `swap(list, i-1, rnd.nextInt(i))` 와 "All permutations occur with equal likelihood". `SplittableRandom` · `ThreadLocalRandom` 의 "with period 2^64" · "not cryptographically secure" · `java.util.secureRandomSeed` 와 `SecureRandom.getSeed(8)`. `RandomGenerator.java` 의 "The default implementation selects L32X64MixRandom". Python 3.12.3 `random` 문서 문자열의 "The period is 2**19937-1". SSLkeys 의 "32767 possible random number streams per architecture".
+
+다시 계산해 같았던 수: 17! = 3.557×10¹⁴ > 2^48 = 2.815×10¹⁴ > 16! · 1000·(1 − 0.999^100) = 95.2 · 0 < d < 2^22 에서 |a·d mod 2^48| 의 최솟값 34,316,557 > 2^21(C 로 전수) · 2^22 / 2^27 = 1/32 · 잘못된 셔플의 경로 수 4 · 5 · 5 · 5 · 4 · 4 와 25% · Fisher–Yates 의 벗어남 최대 905 · JS 셔플의 2.2배 · 0.38배 · 칸 최대 3 ~ 5 의 94.8% · n ≥ 3 에서 n!이 n^n 을 나누지 못하는 까닭.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:95 · 199 · 335 · 336 · 339 | 이해 | "scratchpad/math/07/e12/Prng.java" → "Prng.java" · "scratchpad/math/07/e12/sortshuffle.js" → "sortshuffle.js" · "scratchpad/math/adj-07/uniq.c" → "uniq.c"(다섯 곳 — 실행 명령은 그대로) | 작업 자리 낱말 | 고침 |
+| 2-summary.md:161 · 220 · 327 · 328 | 확인하지 못함 | Knuth 3.4.2 의 Algorithm P · R 과 CLRS 3판 5.3 · 연습문제 5.3-3 의 본문 | 책 본문을 열 수 없다(글도 `[?]` · "장 단위 인용"). 고치지 않음 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 5 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 13-linear-algebra-essentials
+
+본 것: `2-summary.md` 334줄 · `1-question.md` 18줄 · `3-answer.md` 70줄(전부).
+
+대조해 맞은 것: pgvector README 의 연산자 표(`<->` Euclidean distance · `<#>` negative inner product · `<=>` cosine distance · `<~>` Hamming) · "If vectors are normalized to length 1 (like OpenAI embeddings), use inner product for best performance" · "By default, pgvector performs exact nearest neighbor search, which provides perfect recall" · "trades some recall for speed. Unlike typical indexes, you will see different results for queries after adding an approximate index" · 함수 `vector_norm` · `l2_normalize`. SBERT 의 "The student model is supposed to mimic the teacher model". 같은 저장소의 `data-structure/25-spatial-index` · `25-ring-buffer`(번호가 같은 두 폴더가 모두 있다).
+
+다시 계산해 같았던 수: 영화 예의 내적 8 · 2 와 코사인 1.0 · 0.70 · 그림의 √10 · √5 · 0.71 · 표의 노름 1.41 · 8.06 · 12.17 과 코사인 1.000 · 0.702 · 0.116 · 2 − 2cos θ · 행렬 크기 2 · 33 · 134 MB · 비율 1.6 · 6.9 · 9.5 · 7.7 · 재실행의 1.9배 · 8.0배 · 178.2 / 13.2 = 13.5 · N·d 의 128만 · 1,280만 · 5,120만 · 128.23 / 33.62 = 3.8.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:18 | 이해 | "편수를 각자의 총량으로 나눠 **방향만** 비교하면(코사인)" → "편수를 각자의 벡터 길이(노름 — 아래 1절)로 나눠 **방향만** 비교하면(코사인)" | 코사인은 본 편수의 합(2편 · 13편)이 아니라 벡터의 길이(√2 · √65)로 나눈다. 총량으로 나누면 같은 줄의 1.0 · 0.70 이 나오지 않는다(1절의 식 `x·y / (|x|·|y|)`) | 고침 |
+| 2-summary.md:75 | 이해 | "저장할 때 길이 1로 나눠 두는 것(정규화)" → "저장할 때 자기 길이로 나눠 길이 1로 만들어 두는 것(정규화)" | 나누는 수는 1 이 아니라 벡터의 길이다(바로 아래 상자 `u = v / |v|`) | 고침 |
+| 2-summary.md:20 ~ 21 | 구조 | 제안: "똑같은 구조다.\" 바로 뒤에 "실무 예:"가 와서 무엇이 똑같은지를 말하는 문장이 없다. "검색도 문서를 벡터로 바꿔 같은 계산을 한다 — 내적이면 긴 문서가, 코사인이면 주제가 같은 문서가 이긴다" 같은 다리 문장을 한 줄 넣는 안 | 11 · 12 · 17 의 같은 자리와 견줌(묶음 02 의 10 과 같은 꼴) | 제안 |
+| 2-summary.md:55 · 329 | 확인하지 못함 | Strang 교재의 장 번호 | 책을 열 수 없다(글도 `[?]`). 고치지 않음 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 14-information-theory-basics
+
+본 것: `2-summary.md` 357줄 · `1-question.md` 18줄 · `3-answer.md` 61줄(전부).
+
+대조해 맞은 것: Shannon 1948 의 정리 9("Let a source have entropy H (bits per symbol) and a channel have a capacity C … It is not possible to transmit at an average rate greater than C/H") · 그 뒤의 예 부호 0 · 10 · 110 · 111. Crossref 의 Hamming 1950(BSTJ 29(2) 147–160) · Peterson · Brown 1961(Proc. IRE 49(1) 228–235). pgvector README 의 `<~>`. RAS 문서의 "can but must not necessarily be a predictor of future UE events" · "preventive maintenance and proactive part replacement of memory modules exhibiting CEs can reduce the likelihood …" · `ce_count` · `ue_count` 의 sysfs 자리.
+
+다시 계산해 같았던 수: 엔트로피 1.75 · 크래프트 합 1 · H₀ 하한 넷(20,411 · 10,430 · 218,609 · 238,235) · 쌍 구조의 H₀ 1.906 과 125,000 B · 1.875 bit × 100만 / 8 = 234,375 · 2^n − 1 · 2^(1−k) 와 0.2% · 검출 d − 1 · 정정 ⌊(d − 1)/2⌋ · 1 ⊕ 2 ⊕ 3 = 0 · 2^−32 = 2.3×10⁻¹⁰ 과 10¹⁰ 개의 2.3 · 길이 r + 1 버스트의 2^−(r−1) · C(512, 2) = 130,816 · 112 · 336 · 128 · 448 · 이항 표준편차 62 · 한 바이트만 바뀌는 경우의 모의 계산(100만 번에 14 ~ 20건).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:111 | 이해 | "나머지 약 12%는" → "나머지 약 12%(허프만만 쓴 234,539 B에서 기본 설정 263,004 B까지 — H₀ 하한을 기준으로 하면 약 13%)는" | 앞의 "약 7%"는 H₀ 하한(218,609 B) 대비이고 "약 12%"는 허프만만 쓴 크기 대비라 기준이 달랐다. 7 + 12 는 관찰 2 의 "20% 크다"와 맞지 않는다(같은 기준으로는 7.3 + 13.0 = 20.3%). 두 수 모두 다시 돌려 확인했다 | 고침 |
+| 2-summary.md:232 | 이해 | "세 자리가 모두 겹치거나 원래 값으로 바뀌어야 해서" → "고른 네 자리가 모두 한 바이트에 겹치거나, 겹치지 않은 자리가 원래 값으로 바뀌어야 해서" | 실험은 "무작위 위치 4곳"을 바꾼다(같은 글 219줄). "세 자리"가 무엇인지 글에 없다 | 고침 |
+| 2-summary.md:356 | 이해 | "2차 리뷰 판정 확인(Python …)" → "추가 확인(Python …)" | 읽는 이가 알 수 없는 작업 과정 낱말 | 고침 |
+| 2-summary.md:21 ~ 22 | 구조 | 제안: "똑같은 구조다.\" 바로 뒤에 "실무 예:"가 온다. "서버가 주고받는 바이트도 자주 나오는 것이 짧아져야 줄고, 남는 비트가 붙어야 깨진 것을 알아챈다" 같은 다리 문장을 한 줄 넣는 안 | 13 과 같은 꼴 | 제안 |
+| 2-summary.md:63 · 186 ~ 190 · 349 | 확인하지 못함 | Peterson · Brown 1961 의 본문 · Ziv · Lempel 1977 의 본문 | 논문 본문을 열 수 없다(글도 "본문 미열람"). 서지만 Crossref 로 보았다. 고치지 않음 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 15-numerical-stability
+
+본 것: `2-summary.md` 377줄 · `1-question.md` 18줄 · `3-answer.md` 89줄(전부).
+
+대조해 맞은 것: Goldberg 의 정리 8(Kahan Summation Formula — "|δj| ≤ 2ε") · 바로 뒤의 "Using the naive formula …, |δj| < (n − j)ε" · "Each summand is perturbed by only 2ε, instead of perturbations as large as nε" · "An optimizer that believed floating-point arithmetic obeyed the laws of algebra would conclude that C = [T−S] − Y = [(S+Y)−S] − Y = 0, rendering the algorithm completely useless" · "an error by 70 ulps" · 파국적 · 양성 상쇄의 정의. JLS 21 의 15.7.3("may not take advantage of algebraic identities such as the associative law …"). jdk21u `DoubleStream.java` 의 "a function both of the input values as well as the order of addition operations" · "may be implemented using compensated summation" · "may vary on the same input elements" · "Elements sorted by increasing absolute magnitude tend to yield more accurate results". Python 문서의 `math.fsum`("tracking multiple intermediate partial sums" · "the typical case where the rounding mode is half-even") · `sum()` 의 "Changed in version 3.12: Summation of floats switched to an algorithm that gives higher accuracy and better commutativity on most builds".
+
+다시 계산해 같았던 수: `1e16 + 1 == 1e16` · `1e16 + 1.5 == 1e16 + 2` · `(1e16 + 1) + 1` 과 `1e16 + (1 + 1)` · `ulp(1e16)` = 2 · `ulp(5e9)` = 9.5×10⁻⁷ · `ulp(1e18)` = 128 · `sys.float_info.epsilon` = 2^−52 · 오차 넷(+1.969×10⁻⁴ 등)과 약 400배 · 오름차순 1.3×10⁻⁴ · 내림차순 8.4×10⁻⁴ · float 누적의 약 270만 원 · 분산의 참값 22.5 · |a|/|a − b| ≈ 10¹⁰.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:72 | 질문정답 | "0.5000444503으로 넷째 자리부터 틀렸다" → "0.5000444503으로 소수 다섯째 자리부터 틀렸다" | 참값 0.5000000… 과 0.50004… 는 소수 넷째 자리까지 같고 다섯째 자리(0 대 4)에서 갈린다. 유효 숫자로 세어도 다섯째다. 값은 정리 글의 출력과 같고 같은 식을 Python 으로 돌려도 0.5000444503 이다 | 고침 |
+| 2-summary.md:19 ~ 20 | 구조 | 제안: "똑같은 구조다.\" 바로 뒤에 "실무 예:"가 온다. "double 의 누적합도 눈금이 있는 저울이다 — 누적값이 커질수록 눈금이 커져 작은 항이 사라진다" 같은 다리 문장을 한 줄 넣는 안 | 13 · 14 와 같은 꼴 | 제안 |
+| 2-summary.md:46 · 366 · 367 | 확인하지 못함 | Higham 2판의 장 번호 · Kahan 1965 의 본문 | 책 · 논문을 열 수 없다(글도 `[?]`). 고치지 않음 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 16-math-symptom-index
+
+본 것: `2-summary.md` 405줄 · `1-question.md` 17줄 · `3-answer.md` 65줄(전부).
+
+대조해 맞은 것: 결정 트리와 표의 leaf 표기 `NN-k` 를 01 ~ 15 의 「장애 시나리오와 대처」 제목과 하나씩 맞춰 보았다(전부 맞다). 표에 옮긴 수를 leaf 의 실험 출력과 대조했다 — 03 의 `Near.java`(예외 0 ~ 5회 · 역전 88 ~ 200회 · 26 ~ 200회) · 05 의 4.8만 ~ 10.3만 · `821e` · 02 의 9 대 14 · 2,230회 · 04 의 약 1.1만 · `2/5` · 06 의 3.4 ~ 5.3배 · 1만 / 10만 · 07 의 1% → 15% · 08 의 500배 · 09 의 9.86% · 134 / 205ms · 74% / 47% · 8% · 10 의 3.98 ~ 4.05 → 8.83 ~ 9.17 · 12.7 · 3.98 대 0.203 · 11 ~ 15 의 수(이 묶음에서 본 것). MCS 17.4 "The Birthday Principle".
+
+다시 계산해 같았던 수: 생일 식 0.500(k = 77,163) · PPV 0.0902 · ρ/(1 − ρ) 의 1.5 · 4 · 9 · 19 · N = 50, k = 8 의 균일 충돌 확률 0.446 · 하루 기대 충돌 m·k/N.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:404 | 이해 | "2차 리뷰 판정에서 예외 메시지만 고친 판을 다시 돌려" → "그 뒤 예외 메시지만 고친 판을 다시 돌려" | 읽는 이가 알 수 없는 작업 과정 낱말 | 고침 |
+| 2-summary.md:405 | 이해 | "`skew.py`(2차 리뷰 판정 보조, Python 3.12.3 호스트)" → "`skew.py`(Python 3.12.3 호스트)" | 위와 같음 | 고침 |
+
+문장 다듬기: 0줄. 근거 목록의 "CLRS 3판 5.4(소절 번호는 확인 못 함)"은 글이 스스로 적은 그대로다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 17-math-incidents
+
+본 것: `2-summary.md` 370줄 · `1-question.md` 18줄 · `3-answer.md` 56줄(전부).
+
+대조해 맞은 것: DSA-1571 의 인용 넷(Luciano Bello … · "The first vulnerable version, 0.9.8c-1, was uploaded to the unstable distribution on 2006-09-17 …" · "recreated from scratch" · "all DSA keys ever used …")과 고친 판(0.9.8c-4etch3 · 0.9.8g-9) · 영향 키의 목록 · 날짜 May 13, 2008. NVD 의 설명 문장과 게시 2008-05-13. SSLkeys 의 "seeded only by process ID" · "32767 possible random number streams per architecture. This is (2^15-1)*3 or 98301" · `MD_Update(&m, buf, j);` 두 줄과 "Failing to call MD_Update there means that the pool will never actually get the entropy intended for it". debian-security 의 `~/.rnd` 글. Oracle 호환성 노트의 정렬 항목 전문(RFE 6804124). JDK 7 프로젝트 쪽의 "reached General Availability on 28 July 2011". JBS 다섯 건의 종류 · 영향 판 · 고친 판과 빌드(b70 · b24 · b51 · b20) · 등록과 해결 날짜 · 백포트 · 인용 문장("written in 1997 by Joshua Bloch" · "up to 25 times as fast" · "Get the follow reproduible exception …" · "uses ROW_TOLERANCE conception …" · "the declared length 40 of runLen …" · "is wrong and that it is still possible to make it break") · "duplicates" 링크 넷. 블로그의 인용 일곱("well into the billions" · "weren't able to prove its correctness" · "The intention is that …" · "has not fully restored the invariant" · "more than runLen.length runs are needed" · "last 4 runs" · "opted to increase the allocated runLen") · 날짜 February 24, 2015 · `TestTimSort 67108864` 의 출력 · 85칸과 2^49. Crossref 의 de Gouw 외(273–289 · 저자 다섯). arXiv 1805.08612 의 제목. `TimSort.java` — jdk7u 는 40 · jdk8u · 10u · 11u · 21u 는 49 · `runLen[n-2] <= runLen[n] + runLen[n-1]` 조건은 jdk10u 에 없고 jdk11u 부터 있다 · 21u 주석의 "Integer.MAX_VALUE-4, if array is filled by the worst case stack size increasing scenario … section 4". jdk8u `LayoutComparator.java` 의 `ROW_TOLERANCE = 10` 과 `Math.abs(ay - by) < ROW_TOLERANCE`.
+
+다시 계산해 같았던 수: 32,767 / 2^128 = 9.629×10⁻³⁵ · C(k, 2)/N 의 0.15 · 15.2 · 1525.8 · 서로 다른 키 수 99.8 · 984.9 · 8618.3 · 1 − exp(−4950/32767) = 0.1402 · √(2 ln 2 · 32,767) = 213 · C(10⁵, 2)/2^128 = 1.5×10⁻²⁹ · run 수 38(r₁ = 16, r₂ = 17, r_k = r_{k−1} + r_{k−2} + 1 로 합이 2^31 − 1 을 넘기 전까지) · 스택 [120, 80, 25, 20, 30] 의 병합 차례와 합 275 · 세 점의 순환.
+
+문제 없음.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:169 · 235 | 확인하지 못함 | de Gouw 외 CAV 2015 논문의 본문(4절의 스택 크기 계산) | 논문 본문을 열 수 없다(글도 `[?]`). 서지와 블로그 · 소스 주석으로만 대조했다. 고치지 않음 | 확인하지 못함 |
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 묶음 03 의 합
+
+- 본 줄 수 3,095(일곱 주제의 세 파일).
+- 고침: 사실 2 · 질문정답 1 · 낡음 0 · 이해 13 · 문장 0. 구조 제안 3 · 확인하지 못함 5. 질문의 글은 고치지 않았다.
+- 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변화 없음 · 질문과 정답의 번호 수 같음(16 은 8, 나머지는 9) · 파일 목록 같음.
+- 검사: 검사기 테스트 335 OK · 동기화 테스트 35 OK · `check_notes.py --all` 873 PASS / 0 FAIL · 영역 표 생성기 `--check` 통과.
+
+### 이 영역을 끝내며 알릴 것(묶음 03 뒤)
+
+- 11 ~ 17 에서도 출처의 인용 문장 · 번호 · 계산된 수는 전부 맞았다(17 의 인용 문장도 오늘 받은 원문 · 사본과 글자까지 같다). 고칠 것은 풀이 문장의 낱말과 작업 자리 · 작업 과정 낱말에서 나왔다.
+- "사실 점검 재실행" · "집필 3회"처럼 글을 쓰던 과정을 가리키는 낱말은 13 · 14 · 15 · 17 에 그대로 남겼다(뜻은 통한다). "2차 리뷰 판정"만 풀어 썼다.
+- "똑같은 구조다.\" 뒤에 다리 문장이 없는 꼴이 10 · 13 · 14 · 15 에 있다 — 제안으로만 남겼다.
