@@ -103,7 +103,7 @@ hello
 
 - 리디렉션의 꼴은 `[n]연산자 낱말` 이다. 셸은 이것을 **떼어 낸 뒤** 명령을 실행한다. 표준: "The optional number, redirection operator, and word shall not appear in the arguments provided to the command to be executed"(XCU 2.7). `args a > out.txt b` 가 받은 인자는 `a` · `b` 둘이다.
 - 자리는 어디든 된다. 명령 이름 앞(`> first.txt args c d`)에 적어도 같은 뜻이었다. bash(1) REDIRECTION: "may precede or appear anywhere within a simple command or may follow a command".
-- 번호를 안 적으면 `<` 는 0번(표준 입력), `>` 는 1번(표준 출력)이다(XCU 2.7.1 · 2.7.2). 표준 오류는 2번이고(bash(1): "the standard error output (file descriptor 2)") 늘 번호를 적어 `2>` 로 돌린다.
+- 번호를 안 적으면 `<` 는 0번(표준 입력), `>` 는 1번(표준 출력)이다(XCU 2.7.1 · 2.7.2). 표준 오류는 2번이고(bash(1): "the standard error output (file descriptor 2)") 번호를 적어 `2>` 로 돌린다(번호 없이 둘을 함께 돌리는 `&>` 는 bash 의 문법이다 — (4)절).
 - `both 2> e.txt` 는 2번만 파일로 돌렸다. 1번으로 나간 `표준 출력` 은 화면에 남았다. 오류 문구와 결과를 다른 통로로 내보내는 까닭이 이것이다 — 결과를 파일로 받아도 오류는 화면에 보인다.
 - **번호는 연산자에 붙여 쓴다.** 표준: "with no intervening <blank> characters allowed". `echo hello 2> two.txt` 는 2번을 돌려 파일이 비었고, `echo hello 2 > two.txt` 는 `2` 가 인자가 되어 파일에 `hello 2` 가 들어갔다.
 - 번호는 0 ~ 9 까지를 모든 셸이 받는다(XCU 2.7: "shall support at least 0 to 9, inclusive"). 3번부터는 스크립트가 직접 열어 쓰는 통로다((7)절).
@@ -248,7 +248,7 @@ echo "파일에서 받은 while 뒤 n=$n"
 - bash 의 `|&` 는 `2>&1 |` 의 줄임이다(bash(1): "it is shorthand for 2>&1 |"). 표준에 없고 dash 는 문법 오류로 끝났다(`e6b-pipe-bash.sh`).
 - **파이프라인의 명령은 저마다 서브셸에서 돈다.** 표준: "each command of a multi-command pipeline is in a subshell environment; as an extension, however, any or all commands in a pipeline may be executed in the current environment"(XCU 2.13). 그래서 파이프 뒤의 `while` 안에서 바꾼 `n` 은 반복문이 끝나면 0 이다. 파일에서 받은 `while` 은 지금의 셸에서 돌아 2 가 남았다. 서브셸은 06번 주제가 다룬다.
 - 파이프라인의 종료 상태는 맨 오른쪽 명령의 것이다(03번 주제 (2)절). bash 는 명령마다의 값을 `PIPESTATUS` 배열에 남긴다 — `false | true` 뒤에 `1 0` 이었다(`e6b-pipe-bash.sh`).
-- 읽는 쪽이 먼저 끝나면 쓰는 쪽은 시그널(SIGPIPE)로 끝난다. `yes | head -1` 뒤의 `PIPESTATUS` 는 `141 0` 이었다(같은 스크립트). 이 일의 사고 카드가 [`issue/shell/closed-pipe-sigpipe`](../../../../issue/shell/closed-pipe-sigpipe/2-summary.md)이고 커널 쪽은 `cs/os/30` 이다.
+- 읽는 쪽이 끝난 뒤에도 쓰는 쪽이 계속 쓰면, 그 시그널을 무시하지 않는 한 SIGPIPE 로 끝난다. `yes | head -1` 뒤의 `PIPESTATUS` 는 `141 0` 이었다(같은 스크립트). 이 일의 사고 카드가 [`issue/shell/closed-pipe-sigpipe`](../../../../issue/shell/closed-pipe-sigpipe/2-summary.md)이고 커널 쪽은 `cs/os/30` 이다.
 
 ### (6) here-document — 뒤따르는 줄들이 표준 입력이 된다
 
@@ -276,7 +276,7 @@ hello $name / $(echo sub)
 
 - `<<낱말` 은 다음 줄부터 **그 낱말만 있는 줄**이 나올 때까지를 명령의 표준 입력으로 준다. 표준: "continues until there is a line containing only the delimiter and a <newline>, with no <blank> characters in between"(XCU 2.7.4).
 - 낱말을 인용하지 않으면 안의 줄은 매개변수 확장 · 명령 치환 · 산술 확장을 거친다. 첫 문서에서 `$name` 은 `world`, `$(echo sub)` 는 `sub`, `$((1 + 2))` 는 `3` 이 됐다. 백슬래시는 큰따옴표 안에서처럼 읽혀 `\$name` 은 글자로 남았다.
-- 큰따옴표는 here-document 안에서 특별한 글자가 아니다(2.7.4: "shall not be treated specially within a here-document"). `"$name"` 은 따옴표째로 `"world"` 가 됐다.
+- 큰따옴표는 here-document 안에서 특별한 글자가 아니다(2.7.4: "shall not be treated specially within a here-document"). `"$name"` 은 따옴표째로 `"world"` 가 됐다. 예외는 `$(…)` · `` `…` `` · `${…}` 의 안이다 — 거기서는 큰따옴표가 보통 때처럼 읽힌다.
 - **낱말의 어느 부분이든 인용하면 안의 줄은 확장되지 않는다**("the here-document lines shall not be expanded"). `<<'EOF'` 의 `$name` 은 글자 그대로 나왔다. 다른 프로그램이 읽을 스크립트나 설정을 그대로 넣을 때 이 꼴을 쓴다.
 - `<<-` 는 줄 앞의 **탭**을 지운다. 끝 낱말의 줄도 그렇다. 빈칸은 지우지 않는다("all leading <tab> characters shall be stripped").
 - 끝 낱말과 같은 줄이 본문에 있으면 거기서 끝나 버린다. 그 사고는 [`issue/shell/quoting-expansion-layers`](../../../../issue/shell/quoting-expansion-layers/2-summary.md)에 있다.
@@ -315,7 +315,7 @@ y=2
 - `while read … done < in.txt` 도 같다. 반복문 전체가 파일을 한 번 열고 `read` 가 돌 때마다 다음 줄을 읽는다.
 - **한 번 연 통로는 읽은 자리를 기억한다.** `read … < in.txt` 를 두 번 쓰면 번번이 새로 열어 둘 다 첫 줄을 읽었다. 3번으로 한 번 열고 `<&3` 로 두 번 읽으면 첫 줄과 둘째 줄이 나왔다.
 - **`exec` 에 명령 없이 리디렉션만 주면 지금의 셸에 걸린다.** 표준: "any redirections associated with the exec command shall be made in the current shell execution environment". `exec 3< in.txt` 뒤로는 3번이 열린 채 남고 `exec 3<&-` 로 닫는다.
-- `exec > log.txt 2>&1` 은 그 뒤 스크립트의 모든 출력을 파일로 보낸다. 되돌리려면 먼저 베껴 둔다 — `exec 4>&1` 로 화면을 4번에 남겨 두고, 뒤에 `exec 1>&4 4>&-` 로 되돌린다. 닫은 번호에 쓰면 리디렉션 오류다 — bash 는 `3: Bad file descriptor` 와 함께 1 을, dash 는 2 를 냈다(`e8b-exec-log.sh`).
+- `exec > log.txt 2>&1` 은 그 뒤 스크립트의 표준 출력과 표준 오류를 파일로 보낸다. 되돌리려면 먼저 **둘 다** 베껴 둔다 — `exec 4>&1 5>&2` 로 남겨 두고, 뒤에 `exec 1>&4 2>&5 4>&- 5>&-` 로 되돌린다. 1번만 되돌리면 표준 오류는 계속 파일로 간다. 닫은 번호에 쓰면 리디렉션 오류다 — bash 는 `3: Bad file descriptor` 와 함께 1 을, dash 는 2 를 냈다(`e8b-exec-log.sh`).
 
 ### (8) 프로세스 치환 `<(…)` — 명령의 출력을 파일 이름으로(bash)
 
@@ -377,7 +377,7 @@ diff -> 1
 
 ### 3. 반복문 안의 명령이 반복문의 표준 입력을 먹는다
 
-- `while read -r line; do …; done < in.txt` 안의 명령도 같은 0번을 물려받는다((7)절). 안에서 표준 입력을 읽는 명령이 하나 있으면 남은 줄을 다 가져가 반복이 한 번으로 끝난다. 세 줄짜리 파일에서 `줄: a` 만 찍혔다(`e10-misc.sh`).
+- `while read -r line; do …; done < in.txt` 안의 명령도 같은 0번을 물려받는다((7)절). 안에 표준 입력을 끝까지 읽는 명령(`cat` 같은 것)이 하나 있으면 남은 줄을 다 가져가 반복이 한 번으로 끝난다. 세 줄짜리 파일에서 `줄: a` 만 찍혔다(`e10-misc.sh`).
 - 고치는 법 — 안의 명령에 `< /dev/null` 을 달거나, 목록을 다른 번호로 연다: `while read -r line <&3; do …; done 3< in.txt`. 두 꼴 모두 세 줄이 다 나왔다. `ssh` 에는 같은 일을 하는 `-n` 이 있다(ssh(1): "Redirects stdin from /dev/null").
 
 ### 4. `#!/bin/sh` 스크립트에 `&>` · `|&` · `<<<` · `<(…)` 를 쓴다
