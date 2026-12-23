@@ -306,7 +306,7 @@ rmr("/a") : 부모의 children 에서 링크 하나만 끊으면 서브트리 �
   before                                after
     /                                     /
     +-- a        <- parent.children["a"]  +-- log
-    |    +-- b                                     ("a" 아래 4 개가 통째로 떨어져 나감)
+    |    +-- b                                     ("a" 와 그 아래 3 개가 통째로 떨어져 나감)
     |    |    +-- f.txt
     |    +-- g.txt
     +-- log
@@ -627,7 +627,7 @@ FlatPathFileSystem
 ## 쓰이는 자료구조·알고리즘
 
 - **리눅스/유닉스 파일 시스템(VFS·inode·dentry)** — 디렉터리는 "이름 → inode 번호" 표, inode는 내용과 링크 수를 든다. `ls -l`의 두 번째 열이 이 노트의 `Blob.links`다. `mv`가 같은 파일 시스템 안에서는 디렉터리 항목만 고치는 것이 [3]의 "트리 1"이다.
-- **Amazon S3 류 객체 저장소** — 키 = 전체 경로 문자열, 폴더는 "진짜로는 없다". 접두사(prefix)로 목록을 뽑는 것이 평면 맵의 `ls`이고, "폴더 이름 바꾸기"가 아래 객체 전부 복사·삭제인 것이 `mv` 341이다(범용 버킷 기준 — 계층형 네임스페이스를 가진 저장소는 다를 수 있다 [?]).
+- **Amazon S3 류 객체 저장소** — 키 = 전체 경로 문자열, 폴더는 "진짜로는 없다". 접두사(prefix)로 목록을 뽑는 것이 평면 맵의 `ls`이고, "폴더 이름 바꾸기"가 아래 객체 전부 복사·삭제인 것이 `mv` 341이다(범용 버킷 기준 — S3 디렉터리 버킷은 계층형 네임스페이스를 쓰고, 객체 하나의 이름을 바꾸는 `RenameObject` API가 따로 있다).
 - **git 트리 객체** — 커밋 → 트리 → (이름 → 블롭/트리) 매핑이 `TreeFileSystem`과 같은 모양이고, 내용은 해시로 식별되는 블롭에 따로 있다. 같은 내용을 여러 이름이 가리키는 것이 하드 링크와 같다([27-merkle-tree](../27-merkle-tree/2-summary.md)).
 - **Java `java.nio.file.Path.normalize()` / `resolve()`** — `Paths.normalize`·`join`과 같은 일을 하는 표준 API. `..`이 루트를 넘는 처리와 조각 단위 비교를 라이브러리가 대신 해 준다.
 - **Redis 키 공간(`user:1:profile` 같은 `:` 구분 키)** — 평면 맵 그대로다. "이 접두사의 키 전부"를 `KEYS`/`SCAN`으로 뽑는 것이 전체 키 훑기이고, 접두사 이름 바꾸기가 전부 재기록인 것도 같다.
@@ -649,10 +649,10 @@ FlatPathFileSystem
   답은 비용이다: `/src` 아래 341개를 옮길 때 트리는 키를 **1개**, 평면 맵은 **341개** 다시 쓴다.\
   그런데 깊이 21인 경로 하나를 읽으면 트리는 22번 내려가고 평면 맵은 해시 한 번이다 — **무엇을 물어보느냐가 정한다.**
 
-과제(TODO 24개 + 구현 대상):
+과제(TODO 25개 + 구현 대상):
 
 - `Paths` 의 TODO 5개 — `normalize` · `split` · `parent` · `join` · `isAncestorOrSame`. 경로 규칙이고 **버그가 제일 많이 나는 곳**이다.
-- `TreeFileSystem` 의 TODO 13개 — `lookup` · `mkdir` · `mkdirs` · `write` · `ls` · `sizeOf` · `collect` · `rm` · `releaseAll` · `mv` · `rename` · `deepCopy` 등.
+- `TreeFileSystem` 의 TODO 13개 — `lookup` · `mkdir` · `mkdirs` · `write` · `ls` · `sizeOf` · `collect` · `rm` · `releaseAll` · `mv` · `rename` · `deepCopy` · `link`.
 - `FlatPathFileSystem` 의 TODO 7개 — 같은 계약을 전체 경로 키 하나로 지킨다.
 - 응용으로 생각할 것 — `..` 이 루트를 넘어가려 할 때, 조상 판정을 문자열 접두사로 할 때(`/ab` 가 `/a` 의 자손), 디렉터리를 자기 안으로 옮길 때 각각 무엇이 조용히 깨지는가.\
   그리고 이름과 내용을 갈라놓아(`Blob`) 하드 링크가 되는 순간 **구조가 트리가 아니게 되는 것**, `cp` 와 `link` 가 한 글자 차이인 것.
@@ -678,7 +678,7 @@ FlatPathFileSystem
 
 **2. 지웠는데 용량이 안 줄어든다**
 
-- 현상: 큰 파일을 `rm`했는데 `sizeOf("/")`(실무에서는 `df`)가 그대로다.
+- 현상: 큰 파일을 `rm`했는데 내용이 차지하는 용량(실무에서는 `df`)이 그대로다.
 - 보이는 형태: `exists`는 `false`인데 내용은 살아 있다. 실무에서는 같은 inode에 다른 하드 링크가 남아 있거나, 프로세스가 파일을 열어 둔 채다.
 - 원인: `rm`은 이름표를 떼는 일이지 내용을 지우는 일이 아니다. `Blob.links`가 0이 되는 순간에만 내용이 죽는다 — 다른 이름이 아직 가리키고 있다(정답 6번 참고).
 - 대처: 용량을 따질 때는 이름 수가 아니라 `Blob` 수로 센다. 링크 수(`ls -l` 두 번째 열)가 1보다 크면 다른 이름부터 찾는다.
@@ -692,7 +692,7 @@ FlatPathFileSystem
 
 **4. 디렉터리에 하드 링크를 걸면 순회가 끝나지 않는다**
 
-- 현상: `find`·`sizeOf`·`rmdir -r`가 멈추지 않거나 스택이 넘친다.
+- 현상: `find`·`size`·`rmr`가 멈추지 않거나 스택이 넘친다.
 - 보이는 형태: `StackOverflowError`, 또는 같은 경로가 무한히 길어지며 반복 방문된다. 이 노트는 `link`가 디렉터리를 받으면 `IllegalArgumentException: 디렉터리에는 하드 링크를 못 건다`로 막는다.
 - 원인: 디렉터리가 자기 조상을 가리키면 그래프에 **고리**가 생긴다. 재귀 순회는 트리(고리 없음)를 전제로 한다.
 - 대처: 디렉터리 링크를 계약에서 금지한다(유닉스도 같다). 고리를 허용해야 하는 구조라면 방문 집합으로 검출한다 — [34-dependency-resolver](../34-dependency-resolver/2-summary.md)의 본론이다.
