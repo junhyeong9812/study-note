@@ -46,6 +46,7 @@ mTLS = 양쪽 인증서 검증. 인증서 운영 = 발급·배포·갱신·교�
 ```
 
 - 서버가 요청할 때만 클라이언트가 인증서를 보낸다. 요청은 EncryptedExtensions 바로 뒤에 온다(RFC 8446 §4.3.2).
+  - 이 글에서 다른 RFC를 밝히지 않은 `§4.x`·`§6.2`는 RFC 8446의 절 번호다. 2026년 7월에 이를 대체한 RFC 9846은 규칙은 같고 4장의 절 번호가 다르다(대응은 근거 목록).
   - `signature_algorithms` 확장은 반드시 들어 있다(MUST).
   - `certificate_authorities` 확장으로 "이 CA들이 발급한 것을 달라"고 힌트를 줄 수 있다.
 - 알맞은 인증서가 없으면 클라이언트는 **빈 Certificate 메시지**를 보내고 Finished도 보낸다(MUST, §4.4.2).
@@ -97,6 +98,7 @@ mTLS = 양쪽 인증서 검증. 인증서 운영 = 발급·배포·갱신·교�
 
 ```text
   Chrome 루트 프로그램: 2026-06 까지 TLS 서버 인증 PKI 와 클라이언트 인증 PKI 분리 요구
+    (정책 1.8: 2026-06-15 부터 어긴 계층을 내보내고, 2027-03-15 부터 발급하는 서버 인증서는 EKU 가 serverAuth 하나뿐)
   Let's Encrypt:
     2026-02-11  기본 classic 프로필에서 clientAuth EKU 제거
     2026-07-08  tlsclient 프로필 종료 -> clientAuth 인증서 발급 중단
@@ -258,7 +260,7 @@ echo | openssl s_client -connect api.example.com:443 -servername api.example.com
 
 ### 1. 갱신 누락 → 만료 전면 장애
 
-- **현상**: 특정 시각에 모든 클라이언트가 동시에 TLS 실패다. 트래픽이 절벽처럼 떨어진다.
+- **현상**: 특정 시각에 모든 클라이언트가 동시에 TLS 연결에 실패한다. 트래픽이 절벽처럼 떨어진다.
 - **보이는 형태**
   - 브라우저 `NET::ERR_CERT_DATE_INVALID`(Chromium `net_error_list.h`의 `CERT_DATE_INVALID`).
   - OpenSSL `certificate has expired`, Java `CertificateExpiredException`, Node `CERT_HAS_EXPIRED`.
@@ -351,11 +353,13 @@ echo | openssl s_client -connect api.example.com:443 -servername api.example.com
 - RFC 8446 (TLS 1.3) <https://www.rfc-editor.org/rfc/rfc8446>
   - §4.3.2 CertificateRequest · §4.4.2 Certificate(빈 목록 규칙) · §4.4.2.3 클라이언트 인증서 선택 · §4.4.2.4 수신 처리(`certificate_required`)
   - §4.6.2 핸드셰이크 뒤 인증 · §6.2 alert 목록(`certificate_required` 116)
+  - 2026년 7월에 RFC 9846이 대체했다 <https://www.rfc-editor.org/rfc/rfc9846>. 새 판의 번호: §4.3.2 → §4.4.2 · §4.4.2 → §4.5.1 · §4.4.2.3 → §4.5.1.2(서버·클라이언트의 인증서 선택이 한 절로 합쳐졌다) · §4.4.2.4 → §4.5.1.3 · §4.6.2 → §4.7.2 · §6.2는 그대로. 이 글이 옮긴 규칙(빈 Certificate, 서버 재량, 116)은 새 판에도 같은 글로 있다.
 - RFC 8740 HTTP/2에서 TLS 1.3 핸드셰이크 뒤 인증 금지 <https://www.rfc-editor.org/rfc/rfc8740>
 - RFC 8555 ACME — §7.3 계정 · §7.4 주문·finalize · §7.4.2 다운로드 · §7.5 인가 · §8.3 http-01 · §8.4 dns-01 <https://www.rfc-editor.org/rfc/rfc8555>
 - RFC 8737 tls-alpn-01 <https://www.rfc-editor.org/rfc/rfc8737> · RFC 9773 ARI <https://www.rfc-editor.org/rfc/rfc9773>
 - Let's Encrypt "Challenge Types" <https://letsencrypt.org/docs/challenge-types/>
 - Let's Encrypt "Ending TLS Client Authentication Certificate Support in 2026"(2025-05-14, 2026-03-16 갱신) <https://letsencrypt.org/2025/05/14/ending-tls-client-authentication>
+- Chrome Root Program Policy 1.8(2026-02-05) — 다목적 루트 계층의 단계적 제외(2026-06-15부터), 2027-03-15부터 발급하는 가입자 인증서는 `id-kp-serverAuth`만 <https://googlechrome.github.io/chromerootprogram/crp/policy>
 - cert-manager "Certificate resource"(기본 수명 90일, 2/3 지점 갱신) <https://cert-manager.io/docs/usage/certificate/>
 - SPIFFE X.509-SVID 명세 <https://github.com/spiffe/spiffe/blob/main/standards/X509-SVID.md>
 - OpenSSL `SSL_CTX_set_verify(3)`(depth = 리프·신뢰 앵커 사이 인증서 수 한도) <https://docs.openssl.org/3.0/man3/SSL_CTX_set_verify/> · `crypto/x509/x509_vfy.c` `build_chain()`(`max_depth = depth + 1`) · nginx `src/event/ngx_event_openssl.c`(`SSL_CTX_set_verify_depth(ssl->ctx, depth)`)
