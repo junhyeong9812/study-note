@@ -1,7 +1,7 @@
 # cs/ops-patterns — 학습 글 검증 기록
 
 - 무엇을: `cs/ops-patterns/` 의 주제를 다섯씩 묶어, 주제마다 정리 글 · 질문 · 정답을 끝까지 읽고 여섯 가지(사실 · 질문과 정답 · 이해 · 최신성 · 설명 구조 · 문장)를 본다.
-- 어떻게: 의심되는 사실은 1차 출처(공식 문서 · RFC · 공식 저장소의 소스)를 직접 받아 글자 그대로 대조하고, 수치는 작은 스크립트(Node)로 다시 센다. 원본 과제의 주석 · 테스트를 옮긴 풀이는 그 코드와 맞대어 읽는다. 이 PC 에는 JDK 21 이 없어 원본 과제의 테스트는 다시 돌리지 못했다 — 테스트가 단언하는 수와 글의 수가 맞는지 읽어서 대조하고, 단순한 모형은 스크립트로 옮겨 다시 계산했다.
+- 어떻게: 의심되는 사실은 1차 출처(공식 문서 · RFC · 공식 저장소의 소스)를 직접 받아 글자 그대로 대조하고, 수치는 작은 스크립트(Node)로 다시 센다. 원본 과제의 주석 · 테스트를 옮긴 풀이는 그 코드와 맞대어 읽는다. 글을 고칠 때는 원본 과제의 테스트를 다시 돌리지 않았다(묶음 03 의 다섯 주제만 고친 뒤 JDK 21 로 돌렸다 — 그 절에 적음) — 테스트가 단언하는 수와 글의 수가 맞는지 읽어서 대조하고, 단순한 모형은 스크립트로 옮겨 다시 계산했다.
 - 지킨 것: 절의 제목 · 질문과 정답의 번호와 수 · 파일 이름은 그대로다. 질문의 글은 한 곳(02 의 12번 — 사실이 틀림)만 고쳤다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
 
 ## 묶음 01 (2026-12-23)
@@ -199,7 +199,7 @@
 
 ## 묶음 03 (2026-12-23)
 
-기준 `origin/main` a6b11ef7(앞 묶음들의 커밋 위에서 이어 함). 이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 다섯 주제 모두 제목 줄의 diff 가 비어 있고, 질문 · 정답의 번호와 수(16 · 16 · 16 · 11 · 12) · 파일 목록이 `origin/main` 과 같다. `1-question.md` 는 다섯 주제 모두 고치지 않았다. 원본 과제의 테스트는 이 PC 에서 다시 돌리지 못해(JDK 21 없음) impl 과 테스트를 읽어 대조하고, 수는 Node 스크립트로 옮겨 다시 셌다. 받아 둔 출처 원문과 스크립트는 저장소에 싣지 않았다.
+기준 `origin/main` a6b11ef7(앞 묶음들의 커밋 위에서 이어 함). 이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 다섯 주제 모두 제목 줄의 diff 가 비어 있고, 질문 · 정답의 번호와 수(16 · 16 · 16 · 11 · 12) · 파일 목록이 `origin/main` 과 같다. `1-question.md` 는 다섯 주제 모두 고치지 않았다. 글을 고칠 때는 impl 과 테스트를 읽어 대조하고 수는 Node 스크립트로 옮겨 다시 셌다. 그 뒤 원본 과제의 impl 과 테스트를 따로 복사해 JDK 21.0.5 로 돌려 다섯 주제 모두 통과를 확인했다(11 ~ 15 차례로 19 · 20 · 22 · 17 · 21, 실패 · 건너뜀 0) — 뒤집힘 506 · 교체 19 / 0 / 0 · 칸 3 / 51 / 201 · 태그 200 이 그 출력과 같다. 받아 둔 출처 원문과 스크립트는 저장소에 싣지 않았다.
 
 ### 11-distributed-lock
 
@@ -256,7 +256,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary.md:50 | 사실 · 문장 | "실무 예: DynamoDB/Riak의 버전 벡터(충돌 감지), Kafka 같은 이벤트 순서 논쟁의 근본 이론(램포트 1978)" → "Amazon Dynamo(2007 논문)·Riak의 버전 벡터(충돌 감지 — AWS의 DynamoDB 서비스는 아니다), Kafka 같은 시스템에서 이벤트 순서를 따질 때 바탕이 되는 이론(램포트 1978)" | 같은 글의 16줄 · 171줄과 어긋났다. Dynamo 논문: "Dynamo uses vector clocks [12] in order to capture causality between different versions of the same object."(<https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf>) · DynamoDB 문서(전역 테이블): "MREC asynchronously replicates writes between Regions and uses last-writer-wins conflict resolution for concurrent updates to an item."(<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html>) · Riak 문서: "Causal context comes in two forms in Riak: vector clocks and dotted version vectors" | 고침 |
+| 2-summary.md:50 | 사실 · 문장 | "실무 예: DynamoDB/Riak의 버전 벡터(충돌 감지), Kafka 같은 이벤트 순서 논쟁의 근본 이론(램포트 1978)" → "Amazon Dynamo(2007 논문)·Riak의 버전 벡터(충돌 감지 — AWS의 DynamoDB 서비스는 아니다), Kafka 같은 시스템에서 이벤트 순서를 따질 때 바탕이 되는 이론(램포트 1978)" | 같은 글의 16줄 · 171줄과 어긋났다. Dynamo 논문: "Dynamo uses vector clocks [12] in order to capture causality between different versions of the same object."(<https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf>) · DynamoDB 문서(전역 테이블): "MREC asynchronously replicates writes between Regions and uses last-writer-wins conflict resolution for concurrent updates to an item."(<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html>) · Riak 문서: "Causal context comes in two forms in Riak: vector clocks and dotted version vectors"(<https://docs.riak.com/riak/kv/latest/learn/concepts/causal-context/index.html>) | 고침 |
 | 2-summary.md:248 | 이해 | "순서를 바꾸면 재기동·복구 때 시계가 뒤로 간다" → "… 새 사건이 받은 것과 같은 타임스탬프를 갖는다(시계가 앞으로 나아가지 못한다)" | 정답 2 의 그림과 TODO 5 의 주석: 올리고 합치면 `{A=1}` merge `{A=5,B=2}` = `{A=5,B=2}` — 받은 값과 같아질 뿐 작아지지는 않는다(merge 가 칸마다 max) | 고침 |
 | 2-summary.md:233 | 이해 | 측정 표 아래에 "칸이 노드 수보다 하나 많은 것은 측정의 꼴 때문이다 — 허브 하나가 노드 n대에게서 한 번씩 받으므로 허브 자신의 칸까지 n + 1칸이다" 를 더함 | 표가 "노드 2 → 칸 3" 인 까닭이 정리 글에 없었다(정답 4 에는 있다). 원본 테스트 `widthGrowsWithNodes`: `hub` 가 `n0 … n(size−1)` 에게서 받고 `assertEquals(size + 1, hub.width())` | 고침 |
 | 2-summary.md:172 · 257 | — | Lamport(CACM 1978) · Fidge(1988) · Mattern(1989) · Kulkarni 외 "Logical Physical Clocks"(2014) | 논문은 열지 않았다. CockroachDB 가 HLC 를 쓴다는 것은 문서로 확인("CockroachDB implements hybrid-logical clocks (HLC) which are composed of a physical component … and a logical component" — <https://www.cockroachlabs.com/docs/stable/architecture/transaction-layer>) | 확인하지 못함 |
