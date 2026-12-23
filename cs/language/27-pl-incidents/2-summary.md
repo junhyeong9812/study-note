@@ -276,7 +276,7 @@ t1 + 사내 미러(삭제 전 사본)     app_001:ok   app_002:ok   app_003:ok
 
 - 커리큘럼 27 행에는 없지만, 같은 언어 원리(백트래킹 정규식 엔진)가 전 세계 CPU 100%가 된 사건이다. Cloudflare 원문은 "27분" 장애, 문제 정규식 끝부분 `.*(?:.*=.*)`, PCRE에 폭주 방지 장치가 없었다고 적는다([02-1](../02-lexing-and-regular-languages/2-summary.md)).
 - 사건의 정본은 [algorithm/43-alg-incidents](../../algorithm/43-alg-incidents/2-summary.md) 사건 3(알고리즘 관점)과 [engineering-practice/20-practice-incidents](../../engineering-practice/20-practice-incidents/2-summary.md)(배포 절차 관점)다. 이 노트는 되풀이하지 않는다.
-- 언어 관점 한 줄(해석): 정규식은 정규 언어라 선형 시간 엔진(Thompson NFA 시뮬레이션·DFA)으로 돌릴 수 있는데, 역참조 같은 확장을 지원하는 백트래킹 엔진을 썼다. Cloudbleed가 쓴 Ragel도 같은 이론(정규 언어 → DFA) 위에 있다. 이론이 같아도 **어떤 엔진·어떤 생성 코드**인지에 따라 장애가 났다.
+- 언어 관점 한 줄(해석): 정규식은 정규 언어라 선형 시간 엔진(Thompson NFA 시뮬레이션·DFA)으로 돌릴 수 있는데, 역참조 같은 확장을 지원하는 백트래킹 엔진을 썼다. Cloudbleed가 쓴 Ragel도 같은 이론(정규 언어 → DFA) 위에 있다. 이론이 같아도 **어떤 엔진·어떤 생성 코드**인지에 따라 장애가 나느냐가 갈렸다.
 
 ### 세 사건을 나란히 (해석)
 
