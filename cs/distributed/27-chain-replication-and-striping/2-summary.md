@@ -151,7 +151,7 @@ List<Integer> ens = switch (how) {                                              
 
 - 원장 하나 안에서는 라운드로빈이 완벽히 고르다(5대 × 6000 = 10000 × Qw 3).
 - 원장을 bookie에 놓는 방법이 나쁘면 편중된다. "항상 앞 3대"는 2대가 놀았다.
-- 순환 배치도 1.19였다. 핫 원장 0이 놓인 bookie 0·1·2에 9000씩 더 얹혔다. 스트라이핑은 **원장 안의** 부하를 나눌 뿐, 원장 간 쏠림은 배치 정책과 원장 크기가 정한다.
+- 순환 배치도 1.19였다. 핫 원장 0의 9000개가 bookie 0·1·2에 놓여, 이 세 대가 나머지 두 대보다 8000씩 많다(20000 대 12000). 스트라이핑은 **원장 안의** 부하를 나눌 뿐, 원장 간 쏠림은 배치 정책과 원장 크기가 정한다.
 - 무작위 배치는 표본이 작으면(원장 20개) 운에 따라 편중된다. 6.5840 L13·논문 §5.4도 무작위 배치(rndpar)가 복구는 빠르지만 임의의 서버 3대가 동시에 죽으면 어떤 체인의 복제본이 모두 사라질 확률이 커진다고 짚는다.
 
 ### 5. 여러 체인·원장을 서버에 펼치기
@@ -191,7 +191,7 @@ List<Integer> ens = switch (how) {                                              
   - 엔트리당 3벌 쓰기를 시도하고 2벌 확인으로 성공한다.
   - 데이터 손실 없이 견디는 장애: Qa − 1 = 1대.
   - 펜싱·복구는 write quorum마다 (3 − 2) + 1 = 2개 응답이 필요하다.
-- bookie의 `journalSyncData`(기본 true)는 저널을 fsync한 뒤 확인한다. 끄면 쓰기는 빨라지지만 전원 장애 때 확인된 엔트리를 잃을 수 있다(BookKeeper 설정 문서). 저널과 원장 디렉터리는 "이상적으로는" 다른 장치에 둔다(BookKeeper "BookKeeper administration"). [os/24-fsync-and-durability](../../os/24-fsync-and-durability/2-summary.md)
+- `journalSyncData`(기본 true)가 켜져 있으면 bookie는 저널을 fsync한 뒤 확인한다. 끄면 쓰기는 빨라지지만 전원 장애 때 확인된 엔트리를 잃을 수 있다(BookKeeper 설정 문서). 저널과 원장 디렉터리는 "이상적으로는" 다른 장치에 둔다(BookKeeper "BookKeeper administration"). [os/24-fsync-and-durability](../../os/24-fsync-and-durability/2-summary.md)
 
 ### 3. 체인을 운영할 때 보는 것
 
