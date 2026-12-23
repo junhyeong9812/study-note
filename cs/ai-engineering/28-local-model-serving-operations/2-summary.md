@@ -17,7 +17,7 @@
 ```
 
 - 요청은 성공으로 끝난다. 버려진 메시지가 있다는 것은 응답에 적히지 않는다.
-- 다른 서버는 같은 요청을 400으로 거절한다(실험 A). 같은 넘침에 서버마다 하는 일이 다르다.
+- 다른 서버는 문맥을 넘는 요청을 400으로 거절한다(실험 A). 같은 넘침에 서버마다 하는 일이 다르다.
 
 쉬운 예: 작업대가 하나뿐인 공방.
 - 작업대의 넓이가 정해져 있다. 재료가 넘치면 직원이 먼저 올린 것부터 말없이 치운다 — 또는 "안 들어갑니다"라고 돌려보낸다.
@@ -94,7 +94,7 @@
        밀어내며 계속   앞쪽 토큰을 버리고 이어서 생성                  llama-server --context-shift · Ollama(기본)
 ```
 
-- **거절하는 쪽**: `llama-server`는 프롬프트가 슬롯의 문맥보다 길면 400과 `exceed_context_size_error`를 준다. 오류에 프롬프트 토큰 수와 문맥 크기가 들어 있다(실험 A). vLLM은 "This model's maximum context length is … tokens."로 시작하는 검증 오류를 낸다(`vllm/renderers/params.py`). 프롬프트를 잘라서 받게 하려면 요청에 `truncate_prompt_tokens`를 준다 — vLLM의 확장이다(vLLM "OpenAI-Compatible Server").
+- **거절하는 쪽**: `llama-server`는 프롬프트가 슬롯의 문맥보다 길면 400과 `exceed_context_size_error`를 준다. 오류에 프롬프트 토큰 수와 문맥 크기가 들어 있다(실험 A). vLLM은 "This model's maximum context length is … tokens."로 시작하는 검증 오류를 낸다(`vllm/renderers/params.py`). 이 검증 오류는 HTTP 400 `BadRequestError`로 바뀌어 돌아간다(`vllm/entrypoints/serve/exception_handling/error_response.py`). 프롬프트를 잘라서 받게 하려면 요청에 `truncate_prompt_tokens`를 준다 — vLLM의 확장이다(vLLM "OpenAI-Compatible Server").
 - **앞을 버리는 쪽**: Ollama의 `chatPrompt`는 문맥을 넘는 메시지를 버리되 마지막 메시지와 system 메시지는 남긴다고 주석에 적는다. 코드는 앞에서부터 메시지를 하나씩 빼며 들어갈 때까지 되풀이한다(`server/prompt.go`).
   - 이 동작은 요청의 `truncate`가 정한다. 적지 않으면 참이다(`server/routes.go`의 `req.Truncate == nil || *req.Truncate`).
   - 버렸다는 기록은 디버그 수준 로그 한 줄이다(`slog.Debug("truncating input messages which exceed context length", …)`). 응답에는 표시가 없다.
@@ -158,7 +158,7 @@ def keep_like_ollama(messages, limit):
 
 - *슬롯(slot)*: `llama-server`가 요청 하나를 처리하는 자리. 수는 `-np`로 정한다. 요청마다 KV 캐시가 따로 있어야 하므로([08편](../08-kv-cache-and-inference-memory/2-summary.md) 4절) 슬롯 수는 메모리를 나누는 수다.
 - 나누는 방향이 런타임마다 반대다.
-  - `llama-server`: 잡아 둔 문맥(`-c`)을 슬롯 수로 **나눈다**. 문서의 말로 슬롯의 문맥은 "할당한 `--ctx-size`를 `--parallel`로 나눈 것"이다(server README의 `context_length` 설명). 통합 KV(`-kvu`)면 버퍼 하나를 모든 시퀀스가 함께 쓰고, 슬롯 수를 자동으로 두면 통합 KV가 기본이다.
+  - `llama-server`: 잡아 둔 문맥(`-c`)을 슬롯 수로 **나눈다**. 문서의 말로 슬롯의 문맥은 "할당한 `--ctx-size`를 맞춰 늘린(padded) 뒤 `--parallel`로 나눈 것"이고 학습된 상한을 넘지 않는다(server README의 `context_length` 설명). 통합 KV(`-kvu`)면 버퍼 하나를 모든 시퀀스가 함께 쓰고, 슬롯 수를 자동으로 두면 통합 KV가 기본이다.
   - Ollama: 문맥에 병렬 수를 **곱한다**. 문서의 예는 2K 문맥에 병렬 4면 8K 문맥이 되고 메모리를 더 잡는다는 것이다(FAQ "How does Ollama handle concurrent requests?").
   - vLLM: 한 반복에 처리할 시퀀스의 최대 수가 `max_num_seqs`다. KV 캐시가 모자라면 요청을 선점하고, 자리가 나면 다시 계산한다(vLLM "Optimization and Tuning"의 "Preemption"). 선점의 원리는 [09편](../09-inference-serving-and-batching/2-summary.md) 3절.
 - 기본값(2026-12-23 확인): Ollama의 `OLLAMA_NUM_PARALLEL`은 정하지 않으면 MLX on Metal 밖의 백엔드에서 1이다. 동시에 올려 둘 모델 수 `OLLAMA_MAX_LOADED_MODELS`의 기본은 GPU 수 × 3(CPU 추론이면 3)이다. `llama-server`의 `-np` 기본은 −1(자동)이고, 이 실험의 빌드에서 자동은 슬롯 4개였다(실험 B).
@@ -395,7 +395,7 @@ curl -s localhost:11434/api/generate -d '{"model":"llama3.2","keep_alive":-1}'  
 - 현상: 새 GGUF 파일로 바꾼 뒤 답이 질문과 어긋나거나, 역할 표시 같은 글자가 답에 섞이거나, 출력 상한까지 계속 쓴다.
 - 보이는 형태: HTTP 200. `finish_reason`이 `stop`이 아니라 `length`인 비율이 는다(실험 D).
 - 원인: 채팅 템플릿이 모델과 맞지 않는다. 파일에 템플릿이 없거나, 앞 모델에 맞춘 `--chat-template` 설정이 남아 있거나, 템플릿 옵션이 뜻한 대로 읽히지 않았다(7절).
-- 대처: `/apply-template`이나 `GET /props`로 모델이 실제로 받는 문자열을 본다. 모델 카드의 형식과 견준다. 모델을 바꿀 때 템플릿을 덮어쓰는 설정을 함께 지운다. 회귀 평가에 "스스로 멈춘 비율"을 넣는다([19편](../19-llm-evaluation/2-summary.md)).
+- 대처: `/apply-template`으로 모델이 실제로 받는 문자열을, `GET /props`의 `chat_template`으로 서버가 쓰는 템플릿을 본다. 모델 카드의 형식과 견준다. 모델을 바꿀 때 템플릿을 덮어쓰는 설정을 함께 지운다. 회귀 평가에 "스스로 멈춘 비율"을 넣는다([19편](../19-llm-evaluation/2-summary.md)).
 
 ### 5. OpenAI SDK로 붙였더니 설정한 문맥이 먹지 않는다
 
@@ -439,7 +439,7 @@ curl -s localhost:11434/api/generate -d '{"model":"llama3.2","keep_alive":-1}'  
   - llama.cpp `tools/server/README.md`(master `b580dc11`) — 옵션 표(`-c` · `--fit` · `--fit-target` · `--fit-ctx` · `-ngl` · `-np` · `-cb` · `-kvu` · `--kv-unified-preempt` · `--context-shift` · `--load-mode` · `--chat-template` · `--api-key` · `--sleep-idle-seconds`), `GET /health` · `GET /props` · `POST /apply-template`, `context_length`의 설명, Responses의 `incomplete_details.reason`, "Sleeping on Idle" <https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md>
   - Ollama 문서(`main` `4594b8af`) — FAQ(문맥 4096 · `keep_alive` 5분 · 미리 올리기 · 동시 요청 · 대기열 512와 503 · 여러 GPU · `OLLAMA_KV_CACHE_TYPE` · `ollama ps`) <https://docs.ollama.com/faq> · "Context length"(VRAM별 기본 · `CONTEXT` 칸) <https://docs.ollama.com/context-length> · "OpenAI compatibility"(지원 칸 · 문맥 크기 정하기) <https://docs.ollama.com/api/openai-compatibility> · "Errors"(503) · Modelfile(`num_ctx` · `TEMPLATE`) <https://docs.ollama.com/modelfile> · API 문서 `docs/api.md`(`keep_alive` · `load_duration` · `done_reason`)
   - Ollama 소스(같은 커밋) — `server/prompt.go`(`chatPrompt`의 주석과 자르기 고리) · `server/routes.go`(`truncate` · `shift`의 기본) · `api/types.go`(두 칸의 주석) · `envconfig/config.go`(`OLLAMA_KEEP_ALIVE` 5분 · `OLLAMA_MAX_QUEUE` 512) <https://github.com/ollama/ollama>
-  - vLLM 문서 · 소스(`main` `e39b6b51`) — "OpenAI-Compatible Server"(`extra_body` · `truncate_prompt_tokens` · `--api-key`의 한계) · "Online Serving"의 "Chat Template" · "Optimization and Tuning"("GPU Memory Utilization" · "Preemption") · "Conserving Memory"(`max_model_len` · `max_num_seqs`) · `vllm/config/model.py`(`max_model_len`) · `vllm/renderers/params.py`(문맥 초과 오류 문구) <https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/>
+  - vLLM 문서 · 소스(`main` `e39b6b51`) — "OpenAI-Compatible Server"(`extra_body` · `truncate_prompt_tokens` · `--api-key`의 한계) · "Online Serving"의 "Chat Template" · "Optimization and Tuning"("GPU Memory Utilization" · "Preemption") · "Conserving Memory"(`max_model_len` · `max_num_seqs`) · `vllm/config/model.py`(`max_model_len`) · `vllm/renderers/params.py`(문맥 초과 오류 문구) · `vllm/entrypoints/serve/exception_handling/error_response.py`(검증 오류 → 400) <https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/>
   - Hugging Face Transformers 문서 "Chat templates" — 채팅 모델과 토큰 열 · `add_generation_prompt` <https://huggingface.co/docs/transformers/chat_templating>
 - 실험 목록(llama.cpp b13638 `cbe12fcef` CPU 빌드 · SmolLM2 135M Instruct `Q4_K_M`(공개 저장소 `bartowski/SmolLM2-135M-Instruct-GGUF` 커밋 `09816acd`) · Python 3.12.7 표준 라이브러리 · Linux x86_64, 2026-12-23 — `serve_lab.py`)
   - A · A′. 문맥 256토큰에서 긴 프롬프트의 거절(400), 생성 도중 문맥이 찬 요청의 중단 사유, `--context-shift`의 동작
