@@ -72,3 +72,71 @@
 ### 출처 대조
 
 다른 모델이 정리 글 · 질문 · 정답 · 단계 학습의 사실 문장 74개를 2026-12-23에 원문을 새로 받아 대조했다(man7.org의 man-pages 6.20 · docs.kernel.org · GitHub `v7.0` 태그의 `fs/namei.c` · `capability.h` · sudo.ws · freedesktop.org의 systemd.exec(5) · OSTEP 55장). 실험 다섯 묶음(권한 비트와 umask · errno 일곱 호출 · 멈춘 `passwd`와 `setpriv --no-new-privs` 아래의 `passwd` · `sudo` · `ping` · seccomp 필터의 네 경우 · JDK와 Node의 80번 포트 bind와 읽기 거부)은 같은 판(리눅스 7.0 · Python 3.12 · gcc 13.3 · JDK 21.0.5 · Node 18.19.1)으로 다시 돌려 출력이 글과 같았다. 고친 것은 넷이다. ① 디렉터리 비트 표의 근거를 path_resolution(7) 하나로 달았으나 그 글은 디렉터리의 `x`(search)만 말한다 — `w`는 open(2) · unlink(2) · rename(2)의 `EACCES` 설명, `r`은 실험 C로 근거를 나누어 달고 관련 목록에 세 man 페이지를 더했다. ② bounding 집합을 "`execve`로 얻을 수 있는 것의 상한"이라고만 적었으나 capabilities(7)은 bounding이 파일의 permitted만 가리고 스레드의 inheritable은 가리지 않는다고 적는다 — 정리 글의 표와 핵심 문장 · 정답 6 · 단계 학습의 힌트 · 정답의 요소 · 바꾼 질문(Q6의 "얻지 못한다"에 inheritable 조건)을 "파일에서 얻는 것의 상한"으로 좁혔다. ③ 정답 8의 악의적 필터 예를 "`setuid(2)`가 실패했는데 성공한 척"에서 seccomp(2)의 말대로 "실제로 부르지 않고 성공한 척"으로 고쳤다. ④ 지우기가 디렉터리의 쓰기 비트에 걸린다는 문장에 unlink(2)를 근거로 달았다. 남은 약한 곳: 정답 10의 "서비스 관리자 설정에 묶인다"는 값은 정리 글에 없는 해석이다. 네 층 그림의 seccomp 칸은 처분을 errno와 SIGSYS 둘로만 적었다(정리 글 아래에서 여덟 처분을 모두 든다). LSM이 비트 뒤에 불린다는 말은 `inode_permission()` 경로에 대한 것이고 다른 훅의 차례는 보지 않았다.
+
+## 39-boot-and-init-systemd — 부팅과 init (앞 편 — 부팅) (2026-12-23)
+
+### 범위
+
+- 전원이 들어온 때부터 PID 1이 서비스를 띄우기 직전까지다: 다섯 단계(펌웨어 → 부트로더 → 커널 → initramfs → PID 1)와 단계마다 다음 단계를 찾는 실마리, UEFI 부트 매니저(`Boot####` · `BootOrder` · `BootNext` · 기본 경로) · ESP · 부트 서비스와 런타임 서비스, Secure Boot의 목록과 열쇠 · shim, GRUB의 `linux` · `initrd`와 커널 명령줄, 커널이 PID 1을 만드는 길(`rest_init` · `kernel_init`의 init 후보), initramfs(rootfs · cpio · initrd와의 차이 · `/init`의 차례 · `run-init`), 호스트의 PID 1이 끝날 때의 패닉, systemd가 `default.target`으로 넘겨받는 데까지.
+- 두 편 가운데 앞 편이다. systemd의 유닛 · 의존 차례 · 재시작 · 타이머 · 저널은 뒤 편(os/45 서비스 관리)의 몫이라, 이 글에는 타깃의 뜻과 차례 그림 하나, `systemd.unit=` 한 줄만 두었다.
+- 듀얼 부팅은 "적용 4"와 "장애 3"에 두었다(ESP를 함께 쓴다 · 차례는 NVRAM · `os-prober`는 기본으로 꺼져 있다 · `BootNext`로 건너갔다 오기 · RTC · NTFS).
+- 읽는 자리는 04 뒤, 05 앞이다. 폴더 번호는 39라 커리큘럼의 5.1 소절(커널과 프로세스) 끝에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 39 → 40).
+- 파일: `1-question.md`(10문항) · `2-summary.md`(445줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/`의 글에서 UEFI · initramfs · initrd · 부트로더 · GRUB · Secure Boot · BIOS를 찾았다. 정리 글에서는 한 곳도 걸리지 않았다(걸린 여섯 글은 `nand-flash`의 BIOS 칩 언급, 다른 뜻의 낱말이었다). 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: PID 1의 두 의무인 고아 입양과 회수 · 핸들러를 건 시그널만 받는다(`os/04` · `05` · `28`), exec가 pid를 바꾸지 않는다(`os/05`), 트랩 테이블(`os/01`), PID namespace의 init이 끝날 때(`os/28`), 페이지 캐시(`os/14`), 서명(`security/06`), 위상 정렬과 의존 풀기(`algorithm/12` · `data-structure/34`), zstd(`algorithm/34`).
+- 쓰지 않은 것: GPT의 형식(파티션 표의 구조는 os/44 블록 장치 주제의 몫이다) · TPM과 측정 부팅 · 네트워크 부팅(PXE) · kexec · 하이버네이션에서 깨어나기 · systemd-boot와 Boot Loader Specification(이름도 싣지 않았다) · ARM의 장치 트리.
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- UEFI 규격 2.11(2024-12). uefi.org는 내려받기를 막아(HTTP 403 — 요약 도구로도 같았다) Wayback Machine에 보관된 같은 주소의 사본을 받았다: 2장 Overview(2.2.2 Runtime Services) · 3장 Boot Manager(3.1 · 3.3 · 3.4.3 · 3.5.1.1) · 7장 Boot Services · 13장(13.3 File System Format) · 32장 Secure Boot. 판 번호와 날짜는 규격 목록 쪽의 사본에서 보았다. <https://uefi.org/specs/UEFI/2.11/03_Boot_Manager.html>
+- EDK II(tianocore/edk2, `edk2-stable202611` 뒤의 기본 가지) `MdePkg/Include/Guid/GlobalVariable.h` · `ImageAuthentication.h` · `MdePkg/Include/Uefi/UefiSpec.h` — 변수 이름과 `EFI_REMOVABLE_MEDIA_FILE_NAME_X64`.
+- 리눅스 커널 `v7.0` 태그: `Documentation/filesystems/ramfs-rootfs-initramfs.rst` · `driver-api/early-userspace/early_userspace_support.rst` · `admin-guide/init.rst` · `admin-guide/efi-stub.rst` · `admin-guide/initrd.rst` · `admin-guide/kernel-parameters.txt` · `arch/x86/microcode.rst` · `arch/x86/boot.rst`, 소스 `init/main.c` · `init/initramfs.c` · `init/do_mounts.c` · `kernel/exit.c` · `kernel/fork.c` · `kernel/panic.c` · `kernel/pid.c`. docs.kernel.org의 같은 문서(7.4판)와 initramfs buffer format도 받았다.
+- man-pages(man7.org): bootparam(7) · boot(7) · kill(2) · reboot(2) · pivot_root(2) · switch_root(8) · proc_cmdline(5) · hwclock(8).
+- Ubuntu 24.04의 man 페이지: initramfs-tools(7) · update-initramfs(8) · lsinitramfs(8) · efibootmgr(8) · mokutil(1) · ntfs-3g(8). run-init의 man 페이지는 찾지 못해 klibc 저장소의 `usr/kinit/run-init/run-init.c` · `runinitlib.c`의 머리 주석을 읽었다.
+- systemd 문서(v263): bootup(7) · systemd(1) · systemd.special(7) · kernel-command-line(7) · systemd-analyze(1) · systemctl(1) · timedatectl(1) · systemd-boot(7) · bootctl(1) · systemd-stub(7), The Boot Loader Interface, Initrd Interface. `v255` 태그의 `src/shared/boot-timestamps.c`.
+- GNU GRUB 매뉴얼 2.16(2026-10-30). <https://www.gnu.org/software/grub/manual/grub/grub.html>
+- shim(rhboot/shim): `README.md` · `README.fallback` · `Make.defaults`.
+- UAPI Group: Boot Loader Specification · Unified Kernel Image.
+- Microsoft Learn: BCDBoot Command-Line Options · Distinguishing Fast Startup from Wake-from-Hibernation · Secure boot(OEM).
+- kernel.org의 판 목록(오늘 안정판 7.4 — 글의 근거는 작성 환경과 같은 7.0으로 맞췄다).
+- 받아 두었으나 글의 근거로 쓰지 않은 것: `boot.rst`(x86 부팅 규약) · `initrd.rst` · `early_userspace_support.rst` · boot(7) · reboot(2) · pivot_root(2) · kernel-command-line(7) · systemd-boot(7) · bootctl(1) · systemd-stub(7) · Initrd Interface · Boot Loader Specification · mokutil(1) · `kernel/fork.c` · `init/initramfs.c` · Secure boot(OEM).
+
+### 돌린 실험과 돌리지 못한 것
+
+리눅스 7.0 · Ubuntu 24.04 · UEFI 부팅 · Secure Boot 꺼짐 · 일반 사용자(sudo 없이, `adm` 그룹이라 저널을 읽을 수 있다), 2026-12-23. 글을 쓰는 도중에 작성 환경이 한 번 재부팅됐다. 마무리하면서 실험을 전부 다시 돌려, 부팅마다 달라지는 값(커널 로그의 시각 · `systemd-analyze`의 두 출력 · 그 값을 옮긴 본문과 정답 8의 숫자)을 지금 부팅의 것으로 바꿨다. 나머지 출력은 재부팅 앞과 같았다. 재부팅 앞에 실었던 로그의 시각은 `journalctl -k -b -1`의 줄과 같음을 확인했다.
+
+- 펌웨어: `/sys/firmware/efi/fw_platform_size` · `efibootmgr`(efibootmgr 18) · ESP의 파일 목록 · 기본 경로의 `BOOTX64.EFI`와 `shimx64.efi`의 `cmp` · ESP의 `grub.cfg` 세 줄 · `mokutil --sb-state`.
+- 커널 로그: `journalctl -k -b -o short-monotonic --no-hostname`에서 명령줄 · initramfs 풀기 · `/init` 실행과 인자 · NVMe 인식 · 루트 마운트 · systemd 시작 줄. `sysinit.target` · `basic.target`에 닿은 두 줄은 커널 로그에 없어 `-k`를 뺀 저널에서 가져왔다. 글에는 UUID를 `<UUID>`로 가렸고 호스트 이름이 든 줄은 싣지 않았다.
+- initramfs: `lsinitramfs`의 줄 수 · 앞머리 · 모듈 수 · NVMe 모듈의 경로, `unmkinitramfs`로 저장소 밖 임시 자리에 풀어 `init`의 종류와 마지막 `exec` 줄 · `scripts/local`의 오류 메시지 · `scripts/functions`의 프롬프트를 읽었다. `/boot/config-*`의 `CONFIG_BLK_DEV_NVME=m`.
+- PID 1 · 2의 PPID(`ps`), PPID가 2인 프로세스의 수(잴 때마다 달라 323 ~ 339였다 — 글에는 "320여 개"로 적었고 대괄호 이름이 아닌 것은 0개였다), `systemd-analyze time` · `critical-chain`(systemd 255), `/sys/firmware/acpi/tables`의 FPDT.
+- 돌리지 못한 것: NVRAM을 바꾸는 `efibootmgr -n` · `-o`와 `systemctl reboot --firmware-setup`, `update-initramfs`(root가 필요하다), 명령줄을 바꾼 부팅(`init=/bin/sh` · `break=` · `systemd.unit=`)과 두 커널 패닉, initramfs 셸로 떨어지는 장면, Secure Boot를 켠 상태의 거부, 다른 운영체제와의 듀얼 부팅(작성 환경은 리눅스 하나다), systemd가 든 initramfs. 가상 기계로 부팅을 돌려 보는 길은 에뮬레이터가 없어 쓰지 못했다. 글에 "돌리지 않음"으로 적고 문서나 소스를 근거로 달았다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/os/01-kernel-and-user-mode/2-summary.md` — "관련 주제·근거"의 후속 목록에: `[39-boot-and-init-systemd](../39-boot-and-init-systemd/2-summary.md) — 그 커널이 메모리에 올라오는 길`. 본문의 "트랩 테이블은 부팅 때 커널이 등록한다" 줄이 이 주제로 이어진다.
+- `cs/os/04-process-and-lifecycle/2-summary.md` — "고아와 입양" 대목 뒤나 관련 주제의 후속에: `39 — init(PID 1)이 어디서 생기나`.
+- `cs/os/05-fork-exec-wait/2-summary.md` — "PID 1과 고아 — 컨테이너" 절이나 관련 주제의 선행에: `39 — 호스트의 PID 1은 fork 없이 exec만으로 생긴다`.
+- `cs/os/28-containers-namespaces-cgroups/2-summary.md` — "pid 1이 끝나면" 줄 옆이나 관련 주제에: `39 — 호스트의 PID 1이 끝나면 패닉`.
+- `cs/os/37-os-symptom-index/2-summary.md` — 부팅이 멈춘 증상(`(initramfs)` 프롬프트 · `No working init found` · `Attempted to kill init!`)의 줄을 더할 때 "더 읽기" 칸에 39번.
+- `cs/reliability/14-graceful-shutdown/2-summary.md` · `cs/reliability/49-steady-state-fail-fast-and-supervision/2-summary.md` — 관련 주제에 `os/39`(PID 1이 생기는 길)와 뒤 편.
+- `cs/os/40-users-permissions-and-capabilities/2-summary.md`에는 넣을 자리가 없다.
+- 이 글 → 뒤 편: 뒤 편(os/45)이 쓰이면 이 글의 "해결하는 문제" 들머리와 "PID 1" 절 · 관련 주제의 "뒤 편"이라는 말에 링크를 건다(지금은 폴더가 없어 글자로만 적었다).
+
+### 확인하지 못한 것
+
+- UEFI 규격은 원문 사이트가 아니라 보관 사본으로 읽었다. 2.11 뒤에 새 판이 나왔는지는 보관된 규격 목록(2026년 사본)까지만 보았다.
+- Secure Boot가 켜진 기계의 동작, 다른 운영체제와 함께 쓰는 ESP, 다른 배포판의 initramfs(dracut · systemd가 든 것)는 문서로만 적었다.
+- "다른 운영체제의 업데이트가 `BootOrder`를 바꾼다"는 것은 그럴 수 있다는 장치의 설명이다(규격: 켜진 운영체제가 변수를 고칠 수 있다 · BCDBoot가 NVRAM에 항목을 만든다). 어느 업데이트가 실제로 그러는지는 확인하지 않았다.
+- `systemd-analyze time`의 `kernel` 칸에 initramfs의 시간이 들어 있다는 것은 로그의 시각과 견준 해석이다.
+- `init=/bin/sh` 셸의 `exit`가 패닉이 된다는 것은 `kernel/exit.c`에서 끌어낸 해석이고 돌려 보지 않았다.
+- pid 0이 부팅을 해 온 태스크라는 것은 `kernel/pid.c`의 `init_struct_pid`와 `rest_init`의 "boot idle thread" 주석으로만 보았다.
+- `systemd-analyze critical-chain`의 출력에는 작성 환경에 깔린 서비스의 유닛 이름이 그대로 보인다(호스트 이름 · 주소는 없다). 가릴지는 정하지 않았다.
+- 마무리하면서 원문과 다시 견주어 고친 문장이 하나 있다: systemd가 든 initramfs의 차례를 "`initrd.target`까지 간 뒤 루트를 마운트"로 적었던 것을 bootup(7)의 차례(루트를 `/sysroot`에 마운트 → 맨 마지막에 `initrd-switch-root.service`)로 바로잡았다.
+- 읽는 차례("04 뒤 · 05 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 영역의 뒤쪽에 놓인다.

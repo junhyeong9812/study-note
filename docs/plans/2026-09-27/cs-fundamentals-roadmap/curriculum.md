@@ -438,6 +438,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 06-signals | 시그널 전달·핸들러·async-signal-safe | 05 | SIGPIPE로 조용한 종료; SIGTERM 무시 → k8s 유예 후 SIGKILL(`exit 137`); 핸들러 안 `malloc` → 데드락 | 대기 비트마스크 | CS:APP 8.5 · `signal(7)` | 필수 | 신규 |
 | 07-threads-and-context-switch | 스레드·TCB·컨텍스트 스위칭 비용 | 04 | 스레드 과다 → 컨텍스트 스위치 폭증(`vmstat cs`); `OutOfMemoryError: unable to create native thread` | 실행 큐 | OSTEP 26 · 27 | 필수 | `foundations/process-thread` (분할 — 컨텍스트 스위칭·멀티스레드 절) |
 | 08-cpu-scheduling | FIFO·SJF·RR·MLFQ·CFS·멀티코어 | 07 | 기아; cgroup CPU quota throttling → 평균 CPU 낮은데 p99 급등 | MLFQ 다중 큐, **CFS 레드블랙트리**(vruntime), 힙 | OSTEP 7·8·9·10 | 필수 | `foundations/process-thread` (분할 — 스케줄링 절) |
+| 39-boot-and-init-systemd | 부팅(앞 편): 펌웨어(UEFI)·부트로더·커널 명령줄·initramfs·PID 1이 생기는 길 — 서비스 관리는 뒤 편(읽는 자리: 04 뒤 · 05 앞) | 01, 04 | 커널 업데이트 뒤 `(initramfs)` 셸(`ALERT! UUID=… does not exist`); `Kernel panic - not syncing: Attempted to kill init!`; 듀얼 부팅에서 `BootOrder`가 바뀌어 다른 운영체제로만 켜짐 | 차례 목록과 폴백, cpio 아카이브, 신뢰 사슬, 의존 그래프 | UEFI 규격 3 · 13.3 · 32 · 커널 문서 ramfs-rootfs-initramfs · `bootup(7)` · `bootparam(7)` | 권장 | 신규 |
 
 ### 5.2 메모리 가상화
 
