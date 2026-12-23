@@ -125,7 +125,7 @@ read_memcpy+1 : 0xdd112233
   16:   ret
 ```
 
-- **`memcpy` 호출은 남지 않았다 — 두 함수 모두 읽기 명령 하나다.** [05번 형제](../05-explicit-casts-and-pointer-conversions/) (5)절이 `int` ↔ `float` 로 본 것과 같은 결과다. `memcpy` 쪽은 정렬이 맞지 않는 자리(`packet + 1`)에서도 쓸 수 있다 — 캐스트로 읽으면 그 자리는 정렬 위반이 하나 더 얹힌다(05번 (3)절).
+- **`memcpy` 호출은 남지 않았다 — 두 함수 모두 읽기 명령 하나다.** [05번 형제](../05-explicit-casts-and-pointer-conversions/) (5)절이 `int` ↔ `float` 로 본 것과 같은 결과다. `memcpy` 쪽은 정렬이 맞지 않는 자리(`packet + 1`)에서도 쓸 수 있다 — 캐스트로 읽으면 그 자리는 정렬 위반이 하나 더 얹힌다(05번 (4)절).
 
 ### (3) 유효 타입 — `malloc` 으로 받은 메모리의 타입은 쓰는 쪽이 정한다
 
@@ -158,7 +158,7 @@ clang -O2 : int   7 | float 1.5 | float 2.5 | mixed 1
 
 - **(1)의 목록은 「객체의 유효 타입」을 기준으로 삼는다.** 선언된 객체의 유효 타입은 선언된 타입이다. `int x` 는 무엇을 하든 `int` 다.
 - ★ **할당받은 객체에는 선언된 타입이 없다**(표준의 각주). 그런 객체에 문자 타입이 아닌 lvalue 로 값을 **저장**하면 그 lvalue 의 타입이 유효 타입이 되고, 값을 바꾸지 않는 뒤의 접근에 그대로 적용된다.
-- **그래서 (가) 뒤에는 `int`, (나) 뒤에는 `float` 다.** 같은 덩어리에 다른 타입으로 다시 저장하는 것은 허용되고 유효 타입이 바뀐다. 금지되는 것은 「저장한 타입과 다른 타입으로 **읽는** 것」이다.
+- **그래서 (가) 뒤에는 `int`, (나) 뒤에는 `float` 다.** 같은 덩어리에 다른 타입으로 다시 저장하는 것은 허용되고 유효 타입이 바뀐다. 금지되는 것은 「저장으로 정해진 유효 타입에서 볼 때 (1)의 목록에 없는 타입으로 **읽는** 것」이다.
 - **(다)의 `memcpy` 는 원본의 유효 타입을 옮긴다.** 표준은 선언된 타입이 없는 객체에 `memcpy` · `memmove` 로, 또는 문자 타입의 배열로 값을 복사해 넣으면 유효 타입이 복사해 온 객체의 유효 타입이 된다고 적는다. `source` 가 `float` 이므로 `float` 로 읽는 것이 맞다.
 - **(라)는 저장 둘은 괜찮고 읽기가 위반이다.** `*pi = 1` 로 `int` 가 됐다가 `*pf = 2.0f` 로 `float` 가 된 객체를 `return *pi` 가 `int` 로 읽는다. `-O0` 은 1073741824, `-O2` 는 1 — (1)의 `float` 줄과 같은 갈림이다.
 
@@ -296,10 +296,11 @@ clang | -O0   | -Wall -Wextra -Wstrict-aliasing=1  | 0
 clang | -O2   | -Wall -Wextra -Wstrict-aliasing=1  | 0
 ```
 
-- **`-Wall` 이 켜는 것은 수준 3 이고, 한 식 안의 꼴 하나만 잡았다.** GCC 문서는 수준 3 이 「the common pun+dereference pattern」 `*(int*)&some_float` 를 다룬다고 적고, 이 경고가 「does not catch all cases」라고 적는다. (1)의 `s55a.c` 는 `-Wall -Wextra` 로 0건이었다 — 캐스트가 호출하는 쪽에, 역참조가 함수 안에 있어서다.
+- **`-Wall` 이 켜는 것은 수준 3 이고, 한 식 안의 꼴 하나만 잡았다.** GCC 문서는 수준 3 이 「the common pun+dereference pattern」 `*(int*)&some_float` 를 다룬다고 적고, 이 경고가 「does not catch all cases」라고 적는다. 최적화를 켜면 여러 문장에 걸친 꼴도 뒤쪽 단계에서 본다고 적지만, 이 판에서 `two_step` 과 `from_param` 은 수준 3 에 걸리지 않았다. (1)의 `s55a.c` 는 `-Wall -Wextra` 로 0건이었다 — 캐스트가 호출하는 쪽에, 역참조가 함수 안에 있어서다.
 - **수준을 내리면 더 잡고 더 틀린다.** 수준 1 은 「very few false negatives」지만 「many false positives」라고 문서가 적는다. `s55a.c` 를 `-Wstrict-aliasing=2` 로 컴파일하면 4건이 나오는데, 그 하나는 (1)에서 **목록 안**이던 `struct box` 줄(`might break`)이다.
 - **`-O0` 에서는 0건이다.** 이 경고는 `-fstrict-aliasing` 이 켜져 있을 때만 움직인다고 문서가 적는다. 디버그 빌드의 경고 0 은 아무것도 말해 주지 않는다.
-- **clang 18.1 은 어느 조합에서도 0건이었다.**
+- **수준 1 도 모두 잡지는 않는다.** (2)의 `read_cast` 처럼 `unsigned char *` 를 캐스트해 읽는 꼴은 수준 1 에서도 0건이었다.
+- **clang 18.1 은 표의 두 조합에서 0건이었다.** Clang 18.1 의 진단 목록은 `-Wstrict-aliasing` 과 `=1` · `=2` 를 「exists for GCC compatibility, and has no effect in Clang」이라고 적는다 — 받기만 하고 아무 일도 하지 않는 플래그다.
 - **UBSan 과 ASan 은 이 위반을 보지 않는다.** `s55a.c` 를 `-O2 -fsanitize=undefined,address` 로 돌리면 두 컴파일러 모두 보고 없이 종료 코드 0 이었다. 잘못된 주소도 범위 밖의 값도 아니기 때문이다.
 - **이 위반만 보는 sanitizer 는 따로 있다 — clang 의 TypeSanitizer(`-fsanitize=type`).** Clang 20.1 의 릴리스 노트가 「an experimental Type Sanitizer」를 들였다고 적고, 문서의 예는 `READ of size 4 … with type float accesses an existing object of type int` 꼴의 줄을 보인다. **이 판에서는 돌리지 않았다** — clang 18.1.3 은 `unsupported argument 'type' to option '-fsanitize='` 로 거절했다.
 
@@ -324,7 +325,7 @@ typedef float __attribute__((__may_alias__)) float_any;
 float k = *(float_any *)&i;
 ```
 
-위 넷은 형태를 보이는 조각이고 이대로는 따로 컴파일하지 않았다. 돌린 것은 (1) ~ (7)의 파일이다.
+위 넷은 형태를 보이는 조각이다. 아래 셋을 `i` 가 1073741824 인 한 함수에 넣어 gcc 와 clang 의 `-O2` 로 돌리니 `g` · `h` · `k` 가 모두 2.0 이었다. 이 절 밖의 출력은 (1) ~ (7)의 파일에서 받은 것이다.
 
 ### 금지 사례 — 어느 것이 무슨 층인가
 
@@ -369,7 +370,7 @@ float k = *(float_any *)&i;
 
 | 층 | 뜻 | 이 주제에서 | 근거 |
 |---|---|---|---|
-| ★ **표준** | 어느 구현에서도 같다 | 접근이 허용되는 lvalue 타입의 목록 · 유효 타입의 규칙(선언된 타입 / 저장이 정함 / `memcpy` 가 옮김) · 기본 타입은 표현이 같아도 서로 다른 타입 · 태그가 다른 구조체는 호환되지 않음 · 문자 타입으로는 무엇이든 읽을 수 있음 | N3220 6.5.1 |
+| ★ **표준** | 어느 구현에서도 같다 | 접근이 허용되는 lvalue 타입의 목록 · 유효 타입의 규칙(선언된 타입 / 저장이 정함 / `memcpy` 가 옮김) · 기본 타입은 표현이 같아도 서로 다른 타입 · 태그가 다른 구조체는 호환되지 않음 · 문자 타입으로는 무엇이든 읽을 수 있음 | N3220 6.5.1 · 서로 다른 기본 타입은 타입 절 · 태그는 호환 타입 절 |
 | **구현 정의** | 문서화 의무 | `long` 과 `long long` 의 크기가 같다는 것 · 바이트의 순서((2)의 `44 33 22 11`) | 「이 판」 |
 | **컴파일러 구현** | 이 판이 한 것 | `-fstrict-aliasing` 이 `-O2` · `-O3` · `-Os` 에서 켜짐(GCC 문서) · clang 은 모든 최적화 수준에서 기본으로 켜 둠(Clang 문서) · `-fno-strict-aliasing` · `__may_alias__` · `-Wstrict-aliasing` 의 세 수준 · `fill_float` 를 `memset` 으로 바꾼 것 · `memcpy` 호출을 읽기 명령 하나로 줄인 것 | (5) · (6) · (7) |
 | **미명시** | 몇 가지 중 하나 | 해당 없음 | — |
@@ -387,7 +388,7 @@ float k = *(float_any *)&i;
 | 고칠 수 없는 옛 코드 전체 | `-fno-strict-aliasing` | 새 코드의 대책으로 |
 | 바이트를 쓰는 뜨거운 루프 | 루프 조건의 값을 지역 변수에 받아 두기 | `unsigned char *` 로 쓰면서 포인터 너머의 길이를 매번 읽기 |
 
-마지막 줄의 「지역 변수에 받아 두기」는 (5)에서 `fill_uchar` 가 다시 읽는 까닭에서 끌어낸 것이고 따로 돌려 보지 않았다.
+마지막 줄의 「지역 변수에 받아 두기」는 (5)에서 `fill_uchar` 가 다시 읽는 까닭에서 끌어낸 것이다. `int n = *len;` 으로 받아 두고 `i < n` 으로 도는 판을 gcc `-O2` 로 컴파일하니 `*len` 을 한 번만 읽고 `memset` 호출로 바뀌었다.
 
 ## 핵심 문장
 
@@ -423,7 +424,7 @@ float k = *(float_any *)&i;
 
 ## 더 들어가면
 
-- **union 과 「공통 앞부분」** — 표준은 union 이 앞부분을 공유하는 구조체 여럿을 담고 있으면, union 의 완성된 타입 선언이 보이는 곳 어디서나 그 공통 부분을 들여다보는 것을 허락한다고 적는다. (4)의 마지막 칸은 선언이 보이는 자리에서 멤버의 주소로 **쓰고** 읽었고 두 컴파일러는 1 을 냈다. 표준의 이 문장과 컴파일러의 동작 사이를 어떻게 읽어야 하는지는 여기서 가르지 못했다.
+- **union 과 「공통 앞부분」** — 표준은 union 이 앞부분을 공유하는 구조체 여럿을 담고 있으면, union 의 완성된 타입 선언이 보이는 곳 어디서나 그 공통 부분을 들여다보는 것을 허락한다고 적는다(union 을 거쳐 읽는 예는 [23번 형제](../23-union-and-the-boundary-of-type-punning/) (5)절). (4)의 마지막 칸은 선언이 보이는 자리에서 멤버의 주소로 **쓰고** 읽었고 두 컴파일러는 1 을 냈다. 표준의 이 문장과 컴파일러의 동작 사이를 어떻게 읽어야 하는지는 여기서 가르지 못했다.
 - **`uint8_t` 는 문자 타입인가** — 이 판의 glibc 헤더는 `uint8_t` 를 `unsigned char` 의 typedef 로 둔다(전처리 결과로 확인). 그러면 예외도 비용((5))도 `unsigned char` 와 같다. 다른 구현에서도 그런지는 확인하지 않았다.
 - **TypeSanitizer 를 실제로 돌려 보기** — clang 20 이상이 있어야 한다. 20.1 의 문서는 아직 실험 단계라 실행 속도와 메모리에 큰 영향을 줄 수 있고, 위반을 찾아도 프로그램을 멈추지 않는다고 적는다.
 - **소켓 주소 구조체처럼 표준 라이브러리 밖의 API 가 요구하는 캐스트** — 이 편에서 다루지 않았다.
@@ -431,7 +432,7 @@ float k = *(float_any *)&i;
 ## 실행 환경
 
 **기준 소스** — C23 대응 공개 초안 [**N3220**](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf)에서 다음 문장을 본문에서 직접 찾아 읽었다 — 6.5.1 의 목록 문단 「**An object shall have its stored value accessed only by an lvalue expression that has one of the following types:**」과 그 여섯 항목(「a type compatible with the effective type of the object」 … 「an aggregate or union type that includes one of the aforementioned types among its members」 · 「a character type」) · 그 각주 「**The intent of this list is to specify those circumstances in which an object can or cannot be aliased.**」 · 같은 절의 유효 타입 문단(「**If a value is stored into an object having no declared type through an lvalue having a type that is not a non-atomic character type, then the type of the lvalue becomes the effective type of the object for that access and for subsequent accesses that do not modify the stored value.**」과 `memcpy` · `memmove` 문장)과 각주 「**Allocated objects have no declared type.**」 · 타입 절의 「**Even if the implementation defines two or more basic types to have the same representation, they are nevertheless distinct types.**」 · 호환 타입 절의 「declared with the same tag」 · 적합성 절의 「**If a "shall" or "shall not" requirement that appears outside of a constraint or runtime-constraint is violated, the behavior is undefined.**」 · 구조체와 union 멤버 절의 공통 앞부분 문단(「anywhere that a declaration of the completed type of the union is visible」).
-[GCC 13.3 — Optimize Options](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Optimize-Options.html)(`-fstrict-aliasing` — 요약 문장 · union 의 세 예 · 켜지는 수준) · [Warning Options](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Warning-Options.html)(`-Wstrict-aliasing` 과 세 수준) · [Common Type Attributes](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Common-Type-Attributes.html)(`may_alias`) · [Clang 18.1 — User's Manual](https://releases.llvm.org/18.1.0/tools/clang/docs/UsersManual.html)(「Strict Aliasing」 절) · [Clang 20.1 — Release Notes](https://releases.llvm.org/20.1.0/tools/clang/docs/ReleaseNotes.html)(Sanitizers 항목) · [Clang 20.1 — TypeSanitizer](https://releases.llvm.org/20.1.0/tools/clang/docs/TypeSanitizer.html) · [리눅스 커널 최상위 `Makefile`](https://github.com/torvalds/linux/blob/master/Makefile)(`-fno-strict-aliasing` 줄 — 2026-12-23 의 master).
+[GCC 13.3 — Optimize Options](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Optimize-Options.html)(`-fstrict-aliasing` — 요약 문장 · union 의 세 예 · 켜지는 수준) · [Warning Options](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Warning-Options.html)(`-Wstrict-aliasing` 과 세 수준) · [Common Type Attributes](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Common-Type-Attributes.html)(`may_alias`) · [Clang 18.1 — User's Manual](https://releases.llvm.org/18.1.0/tools/clang/docs/UsersManual.html)(「Strict Aliasing」 절) · [Clang 18.1 — Diagnostic flags](https://releases.llvm.org/18.1.0/tools/clang/docs/DiagnosticsReference.html)(`-Wstrict-aliasing`) · [Clang 20.1 — Release Notes](https://releases.llvm.org/20.1.0/tools/clang/docs/ReleaseNotes.html)(Sanitizers 항목) · [Clang 20.1 — TypeSanitizer](https://releases.llvm.org/20.1.0/tools/clang/docs/TypeSanitizer.html) · [리눅스 커널 최상위 `Makefile`](https://github.com/torvalds/linux/blob/master/Makefile)(`-fno-strict-aliasing` 줄 — 2026-12-23 의 master).
 **표준 조항 번호는 6.5.1 하나만 적었다**(N3220 의 번호다 — 옛 판에서는 번호가 다르다). 나머지는 문장으로 찾을 수 있게 인용했다.
 **실행 검증** — 이 문서의 출력 · 경고의 수 · 기계어는 「이 판」의 버전에서 실제로 돌려 받은 것이다. 기본은 `-std=c17 -Wall -Wextra -pedantic`, 셸은 `LC_ALL=C`. (1) · (3) · (4) · (6) · (7)의 격자는 빌드마다 컴파일하고 돌린 출력을 한 표로 모은 요약이다(값은 그대로). (6)의 `s55f.c` 는 GNU 속성을 쓰므로 `-pedantic` 을 뺐다.
 **버전** — 목록과 유효 타입의 문장은 C23 초안(N3220) 기준이다. 옛 판과 무엇이 달라졌는지는 원문을 열지 않아 적지 않았다. TypeSanitizer 는 Clang 20.1 릴리스 노트에 「experimental」로 적혀 있다.
