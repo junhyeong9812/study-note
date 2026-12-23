@@ -293,7 +293,7 @@ UPDATE products
 - 체크리스트(마지막에): `/home/jun/project/myway/api-design/03-stock-deduct/solution/CHECKLIST.md`
 - 실사고 출처 모음: `/home/jun/project/myway/api-design/03-stock-deduct/solution/REFERENCE.md`
 - 문제집 전체 안내: `/home/jun/project/myway/api-design/README.md`
-- 짝이 되는 실습: debugging 저장소 `01-lost-update` · `02-toctou-idempotency` · `03-partial-failure` · `04-lock-ordering` · `06-retry-duplication`
+- 짝이 되는 실습: debugging 저장소 `01-lost-update`(A 차감 방식) · `04-lock-ordering`(B 잠금 순서) · `02-toctou-idempotency` · `06-retry-duplication`(C 멱등성) · `03-partial-failure`(F 부분 실패)
 
 ### 용어 풀이
 

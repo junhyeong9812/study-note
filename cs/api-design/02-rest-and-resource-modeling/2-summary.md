@@ -80,7 +80,7 @@ Fielding 박사논문(2000) 5장은 아무 제약 없는 상태("Null style")에
 
 ### 3. Richardson 성숙도 모델(RMM)
 
-Fowler(2010, "Richardson Maturity Model")가 Leonard Richardson의 모델을 설명한 글이다.
+Leonard Richardson이 만든 모델이다. Fowler가 글(2010, "Richardson Maturity Model")로 설명했다.
 
 ```text
   Level 3  하이퍼미디어 컨트롤   응답에 "다음에 할 수 있는 일" 링크
@@ -94,11 +94,12 @@ Fowler(2010, "Richardson Maturity Model")가 Leonard Richardson의 모델을 설
   - "200을 주고 본문에 에러를 넣는" 대신 non-2xx를 쓴다(03).
   - 웹이 실제로 증명한 핵심은 "안전한 연산과 아닌 연산의 강한 분리 + 상태 코드로 에러 종류 전달"이라고 적는다.
 - RMM은 REST의 정의가 아니다. Fowler 본인이 그렇게 적고, Fielding은 Level 3(하이퍼미디어)이 REST의 전제 조건이라고 분명히 했다고 덧붙인다.
+  - Fowler는 RMM을 평가 기준으로 쓰지 말고, REST의 생각을 한 단계씩 이해하는 **학습 도구**로 쓰라고 적는다(글의 "The Meaning of the Levels" 절).
   - Fielding 블로그(2008, "REST APIs must be hypertext-driven"): 하이퍼텍스트로 애플리케이션 상태가 구동되지 않으면 REST API라 부를 수 없다고 적는다.
 - 그래서 용어를 나눠 쓴다.
   - **Fielding의 REST**: 하이퍼미디어까지 포함한 아키텍처 스타일.
   - **업계의 "REST API"**: 대체로 RMM Level 2(자원 + HTTP 메서드·상태 코드)를 뜻하는 관용 표현.
-- 이 노트의 설계 판단 대부분(캐시·재시도·모니터링)은 Level 2에서 이미 얻는다. Level 3의 이득(클라이언트가 URL 구조를 하드코딩하지 않음)은 클라이언트가 링크를 따라가도록 만들어졌을 때만 생긴다.
+- 이 노트가 다루는 이득 대부분(캐시·재시도·모니터링)은 Level 2에서 이미 얻는다. Level 3의 이득(클라이언트가 URL 구조를 하드코딩하지 않음)은 클라이언트가 링크를 따라가도록 만들어졌을 때만 생긴다.
 
 ### 4. 자원 모델링 — 명사·계층·표준 메서드
 
@@ -163,7 +164,7 @@ POST /getProduct  #3  X-Cache-Status=
 
 - GET은 첫 요청만 백엔드에 갔다. POST는 세 번 다 갔다. 캐시 상태 변수도 비었다 — 캐시 경로를 아예 타지 않았다.
 - 서버가 캐시 헤더를 똑같이 줘도 소용없다. nginx 문서상 `proxy_cache_methods` 기본값은 `GET HEAD`다.
-- RFC 9110 기준으로 POST 응답은 명시적 신선도 + 같은 `Content-Location`이 있을 때만 캐시할 수 있고, 그것도 이후 GET·HEAD에 쓰는 용도다(세부는 network/33·34).
+- RFC 9110 기준으로 POST 응답은 명시적 신선도 정보가 있고 `Content-Location` 값이 POST의 대상 URI와 같을 때만 캐시할 수 있고, 그것도 이후 GET·HEAD에 쓰는 용도다(세부는 network/33·34).
 
 ### 실험 B: 끊긴 keep-alive 연결 위의 자동 재시도 — GET vs POST
 
@@ -277,7 +278,7 @@ curl -s -o /dev/null -D - https://api.example.com/v1/products/1 | grep -i -E 'ca
 - **현상**: 트래픽이 늘자 원 서버 CPU가 포화된다. CDN·nginx 캐시 적중률이 0에 가깝다. 네트워크가 흔들릴 때 조회 화면이 자주 실패한다.
 - **보이는 형태**: 캐시 상태 헤더가 비어 있거나 `MISS`만 있다. 접근 로그에 `POST /getXxx`가 대부분이다. 클라이언트 로그에 `IOException`(연결 끊김)이 재시도 없이 바로 남는다.
 - **원인**: 조회를 POST로 만들었다. 중간자는 POST를 캐시하지 않고(nginx 기본 `proxy_cache_methods GET HEAD`), 라이브러리는 끊긴 연결 위의 POST를 자동 재시도하지 않는다(JDK 21: 이 경우 GET·HEAD만). 실험 A·B와 같다.
-- **대처**: 조회는 GET으로 옮긴다. URL이 너무 길면 저장된 검색 자원이나 QUERY 메서드(RFC 10008, 지원 여부 확인)를 쓴다. 이전 기간에는 두 경로를 함께 두고 사용량을 보며 폐기한다(07).
+- **대처**: 조회는 GET으로 옮긴다. URL이 너무 길면 저장된 검색 자원이나 QUERY 메서드(RFC 10008, 지원 여부 확인)를 쓴다. 옮기는 기간에는 두 경로를 함께 두고, 사용량을 보며 옛 경로를 폐기한다(07).
 
 ### 2. GET에 부작용 → 링크 미리보기·크롤러가 동작을 실행
 

@@ -91,8 +91,8 @@
   ③ OFFSET 100000은 10만 행을 세고 버린다 (성능)
 
 좋음: 커서(keyset) 방식 + 유일한 정렬 키
-  ORDER BY settled_at, settlement_id      ← 동률을 id가 깨준다 (유일해짐)
   WHERE (settled_at, settlement_id) > (마지막으로 본 값)   ← "그 다음부터 50건"
+  ORDER BY settled_at, settlement_id      ← 동률을 id가 깨준다 (유일해짐)
   LIMIT 50
 ```
 
@@ -119,7 +119,7 @@
 ```
 
 - 좋은 계약: "배치 완료 후 조회 가능" 시점을 명시적으로 맞춘다 — 배치가 완료 표시를 남기고, API는 완료된 정산 회차만 노출.
-- 복제 지연은 감지 수단이 필요하다 — incident.io는 쓰기 시점의 LSN을 기록하고 replica가 따라왔는지 비교해 못 따라왔으면 기다렸다(replica는 "건강"했고 그냥 뒤처져 있어서 알람에도 안 걸렸다).
+- 복제 지연은 감지 수단이 필요하다 — incident.io는 쓰기 시점의 LSN을 기록하고 replica가 따라왔는지 비교해 못 따라왔으면 기다렸다(replica는 뒤처진 것이 아니라 정상이었다 — 워커가 평소의 복제 지연보다 빨리 읽었을 뿐이라 "replica가 뒤처졌다"는 알람으로는 잡히지 않는다).
 
 > **복제 지연(replication lag)** — primary의 쓰기가 replica에 도달하기까지의 시간차.\
 > 예: 그 시간 동안 판매자는 어제 데이터를 본다.
@@ -251,15 +251,15 @@
   같은 시리즈: INSERT-only 원장, 복제 지연을 고려한 5분 간격 정합성 검증 배치.
 
 > **INSERT-only(불변 원장)** — 한 번 쓴 줄은 절대 고치지 않는 원칙.\
-> 예: 감사 가능 + 데드락 감소.
+> 예: 감사 가능 + 데드락 감소 — 기존 행을 고치지 않으니 여러 트랜잭션이 같은 행의 잠금을 서로 다른 순서로 잡을 일이 준다.
 
 - **Cloudflare(2025-11-18)**: DB 이름 필터가 빠진 메타데이터 쿼리가 중복 행 반환 → 피처 파일이 약 60개에서 200개 초과로 두 배 → 하드코딩 한계 초과 → 전 세계 5xx 약 6시간.\
   필터 하나 빠진 집계가 조용히 두 배가 되는 실증.
-- **incident.io read replica**: 워커가 복제보다 빨라 0.1~0.5% NotFoundError — replica는 건강했고 그냥 뒤처져 있었다.\
+- **incident.io read replica**: 워커가 복제보다 빨라 0.1~0.5% NotFoundError — replica는 뒤처진 것이 아니라 정상이었다(평소의 복제 지연보다 워커가 빨랐다).\
   LSN 비교로 해결.
 - **GitHub(2018)**: 43초 네트워크 분단 후 24시간 11분간 stale 데이터 노출.\
   "무결성을 가용성보다 우선했다" — 정산에서는 특히 맞는 선택.
-- **Monzo**: 예외를 안 던지는 실패(0.1% 미스케줄)는 에러 리포팅에 안 잡힌다 — 규칙 기반 정합성 검사가 따로 필요.
+- **Monzo**: 예외를 안 던지는 실패(그 회사가 든 예 — 결제의 0.1%가 스케줄되지 않는 버그)는 에러 리포팅에 안 잡힌다 — 규칙 기반 정합성 검사가 따로 필요.
 
 > **정합성 검증 배치** — 예외 없이 조용히 틀어진 데이터를 규칙으로 훑어 잡아내는 주기 작업.\
 > 예: 규칙 기반 정합성 검사가 따로 필요하다.
@@ -294,7 +294,7 @@
 - 체크리스트(마지막에): `/home/jun/project/myway/api-design/04-settlement-report/solution/CHECKLIST.md`
 - 실사고 출처 모음: `/home/jun/project/myway/api-design/04-settlement-report/solution/REFERENCE.md`
 - 문제집 전체 안내: `/home/jun/project/myway/api-design/README.md`
-- 짝이 되는 실습: debugging 저장소 `05-read-consistency` · `03-partial-failure`
+- 짝이 되는 실습: debugging 저장소 `05-read-consistency`(A 합계 일치 · B 페이지네이션 · C read replica) · `03-partial-failure`(D 추적 가능성)
 
 ### 용어 풀이
 

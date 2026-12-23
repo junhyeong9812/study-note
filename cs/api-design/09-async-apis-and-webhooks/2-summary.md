@@ -69,7 +69,7 @@
   2xx면 끝. 그 밖의 응답·타임아웃이면 재전송 예약.
 ```
 
-- *Standard Webhooks*: 웹훅 형식을 업계 공통으로 맞추자는 공개 명세다(github.com/standard-webhooks, 명세 파일 마지막 커밋 2025-02-16 확인). IETF RFC가 아니라 커뮤니티 명세다.
+- *Standard Webhooks*: 웹훅 형식을 업계 공통으로 맞추자는 공개 명세다(github.com/standard-webhooks — 2026-12-23에 본 명세 파일의 마지막 커밋은 2026-11-18). IETF RFC가 아니라 커뮤니티 명세다.
 - 헤더 셋(명세 「Webhook headers」)
   - *webhook-id*: 메시지 고유 ID. 재전송해도 같다 → 받는 쪽의 멱등 키.
   - *webhook-timestamp*: 이 **시도**의 유닉스 초. 재전송마다 새로 찍는다. 이벤트가 일어난 시각(본문 `timestamp`)과 다르다.
@@ -99,8 +99,11 @@
               msg_2KW...  .  1674087231          .  {"type":"contact.created",...}
 
   대칭(v1)  : HMAC-SHA256(공유 비밀, 서명 대상) → base64   비밀 형식 whsec_<base64>
-  비대칭(v1a): ed25519 개인키로 서명, 받는 쪽은 공개키로 검증     whsk_ / whpk_
+  비대칭(v2a): 엔드포인트 ID + "." + 서명 대상 → SHA-256 해시 → ed25519 개인키로 서명
+              받는 쪽은 공개키로 검증                          whsk_ / whpk_
 ```
+
+- 비대칭 서명의 식별자는 명세의 2026-11-18 판부터 `v2a`다. 그 전 판의 `v1a`(엔드포인트 ID 없이 내용 자체를 서명하고, 엔드포인트마다 키 쌍을 따로 둔다)는 폐기됐고 명세의 각주에만 남았다. `v2a`는 서명 대상에 보내는 쪽이 정한 엔드포인트 ID가 들어가서 키 쌍 하나를 여러 엔드포인트가 함께 쓸 수 있다.
 
 - *HMAC*: 비밀 키와 메시지를 함께 해시해서 "비밀을 아는 쪽이 이 내용을 보냈다"를 증명하는 값.
 - id와 타임스탬프까지 서명하는 이유: 본문만 서명하면 공격자가 캡처한 요청의 타임스탬프 헤더만 바꿔 다시 보낼 수 있다. 타임스탬프가 서명 안에 있으면 바꾸는 순간 서명이 깨진다.
@@ -201,7 +204,7 @@ C id 중복 제거 + seq 비교 최종 = SHIPPED (적용 1, 중복 1, 오래됨 
 - **재전송 일정 = 다음 시도 시각 순 우선순위 큐** — 실패한 전달을 `next_attempt_at`으로 정렬해 꺼낸다(최소 힙 또는 DB 인덱스) → [data-structure/07-heap](../../data-structure/07-heap/2-summary.md). 간격은 지수 백오프 + 지터 → [reliability/06-retry-backoff-jitter](../../reliability/06-retry-backoff-jitter/2-summary.md).
 - **중복 억제 집합(TTL)** — webhook-id → 처리 결과. 해시 셋 + 만료. 보관 기간 ≥ 타임스탬프 허용 창 전체 폭(±오차라서 오차 × 2), 그리고 받는 쪽이 원하면 재전송 기간까지 → [reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md).
 - **단조 버전 비교** — 저장된 `version`보다 큰 이벤트만 반영. DB에서는 조건부 UPDATE(`WHERE version < :v`) 한 줄.
-- **서명 목록(키 회전)** — 헤더에 서명을 여러 개 싣고 하나라도 맞으면 통과. 옛 키는 기한을 두고 뺀다(Stripe는 최대 24시간 동안 옛 비밀을 유지할 수 있다).
+- **서명 목록(키 회전)** — 헤더에 서명을 여러 개 싣고 하나라도 맞으면 통과. 옛 키는 기한을 두고 뺀다(Stripe는 옛 비밀의 만료를 최대 7일까지 미룰 수 있다 — 2026-12-23 문서 확인).
 
 ## 적용 — 풀어나가는 법
 
@@ -373,9 +376,9 @@ curl -i -X POST http://localhost:8080/hooks/acme -H "webhook-id: $ID" -H "webhoo
   - [reliability/06-retry-backoff-jitter](../../reliability/06-retry-backoff-jitter/2-summary.md) — 재전송 간격
   - [network/33-http-semantics](../../network/33-http-semantics/2-summary.md) — 상태 코드·메서드 의미
 - 문서
-  - Standard Webhooks 명세 <https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md> (2026-10-04 열람, 명세 파일 마지막 커밋 2025-02-16) — 헤더, 서명 대상, v1/v1a, 키 회전, 재전송 일정 예시, 2xx/3xx/410/429 처리, 타임아웃 15~30초, SSRF, thin/full payload
+  - Standard Webhooks 명세 <https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md> (2026-12-23 다시 열람, 명세 파일 마지막 커밋 2026-11-18 — 비대칭 서명이 v1a에서 v2a로 바뀐 판) — 헤더, 서명 대상, v1/v2a, 키 회전, 재전송 일정 예시, 2xx/3xx/410/429 처리, 타임아웃 15~30초, SSRF, thin/full payload
   - Standard Webhooks Java 참조 라이브러리 `libraries/java/src/main/java/com/standardwebhooks/WebhookBase.java` — `TOLERANCE_IN_SECONDS = 5 * 60`
-  - Stripe "Receive Stripe events in your webhook endpoint" <https://docs.stripe.com/webhooks> (2026-10-04 열람) — 3일 재시도, 순서 보장 없음, `Stripe-Signature: t=…,v1=…`, 라이브러리 기본 허용 오차 5분, raw body, 비밀 회전 최대 24시간, 수동 재전송 15일/30일
+  - Stripe "Receive Stripe events in your webhook endpoint" <https://docs.stripe.com/webhooks> (2026-10-04 열람, 비밀 회전 기간은 2026-12-23 다시 확인) — 3일 재시도, 순서 보장 없음, `Stripe-Signature: t=…,v1=…`, 라이브러리 기본 허용 오차 5분, raw body, 비밀 회전 때 옛 비밀의 만료를 최대 7일까지 미룸, 수동 재전송 15일/30일
   - RFC 9110 §10.2.3 Retry-After <https://www.rfc-editor.org/rfc/rfc9110>
   - OWASP API Security Top 10 2023 API7 Server Side Request Forgery <https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/>
 - 실험 목록
