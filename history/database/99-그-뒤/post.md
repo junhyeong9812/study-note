@@ -1,6 +1,7 @@
-# 데이터베이스 — 그 뒤 (2026-12-10 기준)
+# 데이터베이스 — 그 뒤 (2026-12-22 기준)
 
-> 이 편은 2026-09-20 에 처음 썼고 2026-12-10 에 이어 썼다.\
+> 이 편은 2026-09-20 에 처음 썼고 2026-12-10 · 2026-12-22 에 이어 썼다.\
+> 2026-12-22 에 이은 자리는 **「2026-12-10 뒤」** 라고 표시했다 — 그 표시가 없는 문장은 2026-12-10 판 그대로다.\
 > 이어 쓴 자리는 소제목·표의 행·문단 머리에 **「2026-09-20 뒤」** 라고 표시했다. 표시가 없는 문장은 2026-09-20 판 그대로이고, 그 뒤 사실이 바뀐 문장만 고쳤다.\
 > 「**정정(2026-12-10)**」은 2026-12-10 에 이미 틀렸거나 낡은 문장을 고친 자리, 「**보충(2026-12-10)**」은 틀리지 않았지만 빠뜨린 사실을 더한 자리다. 인용문의 글자만 출처에 맞춘 곳(뜻이 같은 띄어쓰기·'v' 같은 글자)은 따로 표시하지 않았다.
 
@@ -453,7 +454,7 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 
 #### 2026-09-20 뒤 — pgvector 1.0.0 (2026-12-08), MongoDB 9.0 (2026-09-28)
 
-**pgvector 가 1.0.0 이 됐다 — 2026-12-08, 이 문서 기준일의 이틀 전이다.**\
+**pgvector 가 1.0.0 이 됐다 — 2026-12-08, 2026-12-10 판 기준일의 이틀 전이다.**\
 그 앞에는 0.8.7(2026-10-01)이 있었다 — "Fixed buffer overflow with IVFFlat index build" 와 `avg` 오류 수정 둘뿐인 수정판이다.
 
 1.0.0 의 CHANGELOG 는 기본값을 바꾸는 항목으로 시작한다.
@@ -484,6 +485,32 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 ⚠️ eMudhra 인증서 사고는 9.0 노트에서 **찾지 못했다**(`emudhra` 0회).
 
 출처 — [pgvector CHANGELOG (github.com)](https://github.com/pgvector/pgvector/blob/master/CHANGELOG.md) · [pgvector README — Upgrade Notes 1.0 (github.com)](https://github.com/pgvector/pgvector#10) · [Release Notes 색인 (mongodb.com)](https://www.mongodb.com/docs/manual/release-notes/) · [Release Notes for MongoDB 9.0 (mongodb.com)](https://www.mongodb.com/docs/manual/release-notes/9.0/)
+
+### 2026-12-10 뒤 — 2026-12-22 까지: 아홉 제품을 다시 훑었다
+
+2026-12-22 에 **같은 아홉 제품**의 같은 색인을 다시 열어 2026-12-10 뒤의 항목을 날짜로 걸렀다(범위를 넓히지 않았다).\
+열이틀 동안 **새 메이저 정식판은 없었다.** 눈에 띄는 것은 MySQL 의 다음 Early Access 와 PostgreSQL 의 마이너 릴리스 일정 변경 발표이고, 나머지는 패치이거나 항목이 없다.
+
+**MySQL — 27.1.0 Early Access (2026-12-11).**\
+26.10 릴리스 노트 색인의 맨 위 항목이 "Changes in MySQL 27.1.0 (2026-12-11 (Early Access Release))" 다 — 9월의 26.10.0 처럼 **Early Access 로 먼저 나온 판**이다.\
+⚠️ 정식 판이 아니다. 노트에 "Innovation" · "LTS" · "General Availability" 라는 글자가 없어, 이 판이 어느 트랙인지와 언제 EA 표기가 빠질지는 적지 않는다.\
+⚠️ 이 노트와 색인은 curl 로는 "Technical Difficulties" 페이지만 와서 WebFetch 로 읽었다 — 요약 모델이 옮겨 준 제목 문자열이라, 글자 대조의 강도가 curl 사본보다 한 단계 낮다(26.10 판 매뉴얼 P16f 와 같은 처지).\
+9.7 라인의 색인에는 9.7.4.1(2026-11-24) 뒤의 항목이 없다.
+
+나머지 여덟은 이렇다.
+
+| 제품 | 2026-12-10 \~ 12-22 에서 확인한 것 | 연 곳 |
+|---|---|---|
+| **PostgreSQL** | 새 릴리스 0건. 발표 하나 — "Changes to the PostgreSQL Minor Release Schedule"(2026-12-11): 2027-02 부터 마이너 업데이트를 짝수 달 둘째 목요일에 낸다("the second Thursday of even numbered months"), 2027년 첫 날짜는 2027-02-11 | 뉴스 색인 · 발표 본문 |
+| **DuckDB** | 버전 릴리스 0건. 「Release」 분류 글은 하나 — "The dux Local User Interface for DuckDB (Preview)"(12-16), 요약 첫 문장 "We're previewing dux, a new native DuckDB app for macOS and Windows." | 뉴스 색인 · 글 본문 |
+| **CockroachDB** | 권고 색인에 새 항목 0건(맨 위가 여전히 2026-11-18 의 C20261118-1). 「Upcoming」 표의 v27.1 은 그대로 Innovation · "2027 Q1" | 권고 색인 · 릴리스 색인 |
+| **YugabyteDB** | 새 시리즈 없음. v2026.1 의 패치 v2026.1.3.3(12-16) | 릴리스 색인 + v2026.1 시리즈 노트 |
+| **TiDB** | GitHub 릴리스 0건 — 가장 늦은 것이 여전히 v7.5.8(2026-09-17) | GitHub releases |
+| **Valkey** | 릴리스 0건 — 가장 늦은 태그가 2026-12-09 의 보안 릴리스들(9.2.2 등) | GitHub releases |
+| **pgvector** | 릴리스 0건 — CHANGELOG 맨 위가 "1.0.1 (unreleased)" | CHANGELOG |
+| **MongoDB** | 9.0.10(Dec 16, 2026) — "Issues fixed" 다섯 줄. 9.0.9 와 달리 CVE 항목이 없다(`CVE` 0회) | 9.0 릴리스 노트 |
+
+출처 — [Changes to the PostgreSQL Minor Release Schedule (postgresql.org, 2026-12-11)](https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/) · [MySQL 26.10 Release Notes 색인 (dev.mysql.com)](https://dev.mysql.com/doc/relnotes/mysql/26.10/en/) · [Changes in MySQL 27.1.0 (dev.mysql.com)](https://dev.mysql.com/doc/relnotes/mysql/26.10/en/news-27-1-0.html) · [MySQL 9.7 Release Notes 색인](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/) · [The dux Local User Interface for DuckDB (Preview) (duckdb.org, 2026-12-16)](https://duckdb.org/2026/12/16/dux-preview.html) · [Release Notes for MongoDB 9.0 (mongodb.com)](https://www.mongodb.com/docs/manual/release-notes/9.0/) · 그 밖의 색인은 앞 절들의 출처와 같다
 
 ---
 
@@ -560,6 +587,10 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 | **DuckDB Scales 오픈소스판** | 미공개 — Amazon Athena 안에서만 | 2026-12-01 발표문이 "an open-source release planned for H1 2027" |
 | **Amazon Athena powered by DuckDB 의 GA** | Preview | 같은 발표문이 "the GA release planned for 2027" |
 
+2026-12-10 뒤 — 위 다섯을 2026-12-22 에 다시 보아도 **모두 그대로 미출시 · 예정**이다.\
+CockroachDB 의 「Upcoming」 표는 v27.1 을 여전히 "2027 Q1" 로 적고, DuckDB 뉴스 색인에는 2.1 · Scales 오픈소스판의 발표가 없다.\
+대신 새 「예정」이 하나 생겼다 — **MySQL 27.1** 은 2026-12-11 에 Early Access 로만 나와 있다(위 「2026-12-10 뒤 — 2026-12-22 까지」 절).
+
 ---
 
 ## 용어 풀이
@@ -588,12 +619,13 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 앞의 01~06편은 `~/project/database-history/` 원본을 정본으로 두고 옮긴 것이지만, 이 편은 원본이 없다.\
 그래서 「원문과 같은가」 대신 「**출처가 있는가**」로 검증한다 — 출처 없는 문장은 쓰지 않았다.
 
-**이 문서의 조사 창**: **2026-05-10 \~ 2026-09-20**(처음 판), 이어서 **2026-09-20 \~ 2026-12-10**(2026-12-10 판).\
+**이 문서의 조사 창**: **2026-05-10 \~ 2026-09-20**(처음 판), 이어서 **2026-09-20 \~ 2026-12-10**(2026-12-10 판), 다시 **2026-12-10 \~ 2026-12-22**(2026-12-22 판).\
 시작을 날짜 하나로 못박는다 — **2026-05-10 은 원본이 인용한 가장 늦은 출처의 날짜**이고, 그 뒤를 원본이 모른다는 것이 확실한 첫 시점이다.\
 원본 repo 의 마지막 커밋은 2026-06-28 이지만 **커밋일을 창의 시작으로 쓰지 않는다** — 커밋일과 「원본이 아는 마지막 날」은 다르고, 두 기준을 섞으면 같은 사건이 창 안과 밖을 오간다.\
 **처음 판 본문의 포함·제외는 전부 05-10 기준이다.**\
-**이 문서의 기준일**: 2026-12-10 (처음 판 2026-09-20).\
-2026-09-20 판이 메운 간격은 **약 4개월 반**이었고, 2026-12-10 판이 이은 창은 **81일**(12-10 과 09-20 의 날짜 차이, 직접 센 값 — 양끝을 넣어 세면 82일)이다 — 둘을 합쳐 이 문서는 2026-05-10 부터 2026-12-10 까지를 다룬다.\
+**이 문서의 기준일**: 2026-12-22 (처음 판 2026-09-20, 둘째 판 2026-12-10).\
+2026-09-20 판이 메운 간격은 **약 4개월 반**이었고, 2026-12-10 판이 이은 창은 **81일**(12-10 과 09-20 의 날짜 차이, 직접 센 값 — 양끝을 넣어 세면 82일)이다.\
+2026-12-22 판이 이은 창은 **12일**(12-22 와 12-10 의 날짜 차이, 직접 센 값)이고, 12-10 당일 날짜의 항목은 아홉 제품의 색인에서 찾지 못했다 — 셋을 합쳐 이 문서는 2026-05-10 부터 2026-12-22 까지를 다룬다.\
 2026-09-20 뒤의 창은 09-20 을 **포함한** 날짜부터 센다 — 경계에 걸린 항목은 없었다(09-20 당일 날짜의 릴리스·발표는 찾지 못했다).
 
 **1차 출처** — 프로젝트 공식 릴리스 노트·공식 블로그·공식 문서
@@ -652,6 +684,16 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 | P20b | pgvector README — Upgrade Notes 1.0 · v0.8.7 README 의 Iterative Index Scans | (문서) | https://github.com/pgvector/pgvector#10 · https://github.com/pgvector/pgvector/tree/v0.8.7#iterative-index-scans |
 | P21 | Release Notes for MongoDB 9.0 | 9.0.0 = 2026-09-28 | https://www.mongodb.com/docs/manual/release-notes/9.0/ |
 
+2026-12-10 뒤 — 2026-12-22 판에서 더한 1차 출처(열람일 모두 2026-12-22).
+
+| # | 제목 | 발행일 | URL |
+|---|---|---|---|
+| P22 | Changes in MySQL 27.1.0 (Early Access Release) — WebFetch 로 읽음 | 2026-12-11 | https://dev.mysql.com/doc/relnotes/mysql/26.10/en/news-27-1-0.html |
+| P23 | The dux Local User Interface for DuckDB (Preview) | 2026-12-16 | https://duckdb.org/2026/12/16/dux-preview.html |
+| P24 | Release Notes for MongoDB 9.0 (다시 열람 — 9.0.10) | 9.0.10 = 2026-12-16 | https://www.mongodb.com/docs/manual/release-notes/9.0/ |
+| P25 | v2026.1 series 릴리스 노트 (다시 열람 — v2026.1.3.3) | v2026.1.3.3 = 2026-12-16 | https://docs.yugabyte.com/preview/releases/ybdb-releases/v2026.1/ |
+| P26 | Changes to the PostgreSQL Minor Release Schedule | 2026-12-11 | https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/ |
+
 **색인 출처** — 「없었다」를 세기 위해 연 목록 페이지들
 
 | # | 무엇을 세려고 열었나 | URL |
@@ -670,6 +712,7 @@ GitHub 릴리스 목록을 열어 2026-09-20 \~ 12-10 의 태그를 날짜로 �
 | X12 | 2026-09-20 뒤 — TiDB 릴리스 (0건) | https://github.com/pingcap/tidb/releases |
 | X13 | 2026-09-20 뒤 — Valkey 릴리스 태그·날짜 (2026-09-20 판의 창도 다시 봄) | https://github.com/valkey-io/valkey/releases |
 | X14 | 2026-09-20 뒤 — MongoDB Current Stable Release (9.0-series) | https://www.mongodb.com/docs/manual/release-notes/ |
+| X15 | 2026-12-10 뒤 — 같은 아홉 제품의 색인을 다시 연 것: PostgreSQL 뉴스(발표 1건 — P26) · MySQL 26.10 · 9.7 노트 색인(WebFetch) · DuckDB 뉴스 · CockroachDB 릴리스 · 권고 색인 · YugabyteDB 색인 · TiDB · Valkey GitHub releases · pgvector CHANGELOG · MongoDB 색인 | X1 · X8 · X6 · X9 · X10 · P18b · X11 · X12 · X13 · P20 · X14 의 URL |
 
 **2차 출처** — 길잡이로만 썼고, 본문 사실은 전부 위 1차에서 확인했다.\
 이 문서 본문에는 2차 출처에만 근거한 문장이 **없다.**
