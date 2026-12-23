@@ -46,7 +46,7 @@
   K = B^a mod p                                            K = A^b mod p
     = g^(ab)                                                 = g^(ab)
                         도청자: A, B만으로 g^(ab)를 계산하기 어렵다고 본다 (계산 DH 문제)
-                        이산 로그로 a·b를 구하면 풀리지만, 그 밖의 길이 없다는 증명은 없다
+                        이산 로그로 a나 b를 구하면 풀리지만, 그 밖의 길이 없다는 증명은 없다
 ```
 
 장난감 수치로 계산한 결과(실험, OpenJDK 21.0.12 `BigInteger.modPow`) — p=23, g=5, a=6, b=15:
@@ -198,7 +198,7 @@ openssl s_client -connect 127.0.0.1:8443 -tls1_2 </dev/null 2>/dev/null | grep -
 ### 2. 다운그레이드 → 약한 키 교환으로 협상 (Logjam, CVE-2015-4000)
 
 - **현상**: 서버가 옛 호환용 약한 암호군을 켜 둔 채 운영된다.
-- **보이는 형태**: 스캐너 보고서에 export 등급 DHE·짧은 DH 그룹. 사고 원문 수준: NVD는 "서버에 DHE_EXPORT가 켜져 있으면(클라이언트는 아니어도) 중간자가 ClientHello의 DHE를 DHE_EXPORT로, ServerHello의 DHE_EXPORT를 DHE로 바꿔 써서 암호군을 낮출 수 있다"고 적는다.
+- **보이는 형태**: 스캐너 보고서에 export 등급 DHE·짧은 DH 그룹. 사고 원문 수준: NVD는 "서버에 DHE_EXPORT가 켜져 있으면(클라이언트에는 꺼져 있어도) 중간자가 ClientHello의 DHE를 DHE_EXPORT로, ServerHello의 DHE_EXPORT를 DHE로 바꿔 써서 암호군을 낮출 수 있다"고 적는다.
 - **원인**: 키 교환 그룹 크기가 작으면 이산 로그를 실제로 풀 수 있다. 협상 과정이 이를 막지 못했다.
 - **대처**: export·짧은 DH 그룹 제거, ECDHE(X25519·P-256) 우선. TLS 1.3으로 협상된 연결에는 export 암호군이 없다. 다만 ServerHello random의 다운그레이드 표시(RFC 8446 §4.1.3)는 1.3을 지원하는 양 끝이 1.2 이하로 끌려 내려가는 것만 "제한적으로" 막고, 정적 RSA에서는 보호하지 못한다. 1.2를 허용한다면 export 암호군·짧은 DH 그룹은 따로 꺼야 한다(network/29 참고).
 
