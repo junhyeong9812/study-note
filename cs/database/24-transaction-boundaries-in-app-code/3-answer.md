@@ -64,10 +64,10 @@
 ### 8. 커밋 후 메일
 
 - 동작: `afterCommit`·`@TransactionalEventListener`(기본 `AFTER_COMMIT`)는 커밋이 성공한 뒤에만 실행된다. 롤백이면 실행되지 않는다(로컬 재현: 실패 경로는 `afterCompletion status=ROLLED_BACK`만).
-- 주의점:
-  1. 트랜잭션이 없으면 `@TransactionalEventListener`는 호출되지 않는다(`fallbackExecution` 기본 false).
-  2. `afterCommit` 시점에도 자원이 묶여 있다. 여기서 DB에 쓰면 원래 트랜잭션에 참여해 **커밋되지 않는다**. `REQUIRES_NEW`를 쓰라고 javadoc이 적는다.
-  3. 여기서 던진 예외는 호출자에게 가지만, DB 커밋은 이미 끝났다.
+  - 트랜잭션이 아예 없으면 `@TransactionalEventListener`는 호출되지 않는다(`fallbackExecution` 기본 false).
+- 주의점 둘(`afterCommit` javadoc):
+  1. `afterCommit` 시점에도 자원이 묶여 있다. 여기서 DB에 쓰면 원래 트랜잭션에 참여해 **커밋되지 않는다**. `REQUIRES_NEW`를 쓰라고 javadoc이 적는다.
+  2. 여기서 던진 예외는 호출자에게 가지만, DB 커밋은 이미 끝났다.
 - "반드시" 보내야 한다면: 훅은 메모리 안의 약속이라 커밋 직후 프로세스가 죽으면 사라진다. 같은 트랜잭션에 발송할 메시지를 **outbox 행**으로 넣고, 별도 발송기가 읽어 보낸다. 발송은 최소 한 번이 되므로 수신 쪽은 멱등이어야 한다.
 
 ### 9. 트랜잭션 안 외부 호출
