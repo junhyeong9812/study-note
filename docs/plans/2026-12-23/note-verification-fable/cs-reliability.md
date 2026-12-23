@@ -222,3 +222,118 @@
 
 - `languages/java/syntax/README.md` :110: "구조적 동시성(JEP 505) … 25 기준으로도 프리뷰다" — 틀리지 않지만, JDK 27 도 preview(JEP 533)이고 JDK 28 에서 정식이 되도록 JEP 543 이 통합돼 있다(2026-12-23 확인). JDK 28 이 나오면 다시 볼 자리다.
 - JDK `HttpClient` 의 요청 timeout 을 "응답 헤더까지"로 적은 다른 영역의 글이 있으면 판을 밝혀야 한다 — JDK 26 문서부터 내장 구현은 응답 본문을 다 소비할 때까지 적용한다(이번에 `cs/` 의 정리 글을 낱말로 찾아서는 `reliability/07` 밖에서 나오지 않았다).
+
+## 묶음 03 (11 ~ 15) — 기준 `f8f3f603`
+
+이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 11 은 앞선 작업이 고친 커밋(`d1198d65`) 하나를 남기고 끊겨 있었다 — 그 커밋의 고침 셋을 출처로 하나씩 다시 대조해 그대로 두고, 세 파일을 처음부터 다시 읽어 하나를 더 고쳤다. JDK 21 · Redis · PostgreSQL · 컨테이너 실험은 다시 돌리지 못해 출력의 수를 손 계산과 작은 스크립트로 맞춰 보았다(주제마다 적는다).
+
+### 11-rate-limiter
+
+본 것: `2-summary.md` 348줄 · `1-question.md` 19줄 · `3-answer.md` 98줄.
+
+대조한 출처: RFC 6585 §4("MAY include a Retry-After header") · RFC 9110 §10.2.3(절 번호) · IETF datatracker 의 `draft-ietf-httpapi-ratelimit-headers`(지금 판 -12 · 2026-11-20 · "Expires: 24 May 2027" · 헤더 이름 `RateLimit-Policy` · `RateLimit`) · nginx `ngx_http_limit_req_module`("leaky bucket" · "By default, the maximum burst size is equal to zero" · `limit_req_status 503`) · NGINX 블로그 "Rate Limiting with NGINX" · Resilience4j RateLimiter 문서(기본값 셋 · 주기 · `AtomicRateLimiter` · `SemaphoreBasedRateLimiter`) · Stripe "Scaling your API with rate limiters"(March 30, 2017 · 네 종류 · 토큰 버킷 · Redis · "catching exceptions at all levels … fail open" · kill switch · feature flag · alerts) · Redis `INCR` 문서의 「Pattern: rate limiter」 · Redis "Scripting with Lua"("Redis guarantees the script's atomic execution"). 실험 A · B 는 글의 코드(고정 창 · 토큰 버킷)와 슬라이딩 로그 · 카운터를 작은 스크립트로 옮겨 다시 계산했다 — A 의 고정 창 200 · 나머지 100, B 의 고정 창 200 · 로그 100 · 토큰 버킷 199 가 같았다. 슬라이딩 카운터는 판정식을 어떻게 적느냐(`추정 < 한도` 인가 `추정 + 1 ≤ 한도` 인가)에 따라 190 과 189 로 갈려, 글의 189 는 틀렸다고 볼 수 없다. 토큰 버킷 코드의 수(가득 차는 시간 10초 · 오버플로까지 약 10.7일 · 150µs 간격의 충전 초당 약 6.7개 → 100초에 약 767)는 손으로 계산해 출력(766 · 1099)과 맞았다. 실험 C · D · F 는 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:177 · 336 · `3-answer.md`:86 | 낡음 | "draft-ietf-httpapi-ratelimit-headers-11, 2026-11-24 만료 예정의 초안" → "-12, 2026-11-20 게시 · 2027-05-24 만료의 초안 — 2026-12-23 확인" (앞선 커밋 `d1198d65`) | datatracker 의 지금 판이 -12 이고 "Expires: 24 May 2027" 이다. 헤더 이름 둘은 -12 에서도 같다 — <https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/> | 고침 |
+| `2-summary.md`:41 | 질문정답 | (없음) → "키마다 저장하는 것: 고정 창은 (창 번호, count), … 리키 버킷은 (줄 길이, 마지막 시각)이다." (앞선 커밋) | 질문 2 가 "무엇을 저장하는지 써라"인데 저장하는 것이 정답 2 에만 있었다. 덧붙인 줄은 정답 2 의 다섯 줄과 같다 | 고침 |
+| `2-summary.md`:22 | 이해 | "원본 … 「동작·원리」에 있다" → "「동작·원리」와 「적용」(측정 표)에 있다" (앞선 커밋) | 원본 `ops-patterns/04-rate-limiter` 에서 다섯 구현은 「동작·원리」 아래, 측정 표(`### 측정 — 다섯 구현 비교`)는 「적용 — 풀어나가는 법」 아래에 있다 | 고침 |
+| `2-summary.md`:98 · 339 | 질문정답 | 표의 "`nodelay`면 줄 선 요청을 지연 없이 처리" 뒤에 "(차지한 줄 자리는 속도대로 비워진다 — NGINX 블로그)" · 근거 목록에 NGINX 블로그 한 줄 | 정답 7 의 "줄 자리는 속도대로 비워진다"가 정리 글에도 모듈 문서에도 없었다. 원문: "It marks that slot as "taken" and does not free it for use by another request until the appropriate time has passed" — <https://blog.nginx.org/blog/rate-limiting-nginx> | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실: 고칠 것을 찾지 못했다. 실험 C 의 "경계는 리미터 생성 시점부터 센 1초"는 문서의 "splits all nanoseconds from the start of epoch into cycles" 와 표현이 다르지만 글이 "이 실험에서"로 한정한 관찰이라 그대로 둔다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 2 · 낡음 1 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 12-backpressure-and-load-shedding
+
+본 것: `2-summary.md` 376줄 · `1-question.md` 18줄 · `3-answer.md` 84줄.
+
+대조한 출처: SRE 책 22장("you don't get credit for late assignments with RPCs" · 큐가 스레드의 10배 · 100ms → 1.1초 · "50% or less" · "Gmail often uses queueless servers" · 로드 셰딩의 정의 · 10,000 / 11,000 / 9,000 QPS 의 예 · 헬스체크 실패는 "very similar to crashing") · SRE 책 21장(지난 2분의 `requests` · `accepts` · 1.1 이면 "one request will be rejected by the backend for every 10 requests accepted" · 중요도 네 단계와 기본값 · "orthogonal to its latency requirements" · "propagate criticality automatically" · executor load average 의 지수 감쇠 · "just below 3X" → "just 1.1x") · RFC 8289(§4.2 INTERVAL 100 ms · §4.3 "TARGET SHOULD be set to 5 ms" · §5.6 의 `t + INTERVAL / sqrt(count)`) · Maurer "Fail at Scale" 의 인터넷 아카이브 보관본("a value of 5 milliseconds for M and 100 ms for N tends to work well" · `onNewRequest`) · JDK 21 API(`newFixedThreadPool` "operating off a shared unbounded queue" · `CallerRunsPolicy` "unless the executor has been shut down, in which case the task is discarded"). 실험은 다시 돌리지 못했다 — 출력의 수를 손으로 맞춰 보았다: 여섯 정책 모두 입장거절 + 폐기 + 처리 = 1500 · 중요 + 일반 = goodput · 초당 goodput 의 합 = goodput · 괄호의 %(11 · 69 · 11 · 69 · 66 · 67) · 리틀의 여섯 줄(λ × W 가 L 과 0.1 안) · 관찰 2 의 "6배"(1028 / 162 ≈ 6.3) · 근거 줄의 40 / 195.5 ≈ 205ms. 정답 2 의 셈(320/s · 0.5초 · 144 · 8 · 25ms)도 맞다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:98 | 질문정답 | (없음) → "둘이 잘 맞는 까닭도 같은 글이 적는다: CoDel이 짧은 타임아웃으로 긴 큐가 쌓이지 않게 하고, 적응형 LIFO가 새 요청을 큐 앞에 두어 그 타임아웃 안에 끝날 가능성을 높인다." | 질문 6 의 뒷부분("적응형 LIFO는 왜 CoDel과 잘 맞나")의 답이 정답 6 에만 있었다. 원문: "CoDel sets short timeouts, preventing long queues from building up, and adaptive LIFO places new requests at the front of the queue, maximizing the chance that they will meet the deadline set by CoDel" — <https://queue.acm.org/detail.cfm?id=2839461>(보관본으로 확인) | 고침 |
+| `2-summary.md`:111 | 질문정답 | (없음) → "중요도는 사용자와 가까운 곳(대개 HTTP 프런트엔드)에서 정한다. 서비스는 예상되는 `CRITICAL`·`CRITICAL_PLUS` 트래픽을 모두 처리할 용량을 미리 확보해 둔다(같은 장)." | 정답 7 의 두 불릿(프런트엔드에서 정함 · 용량 확보)이 정리 글에 없었다. 원문: "set the criticality as close as possible to the browsers or mobile clients—typically in the HTTP frontends" · "Services are expected to provision enough capacity for all expected CRITICAL and CRITICAL_PLUS traffic" — <https://sre.google/sre-book/handling-overload/> | 고침 |
+| `2-summary.md`:59 | 이해 | "이것은 리틀의 법칙(평균끼리의 관계)이 아니라 처리율이 일정하다는 가정의 근사다. …" → "이 셈은 처리율이 일정하다고 본 근사다. 리틀의 법칙은 평균끼리의 관계라서, 과부하가 이어져 큐가 계속 가득 차 있을 때(평균 L ≈ 한도, λ ≈ 처리율) 같은 값을 **평균** 대기로 준다. …" | 이 줄은 "한도 ÷ 처리율"이 리틀의 법칙이 아니라고 하는데, 같은 글의 「적용」 1 의 3번 · 장애 1 의 대처 · 근거 줄은 같은 셈을 "리틀의 법칙"이라 부르고 정답 2 도 L = λW 로 푼다. 정답 2 가 적은 조건(큐가 계속 가득 차 평균 L ≈ 한도)을 옮겨 두 쪽을 이었다. 식: 큐가 늘 K 로 차 있고 나가는 비율이 μ 면 W = L/λ = K/μ | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 고칠 것을 찾지 못했다. SRE 두 장 · RFC 8289 · JDK 21 문서의 따온 문장이 오늘의 원문과 같다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 2 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 13-idempotency
+
+본 것: `2-summary.md` 301줄 · `1-question.md` 18줄 · `3-answer.md` 77줄.
+
+대조한 출처: IETF datatracker 의 `draft-ietf-httpapi-idempotency-key-header`(지금 판 -09 · "21 November 2026" · "Expires: 25 May 2027" · §2.6 Idempotency Enforcement · §2.7 Error Handling 의 400 · 422 · 409 가 모두 SHOULD) · Stripe API 문서 "Idempotent requests" · Stripe "Advanced error handling"(400 은 같은 키에 같은 오류 · 500 은 "indeterminate" · "Don't retry with a new idempotency key until you've resolved the original outcome" · 실행 전 오류(잘못된 파라미터 · 속도 제한)는 저장하지 않음 · 409 Conflict 의 뜻 · `Idempotent-Replayed: true` · 장바구니 ID 에서 키를 파생) · Brandur Leach 의 글("Oct 27, 2017" · `started` · `ride_created` · `charge_created` · foreign state mutations · completer · reaper "about 72 hours") · RFC 9110 §9.2.2. 실험은 다시 돌리지 못했다 — 출력의 수를 맞춰 보았다: 응답 수의 합이 방식마다 100(17 + 83 · 22 + 5 + 73 · 5 + 95) · "라운드당 1.8 ~ 3.4" = 9 ~ 17 ÷ 5 · `170011` = 17.11.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:55 · 297 | 낡음 | "draft-ietf-httpapi-idempotency-key-header-07, 2025-10-15 게시, 2026-04-18 만료" → "-09, 2026-11-21 게시 · 2027-05-25 만료 — RFC 아님. 2026-12-23 확인" | datatracker 의 지금 판이 -09 이고 살아 있는 초안이다("Active Internet-Draft"). 글이 쓰는 대목(§2.6 · §2.7 의 400 · 422 · 409)은 -09 에서도 같은 절 번호 · 같은 상태 코드다 — <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/> | 고침 |
+| `2-summary.md`:37 · 66 · 295 · `3-answer.md`:24 | 낡음 | "Stripe는 키를 24시간 이상 지나면 지울 수 있고" → "Stripe(API v1)는 만든 지 24시간이 넘은 키를 자동으로 지우고" · 저장 정책 표 아래에 "이 표는 Stripe API v1의 동작이다. 지금 문서는 API v2를 따로 적는다 — …" 한 줄 · 근거 줄과 정답 2 도 같게 | 문서의 문장이 바뀌었다. 지금 원문: "For API v1, Stripe automatically removes keys after they're at least 24 hours old. If you reuse a key after Stripe removes it, Stripe treats the request as new." · "With API v2, retries don't repeat successful operations. Stripe retries failed or partially failed work to completion when possible and returns an updated response." — <https://docs.stripe.com/api/idempotent_requests> | 고침 |
+| `2-summary.md`:301 | 이해 | 실험 목록의 "2회 실행" → "집필 2회 + 점검 3회 실행" | 같은 글의 실험 머리 줄(:126)이 "집필 2회·점검 3회 실행에서 naive 5라운드 합 9~17개"라고 적고, 관찰과 정답의 범위(9 ~ 17 · 6 ~ 57)도 다섯 번의 것이다 | 고침 |
+| `2-summary.md`:107 ~ 110 · `3-answer.md`:47 | 구조 | 실험의 이름이 A · B · C 다음에 E 다(D 가 없다) — E1 · E2 를 D1 · D2 로 당기거나, D 가 빠진 까닭을 한 줄 적는 안 | 정답 5 의 "(실험 E)"와 장애 2 · 정답 8 의 "실험 E1 · E2"가 함께 바뀌어야 해 제안으로 둔다 | 제안 |
+
+- 문장 다듬기: 0줄.
+- 사실: 고칠 것을 찾지 못했다. 저장 정책 표의 네 줄은 오늘의 Stripe 문서 두 쪽과 맞는다(API v1 기준).
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 2 · 이해 1 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
+
+### 14-graceful-shutdown
+
+본 것: `2-summary.md` 342줄 · `1-question.md` 17줄 · `3-answer.md` 71줄.
+
+대조한 출처: `kubernetes/website` 저장소의 `pod-lifecycle.md` 와 `pod-termination.md`(아래 표) · 기능 게이트 `PodLifecycleSleepAction` 의 쪽(alpha 1.29 · beta 1.30 ~ 1.33 · stable 1.34) · "Container Lifecycle Hooks"(Sleep 핸들러 · "`sleep` are executed by the kubelet process") · Spring Boot 소스 `ServerProperties.java`(v3.3.0 `Shutdown.IMMEDIATE` · v3.4.0 `Shutdown.GRACEFUL`) · `LifecycleProperties.java` v3.4.0(`Duration.ofSeconds(30)`) · Spring Boot 문서 "Graceful Shutdown"("Jetty, Reactor Netty, and Tomcat will stop accepting new requests at the network layer" · "The use of persistent connections can also change the way that requests stop being accepted") · Docker `container stop` 문서("10 seconds for Linux containers") · Dockerfile reference("will not receive Unix signals") · pid_namespaces(7)("Only signals for which the "init" process has established a signal handler …" · "SIGKILL or SIGSTOP are treated exceptionally") · JDK 21 `HttpServer.stop`("closing the listening socket and disallowing any new exchanges from being processed"). `sh -c "sleep …"` 에서 셸이 부모로 남는지는 이 PC 의 dash 0.5.12 로 직접 보았다 — 글의 관찰과 같았다(`sh` 가 남고 `sleep` 은 자식). 컨테이너 실험은 다시 돌리지 못했다 — 로그와 표의 수를 맞춰 보았다: 실패 = 보낸 요청 − HTTP 200(56 · 0 · 34 · 26 · 16) · `graceful3` 의 시각(5899 → 6901 → 9922ms = 전파 1초 + 기한 3초) · 1 + 5 = 6초와 실측 5.6초.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:54 · 335 | 낡음 | "쿠버네티스 문서 "Pod Lifecycle — Termination of Pods"의 순서다." → "쿠버네티스 문서 "Termination of Pods"의 순서다(전에는 "Pod Lifecycle" 쪽의 한 절이었고, 2026-06부터 따로 떨어진 쪽이다 — 2026-12-23 확인)." · 근거 줄의 주소를 새 쪽으로 바꾸고 전의 자리에는 요약과 링크만 남았다고 적음 | 종료 순서(2초 연장 · "At the same time as the kubelet is starting graceful shutdown of the Pod, …" · "Terminating endpoints always have their `ready` status as `false`")가 새 쪽 `pod-termination.md` 로 옮겨졌다(저장소의 첫 커밋 2026-06-06 "Add pod termination concept page"). `pod-lifecycle.md` 의 그 절에는 지금 요약과 "see Termination of Pods" 만 있고 글이 따온 문장이 없다 — <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/> | 고침 |
+| `2-summary.md`:183 | 질문정답 | "기한은 … 종료 시작 시각 + N으로 정한다." 뒤에 "길이는 가장 긴 정상 요청 시간을 기준으로 잡는다 — 평균으로 잡으면 그보다 오래 걸리는 요청이 잘릴 수 있다(원본 ops-patterns/19의 측정)." | 정답 7 의 "드레이닝 기한: 가장 긴 정상 요청 시간 기준"이 정리 글에 없었다. 원본 `ops-patterns/19-graceful-shutdown` 이 "최악 요청 기준으로 잡는다 — 평균이면 절반이 잘린다"고 적는다. "절반"은 원본의 측정 조건에서 나온 수라 옮기지 않고 "잘릴 수 있다"로만 적었다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실: 고칠 것을 찾지 못했다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 15-logging
+
+본 것: `2-summary.md` 328줄 · `1-question.md` 19줄 · `3-answer.md` 94줄.
+
+대조한 출처: The Twelve-Factor App XI("never concerns itself with routing or storage of its output stream" · "writes its event stream, unbuffered, to `stdout`") · OpenTelemetry Logs Data Model("Status: Stable" · 필드 열둘의 이름과 차례 · SeverityNumber 범위 여섯 줄) · Logback v_1.5.18 소스 `AsyncAppenderBase.java`(`DEFAULT_QUEUE_SIZE = 256` · `discardingThreshold = queueSize / 5` · `remainingCapacity() < discardingThreshold` · `neverBlock` 이면 `offer` · `take()` 뒤 `drainTo` · `DEFAULT_MAX_FLUSH_TIME = 1000`) · `AsyncAppender.java`(`level.toInt() <= Level.INFO_INT`) · Log4j 2 "Asynchronous loggers"("256 × 1024 (GC-free mode: 4 × 1024)" · Trade-offs 의 "Lower sustainable throughput") · Spring Boot 문서 Logging(`logging.structured.format.console` · `CONSOLE_LOG_STRUCTURED_FORMAT` · ECS · GELF · Logstash) · Docker "JSON File logging driver"("Defaults to -1 (unlimited)") · OWASP Logging Cheat Sheet "Data to exclude". 실험은 다시 돌리지 못했다 — 수를 맞춰 보았다: 256 ÷ 5 = 51 · 256 × 2ms = 512ms 와 최댓값 약 530ms · 타임스탬프 1790834459352 = 2026-10-01 · 줄 단위 샘플의 "일부만 남은 요청 373"(남은 줄 452 ÷ 5000 ≈ 9% 일 때 1 − 0.91⁵ ≈ 38%) · 정답 6 의 0.1⁵.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:46 | 질문정답 | "**stdout에 이벤트 스트림으로** 쓰라고 한다" → "**stdout에 이벤트 스트림으로**, 버퍼 없이(unbuffered) 쓰라고 한다" | 정답 7 의 "stdout에 버퍼 없이"가 정리 글에 없었다. 원문: "each running process writes its event stream, unbuffered, to `stdout`" — <https://12factor.net/logs> | 고침 |
+| `2-summary.md`:293 | 질문정답 | 장애 5 의 대처 끝에 "이미 남은 토큰은 폐기하고 다시 발급하며, 로그 저장소의 그 기간 데이터를 어떻게 처리할지 절차를 정한다." | 정답 10 의 둘째 불릿("이미 남은 것: 해당 토큰 폐기(재발급), 로그 저장소의 해당 기간 데이터 처리 절차")이 정리 글에 없었다. 정답의 글을 그대로 옮긴 것이다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 고칠 것을 찾지 못했다. 판을 박아 둔 자리(Logback 1.5.18 · Spring Boot 3.4 · JDK 21)는 그 판의 소스 · 문서와 같고, OTel 데이터 모델 · Log4j 2 · Docker 문서의 값도 오늘의 원문과 같다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 03 의 합
+
+- 읽은 줄: 2,210줄(다섯 주제 × 세 파일).
+- 고친 것: 사실 0 · 질문정답 7 · 낡음 4 · 이해 3 · 문장 0줄. 제안 1 · 확인하지 못함 0. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 11 의 수에는 앞선 커밋 `d1198d65` 의 셋(낡음 1 · 질문정답 1 · 이해 1)이 들어 있다.
+- 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+- 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(10 · 9 · 9 · 8 · 10)와 파일 목록이 그대로다.
+
+### 다음 묶음이 알아야 할 것 (묶음 03 뒤)
+
+- 이 묶음에서 틀린 사실은 하나도 나오지 않았다. 결함은 두 꼴이다 — **정답에만 있고 정리 글에 없는 답**(다섯 주제에서 일곱 곳)과 **출처가 그 사이 바뀐 자리**(IETF 초안 둘의 판 · Stripe 문서의 문장 · 쿠버네티스 문서의 쪽이 갈라짐).
+- 글이 따옴표로 옮긴 문장을 출처에서 찾지 못하면 틀렸다고 보기 전에 **쪽이 갈라졌는지** 본다 — 쿠버네티스 문서는 2026-06 에 파드 종료를 따로의 쪽으로 옮겼다(전의 주소와 닻은 살아 있어 링크 검사로는 드러나지 않는다). 문서 저장소의 그 파일 커밋 기록으로 언제 옮겼는지 확인할 수 있다.
+- Stripe 문서는 이제 API v1 과 v2 를 나눠 적는다. Stripe 의 멱등 키 · 재시도 동작을 적은 글은 어느 쪽 이야기인지 밝혀야 한다.
+- `blog.nginx.org` · `docs.stripe.com` · `brandur.org` · `12factor.net` · `logging.apache.org` · `man7.org` 는 `curl` 로 열린다. 쿠버네티스 · Docker · OWASP · OTel 문서는 저장소의 원본 마크다운을 받는 편이 글자 대조에 낫다.
+
+### 다른 영역에 알릴 것 (묶음 03)
+
+- `cs/api-design/05-idempotency-keys`(`2-summary.md` :128 · :346 · `3-answer.md` :81) · `cs/distributed/03-partial-failure-and-timeouts/2-summary.md` :294: 멱등 키 초안을 "-07 · 2026-04-18 만료 · 만료된 Internet-Draft"로 적는다 — 지금 판은 -09(2026-11-21 게시 · 2027-05-25 만료)이고 살아 있는 초안이다(2026-12-23 확인).
+- `cs/api-design/05-idempotency-keys/2-summary.md` :134 · `cs/distributed/03-partial-failure-and-timeouts`(`2-summary.md` :266 · `3-answer.md` :72): "Stripe 는 24시간 이상 지난 키를 지울 수 있다" — 지금 문서는 "For API v1, Stripe automatically removes keys after they're at least 24 hours old" 다.
+- `cs/api-design/14-rate-limit-and-quota-contracts`(`2-summary.md` :85 · :315 · `3-answer.md` :39): 한도 헤더 초안을 "-11 · 2026-11-24 만료"로 적는다 — 지금 판은 -12(2026-11-20 게시 · 2027-05-24 만료)다.
+- `cs/os/06-signals/2-summary.md` :384 · `cs/ops-patterns/19-graceful-shutdown/2-summary.md` :279: 쿠버네티스 문서 "Pod Lifecycle — Termination of Pods" 를 근거로 든다 — 종료 순서의 본문은 2026-06 부터 따로의 쪽 "Termination of Pods"(`/docs/concepts/workloads/pods/pod-termination/`)에 있다.
