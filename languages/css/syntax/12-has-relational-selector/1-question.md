@@ -4,7 +4,9 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-아래 1\~4번은 모두 이 문서를 대상으로 한다.
+1. 무엇이 잡히는가 (예측)
+
+이 문서를 대상으로 한다.
 
 ```html
 <div id="root">
@@ -14,8 +16,6 @@
   <div class="card" id="c4"><p>본문</p><span class="x">x</span></div>
 </div>
 ```
-
-1. 무엇이 잡히는가 (예측)
 
 ```css
 .card:has(img) { border: 2px solid blue; }
@@ -28,6 +28,17 @@
 
 2. `>` 를 넣으면 무엇이 달라지는가 (예측)
 
+이 문서를 대상으로 한다.
+
+```html
+<div id="root">
+  <div class="card" id="c1"><h3>제목</h3><img><p>본문</p></div>
+  <div class="card" id="c2"><h3>제목</h3><p>본문</p></div>
+  <div class="card" id="c3"><p><img></p></div>
+  <div class="card" id="c4"><p>본문</p><span class="x">x</span></div>
+</div>
+```
+
 - `.card:has(> img)` 는 몇 개를 잡는가?
 - `.card:has(img)` 와 결과가 달라지는 것은 어느 카드이고, 왜인가?
 - `:has()` 안에 조합자를 아예 안 쓰면 무엇이 암묵으로 붙는가?
@@ -35,12 +46,34 @@
 
 3. 형제를 조건으로 쓴다 (예측)
 
+이 문서를 대상으로 한다.
+
+```html
+<div id="root">
+  <div class="card" id="c1"><h3>제목</h3><img><p>본문</p></div>
+  <div class="card" id="c2"><h3>제목</h3><p>본문</p></div>
+  <div class="card" id="c3"><p><img></p></div>
+  <div class="card" id="c4"><p>본문</p><span class="x">x</span></div>
+</div>
+```
+
 - `.card:has(+ .card)` 는 어느 카드들을 잡는가?
 - 「마지막 카드」만 고르고 싶으면 이 선택자를 어떻게 뒤집는가?
 - 「**앞쪽** 형제에 이미지가 있는 것」을 고르는 문법은 있는가?
 - `:has(~ .card)` 와 `:has(+ .card)` 가 이 문서에서 같은 결과를 내는 이유는 무엇인가?
 
 4. 이 규칙의 명시도는 얼마인가 (예측)
+
+이 문서를 대상으로 한다.
+
+```html
+<div id="root">
+  <div class="card" id="c1"><h3>제목</h3><img><p>본문</p></div>
+  <div class="card" id="c2"><h3>제목</h3><p>본문</p></div>
+  <div class="card" id="c3"><p><img></p></div>
+  <div class="card" id="c4"><p>본문</p><span class="x">x</span></div>
+</div>
+```
 
 ```css
 p:has(img, #im)       { color: red; }

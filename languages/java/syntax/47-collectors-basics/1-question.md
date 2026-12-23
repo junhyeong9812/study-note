@@ -1,20 +1,5 @@
 # java/syntax/47 — `Collectors`: 기본 수집기와 `toMap` 의 함정 — 질문
 
-## 예시 데이터
-
-세 문항 이상이 이 데이터를 쓴다.
-
-```java
-record P(String team, String name, int score) {}
-
-List<P> SRC = List.of(
-        new P("red",   "kim",  10),
-        new P("blue",  "lee",  20),
-        new P("red",   "park", 30),
-        new P("green", "choi", 40),
-        new P("blue",  "jung", 50));
-```
-
 ## 질문
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
@@ -34,6 +19,12 @@ Stream.of("x", null).collect(Collectors.toUnmodifiableList())
 - 기본으로 무엇을 쓰고, 언제 다른 것으로 바꾸는가?
 
 2. `toMap` 의 첫 함정 (예측)
+
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+```
 
 ```java
 List<P> dup = List.of(new P("red","kim",10), new P("blue","lee",20), new P("red","kim",30));
@@ -68,6 +59,12 @@ src.stream().collect(Collectors.toMap(P2::name, P2::score, (a,b)->b))// (C)
 
 4. merge 함수가 `null` 을 돌려주면 (예측)
 
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+```
+
 ```java
 List.of(new P("red","kim",10), new P("red","kim",30)).stream()
     .collect(Collectors.toMap(P::name, P::score, (a, b) -> null));
@@ -79,6 +76,19 @@ List.of(new P("red","kim",10), new P("red","kim",30)).stream()
 - 이것이 왜 위험한 실패 모드인가?
 
 5. 집계 수집기의 반환 타입 (예측)
+
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+
+List<P> SRC = List.of(
+        new P("red",   "kim",  10),
+        new P("blue",  "lee",  20),
+        new P("red",   "park", 30),
+        new P("green", "choi", 40),
+        new P("blue",  "jung", 50));
+```
 
 ```java
 SRC.stream().collect(Collectors.counting())
@@ -126,6 +136,12 @@ orders.stream().collect(Collectors.averagingInt(Order::amount))   // orders 가 
 - "데이터 없음"과 "평균이 0"을 구별하려면 무엇을 쓰는가?
 
 9. 이 코드는 왜 컴파일이 안 되는가 (경계)
+
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+```
 
 ```java
 System.out.println(src.stream().collect(

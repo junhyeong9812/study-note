@@ -4,7 +4,9 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-1\~6번은 **트리 T1**, 7\~8번은 **트리 T2** 위에서 답한다.
+1. `An+B` 를 펼칠 수 있는가 (예측)
+
+**트리 T1** 위에서 답한다.
 
 ```html
 <!-- T1 -->
@@ -17,18 +19,7 @@
   <p id="p5">p5</p>
   <p id="p6" class="item">p6</p>
 </div>
-
-<!-- T2 -->
-<div class="mix">
-  <p    id="A" class="i">A</p>
-  <span id="B" class="i">B</span>
-  <p    id="C" class="i">C</p>
-  <span id="D">D</span>
-  <p    id="E" class="i">E</p>
-</div>
 ```
-
-1. `An+B` 를 펼칠 수 있는가 (예측)
 
 ```css
 p:nth-child(2n)    { }
@@ -45,12 +36,42 @@ p:nth-child(3n+1)  { }
 
 2. `odd` 가 p1·p3·p5 가 아닌 이유 (왜)
 
+**트리 T1** 위에서 답한다.
+
+```html
+<!-- T1 -->
+<div class="box">
+  <h2 id="H">제목</h2>
+  <p id="p1">p1</p>
+  <p id="p2" class="item">p2</p>
+  <p id="p3">p3</p>
+  <p id="p4" class="item">p4</p>
+  <p id="p5">p5</p>
+  <p id="p6" class="item">p6</p>
+</div>
+```
+
 - T1 에서 `p:nth-child(odd)` 는 어느 셋을 잡는가?
 - 왜 눈으로 보이는 "홀수 번째 문단"과 어긋나는가?
 - 「홀수 번째 문단」을 원했다면 무엇을 썼어야 하는가?
 - 이 어긋남을 만든 노드는 트리의 어느 것인가?
 
 3. `:nth-child` 와 `:nth-of-type` 이 달라지는 자리 (예측)
+
+**트리 T1** 위에서 답한다.
+
+```html
+<!-- T1 -->
+<div class="box">
+  <h2 id="H">제목</h2>
+  <p id="p1">p1</p>
+  <p id="p2" class="item">p2</p>
+  <p id="p3">p3</p>
+  <p id="p4" class="item">p4</p>
+  <p id="p5">p5</p>
+  <p id="p6" class="item">p6</p>
+</div>
+```
 
 ```css
 p:nth-child(1)    { }
@@ -68,6 +89,21 @@ p:first-of-type   { }
 
 4. "첫 `.item`" 을 고르는 선택자 (예측)
 
+**트리 T1** 위에서 답한다.
+
+```html
+<!-- T1 -->
+<div class="box">
+  <h2 id="H">제목</h2>
+  <p id="p1">p1</p>
+  <p id="p2" class="item">p2</p>
+  <p id="p3">p3</p>
+  <p id="p4" class="item">p4</p>
+  <p id="p5">p5</p>
+  <p id="p6" class="item">p6</p>
+</div>
+```
+
 ```css
 .item:nth-of-type(1)     { }
 .item:nth-of-type(2)     { }
@@ -81,6 +117,21 @@ p:first-of-type   { }
 - 「첫 `.item`」이라는 뜻을 정확히 갖는 것은 넷 중 어느 것인가?
 
 5. `of S` 는 무엇을 세는가 (예측)
+
+**트리 T1** 위에서 답한다.
+
+```html
+<!-- T1 -->
+<div class="box">
+  <h2 id="H">제목</h2>
+  <p id="p1">p1</p>
+  <p id="p2" class="item">p2</p>
+  <p id="p3">p3</p>
+  <p id="p4" class="item">p4</p>
+  <p id="p5">p5</p>
+  <p id="p6" class="item">p6</p>
+</div>
+```
 
 ```css
 :nth-child(2n of .item)     { }
@@ -107,6 +158,19 @@ p:first-of-type   { }
 
 7. `of S` 와 `:nth-of-type` 이 달라지는 자리 (예측)
 
+**트리 T2** 위에서 답한다.
+
+```html
+<!-- T2 -->
+<div class="mix">
+  <p    id="A" class="i">A</p>
+  <span id="B" class="i">B</span>
+  <p    id="C" class="i">C</p>
+  <span id="D">D</span>
+  <p    id="E" class="i">E</p>
+</div>
+```
+
 ```css
 :nth-child(2 of .i)   { }
 .i:nth-of-type(2)     { }
@@ -119,6 +183,19 @@ p:nth-child(2 of .i)  { }
 - T2 에서 `:nth-of-type(2)` 는 몇 개를 잡는가?
 
 8. `:nth-of-type` 에 `of` 를 붙이면 (경계)
+
+**트리 T2** 위에서 답한다.
+
+```html
+<!-- T2 -->
+<div class="mix">
+  <p    id="A" class="i">A</p>
+  <span id="B" class="i">B</span>
+  <p    id="C" class="i">C</p>
+  <span id="D">D</span>
+  <p    id="E" class="i">E</p>
+</div>
+```
 
 ```css
 p:nth-of-type(2n of .item)   { }

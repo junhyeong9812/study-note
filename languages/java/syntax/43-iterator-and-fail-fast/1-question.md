@@ -1,13 +1,5 @@
 # java/syntax/43 — `Iterator`·`ListIterator`·fail-fast 와 `ConcurrentModificationException` — 질문
 
-## 예시 데이터
-
-여러 문항이 이 리스트를 쓴다. **위치가 이름에 박혀 있다.**
-
-```java
-List<String> base() { return new ArrayList<>(List.of("e0", "e1", "e2", "e3", "e4")); }
-```
-
 ## 질문
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
@@ -51,6 +43,12 @@ for (int k = 0; k < 5; k++) {
 
 3. 같은 일을 세 가지 형태로 쓰면 (예측)
 
+이 리스트를 쓴다. **위치가 이름에 박혀 있다.**
+
+```java
+List<String> base() { return new ArrayList<>(List.of("e0", "e1", "e2", "e3", "e4")); }
+```
+
 ```java
 for (String s : l)          if (s.equals("e3")) l.remove(s);   // (A) 향상된 for
 l.forEach(s ->            { if (s.equals("e3")) l.remove(s); }); // (B)
@@ -72,6 +70,12 @@ l.stream().forEach(s ->   { if (s.equals("e3")) l.remove(s); }); // (C)
 
 5. 안전하게 지우는 법 셋 (연결)
 
+이 리스트를 쓴다. **위치가 이름에 박혀 있다.**
+
+```java
+List<String> base() { return new ArrayList<>(List.of("e0", "e1", "e2", "e3", "e4")); }
+```
+
 ```java
 // (1)
 for (Iterator<String> it = l.iterator(); it.hasNext(); )
@@ -90,6 +94,12 @@ for (String s : new ArrayList<>(l)) if (s.endsWith("1")) l.remove(s);
 - 셋 중 기본으로 무엇을 쓰는가?
 
 6. `removeIf` 안에서 컬렉션을 고치면 (경계)
+
+이 리스트를 쓴다. **위치가 이름에 박혀 있다.**
+
+```java
+List<String> base() { return new ArrayList<>(List.of("e0", "e1", "e2", "e3", "e4")); }
+```
 
 ```java
 l.removeIf(s -> { if (s.equals("e2")) l.add("x"); return false; });
@@ -150,6 +160,12 @@ i6.next(); i6.add("x"); i6.set("y");      // (D) ?
 - (D)가 그렇게 되는 이유를 `add` 구현의 **한 줄**로 말하면?
 
 10. 안 던지는 컬렉션 (예측)
+
+이 리스트를 쓴다. **위치가 이름에 박혀 있다.**
+
+```java
+List<String> base() { return new ArrayList<>(List.of("e0", "e1", "e2", "e3", "e4")); }
+```
 
 ```java
 List<String> cow = new CopyOnWriteArrayList<>(base());

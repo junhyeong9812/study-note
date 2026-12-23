@@ -1,8 +1,12 @@
 # java/syntax/48 — `Collectors` 그룹핑·분할·다운스트림 — 질문
 
-## 예시 데이터
+## 질문
 
-47번과 같은 데이터다. 거의 모든 문항이 이것을 쓴다.
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. `groupingBy` 의 기본값 (예측)
+
+이 데이터를 쓴다.
 
 ```java
 record P(String team, String name, int score) {}
@@ -14,12 +18,6 @@ List<P> SRC = List.of(
         new P("green", "choi", 40),
         new P("blue",  "jung", 50));
 ```
-
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. `groupingBy` 의 기본값 (예측)
 
 ```java
 Map<String, List<P>> g = SRC.stream().collect(Collectors.groupingBy(P::team));
@@ -45,6 +43,19 @@ keys.stream().collect(Collectors.groupingBy(s -> s)).keySet();
 
 3. `partitioningBy` 가 `groupingBy` 와 다른 점 (예측)
 
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+
+List<P> SRC = List.of(
+        new P("red",   "kim",  10),
+        new P("blue",  "lee",  20),
+        new P("red",   "park", 30),
+        new P("green", "choi", 40),
+        new P("blue",  "jung", 50));
+```
+
 ```java
 SRC.stream().collect(Collectors.partitioningBy(p -> p.score() > 1000))   // (A)
 SRC.stream().collect(Collectors.groupingBy(p -> p.score() > 1000))       // (B)
@@ -57,6 +68,19 @@ SRC.stream().collect(Collectors.groupingBy(p -> p.score() > 1000))       // (B)
 - (A)의 결과 맵에 `put` 을 하면 어떻게 되는가?
 
 4. 다운스트림으로 무엇이 나오는가 (예측)
+
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+
+List<P> SRC = List.of(
+        new P("red",   "kim",  10),
+        new P("blue",  "lee",  20),
+        new P("red",   "park", 30),
+        new P("green", "choi", 40),
+        new P("blue",  "jung", 50));
+```
 
 ```java
 groupingBy(P::team, TreeMap::new, Collectors.counting())
@@ -72,6 +96,19 @@ groupingBy(P::team, TreeMap::new, Collectors.mapping(P::name, Collectors.joining
 
 5. `maxBy` 를 다운스트림으로 (예측)
 
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+
+List<P> SRC = List.of(
+        new P("red",   "kim",  10),
+        new P("blue",  "lee",  20),
+        new P("red",   "park", 30),
+        new P("green", "choi", 40),
+        new P("blue",  "jung", 50));
+```
+
 ```java
 groupingBy(P::team, TreeMap::new, Collectors.maxBy(Comparator.comparingInt(P::score)))
 ```
@@ -81,6 +118,19 @@ groupingBy(P::team, TreeMap::new, Collectors.maxBy(Comparator.comparingInt(P::sc
 - 팀별 최고 득점자의 **이름만** 얻으려면 어떻게 고치는가?
 
 6. `filtering` 과 `filter` (예측)
+
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+
+List<P> SRC = List.of(
+        new P("red",   "kim",  10),
+        new P("blue",  "lee",  20),
+        new P("red",   "park", 30),
+        new P("green", "choi", 40),
+        new P("blue",  "jung", 50));
+```
 
 ```java
 // (A)
@@ -98,6 +148,19 @@ SRC.stream().filter(p -> p.score() >= 40)
 
 7. 2단 그룹핑 (예측)
 
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+
+List<P> SRC = List.of(
+        new P("red",   "kim",  10),
+        new P("blue",  "lee",  20),
+        new P("red",   "park", 30),
+        new P("green", "choi", 40),
+        new P("blue",  "jung", 50));
+```
+
 ```java
 groupingBy(P::team, TreeMap::new,
         groupingBy(p -> p.score() >= 30, TreeMap::new, mapping(P::name, toList())))
@@ -110,6 +173,19 @@ groupingBy(P::team, TreeMap::new,
 
 8. `teeing` (연결)
 
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+
+List<P> SRC = List.of(
+        new P("red",   "kim",  10),
+        new P("blue",  "lee",  20),
+        new P("red",   "park", 30),
+        new P("green", "choi", 40),
+        new P("blue",  "jung", 50));
+```
+
 ```java
 SRC.stream().collect(Collectors.teeing(
         Collectors.counting(), Collectors.summingInt(P::score), (c, s) -> c + "명 합계 " + s));
@@ -121,6 +197,19 @@ SRC.stream().collect(Collectors.teeing(
 - 왜 스트림을 두 번 쓸 수 없는가?
 
 9. 분류 함수가 `null` 을 돌려주면 (예측)
+
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+
+List<P> SRC = List.of(
+        new P("red",   "kim",  10),
+        new P("blue",  "lee",  20),
+        new P("red",   "park", 30),
+        new P("green", "choi", 40),
+        new P("blue",  "jung", 50));
+```
 
 ```java
 SRC.stream().collect(Collectors.groupingBy(p -> p.score() > 25 ? p.team() : null));
@@ -145,6 +234,19 @@ withNull.stream().collect(Collectors.partitioningBy(s -> s.length() > 1));
 
 11. 이 두 줄은 왜 컴파일이 안 되는가 (경계)
 
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+
+List<P> SRC = List.of(
+        new P("red",   "kim",  10),
+        new P("blue",  "lee",  20),
+        new P("red",   "park", 30),
+        new P("green", "choi", 40),
+        new P("blue",  "jung", 50));
+```
+
 ```java
 // (A)
 Map<String, List<P>> m = SRC.stream().collect(Collectors.groupingBy(P::team, TreeMap::new));
@@ -159,6 +261,19 @@ System.out.println(SRC.stream().collect(
 - 각각 어떻게 고치는가?
 
 12. 이 코드의 버그를 찾아라 (연결)
+
+이 데이터를 쓴다.
+
+```java
+record P(String team, String name, int score) {}
+
+List<P> SRC = List.of(
+        new P("red",   "kim",  10),
+        new P("blue",  "lee",  20),
+        new P("red",   "park", 30),
+        new P("green", "choi", 40),
+        new P("blue",  "jung", 50));
+```
 
 ```java
 Map<String, List<P>> byTeam = SRC.stream().collect(Collectors.groupingBy(P::team));

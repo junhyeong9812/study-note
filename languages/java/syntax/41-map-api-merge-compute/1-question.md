@@ -1,20 +1,18 @@
 # java/syntax/41 — `Map` API: `merge`/`compute*`/`getOrDefault`/`putIfAbsent` — 질문
 
-## 예시 데이터
+## 질문
 
-여러 문항이 **키 하나짜리 맵의 세 상태**를 쓴다.
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. 세 상태에서 읽기 세 가지 (예측)
+
+**키 하나짜리 맵의 세 상태**를 쓴다.
 
 ```java
 Map<String,Integer> absent    = new LinkedHashMap<>();                 // {}
 Map<String,Integer> present   = new LinkedHashMap<>(); present.put("k", 1);    // {k=1}
 Map<String,Integer> nullValue = new LinkedHashMap<>(); nullValue.put("k", null); // {k=null}
 ```
-
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. 세 상태에서 읽기 세 가지 (예측)
 
 ```java
 m.get("k")
@@ -29,6 +27,14 @@ m.containsKey("k")
 - `m.getOrDefault("k", 0)` 의 결과를 `int` 에 담으면 어느 칸에서 무엇이 터지는가?
 
 2. 넣기 다섯 가지 (예측)
+
+**키 하나짜리 맵의 세 상태**를 쓴다.
+
+```java
+Map<String,Integer> absent    = new LinkedHashMap<>();                 // {}
+Map<String,Integer> present   = new LinkedHashMap<>(); present.put("k", 1);    // {k=1}
+Map<String,Integer> nullValue = new LinkedHashMap<>(); nullValue.put("k", null); // {k=null}
+```
 
 ```java
 m.put("k", 5)
@@ -46,6 +52,14 @@ m.merge("k", 5, (o, n) -> o + n)
 
 3. 람다는 언제 불리나 (예측)
 
+**키 하나짜리 맵의 세 상태**를 쓴다.
+
+```java
+Map<String,Integer> absent    = new LinkedHashMap<>();                 // {}
+Map<String,Integer> present   = new LinkedHashMap<>(); present.put("k", 1);    // {k=1}
+Map<String,Integer> nullValue = new LinkedHashMap<>(); nullValue.put("k", null); // {k=null}
+```
+
 ```java
 m.computeIfAbsent("k", x -> { 호출을 기록; return 5; });
 m.merge("k", 5, (o, n) -> { 호출을 기록; return o + n; });
@@ -58,6 +72,14 @@ m.compute("k", (x, v) -> { 호출을 기록; return 5; });
 - 람다 안에 DB 조회가 있다면 셋 중 무엇을 고르는가?
 
 4. ★ 람다가 `null` 을 돌려주면 (예측)
+
+**키 하나짜리 맵의 세 상태**를 쓴다.
+
+```java
+Map<String,Integer> absent    = new LinkedHashMap<>();                 // {}
+Map<String,Integer> present   = new LinkedHashMap<>(); present.put("k", 1);    // {k=1}
+Map<String,Integer> nullValue = new LinkedHashMap<>(); nullValue.put("k", null); // {k=null}
+```
 
 ```java
 m.compute("k", (x, v) -> null)
