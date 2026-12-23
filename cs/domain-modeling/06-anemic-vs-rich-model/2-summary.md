@@ -48,7 +48,7 @@
   - "domain model"이라 부르는 것에 대부분 public getter·setter만 있고 업무 로직이 거의 없나?
   - 그 "domain model"을 자주 쓰는 컴포넌트들에 시스템 업무 로직 대부분이 있나?
   - Vernon은 올바른 답이 "둘 다 예" 아니면 "둘 다 아니요"라고 쓴다. 둘 다 "예"면 그 "domain model"은 빈약하다("It's anemic"), 둘 다 "아니요"면 건강하다고 같은 발췌에 적혀 있다.
-- 원인으로 Vernon이 드는 것: 1990년대 Visual Basic 폼 디자이너의 프로퍼티 시트가 JavaBean 명세와 Hibernate 같은 영속 프레임워크에 영향을 줬고, 지금 시장의 프레임워크 대부분이 단순 객체의 public 프로퍼티를 요구해 그 사용을 부추긴다.
+- 원인으로 Vernon이 드는 것: 1990년대 Visual Basic 폼 디자이너의 프로퍼티 시트가 JavaBean 명세와 Hibernate 같은 영속 프레임워크에 영향을 줬고, 책을 쓴 당시(발췌 2012) 시장의 프레임워크 대부분이 단순 객체의 public 프로퍼티를 요구해 그 사용을 부추긴다("Just about every framework on the market today requires, and therefore promotes, the use of public properties on simple objects.").
   - 같은 발췌의 단서: Hibernate가 public getter·setter를 요구했다는 비판은 "역사적 관점"이고, Hibernate는 오래전부터 숨긴 접근자와 필드 직접 접근을 지원한다고 Vernon도 적는다(실험 C와 같은 결론).
 
 ### 3. 캡슐화 = 상태 공간을 줄인다
@@ -118,7 +118,7 @@ rich   도달 가능 상태  7개 / 전체 32개, 그중 불법 0개
    S[st=CANCELLED, paid=true, shipped=false, lines=true]
 ```
 
-- 관찰: 빈약 모델은 setter 때문에 모든 조합에 도달한다. `status = "PAID"`인데 `paid = false`처럼 필드끼리 어긋난 조합(이 실험의 "불법" 정의 밖)도 여기에 들어 있다. 풍부 모델은 7개만 도달하고, 테스트할 상태도 7개로 준다.
+- 관찰: 빈약 모델은 setter 때문에 모든 조합에 도달한다. `status = "PAID"`인데 `paid = false`처럼 필드끼리 어긋난 조합(이 실험의 "불법" 정의 밖)도 여기에 들어 있다. 풍부 모델은 7개만 도달하고, 테스트할 상태도 7개로 줄어든다.
 
 ### 실험 C: setter 없는 풍부 엔티티를 JPA로 저장할 수 있나
 
@@ -133,7 +133,7 @@ rich   도달 가능 상태  7개 / 전체 32개, 그중 불법 0개
 Order의 set* 메서드 수 = 0
 ```
 
-- 관찰: Hibernate 6.6은 필드 접근으로 setter 없이 저장·복원했다. "ORM 때문에 setter가 필요하다"는 이 설정에서는 성립하지 않는다(요구사항은 02번 표).
+- 관찰: Hibernate 6.6은 필드 접근으로 setter 없이 저장·복원했다. "ORM 때문에 setter가 필요하다"는 말은 이 설정에서는 성립하지 않는다(요구사항은 02번 표).
 
 ## 쓰이는 자료구조·알고리즘
 
@@ -185,7 +185,7 @@ public class Order {
 }
 ```
 
-- Lombok: 도메인 엔티티에 `@Data`·`@Setter`를 쓰지 않는다(원본 [pojo](../pojo/2-summary.md) 「현대 자바」). `@Getter`도 컬렉션 필드에는 복사본 getter를 직접 쓴다.
+- Lombok: 도메인 엔티티에 `@Data`·`@Setter`를 쓰지 않는다(원본 [pojo](../pojo/2-summary.md) 「현대 자바에서의 모습」). `@Getter`도 컬렉션 필드에는 복사본 getter를 직접 쓴다.
 
 ### 3. 빈약 모델이 맞는 자리
 
