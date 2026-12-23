@@ -92,7 +92,7 @@ PRNG는 "시드 = 시작 순서", "갱신 함수 = 섞는 방법"이다.
 ### 실험 A: 인스턴스 100개의 지터 — 시드별 동시 재시도
 
 ```java
-// scratchpad/math/07/e12/Prng.java 핵심 — 인스턴스 i의 첫 지터 = random(0, 1000ms)
+// Prng.java 핵심 — 인스턴스 i의 첫 지터 = random(0, 1000ms)
 same[i]  = new Random(42).nextLong(1000);                           // 설정 파일의 고정 시드
 ms[i]    = new Random(1_700_000_000_000L + i % 3).nextLong(1000);    // 시작 시각 시드, 3ms 안에 뜸
 fresh[i] = new Random().nextLong(1000);                              // 기본 생성자
@@ -196,7 +196,7 @@ for (int i = 0; i < b.length; i++)      { int j = r.nextInt(b.length); swap(b, i
 ### 실험 F: JS 비교자 셔플 `sort(() => Math.random() - 0.5)`
 
 ```js
-// scratchpad/math/07/e12/sortshuffle.js
+// sortshuffle.js
 const k = [1, 2, 3].sort(() => Math.random() - 0.5).join('');
 ```
 
@@ -332,8 +332,8 @@ var rnd = new SplittableRandom(seed);
 - J. S. Vitter, "Random Sampling with a Reservoir", ACM TOMS 11(1), 1985(algorithm/39에서 인용).
 
 실험 목록:
-- 실험 A(시드별 지터 동기화)·B(Fisher–Yates vs 잘못된 셔플, n=3, 270만 회)·C(`Math.random()` 상태 복원·예측)·D(LCG 하위 비트)·E(`RandomGenerator.getDefault()`): `scratchpad/math/07/e12/Prng.java`, `docker run --rm --pull never --network none --cpus=2 -u $(id -u):$(id -g) eclipse-temurin:21-jdk java Prng.java 42`(재실행 `7` 두 번). OpenJDK 21.0.12 Temurin, 2026-10-07.
-- 실험 F(JS 비교자 셔플 편향): `scratchpad/math/07/e12/sortshuffle.js`, `docker run --rm --pull never --network none --cpus=2 -u $(id -u):$(id -g) node:22-alpine node sortshuffle.js`(2회). Node v22.23.2.
+- 실험 A(시드별 지터 동기화)·B(Fisher–Yates vs 잘못된 셔플, n=3, 270만 회)·C(`Math.random()` 상태 복원·예측)·D(LCG 하위 비트)·E(`RandomGenerator.getDefault()`): `Prng.java`, `docker run --rm --pull never --network none --cpus=2 -u $(id -u):$(id -g) eclipse-temurin:21-jdk java Prng.java 42`(재실행 `7` 두 번). OpenJDK 21.0.12 Temurin, 2026-10-07.
+- 실험 F(JS 비교자 셔플 편향): `sortshuffle.js`, `docker run --rm --pull never --network none --cpus=2 -u $(id -u):$(id -g) node:22-alpine node sortshuffle.js`(2회). Node v22.23.2.
 - 그림의 고정 시드 지터 값(`new Random(42).nextLong(1000)` = 891): `Seed42.java`, 같은 JDK.
 - 계산 보조(17! vs 2^48): 호스트 Python 3.12.3.
-- 후보 유일성 전수 확인(0 < d < 2^22에서 `|a·d mod 2^48|`(부호 있는 값)의 최솟값 = 34,316,557 > 2^21 — 음수 d는 대칭): `scratchpad/math/adj-07/uniq.c`, 호스트 gcc. 칸 최대 분포(100개 → 10ms 칸 100개, Python `random` seed 1, 2만 회): 3이 2,526·4가 11,500·5가 4,937회, 서로 다른 값 평균 95.21(이론 95.21), 호스트 Python 3.12.3. 2026-10-07.
+- 후보 유일성 전수 확인(0 < d < 2^22에서 `|a·d mod 2^48|`(부호 있는 값)의 최솟값 = 34,316,557 > 2^21 — 음수 d는 대칭): `uniq.c`, 호스트 gcc. 칸 최대 분포(100개 → 10ms 칸 100개, Python `random` seed 1, 2만 회): 3이 2,526·4가 11,500·5가 4,937회, 서로 다른 값 평균 95.21(이론 95.21), 호스트 Python 3.12.3. 2026-10-07.

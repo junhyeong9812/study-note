@@ -121,7 +121,7 @@ OSTEP 8장의 규칙이다.
 - 실시간 task는 원칙적으로 일반 task보다 먼저다. 예외는 바로 아래의 보호 장치다(그 몫만큼은 일반 task가 먼저 돌 수 있다). `SCHED_FIFO` task는 블록되거나, 더 높은 우선순위에 선점되거나, `sched_yield`할 때까지 계속 돈다(sched(7)).
 - 폭주한 실시간 task가 일반 task를 굶기지 않게 하는 장치가 있다. 커널 버전에 따라 방식이 다르다.
   - sched(7)(man-pages 6.7)의 설명(리눅스 6.11까지의 기본 동작): 1초(`sched_rt_period_us` 1,000,000) 중 0.95초(`sched_rt_runtime_us` 950,000)만 실시간·데드라인 task에 주고, 0.05초를 일반 task에 남긴다.
-  - 현재 커널 소스: CPU마다 일반 task용 **fair 데드라인 서버**를 두고 1초당 50 ms를 보장한다(kernel/sched/deadline.c `sched_init_dl_servers`: runtime 50 ms, period 1000 ms). `CONFIG_RT_GROUP_SCHED`가 없으면 `sched_rt_runtime_us`는 데드라인 task 승인 제어에만 쓰인다(Documentation/scheduler/sched-rt-group.rst). 이 방식은 리눅스 6.12부터다(v6.11 `kernel/sched/rt.c`에는 `def_rt_bandwidth` 스로틀이 있고 `fair_server`가 없다. v6.12 `fair.c`부터 `fair_server`가 있다).
+  - 현재 커널 소스: CPU마다 일반 task용 **fair 데드라인 서버**를 두고 1초당 50 ms를 보장한다(kernel/sched/deadline.c `sched_init_dl_servers`: runtime 50 ms, period 1000 ms). `CONFIG_RT_GROUP_SCHED`가 없으면 `sched_rt_runtime_us`는 데드라인 task 승인 제어(새 데드라인 task를 받아 줄 여유가 있는지 따지는 검사)에만 쓰인다(Documentation/scheduler/sched-rt-group.rst). 이 방식은 리눅스 6.12부터다(v6.11 `kernel/sched/rt.c`에는 `def_rt_bandwidth` 스로틀이 있고 `fair_server`가 없다. v6.12 `fair.c`부터 `fair_server`가 있다).
   - 어느 쪽이든 "1초 중 약 5%는 일반 task 몫"이다.
 
 ### 멀티코어 — CPU마다 큐, 그리고 이주
@@ -213,7 +213,7 @@ ps -eLo pid,tid,psr,ni,cls,pcpu,comm --sort=-pcpu | head
 ```
 
 - `/proc/<pid>/sched`는 이 환경에서 일반 사용자로 읽을 수 있었다. 리눅스 6.14까지는 `CONFIG_SCHED_DEBUG`가 켜진 커널에만 있다. 6.15부터는 조건 없이 있다(fs/proc/base.c `REG("sched", …)` 주변의 `#ifdef CONFIG_SCHED_DEBUG`가 v6.15에서 사라짐).
-- PSI의 `some`은 "적어도 일부 task가 자원을 기다린 시간 비율"이다(Documentation/accounting/psi.rst). 시스템 수준 CPU `full`은 정의되지 않아 0으로 보고한다(psi.rst).
+- PSI(pressure stall information — task가 자원을 기다리느라 멈춘 시간을 재는 커널 통계)의 `some`은 "적어도 일부 task가 자원을 기다린 시간 비율"이다(Documentation/accounting/psi.rst). 시스템 수준 CPU `full`은 정의되지 않아 0으로 보고한다(psi.rst).
 
 ## 장애 시나리오와 대처
 

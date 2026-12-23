@@ -109,6 +109,8 @@ OK  PostgresLongRunningTx -> runbooks/pg-long-tx.md
 
 ### 5. PRR — 운영 기준을 체크리스트로 본다
 
+SRE 32장이 적는 PRR의 목표는 둘이다. (1) 서비스가 운영 설정·운영 준비의 기준을 만족하고, 서비스 소유자가 SRE와 함께 일할 준비가 됐는지 확인한다. (2) 운영에서 서비스의 신뢰성을 높이고, 예상되는 사고의 수와 심각도를 줄인다.
+
 SRE 32장의 Simple PRR 모델은 보통 **이미 출시된 서비스**를 SRE 팀이 넘겨받기 전에 적용한다. 출시 전부터 참여하는 것은 아래의 Early Engagement 모델이다. Simple PRR 모델 단계:
 
 ```text

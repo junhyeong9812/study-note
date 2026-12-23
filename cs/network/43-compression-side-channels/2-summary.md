@@ -183,7 +183,7 @@ breachattack.com의 목록을 효과 순서대로 정리했다.
 
 ### 3. 프레임워크 기본값을 확인한다
 
-Spring Security 6.0+는 기본 CSRF 핸들러(`XorCsrfTokenRequestAttributeHandler`)로 BREACH를 막는다. 5.x(5.8 포함)의 기본은 마스킹 없는 `CsrfTokenRequestAttributeHandler`다(`CsrfFilter` 소스 5.8.0·6.0.0 태그). 토큰에 무작위성을 섞어 요청마다 다른 값을 내보낸다(Spring Security 문서).
+Spring Security 6.0+는 기본 CSRF 핸들러(`XorCsrfTokenRequestAttributeHandler`)로 BREACH를 막는다. 이 핸들러는 토큰에 무작위성을 섞어 요청마다 다른 값을 내보낸다(Spring Security 문서). 5.x(5.8 포함)의 기본은 마스킹 없는 `CsrfTokenRequestAttributeHandler`다(`CsrfFilter` 소스 5.8.0·6.0.0 태그).
 
 ```java
 // 6.0+에서는 기본값이 이미 BREACH 보호다. 5.8에서는 이렇게 명시해야 한다.
@@ -305,6 +305,7 @@ openssl s_client -comp -connect legacy.example.com:443 -tls1_2 </dev/null 2>/dev
   - [security/20-csrf-and-samesite](../../security/20-csrf-and-samesite/2-summary.md)
 - RFC 7457 §2.6 Compression Attacks: CRIME, TIME, and BREACH <https://www.rfc-editor.org/rfc/rfc7457>
 - RFC 8446 §1.2(압축 제거) · §4.1.2(`legacy_compression_methods`) <https://www.rfc-editor.org/rfc/rfc8446>
+  - 2026년 7월에 RFC 9846이 대체했다 <https://www.rfc-editor.org/rfc/rfc9846>. 두 규칙은 그대로이고 절 번호만 §1.2 → §1.3 · §4.1.2 → §4.2.2로 바뀌었다.
 - RFC 9110 §17.6 Attacks Using Shared-Dictionary Compression <https://www.rfc-editor.org/rfc/rfc9110>
 - RFC 9113 §10.6 Use of Compression · §10.7 Use of Padding <https://www.rfc-editor.org/rfc/rfc9113>
 - RFC 7541 §7.1 Probing Dynamic Table State · §7.1.3 Never-Indexed Literals <https://www.rfc-editor.org/rfc/rfc7541>

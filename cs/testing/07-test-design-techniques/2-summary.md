@@ -26,7 +26,7 @@
 쇼핑몰 배송비가 무게 구간으로 나뉜다. 쿠폰은 "5만 원 **이상**"이다. 주문 상태는 "결제 후에만 배송"이다. 전부 구간·조건·상태로 나뉘고, 결함은 그 경계와 금지된 칸에 모인다.
 
 실무 예:
-- 쿠폰 조건 `amount > 50000`을 `>=`로 써야 했는데 반대로 썼다. 정확히 5만 원짜리 주문만 쿠폰이 안 먹는다.
+- 쿠폰 조건을 `amount >= 50000`으로 써야 했는데 `amount > 50000`으로 썼다. 정확히 5만 원짜리 주문만 쿠폰이 안 먹는다.
 - 페이지네이션에서 마지막 페이지가 정확히 꽉 찬 경우(총 100건, 페이지 크기 20)에 빈 6페이지가 생긴다.
 - "배송 시작 후 취소 불가" 규칙이 구현에서 빠져 이미 출고된 주문이 취소·환불된다.
 
@@ -71,7 +71,7 @@
 경계를 하나씩 어긋나게 만든 구현 4개를 같은 세 묶음의 테스트 입력에 돌렸다.
 
 ```java
-// scratchpad/ts/07/a/TechniquesExp.java 발췌
+// TechniquesExp.java 발췌
 int[] ep  = {-500, 1000, 3500, 10000, 40000};               // 동치 분할: 분할마다 1개
 int[] bva = {0, 1, 2000, 2001, 5000, 5001, 30000, 30001};   // 2값 경계값
 // 무작위: [-1000, 40000]에서 균등하게 8개 × 10000번 (시드 42)
@@ -112,7 +112,7 @@ B4 w>30000 -> w>=30000   EP=false BVA=true  random=0.04%
   (C2=T, C3=F 조합은 불가능 → 열에서 뺐다: 2^3 = 8 → 6)
 ```
 
-- *결정 테이블*: 조건(행)과 동작(행), 그리고 조건의 한 조합 = 한 열(규칙)로 업무 규칙을 적은 표. 커버리지 항목은 **실현 가능한 열**이다(4.2.3).
+- *결정 테이블*: 조건과 동작을 행에 두고, 조건의 조합 하나를 열 하나(규칙)로 두어 업무 규칙을 적은 표. 커버리지 항목은 **실현 가능한 열**이다(4.2.3).
   - "–"는 결과에 무관한 조건, "N/A"는 불가능한 조합이다.
 - 강점: 사람이 빠뜨리기 쉬운 조합(R4: VIP 아님 + 10만 원 이상)을 표가 강제로 드러낸다. 요구사항의 빈칸·모순도 이때 보인다.
 - 약점: 조건 n개면 열이 최대 2^n개다. 조건이 많으면 열을 합치거나(최소화), 위험 기반으로 고른다(4.2.3).
@@ -149,7 +149,7 @@ B4 w>30000 -> w>=30000   EP=false BVA=true  random=0.04%
 `Order.cancel()`이 SHIPPED에서도 취소를 허용하게 잘못 짰다. 상태표 20칸을 `@CsvSource`로 그대로 옮겨 돌렸다.
 
 ```java
-// scratchpad/ts/07/b/src/test/java/exp/OrderTransitionTest.java 발췌
+// OrderTransitionTest.java 발췌
 @ParameterizedTest(name = "{0} --{1}--> {2}")
 @CsvSource({
     "CREATED,pay,PAID", "CREATED,ship,REJECT", "CREATED,deliver,REJECT", "CREATED,cancel,CANCELLED",
@@ -243,7 +243,7 @@ Safari+Android+Point 포함 = false
 7. **표를 파라미터 테스트로 옮긴다.**
 
 ```java
-// scratchpad/ts/07/b/src/test/java/exp/ShippingTest.java
+// ShippingTest.java
 @ParameterizedTest(name = "{0}g -> {1}")
 @CsvSource({ "1,3000", "2000,3000", "2001,4000", "5000,4000", "5001,6000", "30000,6000" })
 void boundaries(int grams, int expected) {
@@ -331,8 +331,8 @@ expected: 3000
 - ISTQB
   - CTFL Syllabus v4.0.1 4장 — 4.2.1 동치 분할(유효·무효 분할, Each Choice), 4.2.2 경계값 분석(2값·3값, `x ≤ 10` vs `x = 10` 예), 4.2.3 결정 테이블(실현 가능한 열, 2^n 증가), 4.2.4 상태 전이(모든 상태·유효 전이(0-switch)·모든 전이, 결함 가림) <https://astqb.org/assets/documents/ISTQB_CTFL_Syllabus_v4.0.1.pdf>
   - CTAL-TA Syllabus v4.0 3.1.2 Combinatorial Testing — base choice·pairwise, 최소 집합 찾기 어려움, Kuhn 외 2004 인용(약 97%가 1~2개 조건) <https://astqb.org/assets/documents/ISTQB-CTAL-TA-Syllabus-v4.0-EN-4.pdf>
-- JUnit 5 User Guide — Parameterized Tests(`@CsvSource`·`@ValueSource`) <https://junit.org/junit5/docs/current/user-guide/#writing-tests-parameterized-tests>
-- 실험 목록(2026-10-03, 코드는 scratchpad/ts/07/)
+- JUnit 5.13.4 User Guide — Parameterized Tests(`@CsvSource`·`@ValueSource`) <https://docs.junit.org/5.13.4/user-guide/#writing-tests-parameterized-tests>
+- 실험 목록(2026-10-03, 실험 코드는 이 저장소에 싣지 않았다)
   - `a/TechniquesExp.java` — eclipse-temurin:21-jdk(JDK 21.0.12) `java TechniquesExp.java`: 경계 결함 4개에 대한 EP·BVA·무작위(1만 회, 시드 42) 검출, 5인자 216 조합 vs 탐욕 pairwise 13행, 3-way 덮는 비율
   - `b/` maven 프로젝트 — maven:3.9-eclipse-temurin-21, JUnit 5.13.4·AssertJ 3.27.6·surefire 3.5.3 `mvn test`: 배송비 경계 파라미터 테스트 실패 출력, 주문 상태표 20칸 테스트의 금지 칸(SHIPPED·cancel) 실패 출력
-  - 사실 점검 재실행(같은 환경, `--network none`) — `a/` 출력 전체(시드 42 결정적)와 `b/`의 실패 행·메시지(`[2]` 3000/4000, `[12]` Expecting code to raise a throwable.) 일치. 경과 시간(`Time elapsed`)만 실행마다 다르다
+  - 같은 환경에서 다시 돌린 결과(`--network none`) — `a/` 출력 전체(시드 42 결정적)와 `b/`의 실패 행·메시지(`[2]` 3000/4000, `[12]` Expecting code to raise a throwable.) 일치. 경과 시간(`Time elapsed`)만 실행마다 다르다

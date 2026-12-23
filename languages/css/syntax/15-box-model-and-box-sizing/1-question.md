@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 이 상자는 화면에서 몇 px 을 차지하는가 (예측)
+1. 이 상자는 화면에서 몇 px 을 차지하는가 (예측)
 
 ```css
 .a { width: 300px; padding: 20px; border: 5px solid #000; }
@@ -16,14 +16,14 @@
 - `.b` 안에 글자가 실제로 놓이는 칸(content 폭)은 몇인가?
 - 두 상자의 **높이**는 같은가 다른가?
 
-### 2. 네 겹 중 어디까지 배경이 칠해지나 (경계)
+2. 네 겹 중 어디까지 배경이 칠해지나 (경계)
 
 - `content` · `padding` · `border` · `margin` 중 배경색이 칠해지는 칸은 어디까지인가?
 - `getBoundingClientRect().width` 는 네 칸 중 어느 칸의 폭인가?
 - `clientWidth` 는 어느 칸의 폭인가?
 - 상자 둘 사이가 벌어져 보이는데 배경이 안 칠해져 있다면 그 빈 자리는 무엇인가?
 
-### 3. `border-box` 인데 부모를 뚫고 나간다 (예측)
+3. `border-box` 인데 부모를 뚫고 나간다 (예측)
 
 ```css
 .parent { width: 300px; }
@@ -35,7 +35,7 @@
 - `box-sizing: border-box` 가 이것을 막아 주지 못하는 이유는 무엇인가?
 - 이 상황을 고치는 방법을 **두 가지** 대 보라.
 
-### 4. `box-sizing` 을 바꿨는데 아무 일도 안 일어난다 (예측)
+4. `box-sizing` 을 바꿨는데 아무 일도 안 일어난다 (예측)
 
 ```css
 .box { width: 320px; }
@@ -46,7 +46,7 @@
 - 그 이유를 `width: auto` 의 계산 방식으로 설명할 수 있는가?
 - 그렇다면 `* { box-sizing: border-box }` 리셋은 **무엇을 건드리고 무엇을 안 건드리는가?**
 
-### 5. 선언한 `width` 가 무시되는 경우 (경계)
+5. 선언한 `width` 가 무시되는 경우 (경계)
 
 ```css
 .small { box-sizing: border-box; width: 40px; padding: 20px; border: 5px solid #000; }
@@ -56,7 +56,7 @@
 - content 폭은 몇인가?
 - 선언한 40px 은 어디로 갔는가 — 에러나 경고가 나오는가?
 
-### 6. `min-width` 는 어느 칸을 재는가 (예측)
+6. `min-width` 는 어느 칸을 재는가 (예측)
 
 ```css
 .p { width: 100px; min-width: 200px; padding: 20px; border: 5px solid #000; }
@@ -67,13 +67,13 @@
 - `border-box` 일 때는 몇인가?
 - 프로젝트 중간에 `border-box` 리셋을 새로 넣으면 기존 `max-width` 선언들에 무슨 일이 일어나는가?
 
-### 7. 계산값 API 를 믿어도 되는가 (왜)
+7. 계산값 API 를 믿어도 되는가 (왜)
 
 - `box-sizing: border-box; width: 300px; padding: 20px; border: 5px` 인 요소에서 `getComputedStyle(el).width` 는 무엇을 돌려주는가?
 - 그 값은 실제 content 폭과 같은가?
 - 치수를 확인할 때 어느 API 둘을 함께 읽는 것이 안전한가, 왜 그런가?
 
-### 8. `%` 와 다른 주제로 잇기 (연결)
+8. `%` 와 다른 주제로 잇기 (연결)
 
 - `padding-top: 10%` 는 **무엇의** 10% 인가 — 부모의 높이인가 폭인가?
 - `padding-top: 100%` 로 정사각형을 만들던 관용구는 오늘 무엇으로 대체되고, 그것은 목록의 몇 번 주제인가?

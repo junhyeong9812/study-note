@@ -12,7 +12,7 @@
 ```
 
 - 이 이름들은 Nygard 『Release It!』 2판 5장 "Stability Patterns"의 항목이다(pragprog.com 목차: Timeouts, Circuit Breaker, Bulkheads, Steady State, Fail Fast, Let It Crash, Handshaking, Test Harnesses, Decoupling Middleware, Shed Load, Create Back Pressure, Governor).
-  - 이 노트는 그중 앞 노트들이 다루지 않은 여섯을 다룬다. Timeouts·Circuit Breaker·Bulkheads·Shed Load·Back Pressure는 [05](../05-timeouts-and-deadline-propagation/2-summary.md)·[10](../10-circuit-breaker/2-summary.md)·[28](../28-bulkhead/2-summary.md)·[12](../12-backpressure-and-load-shedding/2-summary.md) 노트에 있다.
+  - 이 노트는 그중 앞 노트들이 다루지 않은 여섯을 다룬다. Timeouts·Circuit Breaker·Bulkheads·Shed Load·Back Pressure는 [05](../05-timeouts-and-deadline-propagation/2-summary.md)·[10](../10-circuit-breaker/2-summary.md)·[28](../28-bulkhead/2-summary.md)·[12](../12-backpressure-and-load-shedding/2-summary.md) 노트에 있다. 남은 하나(Decoupling Middleware)는 이 노트에서 다루지 않는다.
   - 5장 본문은 열어 보지 못했다. 각 패턴의 **정의 문장**은 이 노트가 풀어 쓴 것이고, 책의 원문 표현과 다를 수 있다 `[?]`.
 
 쉬운 예: 공장 생산 라인이다.
@@ -168,7 +168,7 @@ t= 2501ms supervisor alive -> cleanup
 
 ### 실험 2: Steady State·상태 오염·Governor (Java 시뮬레이션)
 
-- Steady State: 요청 30만 건마다 기록 한 줄. 무한 리스트 vs 최근 1000개 링 버퍼(`ArrayDeque` + 오래된 것 제거).
+- Steady State: 요청 30만 건이 들어오고, 건마다 기록 한 줄을 남긴다. 무한 리스트 vs 최근 1000개 링 버퍼(`ArrayDeque` + 오래된 것 제거).
 - 상태 오염: 잔액 워커가 메시지 10개(`+10` × 9, 4번째에 `BAD`)를 처리한다. `BAD`는 잔액을 −1,000,000으로 망가뜨리고 불변식 검사(잔액 ≥ 0)에서 예외가 난다.
   - `swallow`: 예외를 잡고 같은 객체로 계속.
   - `crash`: 감독자가 워커를 버리고 마지막 확정 상태(30)로 새 워커를 시작.

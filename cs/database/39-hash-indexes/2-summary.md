@@ -112,7 +112,7 @@ if (bucket > maxbucket)
              → 버킷 2의 항목 중 h & 15 = 10 인 것을 버킷 10으로 옮긴다      (hashpage.c _hash_expandtable)
 ```
 
-- 분할 시점: 삽입이 끝날 때 `ntuples > ffactor × (maxbucket + 1)`이면 분할을 시도한다(hashinsert.c). 로컬 재현에서 `ffactor`는 307이었다. 3000행에서 버킷이 10개(307 × 10 = 3070), 10만 행에서 326개(maxbucket 325)였다.
+- 분할 시점: 삽입이 끝날 때 `ntuples > ffactor × (maxbucket + 1)`이면 분할을 시도한다(hashinsert.c). 로컬 재현에서 `ffactor`는 307이었다. 빈 테이블에 만든 인덱스는 버킷 8개(`maxbucket = 7`)로 시작했다(처음 버킷 수는 인덱스를 만들 때 어림한 행 수로 잡는다 — hash.c `hashbuild`). 307 × 8 = 2456행을 넘기 전인 1000·2000행에서는 그대로 8개였고, 3000행에서 10개(307 × 10 = 3070), 10만 행에서 326개(maxbucket 325)였다.
   - *ffactor*: 버킷 하나에 평균 몇 개의 항목을 둘지 정한 목표값. `fillfactor`(기본 75)와 항목 크기로 계산한다.
 - 항목은 **값이 아니라 4바이트 해시값**만 저장한다. 그래서 긴 값에서 B-tree보다 훨씬 작을 수 있다(문서: "may be much smaller"). 단, 같은 긴 값이 많이 반복되면 B-tree는 중복 제거(deduplication)로 키를 한 번만 저장하니 실제 크기를 재 본다(64.1.4.3). 모든 해시 인덱스 스캔은 손실(lossy)이라 힙에서 값을 다시 확인한다(PostgreSQL 17 64.6).
 - 한 페이지 안의 항목은 해시값으로 정렬해 이진 탐색한다. 버킷 안 여러 페이지 사이의 순서는 없다(README).

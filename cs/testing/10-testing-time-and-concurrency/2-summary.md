@@ -113,7 +113,7 @@ B. 월말·DST
 - 관찰 1 — `plusMonths(1)`은 다음 달에 그 날이 없으면 말일로 맞춘다(1월 31일 → 2월 28일). "같은 일자"를 기대한 테스트는 2026년 365일 중 7일만 실패한다. 10월 3일에 짠 테스트는 초록이다.
 - 관찰 2 — 뉴욕에서 "24시간 뒤"와 "하루 뒤"가 달라지는 날은 DST 전날 2일뿐이다(2026년 DST 시작 3월 8일, 끝 11월 1일). 서울은 DST가 없어 0일이다. **서울에서 돌린 테스트는 이 결함을 볼 수 없다.**
 - 관찰 3 — 없는 시각(3월 8일 02:30)으로 `ZonedDateTime`을 만들면 예외 없이 03:30으로 밀린다. `java.time`의 규칙이고, 기대값이 02:30이면 그날만 깨진다. DST 규칙 자체는 [domain-modeling/13](../../domain-modeling/13-instant-vs-local-time-and-tz-rules/2-summary.md)에 있다.
-- 고정 시계는 1년 365일을 밀리초 단위 시간에 훑게 해 준다. 경계 날짜를 사람이 떠올리지 못해도 전수로 찾는다.
+- 고정 시계를 쓰면 1년 365일을 밀리초 단위의 짧은 시간에 훑을 수 있다. 경계 날짜를 사람이 떠올리지 못해도 전수로 찾는다.
 
 ### 3. sleep 대신 가상 시간
 
@@ -123,9 +123,11 @@ B. 월말·DST
             (경계 1999/2000ms 못 봄)                  실제로는 몇 ms
 ```
 
+- *가상 시간(virtual time)*: 실제로 기다리지 않고, 테스트가 시계 값을 직접 앞으로 돌려 만드는 시간의 흐름.
+
 ### 실험 C: TTL 캐시 — sleep 판 vs 가짜 시계 판
 
-(같은 실행. 범위는 집필 3번 + 사실 점검 재실행 4번, 총 7번)
+(같은 실행. 범위는 처음 3번 + 같은 명령으로 다시 돌린 4번, 총 7번)
 
 ```java
 class TtlCache {
@@ -144,7 +146,7 @@ C. TTL
 - sleep 판은 7번 모두 2101ms였다. 가짜 시계 판은 1.23~2.61ms였다.
 - 차이는 속도만이 아니다. 가짜 시계 판은 **경계**(1999ms 살아 있음, 2000ms 만료)를 정확히 찍는다. sleep 판은 "2.1초 뒤 만료됐다"만 안다. 그래서 만료 조건을 `!now.isBefore(exp)`(now ≥ exp)에서 `now.isAfter(exp)`(now > exp)로 바꿔 **정확히 2000ms에 아직 살아 있게** 만든 경계 결함은 sleep 판이 못 잡는다. 반면 `isBefore`를 `isAfter`로 단순 치환한 `!now.isAfter(exp)`는 의미가 통째로 뒤집히므로 sleep 판도 잡는다. 아래는 세 버전을 나란히 돌린 결과다.
 
-(실험, JDK 21.0.12 temurin, 2026-10-03, 1회 — 코드 `scratchpad/ts/adj-09/e10/TtlVariants.java`, 같은 캐시에 만료 판정만 바꿔 끼움)
+(실험, JDK 21.0.12 temurin, 2026-10-03, 1회 — `TtlVariants.java`, 같은 캐시에 만료 판정만 바꿔 끼움)
 
 ```text
 원본  !now.isBefore(exp) | sleep 판(2100ms 뒤 null?)=PASS | 가짜 시계 판 1999ms 살아있음=true, 2000ms 만료=true → PASS
@@ -170,7 +172,7 @@ C. TTL
 
 ### 실험 D: 재시도 백오프 100·200·400ms — 실제 vs 수동 스케줄러
 
-(같은 실행. 범위는 집필 3번 + 사실 점검 재실행 4번, 총 7번)
+(같은 실행. 범위는 처음 3번 + 같은 명령으로 다시 돌린 4번, 총 7번)
 
 ```java
 interface Scheduler { void schedule(Runnable r, Duration delay); }
@@ -209,11 +211,11 @@ D. 백오프
   - 이 훅은 운영에서는 아무 일도 안 하는 이음새(seam)다. 이음새 개념은 [17](../17-characterization-tests-legacy/2-summary.md)·[software-design/51](../../software-design/51-legacy-change-techniques/2-summary.md)에 있다.
 - 도구(문서 확인 범위):
   - OpenJDK jcstress — "JVM, 클래스 라이브러리, 하드웨어의 동시성 지원 정확성 연구를 돕는 실험적 하네스와 테스트 모음"(README).
-  - JetBrains Lincheck — JVM 동시성 자료구조가 기본으로 선형화 가능성(linearizability)을 지키는지 검사한다. 무작위 시나리오를 반복하는 스트레스 모드와, 제한된 범위의 인터리빙을 체계적으로 탐색하는 모델 체킹 모드가 있다. 실패하면 재현 가능한 실행 흔적을 낸다(README).
+  - JetBrains Lincheck — JVM 동시성 자료구조가 기본으로 선형화 가능성(linearizability)을 지키는지 검사한다. 무작위 시나리오를 반복하는 스트레스 모드와, 제한된 범위의 인터리빙을 체계적으로 탐색하는 모델 체킹 모드가 있다. 실패하면 재현 가능한 실행 흔적을 낸다(README). 3.0부터는 임의의 동시 코드를 시험하는 데 초점을 둔다. 코드를 `Lincheck.runConcurrentTest { ... }`로 감싸면 인터리빙을 탐색하고, 자료구조용 선언형 API도 그대로 있다(README의 "Lincheck 3.0 Changes"와 "Quick Start", 2026-12-23 확인).
 
 ### 실험 E: check-then-act — 출발선 유무와 강제 끼어들기
 
-(같은 실행. 범위는 집필 3번 + 사실 점검 재실행 4번, 총 7번. 실행마다 다르다)
+(같은 실행. 범위는 처음 3번 + 같은 명령으로 다시 돌린 4번, 총 7번. 실행마다 다르다)
 
 ```java
 Object getOrCreate(String k) {
@@ -239,7 +241,7 @@ E. 경쟁
 | 출발선 있음 + `computeIfAbsent` | 0 (7번 모두) |
 | 강제 끼어들기 | 1번 시행에서 `created=2` (7번 모두) |
 
-- 관찰 1 — 출발선만 넣어도 결함 노출이 약 1.8~3.4배 늘었다(같은 실행끼리 비교 — 집필: 213/78, 190/80, 186/55, 사실 점검 재실행: 173/92, 243/89, 215/75, 169/96). 배율 자체는 실행마다 크게 달라진다. 스레드를 순서대로 `start()`하면 앞 스레드가 먼저 끝나 겹침이 줄어든다.
+- 관찰 1 — 출발선만 넣어도 결함 노출이 약 1.8~3.4배 늘었다(같은 실행끼리 비교 — 처음 3번: 213/78, 190/80, 186/55, 다시 돌린 4번: 173/92, 243/89, 215/75, 169/96). 배율 자체는 실행마다 크게 달라진다. 스레드를 순서대로 `start()`하면 앞 스레드가 먼저 끝나 겹침이 줄어든다.
 - 관찰 2 — 출발선이 있어도 2000번 중 약 8~12%만 드러났다. 몇십 번 돌려 통과한 동시성 테스트는 거의 아무것도 증명하지 않는다.
 - 관찰 3 — 강제 끼어들기는 한 번에 결함을 재현했다. 대신 "어디서 끼어들지"를 사람이 알아야 한다. 스트레스는 모르는 곳을 찾고, 강제 끼어들기는 아는 곳을 확정한다.
 - 관찰 4 — `ConcurrentHashMap.computeIfAbsent`로 고친 판은 14000번(7번×2000) 중 0번이었다. 0번은 "안전 증명"이 아니라 이 조건에서 안 보였다는 뜻이다. 근거는 `ConcurrentHashMap.computeIfAbsent`의 명세다(Java SE 21 javadoc: "The entire method invocation is performed atomically" — 키가 없을 때 함수는 그 호출에서 정확히 한 번, 있으면 한 번도 불리지 않는다).
@@ -383,11 +385,11 @@ void getOrCreateIsAtomic() throws Exception {
   - Java SE 21 `ScheduledExecutorService.scheduleAtFixedRate` javadoc(예외 시 이후 실행 억제) <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html>
   - 『Software Engineering at Google』 13장 「Test Doubles」 — Determinism(시스템 시계 대신 시각을 하드코딩한 더블), Seams; 11장(작은 테스트는 sleep 금지, 폴링 권고); 14장(운영 코드의 sleep·타임아웃을 테스트에서 조정 가능하게) <https://abseil.io/resources/swe-book>
   - JUnit 5.13.4 User Guide 2.21 「Timeouts」(폴링 테스트에 `@Timeout`) <https://docs.junit.org/5.13.4/user-guide/index.html>
-  - Awaitility Usage(기본 상한 10초·폴링 간격 100ms) <https://github.com/awaitility/awaitility/wiki/Usage>
+  - Awaitility Usage — Defaults(기본 상한 10초·폴링 간격 100ms) <https://www.awaitility.org/docs/usage/defaults/>
   - OpenJDK jcstress README <https://github.com/openjdk/jcstress>, JetBrains Lincheck README <https://github.com/JetBrains/lincheck>
-- 실험 목록(코드: `scratchpad/ts/09/e10/TimeConc.java`, 실행: `docker run --rm --cpus=2 eclipse-temurin:21-jdk java TimeConc.java`, JDK 21.0.12, 2026-10-03, 집필 3번 + 사실 점검 재실행 4번)
+- 실험 목록(실험 코드 `TimeConc.java`는 이 저장소에 싣지 않았다. 실행: `docker run --rm --cpus=2 eclipse-temurin:21-jdk java TimeConc.java`, JDK 21.0.12, 2026-10-03, 처음 3번 + 같은 명령으로 다시 4번)
   - A — 두 번 읽는 시계와 자정(1ms씩 흐르는 시계).
   - B — 고정 시계로 2026년 365일: `plusMonths(1)` 말일 보정 7일, 뉴욕 DST 전날 2일·서울 0일, 없는 시각 02:30 → 03:30.
-  - C — TTL 캐시 sleep(2101ms) vs 가변 시계(1.23~2.61ms), 경계 1999/2000ms. 만료 판정 변형 비교(`scratchpad/ts/adj-09/e10/TtlVariants.java`, 1회): `now.isAfter(exp)` 경계 결함은 sleep 판 PASS·가짜 시계 판 FAIL, `!now.isAfter(exp)`는 둘 다 FAIL.
+  - C — TTL 캐시 sleep(2101ms) vs 가변 시계(1.23~2.61ms), 경계 1999/2000ms. 만료 판정 변형 비교(`TtlVariants.java`, 1회): `now.isAfter(exp)` 경계 결함은 sleep 판 PASS·가짜 시계 판 FAIL, `!now.isAfter(exp)`는 둘 다 FAIL.
   - D — 백오프 100·200·400ms, 실제 스케줄러(723~744ms) vs 수동 스케줄러(6.12~11.46ms).
   - E — check-then-act 2000회×7: 출발선 없음 55~96, 있음 169~243, `computeIfAbsent` 0, 강제 끼어들기 `created=2`.

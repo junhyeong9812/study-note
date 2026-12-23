@@ -28,7 +28,7 @@
 
 ### 1. 테스트가 주는 것 — 목적
 
-SWE@G 11장 "Why Do We Write Tests?" 절의 하위 절 "Benefits of Testing Code"가 꼽는 이득(원문 항목: Less debugging, Increased confidence in changes, Improved documentation, Simpler reviews, Thoughtful design, Fast, high-quality releases).
+SWE@G 11장 "Why Do We Write Tests?" 절의 하위 절 "Benefits of Testing Code"가 꼽는 이득은 여섯이다(원문 항목: Less debugging, Increased confidence in changes, Improved documentation, Simpler reviews, Thoughtful design, Fast, high-quality releases).
 
 | 이득 | 뜻 |
 |---|---|
@@ -231,7 +231,7 @@ class JdbcShipmentRepositoryTest { ... }
 
 - **현상**: 커버리지 목표를 넘겼는데 운영 결함이 줄지 않는다.
 - **원인**: 커버리지는 실행을 재지 검증을 재지 않는다. 큰 테스트가 많은 줄을 실행해 수치만 부풀리기도 한다. SWE@G는 커버리지를 small 테스트에서만 재라고 권한다.
-- **대처**: "고객이 기대하는 동작이 다 테스트되었나"로 질문을 바꾼다. 변이 테스트로 단언의 판별력을 잰다([15](../15-mutation-testing/2-summary.md)).
+- **대처**: "고객이 기대하는 동작이 다 테스트되었나"로 질문을 바꾼다. SWE@G 11장은 "의존의 깨지는 변경을 잡을 수 있나", "테스트가 안정적이고 믿을 만한가"도 함께 묻는다. 변이 테스트로 단언의 판별력을 잰다([15](../15-mutation-testing/2-summary.md)).
 
 ## 핵심 문장
 

@@ -384,12 +384,12 @@ public static <E> E findMiddle(List<E> list) {
 
 1바퀴   fast.next()=1, hasNext 참 -> fast.next()=2, middle = slow.next() = 2
         head -> [1|o]-> [2|o]-> [3|o]-> [4|o]-> [5|/]
-                         ^s,f                           f 가 s 보다 1 칸 앞
+                         ^s,f                           s 와 f 가 같은 칸([2])에 있다
 
 2바퀴   fast.next()=3, hasNext 참 -> fast.next()=4, middle = slow.next() = 3
         head -> [1|o]-> [2|o]-> [3|o]-> [4|o]-> [5|/]
-                                 ^s      ^f             f 가 s 보다 1 칸 앞... 이 아니라
-                                                        s 가 2칸, f 가 4칸 갔다 (항상 2배)
+                                 ^s      ^f             루프 안에서 s 는 2칸, f 는 4칸 갔다
+                                                        (f 의 걸음은 항상 s 의 2배)
 
 3바퀴   fast.hasNext() 참 -> fast.next()=5, hasNext 거짓 -> break
         head -> [1|o]-> [2|o]-> [3|o]-> [4|o]-> [5|/]
@@ -1023,7 +1023,7 @@ n = 100,000 일 때 (테스트 mustBeLinear 의 규모)
   A: 순회만 O(n) 으로 만들어도 "조건부 삭제"가 여전히 O(n²) 이기 때문이다.\
   반복자로 훑다가 지울 원소를 찾아도, 지우는 일을 `list.remove(i)` 로 하면 그 자리를 다시 찾느라 O(n) 이 든다.\
   `it.remove()` 는 방금 돌려준 노드를 이미 참조로 잡고 있어 **찾는 일이 없다**.\
-  그래서 순회하면서 지우는 것이 이 자료구조에서 조건부 삭제를 O(n)으로 하는 유일한 방법이다.
+  그래서 순회하면서 지우는 것이 이 자료구조에서 새 리스트를 만들지 않고(추가 공간 O(1)) 조건부 삭제를 O(n)으로 하는 방법이다.
 
 > **문법 설탕(syntactic sugar)** — 동작은 그대로인데 코드만 짧고 읽기 좋게 해 주는 문법.\
 > 예: 배열에서 for-each 는 문법 설탕이지만, 연결 리스트의 `Iterator` 는 O(n²)를 O(n)으로 바꾸므로 설탕이 아니다.
@@ -1166,7 +1166,7 @@ Iterator.remove() 에서 순서를 틀리면
   잘못      lastReturned.next = null 을 먼저 한다
            head -> [A|o]-> [B|/]      [C|/]
                                       ^ C 로 가는 유일한 길이 사라졌다
-                                        A 를 B 와 이어 줄 방법이 없다
+                                        A 를 C 와 이어 줄 방법이 없다
   옳게      beforeLastReturned.next = lastReturned.next   <- 먼저 잇고
            lastReturned.next = null                      <- 그다음에 끊는다
 

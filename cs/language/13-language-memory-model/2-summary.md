@@ -84,7 +84,7 @@
                                        (메시지 전달 OK)             (+ 저장 후 읽기 순서까지)
 ```
 
-- Java API `VarHandle` 클래스 설명의 접근 모드 부분("Access modes control atomicity and consistency properties"): plain은 다른 스레드에 대해 순서 제약이 없고, opaque는 같은 변수 접근끼리 일관되게 정렬되며, acquire 읽기와 그 뒤 접근은 짝이 맞는 release 쓰기와 그 앞 접근 뒤에 정렬되고, volatile 동작은 서로 전체 순서를 이룬다.
+- Java API `VarHandle` 클래스 설명의 접근 모드 부분("Access modes control atomicity and consistency properties"): plain은 다른 스레드와의 사이에 순서 제약이 없고, opaque는 같은 변수 접근끼리 일관되게 정렬되며, acquire 읽기와 그 뒤 접근은 짝이 맞는 release 쓰기와 그 앞 접근 뒤에 정렬되고, volatile 동작은 서로 전체 순서를 이룬다.
 - 메시지 전달(위 2절 `data`·`ready`)은 release/acquire로 충분하다. 그런데 **"내가 쓰고 나서 상대 변수를 읽는다"**(SB 패턴, Dekker류 상호 배제)는 release/acquire로 막히지 않는다. 저장 → 읽기 순서는 volatile(또는 전체 펜스)만 약속한다. 실험 1이 이것을 보여 준다.
 
 ### 실험 1: SB 리트머스 — 접근 모드별로 (0, 0)이 나오나 (Java 21)

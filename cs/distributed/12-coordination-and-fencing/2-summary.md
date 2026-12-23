@@ -52,6 +52,7 @@
 
 - ZooKeeper 논문 2.4절 "Simple Locks without Herd Effect": `create(l + "/lock-", EPHEMERAL|SEQUENTIAL)` → 자식 목록에서 가장 작으면 소유 → 아니면 바로 앞 znode에만 `exists(p, true)`.
   - *herd effect(우르르 깨어남)*: 락 하나가 풀릴 때 기다리던 모두가 깨어나 경쟁하는 것. 앞사람만 지켜보면 한 명만 깨어난다.
+  - 깨어난 쪽은 자식 목록을 다시 읽어 자기가 가장 작은지 확인한다. 사라진 앞 znode가 소유자가 아니라 기다리다 그만둔 대기자의 것일 수 있고, 그러면 더 작은 번호가 아직 남아 있기 때문이다(같은 절: "The previous lock request may have been abandoned").
 - etcd 3.6.5 `client/v3/concurrency/mutex.go`도 같은 모양이다.
   - `tryAcquire`: lease를 붙여 `접두사/<leaseID>` 키를 만든다(키가 없을 때만 — txn).
   - `waitDeletes(접두사, 내 revision-1)`: 나보다 먼저 만든 키가 다 지워질 때까지 기다린다.
@@ -133,7 +134,7 @@ Redlock(여러 독립 Redis에 다수결로 잡기)을 두고 두 주장이 있�
 | | Kleppmann 2016 "How to do distributed locking" | antirez 2016 "Is Redlock safe?" |
 |---|---|---|
 | 토큰 | Redlock은 단조 증가 fencing token을 만들지 않는다 | 고유 랜덤 값으로 check-and-set을 하면 같은 목적을 이룬다. 토큰 순서가 작업 순서와 같다는 보장도 없다 |
-| 시계 | 안전성이 시간 가정(키 만료 시간·네트워크 지연·프로세스 멈춤이 TTL보다 짧다)에 기댄다. 시계가 뛰면 깨진다 | 시계를 사람이 건드리지 않고 단조 시계를 쓰면 흐른 시간은 오차 범위 안에서 잴 수 있다. 단조 시계로 바꾸겠다 |
+| 시계 | 안전성이 시간 가정(노드마다 키를 거의 제 시간만큼 들고 있다가 만료시킨다·네트워크 지연이 TTL에 견줘 작다·프로세스 멈춤이 TTL보다 훨씬 짧다)에 기댄다. 시계가 뛰면 깨진다 | 시계를 사람이 건드리지 않고 단조 시계를 쓰면 흐른 시간은 오차 범위 안에서 잴 수 있다. 단조 시계로 바꾸겠다 |
 | 결론 | 정확성이 중요하면 합의 기반(ZooKeeper 등) + fencing | 획득 후 남은 시간을 다시 확인하면 실무에 충분하다 |
 
 - 해석: 둘 다 "멈췄다 깨어난 소유자"는 락만으로 못 막는다는 데 동의한다. 갈리는 지점은 (1) 자원 쪽 검사를 무엇으로 하나(단조 토큰 vs 고유값 CAS) (2) 시간 가정을 안전성의 근거로 받아들이나다.

@@ -144,7 +144,7 @@ s.createContext("/order", ex -> {
 - *provisioned concurrency*(Lambda): 미리 초기화된 실행 환경 수. 요청에 바로 응답하도록 준비돼 있고 추가 요금이 든다(Lambda 문서). 설정 수를 넘는 요청은 일반(on-demand) 동시성으로 넘어가 콜드 스타트를 낸다(Application Auto Scaling 절).
 - 몇 개를 예열하나 — Little's Law다.
   - Lambda 문서: 동시성 = 평균 초당 요청 × 평균 요청 시간(초). 예: 100 req/s × 0.5초 = 50.
-  - 예열 풀이 이 값보다 작으면 넘치는 몫이 콜드 스타트를 낸다. 컨테이너·VM 웜 풀도 같다. 새 인스턴스가 필요한 비율 × 준비 시간 = 준비 중인 인스턴스 수다([math/10-queueing-and-littles-law](../../math/10-queueing-and-littles-law/2-summary.md), [21-scaling-principles](../21-scaling-principles/2-summary.md)).
+  - 예열 풀이 이 값보다 작으면 넘치는 몫이 콜드 스타트를 낸다. 컨테이너·VM 웜 풀도 같다. 새 인스턴스가 필요해지는 속도(초당 몇 대) × 준비 시간 = 준비 중인 인스턴스 수다([math/10-queueing-and-littles-law](../../math/10-queueing-and-littles-law/2-summary.md), [21-scaling-principles](../21-scaling-principles/2-summary.md)).
 - *SnapStart*(Lambda): 버전을 발행할 때 Init을 하고, 초기화된 실행 환경의 메모리·디스크를 Firecracker microVM 스냅숏으로 떠서 암호화해 캐시한다. 이후 콜드 호출은 처음부터 초기화하지 않고 스냅숏에서 재개한다(Lambda 문서).
   - 지원 런타임: Java 11 이상, Python 3.12 이상, .NET 8 이상(문서 열람일 기준).
   - after-restore 훅은 10초 안에 끝나야 한다. 아니면 `SnapStartTimeoutException`.
@@ -216,7 +216,7 @@ containers:
     periodSeconds: 5
 ```
 
-- AOT 캐시는 훈련 실행과 이후 실행이 같은 JDK 릴리스·같은 하드웨어 아키텍처·OS여야 하고, 클래스패스가 같아야 한다(뒤에 항목을 덧붙이는 것만 허용, JAR만 — 디렉터리 불가). 어기면 HotSpot은 기본적으로 경고를 내고 캐시를 무시한다(JEP 483). 그래서 이미지 빌드 단계에서 만든다.
+- AOT 캐시는 훈련 실행과 이후 실행이 같은 JDK 릴리스·같은 하드웨어 아키텍처·OS여야 하고, 클래스패스가 같아야 한다(뒤에 항목을 덧붙이는 것만 허용, JAR만 — 디렉터리 불가). 명령행의 모듈 옵션도 같아야 한다. 어기면 HotSpot은 기본적으로 경고를 내고 캐시를 무시한다(JEP 483). 그래서 이미지 빌드 단계에서 만든다.
 
 ### 4. 진단
 
@@ -267,7 +267,7 @@ kubectl get pod <pod> -o jsonpath='{.status.conditions}'                        
 
 - 현상: 전체 재시작 뒤 DB가 과부하로 느려지고, 그 때문에 앱의 워밍업도 더 늦어진다.
 - 보이는 형태: 재시작 직후 캐시 적중률 바닥, DB QPS 급등.
-- 원인: 모든 인스턴스가 동시에 콜드 캐시로 시작했다. 캐시가 용량 캐시였다([22-capacity-and-load-testing](../22-capacity-and-load-testing/2-summary.md)).
+- 원인: 모든 인스턴스가 동시에 콜드 캐시로 시작했다. 캐시가 용량 캐시(비면 예상 부하를 감당하지 못하는 캐시)였다([22-capacity-and-load-testing](../22-capacity-and-load-testing/2-summary.md)).
 - 대처: 나눠서 재시작, 트래픽을 천천히 올리기(SRE 22장), 캐시를 별도 프로세스로 빼 재시작에도 남기기.
 
 ## 핵심 문장

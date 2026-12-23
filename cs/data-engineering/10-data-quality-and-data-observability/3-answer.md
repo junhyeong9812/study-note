@@ -29,7 +29,7 @@ job day=2026-10-03 exit=0
 | 계보 | 어디서 와서 어디로 가나 | 11번(계보 그래프) |
 
 - Internet Archive 2022-04-25 사본: Freshness·**Distribution**·Volume·Schema·Lineage.
-- 2026-09-25 갱신판: Freshness·**Quality**·Volume·Schema·Lineage. Quality 설명이 NULL 비율·고유값 비율·허용 범위라, 옛 Distribution과 재는 대상이 비슷하다(해석).
+- 2026-09-25 갱신판(2026-12-17 갱신판도 같다): Freshness·**Quality**·Volume·Schema·Lineage. Quality 설명이 NULL 비율·고유값 비율·허용 범위라, 옛 Distribution과 재는 대상이 비슷하다(해석).
 
 ### 3. dbt 데이터 테스트
 

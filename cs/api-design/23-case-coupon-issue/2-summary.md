@@ -143,7 +143,7 @@ INSERT ... → 충돌 잡히면 "이미 발급됨"으로 응답
 ```
 
 > **metastable overload** — 원인이 사라져도 재시도 폭풍 때문에 과부하가 스스로 유지되는 상태.\
-> Slack 2-22-22 장애 — "전체가 과부하일 때 재시도는 부하를 늘리고 복구를 막는다."\
+> Slack 2-22-22 장애 — "전체가 과부하일 때 재시도는 부하를 늘리고 복구 가능성을 낮춘다."\
 > 예: 3만 명이 DB로 쏟아지면 DB가 바빠서 캐시를 다시 못 채운다.
 
 - 캐시와 DB 중 **무엇이 정본인가**를 정해야 한다(보통 DB가 정본, Redis는 빠른 게이트).
@@ -254,7 +254,7 @@ INSERT ... → 충돌 잡히면 "이미 발급됨"으로 응답
 - **올리브영(2025, 이 문제의 정본)**: 성공 응답 후 워커 실패로 미발급률 0.014%(1만 건당 1.4건).\
   원인 = GET/INCR 비원자 + 게이트웨이-워커 검증 간극.\
   Lua 스크립트(정확도 100%)는 성능 21% 저하로 기각하고, 프론트 선차감 + 롤백 + 이중 카운터로 미발급 0% 달성 — **"정확한 방법"을 알고도 안 쓰는 판단이 실무다.**
-- **Slack 2-22-22**: 캐시 25%가 빈 채로 교체 → 캐시 미스가 DB scatter 쿼리로 폴백 → DB가 바빠 캐시를 못 채우는 metastable 상태.\
+- **Slack 2-22-22**: Consul 에이전트를 플릿의 25%에서 올리는 단계에서 memcached 노드가 차례로 빠져 빈 노드로 교체 → 캐시 미스가 DB scatter 쿼리로 폴백 → DB가 바빠 캐시를 못 채우는 metastable 상태.\
   재시도가 복구를 막았다.
 - **Shopify 재고 예약**: 예약(Redis)과 원장(MySQL) 두 저장소에 걸친 갱신은 원자로 묶을 수 없다 → 오버셀/언더셀.\
   "**품절이 아닌데 품절이라고 답하는 것도 장애다.**"
@@ -286,7 +286,7 @@ INSERT ... → 충돌 잡히면 "이미 발급됨"으로 응답
 - 체크리스트(마지막에): `/home/jun/project/myway/api-design/02-coupon-issue/solution/CHECKLIST.md`
 - 실사고 출처 모음: `/home/jun/project/myway/api-design/02-coupon-issue/solution/REFERENCE.md`
 - 문제집 전체 안내: `/home/jun/project/myway/api-design/README.md`
-- 짝이 되는 실습: debugging 저장소 `01-lost-update` · `02-toctou-idempotency` · `03-partial-failure` · `05-read-consistency`
+- 짝이 되는 실습: debugging 저장소 `01-lost-update`(A 수량) · `02-toctou-idempotency`(B 인당 제한) · `03-partial-failure`(C 응답 시점) · `05-read-consistency`(F 조회)
 
 ### 용어 풀이
 

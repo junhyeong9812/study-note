@@ -10,7 +10,8 @@
   내가 보낸 헤더가 그대로 간다           금지 헤더(Cookie·Host·Origin 등)는 브라우저가 정한다
   응답은 내 코드가 다 읽는다             다른 출처 응답은 CORS 검사를 통과해야 읽는다
   쿠키는 내가 넣을 때만                  쿠키는 credentials 모드가 정한다
-  타임아웃은 라이브러리 기본값이 있다     Fetch 표준에는 시간 제한이 없다
+  타임아웃 기본값은 라이브러리마다       Fetch 표준에는 시간 제한이 없다
+  다르다(없는 것도 있다)
 ```
 
 - 브라우저는 페이지 코드를 믿지 않는다. 사용자 쿠키를 들고 남의 서버에 요청을 보낼 수 있기 때문이다.
@@ -185,7 +186,7 @@ const tryFetch = async ({ b, arg }) => {
 관찰과 해석:
 - 404·500은 resolve, 연결 거부는 reject. **상태 코드로는 Promise가 거부되지 않는다.**
 - CORS 헤더가 없는 `GET`·`POST text/plain`도 **서버에는 도착했다**. 브라우저가 응답 읽기만 막았다. `POST application/json`은 프리플라이트(`OPTIONS`)에서 막혀 본 요청이 서버에 가지 않았다.
-- `catch`가 받은 메시지는 셋 다 `Failed to fetch`로 같다. 원인(연결 실패인지 CORS인지)은 JS에서 구분되지 않는다. 콘솔·DevTools Network 탭에서 본다.
+- `catch`가 받은 메시지는 CORS 헤더가 없는 세 경우와 연결 거부(없는 포트), `include` + `ACAO: *`까지 모두 `Failed to fetch`로 같다. 원인(연결 실패인지 CORS인지)은 JS에서 구분되지 않는다. 콘솔·DevTools Network 탭에서 본다.
 - 프리플라이트 캐시: 같은 URL의 PUT은 즉시 재요청 때 `OPTIONS`가 없었고, 6초 뒤에는 다시 나갔다. 표준 기본 5초와 맞는다.
 - `include` + `ACAO: *`는 **쿠키를 실어 서버가 처리한 뒤** 읽기만 거부됐다. 쿠키가 다른 포트 B로 간 것은 쿠키가 포트를 구분하지 않기 때문이다.
 - `AbortSignal.timeout(500)`은 501ms에 `TimeoutError`로 끝났다. 서버 로그에는 요청이 남았다.

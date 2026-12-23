@@ -64,7 +64,7 @@ PostgreSQL 17의 실제 구현(`tuplesort.c` 머리 주석):
     Sort Method: top-N heapsort  Memory: 26kB
 ```
 
-- PostgreSQL은 모은 행 수가 필요한 개수(LIMIT)의 두 배를 넘거나, `work_mem`이 찼고 필요한 개수 이상을 모았으면 *한정 힙(bounded heap)*으로 전환한다(`tuplesort.c`의 `TSS_BOUNDED` 주석: 힙 정렬이 퀵소트보다 싸지는 지점의 휴리스틱).
+- PostgreSQL은 모은 행 수가 필요한 개수(LIMIT)의 두 배를 넘거나, `work_mem`이 찼고 필요한 개수 이상을 모았으면 *한정 힙(bounded heap)*으로 전환한다(`tuplesort.c` `tuplesort_puttuple_common`의 주석: 힙 정렬이 퀵소트보다 싸지는 지점의 휴리스틱).
   - 조건이 있다. 정렬에 맞는 인덱스를 읽으면 정렬 자체가 없다(11.4). LIMIT이 커서 필요한 개수를 다 모으기 전에 `work_mem`이 차면 힙으로 못 바뀌고 디스크 런을 만든다(`tuplesort_puttuple_common`). 한정 힙은 루트에 가장 큰 값을 두도록 비교 방향을 뒤집는다(`make_bounded_heap` 주석).
 - MySQL 8.4도 같은 최적화가 있다. 옵티마이저 트레이스의 `filesort_summary`에 `"using_priority_queue"`로 나온다(로컬 재현: `LIMIT 10`에서 최대 메모리 7,381바이트).
 

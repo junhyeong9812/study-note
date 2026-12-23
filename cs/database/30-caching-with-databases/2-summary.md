@@ -53,7 +53,7 @@
 - 그래서 삭제는 **커밋 뒤**에 해야 한다. Spring이면 `@TransactionalEventListener`(기본 phase가 `AFTER_COMMIT`) 또는 트랜잭션 동기화의 `afterCommit`에서 지운다.
 - Facebook 논문 §4.1 Regional Invalidations(mcsqueal)도 "트랜잭션이 커밋되면 무효화"한다. DB가 커밋한 SQL에서 삭제할 키를 뽑아 캐시에 방송하는 데몬을 DB마다 둔다.
 
-> 참고: 원본 §3 "갱신 vs 삭제"의 예제는 `@Transactional` 메서드 **안에서** `cache.delete`를 호출한다. 이 위치는 커밋 전이라 위 경합이 그대로 생긴다. 삭제를 커밋 후 훅으로 옮겨야 한다(Spring 문서 "Transaction-bound Events", 위 로컬 재현).
+> 참고: 원고 §3 "갱신 vs 삭제"의 예제는 `@Transactional` 메서드 **안에서** `cache.delete`를 호출한다. 이 위치는 커밋 전이라 위 경합이 그대로 생긴다. 삭제를 커밋 후 훅으로 옮겨야 한다(Spring 문서 "Transaction-bound Events", 위 로컬 재현).
 
 ### 3. 함정 ② — 커밋 뒤에 지워도 남는 경합 (stale set)
 
@@ -245,6 +245,6 @@ public Product get(long id) {
 - 논문·문서
   - R. Nishtala 외, "Scaling Memcache at Facebook", NSDI 2013 — §2 look-aside·삭제(멱등), §3.2 Reducing Load의 Leases(stale set·thundering herd, 64비트 토큰, 키당 10초, 17K/s → 1.3K/s), §4.1 Regional Invalidations — mcsqueal(커밋 후 무효화), §5 remote marker <https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala>
   - Spring Framework Reference — Data Access › Transaction Management › Transaction-bound Events(`@TransactionalEventListener`, 기본 `AFTER_COMMIT`) <https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html>
-  - MySQL 8.0 Reference Manual 1.4 What Is New in MySQL 8.0("The query cache was removed") <https://dev.mysql.com/doc/refman/8.0/en/mysql-nutshell.html>
+  - MySQL 8.0 Reference Manual 1.3 What Is New in MySQL 8.0("The query cache was removed") <https://dev.mysql.com/doc/refman/8.0/en/mysql-nutshell.html>
   - Vattani 외, "Optimal Probabilistic Cache Stampede Prevention", VLDB 2015 — ops-patterns/09 경유
 - 로컬 재현(PostgreSQL 17.11): 커밋 전 삭제 경합 — 쓰기 트랜잭션이 커밋 전인 동안 다른 세션이 옛 값을 읽음(READ COMMITTED)

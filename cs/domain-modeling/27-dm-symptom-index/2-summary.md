@@ -223,7 +223,7 @@ leaf 실험이 출력한 문구와 leaf가 문서로 확인한 동작만 적는�
 | **상태 enum이 `PAID_ON_HOLD`처럼 수십 개** | 도메인 객체 | 독립적인 두 축을 한 enum에 곱함 | 상태 이름을 축별로 분해해 본다 | [11-5](../11-state-machines-in-domain/2-summary.md) |
 | **필드 하나 추가에 엔티티·DTO·매퍼·리포지토리 수정** | 도메인 객체 | 불변식 없는 CRUD·지원 서브도메인에 풍부한 모델 | 엔티티 메서드가 setter와 같은 일만 하나 | [06-4](../06-anemic-vs-rich-model/2-summary.md) · [07-2](../07-domain-logic-patterns-and-service-layer/2-summary.md) · [17-3](../17-subdomains/2-summary.md) |
 | **필드 하나 추가에 PR 5파일 + 재구축 + 배포 순서 조율** | 이벤트·읽기 모델 | 읽기·쓰기 모양이 같은데 CQRS | 조회가 실제로 무거운가 | [21-4](../21-cqrs/2-summary.md) |
-| **재구축이 며칠 걸림** | 이벤트·읽기 모델 | 처음부터 폴드 | 스냅샷 유무 | [21-5](../21-cqrs/2-summary.md) |
+| **재구축이 며칠 걸림** | 이벤트·읽기 모델 | 처음부터 폴드(이벤트를 첫 줄부터 차례로 적용해 뷰를 다시 만듦) | 스냅샷 유무 | [21-5](../21-cqrs/2-summary.md) |
 | **"다른 사용자가 먼저 수정했습니다"가 서로 다른 항목을 고쳐도 남** | 애그리거트·동시성 | 거대 애그리거트 | 루트별 자식 수 분포, 갱신이 몰리는 루트 행 | [05-1](../05-aggregates-and-invariants/2-summary.md) |
 | **결제 API가 피크 때 자주 전체 롤백** | 애그리거트·동시성 | 한 트랜잭션에 주문 + 재고 + 포인트 + 쿠폰 | 트랜잭션당 수정 애그리거트 수 | [05-4](../05-aggregates-and-invariants/2-summary.md) |
 | **한 팀 배포 뒤 다른 팀 기능이 이상, 배포 팀 테스트는 통과** | 컨텍스트 경계 | 전사 공유 모델의 한 필드(`status`)가 여러 뜻 | 공유 필드의 해석 코드를 소비자별로 찾음 | [16-1](../16-bounded-contexts/2-summary.md) · [03-5](../03-ubiquitous-language/2-summary.md) |

@@ -61,7 +61,7 @@
 ### 8. SSD 톱니 가르기와 근거 범위
 
 - 가르는 법: 톱니 시각을 앱 GC 로그 시각과 `iostat -x 1`의 `w_await` 봉우리에 대조한다. JVM GC와 안 맞고 쓰기 구간의 `w_await`와 맞으며, 읽기만 하는 시간대에 평평하면 장치 쪽 원인을 의심한다(장애 4). `w_await`에는 큐 대기 시간도 들어가므로 SSD 내부 GC는 확정이 아니라 추가 확인이 필요한 후보다.
-- 1차 출처 범위: OSTEP 44.4(읽기 수십 µs, 지우기 "a few milliseconds"), 44.8(GC는 유효 데이터를 읽고 다시 써서 "expensive")의 정성적 서술까지. 메커니즘 정본은 [systems/nand-flash](../../systems/nand-flash/2-summary.md) §8이고, 그 노트의 "100µs → 수 ms" 같은 수치는 출처가 밝혀져 있지 않아 이 색인의 근거로 쓰지 않았다. 톱니 재현 실험은 하지 않았다.
+- 1차 출처 범위: OSTEP 44.4(읽기 수십 µs, 지우기 "a few milliseconds"), 44.8(GC는 유효 데이터를 읽고 다시 써서 "expensive")의 정성적 서술까지. 메커니즘 정본은 [systems/nand-flash](../../systems/nand-flash/2-summary.md) §8이고, 그 노트도 스파이크의 크기는 같은 OSTEP 44장을 달아 "페이지 읽기는 수십 µs인데 블록 지우기는 수 ms"까지만 적는다(실제 폭은 장치마다 다르다). 톱니 재현 실험은 하지 않았다.
 - 이 호스트 값(2026-10-07): `discard_max_bytes` = 2199023255040(TRIM 지원), `rotational` = 0, `fstrim.timer` = `enabled`, 루트 `ext4 rw,relatime`(`discard` 옵션 없음 → 주기적 TRIM).
 
 ### 9. 「하지 말 것」의 공통점과 경계값

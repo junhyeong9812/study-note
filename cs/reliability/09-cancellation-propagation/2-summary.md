@@ -51,7 +51,7 @@
 | Java 스레드 | `Thread.interrupt()` → 인터럽트 플래그 | `sleep`·`wait`·`join`·`BlockingQueue.take`가 `InterruptedException`, 루프에서 `isInterrupted()` 확인 | 예외를 삼키면 신호가 사라진다. 플랫폼 스레드에서 생성자로 만든 `java.net.Socket` 블로킹 I/O는 인터럽트로 깨어나지 않는다(JEP 444는 가상 스레드에서만 인터럽트 가능하게 바꿨다) |
 | Java `Future`(Executor) | `cancel(true)` = 실행 중 스레드 인터럽트 | 위와 같다 | 작업이 인터럽트를 확인해야 한다 |
 | Java `CompletableFuture` | `cancel(true)`·`orTimeout` | 없음 — **미래 객체만** 완료시킨다 | JDK 문서: `mayInterruptIfRunning`은 "효과가 없다, 인터럽트로 처리를 제어하지 않기 때문" |
-| Java 구조적 동시성 | 스코프 종료(shutdown) → 남은 하위 작업 인터럽트 | 하위 작업의 인터럽트 확인 지점 | JDK 21은 preview(`ShutdownOnFailure`), JDK 25·26도 preview이고 API가 바뀌었다(`StructuredTaskScope.open()`·`Joiner`) |
+| Java 구조적 동시성 | 스코프 종료(shutdown) → 남은 하위 작업 인터럽트 | 하위 작업의 인터럽트 확인 지점 | JDK 21은 preview(`ShutdownOnFailure`), JDK 25·26·27도 preview이고 API가 바뀌었다(`StructuredTaskScope.open()`·`Joiner`). 정식 기능으로 올리는 JEP 543은 JDK 28(2027-03 출시 예정)에 통합돼 있다(2026-12-23 확인) |
 | gRPC | 클라이언트 취소·데드라인 → 서버 쪽 호출 `CANCELLED` | 서버 핸들러가 주기적으로 취소 확인 | gRPC 취소 가이드: 라이브러리는 핸들러를 인터럽트할 수단이 대체로 없다 |
 | JDBC | `Statement.cancel()`·`setQueryTimeout` → DBMS와 드라이버가 지원하면 드라이버가 서버에 취소 요청(JDBC 계약은 "지원하면"까지만) | DB 서버의 쿼리 실행 | 소켓 타임아웃은 소켓만 닫는다. PostgreSQL 기본 설정에서는 서버 쿼리가 계속 돌 수 있다(14+ `client_connection_check_interval`을 켜면 더 일찍 알아챈다, [database/22](../../database/22-database-side-timeouts/2-summary.md) §2) |
 | Node | `AbortController.abort()` → `AbortSignal` | `fetch`·스트림 등 signal을 받는 API | signal을 아래로 안 넘기면 소용없다 |
@@ -297,7 +297,7 @@ psql -c "select pid, now()-query_start as running, state, left(query,60) from pg
 - 문서·소스
   - Go `context` 패키지 문서(`WithDeadline`, `Done`) — `go doc context.WithDeadline`(go1.23.12)
   - JDK 21 API `CompletableFuture.cancel` — "mayInterruptIfRunning - this value has no effect in this implementation because interrupts are not used to control processing"
-  - JEP 453(JDK 21 preview), JEP 505(JDK 25 fifth preview — `open()` 정적 팩토리·`Joiner`), JEP 525(JDK 26 sixth preview) Structured Concurrency <https://openjdk.org/jeps/505>
+  - JEP 453(JDK 21 preview), JEP 505(JDK 25 fifth preview — `open()` 정적 팩토리·`Joiner`), JEP 525(JDK 26 sixth preview), JEP 533(JDK 27 seventh preview), JEP 543(JDK 28에서 정식 — 2026-12-23 기준 상태 Integrated, JDK 28은 2027-03 출시 예정) Structured Concurrency <https://openjdk.org/jeps/505> · <https://openjdk.org/jeps/543>
   - JEP 444 Virtual Threads — 가상 스레드에서 `java.net.Socket` 블로킹 I/O가 인터럽트 가능(인터럽트 시 소켓을 닫음) <https://openjdk.org/jeps/444>
   - gRPC "Cancellation" 가이드 — 라이브러리는 핸들러를 인터럽트할 수단이 대체로 없다, 핸들러가 주기적으로 확인 <https://grpc.io/docs/guides/cancellation/>
   - Resilience4j 2.4.0 `resilience4j-timelimiter/.../internal/TimeLimiterImpl.java`(Future 경로 `cancel(true)`, CompletionStage 경로는 `completeExceptionally`만), `TimeLimiterConfig.java`(timeout 1s, cancelRunningFuture true)

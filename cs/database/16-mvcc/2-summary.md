@@ -134,7 +134,7 @@
   pg_relation_size: 712 kB → 712 kB   (지웠지만 파일은 그대로 = 재사용할 빈자리)
 ```
 
-- 오래 열린 트랜잭션 **하나**가 클러스터 전체의 cutoff를 붙잡는다. 이것이 bloat의 가장 흔한 원인이다.
+- 오래 열린 트랜잭션 **하나**가 그 데이터베이스에 있는 모든 테이블의 cutoff를 붙잡는다(공유 카탈로그의 cutoff는 다른 데이터베이스의 트랜잭션도 붙잡는다). 이것이 bloat의 가장 흔한 원인이다.
   - *bloat*: 죽은 버전이나 재사용되지 않은 빈자리 때문에 테이블·인덱스가 실제 데이터보다 커진 상태.
 - cutoff를 붙잡는 것(24.1.5의 복구 절차가 열거): 오래된 열린 트랜잭션, 오래된 prepared transaction, 오래된 복제 슬롯. 대기 서버의 `hot_standby_feedback=on`(기본 off)도 대기 서버에서 도는 쿼리를 주 서버에 알려 주 서버의 bloat를 부를 수 있다(19.6).
 
@@ -169,7 +169,7 @@
 - **스냅샷 = 구간 + 진행 중 집합** — `xmin`·`xmax` 두 경계와 `xip_list` 집합으로 "이 ID가 보이나"를 판정한다.
 - **영속(persistent) 자료구조와 같은 발상** — 고치지 않고 새 판을 만들어 옛 판을 읽는 쪽을 보호한다. [data-structure/26-persistent](../../data-structure/26-persistent/2-summary.md)
 - **비트맵** — PostgreSQL 가시성 맵(페이지당 all-visible·all-frozen 비트)으로 `VACUUM`이 볼 필요 없는 페이지를 건너뛴다(24.1.4·24.1.5). 커밋 상태는 `pg_xact`에 트랜잭션당 2비트다. [data-structure/18-bitset](../../data-structure/18-bitset/2-summary.md)
-- **모듈러 비교(원형 공간)** — 32비트 XID를 2^32 모듈로 비교한다. 어느 XID든 앞의 약 20억 개는 과거, 뒤의 약 20억 개는 미래다(24.1.5).
+- **모듈러 비교(원형 공간)** — 32비트 XID를 2^32 모듈로 비교한다. 어느 XID든 그보다 오래된 쪽 약 20억 개는 과거, 새로운 쪽 약 20억 개는 미래다(24.1.5).
 
 ## 적용 — 풀어나가는 법
 
@@ -310,6 +310,7 @@ ALTER TABLE account SET (autovacuum_vacuum_scale_factor = 0.02);  -- 예시 값
   - 19.6 Replication — `hot_standby_feedback`(off, 주 서버 bloat 가능) <https://www.postgresql.org/docs/17/runtime-config-replication.html> · 19.11 `vacuum_failsafe_age`·`idle_in_transaction_session_timeout`
   - 9.27 System Information Functions — 표 9.83 Snapshot Components(xmin·xmax·xip_list) <https://www.postgresql.org/docs/17/functions-info.html>
   - 65.6 Database Page Layout, 65.7 Heap-Only Tuples(HOT) <https://www.postgresql.org/docs/17/storage-hot.html> · F.23 pageinspect
+  - 소스 `src/backend/storage/ipc/procarray.c`의 `ComputeXidHorizons` — 일반 테이블의 cutoff(`data_oldest_nonremovable`)는 백엔드 가운데서는 같은 데이터베이스에 붙은 것만 세고, `hot_standby_feedback`과 복제 슬롯의 `xmin`은 데이터베이스와 상관없이 센다. 공유 카탈로그는 모든 데이터베이스의 백엔드를 센다 <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/storage/ipc/procarray.c>
 - MySQL 8.4
   - 17.3 InnoDB Multi-Versioning — DB_TRX_ID·DB_ROLL_PTR·DB_ROW_ID, insert/update undo, purge, 보조 인덱스 <https://dev.mysql.com/doc/refman/8.4/en/innodb-multi-versioning.html>
   - 17.7.2.3 Consistent Nonlocking Reads — 스냅샷 시점, DML은 스냅샷을 따르지 않음 <https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html>

@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 마크업에서 `dataset` 으로 (예측)
+1. 마크업에서 `dataset` 으로 (예측)
 
 ```html
 <div id="m" data-foo-bar="케밥" data-fooBar="소스에 대문자" data-x="짧은 것"
@@ -23,7 +23,7 @@ m.dataset['1-2']   m.dataset['12']
 - `data-1-2` 가 `dataset['12']` 가 **아닌** 이유는 무엇인가?
 - `m.dataset === m.dataset` 은 무엇인가?
 
-### 2. `dataset` 에 쓰면 무엇이 생기나 (예측)
+2. `dataset` 에 쓰면 무엇이 생기나 (예측)
 
 ```js
 w.dataset.foo    = 'a';
@@ -40,7 +40,7 @@ w.dataset['']    = 'g';
 - 셋째 줄이 둘째 줄과 달라지는 규칙을 한 문장으로 적어라.
 - 여섯째 줄이 다섯째 줄과 달리 **안 던지는** 것이 왜 더 나쁜가?
 
-### 3. `classList` 다섯 메서드 (예측)
+3. `classList` 다섯 메서드 (예측)
 
 ```js
 cl.add('c')          cl.add('a')       cl.add('d','e')
@@ -55,7 +55,7 @@ cl.contains('q')
 - `toggle('a', true)` 를 두 번 부르면 어떻게 되는가?
 - `replace('nope','r')` 는 `r` 을 새로 넣는가?
 
-### 4. 클래스 이름이 이상하면 (경계)
+4. 클래스 이름이 이상하면 (경계)
 
 ```js
 cl.add('두 칸')
@@ -70,7 +70,7 @@ cl.supports('가')
 - 셋째·넷째 줄이 첫째·둘째 줄과 달라지는 이유는 무엇인가?
 - 다섯째 줄은 왜 그런가? 어디서는 동작하는가?
 
-### 5. `class` 속성의 공백 (경계)
+5. `class` 속성의 공백 (경계)
 
 ```html
 <div id="s" class="  두   칸   띄움  "></div>
@@ -88,7 +88,7 @@ s.classList.add('끝');   s.getAttribute('class')
 - 「아무 일도 안 시켰는데 문자열이 바뀐다」가 성립하는가?
 - 그것이 위험해지는 경우를 하나 들어라.
 
-### 6. 인라인 `style` 은 무엇과 같은 것인가 (예측)
+6. 인라인 `style` 은 무엇과 같은 것인가 (예측)
 
 ```html
 <div id="s" style="color: red; padding-left: 4px">인라인</div>
@@ -108,7 +108,7 @@ n.style.color = 'teal';      n.getAttribute('style')
 - 한 줄을 쓴 뒤에는 둘이 같아지는가?
 - `s.style === s.style` 은 무엇인가?
 
-### 7. 쓴 것이 어디로 갔나 (예측)
+7. 쓴 것이 어디로 갔나 (예측)
 
 ```js
 t.style.color  = 'blue';
@@ -124,7 +124,7 @@ t.style.cssText = 'color:green;bogus:1;width:z';
 - 마지막 줄 뒤 `getAttribute('style')` 은 무엇인가?
 - 커스텀 속성을 제대로 쓰려면 무엇을 써야 하는가?
 
-### 8. 한 줄 쓰면 목록은 몇 줄이 되나 (경계)
+8. 한 줄 쓰면 목록은 몇 줄이 되나 (경계)
 
 ```js
 u.style.color = 'red';        // length ?
@@ -140,7 +140,7 @@ u.getAttribute('style')
 - 낱개 하나만 고치려고 단축을 쓰면 무엇이 깨지는가?
 - 그 개수는 **실행마다 달라지는 항목인가**?
 
-### 9. `el.style` 이 못 보는 것 (경계)
+9. `el.style` 이 못 보는 것 (경계)
 
 ```html
 <style>#sheet { color: rgb(0, 128, 0); font-size: 21px }</style>
@@ -157,14 +157,14 @@ getComputedStyle(sh).color
 - 인라인이 있는 요소에서도 두 창구의 **값의 모양**이 다른가?
 - 「지금 무슨 값인가」를 묻는 창구는 어느 주제인가?
 
-### 10. 세 표면의 실패 방식 (왜)
+10. 세 표면의 실패 방식 (왜)
 
 - 셋 중 **예외를 던지는 자리**가 있는 표면과 없는 표면을 가르라.
 - `el.style` 이 거의 전부 조용한 이유를 **CSS 의 설계**로 설명하라.
 - 그래서 이 주제가 세운 **창 ④** 는 무엇을 하는 창인가?
 - 창 1\~3 으로는 왜 「조용히 버려짐」이 안 잡히는가?
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - [06번 주제](../06-attribute-vs-property/2-summary.md)가 이 주제에 **넘긴 셋**은 각각 무엇인가?
 - [02번 주제](../02-element-queries-and-live-collections/2-summary.md)의 「라이브」가 이 주제의 어느 객체에 걸리는가?

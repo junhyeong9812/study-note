@@ -1,0 +1,469 @@
+# 로드맵의 새 주제 — ai-engineering 기록
+
+새 주제를 쓸 때마다 절을 하나씩 덧붙인다. 기존 글은 고치지 않고, 넣을 링크는 여기에만 적는다.
+
+## 27-quantization-and-model-formats — 양자화와 모델 파일 형식 (2026-12-23)
+
+### 범위
+
+- 가중치당 비트와 크기의 식, 스케일 × 정수로 줄이고 되돌리기, 블록마다의 스케일(`Q4_K` 4.5 bpw의 셈), 등급 이름이 섞음이라는 것(`Q4_K_M`), GGUF의 파일 구조와 safetensors · pickle과의 대비, 손실을 perplexity · KL · 같은 1위로 재기, GPU 서빙 쪽의 GPTQ · AWQ · FP8(W · A 표기), VRAM에 맞는 등급 고르기.
+- 읽는 자리는 08 뒤, 09 앞이다. 폴더 번호는 27이라 커리큘럼에는 새 소절 "22.7 로컬 모델 운영"을 더해 그 아래에 줄을 두었다(요지 칸에 읽는 자리를 적음). 커리큘럼의 "권장 학습 순서" 줄은 고치지 않았다.
+- 파일: `1-question.md`(10문항) · `2-summary.md` · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 양자화 · quantiz · GGUF · llama.cpp · ollama · fp8 · 반정밀을 찾았다. 모델 양자화를 다룬 곳은 `ai-engineering/24`의 QLoRA 대목(한 줄 정의 · NF4 · 이중 양자화)뿐이었다. 깊게 다뤄진 글은 없어 주제 전체를 썼다.
+- QLoRA · NF4는 다시 쓰지 않고 24편을 가리켰다.
+- 다시 정의하지 않고 가리킨 것: 부동소수의 구조(`architecture/03`) · perplexity와 교차 엔트로피 = 엔트로피 + KL(`ai-engineering/03`) · KL과 깁스 부등식(`math/14`) · KV 캐시 크기 식과 프리필 · 디코드(`ai-engineering/08`) · `mmap`(`os/14`) · 정렬과 바이트 순서(`architecture/06`) · 역직렬화의 위험(`security/23`).
+- 로컬 서버를 굴리는 설정(문맥 길이 · GPU에 올릴 층 수 등)은 다음 주제(28)의 몫이라 쓰지 않았다. Ollama는 "가져오기에서 양자화하지 않는다"는 한 줄만 적었다.
+- 목록의 선수 `architecture/24-gpu-architecture-and-memory`는 아직 없는 주제라 링크하지 않고, 있는 글 `architecture/21-simd-and-gpu`를 가리켰다.
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- llama.cpp `tools/quantize/README.md`(master `5c9cd370`) — 양자화의 설명, 옵션, 크기 예(8B 32.1 GB → 4.9 GB), Llama-3.1-8B의 bpw · 크기 · 속도 표. <https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md>
+- llama.cpp `tools/perplexity/README.md` — perplexity · KL의 쓰임과 단서, LLaMA 3 8B 표, LLaMA 2 대 3 비교 표. <https://github.com/ggml-org/llama.cpp/blob/master/tools/perplexity/README.md>
+- llama.cpp PR #1684 "k-quants"(GitHub API로 본문) — type-0 · type-1, 슈퍼블록 구조와 bpw, 등급별 섞음. <https://github.com/ggml-org/llama.cpp/pull/1684>
+- llama.cpp `ggml/src/ggml-common.h` · `ggml/include/ggml.h` — 블록 구조체의 크기, `enum ggml_type`의 번호.
+- GGUF 명세 `docs/gguf.md`(ggml 저장소) — 목표, 구조체, 정렬, `general.file_type`, 표준 키. <https://github.com/ggml-org/ggml/blob/master/docs/gguf.md>
+- safetensors README — "Format" · 형식 비교. <https://github.com/huggingface/safetensors> · Hugging Face Hub 문서 "GGUF"(hub-docs 저장소의 원문). <https://huggingface.co/docs/hub/gguf>
+- vLLM 문서 — "Quantization" · "FP8 W8A8" · "INT4 W4A16" · "AutoAWQ" · "Quantized KV Cache" · "GGUF". <https://docs.vllm.ai/en/latest/features/quantization/>
+- Ollama 문서 "Importing a model". <https://docs.ollama.com/import>
+- Python 3.12 `struct` 문서 — `e` 형식(binary16). <https://docs.python.org/3.12/library/struct.html>
+- arXiv 초록 넷(본문은 열지 않았다) — GPTQ 2210.17323 · AWQ 2306.00978 · FP8 2209.05433 · Jacob 외 1712.05877.
+
+### 돌린 실험과 돌리지 못한 것
+
+Python 3.12.3 · Linux x86_64 · 표준 라이브러리만, 2026-12-23.
+
+- A. `quant_error.py` — 비트 수(8 – 2)와 스케일의 범위(텐서 하나 · 블록 32개)에 따른 상대 RMS 오차, 큰 값 하나의 영향, fp16 왕복. seed 27.
+- B. `gguf_head.py` — 공개 저장소 `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF`(커밋 `bf5b95e9`)의 `Q4_K_M` 파일에서 앞 16 MiB만 HTTP Range로 받아 머리 · 메타데이터 · 텐서 목록을 읽었다. 구조체 크기로 센 전체 바이트가 저장소가 알려 준 파일 크기와 같았고, 평균 bpw가 llama.cpp 문서의 표와 같았다.
+- C. `quant_kl.py` — 장난감 출력층의 비트별 PPL · KL · 같은 1위. seed 27, 두 번 돌려 출력이 같음.
+- D. `vram_fit.py` — 8 GiB(예시)에서 등급별 가중치 크기와 들어가는 문맥 토큰 수.
+- 돌리지 못한 것: llama.cpp · Ollama · vLLM으로 실제 모델을 올려 메모리와 속도를 재는 일, `llama-quantize` · `llama-perplexity`의 실행. 이 값들은 문서의 표를 인용했고 글에 출처를 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/08-kv-cache-and-inference-memory/2-summary.md` — "관련 주제·근거"의 "후속·연결" 목록에 `[27편](../27-quantization-and-model-formats/2-summary.md) — 가중치의 원소 바이트를 줄이는 양자화와 등급 고르기`. 본문 "적용 2"의 "원소 바이트는 KV 캐시의 실제 자료형으로" 줄도 이 주제와 닿는다.
+- `cs/ai-engineering/24-fine-tuning-vs-rag-decision/2-summary.md` — QLoRA 대목의 *양자화* 정의 줄 끝에 `정의와 등급은 [27편](../27-quantization-and-model-formats/2-summary.md)`. 정의의 단일 출처를 이 주제로 옮기는 일은 그 글의 설명을 고치는 것이라 검증 작업의 몫이다.
+- `cs/ai-engineering/09-inference-serving-and-batching/2-summary.md` — "관련 주제·근거"의 선행 목록에 27편.
+- `cs/ai-engineering/03-cross-entropy-and-perplexity/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[27편] — 양자화 손실을 ΔPPL · KL로 재기`.
+- `cs/architecture/03-floating-point-ieee754/2-summary.md` — "관련 주제·근거"의 후속 목록에 `ai-engineering/27 — 반정밀도와 정수 양자화`.
+
+### 확인하지 못한 것
+
+- 논문 넷은 초록만 열었다. GPTQ · AWQ의 알고리즘 세부와 FP8의 비트 배치 밖의 내용은 쓰지 않았다.
+- llama.cpp 문서의 Llama-3.1-8B 속도 표는 측정 장비가 적혀 있지 않다. "생성은 가중치가 작을수록 빠르고 프롬프트 처리는 반대"의 까닭은 08편에 비춘 해석이라고 글에 밝혔다.
+- 등급별 섞음의 정의는 2023년 PR의 것이다. 지금의 코드가 같은 규칙인지는 소스에서 따로 확인하지 않았고, 실제 파일 하나(실험 B)의 텐서 분포가 그 정의와 맞는 것만 확인했다.
+- 실험 B의 파일은 제3자가 양자화해 올린 것이다. imatrix를 썼는지는 머리에서 확인하지 않았다.
+- vLLM의 폴백 경고 문구와 `VLLM_STRICT_QUANT_SCHEME`은 문서로만 확인했다(실행하지 않음).
+- bfloat16의 비트 배치는 출처를 열지 못해 쓰지 않았다.
+
+### 출처 대조
+
+2026-12-23에 다른 워커가 출처를 새로 받아 정리 글 · 정답 · 단계 학습의 사실 문장 약 110개(수치 · 판 · 이름 · 기본값 · 인용 · 코드 예 · 실험 출력)를 대조했다. 받은 것: llama.cpp의 quantize · perplexity README와 `ggml-common.h` · `ggml.h`(master `b580dc11` — 글이 적은 `5c9cd370` 뒤의 판이지만 인용한 대목과 표의 값은 같다), PR #1684 본문(GitHub API), GGUF 명세, safetensors README, Hugging Face Hub "GGUF", vLLM 문서(Quantization · FP8 W8A8 · INT4 W4A16 · Quantized KV Cache · GGUF · Kernel Backends — 저장소의 원문), Ollama "Importing a model", Python 3.12 `struct` 문서, arXiv 초록 넷. 실험 A · C · D는 같은 스크립트를 Python 3.12.3에서 다시 돌려 출력이 글자까지 같았고(C는 두 번 돌려 같음), 실험 B는 같은 커밋의 파일 앞 16 MiB를 새로 받아 읽어 같은 출력과 Hub API의 파일 크기(4,920,739,232바이트)를 다시 얻었으며 `Q6_K` 33개가 `attn_v` 16 · `ffn_down` 16 · `output.weight`인 것도 텐서 이름으로 확인했다. 고친 것은 셋이다(파일로는 다섯 곳). ① 6절 "8비트와 6비트는 perplexity가 소수 둘째 자리에서 달라진다" — 8비트의 ΔPPL은 0.0027이라 셋째 자리에서 달라진다. 표의 ΔPPL을 그대로 적는 문장으로 바꿨다. ② `--pure`를 "모든 텐서를 같은 형식으로"라 적었으나 지금의 quantize README는 양자화하는 텐서에 같은 형식을 요청할 뿐 모든 텐서를 양자화하지는 않는다고 적는다 — 그 단서를 더했다. ③ 장애 5 · 정답 9 · 단계 학습 Q9의 "시작 로그의 커널 표" — vLLM 문서는 선택된 커널(클래스)을 시작할 때 로그에 적는다고만 하고 표라고 하지 않는다. "선택된 커널"로 고치고 근거로 "Kernel Backends"를 더했다. 남은 약한 곳: "두 방법(GPTQ · AWQ) 모두 표본 자료가 필요하다"는 AWQ 초록(calibration set)과 vLLM INT4 W4A16 절차(GPTQ 알고리즘에 표본 자료)에 기대고 GPTQ 초록에는 그 말이 없다. 정답 9의 "8.9 이상의 GPU에서만"은 문서가 NVIDIA GPU에 대해 적은 것이다. 겹침과 어긋남은 찾지 못했다(양자화의 정의는 24편과 같은 뜻이고, 교차 엔트로피 = 엔트로피 + KL은 03편 2절을 가리킨다).
+
+## 28-local-model-serving-operations — 로컬 모델 서버 운영 (2026-12-23)
+
+### 범위
+
+- 로컬 런타임 셋(llama.cpp의 `llama-server` · Ollama · vLLM)을 띄울 때 정하는 값: 문맥 길이의 세 수와 런타임별 기본값, 넘친 프롬프트를 거절하는 서버와 앞을 버리는 서버, 생성 도중 문맥이 찼을 때의 중단 사유와 문맥 밀기, 병렬 슬롯과 문맥 · 메모리의 곱, 적재 · 유지 · 내림과 첫 요청의 지연, GPU와 CPU에 나눠 싣기, 채팅 템플릿, OpenAI 호환 API의 범위.
+- 읽는 자리는 09 뒤, 10 앞이다. 폴더 번호는 28이라 커리큘럼의 "22.7 로컬 모델 운영" 소절에 27 다음 줄로 두고 요지 칸에 읽는 자리를 적었다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 ollama · llama.cpp · llama-server · num_ctx · keep_alive · 채팅 템플릿 · chat template · n_gpu_layers · OpenAI 호환을 찾았다. 걸린 글은 앞 주제 27편뿐이었다(GGUF 메타데이터의 `tokenizer.chat_template` 한 줄 · Ollama 가져오기 한 줄). 깊게 다뤄진 글이 없어 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: KV 캐시 크기 식과 동시 요청 수의 상한(`ai-engineering/08`) · 연속 배칭 · 페이지드 KV · 선점(`ai-engineering/09`) · 중단 사유 · 타임아웃 층위 · 재시도(`ai-engineering/11`) · 토큰 수 세기와 대화 기록 누적(`ai-engineering/04`) · 콜드 스타트의 구간과 예열(`reliability/42`) · 대기열 한도와 거절(`reliability/12`) · `mmap`과 페이지 캐시(`os/14`) · 등급 고르기와 `가중치 + KV + 여유`(`ai-engineering/27`).
+- 지연을 재는 법(TTFT 등)은 10편의 몫이라 쓰지 않았다. 양자화 등급은 27편을 가리켰다.
+- 목록의 선수 `architecture/24-gpu-architecture-and-memory`는 아직 없는 주제라 링크하지 않고, 있는 글 `architecture/21-simd-and-gpu`를 가리켰다.
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- llama.cpp `tools/server/README.md`(master `b580dc11`) — 기능 목록, 옵션 표, `/health` · `/props` · `/apply-template`, `context_length`의 설명, Responses의 중단 사유, "Sleeping on Idle". <https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md>
+- Ollama 문서(`main` `4594b8af`의 `docs/`) — `faq.mdx` · `context-length.mdx` · `api/openai-compatibility.mdx` · `api/errors.mdx` · `modelfile.mdx` · `template.mdx` · `api.md`. <https://docs.ollama.com/faq>
+- Ollama 소스(같은 커밋) — `server/prompt.go`(`chatPrompt`) · `server/routes.go`(`truncate` · `shift`의 기본) · `api/types.go` · `envconfig/config.go`.
+- vLLM 문서와 소스(`main` `e39b6b51`) — `docs/serving/online_serving/openai_compatible_server.md` · `docs/serving/online_serving/README.md`("Chat Template") · `docs/configuration/optimization.md` · `docs/configuration/conserving_memory.md` · `vllm/config/model.py` · `vllm/config/cache.py` · `vllm/config/scheduler.py` · `vllm/renderers/params.py`. <https://docs.vllm.ai/en/latest/>
+- Hugging Face Transformers 문서 "Chat templates"(저장소의 `docs/source/en/chat_templating.md`). <https://huggingface.co/docs/transformers/chat_templating>
+
+### 돌린 실험과 돌리지 못한 것
+
+llama.cpp 릴리스 b13638(`cbe12fcef`)의 ubuntu x64 CPU 빌드와 공개 모델 파일 SmolLM2 135M Instruct `Q4_K_M`(`bartowski/SmolLM2-135M-Instruct-GGUF` 커밋 `09816acd`, 105,454,432바이트)을 저장소 밖에 받아 `-ngl 0 --threads 4`로 돌렸다. 구동 스크립트는 Python 3.12.7 표준 라이브러리만 쓴 `serve_lab.py`다.
+
+- A · A′. 문맥 256토큰에서 긴 프롬프트의 400, 문맥이 찬 요청의 `finish_reason`, `--context-shift`. 두 번 돌려 출력이 같았다.
+- A″. Ollama `chatPrompt`의 자르기 고리를 Python으로 옮겨, 이 서버의 템플릿과 토크나이저로 토큰을 세며 14개 메시지 대화에서 버려지는 메시지를 셌다. Ollama를 돌린 것이 아니라고 글에 밝혔다.
+- B. `-c 1024`에서 슬롯 옵션 네 가지의 `n_ctx_slot`과 361토큰 요청의 결과.
+- C. `--sleep-idle-seconds 2`에서 `/health`의 변화와 첫 요청의 시간. 세 번 돌린 범위를 적었고 블록에는 첫 번째 실행의 출력을 실었다.
+- D. 같은 `messages`를 템플릿 설정 넷으로 푼 프롬프트와 응답.
+- 돌리지 못한 것: Ollama와 vLLM의 실행(설치하지 않음), GPU에 나눠 싣기(GPU 빌드를 쓰지 않음), 수 GB 모델의 적재 시간. 이 대목은 문서와 소스를 인용했다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/09-inference-serving-and-batching/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[28편](../28-local-model-serving-operations/2-summary.md) — 로컬 서버를 띄울 때의 손잡이(문맥 · 슬롯 · 유지 시간 · 템플릿)`.
+- `cs/ai-engineering/10-inference-latency-metrics/2-summary.md` — "관련 주제·근거"의 선행 목록에 28편(첫 요청의 적재 지연).
+- `cs/ai-engineering/25-ai-symptom-index/2-summary.md` — "응답이 잘림" 줄과 "첫 토큰이 늦음" 줄의 leaf 목록에 28편(조용한 절단 · 모델 내림). 증상 지도의 칸을 고치는 일이라 검증 작업의 몫이다.
+- `cs/ai-engineering/27-quantization-and-model-formats/2-summary.md` — "관련 주제·근거"의 후속 목록에 28편. 본문 "받은 파일에서 확인할 것"의 `tokenizer.chat_template` 줄도 이 주제의 7절과 닿는다.
+- `cs/ai-engineering/04-tokenization-and-token-cost/2-summary.md` — 장애 "대화 기록 누적으로 문맥 창 초과"에 `로컬 서버는 오류 없이 앞을 버릴 수 있다 — [28편]`.
+- `cs/reliability/42-cold-start-and-scale-from-zero/2-summary.md` — "관련 주제·근거"의 후속 목록에 `ai-engineering/28 — 모델 적재와 유지 시간`.
+
+### 확인하지 못한 것
+
+- Ollama의 조용한 자르기는 소스(`server/prompt.go` · `server/routes.go`)로만 확인했다. Ollama를 실제로 돌려 응답을 보지 않았다. `truncate: false`를 줬을 때 넘친 요청이 어떤 오류로 돌아오는지도 보지 않았다. MLX 백엔드에서는 `truncate`가 거짓으로 바뀌는 분기가 있는데 글에는 적지 않았다.
+- Ollama 문서의 기본 문맥 값이 문서마다 다르다(FAQ 4096 · "Context length" VRAM별 · Modelfile 2048). 어느 것이 지금의 동작인지는 실행으로 확인하지 않았고 글에 셋을 모두 적었다.
+- `llama-server`의 `--chat-template llama2`가 Jinja가 켜진 채로는 글자 `llama2`로 읽히고 `chatml`은 이름으로 읽힌 까닭을 소스에서 확인하지 않았다. 이 빌드에서 본 동작으로만 적었다.
+- `-np`의 자동이 슬롯 4개인 것은 이 빌드 · 이 장치에서 본 값이다. 자동이 무엇에 따라 정해지는지는 확인하지 않았다.
+- vLLM의 문맥 초과 오류는 소스(오류 문구와 400으로 바꾸는 처리기)로만 확인했고 실행하지 않았다. 쉬면 모델을 내리는 손잡이는 연 문서에서 찾지 못했다고 적었다(없다는 확인은 아니다).
+- 받지 않는 OpenAI 요청 칸을 보냈을 때 Ollama가 오류를 내는지 무시하는지는 문서에 없어 확인하지 못했다.
+- "문맥을 늘리면 GPU에 올릴 수 있는 층이 준다"와 "응답의 프롬프트 토큰 수가 내가 센 값보다 작으면 서버가 줄인 것이다"는 문서의 동작을 이은 해석이라고 글에 밝혔다.
+- 실험 C의 시간은 105 MB 모델이 페이지 캐시에 있을 때의 값이다. 큰 모델의 적재 시간은 Ollama API 문서의 응답 예(6.3초)를 인용했다.
+
+### 출처 대조
+
+2026-12-23에 다른 워커가 출처를 새로 받아 정리 글 · 정답 · 단계 학습의 사실 문장 약 120개(기본값 · 옵션 이름 · 수치 · 인용 · 코드 예 · 실험 출력)를 대조했다. 받은 것: llama.cpp `tools/server/README.md`(master — 글이 적은 `b580dc11`과 같은 바이트 수), Ollama 문서 `faq.mdx` · `context-length.mdx` · `api/openai-compatibility.mdx` · `api/errors.mdx` · `modelfile.mdx` · `template.mdx` · `api.md`와 소스 `server/prompt.go` · `server/routes.go` · `api/types.go` · `envconfig/config.go`(main), vLLM 문서 넷과 `vllm/config/model.py` · `vllm/config/scheduler.py` · `vllm/renderers/params.py` · `vllm/exceptions.py` · `vllm/entrypoints/serve/exception_handling/error_response.py`(main), Hugging Face "Chat templates". 실행 파일과 모델은 릴리스 b13638의 sha256(GitHub 릴리스의 digest)과 Hub API의 파일 크기 · LFS sha256 · 커밋 `09816acd`로 같은 것임을 확인하고 같은 스크립트를 다시 돌렸다. 실험 A · A′ · A″ · B · D는 출력이 글자까지 같았다. 실험 C는 세 번 돌려 `/health` 503 → 200, 잠든 뒤 `/health` 200 · 그 뒤에도 `is_sleeping=True`, 로그 네 줄이 같았고 시간은 깨어 있을 때 166 – 406 ms · 잠든 뒤 첫 요청 726 – 964 ms로 글의 범위보다 짧았다(차이는 약 0.4 – 0.8초 — 장치의 부하에 따라 달라지는 값이다). 고친 것은 넷이다(파일로는 다섯 곳). ① 해결하는 문제의 "다른 서버는 같은 요청을 400으로 거절한다(실험 A)" — 실험 A는 361토큰 프롬프트였지 324토큰 대화가 아니다. "문맥을 넘는 요청"으로 고쳤다(그 대화를 `-c 256`에 보내 보니 400 · `n_prompt_tokens` 324였다). ② 3절 그림이 vLLM을 "HTTP 400"에 두었으나 본문과 기록은 상태 코드를 확인하지 않았다고 적었다 — 소스에서 `VLLMValidationError`가 400 `BadRequestError`로 바뀌는 처리기를 찾아 근거로 더했다. ③ 정답 8의 단서 3과 장애 4의 대처가 `GET /props`가 "모델이 실제로 받는 문자열"을 보여 준다고 적었다 — `/props`의 `chat_template`은 템플릿이고 문자열은 `/apply-template`이 보여 준다. 둘을 갈라 적었다. ④ 4절의 server README 인용 "할당한 `--ctx-size`를 `--parallel`로 나눈 것"에 원문의 "padded"와 학습된 상한을 더했다. 남은 약한 곳: server README는 `/props`의 `chat_template`을 "모델의 원래 Jinja2 템플릿"이라 적는데, 이 빌드에서 `--chat-template chatml`을 주자 바꾼 템플릿이 나왔다(`--no-jinja --chat-template llama2`면 글자 `llama2`) — 글은 "서버가 쓰는 템플릿"이라 적은 채 두었다. 슬롯 문맥 인용의 출처 대목은 라우터 모드의 `/models` 설명이다. 실험 C의 시간은 장치 부하에 따라 달라 범위는 참고 값이다. 겹침과 어긋남은 찾지 못했다(KV 크기 식은 08편, 선점은 09편, 중단 사유 · 타임아웃은 11편, 예열 · readiness는 reliability/42를 가리키고 다시 정의하지 않는다).
+
+## 29-context-engineering-and-agent-memory — 문맥 관리와 에이전트의 기억 (2026-12-23)
+
+### 범위
+
+- 문맥을 예산으로 보기: 창에 세는 것과 캐시된 접두, 딱딱한 한도(창)와 무른 한도(context rot), 덜어내는 자리 넷(들어오기 전 · 들어온 뒤 · 문맥 밖 · 따로 떼기), 도구 출력의 상한과 잘림 안내, 필요할 때 불러오기, 오래된 도구 결과 지우기와 프리픽스 캐시의 맞바꿈, 컴팩션(요약에 남길 것 · 조용한 실패), 노트와 기억 파일(클라이언트 쪽 메모리 도구 · 저장소의 책임 넷), 단기 · 장기 기억의 구분과 기억 고르기(최근성 · 중요도 · 관련도), 잊기(만료 · 갱신 · 감쇠).
+- 목록은 "문맥 관리 / 기억"의 두 편으로 나눌 수 있다고 적었으나 한 편으로 썼다. 기억 쪽(7 · 8절)이 문맥 밖으로 옮기는 자리의 연장이라 따로 떼면 앞 편의 표와 실험을 다시 설명해야 했다.
+- 읽는 자리는 20 뒤, 21 앞이다. 폴더 번호는 29라 커리큘럼에 새 소절 "22.8 에이전트의 문맥과 기억"을 더해 그 아래에 줄을 두었다(요지 칸에 읽는 자리를 적음). 커리큘럼의 "권장 학습 순서" 줄은 고치지 않았다.
+- 파일: `1-question.md`(10문항) · `2-summary.md` · `3-answer.md` · `4-study.md`(절 10개 + 통합) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/`에서 context rot · 컴팩션 · compaction · MemGPT · 메모리 도구 · 컨텍스트 엔지니어링 · `clear_tool_uses`를 찾았다. 걸린 글은 모두 저장 엔진 · 로그의 컴팩션(LSM · Kafka 등)이었고 LLM의 문맥 관리를 다룬 글은 없었다. 주제 전체를 썼다.
+- 다시 쓰지 않고 가리킨 것: 문맥 창과 토큰 세기 · 중단 사유의 처리(`ai-engineering/04`) · 접두 누적 해시와 캐시 단가(`ai-engineering/12`) · 루프와 "누적 입력이 턴 수의 제곱"(`ai-engineering/20`) · 가운데에 둔 정보를 덜 쓰는 현상 Lost in the Middle(`ai-engineering/06` 7절 — 여기서는 길이에 따른 저하만 썼다) · 호출 전에 골라 넣는 검색(`ai-engineering/15`) · 간접 인젝션(`ai-engineering/22`) · 페이징(`os/12`) · LRU(`data-structure/10`) · 큐(`data-structure/04`) · 힙(`data-structure/07`).
+- `ai-engineering/04`의 장애 4 "대화 기록 누적으로 문맥 창 초과"와 닿지만 그 글은 넘침의 증상과 토큰 세기까지이고 줄이는 법은 다루지 않는다.
+- 서브에이전트(여러 에이전트의 문맥 나누기)는 표의 한 줄과 인용 한 줄만 두었다. 목록의 범위 밖이다.
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- Anthropic, "Effective context engineering for AI agents"(2025-09-29) — 문맥과 컨텍스트 엔지니어링의 정의, context rot, 주의 예산과 n² 쌍, "기울기", 필요할 때 불러오기와 혼합 방식, 컴팩션(재현율 먼저 · 최근 파일 다섯), 구조화된 노트, 서브에이전트의 요약 크기, 과제별 고르기. <https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents>
+- Anthropic, "Writing effective tools for agents — with agents"(2025-09-11) — 페이지 나누기 · 범위 · 필터 · 자르기, 25,000토큰 기본 제한, 잘린 응답의 안내, `concise` · `detailed`(72 · 206토큰). <https://www.anthropic.com/engineering/writing-tools-for-agents>
+- Chroma 기술 보고서 "Context Rot"(2025-07-14) — 모델 18개, 난이도 고정, LongMemEval의 두 입력, 방해 문장, 한계 절. <https://research.trychroma.com/context-rot>
+- Anthropic 문서 다섯 — "Context windows"(창에 세는 것 · 캐시 · 넘침) · "Context editing"(`clear_tool_uses_20250919`의 기본값 표 · 캐시 무효화와 `clear_at_least` · 서버에서 적용 · 저장 경고) · "Compaction overview" · "Compaction at a token threshold"(`compact_20260112` · 기본 150,000 · 최소 50,000 · `max_tokens` · 빈 요약 · 캐시 중단점 · 기본 요약 지시문) · "Memory tool"(`memory_20250818` · 명령 · 덧붙는 규약 · 보안 고려 · 여러 세션 패턴). <https://platform.claude.com/docs/en/build-with-claude/context-editing> 외
+- OpenAI 문서 "Compaction" — `compact_threshold`, 암호화된 컴팩션 항목. <https://developers.openai.com/api/docs/guides/compaction>
+- Packer 외, "MemGPT"(arXiv 2310.08560) 2절 · Park 외, "Generative Agents"(arXiv 2304.03442) 4.1절 — 본문은 ar5iv 변환본으로 읽었다.
+
+### 돌린 실험과 돌리지 못한 것
+
+JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `java ContextBudget.java` · 난수 없음, 2026-12-23. 다시 돌려 출력이 글의 블록과 줄까지 같은 것을 확인했다.
+
+- A. 60턴 루프에 줄이는 법 아홉 가지를 걸어 끝난 턴 · 최대 문맥 · 누적 입력 · 캐시 반영 값 · 지움과 요약 횟수를 적었다. 모델은 스텁이고 토큰 크기는 예시 값이다.
+- B. 같은 루프의 끝에서 사실 다섯 개가 문맥 · 노트에 남았는지.
+- C. 기억 다섯 개를 관련도만으로 고를 때와 세 점수의 합으로 고를 때의 1위, 키로 덮어쓰기. 중요도 · 관련도는 예시 값이다.
+- 돌리지 못한 것: 실제 모델로 문맥 길이에 따른 품질을 재는 일, 서버 쪽 문맥 편집 · 컴팩션 · 메모리 도구의 실제 호출. 이 부분은 문서와 보고서를 인용했고 글에 출처를 적었다. 실험의 "요약이 세부를 남긴다 / 버린다"는 스위치일 뿐 실제 요약의 내용을 잰 것이 아니라고 글에 밝혔다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` — "동작·원리" 2절의 "오래된 도구 결과를 지우는 문맥 편집이나 요약을 쓰면 이 모양이 깨진다" 줄 끝, 또는 "관련 주제·근거"의 후속 목록에 `[29편](../29-context-engineering-and-agent-memory/2-summary.md) — 이력을 줄이는 법과 캐시와의 맞바꿈`.
+- `cs/ai-engineering/04-tokenization-and-token-cost/2-summary.md` — 장애 4 "대화 기록 누적으로 문맥 창 초과"의 대처 줄 끝, 또는 "관련 주제·근거"의 후속 목록에 29편.
+- `cs/ai-engineering/12-prompt-and-semantic-caching/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[29편] — 이력을 지우거나 요약할 때 접두 캐시가 깨지는 값`.
+- `cs/ai-engineering/06-transformer-and-attention/2-summary.md` — 7절 Lost in the Middle의 끝이나 "관련 주제·근거"에 `[29편] — 길이에 따른 저하(context rot)와 줄이는 법`.
+- `cs/ai-engineering/22-prompt-injection-and-llm-security/2-summary.md` — "관련 주제·근거"에 `[29편] — 기억 저장소에 남는 지시`.
+- `cs/ai-engineering/25-ai-symptom-index/2-summary.md` — "에이전트 반복" · "비용 급증" 줄에 29편(역색인의 줄을 고치는 일이라 검증 작업의 몫이다).
+
+### 확인하지 못한 것
+
+- 논문 둘은 arXiv 원문 PDF가 아니라 ar5iv 변환본으로 읽었다. MemGPT의 70% · 100% · 50%는 논문이 "예"로 든 값이다.
+- Chroma 보고서의 "모든 모델에서 뚜렷이 높았다"는 보고서의 문장("Across all models, we see significantly higher performance on focused prompts")을 옮긴 것이다. 통계 검정을 적은 문장이 아니어서 "유의하게"로 옮기지 않았다. 모델별 수치는 글에 싣지 않았다.
+- Claude Code의 도구 응답 25,000토큰 기본 제한과 "요약 + 최근 파일 다섯"은 2025-09의 글이 적은 것이다. 지금의 Claude Code가 같은 값인지는 확인하지 않았다(글에 "글을 쓴 때의"라고 적었다).
+- Anthropic의 문맥 편집과 컴팩션은 베타다. 기본값 · 헤더 · 모델별 동작(저장 경고가 없는 모델 등)은 2026-12-23의 문서 기준이고 바뀔 수 있다. "Compaction on demand" 쪽 문서는 열지 않아 개요 문서가 적은 것(쓸 수 있으면 이쪽을 권함)만 썼다.
+- OpenAI 쪽은 "Compaction" 문서 하나만 근거로 썼다. 임계값의 기본값이나 한도는 쓰지 않았다.
+- "도구 결과에 섞여 들어온 지시가 기억에 적히면 다음 세션에도 남는다" · "임계값 방식에서 한 번의 도구 결과가 남은 자리보다 크면 넘칠 수 있다" · 잊기의 세 갈래는 출처의 문장이 아니라 해석이고 글에 "해석"이라고 적었다.
+- 작업이 한 번 끊겼다가 이어졌다. 정리 글과 실험은 앞서 쓰인 것을 출처 원문과 실험 재실행으로 다시 대조한 뒤 이어 썼다(고친 곳 하나 — 생성 도중 창에 닿을 때의 중단 사유가 Claude 4.5 이후 모델의 동작이라는 단서).
+- 안내 없이 자른 도구 응답을 모델이 "전부"로 읽는다는 문장은 출처("Writing effective tools for agents")에 없는 추론이라 글에 "해석"으로 밝혔다(출처 대조 때 고침).
+
+### 출처 대조
+
+다른 모델이 2026-12-23에 원문을 새로 받아 대조했다 — Anthropic 글 둘 · Chroma 보고서 · Anthropic 문서 다섯(`.md` 판) · OpenAI 문서 · MemGPT와 Generative Agents의 ar5iv 본문. 정리 글의 사실 문장 약 100개와 질문 · 정답 · 단계 학습을 보았다. 실험 A · B · C는 JDK 21.0.5로 다시 돌려 출력이 글의 블록과 줄까지 같았고, 예산 검사 `record`도 컴파일해 세 갈래가 나오는 것을 보았다. 고친 곳은 여덟이다. 실험의 해석 넷: "딱딱한 한도는 어느 방법으로도 넘긴다"는 턴 수를 늘리면 틀려(결과 상한만 두면 70턴에서 넘침) 바로잡음, 앞에서부터 버리기가 "매 턴" 앞을 바꾸고 캐시를 "거의 다" 잃는다는 말은 세어 보니 60턴 가운데 28번이고 캐시에서 읽은 몫이 46%라 정리 글 · 정답 · 힌트 · 정답의 요소를 고침, 들머리 장면의 "원인"을 "원인 가운데 하나"로 낮춤, 손으로 준 관련도를 "글자가 더 닮았기 때문"이라고 적은 곳을 예시 값으로 밝히고 최근성이 마지막으로 읽힌 때 기준이라는 단서를 더함. 출처 쪽 넷: Chroma의 "significantly"를 "유의하게"로, "models"를 "모델군"으로 옮긴 곳, 근거 없이 단정한 "안내 없이 자르면 전부라고 읽는다"(해석으로 밝힘), 20편의 글자와 다른 따옴표, 기본 요약 지시문의 "may not be accessible"을 "볼 수 없게 된다"로 옮긴 곳. 남은 약한 곳: 논문 둘은 ar5iv 변환본으로만 읽었고, 서버 쪽 문맥 편집 · 컴팩션 · 메모리 도구는 베타 문서의 오늘 판에만 기대며 실제 호출로 확인하지 않았다.
+
+## 30-agent-evaluation — 에이전트 평가 (2026-12-23)
+
+### 범위
+
+- 에이전트 평가의 부품(과제 · 시도 · 채점기 · 기록(궤적) · 결과 · 평가 하네스와 에이전트 하네스), 채점기 셋(코드 · 모델 · 사람)과 고르는 차례, 걸어온 길이 아니라 만든 것을 채점하기와 기록에서 보아야 하는 것, pass@k와 pass^k(정의 · 조합 식 추정 · 평균 성공률로는 가를 수 없음), 능력 평가와 회귀 평가(졸업 · 포화 · 회귀 묶음의 차단 규칙), 모의 사용자와 여러 턴 평가(끝난 뒤의 상태로 채점), 기록 읽기와 오류 분석(실패를 에이전트 · 과제 · 채점기 · 환경으로 가르기).
+- 읽는 자리는 20 뒤이고 19가 선수다. 폴더 번호는 30이라 커리큘럼에 새 소절 "22.9 에이전트 평가"를 더해 그 아래에 줄을 두었다(요지 칸에 읽는 자리를 적음). 커리큘럼의 "권장 학습 순서" 줄은 고치지 않았다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(417줄) · `3-answer.md` · `4-study.md`(절 11개 + 통합, 새 질문 하나) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/`에서 pass@k · pass^k · 궤적 · trajectory · SWE-bench · τ-bench · 모의 사용자 · 에이전트 평가 · 시나리오 평가를 찾았다. 걸린 글은 물리 · 애니메이션의 궤적과 `ai-engineering/20` 6절 표의 "시나리오 평가" 한 낱말뿐이었고, 에이전트의 평가를 다룬 글은 없었다. 주제 전체를 썼다.
+- 다시 쓰지 않고 가리킨 것: 점수는 표본 · 문항당 K회와 문항별 평균의 표준오차 · 판정자의 편향과 순서 교환 · 짝지은 차이의 구간과 회귀 게이트 · 보류셋(`ai-engineering/19` — 이 글에서는 "능력 평가의 올랐나는 19편의 짝지은 차이로 본다"는 한 줄과 4절의 표준오차 한 줄만) · 루프와 예산 · 멱등 키(`ai-engineering/20`) · 흔들리는 테스트(`testing/09`) · 운영 쪽 검증(`testing/19` · `ai-engineering/23`) · 검정력(`data-analysis/10`) · A/B(`data-analysis/14`) · 수치 안정성(`math/15`).
+- 19편 6절의 회귀 게이트(평균 차이의 구간)와 이 글의 실험 C(과제 단위의 "하나라도 실패하면 차단")는 닿아 있다. 19편은 평균의 차이를, 이 글은 통과율이 100%에 가까운 묶음의 과제별 실패를 다뤄 겹치지 않게 했다.
+- 여러 에이전트의 평가 · 조사(research) 에이전트와 컴퓨터 사용 에이전트의 평가 · 평가 도구(프레임워크)는 범위 밖이라 쓰지 않았다.
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- Anthropic, "Demystifying evals for AI agents"(2026-01-09) — 용어의 정의, 채점기 표 셋과 점수 합치기, 능력 평가와 회귀 평가, 코딩 · 대화형 에이전트의 예시 과제(YAML), pass@k와 pass^k, 0~8단계, CORE-Bench · METR · git 이력의 사례, 방법 여섯의 표. <https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents>
+- Yao · Shinn · Razavi · Narasimhan, "τ-bench"(arXiv 2406.12045, 2024-06-17) — 초록, 1절, 3절(모의 사용자 · 과제 지시 · 보상 · pass^k의 정의와 두 추정식), 5절(pass^1과 pass^8 · 과제당 비용 · 실패 115개 가운데 40개의 분류), 6절(모의 사용자의 한계). 초록은 arXiv 쪽, 본문은 ar5iv 변환본. <https://arxiv.org/abs/2406.12045>
+- Chen 외, "Evaluating Large Language Models Trained on Code"(arXiv 2107.03374 v2) — 2.1절(pass@k · n = 200 · k ≤ 100 · 식 1 · 그림 3), 부록 A(편향). 본문은 ar5iv 변환본. <https://arxiv.org/abs/2107.03374>
+- Jimenez 외, "SWE-bench"(arXiv 2310.06770 v3) — 2.2절 "Evaluation metrics" 문단, 부록 표 9의 `FAIL_TO_PASS` · `PASS_TO_PASS`. 본문은 ar5iv 변환본. <https://arxiv.org/abs/2310.06770>
+
+### 돌린 실험과 돌리지 못한 것
+
+JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `java AgentEval.java`, 2026-12-23. 두 번 돌려 출력이 같았고 글의 블록은 그 출력을 그대로 옮긴 것이다.
+
+- A. 과제별 참 성공률의 평균이 0.75로 같은 세 에이전트(고름 · 갈림 · 섞임)의 pass@k · pass^k — 참값, 조합 식 추정, 전체 성공률의 k제곱. 과제 20개 × 시도 10번, `java.util.Random` seed 30. 성공률은 예시 값이다.
+- A2. 과제 하나(0.75)의 pass^3을 `(c/n)^3`과 `C(c,3)/C(n,3)`으로 추정할 때의 기댓값. 이항분포로 계산(난수 없음).
+- B. 손으로 만든 환불 시도 여섯 개를 채점기 넷으로 채점(난수 없음). 기록은 실제 모델의 것이 아니다.
+- C. 회귀 묶음 30개(과제별 0.98)의 차단 규칙 둘이 배포를 막은 비율. 반복 20000, seed 31. 0.98은 예시 값이다.
+- 돌리지 못한 것: 실제 모델로 돈 에이전트, LLM 모의 사용자, 모델 채점기, τ-bench · SWE-bench 자체. 이 부분은 글과 논문을 인용했고 글의 실험 목록에 "돌리지 않은 것"으로 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/19-llm-evaluation/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[30편](../30-agent-evaluation/2-summary.md) — 응답 하나가 아니라 루프를 돈 에이전트의 채점(기록과 결과 · pass^k)`.
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` — "동작·원리" 6절 표의 "시나리오 평가 + 예산·정책 테스트" 줄 아래, 또는 "관련 주제·근거"의 후속 목록에 `[30편] — 루프를 고친 뒤 나아졌는지 재는 법`.
+- `cs/ai-engineering/23-llm-observability-and-cost/2-summary.md` — "품질은 그렇지 않다. 운영에서 볼 수 있는 대리 신호…" 줄의 끝이나 "관련 주제·근거"에 `[30편] — 배포 전에 재는 쪽`.
+- `cs/ai-engineering/29-context-engineering-and-agent-memory/2-summary.md` — 장애 대처의 "평가 시나리오로 둔다" 줄이나 "관련 주제·근거"에 30편(같은 브랜치의 새 글이라 지금 넣을 수도 있으나 앞선 커밋을 고치지 않으려고 두었다).
+- `cs/ai-engineering/25-ai-symptom-index/2-summary.md` — "평가 점수 흔들림" · "에이전트 반복" 줄에 30편(역색인의 줄을 고치는 일이라 검증 작업의 몫이다).
+- `cs/testing/09-flaky-tests/2-summary.md` — "관련 주제·근거"에 `[ai-engineering/30] — 비결정적인 에이전트의 회귀 묶음과 차단 규칙`.
+
+### 확인하지 못한 것
+
+- 논문 셋은 arXiv 원문 PDF가 아니라 ar5iv 변환본으로 읽었다. τ-bench 5절의 "인자나 정보가 틀림" 비율은 변환본에 `5̃5%`로 깨져 있어 "약 55%"로 읽었다(출처 대조 때 PDF의 그림 5에서 33.3% + 22.2%로 확인).
+- "Demystifying evals"가 전하는 남의 사례(CORE-Bench의 42% → 95%, METR의 문턱 과제, SWE-bench Verified의 점수 추이, τ2-bench의 빈틈 사례)는 그 글의 서술을 옮긴 것이고 각 원출처는 열지 않았다. 글에는 모델 이름을 빼고 "한 모델"로 적었다.
+- pass@k의 처음 출처로 Chen 외가 드는 Kulal 외(2019)는 열지 않았다. 글에는 Chen 외 2.1절이 소개한 꼴로만 적었다.
+- `(c/n)^k`가 pass^k를 위쪽으로 치우쳐 추정한다는 것은 출처의 문장이 아니라 실험 A2의 계산이다(Chen 외 부록 A는 pass@k 쪽의 편향을 다룬다).
+- 해석으로 밝힌 곳 둘: "결과 상태로 드러나는 것은 결과로, 흔적이 남지 않는 요구만 기록에서"라는 가르는 기준, 작은 회귀는 과제별 성공률의 추세로 메운다는 말. 또 "평균의 k제곱보다 작지 않다"는 볼록 함수의 성질을 근거 링크 없이 적었다.
+- τ-bench의 비용($0.38 · $0.23)과 pass^k 수치는 2024년의 모델과 가격이다. 지금의 모델에서의 값은 확인하지 않았다.
+- 6절 그림의 모의 사용자 지시문은 논문의 전등 교환 예를 줄여 지은 것이고 논문의 글자 그대로가 아니다(글에 밝힘).
+
+### 출처 대조
+
+다른 모델이 2026-12-23에 원문을 새로 받아 대조했다 — "Demystifying evals" 전문, τ-bench의 PDF와 ar5iv 본문, Chen 외와 SWE-bench의 ar5iv 본문, 세 논문의 arXiv 쪽. 정리 글의 사실 문장 약 110개와 질문 · 정답 · 단계 학습을 보았다. 실험 넷은 JDK 21.0.5로 다시 돌려 출력이 글의 블록과 줄까지 같았고, A의 참값과 A2 · C의 계산값은 Python으로 따로 셈해 같은 값을 얻었다. 정리 글에서 고친 내용은 일곱이다. (1) n=10 · k=8에서 값을 내는 과제를 "8번 넘게"로 적은 곳을 "8번 이상"으로. (2) SWE-bench가 두 목록의 테스트를 모두 통과해야 해결로 센다는 근거를 부록 A.4의 문장으로 바꾸고, 확인하지 못한 것에서 뺌. (3) "만든 것을 채점하라"는 권고를 출처의 세기("it's often better")로 낮춤. (4) "거의 100%와 하나라도 실패하면 차단은 함께 쓸 수 없다"는 단정에 조건을 더함 — 과제 수와 성공률에 달렸고, 30개에서 잘못 막는 비율이 5% 아래이려면 과제별로 약 99.83%를 넘어야 한다. (5) 들머리의 "절반 가까이 막힌다"에 실험의 조건을 더함. (6) pass@k와 pass^k가 k에 따라 움직인다는 말과 `(c/n)^k`의 치우침에 p가 0이나 1인 경우의 단서를 더함. (7) τ-bench 실패의 셋째 유형 비율(약 19%)을 채움. 정답은 (3) · (4) · (6)에 맞춰 세 줄을 고쳤고 단계 학습은 고치지 않았다. 남은 약한 곳: 채점기와 운영 절차의 근거가 대부분 Anthropic 글 하나에 기대고, 실험은 손으로 만든 기록과 정해 둔 성공률이라 실제 에이전트 · 모의 사용자 · 모델 채점기의 동작은 확인하지 않았다.
+
+## 43-neural-network-layers — 신경망의 층 (2026-12-23)
+
+### 범위
+
+- 완전 연결 층(`W·x + b`와 파라미터 수), 활성화 함수(없으면 선형 층 하나 · XOR · 포화하는 것과 하지 않는 것 · ReLU의 약점 · GELU), 보편 근사 정리가 말하는 것과 말하지 않는 것, 열화 문제와 잔차 연결(차이를 배우기 · 차원 조건 · 기울기 인자의 1), 층 정규화(식 · 배치 정규화와의 차이 · ε), 트랜스포머 블록의 조립(피드포워드 · 잔차 스트림 · 뒤 정규화와 앞 정규화), 파라미터 수 세기(부품마다의 식 · 가중치 묶기 · 버퍼)와 GPT-2 small로 한 대조. 동작 수준까지다.
+- 읽는 자리는 02 뒤, 03 앞이다. 폴더 번호는 43이라 커리큘럼에 새 소절 "22.10 신경망의 층"을 더해 그 아래에 줄을 두었다(요지 칸에 읽는 자리를 적음). 커리큘럼의 "권장 학습 순서" 줄은 고치지 않았다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(438줄) · `3-answer.md` · `4-study.md`(절 12개 + 통합, 새 질문 하나) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 잔차 연결 · residual · 층 정규화 · layer norm · ReLU · GELU · 활성화 함수 · MLP · 피드포워드 · 완전 연결을 찾았다. `ai-engineering/02` · `03` · `06`에는 낱말이 한 번씩만 나오고(06편 적용 2의 "피드포워드" 등) 설명이 없었다. `playground/cse/02-linear-algebra`("딥러닝 = 선형 변환 + 비선형 활성화의 반복" 한 줄)와 `playground/cse/20-computer-vision`(ResNet의 잔차 연결을 몇 줄로 소개)은 얕은 소개라 주제 전체를 썼다. `data-analysis`의 "잔차"는 회귀의 잔차로 다른 뜻이다.
+- 다시 쓰지 않고 가리킨 것: 계산 그래프 · 연쇄 법칙 · 기울기 소실과 폭주 · 학습률(`ai-engineering/02`) · 내적과 행렬곱(`math/13`) · 어텐션 식 · 멀티헤드의 `d_k = d_model / h` · 인과 마스크(`ai-engineering/06`) · 임베딩(`ai-engineering/05`) · safetensors의 형식과 원소당 바이트(`ai-engineering/27`) · KV 캐시(`ai-engineering/08`) · LoRA의 `r(d + k)`(`ai-engineering/24`) · 0 나누기와 수치 오차(`architecture/03` · `math/15`).
+- 02편 실험 C의 σ 사슬을 그대로 이어 받아 잔차만 더했다(같은 값 3.875e-07이 다시 나온다).
+- 범위 밖이라 쓰지 않은 것: 합성곱 층 · 순환 층 · 드롭아웃 · 가중치 초기화의 식 · 배치 정규화의 자세한 동작 · SwiGLU와 RMSNorm의 식(이름과 자리만 한 줄).
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- Goodfellow · Bengio · Courville, 『Deep Learning』 6장(웹 판 HTML에서 글자를 뽑아 읽음) — 6장 머리, 6.1(XOR · 식 6.2~6.6 · 그림 6.1 · 6.3의 설명), 6.3(한쪽 미분), 6.3.1, 6.3.2, 6.4, 6.4.1. <https://www.deeplearningbook.org/contents/mlp.html>
+- Jurafsky · Martin, SLP3 초안(표지의 날짜 2026-08-19) 6장 PDF — 6.1, 6.3, 6.3.1(식 6.14) · 7장 PDF — 7.2, 7.2.1, 7.2.2, 7.2.3. <https://web.stanford.edu/~jurafsky/slp3/>
+- He 외, arXiv 1512.03385v1(PDF) — 초록, 1절, 3.1 · 3.2절, 4.1절, 그림 1, 표 2. <https://arxiv.org/abs/1512.03385>
+- Ba 외, arXiv 1607.06450v1(PDF) — 초록, 2 · 3절(식 2 · 3), 5.1절(표 1 · 식 7), 6절 머리(게인 1 · 편향 0으로 시작). <https://arxiv.org/abs/1607.06450>
+- Vaswani 외, arXiv 1706.03762v7(PDF) — 3.1, 3.3, 3.4. <https://arxiv.org/abs/1706.03762>
+- Hendrycks · Gimpel, arXiv 1606.08415v5(PDF) — 초록, 1 · 2절. <https://arxiv.org/abs/1606.08415>
+- Xiong 외, arXiv 2002.04745v2(PDF) — 초록과 1절. <https://arxiv.org/abs/2002.04745>
+- Radford 외, GPT-2 논문(PDF) — 2.3절, 표 2. <https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf>
+- openai/gpt-2 저장소(커밋 `9b63575e`) — `src/model.py` 전문, `README.md`(파라미터 수 정정의 각주), `model_card.md`, `download_model.py`. <https://github.com/openai/gpt-2>
+- Hugging Face `openai-community/gpt2`(커밋 `607a30d7`) — `config.json`, `model.safetensors`의 앞 64 KiB(헤더)와 `h.0.attn.bias`의 바이트(범위 요청), 파일 크기(응답 헤더). <https://huggingface.co/openai-community/gpt2>
+- huggingface/safetensors `README.md` — Format 절. <https://github.com/huggingface/safetensors>
+
+### 돌린 실험과 돌리지 못한 것
+
+Python 3.12.3(표준 라이브러리만) · JDK 21.0.5 temurin · Linux x86_64, 2026-12-23. Python 쪽은 두 번 돌려 출력이 같았고 글의 블록은 그 출력을 줄 단위로 대조해 옮겼다.
+
+- A. XOR — 선형 모델의 최소제곱 해(경사 하강으로 구함), 활성화 없는 2층과 합친 1층의 차이(seed 43), Goodfellow 외의 은닉 2칸 ReLU 해.
+- B. sigmoid · tanh · ReLU · GELU의 값과 기울기(중앙 차분), GELU의 정확식과 tanh 근사식의 최대 차이.
+- C. σ 사슬(깊이 1~40)의 그냥 · 잔차 기울기, 폭 32 tanh 스택(깊이 1~64)의 그냥 · 잔차 · 잔차 + 앞 정규화의 기울기 배율과 출력 크기(가중치 N(0, g²/폭), g = 0.5 · 2.0, seed 1~5의 중앙값). 층 정규화의 역방향 식은 중앙 차분과 대조했다(최대 차이 3.2e-10).
+- D. 층 정규화의 스케일 · 이동 불변, 배치 통계 정규화와의 대비, 상수 · 거의 상수 벡터와 ε(seed 44).
+- E. GPT-2 small의 파라미터 수를 식으로 세고 safetensors 헤더의 텐서 모양과 대조(차이 0). `h.0.attn.bias`가 하삼각 1 · 나머지 0임을 바이트로 확인. 원소 합 × 4 + 헤더 길이가 파일 크기와 같음을 확인.
+- F. 설정에서 파라미터 수와 F32 · F16 크기를 내는 Java 코드(GPT-2의 네 크기 + 출력층을 따로 센 경우).
+- 돌리지 못한 것: 실제 학습(열화 문제 · 뒤 정규화와 앞 정규화의 학습 비교 · 꺼진 ReLU), GPT-2 가중치를 올린 추론. 이 부분은 논문과 교재를 인용했고 글의 실험 목록에 "돌리지 않은 것"으로 적었다. 실험 C는 무작위 가중치에서 기울기가 지나가는 길만 본 것이라고 글에 밝혔다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/02-gradient-descent-and-backprop/2-summary.md` — "관련 주제·근거"의 후속 목록 맨 앞에 `[43편](../43-neural-network-layers/2-summary.md) — 계산 그래프의 노드가 되는 층 · 활성화 · 잔차 연결`. 5절 "기울기 소실·폭주"의 끝에 "깊은 망이 이것을 피하는 구조는 43편"도 알맞다.
+- `cs/ai-engineering/06-transformer-and-attention/2-summary.md` — "관련 주제·근거"의 선행 목록에 `[43편] — 어텐션을 감싸는 피드포워드 층 · 잔차 연결 · 층 정규화`. 적용 2의 "어텐션 밖의 연산(투영·피드포워드)" 줄에도 알맞다.
+- `cs/ai-engineering/03-cross-entropy-and-perplexity/2-summary.md` — "관련 주제·근거"의 선행 목록에 43편(읽는 자리가 03 앞이다).
+- `cs/ai-engineering/08-kv-cache-and-inference-memory/2-summary.md` — "2. 무엇을 얼마나 저장하나"나 "관련 주제·근거"에 `[43편] — 가중치 쪽의 크기(파라미터 수 세기)`.
+- `cs/ai-engineering/24-fine-tuning-vs-rag-decision/2-summary.md` — "3. LoRA" 절의 `W0 : d × k` 줄 근처에 `[43편] — 이 행렬이 어느 층의 것인지`.
+- `cs/ai-engineering/27-quantization-and-model-formats/2-summary.md` — "1. 가중치당 비트" 절의 "가중치 수"에 43편 7절(같은 브랜치의 새 글이지만 앞선 커밋을 고치지 않으려고 두었다).
+- `cs/math/13-linear-algebra-essentials/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[ai-engineering/43] — 행렬곱이 층 하나가 되는 자리`.
+
+### 확인하지 못한 것
+
+- 『Deep Learning』은 웹 판 HTML에서 글자를 뽑아 읽었다. 수식의 위 · 아래 첨자가 풀려 있어 식 6.4~6.6의 행렬 값은 본문의 풀이(은닉값 · 출력)와 실험 A3의 결과로 맞춰 보았다.
+- 논문의 PDF는 `pdftotext`로 글자를 뽑아 읽었다. Ba 외의 식 3과 표 1은 줄이 흩어져 있어 앞뒤 문장과 함께 읽었다. Hendrycks · Gimpel의 PDF는 변환 때 경고가 났으나 초록과 2절은 읽혔다.
+- 보편 근사 정리 · ReLU의 기본 권고 · 편향을 0.1로 시작하라는 말은 2016년 교재의 서술이다. 원 논문(Hornik 외 · Cybenko · Leshno 외)은 열지 않았다.
+- "지금의 LLM 대부분이 SwiGLU를 쓴다" · "많은 망이 RMSNorm을 쓴다"는 SLP3의 서술을 옮긴 것이고 개별 모델의 설정은 확인하지 않았다.
+- 잔차 스트림이라는 관점의 원출처(Elhage 외 2021)는 열지 않고 SLP3 7.2가 소개한 꼴로만 적었다.
+- 해석 · 계산으로 밝힌 곳: `x + F(x)`의 미분이 `1 + F′(x)`라 인자에 1이 남는다는 것(He 외는 기울기 소실이 원인일 것 같지 않다고 적는다 — 글에 "흔한 오해"로 함께 적음), 앞 정규화에서 끝에 층 정규화가 하나 더 있는 까닭, 잔차 사슬의 값이 2.24 근처에서 멈추는 까닭, 블록 하나가 `12d² + 13d`라는 식, 장애 5(구조 설정이 다르면 오류 없이 다른 함수가 된다 — 사례의 출처 없이 실험 B · D의 값으로 든 것).
+- 파라미터 수의 식은 GPT-2 꼴에 맞춘 것이다. 논문 표 2의 층 수 · 차원으로 낸 네 값이 모델 카드의 124 · 355 · 774 million · 1.5 billion과 맞는 것까지 보았고, 큰 세 모델의 파일 헤더는 받지 않았다.
+- HF 파일의 `attn.bias`가 "학습되지 않는 버퍼"라는 것은 값(하삼각 1)과 공식 TF 코드에 그런 변수가 없다는 것으로 판단했다. 그 파일을 만든 변환 코드는 열지 않았다.
+- 단계 학습(`4-study.md`)은 검사기만 통과시켰고 사이트의 읽기로는 확인하지 않았다.
+- 근거를 찾지 못해 글에서 뺀 문장 둘: "층을 쌓을수록 표현력은 는다"(조건 없는 단정), 구조 설정이 다를 때 "층을 지날수록 차이가 커진다"(재지 않은 것).
+
+### 출처 대조
+
+다른 모델이 2026-12-23에 원문을 새로 받아 대조했다 — Goodfellow 외 6장, SLP3 6 · 7장, 논문 여섯(He 외 · Ba 외 · Vaswani 외 · Hendrycks · Gimpel · Xiong 외의 초록 · GPT-2 논문의 2.3절과 표 2), openai/gpt-2의 코드 · README · 모델 카드, 공개 가중치 파일의 헤더와 마스크 바이트. 정리 글의 사실 문장 약 120개와 질문 · 정답 · 단계 학습을 보았다. 실험 A~F는 앞서 쓴 코드를 새로 받은 설정 · 헤더로 다시 돌려 출력이 글의 블록과 줄까지 같았다. 정리 글에서 고친 내용은 열이다. (1) 차원이 다르면 지름길에 행렬을 두거나 0으로 채워 맞출 수 있다는 것(He 외 3.2 · 4.1절)을 더하고, "파라미터를 더하지 않는다"를 항등 지름길로 좁힘. (2) `1 + F′(x)`가 기울기를 보장하지는 않는다는 단서(`F′`가 −1에 가까운 경우)를 더하고, 실험 C의 결론을 그 실험의 범위로 낮춤. (3) GELU의 기울기가 음수에서 0이 아니라는 말에 최솟값 자리와 크게 음수인 쪽의 예외를 더함. (4) 활성화 함수에 파라미터가 없다는 말에 PReLU와 게이트형 활성화의 예외를 더함. (5) 깊은 망이 유닛을 덜 쓴다는 말을 책의 세기("often", 층당 유닛과 파라미터)로 맞춤. (6) 이름의 끝이 `weight` · `bias`이면 완전 연결 층이나 층 정규화라는 말이 임베딩(`wte.weight`)에서 틀려 이름으로 가르게 바꿈. (7) 배수 불변을 양수배로 좁힘. (8) README가 이름을 든 수는 117M과 345M뿐이라 그렇게 적음. (9) · (10) 위에 적은 문장 둘을 뺌. 질문 하나와 정답 셋을 (1) · (2) · (3) · (5)에 맞췄다. 단계 학습은 Q1과 Q3의 자리를 답이 실제로 나오는 실험 A · 실험 B의 절로 옮기고(실험 B의 절을 더함), Q4 · Q6의 문장을 맞추고, N1에 빠진 요소(약 17배)와 바꾼 질문의 답을 더했다. 남은 약한 곳: 학습을 돌린 실험이 없어 열화 문제와 정규화 자리의 차이는 논문의 말에만 기대고, 실험 C는 무작위 가중치와 seed 다섯의 결과다.
+
+## 42-prompt-anatomy-and-instruction-design — 프롬프트의 구조와 지시 설계 (2026-12-23)
+
+### 범위
+
+- 요청의 구획(도구 정의 · 시스템 프롬프트 · 메시지)과 모델이 받는 문자열, 메시지의 역할과 우선순위(Anthropic의 `system` · 대화 도중의 `role: "system"` 메시지, OpenAI의 `instructions` · `developer`, Model Spec의 권한 차례와 "기본으로 권한 없음"), 시스템 프롬프트의 네 구획과 차례(긴 자료의 자리에 대한 두 제공자 문서의 차이), 예시 넣기(few-shot의 정의 · 예시의 조건 · 넣는 두 자리 · 치우침 셋과 내용 없는 입력으로 재기), 출력 형식 지시(말로 부탁 · 예시 · 프리필 · 스키마 강제의 보장 범위, 프리필을 받지 않는 모델), 프롬프트의 판 관리(코드로 관리 · 배포 단위 = 프롬프트의 판 × 모델 스냅샷 × 디코딩 설정 · 옛 모델용 지시).
+- 읽는 자리는 10 뒤, 11 앞이다. 폴더 번호는 42라 커리큘럼에 새 소절 "22.11 프롬프트의 구조"를 더해 그 아래에 줄을 두었다(요지 칸에 읽는 자리를 적음). 번호로는 43보다 앞이지만 앞선 커밋의 소절(22.10)을 고치지 않으려고 뒤에 두었다. 커리큘럼의 "권장 학습 순서" 줄은 고치지 않았다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(447줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/`에서 few-shot · 퓨샷 · 시스템 프롬프트 · system prompt · 프롬프트 엔지니어링 · prompt engineering · 채팅 템플릿을 찾았다. 걸린 글은 `ai-engineering/04` · `12` · `22` · `23` · `24` · `25` · `27` · `28` · `29` · `30`과 `playground/cse/18-nlp`였다. 어느 글도 프롬프트의 구획 · 역할의 우선순위 · 예시 넣기 · 판 관리를 주제로 다루지 않았다(시스템 프롬프트는 캐시의 접두 · 유출의 대상 · 창을 채우는 것으로만 나온다. `24`는 "지시 · 예시로 보여 준다"를 한 줄로만 적는다). 그래서 주제 전체를 썼다.
+- 다시 쓰지 않고 가리킨 것: 채팅 템플릿의 정의와 실험(`ai-engineering/28` 7절) · 토큰 세기(`04`) · 다음 토큰의 분포와 샘플링(`07`) · 프리픽스 캐시의 키와 구획의 배치 · 캐시 키의 프롬프트 판(`12` 2절 · 적용 2절 · 장애 4) · 형식 보장의 단계와 검증 · 거부 · 잘림(`14`) · 중단 사유(`11` 3절) · 회귀 게이트(`19` 6절) · 시스템 프롬프트는 비밀도 통제도 아니다 · 프롬프트만으로 막을 때와 모델 밖에서 막을 때(`22` 5절 · 2절) · 예시로 안 잡히는 행동의 파인튜닝(`24` 적용 1절) · 폴백 모델의 형식 차이(`13`) · 해시(`security/04`) · 코드 리뷰(`engineering-practice/05`) · 기능 플래그(`reliability/24`).
+- 범위 밖이라 쓰지 않은 것: 단계별 사고(chain-of-thought)와 생각 설정 · 프롬프트 체이닝 · 에이전트용 시스템 프롬프트(도구 쓰는 법 · 서브에이전트) · 프롬프트 자동 생성과 최적화 · 프롬프트 관리 도구(외부 제품)의 사용법 · 문맥이 길어질 때의 덜어내기(`29`가 다룬다).
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다(Anthropic 문서는 `.md` 원문, OpenAI 문서와 Model Spec은 HTML에서 글자를 뽑음, 논문은 PDF를 `pdftotext`로).
+
+- Anthropic "Prompting best practices" — General principles(Be clear and direct · Add context · Use examples effectively · Structure prompts with XML tags · Give Claude a role · Long context prompting) · Control the format of responses · Migrating away from prefilled responses · Tool usage의 강조 누그러뜨리기 · Migration considerations. <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices>
+- Anthropic "Prompt engineering overview" — Before prompt engineering. <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview>
+- Anthropic "Using the Messages API" — Multiple conversational turns · System role in messages · Prefilling Claude's response · Alternatives to a prefill. <https://platform.claude.com/docs/en/build-with-claude/working-with-messages>
+- Anthropic "Mid-conversation system messages and tool changes" — When to use · How it works · Placement after tool results · Combining with prompt caching · Limitations. <https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages>
+- Anthropic Messages API 참조 "Create a Message" — `messages`의 설명. <https://platform.claude.com/docs/en/api/messages/create>
+- Anthropic "Increase output consistency" · "Prompting Claude Fable 5.2"(Review prompts and harnesses designed for earlier models) · 릴리스 노트 "System prompts" · "Define success criteria and build evaluations"(머리의 흐름도만 봄 — 글에 인용하지 않음) · "Reduce prompt leak"(받았으나 인용하지 않음).
+- OpenAI "Text generation" — Prompt engineering(스냅샷 고정 · 평가) · Message roles and instruction following · Version prompts in code. `platform.openai.com/docs/guides/text`가 여기로 옮겨 준다. <https://developers.openai.com/api/docs/guides/text>
+- OpenAI "Prompt engineering" — Message formatting with Markdown and XML · Save on cost and latency with prompt caching · Few-shot learning. <https://developers.openai.com/api/docs/guides/prompt-engineering>
+- OpenAI Model Spec 2026-10-29판(뿌리 주소가 이 판으로 옮겨 준다) — Definitions · The chain of command의 "Follow all applicable instructions" · "Ignore untrusted data by default" · 머리의 "운영 모델이 아직 명세를 완전히 반영하지 않는다". 처음에 2025-12-18판을 받았다가 "더 새 판이 있다"는 알림을 보고 최신 판으로 다시 받았다. <https://model-spec.openai.com/2026-10-29.html>
+- Brown 외, arXiv 2005.14165 — 2절 "Approach"(few-shot · one-shot · zero-shot · K · `n_ctx`). <https://arxiv.org/abs/2005.14165>
+- Zhao 외, arXiv 2102.09690 v2 — 초록 · 1절 · 3절 일부 · 4절 · 5절 머리. <https://arxiv.org/abs/2102.09690>
+- Min 외, arXiv 2202.12837 — 초록 · 1절 머리. <https://arxiv.org/abs/2202.12837>
+
+### 돌린 실험과 돌리지 못한 것
+
+- A · B: llama.cpp 릴리스 b13638의 ubuntu x64 CPU 빌드와 SmolLM2 135M Instruct `Q4_K_M`(28편 실험과 같은 파일)을 저장소 밖에서 `-c 2048 -np 1 -ngl 0 --threads 4`로 띄우고 Python 3.12.3 표준 라이브러리 스크립트로 물었다. 두 번 돌려 출력이 같았고 글의 블록은 출력 파일과 글자 단위로 대조했다.
+  - A. 완성 경로 `/completion`의 다음 토큰 확률(`n_probs 40`)에서 ` Positive` · ` Negative`의 몫을 읽었다. 예시 배열 11가지 × (내용 없는 입력 + 손으로 쓴 검증 20개).
+  - B. 채팅 경로 `/v1/chat/completions`(`temperature 0` · `max_tokens 16`)로 지시만 · 시스템 프롬프트 안의 태그 예시 · 대화 턴 예시의 형식 일치 수를 셌다.
+- C: JDK 21.0.5 temurin, 단일 파일. 템플릿의 내용 해시 판 · 자리와 값의 대조 · 닫는 태그가 든 입력 · 배포 단위의 이름. 두 번 돌려 출력이 같았다. 글의 Java 발췌는 실험 파일과 `diff`로 같음을 확인했다.
+- 돌리지 못한 것: 상용 모델(Claude · GPT)에서의 역할 우선순위, 프리필의 400, 대화 도중의 시스템 메시지, 긴 문서의 자리에 따른 품질 차이, 옛 모델용 강조가 새 모델에서 지나치게 먹는 것. API 키가 없어 돌리지 않았고 제공자 문서를 인용했다. 글의 실험 목록에 "돌리지 않은 것"으로 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/07-decoding-and-nondeterminism/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[42편](../42-prompt-anatomy-and-instruction-design/2-summary.md) — 이 분포에 조건을 거는 프롬프트의 구획 · 역할 · 예시`.
+- `cs/ai-engineering/11-llm-api-client-contract/2-summary.md` — "관련 주제·근거"의 선행 목록에 42편(읽는 자리가 11 앞이다).
+- `cs/ai-engineering/12-prompt-and-semantic-caching/2-summary.md` — 적용 "2. 프리픽스 캐시 — 프롬프트를 '안 바뀌는 것 먼저'로 배치"에 `[42편] 3절 — 구획의 차례와 긴 자료의 자리`, 장애 4(모델 · 프롬프트 버전을 키에 안 넣음)에 `[42편] 6절 — 프롬프트의 판을 매기는 법`.
+- `cs/ai-engineering/14-structured-output-and-tool-calling/2-summary.md` — "1. 형식을 맞추는 세 단계"의 "프롬프트로 부탁" 줄에 `[42편] 5절 — 말로 부탁하는 법과 프리필`.
+- `cs/ai-engineering/19-llm-evaluation/2-summary.md` — "6. 회귀 게이트"나 "관련 주제·근거"에 `[42편] 6절 — 평가를 다시 돌려야 하는 배포 단위(프롬프트 · 모델 · 설정)`.
+- `cs/ai-engineering/22-prompt-injection-and-llm-security/2-summary.md` — "2. 프롬프트만으로 막을 때와 모델 밖에서 막을 때"에 `[42편] 2절 — 역할의 우선순위가 학습된 행동이라는 것`.
+- `cs/ai-engineering/24-fine-tuning-vs-rag-decision/2-summary.md` — 적용 "2. 판단 순서"의 "프롬프트(지시·예시)로 베이스라인을 잰다" 줄에 `[42편] 4절 — 예시 넣기와 그 치우침`.
+- `cs/ai-engineering/28-local-model-serving-operations/2-summary.md` — "7. 채팅 템플릿" 끝에 `[42편] — 템플릿에 들어가기 전의 구획과 역할`(같은 브랜치의 새 글이지만 앞선 커밋을 고치지 않으려고 두었다).
+- `cs/ai-engineering/13-model-routing-and-fallback/2-summary.md` — 폴백 모델의 형식 차이를 다루는 절에 `[42편] 실험 B — 지시를 따르는 정도는 모델마다 다르다`.
+
+### 확인하지 못한 것
+
+- 실험 A · B는 1억 3천만 파라미터 모델 하나와 손으로 쓴 검증 20개의 결과다. 다른 모델에서의 크기와 방향은 재지 않았다. 실험 A에서 이 모델이 균형 잡힌 배열에서 마지막 예시의 반대쪽으로 기운 까닭은 확인하지 않았다(본 대로만 적었다).
+- Zhao 외 · Min 외의 결과가 지금의 모델에서 같은 크기로 나타나는지는 확인하지 않았고 글에 그렇게 적었다. 두 논문의 본문은 `pdftotext`로 뽑은 글자로 읽어 그림(Zhao 그림 4 등)의 수치는 본문 문장에 있는 것만 썼다.
+- OpenAI 문서와 Model Spec은 HTML에서 태그를 지워 읽었다. 탭으로 나뉜 예제 코드는 읽지 않았다. 표의 "도구 결과 = `tool` 역할"은 Model Spec의 정의이고 Responses API의 실제 요청 꼴(도구 결과 항목)은 확인하지 않았다.
+- 해석으로 밝힌 곳: 역할의 우선순위가 학습된 행동이지 강제가 아니라는 것(근거 둘을 함께 적음), 요청마다 바뀌는 긴 문서의 자리에서 두 문서의 권고가 캐시와 부딪친다는 것, 앱의 시스템 프롬프트 공개에서 "API에서는 필요한 지시를 스스로 적는다"로 이은 것, 판이 평가 · 캐시 · 관측에 닿는다는 것, 장애 6의 "별칭이 가리키는 스냅샷이 바뀌었을 수 있다".
+- Anthropic 문서의 대화 도중 시스템 메시지는 지원 모델 목록이 있는 기능이다. 글에는 "지원 모델에서"라고만 적었고 목록은 옮기지 않았다. 프리필을 받는 모델의 경계("Claude 4.5와 그 앞")는 문서의 문장 그대로다.
+- 실험 C3의 꺾쇠 바꾸기는 구획의 경계만 지킨다. 그렇게 바꾼 입력을 모델이 어떻게 읽는지는 돌려 보지 않았다.
+- 단계 학습(`4-study.md`)은 검사기만 통과시켰고 사이트의 읽기로는 확인하지 않았다.
+- 검사: `check_notes.py --all`은 878 → 879 PASS · FAIL 0, `gen_area_readme.py --check` 같음, `scripts/notes/tests` 301개 통과. `scripts/sync/tests`의 `test_실제_요청_연결이_안_되면_열_번_뒤_실패한다`는 다섯 번 가운데 두 번 실패했다 — 빈 포트를 골라 쓰는 테스트이고 이 변경과 닿지 않는다(같은 기계에서 다른 작업이 함께 돌고 있었다).
+
+### 출처 대조
+
+다른 모델이 2026-12-23에 원문을 새로 받아 대조했다 — Anthropic 문서 여덟, OpenAI 가이드 둘과 Model Spec 2026-10-29판, 논문 셋의 PDF. 정리 글의 사실 문장 약 110개와 질문 · 정답 · 단계 학습을 보았다. 실험 A · B는 같은 서버 빌드와 모델 파일로, 실험 C는 JDK 21.0.5로 다시 돌려 출력이 글의 블록과 같았다. 정리 글에서 고친 내용은 일곱이다. (1) 실험 A에서 "한쪽 레이블만 넣으면 그쪽으로 쏠렸다"는 예시가 없을 때(긍정 판정 14/20)를 빼고 읽은 것이라, 뚜렷이 움직인 것은 `NNNN`(14 → 7)이고 `PPPP`(14 → 15)는 예시의 영향이라 말할 수 없다고 고침(머리의 실무 예 · 관찰 3 · 장애 2). (2) 같은 권한의 뒤 지시가 앞의 것을 대신한다는 말을 둘이 부딪칠 때로 좁힘. (3) Anthropic이 공개하는 앱의 시스템 프롬프트는 지금 모델에서 웹 검색을 끈 대화 일부에 쓰는 한 판뿐이라는 것을 더함. (4) 예시가 형식을 가르치는 "가장 빠른 길"이라는 근거 없는 말을 문서의 세기("믿을 만한 방법")로 낮춤. (5) Zhao 외의 54% → 93%와 90%가 GPT-3 2.7B의 값임을 밝힘. (6) OpenAI가 다시 쓰는 지시를 `instructions` 인자가 아니라 첫 `developer` 메시지에 두라고 하는 것과 그 까닭(캐시)을 더함. (7) Claude Fable 5.2 안내의 "읽고 지우거나 시험하라"가 있는 절("Where to start")을 더함. 질문 하나와 정답 둘을 (1) · (2)에 맞췄다. 단계 학습은 Q5의 힌트와 요소를 (1)에 맞추고, 첫 칸에서 답을 흘리던 힌트 둘(Q2 · Q6)을 고치고, 바꾼 질문 셋에 답을 달고, 통합에 이미 Q10이 있어 규칙에 맞지 않던 새 질문 N1을 뺐다. 남은 약한 곳: 역할의 우선순위 · 프리필의 400 · 옛 모델용 강조가 지나치게 먹는 것은 제공자 문서의 말에만 기대고, 실험 A · B는 작은 모델 하나와 검증 20개의 결과다.
+
+## 32-agent-sandboxing-permissions-and-identity — 에이전트의 격리 · 권한 · 신원 (2026-12-23)
+
+### 범위
+
+- 에이전트에만 있는 것 다섯: 승인과 격리라는 두 통제의 나눔, 승인 규칙의 차례(거부 → 묻기 → 허용)와 권한 단계 · 승인 피로, 격리가 승인을 대신하는 자리(파일과 나가는 길을 함께 · 자격 증명을 경계 밖에 · 격리가 덮지 않는 것), 사용자를 대신하는 호출(받은 토큰 그대로 · 서버 계정 · 토큰 교환과 `act`), 도구 정의의 공급망(도구 중독 · 러그 풀 · 섀도잉 · 로컬 서버 · 스킬 · 지문으로 고정), 기억 오염.
+- 목록은 "1 ~ 2편"을 허락했으나 한 편으로 썼다(401줄). 다섯 갈래가 "승인 창이 뜨지 않았는데 난 사고"라는 한 진단으로 이어져 나누지 않았다.
+- 읽는 자리는 22 뒤(`security/32` 뒤)다. 커리큘럼에는 새 소절 "22.12 에이전트의 격리 · 권한 · 신원"을 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다.
+- 파일: `1-question.md`(10문항) · `2-summary.md` · `3-answer.md` · `4-study.md`(절 9개 + 통합, 새 질문 없음 — 통합은 기존 질문 10번) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 샌드박스 · sandbox · 승인 · 혼동된 대리인 · confused deputy · 토큰 교환 · token exchange · tool poisoning · 도구 중독 · rug pull · 기억 오염 · RFC 8693 · 8707 · 9728 · seccomp · bubblewrap을 찾았다. 에이전트의 승인 · 격리 · 위임 · 도구 정의의 공급망을 깊게 다룬 글은 없어 주제를 썼다.
+- 일부가 다뤄져 있어 짧게 쓰고 가리킨 것.
+  - `ai-engineering/22` 7절 — MCP의 토큰 전달(MUST NOT) · 혼동된 대리인 · 범위 최소화가 세 줄로 있다. 이 글은 그 세 줄을 다시 풀지 않고 "하류가 보는 주체"의 세 방식 비교와 RFC 8693의 위임으로 이었다.
+  - `ai-engineering/22` 4절 — 과도한 에이전시(기능 · 권한 · 자율성)와 사람 승인. 다시 정의하지 않았다.
+  - `ai-engineering/20` 4절 — 되돌릴 수 없는 행동 앞의 사람 확인. 가리키기만 했다.
+  - `ai-engineering/21` 장애 4 — annotations · `serverInfo`는 자기 신고. 가리켰다.
+  - `ai-engineering/29` 7절 — "저장소는 신뢰 경계"와 기억에 적힌 지시가 다음 세션에 남는다는 한 줄(해석). 이 글 6절이 그 한 줄을 OWASP ASI06 · 논문 둘 · 실험으로 넓혔다. 기억의 구조와 잊기는 29편을 가리켰다.
+- 다시 정의하지 않고 가리킨 것: fail-safe 기본값 · 완전한 중재(`security/01`) · JWT와 서명 검증(`security/12`) · 인가 코드 흐름과 `aud`(`security/14`) · 인가 모델(`security/15`) · 락파일 · 서명 · SBOM(`security/25`) · 감사 로그(`security/26`) · 해시(`security/04`) · HMAC(`security/05`) · namespace와 cgroup(`os/28`) · 도구 정의가 프롬프트의 구획이라는 것(`ai-engineering/42`).
+- 격리의 커널 장치(사용자 namespace · seccomp · 읽기 전용 루트 · 샌드박스 런타임)는 `security/32`의 몫이라 쓰지 않았다. 그 주제는 다른 영역의 브랜치에서 쓰이는 새 주제라 이 작업 트리에 폴더가 없다 — 링크하지 않고 경로를 글자로만 적었다(들머리와 "관련 주제·근거"). 나가는 길 막기의 네트워크 바탕(`network/60`)도 없는 주제라 적지 않았다.
+- 여러 에이전트 사이의 통신(ASI07) · 연쇄 실패(ASI08) · 사람의 신뢰 악용(ASI09) · 통제를 벗어난 에이전트(ASI10)는 범위 밖이라 쓰지 않았다.
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- OWASP GenAI Security Project "OWASP Top 10 for Agentic Applications 2026"(Version 2026, 2025-12) — 자료 페이지에서 PDF를 받아 `pdftotext`로 뽑은 글자로 읽었다. ASI02 · ASI03 · ASI04 · ASI05 · ASI06의 설명 · 예 · 시나리오 · 완화책. <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/>
+- MCP 명세 — "Versioning"(현재 판 2026-07-28) · "Authorization" · "Security Best Practices" · "Tools"(사이트의 `.md` 원문). <https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices>
+- RFC 8693(1.1절 · 2.1절 · 4.1절 · 4.4절) · RFC 8707(1절 · 2절) · RFC 9728(머리만) · RFC 10092(머리와 초록). <https://www.rfc-editor.org/rfc/rfc8693>
+- IETF Datatracker — `draft-oauth-ai-agents-on-behalf-of-user`(02판 · 만료) · `draft-ietf-oauth-identity-chaining`(RFC 10092로 나옴)의 상태 JSON과 문서 페이지.
+- Anthropic "Beyond permission prompts: making Claude Code more secure and autonomous"(2025-10-20) — HTML에서 태그를 지워 읽음. <https://www.anthropic.com/engineering/claude-code-sandboxing>
+- Claude Code 문서(`.md` 원문) — "Configure permissions" · "Choose a permission mode" · "Bash sandboxing overview" · "Security". <https://code.claude.com/docs/en/permissions>
+- OpenAI Codex 문서 "Agent approvals & security" — HTML에서 태그를 지워 읽음. <https://developers.openai.com/codex/agent-approvals-security>
+- Anthropic 문서 "Agent Skills" overview의 Security considerations(`.md` 원문). <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>
+- Simon Willison "The lethal trifecta for AI agents"(2025-06-16). <https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/>
+- Invariant Labs "MCP Security Notification: Tool Poisoning Attacks"(2025-04-01). <https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks>
+- arXiv 초록 둘(본문은 열지 않았다) — AgentPoison 2407.12784 · MINJA 2503.03704 v5.
+
+### 돌린 실험과 돌리지 못한 것
+
+JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `AgentBoundary.java`(표준 라이브러리만, 난수 없음) · 2026-12-23. 두 번 돌려 출력이 같았다. 넷 모두 손으로 만든 모형이다.
+
+- A. 호출 12개(정상 8 · 위험 4)를 설정 다섯에 넣어 물음 수 · 규칙 거부 · 격리 거부 · 실행된 위험 수(꼼꼼한 사람 · 지친 사람)를 셈.
+- B. 도구 정의(서버 · 이름 · 설명 · 스키마)의 SHA-256 지문으로 승인 뒤의 변경을 탐지, 이름이 같은 도구 둘의 등록.
+- C. HMAC-SHA256으로 서명한 토큰 모형 — 하류 호출의 세 방식 × 사용자 둘 × `aud` 검사 유무, 환불 호출.
+- D. 기억의 정책 셋(출처 없음 · 출처 태그 · 쓰기 보류)에서 세션 2의 외부 전송(22편 실험의 `argFromTrusted`와 같은 검사).
+- 돌리지 못한 것: 실제 샌드박스(이 PC에서 `unshare -rn`이 권한 없는 사용자 namespace 제한으로 실패했고 Docker · sudo는 쓰지 않았다), 실제 에이전트 하네스의 권한 단계, 실제 인가 서버의 토큰 교환, 실제 모델에 대한 도구 중독 · 기억 오염. 이 대목은 문서와 글을 인용했고 글의 실험 목록에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/22-prompt-injection-and-llm-security/2-summary.md` — "7. MCP 같은 도구 규약에서의 경계" 끝이나 "관련 주제·근거"의 "후속·연결"에 `[32편](../32-agent-sandboxing-permissions-and-identity/2-summary.md) — 승인과 격리, 사용자를 대신하는 호출, 도구 정의의 공급망, 기억 오염`.
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` — "4. 부작용 도구"의 사람 확인 줄이나 "관련 주제·근거"의 후속 목록에 `[32편] 2 · 3절 — 무엇을 묻고 무엇을 격리에 맡기나`.
+- `cs/ai-engineering/21-mcp-protocol/2-summary.md` — 장애 "4. 신뢰하지 않은 서버의 annotations를 믿고 확인 생략"의 대처에 `[32편] 5절 — 도구 중독 · 러그 풀과 정의의 지문`.
+- `cs/ai-engineering/29-context-engineering-and-agent-memory/2-summary.md` — "7. 문맥 밖에 적는다"의 "저장소는 신뢰 경계다" 줄 끝에 `[32편] 6절 — 기억 오염과 쓰기의 출처`.
+- `cs/ai-engineering/30-agent-evaluation/2-summary.md` — "관련 주제·근거"의 "후속·연결"에 `[32편] — 격리 · 권한 통제를 지키는지를 과제로`.
+- `cs/ai-engineering/25-ai-symptom-index/2-summary.md` — 요청하지 않은 외부 전송 · 변경을 다루는 줄의 leaf 목록에 32편(승인 없이 실행됨 · 외부 내용 없는 세션의 전송). 증상 지도의 칸을 고치는 일이라 검증 작업의 몫이다.
+- `cs/security/14-oauth2-and-oidc/2-summary.md` — "관련 주제·근거"의 후속 목록에 `ai-engineering/32 — 토큰 교환과 `act`: 에이전트가 사용자를 대신할 때`.
+- `cs/security/25-supply-chain-security/2-summary.md` — "관련 주제·근거"의 후속 목록에 `ai-engineering/32 — 실행 중에 짜이는 공급망(도구 정의 · MCP 서버 · 스킬)`.
+- `cs/security/32-container-and-sandbox-isolation/2-summary.md`(쓰이면) — "관련 주제·근거"의 후속 목록에 `ai-engineering/32 — 에이전트에서 격리가 승인을 대신하는 자리`. 거꾸로 이 글의 들머리와 "관련 주제·근거"에 글자로만 적은 `security/32`를 그 주제가 병합된 뒤 링크로 바꾼다.
+
+### 확인하지 못한 것
+
+- 제품 문서(Claude Code · Codex)의 권한 단계 이름 · 기본값 · 격리의 범위는 2026-12-23의 문서를 옮긴 것이고 실행해 확인하지 않았다. 판에 따라 바뀌는 대목이라 글에 확인 날짜를 적었다. Claude Code 문서의 세부 조건(판 번호가 붙은 예외들)은 옮기지 않았다.
+- Anthropic의 2025-10 글은 "성공한 인젝션도 완전히 격리된다"고 적고 지금의 Claude Code 문서는 셸 격리가 "보안 경계가 아니다"라고 적는다. 글은 둘을 함께 적고 지금의 문서 쪽을 한계로 삼았다. 두 문서가 가리키는 구현이 같은 판인지는 확인하지 않았다.
+- "84%"는 Anthropic 내부 사용의 수치로 글에 그렇게 적었다. 재는 법은 원문에 없다.
+- OWASP 문서는 PDF에서 뽑은 글자로 읽었다. ASI02 시나리오 4의 제목은 글자가 깨져 읽지 못했고 쓰지 않았다. ASI05(뜻밖의 코드 실행)는 읽었지만 격리의 세부가 `security/32`의 몫이라 글에 따로 옮기지 않았다.
+- 논문 둘은 초록만 열었다. AgentPoison의 "80% 초과 · 1% 미만", MINJA의 "질의와 출력 관찰만으로"는 초록의 문장이다. MINJA 줄의 "기억을 여러 사용자가 나눠 쓰는 에이전트에서 한 사용자의 질의가 다른 사용자의 질의 처리에 닿는다"는 초록의 "victim user's query" · "any user to influence agent memory"를 풀어 쓴 것이다.
+- 해석으로 밝힌 곳: 거부가 먼저인 까닭(fail-safe), 분류기가 "모델 안" 통제라는 것, 치명적 세 가지 가운데 격리가 줄이는 것, 경계 안의 일은 격리가 막지 않는다는 것, 파일 격리가 없을 때 벗어나는 길의 예, 기억 오염이 간접 인젝션과 다른 점 둘.
+- RFC 10092는 머리와 초록만 읽었다. 에이전트의 위임을 위한 다른 초안(WIMSE · Transaction Tokens 등)은 상태만 보았고 글에 쓰지 않았다.
+- 실험 넷은 모형이다. A의 "지친 사람은 전부 승인"과 D의 "모델이 기억하라는 문장을 그대로 넘긴다"는 가정이고 글에 밝혔다.
+- 단계 학습(`4-study.md`)은 검사기만 통과시켰고 사이트의 읽기로는 확인하지 않았다.
+- 검사: `check_notes.py --all`은 879 → 880 PASS · FAIL 0, `gen_area_readme.py --check` 같음, `scripts/notes/tests` 301개 통과. `scripts/sync/tests`는 처음 돌렸을 때 35개 가운데 하나가 실패했고 다시 돌리니 35개가 통과했다(다른 검사와 함께 돌릴 때의 일로 보이며 이 주제의 파일과 무관하다).
+
+### 출처 대조
+
+다른 모델이 2026-12-23에 원문을 새로 받아 대조했다 — OWASP PDF, MCP 문서 넷, RFC 8693 · 8707 · 10092, RFC 색인과 Datatracker, Anthropic 글 하나, Claude Code 문서 셋, Codex 문서, Agent Skills 문서, Willison과 Invariant Labs의 글, 논문 둘의 초록. 정리 글의 사실 문장 약 120개와 질문 · 정답 · 단계 학습을 보았다. 실험 넷은 같은 소스를 JDK 21.0.5로 다시 돌려 출력이 앞선 출력과 같았다. 정리 글에서 고친 내용은 열이다. (1) ASI03의 예 1(권한을 통째로 넘김)을 혼동된 대리인과 "같은 구조"라고 한 것을 바로잡음 — 문서가 그 이름을 붙인 것은 예 3이고, 가까운 것은 시나리오 7 "Identity Sharing"이다. 22편이 같은 말을 쓴 쪽과의 차이도 적었다. (2) `default`가 늘 시작 단계는 아니라는 것(v2.1.283부터 대화형 세션은 `auto`)을 더함. (3) 셸 규칙이 명령의 글자와 대조해 `sh -c`나 전체 경로로 부른 것을 막지 못한다는 문서의 한계를 더하고, 규칙이 "무엇을 제안하든" 걸린다던 정답 2를 고침. (4) `default` · `auto` 줄의 세부를 문서에 맞춤. (5) 셸 격리가 처음에는 꺼져 있다는 것과, 나가는 호스트는 프록시가 거른다는 것을 더함. (6) "에이전트의 위임을 위한 RFC가 없다"를 색인의 제목에서 찾지 못했다는 말로 낮추고 살아 있는 초안이 여럿임을 더함. (7) 실험 C의 `aud`를 보지 않는 칸에서 통과하는 것은 alice뿐임을 밝힘. (8) 실험 C가 행위자를 에이전트 하나로 줄였다는 한계를 더함. (9) ASI02와 ASI04의 경계가 겹친다는 것을 더함. (10) 외부 URL을 쓰는 스킬이 위험한 까닭을 문서대로 고침. 단계 학습은 첫 칸에서 답을 흘리던 힌트 둘(Q2 · Q10)과 (1)에 기대던 바꾼 질문 하나(Q6)를 고쳤다. 남은 약한 곳: 제품의 권한 단계와 격리는 문서의 말이고 실행해 보지 않았으며 판에 따라 바뀐다. 실험 넷은 결과가 설정에서 거의 정해지는 모형이다.

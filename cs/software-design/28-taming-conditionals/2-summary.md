@@ -34,7 +34,7 @@
  3 테이블(맵)     조건 조합 → 값 이 데이터면 Map/EnumMap/배열
  4 다형성         타입마다 "행동"이 다르면 enum 상수 메서드·Strategy·State
  5 규칙 엔진      규칙을 비개발자가 바꾸고 배포 없이 반영해야 할 때
- 위로 갈수록 바꾸기 쉬운 것이 늘지만, 흐름을 따라가기는 어려워진다
+ 단이 올라갈수록(1 → 5) 바꾸기 쉬운 것이 늘지만, 흐름을 따라가기는 어려워진다
 ```
 
 - Fowler 『Refactoring』 2판 10장 「Simplifying Conditional Logic」의 리팩터링: Decompose Conditional(260쪽) · Consolidate Conditional Expression(263) · Replace Nested Conditional with Guard Clauses(266) · Replace Conditional with Polymorphism(272) · Introduce Special Case(289) · Introduce Assertion(302) — InformIT의 2판 목차로 확인.

@@ -65,7 +65,7 @@
 ### 7. 안티패턴 넷과 평가 차이
 
 - 5장: Control Freak · Service Locator · Ambient Context · Constrained Construction.
-- `UUID.randomUUID()`·`LocalDate.now()` 직접 호출은 전역 정적 접근점에서 변동 의존(숨은 입력)을 가져온다. 해석하면 Ambient Context(책 5.3.1 "Accessing time through Ambient Context")와 구현을 직접 고정하는 Control Freak 양쪽에 걸친다. 책이 이것을 어느 항목으로 분류하는지는 본문 미확인 [?].
+- `UUID.randomUUID()`·`LocalDate.now()` 직접 호출은 전역 정적 접근점에서 변동 의존(숨은 입력)을 가져온다. 해석하면 Ambient Context(책 5.3.1 "Example: Accessing time through Ambient Context")와 구현을 직접 고정하는 Control Freak 양쪽에 걸친다. 책이 이것을 어느 항목으로 분류하는지는 본문 미확인 [?].
 - Fowler(2004): Service Locator를 DI의 대안으로 소개, 둘 중 무엇이냐보다 설정과 사용의 분리가 중요하다고 결론. Seemann(2010): 의존을 숨겨 실행 시점 오류를 낳으므로 안티패턴.
 
 ### 8. 월말 청구 누락

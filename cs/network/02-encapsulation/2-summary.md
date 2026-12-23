@@ -17,7 +17,7 @@ TCP는 포트와 순서 번호가 필요하고, IP는 출발·도착 IP가 필�
 
 쉬운 예: 편지 → 봉투 → 택배 상자 → 트럭 컨테이너다.\
 봉투에는 받는 사람이, 상자에는 배송지 주소가, 컨테이너에는 다음 물류센터가 적힌다.\
-물류센터는 컨테이너 표지만 보고 옮기고, 편지는 열지 않는다.
+물류센터는 컨테이너에 적힌 행선지만 보고 옮기고, 편지는 열지 않는다.
 
 똑같은 구조다.\
 라우터는 IP 헤더(목적지 주소)로 다음 홉을 정한다. TCP 헤더와 HTTP 본문은 고치지 않는다.\
@@ -152,7 +152,7 @@ TCP는 포트와 순서 번호가 필요하고, IP는 출발·도착 IP가 필�
 - 외부 링크 MTU가 1500이면 외부 IP 데이터그램도 1500을 넘을 수 없다.
   - 외부에 붙는 것은 외부 IP 20 + UDP 8 + VXLAN 8 + 내부 이더넷 14 = 50바이트다.
   - 그래서 안쪽 IP 패킷은 최대 1500 − 50 = **1450바이트**가 된다(외부가 IPv4이고 옵션이 없을 때).
-- RFC 7348 §4.3은 VTEP(터널 끝점)이 VXLAN 패킷을 **단편화하면 안 된다(MUST NOT)**고 정한다. 그리고 물리망 MTU를 캡슐화로 커진 프레임이 들어가게 키우라고 권한다(RECOMMENDED). PMTUD도 쓸 수 있다(MAY).
+- RFC 7348 §4.3은 VTEP(터널 끝점)이 VXLAN 패킷을 **단편화하면 안 된다(MUST NOT)**고 정한다. 그리고 캡슐화로 커진 프레임이 들어가도록 물리망 MTU를 키우라고 권한다(RECOMMENDED). PMTUD도 쓸 수 있다(MAY).
   - 안쪽 MTU를 줄이는 것은 RFC 권고가 아니라 실무에서 흔히 쓰는 다른 대처다.
 - IPsec·WireGuard·GRE 같은 다른 터널도 구조는 같다. 헤더 크기만 다르다.
 
@@ -290,7 +290,8 @@ ping -M do -s 1422 -c 2 10.0.0.2    # 1422 + 8 + 20 = 1450 (VXLAN 안쪽 예시)
   - RFC 9293 TCP §3.1 — Data Offset, 헤더는 32비트의 정수배 <https://www.rfc-editor.org/rfc/rfc9293>
   - RFC 768 UDP — 8바이트 헤더 <https://www.rfc-editor.org/rfc/rfc768>
   - RFC 894 IP over Ethernet — EtherType 0x0800, 데이터 46~1500바이트 <https://www.rfc-editor.org/rfc/rfc894>
-  - RFC 7042 — EtherType 목록, 802.1Q 0x8100 <https://www.rfc-editor.org/rfc/rfc7042>
+  - RFC 7042 부록 B — EtherType 목록, 802.1Q 0x8100 <https://www.rfc-editor.org/rfc/rfc7042>
+    - 2024년 4월에 RFC 9542가 RFC 7042를 대체했다. 새 판은 EtherType 목록을 싣지 않고 IANA 등록부를 가리킨다. 위 값들은 등록부에서도 같다 <https://www.iana.org/assignments/ieee-802-numbers/>
   - RFC 7348 VXLAN — 8바이트 헤더, UDP 4789, VTEP 단편화 금지 <https://www.rfc-editor.org/rfc/rfc7348>
   - RFC 2923 — PMTUD black hole <https://www.rfc-editor.org/rfc/rfc2923>
   - RFC 1071 인터넷 체크섬 계산, RFC 1624 증분 갱신

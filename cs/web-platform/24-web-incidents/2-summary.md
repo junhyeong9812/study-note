@@ -105,7 +105,7 @@ Steam 사건은 손님이 몰리자 "미리 담아 둔 접시"를 늘렸는데, 
 
 ### 사건 2 — polyfill.io 도메인 인수 후 악성 코드 배포 (2024)
 
-출처(둘 다 2차 — 보안 업체·CDN 업체): Sansec Forensics Team, "Polyfill supply chain attack hits 100K+ sites", 2024-06-25(06-26·27·28 갱신) <https://sansec.io/research/polyfill-supply-chain-attack> · Matthew Prince·John Graham-Cumming·Michael Tremante, "Automatically replacing polyfill.io links with Cloudflare's mirror for a safer Internet", Cloudflare Blog, 2024-06-26 <https://blog.cloudflare.com/automatically-replacing-polyfill-io-links-with-cloudflares-mirror-for-a-safer-internet/>(둘 다 2026-10-04 조회).
+출처(둘 다 2차 — 보안 업체·CDN 업체): Sansec Forensics Team, "Polyfill supply chain attack hits 100K+ sites", 2024-06-25(06-26·27·28, 2026-12-18 갱신) <https://sansec.io/research/polyfill-supply-chain-attack> · Matthew Prince·John Graham-Cumming·Michael Tremante, "Automatically replacing polyfill.io links with Cloudflare's mirror for a safer Internet", Cloudflare Blog, 2024-06-26 <https://blog.cloudflare.com/automatically-replacing-polyfill-io-links-with-cloudflares-mirror-for-a-safer-internet/>(둘 다 2026-10-04 조회, Sansec 글은 2026-12-23에 다시 조회).
 
 #### 사실 — 날짜
 
@@ -118,6 +118,7 @@ Steam 사건은 손님이 몰리자 "미리 담아 둔 접시"를 늘렸는데, 
 | 2024-06-26 | Cloudflare가 프록시하는 사이트의 polyfill.io 링크를 자기 미러로 자동 재작성(무료 요금제는 기본 켬) | Cloudflare 블로그 |
 | 2024-06-27 | Namecheap이 도메인을 정지("on hold") | Sansec "Update June 27th" |
 | 2024-06-28 | 같은 행위자가 적어도 2023-06부터 쓴 다른 도메인들(bootcdn.net·bootcss.com·staticfile.net 등) 공개 | Sansec "Update June 28th" |
+| 2026-12-18 | 위 도메인 가운데 bootcdn.net·staticfile.net이 여전히 라이브러리 파일(jQuery·ECharts 등) 끝에 난독화한 코드를 붙인다고 Sansec이 갱신. Referer 헤더를 보내는 모바일 브라우저에만, 대개 새 IP의 첫 다운로드에만 붙인다 | Sansec "Update December 18th, 2026": "Desktop browsers and repeat downloads get clean copies, so a scan from one server sees nothing." |
 
 #### 사실 — 무엇이 어떻게
 
@@ -242,7 +243,7 @@ const sri = s => 'sha384-' + crypto.createHash('sha384').update(s).digest('base6
 ### 결제·로그인 페이지의 스크립트 다루기 — 순서
 
 1. **목록부터 만든다.** 결제 페이지에 실제로 실리는 스크립트(1st·3rd party, 태그 매니저가 넣는 것 포함)를 실제 브라우저에서 수집한다. 필요 없는 것은 뺀다. PCI SSC는 PCI DSS v4.x 요구 6.4.3·11.6.1이 "payment page scripts are properly authorized, checked for integrity, and monitored for tampering"을 다룬다고 쓴다(PCI SSC 블로그 — 요구 원문은 이 노트에서 읽지 않았다 `[?]`).
-2. **고정된 외부 스크립트에는 SRI + `crossorigin`.** 판이 고정된 파일(예: 특정 버전 URL)에 쓴다. `integrity`에 해시를 여러 개 적으면 그중 하나만 맞아도 통과하므로(W3C SRI §3.3.4) 알려진 소수의 변형은 각각 적을 수 있다. 하지만 변형이 많거나 예고 없이 바뀌는 서비스(UA별 생성·"최신" URL)는 해시 관리가 어려워 맞지 않는다(실험 5·6은 해시 하나만 적은 경우).
+2. **고정된 외부 스크립트에는 SRI + `crossorigin`.** 판이 고정된 파일(예: 특정 버전 URL)에 쓴다. `integrity`에 해시를 여러 개 적으면 그중 가장 강한 알고리즘의 해시들 가운데 하나만 맞아도 통과하므로(W3C SRI 작업 초안 §3.3.3·§3.3.4 — 2016년 권고안에서는 §3.3.4·§3.3.5) 알려진 소수의 변형은 같은 알고리즘으로 각각 적을 수 있다. 하지만 변형이 많거나 예고 없이 바뀌는 서비스(UA별 생성·"최신" URL)는 해시 관리가 어려워 맞지 않는다(실험 5·6은 해시 하나만 적은 경우).
 3. **동적 외부 서비스는 자체 호스팅으로 바꾼다.** 폴리필처럼 빌드 시 결정할 수 있는 코드는 번들에 넣는다(09).
 4. **CSP를 report-only로 먼저 건다.** `script-src`·`connect-src`를 좁히고 위반 보고를 모아 정상 흐름을 확인한 뒤 강제로 바꾼다. `connect-src`만으로는 최상위 이동을 못 막는다(실험 8번).
 5. **서버 쪽 변경 감지를 둔다.** 배포 산출물의 해시 목록과 서빙 중인 파일을 주기적으로 비교한다(ICO 6.92의 file integrity monitoring). 배포 파이프라인 밖의 변경은 경보로 다룬다.
@@ -322,6 +323,6 @@ addEventListener('securitypolicyviolation', e => {
   - Cloudflare Blog, "Automatically replacing polyfill.io links with Cloudflare's mirror for a safer Internet", 2024-06-26 <https://blog.cloudflare.com/automatically-replacing-polyfill-io-links-with-cloudflares-mirror-for-a-safer-internet/>
   - Valve, "Update on Christmas Issues", 2015-12-30 <https://store.steampowered.com/news/19852/>
   - PCI SSC Blog, "New Information Supplement: Payment Page Security and Preventing E-Skimming" <https://blog.pcisecuritystandards.org/new-information-supplement-payment-page-security-and-preventing-e-skimming>
-- 표준·문서: W3C "Subresource Integrity" <https://www.w3.org/TR/SRI/> · W3C "Content Security Policy Level 3" <https://www.w3.org/TR/CSP3/> · MDN "Subresource Integrity" <https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity>
+- 표준·문서: W3C "Subresource Integrity" <https://www.w3.org/TR/SRI/>(이 주소는 지금 다음 판의 작업 초안(2026-03-20)을 보여 준다. 권고안은 2016-06-23 판 <https://www.w3.org/TR/2016/REC-SRI-20160623/>) · W3C "Content Security Policy Level 3" <https://www.w3.org/TR/CSP3/> · MDN "Subresource Integrity" <https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity>
 - 실험 목록
   - 24-A 변조된 스크립트와 SRI·CSP(8가지 경우) — Node `http` 서버 3개(127.0.0.1, 사이트·"CDN"·수집), Playwright `playwright-core` + `/usr/bin/google-chrome` 151.0.7922.173 headless, 경우마다 새 컨텍스트, 더미 데이터만. 2026-10-04, 2회 실행 같은 결과.

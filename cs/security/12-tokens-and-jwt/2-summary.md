@@ -112,7 +112,7 @@
   세션으로 돌아가기              즉시            전부             저장소 조회
 ```
 
-- 차단 목록은 폐기한 토큰만 담고, 그 토큰의 `exp`에 시계 여유(Spring 기본 60초)까지 지나면 지워도 된다(그 뒤로는 만료 검사에서 걸린다). `exp`에 바로 지우면 여유 구간 동안 폐기 토큰이 다시 통과한다. 그래서 크기가 "만료 전 폐기 토큰 수"로 제한된다.
+- 차단 목록은 폐기한 토큰만 담고, 그 토큰의 `exp`에 시계 여유(Spring 기본 60초)까지 지나면 지워도 된다(그 뒤로는 만료 검사에서 걸린다). 그래서 크기가 "만료 전 폐기 토큰 수"로 제한된다. `exp`에 바로 지우면 여유 구간 동안 폐기 토큰이 다시 통과하므로 여유까지 기다린다.
 - 비밀번호 변경·강제 로그아웃은 사용자 단위 컷오프가 편하다. `iat < user.tokensValidAfter`이면 거부.
 - 자기 포함 토큰의 장점(조회 없음)을 일부 포기하는 것이 폐기의 값이다. 수명 설계와 refresh 회전은 [17-refresh-token-rotation-and-revocation](../17-refresh-token-rotation-and-revocation/2-summary.md).
 
@@ -133,7 +133,7 @@
 - **base64url** — `+/` 대신 `-_`, 패딩 `=` 생략. URL·헤더에 그대로 실린다. 인코딩일 뿐 비밀을 지키지 않는다.
 - **HMAC-SHA-256 / RSA-PKCS#1 v1.5·PSS / ECDSA·EdDSA** — 서명 입력(header.payload)에 대한 MAC·서명. [05-mac-and-hmac](../05-mac-and-hmac/2-summary.md), [06-public-key-and-signatures](../06-public-key-and-signatures/2-summary.md).
 - **허용 목록 조회** — `(kid, alg) → 키` 맵에서 꺼낸 키와 그 키의 알고리즘만 쓴다. 토큰 헤더의 값은 "어느 칸을 볼지" 힌트일 뿐이다.
-- **TTL 해시 집합(차단 목록)** — `jti`를 키로, 남은 수명을 TTL로 저장한다(Redis `SET jti 1 EX <exp-now>`). 조회 O(1). [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md)
+- **TTL 해시 집합(차단 목록)** — `jti`를 키로, 남은 수명에 시계 여유를 더한 값을 TTL로 저장한다(Redis `SET jti 1 EX <exp-now+여유>`). 조회 O(1). [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md)
 - **시각 비교와 여유(leeway)** — `now < exp + skew`. 서버 시계가 틀리면 정상 토큰이 거부된다. [distributed/04-physical-clocks-and-ntp](../../distributed/04-physical-clocks-and-ntp/2-summary.md)
 
 ## 적용 — 풀어나가는 법
@@ -146,7 +146,7 @@
 // 헤더의 alg를 그대로 믿는 손수 만든 검증
 String alg = header.get("alg");
 if (alg.equals("none")) return claims;                    // 서명 없음 허용
-Mac mac = Mac.getInstance("Hmac" + alg.substring(2));     // HS256 → HMAC
+Mac mac = Mac.getInstance("HmacSHA" + alg.substring(2));  // HS256 → HmacSHA256
 mac.init(new SecretKeySpec(publicKeyPem.getBytes(), "HmacSHA256"));   // 공개키를 HMAC 비밀로
 ```
 
@@ -185,7 +185,7 @@ JwtDecoder jwtDecoder() {
 boolean revoked(Jwt jwt) {
     Instant cutoff = users.tokensValidAfter(jwt.getSubject());            // 비밀번호 변경·강제 로그아웃 때 now로 갱신
     if (cutoff != null && jwt.getIssuedAt().isBefore(cutoff)) return true;
-    return redis.hasKey("revoked:" + jwt.getId());                        // 폐기 시 TTL = exp − now 로 저장
+    return redis.hasKey("revoked:" + jwt.getId());                        // 폐기 시 TTL = exp − now + 시계 여유 로 저장
 }
 ```
 

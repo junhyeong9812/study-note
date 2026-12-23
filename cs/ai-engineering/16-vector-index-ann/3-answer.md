@@ -35,11 +35,11 @@
 ```
 
 - recall과 지연이 함께 오른다. 전수 탐색(p50 약 24ms, recall 1.0)에 가까워지는 방향이다.
-- `ef_search = 5`면 후보 목록이 5칸이라 `LIMIT 10`이어도 5행만 온다. README Troubleshooting: 결과는 `hnsw.ef_search` 크기로 제한된다.
+- `ef_search = 5`면 후보 목록이 5칸이라 `LIMIT 10`이어도 5행만 온다. 0.8.7 README Troubleshooting: 결과는 `hnsw.ef_search` 크기로 제한된다. (1.0.0부터는 HNSW의 반복 스캔이 기본으로 켜져 이 제한이 `hnsw.max_scan_tuples`와 메모리 상한으로 바뀌었다.)
 
 ### 4. 선택도 10% 필터
 
-- 필터는 인덱스 탐색 **뒤에** 적용된다. 후보 40개 × 10% = 평균 4행(README의 예와 같다).
+- 필터는 인덱스 탐색 **뒤에** 적용된다. 후보 40개 × 10% = 평균 4행(0.8.7 README의 예와 같다). 반복 스캔이 꺼진 0.8.7까지의 기본 설정에서 그렇다 — 1.0.0부터는 HNSW의 반복 스캔이 기본으로 켜져 있다.
 - 실험 2 실측: 평균 4.26행, recall 0.422(점검 재실행 4.21행, 0.415).
 - `EXPLAIN ANALYZE` 한 질의: `rows=2`, `Filter: (cat = 3)`, `Rows Removed by Filter: 38` — 후보 40개 중 38개가 필터로 빠졌다.
 - 채우는 방법

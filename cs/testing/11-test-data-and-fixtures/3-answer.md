@@ -57,7 +57,7 @@
 ```bash
 mvn test -Djunit.jupiter.testmethod.order.default='org.junit.jupiter.api.MethodOrderer$Random' \
          -Djunit.jupiter.execution.order.random.seed=7      # 메서드 순서 섞기
-mvn test -Dsurefire.runOrder=random -Dsurefire.runOrder.random.seed=7   # 클래스 순서 섞기
+mvn test -Dsurefire.runOrder=random -Dsurefire.runOrder.random.seed=7   # 클래스 순서 섞기(Surefire 3.6.0부터는 메서드 순서도)
 ```
 
 - 시드를 바꿔 여러 번 돌리고, 실패한 시드를 기록해 재현한다. 첫 명령은 실험 클래스에서 시드 2·6 통과, 1·3 실패로 확인했다.
@@ -78,4 +78,4 @@ mvn test -Dsurefire.runOrder=random -Dsurefire.runOrder.random.seed=7   # 클래
 
 - DAMP(Descriptive And Meaningful Phrases): 테스트에서는 읽기 쉬움을 위해 약간의 중복을 허용한다. 공용 setUp으로 다 숨기기보다, 각 테스트에 중요한 값을 드러낸다.
 - 빌더 사용법과 이어짐: 무관한 값은 빌더 기본값에 맡기고, 결과를 좌우하는 값은 `with*`로 테스트 본문에 적는다. 기본값에 기대어 결과를 단언하면 그 값이 안 보인다.
-- 거대 `setUp()`: 여러 테스트를 섬기려고 커진 표준 픽스처라, 각 테스트가 그중 무엇에 기대는지 본문에서 안 보인다. 기대값 48,300이 어디서 왔는지 알 수 없는 Obscure Test가 된다(Mystery Guest·General Fixture, 12번).
+- 거대 `setUp()`: 여러 테스트에 두루 쓰려고 커진 표준 픽스처라, 각 테스트가 그중 무엇에 기대는지 본문에서 안 보인다. 기대값 48,300이 어디서 왔는지 알 수 없는 Obscure Test가 된다(Mystery Guest·General Fixture, 12번).

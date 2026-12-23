@@ -59,11 +59,11 @@ PROBE --ucast_solicit(기본 3번) 모두 무응답--> FAILED
   - `tcpdump -eni eth0 arp`로 새 서버의 gratuitous ARP가 나갔는지 본다.
 - **원인**: 새 서버가 알리지 않았거나, 그 장비가 무시했다. 이웃은 NUD 절차(REACHABLE 만료 15~45초 + DELAY 5초 + PROBE 실패)가 돌 때까지 예전 MAC으로 보낸다(리눅스 기본값 기준).
 - **막기**
-  - 넘겨받은 쪽이 즉시 gratuitous ARP를 보낸다(VRRP는 Master 전환 시 보낸다, RFC 5798 §6.4). 수동이면 `arping -U`/`-A`.
+  - 넘겨받은 쪽이 즉시 gratuitous ARP를 보낸다(VRRP는 Active(옛 이름 Master)로 전환할 때 보낸다, RFC 9568 §6.4). 수동이면 `arping -U`/`-A`.
   - 리눅스 이웃은 이미 있는 항목이면 `arp_accept`와 무관하게 갱신한다(ip-sysctl).
 - **VRRP 가상 MAC**(`00-00-5E-00-01-{VRID}`)을 쓰면 VIP의 MAC이 페일오버 전후로 **같다**.
   - 이웃의 ARP 캐시는 그대로 맞다.
-  - 대신 스위치가 그 MAC을 새 포트로 배워야 한다. Master가 보내는 패킷이 이를 일으킨다(RFC 5798).
+  - 대신 스위치가 그 MAC을 새 포트로 배워야 한다. Active 라우터가 보내는 패킷이 이를 일으킨다(RFC 9568).
 
 ### 7. IP 충돌
 

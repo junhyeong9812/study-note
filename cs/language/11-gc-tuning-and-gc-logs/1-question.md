@@ -6,7 +6,7 @@
 2. (경계) 1791MiB와 1792MiB 컨테이너에서 기본 수집기가 달라진다. 이 경계는 어디서 오나(문서·소스)? CPU 조건은?
 3. (왜) `MaxGCPauseMillis`가 "soft goal"이라는 것은 무슨 뜻인가? G1 가이드가 `-Xmn`으로 젊은 세대를 고정하지 말라고 하는 이유는?
 4. (계산) 아래 로그로 할당률과 이번 GC의 승격량을 계산하라.
-   `[1.318s] GC(14) ... 467M->226M(512M)` (끝) / `[1.445s] GC(15) 시작` / `GC(15) Old regions: 206->211`, 영역 1MB.
+   `[1.318s] GC(14) ... 467M->226M(512M)` (끝) / `[1.445s] GC(15) 시작` / `GC(15) ... 474M->231M(512M)` / `GC(15) Old regions: 206->211`, 영역 1MB.
 5. (그림) G1 힙의 영역 구조를 그리고, Young GC와 Mixed GC의 collection set이 어떻게 다른지, "Garbage-First"라는 이름이 어디서 왔는지 설명하라.
 6. (예측) 산 데이터 200MB인 부하를 G1 `-Xmx512m`(목표 기본), `-Xmx512m -XX:MaxGCPauseMillis=20`, `-Xmx1g`로 돌렸다. evacuation failure·Full GC·Young 평균은 어떻게 달라졌나? 이 결과에서 얻는 교훈은?
 7. (경계) `(Evacuation Failure)`가 찍힌 GC 자체는 위험한가? G1 문서는 무엇이 위험하다고 하나?

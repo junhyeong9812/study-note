@@ -184,7 +184,7 @@ HTTP/2는 요청·응답을 프레임으로 잘라 한 연결 위에 섞어 보�
 
 - HTTP/2는 HTTP 층의 HoL(응답 순서 대기)은 없앴다.
 - 하지만 모든 스트림이 **TCP 바이트 스트림 하나**를 공유한다. TCP는 순서를 지켜야 앱에 넘기므로, 한 세그먼트 손실이 무관한 스트림까지 멈춘다.
-- HPBN "HTTP/2" 장은 두 가지를 짚는다. TCP 수준 HoL이 남는다. 손실 시 혼잡 윈도가 줄어 **연결 전체**의 처리량이 떨어진다.
+- HPBN "HTTP/2" 장은 두 가지를 짚는다. 하나는 TCP 수준 HoL이 남는다는 것이고, 다른 하나는 손실 시 혼잡 윈도가 줄어 **연결 전체**의 처리량이 떨어진다는 것이다.
 - 그래서 손실이 잦은 망(모바일 등)에서는 연결 6개로 나눈 HTTP/1.1보다 연결 1개인 HTTP/2가 더 나쁠 수 있다. 연결이 여럿이면 손실이 그중 하나에만 영향을 주기 때문이다.
 - TCP 재전송·손실 복구는 16번에서 다룬다.
 
@@ -308,7 +308,7 @@ for (const p of ['/a', '/b', '/c']) {
 - **대처**
   - 서버: 2단계 GOAWAY(먼저 2^31−1, 1 RTT 이상 뒤 실제 last ID)를 보내고 진행 중 스트림을 마친 뒤 닫는다(RFC 9113 §6.8). [ops-patterns/19-graceful-shutdown](../../ops-patterns/19-graceful-shutdown/2-summary.md)
   - 클라이언트: last-stream-id보다 큰 스트림은 새 연결에서 재시도한다(비멱등도 안전, §8.7). 그 이하 미완료 스트림은 멱등 요청만 재시도한다.
-  - GOAWAY를 받은 연결에는 새 스트림을 열지 않는다. 대부분의 라이브러리가 하지만, 커스텀 풀·프록시는 확인한다.
+  - GOAWAY를 받은 연결에는 새 스트림을 열지 않는다. 대부분의 라이브러리는 이렇게 하지만, 직접 만든 풀·프록시는 확인한다.
 
 ### 3. 동시 스트림 한도에 걸려 요청이 줄 선다
 
@@ -357,7 +357,7 @@ for (const p of ['/a', '/b', '/c']) {
   - [40-chunked-and-streaming-responses](../40-chunked-and-streaming-responses/2-summary.md) — HTTP/2 DATA 프레임 스트리밍
   - [api-design/15-rpc-and-grpc](../../api-design/15-rpc-and-grpc/2-summary.md)
 - RFC 9113 HTTP/2 <https://www.rfc-editor.org/rfc/rfc9113>
-  - §3.1 `h2`·`h2c` 폐기 · §3.2~§3.4 시작과 preface · §4.1 프레임 형식 · §5.1 스트림 상태 · §5.1.1 스트림 ID · §5.1.2 동시성
+  - §3.1 버전 식별자 `h2`·`h2c`(폐기된 것은 `Upgrade: h2c`로 올라가는 방식) · §3.2~§3.4 시작과 preface · §4.1 프레임 형식 · §5.1 스트림 상태 · §5.1.1 스트림 ID · §5.1.2 동시성
   - §5.2 흐름 제어(원칙·교착·성능) · §5.3 우선순위(7540 체계 폐기) · §6.5.2 SETTINGS 초기값 · §6.8 GOAWAY · §6.9 WINDOW_UPDATE
   - §8.2.1~§8.2.2 필드 규칙·연결 단위 헤더 금지 · §8.3 가상 헤더 · §8.7 요청 신뢰성(REFUSED_STREAM, GOAWAY)
 - RFC 7541 HPACK <https://www.rfc-editor.org/rfc/rfc7541>

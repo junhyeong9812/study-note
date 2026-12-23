@@ -94,7 +94,7 @@ SELECT pg_size_pretty(sum(size)) FROM pg_ls_waldir();
 SELECT * FROM pg_stat_archiver;   -- failed_count, last_failed_wal
 ```
 
-- 대처: 공간 확보(다른 파일·볼륨 확장) → 버려진 슬롯 `pg_drop_replication_slot()` → 아카이브 복구. `pg_wal` 파일을 손으로 지우지 않는다 [?] — 서머리와 같이 1차 문서 문구는 확인하지 못했다.
+- 대처: 공간 확보(다른 파일·볼륨 확장) → 버려진 슬롯 `pg_drop_replication_slot()` → 아카이브 복구. `pg_wal` 파일을 손으로 지우지 않는다 [?] — 정리 글과 같이 1차 문서 문구는 확인하지 못했다.
 - 예방: WAL 볼륨·슬롯 보존량 알람, `max_slot_wal_keep_size`(17 기본 −1 = 무제한)로 상한 설정. 상한을 넘은 슬롯의 소비자는 복제를 이어 갈 수 없게 될 수 있으니 "디스크 보호 vs 복제 유지"를 정한다.
 
 ### 9. 체크포인트 빈도

@@ -113,7 +113,7 @@ class OrderMapper {                                // SQL과 매핑은 여기만
 
 ```text
                   도메인 객체가 아는 것          SQL 작성 위치              DB 없이 규칙 테스트
-  TDG / RDG       (도메인 객체 없음 또는 빈약)     게이트웨이                  스크립트를 목(mock)으로
+  TDG / RDG       (도메인 객체 없음 또는 빈약)     게이트웨이                  게이트웨이를 목(mock)으로 바꾸면 된다
   Active Record   자기 테이블·SQL               도메인 클래스 안             규칙이 DB 접근과 섞이면 어렵다
   Data Mapper     아무것도                     매퍼(손으로·메타데이터로)      쉽다
   + Repository    컬렉션 인터페이스               매퍼 뒤                    쉽다(가짜 저장소)
@@ -205,6 +205,7 @@ List<Order> hits = repo.findAll(status(PAID).and(amountOver(1000).or(vip())));
   (a) 어노테이션을 도메인 클래스에 그대로 — 가장 흔함, 실용적
        @Entity class Order { @Id Long id; @Enumerated ... }   → 도메인이 jakarta.persistence에 의존
   (b) 매핑을 XML로 — orm.xml (Jakarta Persistence 3.1 12장)  → 도메인 클래스는 어노테이션 없음
+       → 대신 XML을 따로 유지해야 하고, 이름을 바꿀 때 리팩터링 도구가 덜 돕는다
   (c) 영속 모델 분리 — OrderEntity(어노테이션) ↔ Order(도메인), 매퍼로 변환
        → 순수하지만 변환 코드와 이중 모델 유지비
 ```

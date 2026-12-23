@@ -40,7 +40,7 @@
 ```
 
 - *회차(슬롯)*: 스케줄이 만든 예정 시각 하나. "02:00 회차"처럼 실행 단위의 이름이 된다.
-- ①은 리더 선출의 문제로 옮겨 간다([distributed/10-leader-election](../../distributed/10-leader-election/2-summary.md)). 리더가 둘이 되는 순간(분할·멈춤)에는 ②·③과 같은 보호가 다시 필요하다.
+- ①은 리더 선출의 문제로 옮겨 간다([distributed/10-leader-election](../../distributed/10-leader-election/2-summary.md)). 리더가 둘이 되는 순간(분할·멈춤)에는 ②·③과 같은 보호가 다시 필요하다. 리더가 바뀌는 사이에 걸린 회차는 아무도 돌리지 않을 수 있어 보정(4절)도 필요하다.
 - ②는 **같은 시각에 둘이 동시에 도는 것**을 막는다. **같은 회차를 두 번 도는 것**은 막지 못할 수 있다(아래 2절).
 - ③은 회차 자체를 유일 키로 만들어 "이 회차는 한 번"을 기록이 보장한다. 실행 이력이 남아 보정(4절)의 재료가 된다.
 
@@ -65,13 +65,13 @@
 
 ### 3. Kubernetes CronJob — 플랫폼이 주는 것과 안 주는 것
 
-| 필드 | 동작(Kubernetes 문서 "CronJob", 2026-10-01 열람) |
+| 필드 | 동작(Kubernetes 문서 "CronJob", 2026-10-01 열람 · 2026-12-23 다시 확인) |
 |---|---|
 | `concurrencyPolicy: Allow`(기본) | 이전 Job이 아직 돌아도 새 Job을 만든다 |
 | `Forbid` | 이전 Job이 돌고 있으면 새 회차를 건너뛴다(놓친 것으로 센다) |
 | `Replace` | 이전 Job을 새 Job으로 바꾼다 |
 | `startingDeadlineSeconds` | 예정 시각을 이만큼 넘기면 그 회차를 건너뛴다. 미설정이면 기한 없음. 10초 미만이면 컨트롤러가 10초마다 확인하므로 스케줄되지 않을 수 있다 |
-| 놓친 회차 100개 초과 | 문서: 마지막 예정 시각부터 지금까지 놓친 회차가 100개를 넘으면 Job을 시작하지 않고 오류를 남긴다. `startingDeadlineSeconds`가 있으면 그 기간 안의 놓친 수만 센다. 단 v1.34.0 컨트롤러 소스(`pkg/controller/cronjob/utils.go` `nextScheduleTime`)는 `TooManyMissedTimes` 경고만 남기고 가장 최근 회차를 그대로 돌려준다 — 그 회차는 마감·`concurrencyPolicy` 검사를 거쳐 시작될 수 있다([31](../31-batch-job-restart-and-checkpoint/2-summary.md)) |
+| 놓친 회차 100개 초과 | 문서: 마지막 예정 시각부터 지금까지 놓친 회차가 100개를 넘으면 `TooManyMissedTimes` 경고 이벤트를 남기고, 가장 최근에 놓친 회차 하나는 그래도 시작한다. 그보다 앞서 놓친 회차들은 시작하지 않는다. `startingDeadlineSeconds`가 있으면 그 기간 안의 놓친 수만 센다. v1.34.0 컨트롤러 소스(`pkg/controller/cronjob/utils.go` `nextScheduleTime`)도 같다 — 경고만 남기고 가장 최근 회차를 그대로 돌려주며, 그 회차는 마감·`concurrencyPolicy` 검사를 거쳐 시작될 수 있다. 2026-10-31에 고쳐지기 전의 문서는 "Job을 시작하지 않고 오류를 남긴다"고 적었다([31](../31-batch-job-restart-and-checkpoint/2-summary.md)) |
 | `timeZone` | 스케줄을 해석할 시간대(예: `Etc/UTC`). `schedule` 안의 `CRON_TZ`·`TZ`는 지원하지 않는다 |
 
 - 문서 원문: CronJob은 예정 시각마다 Job을 "**대략** 한 번" 만든다. 두 Job이 만들어지거나 하나도 안 만들어지는 경우가 있어 **Job은 멱등해야 한다**.
@@ -89,7 +89,7 @@
 ```
 
 - 보정에는 **실행 이력**이 필요하다. "마지막으로 성공한 회차"를 기록에서 읽어야 빈칸을 안다. 1절의 ③(회차 선점 테이블)에 상태(RUNNING·SUCCEEDED·FAILED)를 같이 기록하면 이력이 된다(적용 2절 코드).
-  - 선점 행만으로는 성공을 알 수 없다. 선점 직후 죽으면 RUNNING 행이 남고, 유일 키 때문에 재선점도 막힌다. 그래서 오래된 RUNNING을 실패로 보고 다시 돌리는 복구 규칙을 따로 둔다(Spring Batch도 JVM이 갑자기 죽은 실행은 사람이 FAILED·ABANDONED로 바꿔 줘야 재시작할 수 있다고 적는다 — [31](../31-batch-job-restart-and-checkpoint/2-summary.md)). 아래 예시 `claim`은 `DO NOTHING`이라 FAILED 회차도 다시 선점하지 못한다. 재실행은 FAILED 행을 `UPDATE … SET status='RUNNING' WHERE status='FAILED'`로 가져가는 경로를 따로 둔다.
+  - 선점 행만으로는 성공을 알 수 없다. 선점 직후 죽으면 RUNNING 행이 남고, 유일 키 때문에 재선점도 막힌다. 그래서 오래된 RUNNING을 실패로 보고 다시 돌리는 복구 규칙을 따로 둔다(Spring Batch도 JVM이 갑자기 죽은 실행은 사람이 상태를 FAILED(재시작)나 ABANDONED(포기 — 재시작할 수 없다)로 바꿔 줘야 한다고 적는다. 6.x 문서는 그런 실행을 재시작할 수 있게 만드는 `JobOperator.recover(…)`도 함께 적는다 — [31](../31-batch-job-restart-and-checkpoint/2-summary.md)). 아래 예시 `claim`은 `DO NOTHING`이라 FAILED 회차도 다시 선점하지 못한다. 재실행은 FAILED 행을 `UPDATE … SET status='RUNNING' WHERE status='FAILED'`로 가져가는 경로를 따로 둔다.
 - 회복 직후는 가장 약한 순간이다. ①은 밀린 것을 한꺼번에 돌려 부하를 키운다(원본 10의 고정 주기 "몰아서"). 보정 실행에도 동시 실행 상한을 둔다.
 - 보정한 회차는 **그 회차의 시각으로** 계산해야 한다. 4번 회차를 지금 시각 기준 데이터로 돌리면 결과가 틀린다(입력 범위를 회차 키에서 계산한다).
 
@@ -238,7 +238,7 @@ kubectl get jobs -l app=settle --sort-by=.metadata.creationTimestamp
 ### 4. 장애 중 놓친 실행 (⚠)
 
 - 현상: 배포 사고로 3시간 동안 스케줄러가 없었다. 그 사이 시간별 집계 세 칸이 비었는데 아무도 몰랐다.
-- 보이는 형태: 에러 로그 없음. 집계 표의 빈 시간대. Kubernetes라면 오래 멈춘 뒤 `too many missed start times` 이벤트가 난다(놓친 회차 100개 초과 — 예: 1분 주기 CronJob이 100분 넘게 멈춤). 이때도 빠진 회차들은 채워지지 않는다. 문서는 Job을 시작하지 않는다고 적지만, v1.34.0 소스는 가장 최근 회차 하나는 시작할 수 있다.
+- 보이는 형태: 에러 로그 없음. 집계 표의 빈 시간대. Kubernetes라면 오래 멈춘 뒤 `too many missed start times` 이벤트가 난다(놓친 회차 100개 초과 — 예: 1분 주기 CronJob이 100분 넘게 멈춤). 이때도 빠진 회차들은 채워지지 않는다. 가장 최근에 놓친 회차 하나만 시작될 수 있다(문서와 v1.34.0 소스가 같다 — 동작·원리 3절의 표).
 - 원인: 스케줄러는 지나간 회차를 기본적으로 다시 돌리지 않거나(크론의 구조적 건너뛰기), 정책 없이 하나만 돈다.
 - 대처: 실행 이력에서 빈칸을 계산해 작업 성질에 맞는 정책(전부·최근 하나·마감 안)으로 보정한다. 놓친 회차 수를 지표로 내고, "마지막 성공이 오래됨" 알람을 둔다. CronJob이면 `startingDeadlineSeconds`로 보정 범위를 명시한다.
 
@@ -269,7 +269,7 @@ kubectl get jobs -l app=settle --sort-by=.metadata.creationTimestamp
   - [31-batch-job-restart-and-checkpoint](../31-batch-job-restart-and-checkpoint/2-summary.md) — 체크포인트·실행 이력 · [32-batch-and-job-time-bounds](../32-batch-and-job-time-bounds/2-summary.md)
   - [29-cache-stampede](../29-cache-stampede/2-summary.md) — 중앙 스케줄러로 캐시 미리 채우기
 - 근거
-  - Kubernetes 문서 "CronJob"(concurrencyPolicy·startingDeadlineSeconds·100개 초과·timeZone·"approximately once"·멱등 권고·v1.32 scheduled-timestamp 주석) <https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/>
+  - Kubernetes 문서 "CronJob"(concurrencyPolicy·startingDeadlineSeconds·100개 초과 때의 경고와 가장 최근 회차·timeZone·"approximately once"·멱등 권고·v1.32 scheduled-timestamp 주석) <https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/>
   - ShedLock README(7.10.1 기준 — at most once at the same time, 건너뛰기, lockAtMostFor·lockAtLeastFor, 시계 동기 가정, "not a distributed scheduler") <https://github.com/lukas-krecan/ShedLock>
   - PostgreSQL 17 문서 "Date/Time Functions" — `date_trunc(field, timestamptz, zone)`, 2인자판은 세션 `TimeZone` 기준 <https://www.postgresql.org/docs/17/functions-datetime.html>
   - Spring Batch 문서 "Advanced Meta-Data Usage" — 비정상 종료 실행의 상태 복구 <https://docs.spring.io/spring-batch/reference/job/advanced-meta-data.html>

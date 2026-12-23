@@ -55,7 +55,7 @@
 ```
 
 - 실험(JDK 21 preview `ShutdownOnFailure`, `scope.exception()`으로 실패 메시지를 꺼냈다): 형제 실패 뒤 2초 작업은 5단계(재실행 4단계)에서 멈췄다(포기 뒤 0단계). `joinUntil(+500ms)`도 같았다.
-- JDK 21(JEP 453)은 생성자(`new StructuredTaskScope.ShutdownOnFailure()`)로 만든다. JDK 25(JEP 505)는 정적 팩토리 `StructuredTaskScope.open()`과 `Joiner`로 정책을 고르게 바뀌었다. 둘 다 preview다(JDK 26 JEP 525도 preview).
+- JDK 21(JEP 453)은 생성자(`new StructuredTaskScope.ShutdownOnFailure()`)로 만든다. JDK 25(JEP 505)는 정적 팩토리 `StructuredTaskScope.open()`과 `Joiner`로 정책을 고르게 바뀌었다. 둘 다 preview다(JDK 26 JEP 525·JDK 27 JEP 533도 preview. 정식 기능으로 올리는 JEP 543은 JDK 28에 통합돼 있다 — 2026-12-23 확인).
 
 ### 7. 소켓 읽기와 인터럽트
 

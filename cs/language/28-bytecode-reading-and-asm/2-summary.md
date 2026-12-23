@@ -292,7 +292,7 @@ load  : 1226 loaded, failed={NoClassDefFoundError=11}, 379 ~ 411 ms   (5회)
 - **현상**: 새 JDK로 컴파일한 클래스가 들어오자 스캔·계측·프록시 생성 단계에서 기동이 멈춘다.
 - **보이는 형태**: `IllegalArgumentException: Unsupported class file major version 69`(실험 2), Spring에서는 "ASM ClassReader failed to parse class file - probably due to a new Java class file version that is not supported yet"로 감싼 `ClassFormatException`.
 - **원인**: 앱·프레임워크·에이전트(커버리지, APM) 중 하나에 든 ASM이 그 major 버전을 모른다. 사본이 여러 개라 어느 것이 오래됐는지 바로 안 보인다.
-- **대처**: 스택 트레이스의 패키지로 어느 사본인지 찾는다(`org.objectweb.asm`, `org.springframework.asm`, `net.bytebuddy.jar.asm` 등 [?]). 그 라이브러리를 새 JDK를 지원하는 판으로 올리거나, 당장은 `--release`를 낮춰 컴파일한다.
+- **대처**: 스택 트레이스의 패키지로 어느 사본인지 찾는다(`org.objectweb.asm`, `org.springframework.asm`, `net.bytebuddy.jar.asm` 등 — Byte Buddy는 빌드 설정에서 ASM을 이 패키지로 옮겨 싣는다). 그 라이브러리를 새 JDK를 지원하는 판으로 올리거나, 당장은 `--release`를 낮춰 컴파일한다.
 
 ### 2. 스캔 단계에서 의존성 없는 클래스 때문에 실패
 
@@ -342,12 +342,12 @@ load  : 1226 loaded, failed={NoClassDefFoundError=11}, 379 ~ 411 ms   (5회)
   - [26-pl-symptom-index](../26-pl-symptom-index/2-summary.md) — 증상 역색인
 - 대안·관련 도구
   - `java.lang.classfile`(Class-File API): JEP 484, JDK 24에서 정식(Closed / Delivered, Release 24).
-  - Byte Buddy: 클래스 생성·변경용 고수준 API. ASM 사용처 목록에 "Byte Buddy (dynamic class generation), which Mockito uses"로 나온다.
-  - Javassist: 자바 소스 문자열로 메서드 본문을 줄 수 있는 바이트코드 편집 라이브러리 [?].
+  - Byte Buddy: 클래스 생성·변경용 고수준 API. ASM 사용처 목록에 "Byte Buddy, to dynamically generate classes, itself used in other projects such as Mockito (to generate mock classes)"로 나온다.
+  - Javassist: 자바 소스 문자열로 메서드 본문을 줄 수 있는 바이트코드 편집 라이브러리(Javassist README — "specify inserted bytecode in the form of source text; Javassist compiles it on the fly").
   - 리플렉션: 이미 로드된 클래스를 다룰 때는 가장 단순하다.
 - 근거
   - ASM 공식 사이트 <https://asm.ow2.io/> (소개, 사용처: OpenJDK·Groovy·Kotlin 컴파일러·JaCoCo·Byte Buddy·Gradle) · versions <https://asm.ow2.io/versions.html> (9.7.1=V24 ~ 9.11=V28, 최신 9.11.1 2026-10-17) · developer guide <https://asm.ow2.io/developer-guide.html> (core/tree 패키지, `ClassReader`·`ClassWriter` 역할)
-  - JVM 명세 SE 25 4장 <https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html> — §4.1 `ClassFile` 구조·magic·major 45~69, §4.7.16 `RuntimeVisibleAnnotations`. `Class` 속성이 서술자로 저장된다는 §4.7.16.1의 원문은 이 노트에서 읽지 못했다 [?] — 대신 실험 1·4의 출력(`Ldep/OrderHandler;`)으로 확인했다.
+  - JVM 명세 SE 25 4장 <https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html> — §4.1 `ClassFile` 구조·magic·major 45~69, §4.7.16 `RuntimeVisibleAnnotations`. `Class` 속성이 서술자로 저장된다는 것은 §4.7.16.1에 있다 — `class_info_index`가 가리키는 상수 풀 항목은 "a CONSTANT_Utf8_info structure (§4.4.7) representing a return descriptor (§4.3.3)"다. 실험 1·4의 출력(`Ldep/OrderHandler;`)과 맞는다.
   - JEP 484 Class-File API <https://openjdk.org/jeps/484> — 동기(6개월 주기로 형식 변화, 실행 중인 JDK와 맞는 라이브러리 필요, JDK도 `jar`·`jlink` 등에 ASM을 내장)
   - Spring Framework 소스(포크, main 기준): `spring-core/src/main/java/org/springframework/asm/`(`package-info.java`, `ClassReader`·`Opcodes`·`ClassWriter`의 `SPRING PATCH`, `SpringAsmInfo`), `.../core/type/classreading/`, `spring-core/src/main/java24/.../core/type/classreading/`, `.../core/annotation/TypeMappedAnnotation.java`, `spring-core/spring-core.gradle`, `spring-context/.../context/annotation/ClassPathScanningCandidateComponentProvider.java`, `.../cglib/core/DebuggingClassWriter.java`
 - 실험 목록(i7-13700HX, 로컬 JDK 25.0.1 temurin, ASM 9.10·9.8·9.7.1 jar)

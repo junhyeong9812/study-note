@@ -22,7 +22,7 @@
 ```
 
 - 평가는 의존 모듈부터 후위 순서로 한 번씩.
-- 순환은 ECMA-262가 DFS + `[[DFSIndex]]`·`[[DFSAncestorIndex]]`로 강연결 요소를 묶어 처리한다(Tarjan식).
+- 순환은 ECMA-262가 DFS의 방문 순번과 `[[DFSAncestorIndex]]`로 강연결 요소를 묶어 처리한다(Tarjan식).
 
 ### 4. 의존 사슬 깊이 6
 

@@ -96,7 +96,7 @@ conntrack은 NAT만을 위한 것이 아니다.\
 ```
 
 - 방화벽 규칙 "ESTABLISHED,RELATED 허용"은 이 상태를 본다.
-- 그래서 conntrack 항목이 사라지면, 방화벽도 그 연결을 모르는 것이 된다.
+- 그래서 conntrack 항목이 사라지면 방화벽도 그 연결을 모르게 된다.
 
 ### 포트 매핑 — 몇 개까지 동시에 되나
 
@@ -134,7 +134,7 @@ RFC 4787(UDP)과 RFC 5382(TCP)는 NAT의 동작을 분류한다.
 
 - NAT는 Endpoint-Independent Mapping을 해야 한다. UDP는 RFC 4787 REQ-1, TCP는 RFC 5382 REQ-1이다(둘 다 MUST).
 - 규범과 구현은 다르다. 리눅스 NAT는 새 연결의 응답 튜플이 기존 항목과 겹치는지만 검사해 포트를 고른다(`net/netfilter/nf_nat_core.c` `nf_nat_used_tuple()`). 그래서 EIM을 보장하지 않는다.
-- 이유: STUN 같은 NAT 통과 기법은 "내 공인 주소·포트"를 알아내 상대에게 알려 준다. 목적지마다 매핑이 바뀌면 그 값이 쓸모없어지고 릴레이(TURN)를 써야 한다(RFC 4787 REQ-1 Justification, HPBN "Building Blocks of UDP").
+- RFC가 EIM을 요구하는 이유: STUN 같은 NAT 통과 기법은 "내 공인 주소·포트"를 알아내 상대에게 알려 준다. 목적지마다 매핑이 바뀌면 그 값이 쓸모없어지고 릴레이(TURN)를 써야 한다(RFC 4787 REQ-1 Justification, HPBN "Building Blocks of UDP").
 
 ### idle timeout — 기억은 언제 지워지나
 
@@ -162,6 +162,8 @@ RFC 4787(UDP)과 RFC 5382(TCP)는 NAT의 동작을 분류한다.
 - 그래서 "RFC대로면 괜찮다"고 가정하면 안 된다. 경로에 있는 장비의 실제 값을 확인한다.
 - AWS는 타임아웃된 연결을 계속 쓰려는 내부 쪽에 **RST**를 돌려준다. FIN은 보내지 않는다(AWS 트러블슈팅 "Internet connection drops after 350 seconds").
 - 장비마다 다르다. 어떤 장비는 RST 없이 조용히 버린다[?]. 이 경우는 19번 노트의 half-open과 같은 모양이 된다.
+  - *half-open*: 한쪽은 연결을 잃었는데 다른 쪽은 그것을 모르고 연결이 살아 있다고 믿는 상태다(RFC 9293 §3.5.1).
+  - 이쪽이 보낼 것 없이 상대의 데이터만 기다리고 있으면, 상대가 보내는 것도 NAT에서 버려져 이쪽에는 아무것도 오지 않는다. 읽기 타임아웃도 keepalive도 없으면 읽기 호출이 끝없이 기다린다.
 
 ### conntrack 표가 가득 차면
 
@@ -357,6 +359,7 @@ tcp  6 431999 ESTABLISHED src=10.0.0.5 dst=93.184.216.34 sport=40000 dport=443 \
   - RFC 3022 Traditional NAT — §2.2 NAPT, §4.2 체크섬 조정 <https://www.rfc-editor.org/rfc/rfc3022>
   - RFC 4787 NAT Behavioral Requirements for Unicast UDP — §4.1 매핑 분류, REQ-1 Endpoint-Independent Mapping, REQ-3 port overloading 금지, REQ-5 UDP 매핑 2분 이상·5분 권장·잘 알려진 포트 예외(5a) <https://www.rfc-editor.org/rfc/rfc4787>
   - RFC 5382 NAT Behavioral Requirements for TCP — REQ-1 Endpoint-Independent Mapping, REQ-5 established 2시간 4분·transitory 4분 <https://www.rfc-editor.org/rfc/rfc5382>
+  - RFC 9293 §3.5.1 half-open 연결의 뜻 <https://www.rfc-editor.org/rfc/rfc9293>
   - RFC 8085 §3.5 미들박스 통과 — UDP keepalive는 15초보다 자주 보내지 않는다(SHOULD NOT) <https://www.rfc-editor.org/rfc/rfc8085>
 - Linux
   - Kernel docs "Netfilter Conntrack Sysfs variables" — `nf_conntrack_max`·`buckets`·`tcp_timeout_established`(432000)·`udp_timeout`(30) <https://docs.kernel.org/networking/nf_conntrack-sysctl.html>

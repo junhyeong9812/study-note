@@ -253,7 +253,7 @@
 | 재시작할 때마다 요청률 그래프에 평소의 수십~수백 배 같은 거대한 스파이크(`rate()`는 음수를 내지 않는다) | `rate(sum(...))` — 합친 카운터가 조금 줄면 `rate()`가 리셋으로 보고 직전 값 전체를 증가분에 더함 | 식의 집계 순서 | [16-4](../16-metrics-and-golden-signals/2-summary.md) |
 | 배포 직후 캐시 값 역직렬화 실패 | 캐시 포맷 변경 | [database/56 증상 사전](../../database/56-db-symptom-index/2-summary.md) | [23-1](../23-deployment-strategies/2-summary.md) |
 | 배포 뒤 다음 회차 잡이 "이미 실행 중"으로 시작 안 함, `STARTED`인데 프로세스 없음 | SIGTERM에 잡이 죽어 락·상태만 남음 | 실행 테이블 상태와 하트비트 | [31-4](../31-batch-job-restart-and-checkpoint/2-summary.md) |
-| 배포 직후 오류율이 꺾였는데 원인 분석만 한 시간 | 완화와 원인 규명을 한 단계로 생각 | 배포 시각과 겹치나 → 먼저 롤백 | [26-1](../26-incident-response-and-postmortem/2-summary.md) |
+| 배포 직후 오류율이 올랐는데 원인 분석만 한 시간 | 완화와 원인 규명을 한 단계로 생각 | 배포 시각과 겹치나 → 먼저 롤백 | [26-1](../26-incident-response-and-postmortem/2-summary.md) |
 
 ### 6. 자원 — 메모리·스레드·커넥션·디스크
 
@@ -418,7 +418,7 @@
 | A-3 DB CPU 100% · B-1 커넥션 풀 고갈 | §3-1 HikariCP·PostgreSQL 문구, [database/56](../../database/56-db-symptom-index/2-summary.md) |
 | A-4 특정 시간대에만 느리다 · A-5 캐시를 넣었는데 더 느려졌다 | §4 스탬피드·눈사태·Dogpile 줄, §2 "배포·확장 직후" |
 | B-2 메모리가 계속 증가 · B-3 스레드 풀 고갈 | §6 |
-| C-1·C-2 부하 쏠림·핫스팟 | §2 마지막 줄 |
+| C-1·C-2 부하 쏠림·핫스팟 | §2 첫 표의 마지막 줄 |
 | D-1 외부 API 하나에 전체 마비 · D-2 복구했는데 다시 죽음 · D-3 스파이크 | §4 |
 | D-4 DB failover 후 앱 미복구 | §9의 [45-1](../45-chaos-and-resilience-testing/2-summary.md) 줄 |
 | D-5 배포 직후 에러 급증 | §5 |
@@ -581,7 +581,7 @@ java.net.http.HttpTimeoutException: request timed out
 - **현상**: 파드가 137로 재시작한다. `-Xmx`를 올렸더니 오히려 더 자주 죽는다.
 - **보이는 형태**: 힙 그래프는 평평, RSS는 우상향, `OOMKilled=true`. 다른 경우에는 `OOMKilled=false`인 137이 배포 때마다 유예 시간에 맞춰 난다.
 - **원인**: 137은 SIGKILL일 뿐이다. 앞의 경우는 힙 밖 메모리 누수인데 힙을 늘려 컨테이너 한도 안의 남은 자리를 줄였다([37-2](../37-memory-leak-and-heap-analysis/2-summary.md)). 뒤의 경우는 SIGTERM을 못 받은 종료다([14-2](../14-graceful-shutdown/2-summary.md)).
-- **대처**: `OOMKilled`부터 본다. 참이면 RSS vs 힙, NMT diff. 거짓이면 종료 직전 로그와 `/proc/1/cmdline`.
+- **대처**: `OOMKilled`부터 본다. 참이면 RSS와 힙을 견주고 NMT diff로 힙 밖의 어느 영역이 자라는지 좁힌다. direct buffer면 `MaxDirectMemorySize`를 컨테이너 한도 안쪽으로 두되 힙·스레드 등 다른 메모리의 몫을 남긴다. 그러면 direct buffer가 그 한도에 먼저 닿을 때 커널 kill 대신 JVM 예외가 난다. 거짓이면 종료 직전 로그와 `/proc/1/cmdline`을 본다. `sh`가 PID 1이면 exec 형식 `ENTRYPOINT ["java", …]`이나 스크립트 끝의 `exec java …`로 바꿔 앱이 SIGTERM을 받게 한다. `docker run --init`만 더하면 모자란다 — init은 바로 아래 자식에게만 신호를 넘기므로, 그 자식이 `sh`면 앱에는 여전히 닿지 않는다. 유예가 드레이닝 기한보다 짧은 경우는 유예를 전파 대기 + 드레이닝 기한 + 정리에서 거꾸로 셈해 잡는다([14-4](../14-graceful-shutdown/2-summary.md)).
 
 ### 4. 재시도 폭풍을 "부하가 많다"로 읽고 증설만 한다
 

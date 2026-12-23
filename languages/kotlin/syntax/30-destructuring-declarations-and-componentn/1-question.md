@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 같은 호출부를 두 판의 선언에 붙이면 (예측)
+1. ★★★ 같은 호출부를 두 판의 선언에 붙이면 (예측)
 
 ```kotlin
 // person1.kt
@@ -37,7 +37,7 @@ fun main() {
 - `kotlinc person1.kt readp.kt` 와 `kotlinc person2.kt readp.kt` 는 각각 컴파일되는가? 에러나 경고가 나는가?
 - 두 판에서 `A` 줄과 `B` 줄에 각각 무엇이 찍히는가?
 
-### 2. ★★ 호출부를 다시 컴파일하지 않으면 (예측)
+2. ★★ 호출부를 다시 컴파일하지 않으면 (예측)
 
 1번의 세 파일로 이렇게 던졌다 —
 
@@ -51,7 +51,7 @@ java -cp app30:lib30v2:kotlin-stdlib.jar ReadpKt
 
 - 마지막 줄은 링크 에러(`NoSuchMethodError` 등)로 죽는가? 죽지 않는다면 `A` 줄에 무엇이 찍히는가?
 
-### 3. ★ 괄호·밑줄·`withIndex` (예측)
+3. ★ 괄호·밑줄·`withIndex` (예측)
 
 ```kotlin
 // dsforms.kt
@@ -73,7 +73,7 @@ fun main() {
 - `A`\~`E` 에 무엇이 찍히는가?
 - `C` 줄의 `val (_, y)` 는 바이트코드에서 `Pt.component1` 을 부르는가?
 
-### 4. ★★ 괄호를 잘못 치면 (예측)
+4. ★★ 괄호를 잘못 치면 (예측)
 
 ```kotlin
 // dsbad.kt
@@ -89,7 +89,7 @@ fun main() {
 
 - 5·6·7번째 줄은 각각 컴파일되는가? 막힌다면 컴파일러는 **무엇이 몇 개짜리 함수**라고 말하는가?
 
-### 5. ★ 일반 클래스의 `component1` (예측)
+5. ★ 일반 클래스의 `component1` (예측)
 
 ```kotlin
 // regok.kt
@@ -118,7 +118,7 @@ fun main() {
 
 - 두 파일은 각각 컴파일되는가? `regok.kt` 는 무엇을 찍는가?
 
-### 6. ★★★ 컴파일러에게 이름을 읽게 하면 (예측)
+6. ★★★ 컴파일러에게 이름을 읽게 하면 (예측)
 
 1번의 `person2.kt readp.kt` 를 다음 세 형태로 다시 실행했다.
 
@@ -145,22 +145,22 @@ fun main() {
 
 - 이 파일을 플래그 없이 던지면? `-Xname-based-destructuring=only-syntax` 로 던지면 `A`·`B` 에 무엇이 찍히는가?
 
-### 7. `component1` 이 읽는 필드 (경계)
+7. `component1` 이 읽는 필드 (경계)
 
 - 1번의 두 판에서 `javap -c -p P.class` 로 `component1()` 을 보면 **어느 필드**를 `getfield` 하는가?
 - 번호를 정하는 것은 언어인가, JVM 백엔드인가?
 
-### 8. `Map.Entry` 는 Java 인터페이스인데 (왜)
+8. `Map.Entry` 는 Java 인터페이스인데 (왜)
 
 - `for ((k, v) in map)` 이 되는 이유는? `java.util.Map.Entry` 에는 `component1` 이 없다.
 - 그 루프의 바이트코드에 `component1` 호출이 남는가?
 
-### 9. Java record 패턴 (연결)
+9. Java record 패턴 (연결)
 
 - Java 의 `if (o instanceof JP(var first, var last))` 에서 `JP` 의 컴포넌트 순서를 바꾸면 `javac` 가 알아채는가?
 - Kotlin 과 무엇이 같고 무엇이 다른가 — 생성 쪽과 읽는 쪽을 갈라서 답해 보라.
 
-### 10. 두 필드가 같은 타입이면 (왜)
+10. 두 필드가 같은 타입이면 (왜)
 
 - 1번의 사고를 기본 컴파일러가 못 잡는 이유는? 두 필드가 `String` 과 `Int` 였다면 어떻게 달라지는가?
 - 이 사고에서 진단 창을 「재 봤더니 조용했다」가 아니라 「**잴 것이 없다**」로 적는 이유는?

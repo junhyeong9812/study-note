@@ -211,7 +211,7 @@ Node os.availableParallelism()         24            2
 Java 8u504 "Effective CPU Count"       24            2     (java -XshowSettings:system)
 ```
 
-- CPU 수를 줄이는 방법은 두 가지다. 위 실험은 **affinity(cpuset)**이고, `docker run --cpus`는 **쿼터(cpu.max)**다. `--cpus=1.5`는 `--cpu-period=100000 --cpu-quota=150000`과 같다(Docker 문서).
+- CPU 수를 줄이는 방법은 두 가지다. 위 실험은 **affinity(스레드가 어느 CPU에서 돌 수 있는지 정해 두는 것 — cpuset)**이고, `docker run --cpus`는 **쿼터(cpu.max)**다. `--cpus=1.5`는 `--cpu-period=100000 --cpu-quota=150000`과 같다(Docker 문서).
 - **JVM**
   - JDK 10(JDK-8146115)부터 cgroup 한도를 읽는다. 8u191로 백포트됐다.
   - cgroup v2 지원은 JDK 15(JDK-8230305)이고, 11.0.16·OpenJDK 8u372로 백포트됐다. 그 이전 JVM은 v2 호스트에서 한도를 못 읽는다.
@@ -280,7 +280,7 @@ dmesg | grep -i 'killed process'             # 권한이 있으면 커널 로그
 
 ### 1. 컨테이너가 호스트 코어 수를 보고 스레드 풀을 과하게 만든다
 
-- **현상**: `--cpus=2` 컨테이너인데 스레드가 수십 개다. 부하가 오면 p99 지연이 튄다.
+- **현상**: `--cpus=2` 컨테이너인데 스레드가 수십 개다. 부하가 오면 p99 지연(요청 100개 가운데 가장 느린 1개쯤이 겪는 지연)이 튄다.
 - **보이는 형태**
   - 앱 로그에 "workers=24"(호스트 코어 수) 같은 값이 찍힌다.
   - `cpu.stat`의 `nr_throttled`가 빠르게 오른다.

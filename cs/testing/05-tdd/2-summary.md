@@ -131,7 +131,7 @@ ef00ec9 refactor: 할인율 상수 이름 붙이기
 | refactor: 상수 | `Tests run: 5, Failures: 0` |
 
 - 첫 빨강은 컴파일 오류였다. 아직 없는 클래스를 테스트가 먼저 부르기 때문이다. 이 순간이 인터페이스 설계(`new Cart()`, `total()`)다.
-- "여러 품목"은 처음부터 초록이었다. 새 코드가 필요 없었다는 정보다. 목록 항목이 이미 일반화된 구현에 덮였다.
+- "여러 품목"은 처음부터 초록이었다. 새 코드가 필요 없었다는 정보다. 이미 일반화된 구현이 이 목록 항목까지 덮고 있었다.
 - 넷째(마지막) 빨강 `8105 vs 8104`: 정수 연산 `subtotal * 9 / 10`이 소수점을 버렸다. 이 버그를 잡은 것은 **손으로 계산한 기대값**이다.
 
 마지막 구현:
@@ -292,7 +292,7 @@ grep -rnE 'isEqualTo\([0-9_]{4,}\)' src/test/java | head
 - 문헌
   - Kent Beck, "Canon TDD"(2023-12-11) — 다섯 단계, 인터페이스/구현 설계, 단계별 실수 목록 <https://newsletter.kentbeck.com/p/canon-tdd> (옛 주소 tidyfirst.substack.com에서 넘어감)
   - Kent Beck, 『Test-Driven Development: By Example』(Addison-Wesley 2003) — 28장 "Green Bar Patterns"(Fake It, Triangulate, Obvious Implementation, One to Many — 151~156쪽), 25장 "Test-Driven Development Patterns"(Test List 126~127쪽, Evident Data 130~131쪽), 32장 "Mastering TDD"(색인 "deleting tests, 198") — 목차·색인은 Pearson 견본 PDF <https://ptgmedia.pearsoncmg.com/images/9780321146533/samplepages/0321146530.pdf>
-- 실험 목록(코드는 scratchpad `ts/03/tdd`, 별도 git 저장소)
+- 실험 목록(실험 코드는 이 저장소에 싣지 않았다 — 별도 git 저장소에서 돌렸다)
   - `maven:3.9-eclipse-temurin-21` 이미지(Maven 3.9.16, JDK 21.0.11), `--cpus=2 -m 1g`, JUnit 5.13.4 · AssertJ 3.27.3
   - A: 테스트 목록 5항목을 사이클별 커밋 12개로 기록(`master`), 단계마다 `mvn test` 요약을 `steps.log`에 남김
   - B: `83283c0`에서 갈래 `paste-anti` — 실행 출력 8104를 기대값에 붙여 넣으면 초록, 고친 구현과 합치면 `expected: 8104L but was: 8105L`

@@ -43,7 +43,7 @@
 ### 5. pinning의 경계
 
 - JEP 444의 두 경우: `synchronized` 블록·메서드 안에서 실행 중일 때, 네이티브 메서드·외부 함수를 실행 중일 때.
-- JEP 491(JDK 24)은 `synchronized` 쪽을 거의 모두 없앴다(기본 잠금 모드 기준 — 기본이 아닌 `LM_LEGACY` 모드는 제외). 네이티브 프레임 위의 블로킹은 남는다.
+- JEP 491(JDK 24)은 `synchronized` 쪽을 거의 모두 없앴다(기본 잠금 모드 기준 — JDK 24·25에서 고를 수 있던 `LM_LEGACY` 모드는 제외). 네이티브 프레임 위의 블로킹은 남는다.
 - 파일 I/O·`Object.wait()`처럼 언마운트를 못 하는 일부 블로킹은 스케줄러가 병렬도를 잠시 늘려 보상한다. 상한은 `jdk.virtualThreadScheduler.maxPoolSize`(JEP 444).
 
 ### 6. async 안의 동기 계산 (node 22)

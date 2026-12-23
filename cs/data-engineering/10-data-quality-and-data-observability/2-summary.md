@@ -38,7 +38,7 @@
 
 - 이 다섯 축은 Monte Carlo의 Barr Moses가 정리한 "5 pillars"다. 글쓴이는 2019년에 "data observability"라는 말을 만들었다고 적는다.
   - Internet Archive의 2022-04-25 사본(페이지 표기 "Updated March 31, 2022")은 Freshness·Distribution·Volume·Schema·Lineage를 든다.
-  - 2026-09-25 갱신판은 Distribution 자리에 **Quality**(NULL 비율·고유값 비율·허용 범위)를 두고 같은 다섯 개를 설명한다. 이름이 바뀌었을 뿐 재는 대상은 비슷하다(해석).
+  - 2026-09-25 갱신판은 Distribution 자리에 **Quality**(NULL 비율·고유값 비율·허용 범위)를 두고 같은 다섯 개를 설명한다(2026-12-23에 본 2026-12-17 갱신판도 다섯 이름이 같다). 이름이 바뀌었을 뿐 재는 대상은 비슷하다(해석).
 - 볼륨 예시 문장(원문): "200 million rows suddenly turns into 5 million, you should know."
 
 ### 2. 품질 검사 — "실패 행을 고르는 쿼리"
@@ -60,7 +60,7 @@
 - dbt의 차단·경고 설정: `severity`(`error` 또는 `warn`, 기본 `error`), `error_if`·`warn_if`(실패 행 수 조건, 기본 `!=0`).
   - 문서 예시: `error_if: ">1000"`, `warn_if: ">10"` — 실패 행이 10건을 넘으면 경고, 1000건을 넘으면 오류다.
   - `severity: warn`인 테스트도 `--warn-error`를 주면 오류로 올라간다.
-- Great Expectations(GX Core 1.23.2 문서): 같은 생각을 *Expectation*("데이터에 대한 검증 가능한 단언")이라 부른다. 예: `gx.expectations.ExpectColumnValuesToNotBeNull`, `ExpectColumnValuesToBeUnique`(GX 0.18 이전 문서는 같은 것을 `expect_column_values_to_not_be_null` 같은 메서드 이름으로 적는다).
+- Great Expectations(GX Core 문서 — 쓸 때 1.23.2, 2026-12-23에 1.25.0에서 다시 확인): 같은 생각을 *Expectation*("데이터에 대한 검증 가능한 단언")이라 부른다. 예: `gx.expectations.ExpectColumnValuesToNotBeNull`, `ExpectColumnValuesToBeUnique`(GX 0.18 이전 문서는 같은 것을 `expect_column_values_to_not_be_null` 같은 메서드 이름으로 적는다).
 - ODCS 계약(09번)의 품질 칸 `nullValues`·`duplicateValues`·`rowCount` 등도 이 검사들로 옮겨진다.
 
 ### 3. 차단 vs 경고 — 어디에 두나
@@ -291,10 +291,10 @@ Gauge.builder("dq_null_ratio", this, s -> s.rowsLoaded.get() == 0 ? Double.NaN  
   - [reliability/02-slo-sli-error-budget](../../reliability/02-slo-sli-error-budget/2-summary.md) — 신선도를 SLI로, [reliability/33-hysteresis-and-flapping](../../reliability/33-hysteresis-and-flapping/2-summary.md) — 경보 깜빡임
   - [data-structure/19-probabilistic-counting](../../data-structure/19-probabilistic-counting/2-summary.md) — 분포 스케치
 - 근거
-  - Barr Moses, "What is Data Observability? 5 Pillars …" — 현재판(2026-09-25 갱신, Freshness·Quality·Volume·Schema·Lineage) <https://www.montecarlodata.com/blog-what-is-data-observability/> · Internet Archive 2022-04-25 사본(Freshness·Distribution·Volume·Schema·Lineage) <https://web.archive.org/web/20220425214127/https://www.montecarlodata.com/blog-what-is-data-observability/>
+  - Barr Moses, "What is Data Observability? 5 Pillars …" — 현재판(쓸 때 2026-09-25 갱신, 2026-12-23에 본 판은 2026-12-17 갱신. 둘 다 Freshness·Quality·Volume·Schema·Lineage) <https://www.montecarlodata.com/blog-what-is-data-observability/> · Internet Archive 2022-04-25 사본(Freshness·Distribution·Volume·Schema·Lineage) <https://web.archive.org/web/20220425214127/https://www.montecarlodata.com/blog-what-is-data-observability/>
   - dbt "Add data tests to your DAG" — 실패 행 select, generic 4종, singular <https://docs.getdbt.com/docs/build/data-tests> · dbt-adapters `generic_test_sql/{unique,relationships,accepted_values}.sql`(NULL 처리) <https://github.com/dbt-labs/dbt-adapters/tree/main/dbt-adapters/src/dbt/include/global_project/macros/generic_test_sql> · dbt `build`(테스트 실패 시 하류 SKIP) <https://docs.getdbt.com/reference/commands/build> · dbt freshness(`loaded_at_field`) <https://docs.getdbt.com/reference/resource-configs/freshness>
   - Micrometer "Gauges" — 약한 참조, NaN·사라짐 <https://docs.micrometer.io/micrometer/reference/concepts/gauges.html> · "severity, error_if, and warn_if" — 기본 `error`·`!=0`, `--warn-error` <https://docs.getdbt.com/reference/resource-configs/severity>
-  - Great Expectations GX Core 1.23.2 "GX Core overview"·"Define Expectations" — Expectation 정의 <https://docs.greatexpectations.io/docs/core/introduction/gx_overview/> · Expectation 갤러리(`ExpectColumnValuesToNotBeNull`) <https://greatexpectations.io/expectations/expect_column_values_to_not_be_null> · 0.18.21 용어집(메서드 이름 표기) <https://docs.greatexpectations.io/docs/reference/learn/terms/expectation>
+  - Great Expectations GX Core(쓸 때 1.23.2, 2026-12-23에 1.25.0) "GX Core overview"·"Define Expectations" — Expectation 정의 <https://docs.greatexpectations.io/docs/core/introduction/gx_overview/> · Expectation 갤러리(`ExpectColumnValuesToNotBeNull`) <https://greatexpectations.io/expectations/expect_column_values_to_not_be_null> · 0.18.21 용어집(메서드 이름 표기) <https://docs.greatexpectations.io/docs/reference/learn/terms/expectation>
   - Bitol ODCS v3.2.0 Data Quality — 라이브러리 지표 <https://bitol-io.github.io/open-data-contract-standard/latest/data-quality/>
   - OpenLineage Object Model — 입력 데이터셋의 `dataQualityMetrics`(행 수·NULL 수·고유값 수 등)·`dataQualityAssertions` facet <https://openlineage.io/docs/spec/object-model>
 - 실험 목록

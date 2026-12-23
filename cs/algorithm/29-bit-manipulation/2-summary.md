@@ -202,7 +202,7 @@ mask = 5 = 101(2):
 
 - **권한·옵션 플래그** — 파일 권한 `rwx`, 소켓 옵션, GUI 스타일 플래그처럼 "여러 켜짐/꺼짐"을 정수 하나에 담고 `|`·`&`로 검사한다. 표현만 쓰는 자리다(정답 B절 "플래그" 참고).
 - **비트셋·비트맵** — [data-structure/18-bitset](../../data-structure/18-bitset/2-summary.md). DB의 비트맵 인덱스, 블룸 필터([data-structure/11-bloom-filter](../../data-structure/11-bloom-filter/2-summary.md))가 비트 배열이다. 체(28번)의 합성수 표도 비트 배열로 바꾸면 메모리가 8분의 1이 된다(원본 impl은 `boolean[]`).
-- **비트마스크 DP** — [22-dp-advanced](../22-dp-advanced/2-summary.md)의 외판원과 같은 코드. 집합 분할·배정 문제에서 `(sub-1) & mask` 순회가 쓰인다.
+- **비트마스크 DP** — [22-dp-advanced](../22-dp-advanced/2-summary.md)의 외판원과 같은 문제·같은 상태다. 코드는 다르다 — 22번은 재귀에 메모를 붙였고 여기는 작은 mask부터 반복문으로 채운다. 집합 분할·배정 문제에서 `(sub-1) & mask` 순회가 쓰인다.
 - **해시·난수·체크섬** — 시프트와 XOR로 비트를 섞는다. Java `HashMap`의 해시 스프레딩(`HashMap.hash()`의 `h ^ (h >>> 16)`, JDK 8+)이 그 예다.
 - **네트워크 마스크** — IP 주소와 서브넷 마스크의 `&`, CIDR 접두사 계산. [data-structure/20-radix-trie](../../data-structure/20-radix-trie/2-summary.md)의 라우팅 조회가 비트 단위다.
 - **인구 수 세기(popcount)·최하위 비트** — `Integer.bitCount`는 HotSpot에서 CPU의 `POPCNT` 명령 인트린식으로 바뀔 수 있고(CPU가 지원할 때), `Integer.lowestOneBit`는 곧 `i & -i`다. 펜윅 트리([data-structure/17-fenwick-tree](../../data-structure/17-fenwick-tree/2-summary.md))의 `i & -i`가 같은 트릭이다.
@@ -233,9 +233,9 @@ mask = 5 = 101(2):
   다만 계측기는 반복 횟수만 세므로, 꽉 찬 경우의 "동률"은 실제로는 트릭이 지는 쪽에 가깝다 — 무엇을 세는지가 결론을 정한다.
 - **비트마스크 DP가 순열을 접는다.**\
   n=10에서 상태 157배, 전이 314배 절약.\
-  n=12면 3,543배 — 격차가 폭발하지만 DP도 대략 4.9배씩 는다(지수).
+  n=12면 3,543배 — 격차가 폭발하지만 DP도 n이 2 늘 때마다 약 5배씩 는다(연 상태 449 → 2,305 → 11,265 — 지수).
 - **상한 ≠ 실측.**\
-  n=12에서 상한 2ⁿ×n = 49,152, 실제 훑은 칸 24,576(0번 없는 mask 건너뜀), 실제 연 상태 11,265.\
+  n=12에서 상한 2ⁿ×n = 49,152, 실제 훑은 칸 24,576(0번 없는 mask 건너뜀), 실제 연 상태 11,265(= 11 × 2¹⁰ + 1 — 모든 도시 사이에 길이 있으면 비용 값과 상관없이 정해지는 수다).\
   상한을 그대로 비용으로 쓰면 4배 넘게 과대평가한다.
 
 ## 장애 시나리오와 대처
@@ -282,7 +282,7 @@ mask = 5 = 101(2):
 
 - 선행 — [21-dp-basics](../21-dp-basics/2-summary.md): 겹치는 부분 문제 — 이름이 집합이라 비트가 필요했을 뿐.
 - 선행 — [13-backtracking](../13-backtracking/2-summary.md): 순열 완전 탐색 쪽 대조군.
-- 이웃 — [22-dp-advanced](../22-dp-advanced/2-summary.md): 같은 외판원 코드를 상태 설계 관점에서.
+- 이웃 — [22-dp-advanced](../22-dp-advanced/2-summary.md): 같은 외판원 문제를 상태 설계 관점에서(그쪽은 재귀 + 메모).
 - 이웃 — [28-number-theory](../28-number-theory/2-summary.md): 이진 거듭제곱이 지수의 비트를 읽는다.
 - 이웃 — [data-structure/18-bitset](../../data-structure/18-bitset/2-summary.md) · [data-structure/17-fenwick-tree](../../data-structure/17-fenwick-tree/2-summary.md): 비트 배열과 `i & -i`.
 - 영역 표 — [algorithm/curriculum.md](../curriculum.md) `32-bit-manipulation` (선행 `02-asymptotic-analysis`).

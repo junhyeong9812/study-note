@@ -248,6 +248,6 @@ void price_change_is_visible_within_one_second() throws Exception {
 - 글·문서
   - ISO/IEC 25010:2023 "Product quality model" — 9특성·하위 특성 정의는 iso25000.com 해설 페이지로 확인(ISO 공식 열람 불가) <https://iso25000.com/index.php/en/iso-25000-standards/iso-25010>
   - Rick Kazman·Mark Klein·Paul Clements, "ATAM: Method for Architecture Evaluation", CMU/SEI-2000-TR-004, 2000-08 — 9단계, 효용 트리와 (H,M) 우선순위, 민감점·맞교환점 정의 <https://insights.sei.cmu.edu/documents/629/2000_005_001_13706.pdf>
-  - Len Bass·Paul Clements·Rick Kazman, 『Software Architecture in Practice』 2판 4장 "Understanding Quality Attributes" — 품질 속성 시나리오 6요소(강의용 사본으로 열람). 최신판의 장 번호·변경 내용은 확인하지 못했다 [?] <https://wstomv.win.tue.nl/edu/2ii45/year-0910/Software_Architecture_in_Practice_2nd_Edition_Chapter4.pdf>
+  - Len Bass·Paul Clements·Rick Kazman, 『Software Architecture in Practice』 2판 4장 "Understanding Quality Attributes" — 품질 속성 시나리오 6요소(강의용 사본으로 열람). 4판(2021)에서는 3장 "Understanding Quality Attributes"의 3.3절 "Specifying Quality Attribute Requirements: Quality Attribute Scenarios"로 옮겨졌다(O'Reilly 목차로 장·절 제목만 확인, 4판 본문은 열지 못했다) <https://wstomv.win.tue.nl/edu/2ii45/year-0910/Software_Architecture_in_Practice_2nd_Edition_Chapter4.pdf>
 - 실험 목록
   - 캐시 TTL 0·10·100·1000ms에서 평균·p99·낡은 값 비율·읽기당 DB 호출 — `scratchpad/sd/45/e46/CacheTradeoff.java`, JDK 21.0.12 temurin `--cpus=2`, 3회 실행

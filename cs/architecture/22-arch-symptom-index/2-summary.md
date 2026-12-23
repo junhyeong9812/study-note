@@ -319,7 +319,7 @@ exit=135
 | 한가할 때도 코어 수만큼 CPU 사용, `cpu.stat`의 `nr_throttled` 증가 | busy polling·스핀 대기 | 폴링 설정, 소비자 스레드의 CPU | [15-4](../15-io-devices-interrupts-dma/2-summary.md) |
 | 저부하 p50이 오히려 높고 NIC 인터럽트 수는 크게 줄음 | 병합 대기 시간이 지연에 더해짐 | `ethtool -c <if>`의 `rx-usecs`·adaptive | [15-5](../15-io-devices-interrupts-dma/2-summary.md) |
 
-- SSD 톱니는 이 영역 leaf가 아니라 [systems/nand-flash](../../systems/nand-flash/2-summary.md)(커리큘럼 17 자리)가 메커니즘을 맡는다. 그 노트의 "평소 100µs가 GC와 겹치면 수 ms" 같은 수치는 그 노트 안에서 출처가 밝혀져 있지 않다. 이 색인은 OSTEP 44.4·44.8의 정성적 서술(지우기가 수 ms, GC는 비쌈)까지만 근거로 쓴다.
+- SSD 톱니는 이 영역 leaf가 아니라 [systems/nand-flash](../../systems/nand-flash/2-summary.md)(커리큘럼 17 자리)가 메커니즘을 맡는다. 그 노트도 스파이크의 크기를 "페이지 읽기는 수십 µs인데 블록 지우기는 수 ms"(OSTEP 44장)까지만 적고, 실제 폭은 장치마다 다르다고 둔다. 이 색인도 OSTEP 44.4·44.8의 정성적 서술(지우기가 수 ms, GC는 비쌈)까지만 근거로 쓴다.
 - 쓰기 증폭을 줄이는 쪽(순차 append·세그먼트 통째 삭제·TRIM·여유 공간)이 톱니를 줄이는 방향이라는 것은 nand-flash §8·§10의 설명이다. 이 호스트에서 톱니를 재현하지는 않았다(장시간 쓰기 부하가 실험 상한을 넘는다).
 
 ### 9. 가끔 멈추거나 가끔 틀린다 — 일관성·회로·투기 실행
@@ -354,7 +354,7 @@ exit=135
 - **결정 트리**: 각 절의 트리는 "가장 싼 관찰로 후보를 반으로 가르는" 순서다. 종료 코드 → 메시지 → 기계 정보 → 값의 16진 → 비율 측정 순으로 비용이 커진다.
 - **비율 측정(두 배 실험)**: 크기·스레드 수·입력 순서 하나만 바꿔 시간 비율을 본다. 같은 방법을 알고리즘 영역은 복잡도 판정에 쓴다([algorithm/42](../../algorithm/42-alg-symptom-index/2-summary.md) 1절). 이 영역은 캐시 계층의 꺾임(11-1)·충돌(12-2)·분기 예측(18-1)을 가르는 데 쓴다.
 - **2의 보수·16진 해석**: 로그의 거대한 값·음수를 비트로 다시 읽는 일([01](../01-number-systems-twos-complement/2-summary.md)).
-- 관련 색인: [os/37](../../os/37-os-symptom-index/2-summary.md)(종료 코드·errno) · [math/16](../../math/16-math-symptom-index/2-summary.md)(합계 불일치의 수학) · [algorithm/42](../../algorithm/42-alg-symptom-index/2-summary.md)(복잡도) · [data-structure/43](../../data-structure/43-ds-symptom-index/2-summary.md) · [database/56](../../database/56-db-symptom-index/2-summary.md)(`1366`·`1292` 등 DB 오류 코드) · [network/52](../../network/52-network-symptom-index/2-summary.md)
+- 관련 색인: [os/37](../../os/37-os-symptom-index/2-summary.md)(종료 코드·errno) · [math/16](../../math/16-math-symptom-index/2-summary.md)(합계 불일치의 수학) · [algorithm/42](../../algorithm/42-alg-symptom-index/2-summary.md)(복잡도) · [data-structure/43](../../data-structure/43-ds-symptom-index/2-summary.md) · [database/56](../../database/56-db-symptom-index/2-summary.md)(`1292` 등 DB 오류 코드) · [network/52](../../network/52-network-symptom-index/2-summary.md)
 
 ## 적용 — 풀어나가는 법
 

@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 이름을 조립하라 (연결)
+1. 이름을 조립하라 (연결)
 
 아래 시그니처에 맞는 **표준 인터페이스 이름**을 대라. 없으면 "없다"라고 답하라.
 
@@ -18,7 +18,7 @@
 - `int` 를 받아 `long` 을 준다?
 - 인자 셋을 받아 하나를 준다?
 
-### 2. 이름 규칙의 축은 무엇인가 (왜)
+2. 이름 규칙의 축은 무엇인가 (왜)
 
 - `Function` 이 아니라 `Predicate` 가 되는 조건은 무엇인가?
 - `Function` 이 아니라 `Operator` 가 되는 조건은 무엇인가?
@@ -27,14 +27,14 @@
 - `ObjIntConsumer` 는 무엇을 받는가?
 - `java.util.function` 에 인터페이스가 모두 몇 개인가?
 
-### 3. 메서드 이름 (경계)
+3. 메서드 이름 (경계)
 
 - `Function` · `Predicate` · `Supplier` · `Consumer` 의 SAM 이름은 각각 무엇인가?
 - `IntUnaryOperator` 의 SAM 이름은 `apply` 인가?
 - `IntSupplier` 의 SAM 이름은 무엇인가?
 - 기본형을 **내놓는** 인터페이스의 메서드 이름 규칙 한 줄은 무엇인가?
 
-### 4. `andThen` 과 `compose` (예측)
+4. `andThen` 과 `compose` (예측)
 
 ```java
 Function<Integer, Integer> plus1  = n -> n + 1;
@@ -49,7 +49,7 @@ System.out.println(plus1.compose(times2).apply(5));
 - `Consumer.andThen` 은 단락 평가하는가? 그 이유는?
 - `Predicate.not(...)` 은 어느 버전부터인가?
 
-### 5. 있는 조합 메서드와 없는 것 (경계)
+5. 있는 조합 메서드와 없는 것 (경계)
 
 - `BiFunction` 에 `compose` 가 있는가? 없다면 그 이유는 무엇인가?
 - `Supplier` 에 조합 메서드가 몇 개 있는가?
@@ -57,7 +57,7 @@ System.out.println(plus1.compose(times2).apply(5));
 - `Predicate` 의 static 메서드 둘은 무엇인가?
 - `Function.identity()` 를 두 번 부르면 `==` 가 참인가? 그것은 보장인가?
 
-### 6. ★ 박싱이 바이트코드에 어떻게 보이나 (예측)
+6. ★ 박싱이 바이트코드에 어떻게 보이나 (예측)
 
 ```java
 Predicate<Integer> boxed = n -> n > 0;
@@ -72,7 +72,7 @@ IntUnaryOperator           fPrim  = n -> n + 1;
 - 이 차이가 기본형 특화가 존재하는 이유와 어떻게 이어지는가?
 - 이 관찰로 **성능이 얼마나 차이 나는지** 말할 수 있는가?
 
-### 7. `@FunctionalInterface` 가 세는 것 (경계)
+7. `@FunctionalInterface` 가 세는 것 (경계)
 
 ```java
 @FunctionalInterface
@@ -91,14 +91,14 @@ interface Mixed {
 - 추상 메서드를 둘로 늘리면 에러 메시지는 무엇이며 **어느 줄**을 가리키는가?
 - 추상 메서드를 0개로 만들면 메시지는 무엇인가?
 
-### 8. 애너테이션을 안 붙이면 (왜)
+8. 애너테이션을 안 붙이면 (왜)
 
 - `@FunctionalInterface` 없이 추상 메서드가 하나인 인터페이스에 람다를 넣을 수 있는가?
 - 추상 메서드가 둘인 인터페이스에 람다를 넣으면 어떤 에러가 나는가?
 - 애너테이션이 있을 때와 없을 때 **에러가 나는 시점**이 어떻게 다른가?
 - 그래서 언제 붙여야 하는가?
 
-### 9. ★ 검사 예외를 던지는 람다 (예측)
+9. ★ 검사 예외를 던지는 람다 (예측)
 
 ```java
 Function<String, String> read = p -> Files.readString(Path.of(p));   // IOException
@@ -112,7 +112,7 @@ Callable<String>         c    = () -> Files.readString(p);
 - 통상적 우회 두 단계는 무엇인가?
 - 그 우회의 대가는 무엇인가?
 
-### 10. 오버로드와 void 호환 (경계)
+10. 오버로드와 void 호환 (경계)
 
 ```java
 static void run(Consumer<String> c) { ... }
@@ -126,14 +126,14 @@ run(list::add);
 - 식 본문과 블록 본문에서 void 호환 규칙이 어떻게 달라지는가?
 - 이 사고를 막는 설계 규칙 한 줄은 무엇인가?
 
-### 11. `UnaryOperator` 와 `Function` (경계)
+11. `UnaryOperator` 와 `Function` (경계)
 
 - `UnaryOperator<String>` 을 `Function<String,String>` 변수에 넣을 수 있는가?
 - 반대는 되는가? 에러 메시지는 무엇인가?
 - 같은 람다(`s -> s.toUpperCase()`)를 둘 중 어느 타입으로 선언해도 컴파일되는가?
 - API 파라미터로는 어느 쪽이 넓게 받는가?
 
-### 12. 버전과 이 패키지의 변화 (연결)
+12. 버전과 이 패키지의 변화 (연결)
 
 - `java.util.function` 의 인터페이스들은 어느 버전부터인가 — 근거는 어디서 읽었나?
 - 8 이후에 이 패키지에 추가된 것은 무엇인가?

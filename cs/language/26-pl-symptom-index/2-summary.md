@@ -89,12 +89,12 @@
 
 | 보이는 것 (예외·로그·지표) | 원인 후보 (언어·런타임) | 첫 확인 (명령·플래그) | leaf |
 |---|---|---|---|
-| `java.lang.NoSuchMethodError: 'java.lang.String com.x.Money.fmt(long, java.lang.String)'`, 기동·테스트는 통과, 그 기능을 처음 쓸 때 500, 스택 맨 위가 라이브러리 내부 | 호출 지점은 컴파일 때 본 **서술자**(이름 + 인자·반환 타입)로 실행 때 메서드를 다시 찾는다. 실행 경로에 낮은 판이 올라왔다(Maven "가까운 쪽" 규칙, 클래스패스 앞의 jar가 이김). 19 실험에서 두 버전을 다 올려도 먼저 나온 jar 하나만 쓰였다 | `java -verbose:class … \| grep Money`(어느 jar에서 왔나), `javap -c`로 호출 지점의 서술자, `mvn dependency:tree -Dincludes=…`·`gradle dependencyInsight` | [19-1](../19-modules-and-dependency-resolution/2-summary.md) |
+| `java.lang.NoSuchMethodError: 'java.lang.String com.x.Money.fmt(long, java.lang.String)'`, 기동·테스트는 통과, 그 기능을 처음 쓸 때 500, 스택 맨 위가 라이브러리 내부 | 호출 지점은 컴파일 때 본 **서술자**(이름 + 인자·반환 타입)로 실행 때 메서드를 다시 찾는다. 실행 경로에 낮은 판이 올라왔다(Maven "가까운 쪽" 규칙, 클래스패스에서 앞에 놓인 jar가 쓰임). 19 실험에서 두 버전을 다 올려도 먼저 나온 jar 하나만 쓰였다 | `java -verbose:class … \| grep Money`(어느 jar에서 왔나), `javap -c`로 호출 지점의 서술자, `mvn dependency:tree -Dincludes=…`·`gradle dependencyInsight` | [19-1](../19-modules-and-dependency-resolution/2-summary.md) |
 | `java.lang.NoClassDefFoundError: com/x/Money` + `Caused by: java.lang.ClassNotFoundException: com.x.Money`, IDE에서는 됨 | 컴파일 경로에는 있고 실행 경로에는 없음(`provided`·`compileOnly`, 셰이딩 누락) | 패키징 결과 `jar tf`에 그 클래스가 있나 | [19-2](../19-modules-and-dependency-resolution/2-summary.md) |
 | 예외 없음. 설정을 등록했는데 다른 모듈은 "없음", `instanceof`가 false, `npm ls <pkg>`에 같은 이름이 두 경로 | 범위가 겹치지 않아 중첩 설치 → 모듈 객체가 둘(19 실험 2 `same module object? false`) | `npm ls <pkg>` | [19-5](../19-modules-and-dependency-resolution/2-summary.md) |
 | JVM에서는 통과, 네이티브 바이너리에서만 `ClassNotFoundException`·`NoSuchMethodException`·`MissingReflectionRegistrationError` | AOT 빌더는 빌드 때 보이는 호출 그래프만 넣는다. 이름이 설정·DB·요청에서 오는 리플렉션은 그래프에 안 보인다. 클래스가 다른 경로로 들어가 있어도 리플렉션 등록이 없으면 조회가 실패한다 | 실패한 클래스 이름이 문자열에서 오나, `reachability-metadata.json`에 있나 | [24-1](../24-aot-native-image-and-startup/2-summary.md) · [01-2](../01-compile-interpret-jit/2-summary.md) |
 | 네이티브 이미지에 `--spring.profiles.active=prod`를 줬는데 dev 빈 구성 | 닫힌 세계에서는 빈 정의가 실행 중 바뀔 수 없다(Spring Boot 문서) | `@ConditionalOnProperty`·프로필별 빈이 있나 | [24-5](../24-aot-native-image-and-startup/2-summary.md) |
-| AOT 캐시(JDK 24+, JEP 483)·CDS를 붙였는데 시작 시간이 그대로, 오류 없음 | JDK 판·클래스패스·모듈 옵션이 훈련 때와 다름. JEP 483: 못 쓰면 경고만 내고 계속 실행 | 배포 전 검증에서 `-XX:AOTMode=on`으로 실패하게, `-Xlog:class+load`의 아카이브 출처 수 | [24-6](../24-aot-native-image-and-startup/2-summary.md) |
+| AOT 캐시(JDK 24+, JEP 483)·CDS를 붙였는데 시작 시간이 그대로, 오류 없음 | JDK 판·클래스패스·모듈 옵션이 훈련 때와 다름. JEP 483: 못 쓰면 경고만 내고 계속 실행 | 배포 전 검증에서 `-XX:AOTMode=on`(JDK 27부터는 `-XX:AOTMode=required`)으로 실패하게, `-Xlog:class+load`의 아카이브 출처 수 | [24-6](../24-aot-native-image-and-startup/2-summary.md) |
 
 - 처방의 방향: 판을 하나로 묶는다(`dependencyManagement`·BOM, Gradle 제약, npm `overrides`). 한 판으로 못 맞추면 셰이딩으로 격리한다. 네이티브는 리플렉션을 상수 인자·명시 분기로 바꾸고, 그 경로를 네이티브 통합 테스트에 넣는다.
 
@@ -188,7 +188,7 @@ NPE는 **문구로 두 갈래**다. JEP 358의 상세 메시지(`Cannot invoke "
 
 ### 5. 메모리가 차오른다 — `GC overhead limit exceeded`·OOM·GC 멈춤·누수
 
-먼저 **GC 뒤 힙 바닥선**을 본다. 바닥선이 회차마다 오르면 산 데이터가 느는 것(누수·무한 큐), 바닥선은 평평한데 멈춤이 길면 수집 방식·크기 문제다.
+먼저 **GC 뒤 힙 바닥선**을 본다. 바닥선이 회차마다 오르면 산 데이터가 느는 것(누수·무한 큐), 바닥선은 그대로인데 멈춤이 길면 수집 방식·크기 문제다.
 
 ```text
   메모리·GC 증상
@@ -235,7 +235,7 @@ NPE는 **문구로 두 갈래**다. JEP 358의 상세 메시지(`Cannot invoke "
 | `multiprocessing`으로 바꾼 뒤 워커 수만큼 메모리 → OOMKilled | 프로세스마다 인터프리터·모듈·데이터, 인자는 pickle 복사 | 워커 수 × 프로세스당 RSS | [15-3](../15-gil-and-runtime-constraints/2-summary.md) |
 | `(Evacuation Failure)` 몇 번 → `Pause Full (G1 Compaction Pause) 511M->205M`(11 실험 2) | 산 데이터(200MB)가 힙(512MB)에 비해 크고, 회수가 할당을 못 따라감 — 이 로그는 `Prepare Mixed`·`Mixed`가 이미 시작된 뒤에 실패했다(마킹 시점은 로그로 따로 확인). 같은 실험에서 힙 1GiB면 Full GC 0 | GC 로그의 `Evacuation Failure` 태그, 산 데이터 크기 | [11-3](../11-gc-tuning-and-gc-logs/2-summary.md) |
 | GC 원인 `G1 Humongous Allocation`, `Humongous regions: X->Y`(11 실험 3: 600KB 배열 → GC 35~38회 중 35~37회가 이 원인, 나머지는 소스 실행기의 컴파일 중 GC라는 해석) | 영역 절반 이상 객체는 연속 영역을 통째로 씀 | 큰 배열·버퍼를 요청마다 새로 만드나, `G1HeapRegionSize` | [11-4](../11-gc-tuning-and-gc-logs/2-summary.md) |
-| 1 vCPU·1GiB대 파드로 줄인 뒤 p99 악화, 로그 첫 줄 `Using Serial`(11 실험 1: 2 CPU·1791MiB까지 Serial) | 서버급 판정(CPU ≥ 2, 메모리 ≥ 1792MB)에서 떨어져 기본 수집기가 바뀜 | `-Xlog:gc` 첫 줄 | [11-5](../11-gc-tuning-and-gc-logs/2-summary.md) |
+| 1 vCPU·1GiB대 파드로 줄인 뒤 p99 악화, 로그 첫 줄 `Using Serial`(11 실험 1: 2 CPU·1791MiB까지 Serial) | 서버급 판정(CPU ≥ 2, 메모리 ≥ 1792MB)에서 떨어져 기본 수집기가 바뀜(JDK 26까지 — JDK 27부터는 지정하지 않으면 늘 G1, JEP 523) | `-Xlog:gc` 첫 줄 | [11-5](../11-gc-tuning-and-gc-logs/2-summary.md) |
 | 히스토그램 상위 `java.lang.Long`(개당 24B)·`[Ljava.lang.Object;`, 원소당 28B(12 실험 2) | 박싱 — 헤더 12B + 패딩 4B + 값 8B + 참조 4B. `long[]`은 8B | `jcmd <pid> GC.class_histogram \| head` | [12-1](../12-object-layout-and-allocation-reduction/2-summary.md) |
 | 트래픽 비례 Young GC 빈도·p99 상승(12 실험 3: 탈출 분석을 꺼 할당이 두 배가 되자 Young GC 11 → 21회) | 요청마다 임시 객체·박싱·큰 버퍼 → Eden이 빨리 참 | GC 로그로 할당률 계산(11번 §4), 할당 프로파일 | [12-2](../12-object-layout-and-allocation-reduction/2-summary.md) |
 | 풀 도입 뒤 Young GC 평균 2.4ms → 45~51ms, `Pause Young (Mixed)`·Full 등장(12 실험 4) | Old에 사는 풀 객체가 매 요청의 새 데이터를 가리켜, 짧게 살 데이터를 Young GC마다 산 객체로 살려 두고 결국 승격시킴 | 풀을 걷어 낸 판과 비교 | [12-3](../12-object-layout-and-allocation-reduction/2-summary.md) |
@@ -244,7 +244,7 @@ NPE는 **문구로 두 갈래**다. JEP 358의 상세 메시지(`Cannot invoke "
 | C: 응답에 다른 사용자 이름이 드물게 섞임, 크래시 없음 / `free(): double free detected` 후 exit 134 | use-after-free(해제 블록을 다른 할당이 재사용) / 두 곳이 같은 블록을 해제 | ASan 빌드(`heap-use-after-free`와 해제·할당 위치 스택), [os/11](../../os/11-heap-allocation/2-summary.md) | [09-2](../09-memory-management-models/2-summary.md) · [09-3](../09-memory-management-models/2-summary.md) |
 | Rust 빌드 실패 `E0382` | 소유권 이동 뒤 원래 변수 사용 — 소유자가 하나라는 규칙 | 오류 색인의 설명, 빌림·`clone`·`Rc`로 바꿀지 | [09-4](../09-memory-management-models/2-summary.md) |
 
-- 처방의 방향: `GC overhead`·`Java heap space`는 누수로도, 일정한 산 데이터에 비해 힙이 작아서도 난다(Oracle 문제 해결 가이드). 메시지만으로 가르지 말고 Full GC 뒤 바닥선 추세로 가른다 — 오르면 누수, 평평하면 힙 부족([10-2](../10-garbage-collection/2-summary.md)). 알림은 OOM보다 Full GC 빈도·GC 시간 비율에 건다. 큐·캐시·메일박스에는 상한을 둔다.
+- 처방의 방향: `GC overhead`·`Java heap space`는 누수로도, 일정한 산 데이터에 비해 힙이 작아서도 난다(Oracle 문제 해결 가이드). 메시지만으로 가르지 말고 Full GC 뒤 바닥선 추세로 가른다 — 오르면 누수, 그대로면 힙 부족([10-2](../10-garbage-collection/2-summary.md)). 알림은 OOM보다 Full GC 빈도·GC 시간 비율에 건다. 큐·캐시·메일박스에는 상한을 둔다.
 - 운영 쪽 누수 분석 순서(덤프·지배자 트리)는 [reliability/37](../../reliability/37-memory-leak-and-heap-analysis/2-summary.md), cgroup OOM은 [os/13](../../os/13-oom-and-memory-limits/2-summary.md)이 정본이다.
 
 ### 6. CPU를 먹거나 느리다 — 정규식 CPU 100%·배포 직후 p99·처리량 바닥
@@ -319,7 +319,7 @@ NPE는 **문구로 두 갈래**다. JEP 358의 상세 메시지(`Cannot invoke "
 | Node 보고서 생성 API가 돌 때 다른 API도 멈춤 | JS는 이벤트 루프 스레드 하나에서 CPU 작업을 함 — GIL과 같은 모양의 런타임 제약 | 그 API의 동기 CPU 시간 | [15-5](../15-gil-and-runtime-constraints/2-summary.md) |
 | 가상 스레드로 바꿨는데 처리량이 낮고 CPU는 놂, 덤프에서 `ForkJoinPool-1-worker-*`가 모두 `synchronized` 안 블로킹 호출 | JDK 21~23: `synchronized` 안 블로킹은 언마운트가 안 돼 캐리어(기본 CPU 수)까지 잠듦. 14 실험 2: 100ms 작업 100개가 5초 | `-Djdk.tracePinnedThreads=short`의 `reason:MONITOR`, JFR `jdk.VirtualThreadPinned` | [14-2](../14-concurrency-models/2-summary.md) |
 | 전환 뒤 `Connection is not available, request timed out` 같은 풀 대기 타임아웃 증가 | 가상 스레드는 동시 요청을 늘릴 뿐 DB 처리량은 그대로. 대기가 풀 앞으로 옮겨감 | 동시 요청 수 vs 풀 크기 | [14-3](../14-concurrency-models/2-summary.md) |
-| 외부 API가 느린 날 무관한 비동기 작업·병렬 스트림까지 느림, 덤프의 `ForkJoinPool.commonPool-worker-*`가 전부 소켓 읽기·`sleep`·`park` | executor 없는 `supplyAsync`·병렬 스트림이 공용 풀(기본 코어 수 − 1)을 나눠 씀. 단 공용 풀 병렬도가 2 미만이면 `CompletableFuture`의 async 메서드는 작업마다 새 스레드를 만든다(Java 21 API 문서). 16 실험 3: 코어 4개로 보일 때(병렬도 3) 가벼운 작업이 1001~1002ms 대기, 코어 2개로 보일 때(병렬도 1 → 작업마다 새 `Thread-N`)는 1~2ms | `supplyAsync`에 executor 인자가 있나, 운영과 같은 코어 수로 시험 | [16-2](../16-concurrency-design-patterns/2-summary.md) |
+| 외부 API가 느린 날 무관한 비동기 작업·병렬 스트림까지 느림, 덤프의 `ForkJoinPool.commonPool-worker-*`가 전부 소켓 읽기·`sleep`·`park` | executor 없는 `supplyAsync`·병렬 스트림이 공용 풀(기본 코어 수 − 1)을 나눠 씀. 단 JDK 24까지는 공용 풀 병렬도가 2 미만이면 `CompletableFuture`의 async 메서드가 작업마다 새 스레드를 만든다(Java 21 API 문서). JDK 25부터는 병렬도와 상관없이 늘 공용 풀에서 돈다(JDK 25 릴리스 노트 JDK-8319447). 16 실험 3(JDK 21): 코어 4개로 보일 때(병렬도 3) 가벼운 작업이 1001~1002ms 대기, 코어 2개로 보일 때(병렬도 1 → 작업마다 새 `Thread-N`)는 1~2ms | `supplyAsync`에 executor 인자가 있나, 운영과 같은 코어 수로 시험 | [16-2](../16-concurrency-design-patterns/2-summary.md) |
 | 종료 신호 뒤 워커가 안 끝나 배포가 멈춤, 덤프에서 `RUNNABLE`로 같은 루프. C는 `-O2`만 멈추고 기계어가 자기 자신으로 `jmp` | 플래그 읽기·쓰기 사이에 happens-before 없음(race). Java는 JIT가 읽기를 루프 밖으로 빼도 되고(JLS 17.3), C는 race 자체가 UB(N1570 5.1.2.4) | 플래그 필드에 `volatile`·`_Atomic`이 있나, `objdump -d`의 루프 | [13-1](../13-language-memory-model/2-summary.md) · [22-3](../22-ir-and-optimization/2-summary.md) |
 
 - 처방의 방향: 루프·캐리어·공용 풀에서는 기다리지도 오래 계산하지도 않는다. 블로킹에는 전용 executor(또는 가상 스레드 executor), CPU 작업은 `worker_threads`·프로세스·별도 서비스, 하류 동시성은 세마포어로 제한한다.
@@ -387,7 +387,7 @@ NPE는 **문구로 두 갈래**다. JEP 358의 상세 메시지(`Cannot invoke "
 | 스택 없는 NPE를 "원인 불명"으로 닫음 | 스택이 생략된 것일 뿐이다 | 첫 발생 로그, `-XX:-OmitStackTraceInFastThrow`로 재현 |
 | `StackOverflowError`에 `-Xss`만 키움 | 한계가 옮겨갈 뿐이다(03 실험: 8MB도 50,000단계에서 실패) | 깊이 상한, 반복문 + 명시적 스택 |
 | `GC overhead limit exceeded`에 `-XX:-UseGCOverheadLimit` | 죽는 시점만 늦어진다 | 바닥선 추세 + 힙 덤프로 붙잡는 쪽 |
-| 정규식 CPU 100%에 인스턴스만 늘림 | 같은 입력이 새 인스턴스도 같은 방식으로 묶는다(해석) | 규칙 끄기·롤백, 입력 길이 상한, 패턴·엔진 교체 |
+| 정규식 CPU 100%에 인스턴스만 늘림 | 같은 입력이 새 인스턴스의 코어도 같은 방식으로 붙잡는다(해석) | 규칙 끄기·롤백, 입력 길이 상한, 패턴·엔진 교체 |
 | async 정지에 루프·캐리어 수를 늘림 | 막는 코드가 그대로면 늘린 쪽도 막힌다(해석) | 블로킹·계산을 루프 밖으로 |
 | "릴리스만 이상하다"를 컴파일러 버그로 단정 | 대개 UB다 | UBSan·ASan, `-O0`/`-O2` 결과 비교 |
 
@@ -507,14 +507,14 @@ money 없이 실행:     Exception in thread "main" java.lang.NoClassDefFoundErr
 - **현상**: `GC overhead limit exceeded` 뒤 수집기를 G1으로 바꿨더니 메시지가 `Java heap space`로 바뀌었고 장애는 그대로다.
 - **보이는 형태**: Full GC 뒤 바닥선이 회차마다 오른다. 10 실험 2에서도 같은 누수가 Parallel에서는 `GC overhead limit exceeded`, G1에서는 `Java heap space`로 죽었다.
 - **원인**: 메시지는 수집기의 판정 방식이고, 원인은 산 데이터 증가(static 컬렉션·무한 큐 — [10-3](../10-garbage-collection/2-summary.md)·[16-1](../16-concurrency-design-patterns/2-summary.md))다.
-- **대처**: 바닥선 추세로 누수인지(오름)·힙 부족인지(평평)를 먼저 가르고, 오르면 힙 덤프의 지배자 트리로 붙잡는 필드를 찾아 확정한다. 수집기 선택은 그다음이다([11](../11-gc-tuning-and-gc-logs/2-summary.md)).
+- **대처**: 바닥선 추세로 누수인지(오름)·힙 부족인지(그대로)를 먼저 가르고, 오르면 힙 덤프의 지배자 트리로 붙잡는 필드를 찾아 확정한다. 수집기 선택은 그다음이다([11](../11-gc-tuning-and-gc-logs/2-summary.md)).
 
 ### 4. "모든 API가 느리다"를 트래픽 증가로 읽고 증설
 
 - **현상**: 무관한 API까지 같이 느려져 인스턴스를 두 배로 늘렸는데 개선이 없다.
 - **보이는 형태**: 인스턴스마다 코어 하나만 100%(이벤트 루프), 또는 `ForkJoinPool.commonPool-worker-*`가 전부 소켓 읽기 중. 요청 수는 평소와 같다.
 - **원인**: 공유 실행 자원 하나가 막혔다 — 루프 위 동기 계산([14-1](../14-concurrency-models/2-summary.md)), 공용 풀 블로킹([16-2](../16-concurrency-design-patterns/2-summary.md)), 또는 정규식 백트래킹([02-1](../02-lexing-and-regular-languages/2-summary.md)).
-- **대처**: 요청 수와 지연의 상관부터 본다. 요청 수가 같은데 다 느리면 증설보다 **막는 코드**를 찾는다(7절 첫 확인). 정규식이면 그 입력이 새 인스턴스도 묶는다.
+- **대처**: 요청 수와 지연의 상관부터 본다. 요청 수가 같은데 다 느리면 증설보다 **막는 코드**를 찾는다(7절 첫 확인). 정규식이면 그 입력이 새 인스턴스의 코어도 붙잡는다.
 
 ### 5. 배포 직후 p99를 코드 회귀로 오인해 롤백
 

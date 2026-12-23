@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 네 형태를 구분하라 (예측)
+1. 네 형태를 구분하라 (예측)
 
 ```java
 static int twice(int n) { return n * 2; }
@@ -19,7 +19,7 @@ Ex me = new Ex();
 - (b)와 (d)는 같은 `greet` 을 가리키는데 왜 함수 모양이 다른가?
 - `this::m` 과 `super::m` 은 어느 형태인가?
 
-### 2. 같은 `length` 인데 왜 다른가 (예측)
+2. 같은 `length` 인데 왜 다른가 (예측)
 
 ```java
 String fixed = "고정된 수신 객체";       // 9자
@@ -33,14 +33,14 @@ System.out.println(bound.get() + " / " + unbound.apply("abcde"));
 - `String::startsWith` 는 어떤 함수형 인터페이스가 되는가?
 - `Type::instanceM` 의 함수 모양을 한 줄 규칙으로 말하면?
 
-### 3. `Integer::compare` 와 `Integer::compareTo` (연결)
+3. `Integer::compare` 와 `Integer::compareTo` (연결)
 
 - 둘 다 `Comparator<Integer>` 에 들어가는가?
 - 각각 어느 형태인가?
 - `compare` 는 인자가 몇 개이고 `compareTo` 는 몇 개인가 — 그런데 왜 둘 다 비교자가 되는가?
 - `String::compareTo` 와 `Comparator.naturalOrder()` 의 정렬 결과는 같은가?
 
-### 4. 배열 생성자 참조 (예측)
+4. 배열 생성자 참조 (예측)
 
 ```java
 IntFunction<int[]>    a = int[]::new;
@@ -55,7 +55,7 @@ Object[] objs = Stream.of("가","나").toArray();
 - `arr` 와 `objs` 의 런타임 타입은 각각 무엇인가?
 - `toArray(String[]::new)` 를 쓰는 이유는 무엇인가?
 
-### 5. 컴파일러는 메서드 참조를 무엇으로 바꾸나 (예측)
+5. 컴파일러는 메서드 참조를 무엇으로 바꾸나 (예측)
 
 ```java
 Function<String, Integer> byRef    = String::length;
@@ -70,7 +70,7 @@ Supplier<StringBuilder> ctorRef    = StringBuilder::new;
 - 배열 생성자 참조만 합성 메서드가 생기는 이유는 무엇인가?
 - 이 차이가 스택트레이스에 어떻게 나타나는가?
 
-### 6. 어느 것이 컴파일 에러인가 (경계)
+6. 어느 것이 컴파일 에러인가 (경계)
 
 ```java
 // (A) Function<Integer, String> f = Integer::toString;
@@ -87,7 +87,7 @@ Supplier<StringBuilder> ctorRef    = StringBuilder::new;
 - (D)가 막히는 이유는 어느 언어 기능 때문인가?
 - (E)와 달리 컴파일되는 경우는 어떤 때인가?
 
-### 7. ★ 이 코드는 무엇을 출력하나 (예측)
+7. ★ 이 코드는 무엇을 출력하나 (예측)
 
 ```java
 static String target = null;
@@ -104,7 +104,7 @@ System.out.println(ref.get());
 - `target` 이 `null` 인 상태에서 `target::length` 를 쓰면 언제 터지는가?
 - 그때 스택트레이스의 맨 위 두 줄은 무엇인가?
 
-### 8. 메서드 참조가 오버로드를 모호하게 만든다 (경계)
+8. 메서드 참조가 오버로드를 모호하게 만든다 (경계)
 
 ```java
 static void run(Consumer<String> c) { ... }
@@ -117,7 +117,7 @@ run(list::add);
 - 에러 메시지는 무엇인가?
 - 고치는 방법 두 가지를 대라.
 
-### 9. 람다로 써야 하는 자리 (연결)
+9. 람다로 써야 하는 자리 (연결)
 
 - `s -> s.trim().length()` 를 메서드 참조로 쓸 수 있는가? 왜인가?
 - `x -> foo(x, 1)` 은 어떤가?
@@ -125,7 +125,7 @@ run(list::add);
 - 메서드 참조로 쓸 수 있는 람다의 조건을 한 줄로 말하면?
 - 메서드 참조가 **가능한데도** 람다를 써야 하는 자리는 어디인가?
 
-### 10. 세 JDK 에서 무엇이 달랐나 (경계)
+10. 세 JDK 에서 무엇이 달랐나 (경계)
 
 - 7번의 실행에서 17·21·25 가 달랐던 줄은 무엇인가?
 - 같았던 줄은 무엇인가?

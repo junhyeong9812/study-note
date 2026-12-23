@@ -254,7 +254,7 @@ python -v -c 'import app' 2>&1 | grep json                         # 어느 파�
 - **현상**: 테스트·기동은 통과했는데 운영에서 특정 기능을 처음 쓸 때 500이 난다.
 - **보이는 형태**: `java.lang.NoSuchMethodError: 'java.lang.String com.x.Money.fmt(long, java.lang.String)'`. 스택 맨 위가 라이브러리 내부다.
 - **원인**: B는 money 2.0에 맞춰 컴파일됐는데 실행 경로에는 1.0이 올라갔다. Maven의 "가까운 쪽" 규칙이 낮은 판을 골랐거나, 클래스패스에 두 버전이 있어 앞의 것이 이겼다(실험 1).
-- **대처**: `-verbose:class`로 실제 jar를 확인하고, 해석 트리로 누가 그 판을 끌어왔는지 본다. `dependencyManagement`로 판을 고정하고, 트리 안에서 판이 갈리면 빌드를 실패시킨다(Maven Enforcer `dependencyConvergence` 규칙: "트리 어디서나 의존성 판이 같아야 한다" <https://maven.apache.org/enforcer/enforcer-rules/dependencyConvergence.html>).
+- **대처**: `-verbose:class`로 실제 jar를 확인하고, 해석 트리로 누가 그 판을 끌어왔는지 본다. `dependencyManagement`로 판을 고정하고, 트리 안에서 판이 서로 다르면 빌드를 실패시킨다(Maven Enforcer `dependencyConvergence` 규칙: "트리 어디서나 의존성 판이 같아야 한다" <https://maven.apache.org/enforcer/enforcer-rules/dependencyConvergence.html>).
 
 ### 2. 실행 경로에서 jar 누락 → `NoClassDefFoundError`
 

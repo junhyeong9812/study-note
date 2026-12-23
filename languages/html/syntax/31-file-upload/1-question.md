@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `accept` 셋 · 파일 셋 · 넣는 길 셋 (예측)
+1. `accept` 셋 · 파일 셋 · 넣는 길 셋 (예측)
 
 ```html
 <!-- html29b-31-accept.html -->
@@ -69,7 +69,7 @@ window.__종합 = 결과 => {
 - 넣은 뒤 `validity.valid` 가 `false` 인 칸은 몇 개인가? `change` 이벤트의 `isTrusted` 는?
 - `t2.png` 의 부분 `Content-Type` 은?
 
-### 2. 파일 칸이 있는 폼 × `enctype` 셋 (예측)
+2. 파일 칸이 있는 폼 × `enctype` 셋 (예측)
 
 ```html
 <!-- html29b-31-enctype.html -->
@@ -104,7 +104,7 @@ window.__시도 = [
 
 - 세 폼 각각에서 서버의 `Content-Type` 과 본문(또는 부분), `f` 의 값은?
 
-### 3. `multiple` · 파일 둘 · `capture` 다섯 시도 (예측)
+3. `multiple` · 파일 둘 · `capture` 다섯 시도 (예측)
 
 ```html
 <!-- html29b-31-multiple.html -->
@@ -144,35 +144,35 @@ window.__시도 = [
 - 시도마다 고르기 창의 `mode` · `files.length` · 서버가 받은 부분 수와 `filename` 은?
 - `'capture' in HTMLInputElement.prototype` 과 `m3.capture` 는?
 
-### 4. `accept` 가 보장이 아닌 이유 (왜)
+4. `accept` 가 보장이 아닌 이유 (왜)
 
 - 명세가 `accept` 에 대해 UA 에게 요구하는 문장의 세기(must / should)는? File Upload 상태에 `accept` 로 된 제약(깃발)이 있나?
 
-### 5. urlencoded 에 파일 이름만 가는 이유 (왜)
+5. urlencoded 에 파일 이름만 가는 이유 (왜)
 
 - 명세의 어느 변환 단계가 `File` 을 글자로 바꾸나? 그 단계를 거치는 인코딩 둘은?
 
-### 6. 부분의 `Content-Type` 은 어디서 오나 (경계)
+6. 부분의 `Content-Type` 은 어디서 오나 (경계)
 
 - 글자 파일의 이름을 `.png` 로 두면 서버는 무엇을 받나? 서버가 형식을 가르려면 무엇을 봐야 하나?
 
-### 7. `multiple` 없는 칸에 파일 둘 (경계)
+7. `multiple` 없는 칸에 파일 둘 (경계)
 
 - 스크립트 길과 끌어다 놓기가 각각 무엇을 했나? 둘 다 지킨 명세 문장은?
 
-### 8. `capture` — 무시인가 못 잰 것인가 (경계)
+8. `capture` — 무시인가 못 잰 것인가 (경계)
 
 - 이 판이 `capture` 에 대해 잰 것과 못 잰 것은? WHATWG HTML 에서 `capture` 를 찾으면?
 
-### 9. 이 판이 못 본 한 가지 (경계)
+9. 이 판이 못 본 한 가지 (경계)
 
 - 「실제 운영체제 고르기 창은 `accept` 로 거른다 / 안 거른다」 중 이 판이 말할 수 있는 것은? 왜?
 
-### 10. 명세·구현·관찰 가르기 (연결)
+10. 명세·구현·관찰 가르기 (연결)
 
 - 「끌어다 놓기가 둘을 통째로 거절」·「고른 파일이 없으면 `application/octet-stream`」·「부분 형식이 확장자에서」·「거부 0 / 27」은 각각 어느 층인가?
 
-### 11. 정본 경계 긋기 (연결)
+11. 정본 경계 긋기 (연결)
 
 - `enctype` 여섯 칸 · 빈 파일 칸 · `FormData` 에 `File` 을 넣을 때의 `filename` · 받은 `File` 미리보기의 정본은?
 

@@ -144,8 +144,8 @@ process orders (batch 3) [CONSUMER] trace=436889 span=8ba34a links=[b55961/33ff8
 
 - *head 샘플링*: 트레이스 시작 시점에 남길지 정한다. 싸고 단순하다. 결정은 `sampled` 비트로 전파되어 트레이스 전체가 같이 남거나 같이 버려진다.
   - OpenTelemetry SDK 기본 샘플러는 `ParentBased(root=AlwaysOn)`이다(OTel 명세 SDK 환경 변수 `OTEL_TRACES_SAMPLER` 기본 `parentbased_always_on`). 즉 설정하지 않으면 전부 기록한다.
-  - `TraceIdRatioBased`는 trace ID로 결정적으로 정한다. 같은 SDK 구현이면 같은 ID에 같은 결정을 낸다. 단 정확한 알고리즘이 명세되지 않아 언어·버전이 다른 SDK 사이의 일치는 보장되지 않는다(OTel 명세 "Compatibility warnings for TraceIdRatioBased"). 명세 main은 이것을 `ProbabilitySampler`로 대체 예정(deprecated)이라고 적는다(2026-10-01 열람).
-  - Dapper 첫 버전은 모든 프로세스에 균일 확률 1/1024를 썼다. 트래픽이 적은 서비스는 중요한 사건을 놓칠 수 있어, 원하는 초당 트레이스 수로 확률을 조절하는 적응형 샘플링으로 옮겨 가는 중이라고 적었다.
+  - `TraceIdRatioBased`는 trace ID로 결정적으로 정한다. 같은 SDK 구현이면 같은 ID에 같은 결정을 낸다. 단 정확한 알고리즘이 명세되지 않아 언어·버전이 다른 SDK 사이의 일치는 보장되지 않는다(OTel 명세 "Compatibility warnings for TraceIdRatioBased"). 명세 main은 이것을 폐기 예정(deprecated)으로 두고 `ProbabilitySampler`를 대신 쓰라고 적는다. SDK 구현은 적어도 2027-01-01까지 원래 `TraceIdRatioBased`를 없애거나 동작을 바꾸지 않아야 하고, 그 뒤에는 같은 설정의 `ProbabilitySampler`로 조용히 바꾸기를 권한다(2026-12-23 열람).
+  - Dapper 첫 버전은 모든 프로세스에 균일 확률 1/1024를 썼다. 트래픽이 적은 서비스는 중요한 사건을 놓칠 수 있어, 원하는 단위 시간당 트레이스 수로 확률을 조절하는 적응형 샘플링으로 옮겨 가는 중이라고 적었다.
 - *tail 샘플링*: 트레이스가 끝난 뒤(또는 일정 시간 기다린 뒤) 내용을 보고 정한다. 에러·느린 트레이스를 골라 남길 수 있다.
   - OTel Collector contrib `tailsamplingprocessor`: 정책(`status_code`·`latency`·`probabilistic` 등), `decision_wait` 기본 30s, `num_traces` 기본 50000. **한 트레이스의 스팬이 모두 같은 수집기 인스턴스로 가야** 한다(README).
 

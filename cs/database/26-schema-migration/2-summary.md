@@ -85,7 +85,7 @@ ALTER TABLE t ADD COLUMN d int, ALGORITHM=INSTANT;
 ```
 
 - PG `lock_timeout`의 기본값은 0(끔)이다. MySQL `lock_wait_timeout`의 기본값은 31536000초다(두 값 모두 로컬 `SHOW`로 확인).
-- MySQL은 MDL 대기 초과도 행 락 대기 초과와 같은 **1205**로 보고한다. 에러 번호만 보고 "행 락 문제"라고 단정하면 안 된다.
+- MySQL은 MDL 대기 초과도 행 락 대기 초과와 같은 **1205**로 보고한다. 에러 번호만 보고 "행 락 문제"라고 단정하면 안 된다. 행 락 대기의 상한은 `innodb_lock_wait_timeout`(8.4 기본값 50초)이라는 다른 변수다(22번 노트).
 
 ### 2. 어떤 변경이 빠르고, 어떤 변경이 테이블을 다시 쓰나
 
@@ -122,7 +122,7 @@ MySQL 8.4 InnoDB (문서 Online DDL Operations + 로컬 재현):
 - 운영 팁: MySQL에서는 `ALGORITHM=INSTANT`(또는 `INPLACE, LOCK=NONE`)를 **명시**한다. 원하는 방식이 불가능하면 조용히 COPY로 떨어지지 않고 에러로 멈춘다.
 - PG에는 `ALGORITHM` 절이 없다. 스테이징에서 `pg_relation_filenode` 전후 비교로 재작성 여부를 확인한다.
 
-> 참고: 원본 §2 표의 "`NOT NULL` 컬럼 즉시 추가 → 테이블 전체 락 (DB·버전에 따라)"은 조건을 구체적으로 적을 수 있다. PostgreSQL 11 이후는 **비휘발(non-volatile) 기본값을 가진** `NOT NULL` 컬럼 추가가 재작성 없이 끝나고(문서 ALTER TABLE Notes, 위 표 3.8 ms), MySQL 8.4는 `INSTANT`로 추가한다. 다만 두 경우 모두 1절의 **락 대기**는 여전히 생긴다.
+> 참고: 원고 §2 표의 "`NOT NULL` 컬럼 즉시 추가 → 테이블 전체 락 (DB·버전에 따라)"은 조건을 구체적으로 적을 수 있다. PostgreSQL 11 이후는 **비휘발(non-volatile) 기본값을 가진** `NOT NULL` 컬럼 추가가 재작성 없이 끝나고(문서 ALTER TABLE Notes, 위 표 3.8 ms), MySQL 8.4는 `INSTANT`로 추가한다. 다만 두 경우 모두 1절의 **락 대기**는 여전히 생긴다.
 
 ### 3. 제약·인덱스는 "잠깐 잠그고, 검증은 따로"
 
@@ -136,7 +136,7 @@ MySQL 8.4 InnoDB (문서 Online DDL Operations + 로컬 재현):
 ```
 
 - 로컬 재현(PostgreSQL 17.11): `NOT VALID` 추가 직후 NULL `INSERT`는 즉시 거절됐다. 위반 행이 남은 상태의 `VALIDATE`는 `check constraint "name_nn" ... is violated by some row`로 실패했다. 정리 후 `VALIDATE`가 성공했고, 이어진 `SET NOT NULL`은 2.7 ms에 끝났다.
-- `NOT VALID`는 FOREIGN KEY와 CHECK에만 쓸 수 있다(문서).
+- PostgreSQL 17에서 `NOT VALID`는 FOREIGN KEY와 CHECK에만 쓸 수 있다(문서). 그래서 NOT NULL이 목표일 때 CHECK를 거쳐 간다. PostgreSQL 18부터는 NOT NULL 제약에도 `NOT VALID`를 붙일 수 있다(18 문서 ALTER TABLE).
 
 인덱스는 `CREATE INDEX CONCURRENTLY`다.
 - 쓰기를 막지 않는 대신 테이블을 두 번 스캔하고, 기존 트랜잭션이 끝나기를 기다린다. 트랜잭션 블록 안에서는 못 쓴다(문서 CREATE INDEX).

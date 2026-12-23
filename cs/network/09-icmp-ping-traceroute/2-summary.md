@@ -45,7 +45,7 @@ RFC 792도 ICMP가 IP를 신뢰성 있게 만드는 장치가 아니고, 오류 
 - ICMP는 IP 헤더의 protocol 번호 1로 실린다(RFC 792). 모양은 상위 프로토콜 같지만, RFC 792는 "IP의 일부이고 모든 IP 모듈이 구현해야 한다"고 적는다.
 - 오류 메시지에는 원래 패킷의 IP 헤더와 데이터 앞 64비트(8바이트)가 담긴다(RFC 792).
   - 8바이트면 TCP·UDP의 출발지·목적지 포트가 들어간다. 그래서 커널이 어느 연결의 일인지 찾을 수 있다.
-  - 라우터는 터널링 때문에 이것으로는 부족하다고 보고, ICMP 전체가 576바이트를 넘지 않는 선에서 가능한 한 많이 담아야 한다(SHOULD, RFC 1812 §4.3.2.3).
+  - RFC 1812는 터널링 때문에 8바이트로는 부족하다고 본다. 그래서 라우터는 ICMP 전체가 576바이트를 넘지 않는 선에서 원래 패킷을 가능한 한 많이 담아야 한다(SHOULD, RFC 1812 §4.3.2.3).
 
 ### 주요 메시지
 
@@ -100,7 +100,7 @@ RFC 1122 §3.2.2는 다음을 받았을 때 ICMP 오류를 보내면 **안 된�
 - RFC 9293은 ICMP 오류를 둘로 나눈다.
   - **소프트 오류**: Destination Unreachable code 0·1·5, Time Exceeded, Parameter Problem. 일시적일 수 있으므로 연결을 끊으면 **안 된다**(MUST-56). 앱에 알리는 것은 권장이다(SHLD-25).
   - **하드 오류**: Destination Unreachable code 2~4. 연결을 끊는 것이 권장이다(SHLD-26).
-  - 다만 code 4(frag needed)는 실제로는 PMTUD 신호로 쓰인다. 보낼 크기를 줄이라는 뜻이다(RFC 1191, 10번).
+  - 다만 code 4(frag needed)는 실제로는 PMTUD(경로 MTU 탐색) 신호로 쓰인다. 보낼 크기를 줄이라는 뜻이다(RFC 1191, 10번).
 - 그래서 연결 중 "host unreachable"을 한 번 받았다고 연결이 바로 끊기지는 않는다. 재전송을 계속하다가 결국 타임아웃으로 드러나는 경우가 많다.
 - 단, **연결 수립 중**(SYN을 보낸 뒤)에는 소프트 오류도 하드 오류처럼 다루는 구현이 널리 퍼져 있다고 RFC 9293 같은 절이 적는다. 그래서 `connect()`는 ICMP host unreachable을 받자마자 `EHOSTUNREACH`로 실패할 수 있다.
 
@@ -159,7 +159,7 @@ RFC 1122 §3.2.2는 다음을 받았을 때 ICMP 오류를 보내면 **안 된�
 
 - **점진적 탐색(TTL을 1씩 늘리기)** — 경로 길이를 모르므로 깊이를 1, 2, 3…으로 늘리며 한 단계씩 드러낸다. 깊이 제한을 늘려 가는 반복 심화(iterative deepening)와 같은 발상이다.
 - **해시 맵(요청-응답 짝짓기)** — ping은 (identifier, sequence) → 보낸 시각을 기억했다가 응답이 오면 RTT를 계산한다. traceroute도 probe(포트·TTL)와 돌아온 ICMP 안의 원래 헤더를 짝짓는다. 개념: [해시맵](../../data-structure/05-hashmap/2-summary.md).
-- **토큰 버킷(속도 제한)** — 리눅스는 `icmp_ratemask`에 해당하는 ICMP의 호스트 전체 전송량을 `icmp_msgs_per_sec`(기본 10000)과 버킷 크기 `icmp_msgs_burst`(기본 10000)로 제한한다(kernel ip-sysctl 문서 "token bucket").
+- **토큰 버킷(속도 제한)** — 리눅스는 `icmp_ratemask`에 해당하는 ICMP의 호스트 전체 전송량을 `icmp_msgs_per_sec`과 버킷 크기 `icmp_msgs_burst`로 제한한다(kernel ip-sysctl 문서 "token bucket"). 기본값은 리눅스 7.1부터 둘 다 10000이다. 7.0까지는 1000과 50이었다.
 - **역다중화(demultiplexing)** — ICMP 오류에 담긴 원래 헤더의 (프로토콜, 주소, 포트)로 소켓을 찾는다. TCP 연결 조회와 같은 키다.
 
 ## 적용 — 풀어나가는 법
@@ -183,8 +183,8 @@ ping -c 3 -t 1 8.8.8.8              # TTL=1: 첫 라우터가 Time Exceeded를 �
 ping -M do -s 1472 -c 3 10.0.1.10   # DF 켜고 1472+8+20 = 1500바이트 (MTU 시험, 10번)
 
 traceroute -n example.com           # 이름 풀이 없이 (빠름)
-traceroute -n -I example.com        # ICMP Echo 탐침
-traceroute -n -T -p 443 example.com # TCP SYN 443 탐침 (방화벽 우회)
+traceroute -n -I example.com        # ICMP Echo probe
+traceroute -n -T -p 443 example.com # TCP SYN 443 probe (방화벽 우회)
 tracepath -n example.com            # 권한 없이, 경로 MTU까지 표시
 
 tcpdump -ni any icmp                                  # ICMP 전부
@@ -298,7 +298,7 @@ try (Socket s = new Socket()) {
   - traceroute(8) — 기본 UDP 33434+, TTL당 3probe, 최대 30홉, `-I`, `-T`(기본 포트 80, 닫힌 포트 RST·열린 포트 SYN-ACK), `!H`·`!N`·`!X`·`!F` <https://man7.org/linux/man-pages/man8/traceroute.8.html>
   - tracepath(8) <https://man7.org/linux/man-pages/man8/tracepath.8.html>
   - icmp(7) — `icmp_ratelimit`(1000ms), `icmp_ratemask`, `ping_group_range`(기본 `1 0`) <https://man7.org/linux/man-pages/man7/icmp.7.html>
-- kernel "IP Sysctl" — `icmp_msgs_per_sec`(10000), `icmp_msgs_burst`(토큰 버킷), `icmp_errors_use_inbound_ifaddr` <https://docs.kernel.org/networking/ip-sysctl.html>
+- kernel "IP Sysctl" — `icmp_msgs_per_sec`·`icmp_msgs_burst`(토큰 버킷 — 기본값은 7.1부터 10000·10000, 7.0까지 1000·50), `icmp_errors_use_inbound_ifaddr` <https://docs.kernel.org/networking/ip-sysctl.html>
 - Java `InetAddress.isReachable` Javadoc — ICMP Echo 또는 TCP 7번 포트 <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/InetAddress.html>
 - OpenJDK `src/java.base/unix/native/libnet/Inet4AddressImpl.c` — `tcp_ping4()`: 연결 성공 또는 `ECONNREFUSED`면 true <https://github.com/openjdk/jdk/blob/master/src/java.base/unix/native/libnet/Inet4AddressImpl.c>
 - AWS, "Network maximum transmission unit (MTU) for your EC2 instance" — 네트워크 ACL도 ICMP를 막을 수 있음 <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/network_mtu.html>

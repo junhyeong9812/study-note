@@ -41,7 +41,7 @@
 ```
 
 - 배포 단위를 나누는 것과 경계를 지키는 것은 **다른 축**이다.
-- 서비스로 나눈다고 경계가 생기지 않는다. 경계 없이 나누면 오른쪽 위가 아니라 왼쪽 아래(분산 모놀리스)로 간다.
+- 서비스로 나눈다고 경계가 생기지 않는다. 경계 없이 나누면 오른쪽 아래(마이크로서비스)가 아니라 왼쪽 아래(분산 모놀리스)로 간다.
 - Shopify는 2019년 글에서 마이크로서비스 대신 모듈러 모놀리스를 택했다고 적는다. 정의: "모든 코드가 한 애플리케이션을 이루고, 도메인 사이 경계가 엄격히 강제되는 시스템"(Shopify Engineering, 2019-02-21).
 
 ### 2. 마이크로서비스의 정의 — 무엇을 사고 무엇을 내나
@@ -316,7 +316,7 @@ git log --since=90.days --format='@%h' --name-only \
   - Chris Richardson, microservices.io "Database per service" <https://microservices.io/patterns/data/database-per-service.html>
   - Shopify Engineering, "Deconstructing the Monolith", 2019-02-21 <https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity>
   - Marcin Kolny, "Scaling up the Prime Video audio/video monitoring service and reducing costs by 90%", 2023-03-22 (원 URL이 리디렉트되어 web.archive.org 2023-12-30 사본으로 열람) <https://web.archive.org/web/20231230202019/https://www.primevideotech.com/video-streaming/scaling-up-the-prime-video-audio-video-monitoring-service-and-reducing-costs-by-90>
-  - Spring Modulith 레퍼런스 "Verifying Application Module Structure"(2.1.1) <https://docs.spring.io/spring-modulith/reference/verification.html>
+  - Spring Modulith 레퍼런스 "Verifying Application Module Structure"(2.1.1 때 읽음 — 2026-12-23 현재 이 주소는 2.2.0의 쪽을 열고, 규칙 세 줄은 그대로다) <https://docs.spring.io/spring-modulith/reference/verification.html>
   - OpenJDK 21u `src/jdk.httpserver/share/classes/sun/net/httpserver/ServerConfig.java` — `sun.net.httpserver.nodelay`
 - 실험 목록
   - A 인프로세스 3단계 vs localhost HTTP 3홉 지연, 하류 중지 시 502 — `scratchpad/sd/45/e45/Hops.java`, JDK 21.0.12 temurin `--cpus=2`, nodelay 켬 3회·기본 2회

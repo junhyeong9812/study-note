@@ -111,7 +111,8 @@ RUNNING, inFlight = { r1, r2, r3 }, 로드밸런서는 계속 트래픽을 보�
 후 상태 (기한이 넉넉했다면):
 
 ```text
-STOPPED, inFlight = {}  ->  보고: "300ms 기다려 10건 완료 (거절 n)"
+STOPPED, inFlight = {}  ->  보고: "…ms 기다려 3건 완료 (거절 n)"
+(처리 중 10건으로 잰 README 의 측정에서는 "300ms 기다려 10건 완료")
 ```
 
 넷을 조심한다 (TODO 3 주석 그대로):
@@ -122,11 +123,11 @@ STOPPED, inFlight = {}  ->  보고: "300ms 기다려 10건 완료 (거절 n)"
   하나가 안 끝나면 영원히 기다리고, 그러면 오케스트레이터가 SIGKILL을 보내 **보고할 기회도 없이** 죽는다.
 
   > **SIGTERM / SIGKILL** — "정리하고 끝내라"는 신호 / "그냥 죽어라"는 신호(잡을 수 없다).\
-  > 쿠버네티스는 SIGTERM 뒤 유예 시간이 지나면 SIGKILL을 보낸다.\
+  > 쿠버네티스는 SIGTERM을 보내고, 종료를 시작한 때부터 잰 유예 시간이 지나면 SIGKILL을 보낸다.\
   > 예: 유예 시간이 지나면 SIGKILL 이 와서 보고할 기회도 없이 죽는다.
 
 > **오케스트레이터(orchestrator)** — 컨테이너를 배포·재시작하는 관리자(쿠버네티스 등).\
-> 예: SIGTERM 뒤 유예 시간이 지나면 SIGKILL 을 보내 보고할 기회도 없이 죽인다.
+> 예: SIGTERM 을 보냈는데도 유예 시간이 끝날 때까지 안 죽으면 SIGKILL 을 보내 보고할 기회도 없이 죽인다.
 
 - **기한 판정은 이상(≥)이다.**\
   초과(>)로 쓰면 확인 주기만큼 더 기다린다.
@@ -165,7 +166,7 @@ LB ──요청──> [DRAINING 서버] -> 전부 거절   LB: isHealthy()=fals
 - **시그널(SIGTERM/SIGKILL)** — OS가 프로세스에 보내는 종료 신호. 잡을 수 있는 것과 없는 것.
 - **헬스체크·readiness** — 로드밸런서가 트래픽을 뺄지 판단하는 신호. `isHealthy()`가 그 답이다.
 - **데드라인** — 기한 판정은 이상(≥). [01-retry-backoff](../01-retry-backoff/2-summary.md)·[04-rate-limiter](../04-rate-limiter/2-summary.md)·[17-timeseries](../17-timeseries/2-summary.md)와 같은 `Ticker` 계약.
-- 실제 시스템 — 쿠버네티스 Pod 종료(`preStop` 훅 → SIGTERM → `terminationGracePeriodSeconds` → SIGKILL), Spring Boot `server.shutdown=graceful`, Go `http.Server.Shutdown`, Java `ExecutorService.shutdown()` + `awaitTermination()`.
+- 실제 시스템 — 쿠버네티스 Pod 종료(`preStop` 훅 → SIGTERM → 유예 시간 `terminationGracePeriodSeconds`가 끝나면 SIGKILL — 유예 시간은 `preStop` 훅이 돌기 전부터 센다), Spring Boot `server.shutdown=graceful`(3.4부터는 이 값이 기본이고 끄려면 `immediate`), Go `http.Server.Shutdown`, Java `ExecutorService.shutdown()` + `awaitTermination()`.
 
 ## 적용 — 풀어나가는 법
 
@@ -195,7 +196,7 @@ LB ──요청──> [DRAINING 서버] -> 전부 거절   LB: isHealthy()=fals
 
 ```text
 기한 100ms -> 3건 잃음
-기한 400ms -> 3건 잃음    <- 평균쯤으로 잡아도 잘린다
+기한 400ms -> 3건 잃음    <- 요청 시간(500ms)보다 짧으면 셋 다 잘린다
 기한 600ms -> 0건         <- "제일 오래 걸리는 요청"보다 길어야 한다
 ```
 
@@ -305,7 +306,7 @@ LB ──요청──> [DRAINING 서버] -> 전부 거절   LB: isHealthy()=fals
 - **SIGKILL**: "그냥 죽어라"는 신호.\
   잡을 수 없어서 보고할 기회도 없다.
 - **오케스트레이터(orchestrator)**: 컨테이너를 배포·재시작하는 관리자(쿠버네티스 등).\
-  SIGTERM 뒤 유예 시간이 지나면 SIGKILL을 보낸다.
+  SIGTERM을 보내고, 종료를 시작한 때부터 잰 유예 시간이 지나면 SIGKILL을 보낸다.
 - **PID 1 문제**: 컨테이너의 첫 프로세스는 신호 기본 동작이 없어 SIGTERM이 무시되기 쉽다 — 증상은 즉시 종료와 같다.
 - **헬스체크(health check)**: 로드밸런서가 주기적으로 "건강하냐"고 묻는 것.\
   DRAINING이면 false를 줘야 트래픽이 빠진다.

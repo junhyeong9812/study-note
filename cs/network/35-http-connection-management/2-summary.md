@@ -142,7 +142,7 @@ RFC 9112 §9.3을 줄인 것이다. 가장 최근 메시지를 보고 판단한�
   구간 C: App 풀 idle    <  상류 서버 keep-alive timeout
 
   예: ALB idle 60초 (기본값) 이면 App keep-alive는 60초보다 길게 (예: 65초, 예시)
-      Node server.keepAliveTimeout 기본 5초 -> 그대로 두면 구간 B가 역전된다
+      Node server.keepAliveTimeout 기본 5초 (Node 26까지) -> 그대로 두면 구간 B가 역전된다
 ```
 
 - 대표 기본값
@@ -151,10 +151,11 @@ RFC 9112 §9.3을 줄인 것이다. 가장 최근 메시지를 보고 판단한�
   구성요소                          기본값      근거
   AWS ALB 연결 idle timeout          60초       ALB 문서
   nginx keepalive_timeout (클라 쪽)   75초       nginx core 문서
-  Node server.keepAliveTimeout       5초        Node 문서
+  Node server.keepAliveTimeout       5초        Node 문서 (v26까지)
 ```
 
 - 서버가 idle 시간을 알려 주기도 한다. `Keep-Alive: timeout=N` 응답 헤더다. Node `http.Agent`는 이 힌트에서 1초(`agentKeepAliveTimeoutBuffer` 기본값)를 빼서 먼저 소켓을 닫는다(Node 문서).
+- Node의 기본 5초는 26까지의 값이다. 개발 중인 27(알파)에서는 기본값이 65초로 바뀌었다(Node 저장소 `doc/api/http.md`). 또 요즘 Node 서버는 `keepAliveTimeout`에 여유 1초를 더한 시간이 지나야 소켓을 닫는다(20.18·22.9부터, Node 소스 `lib/_http_server.js`). 22.19·24.6부터는 이 여유를 `keepAliveTimeoutBuffer`(기본 1초)로 바꿀 수 있다(Node 문서).
 
 ### 7. 깔끔하게 닫기
 
@@ -216,7 +217,7 @@ const http = require('node:http');
 
 // 서버: LB idle(예: ALB 60초)보다 길게
 const server = http.createServer(handler);
-server.keepAliveTimeout = 65_000;      // 기본 5000ms
+server.keepAliveTimeout = 65_000;      // 기본 5000ms (Node 26까지)
 
 // 클라이언트: 상류 서버보다 짧게 쉬게 하고, 재사용 소켓 실패는 멱등 요청만 재시도
 const agent = new http.Agent({ keepAlive: true, maxSockets: 50, timeout: 30_000 });
@@ -345,7 +346,7 @@ server {
 
 - HTTP/1.1은 지속 연결이 기본이고, 재사용하려면 양쪽 모두 메시지를 끝까지 읽어야 한다.
 - 연결은 어느 쪽이든 언제든 닫을 수 있어서, 서버가 idle 연결을 닫는 순간 클라이언트가 재사용하면 `ECONNRESET`·`socket hang up`·502가 난다.
-- 구간마다 "재사용하는 쪽(클라이언트) idle < 받는 쪽(서버) keep-alive"로 정렬한다. ALB 60초 뒤 Node 기본 5초는 역전된 조합이다.
+- 구간마다 "재사용하는 쪽(클라이언트) idle < 받는 쪽(서버) keep-alive"로 정렬한다. ALB 60초 뒤 Node 기본 5초(Node 26까지의 기본값)는 역전된 조합이다.
 - 커넥션 풀은 호스트별 연결 목록 + 한도 + 대기 큐이고, 본문을 소비하지 않거나 응답을 닫지 않으면 연결이 반납되지 않아 풀이 고갈된다.
 - 연결 단위로 분산하는 구간(L4·클라이언트 측)에서는 연결에 최대 수명을 두지 않으면 새 서버에 트래픽을 나누지 못한다.
 
@@ -366,7 +367,7 @@ server {
   - §9.2 응답-요청 대응(순서) · §9.3 지속 연결 규칙 · §9.3.1 재시도 · §9.3.2 파이프라이닝 · §9.4 동시 연결 수 · §9.5 실패와 타임아웃(idle close 경합) · §9.6 종료와 TCP reset 문제 · §9.8 TLS 종료
 - RFC 9110 §9.2.2 멱등과 자동 재시도 <https://www.rfc-editor.org/rfc/rfc9110>
 - Grigorik, 『High Performance Browser Networking』 "HTTP/1.X" 장(keep-alive, 호스트당 6연결) <https://hpbn.co/http1x/>
-- Node.js `http` 문서(`server.keepAliveTimeout`, `http.Agent` 옵션, `http.globalAgent`, `request.reusedSocket`, `socket hang up`) <https://nodejs.org/api/http.html>
+- Node.js `http` 문서(`server.keepAliveTimeout`, `http.Agent` 옵션, `http.globalAgent`, `request.reusedSocket`, `socket hang up`) <https://nodejs.org/api/http.html> · 개발 판의 문서(`server.keepAliveTimeout` 기본 65초 — v27.0.0 알파의 변경 기록) <https://github.com/nodejs/node/blob/main/doc/api/http.md>
 - nginx `keepalive_timeout`·`keepalive_time`·`keepalive_requests` <https://nginx.org/en/docs/http/ngx_http_core_module.html> · `upstream keepalive` <https://nginx.org/en/docs/http/ngx_http_upstream_module.html> · `proxy_http_version` <https://nginx.org/en/docs/http/ngx_http_proxy_module.html>
 - AWS ALB 개요(요청을 받은 뒤 리스너 규칙을 평가하고 대상 그룹에서 대상을 고름) <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html>
 - AWS ALB 속성(연결 idle timeout 60초, HTTP client keepalive duration) <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html> · 문제 해결(502 원인) <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html>

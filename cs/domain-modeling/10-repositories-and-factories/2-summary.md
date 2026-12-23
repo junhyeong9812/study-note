@@ -42,7 +42,7 @@
 ```
 
 - Evans 『DDD Reference』(2015) Repositories 항목
-  - 전역 접근이 필요한 애그리거트 타입마다, 그 루트 타입 객체 전체의 **메모리 안 컬렉션이라는 착각**을 주는 서비스를 만든다.
+  - 전역 접근이 필요한 애그리거트 타입마다, 그 루트 타입 객체 전체의 **메모리 안 컬렉션이라는 착각**(illusion — 실제로는 저장소에서 꺼내 오지만 컬렉션처럼 보이게 한다)을 주는 서비스를 만든다.
   - 추가·제거 메서드가 실제 삽입·삭제를 감싼다. 도메인 전문가에게 의미 있는 기준으로 객체를 고르는 메서드를 둔다.
   - 완전히 만들어진 객체(또는 그렇게 보이는 지연 프록시)를 돌려준다.
   - **실제로 직접 접근이 필요한 애그리거트 루트에만** 리포지토리를 둔다.
@@ -59,7 +59,7 @@
   예: JPA/Hibernate 영속성 컨텍스트             예: Spring Data JDBC, 키-값 저장소, MongoDB
 ```
 
-- Vernon 『IDDD』(2013) 12장은 두 스타일을 나눈다(목차와 출판사 발췌로 확인). 컬렉션 지향은 저장을 암시하지 않고 변경을 자동으로 반영한다. 영속 지향은 저장 장치가 변경을 추적하지 않을 때 쓰고, 만들거나 바꿀 때마다 `save()`한다.
+- Vernon 『IDDD』(2013) 12장은 두 스타일을 나눈다(목차와 출판사 발췌로 확인). 컬렉션 지향은 인터페이스가 저장(영속성)을 내비치지 않고, 객체의 변경을 자동으로 반영한다. 영속 지향은 저장 장치가 변경을 추적하지 않을 때 쓰고, 만들거나 바꿀 때마다 `save()`한다.
 - Spring Data JDBC 문서 "Why Spring Data JDBC?": "엔티티를 저장하면 저장되고, 안 하면 안 된다. 더티 추적도 세션도 없다." 엔티티를 읽으면 SQL이 실행되고 완전히 로드된 엔티티를 받는다(지연 로딩·캐시 없음).
 
 ### 3. 쿼리 메서드 폭증과 명세(Specification)
@@ -160,7 +160,7 @@ reconstitute 경로 → id 00000000-0000-0000-0000-000000000001 (저장된 ID �
 
 ## 쓰이는 자료구조·알고리즘
 
-- **컬렉션 추상(Map/Set)**: 리포지토리 인터페이스는 `Map<Id, Aggregate>`처럼 생겼다. 테스트용 메모리 구현은 실제로 `HashMap`이다.
+- **컬렉션 추상(Map/Set)**: 리포지토리 인터페이스는 `Map<Id, Aggregate>`처럼 생겼다. 테스트용 메모리 구현은 `HashMap` 하나로 만들 수 있다.
 - **명세 = 술어 트리**: `and`·`or`·`not`으로 조합한 판정식(Composite). 메모리에서는 트리를 평가하고, 조회에서는 트리를 SQL `WHERE`로 번역한다(Query Object, [database/25](../../database/25-data-source-patterns/2-summary.md)).
 - **식별자 맵(Identity Map)**: JPA 영속성 컨텍스트가 같은 id에 같은 인스턴스를 돌려주는 장치 — 컬렉션 지향 리포지토리의 바탕.
 - **변경 추적(dirty checking)**: 스냅숏과 현재 값을 비교해 바뀐 엔티티를 찾아 UPDATE를 낸다. Hibernate 6.6 기본 UPDATE는 갱신 가능한 모든 컬럼을 SET하고, `@DynamicUpdate`를 붙이면 바뀐 컬럼만 SET한다(가이드 Dynamic updates 절, 실험 C). Spring Data JDBC에는 변경 추적이 없다.
@@ -220,7 +220,7 @@ public class Order {
 ```
 
 - 도메인 인터페이스가 Spring Data의 `Specification`을 쓰면 도메인이 Spring에 의존한다. 이를 피하려면 자체 `Spec<T>` 인터페이스를 두고 인프라에서 번역한다. 어느 쪽이든 의존 방향을 팀이 정해 기록한다.
-- 쿼리 메서드 이름이 길어지면 Spring Data JPA 문서도 `@Query`·이름 있는 쿼리로 넘어가라고 안내한다([database/25](../../database/25-data-source-patterns/2-summary.md) §2).
+- 쿼리 메서드 이름이 길어지면 Spring Data JPA 문서도 `@Query`·이름 있는 쿼리로 넘어가라고 안내한다([database/25](../../database/25-data-source-patterns/2-summary.md) 「적용」의 2절).
 
 ### 3. 진단
 

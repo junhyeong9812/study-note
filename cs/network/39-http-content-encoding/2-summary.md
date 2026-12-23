@@ -65,7 +65,7 @@ nginx 문서는 gzip이 "전송량을 절반 이하로 줄이는 경우가 많�
 
 - 같은 목적(압축)의 코딩이 여럿 허용되면 **0이 아닌 가장 높은 q값**이 선호된다(preferred — 강제 규칙은 아니다).
 - 목록에 맞는 게 없으면, identity가 금지되지 않은 한 **압축 없이** 보낸다(SHOULD).
-- 헤더가 아예 없을 때 규칙상으로는 "무엇이든 허용"이다. 하지만 흔한 서버 구현은 요청이 해당 코딩을 받는다고 밝힐 때만 압축한다 [?]. 헤더 없이 요청하는 오래된 클라이언트를 배려한 선택이다.
+- 헤더가 아예 없을 때 규칙상으로는 "무엇이든 허용"이다. 하지만 nginx의 gzip 모듈은 요청에 `Accept-Encoding` 헤더가 없으면 압축하지 않는다(소스의 `ngx_http_gzip_ok`). 다른 서버도 대개 요청이 해당 코딩을 받는다고 밝힐 때만 압축한다 [?]. 헤더 없이 요청하는 오래된 클라이언트를 배려한 선택이다.
 
 ### 3. 코딩 종류
 
@@ -207,7 +207,7 @@ const { pipeline } = require('node:stream');
 function send(req, res, readable) {
   const ae = req.headers['accept-encoding'] || '';
   res.setHeader('Vary', 'Accept-Encoding');            // 협상했으면 항상
-  if (/\bbr\b/.test(ae)) {                             // 간단 판정 (q=0은 무시하지 않음 — 실무는 파서 사용)
+  if (/\bbr\b/.test(ae)) {                             // 간단 판정 (q=0을 걸러 내지 못함 — 실무는 파서 사용)
     res.setHeader('Content-Encoding', 'br');
     pipeline(readable, zlib.createBrotliCompress(), res, () => {});
   } else if (/\bgzip\b/.test(ae)) {

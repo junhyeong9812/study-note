@@ -105,7 +105,7 @@ long cents = new BigDecimal("4.35").movePointRight(2).longValueExact();   // 435
 
 ### 8. 반올림 모드와 플래그 — 표준 vs 구현
 
-- IEEE 754(Goldberg 1991의 설명): 기본 round to nearest 외에 0 쪽·+∞ 쪽·−∞ 쪽 반올림을 제공해야 하고, 예외가 나면 끈적한 상태 플래그를 세우며 사용자가 읽고 쓸 수 있어야 한다.
+- IEEE 754(Goldberg 1991의 설명): 기본 round to nearest 외에 0 쪽·+∞ 쪽·−∞ 쪽 반올림을 제공해야 하고, 예외가 나면 상태 플래그를 세우며 사용자가 읽고 쓸 수 있어야 한다. 이 플래그는 한 번 서면 직접 지울 때까지 남는다(sticky).
 - C: `<fenv.h>`의 `fesetround`·`fetestexcept`로 노출한다.
 - Java: JLS §15.4는 반올림 정책 두 가지(산술 round to nearest, 정수 변환·나머지 round toward zero)만 정의한다. 모드를 바꾸거나 플래그를 읽는 언어 수단은 JLS 4·15장에서 찾지 못했다.
 - 실험(`fenv.c`, gcc 13.3 `-O0`)

@@ -54,11 +54,11 @@
 
   ① sizes 평가 → 이 이미지가 차지할 CSS 폭(슬롯 폭)   예: 뷰포트 400 → 100vw = 400px
   ② 후보마다 밀도 = 후보 폭(w) / 슬롯 폭               400w→1x, 800w→2x, 1600w→4x …
-  ③ 화면 DPR과 비교해 후보를 고름(구체 규칙은 브라우저 재량)   DPR 2 → 800w
+  ③ 밀도가 화면 DPR 이상인 첫 후보를 고름(없으면 가장 큰 것)   DPR 2 → 800w
 ```
 
 - `w` 서술자는 "이 파일의 실제 폭"을 알려 준다. 브라우저는 레이아웃 전에 골라야 하므로 `sizes`로 슬롯 폭을 미리 알려 준다. `sizes`가 없으면 `100vw`로 본다.
-- HTML 표준은 마지막 선택을 "구현이 정하는 방식(implementation-defined manner)"으로 남긴다. 브라우저가 망 상태·캐시에 있는 후보 등을 고려할 여지다.
+- HTML 표준은 마지막 선택도 정해 둔다(2026-11 개정 — 그 전에는 "구현이 정하는 방식(implementation-defined manner)"이었다). 후보를 밀도 오름차순으로 놓고 밀도가 DPR 이상인 첫 후보를 고르며, 없으면 마지막 후보를 고른다. 남은 재량은 하나다 — 더 높은 밀도의 후보가 네트워크 요청 없이 이미 있으면(메모리 캐시 등) 그것을 골라도 된다. 망 상태에 따른 선택은 표준에 없다.
 - `<picture>`
   - `<source type="image/avif">` → `<source type="image/webp">` → `<img src=jpg>`: 위에서부터 **지원하는 type의 첫 source**를 쓴다. 미지원 브라우저는 폴백으로 내려간다.
   - `<source media="(max-width: 600px)">`: 화면에 따라 다른 구도의 사진(아트 디렉션).
@@ -72,7 +72,7 @@
   폭 400px 컨테이너 → 도착 전부터 높이 225px 자리 확보 → 도착해도 이동 없음
 ```
 
-- HTML 표준 "Rendering": `img`의 `width`·`height` 속성은 `width`·`height` 속성값으로 대응될 뿐 아니라 `aspect-ratio` 속성(형태 `auto w / h`)의 표현 힌트로도 대응된다.
+- HTML 표준 "Rendering": `img`의 `width`·`height` 속성(HTML)은 CSS `width`·`height` 속성의 값으로 대응될 뿐 아니라 CSS `aspect-ratio` 속성(형태 `auto w / h`)의 표현 힌트로도 대응된다.
 - CSS로 `width: 100%`만 주고 `height: auto`를 빼면, 속성의 `height=450`이 그대로 높이가 되어 그림이 늘어난다(아래 실험의 `/cls-attrs-noauto`).
 - CSS `aspect-ratio`로 직접 예약해도 된다. 문법은 [css/31 내재 크기와 aspect-ratio](../../../languages/css/syntax/31-intrinsic-sizing-and-aspect-ratio/2-summary.md).
 
@@ -142,7 +142,7 @@ jpeg  q90   89.8KB PSNR 44.02dB      webp  q90   65.3KB PSNR 43.74dB      avif  
 관찰과 해석
 - 포맷: PSNR 약 41.8dB에서 JPEG 38.4KB, AVIF 12.6KB — **이 사진에서는 AVIF가 JPEG의 약 1/3**이다. 하늘처럼 매끈한 영역이 많은 사진 1장, PSNR이라는 거친 척도의 결과다. 사진 종류·인코더 설정에 따라 비율은 달라진다.
 - 해상도가 포맷보다 크다: 같은 JPEG에서 3840w → 800w는 154KB → 14KB(1/11). "맞는 크기"가 첫째다.
-- srcset 선택(Chrome 151): 필요한 화소 = 슬롯 폭 × DPR. 400×1 → 400w, 400×2 → 800w, 400×3 = 1200 → 1600w, 1280×1 → 1600w, 1280의 50vw = 640 → 800w. 이 경우들은 "필요 화소 이상인 가장 작은 후보"와 맞는다. Chrome 내부 규칙 전체는 확인하지 않았다 `[?]`.
+- srcset 선택(Chrome 151): 필요한 화소 = 슬롯 폭 × DPR. 400×1 → 400w, 400×2 → 800w, 400×3 = 1200 → 1600w, 1280×1 → 1600w, 1280의 50vw = 640 → 800w. 이 경우들은 "필요 화소 이상인 가장 작은 후보"와 맞는다. HTML 표준이 2026-11 개정으로 정한 규칙(밀도가 DPR 이상인 첫 후보)과 같은 결과다.
 - srcset 없이 `src`만 둔 `/nosizes`는 휴대폰(400·DPR 2)에도 3840w 154KB를 보냈다.
 - `<picture>`: 알 수 없는 `image/x-unknown` source는 건너뛰고, 다음 `image/avif`를 골랐다.
 - **히어로 lazy**: 요청 "시작"은 80~110ms 늦을 뿐인데 서버 도착은 4.9초다. 해석: 레이아웃 뒤에야 요청이 만들어지는 사이 아래쪽 eager 이미지 6장이 HTTP/1.1 연결 6개(Chromium 상한)를 모두 차지했다. 히어로는 우선순위가 High로 올라가도 빈 연결을 기다렸다. 결과 LCP 1.47초 → 5.4초.
@@ -151,7 +151,7 @@ jpeg  q90   89.8KB PSNR 44.02dB      webp  q90   65.3KB PSNR 43.74dB      avif  
 
 ## 쓰이는 자료구조·알고리즘
 
-- **해상도 후보 선택**: 후보를 폭(w)으로 정렬해 두고, 목표 = 슬롯 폭 × DPR 이상인 첫 후보를 찾는다. 정렬 배열의 하한 탐색(이분 탐색, [algorithm/06](../../algorithm/06-binary-search/2-summary.md))과 같은 모양이다. 브라우저는 여기에 망·캐시 고려를 더할 수 있다(명세상 재량).
+- **해상도 후보 선택**: 후보를 폭(w)으로 정렬해 두고, 목표 = 슬롯 폭 × DPR 이상인 첫 후보를 찾는다. 정렬 배열의 하한 탐색(이분 탐색, [algorithm/06](../../algorithm/06-binary-search/2-summary.md))과 같은 모양이다. 표준이 남긴 재량은 이미 받아 둔 더 높은 밀도의 후보를 대신 쓰는 것 하나다.
 - **변환 부호화(손실 압축)**: 블록 → 주파수 변환(DCT 등) → 양자화(정보 버림) → 엔트로피 부호화. 무손실 단계(엔트로피 부호화)는 [algorithm/33 무손실 압축](../../algorithm/33-lossless-compression-lz77-huffman/2-summary.md)·[34 현대 코덱](../../algorithm/34-modern-codecs-lz4-zstd-brotli/2-summary.md)과 이어진다.
 - **내용 협상(content negotiation)**: 서버·CDN이 `Accept: image/avif,image/webp,…` 헤더를 보고 포맷을 고르는 방식. 같은 URL이 다른 바이트를 내므로 캐시 키에 `Accept`를 넣어야 한다(`Vary: Accept`, [network/34 HTTP 캐시](../../network/34-http-caching/2-summary.md)).
 - **교차 판정(lazy)**: 뷰포트를 임계 거리만큼 넓힌 사각형과 이미지 사각형의 교차 검사 — IntersectionObserver의 `rootMargin`과 같은 구조.
@@ -258,7 +258,7 @@ export async function buildVariants(src: string, outBase: string) {
   - [algorithm/06 이분 탐색](../../algorithm/06-binary-search/2-summary.md), [algorithm/33 무손실 압축](../../algorithm/33-lossless-compression-lz77-huffman/2-summary.md), [algorithm/34 현대 코덱](../../algorithm/34-modern-codecs-lz4-zstd-brotli/2-summary.md)
 - 문법·API: [html/34 img 크기와 로딩](../../../languages/html/syntax/34-img-alt-size-and-loading/2-summary.md), [html/35 srcset·sizes](../../../languages/html/syntax/35-srcset-and-sizes/2-summary.md), [html/36 picture](../../../languages/html/syntax/36-picture-art-direction-and-format/2-summary.md), [css/31 aspect-ratio](../../../languages/css/syntax/31-intrinsic-sizing-and-aspect-ratio/2-summary.md), [css/44 배경과 object-fit](../../../languages/css/syntax/44-backgrounds-and-object-fit/2-summary.md), [web-api/35 IntersectionObserver](../../../languages/web-api/35-intersection-observer/2-summary.md)
 - 근거
-  - HTML 표준 "Images" https://html.spec.whatwg.org/multipage/images.html — source set 선택의 구현 재량(implementation-defined), `sizes`의 `auto`(lazy 이미지 한정)
+  - HTML 표준 "Images" https://html.spec.whatwg.org/multipage/images.html — source set에서 후보 고르기("the first image source in candidates whose associated pixel density is greater than or equal to devicePixelRatio, if there is one; otherwise the last" — 2026-11-05 개정으로 구현 재량 문구를 대체), `sizes`의 `auto`(lazy 이미지 한정)
   - HTML 표준 "Rendering" https://html.spec.whatwg.org/multipage/rendering.html — `img`의 `width`·`height` → `aspect-ratio` 표현 힌트
   - HTML 표준 "Lazy loading attributes" https://html.spec.whatwg.org/multipage/urls-and-fetching.html — 스크립트 꺼짐이면 lazy 안 함(반추적)
   - web.dev "Browser-level image lazy loading for the web" https://web.dev/articles/browser-level-image-lazy-loading — 1250px/2500px, 0×0, 첫 화면 lazy 금지

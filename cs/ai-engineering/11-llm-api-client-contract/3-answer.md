@@ -65,8 +65,8 @@
 
 ### 7. 429 세 경우
 
-- `retry-after` 있음: 그 시간 이상 기다린다. OpenAI 문서는 최솟값으로 취급하고 작은 무작위 지연을 더하라고 한다.
-- `retry-after` 없음, 일시 한도: 지수 백오프 + 지터, 시도 횟수와 총 시간 예산.
+- `retry-after` 있음: 그 시간 이상 기다린다(최솟값으로 취급). 실험 클라이언트는 여기에 지터를 더했다.
+- `retry-after` 없음, 일시 한도: 지수 백오프 + 지터, 시도 횟수와 총 시간 예산. OpenAI 문서도 헤더가 없으면 간격을 늘리면서 작은 무작위 지연을 더하라고 한다.
 - 지출·쿼터 소진: 재시도하지 않는다. 경보를 내고 기능을 축소하거나 폴백한다.
 - 제공자 표시(2026-10-08 확인)
   - Anthropic: 사용 등급 월 지출 상한의 429는 type이 `rate_limit_error`로 같지만 `retry-after`가 없고, Messages API에서는 `error.details.error_code`가 `enforced_spend_limit_reached`다. 접근이 풀릴 때까지 계속 실패한다. type만 보고 분류하면 일시 한도로 오판한다. 조직·워크스페이스 지출 한도는 400.
@@ -74,7 +74,7 @@
 
 ### 8. 끝나지 않는 429
 
-- 문서: OpenAI "Rate limits" — "unsuccessful requests contribute to your per-minute limit". 실패한 요청도 한도를 먹으므로 즉시 재시도가 한도를 계속 채운다.
+- 문서: OpenAI "Rate limits" — "Each unsuccessful request can count toward your per-minute limit"(2026-12-23 확인). 실패한 요청도 한도에 들어갈 수 있으므로 즉시 재시도가 한도를 계속 채운다.
 - 곱셈 요인: 공식 SDK의 자동 재시도(Anthropic 기본 2회 등)와 앱 재시도가 겹친다.
 - 바꿀 것: `retry-after` 준수 + 지터, 시도·시간 예산, SDK 재시도와 합산한 상한, 클라이언트 쪽 토큰 버킷으로 한도 근처에서 미리 줄이기([reliability/11](../../reliability/11-rate-limiter/2-summary.md)).
 

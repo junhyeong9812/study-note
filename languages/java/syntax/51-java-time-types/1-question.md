@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 같은 순간을 세 지역에서 보면 (예측)
+1. 같은 순간을 세 지역에서 보면 (예측)
 
 ```java
 Instant t = Instant.parse("2026-03-08T07:30:00Z");
@@ -19,7 +19,7 @@ t.atZone(ZoneOffset.UTC);
 - 세 값의 `toEpochSecond()` 는 같은가 다른가?
 - `ZonedDateTime` 의 `toString` 에 대괄호가 붙는 것은 무엇인가?
 
-### 2. 같은 `LocalDateTime` 을 네 지역에 붙이면 (예측)
+2. 같은 `LocalDateTime` 을 네 지역에 붙이면 (예측)
 
 ```java
 LocalDateTime meeting = LocalDateTime.of(2026, 3, 8, 16, 30);
@@ -34,7 +34,7 @@ for (String z : new String[]{"Asia/Seoul", "Europe/Paris", "America/New_York", "
 - 반대로 `LocalDateTime` 이 **맞는** 값은 어떤 것인가, 예를 셋 들어라.
 - `LocalDateTime` 을 "순간"이라고 부르면 안 되는 이유를 한 문장으로?
 
-### 3. 존재하지 않는 시각을 만들면 (예측)
+3. 존재하지 않는 시각을 만들면 (예측)
 
 ```java
 LocalDateTime gap = LocalDateTime.of(2026, 3, 8, 2, 30);
@@ -50,7 +50,7 @@ ZonedDateTime.ofStrict(gap, ZoneOffset.ofHours(-5), ny);
 - 오프셋을 `-04:00` 으로 바꾸면 `ofStrict` 의 결과가 달라지는가?
 - 사용자 입력을 **거부**하려면 무엇을 써야 하는가?
 
-### 4. 시계가 뒤로 갈 때 — 두 번 있는 시각 (예측)
+4. 시계가 뒤로 갈 때 — 두 번 있는 시각 (예측)
 
 ```java
 LocalDateTime dup = LocalDateTime.of(2026, 11, 1, 1, 30);
@@ -65,7 +65,7 @@ d1.withLaterOffsetAtOverlap();
 - 두 값의 `toLocalDateTime()` 은 같은가, `equals` 는 어떤가, `isEqual` 은 어떤가?
 - `Transition.getDuration()` 이 갭과 중복에서 어떻게 다른가?
 
-### 5. 한국에 서머타임이 있었나 (경계)
+5. 한국에 서머타임이 있었나 (경계)
 
 ```java
 LocalDateTime.of(1988, 5, 8, 2, 30).atZone(ZoneId.of("Asia/Seoul"));
@@ -79,7 +79,7 @@ ZoneId.of("Asia/Seoul").getRules().nextTransition(Instant.parse("2026-01-01T00:0
 - "오늘 서울에는 DST 가 없다"를 코드로 판정하려면 무엇을 물어야 하는가?
 - 1988년 데이터를 `+09:00` 고정으로 처리하면 무엇이 틀리는가?
 
-### 6. 불변성과 달 단위 덧셈 (예측)
+6. 불변성과 달 단위 덧셈 (예측)
 
 ```java
 LocalDate base = LocalDate.of(2026, 1, 31);
@@ -94,7 +94,7 @@ base.plusMonths(2);
 - 2월 31일을 요구했는데 예외가 안 나는 것은 3번의 갭 처리와 어떤 공통점이 있는가?
 - 불변이라서 얻는 것과 치르는 것은 각각 무엇인가?
 
-### 7. `Instant` 에 무엇을 더할 수 있나 (경계)
+7. `Instant` 에 무엇을 더할 수 있나 (경계)
 
 ```java
 Instant t = Instant.parse("2026-03-08T07:30:00Z");
@@ -112,7 +112,7 @@ t.truncatedTo(ChronoUnit.MONTHS);
 - `Instant` 에게 "하루"는 정확히 무엇인가?
 - 지역 달력 기준으로 한 달을 더하려면 어떻게 해야 하는가?
 
-### 8. `get` 과 `getLong` 이 왜 다른가 (왜)
+8. `get` 과 `getLong` 이 왜 다른가 (왜)
 
 ```java
 Instant t = Instant.parse("2026-03-08T07:30:00Z");
@@ -127,7 +127,7 @@ t.getLong(ChronoField.INSTANT_SECONDS);       // ?
 - `t.isSupported(ChronoField.YEAR)` 는 무엇이고, 위와 어떻게 다른 실패인가?
 - 그래서 필드를 꺼낼 때의 규칙은 무엇인가?
 
-### 9. 시간대 ID 문자열 (경계)
+9. 시간대 ID 문자열 (경계)
 
 ```java
 ZoneId.of("KST");
@@ -142,7 +142,7 @@ ZoneId.of("+09:00");
 - `"+09:00"` 이 통과했을 때 얻은 것은 `ZoneId` 인가 무엇인가, 무엇이 빠져 있는가?
 - 그래서 어떻게 방어하는가?
 
-### 10. `ZoneOffset` 과 `ZoneId` 를 바꿔 쓰면 (예측)
+10. `ZoneOffset` 과 `ZoneId` 를 바꿔 쓰면 (예측)
 
 ```java
 LocalDateTime.of(2026, 7, 1, 12, 0).atOffset(ZoneOffset.ofHours(-5)).toInstant();
@@ -155,7 +155,7 @@ LocalDateTime.of(2026, 7, 1, 12, 0).atZone(ZoneId.of("America/New_York")).toInst
 - 언제 `ZoneOffset` 을 쓰는 것이 맞는가?
 - `OffsetDateTime` 필드로 미래 약속을 저장하면 무엇이 위험한가?
 
-### 11. `equals` 와 `isEqual` 과 `compareTo` (경계)
+11. `equals` 와 `isEqual` 과 `compareTo` (경계)
 
 ```java
 ZonedDateTime seoul = Instant.parse("2026-03-08T07:30:00Z").atZone(ZoneId.of("Asia/Seoul"));
@@ -168,7 +168,7 @@ ZonedDateTime ny    = Instant.parse("2026-03-08T07:30:00Z").atZone(ZoneId.of("Am
 - 이 셋이 어긋나면 `TreeSet` 에서 무슨 일이 생기는가?
 - 순간만 비교하려면 무엇으로 정규화해야 하는가?
 
-### 12. `now()` 를 테스트하려면 (연결)
+12. `now()` 를 테스트하려면 (연결)
 
 ```java
 Clock fixed = Clock.fixed(Instant.parse("2026-03-08T07:30:00Z"), ZoneId.of("Asia/Seoul"));
@@ -182,7 +182,7 @@ LocalDate.now(fixed.withZone(ZoneId.of("America/New_York")));
 - `Clock.offset` 과 `Clock.tick` 은 각각 무엇을 하는가?
 - `now()` 를 직접 부르는 코드의 테스트는 언제 깨지는가?
 
-### 13. 같은 코드가 JDK 마다 다른 답을 낸 곳 (경계)
+13. 같은 코드가 JDK 마다 다른 답을 낸 곳 (경계)
 
 ```java
 ZoneRulesProvider.getVersions("Asia/Seoul").lastKey();
@@ -196,7 +196,7 @@ ZoneId.of("America/Asuncion").getRules().nextTransition(Instant.parse("2025-01-0
 - 세 버전의 사용 가능한 지역 개수는 각각 얼마인가?
 - 그래서 "시간대 계산 결과"는 보장인가 아닌가?
 
-### 14. 어느 타입을 고르는가 (연결)
+14. 어느 타입을 고르는가 (연결)
 
 - 주문 생성 시각을 DB 에 넣는다 — 무엇을 쓰는가?
 - 사용자의 생일을 저장한다 — 무엇을 쓰는가?

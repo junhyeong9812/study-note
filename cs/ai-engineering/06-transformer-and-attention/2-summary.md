@@ -95,7 +95,7 @@ def attention(Q, K, V, causal):
 
 ### 3. √d_k로 나누는 이유
 
-- Vaswani 외 3.2.1 각주 4: q·k의 성분이 평균 0·분산 1로 독립이면 내적의 분산은 d_k다. d_k가 크면 내적의 크기가 커져 softmax가 기울기가 아주 작은 영역으로 밀린다. 그래서 1/√d_k를 곱한다.
+- Vaswani 외 3.2.1 각주 4: q와 k의 성분이 평균 0·분산 1로 독립이면 내적 q·k의 분산은 d_k다. d_k가 크면 내적의 크기가 커져 softmax가 기울기가 아주 작은 영역으로 밀린다. 그래서 1/√d_k를 곱한다.
 
 ### 실험: 차원이 클 때 스케일 유무 (실험 B)
 
@@ -142,7 +142,7 @@ def attention(Q, K, V, causal):
 ```
 
 - Vaswani 외 표 1: 셀프 어텐션 층의 복잡도는 O(n²·d). SLP3 7장도 각 층에서 모든 쌍의 내적을 계산하므로 입력 길이에 제곱이라고 쓴다.
-- FlashAttention(Dao 외 2022 초록): 시간·메모리가 길이에 제곱인 것이 긴 시퀀스의 병목이다. FlashAttention은 **정확한** 어텐션을 계산하면서 타일링으로 GPU HBM과 온칩 SRAM 사이 읽기·쓰기를 줄인다. 근사가 아니므로 같은 어텐션 식을 계산하고(부동소수 계산 순서가 달라 기준 구현과 작은 수치 오차는 날 수 있다 — 공식 저장소 README Tests 절은 "up to some numerical tolerance"로 검증), 줄이는 것은 메모리 이동이다.
+- FlashAttention(Dao 외 2022 초록): 시간·메모리가 길이에 제곱인 것이 긴 시퀀스의 병목이다. FlashAttention은 **정확한** 어텐션을 계산하면서 타일링(블록 단위로 나눠 계산)으로 GPU의 큰 메모리(HBM, high bandwidth memory)와 칩 안의 작고 빠른 메모리(SRAM) 사이 읽기·쓰기를 줄인다. 근사가 아니므로 계산하는 어텐션 식은 같고, 줄이는 것은 메모리 이동이다. 다만 부동소수 계산 순서가 달라 기준 구현과 작은 수치 오차는 날 수 있다(공식 저장소 README Tests 절은 "up to some numerical tolerance"로 검증한다).
   - 위 표처럼 점수 행렬을 통째로 만드는 구현은 단순 구현의 어림이다. 실제 서빙 엔진의 메모리 사용은 구현에 따라 다르다.
 - 생성 단계에서 새 토큰 하나는 이전 n개와만 비교하므로 토큰당 비용은 n에 비례한다. 프롬프트 전체를 처리하는 프리필은 n² 쪽이다([08편](../08-kv-cache-and-inference-memory/2-summary.md) 프리필·디코드).
 
@@ -162,11 +162,11 @@ def attention(Q, K, V, causal):
 
 ### 실험: 모든 칸이 가려진 행 (실험 D)
 
+(실험, Python 3.12.14 python:3.12-slim 컨테이너, 2026-10-08 — `attention.py --d-only`)
+
 ```text
 [D] 전부 -inf인 행: v - max = [nan, nan, nan, nan]  exp = [nan, nan, nan, nan]  합 = nan  가중치 = [nan, nan, nan, nan]
 ```
-
-(실험, Python 3.12.14 python:3.12-slim 컨테이너, 2026-10-08 — `attention.py --d-only`)
 
 - 관찰: 패딩 위치처럼 한 행이 전부 −∞면 최댓값 빼기가 `−∞ − (−∞) = NaN`을 만든다. 안정 softmax도 이 경우는 따로 처리해야 한다(해석 — 가려진 행은 출력 0으로 두는 등).
 
@@ -222,7 +222,7 @@ static List<Chunk> edgeOrder(List<Chunk> rankedDesc) {
 
 ### 2. 문맥 길이를 늘리기 전에 — 비용 어림
 
-- 같은 요청에서 프롬프트 길이가 2배면 프롬프트 처리(프리필)의 어텐션 부분은 약 4배 쪽으로 간다(6절, 실험 C). 어텐션 밖의 연산(투영·피드포워드)은 길이에 비례하므로 전체 배율은 4배보다 작을 수 있다(해석).
+- 같은 요청에서 프롬프트 길이가 2배면 프롬프트 처리(프리필)의 어텐션 부분은 약 4배가 된다(6절, 실험 C). 어텐션 밖의 연산(투영·피드포워드)은 길이에 비례하므로 전체 배율은 4배보다 작을 수 있다(해석).
 - 서빙 쪽 메모리는 K·V 저장이 정한다([08편](../08-kv-cache-and-inference-memory/2-summary.md)). 첫 토큰까지 시간(TTFT)은 [10편](../10-inference-latency-metrics/2-summary.md) 지표로 잰다.
 - "문맥 한도까지 다 넣기"보다 검색으로 관련 부분만 넣는 쪽이 비용·지연·정확성(7절) 모두에 유리할 수 있다. 우리 작업에서 재서 고른다.
 
@@ -238,9 +238,9 @@ static List<Chunk> edgeOrder(List<Chunk> rankedDesc) {
 ### 2. 문맥 길이를 크게 늘림 → 프리필 시간·메모리 급증 (⚠ 커리큘럼)
 
 - 현상: 긴 문서를 통째로 넣기 시작한 뒤 첫 토큰까지 시간과 비용이 크게 늘었다. 자체 서빙이면 GPU 메모리 부족이 난다.
-- 보이는 형태: 프롬프트 길이 대비 TTFT가 직선보다 가파르게 는다. 실험 C의 길이 2배 → 시간 약 4배(두 실행에서 ×3.94~×4.36).
+- 보이는 형태: 프롬프트 길이 대비 TTFT가 직선보다 가파르게 는다. 실험 C에서는 길이가 2배가 될 때마다 시간이 약 4배가 됐다(두 실행에서 ×3.94~×4.36).
 - 원인: 어텐션은 모든 쌍을 비교해 길이에 제곱이다(Vaswani 외 표 1). 길이에 비례해 K·V 저장도 는다([08편](../08-kv-cache-and-inference-memory/2-summary.md)).
-- 대처: 필요한 부분만 검색해 넣는다([15편](../15-rag-pipeline/2-summary.md)). 같은 앞부분을 재사용하면 프롬프트 캐시를 쓴다([12편](../12-prompt-and-semantic-caching/2-summary.md)). 자체 서빙이면 FlashAttention 같은 IO 인식 커널과 KV 메모리 관리([09편](../09-inference-serving-and-batching/2-summary.md))를 확인한다.
+- 대처: 필요한 부분만 검색해 넣는다([15편](../15-rag-pipeline/2-summary.md)). 같은 앞부분을 재사용하면 프롬프트 캐시를 쓴다([12편](../12-prompt-and-semantic-caching/2-summary.md)). 자체 서빙이면 FlashAttention처럼 메모리 사이 읽기·쓰기를 줄이는(IO 인식) 커널과 KV 메모리 관리([09편](../09-inference-serving-and-batching/2-summary.md))를 확인한다.
 
 ### 3. 자체 구현에서 인과 마스크 누락 → 학습·추론 불일치
 

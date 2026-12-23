@@ -129,7 +129,7 @@ OSTEP 6장의 프로토콜을 줄인 것이다.
 - 커널 로그에는 `traps: priv[1234] general protection fault ip:... sp:... error:0 in priv[...]` 형태가 남는다(traps.c `show_signal`, `pr_fmt`). 단 `show_unhandled_signals`가 켜져 있고, 프로세스가 그 시그널을 처리하지 않을 때만 남는다. 이 환경은 `dmesg_restrict=1`이라 일반 사용자는 못 본다.
 
 경계 사례: **모든 특권성 명령이 즉시 죽는 것은 아니다.**
-- `sgdt`(GDT 주소 읽기)는 UMIP가 켜진 CPU(지원 CPU에서 커널이 `CR4.UMIP`를 설정, common.c `setup_umip`)에서 유저 모드 실행 시 #GP가 난다. 리눅스는 이를 **가로채 흉내 내고** 가짜 값을 돌려준다(traps.c `fixup_umip_exception`).
+- `sgdt`(GDT 주소 읽기)는 UMIP가 켜진 CPU(지원 CPU에서 커널이 `CR4.UMIP`를 설정, common.c `setup_umip`)에서 유저 모드 실행 시 #GP가 난다. 리눅스는 이를 **가로채 흉내 내고** 가짜 값을 돌려준다(traps.c `exc_general_protection`이 부르는 umip.c `fixup_umip_exception`).
   - 로컬 재현: `sgdt` → 프로세스는 살고 base=0xfffffffffffe0000, limit=0을 받았다(예시).
   - *UMIP(User-Mode Instruction Prevention)*: 커널 구조 주소를 새게 하는 몇몇 명령을 유저 모드에서 막는 x86 기능이다.
 - root가 `ioperm()`/`iopl()`로 I/O 포트 권한을 얻으면 `in`/`out`이 유저 모드에서도 된다(ioperm(2), `CAP_SYS_RAWIO` 필요). 이때도 CPU는 여전히 ring 3이다.
@@ -244,7 +244,7 @@ static void h(int sig, siginfo_t *info, void *uc) {
 
 ### 3. `sys` 시간이 비정상적으로 높다
 
-- **현상**: CPU 사용률은 높은데 애플리케이션 프로파일러에는 뜨거운 함수가 안 보인다.
+- **현상**: CPU 사용률은 높은데 애플리케이션 프로파일러에는 뜨거운 함수(CPU 시간을 많이 쓰는 함수)가 안 보인다.
 - **보이는 형태**: `vmstat`의 `sy`, `pidstat`의 `%system`이 `%usr`보다 크다.
 - **원인**: 커널 모드에서 시간을 쓴다. 작은 시스템 콜 반복, 페이지 폴트 폭주, 락 경합의 futex 호출 등이다.
 - **대처**: `strace -c`로 시스템 콜 분포를 보고(02번), `pidstat -r`로 폴트를 본다(03번).
@@ -280,7 +280,8 @@ static void h(int sig, siginfo_t *info, void *uc) {
   - CS:APP 3판 8.1 Exceptions (CMU 15-213 강의 자료 "Exceptional Control Flow")
 - Linux 소스(master)
   - arch/x86/include/asm/segment.h — `__USER_CS`(×8+3), `__KERNEL_CS`
-  - arch/x86/kernel/traps.c — `exc_general_protection`, `gp_user_force_sig_segv`, `handle_invalid_op`(SIGILL/ILL_ILLOPN), `fixup_umip_exception`, `show_signal`
+  - arch/x86/kernel/traps.c — `exc_general_protection`, `gp_user_force_sig_segv`, `handle_invalid_op`(SIGILL/ILL_ILLOPN), `show_signal`
+  - arch/x86/kernel/umip.c — `fixup_umip_exception`(traps.c의 #GP 핸들러가 부른다)
   - arch/x86/include/asm/trapnr.h — 예외 벡터 번호
   - arch/arm64/include/asm/ptrace.h `user_mode()`(EL0) · Documentation/arch/arm64/booting.rst(EL0~EL3, 커널 진입 EL2/EL1)
   - <https://github.com/torvalds/linux/tree/master/arch/x86>

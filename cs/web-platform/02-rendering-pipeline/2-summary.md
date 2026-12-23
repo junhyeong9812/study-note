@@ -59,7 +59,7 @@ HTML·CSS는 글자다. 화면은 픽셀이다. 그 사이를 매번 처음부�
 - HTML 표준 13.2(Parsing HTML documents)는 파서를 **토큰화 단계(상태 기계)** 와 **트리 구성 단계**로 정의한다. 문법 오류도 정해진 규칙으로 복구한다. → [language/03 파싱·문법·AST](../../language/03-parsing-grammars-ast/2-summary.md)
   - *DOM*: 문서를 노드 트리로 표현한 것이자 그 트리를 다루는 API. → [04](../04-dom-and-event-model/2-summary.md)
   - *CSSOM*: 스타일시트를 규칙 객체로 표현한 것.
-- 동기 `<script>`는 파서를 멈춘다(스크립트가 `document.write`로 문서를 바꿀 수 있어서다). CSS는 파서를 멈추지 않지만 첫 렌더링을 막는다. 단 HTML 표준에서 렌더링·스크립트를 막는 것은 조건을 채운 스타일시트다(예: 파서가 넣은 것, `media`가 현재 환경과 맞는 것, 비활성화되지 않은 것). `media="print"` 같은 시트는 화면 렌더링을 막지 않는다(HTML "Interactions of styling and scripting", `link rel=stylesheet` 처리). 이 둘과 preload 스캐너·`async`/`defer`는 [13 `critical-path-and-resource-loading`](../13-critical-path-and-resource-loading/2-summary.md)이 본문이다.
+- 동기 `<script>`는 파서를 멈춘다(스크립트가 `document.write`로 문서를 바꿀 수 있어서다). CSS는 파서를 멈추지 않지만 첫 렌더링을 막는다. 단 HTML 표준에서 렌더링·스크립트를 막는 것은 조건을 채운 스타일시트다(예: 파서가 넣은 것, `media`가 현재 환경과 맞는 것, 비활성화되지 않은 것). `media="print"` 같은 시트는 화면 렌더링을 막지 않는다(HTML "Interactions of styling and scripting", `link rel=stylesheet` 처리). 이 둘과 preload 스캐너·`async`/`defer`는 [13 `critical-path-and-resource-loading`](../13-critical-path-and-resource-loading/2-summary.md)에서 자세히 다룬다.
 
 ### 3. 스타일 계산 — 어느 규칙이 이 요소에 맞나
 
@@ -117,8 +117,8 @@ CPU 4x batched     N=300  LayoutCount+1  RecalcStyleCount+1  LayoutDuration 5.0~
 ```
 
 - 교차하면 행마다 강제 레이아웃이 한 번씩, 300번 돌았다. 모으면 첫 읽기에서 1번뿐이다(쓰기 결과의 레이아웃은 다음 렌더링 업데이트로 미뤄진다).
-- 횟수(300 대 1)는 다섯 번 모두 같았다. 시간은 판마다 흔들렸고, 4× 스로틀에서 약 4~5배로 늘었다. 저사양 기기에서는 교차 코드 하나가 0.5초 넘는 긴 태스크가 될 수 있다는 뜻이다(랩 수치 — 실사용 기기 수치 아님).
-- 사실 점검 재실행(같은 코드·같은 조건, 5회×2벌): 횟수는 같았고, 시간 범위는 1× 교차 `LayoutDuration` 116.5~171.2ms·함수 124.2~185.8ms, 4× 교차 `LayoutDuration` 533.9~798.8ms·함수 579.2~914.9ms였다. 다른 작업자의 브라우저가 동시에 돌던 호스트라 시간 값은 흔들릴 수 있다.
+- 횟수(300 대 1)는 다섯 번 모두 같았다. 시간은 실행마다 달랐고, 4× 스로틀에서 4배 안팎으로 늘었다(교차 코드의 범위를 끝끼리 견주면 약 3.7~4.3배, 아래 재실행은 약 4.6~4.9배). 저사양 기기에서는 교차 코드 하나가 0.5초 넘는 긴 태스크가 될 수 있다는 뜻이다(랩 수치 — 실사용 기기 수치 아님).
+- 사실 점검 재실행(같은 코드·같은 조건, 5회×2벌): 횟수는 같았고, 시간 범위는 1× 교차 `LayoutDuration` 116.5~171.2ms·함수 124.2~185.8ms, 4× 교차 `LayoutDuration` 533.9~798.8ms·함수 579.2~914.9ms였다. 다른 작업자의 브라우저가 동시에 돌던 호스트라 시간 값은 실행마다 달라질 수 있다.
 
 ### 5. 페인트와 합성 — 세 갈래 경로
 
@@ -213,7 +213,7 @@ rows.forEach((r, i) => { r.style.height = hs[i] + 'px'; });
 ### 2. 렌더 차단 CSS·JS → 첫 화면이 늦게 뜸 (⚠ 커리큘럼)
 
 - **현상**: 흰 화면이 오래간다.
-- **보이는 형태**: Lighthouse의 렌더 차단 자원 항목("Eliminate render-blocking resources" — 판에 따라 이름이 다르다), FCP·LCP 지연. 워터폴에서 `<head>`의 CSS·동기 스크립트가 끝난 뒤에야 첫 페인트.
+- **보이는 형태**: Lighthouse의 렌더 차단 자원 항목("Eliminate render-blocking resources" — Lighthouse 버전에 따라 이름이 다르다), FCP·LCP 지연. 워터폴에서 `<head>`의 CSS·동기 스크립트가 끝난 뒤에야 첫 페인트.
 - **원인**: 렌더링은 CSSOM을 기다리고, 동기 `<script>`는 파서를 멈춘다(2절).
 - **대처**: 핵심 CSS 인라인·나머지 지연, 스크립트 `defer`/`async`. 세부는 [13 `critical-path-and-resource-loading`](../13-critical-path-and-resource-loading/2-summary.md).
 

@@ -40,7 +40,7 @@
 - 의심: 테스트가 불안정한 것이 아니라 **제품 코드가 불안정**하다. 동기화 없는 공유 상태(경쟁 조건)가 가장 먼저 의심된다([09-1](../09-flaky-tests/2-summary.md)).
 - 09 실험 C(Maven 3.9.16 · surefire 3.5.3 · JUnit 5.13.4, 동기화 없는 카운터)
   - 재시도 없이 12번 중 9번 실패했다(`expected: <2000> but was: <1607>`, `<1401>` — 실패 값이 매번 다르다).
-  - `-Dsurefire.rerunFailingTestsCount=3`을 붙이자 6번 모두 `BUILD SUCCESS`, 그중 4번이 `Flakes: 1`이었다(사실 점검 재실행에서는 6번 모두 `Flakes: 1` — 실행마다 다르다).
+  - `-Dsurefire.rerunFailingTestsCount=3`을 붙이자 6번 모두 `BUILD SUCCESS`, 그중 4번이 `Flakes: 1`이었다(같은 명령으로 따로 다시 돌렸을 때는 6번 모두 `Flakes: 1` — 실행마다 다르다).
 - 문제를 키운 이유: 재시도는 빨강을 경고로 낮춘다. 운영의 합계 불일치라는 진짜 결함의 유일한 신호가 사라졌다.
 - 대처: `Flakes`를 실패처럼 수집하고, `failOnFlakeCount`(surefire 3.0.0-M6+)로 상한을 건다. 재시도 없이 반복 실행해 실패 비율을 잰다.
 

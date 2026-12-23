@@ -100,7 +100,7 @@ DMARC는 "사용자가 보는 `From:` 도메인"을 기준으로 SPF·DKIM 결�
 - 알고리즘: 서명자는 `rsa-sha256`을 구현해야 하고(MUST) 그것으로 서명하기를 권한다(SHOULD)(§3.3). RFC 8463이 `ed25519-sha256`을 추가했다.
   - RFC 8463은 전환기에 RSA 서명과 Ed25519 서명을 **둘 다** 붙이는 예를 든다.
 - 키 레코드의 `p=`가 비어 있으면 "이 키는 폐기됐다"는 뜻이다(§3.6.1).
-- DKIM은 봉투가 아니라 **메시지 자체**에 붙는다. 그래서 전달(forwarding)을 거쳐도 본문·서명 헤더가 안 바뀌면 살아남는다.
+- DKIM은 봉투가 아니라 **메시지 자체**에 붙는다. 그래서 전달(forwarding)을 거쳐도 본문·서명 헤더가 안 바뀌면 살아남는다. 반대로 SPF는 접속 IP를 본다. 전달 서버가 봉투 `MAIL FROM`을 그대로 둔 채 다시 보내면, 원래 도메인의 SPF에 전달 서버 IP가 없어 실패한다(RFC 7208 부록 D.2 — 전달 서버가 `MAIL FROM`을 자기 도메인으로 고쳐 쓰는 것이 해법 하나).
 
 ### 4. DMARC — 정렬과 정책
 
@@ -323,6 +323,6 @@ ResponseEntity<Void> unsubscribe(@PathVariable String token) {
 - RFC 9989 DMARC(Standards Track, 2026-05, 7489·9091 대체) §4.1 기본(정책 레코드 + 정렬된 식별자 = pass) · §4.4 정렬 · §5.3.5 pass/fail 판정 · §4.10 DNS Tree Walk · 부록 A.6 `pct` 제거 <https://www.rfc-editor.org/rfc/rfc9989>
 - RFC 8601 `Authentication-Results` 헤더 <https://www.rfc-editor.org/rfc/rfc8601>
 - RFC 8058 원클릭 수신 거부 — §3.1 POST 제약 · §3.2 POST 본문 형식 · §4 DKIM 서명 요구 <https://www.rfc-editor.org/rfc/rfc8058>
-- Google "Email sender guidelines" <https://support.google.com/a/answer/81126>
+- Google "Email sender guidelines" <https://support.google.com/mail/answer/81126>
 - Google Workspace "Gmail SMTP errors and codes" <https://knowledge.workspace.google.com/admin/support/troubleshooting/gmail-smtp-errors-and-codes>
 - Yahoo Sender Best Practices <https://senders.yahooinc.com/best-practices/>

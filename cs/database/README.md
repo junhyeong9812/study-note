@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §9에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 57 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 58 · 검수 완료 0
 
 > 모델·SQL → 스토리지 → 인덱스 → 쿼리 처리 → 트랜잭션·동시성 제어 → 로깅·복구 → 복제·분할 → 애플리케이션과 DB. 기존 보유(LSM·파티셔닝·clickhouse·RLS·시계열)는 대부분 스토리지·분할 쪽이므로 **트랜잭션·격리 수준·MVCC·WAL**이 신규의 중심.
 > 뼈대: CMU 15-445 Fall 2024 강의 번호(이하 L#, 확인), DDIA 1판 2~7장(확인), Berenson 외 1995, PostgreSQL·MySQL 문서.
@@ -89,6 +89,7 @@
 | 49 | `multi-level-caching` | 로컬 L1(프로세스 내) + 분산 L2(Redis) 계층, 인스턴스 간 무효화 전파(pub/sub·서버 지원 클라이언트 캐싱), 로컬 캐시의 크기 제한과 GC 압박, 핫키 로컬화 | 권장 | 초안(Claude) | [49-multi-level-caching](49-multi-level-caching/) |
 | 51 | `object-relational-structural-mapping` | Identity Field(대리키 vs 자연키)·Embedded Value·Foreign Key / Association Table Mapping·Dependent Mapping·Serialized LOB·상속 매핑 3종(단일·클래스·구체 테이블) | 권장 | 초안(Claude) | [51-object-relational-structural-mapping](51-object-relational-structural-mapping/) |
 | 52 | `offline-concurrency-patterns` | 여러 요청에 걸친 **비즈니스 트랜잭션**의 동시성 — Optimistic / Pessimistic Offline Lock·Coarse-Grained Lock(aggregate 단위 버전)·Implicit Lock, 락 만료·해제 | 권장 | 초안(Claude) | [52-offline-concurrency-patterns](52-offline-concurrency-patterns/) |
+| 58 | `in-memory-key-value-stores` | 인메모리 키-값 저장소(Redis의 실행 모델): 한 스레드 이벤트 루프와 명령의 원자성(`MULTI`·스크립트), 자료형과 인코딩, 영속(RDB 스냅숏·AOF·`appendfsync`), fork와 쓰기 시 복사, 만료와 축출(`maxmemory-policy`), 비동기 복제·Sentinel·클러스터 슬롯 — 읽는 자리: 30 앞 | 필수 | 초안(Claude) | [58-in-memory-key-value-stores](58-in-memory-key-value-stores/) |
 
 ## 9.8b 실무 데이터 운영 (2026-09-28 추가)
 

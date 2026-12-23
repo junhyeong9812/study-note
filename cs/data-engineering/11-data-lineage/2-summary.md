@@ -275,7 +275,7 @@ if (!foreign.isEmpty()) failCheck("다른 팀 소유 하류 " + foreign.size() +
   - [reliability/17-distributed-tracing](../../reliability/17-distributed-tracing/2-summary.md) — 요청 하나의 경로(트레이스)와 데이터 하나의 경로(계보)의 대응
   - [security/27-pii-classification-masking-retention](../../security/27-pii-classification-masking-retention/2-summary.md) — PII 분류
 - 근거
-  - OpenLineage "Object Model"(문서 1.53.0) — Job·Run·Dataset, RunEvent·JobEvent·DatasetEvent, facet 목록 <https://openlineage.io/docs/spec/object-model>
+  - OpenLineage "Object Model"(쓸 때 문서 1.53.0, 2026-12-23에 1.56.0에서 아래 OpenLineage 항목을 다시 확인) — Job·Run·Dataset, RunEvent·JobEvent·DatasetEvent, facet 목록 <https://openlineage.io/docs/spec/object-model>
   - OpenLineage "SQL Job Facet"(1.53.0) — `job.facets.sql` <https://openlineage.io/docs/spec/facets/job-facets/sql/>
   - PostgreSQL 17 `pg_rewrite`(테이블·뷰의 재작성 규칙 카탈로그) <https://www.postgresql.org/docs/17/catalog-pg-rewrite.html> · 39.2 Views and the Rule System(뷰 = `ON SELECT DO INSTEAD` 규칙, 관례상 이름 `_RETURN`) <https://www.postgresql.org/docs/17/rules-views.html>
   - OpenLineage "The Run Cycle" — 상태 6종, 끝 상태, BATCH·STREAMING·SERVICE <https://openlineage.io/docs/spec/run-cycle>

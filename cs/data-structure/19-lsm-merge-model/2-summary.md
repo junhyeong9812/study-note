@@ -290,8 +290,8 @@ ALTER TABLE shop.orders
 - 크기 비율 T가 조절 수단이다. T=2에서 두 정책은 수렴하고, T가 커질수록 두 정책은 반대 방향으로 벌어진다.
 - 실제 엔진은 하이브리드 쪽으로 간다. RocksDB 기본 Level은 L0 티어 + 나머지 레벨이고, Cassandra는 기본값이 STCS지만 새 워크로드에는 레벨·티어를 한 조절 수단으로 묶은 UCS를 권한다.
 
-참고: 원본 「세 가지 증폭의 트레이드오프」 표의 "읽기 증폭 낮음(레벨당 파일 1개)"은 "레벨당 sorted run 1개"가 맞다. L1 이상은 키 범위로 나뉜 파일 여러 개가 run 하나를 이루고, L0는 겹치는 파일 여러 개다(RocksDB wiki Leveled Compaction).\
-참고: 원본 「[Claude 추가]」의 "append-only + 불변이라는 발상은 SSD 내부 FTL과 정확히 같다"는 과장이다. 제자리 덮어쓰기를 피하고 나중에 모아 정리(GC·compaction)하는 발상은 같지만, FTL은 페이지·블록 단위 주소 변환과 지우기 단위 제약을 다루고 키 정렬·병합을 하지 않는다 → [systems/nand-flash](../../systems/nand-flash/2-summary.md).
+참고: 이 글을 쓸 때(2026-10-05, 고치기 전)의 원본 「세 가지 증폭의 트레이드오프」 표는 "읽기 증폭 낮음(레벨당 파일 1개)"이라 적었다. "레벨당 sorted run 1개"가 맞고, 지금의 원본은 그렇게 고쳐져 있다. L1 이상은 키 범위로 나뉜 파일 여러 개가 run 하나를 이루고, L0는 겹치는 파일 여러 개다(RocksDB wiki Leveled Compaction).\
+참고: 그때의 원본 「[Claude 추가]」에 있던 "append-only + 불변이라는 발상은 SSD 내부 FTL과 정확히 같다"는 과장이다(지금의 원본은 "같은 발상이다 … 구조까지 같지는 않다"로 고쳐져 있다). 제자리 덮어쓰기를 피하고 나중에 모아 정리(GC·compaction)하는 발상은 같지만, FTL은 페이지·블록 단위 주소 변환과 지우기 단위 제약을 다루고 키 정렬·병합을 하지 않는다 → [systems/nand-flash](../../systems/nand-flash/2-summary.md).
 
 ## 관련 주제·근거
 

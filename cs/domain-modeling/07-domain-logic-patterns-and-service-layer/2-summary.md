@@ -56,7 +56,7 @@
 
 - PoEAA 2장 「Making a Choice」의 정성 그림을 이 노트가 다시 그린 것이다(원 그림의 축 배치·번호는 확인 못 함 `[?]`).
 - Fowler의 논지(2장, 요약 블로그와 카탈로그로 확인한 범위)
-  - Domain Model의 가치는 익숙해지면 점점 복잡해지는 로직을 잘 정돈된 방식으로 다룰 기법이 많다는 데 있다. 수익 인식 규칙이 늘면 Domain Model은 전략 객체를 더하고, Transaction Script는 스크립트의 조건문을 늘린다.
+  - Domain Model의 가치는, 익숙해지고 나면 점점 복잡해지는 로직을 정돈해서 다룰 기법이 많다는 데 있다. 수익 인식 규칙이 늘면 Domain Model은 전략 객체를 더하고, Transaction Script는 스크립트의 조건문을 늘린다.
   - 도메인 로직의 복잡도는 정량적으로 잴 수 없다. 그래서 교차점은 경험 많은 사람의 판단이다.
 - Evans 4장 「Smart UI」도 같은 방향이다. 업무 규칙이 적고 입력·표시가 대부분인 단순 프로젝트에서는 모든 로직을 UI에 두는 접근이 생산성이 높다. 대신 복잡도가 쌓이면 더 풍부한 동작으로 가는 매끄러운 길이 없다(Evans가 든 단점).
 
@@ -78,6 +78,10 @@
 ```
 
 - 정의(PoEAA, Randy Stafford): "Defines an application's boundary with a layer of services that establishes a set of available operations and coordinates the application's response in each operation."
+- 업무 로직의 두 갈래(Stafford)
+  - *domain logic*: 순수하게 문제 영역에 관한 로직. 예: 계약의 수익 인식을 계산하는 전략.
+  - *application logic*: 애플리케이션의 책임에 관한 로직. 예: 계산한 결과를 계약 관리자에게, 그리고 연동된 다른 애플리케이션에도 알리기. "workflow logic"이라고도 불린다.
+  - 나누는 까닭: application logic을 도메인 객체에 넣으면 그 객체를 다른 애플리케이션에서 재사용하기 어렵고(01번), 나중에 application logic만 워크플로 도구로 다시 구현하기도 어렵다.
 - 두 구현 방식(Stafford)
   - *domain facade*: Domain Model 위의 얇은 파사드. 업무 로직을 구현하지 않는다.
   - *operation script*: 더 두꺼운 클래스가 애플리케이션 로직을 직접 구현하고, 도메인 로직은 도메인 객체에 맡긴다.
@@ -297,7 +301,7 @@ WHERE t.request_id IS NULL;
 ## 핵심 문장
 
 - Transaction Script는 요청 하나를 프로시저 하나로, Table Module은 테이블 하나를 인스턴스 하나로, Domain Model은 행위와 데이터를 함께 가진 객체 망으로 업무 로직을 짠다(PoEAA).
-- 어느 쪽이 이기는지는 도메인 로직 복잡도에 달렸고, Fowler는 그 복잡도를 정량적으로 잴 수 없다고 본다. 실험에서는 공유 규칙 추가에 TS 3파일 vs DM 1파일, 불변식 없는 CRUD에 TS 1파일 5줄 vs DM 5파일 23줄이었다.
+- 어느 쪽이 나은지는 도메인 로직 복잡도에 달렸고, Fowler는 그 복잡도를 정량적으로 잴 수 없다고 본다. 실험에서는 공유 규칙 추가에 TS 3파일 vs DM 1파일, 불변식 없는 CRUD에 TS 1파일 5줄 vs DM 5파일 23줄이었다.
 - Service Layer는 애플리케이션의 경계다. 유스케이스 연산마다 트랜잭션과 권한 검사를 여기서 정하고, 판단은 도메인에 맡긴다.
 - PostgreSQL 17 실험에서 리포지토리마다 자동 커밋하면 실패한 재시도가 잔액을 한 번 더 옮겼고, 한 트랜잭션으로 묶으면 함께 롤백됐다.
 - CQS는 조회는 상태를 바꾸지 않고 명령은 값을 돌려주지 않게 나눈다. 조회처럼 생긴 명령은 로그 하나로 데이터를 잃게 할 수 있다.
@@ -318,8 +322,8 @@ WHERE t.request_id IS NULL;
   - 『PoEAA』 「Service Layer」(Randy Stafford) — domain logic vs application logic, domain facade vs operation script, When to Use It <https://www.informit.com/articles/article.aspx?p=1398617&seqNum=4>
   - Evans 『DDD』 4장 Smart UI "Anti-Pattern"(장점·단점) — 2003 최종 원고 PDF 대조
   - Fowler bliki "CommandQuerySeparation"(2005-12-05) <https://martinfowler.com/bliki/CommandQuerySeparation.html> · Meyer 『Object-Oriented Software Construction』(CQS 용어 출처, 판·장 번호 `[?]`)
-  - Spring Data JPA 4.1 Reference "Transactionality" <https://docs.spring.io/spring-data/jpa/reference/jpa/transactions.html>
-  - Spring Security 7.1 Reference "Method Security" <https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html>
+  - Spring Data JPA 4.1 Reference "Transactionality" <https://docs.spring.io/spring-data/jpa/reference/jpa/transactions.html> — 판 번호 없는 이 주소는 그때그때의 최신 판을 보여 준다(2026-12-23에는 4.2.1, 이 글이 옮긴 문장은 그대로다)
+  - Spring Security 7.1 Reference "Method Security" <https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html> — 판 번호 없는 이 주소는 그때그때의 최신 판을 보여 준다(2026-12-23에는 7.2.1, 이 글이 옮긴 문장은 그대로다)
 - 실험 목록
   - A. 공유 규칙(VIP 한도) 추가 `git diff --stat`: TS 3파일 vs DM 1파일, 사본 수 3 vs 1 — JDK 21.0.12
   - B. 단순 CRUD(공지 제목 수정) 코드 양: 1파일 5줄 vs 5파일 23줄

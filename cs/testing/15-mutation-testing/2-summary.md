@@ -73,7 +73,7 @@
 ### 실험: 커버리지는 같고 테스트만 다른 네 스위트
 
 ```java
-// scratchpad/ts/07/m/src/main/java/exp/Pricing.java (줄 번호 그대로)
+// src/main/java/exp/Pricing.java (줄 번호 그대로)
  5    public static int discountedPrice(int amount, boolean vip) {
  6        if (amount < 0) throw new IllegalArgumentException("negative: " + amount);
  7        if (vip && amount >= 100_000) return amount - amount / 10;
@@ -142,7 +142,7 @@ ConditionalsBoundaryMutator,discountedPrice,8,SURVIVED
 ### 5. 등가 변이체 — 죽일 수 없는 변이
 
 ```java
-// scratchpad/ts/07/m/src/main/java/exp/MathUtil.java
+// src/main/java/exp/MathUtil.java
 public static int abs(int x) {
     if (x < 0) return -x;     // 변이: x <= 0 → x = 0이면 -0 = 0, 결과가 같다
     return x;
@@ -176,7 +176,7 @@ returns.PrimitiveReturnsMutator,abs,6,KILLED
 - PIT는 변이 전 원본에서 스위트가 초록이어야 한다. 실험에서 기대값을 잘못 적은 테스트가 있을 때 `1 tests did not pass without mutation when calculating line coverage. Mutation testing requires a green suite.`로 멈췄다.
 - Google(Petrović–Ivanković ICSE-SEIP 2018)
   - 리뷰 중인 diff에서 **변경되고, 커버되고, arid가 아닌 줄**만 변이한다. 줄당 변이체 하나, 연산자는 무작위로 고른다.
-  - *arid 노드*: 로그 출력·메모리 예약 호출처럼 단위 테스트가 보통 검증하지 않는 코드. 언어별 전문가 규칙 + 개발자의 "Not useful" 피드백으로 걸러낸다.
+  - *arid 노드*: 로그 출력·메모리 예약 호출·표준 출력(stdout) 쓰기처럼 단위 테스트가 보통 검증하지 않는 코드. 언어별 전문가 규칙 + 개발자의 "Not useful" 피드백으로 걸러낸다.
   - 7만 개 넘는 diff에서 110만 변이체를 시험해 15만 개의 조치 가능한 발견을 리뷰에 띄웠다. 피드백 반영으로 "유용함" 비율이 20%에서 80%로 올랐다(논문 초록·서론).
 
 ## 쓰이는 자료구조·알고리즘
@@ -296,14 +296,14 @@ void table(int amount, boolean vip, int expected) {
   - testing [14-property-based-testing](../14-property-based-testing/2-summary.md) — 성질의 판별력도 변이로 잴 수 있다
   - testing [09-flaky-tests](../09-flaky-tests/2-summary.md) — 불안정 테스트가 변이 결과를 오염시킨다
 - 논문
-  - Yue Jia, Mark Harman. "An Analysis and Survey of the Development of Mutation Testing." IEEE TSE 37(5), 2011 — II.A 유능한 프로그래머 가설·결합 효과(DeMillo 외 1978, Offutt), II.B 등가 변이체(결정 불가능)·변이 점수 정의, III 비용 절감(mutant sampling·selective mutation), IV 등가 변이체 검출 기법 <http://crest.cs.ucl.ac.uk/fileadmin/crest/sebasepaper/JiaH10.pdf>
+  - Yue Jia, Mark Harman. "An Analysis and Survey of the Development of Mutation Testing." IEEE TSE 37(5), 2011 — II.A 유능한 프로그래머 가설·결합 효과(DeMillo 외 1978, Offutt), II.B 등가 변이체(결정 불가능)·변이 점수 정의, III 비용 절감(mutant sampling·selective mutation), IV 등가 변이체 검출 기법 <https://doi.org/10.1109/TSE.2010.62>
   - Goran Petrović, Marko Ivanković. "State of Mutation Testing at Google." ICSE-SEIP 2018 — diff 기반, 커버되고 arid가 아닌 줄당 변이체 1개, arid 노드 판정, 7만+ diff·110만 변이체·15만 발견, 유용함 20% → 80%, 6,000명 엔지니어 <https://research.google.com/pubs/archive/46584.pdf>
 - 도구 문서
   - PIT Mutators — DEFAULTS 그룹 목록, CONDITIONALS_BOUNDARY 정의, 등가 변이 최소화 설계 <https://pitest.org/quickstart/mutators/>
   - PIT Basic concepts — KILLED·SURVIVED·NO_COVERAGE·TIMED_OUT·NON_VIABLE·MEMORY_ERROR·RUN_ERROR <https://pitest.org/quickstart/basic_concepts/>
   - PIT Maven quickstart — `mutationThreshold`·`testStrengthThreshold`(정의)·`targetClasses`·`targetTests`·`withHistory`·`threads`·`timeoutFactor` 1.25·`timeoutConstant` 4000 <https://pitest.org/quickstart/maven/>
-- 실험 목록(2026-10-03, 코드는 scratchpad/ts/07/m/)
+- 실험 목록(2026-10-03, 실험 코드는 이 저장소에 싣지 않았다)
   - `run.sh` — maven:3.9-eclipse-temurin-21, JUnit 5.13.4·AssertJ 3.27.6·JaCoCo 0.8.14·PIT 1.20.4·pitest-junit5-plugin 1.2.3, `--cpus=2`: 스위트 4개(NoAssert·Partial·Weak·Strong)마다 `mvn clean test -Dtest=X jacoco:report` → `jacoco.csv`, `mvn org.pitest:pitest-maven:mutationCoverage -DtargetTests=exp.X` → 통계·`mutations.csv`
   - `MathUtil.abs` + `AbsTest` — `-DtargetClasses=exp.MathUtil -DtargetTests=exp.AbsTest`: 등가 경계 변이 생존(4/5, 80%)
   - 기대값 오류(99999 VIP → 94999로 잘못 적음)가 있던 첫 실행에서 PIT의 "requires a green suite" 중단 메시지 확인
-  - 사실 점검 재실행(같은 환경, `--network none`) — 스위트 4개의 `jacoco.csv`·PIT 통계·`mutations.csv`, `abs` 4/5, green suite 중단 메시지(기대값을 94999로 바꾼 사본) 모두 같은 출력
+  - 같은 환경에서 다시 돌린 결과(`--network none`) — 스위트 4개의 `jacoco.csv`·PIT 통계·`mutations.csv`, `abs` 4/5, green suite 중단 메시지(기대값을 94999로 바꾼 사본) 모두 같은 출력

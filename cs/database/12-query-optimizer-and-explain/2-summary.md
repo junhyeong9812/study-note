@@ -137,7 +137,7 @@ SQL은 **무엇을** 원하는지만 적는다. **어떻게** 가져올지는 �
 ```
 
 - PostgreSQL은 FROM 항목이 `geqo_threshold`(기본 12)개 미만이면 거의 완전 탐색을 한다. `geqo`(기본 on)가 켜져 있고 12개 이상이면 유전 알고리즘(GEQO)으로 넘어가 최적을 보장하지 않는다(50.5.1, 19.7.3).
-- `join_collapse_limit`·`from_collapse_limit`(기본 8)은 명시적 `JOIN`·서브쿼리를 하나의 탐색 공간으로 합칠 최대 크기다. 1로 두면 쓴 순서대로 조인한다(19.7.4).
+- `join_collapse_limit`·`from_collapse_limit`(기본 8)은 명시적 `JOIN`·서브쿼리를 하나의 탐색 공간으로 합칠 최대 크기다. `join_collapse_limit`을 1로 두면 명시적 `JOIN`을 쓴 순서대로 조인한다(19.7.4).
 - 조인 방법 자체(NL·해시·병합)는 11번에서 다룬다.
 
 ### 5. EXPLAIN 읽기 — 추정과 실제를 나란히
@@ -199,7 +199,7 @@ MySQL 8.4 InnoDB에서는:
 
 ## 쓰이는 자료구조·알고리즘
 
-- **부분집합 동적 계획법** — 테이블 집합을 비트마스크로 보고, 작은 부분집합의 최선 계획으로 큰 부분집합을 만든다. System R의 left-deep 탐색이 원형이다. [algorithm/21-dp-basics](../../algorithm/21-dp-basics/2-summary.md), [algorithm/22-dp-advanced](../../algorithm/22-dp-advanced/2-summary.md)
+- **부분집합 동적 계획법** — 테이블 집합을 비트마스크로 보고, 작은 부분집합의 최선 계획으로 큰 부분집합을 만든다. System R의 left-deep 탐색이 원형이다(left-deep: 조인 결과에 테이블을 하나씩 붙여 가서 왼쪽으로만 깊어지는 조인 트리). [algorithm/21-dp-basics](../../algorithm/21-dp-basics/2-summary.md), [algorithm/22-dp-advanced](../../algorithm/22-dp-advanced/2-summary.md)
 - **유전 알고리즘(GEQO)** — 테이블이 너무 많으면 완전 탐색을 포기하고 휴리스틱으로 탐색한다(PostgreSQL 60장).
 - **히스토그램** — PostgreSQL은 등빈도 경계(`histogram_bounds`), MySQL은 singleton·equi-height 두 종류.
 - **MCV 목록** — 자주 나오는 값과 빈도의 짧은 목록. 쏠린 분포(skew)를 잡는다.
@@ -341,7 +341,7 @@ SELECT queryid, calls, mean_exec_time, rows FROM pg_stat_statements ORDER BY mea
   - database `11-join-algorithms` — 조인 방법(NL·해시·병합)의 비용 → [../11-join-algorithms/2-summary.md](../11-join-algorithms/2-summary.md)
   - database `09-index-design` — 선택도와 인덱스 → [../09-index-design/2-summary.md](../09-index-design/2-summary.md)
 - 연결
-  - database `41-sorting-and-aggregation` — 정렬·집계 노드와 스필 → [../41-sorting-and-aggregation/2-summary.md](../41-sorting-and-aggregation/2-summary.md)
+  - database `41-sorting-and-aggregation` — 정렬·집계 노드와 스필(메모리 한도를 넘어 디스크 임시 파일로 넘기는 것) → [../41-sorting-and-aggregation/2-summary.md](../41-sorting-and-aggregation/2-summary.md)
   - database `54-query-execution-models` — 계획 트리를 실제로 도는 반복자·병렬 실행 → [../54-query-execution-models/2-summary.md](../54-query-execution-models/2-summary.md)
   - 문법 쪽: [sql/58 EXPLAIN 계획 트리](../../../languages/sql/syntax/58-explain-plan-tree/2-summary.md) · [sql/59 스캔·조인·정렬 연산자](../../../languages/sql/syntax/59-scan-join-sort-operators/2-summary.md) · [sql/60 추정과 실측](../../../languages/sql/syntax/60-explain-analyze-estimates-vs-actuals/2-summary.md)
   - [algorithm/21-dp-basics](../../algorithm/21-dp-basics/2-summary.md) — 부분집합 DP

@@ -83,7 +83,7 @@ INCR 먼저     : 통과 100 (한도 100), 카운터 300
 
 - `Retry-After`(RFC 9110 §10.2.3: HTTP-date 또는 초). RFC 6585 §4는 429에 이것을 넣을 수 있다(MAY)고 적는다.
 - 왜: 없으면 클라이언트가 즉시 재시도해 리미터 앞에서 폭풍이 난다(06).
-- 남은 한도 헤더 `RateLimit-Policy`/`RateLimit`는 IETF **초안**(draft-ietf-httpapi-ratelimit-headers-11)이다. 표준이 아니다.
+- 남은 한도 헤더 `RateLimit-Policy`/`RateLimit`는 IETF **초안**(draft-ietf-httpapi-ratelimit-headers-12, 2026-12-23 확인)이다. 표준이 아니다.
 
 ### 9. 리미터 자체의 고장
 

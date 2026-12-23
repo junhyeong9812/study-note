@@ -10,7 +10,7 @@
 
 ### 2. 교차 엔트로피와 KL
 
-- 식 3.51: `H(P, Q) = H(P) + D_KL(P‖Q)`.
+- 식 3.51은 `H(P, Q) = −E_{x∼P} log Q(x)`이고, 책은 그 식을 `H(P, Q) = H(P) + D_KL(P‖Q)`로 풀어 소개한다.
 - H(P)는 데이터 분포에만 의존하고 모델 Q와 무관하다. 그래서 Q를 바꿔 교차 엔트로피를 줄이면 줄어드는 것은 KL 몫뿐이다(Goodfellow 외 3.13).
 - KL ≥ 0이므로 교차 엔트로피는 H(P)보다 작아질 수 없다. 엔트로피·KL 정의는 [math/14](../../math/14-information-theory-basics/2-summary.md).
 

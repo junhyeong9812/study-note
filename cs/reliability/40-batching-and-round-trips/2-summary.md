@@ -186,7 +186,7 @@ autocommit=true+rewrite: BatchUpdateException updateCounts=[-3, -3, -3, -3, -3, 
 ```
 
 - `-3`은 JDBC `Statement.EXECUTE_FAILED`다. 세 경우 모두 10건 전부 실패로 보고되고, 테이블에도 하나도 남지 않았다.
-- 해석: 이 조합에서는 "일부만 들어갔는데 모른다"는 일은 없었다. 대신 **중복 1건 때문에 나머지 9건도 버려졌다.** 재시도하려면 실패 행을 걸러야 한다. 다른 드라이버(예: MySQL Connector/J)는 설정에 따라 실패 뒤에도 계속 실행할 수 있다 [?] — 쓰는 드라이버로 같은 실험을 해 본다.
+- 해석: 이 조합에서는 "일부만 들어갔는데 모른다"는 일은 없었다. 대신 **중복 1건 때문에 나머지 9건도 버려졌다.** 재시도하려면 실패 행을 걸러야 한다. 다른 드라이버는 다르게 움직일 수 있다. 예를 들어 MySQL Connector/J에는 한 문장이 실패해도 배치의 나머지를 계속 처리할지 정하는 `continueBatchOnError` 설정이 있고 기본값이 `true`다(Connector/J 소스 `PropertyDefinitions.java`) — 쓰는 드라이버로 같은 실험을 해 본다.
 
 (실험, Redis 7.4.9, `nc`로 명령 4개를 한 번에 보냄)
 

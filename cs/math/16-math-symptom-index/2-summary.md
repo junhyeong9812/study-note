@@ -401,5 +401,5 @@ shard(-7, 3) = 2  vs  -7 % 3 = -1
   - JLS §15.17.3(나머지 연산자), §4.2.2(정수 연산의 넘침), §14.10(`assert`) — [11](../11-modular-arithmetic/2-summary.md)·[02](../02-induction-and-invariants/2-summary.md)에서 확인한 범위.
   - Little 1961, M/M/1·P-K 식 — [10](../10-queueing-and-littles-law/2-summary.md)의 근거 목록. 생일 한계 — MCS 17.4 The Birthday Principle·CLRS 3판 5.4(소절 번호는 확인 못 함), [05](../05-counting-and-birthday-bound/2-summary.md)의 근거 목록.
 - 실험 목록
-  - `MathTriage.java`(적용 3의 코드 그대로) — 생일·PPV·M/M/1·`floorMod` 어림 식이 leaf 값과 같은지. `docker run --rm --pull never --network none --cpus=2 -u $(id -u):$(id -g) -e HOME=/tmp -v <dir>:/w -w /w eclipse-temurin:21-jdk java MathTriage.java` 한 번(결정적 계산). 2차 리뷰 판정에서 예외 메시지만 고친 판을 다시 돌려 같은 출력을 확인했다. 그 밖의 수치는 leaf 실험에서 옮겼다.
-  - `skew.py`(2차 리뷰 판정 보조, Python 3.12.3 호스트) — 7절의 "치우친 독립 분포에서는 균일 식이 하한" 확인: N = 50, k = 8의 정확 충돌 확률(기본 대칭 다항식), 균일 0.446 vs 무작위로 치우친 분포 2,000개(`random.seed(1)`) 중 최소 0.544.
+  - `MathTriage.java`(적용 3의 코드 그대로) — 생일·PPV·M/M/1·`floorMod` 어림 식이 leaf 값과 같은지. `docker run --rm --pull never --network none --cpus=2 -u $(id -u):$(id -g) -e HOME=/tmp -v <dir>:/w -w /w eclipse-temurin:21-jdk java MathTriage.java` 한 번(결정적 계산). 그 뒤 예외 메시지만 고친 판을 다시 돌려 같은 출력을 확인했다. 그 밖의 수치는 leaf 실험에서 옮겼다.
+  - `skew.py`(Python 3.12.3 호스트) — 7절의 "치우친 독립 분포에서는 균일 식이 하한" 확인: N = 50, k = 8의 정확 충돌 확률(기본 대칭 다항식), 균일 0.446 vs 무작위로 치우친 분포 2,000개(`random.seed(1)`) 중 최소 0.544.

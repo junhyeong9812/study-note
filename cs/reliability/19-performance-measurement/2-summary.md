@@ -9,7 +9,7 @@
  같은 서버, 같은 8초, 같은 1초 멈춤(GC 흉내) — 재는 방식만 다름 (아래 실험)
  재는 방식                         평균      p99
  응답 받고 다음 요청(보낸 시각부터)    1.8ms     1.5ms   ← "아주 좋다"
- 계획 시각부터 잼(도착률 고정)       84ms      939ms   ← 실제로 사용자가 겪는 것
+ 계획 시각부터 잼(wrk2 방식)            84ms     939ms   ← 실제로 사용자가 겪는 것
 ```
 
 - *지연(latency)*: 요청 하나가 들어와서 응답이 끝날 때까지 걸린 시간.
@@ -78,7 +78,7 @@
  서버가 느려지면 → 요청도 덜 온다          서버가 느려지면 → 큐가 쌓인다
 ```
 
-- *closed 모델*: 정해진 수의 가상 사용자(VU)가 응답을 받아야 다음 반복을 시작한다. 도착률이 응답 시간에 묶인다.
+- *closed 모델*: 정해진 수의 가상 사용자(VU)가 응답을 받아야 다음 반복을 시작한다. 도착률이 응답 시간에 따라 정해진다.
 - *open 모델*: 도착이 완료와 무관하게 일정 비율로 일어난다.
 - Grafana k6 문서 "Open and closed models": closed 모델에서는 대상 시스템이 느려질수록 반복이 길어져 새 반복의 도착률이 줄고, 테스트 문헌에서 이 문제를 coordinated omission이라 부른다고 적는다. k6는 `constant-arrival-rate`·`ramping-arrival-rate` 실행기로 open 모델을 구현한다.
 - 무엇을 고르나
@@ -164,7 +164,7 @@ curl -o /dev/null -s -w 'dns=%{time_namelookup} conn=%{time_connect} tls=%{time_
 ```
 
 ```javascript
-// k6 open 모델: 응답 시간과 무관하게 초당 200회 반복 시작 (k6 문서 constant-arrival-rate 예)
+// k6 open 모델: 응답 시간과 무관하게 초당 200회 반복 시작 (꼴은 k6 문서 constant-arrival-rate 예, 수치는 예시)
 export const options = {
   scenarios: { open_model: { executor: 'constant-arrival-rate', rate: 200, timeUnit: '1s',
                              duration: '1m', preAllocatedVUs: 50, maxVUs: 300 } },  // maxVUs는 예시

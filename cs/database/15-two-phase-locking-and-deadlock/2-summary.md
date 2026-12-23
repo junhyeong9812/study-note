@@ -48,7 +48,7 @@
 - 2PL만으로 **충돌 직렬화 가능성**이 보장된다. 선행 그래프에 사이클이 생기지 않는다(CMU 15-445 L17).
   - *충돌 직렬화 가능(conflict serializable)*: 충돌하는 연산(같은 데이터에 대한 읽기-쓰기, 쓰기-쓰기)의 순서를 유지한 채 어떤 직렬 실행으로 바꿀 수 있는 스케줄. 13번 참고.
 - 기본 2PL의 약점 두 가지
-  - **연쇄 중단(cascading abort)**: 축소 단계에서 푼 쓰기 락 뒤의 값을 남이 읽었다. 그런데 원래 트랜잭션이 중단되면, 읽은 쪽도 같이 되돌려야 한다.
+  - **연쇄 중단(cascading abort)**: 축소 단계에서 쓰기 락을 풀자 그 값을 남이 읽었다. 그런데 원래 트랜잭션이 중단되면, 읽은 쪽도 같이 되돌려야 한다.
   - **교착**: 성장 단계에서 서로의 락을 기다리면 멈춘다. 2PL은 이것을 막지 않는다.
 
 ### 2. 엄격(strict) 2PL — 커밋까지 잡는다
@@ -87,7 +87,7 @@
     IS     ✗     ✓     ✓     ✓
 ```
 
-- InnoDB: `SELECT ... FOR SHARE`는 테이블에 IS, `SELECT ... FOR UPDATE`는 IX를 먼저 건다. 의도 락은 `LOCK TABLES ... WRITE` 같은 **테이블 전체 요청만** 막는다(17.7.1).
+- InnoDB: `SELECT ... FOR SHARE`는 테이블에 IS, `SELECT ... FOR UPDATE`는 IX를 먼저 건다. 의도 락은 `LOCK TABLES ... WRITE` 같은 **테이블 전체 요청만** 막는다(17.7.1). 의도 락끼리(IX–IX, IS–IX)가 호환인 것은 두 트랜잭션이 서로 다른 행을 잠글 수도 있어서다. 같은 행에서 부딪히는지는 행 락이 가린다.
 - PostgreSQL 17은 테이블 락 모드가 8개다. 이름에 "ROW"가 들어가도 전부 **테이블 락**이다(13.3.1).
 
 ```text
@@ -121,7 +121,7 @@
 
 - PostgreSQL
   - 테이블 락 등은 공유 메모리 해시 테이블에 둔다. 단 DML이 거는 약한 테이블 락(ACCESS SHARE·ROW SHARE·ROW EXCLUSIVE)은 보통 백엔드의 *fast path* 슬롯에 먼저 적고, 충돌할 강한 락이 오면 공유 테이블로 옮긴다(lmgr `README` Fast Path Locking). 해시는 `LOCKTAG` 값으로 16개 파티션에 나뉜다(`lwlock.h` `NUM_LOCK_PARTITIONS`, lmgr `README`).
-  - 행 락은 **튜플 헤더에 기록**한다. 잠근 트랜잭션의 XID를 `xmax`에 적고 infomask 비트로 "삭제가 아니라 잠금"임을 표시한다. 여럿이 공유로 잠그면 MultiXact를 쓴다(`README.tuplock`).
+  - 행 락은 **튜플 헤더에 기록**한다. 잠근 트랜잭션의 XID를 `xmax`에 적고 infomask 비트(튜플 헤더의 상태 표시 비트)로 "삭제가 아니라 잠금"임을 표시한다. 여럿이 공유로 잠그면 MultiXact(여러 XID를 한데 묶어 가리키는 ID)를 `xmax`에 대신 적는다(`README.tuplock`).
   - 그래서 동시에 잠글 수 있는 행 수에 한도가 없다. 대신 `SELECT FOR UPDATE`가 디스크 쓰기를 일으킬 수 있다(13.3.2).
   - 행을 기다리는 쪽은 **그 행을 잡은 트랜잭션의 ID 락**을 기다린다. 대기 순서를 지키려고 튜플 락을 잠깐 함께 잡는다(`README.tuplock`).
 - InnoDB
@@ -203,7 +203,7 @@
 
 ## 쓰이는 자료구조·알고리즘
 
-- **락 테이블 = 해시 테이블 + 대기 큐** — 객체 키(LOCKTAG, 페이지 ID)로 해시해서 "쥔 목록 + 기다리는 목록"을 찾는다. PostgreSQL은 해시를 16 파티션으로 나눠 파티션마다 LWLock을 둔다. [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md)
+- **락 테이블 = 해시 테이블 + 대기 큐** — 객체 키(LOCKTAG, 페이지 ID)로 해시해서 "쥔 목록 + 기다리는 목록"을 찾는다. PostgreSQL은 해시를 16 파티션으로 나눠 파티션마다 LWLock(공유 메모리 구조를 지키려고 짧게 쥐는 가벼운 내부 락)을 둔다. [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md)
 - **비트맵** — InnoDB 레코드 락은 페이지당 비트맵이다. 행 하나 = 비트 하나라서 한 페이지의 여러 행 락이 구조체 하나에 들어간다. [data-structure/18-bitset](../../data-structure/18-bitset/2-summary.md)
 - **wait-for 그래프 + DFS 사이클 탐지** — PostgreSQL `deadlock.c`의 `FindLockCycleRecurse`가 간선을 따라 재귀로 나가 출발점으로 돌아오는지 본다. [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md) · [data-structure/08-graph](../../data-structure/08-graph/2-summary.md)
 - **대기 큐 재배열** — PostgreSQL은 "먼저 온 요청이 앞"이라는 **soft edge**만으로 생긴 사이클은 대기 큐 순서를 바꿔 풀어 본다. **hard edge**(실제로 쥔 락) 사이클이거나, 재배열로도 풀 수 없는 사이클이면 교착 오류가 된다(lmgr `README`).

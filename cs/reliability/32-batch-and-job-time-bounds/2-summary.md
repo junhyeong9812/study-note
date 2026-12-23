@@ -327,7 +327,7 @@ find /data/out -name '*.tmp-*' -mmin +60
 - 문서
   - Kubernetes Job 문서 — `activeDeadlineSeconds`(잡 전체, `DeadlineExceeded`, `backoffLimit`보다 우선) <https://kubernetes.io/docs/concepts/workloads/controllers/job/>
   - Kubernetes CronJob 문서 — `startingDeadlineSeconds`(미설정 = 마감 없음, 10초 미만 주의), `concurrencyPolicy` Allow(기본)·Forbid·Replace <https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/>
-  - Airflow 3.3 문서 Tasks "Timeouts"(`execution_timeout`, `AirflowTaskTimeout`), "SLAs"(3.0 제거, 3.1 Deadline Alerts로 대체), "Task Instance Heartbeat Timeout" <https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html>
+  - Airflow 3.3 문서 Tasks "Timeouts"(`execution_timeout`, `AirflowTaskTimeout`), "SLAs"(3.0 제거, 3.1 Deadline Alerts로 대체), "Task Instance Heartbeat Timeout" <https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html> — 이 주소는 늘 가장 새 안정판을 보여 준다. 2026-12-23에는 3.4.1 문서가 열리고, 이 글이 옮긴 대목(아래 Deadline Alerts의 "실험적" 표시 포함)은 그대로다
   - Airflow 3.3 문서 "Deadline Alerts"(실험적, reference·interval·callback, DAGRUN_QUEUED_AT 등) <https://airflow.apache.org/docs/apache-airflow/stable/howto/deadline-alerts.html>
   - Airflow `task-sdk/src/airflow/sdk/definitions/dag.py`(main) — `dagrun_timeout`, `max_active_runs`; `config.yml` — `max_active_runs_per_dag` 기본 16
   - Google SRE 책 22장 — 체크포인트하는 따라잡기 작업의 예외

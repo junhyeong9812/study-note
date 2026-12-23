@@ -147,7 +147,7 @@ TCP·IP는 커널 안에 있다.\
   - 리눅스에서 수신 큐(`sk_receive_queue`)와 아직 안 보낸 송신 큐(`sk_write_queue`)는 `sk_buff`의 연결 리스트(FIFO)다(`include/net/sock.h`, 25번, [연결 리스트](../../data-structure/02-linked-list/2-summary.md)).
   - TCP의 "보냈지만 ACK 안 된" 재전송 큐(`tcp_rtx_queue`)와 순서가 어긋나 도착한 세그먼트 큐(`out_of_order_queue`)는 레드블랙 트리(`rb_root`)다(`include/net/sock.h`, `include/linux/tcp.h`).
 - **accept 큐 = FIFO** — 완성된 연결이 도착 순서대로 쌓이고 `accept()`가 앞에서 꺼낸다. 길이 상한이 backlog다.
-- **4-튜플 해시 조회** — 도착 세그먼트를 연결 소켓에 연결할 때 (출발 IP·포트, 도착 IP·포트)로 찾는다. 개념은 [해시맵](../../data-structure/05-hashmap/2-summary.md) 참고.
+- **4-튜플 해시 조회** — 도착한 세그먼트가 어느 연결 소켓의 것인지를 (출발 IP·포트, 도착 IP·포트)로 찾는다. 개념은 [해시맵](../../data-structure/05-hashmap/2-summary.md) 참고.
 - **반복 읽기·쓰기 루프** — 부분 전송을 누적 오프셋으로 이어 붙이는 단순 루프다. 메시지 파싱은 길이 접두 파서·상태 기계로 한다(24번).
 
 ## 적용 — 풀어나가는 법

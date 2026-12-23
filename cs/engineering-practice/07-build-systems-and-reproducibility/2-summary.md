@@ -91,6 +91,7 @@ out.txt = a
 | 도구(컴파일러) | 기계에 깔린 것 | 도구도 의존으로 선언(Bazel) |
 
 - SWE@G 18장(Erik Kuefler, Google 관례·저자 주장): "Most major build systems in use today, such as Ant, Maven, Gradle, Grunt, and Rake, are task based." 작업 기반은 임의 코드를 허용하므로 "the system can't have enough information to always be able to run builds quickly and correctly"라고 본다.
+  - 같은 장이 드는 작업 기반의 약점 셋: 빌드 단계를 병렬로 돌리기 어렵다. 증분 빌드가 어렵다(작업이 파일을 내려받거나 타임스탬프를 쓸 수 있어, 소스가 그대로여도 다시 돌려야 하는지 도구가 확신하지 못한다). 빌드 스크립트를 유지하고 디버깅하기 어렵다.
 - Gradle에도 작업 입력·출력 선언과 빌드 캐시가 있다. Gradle 문서("Build Cache"): "Since a task describes all of its inputs and outputs, Gradle can compute a build cache key that uniquely defines the task's outputs based on its inputs." 위 표는 SWE@G 저자의 분류이고, 실제 도구는 그 사이 어딘가에 있다(해석).
 - SWE@G 18장, 원격 캐시의 조건: "the same set of inputs will produce exactly the same output on any machine". 캐시 항목은 "keyed on both its target and a hash of its inputs".
   - *밀폐성(hermeticity)*: 빌드 단계가 선언한 입력만 볼 수 있게 하는 성질. SWE@G는 Bazel의 샌드박스가 "each action can see only a restricted view of the filesystem that includes the inputs it has declared"라고 쓴다.
@@ -106,7 +107,7 @@ out.txt = a
 
 - reproducible-builds.org 정의: "Given the same source code, build environment and build instructions, any party can recreate bit-by-bit identical copies of all specified artifacts."
 - *SOURCE_DATE_EPOCH*: 빌드 도구가 현재 시각 대신 쓰도록 배포판이 설정하는 표준 환경 변수. 값은 "the last modification of something, usually the source code"를 Unix epoch 초로 나타낸다(reproducible-builds.org "SOURCE_DATE_EPOCH" 문서. 형식 규칙은 같은 사이트의 spec).
-- Maven: `pom.xml`에 `project.build.outputTimestamp` 속성을 두면 재현 가능 모드가 켜진다(Maven 가이드 "Configuring for Reproducible Builds"). 플러그인이 지원해야 한다. `mvn artifact:check-buildplan`으로 업그레이드할 플러그인을 확인하고, `mvn clean verify artifact:compare`로 검증한다. 가이드는 Maven 4.0.0-beta-5부터 기본으로 켜진다고 쓴다.
+- Maven: `pom.xml`에 `project.build.outputTimestamp` 속성을 두면 재현 가능 모드가 켜진다(Maven 가이드 "Configuring for Reproducible Builds"). 플러그인이 지원해야 한다. `mvn artifact:check-buildplan`으로 업그레이드할 플러그인을 확인하고, `mvn clean verify artifact:compare`로 검증한다. 가이드는 Maven 3.10.0과 4.0.0-beta-5부터 이 속성을 주지 않아도 재현 가능 모드가 기본으로 켜진다고 쓴다. 아래 실험은 그 앞 판인 3.9.16으로 돌렸다.
 - 같은 가이드가 꼽는 남는 차이: JDK 메이저 버전(바이트코드가 달라짐), 줄 끝, 의존성 버전 범위, 사용자 이름·현재 디렉터리 같은 환경 누출.
 
 #### 실험: 타임스탬프가 jar 해시를 바꾼다
@@ -299,7 +300,7 @@ ex/Legacy.class ex/Hello.class
 ex/Hello.class
 ```
 
-실행 2 — Hello.java 한 파일만 고친 뒤, 그리고 Maven 없이 출력 폴더를 유지하는 손 스크립트로 같은 삭제를 했다(마지막 두 줄은 `ls out/ex`).
+실행 2 — 먼저 Hello.java 한 파일만 고쳐 다시 빌드했다. 이어서 Maven 없이 출력 폴더를 유지하는 손 스크립트로 같은 삭제를 했다(마지막 두 줄은 `ls out/ex`).
 
 ```text
 == Hello.java 한 파일만 수정
@@ -319,7 +320,7 @@ Legacy.class
 == useIncrementalCompilation=false, Hello.java 한 파일만 수정
 [INFO] Compiling 1 source file with javac [debug release 21] to target/classes
 ```
-- 소스 삭제는 감지해 옛 클래스를 jar에 넣지 않았다. 반면 출력 폴더를 유지하는 손 스크립트는 지운 소스의 `.class`를 남긴다 — 운영에 옛 코드가 실려 나가는 길이다.
+- 기본 모드의 플러그인은 소스 삭제를 감지해 옛 클래스를 jar에 넣지 않았다(실행 1의 3). 반면 출력 폴더를 유지하는 손 스크립트는 지운 소스의 `.class`를 남긴다 — 운영에 옛 코드가 실려 나가는 길이다.
 
 ## 장애 시나리오와 대처
 
@@ -381,7 +382,7 @@ Legacy.class
 - 근거
   - SWE@G 18장 "Build Systems and Build Philosophy"(Erik Kuefler) — task-based(Ant·Maven·Gradle·Grunt·Rake) vs artifact-based(Blaze/Bazel·Pants·Buck), 타임스탬프 등 비결정 요소, 도구를 의존으로, 샌드박스, 원격 캐시 키(target + 입력 해시), "same set of inputs … exactly the same output", One-Version Rule <https://abseil.io/resources/swe-book/html/ch18.html>
   - reproducible-builds.org — Definition <https://reproducible-builds.org/docs/definition/> · SOURCE_DATE_EPOCH(정의·`git log -1 --pretty=%ct` 예) <https://reproducible-builds.org/docs/source-date-epoch/> · spec <https://reproducible-builds.org/specs/source-date-epoch/>
-  - Apache Maven, "Configuring for Reproducible Builds" — `project.build.outputTimestamp`, `artifact:check-buildplan`·`artifact:compare`·`artifact:buildinfo`, 4.0.0-beta-5 기본, 남는 차이(JDK 메이저·줄 끝·버전 범위·환경 누출), diffoscope <https://maven.apache.org/guides/mini/guide-reproducible-builds.html>
+  - Apache Maven, "Configuring for Reproducible Builds" — `project.build.outputTimestamp`, `artifact:check-buildplan`·`artifact:compare`·`artifact:buildinfo`, 3.10.0·4.0.0-beta-5부터 기본, 남는 차이(JDK 메이저·줄 끝·버전 범위·환경 누출), diffoscope <https://maven.apache.org/guides/mini/guide-reproducible-builds.html>
   - Docker Docs, "Build cache invalidation" — COPY/ADD 체크섬은 mtime 미포함 <https://docs.docker.com/build/cache/invalidation/>
   - SWEBOK v4.0a — Software Configuration Management KA(8장 §6.1 "Software Building", §6 "Software Release Management and Delivery")·Software Engineering Operations KA(6장 §3.2 "Deployment/Release Engineering"). computer.org PDF 목차로 확인 <https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf>
   - Gradle User Manual "Build Cache"(9.x) — 작업 입력·출력 선언으로 캐시 키 계산 <https://docs.gradle.org/current/userguide/build_cache.html> · "Java Plugin" Compilation avoidance <https://docs.gradle.org/current/userguide/java_plugin.html>

@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 이 열 개 중 무엇이 checked 인가 (경계)
+1. 이 열 개 중 무엇이 checked 인가 (경계)
 
 `IOException` · `FileNotFoundException` · `SQLException` · `RuntimeException` · `IllegalArgumentException` · `NullPointerException` · `Exception` · `Error` · `StackOverflowError` · `Throwable`
 
@@ -13,7 +13,7 @@
 - `Throwable` 은 어느 쪽인가, 그것을 어떻게 확인할 수 있는가?
 - `catch (Exception e)` 는 `StackOverflowError` 를 잡는가?
 
-### 2. 이 네 코드는 각각 어떤 컴파일 에러를 내는가 (예측)
+2. 이 네 코드는 각각 어떤 컴파일 에러를 내는가 (예측)
 
 ```java
 // (A)
@@ -36,7 +36,7 @@ catch (IOException | RuntimeException e) { e = new RuntimeException("재대입")
 - (B)에서 `IOException` 대신 `RuntimeException` 을 잡으면 어떻게 되는가, 왜 다른가?
 - (D)가 말해 주는 다중 `catch` 변수의 성질은 무엇인가?
 
-### 3. 다중 `catch` 는 어느 절이 걸리는가 (예측)
+3. 다중 `catch` 는 어느 절이 걸리는가 (예측)
 
 ```java
 try { throwIt(kind); }                      // kind 별로 FNF / IOException / IAE / NPE 를 던진다
@@ -49,7 +49,7 @@ catch (IllegalArgumentException | NullPointerException e) { ... }
 - 세 번째 절에서 `e` 의 **정적 타입**은 무엇인가?
 - 첫 두 절의 순서를 바꾸면 무슨 일이 생기는가?
 
-### 4. `finally` 가 있는 이 다섯 메서드의 결과는 (예측)
+4. `finally` 가 있는 이 다섯 메서드의 결과는 (예측)
 
 ```java
 static int overwrite()   { try { return 1; } finally { return 2; } }
@@ -66,13 +66,13 @@ static void replace()    { try { throw new IllegalStateException("원래"); }
 - `replace()` 에서 원래 예외는 `getCause` 나 `getSuppressed` 에 남는가?
 - 컴파일러는 이 중 어느 것을 경고하고, 그 경고를 보려면 무엇이 필요한가?
 
-### 5. `try { return f(); } finally { g(); }` 의 실행 순서 (예측)
+5. `try { return f(); } finally { g(); }` 의 실행 순서 (예측)
 
 - `f()` 평가 · `g()` 실행 · 반환값 전달의 순서는 무엇인가?
 - 그 순서를 실행 출력으로 어떻게 확인할 수 있는가?
 - `finally` 가 있는 메서드의 바이트코드에서 `finally` 의 코드는 몇 번 나타나는가, 왜인가?
 
-### 6. 원인 사슬을 이었을 때와 버렸을 때 스택트레이스 (예측)
+6. 원인 사슬을 이었을 때와 버렸을 때 스택트레이스 (예측)
 
 ```java
 static void driver()     { throw new IllegalStateException("커넥션이 닫혔다"); }
@@ -86,14 +86,14 @@ static void repository() { try { driver(); }
 - 출력의 `... 1 more` 는 무엇을 뜻하는가?
 - `initCause` 를 두 번 부르면 무슨 일이 생기는가?
 
-### 7. 예외를 삼키는 것이 왜 최악인가 (왜)
+7. 예외를 삼키는 것이 왜 최악인가 (왜)
 
 - 빈 `catch` 로 삼켰을 때 **관측 가능한 흔적**은 무엇이 남는가?
 - 같은 상황에서 예외를 올렸을 때와 비교해 무엇이 달라지는가?
 - `printStackTrace()` 는 삼키기보다 낫지만 운영에서 왜 부족한가?
 - 삼키는 것이 정당한 경우가 있다면 어떤 경우이고 그때 무엇을 해야 하는가?
 
-### 8. 정밀 재던지기는 무엇을 살려 주는가 (왜)
+8. 정밀 재던지기는 무엇을 살려 주는가 (왜)
 
 ```java
 static void precise() throws IOException, SQLException {
@@ -106,21 +106,21 @@ static void precise() throws IOException, SQLException {
 - 이 규칙은 어느 버전부터인가?
 - `catch` 블록 안에서 `e = new Exception(...)` 을 하면 어떻게 되는가?
 
-### 9. `throws` 는 오버라이드에서 어떻게 다뤄지는가 (경계)
+9. `throws` 는 오버라이드에서 어떻게 다뤄지는가 (경계)
 
 - 하위 클래스가 상위보다 **넓은** `throws` 를 다는 것은 허용되는가?
 - 좁히거나 아예 없애는 것은 허용되는가?
 - `throws` 를 없앤 하위 타입의 인스턴스를 **상위 타입 변수**로 받아 호출하면, 호출부는 여전히 처리해야 하는가?
 - unchecked 예외를 `throws` 에 적는 것은 의미가 있는가?
 
-### 10. 새 예외를 만들 때 checked 와 unchecked 중 무엇을 고르나 (경계)
+10. 새 예외를 만들 때 checked 와 unchecked 중 무엇을 고르나 (경계)
 
 - 선택 기준을 한 문장으로 말하면 무엇인가?
 - 프레임워크·라이브러리가 대개 unchecked 를 고르는 이유는 무엇인가?
 - 람다나 스트림 안에서 던질 예외는 어느 쪽이어야 하는가, 왜인가?
 - 직접 만든 예외 클래스에 어떤 생성자를 열어 둬야 하는가, 왜인가?
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - `finally` 에서 예외가 예외를 덮는 문제를 언어가 자동으로 막아 주는 문법은 무엇인가?
 - 다중 `catch` 변수가 암묵적 `final` 인 것은 어느 주제와 이어지는가?

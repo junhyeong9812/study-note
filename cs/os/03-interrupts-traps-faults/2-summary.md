@@ -115,7 +115,7 @@ CS:APP 3판 8.1.2의 **예외(exception)** 분류다(CMU 15-213 "Exceptional Con
   - *major fault*: 디스크에서 페이지를 읽어야 하는 폴트다(proc_pid_stat(5) `majflt` "required loading a memory page from disk").
     - 커널 집계는 이것과 딱 일대일은 아니다. 예: 스왑 캐시에 없던 페이지를 zswap(압축 메모리)에서 복원해도 major로 셀 수 있다(mm/memory.c `do_swap_page`의 `VM_FAULT_MAJOR`, mm/page_io.c `zswap_load`).
 
-로컬 재현 — 64MB를 4KB 간격으로 한 바이트씩 건드렸다(예시, 리눅스 7.0, NVMe SSD, THP는 `madvise` 모드라 이 매핑에는 안 쓰임).
+로컬 재현 — 64MB를 4KB 간격으로 한 바이트씩 건드렸다(예시, 리눅스 7.0, NVMe SSD, THP(transparent huge page — 커널이 알아서 큰 페이지를 쓰는 기능)는 `madvise` 모드라 이 매핑에는 안 쓰임).
 
 ```text
   작업                                     minor     major    시간
@@ -127,7 +127,7 @@ CS:APP 3판 8.1.2의 **예외(exception)** 분류다(CMU 15-213 "Exceptional Con
 ```
 
 - `mmap`만 하면(`MAP_POPULATE` 없이) 데이터 페이지를 안 받는다. **처음 건드릴 때** 폴트로 한 장씩 받는다(요구 페이징). VMA 같은 관리용 메모리는 조금 쓴다.
-- 매핑과 권한이 그대로인 동안에는 다시 폴트가 나지 않는다. `fork` 뒤 COW 쓰기, 스왑 아웃·회수로 매핑이 빠진 뒤의 접근은 다시 폴트가 난다.
+- 매핑과 권한이 그대로인 동안에는 다시 폴트가 나지 않는다. `fork` 뒤 COW(copy-on-write, 05번) 쓰기, 스왑 아웃·회수로 매핑이 빠진 뒤의 접근은 다시 폴트가 난다.
 - 캐시를 비운 행은 `MADV_RANDOM`으로 미리 읽기(readahead)를 끈 상태다. 미리 읽기가 켜져 있으면 한 번의 I/O로 여러 페이지가 들어와 major 수가 줄어든다.
 - major fault는 minor보다 한 건당 약 10배 이상 느렸다(약 18~20µs vs 약 1.5µs, 이 SSD 기준 예시). HDD라면 차이가 훨씬 크다.
 - 캐시에 있는 파일은 1024번이다. 커널이 한 번의 폴트에 주변 페이지 16장(64KB)을 함께 매핑하기 때문이다(mm/memory.c `fault_around_pages` 기본 65536 >> PAGE_SHIFT).

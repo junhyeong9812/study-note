@@ -110,6 +110,7 @@
 
 - 핸들러가 도는 동안 **그 시그널 자신은 자동으로 막힌다**(`SA_NODEFER`를 주지 않으면). `sa_mask`에 넣은 시그널도 함께 막힌다(signal(7)).
 - 커널은 "지금 핸들러 안이다"라는 상태를 따로 기록하지 않는다. 필요한 정보는 전부 유저 스택의 프레임에 있다(signal(7)).
+- (d)의 *트램펄린*(signal trampoline)은 `sigreturn(2)`을 부르는 작은 유저 공간 코드다. 커널이 핸들러의 복귀 주소를 이 코드로 맞춰 두기 때문에, 핸들러가 return하면 커널로 다시 들어간다(signal(7), sigreturn(2)).
 - **SIGKILL(9)과 SIGSTOP(19)은 잡거나 막거나 무시할 수 없다**(signal(7)). 그래서 SIGKILL은 정리 코드를 돌릴 기회가 없다.
 
 주요 시그널(번호는 x86·ARM 기준, signal(7)):
@@ -289,7 +290,7 @@ kubectl get pod <pod> -o jsonpath='{.status.containerStatuses[0].lastState.termi
   - `kubectl describe pod`의 종료 상태 `Exit Code: 137`(`128 + 9`).
   - 애플리케이션 종료 로그가 없다.
 - **원인**
-  - kubelet이 컨테이너 런타임을 시켜 각 컨테이너의 주 프로세스에 SIGTERM을 보낸다. 많은 런타임은 이미지에 `STOPSIGNAL`이 있으면 그것을 대신 보낸다. 유예 시간(`terminationGracePeriodSeconds`, 기본 30초)이 지나면 남은 프로세스에 SIGKILL을 보낸다(k8s Pod Lifecycle 문서 "Termination of Pods").
+  - kubelet이 컨테이너 런타임을 시켜 각 컨테이너의 주 프로세스에 SIGTERM을 보낸다. 많은 런타임은 이미지에 `STOPSIGNAL`이 있으면 그것을 대신 보낸다. 유예 시간(`terminationGracePeriodSeconds`, 기본 30초)이 지나면 남은 프로세스에 SIGKILL을 보낸다(k8s Termination of Pods 문서).
   - 앱이 SIGTERM을 잡지 않거나, 잡고도 종료하지 않았다.
   - 흔한 함정: 앱이 **컨테이너의 PID 1**이면 다른 프로세스가 보낸 시그널 중 핸들러를 설치하지 않은 것은 전달되지 않는다. 기본 동작(종료)도 일어나지 않는다(pid_namespaces(7) "Only signals for which the init process has established a signal handler can be sent"). 예외: 조상 네임스페이스에서 보낸 SIGKILL·SIGSTOP은 강제로 전달되고, 자기 잘못된 메모리 접근으로 난 SIGSEGV 같은 강제 시그널로도 죽는다(`force_sig_info_to_task()`).
   - 셸 형식 `CMD java -jar app.jar`처럼 `sh -c`가 PID 1이 되면 SIGTERM이 셸에서 멈추고 자식 앱에 전해지지 않을 수 있다.
@@ -381,6 +382,6 @@ kubectl get pod <pod> -o jsonpath='{.status.containerStatuses[0].lastState.termi
   - nodejs/node `src/node.cc` — 시작 시 SIGPIPE·SIGXFSZ를 `SIG_IGN`으로 설정
 - POSIX.1-2024 XCU §2.8.2 — 시그널 종료 상태는 128보다 큰 값 <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
 - Java `java` 명령 문서 `-Xrs` — HUP·INT·TERM·QUIT 핸들러를 설치하지 않음 <https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html>
-- Kubernetes 문서 "Pod Lifecycle — Termination of Pods" — SIGTERM/STOPSIGNAL → 유예(기본 30초) → SIGKILL <https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/>
+- Kubernetes 문서 "Pod Lifecycle — Termination of Pods" — SIGTERM → 유예(기본 30초) → SIGKILL <https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/> · 이미지의 `STOPSIGNAL`과 단계별 흐름은 따로 떨어진 "Termination of Pods" 쪽에 있다 <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/>
 - 교재: CS:APP 3판 8.5 Signals(8.5.3 수신, 8.5.4 블록, 8.5.5 핸들러 작성, 8.5.6 동시성 버그)
 - 로컬 재현(리눅스 7.0 · glibc 2.39): 대기 비트마스크와 비누적, 핸들러 안 `malloc` 데드락(gdb 백트레이스), `yes | head -1` → 141, `kill -TERM`/`-9`/`-SEGV` → 143/137/139

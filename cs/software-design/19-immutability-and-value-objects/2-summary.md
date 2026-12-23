@@ -38,7 +38,7 @@ Oracle Java Tutorial "A Strategy for Defining Immutable Objects"의 규칙(요�
       생성자로 받은 가변 객체는 복사해서 저장하고, 내보낼 때도 복사본을 준다
 ```
 
-- Bloch 『Effective Java』 3판 Item 17 제목이 "Minimize mutability"다(Pearson 목차). 예제 `Complex`(불변 복소수, 81~82쪽)와 Item 50 "Make defensive copies when needed"의 깨진 `Period`(231~233쪽)가 저자 GitHub에 있다(쪽 번호는 GitHub 예제 주석 기준). `Period`는 `final Date` 필드를 가졌지만 생성자에 넘긴 `Date`를 밖에서 `setYear`로 바꿔 내부를 공격한다.
+- Bloch 『Effective Java』 3판 Item 17 제목이 "Minimize mutability"다(Pearson 목차). 예제 `Complex`(불변 복소수, 81~82쪽)와 Item 50 "Make defensive copies when needed"의 깨진 `Period`(231~233쪽)가 저자 GitHub에 있다(쪽 번호는 GitHub 예제 주석 기준). `Period`는 필드가 `final Date`인데도, 생성자에 넘긴 `Date`를 밖에서 `setYear`로 바꾸면 내부 값이 함께 바뀐다(같은 폴더의 예제 `Attacks`).
 - 튜토리얼도 "Not all classes documented as "immutable" follow these rules"라고 적는다. 규칙은 충분조건에 가까운 단순한 전략이다.
 
 ### 2. 값 의미론: 같음을 무엇으로 판단하나
@@ -168,7 +168,7 @@ record OrderDeep(String id, List<String> items) { OrderDeep { items = List.copyO
 
 - **해시 테이블과 키 불변식** — 원소의 버킷 위치는 넣을 때의 `hashCode`로 정해진다. 키가 바뀌면 위치와 값이 어긋나 조회·삭제가 실패한다(실험 B). 구조는 [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md).
 - **영속 자료구조(구조 공유)** — 새 버전이 옛 버전의 노드를 가리킨다. 연결 리스트는 꼬리 공유, 트리는 경로 복사로 O(log n) 노드만 새로 만든다. [data-structure/26-persistent](../../data-structure/26-persistent/2-summary.md).
-- **CAS 루프** — "현재 값 읽기 → 새 불변 값 계산 → 비교 후 교체, 실패하면 다시". 불변 값과 짝을 이루는 갱신 방법(실험 5절).
+- **CAS 루프** — "현재 값 읽기 → 새 불변 값 계산 → 비교 후 교체, 실패하면 다시". 불변 값과 짝을 이루는 갱신 방법(동작·원리 3절의 실험 — 출력 머리 번호 5).
 - **값 동등성 = 구성 요소별 비교** — record의 `equals`·`hashCode`는 구성 요소 전부로 계산된다. 구성 요소가 가변이면 동등성도 시간에 따라 바뀐다.
 
 ## 적용 — 풀어나가는 법
@@ -256,7 +256,7 @@ grep -rnE 'new Hash(Map|Set)<\w+' --include=*.java src/main/ | head
 ### 4. 불변 값이라 스레드 안전하다고 믿었다 → 갱신 유실
 
 - 현상: 동시 요청에서 누적 금액이 모자란다.
-- 보이는 형태: 기대 200000, 실제 194596~198092(실험 5절, 8회 실행). 실행마다 다르다.
+- 보이는 형태: 기대 200000, 실제 194596~198092(동작·원리 3절의 실험 — 출력 머리 번호 5, 8회 실행). 실행마다 다르다.
 - 원인: 값은 불변이어도 "현재 값을 새 값으로 바꾸는" 일은 경쟁이다. 공유 참조를 읽고 쓰는 사이에 다른 스레드가 끼었다.
 - 대처: `AtomicReference.updateAndGet`(CAS)·락·DB 원자 갱신. 불변은 읽기 안전, 갱신 안전은 따로.
 
@@ -297,7 +297,7 @@ grep -rnE 'new Hash(Map|Set)<\w+' --include=*.java src/main/ | head
   - A 공유 가변 `Money` vs 불변 `Money`
   - B `HashSet` 키 변이 — 조회·삭제 불가
   - C record 얕은 불변, `unmodifiableList` 뷰 vs `List.copyOf`
-  - 5절 스레드 4 × 5만 증가 — 가변 194596~198092(집필 3회 + 점검 5회), `AtomicReference<Money>` 200000(8회)
-  - 6절 영속 리스트 꼬리 공유
+  - 출력 머리 번호 5(동작·원리 3절) 스레드 4 × 5만 증가 — 가변 194596~198092(집필 3회 + 점검 5회), `AtomicReference<Money>` 200000(8회)
+  - 출력 머리 번호 6(동작·원리 4절) 영속 리스트 꼬리 공유
   - D `BigDecimal.add` 결과 버리기
   - `BigDecimal` scale과 record `equals` — `java BdEq.java`

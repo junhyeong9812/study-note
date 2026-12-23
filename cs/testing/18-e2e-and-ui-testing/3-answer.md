@@ -53,7 +53,7 @@ v3 role pass=3 fail=1 failed=[R2 ]
 ### 6. 기다림
 
 - 조건 기반 대기: `findBy*`, Playwright의 자동 대기와 재시도 단언(`await expect(locator).toBeVisible()`).
-- Playwright actionability: 보임(Visible) · 안정(Stable, 애니메이션 끝) · 이벤트를 받음(Receives Events, 다른 요소에 가려지지 않음) · 활성(Enabled). 시간 안에 통과 못 하면 `TimeoutError`.
+- Playwright actionability: 보임(Visible) · 안정(Stable, 애니메이션 끝) · 이벤트를 받음(Receives Events, 다른 요소에 가려지지 않음) · 활성(Enabled). 지금의 문서(2026-12 확인)는 여기에 Not Inert(`inert` 속성이 붙은 요소나 그 안의 요소가 아님)를 더해 클릭의 검사가 다섯이다. 시간 안에 통과 못 하면 `TimeoutError`.
 
 ### 7. jsdom의 한계
 

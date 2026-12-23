@@ -142,7 +142,7 @@ src/jpa/Main.java:6: error: cannot find symbol
   - 지연 컬렉션은 세션이 닫힌 뒤 읽으면 예외다. 도메인 메서드가 그 컬렉션을 쓰면, 같은 메서드가 호출 위치(트랜잭션 안/밖)에 따라 성공하거나 실패한다.
   - 프록시는 `Customer`의 하위 클래스이고, 필드 `id`가 `null`이다. 초기화 뒤에도 `null`이었다(초기화는 별도의 실제 객체를 채우고, 프록시는 메서드 호출을 그 객체에 넘긴다). getter `getId()`는 1을 돌려줬다. 그래서 `getClass()` 비교(①)와 필드 직접 접근(②)은 같은 id여도 초기화 전후 모두 `false`, `instanceof` + getter(③)만 `true`였다.
   - `approve()`만 불렀고 `save`·`merge`는 없었는데 커밋 뒤 DB 값이 `APPROVED`다. 관리 상태 엔티티의 변경은 더티 체킹으로 저장된다.
-  - 인자 없는 생성자가 없으면 조회에서 `InstantiationException`이 난다. ORM 요구가 생성자 설계를 끌어당긴다.
+  - 인자 없는 생성자가 없으면 조회에서 `InstantiationException`이 난다. ORM의 요구가 생성자 설계에 영향을 준다.
   - 경과 시간은 이 제한 환경(`--cpus=2`, 첫 실행·JIT 전)의 값이고 실행마다 다르다(위 3회: 0.78~1.44 ms vs 3808~4117 ms, 같은 조건 재실행 3회: 0.72~0.87 ms vs 4294~4656 ms). 차이의 크기 자릿수만 본다.
 
 ## 쓰이는 자료구조·알고리즘
@@ -184,7 +184,7 @@ public class Order {
     }
     public Long getId() { return id; }
 
-    @Override public boolean equals(Object o) {              // 프록시를 견디는 동등성
+    @Override public boolean equals(Object o) {              // 프록시와 비교해도 맞는 동등성
         if (this == o) return true;
         if (!(o instanceof Order other)) return false;
         return getId() != null && getId().equals(other.getId());
@@ -224,7 +224,7 @@ find src/test/java -path "*/domain/*" -name "*.java" | xargs grep -lE "@SpringBo
 - **현상**: 같은 도메인 메서드가 서비스 안에서는 되고, 컨트롤러·이벤트 리스너·비동기 스레드에서는 실패한다.
 - **보이는 형태**: `failed to lazily initialize a collection of role: <엔티티>.<필드>: could not initialize proxy - no Session`(실험 출력과 같은 문구, Hibernate 6.6.29).
 - **원인**: 트랜잭션(세션)이 끝난 뒤 지연 컬렉션·프록시에 처음 접근했다.
-- **대처**: 도메인 메서드 호출을 트랜잭션 경계 안으로 옮긴다. 화면용 데이터는 조회 시점에 DTO로 만들어 내보낸다(원본 01 회색지대 4). 연관을 꼭 함께 써야 하면 fetch join으로 같이 읽는다. 세션을 뷰까지 열어 두는 방식은 지연 로딩 SELECT가 요청 끝까지 흩어지게 하므로 쓰기 전에 N+1 비용을 잰다([database/23](../../database/23-orm-and-n-plus-one/2-summary.md)).
+- **대처**: 도메인 메서드 호출을 트랜잭션 경계 안으로 옮긴다. 화면용 데이터는 조회 시점에 DTO로 만들어 내보낸다(01번의 원본 노트 「경계의 회색지대」 회색지대 4). 연관을 꼭 함께 써야 하면 fetch join으로 같이 읽는다. 세션을 뷰까지 열어 두는 방식은 지연 로딩 SELECT가 요청 끝까지 흩어지게 하므로 쓰기 전에 N+1 비용을 잰다([database/23](../../database/23-orm-and-n-plus-one/2-summary.md)).
 
 ### 3. 프록시와 비교한 `equals`가 `false` — 중복 판정·`contains` 실패
 

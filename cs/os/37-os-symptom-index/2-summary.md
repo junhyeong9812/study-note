@@ -7,7 +7,7 @@
 장애 현장에서는 반대 방향이 필요하다.\
 대시보드에 "exit 137" 한 줄, 또는 "load 40인데 CPU 10%"라는 그래프 한 장만 있다. 이게 어느 노트의 이야기인지부터 찾아야 한다.
 
-이 노트는 그 **역방향 색인**이다.
+이 노트는 그 **역방향 색인**이다. 아래에서 leaf는 원인 하나를 깊이 다루는 이 영역의 개별 노트를 가리킨다.
 
 ```text
   다른 노트 (정방향)                        이 노트 (역방향)
@@ -122,7 +122,7 @@
 | `EAGAIN` — 생성 | `fork`·`clone`·`pthread_create` | `RLIMIT_NPROC`, `threads-max`, `pid_max`, cgroup `pids.max`(fork(2), pthread_create(3)). `pthread_create`는 스레드 스택을 못 받은 `ENOMEM`도 `EAGAIN`으로 바꿔 돌려준다(glibc `nptl/pthread_create.c`, 13번). 좀비·스레드 누수가 흔한 뿌리 | `ps -eLf \| wc -l`, `ulimit -u`, `cat pids.current pids.max` | [04](../04-process-and-lifecycle/2-summary.md) · [05](../05-fork-exec-wait/2-summary.md) · [07](../07-threads-and-context-switch/2-summary.md) · [13](../13-oom-and-memory-limits/2-summary.md) · [28](../28-containers-namespaces-cgroups/2-summary.md) |
 | `EMFILE` (24, Too many open files) | `open`·`socket`·`accept`·`pipe` | 프로세스 fd 한도(`RLIMIT_NOFILE`) 도달. 대개 fd 누수 | `ls /proc/<pid>/fd \| wc -l`, `grep 'open files' /proc/<pid>/limits`, `lsof -p` | [21](../21-files-and-descriptors/2-summary.md) |
 | `ENFILE` (23, Too many open files in system) | 같음 | 시스템 전체 한도(`/proc/sys/fs/file-max`, errno(3)) | `cat /proc/sys/fs/file-nr` | [21](../21-files-and-descriptors/2-summary.md) |
-| `ENOSPC` (28, No space left on device) | `write`·`open(O_CREAT)`·`mkdir` | 블록 고갈, **inode 고갈**(`df`는 여유), 일반 사용자만 예약 블록에 막힘, 지운 파일을 누가 열고 있음, ext4 `index full` | `df -h`, `df -i`, `lsof -nP +L1`, `dmesg \| grep -i 'index full'` | [22](../22-file-system-implementation/2-summary.md) · [21](../21-files-and-descriptors/2-summary.md) |
+| `ENOSPC` (28, No space left on device) | `write`·`open(O_CREAT)`·`mkdir` | 블록 고갈, **inode 고갈**(`df`는 여유), 일반 사용자만 예약 블록에 막힘, 지운 파일을 누가 열고 있음, ext4 `index full`(디렉터리 색인인 htree의 깊이 한도) | `df -h`, `df -i`, `lsof -nP +L1`, `dmesg \| grep -i 'index full'` | [22](../22-file-system-implementation/2-summary.md) · [21](../21-files-and-descriptors/2-summary.md) |
 | `ENOMEM` (12, Cannot allocate memory) | `mmap`·`malloc`·`fork` | 할당 **시점**의 거절: `RLIMIT_AS`, overcommit 모드 2의 `CommitLimit`, 모드 0의 과도한 단일 요청, `fork`의 커널 구조 할당 실패. OOM kill과 다른 길이다 | `ulimit -a`, `grep -i commit /proc/meminfo`, `sysctl vm.overcommit_memory` | [13](../13-oom-and-memory-limits/2-summary.md) · [05](../05-fork-exec-wait/2-summary.md) |
 | `EIO` (5, Input/output error) | `fsync`·`read`·`write` | 장치 오류가 보고됨. **fsync의 EIO 뒤 재시도 성공은 데이터가 안전하다는 뜻이 아니다** | `dmesg`의 블록 장치 오류, `smartctl`, `/proc/mdstat` | [24](../24-fsync-and-durability/2-summary.md) · [32](../32-raid/2-summary.md) · [33](../33-data-integrity-checksums/2-summary.md) |
 | `EROFS` (30, Read-only file system) | 모든 쓰기 | ext4가 오류를 감지하고 `errors=remount-ro`로 읽기 전용 재마운트 | `dmesg \| grep -E 'EXT4-fs error\|Remounting'`, `findmnt` | [23](../23-crash-consistency-and-journaling/2-summary.md) |
@@ -182,19 +182,19 @@
 - load average는 R과 D의 수를 1·5·15분 평균한 값이다(proc_loadavg(5)). **CPU 사용률이 아니다.**
 - `vmstat`의 `b`는 `procs_blocked`(= `nr_iowait()`)라 I/O 대기 D만 센다. `b`가 0이어도 D가 없다는 뜻이 아니다(04·31번).
 - `D`도 둘로 나뉜다. `TASK_KILLABLE`로 잠든 D는 치명적 시그널에 깬다(04번). hung task 감지기는 이 D와 `TASK_NOLOAD`를 건너뛴다(`kernel/hung_task.c` `task_is_hung`).
-- **좀비 자체는 `kill -9`로 없어지지 않는다.** 이미 죽어 있다. 부모를 고치거나 부모를 끝내 init·subreaper가 회수하게 한다(04번).
+- **좀비 자체는 `kill -9`로 없어지지 않는다.** 이미 죽어 있다. 부모를 고치거나 부모를 끝내 init·subreaper(고아가 된 자손을 대신 입양하도록 표시해 둔 프로세스)가 회수하게 한다(04번).
 - 이 노트 작성 환경에서 `_exit`한 자식을 회수하지 않은 부모 아래 `Z`, `waitpid` 뒤 사라짐을 확인했다.
 
 ### 5. 지표 패턴 사전 — 에러는 없는데 숫자가 이상하다
 
 | 패턴 | 먼저 의심 | 첫 명령 | leaf |
 |---|---|---|---|
-| load ≫ 코어 수, CPU `id` 높음 | D 상태 누적(느린 디스크·끊긴 NFS·major fault 폭주) | `ps -eo stat,wchan:30,comm \| awk '$1 ~ /^D/'`, `iostat -x`, PSI io | [04](../04-process-and-lifecycle/2-summary.md) · [31](../31-os-observability-tools/2-summary.md) · [03](../03-interrupts-traps-faults/2-summary.md) |
+| load ≫ 코어 수, CPU `id` 높음 | D 상태 누적(느린 디스크·끊긴 NFS·major fault 폭주) | `ps -eo stat,wchan:30,comm \| awk '$1 ~ /^D/'`, `iostat -x`, PSI io(Pressure Stall Information, `/proc/pressure/io`) | [04](../04-process-and-lifecycle/2-summary.md) · [31](../31-os-observability-tools/2-summary.md) · [03](../03-interrupts-traps-faults/2-summary.md) |
 | `sy` > `us`, 앱 프로파일에 뜨거운 함수 없음 | 작은 시스템 콜 반복, 폴트 폭주, futex 경합, `EAGAIN` busy loop | `strace -c`(짧게), `pidstat -r` | [01](../01-kernel-and-user-mode/2-summary.md) · [02](../02-system-calls/2-summary.md) · [25](../25-io-models/2-summary.md) |
 | `cs` 폭증, `r` ≫ 코어 수 | 스레드 과다, 락 경합 | `pidstat -w -t` | [07](../07-threads-and-context-switch/2-summary.md) · [16](../16-locks-and-spinlocks/2-summary.md) · [36](../36-server-concurrency-architectures/2-summary.md) |
-| CPU는 limit의 일부인데 p99가 100 ms 단위로 튐 | cgroup CPU quota throttling(`cpu.max`) | `cpu.stat`의 `nr_throttled`·`throttled_usec` | [08](../08-cpu-scheduling/2-summary.md) · [28](../28-containers-namespaces-cgroups/2-summary.md) |
+| CPU는 limit의 일부인데 p99(요청 100개 가운데 가장 느린 1개쯤이 겪는 지연)가 100 ms 단위로 튐 | cgroup CPU quota throttling(`cpu.max`) | `cpu.stat`의 `nr_throttled`·`throttled_usec` | [08](../08-cpu-scheduling/2-summary.md) · [28](../28-containers-namespaces-cgroups/2-summary.md) |
 | 평균 CPU 10%인데 처리량 한계 | 한 코어만 100%(이벤트 루프·단일 스레드·IRQ 한 코어) | `mpstat -P ALL 1`, `top -H` | [08](../08-cpu-scheduling/2-summary.md) · [27](../27-event-based-concurrency/2-summary.md) · [03](../03-interrupts-traps-faults/2-summary.md) |
-| CPU 100%인데 진행 0 | 스핀락 선점, 라이브락, `EAGAIN`·`read`=0 무시 루프, LT의 상시 `EPOLLOUT` | `strace`에 같은 호출 반복, `ps -L`의 R | [16](../16-locks-and-spinlocks/2-summary.md) · [20](../20-concurrency-bugs/2-summary.md) · [25](../25-io-models/2-summary.md) · [26](../26-io-multiplexing-epoll/2-summary.md) |
+| CPU 100%인데 진행 0 | 스핀락 선점, 라이브락, `EAGAIN`·`read`=0 무시 루프, LT(레벨 트리거)의 상시 `EPOLLOUT` | `strace`에 같은 호출 반복, `ps -L`의 R | [16](../16-locks-and-spinlocks/2-summary.md) · [20](../20-concurrency-bugs/2-summary.md) · [25](../25-io-models/2-summary.md) · [26](../26-io-multiplexing-epoll/2-summary.md) |
 | CPU 0%, 응답 없음, 프로세스는 살아 있음 | 교착, lost wakeup, 세마포어 permit 누수, 파이프 가득 교착 | 스레드 덤프, `ps -L -o stat,wchan`, `gdb thread apply all bt` | [19](../19-deadlock/2-summary.md) · [17](../17-condition-variables-and-monitors/2-summary.md) · [18](../18-semaphores/2-summary.md) · [30](../30-ipc/2-summary.md) |
 | `si`·`so` 계속 높음, 모두 느림 | 스래싱(작업 집합 > RAM) | `vmstat 1`, `/proc/pressure/memory` | [12](../12-swapping-and-page-replacement/2-summary.md) |
 | `majflt/s` 급증, D 상태 | 캐시가 비었거나 스왑 | `pidstat -r`, `/proc/vmstat`의 `pgmajfault` | [03](../03-interrupts-traps-faults/2-summary.md) · [12](../12-swapping-and-page-replacement/2-summary.md) |
@@ -211,15 +211,15 @@
 
 | 증상 | 흔한 원인 | 첫 확인 | leaf |
 |---|---|---|---|
-| 카운터 합계가 로그 건수보다 적음, 재고 음수 | 원자성 위반(`count++`, check-then-act) | 동시성 테스트, TSan | [15](../15-race-conditions/2-summary.md) · [20](../20-concurrency-bugs/2-summary.md) |
+| 카운터 합계가 로그 건수보다 적음, 재고 음수 | 원자성 위반(`count++`, check-then-act) | 동시성 테스트, TSan(ThreadSanitizer — 데이터 경쟁을 잡는 컴파일러 도구) | [15](../15-race-conditions/2-summary.md) · [20](../20-concurrency-bugs/2-summary.md) |
 | 재부팅 뒤 설정 파일이 0바이트 | fsync 없는 교체 + 지연 할당 | 쓰기 패턴(`strace -e trace=openat,write,fsync,rename`) | [23](../23-crash-consistency-and-journaling/2-summary.md) · [24](../24-fsync-and-durability/2-summary.md) |
 | 전원 차단 뒤 파일이 **예전 버전** | rename 뒤 디렉터리 fsync 누락 | 같은 strace | [24](../24-fsync-and-durability/2-summary.md) |
 | 며칠 뒤 옛 값·빠진 데이터, 당시 fsync 실패 1회 | fsync `EIO` 뒤 재시도 성공을 믿음 | 당시 `dmesg` | [24](../24-fsync-and-durability/2-summary.md) |
 | 받는 쪽 메시지 끝이 잘림 | 짧은 쓰기·`sendfile` 부분 전송 무시 | 반환값 처리 코드 | [02](../02-system-calls/2-summary.md) · [34](../34-zero-copy-and-io-uring/2-summary.md) |
-| 해제 후 사용인데 안 죽음 | VMA가 남아 있으면 커널은 모름 | ASan | [09](../09-address-space/2-summary.md) · [11](../11-heap-allocation/2-summary.md) |
+| 해제 후 사용인데 안 죽음 | VMA가 남아 있으면 커널은 모름 | ASan(AddressSanitizer — 잘못된 메모리 접근을 잡는 컴파일러 도구) | [09](../09-address-space/2-summary.md) · [11](../11-heap-allocation/2-summary.md) |
 | 복제·백업까지 똑같이 깨짐 | 데이터 체크섬 없는 층의 비트 부패 | 앱·파일 시스템 체크섬, 스크럽 | [33](../33-data-integrity-checksums/2-summary.md) |
 | 재구축은 성공, 파일은 깨짐 | RAID5 write hole | 체크섬 오류가 뒤늦게 | [32](../32-raid/2-summary.md) |
-| 에러 로그 없는 워치독 리셋·마감 초과, 특정 부하 조합에서만 | 우선순위 역전(상속 없는 락, Mars Pathfinder) | 트레이스로 "높은 작업이 락 대기 → 락 주인은 실행 대기" 확인, 락이 PI 뮤텍스인가 | [20](../20-concurrency-bugs/2-summary.md) · [38](../38-os-incidents/2-summary.md) |
+| 에러 로그 없는 워치독 리셋·마감 초과, 특정 부하 조합에서만 | 우선순위 역전(상속 없는 락, Mars Pathfinder) | 트레이스로 "높은 작업이 락 대기 → 락 주인은 실행 대기" 확인, 락이 PI(우선순위 상속) 뮤텍스인가 | [20](../20-concurrency-bugs/2-summary.md) · [38](../38-os-incidents/2-summary.md) |
 
 ## 쓰이는 자료구조·알고리즘
 
@@ -385,7 +385,7 @@ df -h; df -i; lsof -nP +L1
 - **원인** — `ENOSPC`는 "블록이 없다"만 뜻하지 않는다.
   - inode 고갈: `df -i`가 100%([22](../22-file-system-implementation/2-summary.md)).
   - 한 디렉터리의 htree 한도: 커널 로그 `index full`(22번).
-  - 디렉터리 크기 제한: `max_dir_size_kb` 마운트 옵션에 닿은 디렉터리는 `ENOSPC`를 낸다(22번, fs/ext4/namei.c `ext4_append`).
+  - 디렉터리 크기 제한: `max_dir_size_kb` 마운트 옵션에 닿은 디렉터리는 `ENOSPC`를 낸다(22번, fs/ext4/namei.c `ext4_append`). 옵션은 `findmnt -o OPTIONS <마운트>`로, 그 디렉터리 자체의 크기는 `ls -ld`로 본다.
   - 헷갈리기 쉬운 것: 예약 블록에 막힌 경우는 이 모양이 아니다. 일반 사용자 기준 가용 공간이 0이라 `df`의 Use%도 100% 근처다(22번 시나리오 3).
   - 반대로 `df`가 가득인데 `du` 합이 작다면 지운 파일을 누가 열고 있다(`lsof +L1`, [21](../21-files-and-descriptors/2-summary.md)).
 - **대처**

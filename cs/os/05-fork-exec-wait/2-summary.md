@@ -93,8 +93,8 @@ else if (WIFSIGNALED(st)) printf("signal %d\n", WTERMSIG(st));
 - 자식은 부모의 **fd 표를 복사**한다. 두 fd는 같은 "열린 파일 설명(open file description)"을 가리켜 **파일 오프셋을 공유**한다(fork(2)).
   - *열린 파일 설명*: `open()` 한 번마다 커널이 만드는 객체다. 오프셋·상태 플래그를 담고, 여러 fd가 가리킬 수 있다(21번).
 - 대기 중인 시그널, 메모리 락, 타이머(`alarm`·`setitimer`·`timer_create`), 프로세스에 딸린 레코드 락(전통적인 `fcntl` 락)은 물려받지 않는다(fork(2)).
-  - 반대로 OFD 락·`flock` 락은 물려받는다. timerfd도 fd라서 같은 타이머를 공유한다(timerfd_create(2)).
-- **자식에는 스레드가 하나만 있다.** 다른 스레드가 잡고 있던 락은 fork가 따로 챙기지 않는 한 자식에서 영원히 안 풀린다. 그래서 멀티스레드 프로그램의 자식은 exec 전까지 async-signal-safe 함수만 써야 한다(fork(2)).
+  - 반대로 OFD 락(프로세스가 아니라 열린 파일 설명에 붙는 `fcntl` 락)·`flock` 락은 물려받는다. timerfd도 fd라서 같은 타이머를 공유한다(timerfd_create(2)).
+- **자식에는 스레드가 하나만 있다.** 다른 스레드가 잡고 있던 락은 fork가 따로 챙기지 않는 한 자식에서 영원히 안 풀린다. 그래서 멀티스레드 프로그램의 자식은 exec 전까지 async-signal-safe 함수(시그널 핸들러 안에서 불러도 안전하다고 정해 둔 함수, 06번)만 써야 한다(fork(2)).
   - glibc `fork()`는 malloc·stdio 내부 락은 fork 전에 잡고 자식에서 되돌린다(posix/fork.c). 앱·다른 라이브러리의 락은 그렇지 않다(`pthread_atfork`로 직접 챙겨야 한다).
 - glibc의 `fork()`는 `fork` 시스템 콜이 아니라 `clone`을 부른다. 로컬 strace: `clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, ...)`.
 
@@ -107,7 +107,7 @@ else if (WIFSIGNALED(st)) printf("signal %d\n", WTERMSIG(st));
   자식 PTE ─┘  (둘 다 읽기 전용)  자식 PTE를 P'로 바꿈
 ```
 
-- fork는 private 매핑의 페이지 내용을 복사하지 않는다. **페이지 테이블**을 복사하고, 양쪽을 읽기 전용으로 표시한다.
+- fork는 private 매핑의 페이지 내용을 복사하지 않는다. **페이지 테이블**을 복사하고, 양쪽을 읽기 전용으로 표시한다(그림의 PTE는 페이지 하나를 가리키는 페이지 테이블의 한 칸이다).
   - 예외: `MAP_SHARED` 매핑은 COW가 아니라 계속 공유한다. 부모가 pin한(DMA 등으로 고정한) 익명 페이지는 fork 때 바로 복사한다(mm/memory.c `copy_present_ptes`).
 - 아직 공유 중인 페이지에 누가 쓰는 순간 그 페이지 하나만 복사한다(minor fault, 03번). 상대가 이미 exec·종료해 혼자 남은 페이지는 복사 없이 쓰기 권한만 되돌린다(`do_wp_page`의 재사용).
 - fork(2) NOTES: 비용은 "부모 페이지 테이블을 복제하는 시간·메모리 + 자식의 태스크 구조"뿐이다.
@@ -278,7 +278,7 @@ pstree -p <pid>
 - **대처**
   - 바로 exec할 자식이면 `posix_spawn`·`vfork` 계열을 쓴다(페이지 테이블 복사 없음).
   - 스냅숏용 fork라면 fork 동안 쓰기량을 줄이고, 메모리 여유(최대 두 배)를 잡는다.
-  - 큰 페이지(THP)는 페이지 테이블을 줄인다. COW 단위는 커지지 않는다: 리눅스 5.8부터 공유된 익명 THP에 쓰면 PMD를 쪼개 4KB 한 장만 복사한다(커밋 3917c80280c9 "thp: change CoW semantics for anon-THP", mm/huge_memory.c `do_huge_pmd_wp_page`). 대신 쪼갠 영역은 THP 이점을 잃는다.
+  - 큰 페이지(THP)는 페이지 테이블을 줄인다. COW 단위는 커지지 않는다: 리눅스 5.8부터 공유된 익명 THP에 쓰면 PMD(2MB를 한 덩어리로 가리키는 페이지 테이블 칸)를 쪼개 4KB 한 장만 복사한다(커밋 3917c80280c9 "thp: change CoW semantics for anon-THP", mm/huge_memory.c `do_huge_pmd_wp_page`). 대신 쪼갠 영역은 THP 이점을 잃는다.
 
 ### 4. 멀티스레드 프로세스에서 fork 후 자식이 멈춤
 

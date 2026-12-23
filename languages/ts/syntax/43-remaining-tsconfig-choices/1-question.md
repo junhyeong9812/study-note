@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (예측) / (왜) / (경계) / (연결) -->
 
-### 1. 옛 값 열 행 × 세 판 (예측)
+1. 옛 값 열 행 × 세 판 (예측)
 
 ```ts
 // z43.ts
@@ -15,7 +15,7 @@ export const z = 1;
 - `tsconfig.json` 이 없는 디렉토리에서 `tsc --pretty false --noEmit <플래그> z43.ts` 를 4.9.5 · 5.9.3 · 7.0.2 에 던진다. 플래그는 `--target es5` · `--target es3` · `--target es2015 --downlevelIteration` · `--module amd` · `--module umd` · `--module system` · `--module none` · `--module commonjs --moduleResolution node10` · `--module system --outFile out.js` · 대조 `--target es2015`. 칸마다 무엇이 나는가?
 - README 의 「7.0 에서 `es5`·`downlevelIteration`·AMD/UMD 계열은 불가」는 맞는가?
 
-### 2. 문법 여섯 × `target` 넷 (예측)
+2. 문법 여섯 × `target` 넷 (예측)
 
 ```ts
 // oc43.ts
@@ -59,7 +59,7 @@ export function s(xs: number[]) {
 
 - 여섯을 `-t es2015` · `es2020` · `es2022` · `esnext` 로 방출하면 원래 문법이 방출물에 **남는** 칸과 **내려 쓰인** 칸은 각각 어디인가? 7.0.2 와 5.9.3 이 다른 칸이 있는가?
 
-### 3. `target` 없이 두 판 (예측)
+3. `target` 없이 두 판 (예측)
 
 ```ts
 // ud43.ts
@@ -81,7 +81,7 @@ console.log("  own keys", JSON.stringify(Object.keys(c)), "x", c.x);
 
 - `target` 을 주지 않고 7.0.2 와 5.9.3 으로 방출해 `node` 로 돌리면 각각 무엇이 찍히는가? 두 버전의 진단은 같은가?
 
-### 4. `incremental` 다섯 단계 (예측)
+4. `incremental` 다섯 단계 (예측)
 
 ```bash
 # ts42b-inc43.sh
@@ -123,28 +123,28 @@ done
 
 - 단계마다 다시 방출하는 `.js` 는 무엇인가? `declaration` 을 켠 판과 끈 판이 달라지는 단계는 어디인가?
 
-### 5. `es3` 와 `es5` (경계)
+5. `es3` 와 `es5` (경계)
 
 - 7.0.2 에서 `--target es3` 와 `--target es5` 는 다른 진단 코드를 낸다. 각각 무엇이고, 그 차이는 무엇을 말하는가? 5.9.3 의 `es3` 는?
 
-### 6. `module amd` 에 붙는 진단 하나 더 (왜)
+6. `module amd` 에 붙는 진단 하나 더 (왜)
 
 - 7.0.2 에서 `--module amd` 만 줬는데 `TS5108` 말고 `TS5095` 가 같이 나는 까닭은 무엇인가?
 
-### 7. 7.0 이 없앤 방출 두 가지 (경계)
+7. 7.0 이 없앤 방출 두 가지 (경계)
 
 - 5.9.3 에서 `fo43.ts` 를 `-t es5` 로, 그리고 `-t es5 --downlevelIteration` 으로 방출하면 `for…of` 가 각각 어떤 모양이 되는가? 7.0.2 에서는 그 둘이 어떻게 되는가?
 
-### 8. 시간을 재지 않은 판별 (왜)
+8. 시간을 재지 않은 판별 (왜)
 
 - 4번은 「두 번째 빌드가 무엇을 건너뛰나」를 시간이 아니라 무엇으로 판별했는가? 그 창이 **못 보는** 것은 무엇인가?
 
-### 9. 인용표의 두 칸 (연결)
+9. 인용표의 두 칸 (연결)
 
 - `skipLibCheck` 는 37편 6절에서 무엇을 숨겼는가? 「`skipLibCheck` 가 빌드를 빠르게 한다」는 이 묶음 어디서 쟀는가?
 - `lib` 를 하나만 적으면 기본 목록이 어떻게 되는가(38편 3절)?
 
-### 10. 3번과 32편 5절 (연결)
+10. 3번과 32편 5절 (연결)
 
 - 32편 5절은 `useDefineForClassFields` 를 어떤 판들로 쟀는가? 3번은 그 격자에 어떤 칸 하나를 더한 것인가?
 

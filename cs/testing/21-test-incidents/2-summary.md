@@ -165,8 +165,8 @@ $ diff Security-55471.c Security-55471.14.c
 | 2024-07-19 05:27 UTC | 결함 있는 콘텐츠 되돌림 | PIR |
 | 2024-07-19 → 07-27 | 센서 콘텐츠 컴파일러에 Template Type 입력 수 검사 패치 개발(7-19), 운영 투입(7-27) | RCA 소견 1 |
 | 2024-07-25 | Content Interpreter에 입력 배열 범위 검사와 "배열 크기 = 콘텐츠가 기대하는 입력 수" 검사 추가 | RCA 소견 2 |
-| 2024-08-09까지 | 위 수정의 핫픽스(7.11 이상 Windows 센서) 정식 배포 예정 | RCA 소견 2 |
-| 2024-08-19까지 | Content Validator에 "제공되는 입력보다 많은 필드를 매칭하지 않는지" 검사 추가 예정 | RCA 소견 4 |
+| 2024-08-09까지 | 위 수정의 핫픽스(7.11 이상 Windows 센서) 정식 배포 예정(RCA를 낸 2024-08-06 기준의 계획) | RCA 소견 2 |
+| 2024-08-19까지 | Content Validator에 "제공되는 입력보다 많은 필드를 매칭하지 않는지" 검사 추가 예정(같은 기준의 계획) | RCA 소견 4 |
 
 - 영향 범위(PIR): 7.11 이상 Windows 센서 중 7-19 04:09~05:27 UTC 사이 온라인이었고 업데이트를 받은 호스트. Mac·Linux는 영향 없음. 영향 기기 수·복구 경과는 [reliability/53](../../reliability/53-reliability-incidents/2-summary.md) 사건 4.
 
@@ -494,11 +494,11 @@ static Stream<Arguments> forgedInputs() throws Exception {
   - CrowdStrike, "Falcon Content Update Preliminary Post Incident Report"(2024-07-25 1900 UTC 갱신) <https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/>
   - CrowdStrike, "External Technical Root Cause Analysis — Channel File 291"(2024-08-06) <https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf>
   - JLS SE 21 §14.22 "Unreachable Statements" <https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.22>
-- 실험 목록(모두 scratchpad `ts/20/`, 컨테이너 `--network none`·`--cpus=2`, 2026-10-03)
+- 실험 목록(실험 코드는 이 저장소에 싣지 않았다. 모두 컨테이너 `--network none`·`--cpus=2`, 2026-10-03)
   - 소스 대조: `src/Security-55471.c`·`src/Security-55471.14.c`(GitHub raw에서 받음) → `diff` 출력 `631d630 <         goto fail;`
   - C 컴파일러 확인: `eclipse-temurin:21-jdk`·`maven:3.9-eclipse-temurin-21`·`node:22-bookworm-slim`·`node:22-alpine`·`postgres:17`에서 `command -v gcc cc clang tcc` → 없음. 새 이미지는 받지 않았다.
   - A-1 `exp/java/GotoFail.java` — `javac GotoFail.java`(eclipse-temurin:21-jdk, javac 21.0.12) → `error: unreachable statement`
-  - A-2 `exp/jsig/`(pom + `KeyExchangeVerifier`·`KeyExchangeVerifierTest`) — `mvn -o test -DexcludedGroups=negative -DargLine=-Dbuggy=true` / `mvn -o test -DargLine=-Dbuggy=true` / `mvn -o test`(maven:3.9-eclipse-temurin-21, 공용 로컬 저장소 `ts/m2`) → 1/1 통과, 3/4 실패, 4/4 통과
+  - A-2 `exp/jsig/`(pom + `KeyExchangeVerifier`·`KeyExchangeVerifierTest`) — `mvn -o test -DexcludedGroups=negative -DargLine=-Dbuggy=true` / `mvn -o test -DargLine=-Dbuggy=true` / `mvn -o test`(maven:3.9-eclipse-temurin-21, 미리 채워 둔 Maven 로컬 저장소) → 1/1 통과, 3/4 실패, 4/4 통과
   - A-3 `exp/js/gotofail.mjs`·`gotofail.test.mjs` — `IMPL=buggy|fixed NEG=0|1 node --test`, 커버리지는 `--experimental-test-coverage --test-coverage-include=gotofail.mjs`(node:22-alpine, Node v22.23.2)
   - B `exp/js/cf291.mjs`·`cf291.test.mjs` — `node --test cf291.test.mjs` → 5개 중 3 통과·2 실패
-  - 사실 점검 재실행(같은 코드·같은 이미지, `--network none`, 2026-10-03): 소스 diff `631d630`, A-1 `unreachable statement`, A-2 1/1 통과·4개 중 3 실패·4/4 통과, A-3 커버리지 `58.33 | 50.00 | 50.00 | 5-7 14-16 20-28`, B 5개 중 3 통과·2 실패 — 모두 일치
+  - 같은 코드·같은 이미지로 다시 돌린 결과(`--network none`, 2026-10-03): 소스 diff `631d630`, A-1 `unreachable statement`, A-2 1/1 통과·4개 중 3 실패·4/4 통과, A-3 커버리지 `58.33 | 50.00 | 50.00 | 5-7 14-16 20-28`, B 5개 중 3 통과·2 실패 — 모두 일치

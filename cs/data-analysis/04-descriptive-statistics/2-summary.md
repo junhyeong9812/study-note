@@ -64,6 +64,7 @@
 
 - *분산(variance)*·*표준편차(standard deviation)*: 평균에서 떨어진 거리의 제곱을 평균 낸 것과 그 제곱근. 성질(덧셈·상수배)은 [math/08-expectation-variance-tails](../../math/08-expectation-variance-tails/2-summary.md) 3절이 단일 출처다.
 - 표본분산은 n이 아니라 **n − 1로** 나눈다(OpenIntro 2.1.4). Python 3.12 `statistics.variance`·`stdev`는 n − 1(베셀 보정), `pvariance`·`pstdev`는 n이다. 문서에 따르면 `variance`(n − 1)는 데이터가 대표적(예: 독립·동일 분포)일 때 모분산의 불편 추정이다. `stdev`는 그 제곱근일 뿐, 모표준편차의 불편 추정은 아니다(NIST 핸드북 6.3.2).
+  - *불편 추정(unbiased estimate)*: 표본을 여러 번 뽑아 추정값을 평균 내면 참값과 같아지는 추정. 한쪽으로 치우치지 않는다는 뜻이다.
   - *베셀 보정(Bessel's correction)*: 표본 평균을 데이터에서 추정했기 때문에 생기는 과소 추정을 n − 1로 나눠 바로잡는 것.
 - *사분위수(quartile)*: Q1 = 25번째 백분위, Q3 = 75번째 백분위. *IQR(interquartile range)*: Q3 − Q1.
 - OpenIntro 2.1.6의 용어: 중앙값·IQR은 *로버스트 통계량(robust statistic)*이다 — Q1·중앙값·Q3 근처 값에만 민감해서 극단값이 바뀌어도 보통 거의 변하지 않는다(이번 실험에서는 그대로였다. 값이 아주 적으면 Python 기본 `'exclusive'`의 Q3는 최댓값에 끌릴 수 있다). 평균·표준편차는 로버스트하지 않다.
@@ -200,7 +201,7 @@ static double quantileInclusive(double[] sorted, double p) {
 
 - 현상: 데이터팀(Python) 리포트의 Q1 16.5ms, 백엔드팀(PostgreSQL) 대시보드 17.75ms. "어느 쪽이 버그냐"로 하루를 썼다.
 - 원인: Python `statistics.quantiles` 기본값 `'exclusive'` vs PostgreSQL `percentile_cont`(= `'inclusive'`와 같은 값).
-- 대처: 분위수 정의를 지표 명세에 적는다(`method='inclusive'` 또는 `percentile_cont`). 분위 근처에 값이 촘촘한 데이터는 크면 차이가 작아지지만 작은 그룹(세그먼트별)에서는 차이가 커진다. 분위가 값이 크게 뛰는 자리에 걸리면 표본이 커도 차이가 남는다([05](../05-percentiles-and-latency-distributions/2-summary.md) 2절)(해석).
+- 대처: 분위수 정의를 지표 명세에 적는다(`method='inclusive'` 또는 `percentile_cont`). 분위 근처에 값이 촘촘한 데이터는 표본이 크면 차이가 작아지지만, 표본이 작은 그룹(세그먼트별)에서는 차이가 커진다. 분위가 값이 크게 뛰는 자리에 걸리면 표본이 커도 차이가 남는다([05](../05-percentiles-and-latency-distributions/2-summary.md) 2절)(해석).
 
 ### 4. 이상치를 기계적으로 삭제
 

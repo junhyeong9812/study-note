@@ -10,14 +10,14 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 앞 편들이 잰 항목을 한 표로 (연결) ★★★ 이 주제의 축
+1. 앞 편들이 잰 항목을 한 표로 (연결) ★★★ 이 주제의 축
 
 - ★★★ `===` · `==` · `Object.is` · `Map` 키 · `includes` · `indexOf` 는 각각 `NaN, NaN` 과 `0, -0` 에서 「같다」·「다르다」 중 무엇인가?
 - ★★★ 23번 격자에서 `Map` 키와 **여덟 답이 전부 같았던** 열은 어느 것이었나?
 - ★★ 26번에서 `[0].indexOf(-0)` 과 `[-0].includes(0)` 은? 배열은 `-0` 을 그대로 담나?
 - ★★ 02번의 225칸 격자에서 `===` 와 `Object.is` 가 달라진 칸은 몇 개이고 어디인가?
 
-### 2. 23번이 안 물은 자리에 같은 짝을 던지면 — node 20 (예측) ★★★
+2. 23번이 안 물은 자리에 같은 짝을 던지면 — node 20 (예측) ★★★
 
 ```js
 // js32b-33-h-equality-core.js
@@ -86,7 +86,7 @@ equalityGrid();
 - ★★★ `which reference comparison …` 아래에서 세 열은 각각 어느 기준과 같다고 나오나?
 - ★ 마지막 줄의 N 과 M 은?
 
-### 3. 같은 격자를 Chrome 151 에서 (예측) ★★
+3. 같은 격자를 Chrome 151 에서 (예측) ★★
 
 ```js
 // js32b-33b-new-places.web.js
@@ -103,7 +103,7 @@ console.log("  Object.is(stored key, +0)   " + Object.is(k, 0));
 - ★★ `[2]` 두 줄은? 23번의 `Map` 과 같은가?
 - ★ 마지막 줄은 2번과 무엇이 다른가?
 
-### 4. 격자 밖 세 자리 — 형식화 배열 · 문자열 · 재정의 (예측) ★★★
+4. 격자 밖 세 자리 — 형식화 배열 · 문자열 · 재정의 (예측) ★★★
 
 ```js
 // js32b-33c-typed-and-string.js
@@ -138,25 +138,25 @@ row("frozen { k: 0 }, redefine with -0", shot(() => (Object.defineProperty(Objec
 - ★★★ `[2]` 네 줄 — 이것은 동등성 비교인가?
 - ★★★ `[3]` 네 줄 — 어느 줄이 던지나? 무엇으로 견준 결과인가?
 
-### 5. 네 알고리즘은 정확히 무엇이 다른가 (왜) ★★★
+5. 네 알고리즘은 정확히 무엇이 다른가 (왜) ★★★
 
 - ★★★ `IsStrictlyEqual` · `SameValue` · `SameValueZero` 를 `NaN, NaN` 과 `0, -0` 두 칸으로 적으면?
 - ★★ `IsLooselyEqual` 은 거기에 무엇이 더 붙나?
 - ★★ SameValueZero 는 왜 따로 있나 — 「찾기」와 「키」에 `Object.is` 를 쓰면 무엇이 불편한가?
 
-### 6. `switch` 와 재정의는 왜 그 알고리즘인가 (왜) ★★
+6. `switch` 와 재정의는 왜 그 알고리즘인가 (왜) ★★
 
 - ★★★ `CaseClauseIsSelected` 는 무엇을 돌려주나?
 - ★★★ `ValidateAndApplyPropertyDescriptor` 는 값을 무엇으로 견주나? 그 옆 NOTE 는 `NaN` 에 대해 무엇이라 적나?
 - ★ `instanceof` 도 명세상 `SameValue` 를 쓰는데 왜 정본 표에 행이 없나?
 
-### 7. 넣은 `-0` 은 무엇으로 남나 (연결) ★★★
+7. 넣은 `-0` 은 무엇으로 남나 (연결) ★★★
 
 - ★★★ `Map` · `Set` · `Map.groupBy` · 배열 · `Float64Array` · `Int32Array` · 평범한 객체의 키 — 각각 `-0` 을 넣으면 무엇이 남나?
 - ★★ 「키를 보관하는」 셋이 공통으로 부르는 명세 연산은?
 - ★ 23번 `getOrInsertComputed(-0, cb)` 에서 콜백이 받은 키는?
 
-### 8. 어디까지가 언어의 동등성인가 (경계) ★★
+8. 어디까지가 언어의 동등성인가 (경계) ★★
 
 - ★★ `String.prototype.includes` 는 정본 표에서 어떤 행인가?
 - ★★ UI 라이브러리가 상태 변화를 `Object.is` 로 감지하는 것은 이 표에 들어가나?

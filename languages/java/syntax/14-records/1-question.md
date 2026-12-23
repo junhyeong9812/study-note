@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 이 한 줄이 만드는 멤버를 전부 세어라 (예측)
+1. 이 한 줄이 만드는 멤버를 전부 세어라 (예측)
 
 ```java
 public class Ex {
@@ -20,7 +20,7 @@ public class Ex {
 - `toString()` 의 출력은 무엇인가?
 - 자동 생성된 `equals` 에 붙는 제어자 중 **내가 직접 쓰면 사라지는 것**은 무엇인가?
 
-### 2. 컴팩트 생성자가 무엇으로 끝나는가 (예측)
+2. 컴팩트 생성자가 무엇으로 끝나는가 (예측)
 
 ```java
 record Range(int lo, int hi) {
@@ -38,7 +38,7 @@ record Range(int lo, int hi) {
 - `new Range(9, 2)` 는 어떻게 되는가?
 - `javap -c -p` 로 이 생성자를 열면 **마지막 네 줄**에 무엇이 있는가?
 
-### 3. `record` 의 불변은 어디까지인가 (예측)
+3. `record` 의 불변은 어디까지인가 (예측)
 
 ```java
 record Order(String id, List<String> items) { }
@@ -57,7 +57,7 @@ System.out.println(o);
 - 이 record 를 `HashMap` 키로 쓰고 있었다면 무슨 일이 생기는가?
 - 한 줄로 두 구멍을 동시에 막는 방법은 무엇인가?
 
-### 4. 배열 컴포넌트 record 의 네 줄 (예측)
+4. 배열 컴포넌트 record 의 네 줄 (예측)
 
 ```java
 record Buf(String name, int[] data) { }
@@ -76,7 +76,7 @@ System.out.println(set.size());
 - 고치려면 몇 개의 메서드를 재정의해야 하며, 그중 잊기 쉬운 것은 무엇인가?
 - `toString` 까지 고쳐야 하는 이유를 javadoc 의 어느 요구로 설명할 수 있는가?
 
-### 5. 부동소수 컴포넌트 — 네 줄 중 무엇이 뒤집히나 (예측)
+5. 부동소수 컴포넌트 — 네 줄 중 무엇이 뒤집히나 (예측)
 
 ```java
 record Temp(double celsius) { }
@@ -92,7 +92,7 @@ System.out.println(new Temp(0.0).equals(new Temp(-0.0)));
 - 이 둘 중 **`equals` 계약을 구해 주는 쪽**은 어느 것인가?
 - `-0.0` 이 코드에 리터럴로 없는데도 생기는 경로는 무엇인가?
 
-### 6. 접근자만 방어 복사하면 (예측)
+6. 접근자만 방어 복사하면 (예측)
 
 ```java
 record Buf (String name, int[] data) { }                              // 전부 자동
@@ -107,7 +107,7 @@ record Safe(String name, int[] data) {
 - "좋은 일을 한 쪽이 계약을 깬다"는 결과가 말하는 규칙은 무엇인가?
 - 이 불변식이 깨지면 무엇이 같이 깨지는가?
 
-### 7. `record` 가 대신 지켜 주는 계약을 세어 보라 (경계)
+7. `record` 가 대신 지켜 주는 계약을 세어 보라 (경계)
 
 - `Record` 의 javadoc 이 **반드시 성립한다(invariant must hold)** 고 적은 조항은 몇 개이고 무엇인가?
 - `Record.equals` 의 `@implSpec` 이 컴포넌트 동치를 판정하는 규칙은 **몇 갈래**이고 각각 무엇인가?
@@ -115,7 +115,7 @@ record Safe(String name, int[] data) {
 - [`../27-equals-hashcode-contract/`](../27-equals-hashcode-contract/) 의 `equals` 다섯 조항 중, `record` 가 **문제 자체를 없애 버린** 조항은 무엇이며 그 이유는 무엇인가?
 - `record` 라도 **깨질 수 있는** 조항은 무엇인가?
 
-### 8. 어기면 무엇이 출력되나 — 여섯 가지 (경계)
+8. 어기면 무엇이 출력되나 — 여섯 가지 (경계)
 
 각각 컴파일이 되는가? 안 된다면 `javac` 가 뭐라고 하는가?
 
@@ -127,7 +127,7 @@ record Safe(String name, int[] data) {
 - `record Bad(int hashCode) { }` 라고 컴포넌트 이름을 짓는다.
 - 여섯 중 **문법 에러**(다른 다섯과 성격이 다른 것)는 어느 것이며 그게 뜻하는 바는 무엇인가?
 
-### 9. 만들어 주는 것과 안 만들어 주는 것 (연결)
+9. 만들어 주는 것과 안 만들어 주는 것 (연결)
 
 - `record` 가 자동으로 구현하는 **인터페이스**는 무엇인가?
 - `record` 를 `HashSet` 에 넣으면 되는데 `TreeSet` 에 넣으면 무슨 예외가 나는가, 그 이유는?
@@ -135,7 +135,7 @@ record Safe(String name, int[] data) {
 - 빌더·세터·깊은 불변 중 `record` 가 주는 것은 무엇인가?
 - `record` 를 `implements Serializable` 하면 역직렬화가 **표준 생성자를 거치는가**, 건너뛰는가 — 그게 왜 중요한가?
 
-### 10. 무엇이 언어 보장이고 무엇이 구현 세부인가 (경계)
+10. 무엇이 언어 보장이고 무엇이 구현 세부인가 (경계)
 
 - `new Point(1,2).hashCode()` 가 17·21·25 에서 전부 `33` 이었다 — 이 값에 기대도 되는가, 그 근거는?
 - `toString` 이 `Point[x=1, y=2]` 형식이라는 것은 보장인가? 이 문자열을 파싱해도 되는가?
@@ -143,7 +143,7 @@ record Safe(String name, int[] data) {
 - **컴포넌트를 선언 순서대로 비교한다**는 것은 보장인가?
 - 그렇다면 `record` 에서 **보장으로 적어도 되는 것**은 무엇인가?
 
-### 11. 어디까지가 이 주제이고 어디부터가 다른 주제인가 (연결)
+11. 어디까지가 이 주제이고 어디부터가 다른 주제인가 (연결)
 
 - `record` 가 **언제·왜** 들어왔나(JEP 395·preview 단계)는 어느 문서가 정본인가?
 - `equals`/`hashCode` **계약 다섯 조항과 위반 증상**은 어느 문서가 정본인가?

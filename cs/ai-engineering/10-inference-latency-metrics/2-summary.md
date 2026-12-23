@@ -21,7 +21,7 @@ LLM 응답은 한 번에 오지 않고 토큰이 흘러나온다(스트리밍).\
 LLM에서는 첫 토큰까지의 시간(TTFT), 토큰 사이 시간(TPOT·ITL), 전체 시간(종단 지연)을 따로 잰다.
 
 백엔드 실무 예:
-- 챗봇 SLO를 "p95 TTFT 1초 이하, p95 토큰 간 지연 100 ms 이하"처럼 두 개로 잡는다(수치는 예시).
+- 챗봇 SLO(서비스 수준 목표)를 "p95 TTFT 1초 이하, p95 토큰 간 지연 100 ms 이하"처럼 두 개로 잡는다(수치는 예시).
 - 서빙 엔진(vLLM)·관측 규약(OpenTelemetry)·벤치마크 도구가 같은 이름의 지표를 **다르게** 정의한다. 섞어 비교하면 회귀가 아닌 것을 회귀로 본다.
 
 ## 동작·원리
@@ -61,12 +61,13 @@ LLM에서는 첫 토큰까지의 시간(TTFT), 토큰 사이 시간(TPOT·ITL), 
 | vLLM `vllm:time_to_first_token_seconds` | 첫 토큰까지. 프런트엔드 도착 시각(토크나이즈 시작) 기준 | 서버 도착 | 요청 |
 | vLLM `vllm:request_time_per_output_token_seconds` | `(E2E − TTFT)/(출력 토큰 − 1)`, 토큰 1개 이하 요청은 **0으로 기록** | — | 요청 |
 | vLLM `vllm:inter_token_latency_seconds` | 연속한 스트림 출력 사이 간격, 출력 이벤트마다 1표본 | — | 출력 이벤트 |
-| OTel `gen_ai.server.time_to_first_token` | 성공 응답의 첫 토큰 생성 시간. 규약 설명: 대기열·프리필에 쓴 시간을 보는 데 도움 | 서버 | 요청 |
+| OTel `gen_ai.server.time_to_first_token` | 성공 응답의 첫 토큰 생성 시간. 규약의 주: 대기열 시간과 프리필 단계를 포함한다 | 서버 | 요청 |
 | OTel `gen_ai.server.time_per_output_token` | 요청 시간에서 첫 토큰 시간을 빼고 첫 토큰 이후 토큰 수로 나눔 | — | 요청 |
-| OTel `gen_ai.client.inference.time_to_first_chunk` | 클라이언트가 요청을 보낸 때부터 첫 **청크**를 받을 때까지 | 클라이언트 | 요청 |
+| OTel `gen_ai.client.inference.time_to_first_chunk` | 논리적 추론 작업의 시작(인증·첫 시도 전)부터 스트림의 첫 **청크**를 다 받을 때까지. 실패한 시도·재시도 대기도 포함 | 클라이언트 | 요청(재시도를 묶은 작업 하나) |
 | OTel `gen_ai.client.inference.time_per_output_chunk` | 첫 청크 이후 청크마다, 이전 청크 끝부터 이번 청크 끝까지 | — | 청크 |
 
-- 출처: vLLM 문서 "Metrics"(design), OpenTelemetry GenAI semantic conventions의 `gen-ai-metrics.md`·`client-inference.md`(모두 2026-10-08 확인).
+- 출처: vLLM 문서 "Metrics"(design, 2026-10-08 확인 · 2026-12-23 다시 확인 — 그대로다), OpenTelemetry GenAI semantic conventions의 `server-inference.md`·`client-inference.md`와 `registry/metrics/` 아래 지표별 쪽(2026-12-23 확인).
+  - OTel 쪽은 2026-10-08에 본 뒤로 바뀌었다. 2026-12-16에 문서가 작업(operation)별로 나뉘어 `gen-ai-metrics.md`가 없어졌고, 클라이언트 첫 청크의 시작점·청크의 뜻(적용 1)과 버킷 경계(아래 절)가 달라졌다. 위 표는 2026-12-23의 정의다.
 - OTel GenAI 규약은 상태가 **Development**다. 이름·정의가 바뀔 수 있다. 원래 `semantic-conventions` 저장소에 있다가 `semantic-conventions-genai` 저장소로 옮겨졌다.
 - 세 가지 함정이 이 표에 있다.
   - **서버 TTFT ≠ 클라이언트 TTFT.** 서버 쪽은 네트워크·게이트웨이·TLS 연결을 모른다. vLLM 문서도 프런트엔드는 엔진 안쪽 대기 시각을 직접 볼 수 없어 엔진이 시각을 기록한다고 적는다.
@@ -137,7 +138,7 @@ steady+stall 10요청: 평균 TPOT 27.20 ms, 최대 TPOT 34.84 ms
 
 ## 쓰이는 자료구조·알고리즘
 
-- **히스토그램(고정 버킷 경계)** — OTel 규약이 지표마다 버킷 경계를 권한다. 예: `gen_ai.server.time_to_first_token`은 `[0.001, 0.005, …, 10.0]`초, `gen_ai.server.time_per_output_token`은 `[0.01, 0.025, …, 2.5]`초(2026-10-08 확인). 분위는 버킷에서 근사한다([data-analysis/05](../../data-analysis/05-percentiles-and-latency-distributions/2-summary.md)).
+- **히스토그램(고정 버킷 경계)** — OTel 규약이 지표마다 버킷 경계를 권한다. 예: `gen_ai.server.time_to_first_token`은 `[0.001, 0.0025, …, 10]`초, `gen_ai.server.time_per_output_token`은 `[0.001, 0.0025, …, 1]`초(2026-12-23 확인 — 2026-10-08에는 `[0.001, 0.005, …, 10.0]`·`[0.01, 0.025, …, 2.5]`였다). 분위는 버킷에서 근사한다([data-analysis/05](../../data-analysis/05-percentiles-and-latency-distributions/2-summary.md)).
 - **단조 시계** — 간격은 벽시계가 아니라 단조 시계로 잰다(Java `System.nanoTime()`). vLLM 문서도 같은 프로세스의 단조 타임스탬프로 간격을 계산해야 해서 엔진이 시각을 기록한다고 적는다.
 - **요청 단위 vs 이벤트 단위 집계** — 같은 데이터를 요청마다 평균 하나로 모으느냐(TPOT), 간격마다 표본 하나로 모으느냐(ITL)가 결과를 바꾼다.
 
@@ -161,7 +162,8 @@ record StreamTiming(long sentNs, long firstChunkNs, long lastChunkNs, long maxGa
 
 - `outputTokens`는 청크 수가 아니라 제공자가 응답 끝에 알려 주는 사용량(예: Anthropic `message_delta`의 `usage.output_tokens` — 누적값, 2026-10-08 확인)으로 채운다.
 - 클라이언트 지표 이름은 OTel의 `gen_ai.client.inference.time_to_first_chunk`·`time_per_output_chunk`를 따르면 서버 지표와 섞이지 않는다.
-- 단, OTel은 "응답 스트림에서 받은 첫 청크"까지로만 정의한다(2026-10-08 확인). Anthropic 스트림은 글자보다 `message_start` 이벤트가 먼저 온다. 첫 **글자**(첫 `content_block_delta`)까지를 재려면 OTel 이름과 섞지 말고 별도 이름(예: `ttft_first_content_client`)으로 두거나, 어느 이벤트를 첫 청크로 봤는지 함께 기록한다.
+- OTel 규약은 청크를 "새 출력(글자·추론·도구 호출의 이름이나 인자 등)을 실은 스트림 이벤트"로 정의한다. 빈 시작 이벤트나 사용량·역할·keep-alive·끝 표시만 실은 이벤트는 청크로 세지 않는다(2026-12-23 확인 — 2026-10-08에는 "응답 스트림에서 받은 첫 청크"라고만 적혀 있었다). Anthropic 스트림은 글자보다 `message_start` 이벤트가 먼저 오는데, 이 정의로는 그것이 첫 청크가 아니다. 글자 응답이면 첫 `content_block_delta`가 첫 청크다.
+- 시작점도 다르다. 규약은 "논리적 추론 작업의 시작(인증·첫 시도 전)"부터 재고 실패한 시도·재시도 대기를 포함하라고 적는다. 위 `sentNs`가 HTTP 요청 한 번을 보낸 시각이면 OTel 이름과 섞지 말고 별도 이름(예: `ttft_first_content_attempt`)으로 두거나, 재시도를 포함했는지 함께 기록한다.
 
 ### 2. 대시보드는 정의를 이름에 붙여 나눠 둔다
 
@@ -241,8 +243,8 @@ record StreamTiming(long sentNs, long firstChunkNs, long lastChunkNs, long maxGa
   - [network/38-websocket-sse-long-lived](../../network/38-websocket-sse-long-lived/2-summary.md) — SSE 와이어 형식
 - 문서·논문
   - vLLM 문서 "Metrics"(design, 2026-10-08 확인) — 지표 목록, TTFT의 시작점(arrival_time, 토크나이즈 시작), ITL vs TPOT 차이, 1토큰 이하 TPOT 0 기록과 `vllm bench serve` 제외 <https://docs.vllm.ai/en/latest/design/metrics/>
-  - OpenTelemetry GenAI semantic conventions — metrics(상태 Development, 2026-10-08 확인): `gen_ai.server.time_to_first_token`, `gen_ai.server.time_per_output_token`, `gen_ai.server.request.duration`, 버킷 경계 <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-metrics.md>
-  - 같은 저장소 client-inference(2026-10-08 확인): `gen_ai.client.inference.time_to_first_chunk`, `gen_ai.client.inference.time_per_output_chunk`, 속성 `gen_ai.response.time_to_first_chunk` <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md>
+  - OpenTelemetry GenAI semantic conventions — metrics(상태 Development, 2026-10-08 확인): `gen_ai.server.time_to_first_token`, `gen_ai.server.time_per_output_token`, `gen_ai.server.request.duration`, 버킷 경계. 2026-12-16부터 `gen-ai-metrics.md` 대신 이 쪽과 지표별 쪽(`docs/gen-ai/registry/metrics/`)에 있다(2026-12-23 확인) <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/server-inference.md>
+  - 같은 저장소 client-inference(2026-10-08 확인 · 2026-12-23 다시 확인): `gen_ai.client.inference.time_to_first_chunk`, `gen_ai.client.inference.time_per_output_chunk`, 속성 `gen_ai.response.time_to_first_chunk`(청크의 뜻과 재는 구간은 `registry/README.md`의 이 속성 주에 있다) <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md>
   - Zhong 외, "DistServe", OSDI 2024 — 프리필 = TTFT, 디코드 = TPOT, §1 goodput 정의 <https://arxiv.org/abs/2401.09670>
   - Anthropic "Streaming messages"(2026-10-08 확인) — 이벤트 흐름, `message_delta`의 usage는 누적값 <https://platform.claude.com/docs/en/build-with-claude/streaming>
 - 실험 목록 (코드: scratchpad `ai/09/Mock.java`·`ai/09/Client10.java`)

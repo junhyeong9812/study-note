@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 빈 칸에 `a` 하나, 그리고 떠나기 (예측)
+1. 빈 칸에 `a` 하나, 그리고 떠나기 (예측)
 
 ```js
 // wa20b-22-q1.js
@@ -19,7 +19,7 @@
 - 값이 `""` 에서 `"a"` 로 바뀐 것을 처음 보는 이벤트는 어느 것인가?
 - `change` 와 `blur` 는 어느 쪽이 먼저인가?
 
-### 2. Backspace · Enter · 붙여넣기 (예측)
+2. Backspace · Enter · 붙여넣기 (예측)
 
 ```js
 // wa20b-22-q2.js
@@ -34,7 +34,7 @@
 - ③ 에서 Enter 의 `input` 은 오나? `change` 는 어느 줄에서 오고, 떠날 때 또 오나?
 - ④ 의 `paste` 와 `beforeinput` 의 순서, 그리고 `inputType` 은?
 
-### 3. CDP 로 흉내 낸 조합 (예측)
+3. CDP 로 흉내 낸 조합 (예측)
 
 ```js
 // wa20b-22-q3.js
@@ -51,7 +51,7 @@ Input.insertText({ text: '한' })
 - `input` 은 몇 번 오고, 그때마다 `value` 는 무엇인가?
 - `compositionupdate` 와 `beforeinput` 은 어느 쪽이 먼저인가? 명세 표와 같은가?
 
-### 4. 세 가지 칸에 같은 네 입력 (예측)
+4. 세 가지 칸에 같은 네 입력 (예측)
 
 ```js
 // wa20b-22-q4.js
@@ -63,7 +63,7 @@ Input.insertText({ text: '한' })
 
 - 열두 칸을 채워라. `<input>` 과 **달라지는** 칸은 어디인가?
 
-### 5. `beforeinput` 에서 막으면 (예측)
+5. `beforeinput` 에서 막으면 (예측)
 
 ```js
 // wa20b-22-q5.js
@@ -77,7 +77,7 @@ Input.insertText({ text: '한' })
 - 네 경우 각각 `cancelable` · `defaultPrevented` · 그 밖에 온 이벤트 · 끝 value 는?
 - ④ 에서 막히나?
 
-### 6. Enter 처리기 둘 (예측)
+6. Enter 처리기 둘 (예측)
 
 ```js
 // wa20b-22-q6.js
@@ -97,28 +97,28 @@ Input.insertText({ text: '한' })
 - 네 경우 각각 `keydown` 이 보는 값, A · B 가 보낸 값, `submit` 횟수는?
 - ② 에서 `isComposing` 은 누가 정한 값인가? ③ 의 `"Process"`/229 는?
 
-### 7. 조합 중 `input` 값을 믿으면 안 되는 이유 (왜)
+7. 조합 중 `input` 값을 믿으면 안 되는 이유 (왜)
 
 - 검색창이 `input` 마다 요청을 보내면 한글에서 무엇이 가나?
 - 그것을 막는 가드 두 줄을 적어라.
 
-### 8. `change` 는 언제 오나 (왜)
+8. `change` 는 언제 오나 (왜)
 
 - `input` 과 `change` 의 차이를 한 문장으로 말하라.
 - HTML 이 정한 것과 이 버전에서 관찰한 것을 가르면?
 
-### 9. CDP 흉내가 못 보는 것 (경계)
+9. CDP 흉내가 못 보는 것 (경계)
 
 - CDP 의 조합 호출이 내는 이벤트 목록과 UI Events 3.6.5·3.6.6 의 표를 견주면 무엇이 다른가?
 - 조합 중 `keydown` 의 `key`·`keyCode` 에 대해 이 편이 **적을 수 있는 것과 없는 것**은 무엇인가? 문항 6의 ②와 ③을 나란히 놓고 답하라.
 - 실제 입력기의 순서를 재려면 무엇이 필요한가?
 
-### 10. 옛 이벤트 둘 (경계)
+10. 옛 이벤트 둘 (경계)
 
 - `keypress` 와 `textInput` 은 각각 어느 층(명세의 옛 이벤트 / 구현)인가?
 - `keypress` 로 「입력이 있었나」를 잡으면 무엇을 놓치나?
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - [17번 주제](../17-stoppropagation-vs-preventdefault/1-question.md)의 「Enter 의 암묵 제출」은 문항 6의 어느 칸에서 다시 보였나? 어느 칸에서는 왜 안 보였나?
 - HTML 갈래 목록([`html/syntax/README.md`](../../html/syntax/README.md))의 **22번**(텍스트 계열 `<input>`)과 이 편은 무엇을 나눠 맡나?

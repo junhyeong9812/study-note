@@ -45,7 +45,7 @@ BST 에 1,2,3,4 를 순서대로        스킵 리스트에 1,2,3,4 를 순서�
 > 예: 중간에 끼우고 빼기는 쉽지만, 찾으려면 앞에서부터 걸어야 해서 맨 아래층만으로는 탐색이 O(n)이다.
 
 > **O(log n)** — 원소가 2배로 늘어도 일이 1번만 더 늘어나는 속도.\
-> 예: 역이 100만 개여도 급행-완행을 갈아타며 약 20번만 움직이면 도착한다.
+> 예: 역이 100만 개여도 층이 약 20개이고, 급행-완행을 갈아타며 수십 번(평균 40번쯤)만 움직이면 도착한다.
 
 실무에서도 똑같이 쓰인다 — Redis 의 정렬 집합(sorted set), Java 의 ConcurrentSkipListMap 이 이 구조다.\
 트리처럼 "정렬 + 빠른 탐색 + 범위 조회"를 주면서, 균형 잡는 회전 코드가 없어 구현이 단순하다.
@@ -740,7 +740,7 @@ SkipListSet — 상속이 아니라 포함이다. SkipListMap 의 값 자리에 
 - **LSM 저장소의 memtable** — LevelDB·RocksDB는 디스크에 쓰기 전 메모리에 정렬 상태로 모아 두는 memtable을 스킵 리스트로 만든다. [24-lsm-tree](../24-lsm-tree/2-summary.md) · [systems/lsm-tree](../../systems/lsm-tree/).
 - **Java `ConcurrentSkipListMap` / `ConcurrentSkipListSet`** — 락 없이 동시에 쓸 수 있는 정렬 맵. 회전이 없어 바뀌는 링크가 국소적이라는 점이 이 선택의 이유다.
 - **검색 엔진의 포스팅 리스트 skip pointer** — 정렬된 문서 번호 목록 위에 건너뛰기 포인터를 얹어 교집합을 빨리 구한다. 정보 검색 교재(Manning 외 『Introduction to Information Retrieval』 2.3절)의 기본형은 층 하나짜리 스킵 리스트이고, 실제 엔진은 여러 층을 두기도 한다. [32-inverted-index](../32-inverted-index/2-summary.md).
-- **Apache Cassandra의 memtable** — 기본 memtable이 `ConcurrentSkipListMap` 기반이다. 최근 버전에는 트라이 기반 memtable도 선택지로 생겼다 [?].
+- **Apache Cassandra의 memtable** — 기본 memtable(`SkipListMemtable`)이 `ConcurrentSkipListMap` 기반이다. 5.0부터는 트라이 기반 memtable(`TrieMemtable`)도 표마다 고를 수 있다(기본값은 그대로 스킵 리스트 쪽이다).
 - **재료 — [02-linked-list](../02-linked-list/2-summary.md)** — 바닥층이 그대로 정렬된 단일 연결 리스트다. `firstKey` O(1)/`lastKey` O(log n) 비대칭도 같은 뿌리다.
 - **대안 — [06-binary-search-tree](../06-binary-search-tree/2-summary.md) · [16-red-black-tree](../16-red-black-tree/2-summary.md)** — 같은 `OrderedMap` 계약을 트리로. 무너지는 BST → 회전으로 보장하는 RB → 확률로 피하는 스킵 리스트.
 

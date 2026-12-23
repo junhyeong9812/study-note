@@ -485,7 +485,7 @@ Failed to load resource: the server responded with a status of 404 (Not Found)
 | 무슨 예외·경고가 났나 | Console(원문), `error`·`unhandledrejection` 수집 | §1 §8 §9 §10 §17 |
 | 요청이 갔나, 누가 응답했나 | Network: 상태, Size(`(ServiceWorker)`·`(disk cache)`), Priority, Initiator | §1 §6 §8 §9 §11 |
 | 메인 스레드가 무엇을 했나 | Performance: 긴 태스크(빨간 삼각형), Layout·Recalculate Style 막대, 강제 레이아웃 경고 | §2 §3 §4 §10 |
-| 무엇이 움직였나·다시 칠해졌나 | Rendering 탭: Layout Shift Regions, Paint flashing, Layer borders, Scrolling Performance Issues | §4 §5 |
+| 무엇이 움직였나·다시 칠해졌나 | Rendering 탭: Layout Shift Regions, Paint flashing, Layer Borders, Scrolling Performance Issues | §4 §5 |
 | 레이어가 몇 개인가 | Layers 패널 | §4 §15 |
 | 서비스 워커·저장소 상태 | Application: Service Workers(waiting·redundant), Cache storage, Local Storage, Storage 사용량 | §1 §9 §11 |
 | 메모리가 새나 | Memory: 힙 스냅샷(Detached 필터), CDP `Performance.getMetrics`의 `Nodes`·`JSEventListeners` | §15 |
@@ -493,7 +493,7 @@ Failed to load resource: the server responded with a status of 404 (Not Found)
 | 키보드·스크린리더에 어떻게 보이나 | Accessibility 패널(역할·이름·ignored), Tab 순서 | §13 |
 | 실제 사용자 값은 | CrUX·Search Console, RUM(`web-vitals` + attribution) | §3 §6 §18 |
 
-- Rendering 탭 항목 이름은 Chrome for Developers "Discover issues with rendering performance" 문서 기준이다(Paint flashing, Layout Shift Regions, Layer borders, Frame rendering stats, Scrolling Performance Issues).
+- Rendering 탭 항목 이름은 Chrome for Developers "Discover issues with rendering performance" 문서 기준이다(Paint flashing, Layout Shift Regions, Layer Borders, Frame rendering stats, Scrolling Performance Issues).
 
 ### RUM에 남겨 둘 것 — 위 실험의 수집기를 운영용으로
 

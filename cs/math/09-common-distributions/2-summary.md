@@ -66,7 +66,7 @@
 ### 실험 A: 칸당 원소 수 vs 포아송(0.5)
 
 ```java
-// scratchpad/math/07/e09/Dist.java 핵심 — 무작위 키의 상위 20비트로 칸 선택
+// Dist.java 핵심 — 무작위 키의 상위 20비트로 칸 선택
 for (int i = 0; i < n; i++) c[(int) (r.nextLong() >>> 44)]++;
 ```
 
@@ -322,5 +322,5 @@ static void dispersion(long[] tsMillis) {
 - Python 3.12 `random.expovariate` 문서(인자 lambd = 1/원하는 평균) — 지수 간격 생성의 표준 라이브러리 예.
 
 실험 목록:
-- 실험 A(칸 길이 vs 포아송)·B(포아송 vs 버스트 초당 도착)·C(Zipf LRU 적중률·샤드 부하, s=1·0.8)·D(기하분포·무기억성): `scratchpad/math/07/e09/Dist.java`, `docker run --rm --pull never --network none --cpus=2 -u $(id -u):$(id -g) eclipse-temurin:21-jdk java Dist.java 42`(재실행 seed 7). OpenJDK 21.0.12 Temurin, 2026-10-07.
+- 실험 A(칸 길이 vs 포아송)·B(포아송 vs 버스트 초당 도착)·C(Zipf LRU 적중률·샤드 부하, s=1·0.8)·D(기하분포·무기억성): `Dist.java`, `docker run --rm --pull never --network none --cpus=2 -u $(id -u):$(id -g) eclipse-temurin:21-jdk java Dist.java 42`(재실행 seed 7). OpenJDK 21.0.12 Temurin, 2026-10-07.
 - 계산 보조(이항 vs 포아송 표, 버스트 분산 22,600, 포아송(100) p99 = 124, 로그정규의 정규 근사 133.5ms, H(10⁵) = 12.09): 호스트 Python 3.12.3 표준 라이브러리.

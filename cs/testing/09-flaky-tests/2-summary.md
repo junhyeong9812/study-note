@@ -70,7 +70,7 @@ Apache 재단 51개 프로젝트에서 "불안정 테스트를 고친 것으로 
 ```
 
 - *Async Wait(비동기 대기)*: 비동기 호출을 해 놓고 결과가 준비될 때까지 제대로 기다리지 않는다. 결과가 먼저 오면 통과, 늦으면 실패다.
-- *Concurrency(동시성)*: 스레드끼리 바람직하지 않게 얽힌다(데이터 경쟁·원자성 위반·교착). Async Wait과는 따로 센다.
+- *Concurrency(동시성)*: 스레드들이 서로 끼어들어 원하지 않은 결과를 낸다(데이터 경쟁·원자성 위반·교착). Async Wait과는 따로 센다.
 - *Test Order Dependency(순서 의존)*: 테스트 결과가 실행 순서에 따라 달라진다. 공유 상태를 제대로 준비·정리하지 않아서 생긴다.
 
 논문 표 1의 발견 중 실무에 바로 쓰이는 것들이다.
@@ -202,10 +202,10 @@ class AsyncWaitTest  { @Test void reportIsReady() throws Exception {
 부하 스레드 4개 | AsyncWaitTest: 50회 중 실패 0회, 총 7322ms
 ```
 
-- 사실 점검 재실행(같은 코드·같은 명령, 조건마다 3번 더, 2026-10-03): sleep 판 실패는 무부하 0·1·4회, 부하 2개 15·13·10회, 부하 4개 31·30·31회. 조건 판은 아홉 번 모두 0회였다.
-- 관찰 1 — 위 출력과 재실행을 합친 다섯 번에서 sleep 판은 무부하 0~4회, 부하 2개 8~15회, 부하 4개 30~32회 실패했다. 로컬(한가한 노트북)에서 초록인 테스트가 바쁜 CI에서 빨강이 되는 모양이다. 무부하에서도 0회로 고정되지 않는다 — 30ms 작업과 50ms 대기의 여유가 작기 때문이다.
+- 같은 코드·같은 명령으로 조건마다 3번 더 돌렸다(2026-10-03). sleep 판 실패는 무부하 0·1·4회, 부하 2개 15·13·10회, 부하 4개 31·30·31회였고, 신호를 기다리는 판은 아홉 번 모두 0회였다.
+- 관찰 1 — 위 출력과 다시 돌린 것을 합친 다섯 번에서 sleep 판은 무부하 0~4회, 부하 2개 8~15회, 부하 4개 30~32회 실패했다. 로컬(한가한 노트북)에서 초록인 테스트가 바쁜 CI에서 빨강이 되는 모양이다. 무부하에서도 0회로 고정되지 않는다 — 30ms 작업과 50ms 대기의 여유가 작기 때문이다.
 - 관찰 2 — 신호를 기다리는 판(`Future.get`)은 모든 실행에서 0회였다. 5초 상한이 작업 시간보다 훨씬 길기 때문이다. Luo F.8·5.1.1절: Async Wait 74건 중 42건(57%, 본문 수치 — 표 1은 54%로 적는다)이 `waitFor`류로 고쳐졌다. 그중 불안정성을 **완전히 없앤** 것은 23건(55%)이다. 나머지는 시간 상한이 있어 극단적으로 느린 머신에서는 여전히 실패할 수 있으므로 "확률을 낮춘" 수정으로 분류됐다.
-- 관찰 3 — 무부하에서 sleep 판이 더 느렸다(50회 3947~4041ms vs 1888~2052ms, 재실행 포함). sleep은 작업이 일찍 끝나도 50ms를 다 쉰다. SWE@G 11장도 sleep을 "속도 제한"으로 지목하고, 상태 전이를 짧은 주기로 폴링하라고 권한다.
+- 관찰 3 — 무부하에서 sleep 판이 더 느렸다(50회 3947~4041ms vs 1888~2052ms, 다시 돌린 것 포함). sleep은 작업이 일찍 끝나도 50ms를 다 쉰다. SWE@G 11장도 sleep을 "속도 제한"으로 지목하고, 상태 전이를 짧은 주기로 폴링하라고 권한다.
 
 ### 4. JUnit 5의 실행 순서와 병렬 실행
 
@@ -261,7 +261,7 @@ static class Counter { int count; void inc() { count++; } }   // 동기화 없�
       3 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 [INFO] BUILD SUCCESS
 ```
 
-같은 명령에 `-Dsurefire.rerunFailingTestsCount=3`을 붙여 6번: 6번 모두 `BUILD SUCCESS`, 그중 4번이 `Flakes: 1`(사실 점검 재실행에서는 재시도 없이 12번 중 9번 실패로 같았고, 재시도 판은 6번 모두 `BUILD SUCCESS`·6번 모두 `Flakes: 1`이었다 — 실행마다 다르다). 한 번의 출력:
+같은 명령에 `-Dsurefire.rerunFailingTestsCount=3`을 붙여 6번: 6번 모두 `BUILD SUCCESS`, 그중 4번이 `Flakes: 1`(같은 명령으로 따로 다시 돌렸을 때는 재시도 없이 12번 중 9번 실패로 같았고, 재시도 판은 6번 모두 `BUILD SUCCESS`·6번 모두 `Flakes: 1`이었다 — 실행마다 다르다). 한 번의 출력:
 
 ```text
 [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.250 s <<< FAILURE! -- in flaky.RaceTest
@@ -278,7 +278,7 @@ org.opentest4j.AssertionFailedError: expected: <2000> but was: <1401>
 ```
 
 - 관찰 1 — 재시도 없이는 12번 중 9번 빌드가 깨졌다. 테스트는 제 일을 했다. 결함(동기화 없는 `count++`)이 실제로 있다.
-- 관찰 2 — 재시도 3회를 켜자 6번 모두 빌드가 초록이 됐다(재실행 6번도 같음). 결함은 그대로인데 신호만 `[WARNING] Flakes`로 내려갔다.
+- 관찰 2 — 재시도 3회를 켜자 6번 모두 빌드가 초록이 됐다(따로 다시 돌린 6번도 같음). 결함은 그대로인데 신호만 `[WARNING] Flakes`로 내려갔다.
 - 관찰 3 — 재실행은 이미 데워진(JIT 컴파일된) 같은 JVM에서 돈다. 첫 실행보다 짧게 끝나 겹침이 줄어든다. 재시도 성공 확률은 "독립 시행"보다 높을 수 있다는 뜻이다. 이 해석은 실행 시간(0.250s → 0.009s)에서 나온 추정이다.
 
 ## 쓰이는 자료구조·알고리즘
@@ -348,6 +348,7 @@ grep -h "Flakes" target/surefire-reports/*.txt
 
 - Fowler "Eradicating Non-Determinism in Tests"(2011): 불안정 테스트를 주 스위트에서 빼 격리 스위트로 옮긴다. 격리가 쌓이지 않게 상한을 둔다 — 예로 "격리에는 8개까지" 또는 "격리 기간 최대 1주".
 - Google(Micco 2016): 불안정성이 높은 테스트를 도구가 자동 격리하고 **버그를 등록**한다.
+- 격리한 테스트도 버려 두지 않는다. 격리 스위트로 계속 돌려 실패율을 보고 고쳐졌는지 확인한다(Fowler: 한 팀은 격리 스위트를 배포 파이프라인에서 건강한 테스트 바로 다음 단계에 두었다. 다만 대부분의 팀에는 주 파이프라인 밖에 두라고 권한다).
 - 격리 = 주 경로에서 뺌 + 담당자 + 기한. 셋 중 하나라도 없으면 사실상 삭제다.
 
 ### 5. 들어오는 입구에서 막는다
@@ -417,8 +418,8 @@ grep -h "Flakes" target/surefire-reports/*.txt
   - Martin Fowler, "Eradicating Non-Determinism in Tests", 2011 <https://martinfowler.com/articles/nonDeterminism.html>
   - JUnit 5.13.4 User Guide 2.11 「Test Execution Order」, 2.16 「Repeated Tests」, 2.21 「Timeouts」, 2.22 「Parallel Execution」 <https://docs.junit.org/5.13.4/user-guide/index.html>; `MethodOrderer.Random` javadoc(기본 시드·설정 키)
   - Maven Surefire, "Rerunning Failing Tests" <https://maven.apache.org/surefire/maven-surefire-plugin/examples/rerun-failing-tests.html>
-  - Awaitility Usage(기본 상한 10초, 폴링 간격 100ms) <https://github.com/awaitility/awaitility/wiki/Usage>
-- 실험 목록(코드: `scratchpad/ts/09/e09/`, 환경: Docker `--cpus=2`, 2026-10-03)
+  - Awaitility Usage — Defaults(기본 상한 10초, 폴링 간격 100ms) <https://www.awaitility.org/docs/usage/defaults/>
+- 실험 목록(실험 코드는 이 저장소에 싣지 않았다. 환경: Docker `--cpus=2`, 2026-10-03)
   - A — 공유 정적 상태 순서 의존. `CartOrderTest`·`CartOrderFixedTest`·`RunMany.java`(JUnit Launcher로 기본 순서 1번 + `MethodOrderer.Random` 시드 1~20). `java -cp target/test-classes:<cp> flaky.RunMany order`(eclipse-temurin:21-jdk, JDK 21.0.12).
-  - B — 고정 sleep vs 조건 대기. `AsyncSleepTest`·`AsyncWaitTest`·`Work.java`. `RunMany async <부하 스레드 수>`를 0·2·4로 각 2번(사실 점검에서 각 3번 더).
+  - B — 고정 sleep vs 조건 대기. `AsyncSleepTest`·`AsyncWaitTest`·`Work.java`. `RunMany async <부하 스레드 수>`를 0·2·4로 각 2번(같은 명령으로 각 3번 더).
   - C — 동기화 없는 카운터 + surefire 재시도. `RaceTest.java`. `mvn test -Dtest=RaceTest -Drace.n=1000`(12번) / `… -Dsurefire.rerunFailingTestsCount=3`(6번), maven:3.9-eclipse-temurin-21(Maven 3.9.16, JDK 21.0.11, surefire 3.5.3).

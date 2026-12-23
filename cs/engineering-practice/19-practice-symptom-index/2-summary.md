@@ -120,7 +120,7 @@
 | 대시보드 "failing since 3 days", 실패 테스트 목록이 계속 길어짐 | 실패를 소유한 사람이 없음. 불안정 테스트가 무시 습관을 만듦 | main 빨간 시간, 깨뜨린 첫 커밋 | [06-1](../06-ci-cd-pipelines/2-summary.md) |
 | `zone=UTC locale=en_US day=2026-10-04 … -> test FAIL`, `locale=de_DE … amount=1,5 -> test FAIL`(eclipse-temurin:21-jdk, `TZ`·`-Duser.language`만 바꿈) | 기본 시간대·로캘·도구 판이 선언되지 않은 입력 | CI와 로컬의 `TZ`·로캘·JDK 판 비교 | [07-1](../07-build-systems-and-reproducibility/2-summary.md) |
 | `PMD 7.7.0 has found 3 violations`로 빌드 실패 → 며칠 뒤 CI에 `-Dpmd.skip=true` | 기존 위반과 새 위반을 구분하지 않음 | 위반 중 이번 변경이 만든 것은 몇 건인가 | [14-2](../14-quality-standards/2-summary.md) |
-| import 한 줄 추가에 "새 위반" 5건, 실제 새 위반은 2건(PMD 7.7.0 · maven-pmd-plugin 3.26.0) | 베이스라인 키에 줄 번호 | 베이스라인 지문이 무엇으로 만들어지나 | [14-3](../14-quality-standards/2-summary.md) |
+| 파일 위에 주석·import 3줄을 끼우고 새 메서드를 더하자 "새 위반" 5건, 실제 새 위반은 2건(PMD 7.7.0 · maven-pmd-plugin 3.26.0) | 베이스라인 키에 줄 번호 | 베이스라인 지문이 무엇으로 만들어지나 | [14-3](../14-quality-standards/2-summary.md) |
 | 보안 3건이 품질 경고와 섞여 같은 `[ERROR]` 줄로, `failed with 9 bugs and 0 errors`(SpotBugs 4.9.3 + FindSecBugs 1.14.0) | 범주·심각도를 나누지 않은 한 게이트 | 경고를 범주별로 세면 보안 고심각도는 몇 건인가 | [15-2](../15-security-standards/2-summary.md) |
 | `The projects in the reactor contain a cyclic reference: … ex:app:1 --> ex:service:1 --> ex:util:1 --> ex:app:1`(Maven 3.9.16) | 하위 모듈이 상위 모듈을 의존 | 사이클 경로의 어느 간선이 방향을 거스르나 | [07-4](../07-build-systems-and-reproducibility/2-summary.md) |
 | 커밋 단계 40분, PR 크기 증가. 파이프라인 모형에서 순차 합 29분 vs DAG 병렬 22분(소요 분은 예시 값) | 임계 경로를 안 봄, 느린 테스트를 커밋 단계에 다 넣음 | 임계 경로 위 작업이 무엇인가 | [06-5](../06-ci-cd-pipelines/2-summary.md) |
@@ -219,7 +219,7 @@
 | `git log`엔 수정이 있는데 코드가 없음 | 충돌 해결에서 한쪽을 버림 | `git show --remerge-diff`, `git log -m -S` | [03-2](../03-version-control-and-git-internals/2-summary.md) |
 | 같은 주제 문서 여러 벌, 서로 다름 | 소유자와 정본 위치 없음(SWE@G 10장: GooWiki의 Borg 설정 문서 7~10개) | 정본 하나를 정하고 나머지에 폐기 표시 | [11-3](../11-documentation-practices/2-summary.md) |
 | 조회·수정이 없는 문서가 대부분(GooWiki 폐기 때 약 90%가 직전 몇 달 조회·수정 없음 — SWE@G 10장 각주) | 소유자·검토일 없음 | 문서별 마지막 수정·조회 | [11-4](../11-documentation-practices/2-summary.md) |
-| "시작하기" 문서 중간에 운영 옵션, 숙련자는 긴 설명을 스크롤 | 배움(튜토리얼)과 일(방법 가이드)을 한 문서에. diataxis.fr은 이 둘이 합쳐지는 것을 최악의 경우로 듦 | 문단마다 "배우는 중인가, 일하는 중인가"(나침반 질문) | [11-2](../11-documentation-practices/2-summary.md) |
+| "시작하기" 문서 중간에 운영 옵션, 숙련자는 긴 설명을 스크롤 | 배움(튜토리얼)과 일(방법 가이드)을 한 문서에. diataxis.fr은 서로 다른 유형이 무너져 하나로 합쳐지는 것을 최악의 경우로 듦 | 문단마다 "배우는 중인가, 일하는 중인가"(나침반 질문) | [11-2](../11-documentation-practices/2-summary.md) |
 | 특정 모듈은 한 사람만 고침 | 리뷰가 지식 공유를 못 함 | 파일별 작성자 분포 | [05-4](../05-code-review/2-summary.md) |
 | 추적 매트릭스 위쪽(이해관계자 필요)에 연결되지 않는 요구·코드 | 개발자 짐작으로 추가, 변경 관리 없음 | 요구마다 "부모 필요"가 있나. 추적 검사의 고아 테스트(`REQ-9 <- [old_coupon_rule]`) | [02-4](../02-requirements-engineering/2-summary.md) |
 | 벤더 SDK 타입이 코드 곳곳에, 왜 이 벤더인지·언제 다시 볼지 기록 없음 | 결정 기록에 재검토 조건이 없음 | 결정 기록(ADR)이 있나, 재검토 조건(가격·API 수명)이 적혔나 | [13-2](../13-build-vs-buy-and-adoption/2-summary.md) |

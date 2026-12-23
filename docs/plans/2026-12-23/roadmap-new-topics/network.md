@@ -1,0 +1,274 @@
+# 로드맵의 새 주제 — network
+
+새로 쓴 주제마다 한 절씩 적는다(범위 · 이미 있어 뺀 것 · 연 출처 · 실험 · 넣을 링크 · 확인하지 못한 것).
+
+## 24-application-protocol-framing — 응용 프로토콜의 프레이밍
+
+### 범위
+
+- TCP 는 바이트의 순서만 전한다 — 부분 읽기 · 붙은 읽기 · 우연히 맞는 읽기.
+- 경계를 적는 방법 넷(고정 길이 · 구분자 · 길이 접두 · 연결 닫기)과 맞바꿈, 본문 속 구분자를 다루는 세 길, 길이 자리의 설계(폭 · 바이트 순서 · 무엇을 세나 · 글자인가 이진수인가), TLV.
+- 수신 파서(누적 버퍼와 상태 기계의 세 규칙), 최대 길이와 방어(상한을 검사하는 자리 · 넘었을 때 · 시간과 누적 버퍼의 상한), 층마다 따로 있는 프레이밍.
+- 장애 다섯: 부하가 높을 때만 나는 파싱 오류 · 길이 자리에 들어온 다른 프로토콜의 바이트 · 상한 없는 길이와 메모리 고갈 · 밀린 경계 · 본문에 섞인 구분자.
+- 파일: 정리 글 · 질문 10 · 정답 10 · 단계 학습(절 10 · 통합 1) · `metadata.md`.
+- 읽는 자리: 23(소켓 API) 뒤, 25(커널 네트워크 스택) 앞. 영역 목록의 24번 줄은 커리큘럼에 이미 있었고, 생성기가 새 폴더를 그 줄의 노트 칸에 더했다(옛 연결 `systems/resp-protocol` 은 그대로 남는다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 부분 읽기 · 부분 쓰기의 반복 루프(`readFully` · "다 쓸 때까지 쓰기")는 `network/23-socket-api` 가 다룬다 — 다시 만들지 않고 가리켰다. 이 주제는 "그 n 을 어디서 아는가"부터 쓴다.
+- HTTP/1.1 본문의 끝(`Content-Length` · chunked)과 요청 스머글링은 `network/40` 이 다룬다 — 한 문단으로 줄이고 가리켰다.
+- HTTP/2 프레임과 스트림은 `network/36`, WebSocket 프레임의 자세한 꼴은 `network/38`, gRPC 는 `api-design/15`, MCP 의 전송은 `ai-engineering/21`, varint 는 `api-design/08`, 바이트 순서는 `architecture/06`, 원형 버퍼는 `data-structure/25`, DER 은 `network/30`, 느린 요청 공격은 `security/28`, 연결 종료와 메시지 완결의 구별은 `network/19` — 모두 길이 자리 · 상한의 사례로만 들고 가리켰다.
+- RESP 의 타입별 꼴과 손으로 짠 파서는 `systems/resp-protocol` 에 있다 — 구분자와 길이 접두를 섞는 사례로만 들었다.
+- `languages/` · `playground/` 에는 프레이밍을 다루는 글이 없었다(낱말 검색: 프레이밍 · 길이 접두 · length-prefix).
+
+### 연 출처(원문을 받아 대조한 것)
+
+- RFC 9293 §3.7 — 세그먼트 경계와 읽기 · 쓰기 버퍼 경계 사이의 대응을 보장하지 않는다는 문장. <https://www.rfc-editor.org/rfc/rfc9293.html>
+- recv(2) — 있는 만큼을 요청 크기 이하로 돌려준다. <https://man7.org/linux/man-pages/man2/recv.2.html>
+- RFC 9112 §2.2 · §6.3 · §7.1.1 — 메시지의 꼴, 연결 닫기로 끝나는 응답의 약점(SHOULD), 유효하지 않은 `Content-Length` 는 복구할 수 없는 오류, 길이 제한과 타임아웃. <https://www.rfc-editor.org/rfc/rfc9112.html>
+- RFC 9113 §4.1 · §4.2 — 9옥텟 헤더 · 24비트 길이 · 모르는 종류의 프레임 무시 · 2^14 와 2^24-1 · `FRAME_SIZE_ERROR`. <https://www.rfc-editor.org/rfc/rfc9113.html>
+- RFC 6455 §5.2 · §5.4 · §10.4 — 7 / 7+16 / 7+64 비트 길이 · fragmentation 의 목적 · 프레임과 조립한 메시지의 상한. <https://www.rfc-editor.org/rfc/rfc6455.html>
+- RFC 8446 §5.1 — `uint16 length` · 2^14 · `record_overflow` · 첫 ClientHello 레코드의 버전 0x0301. <https://www.rfc-editor.org/rfc/rfc8446.html>
+- RFC 5321 §4.5.2 · §4.5.3.1.4 · §4.5.3.1.6 — 점 덧붙이기(투명성) · 명령 줄 512옥텟 · 본문 줄 1000옥텟. <https://www.rfc-editor.org/rfc/rfc5321.html>
+- RFC 8259 §2 · §7 — 토큰 사이의 공백 · 문자열 안 제어 문자의 이스케이프. <https://www.rfc-editor.org/rfc/rfc8259.html>
+- Redis 프로토콜 명세와 `redis.conf`(unstable 가지) — 단순 문자열의 CR · LF 금지 · "binary-safe" 문장 · `proto-max-bulk-len 512mb` · `client-query-buffer-limit 1gb` 와 그 주석. <https://redis.io/docs/latest/develop/reference/protocol-spec/>
+- Apache Kafka 4.4 Protocol Guide · Broker Configs · `NetworkReceive.java`(trunk) — "size delimited" · INT32 의 big-endian · `socket.request.max.bytes` 기본 104857600 · 예외 문구. <https://kafka.apache.org/44/design/protocol/>
+- gRPC over HTTP2(`PROTOCOL-HTTP2.md`) · `channel_arg_names.h` — Length-Prefixed-Message 의 꼴 · DATA 프레임 경계와 무관 · 수신 4MB 기본. <https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md>
+- Protocol Buffers Encoding · Techniques — 옛 파서가 새 필드를 건너뛴다 · "not self-delimiting". <https://protobuf.dev/programming-guides/encoding/>
+- Model Context Protocol 명세 2026-07-28 stdio — 줄바꿈으로 나누고 메시지 안의 줄바꿈 금지. 명세 첫 화면에서 지금의 판이 2026-07-28 임을 확인했다. <https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio>
+- Language Server Protocol 3.17 Base Protocol — `Content-Length` 헤더와 `\r\n\r\n`. <https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/>
+- Netty 4.1 소스의 클래스 주석(`ByteToMessageDecoder` · `LengthFieldBasedFrameDecoder` · `DelimiterBasedFrameDecoder` · `LineBasedFrameDecoder`) — 읽기 위치를 바꾸지 말고 돌아가라 · `failFast` · 줄 끝을 느슨하게 받을 때의 경고. <https://github.com/netty/netty/tree/4.1/codec/src/main/java/io/netty/handler/codec>
+- Java 21 API(`DataInput` · `DataInputStream` · `ByteBuffer`) — `readInt` 의 식 · 처음 순서 `BIG_ENDIAN`. <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/DataInput.html>
+- Beej's Guide to Network Programming §7.6 — 길이를 앞에 붙인 패킷 · 작업 버퍼 · 원형 버퍼 언급. <https://beej.us/guide/bgnet/html/split/slightly-advanced-techniques.html>
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 쓰기 경계와 `'data'` 경계(Node v18.19.1 · 루프백 TCP · 10회). 끊긴 작업을 이으면서 10회를 다시 돌려 같은 결과를 봤다(A 는 모두 1번 · B 는 모두 2번 · C 는 5 ~ 6번).
+- 돌렸다 — 길이 접두 디코더와 틀린 수신기(JDK 21.0.5 temurin · `-Xmx64m` · 무작위 분할 1000가지). 다시 돌려 글의 출력과 글자까지 같음을 봤다. 정리 글의 디코더 코드는 돌린 소스와 같다.
+- 돌렸다 — 진단 명령 두 줄(`to_bytes` · `xxd`)과 글의 계산값(1195725856 = `GET ` · 0x04000000 · 0x16030100 · `POST` = 1347375956).
+- 돌리지 않았다 — Kafka 브로커를 띄워 `Invalid receive` 를 재현하는 일(Docker 를 쓰지 않는다). 문구는 소스에서 인용했고 글에 그렇게 밝혔다.
+- 돌리지 않았다 — Netty 디코더의 동작(새 의존성을 받지 않았다). 클래스 주석만 인용했다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/network/23-socket-api/2-summary.md` "관련 주제·근거"의 후속 · 연결 첫 줄 — 지금은 `24-application-protocol-framing` 이 글자뿐이고 `systems/resp-protocol` 로 이어져 있다. `[24-application-protocol-framing](../24-application-protocol-framing/2-summary.md)` 로 바꾸면 좋다. 본문의 "(24번 프레이밍)" · "(24번)" 두 곳도 같은 링크를 걸 수 있다.
+- `cs/network/40-chunked-and-streaming-responses/2-summary.md` "관련 주제·근거"의 선행 첫 줄 — `24 application-protocol-framing — 연결 노트 systems/resp-protocol` 을 새 글의 링크로.
+- `cs/network/36-http2-multiplexing/2-summary.md` 와 `cs/network/38-websocket-sse-long-lived/2-summary.md` "관련 주제·근거"의 선행에 한 줄 — 프레임의 길이 자리와 상한의 일반론.
+- `cs/api-design/15-rpc-and-grpc/2-summary.md` 의 선행 줄 · `cs/ai-engineering/21-mcp-protocol/2-summary.md` 의 선행에 한 줄 — 길이 접두 메시지 · stdio 의 줄 단위 프레이밍.
+- `cs/systems/resp-protocol/2-summary.md` — 프레이밍 일반은 이 글이라는 한 줄.
+- 커리큘럼 정본의 24번 줄 "근거" 칸은 `Beej 7.5 [?]` 로 적혀 있다. 받은 원문에서는 §7.6 "Son of Data Encapsulation" 이다(커리큘럼은 고치지 않았다).
+
+### 확인하지 못한 것
+
+- Node 실험의 조각 수와 크기는 이 PC 의 커널 버퍼 설정에 달렸다. 다른 환경에서는 수가 다르게 나온다(글에는 "실행마다 달랐다"까지만 적었다).
+- `redis.conf` · `NetworkReceive.java` · `channel_arg_names.h` · `PROTOCOL-HTTP2.md` 는 기본 가지의 오늘 판을 받았다. 특정 릴리스 태그의 값과 견주지는 않았다.
+- 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
+- `metadata.md` 의 초안 칸은 `2026-12-23 (claude-fable-5-2)` 로 적었다. 이 영역의 기존 글은 `(Claude)` 로 적는다.
+
+### 출처 대조
+
+다른 워커가 출처 25가지(RFC 9293 · 9112 · 9113 · 6455 · 8446 · 5321 · 8259, recv(2), Beej, Redis 명세와 `redis.conf`, Kafka 4.4 Protocol Guide · Broker Configs · `NetworkReceive.java`, gRPC `PROTOCOL-HTTP2.md` · `channel_arg_names.h`, Protobuf 두 쪽, MCP 2026-07-28 stdio, LSP 3.17, Netty 4.1 소스 셋, Java 21 `DataInput` · `ByteBuffer`)를 새로 받아 정리 글의 사실 문장 약 75개와 정답 · 단계 학습의 대응 문장을 견주었다. 두 실험(Node v18.19.1 쓰기 경계 · JDK 21.0.5 디코더)과 진단 명령 두 줄 · 계산값(1195725856 · 1347375956 · 67,108,864 · 0x16030100)도 다시 돌려 글의 출력과 같음을 봤다(Node C 의 이벤트 수는 다시 돌린 10회에서 5번 5회 · 6번 5회로, 글의 "5 ~ 6번"과 맞는다). 고친 것은 8곳이다 — recv(2)가 "normally" 라고 한 것을 "보통"으로 살리고 `MSG_WAITALL` 예외를 밝힘(정리 글 · 정답 · 단계 학습의 같은 문장), RFC 6455 §10.4 의 "a long stream of small frames"를 "끝없이"에서 "길게 이어"로, TLS 의 2^14 상한이 평문 레코드(`TLSPlaintext`)의 것임을 표와 층 그림에 밝힘, 첫 ClientHello 의 버전 0x0301 이 권고(SHOULD)이고 넷째 바이트가 길이의 높은 바이트임을 밝힘, Netty `failFast` 의 근거가 클래스 주석이 아니라 생성자 주석임, Java 실험 5행이 디코더에 넣은 네 메시지가 아니라 `PING` · 한글 문장 · `END` 세 메시지를 문자열로 나눈 것임. 남은 약한 곳: 23번은 "붙어 읽기", 이 글은 "붙은 읽기"라고 써 낱말이 조금 다르다(23번은 고치지 않았다). Node 실험의 조각 수는 환경에 달린 관찰이다. Kafka 브로커와 Netty 디코더의 동작은 소스 인용만이고 돌려 보지 않았다.
+
+## 56-container-and-cluster-networking — 컨테이너와 클러스터 네트워크 (앞 편 — 호스트 한 대)
+
+### 범위
+
+- 호스트 한 대 안에서 컨테이너의 네트워크가 조립되는 길: 네트워크 네임스페이스(스택 한 벌 · 포트와 루프백이 따로) → veth 쌍 → 브리지(스위치이자 게이트웨이) → 밖으로 나가기(전달 · masquerade) → 포트 게시(PREROUTING 의 DNAT · FORWARD 를 지난다) → 같은 게시 포트로 들어오는 여러 길(OUTPUT 규칙 · 사용자 공간 프록시 · hairpin) → 컨테이너 DNS(default bridge 와 사용자 네트워크 · 내장 DNS · Compose 의 서비스 이름).
+- 커널의 부품을 먼저 쓰고 Docker Engine(29.10 의 문서와 `docker-v29.10.2` 소스)이 만드는 것을 옆에 적었다.
+- 장애 다섯: 컨테이너의 `localhost` · 방화벽을 지나친 게시 포트 · 풀리지 않는 컨테이너 이름 · 나가지 못함과 FORWARD `DROP` · 다시 만든 컨테이너의 주소.
+- 파일: 정리 글(455줄 — 실험 출력 블록 다섯이 들어 상한 450을 조금 넘는다) · 질문 10 · 정답 10 · 단계 학습(절 12 · 통합 1) · `metadata.md`.
+- 읽는 자리: 48(방화벽) 뒤, 49(종합) 앞. 뒤 편(58번 — 클러스터: 오버레이 · Pod · Service · Ingress)은 아직 없어 글자로만 가리켰다.
+- 영역 목록: 커리큘럼 정본(`docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md`)의 7.9 절에 56번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 `필수`로 적었다(분석의 S 등급을 이 영역의 세 등급 가운데 가장 가까운 것으로 옮긴 것 — 바꿔도 된다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- namespace 의 뜻과 종류는 `os/28` — 다시 정의하지 않고 가리켰다.
+- 스위치의 자가 학습 · 리눅스 브리지 명령은 `network/06`, "직접 보낼까 게이트웨이에게 줄까"는 `network/08`, SNAT · DNAT · MASQUERADE 의 뜻과 변환표 · conntrack 표가 찼을 때는 `network/11`, netfilter 의 갈고리 그림과 INPUT · FORWARD 는 `network/48` — 모두 가리키기만 했다.
+- `ndots` 와 검색 목록 · 쿠버네티스의 `ndots:5` · 런타임의 DNS 캐시는 `network/28` — 내장 DNS 가 (호스트 설정에 `ndots` 가 없을 때) `ndots:0` 을 넣는다는 사실만 적고 가리켰다.
+- Docker 대역과 사내 대역의 겹침은 `network/07` 의 장애 절에 있다 — 한 줄로 가리켰다.
+- `nsenter -n` 은 `network/50`, 네트워크 네임스페이스를 나눠 쓰는 사이드카는 `reliability/50` — 가리키기만 했다.
+- 쿠버네티스의 NetworkPolicy(`network/48` 7절) · Pod · Service · 오버레이는 뒤 편의 몫이라 쓰지 않았다.
+- `languages/` · `playground/` 에는 이 범위를 다루는 글이 없었다(낱말 검색: veth · docker0 · 네트워크 네임스페이스 · netns · 포트 게시 · MASQUERADE · ndots).
+
+### 연 출처(원문을 받아 대조한 것)
+
+- network_namespaces(7) — 네임스페이스가 따로 갖는 것 · 물리 장치와 veth 의 수명. <https://man7.org/linux/man-pages/man7/network_namespaces.7.html>
+- veth(4) — 쌍으로 만든다 · 한쪽에 보낸 것은 곧바로 반대쪽에서 받는다 · 한쪽이 내려가면 쌍이 내려간다 · `peer_ifindex`. <https://man7.org/linux/man-pages/man4/veth.4.html>
+- ip-netns(8) · bridge(8)(`hairpin`) · iptables-extensions(8)(DNAT · MASQUERADE · addrtype) · curl(1)(종료 코드 7 · 28).
+- 커널 문서 `Documentation/networking/ip-sysctl.rst`(`ip_forward` 기본 0 · `route_localnet`) · `bridge.rst`(`br_netfilter`) — torvalds/linux 의 master 에서 받았다.
+- Docker Engine 문서(docker/docs 저장소 main 의 원문): Networking overview · Bridge network driver · Port publishing and mapping · Packet filtering and firewalls · Docker with iptables · Docker with nftables · Networking in Compose. <https://docs.docker.com/engine/network/>
+- docker/cli `docs/reference/commandline/container_run.md` — `--add-host` 와 `host-gateway`.
+- moby/moby 태그 `docker-v29.10.2`(받은 날의 가장 새 릴리스 — 2026-12-10)
+  - `integration/network/bridge/iptablesdoc/index.md` · `generated/usernet-portmap.md` · `usernet-portmap-noproxy.md` — 실제 데몬에서 떠 둔 iptables 규칙(글에 옮긴 규칙 다섯 줄의 출처).
+  - `daemon/libnetwork/drivers/bridge/bridge_linux.go` · `port_mapping_linux.go` · `daemon/libnetwork/portmapper/proxy_linux.go` · `cmd/docker-proxy/main_linux.go` — veth 이름 · `EnableProxy` 주석 · hairpin · `br_netfilter` 주석 · `docker-proxy` 를 띄우는 인자.
+  - `daemon/libnetwork/resolver.go` · `resolver_unix.go` · `sandbox_dns_unix.go` · `internal/resolvconf/resolvconf.go` · `resolvconf_path.go` 와 테스트 자료 — `127.0.0.11` · `ndots:0` · `respTTL = 600` · 컨테이너 네임스페이스 안의 NAT · 호스트 네임스페이스에서 보내는 질의 · 루프백 서버를 걸러 내기.
+  - `docs/reference/dockerd.md` — `--userland-proxy` · `--bridge` · "Configure host gateway IP".
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 손으로 조립한 컨테이너 네트워크. 사용자 네임스페이스 안(`unshare -Urnm`, 루트 권한 없이)에서 네트워크 네임스페이스 셋 · veth · 브리지 · nftables 의 masquerade 와 DNAT 를 만들고 여섯 가지를 봤다: 새 네임스페이스의 처음 상태 / 브리지로 이은 뒤의 주소 · 경로 · ping / 포트 번호와 루프백의 분리 / 전달과 masquerade 의 세 경우 / DNAT 앞뒤의 같은 패킷(tcpdump 두 곳) / 호스트 자신과 같은 브리지의 컨테이너가 게시 포트로 들어올 때(`bridge-nf-call-iptables` 1 과 0). Linux 7.0.0 · Ubuntu 24.04 · iproute2 6.1.0 · nftables 1.0.9 · tcpdump 4.99.4 · curl 8.9.1 · Python 3.12.7. 6회 같은 출력(링크 로컬 IPv6 주소만 달랐고 글에는 IPv4 목록만 실었다).
+- 글의 출력 블록은 그 실행의 출력을 절에 맞춰 나눈 것이다. 스크립트가 ping 의 시간 값을 `…` 로 가리고 tcpdump 줄의 시각과 `seq` 뒤를 잘라 낸다. 글의 명령 블록은 스크립트의 줄을 추린 것이다(장치를 올리는 줄 · 테이블과 체인을 만드는 줄은 줄였다고 글에 밝혔다).
+- 돌리지 않았다 — Docker 데몬(쓰지 않기로 한 도구). Docker 가 만드는 규칙 · 내장 DNS · 사용자 공간 프록시 · Compose 는 문서와 소스의 인용이고 글에 그렇게 밝혔다.
+- 돌리지 않았다 — 사용자 공간 프록시의 흉내. "프록시가 받는다"는 두 길(호스트의 `127.0.0.1` · 같은 브리지의 컨테이너)은 규칙이 빼는 것과 프록시가 듣는 자리에서 읽어 낸 것이라고 글과 정답에 밝혔다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/os/28-containers-namespaces-cgroups/2-summary.md` "관련 주제·근거"의 후속 · 연결에 한 줄 — 네트워크 네임스페이스가 실제 망에 붙는 길은 `[network/56-container-and-cluster-networking](../../network/56-container-and-cluster-networking/2-summary.md)`.
+- `cs/network/48-firewalls-and-network-policy/2-summary.md` "관련 주제·근거"의 후속에 한 줄 — 게시한 포트가 INPUT 을 지나치는 까닭과 `DOCKER-USER`.
+- `cs/network/11-nat-and-conntrack/2-summary.md` "관련 주제·근거"의 후속 · 연결에 한 줄 — masquerade 와 DNAT 가 컨테이너 네트워크에서 쓰이는 자리.
+- `cs/network/06-switching-and-vlan/2-summary.md` 의 "리눅스 호스트 안의 브리지(`docker0` …)" 줄 — 이 글로 가는 링크.
+- `cs/network/28-dns-caching-and-ttl/2-summary.md` "관련 주제·근거"에 한 줄 — Docker 내장 DNS(`ndots:0` · TTL 600초).
+- `cs/network/50-network-diagnostics/2-summary.md` 의 `nsenter -n` 줄과 `cs/network/07-ip-addressing-cidr/2-summary.md` 의 Docker 대역 장애 — 이 글로 가는 링크.
+- `cs/reliability/50-sidecar-ambassador-and-service-mesh/2-summary.md` 의 선행에 한 줄.
+- 뒤 편(58번)이 쓰이면 이 글 "해결하는 문제"와 "관련 주제·근거"의 "58번" 글자를 링크로 바꾼다(그때는 이 글이 기존 글이므로 링크 한 줄로).
+
+### 확인하지 못한 것
+
+- Docker 데몬을 띄우지 않았다. 규칙은 moby 저장소가 떠 둔 문서(`iptablesdoc`)의 것이고, 그 문서 스스로 규칙의 꼴이 릴리스마다 바뀐다고 적는다. nftables 백엔드의 규칙 꼴은 옮기지 않았다.
+- 같은 브리지의 컨테이너가 호스트 주소의 게시 포트로 들어올 때 Docker 에서 프록시가 받는다는 것은 규칙에서 읽은 추론이다.
+- 실험의 `bridge-nf-call-iptables` 는 이 PC 에 `br_netfilter` 모듈이 이미 올라 있어 처음 값이 1이었다. 모듈이 없는 호스트에서는 처음부터 "0으로 바꾼 뒤"의 결과가 나올 것이다(돌려 보지 않았다).
+- `ip_forward` 는 실험에서 0과 1을 직접 써 넣었다. 새 네임스페이스의 처음 값이 어디서 오는지는 다루지 않았다.
+- Docker 문서는 main 가지의 오늘 판이다. 특정 릴리스의 문서와 견주지 않았다. 커널 문서도 master 의 오늘 판이다.
+- 글에 문서용 예시 대역이 아닌 주소가 둘 있다: Docker 내장 DNS 의 `127.0.0.11`(범위의 사실이라 뺄 수 없다)과 Docker 규칙 속의 `127.0.0.0/8`. Docker 의 기본 주소 풀과 기본 외부 DNS 서버의 주소는 적지 않았다.
+- 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
+- 다른 영역의 작업 트리도 같은 커리큘럼 정본에 줄을 더하면 병합할 때 그 파일에서 겹칠 수 있다(절이 달라 줄은 겹치지 않을 것이다).
+
+### 출처 대조
+
+다른 워커가 출처를 새로 받아(network_namespaces(7) · veth(4) · bridge(8) · curl(1) 종료 코드 · 커널 문서 ip-sysctl · bridge, Docker 문서 일곱 쪽의 main 원문, docker/cli `container_run.md`, moby 태그 `docker-v29.10.2` 의 iptablesdoc 셋 · `bridge_linux.go` · `port_mapping_linux.go` · `proxy_linux.go` · `resolver.go` · `resolver_unix.go` · `sandbox_dns_unix.go` · `resolvconf.go` · `dockerd.md`) 정리 글의 사실 문장 약 70개와 옮긴 규칙 다섯 줄, 정답 · 단계 학습의 대응 문장을 견주었다. 조립 실험 스크립트를 같은 환경(`unshare -Urnm`, 루트 권한 없이)에서 다시 돌려 글의 출력 블록 다섯이 글자까지 같음을 봤고, 네임스페이스를 지우면 호스트 쪽 veth 끝도 없어지는 것을 따로 돌려 확인했다. 고친 것은 6곳이다 — 내장 DNS 가 `ndots:0` 을 늘 넣는다고 한 문장을 "호스트 설정에 올바른 `ndots` 가 없을 때만 더하고 있으면 두고 바꾸지 않는다"로(`TransformForIntNS` 주석), 컨테이너가 끝나면 호스트 쪽 veth 끝도 사라진다는 문장에 출처(man 페이지는 네임스페이스 안의 장치만 말한다) 대신 돌려 본 관찰을 붙임, 적용 3 실험의 차례를 스크립트대로(output 규칙을 더한 뒤 `bridge-nf-call-iptables` 를 0 으로) 바로잡음, default bridge 에서 이름으로 못 찾는다는 근거 절을 "DNS services" 에서 "User-defined networks" 까지로 넓힘, `iptables -I DOCKER-USER -i src_if -o dst_if -j ACCEPT` 의 출처를 "Docker on a router" 에서 "Docker with iptables" 로 바로잡음, iptablesdoc 이 "호스트 자신에서 온 패킷도 FORWARD 를 지난다"고 적은 대목은 호스트가 만든 패킷이 OUTPUT 에서 시작한다는 6절과 어긋나 보여 물리 망에서 온 패킷만 옮김. 남은 약한 곳: 같은 브리지의 컨테이너 · 호스트의 `127.0.0.1` 길을 프록시가 받는다는 것과 내장 DNS 가 호스트 네임스페이스에서 질의한다는 것은 소스 주석의 인용이고 데몬으로 확인하지 않았다. nftables 백엔드에서 "재부팅 뒤 데몬이 뜨지 못한다"는 문서의 옮겨 가기 절 경고다.
+
+## 58-cluster-networking-overlay-pod-service-ingress — 컨테이너와 클러스터 네트워크 (뒤 편 — 클러스터)
+
+### 범위
+
+- 호스트가 여럿일 때 패킷이 가는 길: 쿠버네티스의 네트워크 모델(Pod마다 주소 하나 · NAT 없이 직접) → 노드 안의 조립을 맡는 CNI → 노드 사이의 길 둘(경로만 적기 · VXLAN 오버레이) → Service(ClusterIP · EndpointSlice · kube-proxy 의 DNAT · 연결 단위의 고르기 · 끝점이 없을 때) → Service 의 DNS 와 헤드리스 → 밖에서 들어오기(NodePort · LoadBalancer · `externalTrafficPolicy` 와 클라이언트의 주소) → Ingress 와 Gateway API(컨트롤러가 따로 있어야 한다 · Ingress API 의 동결 · Ingress NGINX 의 은퇴).
+- "패킷이 어디로 가나"에 필요한 만큼만 Pod · Service 를 정의했다. 조정 루프 · 스케줄러 · 롤링 교체는 쓰지 않았다(reliability 영역의 오케스트레이션 주제의 몫 — 아직 없어 글자로만 가리켰다).
+- 쿠버네티스 v1.38 의 문서와 `v1.38.0` 태그의 소스 기준(받은 날의 가장 새 릴리스 — 2026-12-16).
+- 장애 다섯: 끝점이 빈 Service 의 연결 거부 · 다른 노드의 Pod 으로만 안 됨(오버레이 포트 · 2계층 조건 · MTU) · 자기 Service 를 부르는 Pod 의 hairpin · 노드 주소로 찍히는 클라이언트 · 연결 단위 분산의 쏠림.
+- 파일: 정리 글(457줄 — 실험 출력 블록 넷이 들어 상한 450을 조금 넘는다) · 질문 10 · 정답 10 · 단계 학습(절 11 · 통합 1) · `metadata.md`.
+- 읽는 자리: 56 바로 뒤, 49 앞.
+- 영역 목록: 커리큘럼 정본의 7.9 절 56번 줄 아래에 58번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 앞 편과 같게 `필수`로 적었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 네임스페이스 · veth · 브리지 · masquerade · DNAT · hairpin 의 뜻은 `network/56`(앞 편) — 다시 정의하지 않고 가리켰다.
+- 캡슐화와 VXLAN 헤더의 50바이트 계산 · 안쪽 MTU · VTEP 의 조각내기 금지는 `network/02` 와 `network/10` 이 다룬다(오버레이의 MTU 장애도 두 글에 있다) — 한 줄로 줄이고 가리켰다. 이 글은 "노드의 경로 표와 바깥 망의 패킷이 어떻게 다른가"만 썼다.
+- kube-proxy 의 iptables · nftables 백엔드의 조회 비용 차이와 NetworkPolicy 는 `network/48` — 가리키기만 했다.
+- `ndots:5` 와 검색 목록의 조회 증폭은 `network/28` — Pod 의 `resolv.conf` 꼴만 적고 가리켰다.
+- readiness 실패와 EndpointSlice · 4계층과 7계층 · `X-Forwarded-For` 는 `network/46`, Pod 이 내려갈 때 끝점에서 빠지는 차례는 `reliability/14`, 사이드카는 `reliability/50`, gRPC 와 연결 단위 분산 · 헤드리스로 클라이언트 쪽 분산은 `api-design/15` — 가리키기만 했다.
+- 라우팅 프로토콜로 Pod 대역을 알리는 방식(BGP)은 `network/13` 을 가리키는 한 줄만 두었다.
+- `languages/` · `playground/` 에는 이 범위를 다루는 글이 없었다(낱말 검색: VXLAN · kube-proxy · ClusterIP · Ingress · EndpointSlice · CNI · 오버레이 네트워크).
+
+### 연 출처(원문을 받아 대조한 것)
+
+- 쿠버네티스 문서(kubernetes/website 저장소 main 의 원문 — `hugo.toml` 의 `latest = "v1.38"` 로 판을 확인): Services, Load Balancing, and Networking · Cluster Networking · Pods · Network Plugins · Container Runtime Interface · Service · EndpointSlices · Virtual IPs and Service Proxies · Service Internal Traffic Policy · DNS for Services and Pods · Using Source IP · Debug Services · Ingress · Ingress Controllers · Gateway API. <https://kubernetes.io/docs/concepts/services-networking/>
+- 쿠버네티스 블로그 "Ingress NGINX Retirement: What You Need to Know"(2025-11-11) 와 같은 주제의 성명 글 · GitHub API 로 본 `kubernetes/ingress-nginx` 저장소의 상태(`archived: true`).
+- kubernetes/kubernetes 태그 `v1.38.0` — `pkg/proxy/iptables/proxier.go`(Service 사슬의 `statistic` 무작위 · 끝점 사슬의 DNAT · "Handle traffic that loops back to the originator with SNAT" · "has no endpoints" 의 `REJECT` · 노드를 건널 때의 masquerade 주석) · `pkg/proxy/nftables/proxier.go`(`numgen random mod`) · `pkg/proxy/nftables/README.md`. 릴리스 목록은 GitHub API 로 봤다(v1.38.0 — 2026-12-16).
+- CNI 명세(containernetworking/cni 의 `SPEC.md`, main — spec 1.1.0): Overview · Section 2 Execution Protocol.
+- RFC 7348(VXLAN) §4 · §4.3 · §5. <https://www.rfc-editor.org/rfc/rfc7348>
+- 커널 문서 `Documentation/networking/vxlan.rst`(1대 N · 전달 항목 · 리눅스의 기본 포트).
+- flannel `Documentation/backends.md`(master) — `vxlan` 의 옵션과 리눅스 기본 포트 8472 · `host-gw` 의 2계층 조건 · "Security considerations".
+- 받았으나 글에 쓰지 않은 것: `build/pause/linux/pause.c`(Pod 의 네임스페이스를 쥐는 컨테이너 이야기는 뒷받침할 문서를 열지 못해 뺐다).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 손으로 조립한 노드 둘짜리 클러스터. 사용자 네임스페이스 안(`unshare -Urnm`, 루트 권한 없이)에서 네트워크 네임스페이스 여섯(노드 둘 · Pod 셋 · 밖의 클라이언트) · 노드마다 브리지 · 경로와 VXLAN · nftables 로 흉내 낸 가상 주소와 노드 포트를 만들고 여섯 가지를 봤다: 노드 사이에 길이 없을 때 / 경로만 적었을 때의 바깥 망 패킷 / VXLAN 으로 감쌌을 때의 바깥 망 패킷과 MTU / 가상 주소를 끝점 둘로 나누기(새 연결 40번과 연결 하나로 40번) / 자기 자신이 끝점인 가상 주소(hairpin 과 출발지 바꾸기의 네 조합) / 노드 포트와 출발지(목적지만 · 출발지도 · 끝점 있는 노드만).
+- 세 번의 완전한 실행이 있다. 무작위로 나뉜 수(15 · 18 · 22)와 "연결 하나"가 간 끝점 말고는 출력이 같았다. 글의 출력 블록 넷은 첫 실행의 출력을 절에 맞춰 나눈 것이고, 블록의 줄이 그 실행의 출력에 글자 그대로 있는지 스크립트로 대조했다. `ip` 의 안내 줄(`info: Using default fan map value (33)`)과 끝의 규칙 목록은 싣지 않았다고 글에 밝혔다.
+- 이 실행들은 작업이 끊기기 전에 돌린 것이다. 이어받은 뒤에는 실험 스크립트 · 서버 · 클라이언트 코드를 전부 읽고 세 출력을 서로 견주었으나 **다시 돌리지는 못했다**(이어받은 세션에서는 사용자 네임스페이스를 만드는 것이 막혀 있었다 — `uid_map` 쓰기 거부).
+- 돌리지 않았다 — 쿠버네티스 클러스터 · kube-proxy · CNI 플러그인 · Ingress 컨트롤러(Docker 를 쓰지 않는다). 그 동작은 문서와 소스의 인용이고 글에 그렇게 밝혔다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/network/56-container-and-cluster-networking/2-summary.md` — "해결하는 문제"의 "뒤 편(58번)"과 "관련 주제·근거" 후속 · 연결의 "58번(뒤 편)" 글자를 `[58-cluster-networking-overlay-pod-service-ingress](../58-cluster-networking-overlay-pod-service-ingress/2-summary.md)` 로.
+- `cs/network/48-firewalls-and-network-policy/2-summary.md` — "쿠버네티스 kube-proxy 사례" 줄과 7절 NetworkPolicy 에 한 줄(Service 의 가상 주소와 Pod 망의 모델은 이 글).
+- `cs/network/28-dns-caching-and-ttl/2-summary.md` — "쿠버네티스 조회 증폭 줄이기" 절에 한 줄(Service 의 이름과 Pod 의 `resolv.conf`).
+- `cs/network/02-encapsulation/2-summary.md` 와 `cs/network/10-fragmentation-mtu-pmtud/2-summary.md` — 오버레이의 MTU 장애 절에 한 줄(노드 사이의 길 둘과 실험).
+- `cs/network/46-load-balancers-and-proxies/2-summary.md` — "Kubernetes Service(ClusterIP·NodePort)" 줄에 한 줄(끝점이 없을 때의 거절 규칙 · 출발지 주소).
+- `cs/reliability/14-graceful-shutdown/2-summary.md` 와 `cs/reliability/50-sidecar-ambassador-and-service-mesh/2-summary.md` 의 선행에 한 줄씩.
+- `cs/api-design/15-rpc-and-grpc/2-summary.md` — "로드 밸런싱 — 연결 단위 vs 요청 단위" 절에 한 줄(연결 단위가 되는 까닭과 실험).
+- reliability 영역의 오케스트레이션 주제가 쓰이면 그 글의 선행에 이 글을 더하고, 이 글의 "해결하는 문제" · "관련 주제·근거"의 글자를 링크로 바꾼다.
+
+### 확인하지 못한 것
+
+- 실험을 이어받은 세션에서 다시 돌리지 못했다(위). 실험 라벨의 커널 · iproute2 · nftables · tcpdump 판은 같은 PC 에서 오늘 확인한 값이고, curl 과 Python 의 정확한 판은 앞 실행의 환경을 알 수 없어 `Python 3.12` 까지만 적었다.
+- 실험의 hairpin 조합에서 "hairpin 만 켰을 때" 연결이 되지 않는 까닭(자기 주소가 출발지인 패킷을 커널이 어떻게 다루나)은 패킷을 잡아 가르지 않았다. 글에는 관찰(시간 초과)과 "출발지가 자기 주소인 패킷을 받는다"까지만 적었다.
+- 실험은 `br_netfilter` 가 올라 있고 `bridge-nf-call-iptables=1` 인 상태에서만 돌렸다.
+- kube-proxy 의 규칙은 `iptables` 모드의 소스에서 읽었다. 실제 클러스터에서 떠 본 규칙과 견주지 않았고 `nftables` 모드는 끝점 고르기 한 줄만 봤다.
+- 장애 1의 "끝점이 없으면 연결 거부"는 `iptables` 모드 소스의 `REJECT` 에서 읽은 것이다. 다른 서비스 프록시(플러그인이 스스로 구현한 것)의 동작은 보지 않았다.
+- 쿠버네티스 문서 · CNI 명세 · flannel 문서 · 커널 문서는 기본 가지의 오늘 판이다. flannel 의 특정 릴리스와 견주지 않았다.
+- `externalTrafficPolicy` 의 기본값 `Cluster` 는 Virtual IPs and Service Proxies 의 "Interaction with Traffic Policies" 절("is set to `Cluster` (the default)" — 두 정책을 함께 말한다)에서 확인했다. 처음에 근거로 적었던 Service Internal Traffic Policy 문서의 같은 말은 `internalTrafficPolicy` 이야기다.
+- 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
+
+### 출처 대조
+
+다른 워커가 출처를 새로 받아(쿠버네티스 문서 열세 쪽의 main 원문 · 기능 게이트 `NetworkIsolatedPods` 쪽 · 블로그 "Ingress NGINX Retirement" · GitHub API 의 저장소 상태와 릴리스 목록, kubernetes 태그 `v1.38.0` 의 소스 전체, CNI 명세와 bridge 플러그인 문서, RFC 7348, 커널 문서 vxlan 과 커널 소스 `vxlan_core.c` · `br_netfilter_hooks.c`, flannel Backends, iptables(8)) 정리 글의 사실 문장 약 90개와 정답 · 단계 학습의 대응 문장을 견주었다. 정리 글에서 고친 것은 10곳이다 — kubelet 의 `hairpin-mode` 를 맞추면 된다는 문장(문서에는 그렇게 적혀 있으나 v1.38.0 소스에서 이 값은 설정의 정의 · 기본값 · 검증에만 나온다)을 브리지 포트의 hairpin 은 네트워크 플러그인이 켠다로(bridge 플러그인의 `hairpinMode`), hairpin 실험의 결과가 `br_netfilter` 가 켜진 상태의 것임을 해석에도 밝힘, 경로만 쓰는 길이면 바깥 망이 늘 Pod 대역을 알아야 하는 것처럼 읽히던 맞바꿈을 "같은 2계층 망이거나 사이의 라우터가 알아야 한다"로(장애 2 의 원인도), 네트워크 모델의 예외(일부러 나눈 망 · 1.38 알파 `podNetwork: Isolated`)를 더함, 옛 컨테이너 시스템의 설명 · 낮은 TTL 의 부하 · 리눅스 노드의 모드 셋 · Service 종류의 쌓임에 문서의 단서를 되살림, ClusterIP 로 부를 때 출발지가 그대로라는 문장에 자기 자신을 고른 때의 예외를 붙임, DNAT 가 첫 패킷에서만 평가된다는 근거를 그 문장이 없는 11번 대신 iptables(8) 로. 정답 두 줄과 단계 학습 두 줄도 같게 맞췄다. 남은 약한 곳: 실험은 이번에도 다시 돌리지 못했다(사용자 네임스페이스의 `uid_map` 쓰기가 거부된다) — 스크립트를 읽고 남아 있는 세 실행의 출력을 서로 견주었으며, 글의 출력 블록이 첫 실행의 출력과 줄마다 같은지까지만 봤다. kubelet 의 `hairpin-mode` 는 소스를 낱말로 찾은 결과이고 실제 클러스터에서 확인하지 않았다.
+
+## 54-ssh-protocol-and-tunnels — SSH 프로토콜과 터널
+
+### 범위
+
+- SSH 의 세 층(전송 · 사용자 인증 · 연결)과 차례 → 전송 층(버전 줄 · 알고리즘 협상 · 교환 해시와 호스트 키의 서명 · 세션 식별자 · 키 다시 교환 · OpenSSH 의 지금 기본값) → 호스트 키와 첫 접속의 신뢰(RFC 의 두 신뢰 모델 · `known_hosts` · `StrictHostKeyChecking` 의 네 값 · 첫 접속을 확인하는 길) → 사용자 인증(서버가 이끈다 · 비밀번호와 공개키 · 서명에 든 세션 식별자 · `authorized_keys` 의 옵션 · 키의 종류) → 에이전트와 에이전트 포워딩 → 채널(종류 · 채널마다의 윈도우) → 포트 포워딩(`-L` · `-R` · `-D`)과 점프 호스트(`ProxyJump`) → 클라이언트 설정과 서버 설정 굳히기.
+- 프로토콜은 RFC 4251 ~ 4254, 구현의 기본값은 OpenSSH 10.6(받은 날의 가장 새 릴리스 — 포터블 10.6p2, 2026-11-05)의 매뉴얼과 릴리스 노트 기준. 실험은 이 PC 의 9.6p1.
+- 장애 넷: 바뀐 호스트 키의 경고 · 키를 올렸는데 `Permission denied (publickey)` · `Too many authentication failures`(+ 출발지별 벌점) · 점프 호스트에 넘긴 에이전트.
+- 파일: 정리 글(482줄 — 실험 출력 블록 다섯과 그림 넷이 들어 상한 450을 넘는다. 장애 둘과 설정 예 하나를 줄이고도 남은 길이다) · 질문 10 · 정답 10 · 단계 학습(절 11 · 통합 1) · `metadata.md`.
+- 읽는 자리: 32(mTLS) 뒤, 33(HTTP 의미) 앞.
+- 영역 목록: 커리큘럼 정본의 7.9 절 50번 줄 아래(56번 줄 위)에 54번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 `권장`으로 적었다(분석의 A 등급을 옮긴 것 — 바꿔도 된다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 서명과 Ed25519 · RSA 는 `security/06`, Diffie-Hellman · 전방 비밀성 · 인증 없는 키 합의의 중간자는 `security/07` — 다시 정의하지 않고 가리켰다. passphrase 의 KDF 는 `security/08`, 해시는 `security/04`.
+- 인증서 사슬로 서버를 믿는 쪽은 `network/29` ~ `32` — 견주는 세 문장만 쓰고 가리켰다.
+- 길이 접두 프레이밍은 `network/24`, 윈도우 방식의 흐름 제어는 `network/17` · `36`, NAT 의 idle timeout 은 `network/11`, TCP keepalive 와 앱 heartbeat 의 구별은 `network/21`, 방화벽은 `network/48`, 시도 한도는 `security/28`, xz 백도어는 `security/30` — 모두 가리키기만 했다.
+- 프로그램에서 SSH 를 쓰는 법(Python paramiko 의 `SSHClient` · `exec_command` · SFTP · 터널)은 `playground/python/python-networking/07-ssh-remote` 에 있다 — 쓰지 않고 가리켰다. 그 글은 라이브러리의 쓰임이고 프로토콜 · 호스트 키의 신뢰 · 서버 설정은 다루지 않는다.
+- `languages/` 에는 이 범위를 다루는 글이 없었다(낱말 검색: ssh · known_hosts · ssh-agent · ProxyJump · 포트 포워딩). `cs/` 에서 SSH 가 가장 많이 나오는 곳은 `security/30`(xz 사건)이고 프로토콜의 설명은 없다.
+- SFTP · scp 의 프로토콜, X11 포워딩, `tun` 장치로 하는 VPN(`PermitTunnel`), 연결 공유(`ControlMaster`), FIDO 키, 사용자 인증서의 발급 운영은 쓰지 않았다(범위 밖 — VPN 은 55번의 몫).
+
+### 연 출처(원문을 받아 대조한 것)
+
+- RFC 4251 §1 · §4.1 — 세 구성 요소, 호스트 키와 두 신뢰 모델, 첫 접속을 확인하지 않을 때의 약점. <https://www.rfc-editor.org/rfc/rfc4251.html>
+- RFC 4253 §4.1 · §4.2 · §6 · §7.1 · §7.2 · §8 · §9 · §10 — 포트 22, 버전 줄, 패킷의 꼴, 알고리즘 고르기, 세션 식별자와 키 유도, 교환 해시와 서명, 키 다시 교환, 서비스 요청. <https://www.rfc-editor.org/rfc/rfc4253.html>
+- RFC 4252 §4 · §5 · §5.2 · §7 · §8 — 서버가 이끄는 인증, 서비스 이름, `none`, 공개키 인증의 두 메시지와 서명 데이터, 비밀번호. <https://www.rfc-editor.org/rfc/rfc4252.html>
+- RFC 4254 §5.1 · §5.2 · §6.5 · §6.10 · §7.1 · §7.2 — 채널 열기, 윈도우, 셸 · 명령 · 하위 시스템, 종료 코드, `tcpip-forward`, `direct-tcpip` · `forwarded-tcpip`. <https://www.rfc-editor.org/rfc/rfc4254.html>
+- RFC 9987(2026-05) §1 · §5.6 · §10 — 에이전트 프로토콜, 서명 요청, 보안 고려. OpenSSH 의 `PROTOCOL.agent` 가 이 RFC 를 가리키는 것을 보고 받았다. <https://www.rfc-editor.org/rfc/rfc9987.html>
+- RFC 8332(RSA 의 SHA-2 서명) · RFC 4255(SSHFP) — 이름과 요지만 확인했다.
+- openssh-portable 저장소의 태그 `V_10_6_P2`(받은 날의 가장 새 태그) — `ssh.1` · `ssh_config.5` · `sshd_config.5` · `sshd.8` · `ssh-keygen.1` · `ssh-agent.1` · `ssh-add.1` · `ssh-keyscan.1` · `PROTOCOL` · `PROTOCOL.agent` · `version.h`. 매뉴얼은 `man -l` 로 글로 바꿔 읽었다. <https://github.com/openssh/openssh-portable/tree/V_10_6_P2>
+- OpenSSH 릴리스 노트(한 쪽에 모인 것) — 10.6 · 10.6p2 · 10.1 · 10.0 · 9.9 · 9.8 · 9.6 · 9.5 · 8.8. <https://www.openssh.com/releasenotes.html>
+- Debian 패키지의 `user-group-modes.patch`(salsa 의 master) — 실험에서 775 폴더가 통과한 까닭. <https://salsa.debian.org/ssh-team/openssh/-/blob/master/debian/patches/user-group-modes.patch>
+- curl(1) 의 종료 코드 56 — 이 PC 의 curl 8.5.0 매뉴얼.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 루프백의 `sshd` 둘(22022 · 22023)과 `ssh` · `ssh-keygen` · `ssh-keyscan` · `ssh-agent` · `ssh-add` 로 일곱 가지: 처음 보는 호스트 키(`yes` · `accept-new`)와 지문 견주기 / `ssh -v` 의 세 층 / 바뀐 호스트 키 / 키 인증이 거절되는 세 경우(목록에 없는 키 · `StrictModes` · 에이전트의 키 일곱)와 `IdentitiesOnly` / 포트 포워딩(`-L` · `-R` 의 듣는 주소 · `AllowTcpForwarding no`) / 점프 호스트(명령줄 `-i` 만 준 경우와 설정 파일에 적은 경우 · 두 서버의 로그) / `sshd -T` 의 기본값과 비밀번호를 끈 서버. OpenSSH 9.6p1 Ubuntu-3ubuntu13.20 · Ubuntu 24.04 · Linux 7.0.0 · curl 8.5.0 · Python 3.12.3. 5회 돌려 지문과 키 값만 달랐다.
+- `sshd` 는 이 PC 에 깔려 있지 않아 배포판 패키지 `openssh-server`(클라이언트와 같은 판)를 `apt-get download` 로 받아 저장소 밖의 임시 자리에 풀고 일반 사용자로 띄웠다(sudo 없이 · 설치하지 않음 · `UsePAM no` · `StrictModes no`, 둘째 경우만 `yes`). 클라이언트는 `-F` 로 실험용 설정만 읽게 해 사용자의 `~/.ssh` 를 건드리지 않았다.
+- 글의 출력 블록 다섯은 마지막 실행의 출력을 절에 맞춰 나눈 것이다(스크립트가 사용자 이름 · 실험 폴더 경로 · 출발 포트를 가린다). 바뀐 호스트 키의 경고에서 다섯 줄, `yes` 의 경우, `known_hosts` 의 줄, `sshd -T` 의 목록은 글에 싣지 않았고 그렇게 적었다.
+- 돌리지 못했다 — 네트워크 네임스페이스로 "내 PC 에서 닿지 않는 안쪽 망"을 만드는 것(사용자 네임스페이스의 `uid_map` 쓰기가 거부된다). 그래서 포워딩과 점프 호스트는 한 PC 의 루프백에서 "누가 연결을 맺나"만 보였고 글에 그렇게 밝혔다.
+- 출처 대조 때 더 돌렸다 — OpenSSH 10.6p2 를 공식 소스 묶음에서 빌드(sudo 없이 · 저장소 밖의 임시 자리 · 설치하지 않음)해 기본 키 교환, 에이전트의 키 수, `PerSourcePenalties`, 에이전트 포워딩, 호스트 인증서를 루프백에서 확인했다.
+- 돌리지 않았다 — 10.1 부터의 약한 키 교환 경고(인용), SSHFP, `ServerAliveInterval` 의 끊김.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/network/32-mtls-and-cert-operations/2-summary.md` "관련 주제·근거"의 후속 · 연결에 한 줄 — 인증 기관 없이 서버와 클라이언트를 인증하는 쪽은 `[54-ssh-protocol-and-tunnels](../54-ssh-protocol-and-tunnels/2-summary.md)`.
+- `cs/network/29-tls-handshake/2-summary.md` "관련 주제·근거"의 후속 · 연결에 한 줄 — 같은 키 교환 + 서명의 구조를 쓰는 다른 프로토콜.
+- `cs/security/07-key-exchange-forward-secrecy/2-summary.md` 의 "인증이 없는 DH는 중간자에 열려 있다" 절이나 "관련 주제·근거" — SSH 의 교환 해시와 호스트 키 서명이 그 인증의 한 예.
+- `cs/security/06-public-key-and-signatures/2-summary.md` "관련 주제·근거"의 후속에 한 줄 — 서명으로 하는 로그인(공개키 인증).
+- `cs/security/30-security-incidents/2-summary.md` 의 xz 절 — `sshd` 와 인증 과정의 설명은 이 글.
+- `cs/network/50-network-diagnostics/2-summary.md` "관련 주제·근거" — `ssh -v` 로 층을 가르는 법.
+- `playground/python/python-networking/07-ssh-remote/2-summary.md` — 호스트 키 정책(`AutoAddPolicy`)과 터널의 원리는 이 글.
+- `cs/network/21-tcp-keepalive-and-user-timeout/2-summary.md` 의 앱 heartbeat 절 — `ServerAliveInterval` 이 그 한 예.
+
+### 확인하지 못한 것
+
+- 정리 글이 상한(450줄)을 32줄 넘는다.
+- 글의 `(해석)` 표시 여섯 곳(채널마다의 윈도우가 메모리를 지킨다 · 협상 목록을 고치면 교환 해시가 달라진다 · 가짜 서버에 비밀번호가 간다 · 서명이 다른 연결에 맞지 않는다 · 점프 호스트는 암호화된 바이트만 나른다 · PAM 에서 둘을 함께 꺼야 한다)은 출처의 문장을 이은 추론이다.
+- "한 연결의 인증 시도가 `MaxAuthTries` 에 이르면 끊는다"에서 서버가 무엇을 한 번의 시도로 세는지(키를 묻는 요청마다인지)는 소스로 확인했다 — 9.6 의 실험에서는 거절된 물음도 실패로 세어졌고, `V_10_6_P2` 의 `auth2-pubkey.c` 는 거절된 물음 여섯 번(`max-pk-ok`)을 따로 센 뒤부터 `MaxAuthTries` 에 넣는다. 10.6p2 를 빌드해 돌린 결과도 같았다(틀린 키 여섯 · 열하나 뒤의 맞는 키는 통과, 열둘은 끊김).
+- 10.6 의 매뉴얼은 `MaxStartups` 의 기본값을 `10:30:100` 이라 적고 바로 아래 설명의 괄호에는 60 을 적는다(예시 `10:30:60` 의 수가 남은 것으로 보인다). 글에는 기본값 `10:30:100` 과 "100개에서 전부 거절"로 적었다.
+- 매뉴얼의 링크는 man.openbsd.org 로 적었지만 읽은 것은 포터블 저장소의 태그 `V_10_6_P2` 의 파일이다. 두 곳의 글이 같은지는 견주지 않았다.
+- Debian 패치는 master 의 오늘 판이다. 이 PC 의 패키지(9.6p1-3ubuntu13.20)에 같은 패치가 들어 있는지는 실험의 결과(775 통과 · 777 거절)로만 봤다.
+- 글에 문서용 예시 대역이 아닌 주소는 루프백(`127.0.0.1` · `[::1]`)과 포워딩 인자의 `0.0.0.0` 뿐이다. 호스트 이름은 `example.com` 과 지어낸 `*.internal` 만 썼다.
+- 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
+
+### 출처 대조
+
+다른 워커가 출처를 새로 받아(RFC 4251 ~ 4255 · 8332 · 9987, openssh-portable 태그 `V_10_6_P2` 의 매뉴얼 일곱과 `auth2.c` · `auth2-pubkey.c` · `version.h`, OpenSSH 릴리스 노트, Debian `user-group-modes.patch`, xz 백도어의 첫 공개 글, 이 PC 의 curl(1)) 정리 글의 사실 문장 약 110개와 정답 · 단계 학습의 대응 문장을 견주었다. 9.6p1 실험 스크립트를 다른 폴더에서 다시 돌려 지문 · 키 값과 싣지 않은 경로 줄 하나만 다름을 봤고, 폴더 권한 700 · 775 통과와 777 거절, SIGHUP 뒤의 열린 세션, 설정 예의 `ssh -G` 결과도 따로 돌려 확인했다. 10.6p2 를 소스에서 빌드해 기본 키 교환(`mlkem768x25519-sha256`), `max-pk-ok`(틀린 키 여섯 · 열하나 뒤의 맞는 키는 통과, 열둘은 끊김), 벌점(실패 네 번 뒤 새 연결 거절), 에이전트 포워딩, 호스트 인증서도 돌려 봤다.
+
+정리 글에서 고친 것은 15가지다 — telnet · rlogin 이 "셋 다 하지 않았다"는 근거 없는 문장을 RFC 4251 §4.1 의 말로, 에이전트 소켓의 권한이 "보호의 전부"라는 문장을 RFC 9987 §10 의 말로, 벌점이 주소 "대역"에 쌓인다는 말을 기본값(주소 하나씩)으로 두 곳, `command=` 이 포워딩은 막지 않는다는 단서, `restrict` 가 끄는 것에 `~/.ssh/rc`, `AllowAgentForwarding no` 에도 같은 한계가 있다는 매뉴얼의 말을 두 곳에, `ProxyJump` 의 "위험 없이"를 에이전트를 넘기는 위험으로 좁힘, `ssh-add` 의 근거, `[?]` 이던 "열린 세션은 이어진다"를 SIGHUP 실험으로, 키 수로 끊기는 장애에 10.6 의 바뀐 셈을 두 곳에 더함, 10.x 의 키 교환을 인용에서 실행 결과로, 문구 표의 첫 줄이 실험에서 본 것이 아님을 밝힘, 채널 윈도우의 까닭에 `(해석)` 표시. 정답은 두 줄(6번 · 8번)을 단정을 줄여 고쳤고 단계 학습은 고칠 것이 없었다. 남은 약한 곳: 정리 글이 상한보다 길다. SSHFP 와 10.1 부터의 경고는 돌리지 않았다. 모든 실험이 한 PC 의 루프백이다.

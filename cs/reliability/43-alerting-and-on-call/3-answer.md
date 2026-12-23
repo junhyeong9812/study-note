@@ -60,7 +60,7 @@ alertname: ErrorBudgetBurn1hOnly, time: 3h8m
 ```
 
 - 1h&5m(Fast): 2h13m까지 울리고 2h14m에는 없음 → 끝나고 약 4분 뒤 해제.
-- 1h 단독: 3h8m까지 울리고 3h9m에는 없음 → 약 58분 뒤 해제. Workbook 표 5-5의 "Reset time: 58 minutes"와 같다.
+- 1h 단독: 3h8m까지 울리고 3h9m에는 없음 → 약 58분 뒤 해제. Workbook 표 5-5의 "Reset time: 58 minutes"와 같다(Workbook의 값은 번 36 규칙의 것이라 임계는 다르다).
 
 ### 8. 저트래픽 서비스
 

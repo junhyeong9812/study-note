@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 다른 패키지에서 이름 열세 개를 쓰면 (예측)
+1. 다른 패키지에서 이름 열세 개를 쓰면 (예측)
 
 ```go
 // t40shop.go
@@ -63,7 +63,7 @@ func main() {
 - 필드·메서드(`p02`·`p04`·`p05`)와 패키지 수준 이름(`p06`\~`p10`)은 **같은 꼴**의 진단을 받나?
 - 마지막 줄의 수는?
 
-### 2. `internal` 을 여덟 자리에서 (예측)
+2. `internal` 을 여덟 자리에서 (예측)
 
 <!-- 아래 트리에서 corp/a/internal/x 를 corp · corp/a · corp/a/b · corp/a/internal/y · corp/c · other 가, corp/a/b/internal/w 를 corp/a/d 가, corp/a/internal/x 를 모듈 corp/a/plugin 이 import 한다. other 와 plugin 은 replace corp => ../corp 로 corp 를 가져온다. -->
 
@@ -85,11 +85,11 @@ t40int/
 - 여덟 칸 각각 막히나? 막힌 칸 수는?
 - `plugin` 은 `corp` 와 **다른 모듈**이다. 결과는?
 
-### 3. `internal` 의 기준 (왜)
+3. `internal` 의 기준 (왜)
 
 - 2번의 결과를 한 문장 규칙으로 말하라. 그 규칙은 **명세**에 있나?
 
-### 4. 같은 줄, 세 가지 빌드 (예측)
+4. 같은 줄, 세 가지 빌드 (예측)
 
 ```go
 // t40leakshop.go
@@ -134,11 +134,11 @@ func main() {
 - `-gcflags=-m` 두 번의 출력은 무엇이 다른가?
 - `app` 의 7 행 `shop.discount()` 가 세 빌드에서 받는 진단은? 소스가 바뀌었나?
 
-### 5. 4번의 결과를 설명하면 (왜)
+5. 4번의 결과를 설명하면 (왜)
 
 - 「내보내기 데이터」라는 말로 4번을 설명하라. 그러면 이 진단 **문구**를 근거로 써도 되나 — 무엇을 근거로 써야 하나?
 
-### 6. 소문자 필드와 `encoding/json` (예측)
+6. 소문자 필드와 `encoding/json` (예측)
 
 ```go
 // t40json.go
@@ -171,7 +171,7 @@ func main() {
 - `go vet` 은 무엇을 말하나? `email` 에 대해서도 말하나?
 - `Marshal`·`Unmarshal` 의 결과와 `err` 는?
 
-### 7. 외부 테스트 패키지 (예측)
+7. 외부 테스트 패키지 (예측)
 
 ```go
 // t40calc.go
@@ -221,15 +221,15 @@ func TestAddOutside(t *testing.T) {
 - 세 번의 결과와 `exit` 는? `TestAddInside` 는 둘째·셋째 판에서 돌았나?
 - 셋째 판의 진단은 둘째 판과 어떻게 다른가?
 
-### 8. C# 의 `CS1061` 과 `CS0122` (연결)
+8. C# 의 `CS1061` 과 `CS0122` (연결)
 
 - [C# 15번](../../../csharp/syntax/15-access-modifiers-and-assembly-boundary/)에서 다른 어셈블리의 `internal`·`private` 멤버와 `protected` 멤버는 각각 어느 진단을 받았나? Go 에서 「없다」와 「비공개」를 가르는 것은 무엇인가?
 
-### 9. 경계를 긋는 도구 (연결)
+9. 경계를 긋는 도구 (연결)
 
 - C# `internal`(어셈블리) · Java 모듈의 `exports`([Java 10번](../../../java/syntax/10-access-modifiers/)) · Go `internal` — 셋은 각각 **무엇을 단위로** 경계를 긋나?
 
-### 10. 공개 이름은 계약이다 (경계)
+10. 공개 이름은 계약이다 (경계)
 
 - [25번 주제](../25-sentinel-errors-vs-custom-error-types/) (3)절이 오류 타입을 소문자로 감춘 이유는? 대문자 이름을 한 번 공개하면 무엇을 잃나?
 

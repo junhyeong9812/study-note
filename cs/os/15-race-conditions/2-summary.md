@@ -6,7 +6,7 @@
 §10은 50개 스레드가 `g_count += 1`을 해 값이 모자라는 예를, §11은 `Lock`으로 막는 법을 보인다.\
 이 노트는 **왜 그런 일이 생기는지를 기계어·스케줄러 수준에서** 보고, 실무에서 같은 모양으로 나타나는 경우(check-then-act)로 넓힌다.
 
-여러 실행 흐름이 같은 자원을 고치면, 결과가 **누가 언제 실행됐는지**에 달라진다.
+여러 실행 흐름이 같은 자원을 고치면, 결과가 **누가 언제 실행됐는지**에 따라 달라진다.
 
 ```text
   기대: 두 스레드가 각각 100만 번 counter++  → 200만
@@ -86,7 +86,7 @@ mode=2 result=2000000 (expected 2000000)    ← pthread_mutex로 감쌈
 - 로컬 재현(예시): 반복 1000번으로 200회 돌리면 194회가 정확히 2000이었다. 반복 100만 번은 3회 모두 틀렸다.
 - 그래서 경쟁 조건은 "부하·코어 수·타이밍"이 바뀌는 운영 환경에서 드러난다. 재현이 안 된다고 없는 게 아니다.
 
-> 참고: 원고 §10의 파이썬 예(50스레드 × 10만 번 `g_count += 1`)는 작성 환경의 CPython 3.12.3에서 3번 모두 정확히 5,000,000이 나왔다(로컬 재현). 그래도 `g += 1`은 `LOAD_GLOBAL → LOAD_CONST → BINARY_OP(+=) → STORE_GLOBAL` 여러 바이트코드다(`dis`로 확인). 언어가 원자성을 보장하지 않으므로 잠금이 필요하다는 원고의 결론은 그대로다. 재현이 안 되는 이유는 CPython 3.12가 GIL 양보 요청(eval breaker)을 `RESUME`·`JUMP_BACKWARD`·`CALL` 계열 명령에서만 확인하기 때문이다(CPython 3.12 `Python/bytecodes.c`의 `CHECK_EVAL_BREAKER` 위치). 이 루프에서는 `STORE_GLOBAL` 뒤 `JUMP_BACKWARD`에서만 스레드가 바뀌어 네 명령이 우연히 끊기지 않는다. 구현 세부일 뿐 보장이 아니다.
+> 참고: 원고 §10의 파이썬 예(50스레드 × 10만 번 `g_count += 1`)는 작성 환경의 CPython 3.12.3에서 3번 모두 정확히 5,000,000이 나왔다(로컬 재현). 그래도 `g += 1`은 `LOAD_GLOBAL → LOAD_CONST → BINARY_OP(+=) → STORE_GLOBAL` 여러 바이트코드다(`dis`로 확인). 언어가 원자성을 보장하지 않으므로 잠금이 필요하다는 원고의 결론은 그대로다. 재현이 안 되는 이유는 CPython 3.12가 GIL(한 번에 한 스레드만 바이트코드를 실행하게 하는 인터프리터의 잠금, 원고 §12) 양보 요청(eval breaker)을 `RESUME`·`JUMP_BACKWARD`·`CALL` 계열 명령에서만 확인하기 때문이다(CPython 3.12 `Python/bytecodes.c`의 `CHECK_EVAL_BREAKER` 위치). 이 루프에서는 `STORE_GLOBAL` 뒤 `JUMP_BACKWARD`에서만 스레드가 바뀌어 네 명령이 우연히 끊기지 않는다. 구현 세부일 뿐 보장이 아니다.
 
 ### 3. data race와 race condition은 다르다
 
@@ -104,6 +104,8 @@ mode=2 result=2000000 (expected 2000000)    ← pthread_mutex로 감쌈
 - JLS는 happens-before로 순서가 없는 충돌 접근을 data race라 부른다(17.4.5). 그리고 data race가 없어도 "한 덩어리로 보여야 할 연산 묶음"이 원자적이지 않으면 오류가 난다고 적는다(17.4.3).
 - 그래서 **모든 변수를 atomic으로 바꿔도** check-then-act 경쟁은 남는다.
 - 용어 주의: OSTEP 26은 이 예를 "race condition(더 구체적으로는 data race)"이라 부르고, 이 장과 다음 몇 장은 data race에 집중한다고 적는다(26.4, 참고문헌 [NM92] 주석). 이 노트는 언어 명세(C·JLS)의 구분을 따른다.
+
+  - *happens-before*: 언어 명세가 정한 "먼저 일어남" 순서다. 한 스레드가 뮤텍스를 푼 일은 다른 스레드가 그 뮤텍스를 그 뒤에 잡는 일보다 happens-before다(cppreference "Memory model", JLS 17.4.5). 그래서 같은 락으로 감싼 접근끼리는 순서가 정해져 data race가 아니다.
 
 ### 4. check-then-act — 가장 흔한 실무 모양
 
@@ -222,7 +224,7 @@ WARNING: ThreadSanitizer: data race (pid=...)
 SUMMARY: ThreadSanitizer: data race counter.c:12 in worker
 ```
 
-- TSan은 **data race**를 잡는다. 원자 연산으로 만든 check-then-act 같은 **논리적 경쟁**은 못 잡는다. 그것은 설계 리뷰와 동시성 테스트(반복·지연 주입)로 찾는다.
+- TSan(ThreadSanitizer)은 **data race**를 잡는다. 원자 연산으로 만든 check-then-act 같은 **논리적 경쟁**은 못 잡는다. 그것은 설계 리뷰와 동시성 테스트(반복·지연 주입)로 찾는다.
 - 재현 요령: 반복 횟수와 스레드 수를 늘린다. check와 act 사이에 인위적 지연(`sleep`)을 넣으면 틈이 넓어져 거의 항상 재현된다.
 
 ## 장애 시나리오와 대처

@@ -12,7 +12,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 연산 24가지가 `Symbol.toPrimitive` 에 넘기는 hint (예측) ★★★ 이 주제의 축
+1. 연산 24가지가 `Symbol.toPrimitive` 에 넘기는 hint (예측) ★★★ 이 주제의 축
 
 ```text
 x 의 [Symbol.toPrimitive](hint) 는 hint 를 로그에 적고, hint 가 "string" 이면 "S", 아니면 7 을 돌려준다.
@@ -95,7 +95,7 @@ console.log("  own descriptor on Date.prototype: " + JSON.stringify(Object.getOw
 - `[3]` — 메서드 자리에 `null`·`undefined`·`1` 을 두면 각각 무엇이 되나? 객체나 심볼을 돌려주면?
 - `[4]` — `Date` 인스턴스의 `d + 1` 과 `d - 1` 은 각각 어떤 hint 를 받고 결과의 `typeof` 는 무엇인가?
 
-### 2. 키 종류 다섯 × 문법 열 개 (예측)
+2. 키 종류 다섯 × 문법 열 개 (예측)
 
 ```js
 // js20b-22b-key-grid.js
@@ -162,7 +162,7 @@ console.log("differing cells (string key vs symbol key) " + differ.length + " / 
 - `[2]` 의 「달라진 열」 목록과 두 `true`/`false`, 마지막 집계 줄을 적어라.
 - `[3]` — `sym1, b, 2, sym2, a, 1` 순서로 넣은 키를 `Reflect.ownKeys` 는 어떤 순서로 돌려주나?
 
-### 3. 심볼 하나를 만들고, 설명을 읽고, 변환한다 (예측)
+3. 심볼 하나를 만들고, 설명을 읽고, 변환한다 (예측)
 
 ```js
 // js20b-22a-basics.js
@@ -228,7 +228,7 @@ console.log("throwing cells " + cells.filter((c) => !c.endsWith(":ok")).length +
 - `[3]`·`[4]` 에서 **던지는 줄을 전부** 골라 문구까지 적어라. `Number(s)` 는 어느 쪽인가?
 - `[5]` 의 집계 줄 「throwing cells N / 6」 의 N 은?
 
-### 4. `Symbol.toStringTag` 를 붙인 값과 슬롯 판별 (예측)
+4. `Symbol.toStringTag` 를 붙인 값과 슬롯 판별 (예측)
 
 ```js
 // js20b-22e-tostringtag.js
@@ -290,7 +290,7 @@ console.log("cells where the toString tag and the slot check disagree " + split 
 - `[4]` — `Map.prototype` 과 `Array.prototype` 에 `Symbol.toStringTag` 프로퍼티가 있나? `Map` 의 것을 지우면 `new Map()` 의 태그는?
 - 마지막 집계 줄의 N / 7 은?
 
-### 5. 보통 함수에 `Symbol.hasInstance` 를 대입하면 (예측)
+5. 보통 함수에 `Symbol.hasInstance` 를 대입하면 (예측)
 
 ```js
 // js20b-22d-hasinstance.js
@@ -343,7 +343,7 @@ attempt("Function.prototype[@@hasInstance].call(A, {})", () => Function.prototyp
 - `[2]` 의 네 줄 — 던지면 문구까지.
 - `[4]` 의 여섯 줄을 적어라. **비엄격 대입** 뒤에 `({}) instanceof F` 와 `hasOwn` 은? 엄격 대입은?
 
-### 6. `Array` 하위 클래스에서 species 를 읽는 메서드 (예측)
+6. `Array` 하위 클래스에서 species 를 읽는 메서드 (예측)
 
 ```js
 // js20b-22f-species.js
@@ -407,12 +407,12 @@ console.log("  tp.finally(...) constructor " + fin.constructor.name + "   specie
 - `[3]` — `then` 과 `finally` 는 species 를 각각 몇 번 읽나?
 - ★ 이 probe를 **node18** 로 돌리면 어느 줄이 달라지나?
 
-### 7. `String(s)` 은 되는데 `Number(s)` 와 `` `${s}` `` 는 던진다 (왜)
+7. `String(s)` 은 되는데 `Number(s)` 와 `` `${s}` `` 는 던진다 (왜)
 
 - 명세의 어느 함수·추상 연산이 이 비대칭을 만드나? 「명시적이면 된다」는 요약이 왜 틀리나?
 - 로그 문자열에 심볼 키를 안전하게 끼우려면 무엇을 쓰나?
 
-### 8. `Symbol.for` 와 `Symbol()` — 같음 · `keyFor` · 약한 키 (경계)
+8. `Symbol.for` 와 `Symbol()` — 같음 · `keyFor` · 약한 키 (경계)
 
 ```js
 // js20b-22h-registry.js
@@ -461,12 +461,12 @@ console.log("symbol kinds accepted as a WeakMap key " + ok + " / " + kinds.lengt
 - `[1]`\~`[3]` 에서 `true` 가 나오는 줄은 어느 것인가?
 - `[4]` — node20 과 node18 에서 각각 몇 / 3 인가? node20 에서 거절되는 심볼은 **왜** 거절되나(명세의 추상 연산 이름으로)?
 
-### 9. `Symbol.toPrimitive` 가 `null` 이면 조용하고 `1` 이면 던진다 (왜)
+9. `Symbol.toPrimitive` 가 `null` 이면 조용하고 `1` 이면 던진다 (왜)
 
 - 1번 `[3]` 의 두 줄이 반대로 갈리는 이유를 명세의 추상 연산 이름 하나로 설명하라.
 - 같은 규칙이 `Symbol.hasInstance`·`Symbol.iterator` 에도 서나? 이 문서의 어느 출력이 그것을 보이나?
 
-### 10. 배열의 `Symbol.iterator` 를 바꾸거나 지우면 누가 따라가나 (연결)
+10. 배열의 `Symbol.iterator` 를 바꾸거나 지우면 누가 따라가나 (연결)
 
 ```js
 // js20b-22g-other-hooks.js
@@ -527,7 +527,7 @@ attempt("strict: compile a with statement", () => { new Function('"use strict"; 
 - `[2]` — `undefined` 로 지운 뒤에도 `Array.from(arr)` 이 도는 이유는? 19편 동작 (4)의 무엇과 짝인가?
 - `[4]` — `Symbol.match` 는 브랜드 태그(4번)와 **어떤 점에서 같은 꼴**인가?
 
-### 11. `Symbol.unscopables` 와 `Symbol.dispose` — 쓸 자리가 있나 (경계)
+11. `Symbol.unscopables` 와 `Symbol.dispose` — 쓸 자리가 있나 (경계)
 
 ```js
 // js20b-22i-wellknown.js
@@ -545,7 +545,7 @@ console.log("a `using` declaration: " + compiled);
 - 이 파일을 세 판(node18 · node20 · Chrome 151)에 던지면 잘 알려진 심볼은 몇 개씩인가? `dispose`·`asyncDispose` 는 ES2026 명세 본문에 있나?
 - 「`Symbol.dispose` 가 있다」와 「`using` 을 쓸 수 있다」는 같은 말인가? 마지막 줄은 세 판에서 각각 무엇인가?
 
-### 12. 파이썬의 dunder 대 JS 의 잘 알려진 심볼 (연결)
+12. 파이썬의 dunder 대 JS 의 잘 알려진 심볼 (연결)
 
 - 파이썬은 언어 동작을 바꾸는 훅을 **무엇으로** 부르고(Python 갈래 목록([`python/syntax/README.md`](../../../python/syntax/README.md))의 **32번**), JS 는 무엇으로 부르나? 그 차이가 **이름 충돌**에 대해 무엇을 바꾸나?
 - 파이썬의 `__bool__`(파이썬 갈래 [**05번**](../../../python/syntax/05-truthiness-and-short-circuit/))에 해당하는 심볼이 JS 에 있나? 1번의 어느 줄이 그 답인가?

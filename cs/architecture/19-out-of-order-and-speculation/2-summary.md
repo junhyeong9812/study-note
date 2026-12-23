@@ -158,7 +158,7 @@ double chain4(const double *a) {
 
 - 이 식은 PTI(Gregg 측정) 기준이다. 다른 완화는 비용이 붙는 자리가 다르다. `IBPB: conditional`은 SECCOMP·간접 분기 제한 태스크로 전환할 때만 쓰고, SSBD는 `prctl`로 요청한 스레드에만 걸린다(커널 문서 hw-vuln/spectre·spec_ctrl).
 
-- Gregg(2018, KPTI 측정): CPU당 초당 5만 시스템 콜에서 약 2% 손해, 횟수가 늘수록 커진다. 작업 집합이 10 MB를 넘으면 TLB 비움 때문에 1%가 7%가 될 수 있다. PCID(리눅스 4.14부터 완전 지원)와 huge page가 줄여 준다.
+- Gregg(2018, KPTI 측정): CPU당 초당 5만 시스템 콜에서 약 2% 손해, 횟수가 늘수록 커진다. 작업 집합(working set — 일정 시간 동안 프로그램이 실제로 만지는 데이터)이 10 MB를 넘으면 TLB 비움 때문에 1%가 7%가 될 수 있다. PCID(리눅스 4.14부터 완전 지원)와 huge page가 줄여 준다.
 - 커널 매개변수 `mitigations=off`는 선택적 완화를 모두 끈다. 문서는 "improves system performance, but it may also expose users to several CPU vulnerabilities"라고 적는다.
 
 ## 쓰이는 자료구조·알고리즘

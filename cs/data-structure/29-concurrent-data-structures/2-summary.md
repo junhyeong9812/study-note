@@ -270,7 +270,7 @@ round 3: synchronized ArrayDeque  6817 ms | LinkedBlockingQueue  6038 ms | Array
 - 3회(9라운드) 범위: `synchronized ArrayDeque`(+ `wait/notifyAll`) 5977~7848 ms, `LinkedBlockingQueue` 4979~6946 ms, `ArrayBlockingQueue(1024)` 1044~1327 ms, `ConcurrentLinkedQueue` 2806~3844 ms. 3회째에 각 라운드 GC 시간을 함께 쟀고 0~33 ms였다.
 - 사실 점검 재실행(1회 × 3라운드): `synchronized ArrayDeque` 6727~7997 ms, `LinkedBlockingQueue` 5308~5599 ms, `ArrayBlockingQueue(1024)` 1091~1374 ms, `ConcurrentLinkedQueue` 3293~3697 ms, GC 0~30 ms. 순서는 같았다. 4회(12라운드)를 합친 범위는 `synchronized ArrayDeque` 5977~7997 ms, `ArrayBlockingQueue(1024)` 1044~1374 ms다.
 - 관찰과 해석
-  - 이 환경에서는 lock-free `ConcurrentLinkedQueue`가 락 기반 `ArrayBlockingQueue`보다 2~3배 느렸다. "lock-free = 빠르다"가 아니다.
+  - 이 환경에서는 lock-free `ConcurrentLinkedQueue`가 락 기반 `ArrayBlockingQueue`보다 느렸다(위 세 라운드에서 약 2.6~3.3배). "lock-free = 빠르다"가 아니다.
   - `ArrayBlockingQueue`만 크기 제한(1024)이 있다. 생산자가 앞서 가면 막히므로 큐가 작게 유지된다. 무제한 큐 셋은 생산자가 앞서 가며 노드를 쌓는다. GC 시간은 작았으므로 GC 탓은 아니다. 정확한 원인(캐시 지역성·잠들기/깨우기 횟수 등)은 분석하지 않았다 [?].
   - CPU 2개에 스레드 4개라 스핀하는 소비자가 생산자의 CPU 시간을 뺏는다. 코어가 많은 환경에서는 순위가 바뀔 수 있다.
 

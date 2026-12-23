@@ -273,7 +273,7 @@ tcpdump -ni any -K udp port 8125
   - 인터넷에 열 필요 없는 UDP 서비스는 닫는다(memcached·SNMP 등).
   - 응답 속도를 제한한다(DNS response rate limiting).
   - 작은 인증 안 된 요청에 큰 응답을 주지 않게 설계한다(RFC 8085 §6 SHOULD).
-  - 망 경계에서 위조 출발지를 걸러낸다(BCP 38).
+  - 망 경계에서 위조 출발지를 걸러낸다(BCP 38 = RFC 2827. ISP가 고객 쪽에서 들어오는 패킷의 출발지 주소가 그 고객에게 준 대역 안인지 보고, 아니면 버린다).
   - QUIC 서버는 이 문제 때문에, 클라이언트 주소를 검증하기 전에는 받은 양의 **3배**까지만 보낸다(RFC 9000 §8).
 
 ### 3. NAT·방화벽 뒤에서 한동안 조용하면 끊긴다
@@ -292,8 +292,8 @@ tcpdump -ni any -K udp port 8125
 ### 4. 큰 데이터그램만 사라진다
 
 - **현상**: 작은 메시지는 도착하는데 큰 메시지만 안 온다.
-- **보이는 형태**: 리눅스 기본 소켓(`IP_PMTUDISC_WANT`)은 경로 MTU를 넘으면 커널이 **에러 없이 단편화해** 보낸다(ip(7) `IP_MTU_DISCOVER`). 그래서 대개 에러 없이 받는 쪽에 안 온다(조각 손실·조각을 버리는 장비).
-  - `IP_PMTUDISC_DO`로 DF를 강제한 소켓이면 송신 쪽에서 `EMSGSIZE`가 난다(ip(7), net/ipv4/ip_output.c `__ip_append_data`). udp(7)의 "기본값에서 `EMSGSIZE`" 설명은 현재 코드와 다르다.
+- **보이는 형태**: 리눅스 기본 소켓(`IP_PMTUDISC_WANT`)은 경로 MTU를 넘으면 커널이 **에러 없이 단편화해** 보낸다(IP_MTU_DISCOVER(2const)). 그래서 대개 에러 없이 받는 쪽에 안 온다(조각 손실·조각을 버리는 장비).
+  - `IP_PMTUDISC_DO`로 DF를 강제한 소켓이면 송신 쪽에서 `EMSGSIZE`가 난다(IP_MTU_DISCOVER(2const), net/ipv4/ip_output.c `__ip_append_data`). udp(7)의 "기본값에서 `EMSGSIZE`" 설명은 현재 코드와 다르다.
 - **원인**: 데이터그램이 경로 MTU를 넘어 단편화됐다. 조각 하나가 사라지면 전체가 사라진다(RFC 8085 §3.2).
 - **대처**: 메시지를 경로 MTU 안으로 나눈다. 큰 데이터는 TCP·QUIC을 쓴다(10번).
 
@@ -332,10 +332,11 @@ tcpdump -ni any -K udp port 8125
   - RFC 8085 UDP Usage Guidelines(BCP 145) — §3.1 혼잡 제어, §3.2 메시지 크기, §3.5 미들박스·keepalive 15초, §6 증폭 <https://www.rfc-editor.org/rfc/rfc8085>
   - RFC 4787 REQ-5 NAT UDP 매핑 2분 이상 <https://www.rfc-editor.org/rfc/rfc4787>
   - RFC 1035 §4.2.1 DNS over UDP 512바이트·TC 비트 <https://www.rfc-editor.org/rfc/rfc1035>
+  - RFC 2827(BCP 38) Network Ingress Filtering — 위조 출발지 거르기 <https://www.rfc-editor.org/rfc/rfc2827>
   - RFC 9000 QUIC — §8 anti-amplification 3배, §14.1 첫 데이터그램 1200바이트 <https://www.rfc-editor.org/rfc/rfc9000>
 - Linux
   - udp(7) — 무연결·재정렬·중복, 한 번에 한 패킷, `MSG_TRUNC`, `EMSGSIZE`, `ECONNREFUSED` <https://man7.org/linux/man-pages/man7/udp.7.html>
-  - ip(7) `IP_MTU_DISCOVER` — `IP_PMTUDISC_WANT`는 필요하면 단편화, `IP_PMTUDISC_DO`는 `EMSGSIZE`로 거부 <https://man7.org/linux/man-pages/man7/ip.7.html>
+  - IP_MTU_DISCOVER(2const) — `IP_PMTUDISC_WANT`는 필요하면 단편화, `IP_PMTUDISC_DO`는 `EMSGSIZE`로 거부. 예전에는 ip(7) 안에 있던 설명이고, 지금 ip(7)은 이 페이지를 가리키기만 한다 <https://man7.org/linux/man-pages/man2/IP_MTU_DISCOVER.2const.html>
   - socket(7) — `SO_RCVBUF`(두 배, rmem_default·rmem_max), `SO_REUSEPORT` <https://man7.org/linux/man-pages/man7/socket.7.html>
   - ss(8) — `skmem`의 `d<sock_drop>` <https://man7.org/linux/man-pages/man8/ss.8.html>
   - include/net/udp.h `struct udp_table`(hash·hash2·hash4), net/ipv4/udp.c `udp_err`·`__udp_queue_rcv_skb` <https://github.com/torvalds/linux/blob/master/net/ipv4/udp.c>

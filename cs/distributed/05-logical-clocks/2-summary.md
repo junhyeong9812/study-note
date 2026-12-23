@@ -202,7 +202,7 @@ long now = clock.onReceive(Long.parseLong(req.getHeader("X-Lamport")));
   1. 인과가 중요한 경계(HTTP 호출·큐 메시지·이벤트 저장)를 모두 찾는다.
   2. 보내는 쪽은 `tick()` 값을 싣는다.
   3. 받는 쪽은 처리 **전에** `onReceive()`를 부른다.
-  4. 시계 값을 사건과 함께 저장하고, 재기동 시 저장된 최댓값부터 이어 간다(장애 1).
+  4. 시계 값을 사건과 함께 저장하고, 재기동 시 저장된 최댓값부터 이어 간다(장애 2).
   5. 사용자를 거치는 숨은 채널이 있으면 응답에 시계 값을 돌려주고 다음 요청에 싣게 한다.
 
 ### 3. 진단
@@ -216,7 +216,7 @@ FROM events e JOIN events c ON e.causation_id = c.id
 WHERE e.lamport <= c.lamport;
 ```
 
-- 벽클럭 스큐 자체는 `chronyc tracking` 같은 도구로 본다([04-physical-clocks-and-ntp](../04-physical-clocks-and-ntp/2-summary.md)).
+- 벽시계의 클럭 스큐 자체는 `chronyc tracking` 같은 도구로 본다([04-physical-clocks-and-ntp](../04-physical-clocks-and-ntp/2-summary.md)).
 
 ## 장애 시나리오와 대처
 
@@ -232,7 +232,7 @@ WHERE e.lamport <= c.lamport;
 ### 2. 재기동한 노드의 시계가 0부터 다시 시작
 
 - **현상**: 재시작한 서버가 만든 새 이벤트가 옛 이벤트보다 작은 값을 받는다. "옛 값"으로 취급되어 무시되거나 덮인다.
-- **보이는 형태**: 재기동 직후 그 노드의 램포트 값이 작은 수에서 다시 시작한다. 1번의 진단 SQL에 행이 잡힌다.
+- **보이는 형태**: 재기동 직후 그 노드의 램포트 값이 작은 수에서 다시 시작한다. 「적용」 3번의 진단 SQL에 행이 잡힌다.
 - **원인**: 시계 값이 메모리에만 있었다.
 - **대처**: 사건과 함께 시계 값을 저장하고 재기동 시 최댓값부터 시작한다. 주기적으로만 저장하면 "저장값 + 그 주기에 낼 수 있는 최대 증가분"부터 시작한다.
 

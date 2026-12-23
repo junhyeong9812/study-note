@@ -70,7 +70,7 @@ openssl s_client -connect 10.0.0.5:443 -servername api.example.com \
   HTTP : ">" 요청 헤더, "<" 응답 헤더
 ```
 
-- 멈춘 마지막 줄 다음 구간이 멈춘 구간이다.
+- 마지막으로 찍힌 줄이 속한 구간이 멈춘 구간이다. 예: `Trying …`에서 멈추면 TCP, `Client hello` 뒤에 멈추면 TLS다.
 - `--resolve host:port:addr`는 DNS 해석을 건너뛰고 지정 주소를 쓴다. 이름(Host·SNI)은 유지한다.
 - `--connect-to`는 연결 대상만 바꾼다. SNI·인증서 검증·앱 프로토콜의 호스트명은 원래 이름을 유지한다(curl(1)). CDN·LB를 건너뛰고 원점을 직접 시험할 때 쓴다.
 

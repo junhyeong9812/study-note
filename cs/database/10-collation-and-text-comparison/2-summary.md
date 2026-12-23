@@ -117,7 +117,7 @@ MySQL은 이 가중치를 직접 보여 준다(`WEIGHT_STRING`).
 - 비결정적 collation의 대가(같은 절):
   - 성능 손해가 있다.
   - B-tree가 *중복 제거(deduplication)*를 못 쓴다.
-  - 패턴 매칭 같은 일부 연산이 안 된다. 로컬 재현: `LIKE`가 `ERROR: nondeterministic collations are not supported for LIKE`로 실패했다(PostgreSQL 17.11).
+  - 패턴 매칭 같은 일부 연산이 안 된다. 로컬 재현: `LIKE`가 `ERROR: nondeterministic collations are not supported for LIKE`로 실패했다(PostgreSQL 17.11). PostgreSQL 18부터는 `LIKE`가 비결정적 collation을 받는다(18 릴리스 노트 "Allow LIKE with nondeterministic collations").
 
 ```sql
 -- PostgreSQL 17 — 대소문자 무시 이메일 (ICU)
@@ -226,12 +226,12 @@ names.sort(c);
 - **현상**: 가입이 "이미 있는 이메일"로 실패한다. 또는 DB를 옮긴 뒤 같은 사람이 두 계정을 만든다.
 - **보이는 형태**
   - MySQL 8.4: `ERROR 1062 (23000): Duplicate entry 'A@x.com' for key 'users.email'`. `á@x.com`도 같은 오류였다(악센트 무시, 로컬 재현).
-  - Spring `JdbcTemplate`(JDBC 예외 번역)이면 `DuplicateKeyException`(`DataIntegrityViolationException`의 하위). `sql-error-codes.xml`의 MySQL `duplicateKeyCodes`에 1062가 있다.
+  - Spring `JdbcTemplate`(JDBC 예외 번역)이면 `DuplicateKeyException`(`DataIntegrityViolationException`의 하위). Spring Framework 5.x까지는 `sql-error-codes.xml`의 MySQL `duplicateKeyCodes`(1062)로 번역한다. 6.0부터는 클래스패스 루트에 직접 둔 `sql-error-codes.xml`이 없으면 이 표를 쓰지 않고, 6.0.4부터 기본 번역기가 SQLSTATE `23000`에 에러 번호 1062면 같은 예외를 낸다(`SQLStateSQLExceptionTranslator`의 `indicatesDuplicateKey`. 6.0.0~6.0.3은 상위 타입 `DataIntegrityViolationException`).
   - JPA/Hibernate 경로는 기본 `HibernateJpaDialect`가 Hibernate `ConstraintViolationException`을 `DataIntegrityViolationException`으로 번역한다(Spring 6.2 소스). 하위 타입까지 기대하지 말고 상위 타입으로 잡는다.
   - PostgreSQL 기본 collation: 오류 없음. `SELECT count(*)`가 2.
 - **원인**: "같다"의 정의가 collation마다 다르다. MySQL 8.4 기본 `utf8mb4_0900_ai_ci`는 대소문자·악센트를 무시하고, PostgreSQL 기본은 구분한다.
 - **대처**
-  - 요구사항을 먼저 정한다(동작·원리 적용 1의 표).
+  - 요구사항을 먼저 정한다(적용 1의 표).
   - PG: `lower()` 표현식 UNIQUE 또는 ICU ci collation.
   - MySQL: 구분이 필요한 컬럼은 `_0900_bin`·`_as_cs`로 명시(`utf8mb4_bin`은 끝 공백을 무시).
   - 이관 전에 `GROUP BY lower(email) HAVING count(*) > 1`로 충돌 후보를 찾는다.
@@ -314,7 +314,7 @@ names.sort(c);
   - [api-design/06-pagination](../../api-design/06-pagination/2-summary.md) — 커서 페이지네이션.
   - [data-structure/15-b-tree](../../data-structure/15-b-tree/2-summary.md) — B-tree 불변식
   - [08-btree-indexes](../08-btree-indexes/2-summary.md) · [20-backup-and-pitr](../20-backup-and-pitr/2-summary.md) — B+Tree 인덱스, 물리 백업 복원에서의 collation 문제
-  - database `32-replication-leader-follower` — 복제본의 locale 불일치. 원고: [systems/server-design/03-data-layer.md](../../systems/server-design/03-data-layer.md)
+  - [32-replication-leader-follower](../32-replication-leader-follower/2-summary.md) — 복제본의 locale 불일치. 원고: [systems/server-design/03-data-layer.md](../../systems/server-design/03-data-layer.md)
 - 표준·문서
   - Unicode UTS #10 Unicode Collation Algorithm(Version 18.0.0, 2026-08-31) — 1.1 Multi-Level Comparison, 표 2 비교 단계 <https://www.unicode.org/reports/tr10/>
   - PostgreSQL 17 문서 23.2 Collation Support(collation 적용 자리, `ucs_basic`·`unicode`·`pg_c_utf8`·`C`, 23.2.2.4 Nondeterministic Collations, ICU `ks-level`) <https://www.postgresql.org/docs/17/collation.html>
@@ -325,6 +325,7 @@ names.sort(c);
   - Java SE `String.compareTo`(UTF-16 문자 값 사전식 비교), `java.text.Collator`(strength)
   - MySQL Connector/J 문서 Configuration Properties — Session(`characterEncoding`, `connectionCollation`) <https://dev.mysql.com/doc/connector-j/en/connector-j-connp-props-session.html>
   - PostgreSQL 17 문서 51.15 `pg_database`(`datcollversion`) <https://www.postgresql.org/docs/17/catalog-pg-database.html>
-  - Spring Framework `sql-error-codes.xml`(MySQL `duplicateKeyCodes` 1062), `DuplicateKeyException extends DataIntegrityViolationException`
+  - Spring Framework `sql-error-codes.xml`(MySQL `duplicateKeyCodes` 1062) · `spring-jdbc/.../SQLStateSQLExceptionTranslator.java`(`indicatesDuplicateKey` — SQLSTATE `23000` + 1062, 6.0.4부터. 이슈 #29699) · `DuplicateKeyException extends DataIntegrityViolationException`
+  - PostgreSQL 18 릴리스 노트("Allow LIKE with nondeterministic collations") <https://www.postgresql.org/docs/18/release-18.html>
   - Spring Framework 6.2.12 `spring-orm/.../HibernateJpaDialect.java`(Hibernate `ConstraintViolationException` → `DataIntegrityViolationException`) · UTS #10 4절 Variable Weighting(non-ignorable / shifted)
 - 로컬 재현(PostgreSQL 17.11 + glibc 2.41 + ICU collator 153.128, MySQL 8.4.10): 네 collation의 `ORDER BY` 결과, `WEIGHT_STRING` 단계별 가중치, ci collation UNIQUE 위반과 `LIKE` 오류, `lower()` UNIQUE 생성 실패, NFC/NFD 한글 비교, `ai_ci` 커서 누락, collation 불일치 Seq Scan·`text_pattern_ops`, MySQL 1267·1062, collation 버전 불일치 경고

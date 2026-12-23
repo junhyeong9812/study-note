@@ -120,7 +120,7 @@
 
 - 캐시 계층이 여럿이라 **걸리는 시간이 0부터 수백 ms까지** 넓게 퍼진다(28번).
 - 앱이 받는 답은 A(IPv4)와 AAAA(IPv6) 두 종류일 수 있다.
-  - 둘 다 있으면 *Happy Eyeballs*를 구현한 클라이언트(주요 브라우저, curl 등)는 한쪽이 느릴 때 다른 쪽으로 빨리 넘어간다. 구현하지 않은 런타임은 주소 목록을 순서대로 시도하기도 한다. AAAA 질의를 먼저 보내고 곧바로 A 질의를 보내야 한다(SHOULD). 연결 시도 사이 간격의 권장값 하나는 250ms다(RFC 8305 §3, §5).
+  - 둘 다 있으면 *Happy Eyeballs*를 구현한 클라이언트(주요 브라우저, curl 등)는 한쪽이 느릴 때 다른 쪽으로 빨리 넘어간다. 구현하지 않은 런타임은 주소 목록을 순서대로 시도하기도 한다. RFC 8305는 AAAA 질의를 먼저 보내고 곧바로 A 질의를 보내라고 한다(SHOULD, §3). 연결 시도 사이 간격의 권장값 하나는 250ms다(§5).
 - DNS의 HTTPS 레코드(RFC 9460)는 첫 접속 전에 `h3` 지원을 알릴 수 있다(37번).
 - 실패는 `NXDOMAIN`(이름 없음)과 `SERVFAIL`(답을 못 만듦)로 나뉜다. Java에서는 둘 다 `UnknownHostException` 하나로 뭉개진다. getaddrinfo를 쓰는 런타임(Node `dns.lookup` 등)에서는 NXDOMAIN이 `ENOTFOUND`, SERVFAIL이 `EAI_AGAIN`으로 갈리기도 한다(27번).
 
@@ -180,7 +180,7 @@
 ```
 
 - CSS는 **렌더 차단** 자원이다. 뒤의 규칙이 앞 규칙을 덮을 수 있어서, CSSOM이 완성될 때까지 그리지 않는다(MDN "Critical rendering path").
-- `async`·`defer`가 없는 스크립트는 **파서 차단**이다. 받아서 실행할 때까지 HTML 파싱이 멈춘다(MDN 같은 문서).
+- `async`·`defer`가 없는 스크립트는 **파서 차단**이다. 받아서 실행할 때까지 HTML 파싱이 멈춘다(MDN "Populating the page: how browsers work").
 - 하위 자원마다 1~4구간이 다시 돈다.
   - 같은 출처에 놀고 있는 연결이 있으면 재사용한다. h2·h3는 대개 한 연결로 다중화한다(36번).
   - http/1.1에서 동시에 여러 자원을 받으면, 같은 출처라도 연결을 몇 개 더 열고 그 연결마다 TCP·TLS를 치른다(35번).
@@ -273,7 +273,7 @@ curl -sSIL https://example.com/ | grep -Ei '^(HTTP|location)'
 
 ### 3. 브라우저 안에서는 개발자 도구와 Resource Timing
 
-- 개발자 도구 Network 탭의 Timing은 Queueing, Stalled, DNS Lookup, Initial connection(TCP와 TLS 포함), Request sent, Waiting (TTFB), Content Download로 나눠 보여 준다(Chrome DevTools 문서).
+- 개발자 도구 Network 탭의 Timing은 Queueing, Stalled, DNS lookup, Initial connection(TCP와 TLS 포함), Request sent, Waiting for server response(TTFB), Content download로 나눠 보여 준다(Chrome DevTools 문서).
 - 코드로는 Resource Timing API로 같은 구간을 잰다.
 
 ```js
@@ -425,7 +425,8 @@ for (const e of performance.getEntriesByType('resource')) {
   - 커널 문서 ip-sysctl — `tcp_syn_retries`(6.5+ 기본에서 약 131초)·`tcp_syn_linear_timeouts`(기본 4) <https://docs.kernel.org/networking/ip-sysctl.html>
   - iptables-extensions(8) REJECT — `--reject-with` 기본값 `icmp-port-unreachable`, `tcp-reset` <https://man7.org/linux/man-pages/man8/iptables-extensions.8.html>
   - curl(1) `--write-out`(`time_namelookup`·`time_connect`·`time_appconnect`·`time_starttransfer`는 시작부터의 누적), `--resolve`, `--connect-to` <https://curl.se/docs/manpage.html>
-  - MDN "Critical rendering path" — CSS 렌더 차단, 스크립트 파서 차단 <https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path>
+  - MDN "Critical rendering path" — CSS 렌더 차단 <https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path>
+  - MDN "Populating the page: how browsers work" — `async`·`defer` 없는 스크립트의 파서 차단 <https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work>
   - W3C Resource Timing — `domainLookupStart` 등 속성, `Timing-Allow-Origin` <https://www.w3.org/TR/resource-timing/>
   - Chrome DevTools Network reference — Timing 단계 설명 <https://developer.chrome.com/docs/devtools/network/reference#timing-explanation>
 - alex/what-happens-when — 키 입력부터 URL 파싱·HSTS·DNS·ARP·소켓·TLS·HTTP·HTML 파싱·렌더링까지 <https://github.com/alex/what-happens-when>

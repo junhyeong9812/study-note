@@ -167,7 +167,7 @@ pos -> btn -> rolebtn -> ghost -> iconbtn -> labeled -> noLabel -> withLabel -> 
 - `#ghost`(aria-hidden + tabindex=0)는 접근성 트리에서 빠졌는데(`ignored=true`) Tab은 여기에 멈춘다. 트리에 없는 Tab 정지점, 곧 "빈 정지점"의 조건이 실측으로 보인다. 스크린리더 발화는 재지 않았다 — W3C ACT 규칙은 이것이 보조 기술 사용자에게 혼란을 줄 수 있다고 한다.
 - `#iconbtn`은 버튼이지만 이름이 `""`다. `#labeled`는 `aria-label`이 보이는 글자 "X"를 덮어 "닫기"가 이름이 됐다.
 - `#noLabel`은 `placeholder`가 이름으로 쓰였다("이메일"). 접근 가능한 이름 계산에서 placeholder는 마지막 대체 수단이다. 입력을 시작하면 placeholder가 화면에서 사라지므로 레이블을 대신하지 못한다(WCAG 3.3.2 Labels or Instructions).
-- `href` 없는 `<a>`는 Tab 순서에 없다. 그런데 Chrome 151은 `onclick`이 붙은 `#nohref`를 `link`로 노출했고, 아무것도 없는 `#plainA`는 `generic`이었다. 스크린리더는 "링크"라고 읽는데 키보드로는 갈 수 없는 상태다. 다른 엔진(Firefox·Safari)의 노출은 확인하지 않았다 `[?]`.
+- `href` 없는 `<a>`는 Tab 순서에 없다. 그런데 Chrome 151은 `onclick`이 붙은 `#nohref`를 `link`로 노출했고, 아무것도 없는 `#plainA`는 `generic`이었다. 접근성 트리에는 "링크"로 나오는데 키보드로는 갈 수 없는 상태다(스크린리더 발화는 재지 않았다). 다른 엔진(Firefox·Safari)의 노출은 확인하지 않았다 `[?]`.
 - `tabindex=3`인 `#pos`가 DOM 맨 끝에 있는데 Tab 첫 번째였다.
 
 ### 실험: 자동 검사기가 잡는 것과 놓치는 것
@@ -263,7 +263,7 @@ await page.getByLabel('이메일 주소').fill('a@example.com');
 - **현상**: 키보드 사용자가 "결제하기"에 도달하지 못한다. 스크린리더는 그냥 글자로 읽는다.
 - **보이는 형태**: Tab을 눌러도 포커스가 버튼을 건너뛴다. 접근성 트리에서 `generic`, 이름 없음(실험 `#divbtn`). 자동 검사는 대개 통과한다(실험에서 axe가 잡지 못함).
 - **원인**: `div`에는 역할·포커스·키보드 활성화가 없다. 브라우저가 Enter·Space를 `click`으로 바꿔 주지 않으므로 `onclick`은 키보드로는 불리지 않는다(실험 `#divbtn` clicks=[]).
-- **대처**: `<button>`으로 바꾼다. 못 바꾸면 `role="button"` + `tabindex="0"` + Enter·Space 키 처리를 모두 넣는다(실험 `#fixed`). 셋 중 하나만 넣으면 반쪽이다(실험 `#rolebtn`).
+- **대처**: `<button>`으로 바꾼다. 못 바꾸면 `role="button"` + `tabindex="0"` + Enter·Space 키 처리를 모두 넣는다(실험 `#fixed`). 셋 중 하나라도 빠지면 반쪽이다(실험 `#rolebtn` — 역할과 포커스만 있고 키 처리가 없다).
 
 ### 2. 잘못된 ARIA → 없느니만 못한 상태
 

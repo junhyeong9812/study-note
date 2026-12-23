@@ -94,8 +94,9 @@ DNS 이름 하나를 풀려면 루트 → TLD → 권한 서버로 여러 번 �
   값의 뜻:  음수 = 영원히,  0 = 캐시 안 함,  양수 = 그 초만큼
 ```
 
-- Oracle 문서: `networkaddress.cache.ttl`의 기본은 **보안 관리자가 설치돼 있으면 −1(영원히)**, 없으면 구현 의존이다.
+- Oracle 문서(Java 21): `networkaddress.cache.ttl`의 기본은 **보안 관리자가 설치돼 있으면 −1(영원히)**, 없으면 구현 의존이다.
   - OpenJDK 소스(`InetAddressCachePolicy.DEFAULT_POSITIVE = 30`)와 `java.security` 주석은 30초다.
+  - JDK 24부터는 보안 관리자를 켤 수 없다(JEP 486). 그래서 "영원히"가 기본이 되는 경우가 없어졌고, Oracle 문서의 표도 Java 24부터 기본값을 30으로 적는다.
 - 이 값들은 **보안 속성**이다. `-D` 시스템 속성으로는 못 바꾼다(Oracle 문서 "not set by the -D option", AWS SDK 문서).
   - 바꾸는 법: `java.security` 파일 수정, 또는 시작 직후 `Security.setProperty(...)`.
   - 대체 경로: `-Dsun.net.inetaddr.ttl`, `-Dsun.net.inetaddr.negative.ttl`(보안 속성이 없을 때만 쓰이는 JDK 내부 속성).
@@ -134,7 +135,7 @@ Node.js는 구조가 다르다.
 ```text
   캐시 만료 -> 권한 서버에 재질의 -> 권한 서버 무응답
     옛 방식: SERVFAIL -> 서비스 전체가 "이름 해석 실패"
-    serve-stale(RFC 8767): 만료된 답을 TTL 30초(권장)로 붙여 돌려준다
+    serve-stale(RFC 8767): 만료된 답에 TTL 30초(권장)를 붙여 돌려준다
 ```
 
 - RFC 8767은 리졸버가 권한 서버에서 갱신하지 못할 때 만료된 데이터를 쓸 수 있게 한다(MAY, §4).
@@ -221,7 +222,7 @@ console.log(recs); // [{ address: '203.0.113.10', ttl: 60 }, ...]
   - 재시작한 인스턴스만 정상이 된다.
 - **원인**
   - JVM `InetAddress` 캐시가 DNS TTL과 무관하게 자기 정책으로 옛 IP를 들고 있다.
-  - 보안 관리자가 설치된 환경이면 기본값이 "영원히"(−1)다(Oracle 문서).
+  - JDK 23까지는 보안 관리자가 설치된 환경이면 기본값이 "영원히"(−1)다(Oracle 문서, Java 21). JDK 24부터는 보안 관리자를 켤 수 없어 이 경우가 없다.
   - 또는 커넥션 풀이 옛 IP로 맺은 연결을 계속 쓴다. DNS 캐시와 별개로, 이미 맺은 TCP 연결은 DNS 변경을 모른다.
 - **대처**
   - `networkaddress.cache.ttl`을 명시적으로 짧게 둔다(보안 속성).
@@ -304,7 +305,8 @@ console.log(recs); // [{ address: '203.0.113.10', ttl: 60 }, ...]
 - nginx `ngx_http_upstream_module` — `server ... resolve`(재시작 없이 IP 변경 추적) <https://nginx.org/en/docs/http/ngx_http_upstream_module.html>
 - resolv.conf(5) — `search`, `ndots`(기본 1, 상한 15) <https://man7.org/linux/man-pages/man5/resolv.conf.5.html>
 - Kubernetes "DNS for Services and Pods" — 파드 resolv.conf, `ndots:5`, Pod DNS Config <https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/>
-- Oracle Java Networking 문서 — `networkaddress.cache.ttl`·`negative.ttl` <https://docs.oracle.com/en/java/javase/21/core/java-networking.html>
+- Oracle Java Networking 문서 — `networkaddress.cache.ttl`·`negative.ttl` <https://docs.oracle.com/en/java/javase/21/core/java-networking.html> · Java 25 판(기본값 30) <https://docs.oracle.com/en/java/javase/25/core/java-networking.html>
+- JEP 486 "Permanently Disable the Security Manager"(JDK 24) <https://openjdk.org/jeps/486>
 - OpenJDK `java.security`·`InetAddressCachePolicy.java`(기본 30초, stale.ttl) <https://github.com/openjdk/jdk/blob/master/src/java.base/share/conf/security/java.security>
 - AWS SDK for Java "Set the JVM TTL for DNS name lookups" <https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/jvm-ttl-dns.html>
 - Node.js `dns` 문서 "Implementation considerations" <https://nodejs.org/api/dns.html>

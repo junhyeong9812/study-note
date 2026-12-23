@@ -272,7 +272,7 @@ static boolean fitsUtf8mb3(String s) {          // MySQL utf8mb3 컬럼에 들�
 - **현상**: 특정 사용자의 프로필 저장만 실패한다. 이모지나 희귀 한자가 든 입력이다.
 - **보이는 형태**: `ERROR 1366 (HY000): Incorrect string value: '…' for column '…' at row 1`. 오류 참조의 틀은 `Incorrect %s value: '%s' for column '%s' at row %ld`(ER_TRUNCATED_WRONG_VALUE_FOR_FIELD)다. 값 자리에 들어가는 바이트 표기 모양은 이 문서에서 확인하지 못했다 [?].
 - **원인**: MySQL의 `utf8`은 `utf8mb3`의 별칭이고, BMP 문자만 최대 3바이트로 담는다. 4바이트 UTF-8(보조 평면 문자)은 담을 수 없다(MySQL 8.0 매뉴얼 12.9.1·12.9.2). 실험 6에서 `😀`·`𠜎`·`🇰🇷`가 이 조건에 걸렸다. 이 실험은 MySQL을 띄우지 않고 코드 포인트만 검사한 것이다.
-- **대처**: 테이블·컬럼·연결을 `utf8mb4`로 바꾼다. 선언한 `VARCHAR(n)`의 n(글자 수)은 그대로다. 인덱스 키 길이와 행 크기(65,535바이트) 한도는 바이트로 그대로라서, 인덱싱할 수 있는 글자 수와 선언 가능한 최대 길이가 줄어든다(매뉴얼 13.3.2 `CHAR`·`VARCHAR`). 예: InnoDB COMPACT·REDUNDANT 행 형식의 767바이트 인덱스는 `utf8mb3` 255자, `utf8mb4` 191자다. DYNAMIC·COMPRESSED 행 형식은 3072바이트까지라 각각 1024자, 768자다(같은 절). 변환 전에 인덱스 정의를 확인한다(매뉴얼 12.9.8 "Converting Between 3-Byte and 4-Byte Unicode Character Sets"). 당장 바꿀 수 없으면 `fitsUtf8mb3` 같은 검사로 입력 단계에서 명확한 오류를 낸다.
+- **대처**: 테이블·컬럼·연결을 `utf8mb4`로 바꾼다. 선언한 `VARCHAR(n)`의 n(글자 수)은 그대로다. 인덱스 키 길이와 행 크기(65,535바이트) 한도는 바이트로 그대로라서, 인덱싱할 수 있는 글자 수와 선언 가능한 최대 길이가 줄어든다(매뉴얼 13.3.2 `CHAR`·`VARCHAR`). 예: InnoDB COMPACT·REDUNDANT 행 형식의 767바이트 인덱스는 `utf8mb3` 255자, `utf8mb4` 191자다. DYNAMIC·COMPRESSED 행 형식은 3072바이트까지라 각각 1024자, 768자다(이 글자 수들은 매뉴얼 12.9.8 "Converting Between 3-Byte and 4-Byte Unicode Character Sets"). 변환 전에 인덱스 정의를 확인한다(같은 절). 당장 바꿀 수 없으면 `fitsUtf8mb3` 같은 검사로 입력 단계에서 명확한 오류를 낸다.
 
 ### 5. 관대한 디코딩이 보안 검사를 우회
 

@@ -71,7 +71,7 @@
   - `"b"` 삭제 → `java.util.ConcurrentModificationException`.
   - `"c"`(끝에서 두 번째) 삭제 → 예외 없음, 결과 `[a, b, d]`. 크기가 3으로 줄어 `hasNext()`가 `false`가 되고 `d`는 검사되지 않는다.
 - 단일 스레드에서도 일어난다. 이름의 "Concurrent"는 순회와 수정이 겹쳤다는 뜻이다.
-- `ArrayList` Javadoc: fail-fast는 "cannot be guaranteed", 예외는 "best-effort". 6번처럼 예외 없이 원소를 건너뛸 수 있으므로 버그 탐지용일 뿐이다. 정확성은 `Iterator.remove`·`removeIf`나 동시 컬렉션으로 확보한다.
+- `ArrayList` Javadoc: fail-fast는 "cannot be guaranteed", 예외는 "best-effort". 위 `"c"` 삭제처럼 예외 없이 원소를 건너뛸 수 있으므로 버그 탐지용일 뿐이다. 정확성은 `Iterator.remove`·`removeIf`나 동시 컬렉션으로 확보한다.
 
 ### 9. 큐 처리량
 

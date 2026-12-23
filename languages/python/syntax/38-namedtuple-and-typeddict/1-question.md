@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★ 네 클래스와 네 인스턴스의 정체 (예측)
+1. ★★ 네 클래스와 네 인스턴스의 정체 (예측)
 
 ```python
 # e38_identity.py
@@ -51,7 +51,7 @@ print("   PtB._fields             :", PtB._fields)
 print("   PtA 와 PtB 의 던더 차   :", sorted(set(vars(PtB)) - set(vars(PtA))))
 ```
 
-### 2. ★★★ 네 구조체에 열 가지를 물으면 (예측)
+2. ★★★ 네 구조체에 열 가지를 물으면 (예측)
 
 ```text
 각 칸에 True / False / 값 / 'ok' / 예외 종류 중 하나를 적는다. 마지막 줄의 N / M 도 적는다.
@@ -135,7 +135,7 @@ for name in ("PtB", "PtC", "PtD"):
 print("갈린 칸 %d / %d" % (split, total))
 ```
 
-### 3. ★★★ `Movie` 로 만들고, 묻고, 어기면 (예측)
+3. ★★★ `Movie` 로 만들고, 묻고, 어기면 (예측)
 
 ```python
 # e38_typeddict.py
@@ -184,7 +184,7 @@ print("   기본               :", typing.get_type_hints(Movie))
 print("   include_extras=True:", typing.get_type_hints(Movie, include_extras=True))
 ```
 
-### 4. ★★ 모양이 같은 두 쌍 (예측)
+4. ★★ 모양이 같은 두 쌍 (예측)
 
 ```python
 # e38_equality.py
@@ -240,7 +240,7 @@ print("   type(p + (1,))      :", type(p + (1,)).__name__)
 print("   p._replace(x=0)     :", p._replace(x=0))
 ```
 
-### 5. 필드 이름과 기본값 (예측)
+5. 필드 이름과 기본값 (예측)
 
 ```python
 # e38_api.py
@@ -293,27 +293,27 @@ except Exception as exc:
     print("   ", type(exc).__name__ + ":", exc)
 ```
 
-### 6. ★★★ `isinstance(m, Movie)` 가 거짓을 주지 않고 예외를 내는 이유 (왜)
+6. ★★★ `isinstance(m, Movie)` 가 거짓을 주지 않고 예외를 내는 이유 (왜)
 
 * 런타임에 `m` 이라는 객체에는 **`Movie` 와 연결된 흔적이 있나**? 무엇으로 확인하나?
 * 그렇다면 「이 dict 가 `Movie` 인가」를 가르려면 **무엇을 봐야** 하고, 그 일은 누구의 몫인가?
 
-### 7. ★★ 클래스 쪽 창과 인스턴스 쪽 창 (경계)
+7. ★★ 클래스 쪽 창과 인스턴스 쪽 창 (경계)
 
 * `TypedDict` 클래스의 `__mro__` 에 `dict` 가 있다. 그런데 **만든 것의 `type`** 은 무엇인가 — 두 창이 왜 다른 답을 주나?
 * `NamedTuple` 클래스의 `__mro__` 에 **`NamedTuple` 이 있나**?
 
-### 8. ★★ 어노테이션을 누가 읽나 (경계)
+8. ★★ 어노테이션을 누가 읽나 (경계)
 
 * `NamedTuple` 의 **필드 이름**, **필드 타입**, `TypedDict` 의 **필수 키 목록** — 셋을 「런타임이 쓴다 / 들고만 있다」로 가르면?
 * ★ 「값이 그 타입인가」를 확인하는 칸을 이 문서는 **어떤 상태로** 적었나 — 왜 그렇게 적었나?
 
-### 9. 층 가르기 (경계)
+9. 층 가르기 (경계)
 
 * 「`TypedDict` 인스턴스는 평범한 `dict` 다」와 「`type(Movie).__call__ is dict`」는 각각 **모듈 계약인가 CPython 구현인가**?
 * ★ `__orig_bases__` 를 이 문서가 **이름만** 찍은 이유는?
 
-### 10. 이웃 주제와의 경계 (연결)
+10. 이웃 주제와의 경계 (연결)
 
 * ★ [36번](../36-dataclasses/2-summary.md)의 dataclass 와 이 주제의 `NamedTuple` 은 **가변 기본값**에서 어떻게 다르게 구나?
 * ★ [37번](../37-enum/2-summary.md)의 `IntEnum` 과 이 주제의 `NamedTuple` 은 **어떤 함정을 공유**하나?

@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 이 코드의 바이트코드에는 무엇이 있는가 (예측)
+1. 이 코드의 바이트코드에는 무엇이 있는가 (예측)
 
 ```java
 List<String> names = new ArrayList<>();
@@ -21,7 +21,7 @@ int firstLength() {
 - 소스에 없던 명령 하나가 들어가는데 무엇인가, 어디에 들어가는가?
 - `<T extends Comparable<T>> T max(List<T>)` 의 반환은 무엇으로 소거되는가?
 
-### 2. 그럼 지워지기만 하는가 (예측)
+2. 그럼 지워지기만 하는가 (예측)
 
 ```java
 List<String> names;
@@ -35,7 +35,7 @@ static class Box<T extends Number> { T value; T get(); void set(T t); }
 - `Box<T extends Number>` 의 `T value` 는 `descriptor` 가 무엇인가?
 - `Signature` 속성은 JVM 이 실행에 쓰는가?
 
-### 3. 리플렉션의 비대칭 (예측)
+3. 리플렉션의 비대칭 (예측)
 
 ```java
 List<String> names;
@@ -50,7 +50,7 @@ List<Integer> ints    = new ArrayList<>(List.of(1));
 - `strings.getClass() == ints.getClass()` 는 무엇인가?
 - `strings.getClass().getTypeParameters()` 는 무엇을 주는가? 그것으로 `String` 을 알 수 있는가?
 
-### 4. 소거된 리스트에 다른 타입을 넣으면 (예측)
+4. 소거된 리스트에 다른 타입을 넣으면 (예측)
 
 ```java
 List<String> strings = new ArrayList<>(List.of("a"));
@@ -65,7 +65,7 @@ String bad = strings.get(1);
 - 마지막 줄은 어떻게 되는가, **메시지 전문**은 무엇인가?
 - 왜 넣는 자리가 아니라 꺼내는 자리에서 터지는가?
 
-### 5. 런타임에 못 하는 것들 (예측)
+5. 런타임에 못 하는 것들 (예측)
 
 ```java
 static <T> T[] makeArray(int n) { return new T[n]; }          // (A)
@@ -83,7 +83,7 @@ static List[] rawArray = new List[3];                         // (G)
 - (E)와 (F)가 달라지는 기준은 무엇인가?
 - 각각의 우회 관용구는 무엇인가?
 
-### 6. `instanceof` 와 캐스팅 (예측)
+6. `instanceof` 와 캐스팅 (예측)
 
 ```java
 Object o = new ArrayList<String>();
@@ -97,7 +97,7 @@ List<String> l = (List<String>) o;   // (D)
 - (D)는 컴파일되는가? 경고가 난다면 무엇인가?
 - (D)가 "성공"했다는 것은 무엇을 뜻하는가? 언제 문제가 드러나는가?
 
-### 7. 소거 후 충돌 (예측)
+7. 소거 후 충돌 (예측)
 
 ```java
 void print(List<String> l) {}
@@ -113,7 +113,7 @@ static class Both implements Comparable<String>, Comparable<Integer> { ... }   /
 - (B)는 왜 되는가?
 - (A)를 피하려면 무엇을 해야 하는가?
 
-### 8. 힙 오염은 어디서 터지는가 (예측)
+8. 힙 오염은 어디서 터지는가 (예측)
 
 ```java
 static <T> void polluteQuietly(List<T>... lists) {
@@ -137,7 +137,7 @@ String s = arr[0].get(0);
 - (B)의 마지막 줄은 어떻게 되는가?
 - 컴파일 경고는 **어느 자리에** 나오는가?
 
-### 9. `@SafeVarargs` (경계)
+9. `@SafeVarargs` (경계)
 
 ```java
 @SafeVarargs <T> List<T> instanceMethod(List<T>... l) { return l[0]; }        // (A)
@@ -150,7 +150,7 @@ String s = arr[0].get(0);
 - 붙일 수 있는 자리가 제한된 이유는 무엇인가?
 - `@SafeVarargs` 가 실제로 하는 일은 무엇인가? 안전하게 만들어 주는가?
 
-### 10. 브리지 메서드 (예측)
+10. 브리지 메서드 (예측)
 
 ```java
 static class Node<T> { T value; void set(T v) { this.value = v; } T get() { return value; } }
@@ -166,7 +166,7 @@ static class StringNode extends Node<String> {
 - 그 브리지를 리플렉션으로 직접 불러 `Integer` 를 넘기면 어떻게 되는가?
 - 프레임워크가 메서드를 훑을 때 무엇을 조심해야 하는가?
 
-### 11. `TypeToken` / super type token 은 왜 동작하는가 (왜)
+11. `TypeToken` / super type token 은 왜 동작하는가 (왜)
 
 ```java
 static abstract class TypeRef<T> {
@@ -186,7 +186,7 @@ static class Raw extends TypeRef {}
 - `{}` 를 빼면 왜 안 되는가?
 - 이 관용구를 쓰는 실제 라이브러리는 무엇인가?
 
-### 12. 가변 인자 배열의 런타임 타입 (예측)
+12. 가변 인자 배열의 런타임 타입 (예측)
 
 ```java
 static void whatIsIt(Object... xs)        { System.out.println(xs.getClass().getName()); }
@@ -205,7 +205,7 @@ Object[] ok     = pickTwo("a", "b", "c");
 - `String[] picked = ...` 는 어떻게 되는가, **메시지 전문**은?
 - `Object[] ok = ...` 는 되는가? 왜 달라지는가?
 
-### 13. 지역 변수의 제네릭 타입은 어디에 있는가 (경계)
+13. 지역 변수의 제네릭 타입은 어디에 있는가 (경계)
 
 ```java
 void localGeneric() { List<String> local = new ArrayList<>(); local.add("x"); }
@@ -215,7 +215,7 @@ void localGeneric() { List<String> local = new ArrayList<>(); local.add("x"); }
 - 컴파일 옵션에 따라 달라지는가?
 - 리플렉션으로 읽을 수 있는가?
 
-### 14. 다른 주제와 잇기 (연결)
+14. 다른 주제와 잇기 (연결)
 
 - `new List<String>[3]` 금지가 배열의 어떤 성질과 얽혀 있는가? 그 정본은 어디인가?
 - 제네릭이 **불공변**으로 설계된 이유가 이 주제와 어떻게 이어지는가?

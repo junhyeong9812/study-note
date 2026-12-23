@@ -240,7 +240,7 @@ kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --par
 ### 2. 처리 후 커밋 실패 → 중복 (⚠)
 
 - **현상**: 같은 메시지가 두 번 처리된다. 처리 시간이 긴 날에 몰린다.
-- **보이는 형태**: `CommitFailedException: Offset commit cannot be completed since the consumer is not part of an active group ...`(앞부분만 옮김 — 전문은 §2 실험 출력, kafka-clients 4.1.0 `ConsumerCoordinator`). 커밋 요청이 브로커에서 `UNKNOWN_MEMBER_ID`·`ILLEGAL_GENERATION`으로 거절되는 경로에서는 같은 예외가 다른 문구 "Commit cannot be completed since the group has already rebalanced and assigned the partitions to another member. ..."(앞부분, `CommitFailedException` 기본 생성자)로 나온다. 클라이언트 로그에 `consumer poll timeout has expired ... max.poll.interval.ms ...` 경고.
+- **보이는 형태**: `CommitFailedException: Offset commit cannot be completed since the consumer is not part of an active group ...`(앞부분만 옮김 — 전문은 §3 실험 출력, kafka-clients 4.1.0 `ConsumerCoordinator`). 커밋 요청이 브로커에서 `UNKNOWN_MEMBER_ID`·`ILLEGAL_GENERATION`으로 거절되는 경로에서는 같은 예외가 다른 문구 "Commit cannot be completed since the group has already rebalanced and assigned the partitions to another member. ..."(앞부분, `CommitFailedException` 기본 생성자)로 나온다. 클라이언트 로그에 `consumer poll timeout has expired ... max.poll.interval.ms ...` 경고.
 - **원인**: 처리 중 `max.poll.interval.ms`를 넘겨 그룹에서 빠졌고, 처리한 결과의 커밋이 거부됐다. 새 소유자가 마지막 커밋부터 다시 처리할 수 있다. 실험에서 5초 처리 > 3초 한도로 재현됐다.
 - **대처**: 처리 경로를 멱등하게 한다. `max.poll.records`를 줄이거나 처리 시간을 줄인다. 오래 걸리는 작업은 `pause()`하고 별도 스레드로 돌리되 poll은 계속 부른다.
 

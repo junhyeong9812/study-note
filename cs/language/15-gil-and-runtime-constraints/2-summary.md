@@ -79,7 +79,7 @@ CPython 3.12에서 순수 파이썬 계산을 스레드 4개로 나눴다. 시�
 ### 4. GIL을 없애려면 — PEP 703과 3.13 free-threading 빌드
 
 ```text
-  기본 빌드(3.12·3.13·3.14)          free-threaded 빌드(3.13+, --disable-gil)
+  기본 빌드(3.12~3.15)               free-threaded 빌드(3.13+, --disable-gil)
   GIL 1개 → 바이트코드 1개씩           GIL 없음 → 스레드가 코어마다 동시에
   (GIL은 인터프리터마다 하나)
   refcount 증감 = 평범한 연산          biased reference counting: 만든 스레드는 싸게, 남은 원자 연산
@@ -89,7 +89,7 @@ CPython 3.12에서 순수 파이썬 계산을 스레드 4개로 나눴다. 시�
 
 - 기본 빌드의 GIL은 **인터프리터 하나**에 하나다. 3.12부터 C API(`Py_NewInterpreterFromConfig`)로 자기 GIL을 가진 서브인터프리터를 만들면 한 프로세스 안에서도 병렬로 돌 수 있다(C API 문서 "A Per-Interpreter GIL"). 이 노트의 실험은 보통의 단일 인터프리터다.
 - PEP 703 "Making the Global Interpreter Lock Optional in CPython": 상태 Final, Python-Version 3.13.
-- 켜는 법(용어집·free-threading HOWTO): `--disable-gil`로 빌드한 인터프리터를 `-X gil=0` 또는 `PYTHON_GIL=0`으로 실행한다.
+- 켜는 법(free-threading HOWTO·명령줄 문서): `--disable-gil`로 빌드한 인터프리터는 GIL 없이 돈다. 실행할 때 `-X gil=1` 또는 `PYTHON_GIL=1`로 GIL을 다시 켤 수 있고, `-X gil=0`·`PYTHON_GIL=0`은 꺼진 상태를 강제한다(3.13 용어집은 "`-X gil=0`으로 실행해야 한다"고 적었는데 지금 용어집에서는 그 문장이 빠졌다).
   - 확인: `sys._is_gil_enabled()`, `sysconfig.get_config_var("Py_GIL_DISABLED")`.
   - free-threading 지원 표시가 없는 C 확장을 import하면 GIL이 **자동으로 다시 켜지고** 경고가 나온다(HOWTO).
 - 비용

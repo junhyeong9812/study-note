@@ -2,7 +2,7 @@
 
 ## 해결하는 문제
 
-객체는 참조로 이어진 그래프이고, 테이블은 외래키 값으로 이어진 행이다(원고 §1).\
+객체는 참조로 이어진 그래프이고, 테이블은 외래키 값으로 이어진 행이다(원고 [jpa.md](../../engineering/data-access/jpa.md) §1 — 아래의 "원고 §N"은 모두 이 글의 절이다).\
 ORM은 그 사이의 변환과 "무엇을 읽었고 무엇을 바꿨나"라는 부기를 대신한다.
 
 ```text
@@ -63,10 +63,9 @@ ORM이 연관을 "만질 때 가져오기"로 두면, 목록을 도는 반복문
 - save() 호출이 없는데 UPDATE가 나갔다. 그것도 **조회 한 줄 앞에서** 나갔다.
 - Hibernate 사용자 가이드 7.1 AUTO flush: flush가 일어나는 때는 셋이다.
   - 트랜잭션 커밋 직전.
-  - 밀린 엔티티 작업과 **겹치는** JPQL/HQL 쿼리 직전.
+  - 밀린 엔티티 작업과 **겹치는** JPQL/HQL 쿼리 직전. 겹치지 않는 테이블을 조회하면 flush하지 않는다(가이드 7.1.2 예제 "no overlapping").
   - 네이티브 SQL 쿼리 직전 — API에 따라 다르다. JPA `EntityManager`로 실행하면 항상 flush한다. Hibernate를 네이티브로 부트스트랩한 `Session`에서는 `addSynchronizedEntityClass` 같은 동기화 정보를 등록해야 flush한다(가이드 7.1.3 예제 441~443).
-  - 겹치지 않는 테이블을 조회하면 flush하지 않는다(가이드 예제 "no overlapping").
-- > 참고: 원본 [jpa.md](../../engineering/data-access/jpa.md) §5의 "쿼리를 실행하기 직전에 밀린 변경을 먼저 내보낸다"는 Hibernate 기준으로 "밀린 변경과 **겹치는** 쿼리 직전"이 정확하다(Hibernate 6.6 User Guide 7.1).
+- > 참고: 원고 [jpa.md](../../engineering/data-access/jpa.md) §5의 "쿼리를 실행하기 직전에 밀린 변경을 먼저 내보낸다"는 Hibernate 기준으로 "밀린 변경과 **겹치는** 쿼리 직전"이 정확하다(Hibernate 6.6 User Guide 7.1).
 
 ### 3. 지연 로딩과 N+1 — 실제 SQL
 

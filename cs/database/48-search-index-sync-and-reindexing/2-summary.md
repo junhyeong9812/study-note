@@ -42,7 +42,7 @@
   DB 최종 = 90 (B가 나중 커밋)   ES 최종 = 100 (A가 나중 도착)   → 영구 불일치
 ```
 
-- 기초(outbox·CDC 선택)는 [ops-patterns/07-outbox](../../ops-patterns/07-outbox/2-summary.md)(distributed `16-outbox-and-dual-write`)에 있다. 여기서는 **검색 인덱스 쪽**에서 생기는 문제를 본다.
+- 기초(outbox·CDC 선택)는 [ops-patterns/07-outbox](../../ops-patterns/07-outbox/2-summary.md)와 [distributed/16-outbox-and-dual-write](../../distributed/16-outbox-and-dual-write/2-summary.md)에 있다. 여기서는 **검색 인덱스 쪽**에서 생기는 문제를 본다.
 
 ### 2. 변경 로그 구독(CDC) — DB의 커밋 순서를 그대로 따른다
 
@@ -56,9 +56,9 @@
 
 - *CDC(change data capture)*: DB의 변경 로그에서 행 단위 변경을 뽑아 다른 시스템에 전하는 것이다.
 - CDC가 받는 출력(MySQL binlog, PostgreSQL 논리 디코딩 기본 동작)은 커밋된 트랜잭션만, 커밋 순서대로 담는다. 그래서 두 가지가 풀린다.
-  - 원시 WAL에는 커밋 전 변경도 있다. 논리 디코딩에서 진행 중 트랜잭션 스트리밍을 켜면 커밋·중단 전 변경이 온다(PostgreSQL 17 47.9). 그때 소비자는 커밋을 확인한 뒤에 적용한다.
   - 한쪽만 성공: 색인기가 죽어도 로그 위치부터 다시 읽는다(적어도 한 번).
   - 순서 꼬임: 같은 행의 변경은 커밋 순서대로 온다.
+  - 예외: 원시 WAL에는 커밋 전 변경도 있다. 논리 디코딩에서 진행 중 트랜잭션 스트리밍을 켜면 커밋·중단 전 변경이 온다(PostgreSQL 17 47.9). 그때 소비자는 커밋을 확인한 뒤에 적용한다.
 
 로컬 재현(예시, MySQL 8.4.10, `binlog_format = ROW`) — 행 하나를 INSERT·UPDATE·DELETE한 뒤 `SHOW BINLOG EVENTS`:
 
@@ -162,7 +162,7 @@ COMMIT;   -- 둘 다 되거나 둘 다 안 된다
 - Reindex API 사실(ES 문서·스펙)
   - 원본의 `_source`가 켜져 있어야 한다. 대상 인덱스의 매핑·샤드 수는 **미리** 만들어 둔다. 설정을 복사하지 않는다.
   - `slices`를 쓰면 하위 요청마다 원본의 **스냅숏**을 조금씩 다른 시점에 잡는다. 즉 재색인은 시작 무렵의 원본 상태를 복사한다. 그 뒤의 변경은 따로 따라잡아야 한다.
-  - `version_type: external`로 하면 원본 버전을 보존하고, 대상에 더 오래된 버전만 덮어쓴다.
+  - `version_type: external`로 하면 원본 버전을 보존한다. 대상에 없는 문서는 만들고, 대상에 있는 문서는 그 버전이 원본보다 오래됐을 때만 덮어쓴다.
   - 버전 충돌은 기본적으로 재색인을 중단시킨다(`conflicts: proceed`로 계속).
 - 기존 필드의 타입은 바꿀 수 없다. 새 인덱스를 만들고 재색인한다(ES "Update mapping" 문서). `analyzer` 설정도 기존 필드에서 못 바꾼다.
 
@@ -172,7 +172,7 @@ COMMIT;   -- 둘 다 되거나 둘 다 안 된다
   끝에서 끝까지 지연 = DB 커밋 → 로그 읽기 → 색인 요청 → refresh(Elastic Stack 기본 1초) → 검색에 보임
 ```
 
-- ES는 기본적으로 1초마다 refresh한다(Elastic Stack 기준. Elastic Cloud Serverless는 기본·최솟값 5초 — ES Index settings `index.refresh_interval`). 단, 최근 30초 동안 검색 요청이 없던 샤드는 refresh를 미룬다(ES near real-time 문서, `index.refresh_interval`). 색인 직후 검색되지 않는 것은 정상이다.
+- ES는 기본적으로 1초마다 refresh한다(Elastic Stack 기준. Elastic Cloud Serverless는 기본·최솟값 5초 — ES Index settings `index.refresh_interval`). 단, `index.refresh_interval`을 따로 정하지 않은 인덱스에서는 최근 30초(`index.search.idle.after` 기본값) 동안 검색 요청이 없던 샤드가 refresh를 미룬다(ES near real-time 문서, `index.refresh_interval`). 색인 직후 검색되지 않는 것은 정상이다.
 - 감시 항목
   - CDC 지연: 구독자가 읽은 위치와 DB 현재 위치의 차이(PostgreSQL `pg_replication_slots`의 `confirmed_flush_lsn` vs `pg_current_wal_lsn()`)
   - outbox 미처리 행 수와 가장 오래된 미처리 행의 나이
@@ -313,7 +313,7 @@ FROM pg_replication_slots WHERE slot_type = 'logical';
 
 - 선행
   - [46-full-text-search-and-analyzers](../46-full-text-search-and-analyzers/2-summary.md) — 분석기 변경 = 재색인
-  - distributed `16-outbox-and-dual-write` → [ops-patterns/07-outbox](../../ops-patterns/07-outbox/2-summary.md)
+  - [distributed/16-outbox-and-dual-write](../../distributed/16-outbox-and-dual-write/2-summary.md) · [ops-patterns/07-outbox](../../ops-patterns/07-outbox/2-summary.md)
 - 연결
   - [data-engineering/05-change-data-capture](../../data-engineering/05-change-data-capture/2-summary.md)(초기 스냅숏·증분 스냅숏·DDL)
   - [47-autocomplete-and-typeahead](../47-autocomplete-and-typeahead/2-summary.md) — completion weight 갱신 = 재색인

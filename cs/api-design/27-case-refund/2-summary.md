@@ -90,7 +90,7 @@
   + 키 보관 기간 > 재시도가 올 수 있는 기간
 ```
 
-- 응답 계약은 회사마다 정반대다: Stripe는 첫 응답을(500이어도) 재생, GoCardless는 409 + 충돌 자원 ID, 토스페이먼츠는 body 다르면 422/진행 중 409, AWS는 의미적으로 동등한 응답.\
+- 응답 계약은 회사마다 정반대다: Stripe는 첫 응답을(500이어도) 재생, GoCardless는 409 + 충돌 자원 ID, 토스페이먼츠는 진행 중이면 409(body가 다르면 422라는 구분은 그 회사 글이 IETF 초안의 제안으로 소개한다), AWS는 의미적으로 동등한 응답.\
   **선택이 프론트 복잡도를 결정한다.**
 - Airbnb: 멱등 데이터는 **master DB에서만** 읽고 쓴다(복제 지연이 완료 건을 미실행으로 보이게 함).
 
@@ -266,7 +266,7 @@ UPDATE orders
 > **고아 승인 / 고아 취소** — 외부(PG)에는 있는데 내 시스템에는 기록이 없는 상태.\
 > 예: 대사로 탐지한다.
 
-- **Twilio(2013)**: 외부 부수효과는 성공, 내부 기록은 실패하는 조합 → "잔액을 읽거나 쓸 수 없으면 청구하지 않는다"는 fail-safe.
+- **Twilio(2013)**: 외부 부수효과는 성공, 내부 기록은 실패하는 조합 → "잔액 데이터가 없거나 잔액을 쓸 수 없으면 청구하지도, 정지하지도 않는다"는 fail-safe.
 - **올리브영**: read-modify-write 구조의 실사고 — 누적 상한 검사가 정확히 같은 형태다.
 - **토스페이먼츠 / Uber**: 취소를 UPDATE가 아닌 INSERT-only 상쇄 엔트리로 — **환불은 원 결제를 지우는 게 아니라 반대 방향 엔트리를 더하는 것.**\
   Uber는 합이 0인 복식부기.
@@ -304,7 +304,7 @@ UPDATE orders
 - 체크리스트(마지막에): `/home/jun/project/myway/api-design/06-refund/solution/CHECKLIST.md`
 - 실사고 출처 모음: `/home/jun/project/myway/api-design/06-refund/solution/REFERENCE.md`
 - 문제집 전체 안내: `/home/jun/project/myway/api-design/README.md`
-- 짝이 되는 실습: debugging 저장소 `01-lost-update` · `02-toctou-idempotency` · `03-partial-failure` · `04-lock-ordering` · `06-retry-duplication`
+- 짝이 되는 실습: debugging 저장소 `02-toctou-idempotency` · `06-retry-duplication`(A 멱등성) · `01-lost-update`(B 누적 상한) · `03-partial-failure`(C 부분 실패) · `04-lock-ordering`(C 잠금 순서)
 
 ### 용어 풀이
 

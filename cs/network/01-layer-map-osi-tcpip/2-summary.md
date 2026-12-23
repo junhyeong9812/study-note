@@ -134,7 +134,7 @@ RFC 1122 §1.3.3의 정의는 이렇다.
   - 각 층을 따로 진단할 수 있다.
 - 잃는 것
   - 층마다 헤더가 붙어 오버헤드가 생긴다(02번).
-  - 아래층의 사정(패킷 크기, 지연)을 위층이 모른 채 일하다가 성능·장애가 생긴다. MTU 문제(10번)가 대표다.
+  - 위층이 아래층의 사정(패킷 크기, 지연)을 모른 채 일하다가 성능이 떨어지거나 장애가 난다. MTU 문제(10번)가 대표다.
   - 같은 기능이 여러 층에 겹치기도 한다. 예: 링크의 CRC, IP 헤더 체크섬, TCP 체크섬.
 
 ## 쓰이는 자료구조·알고리즘
@@ -143,11 +143,11 @@ RFC 1122 §1.3.3의 정의는 이렇다.
   - 코드로 보면 `interface Transport { send(bytes) }` 위에 HTTP 클라이언트가 있고, 그 아래에 소켓이 있는 구조다.
   - 스택처럼 쌓여서 송신은 위→아래, 수신은 아래→위로 호출이 흐른다. 스택 자료구조는 [data-structure/03-stack](../../data-structure/03-stack/2-summary.md) 참고.
 - **역다중화(demultiplexing) 키** — 받은 데이터를 어느 위층에 넘길지 헤더의 필드 하나로 고른다.
-  - 링크: EtherType(0x0800이면 IPv4, RFC 7042)
+  - 링크: EtherType(0x0800이면 IPv4, RFC 7042 부록 B)
   - 인터넷: IP의 Protocol 필드(6이면 TCP, 17이면 UDP)
   - 전송: 목적지 포트 번호
   - 이 선택은 "키 → 처리기" 조회라서 구현에서는 배열 인덱스나 해시 테이블로 한다.
-- **이분 탐색식 진단** — 층을 아래부터(또는 위부터) 하나씩 확인해 "되는 층"과 "안 되는 층"의 경계를 찾는다.
+- **이분 탐색식 진단** — "되는 층"과 "안 되는 층"의 경계를 찾는다. 가운데 층(예: 그 포트에 TCP 연결이 되나)부터 확인해, 되면 위쪽을, 안 되면 그 층과 아래쪽을 본다. 층이 몇 개뿐이라 아래부터(또는 위부터) 하나씩 확인해도 된다.
 
 ## 적용 — 풀어나가는 법
 
@@ -267,7 +267,7 @@ static String probe(String host, int port) {
 ### 4. 링크 계층 문제가 위층의 "간헐 느림"으로만 보인다
 
 - **현상**: 특정 서버만 가끔 느리다. 애플리케이션 로그에는 에러가 없다.
-- **보이는 형태**: TCP 재전송 증가(`ss -ti`의 `retrans`), 응답 시간 꼬리(p99) 상승. `ip -s link`의 RX errors·dropped 증가.
+- **보이는 형태**: TCP 재전송 증가(`ss -ti`의 `retrans`), 응답 시간 p99(테일 레이턴시) 상승. `ip -s link`의 RX errors·dropped 증가.
 - **원인**: 케이블·포트 불량이나 duplex 불일치로 프레임이 깨진다. 수신 쪽이 CRC 검사에서 프레임을 버린다. TCP가 재전송으로 메워 주니 위에서는 "느림"으로만 보인다(04번).
 - **대처**: 재전송이 늘면 링크 카운터부터 본다. `ethtool -S`, `ip -s link`로 에러 카운터가 오르는지 확인한다.
 
@@ -290,7 +290,8 @@ static String probe(String host, int port) {
 - RFC 1122 "Requirements for Internet Hosts — Communication Layers" <https://www.rfc-editor.org/rfc/rfc1122>
   - §1.1.3 4계층(Application·Transport·Internet·Link)
   - §1.3.3 용어(segment·datagram·packet·frame)
-- RFC 7042 — EtherType 값(IPv4 0x0800, ARP 0x0806, IPv6 0x86DD) <https://www.rfc-editor.org/rfc/rfc7042>
+- RFC 7042 부록 B — EtherType 값(IPv4 0x0800, ARP 0x0806, IPv6 0x86DD) <https://www.rfc-editor.org/rfc/rfc7042>
+  - 2024년 4월에 RFC 9542가 RFC 7042를 대체했다. 새 판은 EtherType 목록을 싣지 않고 IANA 등록부를 가리킨다. 세 값은 등록부에서도 같다 <https://www.iana.org/assignments/ieee-802-numbers/>
 - IANA "Assigned Internet Protocol Numbers" — TCP 6, UDP 17 <https://www.iana.org/assignments/protocol-numbers/>
 - RFC 9000 — QUIC: 전송 프로토콜 <https://www.rfc-editor.org/rfc/rfc9000>
 - RFC 5737 — 문서용 IPv4 주소 블록(203.0.113.0/24 등) <https://www.rfc-editor.org/rfc/rfc5737>
@@ -298,8 +299,8 @@ static String probe(String host, int port) {
 - Linux man-pages
   - connect(2) — `ECONNREFUSED`, `ENETUNREACH`, `ETIMEDOUT` <https://man7.org/linux/man-pages/man2/connect.2.html>
   - iptables-extensions(8) — `REJECT` 기본 `icmp-port-unreachable` <https://man7.org/linux/man-pages/man8/iptables-extensions.8.html>
-- Linux 소스 — `net/ipv4/icmp.c` `icmp_err_convert[]`(ICMP 코드 → errno), `net/ipv4/tcp_ipv4.c` `tcp_v4_err()`(SYN_SENT에서 ICMP 오류 시 연결 실패) <https://github.com/torvalds/linux/blob/master/net/ipv4/icmp.c>
   - ip(7) — `EHOSTUNREACH` <https://man7.org/linux/man-pages/man7/ip.7.html>
+- Linux 소스 — `net/ipv4/icmp.c` `icmp_err_convert[]`(ICMP 코드 → errno), `net/ipv4/tcp_ipv4.c` `tcp_v4_err()`(SYN_SENT에서 ICMP 오류 시 연결 실패) <https://github.com/torvalds/linux/blob/master/net/ipv4/icmp.c>
 - Node.js Errors 문서 — Common system errors(`ENOTFOUND`, `ECONNREFUSED`, `ETIMEDOUT`) <https://nodejs.org/api/errors.html>
 - Java `NoRouteToHostException` Javadoc <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/NoRouteToHostException.html>
 - Kurose & Ross 8판 1.5 "Protocol Layers and Their Service Models"(1.5.1 계층 구조, 1.5.2 캡슐화)

@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 힌트와 다른 값 · 변수 어노테이션 · 평가 시각 (예측)
+1. ★★★ 힌트와 다른 값 · 변수 어노테이션 · 평가 시각 (예측)
 
 ```python
 # e40_runs.py
@@ -57,7 +57,7 @@ print("   K.__annotations__ :", K.__annotations__)
 print("   'k' in vars(K)    :", "k" in vars(K))
 ```
 
-### 2. ★★★ 한 줄 차이의 두 파일 (예측)
+2. ★★★ 한 줄 차이의 두 파일 (예측)
 
 두 소스는 **맨 윗줄 하나만** 다르다. 두 출력을 따로 적는다.
 
@@ -112,7 +112,7 @@ print("③ typing.get_type_hints(f)")
 print("   ", typing.get_type_hints(f))
 ```
 
-### 3. ★★★ probe 열 개를 두 모드로 (예측)
+3. ★★★ probe 열 개를 두 모드로 (예측)
 
 ```text
 각 칸에 값의 repr 또는 예외 종류를 적는다. 마지막 줄의 N / M 도 적는다.
@@ -215,7 +215,7 @@ for label, body in PROBES:
 print("갈린 칸 %d / %d" % (split, len(PROBES)))
 ```
 
-### 4. ★★ 어노테이션을 지우면 (예측)
+4. ★★ 어노테이션을 지우면 (예측)
 
 ```python
 # e40_exceptions.py
@@ -335,7 +335,7 @@ for name, with_, without in rows:
 print("힌트가 결과를 바꾼 칸 %d / %d" % (changed, len(rows)))
 ```
 
-### 5. ★★ 되살리는 세 길 (예측)
+5. ★★ 되살리는 세 길 (예측)
 
 ```python
 # e40_hints.py
@@ -380,28 +380,28 @@ for label, call in (("get_type_hints", lambda: typing.get_type_hints(broken)),
 print("    broken('아무거나') ->", broken("아무거나"))
 ```
 
-### 6. ★★ 지역 변수 어노테이션이 평가되지 않는다는 것을 무엇으로 보였나 (왜)
+6. ★★ 지역 변수 어노테이션이 평가되지 않는다는 것을 무엇으로 보였나 (왜)
 
 * `__annotations__` 를 찍는 창으로는 **왜 원리상 안 보이나**?
 * 이 문서가 바꿔 쓴 창은 무엇이고, 그 창이 **무엇을 출력 순서로** 드러내나?
 
-### 7. ★★★ 판 격자의 3.14 열 (경계)
+7. ★★★ 판 격자의 3.14 열 (경계)
 
 * 3.14 열의 칸들은 **어떤 상태**로 적혔나 — 그 판정의 근거가 된 출력 두 줄은?
 * `__future__.annotations` 의 **의무 판이 `None`** 이라는 것은 무슨 뜻인가?
 
-### 8. ★★ `singledispatch` 가 `__future__` 아래서 깨진 이유 (왜)
+8. ★★ `singledispatch` 가 `__future__` 아래서 깨진 이유 (왜)
 
 * 3번 격자에서 `singledispatch 지역 클래스` 칸이 **`__future__` 쪽에서만** 예외가 난 이유는?
 * 같은 격자의 **`get_type_hints(f)['x']`** 칸은 왜 안 깨졌나?
 
-### 9. 층 가르기 (경계)
+9. 층 가르기 (경계)
 
 * 「런타임은 어노테이션을 강제하지 않는다」·「`__future__` 아래 `NamedTuple` 이 `ForwardRef('int')` 를 담는다」·「`get_type_hints` 가 `None` 을 `NoneType` 으로 준다」 —
   각각 **언어 보장 · 모듈 계약 · CPython 구현** 중 어디인가?
 * ★ 3번 격자를 처음 만들 때 생긴 **가짜 갈림**은 무엇이었고, 왜 숫자만 봐서는 안 걸렸나?
 
-### 10. 이웃 주제와의 경계 (연결)
+10. 이웃 주제와의 경계 (연결)
 
 * ★ [TS 01번](../../../ts/syntax/01-what-ts-adds-and-erases/2-summary.md)의 방출물과 파이썬의 `__annotations__` — **사라지나 남나**, 그리고 **실행이 바뀌나**?
 * ★ [36번](../36-dataclasses/2-summary.md)이 「절반만 예외」라 부른 것은 이 주제의 **어느 격자 어느 행**인가?

@@ -229,7 +229,7 @@ B upsert+del: rows=6 sum=650  ids=[1, 3, 4, 5, 6, 7]
  C4 CHECKPOINT 뒤 한 번 더 advance             48 MB     3    0/D91E168 → 0/D91E2E8                   592 bytes reserved
 ```
 
-- 관찰
+- 관찰(C1~C4는 실험 C가 아니라 이 실험 D의 단계 이름이다. 아래 실험 E의 D1~D3도 실험 D가 아니라 실험 E의 단계 이름이다. 두 실험의 스크립트 파일 이름이 `c.sh`·`d.sh`다)
   - 슬롯이 없을 때는 체크포인트가 WAL을 지워 `pg_wal`이 48 MB(=`max_wal_size`)에 머물렀다.
   - 연결된 소비자가 없는(`active=f`) 슬롯 하나가 147 MB를 붙잡았다. `wal_status`는 `extended`(=`max_wal_size`를 넘었지만 슬롯 때문에 보존 중, 문서 52.19)였다.
   - `pg_replication_slot_advance`로 소비를 끝낸 것처럼 해도 `restart_lsn`은 `confirmed_flush_lsn`보다 한참 뒤에 남았다(C3). 체크포인트 뒤 다시 advance하자 따라붙었고 `pg_wal`이 48 MB로 돌아왔다(C4).
@@ -335,7 +335,7 @@ ON CONFLICT (id) DO UPDATE
 
 ### 4. 숫자로 대조한다
 
-- CDC는 에러 없이 행을 잃거나(B1) 늘릴 수(B2·A) 있다. 원천과 하류의 `count(*)`·합계를 주기적으로 비교한다.
+- CDC는 에러 없이 행을 잃거나(실험 B의 B1) 늘릴 수(실험 B의 B2, 실험 C의 방식 A) 있다. 원천과 하류의 `count(*)`·합계를 주기적으로 비교한다.
 - 대조 차이가 나면 재스냅샷(Debezium은 증분 스냅샷 신호)으로 그 테이블만 다시 맞춘다. 단 스냅샷은 지금 있는 행만 `read`로 내보낸다. 원천에서 이미 지운 키는 삭제 이벤트가 오지 않아 upsert 하류에 남으므로, 키 대조로 따로 지우거나 하류를 비우고 다시 적재한다. 대조·관측 지표는 [10번](../10-data-quality-and-data-observability/2-summary.md)의 주제다.
 
 ## 장애 시나리오와 대처
@@ -406,7 +406,7 @@ ON CONFLICT (id) DO UPDATE
   - [10-data-quality-and-data-observability](../10-data-quality-and-data-observability/2-summary.md)(대조·관측), [12-data-retention-and-erasure](../12-data-retention-and-erasure/2-summary.md)(삭제 전파)
   - [distributed/17](../../distributed/17-queues-logs-and-delivery-semantics/2-summary.md)(전달 보장), [distributed/21](../../distributed/21-kafka-internals/2-summary.md)(세그먼트·보존), [reliability/13](../../reliability/13-idempotency/2-summary.md)(멱등 반영), [database/26](../../database/26-schema-migration/2-summary.md)(DDL 순서), [database/34](../../database/34-large-backfill-and-batch-dml/2-summary.md)(keyset 청크)
 - 문서
-  - Debezium Features (stable = 3.7) <https://debezium.io/documentation/reference/stable/features.html>
+  - Debezium Features (stable — 쓸 때 3.7, 2026-12-23에 3.8에서 인용 문장을 다시 확인) <https://debezium.io/documentation/reference/stable/features.html>
   - Debezium PostgreSQL connector (stable) — Snapshots(`initial` 흐름, `snapshot.mode`), Replica identity, Tombstone events, `tombstones.on.delete`, `op` 값, WAL disk space consumption(`confirmed_flush_lsn`·`restart_lsn`, heartbeat), Behavior when things go wrong(at-least-once), "Logical decoding does not support DDL changes" <https://debezium.io/documentation/reference/stable/connectors/postgresql.html>
   - Debezium MySQL connector (stable) — `binlog_format=ROW`·`binlog_row_image=FULL`, 로그가 지워지면 새 스냅샷 필요·`when_needed` <https://debezium.io/documentation/reference/stable/connectors/mysql.html>
   - Debezium 블로그 2021-10-07 "Incremental Snapshots in Debezium"(Jiri Pechanec) — DBLog 워터마크, 청크 1,024, 창 버퍼, 재시작, 제약 <https://debezium.io/blog/2021/10/07/incremental-snapshots/>

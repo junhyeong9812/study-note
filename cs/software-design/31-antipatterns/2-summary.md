@@ -49,7 +49,7 @@ Foote·Yoder, "Big Ball of Mud"(PLoP '97, 1997; PLoPD4 29장, 2000)는 진흙 �
    들어오는 의존(fan-in) 많음                   나가는 의존(fan-out) 많음
 ```
 
-- *God Object*: 너무 많은 종류를 참조하고, 서로 관련 없는 메서드를 많이 가진 객체(Wikipedia 「God object」). Riel 『Object-Oriented Design Heuristics』(1996)의 휴리스틱 3.2 "god 클래스를 만들지 말라, 이름에 Driver·Manager·System·Subsystem이 든 추상을 의심하라"가 자주 인용된다(Wikipedia 경유, 책 미열람 [?]).
+- *God Object*: 서로 다른 타입을 너무 많이 참조하거나, 서로 관련 없는 메서드를 너무 많이 가졌거나, 둘 다인 객체(Wikipedia 「God object」). Riel 『Object-Oriented Design Heuristics』(1996)의 휴리스틱 3.2 "god 클래스를 만들지 말라, 이름에 Driver·Manager·System·Subsystem이 든 추상을 의심하라"가 자주 인용된다(Wikipedia 경유, 책 미열람 [?]).
 - 깨지는 방식: 서로 무관한 기능 변경이 같은 파일·같은 필드 목록을 건드린다. 병합 충돌이 잦고, 한 기능을 고치다 다른 기능을 깬다.
 
 ### 실험 A: 같은 두 기능을 God Object와 분리된 클래스에 넣고 병합

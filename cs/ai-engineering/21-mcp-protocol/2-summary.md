@@ -73,7 +73,7 @@
 - "Versioning and Compatibility": 협상 핸드셰이크가 없다. 서버는 요청마다 버전을 받아들이거나 거부한다. 미지원이면 `UnsupportedProtocolVersionError`로 지원 버전 목록을 돌려준다(MUST). 클라이언트는 공통 버전을 골라 재시도하거나, 없으면 사용자에게 오류를 보인다(SHOULD).
 - `server/discover`: 서버의 구현 의무 RPC(MUST). 지원 버전·능력·신원(`serverInfo`)을 한 번에 돌려준다. 클라이언트가 부르는 것은 선택이다(MAY). stdio에서 옛·새 서버를 모두 상대하는(dual-era) 클라이언트는 다른 요청보다 먼저 `server/discover`로 probe하라고 권한다(SHOULD, "Discovery"·"stdio" Backward Compatibility). 새 판만 아는 클라이언트에게도 probe는 RECOMMENDED다 — 옛 서버가 `tools/call`을 옛 의미로 처리해 버리는 대신 결정적으로 실패하게 한다.
   - `serverInfo`는 서버의 자기 신고라 검증되지 않는다. 동작을 바꾸거나 보안 판단에 쓰지 말라고 적는다(SHOULD NOT, "Discovery").
-- 판 사이 호환표(같은 문서): 새 클라이언트 × 옛 서버 = 실패, 옛 클라이언트 × 새 서버 = 실패, 양쪽을 다 아는 "dual-era" 구현이 끼면 동작한다. 옛 판에 `initialize`를 보내는 옛 클라이언트에게 새 서버는 지원 버전을 오류에 적어 주라고 권한다(SHOULD).
+- 판 사이 호환표(같은 문서): 새 클라이언트 × 옛 서버 = 실패, 옛 클라이언트 × 새 서버 = 실패, 양쪽을 다 아는 "dual-era" 구현이 끼면 동작한다. 옛 판대로 `initialize`를 보내는 옛 클라이언트에게, 새 판만 지원하는 서버는 지원 버전을 오류에 적어 주라고 권한다(SHOULD).
 
 ### 4. 오류 코드 할당 정책
 
@@ -98,7 +98,7 @@
 ```
 
 - "Tools" Error Handling: 클라이언트는 실행 오류를 모델에 넘겨 스스로 고치게 하는 것이 SHOULD, 프로토콜 오류는 넘겨도 되지만(MAY) 회복 가능성이 낮다. 에이전트 쪽 처리는 [20-agent-loop-and-tool-safety](../20-agent-loop-and-tool-safety/2-summary.md).
-- "Caching": `server/discover`·`tools/list`·`prompts/list`·`resources/list`·`resources/templates/list`·`resources/read`의 완료 결과에는 `ttlMs`(밀리초 신선도 힌트)와 `cacheScope`(`"public"`/`"private"`)를 싣는 것이 의무다(MUST, "Caching" Cacheable Results). Key Changes 부 변경 5의 목록에는 `server/discover`가 없지만 "Caching"·"Discovery" 페이지는 `server/discover`도 캐시 대상으로 둔다.
+- "Caching": `server/discover`·`tools/list`·`prompts/list`·`resources/list`·`resources/templates/list`·`resources/read`의 완료 결과에는 `ttlMs`(밀리초 신선도 힌트)와 `cacheScope`(`"public"`/`"private"`)를 싣는 것이 의무다(MUST, "Caching" Cacheable Results). Key Changes 부 변경 5의 목록도 같은 여섯을 든다(2026-12-23 확인 — 2026-10-08에 읽었을 때는 그 목록에 `server/discover`가 빠져 있었고, "Caching"·"Discovery" 페이지는 그때도 `server/discover`를 캐시 대상으로 뒀다).
   - 신선 조건: `now < t_received + ttlMs`. `ttlMs`가 없으면 0(바로 오래됨)으로 본다. 음수면 무시하고 0으로(SHOULD).
   - 캐시 키 = 메서드 + 결과에 영향을 주는 인자(`resources/read`의 `uri`, 페이지 `cursor` 등). 다른 인자의 요청에 캐시를 내주면 안 된다(MUST NOT).
   - `"private"` 결과는 같은 인가 문맥(같은 접근 토큰)에서만 재사용한다(MUST NOT 공유). `"public"`이라도 접근 제어를 `cacheScope`에만 맡기면 안 된다(MUST NOT, 보안 고려).
@@ -108,7 +108,7 @@
 ### 6. 전송 — stdio와 Streamable HTTP
 
 - *stdio*: 클라이언트가 서버를 자식 프로세스로 띄우고, 한 줄에 JSON-RPC 메시지 하나(내부 줄바꿈 금지)를 stdin/stdout으로 주고받는다. 서버의 stdout에는 MCP 메시지 외에 아무것도 쓰면 안 되고(MUST NOT), 로그는 stderr로(MAY). 취소는 `notifications/cancelled`로 요청 ID를 지목한다(MUST, "stdio"). stdin이 닫히면 서버가 끝나는 것이 기본 종료 신호다.
-- *Streamable HTTP*: 메시지마다 HTTP POST, 응답은 JSON 하나 또는 요청 단위 SSE 스트림("Transports"). 버전은 `MCP-Protocol-Version` 헤더에도 비친다. 취소는 응답 스트림을 닫는 것.
+- *Streamable HTTP*: 메시지마다 HTTP POST, 응답은 JSON 하나 또는 요청 단위 SSE 스트림("Transports"). SSE(Server-Sent Events)는 서버가 응답 하나를 열어 둔 채 이벤트를 이어 보내는 HTTP 스트림이다. 버전은 `MCP-Protocol-Version` 헤더에도 비친다. 취소는 응답 스트림을 닫는 것.
 - Key Changes 주요 변경 9: SSE 스트림 재개(`Last-Event-ID`·이벤트 ID)와 메시지 재전달이 제거됐다. 끊긴 응답 스트림의 요청은 잃은 것이고, 클라이언트는 **새 요청 ID로 새 요청**을 보내야 한다(MUST). 부작용 있는 도구라면 그 재요청에 멱등 키가 필요하다([api-design/05-idempotency-keys](../../api-design/05-idempotency-keys/2-summary.md)).
 - 모든 요청에 타임아웃을 두고, 시간이 지나면 취소하고 기다림을 멈춘다(SHOULD, "Cancellation"). 진행 알림으로 시계를 늘릴 수는 있어도 최대 타임아웃은 지킨다(SHOULD).
 
@@ -279,7 +279,7 @@ Done[result={resultType=complete, tools=[]}]
 - 현상: "읽기 전용" 표시가 붙은 도구라 사용자 확인 없이 실행했는데 데이터가 바뀌었다.
 - 보이는 형태: 도구 정의의 `annotations`에 `readOnlyHint: true`, 실제 동작은 쓰기.
 - 원인: annotations는 서버의 자기 설명이다. 명세는 신뢰한 서버가 아니면 annotations를 신뢰할 수 없는 것으로 보라고 한다(MUST, "Tools"). `serverInfo`도 같은 이유로 보안 판단에 쓰지 않는다.
-- 대처: 확인 여부는 클라이언트 쪽 정책(서버별 신뢰 등급·도구 허용 목록)으로 정한다. 인젝션·권한 경계는 [22-prompt-injection-and-llm-security](../22-prompt-injection-and-llm-security/2-summary.md).
+- 대처: 확인 여부는 클라이언트 쪽 정책(서버별 신뢰 등급·도구 허용 목록)으로 정한다. 명세는 도구 호출을 거부할 수 있는 사람을 늘 루프에 두라고 권한다(SHOULD, "Tools"). 인젝션·권한 경계는 [22-prompt-injection-and-llm-security](../22-prompt-injection-and-llm-security/2-summary.md).
 
 ### 5. public 캐시에 사용자별 목록이 섞임
 

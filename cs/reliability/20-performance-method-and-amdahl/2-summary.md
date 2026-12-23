@@ -28,9 +28,9 @@
 ### 1. 작업 순서 — 한 바퀴
 
 ```text
- ① 문제 정의 ──> ② 측정(기준선) ──> ③ 병목 특정 ──> ④ 가설 하나 + 변경 하나
-       ^                                                        │
-       └──────── ⑥ 기록, 병목이 옮겨 갔으면 다시 ③ <── ⑤ 같은 조건 재측정
+ ① 문제 정의 ──> ② 측정(베이스라인) ──> ③ 병목 특정 ──> ④ 가설 하나 + 변경 하나
+       ^                                                            │
+       └──────────── ⑥ 기록, 병목이 옮겨 갔으면 다시 ③ <── ⑤ 같은 조건 재측정
 ```
 
 - ① 문제 정의: Gregg의 Problem Statement Method 질문들 — 성능 문제라고 보는 근거는? 이 시스템이 잘 돌던 적이 있나? 최근 무엇이 바뀌었나(소프트웨어·하드웨어·부하)? 지연이나 실행 시간으로 표현할 수 있나? 다른 사용자·앱도 겪나? 환경·버전·설정은?
@@ -65,12 +65,12 @@
 - p: 개선 대상이 전체에서 차지하는 비율. s: 그 부분을 몇 배 빠르게 했나.
 - 병렬화에 쓰면 p = 병렬 가능 비율, s = 프로세서 수 N. 직렬 부분이 10%면 N을 무한히 늘려도 10배가 상한이다.
 - 커리큘럼의 예: 전체의 5%인 구간을 2배 빠르게 하면 1 / (0.95 + 0.025) ≈ 1.026배. 실행 시간으로는 2.5% 줄어든다. 95% 구간을 2배 빠르게 하면 1 / (0.05 + 0.475) ≈ 1.9배, 47.5% 줄어든다.
-- 출처: Amdahl, "Validity of the single processor approach to achieving large scale computing capabilities", AFIPS SJCC 1967. 원문은 직렬로 남는 "데이터 관리(housekeeping)" 부담이 병렬 처리의 이득을 제한한다는 산문 논증이다. 지금 쓰는 식은 그 논증을 후대에 식으로 정리한 것이다 [?] — 원문 PDF를 열지 못해 "원문에 식이 없다"는 점은 2차 출처로만 확인했다.
+- 출처: Amdahl, "Validity of the single processor approach to achieving large scale computing capabilities", AFIPS SJCC 1967. 원문은 직렬로 남는 "데이터 관리(housekeeping)" 부담이 병렬 처리의 이득을 제한한다는 산문 논증이다. 지금 쓰는 식은 그 논증을 후대에 식으로 정리한 것이다. 본문은 IEEE SSCS News(Summer 2007)의 재수록본으로 읽었다 — 식이 없고, 재수록본의 편집자 주도 "it has no equations and only a single figure"라고 적는다(2026-12-23 열람).
 - 한계: 직렬 부분 외에 참여자 **쌍마다** 생기는 **조율 비용**(캐시 일관성·노드 간 동기화)이 있으면 N이 커질 때 오히려 느려질 수 있다. 그것은 USL이 다룬다. USL에서 락 경합 같은 줄서기는 α(포화의 원인), 역행은 β(일관성 비용)로 나뉜다(→ [21-scaling-principles](../21-scaling-principles/2-summary.md)).
 
 ### 실험 1: Amdahl 예측 vs 실측 (코어 2개)
 
-- CPU만 쓰는 일(64비트 곱셈·덧셈 반복)을 직렬 비율 s만큼 한 스레드로, 나머지를 P개 스레드로 나눠 실행한다. 7회 중앙값.
+- CPU만 쓰는 일(64비트 곱셈·덧셈 반복)을 직렬 비율 s만큼 한 스레드로, 나머지를 P개 스레드로 나눠 실행한다. 7회 중앙값. 이 실험의 s는 §3 식의 배율 s가 아니라 직렬 비율이다 — §3의 기호로는 p = 1 − (직렬 비율), 배율 = P다.
 
 ```java
 static double run(double s, int p, long total) throws Exception {
@@ -186,12 +186,12 @@ Gregg의 methodology 페이지(brendangregg.com/methodology.html)가 이름 붙�
 
 ```text
 문제:      주문 API p99 1.2s (SLO 400ms), 2026-09-28 배포 이후
-기준선:    k6 open 200 rps, 10분, p50 80ms / p99 1.2s / 오류 0.1%  (환경: …)
+베이스라인: k6 open 200 rps, 10분, p50 80ms / p99 1.2s / 오류 0.1%  (환경: …)
 USE 결과:  CPU 40%, DB 풀 활성 20/20 + 대기 스레드 35 (포화), GC 멈춤 p99 15ms
 가설:      DB 풀 포화가 p99를 만든다. 풀 대기 시간 ≈ p99 - p50
 예측:      느린 쿼리 X(전체 DB 시간의 70%)를 인덱스로 5배 빠르게 → DB 시간 56% 감소
 변경 1개:  인덱스 추가(그 외 동일)
-재측정:    같은 조건 3회 — p99 범위 …, 기준선 범위 …
+재측정:    같은 조건 3회 — p99 범위 …, 베이스라인 범위 …
 다음 병목: …
 ```
 
@@ -214,7 +214,7 @@ hikaricp_connections_pending
 histogram_quantile(0.99, sum by (le) (rate(hikaricp_connections_acquire_seconds_bucket[5m])))
 ```
 
-- 위 HikariCP 지표 이름은 Micrometer 연동 기준의 예다. 히스토그램 버킷 노출 여부는 설정에 따른다 [?].
+- 위 HikariCP 지표 이름은 Micrometer 연동 기준이다. HikariCP는 획득 시간(`hikaricp.connections.acquire`)을 히스토그램 설정 없는 Timer로 등록한다(HikariCP 소스 `MicrometerMetricsTracker`, 2026-12-23 열람). 그래서 `_bucket` 시계열은 기본으로 나오지 않고, 레지스트리 쪽에서 백분위 히스토그램이나 SLO 버킷을 켜야 나온다(16 「적용」 3의 Spring Boot 설정과 같은 방식).
 - 풀 크기와 타임아웃의 기초는 [database/21-connection-pooling](../../database/21-connection-pooling/2-summary.md).
 
 ### 3. 어디부터 고칠지 — Amdahl로 순위 매기기

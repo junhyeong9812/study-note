@@ -216,6 +216,7 @@ Lucene `BM25Similarity`(Elasticsearch 기본 similarity)의 식:
 
 - PostgreSQL 17 `ts_rank`는 "일치하는 lexeme의 빈도"로 매긴다. `ts_rank_cd`는 근접도(cover density)를 더한다.
 - 문서: 두 함수 모두 **전역 정보(문서 빈도 등)를 쓰지 않는다**. 그래서 idf가 없다.
+- 문서 길이를 점수에 반영할지는 두 함수의 `normalization` 인자(비트마스크)로 고른다. 기본값 0은 길이를 무시한다(12.3.3 Ranking Search Results).
 
 ```text
   (예시, PostgreSQL 17.11)

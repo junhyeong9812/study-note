@@ -84,12 +84,12 @@ JVM은 시작할 때마다 같은 일을 다시 한다.
 | AppCDS·동적 아카이브 | 앱 클래스까지 | JEP 310(JDK 10)·JEP 350(JDK 13) | `-XX:ArchiveClassesAtExit`로 훈련 실행 |
 | AOT 캐시 | 클래스를 **로드·링크된 상태로** | JEP 483(JDK 24) | 훈련 실행 → 캐시 생성 → 운영 실행 |
 | + 메서드 프로파일 | JIT 프로파일 | JEP 515(JDK 25) | 시작 직후부터 JIT가 프로파일을 쓴다 |
-| + 컴파일된 코드 | 기계어 | JEP 544(열람 시 Targeted, Release 28) | 운영에서 워크로드가 바뀌면 다시 JIT |
+| + 컴파일된 코드 | 기계어 | JEP 544(2026-12 열람 시 Completed, Release 28 — JDK 28의 GA 일정은 2027-03) | 운영에서 워크로드가 바뀌면 다시 JIT |
 
 - JEP 483의 수치(원문 그대로)
   - Stream API를 쓰는 짧은 프로그램(약 600개 JDK 클래스): JDK 23에서 0.031초 → JDK 24 AOT 캐시로 0.018초(42%), 캐시 11.4MB.
   - Spring PetClinic 3.2.0(시작 시 약 21,000 클래스): 4.486초 → 2.604초(42%), 캐시 130MB.
-- 조건(JEP 483): 훈련과 운영이 같은 JDK 릴리스·하드웨어 아키텍처·OS, 일관된 클래스패스(운영은 뒤에 덧붙이기만 가능), **클래스패스에는 JAR만**(디렉터리 불가). 사용자 정의 클래스 로더가 읽은 클래스는 캐시하지 않는다. 캐시를 못 쓰면 경고만 내고 계속 실행한다.
+- 조건(JEP 483): 훈련과 운영이 같은 JDK 릴리스·하드웨어 아키텍처·OS, 일관된 클래스패스(운영은 뒤에 덧붙이기만 가능), **클래스패스에는 JAR만**(디렉터리 불가), 일관된 모듈 옵션. GC와 main 클래스는 달라도 된다. 사용자 정의 클래스 로더가 읽은 클래스는 캐시하지 않는다. 캐시를 못 쓰면 경고만 내고 계속 실행한다.
 - 네이티브 이미지와 달리 **열린 세계**를 유지한다. 리플렉션·동적 로딩이 그대로 되고, 최고 성능은 여전히 JIT가 낸다.
 
 ### 5. 트레이드오프 — 시작 vs 최고 처리량 vs 빌드 비용
@@ -276,7 +276,7 @@ java -XX:SharedArchiveFile=app.jsa -Xlog:class+load -jar app.jar | grep -c "shar
 - 근거
   - GraalVM Native Image 레퍼런스 매뉴얼 — 개요(정적 분석 → 컴파일 = build time) <https://www.graalvm.org/latest/reference-manual/native-image/> · Basics(closed-world assumption, 빌드 때 초기화, 이미지 힙) <https://www.graalvm.org/latest/reference-manual/native-image/basics/> · Reachability Metadata(상수 인자, `reachability-metadata.json`, `MissingReflectionRegistrationError`, `--exact-reachability-metadata`) <https://www.graalvm.org/latest/reference-manual/native-image/metadata/> · Collecting Metadata Automatically(tracing agent) <https://www.graalvm.org/latest/reference-manual/native-image/metadata/AutomaticMetadataCollection/> · Build Output(Peak RSS, dedicated 모드 85%·30GiB) <https://www.graalvm.org/latest/reference-manual/native-image/overview/BuildOutput/> · PGO <https://www.graalvm.org/latest/reference-manual/native-image/optimizations-and-performance/PGO/>
   - Spring Boot "Introducing GraalVM Native Images"(JVM과의 차이, 닫힌 세계 제약, Spring AOT 산출물) <https://docs.spring.io/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images.html>
-  - JEP 483(JDK 24) <https://openjdk.org/jeps/483> · JEP 515(JDK 25) <https://openjdk.org/jeps/515> · JEP 514(JDK 25) <https://openjdk.org/jeps/514> · JEP 544(열람 시 Targeted, Release 28) <https://openjdk.org/jeps/544> · JEP 310(JDK 10) <https://openjdk.org/jeps/310> · JEP 350(JDK 13) <https://openjdk.org/jeps/350>
+  - JEP 483(JDK 24) <https://openjdk.org/jeps/483> · JEP 515(JDK 25) <https://openjdk.org/jeps/515> · JEP 514(JDK 25) <https://openjdk.org/jeps/514> · JEP 544(2026-12 열람 시 Completed, Release 28) <https://openjdk.org/jeps/544> · JEP 310(JDK 10) <https://openjdk.org/jeps/310> · JEP 350(JDK 13) <https://openjdk.org/jeps/350>
   - `java` 도구 문서(JDK 21) — `-Xshare`, `-XX:ArchiveClassesAtExit`, `-XX:SharedArchiveFile`, 기본 CDS 아카이브(핵심 클래스 약 1300개), "Restrictions on Class Path and Module Path"(비어 있지 않은 디렉터리 금지) <https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html>
 - 실험 목록(i7-13700HX, `eclipse-temurin:21-jdk` 21.0.12, `--cpus=2 --network none`)
   - 실험 1: `HelloStream` — CDS 끔 / 기본 / AppCDS(동적 아카이브), 각 10회 × 2묶음(+ 점검 재실행 2묶음), `-Xlog:class+load` 클래스 수. 디렉터리 클래스패스 실패 메시지

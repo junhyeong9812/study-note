@@ -60,7 +60,7 @@
   - CSS 배경 등 늦은 발견: 이미지 요청 328ms, LCP 560ms — preload로 18ms·376ms([13-4](../13-critical-path-and-resource-loading/2-summary.md)).
   - preload 남발: 안 쓰는 preload 5장 → LCP 0.63s → 1.55s([13-2](../13-critical-path-and-resource-loading/2-summary.md)).
 - 요소 렌더 지연(자원은 왔는데 그려지지 않음)
-  - 텍스트 LCP가 폰트를 기다림: 15 실험 B, LCP 2016~2020ms([15-1](../15-web-font-loading/2-summary.md)).
+  - 텍스트 LCP가 폰트를 기다림: 15 실험에서 Chrome `auto`는 2초까지 글자가 안 보였고 LCP가 2.02초로 밀렸다(15의 실험 B 2016~2020ms — [15-1](../15-web-font-loading/2-summary.md)).
   - JS가 돌아야 그려짐(CSR): FCP·LCP 3.7~4.4초([10-3](../10-rendering-strategies/2-summary.md)).
 
 ### 8. 문구 검색이 0건인 이유

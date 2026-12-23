@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 같은 한 줄이 두 가지로 펼쳐진다 (예측)
+1. 같은 한 줄이 두 가지로 펼쳐진다 (예측)
 
 ```java
 static int sumArray(int[] a) {
@@ -25,7 +25,7 @@ static int sumIterable(List<Integer> a) {
 - `Iterable` 쪽에서 원소 하나당 불리는 **메서드는 몇 개**이며 각각 무엇인가?
 - 배열 쪽에서 **길이는 몇 번** 재는가 — 루프 안인가 밖인가?
 
-### 2. `null` 을 순회하면 메시지가 달라진다 (예측)
+2. `null` 을 순회하면 메시지가 달라진다 (예측)
 
 ```java
 int[] none = null;
@@ -40,7 +40,7 @@ for (String s : none2) System.out.println(s);
 - 그 차이는 1번의 답과 어떻게 이어지는가?
 - 이 메시지는 어느 JDK 버전부터 이런 형태인가?
 
-### 3. 순회 중에 컬렉션을 고치면 (예측)
+3. 순회 중에 컬렉션을 고치면 (예측)
 
 ```java
 List<String> l = new ArrayList<>(List.of("a", "b", "c", "d"));
@@ -55,7 +55,7 @@ for (String s : l3) if (s.equals("a")) l3.add("z");    // (b)
 - 그 예외를 던지는 조건을 코드 한 줄로 쓰면 무엇인가?
 - `remove` 만 위험한가, 아니면 `add` 도 위험한가 — 그 기준을 무엇이라 부르는가?
 
-### 4. ★ 끝에서 두 번째를 지웠다 (예측)
+4. ★ 끝에서 두 번째를 지웠다 (예측)
 
 ```java
 List<String> l = new ArrayList<>(List.of("a", "b", "c", "d"));
@@ -69,7 +69,7 @@ System.out.println(l);
 - 3번은 터지는데 이것은 안 터지는 **정확한 이유**는 무엇인가(`ArrayList$Itr` 의 어느 메서드 때문인가)?
 - `ConcurrentModificationException` 의 javadoc 은 이 상황에 대해 무엇이라 적었는가?
 
-### 5. 배열을 순회하면서 그 배열을 고치면 (예측)
+5. 배열을 순회하면서 그 배열을 고치면 (예측)
 
 ```java
 int[] arr = { 5, 2, 8, 1 };
@@ -83,7 +83,7 @@ System.out.println(sb + "/ " + Arrays.toString(arr));
 - 루프 안에서 배열을 **더 길게** 만들 수는 있는가?
 - 이 동작이 컬렉션에서의 습관과 어긋나는 지점은 어디인가?
 
-### 6. 안전하게 지우는 두 가지 (왜)
+6. 안전하게 지우는 두 가지 (왜)
 
 ```java
 for (Iterator<String> it = l.iterator(); it.hasNext(); ) if (it.next().equals("b")) it.remove();
@@ -95,7 +95,7 @@ l2.removeIf(s -> s.equals("b"));
 - 여러 원소를 지울 때 `Iterator.remove()` 와 `removeIf` 중 어느 쪽이 유리한가?
 - `it.remove()` 를 `it.next()` 없이 먼저 부르면 무엇이 나오는가?
 
-### 7. 레이블 없는 `break` 가 만드는 버그 (예측)
+7. 레이블 없는 `break` 가 만드는 버그 (예측)
 
 ```java
 static final int[][] GRID = { {5,2,8}, {1,7,8}, {3,8,4} };
@@ -116,7 +116,7 @@ static String plainBreak(int target) {          // break;
 - 두 출력의 **방문 횟수**는 각각 몇인가?
 - 이 버그가 테스트를 통과해 버리는 조건은 무엇인가?
 
-### 8. `continue` 와 `continue 레이블` (예측)
+8. `continue` 와 `continue 레이블` (예측)
 
 ```java
 // (a)
@@ -136,7 +136,7 @@ for (int r = 0; r < GRID.length; r++) {
 - `continue 레이블` 은 바깥 루프의 **어느 지점**으로 가는가?
 - `break 레이블` 과 `continue 레이블` 이 붙을 수 있는 대상의 **차이**는 무엇인가?
 
-### 9. 레이블의 경계 넷 — 어기면 무엇이 출력되나 (경계)
+9. 레이블의 경계 넷 — 어기면 무엇이 출력되나 (경계)
 
 ```java
 // (a)
@@ -157,7 +157,7 @@ loop: for (int i = 0; i < 2; i++) { loop: for (int j = 0; j < 2; j++) break loop
 - (c)의 에러가 "변수를 못 찾음"이 아닌 이유는 무엇인가?
 - (d)가 금지된 이유를 한 문장으로 말하면 무엇인가?
 
-### 10. 향상된 `for` 의 대상 조건 (경계)
+10. 향상된 `for` 의 대상 조건 (경계)
 
 ```java
 // (a)
@@ -174,7 +174,7 @@ for (int x : new Bag()) System.out.println(x);
 - (a)를 고치는 방법 셋은 무엇인가?
 - (b)의 `Bag` 을 순회 가능하게 만들려면 무엇을 해야 하는가?
 
-### 11. 루프 변수에 대입하면 (예측)
+11. 루프 변수에 대입하면 (예측)
 
 ```java
 int[] arr = { 5, 2, 8, 1 };
@@ -190,14 +190,14 @@ for (StringBuilder sb : list) sb = new StringBuilder("z");
 - 이 비대칭을 설명하는 정본 주제는 어디인가?
 - `for (final String s : list)` 처럼 `final` 을 붙일 수 있는가?
 
-### 12. 어디까지가 언어 보장인가 (경계)
+12. 어디까지가 언어 보장인가 (경계)
 
 - "컬렉션을 순회 중에 고치면 `ConcurrentModificationException` 이 난다" — 이 문장은 참인가?
 - `modCount` 를 쓰는 것은 **의무인가 선택인가** — 근거는 어디에 있는가?
 - 스택 트레이스의 `ArrayList.java:1095` 같은 **줄 번호**는 버전 간에 같았는가?
 - CME 를 던지지 **않는** 컬렉션을 하나 들면 무엇이며, 그 대가는 무엇인가?
 
-### 13. 정본 경계 (연결)
+13. 정본 경계 (연결)
 
 - 이 주제와 **43번**(`Iterator`·fail-fast)·**05번**(배열)·**03번**(값 전달)의 경계는 각각 어디인가?
 - 레이블 `break` 대신 쓸 수 있는 수단 셋은 무엇이며, 각각 언제 나은가?

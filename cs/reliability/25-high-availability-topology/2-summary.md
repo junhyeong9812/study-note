@@ -182,7 +182,7 @@ GitHub 사후 분석(2018-10-30, Jason Warner) 원문 요지:
 ## 쓰이는 자료구조·알고리즘
 
 - **헬스 판정 상태 기계** — HEALTHY/SUSPECT/DOWN + 연속 실패·성공 카운터(위 실험). 슬라이딩 윈도("최근 10번 중 6번 실패")로 바꾸면 성공 한 번에 카운터가 초기화되지 않아, 연속이 아닌 간헐 실패도 창 안에 쌓이면 DOWN으로 잡는다.
-- **과반 쿼럼** — N대 중 ⌊N/2⌋+1. 두 과반은 한 대 이상 겹친다는 산술 성질을 이용한다. 짝수 대수는 1:1 분할에서 아무도 과반이 못 된다([distributed/09-quorums](../../distributed/09-quorums/2-summary.md)).
+- **과반 쿼럼** — N대 중 ⌊N/2⌋+1. 두 과반은 한 대 이상 겹친다는 산술 성질을 이용한다. 짝수 대수는 반반으로 갈리면(예: 4대가 2:2) 어느 쪽도 과반이 못 된다([distributed/09-quorums](../../distributed/09-quorums/2-summary.md)).
 - **임기·에포크 번호, 펜싱 토큰** — 단조 증가 번호로 옛 주를 거절([distributed/12-coordination-and-fencing](../../distributed/12-coordination-and-fencing/2-summary.md)).
 - **리스(lease)** — 기한이 있는 주인 자격. 갱신을 못 하면 스스로 내려온다.
 - **위상 분산 제약** — 복제본을 장애 도메인(존 레이블)에 고르게 흩는 스케줄링 규칙. Kubernetes `topologySpreadConstraints`(`maxSkew`·`topologyKey: topology.kubernetes.io/zone`).
@@ -264,8 +264,8 @@ kubectl get nodes -L topology.kubernetes.io/zone
 
 - 현상: 페일오버는 됐는데 새 주가 부하를 못 버티고 같이 쓰러진다.
 - 보이는 형태: 승격 직후 CPU·커넥션 포화, 연쇄 실패. Active-Active인데 평소 사용률이 50%를 넘던 2대 구성.
-- 원인: 대기 노드가 작거나 설정이 다르다. (N−1)/N 규칙 위반.
-- 대처: 대기 노드를 같은 사양으로, 정기 전환 훈련으로 검증. 사용률 경보 기준을 (N−1)/N 아래로.
+- 원인: 대기 노드가 작거나 설정이 다르다. (N−1)/N 규칙 위반. 승격 직후 클라이언트가 한꺼번에 다시 붙는 커넥션 재수립 폭주.
+- 대처: 대기 노드를 같은 사양으로, 정기 전환 훈련으로 검증. 사용률 경보 기준을 (N−1)/N 아래로. 재연결에는 지터·백오프를 둔다([06-retry-backoff-jitter](../06-retry-backoff-jitter/2-summary.md)).
 
 ## 핵심 문장
 
@@ -291,6 +291,6 @@ kubectl get nodes -L topology.kubernetes.io/zone
   - GitHub, "October 21 post-incident analysis", 2018-10-30 <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/>
   - Kubernetes 문서 "Liveness, Readiness, and Startup Probes"(probe 기본값) <https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/>, "Pod Topology Spread Constraints" <https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/>
   - AWS EC2 사용자 안내서 "Regions and Zones"(AZ = 리전 안의 격리된 위치) <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html>
-  - AWS 백서 "Disaster Recovery of Workloads on AWS"(그림 6 전략별 RPO/RTO, "Detection" 절: 깊은 헬스체크·불필요한 페일오버의 위험) <https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html>
+  - AWS 백서 "Disaster Recovery of Workloads on AWS"(그림 6 전략별 RPO/RTO) <https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html> · 같은 백서의 "Detection" 쪽(깊은 헬스체크·불필요한 페일오버의 위험) <https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/detection.html>
 - 실험 목록
   - E25: Node 주 노드 + Java 판정기(0.5초 간격·0.3초 타임아웃, 임계값 1·3·6) — `docker pause` 1.2초·2.5초, `docker kill`. 3회 실행. 코드 scratchpad `rel/23/e25/{health.js,HealthFsm.java,run25.sh}`, 일회용 컨테이너 `sn-rl-w23-{primary,checker}`

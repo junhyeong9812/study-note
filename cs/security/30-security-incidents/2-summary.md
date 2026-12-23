@@ -106,7 +106,7 @@
 ```text
   공개(US-CERT) ──알림──▶ 낡은 수신자 목록 ──✗──▶ 포털 담당자 (못 받음)
                 └──스캔──▶ 포털을 못 찾음 ───────────────────────────────▶ 패치 안 됨
-  공격자: 3/10 스캔 → 5/13 진입 → DB 3개 → 평문 자격 증명 → DB 48개 → 질의 ~9,000건 → 조금씩 반출
+  공격자: 3/10 스캔·명령 실행 확인(반출 없음) → 5/13 별도 사건으로 진입 → DB 3개 → 평문 자격 증명 → DB 48개 → 질의 ~9,000건 → 조금씩 반출
   탐지:   검사 장비는 있었지만 인증서 만료로 암호화 트래픽 미검사(~10개월) → 7/29 인증서 교체 후에야 발견
 ```
 
@@ -174,7 +174,7 @@
 
 | 층 | 통제 | leaf |
 |---|---|---|
-| 진입 | 서버발 요청의 목적지 허용 목록, 메타데이터·사설 대역 차단, egress 정책 | [22](../22-ssrf/2-summary.md) · [network/48](../../network/48-firewalls-and-network-policy/2-summary.md) |
+| 진입 | 서버발 요청의 목적지 허용 목록, 메타데이터·사설 대역 차단, egress(서버에서 밖으로 나가는 트래픽) 정책 | [22](../22-ssrf/2-summary.md) · [network/48](../../network/48-firewalls-and-network-policy/2-summary.md) |
 | 자격 증명 | IMDSv2 필수(토큰 + 작은 홉 제한) | [22](../22-ssrf/2-summary.md) 적용 4 |
 | 피해 반경 | 역할마다 필요한 버킷만(최소 권한), 데이터 버킷 접근은 그 서비스 역할로 한정 | [01](../01-security-principles/2-summary.md) · [15](../15-access-control-models/2-summary.md) |
 | 탐지 | 역할이 평소 쓰지 않는 API(버킷 나열)·TOR 출구 출처에 알람 — 공소장 ¶13은 "the *****-WAF-Role account does not, in the ordinary course of business, invoke the List Buckets Command"라고 적는다 | [26](../26-security-logging-and-audit/2-summary.md) |
@@ -203,7 +203,7 @@
 - Apache 보안 페이지: 영향 판 `[2.0-beta9, 2.3.1) ∪ [2.4, 2.12.2) ∪ [2.13.0, 2.15.0)`, "Applications using only the log4j-api JAR file without the log4j-core JAR file are not impacted". 발견자는 Alibaba Cloud Security Team의 Chen Zhaojun.
 - 후속 CVE가 이어졌다(CVE-2021-45046·45105·44832 — 판별 정리는 [23](../23-deserialization-and-parser-attacks/2-summary.md) 적용 4). 마지막 CVE-2021-44832의 수정판을 NVD는 "2.17.1, 2.12.4, and 2.3.2"로, 2026-10-07에 연 Apache 보안 페이지는 2.17.0(Java 8 이상)·2.12.3·2.3.1로 적어 두 출처가 다르다. Java 8 이상에서 2.17.1 이상이면 두 기준을 모두 만족한다.
 - CSRB의 평가
-  - "there is no comprehensive 'customer list' for Log4j, or even a list of where it is integrated as a sub-system" — 방어자는 어디에 Log4j를 쓰는지부터 찾아야 했다.
+  - "there is no comprehensive 'customer list' for Log4j, or even a list of where it is integrated as a sub-system" — 방어자는 어디에 Log4j를 쓰는지부터 찾아야 했다. 보고서는 이어 나온 추가 취약점이 혼란과 "patching fatigue"를 키웠고, 방어자가 연구자의 스캔과 공격자의 스캔을 가르기 어려웠다고도 적는다.
   - 한 연방 부처는 대응에 33,000시간을 썼다고 보고했다.
   - 악용은 "occurred at lower levels than many experts predicted"였고, 위원회는 그 시점까지 중요 기반 시설에 대한 중대한 Log4j 기반 공격을 알지 못했다.
   - "The Board assesses that Log4j is an 'endemic vulnerability' and that vulnerable instances of Log4j will remain in systems for many years to come, perhaps a decade or longer."
@@ -222,7 +222,7 @@
 
 - 원리 leaf: [23](../23-deserialization-and-parser-attacks/2-summary.md) 4절·장애 1. 23의 실험은 JNDI 없이 무해한 `${java:version}`·`${sys:…}`만으로, log4j-core 2.14.1이 로그 메시지 안의 lookup을 실행하고 2.24.3은 하지 않음을 보였다.
 - 해석: [18-injection](../18-injection/2-summary.md)과 같은 모양이다. 파라미터 바인딩(`{}`)으로 데이터를 넣었는데도, 바인딩 **뒤의** 문자열을 다시 해석하는 단계가 있었다. 데이터와 명령의 문맥 분리가 한 단계 뒤에서 깨졌다.
-- 해석: 피해가 커진 이유는 결함의 크기보다 **분포**다. "사용자 입력을 로그에 남기는 거의 모든 경로"가 입구였고, log4j-core는 직접 고르지 않은 전이 의존성·셰이딩된 jar로 퍼져 있었다(CSRB의 "customer list" 부재).
+- 해석: 피해가 커진 이유는 결함의 크기보다 **분포**다. "사용자 입력을 로그에 남기는 거의 모든 경로"가 입구였고, log4j-core는 직접 고르지 않은 전이 의존성·셰이딩된 jar(셰이딩 — 의존 라이브러리의 클래스를 자기 jar 안에 합쳐 넣는 것, 패키지 이름을 바꾸기도 한다)로 퍼져 있었다(CSRB의 "customer list" 부재).
 
 #### 실험: 배포물 안의 log4j-core 판 찾기 (`JarInventory.java`)
 
@@ -261,7 +261,7 @@ log4j-core 발견 3건 (jar 파일 이름에 log4j가 없는 것 포함)
 
 - 관찰: 파일 이름이 `billing-service.jar`·`vendor-sdk-shaded.jar`처럼 log4j와 무관해도 안의 메타데이터로 찾았다. fat jar 안의 중첩 jar도 한 단계 들어가 찾았다.
 - 관찰: `log4j-api`만 든 `report-tool.jar`는 목록에 없다. Apache 페이지대로 api만 쓰는 앱은 이 CVE와 무관하다.
-- 한계: 셰이딩 도구가 `pom.properties`를 지우거나 패키지 이름을 바꾸면 이 방법으로는 못 찾는다. 그때는 클래스 이름·내용 해시로 찾는 도구가 필요하다. 비교 기준 2.17.1은 Java 8 이상 기준이다. Java 7·6용 보안 판(2.12.x·2.3.x 계열)은 따로 판정해야 하는데 이 코드는 그것을 "미만"으로 표시한다.
+- 한계: 셰이딩 도구가 `pom.properties`를 지우거나 패키지 이름을 바꾸면 이 방법으로는 못 찾는다. 그때는 클래스 이름·내용 해시로 찾는 도구가 필요하다. 또 위 코드는 안에 든 항목의 이름이 `.jar`로 끝날 때만 열고 들어간다 — `.war`·`.ear`나 컨테이너 이미지 레이어처럼 jar가 아닌 꼴로 든 것은 보지 않는다. 비교 기준 2.17.1은 Java 8 이상 기준이다. Java 7·6용 보안 판(2.12.x·2.3.x 계열)은 따로 판정해야 하는데 이 코드는 그것을 "미만"으로 표시한다.
 - 해석: 빌드 때 SBOM을 만들어 두면 이 스캔은 "질의"가 된다([25](../25-supply-chain-security/2-summary.md)). CSRB 권고에도 SBOM 도구·채택 개선이 들어 있다(권고 12 "Improve Software Bill of Materials (SBOM) tooling and adoptability").
 
 #### 막았을 통제 (해석)
@@ -312,7 +312,7 @@ log4j-core 발견 3건 (jar 파일 이름에 log4j가 없는 것 포함)
 | 층 | 통제 | leaf |
 |---|---|---|
 | 빌드 | 릴리스 tarball 대신 저장소 태그에서 빌드, tarball과 태그의 소스 대조, 재현 빌드(독립 빌드 결과물끼리 비교) | [25](../25-supply-chain-security/2-summary.md) |
-| 도입 속도 | 갓 나온 판을 바로 쓰지 않음(`minimumReleaseAge`), 개발판(sid·rawhide)과 운영 분리 — 실제로 안정판 대부분은 영향 밖이었다 | [25](../25-supply-chain-security/2-summary.md) |
+| 도입 속도 | 갓 나온 판을 바로 쓰지 않음(Renovate의 `minimumReleaseAge` 같은 설정), 개발판(sid·rawhide)과 운영 분리 — 실제로 안정판 대부분은 영향 밖이었다 | [25](../25-supply-chain-security/2-summary.md) |
 | 의존성 표면 | sshd 같은 민감 프로세스에 불필요한 라이브러리를 링크하지 않음(해석 — 경로는 배포판 패치의 libsystemd였다) | [01](../01-security-principles/2-summary.md) |
 | 대응 | 영향 판 목록화 → 오염 안 된 판으로 롤백(CISA 권고 5.4.6) | [25](../25-supply-chain-security/2-summary.md) |
 
@@ -343,7 +343,7 @@ log4j-core 발견 3건 (jar 파일 이름에 log4j가 없는 것 포함)
 
 ```text
   ① 진입 결함은 무엇인가                → leaf 원리 (24·25·22·23)
-  ② 공개부터 악용까지, 악용부터 탐지까지 → 시간이 어디서 갔나 (Equifax: 3/8 공개 → 5/13 진입 → 7/29 탐지, 약 76일)
+  ② 공개부터 악용까지, 악용부터 탐지까지 → 시간이 어디서 갔나 (Equifax: 3/8 공개 → 3/10 첫 접근 → 5/13 추출 시작 → 7/29 탐지, 약 76일)
   ③ 무엇이 피해 반경을 정했나            → 권한·분리·자격 증명 저장 (진입 결함과 다른 통제)
   ④ 탐지는 누가 했나                    → 내부 통제인가, 외부·우연인가
   ⑤ "우리 시스템이면?"                  → ①~④를 우리 자산 목록·권한·알람에 대입

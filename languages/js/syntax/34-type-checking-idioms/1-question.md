@@ -10,7 +10,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 앞 편들이 잰 판정 조각 (연결) ★★★
+1. 앞 편들이 잰 판정 조각 (연결) ★★★
 
 - ★★★ 15번에서 `instanceof` 는 무엇을 보았나? `static [Symbol.hasInstance]() { return true; }` 를 달면 `'a string' instanceof K2` 는?
 - ★★★ 16번에서 `Object.create(Account.prototype)` 에 `instanceof Account` 와 `#balance in` 은 각각?
@@ -18,7 +18,7 @@
 - ★★ 22번에서 `Symbol.toStringTag` 는 브랜드 태그를 몇 칸 중 몇 칸 바꿨나?
 - ★ 01번에서 `typeof null` 은?
 
-### 2. 타입 다섯 × 조건 다섯 × 방법 다섯 — node `vm` (예측) ★★★ 이 주제의 축
+2. 타입 다섯 × 조건 다섯 × 방법 다섯 — node `vm` (예측) ★★★ 이 주제의 축
 
 ```js
 // js32b-34-h-realm-core.js
@@ -112,13 +112,13 @@ realmGrid((src) => vm.runInNewContext(src), (v) => util.types.isNativeError(v), 
 - ★★★ `toString tag` 열에서 `*` 가 붙는 칸은 어디인가? `Promise` 행은 다른 타입과 같은가?
 - ★★ 방법별 · 조건별 집계 줄과 마지막 줄의 수는?
 
-### 3. 같은 소스의 `[2]` — 트랩 없는 `Proxy` (예측) ★★
+3. 같은 소스의 `[2]` — 트랩 없는 `Proxy` (예측) ★★
 
 - ★★★ `Array` 행과 `Error` 행의 둘째 열(`isArray/isError`)은 각각?
 - ★★ `toString tag` 열이 `y` 인 행은?
 - ★ `slot via method` 열은?
 
-### 4. 같은 격자를 Chrome 151 iframe 에서 (예측) ★★★
+4. 같은 격자를 Chrome 151 iframe 에서 (예측) ★★★
 
 ```js
 // js32b-34b-realm-grid.web.js
@@ -131,7 +131,7 @@ realmGrid((src) => frame.contentWindow.eval(src), (v) => Error.isError(v), "Erro
 - ★★★ node 판과 다른 줄이 있나? 있다면 어느 줄인가?
 - ★★ 마지막 줄의 수는?
 
-### 5. 배열처럼 보이는 것들 (예측) ★★
+5. 배열처럼 보이는 것들 (예측) ★★
 
 ```js
 // js32b-34c-array-edges.js
@@ -158,25 +158,25 @@ for (const [label, v] of items) {
 - ★★ `argsOf(1, 2)` · `new Uint8Array(2)` 행의 브랜드는?
 - ★ `typeof` 열에서 `"object"` 가 아닌 행은?
 
-### 6. `instanceof` 는 사슬에서 무엇을 찾나 (왜) ★★★
+6. `instanceof` 는 사슬에서 무엇을 찾나 (왜) ★★★
 
 - ★★★ `OrdinaryHasInstance` 는 사슬의 객체를 무엇과 무엇으로 견주나?
 - ★★ 다른 realm 에서 만든 배열의 사슬에는 어느 `Array.prototype` 이 있나?
 - ★★ 덕 타이핑은 다른 realm 의 값에서 무엇을 보게 되나?
 
-### 7. `Object.prototype.toString` 은 명찰을 어디서 만드나 (왜) ★★
+7. `Object.prototype.toString` 은 명찰을 어디서 만드나 (왜) ★★
 
 - ★★★ `Object.prototype.toString` 의 `builtinTag` 목록에는 무엇이 있고, 무엇이 없나?
 - ★★ `Promise` 의 `[object Promise]` 는 어디에서 오나? 그래서 프로토타입을 바꾸거나 `Object.create` 하면?
 - ★ 프록시로 감싼 `Promise` 의 태그 칸(3번)도 같은 까닭으로 설명되나?
 
-### 8. 묻고 싶은 것마다 무엇을 쓰나 (연결) ★★★
+8. 묻고 싶은 것마다 무엇을 쓰나 (연결) ★★★
 
 - ★★★ 「배열인가」「오류인가」「`Date` 인가」「내 클래스가 만들었나」를 각각 무엇으로 묻나?
 - ★★ `instanceof` 가 맞는 질문은 무엇인가?
 - ★★ 덕 타이핑이 맞는 질문은? 언어 자신이 덕 타이핑을 쓰는 자리는?
 
-### 9. 이 편이 확인하지 않은 것 (경계) ★★
+9. 이 편이 확인하지 않은 것 (경계) ★★
 
 - ★★ `vm.runInNewContext` 가 만든 것이 명세의 realm 과 같은 것인지 이 문서는 확인했나? 무엇을 관찰했나?
 - ★★ node 판의 오류 슬롯 열은 어느 함수로 물었고, 그것은 ECMA-262 인가?

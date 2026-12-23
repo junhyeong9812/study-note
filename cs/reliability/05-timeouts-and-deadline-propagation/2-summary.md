@@ -26,7 +26,7 @@
 
 기초(타임아웃 ≠ 데드라인, 고아 작업, 진입점·스레드·DB·외부·큐 계층별 전파, 취소가 닿지 않는 곳)는 원본 [ops-patterns/deadline-propagation](../../ops-patterns/deadline-propagation/2-summary.md) §1~§4에 자세하다.\
 층별 예산 그림은 [systems/server-design/06-resilience.md](../../systems/server-design/06-resilience.md) §2 「타임아웃 — 모든 것의 출발점」에 있다.\
-이 노트는 (1) 정렬 규칙 (2) gRPC가 데드라인을 **선로에 싣는 방식** (3) 서버가 질 책임을 1차 출처로 확인하고, 세 가지 전파 방식을 실험으로 비교한다.\
+이 노트는 (1) 정렬 규칙 (2) gRPC가 데드라인을 **선로에 싣는 방식**(선로 = wire, 네트워크로 실제 오가는 헤더·바이트) (3) 서버가 질 책임을 1차 출처로 확인하고, 세 가지 전파 방식을 실험으로 비교한다.\
 예산을 단계에 나누는 설계는 [08-time-budget-allocation](../08-time-budget-allocation/2-summary.md), 작업을 실제로 멈추는 법은 [09-cancellation-propagation](../09-cancellation-propagation/2-summary.md)에서 깊게 다룬다.
 
 ## 동작·원리

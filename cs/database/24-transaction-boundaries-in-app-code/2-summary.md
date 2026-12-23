@@ -176,8 +176,8 @@ DB 트랜잭션은 `BEGIN … COMMIT` 사이다. 앱 코드에서는 그 경계�
 ```
 
 - 로컬 재현(예시, PostgreSQL 17.11 + pgjdbc 42.7.8): readOnly 메서드에서 INSERT → `UncategorizedSQLException: ERROR: cannot execute INSERT in a read-only transaction`.
-- Hibernate 쪽은 Spring 6.2 소스 `HibernateJpaDialect.prepareFlushMode`가 readOnly면 `FlushMode.MANUAL`로 바꾸고, 트랜잭션 로컬 EntityManager면 `session.setDefaultReadOnly(true)`를 부른다.
-  - 같은 `HibernateJpaDialect.beginTransaction`은 readOnly면 JDBC 커넥션에도 `DataSourceUtils.prepareConnectionForTransaction`으로 읽기 전용을 건다(`prepareConnection` 기본 true이고 커넥션 해제 모드가 ON_CLOSE일 때). 이 경우 pgjdbc 경로의 `BEGIN READ ONLY`도 함께 적용된다.
+- Hibernate 쪽은 Spring 6.2 소스 `HibernateJpaDialect.prepareFlushMode`가 readOnly면 `FlushMode.MANUAL`로 바꾼다. 이것을 부르는 `beginTransaction`은 트랜잭션 로컬 EntityManager이고 readOnly면 `session.setDefaultReadOnly(true)`도 부른다.
+  - 같은 `beginTransaction`은 readOnly면 JDBC 커넥션에도 `DataSourceUtils.prepareConnectionForTransaction`으로 읽기 전용을 건다(`prepareConnection` 기본 true이고 커넥션 해제 모드가 ON_CLOSE일 때). 이 경우 pgjdbc 경로의 `BEGIN READ ONLY`도 함께 적용된다.
 - `DataSourceTransactionManager.setEnforceReadOnly(true)`면 `SET TRANSACTION READ ONLY` 문을 명시적으로 보낸다(javadoc).
 
 ### 7. 커밋 후 훅 — "확정된 뒤에" 할 일

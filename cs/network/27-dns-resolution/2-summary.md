@@ -86,7 +86,7 @@ DNS는 이 표를 **나무 모양으로 쪼개 여러 관리자에게 나눠 맡
 - 루트 서버를 찾는 출발점은 **루트 힌트** 파일이다. 루트 서버 이름·주소 목록이며, 많은 소프트웨어에 내장돼 있다(IANA).
 - 루트 서버는 루트 영역에 **13개의 이름**(a~m.root-servers.net)으로 등록돼 있다. 실제 서버는 전 세계 수백 대다(IANA).
 - *referral(위임 응답)*: "나는 모르지만 저 서버에 물어봐"라는 응답이다. NS 레코드로 온다.
-- *glue*: NS 서버의 이름이 그 영역 안에 있을 때, 그 이름의 주소를 같이 넣어 주는 레코드다. 없으면 "주소를 알려면 그 서버에 물어야 하는" 순환에 빠진다(RFC 1034 §4.2.1).
+- *glue*: NS 서버의 이름이 위임되는 영역 안에 있을 때(예: `example.com`의 NS가 `ns1.example.com`), 부모가 그 이름의 주소를 같이 넣어 주는 레코드다. 없으면 "주소를 알려면 그 서버에 물어야 하는" 순환에 빠진다(RFC 1034 §4.2.1).
 - *AA(Authoritative Answer)*: 응답 헤더 비트다. 권한 서버가 준 답이면 켜진다.
 - 캐시가 있으면 1·2단계를 건너뛴다. 실제로는 대부분의 질의가 캐시에서 끝난다. 캐시·TTL은 28번 노트의 몫이다.
 
@@ -142,7 +142,7 @@ DNS는 이 표를 **나무 모양으로 쪼개 여러 관리자에게 나눠 맡
 - CNAME은 "이 이름은 저 이름의 별명"이다. 해석기는 CNAME을 만나면 정식 이름으로 다시 찾는다.
 - **CNAME이 있는 이름에는 다른 데이터가 있으면 안 된다.**
   - RFC 1034 §3.6.2: "If a CNAME RR is present at a node, no other data should be present."(RFC 2119 이전 문서의 소문자 should)
-  - RFC 2181 §10.1: 별명 이름에는 DNSSEC 레코드 외에 다른 데이터가 "may have no other data"라고 명확히 했다.
+  - RFC 2181 §10.1: 별명 이름은 DNSSEC 레코드 말고는 다른 데이터를 가질 수 없다("may have no other data")고 분명히 했다.
 - 영역의 꼭대기(**apex**, 예: `example.com` 자체)에는 반드시 SOA와 NS가 있다(RFC 1034 §4.2.1 — 영역 최상위 노드의 NS·SOA).
 
 ```text
@@ -236,6 +236,7 @@ await dns.resolve4('api.example.com');        // 실패: err.code가 dns.NOTFOUN
 - **대처**
   - `dig +trace`로 어느 위임 단계에서 끊기는지 본다.
   - `dig @<각 NS> <이름> +norecurse`로 권한 서버를 하나씩 직접 친다.
+  - DNSSEC이 의심되면 `dig +cd <이름>`으로 검증을 끈 결과와 비교한다(CD = Checking Disabled, RFC 4035 §3.2.2). CD 없이는 SERVFAIL인데 `+cd`를 주었을 때 답이 온다면 DNSSEC 검증 실패다.
   - 권한 서버를 서로 다른 네트워크·사업자에 분산한다.
 
 ### 2. apex에 CNAME을 못 건다

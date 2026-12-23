@@ -38,7 +38,7 @@
 
 - 출처: Principles of Chaos Engineering(2019-03 갱신), Basiri 외 IEEE Software 33(3) 2016 "Running a Chaos experiment".
 - *정상 상태(steady state)*: 내부 속성이 아니라 시스템의 **측정 가능한 출력**. Netflix는 초당 재생 시작 수(SPS)를 쓴다. 원칙 문서: 카오스는 시스템이 "어떻게" 동작하는지가 아니라 "동작한다"는 것을 검증한다.
-- *대조군·실험군*: 같은 조건에서 장애를 넣은 쪽과 넣지 않은 쪽. 차이를 장애의 효과로 본다. 논문의 가상 예: 일부 사용자만 골라 두 군으로 나누고, 실험군의 북마크 서비스 요청만 실패시켜 SPS를 비교한다.
+- *대조군·실험군*: 같은 조건에서 장애를 넣지 않은 쪽(대조군)과 넣은 쪽(실험군). 차이를 장애의 효과로 본다. 논문의 가상 예: 일부 사용자만 골라 두 군으로 나누고, 실험군의 북마크 서비스 요청만 실패시켜 SPS를 비교한다.
 
 ### 2. 고급 원칙 다섯
 
@@ -213,7 +213,7 @@ docker pause <container>; sleep 10; docker unpause <container>
 - 논문·문서
   - Basiri, Behnam, de Rooij, Hochstein, Kosewski, Reynolds, Rosenthal, "Chaos Engineering", IEEE Software 33(3):35–41, 2016 (arXiv 1702.05843) — Chaos Monkey(근무 시간만), Chaos Kong(월 1회), FIT, SPS, 네 단계, 북마크 서비스 가상 실험
   - Principles of Chaos Engineering(2019-03 갱신) <https://principlesofchaos.org/>
-  - AWS Well-Architected Reliability Pillar REL12-BP05 "Conduct game days regularly" <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_testing_resiliency_game_days_resiliency.html>
+  - AWS Well-Architected Reliability Pillar REL12-BP05 "Conduct game days regularly" <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_testing_resiliency_game_days_resiliency.html> — 이 백서 쪽 페이지에는 지금 "This whitepaper is for historical reference only"라는 안내가 붙어 있고, 같은 항목의 새 글은 Well-Architected Framework 쪽에 있다(안티패턴 둘은 새 글에도 그대로 있다) <https://docs.aws.amazon.com/wellarchitected/latest/framework/rel12-bp05.html>
   - Google SRE 책 15장 — Wheel of Misfortune(과거 포스트모템 재연)
 - 실험 목록
   - Redis 재시작 카오스 실험: `Chaos.java`(RESP 직접 구현 naive·resilient 클라이언트, 대조군 redis-a·실험군 redis-b, 0.5초 구간 성공 수), 호스트에서 `docker restart -t 0 sn-rl-w26-redis-b`(시작 2.6초 뒤). Redis 7.4.9 + JDK 21.0.12, 각 2회 실행(점검 재실행 2회 추가)

@@ -78,7 +78,7 @@
 ```
 
 - 출처: Kubernetes 문서 "Horizontal Pod Autoscaling"(2026-10-01 열람) — 알고리즘, Stability of workload scale, Stabilization window, Tolerance.
-  - 허용 오차 기본값은 kube-controller-manager의 `--horizontal-pod-autoscaler-tolerance`로 바꾼다. HPA 객체별 `tolerance` 필드는 기능 게이트 `HPAConfigurableTolerance`(알파 1.33, 베타 1.35 — 기본 꺼짐, GA 1.37) 뒤에 있다.
+  - 허용 오차 기본값은 kube-controller-manager의 `--horizontal-pod-autoscaler-tolerance`로 바꾼다. HPA 객체별 `tolerance` 필드는 기능 게이트 `HPAConfigurableTolerance`(알파 1.33 — 기본 꺼짐, 베타 1.35 — 기본 켜짐, GA 1.37) 뒤에 있었다. 1.35부터는 따로 켜지 않아도 쓸 수 있고, 1.37부터는 켜진 채 고정이다. 1.33·1.34에서는 게이트를 켜야 하고, 그 전 판에는 이 게이트가 없다(2026-12-23에 v1.32 ~ v1.38 소스 `pkg/features/kube_features.go`로 확인. 지금의 게이트 문서는 베타를 "기본 꺼짐"으로 적어 소스와 다르다).
   - 축소 안정화 기본값은 `--horizontal-pod-autoscaler-downscale-stabilization`(5분) 또는 `behavior.scaleDown.stabilizationWindowSeconds`.
 - ①은 값의 축(대칭 밴드), ②는 시간의 축이다. 둘을 함께 쓴다.
 
@@ -101,7 +101,7 @@
 - 모의(시드 고정 — 실행마다 같다): 15초마다 표본, 2시간(480표본).
 - 부하 L(t) = 240 + 30·sin(2πt/1시간) + 잡음 N(0, 15). 레플리카 1개 = 100. CPU% = L / 레플리카 수. 시작 3개.
 - 오토스케일 규칙 6가지. 경보: 오류율 = 0.95% + N(0, 0.15%), 임계 1%.
-  - 경보는 Prometheus 평가 규칙(`rules/alerting.go`)을 흉내 냈다. 15초 평가에서 `for: 1m`은 첫 참 평가 뒤 60초가 지난 **5번째** 연속 참 평가에서 firing이 된다. `keep_firing_for: 5m`은 첫 거짓 평가 뒤 300초가 지나면 해소된다.
+  - 경보는 Prometheus 평가 규칙(`rules/alerting.go`)을 흉내 냈다. 15초 평가에서 `for: 1m`은 첫 참 평가 뒤 60초가 지난 **5번째** 연속 참 평가에서 firing이 된다. `keep_firing_for: 5m`은 첫 거짓 평가 뒤 거짓이 300초 동안 이어져야 해소된다. 그 사이 한 번이라도 참이 되면 처음부터 다시 센다.
   - 세는 것은 **발화(firing 진입) 횟수**다. 실제로 사람에게 가는 알림 수는 Alertmanager의 그룹화·`group_wait`(기본 30초)·`repeat_interval`(기본 4시간)에 따라 달라지고, 그 전에 해소되면 안 갈 수도 있다.
 
 핵심 코드(전체: 실험 목록의 `Hysteresis.java`):
@@ -136,7 +136,7 @@ else if (firing && !cond && sinceFalse > keepSteps) firing = false;
 - 관찰 1 — 단일 임계는 480표본 **전부**에서 레플리카를 바꿨다(시드 1·2·3 모두 480회). 그러고도 CPU>90% 표본이 57~65개다. 진동하느라 부하를 따라가지 못했다.
 - 관찰 2 — 밴드 75/45는 변경 7~11회, CPU>90% 0. 축소 쿨다운 5분을 더하면 5~9회.
 - 관찰 3 — HPA 식에서 허용 오차 0.1만 켜면 변경이 120 → 40회(시드 1)로 줄지만 여전히 반전이 대부분이다. 축소 안정화 창 5분을 더하자 4~5회로 줄었다. 대가로 평균 레플리카가 4.30~4.36(창 0) → 4.65~4.75(창 5분)로 늘었다. 안정의 값은 자원이다.
-- 관찰 4 — 경보: `for` 없이는 2시간에 발화 110~115회다. `for` 1분으로 1~5회. 여기에 `keep_firing_for` 5분을 더하면 발화는 1회지만 **480표본 중 266~429표본 동안 firing인 채**였다. 평균 0.95%가 임계 1% 바로 아래인 신호에서는 해소가 계속 미뤄진다. keep을 길게 잡으면 "해소됨"이 안 보인다.
+- 관찰 4 — 경보: `for` 없이는 2시간에 발화 110~115회(firing 표본 174~200)다. `for` 1분으로 1~5회(firing 표본 1~8). 여기에 `keep_firing_for` 5분을 더하면 발화는 1회지만 **480표본 중 266~429표본 동안 firing인 채**였다. 평균 0.95%가 임계 1% 바로 아래인 신호에서는 해소가 계속 미뤄진다. keep을 길게 잡으면 "해소됨"이 안 보인다.
 - 해석: 임계값을 신호의 평균 바로 옆에 둔 것이 근본 문제다. 시간 축 장치는 증상을 줄이지만, 신호와 임계의 거리가 잡음에 비해 가까우면 어떤 설정도 "자주 울림"과 "계속 울림" 사이에서 고를 뿐이다.
 
 ## 쓰이는 자료구조·알고리즘
@@ -238,7 +238,7 @@ kubectl get events --field-selector involvedObject.kind=HorizontalPodAutoscaler 
 - 현상: 로드 밸런서가 한 인스턴스를 뺐다 넣었다 반복한다. 넣을 때마다 그 인스턴스로 몰린 요청이 실패한다.
 - 보이는 형태: 대상 상태 변경 로그가 짧은 간격으로 교대. 인스턴스는 GC·부하로 가끔 늦게 응답한다.
 - 원인: 실패 1번에 빼고 성공 1번에 넣는다(횟수 축 히스테리시스 없음). 또는 프로브 타임아웃이 평소 지연 분포의 꼬리 안에 있다.
-- 대처: 빼기는 연속 실패 N번(K8s `failureThreshold` 기본 3), 넣기는 연속 성공 M번(readiness는 `successThreshold`를 1보다 크게 둘 수 있다). 프로브 타임아웃을 평소 p99보다 넉넉하게.
+- 대처: 빼기는 연속 실패 N번(K8s `failureThreshold` 기본 3), 넣기는 연속 성공 M번(readiness는 `successThreshold`를 1보다 크게 둘 수 있다). 프로브 타임아웃을 평소 p99보다 넉넉하게. 헬스체크 요청이 일반 요청의 대기 줄에 밀려 늦지 않게 따로 받는다.
 
 ## 핵심 문장
 

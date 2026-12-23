@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 네 종류에 여섯 가지를 물으면 (예측)
+1. ★★★ 네 종류에 여섯 가지를 물으면 (예측)
 
 ```text
 각 칸에 True / False / 결과 문자열 / 예외 종류 중 하나를 적는다. 마지막 줄의 N / M 도 적는다.
@@ -79,7 +79,7 @@ for name in ("I", "S", "F"):
 print("갈린 칸 %d / %d" % (split, total))
 ```
 
-### 2. ★★★ 세 종류를 `json` 에 넘기고 되읽으면 (예측)
+2. ★★★ 세 종류를 `json` 에 넘기고 되읽으면 (예측)
 
 ```python
 # e37_json.py
@@ -127,7 +127,7 @@ print("   default=값   :", json.dumps({"c": Color.RED}, default=lambda o: o.val
 print("   default=이름 :", json.dumps({"c": Color.RED}, default=lambda o: o.name))
 ```
 
-### 3. `auto()` 가 매기는 값 (예측)
+3. `auto()` 가 매기는 값 (예측)
 
 ```python
 # e37_auto.py
@@ -170,7 +170,7 @@ print("(G.R | G.W).value:", (G.R | G.W).value)
 print("G.R in (G.R|G.W) :", G.R in (G.R | G.W))
 ```
 
-### 4. ★★ 같은 값 두 멤버와 다시 묶기 시도 (예측)
+4. ★★ 같은 값 두 멤버와 다시 묶기 시도 (예측)
 
 ```python
 # e37_alias.py
@@ -248,7 +248,7 @@ print("   Size.SMALL == Rank.LOW      :", Size.SMALL == Rank.LOW)
 print("   hash(Shape.SQUARE) == hash('SQUARE') :", hash(Shape.SQUARE) == hash("SQUARE"))
 ```
 
-### 5. ★ 같은 소스를 두 버전에서 (예측)
+5. ★ 같은 소스를 두 버전에서 (예측)
 
 아래 소스를 `python3`(3.12)와 `python3.11` 로 **각각** 던진다. 두 출력을 따로 적는다.
 
@@ -279,28 +279,28 @@ for w in caught:
 print("'__getattr__' in vars(EnumType) :", "__getattr__" in vars(EnumType))
 ```
 
-### 6. ★★ 평범한 `Enum` 은 `== 1` 이 거짓인데 `IntEnum` 은 참이다 (왜)
+6. ★★ 평범한 `Enum` 은 `== 1` 이 거짓인데 `IntEnum` 은 참이다 (왜)
 
 * `__mro__` 의 **어느 칸 하나**가 이 차이를 만드는가?
 * 그렇다면 `Flag` 이 **`== 1` 에서 어느 쪽으로 답할지** 무엇을 보고 알 수 있는가?
 
-### 7. ★★ `Color.RED` 라는 점 접근은 누가 처리하나 (경계)
+7. ★★ `Color.RED` 라는 점 접근은 누가 처리하나 (경계)
 
 * 3.12 에서 `Color.RED` 를 찾을 때 **`EnumType` 의 갈고리가 불리는가**, 아니면 평범한 클래스 속성 탐색인가 — **무엇으로 확인하나**?
 * 그러면 메타클래스가 **직접 가로채는 연산**은 무엇무엇인가?
 
-### 8. ★ `StrEnum` 의 정렬 (왜)
+8. ★ `StrEnum` 의 정렬 (왜)
 
 * `sorted()` 가 `StrEnum` 멤버를 **정의 순서로 세우지 않는 이유**는?
 * 정의 순서가 필요하면 무엇을 쓰고, 그 순서는 **누가 보장**하나?
 
-### 9. 층 가르기 (경계)
+9. 층 가르기 (경계)
 
 * 「멤버는 싱글턴이다」·「`hash(멤버) == hash(이름)`」·「멤버가 클래스 `__dict__` 에 산다」 — 셋은 각각 **모듈 계약인가 CPython 구현인가**?
 * ★ 이 문서가 `hash()` 의 **숫자**를 한 번도 안 찍은 이유는?
 * ★ 「3.10 에는 `StrEnum` 이 없다」를 이 문서는 **어떤 상태로** 적었나 — 확인한 것인가?
 
-### 10. 이웃 주제와의 경계 (연결)
+10. 이웃 주제와의 경계 (연결)
 
 * [30번](../30-repr-eq-hash-contracts/2-summary.md)의 `__eq__` 계약이 **다른 두 `IntEnum`** 의 비교에 어떻게 걸리는가?
 * ★ [자바 13번](../../../java/syntax/13-enum-classes/2-summary.md)의 `ordinal()` 경고와 이 주제의 **`auto()` 값을 저장하지 말라**는 경고는 어떻게 같은가?

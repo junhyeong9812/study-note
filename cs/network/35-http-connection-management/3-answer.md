@@ -44,8 +44,8 @@
 - 원칙: 각 구간에서 **재사용하는 쪽(클라이언트) idle < 받는 쪽(서버) keep-alive**.
 - 브라우저 → ALB: 브라우저 idle < ALB idle timeout(기본 60초).
 - ALB → Node: ALB idle(60초) < Node `server.keepAliveTimeout`.
-  - Node 기본값은 5초다. 기본값 그대로면 **이 구간이 역전**된다.
-  - Node가 5초에 닫는 순간 ALB가 재사용하면 ALB가 502를 낸다. AWS ALB 문서도 애플리케이션 idle timeout을 LB보다 크게 두라고 권한다.
+  - Node 기본값은 5초다(Node 26까지. 개발 중인 27 알파에서는 65초로 바뀌었다). 기본값 그대로면 **이 구간이 역전**된다.
+  - Node가 idle 연결을 먼저 닫는 순간 ALB가 재사용하면 ALB가 502를 낸다. AWS ALB 문서도 애플리케이션 idle timeout을 LB보다 크게 두라고 권한다.
   - 대처: `server.keepAliveTimeout`을 60초보다 크게(예: 65초, 예시) 둔다.
 - Node → 외부 API: Node 풀 idle < 외부 서버 keep-alive. 외부 서버 값을 모르면 짧게(수 초~수십 초) 두고 재사용 실패는 멱등 요청만 재시도한다.
 

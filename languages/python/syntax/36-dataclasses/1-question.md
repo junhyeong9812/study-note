@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 무엇이 생기고 서명은 어떻게 되나 (예측)
+1. ★★★ 무엇이 생기고 서명은 어떻게 되나 (예측)
 
 ```python
 # e36_generated.py
@@ -81,7 +81,7 @@ print("   replace(p, y=99)           :", dataclasses.replace(p, y=99))
 * ★ ⑤에서 `p == (1, 2)` 는 참인가 거짓인가, 그리고 `Point.__hash__` 는 무엇인가?
 * ★ ⑥에서 `Point3` 의 필드 순서는 어떻게 되는가?
 
-### 2. ★★ 가변 기본값을 세 타입에 던지면 (예측)
+2. ★★ 가변 기본값을 세 타입에 던지면 (예측)
 
 ```python
 # e36_mutable.py
@@ -177,7 +177,7 @@ print("   fields(Frozen)[0].default  :", repr(fields(Frozen)[0].default))
 * ★ ③과 ④의 두 수치는 각각 무엇인가?
 * ★★★ ⑤에서 `MyMutable` 은 **막히는가 통과하는가** — 그리고 `s2.m.items` 는 무엇인가?
 
-### 3. 세 스위치를 전수로 돌리면 (예측)
+3. 세 스위치를 전수로 돌리면 (예측)
 
 ```python
 # e36_grid.py
@@ -239,7 +239,7 @@ print("   Field 의 칸들 :", [s for s in fields(NoInit)[1].__slots__])
 * ①의 여덟 줄 중 **`==` 가 참이 되는 것은 몇 줄**이고 어느 스위치 때문인가?
 * ★★ ③에서 `n.b` 와 `repr(n)` 은 각각 어떻게 되는가?
 
-### 4. `order=True` 가 만드는 것 (예측)
+4. `order=True` 가 만드는 것 (예측)
 
 ```python
 # e36_order.py
@@ -322,7 +322,7 @@ except ValueError as ex:
 * ★★ ③에서 필드 이름·순서·타입이 **똑같은** `Other` 와 비교하면 어떻게 되는가 — **왜**인가?
 * ★ ④의 `co_names` 에 무엇이 들어 있는가?
 
-### 5. `frozen=True` 가 막는 것과 안 막는 것 (경계)
+5. `frozen=True` 가 막는 것과 안 막는 것 (경계)
 
 ```python
 # e36_frozen.py
@@ -413,7 +413,7 @@ print("   ★ object.__setattr__ 로 갈아끼운 것을 건너뛴다")
 * ★ ②에서 **선언 안 한 이름** `lk.newone = 1` 은 막히는가?
 * ★★★ ④에서 `s.xs.append('들어갔다')` 는 막히는가 — **왜**인가?
 
-### 6. `InitVar` 를 세 창으로 보면 (예측)
+6. `InitVar` 를 세 창으로 보면 (예측)
 
 ```python
 # e36_postinit.py
@@ -514,7 +514,7 @@ print("   ★ 검증은 __post_init__ 에 내가 쓰는 것뿐이다")
 * ★★ ④에서 `InitVar` 만 쓰고 `__post_init__` 을 안 쓰면 무엇이 터지는가?
 * ★★ ⑦에서 `n: int` 자리에 문자열을 넣으면 어떻게 되는가?
 
-### 7. 상속이 기본값 순서에 거는 제약 (경계)
+7. 상속이 기본값 순서에 거는 제약 (경계)
 
 ```python
 # e36_inherit.py
@@ -613,7 +613,7 @@ print("   FromPlain().z     :", FromPlain().z, " <- 보통 상속으로는 보�
 * ★ ③의 `kw_only=True` 서명에는 무엇이 하나 더 들어가고, `KwSub(1)` 은 왜 막히는가?
 * ★ ⑥에서 `fields(FromPlain)` 과 `FromPlain().z` 가 **왜 다른 답**을 주는가?
 
-### 8. ★★ `slots=True` 가 무엇을 돌려주나 (예측)
+8. ★★ `slots=True` 가 무엇을 돌려주나 (예측)
 
 ```python
 # e36_slots.py
@@ -705,24 +705,24 @@ print("   hasattr(f, '__dict__') :", hasattr(f, "__dict__"))
 * ★ 평소에는 **왜 그 교체가 안 보이는가**?
 * ★ ④에서 클래스 칸의 `a` 의 타입 이름은 무엇이고, 그것이 어느 주제의 실측과 같은가?
 
-### 9. 어노테이션과 필드 (경계)
+9. 어노테이션과 필드 (경계)
 
 * 어노테이션 없이 값만 대입하면 그것이 필드인가?
 * ★ `dataclasses` 가 어노테이션을 **읽는다**는 것과 **값이 그 타입인지 본다**는 것은 같은 말인가?
 
-### 10. ★★★ 방어가 반쪽인 이유 (왜)
+10. ★★★ 방어가 반쪽인 이유 (왜)
 
 * 가변 기본값 판별 기준이 **정확히 무엇**인가 — 문서의 낱말로 답하라.
 * ★ 문서가 스스로 그 방어를 무엇이라 부르는가?
 * ★★ 그래서 **어떤 기본값이 조용히 새어 나가는가**?
 
-### 11. 층 가르기 (경계)
+11. 층 가르기 (경계)
 
 * 「`order=True` 가 넷을 만든다」는 **모듈 계약인가 CPython 구현인가**?
 * ★ 「`slots=True` 가 새 클래스를 돌려준다」는 어느 층인가 — 문서가 그것을 적는가?
 * ★ `MISSING` 의 기본 `repr` 을 이 문서가 **왜 그대로 안 찍었는가**?
 
-### 12. 이웃 주제와의 경계 (연결)
+12. 이웃 주제와의 경계 (연결)
 
 * [20](../20-mutable-default-args/2-summary.md)·[30](../30-repr-eq-hash-contracts/2-summary.md)·[31](../31-comparison-protocol-and-sortability/2-summary.md)·[33](../33-property-descriptor-slots/2-summary.md)·[34](../34-inheritance-mro-super/2-summary.md) 가 이 주제에 **각각 무엇을 대 주는가** — 한 줄씩.
 * ★ Kotlin 갈래 목록([`kotlin/syntax/README.md`](../../../kotlin/syntax/README.md))의 **22번** 과 견주면 「비교에서 필드를 빼는 법」이 어떻게 다른가?

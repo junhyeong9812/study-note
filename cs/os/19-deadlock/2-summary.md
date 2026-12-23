@@ -57,7 +57,7 @@
       사이클 = 교착               세 스레드짜리 사이클도 교착
 ```
 
-- 락처럼 자원이 하나씩뿐이면 "wait-for 그래프에 사이클이 있다"와 "교착이다"가 같은 말이다. PostgreSQL 락 관리자 README도 자기 락에 대해 "교착은 WFG에 사이클이 있을 때, 그리고 그때만"이라고 적는다.
+- 락처럼 자원이 하나씩뿐이면 "wait-for 그래프에 사이클이 있다"와 "교착이다"가 같은 말이다. PostgreSQL 락 관리자 README도 자기 락에 대해 "교착은 WFG(wait-for 그래프)에 사이클이 있을 때, 그리고 그때만"이라고 적는다.
 - 로컬 재현(예시, 리눅스 7.0, glibc 2.39): 위 C 코드를 gdb로 보면 두 스레드가 각각 상대 락의 `futex_wait(expected=2)`에 서 있다. 뮤텍스의 `__data.__owner` 필드가 주인 TID다.
 
 ```text
@@ -183,7 +183,7 @@ UPDATE account SET balance = balance + 100 WHERE id = 22222;
 
 - PostgreSQL 문서: 모든 애플리케이션이 여러 객체의 락을 **같은 순서**로 잡는 것이 최선의 방어다. 한 객체에는 처음부터 필요한 가장 강한 모드로 잡는다(13.3.4).
 - MySQL 문서: 애플리케이션이 옳아도 교착은 날 수 있으니 **트랜잭션을 다시 실행할 준비**를 하라고 적는다(17.7.5).
-- Spring JDBC는 MySQL 1213, PostgreSQL 40P01을 `DeadlockLoserDataAccessException`으로 바꾼다(`sql-error-codes.xml`의 `deadlockLoserCodes`). 이 클래스는 6.0.3부터 deprecated이고, 부모인 `PessimisticLockingFailureException`으로 잡으라고 한다. 재시도는 **트랜잭션 전체**를 다시 한다.
+- Spring JDBC의 오류 코드 변환기(`SQLErrorCodeSQLExceptionTranslator`)는 MySQL 1213, PostgreSQL 40P01을 `DeadlockLoserDataAccessException`으로 바꾼다(`sql-error-codes.xml`의 `deadlockLoserCodes`). 다만 6.0부터 기본 변환기는 `SQLExceptionSubclassTranslator`다(오류 코드 변환기는 클래스패스 루트에 사용자의 `sql-error-codes.xml`이 있을 때 쓰인다). 기본 변환기는 6.0.3부터 SQLSTATE 40001(MySQL 1213)을 `CannotAcquireLockException`으로, 그 밖의 40 계열(PostgreSQL 40P01)을 `PessimisticLockingFailureException`으로 바꾼다(6.0.0~6.0.2는 둘 다 그 부모인 `ConcurrencyFailureException`이었다). `DeadlockLoserDataAccessException`은 6.0.3부터 deprecated이고, 문서는 부모인 `PessimisticLockingFailureException`으로 잡으라고 한다(`CannotAcquireLockException`도 그 하위다). 재시도는 **트랜잭션 전체**를 다시 한다.
 
 ### 3. 진단 명령
 
@@ -207,7 +207,7 @@ SELECT * FROM pg_locks WHERE NOT granted;
 SELECT pid, pg_blocking_pids(pid), query FROM pg_stat_activity WHERE wait_event_type = 'Lock';
 ```
 
-- `pg_blocking_pids(pid)`는 그 프로세스의 락 획득을 막는 세션들의 PID 배열을 돌려준다(PostgreSQL 9.27 시스템 정보 함수).
+- `pg_blocking_pids(pid)`는 그 프로세스의 락 획득을 막는 세션들의 PID 배열을 돌려준다(PostgreSQL 19 문서의 9.28 시스템 정보 함수, 17·18 문서에서는 9.27).
 
 ## 장애 시나리오와 대처
 
@@ -241,7 +241,7 @@ SELECT pid, pg_blocking_pids(pid), query FROM pg_stat_activity WHERE wait_event_
 - **현상**: 동시 이체·재고 차감 중 일부 요청이 실패한다.
 - **보이는 형태**
   - `ERROR 1213 (40001): Deadlock found when trying to get lock; try restarting transaction`.
-  - Spring이면 `DeadlockLoserDataAccessException`(`PessimisticLockingFailureException`의 하위).
+  - Spring이면 `PessimisticLockingFailureException` 계열이다. 기본 변환기에서는 `CannotAcquireLockException`(6.0.3부터), 오류 코드 변환기를 쓰면 `DeadlockLoserDataAccessException`이다.
   - `SHOW ENGINE INNODB STATUS`의 `LATEST DETECTED DEADLOCK`에 두 트랜잭션의 쿼리와 잠근 레코드가 나온다.
 - **원인**: 두 트랜잭션이 같은 행들을 반대 순서로 잠갔다. 인덱스 범위 잠금 때문에 쿼리만 봐서는 순서가 안 보일 때도 있다.
 - **대처**
@@ -316,10 +316,10 @@ SELECT pid, pg_blocking_pids(pid), query FROM pg_stat_activity WHERE wait_event_
 - DB
   - MySQL 8.4 Reference Manual 17.7.5 Deadlocks in InnoDB, 17.7.5.2 Deadlock Detection(작은 트랜잭션 롤백, 200 한도, `innodb_deadlock_detect`), `innodb_lock_wait_timeout`(50초, 1205는 문장만 롤백) <https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlock-detection.html>
   - MySQL Server Error Reference — `ER_LOCK_DEADLOCK` 1213 / SQLSTATE 40001, `ER_LOCK_WAIT_TIMEOUT` 1205 <https://dev.mysql.com/doc/mysql-errors/8.0/en/server-error-reference.html>
-  - PostgreSQL 13.3.4 Deadlocks <https://www.postgresql.org/docs/current/explicit-locking.html> · 19.12 Lock Management(`deadlock_timeout` 1s) <https://www.postgresql.org/docs/current/runtime-config-locks.html> · 부록 A `40P01 deadlock_detected` · 9.27 `pg_blocking_pids` · 19.11 `lock_timeout`(기본 0 = 끔) <https://www.postgresql.org/docs/current/runtime-config-client.html>
+  - PostgreSQL 13.3.4 Deadlocks <https://www.postgresql.org/docs/current/explicit-locking.html> · 19.12 Lock Management(`deadlock_timeout` 1s) <https://www.postgresql.org/docs/current/runtime-config-locks.html> · 부록 A `40P01 deadlock_detected` · 9.28 `pg_blocking_pids`(17·18 문서는 9.27) · 19.11 `lock_timeout`(기본 0 = 끔) <https://www.postgresql.org/docs/current/runtime-config-client.html>
   - PostgreSQL `src/backend/storage/lmgr/README`(WFG), `deadlock.c`(`FindLockCycleRecurse`, "deadlock detected") <https://github.com/postgres/postgres/blob/master/src/backend/storage/lmgr/deadlock.c>
 - Java·Spring
   - Java SE 21 `ThreadMXBean.findDeadlockedThreads` <https://docs.oracle.com/en/java/javase/21/docs/api/java.management/java/lang/management/ThreadMXBean.html>
   - OpenJDK `src/hotspot/share/services/threadService.cpp` — "Found one Java-level deadlock:"
-  - Spring Framework `sql-error-codes.xml`(`deadlockLoserCodes` MySQL 1213, PostgreSQL 40P01), `DeadlockLoserDataAccessException`(6.0.3 deprecated) <https://github.com/spring-projects/spring-framework/blob/main/spring-jdbc/src/main/resources/org/springframework/jdbc/support/sql-error-codes.xml>
+  - Spring Framework `sql-error-codes.xml`(`deadlockLoserCodes` MySQL 1213, PostgreSQL 40P01), `DeadlockLoserDataAccessException`(6.0.3 deprecated), `JdbcAccessor`·`SQLExceptionSubclassTranslator`(6.0부터 기본 변환기)·`SQLStateSQLExceptionTranslator`(6.0.3부터 40001 → `CannotAcquireLockException`, 그 밖의 40 계열 → `PessimisticLockingFailureException`) <https://github.com/spring-projects/spring-framework/blob/main/spring-jdbc/src/main/resources/org/springframework/jdbc/support/sql-error-codes.xml>
 - 로컬 재현(리눅스 7.0, glibc 2.39, gcc 13.3, JDK 21): C 두 락 교착의 `ps -L`·gdb 스택·`__owner`, Java `synchronized` 교착의 jstack 출력과 `findDeadlockedThreads`, TSan lock-order-inversion 보고(실제 교착 없이)

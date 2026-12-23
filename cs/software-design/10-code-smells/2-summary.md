@@ -81,7 +81,7 @@
 
 - *Feature Envy*: 자기 클래스보다 다른 클래스에 더 관심 있는 메서드. 다른 객체의 getter를 여러 번 불러 값을 계산한다. 처방은 Move Method. 다만 Strategy·Visitor처럼 일부러 이 규칙을 깨는 패턴도 있다. 기준은 "함께 바뀌는 것을 함께 둔다".
 - *Speculative Generality*: Brian Foote가 붙인 이름. "언젠가 필요할 것"이라며 만든 훅·특수 경우. 쓰이면 값어치가 있지만 안 쓰이면 방해만 된다. **유일한 사용처가 테스트**면 이 스멜이다. 처방: Collapse Hierarchy, Inline Class, Remove Parameter.
-- *Comments*: 주석은 나쁜 냄새가 아니라 좋은 냄새다. 다만 나쁜 코드를 덮는 **탈취제(deodorant)**로 쓰이곤 한다. "A comment is a good place to say why you did something."(→ [09-comments-and-conventions](../09-comments-and-conventions/2-summary.md))
+- *Comments*: 주석은 나쁜 냄새가 아니라 좋은 냄새다. 다만 나쁜 코드를 덮는 **탈취제(deodorant)**로 쓰이곤 한다. 그래서 먼저 리팩터링(Extract Method·Rename Method·Introduce Assertion)으로 주석이 필요 없게 해 보라고 한다. 주석을 쓰기 좋은 때로는 무엇을 해야 할지 모를 때 확신이 없는 곳을 적는 것과, 왜 그렇게 했는지 적는 것을 든다 — "A comment is a good place to say why you did something."(→ [09-comments-and-conventions](../09-comments-and-conventions/2-summary.md))
 - *Message Chains*: `a.getB().getC().getD()`처럼 객체를 줄줄이 타고 들어간다. 호출자가 중간 구조 전부에 결합된다(Mäntylä 설명).
 - *Middle Man*: 결합을 피하려고 위임만 하는 클래스. 결합을 줄이려는 시도가 만드는 스멜이다(Mäntylä 설명).
 
@@ -142,7 +142,7 @@ ShippingService.java:38:	UnusedPrivateMethod:	Avoid unused private methods such 
 ```
 
 - 잡힌 것(4): Data Class, Mutable/Global Data, Long Parameter List, Dead Code. 모두 **한 파일 안의 구조**로 판정되는 스멜이다.
-- 못 잡은 것: Feature Envy, Repeated Switches(두 switch의 글자가 달라 CPD도 무반응), Message Chains(`LawOfDemeter` 규칙을 켰지만 이 체인은 보고되지 않았다. 단독 실행에서도 "Found no violations". 원인은 타입 정보 부족이다 — 아래 재실행), Speculative Generality(`UnusedFormalParameter`는 기본으로 private 메서드만 본다. 다른 메서드까지 보려면 `checkAll=true` — PMD 문서).
+- 못 잡은 것: Feature Envy(PMD 7.28.0 Java 규칙 목록에 이 스멜을 직접 찾는 규칙이 없다. 판정하려면 메서드가 어느 클래스의 데이터를 더 쓰는지 봐야 한다), Repeated Switches(두 switch의 글자가 달라 CPD도 무반응), Message Chains(`LawOfDemeter` 규칙을 켰지만 이 체인은 보고되지 않았다. 단독 실행에서도 "Found no violations". 원인은 타입 정보 부족이다 — 아래 재실행), Speculative Generality(`UnusedFormalParameter`는 기본으로 private 메서드만 본다. 다른 메서드까지 보려면 `checkAll=true` — PMD 문서).
 - 재실행 — 같은 소스를 `javac`로 컴파일해 `--aux-classpath`로 넘기면 `LawOfDemeter`가 체인을 보고해 5건이 된다. 이 규칙은 타입 정보(어느 메서드가 getter인가)가 있어야 동작한다.
 
 (실험, PMD 7.28.0 + `--aux-classpath`, JDK 21.0.12 temurin, `--cpus=2`, 2026-10-02, `scratchpad/sd/adj-09/out-cat-auxcp.txt`)

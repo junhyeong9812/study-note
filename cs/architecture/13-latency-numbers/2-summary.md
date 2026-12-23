@@ -32,7 +32,7 @@
 ### 1. 자릿수 막대 — 널리 인용되는 표
 
 ```text
-  "Latency Comparison Numbers (~2012)" (jboner gist — 아래 출처 성격 참고), 로그 눈금
+  "Latency Comparison Numbers (~2012 except when noted)" (jboner gist — 아래 출처 성격 참고), 로그 눈금
   0.5 ns   L1 캐시 참조                     |
     5 ns   분기 예측 실패                    |#
     7 ns   L2 캐시 참조                     |#
@@ -52,7 +52,7 @@
 
 - **출처 성격**: 이 표는 1차 측정 자료가 아니라 2차 정리다.
   - 원형은 Peter Norvig의 글 "Teach Yourself Programming in Ten Years"의 "Approximate timing for various operations on a typical PC" 표다(L1 0.5ns, 분기 예측 실패 5ns, L2 7ns, 뮤텍스 25ns, 메인 메모리 100ns, 디스크 탐색 8ms 등).
-  - jboner gist는 제목에 "~2012"를 달고 "By Jeff Dean", "Originally by Peter Norvig"라고 적는다. 2026년 기준으로는 LLM 토큰 생성 같은 줄이 덧붙어 있다.
+  - jboner gist는 제목에 "~2012 except when noted"를 달고 "By Jeff Dean", "Originally by Peter Norvig"라고 적는다. 2026년 기준으로는 LLM 토큰 생성 같은 줄이 "(2026)" 표시와 함께 덧붙어 있다(위 막대에는 2012년 무렵의 줄만 옮겼다).
   - Norvig 판과 gist 판도 줄마다 다르다(예: 디스크 탐색 8ms vs 10ms, 전송은 2KB 20µs vs 1KB 10µs).
 - 그래서 **개별 숫자는 하드웨어 세대마다 바뀐다.** 오래 가는 것은 층 사이의 비율과 자릿수다.
 
@@ -80,7 +80,7 @@
 ### 3. 비율로 기억한다
 
 ```text
-  기준: 캐시 안 연속 처리 원소 1개 ≈ 1 ns  (11번 실험 2의 행 우선 합: 원소당 1.2~1.5 ns)
+  기준: 캐시 안 연속 처리 원소 1개 ≈ 1 ns  (11번 실험 2의 행 우선 합: 원소당 1.1~1.5 ns)
 
   DRAM 무작위 1회        ≈ 100~230 ns   →   약 100~200배
   시스템 콜 1회          ≈ 0.1~0.3 µs   →   약 100~300배
@@ -140,7 +140,7 @@ for (int id : ids) sum3 += store.get(id);                                       
 `eclipse-temurin:21-jdk`(21.0.12), `--network none --cpus=2 --cpuset-cpus=2,4`, id 1000개, 한 번 실행에 5회 중 JIT 예열 전인 첫 회 제외, 2번 실행(1번은 사실 점검 재실행) 범위:
 
 ```text
-  N+1 (1000번 왕복)   59~142 ms      ← 왕복 1회 ≈ 60~142 µs
+  N+1 (1000번 왕복)   59~142 ms      ← 왕복 1회 ≈ 59~142 µs
   배치 (1번 왕복)      3.3~9.3 ms     ← 왕복 1회 + 1000개 문자열 처리
   로컬 HashMap        0.15~0.25 ms
   (첫 회: 236~295 ms / 9.4~16.6 ms / 0.46~0.55 ms — JIT 전)
@@ -160,7 +160,7 @@ for (int id : ids) sum3 += store.get(id);                                       
 ## 적용 — 풀어나가는 법
 
 1. **봉투 뒷면 계산부터.** 요청 하나가 하는 느린 일(왕복·디스크·fsync)의 **횟수**를 세고, 자릿수를 곱한다.
-   - 예: 주문 목록 API가 주문 100건마다 고객 조회 1번(같은 DC DB 왕복 0.5ms 가정, 예시) → 50ms. 응답 목표가 100ms면 이미 절반이다.
+   - 예: 주문 목록 API가 주문 100건 각각에 고객 조회 1번(같은 DC DB 왕복 0.5ms 가정, 예시) → 50ms. 응답 목표가 100ms면 이미 절반이다.
 2. **횟수를 실제로 센다.**
 
 ```bash
@@ -235,7 +235,7 @@ orders.forEach(o -> o.setCustomer(byId.get(o.getCustomerId())));
   - [reliability/40-batching-and-round-trips](../../reliability/40-batching-and-round-trips/2-summary.md) · [reliability/34-tail-latency-and-stragglers](../../reliability/34-tail-latency-and-stragglers/2-summary.md)
   - [math/08-expectation-variance-tails](../../math/08-expectation-variance-tails/2-summary.md) · [math/10-queueing-and-littles-law](../../math/10-queueing-and-littles-law/2-summary.md)
 - 출처
-  - jboner, "Latency Numbers Every Programmer Should Know" gist — "Latency Comparison Numbers (~2012)", Credit: Jeff Dean, Originally by Peter Norvig <https://gist.github.com/jboner/2841832> (2차 정리)
+  - jboner, "Latency Numbers Every Programmer Should Know" gist — "Latency Comparison Numbers (~2012 except when noted)", Credit: Jeff Dean, Originally by Peter Norvig <https://gist.github.com/jboner/2841832> (2차 정리)
   - P. Norvig, "Teach Yourself Programming in Ten Years" — "Approximate timing for various operations on a typical PC" <http://norvig.com/21-days.html#answers>
   - CS:APP 3판 6.1 Storage Technologies · 6.4.7 Performance Impact of Cache Parameters — 절 제목은 목차 PDF로 확인, 본문 미확인
   - Hennessy·Patterson, 『Computer Architecture: A Quantitative Approach』 — AMAT 식, 부록 B [?]

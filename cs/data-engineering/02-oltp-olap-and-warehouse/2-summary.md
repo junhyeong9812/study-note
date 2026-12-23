@@ -13,7 +13,7 @@
 
 - 해법: 분석용 사본을 따로 둔다. 운영 DB는 원천, 분석 저장소는 파생이다([01](../01-system-of-record-and-derived-data/2-summary.md)).
   - *OLTP(Online Transaction Processing)*: 키로 몇 행을 읽고 쓰는 짧은 요청이 많은 작업. 주문·결제·로그인.
-  - *OLAP(Online Analytical Processing)*: 많은 행의 몇 컬럼을 훑어 집계하는 긴 질의가 적은 작업. 리포트·대시보드·분석.
+  - *OLAP(Online Analytical Processing)*: 많은 행의 몇 컬럼을 훑어 집계하는 긴 질의가 적은 수로 오는 작업. 리포트·대시보드·분석.
 
 쉬운 예: 가게 계산대와 회계 사무실.
 - 계산대는 손님 한 명씩 빨리 처리해야 한다.
@@ -50,7 +50,7 @@ DDIA 1판 3장 "Transaction Processing or Analytics?"·"Data Warehousing" 절이
 ```
 
 - *데이터 웨어하우스*: 여러 운영 시스템의 데이터를 분석용으로 통합해 모아 둔 저장소.
-- *데이터 마트*: 한 주제·한 부서용으로 좁힌 분석 저장소. 매출 마트, 마케팅 마트. 위 그림처럼 웨어하우스에서 떼어 내는 것은 종속(dependent) 마트다. 운영 시스템에서 직접 받는 독립(independent) 마트, 둘 다 쓰는 혼합(hybrid) 마트도 있다(Oracle Data Warehousing Guide 「Data Marts」).
+- *데이터 마트*: 한 주제·한 부서용으로 좁힌 분석 저장소. 매출 마트, 마케팅 마트. 위 그림처럼 웨어하우스에서 떼어 내는 것은 종속(dependent) 마트다. 운영 시스템에서 직접 받는 독립(independent) 마트도 있다(Oracle Database Data Warehousing Guide 19c 1.1절 — 마트를 이 두 갈래로 나눈다).
 - *원본 적재 층(raw·staging)*: 운영 데이터를 변환 없이 그대로 받아 두는 곳. ELT에서 이 층이 재처리의 출발점이다.
 - 층 이름(raw·staging·bronze·silver·gold 등)은 팀·도구마다 다르다. 이름보다 "원본을 그대로 남기는 층이 있나"가 중요하다.
 

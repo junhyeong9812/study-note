@@ -285,7 +285,7 @@ $ python3 -c "print(hash(12345), hash(-1), hash(-2))"
 ### 2. Java에서 외부 키를 받을 때
 
 - 키 클래스는 `equals`·`hashCode`를 같이 정의한다. 해시 충돌 공격이 걱정되면 `Comparable`도 구현한다(서로 다른 키가 `compareTo` 0을 내지 않게). 그래야 JDK 8+ 트리 버킷이 비교 횟수 O(log n)을 지킨다(위 실험).
-- 요청 하나가 만드는 키 수를 제한한다. oCERT-2011-003의 권고도 "sufficient limits for the number of parameters in POST requests"였다.
+- 요청 하나가 만드는 키 수를 제한한다. oCERT-2011-003도 웹 애플리케이션이 뚫리는 조건으로 예측 가능한 충돌과 함께 "the lack of sufficient limits for the number of parameters in POST requests"를 꼽았다.
 - `record`의 자동 `hashCode`는 구성 요소의 해시를 조합한다. 구성 요소가 `String`이면 공격자가 충돌을 만들 수 있다는 점은 그대로다.
 
 ### 3. 샤드 번호를 해시로 고를 때 — 음수 함정

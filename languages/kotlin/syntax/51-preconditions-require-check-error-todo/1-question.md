@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 열한 가지 던지기 × JVM 두 벌 (예측)
+1. ★★★ 열한 가지 던지기 × JVM 두 벌 (예측)
 
 ```kotlin
 // throw51.kt
@@ -62,7 +62,7 @@ print("rows that differ between java and java -ea: %d / %d" % (differ, rows))
 
 - 각 행의 클래스와 메시지는 `java` 와 `java -ea` 에서 각각 무엇인가? 끝의 두 줄(클래스별 개수 · `N / M`)은?
 
-### 2. ★★ `assert` 네 모드 × 두 벌 (예측)
+2. ★★ `assert` 네 모드 × 두 벌 (예측)
 
 ```kotlin
 // assert51.kt
@@ -110,7 +110,7 @@ print("cells that evaluated the condition: %d / %d" % (evaluated, cells))
 
 - 여덟 칸은 각각 무엇을 찍나? 끝의 두 줄 `N / M` 은?
 
-### 3. ★★★ 검사 뒤의 `s.length` (예측)
+3. ★★★ 검사 뒤의 `s.length` (예측)
 
 ```kotlin
 // contract51.kt
@@ -177,7 +177,7 @@ print("blocked probes: %d / %d" % (blocked, len(probes)))
 
 - 아홉 probe는 각각 `ok` 인가 진단인가(진단이면 몇 개 · 첫 문구)? 마지막 줄의 `N / M` 은?
 
-### 4. ★★ 메시지를 몇 번 만드나 (예측)
+4. ★★ 메시지를 몇 번 만드나 (예측)
 
 ```kotlin
 // lazy51.kt
@@ -209,7 +209,7 @@ fun main() {
 
 - 세 줄의 출력은 무엇인가? `javap -c` 로 `viaRequire` 를 보면 `Function0` 이 나오나?
 
-### 5. ★ 계좌 (예측)
+5. ★ 계좌 (예측)
 
 ```kotlin
 // form51.kt
@@ -262,23 +262,23 @@ fun main() {
 
 - 여덟 줄의 출력은 무엇인가?
 
-### 6. 인자 검사 대 상태 검사 (왜)
+6. 인자 검사 대 상태 검사 (왜)
 
 - `withdraw` 가 `amount > 0` 은 `require` 로, `!closed` 는 `check` 로 검사하는 까닭은 무엇인가? 로그에서 클래스만 보고 무엇을 알 수 있나?
 
-### 7. `requireNotNull` 과 `checkNotNull` 가르기 (경계)
+7. `requireNotNull` 과 `checkNotNull` 가르기 (경계)
 
 - 1번에서 두 함수의 메시지를 보고 둘을 구분할 수 있나? 무엇으로 갈라야 하나?
 
-### 8. 계약이 필요한 까닭 (왜)
+8. 계약이 필요한 까닭 (왜)
 
 - 3번의 `ownCheck` 와 `ownCheckC` 는 몸통이 같다. 컴파일러는 왜 한쪽에서만 `s` 를 `String` 으로 좁히나? 이 버전에서 계약을 쓰는 데 무엇이 더 필요한가?
 
-### 9. `assert` 를 운영 검사로 쓰면 (경계)
+9. `assert` 를 운영 검사로 쓰면 (경계)
 
 - 2번의 기본 모드(`legacy`)에서 조건식에 부수 효과(로그 쓰기·카운터 증가)가 있으면 `-ea` 없는 운영 JVM 에서 무슨 일이 일어나나? `assert` 뒤에서 스마트 캐스트가 안 되는 것(3번)과 어떻게 이어지나?
 
-### 10. `error()` 와 `TODO()` 의 반환 타입 (연결)
+10. `error()` 와 `TODO()` 의 반환 타입 (연결)
 
 - `val t = s ?: TODO()` 가 3번에서 통과한 까닭을 [34번 주제](../34-exceptions-nothing-and-try-expression/)의 어느 성질로 설명하나? `TODO()` 가 `catch (e: Exception)` 을 빠져나가는 것은 [49번 주제](../49-result-and-runcatching/)의 어느 격자에서 이미 봤나?
 
