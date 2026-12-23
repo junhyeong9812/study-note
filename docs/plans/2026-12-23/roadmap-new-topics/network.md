@@ -136,3 +136,65 @@
 ### 출처 대조
 
 다른 워커가 출처를 새로 받아(network_namespaces(7) · veth(4) · bridge(8) · curl(1) 종료 코드 · 커널 문서 ip-sysctl · bridge, Docker 문서 일곱 쪽의 main 원문, docker/cli `container_run.md`, moby 태그 `docker-v29.10.2` 의 iptablesdoc 셋 · `bridge_linux.go` · `port_mapping_linux.go` · `proxy_linux.go` · `resolver.go` · `resolver_unix.go` · `sandbox_dns_unix.go` · `resolvconf.go` · `dockerd.md`) 정리 글의 사실 문장 약 70개와 옮긴 규칙 다섯 줄, 정답 · 단계 학습의 대응 문장을 견주었다. 조립 실험 스크립트를 같은 환경(`unshare -Urnm`, 루트 권한 없이)에서 다시 돌려 글의 출력 블록 다섯이 글자까지 같음을 봤고, 네임스페이스를 지우면 호스트 쪽 veth 끝도 없어지는 것을 따로 돌려 확인했다. 고친 것은 6곳이다 — 내장 DNS 가 `ndots:0` 을 늘 넣는다고 한 문장을 "호스트 설정에 올바른 `ndots` 가 없을 때만 더하고 있으면 두고 바꾸지 않는다"로(`TransformForIntNS` 주석), 컨테이너가 끝나면 호스트 쪽 veth 끝도 사라진다는 문장에 출처(man 페이지는 네임스페이스 안의 장치만 말한다) 대신 돌려 본 관찰을 붙임, 적용 3 실험의 차례를 스크립트대로(output 규칙을 더한 뒤 `bridge-nf-call-iptables` 를 0 으로) 바로잡음, default bridge 에서 이름으로 못 찾는다는 근거 절을 "DNS services" 에서 "User-defined networks" 까지로 넓힘, `iptables -I DOCKER-USER -i src_if -o dst_if -j ACCEPT` 의 출처를 "Docker on a router" 에서 "Docker with iptables" 로 바로잡음, iptablesdoc 이 "호스트 자신에서 온 패킷도 FORWARD 를 지난다"고 적은 대목은 호스트가 만든 패킷이 OUTPUT 에서 시작한다는 6절과 어긋나 보여 물리 망에서 온 패킷만 옮김. 남은 약한 곳: 같은 브리지의 컨테이너 · 호스트의 `127.0.0.1` 길을 프록시가 받는다는 것과 내장 DNS 가 호스트 네임스페이스에서 질의한다는 것은 소스 주석의 인용이고 데몬으로 확인하지 않았다. nftables 백엔드에서 "재부팅 뒤 데몬이 뜨지 못한다"는 문서의 옮겨 가기 절 경고다.
+
+## 58-cluster-networking-overlay-pod-service-ingress — 컨테이너와 클러스터 네트워크 (뒤 편 — 클러스터)
+
+### 범위
+
+- 호스트가 여럿일 때 패킷이 가는 길: 쿠버네티스의 네트워크 모델(Pod마다 주소 하나 · NAT 없이 직접) → 노드 안의 조립을 맡는 CNI → 노드 사이의 길 둘(경로만 적기 · VXLAN 오버레이) → Service(ClusterIP · EndpointSlice · kube-proxy 의 DNAT · 연결 단위의 고르기 · 끝점이 없을 때) → Service 의 DNS 와 헤드리스 → 밖에서 들어오기(NodePort · LoadBalancer · `externalTrafficPolicy` 와 클라이언트의 주소) → Ingress 와 Gateway API(컨트롤러가 따로 있어야 한다 · Ingress API 의 동결 · Ingress NGINX 의 은퇴).
+- "패킷이 어디로 가나"에 필요한 만큼만 Pod · Service 를 정의했다. 조정 루프 · 스케줄러 · 롤링 교체는 쓰지 않았다(reliability 영역의 오케스트레이션 주제의 몫 — 아직 없어 글자로만 가리켰다).
+- 쿠버네티스 v1.38 의 문서와 `v1.38.0` 태그의 소스 기준(받은 날의 가장 새 릴리스 — 2026-12-16).
+- 장애 다섯: 끝점이 빈 Service 의 연결 거부 · 다른 노드의 Pod 으로만 안 됨(오버레이 포트 · 2계층 조건 · MTU) · 자기 Service 를 부르는 Pod 의 hairpin · 노드 주소로 찍히는 클라이언트 · 연결 단위 분산의 쏠림.
+- 파일: 정리 글(453줄 — 실험 출력 블록 넷이 들어 상한 450을 조금 넘는다) · 질문 10 · 정답 10 · 단계 학습(절 11 · 통합 1) · `metadata.md`.
+- 읽는 자리: 56 바로 뒤, 49 앞.
+- 영역 목록: 커리큘럼 정본의 7.9 절 56번 줄 아래에 58번 줄을 더하고 생성기로 `cs/network/README.md` 를 다시 만들었다. 등급 칸은 앞 편과 같게 `필수`로 적었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 네임스페이스 · veth · 브리지 · masquerade · DNAT · hairpin 의 뜻은 `network/56`(앞 편) — 다시 정의하지 않고 가리켰다.
+- 캡슐화와 VXLAN 헤더의 50바이트 계산 · 안쪽 MTU · VTEP 의 조각내기 금지는 `network/02` 와 `network/10` 이 다룬다(오버레이의 MTU 장애도 두 글에 있다) — 한 줄로 줄이고 가리켰다. 이 글은 "노드의 경로 표와 바깥 망의 패킷이 어떻게 다른가"만 썼다.
+- kube-proxy 의 iptables · nftables 백엔드의 조회 비용 차이와 NetworkPolicy 는 `network/48` — 가리키기만 했다.
+- `ndots:5` 와 검색 목록의 조회 증폭은 `network/28` — Pod 의 `resolv.conf` 꼴만 적고 가리켰다.
+- readiness 실패와 EndpointSlice · 4계층과 7계층 · `X-Forwarded-For` 는 `network/46`, Pod 이 내려갈 때 끝점에서 빠지는 차례는 `reliability/14`, 사이드카는 `reliability/50`, gRPC 와 연결 단위 분산 · 헤드리스로 클라이언트 쪽 분산은 `api-design/15` — 가리키기만 했다.
+- 라우팅 프로토콜로 Pod 대역을 알리는 방식(BGP)은 `network/13` 을 가리키는 한 줄만 두었다.
+- `languages/` · `playground/` 에는 이 범위를 다루는 글이 없었다(낱말 검색: VXLAN · kube-proxy · ClusterIP · Ingress · EndpointSlice · CNI · 오버레이 네트워크).
+
+### 연 출처(원문을 받아 대조한 것)
+
+- 쿠버네티스 문서(kubernetes/website 저장소 main 의 원문 — `hugo.toml` 의 `latest = "v1.38"` 로 판을 확인): Services, Load Balancing, and Networking · Cluster Networking · Pods · Network Plugins · Container Runtime Interface · Service · EndpointSlices · Virtual IPs and Service Proxies · Service Internal Traffic Policy · DNS for Services and Pods · Using Source IP · Debug Services · Ingress · Ingress Controllers · Gateway API. <https://kubernetes.io/docs/concepts/services-networking/>
+- 쿠버네티스 블로그 "Ingress NGINX Retirement: What You Need to Know"(2025-11-11) 와 같은 주제의 성명 글 · GitHub API 로 본 `kubernetes/ingress-nginx` 저장소의 상태(`archived: true`).
+- kubernetes/kubernetes 태그 `v1.38.0` — `pkg/proxy/iptables/proxier.go`(Service 사슬의 `statistic` 무작위 · 끝점 사슬의 DNAT · "Handle traffic that loops back to the originator with SNAT" · "has no endpoints" 의 `REJECT` · 노드를 건널 때의 masquerade 주석) · `pkg/proxy/nftables/proxier.go`(`numgen random mod`) · `pkg/proxy/nftables/README.md`. 릴리스 목록은 GitHub API 로 봤다(v1.38.0 — 2026-12-16).
+- CNI 명세(containernetworking/cni 의 `SPEC.md`, main — spec 1.1.0): Overview · Section 2 Execution Protocol.
+- RFC 7348(VXLAN) §4 · §4.3 · §5. <https://www.rfc-editor.org/rfc/rfc7348>
+- 커널 문서 `Documentation/networking/vxlan.rst`(1대 N · 전달 항목 · 리눅스의 기본 포트).
+- flannel `Documentation/backends.md`(master) — `vxlan` 의 옵션과 리눅스 기본 포트 8472 · `host-gw` 의 2계층 조건 · "Security considerations".
+- 받았으나 글에 쓰지 않은 것: `build/pause/linux/pause.c`(Pod 의 네임스페이스를 쥐는 컨테이너 이야기는 뒷받침할 문서를 열지 못해 뺐다).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 손으로 조립한 노드 둘짜리 클러스터. 사용자 네임스페이스 안(`unshare -Urnm`, 루트 권한 없이)에서 네트워크 네임스페이스 여섯(노드 둘 · Pod 셋 · 밖의 클라이언트) · 노드마다 브리지 · 경로와 VXLAN · nftables 로 흉내 낸 가상 주소와 노드 포트를 만들고 여섯 가지를 봤다: 노드 사이에 길이 없을 때 / 경로만 적었을 때의 바깥 망 패킷 / VXLAN 으로 감쌌을 때의 바깥 망 패킷과 MTU / 가상 주소를 끝점 둘로 나누기(새 연결 40번과 연결 하나로 40번) / 자기 자신이 끝점인 가상 주소(hairpin 과 출발지 바꾸기의 네 조합) / 노드 포트와 출발지(목적지만 · 출발지도 · 끝점 있는 노드만).
+- 세 번의 완전한 실행이 있다. 무작위로 나뉜 수(15 · 18 · 22)와 "연결 하나"가 간 끝점 말고는 출력이 같았다. 글의 출력 블록 넷은 첫 실행의 출력을 절에 맞춰 나눈 것이고, 블록의 줄이 그 실행의 출력에 글자 그대로 있는지 스크립트로 대조했다. `ip` 의 안내 줄(`info: Using default fan map value (33)`)과 끝의 규칙 목록은 싣지 않았다고 글에 밝혔다.
+- 이 실행들은 작업이 끊기기 전에 돌린 것이다. 이어받은 뒤에는 실험 스크립트 · 서버 · 클라이언트 코드를 전부 읽고 세 출력을 서로 견주었으나 **다시 돌리지는 못했다**(이어받은 세션에서는 사용자 네임스페이스를 만드는 것이 막혀 있었다 — `uid_map` 쓰기 거부).
+- 돌리지 않았다 — 쿠버네티스 클러스터 · kube-proxy · CNI 플러그인 · Ingress 컨트롤러(Docker 를 쓰지 않는다). 그 동작은 문서와 소스의 인용이고 글에 그렇게 밝혔다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/network/56-container-and-cluster-networking/2-summary.md` — "해결하는 문제"의 "뒤 편(58번)"과 "관련 주제·근거" 후속 · 연결의 "58번(뒤 편)" 글자를 `[58-cluster-networking-overlay-pod-service-ingress](../58-cluster-networking-overlay-pod-service-ingress/2-summary.md)` 로.
+- `cs/network/48-firewalls-and-network-policy/2-summary.md` — "쿠버네티스 kube-proxy 사례" 줄과 7절 NetworkPolicy 에 한 줄(Service 의 가상 주소와 Pod 망의 모델은 이 글).
+- `cs/network/28-dns-caching-and-ttl/2-summary.md` — "쿠버네티스 조회 증폭 줄이기" 절에 한 줄(Service 의 이름과 Pod 의 `resolv.conf`).
+- `cs/network/02-encapsulation/2-summary.md` 와 `cs/network/10-fragmentation-mtu-pmtud/2-summary.md` — 오버레이의 MTU 장애 절에 한 줄(노드 사이의 길 둘과 실험).
+- `cs/network/46-load-balancers-and-proxies/2-summary.md` — "Kubernetes Service(ClusterIP·NodePort)" 줄에 한 줄(끝점이 없을 때의 거절 규칙 · 출발지 주소).
+- `cs/reliability/14-graceful-shutdown/2-summary.md` 와 `cs/reliability/50-sidecar-ambassador-and-service-mesh/2-summary.md` 의 선행에 한 줄씩.
+- `cs/api-design/15-rpc-and-grpc/2-summary.md` — "로드 밸런싱 — 연결 단위 vs 요청 단위" 절에 한 줄(연결 단위가 되는 까닭과 실험).
+- reliability 영역의 오케스트레이션 주제가 쓰이면 그 글의 선행에 이 글을 더하고, 이 글의 "해결하는 문제" · "관련 주제·근거"의 글자를 링크로 바꾼다.
+
+### 확인하지 못한 것
+
+- 실험을 이어받은 세션에서 다시 돌리지 못했다(위). 실험 라벨의 커널 · iproute2 · nftables · tcpdump 판은 같은 PC 에서 오늘 확인한 값이고, curl 과 Python 의 정확한 판은 앞 실행의 환경을 알 수 없어 `Python 3.12` 까지만 적었다.
+- 실험의 hairpin 조합에서 "hairpin 만 켰을 때" 연결이 되지 않는 까닭(자기 주소가 출발지인 패킷을 커널이 어떻게 다루나)은 패킷을 잡아 가르지 않았다. 글에는 관찰(시간 초과)과 "출발지가 자기 주소인 패킷을 받는다"까지만 적었다.
+- 실험은 `br_netfilter` 가 올라 있고 `bridge-nf-call-iptables=1` 인 상태에서만 돌렸다.
+- kube-proxy 의 규칙은 `iptables` 모드의 소스에서 읽었다. 실제 클러스터에서 떠 본 규칙과 견주지 않았고 `nftables` 모드는 끝점 고르기 한 줄만 봤다.
+- 장애 1의 "끝점이 없으면 연결 거부"는 `iptables` 모드 소스의 `REJECT` 에서 읽은 것이다. 다른 서비스 프록시(플러그인이 스스로 구현한 것)의 동작은 보지 않았다.
+- 쿠버네티스 문서 · CNI 명세 · flannel 문서 · 커널 문서는 기본 가지의 오늘 판이다. flannel 의 특정 릴리스와 견주지 않았다.
+- `externalTrafficPolicy` 의 기본값 `Cluster` 는 Service Internal Traffic Policy 문서의 "When it's `Cluster` (the default)" 문장에서 확인했다(정리 글의 근거 목록에는 그 쪽을 따로 적지 않았다).
+- 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
