@@ -171,7 +171,7 @@ BookKeeper가 기술적으로 더 정교하지만 Kafka가 여전히 지배적�
 
 - KIP-405 Tiered Storage는 오래된 세그먼트를 object storage로 내려보내 broker 로컬 디스크에는 최근 데이터만 남긴다. 원고 §6의 "확장 = 수 TB 물리 이동" 고통을 줄이는 쪽의 대응이다(옮길 로컬 데이터가 작아진다). Kafka 3.6에서 early access로 들어왔고 3.9에서 production-ready가 됐다.
 - 그러나 "한 파티션의 쓰기 상한 = 리더 디스크 1대"라는 원고 §1의 제약은 그대로다 — 쓰기는 여전히 리더 한 대가 받는다. 즉 Tiered Storage는 저장·확장 문제의 답이지 striping의 대체물이 아니다.
-- 더 나아가 KRaft(ZooKeeper 제거)로 운영 복잡도를 줄이고, object storage에 직접 쓰는 "diskless" 계열 제안(KIP-1150 Diskless Topics)도 채택(Accepted)됐다 — 방향이 "리더 디스크를 없앤다"는 점에서 BookKeeper와 다른 길로 같은 제약을 푸는 시도다.
+- 더 나아가 KRaft(ZooKeeper 제거)로 운영 복잡도를 줄이고, object storage에 직접 쓰는 "diskless" 계열 제안(KIP-1150 Diskless Topics)도 채택(Accepted)됐다(구현의 세부는 따로 표결하는 하위 KIP-1163·1164에서 다룬다) — 방향이 "리더 디스크를 없앤다"는 점에서 BookKeeper와 다른 길로 같은 제약을 푸는 시도다.
 
 ### 출처
 
