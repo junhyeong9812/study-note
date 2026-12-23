@@ -276,7 +276,7 @@ pmd check -d src/main/java -R ruleset.xml -f text      # PMD 7 CLI (위반이 �
 - 논문·문서
   - Thomas J. McCabe, "A Complexity Measure", IEEE Transactions on Software Engineering, SE-2(4), 1976-12 — 정의·성질·상한 10·case 문 예외·테스트 방법론 <http://www.literateprogramming.com/mccabe.pdf>
   - G. Ann Campbell, "Cognitive Complexity — a new way of measuring understandability", SonarSource 백서 v1.7, 2023-08-29 <https://www.sonarsource.com/docs/CognitiveComplexity.pdf>
-  - PMD 7.28.0 `category/java/design.xml`(CyclomaticComplexity·CognitiveComplexity·NPathComplexity·NcssCount·AvoidDeeplyNestedIfStmts 설명), 규칙 소스의 기본값 <https://github.com/pmd/pmd/tree/pmd_releases/7.28.0/pmd-java/src/main/java/net/sourceforge/pmd/lang/java/rule/design> · 문서 <https://docs.pmd-code.org/latest/pmd_rules_java_design.html>
+  - PMD 7.28.0 `category/java/design.xml`(CyclomaticComplexity·CognitiveComplexity·NPathComplexity·NcssCount·AvoidDeeplyNestedIfStmts 설명), 규칙 소스의 기본값 <https://github.com/pmd/pmd/tree/pmd_releases/7.28.0/pmd-java/src/main/java/net/sourceforge/pmd/lang/java/rule/design> · 문서 <https://docs.pmd-code.org/latest/pmd_rules_java_design.html>(2026-12-23 현재 이 주소는 7.30.0의 쪽을 연다 — 위 다섯 규칙의 기본값은 7.30.0 소스에서도 그대로고, 앞의 네 규칙은 여전히 `>=`로 비교한다)
   - sonar-java `CognitiveComplexityMethodCheck`(S3776, DEFAULT_MAX 15), `MethodComplexityCheck`(S1541, DEFAULT_MAX 10) — master 브랜치 소스(2026-10-02 조회) <https://github.com/SonarSource/sonar-java/tree/master/java-checks/src/main/java/org/sonar/java/checks>
 - 실험 목록 (코드: scratchpad `sd/11/e52/a·b·c·d`, `run.sh`, PMD 7.28.0 바이너리 배포판, JDK 21.0.12 temurin `--cpus=2`)
   - a 백서 예제 재현(순환 4·4, 인지 7·1)

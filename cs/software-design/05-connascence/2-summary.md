@@ -36,7 +36,7 @@
 
 - 아래 정의는 connascence.io 각 페이지의 문장이다(2026-10-02 열람).
   - *이름(CoN)*: 여러 구성 요소가 한 개체의 이름에 합의해야 한다. 메서드 이름이 바뀌면 호출자도 바뀐다.
-  - *타입(CoT)*: 한 개체의 타입에 합의해야 한다. 정적 타입 언어에서는 대개(항상은 아니다) 컴파일러가 잡는다.
+  - *타입(CoT)*: 한 개체의 타입에 합의해야 한다. 정적 타입 언어에서는 흔히(항상은 아니다) 컴파일러가 잡는다.
   - *의미(CoM)*: 특정 값의 뜻에 합의해야 한다. 예: 테스트 카드 번호 `9999-…`, 권한을 정수 `2`로 표현.
   - *위치(CoP)*: 값의 순서에 합의해야 한다. 예: 리스트로 돌려준 사용자 정보의 `user[3]`.
   - *알고리즘(CoA)*: 특정 알고리즘에 합의해야 한다. 예: 송신·수신의 체크섬, 쓰기·읽기의 인코딩.
@@ -188,7 +188,7 @@ src/app/Report.java:4: error: cannot find symbol
 ### 2. 코드 (Java)
 
 ```java
-// 위치 → 이름·타입: 같은 타입 인자가 셋 이상이면 의심
+// 위치 → 이름·타입: 같은 타입 인자가 둘 이상이면 의심
 void transfer(AccountId from, AccountId to, Money amount)      // 여전히 from/to 같은 타입 — 위치 커너선스 남음
 void transfer(Transfer t)                                       // record Transfer(AccountId from, AccountId to, Money amount)
                                                                 // 호출: new Transfer(from, to, amount) — 생성자 인자에도 순서가 있다
@@ -263,7 +263,7 @@ m.init(); m.send(x);                     →  new Mailer(config).send(x)
   - Meilir Page-Jones, "Comparing techniques by means of encapsulation and connascence", CACM 35(9):147–151, 1992-09 — 서지는 Crossref(DOI 10.1145/130994.131004)로 확인, 본문 미열람
   - Meilir Page-Jones, 『What Every Programmer Should Know About Object-Oriented Design』(Dorset House) — 커리큘럼 출처, 열람하지 못했다. 출판 연도는 커리큘럼 1995, connascence.io About 1996으로 출처마다 다르다 [?]
   - connascence.io — 홈(세 축), Strength·Locality·Degree, 종류 9개 페이지, About(Page-Jones·Weirich 강연 목록) <https://connascence.io/> (2026-10-02 열람)
-  - Jim Weirich, "Grand Unified Theory of Software Design"(Aloha on Rails, 같은 제목의 앞선 강연은 2009)·"Connascence Examined"(2012, YOW) — connascence.io About <https://connascence.io/pages/about.html>에 목록만 확인, 강연 내용은 확인하지 못했다 [?]
+  - Jim Weirich, "Grand Unified Theory of Software Design"(Aloha on Rails, 앞선 강연 "The Grand Unified Theory"는 2009)·"Connascence Examined"(2012, YOW) — connascence.io About <https://connascence.io/pages/about.html>에 목록만 확인, 강연 내용은 확인하지 못했다 [?]
   - Wikipedia "Connascence" — 결합도와 커너선스의 관계 개관 <https://en.wikipedia.org/wiki/Connascence>
   - JEP 358 "Helpful NullPointerExceptions"(Release 14) <https://openjdk.org/jeps/358> · JDK-8233014 "Enable ShowCodeDetailsInExceptionMessages by default"(Fix Version 15) <https://bugs.openjdk.org/browse/JDK-8233014>
 - 실험 목록 (코드: scratchpad `sd/01/e05/`, JDK 21.0.12 temurin 컨테이너 `--cpus=2`, 2026-10-02)

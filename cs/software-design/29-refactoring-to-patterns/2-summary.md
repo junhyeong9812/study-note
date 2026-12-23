@@ -230,7 +230,7 @@ git diff --stat HEAD~1 HEAD -- 'src/test/**' 'src/**/*Test.java'
 git log --stat --format='%h %s' -5
 ```
 
-- 리팩터링 커밋과 기능 커밋을 나눈다(14 tidy-first). 실험 A도 step1·step2와 "add BUSINESS"를 다른 커밋으로 뒀다.
+- 리팩터링 커밋과 기능 커밋을 나눈다(14 tidy-first). 나누면 리팩터링 커밋은 "동작이 같은가"만, 기능 커밋은 "무엇이 바뀌었나"만 보면 된다. 섞으면 둘을 한꺼번에 봐야 하고, 되돌릴 때도 함께 되돌려진다. 실험 A도 step1·step2와 "add BUSINESS"를 다른 커밋으로 뒀다.
 
 ### 3. 진단 — 싱글턴과 전역 상태
 

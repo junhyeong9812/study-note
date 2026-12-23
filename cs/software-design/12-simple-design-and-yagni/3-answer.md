@@ -16,11 +16,12 @@
 ### 2. 세 부류와 비용 4종
 
 ```text
- 필요 없었다            → build + carry
+ 필요 없었다            → build + delay + carry
  필요했고 맞게 만들었다 → delay + carry
- 필요했지만 틀리게      → repair
+ 필요했지만 틀리게      → repair + delay + carry
 ```
 
+- delay·carry는 세 부류가 모두 낸다(Fowler의 그림). build는 필요 없던 기능에만, repair는 틀리게 만든 기능에만 붙는다.
 - 맞았을 때도 delay(그동안 다른 가치를 못 냄)와 carry(쓰이기 전까지 다른 기능 개발을 느리게 함)를 낸다.
 
 ### 3. YAGNI가 아닌 것

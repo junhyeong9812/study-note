@@ -43,7 +43,7 @@
 
 - *포트(port)*: 애플리케이션이 바깥과 대화하는 인터페이스. Cockburn(2005)의 의도문: "애플리케이션이 사용자·프로그램·자동 테스트·배치 스크립트에 의해 똑같이 구동되고, 실행 장치·DB와 격리되어 개발·테스트될 수 있게 한다."
 - *주도하는(driving, primary) 어댑터*: 애플리케이션을 움직이는 쪽(HTTP 컨트롤러, 테스트). *주도되는(driven, secondary) 어댑터*: 애플리케이션이 부르는 쪽(DB, 외부 API). Cockburn이 primary/secondary 또는 driving/driven이라고 부른다.
-- *의존성 규칙(Dependency Rule)*: Martin(2012 블로그): 소스 코드 의존은 안쪽으로만 향한다. 안쪽 원은 바깥 원의 이름을 언급하지 않는다.
+- *의존성 규칙(Dependency Rule)*: Martin(2012 블로그): 소스 코드 의존은 안쪽으로만 향한다. 안쪽 원은 바깥 원의 이름을 언급하지 않는다. 바깥 원에서 쓰는 데이터 형식(특히 프레임워크가 만든 것)도 안쪽 원에서 쓰지 않는다.
 - *인터랙터(interactor)·입력/출력 경계(boundary)·프레젠터*: 클린 아키텍처에서 유스케이스 객체, 그것을 부르는 인터페이스, 결과를 받는 인터페이스. 유스케이스가 프레젠터를 직접 부르면 규칙 위반이라 출력 포트 인터페이스를 안쪽에 두고 프레젠터가 구현한다(Martin 2012, "Crossing boundaries").
 
 ### 2. 다섯 가지 결정이 놓이는 자리
@@ -102,7 +102,7 @@ hexagonal(base): 파일 8개, 75줄 (Main 제외)
 clean(base): 파일 12개, 78줄 (Main 제외)
 ```
 
-(실험, 같은 환경, `size.sh`의 jdeps 부분과 `e44-arch/run.sh`의 ArchUnit 1.5.1 규칙 "도메인(`points.domain`·`points.entities`)은 `jakarta.persistence`·어댑터·웹·리포지토리에 의존하지 않는다", 2026-10-02)
+(실험, 같은 환경, `size.sh`의 jdeps 부분과 `e44-arch/run.sh`의 ArchUnit 1.5.1 규칙 "도메인(`points.domain`·`points.entities`)은 `jakarta.persistence`·어댑터·웹·리포지토리에 의존하지 않는다", 2026-10-02 — 계층형의 위반 5건 가운데 3줄만 옮겼다)
 
 ```text
 == jdeps layered: 도메인 패키지가 무엇에 의존하나
@@ -266,7 +266,7 @@ grep -rhoE 'record [A-Za-z]+\(.*\)' src | sort | uniq -c | sort -rn | head
 - 글·문서
   - Alistair Cockburn, "Hexagonal Architecture"(원 글 2005, 페이지의 날짜 표기 2005-09-04 v0.9) — 의도문, primary/secondary(driving/driven) <https://alistair.cockburn.us/hexagonal-architecture>
   - Robert C. Martin, "The Clean Architecture", 2012-08-13 — 의존성 규칙, 네 원, 경계 넘기(출력 포트), 경계를 넘는 데이터는 단순 구조 <https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html>
-  - Robert C. Martin, 『Clean Architecture』(2017) 22장 "The Clean Architecture" — 장 번호는 독자 요약 저장소 목차로만 확인, 본문 미열람 [?] <https://github.com/serodriguez68/clean-architecture>
+  - Robert C. Martin, 『Clean Architecture』(2017) 22장 "The Clean Architecture" — 장 번호는 InformIT 목차로 확인, 본문 미열람 <https://www.informit.com/store/clean-architecture-a-craftsmans-guide-to-software-structure-9780134494166>
   - Herberto Graça, "DDD, Hexagonal, Onion, Clean, CQRS, … How I put it all together"(Explicit Architecture), 2017-11-16 — 포트는 코어의 필요에 맞추고 도구 API를 흉내 내지 않는다 <https://herbertograca.com/2017/11/16/explicit-architecture-01-ddd-hexagonal-onion-clean-cqrs-how-i-put-it-all-together/>
   - Simon Brown, "Package by component"(소스 트리 분리의 비용, Périphérique 안티패턴) <https://simonbrown.je/modular-monolith>
 - 실험 목록 (코드: scratchpad `sd/40/e44-base/`(base 스냅샷 + `changes.py` + `replay.sh`), 재생 결과 `sd/40/e44/`, ArchUnit 규칙 `sd/40/e44-arch/DomainPurity.java` / JDK 21.0.12 temurin `--cpus=2`, jakarta.persistence-api 3.2.0, ArchUnit 1.5.1)

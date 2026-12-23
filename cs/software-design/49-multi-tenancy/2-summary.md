@@ -126,7 +126,7 @@ aGate.submit(() -> {
 
 - 관찰 1 — 공용 풀에서 2ms짜리 B 작업이 약 1초씩 기다렸다(3회 중앙값 967~969ms, 같은 조건 재실행 3회 965~968ms). A의 200개 뒤에 줄을 섰기 때문이다.
 - 관찰 2 — A를 동시 3개로 묶자 B는 2ms에 끝났다(3회 모두).
-- 관찰 3 — 대가: A의 배치가 1026ms → 1367ms로 늦어졌다(3회 1366~1367ms, 재실행 3회 1367~1369ms). 워커 하나를 B 몫으로 남겨 둔 비용이다. **쿼터는 공정함을 사고 최대 처리량을 낸다.**
+- 관찰 3 — 대가: A의 배치가 1026ms → 1367ms로 늦어졌다(3회 1366~1367ms, 재실행 3회 1367~1369ms). 워커 하나를 B 몫으로 남겨 둔 비용이다. **쿼터는 최대 처리량을 내주고 공정함을 산다.**
 - 같은 원리가 커넥션 풀·DB CPU·메시지 큐 파티션에도 적용된다. 일반 원리는 [reliability/28-bulkhead](../../reliability/28-bulkhead/2-summary.md), 요청률 상한은 [reliability/11-rate-limiter](../../reliability/11-rate-limiter/2-summary.md).
 
 ### 4. 테넌트 키 파티셔닝
@@ -256,7 +256,7 @@ jq -r '.tenant' access.log | sort | uniq -c | sort -rn | head
 - 글·문서
   - AWS Well-Architected SaaS Lens, "Silo, Pool, and Bridge Models" <https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html>
   - Azure Architecture Center, "Tenancy models for a multitenant solution" <https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/tenancy-models> · "Noisy Neighbor antipattern" <https://learn.microsoft.com/en-us/azure/architecture/antipatterns/noisy-neighbor/noisy-neighbor>
-  - Spring Framework 7.0.9 레퍼런스, Cache Abstraction "Default Key Generation" <https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html>
+  - Spring Framework 7.0.9 레퍼런스, Cache Abstraction "Default Key Generation"(7.0.9 때 읽음 — 2026-12-23 현재 이 주소는 7.1.1의 쪽을 열고, 기본 키 규칙 세 줄은 그대로다) <https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html>
 - 실험 목록
   - A 캐시 키에 tenant 누락 → 교차 테넌트 반환 — `scratchpad/sd/45/e49/CacheKeyLeak.java`, JDK 21.0.12 temurin `--cpus=2`
   - B 시끄러운 이웃: 공용 FIFO 풀 vs 테넌트 쿼터(세마포어) — `scratchpad/sd/45/e49/NoisyNeighbor.java`, 같은 환경, 3회 실행

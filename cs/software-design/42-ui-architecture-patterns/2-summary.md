@@ -233,7 +233,7 @@ const view = (s: State) => {                         // 파생값은 그릴 때 
 - UI 패턴의 계보는 "그리기·입력·규칙을 어떻게 나누고, 값을 어떻게 동기화하나"에 대한 답들이다. 이름보다 의존과 동기화 방향을 본다.
 - 공통 뼈대는 표현 분리다. 도메인 규칙은 화면을 모른다.
 - 옵서버·양방향 바인딩은 암묵적이라 추적이 어렵다(Fowler). 실험에서 고리를 이룬 바인딩 두 개가 10,500원에서만 2058번 진동한 뒤 스택 오버플로를 냈다.
-- 단방향 흐름에서 파생값을 상태의 함수로 계산하게 설계하면(이 실험의 선택) 계산 순서가 하나여야 해서, 모순된 규칙이 코드 작성 시점에 드러난다. Flux 자체가 강제하는 것은 디스패치 중 디스패치 거부다 — 디스패처는 디스패치 중 디스패치를 거부해 연쇄를 막는다.
+- 단방향 흐름에서 파생값을 상태의 함수로 계산하게 설계하면(이 실험의 선택) 계산 순서가 하나여야 해서, 모순된 규칙이 코드 작성 시점에 드러난다. Flux 자체가 강제하는 것은 따로 있다 — 디스패처가 디스패치 도중의 디스패치를 거부해 연쇄를 막는다.
 - 서버 MVC에서 컨트롤러와 템플릿은 얇게 두고 규칙은 유스케이스로 보낸다.
 
 ## 관련 주제·근거
@@ -249,7 +249,7 @@ const view = (s: State) => {                         // 파생값은 그릴 때 
 - 글·문서
   - Martin Fowler, "GUI Architectures", 2006-07-18 — Forms and Controls, MVC, 표현 분리, 옵서버/흐름 동기화, MVP(Taligent·Potel·Dolphin), Supervising Controller, Passive View, Presentation Model <https://martinfowler.com/eaaDev/uiArchs.html>
   - Fowler, PoEAA 카탈로그: Model View Controller, Front Controller, Page Controller, Template View <https://martinfowler.com/eaaCatalog/>
-  - Trygve Reenskaug, MVC 자료 페이지(Xerox PARC 1978–79) <https://folk.universitetetioslo.no/trygver/themes/mvc/mvc-index.html>
+  - Trygve Reenskaug, MVC 자료 페이지(Xerox PARC 1978–79) <https://folk.universitetetioslo.no/trygver/themes/mvc/mvc-index.html> (2026-12-23 현재 이 주소는 404 — 2023-12-13 보관본 <https://web.archive.org/web/20231213040901/https://folk.universitetetioslo.no/trygver/themes/mvc/mvc-index.html>)
   - John Gossman, "Introduction to Model/View/ViewModel pattern for building WPF apps"(2005년 10월, Microsoft Learn 보관본) <https://learn.microsoft.com/en-us/archive/blogs/johngossman/introduction-to-modelviewviewmodel-pattern-for-building-wpf-apps>
   - Flux "In-Depth Overview"(양방향 바인딩의 연쇄 갱신, 단일 디스패처, `waitFor`) <https://github.com/facebookarchive/flux/blob/main/docs/In-Depth-Overview.md> · `Dispatcher.js` 소스 <https://github.com/facebookarchive/flux/blob/main/src/Dispatcher.js> (저장소는 보관(archive) 상태)
   - Spring Framework 문서 "DispatcherServlet"(front controller 패턴) <https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html>

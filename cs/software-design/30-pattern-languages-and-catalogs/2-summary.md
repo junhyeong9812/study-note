@@ -59,7 +59,7 @@
 
 - *패턴 언어(pattern language)*: 패턴들이 서로 선행·조합·대안 관계로 엮여, 한 패턴의 결과가 다음 패턴의 맥락이 되는 체계. Alexander 외 『A Pattern Language』(1977)가 253개 패턴으로 이 개념을 보였다("All 253 patterns together form a language" — 서문, Wikipedia 인용).
 - Alexander는 패턴을 확정된 정답이 아닌 **가설**로 보았다(같은 책 서문 — Wikipedia 인용).
-- Hohpe·Woolf 『Enterprise Integration Patterns』(2003)는 65개 패턴을 패턴 언어로 엮었다(enterpriseintegrationpatterns.com).
+- Hohpe·Woolf 『Enterprise Integration Patterns』(2003)는 65개 패턴을 패턴 언어로 엮었다(enterpriseintegrationpatterns.com). 각 패턴 끝의 Next 칸이 이어서 볼 패턴을 잇는다. 분류는 대체로 메시지가 흐르는 차례(채널 → 라우팅 → 변환)를 따른다(앞은 사이트에 실린 책의 Introduction, 뒤는 Wikipedia 「Enterprise Integration Patterns」).
 - microservices.io는 스스로를 "A pattern language for microservices"라고 부르고, 각 패턴 끝에 Related patterns를 둔다.
 - Azure Architecture Center 「Cloud design patterns」에는 「Combine patterns」 절이 있다: Retry + Circuit Breaker, Queue-Based Load Leveling + Competing Consumers, Gateway Routing·Aggregation·Offloading을 한 게이트웨이 뒤에, Saga를 Compensating Transaction 위에.
 
@@ -85,7 +85,7 @@
 | 이름 | 출처 A | 출처 B | 차이 |
 |---|---|---|---|
 | Repository | PoEAA: 도메인과 데이터 매핑 계층 사이를 중재하는, 컬렉션 같은 인터페이스. 데이터 매퍼 위에 질의 구성 코드를 모으는 층(martinfowler.com) | DDD 레퍼런스: **전역 접근이 필요한 애그리게이트 타입마다** 루트 객체 전체의 메모리 컬렉션 같은 환상을 주는 서비스. **직접 접근이 필요한 애그리게이트 루트에만** 둔다 | DDD는 단위(애그리게이트 루트)와 개수(필요한 것만)를 제한한다. Fowler 페이지도 DDD에 좋은 설명이 있다고 연결한다 — 같은 뿌리, 다른 강조 |
-| Gateway | PoEAA: 외부 시스템·자원 접근을 감싸는 **객체**. 특수 API를 평범한 메서드 호출로 번역 | microservices.io API Gateway: 클라이언트 전체의 단일 진입점("the single entry point for all clients")인 **서버**. 라우팅·여러 서비스로 팬아웃·클라이언트별 API | 하나는 코드 안의 클래스, 하나는 배포 단위. Azure는 다시 Gateway Routing·Aggregation·Offloading 셋으로 나눈다 |
+| Gateway | PoEAA: 외부 시스템·자원 접근을 감싸는 **객체**. 평범한 메서드 호출을 그 자원의 특수 API 호출로 번역 | microservices.io API Gateway: 클라이언트 전체의 단일 진입점("the single entry point for all clients")인 **서버**. 라우팅·여러 서비스로 팬아웃·클라이언트별 API | 하나는 코드 안의 클래스, 하나는 배포 단위. Azure는 다시 Gateway Routing·Aggregation·Offloading 셋으로 나눈다 |
 
 - 해석: 리뷰에서 패턴 이름이 나오면 "어느 카탈로그의 그것인가"를 한 번 묻는 것으로 오해 대부분을 줄일 수 있다.
 
@@ -275,7 +275,7 @@ done
   - Martin Fowler, PoEAA 카탈로그 Repository·Gateway <https://martinfowler.com/eaaCatalog/repository.html> · <https://martinfowler.com/eaaCatalog/gateway.html>
   - Eric Evans, 『Domain-Driven Design Reference』(2015-03) Repositories <https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf>
   - Chris Richardson, microservices.io 「Pattern: API Gateway」·패턴 목록 <https://microservices.io/patterns/apigateway.html>
-  - Gregor Hohpe·Bobby Woolf, Enterprise Integration Patterns 사이트(65 패턴) <https://www.enterpriseintegrationpatterns.com/>
+  - Gregor Hohpe·Bobby Woolf, Enterprise Integration Patterns 사이트(65 패턴) <https://www.enterpriseintegrationpatterns.com/> · 책의 Introduction(Next 칸) <https://www.enterpriseintegrationpatterns.com/patterns/messaging/Introduction.html> · Wikipedia 「Enterprise Integration Patterns」(분류의 차례) <https://en.wikipedia.org/wiki/Enterprise_Integration_Patterns>
   - Azure Architecture Center 「Cloud design patterns」의 「Combine patterns」 <https://learn.microsoft.com/en-us/azure/architecture/patterns/>
 - 실험 목록
   - A 구현 하나짜리 Strategy + Factory vs 직접 코드, 같은 변경 3회의 `git diff --stat` — `scratchpad/sd/30/e30/` (git 2.43.0, 실행 확인 JDK 21.0.12 temurin `--cpus=2`)

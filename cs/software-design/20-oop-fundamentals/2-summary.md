@@ -148,7 +148,7 @@ AbstractNew.java:3: error: Shape is abstract; cannot be instantiated
 
 - 파이썬 `abc`는 이 검사를 **인스턴스를 만들 때(실행 시점)** 한다(원본 §17). 자바는 컴파일 시점에 막는다.
   - (실험, Python 3.12.3) `A()` → `TypeError Can't instantiate abstract class A without an implementation for abstract method 'eat'`
-- Bloch는 『Effective Java』 3판 4장에서 상속용 설계를 따로 다룬다(Item 19 "Design and document for inheritance or else prohibit it"). 추상 클래스 대신 인터페이스를 권하는 항목은 Item 20이다(요약 저장소로 번호만 확인 [?]).
+- Bloch는 『Effective Java』 3판 4장에서 상속용 설계를 따로 다룬다(Item 19 "Design and document for inheritance or else prohibit it"). 추상 클래스 대신 인터페이스를 권하는 항목은 Item 20 "Prefer interfaces to abstract classes"다(두 제목 모두 Pearson 목차로 확인, 본문 미열람).
 
 ### 4. IS-A와 HAS-A
 
@@ -287,7 +287,7 @@ grep -rnE 'public (List|Set|Map)<.*> get\w*\(\) *\{ *return \w+; *\}' src/main/j
   - Martin Fowler, "TellDontAsk", 2013-09-05 <https://martinfowler.com/bliki/TellDontAsk.html>
   - JVMS SE 21 §6.5 `invokevirtual`·`invokeinterface`·`invokestatic`·`getfield` <https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-6.html>
   - HotSpot 소스 `src/hotspot/share/oops/klassVtable.hpp`(openjdk/jdk21u) <https://github.com/openjdk/jdk21u/blob/master/src/hotspot/share/oops/klassVtable.hpp>
-  - Joshua Bloch, 『Effective Java』 3판(2018) 4장 Item 19 — 저자 예제 저장소 `chapter4/item19` <https://github.com/jbloch/effective-java-3e-source-code>
+  - Joshua Bloch, 『Effective Java』 3판(2018) 4장 Item 19·20 — 제목은 Pearson 목차 <https://www.pearson.de/media/muster/toc/toc_9780134686073.pdf>, 예제는 저자 저장소 `chapter4/item19` <https://github.com/jbloch/effective-java-3e-source-code>
   - Bertrand Meyer, 『Object-Oriented Software Construction』 — 커리큘럼 지정 교재, 본문 미열람 [?]
 - 실험 목록 (JDK 21.0.12 temurin 컨테이너 `--cpus=2 --network none`, Python 3.12.3 호스트, 2026-10-02)
   - A `scratchpad/sd/20/e20/Encap.java` — getter/setter 공개 vs 행동 메서드, 불변식 유지 여부

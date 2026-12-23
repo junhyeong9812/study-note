@@ -43,7 +43,7 @@
 - 사용하는 코드는 **받기만** 한다. 만드는 코드는 조립 지점에 모인다(Fowler 2004 결론: "설정을 사용에서 분리하는 원칙"이 Service Locator와 DI 중 무엇을 고르느냐보다 중요하다).
 - 시계는 `Clock.systemDefaultZone()`으로 만든다. `LocalDate.now()`가 쓰던 시계와 같다(JDK 21 javadoc: `now(Clock.systemDefaultZone())`와 같음). `Clock.systemUTC()`로 바꾸면 날짜 기준이 UTC가 된다. KST 서버라면 00:00~08:59에는 날짜가 전날로 나온다.
 - Spring에서는 컨테이너가 조립 지점 역할을 한다. `@Configuration`·컴포넌트 스캔이 "무엇을 무엇에 꽂을지"의 선언이다.
-- 조립 지점 밖의 `new`가 다 나쁜 것은 아니다. 값 객체(`Money`)·DTO처럼 바꿔 끼울 일이 없는 것은 그냥 만든다. 주입 대상은 Seemann–van Deursen이 *변동 의존(Volatile Dependency)* 이라 부르는 것이다 — 바뀔 수 있거나, 환경에 묶이거나(DB·네트워크·시계), 비결정적인 것. 용어는 5장 목차("Making a Volatile Dependency globally available")에서 확인했고, 세부 판정 기준은 책 본문을 열지 못했다 [?].
+- 조립 지점 밖의 `new`가 다 나쁜 것은 아니다. 값 객체(`Money`)·DTO처럼 바꿔 끼울 일이 없는 것은 그냥 만든다. 주입 대상은 Seemann–van Deursen이 *변동 의존(Volatile Dependency)* 이라 부르는 것이다 — 바뀔 수 있거나, 환경에 묶이거나(DB·네트워크·시계), 비결정적인 것. 용어는 5장 서두의 "In this chapter" 목록("Making a Volatile Dependency globally available with Ambient Context")에서 확인했고, 세부 판정 기준은 책 본문을 열지 못했다 [?].
 
 ### 2. 주입의 세 형태
 
@@ -154,7 +154,7 @@ Seemann–van Deursen 5장 「DI anti-patterns」(livebook 목차): 5.1 Control 
  Constrained Constr.  "플러그인은 기본 생성자를 가져야 한다"          생성자 시그니처를 강제
 ```
 
-- 책 5.3.1절 제목이 "Accessing time through Ambient Context"다(목차 확인). 시간 접근이 이 안티패턴의 대표 예라는 뜻이다. `LocalDate.now()` 같은 정적 호출을 책이 어느 항목으로 분류하는지는 본문을 열지 못해 확인하지 못했다 [?].
+- 책 5.3.1절 제목이 "Example: Accessing time through Ambient Context"다(목차 확인). 책이 이 안티패턴의 예로 드는 둘(5.3.1 시간, 5.3.2 "Example: Logging through Ambient Context") 가운데 첫째가 시간 접근이다. `LocalDate.now()` 같은 정적 호출을 책이 어느 항목으로 분류하는지는 본문을 열지 못해 확인하지 못했다 [?].
 - Service Locator의 문제(Seemann 2010): 클래스의 의존을 숨겨 **컴파일 시점 오류 대신 실행 시점 오류**를 낳는다. 새 의존을 하나 더 꺼내도 시그니처가 안 바뀌어서, 그것이 깨지는 변경인지 알기 어렵다.
 - 참고: Fowler(2004)는 Service Locator를 DI의 대안으로 소개했고 "둘 중 무엇이냐보다 설정과 사용의 분리가 중요하다"고 썼다. Seemann(2010)은 이를 안티패턴이라고 반박했다. 저자마다 평가가 다르다.
 
@@ -258,7 +258,7 @@ grep -rc 'mockStatic(' src/test/java | awk -F: '$2>0'
 
 - 현상: 클래스 하나에 의존을 추가한 뒤 애플리케이션이 뜨지 않는다.
 - 보이는 형태: `UnsatisfiedDependencyException` … `BeanCurrentlyInCreationException: … Requested bean is currently in creation: Is there an unresolvable circular reference …`(실험 A).
-- 원인: A→B→A 순환. 대개 한 클래스가 두 책임을 가져 양쪽이 서로의 일부를 필요로 한다(Seemann–van Deursen 6.3.1 "Dependency cycle caused by an SRP violation").
+- 원인: A→B→A 순환. 대개 한 클래스가 두 책임을 가져 양쪽이 서로의 일부를 필요로 한다(Seemann–van Deursen 6.3.1 "Example: Dependency cycle caused by an SRP violation").
 - 대처: 공통 부분을 세 번째 클래스로 추출하거나, 한 방향을 이벤트로 바꾼다. 책 6.3.5절 제목은 "Last resort: Breaking the cycle with Property Injection"이다 — 세터(프로퍼티) 주입으로 순환을 끊는 것을 최후 수단이라 부른다. `@Lazy`·`spring.main.allow-circular-references=true`로 순환을 **허용**하는 것도 같은 부류로 본다(해석 — 책은 Spring 설정을 다루지 않는다).
   - 두 수단의 적용 범위는 다르다. 순환 허용 스위치는 세터·필드 주입 순환만 띄운다. 생성자 순환(실험 A의 X(Y), Y(X))은 스위치를 켜도 실패한다(문서 「Circular dependencies」: 생성자 순환은 "unresolvable"). `@Lazy`는 생성자 매개변수에 붙이면 지연 프록시를 주입해 생성자 순환도 띄운다(실험 E).
 

@@ -128,7 +128,7 @@ Ousterhout는 APOSD 10장 "Define Errors Out Of Existence"에서 예외 처리�
  ─────────────────────────────────────────────────────────────────────────────
  정의로 없애기          그 상황을 "에러"가 아니게 정의할 수 있나?   deleteIfExists, Map.remove, 범위를 잘라 주는 substring
  감추기(mask)           아래 계층에서 처리하고 위에는 안 보이게?    TCP가 패킷 손실을 재전송으로 감춘다(해석·예시)
- 모으기(aggregate)      여러 자리의 예외를 한 처리기로?             요청 경계의 핸들러 하나(1절의 B)
+ 모으기(aggregate)      여러 자리의 예외를 한 처리기로?             요청 경계의 핸들러 하나(실험 1의 B)
  그냥 죽기(just crash)  처리할 가치가 없고 드문가?                  메모리 부족 같은 것
 ```
 
@@ -144,7 +144,7 @@ Map.remove(없는 키): null
 ```
 
 - `Files.delete`는 "이미 없음"을 예외로 정의했고, `Files.deleteIfExists`는 "결과적으로 없으면 성공"으로 정의했다. 호출자의 목적이 "없게 만들기"라면 후자는 처리할 예외가 하나 줄어든다.
-- 경계: 정의로 없애면 **정말 알아야 할 실수까지 숨길 수 있다**. 범위를 잘라 주는 `substring`은 호출자의 인덱스 계산 버그를 감춘다. APOSD도 이 기법을 지나치게 쓸 수 있다고 경계한다고 2차 요약이 전한다("you can go too far says the author", thedeployguy 요약 — 책 본문 미열람). 판단 기준: 그 상황에서 호출자가 할 일이 "아무것도 안 함"뿐인가.
+- 경계: 정의로 없애면 **정말 알아야 할 실수까지 숨길 수 있다**. 범위를 잘라 주는 `substring`은 호출자의 인덱스 계산 버그를 감춘다. 2차 요약에 따르면 APOSD도 이 기법을 지나치게 쓸 수 있다고 경계한다("you can go too far says the author", thedeployguy 요약 — 책 본문 미열람). 판단 기준: 그 상황에서 호출자가 할 일이 "아무것도 안 함"뿐인가.
 
 ## 쓰이는 자료구조·알고리즘
 
@@ -175,7 +175,7 @@ class OrderRepository {
     }
 }
 
-// 경계: 한 번 기록 + 응답 번역 (Spring Framework 6.x)
+// 경계: 한 번 기록 + 응답 번역 (Spring Framework 6.0 이상)
 @RestControllerAdvice
 class ApiBoundary {
     private static final Logger log = LoggerFactory.getLogger(ApiBoundary.class);
@@ -188,7 +188,7 @@ class ApiBoundary {
 }
 ```
 
-- `ProblemDetail`은 Spring Framework 6.x의 RFC 9457 응답 표현이다(Spring 문서 "Error Responses"). 메시지 설계는 [17](../17-error-messages-and-log-level-policy/2-summary.md).
+- `ProblemDetail`은 Spring Framework 6.0부터 있는 RFC 9457 응답 표현이다(Spring 문서 "Error Responses", 2026-12에 연 7.1.1판). 6.0이 나온 때의 문서는 앞선 표준인 RFC 7807로 적었고, RFC 9457이 그것을 대신했다. 메시지 설계는 [17](../17-error-messages-and-log-level-policy/2-summary.md).
 
 ### 3. 진단 — 코드베이스에서 냄새 찾기
 

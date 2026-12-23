@@ -229,7 +229,7 @@ public Result<Receipt> transfer(TransferCommand cmd) {
 
 - 쓰기 전에 결정한다(실험 C의 before/after 차이). 이것은 [26 functional-core-imperative-shell](../26-functional-core-imperative-shell/2-summary.md)의 "읽기 → 결정 → 쓰기"와 같은 모양이다.
 - `get()`·`orElseThrow()`는 경계나 테스트에서만. 비즈니스 코드에서 쓰면 결과 타입을 예외로 되돌린 것이다.
-- 결과 안에 예외 객체·스택 트레이스를 담지 않는다(Wlaschin: "Don't use Result to reinvent exceptions").
+- 결과 안에 예외 객체·스택 트레이스를 담지 않는다. 에러 위치·스택 트레이스 같은 진단 정보가 필요하면 Result를 쓰지 말라는 것이 Wlaschin의 첫 항목이다("Don't use Result if you need diagnostics"). 둘째 항목은 예외로 다루는 편이 나은 것까지 Result로 다뤄 try-catch를 다시 만들지 말라는 것이다("Don't use Result to reinvent exceptions").
 
 ### 3. 예외를 쓸 때의 규칙
 
@@ -246,6 +246,7 @@ grep -rn -A2 '@Transactional' --include=*.java src/ | grep -E 'throws [A-Z]' | g
 grep -rnE '\.(get|orElseThrow|unwrap)\(\)' --include=*.java src/main/ | grep -v '/test/'
 ```
 
+- 첫 명령은 후보만 뽑는다. `rollbackFor`를 `throws`와 같은 줄에서만 거르므로, 애너테이션과 시그니처가 다른 줄이면(실험 C의 `checkedFailWithRule`처럼) `rollbackFor`가 있어도 나온다. 나온 줄은 눈으로 거른다.
 - 운영 지표: 4xx 중 409·422 비율과 5xx 비율을 따로 본다. 도메인 실패가 5xx로 잡히고 있으면 에러율 SLO가 업무 실패 때문에 소진된다.
 
 ## 장애 시나리오와 대처

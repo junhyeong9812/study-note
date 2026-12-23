@@ -288,7 +288,7 @@ join -t= <(sort $A) <(sort $B) | awk -F= -v allow="$ALLOW" '$2!=$3 && $1 !~ allo
   - [reliability/15-logging](../../reliability/15-logging/2-summary.md) — 12-factor XI(로그는 이벤트 스트림)
 - 글·문서
   - The Twelve-Factor App(Adam Wiggins, 사이트 "Last updated 2017") — 목차, III Config, V Build·release·run, X Dev/prod parity <https://12factor.net/> · <https://12factor.net/config> · <https://12factor.net/build-release-run> · <https://12factor.net/dev-prod-parity>
-  - Spring Boot 레퍼런스 "Externalized Configuration" — PropertySource 순서, 설정 데이터 파일 순서, 환경 변수 이름 규칙(2026-10-02 열람, 현재판) <https://docs.spring.io/spring-boot/reference/features/external-config.html>
+  - Spring Boot 레퍼런스 "Externalized Configuration" — PropertySource 순서, 설정 데이터 파일 순서, 환경 변수 이름 규칙(2026-10-02 열람 — 2026-12-23 현재 이 주소는 4.2.0의 쪽을 열고, 소스의 순서와 이름 규칙 세 줄은 그대로다) <https://docs.spring.io/spring-boot/reference/features/external-config.html>
   - Docker는 이미지 레이어를 추가 전용으로 쌓는다 — 이 노트에서는 문서 대신 실험 B(`docker save` 레이어 tar, whiteout 파일)로 확인했다.
 - 실험 목록
   - A Spring Boot 4.1.1 우선순위·relaxed 이름·오타 무시·필수 값 fail-fast — `scratchpad/sd/45/e48/boot/`(pom.xml, `App.java`, Maven 3.9 이미지로 의존성 받음), JDK 21.0.12 temurin `--cpus=2`
