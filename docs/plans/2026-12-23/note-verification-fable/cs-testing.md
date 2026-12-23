@@ -111,3 +111,122 @@
 - 이 영역의 글은 인용이 많고 거의 다 맞았다. 고칠 것은 사실보다 **작업 낱말이 남은 곳**에서 나온다 — "사실 점검 재실행" · "2차 리뷰 판정 재현" · "scratchpad `ts/…`" 꼴이 실험 목록과 괄호 안에 남아 있다(06 ~ 21 에도 같은 꼴이 여러 군데 보인다). 결과는 건드리지 말고 낱말만 풀어 쓴다.
 - 02 · 04 와 같은 주문 코드 실험(R1 · R2 · B1 ~ B4)을 06 뒤의 글도 가리킬 수 있다 — 출력 아래 표의 줄 이름과 수를 출력과 하나씩 맞춰 본다(04 의 "버그 1건당"처럼 못 잡은 건이 빠진 범위).
 - 이미 받아 둔 원문(SWE@G 11 ~ 13장 · Fowler 둘 · xunitpatterns 일곱 · Khorikov 둘 · Mockito 5.18.0 / 5.24.0 소스 · Canon TDD)을 다시 쓸 수 있다. Khorikov 책 · GOOS · 『TDD by Example』 본문은 열리지 않는다 — 글의 `[?]` 는 그대로 둔다.
+
+## 묶음 02 (2026-12-23) — 06 ~ 10
+
+새로 대조한 출처(모두 2026-12-23 에 받음 · 묶음 01 에서 받아 둔 SWE@G 11 · 13장, GOOS 차례도 다시 썼다):
+
+| 출처 | 받은 파일 | 대조한 것 |
+|---|---|---|
+| Dan North "Introducing BDD" <https://dannorth.net/blog/introducing-bdd/> | `north-bdd.*` | 블로그 날짜(2006-09-20) · "first appeared in Better Software magazine in March 2006" · Given-When-Then 틀 세 줄 · 절 제목 "Acceptance criteria should be executable" · "BDD provides a “ubiquitous language” for analysis" |
+| GOOS 차례 <https://growing-object-oriented-software.com/toc.html> | `goos-toc.*` | 06 이 드는 장 · 절 이름 열(1 · 2 · 4 · 5 · 6 · 8 · 10장) |
+| ISTQB CTFL Syllabus v4.0.1 <https://astqb.org/assets/documents/ISTQB_CTFL_Syllabus_v4.0.1.pdf> | `ctfl401.pdf` · `.txt` | 4.2.1(같게 처리 · 분할당 하나 · 겹치지 않고 비어 있지 않음 · 무효 분할도 커버리지 항목 · Each Choice) · 4.2.2(순서 있는 분할 · 2값 / 3값 · `x ≤ 10` 대 `x = 10` 예) · 4.2.3("–" · "N/A" · 실현 가능한 열 · 지수 증가 · 최소화와 위험 기반) · 4.2.4(상태표가 금지 전이를 빈칸으로 · 세 기준 · 결함 가림 · "most widely used" · "minimum requirement for mission and safety-critical software") |
+| ISTQB CTAL-TA Syllabus v4.0 <https://astqb.org/assets/documents/ISTQB-CTAL-TA-Syllabus-v4.0-EN-4.pdf> | `ctalta40.pdf` · `.txt` | 3.1.2 — interaction failures · base choice · pairwise · "finding a minimal set … is generally difficult" · 손으로 더하는 조합 · "about 97% of failures are caused by only one or two interacting conditions" |
+| Kuhn · Wallace · Gallo, IEEE TSE 2004(NIST 프리프린트) | `kuhn2004.pdf` · `.txt` | 리콜 342건 가운데 109건 · Table 1 의 2-way 줄(97 · 76.1 · 70.3 · 93.3) |
+| JUnit 5.13.4 User Guide · javadoc <https://docs.junit.org/5.13.4/user-guide/> | `junit5134-ug.*` · `junit5134-random.*` · `junit5134-repeated.*` | 절 번호(2.11 · 2.16 · 2.21 · 2.22 · 2.22.2) · "deterministic but intentionally nonobvious" · "true unit tests typically should not rely on the order" · 순차 실행이 기본이고 병렬은 5.3 부터 · `@ResourceLock` · `failureThreshold`(5.10 부터 · 기본 `Integer.MAX_VALUE`) · `MethodOrderer.Random` 의 기본 시드와 `CONFIG` 로그 · 설정 키 · `#writing-tests-parameterized-tests` 닻 |
+| SWE@G 14장 <https://abseil.io/resources/swe-book/html/ch14.html> | `ch14.*` | 저자 · Fidelity 의 정의 · Unfaithful doubles · Configuration issues · Hermeticity · "Often these two factors are in direct conflict" · 절 이름 둘 · "Lower internal system timeouts and delays" |
+| Fowler "IntegrationTest" · "Eradicating Non-Determinism in Tests" | `fowler-integration.*` · `fowler-nondeterminism.*` | 날짜(2018-01-16 · 2011-04-14) · 좁은 · 넓은 통합 테스트의 정의 · 격리의 상한 예(8개 · 한 주) · Mingle 팀이 격리 스위트를 다음 단계에서 돌린 대목 |
+| Testcontainers for Java 문서 넷 · moby-ryuk README · 저장소(2.0.5 · 1.21.4 의 클래스 자리 · Maven Central 의 두 pom) | `tc-junit5.*` · `tc-dind.*` · `tc-config.*` · `tc-kafka.*` · `moby-ryuk-README.md` | static / 인스턴스 필드의 수명 · "only been tested with sequential test execution … unsupported" · Ryuk 의 설명 문장 · `TESTCONTAINERS_RYUK_DISABLED` · `TESTCONTAINERS_HOST_OVERRIDE` 와 기본 게이트웨이 · `RYUK_RECONNECTION_TIMEOUT` 10s · `KafkaContainer("apache/kafka-native:3.8.0")` · 2.x 의 모듈 이름과 패키지 |
+| H2 Features · PostgreSQL 17 문서 3.4 · 부록 A | `h2-features.*` · `pg17-tx.*` · `pg17-errcodes.*` | "only a small subset of the differences" · PostgreSQL 모드의 권장 URL · "ON CONFLICT DO NOTHING is supported" · "ROLLBACK TO is the only way to regain control …" · 오류 코드 넷 |
+| Spring Boot 소스(`gh api` · v3.3.0 · v3.4.0 · v4.1.1) · 참조 문서 둘 | `sb-ACTD-*.java` · `sb-tc.*` · `sb-testing.*` | `replace` 기본값(`ANY` → `NON_TEST`) · `NON_TEST` 가 테스트 DB 로 보는 연결 셋 · v4.1.1 의 파일 자리 · "connection details take precedence" · `@DynamicPropertySource` · 컨텍스트 캐시 경고 · "If an embedded database is available on the classpath" |
+| Luo 외 FSE 2014 <https://mir.cs.illinois.edu/lamyaa/publications/fse14.pdf> | `luo-fse14.pdf` · `.txt` | 201 · 51 · 161 · 74 / 32 / 19 와 백분율 · F.2 · F.3 · F.4 · F.6 · F.8 · F.10 · F.12 · 절 번호(3.1 · 3.1.3 · 3.1.4 · 3.2 · 4.2.1 · 4.2.3 · 5.1.1 · 5.2) · 126 / 23 · 순서 의존의 출처 3 / 6 / 10 · 42 / 74 와 23 / 42 · sleep 수정의 60% · 네트워크 60% / 40% · Java 6 → 7 · TAP 의 160만 · 7.3만(4.56%)과 개인 교신 각주 |
+| Micco, Google Testing Blog 2016-05-27 | `micco2016.*` | 1.5% · 16% · 84% · 정의 문장 · 3번 연속 · 15분 / 45분 · "could easily mask a real race condition" · 격리하며 버그 등록 |
+| Maven Surefire "Rerun Failing Tests" | `surefire-rerun.*` | 통과하거나 횟수가 다할 때까지 · flaky 로 세고 빌드는 성공 · `Flakes: 1` · 3.0.0-M6 부터 `failOnFlakeCount` |
+| Awaitility 문서 <https://www.awaitility.org/docs/usage/defaults/> · 옛 위키 | `awaitility-defaults.*` · `awaitility-usage.*` | 기본 상한 10초 · 폴링 간격 100ms · 옛 위키의 Defaults 절이 "Moved to www.awaitility.org/docs/usage/defaults/" 로 바뀜 |
+| Java SE 21 javadoc — `Clock` · `ScheduledExecutorService` · `ConcurrentHashMap` | `java21-*.{html,txt}` | 인용 문장 일곱("The primary purpose …" · "Best practice …" · "always returns the same instant" · "The main use case for this is in testing" · "All implementations must be thread-safe" · "Subsequent executions are suppressed" · "The entire method invocation is performed atomically") |
+| jcstress README · Lincheck README(`gh api`) | `jcstress-README.md` · `lincheck-README.md` | jcstress 의 한 줄 소개 · Lincheck 의 스트레스 / 제한된 모델 체킹 · linearizability by default · 재현 가능한 실행 흔적 · "Lincheck 3.0 Changes" |
+
+실험은 다시 돌리지 못했다(Java 21 · Docker 가 필요하다). 대신 출력과 표 · 관찰 · 정답의 수를 서로 맞춰 보고, 계산으로 확인되는 것은 다시 계산했다: 06 의 테스트 수(1 + 3 + 1 + 3 + 2 = 10 · 실패 2 · 경로 변경 뒤 3 + 1 + 2 = 6) · 07 의 값 쌍 89 · 세 값 조합 261 · 하한 12 · 8 / 41,001 ≈ 0.02% · 결정 테이블 6열 · `@CsvSource` 의 12번째 줄 · 09 의 161 − 74 − 32 − 19 = 36 · 시드별 실패 줄의 1 이 12개 · 다섯 번의 범위(0 ~ 4 · 8 ~ 15 · 30 ~ 32) · 0.5⁴ = 1/16 · log₂200 ≈ 7.6 · 10 의 `plusMonths(1)` 이 어긋나는 2026년의 7일 · 뉴욕의 DST 전날 이틀 · 만료 판정 세 변형의 결과 · 백오프의 마감 시각(100 · 300 · 700ms) · 배율 일곱(1.76 ~ 3.38) · 169 ~ 243 / 2000 = 8 ~ 12% · C(20, 10) = 184,756 · 말일 보정 테스트 네 줄.
+
+### 06-outside-in-tdd-and-acceptance-tests
+
+본 것: `2-summary.md` 312줄 · `1-question.md` 19줄 · `3-answer.md` 73줄. 사실 · 낡음은 문제 없음(GOOS 의 장 · 절 이름 열과 North 글의 인용 · 날짜가 글과 같다. 실험 A · B 의 출력과 표 · 관찰 · 정답 5 · 6 의 수가 서로 맞는다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:47 | 질문정답 | "같은 경로 변경에서 3개 모두 … 실패했다" → "경로를 다시 바꿨을 때(`/v3/accounts`) 3개 모두 … 실패했다" | 정리 글의 실험 B 에서 개선 드라이버는 `/v2/members` 가 아니라 서버 경로를 다시 `/v3/accounts` 로 바꾼 실행에서 셋 다 실패했다 — "같은 경로 변경"은 어긋난다 | 고침 |
+| `2-summary.md`:309 | 이해 | "실험 목록(코드는 scratchpad `ts/03/outside`, 개선 드라이버는 `ts/03/outside2`, 조립 실수 원본은 `outside/App.java.buggy.txt`)" → "실험 목록(실험 코드는 이 저장소에 싣지 않았다)" | 이 저장소에 없는 자리를 가리킨다 · `cs/README.md` 5절 | 고침 |
+| `2-summary.md`:52 · 69 · 71 | 확인하지 못함 | GOOS 본문에 기대는 세 대목(1장의 두 루프 그림 · 4장의 Walking Skeleton 정의 문장 · 낱말의 유래가 Cockburn)은 글이 이미 `[?]` 나 "책 본문은 열지 못했다"로 적어 두었다 | GOOS 는 차례만 공개되어 있다 — 표시는 그대로 둔다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 07-test-design-techniques
+
+본 것: `2-summary.md` 338줄 · `1-question.md` 19줄 · `3-answer.md` 94줄. 사실 · 질문정답은 문제 없음(CTFL 4.2.1 ~ 4.2.4 와 CTAL-TA 3.1.2 의 대목, Kuhn 외의 Table 1 이 글과 같다. CTFL 은 지금도 v4.0.1 이 걸려 있다. 실험 출력 · 관찰 · 정답 3 · 6 · 7 의 수가 서로 맞는다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:334 | 낡음 | "JUnit 5 User Guide … <https://junit.org/junit5/docs/current/user-guide/#writing-tests-parameterized-tests>" → "JUnit 5.13.4 User Guide … <https://docs.junit.org/5.13.4/user-guide/#writing-tests-parameterized-tests>" | 옛 주소는 지금 `docs.junit.org/current/` 를 거쳐 6.1.3 의 개요 쪽으로 넘어가 닻이 닿지 않는다(301 → 302 → 301). 5.13.4 의 사용자 안내서에 그 닻이 있고, 이 글의 실험이 5.13.4 다 | 고침 |
+| `2-summary.md`:29 | 이해 | "쿠폰 조건 `amount > 50000`을 `>=`로 써야 했는데 반대로 썼다." → "쿠폰 조건을 `amount >= 50000`으로 써야 했는데 `amount > 50000`으로 썼다." | `>` 는 `>=` 의 반대가 아니다 — 무엇을 잘못 썼는지가 문장에서 읽히지 않았다. 장애 1 의 원인 줄과 같은 내용 | 고침 |
+| `2-summary.md`:74 · 152 · 246 | 이해 | 코드 주석의 `// scratchpad/ts/07/…/TechniquesExp.java 발췌` 꼴 셋 → 파일 이름만(`// TechniquesExp.java 발췌` · `// OrderTransitionTest.java 발췌` · `// ShippingTest.java`) | 이 저장소에 없는 자리 | 고침 |
+| `2-summary.md`:335 | 이해 | "실험 목록(2026-10-03, 코드는 scratchpad/ts/07/)" → "실험 목록(2026-10-03, 실험 코드는 이 저장소에 싣지 않았다)" | 위와 같음 | 고침 |
+| `2-summary.md`:338 | 이해 | "사실 점검 재실행(같은 환경, `--network none`) — …" → "같은 환경에서 다시 돌린 결과(`--network none`) — …" | 작업 낱말 — 결과는 그대로 | 고침 |
+
+문장 다듬기: 1줄 — `2-summary.md`:115 "조건(행)과 동작(행), 그리고 조건의 한 조합 = 한 열(규칙)로 업무 규칙을 적은 표." → "조건과 동작을 행에 두고, 조건의 조합 하나를 열 하나(규칙)로 두어 업무 규칙을 적은 표."
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 6 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 08-integration-tests-real-dependencies
+
+본 것: `2-summary.md` 350줄 · `1-question.md` 19줄 · `3-answer.md` 77줄. 사실 · 질문정답 · 낡음은 문제 없음(14장 · Fowler · Testcontainers 문서 넷 · moby-ryuk · H2 · PostgreSQL 17 · Spring Boot 소스 셋과 문서 둘이 글과 같다. 실험 출력과 표 · 정답 2 ~ 4 가 서로 맞는다). Spring Boot 참조 문서의 주소는 판이 없는 주소라 지금은 4.2.0 을 보여 준다 — 글이 드는 문장 넷은 4.2.0 에도 그대로 있고 글은 본 판(4.1.1)을 밝혀 두었으므로 그대로 둔다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:180 | 이해 | "점검 재실행에서는 3.920 s·0.084 s" → "다시 돌렸을 때는 3.920 s·0.084 s" | 작업 낱말 — 수치는 그대로 | 고침 |
+| `2-summary.md`:212 | 이해 | "점검 재실행 2회는 postgres 3.02·3.32초 …" → "다시 돌린 2회는 postgres 3.02·3.32초 …" | 위와 같음 | 고침 |
+
+문장 다듬기: 2줄 — `2-summary.md`:49 "밀폐성(hermeticity) 과 충실도가 서로 당긴다고 적는다." → "… 자주 정면으로 부딪친다고 적는다."(14장 "Often these two factors are in direct conflict." 를 옮긴 문장 — 묶음 01 의 02 에서 풀어 쓴 "서로 당긴다"와 같은 꼴) · :23 "방언·락·트랜잭션 의미가 다른 곳에서 운영에서만 실패한다." → "방언·락·트랜잭션 의미가 H2와 다른 자리에서는 운영에 가서야 실패한다."
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 2 · 구조 제안 0 · 확인하지 못함 0.
+
+### 09-flaky-tests
+
+본 것: `2-summary.md` 424줄(고친 뒤 425줄) · `1-question.md` 18줄 · `3-answer.md` 78줄. 사실은 문제 없음(Luo 외의 수와 절 번호, Micco 의 수 셋과 인용, 11 · 13 · 14장, Fowler, JUnit 5.13.4 의 기본값 넷, Surefire 문서가 글과 같다. 74 / 161 은 45.96% 지만 논문이 45% 로 적는다 — 글은 논문을 따른다. 실험 A ~ C 의 출력과 관찰 · 정답 3 ~ 5 의 수가 서로 맞는다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:351 | 질문정답 | 적용 4절에 한 줄 더함 — "격리한 테스트도 버려 두지 않는다. 격리 스위트로 계속 돌려 실패율을 보고 고쳐졌는지 확인한다(Fowler: 한 팀은 격리 스위트를 건강한 테스트 바로 다음 단계에서 돌렸다)." | 정답 7 의 셋째 조건("격리 스위트도 계속 돌리고 실패율을 측정")이 정리 글에 없었다. Fowler: "You should not abandon such tests" · "Our Mingle team puts its quarantine suite into the deployment pipeline one stage after its healthy tests." | 고침 |
+| `2-summary.md`:421 | 낡음 | "Awaitility Usage(…) <https://github.com/awaitility/awaitility/wiki/Usage>" → "Awaitility Usage — Defaults(…) <https://www.awaitility.org/docs/usage/defaults/>" | 옛 위키의 Defaults 절은 지금 "Moved to www.awaitility.org/docs/usage/defaults/" 한 줄뿐이다. 새 쪽: "If you don’t specify any timeout Awaitility will wait for 10 seconds … By default the poll interval and poll delay are 100 milliseconds." | 고침 |
+| `2-summary.md`:205 | 이해 | "사실 점검 재실행(같은 코드·같은 명령, 조건마다 3번 더, 2026-10-03): … 조건 판은 아홉 번 모두 0회였다." → "같은 코드·같은 명령으로 조건마다 3번 더 돌렸다(2026-10-03). … 신호를 기다리는 판은 아홉 번 모두 0회였다." | 작업 낱말 · "조건 판"은 글의 다른 곳에 없는 이름이다(다른 곳은 "신호를 기다리는 판") — 수치는 그대로 | 고침 |
+| `2-summary.md`:206 · 208 | 이해 | "위 출력과 재실행을 합친 다섯 번" → "위 출력과 다시 돌린 것을 합친 다섯 번" · "재실행 포함" → "다시 돌린 것 포함" | 실험 C 에서 "재실행"은 Surefire 의 재시도를 가리킨다 — 같은 낱말이 두 뜻으로 쓰였다 | 고침 |
+| `2-summary.md`:264 · 281 | 이해 | "(사실 점검 재실행에서는 …" → "(같은 명령으로 따로 다시 돌렸을 때는 …" · "(재실행 6번도 같음)" → "(따로 다시 돌린 6번도 같음)" | 위와 같음 | 고침 |
+| `2-summary.md`:422 · 424 | 이해 | "실험 목록(코드: `scratchpad/ts/09/e09/`, 환경: …)" → "실험 목록(실험 코드는 이 저장소에 싣지 않았다. 환경: …)" · "(사실 점검에서 각 3번 더)" → "(같은 명령으로 각 3번 더)" | 이 저장소에 없는 자리 · 작업 낱말 | 고침 |
+| `3-answer.md`:37 · 45 | 이해 | "조건마다 2번 + 사실 점검 재실행 3번" → "조건마다 2번 + 같은 명령으로 3번 더" · "(사실 점검 재실행도 같은 결과)" → "(따로 다시 돌렸을 때도 같은 결과)" | 작업 낱말 | 고침 |
+| `2-summary.md`:138 ~ 208 · 210 | 구조 | 실험 A 가 `MethodOrderer.Random` 과 시드를 쓰는데 그 둘의 풀이는 뒤의 "4. JUnit 5의 실행 순서와 병렬 실행"에 있다. 안: 4절을 실험 A 앞으로 올리거나, 실험 A 의 첫 목록에 "`MethodOrderer.Random` 은 시드로 메서드 순서를 섞는 JUnit 의 순서 정하기다(4절)" 한 줄을 둔다 | 읽는 차례에서 풀이가 쓰임보다 뒤에 온다 | 제안 |
+
+문장 다듬기: 1줄 — `2-summary.md`:73 "스레드끼리 바람직하지 않게 얽힌다(…)" → "스레드들이 서로 끼어들어 원하지 않은 결과를 낸다(…)"(논문의 "interacting in a non-desirable manner" 를 옮긴 문장).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 9 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 10-testing-time-and-concurrency
+
+본 것: `2-summary.md` 393줄(고친 뒤 395줄) · `1-question.md` 18줄 · `3-answer.md` 68줄. 사실 · 질문정답은 문제 없음(Java SE 21 javadoc 의 인용 일곱, 13 · 14장, jcstress README 가 글과 같다. 실험 A ~ E 의 출력과 표 · 관찰 · 정답 3 ~ 7 의 수가 서로 맞고, 날짜 · 조합 계산이 맞다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:214 | 낡음 | Lincheck 줄 끝에 한 문장 더함 — "3.0부터는 자료구조만이 아니라 임의의 동시 코드도 `Lincheck.runConcurrentTest { ... }`로 감싸 인터리빙을 탐색한다(README의 "Lincheck 3.0 Changes", 2026-12-23 확인)." | 지금의 README 머리: "Lincheck now focuses on testing arbitrary concurrent code still providing declarative API for testing concurrent data structures" · 빠른 시작이 `Lincheck.runConcurrentTest` 다. 글의 앞 문장(자료구조 · 스트레스 / 모델 체킹 · linearizability by default · 실행 흔적)은 README 에 그대로 있어 두었다 | 고침 |
+| `2-summary.md`:388 | 낡음 | Awaitility 의 주소를 09 와 같이 새 문서 쪽으로 | 09 의 줄과 같은 근거 | 고침 |
+| `2-summary.md`:126 | 이해 | 3절의 그림 아래 용어 풀이 한 줄 더함 — "*가상 시간(virtual time)*: 실제로 기다리지 않고, 테스트가 시계 값을 직접 앞으로 돌려 만드는 시간의 흐름." | "가상 시간"이 절 제목 둘과 본문에 풀이 없이 쓰였다 · `cs/README.md` 3절(용어는 처음 나오는 자리 아래에서 푼다). 3절은 그림뿐이고 글이 없었다 | 고침 |
+| `2-summary.md`:130 · 175 · 218 | 이해 | "범위는 집필 3번 + 사실 점검 재실행 4번, 총 7번" 셋 → "범위는 처음 3번 + 같은 명령으로 다시 돌린 4번, 총 7번" | 작업 낱말 — 수는 그대로 | 고침 |
+| `2-summary.md`:244 | 이해 | "(같은 실행끼리 비교 — 집필: 213/78, …, 사실 점검 재실행: 173/92, …)" → "(… — 처음 3번: 213/78, …, 다시 돌린 4번: 173/92, …)" | 위와 같음 | 고침 |
+| `2-summary.md`:149 · 393 | 이해 | "코드 `scratchpad/ts/adj-09/e10/TtlVariants.java`" 둘 → "`TtlVariants.java`" | 이 저장소에 없는 자리 | 고침 |
+| `2-summary.md`:390 | 이해 | "실험 목록(코드: `scratchpad/ts/09/e10/TimeConc.java`, 실행: …, 집필 3번 + 사실 점검 재실행 4번)" → "실험 목록(실험 코드 `TimeConc.java`는 이 저장소에 싣지 않았다. 실행: …, 처음 3번 + 같은 명령으로 다시 4번)" | 위와 같음 | 고침 |
+
+문장 다듬기: 1줄 — `2-summary.md`:116 "고정 시계는 1년 365일을 밀리초 단위 시간에 훑게 해 준다." → "고정 시계를 쓰면 1년 365일을 밀리초 단위의 짧은 시간에 훑을 수 있다."
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 8 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 02 의 합과 확인
+
+- 본 줄: 2,300줄(다섯 주제의 세 파일씩 · `metadata.md` 는 빼고 셈).
+- 갈래별 합: 사실 0 · 질문정답 2 · 낡음 4 · 이해 26 · 문장 5 · 구조 제안 1 · 확인하지 못함 1. 질문의 글은 한 곳도 고치지 않았다.
+- 불변식 1: 주제 다섯 모두 `git diff origin/main` 에 제목 줄 변경 0 · 질문 수(10 · 10 · 10 · 9 · 9)와 정답 제목 수가 앞과 같음 · `1-question.md` 변경 없음 · 파일 목록 같음.
+- 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · 검사기 테스트 335개 · 동기화 스크립트 테스트 35개 통과 · `gen_area_readme.py --check` 통과.
+
+### 다음 묶음이 알아야 할 것
+
+- 묶음 01 의 말 그대로다 — 인용과 수는 거의 다 맞고, 고칠 것은 **작업 낱말**("사실 점검 재실행" · "집필 N번" · "scratchpad `ts/…`" — 본문의 괄호 · 코드 주석의 첫 줄 · 실험 목록)에서 나온다. 11 ~ 20 에도 같은 꼴이 남아 있다(여덟 파일). 실험 C 처럼 글 안에 Surefire 의 "재실행"이 따로 있으면 낱말이 두 뜻으로 겹치니 풀어 쓸 때 가려 쓴다.
+- **옮겨 간 문서 주소**가 이 묶음의 새 꼴이다: 판 없는 JUnit 주소(`junit.org/junit5/docs/current/…`)는 6.x 로 넘어가 닻이 죽는다 — 글의 실험 판(5.13.4)의 주소로 · Awaitility 의 위키는 `www.awaitility.org/docs/usage/…` 로 옮겨 갔다 · Lincheck 은 3.0 에서 쓰임이 넓어졌다(11 뒤의 글이 Lincheck · Awaitility · JUnit 의 "current" 주소를 들면 같이 본다). Spring Boot 참조 문서의 판 없는 주소는 지금 4.2.0 이다.
+- 받아 둔 원문에 SWE@G 14장 · Luo 외 · Micco · Fowler 둘 · JUnit 5.13.4 안내서 · ISTQB 둘 · Testcontainers 문서 · Java SE 21 javadoc 셋이 더해졌다 — 11(픽스처) · 12(테스트 냄새) · 20(증상 색인)이 같은 출처를 든다.
