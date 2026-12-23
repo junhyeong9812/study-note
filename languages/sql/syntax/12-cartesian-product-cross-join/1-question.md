@@ -119,6 +119,8 @@ SELECT e.name, d.name FROM emp e CROSS JOIN dept d ON e.dept_id = d.id;
 
 7. `generate_series` (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 SELECT d.name, m FROM dept d CROSS JOIN generate_series(1,3) AS m;
 ```

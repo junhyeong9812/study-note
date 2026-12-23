@@ -166,6 +166,8 @@ emp (사원)                          dept (부서)
 
 10. 집계 안의 집계 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 SELECT AVG(COUNT(*)) FROM emp GROUP BY dept_id;
 ```

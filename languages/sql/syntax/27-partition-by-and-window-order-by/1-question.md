@@ -168,6 +168,8 @@ SELECT name, salary, ROW_NUMBER() OVER (ORDER BY salary) AS rn FROM emp8;
 
 8. `NULL` 위치 때문에 값까지 달라지는 자리 (연결)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 6번 질의는 아래 문이다.
 
 ```sql
@@ -207,9 +209,13 @@ emp8                                파티션으로 보면
 
 9. 양쪽에서 같은 답을 내려면 (연결)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - 창 안의 `NULL` 위치를 두 엔진에서 똑같이 고정하려면 `ORDER BY` 를 어떻게 적는가?
 
 10. `OVER` 절의 별칭 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 SELECT salary * 12 AS annual, SUM(salary) OVER (PARTITION BY annual) AS s FROM emp8;

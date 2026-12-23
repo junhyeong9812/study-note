@@ -163,6 +163,8 @@ CROSS JOIN LATERAL (SELECT e.name, e.salary FROM emp e WHERE e.dept_id = d.id
 
 11. 버전 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - `LATERAL` 은 두 엔진에서 각각 어느 버전부터인가, 그 근거는 매뉴얼인가 릴리스 노트인가?
 
 12. 언제 안 쓰나 (연결)

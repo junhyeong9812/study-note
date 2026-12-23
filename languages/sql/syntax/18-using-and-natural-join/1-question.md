@@ -179,6 +179,8 @@ SELECT * FROM emp NATURAL LEFT JOIN dept;
 
 8. 공통 열이 하나도 없으면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text

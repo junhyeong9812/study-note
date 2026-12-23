@@ -109,6 +109,8 @@ emp (사원)                          dept (부서)
 
 8. 기본키로 묶기 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다. `emp.id` 는 기본키, `dept.name` 은 `UNIQUE NOT NULL` 이다.
 
 ```text
@@ -130,6 +132,8 @@ SELECT id, name, dept_id, salary, COUNT(*) FROM emp GROUP BY id;
 - 이 문은 두 엔진에서 도는가? 돈다면 왜 허용되는가?
 
 9. ★ 종속성의 경계 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다. `emp.id` 는 기본키, `dept.name` 은 `UNIQUE NOT NULL` 이다.
 
@@ -155,6 +159,8 @@ SELECT e.id, e.name, d.name FROM emp e JOIN dept d ON e.dept_id = d.id GROUP BY 
 - (A)와 (B)는 두 엔진에서 각각 어떻게 되는가?
 
 10. 설정을 끄는 대신 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - 비집계 열이 정말 아무거나 좋을 때 두 엔진 모두에서 쓸 수 있는 형태는 무엇인가?
 

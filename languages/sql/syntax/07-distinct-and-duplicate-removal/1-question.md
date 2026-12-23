@@ -88,6 +88,8 @@ SELECT COUNT(*), COUNT(dept_id), COUNT(DISTINCT dept_id) FROM emp;
 
 5. 여러 열의 조합 세기 — 방언 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -120,6 +122,8 @@ SELECT DISTINCT dept_id FROM emp ORDER BY salary;
 - 이 질의가 거부되는 것이 여덟 칸 중 어느 두 칸의 순서를 증명하는가?
 
 7. 「목록에 있어야 한다」의 엄격도 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 SELECT DISTINCT dept_id FROM emp ORDER BY dept_id * 1;

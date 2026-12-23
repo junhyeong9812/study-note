@@ -106,6 +106,8 @@ SELECT dept_id FROM emp WHERE COUNT(*) > 1 GROUP BY dept_id;
 
 7. `HAVING` 에 비집계 열 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 SELECT dept_id, COUNT(*) AS cnt FROM emp GROUP BY dept_id HAVING salary >= 400;
 ```

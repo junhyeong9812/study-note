@@ -189,9 +189,13 @@ SELECT dept_id, SUM(salary) FROM emp GROUP BY CUBE(dept_id);
 
 12. `ROLLUP` 없이 `GROUPING()` (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - `GROUP BY dept_id` 에 `GROUPING(dept_id)` 를 붙이면 두 엔진에서 각각 어떻게 되는가?
 
 13. 이식하려면 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - 두 엔진에서 같이 도는 소계 문법은 무엇이고, MySQL 에서 `GROUPING SETS` 가 필요하면 무엇으로 대신하는가?
 

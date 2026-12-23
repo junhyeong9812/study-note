@@ -63,6 +63,8 @@ SELECT e.name, (SELECT d.name FROM dept d WHERE d.id = e.dept_id) AS dept FROM e
 
 5. 계획에서 상관을 알아보기 (연결)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 4번의 질의는 아래와 같다.
 
 ```sql

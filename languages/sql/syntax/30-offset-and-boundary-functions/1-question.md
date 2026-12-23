@@ -61,6 +61,8 @@ SELECT name, salary, LAG(salary, 1, 0) OVER (ORDER BY id) AS lag_def FROM emp8;
 
 3. ★★ `LAST_VALUE` 함정 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
@@ -165,6 +167,8 @@ SELECT name, LAG(salary) IGNORE NULLS OVER (ORDER BY id) FROM emp8;
 
 10. ★ 그룹 대표를 뽑으면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
@@ -202,6 +206,8 @@ FROM emp8;
 
 11. ★ 방언 — 기본값의 타입과 경고 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
@@ -229,6 +235,8 @@ SELECT name, LEAD(salary, 1, 'x') OVER (ORDER BY id) AS l FROM emp8;
 - 두 엔진에서 각각 어떻게 되고, 통과하는 쪽에서 그 열에 `+ 0` 을 하면 무엇이 나오는가?
 
 12. 오프셋 0과 음수 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - `LAG(salary, 0)` 과 `LAG(salary, -1)` 은 두 엔진에서 각각 어떻게 되는가?
 

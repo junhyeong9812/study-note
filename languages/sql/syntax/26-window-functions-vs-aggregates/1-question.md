@@ -122,6 +122,8 @@ FROM emp8 GROUP BY dept_id;
 
 6. ★ 중첩 규칙 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 -- (A)
 SELECT SUM(COUNT(*)) OVER () FROM emp8 GROUP BY dept_id;

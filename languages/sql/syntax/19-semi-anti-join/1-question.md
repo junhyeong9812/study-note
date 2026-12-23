@@ -134,6 +134,8 @@ SELECT d.id, d.name FROM dept d LEFT JOIN emp e ON e.dept_id = d.id WHERE e.sala
 
 9. `IN` 과 `EXISTS` 의 계획 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 1번의 (A)와 (B)는 아래와 같다.
 
 ```sql
@@ -162,6 +164,8 @@ SELECT d.id, d.name FROM dept d JOIN emp e ON e.dept_id = d.id;
 
 11. `NOT EXISTS` 와 `NOT IN` 의 계획 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 3번의 (A)와 (B)는 아래와 같다.
 
 ```sql
@@ -178,6 +182,8 @@ SELECT d.id, d.name FROM dept d WHERE NOT EXISTS (SELECT 1 FROM emp e WHERE e.de
 - 옵티마이저가 `NOT IN` 을 안티 조인으로 바꾸지 못하는 이유를 「느려서」가 아닌 말로 설명할 수 있는가?
 
 13. `LEFT JOIN … IS NULL` 의 계획 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 3번의 (C)는 아래와 같다.
 

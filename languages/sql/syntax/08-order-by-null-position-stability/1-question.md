@@ -28,6 +28,8 @@ SELECT id, salary FROM emp ORDER BY salary;
 
 2. `DESC` 로 뒤집으면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -49,6 +51,8 @@ SELECT id, salary FROM emp ORDER BY salary DESC;
 - 「급여 상위 1명」을 이 질의로 뽑으면 두 엔진에서 각각 누가 나오는가?
 
 3. `NULLS FIRST` 문법 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 SELECT id, salary FROM emp ORDER BY salary NULLS FIRST;
@@ -134,6 +138,8 @@ SELECT id, name FROM emp;                  -- (B)
 
 9. 여러 키와 방향 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -160,6 +166,8 @@ SELECT name FROM emp ORDER BY dept_id DESC, salary ASC;
 
 11. ★ 문자열 정렬의 기준 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 SELECT 'a' < 'B' AS a_lt_B, 'A' = 'a' AS a_eq_A;
 ```
@@ -167,6 +175,8 @@ SELECT 'a' < 'B' AS a_lt_B, 'A' = 'a' AS a_eq_A;
 - 두 엔진의 답이 각각 무엇이고, 그것이 이름순 정렬에 어떤 결과를 낳는가?
 
 12. `COLLATE` 로 맞추기 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - 두 엔진의 문자열 정렬을 같게 만들 수 있는가, 그 방법이 이식되는가?
 

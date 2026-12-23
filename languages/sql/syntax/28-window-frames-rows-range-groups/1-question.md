@@ -97,6 +97,8 @@ FROM emp8 WHERE salary IS NOT NULL;
 
 6. ★ 방언 — `GROUPS` (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
@@ -161,6 +163,8 @@ emp8 을 salary 로 줄 세운 모습 (cho 제외)
 - `EXCLUDE CURRENT ROW`·`EXCLUDE GROUP`·`EXCLUDE TIES` 는 각각 무엇을 빼고, `ann` 에서 값이 어떻게 달라지는가?
 
 9. ★ 오프셋 `RANGE` 의 제약 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 -- (A)
