@@ -353,7 +353,7 @@ API 꼴이 비슷해 옮기기 쉽지만, 비동기 쪽은 `AsyncClient` · `awa
 - HTTP/2 는 한 연결 위에 여러 요청을 겹쳐 보내는 다중화를 지원한다 — 동시 요청이 많을 때 연결 수를 줄일 수 있다(httpx 문서: 「HTTP/1.1 은 동시 요청마다 TCP 연결이 하나씩 필요하지만 HTTP/2 는 연결 하나로 여러 동시 요청을 다룬다」).
 - 서버가 HTTP/2 를 지원하지 않으면 httpx 는 HTTP/1.1 로 통신하고 `http_version` 도 그에 맞게 나온다 — HTTP/1.1 만 하는 로컬 서버에 `AsyncClient(http2=True)` 로 요청하면 `'HTTP/1.1'` 이 나온다(0.29.0).
 - `Timeout(10.0)` 처럼 숫자 하나만 주면 네 칸 모두에 같은 값이 걸린다. `Timeout(10.0, connect=60.0)` 처럼 기본값에 한 칸만 따로 줄 수도 있다. 기본값 없이 칸을 일부만 주면(`Timeout(connect=5.0)`) `ValueError` 다 — 넷을 다 적거나 기본값을 준다(0.29.0).
-- 동시 요청이 풀의 연결 수보다 훨씬 많으면 `asyncio.Semaphore` 로 한 번에 도는 수를 묶는다 — 묶지 않으면 밀린 요청이 풀 대기 한도를 넘겨 `PoolTimeout` 으로 끝난다. `max_connections=1` · `pool=0.3` 에 1초짜리 요청 셋을 `gather` 하면 하나만 200 이고 둘은 `PoolTimeout` 이었고, `Semaphore(1)` 로 감싸면 셋 다 200 이었다(0.29.0).
+- 동시 요청이 풀의 연결 수보다 훨씬 많으면 `asyncio.Semaphore` 로 한 번에 도는 수를 묶는다 — 묶지 않으면 밀린 요청의 기다림이 풀 대기 한도를 넘을 때 `PoolTimeout` 으로 끝난다(앞 요청이 한도 안에 끝나 자리가 나면 나지 않는다). `max_connections=1` · `pool=0.3` 에 1초짜리 요청 셋을 `gather` 하면 하나만 200 이고 둘은 `PoolTimeout` 이었고, `Semaphore(1)` 로 감싸면 셋 다 200 이었다(0.29.0).
 - 응답이 실패 상태 코드일 때 예외로 바꾸려면 `response.raise_for_status()` 를 쓴다 — 404 응답은 `is_success` 가 거짓이고 `raise_for_status()` 가 `HTTPStatusError` 를 낸다. 부르지 않으면 4xx · 5xx 도 예외 없이 응답으로 돌아온다(0.29.0).
 - 텍스트 조각이 필요하면 `aiter_text()` 도 있다(httpx 문서가 `aiter_bytes` · `aiter_text` · `aiter_lines` 를 나란히 든다).
 - 동기 `Client` 의 스트리밍은 `with client.stream(...)` 과 `iter_bytes()` · `iter_lines()` 꼴이다(0.29.0 으로 돌려 확인).
