@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §8에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 30 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 31 · 검수 완료 0
 
 > 원리 → 암호 기초 → 인증·인가 → 웹/앱 공격 → 공급망·운영. **TLS/PKI 본문은 network/29~32에만** 둔다(단일 출처) — 여기선 암호 부품과 신뢰 모델까지.
 > 뼈대: OSTEP 53~57(Security 파트), K&R 8장, OWASP Top 10 2021·2025, Aumasson 『Serious Cryptography』 [?], RFC.
@@ -59,6 +59,7 @@
 | 26 | `security-logging-and-audit` | 보안 로그·감사 추적·단계적 강제(audit→enforce) | 권장 | 초안(Claude) | [26-security-logging-and-audit](26-security-logging-and-audit/) · [../foundations/security/audit-enforce-rollout.md](../foundations/security/audit-enforce-rollout.md) |
 | 27 | `pii-classification-masking-retention` | 데이터 분류, 마스킹·토큰화·가명화, 로그·트레이스·에러 리포트 유출 차단(redaction), 보관 기한과 파기(백업 포함), 운영 데이터를 테스트에 복제 금지 | 필수 | 초안(Claude) | [27-pii-classification-masking-retention](27-pii-classification-masking-retention/) |
 | 28 | `dos-and-abuse` | 볼륨·프로토콜·애플리케이션 계층 DoS, 봇·남용 | 권장 | 초안(Claude) | [28-dos-and-abuse](28-dos-and-abuse/) |
+| 32 | `container-and-sandbox-isolation` | 컨테이너는 보안 경계인가 — user namespace·rootless, capability 줄이기, no_new_privs, seccomp 프로필, 읽기 전용 루트, 샌드박스 런타임(gVisor·경량 VM), 이미지 검사, 탈출의 꼴(읽는 자리: 25 앞) | 권장 | 초안(Claude) | [32-container-and-sandbox-isolation](32-container-and-sandbox-isolation/) |
 
 ## 8.6 영역 마감
 
