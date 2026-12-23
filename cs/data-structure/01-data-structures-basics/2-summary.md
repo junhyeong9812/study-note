@@ -73,7 +73,7 @@
     - 흔한 오해: "평균적으로 빠르다(운이 좋으면 빠르다)"가 아니다. 입력이 무엇이든 n번 합계가 O(n)이라는 보장이다(CLRS 17장).
 - 표의 근거
   - 동적 배열·연결 리스트: Java 21 Javadoc(`ArrayList`: get/set/size 상수 시간, add 분할상환 상수 시간, 나머지 대략 선형 / `LinkedList`: 인덱스 연산은 가까운 끝에서부터 순회) — 다음 편 [02-adt-and-cost-contracts](../02-adt-and-cost-contracts/2-summary.md)에서 원문과 측정으로 다룬다.
-  - Python list: python.org 위키 TimeComplexity — append·pop(끝) 분할상환 O(1), 중간 pop·insert O(n), 양 끝 연산이 잦으면 `collections.deque`를 권한다.
+  - Python list: Python 공식 문서 「Time complexity of operations on built-in types」(python.org 위키의 TimeComplexity 쪽이 이 문서로 옮겨졌다) — append 분할상환 O(1), `pop(k)`·`insert(k, x)` O(n − k)(끝이면 O(1), 맨 앞이면 나머지를 전부 옮긴다), 양 끝 연산이 잦으면 `collections.deque`를 권한다.
   - BST: CLRS 3판 12장 — 검색·삽입·삭제 O(h).
 
 ### 3. 스택·큐 = "쓸 수 있는 연산을 줄인" 리스트
@@ -165,10 +165,11 @@ n=2000: 정렬 순서 삽입 높이=2000, 무작위 순서 높이=24
 
 ### 원본 오류와 바로잡기
 
+- 아래 다섯은 실험한 때(2026-10-05)의 원본 이야기다. 그 뒤 원본에 정정이 들어갔다 — 지금 링크된 원본은 후위 순회 호출·`remove`의 None 검사·`insert`의 중복 가지가 고쳐져 있고, §6·§8에는 정정 주석이 붙어 있다. 위 실험 출력의 "원본" 줄은 고치기 전 코드의 결과다.
 - 참고: 원본 §9 `postorder_traverse`의 오른쪽 서브 트리 호출이 `self.preorder_traverse(cur.right, func)`다. 그래서 출력이 `4 5 2 3 6 7 1`로, 원본 그림의 정답 `4 5 2 6 7 3 1`과 다르다(위 실험). `self.postorder_traverse`로 고쳐야 한다.
 - 참고: 원본 §10 `remove`는 대상이 없으면 `removed_node`가 `None`인데 `removed_node.left = ...`를 실행해 `AttributeError`가 난다. 원본 ADT 설명("데이터가 없으면 None을 반환")과 어긋난다. `if removed_node is None: return None`이 먼저 와야 한다.
 - 참고: 원본 §10은 "이진 탐색 트리는 중복 데이터를 가질 수 없다"고 쓰지만, 원본 `insert`의 `else` 가지는 같은 값을 오른쪽에 넣는다(위 실험에서 6이 두 번). 중복을 금지하려면 `data == cur.data`일 때 무시하거나 갱신하는 가지가 필요하다. 중복을 허용하는 정의(CLRS 12.1은 왼쪽 ≤ 노드 ≤ 오른쪽)도 있으므로, 어느 쪽인지 ADT에 적어야 한다.
-- 참고: 원본 §8은 "모든 레벨이 꽉 찬 트리"를 *포화 이진 트리(full binary tree)* 라 부른다. 용어가 교재마다 달라진다. NIST DADS는 full binary tree를 "모든 노드의 자식이 정확히 0개 또는 2개인 이진 트리"로 정의하고, 모든 레벨이 꽉 찬 트리는 *perfect binary tree*로 따로 둔다. 같은 항목에 일부 교재(Sahni, Carrano & Prichard)는 full을 perfect 뜻으로 쓴다고 적혀 있다. 원본의 그림·식(노드 수 2^(h+1)−1)은 perfect 뜻이므로, 영어 자료를 읽을 때 "full"이 어느 뜻인지 확인해야 한다.
+- 참고: 원본 §8은 "모든 레벨이 꽉 찬 트리"를 *포화 이진 트리(full binary tree)* 라 부른다. 이 용어는 교재마다 뜻이 다르다. NIST DADS는 full binary tree를 "모든 노드의 자식이 정확히 0개 또는 2개인 이진 트리"로 정의하고, 모든 레벨이 꽉 찬 트리는 *perfect binary tree*로 따로 둔다. 같은 항목에 일부 교재(Sahni, Carrano & Prichard)는 full을 perfect 뜻으로 쓴다고 적혀 있다. 원본의 그림·식(노드 수 2^(h+1)−1)은 perfect 뜻이므로, 영어 자료를 읽을 때 "full"이 어느 뜻인지 확인해야 한다.
 - 참고: 원본 §6은 "연결 리스트는 추가·삭제가 빈번할 때"라고 쓴다. 이 말은 **삽입·삭제할 위치의 노드를 이미 잡고 있을 때**만 맞다. 위치를 인덱스나 값으로 찾아야 하면 찾는 데 O(n)이 들어 배열과 같은 급이 되고, Java에서는 오히려 배열이 빠른 경우가 많다([02-adt-and-cost-contracts](../02-adt-and-cost-contracts/2-summary.md) 실험).
 
 ## 쓰이는 자료구조·알고리즘
@@ -264,7 +265,7 @@ int[]      1,000,000개: 4,000,016 bytes (원소당 4.0 B)
 
 - 현상: 후위 순회로 "자식부터 해제/합산"하는 코드가 잘못된 순서로 처리한다. 없는 키를 지우면 서버가 500을 낸다.
 - 보이는 형태: 순회 결과 `4 5 2 3 6 7 1`(기대 `4 5 2 6 7 3 1`), `AttributeError: 'NoneType' object has no attribute 'left'`.
-- 원인: 원본 §9의 오타(오른쪽에 전위 순회 호출), 원본 §10의 None 검사 누락.
+- 원인: 고치기 전 원본 §9의 오타(오른쪽에 전위 순회 호출), 원본 §10의 None 검사 누락.
 - 대처: 위 "원본 오류와 바로잡기". 순회 순서·없는 키 삭제를 단위 테스트로 고정한다.
 
 ## 핵심 문장
@@ -287,7 +288,7 @@ int[]      1,000,000개: 4,000,016 bytes (원소당 4.0 B)
   - CLRS 3판 10장(Elementary Data Structures: 10.1 스택·큐, 10.2 연결 리스트), 12장(Binary Search Trees: 12.1 BST 성질, 12.4 무작위로 만든 BST의 기대 높이)
   - Sedgewick·Wayne 『Algorithms』 4판 1.3 Bags, Queues, and Stacks <https://algs4.cs.princeton.edu/13stacks/>
   - Java SE 21 API: `ArrayList` <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html>, `LinkedList`, `ArrayDeque`(스택·큐로 `Stack`·`LinkedList`보다 빠를 가능성이 높다, null 불가)
-  - Python wiki TimeComplexity <https://wiki.python.org/moin/TimeComplexity> — list의 앞쪽 삭제·삽입 O(n), 양 끝이면 deque
+  - Python 공식 문서 Time complexity of operations on built-in types <https://docs.python.org/3/builtins/time-complexity.html>(집필 때 본 python.org 위키 TimeComplexity 쪽은 이 문서로 옮겨졌다 — 2026-12-23 확인) — list의 앞쪽 삭제·삽입 O(n), 양 끝이면 deque
   - NIST Dictionary of Algorithms and Data Structures — "full binary tree"(자식 0개 또는 2개, 교재별 다른 용법 주석) <https://xlinux.nist.gov/dads/HTML/fullBinaryTree.html>
 - 실험 목록(2026-10-05, scratchpad `dsa/ds-01/`)
   - `queue_cost.py`: 원본 `list.pop(0)` 큐 vs `deque` — CPython 3.12.14(`python:3.12-slim`, --cpus=2), 3회

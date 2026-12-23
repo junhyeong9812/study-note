@@ -31,15 +31,15 @@
 
 ### 5. 후위 순회 오타
 
-- 원본 §9 `postorder_traverse`가 오른쪽 서브 트리에 `self.preorder_traverse(cur.right, func)`를 부른다.
+- 실험한 때의 원본 §9 `postorder_traverse`가 오른쪽 서브 트리에 `self.preorder_traverse(cur.right, func)`를 불렀다(지금 원본은 고쳐져 있다 — 정리 글 "원본 오류와 바로잡기").
 - 그래서 오른쪽 서브 트리 {3,6,7}이 전위 순서 `3 6 7`로 나온다. 정답은 `4 5 2 6 7 3 1`.
 - `self.postorder_traverse(cur.right, func)`로 고친다. 순회 순서를 단위 테스트로 고정하면 이런 오타를 잡는다.
 
 ### 6. 없는 키 삭제와 중복
 
-- `__remove_recursion`은 키가 없으면 `(None, None)`을 돌려준다. 그런데 `remove`는 검사 없이 `removed_node.left = removed_node.right = None`을 실행한다 → `AttributeError`.
+- `__remove_recursion`은 키가 없으면 `(None, None)`을 돌려준다. 그런데 실험한 때의 원본 `remove`는 검사 없이 `removed_node.left = removed_node.right = None`을 실행한다 → `AttributeError`.
 - 고침: `if removed_node is None: return None`을 먼저 둔다. 원본 ADT 설명("데이터가 없으면 None 반환")과도 맞춰진다.
-- 중복: 원본은 "중복 불가"라 쓰지만 `insert`의 `else` 가지가 같은 값을 오른쪽에 넣는다. 실험에서 6을 다시 넣자 중위 순회가 `[1, 3, 4, 6, 6, 7, ...]`이 됐다. 중복 금지면 `data == cur.data` 가지를 두고, 허용하면 ADT에 "같은 키는 오른쪽"이라고 적는다.
+- 중복: 원본은 "중복 불가"라 쓰지만 실험한 때의 `insert`는 `else` 가지가 같은 값을 오른쪽에 넣었다(지금 원본은 `data == cur.data` 가지가 들어가 일치한다). 실험에서 6을 다시 넣자 중위 순회가 `[1, 3, 4, 6, 6, 7, ...]`이 됐다. 중복 금지면 `data == cur.data` 가지를 두고, 허용하면 ADT에 "같은 키는 오른쪽"이라고 적는다.
 
 ### 7. 컨테이너 메모리
 
