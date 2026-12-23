@@ -6,6 +6,8 @@
 
 1. ★ 세 절에 던지면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 -- (A)
 SELECT name FROM emp8 WHERE ROW_NUMBER() OVER (ORDER BY id) <= 2;
@@ -52,13 +54,13 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                salary >= 400  : bob dan fay gus hui  (5행)
-+----+------+---------+--------+    salary < 400   : ann eve              (2행)
-| id | name | dept_id | salary |    salary IS NULL : cho                  (1행)
+emp8
 +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    dept_id = 10   : 4행
-|  2 | bob  |      10 |    500 |    dept_id = 20   : 3행
-|  3 | cho  |      20 |   NULL |    dept_id = NULL : 1행
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
 |  5 | eve  |      10 |    300 |
 |  6 | fay  |      10 |    500 |
@@ -82,6 +84,8 @@ SELECT name, COUNT(*) OVER () AS c FROM emp8;
 
 6. ★ 감쌌는데 답이 다르다 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
@@ -95,13 +99,13 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                salary >= 400  : bob dan fay gus hui  (5행)
-+----+------+---------+--------+    salary < 400   : ann eve              (2행)
-| id | name | dept_id | salary |    salary IS NULL : cho                  (1행)
+emp8
 +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    dept_id = 10   : 4행
-|  2 | bob  |      10 |    500 |    dept_id = 20   : 3행
-|  3 | cho  |      20 |   NULL |    dept_id = NULL : 1행
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
 |  5 | eve  |      10 |    300 |
 |  6 | fay  |      10 |    500 |
@@ -139,13 +143,13 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                salary >= 400  : bob dan fay gus hui  (5행)
-+----+------+---------+--------+    salary < 400   : ann eve              (2행)
-| id | name | dept_id | salary |    salary IS NULL : cho                  (1행)
+emp8
 +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    dept_id = 10   : 4행
-|  2 | bob  |      10 |    500 |    dept_id = 20   : 3행
-|  3 | cho  |      20 |   NULL |    dept_id = NULL : 1행
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
 |  5 | eve  |      10 |    300 |
 |  6 | fay  |      10 |    500 |
@@ -181,13 +185,13 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                salary >= 400  : bob dan fay gus hui  (5행)
-+----+------+---------+--------+    salary < 400   : ann eve              (2행)
-| id | name | dept_id | salary |    salary IS NULL : cho                  (1행)
+emp8
 +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    dept_id = 10   : 4행
-|  2 | bob  |      10 |    500 |    dept_id = 20   : 3행
-|  3 | cho  |      20 |   NULL |    dept_id = NULL : 1행
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
 |  5 | eve  |      10 |    300 |
 |  6 | fay  |      10 |    500 |
@@ -218,13 +222,13 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                salary >= 400  : bob dan fay gus hui  (5행)
-+----+------+---------+--------+    salary < 400   : ann eve              (2행)
-| id | name | dept_id | salary |    salary IS NULL : cho                  (1행)
+emp8
 +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    dept_id = 10   : 4행
-|  2 | bob  |      10 |    500 |    dept_id = 20   : 3행
-|  3 | cho  |      20 |   NULL |    dept_id = NULL : 1행
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
 |  5 | eve  |      10 |    300 |
 |  6 | fay  |      10 |    500 |
@@ -240,6 +244,8 @@ emp8                                salary >= 400  : bob dan fay gus hui  (5행)
 - 같은 창을 세 함수가 쓸 때 `WINDOW` 절을 어떻게 적고, 그 절은 질의의 어느 자리에 오는가?
 
 12. ★ `QUALIFY` 를 던지면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 SELECT name, ROW_NUMBER() OVER (ORDER BY salary DESC, id) AS rn FROM emp8 QUALIFY rn <= 2;

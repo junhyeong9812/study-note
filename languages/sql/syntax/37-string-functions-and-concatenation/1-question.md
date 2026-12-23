@@ -12,7 +12,7 @@
 
 ```text
 MySQL character_set_server = utf8mb4, 클라이언트도 utf8mb4
-      sql_mode 는 기본값 — PIPES_AS_CONCAT 이 들어 있지 않다
+      sql_mode 는 기본값
 ```
 
 ```sql
@@ -29,7 +29,7 @@ SELECT 'a' || 'b' AS r;
 
 ```text
 MySQL character_set_server = utf8mb4, 클라이언트도 utf8mb4
-      sql_mode 는 기본값 — PIPES_AS_CONCAT 이 들어 있지 않다
+      sql_mode 는 기본값
 ```
 
 1번은 아래 문이다.
@@ -52,7 +52,7 @@ SELECT 1 || 0 AS a, 0 || 0 AS b, 'x' || 1 AS c;
 
 ```text
 MySQL character_set_server = utf8mb4, 클라이언트도 utf8mb4
-      sql_mode 는 기본값 — PIPES_AS_CONCAT 이 들어 있지 않다
+      sql_mode 는 기본값
 ```
 
 ```sql

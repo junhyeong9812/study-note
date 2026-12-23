@@ -11,6 +11,9 @@ MySQL 의 `@@foreign_key_checks` 는 **`1`(켜짐)** 이다.
 
 1. ★★ 열 뒤에 `REFERENCES` 를 쓰면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+MySQL 의 `@@foreign_key_checks` 는 **`1`(켜짐)** 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -38,6 +41,8 @@ DELETE FROM t44_p WHERE id=10;             -- 자식이 10 을 가리키는 중
 
 2. 1번의 결과를 어떻게 미리 아는가 (연결)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 이 질문이 가리키는 1번의 코드다.
 
 ```sql
@@ -50,9 +55,22 @@ DELETE FROM t44_p WHERE id=10;             -- 자식이 10 을 가리키는 중
 
 3. 외래키가 막는 두 방향 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+MySQL 의 `@@foreign_key_checks` 는 **`1`(켜짐)** 이다.
+
 - 표 수준 `FOREIGN KEY` 로 제대로 만들었을 때, 막히는 두 가지 조작은 각각 무엇이고 MySQL 의 에러 코드는 무엇인가?
 
 4. `NULL` 인 참조 열 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+MySQL 의 `@@foreign_key_checks` 는 **`1`(켜짐)** 이다.
+
+`t44_c` 는 이렇게 표 수준 `FOREIGN KEY` 로 만든 표다.
+
+```sql
+CREATE TABLE t44_c (id int PRIMARY KEY, pid int, name varchar(10),
+                    FOREIGN KEY (pid) REFERENCES t44_p(id));
+```
 
 ```sql
 INSERT INTO t44_c VALUES (4,NULL,'dan');
@@ -61,6 +79,9 @@ INSERT INTO t44_c VALUES (4,NULL,'dan');
 - 두 엔진에서 각각 어떻게 되고, 왜 그런가?
 
 5. ★★ `ON DELETE` 네 동작 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+MySQL 의 `@@foreign_key_checks` 는 **`1`(켜짐)** 이다.
 
 아래 표에서 답한다.
 
@@ -90,9 +111,14 @@ DELETE FROM t44_p WHERE id=60;   -- SET NULL
 
 6. ★ MySQL 에서 `NO ACTION` 과 `RESTRICT` 는 같은가 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - 두 엔진에서 각각 같은가 다른가 — 그리고 **그 판정의 근거가 되는 실험**은 무엇인가?
 
 7. ★ 다섯째 동작 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+MySQL 의 `@@foreign_key_checks` 는 **`1`(켜짐)** 이다.
 
 아래 표에서 답한다.
 
@@ -121,13 +147,20 @@ DELETE FROM t44_p WHERE id=80;
 
 8. ★ 외래키가 인덱스를 요구하나 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - `FOREIGN KEY (pid) REFERENCES t44_p(id)` 를 선언한 뒤 `pid` 에 인덱스가 있는가 — 두 엔진에서 각각?
 
 9. 그 인덱스는 무엇에 쓰이나 (왜)
 
+8번은 `FOREIGN KEY (pid) REFERENCES t44_p(id)` 를 선언한 뒤 `pid` 에 인덱스가 있는지를 묻는다.
+
 - 8번의 인덱스가 없으면 어떤 조작이 느려지는가?
 
 10. `ON UPDATE CASCADE` (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+MySQL 의 `@@foreign_key_checks` 는 **`1`(켜짐)** 이다.
 
 ```sql
 UPDATE t44_up SET id=7 WHERE id=1;     -- 자식 t44_uc 가 1 을 가리키는 중
@@ -136,6 +169,9 @@ UPDATE t44_up SET id=7 WHERE id=1;     -- 자식 t44_uc 가 1 을 가리키는 �
 - 자식의 `pid` 는 어떻게 되는가?
 
 11. ★ `SET NULL` 인데 자식 열이 `NOT NULL` 이면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+MySQL 의 `@@foreign_key_checks` 는 **`1`(켜짐)** 이다.
 
 ```sql
 CREATE TABLE t44_snn (id int PRIMARY KEY, pid int NOT NULL,
@@ -146,6 +182,9 @@ CREATE TABLE t44_snn (id int PRIMARY KEY, pid int NOT NULL,
 - 두 엔진에서 **언제** 막히는가?
 
 12. 부모 열이 유일하지 않으면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+MySQL 의 `@@foreign_key_checks` 는 **`1`(켜짐)** 이다.
 
 ```sql
 CREATE TABLE t44_np (id int, v int);

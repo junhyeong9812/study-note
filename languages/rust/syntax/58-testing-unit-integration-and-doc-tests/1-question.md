@@ -300,6 +300,33 @@ fn b_sets_flag() {
 
 7. ★★ 크레이트 밖의 세 자리 (왜)
 
+1번의 코드 가운데 이 질문이 쓰는 부분이다 — `r58` 의 비공개 함수와, 그것을 네 자리에서 부르게 심어 보는 part 2.
+
+```rust
+#[allow(dead_code)]
+fn secret() -> i32 {
+    42
+}
+```
+
+```bash
+echo "--- part 2: can each place call the private fn secret()?"
+reach=0
+probe() {   # probe <place> <how to plant the call>
+  base p2; eval "$2"
+  local err code
+  err=$(cd p2 && cargo test -q --offline 2>&1)
+  code=$(grep -o 'error\[E[0-9]*\]' <<<"$err" | head -1)
+  if [ -z "$code" ]; then reach=$((reach + 1)); code="compiles"; fi
+  printf '%-10s %s\n' "$1" "$code"
+}
+probe unit 'sed -i "s/assert_eq!(add(1, 1), 2);/assert_eq!(secret(), 42);/" p2/src/lib.rs'
+probe it   'echo "#[test] fn it_secret() { assert_eq!(r58::secret(), 42); }" >> p2/tests/it.rs'
+probe doc  'sed -i "s/assert_eq!(r58::add(2, 3), 5);/assert_eq!(r58::secret(), 42);/" p2/src/lib.rs'
+probe ex   'sed -i "s/r58::add(1, 1)/r58::secret()/" p2/examples/ex.rs'
+echo "places that reach the private fn: $reach / 4"
+```
+
 - 1번 part 2 에서 통합 테스트·문서 테스트·예제가 모두 같은 번호로 막힌 이유는? rustdoc 문서는 문서 테스트 예제에 무엇을 끼워 넣는다고 적나?
 
 8. ★★ 컴파일되면 실패하는 테스트 (경계)

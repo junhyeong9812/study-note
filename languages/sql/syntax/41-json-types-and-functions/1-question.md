@@ -70,6 +70,8 @@ WITH j AS (SELECT CAST('{"a":1,"boss":{"name":"ann"},"tags":["x","y"]}' AS jsonb
 
 5. 배열의 마지막 원소 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 문서 `doc` 에서 답한다.
 
 ```sql
@@ -145,6 +147,8 @@ WITH j AS (SELECT CAST('{"a":1,"boss":{"name":"ann"},"tags":["x","y"]}' AS jsonb
 
 9. 키를 오타 내면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - `doc ->> 'salery'`(오타)는 두 엔진에서 각각 무엇을 돌려주는가? 같은 오타를 **열 이름**에 냈을 때와 무엇이 다른가?
 
 10. 타입이 틀린 값을 계산하면 (예측)
@@ -170,6 +174,8 @@ WITH j AS (SELECT CAST('{"a":1,"boss":{"name":"ann"},"tags":["x","y"]}' AS jsonb
 - MySQL 에서 JSON 안의 값에 인덱스를 거는 방법은 무엇이고, 이 주제에서 그것을 **실행으로 확인했는가**?
 
 14. JSON 을 만드는 쪽 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - `emp`·`dept` 로 `{"dept": ..., "members": [...]}` 를 만드는 함수 이름은 두 엔진에서 각각 무엇인가? 결과는 같은가?
 

@@ -133,6 +133,20 @@ ANALYZE t60_skew;
 INSERT INTO t60_skew SELECT 1000+g, 7 FROM generate_series(1,190000) g;
 ```
 
+세 장면은 아래와 같다.
+
+```text
+장면 1 — 1,000행 · ANALYZE TABLE 직후
+장면 2 — 190,000행 추가 · ANALYZE TABLE 안 함
+장면 3 — ANALYZE TABLE 한 뒤
+```
+
+장면마다 4번의 이 질의를 던져 `WHERE grp = 7` 의 행 수를 추정과 실측으로 본다.
+
+```sql
+EXPLAIN ANALYZE SELECT count(*) FROM t60_skew WHERE grp = 7;
+```
+
 - MySQL 8.4.10 의 추정은 장면 2(통계 낡음)와 장면 3(`ANALYZE TABLE` 뒤)에서 각각 얼마이고, 실측은 얼마인가?
 
 8. `ANALYZE TABLE` 이 고친 것과 못 고친 것 (경계)

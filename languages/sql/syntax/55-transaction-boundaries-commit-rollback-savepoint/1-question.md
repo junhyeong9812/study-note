@@ -36,6 +36,8 @@ t55_acct (계좌 · 2행)
 
 3. ★ 괄호 안에서 문 하나가 실패하면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -118,6 +120,8 @@ SELECT id, bal FROM t55_acct ORDER BY id;
 
 8. ★ `RELEASE` 한 이름으로 `ROLLBACK TO` 하면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -151,6 +155,8 @@ COMMIT;
 
 9. 트랜잭션 밖에서 `SAVEPOINT` 를 치면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 SAVEPOINT sp9;
 ROLLBACK TO SAVEPOINT sp9;
@@ -183,6 +189,8 @@ t55_acct (계좌 · 2행)
 - `bal` 은 얼마이고, 그 이유를 말해 주는 경고가 나오는가?
 
 11. ★ 트랜잭션 한가운데의 `CREATE TABLE` (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
@@ -222,6 +230,8 @@ ROLLBACK;
 
 13. `BEGIN ISOLATION LEVEL REPEATABLE READ;` (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - 두 엔진 중 어느 쪽이 이 문법을 받는가?
 
 14. `SET autocommit = 0` 은 무슨 모드인가 (연결)
@@ -229,6 +239,8 @@ ROLLBACK;
 - MySQL 에서 이 값을 0 으로 두면 `BEGIN` 없이 던진 `UPDATE` 를 `ROLLBACK` 할 수 있는가?
 
 15. 진짜 중첩 트랜잭션 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - 트랜잭션 안에 트랜잭션을 넣고 싶을 때 두 엔진에서 쓸 수 있는 수단은 무엇인가?
 

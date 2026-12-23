@@ -38,6 +38,8 @@ JOIN (SELECT id, name, salary FROM emp WHERE salary >= 400) b ON a.id < b.id;
 
 3. CTE 끼리 서로 보기 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 -- (A)
 WITH a AS (SELECT id FROM dept), b AS (SELECT id + 1 AS id FROM a) SELECT * FROM b;
@@ -80,7 +82,7 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-`emp` 에는 기본키 인덱스 `emp_pkey` 가 있다 — **계획에 `Index Scan` 이 뜨나 안 뜨나**가 열쇠다.
+`emp` 에는 기본키 인덱스 `emp_pkey` 가 있다.
 
 ```sql
 -- (A)
@@ -117,6 +119,8 @@ EXPLAIN (COSTS OFF) WITH c AS NOT MATERIALIZED (SELECT random() AS r FROM emp) S
 - 이 계획에 `CTE Scan` 이 뜨는가 안 뜨는가? 그 이유는 성능인가 정확성인가?
 
 11. 열 이름 다시 붙이기 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - `WITH d(k, v) AS (SELECT id, name FROM dept)` 의 `(k, v)` 는 무엇을 하는가? 두 엔진에서 같은가?
 

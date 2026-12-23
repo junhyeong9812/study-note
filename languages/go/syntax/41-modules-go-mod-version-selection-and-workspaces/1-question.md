@@ -74,7 +74,12 @@ func main() {
 }
 ```
 
-<!-- go list -m all 을 돌리고, go run . 을 돌린 뒤 go.mod 를 찍는다. 두 명령의 stderr 는 정렬해 따로 찍는다. -->
+실험 절차는 이렇다.
+
+```text
+go list -m all 을 돌리고, go run . 을 돌린 뒤 go.mod 를 찍는다.
+두 명령의 stderr 는 정렬해 따로 찍는다.
+```
 
 - `go list -m all` 에 찍히는 `example.com/c` 의 판은?
 - `go run .` 이 찍는 두 줄 — 특히 `b v1.0.0 → c …` 의 `…` 는?
@@ -122,7 +127,13 @@ func main() {
 (exit 0)
 ```
 
-<!-- 1번과 같은 main.go 로, go.mod 의 a·b 판을 v1.0.0·v1.1.0·v1.2.0 에서 각각 골라 아홉 번 go list -m -f '{{.Version}}' example.com/c 를 묻는다. 스크립트가 마지막에 「요구 중 최댓값을 고른 칸」과 「최신을 고른 칸」을 센다. 프록시의 c 는 v1.0.0 v1.1.0 v1.2.0 v1.3.0 이다. -->
+실험 절차는 이렇다.
+
+```text
+1번과 같은 main.go 로, go.mod 의 a·b 판을 v1.0.0·v1.1.0·v1.2.0 에서 각각 골라 아홉 번 go list -m -f '{{.Version}}' example.com/c 를 묻는다.
+스크립트가 마지막에 「요구 중 최댓값을 고른 칸」과 「최신을 고른 칸」을 센다.
+프록시의 c 는 v1.0.0 v1.1.0 v1.2.0 v1.3.0 이다.
+```
 
 - 아홉 칸 각각 고른 `c` 는? 마지막 두 줄의 수는?
 
@@ -202,7 +213,16 @@ func main() {
 }
 ```
 
-<!-- go get example.com/c@v1.2.0 → go.mod diff → go run . , 이어서 go get example.com/c@v1.0.0 → go.mod diff → go run . -->
+실험 절차는 이렇다.
+
+```text
+go get example.com/c@v1.2.0
+→ go.mod diff
+→ go run . ,
+이어서 go get example.com/c@v1.0.0
+→ go.mod diff
+→ go run .
+```
 
 - 첫 `go get` 뒤 `go.mod` 의 `diff` 는 몇 줄이고 무엇인가?
 - 둘째 `go get` 은 `c` 말고 **무엇을 더** 바꾸나? `go run` 이 찍는 두 줄은?
@@ -300,7 +320,12 @@ import (
 func main() { fmt.Println(a.Which()) }
 ```
 
-<!-- 두 모듈 각각에서 go list -m all → go run . → go.mod 를 찍는다. 첫째는 1번과 같은 main.go, 둘째는 a 만 import 한다. -->
+실험 절차는 이렇다.
+
+```text
+두 모듈 각각에서 go list -m all → go run . → go.mod 를 찍는다.
+첫째는 1번과 같은 main.go, 둘째는 a 만 import 한다.
+```
 
 - 첫째(`a`·`b`)에서 `go run` 의 `a v1.1.0 → c …` 는?
 - 둘째(`a` 하나)에서 `go list -m all` 에 `c` 가 있나? `go run` 뒤 `go.mod` 에 적히는 `c` 의 판은?
@@ -377,7 +402,15 @@ import (
 func main() { fmt.Println(r.Which()) }
 ```
 
-<!-- [1] 메인 go.mod 그대로, [2] 메인 go.mod 에 "replace example.com/c v1.1.0 => example.com/c v1.2.0" 을 덧붙여서, [3] 대신 "replace example.com/c => ./cfork" 를 덧붙여서 — 각각 go list -m all 과 go run . 을 돌린다. r v1.0.0 의 go.mod 는 위 목록에 있다. -->
+실험 절차는 이렇다.
+
+```text
+[1] 메인 go.mod 그대로,
+[2] 메인 go.mod 에 "replace example.com/c v1.1.0 => example.com/c v1.2.0" 을 덧붙여서,
+[3] 대신 "replace example.com/c => ./cfork" 를 덧붙여서
+— 각각 go list -m all 과 go run . 을 돌린다.
+r v1.0.0 의 go.mod 는 위 목록에 있다.
+```
 
 - `[1]`·`[2]`·`[3]` 에서 `r v1.0.0 → …` 의 `…` 는 각각?
 
@@ -462,7 +495,17 @@ package c
 const V = "c (작업 공간의 로컬 사본)"
 ```
 
-<!-- 두 go.mod 는 위에서 app/go.mod, c/go.mod 순이다. app 에서 go run . → 상위에서 GOFLAGS= go work init ./app ./c → app 에서 [2] go run .(GOFLAGS=-mod=mod -modcacherw 그대로) [3] GOFLAGS= 로 go list -m all · go run . [4] GOWORK=off go run . → app/go.mod 의 replace 줄 수를 센다. -->
+실험 절차는 이렇다.
+
+```text
+두 go.mod 는 위에서 app/go.mod, c/go.mod 순이다.
+app 에서 go run .
+→ 상위에서 GOFLAGS= go work init ./app ./c
+→ app 에서 [2] go run .(GOFLAGS=-mod=mod -modcacherw 그대로)
+[3] GOFLAGS= 로 go list -m all · go run .
+[4] GOWORK=off go run .
+→ app/go.mod 의 replace 줄 수를 센다.
+```
 
 - `[2]` 는 성공하나? `[3]` 의 `go list -m all` 에서 `example.com/c` 는 어떻게 찍히나?
 - 마지막에 `app/go.mod` 에 `replace` 가 있나?

@@ -14,6 +14,8 @@
 
 2. 세 가지 위반의 에러가 다른가 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -30,6 +32,8 @@ INSERT INTO t43_pk VALUES (2,'A','dan');      -- (c)
 - 두 엔진에서 세 문이 각각 어떤 에러를 내는가?
 
 3. ★ `UNIQUE` 열에 `NULL` 을 두 번 넣으면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
@@ -65,6 +69,8 @@ INSERT INTO t43_pk VALUES (4,NULL,'fay');
 
 5. ★ 「빈칸도 하나만」 을 원하면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 CREATE TABLE t43_nnd (code varchar(10) UNIQUE NULLS NOT DISTINCT);
 INSERT INTO t43_nnd VALUES (NULL);
@@ -90,6 +96,8 @@ INSERT INTO t43_comp VALUES (1,2);      -- 두 번
 - 네 번의 `INSERT` 중 무엇이 막히고 무엇이 통과하는가?
 
 7. 이미 `NULL` 이 든 열에 PK 를 붙이면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
@@ -123,6 +131,8 @@ ALTER TABLE t43_addpk ADD PRIMARY KEY (id);
 
 9. PK 를 두 개 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 CREATE TABLE t43_two (a int PRIMARY KEY, b int PRIMARY KEY);
 ```
@@ -135,9 +145,13 @@ CREATE TABLE t43_two (a int PRIMARY KEY, b int PRIMARY KEY);
 
 11. 제약 이름은 누가 짓나 (연결)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - 이름을 안 주면 두 엔진이 각각 어떤 이름을 짓고, 그것이 운영에서 왜 문제가 되는가?
 
 12. 그래서 어떻게 설계하나 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - 「이 열은 하나만 있어야 한다」를 스키마로 옮기는 방법을 두 엔진 각각에서 무엇으로 고르겠는가?
 

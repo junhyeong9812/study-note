@@ -20,8 +20,6 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것과 `dan` 의 `dept_id` 가 **`NULL`** 이라는 것이 이 문항의 열쇠다.
-
 ```sql
 -- (A) SELECT dept_id FROM emp UNION     SELECT id FROM dept;
 -- (B) SELECT dept_id FROM emp INTERSECT SELECT id FROM dept;
@@ -47,8 +45,6 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것과 `dan` 의 `dept_id` 가 **`NULL`** 이라는 것이 이 문항의 열쇠다.
-
 ```sql
 -- (A) SELECT dept_id FROM emp UNION ALL     SELECT id      FROM dept;
 -- (B) SELECT dept_id FROM emp EXCEPT ALL    SELECT id      FROM dept;
@@ -72,8 +68,6 @@ emp (사원)                          dept (부서)
 |  4 | dan  |    NULL |    400 |    +----+-------+
 +----+------+---------+--------+
 ```
-
-`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것이 이 문항의 열쇠다.
 
 ```sql
 -- (A)
@@ -100,8 +94,6 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것과 `dan` 의 `dept_id` 가 **`NULL`** 이라는 것이 이 문항의 열쇠다.
-
 ```sql
 SELECT e.dept_id AS e_dept, d.id AS d_id FROM emp e LEFT  JOIN dept d ON e.dept_id = d.id
 UNION
@@ -112,9 +104,13 @@ SELECT e.dept_id,           d.id        FROM emp e RIGHT JOIN dept d ON e.dept_i
 
 5. 열 개수가 다르면 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - `SELECT id, name FROM emp UNION SELECT id FROM dept` 는 두 엔진에서 각각 무엇이라고 하는가?
 
 6. 타입이 다르면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
@@ -137,6 +133,8 @@ SELECT id FROM emp UNION SELECT name FROM dept;
 - 두 엔진은 각각 무엇을 돌려주는가? **한쪽이 통과한다면 결과 열의 타입은 무엇이 되는가?**
 
 7. 중복 제거의 값 (왜)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - `UNION` 과 `UNION ALL` 의 실행 계획은 어느 낱말로 갈리는가? 두 엔진에서 각각.
 
@@ -172,6 +170,8 @@ SELECT id FROM emp UNION SELECT name FROM dept;
 - MySQL 에서 `INTERSECT`/`EXCEPT` 는 어느 버전부터 쓸 수 있고, 그 근거는 매뉴얼인가 릴리스 노트인가?
 
 13. 없는 낱말 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - `MINUS` 와 `CORRESPONDING` 을 두 엔진에 던지면 각각 무엇이 나오는가?
 

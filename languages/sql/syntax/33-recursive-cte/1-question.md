@@ -37,6 +37,8 @@ WITH RECURSIVE staff AS (...), tree AS (
 
 2. `RECURSIVE` 를 빼면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 1번의 질의를 가리킨다.
 
 ```sql
@@ -50,6 +52,9 @@ WITH RECURSIVE staff AS (...), tree AS (
 - 위 질의에서 `RECURSIVE` 만 지우면 두 엔진은 각각 무엇을 말하는가? **MySQL 쪽 메시지가 위험한 이유**는?
 
 3. 고리에 `UNION` (예측)
+
+★ **직접 돌려 볼 때는 반드시 안전장치를 먼저 건다** —\
+MySQL 은 `SET SESSION cte_max_recursion_depth = 5;`, PG 는 `SET statement_timeout = '300ms';`.
 
 `cyc` 는 아래와 같다. 계층은 **CTE 안에서** 만든다.
 
@@ -109,6 +114,8 @@ cyc   AS (SELECT id, name, CASE id WHEN 1 THEN 4    WHEN 2 THEN 1
 
 5. 두 엔진이 끊는 방식 (연결)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - `SHOW cte_max_recursion_depth` 를 두 엔진에 던지면 각각 무엇이 나오고, 그 사실이 **운영에서 무엇을 뜻하는가**?
 
 6. 깊이 열로 끊기 (예측)
@@ -141,9 +148,16 @@ WITH RECURSIVE cyc AS (...), t AS (
 
 7. 깊이 열과 `UNION` 을 같이 쓰면 (왜)
 
+★ **직접 돌려 볼 때는 반드시 안전장치를 먼저 건다** —\
+MySQL 은 `SET SESSION cte_max_recursion_depth = 5;`, PG 는 `SET statement_timeout = '300ms';`.
+
 - 깊이 열을 붙인 질의에서 `UNION` 이 고리를 못 끊는 이유는 무엇인가?
 
 8. `LIMIT` 이 멈춰 주나 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+★ **직접 돌려 볼 때는 반드시 안전장치를 먼저 건다** —\
+MySQL 은 `SET SESSION cte_max_recursion_depth = 5;`, PG 는 `SET statement_timeout = '300ms';`.
 
 ```sql
 -- (A) 바깥 LIMIT
@@ -159,6 +173,8 @@ WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM t LIMIT 5) SELECT * F
 - `FROM t a, t b` · `SELECT MAX(n)+1 FROM t` · `LEFT JOIN t` 셋은 각각 왜 거부되는가?
 
 10. MySQL 만 터지는 자리 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 WITH RECURSIVE p(n, path) AS (

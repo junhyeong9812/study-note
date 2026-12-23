@@ -15,6 +15,8 @@ SELECT @@transaction_isolation;      -- MySQL
 
 2. ★ `READ UNCOMMITTED` 로 남의 미커밋 값을 읽으면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -60,6 +62,8 @@ t56_item (재고 · 3행)              t56_duty (당직 · 2행)
 - `SHOW transaction_isolation` 이 `read uncommitted` 를 돌려주는데도 999 가 안 보이는 것을 어떻게 설명하는가?
 
 4. 반복 불가능 읽기와 팬텀 — 기본값에서 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
@@ -146,6 +150,8 @@ SELECT count(*) FROM t56_item WHERE grp = 10 FOR SHARE;   -- (나)
 
 7. ★ 쓰기 왜곡 — 둘이 동시에 퇴근하면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -195,6 +201,15 @@ B: UPDATE t56_duty SET on_duty = false WHERE id = 2;    B: COMMIT;
 - PG 와 MySQL 에서 각각 **누가 어느 줄에서 무슨 에러**를 받는가?
 
 9. 두 에러가 공통으로 시키는 것 (연결)
+
+8번은 7번의 아래 시나리오를 `SERIALIZABLE` 로 올렸을 때 PG 와 MySQL 에서 각각 **누가 어느 줄에서 무슨 에러**를 받는지를 묻는다.
+
+```text
+A: BEGIN; SELECT count(*) FROM t56_duty WHERE on_duty;  -> 2
+B: BEGIN; SELECT count(*) FROM t56_duty WHERE on_duty;  -> 2
+A: UPDATE t56_duty SET on_duty = false WHERE id = 1;    A: COMMIT;
+B: UPDATE t56_duty SET on_duty = false WHERE id = 2;    B: COMMIT;
+```
 
 - 8번의 두 에러 메시지가 애플리케이션에 요구하는 것은 무엇인가?
 
@@ -260,6 +275,8 @@ SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 - 마지막 줄은 어떻게 되는가?
 
 14. `BEGIN ISOLATION LEVEL …` (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - 두 엔진 중 어느 쪽이 이 문법을 받고, 안 받는 쪽은 무엇으로 대신하는가?
 

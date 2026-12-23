@@ -31,6 +31,8 @@ t46 (20,000행) — 이 편이 만들었다가 지운 표
 
 3. ★ 부분 인덱스 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -57,6 +59,8 @@ CREATE INDEX t46_part_idx ON t46 (id) WHERE status = 'ACTIVE';
 
 5. ★ 표현식 인덱스의 괄호 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 CREATE INDEX i ON t46 (lower(v));     -- (a)
 CREATE INDEX i ON t46 ((lower(v)));   -- (b)
@@ -65,6 +69,8 @@ CREATE INDEX i ON t46 ((lower(v)));   -- (b)
 - 두 엔진에서 (a)·(b) 는 각각 어떻게 되는가?
 
 6. ★ 접두 길이 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
@@ -88,6 +94,8 @@ CREATE INDEX t46_pref_idx ON t46 (code(10));
 
 7. 커버링 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 CREATE INDEX t46_inc_idx ON t46 (a) INCLUDE (b);
 ```
@@ -95,6 +103,8 @@ CREATE INDEX t46_inc_idx ON t46 (a) INCLUDE (b);
 - 두 엔진에서 각각 어떻게 되고, `(a, b)` 로 만드는 것과 무엇이 다른가?
 
 8. ★ `UNIQUE` 인덱스와 `UNIQUE` 제약 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 CREATE UNIQUE INDEX t46_uix ON t46 (code);            -- (A)
@@ -144,6 +154,8 @@ CREATE UNIQUE INDEX t46_pu ON t46 (code) WHERE status='ACTIVE';             -- (
 
 11. ★ 생성 열에 인덱스 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 CREATE INDEX i ON t45_gv (total);   -- total 이 VIRTUAL
 CREATE INDEX i ON t45_gs (total);   -- total 이 STORED
@@ -165,6 +177,8 @@ BEGIN; CREATE INDEX CONCURRENTLY i ON t46 (b); COMMIT;
 
 14. ★ `USING HASH` (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 CREATE INDEX i ON t46 (b) USING HASH;     -- (a)
 CREATE INDEX i ON t46 USING hash (b);     -- (b)
@@ -173,6 +187,8 @@ CREATE INDEX i ON t46 USING hash (b);     -- (b)
 - 두 엔진에서 (a)·(b) 는 각각 어떻게 되고, **통과한 쪽에서는 무엇이 만들어지는가**?
 
 15. 없는 열에 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
