@@ -113,7 +113,10 @@ $ unshare -Ur sh -c 'hostname userns-demo'
 hostname: you must be root to change the host name
 $ unshare -Ur sh -c 'date -s 2030-01-01'
 date: cannot set date: Operation not permitted
+Tue Jan  1 00:00:00 KST 2030
 ```
+
+- 마지막 줄은 `date`가 설정에 실패한 뒤에도 인자로 받은 시각을 찍은 것이다(종료 코드 1). 시스템 시각은 바뀌지 않았다.
 
 - 관찰 1(프로필 없는 프로세스): user namespace를 **만드는 것**은 됐다. 매핑을 쓰지 않았으므로 `uid_map`은 비어 있고 `id`는 overflow ID 65534(nobody)를 보여 준다. 그런데 자기 자신을 uid 0으로 매핑하는 `-r`은 `EPERM`으로 실패했다.
 - 까닭: Ubuntu 24.04는 AppArmor로 권한 없는 user namespace를 제한한다. 릴리스 노트는 프로필 없는 프로그램에게 user namespace의 사용은 허용하되 "will deny the subsequent use of any capabilities within the user namespace"라고 적는다. 위 sysctl이 그 스위치다. 매핑을 쓰는 데 필요한 namespace 안의 capability가 거부된 것이다.
@@ -359,7 +362,7 @@ trivy image --severity HIGH,CRITICAL --exit-code 1 my-app:1.4.2
 - **현상**: 컨테이너 안에서 호스트의 디스크를 마운트하거나 커널 설정을 바꿀 수 있다.
 - **보이는 형태**: `/proc/<pid>/status`의 `CapEff`가 `CapBnd`와 같고 `Seccomp: 0`. 컨테이너의 `/dev`에 호스트의 장치가 보인다.
 - **원인**: "장치 하나가 필요해서" · "권한 오류가 나서" 통째로 연 것. `--privileged`는 capability · seccomp · AppArmor · 장치 제한을 한 번에 푼다(3절).
-- **대처**: 필요한 것만 더한다 — 장치는 `--device`, 권한은 `--cap-add`로 하나씩(Docker CLI 문서의 권고). 쿠버네티스에서는 Baseline 정책이 privileged 파드와 호스트 namespace 공유, hostPath 볼륨을 금지한다.
+- **대처**: 필요한 것만 더한다 — 권한은 `--cap-add`로 하나씩(Docker CLI 문서의 `--privileged` 경고가 권하는 길), 장치는 `--device`로 그 장치만 내준다(같은 문서의 `--device` 절). 쿠버네티스에서는 Baseline 정책이 privileged 파드와 호스트 namespace 공유, hostPath 볼륨을 금지한다.
 
 ### 3. 런타임의 취약점으로 탈출
 
@@ -377,9 +380,9 @@ trivy image --severity HIGH,CRITICAL --exit-code 1 my-app:1.4.2
 - **보이는 형태**: 오류 문구가 층을 알려 준다.
   - `Read-only file system`(`EROFS`) — 읽기 전용 루트. 앱이 로그 · 임시 파일 · PID 파일을 루트에 쓴다.
   - `Operation not permitted`(`EPERM`) — 덜어 낸 capability이거나 seccomp가 돌려보낸 오류다. Docker 기본 프로필의 거부 동작과 실험의 필터가 둘 다 이 오류를 낸다.
-  - `Permission denied`(`EACCES`) — 대개 파일 권한이다. root가 아닌 uid로 바꾸었는데 파일의 소유자가 root다.
+  - `Permission denied`(`EACCES`) — 대개 파일 권한이다. root가 아닌 uid로 바꾸었는데 파일의 소유자가 root다. 다만 1024 아래 포트를 `CAP_NET_BIND_SERVICE` 없이 여는 `bind`도 이 오류를 낸다(bind(2): "The address is protected, and the user is not the superuser" — 이 PC의 보통 사용자로 127.0.0.1의 80번을 열어 `[Errno 13] Permission denied`를 확인했다).
 - **원인**: 앱이 필요로 하는 것을 적어 두지 않은 채 한꺼번에 덜어 냈다.
-- **대처**: 한 번에 한 줄씩 켠다. 쓰는 경로는 tmpfs나 볼륨으로 내준다. 파일 소유권은 이미지에서 새 uid에 맞춘다. `EPERM`이면 어느 시스템 콜인지부터 본다(`strace`는 [os/31](../../os/31-os-observability-tools/2-summary.md)). 1024 아래 포트가 필요하면 `NET_BIND_SERVICE` 하나만 더하거나 높은 포트로 옮긴다. 오류를 없애려고 `--privileged`나 `seccomp=unconfined`로 가지 않는다(장애 2).
+- **대처**: 한 번에 한 줄씩 켠다. 쓰는 경로는 tmpfs나 볼륨으로 내준다. 파일 소유권은 이미지에서 새 uid에 맞춘다. `EPERM`이면 어느 시스템 콜인지부터 본다(`strace`는 [os/31](../../os/31-os-observability-tools/2-summary.md)). `EACCES`가 포트를 여는 자리에서 났고 1024 아래 포트가 필요하면 `NET_BIND_SERVICE` 하나만 더하거나 높은 포트로 옮긴다. 오류를 없애려고 `--privileged`나 `seccomp=unconfined`로 가지 않는다(장애 2).
 
 ### 5. rootless · user namespace로 바꿨더니 볼륨 권한과 네트워크가 맞지 않는다
 
@@ -425,6 +428,7 @@ trivy image --severity HIGH,CRITICAL --exit-code 1 my-app:1.4.2
 - Docker 문서 · 소스
   - Docker Engine security — 데몬의 공격 면, capability 허용 목록, user namespace는 기본 꺼짐 <https://docs.docker.com/engine/security/>
   - 기본 capability 14개 — moby `daemon/pkg/oci/caps/defaults.go` <https://github.com/moby/moby/blob/master/daemon/pkg/oci/caps/defaults.go>
+  - bind(2) — 1024 아래 포트의 `EACCES` <https://man7.org/linux/man-pages/man2/bind.2.html>
   - Seccomp security profiles — "around 44 system calls out of 300+", 막는 호출 표 <https://docs.docker.com/engine/security/seccomp/> · 기본 프로필 `default.json`(2026-12-23에 받은 판) <https://github.com/moby/profiles/blob/main/seccomp/default.json>
   - userns-remap <https://docs.docker.com/engine/security/userns-remap/> · Rootless mode와 알려진 제한 <https://docs.docker.com/engine/security/rootless/>
   - `docker container run` — `--privileged`가 푸는 것, `--read-only`, `--security-opt no-new-privileges` <https://docs.docker.com/reference/cli/docker/container/run/> · Linux post-installation(`docker` 그룹) <https://docs.docker.com/engine/install/linux-postinstall/>

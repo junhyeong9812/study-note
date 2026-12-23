@@ -65,3 +65,7 @@
 - Ubuntu의 제한이 어떻게 걸리는지(프로필 없는 프로세스가 user namespace를 만들면 `unprivileged_userns` 프로필로 옮겨지고 그 프로필이 capability를 거부한다)는 이 PC의 `/etc/apparmor.d/unprivileged_userns`와 커널 감사 로그에서 봤다. 글에는 릴리스 노트의 문장만 근거로 쓰고 이 기제는 적지 않았다.
 - 프로필이 붙은 프로세스에서 매핑이 된 것은 그 프로필(complain 모드)의 동작이다. 프로필마다 다를 수 있어 글에서는 "프로필이 붙은 셸에서는 됐다"는 관찰까지만 적었다.
 - "(해석)" 표시 둘(정리 글의 읽기 전용 루트의 효과 · 정답 7의 "우리 팀 서비스에는 굳힌 runc로 충분하다"는 판단)은 출처의 문장이 아니라 쓴 쪽의 풀이다.
+
+### 출처 대조
+
+정리 글 · 정답 · 단계 학습의 사실 문장 약 70개(영문 인용 24개 · 판 번호와 날짜 · 수치 · 기본값 · CVE 설명과 수정판 · 실험 출력)를 출처를 새로 받아 대조했다(man7.org · 커널 문서 · moby · moby/profiles `default.json`(조건 없이 허용 359 · `CAP_SYS_ADMIN` 조건 26 · `CAP_SYS_MODULE` 조건 3을 다시 셈) · docker/docs · docker/cli · kubernetes/website · `dl.k8s.io` · gVisor · Kata · Firecracker · bubblewrap · Trivy · OCI runtime-spec · NVD API · runc 보안 권고(GitHub API) · NIST SP 800-190 PDF · Ubuntu 릴리스 노트와 블로그). 실험 셋(user namespace · `setpriv --no-new-privs` · C seccomp 필터)은 같은 환경에서 다시 돌려 출력이 같았다. 고친 것 셋: ① 1024 아래 포트를 capability 없이 여는 `bind`는 `EPERM`이 아니라 `EACCES`(Permission denied)를 낸다(bind(2) · 이 PC에서 확인) — 장애 4의 오류 분류 · 정답 10 · 바꾼 질문 Q10을 바로잡고 bind(2)를 근거에 더함. ② `--device`를 "Docker CLI 문서의 권고"로 묶은 문장 — 문서의 경고가 권하는 것은 `--cap-add`뿐이라 둘을 갈라 적음. ③ `date -s` 실험 출력에서 빠졌던 마지막 줄(실패 뒤에도 찍는 시각)을 채우고 뜻을 한 줄 덧붙임. 남은 약한 곳: "`AF_ALG`는 CVE-2026-31431 때문에 더해졌다"는 Docker 문서 표의 서술(막는 까닭)에서 "더해졌다"를 읽어 낸 것이다. Docker가 컨테이너의 network namespace에서 낮은 포트 제한(`net.ipv4.ip_unprivileged_port_start`)을 바꾸는지는 확인하지 않았다 — 바꾼다면 컨테이너 안에서는 포트 오류가 나지 않을 수 있다.

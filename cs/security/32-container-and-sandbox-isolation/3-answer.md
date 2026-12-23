@@ -76,7 +76,7 @@
 ### 10. 굳힌 뒤 앱이 뜨지 않을 때
 
 - `Read-only file system`(`EROFS`) — 읽기 전용 루트. 앱이 로그 · 임시 파일 · PID 파일을 루트에 쓴다. 쓰는 경로를 tmpfs나 볼륨으로 내준다.
-- `Operation not permitted`(`EPERM`) — 덜어 낸 capability이거나 seccomp가 돌려보낸 오류다. 어느 시스템 콜인지부터 본다. 1024 아래 포트라면 `NET_BIND_SERVICE` 하나만 더하거나 높은 포트로 옮긴다.
-- `Permission denied`(`EACCES`) — 대개 파일 권한이다. root가 아닌 uid로 바꾸었는데 파일의 소유자가 root다. 이미지에서 소유권을 맞춘다.
+- `Operation not permitted`(`EPERM`) — 덜어 낸 capability이거나 seccomp가 돌려보낸 오류다. 어느 시스템 콜인지부터 본다.
+- `Permission denied`(`EACCES`) — 대개 파일 권한이다. root가 아닌 uid로 바꾸었는데 파일의 소유자가 root다. 이미지에서 소유권을 맞춘다. 포트를 여는 자리에서 났다면 1024 아래 포트를 capability 없이 연 것이다 — `NET_BIND_SERVICE` 하나만 더하거나 높은 포트로 옮긴다.
 - 푸는 순서: 한꺼번에 켜지 말고 한 줄씩 켜서 어느 줄이 깨뜨리는지 가른다.
 - 하지 말아야 할 것: 오류를 없애려고 `--privileged`나 `seccomp=unconfined`로 가는 것. 한 층이 아니라 여러 층을 한 번에 푼다.
