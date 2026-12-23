@@ -378,7 +378,7 @@
 - ptrace(붙는 단위 · 시작하는 두 길 · 시그널이 올 때의 멈춤 · 읽고 쓰는 명령 · 한 명령 실행 · tracer는 하나), 브레이크포인트(`int3`을 심고 되돌리는 차례 · 디버그 레지스터 · 워치포인트의 두 구현), 심볼과 디버그 정보(`.symtab` · `.dynsym` · DWARF의 DIE · 줄 번호 표 · CFI · `.eh_frame` · build ID · 떼어 둔 디버그 파일 · debuginfod), 코어 덤프(Core 동작의 시그널 · ELF의 note와 세그먼트 · `coredump_filter` · `core_pattern`의 파일과 파이프 · 쓰이지 않는 조건 · `gcore`), 런타임의 스레드 덤프(HotSpot의 SIGQUIT · 동적 attach · Serviceability Agent), ptrace 접근 검사와 Yama `ptrace_scope`.
 - 맡은 것은 **장치**까지다. 가설을 세우고 좁히는 방법은 `engineering-practice/21`의 몫이라 가리키기만 했다. gdb의 명령은 적용 절에 코어를 여는 데 필요한 여덟 줄만 두었다.
 - 읽는 자리는 29 뒤, 30 앞이다. 폴더 번호는 43이라 커리큘럼의 5.5 소절에서 29번 줄 바로 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 43 → 44).
-- 파일: `1-question.md`(10문항 — 질문마다 쓰는 코드 · 표 · 출력이 그 질문의 몸 안에 있다) · `2-summary.md`(420줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합 · 새 질문 1) · `metadata.md`.
+- 파일: `1-question.md`(10문항 — 질문마다 쓰는 코드 · 표 · 출력이 그 질문의 몸 안에 있다) · `2-summary.md`(422줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합 · 새 질문 1) · `metadata.md`.
 
 ### 이미 있어 뺀 것과 가리킨 글
 
@@ -410,7 +410,7 @@
 - `ulimit -c unlimited`에서 죽여 커널이 쓴 코어(apport가 저장)의 `readelf -l` · `-n`과, 세 실행 파일 · 다른 빌드로 연 `bt`. `frame 2`의 `p order`, 힙의 문자열 읽기. `coredump_filter` 0x3f에서의 크기. `ulimit -c 0`에서 셸이 `(core dumped)`를 찍지만 보관소에 파일이 없는 것.
 - `jstack`을 `strace` 아래에서 돌려 `ptrace` 0건과 `.attach_pid` · SIGQUIT · `.java_pid` 소켓을 봄. `kill -QUIT`의 스레드 덤프. `jhsdb jstack --pid`가 `PTRACE_ATTACH`의 `EPERM`으로 실패.
 - `ptrace_scope` 1에서 자손이 아닌 `sleep`에 `gdb -p` · `strace -p`가 실패하는 문구, `strace` 아래 자식의 `TracerPid`.
-- 돌리지 못한 것: `systemd-coredump` · `coredumpctl`(이 PC는 apport다), debuginfod 서버에서 받기, 하드웨어 워치포인트와 소프트웨어 워치포인트의 속도 비교, `ptrace_scope` 0 · 2 · 3(값을 바꾸려면 권한이 필요하다), 컨테이너 안에서의 코어와 ptrace(Docker를 쓰지 않았다), 이미 추적 중인 대상에 다시 붙을 때의 `EPERM`, `gcore`, `objcopy --add-gnu-debuglink`.
+- 돌리지 못한 것: `systemd-coredump` · `coredumpctl`(이 PC는 apport다), debuginfod 서버에서 받기, 하드웨어 워치포인트와 소프트웨어 워치포인트의 속도 비교, `ptrace_scope` 0 · 2 · 3(값을 바꾸려면 권한이 필요하다), 컨테이너 안에서의 코어와 ptrace(Docker를 쓰지 않았다).
 - 글의 출력에서 실험 폴더의 경로는 뺐고 PID는 `PID`로 바꿨다. `readelf -SW`와 `bt`의 출력은 해당 줄만 추렸다고 라벨에 적었다.
 
 ### 넣을 링크
@@ -432,9 +432,14 @@
 ### 확인하지 못한 것
 
 - gdb가 심볼을 뗀 파일의 프레임을 거슬러 갈 때 실제로 `.eh_frame`을 썼는지는 gdb의 소스로 확인하지 않았다. 글은 "세 파일에 모두 그 절이 있다"와 DWARF · LSB가 적는 용도만 말한다.
-- `ulimit -c 0`에서 apport가 코어를 저장하지 않은 까닭은 apport의 소스를 열지 않아 "그 값을 보고 저장하지 않은 것으로 보인다"로 적었다.
 - `PTRACE_POKETEXT`가 쓰기 금지된 코드 페이지에 써지는 커널 안의 경로(사유 사본을 만드는지)는 열지 않았다. 글에는 "써진다"는 실험 결과만 있다.
 - GDB Wiki의 브레이크포인트 글은 2015년의 것이다. 되돌리고 한 명령을 실행하고 다시 심는 차례는 실험의 tracer로 같은 결과를 보았으나, 지금의 gdb가 모든 경우에 그 차례를 쓰는지(자리를 옮겨 실행하는 방식 등)는 확인하지 않았다.
 - HotSpot Serviceability 문서는 오래됐다. 동적 attach의 리눅스 쪽 차례는 JDK 21에서 `strace`로 확인했지만, Serviceability Agent가 "주로 ptrace"라는 서술은 `jhsdb`의 오류 문구(`PTRACE_ATTACH`)로만 뒷받침된다.
 - 장애 시나리오 4 · 5의 증상(헬스 체크 실패 · 재시작 루프에서 코어가 쌓임)은 장치에서 끌어낸 것이고 사례의 출처는 없다.
 - 컨테이너 런타임의 기본 seccomp 프로필이 `ptrace`를 어떻게 다루는지는 출처를 열지 않아 글에서 뺐다.
+
+### 출처 대조 (2026-12-24)
+
+다른 모델이 정리 글 · 질문 · 정답 · 단계 학습의 사실 문장을 약 130개로 나누어 원문을 새로 받아 대조했다(man7.org의 man-pages 6.20 · 커널 `v7.0` 태그의 문서와 소스 · gdb 15 소스 · DWARF 5 · LSB 5.0 · GDB와 ld 매뉴얼 · OpenJDK와 JDK 21 문서). 실험은 모두 다시 빌드해 돌렸고 주소와 build ID처럼 돌릴 때마다 달라지는 값 말고는 글과 같았다. 고친 것은 열둘이다. ① "tracer가 죽으면 tracee는 다시 돈다"에 예외가 있다. gdb가 직접 시작한 대상은 `PTRACE_O_EXITKILL`로 함께 죽고, 브레이크포인트를 심고 돌리던 gdb를 죽이면 붙었던 대상도 SIGTRAP으로 죽는다(둘 다 돌려 확인). 장애 4의 대처와 2번 질문 · 정답도 맞췄다. ② `systemd-coredump`는 죽은 프로세스의 `RLIMIT_CORE`가 모자라면 저장하지 않는다. 8번이 "0이어도 있을 수 있다"는 까닭을 커널 쪽만으로 설명하던 것을 로그인 셸과 서비스의 상한이 다르다는 것으로 고쳤다. ③ apport가 저장하지 않은 까닭을 설치된 스크립트에서 확인해 추측을 단정으로 바꿨다. ④ 권한이 바뀐 프로세스의 코어에 `suid_dumpable`을 더했다. ⑤ `ptrace_scope` 1의 예외에 `CAP_SYS_PTRACE`를 더했다. ⑥ dumpable을 꺼도 `CAP_SYS_PTRACE`가 있으면 붙는다. ⑦ 파일에서 온 사유 매핑도 쓴 적이 있으면 코어에 담긴다. ⑧ 브레이크포인트를 되돌리고 다시 심는 차례는 all-stop에서만 맞다. ⑨ build ID는 빌드 폴더가 다르면 `-g` 빌드에서 달라진다. ⑩ 실험의 빌드 옵션에서 빠진 `-O1`과 `-fno-inline`을 적었다. ⑪ `%e`는 comm 이름이다. ⑫ GDB 매뉴얼의 절차는 둘째 줄부터다. 돌리지 않았다고 적었던 셋(이미 추적 중인 대상에 붙기 · `gcore` · debug link)은 돌려 확인하고 목록을 고쳤다.
+
+남은 약한 곳: `systemd-coredump` · `ptrace_scope` 0 · 2 · 3 · 컨테이너 안의 코어는 문서와 소스로만 보았다. 디버그 레지스터의 접근 종류는 커널 헤더의 이름을 옮긴 것이고 CPU 제조사의 매뉴얼은 열지 않았다. 장애 4 · 5의 증상 서술에는 사례의 출처가 없다.

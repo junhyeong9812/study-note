@@ -16,7 +16,7 @@
 - ② 스레드다. 매뉴얼은 tracee가 "(one) thread"를 뜻한다고 적는다. 스레드가 여럿인 프로세스를 디버깅하려면 스레드마다 붙는다.
 - ③ `ESRCH`로 실패한다. 읽고 쓰는 명령은 tracee가 멈춰 있을 때(ptrace-stop)만 된다.
 - ④ `EPERM`으로 실패한다. tracer는 하나다. 누가 붙어 있는지는 `/proc/<pid>/status`의 `TracerPid`에 나온다. 붙은 것이 없으면 0이다.
-- ⑤ tracee는 자동으로 떼어져 다시 돈다.
+- ⑤ 붙은 것이라면 tracee는 자동으로 떼어져 다시 돈다. gdb가 직접 시작한 프로그램이라면 함께 죽는다. gdb가 그런 대상에는 "tracer가 끝나면 tracee에 SIGKILL을 보내라"는 `PTRACE_O_EXITKILL`을 걸어 두기 때문이다.
 
 ### 3. tracer의 출력
 
@@ -74,7 +74,7 @@ crash.nodebug    #1  0x00005b822eb4f1e9 in memo_length ()
 
 ### 8. 운영에서 코어를 찾아 줄 번호까지
 
-- ① `core_pattern`이 `|`로 시작한다. 커널은 코어를 파일로 쓰지 않고 그 프로그램의 표준 입력으로 넘긴다. 여기서는 `systemd-coredump`이므로 `coredumpctl list`로 찾고 `coredumpctl dump <pid> -o core`로 꺼낸다. 프로그램에 넘길 때는 커널이 `RLIMIT_CORE`를 적용하지 않으므로 `ulimit -c`가 0이어도 넘어간다. 다만 받는 프로그램이 저장하지 않기로 할 수 있다. 정리 글의 실험에서 apport는 그 상한이 0일 때 저장하지 않았다. 셸의 `(core dumped)`는 넘겼다는 뜻이지 파일이 남았다는 뜻이 아니다.
+- ① `core_pattern`이 `|`로 시작한다. 커널은 코어를 파일로 쓰지 않고 그 프로그램의 표준 입력으로 넘긴다. 여기서는 `systemd-coredump`이므로 `coredumpctl list`로 찾고 `coredumpctl dump <pid> -o core`로 꺼낸다. 로그인 셸의 `ulimit -c`는 서비스의 상한이 아니다. 서비스의 값은 `/proc/<pid>/limits`에 있고 유닛의 `LimitCORE=`로 정한다. 프로그램에 넘길 때는 커널이 `RLIMIT_CORE`를 적용하지 않으므로 상한이 0인 프로세스의 코어도 넘어가기는 한다. 그러나 받는 프로그램이 그 값을 본다. `systemd-coredump`는 죽은 프로세스의 상한이 모자라면 저장하지 않고, 정리 글의 실험에서 apport도 0일 때 저장하지 않았다. 셸의 `(core dumped)`는 넘겼다는 뜻이지 파일이 남았다는 뜻이 아니다.
 - ② 호스트에서 돈다. `core_pattern`은 커널 하나의 설정이고, 받는 프로그램은 root로, 죽은 프로세스의 namespace가 아니라 처음의 namespace에서 돈다. 코어는 호스트의 보관소에 있다.
 - ③ 그 빌드의 **디버그 정보**(`-g`로 빌드해 `objcopy --only-keep-debug`로 떼어 둔 파일이나 떼기 전의 실행 파일)를 가져온다. 맞는지는 **build ID**로 확인한다. 서버의 실행 파일과 디버그 파일의 `readelf -n` 값이 같아야 한다. 공유 라이브러리도 그때의 것이어야 하므로 같은 이미지 안에서 연다.
 - ④ 다른 빌드는 같은 주소에 다른 함수가 있다. gdb는 `warning: core file may not match specified executable file.`을 내지만 그러고도 그럴듯한 이름과 줄을 찍는다. 틀린 줄을 믿게 된다.

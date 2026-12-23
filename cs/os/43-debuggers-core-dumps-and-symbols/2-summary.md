@@ -46,7 +46,8 @@
 - 읽고 쓰는 명령은 tracee가 멈춰 있을 때만 된다. 아니면 `ESRCH`로 실패한다(같은 글 "Informational and restarting ptrace commands"). `PTRACE_PEEKTEXT` · `PTRACE_POKETEXT`는 메모리를 한 워드씩, `PTRACE_GETREGS` · `PTRACE_SETREGS`는 범용 레지스터를 통째로 다룬다.
 - `PTRACE_SINGLESTEP`은 명령 하나만 실행하고 다시 멈추게 한다. tracer에게는 SIGTRAP으로 멈춘 것처럼 보인다(같은 글).
 - tracer는 하나다. 이미 추적되는 대상에 또 붙으려 하면 `EPERM`이다(같은 글 ERRORS). 누가 붙어 있는지는 `/proc/<pid>/status`의 `TracerPid`에 나온다(proc_pid_status(5)). 붙은 것이 없으면 0이다.
-- tracer가 죽으면 tracee는 자동으로 떼어져 다시 돈다(같은 글 "Attaching and detaching").
+- tracer가 죽으면 tracee는 자동으로 떼어져 다시 돈다(같은 글 "Attaching and detaching"). 예외는 tracer가 `PTRACE_O_EXITKILL`을 걸어 둔 때다. 그때는 tracee도 SIGKILL로 죽는다. gdb는 자기가 시작한 프로그램에는 이것을 걸고, 이미 돌던 프로세스에 붙었을 때는 걸지 않는다(gdb 15 소스 gdb/linux-nat.c `linux_nat_ptrace_options`).
+  - 떼어져 도는 것과 무사한 것은 다르다. 아래에서 볼 브레이크포인트가 코드에 심긴 채 tracer가 죽으면 대상은 혼자 그것을 밟는다. `gdb -p`로 붙어 브레이크포인트를 걸고 `continue`한 gdb를 `kill -9`로 죽이자 대상이 SIGTRAP(종료 코드 133)으로 죽었다. 브레이크포인트 없이 프롬프트에 세워 둔 gdb를 죽였을 때는 대상이 다시 돌았다(실험, 리눅스 7.0 · gdb 15.1, 2026-12-24).
 - 비용은 [02-system-calls](../02-system-calls/2-summary.md)가 `strace`로 쟀다. 멈출 때마다 tracer로 문맥을 바꿨다가 돌아오는 값이다.
 
 ### 브레이크포인트 — 명령 한 바이트를 트랩으로 바꾼다
@@ -63,7 +64,7 @@
 ```
 
 - *소프트웨어 브레이크포인트*: 디버거가 그 자리의 명령을 예외를 일으키는 명령으로 바꿔 써 두는 것이다. x86에서는 1바이트 명령 `int3`(기계어 `0xCC`)을 쓴다. CPU가 그것을 실행하면 트랩이 걸리고 커널이 SIGTRAP을 만든다(03번의 예외 벡터 표, 커널 소스 arch/x86/kernel/traps.c `do_int3_user`). 추적 중인 tracee는 시그널이 전달될 때 멈추므로 디버거가 깨어난다.
-- 지나갈 때는 원래 명령을 되돌리고, 한 명령만 실행하고, 다시 심는다. GDB 내부 문서의 표현으로는 "restore the original instruction, single-step, re-insert the trap, and continue on"이다(GDB Wiki "Internals/Breakpoint Handling" — 2015년에 마지막으로 고쳐진 글이다). 되돌리지 않으면 원래 명령의 첫 바이트가 빠진 채 실행된다.
+- 지나갈 때는 원래 명령을 되돌리고, 한 명령만 실행하고, 다시 심는다. GDB 내부 문서의 표현으로는 "restore the original instruction, single-step, re-insert the trap, and continue on"이다(GDB Wiki "Internals/Breakpoint Handling" — 2015년에 마지막으로 고쳐진 글이다). 되돌리지 않으면 원래 명령의 첫 바이트가 빠진 채 실행된다. 같은 글은 이 차례가 모든 스레드를 함께 세우는 방식(all-stop)에서만 맞다고 적는다. 다른 스레드가 도는 중이면 잠깐 되돌린 사이에 브레이크포인트를 놓친다.
 - 브레이크포인트 명령은 그 명령 집합에서 가장 짧은 명령이어야 한다. 길면 다음 명령까지 덮어쓰고, 프로그램이 그 덮인 명령으로 뛰어들면 엉뚱한 바이트를 실행한다(같은 글).
 - 코드를 실제로 고치는 방식이라 고칠 수 없는 코드(ROM)에는 쓰지 못하고, 자기 코드를 읽는 프로그램의 동작을 바꿀 수 있다(같은 글). gdb는 사용자가 메모리를 볼 때 심어 둔 바이트 대신 원래 바이트를 보여 준다(아래 실험).
 - *하드웨어 브레이크포인트*: CPU의 디버그 레지스터에 주소를 적어 두면 그 주소를 실행하거나 건드릴 때 CPU가 예외를 낸다. 코드를 고치지 않는다. x86은 주소를 적는 레지스터가 넷(0 ~ 3번)이고 7번이 제어 레지스터다. 감시할 접근의 종류(실행 · 쓰기 · 읽기)와 길이(1 · 2 · 4 · 8바이트)를 제어 레지스터에 적는다(커널 소스 arch/x86/include/uapi/asm/debugreg.h). 디버거는 ptrace로 tracee의 디버그 레지스터 칸에 쓴다(arch/x86/kernel/ptrace.c — `PTRACE_POKEUSER`의 `u_debugreg` 범위 처리).
@@ -71,7 +72,7 @@
 
 ### 실험: 서른 줄짜리 디버거로 브레이크포인트를 건다
 
-대상은 `add_score(10)` · `add_score(20)` · `add_score(30)`을 차례로 부르고 합을 찍는 C 프로그램이다. 주소가 바뀌지 않게 `-static -no-pie`로 빌드했고 `nm`이 알려 준 `add_score`의 주소는 `0x401865`다. 아래는 tracer의 핵심 부분이다(오류 검사는 뺐다).
+대상은 `add_score(10)` · `add_score(20)` · `add_score(30)`을 차례로 부르고 합을 찍는 C 프로그램이다. 주소가 바뀌지 않게 `-O1 -static -no-pie`로 빌드했고 `nm`이 알려 준 `add_score`의 주소는 `0x401865`다. 아래는 tracer의 핵심 부분이다(오류 검사는 뺐다).
 
 ```c
 pid_t child = fork();
@@ -146,7 +147,7 @@ CPU와 커널은 주소만 안다. 이름 · 파일 · 줄 · 변수의 자리�
 
 ### 실험: 심볼을 떼어 내면 무엇이 남나
 
-NULL 포인터를 `strlen`에 넘겨 죽는 C 프로그램 `crash.c`를 `gcc -g -O0`으로 빌드하고 세 벌을 만들었다. `strip -g`는 디버그 절만, `strip`은 `.symtab`까지 뗀다. `objcopy --only-keep-debug`는 반대로 디버그 쪽만 남긴다.
+NULL 포인터를 `strlen`에 넘겨 죽는 C 프로그램 `crash.c`를 `gcc -g -O0 -fno-inline`으로 빌드하고 세 벌을 만들었다. `strip -g`는 디버그 절만, `strip`은 `.symtab`까지 뗀다. `objcopy --only-keep-debug`는 반대로 디버그 쪽만 남긴다.
 
 (실험, 리눅스 7.0 · gcc 13.3 · binutils 2.42, 2026-12-24 — `readelf -SW`에서 절 이름 · 종류 · 크기 · 플래그만 추렸다. `A`가 `SHF_ALLOC`이다)
 
@@ -170,7 +171,7 @@ crash.debug        6800          —                    39918447c1c4…
 ```
 
 - 떼어 낸 것은 플래그에 `A`가 없는 절뿐이다. `.dynsym` 10개는 세 벌 모두에 남았다(`nm -D`). 동적 링커가 쓰기 때문이다.
-- 네 파일의 build ID가 같다. 같은 소스를 다시 빌드한 파일도 같은 값이 나왔고, 문자열 하나를 바꿔 빌드한 파일은 다른 값(`27c7991a…`)이 나왔다.
+- 네 파일의 build ID가 같다. 같은 폴더에서 같은 옵션으로 다시 빌드한 파일도 같은 값이 나왔고, 문자열 하나를 바꿔 빌드한 파일은 다른 값(`27c7991a…`)이 나왔다. 소스가 같아도 `-g`로 다른 폴더에서 빌드하면 값이 달랐다. 디버그 정보에 빌드한 폴더의 경로(`DW_AT_comp_dir`)가 들어가기 때문이다. "같은 소스"가 아니라 "같은 빌드"를 가리키는 값이다.
 - 줄 번호 표의 한 대목은 이렇다(`readelf --debug-dump=decodedline`): `crash.c 18 0x1217` · `crash.c 19 0x1223`. `addr2line -f -e crash.full 0x1223`은 `handle` · `crash.c:19`를, `crash.stripped`에는 `??` · `??:0`을 돌려준다.
 
 ### 코어 덤프 — 죽는 순간의 메모리와 레지스터를 ELF 파일로
@@ -192,16 +193,16 @@ crash.debug        6800          —                    39918447c1c4…
 ```
 
 - 코어는 ELF 파일이다. 메모리 영역 하나가 `PT_LOAD` 세그먼트 하나가 되고, 레지스터 같은 나머지는 `PT_NOTE`에 들어간다(커널 소스 fs/binfmt_elf.c). `NT_FILE`은 "어느 주소 구간이 어느 파일의 어디였나"의 목록이다(같은 파일의 "Format of NT_FILE note" 주석).
-- **코드는 들어 있지 않다.** 무엇을 쓸지는 `/proc/<pid>/coredump_filter`의 비트마스크가 정하고 기본값은 `0x33`이다. 익명 매핑(비트 0 · 1), ELF 머리(비트 4), 사유 huge page(비트 5)만 쓴다. 파일에서 온 매핑(비트 2 · 3)은 빠진다(core(5) "Controlling which mappings are written to the core dump"). 실행 파일과 라이브러리의 코드는 디스크에 이미 있으니 다시 쓰지 않는 것이다.
+- **코드는 들어 있지 않다.** 무엇을 쓸지는 `/proc/<pid>/coredump_filter`의 비트마스크가 정하고 기본값은 `0x33`이다. 익명 매핑(비트 0 · 1), ELF 머리(비트 4), 사유 huge page(비트 5)만 쓴다. 파일에서 온 매핑(비트 2 · 3)은 빠진다(core(5) "Controlling which mappings are written to the core dump"). 다만 파일에서 온 사유 매핑이라도 프로세스가 쓴 적이 있는 영역(전역 변수가 있는 `.data` 등)은 비트 0으로 담긴다(커널 소스 fs/coredump.c `vma_dump_size`). 실행 파일과 라이브러리의 코드는 디스크에 이미 있으니 다시 쓰지 않는 것이다.
   - 따라서 코어를 읽으려면 **같은 빌드의 실행 파일과 라이브러리**가 있어야 한다. 코어에는 "주소 X에서 죽었다"만 있고 X에 무슨 명령이 있었는지는 파일에 있다.
   - `madvise(MADV_DONTDUMP)`를 건 영역은 빠진다(core(5)).
 - 어디에 쓰이는지는 `/proc/sys/kernel/core_pattern`이 정한다(core(5) "Naming of core dump files" · "Piping core dumps to a program").
-  - 기본값은 `core`다. 죽은 프로세스의 작업 디렉터리에 그 이름으로 쓴다. `%p`(PID) · `%e`(실행 파일 이름) · `%t`(시각) 같은 지정자를 넣을 수 있다.
+  - 기본값은 `core`다. 죽은 프로세스의 작업 디렉터리에 그 이름으로 쓴다. `%p`(PID) · `%e`(comm 이름 — 보통 실행 파일 이름의 앞 15글자) · `%t`(시각) 같은 지정자를 넣을 수 있다.
   - 첫 글자가 `|`이면 파일로 쓰지 않고 **그 프로그램의 표준 입력으로** 넘긴다. 그 프로그램은 root로, 죽은 프로세스의 namespace가 아니라 처음(호스트)의 namespace에서 돈다. systemd를 쓰는 배포판은 이 자리에 `systemd-coredump`를 두고 `coredumpctl`로 꺼낸다. 작성 환경(Ubuntu 24.04)은 `apport`다.
 - 쓰이지 않는 조건이 여럿 있다(core(5) DESCRIPTION).
-  - 파일로 쓸 때 `RLIMIT_CORE`(`ulimit -c`)가 0이다. 프로그램에 넘길 때는 커널이 이 상한을 적용하지 않는다.
+  - 파일로 쓸 때 `RLIMIT_CORE`(`ulimit -c`)가 0이다. 프로그램에 넘길 때는 커널이 이 상한을 적용하지 않는다. 대신 받는 프로그램이 상한을 볼 수 있다. `systemd-coredump`는 죽은 프로세스의 `RLIMIT_CORE`가 충분할 때만 코어를 처리한다(systemd-coredump(8)).
   - 쓸 디렉터리가 없거나 쓸 수 없다. 파일 시스템이 찼거나 읽기 전용이다.
-  - 프로세스가 dumpable이 아니다. 남의 것인 setuid 프로그램을 실행했거나 파일 capability로 권한을 얻은 경우다([40-users-permissions-and-capabilities](../40-users-permissions-and-capabilities/2-summary.md)). 프로세스가 `prctl(PR_SET_DUMPABLE, 0)`으로 스스로 끌 수도 있다(PR_SET_DUMPABLE(2const)).
+  - 프로세스가 dumpable이 아니다. 남의 것인 setuid 프로그램을 실행했거나 파일 capability로 권한을 얻은 경우다([40-users-permissions-and-capabilities](../40-users-permissions-and-capabilities/2-summary.md)). 프로세스가 `prctl(PR_SET_DUMPABLE, 0)`으로 스스로 끌 수도 있다(PR_SET_DUMPABLE(2const)). 권한이 바뀐 프로세스의 플래그에는 `/proc/sys/fs/suid_dumpable`의 값이 들어간다. 기본값 0이면 코어가 없고, 2이면 root만 읽을 수 있는 코어가 남는다(proc_sys_fs(5)). `systemd-coredump`를 쓰는 배포판의 설정과 작성 환경은 2다.
 - 살아 있는 프로세스의 코어는 gdb의 `gcore`로 뜬다(core(5) NOTES). 죽이지 않고 그 순간을 파일로 남긴다. 교착처럼 "죽지는 않았는데 멈춘" 상태를 보존한 뒤 재시작할 때 쓴다([19-deadlock](../19-deadlock/2-summary.md)).
 
 ### 실험: 코어 하나를 세 가지 파일로 연다
@@ -264,11 +265,11 @@ connect(4, {sa_family=AF_UNIX, sun_path="/proc/PID/root/tmp/.java_pidPID"}, 110)
 | 값 | 뜻 |
 |---|---|
 | 0 | 옛 방식. UID가 같고 dumpable이면 붙는다 |
-| 1 | 자기 **자손**에만 붙는다. 대상이 `prctl(PR_SET_PTRACER, …)`로 디버거를 지정하면 예외 |
+| 1 | 자기 **자손**에만 붙는다. 대상이 `prctl(PR_SET_PTRACER, …)`로 디버거를 지정했거나 디버거에 `CAP_SYS_PTRACE`가 있으면 예외 |
 | 2 | `CAP_SYS_PTRACE`가 있어야 한다. `PTRACE_TRACEME`도 마찬가지 |
 | 3 | 누구도 붙지 못한다. 한 번 3으로 두면 바꿀 수 없다 |
 
-- Yama 문서가 드는 까닭은 이렇다. 사용자의 프로그램 하나가 뚫리면 공격자가 같은 사용자의 다른 프로세스(SSH 세션 · GPG 에이전트)에 붙어 메모리의 자격 증명을 꺼낼 수 있다. 1은 `gdb ./app`과 `strace ./app`(자식으로 시작)은 그대로 두고 `gdb -p`만 막는다.
+- Yama 문서가 드는 까닭은 이렇다. 사용자의 프로그램 하나가 뚫리면 공격자가 같은 사용자의 다른 프로세스(SSH 세션 · GPG 에이전트)에 붙어 메모리의 자격 증명을 꺼낼 수 있다. 1은 `gdb ./app`과 `strace ./app`(자식으로 시작)은 그대로 두고 일반 사용자의 `gdb -p`만 막는다.
 - 작성 환경은 1이다. `sleep`을 띄우고 `gdb -p`를 하면 `Could not attach to process. … check the setting of /proc/sys/kernel/yama/ptrace_scope`가, `strace -p`를 하면 `ptrace(PTRACE_SEIZE, …): Operation not permitted`가 나왔다(같은 날 실험).
 
 ## 쓰이는 자료구조·알고리즘
@@ -294,7 +295,7 @@ coredumpctl list                         # systemd-coredump 가 받는 환경
 coredumpctl dump <pid> -o core           # 보관소에서 파일로 꺼낸다
 ```
 
-- 서비스로 뜬 프로세스의 상한은 내 로그인 셸의 `ulimit`과 다를 수 있다. 그 프로세스의 값은 `/proc/<pid>/limits`의 `Max core file size` 줄에 있다.
+- 서비스로 뜬 프로세스의 상한은 내 로그인 셸의 `ulimit`과 다를 수 있다. 그 프로세스의 값은 `/proc/<pid>/limits`의 `Max core file size` 줄에 있다. systemd가 띄운 서비스는 유닛의 `LimitCORE=`로 정한다(systemd-coredump(8)).
 - 컨테이너 안에서 죽어도 `core_pattern`은 호스트 커널의 설정 하나다. `|` 프로그램은 호스트에서 돈다. 코어는 컨테이너 안이 아니라 호스트의 보관소에 있다.
 
 ### 2. 코어를 연다 — 준비물 셋
@@ -339,7 +340,7 @@ objcopy --add-gnu-debuglink=app.debug app      # 어느 디버그 파일인지 �
 readelf -n app | grep 'Build ID'               # 이 값을 키로 app.debug 를 보관한다
 ```
 
-- 넷째 줄까지는 GDB 매뉴얼의 절차다("Separate Debug Files").
+- 둘째 줄부터 넷째 줄까지가 GDB 매뉴얼의 절차다("Separate Debug Files").
 - 배포 파일은 작아지고, 코어가 생기면 build ID로 디버그 파일을 찾아 붙인다. 빌드마다 디버그 파일을 보관하지 않으면 석 달 전 빌드의 코어는 영영 `??`다.
 - `-g`를 빼고 빌드한 뒤 "운영 바이너리는 가벼워야 한다"고 하는 것은 맞바꿈을 잘못 안 것이다. 디버그 절은 메모리에 올라가지 않는다. 떼어 낼 것은 파일 크기뿐이고, 그것은 빌드한 뒤에 뗄 수 있다.
 
@@ -349,7 +350,7 @@ readelf -n app | grep 'Build ID'               # 이 값을 키로 app.debug 를
 
 - **현상**: 프로세스가 139로 죽었다. 작업 디렉터리에 `core`가 없다.
 - **보이는 형태**: 셸은 `Segmentation fault (core dumped)`를 찍는다. `find / -name 'core*'`에는 걸리는 것이 없다.
-- **원인**: `core_pattern`이 `|`로 시작한다. 커널은 코어를 프로그램에 넘겼고(그래서 "dumped"), 그 프로그램이 다른 곳에 저장했거나 버렸다. 작성 환경에서 `ulimit -c 0`으로 같은 프로그램을 죽였더니 셸은 똑같이 `(core dumped)`를 찍었고 apport의 보관소에는 파일이 생기지 않았다. 커널은 넘길 때 상한을 보지 않는다. 이 환경의 `core_pattern`은 그 값을 `-c%c`로 apport에 넘기므로 apport가 그것을 보고 저장하지 않은 것으로 보인다(apport의 소스는 열지 않았다). 그 밖에 non-dumpable 프로세스, 쓸 수 없는 디렉터리가 있다.
+- **원인**: `core_pattern`이 `|`로 시작한다. 커널은 코어를 프로그램에 넘겼고(그래서 "dumped"), 그 프로그램이 다른 곳에 저장했거나 버렸다. 작성 환경에서 `ulimit -c 0`으로 같은 프로그램을 죽였더니 셸은 똑같이 `(core dumped)`를 찍었고 apport의 보관소에는 파일이 생기지 않았다. 커널은 넘길 때 상한을 보지 않는다. 이 환경의 `core_pattern`은 그 값을 `-c%c`로 apport에 넘기고, apport는 그 값이 0이면 코어를 쓰지 않는다(설치된 apport 2.28.3의 스크립트 `write_user_coredump`). `systemd-coredump`도 상한이 모자라면 저장하지 않는다. 그 밖에 non-dumpable 프로세스, 쓸 수 없는 디렉터리가 있다.
 - **대처**: `core_pattern`을 먼저 읽는다. 받는 프로그램의 보관소(`coredumpctl list`, apport는 `/var/lib/apport/coredump/`)와 그 프로그램의 로그를 본다. 장애가 나기 전에 일부러 한 번 죽여 코어가 어디에 생기는지 확인해 둔다.
 
 ### 2. 백트레이스가 `??`뿐이거나 엉뚱한 함수를 가리킨다
@@ -363,7 +364,7 @@ readelf -n app | grep 'Build ID'               # 이 값을 키로 app.debug 를
 
 - **현상**: `gdb -p` · `strace -p` · `jhsdb`가 시작하자마자 실패한다. 같은 사용자의 프로세스인데도 그렇다.
 - **보이는 형태**: `Could not attach to process.` · `ptrace(PTRACE_SEIZE, 1234): Operation not permitted`.
-- **원인**: 넷 가운데 하나다. Yama `ptrace_scope`가 1인데 대상이 내 자손이 아니다. `ptrace_scope`가 2 이상인데 `CAP_SYS_PTRACE`가 없다. 대상이 dumpable이 아니다(setuid 실행 · UID 전환). 이미 다른 tracer가 붙어 있다(`TracerPid`가 0이 아니다).
+- **원인**: 넷 가운데 하나다. Yama `ptrace_scope`가 1인데 대상이 내 자손이 아니고 `CAP_SYS_PTRACE`도 없다. `ptrace_scope`가 2 이상인데 `CAP_SYS_PTRACE`가 없다. 대상이 dumpable이 아니다(setuid 실행 · UID 전환). 이미 다른 tracer가 붙어 있다(`TracerPid`가 0이 아니다).
 - **대처**: `TracerPid`, `ptrace_scope`, 대상의 UID를 차례로 본다. 권한을 넓히기 전에 ptrace가 필요 없는 길(런타임의 덤프 · 디버거의 자식으로 다시 시작)을 먼저 찾는다. `ptrace_scope`를 0으로 내리는 것은 그 서버의 모든 프로세스에 대한 문을 여는 일이다.
 
 ### 4. 디버거를 붙인 채 두어 서비스가 멈췄다
@@ -371,14 +372,14 @@ readelf -n app | grep 'Build ID'               # 이 값을 키로 app.debug 를
 - **현상**: 프로세스는 살아 있고 CPU는 0%인데 요청에 답하지 않는다. 헬스 체크가 실패한다.
 - **보이는 형태**: `ps`의 상태가 `t`(추적 정지)다([37-os-symptom-index](../37-os-symptom-index/2-summary.md)의 상태 표). `/proc/<pid>/status`의 `TracerPid`가 0이 아니다.
 - **원인**: 누군가 `gdb -p`로 붙어 프롬프트에 세워 둔 채 자리를 떴다. `PTRACE_ATTACH`는 대상을 세운다. 디버거가 `continue`를 하거나 떼기 전까지 스레드들은 멈춰 있다.
-- **대처**: `TracerPid`의 프로세스를 찾아 디버거에서 `detach`한다. 디버거를 죽여도 tracee는 떼어져 다시 돈다. 운영 프로세스에는 대화형으로 붙지 않고 `-batch`나 `gcore`를 쓴다.
+- **대처**: `TracerPid`의 프로세스를 찾아 디버거에서 `detach`한다. 프롬프트에 세워 둔 디버거는 죽여도 tracee가 떼어져 다시 돈다. 그러나 브레이크포인트를 심고 `continue`한 디버거나 대상을 직접 시작한 디버거를 죽이면 대상도 죽을 수 있으므로(ptrace 절), `detach`가 먼저다. 운영 프로세스에는 대화형으로 붙지 않고 `-batch`나 `gcore`를 쓴다.
 
 ### 5. 코어 덤프가 디스크를 채우거나 비밀값을 싣고 나간다
 
 - **현상**: 힙이 수십 GB인 프로세스가 죽은 뒤 디스크가 찼다. 또는 코어 파일이 지원 창구에 첨부돼 나갔다.
 - **보이는 형태**: `No space left on device`. 죽은 프로세스가 재시작되지 않는다. 코어에서 `strings`로 토큰과 비밀번호가 읽힌다.
 - **원인**: 코어는 익명 메모리를 통째로 담는다. 힙이 크면 코어도 크다. 힙에 있던 비밀값은 평문으로 들어간다(위 실험의 `token-EXAMPLE-0001`). 재시작 루프에 빠지면 죽을 때마다 하나씩 쌓인다.
-- **대처**: 크기는 `coredump_filter`와 `MADV_DONTDUMP`(큰 캐시 영역)로 줄이고, 받는 프로그램의 보관 한도를 둔다. 비밀값을 다루는 프로세스는 `PR_SET_DUMPABLE`을 0으로 두는 것을 검토한다. 그 대가로 그 프로세스에는 디버거도 붙지 못한다. 코어 파일은 운영 데이터와 같은 등급으로 다룬다.
+- **대처**: 크기는 `coredump_filter`와 `MADV_DONTDUMP`(큰 캐시 영역)로 줄이고, 받는 프로그램의 보관 한도를 둔다. 비밀값을 다루는 프로세스는 `PR_SET_DUMPABLE`을 0으로 두는 것을 검토한다. 그 대가로 그 프로세스에는 `CAP_SYS_PTRACE`가 없는 디버거가 붙지 못한다. 코어 파일은 운영 데이터와 같은 등급으로 다룬다.
 
 ## 핵심 문장
 
@@ -402,19 +403,20 @@ readelf -n app | grep 'Build ID'               # 이 값을 키로 app.debug 를
 - 매뉴얼(man-pages 6.20, man7.org)
   - ptrace(2) — 명령 · 멈춤 상태 · ERRORS · "Ptrace access mode checking" · `ptrace_scope` <https://man7.org/linux/man-pages/man2/ptrace.2.html>
   - core(5) — 쓰이지 않는 조건 · `core_pattern` · 파이프 · `coredump_filter` · systemd <https://man7.org/linux/man-pages/man5/core.5.html>
-  - signal(7)(기본 동작 Core의 표) · elf(5)(`.symtab` · `.dynsym` · `.note.gnu.build-id`) · PR_SET_DUMPABLE(2const) · proc_pid_status(5)(`TracerPid`)
+  - signal(7)(기본 동작 Core의 표) · elf(5)(`.symtab` · `.dynsym` · `.note.gnu.build-id`) · PR_SET_DUMPABLE(2const) · proc_sys_fs(5)(`suid_dumpable`) · proc_pid_status(5)(`TracerPid`) · systemd-coredump(8)(`RLIMIT_CORE` · `LimitCORE=`)
 - 커널 문서와 소스(태그 v7.0) <https://github.com/torvalds/linux/tree/v7.0>
   - Documentation/admin-guide/LSM/Yama.rst — `ptrace_scope`의 네 값과 까닭
-  - fs/binfmt_elf.c(코어의 note와 `NT_FILE`의 형식) · fs/coredump.c(프로그램에 넘길 때의 상한 처리) · arch/x86/kernel/traps.c(`do_int3_user`) · arch/x86/include/uapi/asm/debugreg.h · arch/x86/kernel/ptrace.c(디버그 레지스터 칸)
+  - fs/binfmt_elf.c(코어의 note와 `NT_FILE`의 형식) · fs/coredump.c(프로그램에 넘길 때의 상한 처리 · 무엇을 담을지 정하는 `vma_dump_size`) · arch/x86/kernel/traps.c(`do_int3_user`) · arch/x86/include/uapi/asm/debugreg.h · arch/x86/kernel/ptrace.c(디버그 레지스터 칸)
 - 표준과 도구 문서
   - DWARF Debugging Information Format Version 5(2017-02-13) 2.1절 · 6.2절 · 6.4절 <https://dwarfstd.org/doc/DWARF5.pdf>
   - Linux Standard Base Core 5.0 10.6절 "Exception Frames" <https://refspecs.linuxfoundation.org/LSB_5.0.0/LSB-Core-generic/LSB-Core-generic/ehframechpt.html>
   - GDB 매뉴얼 "Separate Debug Files" · "Set Watchpoints" · "Core File Generation" · "Debuginfod" <https://sourceware.org/gdb/current/onlinedocs/gdb.html/>
-  - GDB Wiki "Internals/Breakpoint Handling" <https://sourceware.org/gdb/wiki/Internals/Breakpoint%20Handling> · GNU ld 매뉴얼 `--build-id` <https://sourceware.org/binutils/docs/ld/Options.html> · elfutils debuginfod <https://sourceware.org/elfutils/Debuginfod.html>
+  - gdb 15 소스 gdb/linux-nat.c(`PTRACE_O_EXITKILL`) · GDB Wiki "Internals/Breakpoint Handling" <https://sourceware.org/gdb/wiki/Internals/Breakpoint%20Handling> · GNU ld 매뉴얼 `--build-id` <https://sourceware.org/binutils/docs/ld/Options.html> · elfutils debuginfod <https://sourceware.org/elfutils/Debuginfod.html>
   - OpenJDK "HotSpot Serviceability"(Dynamic Attach · Serviceability Agent) <https://openjdk.org/groups/hotspot/docs/Serviceability.html> · JDK 21 Troubleshooting Guide "Diagnostic Tools" <https://docs.oracle.com/en/java/javase/21/troubleshoot/diagnostic-tools.html> · JDK 21 `jstack` 매뉴얼
 - 실험 목록(리눅스 7.0, Ubuntu 24.04, x86-64, 일반 사용자, sudo 없이, 2026-12-24)
   - ptrace로 `int3`을 심고 되돌리는 tracer(gcc 13.3) · 같은 자리를 gdb 15.1의 브레이크포인트로 보기
   - 실행 파일 세 벌의 절 · 크기 · `nm` · build ID · `addr2line` · DWARF 덤프(binutils 2.42)
   - 커널이 쓴 코어(apport가 저장)를 세 실행 파일과 다른 빌드로 열기 · `coredump_filter` 0x33과 0x3f의 크기 · `ulimit -c 0`에서의 `(core dumped)`
   - `jstack`의 시스템 콜 추적 · `kill -QUIT` · `jhsdb jstack`의 실패(JDK 21.0.5) · `ptrace_scope` 1에서 `gdb -p` · `strace -p`의 실패와 `TracerPid`
-  - 돌리지 않은 것: `systemd-coredump` · `coredumpctl`(작성 환경에 없다 — core(5)의 설명을 옮겼다), debuginfod 서버에서 받기, 하드웨어 워치포인트의 속도 비교, `ptrace_scope` 0 · 2 · 3, 컨테이너 안에서의 코어와 ptrace, 다른 tracer가 붙은 대상에 다시 붙기, `gcore`와 `objcopy --add-gnu-debuglink`(적용 3절의 `gcore -o`는 작성 환경의 `gcore --help`가 보인 쓰임이고, 4절의 명령은 GDB 매뉴얼의 것이다)
+  - gdb가 붙은 대상에 `strace -p`를 해 실패하는 것 · 붙은 gdb와 대상을 시작한 gdb를 `kill -9`로 죽인 뒤의 대상 · `gcore -o` · `objcopy --add-gnu-debuglink`로 떼어 둔 디버그 파일을 gdb가 찾는 것
+  - 돌리지 않은 것: `systemd-coredump` · `coredumpctl`(작성 환경에 없다 — core(5)의 설명을 옮겼다), debuginfod 서버에서 받기, 하드웨어 워치포인트의 속도 비교, `ptrace_scope` 0 · 2 · 3, 컨테이너 안에서의 코어와 ptrace
