@@ -215,3 +215,107 @@
 - 이 묶음의 틀림은 **글을 쓴 뒤(또는 쓰기 전에 이미) 바뀐 바깥 문서**에서 나왔다: 일정이 밀린 기능(Chrome Platform Status 의 지금 값과 공지 때의 값) · "아직 정해지지 않았다"던 것이 정해짐 · 명세에서 사라진 필드 이름. "~ 하는 중" · "미정" · 표준의 내부 필드 이름은 지금의 원문에서 글자로 찾아본다(`chromestatus.com/api/v0/features/<번호>` 는 JSON 으로 바로 받을 수 있다).
 - 관찰 줄의 수가 출력과 어긋난 것은 이 영역에서 세 번째다(02 의 배수 · 05 의 "셋 다" · 10 의 배수). "약 N배"는 출력의 범위로 같은 끝끼리 나눠 본다.
 - `wicg.github.io` 주소에 "W3C" 이름표가 붙은 근거 줄이 또 있었다(08). 16 의 Long Tasks 도 같은지 본다. 근거 목록의 `scratchpad/…` · `wp/…` 경로는 제안으로만 남겼다.
+
+## 묶음 03 (11 ~ 15) — 기준 `8b281535`(가지의 앞 묶음 끝) · `origin/main` 은 `a6b11ef7`
+
+검사: `check_notes.py --all` 은 시작 전 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL(WARN 290 그대로). 검사기 테스트 335 · sync 테스트 35 통과, 생성 문서 `--check` 통과. 이 다섯 주제에도 `4-study.md` 는 없다. 글의 실험(headless Chrome 151 · Playwright · axe-core · sharp · subset-font)은 다시 돌리지 않았고, 출력과 관찰 줄의 수 · 산수만 대조했다. 12 의 코드 예 둘(`pickLocale` · `parseLocaleNumber`)과 복수형 표는 Node 18 로 저장소 밖에서 돌려 글과 같은 값을 봤다. 받아 둔 원문은 저장소에 싣지 않았다. 질문의 글은 한 곳도 고치지 않았다.
+
+### 11-accessibility-basics
+
+본 것: `2-summary.md` 331줄 · `1-question.md` 19줄 · `3-answer.md` 70줄(420줄).
+
+대조한 출처: WebAIM Million 2026 · WCAG 2.2(권고안 2024-12-12) · WAI-ARIA 1.2(권고안 2023-06-06 — `/TR/wai-aria/` 의 최신판도 1.2) · W3C "Using ARIA" · ARIA APG "Read Me First" · Accessible Name and Description Computation 1.2 · axe-core 규칙 목록(`develop`).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:266 | 이해 | "셋 중 하나만 넣으면 반쪽이다(실험 `#rolebtn`)" → "셋 중 하나라도 빠지면 반쪽이다(실험 `#rolebtn` — 역할과 포커스만 있고 키 처리가 없다)" | 실험의 `#rolebtn` 은 `role="button"` 과 `tabindex="0"` 둘을 넣고 키 처리 하나가 빠진 요소다. "하나만 넣은" 예가 아니다 | 고침 |
+| `2-summary.md`:170 | 이해 | "스크린리더는 "링크"라고 읽는데 키보드로는 갈 수 없는 상태다" → "접근성 트리에는 "링크"로 나오는데 … (스크린리더 발화는 재지 않았다)" | 같은 글이 세 곳에서 "발화는 재지 않았다"고 적는다. 실험이 본 것은 CDP 의 `role=link` 뿐이다 | 고침 |
+| `3-answer.md` 9번 | 구조 | 정답의 "`closedby` 없음 = auto 면 Esc 닫기도 따라온다 · `closedby="none"` 이나 `cancel` 취소로 바꿀 수 있다"는 정리 글에서 근거 목록 한 줄에만 있다 — 장애 2 의 대처에 한 줄로 옮기는 안 | 질문 9 는 이것을 묻지 않아(빠진 것 · 고치는 법) 답에는 지장이 없다 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): WebAIM Million 2026 의 수 다섯("95.9% of home pages had detected WCAG 2 failures" · 평균 56.1 · "Missing form input labels 51%" · "Empty buttons 30.6%" · ARIA 있음 59.1 대 없음 42)과 조사 시점(2026-02) · WAVE 로 검사 · WCAG 2.2 의 수준(2.1.1 · 2.1.2 · 2.4.3 · 4.1.2 · 3.1.1 · 3.3.2 는 A, 2.4.7 · 2.4.11 · 2.5.8 은 AA) · 2.1.1 의 Note 1(손글씨) · 2.5.8 의 예외 다섯 · 4.1.1 Parsing 삭제 · Using ARIA 넷째 규칙의 글자 · APG 의 "ARIA roles do not cause browsers to provide keyboard behaviors or styling" 과 "No ARIA is better than Bad ARIA" · axe 규칙 일곱의 이름 · Tab 11번과 출력의 정지점 수(10 + BODY).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 12-internationalization-and-localization
+
+본 것: `2-summary.md` 417줄 · `1-question.md` 19줄 · `3-answer.md` 74줄(510줄).
+
+대조한 출처: RFC 9110(§12.5.4 · §12.5.5 · §17.13) · RFC 9111 §2 · RFC 4647(§2 · §3.4) · Unicode 블로그 "CLDR 47 Release: MessageFormat 2.0 Stable"(2025-03-13) · messageformat.unicode.org · CLDR `supplementalData.xml`(main) · MDN `Number.prototype.toLocaleString`(mdn/content 원문) · McKenzie "Falsehoods Programmers Believe About Names".
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:408 | 사실 | "MDN `Number.prototype.toLocaleString` Performance 절(formatter 재사용)" → "… 머리말(formatter 재사용 — 지금 원문에는 Performance 절이 따로 없고 설명 첫머리에 있다)" | mdn/content 의 `number/tolocalestring/index.md` 의 제목은 Syntax · Parameters · Return value · Examples … 뿐이다. 대목 "Every time `toLocaleString` is called, it has to perform a search in a big database of localization strings, which is potentially inefficient. When the method is called many times with the same arguments, it is better to create an `Intl.NumberFormat` object …"는 머리말의 둘째 문단에 있다 | 고침 |
+| `2-summary.md`:288 | 이해 | "서버가 숫자를 문자열로 내려 주지 않는다." → "서버는 로캘 서식을 입힌 문자열(`1.234,50 €` 같은 것)을 내려 주지 않는다." | 사실을 말하는 문장처럼 읽혔고, 같은 글의 장애 3 대처("전송 형식은 … 점 소수점 문자열이나 최소 단위 정수")와 어긋나 보였다. 막으려는 것은 서식을 입힌 문자열이다 | 고침 |
+
+문장 다듬기: 1줄 — "MDN은 `toLocaleString`을 반복 호출할 때마다 로캘 데이터 검색을 하므로 formatter 재사용이 효율적이라고 설명한다" → "MDN은 `toLocaleString`이 부를 때마다 로캘 데이터를 찾아야 하므로, 같은 인자로 여러 번 부를 때는 formatter를 만들어 다시 쓰는 편이 낫다고 설명한다".
+
+맞다고 확인한 것(고치지 않음): RFC 9110 의 예(`da, en-gb;q=0.8, en;q=0.7`)와 풀이 · "this behavior cannot be relied upon" · 프라이버시 문장과 §17.13 · RFC 4647 §3 의 여러 방식 · RFC 9111 §2 의 최소 캐시 키 · RFC 4647 §2 의 대소문자 무시 · CLDR 47 의 날짜와 "advanced from Final Candidate to Stable" · MF2 예시(공백만 다르다) · 러시아어 복수형 규칙 셋 · McKenzie 의 네 문장 · 실험 5 의 복수형 표(Node 18 의 `Intl.PluralRules` 로 여섯 언어 · 열 값이 모두 같다) · 실험 4 의 `parseFloat` · `Number` 값 · `pickLocale(['de-CH','fr'])` = `de` · `pickLocale(['DE-CH'])` = `de` · `parseLocaleNumber('1.234,5','de-DE')` = 1234.5 · 빈 입력의 `RangeError` · RTL 실험의 산수(400 − 100 − 40 = 260) · 정렬 출력의 차례. `ar-SA` 의 날짜가 그레고리력으로 나온 것은 Node 18(CLDR 44)에서는 이슬람력으로 달리 나오지만, CLDR main 의 `calendarPreference territories="SA"` 가 `gregorian` 을 앞에 두어 글의 Chrome 151 출력과 맞는다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 13-critical-path-and-resource-loading
+
+본 것: `2-summary.md` 290줄 · `1-question.md` 18줄 · `3-answer.md` 78줄(386줄).
+
+대조한 출처: web.dev "Fetch Priority" · "Don't fight the browser preload scanner" · "Optimize LCP" · WHATWG HTML(links · semantics · urls-and-fetching) · Chromium `net/socket/client_socket_pool_manager.cc`(main).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:110 | 사실 | "1초 CSS·동기 JS는 FCP와 LCP를 둘 다 1초 넘게 민다" → "… 둘 다 1초 뒤(1072~1092ms)로 민다. 베이스라인보다 FCP는 약 1초, LCP는 약 0.8초 늦다" | 글의 출력으로 계산: FCP 는 52~92 → 1072~1092(+980~1040), LCP 는 264~272 → 1072~1092(+800~828). LCP 는 1초 넘게 늘지 않았다 | 고침 |
+| `2-summary.md`:114 · 249 | 사실 | "18ms에 요청" · "실험: 18ms 요청" → "17~21ms" | 출력의 `css-bg+preload` 줄은 "이미지 요청 도착 17~21". 정답 4번도 17~21ms 로 적는다 | 고침 |
+| `2-summary.md`:289 ~ 290 | 구조 | 실험 목록의 `scratchpad/wp/08/…` · 입력 사진의 호스트 경로는 저장소에 없는 자리다 — 스크립트를 `practice/` 로 옮기거나 경로를 빼는 안 | 앞 묶음과 같은 꼴(제안으로만) | 제안 |
+
+문장 다듬기: 1줄 — "지원 판" → "지원 브라우저 버전".
+
+맞다고 확인한 것(고치지 않음): `g_max_sockets_per_group` 의 6(kNormal) · 255(kWebSocket) · web.dev 의 "Images start at "Low" priority … boosted to "High". As of Chrome 117, the first 5 large images are set to "Medium"" · 지원 버전 102 · 132 · 17.2 · Google Flights 2.6s → 1.9s · HTML 의 "If destination is null, then return" · `blocking` 은 `stylesheet` · `expect` 에만("must only be specified on link elements that have a rel attribute containing those keywords") · "secondary HTML parser called a preload scanner" · "Never lazy-load your LCP image, as that will always lead to unnecessary resource load delay" · 실험 B 의 0.63초 → 1.55초 · 14 · 15 를 가리키는 수(1.47s → 5.4s · 37ms · 363ms)가 그 글과 같음.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 14-image-optimization
+
+본 것: `2-summary.md` 276줄 · `1-question.md` 18줄 · `3-answer.md` 71줄(365줄).
+
+대조한 출처: WHATWG HTML(images · rendering · urls-and-fetching)과 whatwg/html 커밋 `5955a33e3`(2026-11-05) · web.dev "Browser-level image lazy loading" · Chromium `third_party/blink/renderer/core/frame/settings.json5`(main) · Google "WebP" · AOMedia AVIF 명세.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:57 · 61 · 145 · 154 · 261, `3-answer.md` 2번 · 9번 | 낡음 | "HTML 표준은 마지막 선택을 "구현이 정하는 방식(implementation-defined manner)"으로 남긴다. 브라우저가 망 상태·캐시에 있는 후보 등을 고려할 여지다" → "HTML 표준은 마지막 선택도 정해 둔다(2026-11 개정 …). 밀도 오름차순으로 놓고 밀도가 DPR 이상인 첫 후보, 없으면 마지막 후보. 남은 재량은 하나 — 더 높은 밀도의 후보가 네트워크 요청 없이 이미 있으면 그것을 골라도 된다". 그림의 "(구체 규칙은 브라우저 재량)" · 관찰의 "Chrome 내부 규칙 전체는 확인하지 않았다 `[?]`" · 자료구조 절과 정답 둘의 "망·캐시 재량"도 같은 말로 맞춤 | <https://html.spec.whatwg.org/multipage/images.html> 의 "select an image source from a source set": "Let selectedSource be the first image source in candidates whose associated pixel density is greater than or equal to devicePixelRatio, if there is one; otherwise the last image source in candidates. If candidates contains an image source whose associated pixel density is greater than selectedSource's … and whose image data is already available without a network request …, then the user agent may set selectedSource to one such image source." 커밋 `5955a33e3`("Define responsive image source selection normatively", 2026-11-05)이 "In an implementation-defined manner, choose one image source from sourceSet" 를 지우고, 머리 예시의 "possibly other factors such as the user's network conditions" 도 "possibly whether a higher-density image is already available" 로 바꿨다. 글의 실험 다섯 경우(400×1 → 400w · 400×2 → 800w · 400×3 → 1600w · 1280×1 → 1600w · 640 → 800w)는 새 규칙으로도 같은 답이다 | 고침 |
+| `2-summary.md`:75, `3-answer.md` 5번 | 이해 | "`width`·`height` 속성은 `width`·`height` 속성값으로 대응될 뿐 아니라 `aspect-ratio` 속성 …" → "`width`·`height` 속성(HTML)은 CSS `width`·`height` 속성의 값으로 대응될 뿐 아니라 CSS `aspect-ratio` 속성 …" | HTML 의 속성(attribute)과 CSS 의 속성(property)이 같은 낱말로 이어져 무엇이 무엇에 대응되는지 읽히지 않았다. 원문: "use the parsed integers as a presentational hint for the 'aspect-ratio' property of the form auto w / h" | 고침 |
+| `2-summary.md`:119 · 146 | 확인하지 못함 | 변형의 이름은 `/nosizes` 인데 관찰 줄은 "srcset 없이 `src`만 둔"이라고 적는다. `srcset` 은 있고 `sizes` 만 없는 페이지라면 `100vw` 로 계산해 800w 를 받았어야 하므로, 3840w 를 받은 출력은 "`src` 만"이라는 풀이와 맞는다 — 이름과 풀이 가운데 어느 쪽이 스크립트와 같은지는 스크립트가 저장소에 없어 보지 못했다 | 글의 출력 · 정답 2번("`sizes`를 생략하면 `100vw`") | 확인하지 못함 |
+| `2-summary.md`:273 ~ 276 | 구조 | 실험 목록의 `scratchpad/wp/08/…` · 입력 사진의 호스트 경로 — 13 과 같은 안 | 앞 묶음과 같은 꼴 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `lazyLoadingImageMarginPx` 여섯 값(4G 1250 · 3G 2500 · 2G 6000 · Slow2G 8000 · Offline 8000 · Unknown 3000 — 12-23 의 main 도 같다) · web.dev 의 "On fast connections (4G) … 1250px and on slower connections (3G or lower) … 2500px" · "image dimensions default to 0×0 pixels" · HTML 의 "If scripting is disabled for element, then return false. This is an anti-tracking measure …" · `sizes` 가 없으면 `100vw`("If sizes is null, then return 100vw") · Google 의 "25-34% smaller than comparable JPEG images at equivalent SSIM quality index" 와 VP8 키프레임 예측 부호화 · AVIF 명세의 "storage of [AV1] images in the generic image file format [HEIF], which is based on [ISOBMFF]" · 산수(154/14 = 11 · 38.4/12.6 = 3.05 · 39,300B = 38.4KiB · 요청 시작의 차 80~112ms).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 15-web-font-loading
+
+본 것: `2-summary.md` 333줄 · `1-question.md` 19줄 · `3-answer.md` 68줄(420줄).
+
+대조한 출처: CSS Fonts Module Level 4(편집자 초안 — §3.2 와 `font-display` · `unicode-range`) · web.dev "Best practices for fonts" · "Prevent layout shifting … by preloading optional fonts" · Chrome for Developers "Improved font fallbacks" · Chromium `font_resource.cc` · `remote_font_face_source.cc` · `document_loader.h`(main).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:52 | 질문정답 | `optional` 의 뜻 칸 끝에 "한 번 대체 폰트로 그린 글자는 그 페이지가 끝날 때까지 이 폰트로 바꾸지 않는다"를 덧붙임 | 정답 8번이 "대체 폰트로 그린 뒤에는 그 페이지 수명 동안 바꾸지 않는다"고 답하는데 정리 글에는 없었다(질문 8 의 "언제 끝까지 대체 폰트로 남나"). 원문: "once the text has been painted to the screen with a fallback font instead, it must not be rendered with the optional font for the rest of the page's lifetime" | 고침 |
+| `3-answer.md` 3번 | 확인하지 못함 | `auto` 의 웹 폰트 시각 "4.11~4.14초" — 글에 실린 두 출력은 4139ms · 4131ms(4.13~4.14초)다. 4.11 은 출력에 싣지 않은 재실행의 값일 수 있다 | 글의 실험 출력(1회차 · 2회차). 재실행의 출력은 저장소에 없다 | 확인하지 못함 |
+| `2-summary.md`:330 ~ 333 | 구조 | 실험 목록의 `scratchpad/wp/08/…` · 폰트의 호스트 경로 — 13 과 같은 안 | 앞 묶음과 같은 꼴 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): §3.2 의 "At the moment the user agent first attempts to use a given downloaded font face on a page, the font face's font download timer is started" · 값별 권장(block 3s · swap 100ms 이하 · fallback 100ms 이하와 3s) · `auto` 의 주석("Many browsers have a default policy similar to that specified by block") · "user agents may use slightly different durations, or more sophisticated behaviors" · `unicode-range` 의 "hint for user agents when deciding whether or not to download a font resource" · "render with a fallback font face" · "might have finished downloading" · `kFontLoadWaitShort` 100ms · `kFontLoadWaitLong` 3000ms · `kLCPLimit` 2000ms · `NeedsInterventionToAlignWithLCPGoal` 의 조건 · `ShouldTriggerWebFontsIntervention`(오프라인 ~ 3G 이고 `auto`) · `kOptional` 분기의 세 조건 · web.dev 의 "WOFF2 compresses 30% better than WOFF" · Chrome 83 과 100ms · "Starting in Next 13, next/font …" 과 Fontaine · 산수(3757/4120 = 91.2% · 3757/3219 = 116.7% · 4582/7 ≈ 650 · U+0020~00FF 는 224자). 장애 1 의 "커리큘럼"은 이 영역이 장애 제목에 다는 표시(`⚠ 커리큘럼`)와 같은 낱말이라 그대로 뒀다.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 03 의 수
+
+본 줄: 2,101줄. 고침: 사실 3 · 질문정답 1 · 낡음 1 · 이해 4 · 문장 2. 구조 제안 4 · 확인하지 못함 2.
+
+### 다음 묶음이 알아야 할 것
+
+- **WHATWG HTML 은 글을 쓴 뒤(2026-10-04)에도 바뀐다.** "구현이 정한다(implementation-defined)" · "UA 재량"이라고 적은 자리는 지금의 원문에서 그 낱말을 찾아본다 — 없으면 `gh api search/commits`(`repo:whatwg/html` + 낱말)로 바뀐 커밋과 날짜를 찾을 수 있다. 16 ~ 23 가운데 이미지 · 로딩을 다시 말하는 글(17 · 20 · 23)에 "srcset 후보는 브라우저 재량"이 있는지 본다.
+- 관찰 줄의 수가 출력과 어긋난 것이 이 영역에서 네 번째다(13 의 "1초 넘게" · "18ms"). 한 값만 적힌 수는 출력의 범위 안에 있는지, "N 넘게"는 베이스라인을 빼고도 그런지 본다.
+- 이 묶음의 표준 인용 · Chromium 상수 · web.dev 의 수는 모두 지금 원문과 같았다. 근거 목록의 MDN 은 절 이름이 바뀌어 있을 수 있다(mdn/content 의 원문 `index.md` 에서 `^#` 로 제목을 본다).
