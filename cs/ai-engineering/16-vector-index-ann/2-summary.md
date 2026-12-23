@@ -201,8 +201,8 @@ RAG([15번](../15-rag-pipeline/2-summary.md))의 검색 단계는 "질의 벡터
 ## 쓰이는 자료구조·알고리즘
 
 - **상위 k 힙** — 전수 탐색의 `Sort Method: top-N heapsort`(동작·원리 2절의 실행 계획). [data-structure/07-heap](../../data-structure/07-heap/2-summary.md)
-- **계층 근접 그래프(HNSW)** — 층을 지수 감소 확률로 정하고 위층부터 탐욕 탐색(Malkov–Yashunin 초록). 층 배정 방식이 [data-structure/12-skip-list](../../data-structure/12-skip-list/2-summary.md)와 닮았다. 탐색 중 후보 목록은 거리 순 우선순위 큐로 관리한다(논문 알고리즘의 구현 세부는 본문 미열람 [?]).
-- **k-평균 군집 + 목록(IVFFlat)** — 중심마다 벡터 목록을 둔다. "용어 → 문서 목록"의 역색인과 같은 꼴이라 이름이 *inverted file*이다(이름의 유래는 기억 [?]). [data-structure/32-inverted-index](../../data-structure/32-inverted-index/2-summary.md)
+- **계층 근접 그래프(HNSW)** — 층을 지수 감소 확률로 정하고 위층부터 탐욕 탐색(Malkov–Yashunin 초록). 층 배정 방식이 [data-structure/12-skip-list](../../data-structure/12-skip-list/2-summary.md)와 닮았다. 탐색 중 후보 목록은 거리 순 우선순위 큐로 관리한다(논문 알고리즘 2 `SEARCH-LAYER`: 후보 집합 C에서 질의에 가장 가까운 원소를 꺼내 "찾은 이웃의 동적 목록" W의 가장 먼 원소와 견주고, 본문은 이 목록을 우선순위 큐 둘로 구현한다고 적는다 — 2026-12-23 본문 확인).
+- **k-평균 군집 + 목록(IVFFlat)** — 중심마다 벡터 목록을 둔다. "용어 → 문서 목록"의 역색인과 같은 꼴이라 이름이 *inverted file*이다(Faiss 논문 5.1절: 군집마다 벡터를 inverted list에 담고 그 목록들이 inverted file(IVF)을 이룬다고 적는다 — 2026-12-23 확인. 문서 역색인과 같은 꼴이라는 대응은 해석). [data-structure/32-inverted-index](../../data-structure/32-inverted-index/2-summary.md)
 - **B-tree(필터 열)** — 선택도가 낮은 필터는 필터 열 인덱스로 후보를 줄인 뒤 정확 탐색(README "Filtering"). [database/08-btree-indexes](../../database/08-btree-indexes/2-summary.md)
 - **무차별 내적·코사인** — 비용 식과 정규화는 [math/13](../../math/13-linear-algebra-essentials/2-summary.md). 고차원에서 KD 트리가 무너지는 이유는 [data-structure/25-spatial-index](../../data-structure/25-spatial-index/2-summary.md).
 
