@@ -192,7 +192,7 @@ gcc -O2 -fprofile-use -fprofile-partial-training -c pgo.c ...   # 비대표 훈�
 
 ### 1. 빌드 설정을 고르는 순서
 
-1. **배포 바이너리에서 디버그 정보를 분리한다.** 가장 싸고 효과가 크다(실험 4: 약 79%).
+1. **배포 바이너리에서 디버그 정보를 분리한다.** 가장 싸고 효과가 크다(실험 4: 심볼까지 strip해 약 79%).
 2. **링크 단계 데드 코드 제거**(`-ffunction-sections -fdata-sections -Wl,--gc-sections`). 빌드 비용이 거의 없다.
 3. **LTO**: 릴리스 빌드에만. 큰 코드베이스면 ThinLTO(clang)나 `-flto=auto`·분할(gcc)로 링크 병렬화. 링크 시간·메모리를 CI 지표로 남긴다.
 4. **PGO**: 운영과 같은 경로를 지나는 훈련 입력을 만들 수 있을 때만. 못 만들면 `-fprofile-partial-training`(gcc)을 검토한다.
