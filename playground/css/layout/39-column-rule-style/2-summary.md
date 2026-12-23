@@ -236,7 +236,7 @@ inset / outset  → 입체 선 (구분선에서는 ridge / groove 와 같게 그
 ## 더 들어가면
 
 - 세 속성을 한 줄로 묶는 단축 속성 `column-rule` 이 있다 — 예: `column-rule: 2px dashed #3b82f6;`
-- 모양이 `none` 이나 `hidden` 이면 `column-rule-width` 의 쓰이는 두께가 0 이 된다. 계산값까지 0 으로 만들던 특례는 2024-05 후보 권고 뒤의 판에서 빠졌다 — Chrome 159 에서도 모양 없이 `3px` 를 준 요소의 계산값은 `3px` 다.
+- 모양이 `none` 이나 `hidden` 이면 `column-rule-width` 의 쓰이는 두께가 0 이 된다. 계산값까지 0 으로 만들던 특례는 2024-05 후보 권고까지 있었고 그 뒤의 편집자 초안에서 빠졌다 — Chrome 159 에서도 모양 없이 `3px` 를 준 요소의 계산값은 `3px` 다.
 - 구분선은 `column-gap` 의 가운데에 그려지고, 선 자체가 열 사이 공간을 더 차지하지 않는다.
 - 표의 합쳐진 테두리(`border-collapse: collapse`)에서 `hidden` 은 겨루는 다른 테두리를 모두 누르지만, 열 구분선에는 겨룰 상대가 없어 `none` 과 차이가 드러나지 않는다.
 - `groove` · `ridge` · `inset` · `outset` 은 선의 폭을 밝은 색과 어두운 색으로 나눠 칠해 입체감을 내므로 굵기가 얇으면 효과가 드러나지 않는다 — Chrome 159 에서 1px 의 `groove` 는 `solid` 와 똑같이 한 색으로 그려졌고, 2px 부터 두 색으로 나뉘었다.
