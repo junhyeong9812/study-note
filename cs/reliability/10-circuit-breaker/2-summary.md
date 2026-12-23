@@ -115,7 +115,7 @@ t= 1321ms 반열림4       성공      state=OPEN
   → 반열림 4건 중 실패 2건(50%) >= 50%: OPEN
 ```
 
-- 관찰 1 — 9건째까지 실패가 5건(55%)이어도 열리지 않았다. 기록이 최소 10에 못 미쳤다. 10건째(성공)로 5/10 = 50%가 되자 열렸다. 비교는 **≥**다.
+- 관찰 1 — 9건째까지 실패가 5건(5/9 ≈ 56%)이어도 열리지 않았다. 기록이 최소 10에 못 미쳤다. 10건째(성공)로 5/10 = 50%가 되자 열렸다. 비교는 **≥**다.
 - 관찰 2 — 550ms를 기다린 뒤에도 상태는 OPEN이었다. 다음 호출이 HALF_OPEN 전이를 일으켰다.
 - 관찰 3 — 반열림은 **비율**로 판정한다. 4건 중 1건 실패(25%)면 닫히고, 2건(50%)이면 다시 열린다. 허용한 4건이 다 끝나야 판정한다(문서: "until all permitted calls have completed").
   - 참고: 원본 노트의 직접 구현은 "반열림에서 하나라도 실패하면 즉시 OPEN"이다. 그 구현에서는 맞지만, Resilience4j 2.x는 반열림 표본의 실패율로 판정한다(위 출력, 문서 「Failure rate and slow call rate thresholds」).
@@ -228,7 +228,7 @@ changes(resilience4j_circuitbreaker_state{name="recommendation",state="open"}[10
 ### 1. 임계값 과민 → 정상 서비스 차단 플래핑 (⚠ 커리큘럼)
 
 - 현상: 하류는 반쯤 살아 있는데(실패율 30%) 회로가 수십 ms마다 열렸다 닫힌다. 성공할 요청까지 막힌다.
-- 보이는 형태: 상태 전이 로그 `CLOSED→OPEN→HALF_OPEN→CLOSED`가 초 단위로 반복. `not_permitted` 수가 실제 호출보다 많다.
+- 보이는 형태: 상태 전이 로그 `CLOSED→OPEN→HALF_OPEN→CLOSED`가 짧은 주기로 반복(한 주기는 열림 대기 시간보다 짧을 수 없다 — 실험 D는 대기 50ms라 수십 ms마다, 대기가 초 단위면 초마다). `not_permitted` 수가 실제 호출보다 많다.
 - 원인: 창·최소 표본이 너무 작고 반열림 허용이 1건이다. 표본 몇 건의 운으로 열리고 닫힌다.
 
 (실험 D, Resilience4j 2.4.0, 실패율 30% 하류, 3초간 1ms마다 호출, 대기 50ms, 임계 50%, 2026-10-01 — 실행마다 다르다. 집필 3회·점검 3회 실행에서 창 4는 OPEN 전이 53~54회, 하류로 간 호출 251~314. 창 100은 점검 3회 모두 OPEN 0회)
@@ -291,7 +291,7 @@ changes(resilience4j_circuitbreaker_state{name="recommendation",state="open"}[10
 - 글·문서
   - Michael Nygard, 『Release It!』 2판(Pragmatic, 2018) 「Stability Patterns」 장의 Circuit Breaker 절 — pragprog 목차로 절 위치만 확인, 본문은 열람하지 못했다 [?] <https://pragprog.com/titles/mnee2/release-it-second-edition/>
   - Martin Fowler, "CircuitBreaker", 2014-03-06 — Nygard가 대중화, 실패 임계·half open 시험 호출 <https://martinfowler.com/bliki/CircuitBreaker.html>
-  - Resilience4j CircuitBreaker 문서(상태 6개, 창 구현, 설정 기본값 표, AtomicReference·호출 비동기화) <https://resilience4j.readme.io/docs/circuitbreaker> · Spring Boot 애스펙트 순서 <https://resilience4j.readme.io/docs/getting-started-3>
+  - Resilience4j CircuitBreaker 문서(상태 6개, 창 구현, 설정 기본값 표, 상태는 AtomicReference에 두고 함수 호출은 동기화하지 않음) <https://resilience4j.readme.io/docs/circuitbreaker> · Spring Boot 애스펙트 순서 <https://resilience4j.readme.io/docs/getting-started-3>
   - Marc Brooker, "Timeouts, retries, and backoff with jitter", Amazon Builders' Library — 브레이커의 modal behavior 비판 <https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/>
   - Envoy "Circuit breaking" 아키텍처 문서·`circuit_breaker.proto`(기본 1024, max_retries 3) <https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking>
 - 실험 목록 (코드: scratchpad `rel/06/e10/Cb.java`, Resilience4j 2.4.0 + slf4j-api 1.7.30 jar를 Maven Central에서 받음, JDK 21 temurin `--cpus=2`)
