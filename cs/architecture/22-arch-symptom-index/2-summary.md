@@ -319,7 +319,7 @@ exit=135
 | 한가할 때도 코어 수만큼 CPU 사용, `cpu.stat`의 `nr_throttled` 증가 | busy polling·스핀 대기 | 폴링 설정, 소비자 스레드의 CPU | [15-4](../15-io-devices-interrupts-dma/2-summary.md) |
 | 저부하 p50이 오히려 높고 NIC 인터럽트 수는 크게 줄음 | 병합 대기 시간이 지연에 더해짐 | `ethtool -c <if>`의 `rx-usecs`·adaptive | [15-5](../15-io-devices-interrupts-dma/2-summary.md) |
 
-- SSD 톱니는 이 영역 leaf가 아니라 [systems/nand-flash](../../systems/nand-flash/2-summary.md)(커리큘럼 17 자리)가 메커니즘을 맡는다. 그 노트도 스파이크의 크기를 "페이지 읽기는 수십 µs, 블록 지우기는 수 ms(OSTEP 44장)"까지만 적고, 실제 폭은 장치마다 다르다고 둔다. 이 색인도 OSTEP 44.4·44.8의 정성적 서술(지우기가 수 ms, GC는 비쌈)까지만 근거로 쓴다.
+- SSD 톱니는 이 영역 leaf가 아니라 [systems/nand-flash](../../systems/nand-flash/2-summary.md)(커리큘럼 17 자리)가 메커니즘을 맡는다. 그 노트도 스파이크의 크기를 "페이지 읽기는 수십 µs인데 블록 지우기는 수 ms"(OSTEP 44장)까지만 적고, 실제 폭은 장치마다 다르다고 둔다. 이 색인도 OSTEP 44.4·44.8의 정성적 서술(지우기가 수 ms, GC는 비쌈)까지만 근거로 쓴다.
 - 쓰기 증폭을 줄이는 쪽(순차 append·세그먼트 통째 삭제·TRIM·여유 공간)이 톱니를 줄이는 방향이라는 것은 nand-flash §8·§10의 설명이다. 이 호스트에서 톱니를 재현하지는 않았다(장시간 쓰기 부하가 실험 상한을 넘는다).
 
 ### 9. 가끔 멈추거나 가끔 틀린다 — 일관성·회로·투기 실행

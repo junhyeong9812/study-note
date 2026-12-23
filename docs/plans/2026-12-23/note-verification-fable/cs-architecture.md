@@ -495,8 +495,8 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary.md:322 | 낡음 | "그 노트의 "평소 100µs가 GC와 겹치면 수 ms" 같은 수치는 그 노트 안에서 출처가 밝혀져 있지 않다. 이 색인은 …" → "그 노트도 스파이크의 크기를 "페이지 읽기는 수십 µs, 블록 지우기는 수 ms(OSTEP 44장)"까지만 적고, 실제 폭은 장치마다 다르다고 둔다. 이 색인도 …" — `systems/nand-flash` 가 그 사이 고쳐져 그 문장이 없다(지금의 §8 은 OSTEP 44장을 달고 "실제 스파이크 폭은 장치마다 다름 `[?]`"으로 적는다) | `cs/systems/nand-flash/2-summary.md` 151행 · OSTEP 44.4 "10s of microseconds" · "a few milliseconds"(`ostep-file-ssd.txt`) | 고침 |
-| 3-answer.md:64(질문 8) | 낡음 | "그 노트의 "100µs → 수 ms" 같은 수치는 출처가 밝혀져 있지 않아 이 색인의 근거로 쓰지 않았다." → "그 노트도 스파이크의 크기는 같은 OSTEP 44장의 "읽기 수십 µs, 지우기 수 ms"까지만 적는다(실제 폭은 장치마다 다르다)." | 위와 같다 | 고침 |
+| 2-summary.md:322 | 낡음 | "그 노트의 "평소 100µs가 GC와 겹치면 수 ms" 같은 수치는 그 노트 안에서 출처가 밝혀져 있지 않다. 이 색인은 …" → "그 노트도 스파이크의 크기를 "페이지 읽기는 수십 µs인데 블록 지우기는 수 ms"(OSTEP 44장)까지만 적고, 실제 폭은 장치마다 다르다고 둔다. 이 색인도 …" — `systems/nand-flash` 가 그 사이 고쳐져 그 문장이 없다(지금의 §8 은 OSTEP 44장을 달고 "실제 스파이크 폭은 장치마다 다름 `[?]`"으로 적는다) | `cs/systems/nand-flash/2-summary.md` 151행 · OSTEP 44.4 "10s of microseconds" · "a few milliseconds"(`ostep-file-ssd.txt`) | 고침 |
+| 3-answer.md:64(질문 8) | 낡음 | "그 노트의 "100µs → 수 ms" 같은 수치는 출처가 밝혀져 있지 않아 이 색인의 근거로 쓰지 않았다." → "그 노트도 스파이크의 크기는 같은 OSTEP 44장을 달아 "페이지 읽기는 수십 µs인데 블록 지우기는 수 ms"까지만 적는다(실제 폭은 장치마다 다르다)." | 위와 같다 | 고침 |
 | 2-summary.md:357 | 이해 | "database/56(`1366`·`1292` 등 DB 오류 코드)" → "(`1292` 등 DB 오류 코드)" — `database/56` 에는 1366 이 없다(1366 은 이 영역의 04-4 에 있다) | `cs/database/56-db-symptom-index/2-summary.md` 를 읽음(1292 는 109행) | 고침 |
 | 2-summary.md:147 | 구조 | "오래 켜 둔 장비만 고장(248일 등) → 02-4 · 23 사건 5" — 23번의 사건 5 는 2038년(가동 시간과 무관한 날짜)이고, "오래 켜 두면 드러난다"는 사건 1(Patriot)이다(23번도 사건 1 에서 02-4 를 가리킨다). "23 사건 1 · 5"로 적으면 맞물린다 | 23번 정리 글 131 · 304행 | 제안 |
 
@@ -507,6 +507,7 @@
   - bash 매뉴얼 Exit Status "Bash uses the value 128+N as the exit status" · signal(7) 의 번호(SIGILL 4 · SIGBUS 7, MIPS 는 다름) · execve(2) 의 `ENOEXEC` · iostat(1) 의 await("time spent by the requests in queue and the time spent servicing them") · Clang UBSan 문서의 `unsigned-integer-overflow` · `implicit-integer-sign-change` · Ada RM 4.6 의 `Constraint_Error` · JLS §12.8 · CS:APP 8.5 Signals.
   - 다시 돌린 것(gcc 13.3.0 `-O0` · bash `LC_ALL=C`): `sig.c` 세 경우의 메시지와 exit 139 · 132 · 135 가 글의 출력과 글자까지 같다 · `ud2` 하나. 이 기계의 `discard_max_bytes` 2199023255040 · `rotational` 0 · `fstrim.timer` enabled · `ext4 rw,relatime`.
 - 질문 · 정답: 아홉 모두 정리 글로 풀린다. 정답 8 의 한 줄(위 표)만 고쳤다.
+- 교차 대조: 322행과 정답 8 이 따옴표로 옮긴 nand-flash 의 대목을 그 글 151행의 글자 그대로("페이지 읽기는 수십 µs인데 블록 지우기는 수 ms")로 맞췄다(처음 고친 문장은 따옴표 안을 줄여 옮겼다).
 
 ### 23-arch-incidents
 
