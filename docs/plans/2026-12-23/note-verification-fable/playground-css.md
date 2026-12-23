@@ -901,3 +901,126 @@
 - 원본 데이터의 값 풀이에서 **경계(이상 · 초과)와 양 끝 값**을 명세의 문장과 대조한다(`shape-image-threshold` 는 초과라서 `1.0` 이 빈 도형이다).
 - 정렬 속성(`place-*` · `align-*` · `justify-*`)의 "애니메이션 불가"도 명세에서는 불연속이다. 보통의 `transition` 은 전환을 만들지 않고, 키프레임에서는 절반 지점에서 넘어간다.
 - **초안에서 빠지거나 이름이 바뀐 속성**을 다루는 주제가 있다(`masonry-auto-flow`). 속성 이름을 지금의 편집자 초안과 공개 작업 초안에서 찾아 0번이면 CSSWG 이슈의 "RESOLVED" 줄과 옛 초안 원문(`w3c/csswg-drafts` 의 지난 커밋)으로 내력을 확인한다. Firefox 의 플래그 이름은 소스의 설정 목록에서 찾는다.
+
+## 묶음 08 (layout 20 · 21 · 34 · 35 · 37) — 기준 `a99b3add1`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 생성 문서 `--check` 통과. 검사기 테스트 387 · sync 테스트 35 통과. 이 주제들에는 `4-study.md` 가 없어 세 파일씩 봤다.
+
+이 묶음에서 새로 받은 출처: CSS Overflow 3 편집자 초안 <https://drafts.csswg.org/css-overflow-3/>(앞서 받은 것) · CSS Overflow 4 <https://drafts.csswg.org/css-overflow-4/> · CSS Multi-column Layout 1 편집자 초안 <https://drafts.csswg.org/css-multicol-1/> · Level 2 <https://drafts.csswg.org/css-multicol-2/> · CSS Gap Decorations 1 편집자 초안(2026-12-18 판) <https://drafts.csswg.org/css-gaps-1/> · CSS Backgrounds 3 · CSS Values 4(앞서 받은 것) · MDN 호환 자료 `css/properties/` 의 `overflow-inline` · `overflow-block` · `overflow-x` · `overflow-clip-margin` · `scrollbar-gutter` · `column-count` · `column-width` · `columns` · `column-rule` 과 그 낱낱의 속성 셋 · `column-gap` · `column-fill` · `column-span`. 받아 둔 원문은 저장소에 싣지 않았다.
+
+글의 예제는 "실행하지 않음"이라 밝힌 것이라 글의 실행 기록은 손대지 않았다. 고친 문장과 질문의 답은 작은 페이지를 Chrome 159 에서 열어 쟀다 — 계산값(`getComputedStyle`), 스크롤 크기(`scrollWidth` · `clientWidth`), 열 조각의 위치와 폭(`getClientRects()`), `CSS.supports()`, 구분선의 자리(화면 그림의 빨간 픽셀이 놓인 x 범위). 아래 표의 "Chrome 159 에서 잰 값"이 그것이다. 다른 브라우저는 재지 않았다.
+
+### layout/20-overflow-inline
+
+본 것: `2-summary.md` 238줄 · `1-question.md` 107줄 · `3-answer.md` 158줄(503줄).
+
+대조한 출처: CSS Overflow 3 「Managing Overflow: the overflow-x, overflow-y, and overflow properties」 · 「Reserving space for the scrollbar」 · MDN 호환 자료 `overflow-inline.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:194 · 238 | 낡음 | "브라우저 범위 — 원본에 정보 없음 (확인 필요)" · "지원하는 브라우저가 많지 않다고 알려져 있어" → Chrome 135 · Firefox 69 · Safari 26 부터(`clip` 값은 Firefox 81 부터 · 2026-12 확인). 오래 Firefox 만 지원하다가 Chrome · Safari 에 들어왔다 | `overflow-inline.json` 의 `version_added`(Chrome 135 · Firefox 69 · Safari 26, `clip` 은 Firefox 81) · Chrome 159 에서 `CSS.supports('overflow-inline', 'auto')` 참 | 고침 |
+| `2-summary.md`:128 · 191 | 사실 | "애니메이션 안 됨"에 "명세의 표기는 「불연속」 — 두 값 사이에 중간 값이 없다"를 덧붙이고 보장 표에 명세 이름(CSS Overflow 3)을 적음 | "Animation type: discrete" · Chrome 159 에서 잰 값(`transition: all 1s` 를 건 상자의 `overflow-block` 을 바꿔도 전환이 0개, 값은 바로 바뀜) | 고침 |
+| `2-summary.md`:236 | 사실 | "`visible` 쪽이 `auto` 로 계산된다고 알려져 있다 (확인 필요)" → 확인 표시를 떼고 "`overflow-inline: auto` 만 적어도 블록 방향의 계산값이 `auto`"를 덧붙임 | "if the other axis specifies a scrollable value, a specified value of visible computes to auto" · "The scroll, auto, and hidden values are known as the scrollable values" · Chrome 159 의 계산값(`overflow-inline: auto` 만 준 상자가 `overflow-x: auto` · `overflow-y: auto`, `hidden` 만 준 상자는 `hidden` · `auto`, `clip` 만 준 상자는 `clip` · `visible`) | 고침 |
+| `2-summary.md`:237 | 사실 | `hidden` 은 스크립트 스크롤이 남고 `clip` 은 막는다 (확인 필요) → 확인 표시를 떼고 잰 값을 덧붙임 | "However, the content must still be scrollable programmatically" · "overflow: clip forbids scrolling entirely, through any mechanism" · Chrome 159 에서 잰 값(`scrollLeft = 50` 뒤 `hidden` 은 50, `clip` 은 0) | 고침 |
+| `2-summary.md`:193 · 235 | 사실 | 스크롤바의 모양 · 짝 속성 `overflow-block` 의 (확인 필요) → 확인 표시를 뗌 | "the appearance and size of the scrollbar, and whether scrollbars appear on the start or end edge of the box, is UA defined" · 속성 정의의 이름 줄 "overflow-x, overflow-y, overflow-block, overflow-inline" | 고침 |
+| `2-summary.md`:63 | 이해 | "`nowrap` 이 없으면 … 인라인 방향으로는 넘치지 않는다"에 조건을 덧붙임 — 줄을 바꿀 자리가 있는 보통의 글일 때다(띄어쓰기 없이 이어진 긴 영문 낱말은 `nowrap` 없이도 넘친다) | Chrome 159 에서 잰 값(200px 상자에 알파벳 78자를 띄어쓰기 없이 넣으면 내용의 폭 656px · 보이는 폭 200px). 질문 2 는 "띄어쓰기가 있는 … 문장"이라 답이 그대로다 | 고침 |
+| `2-summary.md`:92 | 사실 | 데모의 「보이는 것」 "(코드에서 읽은 것 — 렌더 실측 아님)" → Chrome 159 에서 확인 | Chrome 159 에서 잰 값(데모의 상자 — 내용의 폭 315px · 보이는 폭 216px) | 고침 |
+| `2-summary.md`:147 ~ 153 | 구조(제안) | 값 표의 `hidden` 줄에 "스크립트로는 스크롤된다"를 올리는 안 — 지금은 `clip` 줄의 "스크롤 불가"만 있어 `hidden` 과의 차이가 「더 들어가면」까지 가야 풀린다(21 의 정리 글은 본문에 적는다) | 위의 `hidden` · `clip` 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 기본값 `visible` · 상속 안 됨("Inherited: no") · 다섯 값 · 수평 쓰기에서 `overflow-x` 와 한 짝("These four properties form a logical property group") · `scroll` 은 넘치지 않아도 스크롤바 자리가 있고 `auto` 는 없는 것(Chrome 159 — 같은 내용의 상자 높이가 39px 과 24px) · 세로쓰기 상자가 세로로 스크롤되는 것(내용 331px · 보이는 높이 200px) · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### layout/21-overflow-block
+
+본 것: `2-summary.md` 228줄 · `1-question.md` 101줄 · `3-answer.md` 160줄(489줄).
+
+대조한 출처: CSS Overflow 3 의 같은 절 · 「Expanding Clipping Bounds: the overflow-clip-margin property」 · 「Reserving space for the scrollbar: the scrollbar-gutter property」 · MDN 호환 자료 `overflow-block.json` · `overflow-clip-margin.json` · `scrollbar-gutter.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:226 | 사실 · 낡음 | "`overflow-clip-margin` 으로 … 넓힐 수 있다고 한다 (확인 필요)" → 확인 표시를 떼고, 스크롤 컨테이너에서는 넓어지지 않는다는 것과 지원 범위(Chrome 90 · Firefox 102 부터, Safari 는 아직)를 덧붙임 | "This property defines the overflow clip edge of the box" · "If the box is a scroll container (whether single or dual-axis): the overflow clip edge is clamped to stay within the element’s padding box." · `overflow-clip-margin.json`(Safari `false`) | 고침 |
+| `2-summary.md`:228 | 사실 · 낡음 | "`scrollbar-gutter` 로 자리를 미리 잡아 두는 방법도 있다 (확인 필요)" → 값(`stable`)을 적고, 이 속성이 다루는 것이 인라인 방향 양 끝의 스크롤바(가로쓰기의 세로 스크롤바) 자리뿐이라는 것과 지원 범위(Chrome 94 · Firefox 97 · Safari 18.2)를 덧붙임 | "Value: auto \| stable && both-edges?" · "This property affects the presence of scrollbar gutters placed at the inline start edge or inline end edge of the box. The presence of a scrollbar gutter at the block start edge and block end edge of the box cannot be controlled in this level" · `scrollbar-gutter.json` | 고침 |
+| `2-summary.md`:225 | 사실 | "`visible` 쪽은 `auto` 로 계산된다고 한다 (확인 필요)" → 확인 표시를 뗌 | 20 의 같은 대목 · Chrome 159 의 계산값(`overflow-block: scroll` 만 준 세로쓰기 상자가 `overflow-x: scroll` · `overflow-y: auto`) | 고침 |
+| `2-summary.md`:146 · 183, `3-answer.md`:60 | 사실 | "애니메이션 가능하지 않다" · "원본 재료에 「애니메이션 가능: 아니오」"에 "명세의 표기는 「불연속」 — 두 값 사이에 중간 값이 없다"를 덧붙임 | "Animation type: discrete" · Chrome 159 에서 잰 값(전환 0개) | 고침 |
+| `2-summary.md`:117 · 186 | 사실 | 데모의 「보이는 것」 "(코드에서 읽은 것 — 렌더 실측 아님)" → Chrome 159 에서 확인 · 스크롤바의 모양 줄에 "(명세가 브라우저에 맡긴다)" | Chrome 159 에서 잰 값(데모의 상자 — 내용의 높이 136px · 보이는 높이 76px, `height` 를 지우면 둘 다 136px 이라 스크롤이 없다) · 20 의 스크롤바 대목 | 고침 |
+| `3-answer.md`:58 | 구조(제안) | 정답 7 의 제목 "바꿀 수 없다 — 애니메이션 가능한 속성이 아니다"는 명세의 표기(불연속)와 말이 다르다 — 제목은 고치지 못해 본문에서 풀었다. "서서히는 바꿀 수 없다 — 중간 값이 없다"로 바꾸는 안 | 위의 "Animation type: discrete" | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `hidden` 상자가 스크롤 컨테이너인 것("They cause the box to be a scroll container") · `clip` 이 스크립트 스크롤도 막는 것 · 가로쓰기에서 `overflow-y`, 세로쓰기에서 `overflow-x` 자리 · 지원 범위의 줄(185 · 227 — 판 번호 Chrome 135 · Firefox 69 · Safari 26 은 호환 자료와 맞는다. "2025년 9월"이라는 날짜는 이번에 따로 대조하지 않았다) · 질문 1 ~ 8 의 답(2번 — `scroll` 만 준 세로쓰기 상자는 내용이 짧아도 가로 스크롤바 자리 15px 이 잡힌다).
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### layout/34-column-count
+
+본 것: `2-summary.md` 216줄 · `1-question.md` 103줄 · `3-answer.md` 166줄(485줄).
+
+대조한 출처: CSS Multi-column Layout 1 「The Number of Columns: the column-count property」 · 「The Pseudo-algorithm」 · 「Column Gaps and Rules」 · 「Column Balancing: the column-fill property」 · CSS Values 4 「Computation and Combination of `<integer>`」 · MDN 호환 자료.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:87 · 121 | 사실 | "`column-width: 200px` → 200px 이상 열이 들어가는 만큼" · 주석 "열은 200px 이상" → "200px 열이 들어가는 만큼(컨테이너가 더 좁으면 좁은 한 열)" · "바라는 열 너비 200px" — 열은 200px 보다 좁아질 수 있다 | "describes the optimal column width. The actual column width may be wider (to fill the available space), or narrower (only if the available space is smaller than the specified column width)." · Chrome 159 에서 잰 값(120px 상자에 `column-width: 150px` — 한 열 · 폭 120px). 35 의 정리 글과도 어긋나 있었다 | 고침 |
+| `2-summary.md`:155, `3-answer.md`:64 | 사실 | "허용되지 않는 값 … 기본값 `auto` 가 남는다 (원본에 근거 없음 — 추론)" → 근거를 적음 | "Value: auto \| `<integer [1,∞]>`" · "Values must be greater than 0." · Chrome 159 에서 `CSS.supports('column-count', …)` 가 `0` · `2.5` · `-1` 에 거짓 | 고침 |
+| `2-summary.md`:213 | 사실 | 열 수의 식 (확인 필요) → 명세의 식대로 `max(1, …)` 을 넣고 확인 표시를 뗌 | "(09) N := min(column-count, max(1, (10) floor((U + column-gap)/(column-width + column-gap))))" · Chrome 159 에서 잰 값(`column-width: 200px` · `column-count: 3` — 1000px 은 3열(폭 322.7px), 500px 은 2열(242px), 300px 은 1열(300px) · `column-count: 2` 에 1000px 은 2열) | 고침 |
+| `2-summary.md`:212 | 사실 | "`normal` 이 쓰이고, 보통 `1em` 정도가 된다 (확인 필요)" → "그 값은 `1em` 이다" | "In a multi-column formatting context the used value of normal for the column-gap property is 1em." · 바뀐 내력 "Changed the value of normal for column-gap to be 1em, rather than a UA-specified length with a suggestion of 1em." | 고침 |
+| `2-summary.md`:211 · 214 · 215 · 216 · 174 | 사실 | `column-fill` 의 기본값 · 정수 애니메이션의 반올림 · `columns` · `column-rule` 과 `column-span: all` 의 (확인 필요) → 확인 표시를 뗌. 보장 표의 "브라우저마다 다를 수 있다 (확인 필요)"는 명세의 문장을 붙임 | `column-fill` "Initial: balance" · `column-count` "Animation type: by computed value" · css-values-4 "the result is converted to an `<integer>` by rounding to the nearest integer" · `columns` "Value: `<'column-width'>` \|\| `<'column-count'>`" · `column-span` "Value: none \| all" · "If columns are balanced, user agents should try to minimize variations in column height" | 고침 |
+| `2-summary.md`:70 | 사실 | 220px 의 예에 잰 값을 덧붙임 | "(11) W := max(0, (U + column-gap)/N - column-gap)" · Chrome 159 에서 잰 값(700px · 3열 · 간격 20px — 열 폭 220px, 왼쪽 끝 0 · 240 · 480px) | 고침 |
+| `2-summary.md`:100 | 구조(제안) | (3)의 "200px 열이 4개 이상 들어가도"는 1000px 에서 정확히 4개다(간격 `1em`) — "4개가 들어가도"로 좁히는 안. 틀린 것은 아니라 고치지 않았다 | 위의 식(`floor(1016 ÷ 216) = 4`) | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 다단 컨테이너의 조건(`column-width` 나 `column-count` 가 `auto` 가 아닐 때 — 식의 (01) ~ (02)) · 상속 안 됨 · 애니메이션 가능 · 첫 문단의 위 여백이 접히지 않는 것(명세의 예 "The margin above the first paragraph has not collapsed" · Chrome 159 — 안쪽 여백 16px 에 문단 여백 16px 이 더해져 32px 아래에서 시작) · 질문 8 의 카드 차례(Chrome 159 — 3단에 나뉘지 않는 카드 여섯이 1 · 2 / 3 · 4 / 5 · 6) · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### layout/35-column-width
+
+본 것: `2-summary.md` 222줄 · `1-question.md` 97줄 · `3-answer.md` 157줄(476줄).
+
+대조한 출처: CSS Multi-column Layout 1 「The Inline Size of Columns: the column-width property」 · 「The Pseudo-algorithm」 · 바뀐 내력 · MDN 호환 자료.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:133 · 143 · 167 ~ 169 | 사실 | "양수만 된다" · "0 이하 … 는 허용 값이 아니다" · "길이는 양수만 된다 / 허용되지 않는 값이면 선언이 무시되고" → 음수만 허용되지 않고, `0` 은 문법으로 받으며 쓰이는 값이 1px 로 올려 잡혀 실처럼 가는 열이 생긴다 | "Value: auto \| `<length [0,∞]>`" · "Negative values are not allowed. Used values will be clamped to a minimum of 1px." · 바뀐 내력 "Clarified that negative values are not allowed for column-width, and that while 0 may be specified, used values will be clamped to a minimum of 1px." · Chrome 159 에서 잰 값(`CSS.supports('column-width', '0')` 참 · `'-100px'` · `'10%'` 거짓 · 400px 상자의 `column-width: 0` — 계산값 `0px`, 열 폭 약 1.3px) | 고침 |
+| `1-question.md`:34 · 36 | 질문정답 | 질문 5 의 이름 "0 이나 음수" · "`-100px` 처럼 양수가 아닌 길이를 주면" → "음수 길이" · "`-100px` 처럼 음수 길이를 주면" — `0` 은 선언이 무시되지 않아 정답("선언이 무시되고 `auto` 로 남는다")과 어긋난다 | 위와 같음 | 고침 |
+| `3-answer.md`:50 | 질문정답 | 정답 5 "길이 값은 양수만 허용된다" → "음수 길이는 허용되지 않는다(`0` 은 문법으로는 받으므로 이 답에 들지 않는다)" | 위와 같음 | 고침 |
+| `2-summary.md`:182 · 219 ~ 223 | 사실 | 열 수 · 열 폭의 식 · 400px 의 예 · `column-count` 가 상한 · `columns` · 애니메이션의 (확인 필요) → 확인 표시를 뗌(식에 "`column-count` 가 `auto` 일 때"를, 예에 잰 값을 덧붙임) | "(06) N := max(1, (07) floor((U + column-gap)/(column-width + column-gap)))" · "(11) W := max(0, (U + column-gap)/N - column-gap)" · "If both column-width and column-count have non-auto values, the integer value describes the maximum number of columns." · "Animation type: by computed value type" · Chrome 159 에서 잰 값(400px · `150px` · 간격 20px — 열 폭 190px · `CSS.supports('columns', '150px 3')` 참) | 고침 |
+| `2-summary.md`:165 | 구조(제안) | 「어디서 틀리나 4」의 제목 "음수 · 0 을 준다"는 둘을 한데 묶는다 — 제목은 고치지 못해 본문에서 갈랐다. "음수를 준다"로 바꾸는 안 | 위의 `0` 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 이상적 너비 — 넓어지거나 좁아진다(위의 "optimal column width" 대목 · Chrome 159 — 120px 상자에서 한 열 · 120px) · `auto` 의 뜻("the column width will be determined by other properties") · 기본값 · 상속 안 됨 · 질문 1 ~ 4 · 6 ~ 8 의 답.
+
+갈래별 수: 사실 2 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### layout/37-column-rule
+
+본 것: `2-summary.md` 253줄 · `1-question.md` 98줄 · `3-answer.md` 163줄(514줄).
+
+대조한 출처: CSS Multi-column Layout 1 「Column Gaps and Rules」 · `column-rule-color` · `column-rule-style` · `column-rule-width` · `column-rule` 의 속성 정의 · CSS Gap Decorations 1 「Gap decoration color / style / width」 · CSS Backgrounds 3 의 `<line-width>` · MDN 호환 자료.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:207 | 낡음 | "`medium` 이 정확히 몇 px 인가 — 명세가 고정하지 않는다 — 브라우저가 정한다 (확인 필요)" → "3px 과 같다(`thin` 은 1px, `thick` 은 5px). 옛 CSS 2 는 브라우저에 맡겼다" | css-backgrounds-3 "The thin, medium, and thick keywords are equivalent to 1px, 3px, and 5px, respectively." · `column-rule-width` "Value: `<line-width>`" · Chrome 159 의 계산값(`column-rule: solid` — 두께 3px). 묶음 02 의 `border-*-width` 주제에서 고친 것과 같은 대목이다 | 고침 |
+| `2-summary.md`:133 · 168 · 206 | 사실 | "애니메이션 가능하다" → 두께와 색은 애니메이션 가능하고 스타일은 서서히 바뀌지 않는다(명세의 표기는 「불연속」) | `column-rule-width` · `column-rule-color` "Animation type: by computed value type" · `column-rule-style` "Animation type: discrete" · Chrome 159 에서 잰 값(`2px solid red` → `10px dashed blue` 에 `transition: all 1s` — 전환은 `column-rule-color` · `column-rule-width` 둘뿐) | 고침 |
+| `2-summary.md`:166 · 217 | 낡음 | "다단 레이아웃이 걸린 요소에 써야 의미가 있다" · "다단이 없으면 그릴 열 사이가 없다" → 새 초안이 그리드 · 플렉스 컨테이너의 간격에도 이 선을 그리게 넓혔고 Chrome 159 는 이미 그린다(다른 브라우저는 확인하지 못했다)를 덧붙임 | css-gaps-1 의 `column-rule-color` · `column-rule-style` "Applies to: grid containers, flex containers, multicol containers, and grid lanes containers" · Chrome 159 에서 잰 값(폭 300px · 간격 20px · `column-rule: 4px solid` 인 그리드 3열과 플렉스 3칸 모두 x 95 ~ 98 · 201 ~ 204 에 선 — 다단과 같은 자리) | 고침 |
+| `2-summary.md`:251 | 사실 | "선 두께가 `column-gap` 보다 넓으면 선이 열의 글자 위로 넘어가 겹칠 수 있다 (확인 필요)" → 선이 간격 밖으로 넘쳐 열과 겹치되, 선은 내용 아래에 깔린다 | "If a column rule is wider than its gap, the adjacent column boxes will overlap the rule" · "Column rules are painted just above the border of the multicol container." · Chrome 159 에서 잰 값(간격 10px · 선 30px — 반투명한 파란 배경의 열 안에서 선이 배경 아래로 비친다) | 고침 |
+| `2-summary.md`:253 | 사실 | "열이 비어 있는 자리에는 구분선을 그리지 않는다는 규칙이 있다 (확인 필요)" → "양쪽 열에 모두 내용이 있을 때만 그려진다 — 글이 짧아 첫 열만 차면 3단이어도 선이 하나도 없다" | "Column rules are only drawn between two columns that both have content." · Chrome 159 에서 잰 값(3단 가운데 첫 열만 찬 상자에는 선이 0개, 세 열이 다 찬 상자에는 2개) | 고침 |
+| `2-summary.md`:249 · 250 · 252 · 152, `3-answer.md`:67 | 사실 | 낱낱의 속성 이름 · 단축 속성이 뺀 자리를 기본값으로 되돌림 · 스타일 키워드의 (확인 필요) → 확인 표시를 뗌. 데모의 「보이는 것」과 정답 7 의 "(원본에 근거 없음 — 추론)"에 근거를 적음 | "This property is a shorthand for setting column-rule-width, column-rule-style, and column-rule-color … Omitted values are set to their initial values." · `column-rule-style` "Value: `<line-style>`" · Chrome 159 의 계산값(`column-rule-color: red` 뒤의 `column-rule: 2px solid` — 색이 글자색 `rgb(0, 0, 0)`) · 선의 자리(폭 300px · 3열 · 간격 20px · 선 4px — x 95 ~ 98 · 201 ~ 204, 간격의 한가운데) | 고침 |
+| `1-question.md` 6번 · `2-summary.md`:190 ~ 193 | 구조(제안) | 「어디서 틀리나 4」와 질문 6 은 "안쪽 `p` 에 걸면 선이 안 생긴다"를 상속으로 푼다 — 더 가까운 까닭은 `p` 가 열(간격)을 만든 요소가 아니라는 것이다(상속되는 속성이었어도 부모의 값이 자식으로 내려갈 뿐 거꾸로는 가지 않는다). 본문의 차례를 "선은 열을 만든 요소가 그린다"가 먼저 오게 바꾸는 안 | `column-rule-*` "Applies to: multicol containers" | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 선이 간격의 한가운데("A column rule is drawn in the middle of the column gap") · 공간을 차지하지 않음("Column rules do not take up space.") · `||` 의 뜻과 순서 바꿔 쓰기(`CSS.supports('column-rule', 'solid #3b82f6 2px')` 참) · 기본값 `medium` · `none` · `currentcolor` · 스타일을 빼면 `none`(계산값) · 색을 빼면 글자색(`color: #334155` 에서 `rgb(51, 65, 85)`) · 상속 안 됨 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 이 영역의 다음 묶음이 알아야 할 것(묶음 08 에서 더한 것)
+
+- **값 문법의 경계(`0` 을 받는가)** — 원본 데이터가 "양수만"이라 적은 길이 속성도 명세의 문법은 `[0,∞]` 일 수 있다(`column-width`). 속성 정의의 "Value" 줄을 그대로 대조하고 `CSS.supports()` 로 한 번 더 본다. 질문이 "0 이나 음수"처럼 둘을 묶었으면 정답과 어긋난다.
+- **다단 속성이 다른 초안으로 넓어졌다** — `column-rule` 계열은 CSS Gap Decorations 에서 그리드 · 플렉스에도 적용되고 값이 목록이 됐다. 38 ~ 40(`column-rule-width` · `-style` · `-color`)의 "다단에서만" · "값은 하나" 같은 문장을 그 초안과 대조한다. `medium` 의 px 도 같은 대목이다(3px).
+- 같은 속성을 다루는 이웃 주제끼리 풀이가 어긋난다(34 의 "열은 200px 이상"과 35 의 "최소 너비가 아니다"). 짝 주제를 함께 읽는다.
+- 구분선처럼 그려지는 것은 화면 그림의 픽셀로 잴 수 있다(선의 색을 한 가지로 두고 그 색이 놓인 x 범위를 읽는다).
