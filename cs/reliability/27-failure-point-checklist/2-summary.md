@@ -55,7 +55,7 @@ Google SRE 27장도 같은 이유로 출시 점검표(launch checklist)를 쓴�
    아웃박스     acks=all    복제·min.insync  처리 후 커밋+멱등  멱등 upsert·대사
 ```
 
-- 그림에 다 적지 못한 장치(원본 5칸 표): 칸 2의 멱등 프로듀서, 칸 3의 unclean 선출 금지와 "보존 기간 vs 소비자 최대 지연", 칸 4의 DLQ(dead letter queue — 거듭 실패하는 메시지를 따로 빼 두는 자리. Kafka에서는 DLT라고도 부른다).
+- 그림에 다 적지 못한 장치(원본 5칸 표): 칸 2의 멱등 프로듀서, 칸 3의 unclean 선출 금지와 "보존 기간 vs 소비자 최대 지연", 칸 4의 DLQ(dead letter queue — 거듭 실패하는 메시지를 따로 빼 두는 자리. 원본 표와 Spring Kafka는 DLT라고 적는다).
   - 보존 기간을 묻는 까닭: Kafka 설정 문서는 `retention.ms`를 소비자가 데이터를 얼마나 빨리 읽어야 하는지의 SLA라고 적는다. 소비자가 그보다 오래 밀리면 읽기 전에 메시지가 지워질 수 있다.
 
 - Kafka 4.1 기준 기본값(공식 설정 문서): 프로듀서 `acks=all`, `enable.idempotence`는 충돌하는 설정이 없으면 켜짐. 브로커·토픽 `min.insync.replicas=1`, `unclean.leader.election.enable=false`, `retention.ms=604800000`(7일). 소비자 `enable.auto.commit=true`.

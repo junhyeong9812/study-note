@@ -120,7 +120,7 @@ recPool.submit(call).get(200, TimeUnit.MILLISECONDS);   // TimeoutException → 
 2. **병목 자원 찾기**: 요청 스레드인가, 하류별 커넥션 풀인가, DB 커넥션인가. 벌크헤드는 병목과 같은 자리에 둔다.
 3. **칸 수**: Little's Law(도착률 × 정상 지연)에 여유를 두고, 아래 자원 수를 넘지 않게.
 4. **대기**: 기본은 대기 0(즉시 거절). 기다리면 실험 4처럼 스레드가 다시 묶인다.
-5. **거절 처리**: `BulkheadFullException` → 폴백·503. Resilience4j 기본 설정의 브레이커는 받은 예외를 모두 실패로 센다. 이 예외까지 세면 우리 쪽 칸이 찼을 뿐인데 하류 장애로 오인해 멀쩡한 하류의 회로를 연다. 그래서 `ignoreExceptions(BulkheadFullException.class)`로 빼거나, 브레이커가 이 예외를 받지 않게 배치한다(10).
+5. **거절 처리**: `BulkheadFullException` → 폴백·503. Resilience4j 기본 설정의 브레이커는 받은 예외를 모두 실패로 센다. 이 예외까지 세면 우리 쪽 칸이 찼을 뿐인데 하류 장애로 오인해, 거절이 쌓여 실패율이 임계를 넘을 때 멀쩡한 하류의 회로를 연다. 그래서 `ignoreExceptions(BulkheadFullException.class)`로 빼거나, 브레이커가 이 예외를 받지 않게 배치한다(10).
 6. **칸 안 시간 상한**: 하류 호출 타임아웃. 칸은 "몇 개"만 막지 "얼마나 오래"는 막지 않는다.
 
 ### 2. 코드 (Java, Resilience4j 2.x + 하류별 HTTP 클라이언트)

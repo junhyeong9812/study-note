@@ -89,7 +89,7 @@
 ```
 
 - 보정에는 **실행 이력**이 필요하다. "마지막으로 성공한 회차"를 기록에서 읽어야 빈칸을 안다. 1절의 ③(회차 선점 테이블)에 상태(RUNNING·SUCCEEDED·FAILED)를 같이 기록하면 이력이 된다(적용 2절 코드).
-  - 선점 행만으로는 성공을 알 수 없다. 선점 직후 죽으면 RUNNING 행이 남고, 유일 키 때문에 재선점도 막힌다. 그래서 오래된 RUNNING을 실패로 보고 다시 돌리는 복구 규칙을 따로 둔다(Spring Batch도 JVM이 갑자기 죽은 실행은 사람이 FAILED·ABANDONED로 바꿔 줘야 재시작할 수 있다고 적는다. 6.x 문서는 그런 실행을 `JobOperator.recover(…)`로 되살리는 API도 함께 적는다 — [31](../31-batch-job-restart-and-checkpoint/2-summary.md)). 아래 예시 `claim`은 `DO NOTHING`이라 FAILED 회차도 다시 선점하지 못한다. 재실행은 FAILED 행을 `UPDATE … SET status='RUNNING' WHERE status='FAILED'`로 가져가는 경로를 따로 둔다.
+  - 선점 행만으로는 성공을 알 수 없다. 선점 직후 죽으면 RUNNING 행이 남고, 유일 키 때문에 재선점도 막힌다. 그래서 오래된 RUNNING을 실패로 보고 다시 돌리는 복구 규칙을 따로 둔다(Spring Batch도 JVM이 갑자기 죽은 실행은 사람이 상태를 FAILED(재시작)나 ABANDONED(포기 — 재시작할 수 없다)로 바꿔 줘야 한다고 적는다. 6.x 문서는 그런 실행을 재시작할 수 있게 만드는 `JobOperator.recover(…)`도 함께 적는다 — [31](../31-batch-job-restart-and-checkpoint/2-summary.md)). 아래 예시 `claim`은 `DO NOTHING`이라 FAILED 회차도 다시 선점하지 못한다. 재실행은 FAILED 행을 `UPDATE … SET status='RUNNING' WHERE status='FAILED'`로 가져가는 경로를 따로 둔다.
 - 회복 직후는 가장 약한 순간이다. ①은 밀린 것을 한꺼번에 돌려 부하를 키운다(원본 10의 고정 주기 "몰아서"). 보정 실행에도 동시 실행 상한을 둔다.
 - 보정한 회차는 **그 회차의 시각으로** 계산해야 한다. 4번 회차를 지금 시각 기준 데이터로 돌리면 결과가 틀린다(입력 범위를 회차 키에서 계산한다).
 

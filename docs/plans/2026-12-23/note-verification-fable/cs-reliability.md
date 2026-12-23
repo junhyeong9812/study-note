@@ -573,7 +573,7 @@
 |---|---|---|---|---|
 | `2-summary.md`:137 | 이해 | "탐지 규칙도 TTM의 일부다." → "탐지 규칙도 피해 구간(TTD + TTM)의 길이를 정한다." | 같은 글의 시간축 그림(§1)과 :134 가 TTM 을 "탐지 → 완화"로 정한다. 탐지 규칙이 흔드는 것은 그 앞의 TTD 다(이 관찰이 말하는 것도 TTD 의 46 ~ 378ms). 그림의 "사용자가 피해를 보는 구간"이 TTD + TTM 이다 | 고침 |
 | `2-summary.md`:288 | 이해 | "— "사용자 가시 저하"의 베이스라인" → "— "사용자 가시 저하"를 가르는 기준(SLO)" | SLO 는 비교해 볼 앞선 측정값(베이스라인)이 아니라 저하를 판정하는 기준이다. 낱말 바꾸기(기준선 → 베이스라인)가 뜻이 다른 자리에 남긴 것으로 보인다 | 고침 |
-| `2-summary.md`:64 | 질문정답 | "무딘 도구라 다른 방해를 낳을 수 있다" → "무딘 도구라 정밀한 수정보다 영향이 넓고, 다른 방해를 낳을 수 있다" | 정답 4 의 대가 "정밀한 수정보다 영향이 넓다"가 정리 글에 없었다. 원문: "generic mitigations are blunt instruments and may cause other disruptions to the service. However, while they may have broader impact than a precise solution, …" — <https://sre.google/workbook/incident-response/> | 고침 |
+| `2-summary.md`:64 | 질문정답 | "무딘 도구라 다른 방해를 낳을 수 있다" → "무딘 도구라 정밀한 수정보다 영향이 넓을 수 있고, 다른 방해를 낳을 수 있다" | 정답 4 의 대가 "정밀한 수정보다 영향이 넓다"가 정리 글에 없었다. 원문도 "may" 로 적는다: "generic mitigations are blunt instruments and may cause other disruptions to the service. However, while they may have broader impact than a precise solution, …" — <https://sre.google/workbook/incident-response/> | 고침 |
 | `2-summary.md`:170 | 질문정답 | "… (UTC·출처)를 적는다." → "… (UTC·출처)를 적고, 몇 초 차이의 순서는 단정하지 않는다." | 정답 10 의 "몇 초 차이의 순서는 단정하지 않는다"가 정리 글에 없었다. 정답의 글을 옮긴 것이다 | 고침 |
 
 - 문장 다듬기: 0줄.
@@ -590,7 +590,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:58 ~ 59(새 줄) | 질문정답 | 5칸 그림 아래에 "그림에 다 적지 못한 장치(원본 5칸 표): 칸 2의 멱등 프로듀서, 칸 3의 unclean 선출 금지와 "보존 기간 vs 소비자 최대 지연", 칸 4의 DLQ(…)" 와 "보존 기간을 묻는 까닭: Kafka 설정 문서는 `retention.ms`를 소비자가 데이터를 얼마나 빨리 읽어야 하는지의 SLA라고 적는다. 소비자가 그보다 오래 밀리면 읽기 전에 메시지가 지워질 수 있다." 를 더함 | 정답 7 의 "보존 기간 vs 소비자 최대 지연"과 정답 10 의 "DLQ"가 정리 글에 없었다(그림에는 칸마다 장치 하나씩만 있다). 원본 `engineering/failure-point-checklist` 의 5칸 표에 같은 장치가 있다. 보존 기간의 까닭은 Kafka 4.1 Topic Configs 의 `retention.ms`: "This represents an SLA on how soon consumers must read their data." — <https://kafka.apache.org/41/configuration/topic-configs/> | 고침 |
+| `2-summary.md`:58 ~ 59(새 줄) | 질문정답 | 5칸 그림 아래에 "그림에 다 적지 못한 장치(원본 5칸 표): 칸 2의 멱등 프로듀서, 칸 3의 unclean 선출 금지와 "보존 기간 vs 소비자 최대 지연", 칸 4의 DLQ(…)" 와 "보존 기간을 묻는 까닭: Kafka 설정 문서는 `retention.ms`를 소비자가 데이터를 얼마나 빨리 읽어야 하는지의 SLA라고 적는다. 소비자가 그보다 오래 밀리면 읽기 전에 메시지가 지워질 수 있다." 를 더함 | 정답 7 의 "보존 기간 vs 소비자 최대 지연"과 정답 10 의 "DLQ"가 정리 글에 없었다(그림에는 칸마다 장치 하나씩만 있다). 원본 `engineering/failure-point-checklist` 의 5칸 표에 같은 장치가 있다(칸 4 는 DLT 라고 적는다 — Spring Kafka 의 낱말이다. Kafka 4.1 의 Connect 설정 문서는 "dead letter queue (DLQ)" 라 적으므로 "Kafka 에서는 DLT" 라고 하지 않는다). 보존 기간의 까닭은 Kafka 4.1 Topic Configs 의 `retention.ms`: "This represents an SLA on how soon consumers must read their data." — <https://kafka.apache.org/41/configuration/topic-configs/> | 고침 |
 | `2-summary.md`:116 | 이해 | "이것이 ⚠ 칸("점검 없이 출시 → 알려진 실패 모드 재발")과 이어지는 고리다." → "이것이 장애 시나리오 1(⚠ "점검 없이 출시 → …")과 이어지는 고리다." | 이 글에서 "칸"은 메시지 파이프라인의 다섯 칸을 뜻한다. 따옴표 안의 글은 「장애 시나리오와 대처」 1 의 제목이다 | 고침 |
 | `2-summary.md`:104 | 사실 | 본 실행의 아웃박스 중복은 89 인데 "seed 1~5로 다시 돌리면 … 아웃박스 중복 90~107" — 본 실행의 seed 가 1 ~ 5 밖이면 어긋나지 않는다 | 원래 코드(`Pipeline.java`)가 저장소에 없어 본 실행의 seed 를 볼 수 없었다. 실험 기록이라 글자를 그대로 두었다 | 확인하지 못함 |
 | `2-summary.md`:73 · :228 (28 :47 · :229 도 같다) | 구조 | 코드와 실험 목록의 "scratchpad/rel/01/e27/Pipeline.java" · "scratchpad `rel/06/e28/Bh.java`" — 읽는 사람이 갈 수 없는 자리를 가리킨다(묶음 05 의 23 · 24 · 25 와 같은 꼴) | 저장소에 그 파일이 없다. 실험 목록의 꼴에 걸린 것이라 고치지 않았다 | 제안 |
@@ -609,7 +609,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:123 | 질문정답 | "… 받은 예외를 모두 실패로 센다. 그래서 `ignoreExceptions(…)`로 빼거나" 사이에 "이 예외까지 세면 우리 쪽 칸이 찼을 뿐인데 하류 장애로 오인해 멀쩡한 하류의 회로를 연다." 를 더함 | 질문 8("실패로 세면 어떤 일이 생기나")의 답 "멀쩡한 하류의 회로를 연다"가 정리 글에 없었다 — 빼라는 대처만 있었다. 정답의 글을 옮긴 것이다 | 고침 |
+| `2-summary.md`:123 | 질문정답 | "… 받은 예외를 모두 실패로 센다. 그래서 `ignoreExceptions(…)`로 빼거나" 사이에 "이 예외까지 세면 우리 쪽 칸이 찼을 뿐인데 하류 장애로 오인해, 거절이 쌓여 실패율이 임계를 넘을 때 멀쩡한 하류의 회로를 연다." 를 더함 | 질문 8("실패로 세면 어떤 일이 생기나")의 답 "멀쩡한 하류의 회로를 연다"가 정리 글에 없었다 — 빼라는 대처만 있었다. 정답의 글에 여는 조건을 붙여 옮겼다 — 거절 몇 건으로 바로 열리지는 않는다(`CircuitBreakerConfig.java` 의 기본값: 실패율 임계 50% · 최소 호출 100) | 고침 |
 | `2-summary.md`:16 | 이해 | "*벌크헤드(bulkhead)*: 배의 칸막이벽." → "… 배의 칸막이벽(격벽 — 아래 그림과 실험 출력의 "격벽"이 이것이다)." | 그림 · 코드 주석 · 실험 출력은 "격벽"이라 적고 본문은 "벌크헤드"라 적는데, 둘이 같은 것이라는 풀이가 없었다. 실험 출력의 글자는 바꿀 수 없어 풀이를 더했다 | 고침 |
 | `2-summary.md`:90 | 이해 | 관찰 3 끝에 "출력에서 `3)` 줄 바로 위의 괄호 줄이 이 변형의 것이다." 를 더함 | 출력에서 "(호출자 200ms 포기 14건, …)" 줄이 `2)` 줄과 `3)` 줄 사이에 있어 변형 2 의 것으로 읽힌다. 포기 14건 · 전용 풀 · 큐 10 은 변형 3 의 조건이다(정답 5 도 그 줄을 `3)` 줄과 묶어 옮긴다) | 고침 |
 
@@ -644,19 +644,19 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:68 · :74 · :241 · :272 · `3-answer.md`:42 | 낡음 | "문서: … 놓친 회차가 100개를 넘으면 Job을 시작하지 않고 오류를 남긴다 … 단 v1.34.0 컨트롤러 소스는 경고만 남기고 가장 최근 회차를 그대로 돌려준다" → "문서: … 100개를 넘으면 `TooManyMissedTimes` 경고 이벤트를 남기고, 가장 최근에 놓친 회차 하나는 그래도 시작한다. 그보다 앞서 놓친 회차들은 시작하지 않는다 … v1.34.0 컨트롤러 소스도 같다 … 2026-10-31에 고쳐지기 전의 문서는 "Job을 시작하지 않고 오류를 남긴다"고 적었다". 장애 4 의 "문서는 Job을 시작하지 않는다고 적지만, v1.34.0 소스는 …" 와 정답 6 의 괄호도 같은 뜻으로 고침. 표 머리의 열람 날짜에 "2026-12-23 다시 확인"을 더하고 근거 줄의 요약도 맞춤 | 글이 문서를 본 날(2026-10-01) 뒤에 문서가 고쳐졌다 — 문서 저장소의 2026-10-31 커밋 "docs: fix CronJob missed-schedule and unsuspend wording". 오늘의 문서: "If there are more than 100 missed schedules, it records a `TooManyMissedTimes` Warning Event with the message below, and still starts a Job for the most recent missed schedule. Jobs for the earlier missed schedules are never started, however many there are." · 예의 끝도 "it records the warning above and starts one Job, for the most recent schedule" — <https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/>. 소스(v1.34.0 · master)는 글이 적은 대로다 | 고침 |
-| `2-summary.md`:92 | 낡음 | "(Spring Batch도 JVM이 갑자기 죽은 실행은 사람이 FAILED·ABANDONED로 바꿔 줘야 재시작할 수 있다고 적는다 — [31])" 에 "6.x 문서는 그런 실행을 `JobOperator.recover(…)`로 되살리는 API도 함께 적는다" 를 더함 | 오늘의 문서(6.1.1)는 손으로 상태를 바꾸라는 문장을 그대로 두면서, 그 앞에 "Recovering a job" 절을 두었다: "the job execution will stay in a `STARTED` state which is not restartable. In this case, it is possible to recover such a job execution with the JobOperator API: … jobOperator.recover(jobExecution); jobOperator.restart(jobExecution);" — <https://docs.spring.io/spring-batch/reference/job/advanced-meta-data.html> | 고침 |
+| `2-summary.md`:92 | 낡음 · 사실 | "(Spring Batch도 JVM이 갑자기 죽은 실행은 사람이 FAILED·ABANDONED로 바꿔 줘야 재시작할 수 있다고 적는다 — [31])" → "(… 사람이 상태를 FAILED(재시작)나 ABANDONED(포기 — 재시작할 수 없다)로 바꿔 줘야 한다고 적는다. 6.x 문서는 그런 실행을 재시작할 수 있게 만드는 `JobOperator.recover(…)`도 함께 적는다 — [31])" | ABANDONED 로 바꾸면 재시작할 수 없다: "A job execution whose status is ABANDONED cannot be restarted by the framework." 손으로 상태를 바꾸라는 문장은 그대로 있고, 그 앞에 "Recovering a job" 절이 있다: "the job execution will stay in a `STARTED` state which is not restartable. In this case, it is possible to recover such a job execution with the JobOperator API: … jobOperator.recover(jobExecution); jobOperator.restart(jobExecution);" — <https://docs.spring.io/spring-batch/reference/job/advanced-meta-data.html>. `JobOperator.java` 의 Javadoc 도 `recover` 가 실행을 FAILED 로 표시해 재시작할 수 있게 한다고 적는다(`@since 6.0`) | 고침 |
 | `2-summary.md`:43 | 질문정답 | ① 의 풀이 끝에 "리더가 바뀌는 사이에 걸린 회차는 아무도 돌리지 않을 수 있어 보정(4절)도 필요하다." 를 더함 | 정답 2 의 표가 리더 방식의 빈틈으로 "리더가 둘이 되는 순간"과 "리더 교체 사이의 회차" 둘을 적는데, 정리 글에는 앞의 것만 있었다 | 고침 |
 
 - 문장 다듬기: 0줄.
-- 사실: 고칠 것을 찾지 못했다.
+- 사실: 위 :92 의 ABANDONED 하나.
 - 질문의 글은 고치지 않았다.
 
-갈래별 수 — 사실 0 · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+갈래별 수 — 사실 1(낡음과 같은 줄) · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
 
 ### 묶음 06 의 합
 
 - 읽은 줄: 1,795줄(다섯 주제 × 세 파일).
-- 고친 것: 사실 0 · 질문정답 6 · 낡음 2 · 이해 5 · 문장 1줄. 제안 1 · 확인하지 못함 1. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 30 의 한 줄(정답 6 의 괄호)만 고쳤고 나머지는 모두 `2-summary.md` 다.
+- 고친 것: 사실 1(30 의 낡음 하나와 같은 줄) · 질문정답 6 · 낡음 2 · 이해 5 · 문장 1줄. 제안 1 · 확인하지 못함 1. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 30 의 한 줄(정답 6 의 괄호)만 고쳤고 나머지는 모두 `2-summary.md` 다.
 - 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과(처음 몇 번은 `test_실제_요청_연결이_안_되면_열_번_뒤_실패한다` 가 실패했고, 글을 바꾸지 않은 채 다시 돌린 네 번은 모두 통과했다 — "아무도 듣지 않는 포트"를 고르는 테스트라 같은 PC 에서 나란히 도는 다른 작업 트리의 테스트와 포트가 겹칠 때 실패한다. 이 묶음이 고친 파일과 무관하다) · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
 - 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(10 · 10 · 10 · 10 · 9)와 파일 목록이 그대로다.
 
