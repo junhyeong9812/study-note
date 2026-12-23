@@ -124,7 +124,7 @@ Method <com.shop.web.NewController.n()> calls method <com.shop.repository.Orders
 ```
 
 - 4단계: 기존 3건은 조용하고 새 2건만 실패했다.
-- 6단계: 기존 위반을 고치자 저장소가 3줄 → 0줄이 됐다. 같은 위반을 다시 넣으면 이제 "새 위반"이다.
+- 6단계: 기존 위반을 고치자 저장소가 3줄 → 0줄이 됐다. 3줄 가운데 도메인 → 웹 1건은 5단계(아래 실험 C의 Java 쪽)에서, 우회 2건은 이 6단계에서 고쳤다. 같은 위반을 다시 넣으면 이제 "새 위반"이다.
 - 가이드는 CI에서 `allowStoreCreation`을 켜지 말라고 권한다(저장소가 없을 때 새로 만들어 버리면 검사가 무력해진다). 저장소 파일은 VCS에 넣어 진행을 추적한다.
 
 ### 3. 순환 제거 기법
@@ -218,7 +218,7 @@ exit=0
 
 1. **규칙을 문장으로 먼저**: "웹은 리포지토리를 직접 쓰지 않는다", "도메인은 프레임워크·웹을 모른다", "컴포넌트 사이 순환 없음".
 2. **가시성으로 막을 수 있으면 그게 먼저**다(40). 테스트는 컴파일보다 늦게 실패한다. Brown도 가능하면 컴파일러를 쓰라고 권한다.
-3. **나머지를 규칙 테스트로**: Java는 ArchUnit(가이드 1.5.1 기준 JUnit 4, JUnit 5·6 통합 제공), JS/TS는 dependency-cruiser, Python은 import-linter(계약 종류: Forbidden, Layers, Independence, Protected, Acyclic siblings — import-linter 문서 `docs/contract_types/`).
+3. **나머지를 규칙 테스트로**: Java는 ArchUnit(가이드 1.5.1 기준 JUnit 4, JUnit 5·6 통합 제공), JS/TS는 dependency-cruiser, Python은 import-linter(계약 종류: Forbidden, Protected, Layers, Independence, Private modules(2.17부터), Acyclic siblings — import-linter 문서 `docs/contract_types/`).
 4. **오래된 코드는 동결부터**: `FreezingArchRule`로 베이스라인을 커밋하고 CI에서는 저장소 생성을 막는다. 새 위반 0을 유지하며 기존 위반을 줄인다.
 5. **순환은 기법을 골라 끊는다**: 값 소유자 바로잡기 → DIP → 공통부 추출 → 합치기 → 이벤트 순으로 비용이 커진다(해석).
 6. **사각을 안다**: 바이트코드 도구는 상수 인라인·리플렉션·문자열 기반 호출을 못 본다(4절 실험은 상수 인라인 사례).
@@ -253,7 +253,7 @@ class ArchitectureTest {
 
 ```bash
 npx depcruise src --validate .dependency-cruiser.cjs     # JS/TS
-lint-imports                                              # Python import-linter (설정: setup.cfg·.importlinter·pyproject.toml — 문서 get_started/configure) 이 노트에서 실행 안 함
+lint-imports                                              # Python import-linter (설정: setup.cfg·.importlinter·pyproject.toml·importlinter.toml(2.18부터) — 문서 get_started/configure) 이 노트에서 실행 안 함
 jdeps -verbose:package -filter:none build/classes/java/main | grep -v java.base   # 빠른 그래프 확인
 ```
 
@@ -315,7 +315,7 @@ jdeps -verbose:package -filter:none build/classes/java/main | grep -v java.base 
   - ArchUnit User Guide 1.5.1 — 바이트코드 분석, 4.7 Cycle Checks, 8.2.2 CycleDetector, 8.6 Freezing Arch Rules <https://www.archunit.org/userguide/html/000_Index.html>
   - dependency-cruiser README·규칙 참조 <https://github.com/sverweij/dependency-cruiser>
   - import-linter 계약 종류(Forbidden·Protected·Layers 등) <https://github.com/seddonym/import-linter/tree/master/docs/contract_types>
-  - Ford·Parsons·Kua·Sadalage, 『Building Evolutionary Architectures』 2판(O'Reilly, 2022) 2장 "Fitness Functions" — O'Reilly 장 페이지 제목으로 확인, 본문 미열람 [?] <https://www.oreilly.com/library/view/building-evolutionary-architectures/9781492097532/ch02.html>
+  - Ford·Parsons·Kua·Sadalage, 『Building Evolutionary Architectures』 2판(O'Reilly, 2022) 2장 "Fitness Functions" — O'Reilly 목차로 확인, 본문 미열람 <https://www.oreilly.com/library/view/building-evolutionary-architectures/9781492097532/ch02.html>
   - Simon Brown, "Package by component" — 정적 분석으로 아키텍처 위반을 잡는 방식의 한계(피드백이 늦다)와 컴파일러 선호 <https://simonbrown.je/modular-monolith>
   - JLS (Java SE 21) 13.1절 상수 변수 참조의 컴파일 시 해석, 13.4.9절 <https://docs.oracle.com/javase/specs/jls/se21/html/jls-13.html>
 - 실험 목록 (코드: scratchpad `sd/40/e41/`, ArchUnit 1.5.1 jar는 Maven Central에서 `sd/40/libs/`로 받음, JDK 21.0.12 temurin `--cpus=2`)
