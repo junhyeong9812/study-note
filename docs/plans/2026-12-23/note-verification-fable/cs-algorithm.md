@@ -385,3 +385,127 @@
 - "이 박스"(원본이 챕터를 부르는 말)는 08 · 09 · 11 에서 "이 챕터"로 바꿨다. 앞 묶음의 03-quick-sort(정답 1곳) · 05-non-comparison-sort(정리 1곳 · 정답 4곳 · 질문 3곳)에 남아 있다 — 정리 글과 정답은 같은 식으로 바꾸면 되고 질문의 것은 제안으로 둔다. 뒤의 주제(12 ~ )에도 있을 것이다.
 - `b3_jrandom.py` 를 옮길 때 `next(31)` 의 값에 부호를 씌우면 수가 어긋난다 — 부호 처리는 `next(32)` 에만 한다.
 - bugs.openjdk.org 와 envisage-project.eu 는 이 기계에서 403 이었다. JDK 의 수정은 `gh api repos/openjdk/jdk/commits/<sha>` 로 받은 패치로 대조할 수 있다(이슈 번호로 `search/commits`).
+
+## 묶음 04 (2026-12-23 · 기준 `3816d655`)
+
+`11-external-sort-and-k-way-merge` · `12-dfs` · `12-hash-functions` · `13-backtracking` · `14-dijkstra`. 다섯 주제 모두 `4-study.md` 가 없다. 과제 이식 주제 셋(12-dfs · 13 · 14)은 원본 과제의 기준 코드를 스크립트로 옮기거나(DFS · N퀸) 그대로 컴파일해(다익스트라 — JDK 21) 원본 테스트의 수가 그대로 나오는 것을 먼저 맞춘 뒤, 글이 말하는 "틀린 판"을 만들어 돌렸다. 받아 둔 원문과 스크립트는 저장소에 싣지 않았다.
+
+### 11-external-sort-and-k-way-merge
+
+본 것: `2-summary.md` 311줄 · `1-question.md` 19줄 · `3-answer.md` 69줄(399줄). CMU 15-445 Fall 2024 강의 노트 11(원 사이트가 시간 초과라 웹 아카이브의 원본 PDF로 받았다) · Hadoop `mapred-default.xml` · PostgreSQL 9.6.0 · 11.0 릴리스 노트와 9.6 문서 19.4 · `tuplesort.c` 머리 주석 · RocksDB 위키 Snapshot · GNU coreutils `sort` 문서와 대조했다. 실험 넷 가운데 비교 횟수(`KCmp`)와 런 수(`RunGen`)는 같은 꼴의 코드를 새로 써서 다시 돌렸고(JDK 21 `PriorityQueue` · Python), 128MB 파일 정렬은 다시 돌리지 않았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:151 | 사실 | "`PriorityQueue`는 `poll`(아래로 내리기) + `add`(위로 올리기)를 따로 해서 원소당 약 2 log₂ k 비교가 들었다. 루트를 바꿔 끼우고 한 번만 내리면(replace-top) 줄어든다." → "… 약 2 log₂ k 비교가 들었다. `poll`의 아래로 내리기가 층마다 비교를 2번 하고(두 자식 가운데 작은 쪽 고르기 + 그것과 견주기), `add`의 위로 올리기가 따로 붙어서다. … replace-top 은 위로 올리기 몫만큼 줄지만 절반이 되지는 않는다(… k=512에서 17.2 → 15.0). 층마다 1번으로 줄이는 것이 위의 패자 트리다." | 2배의 까닭은 "따로 해서"가 아니라 아래로 내리기의 층마다 두 번 비교다(정답 6 은 "층마다 비교 2번"이라고 적는다). 같은 병합을 이진 힙으로 옮겨 센 값(2¹⁸개): poll+add 는 k = 2 · 8 · 64 · 512 에서 1.0 · 5.87 · 11.78 · 17.2, 루트 바꿔 끼우기는 1.0 · 4.0 · 9.22 · 15.03 — 두세 번 줄 뿐이다. | 고침 |
+| 2-summary.md:69~71 | 이해 | "k = 2 → 8 → 4 → 2 → 1 병합 패스 3 (2-way 외부 병합 정렬: 1 + ⌈log₂ N⌉ 패스)" → 괄호를 떼어 아래 줄로: "런을 한 블록씩 만드는 2-way 외부 병합 정렬은 런이 N개라 1 + ⌈log₂ N⌉ 패스" | 런 8개의 예 옆에 붙어 있어 N 이 런 수로 읽힌다. CMU 노트: "Let N be the total number of data pages. The algorithm makes 1 + ⌈log2 N⌉ total passes" — 이 판은 첫 패스에서 페이지 하나씩을 런으로 만든다. | 고침 |
+| 2-summary.md:130 | 이해 | "표의 공식 2N × 패스" → "2절의 공식 2N × 패스" | 가리키는 것이 표가 아니라 2절의 식 묶음이다. | 고침 |
+| 2-summary.md:28 · 73 · 307 · 3-answer.md:40 · 69 | 사실 | (그대로) Hadoop 기본값 10 · 100 · 0.80 과 "여는 파일 핸들 수" | `mapred-default.xml`(stable): `mapreduce.task.io.sort.factor` 10 "The number of streams to merge at once while sorting files. This determines the number of open file handles." · `mapreduce.task.io.sort.mb` 100 · `mapreduce.map.sort.spill.percent` 0.80. | 문제 없음 |
+| 2-summary.md:58~64 · 302 · 3-answer.md:26~27 | 사실 | (그대로) 패스 수와 I/O 식 · "이중 버퍼링, B+tree로 정렬 대체" | CMU 노트: "1 + ⌈log_{B−1} ⌈N/B⌉⌉ passes" · "The total I/O cost is 2N × (# of passes)" · "Double Buffering Optimization" · "Using B+Trees". N = 1,000 · B = 11 의 91 · 2 · 3 · 6,000 은 다시 계산해 같다. | 문제 없음 |
+| 2-summary.md:174 · 304~305 · 3-answer.md:52 | 사실 | (그대로) PostgreSQL 9.6 의 퀵소트 전환 · `replacement_sort_tuples` 150,000 · 11 의 제거 | 9.6.0 릴리스 노트: "Improve sorting performance by using quicksort, not replacement selection sort, when performing external sort steps … makes better use of the CPU cache for typical cache sizes and data volumes". 9.6 문서 19.4: "a sort will produce its first output run using replacement selection rather than quicksort … The default is 150,000 tuples". 11.0: "Replacement sorts were determined to be no longer useful." | 문제 없음 |
+| 2-summary.md:74 · 249 · 3-answer.md:56 · 68 | 사실 | (그대로) `tuplesort.c` 의 마지막 병합 · RocksDB 의 스냅숏 보존 | `tuplesort.c`: "The final merge is then performed on-the-fly as the caller repeatedly calls tuplesort_getXXX; this saves one cycle of writing all the data out to disk and reading it in." RocksDB 위키 Snapshot 의 "Flush/compaction" 절: "ensures that the data visible to each snapshot is preserved". | 문제 없음 |
+| 2-summary.md:136 · 162 · 303 | 사실 | Knuth TAOCP 3권 5.4.1 의 절 번호와 "약 2배" · 패자 트리의 ⌈log₂ k⌉ | 책을 열 수 없었다. 다시 돌린 대체 선택은 무작위 2,000,000개 · M = 10,000 에서 런 101개로 글과 같다. | 확인하지 못함 |
+| 2-summary.md:306 | 사실 | CLRS 3판 연습 6.5-9 의 번호 | 책을 열 수 없었다. | 확인하지 못함 |
+
+그 밖에 맞춰 본 것(문제 없음): 다시 센 비교 횟수(선형 1.00 · 7.00 · 63.00 · 510.76, 힙 1.00 · 5.87 · 11.78 · 17.22 — 글의 11.77 · 510.75 와는 입력이 달라 끝자리만 다르다) · 대체 선택의 런 수(101 · 1 · 200) · 쓴 바이트 = (1 + 병합 패스) × 입력 · 100GB ÷ 1GB 와 1GB ÷ 8MB = 128 · 실험 코드의 `buf[n++]` 뒤 `n--`(자바는 첨자를 먼저 셈한다) · `sort` 의 `-S` · `--batch-size` · `-T` · 영역 표의 11번 줄. 낡은 문장은 없었다 — 기본값은 "17판" · "stable" 문서로 밝혀 적었고 오늘 받은 값과 같다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 2
+
+### 12-dfs
+
+본 것: `2-summary.md` 408줄 · `1-question.md` 136줄 · `3-answer.md` 324줄(868줄). 원본 과제의 `README.md` · 기준 코드 셋 · `MeasurementTest.java` · `DfsTest.java` 와 대조, `dfs_sim.py` 로 방문 순서 · 스택 최대 크기 44,552 · 넣기 44,851 · 조회 89,700 이 그대로 나오는 것을 맞췄다. algs4 4.2 절(강연결의 정의)과 Jackson 애너테이션 소스를 받았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:56~60 | 사실 | "한 정점에 이르는 경로가 둘 이상일 때다. 공용 그래프에서 0을 꺼내며 1, 2를 넣을 때 2를 표시해버리면 … 순서 계약이 깨진다" → "스택에 이미 들어가 있는 정점을, 재귀라면 다른 길로 더 먼저 방문했을 때다(… 둘 이상이라고 늘 달라지지는 않는다). 예: 간선을 0-1, 0-2, 1-2, 1-3 순으로 넣은 무방향 그래프 — 재귀 0, 1, 2, 3 대 넣을 때 표시 0, 1, 3, 2. 공용 그래프는 … 같은 순서(0, 1, 3, 5, 4, 2)를 낸다 — 4를 꺼낼 때 스택에 남은 것이 마침 그 2뿐이어서다." | 넣을 때 표시하는 판을 만들어 돌렸다: 공용 그래프에서는 재귀 판과 같은 순서 `[0, 1, 3, 5, 4, 2]` 가 나온다(스택이 `[2,1]` → `[2,3]` → `[2,5]` → `[2,4]` → `[2]`). 삼각형과 원본 테스트의 그래프에서도 같다. `0-1, 0-2, 1-2, 1-3` 에서 `[0,1,2,3]` 대 `[0,1,3,2]` 로 갈린다. 무작위 그래프 300개 가운데 56개에서 갈렸다 — "경로가 둘 이상"은 필요조건일 뿐이다. | 고침 |
+| 3-answer.md:243 · 248~249 | 사실 | "서로 왕복 가능(u→v와 v→u가 둘 다 존재)" · "0→1만 있고 1→0이 없으면 둘은 같은 SCC가 아니다" → "u에서 v로 가는 길과 v에서 u로 가는 길이 둘 다 존재" · "0→1만 있고 1에서 0으로 돌아가는 길이 없으면" | 화살표 표기는 간선으로 읽힌다(바로 앞 문장이 "0→1이 있어도 1→0이 없을 수 있어"로 간선을 뜻한다). algs4 4.2: "two vertices v and w are strongly connected if they are mutually reachable: there is a directed path from v to w and a directed path from w to v". 0→1, 1→2, 2→0 이면 1→0 간선이 없어도 한 SCC 다. | 고침 |
+| 3-answer.md:246 | 질문정답 | "SCC는 DFS 한 번으로는 안 되고 종료 시각·역그래프(코사라주) 같은 추가 재료가 필요하다" → "SCC는 닿는 곳을 칠하는 DFS만으로는 안 되고 종료 시각·역그래프(코사라주 — DFS 두 번)나 low-link(타잔 — DFS 한 번) 같은 추가 재료가 필요하다" | 같은 영역의 `18-scc` 정리 글 30행: "타잔(DFS 한 번 + low-link), 코사라주(DFS 두 번 + 역방향 그래프)". | 고침 |
+| 3-answer.md:53 | 이해 | "BFS는 스택·큐에 넣을 때 찍고, DFS 반복 판은 꺼낼 때 찍는다" → "BFS는 큐에 넣을 때 찍고, DFS 반복 판은 스택에서 꺼낼 때 찍는다" | BFS 는 스택을 쓰지 않는다. | 고침 |
+| 2-summary.md:239 | 이해 | "방향 그래프는 한 정점에서 전부에 못 닿으므로" → "못 닿을 수 있으므로" | 닿는 방향 그래프도 있다. 정답(3절 넷째)은 "닿지 못할 수 있어서"라고 적는다. | 고침 |
+| 2-summary.md:127 · 131 | 이해 | "간선마다 한 번 조회" → "방문한 정점의 이웃 목록을 한 번씩 훑는다(무방향 간선은 양쪽 목록에 들어 있어 두 번 조회된다)" · "완전 그래프에서 간선 조회가 89,700번" → "완전 그래프(간선 44,850개)에서 … 89,700번(= 44,850 × 2)" | 원본 측정 테스트 주석 "완전 그래프 300 개 (간선 44,850)" · `assertEquals(89_700, a.edgeScans())`. "간선마다 한 번"이면 44,850 이어야 한다. | 고침 |
+| 2-summary.md:31 | 이해 | "예: 공용 그래프에서 방문 순서가 …" → "예: 아래 「예시 그래프」(11-bfs와 함께 쓰는 공용 그래프)에서 …" | "공용 그래프"가 84행에서 처음 소개되는데 31행에서 먼저 쓰인다. | 고침 |
+| 2-summary.md:47 · 105 · 139 · 291 · 400 · 3-answer.md:32 · 38 · 52 | 이해 | "이 박스" → "이 챕터"(291행은 따옴표 안의 "박스"를 두고 "(원본은 챕터를 "박스"라 부른다)"를 덧붙임) | 묶음 03 과 같다. 여덟 곳을 하나씩 읽고 바꿨다. 정답 295행은 질문 글을 그대로 옮긴 줄이라 두었다. | 고침 |
+| 1-question.md:122 | 질문정답 | 제안: "이 박스의 어느 함수에" → "이 챕터의 어느 함수에" | 뜻은 통해 질문 글은 두었다(불변식 2). | 제안 |
+| 2-summary.md:150~152 · 168 | 구조 | 제안: "넣을 때 표시하면 순서가 달라진다"에 실제로 달라지는 그래프 하나(`0-1, 0-2, 1-2, 1-3`)를 한 줄로 | 정리 글의 단계 그림(공용 그래프)은 넣을 때 표시해도 같은 순서가 나와, 질문 1 의 여섯째("어떤 경우에 순서가 달라지는가")를 정리 글만으로는 풀 수 없다. | 제안 |
+| 2-summary.md:276 | 사실 | InnoDB `innodb_deadlock_detect` 가 wait-for 그래프의 순환을 찾는다는 것 | MySQL 문서(dev.mysql.com)가 403 이었다. | 확인하지 못함 |
+| 2-summary.md:379 | 사실 | CLRS 3판 22.3 · 22.4 의 번호 | 책을 열 수 없었다. | 확인하지 못함 |
+
+그 밖에 맞춰 본 것(문제 없음): 재귀 · 스택 판의 단계 그림(스택 `[2, 2]` 와 마지막 버림) · 진입 · 종료 시각 `[0,11] [1,10] [2,9] [3,8] [4,7] [5,6]` · 148배(44,552 ÷ 300 = 148.5 — 원본 테스트는 `> 300 * 148`) · 직선 10만 개의 넣기 100,000 · 최대 1 · 다이아몬드의 간선 조회 4 · 사이클 조기 종료의 "10번 아래"(원본 테스트 `edgeScans() < 10`) · 중복 간선을 부모 쪽이 잡는다는 것 · 자기 간선이 `seen[to]` 에 걸린다는 것 · `count` 의 `max + 1` · 조상 판정식 · Jackson `@JsonIdentityInfo` · `@JsonManagedReference`/`@JsonBackReference` · 영역 표의 `18-dfs`. "기본 JVM 설정에서 5,000 은 되고 10,000 에서 죽는다"는 원본 테스트 주석의 기록을 그대로 옮긴 것이고 다시 재지 않았다.
+
+갈래별 수: 사실 3 · 질문정답 1 · 낡음 0 · 이해 13 · 문장 0 · 구조 제안 2 · 확인하지 못함 2
+
+### 12-hash-functions
+
+본 것: `2-summary.md` 397줄 · `1-question.md` 18줄 · `3-answer.md` 94줄(509줄). oCERT-2011-003 공지 · SipHash 논문(Aumasson–Bernstein) · jdk21u `HashMap.java` · `String.java` · JEP 180 · PEP 456 · Python 3.11 What's New · Rust `HashMap` 문서 · ePrint 2017/190 의 초록 쪽을 받아 대조했다. 실험 다섯은 다시 돌리지 않았고, 수로 확인되는 것(`hashCode` · CRC · `floorMod`)은 스크립트로 다시 계산했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:288 | 사실 | "oCERT-2011-003의 권고도 "sufficient limits for the number of parameters in POST requests"였다." → "oCERT-2011-003도 웹 애플리케이션이 뚫리는 조건으로 예측 가능한 충돌과 함께 "the lack of sufficient limits for the number of parameters in POST requests"를 꼽았다." | 공지의 그 대목은 권고가 아니라 원인의 서술이다: "In particular, the lack of sufficient limits for the number of parameters in POST requests in conjunction with the predictable collision properties in the hashing functions of the underlying languages can render web applications vulnerable to the DoS condition." | 고침 |
+| 2-summary.md:25~26 · 177~191 · 384~386 · 3-answer.md:54~58 | 사실 | (그대로) 공지의 언어 목록과 "100% of CPU usage which can last up to several hours" · 500 KB 와 1분 · 가우스 소거 · "many of the hash-flooding defenses …" · 141 · 82 · 126 · 600 사이클 · n·ℓ ≈ n² 과 제곱근 · 2011-12-28 | 공지: "Java, JRuby, PHP, Python, Rubinius, Ruby" · "2011-12-28: advisory release". 논문: "500 KB of carefully chosen POST data occupying a PHP5 server for a full minute of CPU time" · "solve for (k0 mod ℓ, k1 mod ℓ, …) by Gaussian elimination" · "hashing 16 bytes takes 141 Bulldozer cycles with SipHash-2-4, against 82 and 126 for CityHash and SpookyHash, and 600 for MD5" · "requires the attacker to communicate about nℓ ≈ n² strings, so n … is limited to the square root of the volume of attacker communication". | 문제 없음 |
+| 2-summary.md:63~64 · 80~93 · 388 · 3-answer.md:20 · 42 | 사실 | (그대로) `hashCode` 의 식 · `hash()` 336~338행 · 상수 셋의 줄 번호 · `binCount >= TREEIFY_THRESHOLD - 1` · `split` 만 6 을 쓴다는 것 · `find` 의 오른쪽 먼저 · 구현 노트의 두 문장 | jdk21u: 260 · 267 · 275행의 상수, 336~338행 `(h = key.hashCode()) ^ (h >>> 16)`, 649행, 2325 · 2334행(`split`)과 2205~2212행(`removeTreeNode` 의 모양 검사), 2036~2039행 `else if ((q = pr.find(h, k, kc)) != null) return q; else p = pl;`, 165~173행 "worst-case O(log n) operations when keys either have distinct hashes or are orderable" · "we may waste about a factor of two in time and space compared to taking no precautions". | 문제 없음 |
+| 2-summary.md:90 · 197~199 · 221 · 241 · 389~391 | 사실 | (그대로) JEP 180 의 문장 · PEP 456 과 3.11 의 SipHash-1-3 · Rust 의 "currently" · SHA-1 충돌 | JEP 180: "The alternative string-hashing mechanism, including the private hash32 field added to the String class, can then be removed." PEP 456: Python-Version 3.4. What's New 3.11: "siphash13 is added as a new internal hashing algorithm … (Contributed by Inada Naoki in bpo-29410.)". Rust 문서(오늘): "The default hashing algorithm is currently SipHash 1-3, though this is subject to change at any point in the future." ePrint 2017/190: 받은 날 2017-02-28 · "A minor revision of an IACR publication in CRYPTO 2017"(본문 PDF 는 403 이라 초록 쪽만 보았다). | 문제 없음 |
+| 2-summary.md:225~229 | 이해 | 제안: 왜 두 항이 아니라 세 항인지 한 줄 — CRC32 는 처음과 끝에 상수를 XOR 해서 두 메시지로는 `crc(x⊕y) = crc(x)⊕crc(y)` 가 성립하지 않고 홀수 개에서 성립한다 | 같은 세 메시지로 다시 계산: 세 항은 양쪽이 `9fea53c9`, 두 항은 `bcab3f4d` 대 `50107418` 로 다르다. 글에 없던 설명을 더하는 일이라 고치지 않았다. | 제안 |
+| 2-summary.md:146~149 · 382~383 | 사실 | CLRS 3판 11.3 의 번호와 `1 + n/m` · Carter–Wegman 1979 의 쪽수 | 책과 논문 원문을 열지 못했다. | 확인하지 못함 |
+
+그 밖에 맞춰 본 것(문제 없음): `"Aa"` · `"BB"` 2112 · `"AaBB"` · `"BBAa"` 2031744(= 2112 × 962) · `"polygenelubricants".hashCode()` = −2147483648 · −2147483648 % 10 = −8 · `floorMod` 2 · 실험 표와 풀이 · 정답의 배수(5.74 · 8 ~ 11배 · 7 ~ 12배) · 유니버설 실험의 넘침 없음(a·x < 2⁵⁵) · 영역 표의 12 · 29 · 39번 줄. 낡은 문장은 없었다 — "currently" 를 그대로 옮긴 Rust 줄과 3.11+ 의 기본값이 오늘도 같다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1
+
+### 13-backtracking
+
+본 것: `2-summary.md` 390줄 · `1-question.md` 123줄 · `3-answer.md` 288줄(801줄). 원본 과제의 `README.md` · 기준 코드 둘 · `CountedBoard.java` · `MeasurementTest.java` · `BacktrackTest.java` 와 대조, `nq.py` 로 놓기 152 · 2,056 · 8,393 대 1,956 · 109,600 · 986,409 와 검사 894 · 15,720 대 720 · 40,320 이 그대로 나오는 것을 맞췄다. Stack Exchange 의 2016-07-20 사후 보고 · Cloudflare 의 2019-07-02 장애 글 · CPython `itertoolsmodule.c` 를 받았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:65~66 | 사실 | "(걸러내기 판이라면 `isFullySafe`가 남은 흔적 때문에 멀쩡한 배치를 탈락시킨다.)" → "이것은 가지치기 판의 증상이다 — `conflicts`가 아래 행에 남은 퀸까지 본다(n=4에서 되돌리기를 전부 빼면 답이 2가 아니라 0). 걸러내기 판은 `remove`만 빠뜨려서는 답이 그대로다 — 잎에 닿기 전에 모든 행을 새로 덮어써서 … "끝나면 판이 비어 있다"와 "놓기 = 되돌리기"만 깨진다." | `nq.py` 에서 `remove` 를 뺀 판: 가지치기는 n = 4 · 5 · 6 · 8 에서 0 · 1 · 0 · 0(정답 2 · 10 · 4 · 92), 걸러내기는 2 · 10 · 4 · 92 로 그대로다. `place` 가 그 행을 덮어쓰고 잎에서는 모든 행이 지금 경로의 것이기 때문이다. | 고침 |
+| 2-summary.md:335 | 사실 | "n=4 N퀸의 답이 2가 아니라 1로 나온다" → "2보다 적게 나온다(가지치기 판에서 되돌리기를 전부 빼면 0)" | 위와 같은 실행. 1 이 나오는 빠뜨림은 찾지 못했다. | 고침 |
+| 2-summary.md:246 | 사실 | "걸러내기 판: … (놓기 = n! 근처, …)" → "(놓기 = n! 의 약 2.7배 — 잎 n! 개에 그 위 층의 놓기가 더해진다, …)" | 1,956 ÷ 720 = 2.717 · 109,600 ÷ 40,320 = 2.718 · 986,409 ÷ 362,880 = 2.718. 정답(1절 넷째)은 "놓기 횟수는 순열 개수보다 크다"고 적는다. | 고침 |
+| 2-summary.md:292~296 · 3-answer.md:44 · 233 | 사실 | 배수 "12 · 53 · 117" → "12.9 · 53.3 · 117.5"(표 아래에 "원본 README와 테스트는 이 배수를 정수 나눗셈의 몫(12 · 53 · 117)으로 적는다 … n=6은 13배에 가깝다") · "n=6에서 12배" → "약 13배(… = 12.9 — 원본은 정수 나눗셈의 몫 12로 적는다)" · "가지치기가 항상 이기지만(12~117배)" → "표의 세 n 모두에서 가지치기가 이기지만(약 13~117배)" | 원본 테스트: `assertEquals(12, 1_956L / 152)` — 정수 나눗셈이다. 1,956 ÷ 152 = 12.87. n = 1 에서는 놓기가 1 대 1 로 같아 "항상"도 아니다. 묶음 03 의 "단언의 아래 금을 배수로"와 같은 꼴. | 고침 |
+| 2-summary.md:165 | 이해 | "depth0 에서 3 고름 -> 남은 자리 1개인데 후보 없음 -> 가지 자체를 안 만듦" → "depth0 에서 3 은 안 고름 -> 고르면 남은 자리 1개를 채울 후보가 없다 -> 가지 자체를 안 만듦" | "고름"과 "안 만듦"이 한 줄에서 어긋난다. 기준 코드의 상한 `v <= n - (k - depth)` 는 3 을 아예 고르지 않는다. | 고침 |
+| 2-summary.md:44 · 269 · 3-answer.md:24 · 170 · 191 · 192 · 209 · 210 · 238 | 이해 | "이 박스" → "이 챕터"(269행은 따옴표 안의 "박스"를 두고 풀이를 덧붙임) | 묶음 03 과 같다. 아홉 곳을 하나씩 읽고 바꿨다. 질문 18행은 원본 코드 주석을 옮긴 코드 블록이라 두었다. | 고침 |
+| 2-summary.md:299~308 | 구조 | 제안: 검사 횟수 표에 n = 9 한 줄(72,378 대 362,880) | "n이 커지면 … 뒤집힌다"의 근거가 n = 8 한 점뿐이다. `nq.py` 로 센 값이고 원본 테스트에는 없는 수라 넣지 않았다. | 제안 |
+| 2-summary.md:255 · 259 | 사실 | DPLL · CDCL 과 PEG · packrat 의 한 줄 풀이 | 1차 출처를 열지 않았다. | 확인하지 못함 |
+
+그 밖에 맞춰 본 것(문제 없음): 8! = 40,320 · 20! = 2,432,902,008,176,640,000(약 243경) · C(20,3) = 1,140 · n = 4 의 단계 그림과 두 답 `[1,3,0,2]` · `[2,0,3,1]` · n = 0 의 답 1 · 검사 = n × 안쪽 노드 수(8 × 1,965 = 15,720) · n = 8 → 9 의 약 9배 · `k > n` 가드가 죽은 코드라는 것(상한이 음수) · Stack Exchange 보고의 "On July 20, 2016 we experienced a 34 minute outage" · "performance is O(n²), not exponential" · Cloudflare 글의 발행일 2019-07-12 와 "The Lua WAF uses PCRE internally" · "the match time goes up super-linearly" · `itertools.permutations` 가 재귀 없이 `indices` · `cycles` 로 돈다는 것 · 영역 표의 `27-backtracking` · `43-alg-incidents`. JDK 21 정규식의 메모이제이션은 `language/02` 의 실험을 가리키는 줄이라 그 글과 말이 같은지만 보았다.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 0 · 이해 10 · 문장 0 · 구조 제안 1 · 확인하지 못함 1
+
+### 14-dijkstra
+
+본 것: `2-summary.md` 336줄 · `1-question.md` 107줄 · `3-answer.md` 426줄(869줄). 원본 과제의 `README.md` · 기준 코드 둘 · `CountedGraph.java` · `MeasurementTest.java` · `DijkstraTest.java` 와 대조했다. 기준 코드를 저장소 밖에 복사해 JDK 21 로 컴파일하고(음수 검사를 푼 사본 · 무한대 조건을 뺀 사본을 따로 만들어) 돌렸다 — 성긴 그래프의 꺼내기 2,621 · 낡음 650 · 조회 7,884 · 훑기 3,944,000 이 그대로 나왔다. RFC 2328 · OSRM README 를 받았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:389~392 | 사실 | 반례 "`0->1(1)`, `0->2(2)`, `2->1(-5)` … 확정한 뒤로는 1을 다시 안 보므로 답이 1로 굳고" → 간선 `1->3(1)` 을 더해 "3은 실제 최단 거리 -2(`0->2->1->3`) 대신 2로 남고 … 정점 3 없이 앞의 세 간선만으로는 이 챕터의 기준 구현에서 답이 틀어지지 않는다 — 완화가 확정 여부를 보지 않고 `dist`를 고쳐 써서 `dist[1]`이 -3으로 나온다(… `[0, -3, 2]`, 3을 붙이면 `[0, -3, 2, 2]`). 완화 전에 `done`을 확인하는 구현이라면 세 간선만으로도 1의 답이 1로 굳는다." | 음수 검사를 푼 사본으로 기준 구현을 돌렸다: 세 간선 그래프는 힙 판 · 배열 판 모두 `[0, -3, 2]`(맞는 답), `1->3(1)` 을 붙이면 `[0, -3, 2, 2]`(3 의 답은 −2 여야 한다). 기준 코드의 완화는 `if (candidate < dist[e.to()])` 뿐이고 `done` 을 보지 않는다. | 고침 |
+| 3-answer.md:242~245 | 사실 | "확정된 뒤에는 나중에 실제로 닿는 길이 생겨도 다시 안 보므로 그 정점은 영영 UNREACHABLE로 남는다. 게다가 …" → "무한대가 최솟값으로 뽑혔다는 것은 남은 정점이 전부 못 닿는 곳이라는 뜻이라, 확정 자체는 답을 바꾸지 않는다. 문제는 그다음 줄이다 — … `MAX_VALUE + 무게`가 넘쳐 음수가 되고, … 이미 확정한 정점의 거리까지 덮어쓴다(`0->1(5)`, `2->1(1)`에서 이 조건을 뺀 사본을 돌리면 1의 거리가 5가 아니라 `Long.MIN_VALUE`로 나온다)." | 무한대 정점이 최솟값으로 뽑히는 때는 닿는 정점을 모두 확정한 뒤뿐이라 "나중에 닿는 길"은 생기지 않는다. `dist[v] != Long.MAX_VALUE` 를 뺀 사본: `[0, -9223372036854775808, -1]`(기준 구현은 `[0, 5, -1]`). 못 닿는 정점에서 나가는 간선이 없으면 `[0, 5, -1]` 로 같다. | 고침 |
+| 2-summary.md:228~229 · 336 | 사실 | "완전 그래프 … E = V(V-1)/2. 예: V=300 이면 간선이 89,700개" → "무방향이면 E = V(V-1)/2, 이 챕터의 측정처럼 방향 그래프에 양쪽 방향을 다 넣으면 E = V(V-1). 예: V=300 이면 방향 간선이 300 × 299 = 89,700개" | 300 × 299 ÷ 2 = 44,850 이라 식과 예가 어긋난다. 원본 측정의 `dense()` 는 `CountedGraph.directed(n)` 에 `i != j` 인 모든 순서쌍을 넣는다. | 고침 |
+| 2-summary.md:245~248 · 3-answer.md:136 · 297 | 사실 | 낡은 비율 "24% · 76%" → "24.8% · 76.4%"(표 아래에 "원본은 이 비율을 정수 나눗셈의 몫(24% · 76%)으로 적는다 — 성긴 쪽은 25%에 가깝다", 정답 297행에 "질문의 24% · 76%는 원본이 정수 나눗셈의 몫으로 적은 값") | 원본 테스트: `assertEquals(24, sparseHeap.stalePops() * 100 / sparseHeap.pops())`. 650 ÷ 2,621 = 24.8% · 973 ÷ 1,273 = 76.4%. | 고침 |
+| 2-summary.md:236 · 3-answer.md:143 · 287 | 사실 | "70배 차이" · "정확히 70배다" → "약 70배 차이(89,700 ÷ 1,273 = 70.5)" · "약 70배다(70.5)" | 원본 테스트 `assertEquals(70, g.edgeScans() / heap.pushes())` — 정수 나눗셈. "정확히"가 아니다. | 고침 |
+| 2-summary.md:249 · 256 · 3-answer.md:307~308 | 이해 | (없음) → "성긴 그래프의 7,884는 넣은 간선 수가 아니라 조회된 간선 수다. 정점마다 4개씩 8,000개를 넣었는데 시작점에서 닿는 정점이 1,971개라 그 정점들의 간선 7,884개만 본다." · "V²인 4,000,000보다 조금 적은 것은 닿는 정점 1,971개를 확정한 다음 라운드에서 후보가 없어 멈추기 때문이다(1,972라운드 × 2,000)." · 정답의 "V²는 그대로 낸다" → "닿는 정점마다 한 라운드씩 V칸을 낸다(…) — 여기서는 … 1,972라운드 × 2,000으로 V²(4,000,000)에 가깝다" | "탐색량은 … V²다" 바로 아래의 3,944,000 이 2,000² 과 다르고, E 로 적힌 7,884 가 2,000 × 4 와 다르다. 다시 돌린 값: 닿는 정점 1,971 · 조회 7,884(= 1,971 × 4) · 훑기 3,944,000(= 1,972 × 2,000). 원본 테스트 주석도 "정확히 V^2 가 아니라 조금 적다. 닿을 수 없는 정점이 남으면 일찍 멈추기 때문이다". | 고침 |
+| 2-summary.md:34 · 50 · 211 · 325 · 3-answer.md:136 | 이해 | "이 박스" → "이 챕터"(211행은 따옴표 안의 "박스"를 두고 풀이를 덧붙임) | 묶음 03 과 같다. 다섯 곳을 하나씩 읽고 바꿨다. | 고침 |
+| 1-question.md:71 · 73 | 질문정답 | 제안: "왜 70배나" → "왜 약 70배나" · "(24% 대 76%)" → "(약 25% 대 76%)" | 묻는 것은 그대로 풀 수 있어 질문 글은 두었다(불변식 2). | 제안 |
+| 2-summary.md:110 · 245 · 256 · 3-answer.md 여러 곳 | 이해 | 제안: "V=2,000, E=7,884" 표기를 "V=2,000, 간선 8,000(조회 7,884)"로 | 풀이 한 줄을 더했지만 표기 자체는 원본을 따라 열한 곳쯤에 남아 있다. 질문 글에는 없다. | 제안 |
+| 2-summary.md:308 | 사실 | CLRS 3판 24.3 · 6.5 의 번호 | 책을 열 수 없었다. | 확인하지 못함 |
+
+그 밖에 맞춰 본 것(문제 없음): 첫머리 그림과 힙 판의 단계 그림(`dist = [0, 2, 5, 3, 7, 8]` · 낡은 `(12,5)`) · 낡은 항목을 `done` 으로 거른다는 것 · 300 × ln 300 = 1,711 과 원본 테스트의 `vLogV / 2 < pushes < vLogV` · 힙 최대 1,154(3.85배) · 90,000 − 89,700 = 300 · 3,944,000 ÷ 7,884 = 500.3 · 넘침을 피하는 두 방식(힙 판은 닿은 정점만 힙에 든다 · 배열 판의 조건) · RFC 2328 16.1 절 "Using the Dijkstra algorithm, a tree is formed" · OSRM README 의 "Contraction Hierarchies (CH)" · 영역 표의 `19-dijkstra`.
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 0 · 이해 8 · 문장 0 · 구조 제안 2 · 확인하지 못함 1
+
+### 묶음 04 의 검사
+
+- `python3 -m unittest discover -s scripts/notes/tests` — 301개 OK
+- `python3 -m unittest discover -s scripts/sync/tests` — 35개 OK
+- `python3 scripts/notes/check_notes.py --all` — 869 PASS / 0 FAIL(WARN 290건 · 고치기 전과 같은 수)
+- `python3 scripts/notes/gen_area_readme.py --check` — 생성 문서 전부 같음
+- 다섯 주제 모두: `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 0줄 · 질문의 번호 줄(`^N. ` — 10 · 11 · 9 · 11 · 10)과 그 아래 물음 줄(`^- ` — 0 · 39 · 0 · 35 · 33)의 수가 `origin/main` 과 같음 · 정답의 `#` 줄과 `- Q:` 줄의 수가 같음 · 파일 목록 같음. `1-question.md` 와 `metadata.md` 는 다섯 주제 모두 바뀌지 않았다.
+
+묶음 04 의 합: 본 줄 3,446 · 사실 21 · 질문정답 1 · 낡음 0 · 이해 33 · 문장 0 · 구조 제안 6 · 확인하지 못함 7. 수는 앞 묶음과 같이 고친 자리(파일:줄)로 셌다. "구조 제안"에는 구조가 아닌 갈래의 제안도 함께 셌다. 문장 다듬기는 하지 않았다 — 다섯 주제의 문장은 짧고 번역체로 걸리는 곳이 없었다. 정리 글에서 바뀐 줄은 주제마다 3 · 9 · 1 · 8 · 11줄로 2할에 한참 못 미친다.
+
+### 이 영역의 다음 묶음이 알아야 할 것 (묶음 04 뒤)
+
+- **원본 테스트의 `assertEquals(N, a / b)` 는 정수 나눗셈이다**: 13 의 "12배"(12.9) · 14 의 "24%"(24.8%) · "정확히 70배"(70.5)가 여기서 왔다. 묶음 03 의 `> b * 900` 과 한 갈래다 — "N배" · "N%"는 두 수를 직접 나눠 본다.
+- **"이 그래프에서 틀린 판은 순서가 달라진다 · 답이 틀린다"는 틀린 판을 만들어 그 입력으로 돌린다**: 12 의 넣을 때 표시(공용 그래프에서는 같은 순서) · 13 의 되돌리기 누락(걸러내기 판은 답이 그대로) · 14 의 음수 간선 반례(기준 구현은 `done` 을 안 보고 `dist` 를 고쳐 써 맞는 답)가 모두 돌려 보니 글과 달랐다.
+- **`15-bellman-floyd` 정리 글 11 · 14 · 68행 근처의 "다익스트라는 1, 답은 -3"**: 14 의 기준 구현(`HeapDijkstra`)에 같은 세 간선을 넣으면 −3 이 나온다. 15 가 말하는 다익스트라가 어느 구현인지(완화 전에 `done` 을 보는 판인지) 15 의 원본 과제에서 확인한다. 14 의 정리 글 270행과 정답 C4 는 "15번 예"를 가리키기만 해 그대로 두었다.
+- **계측기가 "E" 로 적은 수가 조회 수일 수 있다**: 14 의 성긴 그래프 7,884 는 넣은 간선 8,000 가운데 닿는 정점의 것만이다. 못 닿는 정점이 있는 측정은 닿는 정점 수를 먼저 센다.
+- 기준 코드는 저장소 밖에 복사해 이 기계에 깔려 있는 JDK 21 로 컴파일할 수 있었다(앞 묶음의 "JDK 8 뿐"은 기본 `java` 만 본 것이다) — 과제의 기준 코드에 변종을 넣어 돌릴 때는 스크립트로 옮기는 것보다 이쪽이 빠르고 `java.util.Random` 의 수도 그대로 나온다. Docker 를 쓰는 실험(DB · 컨테이너 한도)은 여전히 다시 돌리지 못한다.
+- 15445.courses.cs.cmu.edu 는 시간 초과였고 웹 아카이브(`web.archive.org/web/2025id_/<원 주소>`)로 원본 PDF 를 받았다. dev.mysql.com 과 eprint.iacr.org 의 PDF 는 403 이었다(ePrint 는 초록 쪽이 열린다).
+- "이 박스"는 12-dfs · 13 · 14 에서도 "이 챕터"로 바꿨다. 질문 글의 것(12-dfs 122행)과 원본 코드 주석을 옮긴 코드 블록의 것(13 의 질문 18행)은 두었다.
