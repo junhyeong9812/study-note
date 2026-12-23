@@ -242,3 +242,125 @@
 - `border-*-width` 의 글은 넷 다 같은 원본에서 나와 같은 낡은 줄을 갖는다: 키워드 `thin` · `medium` · `thick` 을 "보통 1px · 3px · 5px"(지금의 명세는 고정값) · "양수 길이"(0 도 받는다) · 스타일이 `none` 일 때의 0 을 "계산된 값"(편집자 초안은 "쓰이는 값"). `border-top-width` · `border-left-width` 와 `border-width` 를 볼 때 같은 대목으로 대조한다.
 - 그 낡은 말이 「어디서 틀리나」와 정답의 **제목**에 들어 있다 — 제목은 고치지 못하므로 본문에서 "제목의 「보통」은 옛 명세 때의 표현"이라 풀고 제안으로 남겼다.
 - `border-*-style` 의 글은 "애니메이션 불가"를 원본 재료의 칸에서 옮겼다 — 명세의 말은 `discrete` 다. `transition-behavior` 의 풀이가 있는 글(37)과 없는 글(36)이 섞여 있어 「더 들어가면」에서 맞췄다.
+
+## 묶음 03 (box-model 38 · 40 · 41 · 42 · 46) — 기준 `060eb7370`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 387 · sync 테스트 35 통과, 생성 문서 `--check` 통과.
+
+이 묶음에서 새로 받은 출처: CSS Table Level 3 편집자 초안 <https://drafts.csswg.org/css-tables-3/> · HTML 표준 「Rendering」 <https://html.spec.whatwg.org/multipage/rendering.html> · CSS Basic User Interface Level 4 <https://drafts.csswg.org/css-ui-4/> · CSS Gaps Level 1 <https://drafts.csswg.org/css-gaps-1/>(CSS Box Alignment 3 의 「Gaps Between Boxes」가 옮겨 간 곳) · MDN 호환 자료 `css/properties/` 의 다섯 속성. 앞 묶음에서 받은 CSS Backgrounds and Borders 3(두 판) · CSS 2 「Tables」 · 「Box model」 · CSS Color 4 · CSS Cascading 5 · CSS Logical Properties 1 · CSS Transitions 2 · Web Animations 도 다시 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### box-model/38-border-left-style
+
+본 것: `2-summary.md` 284줄 · `1-question.md` 97줄 · `3-answer.md` 150줄(531줄).
+
+대조한 출처: CSS Backgrounds and Borders 3(편집자 초안 · 2024-03 후보 권고 초안) · CSS 2 「Tables」 §17.6.2.1 · CSS Transitions 2 · Web Animations · CSS Logical Properties 1 · CSS Basic User Interface 4.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:199 | 사실 | "키프레임 애니메이션에서 값이 중간 시점에 한 번 바뀌는 식으로 다뤄질 수는 있다(확인 필요)" → "선 모양 값이 구간 진행의 50% 지점에서 한 번에 바뀐다" | 36 의 web-animations-1 대목 "Interpolation swaps from Va to Vb at 50% (p=0.5)" · `border-*-style` 의 "Animation type: discrete" | 고침 |
+| `2-summary.md`:238 · 239 | 사실 | 3D 무늬의 색 나눔 · 점과 선분의 간격 (확인 필요) → 확인 표시를 떼고 명세가 적은 만큼을 덧붙임 | 36 의 `groove` · "There is no control over the spacing of the dots and dashes, nor over the length of the dashes." 대목 | 고침 |
+| `2-summary.md`:280 · 281 | 사실 | `double` · 3D 무늬의 바탕색 (확인 필요) → 명세의 문장(합이 두께와 같다 · 조금 밝은 색과 조금 어두운 색)을 앞에 두고, 얇을 때의 모습 · 검은색일 때의 입체감에만 표시를 남김 | 36 의 `double` · `groove` 대목 | 고침 |
+| `2-summary.md`:282 | 사실 | `transition-behavior: allow-discrete` "바뀌는 시점만 정해진다(확인 필요)" → 기본값 `normal` 에서는 전환이 시작되지 않아 즉시 바뀌고, `allow-discrete` 를 주면 선 모양 값은 진행의 50% 지점에서 바뀐다 | 36 의 css-transitions-2 대목 | 고침 |
+| `2-summary.md`:283 | 사실 | `border-inline-start-style` (확인 필요) → 확인 표시를 떼고 "가로쓰기"를 덧붙임(세로쓰기에서는 왼쪽 변이 아니다) | css-logical-1 의 예 "border-inline-start: 5px solid gray; /* border-left in latin, border-right in arabic */" | 고침 |
+| `2-summary.md`:284 | 사실 | "`box-shadow` 의 안쪽 그림자나 `outline` 을 대신 쓰기도 한다(확인 필요)" → 확인 표시를 떼고 "`outline` 은 자리를 차지하지 않는 대신 네 변이 늘 같아서 왼쪽 한 변에만 긋지는 못한다"를 덧붙임 | css-ui-4 "Outlines do not take up space." · "Note: The outline is the same on all sides. In contrast to borders, there are no outline-top, outline-left, etc. properties." | 고침 |
+| `2-summary.md`:285(새 줄) | 낡음 | 본문의 "두께가 0 으로 계산된다 · 계산값은 0"에 대해 「더 들어가면」에 두 판의 말(계산된 값 → 쓰이는 값)을 한 줄 덧붙임(본문은 두었다 — 37 과 같은 처리) | 편집자 초안 "If the border-style corresponding to a given border-width is none or hidden, then the used width is 0." · 2024-03 판의 계산값 칸 "absolute length, snapped as a border width; zero if the border style is none or hidden" | 고침 |
+| `2-summary.md`:83 ~ 84 | 구조(제안) | 용어 상자 "계산값 — 브라우저가 선언을 해석해 최종으로 정한 값"은 쓰이는 값(used value)의 풀이에 가깝다. 상자를 "쓰이는 값"으로 바꾸고 (2)의 "0 으로 계산된다"를 "0 으로 쓰인다"로 맞추는 안 — 질문 1 의 정답 제목 · 핵심 문장까지 걸려 있어 본문은 두었다 | 위와 같은 대목 | 제안 |
+| `2-summary.md`:140 · 166 · 199 | 구조(제안) | "애니메이션 가능: 아님" · "부드럽게 바꿀 수 없다(discrete)" — 36 의 제안과 같다 | 36 의 대목 | 제안 |
+| `2-summary.md`:280 · 281 | 확인하지 못함 | 두께 1 ~ 2px 에서 `double` 의 모습 · 검은색에서 3D 무늬의 입체감 | 명세가 정하지 않는다 — 화면으로 봐야 한다(돌리지 않았다) | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 열 값과 기본값 `none` · 상속 안 됨 · `hidden` 이 표 병합에서 이기고 `none` 이 지는 것 · 단축 속성이 생략한 값을 초기값으로 되돌리는 것 · 질문 1 ~ 7 의 답(2번은 기본값 `normal` 이라 올리는 즉시 바뀐다 — 정답의 "건너뛰듯 바뀐다"와 맞다).
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### box-model/40-border-right-color
+
+본 것: `2-summary.md` 244줄 · `1-question.md` 97줄 · `3-answer.md` 135줄(476줄).
+
+대조한 출처: CSS Backgrounds and Borders 3 · CSS Color 4 · CSS Cascading 5 · CSS Logical Properties 1.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:43 | 이해 | "**언제 쓍나**" → "**언제 쓰나**"(깨진 글자) | 다른 절의 같은 머리말 | 고침 |
+| `2-summary.md`:242 | 사실 | `border-inline-end-color` (확인 필요) → 확인 표시를 떼고 "가로쓰기"를 덧붙임 | css-logical-1 의 흐름 상대 속성 묶음 · 38 의 대목 | 고침 |
+| `2-summary.md`:243 | 사실 | `transparent` (확인 필요) → 확인 표시를 떼고 "투명한 검정 · 테두리 자리에는 박스의 배경이 비친다"를 덧붙임 | css-color-4 "transparent specifies a transparent black. It is a type of <named-color>." · css-backgrounds-3 `background-clip` "Initial: border-box" · "Note: The background is always drawn behind the border, if any." | 고침 |
+| `2-summary.md`:244 | 확인하지 못함 | 색이 다른 두 변이 모서리에서 대각선으로 나뉜다 — 표시는 남기고 명세가 적은 만큼만 덧붙임 | "Note: This specification does not define how borders of different styles should be joined in the corner." 색이 다른 변의 이음은 명세에 문장이 없다 — 화면으로 봐야 한다 | 확인하지 못함 |
+| `2-summary.md`:204 | 확인하지 못함 | `#ef4444` 의 정확한 빛깔은 브라우저 · 화면 색 관리에 달림 | 화면으로 봐야 한다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 값 `<color>` · 초기값 `currentColor` · 상속 안 됨 · "Animation type: by computed value" · 단축 속성의 되돌림("each “missing” sub-property is assigned its initial value") · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
+
+### box-model/41-border-bottom-color
+
+본 것: `2-summary.md` 254줄 · `1-question.md` 96줄 · `3-answer.md` 143줄(493줄).
+
+대조한 출처: CSS Backgrounds and Borders 3 · CSS Color 4 · CSS 2 「Tables」 §17.6.2.1 · CSS Logical Properties 1 · MDN 호환 자료 `css/properties/border-bottom-color.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:254 | 이해 · 사실 | "이웃 칸의 테두리 색이 충돌하면 별도 규칙으로 하나가 고른다 (확인 필요)"(깨진 문장) → "색만 다르게 충돌하면 따로 정한 규칙으로 하나를 고른다 — 칸 · 행 · 행 묶음 · 열 · 열 묶음 · 표의 차례, 같은 종류끼리면 더 위쪽 · 더 왼쪽" | "If border styles differ only in color, then a style set on a cell wins over one on a row, which wins over a row group, column, column group and, lastly, table. When two elements of the same type conflict, then the one further to the left (if the table's 'direction' is 'ltr'; right, if it is 'rtl') and further to the top wins." | 고침 |
+| `2-summary.md`:253 | 사실 | "예전 명세 표기는 `currentColor` 처럼 … (확인 필요)" → "명세에는 `currentColor` 표기도 남아 있지만 … 같은 값이다" — 지금의 문법 · 초기값 칸도 그렇게 적어 "예전"이 맞지 않는다 | css-color-4 "<color> = <color-base> \| currentColor \| <system-color>" · css-backgrounds-3 "Initial: currentColor" · "all of these keywords are ASCII case-insensitive" | 고침 |
+| `2-summary.md`:252 | 사실 | `background-clip` (확인 필요) → 확인 표시를 떼고 기본값 `border-box` 와 `padding-box` 의 차이를 덧붙임 | `background-clip` "Initial: border-box" · "border-box — The background is painted within (clipped to) the border box." | 고침 |
+| `2-summary.md`:251 | 사실 | `border-block-end-color` (확인 필요) → 확인 표시를 뗌 | css-logical-1 의 블록 끝 변 — 가로쓰기에서 아래쪽 | 고침 |
+| `2-summary.md`:200 | 낡음 | "브라우저별 지원 범위 — 원본에 근거 없음 (확인 필요)" → 지원 범위를 적고 렌더링 모습에만 표시를 남김 | 호환 자료의 `version_added` — Chrome 1 · Firefox 1 · Safari 1 · Edge 12 | 고침 |
+| `2-summary.md`:200 | 확인하지 못함 | 렌더링 모습 | 화면으로 봐야 한다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): (4)의 "상속되지 않지만 `currentcolor` 가 상속된 `color` 를 가리킨다"("currentcolor represents value of the color property on the same element") · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### box-model/42-border-left-color
+
+본 것: `2-summary.md` 226줄 · `1-question.md` 94줄 · `3-answer.md` 137줄(457줄).
+
+대조한 출처: CSS Backgrounds and Borders 3 · CSS Color 4 · CSS Cascading 5 · CSS Logical Properties 1.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:184 | 사실 | "단축 속성이 빠진 하위 값을 기본값으로 되돌린다 — CSS 명세 (원본에 근거 없음 — 추론)" → "(원본에는 없다 — 명세의 단축 속성 규칙으로 확인)" | css-cascade-5 "When values are omitted from a shorthand form, unless otherwise defined, each “missing” sub-property is assigned its initial value." | 고침 |
+| `2-summary.md`:223 · 224 | 사실 | `border-inline-start-color` · `border-color` 값 넷의 차례 (확인 필요) → 확인 표시를 뗌 | "If there are four values they apply to the top, right, bottom, and left, respectively." | 고침 |
+| `2-summary.md`:225 | 사실 | `transparent` (확인 필요) → 확인 표시를 떼고 "투명한 선 자리에는 박스의 배경이 비친다"를 덧붙임 | 40 의 대목 | 고침 |
+| `2-summary.md`:226 | 사실 | "`color` 를 transition 하면 테두리 색도 함께 바뀌어 보인다 (확인 필요)" → 확인 표시를 떼고 까닭을 덧붙임 | css-color-4 "The currentcolor keyword computes to itself." · "Its used values is determined by resolving color values." | 고침 |
+| `2-summary.md`:185 | 확인하지 못함 | 모서리의 경계 모양 · 안티에일리어싱은 브라우저 렌더링 | 40 의 모서리 대목 — 화면으로 봐야 한다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): (4)의 "선이 없으니 두께도 0"(38 의 두 판 대목) · 질문 1 ~ 7 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### box-model/46-border-spacing
+
+본 것: `2-summary.md` 206줄 · `1-question.md` 106줄 · `3-answer.md` 167줄(479줄).
+
+대조한 출처: CSS Table 3 편집자 초안 · CSS 2 「Tables」 §17.6.1 · 「Box model」 · HTML 표준 「Rendering」 · CSS Gaps 1.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:166 · 203 | 사실 | "브라우저 기본 스타일시트가 `table` 에 다른 값을 줄 수 있다 (확인 필요)" · "`2px` 정도를 준다는 말이 있다 (확인 필요)" → "HTML 표준의 기본 스타일시트가 `table` 요소에 `border-spacing: 2px` 을 준다 — 아무것도 주지 않은 `<table>` 의 간격은 2px" | HTML 표준 「Rendering」 "table { box-sizing: border-box; border-spacing: 2px; border-collapse: separate; text-indent: initial; }" | 고침 |
+| `2-summary.md`:205 | 사실 | "바깥 테이블에 준 값이 안쪽에 중첩된 테이블에도 물려 내려갈 수 있다 (확인 필요)" → "안쪽 `<table>` 요소까지는 내려가지 않는다(기본 스타일시트의 `2px` 선언이 직접 걸려 있다). 상속된 값이 쓰이는 것은 `display: table` 로 만든 표 상자" | 위의 기본 스타일시트 대목 — 요소에 걸린 선언이 있으면 상속은 쓰이지 않는다(css-cascade-5 의 값 정하는 차례) · "Inherited: yes" | 고침 |
+| `2-summary.md`:127 · 167 | 사실 | "애니메이션: 안 된다 (원본 데이터 기준)" · "명세의 애니메이션 유형은 확인 필요" → 원본 데이터의 표기라는 것과 명세의 말(계산값으로 — 길이 사이를 이어 바꿀 수 있다)을 적음 | css-tables-3 `border-spacing` "Animation type: by computed value" · 같은 절의 시험 목록에 `border-spacing-interpolation.html`. 브라우저 화면으로는 보지 않았다 | 고침 |
+| `2-summary.md`:202 | 사실 | "음수 길이는 쓸 수 없다고 알려져 있다 (확인 필요)" → "쓸 수 없다 — 명세가 0 이상의 길이만 받는다" | css-tables-3 "Value: <length [0,∞]>{1,2}" · "must be non-negative" · CSS 2 "Lengths may not be negative." | 고침 |
+| `2-summary.md`:204 · 206 | 사실 | 셀에 `margin` 이 적용되지 않음 · `gap` 은 바깥 가장자리에 생기지 않음 (확인 필요) → 확인 표시를 뗌 | CSS 2 `margin` "Applies to: all elements except elements with table display types other than table-caption, table and inline-table" · css-gaps-1 "between adjacent boxes within a given layout context, as opposed to between the first/last box and the container’s edge" | 고침 |
+| `2-summary.md`:188 ~ 189 | 이해 | 「관련 자료」의 마지막 줄과 `## 용어 풀이` 사이에 빈 줄이 없었다 → 빈 줄을 넣음(제목 줄은 그대로) | 다른 주제의 꼴 | 고침 |
+| `2-summary.md`:125 · 132 | 구조(제안) | 문법 표의 "기본값 `0`" 옆이나 (3)에 "HTML 의 `<table>` 은 기본 스타일시트 때문에 2px 에서 시작한다"를 본문으로 올리는 안 — 지금은 「구현 세부사항 대 언어 보장」과 「더 들어가면」에만 있다 | 위의 HTML 표준 대목 | 제안 |
+| `2-summary.md`:59 · 146 | 구조(제안) | "가장자리의 틈"에 표의 `padding` 이 더해진다는 것을 한 줄 올리는 안(표에 `padding` 을 주면 가장자리의 틈만 넓어진다) | CSS 2 "The distance between the table border and the borders of the cells on the edge of the table is the table's padding for that side, plus the relevant border spacing distance." | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 값 하나 · 둘의 뜻("the first gives the horizontal spacing and the second the vertical spacing") · `collapse` 에서 무시("The border-spacing of the table-root is ignored (as if it was set to 0px).") · `border-collapse` 의 초기값 `separate` · 틈의 배경이 표의 배경("the background of the area given by the 'border-spacing' property is always the background of the table element") · `margin` 의 두 값이 (위아래, 좌우) 차례 · 질문 1 ~ 7 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 이 영역의 다음 묶음이 알아야 할 것(묶음 03 에서 더한 것)
+
+- `border-*-color` 의 글(40 · 41 · 42)은 본문과 질문에 틀린 곳이 없었다 — 고친 것은 모두 「더 들어가면」의 `(확인 필요)` 줄이다. `border-top-color` 와 `border-color` 를 볼 때 같은 대목(초기값 `currentColor` · `transparent` · `background-clip` 의 기본값 · 표 병합에서 색만 다를 때의 차례)으로 대조한다.
+- 표의 속성(`border-spacing` · 뒤에 올 `border-collapse` 따위)은 CSS 의 초기값과 HTML 표준의 기본 스타일시트가 다르다(`border-spacing` 은 0 과 2px). "상속된다"는 문장은 기본 스타일시트가 같은 요소에 값을 주는지와 함께 본다.
+- 원본 재료의 「애니메이션 가능」 칸은 명세의 "Animation type"과 어긋나는 곳이 있다(`border-spacing` 은 원본 False · 명세 by computed value).
+- 깨진 글자("쓍나")와 「관련 자료」 뒤의 빈 줄 빠짐이 한 번씩 더 나왔다.
