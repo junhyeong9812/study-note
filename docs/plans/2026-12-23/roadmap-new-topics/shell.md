@@ -472,3 +472,67 @@
 ### 출처 대조
 
 다른 워커가 2026-12-23 에 정리 글 · 정답 글 · 단계 학습의 사실을 불릿과 표의 줄로 세어 약 240줄(글끼리 되풀이된 것 포함) 대조했다. POSIX.1-2024 의 XCU 2장 · `wait` · `kill` · `nohup` · 유틸리티 목록과 Issue 7 의 XCU 2장, Bash Reference Manual(5.3), GNU Coreutils 설명서의 `mktemp` 는 원문을 새로 받았고 이 PC의 `man bash` · `man dash` · `man mktemp` · `man 7 signal` 을 다시 읽었다. 영문 인용은 모두 원문과 글자가 같았다. 글에 실린 스크립트 여덟(`e1` ~ `e8`)은 글에서 뽑아 세 셸로 다시 돌려 적힌 출력과 같음을 보았고, `v-more` · `v-bash` 와 바꾼 질문의 답은 쓴 워커의 스크립트를 다시 돌려 글의 서술과 같음을 보았다(`v-more` 의 남은 `sleep 31` 을 찾는 줄만 PID 로 찾게 바꿔 돌렸다). 고친 것은 다섯이다. (1) "트랩은 종료 상태를 바꾸지 않고, 바꾸는 것은 `exit` 다"라던 단정을 풀었다 — `set -e` 를 켠 셸에서는 트랩 안의 실패가 종료 상태를 바꾼다(`exit 3` 이 1 이 됐다). (2) 인자 없는 `wait` 가 "언제나" 0 이라던 것을 전부 끝났을 때로 좁혔다(트랩이 걸린 시그널에 끊기면 138 이었다). (3) 따라간 무시를 받은 쪽이 되돌릴 수 없다던 것을 무시된 채 시작한 비대화형 셸로 좁혔다(무시를 건 셸의 서브셸에서는 다시 건 트랩이 돌았다). 바깥의 `trap '' TERM` 이 "모든 스크립트"를 막는다던 것도 함께 좁혔다. (4) 트랩 없는 스크립트가 그 자리에서 끝난다는 것을 SIGTERM 으로 좁혔다(셸에만 SIGINT 를 보내자 bash 는 앞에서 돌던 `sleep` 이 끝난 뒤 다음 줄로 갔다). (5) `mktemp -u` 가 안전하지 않은 까닭에 Coreutils 설명서의 근거를 달고 「확인하지 못한 것」에서 뺐다. 정답 글은 2번과 7번의 제목과 풀이, 실행 검증 표를, 단계 학습은 Q2 의 요소 하나를 같은 내용으로 맞췄다. 남은 약한 곳 — 시그널로 끝날 때의 EXIT 트랩과 `set -e` 아래 트랩 안의 실패는 실행 결과에 기댄다. `v-*` 는 글에 소스가 없어 읽는 사람이 그대로 다시 돌릴 수 없다. bash 5.3 과 dash 0.5.13, 터미널의 Ctrl+C 는 돌리지 않았다.
+
+## 09-text-tools-grep-sed-awk-xargs — 글 도구(grep · sed · awk · xargs) (2026-12-23)
+
+### 범위
+
+- 글을 줄 단위로 고르고 · 고치고 · 셈한 뒤 그 결과를 다른 명령의 인자로 넘길 때 깨지는 자리: `grep`(고르는 단위 · `-c` 와 `-o` · 종료 상태 셋 · 표준의 옵션과 GNU 의 옵션) · 정규식의 두 문법(BRE · ERE · `-F` · `\+` 가 구현에 달린 것 · `\d`) · `sed`(줄마다 찍는 것 · `s` 와 `g` · 주소 · `-n` 과 `p` · `-E` · `&` 와 구분자) · `sed -i`(임시 파일과 이름 바꾸기 · 하드 링크와 심볼릭 링크 · GNU 와 FreeBSD 의 꼴) · `awk`(패턴과 동작 · 필드와 기본 구분자 · 없던 변수 · `-v` · 수 비교와 글 비교) · `xargs`(자르는 규칙 · 따옴표 · `-0` · `-I` · 빈 입력과 `-r` · 종료 상태) · 인자의 한계(`ARG_MAX` · exec · 포인터 · 인자 하나의 한계 · 나눠 돌리기와 `wc -l` 의 `total`) · `grep -l | xargs sed -i` 파이프라인.
+- 문법(도구의 규칙) 쪽만 맡았다. 인자를 받아 프로그램을 실행하는 커널 쪽은 `cs/os/05` 를 가리켰고, 리눅스가 한계를 셈하는 법은 (7)절에서 근거 세 줄(execve(2) · `fs/exec.c` 의 주석 · 표준의 "implementation-defined")만 적었다.
+- 제목은 목록의 "글 도구 — grep · sed · awk · xargs" 를 "글 도구(grep · sed · awk · xargs)" 로 적었다(07번의 괄호 꼴 — 제목 안에 ` — ` 가 하나 더 들어가지 않게).
+- 파일: `1-question.md`(9문항) · `2-summary.md`(448줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 README 의 주제 목록에 09번 줄을 더했다.
+- 10번 주제는 아직 쓰이지 않았다(글에서 "10번 주제"라고 글로만 가리키고 링크는 걸지 않았다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `issue/` 에서 `xargs` · `awk` · `sed` · `ARG_MAX` · `Argument list too long` · `print0` · BRE · ERE · 정규 표현식을 찾았다. 네 도구의 규칙을 설명한 주제 글은 없었다. `cs/software-design` · `cs/domain-modeling` 의 정리 글이 `grep -rl … | xargs …` 를 점검 명령으로 쓰고 있을 뿐이다.
+- `issue/shell/argument-size-limit` 가 인자 하나의 한계(128KB)와 `ARG_MAX` 를 사고로 다룬다(데이터는 파일 · 표준 입력으로). (7)절 끝에서 한 줄로 가리켰고, 그 카드의 고친 꼴(`--slurpfile` 등)은 다시 쓰지 않았다. 이 글은 카드에 없는 것(한계가 exec 에 있어 내장 명령은 걸리지 않는 것 · 포인터도 세는 것 · `xargs` 가 나눠 돌리는 것과 그 부작용)을 실험으로 보였다.
+- 같은 갈래가 이미 다룬 것은 다시 쓰지 않고 가리켰다: `grep` 의 종료 상태 1 을 `if` · `|| true` 로 받는 법과 `pipefail`(07번 (5) · (7)절) · `f > f` 가 파일을 비우는 것(04번 (2)절) · 따옴표 없는 `*` 가 펼쳐지는 것(02번) · 내장 명령(01번).
+- `playground/rust/rust-practical/04-regex-rust` 와 `languages/js/syntax` 의 정규식 주제는 그 언어의 정규식(Perl 꼴)을 다룬다. POSIX 의 BRE · ERE 는 다루지 않아 겹치지 않는다. 가리키지 않았다.
+- `cut` · `sort` · `uniq` · `tr` · `head` · `tail` 은 범위 밖으로 두었다(`cut` 은 awk 의 구분자와 견주는 한 줄에만 썼다).
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- POSIX.1-2024(Issue 8) XCU `grep`(SYNOPSIS · DESCRIPTION · OPTIONS · EXIT STATUS · CHANGE HISTORY) · `sed`(SYNOPSIS · `-E` · `-n` · 패턴 공간의 순환 · 주소 · `s` 의 구분자와 `&` · 플래그 `g` · `n` · CHANGE HISTORY 의 Defect 528) · `awk`(`-F` · `-v` · 대입 피연산자 · `pattern { action }` · FS 의 규칙 · 초기화되지 않은 값 · 비교 규칙 · `for (variable in array)` · `ENVIRON`) · `xargs`(전문 — 자르는 규칙 · `-0` · `-I` · `-n` · `-r` · `-s` · EXIT STATUS · APPLICATION USAGE · CHANGE HISTORY 의 Defect 243) · `find`(`-exec … {} +` · `-print0` · CHANGE HISTORY). <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/grep.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sed.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/xargs.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/find.html>
+- POSIX.1-2024 XBD 9장 Regular Expressions(9.3.2 의 `\?` · `\+` · `\|` 와 "undefined" · 9.3.5 의 범위 식 · 9.4.2 · 9.4.6 의 `+` · `?`) · 3.146 Filename · `<limits.h>`(`ARG_MAX` · `_POSIX_ARG_MAX` 4096 · `LINE_MAX`) · XSH `exec`(`ARG_MAX` 에 무엇을 세는가는 구현 정의 · `E2BIG`). <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap03.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/limits.h.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/functions/exec.html>
+- POSIX.1-2017(Issue 7 · 2018 Edition) `xargs` · `sed` · `find` — `-0` · `-r` · `-E` 가 SYNOPSIS 에 없고 `-print0` 이 RATIONALE 에서 "not adopted" 로만 나옴을 확인했다. <https://pubs.opengroup.org/onlinepubs/9699919799/utilities/xargs.html>
+- 이 PC의 `man grep`(GNU grep 3.11 — `-o` · `-r` · `-Z` · `-P` · Basic vs Extended · EXIT STATUS) · `man sed`(GNU sed 4.9 — `-i` · `-E, -r` · `--follow-symlinks`) · `man xargs`(GNU findutils 4.9.0 — `-0` · `-I` · `-n` · `-P` · `-r` · `-s` 의 기본 128KiB · EXIT STATUS) · `man 2 execve`(Limits on size of arguments and environment · `E2BIG`). 글의 GNU 인용은 여기서 글자 대조했다. `man find` · `man mawk` · `man getconf` · `man 7 regex` 는 받기만 하고 인용하지 않았다.
+- GNU sed 설명서(웹 · 4.10) — `-i` 가 임시 파일을 만들고 이름을 바꾼다는 문장과 "This option implies -s". <https://www.gnu.org/software/sed/manual/sed.html>
+- GNU grep 설명서(웹 · 3.12) — 판 번호와 `-o` · 종료 상태의 문장이 3.11 의 `man` 과 같은 뜻인지를 보았다. <https://www.gnu.org/software/grep/manual/grep.html>
+- FreeBSD sed(1)(FreeBSD 15.2 · 2025-06-14) — SYNOPSIS 의 `[-i extension]` 과 `-I` 의 "If a zero-length extension is given, no backup will be saved". <https://man.freebsd.org/cgi/man.cgi?query=sed&sektion=1>
+- 리눅스 커널 v7.0 `fs/exec.c` 의 `bprm_stack_limits()` — 스택 한도의 1/4 · 포인터를 세는 주석. <https://github.com/torvalds/linux/blob/v7.0/fs/exec.c>(원문은 raw 주소로 받았다)
+- GNU findutils 설명서(웹)는 한 쪽짜리 주소가 404 였고 목차 쪽만 받았다. 인용하지 않았다.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: GNU grep 3.11 · GNU sed 4.9 · mawk 1.3.4 20240123 · GNU findutils 4.9.0 · BusyBox 1.36.1 · bash 5.2.21 · dash 0.5.12 · Ubuntu 24.04.5 LTS. 환경 변수를 비우고(`env -i`) `PATH=/usr/bin:/bin` · `LC_ALL=C` · `HOME` · `SH` 만 준 채 스크립트마다 bash 와 dash 로 돌렸다.
+- 돌린 것: 고르기(`e1`) · 두 문법(`e2`) · `sed`(`e3`) · `sed -i`(`e4`) · `awk`(`e5`) · `xargs`(`e6`) · 인자의 한계와 나눠 돌리기(`e7`) · 파이프라인(`e8`) · BusyBox 의 `grep 'a\+'` · `xargs` 빈 입력 · `sed -i` · `awk` · `xargs -0` · `sed -E` / `\d` 와 `-P` / 따옴표 없는 패턴 / 로캘과 `.` / `sed` 의 여러 파일 · 번호 플래그 · 주소 범위 · `&` / awk 에 끼운 값 · `-v` 의 백슬래시 · `ENVIRON` / `xargs -n` · `-P` · `-L` · `-d` · 255 · 127 · 돌린 명령의 표준 입력 / 인자 하나의 한계(131071 · 131072) · `/bin/echo $(seq 1 N)` 이 되는 가장 큰 N 찾기 · 큰 환경 변수 · `for` · `--show-limits` / `xargs -s` / `--follow-symlinks` · `-i.bak` · 권한 / 빈 입력의 `xargs wc -l` · `xargs rm` / `find -exec`(`v-more`) · 단계 학습의 바꾼 질문에 적은 답 여덟(`v-study`).
+- 글의 출력은 틀 파일의 자리표를 실행 결과로 채워 만들었다(손으로 옮기지 않았다). "dash 도 같은 출력"이라고 적은 자리는 채우는 스크립트가 두 셸의 출력을 견줘 확인했다.
+- 이 작업 환경의 대화형 셸에는 `grep` · `find` 를 다른 프로그램으로 바꿔 부르는 함수가 걸려 있었다. 실험은 `env -i` 와 `PATH=/usr/bin:/bin` 으로 띄운 새 셸에서 돌려 배포판의 GNU grep · GNU find 가 돌았음을 `--version` 으로 확인했다.
+- 돌리지 않은 것: gawk(설치되어 있지 않다) · BSD · macOS 의 `sed` 와 `xargs` · busybox 의 나머지 동작 · GNU grep 3.12 · GNU sed 4.10 · 다른 스택 한도에서의 `/bin/echo` 경계(`getconf ARG_MAX` 가 두 배가 되는 것만 보았다) · 4KiB 가 아닌 쪽 크기의 커널.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 넣으면 좋은 한 줄이다.
+
+- `languages/shell/syntax/04-pipes-redirection-and-file-descriptors/2-summary.md` 의 「어디서 틀리나」 `sort f > f` · `grep -v x f > f` 대목 — "`sed -i` 가 이 문제를 어떻게 피하는가(새 파일로 바꿔 놓는다)는 09번 (4)절". `../09-text-tools-grep-sed-awk-xargs/2-summary.md` 로 건다.
+- `languages/shell/syntax/07-strict-mode-errexit-pipefail-nounset/2-summary.md` (7)절의 `grep` 의 1 대목 — "`grep` 의 종료 상태 셋과 `xargs` 의 123 은 09번 (1) · (6)절".
+- `languages/shell/syntax/03-exit-status-and-conditionals/2-summary.md` 「용어 풀이」의 "확장 정규식" 줄 — "BRE 와 ERE 의 차이는 09번 (2)절".
+- `languages/shell/syntax/02-quoting-and-expansion-order/2-summary.md` 의 경로 이름 확장 대목 — "따옴표 없는 `grep` 패턴이 펼쳐지는 예는 09번 (2)절".
+- `languages/shell/syntax/01-command-lookup-path-and-builtins/2-summary.md` 의 내장 명령 대목 — "내장 명령은 exec 를 거치지 않아 인자의 한계에 걸리지 않는다 — 09번 (7)절".
+- `issue/shell/argument-size-limit/2-summary.md` 의 「핵심 문장」 첫 줄 — "한계가 exec 에 있다는 것과 `xargs` 가 나눠 돌리는 것은 `languages/shell/syntax/09-text-tools-grep-sed-awk-xargs` (7)절".
+- `cs/os/05-fork-exec-wait/2-summary.md` 의 exec 대목 — "exec 에 건네는 인자와 환경의 크기 한계(`ARG_MAX` · `E2BIG`)를 셸에서 만나는 자리는 `languages/shell/syntax/09` (7)절".
+- `cs/software-design/20-oop-fundamentals` · `cs/domain-modeling/02 · 04 · 07` 등의 점검 명령(`grep -rl … | xargs …`) — 링크보다는 Fable 검증 작업에서 "빈칸 든 경로 · 맞는 파일이 없을 때"를 볼 자리다(09번 (8)절이 근거).
+
+### 확인하지 못한 것
+
+- 리눅스가 포인터를 센다는 것은 커널 v7.0 의 `fs/exec.c` 주석과 실행 결과(글자의 합 + 8 × 인자 수가 2096820 일 때까지 됐다)로 보았다. 이 PC의 커널은 배포판의 7.0.0-44 이고, 받은 소스는 상류의 v7.0 태그다 — 배포판이 이 함수를 고쳤는지는 보지 않았다. 경계의 정확한 수는 환경 변수의 크기에 따라 달라져 글에 싣지 않았다.
+- GNU xargs 가 명령을 돌린 횟수(16 · 4)와 마지막 `total`(114)은 실행 결과다. 버퍼 128KiB 는 매뉴얼의 문장이고, 그 버퍼에서 16 · 4 가 나오는 셈은 따로 맞춰 보지 않았다. `find -exec … {} +` 가 4번 돌린 까닭(GNU find 의 묶음 크기)은 매뉴얼에서 찾지 않았다 — 표준의 "aggregated into sets" 와 실행 결과만 적었다.
+- BRE 의 `\+` 를 BusyBox 가 ERE 의 뜻으로 읽는 것 · BusyBox 의 `sed -i` 가 하드 링크를 옛 내용에 남기는 것 · 빈 입력에 한 번 도는 것은 실행 결과에만 기댄다(BusyBox 의 문서는 열지 않았다).
+- FreeBSD 의 `sed -i ''` 는 매뉴얼의 SYNOPSIS 와 `-I` 의 문장으로만 적었다. 돌려 보지 않았다. macOS 의 `sed` 는 출처를 열지 않아 글에 적지 않았다.
+- GNU grep 이 `\d` 를 숫자로 읽지 않는다는 것은 3.11 의 실행 결과다(경고 없이 맞는 줄이 없었다). 다른 판에서 경고를 내거나 다르게 읽는지는 보지 않았다.
+- `cut -d' '` 가 빈칸 하나하나를 구분자로 센다는 것은 실행 결과만 적었다(POSIX 의 `cut` 은 열지 않았다).
+- `sed -i` 로 바뀐 파일을 열어 둔 프로세스가 옛 내용을 본다는 것(단계 학습의 바꾼 질문 Q4)은 셸의 `exec 3< f` 로 한 번 본 것이다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0 — 절 이름이 정리 글의 제목과 같은지도 이 함수가 본다) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 큰따옴표로 적은 영문 인용 마흔과 받은 원문의 글자 대조(줄 나눔은 이어 붙여 대조)는 따로 대조했다.
