@@ -255,3 +255,124 @@
 - 판 번호가 붙은 "~ 부터 기본" · "지금 판" 문장은 문서와 내려받기 쪽을 함께 본다. 실험이 옛 판의 결과면 글이 그 판을 밝히는지도 본다.
 - sec.gov 는 이 User-Agent 를 막는다 — SEC 문서는 Internet Archive 사본(`web.archive.org/web/2020id_/…`)으로 받는다. 그림 안의 글(Fowler 의 사분면)은 그림 파일을 받아 읽으면 된다.
 - "사실 점검 재실행" 이라는 낱말이 이 영역의 실험 풀이에 여러 번 나온다(07 정답 5 · 08 의 캐시 실험). 뜻이 통해 그대로 두었다.
+
+## 묶음 03 (11 ~ 15) — 2026-12-23
+
+이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 다시 돌린 것은 12 의 몬테카를로(글의 핵심 코드를 한 파일로 옮겨 JDK 21.0.5 로)와 15 의 OSV 질의 · ASVS 요구사항 계수 · 13 의 Scorecard · npm · GitHub API 조회다. PMD · SpotBugs 실험은 다시 돌리지 않고 출력과 풀이를 읽어서 대조했다.
+
+### 11-documentation-practices
+
+본 것: `2-summary.md` 305줄 · `1-question.md` 17줄 · `3-answer.md` 55줄(377줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:57 · 260 · 3-answer.md:25 | 낡음 | "diataxis.fr은 이 둘(튜토리얼 · 방법 가이드)이 서로 무너져 합쳐지는 것을 "최악의 경우"로 든다" → "diataxis.fr은 이 둘을 섞는 것이 소프트웨어 제품 문서에서 가장 흔한 혼동이라고 쓴다. "The map"은 서로 다른 유형이 완전히 무너져 하나로 합쳐지는 것을 "최악의 경우"로 든다. 그러면 어느 쪽의 필요도 채울 수 없다."(260줄 · 정답 3 은 "서로 다른 유형이 무너져 합쳐지는 것을") | https://diataxis.fr/map/ 의 지금 글 "In the worst case there is a complete collapse of different forms into each other, making it impossible to meet the needs served by either." 사이트 저장소(`evildmp/diataxis-documentation-framework`)의 2026-08-16 판까지는 "a complete or partial collapse of tutorials and how-to guides into each other" 였고 2026-09-03 커밋에서 바뀌었다. "가장 흔한 혼동"은 https://diataxis.fr/tutorials-how-to/ 의 "the single most common conflation made in software product documentation is that between the tutorial and the how-to guide" | 고침 |
+| 2-summary.md:65 ~ 71 | 낡음 | 나침반 표의 "행동을 알려 준다 / 인지를 알려 준다 / 기술 습득" → "행동을 이끈다(directs action) / 있는 것을 기술한다(describes what is) / 기술을 기르는 데(development of skill)". 두 질문 아래에 사이트가 2026년 9월에 낱말을 바꿨다는 것, 앞 판의 낱말, 지금 판의 두 질문("direction or description? development or application of skill?"), 풀이는 그대로라는 것, 이 글은 앞 판의 짧은 낱말(행동/인지 · 습득/적용)을 쓴다는 것을 한 줄로 보탬 | https://diataxis.fr/compass/ 의 지금 표("directs action · describes what is · development of skill · application of skill")와 풀이("directs action: practical steps, doing / describes what is: theoretical or propositional knowledge, thinking / development of skill: study, acquisition / application of skill: work"). 저장소의 2026-08-16 판까지는 "informs action / informs cognition · acquisition of skill" 과 "action or cognition? acquisition or application?" 이었고 풀이의 뒤쪽 글은 같았다 | 고침 |
+| 2-summary.md:103 | 질문정답 | "주인이 없으니 많은 문서가 낡았다. 중복 문서가 생겼다." → "주인이 없으니 많은 문서가 낡았다. 새 문서를 더하는 절차가 없어 중복 문서가 생겼다. 이름 공간이 평평해서 문서에 계층을 잡지 못했다." | 정답 4 가 드는 GooWiki 의 문제 가운데 "새 문서를 추가하는 절차가 없어" · "평평한 이름 공간"이 정리 글에 없었다. SWE@G 10장(https://abseil.io/resources/swe-book/html/ch10.html) "Because no process was put in place for adding new documents, duplicate documents and document sets began appearing. GooWiki had a flat namespace, and people were not good at applying any hierarchy to the documentation sets." | 고침 |
+| 2-summary.md:30 ~ 41 · 1-question.md:6 · 3-answer.md:12 ~ 19 | 낡음 | 1절 그림의 괄호 영어("cognition" · "acquisition")와 질문 2 · 정답 2 의 "행동/인지 · 습득/적용"을 사이트의 지금 낱말(이끎/기술 · 기름/적용)로 바꿀지 | 풀이가 같아 지금 글로도 질문을 풀 수 있고, 질문의 글과 그림을 바꾸면 이미 푼 기록이 풀린다. 2절에 다리 문장을 두는 데서 멈췄다 | 제안 |
+
+대조해 맞은 것(고치지 않음):
+- diataxis.fr: 머리 글의 어원("dia ("across") and taxis ("arrangement")") · "four distinct needs, and four corresponding forms of documentation" · "The map" 의 표(하는 일 · 답하는 질문 넷 · 지향 · 형식)와 요리 비유 넷 · "The compass" 가 스스로를 "truth-table or decision-tree" 라 부르는 것 · 문장 · 낱말 단위로도 문서 전체로도 쓴다는 것.
+- SWE@G 10장: "Documentation Is Like Code" 의 일곱 항목(일곱째의 "tools have still not caught up here") · GooWiki("7 to 10 documents … on setting up Borg" · 각주 3 "around 90% of the documents had no views or updates in the previous few months") · 소스 관리로 옮긴 뒤("their own owners, canonical locations within the source tree, and processes for identifying bugs" · "dramatically improve") · `g3doc` · 유형 다섯 · 리뷰 셋(technical · audience · writing) · "completeness, accuracy, and clarity" · API 문서에 설계 결정을 섞지 말라는 것 · "Deprecating Documents"("This no longer works!" · freshness 예시 두 줄 · "three months" · "low-cost means").
+- GitLab 문서(`allow_failure: true`): 실패해도 파이프라인이 이어지고 주황 경고가 붙는다.
+- 글 안의 셈: 2026-03-02 → 2026-10-05 는 217일 · 첫 점검 7건(런북 6 + 메타데이터 없음 1) · 날짜만 올린 뒤 4건. 실험 출력 · 관찰 · 정답 5 · 6 이 서로 맞는다. 저장소를 만드는 스크립트가 글에 없어 실험은 다시 돌리지 않았다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 12-estimation-and-planning
+
+본 것: `2-summary.md` 265줄 · `1-question.md` 19줄 · `3-answer.md` 82줄(366줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:243 · 262 · 3-answer.md:73 | 사실 | Brooks 의 법칙이 『The Mythical Man-Month』 2장에 있다는 것과 그 문장 | 책의 본문을 열지 못했다 | 확인하지 못함 |
+
+대조해 맞은 것(고치지 않음):
+- McConnell 『Software Estimation』 견본(출판사 PDF): 1.1 의 추정 · 목표 · 약속의 정의("a prediction of how long a project will take or how much it will cost" · "a statement of a desirable business objective" · "a promise to deliver defined functionality at a specific level of quality by a certain date" · "more aggressive or more conservative") · 1.2 "unbiased, analytical process" 와 "biased, goal-seeking process" · 1.3 의 대화(3개월 전시회 · 5개월 · 100% 기능과 날짜 가운데 무엇이 중요한가 · 팁 2) · 1.4 "A single-point estimate is usually a target masquerading as an estimate" 와 "a limit to how well a project can go but no limit to how many problems can occur" · 목차의 4.2 · 7장(7.4 "Use Judgment Only as a Last Resort") · 8장 · 식 1 · 2(109쪽) · 10.1 의 "The Law of Large Numbers" · 10.3 · 12.3 · 12.4 · 22장과 그림 22-1.
+- Construx 백서(Version 1, January 2010): 4배 · 0.25배 · 16배 · "first 20-30% of the total calendar time" · 일주일을 더 줘도 안 된다는 답 · "it's only possible to be more lucky" · 구름 · "committing to what you will not do" · 약속 시점의 "2x to 4x" 와 "about 30%" · 짧은 반복의 4배 → 1.6배 · "about ±25%".
+- SWEBOK v4 9장 Software Engineering Management(PDF 목차).
+- 다시 돌린 것(JDK 21.0.5, 글의 `triangular` 와 반복문을 한 파일로 옮김, 시드 42 · 7 · 2026, 각 10만 회): PERT 합 34.3 · [독립] 평균 38.7 · P10 33.5 · P50 38.5 · P80 42.1 · P90 44.0 ~ 44.1 · P99 48.5 ~ 48.7 · P(합≤30일) 1.0 ~ 1.1% · [공통요인] 평균 43.8 · P50 43.1 · P90 53.2 · P(합≤30일) 0.6% · "합 > 44.1일" 9.7 ~ 9.9%(독립) · 44.4 ~ 44.5%(공통요인). 글의 수와 맞는다([공통요인] 시드 42 의 P99 만 62.1 로 0.1 달랐다 — 난수를 뽑는 차례가 원본과 다를 수 있어 고치지 않았다).
+- 글 안의 셈: 가능성 최대 합 30 · 최선 합 18 · 최악 합 68 · (18 + 30 + 68) / 3 = 38.67 · (4 + 24 + 15) / 6 = 7.17 · 25 / 3 = 8.33 · 5.6 × 1.13 ≈ 6.3.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 13-build-vs-buy-and-adoption
+
+본 것: `2-summary.md` 334줄 · `1-question.md` 18줄 · `3-answer.md` 57줄(409줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:210 | 이해 | "실험은 1%씩 올리는 선형 탐색을 썼다." 뒤에 "그래서 46%는 직접 만들기를 처음 넘는 정수 값이다(45%에서는 22,189로 아직 22,200 아래다). 식으로 풀면 교차점은 약 45.1%다."를 보탬 | 글의 코드로 셈하면 구매 + 종료 = 3,600 × (1 + x + x²) + 5,800 (x = 1 + 인상률)이고 22,200 과 같아지는 x 는 1.4508 이다. 45% 는 22,189 · 46% 는 22,330. "약 46% 넘게 오르면"이 46% 에서 비로소 뒤집힌다는 뜻으로 읽힐 수 있었다 | 고침 |
+
+대조해 맞은 것(고치지 않음):
+- Fowler "UtilityVsStrategicDichotomy"("29 July 2010"): 급여 · 하수관 · "catastrophic error" · "not doing something before your competitors do" · "opportunity cost … far greater than costs of software development itself" · "The 80/20 rule applies, except it may be more like 95/5" · Ross Pettit 의 말 · "This is not a static dichotomy" · "cripple your ability to differentiate" · "just as wasteful" · "adjust your business process to match the software" · "politically infeasible".
+- OpenSSF Scorecard(`gh api`): README "Aggregate Score"(10 · 7.5 · 5 · 2.5) · "Project Non-Goals"("heuristics; there are false positives and false negatives" · "tells you nothing about what individual behaviors a repository is or is not doing" · "multiple ways of arriving at the same score") · docs/checks.md 의 Maintained(보관 · 주 1회 · 90일 · 짝수 판정의 예 · "investigate further") · Code-Review(~30 커밋 · 암묵 리뷰 · Prow · Gerrit) · Contributors("last 30 commits" · 5회 · 3곳)와 위험 등급 · 소스의 `ListContributors`(쪽 크기 지정 없음) · `minContributionsPerUser = 5` · v5.2.0 릴리스 노트의 CODEOWNERS 줄.
+- 공개 API 를 오늘 다시 조회: `junit-team/junit5` 는 지금도 2025-06-22 스캔의 8.3 에 멈춰 있다(새 이름은 2026-12-20 스캔 8.5 — 글의 7.9 는 10-04 스캔의 값이라 고치지 않았다) · npm `request` 2.88.2(2020-02-11) deprecated · GitHub `archived: false`.
+- HashiCorp(본 사이트가 429 로 막아 Internet Archive 사본으로 받음): 블로그 "Aug 10, 2023" 과 "from Mozilla Public License v2.0 (MPL 2.0) to the Business Source License (BSL, also known as BUSL) v1.1 on all future releases … APIs, SDKs, and almost all other libraries will remain MPL 2.0" · BSL 의 Additional Use Grant 원문 · FAQ "The license change is not retroactive" · FAQ 갱신 글의 내부 사용과 다른 도구로 만든 경쟁 제품.
+- Linux Foundation 보도자료 둘(2023-09-20 OpenTofu "open source successor to the MPLv2-licensed Terraform" · 2024-03-28 Valkey "continue development on Redis 7.2.4 … BSD").
+- Redis: 2024-03-20 글(7.4 부터 RSALv2 · SSPLv1 · "neither RSALv2 nor SSPL is an OSI-approved license" · "not retroactive" · "until Redis Community Edition 9.0 is released") · 2025-05-01 의 AGPLv3 글. `redis/redis` 의 릴리스 목록에 9.0 은 아직 없다(오늘 가장 새 것은 8.12.2) — "9.0 출시 때까지"라는 문장이 지금도 선다.
+- Heroku "Heroku's Next Chapter"(2022-08-25): "Starting November 28, 2022, we plan to stop offering free product plans".
+- 글 안의 셈: 직접 6,000 + (3,600 + 1,200 + 600) × 3 = 22,200 · 구매 10,800 + 1,000 + 1,800 = 13,600 · 종료 포함 16,600 · 인상 20% 18,904 · 50% 22,900 · 80% 27,544 · 가중합 아홉 칸(2.85 · 3.69 · 3.15 / 3.13 · 3.47 · 3.13 / 3.35 · 3.29 · 3.12). 실험 출력 · 관찰 · 정답 2 · 3 · 4 가 서로 맞는다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 14-quality-standards
+
+본 것: `2-summary.md` 342줄 · `1-question.md` 17줄 · `3-answer.md` 62줄(421줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:152 ~ 158 · 187 ~ 188 | 사실 | v2 에 더한 `refund` 메서드를 글의 코드대로 세면 `int tmp` 와 빈 `catch` 가 두 줄 떨어져 있는데, 실험 출력은 23행과 26행(세 줄)이다 | v1 은 "요지"라고 밝혔고 v2 의 실제 파일이 글에 없어 줄 수를 맞춰 볼 수 없다. 옛 위반 셋의 +3 이동(8 → 11 · 14 → 17 · 17 → 20)과 새 위반 2건이라는 결론은 서로 맞는다. 실험 기록이라 고치지 않았다 | 확인하지 못함 |
+
+대조해 맞은 것(고치지 않음):
+- Google eng-practices 두 글: "favor approving a CL once it is in a state where it definitely improves the overall code health of the system being worked on, even if the CL isn't perfect" · "Technical facts and data overrule opinions and personal preferences." · "On matters of style, the style guide is the absolute authority."(Consistency 절에도) · "Nit:" · "Don't block CLs from being submitted based only on personal style preferences." · "should not include major style changes combined with other changes … makes merges and rollbacks more complex".
+- SonarSource "Understanding quality gates"(오늘 다시 받음): Sonar way 의 네 조건 · fudge factor(새 줄 20 · 커버 대상 새 줄 20 · 기본 켜짐) · "Security Hotspots are being phased out. Rules that previously raised hotspots now raise vulnerabilities (in Standard Experience) or security issues (in MQR Mode)". 문서는 이제 기본 제공 게이트를 둘("Sonar way" · "Sonar way for agentic AI")로 적지만 기본으로 쓰이는 것은 여전히 "Sonar way" 다.
+- PMD 7.7.0 문서: UnusedLocalVariable "Variables whose name starts with ignored or unused are filtered out."
+- maven-pmd-plugin 의 `check` 골: "Fails the build if there were any PMD violations in the source code." · 기본 단계 verify · `failOnViolation` · `excludeFromFailureFile`. 플러그인의 지금 판은 3.28.0(PMD 7.17.0)이지만 글은 3.26.0 을 판 번호와 함께 적고 "플러그인 버전과 PMD 버전은 따로 움직인다"고 밝혀 그대로 두었다.
+- Scrum Guide 2020 의 DoD 세 문장(묶음 01 에서 받은 원문).
+- ISO/IEC 25010:2023 의 아홉 특성과 하위 특성 이름(analysability · modifiability · testability · faultlessness)은 원문이 유료라 같은 저장소의 원본 노트와만 대조했다.
+
+문장 다듬기: 2줄 · 대표: "논쟁이 사실 대화가 되지 않는다" → "논쟁이 사실을 놓고 하는 대화가 되지 않는다"(2-summary.md:55 · 3-answer.md:18 — "사실"이 "실은"으로 읽힐 수 있었다).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 2 · 구조 제안 0 · 확인하지 못함 1.
+
+### 15-security-standards
+
+본 것: `2-summary.md` 324줄 · `1-question.md` 18줄 · `3-answer.md` 68줄(410줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:173 | 이해 | "같은 장은 조직이 쓰지 않는 장(예: GraphQL·WebSocket·SOAP)을 빼고 맞춤 ASVS를 만들라고 권한다" → ""What is the ASVS" 장은 조직이 쓰지 않는 장(…)" | 바로 앞의 두 줄이 "For Users Of 4.0" 장과 원본 노트를 말해 "같은 장"이 그쪽으로 읽힌다. 권고의 원문 "each organization should create its own tailored ASVS, omitting irrelevant sections (e.g., GraphQL, WebSockets, SOAP, if unused)" 는 `0x03-What-is-the-ASVS.md` 에 있다(태그 `v5.0.0_release`). 정답 6 도 그 장을 든다 | 고침 |
+| 2-summary.md:48 | 사실 | Top 10:2025 가 2025-11 의 행사에서 공개됐다는 것과 최종판 확정일(글이 `[?]` 로 둠) | top10.owasp.org/2025 와 프로젝트 쪽에는 "Welcome to the OWASP Top 10:2025 Release." · "The most current released version is the OWASP Top 10 2025." 만 있고 날짜가 없다. 저장소에 릴리스 태그도 없다 | 확인하지 못함 |
+
+대조해 맞은 것(고치지 않음):
+- OWASP Top 10:2025: "standard awareness document for developers and web application security" · A01 ~ A10 의 이름 열.
+- ASVS 5.0.0(`gh api`, 태그 `v5.0.0_release`, 릴리스 2025-05-30): 장 파일 17개(V1 Encoding and Sanitization ~ V17 WebRTC) · 요구사항 행을 다시 세어 345 · 수준 열 70 · 183 · 92 · "Each ASVS level indicates the security requirements that are required to achieve from that level" · "some requirements apply to a particular level but have more stringent conditions for higher levels" · "it is important to maintain traceability" · "In 5.0.0 there are 70 L1 requirements out of a total of 345 requirements".
+- NIST CSRC(오늘 다시 받음): SP 800-218 은 "Date Published: February 2022" · Rev. 1 은 지금도 "(Initial Public Draft)" 이고 "Date Published: December 17, 2025 · Comments Due: January 30, 2026 (public comment period is CLOSED)" · 제목의 "SSDF Version 1.2". 최종본 주소는 아직 없다.
+- 행정안전부 고시(law.go.kr 의 행정규칙 쪽, 오늘 조회): 지금 판이 여전히 "[시행 2025. 1. 2.] [행정안전부고시 제2025-1호, 2025. 1. 2., 일부개정]" · 제2조 12호의 정의 · 제50조 ① ~ ③ · 제52조 · 제53조 ① · ④ 와 각 호 셋 · 별표 3(붙임 PDF): 설계단계 네 분류 20항목(10 · 8 · 1 · 1) · 구현단계 일곱 분류 49항목(17 · 16 · 2 · 3 · 5 · 4 · 2) · 구현단계 첫 항목 "SQL 삽입" · "적절하지 않은 난수 값 사용".
+- OSV 문서: querybatch 의 쪽 나눔(한 질의 1,000건 · 전체 3,000건 · 토큰이 붙은 질의만 다시) · 스키마의 `introduced` · `fixed` · `last_affected` · `limit`.
+- OSV API 를 오늘 다시 질의: 권고 여섯의 CVE · 요약 · 공개일 · 범위가 표와 같다. 건수는 log4j-core 세 판 모두 하나씩 늘어 8 · 4 · 5건이다(새로 붙은 것은 GHSA-h383-gmxw-35v2). 글의 7 · 3 · 4건은 "2026-10-05 조회 — 결과는 질의 날짜에 따라 바뀐다"고 밝힌 실험 기록이고, 늘어난 것이 글의 주장 그대로라 고치지 않았다.
+- SpotBugs 출력 아홉 줄의 범주 셈: `SECURITY` 3(SQL 둘 · `PREDICTABLE_RANDOM`) + `BAD_PRACTICE` 3 + `EXPERIMENTAL` 2 + `MALICIOUS_CODE` 1 = 9. 정리 글 · 정답 4 가 서로 맞는다. 다시 돌리지는 않았다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 묶음 03 의 합계와 검사
+
+- 고침: 사실 0 · 질문정답 1 · 낡음 2 · 이해 2 · 문장 2. 제안 1 · 확인하지 못함 3.
+- 질문의 글(`1-question.md`)은 고치지 않았다.
+- 제목 줄의 diff 0 · 질문 수(8 · 10 · 9 · 8 · 9)와 정답 수가 앞과 같음 · 파일 목록 같음.
+- 검사: 검사기 테스트 335 OK · 동기화 스크립트 테스트 35 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · 생성 문서 일치.
+
+### 다음 묶음이 알아야 할 것(묶음 03 뒤)
+
+- diataxis.fr 은 2026-09-03 에 낱말을 바꿨다(나침반의 "informs action / cognition · acquisition" → "directs action / describes what is · development of skill", 지도의 "최악의 경우"가 튜토리얼 · 방법 가이드에서 "서로 다른 유형"으로). `19-practice-symptom-index` 의 222줄 언저리에 11 의 옛 문장("diataxis.fr은 이 둘이 합쳐지는 것을 …")이 그대로 있다 — 19 를 볼 때 11 의 지금 문장과 맞춘다.
+- hashicorp.com 은 이 User-Agent 를 429 로 막는다 — Internet Archive 사본으로 받되 `curl --compressed` 를 써야 글이 풀린다. law.go.kr 의 행정규칙 본문은 `admRulLsInfoR.do` 에 `admRulSeq` 를 POST 로 보내면 받아지고, 별표는 `flDownload.do?flSeq=` 로 PDF 가 온다.
+- JDK 21 은 이 PC 의 sdkman 아래에 있어(21.0.5) 난수 시뮬레이션 같은 순수 Java 실험은 다시 돌릴 수 있다. 이 묶음에서도 어긋남은 바깥 사실보다 "같은 장" 가리킴말 · 정답에만 있는 항목 · 그 사이 바뀐 바깥 문서의 낱말에서 나왔다.
