@@ -376,3 +376,116 @@
 - diataxis.fr 은 2026-12-20 에 낱말을 바꿨다(저장소의 커밋은 2026-09-03 · 나침반의 "informs action / cognition · acquisition" → "directs action / describes what is · development of skill", 지도의 "최악의 경우"가 튜토리얼 · 방법 가이드에서 "서로 다른 유형"으로). `19-practice-symptom-index` 의 222줄 언저리에 11 의 옛 문장("diataxis.fr은 이 둘이 합쳐지는 것을 …")이 그대로 있다 — 19 를 볼 때 11 의 지금 문장과 맞춘다.
 - hashicorp.com 은 이 User-Agent 를 429 로 막는다 — Internet Archive 사본으로 받되 `curl --compressed` 를 써야 글이 풀린다. law.go.kr 의 행정규칙 본문은 `admRulLsInfoR.do` 에 `admRulSeq` 를 POST 로 보내면 받아지고, 별표는 `flDownload.do?flSeq=` 로 PDF 가 온다.
 - JDK 21 은 이 PC 의 sdkman 아래에 있어(21.0.5) 난수 시뮬레이션 같은 순수 Java 실험은 다시 돌릴 수 있다. 이 묶음에서도 어긋남은 바깥 사실보다 "같은 장" 가리킴말 · 정답에만 있는 항목 · 그 사이 바뀐 바깥 문서의 낱말에서 나왔다.
+
+## 묶음 04 (16 ~ 20) — 2026-12-23
+
+이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 다시 돌린 것은 19 의 `VersionDrift`(JDK 21.0.5 로 컴파일 · 닿지 않는 주소 하나로 실행해 종료 코드 1) · 18 의 원문 추출(글의 awk 를 그대로 두 POD 에) · 18 · 20 의 손익분기와 모형 수치의 손 계산이다. Logback · license-maven-plugin · 정규식 시간 · 법령 diff 실험은 다시 돌리지 않고 출력과 풀이를 읽어서 대조했다. 법령은 law.go.kr 의 오늘 현행 본문을 받아 조문을 글자 그대로 대조했다.
+
+### 16-operational-standards
+
+본 것: `2-summary.md` 339줄 · `1-question.md` 18줄 · `3-answer.md` 62줄(419줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:207 | 이해 | "무작위 생성은 권고(SHOULD, 비규범 8.2절)이고, 더 짧은 내부 ID를 쓰는 시스템을 위한 처리도 같은 절에 있다" → "… 같은 8절의 8.3 · 8.4에 있다" | W3C Trace Context 의 목차: "8.2 Randomness of trace-id" · "8.3 Handling trace-id for compliant platforms with shorter internal identifiers" · "8.4 Interoperating with existing systems which use shorter identifiers". 바로 앞에서 8.2절을 짚어 "같은 절"이 8.2 로 읽혔다 <https://www.w3.org/TR/trace-context/> | 고침 |
+| 2-summary.md:336 | 낡음 | ISO/IEC 20000-1:2018 의 "2026-10 현재 개정 여부 `[?]`" | iso.org 의 표준 쪽이 이 요청에 본문을 주지 않았다(5KB 의 막는 쪽만 온다). 글이 스스로 `[?]` 로 둔 자리라 그대로 두었다 | 확인하지 못함 |
+
+대조해 맞은 것(고치지 않음):
+- OpenTelemetry Logs Data Model(오늘 받음 · "Status: Stable" · 명세 1.64.0): 필드 목록 열둘(Timestamp · ObservedTimestamp · TraceId · SpanId · TraceFlags · SeverityText · SeverityNumber · Body · Resource · InstrumentationScope · Attributes · EventName) · SeverityNumber 의 여섯 범위(1-4 TRACE … 21-24 FATAL).
+- W3C Trace Context: "trace-id = 32HEXDIGLC ; 16 bytes array identifier. All zeroes forbidden" · "vendors MUST ignore the traceparent" · 8절 머리의 "This section is non-normative" · 8.2 의 "Randomly generated value of trace-id SHOULD be preferred" · 4.3 "A traceparent is Received" 의 높은 버전 처리("uses the format defined in this specification (00) to parse").
+- Prometheus "Metric and label naming": "MUST refer to a single unit" · "SHOULD use base units" · "SHOULD have a suffix describing the unit, in plural form … an accumulating count has total as a suffix" · "Do not use labels to store dimensions with high cardinality … such as user IDs, email addresses" · 기본 단위 표의 meters · grams · joules.
+- SRE Book 32장: PRR 의 두 목적("Verify that a service meets accepted standards of production setup and operational readiness" · "minimize the number and severity of incidents") · "A PRR is considered a prerequisite for an SRE team to accept responsibility for managing the production aspects of a service." · 여섯 영역.
+- Logback 매뉴얼: "JsonEncoder since versions 1.3.8/1.4.8 … follows the JSON Lines standard".
+- 실험 A 의 셈: a.log 13줄 = 이벤트 3 + 예외 줄과 스택 10 · ERROR 한 건 = 11조각 · d.log 의 위반 일곱 가지가 두 줄의 내용과 맞음 · 검사기의 `else if` 가 전부 0 인 값을 잡는 차례. 정답 3 · 4 · 5 가 출력과 같다. 다시 돌리지는 않았다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 17-legal-standards
+
+본 것: `2-summary.md` 345줄 · `1-question.md` 19줄 · `3-answer.md` 76줄(440줄).
+
+고친 사실 · 질문정답 · 낡음은 없다.
+
+대조해 맞은 것(고치지 않음):
+- 개인정보 보호법(law.go.kr 오늘 현행 — "[시행 2026. 9. 11.] [법률 제21445호, 2026. 3. 10., 일부개정]"): 제21조 ① ~ ③ · 제30조의3 · 제34조 ① 3호의 "구체적인 정보" · 6호 · 7호 · ② 신설 · ③ 의 "회수ㆍ삭제 등 피해 확산을 방지하기 위한 조치" · ④ 신고 · ⑤ · 제64조의2 ①(100분의 3) · ②(100분의 10 · 신설 2026. 3. 10.) · 부칙 제1조("제32조의2제1항 단서 … 2027년 7월 1일부터 시행" — 그래서 오늘 현행의 제32조의2 ① 에는 아직 단서가 없다) · 제12조 ① 의 "준수를 권장".
+- 시행령: 제16조 ① 1호 · 제39조 ①(72시간 · "해소된 후 즉시") · 제39조의2 ① 1호 · 2호 · ② · 제39조의3 ① ~ ④ · 제40조 ①("같은 조 제4항 전단" · "즉시"). 정답 7 의 두 경우 · 기한 · 갈음이 조문과 같다.
+- 안전성 확보조치 기준("[시행 2026. 7. 1.] [개인정보보호위원회고시 제2026-9호]"): 제5조 ③ 최소 3년 · 제8조 ① 1년 이상과 2년 이상의 세 경우(5만명 · 고유식별정보 또는 민감정보 · 기간통신사업자) · ③ 위 · 변조 방지. 표준 개인정보 보호지침("[시행 2025. 4. 11.] 고시 제2025-4호"): 제10조 ① 5일 이내 · ② · ③ · 제11조 ① · ②.
+- 전자상거래법 시행령 제6조 ① 1 ~ 4호(6개월 · 5년 · 5년 · 3년) · ② 3호(동의를 철회한 소비자의 거래기록을 별도로 보존). 정보통신망법 제50조 ③(오후 9시 ~ 다음 날 오전 8시).
+- **글이 적은 판과 오늘의 판**: 글은 시행령을 "대통령령 제36671호, 2026-09-11 시행", 전자상거래법 시행령을 "2026-07-21 시행본"으로 적고 "2026-10-05 조회"라고 밝혔다. 오늘 현행은 각각 "[시행 2026. 11. 10.] [대통령령 제36804호, 타법개정]" · "[시행 2026. 12. 1.] [대통령령 제36900호, 타법개정]"이다. 글이 인용한 조문(제16조 · 제39조 ~ 제40조 · 전자상거래법 시행령 제6조)의 개정 표시는 그 뒤로 바뀌지 않았고 본문도 글과 같다. 조회 날짜가 붙은 기록이라 고치지 않았다 — 다음에 이 글을 손볼 때 "근거" 의 판을 새로 적으면 된다.
+- SPDX License List(`gh api` · 저장소 `spdx/license-list-data`): 가장 새 릴리스가 여전히 v3.29.0(2026-09-16) · `licenses.json` 의 라이선스 740 · `isOsiApproved` 154 · `SSPL-1.0` · `BUSL-1.1` · `CC-BY-NC-4.0` · `JSON` 이 false · `JSON` 의 `isFsfLibre` false · `exceptions.json` 에 `Universal-FOSS-exception-1.0`.
+- 라이선스 원문: MIT 의 고지 문장 · Apache-2.0 §4 (a) ~ (d) · GPL-3.0 의 "To "convey" a work means any kind of propagation that enables other parties to make or receive copies. Mere interaction with a user through a computer network, with no transfer of a copy, is not conveying." · AGPL-3.0 §13("if you modify the Program, your modified version must prominently offer all users interacting with it remotely through a computer network … an opportunity to receive the Corresponding Source") · LGPL-2.1 §6 의 3년 서면 제안 · 역공학.
+- FSF 목록: Apache-2.0 "compatible with version 3 of the GNU GPL … not compatible with GPL version 2 … certain patent termination and indemnification provisions" · JSON License "Thus, the license is nonfree". ASF 의 따온 문장도 글자 그대로다. logback 라이선스 쪽: "dual-licensed under either the terms of the Eclipse Public License v2.0 … or … GNU Lesser General Public License version 2.1".
+- Maven Central POM: logback-parent 1.5.12 의 `Eclipse Public License - v 1.0` · `GNU Lesser General Public License` · mysql-connector-j 9.1.0 의 라이선스 이름과 `protobuf-java` 4.26.1 의존 · h2 2.3.232 의 `MPL 2.0` · `EPL 1.0` · org.json 20140107 `The JSON License` · 20231013 · 20240303 `Public Domain`.
+- 실험 A 의 셈: 선언 6 → 목록 8 · ALLOW 3 · REVIEW 3 · DENY 2 · `Map.of` 의 여덟 쌍. 실험 B 의 "바뀐 곳 10" · "2" 는 출력의 줄 수와 같고, 풀이의 항 · 호 번호가 현행 조문과 맞는다. 둘 다 다시 돌리지는 않았다.
+
+문장 다듬기: 1줄 · 대표: "조용히 허용되는 조용한 실패가 된다" → "아무도 모르게 허용된다(조용한 실패)"(3-answer.md:33).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 18-engineering-virtues
+
+본 것: `2-summary.md` 231줄 · `1-question.md` 18줄 · `3-answer.md` 63줄(312줄).
+
+고친 사실 · 질문정답 · 낡음은 없다.
+
+대조해 맞은 것(고치지 않음):
+- perlglossary 두 판(metacpan 에서 오늘 받음): 지금 판 머리의 "derived from the Glossary of Programming Perl, Fourth Edition" · 옛 판(perl 5.8.8) 끝의 "Based on the Glossary of Programming Perl, Third Edition". 글의 awk 로 세 항목을 뽑으니 차이가 글과 같다 — "and document" → "and then document" · "Zeus zaps you for" → "for which Zeus zaps you" · impatience 는 같음. perlfaq 의 가장 새 판은 여전히 5.20250619(metacpan 의 `latest`).
+- Wall, "Diligence, Patience, and Humility"(oreilly.com 공개본): "These are virtues of passion. … They're not really opposites, because you can do them all at the same time." · "If you think a single community can't embrace opposing values, then you should spend more time with Perl." · "This is true in Perl. It's also true of Perl."
+- 손익분기 표를 손으로 다시 셈: 배포 체크리스트 360 + 25w ≤ 150w → 3주 · 같은 질문 → 문서 180 + 12w ≤ 60w → 4주 · 신규 입사자 960 + 37.5w ≤ 60w → 43주 · 분기 보고서는 52주에 수작업 약 240분 < 자동화 480분 이상이라 이득 없음. 정답 6 의 "약 114주"는 횟수를 1/13 로 잡은 값이다(표의 0.08 은 그 값을 두 자리로 찍은 것).
+- Hacker Noon 글의 주소는 지금도 열린다(200).
+
+문장 다듬기: 1줄 · 대표: "실험 대신 원문 대조로 대신한 주제다" → "실험을 원문 대조로 대신한 주제다"(2-summary.md:230).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 19-practice-symptom-index
+
+본 것: `2-summary.md` 579줄 · `1-question.md` 19줄 · `3-answer.md` 151줄(749줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:222 | 낡음 | "diataxis.fr은 이 둘이 합쳐지는 것을 최악의 경우로 듦" → "diataxis.fr은 서로 다른 유형이 무너져 하나로 합쳐지는 것을 최악의 경우로 듦" | "The map" 의 지금 문장 "In the worst case there is a complete collapse of different forms into each other, making it impossible to meet the needs served by either." — 튜토리얼 · 방법 가이드 둘을 짚지 않는다. 묶음 03 에서 11 의 같은 문장을 고쳤고 이 줄은 그 leaf 를 옮긴 것이다 <https://diataxis.fr/map/> | 고침 |
+| 2-summary.md:123 | 사실 | "import 한 줄 추가에 "새 위반" 5건, 실제 새 위반은 2건" → "파일 위에 주석·import 3줄을 끼우고 새 메서드를 더하자 "새 위반" 5건, 실제 새 위반은 2건" | 14 의 실험은 "v2에서 파일 위에 주석·import 3줄을 끼우고 새 메서드(위반 2건)를 더했다"이고 5건 · 2건은 그 출력이다. "import 한 줄"은 14 장애 3 의 "현상" 문장이라, 한 줄만 더해서는 실제 새 위반 2건이 나올 수 없다 | 고침 |
+| 2-summary.md:576 | 사실 | "JDK 21.0.12 temurin(01·02·04·07·10·…)" 의 07 | 07 의 글에는 `eclipse-temurin:21-jdk` 와 재현 빌드의 21.0.11 만 있고 21.0.12 라는 판이 없다. 같은 날 같은 이미지를 쓴 다른 leaf 는 21.0.12 라 틀렸다고 볼 근거도 없다 | 확인하지 못함 |
+
+대조해 맞은 것(고치지 않음):
+- `NN-k` 가리킴: leaf 01 ~ 18 의 「장애 시나리오와 대처」에서 `### k.` 를 다시 뽑으니 87개이고, 이 글의 링크가 87개를 모두 한 번 이상 가리킨다. 링크의 번호와 폴더 번호가 어긋난 곳이 없고, 결정 트리 열두 그림의 가지마다 적힌 `NN-k` 가 그 시나리오의 제목과 뜻이 맞는다(아흔다섯 가지를 하나씩 읽음).
+- 옮겨 온 수치 · 메시지 백마흔 개 남짓을 지금의 leaf 글(앞 묶음들이 고친 뒤의 것)과 글자로 대조: 01 의 20.21 · 17.65 · 4.37 · 04 의 267.3 ~ 288.0 · 6.6 ~ 9.8 · 5.3 ~ 9.1배 · 정답 4 의 94 ~ 151 · 453 ~ 529 · 802 ~ 864 · 덩어리 43 ~ 51 · 48 ~ 61 · 06 의 해시 둘과 29분 · 22분 · 07 의 해시 셋과 캐시 키 둘 · 08 의 11.7s · 2.5s · 150MB · 11.78kB · 09 의 honest · gamed 다섯 지표와 "새 커밋 없는 배포 17회" · 10 의 12 · 24 / 8 · 20 과 `debt-missed` 출력 · 12 의 1.0% · 68일 · 48.7일 · 13 의 6,000 · 10,800 · 22,200 · 13,600 · 약 46% · 8.3 · 7.9 · 15 의 9 bugs · 권고 4건 · 16 · 17 의 값. 모두 leaf 에 있다(10 의 `RefundService FOOD 100 BOOK 100` 은 leaf 출력의 빈칸을 줄여 옮긴 것).
+- git-bisect 문서의 `bisect run` 종료 코드(0 · 125 · 1 ~ 127 · 그 밖은 중단) · `--remerge-diff` 는 2.36 부터 · log₂ 1000 ≈ 10.
+- 정답 10 의 SEC 문단(¶15 · ¶26 · ¶41)은 20 에서 받은 원문과 같다.
+- `VersionDrift` 는 글의 코드 그대로 컴파일되고, 닿지 않는 인스턴스 하나를 주면 `1  UNREACHABLE  […]` 과 종료 코드 1 이 나온다(글의 "응답 실패가 하나라도 있으면 실패").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 20-practice-incidents
+
+본 것: `2-summary.md` 427줄 · `1-question.md` 19줄 · `3-answer.md` 118줄(564줄). 문제 없음.
+
+대조해 맞은 것(고치지 않음):
+- SEC Release No. 34-70694(묶음 02 에서 받은 Internet Archive 사본 — 18쪽 · 98,373바이트): ¶1 의 212 · "over a 45-minute period" · "over 4 million executions in 154 stocks for more than 397 million shares" · 80종목 약 35억 달러 · 74종목 약 31.5억 달러 · "lost over $460 million" · ¶12(RLP · 8월 1일) · ¶13("remained present and callable" · "repurposed a flag") · ¶14(2003 · 2005 · "did not retest") · ¶15(7월 27일 · 단계 배포 · 한 대 누락 · 두 번째 기술자 · 서면 절차) · ¶16 · ¶17("approximately 45 minutes" · "realized a $460 million loss") · ¶19(8:01 · "Power Peg disabled" · 97통 · 경보로 설계하지 않음) · ¶21(나가는 주문 대조 없음 · 개장 경매 주문) · ¶25(33 Account) · ¶26 · ¶27("This action worsened the problem") · ¶41("simple double-check" · BNET · 2003년에 남기기로) · ¶42 · IV절의 열흘 · 1,200만 달러 · "without admitting or denying the findings".
+- Knight 보도자료(EDGAR 8-K 첨부 99.1 의 Internet Archive 사본을 오늘 받음): 제목 · "realized pre-tax loss of approximately $440 million".
+- Cloudflare 상세 글(오늘 받음): 13:31 · 13:37 · 13:42("deployed a minor change to the rules for XSS detection via an automatic process" · "With the tests passing, TeamCity automatically began deploying the change at 13:42") · "Three minutes later" · 14:00 · 14:02 · 14:07 · 14:09 · 14:52 · "27 minutes" · "lost 80% of our traffic" · 476건 · 3시간에 1건 · 초당 약 350건 · p99 2.29s · "more than 180 cities" · "haven't had a global outage for six years" · "specifically allows" · "by design" · "simulate" · "correctly" · 취약점 열하나의 차례와 내용 · 후속 조치(3,868 · 7월 19일 · 7월 31일) · DOG · PIG · Canary 셋 · "hours or days" · 부록의 Thompson 1968.
+- Cloudflare 당일 글: "For about 30 minutes" · "At its worst traffic dropped by 82%" · "Update at 2009 UTC" · 1402 · 1409 · 1452.
+- 실험 A 를 손으로 다시 셈: 212건을 여덟 대에 돌려 나누면 27 · 27 · 27 · 27 · 26 · 26 · 26 · 26 → 새 판 81 × 4 + 78 × 4 = 636 · A2 = 636 − 78 + 26,000 = 26,558(약 41.8배) · A3 = 212,000 · B2 = 558. 실험 B 의 배율(2.66 → 19.5 · 3.50 → 27.97 · 2.49 → 19.1 · 6.11 → 48.8초)은 7.4 ~ 8.0배라 "약 7 ~ 8배"와 맞고, RE2J 의 가장 큰 값이 3,385us 라 "3.5ms 이하"와 맞는다. 정규식 시간 실험과 실험 C 는 다시 돌리지 않았다.
+- 다른 글을 가리키는 자리: `testing/21` 의 장애 4 · `reliability/53` 의 사건 4 가 CrowdStrike 이고, `reliability/24` 의 장애 1 이 Knight · `reliability/04` 에 F-17 이 있다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 04 의 합계와 검사
+
+- 고침: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 2. 제안 0 · 확인하지 못함 2.
+- 질문의 글(`1-question.md`)은 고치지 않았다.
+- 제목 줄의 diff 0 · 질문 수(9 · 10 · 9 · 10 · 10)와 정답 수가 앞과 같음 · 파일 목록 같음.
+- 검사: 검사기 테스트 335 OK · 동기화 스크립트 테스트 35 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · 생성 문서 일치.
+
+### 다음 묶음이 알아야 할 것(묶음 04 뒤)
+
+- law.go.kr 의 법령 본문은 `법령/<이름>` 쪽에서 `lsiSeq` · `efYd` 를 읽어 `lsInfoR.do` 에 POST 로 보내면 받아진다(행정규칙은 `행정규칙/<이름>` 쪽의 `admRulSeq`). 시행령은 타법개정으로 번호와 시행일이 자주 바뀐다 — 글의 "조회 날짜"가 붙은 판은 인용한 조문의 개정 표시가 그대로인지를 본다.
+- 색인 글(19)은 leaf 의 「장애 시나리오」 제목을 스크립트로 다시 뽑아 `NN-k` 와 맞추고, 옮겨 온 수치는 leaf 의 지금 글과 글자로 대조하면 빨리 끝난다. 어긋남은 leaf 의 "현상" 문장과 실험 출력의 수가 한 칸에 섞인 곳 · 앞 묶음이 leaf 를 고친 뒤 색인에 남은 옛 문장에서 나왔다.
+- `cs/engineering/development-standards/legal-standards/` (17 의 원본)는 신고 조항을 제34조 ③ 으로 적는다. 현행은 ④ 다 — 17 이 이미 밝혀 둔 차이이고, 그 글은 이 영역 밖이라 손대지 않았다.
