@@ -192,6 +192,17 @@
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 9 · 9 · 9 · 10)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
 
+### 묶음 02 의 출처 대조로 바로잡은 것
+
+| 파일:줄 | 처음 고친 글 → 바로잡은 글 | 근거 |
+|---|---|---|
+| 10 · 2-summary.md:229 · 328 | "6.0.3부터 기본 번역기가 SQLSTATE `23000`에 에러 번호 1062면 …(6.0.0~6.0.2는 상위 타입)" → "6.0.4부터 …(6.0.0~6.0.3은 상위 타입)" | 태그 v6.0.3 의 `SQLStateSQLExceptionTranslator.java` · `SQLExceptionSubclassTranslator.java` 는 `"23505".equals(…)` 일 때만 `DuplicateKeyException` 을 만들고 1062 가 없다. `23000` 과 1062 를 보는 `indicatesDuplicateKey` 는 태그 v6.0.4 부터 있다. 이슈 #29699 "Conflict on insert gets translated to DataIntegrityViolationException instead of DuplicateKeyException in Spring 6"(마일스톤 6.0.4) <https://github.com/spring-projects/spring-framework/issues/29699> |
+| 06 · 2-summary.md:141 | "PG에서는 옛 버전이 힙 페이지에 VACUUM 전까지 쌓이고" → 뒤에 "(HOT 갱신의 중간 버전은 그 전에도 치울 수 있다)" | 같은 절에 새로 더한 139줄(중간 버전은 VACUUM 을 기다리지 않는다 — PostgreSQL 17 65.7)과 어긋났다. |
+| 08 · 2-summary.md:21 | "키가 하나뿐이면 층이 log₂N" → "키가 하나뿐이면 균형이 잡혀 있어도 층이 log₂N" | 한쪽으로 치우친 이진 탐색 트리는 N층까지 간다. log₂N 은 균형일 때의 값이다. |
+| 10 · 3-answer.md:139 | "대가: LIKE 불가" → "대가: LIKE 불가(PostgreSQL 17까지)" | 같은 글 55줄에 더한 "18부터는 `LIKE`가 된다"와 맞췄다. PostgreSQL 18 릴리스 노트: "Allow LIKE with nondeterministic collations". |
+
+- 남은 것: 02번(2-summary.md:160 · 273, 3-answer.md:86)도 MySQL `1062` 를 6.0.3부터라고 적었다. `23505` 는 6.0.3부터가 맞고 `23000` + `1062` 는 6.0.4부터다. 이 묶음의 주제가 아니어서 고치지 않았다 — 따로 고쳐야 한다. 묶음 01 의 표와 "다음 묶음이 알아야 할 것"의 "6.0.3부터"도 MySQL 에는 6.0.4 로 읽는다.
+
 ### 다음 묶음이 알아야 할 것 (묶음 02 뒤)
 
 - 이 영역의 글은 "PostgreSQL 17 에는 없다 / 안 된다"고 적은 곳이 18 에서 바뀐 경우가 있다(B-tree skip scan · 비결정적 collation 의 `LIKE`). 18 릴리스 노트를 받아 두고 "17" · "없다" · "못 쓴다"가 붙은 문장마다 찾아본다.

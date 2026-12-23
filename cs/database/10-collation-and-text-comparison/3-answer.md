@@ -136,7 +136,7 @@ SELECT id, name FROM person
     - `lower`도 collation을 따르므로 비ASCII 대소문자 처리는 collation에 의존한다.
   - B. ICU 비결정적 collation
     - `=`가 자연스럽게 대소문자를 무시한다.
-    - 대가: LIKE 불가, 성능 손해, dedup 불가(4번).
+    - 대가: LIKE 불가(PostgreSQL 17까지), 성능 손해, dedup 불가(4번).
 
 ### 10. NFC와 NFD 한글
 
