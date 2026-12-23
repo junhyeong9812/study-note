@@ -34,7 +34,8 @@ TLS 핸드셰이크 = 신분 확인 + 키 합의 + "지금까지 대화가 조�
 
 ### 1. TLS 1.3 전체 핸드셰이크 — 1-RTT
 
-RFC 8446 Figure 1을 줄인 그림이다.
+RFC 8446 Figure 1을 줄인 그림이다.\
+이 글의 절 번호는 RFC 8446의 것이다. 2026년 7월에 이를 대체한 RFC 9846은 내용은 거의 같지만 4장의 절 번호가 다르다(대응은 근거 목록에 적었다).
 
 ```text
   Client                                              Server
@@ -256,7 +257,7 @@ RFC 8446 §7.1 그림을 줄인 것이다.
   - TCP 연결은 IP:포트만 안다. 인증서를 고를 시점에 HTTP `Host` 헤더는 아직 안 왔다.
   - 그래서 ClientHello에 호스트 이름을 담는다.
   - IP 주소 리터럴은 넣을 수 없다.
-  - 서버가 이름을 모르면 두 가지 중 하나를 한다(SHOULD): 치명 `unrecognized_name`(112)로 끊거나, 그냥 진행한다(기본 인증서 등).
+  - 서버가 이름을 모르면 두 가지 중 하나를 한다(SHOULD): 치명(fatal — 연결을 끝내는 등급) alert `unrecognized_name`(112)를 보내 끊거나, 그냥 진행한다(기본 인증서 등).
   - TLS 1.3에서 `server_name`은 구현 필수 확장이다(§9.2).
     - 서버는 SNI를 요구할 수 있다(MAY). 그래서 클라이언트는 해당되면 보내야 한다(SHOULD, §4.4.2.2).
     - SNI를 요구하는 서버는 SNI 없는 ClientHello에 `missing_extension`(109)으로 끊는 것이 권장이다(SHOULD, §9.2).
@@ -301,7 +302,7 @@ RFC 8446 §7.1 그림을 줄인 것이다.
   - 순서가 틀린 메시지가 오면 `unexpected_message` alert로 끊는다.
   - 이 표를 느슨하게 구현하면 메시지를 건너뛰는 공격이 된다. 유명한 예가 SMACK(State Machine AttaCKs, IEEE S&P 2015 "A Messy State of the Union")이다.
 - **HKDF(Extract-and-Expand)** — HMAC 위에 세운 키 유도 함수다(RFC 5869).
-  - Extract는 엔트로피를 고른 키로 압축한다.
+  - Extract는 입력 키 재료에 흩어져 있는 엔트로피를 짧은 의사 난수 키 하나로 모은다.
   - Expand는 라벨과 문맥을 넣어 필요한 만큼 키를 뽑는다.
   - TLS 1.3의 키는 이 사슬로 나온다(§7.1). [HMAC 노트](../../foundations/security/hmac.md) 참고.
 - **transcript 해시(연쇄 해시)** — 핸드셰이크 메시지를 누적해 해시한다(§4.4.1). Finished·CertificateVerify·Derive-Secret이 이 값을 쓴다. 변조 검출과 키 분리를 동시에 한다.
@@ -510,6 +511,8 @@ sock.on('error', (e) => console.error(e.code, e.message));
   - [ops-patterns/06-idempotency-store](../../ops-patterns/06-idempotency-store/2-summary.md) — 0-RTT 재전송 방어의 애플리케이션 쪽
 - 같은 구조: [19-tcp-termination-fin-rst-half-open](../19-tcp-termination-fin-rst-half-open/2-summary.md) — 상태 기계와 "끊는 신호"(RST / alert)로 보는 진단
 - RFC 8446 (TLS 1.3) <https://www.rfc-editor.org/rfc/rfc8446>
+  - 2026년 7월에 RFC 9846이 대체했다(같은 TLS 1.3 · RFC 5246도 함께 obsolete) <https://www.rfc-editor.org/rfc/rfc9846>. 아래 절 번호는 RFC 8446의 것이다.
+  - RFC 9846에서 번호가 바뀐 절: §1.2 → §1.3 · §4.1.x → §4.2.x · §4.2.x → §4.3.x · §4.4.1 → §4.1 · §4.4.2.2 → §4.5.1.2 · §4.4.3 → §4.5.2 · §4.4.4 → §4.5.3 · §4.6.1 → §4.7.1 · D.4 → E.4. §2 · §5 ~ §9 · 부록 A · B.4는 그대로다. 키 스케줄의 이름도 Master Secret → Main Secret, `resumption_master_secret` → `resumption_secret`으로 바뀌었다.
   - §1.2 1.2와의 주요 차이("all public-key based key exchange mechanisms now provide forward secrecy")
   - §2 Figure 1(전체 핸드셰이크) · §2.1 HRR(Figure 2) · §2.2 PSK 재개(PSK 단독 시 전방 비밀성 없음) · §2.3 0-RTT(Figure 4)와 보안 약화
   - §4.1.1 암호 협상·`handshake_failure` · §4.1.2 ClientHello `legacy_version` 0x0303 · §4.1.3 ServerHello·다운그레이드 방지 · §4.1.4 HelloRetryRequest
