@@ -85,7 +85,7 @@
 | 이름 | 출처 A | 출처 B | 차이 |
 |---|---|---|---|
 | Repository | PoEAA: 도메인과 데이터 매핑 계층 사이를 중재하는, 컬렉션 같은 인터페이스. 데이터 매퍼 위에 질의 구성 코드를 모으는 층(martinfowler.com) | DDD 레퍼런스: **전역 접근이 필요한 애그리게이트 타입마다** 루트 객체 전체의 메모리 컬렉션 같은 환상을 주는 서비스. **직접 접근이 필요한 애그리게이트 루트에만** 둔다 | DDD는 단위(애그리게이트 루트)와 개수(필요한 것만)를 제한한다. Fowler 페이지도 DDD에 좋은 설명이 있다고 연결한다 — 같은 뿌리, 다른 강조 |
-| Gateway | PoEAA: 외부 시스템·자원 접근을 감싸는 **객체**. 특수 API를 평범한 메서드 호출로 번역 | microservices.io API Gateway: 클라이언트 전체의 단일 진입점("the single entry point for all clients")인 **서버**. 라우팅·여러 서비스로 팬아웃·클라이언트별 API | 하나는 코드 안의 클래스, 하나는 배포 단위. Azure는 다시 Gateway Routing·Aggregation·Offloading 셋으로 나눈다 |
+| Gateway | PoEAA: 외부 시스템·자원 접근을 감싸는 **객체**. 평범한 메서드 호출을 그 자원의 특수 API 호출로 번역 | microservices.io API Gateway: 클라이언트 전체의 단일 진입점("the single entry point for all clients")인 **서버**. 라우팅·여러 서비스로 팬아웃·클라이언트별 API | 하나는 코드 안의 클래스, 하나는 배포 단위. Azure는 다시 Gateway Routing·Aggregation·Offloading 셋으로 나눈다 |
 
 - 해석: 리뷰에서 패턴 이름이 나오면 "어느 카탈로그의 그것인가"를 한 번 묻는 것으로 오해 대부분을 줄일 수 있다.
 
