@@ -755,7 +755,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:171 | 질문정답 | 질문 3("규칙을 어기면 받는 쪽은 어떻게 해야 하나")의 답이 정답에만 있었다 → 마스킹 항목 아래에 "규칙을 어긴 프레임을 받은 쪽은 연결을 닫아야 한다(MUST, §5.1). 서버는 마스킹 안 된 프레임을, 클라이언트는 마스킹된 프레임을 받았을 때다. 이때 close 코드 1002를 쓸 수 있다(MAY)" 한 줄 | RFC 6455 §5.1 의 위 문장 <https://www.rfc-editor.org/rfc/rfc6455> | 고침 |
+| `2-summary.md`:172 | 질문정답 | 질문 3("규칙을 어기면 받는 쪽은 어떻게 해야 하나")의 답이 정답에만 있었다 → 마스킹 항목의 이유 줄 다음에 "규칙을 어긴 프레임을 받은 쪽은 연결을 닫아야 한다(MUST, §5.1). 서버는 마스킹 안 된 프레임을, 클라이언트는 마스킹된 프레임을 받았을 때다. 이때 close 코드 1002를 쓸 수 있다(MAY)" 한 줄 | RFC 6455 §5.1 의 위 문장 <https://www.rfc-editor.org/rfc/rfc6455> | 고침 |
 
 문장 다듬기: 1줄 — "(예: 25초 (예시))" → "(25초 (예시))"(`2-summary.md`:272).
 
@@ -785,7 +785,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:68 | 사실 | "RFC 9112 §7.1.1도 청크 확장은 중계자가 지우거나 다시 쓸 수 있다고 적는다" → "RFC 9112 §7.1.1도 chunked 코딩은 연결마다 따로 적용되고, 받는 쪽(중계자 포함)이 풀거나 다시 짜기 쉽다고 적는다. 그래서 청크 확장도 앱까지 전달된다고 기대할 수 없다" — 원문이 지우거나 다시 짠다고 한 것은 청크 확장이 아니라 chunked 코딩이고, 그래야 윗줄("프록시는 청크 경계를 바꿀 수 있다")의 근거가 된다. 정답 9 는 바르게 적혀 있다 | RFC 9112 §7.1.1 "The chunked coding is specific to each connection and is likely to be removed or recoded by each recipient (including intermediaries) before any higher-level application would have a chance to inspect the extensions" <https://www.rfc-editor.org/rfc/rfc9112> | 고침 |
+| `2-summary.md`:68 | 사실 | "RFC 9112 §7.1.1도 청크 확장은 중계자가 지우거나 다시 쓸 수 있다고 적는다" → "RFC 9112 §7.1.1도 chunked 코딩은 연결마다 따로 적용되고, 받는 쪽(중계자 포함)이 풀거나 다시 짤 가능성이 크다고 적는다. 그래서 청크 확장도 앱까지 전달된다고 기대할 수 없다" — 원문이 지우거나 다시 짠다고 한 것은 청크 확장이 아니라 chunked 코딩이고, 그래야 윗줄("프록시는 청크 경계를 바꿀 수 있다")의 근거가 된다. 정답 9 는 바르게 적혀 있다 | RFC 9112 §7.1.1 "The chunked coding is specific to each connection and is likely to be removed or recoded by each recipient (including intermediaries) before any higher-level application would have a chance to inspect the extensions" <https://www.rfc-editor.org/rfc/rfc9112> | 고침 |
 
 문장 다듬기: 0줄.
 
