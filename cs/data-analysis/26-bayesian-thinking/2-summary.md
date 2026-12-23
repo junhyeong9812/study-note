@@ -87,7 +87,7 @@ xs = sorted(rng.betavariate(a, b) for _ in range(100_000))   # 95% 신용구간�
 - 관찰 3: 평탄 사전 Beta(1,1)도 사전이다. A의 사후 평균을 0.667로 당긴다. "사전 없음"은 없다.
 - 관찰 4: 리뷰를 50개씩 10번 나눠 넣어도 한 번에 넣은 것과 같은 Beta(458, 52)다. 갱신 순서와 묶음에 무관하다(θ가 주어졌을 때 리뷰가 서로 독립이라는 이항 가정 아래).
 - 관찰 5: 켤레 공식을 쓰지 않고 θ를 0.0005 간격 격자로 나눠 `사전 × 가능도`를 직접 정규화해도 같은 사후 평균(0.8182, 0.9000)이 나왔다. 켤레 공식은 이 계산의 지름길이다.
-  - *신용구간(credible interval)*: 사후 분포에서 θ가 들어갈 확률이 95%인 구간. "모수가 이 구간에 있을 확률 95%"라는 말이 **사후 분포라는 가정 아래에서** 성립한다. 빈도주의 신뢰구간([08](../08-confidence-intervals/2-summary.md))의 해석과 다르다.
+  - *신용구간(credible interval)*: 사후 분포에서 θ가 들어갈 확률이 95%인 구간. "모수가 이 구간에 있을 확률 95%"라는 말이 **사전과 모형을 받아들인다는 가정 아래에서** 성립한다. 빈도주의 신뢰구간([08](../08-confidence-intervals/2-summary.md))의 해석과 다르다.
     - 흔한 오해: 빈도주의 95% 신뢰구간도 "참값이 95% 확률로 이 안에 있다"는 뜻이라고 읽는다. OpenIntro 5.2.2는 "95% 신뢰"를 표본을 여러 번 뽑아 구간을 만들면 그중 약 95%가 모수를 포함한다는 뜻으로 설명하고, 5.2.5는 신뢰구간을 확률로 해석하는 것을 흔한 오류로 꼽는다.
 
 ### 3. 별점 1~5 — 디리클레 사전으로 확장
@@ -134,7 +134,7 @@ A 500/10000 vs B 560/10000: P(B>A|데이터) ≈ 0.9703 (몬테카를로 200,000
 - 관찰: 평탄 사전·이 크기의 표본에서 `P(B > A | 데이터)`는 단측 z 검정의 `1 − p`와 소수 셋째 자리 근처까지 비슷했다.
 - 해석: 숫자가 비슷해도 뜻이 다르다.
   - `P(B > A | 데이터) = 0.92`: 사전과 모형을 받아들이면, B의 전환율이 A보다 높을 확률이 0.92다.
-  - 단측 p = 0.083: 차이가 없다고 가정했을 때 이만큼 이상 극단적인 데이터가 나올 확률이다. "B가 나쁠 확률 8.3%"가 아니다(ASA 2016 p값 성명 원칙 2: p값은 연구 가설이 참일 확률을 재지 않는다).
+  - 단측 p = 0.083: 차이가 없다고 가정했을 때 이만큼 이상 극단적인 데이터가 나올 확률이다. "B가 나쁠 확률 8.3%"가 아니다(ASA 2016 p값 성명 원칙 2: p값은 살펴보는 가설이 참일 확률을 재지 않는다).
 - 사전이 강하거나 표본이 작으면 두 수는 벌어질 수 있다. 위 일치는 이 설정에서 본 것이지 일반 법칙이 아니다.
 - 베이즈로 바꿔도 [15](../15-ab-pitfalls-srm-peeking/2-summary.md)의 SRM·간섭 문제는 그대로다. 데이터가 편향되면 사후도 편향된다.
 
@@ -239,7 +239,7 @@ ORDER BY bayes_avg DESC;
 - 사후는 사전과 가능도의 곱에 비례한다. 오늘의 사후가 내일의 사전이 된다.
 - 베타-이항 켤레에서는 갱신이 덧셈 두 번이다. 사후 평균은 데이터 평균과 사전 평균의 가중 평균이고, 데이터가 적을수록 사전 쪽으로 당겨진다.
 - 평탄 사전도 사전이다. 사전의 무게는 사이트 데이터로 정하고 근거를 남긴다.
-- 신용구간의 "95% 확률"은 사후 분포라는 가정 아래에서의 말이다. 빈도주의 신뢰구간의 해석과 다르다.
+- 신용구간의 "95% 확률"은 사전과 모형을 받아들인다는 가정 아래에서의 말이다. 빈도주의 신뢰구간의 해석과 다르다.
 - 베이즈로 바꿔도 데이터의 편향(SRM·간섭·중복 리뷰)은 사라지지 않는다.
 
 ## 관련 주제·근거
@@ -251,7 +251,7 @@ ORDER BY bayes_avg DESC;
 
 근거:
 - A. B. Downey, 『Think Bayes』 2판 온라인(https://allendowney.github.io/ThinkBayes2/): 목차(4장 Estimating Proportions, 18장 Conjugate Priors), 18장 본문(https://allendowney.github.io/ThinkBayes2/chap18.html) 18.4 Binomial Likelihood(이항의 켤레 = 베타), 18.6 The Dirichlet Distribution. 본문에서 확인.
-- ASA, "Statement on Statistical Significance and P-Values"(2016-03-07 발표문, https://www.amstat.org/asa/files/pdfs/P-ValueStatement.pdf — 2026-10-08 사실 점검 때 이 주소에서 직접 열어 확인): 원칙 2.
+- ASA, "Statement on Statistical Significance and P-Values"(2016-03-07 발표문, https://www.amstat.org/docs/default-source/amstat-documents/p-valuestatement.pdf — 2026-10-08 사실 점검 때는 옛 주소 `…/asa/files/pdfs/P-ValueStatement.pdf`에서 열어 확인했고, 그 주소는 2026-12-23에 열리지 않아 지금 열리는 주소로 바꿨다): 원칙 2.
 - OpenIntro Statistics 4판 5.2.2("95% confident"의 반복 표본 설명), 5.2.5 Interpreting confidence intervals(확률 해석은 흔한 오류). PDF 본문에서 확인.
 - Python 3.12 `random.betavariate`, `statistics.NormalDist` 문서(https://docs.python.org/3.12/library/random.html, https://docs.python.org/3.12/library/statistics.html).
 
