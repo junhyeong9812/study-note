@@ -76,7 +76,7 @@
 
 - APOSD 17장 "Consistency": 비슷한 것은 비슷하게, 다른 것은 다르게. 일관성은 한 곳에서 배운 것을 다른 곳에서 바로 쓰게 하는 "cognitive leverage"이고, 실수를 줄인다. 그 투자에는 관례를 정하고 자동 검사기를 만드는 일이 포함된다(17.4).
 - Google eng-practices: 스타일 가이드에 없는 개인 취향으로 변경을 막지 않는다("Nit:"를 붙인다). 큰 스타일 변경은 기능 변경과 섞지 말고 별도 CL로 보낸다. 섞으면 무엇이 바뀌었는지 보기 어렵고 병합·롤백이 복잡해진다.
-- *포매터(formatter)*: 코드 모양을 정해진 규칙으로 다시 쓰는 도구. google-java-format은 Google Java Style에 맞춰 재포매팅하고, 알고리즘 설정을 일부러 두지 않는다("There is no configurability … a deliberate design decision", README).
+- *포매터(formatter)*: 코드 모양을 정해진 규칙으로 다시 쓰는 도구. google-java-format은 Google Java Style에 맞춰 재포매팅하고, 포매팅 알고리즘의 설정을 일부러 거의 두지 않는다. 실험에 쓴 1.37.0의 README는 "There is no configurability … a deliberate design decision"이라고 적었다. 2026-11-02에 고친 README는 "almost no configurability"로 바꾸고 몇 안 되는 옵션(`--style=google|aosp`, `--max-line-length` 등)을 적는다. 줄을 어디서 나누는지 같은 핵심 결정은 지금도 설정할 수 없다("deliberately not configurable").
 - *린터(linter)*: 모양보다 의미 쪽 규칙(미사용 변수, 위험한 패턴)을 검사하는 도구. PMD·Checkstyle·ESLint 등.
 
 ### 실험 A: 동작 변경 1줄에 포매팅이 섞이면
@@ -279,7 +279,7 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
   - Dustin Boswell·Trevor Foucher, 『The Art of Readable Code』 5장 "Knowing What to Comment" — 발췌 PDF로 본문 확인 <https://www.cs.hmc.edu/cs70/homework/homework-03/pdfs/styleboswell.pdf> · 6장 "Making Comments Precise and Compact"는 장 제목만 확인 [?]
   - Google eng-practices "What to look for in a code review"(Comments·Style·Consistency) <https://github.com/google/eng-practices/blob/master/review/reviewer/looking-for.md>
   - Hunt·Thomas, 『The Pragmatic Programmer』 20주년판 Topic 9 「Duplication in Documentation」 발췌 <https://media.pragprog.com/titles/tpp20/dry.pdf>
-  - google-java-format README(설정 없음 원칙, `--dry-run`) <https://github.com/google/google-java-format> · Google Java Style Guide(블록 들여쓰기 +2, 열 제한 100) <https://google.github.io/styleguide/javaguide.html>
+  - google-java-format README(설정을 거의 두지 않는 원칙 — 1.37.0 태그와 2026-11-02 뒤의 판을 대조, `--dry-run`) <https://github.com/google/google-java-format> · Google Java Style Guide(블록 들여쓰기 +2, 열 제한 100) <https://google.github.io/styleguide/javaguide.html>
 - 실험 목록 (코드: scratchpad `sd/06/e09/`, JDK 21.0.12 temurin 컨테이너 `--cpus=2`, google-java-format 1.37.0 all-deps jar(Maven Central), git 2.43.0)
   - A 포매팅 섞인 diff vs 포매터 고정 — `run-format.sh` (diff --stat, `-w`, `--dry-run`)
   - B 낡은 주석과 실제 재시도 시간 — `run-format.sh` 09-B (기록한 5회 실행 1,513~1,537ms)
