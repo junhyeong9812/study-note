@@ -54,8 +54,8 @@ Email{from='a', to='b', subject='s', body='first', html=true, cc='null'}
 
 ### 5. `build()` 에 닿았다는 것 자체가 필수 세 단계를 다 지났다는 뜻이기 때문이다
 
-`build()` 는 `OptionalStep` 에만 있고, `OptionalStep` 은 `subject()` 만 돌려준다.
-`subject()` 는 `SubjectStep` 에만, `SubjectStep` 은 `to()` 만, `ToStep` 은 `from()` 만 돌려준다.
+`build()` 는 `OptionalStep` 에만 있고, 바깥에서 `OptionalStep` 을 처음 얻는 길은 `subject()` 의 반환값뿐이다.
+`subject()` 는 `SubjectStep` 에만 있고, `SubjectStep` 을 돌려주는 것은 `to()` 뿐이며, `to()` 가 있는 `ToStep` 을 돌려주는 것은 `from()` 뿐이다.
 그래서 인터페이스 체인이 「세 메서드를 차례로 불렀다」를 이미 보장한다고 본다 — 원본 주석의 「추가 검증 불필요」가 이 뜻이다.
 다만 이 보장은 「불렀다」까지이고 값의 내용은 아니다(6번 참고).
 근거: 2-summary 「동작 방식 (4)」 · 「동작 방식 (5)」.
