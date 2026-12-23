@@ -52,7 +52,7 @@ LLM 호출의 실패는 예외로 보이지 않는 경우가 많다. HTTP는 200
    그 밖 — 학습·서빙 내부                  "손실·메모리·수치 계산은 정상 범위"                        01, 02, 03, 06, 08, 09, 24        11
 ```
 
-- 커리큘럼 25번 행이 든 열 증상이 1~10절의 머리다. 11절은 원리 leaf(01~03·06·08·09)의 나머지 증상을 모았다.
+- 커리큘럼 25번 행이 든 열 증상이 1~10절의 머리다. 11절은 원리 leaf(01~03·06·08·09)와 24의 나머지 증상을 모았다.
 - 다른 영역 색인과 겹치는 곳
   - 재시도 폭주·타임아웃·서킷의 일반 원리와 시스템 쪽 지연 원인은 [reliability/52-reliability-symptom-index](../../reliability/52-reliability-symptom-index/2-summary.md)가 정본이다. 여기서는 LLM 호출에만 있는 신호(스트림 이벤트·중단 사유·토큰 종류)를 맡는다.
   - 평가 점수를 **통계로 읽는 법**(구간·다중 비교·너무 좋은 결과)은 [data-analysis/27-da-symptom-index](../../data-analysis/27-da-symptom-index/2-summary.md)가 정본이다.
@@ -81,7 +81,7 @@ LLM 호출의 실패는 예외로 보이지 않는 경우가 많다. HTTP는 200
 
 ### 0-2. 실험: 응답 기록 한 줄을 필드 순서로 분류 (`Triage.java`)
 
-호출 기록 11줄(합성, 예시)을 두 방식으로 분류했다. (가) HTTP 상태만 본다. (나) 0-1절 ③④의 필드를 정해진 순서로 본다 — 429·400 → 스트림 error 이벤트 → 종료 이벤트 → 중단 사유 → 응답 모델 → 스키마 → 캐시 사용량. 분류 규칙과 순서는 이 노트가 만든 모형이고, 어느 제공자·도구의 기능이 아니다.
+호출 기록 11줄(합성, 예시)을 두 방식으로 분류했다. (가) HTTP 상태만 본다. (나) 0-1절 ①~④의 필드를 정해진 순서로 본다 — 429·400 → 스트림 error 이벤트 → 종료 이벤트 → 중단 사유 → 응답 모델 → 스키마 → 캐시 사용량. 분류 규칙과 순서는 이 노트가 만든 모형이고, 어느 제공자·도구의 기능이 아니다.
 
 ```java
 static String triage(Call c) {
@@ -109,7 +109,7 @@ static String triage(Call c) {
 ```
 
 - `§n`은 그 노트 「동작·원리」의 n번 절이다(11 §5 = 「429·529/503과 Retry-After」, 11 §6 = 「끊긴 스트림을 어떻게 다시 하나」).
-- 잘림 신호는 제공자마다 필드부터 다르다. Anthropic은 `stop_reason: max_tokens`, OpenAI Chat Completions는 `finish_reason: length`다. OpenAI Responses는 `status: incomplete`에 `incomplete_details.reason: max_output_tokens`가 붙는다(`incomplete`는 사유가 아니라 상태 값이고, 사유가 다른 값일 수도 있다). 코드의 `stopReason`은 이 셋을 한 칸에 정규화한 모형 값이다. 매핑은 [11](../11-llm-api-client-contract/2-summary.md) 「중단 사유 — 성공처럼 보이는 실패」에서 읽는다.
+- 잘림 신호는 제공자마다 필드부터 다르다. Anthropic은 `stop_reason: max_tokens`, OpenAI Chat Completions는 `finish_reason: length`다. OpenAI Responses는 `status: incomplete`에 `incomplete_details.reason: max_output_tokens`가 붙는다(`incomplete`는 사유가 아니라 상태 값이고, 사유가 다른 값일 수도 있다). 코드의 `stopReason`은 이 셋을 한 칸에 정규화한 모형 값이다. 모형의 `switch`는 잘림과 거부만 가르고 나머지 값은 자연 종료처럼 아래 규칙으로 흘린다. 제공자의 중단 사유는 그보다 많다 — 2026-12-23의 Anthropic 표에는 응답을 버려야 하는 `schema_enforcement_failed`와 잘린 응답으로 다루라는 `server_timeout`(베타)도 있다. 운영 코드는 모르는 값을 성공으로 흘리지 않는다. 매핑은 [11](../11-llm-api-client-contract/2-summary.md) 「중단 사유 — 성공처럼 보이는 실패」에서 읽는다.
 - 429에서 `retry-after`가 없는 것만으로는 한도 소진이라고 정하지 않는다. 일시 한도 429도 헤더 없이 올 수 있고, 그때는 백오프한다(OpenAI "Rate limits"). Anthropic 지출 상한 429는 `retry-after`가 없고 `error.details.error_code`가 `enforced_spend_limit_reached`다([11-5](../11-llm-api-client-contract/2-summary.md)). 그래서 모형은 code를 먼저 본다.
 
 (실험, JDK 21.0.12 `eclipse-temurin:21-jdk` 컨테이너 `--network none`, `java Triage.java` 단일 파일 실행, 결정적 — 1회 실행, 2026-10-08)
@@ -255,7 +255,7 @@ FROM llm_call GROUP BY 1 ORDER BY 1;
 ### 3. 첫 토큰이 늦다 · 스트림이 멈칫한다
 
 먼저 **어느 시각이 늘었는지**를 나눈다. 보냄 → 첫 청크(TTFT) → 청크 사이 간격 → 마지막 청크(E2E).
-"첫 청크"는 OTel 클라이언트 지표의 정의다. Anthropic 스트림은 글자보다 `message_start` 이벤트가 먼저 오므로, 첫 출력 토큰(첫 `content_block_delta`) 시각은 이름을 달리해 따로 남긴다([10](../10-inference-latency-metrics/2-summary.md)). 그리고 측정 위치가 클라이언트인지 서버인지 확인한다([10](../10-inference-latency-metrics/2-summary.md) 「적용 — 1. 클라이언트에서 네 시각을 남긴다」).
+"첫 청크"는 OTel 클라이언트 지표의 낱말이다. OTel은 청크를 새 출력을 실은 스트림 이벤트로 정의한다(2026-12-23 확인 — 2026-10-08에는 "받은 첫 청크"라고만 적혀 있었다). Anthropic 스트림은 글자보다 `message_start` 이벤트가 먼저 오는데, 이 정의로는 그것이 첫 청크가 아니고 글자 응답이면 첫 `content_block_delta`가 첫 청크다. 계측이 "받은 첫 이벤트"의 시각을 재고 있다면 OTel 이름과 섞지 말고 이름을 달리해 따로 남긴다([10](../10-inference-latency-metrics/2-summary.md)). 그리고 측정 위치가 클라이언트인지 서버인지 확인한다([10](../10-inference-latency-metrics/2-summary.md) 「적용 — 1. 클라이언트에서 네 시각을 남긴다」).
 
 ```text
   "느려졌다"
@@ -390,6 +390,7 @@ FROM llm_call GROUP BY 1 ORDER BY 1;
 | 규정 변경 뒤에도 옛 숫자 | 원천 `updated_at` vs 인덱스 `indexed_at` | 변경 이벤트 유실·청크 단위 upsert | [18-4](../18-index-freshness-and-reembedding/2-summary.md) |
 | 같은 문장이 top-k 여러 칸 | `(doc_id, chunk_no, model)`별 count > 1 | 재임베딩 배치 재실행 중복 | [18-3](../18-index-freshness-and-reembedding/2-summary.md) |
 
+- `LIMIT`보다 적게 오는 16-2의 모양(필터가 후보 ef_search개 뒤에 적용됨)은 pgvector의 반복 스캔이 꺼져 있을 때의 일이다. 0.8.7까지는 기본이 꺼짐이고 1.0.0(2026-12-08)부터 HNSW는 기본이 켜짐이다(IVFFlat은 여전히 꺼짐). 켜져 있어도 방문할 튜플 수의 상한(`hnsw.max_scan_tuples`)이나 메모리 상한에 닿으면 적게 올 수 있다(16 「동작·원리」 1절). 그래서 `EXPLAIN ANALYZE`보다 먼저 pgvector 판과 `hnsw.iterative_scan` 설정을 본다([16-2](../16-vector-index-ann/2-summary.md)).
 - 권한 쪽 증상(권한 없는 문서가 답에 섞임)은 10절에서 다룬다([15-4](../15-rag-pipeline/2-summary.md) · [22-5](../22-prompt-injection-and-llm-security/2-summary.md)).
 - BM25 식·분석기는 [database/46](../../database/46-full-text-search-and-analyzers/2-summary.md), 코사인·내적은 [math/13](../../math/13-linear-algebra-essentials/2-summary.md)이 정본이다.
 
@@ -627,7 +628,7 @@ SELECT ts::date, avg((resp_model IS DISTINCT FROM req_model)::int) FROM llm_call
 
 - 현상: "일부 사용자만 답이 이상하다"는 신고를 재현하지 못하고 몇 주를 보낸다.
 - 보이는 형태: 로그에 응답 모델·라우팅 이유·프롬프트 버전·시도 번호가 없다. 품질 지표는 전체 평균 하나다.
-- 원인: 0-1절의 ②③이 기록되지 않았다. 경로 차이를 볼 방법이 없다.
+- 원인: 0-1절의 ①(시도 번호)과 ②(요청·응답 모델·프롬프트 버전)가 기록되지 않았다. 경로 차이를 볼 방법이 없다.
 - 대처: 요청 모델·응답 모델·라우팅 이유·폴백 여부·시도 번호를 매 호출 남기고 지표를 그 차원으로 나눈다([13-3](../13-model-routing-and-fallback/2-summary.md) · [23](../23-llm-observability-and-cost/2-summary.md)). 26 사건 2의 sticky 라우팅 실험이 이 필드가 왜 필요한지 보인다.
 
 ### 4. "우리 쪽" 또는 "제공자 쪽"으로 단정한다

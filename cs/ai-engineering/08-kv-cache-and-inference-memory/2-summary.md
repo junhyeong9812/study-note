@@ -45,7 +45,7 @@
 
 - *프리필(prefill)*: 프롬프트 토큰을 처리해 첫 새 토큰의 확률을 계산하고, 프롬프트 전체의 K·V를 만든다. 토큰이 모두 알려져 있어 행렬-행렬 곱으로 병렬 처리된다(Kwon 외 2.2 — 논문은 prompt phase라 부름).
   - 그림은 한 번에 처리하는 경우다. 프롬프트가 아주 길면 여러 조각(chunk)으로 나눠 캐시를 채울 수도 있다(Mistral 7B 논문 2절 "Pre-fill and Chunking" — 메모리 사용을 제한하려고). 조각 프리필 스케줄링은 [09편](../09-inference-serving-and-batching/2-summary.md).
-- *디코드(decode)*: 토큰을 하나씩 만든다. 각 걸음은 새 토큰 하나의 K·V만 계산하고 이전 것은 캐시에서 읽는다. 데이터 의존성 때문에 걸음끼리 병렬화되지 않고, 흔히 행렬-벡터 곱이라 GPU 계산을 덜 쓰며 메모리 대역폭에 묶인다(같은 절 — autoregressive generation phase, 한 요청 기준).
+- *디코드(decode)*: 토큰을 하나씩 만든다. 각 걸음은 새 토큰 하나의 K·V만 계산하고 이전 것은 캐시에서 읽는다. 데이터 의존성 때문에 걸음끼리 병렬화되지 않고, 흔히 행렬-벡터 곱이라 GPU 계산을 덜 쓰며 메모리 대역폭에 묶인다(같은 절 — autoregressive generation phase, 한 요청 기준. 논문의 낱말은 memory-bound이고, "메모리 대역폭"이라는 말은 아래 Shazeer 초록의 것이다).
   - 여러 요청을 배치로 묶으면 가중치 읽기 비용이 요청들에 나뉘어, 배치가 충분히 크면 계산 비용이 더 커질 수 있다(Kwon 외 2.3). 그래서 "메모리 대역폭에 묶인다"는 단일 요청·작은 배치의 이야기다.
 - 마스크 덕분에 앞 위치의 K·V가 뒤 토큰과 무관하다는 것이 재사용의 근거다([06](../06-transformer-and-attention/2-summary.md) 2절).
 - Shazeer 2019 초록: 증분 추론(디코드)은 큰 K·V 텐서를 반복해서 읽는 메모리 대역폭 비용 때문에 느리다.
@@ -158,7 +158,7 @@ else:
 ```
 
 - 관찰 1: 출력 토큰열이 완전히 같다. 캐시는 결과를 바꾸지 않고 재계산만 없앤다.
-- 관찰 2: K·V 투영 횟수는 캐시 없이 `Σ(64..64+s−1)` — 생성 256개면 49,024번, 캐시가 있으면 프롬프트 64 + 생성 256 = 320번이다. 시간도 20.985초 → 0.981초(같은 날 점검 재실행 23.303초 → 1.072초 — 시간은 실행마다 흔들리지만 약 20배 차이는 같다).
+- 관찰 2: K·V 투영 횟수는 캐시가 없으면 `Σ(64..64+s−1)`(s = 생성 토큰 수)이다 — 생성 256개면 49,024번이고, 캐시가 있으면 프롬프트 64 + 생성 256 = 320번이다. 시간도 20.985초 → 0.981초(같은 날 점검 재실행 23.303초 → 1.072초 — 시간은 실행마다 흔들리지만 약 20배 차이는 같다).
 - 관찰 3: 대가로 캐시 길이(저장한 K·V 수)가 토큰 수만큼 자란다(320). 캐시 없는 쪽의 319는 마지막 생성 토큰의 K·V를 아직 계산하지 않았기 때문이다.
 
 ## 쓰이는 자료구조·알고리즘
@@ -178,7 +178,7 @@ else:
 1. **증상**: 긴 문맥 요청이 몰리면 OOM 또는 대기열 적체. 짧은 요청만 올 때는 멀쩡하다.
 2. **원리**: KV 캐시 = 동시 요청 수 × 요청당 토큰 × 토큰당 KV. 토큰당 KV는 모델 설정(L·H_kv·d_head)과 원소 바이트로 정해진다.
 3. **계산**: 모델 설정 파일·논문에서 층 수·KV 헤드 수·헤드 차원을 확인해 실험 A의 식에 넣는다. GQA·슬라이딩 윈도 여부를 확인한다.
-4. **측정**: 서빙 엔진의 KV 사용률 지표를 본다. 예: vLLM은 `vllm:kv_cache_usage_perc` 지표를 낸다(vLLM 문서 "Metrics", 2026-10-08 확인 — sources). 이름은 perc지만 문서 설명은 "Fraction of used KV cache blocks (0–1)"이라 값이 0~1 비율이다 — 경보 임계값을 80이 아니라 0.8로 잡는다. 계산한 상한과 실제 사용률·대기열 길이를 대조한다.
+4. **측정**: 서빙 엔진의 KV 사용률 지표를 본다. 예: vLLM은 `vllm:kv_cache_usage_perc` 지표를 낸다(vLLM 문서 "Metrics", 2026-10-08 확인). 이름은 perc지만 문서 설명은 "Fraction of used KV cache blocks (0–1)"이라 값이 0~1 비율이다 — 경보 임계값을 80이 아니라 0.8로 잡는다. 계산한 상한과 실제 사용률·대기열 길이를 대조한다.
 
 ### 2. 산정 코드 (Java 21)
 
@@ -255,7 +255,7 @@ for (int ctx : new int[]{2048, 8192, 32768})
   - Jiang 외, "Mistral 7B" (arXiv 2310.06825) 표 1 — 층 32·head_dim 128·헤드 32·KV 헤드 8·window 4096·context_len 8192, Rolling Buffer Cache(32k 토큰에서 8배 절감)·Pre-fill and Chunking(긴 프롬프트를 조각으로 프리필) <https://arxiv.org/abs/2310.06825>
   - Vaswani 외 2017 3.2.2 — d_k = d_model/h
   - Jurafsky·Martin, SLP3 초안(2026-08-19판) 7.8 — KV cache 소개(그림 7.23)
-  - vLLM 문서 "Metrics"(design) — `vllm:kv_cache_usage_perc` <https://docs.vllm.ai/en/latest/design/metrics/> (2026-10-08 확인, 작업 폴더 sources.md #56)
+  - vLLM 문서 "Metrics"(design) — `vllm:kv_cache_usage_perc` <https://docs.vllm.ai/en/latest/design/metrics/> (2026-10-08 확인)
 - 실험 목록(scratchpad `ai/01/e08/`, `sn-ai-w01-*` 일회용 컨테이너 `--network none`)
   - A·A′·A″. 모델 설정표로 토큰당·요청당 KV(LLaMA-7B·Mistral-7B·가상 MQA·OPT-13B), 헤드 누락 오류, 롤링 버퍼 — `KvBudget.java`, JDK 21.0.12
   - B. 80 GiB(예시) GPU의 동시 요청 상한(2K·8K·32K 토큰) — 같은 파일

@@ -29,7 +29,7 @@
 - 거부: HTTP 200, 출력이 스키마와 안 맞을 수 있음(Anthropic `stop_reason: "refusal"`, OpenAI `refusal` 필드).
 - 출력 한도에 잘림: 스키마와 안 맞을 수 있음(Anthropic `max_tokens`, OpenAI Responses `incomplete`, Chat Completions `length`).
 - 지원하지 않는 키워드: API가 강제하지 않는 제약.
-- enum 대소문자: Anthropic 문서는 대소문자를 보장하지 않는다고 적는다.
+- enum 대소문자: Anthropic 문서는 대소문자를 보장하지 않는다고 적는다(Claude 5.5 이하 모델).
 - 업무 규칙·권한: 스키마는 소유권·상태를 모른다.
 - 숫자 범위: Anthropic Structured outputs 문서는 `minimum`·`maximum`·`multipleOf` 같은 수치 제약을 지원하지 않는다(쓰면 400)고 적는다. OpenAI 가이드는 `minimum`·`maximum`을 지원 목록에 둔다(미세조정 모델은 미지원). Anthropic 쪽에서는 범위 검사가 앱에만 있다.
 
@@ -58,7 +58,7 @@
 
 ### 7. 배포 직후 첫 요청 타임아웃
 
-- 원인: 새 스키마의 첫 요청은 문법 컴파일로 지연이 길다. Anthropic 문서: 컴파일된 문법은 마지막 사용부터 24시간 캐시되고, 스키마 구조나 도구 집합이 바뀌면 무효가 된다(이름·설명만 바꾸면 유지).
+- 원인: 새 스키마의 첫 요청은 문법 컴파일로 지연이 길다. Anthropic 문서: 컴파일된 문법은 마지막 사용부터 24시간 캐시되고, 스키마 구조나 도구 집합이 바뀌면 무효가 된다(설명 필드만 바꾸면 유지 — Claude 5.5 이하 모델 기준).
 - 대처: 배포 때 워밍업 요청, 첫 요청의 첫 토큰 타임아웃을 넉넉히([11](../11-llm-api-client-contract/2-summary.md)).
 - 매일 조금씩 바꾸면 그때마다 캐시가 무효가 되어 첫 요청 지연이 매일 반복된다. 스키마 변경을 묶고 버전으로 관리한다.
 
@@ -82,5 +82,5 @@
 
 ### 10. 대소문자만 다른 enum
 
-- 원인: 제공자가 enum·const의 대소문자를 보장하지 않는다(Anthropic Structured outputs 문서 — 정상 완료, 오류·특별 중단 사유 없음).
+- 원인: 제공자가 enum·const의 대소문자를 보장하지 않는다(Anthropic Structured outputs 문서 — 정상 완료, 오류·특별 중단 사유 없음. Claude 5.5 이하 모델의 동작이다).
 - 대처: 대소문자를 무시해 비교·정규화한 뒤 스키마를 다시 검증한다(실험의 "enum 대소문자" → `ACCEPT`). 대소문자만 다른 enum 값을 스키마에 두지 않는다. `switch`의 기본 분기를 조용한 처리로 두지 말고 오류로 만든다.

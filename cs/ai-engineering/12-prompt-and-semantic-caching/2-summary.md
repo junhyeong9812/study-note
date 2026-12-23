@@ -63,15 +63,16 @@ LLM 호출은 느리고 비싸다. 그런데 요청마다 같은 부분이 반�
 
 | | Anthropic Messages API | OpenAI (GPT-5.6 이후 모델 기준) |
 |---|---|---|
-| 기본 TTL | 5분. 사용할 때마다 추가 비용 없이 갱신. 요청 **시작** 시각부터 잼 | `prompt_cache_options.ttl` 30분(유일한 값이자 기본). 마지막 쓰기·재사용 뒤 30분 |
-| 긴 TTL | 1시간 옵션 | GPT-5.6 이후는 `30m` 하나뿐. 이전 모델은 `prompt_cache_retention`: `in_memory`(보통 비활동 5~10분, 최대 1시간)·`24h`(최대 24시간) |
-| 쓰기 단가 | 기본 입력의 1.25배(5분), 2배(1시간) | 기본 입력의 1.25배(GPT-5.6 이전 모델은 쓰기 추가 요금 없음) |
+| 기본 TTL | 5분. 사용할 때마다 추가 비용 없이 갱신. 요청 **시작** 시각부터 잼 | `prompt_cache_options.ttl` 기본 `30m`(최소 수명 30분). 마지막 쓰기·재사용 뒤 30분 |
+| 긴 TTL | 1시간 옵션 | GPT-5.6 이후는 Responses API에서 `12h`(최소 수명 12시간). 이전 모델은 `prompt_cache_retention`: `in_memory`(보통 비활동 5~10분, 최대 1시간)·`24h`(최대 24시간) |
+| 쓰기 단가 | 기본 입력의 1.25배(5분), 2배(1시간) | 기본 입력의 1.25배(`30m`), 2.5배(`12h`). GPT-5.6 이전 모델은 쓰기 추가 요금 없음 |
 | 읽기 단가 | 대부분 모델 0.1배(일부 모델은 더 낮음) | 대부분 0.1배(일부 모델 0.05배), "최대 95% 할인" |
 | 최소 길이 | 모델별 512~4,096토큰 | 1,024토큰(GPT-5.6 이후). 이전 모델은 설정에 따라 다름 |
 | 사용량 필드 | `cache_creation_input_tokens`·`cache_read_input_tokens`·`input_tokens`(셋의 합 = 전체 입력) | Responses `input_tokens_details.cached_tokens`·`cache_write_tokens`(`input_tokens`에 포함) |
 
 - 위 두 API에서는 쓰기 단가가 기본보다 비싸다. **적중하지 않는 캐시 쓰기는 손해다.** 한 번 쓰고 한 번 읽으면 1.25 + 0.1 = 1.35배로, 캐시 없이 두 번(2배)보다 싸다(OpenAI 문서의 같은 계산).
 - 단가 배수는 모델·날짜마다 바뀐다. 실제 값은 가격표에서 확인한다.
+- 2026-12-23 다시 확인: OpenAI 칸의 `12h`(쓰기 2.5배)는 2026-10-08에 본 문서에는 없던 값이다 — 그때는 `30m` 하나뿐이었다. 문서는 두 값을 "최소 수명"이라고 부르고, 읽기 단가는 두 수명에서 같다고 적는다. Anthropic 칸은 그대로다.
 
 ### 실험: 가변값이 접두 앞에 있을 때와 뒤에 있을 때
 
@@ -112,7 +113,7 @@ else: cache.add(key); write += bp
   LLM 호출 → 답 → (q, e(q), 답, TTL) 저장
 ```
 
-- Regmi·Pun(2024, "GPT Semantic Cache"): 질의 임베딩을 Redis에 두고 HNSW(hnswlib-node)로 최근접을 찾는다. 코사인 유사도 임계값 0.8을 넘으면 저장된 답을 쓴다(2.6절). 항목마다 TTL(2.7절).
+- Regmi·Pun(2024, "GPT Semantic Cache"): 질의 임베딩을 Redis에 두고 HNSW(그래프로 가까운 벡터를 빠르게 찾는 근사 최근접 색인 — [16](../16-vector-index-ann/2-summary.md), 구현은 hnswlib-node)로 최근접을 찾는다. 코사인 유사도 임계값 0.8을 넘으면 저장된 답을 쓴다(2.6절). 항목마다 TTL(2.7절).
   - 그 논문의 결과: API 호출 최대 68.8% 감소, 적중률 61.6~68.8%, 적중 중 맞는 답(positive hit)은 초록에서 "97% 초과"로 요약하지만 결과 표 1의 범주별 값은 92.5~97.3%다(예: 335건 중 310건). 거꾸로 말하면 범주에 따라 적중의 약 3~7.5%가 맞는 답으로 판정되지 않았다. 판정은 GPT-4o Mini가 했으므로 실제 오답률 그 자체는 아니다(해석).
 - 임계값 θ 하나로 "같은 뜻"과 "비슷하지만 다른 뜻"을 가르는 것이 이 캐시의 본질적 위험이다. 그래서 유사도로 판정하기 **전에** 정확 일치로 갈라야 하는 것들을 파티션 키로 뺀다.
   - *파티션 키*: 같으면 비교 대상이 되고, 다르면 아예 비교하지 않는 정확 일치 부분.
@@ -156,7 +157,7 @@ else: cache.add(key); write += bp
 
 - **누적 접두 해시** — 블록 i의 키 = H(키 i−1, 블록 i). 접두가 같으면 키가 같고, 한 블록이 바뀌면 그 뒤 키가 모두 바뀐다(해시 체인).
 - **TTL + 축출** — 프리픽스 캐시는 제공자가 TTL로, 의미 캐시는 우리가 TTL과 크기 상한(LRU 등)으로 관리한다([data-structure/10-lru-cache](../../data-structure/10-lru-cache/2-summary.md)).
-- **최근접 탐색 + 임계값** — 저장 질문 임베딩에서 최근접 1개를 찾고 유사도로 적중을 판정한다. 많으면 HNSW 같은 ANN을 쓴다([05](../05-embeddings-and-similarity/2-summary.md), [16-vector-index-ann](../16-vector-index-ann/2-summary.md)).
+- **최근접 탐색 + 임계값** — 저장 질문 임베딩에서 최근접 1개를 찾고 유사도로 적중을 판정한다. 많으면 HNSW 같은 ANN(근사 최근접 탐색)을 쓴다([05](../05-embeddings-and-similarity/2-summary.md), [16-vector-index-ann](../16-vector-index-ann/2-summary.md)).
 - **파티션 키 = 정확 일치 해시** — 테넌트·버전·식별자 같은 "값이 의존하는 모든 것"을 키에 넣는 일반 캐시 규칙 그대로다([database/31](../../database/31-cache-key-versioning-and-serialization/2-summary.md)).
 
 ## 적용 — 풀어나가는 법
@@ -252,7 +253,7 @@ t1 | 환불이 가능한가요          | ids=       | partition=a02f23b15e06ede
 - **현상**: 프롬프트에 캐시 표시를 했는데 비용이 안 준다. 오류는 없다.
 - **보이는 형태**: Anthropic에서 쓰기·읽기 토큰이 둘 다 0(최소 길이 미달), 또는 트래픽이 뜸한 시간대에 매번 쓰기만 발생(TTL 안에 재사용 없음).
 - **원인**: 최소 길이 아래는 오류 없이 캐시하지 않는다(Anthropic 문서). TTL(Anthropic 기본 5분)보다 요청 간격이 길면 매번 새로 쓴다.
-- **대처**: 캐시할 접두를 최소 길이 이상으로 묶는다. 요청 간격이 긴 작업은 긴 TTL(1시간·24h 보존)의 비용을 따져 고르거나 캐시를 끈다. 쓰기만 있고 읽기가 없는 비율을 알람으로 둔다.
+- **대처**: 캐시할 접두를 최소 길이 이상으로 묶는다. 요청 간격이 긴 작업은 긴 TTL(Anthropic 1시간, OpenAI `12h`·이전 모델의 `24h` 보존)의 비용을 따져 고르거나 캐시를 끈다. 쓰기만 있고 읽기가 없는 비율을 알람으로 둔다.
 
 ## 핵심 문장
 
@@ -275,7 +276,7 @@ t1 | 환불이 가능한가요          | ids=       | partition=a02f23b15e06ede
 - 논문: Regmi·Pun, "GPT Semantic Cache: Reducing LLM Costs and Latency via Semantic Embedding Caching"(arXiv 2411.05276, 2024) — Redis + HNSW, 코사인 임계값 0.8(2.6절), TTL(2.7절), API 호출 최대 68.8% 감소·적중률 61.6~68.8%·positive hit 초록 "97% 초과", 표 1 범주별 92.5~97.3%(GPT-4o Mini 판정, 3.3절) <https://arxiv.org/abs/2411.05276>
 - 문서 (2026-10-08 확인)
   - Anthropic "Prompt caching" — tools→system→messages 순서·계층 무효화, 누적 해시·중단점에만 쓰기·lookback 20블록, 100% 동일 조건, 최소 길이(모델별 512~4,096), 기본 5분 TTL(요청 시작부터, 사용 시 갱신)·1시간 옵션, 쓰기 1.25배·2배, 읽기 0.1배(일부 모델 더 낮음), 워크스페이스 격리, 사용량 필드 합 = 전체 입력 <https://platform.claude.com/docs/en/build-with-claude/prompt-caching>
-  - OpenAI "Prompt caching" — KV 텐서 저장, 최소 1,024토큰(GPT-5.6 이후), 쓰기 1.25배·읽기 0.1배(일부 0.05배), 1.35배 vs 2배 계산, `prompt_cache_options.ttl` 30m(GPT-5.6 이후), `prompt_cache_retention`(이전 모델, in_memory·24h), 이전 모델은 쓰기 추가 요금 없음, `prompt_cache_key`, 조직·지역 경계 밖 공유 없음, `cached_tokens` 128 단위 내림(이전 모델) <https://developers.openai.com/api/docs/guides/prompt-caching>
+  - OpenAI "Prompt caching" — KV 텐서 저장, 최소 1,024토큰(GPT-5.6 이후), 쓰기 1.25배·읽기 0.1배(일부 0.05배), 1.35배 vs 2배 계산, `prompt_cache_options.ttl` 30m·12h(GPT-5.6 이후 — 12h와 그 쓰기 2.5배는 2026-12-23 다시 확인 때 더해져 있었다), `prompt_cache_retention`(이전 모델, in_memory·24h), 이전 모델은 쓰기 추가 요금 없음, `prompt_cache_key`, 조직·지역 경계 밖 공유 없음, `cached_tokens` 128 단위 내림(이전 모델) <https://developers.openai.com/api/docs/guides/prompt-caching>
 - 실험 목록
   - 프리픽스 캐시: 가변값 위치(앞/뒤)별 쓰기·읽기 토큰과 상대 비용 — Python 3.12 `python:3.12-slim`, 결정적
   - 의미 캐시: 문자 2-gram 모형 임베딩, 임계값 5단계 × 테넌트 키 유무의 옳은 적중·오적중·놓침 — 같은 환경

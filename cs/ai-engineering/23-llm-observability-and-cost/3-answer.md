@@ -22,7 +22,7 @@
 
 ### 4. 비용 입력 vs ITPM 입력
 
-- 다르다. Anthropic "Rate limits": 대부분 모델에서 캐시 읽기 토큰은 ITPM에 들어가지 않는다(`input_tokens` + `cache_creation_input_tokens`만 셈 — 캐시 인지 ITPM). 일부 모델(문서의 각주 표시 모델)은 캐시 읽기도 센다.
+- 다르다. Anthropic "Rate limits": 캐시 읽기 토큰은 ITPM에 들어가지 않는다(`input_tokens` + `cache_creation_input_tokens`만 셈 — 캐시 인지 ITPM). 이 글이 2026-10-08에 읽은 문서는 각주로 표시한 일부 모델이 캐시 읽기도 센다고 적었는데, 2026-12-23의 문서에는 그 예외가 없다.
 - 비용은 캐시 읽기 토큰에도 (낮은 단가로) 매겨진다. 그래서 한도 대시보드와 비용 대시보드의 "입력 토큰"을 같은 숫자로 기대하면 안 된다.
 
 ### 5. 태그
@@ -49,5 +49,5 @@
 
 ### 9. 끊긴 스트림의 finish_reasons
 
-- 끝 이유를 기대했는데 받지 못한 경우(생성 실패·취소·끝 이벤트 전 스트림 종료) 그 자리에 `error`를 넣는다(SHOULD, "Client Inference" 각주).
+- 끝 이유를 기대했는데 받지 못한 경우, 생성이 실패했거나 스트림이 예상 밖으로 끝났으면(끝 이벤트 전에 끊김) 그 자리에 `error`를 넣는다(SHOULD, 스팬 `gen_ai.client.inference`의 각주). 호출한 쪽이 오류 없이 스트림을 닫은 취소는 `interrupted`로 적는다(2026-12-23 확인 — 2026-10-08의 문서는 취소도 `error`였다).
 - 쓸모: 잘리거나 끊긴 응답 비율을 지표로 셀 수 있다. 반쪽 응답을 성공으로 저장하는 버그([11-llm-api-client-contract](../11-llm-api-client-contract/2-summary.md))를 운영에서 감지하는 신호가 된다.

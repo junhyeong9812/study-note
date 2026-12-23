@@ -37,11 +37,11 @@
 | 지표 | 시작 | 끝 |
 |---|---|---|
 | vLLM `vllm:time_to_first_token_seconds` | 프런트엔드 도착(토크나이즈 시작) | 첫 토큰 |
-| OTel `gen_ai.server.time_to_first_token` | 서버(규약 설명: 대기열·프리필 시간을 보는 지표) | 첫 토큰 생성 |
-| OTel `gen_ai.client.inference.time_to_first_chunk` | 클라이언트가 요청을 보낸 때 | 첫 청크를 받은 때 |
+| OTel `gen_ai.server.time_to_first_token` | 서버(규약의 주: 대기열 시간과 프리필 단계를 포함) | 첫 토큰 생성 |
+| OTel `gen_ai.client.inference.time_to_first_chunk` | 클라이언트에서 논리적 추론 작업을 시작한 때(인증·첫 시도 전 — 재시도 포함) | 첫 청크를 다 받은 때 |
 
 - 사용자 체감에 가장 가까운 것은 클라이언트 쪽(time_to_first_chunk)이다. 게이트웨이·네트워크·연결까지 들어간다.
-- OTel GenAI 규약은 상태가 Development라 이름이 바뀔 수 있다(2026-10-08 확인).
+- OTel GenAI 규약은 상태가 Development라 이름·정의가 바뀔 수 있다(2026-12-23 확인 — 실제로 2026-10-08 뒤에 클라이언트 쪽 시작점의 정의가 바뀌었다).
 
 ### 6. 1토큰 응답과 평균 TPOT
 

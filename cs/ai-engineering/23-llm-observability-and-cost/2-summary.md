@@ -47,11 +47,11 @@
      └─ [execute_tool get_order] ...
 ```
 
-- OpenTelemetry GenAI semantic conventions는 별도 저장소(`semantic-conventions-genai`)로 옮겨졌고 상태는 **Development**다(2026-10-08 확인, main 커밋 2026-10-07).
+- OpenTelemetry GenAI semantic conventions는 별도 저장소(`semantic-conventions-genai`)로 옮겨졌고 상태는 **Development**다(2026-10-08 확인, main 커밋 2026-10-07). 2026-12-23에 다시 보니 상태는 그대로이고, 2026-12-16에 문서가 작업(operation)별 쪽과 `registry/` 아래 신호별 쪽으로 나뉘었다 — 아래에서 문서 이름으로 가리키는 대목의 지금 자리는 「관련 주제·근거」에 적었다.
   - *Development 상태*: 안정 버전이 아니어서 이름·의미가 바뀔 수 있다는 표시. 4절의 실제 이름 변경이 그 예다.
 - 2026-10-07 기준 클라이언트 추론 스팬은 `gen_ai.client.inference`다("Client Inference" 문서). 이름은 `{gen_ai.operation.name} {gen_ai.request.model}` 형식(SHOULD), 종류는 `CLIENT`(SHOULD).
 - GenAI 스팬은 논리적 작업 전체를 덮는다. 일시 오류로 자동 재시도했다면 스팬은 **모든 재시도를 포함한** 시간이다(SHOULD, "Spans"). 재시도마다 따로 보고 싶으면 그 아래 HTTP 스팬을 본다.
-- `gen_ai.response.finish_reasons`: 끝 이벤트를 못 받고 스트림이 끊기거나 취소되면 그 자리에 `error`를 넣는다(SHOULD). 잘린 응답·끊긴 스트림을 지표로 셀 수 있는 자리다 → [11-llm-api-client-contract](../11-llm-api-client-contract/2-summary.md).
+- `gen_ai.response.finish_reasons`: 기대한 끝 이유를 받지 못했을 때, 생성이 실패하거나 스트림이 예상 밖으로 끝났으면 그 자리에 `error`를 넣는다(SHOULD). 호출한 쪽이 오류 없이 스트림을 닫은 경우(취소)는 `interrupted`다(2026-12-23 확인 — 2026-10-08의 문서는 취소도 `error`로 적으라고 했다). 잘린 응답·끊긴 스트림을 지표로 셀 수 있는 자리다 → [11-llm-api-client-contract](../11-llm-api-client-contract/2-summary.md).
 - 지연 지표는 `gen_ai.client.inference.duration`(종단), `gen_ai.client.inference.time_to_first_chunk`, `gen_ai.client.inference.time_per_output_chunk`(첫 청크 이후 청크마다, 스트리밍일 때만) 히스토그램이다. 서버 쪽 TTFT·TPOT과 정의가 어떻게 다른지는 [10-inference-latency-metrics](../10-inference-latency-metrics/2-summary.md).
 
 ### 2. 토큰 종류별 비용 — 캐시 토큰이 어디에 들어 있나
@@ -70,8 +70,8 @@
 - Anthropic "Prompt caching": `input_tokens`는 마지막 캐시 지점 **뒤의** 토큰만이다. 총 입력 = `cache_read_input_tokens + cache_creation_input_tokens + input_tokens`(2026-10-08 확인).
 - OpenAI "Prompt caching": 비용 예제 코드가 `ordinary_input_tokens = input_tokens − cached_tokens − cache_write_tokens`로 계산한다 — `input_tokens`가 캐시 토큰을 **포함**한다는 뜻이다(같은 날 확인).
 - OTel은 `gen_ai.usage.input_tokens`가 캐시 토큰을 포함해야 한다고 정하고(SHOULD), Anthropic 세부 규약은 Anthropic의 `input_tokens`에 캐시 읽기·쓰기를 **더해서** 이 값을 만들라고 한다(MUST, "Anthropic" 문서).
-- 단가도 종류마다 다르다. Anthropic은 5분 캐시 쓰기 = 기본 입력 단가 1.25배, 1시간 쓰기 = 2배, 캐시 읽기 = 0.1배(일부 모델은 더 낮음)다. OpenAI 문서는 GPT-5.6 이후 모델에서 쓰기 1.25배·읽기 0.1배(GPT-6.1 Sol은 0.05배)이고, 그 이전 모델은 쓰기 추가 요금이 없고 읽기 단가가 모델마다 다르다고 적는다(2026-10-08 확인). 실제 단가는 모델·날짜마다 다르므로 가격표를 설정으로 둔다.
-- 요금과 한도는 다른 계산이다. Anthropic "Rate limits"는 대부분 모델에서 캐시 읽기 토큰이 분당 입력 토큰 한도(ITPM)에 들어가지 않는다고 적는다(캐시 인지 ITPM). 비용 대시보드와 한도 대시보드의 "입력 토큰"은 같은 숫자가 아닐 수 있다.
+- 단가도 종류마다 다르다. Anthropic은 5분 캐시 쓰기 = 기본 입력 단가 1.25배, 1시간 쓰기 = 2배, 캐시 읽기 = 0.1배(일부 모델은 더 낮음)다. OpenAI 문서는 GPT-5.6 이후 모델에서 쓰기 1.25배(기본 수명 `30m`)·2.5배(Responses API의 `12h`), 읽기 0.1배(GPT-6.3 Astra·GPT-6.2 Astra·GPT-6.2 Sol·GPT-6.1 Sol·GPT-6.1 Terra는 0.05배)이고, 그 이전 모델은 쓰기 추가 요금이 없고 읽기 단가가 모델마다 다르다고 적는다(2026-12-23 확인 — `12h`와 그 쓰기 2.5배는 2026-10-08의 문서에 없던 값이다). 실제 단가는 모델·날짜마다 다르므로 가격표를 설정으로 둔다.
+- 요금과 한도는 다른 계산이다. Anthropic "Rate limits"는 캐시 읽기 토큰이 분당 입력 토큰 한도(ITPM)에 들어가지 않는다고 적는다(캐시 인지 ITPM — 2026-12-23의 문서는 기본 ITPM 한도가 캐시되지 않은 입력만 센다고 적고 예외 모델을 두지 않는다. 이 글이 2026-10-08에 읽은 문서에는 "대부분 모델"이라는 한정이 있었다). 비용 대시보드와 한도 대시보드의 "입력 토큰"은 같은 숫자가 아닐 수 있다.
 
 ### 실험: 정규화·비용·태그·이름 변경
 
@@ -143,6 +143,7 @@ def cost(a):
 ```
 
 - OTel GenAI 문서는 지시·사용자 메시지·모델 출력을 민감하고 큰 데이터로 보고, 계측 라이브러리가 **기본으로 기록하지 말고** 사용자가 켜는 옵션을 주라고 한다(SHOULD NOT / SHOULD). `gen_ai.input.messages`에는 사용자 개인정보가 들어 있을 가능성이 높다는 경고가 붙어 있다.
+
 (실험 B, Python 3.12.3, 2026-10-08 — `obs.py`가 만든 스팬 JSON. 합성 프롬프트 "고객 A의 주문 o-42 환불 문의")
 
 ```text
@@ -194,7 +195,7 @@ def cost(a):
 
 ## 쓰이는 자료구조·알고리즘
 
-- **카운터와 히스토그램**: 토큰·비용은 단조 증가 카운터(합·비율), 지연·요청당 토큰은 히스토그램(분위). 버킷 경계는 OTel 문서가 지수 경계를 권한다(0.01 ~ 81.92초). 분위 계산은 [data-analysis/05-percentiles-and-latency-distributions](../../data-analysis/05-percentiles-and-latency-distributions/2-summary.md).
+- **카운터와 히스토그램**: 토큰·비용은 단조 증가 카운터(합·비율), 지연·요청당 토큰은 히스토그램(분위). 버킷 경계는 OTel 문서가 지표마다 권한다 — `gen_ai.client.inference.duration`은 `[0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60]`초다(2026-12-23 확인 — 2026-10-08에는 0.01에서 81.92초까지 두 배씩 느는 경계였다). 분위 계산은 [data-analysis/05-percentiles-and-latency-distributions](../../data-analysis/05-percentiles-and-latency-distributions/2-summary.md).
 - **태그별 집계 = 해시맵**: 키 (일자, 기능, 테넌트, 모델) → 합계. 태그 값이 너무 다양하면(사용자 ID) 시계열 수가 폭발한다 — 지표에는 낮은 카디널리티 태그만, 높은 카디널리티는 스팬·로그로([reliability/16-metrics-and-golden-signals](../../reliability/16-metrics-and-golden-signals/2-summary.md)).
 - **샘플링**: 스팬은 비용 때문에 샘플링하지만, 비용 집계용 카운터는 샘플링하지 않은 전수 값이어야 청구서와 맞는다. 오류·느린 요청은 꼬리 샘플링으로 남긴다([reliability/17-distributed-tracing](../../reliability/17-distributed-tracing/2-summary.md)).
 - **해시(SHA-256 앞자리)**: 원문 대신 동일성만 남기는 지문.
@@ -322,10 +323,10 @@ openai    Usage[input=9200, cacheRead=9000, cacheWrite=0, output=400] $0.009300
   - [12-prompt-and-semantic-caching](../12-prompt-and-semantic-caching/2-summary.md) — 캐시 적중이 비용에 주는 효과
   - [20-agent-loop-and-tool-safety](../20-agent-loop-and-tool-safety/2-summary.md) · [22-prompt-injection-and-llm-security](../22-prompt-injection-and-llm-security/2-summary.md) · [security/27-pii-classification-masking-retention](../../security/27-pii-classification-masking-retention/2-summary.md)
 - 문서(모두 2026-10-08 확인)
-  - OpenTelemetry GenAI semantic conventions(`semantic-conventions-genai` 저장소, main 2026-10-07, 상태 Development) — "Client Inference"(`gen_ai.client.inference` 스팬·지표, `finish_reasons`의 `error`, usage 각주) <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md> · "GenAI Spans"(재시도 포함 구간, 원문 기록 선택지) <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md> · "Inference Token Metrics" <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-token-metrics.md> · "Anthropic"(input 합산 MUST) <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/anthropic.md>
+  - OpenTelemetry GenAI semantic conventions(`semantic-conventions-genai` 저장소, main 2026-10-07, 상태 Development — 2026-12-23 다시 확인. 2026-12-16의 커밋 #797로 문서가 나뉘어 `gen-ai-spans.md`·`gen-ai-token-metrics.md`·`docs/gen-ai/anthropic.md`는 없어졌고, 아래는 지금의 자리다) — "Client Inference"(`gen_ai.client.inference` 스팬·지표의 목록) <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md> · 스팬 `gen_ai.client.inference`의 쪽(이름·종류, 자동 재시도 포함 구간, `finish_reasons`의 `error`·`interrupted`, usage 각주) <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.client.inference.md> · 가운데 README의 "Capturing instructions, inputs, and outputs"(원문 기록 선택지)·"Inference token metrics" <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md> · "Anthropic"(input 합산 MUST) <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/anthropic/README.md> · 지표별 쪽(버킷 경계) <https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai/registry/metrics>
   - 옛 정의: `open-telemetry/semantic-conventions` v1.37.0 `docs/gen-ai/gen-ai-metrics.md`(`gen_ai.client.token.usage`) <https://github.com/open-telemetry/semantic-conventions/blob/v1.37.0/docs/gen-ai/gen-ai-metrics.md>, 변경 커밋 #374(2026-09-22)·#521(2026-10-06)
-  - Anthropic "Prompt caching"(usage 필드, 총 입력 식, 캐시 쓰기 1.25배·2배, 읽기 0.1배) <https://platform.claude.com/docs/en/build-with-claude/prompt-caching> · "Rate limits"(캐시 인지 ITPM) <https://platform.claude.com/docs/en/api/rate-limits>
-  - OpenAI "Prompt caching"(`input_tokens_details.cached_tokens`·`cache_write_tokens`, 입력 비용 계산 예) <https://developers.openai.com/api/docs/guides/prompt-caching>
+  - Anthropic "Prompt caching"(usage 필드, 총 입력 식, 캐시 쓰기 1.25배·2배, 읽기 0.1배 — 각주의 0.05배·0.025배 모델) <https://platform.claude.com/docs/en/build-with-claude/prompt-caching> · "Rate limits"(캐시 인지 ITPM — 2026-12-23 다시 확인) <https://platform.claude.com/docs/en/api/rate-limits>
+  - OpenAI "Prompt caching"(`input_tokens_details.cached_tokens`·`cache_write_tokens`, 입력 비용 계산 예, 수명별 쓰기 단가 — 2026-12-23 다시 확인) <https://developers.openai.com/api/docs/guides/prompt-caching>
 - 실험 목록(2026-10-08)
   - `obs.py`(호스트 Python 3.12.3 표준 라이브러리) — A. 제공자별 usage 정규화와 오정규화 세 가지의 비용, B. 스팬 JSON(원문 대신 길이·해시), C. 합성 요청 3,000건의 기능별 비용(seed 23), D. 지표 이름 변경 후 임계값 경보 vs absent 경보
   - `LlmCost.java`(eclipse-temurin:21-jdk 컨테이너, JDK 21.0.12, 네트워크 없음) — 정규화·비용·음수 거부

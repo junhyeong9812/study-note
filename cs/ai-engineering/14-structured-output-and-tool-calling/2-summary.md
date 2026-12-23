@@ -35,7 +35,7 @@
 | 스키마 강제(Structured Outputs·strict 도구) | 스키마 준수 — 단 §3의 예외가 있다 | OpenAI 가이드 같은 절, Anthropic "Structured outputs"·"Strict tool use" |
 
 - *구조화 출력(structured outputs)*: 제공자에게 JSON 스키마를 주면 출력이 그 스키마를 따르도록 생성 과정에서 강제하는 기능.
-- *strict 도구 사용*: 도구 인자(입력 스키마)에 같은 강제를 적용하는 것. Anthropic 문서는 도구 이름이 늘 유효하고 입력이 `input_schema`를 엄격히 따른다고 적는다.
+- *strict 도구 사용*: 도구 인자(입력 스키마)에 같은 강제를 적용하는 것. Anthropic 문서는 중단 사유가 `tool_use`일 때 도구 이름이 늘 유효하고 입력이 `input_schema`를 엄격히 따른다고 적는다.
 - 스키마 언어는 JSON Schema다. 현재 판은 2020-12이고 Core·Validation 두 문서로 나뉜다.
 
 ### 2. 제약 디코딩 — 허용되지 않는 토큰을 가린다
@@ -50,13 +50,14 @@
   다시 정규화      '3' 0.78   '1' 0.22                             → 이 안에서 샘플링(07)
 ```
 
-- *제약 디코딩(constrained decoding)*: 디코딩 단계마다 문법이 허용하는 토큰만 남기고 샘플링하는 방법. Anthropic 문서는 이를 "grammar-constrained sampling", 스키마를 "compiled grammar"로 바꿔 쓴다고 적는다.
+- *제약 디코딩(constrained decoding)*: 디코딩 단계마다 문법이 허용하는 토큰만 남기고 샘플링하는 방법. Anthropic 문서는 이를 "grammar-constrained sampling", 스키마를 "compiled grammar"로 바꿔 쓴다고 적었다(2026-10-08 확인 — 2026-12-23의 문서는 "스키마를 문법으로 컴파일한다"고만 적고 앞의 말은 쓰지 않는다).
 - 위 그림은 원리 설명용 개념 그림이다(확률은 예시). 제공자 내부 구현은 공개 문서 범위 밖이다.
 - 디코딩·샘플링 자체는 [07-decoding-and-nondeterminism](../07-decoding-and-nondeterminism/2-summary.md)이 단일 출처다.
-- 문법 컴파일에는 비용이 든다(Anthropic 문서, 2026-10-08 확인).
+- 문법 컴파일에는 비용이 든다(Anthropic 문서, 2026-10-08 확인 · 2026-12-23 다시 확인). 아래 Anthropic 세 줄은 Claude 5.5 이하 모델의 동작이다.
   - 새 스키마의 **첫 요청은 컴파일 때문에 지연이 더 길다.** 컴파일된 문법은 마지막 사용부터 24시간 캐시된다.
-  - 스키마 구조나 (도구와 함께 쓸 때) 도구 집합을 바꾸면 캐시가 무효가 된다. 이름·설명만 바꾸면 유지된다.
+  - 스키마 구조나 (도구와 함께 쓸 때) 도구 집합을 바꾸면 캐시가 무효가 된다. 설명(`description`) 필드만 바꾸면 유지된다.
   - 복잡도 상한이 있다: 요청당 strict 도구 20개, 선택 파라미터 합계 24개, 합집합 타입 파라미터 16개, 컴파일 시간 제한 180초. 넘으면 400.
+  - Claude 5.5보다 뒤 모델은 다르게 컴파일한다("Structured outputs on later models"). 스키마를 조금이라도 바꾸면(설명 포함) 다시 컴파일하고, 같은 스키마로도 다시 일어날 수 있다. 조직이 컴파일 시간 몫을 다 쓰면 429(`schema_compilation_rate_limit_exceeded`), API가 컴파일로 바쁘면 529가 온다. 명시된 복잡도 상한은 요청당 strict 도구 256개뿐이고 내부 상한은 그대로 있다.
   - OpenAI "Structured Outputs" 가이드는 "어떤 스키마든 첫 요청은 추가 지연"이라고 적는다. "Function calling" 가이드의 strict 모드 한계 절은 같은 내용을 "미세조정 모델에 한해" 항목 아래 적는다. 두 문서의 문구가 갈리므로 첫 요청 지연은 직접 재 본다.
 
 ### 3. 보장의 경계 — 스키마를 강제해도 남는 것
@@ -65,12 +66,18 @@
 |---|---|---|---|
 | 거부 | `stop_reason: "refusal"`, HTTP 200, 생성 토큰 과금, 출력이 스키마와 안 맞을 수 있음 | `refusal` 필드로 감지 | 스키마 오류로 보지 않는다. 같은 요청 재시도는 무의미 |
 | 출력 한도에 잘림 | `stop_reason: "max_tokens"`, 스키마와 안 맞을 수 있음 | Responses: `status: "incomplete"` + `incomplete_details.reason: "max_output_tokens"` · Chat Completions: `finish_reason: "length"` | 부분 파싱하지 않는다. 한도를 올려 다시 요청 |
-| 지원하지 않는 키워드 | 숫자 범위(`minimum`·`maximum`·`multipleOf`)·문자열 길이·재귀 스키마 미지원 → 쓰면 400 | `minimum`·`maximum`·`pattern`·`minItems` 등 지원(미세조정 모델은 미지원), 모든 필드 `required`·`additionalProperties: false` 필수 | 범위·길이는 앱에서 검증 |
-| enum 대소문자 | enum·const 값의 대소문자를 보장하지 않음(오류·특별 중단 사유 없음) | (문서에서 확인 못 함) | 대소문자 무시 비교, 대소문자만 다른 enum 금지 |
+| 지원하지 않는 키워드 | 숫자 범위(`minimum`·`maximum`·`multipleOf`)·재귀 스키마 미지원 → 쓰면 400. 문자열 길이(`minLength`·`maxLength`)는 받되 강제하지 않음 | `minimum`·`maximum`·`pattern`·`minItems` 등 지원(미세조정 모델은 미지원), 모든 필드 `required`·`additionalProperties: false` 필수 | 범위·길이는 앱에서 검증 |
+| enum 대소문자 | Claude 5.5 이하 모델: enum·const 값의 대소문자를 보장하지 않음(오류·특별 중단 사유 없음). 그 뒤 모델: 스키마와 정확히 일치 | (문서에서 확인 못 함) | 대소문자 무시 비교, 대소문자만 다른 enum 금지 |
 | 업무 규칙·권한 | 스키마가 모름 | 스키마가 모름 | 소유권·상태·한도를 서버에서 확인 |
 
 - 출처: Anthropic "Structured outputs"(Invalid outputs·JSON Schema limitations 절), OpenAI "Structured Outputs" 가이드(Supported properties·All fields must be required·refusal 절), 모두 2026-10-08 확인. 지원 범위는 자주 바뀐다 — 쓰기 전에 다시 확인한다.
-- Anthropic SDK 도우미는 지원하지 않는 제약(예: `minimum`)을 보낼 스키마에서 빼고 필드 설명에 적어 넣는다. 응답을 검증하는 도우미는 원래 스키마의 제약을 코드에서 다시 검사한다. 하지만 `transform_schema()`처럼 변환만 하거나 제약을 손으로 빼고 보내면, 설명으로 옮긴 제약은 생성 단계에서 **강제되지 않으므로** 앱이 검증해야 한다(문서 "How SDK transformation works").
+- 2026-12-23 다시 확인: Anthropic 문서가 여러 쪽으로 나뉘었고("schema rules"·"troubleshooting"·"later models"), 모델 세대에 따라 보장이 갈린다.
+  - Claude 5.5 이하 모델: 위 표 그대로다. 문서는 스키마를 따르는 응답을 보장한다고 적는다(거부·잘림은 예외).
+  - Claude 5.5보다 뒤 모델: 출력이 끝내 스키마에 맞지 않을 수 있다. 이때 응답은 HTTP 200에 `stop_reason: "schema_enforcement_failed"`이고, `content`는 비었거나 중간에서 끊겨 있다. 문서는 응답을 버리고 그 안의 도구 호출도 실행하지 말라고 적는다. 이 응답도 과금된다.
+  - 그래서 문서는 JSON 출력을 중단 사유가 `end_turn`일 때만 파싱하고, 도구는 `tool_use`일 때만 실행하라고 적는다. 실험 코드의 `default` 갈래(알 수 없는 중단 사유 → 거절)가 이 값을 받는 자리다.
+  - 뒤 모델은 입력에 없는 값을 지어낼 수 있다. 문서는 값이 없을 수 있는 필드를 필수로 두고 `null`을 허용하라고 적는다.
+  - 뒤 모델의 구조화 출력 스트림은 더 큰 조각으로 온다. 긴 멈춤 동안 `ping`이 30초 간격까지 벌어질 수 있어, 이벤트 사이 타임아웃을 그보다 길게 잡으라고 적는다([11](../11-llm-api-client-contract/2-summary.md) §4).
+- Anthropic SDK 도우미 대부분은 지원하지 않는 제약(예: `minimum`)을 보낼 스키마에서 빼고 필드 설명에 적어 넣는다(Java SDK는 변환하지 않고 그런 제약을 거절한다). 응답을 검증하는 도우미는 원래 스키마의 제약을 코드에서 다시 검사한다. 하지만 `transform_schema()`처럼 변환만 하거나 제약을 손으로 빼고 보내면, 설명으로 옮긴 제약은 생성 단계에서 **강제되지 않으므로** 앱이 검증해야 한다(문서 "How SDK transformation works").
 - JSON Schema 2020-12 자체의 기본값도 알아 둔다(Core 10.3.2.3, Validation 6.1.1).
   - `additionalProperties`를 생략하면 빈 스키마와 같다. 정의 밖 속성을 허용한다.
   - `integer`는 "소수부가 0인 수"와 맞는다. `3000.0`도 integer다.
@@ -147,7 +154,7 @@ enum 대소문자        순진: 실행: Refund o-17 amount=3000            | �
 
 - **재귀 하강 파서** — JSON 문법(값 = 객체 | 배열 | 문자열 | 수 | 리터럴)을 함수 호출 구조 그대로 읽는다. 잘린 입력은 "입력 끝" 오류로 드러난다.
 - **스키마 검증 = 두 트리를 함께 내려가는 순회** — 인스턴스 트리와 스키마 트리를 같은 경로로 내려가며 키워드마다 검사하고, 오류에 경로(`$.amount`)를 붙인다.
-- **문법 상태 기계(유한 오토마톤·푸시다운 오토마톤)** — 제약 디코딩이 "다음에 허용되는 토큰"을 계산하는 틀이다(§2 개념).
+- **문법 상태 기계(유한 오토마톤·푸시다운 오토마톤 — 스택을 더해 중첩된 괄호를 따라가는 상태 기계)** — 제약 디코딩이 "다음에 허용되는 토큰"을 계산하는 틀이다(§2 개념).
 - **허용 목록(해시 집합)** — 도구 이름 허용 목록, 사용자 소유 ID 집합([data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md)).
 - **사전·사후 조건** — 도구 호출 전 인자 검증이 계약에 의한 설계의 사전 조건이다([software-design/23-design-by-contract](../../software-design/23-design-by-contract/2-summary.md)).
 
@@ -157,6 +164,7 @@ enum 대소문자        순진: 실행: Refund o-17 amount=3000            | �
 
 ```text
   ① 중단 사유      잘림 → 한도 올려 재요청/실패 · 거부 → 재시도 없이 처리 · 도구 호출 → ②로
+                  end_turn·tool_use 밖의 사유(schema_enforcement_failed 등) → 응답을 버린다(도구 호출도 실행하지 않는다)
   ② 문법           JSON 파싱 — 실패하면 재요청 1회
   ③ 정규화          대소문자 등 문서가 경고한 흔들림만 좁게 — 스키마 검증 **전에**(enum은 정확 일치라 "Refund" ≠ "refund")
   ④ 스키마          JSON Schema 2020-12 검증기 — API가 강제하지 못한 키워드(범위·길이)까지
@@ -188,7 +196,7 @@ ToolResult cancelOrder(CancelOrderArgs args, AuthContext auth, String idempotenc
 
 ### 3. 새 스키마 배포
 
-- 새 스키마 첫 요청은 문법 컴파일로 늦다(Anthropic 문서). 배포 직후 워밍업 요청을 한 번 보내거나, 첫 요청의 첫 토큰 타임아웃을 넉넉히 둔다([11](../11-llm-api-client-contract/2-summary.md)).
+- 새 스키마 첫 요청은 문법 컴파일로 늦다(Anthropic 문서 — Claude 5.5 이하 모델 기준, 뒤 모델은 §2). 배포 직후 워밍업 요청을 한 번 보내거나, 첫 요청의 첫 토큰 타임아웃을 넉넉히 둔다([11](../11-llm-api-client-contract/2-summary.md)).
 - 스키마를 자주 바꾸면 컴파일 캐시(24시간)가 계속 무효가 된다. 스키마 버전을 관리하고 묶어서 바꾼다([api-design/08-schema-and-serialization](../../api-design/08-schema-and-serialization/2-summary.md)).
 
 ## 장애 시나리오와 대처
@@ -218,7 +226,7 @@ ToolResult cancelOrder(CancelOrderArgs args, AuthContext auth, String idempotenc
 
 - 현상: 배포 직후 첫 몇 건만 타임아웃, 이후 정상.
 - 보이는 형태: 첫 토큰 지연이 배포 직후에만 크게 튄다.
-- 원인: 새 스키마의 문법을 처음 컴파일한다(Anthropic 문서: 첫 요청 추가 지연, 24시간 캐시, 스키마 구조·도구 집합 변경 시 무효).
+- 원인: 새 스키마의 문법을 처음 컴파일한다(Anthropic 문서: 첫 요청 추가 지연, 24시간 캐시, 스키마 구조·도구 집합 변경 시 무효 — Claude 5.5 이하 모델 기준).
 - 대처: 배포 때 워밍업 요청, 첫 요청의 첫 토큰 타임아웃을 넉넉히, 스키마 변경을 묶어서.
 
 ### 5. 모델이 만든 도구 인자를 검증 없이 실행 → 엉뚱한 ID의 레코드 수정 (⚠ 커리큘럼)
@@ -232,13 +240,13 @@ ToolResult cancelOrder(CancelOrderArgs args, AuthContext auth, String idempotenc
 
 - 현상: `"Refund"`가 와서 `switch`의 어느 분기에도 안 걸리고 기본 처리로 빠진다.
 - 보이는 형태: 오류도 특별한 중단 사유도 없다(Anthropic 문서가 이렇게 적는다).
-- 원인: 제공자가 enum·const 값의 대소문자를 보장하지 않는다.
+- 원인: 제공자가 enum·const 값의 대소문자를 보장하지 않는다(Anthropic 문서는 Claude 5.5 이하 모델에 대해 이렇게 적는다).
 - 대처: enum은 대소문자를 무시해 비교하고, 대소문자만 다른 enum 값을 만들지 않는다. 그다음 스키마 검증을 다시 한다(실험의 "enum 대소문자" → ACCEPT).
 
 ## 핵심 문장
 
 - 프롬프트로 부탁하면 형식 보장이 없고, JSON mode는 문법만, 스키마 강제는 스키마까지 보장한다.
-- 스키마 강제에도 거부·잘림·지원하지 않는 키워드·enum 대소문자 예외가 있다. 그래서 중단 사유 → 문법 → 스키마 → 업무 규칙 순서로 앱이 다시 확인한다.
+- 스키마 강제에도 거부·잘림·지원하지 않는 키워드·enum 대소문자 예외가 있고, 모델에 따라서는 출력이 끝내 스키마에 맞지 않은 채 200으로 온다(`schema_enforcement_failed`). 그래서 중단 사유 → 문법 → 스키마 → 업무 규칙 순서로 앱이 다시 확인한다.
 - 지원 범위는 제공자마다 다르다. 한쪽 API가 막아 주던 범위 검사가 다른 쪽에서는 앱에만 있다.
 - 거부는 스키마 오류가 아니다. 같은 요청을 다시 보내지 않는다.
 - 도구 호출은 모델의 제안이다. 인자를 사용자 입력처럼 검증하고, 권한은 세션 사용자로 확인한 뒤 실행한다.
@@ -255,8 +263,9 @@ ToolResult cancelOrder(CancelOrderArgs args, AuthContext auth, String idempotenc
   - [software-design/23-design-by-contract](../../software-design/23-design-by-contract/2-summary.md), [security/18-injection](../../security/18-injection/2-summary.md), [reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md)
 - 명세
   - JSON Schema 2020-12 — Core 10.3.2.3 `additionalProperties`(생략 = 빈 스키마), Validation 6.1.1 `type`(integer = 소수부 0인 수)·6.1.2 `enum`·6.2 수치·6.3.1 `maxLength`(RFC 8259 문자 수)·6.5.3 `required` <https://json-schema.org/draft/2020-12/json-schema-core> · <https://json-schema.org/draft/2020-12/json-schema-validation>
-- 제공자 문서(모두 2026-10-08 확인)
+- 제공자 문서(모두 2026-10-08 확인 · Anthropic 쪽은 2026-12-23 다시 확인)
   - Anthropic "Structured outputs" — 제약 샘플링·컴파일 문법, 첫 요청 지연·24시간 캐시·무효 조건, 지원/미지원 키워드, Invalid outputs(refusal·max_tokens·enum 대소문자), 복잡도 상한 <https://platform.claude.com/docs/en/build-with-claude/structured-outputs>
+    - 2026-12-23에는 이 내용이 하위 쪽으로 나뉘어 있다: "schema rules"(지원/미지원 키워드·복잡도 상한·문법 컴파일과 캐시) <https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules> · "later models"(Claude 5.5보다 뒤 모델의 차이) <https://platform.claude.com/docs/en/build-with-claude/structured-outputs/later-models> · "Handling output that never matches a schema"(`schema_enforcement_failed`) <https://platform.claude.com/docs/en/build-with-claude/structured-outputs/output-that-never-matches> · "troubleshooting"(거부·enum 대소문자) <https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting>
   - Anthropic "Strict tool use" <https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use> · "Handle tool calls"(`tool_result`·`is_error`·배치 순서) <https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls>
   - OpenAI "Structured Outputs" — JSON mode와 차이, 지원 키워드, 모든 필드 required·`additionalProperties: false`, refusal, incomplete 처리 <https://developers.openai.com/api/docs/guides/structured-outputs>
   - OpenAI "Function calling" — `call_id`·`function_call_output`, 호출 0·1·여러 개, strict 권장, 병렬 호출 <https://developers.openai.com/api/docs/guides/function-calling>
