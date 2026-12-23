@@ -1090,3 +1090,79 @@
 ### 다른 영역에 알릴 것 (묶음 10)
 
 - 없음. (Fault Isolation Boundaries 백서와 `retriable-status-codes` · `defaultHttpRetryPolicy` 를 `cs/` · `playground/` · `languages/` · `history/` 에서 찾아보았다 — reliability 의 46 과 50 에만 있다.)
+
+## 묶음 11 (51 ~ 53) — 기준 `8777a3d8`
+
+이 묶음의 세 주제에는 `4-study.md` 가 없어 세 파일씩 보았다. 이 영역의 마지막 묶음이다.
+
+### 51-cells-stamps-and-blast-radius
+
+본 것: `2-summary.md` 253줄 · `1-question.md` 19줄 · `3-answer.md` 80줄.
+
+대조한 출처: AWS Well-Architected 백서 "Reducing the Scope of Impact with Cell-Based Architecture" — 지금 목차(`toc-contents.json`)의 절 이름이 글이 든 것(What is a cell-based architecture · Control plane and data plane · Cell partition · A warning for all mapping approaches · About resilience of the cell router · Cell sizing · Cell placement · Cell migration · Cell deployment · Best practices)과 같고, "Document history"는 "Initial publication … September 20, 2023" 한 줄뿐이다(고쳐지지 않았다). 본문의 "If a workload uses 10 cells to service 100 requests, when a failure occurs in one cell, 90% of the overall requests would be unaffected" · "the thinnest possible layer" · "it has the same 30 hosts" · "control planes are designed to fail rather than corrupt or provide incorrect information (CP in the CAP theorem), while data planes generally prefer AP" · "Routes to cells are loaded into memory from an S3 bucket" · "the only component that has the shared state of all cells is the cell router. It presents itself as a single point of failure" · Cell sizing 의 세 힘과 "with 100 each one has 1%" · Cell migration 의 네 단계(Clone · Flip · Redirect · Forget)와 "Cells should not share state or components between cells" · 재정의 표("except for full mapping, which natively provides this support") · 토큰 버킷 · "deploy in waves, cell by cell or set of cells" · Best practices 의 넷 · 서론의 "For more than a decade". Builders' Library "Workload isolation using shuffle-sharding"("everything and everyone" · 28 · "1/28th. That's 7 times better" · 2048 · four · "730 billion" · "no customer domain will ever share more than two virtual name servers" · "If the requestors are fault tolerant and can work around this (with retries for example)" · "special dedicated attack capacity" — 지금은 `builder.aws.com` 으로 넘어가고 `curl` 로 본문이 열린다). Azure "Deployment Stamps pattern"("stamp, or sometimes a service unit, scale unit, or cell" · deployment rings · "implicitly shard" · "deploy at least two stamps" · "proactively deploy more stamps to direct new tenants to them" · 리전 장애의 영향 · 라우팅 서비스를 여러 리전에) · "Geode pattern". 다시 셈: 실험 1 의 세 줄이 저마다 999 로 더해진다 · 셔플 2대의 기대 비율(전부 1/28 · 일부 12/28 = 42.9% · 무관 15/28 = 53.6%)과 16대 · 4대의 무관 C(12,4)/1820 = 27.2% 가 출력(43.5% · 54.0% · 26.1%)과 맞는다 · 모듈로 10 → 11 의 옮김 10/11 = 90.9% · Zipf(s=1.1) 1,000개의 1위 몫 약 17.9% · (100 − 17.9)/10 = 8.2%. JDK 21 실험은 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:113 | 이해 | "작업자 수가 같다면 k가 클수록 '전부 겹칠 확률'은 줄고 …" → "작업자 수가 같다면 k가 작업자 수의 절반을 넘지 않는 범위에서 k가 클수록 '전부 겹칠 확률'은 줄고(조합의 수 C(n,k)는 k = n/2에서 가장 크고, 그보다 크면 다시 준다 — 8대면 C(8,4)=70, C(8,6)=28) …" | 전부 겹칠 확률은 1/C(n,k) 인데 C(8,k) 는 8 · 28 · 56 · 70 · 56 · 28 · 8 이다. k 가 절반을 넘으면 조합이 줄어 확률이 다시 는다 — "클수록 준다"는 절반까지만 맞다(셈) | 고침 |
+| `2-summary.md`:128 | 질문정답 | "Best practices" 풀이 끝에 "백서의 'Best practices'는 넷이다. 나머지 둘은 지금의 스택을 '셀 0'으로 보고 그 앞에 라우터를 붙여 트래픽을 조금씩 나누라는 것과, 셀의 고장 모드 분석(failure mode analysis)을 하라는 것이다 — 셀을 이루는 구성 요소마다 부분·전체 고장의 영향을 적고 다른 셀에 번지지 않는지 확인한다." 를 더함 | 정답 10 의 넷째(고장 모드 분석)가 정리 글에 없었다. 백서 "Best practices": "Perform a failure mode analysis of your cell … analyze which services make up your cell and what is the effect of each component failing partially or completely and make sure that other cells are not impacted" — <https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/best-practices.html> | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 찾지 못했다. 근거 목록의 "(현재 builder.aws.com으로 이동, 본문은 web.archive.org 사본으로 확인)"은 글을 쓸 때 확인한 길을 적은 것이라 그대로 두었다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 52-reliability-symptom-index
+
+본 것: `2-summary.md` 635줄 · `1-question.md` 19줄 · `3-answer.md` 102줄.
+
+대조한 것: 표의 leaf 가리킴 `NN-k` 337곳을 하나씩 그 노트의 「장애 시나리오와 대처」 k번 제목과 나란히 놓고 읽었다 — 없는 번호가 없고, 줄의 증상과 제목이 모두 맞물린다. 문구의 출처: Envoy v1.35.0 `router.cc`("upstream request timeout" · "upstream connect error or disconnect/reset before headers. ") · Resilience4j v2.4.0 의 세 예외 문구 · HikariCP 6.3.0 `HikariPool.java`(" - Connection is not available, request timed out after ") · PostgreSQL REL_17_STABLE `proc.c`("sorry, too many clients already") · Connector/J release/9.x `PacketTooBigException.0` · jdk21u `Bits.java` · `universe.cpp`("Java heap space" · "Metaspace" · "GC overhead limit exceeded") · `ThreadPoolExecutor.java`(" rejected from ") · `ResponseTimerEvent.java`("request timed out" · "HTTP connect timed out") · Kubernetes v1.34.0 `cronjob/utils.go`(`TooManyMissedTimes`) · `prober.go`("%s probe failed: %s") · `kuberuntime_manager.go`. SRE 책 1장("roughly 70% of outages are due to changes in a live system") · 22장(스레드 고갈 · 파일 디스크립터 부족이 헬스체크 실패로). 원본 플레이북의 A-1 · A-5 · B-3 · D-1 · G 문장. 다시 셈: 4³ = 64 · 1 − 0.99¹⁰⁰ = 63% · 0.999⁵ = 99.5% · 5% 구간을 2배 빠르게 = 2.5%. JDK 21 실행 확인 둘은 다시 돌리지 못해 코드와 출력을 읽어 대조했다(`awk` 가 잡는 칸이 `Thread.print` 의 꼴과 맞는다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:256 | 이해 | "배포 직후 오류율이 꺾였는데 원인 분석만 한 시간" → "배포 직후 오류율이 올랐는데 원인 분석만 한 시간" | "꺾였는데"는 오류율이 내려갔다는 뜻으로 읽힌다. 가리키는 leaf 26-1 의 현상은 "배포 직후 오류율이 올랐는데 담당자가 로그를 한 시간째 읽고 있다"다 | 고침 |
+| `2-summary.md`:421 | 이해 | "C-1·C-2 부하 쏠림·핫스팟 → §2 마지막 줄" → "§2 첫 표의 마지막 줄" | §2 에는 표가 넷이고 §2 의 마지막 줄은 마이크로벤치 줄이다. 핫스팟 줄(한 셀 · 한 샤드 · 한 파티션만 느림)은 첫 표의 마지막 줄이다 | 고침 |
+| `2-summary.md`:584 | 질문정답 | 장애 3 의 대처 "참이면 RSS vs 힙, NMT diff. 거짓이면 종료 직전 로그와 `/proc/1/cmdline`." → 참일 때 `MaxDirectMemorySize` 를 컨테이너 한도 안쪽으로 두는 것 · 거짓일 때 exec 형식으로 바꾸는 것 · 유예를 거꾸로 셈해 잡는 것(14-4)을 풀어 씀 | 질문 4 가 "각 경우의 원인 · 대처"를 묻고 정답이 이 셋을 답으로 드는데 정리 글의 대처에는 확인할 것만 있었다. 내용은 leaf 37-2 · 14-2 · 14-4 의 대처와 같다 | 고침 |
+| `2-summary.md`:254 | 구조 | "배포 직후 캐시 값 역직렬화 실패" 줄은 첫 진단 칸에 다른 영역의 색인으로 가는 링크만 있다. 첫 진단 한 가지(캐시에 든 값의 형식 판과 새 코드가 읽는 판)를 적고 링크는 leaf 칸으로 옮기는 안 | 표의 칸 뜻에 걸려 고치지 않았다 | 제안 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 찾지 못했다(문구는 모두 판을 못 박은 소스의 글자와 같다).
+- 알아 둘 것: 질문 8 의 "각 대처"는 정리 글의 표에 없고 leaf 에 있다. 정리 글이 "대처 · 재현 실험 · 진단 명령은 그쪽이 정본"(적용 5)이라 밝히고 표의 "흔한 원인" · "첫 진단" 칸에서 대처가 따라 나와 고치지 않았다. 정답 6 의 "+Inf 버킷이면 두 번째로 높은 경계값"은 정리 글에 없는 덧붙임이지만 질문의 답(원인과 첫 진단)은 정리 글에 다 있다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
+
+### 53-reliability-incidents
+
+본 것: `2-summary.md` 377줄 · `1-question.md` 19줄 · `3-answer.md` 99줄.
+
+대조한 출처: AWS "Summary of the Amazon S3 Service Disruption …"(9:37AM · 12:26PM · 1:18PM · 1:54PM · 11:37AM PST · "we have not completely restarted the index subsystem or the placement subsystem in our larger regions for many years" · "the tool used allowed too much capacity to be removed too quickly" · "below its minimum required capacity level" · 셀 · SHD 의 다중 리전). Slack "Slack's Outage on January 4th 2021"(6.57am 99% · 7am 의 작은 피크 · 축소와 SSH 끊김 · "We attempted to add 1,200 servers to our web tier between 7:01am PST and 7:15am PST" · open files 한도와 AWS 할당량 · 8:15am · 9:15am "degraded, not down" · panic mode · 10:40am · 후속 조치). Roblox "Roblox Return to Service"(18,000 · 170,000 · voter 5 + non-voter 5 · 10-27 14:00 과 50% · 13:37 · 300ms → 2초 · 16:35 · 19:00 · 128코어와 NVMe · 02:00 ~ 04:00 과 iptables · "over 14 hours" · 60초 → 10분 · 16:00 "over 24 hours" · 64코어로 되돌림 · 15:51 · "54 hours" · "1B requests-per-second" · 05:00 "61 hours" · 약 10% 씩 · 16:45 "73 hours" · 4.2GB · 489MB · 3.8GB · 7.8MB · 16kB · bbolt 와 Q1 · 각주의 PST). CrowdStrike 예비 PIR("Updated 2024-07-25 1900 UTC" · 04:09 · 05:27 UTC · 2-28 · 3-05 · 4-08 ~ 4-24 · "written to disk on the host" · N · N-1 · N-2) · RCA(21 과 20 · 와일드카드 · "a static set of 12 test cases" · 7-19 · 7-27 · 7-25 · 8-09 · 8-19 · "As of July 29 at 5 p.m. PT … ~99%" · canary · ring · bake-in time · "loaded from an early phase of system boot") · Microsoft 글("8.5 million Windows devices, or less than one percent" · "manual remediation documentation and scripts") · TechTarget 기사("over 97% of Windows sensors are back online as of July 25" · "automatic recovery techniques" · 2024-07-26). 다시 셈: 09:37 → 13:54 = 4시간 17분 · 04:09 → 05:27 = 78분 · Roblox 의 경과 시간 일곱(14.4 · 26.4 · 54.4 · 63.4 · 75.1 · 72.2시간과 새로 적은 2일 2시간 14분) · Governor 의 다섯 줄(창이 [1분, 11분]일 때 남은 몫 20 − 16 = 4 — 코드를 손으로 따라가 출력과 같다. JDK 21 로는 다시 돌리지 못했다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:113 | 사실 | "오류율을 낮출 만큼 프로비저닝하는 데 한 시간 더(…)" → "… 한 시간이 걸렸다고 원문은 적는다(어느 시각부터의 한 시간인지는 밝히지 않는다. …)" | 원문: "by around 9:15am PST Slack was degraded, not down. It took an hour to provision enough instances to reduce our error rates to a low level for two reasons." — 09:15 뒤로 한 시간이 "더" 걸렸다는 말은 원문에 없다(08:15 ~ 09:15 의 한 시간으로도 읽힌다) — <https://slack.engineering/slacks-outage-on-january-4th-2021/> | 고침 |
+| `2-summary.md`:376 | 사실 | "TechTarget(Dark Reading)" → "TechTarget(SearchSecurity)" | 기사의 주소가 `techtarget.com/searchsecurity/news/…` 이고 본문이 "TechTarget Editorial asked for additional information"이라 적는다. Dark Reading 은 지금 그 사이트의 머리에 걸린 자매 매체의 이름일 뿐이다 | 고침 |
+| `2-summary.md`:157 | 질문정답 | "복귀 시도 2 (진단 3): 비필수 Consul 사용을 끄고 …" → "복귀 시도 2 (진단 3): 수천 개 컨테이너가 한꺼번에 다시 붙으려는 부하가 클러스터를 도로 밀어 넣는다고 의심해, 비필수 Consul 사용을 끄고 …" | 정답 7 의 표가 셋째 시도의 가설(재연결 폭주)을 답으로 드는데 타임라인의 줄에는 한 일만 있었다. 원문: "Was the cluster simply getting pushed back into an unhealthy state by the sheer volume of thousands of containers trying to reconnect?" | 고침 |
+| `2-summary.md`:216 | 낡음 | "… 정식 배포 예정 / … 운영 투입 예정" 뒤에 "(둘 다 8-06자 RCA가 적은 계획이다)" | "예정"이 지금의 일로 읽힌다. RCA 는 "This release will be generally available by August 9, 2024" · "This fix will be released to production by August 19, 2024"라 적었고, 그 뒤의 결과를 적은 CrowdStrike 의 글은 열어 보지 않았다 — 그래서 계획임만 밝혔다 | 고침 |
+| `2-summary.md`:289 | 이해 | "네 사건 모두 복구 구간이 길었다." 뒤에 "Roblox는 그 앞의 진단 구간도 길었다 — 10-28 13:37의 첫 징후에서 10-30 15:51에 streaming을 다 끄기까지 이틀이 넘었다(계산)." | 같은 글이 "진단이 네 번 빗나갔다"고 적고 표의 "복구를 늦춘 것"에도 "오진 네 번"을 든다. 73시간 가운데 50시간이 원인을 찾기까지였는데 "복구 구간"만 들면 앞뒤가 어긋난다(13:37 → 이틀 뒤 15:51 = 2일 2시간 14분) | 고침 |
+| `2-summary.md`:111 | 구조 | Slack 타임라인의 "자원 한도 [49-1]"은 쌓이기만 하는 자원에 정리 장치가 없는 장애를 가리키는데, 이 줄의 일은 한꺼번에 몰린 프로비저닝이 open files 한도와 할당량에 걸린 것이다. 가리킴을 빼거나 22(용량 · 부하 시험) 쪽으로 바꾸는 안 | 표의 leaf 칸을 다시 짜는 일이라 고치지 않았다 | 제안 |
+
+- 문장 다듬기: 0줄.
+- 알아 둘 것: Roblox 글의 주소는 지금도 열린다. S3 글의 쪽 제목이 지금은 다른 글의 제목과 겹쳐 보이지만 본문은 그대로다.
+
+갈래별 수 — 사실 2 · 질문정답 1 · 낡음 1 · 이해 1 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 11 의 합
+
+- 읽은 줄: 1,603줄(세 주제 × 세 파일).
+- 고친 것: 사실 2 · 질문정답 3 · 낡음 1 · 이해 4 · 문장 0줄. 제안 2 · 확인하지 못함 0. 질문의 글(`1-question.md`)과 정답의 글은 고치지 않았다 — 고친 열 곳이 모두 `2-summary.md` 다.
+- 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
+- 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(10 · 10 · 10)와 파일 목록이 그대로다.
+
+### 다음에 이 영역을 보는 이가 알아야 할 것 (묶음 11 뒤)
+
+- 색인 글(52)은 leaf 의 번호를 기계로 뽑아 제목과 나란히 놓고 읽으면 빨리 대조된다. 이번에는 337곳 모두 맞았다 — leaf 의 장애 절 번호를 바꾸면 이 글이 어긋난다.
+- 사건 글(53)은 원문의 문장에 "더" · "뒤" 같은 낱말이 덧붙어 원문보다 넓어진 곳이 있었다. 시각과 길이를 옮긴 줄은 원문의 그 문장을 옆에 놓고 읽는다.
+- `aws.amazon.com/message/…` · `slack.engineering` · `about.roblox.com` · `crowdstrike.com`(PDF 포함) · `blogs.microsoft.com` · `techtarget.com` · `builder.aws.com` 은 `curl` 로 열린다.
+
+### 다른 영역에 알릴 것 (묶음 11)
+
+- 없음. (CrowdStrike 를 다루는 `testing/21-test-incidents` · `engineering-practice/20-practice-incidents` 는 고치지 않았다 — "Dark Reading" 표기는 reliability 53 에만 있다.)
