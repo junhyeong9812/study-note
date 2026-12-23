@@ -425,3 +425,103 @@
 - 판에 달린 기본값이 판 없이 적힌 곳이 하나 더 나왔다(17 의 `tcp_rmem` — 6.16 에서 6MB → 32MB). 태그별 `ip-sysctl.rst`(v6.4 · v6.5 · v6.15 ~ v6.19 · v7.0 · master)가 받아 둔 원문에 있다.
 - 근거의 "(§3)" 처럼 문서 이름 없이 절 번호만 적힌 곳은 앞 문장의 문서로 읽힌다. 그 문서에 그 낱말이 있는지 원문에서 찾아본다(18 에서 하나).
 - 이 다섯 주제의 `[?]` 여덟은 모두 글이 스스로 단 것이고, 운영 경험의 일반화이거나 런타임의 글귀라 1차 출처로 확정하지 못했다.
+
+## 묶음 05 (2026-12-23) — 21 ~ 26 (24 는 주제가 없다)
+
+기준: `origin/main` a6b11ef7(작업 트리의 앞선 커밋 c1775c45 위에서). 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 교재(Stevens 2판 · CS:APP 3판 · Kurose & Ross)의 장 · 절 번호는 원문을 열 수 없어 대조하지 못했다.
+
+### 21-tcp-keepalive-and-user-timeout
+
+본 것: `2-summary.md` 340줄 · `1-question.md` 19줄 · `3-answer.md` 93줄.
+
+대조한 출처: RFC 9293 §3.8.4(MAY-5 · MUST-24 ~ 29 · SHLD-12 · MAY-6 · "SEG.SEQ = SND.NXT-1"), RFC 1122 §4.2.3.6(DISCUSSION 의 세 까닭), RFC 5482 §1 · §3.2("an advisory TCP option") · §3.3(Kind = 28) · §4.2("the keep-alive timer MUST be set to a value larger than that of the adopted USER TIMEOUT"), RFC 5382 REQ-5("MUST NOT be less than 2 hours 4 minutes"), RFC 9113 §6.7, RFC 6455 §5.5.2, tcp(7)(`tcp_keepalive_time` 7200 · `intvl` 75 · `probes` 9 · "approximately an additional 11 minutes" · `TCP_USER_TIMEOUT` 의 문단 전체 · `tcp_retries2` "between 13 to 30 minutes"), 커널 문서 nf_conntrack-sysctl("default 432000 (5 days)") · snmp_counter(`TcpExtTCPKeepAlive` · `TcpExtTCPAbortOnTimeout`), 리눅스 소스 master `net/ipv4/inet_diag.c`(타이머를 고르는 차례 — on · persist · keepalive · delack) · `include/net/inet_connection_sock.h` · `include/net/sock.h`, AWS NLB 문서("350 seconds" · "60-6000 seconds" · "the client receives a TCP RST packet" · "TCP keepalive packets to restart the idle timeout"), gRPC keepalive 가이드(표의 기본값 — `INT_MAX (Disabled)` · `7200000 (2 hours)` · `20000 (20 seconds)` · `300000 (5 minutes)` · `too_many_pings`), Node.js `net` 문서(v26.15.1 — "v26.4.0 Added the interval and count arguments" · "v13.12.0, v12.17.0 New defaults for TCP_KEEPCNT and TCP_KEEPINTVL" · "divided by 1000 and rounded down"), Java SE 21 `ExtendedSocketOptions`(`TCP_USER_TIMEOUT` 없음), Netty `EpollChannelOption.TCP_USER_TIMEOUT`, FreeBSD tcp(4), Cloudflare "When TCP sockets refuse to die". 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+앞 묶음이 남긴 일(Cloudflare 의 권고 문장을 "조금 작게"로 맞출 것)은 원문을 다시 읽고 **고치지 않았다**. 원문에는 두 문장이 다 있다 — 실험 절의 "the only sensible USER_TIMEOUT value is slightly smaller than: TCP_KEEPIDLE + TCP_KEEPINTVL * TCP_KEEPCNT" 와, 끝의 권고 목록의 "Set TCP_USER_TIMEOUT to TCP_KEEPIDLE + TCP_KEEPINTVL * TCP_KEEPCNT". 21 의 "≈ … 로 맞춘다 · 그래야 KEEPCNT 가 의미를 가진다"는 뒤 문장을 옮긴 것이라 틀리지 않다(19 의 "조금 작게"도 앞 문장을 옮긴 것이라 틀리지 않다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:76 | 사실 | "`TCP_KEEPIDLE`·`TCP_KEEPINTVL`·`TCP_KEEPCNT`는 리눅스 전용이다" → "모든 운영체제에 있는 옵션이 아니다(FreeBSD에는 같은 이름이 있다 — FreeBSD tcp(4)). tcp(7)는 이식성 있는 코드에서는 쓰지 말라고 적는다" · 근거 목록에 FreeBSD tcp(4) 한 줄 | FreeBSD tcp(4) 에 `TCP_KEEPIDLE` · `TCP_KEEPINTVL` · `TCP_KEEPCNT` 가 같은 이름으로 있다 <https://man.freebsd.org/cgi/man.cgi?query=tcp&sektion=4> · tcp(7) 의 문장은 "should not be used in code intended to be portable" 까지다 | 고침 |
+| `2-summary.md`:169 | 낡음 | 재전송 타이머의 이름 `icsk_retransmit_timer`(`include/net/inet_connection_sock.h`) → "커널 6.18까지 `icsk_retransmit_timer`였고, 6.19부터는 `struct sock`의 `tcp_retransmit_timer`다(`include/net/sock.h`)" | 태그별 `inet_connection_sock.h` 에서 `icsk_retransmit_timer` 가 나오는 줄 수 — v6.17 5 · v6.18 5 · v6.19 0 · v7.0 0. master `include/net/sock.h` 에 `struct timer_list tcp_retransmit_timer;` <https://github.com/torvalds/linux/blob/master/include/net/sock.h> | 고침 |
+| `2-summary.md`:85 ~ 86 | 이해 | 그림의 시간 줄이 t=350s → t=7200s → t=1000s 의 차례였다 → t=1000s 줄을 t=7200s 줄 앞으로 | 시간이 흐르는 차례 | 고침 |
+
+문장 다듬기: 1줄 — "…'idle → probing → dead' 작은 상태 기계가 keepalive를 돈다" → "keepalive에는 'idle → probing → dead'라는 작은 상태 기계가 따로 돈다".
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 22-nagle-and-delayed-ack
+
+본 것: `2-summary.md` 361줄 · `1-question.md` 19줄 · `3-answer.md` 78줄.
+
+대조한 출처: RFC 896("41 byte packets (one byte of data, 40 bytes of header)" · "This 4000% overhead" · "the small-packet problem"), RFC 9293 §3.7.4(SHLD-7 · MUST-17 · "regardless of the PSH bit" · "Eff.snd.MSS bytes") · §3.8.6.3(SHLD-18 · MUST-40 · SHLD-19) · 부록 A.3("The TCP standard has not been updated to include this Nagle modification" · 참고 문헌 [68] draft-minshall-nagle-01), RFC 1122 §4.2.3.2("by a factor of 3"), 리눅스 소스 master `include/net/tcp.h`(`TCP_DELACK_MAX (HZ/5)` · `TCP_DELACK_MIN (HZ/25)` · `TCP_ATO_MIN`) · `net/ipv4/tcp_output.c`(`tcp_nagle_check()` 의 주석 "With Minshall's modification: all sent small packets are ACKed" · `tcp_minshall_check()` · `tcp_send_delayed_ack()`) · `net/ipv4/tcp_input.c`(`tcp_event_data_recv()`), tcp(7)(`TCP_NODELAY` · `TCP_CORK` "200 millisecond ceiling" · `TCP_QUICKACK` "This flag is not permanent" · `tcp_autocorking` "default: enabled; since Linux 3.14"), send(2)(`MSG_MORE`), ss(8)(`ato:`), Java SE 21 `StandardSocketOptions.TCP_NODELAY`("The default value of this socket option is FALSE"), Node.js `net` · `http` 문서("v18.0.0 The noDelay option now defaults to true"), Go `net` 문서("The default is true (no delay)"). 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+돌려 본 것: 이 PC(리눅스 7.0)의 loopback 에서 요청을 50바이트 + 30바이트 두 번에 쓰고 응답을 읽는 클라이언트를 서른 번 돌렸다. 첫 요청은 0.4ms, 둘째부터는 40.5 ~ 42.0ms 였다. 한 번에 쓰거나 `TCP_NODELAY` 를 켜면 모두 1ms 아래였다 — 글의 "리눅스 최소 40ms" · "연결 초반은 quickack" 과 맞는다(이 한 PC · loopback 에서 본 것).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:237 | 이해 | "(아래 표의 Go, Node `http` 서버)" → "(위 「런타임별 기본값」 표의 Go, Node `http` 서버)" | 그 표는 앞 절(「런타임별 기본값」)에 있고 이 줄 아래에는 표가 없다 | 고침 |
+| `2-summary.md`:361 | 사실 | Stevens 2판의 장 번호 `[?]` — 글이 단 `[?]` | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 23-socket-api
+
+본 것: `2-summary.md` 356줄 · `1-question.md` 19줄 · `3-answer.md` 86줄.
+
+대조한 출처: socket(2)("the lowest-numbered file descriptor not currently open"), listen(2)("silently capped" · "Since Linux 5.4, the default in this file is 4096; in earlier kernels, the default value is 128" · "ECONNREFUSED or … the request may be ignored"), accept(2), connect(2), send(2), recv(2)("any data available, up to the requested amount"), write(2)(partial write), socket(7)(`SO_SNDBUF` · `SO_RCVBUF` "The kernel doubles this value" · `SO_REUSEADDR` "except when there is an active listening socket" · `SO_REUSEPORT` "since Linux 3.9" · NOTES 의 "set both in the previous program … and in the program that wants to reuse the port" · 타임아웃 뒤 "the amount of data transferred"), ip(7)("unavailable for some time after closing, unless the SO_REUSEADDR flag has been set" · 자동 bind), epoll(7), 커널 문서 snmp_counter(`TcpExtListenOverflows` · `TcpExtListenDrops`), 리눅스 소스 master `net/socket.c`(`__sys_accept4_file()` 의 `FD_ADD(flags, do_accept(…))`) · `include/linux/file.h`("This allocates a new fd and only evaluates @_file_owned if the allocation succeeded") · `net/ipv4/tcp_diag.c`(`sk_ack_backlog` · `sk_max_ack_backlog`) · `include/net/sock.h`(`sk_receive_queue` · `sk_write_queue` · `tcp_rtx_queue`) · `include/linux/tcp.h`(`out_of_order_queue`), libuv v1.x `src/unix/stream.c`(`uv__emfile_trick`) · `src/unix/tcp.c`(`SO_REUSEADDR`), Java SE 21 `ServerSocket`("the initial setting of SO_REUSEADDR is not defined") · `WritableByteChannel`, Node.js `net` 문서("Returns false if all or part of the data was queued in user memory"). 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+돌려 본 것(이 PC · 리눅스 7.0): ① 서버가 먼저 닫아 TIME-WAIT 가 남은 포트에 다시 bind — 앞 프로그램과 새 프로그램이 `SO_REUSEADDR` 를 (안 켬 · 안 켬) (안 켬 · 켬) (켬 · 안 켬) 이면 `Address already in use`, (켬 · 켬) 일 때만 성공했다. ② 살아 있는 리슨 소켓이 있으면 둘 다 켜도 실패했다. ③ fd 한도를 낮춰 `accept()` 가 `Too many open files` 로 실패한 뒤 한도를 되돌리면 같은 연결이 큐에서 나왔다. 셋 다 글과 맞는다.
+
+본 것 · 사실 · 질문정답 · 낡음에 문제 없음.
+
+문장 다듬기: 1줄 — "도착 세그먼트를 연결 소켓에 연결할 때 (…)로 찾는다" → "도착한 세그먼트가 어느 연결 소켓의 것인지를 (…)로 찾는다"(`2-summary.md`:150).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 25-kernel-network-stack
+
+본 것: `2-summary.md` 314줄 · `1-question.md` 19줄 · `3-answer.md` 88줄.
+
+대조한 출처: packagecloud "Receiving Data"("The default value on Linux 3.13.0 is 300" · "will, for most drivers, take the interface down and then bring it back up" · "unrealistically large incoming packet sizes … GRO enabled" · `__netif_receive_skb_core` 와 `AF_PACKET` 탭 · "not labeled and could change between kernel releases" · "you could very easily lock yourself out" · "a sample sysctl.conf … probably not the best way") · "Sending Data"(`pfifo_fast` · `mq` · `dev_hard_start_xmit` 의 `dev_queue_xmit_nit` · `txqueuelen`), 커널 문서 master `napi.rst`("Drivers should keep the interrupts masked after scheduling" · "skb Tx processing should happen regardless of the budget" · threaded · busy polling) · `scaling.rst`("low order bits of the computed hash … (usually a Toeplitz hash)" · "helps even out the traffic distribution when queue count is not a power of two" · irqbalance · `rps_cpus` "RPS is disabled when it is zero") · `driver.rst`("Stop queues in advance") · `sysctl/net.rst`(`netdev_budget` · `netdev_budget_usecs` · `default_qdisc` "physical multiqueue interfaces still use mq as root qdisc") · `ip-sysctl.rst`(`unres_qlen_bytes` "added in linux 3.3" · `unres_qlen` "deprecated in linux 3.3") · `kapi.rst`, 리눅스 소스 master `include/uapi/linux/if_link.h`(`rx_dropped` · `rx_missed_errors` 의 주석 — "since procfs folds those two counters together" · "Folded into the "drop" counter in /proc/net/dev") · `include/linux/skbuff.h`(`struct sk_buff_head` — `next` · `prev` · `qlen` · `lock` · `skb_cow_head` · `pskb_expand_head`), iproute2 `ip/ipaddress.c`(RX 줄의 `dropped` · `missed`), send(2). 이 PC 의 `ip -s link` 가 RX 줄에 `dropped` 와 `missed` 를 따로 찍는 것 · `netdev_budget` 300 을 보았다. 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:312 ~ 314 | 이해 | 근거 목록에서 `include/linux/skbuff.h` 줄이 iproute2 줄 아래에 들여 써져 iproute2 의 파일처럼 읽혔다 → "Linux 커널 소스" 아래(`if_link.h` 줄 다음)로 옮김 | `skbuff.h` 는 커널의 파일이다(그 줄의 링크도 torvalds/linux) | 고침 |
+
+문장 다듬기: 1줄 — "드라이버는 NAPI를 예약하고, 폴링이 끝날 때까지 인터럽트를 가려 두라고 권고된다" → "드라이버는 NAPI를 예약한다. 폴링이 끝날 때까지 인터럽트를 가려 두라는 것이 커널 문서의 권고다"(`2-summary.md`:74).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 26-packet-journey
+
+본 것: `2-summary.md` 345줄 · `1-question.md` 19줄 · `3-answer.md` 92줄.
+
+대조한 출처: RFC 1812 §5.3.1(아래 표의 대목), RFC 1624, RFC 5737, 커널 문서 ip-sysctl(`ip_default_ttl` "Default: 64" · `rp_filter` 의 0 · 1 · 2 와 "If using asymmetric routing or other complicated routing, then loose mode is recommended"), 리눅스 소스 `net/ipv4/arp.c`(`arp_error_report`) · `net/ipv4/route.c`(`ipv4_link_failure` → `ipv4_send_dest_unreach`) · `net/ipv4/tcp_ipv4.c`(`EHOSTUNREACH`), connect(2), traceroute(8)(`-T` · 다른 방식에만 붙은 "This method is allowed for unprivileged users"), mtr 의 도움말(`-r` · `-w` · `-z` · `-c` · `-T`). 이 PC 에는 `traceroute` 가 없어 `-T` 가 root 를 요구하는지는 돌려 보지 못했다(글의 말은 man 페이지의 풀이로 읽었다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:126 | 질문정답 | 질문 5 가 "RFC 1812의 규범 수준(MUST/MAY)"을 묻고 정답이 MAY(1초 넘게 붙잡으면 초마다 1씩 더) · 멀티캐스트 조건 · Code 0 을 적는데 정리 글에는 MUST 둘뿐이었다 → 정리 글에 "패킷을 1초 넘게 붙잡았다면 초마다 1씩 더 줄여도 된다(MAY)" · "목적지가 멀티캐스트가 아니면" · "(Code 0)" 을 더함 | RFC 1812 §5.3.1 "If it holds a packet for more than one second, it MAY decrement the TTL by one for each second. If the TTL is reduced to zero (or less), the packet MUST be discarded, and if the destination is not a multicast address the router MUST send an ICMP Time Exceeded message, Code 0 (TTL Exceeded in Transit) message to the source." <https://www.rfc-editor.org/rfc/rfc1812> | 고침 |
+| `2-summary.md`:186 | 이해 | "(아래 4번)" → "(아래 장애 시나리오 4)" | "적용" 절에도 번호가 있어(1 ~ 3) 어느 4번인지 바로 읽히지 않았다. NAT 상태 만료는 「장애 시나리오와 대처」의 4 다 | 고침 |
+| `2-summary.md`:302 | 이해 | "수신 호스트의 역경로 필터" → "SYN-ACK를 받는 쪽(클라이언트나 중간 라우터)의 역경로 필터" | 이 시나리오에는 받는 쪽이 둘이다(SYN 을 받는 서버 · SYN-ACK 를 받는 클라이언트). 정답 9 는 "클라이언트 쪽(또는 중간) 호스트"라고 적는다 | 고침 |
+| `2-summary.md`:343 | 사실 | Kurose & Ross 8판의 절 번호 `[?]` — 글이 단 `[?]` | — | 확인하지 못함 |
+| `2-summary.md`:345 | 사실 | 『성공과 실패를 결정하는 1%의 네트워크 원리』가 커리큘럼 지정 교재인지 `[?]` — 글이 단 `[?]` | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
+
+### 묶음 05 의 합과 검사
+
+- 합: 사실 1 · 질문정답 1 · 낡음 1 · 이해 5 · 문장 3 · 구조 제안 0 · 확인하지 못함 3. 질문의 글은 한 곳도 고치지 않았다. 정답 파일도 고친 곳이 없다(고친 열한 곳이 모두 `2-summary.md`).
+- 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(다섯 모두 10)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과(처음 한 번은 1개가 실패했고 곧바로 다시 돌린 네 번은 모두 통과했다 — 이 묶음은 스크립트를 건드리지 않았고, 같은 PC 에서 다른 작업이 함께 돌던 때다. 어느 테스트였는지는 출력을 끝 세 줄만 받아 남기지 못했다) · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
+
+### 다음 묶음이 알아야 할 것
+
+- 앞 묶음이 남긴 "고칠 것"도 원문을 다시 열어 본다. 21 의 Cloudflare 권고는 원문에 두 문장("slightly smaller than" · "Set TCP_USER_TIMEOUT to …")이 다 있어 고치지 않았다.
+- "리눅스 전용"이라는 말은 옵션마다 본다. tcp(7) 의 문장은 "이식성 있는 코드에서는 쓰지 말라"까지이고, keepalive 세부 옵션 셋은 FreeBSD 에도 같은 이름으로 있다. `TCP_CORK` · `MSG_MORE` · `TCP_QUICKACK` 은 이번에 다른 운영체제의 문서를 열어 보지 않았다(22 는 그대로 두었다).
+- 커널 구조체의 필드 이름은 판에 따라 바뀐다(재전송 타이머가 6.19 에서 `struct sock` 으로 옮겨 갔다). 글이 필드 이름과 파일을 함께 적으면 master 와 태그를 둘 다 본다. `gh api` 로 태그별 파일을 받을 수 있다.
+- "아래 표" · "아래 4번" 같은 가리킴말이 이 영역에서 계속 나온다(22 · 26). 가리키는 것이 정말 그 방향에 있는지, 번호가 둘 이상의 절에 있는지 본다.
+- 질문이 "MUST/MAY" 처럼 갈래를 이름으로 묻는데 정리 글에 한쪽만 있는 꼴이 나왔다(26 의 질문 5). 질문의 괄호 안 낱말을 정리 글에서 하나씩 찾아본다.
+- 받아 둔 원문에 packagecloud 두 글 · 커널 문서 `napi` · `scaling` · `driver` · `kapi` · gRPC keepalive · AWS NLB · Node `net` · `http`(v26.15.1) · libuv `stream.c` · `tcp.c` · iproute2 `ipaddress.c` 가 더해졌다.
