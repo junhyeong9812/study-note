@@ -207,7 +207,7 @@ main 의 match → Err(e) 갈래 → "  실패: " 뒤에 e 를 찍음
 - 안쪽 원인이 문자열 뒤쪽에, 바깥 맥락이 앞쪽에 붙는다.
 - `create_user("", "30")` 은 첫 `ensure!` 에서 바로 끝나므로 `parse_age` 까지 가지 않는다.
 - `process_users` 는 `?` 로 여러 단계를 잇고, `find_user(&users, "Charlie")` 의 `Err` 는 `?` 없이 `_not_found` 에 받아 버린다 — 이 실패는 흐름을 멈추지 않는다.
-- 단, 이 흐름은 `parse_age` 결과(에러 타입이 `Box<dyn Error>`)에 `with_context` 가 붙는다는 전제 위에 있다 — 그 전제가 의심스러운 까닭은 「어디서 틀리나 4」에 있다.
+- 단, 이 흐름은 `parse_age` 결과(에러 타입이 `Box<dyn Error>`)에 `with_context` 가 붙는다는 전제 위에 있다 — 원본 코드 그대로는 그 줄이 컴파일되지 않는다(「어디서 틀리나 4」). 위 흐름과 메시지는 그 줄을 「어디서 틀리나 4」의 방법으로 고쳐 돌린 것과 같다.
 
 ## 문법 — 형태와 규칙
 
@@ -258,13 +258,14 @@ fn check_port(s: &str) -> Result<u16> {
 ### 4. `Box<dyn Error>` 에 다시 `with_context` 를 붙인다
 원본 코드는 `parse_age(age_str).with_context(…)` 처럼, 에러 타입이 이미 `Box<dyn Error>` 인 결과에 `with_context` 를 붙인다.
 그런데 원본의 `Result` 용 구현은 `E: Error + 'static` 을 요구한다.
-표준 라이브러리에서 `Box<T>` 의 `Error` 구현은 크기가 정해진 `T` 에만 있어서, `Box<dyn Error>` 자체는 `Error` 를 구현하지 않는 것으로 안다 — 그렇다면 이 줄은 컴파일되지 않는다(확인 필요).
-같은 일을 하려면 `parse_age(age_str).map_err(|e| format!("'{}' 사용자 생성 중: {}", name, e))?` 처럼 직접 문자열로 바꾸는 방법이 있다(확인 필요).
-실제 anyhow 는 이 경우(이미 `anyhow::Error` 인 결과에 context 를 더 붙이기)를 따로 다룬다(확인 필요).
+표준 라이브러리에서 `Box<T>` 의 `Error` 구현(`impl<E: Error> Error for Box<E>`)은 크기가 정해진 `T` 에만 있어서, `Box<dyn Error>` 자체는 `Error` 를 구현하지 않는다 — 그래서 이 줄은 컴파일되지 않는다(rustc 1.92 의 E0599: 트레이트 조건 `Box<dyn Error>: Error` 가 채워지지 않아 `with_context` 를 부를 수 없다).
+같은 일을 하려면 `parse_age(age_str).map_err(|e| format!("'{}' 사용자 생성 중: {}", name, e))?` 처럼 직접 문자열로 바꾼다 — 이렇게 고치면 컴파일되고 같은 메시지가 나온다.
+실제 anyhow 는 이 경우(이미 `anyhow::Error` 인 결과에 context 를 더 붙이기)를 따로 다룬다 — `Context` 를 표준 `Error` 를 구현한 에러 타입과 `anyhow::Error` 양쪽에 구현해 둔다.
+원본 코드에는 컴파일을 막는 곳이 하나 더 있다. `fn find_user(users: &[User], name: &str) -> Result<&User>` 는 참조 인자가 둘이라 돌려주는 참조의 수명을 컴파일러가 정하지 못한다(E0106) — `fn find_user<'a>(users: &'a [User], name: &str) -> Result<&'a User>` 처럼 수명을 적어야 한다.
 
 ### 5. 「글자 수」라고 쓰고 바이트 수를 센다
 `ensure!(name.len() <= 50, "이름이 너무 깁니다: {} 글자", name.len())` 의 `len()` 은 UTF-8 **바이트** 수다.
-한글 한 글자는 UTF-8 로 3바이트이므로, 한글 이름은 17글자만 넘어도(51바이트) 걸린다.
+한글 한 글자는 UTF-8 로 3바이트이므로, 한글 이름은 17글자만 되어도(51바이트) 걸린다.
 메시지의 「글자」는 실제로는 바이트 수다 — 글자 수가 필요하면 `name.chars().count()` 를 쓴다.
 
 ### 6. `?` 없이 받은 `Err` 는 조용히 버려진다
@@ -285,8 +286,8 @@ fn check_port(s: &str) -> Result<u16> {
 | `String` · `&str` 이 `.into()` 로 `Box<dyn Error>` 가 된다 | 표준 라이브러리의 `From` 구현 |
 | `macro_rules!` 의 `expr` 조각이 한 덩어리 식으로 펼쳐진다 | 언어(매크로 규칙) |
 | `str::len()` 이 바이트 수를 센다 | 표준 라이브러리 문서 |
-| `ParseIntError` 의 메시지 문구 | 표준 라이브러리 구현 — 문구 자체는 바뀔 수 있다(확인 필요) |
-| 문자열로 만든 `Box<dyn Error>` 를 `{:?}` 로 찍은 모양 | 표준 라이브러리 구현(확인 필요) |
+| `ParseIntError` 의 메시지 문구 | 표준 라이브러리 구현 — Rust 1.92 에서 숫자가 아닌 글자는 `invalid digit found in string` 이다. 문구 자체는 약속이 아니다 |
+| 문자열로 만든 `Box<dyn Error>` 를 `{:?}` 로 찍은 모양 | 표준 라이브러리 구현 — Rust 1.92 에서는 문자열의 `Debug` 꼴(따옴표가 붙은 `"인덱스 범위 초과"`)로 찍힌다 |
 | `anyhow::Error` 가 `Box<dyn Error + Send + Sync>` 를 감싼다 · `downcast_ref` 로 복원 | anyhow 크레이트 — 언어 · 표준이 아니다 |
 | anyhow 는 앱용, thiserror 는 라이브러리용 | 생태계의 관례(원본 팁) — 규칙이 아니다 |
 
@@ -339,9 +340,9 @@ fn check_port(s: &str) -> Result<u16> {
 
 ## 더 들어가면
 
-- 표준의 `main` 은 `Result<(), E>`(`E: Debug`)를 돌려줄 수 있고, `Err` 면 에러를 `Debug` 형식으로 찍고 실패 종료 코드로 끝난다(확인 필요).
-- `anyhow::Error` 의 `Debug` 출력은 원인 사슬(`Caused by:`)을 줄마다 보여 주는 꼴이라, `main` 이 `anyhow::Result` 를 돌려주면 맥락이 잘 보인다(확인 필요).
-- 실제 anyhow 는 context 를 붙일 때 원래 에러를 문자열로 녹이지 않고 **원인 사슬**로 보존한다 — 그래서 context 를 붙인 뒤에도 `downcast_ref` 로 원래 타입을 찾을 수 있다(확인 필요). 이 항목의 흉내는 `format!` 으로 문자열에 녹이므로 원래 타입이 사라진다.
-- `{:#}` 형식으로 `anyhow::Error` 를 찍으면 사슬 전체가 「: 」로 이어진 한 줄이 된다(확인 필요).
-- `anyhow!` 매크로는 형식 문자열로 `anyhow::Error` 를 만든다 — `bail!` 은 그것을 `return Err(…)` 로 감싼 것이다(확인 필요).
-- `Send + Sync` 가 붙어 있으면 에러를 스레드 사이로 넘길 수 있다 — 이 흉내의 `Box<dyn Error>` 는 그 조건이 없다(확인 필요).
+- 표준의 `main` 은 `Result<(), E>`(`E: Debug`)를 돌려줄 수 있고, `Err` 면 표준 에러에 `Error: ` 뒤로 에러를 `Debug` 형식으로 찍고 실패 종료 코드(Linux 에서 1)로 끝난다.
+- `anyhow::Error` 의 `Debug` 출력은 원인 사슬(`Caused by:`)을 줄마다 보여 주는 꼴이라, `main` 이 `anyhow::Result` 를 돌려주면 맥락이 잘 보인다.
+- 실제 anyhow 는 context 를 붙일 때 원래 에러를 문자열로 녹이지 않고 **원인 사슬**로 보존한다 — 그래서 context 를 붙인 뒤에도 `downcast_ref` 로 원래 타입을 찾을 수 있다. 이 항목의 흉내는 `format!` 으로 문자열에 녹이므로 원래 타입이 사라진다.
+- `{:#}` 형식으로 `anyhow::Error` 를 찍으면 사슬 전체가 「: 」로 이어진 한 줄이 된다(`{}` 는 맨 바깥 설명만 찍는다).
+- `anyhow!` 매크로는 형식 문자열로 `anyhow::Error` 를 만든다 — `bail!` 은 그것을 `return Err(…)` 로 감싼 것이다.
+- `Send + Sync` 가 붙어 있으면 에러를 스레드 사이로 넘길 수 있다 — `anyhow::Error` 는 담는 에러에 `Send` · `Sync` · `'static` 을 요구한다. 이 흉내의 `Box<dyn Error>` 는 그 조건이 없다.
