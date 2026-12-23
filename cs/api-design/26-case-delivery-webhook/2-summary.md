@@ -92,6 +92,7 @@
 > 예: 판정은 DB UNIQUE가 한다.
 
 - 택배사가 여러 곳이다(G): `event_id`가 **택배사마다 유일**이라면 그대로 키로 쓰면 충돌 시 남의 이벤트를 버린다 → `(carrier, event_id)`처럼 범위를 물어서 확정해야 한다.
+- 중복으로 판정한 이벤트에는 **200을 주고 조용히 버린다** — 발신자는 기계라 "전달됐다"만 알면 된다. 클라이언트가 재시도하는 API([01-order-point](../22-case-order-point/2-summary.md))는 다르다: 같은 키의 재요청에 첫 응답을 다시 줄지 · 충돌로 답할지 · 진행 중을 구분할지를 정해 문서로 고정해야 한다.
 
 ### 설계 — 순서 뒤바뀜: 오래된 이벤트가 새 상태를 덮지 못하게 (B, 고유 변별점)
 
@@ -243,7 +244,7 @@ DELIVERED면 주문을 배송완료로 바꾸고 구매확정 타이머를 시�
 > 예: "조회 후 처리"의 함정이다.
 
 - **Segment**: 4주 창에서 이벤트의 0.6%가 중복(모바일 재전송) — 전자상거래 고객에겐 수백만 달러 차이.\
-  messageId로 파티셔닝 + 크기 기반 dedup 창(600억 키)으로 해결.
+  messageId로 파티셔닝 + 크기 기반 dedup 창(600억 키)으로 해결 — 창을 시간이 아니라 크기로 잡으면 트래픽이 갑자기 늘어도 저장 공간의 상한이 고정된다(대신 창의 시간 폭이 줄어든다).
 - **CircleCI(2025-12-02)**: 생산자의 사소한 race로 중복 완료 이벤트 → 비멱등 컨슈머가 중복마다 워크플로 생성 → 중복 33,135건.\
   **컨슈머는 언제나 멱등해야 한다.**
 - **Grab**: 멱등키를 쓰는데도 중복 지급 — 재시도 단위가 "핸들러 전체"라 재시도마다 **새 멱등키를 생성**했다.\
@@ -279,7 +280,7 @@ DELIVERED면 주문을 배송완료로 바꾸고 구매확정 타이머를 시�
 - 체크리스트(마지막에): `/home/jun/project/myway/api-design/05-delivery-webhook/solution/CHECKLIST.md`
 - 실사고 출처 모음: `/home/jun/project/myway/api-design/05-delivery-webhook/solution/REFERENCE.md`
 - 문제집 전체 안내: `/home/jun/project/myway/api-design/README.md`
-- 짝이 되는 실습: debugging 저장소 `02-toctou-idempotency` · `03-partial-failure` · `06-retry-duplication`
+- 짝이 되는 실습: debugging 저장소 `06-retry-duplication`(A 중복 수신) · `02-toctou-idempotency`(A의 조회 후 처리) · `03-partial-failure`(C · D 유실)
 
 ### 용어 풀이
 
