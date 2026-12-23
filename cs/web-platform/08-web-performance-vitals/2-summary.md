@@ -282,7 +282,7 @@ new PerformanceObserver(l => l.getEntries().forEach(e => e.interactionId && cons
 
 - 현상: CI의 Lighthouse 점수는 95인데 Search Console 핵심 웹 지표 보고서는 모바일 LCP "개선 필요".
 - 보이는 형태: CrUX 모바일 p75 LCP 3.4초(예시), 데스크톱 1.2초(예시). 랩 LCP 1.1초.
-- 원인: 랩은 고정된 한 조건(기기 하나·망 하나)이다. 개발자 PC 무스로틀이면 빠른 쪽으로, Lighthouse 기본 모바일(CPU 4×·느린 4G 시뮬레이션)이어도 실제 사용자 분포 전체는 대표하지 못한다. 위 실험처럼 같은 페이지가 CPU·망에 따라 0.25s → 7.9s로 벌어진다. 랩 측정만으로는 이 꼬리가 안 보인다.
+- 원인: 랩은 고정된 한 조건(기기 하나·망 하나)이다. 개발자 PC에서 스로틀 없이 재면 빠른 쪽으로 치우치고, Lighthouse 기본 모바일(CPU 4×·느린 4G 시뮬레이션)로 재도 실제 사용자 분포 전체를 대표하지는 못한다. 위 실험처럼 같은 페이지가 CPU·망에 따라 0.25s → 7.9s로 벌어진다. 랩 측정만으로는 이 꼬리가 안 보인다.
 - 대처: 필드 p75를 기준 지표로 삼고, 모바일·데스크톱을 나눠 본다. 랩은 CPU 4×·느린 망 스로틀로 돌리고, RUM에 기기·망 차원을 붙여 나쁜 구간을 찾는다.
 
 ### 2. 이미지 크기 미지정 → 레이아웃 이동 (⚠)
@@ -310,7 +310,7 @@ new PerformanceObserver(l => l.getEntries().forEach(e => e.interactionId && cons
 
 - 현상: INP·CLS 보고가 모바일에서 크게 빠진다. 또는 SPA에서 화면을 바꿔도 LCP가 첫 화면 값 그대로다.
 - 보이는 형태: 수집 서버의 INP 건수가 LCP 건수보다 훨씬 적다(INP는 상호작용이 있어야 생기므로 어느 정도 적은 것은 정상이다).
-- 원인: `unload`에서 보내도록 짠 코드 — 모바일에서 `unload`가 안 불리는 경우가 있다. SPA의 화면 전환은 문서를 새로 받는 탐색이 아니라서 기본 설정의 LCP는 첫 탐색 값에 머문다. Chrome 151부터는 조건(상호작용 → URL 변경 → 페인트)을 갖춘 소프트 내비게이션을 기본으로 감지하고, `web-vitals` 6.x는 `reportSoftNavs: true`로 전환별 지표를 낸다(Chrome for Developers "Measuring soft navigations"). CrUX 반영 방식은 아직 정해지지 않았다.
+- 원인: `unload`에서 보내도록 짠 코드 — 모바일에서 `unload`가 안 불리는 경우가 있다. SPA의 화면 전환은 문서를 새로 받는 탐색이 아니라서 기본 설정의 LCP는 첫 탐색 값에 머문다. Chrome 151부터는 조건(상호작용 → URL 변경 → 페인트)을 갖춘 소프트 내비게이션을 기본으로 감지하고, `web-vitals` 6.x는 `reportSoftNavs: true`로 전환별 지표를 낸다(Chrome for Developers "Measuring soft navigations"). CrUX에는 소프트 내비게이션 지표가 실험 지표로 들어갔고, 2027년 5월에 정식 지표로 올릴 계획이다(같은 문서, 2026-12-23 확인).
 - 대처: `visibilitychange`(hidden) 시점에 `sendBeacon`으로 보낸다(`web-vitals` 권장). SPA는 `reportSoftNavs: true`를 켜고 `metric.navigationURL`로 경로를 붙이거나, 라우트 전환 지표를 따로 정의한다(소프트 내비게이션을 지원하지 않는 브라우저 대비).
 
 ## 핵심 문장
@@ -341,12 +341,12 @@ new PerformanceObserver(l => l.getEntries().forEach(e => e.interactionId && cons
   - web.dev "Optimize Largest Contentful Paint" https://web.dev/articles/optimize-lcp — 4.0s 나쁨, 네 조각과 권장 비중
   - web.dev "Interaction to Next Paint (INP)" https://web.dev/articles/inp — 대상 입력, 세 조각, 50번마다 1개 무시, 200/500ms
   - web.dev "Cumulative Layout Shift (CLS)" https://web.dev/articles/cls — 세션 창(1s·5s), 점수 공식, `hadRecentInput` 500ms(이산 입력만), 0.1/0.25, 랩은 로드 중만
-  - Chrome for Developers "Measuring soft navigations" https://developer.chrome.com/docs/web-platform/soft-navigations — Chrome 151 기본 활성, `web-vitals` v6부터 지원, CrUX 반영 미정
+  - Chrome for Developers "Measuring soft navigations" https://developer.chrome.com/docs/web-platform/soft-navigations — Chrome 151 기본 활성, `web-vitals` v6부터 지원, CrUX에는 실험 지표로 반영(2027-05 정식 전환 계획)
   - web.dev "Why lab and field data can be different" https://web.dev/articles/lab-and-field-data-differences — 기기·캐시·LCP 요소·CLS 범위·INP·28일
   - web.dev "Total Blocking Time (TBT)" https://web.dev/articles/tbt — FCP~TTI 합산, Timespan 모드
   - W3C Beacon https://www.w3.org/TR/beacon/ — `sendBeacon()` 반환값(대기열 성공 여부)
   - W3C Event Timing https://w3c.github.io/event-timing/ — `durationThreshold` 기본 104·최소 16, 8ms 반올림, `interactionId` 대상 이벤트
-  - W3C Largest Contentful Paint https://w3c.github.io/largest-contentful-paint/ · W3C Layout Instability https://wicg.github.io/layout-instability/
+  - W3C Largest Contentful Paint https://w3c.github.io/largest-contentful-paint/ · Layout Instability(WICG 초안 — W3C 표준 트랙 문서가 아니다) https://wicg.github.io/layout-instability/ — §2.4 Input Exclusion(제외할 입력)·§5.1(최근 입력 500ms)
   - Chrome for Developers "CrUX methodology" https://developer.chrome.com/docs/crux/methodology — 사용자·플랫폼·출처 자격
   - Lighthouse "Performance scoring" https://developer.chrome.com/docs/lighthouse/performance/performance-scoring — 가중치 · GoogleChrome/lighthouse `docs/throttling.md` — 150ms·1.6Mbps·CPU 4×
   - `web-vitals` 6.2.2 소스(npm) — `dist/web-vitals.js` 임계값 상수, `dist/modules/lib/InteractionManager.js`(최대 10개·`/50`), `LayoutShiftManager.js`(1000·5000), `onINP.js`(기본 `durationThreshold` 40), README(visibilitychange·sendBeacon·`navigationURL`·`reportSoftNavs`), `types/base.d.ts`(`navigationURL`), `types/lcp·inp·cls.d.ts`(attribution 선택자 필드)

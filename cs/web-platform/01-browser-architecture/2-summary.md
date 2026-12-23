@@ -25,7 +25,7 @@
 
 실무 예:
 - 한 탭의 스크립트가 무한 루프에 빠지면 그 탭(과 그 렌더러를 함께 쓰는 창)만 "응답 없음"이 된다. 다른 사이트 탭은 계속 반응한다(아래 실험).
-- 광고 iframe(다른 사이트)이 렌더러 버그를 노려도, 그 iframe은 별도 프로세스에 있어 바깥 페이지의 DOM이 같은 주소 공간에 없다(사이트 격리). 단 다른 사이트의 이미지·스크립트 같은 하위 리소스는 페이지가 불러오면 그 렌더러로 들어온다(Site Isolation 문서, Limitations).
+- 광고 iframe(다른 사이트)이 렌더러 버그를 노려도, 그 iframe은 별도 프로세스에 있어 바깥 페이지의 DOM이 같은 주소 공간에 없다(사이트 격리). 단 다른 사이트의 이미지·스크립트 같은 하위 리소스는 페이지가 불러오면 그 렌더러로 들어온다(Site Isolation 문서, Recommendations for Web Developers).
 - 대가는 메모리다. Chromium은 사이트 격리의 메모리 부담을 "Chrome 67 데스크톱에서 모든 사이트를 격리하고 탭을 많이 열었을 때 약 10~13%"로 적었다(Site Isolation 문서, Tradeoffs).
 
 ## 동작·원리
@@ -96,7 +96,7 @@
 
 - Site Isolation 문서: "다른 사이트 문서는 현재 탭이든, 새 탭이든, iframe이든 항상 다른 프로세스에 넣는다." (데스크톱 Chrome 기준. Android는 아래 조건)
   - *OOPIF(out-of-process iframe)*: 부모 페이지와 다른 프로세스에서 렌더링되는 iframe.
-- 동기: Spectre 같은 부채널 공격은 "Chrome에 버그가 없어도" 같은 렌더러 프로세스의 임의 메모리를 읽게 할 수 있다. 다른 사이트 **문서**를 같은 주소 공간에 두지 않는 것이 방어선이다. 다만 페이지가 불러온 다른 사이트의 이미지·스크립트는 렌더러에 들어오고, 민감한 응답을 걸러 내는 CORB(현재 ORB)도 최선 노력 방식이다(Site Isolation 문서, Limitations). 그래서 `Cross-Origin-Resource-Policy`·COOP 헤더를 함께 권한다.
+- 동기: Spectre 같은 부채널 공격은 "Chrome에 버그가 없어도" 같은 렌더러 프로세스의 임의 메모리를 읽게 할 수 있다. 다른 사이트 **문서**를 같은 주소 공간에 두지 않는 것이 방어선이다. 다만 페이지가 불러온 다른 사이트의 이미지·스크립트는 렌더러에 들어오고, 민감한 응답을 걸러 내는 CORB(현재 ORB)도 막을 수 있는 만큼만 막는 최선 노력(best effort) 방식이다(Site Isolation 문서, Recommendations for Web Developers·Limitations). 그래서 `Cross-Origin-Resource-Policy`·COOP 헤더를 함께 권한다.
 - 연혁(Site Isolation 문서)
   - Chrome 67: Windows·Mac·Linux·Chrome OS에서 모든 사이트에 기본 활성화.
   - Chrome 77: 장악된 렌더러에 대한 방어로 확장. Android는 RAM 2GB 이상 기기에서 "사용자가 로그인하는 사이트"부터.
@@ -156,7 +156,7 @@ run1 iframe localhost:P1 (다른 사이트)         renderer=4 OOPIF타깃=1
 ## 쓰이는 자료구조·알고리즘
 
 - **사이트 → 프로세스 대응표(해시 맵)**: 내비게이션마다 목적지 URL의 사이트를 계산하고, 그 사이트를 맡은 프로세스를 찾거나 새로 만든다. → [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md)
-- **Public Suffix List 조회 = DAFSA**: Chromium은 PSL을 빌드 때 DAFSA(결정적 비순환 유한 상태 오토마톤, 접미사를 공유하는 압축 트라이) 바이트 배열로 컴파일해 둔다. 호스트를 뒤집어 넣어 가장 긴 공개 접미사를 찾는다(`net/base/registry_controlled_domains/registry_controlled_domain.cc` — `kDafsa`, `effective_tld_names-reversed-inc.cc`, `make_dafsa.py`). → [data-structure/09-trie](../../data-structure/09-trie/2-summary.md)
+- **Public Suffix List 조회 = DAFSA**: Chromium은 PSL을 빌드 때 DAFSA(결정적 비순환 유한 상태 오토마톤, 접미사를 공유하는 압축 트라이) 바이트 배열로 컴파일해 둔다. 도메인은 오른쪽 라벨이 상위라(`kr` → `co` → `example`), 호스트를 뒤집어 넣으면 루트에서부터 따라가며 가장 긴 공개 접미사를 한 번의 순회로 찾을 수 있다(`net/base/registry_controlled_domains/registry_controlled_domain.cc` — `kDafsa`, `effective_tld_names-reversed-inc.cc`, `make_dafsa.py`). → [data-structure/09-trie](../../data-structure/09-trie/2-summary.md)
 - **프레임 트리**: 탭 하나의 frame들을 트리로 들고, 노드마다 담당 렌더러를 기록한다. 다른 사이트 노드는 다른 프로세스를 가리킨다.
 - **메시지 큐(IPC)**: 프로세스 사이는 메시지로만 통한다. 각 프로세스는 받은 메시지를 자기 이벤트 루프의 태스크로 처리한다. → [data-structure/04-queue-deque](../../data-structure/04-queue-deque/2-summary.md)
 
@@ -207,8 +207,8 @@ window.open('https://pay.example/checkout', '_blank', 'noopener');
 
 ### 4. "같은 출처니까 같이 멈추겠지/안 멈추겠지" 오판
 
-- **현상**: 탭 간 동기화(같은 사이트 탭 둘)가 한쪽이 무거울 때 다른 쪽까지 느려진다고 가정하고 설계했는데 실제로는 안 그렇다(또는 반대).
-- **보이는 형태**: 재현이 기기·Chrome 판마다 다르다.
+- **현상**: 같은 사이트 탭 둘을 동기화하면서, 한쪽이 무거우면 다른 쪽까지 느려진다고 가정하고 설계했는데 실제로는 그렇지 않다(또는 반대).
+- **보이는 형태**: 재현이 기기·Chrome 버전마다 다르다.
 - **원인**: 프로세스 배정은 사이트·opener 관계·프로세스 수 한도·플랫폼(Android 조건부 격리)에 따라 달라진다. 표준이 정하는 것은 이벤트 루프의 의미론뿐이고, 프로세스 배치는 브라우저 구현이다.
 - **대처**: 탭 간 통신은 `BroadcastChannel`·`storage` 이벤트 같은 비동기 메시지로 짜고, 같은 프로세스를 전제하지 않는다.
 
@@ -234,7 +234,7 @@ window.open('https://pay.example/checkout', '_blank', 'noopener');
   - [languages/web-api/24-document-lifecycle-events](../../../languages/web-api/24-document-lifecycle-events/2-summary.md) — 문서 수명 이벤트 문법
 - 문서·소스
   - Chromium, "Multi-process Architecture" <https://www.chromium.org/developers/design-documents/multi-process-architecture/> — 동기, 브라우저/렌더러 역할, Mojo IPC, 충돌 감지·sad tab, 샌드박스, Sharing the renderer process(opener 창은 같은 출처면 프로세스 공유)
-  - Chromium, "Site Isolation" <https://www.chromium.org/Home/chromium-security/site-isolation/> — 사이트 정의와 `document.domain` 호환 이유, Chrome 67/77, Android 2GB 조건, Spectre, 메모리 10~13%(Chrome 67 데스크톱), Limitations(하위 리소스·CORB 최선 노력)
+  - Chromium, "Site Isolation" <https://www.chromium.org/Home/chromium-security/site-isolation/> — 사이트 정의와 `document.domain` 호환 이유, Chrome 67/77, Android 2GB 조건, Spectre, 메모리 10~13%(Chrome 67 데스크톱), Limitations(CORB 최선 노력), Recommendations for Web Developers(어느 사이트나 요청할 수 있는 이미지·스크립트 같은 하위 리소스)
   - Chrome for Developers, "Inside look at modern web browser (part 4)" <https://developer.chrome.com/blog/inside-browser-part4> — 컴포지터 스크롤과 non-fast scrollable region, passive 리스너
   - Chrome for Developers, "RenderingNG architecture" <https://developer.chrome.com/docs/chromium/renderingng-architecture> — 브라우저·렌더러·Viz 프로세스, 같은 사이트 탭의 프로세스 배정(opener 예외·메모리 압박), 한 탭 안 같은 사이트 프레임은 같은 렌더러, 메인·컴포지터 스레드
   - MDN, "Cross-Origin-Opener-Policy" <https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy> — `window.open()` 정책 표(둘 다 같은 출처·`same-origin`이면 같은 그룹)

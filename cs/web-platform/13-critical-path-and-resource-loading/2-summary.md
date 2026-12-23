@@ -107,11 +107,11 @@ css-bg+preload     FCP 376~376    LCP 376~376    이미지 요청 도착(문서 
 ```
 
 관찰과 해석
-- `<head>`의 1초 CSS·동기 JS는 FCP와 LCP를 둘 다 1초 넘게 민다. 이미지 자체는 20ms대에 이미 요청됐다 — **받기가 아니라 그리기가 막혔다.**
+- `<head>`의 1초 CSS·동기 JS는 FCP와 LCP를 둘 다 1초 뒤(1072~1092ms)로 민다. 베이스라인보다 FCP는 약 1초, LCP는 약 0.8초 늦다. 이미지 자체는 20ms대에 이미 요청됐다 — **받기가 아니라 그리기가 막혔다.**
 - `media=print` CSS, `defer`·`async` JS는 베이스라인과 같다. 같은 1초 자원이라도 차단 여부가 결과를 가른다.
 - `sync-js-1s`에서 이미지 요청이 20ms대인 것은 preload 스캐너 덕이다. 파서는 1초 멈췄지만 스캐너가 뒤의 `<img>`를 먼저 봤다.
 - 같은 이미지를 JS로 넣으면(`+js-img`) 요청이 1026ms로 밀리고 LCP는 1260ms다. 스캐너가 못 본 자원은 "자원 로드 지연" 조각이 그대로 늘어난다(08번 LCP 네 조각).
-- CSS 배경 이미지는 CSS(300ms)를 받은 뒤에야 요청된다(328ms) → LCP 560ms. `preload`로 알려 주면 18ms에 요청되어, CSS가 오는 순간 이미지도 이미 있어 FCP = LCP = 376ms.
+- CSS 배경 이미지는 CSS(300ms)를 받은 뒤에야 요청된다(328ms) → LCP 560ms. `preload`로 알려 주면 17~21ms에 요청되어, CSS가 오는 순간 이미지도 이미 있어 FCP = LCP = 376ms.
 
 (같은 실험, 우선순위 페이지 — CDP `Network.requestWillBeSent.initialPriority`와 `Network.resourceChangedPriority`)
 
@@ -246,7 +246,7 @@ cdp.on('Network.resourceChangedPriority', e => console.log(e.requestId, '→', e
 - 현상: 히어로가 다른 이미지보다 늦게 뜬다.
 - 보이는 형태: Network Initiator가 `.css` 또는 `.js`. 실험: CSS 배경 → 이미지 요청 328ms, LCP 560ms.
 - 원인: preload 스캐너는 마크업만 본다. CSS·JS 안의 자원은 그 파일을 받아 처리한 뒤에 발견된다.
-- 대처: 히어로를 `<img>`로 마크업에 두거나, `<link rel=preload as=image fetchpriority=high>`(실험: 18ms 요청, LCP 376ms). SSR로 마크업을 서버에서 만든다([10번](../10-rendering-strategies/2-summary.md)).
+- 대처: 히어로를 `<img>`로 마크업에 두거나, `<link rel=preload as=image fetchpriority=high>`(실험: 17~21ms 요청, LCP 376ms). SSR로 마크업을 서버에서 만든다([10번](../10-rendering-strategies/2-summary.md)).
 
 ### 5. 폰트 preload에 `crossorigin` 누락 → 이중 다운로드
 
@@ -280,7 +280,7 @@ cdp.on('Network.resourceChangedPriority', e => console.log(e.requestId, '→', e
   - web.dev "Understand the critical path" https://web.dev/learn/performance/understanding-the-critical-path — 정의, 렌더·파서 차단, `blocking=render`, `media=print`, preload 스캐너
   - web.dev "Assist the browser with resource hints" https://web.dev/learn/performance/resource-hints — preconnect·crossorigin, dns-prefetch, preload `as`, prefetch, fetchpriority
   - web.dev "Don't fight the browser preload scanner" https://web.dev/articles/preload-scanner — 스캐너가 못 보는 패턴
-  - web.dev "Optimize resource loading with the Fetch Priority API" https://web.dev/articles/fetch-priority — 이미지 Low→High, Chrome 117 처음 5개 Medium, async/defer Low, 지원 판, Google Flights 2.6s→1.9s
+  - web.dev "Optimize resource loading with the Fetch Priority API" https://web.dev/articles/fetch-priority — 이미지 Low→High, Chrome 117 처음 5개 Medium, async/defer Low, 지원 브라우저 버전, Google Flights 2.6s→1.9s
   - web.dev "Optimize LCP" https://web.dev/articles/optimize-lcp — LCP 이미지 lazy 금지, 늦게 발견되는 자원 preload
   - HTML 표준 "The script element" https://html.spec.whatwg.org/multipage/scripting.html — async/defer/module 동작, "style sheet that is blocking scripts"
   - HTML 표준 "Link type preload" https://html.spec.whatwg.org/multipage/links.html#link-type-preload — `as`가 preload 목적지가 아니면 "If destination is null, then return" · "The link element" https://html.spec.whatwg.org/multipage/semantics.html#the-link-element — `blocking`은 `stylesheet`·`expect`에만

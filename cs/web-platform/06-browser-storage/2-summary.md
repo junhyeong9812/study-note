@@ -100,7 +100,7 @@ HTTP는 요청마다 따로다. 페이지를 새로 열면 메모리의 JS 변�
 - 요청이 실패하면 `error` 이벤트가 난다. 핸들러가 `preventDefault()`를 부르지 않으면 트랜잭션이 abort된다(W3C IndexedDB §5.10 "fire an error event"). 부르면 트랜잭션은 계속된다.
 - 트랜잭션은 **자동 커밋**이다. 대기 중인 요청이 없고 이벤트 루프로 돌아가면 커밋된다. 트랜잭션 도중 `await fetch(...)`를 끼우면 그 사이 트랜잭션이 끝나 `TransactionInactiveError`가 난다.
 - 구현 저장 엔진(표준 밖)
-  - Chromium: LevelDB(LSM 트리)와 파일 혼합 구현을 SQLite로 바꾸는 중이다. blink-dev 공지(2026-04-25): 148 DevTrial, 150 출시, **새 저장소부터** 적용, 기존 LevelDB 데이터 이전은 다음 단계. 그 앞 단계에서 시크릿 같은 메모리 컨텍스트에 먼저 적용했다.
+  - Chromium: LevelDB(LSM 트리)와 파일 혼합 구현을 SQLite로 바꾸는 중이다. blink-dev 공지(2026-04-25)의 계획은 148 DevTrial, 150 출시였고, **새 저장소부터** 적용하며 기존 LevelDB 데이터 이전은 다음 단계다. 그 뒤 일정이 밀려 Chrome Platform Status(2026-08-17 갱신, 2026-12-23 확인)는 DevTrial 149, 출시 156으로 적는다. 다만 안정판 159 소스에서도 이 기능(`kIdbSqliteOnDiskRollout`)의 기본값은 꺼짐이라, 일반 사용자에게 실제로 어디까지 켜졌는지는 확인하지 못했다. 디스크에 앞서 시크릿 같은 메모리 컨텍스트에 먼저 적용했다.
   - Firefox·Safari(WebKit): SQLite 기반(WebKit `SQLiteIDBBackingStore`).
   - 이 노트 실험의 디스크 프로필(Playwright가 띄운 Chrome 151)에서는 `*.indexeddb.leveldb` 폴더가 생겼다(아래 실험 4b). 필드 트라이얼을 끈 실행이라 일반 사용자 프로필과 다를 수 있다 — 일반 프로필의 실제 백엔드는 [?].
 
@@ -108,7 +108,8 @@ HTTP는 요청마다 따로다. 페이지를 새로 열면 메모리의 JS 변�
 
 - `Set-Cookie` 속성이 접근 범위를 정한다.
   - *HttpOnly*: `document.cookie`로 못 읽는다. XSS가 쿠키 값을 직접 꺼내지 못한다(요청에 실어 보내는 것은 막지 못한다).
-  - *Secure*: 보통 HTTPS에서만 전송. Chrome 151 실측에서는 `http://localhost`·`http://127.0.0.1`(루프백)에서도 저장·전송됐다. *SameSite*(`Strict`·`Lax`·`None`): 교차 사이트 요청에 실을지.
+  - *Secure*: 보통 HTTPS에서만 전송. Chrome 151 실측에서는 `http://localhost`·`http://127.0.0.1`(루프백)에서도 저장·전송됐다.
+  - *SameSite*(`Strict`·`Lax`·`None`): 교차 사이트 요청에 쿠키를 실을지 정한다.
 - RFC 6265 §6.1은 브라우저가 최소한 쿠키당 4096바이트, 도메인당 50개, 전체 3000개를 지원하라고 권한다. 실제 상한은 브라우저마다 다르다.
 - 요청마다 실려 가므로 큰 쿠키는 그 도메인으로 가는 요청 헤더를 매번 키운다.
 
@@ -293,10 +294,10 @@ const { usage, quota } = await navigator.storage.estimate();   // 추정치
   - Chrome for Developers "Storage Buckets API" <https://developer.chrome.com/docs/web-platform/storage-buckets> — Chromium 122+, 버킷별 삭제 · "Storage partitioning" <https://developer.chrome.com/docs/privacy-sandbox/storage-partitioning> — Chrome 115+ 제3자 저장소 분할
   - MDN "Storage quotas and eviction criteria"(2026-01-05 갱신) <https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria> — 브라우저별 쿼터, LRU 출처 단위 축출, persist 동작, localStorage 5MiB
   - WebKit 블로그 "Full Third-Party Cookie Blocking and More"(2020-03-24) <https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/> — 스크립트 쓰기 저장소 7일 상한
-  - blink-dev "Web-Facing Change PSA: IndexedDB: SQLite backend"(2026-04-25) <https://groups.google.com/a/chromium.org/g/blink-dev/c/jS0khnC5IWA> — 148 DevTrial·150 출시, 새 저장소부터
+  - blink-dev "Web-Facing Change PSA: IndexedDB: SQLite backend"(2026-04-25) <https://groups.google.com/a/chromium.org/g/blink-dev/c/jS0khnC5IWA> — 공지 때의 계획은 148 DevTrial·150 출시, 새 저장소부터 · Chrome Platform Status "IndexedDB: SQLite backend" <https://chromestatus.com/feature/5161589557821440> — 2026-08-17 갱신: DevTrial 149·출시 156 · Chromium 159.0.8154.112 `content/public/common/content_features.cc`(`kIdbSqliteOnDiskRollout` = `FEATURE_DISABLED_BY_DEFAULT`)
   - Chromium `third_party/blink/public/mojom/dom_storage/storage_area.mojom`(`kPerStorageAreaQuota = 10485760`), `third_party/blink/renderer/modules/storage/storage_area_map.cc`(`QuotaForString` = 길이 × `sizeof(UChar)`) — chromium.googlesource.com main
   - RFC 6265 §6.1 Limits, §8.5 Weak Confidentiality
 - 실험 목록
   - `exp06-storage.js` — Node 20.19.6 + playwright-core 1.62.1, headless Chrome 151.0.7922.173, 127.0.0.1 Node 서버 2개. HttpOnly 쿠키 vs localStorage 가시성, localStorage 쿼터(ASCII·한글), `setItem` 동기 시간, IndexedDB 10000건 put·인덱스 범위·키 정렬·충돌 롤백, `navigator.storage.estimate/persist`, 다른 포트의 저장소·쿠키. 3회 실행.
-  - `secure.js`(판정 때 추가) — 같은 환경, `Set-Cookie: s=1; Secure`를 `http://localhost`·`http://127.0.0.1`에서 받고 다음 요청에 실리는지 확인 → 둘 다 `cookie=s=1`.
+  - `secure.js`(나중에 덧붙인 확인) — 같은 환경, `Set-Cookie: s=1; Secure`를 `http://localhost`·`http://127.0.0.1`에서 받고 다음 요청에 실리는지 확인 → 둘 다 `cookie=s=1`.
   - `exp06-idbfiles.js` — 같은 환경에서 `launchPersistentContext`로 디스크 프로필을 만들고 IndexedDB 쓰기 후 프로필 파일 목록·SQLite 헤더 확인.

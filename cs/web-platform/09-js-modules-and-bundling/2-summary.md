@@ -46,7 +46,7 @@
   1. **파싱·적재**: 각 모듈 소스를 파싱해 import 목록을 얻고 의존 모듈을 가져온다(가져오기는 호스트=HTML이 맡음).
   2. **링크(Link)**: import 이름을 export 바인딩에 연결한다. 없는 이름이면 실행 전에 `SyntaxError`.
   3. **평가(Evaluate)**: 의존 모듈부터(후위 순서) 한 번씩 실행한다.
-  - ECMA-262의 링크·평가 알고리즘은 깊이 우선 탐색으로 그래프를 돌며 `[[DFSIndex]]`·`[[DFSAncestorIndex]]`로 순환(강연결 요소)을 묶어 처리한다. [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md) · [algorithm/18-scc](../../algorithm/18-scc/2-summary.md)
+  - ECMA-262의 링크·평가 알고리즘은 깊이 우선 탐색으로 그래프를 돌며 방문 순번과 `[[DFSAncestorIndex]]` 필드로 순환(강연결 요소)을 묶어 처리한다(방문 순번을 담던 `[[DFSIndex]]` 필드는 2025-06 편집 변경으로 알고리즘 안의 지역 변수가 됐다). [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md) · [algorithm/18-scc](../../algorithm/18-scc/2-summary.md)
   - *살아 있는 바인딩*: 내보낸 쪽이 변수를 바꾸면 가져온 쪽에서도 바뀐 값이 보인다.
 - HTML 표준: `<script type="module">`은 기본이 지연(defer) 실행이다. 같은 문서(환경)에서 같은 URL·모듈 타입 조합은 *모듈 맵*에 한 번만 적재된다(모듈 맵 키 = (URL, 모듈 타입) — HTML 표준 "module map"). `import()`는 Promise를 돌려주는 동적 적재다.
 - 모듈 해석(`'react'` 같은 bare specifier → 실제 경로)은 브라우저에서는 import map, Node·번들러는 `node_modules` 탐색 규칙이다. 의존 해석 일반론은 [language 19번](../../language/19-modules-and-dependency-resolution/2-summary.md)과 [data-structure/34-dependency-resolver](../../data-structure/34-dependency-resolver/2-summary.md).
@@ -179,7 +179,7 @@ v1 페이지 로드 완료. 이제 서버를 v2 로 교체(옛 파일 삭제)
 ## 쓰이는 자료구조·알고리즘
 
 - **모듈 의존 그래프** = 유향 그래프(순환 가능). [data-structure/08-graph](../../data-structure/08-graph/2-summary.md)
-- **링크·평가 순서** = DFS 후위 순서, 순환은 Tarjan식 강연결 요소로 묶음(ECMA-262 `[[DFSIndex]]`·`[[DFSAncestorIndex]]`). [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md) · [algorithm/18-scc](../../algorithm/18-scc/2-summary.md)
+- **링크·평가 순서** = DFS 후위 순서, 순환은 Tarjan식 강연결 요소로 묶음(ECMA-262 방문 순번·`[[DFSAncestorIndex]]`). [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md) · [algorithm/18-scc](../../algorithm/18-scc/2-summary.md)
 - **트리 셰이킹** = 도달성 분석(mark-and-sweep과 같은 모양): 진입점과 부수 효과 문장에서 출발해 닿는 선언만 표시, 나머지 제거.
 - **코드 분할** = 그래프 분할: 동적 import 경계와 "어느 진입점들이 이 모듈을 쓰나" 집합으로 청크를 나눈다.
 - **내용 주소화** = 해시(내용) → 파일명. 같은 이름을 덮어쓰지 않는 배포 규칙 아래서 이름이 같으면 내용이 같다고 본다.
@@ -246,7 +246,7 @@ function reloadOnce() {
 - **현상**: 첫 화면이 몇 초 늦게 뜬다. 저사양 모바일에서 특히 느리다.
 - **보이는 형태**: Lighthouse "Reduce unused JavaScript", Coverage 패널의 높은 미사용 비율, 큰 `main.js`.
 - **원인**: 전체 라이브러리 import, CommonJS 의존으로 트리 셰이킹 실패, 부수 효과로 판정돼 남은 코드(실험 A의 `TABLE`), 분할 없이 관리자 화면까지 초기 번들에.
-- **대처**: 번들 분석 → 개별 import·ESM 판 교체 → 라우트·상호작용 단위 동적 import → `@__PURE__`·`sideEffects` 선언. 크기 예산을 CI에 건다([20-performance-budgets-and-regression-gates](../20-performance-budgets-and-regression-gates/2-summary.md)).
+- **대처**: 번들 분석 → 개별 import·ESM 버전으로 교체 → 라우트·상호작용 단위 동적 import → `@__PURE__`·`sideEffects` 선언. 크기 예산을 CI에 건다([20-performance-budgets-and-regression-gates](../20-performance-budgets-and-regression-gates/2-summary.md)).
 
 ### 2. 배포 직후 `ChunkLoadError` (⚠ 청크 해시 불일치)
 
@@ -297,7 +297,7 @@ function reloadOnce() {
   - [reliability/23-deployment-strategies](../../reliability/23-deployment-strategies/2-summary.md) — 배포 중 옛·새 버전 공존
   - [data-structure/08-graph](../../data-structure/08-graph/2-summary.md) · [data-structure/34-dependency-resolver](../../data-structure/34-dependency-resolver/2-summary.md) · [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md) · [algorithm/18-scc](../../algorithm/18-scc/2-summary.md)
 - 표준·문서
-  - ECMA-262 "Modules"(§16.2) <https://tc39.es/ecma262/#sec-modules> — Module Record, Link·Evaluate, `[[DFSIndex]]`·`[[DFSAncestorIndex]]`, `import()`
+  - ECMA-262 "Modules"(§16.2) <https://tc39.es/ecma262/#sec-modules> — Module Record, Link·Evaluate, `[[DFSAncestorIndex]]`(옛 `[[DFSIndex]]` 필드는 tc39/ecma262 #3625에서 지역 변수로 바뀜), `import()`
   - WHATWG HTML "Module scripts"·module map(키 = URL·모듈 타입 튜플)·`modulepreload`·import maps <https://html.spec.whatwg.org/multipage/webappapis.html#integration-with-the-javascript-module-system>
   - esbuild API 문서 <https://esbuild.github.io/api/> — 분할은 `esm` 출력에서만, `[name]`·`[hash]` 템플릿, `@__PURE__`
   - webpack "Tree Shaking" 가이드 <https://webpack.js.org/guides/tree-shaking/> — `sideEffects`(CSS 예외), `/*#__PURE__*/`

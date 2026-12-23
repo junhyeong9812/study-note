@@ -206,7 +206,7 @@ async function processAll<T>(items: T[], work: (x: T) => void) {
 - **현상**: 탭을 다른 데로 돌렸다 오면 진행 상태(타이머 표시, 폴링)가 멈춰 있다.
 - **보이는 형태**: 숨겨진 동안 rAF 콜백이 오지 않는다.
 - **원인**: 숨겨진 문서는 렌더링 업데이트 대상에서 빠진다(표준 "Filter non-renderable documents"). rAF는 렌더링 업데이트 안에서 돈다.
-- **대처**: 비시각 로직(폴링·타이머)은 rAF에 두지 않는다. `visibilitychange`로 멈춤·재개를 명시한다. 숨은 탭의 타이머 조절(throttling)은 브라우저 정책이라 수치는 판마다 다르다 [?: Chrome의 숨은 탭 타이머 조절 수치는 이 노트에서 미확인].
+- **대처**: 비시각 로직(폴링·타이머)은 rAF에 두지 않는다. `visibilitychange`로 멈춤·재개를 명시한다. 숨은 탭의 타이머 조절(throttling)은 브라우저 정책이라 수치는 브라우저·버전마다 다르다 [?: Chrome의 숨은 탭 타이머 조절 수치는 이 노트에서 미확인].
 
 ## 핵심 문장
 
@@ -230,7 +230,7 @@ async function processAll<T>(items: T[], work: (x: T) => void) {
 - 문서
   - HTML 표준 8.1.7 Event loops — Definitions("Task queues are sets, not queues", "The microtask queue is not a task queue"), Processing model(태스크 선택·체크포인트·렌더링 기회·update the rendering 단계·idle 50ms 상한), perform a microtask checkpoint <https://html.spec.whatwg.org/multipage/webappapis.html#event-loops>
   - HTML 표준 Timers — 중첩 5단계 초과 시 4ms, map of active timers(ordered map, 키 → 만료 시각), run steps after a timeout의 순서 규칙 <https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers>
-  - W3C Long Tasks API — "duration exceeds 50ms" <https://w3c.github.io/longtasks/>
+  - Long Tasks API(WICG 초안 — 옛 주소 `w3c.github.io/longtasks`는 이 주소로 넘어온다) — "duration exceeds 50ms", 처리 단계의 "less than the long tasks threshold of 50 ms" <https://wicg.github.io/longtasks/>
   - W3C Event Timing — 8ms 단위, 기본 임계 104ms·최소 16ms, delay = processingStart − startTime <https://w3c.github.io/event-timing/>
   - web.dev, "Interaction to Next Paint (INP)" <https://web.dev/articles/inp> — 200ms·500ms, p75, 세 단계
   - ECMA-262 Jobs·HostEnqueuePromiseJob <https://tc39.es/ecma262/#sec-jobs>

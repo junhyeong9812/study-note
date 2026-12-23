@@ -284,8 +284,8 @@ new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: userTz }).format(
 new Intl.ListFormat(locale, { type: 'conjunction' }).format(names);
 ```
 
-- 같은 로캘·옵션으로 여러 번 서식을 만들면 `Intl.NumberFormat` 객체를 한 번 만들어 재사용한다. MDN은 `toLocaleString`을 반복 호출할 때마다 로캘 데이터 검색을 하므로 formatter 재사용이 효율적이라고 설명한다(목록 렌더 루프 안에서 매번 `new`하지 않는다).
-- 서버가 숫자를 문자열로 내려 주지 않는다. 숫자·ISO 8601 순간·ISO 4217 통화 코드를 내려 주고, 표시는 클라이언트 `Intl`이 한다. 서버 로캘 기본값에 기대어 서식을 만들면 서버 설정이 바뀔 때 출력이 바뀐다.
+- 같은 로캘·옵션으로 여러 번 서식을 만들면 `Intl.NumberFormat` 객체를 한 번 만들어 재사용한다. MDN은 `toLocaleString`이 부를 때마다 로캘 데이터를 찾아야 하므로, 같은 인자로 여러 번 부를 때는 formatter를 만들어 다시 쓰는 편이 낫다고 설명한다(목록 렌더 루프 안에서 매번 `new`하지 않는다).
+- 서버는 로캘 서식을 입힌 문자열(`1.234,50 €` 같은 것)을 내려 주지 않는다. 숫자·ISO 8601 순간·ISO 4217 통화 코드를 내려 주고, 표시는 클라이언트 `Intl`이 한다. 서버 로캘 기본값에 기대어 서식을 만들면 서버 설정이 바뀔 때 출력이 바뀐다.
 
 ### 3. 입력은 서식을 벗겨서 받는다
 
@@ -405,7 +405,7 @@ button { min-inline-size: 120px; }                                      /* 고�
   - Unicode CLDR <https://cldr.unicode.org/> · Language Plural Rules 표 <https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html>
   - Unicode MessageFormat(MF2) <https://messageformat.unicode.org/> · CLDR 47 릴리스(MF2 Stable, 2025-03-13) <https://blog.unicode.org/2025/03/unicode-cldr-47-release-messageformat-2.html>
   - ICU User Guide "Formatting Messages" <https://unicode-org.github.io/icu/userguide/format_parse/messages/>
-  - MDN `Number.prototype.toLocaleString` Performance 절(formatter 재사용) <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toLocaleString>
+  - MDN `Number.prototype.toLocaleString` 머리말(formatter 재사용 — 지금 원문에는 Performance 절이 따로 없고 설명 첫머리에 있다) <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toLocaleString>
   - ECMA-402 ECMAScript Internationalization API(`Intl.NumberFormat`·`PluralRules`·`DateTimeFormat`·`Segmenter`·`Collator`) <https://tc39.es/ecma402/>
   - UAX #29 Text Segmentation <https://www.unicode.org/reports/tr29/> · UTS #10 Unicode Collation Algorithm <https://www.unicode.org/reports/tr10/>
   - CSS Logical Properties and Values Level 1 <https://www.w3.org/TR/css-logical-1/>
