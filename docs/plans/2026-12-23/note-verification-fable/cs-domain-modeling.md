@@ -17,7 +17,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤(또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary.md:225 | 이해 | "서비스 밖에서 상태 setter를 부르지 않는지" → "`domain` 패키지 밖에서 상태 setter를 부르지 않는지" | 같은 글 「2. 사본을 찾는다」의 진단 명령이 `setStatus(` 를 `/domain/` 밖에서 찾고, 장애 4 는 도메인 서비스가 setter 로 써 넣는 것을 잘못으로 든다 — "서비스 밖"이면 그 잘못이 허용된다 | 고침 |
+| 2-summary.md:225 | 이해 | "서비스 밖에서 상태 setter를 부르지 않는지" → "`domain` 패키지 밖에서 상태 setter를 부르지 않는지" | 같은 글 「2. 사본을 찾는다」의 진단 명령이 "상태를 서비스·컨트롤러가 직접 바꾸는 곳"을 찾으려고 `setStatus(` 를 `/domain/` 밖에서 찾는다 — "서비스 밖"이면 애플리케이션 서비스의 setter 호출이 허용돼 이 명령과 어긋난다. 도메인 서비스의 setter 호출(장애 4)은 `domain` 패키지 안이라 이 규칙으로도 잡히지 않는다 | 고침 |
 | 3-answer.md:39 (정답 6) | 질문정답 | "권한 확인(인증 · 인가)은 애플리케이션 서비스가 하고 면제 규칙의 판단은 엔티티가 한다"가 정답에만 있다 → 정리 글 「3. 판단을 엔티티로 옮기고…」의 상담원 예외 줄에 한 문장을 더하는 안 | 정리 글 216줄은 "명시적 인자로 넣는다"까지만 적는다. 질문 6 은 정리 글만으로 답할 수 있어(어디에 · 어떻게) 틀림은 아니다 | 제안 |
 | 2-summary.md:67 · 279 | 사실 | "4장의 그림 4.2(온라인 뱅킹 이체)" 의 그림 번호 | 글은 2003 최종 원고 PDF 로 대조했다고 적는다. 그 원고와 책 본문은 공개된 1차 출처가 아니라 열지 못했다(dddcommunity 의 목차에는 그림 번호가 없다) | 확인하지 못함 |
 
@@ -36,7 +36,7 @@
 
 - 맞음을 확인한 것: Fowler `POJO`(2003-12-08 · Parsons · MacKenzie · 2000년 9월 발표 · "fancy name") · Hibernate 6.6 가이드의 절 번호(3.4.1 ~ 3.4.7 · 3.3.11 · 6.2.2)와 표의 세 줄(생성자 가시성 · final · 접근자) · "persistent identity = Java identity inside a session" · 3.3.11 의 record 임베더블 예 · in-line dirty tracking 의 풀이 · 원본 노트를 가리키는 절 이름 넷 · 실험 출력과 관찰 · 정답 9 의 수(0.78 ~ 1.44 ms · 3808 ~ 4117 ms · 재실행 범위).
 - 최신성: Hibernate 6.6 가이드 주소가 지금도 같은 판을 낸다. 글의 문장은 모두 "6.6" · "6.6.29" 로 판을 못박아 적혀 있어 고칠 것이 없다.
-- 문장 다듬기: 2줄 — "ORM 요구가 생성자 설계를 끌어당긴다" → "ORM의 요구 때문에 생성자 설계가 정해진다" · 코드 주석 "프록시를 견디는 동등성" → "프록시와 비교해도 맞는 동등성".
+- 문장 다듬기: 2줄 — "ORM 요구가 생성자 설계를 끌어당긴다" → "ORM의 요구가 생성자 설계에 영향을 준다"(인자 없는 생성자가 하나 더 필요할 뿐 다른 생성자는 자유롭게 둘 수 있어 "정해진다"로는 적지 않는다) · 코드 주석 "프록시를 견디는 동등성" → "프록시와 비교해도 맞는 동등성".
 - 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 2 · 구조 제안 0 · 확인하지 못함 0.
 
 ### 03-ubiquitous-language
@@ -51,7 +51,7 @@
 | 2-summary.md:55 · 61 | 사실 | 2장 그림의 이름 · "하나의 모델을 전제하고 여러 모델의 공존은 14장으로 넘긴다" | 2003년 책 본문에만 있는 것이라 열지 못했다(DDD Reference 2015 에는 없다) | 확인하지 못함 |
 
 - 맞음을 확인한 것: DDD Reference 「Ubiquitous Language」의 "Therefore" 세 문장 · "Recognize that a change in the language is a change to the model." · "Translation blunts communication and makes knowledge crunching anemic." · "Domain experts should object to terms…"(Reference 와 Fowler `UbiquitousLanguage` 2006-10-31 둘 다) · 처방이 4쪽에 있다는 쪽수 · MCO 보고서의 날짜(1999-11-10) · 소실일(1999-09-23) · N-s 와 lbf-s · 4.45배 · 실험 A 의 집계(5 / 5 / 2 / 3 — 주문 여섯 건을 손으로 다시 셌다) · 실험 C 의 4건.
-- 같은 영역에 알릴 것: `28-dm-incidents/2-summary.md` 의 그림과 57줄도 "미터 단위"라 적는다(같은 보고서) — 그 주제를 맡는 묶음이 본다.
+- 같은 영역에 알릴 것: `28-dm-incidents/2-summary.md` 의 그림(49줄)과 57줄 · `3-answer.md` 8줄도 "미터 단위"라 적는다(같은 보고서) — 그 주제를 맡는 묶음이 본다.
 - 문장 다듬기: 2줄 — "외부 API를 두들기거나" → "외부 API에 요청이 몰리거나" · "반대로 `completedAt`처럼 허용하고 싶은 이름도 잡히므로" → "같은 까닭으로 `completedAt`처럼…"(둘 다 부분 문자열 일치의 결과라 반대가 아니다).
 - 갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 2 · 구조 제안 1 · 확인하지 못함 1.
 
@@ -74,14 +74,14 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤(또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary.md:68 (새 줄) | 질문정답 | 「2. Vernon … 4규칙」에 한 줄을 더함: "2부(규칙 3): 다른 애그리거트의 참조를 들고 있지 않으면 그것을 같은 트랜잭션에서 고칠 수 없다. 또 참조를 미리 불러오지 않으니 애그리거트가 작아져, 불러오는 시간과 메모리가 덜 든다." | 질문 3 은 "각 규칙이 막는 실패"를 묻는데 규칙 3 이 막는 것이 정답 표에만 있었다. Vernon 2부: "If you don't hold any reference, you can't modify another aggregate." · "Aggregates with inferred object references are thus automatically smaller because references are never eagerly loaded. The model can perform better because instances require less time to load and take less memory." <https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf> | 고침 |
+| 2-summary.md:68 (새 줄) | 질문정답 | 「2. Vernon … 4규칙」에 한 줄을 더함: "2부(규칙 3): 다른 애그리거트의 객체 참조를 들고 있지 않으면, 그 참조를 따라가 같은 트랜잭션에서 함께 고칠 수 없다. 서비스가 ID로 따로 꺼내 고치는 것까지 막지는 못한다 — 한 요청에서 여러 애그리거트를 참조한다고 둘 이상을 고쳐도 되는 것은 아니라고 Vernon은 적는다. 또 참조를 미리 불러오지 않으니 애그리거트가 작아져, 불러오는 시간과 메모리가 덜 든다." | 질문 3 은 "각 규칙이 막는 실패"를 묻는데 규칙 3 이 막는 것이 정답 표에만 있었다. Vernon 2부: "If you don't hold any reference, you can't modify another aggregate." · "Reference by identity doesn't completely prevent navigation through the model." · "referencing multiple aggregates in one request does not give license to cause modification on two or more of them." · "Aggregates with inferred object references are thus automatically smaller because references are never eagerly loaded. The model can perform better because instances require less time to load and take less memory." <https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf> | 고침 |
 | 2-summary.md:118 | 이해 | "…는 구조는 크기와 무관하게 남는다" → "…는 구조는 그 수치가 달라져도 남는다" | 앞 문장은 충돌 **수**가 사용자 수 · 작업 시간에 따라 달라진다는 말인데, 이 절은 애그리거트의 크기를 다루므로 "크기와 무관하게"가 "애그리거트 크기와 무관하게"로 읽혀 절의 결론과 반대가 된다. 정답 4 의 같은 문장("수치는 … 바뀐다. 구조는 남는다")에 맞췄다 | 고침 |
 | 2-summary.md:149 | 이해 | "이 쓰기 왜곡을 막지 않는다" → "이 쓰기 왜곡(write skew — 각자 읽은 값으로 판단한 뒤 서로 다른 행을 써서, 합쳐 보면 규칙이 깨지는 이상 현상)을 막지 않는다" | 풀이 없이 처음 나온 용어. 이어 가리키는 `database/14` 는 이 현상을 "write skew"로만 적어 낱말로 이어지지 않았다 | 고침 |
 | 2-summary.md:246 ~ 249 | 구조 | 실험 C 끝의 예외 이름 문단(부트스트랩 방식별 예외 · Spring 의 변환)이 한 불릿에 여섯 문장이다 → 장애 1 의 "보이는 형태"와 합쳐 한 곳에서 표로 보이는 안 | 같은 예외 이름이 실험 C 끝과 장애 1 두 곳에 나뉘어 길게 적혀 있다. 절의 글을 옮기는 일이라 고치지 않았다 | 제안 |
 
 - 맞음을 확인한 것: Vernon 1부의 불변식 정의("a business rule that must always be consistent" · transactional = "immediate and atomic") · Bill · Joe 시나리오 · "properly designed aggregate … one aggregate instance per transaction in all cases" · Hedhman 의 70% / 30%("two to three total entities" · "doesn't indicate that all domain models will have a 70/30 split") · "strip all aggregates bare, and as a result fail to protect true invariants" · 구매 주문 예 인용 · 2부의 네 까닭(User Interface Convenience · Lack of Technical Mechanisms · Global Transactions · Query Performance)과 user-aggregate affinity · "Ask Whose Job It Is"(2부 · 3부) · 3부의 네 규칙 목록 · DDD Reference Aggregates 의 다섯 문장 · Spring Data JDBC 문서의 정의 세 줄 · Jakarta Persistence 3.1 §3.4.2 의 "All non-relationship fields and properties and all relationships owned by the entity are included in version checks." · Hibernate 가이드 27.1.7 과 "Jakarta Persistence OptimisticEntityLockException" 표현 · Spring Framework 6.2.x 의 두 변환(`EntityManagerFactoryUtils` 393 ~ 394줄 · `HibernateJpaDialect` 328 ~ 335줄) · 실험 A · B 의 출력과 관찰의 범위(출력의 여섯 측정이 모두 적힌 범위 안) · 정답 4 · 5 의 수.
 - 최신성: PostgreSQL 17 · Hibernate 6.6 · Spring Framework 6.2.x 는 모두 글이 판을 못박아 적었고 가리키는 문서 · 가지가 지금도 열린다. 고칠 것이 없다.
-- 문장 다듬기: 5줄 — "같은 경계로 트랜잭션과 분산을 다스린다" → "같은 경계를 트랜잭션과 분산의 단위로 쓴다" · "그 결정이 더 건전하다고 적는다" → "더 타당하다고 적는다"(정리 글과 정답 6) · "애그리거트를 앙상하게 벗겨" → "애그리거트를 지나치게 깎아 내" · 정답 5 "한 명만 이기고, 진 쪽은" → "한 명만 성공하고, 실패한 쪽은".
+- 문장 다듬기: 5줄 — "같은 경계로 트랜잭션과 분산을 다스린다" → "같은 경계를 트랜잭션과 분산의 단위로 쓴다" · "그 결정이 더 건전하다고 적는다" → "더 타당하다고 적는다"(정리 글과 정답 6) · "애그리거트를 앙상하게 벗겨" → "애그리거트를 지나치게 깎아 내" · 정답 5 "한 명만 이기고, 진 쪽은" → "한 번에 한 명만 성공하고, 실패한 쪽은"(모두 합치면 세 명이 성공한다).
 - 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 5 · 구조 제안 1 · 확인하지 못함 0.
 
 ### 묶음 01 의 합
@@ -93,4 +93,4 @@
 
 - 이 영역의 글은 Evans 2003년 책을 "최종 원고 PDF 로 대조"했다고 적는데 그 원고는 공개 출처가 아니다 — DDD Reference(2015) PDF 와 Fowler bliki 가 옮긴 인용문으로 대조되는 것만 확인하고, 책에만 있는 것(그림 번호 · 장 넘김)은 "확인하지 못함"으로 적는다.
 - 되풀이되는 꼴: 질문이 "셋" · "각 대가" · "각 규칙이 막는 것"을 묻는데 그 가운데 하나가 정답에만 있다(02 · 04 · 05). 정답의 줄을 정리 글의 절과 하나씩 맞춰 본다.
-- `28-dm-incidents` 는 "metric units"를 "미터 단위"로 옮긴 곳이 있다(그림 · 57줄) — 03 에서 "미터법 단위"로 고친 것과 맞춘다.
+- `28-dm-incidents` 는 "metric units"를 "미터 단위"로 옮긴 곳이 있다(정리 글의 그림 · 57줄, 정답 글 8줄) — 03 에서 "미터법 단위"로 고친 것과 맞춘다.
