@@ -442,6 +442,8 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 06-signals | 시그널 전달·핸들러·async-signal-safe | 05 | SIGPIPE로 조용한 종료; SIGTERM 무시 → k8s 유예 후 SIGKILL(`exit 137`); 핸들러 안 `malloc` → 데드락 | 대기 비트마스크 | CS:APP 8.5 · `signal(7)` | 필수 | 신규 |
 | 07-threads-and-context-switch | 스레드·TCB·컨텍스트 스위칭 비용 | 04 | 스레드 과다 → 컨텍스트 스위치 폭증(`vmstat cs`); `OutOfMemoryError: unable to create native thread` | 실행 큐 | OSTEP 26 · 27 | 필수 | `foundations/process-thread` (분할 — 컨텍스트 스위칭·멀티스레드 절) |
 | 08-cpu-scheduling | FIFO·SJF·RR·MLFQ·CFS·멀티코어 | 07 | 기아; cgroup CPU quota throttling → 평균 CPU 낮은데 p99 급등 | MLFQ 다중 큐, **CFS 레드블랙트리**(vruntime), 힙 | OSTEP 7·8·9·10 | 필수 | `foundations/process-thread` (분할 — 스케줄링 절) |
+| 39-boot-and-init-systemd | 부팅(앞 편): 펌웨어(UEFI)·부트로더·커널 명령줄·initramfs·PID 1이 생기는 길 — 서비스 관리는 뒤 편(읽는 자리: 04 뒤 · 05 앞) | 01, 04 | 커널 업데이트 뒤 `(initramfs)` 셸(`ALERT! UUID=… does not exist`); `Kernel panic - not syncing: Attempted to kill init!`; 듀얼 부팅에서 `BootOrder`가 바뀌어 다른 운영체제로만 켜짐 | 차례 목록과 폴백, cpio 아카이브, 신뢰 사슬, 의존 그래프 | UEFI 규격 3 · 13.3 · 32 · 커널 문서 ramfs-rootfs-initramfs · `bootup(7)` · `bootparam(7)` | 권장 | 신규 |
+| 45-linux-service-management | 서비스 관리(뒤 편): systemd 유닛·의존과 차례·`Type=`·재시작 정책과 시작 한도·멈춤·타이머·저널과 로그 회전·디스크가 찼을 때(읽는 자리: 39 바로 뒤 · 05 앞) | 01, 04, 39 | 뜨자마자 죽는 서비스가 `Start request repeated too quickly` 뒤 멈춘 채로 남음; `Wants=`만 적어 의존 서비스와 동시에 떠서 부팅 직후 연결 실패; `State 'stop-sigterm' timed out. Killing.`; 회전된 옛 로그 파일이 계속 자라 `No space left on device` | 의존 그래프와 위상 정렬, 상태 기계, 구간 한도, 백오프와 지터 | `systemd.unit(5)` · `systemd.service(5)` · `systemd.timer(5)` · `journald.conf(5)` · `logrotate(8)` | 권장 | 신규 |
 
 ### 5.2 메모리 가상화
 
@@ -486,9 +488,11 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | slug | 요지 | 선행 | ⚠ 깨지면 | 🔧 | 📚 | 등급 | 기존 |
 |---|---|---|---|---|---|---|---|
 | 30-ipc | 파이프·공유 메모리·유닉스 소켓·메시지 큐 | 21 | 자식 stdout을 안 읽음 → 파이프 버퍼(64KiB) 가득 → 부모·자식 교착 | 링 버퍼 | CS:APP 10·11 [?] · `pipe(7)` | 권장 | 신규 |
+| 41-shell-pipes-and-process-environment | 셸이 커널에 시키는 일: fork-exec 사이의 리다이렉션(`dup2`)·파이프라인·환경 변수·세션·프로세스 그룹·제어 터미널·SIGHUP — 셸 문법은 `languages/shell`(읽는 자리: 30 뒤 · 31 앞) | 05, 06, 21, 30 | SSH가 끊기자 `&`로 돌려 둔 작업이 SIGHUP으로 종료(129); `2>&1 > log`로 써서 오류가 파일에 없음; 서비스로 띄우면 환경이 달라 `command not found`(127); 백그라운드 작업이 `Stopped (tty input)`; 끊긴 터미널에 쓰다 `EIO` | fd 표, 참조 카운트(파이프 EOF), 세션 → 그룹 두 단 계층 | `credentials(7)` · `environ(7)` · `setpgid(2)` · POSIX 셸 2.7 · 11.1.10 · Bash 매뉴얼 3.7 · OSTEP 5 | 권장 | 신규 |
 | 29-linking-and-loading | 정적/동적 링킹·심볼 해석·PIC·로더 | architecture/09-isa-and-machine-code | `undefined reference to`; `error while loading shared libraries`; alpine(musl)에서 glibc 바이너리 `GLIBC_2.xx not found` | 심볼 테이블(해시), 재배치 | CS:APP 7장 | 권장 | 신규 (연결: `languages/c/syntax/44·45`) |
 | 35-virtualization-hypervisor | 하이퍼바이저·VM·steal time | 01 | noisy neighbor → steal time 증가로 원인 모를 지연 | 섀도/중첩 페이지 테이블 | OSTEP 부록 B [?] | 권장 | 신규 |
 | 28-containers-namespaces-cgroups | namespace·cgroup·이미지 레이어 | 13, 08 | 컨테이너가 호스트 코어 수를 보고 스레드풀 과다; CPU throttling; PID 1 시그널 미전달 | 계층형 cgroup 트리, 유니온 FS | `namespaces(7)` · `cgroups(7)` | 필수 | 신규 |
+| 40-users-permissions-and-capabilities | UID/GID·권한 비트·umask·setuid·sudo·capability·no_new_privs·seccomp·LSM — 장치의 정의(읽는 자리: 21 뒤 · 22 앞) | 01, 04, 21 | root에서 일반 사용자로 바꾼 서비스가 80번 포트에서 `BindException: Permission denied`; 컨테이너에서 `sudo`가 "no new privileges"로 실패; 파일 권한은 맞는데 위쪽 디렉터리의 `x`가 없어 `EACCES` | 비트마스크, 집합 연산(capability 변환식), 첫 일치 규칙 | `credentials(7)` · `capabilities(7)` · `seccomp(2)` · OSTEP 55 | 필수 | 신규 |
 | 31-os-observability-tools | top·vmstat·iostat·strace·perf·/proc, USE 방법론 | 02 | load average를 CPU 사용률로 오해(D 상태 I/O 대기 포함) | 샘플링 프로파일러 | Gregg 『Systems Performance』 2판 2장 [?] | 권장 | 신규 |
 
 ### 5.6 영역 마감
