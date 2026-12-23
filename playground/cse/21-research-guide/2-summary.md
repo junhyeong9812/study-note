@@ -1,7 +1,7 @@
 # cse/21-research-guide — Ch.21 — 연구 가이드 (Research Guide) — 정리 (힌트)
 
 > 출처 — study-site 항목 `cse/cse-research-guide`(항목 데이터 `data/cse/research.json`) · 장 원본 `cse-fundamentals/21-research-guide/README.md`\
-> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다).
+> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다). 그 뒤 2026-12-24 에 사실이 틀리거나 가리킴이 어긋난 줄만 고쳤다 — 고친 줄은 `docs/plans/2026-12-23/note-verification-fable/playground-cse.md` 에 있다.
 
 ---
 
@@ -195,6 +195,7 @@ scholar.google.com — 학술 논문 전용 검색 엔진.
 └─────────────────┴──────────────────────────────────────────────┘
 
 참고:
+  위 표의 학회가 모두 CORE A*/A 인 것은 아니다 — CoRL 은 CORE 목록에 있지만 등급이 없다(Unranked).
   CORE Ranking (core.edu.au): A* > A > B > C 등급
   CCF (중국 컴퓨터 학회): A, B, C 등급
   CSRankings.org: 교수/대학 기준 학회 분류
@@ -253,8 +254,8 @@ scholar.google.com — 학술 논문 전용 검색 엔진.
 🔴 Keshav의 "Three-Pass Approach":
 
   1차 (5~10분): 큰 그림 파악
-    Title, Abstract, Introduction의 마지막 문단(기여), 
-    Section 제목들, Conclusion만 읽기.
+    Title, Abstract, Introduction을 꼼꼼히 읽고,
+    Section 제목들과 Conclusion만 읽은 뒤 참고문헌을 훑는다.
     → "이 논문이 무엇에 관한 것인가?" 파악.
     → 더 읽을 가치가 있는가 판단.
 
@@ -264,7 +265,7 @@ scholar.google.com — 학술 논문 전용 검색 엔진.
     모르는 용어/인용을 표시.
     → 논문의 주장을 남에게 요약할 수 있는 수준.
 
-  3차 (4~5시간, 필요시만): 완전 이해
+  3차 (초심자 기준 4~5시간, 필요시만): 완전 이해
     논문을 "다시 구현할 수 있을 정도로" 이해.
     모든 가정, 증명, 실험을 검증.
     → 리뷰어 수준의 이해.
@@ -332,6 +333,8 @@ scholar.google.com — 학술 논문 전용 검색 엔진.
   Papers With Code (paperswithcode.com):
     논문 + 코드 + 벤치마크를 연결해주는 사이트.
     → "이 논문의 공식 구현은 어디에?"를 찾을 때 최고.
+    (2026-12 에 열어 보니 이 주소는 Hugging Face 의 Trending Papers
+     (huggingface.co/papers/trending) 로 넘어간다 — 예전 사이트는 열리지 않는다)
 ```
 
 ---
@@ -355,7 +358,7 @@ scholar.google.com — 학술 논문 전용 검색 엔진.
 ## 18. 더 깊이 공부하기 위한 자료
 
 - **"How to Read a Paper"** (S. Keshav) — 3-pass 전략의 원전 (3페이지 논문)
-- **"Writing a Great Research Paper"** (Simon Peyton Jones, YouTube) — 논문 작성 명강의
+- **"How to Write a Great Research Paper"** (Simon Peyton Jones, YouTube) — 논문 작성 명강의
 - **CSRankings.org** — 학교/교수별 탑 학회 게재 현황
 - **Semantic Scholar** (semanticscholar.org) — AI 기반 논문 검색 (Google Scholar 대안)
 - **Connected Papers** (connectedpapers.com) — 논문 관계를 그래프로 시각화
