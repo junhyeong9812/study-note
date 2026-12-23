@@ -895,6 +895,15 @@
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 10 · 10 · 9 · 8)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
 
+### 묶음 09 의 출처 대조로 바로잡은 것
+
+통째로 되돌린 것은 없다. 사실 둘은 출처를 새로 받아 대조했고 맞았다(`tuplesort.c` REL_17_STABLE 의 1265 ~ 1276줄 주석이 `tuplesort_puttuple_common` 안에 있다 · PostgreSQL 17 문서의 쪽 제목 "64.5. BRIN Indexes" 와 "11.8. Partial Indexes"). 이해 다섯 가운데 둘은 새로 쓴 말이 조금 넓어 좁혔다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 43 2-summary.md:108 | 이해 | "한 번 `SET LOCAL`을 거친 세션(`''`)이면 에러다" → "`SET LOCAL`만 거친 세션(`''`)이면 에러다" | 세션 범위 `SET` 도 쓴 세션은 `SET LOCAL` 이 끝나면 `''` 가 아니라 그 `SET` 의 값이 보여 에러가 나지 않는다(같은 글 111 · 112줄의 교차 노출). SET 문서: "A special case is SET followed by SET LOCAL within a single transaction: … afterwards (if the transaction is committed) the SET value will take effect". <https://www.postgresql.org/docs/17/sql-set.html> | 고침 |
+| 45 2-summary.md:79 | 이해 | "(아래의 "원본"은 모두 이 글이다)" → "(아래에서 다른 글의 링크 없이 쓴 "원본"은 이 글이다)" | 같은 글 328줄의 "원본 [systems/lsm-tree](…)"은 다른 글이다. | 고침 |
+
 ### 다음 묶음이 알아야 할 것 (묶음 09 뒤)
 
 - 41 ~ 45번도 문서 인용 · 기본값 · 소스의 식 · 손 계산은 모두 맞았다. 결함은 (가) 근거의 자리가 어긋난 곳(주석이 붙은 함수 이름 · PostgreSQL 문서의 절 번호 — BRIN 은 17 에서 64.5 다), (나) `systems/…` 의 옛 글을 가리키는 "원본" · "원고" · "초안"이 한 글 안에서 섞이거나 처음 나온 자리에 풀이가 없는 곳에서만 나왔다.
