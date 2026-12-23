@@ -49,7 +49,7 @@ JVM은 실행 중에 코드를 계속 바꾼다(인터프리터 → JIT 컴파�
 - 기본값(JMH 1.37 `Defaults.java`): 포크 5, 워밍업 5회·10초, 측정 5회·10초, 스레드 1, 모드 Throughput(초당 연산 수).
 - **포크**: 벤치마크마다 새 JVM을 띄운다. 앞선 벤치마크의 JIT 프로파일이 섞이지 않고, JVM 실행 사이의 변동(run-to-run variance)도 표본에 들어간다(jmh-samples `JMHSample_12_Forking`, `_13_RunToRun`).
 - **반환값·`Blackhole`**: 벤치마크 메서드가 값을 반환하면 JMH가 그 값을 `Blackhole`로 "소비"해 DCE를 막는다. 결과가 둘 이상이면 합쳐서 반환하거나 `Blackhole.consume()`에 넣는다(`JMHSample_08_DeadCode`, `_09_Blackholes`).
-  - *Blackhole*: 값을 받아서 JIT가 "이 값은 쓰인다"고 믿게 만드는 JMH 객체. 실제로는 아무 일도 안 하는 것처럼 보이도록 비용이 작게 설계됐다.
+  - *Blackhole*: 값을 받아서 JIT가 "이 값은 쓰인다"고 믿게 만드는 JMH 객체. 실제로 하는 일은 거의 없어서 비용이 작다.
 - **`@State` 필드에서 입력 읽기**: 입력을 `final`이 아닌 인스턴스 필드에서 읽어야 상수 접기를 피한다. 샘플 주석: "IDE가 이 필드를 final로 하라고 해도 믿지 마라"(`JMHSample_10_ConstantFold`).
 - **루프 금지**: 벤치마크 안에서 `for`로 반복하지 않는다. JIT가 루프 반복을 합쳐(언롤·파이프라이닝) 한 번의 비용이 실제보다 작게 나온다(`JMHSample_11_Loops`). 반복은 JMH가 한다.
 
@@ -63,7 +63,7 @@ public class Pitfalls {
     int x = 42;                 // final이 아닌 필드: JIT가 값을 미리 알 수 없다
     final int fx = 42;          // final 상수: 계산을 통째로 접을 수 있다
 
-    int compute(int d) {        // JMHSample_08/10과 같은 모양(샘플은 double·Math.PI, 여기서는 int·42)
+    int compute(int d) {        // JMHSample_08/10과 같은 모양(JMH 1.37의 샘플은 double·Math.PI, 여기서는 int·42 — master의 샘플도 2024-12부터 int·42)
         for (int c = 0; c < 10; c++) d = d * d / 42;
         return d;
     }
@@ -166,7 +166,7 @@ Forking.measure_5_forked_c2  avgt    5  4.096 ± 0.382  ns/op
 - **반복 측정 분포**: 측정값 n개(포크 × 반복)의 평균·표준편차·신뢰구간. JMH 로그는 `(min, avg, max)`와 `stdev`도 출력한다(실험 1 로그). SampleTime 모드는 호출별 시간을 표본으로 잰다.
 - **신뢰구간**: t분포 기반 구간(표본이 작을 때). 두 구간의 겹침이 아니라 차이의 구간이 0을 포함하는지로 비교한다(겹침 판정은 보수적이다. 두 구간이 전혀 안 겹치면 차이도 유의하다).
 - **JIT 단계 모델**: 호출·루프 카운터가 임계값을 넘으면 다음 단계로 컴파일한다. 워밍업 횟수가 "충분한가"는 반복별 값이 평평해졌는지로 확인한다(위 실험 2의 곡선).
-- **Blackhole**: 값을 쓰는 척하는 싱크. 비용이 작고 JIT가 값의 사용을 증명할 수 없게 설계된다.
+- **Blackhole**: 값을 쓰는 척하는 싱크. 비용이 작고, JIT가 "이 값은 안 쓰인다"고 증명할 수 없게 설계된다.
 - **포크(프로세스 격리)**: 상태(JIT 프로파일·힙·클래스 로딩)를 실험마다 초기화한다.
 
 ## 적용 — 풀어나가는 법
