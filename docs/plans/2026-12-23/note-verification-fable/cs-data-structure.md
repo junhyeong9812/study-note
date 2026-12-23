@@ -672,3 +672,107 @@
 - 다른 주제를 번호로 가리키는 풀이 상자("07번 AVL" · "22번 트라이")는 폴더 번호와 맞대어 본다. 이 영역에 AVL 주제는 없다.
 - 표 안의 "최대 N" 은 그 실험의 수인지 구조의 상한인지 가려 본다. 원본 README 를 "세 가지" · "다 통과" 처럼 요약한 곳은 README 의 그 문장을 다시 읽는다.
 - 27-merkle-tree 는 26번 정답 8번이 git 의 객체 모델을 "내 추론" 으로 적은 것과 이어진다 — 거기서 git 의 해시(SHA-1 · SHA-256 전환)를 적었으면 지금의 git 문서와 맞대어 본다.
+
+## 묶음 07 (2026-12-23)
+
+기준 `origin/main` a6b11ef7(앞선 묶음의 커밋 6372d179 위에서 이어 함). 이 다섯 주제에는 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 원본 과제의 구현(27 · 28 · 29-open-addressing)은 JDK 21 로 그대로 컴파일해 작은 측정 코드로 돌렸다(저장소에 싣지 않았다). 26 · 29-concurrent 의 실험은 Docker 를 쓰지 못해 다시 돌리지 않았고, 출력과 해석의 수가 맞는지 읽어서 대조했다.
+
+### 26-timer-structures
+
+본 것: `2-summary.md` 355줄 · `1-question.md` 18줄 · `3-answer.md` 74줄 = 447줄. **문제 없음.**
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:203 · 344 | 확인하지 못함 | 커널 문서 hrtimers 와 LWN 「Reinventing the timer wheel」 은 열지 않았다(글이 인용한 대목은 없고 가리키기만 한다) | — | 확인하지 못함 |
+
+- 받아서 글자 그대로 맞댄 것(모두 맞음): 리눅스 `kernel/time/timer.c` 머리 주석("The vast majority of timeout timers (networking, disk I/O ...) are canceled before expiry" · "We don't have cascading anymore" · "the maximum value observed is 5 days (network connection tracking)" · HZ 1000 의 레벨 표 · `LVL_BITS 6` · `LVL_CLK_SHIFT 3` · `LVL_DEPTH 9`), `include/net/sock.h`(`struct timer_list tcp_retransmit_timer` — 지금의 메인라인에도 그대로다), Varghese–Lauck 1987("we do n/TableSize work on average per tick" · AND 권고(6.1 절) · 100 + 24 + 60 + 60 = 244 와 8.64 million · 11 days 10 hours 24 minutes 30 seconds 와 50 minutes 45 seconds · Scheme 7 과 radix sort), Netty 4.1 `HashedWheelTimer.java`(100 ms · 512 · `remainingRounds = (calculated - tick) / wheel.length` · `INSTANCE_COUNT_LIMIT = 64` · 틱마다 100000 개 · Javadoc 의 세 문장 · `maxPendingTimeouts`), OpenJDK 21u `ScheduledThreadPoolExecutor.java`("down from O(n) to O(log n)" · "by default false") · `PriorityQueue.java` · `Timer.java`("thousands should present no problem") · `FutureTask.java`(`callable = null`), kernelnewbies Linux 4.8, Confluent 블로그(2015-10-28 · OOM 문장 · O(m) · 버킷을 `DelayQueue` 에 · 25000 / 105000 RPS).
+- 다시 센 것: 8칸 휠의 칸 7 · rounds 2 · 방문 7 → 15 → 23, 360만 칸, 5만 / 512 ≈ 100, 3회 범위의 6~9배(1904 / 293 · 1862 / 214), 2.5~3.8배(108 → 409 · 428 → 1066 들), 1.1~1.3초, 지연 범위 10~108 · 160~250, 절을 가리키는 번호(1절 · 3절 · 6절 · 장애 2).
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 27-merkle-tree
+
+본 것: `2-summary.md` 656줄 · `1-question.md` 32줄 · `3-answer.md` 866줄 = 1,554줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:105–108 | 사실 | 손계산 표의 "17의 조상" 열 — 4층 0 · 3층 1 · 2층 2 · 1층 4 → 4층 1 · 3층 2 · 2층 4 · 1층 8 | 표의 머리가 적은 규칙("잎 인덱스를 층 수만큼 2로 나누면")대로 17 >> 1 = 8, >> 2 = 4, >> 3 = 2, >> 4 = 1 이다. 한 층씩 밀려 있었다. "서로 다른 조상 수" 열(3)과 합계 27 · 55 는 그대로 맞다 | 고침 |
+| 3-answer.md:72 | 사실 | "8층 [1] 은 같다 -> 512..767 블록 256개를 한 번에 버린다" → "256..511" | 8층의 [1] 이 덮는 잎은 256..511 이다. 512..767 은 600 을 품은 [2] 라 다르다(같은 정답의 표도 8층의 다른 조상을 0 · 2 · 3 으로 적는다) | 고침 |
+| 3-answer.md:141–142, 168 | 사실 | (건너뛰기를 뺀 변종) "비교 횟수가 55 → 2047 … 전수 비교(1024)보다도 많아진다" → 방문 노드가 2047개가 되고, 그 코드의 `sameNode` 호출은 잎마다 한 번씩 1024번으로 전수 비교와 같아진다 | 실린 변종의 코드는 0층에서만 `sameNode` 를 부른다. impl 에 그 변종을 얹어 재면 1024블록 · 차이 3개에서 비교 1024 · 방문 2047 이다(README 도 "전수는 둘 다 1024번" 이라 적는다) | 고침 |
+| 2-summary.md:313 | 사실 | "해시 재계산 = 경로 길이 = height()" → "잎 1 + 경로의 내부 노드 height() 개" | 같은 줄이 1024잎에서 11번이라고 적는데 `height()` 는 10 이다. 테스트의 메시지도 "잎 1개 + 10개의 내부 노드. 높이 + 1 이다" | 고침 |
+| 3-answer.md:380–382 | 사실 | "rsync 는 전송 한 번을 위해 짓지만 … 카산드라는 지어둔 트리를 반복되는 repair 에 쓴다" → Dynamo 논문의 노드는 키 범위마다 트리를 유지하고, 카산드라의 전체 repair 는 그때마다 트리를 지어 서로 보내며, rsync 는 머클 트리를 짓지 않는다고 고쳐 적음 | Dynamo 논문 "Each node maintains a separate Merkle tree for each key range" · 카산드라 문서 <https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html> "full repairs where replicas hash their entire dataset, create Merkle trees, send them to each other and sync any ranges that don't match" · rsync 기술 보고서 <https://rsync.samba.org/tech_report/node2.html> "a weak ``rolling'' 32-bit checksum … and a strong 128-bit MD4 checksum"(트리가 없다) | 고침 |
+| 2-summary.md:46, 3-answer.md:143 | 이해 | "git 의 커밋, 비트코인 블록, rsync 의 파일 동기화, CT 로그가 전부 이 구조로" → rsync 자리에 Cassandra 의 복제본 복구 · "rsync·카산드라가 이 구조를 쓰는 유일한 이유" → "카산드라 같은 복제본 복구가" | 같은 정리 글 509행이 "rsync 자체는 머클 트리가 아니라 블록별 롤링 체크섬 + 강한 해시" 라고 적는다(위의 rsync 기술 보고서와 맞음). 문제 설명을 옮긴 따옴표(558행)는 원본 그대로 두었다 | 고침 |
+| 3-answer.md:367–369 | 이해 | 블록 4개 그림 아래의 "경로 11개만 새로 만든다" · "(해시 2047번)" → "(1024잎이면 11개)" · "(1024잎 규모면 해시 약 2천 번)" | 그림은 블록 4개인데 수는 1024잎의 것이었다(4개면 경로 3 · 해시 7) | 고침 |
+| 3-answer.md:757 | 이해 | "홀수 잎(3, 5, 6, 7, 9, 11)에서만 두 규칙이 갈리고" → "2의 거듭제곱이 아닌 잎 수(테스트는 3, 5, 6, 7, 9, 11)에서만" | 6 은 홀수가 아니다. 바로 다음 줄이 "조건은 2의 거듭제곱이지 짝수가 아니다" 라고 적는다 | 고침 |
+| 2-summary.md:136 | 낡음 | RFC 6962 풀이에 "2021년에 뒤를 이은 RFC 9162도 같은 접두사를 쓴다" 를 덧붙임 | <https://www.rfc-editor.org/rfc/rfc9162.txt> 머리 "Obsoletes: 6962 … December 2021", 2.1.1 절 "MTH({d[0]}) = HASH(0x00 \|\| d[0])" · "HASH(0x01 \|\| MTH(D[0:k]) \|\| MTH(D[k:n]))". RFC 6962 2.1 절도 같은 식이다 | 고침 |
+| 2-summary.md:623 · 627–630 | 구조 | 저장소 밖 절대 경로(앞선 묶음과 같은 꼴) | 공개 저장소 | 제안 |
+| 2-summary.md:506 · 508 · 510 | 확인하지 못함 | 이더리움의 머클 패트리샤 트라이 · Riak · IPFS 의 CID 서술은 출처를 열지 않았다 | — | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 55(= 1 + 2 x 27)와 256블록 · {5, 100, 255} 의 43, 777 의 내려가는 길([0] 같음 → [2] 같음 → [6] 다름)과 비교 11, 64블록 전부 다름의 127, 11 + 2036 = 2047, 100만 잎의 걸음 20(0번 잎 — 마지막 잎은 승격 때문에 12걸음이다), 잎 5개에서 비교가 `1 + 높이` 보다 적은 예, 증명 8개 x 6걸음 = 48, 테스트 79개(15 + 14 + 17 + 15 + 7 + 11), 세 hex 값, `impl/MerkleTree.java` 75행 · 92–93행, `ToyHash` 의 합 3, 테스트 주석을 옮긴 따옴표들.
+- 받아서 맞댄 출처: RFC 6962(2.1 절의 접두사 · 3.5 절 Signed Tree Head), 비트코인 코어 `src/consensus/merkle.cpp` 의 주석("if the number of hashes in the list at a given level is odd, the last one is duplicated … (CVE-2012-2459)" · "it will fail to accept further unmodified … versions of the same block").
+- 갈래별 수: 사실 5 · 질문정답 0 · 낡음 1 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 28-rope
+
+본 것: `2-summary.md` 654줄 · `1-question.md` 32줄 · `3-answer.md` 652줄 = 1,338줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:115, 497 | 사실 | "1000번의 삽입 중 918번이 32자짜리 잎을 통째로 쪼갰고 나머지 82번은 … 공짜였다" → 839번은 32자짜리 잎을, 120번은 이미 쪼개진 더 짧은 잎(4~31자)을 쪼갰고 41번이 공짜였다 | `scatteredKeystrokes` 의 자리 규칙(`(i * 7919L) % (length + 1)`)을 impl 에 그대로 돌려 삽입마다의 `charsCopiedByLastOp` 를 세었다. 합은 29,376 으로 같다. 918 은 29,376 / 32 의 몫일 뿐이다 | 고침 |
+| 3-answer.md:160 | 사실 | 나이브 비교가 "최대 `min(\|a\|,\|b\|) + 1` 번" → "최대 `min(\|a\|,\|b\|)` 번" | 실린 코드의 반복이 `i < n`(n = 짧은 쪽 길이)이다. 4097번은 길이가 4097인 두 문서에서 나온 값이다 | 고침 |
+| 3-answer.md:450 | 사실 | (4글자 조각을 앞에 붙이는 코드 아래) "기준선은 같은 일에 5,005,000 글자를 옮긴다" → "10글자 조각을 1000번 이어붙이는 일에 … (`CopyCostTest.repeatedAppend`)" | 5,005,000 과 그 풀이(10 + 20 + … + 10000)는 10글자 조각을 뒤에 붙이는 `repeatedAppend` 의 값이다. 위의 코드(`prependingLeans`)는 4글자 조각이다 | 고침 |
+| 2-summary.md:591, 3-answer.md:640 | 사실 | `toString` 의 스택에 `appendRange` 가 반복된다 · "잎 모으기(`appendRange`)" → `appendAll` · "`toString`(`appendAll`)·잎 모으기(`collectLeaves`)" | `impl/Rope.java` 의 `toString` 은 `appendAll` 을 부른다. `appendRange` 는 `substring` 의 것이다(같은 정답 6번은 이미 `appendAll` 로 적는다) | 고침 |
+| 2-summary.md:155–156 · 421, 3-answer.md:635 | 사실 | "로프도 s 를 안 센다" 에 "잎 하나에 들어갈 때 — 잎보다 길면 조각내느라 그 길이를 센다" 를 덧붙임 | `buildLeaves` 가 `text.length() > leafMax` 이면 `copied[0] += text.length()` 를 한다. `CopyCostTest.longInsertsGetChunked` 가 32자는 0, 33자는 33, 500자는 500 을 단언한다 | 고침 |
+| 3-answer.md:462–463, 2-summary.md:592–593 | 사실 | 재귀인 연산의 목록에 `splitNode`(insert · delete · split)와 `appendRange`(substring)를 더하고, 장애 1의 대처에 "`rebalance()` 도 잎을 재귀로 모으므로 스택 한계를 넘기 전에 부른다" 를 덧붙임 | `impl/Rope.java` 의 `splitNode` · `appendRange` · `collectLeaves` 가 모두 재귀다. 이 PC 의 JDK 21 기본 스택에서 앞에만 붙인 로프로 재면 깊이 2만 5천에서 `toString` 과 `rebalance` 가, 깊이 8천에서 끝 쪽의 `insert` · `delete` · `substring` 이 `StackOverflowError` 였다(넘치는 깊이는 기계와 실행에 따라 달라 글에는 수를 적지 않았다) | 고침 |
+| 3-answer.md:576 | 사실 | "29번 이중 해싱이 탐사 횟수는 가장 적은데" → "선형·이차 탐사보다 탐사 횟수는 적은데" | 29번 README 의 표에서 없는 키 4000번이 이중 13,784 · 로빈후드 8,000 · 쿠쿠 8,000 이다(impl 로 다시 재어 같음) | 고침 |
+| 3-answer.md:492 | 이해 | "같은 자리를 1000번 치면 잎이 4126개 … 처음의 12보다 크다" → "10만 자 문서(잎 3125개, 깊이 12)의 한가운데를 1000번 치면" | 바로 위까지의 예가 4096자 · 깊이 7 이라 "처음의 12" 가 어디서 왔는지 알 수 없었다. impl 로 재면 처음 깊이 12 · 잎 3125, 뒤에 513 · 4126 · 재균형 뒤 13 이다 | 고침 |
+| 2-summary.md:624 · 628–631 | 구조 | 저장소 밖 절대 경로 | 공개 저장소 | 제안 |
+| 2-summary.md:523 · 623 | 확인하지 못함 | SGI STL `rope` 를 Boehm 이 만들었다는 것(글도 `[?]` 로 둠 — libstdc++ `ext/rope` 의 머리에는 Silicon Graphics 의 저작권 표시만 있다) · "선행 `09`" | — | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 4,595,500 · 12,502 · 367, 100,499,500 · 29,376 · 3421 · 32, 공통 접두사의 33 · 4097 · 가운데 쌍의 33 / 2048 · 맨 앞 쌍의 1 과 그 걸음 풀이(`sharedAwarePrefix` 의 코드로 따라감), 8 대 7, 255 · 259 · 247 · 12, 깊이 999 · 잎 1000 · 노드 1999 · 재균형 뒤 10, 깊이 99,999 의 `charAt`, `leafMax` 표 다섯 줄과 4096 x (깊이 + 1), 1,268,928 / 100,000 = 12.7, 테스트 수와 README 의 따옴표.
+- 받아서 맞댄 출처: VS Code 블로그 「Text Buffer Reimplementation」(2018-03-23 · "piece tree" · "we choose red-black tree"), Zed 블로그 「Rope & SumTree」, xi-editor `rust/rope`, CodeMirror 안내서("stores this string split by line in a tree-shaped data structure"), GCC `libstdc++-v3/include/ext/rope`(`namespace __gnu_cxx` · `class rope`).
+- 갈래별 수: 사실 7 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 29-concurrent-data-structures
+
+본 것: `2-summary.md` 411줄 · `1-question.md` 19줄 · `3-answer.md` 93줄 = 523줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:273 | 사실 | "`ConcurrentLinkedQueue` 가 `ArrayBlockingQueue` 보다 2~3배 느렸다" → "느렸다(위 세 라운드에서 약 2.6~3.3배)" | 실린 출력으로 나누면 3416 / 1323 = 2.58 · 3844 / 1158 = 3.32 · 3284 / 1122 = 2.93 이다 | 고침 |
+| 3-answer.md:74 | 이해 | (정답 8번) "6번처럼 예외 없이 원소를 건너뛸 수 있으므로" → "위 `"c"` 삭제처럼" | 정답 6번은 ABA 다. 가리키던 것은 정리 글 6절의 실험이고, 그 내용은 바로 위 줄에 있다 | 고침 |
+| 2-summary.md:239 · 396 | 확인하지 못함 | hazard pointer · epoch 기반 회수(글도 `[?]`) · Chase–Lev 논문 본문(글이 "열지 않음" 이라 밝힘) | — | 확인하지 못함 |
+
+- 받아서 글자 그대로 맞댄 것(모두 맞음): Michael–Scott 1996("lock-free but not non-blocking: they do not use locking mechanisms, but they allow a slow process to delay faster processes indefinitely" · 각주 2 · "does not guarantee that the ABA problem will not occur, but it makes it extremely unlikely" · "double-word compare and swap, or else use array indices"), OpenJDK 21u `ConcurrentHashMap.java`("just CASing it to the bin" · "roughly 1 / (8 * #elements)" · `TREEIFY_THRESHOLD = 8` · `MIN_TREEIFY_CAPACITY = 64` · `unused "Segment" class` · "Recursive update" · "short and simple" · "only some entries" · `freqs.computeIfAbsent(key, k -> new LongAdder()).increment()`), `LinkedBlockingQueue.java`("A variant of the "two lock queue" algorithm"), `ConcurrentLinkedQueue.java`, `AtomicStampedReference.java`("boxed" [reference, integer] pairs), `HashMap.java`("not synchronized" · 스택의 1983 · 2137 · 644행이 `root` · `putTreeVal` · `putVal` 의 그 줄), `ArrayList.java`, `ForkJoinPool.java`("roughly similar"), OSTEP 29장의 절 번호와 hand-over-hand · dummy node, jcstress README, sanitizers wiki("placed in quarantine").
+- 다시 센 것: 끝난 21번 · 24번 중 3번, 155373~343794, `get+put` 넷, 큐의 9라운드 · 12라운드 범위, stamp 0 → 3, `Cme` 의 두 경우, 절 · 정답을 가리키는 번호들.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 29-open-addressing
+
+본 것: `2-summary.md` 884줄 · `1-question.md` 27줄 · `3-answer.md` 515줄 = 1,426줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:690 | 사실 | "hashCode 가 같고 equals 가 다른 키 둘은 … 용량을 키워도 안 된다" → "키 셋은"(둘까지는 두 자리에 하나씩 앉는다) | impl 에 `hashCode` 가 같은 키를 넣어 보면 둘은 고리 없이 들어가고(용량 8 그대로) 셋째에서 재해싱 4번 뒤 예외다(용량 8 → 128, 앞의 두 키는 남는다). 같은 글의 장애 2 · 핵심 문장 · 정답 2번 · README 한계 1 이 모두 "셋" 이다 | 고침 |
+| 2-summary.md:468, 3-answer.md:379 | 사실 | "2의 거듭제곱이면 약수가 2 뿐이므로" → "소인수가 2 뿐이므로" | 8 의 약수는 1 · 2 · 4 · 8 이다. 홀수와 서로소가 되는 까닭은 소인수가 2 하나라는 데 있다 | 고침 |
+| 3-answer.md:483 | 사실 | "31번 일관된 해싱이 … 정렬 트리(`ceilingKey`)로" → `ceilingEntry` | 원본 과제 31번의 `impl/ConsistentHashRing.java` 129행이 `ring.ceilingEntry(hash.position(key))` 다(`ceilingKey` 는 쓰지 않는다) | 고침 |
+| 3-answer.md:57 | 질문정답 | (정답 1번) "러스트 `HashMap`(로빈후드 계열)이 개방 주소법을 쓴다" → "(1.36부터 SwissTable 설계의 hashbrown, 그 전에는 로빈후드 계열)" | 정리 글 47행의 정정과 765행은 이미 그렇게 적는데 정답만 옛 서술이었다. Rust `RELEASES.md` "Version 1.36.0 (2019-07-04) … `HashMap`'s implementation has been replaced with `hashbrown::HashMap` implementation." | 고침 |
+| 2-summary.md:45 | 구조 | "러스트 HashMap(로빈후드 계열)이 오픈 어드레싱을 쓴다" 와 "다른 것은 규칙 하나뿐" 이 본문에 남고 바로 아래 정정 상자(47행)가 바로잡는 꼴이다 — 본문 문장을 고치고 상자를 줄이는 안 | 이 저장소의 정정 상자 방식이라 손대지 않았다 | 제안 |
+| 2-summary.md:845 · 849–852 | 구조 | 저장소 밖 절대 경로 | 공개 저장소 | 제안 |
+| 2-summary.md:767 · 768 | 확인하지 못함 | 쿠쿠 필터(Fan et al., CoNEXT 2014)의 서술 · 패킷 처리 룩업 테이블(글도 `[?]`) | — | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): impl 로 다시 잰 없는 키 4000번(8,006,000 / 4,001 · 242,520 / 90 · 13,784 / 339 · 8,000 / 2 · 8,000 / 2)과 있는 키 4,000, 8,006,000 의 손계산, 이차의 어림 242,500, 3.45, 1/580 · 1000배 · 14.9배 · 5.86배, `i*i` 가 밟는 칸 12 · 44 · 684 와 삼각수의 64 · 256 · 4096, 13번째 삽입의 예외와 빈칸 52, 용량 8 의 탐사 그림 넷(선형 · 삼각수 · `i*i` · 보폭 5), 로빈후드 예의 거리 합 5 와 최댓값 3 → 2, 쿠쿠의 쫓아내기 예, 재해싱 뒤 용량 16배, 줄 번호(`ProbeSequenceMap.java` 63 · 260, `RobinHoodMap.java` 139–148, `CuckooHashMap.java` 236–240 · 257–284), 상수(`MAX_KICKS 32` · `MAX_REHASH 4` · 0.45 · 0.5 · 8), javadoc 을 옮긴 따옴표들.
+- 받아서 맞댄 출처: CPython `Objects/dictobject.c`(`DKIX_DUMMY` · `perturb >>= PERTURB_SHIFT`), abseil 「Swiss Tables Design Notes」("one byte of overhead for every entry" · "a single control bit and the 7 bit H2 hash" · "we use SSE instructions to scan for candidate matches"), OpenJDK 21u `IdentityHashMap.java`("a simple linear-probe hash table" · "alternating keys and values").
+- 갈래별 수: 사실 3 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 묶음 07 합계
+
+본 줄 5,288. 고침: 사실 16 · 질문정답 1 · 낡음 1 · 이해 5 · 문장 0(= 23). 구조 제안 4 · 확인하지 못함 5. 질문의 글을 고친 곳 없음. 문장은 읽으며 다듬을 곳을 찾았으나 뜻을 바꾸지 않고 손댈 곳이 없었다. 받아 둔 출처 원문(리눅스 `timer.c` · `sock.h` · Varghese–Lauck 논문 · Netty 소스 · OpenJDK 21u 소스 열 · kernelnewbies · Confluent 블로그 · RFC 6962 · 9162 · 비트코인 코어 `merkle.cpp` · rsync 기술 보고서 · 카산드라 문서 둘 · Dynamo 논문 · VS Code · Zed 블로그 · xi-editor · CodeMirror 안내서 · libstdc++ `ext/rope` · OSTEP 29장 · jcstress README · sanitizers wiki · Rust `RELEASES.md` · abseil 문서)은 저장소에 싣지 않았다.
+
+### 다음 묶음이 알아야 할 것 (묶음 07)
+
+- **정답의 손계산 표는 표의 머리가 적은 규칙으로 한 칸씩 다시 계산한다.** 합계와 결론은 맞는데 가운데 칸이 한 층씩 밀린 표가 있었다(17 의 조상). 그림 옆의 범위("512..767")도 같은 표와 맞대면 드러난다.
+- **"N / 크기 = 몇 번" 꼴의 풀이는 몫일 뿐인지 실제 횟수인지 impl 로 센다.** 29,376 / 32 = 918 을 "918번 쪼갰다" 로 읽었는데 실제로는 959번(그중 839번이 32자)이었다.
+- **변종을 실은 코드와 그 아래의 수가 같은 것을 세는지 본다.** 건너뛰기를 뺀 변종은 방문이 2047 이고 `sameNode` 호출은 1024 였다. 코드 아래의 "기준선은 같은 일에 …" 도 다른 테스트의 수일 수 있다(4글자 조각의 코드 아래 10글자 조각의 5,005,000).
+- **재귀 · 반복을 말하는 문장은 impl 의 메서드 이름과 맞댄다.** `toString` 은 `appendAll`, `substring` 은 `appendRange` 였고, README 가 적지 않은 재귀(`splitNode`)가 더 있었다.
+- **정리 글의 정정 상자가 바로잡은 사실을 정답이 옛 서술로 들고 있는지 본다**(Rust `HashMap`). 정리 글 안에서도 앞 절의 한 줄 요약이 뒤 절의 자세한 서술과 어긋난다(rsync 와 머클 트리 · "키 둘" 대 "키 셋").
+- 30 · 31번 정답이 29번 · 28번을 번호로 가리키며 요약한 문장("이중 해싱이 가장 적다" 꼴)은 그 주제의 README 표와 맞댄다. 31번은 `ceilingEntry` 를 쓴다.
