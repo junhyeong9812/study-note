@@ -200,3 +200,73 @@
 ### 출처 대조 (2026-12-23)
 
 정리 글의 사실을 새로 받은 원문(N3220 · GCC 13.3 문서 셋 · Clang 18.1 UBSan 문서 · AddressSanitizer 알고리즘 설명 · glibc 2.39 `malloc.c` · 커널 `vm` 문서 · `signal(7)` · POSIX.1-2024 · Bash 설명서)과 다시 돌린 실험(`s56a` ~ `s56h` — 네 빌드와 UBSan · ASan 의 세 최적화 수준)에 맞춰 보았다. 대조한 항목은 약 95(불릿 · 표의 줄 · 출력 블록 · 인용)다. 영문 인용과 표의 값 · 종료 코드 · 경고 수 · 기계어는 글과 같았다. glibc 소스는 소스웨어의 페이지가 원문을 주지 않아 GitHub 미러의 태그 `glibc-2.39` 로 받았다. 고친 것: 「UBSan 은 크기가 보이는 첨자만 본다」는 `-O0` 에서만 맞았다 — gcc `-O1` · `-O2` 에서는 `object-size` 검사가 포인터를 거친 읽기 넷도 보고해, 정리 글 · 정답 8번 · 단계 학습 Q8 을 그 조건으로 좁히고 결과를 더했다. 제목의 「대개 성공한다」를 「성공할 수 있다」로, 죽은 줄 · 표준의 문장 수 · 처리기가 할 수 있는 일을 단정한 문장들을 실험과 출처가 받치는 만큼으로 좁혔다. 질문 글에 없는 소스를 있다고 적은 곳은 `on_stack` 을 정리 글에 싣고 안내를 고쳤다. `on_heap 25` 가 크기 칸을 0x21 에서 0x41 로 바꾼다는 것은 직접 찍어 확인해 「확인하지 못한 것」에서 뺐다. 질문 9번의 표시 조건(답이 ⑦ 을 포함하는데 「넷째까지」로 읽히던 것)을 바꾸고, 답을 미리 말하던 힌트(Q2 · Q3 · Q7 · Q10)를 고쳤다. 남은 약한 곳: 빌드마다 결과가 갈린 까닭은 여전히 기계어로 가르지 않았고, 레드존의 폭과 힙 `[5000]` 이 잡힌 까닭은 관찰뿐이다. 컴파일러가 검색을 접은 과정의 설명은 GCC 문서의 가정과 플래그 하나의 효과에 기댄 해석이다.
+
+## 57-temporal-violations-use-after-free-and-dangling — 시간 위반 — 해제 후 사용과 매달린 포인터 (2026-12-23)
+
+### 범위
+
+- 해제한 포인터로 읽은 것(해제한 바로 뒤 · 같은 크기를 다시 받은 뒤 · 다른 크기를 받은 뒤 — 할당기의 값 · 옛 값 · 다음 주인의 값), 해제한 포인터로 쓴 것(다음 주인의 멤버 · 빈 목록의 `next` — 쓴 줄과 멈춘 줄), 이중 해제의 다섯 차례(glibc 의 캐시 검사와 fastbin 검사가 잡는 것 · 새 주인이 낀 뒤와 A-B-A 가 지나가 한 블록의 주인이 둘이 되는 것), 매달린 포인터를 만드는 꼴 넷(해제한 노드의 `next` · 옮겨진 배열의 옛 원소 · 끝난 함수의 지역 배열 원소 · 두 곳이 든 포인터), 해제된 포인터가 쓰이지 않는다는 컴파일러의 전제(사라진 저장 · 사라진 `malloc` 과 `free`), `free(p); p = NULL;` 관례의 효과 둘과 한계 둘, 도구가 놓치는 것(경고 · `-fanalyzer` · ASan 의 격리 크기 · 지역 객체 검사의 기본값).
+- 파일: `1-question.md`(10문항 — 소스는 질문마다 그 몸 안에) · `2-summary.md`(419줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합 · 새 질문 없음) · `metadata.md`.
+
+### 꼴에서 정한 것
+
+- 54 ~ 56번과 같은 꼴을 따랐다(제목 `# c/syntax/57 — …` · `## 질문` 아래 번호 한 줄 · 정리 글 300 ~ 450줄 · 별표는 핵심 줄에만).
+- 영역 목록(`languages/c/syntax/README.md`)에는 57번 줄이 이미 있었다. 줄을 더하지 않고 제목에 폴더 링크만 걸었다. 폴더 이름과 글의 제목은 작업 목록의 것(「해제 후 사용과 매달린 포인터」)을, 목록 줄의 제목(「해제 후 사용·이중 해제·댕글링」)은 있던 그대로 두었다. 목록 줄의 목표(지역 변수 주소 반환 · `free` 후 사용 · 이중 해제 · 해제 후 `NULL` 대입 관례의 효과와 한계)를 이 편의 범위로 삼았다.
+- 목록의 선수 칸은 「37, 38」이다. 작업 목록이 적은 선수(03 · 15 · 33 · 37)와 다르다 — 글은 37 · 38 을 선행으로 적었다. 03 · 15 · 33 은 이 편과 닿는 데가 없어 가리키지 않았다.
+- 형제 글들은 「댕글링」이라고 적는다. 이 편은 작업 목록의 제목대로 「매달린 포인터」를 쓰고 처음 나온 자리에서 둘이 같은 말임을 밝혔다.
+- 실패 계급의 무게(왜 정합성 도메인에서 최악인가)는 목록의 「겹침」 칸대로 `languages/c-cpp-csharp.md` 에 두고 관련 자료에서 가리키기만 했다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `languages/` · `cs/` · `playground/` 에서 「57번」 · 해제 후 사용 · 이중 해제 · 댕글링 · `use-after-free` · `double free` 를 찾았다. 이 편을 가리키며 넘긴 글이 `languages/c/syntax` 에 열 편 있었다(13 · 14 · 16 · 20 · 21 · 27 · 28 · 30 · 37 · 38).
+- `37-malloc-calloc-realloc-free` (6)절 — `free(NULL)` · 곧바로 두 번 해제한 실행(「double free detected in tcache 2」)과 ASan 의 `double-free` · `heap-use-after-free` 보고 전문 · `-Wuse-after-free` 경고. 다시 싣지 않고 가리켰다. 그 글이 「던지지 않았다」고 적은 것(다른 크기 · 다른 차례의 이중 해제, 보통 빌드에서 읽힌 값)을 (1) · (3)절이 맡았다.
+- `28-choosing-among-four-storage-durations` (5)절 — `return &local` 의 여섯 빌드, gcc 가 널을 돌려주는 기계어, 경고 둘. 다시 돌리지 않았다. (4)절은 그 글에 없는 꼴(지역 배열의 **원소**를 가리키는 포인터를 돌려줘 gcc `-O0` 의 경고가 없는 것 · 다른 호출 뒤에 값이 바뀌는 것)만 실었다.
+- `27-compound-literals` (3)절 — 블록 밖에서 읽은 복합 리터럴. (4)절에서 가리키기만 했다.
+- `cs/language/09-memory-management-models` 실험 3 — 해제한 뒤 같은 크기를 받아 낡은 포인터로 다음 주인의 데이터를 읽은 실행과 ASan 의 보고, 격리 크기의 기본값. (1)절의 `r` 줄이 같은 관찰이라 그 글을 먼저 보였다고 적고, 때를 셋으로 나눈 것과 해제한 바로 뒤의 16바이트를 더했다.
+- `cs/os/11-heap-allocation` — 덩어리와 빈 목록, tcache · fastbin 의 자리와 상수, 장애 시나리오의 이중 해제와 해제 후 사용. 할당기의 구조는 설명하지 않고 가리켰다.
+- `cs/language/20-undefined-behavior-and-memory-safety`(네 축 · 컴파일러의 추론) · `cs/security/24-memory-safety-exploits`(해제 후 사용을 공격으로 쓰는 쪽) · `38-expressing-ownership-conventions-in-code`(누가 해제하나) · `13-goto-cleanup-idiom`(정리 경로) 은 관련 자료와 본문에서 가리켰다.
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- C23 대응 공개 초안 N3220 — 6.2.4 의 2문단(수명 밖의 객체 · 수명이 끝난 뒤의 포인터 값 · 포인터 객체의 표현)과 6문단(자동 객체의 수명) · 7.24.3 의 1문단(차례와 이웃함이 unspecified · 할당된 객체의 수명) · 7.24.3.3 `free` · 7.24.3.7 `realloc` · 부록 J.2 의 (9) · (10) · (183) · (184) · 단항 `*` 의 「invalid values」 각주. <https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf>
+- glibc 2.39 `malloc/malloc.c`(태그 `glibc-2.39`) — `tcache_entry`(`next` · `key`) · `PROTECT_PTR` 과 Safe-Linking 주석 · `tcache_put` · `tcache_get_n`(`aligned_OK` 검사 · `e->key = 0`) · `_int_free` 의 캐시 쪽 이중 해제 검사와 fastbin 의 맨 위 검사 · `TCACHE_FILL_COUNT 7` · `DEFAULT_MXFAST`. <https://sourceware.org/git/?p=glibc.git;a=blob;f=malloc/malloc.c;hb=glibc-2.39>
+- GCC 13.3 문서 — C++ Dialect Options(`-Wuse-after-free` 와 수준 셋 — 이 판의 문서는 이 항목을 이 쪽에 싣는다) · Warning Options(`-Wall` 의 목록에 `-Wuse-after-free=2` · `-Wdangling-pointer=2`, `-Wdangling-pointer` 의 설명, `-Wreturn-local-addr`) · Common Function Attributes(`malloc` 속성) · Optimize Options(`-ftree-dse`) · Static Analyzer Options(`-Wanalyzer-use-after-free` · `-Wanalyzer-double-free`) · Instrumentation Options(`-fsanitize=address` · `-fsanitize-address-use-after-scope`). <https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/>
+- AddressSanitizer 의 위키(google/sanitizers) — 알고리즘 설명(해제된 메모리의 격리와 접근 금지 표시 · 「quarantine queue」) · 플래그 표(`quarantine_size_mb` 256 · `detect_stack_use_after_return` false) · UseAfterReturn(가짜 스택) · UseAfterScope. <https://github.com/google/sanitizers/wiki/AddressSanitizerAlgorithm>
+- Clang 18.1 — AddressSanitizer(Stack Use After Return 「available by default」 · `-fsanitize-address-use-after-return=`). <https://releases.llvm.org/18.1.0/tools/clang/docs/AddressSanitizer.html>
+- `mallopt(3)`(man7.org) 의 `M_PERTURB` · `malloc(3)` 의 `free()` 문단 · POSIX.1-2024 `free`(글에는 쓰지 않았다). <https://man7.org/linux/man-pages/man3/mallopt.3.html>
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: gcc 13.3.0(Ubuntu 13.3.0-6ubuntu2~24.04.2) · clang 18.1.3 · glibc 2.39 · x86-64 리눅스(커널 7.0) · `LC_ALL=C` · 기본 `-std=c17 -Wall -Wextra`.
+- 돌린 것: 해제 뒤의 때 셋(`s57a` — 네 빌드, `objdump` 의 호출 수와 `strings`) · 낡은 포인터로 쓰기 둘(`s57b` — 네 빌드, `l` 은 gcc `-O0` 200번 · `-O2` 60번) · 이중 해제 다섯 차례(`s57c` — 네 빌드) · 만드는 꼴(`s57d` — 순회 둘과 고친 순회 · `realloc` · 지역 배열, 네 빌드) · 널 대입 관례 넷(`s57e` — 네 빌드) · ASan 의 격리(`s57f` — 횟수 1 · 백만 · 이천만, `quarantine_size_mb=1`) · 질문 6번의 조각(`s57g` — gcc · clang 의 `-O0` · `-O1` · `-O2`) · 질문 10번의 연결 풀(`s57h` — 일반 네 빌드 · ASan · 고친 판은 ASan + UBSan 과 `-O2`) · 위 소스 전부의 gcc · clang 경고 수, `-fanalyzer`, gcc 의 ASan 빌드(`-O0 -g`), clang 의 ASan 빌드(`symbolize=0`) · `ASAN_OPTIONS=help=1` · `detect_stack_use_after_return=0`. 표의 칸마다 두 번 이상 돌렸다.
+- 출력에서 바꾼 것: 표는 인자마다의 출력과 종료 코드를 한 줄씩 모은 요약이다. 실행마다 달라지는 값은 `(실행마다 다른 값)` 으로 적었다. sanitizer 의 보고는 종류를 말하는 낱말만 옮겼다(주소 · 스택 추적은 싣지 않았다). 질문 글의 1 · 3 · 4 · 8번 소스는 돌린 파일에서 주석을 뺀 것이고(1번은 `f` 의 견주는 줄도 뺐다) 그 꼴로 다시 컴파일해 같은 출력을 확인했다. 질문 5번의 순회는 `free(node)` 를 곧바로 부르는 꼴로도 돌려 같았다.
+- 돌리지 않은 것: 캐시와 fastbin 밖의 큰 블록 · 다른 할당기 · 스레드 둘 이상 · 프로그램이 직접 굴리는 풀에서의 해제 후 사용 · `-Wuse-after-free=3` · Valgrind(이 PC 에 없다) · 32비트 대상 · 단계 학습 「바꾼 질문」의 답(Q4 의 둘만 돌려 확인했고 나머지는 규칙으로 적었다) · 정리 글 「문법 — 형태」의 조각.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다. 모두 「목록의 **57번 주제**」라고 글자로만 적힌 자리에 `[57번 형제](../57-temporal-violations-use-after-free-and-dangling/)` 링크를 거는 것이다.
+
+- `languages/c/syntax/37-malloc-calloc-realloc-free/2-summary.md` — 「문법 — 형태」 표의 `free(p); p = NULL;` 줄(「복사본은 못 막는다 — 목록의 57번 주제」) · 「관련 자료」.
+- `languages/c/syntax/38-expressing-ownership-conventions-in-code/2-summary.md` 의 「관련 자료」, `3-answer.md` 의 「해제 후 사용의 패턴」 줄.
+- `languages/c/syntax/28-choosing-among-four-storage-durations/2-summary.md` 의 「관련 자료」와 「실행 환경」, `3-answer.md` 의 경계 표.
+- `languages/c/syntax/27-compound-literals/2-summary.md` 의 「관련 자료」와 「실행 환경」, `3-answer.md` 의 경계 표.
+- `languages/c/syntax/16-…/2-summary.md` 의 세 자리(`return arr;`)와 `3-answer.md`, `20-…/2-summary.md` 의 세 자리와 `3-answer.md`, `13-…` · `14-…` · `21-…` · `30-…` 의 `2-summary.md` 「관련 자료」.
+- `languages/c/syntax/56-spatial-violations-out-of-bounds-and-null/2-summary.md` 들머리의 「목록의 57번(시간 위반 — 해제 후 사용)」.
+- `cs/language/20-undefined-behavior-and-memory-safety/2-summary.md` 의 「메모리 안전의 네 축」 절 — 시간 축을 코드로 보는 자리는 `languages/c/syntax/57-temporal-violations-use-after-free-and-dangling`.
+- `cs/language/09-memory-management-models/2-summary.md` 의 「수동 관리」 절과 `cs/os/11-heap-allocation/2-summary.md` 의 장애 시나리오 2 · 3 — 차례에 따라 이중 해제가 지나가는 것과 해제 뒤의 때마다 읽히는 것은 57번.
+- `cs/security/24-memory-safety-exploits/2-summary.md` 의 「관련 주제·근거」.
+- `languages/c/syntax/README.md` 의 57번 줄 선수 칸(「37, 38」)은 그대로 두었다.
+
+### 확인하지 못한 것
+
+- (2) · (3)절에서 `-O2` 의 줄이 달라진 까닭(clang `-O2` 의 `l` 이 끝까지 간 것 · `n` 의 `owner` 가 읽을 수 없는 바이트를 찍은 것 · 두 `-O2` 빌드의 `A` 가 `no` 인 것)은 기계어를 보지 않아 가르지 못했다. 글에는 관찰만 적었다.
+- (5)절의 「컴파일러가 이렇게 읽었다」는 표준의 문장과 GCC 문서의 두 문장(`malloc` 속성 · `-ftree-dse`)에 기댄 해석이다. 확인한 것은 바이너리의 `malloc` · `free` 호출 수와 `"mallory"` 문자열이 없다는 것까지이고, 어느 최적화 단계가 한 일인지는 보지 않았다. `s57g` 의 0 은 두 번씩 돌려 같았을 뿐 그 값이어야 할 까닭은 없다.
+- (2)절의 `l` 이 드물게 139 로 끝나는 것을 「정렬 검사를 우연히 통과한 경우」로 읽은 것은 소스의 검사 조건에서 끌어낸 추측이다.
+- (7)절의 9542211 과 37388 은 이 판 ASan 의 관찰이다. 격리가 먼저 들어간 것부터 푼다는 것은 위키의 「quarantine queue」라는 말에만 기댔고 구현을 보지 않았다. 블록 하나가 격리에서 차지하는 크기도 확인하지 않았다.
+- 「지역 객체 검사가 설정 없이 켜져 있다」는 이 판 gcc 의 `ASAN_OPTIONS=help=1` 출력으로만 확인했다. 위키의 표(`false`)와 다르다 — 글에 둘을 함께 적었다.
+- `MALLOC_PERTURB_=165` 로도 `is_admin` 이 7 로 남은 까닭은 캐지 않았다(「더 들어가면」에 관찰만).
+- 질문 10번에서 두 번째 `close_all()` 과 실패 경로가 139 로 끝나는 까닭(8바이트째의 `buffer` 가 할당기의 값으로 바뀌어 그것이 `free` 에 넘어간다)은 (1)절의 관찰에서 끌어낸 설명이다. 디버거로 그 값을 보지는 않았다.
+- 옛 판(C99 · C11 · C17)의 문장과 조항 번호는 원문을 열지 않아 적지 않았다. 6.2.4 · 7.24.3 은 N3220 의 번호다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 절 이름 8개가 정리 글의 제목과 글자까지 같은지 · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 질문 글의 꼴 검사(`check_question_form.py` PASS) · 영문 인용과 glibc 의 메시지가 받은 원문에 글자 그대로 있는지를 따로 대조했다.
