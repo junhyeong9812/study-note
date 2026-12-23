@@ -110,3 +110,116 @@
 ### 다른 영역에 알릴 것
 
 - 글쓴이의 홈 디렉터리 절대 경로가 `cs/` 의 다른 영역 글(algorithm 등)의 실험 출력 · 명령 예에 1,000줄쯤 있다. 이 묶음에서는 손대지 않았다 — 한꺼번에 어떻게 할지는 따로 정할 일이다.
+
+## 묶음 02 (06 ~ 10) — 2026-12-23
+
+기준: 묶음 01 의 끝(60374cc3). 검사기 `check_notes.py --all` 은 시작 전 873 PASS / 0 FAIL, 끝난 뒤에도 같다.
+
+공통으로 대조한 출처(리눅스는 v7.0 태그 · 판의 경계는 태그 둘을 견줌):
+
+- `kernel/signal.c`(v7.0 · v6.16) · `include/linux/signal_types.h` · `arch/x86/mm/tlb.c`(v6.14 · v6.15 · v7.0) · `arch/x86/include/asm/tlbflush.h` · `pgtable_types.h` · `pgtable_64_types.h` · `kernel/sched/fair.c`(v6.7 · v6.8 · v7.0) · `kernel/sched/syscalls.c`(v6.11 · v6.12) · `kernel/sched/core.c` · `deadline.c` · `sched.h` · `fs/proc/base.c`(v6.14 · v6.15 · v7.0) · `security/commoncap.c` · `arch/x86/Kconfig` · `arch/arm64/Kconfig` · `include/linux/mm_types.h`(v6.0 · v6.1 · v7.0) · `mm/mmap.c` · `mm/vma.c`
+- 커널 문서(v7.0): `sched-design-CFS.rst` · `sched-eevdf.rst` · `sched-rt-group.rst` · `sched-bwc.rst` · `sched-ext.rst` · `psi.rst` · `cgroup-v2.rst`(v7.0 과 master 204d9a62039b) · `x86_64/mm.rst` · `fsgs.rst` · `maple_tree.rst` · `sysctl/vm.rst` · `page_tables.rst` · `transhuge.rst` · `pagemap.rst`
+- 판의 경계: `allocate_global_asid` 는 v6.14 에 없고 v6.15 에 있다 · `min_deadline` 은 v6.7 에 있고 v6.8 에 없다(v6.8 의 `entity_before` 는 `deadline` 을 견준다) · `custom_slice` 는 v6.11 에 없고 v6.12 에 있다 · `REG("sched", …)` 를 감싼 `#ifdef CONFIG_SCHED_DEBUG` 는 v6.14 에 있고 v6.15 에 없다 · `mm_mt` 는 v6.0 에 없고 v6.1 에 있다.
+- man7.org: signal(7) · signal-safety(7) · sigaction(2) · sigreturn(2) · signalfd(2) · close(2) · send(2) · proc_pid_status(5) · pid_namespaces(7) · bash(1) · pthread_create(3) · clone(2) · sched(7) · mallopt(3) · madvise(2) · pkeys(7) · mmap(2) · elf(5) · pthread_attr_setguardsize(3) · arch_prctl(2) · proc_sys_kernel(5)
+- OpenJDK master: `Terminator.java` · `signals_posix.cpp` · `os.hpp` · `globals_linux_x86.hpp` · `globals_linux.hpp` · `globals.hpp` · `os_posix.cpp` · `vmError.cpp` — glibc 2.39 `malloc/malloc.c` · `malloc/arena.c` · `nptl/pthread_create.c` · `sysdeps/unix/sysv/linux/clone-internal.c` · glibc 2.41 · 2.42 `nptl/allocatestack.c` — nodejs/node `src/node.cc` · libuv `docs/src/threadpool.rst` · JEP 444 · JEP 491 · 쿠버네티스 문서 원본(`pod-lifecycle.md` · `pod-termination.md` · `manage-resources-containers.md`) · Java 25 `java` 명령 문서 · POSIX.1-2024 XCU 2장 · Redis 문서 원본(`latency.md`) · PostgreSQL "Managing Kernel Resources" · Microsoft Learn `/STACK` · Oracle "Troubleshoot System Crashes"(24) · OSTEP 6 · 7 · 8 · 9 · 10 · 13 · 15 · 16 · 18 · 19 · 20 · 26장 PDF
+- 다시 돌린 실험(리눅스 7.0.0-44, glibc 2.39, gcc 13): 막아 둔 SIGUSR1 세 번 → `ShdPnd …0200` · 핸들러 1번(실시간 시그널 34 는 3번) · `yes | head -1` → `141 0` · `kill -TERM` / `-9` / `-SEGV` → 143 / 137 / 139 · 같은 CPU 의 nice 0 대 nice 5 → CPU 시간 5.51 s 대 1.81 s(75.3%) · 널 읽기 → `SEGV_MAPERR` · 문자열 상수 쓰기 → `SEGV_ACCERR` · `MADV_GUARD_INSTALL` 가드 접근 → `SEGV_MAPERR` · 1 MB 블록의 해제 뒤 읽기 → `SEGV_MAPERR`, 64바이트는 죽지 않음 · 64 MB `mmap` 뒤 present 0 → 절반 쓴 뒤 8192, 첫 항목 `0x8180000000000000` · 256 MB 를 건드릴 때 minor fault 65,536(4 KB) 대 128(THP). 글의 값과 모두 같았다. 시간 값(µs · ns) · `vmstat` · 슛다운 수 · 핸들러 안 `malloc` 의 데드락 · `ulimit -u` 실험은 다시 돌리지 않고 읽어서 대조했다.
+
+### 06-signals
+
+본 것: `2-summary.md` 386줄 · `1-question.md` 19줄 · `3-answer.md` 109줄 · `4-study.md` 254줄(합 768줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:385 | 낡음 | 근거 목록의 쿠버네티스 줄 "SIGTERM/STOPSIGNAL → 유예(기본 30초) → SIGKILL <…/pod-lifecycle/>" → "SIGTERM → 유예(기본 30초) → SIGKILL <…/pod-lifecycle/> · 이미지의 `STOPSIGNAL`과 단계별 흐름은 따로 떨어진 "Termination of Pods" 쪽에 있다 <…/pod-termination/>" | 문서가 그 사이 나뉘었다. 지금의 `pod-lifecycle.md` "Termination of Pods" 절은 SIGTERM → 유예 → KILL 만 적고 "For the full termination process — including custom stop signals, … see Termination of Pods"로 넘긴다. "Many container runtimes respect the `STOPSIGNAL` value defined in the container image"와 "The default `terminationGracePeriodSeconds` setting is 30 seconds"는 `pod-termination.md` 에 있다. <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/> | 고침 |
+| `2-summary.md`:113 | 이해 | (없음) → "(d)의 *트램펄린*(signal trampoline)은 `sigreturn(2)`을 부르는 작은 유저 공간 코드다. 커널이 핸들러의 복귀 주소를 이 코드로 맞춰 두기 때문에, 핸들러가 return하면 커널로 다시 들어간다(signal(7), sigreturn(2))." 한 줄을 더함 | 그림과 질문 4 · 정답 4 가 "트램펄린"을 쓰는데 정리 글에 풀이가 없었다. signal(7) (2): "configures the return address for that function to point to a piece of user-space code known as the signal trampoline" · (5): "The signal trampoline calls sigreturn(2)". | 고침 |
+| `3-answer.md`:57 · `4-study.md`:141 | 구조 | 제안: 정답 4 와 정답의 요소가 "(`SA_ONSTACK`이면 대체 스택)"을 적는데 정리 글에는 없다 — 정리 글의 전달 그림 아래에 한 줄을 더하거나 정답 쪽 괄호를 뺀다. | signal(7) (1.2) 와 맞는 내용이라 틀리지는 않았다. 채점의 요소가 정리 글 밖의 낱말에 걸려 있다. | 제안 |
+| `1-question.md`:7 | 구조 | 제안: 질문 3 의 "셋 중 무엇을 할 수 없나"는 앞 문장이 블록 · 무시 둘만 들어 "셋"(잡기 · 막기 · 무시)이 무엇인지 드러나지 않는다 — "잡기 · 막기 · 무시 가운데"로 풀어 쓴다. | 정리 글의 "잡거나 막거나 무시할 수 없다"를 읽으면 풀 수 있어 질문의 글은 고치지 않았다(불변식 2). | 제안 |
+| `2-summary.md`:386 | 사실 | CS:APP 3판 8.5 의 절 번호(8.5.3 ~ 8.5.6) | 책 원문을 열 수 없었다. | 확인하지 못함 |
+
+- 대조해 맞은 것: `sig_ignored()` 의 "Blocked signals are never ignored" · `prepare_signal()` · `legacy_queue()` · `__send_signal_locked()` 의 `sig >= SIGRTMIN && info->si_code != SI_USER` → `-EAGAIN` 과 "silent loss of information" 갈래(v6.16 과 v7.0 이 같은 줄) · `struct sigpending { list; signal; }` · signal(7) 의 "Execution of signal handlers" (1) ~ (5) · "less portable" · "Standard signals do not queue" · "chooses an arbitrary thread" · `SO_RCVTIMEO` 목록 · fork/execve 의 세 문장 · signal-safety(7) 의 "all of whose functions are not async-signal-safe" 와 `errno` · pid_namespaces(7) 의 "Only signals for which the "init" process has established a signal handler …" 와 조상의 SIGKILL · SIGSTOP · close(2) 의 EINTR 풀이(지금 판은 POSIX.1-2024 가 HP-UX 쪽을 표준으로 삼았고 리눅스는 바꿀 계획이 없다고 덧붙였다 — 글의 결론과 같다) · send(2) `EPIPE` · `MSG_NOSIGNAL` · bash(1) "128+N" · POSIX XCU 2.8.2 "greater than 128" · `Terminator.java` 의 `Shutdown.exit(sig.getNumber() + 0200)` · `signals_posix.cpp` 의 "Ignore SIGPIPE and SIGXFSZ" · `node.cc` 의 `(nr == SIGPIPE || nr == SIGXFSZ) ? SIG_IGN : SIG_DFL` · glibc 2.39 `__libc_malloc` 의 `SINGLE_THREAD_P` 갈래 · Java 25 `-Xrs` 의 SIGINT · SIGTERM · SIGHUP · SIGQUIT.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 07-threads-and-context-switch
+
+본 것: `2-summary.md` 295줄 · `1-question.md` 19줄 · `3-answer.md` 93줄 · `4-study.md` 188줄(합 595줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:91 | 이해 | "lazy TLB 상태에서" → "lazy TLB 상태(커널 스레드가 도는 동안 앞 task의 주소 공간을 그대로 얹어 두고, 그사이의 TLB 무효화 통지는 받지 않던 상태)에서" · "전역 ASID로" → "전역 ASID(아래)로" | 풀이 없이 나온 용어. v7.0 `tlb.c` `prev == next` 갈래: "Even in lazy TLB mode, the CPU should stay set in the mm_cpumask. The TLB shootdown code can figure out from cpu_tlbstate_shared.is_lazy whether or not to send an IPI" · "TLB contents went out of date while we were in lazy mode". | 고침 |
+| `2-summary.md`:98 | 이해 | "동적 ASID 슬롯 6개" → "동적 ASID(address space ID — TLB 항목이 어느 주소 공간의 것인지 가르는 번호) 슬롯 6개" | 풀이 없이 나온 줄임말(풀이는 10번에 있다). | 고침 |
+| `2-summary.md`:126 | 이해 | "(IPI, 유휴 상태 탈출)" → "(IPI — CPU가 다른 CPU에 보내는 인터럽트 — 와 유휴 상태 탈출)" | 풀이 없이 나온 줄임말. | 고침 |
+| `2-summary.md`:128 | 이해 | "작업 집합이 클수록" → "작업 집합(스레드가 한동안 되풀이해 건드리는 메모리 범위)이 클수록" | working set 의 직역이 풀이 없이 쓰였다(질문 6 의 정답도 이 낱말에 기댄다). | 고침 |
+| `2-summary.md`:249 | 구조 | 제안: "현재 task 수 + 60으로 낮추고 … 61개를 만든 뒤" — 한도보다 하나 많은 까닭을 한 구절로 적는다(task 수를 센 명령 자신이 수에 들어갔다가 빠졌을 수 있다). | 실험 기록이라 고치지 않았다. 다시 돌리지 않았다. | 제안 |
+| `2-summary.md`:294 | 사실 | CS:APP 3판 8.2.5 · 12.3 의 절 번호 | 책 원문을 열 수 없었다. | 확인하지 못함 |
+
+- 대조해 맞은 것: glibc 2.39 `clone_flags`(아홉 플래그) · `__clone_internal` 의 `clone3` → `ENOSYS` 면 `clone` · pthread_create(3) 의 `RLIMIT_STACK` · "2 MB on most architectures" · `EAGAIN` 세 한도 · `ThreadStackSize 1024` · `UseContainerSupport true` · `OS_NATIVE_THREAD_CREATION_FAILED_MSG` 의 문장 · `context_switch()` 의 `switch_mm_irqs_off` · `tlb.c` "Not actually switching mm's" · `TLB_NR_DYN_ASIDS 6` · 전역 ASID 가 v6.15 부터 · `__switch_to_asm` 의 push 여섯과 `TASK_threadsp` · `__schedule()` 의 `nivcsw` / `nvcsw` 고르기 · proc_pid_status(5) 의 2.6.23 · OSTEP 26 "the register state of T1 must be saved …" 와 "the address space remains the same" · OSTEP 6 의 1996년 6 µs · JEP 444 "The vast majority of blocking operations …" · "many filesystem operations" · `Object.wait()` · JEP 491(Release 24, `Object.wait()` 언마운트) · libuv "Its default size is 4" · sched-eevdf.rst "deferred dequeue" · cgroup-v2 `pids.max` 의 `-EAGAIN` · 0x801000 = 8 MiB + 4 KiB · 3.9 µs / 2 ≈ 2 µs · 8.0 / 3.9 ≈ 2배.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 4 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 08-cpu-scheduling
+
+본 것: `2-summary.md` 297줄 · `1-question.md` 19줄 · `3-answer.md` 94줄 · `4-study.md` 206줄(합 616줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:124 | 이해 | "데드라인 task 승인 제어에만 쓰인다" → "데드라인 task 승인 제어(새 데드라인 task를 받아 줄 여유가 있는지 따지는 검사)에만 쓰인다" | admission control 의 직역이 풀이 없이 쓰였다. sched-rt-group.rst: "this only serves for admission control of deadline tasks". | 고침 |
+| `2-summary.md`:216 | 이해 | "PSI의 `some`은" → "PSI(pressure stall information — task가 자원을 기다리느라 멈춘 시간을 재는 커널 통계)의 `some`은" | 풀이 없이 나온 줄임말. | 고침 |
+| `2-summary.md`:158 | 구조 | 제안: "limit이 `cpu.max`의 어떤 값으로 적히는지는 … 확인하지 못했다 [?]" — kubelet 소스(`pkg/kubelet/cm/helpers_linux.go` `MilliCPUToQuota`: period 100 ms 에 밀리코어 비례의 quota)로 채울 수 있다. | 함수의 머리 주석까지만 읽었고 런타임이 그 값을 `cpu.max` 에 적는 자리는 열지 않아 글을 고치지 않았다. | 제안 |
+
+- 대조해 맞은 것: OSTEP 7 의 110 · 50 · 103.33 · "((120−0)+(20−10)+(30−10))/3" · "roughly 10% of time" · OSTEP 8 의 규칙 다섯(Rule 4 "regardless of how many times it has given up the CPU") · OSTEP 9.7 · 10 의 SQMS · MQMS · `sched_prio_to_weight`(3121 · 1024 · 820 · 335 · 15) · "10% effect" · 1.25 · sched-design-CFS.rst(2.6.23 · "leftmost") · sched-eevdf.rst(6.6 · lag · `sched_setattr`) · v7.0 `fair.c` 의 "augmented RB-tree … sorted on deadline, but also functions as a heap based on the vruntime" · v6.7 의 `vruntime` 정렬 + `min_deadline` · `normalized_sysctl_sched_base_slice = 700000ULL` · `1 + ilog2(min(cpus, 8))` · `sched_init_dl_servers` 의 50 ms / 1000 ms · `cpu.max` 기본 "max 100000" · `cpu.max.burst` 기본 "0" · master 의 `cgroup_set_bandwidth` 문장(v7.0 태그에는 아직 "only processes under the fair-class scheduler") · `cpu.stat` 의 다섯 값이 "when the controller is enabled" · psi.rst "CPU full is undefined at the system level … set to zero" · sched-ext.rst 의 `SCX_OPS_SWITCH_PARTIAL` · sched(7) 의 `SCHED_IDLE`("lower even than a +19 nice value") · autogroup · "overrides the effect of autogrouping" · 쿠버네티스 "`cpu` limits are enforced by CPU throttling" · "The CPU request typically defines a weighting" · `sched.h` 의 `double_rq_lock`. 정답 · 바꾼 질문의 계산(14초 · 76.7 · 43.3 · 55.5% · 25 ms · 12.5%)도 다시 셈해 맞았다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 09-address-space
+
+본 것: `2-summary.md` 271줄 · `1-question.md` 19줄 · `3-answer.md` 92줄 · `4-study.md` 198줄(합 580줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:260 ~ 261 | 사실 | 근거 목록에서 `mm.rst` 줄에는 링크가 없고, `commoncap.c` · `sysctl/vm.rst` 줄 끝에 `…/arch/x86/x86_64/mm.html` 이 붙어 있었다 → `mm.html` 을 `mm.rst` 줄로 옮기고, `vm.rst` 줄에는 `https://docs.kernel.org/admin-guide/sysctl/vm.html` 을 붙임 | 링크가 가리키는 문서와 그 줄의 내용이 엇갈렸다. `mmap_min_addr` 는 `Documentation/admin-guide/sysctl/vm.rst` 에 있고(586줄), 128 TB · 64 PB 는 `x86_64/mm.rst` 에 있다. 두 주소 모두 200 으로 열린다. | 고침 |
+| `4-study.md`:21 | 이해 | "앞 절에서 본 VMA 목록" → "앞의 지도 절에서 본 VMA 목록" | VMA 는 바로 앞 절(세그먼테이션)이 아니라 세 절 앞(실제 지도)에서 나온다. | 고침 |
+| `2-summary.md`:57 | 이해 | "ASLR이다" → "ASLR(address space layout randomization — 영역의 위치를 실행마다 무작위로 바꾸는 보호 기법)이다" | 풀이 없이 나온 줄임말. | 고침 |
+| `2-summary.md`:56 | 이해 | "별도 arena에서" → "별도 arena(할당기가 스레드들에 나눠 주는 힙 덩어리, 11번)에서" | 풀이 없이 나온 용어 · 풀이는 뒤 주제(11번)에 있다. | 고침 |
+| `2-summary.md`:105 | 이해 | "유저 공간 TLS는" → "유저 공간 TLS(스레드 지역 저장소)는" | 이 글에서 풀이 없이 나온 줄임말. fsgs.rst: "The FS segment is commonly used to address Thread Local Storage (TLS)". | 고침 |
+| `2-summary.md`:155 | 이해 | "`smaps_rollup`의 PSS로 본다" → "`smaps_rollup`의 PSS(공유 페이지를 함께 쓰는 프로세스 수로 나눠 센 실사용량)로 본다" | 풀이 없이 나온 줄임말(07번 263줄에도 풀이 없이 나온다 — 그쪽은 손대지 않았다). | 고침 |
+| `3-answer.md`:64 | 구조 | 제안: 정답 6 의 "glibc 2.41까지는 가드가 `PROT_NONE` 매핑이라 스레드 스택 오버플로가 `SEGV_ACCERR`, 2.42+ · 6.13+ 는 `SEGV_MAPERR`"가 정리 글 본문에는 없고 근거 목록에만 있다 — 「리눅스가 주소 하나를 판정하는 법」의 예외 줄에 한 구절로 옮긴다. | 내용은 glibc 2.41 · 2.42 `allocatestack.c` 와 맞다(2.41 에는 `MADV_GUARD_INSTALL` 이 없고 2.42 의 `setup_stack_prot` 은 그것을 먼저 쓰고 실패하면 `PROT_NONE`). | 제안 |
+| `2-summary.md`:270 | 사실 | CS:APP 3판 9.2 · 9.7.2 · 9.11 의 절 번호 | 책 원문을 열 수 없었다. | 확인하지 못함 |
+
+- 대조해 맞은 것: `mm.rst` 의 `0000000000000000 … 00007fffffffefff ~128 TB` · 비정규 구멍 · "from 0.125 PB to 64 PB" · "48- and 57-bit virtual addresses" · mallopt(3) "The initial value of the threshold is 128*1024" 와 동적 조정 · proc_sys_kernel(5) `randomize_va_space` 2 = 힙까지 · `default VMSPLIT_3G`(`depends on X86_32`) · Microsoft "the default stack size is 1 MB" · OSTEP 13 의 세 목표 · 15 의 dynamic relocation · 16 의 32K/2K · 34K/3K · 28K/2K 와 "The term segmentation fault or violation arises from …" · fsgs.rst "The GS segment has no common use" · sigaction(2) 의 `SEGV_MAPERR` · `SEGV_ACCERR` · `SEGV_PKUERR` · madvise(2) `MADV_GUARD_INSTALL (since Linux 6.13)` · `cap_mmap_addr()` 의 `CAP_SYS_RAWIO` · `mm_mt` 가 v6.1 부터 · maple_tree.rst "a B-Tree data type which is optimized for storing non-overlapping ranges" · `expand_stack()` 은 v7.0 에서도 `mm/mmap.c` 에 있다(`expand_downwards` 는 `mm/vma.c`) · `ImplicitNullChecks` · `CreateCoredumpOnCrash true` · `os::abort` 의 `::abort()` · `vmError.cpp` 의 `os::abort(CreateCoredumpOnCrash)` 와 "# Problematic frame:" · Oracle 문서의 원인 목록.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 5 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 10-paging-and-tlb
+
+본 것: `2-summary.md` 305줄 · `1-question.md` 19줄 · `3-answer.md` 85줄 · `4-study.md` 207줄(합 616줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `4-study.md`:62 | 이해 | 힌트 Q5 "앞 절에서 본 칸의 비트 하나로" → "앞에서 본 페이지 테이블 칸의 비트 하나로" | Q5 가 붙은 절(TLB)의 바로 앞 절은 요구 페이징이고, 거기의 present 는 pagemap 항목의 63번 비트다. 페이지 테이블 칸의 Present 비트는 두 절 앞(PTE에 든 것)에서 나온다. | 고침 |
+| `2-summary.md`:105 | 이해 | "Rowhammer 공격 방지다" → "Rowhammer 공격(메모리 칸을 되풀이해 건드려 물리적으로 이웃한 칸의 비트를 뒤집는 공격) 방지다" | 풀이 없이 나온 이름. pagemap.rst: "Reason: information about PFNs helps in exploiting Rowhammer vulnerability." | 고침 |
+| `2-summary.md`:168 | 이해 | "dTLB 미스를" → "dTLB(데이터 접근용 TLB) 미스를" | 풀이 없이 나온 줄임말. | 고침 |
+| `3-answer.md`:29 | 구조 | 제안: 정답 3 의 넷째 경우("VMA 밖이라 애초에 매핑이 없는 주소")가 정리 글의 89줄(세 경우)과 정답의 요소에는 없다 — 정리 글에 넷째를 더하거나 정답에서 뺀다. | 틀린 말은 아니다(매핑이 없는 주소는 걸어 내려가도 Present 인 칸이 없다). 정리 글과 정답의 가짓수가 어긋난다. | 제안 |
+| `2-summary.md`:304 | 사실 | CS:APP 3판 9.6 · 9.6.2 · 9.6.3 · 9.7.1 의 절 번호 | 책 원문을 열 수 없었다. | 확인하지 못함 |
+
+- 대조해 맞은 것: `_PAGE_BIT_*`(0 · 1 · 2 · 3 · 4 · 5 · 6 · PSE 7 · PAT 7 "on 4KB pages" · GLOBAL 8 · PKEY 59 ~ · NX 63) · `PTRS_PER_PGD/PUD/PMD/PTE 512` · `P4D_SHIFT 39` · `PUD_SHIFT 30` · `PMD_SHIFT 21` · page_tables.rst 의 pfn · 접기 · "the *pte* is the lowermost page *table*, not a page table *entry*" · `struct mm_struct` 의 pgd · pagemap.rst 의 비트 55 · 56 · 63 과 4.2 의 PFN 가림 · `0x8180000000000000` = 비트 63 · 56 · 55 · transhuge.rst 의 두 이점("single page fault for each 2M virtual region … 512 times") · "will stall on allocation failure" · "may end up allocating more memory resources" · `flush_tlb_multi` · `TLB_NR_DYN_ASIDS 6` · `UseTransparentHugePages`("Use MADV_HUGEPAGE for large pages") · arm64 Kconfig 의 세 페이지 크기 · Redis 문서의 세 단계("causing the copy on write of almost the whole process memory")와 `echo never` — 5.8 이라는 판은 Redis 문서가 아니라 글이 커밋 3917c80280c9 로 댄 것이다(묶음 01 에서 확인) · PostgreSQL "Using huge pages reduces overhead …" · OSTEP 19(hardware- / software-managed · ASID) · 20(4MB · 20.4 Inverted Page Tables). 계산(4 MB · 512 GB · 8 MB · 4 GB · 80,000 · 160,000 · 2.89배 · 18.2% · 64 MB × 500 = 32 GB · 바꾼 질문의 1 MB · 3,200 MB · 32 KB · 262,144 대 512)도 다시 셈해 맞았다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 02 의 합
+
+- 본 줄: 3,175줄(주제 다섯 × 네 파일).
+- 고친 것: 사실 1 · 질문정답 0 · 낡음 1 · 이해 15 · 문장 0. 제안 6 · 확인하지 못함 4(모두 CS:APP 의 절 번호).
+- 질문의 글(`1-question.md`)은 한 글자도 고치지 않았다.
+- 불변식 1 의 기계 확인: 주제 다섯 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 10 · 10 · 10)와 정답 제목 수가 `origin/main` 과 같고, 파일 목록이 같다.
+- 검사: `notes-check.yml` 의 명령 넷 통과(검사기 테스트 335 · 동기화 스크립트 테스트 35 · `check_notes.py --all` 873 PASS / 0 FAIL · `gen_area_readme.py --check`).
+
+### 다음 묶음이 알아야 할 것 (묶음 02 뒤)
+
+- 이 다섯 주제도 수치 · 소스 이름 · 판의 경계는 모두 맞았다. 어긋남은 **근거 목록의 링크가 옆 줄의 문서를 가리키는 꼴**(09)과 **밖의 문서가 그 사이 나뉜 꼴**(06 의 쿠버네티스 문서 — 절이 딴 쪽으로 옮겨졌다)에서 나왔다. 근거 목록은 줄마다 링크의 끝 경로와 그 줄의 문서 이름을 견준다.
+- `4-study.md` 의 "앞 절에서 본 …"은 절의 차례를 세어 본다(09 · 10 에서 두세 절 앞을 가리켰다). 정답에만 있는 곁가지(06 의 `SA_ONSTACK` · 09 의 glibc 가드 · 10 의 넷째 경우)는 제안으로 남겼다.
+- CS:APP 의 절 번호는 이 영역 내내 열지 못한다 — 주제마다 "확인하지 못함" 하나로 적는다. 쿠버네티스 · Redis 문서는 웹 쪽보다 저장소의 원본 글(`kubernetes/website` · `redis/docs`)이 글자 대조에 낫다.
+
+### 다른 영역에 알릴 것 (묶음 02)
+
+- 쿠버네티스의 "Termination of Pods"가 `pod-lifecycle` 에서 `pod-termination` 쪽으로 나뉘었다. `STOPSIGNAL` · 종료 절차를 `pod-lifecycle` 링크로 댄 다른 영역의 글(ops-patterns 의 graceful shutdown 등)이 있으면 같은 손질이 든다.
