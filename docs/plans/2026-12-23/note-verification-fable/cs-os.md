@@ -676,3 +676,120 @@
 - 이 묶음의 어긋남은 **라이브러리의 큰 판이 올라가며 기본 동작이 바뀐 것**(Netty 4.1 → 4.2)과 **글이 "man 은 이렇게 적지만 소스는 다르다"고 적어 둔 곳을 그 사이 man 이 따라잡은 것**(pipe(7) 의 2페이지 · execve(2) 의 문장)에서 나왔다. 근거 목록에 가지 이름(4.1 · v1.x)이 박힌 줄은 다음 가지의 같은 파일을 한 번 받아 본다. 36번은 Netty 를 다시 다룬다.
 - `fs/eventpoll.c` 는 v7.0 뒤 master 에서 개요 주석이 새로 쓰였다 — 글이 master 를 링크하고 따옴표로 옮긴 문장은 태그가 아니라 master 에서 찾는다.
 - 버그 사이트(bugs.openjdk.org)가 열리지 않으면 판의 경계는 `openjdk/jdk` · `jdk11u` · `jdk8u` 의 태그 둘에서 파일이나 낱말이 있는지로 확인할 수 있다. `4-study.md` 의 "앞 절"은 이 묶음에서도 다섯 곳이 두세 절 앞을 가리켰다(28 · 30).
+
+## 묶음 07 (31 ~ 35) — 2026-12-23
+
+기준: `origin/main` a6b11ef7 (작업 트리의 앞 커밋 7f77355b 위에서 이었다). 검사기 `check_notes.py --all` 은 시작 전 873 PASS / 0 FAIL, 끝난 뒤에도 같다.
+
+공통으로 대조한 출처(받아 둔 원문은 저장소에 싣지 않았다):
+
+- 리눅스 v7.0 태그: `kernel/sched/loadavg.c` · `include/linux/sched/loadavg.h` · `kernel/sched/core.c` · `kernel/fork.c` · `include/linux/sched.h` · `fs/proc/stat.c` · `Documentation/accounting/psi.rst` · `Documentation/admin-guide/sysctl/kernel.rst` · `Documentation/admin-guide/md.rst` · `Documentation/driver-api/md/raid5-ppl.rst` · `raid5-cache.rst` · `drivers/md/raid5.c` · `include/linux/raid/pq.h` · `Documentation/filesystems/ext4/checksums.rst` · `fs/btrfs/ioctl.c` · `fs/btrfs/inode.c` · `Documentation/networking/tls.rst` · `msg_zerocopy.rst` · `Documentation/virt/kvm/x86/msr.rst` · `arch/x86/include/asm/cpufeatures.h`. `include/linux/raid/pq.h` 는 v6.8 · v6.12 · v7.1 · v7.2 · v7.3 · master 도 받아 견주었다.
+- man7.org 의 man 페이지: vmstat(8) · iostat(1) · mpstat(1) · top(1) · strace(1) · proc_loadavg(5) · proc_stat(5) · md(4) · chattr(1) · sendfile(2) · splice(2) · io_uring(7) · io_uring_setup(2) · io_uring_enter(2).
+- OSTEP: 38장(`file-raid.pdf`) · 43장(`file-lfs.pdf`) · 45장(`file-integrity.pdf`) · 부록 B(`vmm-intro.pdf`).
+- Gregg 의 "The USE Method" · "Linux Load Averages: Solving the Mystery" · Netflix 의 60초 글 — Axboe 의 "Efficient IO with io_uring"(v0.4) — Linux Journal 6345 — Google Security Blog 의 kCTF 글 — Robin · Irvine 의 논문 — kernelnewbies 의 2.6.20 · 5.1 · 6.6 — WD Red Plus 제품 브리프.
+- btrfs-progs 저장소의 문서 원본(`ch-checksumming.rst` · `ch-scrub-intro.rst`) — PostgreSQL 17 · 18 · current(지금은 19) 의 initdb 문서 — nginx `CHANGES` — OpenSSL 3.0 의 `SSL_write.pod` — moby PR #46762 — libuv v1.x 의 ChangeLog · `src/unix/linux.c` — OpenJDK jdk17u · jdk18u · jdk21u 의 `osThread.cpp` 와 jdk17u · jdk19u 의 `FileChannelImpl.c` · jdk20u · jdk21u 의 `FileDispatcherImpl.c` — util-linux 의 `lscpu.c`.
+
+다시 돌린 실험(저장소 밖 임시 자리 · 리눅스 7.0 · gcc 13.3 · e2fsprogs 1.47.0 · Python 3):
+
+- 33번: `balance=1000` / `balance=9000` 의 CRC-32(`0x6afabbf4` · `0x5a8af035`)와 SHA-256 앞 8바이트(`bec355d7b18e77ec` · `7ea085b0d093021e`) · 두 값의 차이가 1비트 — 16 MiB ext4 이미지에서 데이터 블록 1바이트를 바꾸면 `debugfs cat` 이 `balance=9000` 을 조용히 돌려주고 `e2fsck -fn` 이 exit 0 · inode 12 의 1바이트를 바꾸면 `Inode checksum does not match inode` 와 `Inode 12 passes checks, but checksum does not match inode.`(exit 4). 글과 같다.
+- 34번: 1 MiB 를 매핑한 뒤 `ftruncate(fd, 0)` → 파일로의 `write` 는 `-1 EFAULT`, 매핑을 직접 읽으면 `Bus error`(exit 135). 글과 같다.
+- 계산을 다시 했다: 32번의 12 TB × 8 = 9.6×10¹³비트 · 바꾼 질문의 40 TB ≈ 3.2×10¹⁴비트(3.2회) · 13 mod 4 · 23 mod 5 · 빼기 패리티 둘 — 33번의 8 / 4096 = 0.195% — 35번의 3.1 / 0.13 ≈ 24배 · (4+1)×(4+1)−1 = 24 · 35 · 19.
+- 다시 재지 않은 것: 31번의 `strace` 오버헤드(dd bs=1) · vfork 의 D 상태 · 34번의 128 MB 루프백 전송 표 · raw io_uring · seccomp 로 막은 Node — 35번의 최소 KVM 프로그램(VM exit 수와 비용). 읽어서 앞뒤만 견주었다.
+
+### 31-os-observability-tools
+
+본 것: `2-summary.md` 261줄 · `1-question.md` 18줄 · `3-answer.md` 74줄 · `4-study.md` 219줄(합 572줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:123 | 이해 | "PSI(`/proc/pressure/{cpu,memory,io}`)" → "PSI(Pressure Stall Information, `/proc/pressure/{cpu,memory,io}`)" | 풀이 없이 나온 줄임말. 커널 문서 psi 의 제목 "PSI - Pressure Stall Information". | 고침 |
+| `2-summary.md`:120 | 이해 | "가능하면 eBPF 계열(…)로 대신한다" → "eBPF(커널 안에서 검증된 작은 프로그램을 돌려, 대상을 멈추지 않고 이벤트를 모으는 장치) 계열(…)" | 풀이 없이 나온 낱말. 바로 앞 문장이 ptrace 의 정지 비용을 말하므로 무엇이 다른지가 있어야 "대신한다"가 이어진다. | 고침 |
+
+- 대조해 맞은 것: `loadavg.c` 의 "The global load average is an exponentially decaying average of nr_running + nr_uninterruptible" · `avenrun[n] = avenrun[0] * exp_n + nr_active * (1 - exp_n)` · `calc_load_fold_active` 의 `nr_active = this_rq->nr_running - adjust; nr_active += (long)this_rq->nr_uninterruptible;` · 전역 `calc_load_tasks` · `avenrun` — `loadavg.h` 의 `LOAD_FREQ (5*HZ+1)` · `EXP_1 1884` · `EXP_5 2014` · `EXP_15 2037` — `fs/proc/stat.c` 의 `procs_blocked` = `nr_iowait()` — `core.c` 의 `sched_contributes_to_load`(`TASK_UNINTERRUPTIBLE` 이고 `TASK_NOLOAD` · `TASK_FROZEN` 이 아닐 때) — `sched.h` 의 `TASK_KILLABLE (TASK_WAKEKILL | TASK_UNINTERRUPTIBLE)` — `fork.c` 의 `TASK_KILLABLE|TASK_FREEZABLE` — proc_loadavg(5) 의 "the number of jobs in the run queue (state R) or waiting for disk I/O (state D) averaged over 1, 5, and 15 minutes" — vmstat(8) 의 "The first report produced gives averages since the last reboot … The process and memory reports are instantaneous in either case" · "b: The number of processes blocked waiting for I/O to complete" — iostat(1) 의 `%util`("Device saturation occurs when this value is close to 100% for devices serving requests serially. But for devices serving requests in parallel, such as RAID arrays and modern SSDs, this number does not reflect their performance limits") · `-y` — strace(1) 의 `--seccomp-bpf`("has no effect unless -f/--follow-forks is also specified … not applicable to processes attached using -p/--attach option") — psi 문서의 "CPU full is undefined at the system level, but has been reported since 5.13, so it is set to zero for backward compatibility" — sysctl 문서의 `perf_event_paranoid`("The default value is 2") — `osThread.cpp` 의 `nid=0x%x`(jdk17u)와 10진 `nid=`(jdk18u · jdk21u) — Gregg 의 USE 정의 셋("the average time that the resource was busy servicing work" · "the degree to which the resource has extra work which it can't service, often queued" · "the count of error events") · 1993년 Urlichs 의 패치와 "system load averages" · 60초 글의 명령 열의 차례.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 32-raid
+
+본 것: `2-summary.md` 279줄 · `1-question.md` 19줄 · `3-answer.md` 78줄 · `4-study.md` 195줄(합 571줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:96 | 낡음 | "커널 인터페이스는 `raid6_gen_syndrome`·`raid6_recov_2data`다(include/linux/raid/pq.h)" → 괄호에 "7.2부터의 이름이다. 7.1까지는 `raid6_call.gen_syndrome`·`raid6_2data_recov`였다"를 더함 | `include/linux/raid/pq.h` 를 태그로 견줌: v6.8 · v6.12 · v7.0 · v7.1 에는 `struct raid6_calls` 의 `void (*gen_syndrome)(int, size_t, void **);` 와 `extern void (*raid6_2data_recov)(…)` 가 있고 글의 두 이름은 없다. v7.2 · v7.3 · master 에는 `void raid6_gen_syndrome(int disks, size_t bytes, void **ptrs);` · `void raid6_recov_2data(…)` 가 있다. 글의 재현 환경(7.0)에서는 글의 이름이 없다. <https://github.com/torvalds/linux/blob/v7.2/include/linux/raid/pq.h> | 고침 |
+| `2-summary.md`:97 | 사실 | "평소·디스크 1개 고장 때 성능은 RAID5와 비슷하고" → "RAID5보다 조금 낮지만 비슷하고" | md(4) RAID6: "The performance for RAID6 is slightly lower but comparable to RAID5 in normal mode and single disk failure mode. It is very slow in dual disk failure mode, however." — 글의 요약이 원문보다 좁았다. <https://man7.org/linux/man-pages/man4/md.4.html> | 고침 |
+| `2-summary.md`:145 | 이해 | "쓰던 구간만 resync한다" → "resync(데이터와 패리티·사본을 다시 맞추는 일)한다" | 풀이 없이 처음 나온 낱말(뒤의 장애 시나리오 2 · 정답 7 도 쓴다). | 고침 |
+| `2-summary.md`:212 | 이해 | "읽을 수 없는 섹터(LSE·URE)" → "(LSE, 데이터시트의 말로는 URE — unrecoverable read error, 복구 불가 읽기 오류)" | 장애 시나리오 1 의 제목과 정답 6 의 제목이 URE 를 쓰는데 풀이가 없었다. 본문 125줄이 같은 것을 "복구 불가 읽기 오류율"로 적는다. | 고침 |
+| `2-summary.md`:217 | 이해 | "핫 스페어를 둬" → "핫 스페어(미리 꽂아 두어 고장이 나면 바로 재구축에 들어가는 예비 디스크)를 둬" | 풀이 없이 나온 낱말(115줄의 그림에도 나온다). | 고침 |
+
+- 대조해 맞은 것: OSTEP 38.2(fail-stop) · 38.4(청크) · 38.5(RAID-10 · RAID-01 · consistent-update problem) · 38.6 의 식 38.1(`Pnew = (Cold ⊕ Cnew) ⊕ Pold`) · Figure 38.7 의 배치(0 1 2 3 P0 / 5 6 7 P1 4 / 10 11 P2 8 9) · Figure 38.8 의 표(용량 · "1 (for sure) N/2 (if lucky)" · 랜덤 읽기 N·R / N·R / (N−1)·R / N·R · 랜덤 쓰기 N·R / (N/2)·R / R/2 / (N/4)·R · 쓰기 지연 T / T / 2T / 2T) · 43.13 의 "on parity-based RAIDs, such as RAID-4 and RAID-5, they avoid the small-write problem entirely" · 45.1 의 "Disk scrubbing is useful (most LSEs were found this way)" · 45.2 의 RAID-DP — md(4) 의 RAID6("requires N+2 drives to store N drives worth of data") · SCRUBBING AND MISMATCHES(읽기 오류는 "correct data to be found from other devices and to be written back to the faulty device" · `check` 는 "simply recorded" · `repair` 는 "For RAID5/RAID6 new parity blocks are written. For RAID1/RAID10, all but one block are overwritten with the content of that one block" · "128 could simply mean that a single 64KB check found an error") · `speed_limit_min` 의 기본 1000 — `md.rst` 의 "md will normally refuse to start such an array" · `mdadm --assemble --force` · `md-mod.start_dirty_degraded=1` · `sync_speed_min` / `max`(kibibytes-per-second) — `raid5-ppl.rst` 의 "Such condition is known as the RAID5 Write Hole. Because of this, md by default does not allow starting a dirty degraded array" · "using write-intent bitmap and PPL together is not supported" · "Write performance is reduced by up to 30%-40%" — `raid5-cache.rst` 의 "all writes to the array will hit cache disk first" — `raid5.c` 의 세 갈래("starting dirty degraded array with PPL." · `ok_start_degraded` 면 "starting dirty degraded array - data corruption possible." · 아니면 "cannot start dirty degraded array.") — WD Red Plus 브리프의 "Non-recoverable errors per bits read <1 in 10¹⁴".
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 3 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 33-data-integrity-checksums
+
+본 것: `2-summary.md` 277줄 · `1-question.md` 19줄 · `3-answer.md` 69줄 · `4-study.md` 197줄(합 562줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:272 | 낡음 | 근거 목록의 "6.14+ O_DIRECT 폴백" → "6.14+ 데이터 체크섬이 있는 파일의 O_DIRECT 쓰기는 버퍼드로 폴백, 7.3+는 폴백 대신 버퍼를 따로 복사(bounce)해 쓴다" | btrfs 문서 Checksumming: "kernel starting with version 6.14 will force a direct write to fall back to buffered, if the inode requires a data checksum … The kernel starting with version 7.3 will address the unstable buffer by bouncing the buffer if the inode requires data checksums." 7.3 문장은 글을 쓴 뒤에 더해졌다. <https://btrfs.readthedocs.io/en/latest/Checksumming.html> | 고침 |
+| `2-summary.md`:275 | 낡음 | "PostgreSQL 18 `initdb --data-checksums`(기본 켜짐) <…/docs/current/app-initdb.html>" → 링크를 `…/docs/18/app-initdb.html` 로 | `current` 는 지금 19 를 가리킨다(받은 쪽의 머리에 "Documentation → PostgreSQL 19", 사이트에 "November 19, 2026: PostgreSQL 19 Released!"). 18 · 19 문서의 문장은 같다("This is enabled by default; use --no-data-checksums to disable checksums") — 글이 "18 문서 기준"이라 적었으므로 링크를 그 판에 묶었다. | 고침 |
+| `4-study.md`:79 | 이해 | Q9 힌트 2 "앞 절에서 파일에 붙어 이 체크섬을 꺼 버리는 속성과 …" → "「리눅스 파일 시스템의 현실」 절에서 …" | Q9 는 장애 시나리오 「3. btrfs NOCOW 파일의 조용한 손상」에 붙어 있고 그 앞 절은 「2. RAID1 repair가 틀린 사본으로 덮어씀」이다. `+C` 와 libvirt 는 「리눅스 파일 시스템의 현실」 절에 있다. | 고침 |
+| `2-summary.md`:113 | 이해 | "비트 부패가" → "비트 부패(bit rot — 저장해 둔 비트가 시간이 지나며 저절로 바뀌는 일)가" | 풀이 없이 나온 직역 낱말(장애 시나리오 1 의 제목 · 질문 10 도 쓴다). OSTEP 45.7 의 "bit rot". | 고침 |
+| `2-summary.md`:139 | 이해 | "`chattr +C`(NOCOW)를 준 파일" → "(NOCOW — 덮어쓸 때 새 자리에 쓰지 않고 제자리에 쓰게 하는 속성)" | 풀이 없이 나온 낱말. chattr(1): "A file with the 'C' attribute set will not be subject to copy-on-write updates." | 고침 |
+| `2-summary.md`:66 ~ 72 | 구조 | 제안: 함수 표의 CRC 줄에 "버스트 오류에 강하다"를, Fletcher 줄에 "CRC에 가깝다"를 한 구절씩 더한다. | 정답 4 와 학습 글 Q4 의 정답의 요소가 "CRC는 … 버스트 오류에 강하고 하드웨어로 빠르다"를 드는데 정리 글의 CRC 줄은 "하드웨어·네트워크에서 흔함"뿐이다. Fletcher 쪽은 OSTEP 45.3 에 있다("almost as strong as the CRC"). CRC 의 버스트 오류 문장은 OSTEP 45.3 에 없고 다른 1차 출처를 열지 않아 정리 글에 더하지 않았다. | 제안 |
+
+- 대조해 맞은 것: OSTEP Figure 45.1(LSE 9.40% · 1.40% · 손상 0.50% · 0.05%)과 "1.5 million disk drives" · 3년 — 45.3 의 XOR("two bits in the same position within each checksummed unit change") · 덧셈("not good if the data, for example, is shifted") · Fletcher(`s1 = (s1 + di) mod 255` · `s2 = (s2 + s1) mod 255` · "detecting all single-bit, double-bit errors, and many burst errors") · CRC("divide it by an agreed upon value (k)") · 520바이트 섹터 · "one read and two writes" — 45.5 · 45.6(ZFS 와 둘 다 잃는 경우) · 45.7("nightly or weekly") · 45.8(0.19%) — ext4 checksums 문서의 "metadata checksums were added to all major ext4 and jbd2 data structures … the only supported algorithm is crc32c" — btrfs 문서의 "The whole metadata block has an inline checksum stored in the b-tree node header. Each data block has a detached checksum stored in the checksum tree" · "Since kernel 5.5 there are three more" · CRC32C("not collision-resistant but still good error detection capabilities") · XXHASH(64비트) · Scrub 의 자동 수리("read-write scrub will also automatically repair any damage by copying verified good data from one of the other replicas. Such automatic repair is also carried out when reading metadata or data from a read-write mounted filesystem")와 NOCOW 경고("btrfs has no idea which mirror is good") · "systemd sets +C on journals by default, and libvirt ≥ 6.6 sets +C on storage pool directories by default" — `fs/btrfs/ioctl.c` `btrfs_fileattr_set` 의 `if (inode->vfs_inode.i_size == 0)`(켤 때 · 끌 때 둘 다) — `fs/btrfs/inode.c` 의 `"csum failed root %lld ino %llu off %llu csum … expected csum … mirror %d"` — chattr(1) 의 "the 'C' flag should be set on new or empty files … it is undefined when the blocks assigned to the file will be fully stable" — PostgreSQL 17 initdb(기본 켜짐 문장이 없음)와 18("All checksum failures will be reported in the pg_stat_database view") — md(4) 의 RAID1/10 repair.
+- 고치지 않은 것: 정답 9 의 "(도입 버전 [?])" — 글이 스스로 단 표시이고 이번에도 판을 찾지 않았다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 34-zero-copy-and-io-uring
+
+본 것: `2-summary.md` 335줄 · `1-question.md` 19줄 · `3-answer.md` 89줄 · `4-study.md` 197줄(합 640줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:76 · `3-answer.md`:31 ~ 32 · `4-study.md`:106 | 질문정답 | 정리 글 "소켓은 안 된다. (5.12부터 `out_fd`가 파이프면 내부적으로 splice가 된다.)" → "(예외: 5.12부터 `out_fd`가 파이프면 내부적으로 splice가 되어, 이 조건 대신 splice의 조건이 적용된다.)" · 정답 3 은 이 문장이 `out_fd` 줄에 붙어 있던 것을 `in_fd` 줄로 옮김 · 정답의 요소 Q3 의 `in_fd` 줄에 "(5.12부터 `out_fd`가 파이프일 때는 예외)" | sendfile(2): "The in_fd argument must correspond to a file which supports mmap(2)-like operations (i.e., it cannot be a socket). Except since Linux 5.12 and if out_fd is a pipe, in which case sendfile() desugars to a splice(2) and its restrictions apply." — 5.12 의 문장은 `in_fd` 조건의 예외인데 정답은 `out_fd` 의 설명으로 적어 뜻이 달라져 있었다. 질문 3 의 답("소켓은 안 된다")은 그대로라 질문의 글은 고치지 않았다. <https://man7.org/linux/man-pages/man2/sendfile.2.html> | 고침 |
+| `4-study.md`:20 | 이해 | 읽기 전 질문 "앞 절의 sendfile로 … 앞 절의 이득을" → "sendfile 절에서 본 대로 … sendfile의 이득을" | 「TLS가 끼면 zero-copy가 사라지는 이유」의 앞 절은 「MSG_ZEROCOPY」이고 sendfile 절은 그 셋 앞이다. | 고침 |
+| `4-study.md`:43 | 이해 | Q2 힌트 1 "앞 절의 네 번 복사" → "「기준 — read + write의 네 번 복사」 절의 네 번 복사" | Q2 는 sendfile 절에 붙어 있고 그 앞 절은 「mmap + write」다. | 고침 |
+| `2-summary.md`:157 | 이해 | "기본 seccomp 프로필이" → "기본 seccomp(프로세스가 부를 수 있는 시스템 콜을 걸러 내는 커널 기능) 프로필이" | 이 글에서 풀이 없이 나온 낱말(156줄에 먼저 나오지만 인용한 조치 목록이라 157줄에 붙였다). | 고침 |
+| `4-study.md` 의 「절」 | 구조 | 제안: 「splice — 파이프를 통해 페이지를 옮긴다」와 「MSG_ZEROCOPY — 사용자 버퍼를 복사 없이 보낸다」 두 절에도 읽기 전 질문을 둔다. | 동작·원리의 여덟 절 가운데 이 둘만 학습 글의 「절」에 없다. 절을 더하는 일이라 고치지 않았다. | 제안 |
+
+- 대조해 맞은 것: sendfile(2) 의 "Because this copying is done within the kernel, sendfile() is more efficient than the combination of read(2) and write(2)" · "Before Linux 2.6.33, out_fd must refer to a socket. Since Linux 2.6.33 it can be any file" · "at most 0x7ffff000 (2,147,479,552) bytes" · "may write fewer bytes than requested" · "fall back to read(2) and write(2) in the case where sendfile() fails with EINVAL or ENOSYS" · "remain unmodified until the reader on the other end of out_fd has consumed the transferred data" · "provided one (or both) of them is a pipe" — msg_zerocopy 문서의 "TCP, UDP and VSOCK (with virtio transport)" · "effective at writes over around 10 KB" · 에러 큐 — tls 문서의 "TLS records of maximum length (2^14)" · `TLS_TX_ZEROCOPY_RO`("For device offload only … true zero-copy behavior" · "different versions of the data being used for the original TCP transmission and TCP retransmissions") — `SSL_write.pod` 의 "SSL_sendfile() is available only when Kernel TLS is enabled" — nginx CHANGES 1.21.4(2021-11-02)의 "Feature: support for SSL_sendfile() when using OpenSSL 3.0." — Axboe 글의 "post spectre/meltdown days" · 4.0 의 "single producer and single consumer ring buffer" · 4.1 의 SQE 64바이트 · 4.2 의 간접 배열 · "By default, the CQ ring is twice the size of the SQ ring" · "Completion events may arrive in any order" · 8.3 KERNEL SIDE POLLING — io_uring_setup(2) 의 "5.11 also allows using this as non-root, if the user has the CAP_SYS_NICE capability. In 5.13 this requirement was also relaxed" — sysctl 문서의 `io_uring_disabled` 0 · 1 · 2 와 `io_uring_group` 의 -1 — kernelnewbies 5.1(io_uring) · 6.6("Add a sysctl to disable io_uring system-wide") — Google 글의 "60% of the submissions exploited the io_uring component" · "used in all the submissions which bypassed our mitigations" · ChromeOS · Android · "It is disabled on production Google servers" · "safe only for use by trusted components" — moby PR #46762(제목 "seccomp: block io_uring_* syscalls in default profile" · 마일스톤 25.0.0) — libuv ChangeLog 의 1.45.0 "linux: introduce io_uring support" · 1.49.0 "linux: disable SQPOLL io_uring by default" 와 `uv__iou_get_sqe` 의 "By default, the SQPOLL is not created" — jdk17u `transferTo0` 의 `sendfile64` 뿐 · jdk19u 도 같음(그 판의 `copy_file_range` 는 다른 함수) · jdk20u `FileDispatcherImpl.c` 에 `copy_file_range` → `sendfile64` · jdk21u 의 `EINVAL` · `ENOSYS` · `EXDEV` · `EOPNOTSUPP` — Linux Journal 의 "copied at least four times, and almost as many user/kernel context switches" · `write` 가 SIGBUS 로 끊긴다는 서술 · 파일 리스.
+- io_uring_setup(2) 에는 "Certain stable kernels older than 5.13 may also support unprivileged SQPOLL" 이 더 있다 — 바꾼 질문 Q7 의 답(5.12 에서 `CAP_SYS_NICE`)은 메인라인 기준으로 맞아 그대로 두었다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 35-virtualization-hypervisor
+
+본 것: `2-summary.md` 273줄 · `1-question.md` 17줄 · `3-answer.md` 72줄 · `4-study.md` 158줄(합 520줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `4-study.md`:21 | 이해 | 읽기 전 질문 "앞 절에서 vCPU는 호스트의 스레드였다" → "2절에서 …" | 4절의 앞 절은 3절(메모리)이고 "vCPU = 호스트 스레드"는 2절(KVM)에 있다. | 고침 |
+| `4-study.md`:56 | 이해 | Q6 힌트 1 "vCPU가 호스트에서 무엇인지(앞 절)" → "(2절)" | 위 줄과 같다 — Q6 은 4절에 붙어 있다. | 고침 |
+| `2-summary.md`:213 | 이해 | "p99 지연이 오른다" → "p99 지연(요청 100개 가운데 가장 느린 1개쯤이 겪는 지연)이 오른다" | 풀이 없이 나온 줄임말(28번에서 고친 것과 같은 풀이). | 고침 |
+
+- 대조해 맞은 것: OSTEP 부록 B 의 절(B.3 Virtualizing the CPU · B.4 Virtualizing Memory · B.5 The Information Gap) · "limited direct execution" · 트랩 핸들러를 설치하려는 순간을 VMM 이 기억해 두는 서술 · virtual / physical / machine · 하드웨어가 관리하는 TLB 의 aside 와 섀도 페이지 테이블([AA06]) · VMM 수준 "software TLB" · idle 루프와 두 번의 zeroing — Robin · Irvine 의 "seventeen instructions violate Requirement 3" 과 3.1.3 "PUSHF and POPF Instructions" — kernelnewbies 2.6.20 의 "Released 5 February, 2007" · "adds a driver for Intel's and AMD's hardware virtualization extensions" · "Each virtual machine is a process on the host; a virtual CPU is a thread in that process" — KVM MSR 문서의 `steal`("the amount of time in which this vCPU did not run, in nanoseconds. Time during which the vcpu is idle, will not be reported as steal time") · `version`("a sequence counter … both equal and even. An odd version indicates an in-progress update") — proc_stat(5) 의 "steal (since Linux 2.6.11) (8) Stolen time" — top(1) 의 "st : time stolen from this vm by the hypervisor" — mpstat(1) 의 `%steal`("involuntary wait by the virtual CPU or CPUs while the hypervisor was servicing another virtual processor") — `cpufeatures.h` 의 `X86_FEATURE_HYPERVISOR … "hypervisor" Running on a hypervisor` — `lscpu.c` 의 "Hypervisor vendor:" · "Virtualization:".
+- 반가상화 aside 의 자리: 원문에서 이 상자는 B.5 제목 바로 위(10쪽 머리)에 놓여 있고 상자의 글은 B.5 의 demand zeroing 을 가리킨다. 글의 "B.4 aside"는 상자가 놓인 자리로는 맞아 그대로 두었다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 07 의 합
+
+- 본 줄: 2,865줄(주제 다섯 × 네 파일).
+- 고친 것: 사실 1 · 질문정답 1 · 낡음 3 · 이해 14 · 문장 0. 제안 2 · 확인하지 못함 0.
+- 질문의 글(`1-question.md`)은 한 글자도 고치지 않았다.
+- 불변식 1 의 기계 확인: 주제 다섯 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 10 · 10 · 10 · 8)와 번호 · 정답 제목 수가 `origin/main` 과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335 통과 · `check_notes.py --all` 873 PASS / 0 FAIL · `gen_area_readme.py --check` 통과. 동기화 스크립트 테스트(35)는 여덟 번 돌려 한 번만 전부 통과했고 나머지는 `MainOverHttpTest` 의 둘이 떨어졌다 — 고친 것을 치워 둔 상태에서도 똑같이 떨어진다. 테스트가 `time.sleep` 을 통째로 바꿔 놓고 잠든 횟수를 세는데, 기계가 바쁠 때(그때 load 40) 다른 스레드의 짧은 대기(0.001 ~ 0.05초)가 함께 세어진 것이다. 이번 묶음은 스크립트를 건드리지 않았다.
+
+### 다른 영역에 알릴 것 (묶음 07)
+
+- PostgreSQL 문서의 `current` 링크는 2026-11-19 부터 19 를 가리킨다. "PostgreSQL 18 문서"라고 적고 `docs/current/` 로 링크한 글은 링크가 다른 판으로 간다 — 판을 적은 링크는 `docs/18/` 꼴로 묶는 편이 낫다(PostgreSQL 을 다루는 `cs/database` 의 글들).
+- `scripts/sync/tests` 의 `MainOverHttpTest` 둘은 기계가 바쁠 때 떨어진다(위 합의 검사 줄) — 글이 아니라 테스트의 일이라 여기서는 알리기만 한다.
+
+### 다음 묶음이 알아야 할 것 (묶음 07 뒤)
+
+- 이 묶음의 어긋남은 **커널 master 를 링크한 근거 줄의 이름이 그 사이 태그에 들어오거나 바뀐 것**(`pq.h` 의 두 이름은 7.2부터)과 **문서의 `current` · `latest` 링크가 다음 판으로 넘어간 것**(PostgreSQL 19 · btrfs 문서의 7.3 문장)에서 나왔다. 글이 커널 함수 이름을 적으면 v7.0 태그와 master 둘에서 찾아본다.
+- man 페이지의 "Except …" 문장은 앞 문장의 예외다 — 정답이 그 문장을 다른 인자의 설명에 붙여 둔 곳이 있었다(34번). `4-study.md` 의 "앞 절"은 이 묶음에서도 다섯 곳이 두세 절 앞을 가리켰다(33 · 34 · 35).
+- 36번은 Netty 를 다시 다룬다(묶음 06 의 4.2 변화 셋) · 37번은 증상 색인이라 31번의 문장(load · `b` · `%util` · PSI)을 되가리킨다.
