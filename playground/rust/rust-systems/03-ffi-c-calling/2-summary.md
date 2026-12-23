@@ -141,7 +141,7 @@ fn safe_abs(n: i32) -> i32 {      호출하는 쪽:  safe_abs(-42)   ← unsafe 
 - `CStr` 은 **빌린** 값이다 — 메모리를 소유하지 않는다.
 - `.to_str()` 은 바이트가 올바른 UTF-8 인지 검사하고, 맞으면 `&str` 를, 아니면 에러를 돌려준다.
 - `.to_string_lossy()` 는 실패하지 않는다. 잘못된 바이트를 대체 문자 U+FFFD 로 바꾸며 결과는 `Cow<str>` 다.
-- 바이트 리터럴에서 곧바로 만들 수도 있다: `CStr::from_bytes_with_nul(b"hello\0")` 는 마지막이 `\0` 인지 검증한 뒤 `CStr` 을 만들고, 검증에 실패하면 에러를 돌려준다. 이 함수는 `unsafe` 가 아니다.
+- 바이트 리터럴에서 곧바로 만들 수도 있다: `CStr::from_bytes_with_nul(b"hello\0")` 는 마지막이 `\0` 이고 그 앞에는 `\0` 이 없는지 검증한 뒤 `CStr` 을 만들고, 검증에 실패하면 에러를 돌려준다. 이 함수는 `unsafe` 가 아니다.
 
 > **`Cow`** — Clone-on-write. 빌린 값이거나 새로 만든 소유 값이거나 둘 중 하나를 담는 타입이다.\
 > 예: 바꿀 바이트가 없으면 원래를 빌리고, 바꿔야 하면 새 `String` 을 만든다.
@@ -202,7 +202,7 @@ fn read_back(p: *const c_char) -> String {
 | `CString::as_ptr()` | Rust → C | — | 아니오 | C 에 넘길 `*const c_char` |
 | `CString::as_bytes()` | — | 빌림 | 아니오 | 끝 `\0` 을 뺀 바이트 |
 | `CStr::from_ptr(p)` | C → Rust | 빌림 | `unsafe` — 조건은 호출자 책임 | 포인터에서 `\0` 까지 읽기 |
-| `CStr::from_bytes_with_nul(b)` | 바이트 → CStr | 빌림 | 예 — 끝 `\0` 검증 | 바이트 리터럴에서 만들기 |
+| `CStr::from_bytes_with_nul(b)` | 바이트 → CStr | 빌림 | 예 — 끝 `\0` 과 내부 `\0` 검증 | 바이트 리터럴에서 만들기 |
 | `CStr::to_str()` | CStr → `&str` | 빌림 | 예 — UTF-8 검증 | 검증된 `&str` |
 | `CStr::to_string_lossy()` | CStr → `Cow<str>` | 빌림 또는 소유 | 아니오 | 잘못된 바이트를 U+FFFD 로 |
 
@@ -222,6 +222,7 @@ C 쪽은 첫 `\0` 에서 문자열이 끝났다고 보므로 `world` 가 조용�
 ### 3. `as_ptr` 포인터의 수명
 `as_ptr()` 가 준 포인터는 `CString` 이 살아 있는 동안만 유효하다.
 `CString::new(s).unwrap().as_ptr()` 를 한 줄로 쓰면, 임시 `CString` 은 그 문장이 끝날 때 해제되고 포인터만 남는다.
+rustc 1.92 는 이 꼴에 `dangling_pointers_from_temporaries` 경고(「a dangling pointer will be produced because the temporary `CString` will be dropped」)를 기본으로 낸다.
 그 포인터를 나중에 C 에 넘기면 해제된 메모리를 가리킨다(댕글링 포인터).
 원본처럼 `let c_string = …;` 로 변수에 묶어 두고 그 변수가 살아 있는 동안 호출해야 한다.
 
@@ -240,36 +241,36 @@ C 문자열은 UTF-8 이라는 보장이 없다.
 
 ### 6. 「안전한 래퍼」가 정말 모든 입력에 안전한가
 원본은 `safe_abs` 를 「안전한 래퍼」로 소개한다.
-그런데 C 표준에서 `abs` 에 `int` 의 최솟값(`i32::MIN`)을 넘기면 결과를 표현할 수 없어 정의되지 않은 동작이다 (원본에 근거 없음 — 추론).
+그런데 C 표준에서 `abs` 에 `int` 의 최솟값(`i32::MIN`)을 넘기면 결과를 표현할 수 없어 정의되지 않은 동작이다(POSIX 의 `abs` 쪽 — ISO C 를 따른다고 적은 쪽 — 이 「결과를 표현할 수 없으면 동작이 정의되지 않는다」고 적는다).
 그러면 safe 함수 `safe_abs(i32::MIN)` 이 정의되지 않은 동작을 일으킬 수 있어, 래퍼가 약속을 다 지키지 못한다.
-래퍼를 safe 로 내놓으려면 그런 입력을 미리 걸러야 한다 — 예를 들어 Rust 의 `i32::checked_abs` 같은 것을 쓴다 (확인 필요).
+래퍼를 safe 로 내놓으려면 그런 입력을 미리 걸러야 한다 — 예를 들어 Rust 의 `i32::checked_abs` 같은 것을 쓴다 — `i32::MIN.checked_abs()` 는 `None` 이다(rustc 1.92 로 확인).
 
 ### 7. 바이트에서 `CStr` 을 만들 때
-`CStr::from_bytes_with_nul` 은 마지막 바이트가 `\0` 인지 검증한다.
-`b"hello"` 처럼 `\0` 을 빠뜨리면 에러를 돌려주므로 `.unwrap()` 하면 패닉한다.
+`CStr::from_bytes_with_nul` 은 마지막 바이트가 `\0` 인지, 그 앞에 `\0` 이 없는지 검증한다.
+`b"hello"` 처럼 `\0` 을 빠뜨리면 에러(`NotNulTerminated`)를, `b"he\0llo\0"` 처럼 가운데에 `\0` 이 있으면 에러(`InteriorNul { position: 2 }`)를 돌려주므로 `.unwrap()` 하면 패닉한다(rustc 1.92 로 확인).
 
 ### 8. 선언한 모양은 검사받지 않는다
 `extern "C"` 블록의 시그니처를 틀리게 적어도(인자 타입 · 개수) 컴파일러는 C 쪽 정의와 대조하지 못한다.
 틀린 선언으로 부르면 엉뚱한 값이 나오거나 정의되지 않은 동작이 된다.
-원본은 `strlen` 의 반환을 `usize` 로 적었는데, C 의 `size_t` 와 같은 크기라는 것은 흔한 플랫폼의 사정이다 (확인 필요).
+원본은 `strlen` 의 반환을 `usize` 로 적었는데, C 의 `size_t` 와 같은 크기라는 것은 지금 Rust 가 지원하는 플랫폼의 사정이다 — 표준 라이브러리의 별칭 `c_size_t`(1.92 에서는 불안정 기능)가 `usize` 로 정의되어 있다.
 
 ### 9. 원본 주석의 `12.0`
 원본 주석은 `println!("sqrt(144) = {}", safe_sqrt(144.0))` 옆에 `12.0` 이라고 적었다.
-`{}`(Display)로 찍은 `f64` 값 12 는 `12` 로 찍히고, `12.0` 꼴은 `{:?}`(Debug)에서 나오는 것으로 알려져 있다 (원본에 근거 없음 — 추론, 확인 필요).
-값 자체는 12 가 맞고, 찍히는 꼴만 다를 수 있다.
+`{}`(Display)로 찍은 `f64` 값 12 는 `12` 로 찍히고, `12.0` 꼴은 `{:?}`(Debug)에서 나온다(rustc 1.92 로 확인 — 이 줄은 `sqrt(144) = 12` 를 찍는다).
+값 자체는 12 가 맞고, 찍히는 꼴만 주석과 다르다.
 
 ## 구현 세부사항 대 언어 보장
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| `extern` 블록에 선언한 함수 호출은 `unsafe` 가 필요하다 | Rust 언어 |
+| `extern` 블록에 선언한 함수 호출은 `unsafe` 가 필요하다 | Rust 언어 — 1.82 부터 `unsafe extern` 블록에서 `safe fn` 으로 선언한 항목만 예외다 |
 | `#[no_mangle]` 이 심볼 이름을 그대로 둔다 | Rust 언어(속성의 정의) |
 | `CString::new` 가 내부 `\0` 에 `NulError` 를 돌려준다 · `to_string_lossy` 가 U+FFFD 로 바꾼다 | 표준 라이브러리 API |
-| `c_int` 가 `i32` 다 · `c_char` 가 부호 있는 타입이다 | 플랫폼(타겟) — `c_char` 는 플랫폼에 따라 `i8` 또는 `u8` 이다 (확인 필요) |
-| `strlen` 의 `size_t` 가 `usize` 와 같다 | 흔한 플랫폼의 사정 (확인 필요) |
+| `c_int` 가 `i32` 다 · `c_char` 가 부호 있는 타입이다 | 플랫폼(타겟) — `c_char` 는 플랫폼에 따라 `i8` 또는 `u8` 이고(aarch64 Linux 등에서는 `u8`), `c_int` 는 AVR · MSP430 에서 `i16` 이다(1.92 표준 라이브러리 소스) |
+| `strlen` 의 `size_t` 가 `usize` 와 같다 | 지금 Rust 가 지원하는 플랫폼의 사정 — 불안정 별칭 `c_size_t = usize` |
 | `extern "C"` 가 System V AMD64 ABI 로 컴파일된다 | 타겟 플랫폼 — 원본 주석의 「등」이 그 뜻이다 |
-| `abs` · `sqrt` · `strlen` 을 libc 에서 찾는다 | 플랫폼의 링크 설정 — `sqrt` 가 libm 에 따로 있는 시스템도 있다 (확인 필요) |
-| `abs(INT_MIN)` 이 정의되지 않은 동작이다 | C 표준 (원본에 근거 없음 — 추론) |
+| `abs` · `sqrt` · `strlen` 을 libc 에서 찾는다 | 플랫폼의 링크 설정 — `sqrt` 가 libm 에 따로 있는 시스템도 있다. glibc 2.39 인 64비트 Linux 에서 C 프로그램은 `-lm` 없이 `sqrt` 를 링크하지 못한다. 같은 곳에서 rustc 1.92 로 지은 이 예제는 `abs` · `strlen` 을 glibc 에서, `sqrt` 를 Rust 가 함께 싣는 `compiler_builtins` 의 것에서 찾았다(`nm` 으로 확인) |
+| `abs(INT_MIN)` 이 정의되지 않은 동작이다 | C 표준(POSIX 의 `abs` 쪽이 같은 문장을 적는다) |
 | `as_ptr` 를 `{:?}` 로 찍은 주소 값 | 실행 때마다 · 할당기마다 다르다 — 아무도 보장하지 않는다 |
 | `NulError` 를 `{:?}` 로 찍은 꼴 | 표준 라이브러리의 Debug 구현 세부 |
 
@@ -321,10 +322,10 @@ C 문자열은 UTF-8 이라는 보장이 없다.
 
 ## 더 들어가면
 
-- Rust 2024 에디션부터는 바깥 함수 블록을 `unsafe extern "C" { … }` 로 써야 하고, `#[no_mangle]` 도 `#[unsafe(no_mangle)]` 로 써야 한다 (확인 필요). 원본 코드는 그 이전 에디션의 꼴이다.
-- 2024 에디션의 `unsafe extern` 블록 안에서는 항목에 `safe fn` 을 붙여 호출을 `unsafe` 없이 할 수 있다고 선언할 수 있다 (확인 필요).
-- 요즘 표준 라이브러리는 `std::ffi::c_char` · `c_int` 처럼 `std::ffi` 에서도 C 타입 별칭을 제공한다 (확인 필요).
-- `c"hello"` 꼴의 C 문자열 리터럴이 있어 `&CStr` 을 바로 만들 수 있다 (확인 필요).
-- C 가 `malloc` 으로 만든 문자열은 Rust 가 해제하면 안 되고 C 의 `free` 로 돌려줘야 한다. 반대로 `CString::into_raw` 로 넘긴 것은 `CString::from_raw` 로 되찾아 해제한다 (확인 필요).
+- Rust 2024 에디션부터는 바깥 함수 블록을 `unsafe extern "C" { … }` 로 써야 하고, `#[no_mangle]` 도 `#[unsafe(no_mangle)]` 로 써야 한다. 원본 코드는 그 이전 에디션의 꼴이다 — `rustc --edition 2024` 로는 `extern blocks must be unsafe` · `unsafe attribute used without unsafe` 두 오류가 난다(rustc 1.92 로 확인). `rustc 파일.rs` 는 에디션을 주지 않으면 2015 로 지어 그대로 통하지만, `cargo new` 가 만드는 프로젝트는 `edition = "2024"` 라서 원본을 그대로 붙이면 지어지지 않는다.
+- `unsafe extern` 블록 안에서는 항목에 `safe fn` 을 붙여 호출을 `unsafe` 없이 할 수 있다고 선언할 수 있다 — Rust 1.82 부터 모든 에디션에서 쓸 수 있고, 2024 에디션은 블록의 `unsafe` 를 반드시 쓰게 했을 뿐이다(에디션 안내서).
+- 요즘 표준 라이브러리는 `std::ffi::c_char` · `c_int` 처럼 `std::ffi` 에서도 C 타입 별칭을 제공한다(Rust 1.64 부터).
+- `c"hello"` 꼴의 C 문자열 리터럴이 있어 `&CStr` 을 바로 만들 수 있다(Rust 1.77 부터 · rustc 1.92 로 확인).
+- C 가 `malloc` 으로 만든 문자열은 Rust 가 해제하면 안 되고 C 의 `free` 로 돌려줘야 한다. 반대로 `CString::into_raw` 로 넘긴 것은 `CString::from_raw` 로 되찾아 해제한다(표준 문서의 `into_raw` · `from_raw`).
 - 큰 C 라이브러리의 선언은 손으로 쓰지 않고 `bindgen` 같은 도구로 헤더에서 뽑는 일이 많다. 실제 프로젝트는 손 선언 대신 `libc` 크레이트를 쓰기도 한다 (확인 필요).
-- 패닉이 `extern "C" fn` 경계를 넘어 C 로 풀려 나가는 것은 문제가 되므로, 내보내는 함수 안에서 패닉을 막거나 잡는 습관이 필요하다 (확인 필요).
+- 패닉은 `extern "C" fn` 경계를 넘어 C 로 풀려 나가지 못한다 — Rust 1.81 부터는 그런 패닉이 나면 프로세스를 중단(abort)시킨다(바깥에서 `catch_unwind` 로도 잡지 못한다 — rustc 1.92 로 확인). 그래서 내보내는 함수 안에서 패닉을 막거나 잡는 습관이 필요하다.
