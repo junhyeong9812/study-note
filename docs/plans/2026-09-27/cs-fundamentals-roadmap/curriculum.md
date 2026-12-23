@@ -313,6 +313,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 23-greedy | 국소 최적 선택과 교환 논증 | 02 | 증명 없는 탐욕 → 반례에서 오답 | 허프만, 스케줄링, MST | CLRS 16 | 필수 | `algorithm/23-greedy` |
 | 24-divide-conquer | 분할정복·마스터 정리 | 03 | 균형 안 맞는 분할 → 최악 복잡도 | 병합 정렬, 분산 집계 | CLRS 4 | 필수 | `algorithm/24-divide-conquer` |
 | 25-dp-basics | 최적 부분 구조 + 중복 부분 문제 | 03 | 메모이제이션 없는 재귀 → 지수 시간 | diff(LCS), 편집 거리 | CLRS 15 | 필수 | `algorithm/21-dp-basics` |
+| 31-edit-distance-lcs-and-diff | 최장 공통 부분수열(LCS)·편집 거리·diff의 최단 편집 스크립트(Myers O(ND))·patience(읽는 자리: dp-basics 뒤 · dp-advanced 앞) | 25 | 전체 표를 잡음 → 큰 파일에서 `OutOfMemoryError`; 기본 `git diff`를 최단으로 가정 → 변경량 지표 과대; `difflib` autojunk → 200줄부터 유사도 급락; UTF-16 코드 유닛으로 센 거리 → 이모지·조합형 한글에서 임계값 어긋남 | `git diff`·병합의 줄 비교, 오타 보정(fuzziness), 승인 테스트의 비교 | Myers 1986 · Hirschberg 1975 · Jurafsky–Martin SLP3 2.9 · git `xdiff/` 소스 | 심화 | 신규 |
 | 26-dp-advanced | 비트마스크·구간·트리 DP | 25 | 상태 공간 폭발 → OOM | 최적 스케줄, 쿼리 조인 순서 최적화(System R) | CLRS 15 · Selinger 외 1979 | 심화 | `algorithm/22-dp-advanced` |
 | 27-backtracking | 가지치기 전수 탐색 | 03 | 지수 시간 → **정규식 백트래킹(ReDoS)** 로 이어짐 | 제약 만족, 정규식 엔진 | — | 권장 | `algorithm/13-backtracking` |
 | 32-bit-manipulation | 비트 트릭·마스크 | 02 | 부호 있는 오른쪽 시프트 부호 확장; 1<<31 음수 | 플래그, 비트맵, 해시 | Warren 『Hacker's Delight』 | 권장 | `algorithm/29-bit-manipulation` |

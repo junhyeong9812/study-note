@@ -70,3 +70,72 @@ Linux 7.0 x86-64, 2026-12-24, 컨테이너 없이.
 ### 출처 대조
 
 (2026-12-24) 정리 글 본문(동작·원리부터 핵심 문장까지)의 문장과 표 줄 약 285개를 읽고, 그 가운데 출처나 실험을 이름으로 든 75줄은 새로 받은 원문(18.404 강의 3 · 4 · 5 · 7 · 9 · 10, UIUC 노트 19, Chomsky 1956, Cox 2007, RE2 문법 문서, `go doc regexp`, Java 21 `Pattern`, W3C TAG, RFC 8259)이나 다시 돌린 출력과 견줬다. 나머지는 설명과 유도라 논증과 반례로 따졌다. 세 프로그램을 다시 돌려 출력이 글과 같음을 확인했다(DFA 전수는 k = 3까지, 3까지 세는 DFA와 역참조 패턴은 Python으로 따로 짜서도 확인). 정리 글에서 고친 것은 열 곳이다. 역참조가 들면 늘 정규 밖이라고 읽히던 세 곳(반례 `(cat|dog)\1`), 깊이 상한만으로 정규가 된다던 두 곳(이름이 같아야 하는 조건이 있으면 아니다), 조건 트리의 규칙끼리는 견줄 수 없는 것처럼 읽히던 한 곳, `([ab]+)\1`의 w가 비지 않는다는 조건 · 문자열 검색의 시간 · Chomsky 1956의 옮김 · 그 서지가 한 곳씩이다. 정답 6 · 9번을 이에 맞췄고, 단계 학습에서는 답을 그대로 적던 힌트 둘(Q6 · Q8)과 앞 질문의 자료에 기대던 바꾼 질문 셋을 고쳤다. 남은 약한 곳: Type 0~3이라는 이름의 1차 출처(1959년 논문)는 열지 못했고, 조건 트리가 정규 칸에 남는다는 문장과 "태그 이름이 같아야 한다는 `ww` 꼴"은 출처의 정리에서 따진 것이다.
+
+## 31-edit-distance-lcs-and-diff — 편집 거리 · LCS · diff (2026-12-24)
+
+### 범위
+
+- 편집 그래프 한 장으로 본 세 문제(최장 공통 부분수열 · 삽입과 삭제만의 최단 편집 스크립트 · 편집 거리)와 `D = N + M − 2L`, LCS 표와 되짚기, 레벤슈타인 거리와 교체 비용, Myers의 O(ND) 탐색(대각선 · 스네이크 · 가장 멀리 간 길), 길까지 내놓을 때의 공간(두 줄 · Hirschberg · 가운데 스네이크), diff의 품질(git의 `myers` · `minimal` · `patience` · `histogram`과 탐색을 일찍 끊는 지름길), 적용(세는 단위 · 거리의 종류와 임계값 · 띠와 길이 상한).
+- 읽는 자리는 21 뒤, 22 앞이다. 폴더 번호는 31이다. 커리큘럼 번호 31은 이미 `number-theory`가 쓰고 있어(폴더는 28) 영역 표에 31이 두 줄이다. 37번과 같은 방식으로 3.3 소절의 `dp-basics` 줄 아래에 두고 요지 칸에 읽는 자리를 적었다. 영역 표(`cs/algorithm/curriculum.md`)는 생성기로 다시 만들었다(초안 44 → 45). 등급은 이 묶음의 다른 영역과 같은 규칙(S 필수 · A 권장 · B 심화)으로 심화로 적었다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(446줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 LCS · 최장 공통 · 편집 거리 · Levenshtein · Myers · patience · difflib를 찾았다. 깊게 다룬 글은 없었다.
+- `cs/algorithm/21-dp-basics`: "쓰이는 자료구조·알고리즘"에 diff = LCS · Myers O(ND) · 편집 거리 · patience diff가 한 줄씩 있고 정답 글에 두 줄이 있다. 표 · 점화식 · 메모이제이션 · 최적 부분 구조 · LIS의 정의는 그 글의 것을 가리키고 다시 정의하지 않았다. 낱말은 그 글의 "최장 공통 부분수열"을 따랐다.
+- `cs/engineering-practice/03` · `05` · `cs/software-design/09`: "git diff의 기본은 Myers"를 한 줄로 적는다. `05`는 "가장 작은 diff를 보장하려면 `--diff-algorithm=minimal`"까지 적는다. 이 주제의 6절 · 장애 2와 어긋나지 않는다.
+- `cs/engineering-practice/17` · `cs/testing/17`: 낱말 · 줄 단위 LCS diff를 실험의 도구로 쓴다(알고리즘 설명은 없다).
+- `cs/web-platform/18`: 트리 편집 거리의 복잡도. 이 주제는 열의 편집 거리만 다루고 트리는 넣지 않았다.
+- `cs/architecture/04` · `05`: 코드 유닛 · 코드 포인트 · 서로게이트 · 정규화. 용어를 다시 정의하지 않고 가리켰다.
+- `playground/cse/10-algorithms`: 낱말만 나온다.
+- 넣지 않은 것: 전치(Damerau)를 넣은 거리, 서열 정렬의 점수 행렬(Needleman–Wunsch), 비트 병렬 알고리즘, 세 갈래 병합(diff3)의 알고리즘, Hunt–Szymanski. 범위를 "LCS · 편집 거리 · diff의 최단 편집 경로"로 지켰다.
+
+### 연 출처
+
+모두 2026-12-24에 원문을 받아 읽었다.
+
+- Eugene W. Myers, "An O(ND) Difference Algorithm and Its Variations" — 저자 원고본 PDF. 초록 · 1 ~ 3절 · 4절 일부 · 4b절. <http://www.xmailserver.org/diff2.pdf> 권 · 쪽 · 연도(Algorithmica 1, 251–266, 1986)는 PDF에 없어 Crossref(DOI 10.1007/BF01840446)로 채웠다.
+- D. S. Hirschberg, "A Linear Space Algorithm for Computing Maximal Common Subsequences"(CACM 18권, 1975-06) — 저자 사이트의 스캔 PDF(글자 인식이 거칠다). 초록 · Algorithm A · B · C. <https://www.ics.uci.edu/~dan/pubs/p341-hirschberg.pdf>
+- Jurafsky · Martin, 『Speech and Language Processing』 3판 초안(2026-08-19 판) 2장 2.9절. <https://web.stanford.edu/~jurafsky/slp3/2.pdf>
+- Backurs · Indyk, arXiv 1412.0348 — 초록 쪽만. <https://arxiv.org/abs/1412.0348>
+- git 저장소 master(`GIT-VERSION-GEN`의 `DEF_VER=v2.98.0`): `Documentation/diff-algorithm-option.adoc` · `diff-options.adoc` · `config/diff.adoc` · `xdiff/xdiffi.c` · `xdiff/xpatience.c` · `xdiff/xhistogram.c`.
+- Python 3 문서 `difflib`(Junk heuristic · The difflib algorithm · `ratio()` · Differ). <https://docs.python.org/3/library/difflib.html>
+- Elasticsearch 문서 common options의 "Fuzziness"(current). <https://www.elastic.co/guide/en/elasticsearch/reference/current/common-options.html>
+- Java SE 21 API `String.length()`.
+
+### 돌린 실험과 돌리지 못한 것
+
+Linux 7.0 x86-64, 2026-12-24, 컨테이너 없이.
+
+- `EditLab.java`(OpenJDK 21.0.5 Temurin, 네 번 돌림 — 수는 같고 시간만 달랐다): LCS 표와 되짚기(`ABCABBA` · `CBABAC`) / 편집 거리 표(`intention` · `execution`) / 무작위 쌍 20만 개에서 `N+M−2·LCS` = Myers D = 교체 비용 2의 거리, 두 거리의 부등식, 띠 폭 3의 표 / 줄 20,000개에서 탐색과 두 줄 표의 일의 양과 시간 / 세는 단위(이모지 · NFD).
+- `FullTable.java`(`-Xmx256m`): 5,000줄은 전체 표가 잡히고 20,000줄은 `OutOfMemoryError`.
+- `myers_trace.py` · `difflib_lab.py` · `question_check.py`(Python 3.12.3): 탐색의 끝점 / 길이 4인 공통 부분수열 전수 / `SequenceMatcher`가 맞춘 수와 LCS의 대조(무작위 10만 쌍) / autojunk / 질문 2 · 3 · 5 · 9와 바꾼 질문의 값.
+- git 2.43.0 `git diff --no-index`: 작은 C 파일 한 쌍에서 네 알고리즘의 출력 / 무작위 3,000줄과 20,000줄에서 줄 수와 시간.
+- 실험을 고친 일 둘. 처음의 C 파일은 함수 사이에 빈 줄을 두었는데, patience의 diff에 `-`만 있는 줄이 생겨 검사기가 빈 불릿으로 읽었다. 빈 줄을 구분 주석 한 줄로 바꿔 다시 돌렸다(줄 수는 같다). autojunk는 처음에 `abab…` 문자열을 자기 자신과 견줬으나 1.0이 나와 예로 쓰지 않았다.
+- 돌리지 않은 것: Hirschberg의 알고리즘과 가운데 스네이크의 직접 구현, Elasticsearch, git master 판(문서와 소스는 master, 실험은 설치된 2.43.0).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/algorithm/21-dp-basics/2-summary.md` — "쓰이는 자료구조·알고리즘"의 "diff · 버전 관리" 줄과 "편집 거리 · 맞춤법 교정" 줄 끝에: `[31-edit-distance-lcs-and-diff](../31-edit-distance-lcs-and-diff/2-summary.md) — 표를 실제로 채우고 Myers의 탐색까지`. "관련 주제·근거"의 후속에도 한 줄.
+- `cs/algorithm/22-dp-advanced/2-summary.md` — "관련 주제·근거"의 선행에 31(읽는 자리가 22 앞).
+- `cs/engineering-practice/03-version-control-and-git-internals/2-summary.md` — "쓰이는 자료구조·알고리즘" 표의 "최장 공통 부분수열 / Myers diff" 줄의 링크를 21에서 31로 바꾸거나 31을 덧붙인다. "관련 주제·근거"의 `diff = LCS, Myers` 줄도 같다.
+- `cs/engineering-practice/05-code-review/2-summary.md` — "diff = 최장 공통 부분수열(LCS)" 줄 끝에: `algorithm/31 — 가장 짧은 diff와 읽기 좋은 diff(patience · histogram)`.
+- `cs/software-design/09-comments-and-conventions/2-summary.md` — "최장 공통 부분 수열(LCS) 기반 diff" 줄에 31.
+- `cs/testing/17-characterization-tests-legacy/2-summary.md` — "줄 단위 diff" 줄의 "LCS 기반 diff"에 31.
+- `cs/architecture/05-text-length-segmentation-and-case/2-summary.md` — "관련 주제"에: `algorithm/31 적용 1 — 편집 거리를 세는 단위`.
+- `cs/algorithm/42-alg-symptom-index/2-summary.md` — 증상 표에 "큰 파일 비교에서 `OutOfMemoryError`" · "유사도 점수가 200줄부터 떨어짐" 줄을 넣을 때 31번으로.
+- 학습 경로 설정에서 이 주제의 읽는 자리는 21 뒤 · 22 앞이다(설정은 이 작업 밖).
+
+### 확인하지 못한 것
+
+- Wagner · Fischer(1974)와 Levenshtein(1966)의 원문을 열지 못했다(받으려던 주소가 응답하지 않았다). 둘에 대한 문장은 Myers의 서론과 Jurafsky · Martin 2.9절이 적은 대로만 썼다.
+- patience diff를 만든 Bram Cohen의 글은 받지 못했다(응답 없음). patience의 동작은 git `xpatience.c`의 머리 주석으로 확인했고 글에 `[?]`를 달았다.
+- Backurs · Indyk는 초록만 읽었다. 논문 본문과 학회 발표 연도는 확인하지 않아 "arXiv 2014"로만 적었다.
+- 장애 2의 무작위 3,000줄에서 기본 `myers`가 가장 짧지 않은 결과를 낸 것이 `xdiffi.c`의 두 지름길 가운데 어느 쪽 때문인지는 가르지 않았다(`--minimal`이면 2,204가 나오는 것과 소스에 두 지름길이 있는 것까지 확인).
+- `histogram`의 동작은 문서의 한 줄("support low-occurrence common elements")과 소스의 일부(사슬 길이 한도 64 · 기존 diff로의 폴백 함수)만 읽었다. 글에는 문서의 한 줄만 썼다.
+- git이 줄을 정수로 바꿔 견주는 준비 단계(`xprepare.c`)는 열지 않았다. 해시에 대한 문장은 `xpatience.c`의 주석 범위로만 썼다.
+- "띠만 채운다"(적용 3)는 출처의 문장이 아니라 편집 그래프에서 직접 따진 것이고 무작위 쌍 20만 개로 확인했다. 글에 그렇게 적었다.
+- 20,000줄에서 `myers` 0.13초 · `minimal` 3.25초는 한 번 잰 값이다.
+- `DEF_VER=v2.98.0`은 받은 파일에 적힌 값 그대로다. 그 판이 배포된 판인지는 확인하지 않았다.

@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §3에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 44 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 45 · 검수 완료 0
 
 > **번호 = 권장 학습 순서**(2026-09-28 재번호). 기존 노트 폴더(`algorithm/01~30`)는 원래 번호 그대로 — 노트 링크 칸이 대응. 🔧 칸 = "쓰이는 곳".
 
@@ -46,6 +46,7 @@
 | 25 | `dp-basics` | 최적 부분 구조 + 중복 부분 문제 | 필수 | 초안(Claude) | [21-dp-basics](21-dp-basics/) |
 | 26 | `dp-advanced` | 비트마스크·구간·트리 DP | 심화 | 초안(Claude) | [22-dp-advanced](22-dp-advanced/) |
 | 27 | `backtracking` | 가지치기 전수 탐색 | 권장 | 초안(Claude) | [13-backtracking](13-backtracking/) |
+| 31 | `edit-distance-lcs-and-diff` | 최장 공통 부분수열(LCS)·편집 거리·diff의 최단 편집 스크립트(Myers O(ND))·patience(읽는 자리: dp-basics 뒤 · dp-advanced 앞) | 심화 | 초안(Claude) | [31-edit-distance-lcs-and-diff](31-edit-distance-lcs-and-diff/) |
 | 32 | `bit-manipulation` | 비트 트릭·마스크 | 권장 | 초안(Claude) | [29-bit-manipulation](29-bit-manipulation/) |
 | 38 | `sweeping` | 이벤트 정렬 후 스윕 | 심화 | 초안(Claude) | [30-sweeping](30-sweeping/) |
 
