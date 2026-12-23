@@ -214,7 +214,7 @@ pipe.fit(X_train, y_train)
 print(pipe.score(X_test, y_test))
 ```
 
-- 변환기는 `객체 = 클래스(옵션)` 으로 만들고, 메서드는 `fit` · `transform` · `fit_transform` · `inverse_transform` 넷이다.
+- 변환기는 `객체 = 클래스(옵션)` 으로 만들고, 메서드는 `fit` · `transform` · `fit_transform` · `inverse_transform` 넷이다(`Normalizer` 처럼 되돌릴 수 없는 변환기에는 `inverse_transform` 이 없다).
 - 배운 값은 밑줄 끝 속성(`mean_` · `scale_` · `classes_` · `categories_`)에 있다.
 - 입력은 2차원(행 = 샘플, 열 = 특성)이다 — 열 하나짜리 범주도 `[['red'], ['blue']]` 처럼 감싼다.
 - `LabelEncoder` 는 1차원 리스트(`['cat', 'dog']`)를 받는다.
@@ -244,7 +244,7 @@ print(pipe.score(X_test, y_test))
 
 ### 4. 학습 때 못 본 범주
 
-`handle_unknown='ignore'` 없이 만든 `OneHotEncoder` 는 미지 카테고리를 안전하게 처리하지 않는다 — 원본은 이를 위해 `ohe_safe` 를 따로 만든다.
+`handle_unknown='ignore'` 없이 만든 `OneHotEncoder` 는 미지 카테고리를 만나면 `transform` 에서 `ValueError` 를 낸다(기본값이 `'error'` 다) — 원본은 이를 위해 `ohe_safe` 를 따로 만든다.
 `'ignore'` 를 주면 그 행은 모든 열이 0 이 된다.
 `ColumnTransformer` 예의 `OneHotEncoder()` 는 이 옵션이 없다는 점을 눈여겨본다.
 
@@ -261,9 +261,10 @@ print(pipe.score(X_test, y_test))
 ### 7. 삼중 따옴표 문자열 속의 `\n`
 
 원본 예제는 각 절의 코드를 `print("""…""")` 로 **문자열째 화면에 보여 준다** — 문자열 안의 코드는 실행되지 않는다.
-그래서 주석의 `# [1, 2, 1, 0, 2, 0]` 같은 값은 코드 주석이 주장하는 값이다.
+그래서 주석의 `# [1, 2, 1, 0, 2, 0]` 같은 값은 코드 주석이 주장하는 값이다(소스의 조각을 꺼내 scikit-learn 1.10.0 에서 돌려 보니 주석의 값들은 모두 맞았다).
 또 그 문자열 안의 `print(f"변환 전:\n{data}")` 에 있는 `\n` 은 문자열 리터럴의 이스케이프로 처리되어 진짜 줄바꿈이 된다.
 글자 `\n` 을 그대로 보이려면 `r"""…"""` 나 `\\n` 을 쓴다.
+이 때문에 화면에 찍힌 글자를 그대로 복사해 돌리면 문자열이 줄 가운데서 끊겨 `SyntaxError` 가 난다 — 조각을 돌려 보려면 소스 파일에서 복사한다.
 
 > **이스케이프** — 역슬래시로 시작해 특별한 글자를 나타내는 표기.\
 > 예: `\n` 은 줄바꿈 한 글자.
@@ -274,8 +275,8 @@ print(pipe.score(X_test, y_test))
 |---|---|
 | 일반 문자열 리터럴의 `\n` 은 줄바꿈이 된다 | Python 언어 |
 | `fit` · `transform` · `fit_transform` · `inverse_transform` 의 나뉨 | scikit-learn 라이브러리의 API 약속 |
-| `classes_` · `categories_` 가 정렬된 순서다 | scikit-learn 의 동작(원본 주석 기준) — 언어와 무관 |
-| `sparse_output` 이라는 인자 이름 | scikit-learn 의 버전에 따라 다르다 (확인 필요) |
+| `classes_` · `categories_` 가 정렬된 순서다 | scikit-learn 의 동작(1.10.0 에서 돌려 확인했다) — 언어와 무관 |
+| `sparse_output` 이라는 인자 이름 | scikit-learn 의 버전에 따라 다르다 — 1.2 에서 `sparse` 가 `sparse_output` 으로 이름이 바뀌었다 |
 | `Pipeline.fit` 이 중간 단계는 `fit_transform`, 마지막은 `fit` 만 한다 | scikit-learn |
 | 이상치에 대한 강건함 | 수학적 성질(중앙값 · IQR) — 라이브러리 구현과 무관 |
 
@@ -329,10 +330,10 @@ print(pipe.score(X_test, y_test))
 
 ## 더 들어가면
 
-- `LabelEncoder` 는 본래 특성이 아니라 타깃(`y`)을 인코딩하라고 만든 도구로 안내된다 (확인 필요).
-- `OneHotEncoder` 의 `handle_unknown` 기본값은 `'error'` 라서 미지 카테고리를 만나면 예외가 난다 (확인 필요).
-- 예전 버전에서는 `sparse_output` 대신 `sparse` 라는 인자를 썼다 (확인 필요).
-- `StandardScaler` 의 표준편차는 표본 표준편차(n−1)가 아니라 모표준편차(n)로 계산된다 (확인 필요).
-- `ColumnTransformer` 에 열 이름(`'age'`)을 쓰려면 입력이 열 이름을 가진 pandas `DataFrame` 이어야 한다 (확인 필요).
-- 파이프라인 단계의 인자는 `GridSearchCV` 에서 `'model__C'` 처럼 `단계이름__인자` 꼴로 가리킨다 (확인 필요).
-- `OrdinalEncoder` 에 `categories` 를 주지 않으면 범주를 정렬한 순서로 번호를 매긴다 (확인 필요).
+- `LabelEncoder` 는 본래 특성이 아니라 타깃(`y`)을 인코딩하라고 만든 도구다 — 문서가 「입력 `X` 가 아니라 타깃 값 `y` 를 인코딩하는 데 쓰라」고 적는다.
+- `OneHotEncoder` 의 `handle_unknown` 기본값은 `'error'` 라서 미지 카테고리를 만나면 예외(`ValueError`)가 난다.
+- 1.2 보다 앞선 버전에서는 `sparse_output` 대신 `sparse` 라는 인자를 썼다. 1.2 의 변경 기록은 `sparse` 를 1.4 에서 없앤다고 예고했고, 1.10.0 에서 `sparse=False` 를 주면 `TypeError` 가 난다.
+- `StandardScaler` 의 표준편차는 표본 표준편차(n−1)가 아니라 모표준편차(n)로 계산된다 — 문서의 말로는 `numpy.std(x, ddof=0)` 과 같다(원본 데이터의 `scale_` 첫 값이 111.80 이고, n−1 로 나누면 129.10 이다).
+- `ColumnTransformer` 에 열 이름(`'age'`)을 쓰려면 입력이 열 이름을 가진 pandas `DataFrame` 이어야 한다(NumPy 배열에 열 이름을 주면 `fit` 에서 `ValueError` 가 난다).
+- 파이프라인 단계의 인자는 `GridSearchCV` 에서 `'model__C'` 처럼 `단계이름__인자` 꼴로 가리킨다.
+- `OrdinalEncoder` 에 `categories` 를 주지 않으면 범주를 정렬한 순서로 번호를 매긴다 — 그러면 `high=0, low=1, medium=2` 가 되어 실제 순서와 어긋난다.
