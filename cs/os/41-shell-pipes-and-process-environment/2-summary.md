@@ -43,7 +43,7 @@
 
 - 셸은 명령 이름을 함수 → 내장 명령(builtin) → `$PATH`의 실행 파일 차례로 찾는다. 찾지 못하면 종료 상태 127이다(Bash 매뉴얼 3.7.2).
 - 실행 파일이면 셸은 **따로 떨어진 실행 환경**에서 띄운다(Bash 매뉴얼 3.7.2). 리눅스에서는 자식 프로세스를 만들어 `execve`하는 것이다. 05번의 시간표 그대로다.
-- 자식이 물려받는 것은 열린 파일 · 작업 디렉터리 · umask · export된 변수다. 그렇게 띄운 명령은 셸의 실행 환경을 바꾸지 못한다(Bash 매뉴얼 3.7.3).
+- 자식이 물려받는 것은 열린 파일 · 작업 디렉터리 · umask · export된 변수다. 셸이 무시하는 시그널도 무시된 채 넘어간다. 그렇게 띄운 명령은 셸의 실행 환경을 바꾸지 못한다(Bash 매뉴얼 3.7.3).
   - *내장 명령*: 셸 프로세스 안에서 도는 명령이다. 자식을 만들지 않는다.
 - `cd`가 내장 명령인 까닭이 이것이다. 작업 디렉터리는 프로세스마다 하나라서, 자식 프로세스에서 바꾸면 셸의 것은 그대로다. POSIX도 `cd`는 현재 셸 실행 환경을 바꾸므로 내장으로 둔다고 적는다(POSIX cd, RATIONALE).
 - 괄호로 묶은 명령 · 명령 치환 · `&`로 띄운 명령 · 파이프라인의 각 칸은 *서브셸*에서 돈다. 서브셸은 셸 프로세스의 사본이고, 거기서 바꾼 것은 셸에 돌아오지 않는다(Bash 매뉴얼 3.7.3).
@@ -98,9 +98,9 @@ bb
 
 ### 파이프라인 — 파이프 하나에 자식 둘, 그리고 닫기
 
-- 셸은 파이프라인의 각 명령을 **자기만의 서브셸**(따로 떨어진 프로세스)에서 띄우고, 앞 명령의 표준 출력을 파이프로 뒤 명령의 표준 입력에 잇는다(Bash 매뉴얼 3.2.3). 파이프 자체의 동작(버퍼 · EOF · SIGPIPE)은 30번이다.
+- 셸은 파이프라인의 각 명령을 **자기만의 서브셸**(따로 떨어진 프로세스)에서 띄우고, 앞 명령의 표준 출력을 파이프로 뒤 명령의 표준 입력에 잇는다(Bash 매뉴얼 3.2.3). 예외로 `lastpipe` 옵션을 켰고 작업 제어가 꺼져 있으면 마지막 칸은 셸 안에서 돌 수 있다(같은 절). 파이프 자체의 동작(버퍼 · EOF · SIGPIPE)은 30번이다.
 - 파이프를 잇는 일은 각 명령의 리다이렉션보다 **먼저** 한다(Bash 매뉴얼 3.2.3 · POSIX 셸 2.9.2). 그래서 `a 2>&1 | b`에서 `2>&1`이 복사하는 "지금의 fd 1"은 이미 파이프다.
-- 셸은 파이프라인의 명령이 모두 끝나기를 기다린다. 종료 상태는 `pipefail`을 켜지 않았다면 **마지막** 명령의 것이다(Bash 매뉴얼 3.2.3). 앞 칸의 실패가 가려지는 문제는 [issue/shell/exit-status-semantics](../../../issue/shell/exit-status-semantics/2-summary.md)가 다룬다.
+- 셸은 `&`로 띄우지 않은 파이프라인의 명령이 모두 끝나기를 기다린다. 종료 상태는 `pipefail`을 켜지 않았다면 **마지막** 명령의 것이다(Bash 매뉴얼 3.2.3). 앞 칸의 실패가 가려지는 문제는 [issue/shell/exit-status-semantics](../../../issue/shell/exit-status-semantics/2-summary.md)가 다룬다.
 - 부모(셸)는 자식을 만든 뒤 파이프의 두 끝을 **닫아야** 한다. 쓰기 끝이 하나라도 열려 있으면 읽는 쪽에 EOF가 오지 않는다(30번의 EOF 규칙).
 
 아래는 셸이 `echo hello | wc -c`를 띄울 때 하는 일을 C로 옮긴 것이다(오류 처리는 줄였다).
@@ -142,7 +142,7 @@ shell pid=605410 pgid=605410
 ```
 
 - 두 자식이 한 그룹(605411)에 들어갔고 띄운 쪽은 다른 그룹이다. `setpgid`와 그룹의 뜻은 아래 "세션 · 프로세스 그룹 · 제어 터미널" 절에서 푼다. 부모의 `close(p[1])`을 빼고 2초 제한(`timeout 2`)으로 돌리자 그 2초 안에 끝나지 않았다(종료 상태 124).
-- bash도 같은 차례다. `strace -f bash -c '/bin/echo hello | /usr/bin/wc -c'`에서 부모는 `pipe2([3, 4], 0)` → `clone` 두 번 → `close(4)` · `close(3)` → `wait4` 두 번을 했고, 두 자식은 각각 `dup2(4, 1)` · `dup2(3, 0)` 뒤에 `execve`했다(같은 환경, bash 5.2.21 · strace 6.8).
+- bash도 같은 일을 한다. 다만 쓰기 끝은 첫 자식을 만든 직후에 닫는다. `strace -f bash -c '/bin/echo hello | /usr/bin/wc -c'`에서 부모는 `pipe2([3, 4], 0)` → `clone` → `close(4)` → `clone` → `close(3)` → `wait4` 두 번을 했고, 두 자식은 각각 `dup2(4, 1)` · `dup2(3, 0)` 뒤에 `execve`했다(같은 환경, bash 5.2.21 · strace 6.8).
 
 ### 환경 변수 — execve가 넘겨주는 문자열 배열
 
@@ -165,7 +165,7 @@ shell pid=605410 pgid=605410
 
 ### 실험: 환경은 사본이다
 
-(실험, 리눅스 7.0 · bash 5.2.21 · Python 3.12.3, 2026-12-23 — `env -i PATH=/usr/bin:/bin`으로 비운 환경에서 시작 · `==` 줄은 그때 한 일을 적은 것)
+(실험, 리눅스 7.0 · bash 5.2.21 · Python 3.12.3, 2026-12-23 — `env -i PATH=/usr/bin:/bin`으로 비운 환경에서 시작 · `env`의 출력은 `A` · `B` · `C`의 줄만 추린 것 · `==` 줄은 그때 한 일을 적은 것)
 
 ```text
 == E1. A=1; export B=2 뒤에 env 가 본 것
@@ -242,7 +242,7 @@ pty를 하나 만들어 그 안에서 `bash -i`를 띄우고, `sleep 100 | sleep
 
 ### 터미널 접근 — 포그라운드만 읽는다
 
-- 터미널에서 읽을 수 있는 것은 포그라운드 작업뿐이다. 백그라운드 프로세스가 읽으려 하면 그 **그룹**에 SIGTTIN이 가고 작업이 멈춘다(credentials(7)). SIGTTIN · SIGTTOU · SIGTSTP의 기본 동작은 정지다(signal(7)).
+- 터미널에서 읽을 수 있는 것은 포그라운드 작업뿐이다. 백그라운드 프로세스가 읽으려 하면 그 **그룹**에 SIGTTIN이 가고 작업이 멈춘다(credentials(7)). 읽는 쪽이 SIGTTIN을 무시하거나 막아 두었거나 고아 프로세스 그룹이면(아래 SIGHUP 절) 시그널 없이 `read`가 `EIO`로 실패한다(POSIX 11.1.4). SIGTTIN · SIGTTOU · SIGTSTP의 기본 동작은 정지다(signal(7)).
 - 쓰기는 기본으로 허용된다. 터미널에 `TOSTOP` 플래그를 켰을 때만 백그라운드의 쓰기에 SIGTTOU가 간다(credentials(7) · termios(3)). 작성 환경의 pty는 `stty -a`에 `-tostop`(꺼짐)으로 나왔다.
 
 (실험, 같은 pty 방법 · bash 5.2.21, 2026-12-23 — 줄 발췌, 작업 번호와 상태 변화를 알리는 줄은 뺐다)
@@ -264,7 +264,7 @@ $ jobs -l
   터미널이 끊긴다(SSH 단절 · 터미널 창 닫기)
      커널 ── SIGHUP ──> 세션 리더(셸)
      bash ── SIGHUP ──> 자기 작업 표의 모든 작업 (멈춘 작업에는 SIGCONT 도)
-     bash 종료 ──> 커널 ── SIGHUP ──> 그 순간의 포그라운드 그룹
+     bash 종료 ──> 커널 ── SIGHUP ──> 끊길 때의 포그라운드 그룹
 ```
 
 - SIGHUP은 "제어 터미널의 끊김, 또는 제어 프로세스의 죽음"을 알리는 시그널이고 기본 동작은 종료다(signal(7)).
@@ -324,7 +324,7 @@ tr '\0' '\n' < /proc/<pid>/environ                     # 시작할 때 받은 �
 ```
 
 - `STAT`의 `s`는 세션 리더, `+`는 포그라운드 그룹에 있다는 표시다(ps(1)). `TTY`가 `?`면 제어 터미널이 없다. `PGID` · `SID` · `TPGID`는 `/proc/<pid>/stat`의 5 · 6 · 8번째 칸이다(proc_pid_stat(5)).
-- fd 1이 `/dev/pts/N`이면 그 프로세스의 출력은 그 터미널이 끊길 때 갈 곳을 잃는다. `(deleted)`가 붙은 파일이나 `pipe:[…]`이면 누가 반대쪽을 열고 있는지 찾는다(30번의 진단 명령).
+- fd 1이 `/dev/pts/N`이면 그 프로세스의 출력은 그 터미널이 끊길 때 갈 곳을 잃는다. `/dev/pts/N (deleted)`이면 이미 끊긴 터미널이다(작성 환경에서 pty를 닫은 뒤 이렇게 보였다). `pipe:[…]`이면 누가 반대쪽을 열고 있는지 찾는다(30번의 진단 명령).
 - "셸에서는 되는데 서비스에서는 안 된다"면 두 프로세스의 `/proc/<pid>/environ`을 견준다. 내 셸의 `env`가 아니라 **그 프로세스의** 환경을 본다.
 
 ### 2. 프로그램에서 자식을 띄울 때 — 셸이 해 주던 것을 직접 정한다
@@ -356,7 +356,7 @@ System.getenv().put -> UnsupportedOperationException
 - Node는 `spawn`의 `env` 옵션이 기본으로 `process.env`다(Node 18 `child_process`). `process.env.LATER = 'yes'`로 고친 뒤 띄운 자식은 `LATER=yes`를 보았다(작성 환경 Node 18.19.1에서 확인).
 - **fd**: Java는 표준 입출력 셋의 기본이 파이프(`Redirect.PIPE`)다(Java 21 API `ProcessBuilder`). 부모가 읽지 않으면 30번의 교착이 생긴다. 읽을 생각이 없으면 파일로 돌리거나 `inheritIO()`로 부모의 것을 물려준다.
 - **그룹**: Node에서 `detached: true`를 주면(윈도우가 아닌 곳) 자식이 새 프로세스 그룹과 세션의 리더가 된다(Node 18 `child_process`). `setsid(2)`를 해 주는 옵션이다. 문서는 오래 도는 자식이라면 표준 입출력도 부모와 끊어 두라고 적는다.
-- 자식이 다시 자식을 띄운다면 PID 하나에 시그널을 보내는 것으로는 손자까지 닿지 않는다. 그룹째 띄워 두었다면 `kill(2)`에 음수 PID를 주어 그룹 전체에 보낼 수 있다(kill(2), 돌리지 않음). 그룹으로 죽여도 닿지 않는 자손의 사례는 [issue/os/process-group-and-tree-termination](../../../issue/cross-cutting/os/process-group-and-tree-termination/2-summary.md)에 있다.
+- 자식이 다시 자식을 띄운다면 PID 하나에 시그널을 보내는 것으로는 손자까지 닿지 않는다. 그룹째 띄워 두었다면 `kill(2)`에 음수 PID를 주어 그룹 전체에 보낼 수 있다(kill(2)). 작성 환경에서 `sleep` 둘을 띄운 `sh`를 `setsid`로 돌렸더니, `sh`의 PID에만 SIGTERM을 보내면 두 `sleep`이 남았고 음수 PID로 보내면 둘 다 끝났다. 그룹으로 죽여도 닿지 않는 자손의 사례는 [issue/os/process-group-and-tree-termination](../../../issue/cross-cutting/os/process-group-and-tree-termination/2-summary.md)에 있다.
 
 ### 3. 로그아웃 뒤에도 돌게 한다 — 무엇을 끊을지 고른다
 
@@ -365,11 +365,11 @@ System.getenv().put -> UnsupportedOperationException
 | `nohup cmd &` | SIGHUP(무시) · 터미널로 가던 출력(`nohup.out`으로) | 같은 세션 · 셸의 작업 표 |
 | `cmd & disown` | 셸이 다시 보내는 SIGHUP | fd 0 · 1 · 2는 터미널 그대로 |
 | `setsid cmd` | 세션과 제어 터미널 | fd 0 · 1 · 2는 터미널 그대로(따로 돌려야 한다) |
-| 서비스 관리자에 맡긴다 | 로그인 세션 전체 | 해당 없음 |
+| 서비스 관리자에 맡긴다(시스템 서비스) | 로그인 세션 전체 | 해당 없음 |
 
 - 위 셋은 시그널 · 세션 · fd 가운데 일부만 끊는다. 출력을 파일로 돌리지 않으면 끊긴 터미널에 쓰다가 `EIO`를 받는다(위 실험).
-- 로그인 관리자가 따로 죽일 수도 있다. systemd-logind의 `KillUserProcesses=`를 켜면 사용자가 로그아웃할 때 그 세션의 프로세스를 모두 끝낸다. 문서의 기본값은 `yes`이고 `screen` · `tmux`도 이 설정에 죽는다고 적는다(logind.conf(5)). 배포판이 기본값을 바꿔 두기도 한다. 작성 환경(Ubuntu 24.04)의 `/etc/systemd/logind.conf`에는 주석 줄 `#KillUserProcesses=no`가 있었다.
-- 오래 도는 프로그램이면 터미널에서 띄우지 않는다. 서비스 관리자가 띄우면 환경 · 표준 입출력 · 재시작이 설정에 적히고 로그인 세션과 무관해진다 → [45-linux-service-management](../45-linux-service-management/2-summary.md).
+- 로그인 관리자가 따로 죽일 수도 있다. systemd-logind의 `KillUserProcesses=`를 켜면 사용자가 로그아웃할 때 그 세션의 프로세스를 모두 끝낸다(root는 기본으로 빠진다). 문서의 기본값은 `yes`이고 `screen` · `tmux`도 이 설정에 죽는다고 적는다(logind.conf(5)). 배포판이 기본값을 바꿔 두기도 한다. 작성 환경(Ubuntu 24.04)의 `/etc/systemd/logind.conf`에는 주석 줄 `#KillUserProcesses=no`가 있었다.
+- 오래 도는 프로그램이면 터미널에서 띄우지 않는다. 서비스 관리자가 띄우면 환경 · 표준 입출력 · 재시작이 설정에 적히고, 시스템 서비스라면 로그인 세션과 무관해진다. 사용자 서비스 관리자에 맡긴다면 로그아웃 뒤에도 그 관리자가 남도록 `loginctl enable-linger`를 켜야 한다(loginctl(1)) → [45-linux-service-management](../45-linux-service-management/2-summary.md).
 
 ## 장애 시나리오와 대처
 
@@ -433,10 +433,10 @@ System.getenv().put -> UnsupportedOperationException
   - environ(7) · execve(2)(`envp` · `E2BIG`) · proc_pid_environ(5)(처음 환경) <https://man7.org/linux/man-pages/man7/environ.7.html>
   - dup(2) — 같은 열린 파일 기술, 오프셋 공유 <https://man7.org/linux/man-pages/man2/dup.2.html>
   - signal(7)(SIGHUP · SIGTSTP · SIGTTIN · SIGTTOU의 기본 동작) · kill(2)(0과 음수 PID) · ps(1)(`STAT`의 `s` · `+`) · proc_pid_stat(5) · nohup(1) · setsid(1)
-  - logind.conf(5) — `KillUserProcesses=` <https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html> · systemd.exec(5) "Environment Variables in Spawned Processes"
+  - logind.conf(5) — `KillUserProcesses=` <https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html> · systemd.exec(5) "Environment Variables in Spawned Processes" · loginctl(1)(`enable-linger`)
 - POSIX.1-2024
   - Shell Command Language 2.7 Redirection · 2.9.1 Simple Commands · 2.9.2 Pipelines · 2.13 Shell Execution Environment <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
-  - General Terminal Interface 11.1.4 · 11.1.10 Modem Disconnect <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap11.html> · Definitions 3.86 Controlling Process · 3.247 Orphaned Process Group <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap03.html>
+  - General Terminal Interface 11.1.4 Terminal Access Control · 11.1.10 Modem Disconnect <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap11.html> · Definitions 3.86 Controlling Process · 3.247 Orphaned Process Group <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap03.html>
   - `_exit()` — 제어 프로세스가 끝날 때의 SIGHUP, 새로 고아가 된 그룹의 SIGHUP · SIGCONT <https://pubs.opengroup.org/onlinepubs/9799919799/functions/_exit.html> · `cd`의 RATIONALE <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cd.html>
 - Bash Reference Manual(5.3판, 2025-05-18) — 3.2.3 Pipelines · 3.6 Redirections · 3.7.1 Simple Command Expansion · 3.7.2 Command Search and Execution · 3.7.3 Command Execution Environment · 3.7.4 Environment · 3.7.6 Signals · 7.1 Job Control Basics <https://www.gnu.org/software/bash/manual/bash.html>. 작성 환경의 bash는 5.2.21이다.
 - The GNU C Library Reference Manual(2.44) 29장 Job Control — 29.5.3 Launching Jobs(양쪽에서 `setpgid`) <https://sourceware.org/glibc/manual/latest/html_mono/libc.html>
@@ -447,4 +447,4 @@ System.getenv().put -> UnsupportedOperationException
   - 리다이렉션과 파이프라인: strace로 본 `open` · `dup2`의 차례, 차례를 바꾼 두 줄의 fd, 두 번 연 파일의 덮어쓰기, C로 쓴 두 자식 띄우기(bash 5.2.21 · strace 6.8 · gcc 13.3)
   - 환경: export · 명령 앞 대입 · 자식의 변경 · `/proc/self/environ`(bash · Python 3.12.3), `ProcessBuilder`(JDK 21.0.5) · `spawn`의 `env`(Node 18.19.1)
   - 세션 · 그룹 · SIGHUP: pty 안의 대화형 bash를 바깥에서 `ps`로 본 것, Ctrl+C, 백그라운드의 읽기 · 쓰기, 스크립트의 그룹, pty를 끊었을 때 다섯 가지 띄우기의 생존, 끊긴 터미널에 쓰기(Python `pty` 모듈 · procps-ng 4.0.4)
-  - 돌리지 않은 것: 음수 PID로 그룹에 시그널 보내기, 실제 SSH 접속의 끊김, `KillUserProcesses=yes`에서의 로그아웃, 고아가 된 그룹에 가는 SIGHUP
+  - 돌리지 않은 것: 실제 SSH 접속의 끊김, `KillUserProcesses=yes`에서의 로그아웃, 고아가 된 그룹에 가는 SIGHUP
