@@ -246,3 +246,89 @@
 - 초안 둘이 "RFC Ed Queue"에 있다 — `draft-ietf-httpbis-rfc6265bis`(22판) · `draft-ietf-oauth-rfc8725bis`(10판). RFC 로 나오면 `11` · `12` · `13` 과 뒤의 `17` · `20` 이 든 절 번호와 "초안"이라는 말을 다시 맞춰야 한다. 뒤 주제가 이 둘을 들면 datatracker 의 상태를 한 번 연다.
 - Spring 문서 주소는 "지금의 판"을 낸다(오늘 7.2.1). 글에 "7.1 문서"라고 박힌 곳은 내용이 그대로인지 보고 판 번호만 고친다. "main, 2026-10-07 조회"처럼 날짜를 단 소스 인용은 그대로 둔다.
 - 코드 예의 JCA 이름 · 셸 한 줄은 JRE 8 의 `jjs` 와 bash 로 돌려 볼 수 있다.
+
+## 묶음 04 (2026-12-23) — 16 ~ 20
+
+기준 `origin/main` = `a6b11ef7`. 검사: 검사기 테스트 둘 통과(335 · 35) · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전과 같다) · `gen_area_readme.py --check` 통과. 다섯 주제 모두 제목 줄 · 질문과 정답의 번호와 수(10 · 10 · 9 · 9 · 9) · 파일 목록이 `origin/main` 과 같다(질문 파일과 정답 파일은 한 글자도 바꾸지 않았다). 다섯 주제에 `4-study.md` 는 없다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+돌리지 못한 것: 글의 Java 21 · PostgreSQL 17 · headless Chrome 실험은 다시 돌리지 못했다(출력과 "관찰" 줄 · 정답의 수가 서로 맞는지만 읽어 대조). 다시 계산한 것: 16번의 생일 경계 표(비트 다섯의 50% 지점과 k=10⁶ 의 확률) · 기대 충돌 쌍 1.16 · 69% · 5.4×10⁻¹¹ · 23명의 50.7% · v7 의 앞 48비트 `01a113a8ec00` = 2026-10-07T00:00:00Z(Python 3) · 18번의 JNDI 필터 치환 `(uid=\2a\29\28objectClass=\2a)` 와 `LIKE` 이스케이프 한 줄(JRE 8 `jjs`).
+
+### 16-identifiers-and-enumeration
+
+본 것: `2-summary.md` 275줄 · `1-question.md` 19줄 · `3-answer.md` 80줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:142 | 사실 | "카운터 넘침 때 타임스탬프를 실제보다 앞당기는 것도 허용(MAY)" → "실제 시각보다 큰 값으로 올리는 것도 허용(MAY)" | RFC 9562 §6.2 "Counter Rollover Handling": "implementations MAY increment the timestamp ahead of the actual time and reinitialize the counter" — 값을 키우는 쪽인데 "앞당기다"는 이른 쪽으로 읽힌다 <https://www.rfc-editor.org/rfc/rfc9562> | 고침 |
+| `2-summary.md`:161 | 사실 | 코드 주석 "20비트 남짓" → "약 20비트" | log₂(10⁶) = 19.93 — 20 에 조금 못 미친다("남짓"은 넘는 쪽). 정답 7 은 "≈ 20비트" | 고침 |
+| `2-summary.md`:26 | 이해 | "접근 제어 코드 오류로 인터넷에 노출된 API가 우회됐다고 주장했다" → "인터넷에 노출된 API의 접근 제어가 코드 오류로 약해져 우회됐다고 주장했다" | 우회된 것은 API 가 아니라 접근 제어다 — iTnews: "The ACMA alleges that Optus did have access controls in place for the API, but inadvertently weakened one with a code change, allowing it to be bypassed." <https://www.itnews.com.au/news/optus-breach-allegedly-enabled-by-access-control-coding-error-608985> | 고침 |
+| `2-summary.md`:26 · 213 · 273 | 사실 | Optus 의 "고객 식별자가 순차" — 글이 이미 `[?]` 로 표시해 두었다 | ACMA 의 소장 원문을 열지 못했다(보도에는 순차 식별자 대목이 없다) | 확인하지 못함 |
+
+대조해 맞은 것: RFC 9562 §5.4 · §5.7(74비트 · 밀리초 미만 시각과 카운터 MAY) · §6.7(영향이 큰 충돌의 예) · §6.9(CSPRNG SHOULD) · §8(SHOULD NOT · MUST NOT · "very small attack surface" · 보안 용도면 v4 SHOULD) / ULID 명세(48 + 80비트 · 26자 · I L O U 제외 · "Within the same millisecond, sort order is not guaranteed" · 단조 모드의 +1 과 예 둘) / NIST SP 800-107 Rev.1 §4.1(충돌 저항 L/2) / git 문서 hash-function-transition(2017-02-23 SHAttered · "Git v2.13.0 and later … hardened SHA-1 … but SHA-1 is still weak") / PostgreSQL 시퀀스 함수 문서(롤백 · `ON CONFLICT` 로 빈 번호) / OWASP API1:2023("random and unpredictable values as GUIDs") · Authorization Cheat Sheet 의 절 이름 / Java 21 `UUID.randomUUID()` 의 문장 / iTnews 보도의 "dormant and not in use" · "tens of thousands of different IP addresses" / RFC 6749 §10.4. 실험 출력과 "관찰" 줄 · 정답 3 · 4 · 5 의 수가 서로 맞는다.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 17-refresh-token-rotation-and-revocation
+
+본 것: `2-summary.md` 344줄 · `1-question.md` 19줄 · `3-answer.md` 74줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:228 ~ 229 | 낡음 | "열람한 이 클래스에는 재사용 시 패밀리 전체를 폐기하는 분기가 없었다 … (2026-10-07 열람)" 아래에 한 줄을 덧붙임 — 2026-12-23 의 main 에는 `OAuth2TokenSingleUseRegistry`(`@since 7.0.9`)가 있어, 같은 refresh 토큰이 처리 중에 한 번 더 오면 뒤의 요청을 `invalid_grant` 로 거부하고 먼저 온 요청이 방금 발급한 토큰도 무효로 한다. 동시 사용에 한한 분기이고, 처리가 끝난 뒤의 재사용에 패밀리를 폐기하는 분기는 여전히 없다 | Spring Security main `OAuth2RefreshTokenAuthenticationProvider`: "The refresh token MUST NOT be processed more than once at any time, including when it is used concurrently." · "The refresh token was used concurrently. Revoke the tokens that were just issued." · `OAuth2TokenSingleUseRegistry` 의 주석 "The default Cache is in-memory and therefore only works in a single-node setup." 이 클래스를 더한 커밋은 2026-10-08(글이 연 날의 다음 날)이고 7.2.1 태그에도 있다. 날짜를 단 옛 문장은 그대로 두었다 <https://github.com/spring-projects/spring-security> | 고침 |
+| `2-summary.md`:172 | 이해 | 폐기 목록 "항목을 토큰의 남은 수명만큼만 둔다" 뒤에 "(검증기가 `exp`에 시계 여유를 두면 그 여유만큼 더 — 12번)" | `12-tokens-and-jwt` 는 같은 목록의 TTL 을 "남은 수명 + 시계 여유"로 적는다(`exp` 에 바로 지우면 여유 구간에 폐기 토큰이 다시 통과) — 두 글이 어긋나 있었다 | 고침 |
+| `2-summary.md`:76 · 298, `3-answer.md`:47 | 구조 | 그림과 장애 3 · 정답 7 의 "TTL = 남은 수명" 세 곳도 "+ 시계 여유"로 맞추는 안(정답 글과 그림까지 바꾸는 일이라 이번에는 풀이가 있는 172줄에만 적었다) | 위와 같음 | 제안 |
+| `2-summary.md`:155 · 165, `3-answer.md`:48 | 사실 | 실험 4 의 "539초"가 "비밀번호 변경 1초 뒤에 남은 시간"이라는 풀이 | 실험 코드가 저장소에 없어 다시 계산하지 못했다(출력의 수와 글의 수는 서로 맞는다) | 확인하지 못함 |
+
+대조해 맞은 것: RFC 10017 은 실제로 발행된 문서다(BCP 212 · 2026-08) — §5.1.2 · §5.1.3(숨은 iframe · 짧은 수명 · 회전 · DPoP 가 듣지 않음) · §6("decreasing order of security") · §6.1.2.2 · §6.1.2.3 · §6.1.3.2(MUST 둘 · SHOULD 넷 · `__Host-Http-` · 쿠키 내용 암호화 SHOULD) · §6.3.2.3(MUST NOT 과 10분 · 8시간 · 7시간 50분의 예) · §8.4 · §8.5 <https://www.rfc-editor.org/rfc/rfc10017> / RFC 9700 §4.14.1 · §4.14.2(public client MUST · 구현 노트의 MUST · 보안 사건 MAY · 비활성 만료 SHOULD) / RFC 6749 §5.2 · §6(MUST discard) · §10.4 / RFC 7009 §2(MUST · SHOULD) · §2.1(SHOULD also invalidate) · §3 / Auth0 문서(패밀리 무효화 · 재사용 로그 · leeway: "By default leeway is disabled. Configurable in seconds." · "Only the previous token can be reused") / MDN Web Locks(보안 컨텍스트 · 워커) / Spring Security main `TokenSettings`(5분 · 60분 · `reuseRefreshTokens(true)`) · `OAuth2RefreshTokenGenerator`(`issuedAt.plus(refreshTokenTimeToLive)`). 실험 출력과 "관찰" 줄 · 정답 4 · 6 이 서로 맞는다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 18-injection
+
+본 것: `2-summary.md` 253줄 · `1-question.md` 18줄 · `3-answer.md` 69줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:104 | 이해 | "문자열 매칭(정적 분석 도구가 "…흐름"을 찾는 것)은 데이터 흐름 분석이다" → "정적 분석 도구가 "…흐름"을 찾는 일은 글자를 맞춰 보는 문자열 매칭이 아니라 데이터 흐름 분석이다" | 앞 문장은 "문자열 매칭 = 데이터 흐름 분석"으로 읽혀 뜻이 엇갈린다. 가리키는 글 `engineering-practice/15` 가 이 검출을 오염 분석(데이터 흐름 그래프의 추적)으로 풀고, 바인딩한 쪽은 걸리지 않았다고 적는다 | 고침 |
+
+대조해 맞은 것: OWASP Top 10 2021 A03(나열된 인젝션의 종류 · CWE-79 · 89 · 77 · 78 · 90 이 목록에 있음 · "This is not a complete defense as many applications require special characters" · "SQL structures such as table names, column names, and so on cannot be escaped" · ORM) · 2025 의 A05 Injection / RFC 4515 §3(다섯 글자의 `\2a` · `\28` · `\29` · `\5c` · `\00`) / PostgreSQL 17 문서 53.2.3("Query planning typically occurs when the Bind message is processed") · 9.7.1("The default escape character is the backslash") / pgjdbc 문서(`preferQueryMode` 기본 `extended` · `simple` 은 parse · bind 없음) / Jakarta Persistence 3.2 §3.11.11.4("The use of named parameters is not defined for native SQL queries. Only positional parameter binding …") / FindSecBugs 의 규칙 이름 둘. JNDI 필터 인자의 치환과 `LIKE` 이스케이프는 다시 돌려 글과 같았다. 실험 A · B 의 출력과 풀이 · 정답 2 · 4 · 5 가 서로 맞는다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 19-xss-and-csp
+
+본 것: `2-summary.md` 245줄 · `1-question.md` 18줄 · `3-answer.md` 55줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:165 · 170 ~ 171 | 낡음 | "Spring Security가 nonce를 만들어 넣지 않는다 … 직접 둔다" → "7.1까지는"으로 한정하고, 7.2 부터의 동작을 한 줄 덧붙임(`policyDirectives` 의 `{nonce}` 자리를 요청마다의 nonce 로 바꾼다 · 요청 속성 `_csp` · `{random}` 같은 다른 글자는 지금도 그대로) | Spring Security 7.2.1 `ContentSecurityPolicyHeaderWriter` 의 주석 "this class replaces the {nonce} placeholder in the policyDirectives with a real nonce value read from a servlet request attribute" · `ContentSecurityPolicyNonceGeneratingFilter`(`@since 7.2` · "a secure random nonce value with 128-bit entropy and encode it as a Base64 string without padding" · 속성 이름 `_csp`) · `HeadersConfigurer` 가 CSP 를 설정하면 이 필터를 넣는다. 7.1.1 태그의 같은 클래스에는 자리표가 없다 <https://github.com/spring-projects/spring-security> | 고침 |
+| `2-summary.md`:149 | 이해 | "실험 3에서 봤듯" → "동작·원리 2절의 실험에서 봤듯" | 이 글에 "실험 3"은 없다 — `javascript:` 가 통과한 실험은 동작·원리 2절(실험 목록의 B)에 있다 | 고침 |
+| `2-summary.md`:138 | 사실 | "이름에 "danger/bypass/unsafe"가 들어간다" → "`v-html`을 빼면 이름에 …" | 같은 문장이 든 넷 가운데 Vue 의 `v-html` 에는 그 낱말이 없다(글 안의 반례) | 고침 |
+| `2-summary.md`:245 | 구조 | 실험 목록의 "코드: `scratchpad/…`" 줄을 지우는 안 — 저장소에 없는 자리를 가리킨다(`20` 의 같은 줄도) | `cs/README.md` §2(리프 폴더에는 실험 코드를 두지 않는다) — 읽는 사람이 따라갈 수 없는 경로 | 제안 |
+
+대조해 맞은 것: OWASP XSS Prevention Cheat Sheet(HTML 본문의 다섯 글자 · "Always surround attribute values with … quotation marks" · 속성 이름 고정 · `textContent` 는 일반 요소에 · "Used as a defense-in-depth technique") · CSP Cheat Sheet 의 "defense in depth" / OWASP DOM Based XSS(쿼리 문자열의 예 · "URI fragments … is not sent to the server") / MDN 호환성 데이터 `api/TrustedHTML.json`(Chrome 83 · Firefox 148 · Safari 26) / W3C Trusted Types §2.3.5 · §3.5(기본 정책) / CSP Level 3(`'strict-dynamic'` 이 있으면 `'unsafe-inline'` 이 무시됨 · Report-Only 헤더) / WHATWG HTML 의 tokenization / Jakarta Tags 3.0 §4.1(`<c:out>` 의 기본 escape 와 `escapeXml` 을 `false` 로 끄기). 실험 출력과 풀이 · 정답 3 · 4 · 5 가 서로 맞는다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 20-csrf-and-samesite
+
+본 것: `2-summary.md` 226줄 · `1-question.md` 18줄 · `3-answer.md` 52줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:54 ~ 55 | 사실 | "Chrome 80 롤아웃부터 SameSite 미지정 쿠키는 Lax로 취급된다" 아래에 풀이 한 줄 — 이 기본값은 Chrome 계열의 동작이고 Firefox 는 설정을 켜야 하며 Safari 는 지원하지 않는다 | MDN 호환성 데이터 `http/headers/Set-Cookie.json` 의 `SameSite.Lax_default`: chrome 80 · firefox 69(설정 `network.cookie.sameSite.laxByDefault`) · safari `false`. 브라우저를 가리지 않는 규칙처럼 읽혔다 <https://github.com/mdn/browser-compat-data> | 고침 |
+| `2-summary.md`:167 | 이해 | 장애 1 의 원인("GET 상태 변경 + SameSite 미설정 … `<img>` 로 유발") 뒤에 조건을 덧붙임 — 미지정 쿠키가 `<img>` 요청에 붙는 것은 Lax 기본값이 없는 브라우저에서이고, Chrome 에서는 `SameSite=None` 이거나 최상위 내비게이션 GET 일 때다 | 같은 글의 실험이 Chrome 에서 미지정 쿠키 `s_default` 가 `<img>` GET 에 붙지 않았다고 적는다 — 장애의 원인과 실험이 어긋나 읽혔다 | 고침 |
+| `2-summary.md`:222 | 낡음 | "Spring Security Reference(7.0.x)" → "(7.2판)" | 같은 주소가 지금 7.2.1 문서를 낸다. 글이 든 내용(기본 `HttpSessionCsrfTokenRepository` · `XorCsrfTokenRequestAttributeHandler` 와 BREACH · `X-CSRF-TOKEN` · `_csrf` · `csrf.spa()`)은 7.2.1 에도 그대로 있다 <https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html> | 고침 |
+| `2-summary.md`:227 | 구조 | 실험 목록의 "코드: `scratchpad/…`" 줄을 지우는 안(`19` 와 같음) | 저장소에 없는 자리 | 제안 |
+
+대조해 맞은 것: 6265bis 초안은 오늘도 22판이고 IESG 상태가 "RFC Ed Queue"다(2026-12-23 조회) — §4.1.2.5("secure" 는 사용자 에이전트가 정한다) · §5.2 · 기본 강제 모드와 "Lax-allowing-unsafe" / WHATWG HTML 의 Sites 절 번호는 오늘도 7.1.1.1 / Chromium SameSite FAQ("This behavior will become the default during the Chrome 80 rollout" · "a cookie that is at most 2 minutes old will be sent on a top-level cross-site POST request" · "purely a temporary solution and will be removed in the future") / OWASP CSRF Prevention Cheat Sheet("Cross-Site Scripting (XSS) can defeat all CSRF mitigation techniques!" · 토큰의 세 성질 · "should not be transmitted in a cookie for synchronized patterns" · GET 으로 새는 자리 · `example.org.attacker.com` · "Custom Headers and CORS" · 로그인 폼 · 서명된 double-submit) / Spring Security main `CsrfFilter`(GET · HEAD · TRACE · OPTIONS) / RFC 6749 §10.12. 실험 출력과 풀이 · 정답 3 · 4 가 서로 맞는다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 다음 묶음이 알아야 할 것 (묶음 04 뒤)
+
+- 이 묶음에서 가장 큰 것은 **날짜를 단 소스 인용이 그 사이 바뀐 것**이었다. "main, 2026-10-07 열람"이라고 적은 Spring Security 의 두 클래스가 그 뒤 몇 주 사이에 바뀌어(7.2 의 CSP nonce 자리표 · refresh 토큰의 동시 사용 분기) "직접 만들어야 한다"는 글의 결론이 낡았다. 날짜가 달려 있어도 "없다 · 해 주지 않는다 · 직접 붙여야 한다"는 문장은 오늘의 main 과 최신 태그를 한 번 연다. 옛 문장은 지우지 않고 판으로 한정한 뒤 오늘 본 것을 날짜와 함께 덧붙였다.
+- 브라우저 동작을 한 브라우저(Chrome)의 실험으로 적은 문장은 MDN 호환성 데이터(`browser-compat-data` 의 JSON)로 다른 브라우저를 대조한다 — 뒤의 `21`(CORS) · `22` 에도 같은 꼴이 있을 수 있다.
+- 6265bis 는 오늘도 22판 · "RFC Ed Queue"다. RFC 10017 이 `__Host-Http-` 의 근거로 다른 초안(`draft-ietf-httpbis-layered-cookies`)을 든다 — 쿠키 접두를 다루는 뒤 주제는 어느 문서를 근거로 드는지 본다.
+- `19` · `20` 의 실험 목록 끝에 저장소에 없는 `scratchpad/…` 경로가 있다(제안으로 남김). 같은 날 쓴 뒤 주제(`21` ~ )에도 있으면 같은 제안으로 묶는다.
+- 다른 영역에 알릴 것: `cs/foundations/security/identity-and-ids.md` 가 드는 GitHub OIDC 문서에 "2026-07-15 뒤에 만든 저장소는 소유자 · 저장소 ID 가 든 불변 `sub` 꼴을 기본으로 쓴다"는 대목이 생겼다(글의 "이름 claim 대신 수치 ID claim" 권고와 맞닿는다 — 고치지 않았다).
