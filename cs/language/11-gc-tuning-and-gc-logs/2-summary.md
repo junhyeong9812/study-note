@@ -43,6 +43,7 @@ GC 알고리즘(10번)을 알아도, 운영에서 정할 것은 따로 있다: *
 ```
 
 - Oracle GC 튜닝 가이드 2장: 서버급 기계에서는 G1, 아니면 Serial. 서버급 = "two or more processors and physical memory larger than or equal to 1792 MB". OpenJDK `os::is_server_class_machine`은 `2UL * G - 256UL * M`으로 계산한다.
+- 이 판정으로 수집기를 고르는 것은 JDK 26까지다. JDK 27부터는 수집기를 지정하지 않으면 CPU 수·메모리와 상관없이 G1을 고른다(JEP 523 — "the JVM will always select G1, regardless of the number of processors and the available physical memory"). 이 노트의 실험과 아래 장애 5는 JDK 21 기준이다.
 - `MaxRAMPercentage`(기본 25%)·`MinRAMPercentage`(기본 50%)의 계산 규칙과 "작은 메모리" 경계는 [os/13 §5](../../os/13-oom-and-memory-limits/2-summary.md)에 소스와 함께 있다. 여기서는 JDK 21 컨테이너에서 실제로 나오는 값을 본다.
 
 ### 실험 1: 컨테이너 한도별 기본 수집기·최대 힙 (Java 21)
@@ -193,7 +194,7 @@ java -XX:MaxRAMPercentage=70 -XX:+PrintFlagsFinal -version | grep -E " MaxHeapSi
 
 - 2 vCPU 미만 또는 1792MiB 미만 컨테이너에서 G1을 원하면 `-XX:+UseG1GC`를 명시한다(실험 1).
 - `-Xms` = `-Xmx`로 두면 실행 중 힙 크기를 늘리고 줄이는 조정이 빠진다. 비교 실험의 변수를 줄이려고 이 노트의 실험(실험 1 제외)은 `-Xms` = `-Xmx`로 돌렸다.
-- 힙을 limit 가까이 올리면 힙 밖 메모리 몫이 모자라 `OOMKilled`가 된다. 계산은 [os/13 §3·장애 2](../../os/13-oom-and-memory-limits/2-summary.md).
+- 힙을 limit 가까이 올리면 힙 밖 메모리 몫이 모자라 `OOMKilled`가 된다. 계산은 [os/13 적용 3·장애 2](../../os/13-oom-and-memory-limits/2-summary.md).
 
 ### 3. 증상별 첫 조절 수단
 
@@ -243,7 +244,7 @@ java -XX:MaxRAMPercentage=70 -XX:+PrintFlagsFinal -version | grep -E " MaxHeapSi
 
 ## 핵심 문장
 
-- JVM 기본값은 컨테이너 한도를 "기계"로 보고 정해진다: CPU 2개 이상·메모리 1792MB 이상이면 G1, 아니면 Serial, 최대 힙은 한도의 25%.
+- JVM 기본값은 컨테이너 한도를 "기계"로 보고 정해진다: CPU 2개 이상·메모리 1792MB 이상이면 G1, 아니면 Serial(JDK 26까지 — JDK 27부터는 늘 G1), 최대 힙은 한도의 25%.
 - `MaxGCPauseMillis`는 힌트다. 공간이 모자란 문제(evacuation failure·Full GC)는 목표를 낮춰서 고쳐지지 않는다.
 - G1 로그 한 덩어리에서 멈춤 길이, 영역별 변화, 할당률(GC 사이 증가량/시간), 승격률(Old 증가)을 읽어 낸다.
 - Full GC 앞의 `(Evacuation Failure)`는 회수가 할당을 못 따라간다는 신호다(흔한 원인은 동시 마킹이 늦게 끝나는 것). 힙을 늘리거나 마킹을 일찍 시작하게 한다.
@@ -263,8 +264,8 @@ java -XX:MaxRAMPercentage=70 -XX:+PrintFlagsFinal -version | grep -E " MaxHeapSi
   - Oracle "HotSpot Virtual Machine Garbage Collection Tuning Guide"(JDK 21) <https://docs.oracle.com/en/java/javase/21/gctuning/>
     - 2장 Ergonomics — 기본 선택(G1/Serial, 서버급 1792MB, 최대 힙 1/4), Behavior-Based Tuning(일시정지 목표·처리량 목표 `GCTimeRatio`·footprint)
     - 7장 Garbage-First (G1) Garbage Collector — Heap Layout, Collection Set(회수 효율 순 정렬), IHOP·적응형 IHOP, SATB, Evacuation Failure, Humongous Objects
-  - JDK 17 G1 튜닝 가이드 — "to-space exhausted" 표기 <https://docs.oracle.com/en/java/javase/17/gctuning/garbage-first-garbage-collector-tuning.html>, JDK 8 GC 튜닝 가이드 9장 G1 — 이름의 유래 <https://docs.oracle.com/javase/8/docs/technotes/guides/vm/gctuning/g1_gc.html>
     - 8장 Garbage-First Garbage Collector Tuning — Observing Full Garbage Collections, Humongous Object Fragmentation, Tunable Defaults 표(`GCTimeRatio`=12 등), `-Xmn` 고정 비권장
+  - JDK 17 G1 튜닝 가이드 — "to-space exhausted" 표기 <https://docs.oracle.com/en/java/javase/17/gctuning/garbage-first-garbage-collector-tuning.html>, JDK 8 GC 튜닝 가이드 9장 G1 — 이름의 유래 <https://docs.oracle.com/javase/8/docs/technotes/guides/vm/gctuning/g1_gc.html>
   - `java` 도구 문서(JDK 21) — `-XX:MaxGCPauseMillis`(soft goal, G1 기본 200ms), `-XX:MaxRAMPercentage`, `-XX:-UseContainerSupport` <https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html>
   - OpenJDK jdk21u 소스 — `src/hotspot/share/runtime/os.cpp` `is_server_class_machine`(2 CPU, `2UL*G - 256UL*M`), `src/hotspot/share/gc/shared/gcConfig.cpp` `select_gc_ergonomically`
 - 실험(호스트 i7-13700HX, `eclipse-temurin:21-jdk` 21.0.12, `--network none`)
