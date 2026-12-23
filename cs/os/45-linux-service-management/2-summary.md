@@ -37,7 +37,7 @@
 
 ### 유닛 — 관리자가 읽는 선언 하나
 
-- *유닛(unit)*: systemd가 관리하는 대상 하나다. 종류는 열한 가지이고 파일 이름의 접미사가 종류를 정한다(systemd(1)). 이 글은 넷만 쓴다.
+- *유닛(unit)*: systemd가 관리하는 대상 하나다. 종류는 열한 가지이고 파일 이름의 접미사가 종류를 정한다(systemd(1)). 이 글은 셋만 쓴다.
   - *서비스(`.service`)*: 데몬과 그것을 이루는 프로세스를 띄우고 다룬다.
   - *타깃(`.target`)*: 유닛을 묶거나 부팅 중의 이정표가 된다(39번).
   - *타이머(`.timer`)*: 시각이 되면 다른 유닛을 띄운다.
@@ -56,12 +56,12 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
-- 파일을 두는 자리가 셋이고 앞의 것이 우선한다. `/etc/systemd/system`(관리자가 만든 것) → `/run/systemd/system`(실행 중에만 있는 것) → `/usr/lib/systemd/system`(배포판 패키지가 깐 것)이다(systemd.unit(5)의 표).
+- 파일을 두는 자리는 여럿인데 주로 보는 것은 셋이고 앞의 것이 우선한다. `/etc/systemd/system`(관리자가 만든 것) → `/run/systemd/system`(실행 중에만 있는 것) → `/usr/lib/systemd/system`(배포판 패키지가 깐 것)이다(systemd.unit(5)의 표).
 - *드롭인(drop-in)*: `이름.service.d/*.conf`에 둔 조각이다. 본 파일을 읽은 **뒤에** 파일 이름 차례로 합쳐진다(systemd.unit(5)). 패키지가 깐 유닛을 복사하지 않고 한두 줄만 바꾸는 길이다. `systemctl edit`가 이 조각을 만든다(systemctl(1)).
-- 파일을 고친 뒤에는 `systemctl daemon-reload`를 해야 한다. 관리자가 유닛 파일을 전부 다시 읽고 의존 나무를 다시 만든다(systemctl(1)). 서비스의 설정을 다시 읽게 하는 `reload`와는 다른 명령이다.
+- 파일을 고친 뒤에는 `systemctl daemon-reload`를 해야 한다. 관리자가 유닛 파일을 전부 다시 읽고 의존 나무를 다시 만든다. `systemctl edit`와 `enable`은 끝날 때 이 일까지 한다(systemctl(1)). 서비스의 설정을 다시 읽게 하는 `reload`와는 다른 명령이다.
 - **enable과 start는 다른 일이다.** `start`는 지금 띄운다.
   - `enable`은 `[Install]`에 적힌 대로 심볼릭 링크를 만든다. `WantedBy=multi-user.target`이면 `multi-user.target.wants/`에 링크가 생기고, 그 타깃이 이 유닛을 `Wants=`로 끌어온 것과 같아진다(systemd.unit(5)). 그래서 다음 부팅부터 뜬다. `enable`만으로는 지금 뜨지 않는다(systemctl(1)).
-- 유닛의 상태는 `inactive` · `activating` · `active` · `deactivating`과 `failed`다. `failed`는 `inactive`와 비슷하되 어떤 식으로든 실패해서 들어간 상태다(systemd(1)).
+- 유닛의 상태는 주로 `inactive` · `activating` · `active` · `deactivating`과 `failed`다. `failed`는 `inactive`와 비슷하되 어떤 식으로든 실패해서 들어간 상태다(systemd(1)).
 - systemd는 띄운 프로세스를 유닛 이름의 **cgroup**에 넣고 그것으로 프로세스를 따라간다(systemd(1)). 프로세스가 fork를 몇 번 하든 유닛에 든 것이 무엇인지 커널이 알고 있다. cgroup 자체는 [28-containers-namespaces-cgroups](../28-containers-namespaces-cgroups/2-summary.md).
 
 ### 의존과 차례 — 끌어오기와 줄 세우기는 따로다
@@ -110,7 +110,7 @@ WantedBy=multi-user.target
 
 ### 시작이 끝났다는 것 — Type=이 정한다
 
-`After=`로 뒤에 선 유닛이 언제 출발하는지, `systemctl start`가 언제 돌아오는지는 서비스의 `Type=`에 달렸다(systemd.service(5)).
+`After=`로 뒤에 선 유닛이 언제 출발하는지, `systemctl start`가 언제 돌아오는지는 서비스의 `Type=`에 달렸다(systemd.service(5)). 여덟 값 가운데 다섯만 적는다.
 
 | `Type=` | 관리자가 "시작됐다"고 보는 때 |
 |---|---|
@@ -121,7 +121,7 @@ WantedBy=multi-user.target
 | `notify` | 서비스가 `READY=1` 알림을 보낸 때 |
 
 - `ExecStart=`만 적고 `Type=`을 적지 않으면 `simple`이다. 문서는 대개 `exec`가 낫다고 적는다. `simple`에서는 바이너리가 없거나 `User=`의 사용자가 없어도 `systemctl start`가 성공을 보고하기 때문이다.
-- `simple`과 `exec`는 "프로세스가 떴다"까지만 안다. 포트를 열고 요청을 받을 준비가 됐는지는 `notify`만 안다. 프로그램이 직접 알려 주기 때문이다.
+- `simple`과 `exec`는 "프로세스가 떴다"까지만 안다. 포트를 열고 요청을 받을 준비가 됐는지는 표의 다섯 가운데 `notify`만 안다. 프로그램이 직접 알려 주기 때문이다(표에 없는 `notify-reload` · `dbus`도 프로그램이 알린다).
 - `oneshot`은 끝날 때까지가 시작이다. 위 실험의 `db`가 2초 뒤에야 `Finished`가 된 까닭이다. `RemainAfterExit=`가 없으면 끝난 뒤 `active`로 남지 않는다.
 
 - 없는 경로를 `ExecStart=`에 적은 유닛 둘을 `Type=`만 바꿔 띄워 보았다(실험, 같은 환경). `simple`은 `systemctl --user start`가 0을 돌려주었고 `exec`는 `Job for … failed`와 함께 1을 돌려주었다. 유닛은 둘 다 `failed`였고 `ExecMainStatus=203`이었다. 203은 `EXIT_EXEC`, execve가 실패했다는 뜻이다(systemd.exec(5)의 표).
@@ -132,15 +132,15 @@ WantedBy=multi-user.target
 
 | 끝난 까닭 | `always` | `on-success` | `on-failure` | `on-abnormal` |
 |---|---|---|---|---|
-| 깨끗한 종료(종료 코드 0, 또는 SIGHUP · SIGINT · SIGTERM · SIGPIPE로 죽음) | 재시작 | 재시작 | 해당 없음 | 해당 없음 |
+| 깨끗한 종료(종료 코드 0, 또는 SIGHUP · SIGINT · SIGTERM · SIGPIPE로 죽음 — `oneshot`은 종료 코드 0만) | 재시작 | 재시작 | 해당 없음 | 해당 없음 |
 | 0이 아닌 종료 코드 | 재시작 | 해당 없음 | 재시작 | 해당 없음 |
 | 그 밖의 시그널(코어 덤프 포함) · 타임아웃 · 워치독 | 재시작 | 해당 없음 | 재시작 | 재시작 |
 
-- 문서는 오래 도는 서비스에 `on-failure`를 권한다. 스스로 끝낼 수 있어야 하는 서비스라면 `on-abnormal`이 대안이다.
+- `oneshot`에는 `always`와 `on-success`를 쓸 수 없다. 문서는 오래 도는 서비스에 `on-failure`를 권한다. 스스로 끝낼 수 있어야 하는 서비스라면 `on-abnormal`이 대안이다.
 - **관리자가 멈춘 것은 다시 띄우지 않는다.** `systemctl stop`으로 끝난 서비스는 어느 설정에서도 재시작되지 않는다.
 - `RestartSec=`는 다시 띄우기 전에 쉬는 시간이다. 기본은 100ms다. `RestartSteps=`와 `RestartMaxDelaySec=`를 함께 주면 쉬는 시간이 단계마다 늘어난다(254판부터).
 - *시작 한도*: `StartLimitIntervalSec=` 안에 `StartLimitBurst=`번보다 많이 시작된 유닛은 더 시작되지 않는다(systemd.unit(5)). 기본은 10초에 5번이다(systemd-system.conf(5)).
-  - 이 한도는 `Restart=`의 재시작뿐 아니라 손으로 한 시작에도 걸린다. 한도에 닿은 유닛은 더 재시작되지 않고, `systemctl reset-failed`가 횟수를 지운다(systemctl(1)).
+  - 이 한도는 `Restart=`의 재시작뿐 아니라 손으로 한 시작에도 걸린다. 한도에 닿은 유닛은 저절로 재시작되지 않는다. 구간이 지나면 손으로 다시 시작할 수 있고(systemd.unit(5)), 기다리지 않으려면 `systemctl reset-failed`로 횟수를 지운다(systemctl(1)).
 - 프로세스가 살아 있는데 일을 못 하는 경우는 종료가 없어 `Restart=`가 보지 못한다. `WatchdogSec=`를 주면 서비스가 그 시간 안에 `WATCHDOG=1`을 보내지 않을 때 관리자가 `SIGABRT`로 끝낸다(systemd.service(5)).
 - `OnFailure=`에 적은 유닛은 이 유닛이 `failed`가 될 때 뜬다(systemd.unit(5)). 알림을 보내는 유닛을 거는 자리다.
 
@@ -177,7 +177,7 @@ WantedBy=multi-user.target
   SIGKILL                --->  아직 남은 프로세스 전부
 ```
 
-- `KillMode=`의 기본은 `control-group`이다. 유닛의 cgroup에 남은 프로세스를 전부 끝낸다. `process`(주 프로세스만)와 `none`은 프로세스가 관리자의 손을 벗어나게 하므로 권하지 않는다(systemd.kill(5)).
+- `KillMode=`의 기본은 `control-group`이다. 유닛의 cgroup에 남은 프로세스를 전부 끝낸다. `mixed`는 SIGTERM을 주 프로세스에만 보내고 SIGKILL은 남은 전부에 보낸다. `process`(주 프로세스만)와 `none`은 프로세스가 관리자의 손을 벗어나게 하므로 권하지 않는다(systemd.kill(5)).
 - 먼저 `SIGTERM`을 보내고, `TimeoutStopSec=`이 지나도 남아 있으면 `SIGKILL`을 보낸다(systemd.kill(5)). 기본 타임아웃은 90초다(systemd-system.conf(5) `DefaultTimeoutStopSec=`).
 - 시그널이 무엇이고 프로그램이 어떻게 받는지는 [06-signals](../06-signals/2-summary.md), 받은 뒤 할 일은 [reliability/14-graceful-shutdown](../../reliability/14-graceful-shutdown/2-summary.md).
 
@@ -233,12 +233,12 @@ $ time systemctl --user stop nt006-stubborn.service     ->  2.15s
 - 관리자는 서비스 프로세스의 표준 출력과 표준 에러를 기본으로 저널에 잇는다. 저널은 이 바이트 흐름을 줄바꿈에서 끊어 레코드 하나씩으로 만든다(같은 문서). 서비스는 로그 파일을 열지 않고 `stdout`에 쓰기만 해도 된다.
 - 레코드는 `이름=값` 필드의 묶음이다. 밑줄로 시작하는 필드는 저널이 스스로 붙인 것이고 보낸 프로그램이 바꿀 수 없다(systemd.journal-fields(7)). `journalctl -u 유닛`이 믿을 수 있는 까닭이다.
 - 줄 머리에 `<3>` 같은 접두사를 붙이면 그 줄의 우선순위가 된다. 수는 syslog의 수준과 같다(0 `emerg` … 3 `err` … 6 `info` · 7 `debug`). 접두사는 지워지고 저장된다(sd-daemon(3), systemd.exec(5) `SyslogLevelPrefix=` — 기본 켜짐).
-- 어디에 저장하나(journald.conf(5) `Storage=`): 기본 `auto`는 `/var/log/journal`이 있으면 디스크에, 없으면 메모리(`/run/log/journal`)에 둔다.
+- 어디에 저장하나(journald.conf(5) `Storage=`): 255판의 기본 `auto`는 `/var/log/journal`이 있으면 디스크에, 없으면 메모리(`/run/log/journal`)에 둔다. 259판부터는 기본이 `persistent`다. 디렉터리가 없으면 만들어 디스크에 둔다.
 - 얼마나 쓰나(journald.conf(5) — 255판의 기본값).
-  - `SystemMaxUse=`는 저널이 쓸 최대 크기이고 기본은 파일 시스템의 10%다. `SystemKeepFree=`는 다른 용도로 남겨 둘 크기이고 기본은 15%다(최신 263판 문서는 5%로 적는다). 둘 다 4G를 넘지 않고, journald는 두 한도를 모두 지킨다.
+  - `SystemMaxUse=`는 저널이 쓸 최대 크기이고 기본은 파일 시스템의 10%다. `SystemKeepFree=`는 다른 용도로 남겨 둘 크기이고 기본은 15%다(262판 문서부터는 5%로 적는다). 둘 다 4G를 넘지 않고, journald는 두 한도를 모두 지킨다.
   - 파일 하나의 최대 크기 `SystemMaxFileSize=`는 `SystemMaxUse=`의 8분의 1(128M까지)이다. 파일이 차면 저널이 **스스로 회전**하고, 지울 때는 보관된(archived) 파일만 지운다.
-  - `MaxRetentionSec=`(기간으로 지우기)의 기본은 0, 꺼짐이다. 기본 설정에서 저널은 날짜가 아니라 크기로 지워진다.
-- 한 서비스가 `RateLimitIntervalSec=` 안에 `RateLimitBurst=`보다 많이 찍으면 그 구간의 나머지는 **버려지고**, 버린 수를 알리는 메시지가 남는다. 기본은 30초에 10000건이다(journald.conf(5)). 남은 디스크 공간에 따라 상한이 곱해진다.
+  - `MaxRetentionSec=`(기간으로 지우기)의 기본은 0, 꺼짐이다. 기본 설정에서 저널은 날짜가 아니라 크기로 지워진다(파일 수의 상한 `SystemMaxFiles=` 100개도 있다).
+- 한 서비스가 `RateLimitIntervalSec=` 안에 `RateLimitBurst=`보다 많이 찍으면 그 구간의 나머지는 **버려지고**, 버린 수를 알리는 메시지가 남는다. 기본은 30초에 10000건이다(journald.conf(5)). 한도는 서비스마다 따로 센다. 저널이 더 쓸 수 있는 공간이 클수록 상한이 곱해진다. 문서의 표는 1MB까지 1배, 16MB까지 2배, 4GB까지 4배다. 그래서 실제로 버려지기 시작하는 수는 대개 10000보다 크다.
 
 (실험, 같은 환경 — 한 서비스가 `stdout`에 두 줄(둘째는 `<3>` 접두사), `stderr`에 한 줄을 썼다. 아래는 `-o json`에서 고른 필드)
 
@@ -254,14 +254,14 @@ _SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/app.slice/nt006-lo
 30 fields
 ```
 
-- 프로그램은 글 한 줄만 썼는데 레코드에는 필드가 서른 개 붙었다. `-p err`는 접두사를 붙인 줄만 골랐다.
+- 프로그램은 글 한 줄만 썼는데 `-o json`의 레코드에는 필드가 서른 개였다(저널이 내보낼 때 더하는 `__` 주소 필드까지 센 수). `-p err`는 접두사를 붙인 줄만 골랐다.
 
 ### 로그 회전 — 파일 이름과 열린 파일은 따로다
 
 저널을 쓰지 않고 파일에 직접 쓰는 프로그램의 로그는 누군가 잘라 주어야 한다. *logrotate*가 그 일을 한다. 파일을 회전하고 압축하고 지운다(logrotate(8)).
 
 - 작성 환경에서 logrotate는 데몬이 아니다. `logrotate.timer`(`OnCalendar=daily` · `Persistent=true`)가 `Type=oneshot`인 `logrotate.service`를 띄운다. 타이머와 `oneshot`의 쓰임 그대로다.
-- 회전하는 법이 둘이고 맞바꿈이 다르다(logrotate(8)).
+- 회전하는 법 가운데 둘을 견준다. 맞바꿈이 다르다(logrotate(8)).
 
 ```text
   create (이름을 바꾸고 새 파일)                    copytruncate (복사하고 비우기)
@@ -314,7 +314,7 @@ systemctl show orders.service -p Restart -p NRestarts -p Result -p ExecMainStatu
 |---|---|---|
 | `status=203/EXEC` | execve 실패. 경로가 틀렸거나 실행 권한이 없다 | `ExecStart=`의 경로 |
 | `Result: exit-code` · `status=1/FAILURE` | 프로그램이 스스로 0이 아닌 값으로 끝났다 | `journalctl -u`의 프로그램 로그 |
-| `Result: signal` · `status=9/KILL` | 누군가 SIGKILL을 보냈다 | OOM이면 [13-oom-and-memory-limits](../13-oom-and-memory-limits/2-summary.md) |
+| `Result: signal` · `status=9/KILL` | 누군가 SIGKILL을 보냈다. OOM 킬러면 `Result: oom-kill`이다(systemd.exec(5)) | OOM이면 [13-oom-and-memory-limits](../13-oom-and-memory-limits/2-summary.md) |
 | `Result: timeout` | 시작이나 멈춤이 제한 시간을 넘겼다 | `Type=` · `TimeoutStartSec=` · 장애 3 |
 | `Start request repeated too quickly` | 시작 한도에 닿았다 | 장애 1 |
 
@@ -322,7 +322,7 @@ systemctl show orders.service -p Restart -p NRestarts -p Result -p ExecMainStatu
 
 1. **주 프로세스를 포그라운드로 돌린다.** 프로그램이 스스로 백그라운드로 가지 않게 하고 `Type=exec`(준비를 알릴 수 있으면 `notify`)를 쓴다. `forking`은 문서가 권하지 않는다.
 2. **끌어오기와 차례를 함께 적는다.** 꼭 있어야 뜻이 있는 것은 `Wants=`와 `After=`를 둘 다. 네트워크 연결이 필요하면 `network-online.target`에 건다.
-3. **재시작은 `on-failure`에서 시작한다.** `RestartSec=`와 시작 한도는 함께 정한다. 기본 한도(10초에 5번)에서는 재시작 간격이 2초를 넘으면 10초 안의 시작이 5번을 넘지 못해 한도에 닿지 않는다(계산: 10초 ÷ 5번 = 2초). 포기하게 할지, 끝없이 다시 띄울지를 이 두 값이 정한다.
+3. **재시작은 `on-failure`에서 시작한다.** `RestartSec=`와 시작 한도는 함께 정한다. 기본 한도(10초에 5번)에서는 재시작 간격이 2초를 넘으면 10초 안의 시작이 5번을 넘지 못해 한도에 닿지 않는다(계산: 10초 ÷ 5번 = 2초). 바로 죽는 서비스로 돌려 보니 1.5초에서는 다섯 번 시작된 뒤 거절됐고 2.1초에서는 열두 번 재시작하도록 거절되지 않았다. 포기하게 할지, 끝없이 다시 띄울지를 이 두 값이 정한다.
 4. **로그는 `stdout`에 쓴다.** 파일로 써야 하면 회전 설정까지가 한 묶음이다.
 5. **힘을 줄인다.** `User=`와 capability를 줄이는 설정은 [40-users-permissions-and-capabilities](../40-users-permissions-and-capabilities/2-summary.md)의 "서비스의 힘을 줄이는 차례".
 6. **`enable --now`로 지금 띄우고 다음 부팅에도 뜨게 한다.** 재부팅 뒤에 뜨는지는 따로 확인한다.
@@ -391,10 +391,10 @@ journalctl --vacuum-size=1G              # 보관된 저널 파일을 오래된 
 
 - **현상**: 배포나 재부팅이 서비스마다 한참 멈춘다. 끝난 뒤 데이터가 덜 쓰였거나 요청이 끊겼다.
 - **보이는 형태**: `State 'stop-sigterm' timed out. Killing.` · `Killing process … with signal SIGKILL.` · `Failed with result 'timeout'.`
-- **원인**: 프로세스가 `SIGTERM`에 끝나지 않았다. 핸들러가 없거나 무시하거나(실험), 셸 스크립트가 주 프로세스라 자식에게 신호를 넘기지 않거나, 하던 일을 마치는 데 `TimeoutStopSec=`(기본 90초)보다 오래 걸린다.
+- **원인**: 프로세스가 `SIGTERM`에 끝나지 않았다. 신호를 무시하거나(실험), 핸들러가 정리를 끝내지 못하고 멈춰 있거나, 하던 일을 마치는 데 `TimeoutStopSec=`(기본 90초)보다 오래 걸린다. 핸들러가 없는 프로그램은 여기 들지 않는다. SIGTERM의 기본 동작이 종료라 곧바로 끝난다.
 - **대처**
   - 프로그램이 `SIGTERM`을 받아 정리하고 끝나게 한다 → [reliability/14](../../reliability/14-graceful-shutdown/2-summary.md).
-  - 래퍼 스크립트는 마지막에 `exec`로 프로그램을 실행해 주 프로세스가 프로그램 자신이 되게 한다 → [05번](../05-fork-exec-wait/2-summary.md).
+  - `KillMode=mixed`라면 SIGTERM이 주 프로세스에만 간다. 셸 스크립트가 주 프로세스이면 자식인 프로그램은 정리할 틈 없이 SIGKILL을 받는다(실험). 스크립트의 마지막에 `exec`로 프로그램을 실행해 주 프로세스가 프로그램 자신이 되게 한다. 기본인 `control-group`에서는 자식도 SIGTERM을 직접 받는다 → [05번](../05-fork-exec-wait/2-summary.md).
   - 정리에 정말 오래 걸리면 `TimeoutStopSec=`를 그 시간보다 길게 잡는다. 짧게 잡아 빨리 죽이는 것은 정리를 포기하는 것이다.
 
 ### 4. 로그가 디스크를 채운다
@@ -429,7 +429,7 @@ journalctl --vacuum-size=1G              # 보관된 저널 파일을 오래된 
   - [21-files-and-descriptors](../21-files-and-descriptors/2-summary.md) — 이름과 inode, 지웠는데 공간이 안 돌아온다
   - [28-containers-namespaces-cgroups](../28-containers-namespaces-cgroups/2-summary.md) · [40-users-permissions-and-capabilities](../40-users-permissions-and-capabilities/2-summary.md) · [13-oom-and-memory-limits](../13-oom-and-memory-limits/2-summary.md)
   - [reliability/14-graceful-shutdown](../../reliability/14-graceful-shutdown/2-summary.md) · [reliability/49-steady-state-fail-fast-and-supervision](../../reliability/49-steady-state-fail-fast-and-supervision/2-summary.md) · [reliability/15-logging](../../reliability/15-logging/2-summary.md) · [reliability/30-scheduler-and-cron-ha](../../reliability/30-scheduler-and-cron-ha/2-summary.md)
-- systemd 문서 — 작성 환경에 깔린 255판의 man 페이지를 읽었고, 기본값은 최신 263판(freedesktop.org)과 견주었다. 다른 것은 `SystemKeepFree=`의 기본값 하나였다
+- systemd 문서 — 작성 환경에 깔린 255판의 man 페이지를 읽었고, 기본값은 최신 263판(freedesktop.org)과 견주었다. 다른 것은 `SystemKeepFree=`(262판부터 5%)와 `Storage=`(259판부터 `persistent`)의 기본값이었다
   - systemd(1) — 유닛의 열한 종류, 상태, 작업 큐, cgroup으로 프로세스를 따라간다 <https://www.freedesktop.org/software/systemd/man/latest/systemd.html>
   - systemd.unit(5) — 유닛 파일의 자리와 우선순위, 드롭인, `Wants=` · `Requires=` · `BindsTo=` · `Before=` · `After=` · `OnFailure=` · `StartLimitIntervalSec=` · `WantedBy=` <https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html>
   - systemd.service(5) — `Type=` · `Restart=`와 표 · `RestartSec=` · `RestartSteps=` · `TimeoutStopSec=` · `WatchdogSec=` · 기본 의존 <https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html>
@@ -443,7 +443,7 @@ journalctl --vacuum-size=1G              # 보관된 저널 파일을 오래된 
   - write(2)의 `ENOSPC` <https://man7.org/linux/man-pages/man2/write.2.html> · full(4) · statfs(2)(`f_bfree` · `f_bavail`) · mke2fs(8) `-m`(기본 5%) <https://man7.org/linux/man-pages/man8/mke2fs.8.html>
 - 실험 목록(리눅스 7.0 · Ubuntu 24.04 · systemd 255.4 · 일반 사용자의 `systemctl --user`, sudo 없이, 2026-12-23 — 유닛은 `$XDG_RUNTIME_DIR/systemd/user/`에 두었다가 지웠다)
   - 유닛: `Wants=`만 있을 때와 드롭인으로 `After=`를 더했을 때의 시작 차례, `Type=simple`과 `exec`에서 없는 바이너리의 `start` 결과
-  - 재시작과 멈춤: `exit 1`의 되풀이와 시작 한도 · `reset-failed`, 끝난 까닭 넷(`exit 0` · SIGTERM · SIGKILL · `stop`), SIGTERM을 무시하는 서비스의 `TimeoutStopSec=2`, 주 프로세스가 죽은 뒤 남은 자식의 정리
+  - 재시작과 멈춤: `exit 1`의 되풀이와 시작 한도 · `reset-failed`, 끝난 까닭 넷(`exit 0` · SIGTERM · SIGKILL · `stop`), 재시작 간격 1.5초와 2.1초에서 한도에 닿는지, SIGTERM을 무시하는 서비스의 `TimeoutStopSec=2`, 셸 래퍼의 자식이 `control-group`과 `mixed`에서 받는 신호, 주 프로세스가 죽은 뒤 남은 자식의 정리
   - 타이머와 저널: 주기보다 오래 걸리는 작업이 겹치지 않는 것, `systemd-analyze calendar`, 접두사와 우선순위 · 레코드의 필드, `journalctl --disk-usage`와 부팅 로그의 상한 줄
   - 회전과 디스크: logrotate 3.21.0의 `create`와 `copytruncate`에서 쓰는 프로그램의 fd와 inode(Python 3.12), `/dev/full`에 쓰기(Python 3.12 · JDK 21.0.5), `stat -f /`의 free와 available
   - 돌리지 않은 것: 시스템 관리자(PID 1)의 유닛 · `enable`과 재부팅 뒤의 시작 · `/etc/systemd/system`의 드롭인 · `network-online.target` · `Type=notify` · `WatchdogSec=` · `OnFailure=` · `Persistent=`의 따라잡기 · 저널의 속도 제한과 `--vacuum-size=` · 실제로 가득 찬 디스크(root가 필요하거나 시스템을 바꾼다)
