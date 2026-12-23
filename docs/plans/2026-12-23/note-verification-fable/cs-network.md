@@ -917,3 +917,124 @@
 - 제품 문서의 판을 적은 곳(46 의 "HAProxy 3.0.29" · "Envoy 1.40-dev")은 확인한 때의 기록이라 그대로 두었다. 지금의 판(3.0.33 · 1.41.0-dev)에서도 글이 옮긴 대목은 같다.
 - 문서 주소가 옮겨 간 곳이 있다(Kubernetes probe 문서). 근거 목록의 주소는 301 이 나는지 한 번 본다.
 - 받아 둔 원문에 RFC 3749 · 7239 · 7457 · 7578 · 8216, `draft-ietf-httpbis-resumable-upload-16` · `draft-pantos-hls-rfc8216bis-22` 와 두 초안의 datatracker 기록, tus 1.0 원문, S3 의 멀티파트 · 한도 · 무결성 · 수명 주기 문서, ALB 의 헬스체크 · 대상 그룹 속성 · X-Forwarded 문서와 ELB 동작 · NLB 리스너 문서, nginx 의 core · proxy · upstream · realip 문서와 1.27.5 `ngx_http_upstream_round_robin.c`, HAProxy 3.0 설정 문서, Envoy 문서 넷, Kubernetes probe 문서(개념 · 과제), Spring Boot 공통 속성 · Actuator 문서, Spring Security CSRF 문서와 `CsrfFilter.java` 두 태그, Django CSRF 문서, OpenSSL 3.0 `s_client`, breachattack.com, `ws` 의 README · `doc/ws.md` · `permessage-deflate.js`, zlib manual, multer README, `sendfile(2)`, kernel TLS 문서, Shaka Player 소스 셋, dash.js ABR 문서, CloudFront Origin Shield 문서, DASH-IF IOP 4.2, Huang 외 SIGCOMM 2014 · Maglev NSDI 2016 논문, MDN `Set-Cookie` · `X-Forwarded-For` 가 더해졌다.
+
+## 묶음 10 (2026-12-23) — 47 ~ 53
+
+기준: 작업 브랜치 d8c53a09(`origin/main` 에서 갈라진 뒤 묶음 09 까지 쌓인 자리). 일곱 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다.
+
+### 47-cdn-and-edge
+
+본 것: `2-summary.md` 295줄 · `1-question.md` 18줄 · `3-answer.md` 83줄.
+
+대조한 출처: RFC 9111 — §2("at a minimum, the request method and target URI" · "many HTTP caches in common use today only cache GET responses") · §4.2.2("A typical setting of this fraction might be 10%") · §4.4("A cache MUST invalidate the target URI … when it receives a non-error status code in response to an unsafe request method") · §5.1 · §7.3("does not inhibit caching"), RFC 5861("caches MAY serve the response in which it appears after it becomes stale"), RFC 9213(`CDN-Cache-Control`), Cloudflare 문서 — Cache keys(기본 키: "Full URL" · "Origin header sent by client" · 쿠키는 따로 넣어야 한다) · Tiered Cache("only the upper-tier can ask the origin for content") · Default cache behavior("does not cache … The Set-Cookie header exists") · Cache responses(`EXPIRED` · `STALE` · `UPDATING` · `BYPASS` · `DYNAMIC` 의 뜻) · Cache behavior("Interaction of Set-Cookie response header with Cache"), CloudFront Origin Shield 문서("All requests from all regional edge caches go through Origin Shield" · "consolidated with other requests for the same object, resulting in as few as one request going to your origin"), Fastly — surrogate keys("all of the objects associated with that key will be purged") · soft purges("mark content as outdated (stale)"), nginx proxy 모듈(`proxy_cache_key` 기본값 · `proxy_cache_lock` "only one request at a time will be allowed to populate a new cache element" · "If the header includes the “Set-Cookie” field, such a response will not be cached"), PortSwigger "Web cache deception"("discrepancies between how the cache server and origin server handle requests"). 원고 `cs/systems/server-design/02-request-path.md` 에 「2. CDN / 엣지」 절이 있는 것도 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:48 | 이해 | "Origin Shield를 켜면 그 앞에 한 층을 더 둔다." → "… 지역 엣지 캐시와 원점 사이에 한 층을 더 둔다." — "그 앞"이 사용자 쪽으로도 읽혔다 | CloudFront 문서 "an additional layer of caching between the regional edge caches and your origin" <https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html> | 고침 |
+| `2-summary.md`:218 | 사실 | "이 기본값에 기대면, 규칙 하나로 깨진다." → "… 설정 하나로 깨진다. 예: Cloudflare에서 "모든 것을 캐시" 규칙에 원점 헤더를 무시하는 엣지 TTL까지 정하면, `Set-Cookie`를 떼어 내고 응답을 캐시한다(Cloudflare 문서)." | Cloudflare 문서는 "모든 것을 캐시" 규칙만으로는 `Set-Cookie` 응답을 캐시하지 않는다고 적는다 — "Cloudflare preserves the Set-Cookie but does not cache the asset". 캐시되는 것은 엣지 TTL 을 따로 준 때다 — "edge cache TTL is explicitly set using either the "Ignore cache-control header and use this TTL" … In this case, Cloudflare removes the Set-Cookie and the asset is cached" <https://developers.cloudflare.com/cache/concepts/cache-behavior/> | 고침 |
+| `3-answer.md`:31 | 사실 | ""모든 것을 캐시" 같은 CDN 규칙이나 헤더 무시 설정 하나로 이 기본값이 사라진다." → "CDN 설정으로 이 기본값이 사라진다. 예: Cloudflare에서 "모든 것을 캐시" 규칙에 원점 헤더를 무시하는 엣지 TTL까지 정하면 `Set-Cookie`를 떼어 내고 캐시한다." | 윗줄과 같은 대목 — 규칙 "하나"가 아니라 둘의 조합이다 | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 48-firewalls-and-network-policy
+
+본 것: `2-summary.md` 353줄 · `1-question.md` 18줄 · `3-answer.md` 88줄.
+
+대조한 출처: `iptables-extensions(8)`(conntrack 상태 다섯의 풀이 · REJECT 의 "You should not indiscriminately apply the REJECT target to packets whose connection state is classified as INVALID; instead, you should only DROP these"), `nft(8)`(`reject` 기본 `port-unreachable` · `auto-merge`), 커널 `net/ipv4/icmp.c` 의 `icmp_err_convert`(`ICMP_PORT_UNREACH` → `ECONNREFUSED` · `ICMP_HOST_ANO` · `ICMP_PKT_FILTERED` → `EHOSTUNREACH`), 커널 문서 `ip-sysctl`(`tcp_syn_retries` 의 67초 · 131초), OpenJDK `Net.c`(`ECONNREFUSED` · `ETIMEDOUT` → `ConnectException` · `EHOSTUNREACH` → `NoRouteToHostException`), AWS — 보안 그룹 연결 추적("its tracked connections are not immediately interrupted" · "permits TCP or UDP flows for all traffic (0.0.0.0/0 or ::/0) and there is a corresponding rule in the other direction … then that flow of traffic is not tracked, unless it is part of an automatically tracked connection" · "Default: 350 seconds for Nitro v6 instance types …; 432000 seconds for all other instance types" · `conntrack_allowance_exceeded` · "Avoid asymmetric routing topologies, if possible") · VPC Infrastructure security(상태 · 무상태 표), Kubernetes — Network Policies("implemented by the network plugin" · "non-isolated" · "they are additive" · "Reply traffic for those allowed connections will also be implicitly allowed" · "both the egress policy on the source pod and the ingress policy on the destination pod need to allow the connection") · 블로그 2025-02-28("O(n) in the number of Services" · "roughly O(1) map lookup" · 3만 서비스에서 nftables 의 p99 가 iptables 의 p01 보다 낮음).
+
+본 것 · 문제 없음. 근거 목록에 `nf_conntrack-sysctl` 문서가 두 줄(346 · 349)로 겹쳐 있으나 틀린 것은 아니라 그대로 두었다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 49-what-happens-when-url
+
+본 것: `2-summary.md` 432줄 · `1-question.md` 19줄 · `3-answer.md` 99줄.
+
+대조한 출처: RFC 6797 — §8.3("The UA MUST replace the URI scheme with "https"" · "explicit port component of "80", then the UA MUST convert the port component to be "443"") · §8.4 · §12.1("the user should not be presented with a dialog giving her the option to proceed"), RFC 8305 — §3("Both queries SHOULD be made as soon after one another as possible, with the AAAA query made first and immediately followed by the A query") · §5("One recommended value for a default delay is 250 milliseconds"), curl(1)(`--connect-to` "only used to establish the network connection. It does NOT affect the hostname/port number that is used for TLS/SSL (e.g. SNI, certificate verification) or for the application protocols"), MDN "Critical rendering path"("CSS is render blocking because rules can be overwritten, so the content can't be rendered until the CSSOM is complete") · MDN "Populating the page: how browsers work"("`<script>` elements — particularly those without an async or defer attribute — block rendering and pause the parsing of HTML"), Chrome DevTools Network reference 의 "Timing breakdown phases explained". 5절 · 장애 지도의 131초 · 127초는 48 에서 본 `ip-sysctl` 과 같다. 9절의 RTT 셈과 정답 3 · 6 의 셈은 다시 했다(4 · 3 · 2 · 1 RTT · 33 · 39 · 38ms).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:123 | 이해 | "구현하지 않은 런타임은 주소 목록을 순서대로 시도하기도 한다. AAAA 질의를 먼저 보내고 곧바로 A 질의를 보내야 한다(SHOULD). … 250ms다(RFC 8305 §3, §5)." → "… RFC 8305는 AAAA 질의를 먼저 보내고 곧바로 A 질의를 보내라고 한다(SHOULD, §3). … 250ms다(§5)." — 주어가 없어, 바로 앞 문장의 "구현하지 않은 런타임"이 그래야 한다는 말로 읽혔다 | RFC 8305 §3 · §5 의 위 대목 <https://www.rfc-editor.org/rfc/rfc8305> | 고침 |
+| `2-summary.md`:183 · 428 | 사실 | 파서 차단의 근거 "(MDN 같은 문서)" → "(MDN "Populating the page: how browsers work")" · 근거 목록의 MDN 줄을 둘로 나눔(Critical rendering path = CSS 렌더 차단 · Populating the page = 스크립트의 파서 차단) | "Critical rendering path" 글에는 `async` · `defer` 와 파싱 멈춤을 잇는 문장이 없다("Some requests are blocking, which means the parsing of the rest of the HTML is halted until the imported asset is handled"까지만). 그 문장은 "Populating the page" 글에 있다 <https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work> | 고침 |
+| `2-summary.md`:276 | 낡음 | 개발자 도구의 단계 이름 "Waiting (TTFB), Content Download" → "Waiting for server response(TTFB), Content download" | 지금의 문서 "Waiting for server response. The browser is waiting for the first byte of a response, also known as Time To First Byte (TTFB)" · "Content download" <https://developer.chrome.com/docs/devtools/network/reference> | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 50-network-diagnostics
+
+본 것: `2-summary.md` 427줄 · `1-question.md` 19줄 · `3-answer.md` 89줄.
+
+대조한 출처: dig(1)(BIND 문서 — `+cd` "sets [or does not set] the CD (checking disabled) bit in the query. This requests the server to not perform DNSSEC validation" · "The search list is not used by default"), tcpdump(1)("default of 262144 bytes" · "dropped by kernel … due to a lack of buffer space, by the packet capture mechanism" · "Reading a saved packet file doesn't require special privileges"), pcap-filter(7) 의 지금 판(libpcap 1.11 계열 — "the tcp, udp, icmp, … above do not match IPv6 packets (this may be fixed for some of these protocols in future)" — 글이 쓴 1.10 계열의 "only apply to IPv4, not IPv6"와 뜻이 같다), ss(8) · ip-route(8) · tracepath(8)(앞선 묶음에서 받아 둔 것), OpenSSL 3.0 `s_client`, curl(1)(`--connect-timeout` "The connection phase is usually considered complete when the DNS lookup and requested TCP, TLS or QUIC handshakes are done"), undici `Client` 문서(`connectTimeout` "Default: 10e3"). 7절의 `tcpdump -d 'tcp dst port 443'` 은 이 PC(tcpdump 4.99.4 · libpcap 1.10.4)에서 다시 돌렸다 — 열여섯 줄이 글과 같았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:73 | 질문정답 | "멈춘 마지막 줄 다음 구간이 멈춘 구간이다." → "마지막으로 찍힌 줄이 속한 구간이 멈춘 구간이다. 예: `Trying …`에서 멈추면 TCP, `Client hello` 뒤에 멈추면 TLS다." | 정리 글 9절은 "멈춘 줄이 멈춘 구간이다"라고 적고, 같은 정답의 표는 `Trying …` 을 TCP 줄로 든다. "다음 구간"이라는 규칙대로면 `Trying …` 에서 멈춘 것(SYN 무응답)이 TLS 가 되어 정리 글 · 표와 어긋났다 | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 51-email-delivery-and-authentication
+
+본 것: `2-summary.md` 328줄 · `1-question.md` 18줄 · `3-answer.md` 95줄.
+
+대조한 출처: RFC 5321 — §4.2.1("The SMTP client SHOULD NOT repeat the exact request") · §4.5.4.1("the give-up time generally needs to be at least 4-5 days") · §5.1("implicit MX"), RFC 7208 — §4.6.4("the "include", "a", "mx", "ptr", and "exists" mechanisms, and the "redirect" modifier. SPF implementations MUST limit the total number of those terms to 10" · "SHOULD limit "void lookups" to two" · "Exceeding the limit produces a "permerror" result") · 부록 D.2, RFC 6376 — §3.3("Signers MUST implement and SHOULD sign using rsa-sha256") · §3.4(기본 "simple/simple") · §3.5("This list MUST NOT be empty") · §3.6.1("An empty value means that this public key has been revoked"), RFC 8058 — §3.1("The POST request MUST NOT include cookies, HTTP authorization, or any other context information" · "The mail sender MUST NOT return an HTTPS redirect") · §3.2("SHOULD be sent as 'multipart/form-data' … or MAY be sent as 'application/x-www-form-urlencoded'") · §4, RFC 3463(X.1.XXX · X.7.XXX), RFC 9989(머리 "Obsoletes: 7489, 9091" · "Category: Standards Track" · "May 2026" · 차례의 §4.1 · §4.4 · §4.10 DNS Tree Walk · §5.3.5 · A.6 "Removal of the "pct" Tag" · C.3 · `t` 태그 "DMARC policy test mode"), Google "Email sender guidelines"(5,000통 · "SPF or DKIM" · "SPF and DKIM" · "Your DMARC enforcement policy can be set to none" · 0.3% · "below 0.10% and avoid ever reaching a spam rate of 0.30% or higher"), Google Workspace "Gmail SMTP errors and codes"(`4.7.27` · `5.7.27` SPF · `4.7.30` · `5.7.30` DKIM · `5.7.26` · `5.1.1`), Yahoo Sender Best Practices("Honor unsubscribes within 2 days").
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:103 | 질문정답 | "… 전달(forwarding)을 거쳐도 본문·서명 헤더가 안 바뀌면 살아남는다." 뒤에 "반대로 SPF는 접속 IP를 본다. 전달 서버가 봉투 `MAIL FROM`을 그대로 둔 채 다시 보내면, 원래 도메인의 SPF에 전달 서버 IP가 없어 실패한다(RFC 7208 부록 D.2 — 전달 서버가 `MAIL FROM`을 자기 도메인으로 고쳐 쓰는 것이 해법 하나)."를 더함 | 질문 8 이 전달에서 SPF 가 깨지는 까닭을 묻는데 정리 글에는 DKIM 이 살아남는 쪽만 있었다. RFC 7208 부록 D.2 "The middle, when email is forwarded: Mediators can solve the problem by rewriting the "MAIL FROM" to be in their own domain" <https://www.rfc-editor.org/rfc/rfc7208> | 고침 |
+| `2-summary.md`:326 | 낡음 | 근거 목록의 Google 주소 `support.google.com/a/answer/81126` → `support.google.com/mail/answer/81126` | 옛 주소가 301 로 새 주소에 넘긴다(쪽의 canonical 도 새 주소). 글이 옮긴 요건은 새 자리에 그대로 있다 <https://support.google.com/mail/answer/81126> | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 52-network-symptom-index
+
+본 것: `2-summary.md` 509줄 · `1-question.md` 19줄 · `3-answer.md` 105줄.
+
+대조한 출처: 앞선 묶음에서 받아 둔 man-pages(connect(2) · bind(2) · listen(2) · send(2) · tcp(7) · socket(7) · ip(7)) · 커널 소스(`icmp.c` · `tcp_input.c` · `tcp_minisocks.c`) · `ip-sysctl` · OpenJDK `Net.c` · nginx `ngx_http_upstream.c` · Node `errors` 문서 · RFC 2308 · 8914 · 9110 · ALB 문제 해결 문서에 더해, RFC 9846 §6(alert 이름과 번호 — `handshake_failure(40)` · `bad_certificate(42)` · `unsupported_certificate(43)` · `certificate_expired(45)` · `unknown_ca(48)` · `protocol_version(70)` · `unrecognized_name(112)` · `certificate_required(116)` · `no_application_protocol(120)`), jdk8u 의 `PlainSocketImpl.c`. 1절의 errno 번호와 keepalive 의 셈(7200 + 9 × 75 = 7875초 ≈ 2시간 11분) · SYN 재전송의 때(6.5+ 에서 1 · 2 · 3 · 4 · 5 · 7초 … 마지막 67초 · 포기 131초)는 다시 셈했다. 글의 실험(작성 환경의 재현)은 다시 돌리지 않고 읽어 맞대었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:85 · 504 | 사실 | "JDK 8 같은 옛 구현은 매핑이 다를 수 있다 [?]." → "JDK 8의 옛 구현은 매핑이 한 곳 다르다. connect의 `EADDRNOTAVAIL`을 `BindException`이 아니라 `NoRouteToHostException`으로 올린다(jdk8u `PlainSocketImpl.c` `socketConnect`). `ECONNREFUSED`·`ETIMEDOUT`·`EHOSTUNREACH`는 같다." · 근거 목록에 그 파일을 더함 | jdk8u `jdk/src/solaris/native/java/net/PlainSocketImpl.c` — `else if (errno == EADDRNOTAVAIL) { NET_ThrowByNameWithLastError(env, JNU_JAVANETPKG "NoRouteToHostException", "Address not available");` · `ECONNREFUSED` · `ETIMEDOUT` → `ConnectException` · `EHOSTUNREACH` → `NoRouteToHostException` <https://github.com/openjdk/jdk8u/blob/master/jdk/src/solaris/native/java/net/PlainSocketImpl.c> | 고침 |
+| `3-answer.md`:29 | 사실 | "옛 구현(JDK 8 등)의 매핑은 다를 수 있다. 확인하지 못했다." → "JDK 8의 옛 구현은 connect의 `EADDRNOTAVAIL`을 `NoRouteToHostException`으로 올린다(jdk8u `PlainSocketImpl.c`). 나머지 셋은 같다." | 윗줄과 같은 소스 | 고침 |
+| `2-summary.md`:508 | 낡음 | 근거 목록의 RFC 8446 줄 아래에 "2026년 7월에 RFC 9846이 대체했다. 이 노트가 쓴 alert의 이름·번호와 절 번호(§6)는 그대로다"를 더함(29 ~ 32 · 43 에서 한 것과 같은 꼴) | RFC 9846 머리 "Obsoletes: … 8446" · §6 "Alert Protocol" 의 위 번호 <https://www.rfc-editor.org/rfc/rfc9846> | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 53-network-incidents
+
+본 것: `2-summary.md` 370줄 · `1-question.md` 19줄 · `3-answer.md` 97줄.
+
+대조한 출처: Cloudflare 2021-10-04 글(15:40 "a peak of routing changes" · 15:51 사고 개설 · 15:58 "stopped announcing the routes to their DNS prefixes" · `185.89.218.0/23` · `129.134.30.0/23` · "30x more queries than usual" · 21:00 · 21:17 · 21:20 · 21:28 · "increased DNS queries to Twitter, Signal"), Meta 의 두 글(10-04 "configuration changes on the backbone routers that coordinate network traffic between our data centers" · 10-05 "a bug in that audit tool prevented it from properly stopping the command" · "our DNS servers disable those BGP advertisements if they themselves can not speak to our data centers" · "the total loss of DNS broke many of the internal tools" · "Our primary and out-of-band network access was down" · "tens of megawatts" · "storm" · "tens of thousands of miles of fiber-optic cables" · "I believe a tradeoff like this is worth it"), Let's Encrypt — DST Root CA X3 만료 글("In OpenSSL 1.0.x, a quirk in certificate verification means that even clients that trust ISRG Root X1 will fail" · "version 1.1.0 or later" · "an iPhone 4 or an HTC Dream") · 2020-12-21 글("Android has intentionally chosen not to use the notAfter field of trust anchors" · "prior to 7.1.1") · 2023-07-10 글("Feb 8th, 2024" · "September 30th, 2024" · "from 66% to 93.9%"), OpenSSL 2021-09-13 글("always prefers the untrusted chain" · "1.0.2zb - available to premium support customers only" · `-DOPENSSL_TRUSTED_FIRST_DEFAULT`), openssl-verification-options(1)("As of OpenSSL 1.1.0 this option is on by default and cannot be disabled"), RIPE NCC 사례 연구(18:47 · 20:07 · 20:18 · 20:51 · 21:01 · "every router that receives these announcements" · 112 · 105 · 21 피어 · "youtube.com has three IP numbers in the DNS" · "can be prevented from spreading throughout the Internet by appropriate routing configuration"), RFC 2308 §7.1("MAY cache a server failure response … MUST NOT cache it for longer than five (5) minutes"), RFC 8767(§4 MAY · §5 "between 1 and 3 days").
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:369 | 낡음 | 근거 목록의 RIPE 주소 `…/publications/news/industry-developments/youtube-hijacking-a-ripe-ncc-ris-case-study` → `…/about-us/news/youtube-hijacking-a-ripe-ncc-ris-case-study/` | 옛 주소가 301 로 새 주소에 넘긴다. 글이 옮긴 타임라인과 수는 새 자리에 그대로 있다 <https://www.ripe.net/about-us/news/youtube-hijacking-a-ripe-ncc-ris-case-study/> | 고침 |
+| `2-summary.md`:187 | 사실 | 글이 단 `[?]`(차단용 경로가 파키스탄 밖으로 나간 경위) | RIPE 글에 없고, 당사자가 쓴 다른 1차 글을 찾지 못했다 | 확인하지 못함 |
+| `2-summary.md`:207 · `3-answer.md`:75 | 사실 | 글이 단 `[?]`(/25 가 덜 퍼진 까닭 — /24 보다 긴 접두사를 거르는 관행) | RIPE 글에 없다. 망마다 다른 운영 관행이라 한 출처로 가릴 수 없었다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
+
+### 묶음 10 의 합과 검사
+
+- 합: 사실 5 · 질문정답 2 · 낡음 4 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 2. 질문의 글은 한 곳도 고치지 않았다. 정답 파일은 세 곳(47 · 50 · 52)을 고쳤다.
+- 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(47 · 48 · 51 은 9, 49 · 50 · 52 · 53 은 10)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
+
+### 다음 묶음이 알아야 할 것
+
+- `cs/network/` 의 53 주제가 이 묶음으로 끝났다.
+- 이 묶음 밖의 글에 남은 것: `13-routing-protocols-ospf-bgp/2-summary.md`:324 가 RIPE 사례 연구의 옛 주소를 쓴다(301 — 53 에서 고친 것과 같은 주소). 이 묶음의 주제가 아니라 손대지 않았다.
+- `rfc-editor.org/rfc/rfcNNNN` 꼴의 주소는 모두 `…/info/rfcNNNN/` 으로 301 이 난다. 저장소 전체가 같은 꼴로 쓰고 원문에 닿으므로 그대로 두었다.
+- 글이 단 `[?]` 가운데 소스 한 파일로 가려지는 것(52 의 JDK 8 매핑)은 열어서 풀었다. 관행 · 경위처럼 당사자의 글이 없는 것(53 의 둘)은 그대로 두었다.
+- 받아 둔 원문에 RFC 3463 · 5321 · 6376 · 6797 · 7208 · 7489 · 8058 · 8305 · 8463 · 8601 · 9091 · 9989, Cloudflare 캐시 문서 다섯, Fastly 퍼지 문서 둘, PortSwigger 글, AWS 보안 그룹 연결 추적 · VPC Infrastructure security 문서, Kubernetes Network Policies 문서와 2025-02-28 블로그, `nft(8)` · `iptables(8)`, 지금 판의 pcap-filter(7) · tcpdump(1), curl(1), undici `Client` 문서, MDN 글 둘, Chrome DevTools Network reference, Google 발송자 안내와 SMTP 오류 표, Yahoo 발송자 안내, Meta 의 두 글, Let's Encrypt 글 둘, OpenSSL 2021-09-13 글과 verification-options, jdk8u `PlainSocketImpl.c` 가 더해졌다.
