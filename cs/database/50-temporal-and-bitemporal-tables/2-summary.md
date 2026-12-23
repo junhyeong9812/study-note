@@ -321,7 +321,7 @@ SELECT a.item_id, a.valid_from, b.valid_from FROM price a JOIN price b
   - [data-engineering/04-slowly-changing-dimensions](../../data-engineering/04-slowly-changing-dimensions/2-summary.md)
   - [27-temporal-types-and-session-timezone](../27-temporal-types-and-session-timezone/2-summary.md) — `timestamptz`와 세션 시간대
 - 표준·논문·책
-  - K. Kulkarni, J.-E. Michels, "Temporal features in SQL:2011", SIGMOD Record 41(3), 2012 — `PERIOD FOR`, closed-open 모델, `FOR PORTION OF`의 행 분할, `WITH SYSTEM VERSIONING`, 트랜잭션 타임스탬프 고정, `FOR SYSTEM_TIME AS OF / FROM…TO / BETWEEN`, 바이템포럴 예 <https://cs.ulb.ac.be/public/_media/teaching/infoh415/tempfeaturessql2011.pdf>
+  - K. Kulkarni, J.-E. Michels, "Temporal features in SQL:2011", SIGMOD Record 41(3), 2012 — `PERIOD FOR`, closed-open 모델, `FOR PORTION OF`의 행 분할, `WITH SYSTEM VERSIONING`, 트랜잭션 타임스탬프 고정, `FOR SYSTEM_TIME AS OF / FROM…TO / BETWEEN`, 바이템포럴 예 <https://sigmodrecord.org/publications/sigmodRecord/1209/pdfs/07.industry.kulkarni.pdf>
   - SQL:2011 표준 본문(ISO/IEC 9075-2:2011)은 유료라 직접 열람하지 않았다. 위 논문 경유다.
   - R. T. Snodgrass, 『Developing Time-Oriented Database Applications in SQL』, Morgan Kaufmann, 2000 — 5장 Defining State Tables, 7장 Modifying State Tables, 9장 Transaction-Time State Tables, 10장 Bitemporal Tables(저자 공개 PDF 목차 확인) <https://www2.cs.arizona.edu/~rts/tdbbook.pdf>
   - Martin Fowler, "Bitemporal History"(2021-04-07) — actual/record 용어, Sally 급여 예 <https://martinfowler.com/articles/bitemporal-history.html>

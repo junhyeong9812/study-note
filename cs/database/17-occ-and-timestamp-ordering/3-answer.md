@@ -55,7 +55,7 @@
 - 영향받은 행이 0이면
   - Hibernate: `StaleObjectStateException`(네이티브) 또는 Jakarta Persistence `OptimisticLockException` 계열
   - Spring: `ObjectOptimisticLockingFailureException`(Hibernate 예외 번역) 또는 `JpaOptimisticLockingFailureException`(JPA 예외 번역). 둘 다 `OptimisticLockingFailureException`의 하위다.
-- 허용 타입: Jakarta Persistence 기준 `int`·`short`·`long`(래퍼 포함)·`java.sql.Timestamp`. Hibernate는 `Instant` 등도 허용한다.
+- 허용 타입: Jakarta Persistence 3.1 기준 `int`·`short`·`long`(래퍼 포함)·`java.sql.Timestamp`. Hibernate는 `Instant` 등도 허용한다(3.2부터는 표준에도 `Instant`·`LocalDateTime`이 들었다).
 - 타임스탬프 버전은 가이드가 "버전 번호보다 덜 믿을 만하다"고 적는다. 같은 시각 해상도 안의 두 갱신을 구분하지 못할 수 있기 때문이다 [?] — 이유는 가이드에 명시되지 않았다.
 
 ### 7. 경합 높은 행의 OCC 재시도 폭증

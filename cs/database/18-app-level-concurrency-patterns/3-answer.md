@@ -105,7 +105,7 @@ UPDATE inv SET qty = qty - 1 WHERE id = 1 AND qty > 0;   -- 영향 행 1 = 성�
 | (c) 규칙 여러 개인 출금 | `SELECT ... FOR UPDATE` 후 검사·갱신, 짧게 | 한 문장으로 표현하기 어려운 로직 |
 | (d) 작업 큐 | `FOR UPDATE SKIP LOCKED` | 잠긴 작업을 건너뛰어 워커끼리 기다리지 않음 |
 
-- (b)의 총 발급 한도(선착순 N매)는 별도로 조건부 UPDATE(`issued < limit`)가 필요하다(api-design 02).
+- (b)의 총 발급 한도(선착순 N매)는 별도로 조건부 UPDATE(`issued < limit`)가 필요하다(api-design 23).
 
 ### 10. 잠글 행이 없을 때
 

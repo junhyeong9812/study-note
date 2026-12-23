@@ -26,7 +26,7 @@ WAL은 그 `DROP`까지 충실히 기록하고, 복제본(32번)은 그 `DROP`�
 
 실무 예: GitLab.com 2017-01-31 사고.
 - 엔지니어가 복제 재구성 중 **프라이머리**의 데이터 디렉터리를 지웠다. 약 300 GB가 지워진 뒤 멈췄다.
-- 매일 돌던 `pg_dump` 백업은 **오류로 끝나고 있었고, S3 버킷은 비어 있었다.** 9.6 서버에 9.2 `pg_dump`를 써서 오류로 끝났고, 실패 알림 메일은 수신 측에서 거절되어 아무도 몰랐다.
+- 매일 돌던 `pg_dump` 백업은 **오류로 끝나고 있었고, S3 버킷은 비어 있었다.** 백업 작업이 DB 서버가 아닌 앱 서버에서 돌았는데, 거기에는 데이터 디렉터리가 없어 패키지가 기본값인 9.2 `pg_dump`를 골랐다. 서버는 9.6이라 덤프가 매번 오류로 끝났고, 실패 알림 메일은 수신 측에서 거절되어 아무도 몰랐다.
 - 결국 6시간 전 수동 LVM 스냅숏으로 복구했다. 17:20 UTC 이후의 DB 변경을 잃었다. 잃은 구간은 포스트모템 서두에 "17:20~00:00 UTC", 「Data loss impact」 절에 "17:20~23:30 UTC"로 다르게 적혀 있다(57번).
 - 교훈: **복원해 본 적 없는 백업은 백업이 아니다.**
 
@@ -173,7 +173,7 @@ PITR의 실제 어려움은 "몇 시 몇 분"이 아니라 **정확히 어느 �
 ```
 
 - `pg_basebackup --incremental=<이전 백업의 manifest>`로 뜬다. 서버 17 이상에서만 된다(`pg_basebackup` 문서).
-- "주로"인 이유: 관계(테이블·인덱스)가 아닌 파일은 통째로 담고, 관계 파일도 **일부만** 바뀐 블록짜리 증분 파일로 바뀐다(25.3.3).
+- "주로"인 이유: 관계(테이블·인덱스)가 아닌 파일은 통째로 담고, 관계 파일도 전부가 아니라 **일부만** 증분 파일(바뀐 블록만 담은 작은 파일)로 바뀐다(25.3.3).
 - 서버에 `summarize_wal = on`(기본 `off`)이 필요하다. 요약 파일이 없으면 증분 백업은 실패한다(19.5.7, 25.3.3).
 - 복원에는 **앞선 모든 백업**이 필요하다. PostgreSQL은 어떤 백업이 아직 필요한지 추적하지 않는다. 사슬 중간을 지우면 뒤 증분들이 전부 쓸모없어진다(25.3.3).
 
@@ -291,7 +291,7 @@ mysqlbinlog --start-position=<덤프의 SOURCE_LOG_POS> --stop-position=<사고 
 ### 4. 증분 사슬의 중간 백업 삭제 → 뒤 백업 전부 무용
 
 - **현상**: 수요일 증분으로 복원하려는데 `pg_combinebackup`이 실패한다.
-- **보이는 형태**: 결합 단계에서 참조 백업을 찾지 못한다는 오류가 난다 [?] — 정확한 메시지는 확인하지 못했다.
+- **보이는 형태**: `pg_combinebackup`은 넘겨받은 백업들이 한 사슬인지 검사하고 아니면 오류로 끝난다. 맨 앞 백업이 전체 백업이 아니면 `pg_combinebackup: error: backup at "…" is an incremental backup, but the first backup should be a full backup`, 뒤 증분이 기대는 LSN에서 시작한 백업이 바로 앞에 없으면(사슬 중간이 빠지면) `backup at "…" starts at LSN …, but expected …`이다(소스 `pg_combinebackup.c`의 문구 — 이 환경에서 돌려 보지는 않았다).
 - **원인**: 보존 정책 스크립트가 날짜만 보고 월요일 전체 백업을 지웠다. PostgreSQL은 백업 사이의 의존을 추적하지 않는다(25.3.3).
 - **대처**: 보존 정책을 "사슬 단위"로 짠다. 가장 오래된 증분이 기대는 전체 백업이 사라지지 않게 한다.
 
@@ -299,7 +299,7 @@ mysqlbinlog --start-position=<덤프의 SOURCE_LOG_POS> --stop-position=<사고 
 
 - **현상**: `DELETE`를 잘못 쳤다. 복제본으로 페일오버했는데 거기도 지워져 있다.
 - **원인**: 복제는 **변경을 전파**하는 장치다. 실수도 전파한다. GitLab 포스트모템도 복제는 페일오버용이지 재해 복구용이 아니었다고 적는다.
-- **대처**: 복제와 별개로 PITR 가능한 백업을 둔다. 원본 §6 "백업 — 복제와 다르다"([05-ha-topology.md](../../systems/server-design/05-ha-topology.md))와 같은 결론이다.
+- **대처**: 복제와 별개로 PITR 가능한 백업을 둔다. systems/server-design의 [05-ha-topology.md](../../systems/server-design/05-ha-topology.md) 6절 "백업 — 복제와 다르다"와 같은 결론이다.
 
 ## 핵심 문장
 
@@ -324,6 +324,7 @@ mysqlbinlog --start-position=<덤프의 SOURCE_LOG_POS> --stop-position=<사고 
   - 25.3 Continuous Archiving and PITR(아카이브 exit code 계약·덮어쓰기 금지·`restore_command`·`recovery.signal`·타임라인·증분 백업) <https://www.postgresql.org/docs/17/continuous-archiving.html>
   - 19.5 WAL 설정(`recovery_target_*`, `recovery_target_inclusive` 기본 on, `recovery_target_action` 기본 pause·목표는 더 나중으로만 바꿔 이어 감·목표 전에 끝나면 FATAL, `summarize_wal` 기본 off) · 소스 `src/backend/access/transam/xlogrecovery.c`("recovery ended before configured recovery target was reached") <https://www.postgresql.org/docs/17/runtime-config-wal.html>
   - `pg_dump`(일관성·비차단·`--lock-wait-timeout`·새 메이저 서버 거부) <https://www.postgresql.org/docs/17/app-pgdump.html> · `pg_basebackup`(`--incremental`은 17 이상, `--manifest-checksums` 기본 CRC32C) <https://www.postgresql.org/docs/17/app-pgbasebackup.html> · `pg_verifybackup`(4단계 검증, 시험 복원 권고) <https://www.postgresql.org/docs/17/app-pgverifybackup.html> · `pg_waldump` <https://www.postgresql.org/docs/17/pgwaldump.html>
+  - 소스(REL_17_STABLE) `src/bin/pg_combinebackup/pg_combinebackup.c` — 사슬 검사의 오류 문구("the first backup should be a full backup" · "starts at LSN … but expected …") <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/bin/pg_combinebackup/pg_combinebackup.c>
 - MySQL 8.4 Reference Manual
   - `mysqldump`(`--single-transaction`, `--opt`·`--lock-tables`(`READ LOCAL`), `--source-data`(시작 시 `FLUSH TABLES WITH READ LOCK`)) <https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html>
   - 9.5 Point-in-Time Recovery(binlog, 이벤트 위치) <https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery-positions.html> · 9.1 Backup and Recovery Types <https://dev.mysql.com/doc/refman/8.4/en/backup-types.html>

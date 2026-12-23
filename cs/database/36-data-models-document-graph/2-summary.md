@@ -14,7 +14,7 @@
 ```
 
 - 앱 객체(트리 모양)와 표(평평한 모양) 사이의 변환 부담을 **임피던스 불일치**라 부른다(DDIA 2장).
-- 한편 데이터끼리 **얽힌 관계**(누가 누구를 알고, 어디서 태어나 어디에 살고, 그 도시는 어느 주·어느 나라 안에 있는지)는 표와 조인으로 쓰면 쿼리가 길고 깊이를 미리 모른다.
+- 한편 데이터끼리 **얽힌 관계**(누가 누구를 알고, 어디서 태어나 어디에 살고, 그 도시는 어느 주·어느 나라 안에 있는지)는 몇 단계를 따라가야 할지 미리 알 수 없다. 그래서 표와 조인으로 쓰면 쿼리가 길어진다.
 
 쉬운 예: 편지 한 통은 봉투에 통째로 넣어 두는 게 편하다(문서). 그러나 "이 편지에 나온 사람의 친구의 친구가 사는 동네"를 찾으려면 사람들 사이의 연결 지도(그래프)가 필요하다.
 
@@ -41,7 +41,7 @@
   1  USA    NULL                 포함 관계 = 중첩                       깊이 제한 없는 탐색
 ```
 
-- *문서 모델(document model)*: 이름 붙은 필드와 값(스칼라·배열·중첩 문서)의 계층으로 레코드를 저장한다. 요즘 구현은 JSON을 쓴다(CMU L1 §7).
+- *문서 모델(document model)*: 이름 붙은 필드와 값의 계층으로 레코드를 저장한다. 값은 스칼라·배열·다른 문서다(CMU 노트의 말로는 "다른 문서를 가리키는 포인터"). 요즘 구현은 JSON을 쓴다(CMU L1 §7). JSON에서는 다른 문서를 값 자리에 그대로 중첩해 넣을 수 있다(RFC 8259 §3).
 - *그래프 모델(graph model)*: 정점(vertex)과 간선(edge)으로 저장한다. 간선에 종류(label)와 속성을 붙인다(DDIA 2장 속성 그래프).
 
 ### 2. 문서 모델 — 트리와 지역성, 그리고 참조의 한계
@@ -55,7 +55,7 @@
 ```
 
 - **지역성(locality)**: 문서 DB에서 한 문서는 보통 하나의 연속된 문자열(JSON·이진 형식)로 저장되므로, 문서 전체를 자주 읽으면 조회 한 번으로 끝난다(DDIA 2장). 이득은 문서 대부분을 같이 쓸 때만이다. 일부만 읽어도 보통 전체를 읽고, 갱신 시 크기가 바뀌면 전체를 다시 쓴다. 그래서 문서를 작게 유지하라고 권한다.
-  - 물리 배치는 제품마다 다르다. PostgreSQL의 큰 `jsonb` 값은 TOAST로 별도 테이블에 청크로 나뉘어 저장될 수 있다(PostgreSQL 17 65.2). 논리적으로 한 값이라 한 번에 읽힌다는 뜻이다.
+  - 물리 배치는 제품마다 다르다. PostgreSQL의 큰 `jsonb` 값은 TOAST로 별도 테이블에 청크로 나뉘어 저장될 수 있다(PostgreSQL 17 65.2). 그러니 이런 값에서 지역성은 디스크에서 붙어 있다는 뜻이 아니라, 논리적으로 한 값이라 한 번에 읽힌다는 뜻이다.
 - **다대다가 오면**: DDIA는 문서 DB의 조인 지원이 약하면 앱이 여러 번 조회해 조인을 흉내 내야 하고, 이것이 복잡성을 앱으로 옮기며 보통 DB 안 조인보다 느리다고 적는다. 복제(비정규화)로 피하면 앱이 일관성을 맞춰야 한다.
 - 역사는 반복된다: 1960~70년대 계층형 DB(IBM IMS)도 일 대 다에 강하고 다대다에 약했다. 관계 모델은 외래 키, 문서 모델은 **문서 참조**로 같은 문제를 푼다. 둘 다 읽을 때 조인·후속 조회로 해석한다(DDIA 2장).
 
@@ -122,7 +122,7 @@
 - **트리(문서)**: 문서는 루트가 하나인 트리다. 일 대 다 관계가 중첩으로 드러난다. 경로(`doc->'company'->>'name'`, `$.company.name`)가 트리의 루트-노드 경로다.
 - **그래프와 인접 리스트**: `edges(tail_vertex, head_vertex)` + 두 방향 인덱스는 정점마다 나가는·들어오는 간선 목록, 즉 인접 리스트다. [data-structure/08-graph](../../data-structure/08-graph/2-summary.md)
 - **가변 길이 탐색 ≈ BFS**: `UNION`을 쓴 재귀 CTE는 층별 BFS처럼 "도달 가능한 정점 집합"을 구한다. 방문한 정점을 다시 넣지 않아야 끝난다(`UNION`).
-  - Cypher `WITHIN*0..`는 반복 횟수만 적는 **패턴**이다. 경로마다 매치하고(기본: 한 경로 안에서 같은 간선은 다시 안 지나지만 정점은 다시 올 수 있다), 어떤 탐색으로 찾을지는 엔진이 정한다(Neo4j Cypher Manual "Paths with unique relationships"). [algorithm/11-bfs](../../algorithm/11-bfs/2-summary.md)
+  - Cypher `WITHIN*0..`는 반복 횟수만 적는 **패턴**이다. 경로마다 매치하고(기본: 한 `MATCH` 결과 안에서 같은 간선은 다시 안 지나지만 정점은 다시 올 수 있다), 어떤 탐색으로 찾을지는 엔진이 정한다(Neo4j Cypher Manual "Paths with unique relationships"). [algorithm/11-bfs](../../algorithm/11-bfs/2-summary.md)
 - **역색인(GIN)**: PostgreSQL `jsonb`의 GIN 인덱스는 문서 안의 키·값 → 그 값을 가진 행 목록을 저장한다. `@>`(포함), `?`(키 존재) 질의를 이 인덱스로 푼다(PostgreSQL 17 8.14.4). [data-structure/32-inverted-index](../../data-structure/32-inverted-index/2-summary.md)
 
 ## 적용 — 풀어나가는 법
@@ -265,6 +265,6 @@ SHOW WARNINGS;                                    -- 조용한 형 변환 경고
 - 공식 문서
   - PostgreSQL 17 8.14 JSON Types — json vs jsonb, 8.14.2 문서 설계(고정 구조 권장, 행 락), jsonb의 `\u0000`·numeric 범위 거부, 8.14.4 jsonb GIN 인덱스 <https://www.postgresql.org/docs/17/datatype-json.html>
   - PostgreSQL 17 5.5.1 Check Constraints(NULL이면 통과) <https://www.postgresql.org/docs/17/ddl-constraints.html> · 65.2 TOAST <https://www.postgresql.org/docs/17/storage-toast.html>
-  - Neo4j Cypher Manual — Paths with unique relationships(기본: 한 경로에서 같은 관계 재사용 안 함) <https://neo4j.com/docs/cypher-manual/current/patterns/reference/>
+  - Neo4j Cypher Manual — Paths with unique relationships(기본: 한 `MATCH` 결과에서 같은 관계를 다시 지나지 않음, 노드는 다시 지날 수 있음) <https://neo4j.com/docs/cypher-manual/current/patterns/unique-relationship-paths/>
   - MySQL 8.4 13.5 The JSON Data Type(자동 검증, 이진 저장, 마지막 중복 키 우선) <https://dev.mysql.com/doc/refman/8.4/en/json.html> · 15.1.15 CREATE INDEX(JSON 열 다중 값 인덱스)
 - 로컬 재현(PostgreSQL 17.11, MySQL 8.4.10): `CREATE PROPERTY GRAPH` 미지원(두 제품), MySQL JSON 타입 CHECK 3819, 큰 `jsonb` 한 필드 갱신의 WAL 양, 문서 필드 누락 NULL(두 제품), PG 22P02 캐스트 실패와 타입 필터 후 평균 35.5, 기존 위반 행이 있는 CHECK 추가 실패, CHECK로 모양 강제(23514), MySQL 잘못된 JSON 3140 거부·타입 불일치는 경고 3156과 평균 23.67, MySQL `ALGORITHM=INSTANT` 열 추가, 내장 복사본 불일치(`Acme` vs `Acme Corp`), vertices/edges + 재귀 CTE 그래프 질의(`Lucy`)

@@ -28,7 +28,7 @@ B+Tree 인덱스(08번)가 무엇인지 알아도, **어떤 인덱스를 만들�
 
   (41, 03-07 10:00) ...
   (42, 01-01 00:42) ┐
-  (42, 01-01 08:62) │  tenant_id = 42 인 항목은 한 구간에 붙어 있다
+  (42, 01-01 09:02) │  tenant_id = 42 인 항목은 한 구간에 붙어 있다
   (42, 03-01 ...)   │  그 안에서 created_at 순서다
   (42, 03-07 ...)   ┘
   (43, 01-01 00:43) ...
@@ -53,7 +53,7 @@ B+Tree 인덱스(08번)가 무엇인지 알아도, **어떤 인덱스를 만들�
 - **예외 — skip scan**: 선행 컬럼의 값 종류가 적으면, 값마다 "선행 = v AND 뒤 조건"을 반복 검색하는 방법이 있다.
   - MySQL 8.4는 이것을 지원한다(`optimizer_switch`의 `skip_scan`, 기본 on). 조건이 있다. 테이블 하나만 참조하고, `GROUP BY`·`DISTINCT`가 없고, **쿼리가 인덱스 컬럼만 참조**해야 한다(MySQL 8.4 10.2.1.2 Skip Scan).
   - 로컬 재현(예시, MySQL 8.4.10): `SELECT tenant_id, created_at … WHERE created_at …`은 `Covering index skip scan`을 썼다. 같은 조건에 `SELECT *`는 `Table scan`이었다.
-  - PostgreSQL 17 B-tree에는 skip scan이 없다. 18 문서 11.3에서 처음 설명된다.
+  - PostgreSQL 17 B-tree에는 skip scan이 없다. 18에서 들어왔다(18 릴리스 노트 "Allow skip scans of btree indexes", 설명은 18 문서 11.3).
 
 ### 2. 커버링 인덱스 — 테이블에 가지 않는다
 
@@ -206,7 +206,7 @@ Optional<User> findByEmailIgnoreCase(String email);
 // 해결 2) PG: CREATE INDEX ON users (lower(email))
 ```
 
-- 타입이 다른 비교도 조심한다. 로컬 재현에서 `tenant_id::text = '42'`는 순차 스캔이었다. 드라이버가 숫자를 문자열로 바인딩하면 DB가 어느 쪽을 변환하는지에 따라 같은 일이 생길 수 있다. 실제 변환 방향은 제품·타입 조합마다 다르다 [?].
+- 타입이 다른 비교도 조심한다. 로컬 재현에서 `tenant_id::text = '42'`는 순차 스캔이었다. 드라이버가 숫자를 문자열로 바인딩하면 DB가 어느 쪽을 변환하는지에 따라 같은 일이 생길 수 있다. 변환 방향은 제품·타입 조합마다 다르므로 `EXPLAIN`으로 확인한다. 확인된 예 하나: MySQL은 문자열 컬럼을 숫자와 비교하면(`WHERE str_col = 1`) 그 컬럼의 인덱스로 값을 찾지 못한다. `'1'`·`' 1'`·`'1a'`처럼 1로 바뀌는 문자열이 여럿이어서다(MySQL 8.4 14.3).
 
 ## 장애 시나리오와 대처
 
@@ -272,8 +272,8 @@ Optional<User> findByEmailIgnoreCase(String email);
   - [data-structure/15-b-tree](../../data-structure/15-b-tree/2-summary.md)
 - 문서
   - PostgreSQL 17: 11.3 Multicolumn Indexes · 11.5 Combining Multiple Indexes · 11.7 Indexes on Expressions · 11.8 Partial Indexes · 11.9 Index-Only Scans and Covering Indexes · 65.7 Heap-Only Tuples · CREATE INDEX(`CONCURRENTLY`, INVALID) <https://www.postgresql.org/docs/17/indexes.html> · <https://www.postgresql.org/docs/17/sql-createindex.html>
-  - PostgreSQL 18: 11.3 Multicolumn Indexes(B-tree skip scan 설명) <https://www.postgresql.org/docs/18/indexes-multicolumn.html>
-  - MySQL 8.4: 10.3.6 Multiple-Column Indexes · 10.2.1.2 Range Optimization(Skip Scan 조건) · 10.3.12 Invisible Indexes · 15.1.15 CREATE INDEX(Functional Key Parts) · 17.6.2.1 Clustered and Secondary Indexes <https://dev.mysql.com/doc/refman/8.4/en/range-optimization.html>
+  - PostgreSQL 18: 11.3 Multicolumn Indexes(B-tree skip scan 설명) <https://www.postgresql.org/docs/18/indexes-multicolumn.html> · 릴리스 노트 Release 18("Allow skip scans of btree indexes") <https://www.postgresql.org/docs/18/release-18.html>
+  - MySQL 8.4: 10.3.6 Multiple-Column Indexes · 10.2.1.2 Range Optimization(Skip Scan 조건) · 10.3.12 Invisible Indexes · 14.3 Type Conversion in Expression Evaluation(문자열 컬럼 = 숫자는 인덱스 조회 불가) · 15.1.15 CREATE INDEX(Functional Key Parts) · 17.6.2.1 Clustered and Secondary Indexes <https://dev.mysql.com/doc/refman/8.4/en/range-optimization.html>
   - CMU 15-445 Fall 2024 L8 "Indexes & Filters I"(복합 인덱스·선택 조건) <https://15445.courses.cs.cmu.edu/fall2024/notes/08-indexes1.pdf>
   - Markus Winand 『SQL Performance Explained』 — 커리큘럼 지정 교재, 이 노트 작성 중 열람하지 않음 [?]
 - 로컬 재현(PostgreSQL 17.11, MySQL 8.4.10): 20만 행 `ev` 테이블 — 선행 컬럼 유무별 계획, skip scan(MySQL), INCLUDE·가시성 맵과 `Heap Fetches`, 부분 인덱스 크기, 표현식 인덱스, 선택도별 계획, 인덱스 5개 추가 시 WAL·시간

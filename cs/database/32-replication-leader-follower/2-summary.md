@@ -14,7 +14,8 @@ DB 서버가 한 대면 두 가지가 막힌다.
 - 베끼는 속도가 늦으면, 방금 칠판에 쓴 내용이 친구 노트에는 아직 없다(복제 지연).
 - 선생님이 쓰러져 친구 노트로 수업을 이어 가면, 마지막 몇 줄은 사라질 수 있다(비동기 페일오버 유실).
 
-똑같은 구조다. 쓰기는 리더 하나만 받고, 팔로워는 리더의 **변경 로그를 같은 순서로 재생**한다.
+똑같은 구조다. 쓰기는 리더 하나만 받고, 팔로워는 리더의 **변경 로그를 같은 순서로 재생**한다.\
+그래서 복제가 푸는 것은 가용성과 읽기 확장까지다. 팔로워도 리더와 같은 쓰기를 전부 재생하고 모든 노드가 전체 데이터를 가지므로, 팔로워를 늘려도 쓰기 용량과 데이터 크기는 그대로다(원본 §1 "복제로 해결되지 않는 것" — 이쪽은 33번의 분할이 맡는다). 잘못 실행한 `DROP`도 그대로 전파되므로 백업을 대신하지도 못한다(20번).
 
 실무 예
 - 글을 쓰고 목록으로 돌아왔는데 내 글이 없다. 새로고침하면 생긴다.
@@ -76,6 +77,7 @@ DB 서버가 한 대면 두 가지가 막힌다.
 - MySQL 8.4도 **기본은 비동기**다. 리더가 죽으면 커밋한 트랜잭션이 어떤 복제본에도 없을 수 있다(19.4.10).
   - *준동기(semisynchronous)*: 커밋이 최소 1개 복제본의 "받아서 relay log에 쓰고 flush했다"는 응답을 기다린다. 플러그인을 양쪽에 설치해야 한다. 이 컨테이너에는 설치돼 있지 않아 `rpl_semi_sync_source_enabled`를 조회하면 `ERROR 1193 Unknown system variable`이었다(로컬 확인).
   - 기다리는 지점 `rpl_semi_sync_source_wait_point`의 기본은 `AFTER_SYNC`다. binlog를 sync한 뒤 응답을 기다리고, 받은 **뒤에** 스토리지 엔진에 커밋한다. 그래서 모든 클라이언트가 같은 시점에 커밋을 본다.
+  - 다른 값 `AFTER_COMMIT`은 스토리지 엔진에 커밋한 **뒤에** 응답을 기다린다. 응답이 오기 전에 다른 클라이언트가 그 커밋을 볼 수 있어서, 그때 리더가 죽어 페일오버하면 이미 본 데이터가 새 리더에 없을 수 있다(19.1.6.2).
   - `rpl_semi_sync_source_timeout`(기본 10000 ms) 안에 응답이 없으면 **비동기로 되돌아간다**. 이 구간의 커밋은 유실될 수 있다.
 
 > 참고: 원본 §1 표의 "준동기 — 장애 시 유실 최소"는 응답이 제때 올 때만 맞다. 타임아웃으로 비동기로 떨어진 동안의 커밋은 비동기와 똑같이 잃을 수 있다(MySQL 8.4 19.4.10, `rpl_semi_sync_source_timeout`).
@@ -276,7 +278,7 @@ synchronous_commit = on
   - [42-recovery-aries-checkpoints](../42-recovery-aries-checkpoints/2-summary.md) — 팔로워의 재생도 같은 redo
   - [33-partitioning-and-sharding](../33-partitioning-and-sharding/2-summary.md) — 파티션별 복제와 consistent prefix
   - [34-large-backfill-and-batch-dml](../34-large-backfill-and-batch-dml/2-summary.md) — 복제 지연 기준 스로틀
-  - distributed `06-replication-strategies`·`07-consistency-models`·`10-leader-election` — [distributed/README](../../distributed/README.md) · [ops-patterns/12-leader-election](../../ops-patterns/12-leader-election/2-summary.md)
+  - [distributed/06-replication-strategies](../../distributed/06-replication-strategies/2-summary.md)·[07-consistency-models](../../distributed/07-consistency-models/2-summary.md)·[10-leader-election](../../distributed/10-leader-election/2-summary.md) · [ops-patterns/12-leader-election](../../ops-patterns/12-leader-election/2-summary.md)
 - 교재: DDIA 1판 5장 Replication — Leaders and Followers, Synchronous vs Asynchronous, Handling Node Outages(Failover), Problems with Replication Lag(read-your-writes·monotonic reads·consistent prefix reads)
 - PostgreSQL 17
   - 26.2 Log-Shipping Standby Servers(26.2.6 슬롯 경고, 26.2.8 동기 복제·기본 비동기·HA 계획) <https://www.postgresql.org/docs/17/warm-standby.html>

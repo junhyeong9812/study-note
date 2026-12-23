@@ -106,7 +106,7 @@
 ```
 
 - usage_count는 "몇 바퀴를 버틸 수 있나"다. 자주 쓰인 버퍼는 바늘이 여러 번 지나가야 쫓겨난다. LRU보다 **빈도**를 조금 반영한다.
-- 링 버퍼 조건은 `heapam.c`의 `scan->rs_nblocks > NBuffers / 4`다(REL_17_STABLE).
+- 링 버퍼 조건은 `heapam.c` `initscan`의 `scan->rs_nblocks > NBuffers / 4`다(태그 REL_17_11 기준. 그 뒤 REL_17_STABLE 가지에서는 같은 비교를 지역 변수로 옮겨 `nblocks > NBuffers / 4`로 적는다. 뜻은 같다).
   - 로컬 버퍼를 쓰는 임시 테이블은 제외되고, 호출자가 `SO_ALLOW_STRAT`를 끄면 쓰지 않는다. 링 크기는 `min(256KB, shared_buffers/8)`이다(`freelist.c` `GetAccessStrategyWithSize`).
 
 ```text
@@ -132,7 +132,7 @@
 ```
 
 - `innodb_old_blocks_pct` 기본 37(= 3/8), `innodb_old_blocks_time` 기본 1000ms(MySQL 8.4 17.5.1, 17.8.3.3). 로컬 확인 `37`, `1000`.
-- 스캔은 페이지 하나를 짧은 시간에 여러 번 읽고 끝난다. 그 접근이 1초 안에 몰리면 old에 머물다 쫓겨난다. 이것이 InnoDB의 스캔 저항이다. 운영자가 고를 수 있는 두 개의 조절 수단이다.
+- 스캔은 페이지 하나를 짧은 시간에 여러 번 읽고 끝난다. 그 접근이 1초 안에 몰리면 old에 머물다 쫓겨난다. 이것이 InnoDB의 스캔 저항이다. 운영자가 조절할 수 있는 값은 old 구간의 비율(`innodb_old_blocks_pct`)과 이 시간 창(`innodb_old_blocks_time`) 둘이다.
 - 경계: 이미 풀에 있던 페이지를 1초 **지나서** 다시 스캔하면 young으로 올라간다.
   - 로컬 재현(예시, MySQL 8.4.10): 방금 넣어 풀에 있던 `wide`(3813페이지)를 스캔하자 `PAGES_MADE_YOUNG`이 8469 → 12204(+3735)로 늘었다. 스캔 뒤 `INNODB_BUFFER_PAGE_LRU`에서 wide 페이지 3780개가 모두 `IS_OLD = NO`였다.
 - 기본 크기 `innodb_buffer_pool_size` = 128MB(134217728). 전용 서버는 흔히 물리 메모리의 80%까지 준다(17.5.1). 로컬 `POOL_SIZE 8192`페이지 = 128MB / 16KB.
@@ -149,7 +149,7 @@
   백엔드 스스로 (희생자가 dirty일 때)           LRU 꼬리 쪽 dirty도 페이지 클리너가 씀
 ```
 
-- PG의 일반 체크포인트는 unlogged 테이블 버퍼를 건너뛴다. 종료·복구 종료 체크포인트에서만 그것까지 쓴다(`bufmgr.c` `BufferSync`).
+- PG의 일반 체크포인트는 unlogged 테이블 버퍼를 건너뛴다. 종료·복구 종료 체크포인트와, 호출자가 전부 쓰라고 지정한(`CHECKPOINT_FLUSH_ALL`) 체크포인트에서만 그것까지 쓴다(`bufmgr.c` `BufferSync`).
 - 쓰기를 "나중으로" 미루는 이유: 같은 페이지를 여러 번 고치면 한 번만 쓰면 된다. 무작위 쓰기를 모아 쓸 수도 있다.
 - 미뤄도 안전한 이유는 WAL이다. 커밋 시점에는 **로그만** 디스크에 있으면 된다(no-force). 19번이 다룬다.
 
@@ -280,7 +280,7 @@ while (true) {
 - 현상: 몇 분마다 쓰기 지연이 주기적으로 튄다.
 - 보이는 형태: PG 로그 `checkpoints are occurring too frequently`(`checkpoint_warning`), `pg_stat_checkpointer`의 요청 체크포인트 증가. InnoDB `Modified db pages`가 풀의 큰 비율.
 - 원인: dirty 페이지가 한꺼번에 디스크로 나간다. 버퍼 풀이 클수록 한 번에 쓸 양도 크다.
-- 대처: PG는 `max_wal_size`·`checkpoint_completion_target`으로 쓰기를 펼친다. InnoDB는 `innodb_io_capacity`와 `_lwm`으로 미리 조금씩 쓴다. 자세한 조정은 19번.
+- 대처: PG는 `max_wal_size`·`checkpoint_completion_target`으로 쓰기를 펼친다. InnoDB는 `innodb_io_capacity`와 `innodb_max_dirty_pages_pct_lwm`으로 미리 조금씩 쓴다. 자세한 조정은 19번.
 
 ## 핵심 문장
 
@@ -304,7 +304,7 @@ while (true) {
   - database [19-wal-and-logging](../19-wal-and-logging/2-summary.md) — dirty 페이지를 쓰기 전 로그 flush, no-force/steal.
 - 문서·소스
   - PostgreSQL `src/backend/storage/buffer/README`(REL_17_STABLE) — 핀, clock sweep, 링 버퍼(256KB·VACUUM·16MB bulk write), background writer <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/storage/buffer/README>
-  - PostgreSQL `src/backend/storage/buffer/freelist.c` `GetAccessStrategy`(256 / 16×1024 / 2048 KB) · `src/include/storage/buf_internals.h` `BM_MAX_USAGE_COUNT 5` · `src/backend/access/heap/heapam.c` `initscan`(`rs_nblocks > NBuffers / 4`)
+  - PostgreSQL `src/backend/storage/buffer/freelist.c` `GetAccessStrategy`(256 / 16×1024 / 2048 KB) · `src/include/storage/buf_internals.h` `BM_MAX_USAGE_COUNT 5` · `src/backend/access/heap/heapam.c` `initscan`(`rs_nblocks > NBuffers / 4` — 태그 REL_17_11)
   - PostgreSQL 17 문서 19.4.1 Memory(`shared_buffers` 기본 128MB, 25%·40% 문구) · 19.4.5 Background Writer <https://www.postgresql.org/docs/17/runtime-config-resource.html>
   - PostgreSQL 17 문서 F.25 pg_buffercache(`usagecount`, `pg_buffercache_evict`) · 27.2.13 `pg_stat_io` <https://www.postgresql.org/docs/17/pgbuffercache.html>
   - PostgreSQL 17 문서 14.1 Using EXPLAIN(`BUFFERS`) <https://www.postgresql.org/docs/17/using-explain.html>

@@ -23,7 +23,7 @@
 
 - 로컬 재현(예시): PostgreSQL 17.11은 `Parallel Seq Scan`. MySQL 8.4.10은 `SELECT *`에 `Table scan on ev`, 인덱스 컬럼만 고른 쿼리에 `Covering index skip scan on ev using ev_tenant_created`.
 - MySQL skip scan은 테이블 하나, `GROUP BY`·`DISTINCT` 없음, **인덱스 컬럼만 참조** 같은 조건이 모두 맞아야 한다(MySQL 8.4 10.2.1.2). `ev`의 `SELECT *`는 인덱스에 없는 컬럼(`amount` 등)까지 요구하므로 마지막 조건을 어긴다.
-- PostgreSQL 17 B-tree에는 skip scan이 없다. 18 문서에 설명이 추가됐다.
+- PostgreSQL 17 B-tree에는 skip scan이 없다. 18에서 들어왔다(설명은 18 문서 11.3).
 
 ### 3. `Heap Fetches`와 가시성 맵
 

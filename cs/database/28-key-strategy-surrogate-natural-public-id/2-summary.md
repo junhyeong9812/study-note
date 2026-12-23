@@ -81,7 +81,7 @@
 
 - bigint와 v7의 90%는 B-tree 기본 fillfactor 90과 일치한다. 문서: 오른쪽 끝에 새 최대 키를 붙일 때 이 비율로 채운다.
 - v4는 무작위 위치 분할 때문에 페이지가 약 2/3만 찼다. v7은 순차라 v4보다 작다. 다만 키가 16바이트라 bigint보다는 크다.
-- PostgreSQL 17에는 `uuidv7()` 함수가 없다(로컬에서 `function uuidv7() does not exist`). 재현은 RFC 9562 배치대로 SQL 함수로 만들었다.
+- PostgreSQL 17에는 `uuidv7()` 함수가 없다(로컬에서 `function uuidv7() does not exist`). 재현은 RFC 9562 배치대로 SQL 함수로 만들었다. PostgreSQL 18부터는 내장 `uuidv7()`이 있다(18 문서 9.14 UUID Functions).
 - 주의(재현 조건): 처음에는 밀리초 안에서 랜덤 비트만 쓴 v7을 만들었다. 한 번의 `INSERT`가 1ms에 수백 행을 넣으니 밀리초 안 순서가 섞여 단편화가 45%까지 났다. RFC 9562 §6.2의 밀리초 미만 비트(rand_a 12비트)를 채운 판으로 바꾸자 위 표처럼 0이 됐다.
 
 MySQL 8.4 InnoDB는 **PK가 곧 테이블(클러스터드 인덱스)**이라 영향이 더 크다.
@@ -173,7 +173,7 @@ static String publicId(String prefix) {          // 예: publicId("cus")
 ```
 
 **3) UUID를 PK로 써야 한다면** (분산 생성·오프라인 생성 등)
-- v7(시간순)을 쓰고, 이진으로 저장한다. PostgreSQL 17은 앱에서 생성하거나 함수를 둔다. MySQL은 `BINARY(16)`.
+- v7(시간순)을 쓰고, 이진으로 저장한다. PostgreSQL 17은 앱에서 생성하거나 함수를 둔다(18부터는 내장 `uuidv7()`). MySQL은 `BINARY(16)`.
 - 외부에 v7을 노출하면 생성 시각이 드러난다는 점을 받아들일 수 있는지 판단한다.
 
 **4) 64비트 ID를 JSON으로 내보낼 때 (Java·TS)**

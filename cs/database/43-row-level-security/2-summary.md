@@ -23,7 +23,7 @@
 
 실무 예:
 - SaaS의 공유 스키마(pool 모델) 테이블. 관리 화면·배치·네이티브 쿼리에서 테넌트 조건이 빠진다.
-- 이 기능의 기초(왜 필요한가, USING/WITH CHECK, 풀 함정, ORM 이중 방어)는 원고 [systems/postgres-rls](../../systems/postgres-rls/2-summary.md)에 있다. 이 노트는 **엔진이 정책을 어떻게 끼워 넣는지**, **어디서 우회되는지**, **운영에서 어떻게 깨지는지**를 채운다.
+- 이 기능의 기초(왜 필요한가, USING/WITH CHECK, 풀 함정, ORM 이중 방어)는 원고 [systems/postgres-rls](../../systems/postgres-rls/2-summary.md)에 있다(아래의 "원본 「…」"은 모두 이 글의 절이다). 이 노트는 **엔진이 정책을 어떻게 끼워 넣는지**, **어디서 우회되는지**, **운영에서 어떻게 깨지는지**를 채운다.
 - 격리 모델 전체(사일로·풀·브리지)는 [systems/multi-tenancy](../../systems/multi-tenancy/2-summary.md)에 있다.
 
 > 제품 한정: 이 노트의 RLS는 **PostgreSQL 17** 기능이다. MySQL 8.4에는 `CREATE POLICY` 같은 행 수준 정책 문법이 없다(8.4 매뉴얼 15.1 Data Definition Statements 목록에 정책 문이 없다). MySQL에서는 뷰·저장 프로그램·애플리케이션 필터로 대신한다.
@@ -105,7 +105,7 @@
 
 - `missing_ok = true`는 "그런 설정이 **없을 때**" NULL을 준다(함수 문서). ② 이후에는 설정이 세션에 생겨 있으므로 기본값 `''`가 나온다(로컬 재현).
 - 트랜잭션 밖의 `SET LOCAL`은 "경고를 내고 아무 효과가 없다"(SET 문서). 로컬 재현에서는 `WARNING: SET LOCAL can only be used in transaction blocks` 뒤에 값이 `''`였다.
-- 그래서 캐스트가 있는 정책은 풀 커넥션 위에서 "조용한 빈 결과"가 아니라 **에러**로 닫힌다. 둘 다 fail-closed다. 어느 쪽이 될지는 그 세션의 이력에 달렸다.
+- 그래서 캐스트가 있는 정책은 풀 커넥션 위에서 "조용한 빈 결과"가 아니라 **에러**로 닫힌다. 한 번도 설정한 적 없는 세션(NULL)이면 비교가 NULL이 되어 0행이고, `SET LOCAL`만 거친 세션(`''`)이면 에러다. 둘 다 fail-closed다. 어느 쪽이 될지는 그 세션의 이력에 달렸다.
   - *fail-closed*: 설정이 없거나 틀리면 "막힘" 쪽으로 떨어지는 것.
 - 한 가지로 맞추려면 `NULLIF(current_setting('app.tenant_id', true), '')::bigint`로 쓴다. 로컬 재현에서 ③ 상태가 에러 대신 0행이 됐다.
 - 반대로 **세션 범위 `SET`**은 트랜잭션이 끝나도 남는다.
