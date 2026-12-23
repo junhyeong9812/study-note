@@ -556,7 +556,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary.md:84 · 176 | 낡음 | "PostgreSQL 17에는 `uuidv7()` 함수가 없다 … SQL 함수로 만들었다." 뒤에 "PostgreSQL 18부터는 내장 `uuidv7()`이 있다(18 문서 9.14 UUID Functions)."를 더했다 · 176줄 "PostgreSQL 17은 앱에서 생성하거나 함수를 둔다" 뒤에 "(18부터는 내장 `uuidv7()`)" | 지금의 판(18)에는 함수가 있다. PostgreSQL 18 9.14: "uuidv7 ( [ shift interval ] ) → uuid". 18 릴리스 노트: "Add UUID version 7 generation function uuidv7()". <https://www.postgresql.org/docs/18/functions-uuid.html> | 고침 |
+| 2-summary.md:84 · 176 | 낡음 | "PostgreSQL 17에는 `uuidv7()` 함수가 없다 … SQL 함수로 만들었다." 뒤에 "PostgreSQL 18부터는 내장 `uuidv7()`이 있다(18 문서 9.14 UUID Functions)."를 더했다 · 176줄 "PostgreSQL 17은 앱에서 생성하거나 함수를 둔다" 뒤에 "(18부터는 내장 `uuidv7()`)" | 18부터는 함수가 있다(지금의 최신 판은 2026-11-19에 나온 19이고, 19 문서에도 그대로 있다). PostgreSQL 18 9.14: "uuidv7 ( [ shift interval ] ) → uuid". 18 릴리스 노트: "Add UUID version 7 generation function uuidv7()". <https://www.postgresql.org/docs/18/functions-uuid.html> | 고침 |
 
 - 확인해서 맞은 것: RFC 9562 §2.1("have poor database-index locality") · §5.4 · §5.7(unix_ts_ms 48 · ver 4 · rand_a 12 · var 2 · rand_b 62) · §6.2 Method 3("Replace Leftmost Random Bits with Increased Clock Precision") · §6.11("sort as opaque raw bytes") · §6.13("requiring 288 bits … SHOULD be stored … as the underlying 128-bit binary value" · "Postal codes, license or other identification numbers" · "avoid name-based UUID natural keys and, instead, to utilize time-based UUID surrogate keys") · §8("SHOULD NOT assume that UUIDs are hard to guess" · "MUST NOT be used as security capabilities" · "a very small attack surface" · "UUIDv4 (Section 5.4) SHOULD be utilized"). PostgreSQL 17 5.3("An identity column, however, does not guarantee uniqueness …"), CREATE INDEX(fillfactor 90 · "when extending the index at the right (adding new largest key values)"), F.31. MySQL 8.4 17.6.2.1 · 17.6.2.2("about 15/16 full" · "from 1/2 to 15/16 full") · 14.23(`UUID()` 는 버전 1 · `swap_flag` 가 time-low 와 time-high 를 바꿈). Stripe 의 글(2022-08-30 · 접두어로 종류를 알아봄 · "know which table to query" · "since 2012").
 - 코드 예: Node 18 로 돌렸다 — `JSON.parse('{"id":9007199254740993}').id` → `9007199254740992` · `1234567890123456789` → `1234567890123456800` · `JSON.stringify({id: 1n})` → `Do not know how to serialize a BigInt`. 22 × log2(62) ≈ 130.99.
@@ -601,6 +601,11 @@
 - 본 줄 수 1,945. 고침: 사실 1 · 질문정답 2 · 낡음 5 · 이해 2 · 문장 0. 제안 1(구조) · 확인하지 못함 0. 질문 글(`1-question.md`)은 고치지 않았다.
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 9 · 9 · 9 · 10)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 묶음 06 의 출처 대조로 바로잡은 것
+
+- 글의 수정은 바로잡은 것이 없다. 사실 · 질문정답 · 낡음 여덟을 출처를 새로 받아 대조했고 모두 맞았다.
+- 28번 기록의 근거 글만 고쳤다: "지금의 판(18)"이라 적었으나 PostgreSQL 19 가 2026-11-19에 나왔다. 정리 글의 "18부터"는 19 문서(9.14 의 `uuidv7()` · ALTER TABLE 의 not-null `NOT VALID`)에서도 맞다. <https://www.postgresql.org/docs/19/functions-uuid.html>
 
 ### 다음 묶음이 알아야 할 것 (묶음 06 뒤)
 
