@@ -269,7 +269,7 @@ C 문자열은 UTF-8 이라는 보장이 없다.
 | `c_int` 가 `i32` 다 · `c_char` 가 부호 있는 타입이다 | 플랫폼(타겟) — `c_char` 는 플랫폼에 따라 `i8` 또는 `u8` 이고(aarch64 Linux 등에서는 `u8`), `c_int` 는 AVR · MSP430 에서 `i16` 이다(1.92 표준 라이브러리 소스) |
 | `strlen` 의 `size_t` 가 `usize` 와 같다 | 지금 Rust 가 지원하는 플랫폼의 사정 — 불안정 별칭 `c_size_t = usize` |
 | `extern "C"` 가 System V AMD64 ABI 로 컴파일된다 | 타겟 플랫폼 — 원본 주석의 「등」이 그 뜻이다 |
-| `abs` · `sqrt` · `strlen` 을 libc 에서 찾는다 | 플랫폼의 링크 설정 — `sqrt` 가 libm 에 따로 있는 시스템도 있다. glibc 2.39 인 64비트 Linux 에서 C 프로그램은 `-lm` 없이 `sqrt` 를 링크하지 못한다. 같은 곳에서 rustc 1.92 로 지은 이 예제는 `abs` · `strlen` 을 glibc 에서, `sqrt` 를 Rust 가 함께 싣는 `compiler_builtins` 의 것에서 찾았다(`nm` 으로 확인) |
+| `abs` · `sqrt` · `strlen` 을 libc 에서 찾는다 | 플랫폼의 링크 설정 — `sqrt` 가 libm 에 따로 있는 시스템도 있다. glibc 2.39 인 64비트 Linux 에서 실행 때 정해지는 값으로 `sqrt` 를 부르는 C 프로그램은 `-lm` 없이 링크하지 못한다(`sqrt(144.0)` 처럼 상수를 넘기면 gcc 가 미리 계산해 버려 링크된다). 같은 곳에서 rustc 1.92 로 지은 이 예제는 `abs` · `strlen` 을 glibc 에서, `sqrt` 를 Rust 가 함께 싣는 `compiler_builtins` 의 것에서 찾았다(`nm` 으로 확인) |
 | `abs(INT_MIN)` 이 정의되지 않은 동작이다 | C 표준(POSIX 의 `abs` 쪽이 같은 문장을 적는다) |
 | `as_ptr` 를 `{:?}` 로 찍은 주소 값 | 실행 때마다 · 할당기마다 다르다 — 아무도 보장하지 않는다 |
 | `NulError` 를 `{:?}` 로 찍은 꼴 | 표준 라이브러리의 Debug 구현 세부 |
@@ -325,7 +325,7 @@ C 문자열은 UTF-8 이라는 보장이 없다.
 - Rust 2024 에디션부터는 바깥 함수 블록을 `unsafe extern "C" { … }` 로 써야 하고, `#[no_mangle]` 도 `#[unsafe(no_mangle)]` 로 써야 한다. 원본 코드는 그 이전 에디션의 꼴이다 — `rustc --edition 2024` 로는 `extern blocks must be unsafe` · `unsafe attribute used without unsafe` 두 오류가 난다(rustc 1.92 로 확인). `rustc 파일.rs` 는 에디션을 주지 않으면 2015 로 지어 그대로 통하지만, `cargo new` 가 만드는 프로젝트는 `edition = "2024"` 라서 원본을 그대로 붙이면 지어지지 않는다.
 - `unsafe extern` 블록 안에서는 항목에 `safe fn` 을 붙여 호출을 `unsafe` 없이 할 수 있다고 선언할 수 있다 — Rust 1.82 부터 모든 에디션에서 쓸 수 있고, 2024 에디션은 블록의 `unsafe` 를 반드시 쓰게 했을 뿐이다(에디션 안내서).
 - 요즘 표준 라이브러리는 `std::ffi::c_char` · `c_int` 처럼 `std::ffi` 에서도 C 타입 별칭을 제공한다(Rust 1.64 부터).
-- `c"hello"` 꼴의 C 문자열 리터럴이 있어 `&CStr` 을 바로 만들 수 있다(Rust 1.77 부터 · rustc 1.92 로 확인).
+- `c"hello"` 꼴의 C 문자열 리터럴이 있어 `&CStr` 을 바로 만들 수 있다(Rust 1.77 부터 · 2021 에디션 이상에서만 — 에디션을 주지 않은 `rustc 파일.rs` 는 2015 라서 오류가 난다. rustc 1.92 로 확인).
 - C 가 `malloc` 으로 만든 문자열은 Rust 가 해제하면 안 되고 C 의 `free` 로 돌려줘야 한다. 반대로 `CString::into_raw` 로 넘긴 것은 `CString::from_raw` 로 되찾아 해제한다(표준 문서의 `into_raw` · `from_raw`).
 - 큰 C 라이브러리의 선언은 손으로 쓰지 않고 `bindgen` 같은 도구로 헤더에서 뽑는 일이 많다. 실제 프로젝트는 손 선언 대신 `libc` 크레이트를 쓰기도 한다 (확인 필요).
 - 패닉은 `extern "C" fn` 경계를 넘어 C 로 풀려 나가지 못한다 — Rust 1.81 부터는 그런 패닉이 나면 프로세스를 중단(abort)시킨다(바깥에서 `catch_unwind` 로도 잡지 못한다 — rustc 1.92 로 확인). 그래서 내보내는 함수 안에서 패닉을 막거나 잡는 습관이 필요하다.

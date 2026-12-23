@@ -672,3 +672,15 @@
 - 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 질문 수(10 · 10 · 9 · 9 · 9)와 정답 수가 고치기 전과 같음 · 파일 목록 같음 · `1-question.md` 는 다섯 주제 모두 고치지 않음.
 - 다른 글에 알릴 것: `languages/rust/syntax/58-testing-unit-integration-and-doc-tests` 와 `playground/rust/rust-practical/09-testing` 에도 `--nocapture` 가 나온다(지금 문서의 이름은 `--no-capture`). `languages/rust/syntax/47-editions-2021-vs-2024-and-cargo-fix` · `history/rust/02-에디션` 은 `extern "C" {` 블록을 다룬다 — `safe fn` 이 「2024 에디션의 것」이 아니라 1.82 부터 모든 에디션의 것이라는 점을 같이 볼 만하다.
 - 이 갈래에서 되풀이되는 꼴(묶음 01 ~ 04 에 더해): ⑫ 원본이 문자열로 찍는 바깥 크레이트의 호출 꼴이 그 사이의 큰 판 올림으로 깨졌다(jsonwebtoken 12 의 `from_secret` 이 `Result` · tower-http 0.6.7 의 `TimeoutLayer::new` deprecated) — CHANGELOG 의 BREAKING · Deprecated 줄을 읽고, 지을 수 있으면 원본 꼴 그대로 지어 본다. ⑬ 원본이 옛 에디션의 꼴이다(`extern "C" { }` · `#[no_mangle]`) — `rustc 파일.rs` 로는 통하지만 `cargo new` 의 기본 에디션(2024)으로는 지어지지 않는다. `--edition 2024` 로 한 번 더 지어 본다. ⑭ 「2024 에디션부터」로 적힌 기능이 실은 그 앞의 판에서 모든 에디션에 들어왔고 에디션은 의무로만 바꾼 것(`unsafe extern` · `safe fn` 은 1.82). ⑮ 검증 함수의 조건을 하나만 적은 글(`from_bytes_with_nul` 은 끝의 `\0` 과 내부의 `\0` 을 함께 본다) — 오류 타입의 변형을 모두 읽는다. ⑯ 정답의 「몇 번째」가 0 부터 센 오프셋과 섞였다 — 오프셋 계산은 돌려서 그 자리의 바이트를 본다.
+
+### 묶음 05 의 교차 대조
+
+사실 · 질문정답 · 낡음으로 고친 것을 모두 출처를 새로 받고 rustc 1.92.0 · jsonwebtoken 12.0.0 과 11.1.0 · memmap2 0.9.12 로 다시 돌려 대조했다(tower · tower-http · axum 은 소스와 문서로만 대조했다). 아래 다섯은 새로 쓴 문장이 지나치게 넓어 바로잡았고, 나머지는 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `rust-systems/03-ffi-c-calling/2-summary.md`:328 | 사실 | `c"hello"` 는 "Rust 1.77 부터" → 2021 에디션 이상에서만이라는 조건을 붙임(같은 글이 `rustc 파일.rs` 의 기본을 2015 로 적는다) | `reference:tokens.md` "C string literals are accepted in the 2021 edition or later." · 돌림 — 에디션 2015 · 2018 은 오류, 2021 · 2024 는 통과 | 고침 |
+| `rust-systems/03-ffi-c-calling/2-summary.md`:272 | 사실 | "C 프로그램은 `-lm` 없이 `sqrt` 를 링크하지 못한다" → 실행 때 정해지는 값으로 부를 때로 한정(앞의 확인은 `-fno-builtin` 을 준 것이었다) | 돌림(gcc · glibc 2.39) — `sqrt(144.0)` 은 `-lm` 없이 링크되고, 인자가 변수면 "undefined reference to `sqrt'" | 고침 |
+| `rust-project-structures/08-auth-jwt/2-summary.md`:377 | 사실 | 고치면서 빠진 한정어 "흔히" 를 되살리고, 403 대신 404 를 쓰는 경우를 덧붙임 | RFC 9110 15.5.4절 "An origin server that wishes to "hide" the current existence of a forbidden target resource MAY instead respond with a status code of 404 (Not Found)." | 고침 |
+| `rust-project-structures/08-auth-jwt/2-summary.md`:320 | 사실 | 암호 구현 feature 를 "골라야 한다" → 고르지 않으면 `CryptoProvider` 를 직접 만들어 넣어야 한다는 길을 덧붙임 | `jwt:README.md` "If you select neither feature, you need to provide your own `CryptoProvider`." | 고침 |
+| `rust-systems/13-mmap/2-summary.md`:299 | 사실 | Windows 에서 접근 오류가 모두 `EXCEPTION_IN_PAGE_ERROR` 로 오는 듯한 문장 → 매핑된 뷰를 읽고 쓰다 난 I/O 오류로 한정 | Microsoft 문서 「Reading and Writing From a File View」 "To guard against exceptions due to input and output (I/O) errors …" | 고침 |

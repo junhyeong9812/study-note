@@ -317,7 +317,7 @@ flag 로 나눌 만한 것은 「어디서 읽나」 같은 방식 쪽이다.
 | `{{` · `}}` 가 글자 중괄호로 찍힌다 | `format!` 계열 매크로 규칙(표준) |
 | `exp` · `iat` · `sub` 가 표준 클레임이다 | JWT 규격(언어가 아님) |
 | 실제 JWT 는 `Header.Payload.Signature`, HMAC-SHA256 | JWT 규격 · 고른 알고리즘 — 이 예제 코드는 흉내 |
-| `encode` · `decode` · `Header::default()` · `Validation::default()` 의 꼴 | `jsonwebtoken` 크레이트 — 버전마다 다르다. 원본이 찍는 꼴은 11 까지의 것이다. 12.0.0(2026-11-13)부터 `EncodingKey::from_secret` · `DecodingKey::from_secret` 이 `Result` 를 돌려줘(빈 HMAC 키를 거부한다) 뒤에 `?` 를 붙여야 하고, 10.0.0 부터는 `Cargo.toml` 에서 암호 구현(`aws_lc_rs` · `rust_crypto` 중 하나)을 feature 로 골라야 한다. `Claims` 는 serde 의 `Serialize` · `Deserialize` 를 derive 해야 한다 |
+| `encode` · `decode` · `Header::default()` · `Validation::default()` 의 꼴 | `jsonwebtoken` 크레이트 — 버전마다 다르다. 원본이 찍는 꼴은 11 까지의 것이다. 12.0.0(2026-11-13)부터 `EncodingKey::from_secret` · `DecodingKey::from_secret` 이 `Result` 를 돌려줘(빈 HMAC 키를 거부한다) 뒤에 `?` 를 붙여야 하고, 10.0.0 부터는 `Cargo.toml` 에서 암호 구현(`aws_lc_rs` · `rust_crypto` 중 하나)을 feature 로 골라야 한다(고르지 않으면 `CryptoProvider` 를 직접 만들어 넣어야 한다). `Claims` 는 serde 의 `Serialize` · `Deserialize` 를 derive 해야 한다 |
 | `jsonwebtoken` 이 Rust 에서 가장 많이 쓰인다 | 원본의 주장 — 생태계 통계로 확인 필요 |
 | 이 예제의 `sign` 결과 값 | 이 예제 코드만의 계산 — 아무 규격도 아님 |
 
@@ -374,5 +374,5 @@ flag 로 나눌 만한 것은 「어디서 읽나」 같은 방식 쪽이다.
 - 서명 비교는 일정 시간 비교(constant-time)로 해야 시간 차로 서명을 맞혀 가는 공격을 막는다고 알려져 있다 — 이 예제의 `!=` 는 그렇지 않다. RFC 7515 10.9절은 성공과 실패에 걸리는 시간이 달라 키에 대한 정보가 새는 일을 피해야 한다고만 적는다(「일정 시간 비교」라는 방법까지 적지는 않는다).
 - `jsonwebtoken` 의 `Validation::default()` 는 기본으로 `exp` 를 검사하고(`validate_exp: true` · `exp` 클레임이 없으면 오류), 시계 오차를 위한 여유(leeway)를 60초 둔다. 허용 알고리즘은 HS256 하나다(12.0.0 소스로 확인).
 - 헤더의 `alg` 를 믿고 알고리즘을 고르면 `alg: none` 같은 공격이 생긴 역사가 있다 — 검증 쪽에서 허용 알고리즘을 정해 둔다(RFC 8725 2.1절 · 3.1절).
-- HTTP 에서는 인증 실패를 401, 인가 거부를 403 으로 돌려준다 — RFC 9110 은 401 을 「유효한 인증 정보가 없어서」, 403 을 「요청을 이해했지만 들어주지 않는다(낸 인증 정보로는 모자라다)」로 적는다(15.5.2절 · 15.5.4절).
+- HTTP 에서는 흔히 인증 실패를 401, 인가 거부를 403 으로 돌려준다 — RFC 9110 은 401 을 「유효한 인증 정보가 없어서」, 403 을 「요청을 이해했지만 들어주지 않는다(낸 인증 정보로는 모자라다)」로 적는다(15.5.2절 · 15.5.4절). 막힌 자원이 있다는 것 자체를 숨기려고 403 대신 404 를 돌려줘도 된다고도 적는다(15.5.4절).
 - JWT 는 발급 뒤 서버가 개별로 취소하기 어렵다 — 그래서 액세스 토큰을 짧게 두고 리프레시 토큰 쪽을 저장소에서 관리하는 설계가 쓰인다 (확인 필요).

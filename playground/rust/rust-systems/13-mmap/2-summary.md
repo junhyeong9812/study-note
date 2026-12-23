@@ -296,7 +296,7 @@ mmap 이 특히 유리한 것은 랜덤 액세스가 많을 때다.
 |---|---|
 | mmap 은 커널 ↔ 유저 복사가 없다(zero-copy), 페이지 캐시를 쓴다 | OS(커널)의 메모리 매핑 동작 — Rust 가 보장하는 것이 아니다 |
 | 여러 프로세스가 같은 매핑을 공유할 수 있다 | OS 와 매핑 방식(공유 매핑) — `memmap2` 0.9.12 의 유닉스 구현에서 `map` · `map_mut` 은 `MAP_SHARED` 로, `map_copy` 는 `MAP_PRIVATE` 로 매핑한다 |
-| 접근 오류가 SIGBUS/SIGSEGV 로 온다 | 유닉스 계열 OS 의 신호(POSIX 는 매핑 범위 안이지만 파일 끝을 넘은 쪽을 건드리면 SIGBUS 를 보낸다고 적는다) — Windows 에서는 `EXCEPTION_IN_PAGE_ERROR` 라는 구조적 예외로 온다 |
+| 접근 오류가 SIGBUS/SIGSEGV 로 온다 | 유닉스 계열 OS 의 신호(POSIX 는 매핑 범위 안이지만 파일 끝을 넘은 쪽을 건드리면 SIGBUS 를 보낸다고 적는다) — Windows 에서는 매핑된 뷰를 읽고 쓰다 난 I/O 오류가 `EXCEPTION_IN_PAGE_ERROR` 라는 구조적 예외로 온다 |
 | `Mmap::map()` 은 `unsafe` 다 | `memmap2` 크레이트의 API 설계 — 그 까닭(공유 참조의 불변 전제)은 Rust 언어 규칙 |
 | `memmap2 = "0.9"` | 원본이 적은 크레이트 버전 — 언어와 무관 |
 | `read` 는 읽은 길이를 돌려주고 0 은 EOF 다 | 표준 라이브러리 `Read` 트레이트의 계약 |
