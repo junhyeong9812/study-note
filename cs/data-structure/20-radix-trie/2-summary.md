@@ -116,7 +116,7 @@ Node<V> 한 개가 들고 있는 것
                |
                +---- "ulus" *               romulus
     노드 5개.  * = value != null
-    자식이 하나뿐인 통과점(o, m, a, l, u ...)이 전부 간선 글자로 접혀 들어갔다
+    자식이 하나뿐인 통과점(r, o, a, l, u ...)이 전부 간선 글자로 접혀 들어갔다
 
 children 의 키가 "첫 글자" 하나인 이유
     한 노드의 자식 edge 들은 서로 첫 글자가 다르다
@@ -406,7 +406,7 @@ lookup("10.1.2.3") : longestPrefixOf 로 "값이 있는, 가장 깊이 도달한
 ## 쓰이는 자료구조·알고리즘
 
 - **리눅스 커널 IPv4 라우팅 테이블(`net/ipv4/fib_trie.c`)** — 목적지 IP의 최장 접두사 일치를 LC-trie(경로 압축 + 레벨 압축 트라이, Nilsson–Karlsson)로 한다. 이 노트의 `RoutingTable`은 그중 경로 압축만 한 축소판이다.
-- **HTTP 라우터** — `/users/:id/posts` 같은 경로 패턴을 radix tree에 넣고 요청 경로를 한 번 내려가며 매칭한다. Go의 httprouter(README: "compact prefix tree (or just Radix tree)")와 그 트리를 가져온 gin이 이 방식이다. 간선은 문자 단위 조각이고, `:id` 같은 파라미터 자리만 세그먼트 단위로 맞춘다.
+- **HTTP 라우터** — `/users/:id/posts` 같은 경로 패턴을 radix tree에 넣고 요청 경로를 한 번 내려가며 매칭한다(이 노트로 치면 `get` 하강의 변형이다). Go의 httprouter(README: "compact prefix tree (or just Radix tree)")와 그 트리를 가져온 gin이 이 방식이다. 간선은 문자 단위 조각이고, `:id` 같은 파라미터 자리만 세그먼트 단위로 맞춘다.
 - **etcd의 접두사 조회** — `etcdctl get --prefix`는 `keysWithPrefix`와 같은 질문이다. 다만 etcd는 트라이가 아니라 정렬된 인덱스(메모리 B-tree + bbolt B+tree)에서 `[prefix, prefix의 다음 키)` 범위를 스캔해 답한다 — 같은 질문을 다른 구조로 푸는 예다. Redis는 radix tree(`rax`)를 Streams 등 내부 구조에 쓴다.
 - **IDE의 폴더 접기** — 폴더 안에 폴더 하나만 있을 때 `a/b/c`로 합쳐 보여주는 것은 "자식 하나뿐인 노드를 부모에 흡수"하는 compress와 같은 발상이다.
 - **자동완성(autocomplete)** — 입력한 접두사 아래를 사전순으로 k개만 걷는다. 문제 2가 그 구조이고, 09번과 같은 함정(전부 모은 뒤 자르기)이 있다.
