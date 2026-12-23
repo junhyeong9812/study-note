@@ -26,7 +26,7 @@ ext4가 그 부산물을 없애자, 그 우연에 기댄 애플리케이션의 �
 이 노트는 1차 출처(당사자 메일, 메일링 리스트, 커널 커밋, 벤더 문서)로 네 사건을 복원한다.
 - **Mars Pathfinder(1997)**: 상속 없는 뮤텍스 하나가 화성의 착륙선을 반복 리셋시켰다.
 - **fsyncgate(2018)**: fsync가 한 번 `EIO`를 내고, 재시도는 "성공"했다. 데이터는 이미 버려져 있었다.
-- **2012 윤초**: 윤초 뒤 커널 hrtimer가 1초 어긋나, 시간 제한 대기가 줄줄이 즉시 끝났다. Java·MySQL 등이 CPU를 태웠다.
+- **2012 윤초**: 윤초 뒤 커널 hrtimer(고해상도 타이머)가 1초 어긋나, 시간 제한 대기가 줄줄이 즉시 끝났다. Java·MySQL 등이 CPU를 태웠다.
 - **ext4 지연 할당(2009)**: 크래시 뒤 최근에 고친 파일이 0바이트가 됐다.
 
   - *1차 출처*: 사건 당사자(JPL, PostgreSQL 개발자, 커널 개발자)나 벤더(Red Hat)가 직접 쓴 문서다.
@@ -108,7 +108,7 @@ ext4가 그 부산물을 없애자, 그 우연에 기댄 애플리케이션의 �
   2018-03-28   pgsql-hackers에 "PostgreSQL's handling of fsync() errors is unsafe
                and risks data loss at least on XFS" 게시
   2018-04-18   LWN "PostgreSQL's fsync() surprise" (Jonathan Corbet)
-  2018-04-23   LSFMM 시작 — LWN은 여기서 논의가 이어질 것이라 적음
+  2018-04-23   LSFMM(리눅스 스토리지·파일 시스템·메모리 관리 서밋) 시작 — LWN은 여기서 논의가 이어질 것이라 적음
   2018-04-30   커널에 errseq 수정 병합(병합 커밋 fff75eb2a08c, v4.17-rc4에 포함)
                — 열기 전 오류도 한 번은 보고
   2018-11-19   PostgreSQL 커밋 "PANIC on fsync() failure" (Craig Ringer 작성, Thomas Munro 수정·커밋)
@@ -136,12 +136,15 @@ ext4가 그 부산물을 없애자, 그 우연에 기댄 애플리케이션의 �
   - 단서: 이것은 Ringer의 주장이다. `errors=`는 파일 시스템(메타데이터·저널) 오류에 반응한다. 파일 **데이터** 쓰기 오류는 기본값 `data_err=ignore`에서 메시지만 찍는다(커널 문서 ext4 admin guide). 저널 중단을 원하면 `data_err=abort`가 필요하다(v7.0 `fs/ext4/page-io.c`, v4.16 `fs/jbd2/commit.c`).
 - 복구: 잘못 성공한 첫 체크포인트 **이전**의 백업 레이블을 꾸며 넣어, redo가 잃어버린 블록을 다시 쓰게 했다(Ringer).
 
+  - *WAL과 redo*: PostgreSQL은 데이터 파일을 고치기 전에 바뀐 내용을 로그(WAL, write-ahead log)에 먼저 적는다. 크래시 뒤에는 마지막 체크포인트가 적어 둔 시작점부터 이 로그를 다시 적용한다(redo). 체크포인트가 끝나면 그 앞의 로그는 다시 쓰이지 않는다.
+
 LWN이 정리한 두 번째 구멍 — **오류 전에 열린 fd만 오류를 본다**:
 
 - PostgreSQL에서 fsync는 checkpointer 프로세스 하나가 한다. checkpointer는 파일을 늘 열어 두지 않고, fsync 직전에 연다.
 - LWN(2018-04-18) 시점 설명: 4.13 이후 커널도 **파일을 열기 전에** 난 writeback 오류는 그 fd에 보고하지 않았다. 그러면 뒤이은 fsync는 성공한다.
-  - 4.13의 errseq_t가 "열기 전 오류는 관심 없다"고 가정했기 때문이다. 커널 커밋 b4678df184b3 "errseq: Always report a writeback error once"(Matthew Wilcox, 2018-04-24 작성, 4.17 개발 주기 병합, stable Cc)가 이것을 "아직 아무 fd에도 보고되지 않은 오류는 나중에 연 fd에도 한 번 보고"로 되돌렸다. 커밋은 이 동작 변화를 PostgreSQL에 대한 회귀라고 적었다.
+  - 4.13의 errseq_t(writeback 오류를 fd마다 알리려고 4.13에 들어온 오류 기록 값, 아래 「쓰이는 자료구조·알고리즘」)가 "열기 전 오류는 관심 없다"고 가정했기 때문이다. 커널 커밋 b4678df184b3 "errseq: Always report a writeback error once"(Matthew Wilcox, 2018-04-24 작성, 4.17 개발 주기 병합, stable Cc)가 이것을 "아직 아무 fd에도 보고되지 않은 오류는 나중에 연 fd에도 한 번 보고"로 되돌렸다. 커밋은 이 동작 변화를 PostgreSQL에 대한 회귀라고 적었다.
   - 그래도 오류는 **한 번만** 보고된다. 재시도가 안전해진 것은 아니다.
+  - 다시 열기 전에 inode가 캐시에서 밀려나면 오류를 여전히 잃을 수 있다(병합 메시지, PostgreSQL 위키).
 - 커널 쪽 이유(Ts'o, LWN): I/O 오류의 가장 흔한 원인은 USB 장치를 잘못 뽑는 것이다. 실패한 dirty 페이지를 계속 쥐면 메모리가 고갈될 수 있다. 그래서 버린다.
 - Chinner·Ts'o의 장기 권고: Direct I/O로 옮겨 어떤 쓰기가 실패했는지 직접 알라(LWN).
 
@@ -153,7 +156,7 @@ PostgreSQL 위키 "Fsync Errors"의 리눅스 판별 정리:
 | 4.13, 4.15 | `open()` **뒤에** 난 writeback 오류만 보고 → 닫았다 다시 여는 방식이 오류를 숨김. 재시도 거짓 성공 |
 | 4.14, 4.16 이상 | 오류 카운터 초기화가 달라져, 닫았다 연 경우에도 누군가는 inode의 첫 오류를 받음. 단 **한 번만** 받음 → 재시도는 여전히 안전하지 않음. 버퍼는 여전히 버려짐 |
 
-- 같은 위키: FreeBSD는 버퍼를 dirty로 유지해 다음 fsync가 다시 시도한다(11.1부터는 장치가 사라지면 버림). NetBSD·OpenBSD·macOS는 버퍼를 무효화한다. ZFS는 페이지 캐시를 쓰지 않아 특수한 경우다.
+- 같은 위키: FreeBSD는 버퍼를 dirty로 유지해 다음 fsync가 다시 시도한다(11.1부터는 장치가 사라지면 버림). NetBSD·OpenBSD·macOS는 버퍼를 무효화한다(위키는 OpenBSD가 그 뒤 바뀌었다고 덧붙인다 — 고친 man 페이지의 말로는 파일을 가리키는 참조가 모두 닫힐 때까지 뒤의 호출이 계속 실패한다). ZFS는 페이지 캐시를 쓰지 않아 특수한 경우다.
 - 같은 위키: InnoDB/MySQL, WiredTiger/MongoDB도 이 일을 계기로 비슷하게 바꿨다.
 
 #### 밖에서 보인 신호
@@ -203,7 +206,7 @@ PostgreSQL 위키 "Fsync Errors"의 리눅스 판별 정리:
 
 - 커밋 "timekeeping: Fix leapsecond triggered load spike issue": 윤초 뒤 타임키핑 코드가 hrtimer 서브시스템 갱신을 빠뜨렸다. CLOCK_REALTIME 기반 타이머가 윤초 삽입이면 1초 일찍, 삭제면 1초 늦게 만료된다. 다른 경로로 갱신될 때까지 이 차이가 **영원히** 남는다.
 - 우회책 ``date -s "`date`"``가 통한 이유: 시계를 설정하면 `clock_was_set()`이 불려 hrtimer 자료가 갱신된다(같은 커밋).
-- 수정: 윤초 이벤트 때 `update_wall_time()`에서 `clock_was_set()`을 부르게 했다. 이 갱신은 모든 CPU에 함수 호출을 보내야 해서 하드 인터럽트 문맥에서 못 한다. 그래서 softirq로 미룬다(`clock_was_set_delayed()` 커밋). 또 `hrtimer_interrupt`가 매번 오프셋을 갱신하게 했다. 시계 변경과 `clock_was_set()` 사이의 틈에 온 인터럽트가 새 시각과 낡은 오프셋을 섞어 쓰지 않게 하려는 것이다(5baefd6d8416 커밋 메시지).
+- 수정: 윤초 이벤트 때 `update_wall_time()`에서 `clock_was_set()`을 부르게 했다. 이 갱신은 모든 CPU에 함수 호출을 보내야 해서 하드 인터럽트 문맥에서 못 한다. 그래서 softirq(하드 인터럽트 처리 뒤로 미뤄 도는 커널의 지연 처리 문맥)로 미룬다(`clock_was_set_delayed()` 커밋). 또 `hrtimer_interrupt`가 매번 오프셋을 갱신하게 했다. 시계 변경과 `clock_was_set()` 사이의 틈에 온 인터럽트가 새 시각과 낡은 오프셋을 섞어 쓰지 않게 하려는 것이다(5baefd6d8416 커밋 메시지).
 - **futex와의 연결은 추론이 섞여 있다.** Red Hat은 "futex를 많이 쓰는 앱"이라고만 적는다. 시간 제한 대기(`pthread_cond_timedwait`의 기본 시계는 CLOCK_REALTIME, 17번)가 futex로 내려가고, 기한이 1초 안쪽이면 즉시 만료되어 재시도 루프가 돈다는 설명은 커밋 내용과 17번에서 이어지는 추론이다. Java·MySQL의 정확한 코드 경로는 이 노트가 읽은 출처에 없다 [?].
 
 로컬 흉내(예시, 리눅스 7.0): 커널 버그를 재현할 수는 없다(시계 변경은 root). 대신 "기한이 1초 과거"인 상황을 코드로 만들었다.
@@ -351,7 +354,7 @@ strace -f -e trace=openat,write,fsync,fdatasync,rename,renameat2 <명령>    # O
 - **대처**
   - 공유 락을 우선순위 상속 뮤텍스로 만든다([20](../20-concurrency-bugs/2-summary.md), [16](../16-locks-and-spinlocks/2-summary.md)).
   - 운영에서 켜 둘 수 있는 트레이스(링 버퍼)를 두고, 오류 시 덤프를 남긴다. Reeves: 트레이스 덕에 18시간 안에 재현·확인했다.
-  - 외부 구성 요소는 **어떻게 동작하는지 확인하고** 쓴다(Reeves의 교훈: "COTS를 쓸 때는 어떻게 동작하는지 알아 두라").
+  - 외부 구성 요소는 **어떻게 동작하는지 확인하고** 쓴다(Reeves의 교훈: "COTS(사다 쓰는 기성 제품)를 쓸 때는 어떻게 동작하는지 알아 두라").
 
 ### 2. fsync `EIO` 뒤 재시도 성공을 믿는다 — fsyncgate 형
 
