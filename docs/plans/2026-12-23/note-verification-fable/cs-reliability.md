@@ -145,7 +145,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:150 · `3-answer.md`:65 | 낡음 | 관찰 2 끝에 "판에 따라 다르다 — JDK 26의 API 문서는 같은 메서드에 구현 노트를 더해, 내장 구현이 요청 실행을 시작한 때부터 응답 본문을 다 소비할 때까지 timeout을 적용한다고 적는다(JDK 25 문서에는 이 노트가 없다. JDK 26에서 직접 재지는 않았다)." 를 덧붙임 · 정답 8 에 같은 뜻의 불릿 하나 | 글의 "요청 timeout 은 헤더까지"는 JDK 21 의 실험이다. JDK 26 문서: "The JDK built-in implementation applies timeout over the duration measured from the instant the request execution starts to the instant the response body is consumed, if present." — <https://docs.oracle.com/en/java/javase/26/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html> (JDK 25 의 같은 쪽에는 이 대목이 없다) | 고침 |
+| `2-summary.md`:150 · `3-answer.md`:65 | 낡음 | 관찰 2 끝에 "판에 따라 다르다 — JDK 26의 API 문서는 같은 메서드에 구현 노트를 더해, 내장 구현이 요청 실행을 시작한 때부터 응답 본문을 다 소비할 때까지 timeout을 적용한다고 적는다(JDK 25 문서에는 이 노트가 없다)." 와 JDK 25.0.1 · 26.0.2 로 잰 값을 덧붙임 · 정답 8 에 같은 뜻의 불릿 하나 | 글의 "요청 timeout 은 헤더까지"는 JDK 21 의 실험이다. JDK 26 문서: "The JDK built-in implementation applies timeout over the duration measured from the instant the request execution starts to the instant the response body is consumed, if present." — <https://docs.oracle.com/en/java/javase/26/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html> (JDK 25 의 같은 쪽에는 이 대목이 없다). 교차 대조에서 같은 꼴의 서버(헤더 즉시 · 본문 20바이트를 300ms마다)에 요청 timeout 1초로 직접 쟀다 — `ofString` 은 JDK 21.0.5 6.16초 · 25.0.1 6.18초에 끝까지 받았고 26.0.2 는 1.03초에 `HttpTimeoutException`, `ofInputStream` 은 21.0.5 · 25.0.1 이 6.01초에 끝까지 · 26.0.2 는 1.00초에 `IOException`(원인 `HttpTimeoutException`) | 고침 |
 | `1-question.md`:12 · `2-summary.md`:194 | 구조 | 질문 8("JDK `HttpClient`로 … 전체 3초를 보장하려면")과 제목 「3. 코드 — JDK `HttpClient`(전체 상한이 없으므로 직접)」에 판(JDK 21)을 밝히는 안 | JDK 26 부터는 전제가 달라진다. 질문의 글과 제목이라 불변식 1 · 2 에 걸려 고치지 않았다(JDK 21 로는 지금도 맞다) | 제안 |
 
 - 문장 다듬기: 0줄.
@@ -163,7 +163,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:128 | 질문정답 | 관찰 5 에 "이 조건에서 남은 예산이 p50(83ms) 아래로 내려가는 것은 세 번 연속 실패한 뒤(600 − 3 × 184 = 48ms)뿐이고, 그런 요청은 약 0.1 × 0.1 × 0.1 = 0.1%라 규칙이 걸릴 일이 드물었다." 를 넣음 | 질문 6 이 "효과가 작게 나온 이유"를 묻는데 그 까닭이 정답 6 에만 있었다. 수는 같은 실험의 값(p90 = 184ms · 단계 예산 600ms · 시도마다 실패 10%)으로 계산했다 — 두 번 실패한 뒤에는 232ms 가 남아 규칙에 걸리지 않는다 | 고침 |
-| `2-summary.md`:86 | 이해 | "남은 시간으로 시작한 시도는 …" → "최소치에 못 미치는 남은 시간으로 시작한 시도는 …" | 어떤 남은 시간인지가 빠져, 남은 시간으로 시작한 시도는 다 끊긴다는 말로 읽혔다(절의 제목이 말하는 것은 최소치 미만일 때다) | 고침 |
+| `2-summary.md`:86 | 이해 | "남은 시간으로 시작한 시도는 …" → "남은 시간이 짧을수록 그 시도가 하류에서 끝나지 못하고 끊길 가능성이 커진다(p50보다 짧으면 절반 넘게 끊긴다). 끊기면 하류는 …" | 어떤 남은 시간인지가 빠져, 남은 시간으로 시작한 시도는 다 끊긴다는 말로 읽혔다. 처음에는 "최소치에 못 미치는 …"으로 고쳤으나 교차 대조에서 다시 고쳤다 — 최소치가 p90 이면 그보다 조금 짧은 시간으로도 끊기는 것은 약 10%다(같은 모델로 180ms 에서 10.4%) | 고침 |
 
 - 문장 다듬기: 0줄.
 - 사실 · 낡음: 고칠 것을 찾지 못했다.
@@ -195,7 +195,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:118 | 사실 | "9건째까지 실패가 5건(55%)이어도" → "… 5건(5/9 ≈ 56%)이어도" | 5/9 = 0.5556 이라 반올림하면 56% 다 | 고침 |
-| `2-summary.md`:231 | 이해 | "… 가 초 단위로 반복." → "… 가 짧은 주기로 반복(한 주기는 열림 대기 시간보다 짧을 수 없다 — 실험 D는 대기 50ms라 수십 ms마다, 대기가 초 단위면 초마다)." | 바로 윗줄(현상)과 질문 8 은 "수십 ms마다"인데 이 줄만 "초 단위"였다. 실험 D 는 3초에 53 ~ 54번(약 57ms 에 한 번)이다. 열림이 한 번에 대기 시간만큼은 이어지므로 주기의 아래 끝이 대기 시간이다 | 고침 |
+| `2-summary.md`:231 | 이해 | "… 가 초 단위로 반복." → "… 가 짧은 주기로 반복(한 주기는 열림 대기 시간보다 짧을 수 없다 — 실험 D는 대기 50ms라 수십 ms마다 되풀이됐고, 대기가 1초면 아무리 빨라도 1초에 한 번이다)." | 바로 윗줄(현상)과 질문 8 은 "수십 ms마다"인데 이 줄만 "초 단위"였다. 실험 D 는 3초에 53 ~ 54번(약 57ms 에 한 번)이다. 열림이 한 번에 대기 시간만큼은 이어지므로 주기의 아래 끝이 대기 시간이다. 처음 고친 "대기가 초 단위면 초마다"는 대기 30초에서 틀리므로 교차 대조에서 바로잡았다 | 고침 |
 | `2-summary.md`:294 | 이해 | 근거 줄의 "AtomicReference·호출 비동기화" → "상태는 AtomicReference에 두고 함수 호출은 동기화하지 않음" | "비동기화"는 비동기로 만든다는 뜻으로 읽힌다. 원문: "the CircuitBreaker does not synchronize the function call" — <https://resilience4j.readme.io/docs/circuitbreaker> | 고침 |
 
 - 문장 다듬기: 0줄.

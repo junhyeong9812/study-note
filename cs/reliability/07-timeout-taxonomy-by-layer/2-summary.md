@@ -147,7 +147,7 @@ t= 1040ms 중단: TimeoutError The operation was aborted due to timeout
 ```
 
 - 관찰 1: 바이트 사이 간격(300ms)이 1초보다 짧으니 `SO_TIMEOUT`은 한 번도 터지지 않았다. 6초가 걸렸다(78바이트 = 헤더 포함).
-- 관찰 2: JDK `HttpClient`의 요청 timeout 1초도 `/drip`에서는 터지지 않고 6.15초(재실행 6.21초) 뒤 200으로 끝났다. 헤더가 2초 늦은 `/slowhead`에서는 1.0초에 터졌다. 이 환경(JDK 21.0.12, `BodyHandlers.ofString`)에서 요청 timeout은 **응답 헤더까지**만 덮었다. API 문서는 "응답을 받지 못하면(If the response is not received)"이라고만 적는다. 판에 따라 다르다 — JDK 26의 API 문서는 같은 메서드에 구현 노트를 더해, 내장 구현이 요청 실행을 시작한 때부터 응답 본문을 다 소비할 때까지 timeout을 적용한다고 적는다(JDK 25 문서에는 이 노트가 없다. JDK 26에서 직접 재지는 않았다).
+- 관찰 2: JDK `HttpClient`의 요청 timeout 1초도 `/drip`에서는 터지지 않고 6.15초(재실행 6.21초) 뒤 200으로 끝났다. 헤더가 2초 늦은 `/slowhead`에서는 1.0초에 터졌다. 이 환경(JDK 21.0.12, `BodyHandlers.ofString`)에서 요청 timeout은 **응답 헤더까지**만 덮었다. API 문서는 "응답을 받지 못하면(If the response is not received)"이라고만 적는다. 판에 따라 다르다 — JDK 26의 API 문서는 같은 메서드에 구현 노트를 더해, 내장 구현이 요청 실행을 시작한 때부터 응답 본문을 다 소비할 때까지 timeout을 적용한다고 적는다(JDK 25 문서에는 이 노트가 없다). 같은 꼴의 느린 본문 서버로 재 보니 JDK 25.0.1은 6.2초 뒤 200으로 끝났고, JDK 26.0.2는 1.0초에 `HttpTimeoutException`으로 끊겼다(2026-12-23).
 - 관찰 3: 전체 데드라인을 직접 얹은 (4)는 1.5초에 끊겼다. Node의 `AbortSignal`은 본문을 읽는 도중에도 1.04초(재실행 1.03초)에 끊었다 — 신호가 본문 읽기까지 걸려 있다.
 - 해석: "읽기 타임아웃만 있다"는 것은 "조금씩이라도 오면 영원히 기다린다"는 뜻이다. 전체 상한이 따로 필요하다.
 
