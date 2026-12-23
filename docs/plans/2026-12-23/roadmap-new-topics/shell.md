@@ -344,3 +344,62 @@
 ### 출처 대조
 
 다른 워커가 2026-12-23 에 정리 글 · 정답 글 · 단계 학습의 사실을 불릿과 표의 줄로 세어 약 200줄(글끼리 되풀이된 것 포함) 대조했다. POSIX.1-2024 의 XCU 2장 · XBD 8장 · XRAT C.2 와 Bash Reference Manual(5.3)은 원문을 새로 받았고 이 PC의 `man bash` · `man dash` 를 다시 읽었다. 영문 인용은 모두 원문과 글자가 같았다. 글에 실린 스크립트 여덟(`e1` ~ `e8`)은 글에서 뽑아 적힌 셸마다 다시 돌려 출력이 같음을 보았고, 이름만 적은 실험과 바꾼 질문의 답은 거의 모두 같은 내용의 명령을 새로 써서 확인했다. 고친 것은 여덟이다. (1) 함수 앞의 대입이 남지 않는 것을 "이 PC의 관찰"로 둔 것이 틀렸다 — bash 와 dash 의 매뉴얼이 적은 동작이라 이 글의 정의로는 구현이다. 질문 9번의 ⑤ 를 정말로 관찰인 것(`sh` 가 dash 다)으로 바꾸고 정답 · 단계 학습 Q9 의 힌트와 요소도 맞췄다. (2) 파일을 읽어 들이는 길이 `.` "하나"라던 문장을 풀었다(`eval` 로도 변수와 함수가 남는다). (3) 슬래시 없는 `.` 에 bash 가 지금 폴더도 찾는다는 예외를 더했다. (4) 명령 앞의 대입이 그 명령에만 간다는 규칙을 외부 명령으로 좁혔다(특수 내장 명령 앞의 것은 남는다). (5) 서브셸이 아닌 나머지가 전부 지금의 셸에서 돈다는 풀이에 표준의 "따로 적은 것을 빼고"를 더했다. (6) 함수 안의 이름이 "전부" 전역이라던 것을 `local` 이 없을 때로 좁혔다. (7) 서브셸이 베끼지 않는 것이 `trap` "만"이라던 낱말을 뺐다(대화형이라는 상태도 이어지지 않는다). (8) 함수가 "받는 것"을 "인자를 받는 자리"로 좁혔다. 남은 약한 곳 — `return 300` 의 44 · 300 은 실행 결과에 기댄다. bash 5.3 과 다른 셸은 돌리지 않았다.
+
+## 07-strict-mode-errexit-pipefail-nounset — 엄격 모드(set -euo pipefail) (2026-12-23)
+
+### 범위
+
+- `set -euo pipefail` 이 잡는 것과 못 잡는 것: 세 옵션이 하나씩 하는 일 · `set -e` 가 무시되는 자리(`if` · `while` 의 조건, `&&` · `||` 의 마지막이 아닌 명령, `!`, 파이프라인의 판정, 무시된 실패로 끝난 복합 명령) · 조건 자리에서 부른 함수의 몸통 전체에서 꺼지는 것 · 명령 치환(인자 속 · `local` · 대입만 있는 줄 · bash 기본 모드가 치환 안에서 `-e` 를 끄는 것) · `pipefail` 의 뜻과 표준에 들어온 판 · `set -u` 가 잡는 것과 빼는 것 · 0 이 아닌 수가 실패가 아닌 명령(`grep` · `diff` · `[ ] &&` 로 끝난 함수 · `cmd; rc=$?`) · 옵션이 서브셸과 새 프로세스에 닿는 범위.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(441줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 README 의 주제 목록에 07번 줄을 더했다.
+- 08 · 10번 주제는 아직 쓰이지 않았다(글에서 "08번 주제 · 10번 주제"라고 글로만 가리키고 링크는 걸지 않았다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `issue/` 에서 `set -e` · errexit · pipefail · nounset · `set -u` 를 찾았다. 규칙을 설명한 주제 글은 없었고, `issue/shell` 의 카드 둘과 `cs/os/06` · `cs/os/30` · `cs/database/20` 이 낱말을 한 줄씩 쓴다.
+- `issue/shell/errexit-ignored-in-condition` 이 조건 자리에서 부른 함수의 사고(해시 계산 함수 · `mapfile`)와 고친 꼴을 깊게 다룬다. 이 글 (3)절은 규칙과 표준 · 매뉴얼의 문장, 작은 실험만 두고 사고와 고친 꼴은 카드를 가리켰다.
+- `issue/shell/exit-status-semantics` 의 "`-e` 가 약속 밖의 종료 코드를 낸다"는 「언제 쓰고 언제 안 쓰나」의 한 줄로 가리켰다. `issue/shell/closed-pipe-sigpipe` 와 `cs/os/30-ipc` 는 141 의 까닭으로 가리켰다.
+- 같은 갈래가 이미 다룬 것은 다시 쓰지 않고 가리켰다: 파이프라인 · 대입 · `local` 뒤의 `$?` 와 `(( i++ ))` 의 종료 상태(03번 (2) · (8)절) · `PIPESTATUS` 와 닫힌 파이프(04번 (5)절) · 변수의 세 상태와 기본값 확장(05번 (1) · (3)절) · 서브셸이 베끼는 환경과 새 프로세스가 받는 것(06번 (4) · (6)절).
+- `trap … EXIT` 는 08번의 몫이라 들머리의 한 줄만 두었다. bash 의 `ERR` 트랩은 「더 들어가면」에 한 문단만 두었다.
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- POSIX.1-2024(Issue 8) XCU 2장 — 2.15 의 `set`(`-e` 의 세 예외와 두 예 · `-u` · `-o pipefail` · `-o` 의 출력 꼴 · APPLICATION USAGE 의 "avoid relying on set -e within functions" · RATIONALE 의 `$@` 예외 까닭 · CHANGE HISTORY 의 Defect 559 · 789) · 2.8.1 Consequences of Shell Errors(확장 오류 · 특수 내장 명령의 오류 · 서브셸에서의 처리) · 2.9.2 Pipelines(`pipefail` 의 종료 상태 표) · 2.5.2 의 `$-` · `exit`(인자 없을 때의 종료 상태). <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
+- POSIX.1-2017(Issue 7 · 2018 Edition) XCU 2장 — `pipefail` 이라는 낱말이 없음을 확인했다. <https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html>
+- POSIX.1-2024 유틸리티 `grep` · `diff` 의 EXIT STATUS. <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/grep.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/diff.html>
+- POSIX.1-2024 XRAT C.2 — 파이프라인의 종료 상태를 맨 오른쪽 것으로 둔 까닭과 Defect 789 를 확인했다(글에는 인용하지 않았다). <https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xcu_chap01.html>
+- 이 PC의 `man bash`(GNU Bash 5.2) — `set` 의 `-e` · `-u` · `-E` · `pipefail` · `shopt` 의 `inherit_errexit` · COMMAND EXECUTION ENVIRONMENT(치환의 서브셸에서 `-e` 를 끈다) · `trap` 의 `ERR`. 글의 bash 인용은 모두 여기서 글자 대조했다.
+- Bash Reference Manual(Edition 5.3 · 2025-05-18) — 절 번호(4.3.1 · 4.3.2 · 3.7.3)와 같은 문장이 5.3 에도 있는지를 보았다. <https://www.gnu.org/software/bash/manual/bash.html>
+- 이 PC의 `man dash`(0.5.12) — `-e errexit`("any untested command fails") · `-u nounset`.
+- dash 공식 저장소의 `src/dash.1` — `v0.5.12` 태그에는 `pipefail` 이 없고 `v0.5.13` 태그에는 있음. <https://git.kernel.org/pub/scm/utils/dash/dash.git/tree/src/dash.1?h=v0.5.13>
+- 이 PC의 `man 2 execve` — Interpreter scripts(`#!interpreter [optional-arg]`).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: bash 5.2.21(1)-release · dash 0.5.12-6ubuntu5 · Ubuntu 24.04.5 LTS · GNU grep 3.11 · `LC_ALL=C`. 스크립트마다 bash · dash · `bash --posix` 세 가지로 돌렸다. 스크립트 안의 `sh` 는 dash 다.
+- 돌린 것: 세 옵션(`e1`) · `-e` 가 무시되는 자리(`e2`) · 조건 자리의 함수(`e3`) · 명령 치환(`e4`) · `pipefail`(`e5`) · `-u`(`e6`) · 실패가 아닌 0 아닌 수(`e7`) · 옵션이 닿는 곳(`e8`) · 무시된 실패로 끝난 복합 명령 · `cmd; rc=$?` · `export` / `readonly` 와 치환 · `-u` 와 산술 확장 · 인자 검사 · `set +e` · 실패한 명령의 수로 끝남(`v-more`) · `ERR` 트랩과 `-E` · `inherit_errexit` · `pipefail` 과 `-e` · `-u` 와 배열 · `(( i++ ))` · `set -o` · `bash -c` 에서 `-u` 의 127(`v-bash`) · 첫 줄의 옵션 · `env -S` · `SHELLOPTS`(`v-shebang`) · 단계 학습의 바꾼 질문에 적은 답 여덟(`v-study` · `v-study-bash`).
+- 글의 출력은 틀 파일의 자리표를 실행 결과로 채워 만들었다(손으로 옮기지 않았다).
+- 돌리지 않은 것: bash 5.3 · dash 0.5.13(매뉴얼만) · zsh · ksh · busybox sh · macOS 의 bash 3.2 · bash 4.3 이전의 `-u` 와 빈 배열 · 대화형 셸에서의 `-e` · `-u`.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 넣으면 좋은 한 줄이다.
+
+- `languages/shell/syntax/03-exit-status-and-conditionals/2-summary.md` 들머리의 "`set -e` · `pipefail` 은 07번 주제로" · (2)절의 "`pipefail` 은 07번 주제가 다룬다" · (8)절의 "(`e12-errexit.sh` — 07번 주제)" — 글자만 있고 링크가 없다. `../07-strict-mode-errexit-pipefail-nounset/2-summary.md` 로 건다.
+- `languages/shell/syntax/04-pipes-redirection-and-file-descriptors/2-summary.md` 들머리와 「더 들어가면」의 "07번 주제가 다룬다" — 같은 링크.
+- `languages/shell/syntax/05-variables-arrays-and-parameter-expansion/2-summary.md` 들머리의 "`set -u` 는 07번 주제로" · `06-functions-subshells-and-scope/2-summary.md` 들머리의 "`set -e` 가 … 07번 주제로" — 같은 링크.
+- `issue/shell/errexit-ignored-in-condition/2-summary.md` 의 핵심 문장 위 또는 관련 자리 — "규칙 자체(무시되는 자리 · 표준의 문장)는 `languages/shell/syntax/07-strict-mode-errexit-pipefail-nounset` (2) · (3)절".
+- `issue/shell/exit-status-semantics/2-summary.md` 의 errexit 줄 — 같은 주제 (2) · (7)절.
+- `cs/os/06-signals/2-summary.md` 와 `cs/os/30-ipc/2-summary.md` 의 "`set -o pipefail` 이면 141" 줄 — 같은 주제 (5)절.
+- `cs/database/20-backup-and-pitr/2-summary.md` 의 "스크립트는 `set -e` 로 쓰고" 줄 — 같은 주제(`-e` 가 무시되는 자리).
+
+### 확인하지 못한 것
+
+- dash 0.5.13 이 `pipefail` 을 받는다는 것은 저장소의 매뉴얼로만 보았다. 그 판을 돌려 보지 않았고, 나온 날짜도 글에 적지 않았다.
+- bash 5.3 에서 치환 안의 `-e` · `-u` 의 종료 상태 · `ERR` 트랩이 5.2 와 같은지는 돌려 보지 않았다(웹 매뉴얼의 문장은 같은 뜻이었다. 5.3 의 `-e` 문장에는 "(subject to the state of the pipefail shell option)" 이 더해져 있다).
+- `-u` 로 끝날 때의 수(bash 스크립트 1 · `bash -c` 127 · dash 2)와 `cd` 실패의 수(bash 1 · dash 2), dash 가 산술 확장 안의 없는 변수를 지나가는 것은 실행 결과에만 기댄다. 매뉴얼에서 그 수를 적은 문장은 찾지 않았다.
+- "엄격 모드"라는 이름이 어디서 왔는지는 1차 출처를 열지 않아 글에 적지 않았다(표준과 매뉴얼에 없는 관례의 이름이라고만 적었다).
+- `#!/usr/bin/env bash -e` 의 127 은 이 PC의 관찰이다. 다른 커널 · 다른 `env` 에서는 확인하지 않았다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0 — 절 이름이 정리 글의 제목과 같은지도 이 함수가 본다) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 영문 인용 스물둘과 받은 원문의 글자 대조(매뉴얼의 줄 나눔 붙임표는 이어 붙여 대조)는 따로 대조했다.
+- `scripts/sync/tests` 의 `test_실제_요청_연결이_안_되면_열_번_뒤_실패한다` 가 한 번 실패했다. 이 주제의 변경을 치운 상태에서도 실패했고 다시 돌린 세 번은 통과했다 — 이 글과 무관하게 가끔 실패하는 테스트로 보인다.
