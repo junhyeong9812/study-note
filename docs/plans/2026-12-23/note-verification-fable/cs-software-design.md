@@ -312,7 +312,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:189 | 낡음 | "`ProblemDetail`은 Spring Framework 6.x의 RFC 9457 표현이다(Spring 문서 "Error Responses")" → "…6.0부터 있는 RFC 9457 표현이다(Spring 문서 "Error Responses", 2026-12에 연 7.1.1판). 위 코드가 쓰는 `forStatusAndDetail`·`setProperty`는 지금의 소스(main 갈래)에도 그대로 있다" | 15 와 같은 꼴(묶음 03 이 남긴 말). 지금의 문서는 7.1.1판이고 클래스는 `@since 6.0` 이다. "6.x의"는 6.x 에만 있는 것으로 읽힌다. 두 메서드는 main 갈래의 `ProblemDetail.java` 에서 확인했다. | 고침 |
+| `2-summary.md`:189 | 낡음 | "`ProblemDetail`은 Spring Framework 6.x의 RFC 9457 표현이다(Spring 문서 "Error Responses")" → "…6.0부터 있는 RFC 9457 표현이다(Spring 문서 "Error Responses", 2026-12에 연 7.1.1판). 6.0이 나온 때의 소스는 앞선 표준인 RFC 7807로 적었고, RFC 9457이 그것을 대신했다. 위 코드가 쓰는 `forStatusAndDetail`·`setProperty`는 지금의 소스(main 갈래)에도 그대로 있다" | 15 와 같은 꼴(묶음 03 이 남긴 말). 지금의 문서는 7.1.1판이고 클래스는 `@since 6.0` 이다. "6.x의"는 6.x 에만 있는 것으로 읽힌다. 두 메서드는 main 갈래의 `ProblemDetail.java` 에서 확인했다. `v6.0.0` 태그의 같은 파일은 "Representation for an RFC 7807 problem detail"이라 적어(RFC 9457 은 그 뒤인 2023-07 에 나왔다) 15 와 같은 한 문장을 더했다. | 고침 |
 | `2-summary.md`:160 | 구조 | 절 제목 `### 2. 코드 (Spring Framework 6.x)` 의 "6.x"를 "6.0 이상"으로 바꾸는 안. | 같은 근거. 제목은 바꾸지 않는 자리라 고치지 않았다(본문의 189줄이 범위를 밝힌다). | 제안 |
 
 그대로 둔 것: 5번 정답의 "DB 에러 코드가 보인다"와 정리 글의 "DB 제품 버전 단서(`[42104-232]`)"는 같은 꼬리표의 두 조각(42104 = 에러 코드 · 232 = 빌드 번호)을 각각 가리킨다 — 어긋남이 아니다. H2 의 SQLState `42S04` 는 실험 기록이라 다시 돌리지 못했고 그대로 두었다.

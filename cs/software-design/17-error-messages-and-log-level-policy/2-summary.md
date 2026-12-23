@@ -186,7 +186,7 @@ class ApiErrors {
 }
 ```
 
-- `ProblemDetail`은 Spring Framework 6.0부터 있는 RFC 9457 표현이다(Spring 문서 "Error Responses", 2026-12에 연 7.1.1판). 위 코드가 쓰는 `forStatusAndDetail`·`setProperty`는 지금의 소스(main 갈래)에도 그대로 있다. `setProperty`는 확장 필드로 직렬화된다.
+- `ProblemDetail`은 Spring Framework 6.0부터 있는 RFC 9457 표현이다(Spring 문서 "Error Responses", 2026-12에 연 7.1.1판). 6.0이 나온 때의 소스는 앞선 표준인 RFC 7807로 적었고, RFC 9457이 그것을 대신했다. 위 코드가 쓰는 `forStatusAndDetail`·`setProperty`는 지금의 소스(main 갈래)에도 그대로 있다. `setProperty`는 확장 필드로 직렬화된다.
 
 ### 3. 진단
 
