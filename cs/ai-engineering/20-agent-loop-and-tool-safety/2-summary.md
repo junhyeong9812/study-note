@@ -37,7 +37,7 @@
 ```
 
 - Anthropic Messages API에서 클라이언트 도구 루프는 `stop_reason`이 `"tool_use"`인 동안 도구를 실행해 `tool_result`를 돌려보내고, 그 밖의 중단 사유(`end_turn`·`max_tokens`·`stop_sequence`·`refusal`)에서 빠져나오는 `while` 루프다("How tool use works", 2026-10-08 확인).
-  - 이 네 개가 전부는 아니다. "Stop reasons and fallback"(같은 날 확인)에는 `model_context_window_exceeded`(문맥 창이 차서 멈춤 — 잘린 응답으로 처리)와 `pause_turn`(서버 도구 루프가 반복 한도에 닿음 — 응답을 그대로 다시 보내 이어 가게 함)도 있다. 루프는 모르는 값을 성공으로 처리하지 않는다.
+  - 이 네 개가 전부는 아니다. "Stop reasons and fallback"(같은 날 확인)에는 `model_context_window_exceeded`(문맥 창이 차서 멈춤 — 잘린 응답으로 처리)와 `pause_turn`(서버 도구 루프가 반복 한도에 닿음 — 응답을 그대로 다시 보내 이어 가게 함)도 있다. 2026-12-23의 같은 표에는 `server_timeout`(베타 — Resumable Messages를 켠 요청에서만 온다. 잘린 응답으로 처리)과 `schema_enforcement_failed`(Claude 5.5 뒤의 모델에서 출력이 끝내 스키마에 맞지 않음 — 응답을 버리고 **그 안의 도구 호출을 실행하지 않는다**)가 더 있다. 루프는 모르는 값을 성공으로 처리하지 않는다.
   - `tool_result`는 `tool_use_id`로 어떤 호출의 결과인지 밝히고, 실행 오류면 `is_error: true`를 붙일 수 있다("Handle tool calls", 같은 날 확인).
 - 이 문서도 "모델은 여러분의 코드를 실행할 수 없다"고 적는다. 도구 실행·권한·재시도·예산은 **루프를 도는 애플리케이션의 몫**이다.
 - ReAct(Yao 외, ICLR 2023)는 추론 흔적과 행동(도구 호출)을 번갈아 생성하게 하는 방식이다. 위키백과 API와 상호작용해 사고 연쇄만 쓸 때의 환각·오류 전파를 줄였다고 보고한다(초록).
@@ -59,7 +59,7 @@
 
 ### 실험: 예산·종료 조건이 루프를 어디서 멈추나
 
-환경: eclipse-temurin:21-jdk 컨테이너(JDK 21.0.12, `--network none`), 단일 파일 `java AgentLoop.java`. 모델은 실제 LLM이 아니라 **스텁**이다 — 도구가 실패하면 인자를 세 가지로 돌려 가며 같은 도구를 다시 부른다(⚠의 "인자만 바꿔 재시도" 모양). 턴당 시스템 500·관측 300토큰, 모델 지연 700ms는 (예시) 값이다.
+환경: eclipse-temurin:21-jdk 컨테이너(JDK 21.0.12, `--network none`), 단일 파일 `java AgentLoop.java`. 모델은 실제 LLM이 아니라 **스텁**(정해 둔 규칙대로만 답하는 가짜 구현)이다 — 도구가 실패하면 인자를 세 가지로 돌려 가며 같은 도구를 다시 부른다(⚠의 "인자만 바꿔 재시도" 모양). 턴당 시스템 500·관측 300토큰, 모델 지연 700ms는 (예시) 값이다.
 
 ```java
 // 실험 코드 발췌 — 매 반복 전 예산 확인
@@ -93,7 +93,7 @@ while (true) {
 ```
 
 - 예산이 없으면 루프를 멈춘 것은 실험의 안전장치뿐이었다. 모델은 실패를 "다른 인자로 다시 해 보라"는 신호로만 받았다.
-- 네 가지 예산은 각각 루프를 멈췄다. 어느 하나만으로 충분하지는 않다. 턴은 적어도 한 턴이 거대할 수 있고(토큰), 토큰은 적어도 느린 도구가 마감을 넘길 수 있다(시간).
+- 네 가지 예산은 각각 루프를 멈췄다. 어느 하나만으로 충분하지는 않다. 턴 수가 적더라도 한 턴이 거대할 수 있고(토큰), 토큰이 적더라도 느린 도구가 마감을 넘길 수 있다(시간). 마감만 두면 그 시간 안에 빠른 호출을 많이 해 비용이 튈 수 있다(해석).
 - 반복 탐지는 **정확히 같은 서명**만 셌다. 인자를 세 가지로 돌리는 스텁은 각 서명이 4번째로 나온 10턴째에야 걸렸다. 인자를 매번 조금씩 바꾸면 정확 일치 탐지는 끝내 못 잡는다 — 도구 이름 단위 횟수 상한이나 연속 실패 횟수 상한을 함께 둔다.
 - 정상 도구에서는 2턴(도구 1회 + 최종 답)에 끝났다. 예산은 정상 경로를 방해하지 않는 크기로 잡는다.
 
@@ -107,10 +107,10 @@ while (true) {
    └─ 프로토콜·스키마 위반 (모르는 도구·잘못된 요청)           → 코드가 처리(루프 종료 또는 사람에게)
 ```
 
-- MCP 명세 2026-07-28 "Tools"는 두 경로를 나눈다. 모르는 도구·잘못된 요청은 JSON-RPC 오류(프로토콜 오류), API 실패·입력 검증·업무 규칙 오류는 결과 안의 `isError: true`(도구 실행 오류)다. 클라이언트는 실행 오류를 모델에 제공해 스스로 고치게 하는 것이 SHOULD다(Error Handling 절) — 자세한 메시지 형식은 [21-mcp-protocol](../21-mcp-protocol/2-summary.md).
+- MCP 명세 2026-07-28 "Tools"는 두 경로를 나눈다. 모르는 도구·잘못된 요청·서버 오류는 JSON-RPC 오류(프로토콜 오류), API 실패·입력 검증·업무 규칙 오류는 결과 안의 `isError: true`(도구 실행 오류)다. 클라이언트는 실행 오류를 모델에 제공해 스스로 고치게 하는 것이 SHOULD다(Error Handling 절) — 자세한 메시지 형식은 [21-mcp-protocol](../21-mcp-protocol/2-summary.md).
 - Anthropic "Handle tool calls"도 `"failed"` 같은 일반 오류 대신 무엇이 잘못됐고 다음에 무엇을 할지 적으라고 권한다(예: 재시도 가능 시각).
 - 같은 오류 코드라도 상황에 따라 달라진다. HTTP 503은 일시적 과부하·점검을 뜻하고 `Retry-After`를 보낼 수 있다(RFC 9110 15.6.4). MCP "Tools"는 만료되거나 모르는 핸들에 대한 호출이 그 사실을 적은 실행 오류를 돌려줘 모델이 새 핸들을 만들어 회복하게 하라고 한다(Expiry errors).
-- 문제는 "모델이 고쳐도 안 되는" 오류다. 503이 계속되는 업스트림을 모델에게 맡기면 모델은 인자를 바꿔 볼 뿐이다(실험 A). 이 판단은 코드가 한다 — 연속 실패 횟수·서킷 브레이커([reliability/10-circuit-breaker](../../reliability/10-circuit-breaker/2-summary.md)).
+- 문제는 "모델이 고쳐도 안 되는" 오류다. 503이 계속되는 업스트림(이 도구가 부르는 뒤쪽 서비스)을 모델에게 맡기면 모델은 인자를 바꿔 볼 뿐이다(실험 A). 이 판단은 코드가 한다 — 연속 실패 횟수·서킷 브레이커([reliability/10-circuit-breaker](../../reliability/10-circuit-breaker/2-summary.md)).
 
 ### 4. 부작용 도구 — 멱등 키는 "시도"가 아니라 "의도한 행동"마다
 
@@ -134,7 +134,7 @@ while (true) {
 - 에이전트에서 새로 생기는 함정은 **키를 어디서 얻나**다.
   - 시도마다 새로 만든 키는 키가 없는 것과 같았다(실험 B 둘째 줄).
   - 도구 호출 블록의 ID(Anthropic `tool_use` 블록의 `id` 등)를 키로 쓰면 같은 호출의 실행 재시도는 막는다. 그러나 모델 호출 자체를 다시 하면 모델이 새 ID로 같은 행동을 다시 제안할 수 있다(해석). 업무 의미의 키를 함께 쓴다. 단 **의도 하나**를 가리켜야 한다 — 한 주문에 부분 환불이 여러 번 가능하면 주문 ID + 행동 종류만으로는 별개의 환불이 합쳐진다. 환불 요청 ID처럼 의도마다 다른 값을 넣는다.
-- 되돌릴 수 없는 행동은 실행 전에 사람 확인을 둔다. MCP "Tools"는 도구 호출을 거부할 수 있는 사람이 루프 안에 있어야 한다고 SHOULD로 적고, 민감한 작업에 사용자 확인을 띄우라고 권한다. OWASP LLM06(과도한 에이전시)도 고위험 행동의 사람 승인과 하류 시스템에서의 권한 검사(complete mediation)를 권한다 → [22-prompt-injection-and-llm-security](../22-prompt-injection-and-llm-security/2-summary.md).
+- 되돌릴 수 없는 행동은 실행 전에 사람 확인을 둔다. MCP "Tools"는 도구 호출을 거부할 수 있는 사람이 루프 안에 있어야 한다고 SHOULD로 적고, 민감한 작업에 사용자 확인을 띄우고 서버를 부르기 전에 도구 입력을 사용자에게 보여 주라고 권한다(클라이언트 SHOULD). OWASP LLM06(과도한 에이전시)도 확장 기능·권한을 꼭 필요한 만큼으로 줄이고, 행동을 그 사용자의 맥락(권한)으로 실행하고, 고위험 행동에는 사람 승인을 받고, 권한 검사는 하류 시스템에서 하라(complete mediation — 허용 여부를 LLM의 판단에 맡기지 않는다)고 권한다 → [22-prompt-injection-and-llm-security](../22-prompt-injection-and-llm-security/2-summary.md).
 
 ### 5. 사용자 요청이 끝난 뒤의 루프 — 취소 전파
 
@@ -197,7 +197,7 @@ static final class PaymentTool {
 ```
 
 - 실험용이라 메모리 해시맵이다. 운영에서는 키 저장과 처리의 원자성, 같은 키 다른 본문, 보존 기간을 [reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md) 순서대로 처리한다.
-- 키는 루프가 행동을 결정한 시점에 만든다: `runId + ":" + stepId`, 또는 의도 하나를 가리키는 업무 키(`refund:order-42:req-7` — 부분 환불이 여러 번 가능하므로 환불 요청 ID까지). 같은 키에 다른 금액이 오면 재생하지 말고 오류로 거절한다(Stripe 멱등 요청 문서도 매개변수가 다르면 오류, 2026-10-08 확인). 아래 실험용 `PaymentTool`은 이 검사를 생략했다.
+- 키는 루프가 행동을 결정한 시점에 만든다: `runId + ":" + stepId`, 또는 의도 하나를 가리키는 업무 키(`refund:order-42:req-7` — 부분 환불이 여러 번 가능하므로 환불 요청 ID까지). 같은 키에 다른 금액이 오면 재생하지 말고 오류로 거절한다(Stripe 멱등 요청 문서도 매개변수가 다르면 오류, 2026-10-08 확인). 위 실험용 `PaymentTool`은 이 검사를 생략했다.
 
 ### 3. 진단 — 비용이 튄 루프를 볼 때
 
@@ -267,7 +267,7 @@ static final class PaymentTool {
 - 논문·문서(2026-10-08 확인)
   - Yao 외, "ReAct: Synergizing Reasoning and Acting in Language Models" (arXiv 2210.03629, v3 = ICLR 카메라 레디) — 초록: 추론과 행동 교차 생성, ALFWorld·WebShop 성공률 +34%p·+10%p(absolute) <https://arxiv.org/abs/2210.03629>
   - Anthropic, "Building effective agents" (2024-12-19) — 워크플로·에이전트 구분, 가장 단순한 해법부터, 매 단계 ground truth, 최대 반복 수 같은 중단 조건, 비용·오류 누적 경고 <https://www.anthropic.com/engineering/building-effective-agents>
-  - Anthropic 문서 "How tool use works"(`stop_reason == "tool_use"` 동안의 `while` 루프), "Handle tool calls"(`tool_use_id`·`is_error`, 구체적 오류 메시지 권고), "Stop reasons and fallback"(중단 사유 표) <https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works> <https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls> <https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons>
+  - Anthropic 문서 "How tool use works"(`stop_reason == "tool_use"` 동안의 `while` 루프), "Handle tool calls"(`tool_use_id`·`is_error`, 구체적 오류 메시지 권고), "Stop reasons and fallback"(중단 사유 표 — 2026-12-23 확인: `server_timeout`·`schema_enforcement_failed` 두 줄이 더 있다) <https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works> <https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls> <https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons>
   - MCP 명세 2026-07-28 "Tools" — 사람이 도구 호출을 거부할 수 있어야 함(SHOULD), 민감한 작업 사용자 확인, 프로토콜 오류 vs `isError`, 클라이언트는 도구 호출 타임아웃·감사 로그(SHOULD) <https://modelcontextprotocol.io/specification/2026-07-28/server/tools>
   - OWASP Top 10 for LLM Applications 2025 — LLM06 Excessive Agency(과도한 기능·권한·자율성, 사람 승인, complete mediation, 레이트 리밋) <https://genai.owasp.org/llmrisk/llm062025-excessive-agency/>
 - 실험 목록(eclipse-temurin:21-jdk 컨테이너, JDK 21.0.12, `--network none`, 결정적 — 난수 없음)
