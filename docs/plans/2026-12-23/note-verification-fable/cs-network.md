@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | `3-answer.md`:29 | 질문정답 | 정답 2 의 그림이 "OSI ↔ RFC 1122" 로 세션까지 응용에 잇는데 근거 구분이 없었다 → "RFC 1122 §1.1.3 이 스스로 적는 대응은 위 두 층(표현 · 응용)이다. 세션까지 묶는 것은 교재들의 관례다" 한 줄을 더함 | 정리 글 59줄이 그렇게 적는다 · RFC 1122 §1.1.3 "essentially combines the functions of the top two layers -- Presentation and Application -- of the OSI reference model" <https://www.rfc-editor.org/rfc/rfc1122> | 고침 |
 | `2-summary.md`:146 · 293, `3-answer.md`:80 | 낡음 | "RFC 7042" → "RFC 7042 부록 B" + 근거 목록에 "2024년 4월에 RFC 9542 가 대체 · 새 판은 EtherType 목록을 싣지 않고 IANA 등록부를 가리킨다 · 세 값은 등록부에서도 같다" | RFC 9542 머리 "Obsoletes: 7042" · 부록 B "there is an informational IANA registry of some important EtherTypes" <https://www.rfc-editor.org/rfc/rfc9542> · IANA 등록부의 0800 · 0806 · 86DD 줄 <https://www.iana.org/assignments/ieee-802-numbers/> | 고침 |
-| `2-summary.md`:150 | 이해 | "이분 탐색식 진단 — 층을 아래부터(또는 위부터) 하나씩 확인해" (이름은 이분 탐색인데 설명은 차례 탐색) → 가운데 층부터 확인해 되면 위쪽 · 안 되면 아래쪽을 본다, 층이 몇 개뿐이라 하나씩 봐도 된다 | 논리(이름과 설명의 어긋남) · 적용 2 의 "아래에서 위로"와 어긋나지 않게 둘 다 적음 | 고침 |
+| `2-summary.md`:150 | 이해 | "이분 탐색식 진단 — 층을 아래부터(또는 위부터) 하나씩 확인해" (이름은 이분 탐색인데 설명은 차례 탐색) → 가운데 층부터 확인해 되면 위쪽 · 안 되면 그 층과 아래쪽을 본다(연결 거부처럼 아래층은 멀쩡하고 그 층이 문제인 경우가 있다), 층이 몇 개뿐이라 하나씩 봐도 된다 | 논리(이름과 설명의 어긋남) · 적용 2 의 "아래에서 위로"와 어긋나지 않게 둘 다 적음 | 고침 |
 | `2-summary.md`:300 ~ 303 | 이해 | 근거 목록에서 `ip(7)` 줄이 "Linux 소스" 아래에 붙어 있었다 → "Linux man-pages" 아래로 옮김 | 논리(man-page 가 소스 항목의 하위에 있음) | 고침 |
 | `1-question.md`:10 | 구조 | 질문 6 의 "같은 호스트에 대해" 는 "어떤 호스트에 대해" 의 뜻으로 읽힌다 — 뜻은 통하므로 고치지 않음. 다음에 질문을 손볼 때 "한 호스트에 `connect` 했더니" 로 | 불변식 2(다듬기만을 위한 질문 수정 없음) | 제안 |
 
@@ -68,7 +68,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:218 ~ 220 · 290 | 사실 | "이더넷 FCS와 같은 생성 다항식을 쓴다고 알려져 있다 [?]" → 출처로 확정하고 근거 두 줄과 근거 목록 한 줄을 더함 | `java.util.zip` 패키지 문서 "CRC-32 checksum is described in RFC 1952" <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/zip/package-summary.html> · RFC 1952 §8 예제 코드 `c = 0xedb88320L ^ (c >> 1)` <https://www.rfc-editor.org/rfc/rfc1952> · RFC 3385 §3 "IEEE-802 CRC is 104C11DB7" <https://www.rfc-editor.org/rfc/rfc3385> · 0x04C11DB7 의 비트 순서를 뒤집으면 0xedb88320(계산) · `CRC32("123456789")` = cbf43926(돌려 봄) | 고침 |
-| `2-summary.md`:160 | 사실 | "바이트 단위 조회 테이블(256칸)로 빠르게 한다 [?]" → "(RFC 1952 §8의 예제 코드가 이 방식이다)" | RFC 1952 §8 `make_crc_table` 의 `for (n = 0; n < 256; n++)` | 고침 |
+| `2-summary.md`:160 | 사실 | "바이트 단위 조회 테이블(256칸)로 빠르게 한다 [?]" → "소프트웨어로 계산할 때는 … 빠르게 할 수 있다(RFC 1952 §8의 예제 코드가 이 방식이다)". 예제 하나로 모든 구현을 말할 수 없어 범위를 좁혔다 | RFC 1952 §8 `make_crc_table` 의 `for (n = 0; n < 256; n++)` | 고침 |
 | `2-summary.md`:280 ~ 281 | 낡음 | 근거 목록의 RFC 7042 줄에 "부록 B" 와 "RFC 9542 가 대체 · 절 번호가 바뀜(두 비트 §2.1.1 — 이름은 M 비트 · X 비트, IPv4 멀티캐스트 범위 §2.1.3, EtherType ≥ 0x0600 §3) · EtherType 목록은 IANA 등록부로" 를 더함. 본문의 "RFC 7042 §…" 인용은 그 문서에 그대로 있어 두었다 | RFC 9542 §2.1.1 "M bit … X bit - This bit is also called the 'universal/local' bit" · §2.1.3 "01-00-5E-00-00-00 through 01-00-5E-7F-FF-FF" · §3 "equal to or larger than 0x0600" | 고침 |
 | `2-summary.md`:251 | 이해 | "스위치는 마지막으로 그 MAC을 보낸 포트로만 프레임을 보낸다"(MAC 을 보낸다는 말이 흐림) → "그 MAC을 출발 주소로 한 프레임이 마지막으로 들어온 포트로만 프레임을 보낸다" | 논리(스위치의 MAC 학습은 출발 주소로 한다 — 정답 7 "그 MAC을 마지막으로 본 포트") | 고침 |
 | `2-summary.md`:191 | 사실 | "캡처에는 FCS가 보통 안 보인다 … [?]" — 글이 단 `[?]`. NIC · 드라이버마다 다른 동작이라 한 출처로 확정하지 못했다 | 열어 본 tcpdump(1) 에는 해당 대목이 없다 | 확인하지 못함 |
