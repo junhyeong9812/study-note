@@ -17,7 +17,7 @@
 
 쉬운 예: 이삿짐 센터에 짐을 맡길 때 상자에 "무게 20kg, 깨지는 물건"이라고 적는다. 일꾼은 상자를 열어 보지 않는다. 적힌 무게로 트럭을 고르고, 적힌 주의 사항으로 쌓는 자리를 정한다. 무게를 안 적으면 일꾼은 0kg으로 계산하고, 트럭은 가다가 주저앉는다.\
 똑같은 구조다.\
-실무 예: 자원 요청을 적지 않은 파드 14개가 노드 두 대에 몰려 메모리가 모자라고, readiness probe가 없는 Deployment는 새 판이 요청을 받을 수 있기도 전에 옛 판을 다 내린다(동작·원리 9절·적용 2절의 실험).
+실무 예: 자원 요청을 적지 않은 파드 14개가 걸러지지 않고 다 놓여 노드 두 대의 메모리가 모자라고, readiness probe가 없는 Deployment는 새 판이 요청을 받을 수 있기도 전에 옛 판을 다 내린다(동작·원리 9절·적용 2절의 실험).
 
 ## 동작·원리
 
@@ -38,7 +38,7 @@ Kubernetes가 놓고, 세고, 지우는 단위는 컨테이너가 아니라 파�
 - 가장 흔한 꼴은 파드 하나에 컨테이너 하나다. 여러 컨테이너를 한 파드에 넣는 것은 서로 단단히 얽힌 경우에만 쓰라고 문서는 적는다. 복제본을 늘리려고 컨테이너를 여럿 넣지는 않는다. 복제는 파드를 여럿 만드는 일이다.
 - *init 컨테이너*: 앱 컨테이너보다 먼저 도는 컨테이너. 하나가 성공해야 다음 것이 시작하고, 모두 끝나야 앱 컨테이너가 뜬다(문서 "Init Containers").
 - *사이드카 컨테이너*: `initContainers`에 적되 컨테이너 수준의 `restartPolicy`를 `Always`로 둔 것. 파드가 사는 동안 계속 돌고, 끝날 때는 앱 컨테이너보다 뒤에 내려간다(문서 "Sidecar Containers" — v1.29부터 기본으로 켜져 있다). 쓰임은 [50-sidecar-ambassador-and-service-mesh](../50-sidecar-ambassador-and-service-mesh/2-summary.md).
-- 파드는 한 번만 스케줄된다. 노드에 묶인 파드는 멈추거나 지워질 때까지 그 노드에 있다. 노드가 죽으면 그 파드는 끝이고, 노드가 되살아나도 새 파드를 만들어야 한다(문서 "Pod Lifecycle"·"Workloads"). "파드가 다른 노드로 옮겨 갔다"는 말은 실제로는 옛 파드가 지워지고 새 파드가 만들어졌다는 뜻이다.
+- 파드는 한 번만 스케줄된다. 노드에 묶인 파드는 멈추거나 지워질 때까지 그 노드에 있다. 노드가 죽으면 그 파드는 끝이고, 노드가 되살아나도 새 파드를 만들어야 한다(문서 "Pod Lifecycle"·"Workloads"). "파드가 다른 노드로 옮겨 갔다"는 말은 실제로는 옛 파드가 지워지고 새 파드가 만들어졌다는 뜻이다. 새 파드는 UID가 다르다. 이름은 같을 수도 있다(StatefulSet — 2절).
 - 컨테이너의 재시작은 파드의 재시작이 아니다. 문서는 "파드는 프로세스가 아니라 컨테이너가 도는 환경"이라고 적는다. 컨테이너가 죽으면 그 노드의 kubelet이 파드의 `restartPolicy`대로 같은 파드 안에서 다시 시작한다.
   - 다시 시작하는 간격은 지수 백오프다. 10초, 20초, 40초로 늘고 300초(5분)에서 멈춘다. 컨테이너가 10분 동안 문제없이 돌면 간격이 처음으로 돌아간다. 그 기다리는 상태가 `kubectl`에 `CrashLoopBackOff`로 보인다(문서 "Pod Lifecycle"). 백오프 일반은 [06-retry-backoff-jitter](../06-retry-backoff-jitter/2-summary.md).
 - *phase*: 파드가 생애의 어디쯤인지를 요약한 값. `Pending`·`Running`·`Succeeded`·`Failed`·`Unknown` 다섯이다. `Pending`은 스케줄을 기다리는 시간과 이미지를 받는 시간을 다 포함한다.
@@ -56,7 +56,7 @@ Kubernetes가 놓고, 세고, 지우는 단위는 컨테이너가 아니라 파�
 | Job | 정해진 수만큼 성공으로 끝날 때까지 | 끝나면 다시 띄우지 않는다 | 한 번 도는 배치 |
 | CronJob | 일정에 맞춰 Job을 만든다 | Job마다 새로 | 주기 배치 |
 
-- StatefulSet의 파드는 `<이름>-<순번>` 꼴의 호스트 이름을 갖고, 0번부터 차례로 만들어지며 큰 번호부터 지워진다. 앞 번호가 Running이고 Ready여야 다음 번호를 만든다. 파드나 StatefulSet을 지워도 그 파드의 PersistentVolumeClaim은 지워지지 않는다(문서 "StatefulSets").
+- StatefulSet의 파드는 `<이름>-<순번>` 꼴의 호스트 이름을 갖고, 기본 설정(`OrderedReady`)에서는 0번부터 차례로 만들어지며 큰 번호부터 지워진다. 앞 번호가 Running이고 Ready여야 다음 번호를 만든다. 파드나 StatefulSet을 지워도 그 파드의 PersistentVolumeClaim은 기본으로는 지워지지 않는다(문서 "StatefulSets").
 - DaemonSet 파드에는 `node.kubernetes.io/unschedulable:NoSchedule` 같은 toleration이 자동으로 붙어, 스케줄을 막아 둔 노드에도 놓인다(문서 "DaemonSet"). 노드의 수집기가 그 예다([55-telemetry-pipeline-and-log-storage](../55-telemetry-pipeline-and-log-storage/2-summary.md)).
 - Job은 실패한 파드를 다시 만들되 `backoffLimit`(기본 6)까지만 한다. CronJob의 `concurrencyPolicy`는 기본이 `Allow`라 앞 회차가 끝나지 않아도 다음 회차를 띄운다. 문서는 CronJob이 만드는 Job이 멱등이어야 한다고 적는다(문서 "Jobs"·"CronJob"). 주기 작업의 겹침과 누락은 [30-scheduler-and-cron-ha](../30-scheduler-and-cron-ha/2-summary.md).
 - 고르는 기준은 "이 파드 하나가 사라졌을 때 아무 파드로나 바꿔도 되는가"다. 되면 Deployment다. 이름·순번·자기 디스크가 따라와야 하면 StatefulSet이다.
@@ -76,7 +76,8 @@ Kubernetes가 놓고, 세고, 지우는 단위는 컨테이너가 아니라 파�
 
 - Service는 레이블 셀렉터로 파드의 묶음을 고른다(레이블과 셀렉터는 54의 8절). 컨트롤러가 셀렉터에 맞는 파드를 계속 찾아 그 Service의 EndpointSlice를 고친다.
 - *EndpointSlice*: Service 뒤에 있는 엔드포인트(보통 파드 IP)의 목록을 담는 객체. 엔드포인트마다 조건이 셋 있다. `serving`은 파드의 `Ready` 조건을 따르고, `terminating`은 지워지는 중임을, `ready`는 "`serving`이고 `terminating`이 아님"을 줄여 말한다(문서 "EndpointSlices").
-- 그래서 Service가 누구에게 트래픽을 보내는지는 셀렉터와 파드의 `Ready` 조건, 이 둘이 정한다. `Ready`를 정하는 것이 다음 절의 readiness probe다.
+  - 예외가 둘 있다. Service에 `publishNotReadyAddresses`를 켜면 `ready`가 늘 true다. 남은 엔드포인트가 모두 `terminating`이면 프록시가 그 가운데 `serving`인 것에 트래픽을 보낼 수 있다(같은 문서).
+- 그래서 보통은 Service가 누구에게 트래픽을 보내는지는 셀렉터와 파드의 `Ready` 조건, 이 둘이 정한다. `Ready`를 정하는 것이 다음 절의 readiness probe다.
 - cluster IP가 노드에서 실제로 어떻게 파드 IP로 바뀌는지와 파드 사이의 네트워크는 이 노트의 범위가 아니다. 앞단에서 트래픽을 나누는 쪽의 일반론은 [network/46-load-balancers-and-proxies](../../network/46-load-balancers-and-proxies/2-summary.md).
 
 ### 4. probe 셋 — 실패했을 때 누가 무엇을 하나
@@ -110,8 +111,8 @@ probe는 kubelet이 컨테이너에 주기적으로 하는 진단이다. 종류�
 
 - CPU의 단위는 코어이고 `500m`(밀리 CPU)처럼 적는다. `0.5`와 같다. 상대 비율이 아니라 정해진 양이다.
 - CPU 한도는 "정해진 주기 안에 쓸 수 있는 CPU 시간"이 된다. kubelet의 환산은 `quota = 밀리CPU × 주기 ÷ 1000`이고 주기는 100000마이크로초다. 한도 `500m`은 "100ms마다 50ms"다(kubernetes v1.38.0 `pkg/kubelet/cm/helpers_linux.go`의 `MilliCPUToQuota`). 다 쓰면 다음 주기까지 멈춘다 — 그 동작과 `cpu.stat`은 os/28 4절.
-- CPU 요청은 경쟁할 때의 비중이 된다. 환산은 `shares = 밀리CPU × 1024 ÷ 1000`이고 최솟값은 2다(같은 파일의 `MilliCPUToShares`). 요청이 없는 컨테이너는 2를 받는다. CPU가 남을 때는 비중과 상관없이 쓴다.
-- 메모리 한도는 그 cgroup의 메모리 한도가 된다. 넘게 할당하려 하면 커널의 OOM 처리가 그 컨테이너의 프로세스 하나를 멈춘다. 그것이 PID 1이고 컨테이너가 재시작 대상이면 Kubernetes가 컨테이너를 다시 시작한다. `kubectl describe pod`에 `OOMKilled`로 남는다. 커널 쪽의 세부는 [os/13-oom-and-memory-limits](../../os/13-oom-and-memory-limits/2-summary.md) 4절.
+- CPU 요청은 경쟁할 때의 비중이 된다. 환산은 `shares = 밀리CPU × 1024 ÷ 1000`이고 최솟값은 2다(같은 파일의 `MilliCPUToShares`). 요청이 없는 컨테이너는 2를 받는다. cgroup v2 노드에서는 이 값이 `cpu.weight`로 한 번 더 바뀐다(os/28 3절). CPU가 남을 때는 비중과 상관없이 쓴다.
+- 메모리 한도는 그 cgroup의 메모리 한도가 된다. 넘게 할당하려 하면 커널의 OOM 처리가 나선다. cgroup v2 노드에서 kubelet은 기본으로 `memory.oom.group`을 1로 두어 그 컨테이너의 프로세스를 모두 함께 죽인다(v1.38.0 `kuberuntime_container_linux.go` · kubelet 설정 `singleProcessOOMKill`). cgroup v1이거나 그 설정을 켜면 프로세스 하나만 죽고, 그것이 PID 1일 때 컨테이너가 끝난다. 끝난 컨테이너가 재시작 대상이면 Kubernetes가 다시 시작한다. `kubectl describe pod`에 `OOMKilled`로 남는다. 커널 쪽의 세부는 [os/13-oom-and-memory-limits](../../os/13-oom-and-memory-limits/2-summary.md) 4절.
 - 그래서 두 자원은 모자랄 때의 결과가 다르다. CPU가 모자라면 느려지고, 메모리가 모자라면 죽는다. CPU는 나중에 돌려줄 수 있지만 이미 쓴 메모리는 프로세스를 죽이지 않고는 돌려받지 못한다.
 - 한도만 적고 요청을 적지 않으면 Kubernetes가 한도 값을 요청으로 복사한다(같은 문서의 주).
 - 요청과 한도의 관계로 파드의 **QoS 클래스**가 정해진다(문서 "Pod Quality of Service Classes").
@@ -121,6 +122,8 @@ probe는 kubelet이 컨테이너에 주기적으로 하는 진단이다. 종류�
 | `Guaranteed` | 모든 컨테이너에 CPU·메모리의 요청과 한도가 있고 요청 = 한도 | 한도를 넘지 못하고, 축출될 가능성이 가장 낮다 |
 | `Burstable` | `Guaranteed`가 아니고, 요청이나 한도가 하나라도 있다 | 요청만큼은 받고 남으면 더 쓴다 |
 | `BestEffort` | 어느 컨테이너에도 CPU·메모리의 요청과 한도가 없다 | 다른 클래스에 배정되지 않은 자원을 쓴다. 노드가 모자라면 먼저 나간다 |
+
+- 표는 컨테이너마다 적을 때의 조건이다. 파드 수준(`spec.resources`)에 CPU·메모리를 적으면 그 값이 클래스를 정한다(같은 문서).
 
 ### 6. 스케줄러 — 요청의 합으로 거르고 점수를 매긴다
 
@@ -136,6 +139,7 @@ probe는 kubelet이 컨테이너에 주기적으로 하는 진단이다. 종류�
 - 거르기의 자원 검사는 **요청의 합**으로 한다. 문서의 문장: 노드의 실제 메모리·CPU 사용량이 아주 낮아도, 용량 검사에 걸리면 스케줄러는 그 노드에 파드를 놓지 않는다. 사용량이 나중에 오를 때(하루 중 피크)의 자원 부족을 막으려는 것이다.
 - 견주는 용량은 노드의 전부가 아니라 *allocatable*이다. kubelet이 노드의 capacity에서 kubelet·시스템 몫(`kubeReserved`·`systemReserved`)과 축출 임계값을 뺀 값이고, 스케줄러는 이것을 넘겨 놓지 않는다(문서 "Reserve Compute Resources for System Daemons").
 - 점수의 기본 전략은 `LeastAllocated`다. 요청의 합이 allocatable에서 차지하는 몫이 작은 노드에 높은 점수를 준다(문서 "Scheduler Configuration", 소스 `noderesources/least_allocated.go`). 요청이 덜 찬 노드를 고르는 쪽이다.
+  - 점수를 셈할 때만은 요청을 적지 않은 컨테이너를 CPU 100m · 메모리 200Mi를 요청한 것으로 친다. 요청이 0인 파드가 한 노드에 몰리지 않게 하려는 것이다(소스 `pkg/scheduler/util/pod_resources.go`의 주석). 거르기에서는 그대로 0이다.
 - 자원 말고도 거르는 조건이 있다. 정해진 레이블의 노드에만 놓기(`nodeSelector`·노드 affinity), 특정 파드와 같은 곳에 놓지 않기(파드 anti-affinity), 노드가 내건 taint를 견디는 파드만 받기, 존마다 고르게 퍼뜨리기. affinity에는 지키지 못하면 놓지 않는 `required…`와 되도록 지키는 `preferred…` 두 종류가 있다(문서 "Assigning Pods to Nodes"). 존 분산의 예는 25 적용 3절.
 - 맞는 노드가 없으면 선점(preemption)이 돈다. 스케줄러는 우선순위가 더 낮은 파드를 내보내면 이 파드를 놓을 수 있는 노드를 찾고, 있으면 그 파드들을 내보낸다(문서 "Pod Priority and Preemption").
 - 스케줄러가 보는 것은 묶는 순간의 요청뿐이다. 묶은 뒤 그 파드가 실제로 얼마를 쓰는지는 보지 않고, 놓인 파드를 다시 옮기지도 않는다(1절 — 파드는 한 번만 스케줄된다).
@@ -145,7 +149,7 @@ probe는 kubelet이 컨테이너에 주기적으로 하는 진단이다. 종류�
 요청보다 더 쓰는 파드가 많으면 요청의 합은 allocatable 안인데 노드의 실제 메모리가 바닥난다. 이때 두 장치가 차례로 선다(Kubernetes 문서 "Node-pressure Eviction").
 
 - **kubelet의 축출(eviction)**: kubelet이 노드의 메모리·디스크를 지켜보다 임계값에 닿으면 파드를 골라 실패시킨다. 파드의 phase를 `Failed`로 두고 끝낸다. 리눅스 노드의 기본 hard 임계값은 `memory.available<100Mi`, `nodefs.available<10%`다.
-- 고르는 차례는 셋으로 정한다. 사용량이 요청을 넘었나, 파드의 우선순위, 요청 대비 사용량. 그래서 요청을 넘겨 쓰는 `BestEffort`·`Burstable` 파드가 먼저 나가고, `Guaranteed` 파드와 요청보다 덜 쓰는 `Burstable` 파드가 맨 뒤다.
+- 메모리가 모자랄 때 고르는 차례는 셋으로 정한다. 사용량이 요청을 넘었나, 파드의 우선순위, 요청 대비 사용량. 그래서 요청을 넘겨 쓰는 `BestEffort`·`Burstable` 파드가 먼저 나가고, `Guaranteed` 파드와 요청보다 덜 쓰는 `Burstable` 파드가 맨 뒤다.
   - 요청이 0인 `BestEffort` 파드는 조금만 써도 "요청을 넘은" 파드다.
 - 이 축출은 PodDisruptionBudget도 파드의 `terminationGracePeriodSeconds`도 지키지 않는다. hard 임계값이면 유예가 0초다(문서의 문장 — 정상 종료 절차는 [14-graceful-shutdown](../14-graceful-shutdown/2-summary.md)).
 - **커널의 OOM killer**: kubelet이 알아채기 전에 메모리가 바닥나면 커널이 고른다. kubelet은 그때를 위해 컨테이너마다 `oom_score_adj`를 미리 적어 둔다. `Guaranteed`는 −997, `BestEffort`는 1000, `Burstable`은 메모리 요청이 클수록 낮은 값이다. 문서의 요약: 스케줄링 요청에 견줘 메모리를 많이 쓰는, QoS가 낮은 파드의 컨테이너가 먼저 죽는다. `oom_score_adj`가 점수에 더해지는 방식은 os/13 3절.
@@ -153,7 +157,7 @@ probe는 kubelet이 컨테이너에 주기적으로 하는 진단이다. 종류�
 
 ### 8. 롤링 교체 — 두 ReplicaSet을 번갈아 움직이는 두 식
 
-Deployment의 파드 틀을 바꾸면 Deployment 컨트롤러가 새 ReplicaSet을 만들고, 새것을 늘리고 옛것을 줄이기를 되풀이한다(54의 7절). 한 번의 조정에서 하는 셈은 둘이다(kubernetes v1.38.0 `pkg/controller/deployment/util/deployment_util.go`의 `NewRSNewReplicas`, `rolling.go`의 `reconcileOldReplicaSets`·`scaleDownOldReplicaSetsForRollingUpdate`).
+Deployment의 파드 틀을 바꾸면 Deployment 컨트롤러가 새 ReplicaSet을 만들고, 새것을 늘리고 옛것을 줄이기를 되풀이한다(54의 7절). 한 번의 조정에서 하는 셈의 뼈대는 둘이다(kubernetes v1.38.0 `pkg/controller/deployment/util/deployment_util.go`의 `NewRSNewReplicas`, `rolling.go`의 `reconcileOldReplicaSets`·`scaleDownOldReplicaSetsForRollingUpdate`).
 
 ```text
  늘리기:  새 ReplicaSet 을 (replicas + maxSurge) − (지금의 파드 수) 만큼 늘린다      ← 가용 여부를 보지 않는다
@@ -161,12 +165,14 @@ Deployment의 파드 틀을 바꾸면 Deployment 컨트롤러가 새 ReplicaSet�
  한 번의 조정은 늘릴 수 있으면 늘리고 끝낸다. 늘릴 것이 없을 때 줄인다.
 ```
 
+- 줄이기에 앞서, 옛 파드 가운데 가용하지 않은 것부터 치운다(`cleanupUnhealthyReplicas`). 이미 가용하지 않으므로 치워도 가용한 수는 줄지 않는다. 옛 파드가 모두 건강하면 두 식만 남는다.
+
 - *가용(available)*: Ready인 상태를 `minReadySeconds`(기본 0초) 동안 유지한 파드. 기본값에서는 Ready가 곧 가용이다(문서 "Deployments").
 - 두 식에서 새 판의 건강을 보는 곳은 "가용한 파드 수" 하나다. 새 파드가 Ready가 되지 않으면 가용한 수가 `replicas − maxUnavailable`에 머물러 옛 파드를 더 줄이지 못하고, 파드 수가 상한에 차 있어 새 파드도 더 만들지 못한다. 문서는 이것을 "Deployment 컨트롤러가 나쁜 롤아웃을 자동으로 멈춘다"고 적고, 그것이 `maxUnavailable`에 달렸다고 덧붙인다.
 - 멈춘 뒤 되돌리지는 않는다. 값(25%·25%)과 `progressDeadlineSeconds`, 멈춘 배포의 판정은 23의 2절.
 - 그러므로 롤링 교체가 안전한지는 readiness probe가 "요청을 받을 수 있다"를 바르게 말하느냐에 달려 있다. 4절의 "없으면 Success"와 만나면 어떻게 되는지를 다음 절에서 세어 본다.
 
-### 9. 실험: readiness probe가 롤링 교체의 유일한 판정이다
+### 9. 실험: 롤링 교체의 판정은 readiness probe에 달렸다
 
 8절의 두 식을 Python으로 옮겨 네 경우를 돌렸다. 실제 Kubernetes를 돌린 것이 아니다. 시간은 가상 시간(1틱 = 1초)이고 값은 정한 것이다.
 
@@ -203,6 +209,7 @@ if max_scaled_down > 0 and available > min_avail and old_spec > 0:
 - 나: 옛 파드 6개와 준비되지 않은 새 파드 4개에서 멈춰 300초까지 그대로였다. 처리할 수 있는 파드는 줄곧 6개다. 나쁜 판이 받은 트래픽은 없다(Ready가 아니므로 EndpointSlice에 `ready`로 실리지 않는다).
 - 다: 새 판은 정상인데도 처리할 수 있는 파드가 0개가 됐다. 컨테이너가 뜨자마자(2초) Ready로 보여 8초 만에 옛 파드가 다 내려갔고, 그때 새 파드는 아직 요청을 받지 못한다. 컨트롤러가 보는 가용 수는 내내 8이다.
 - 라: 교체가 8초에 "성공"으로 끝났고 처리할 수 있는 파드는 끝까지 0개다. 컨트롤러의 눈에는 가와 구별되지 않는다.
+- probe가 없어도 멈추는 판은 있다. 이미지를 받지 못해 컨테이너가 뜨지 못하면 Ready가 되지 않아 나처럼 멈춘다(문서 "Deployments"의 예). probe가 없으면 놓치는 것은 "떴지만 요청을 받지 못하는" 판이다.
 - 네 경우의 컨트롤러는 같은 코드로 같은 식을 돌았다. 달라진 것은 `Ready`라는 입력 하나다. 조정 루프는 선언을 실현하려 할 뿐이고, 판정에 쓰는 신호가 옳은지는 모른다.
 - 모형이 줄인 것: 지워지는 파드의 종료 시간(14), `minReadySeconds`, probe의 연속 실패 횟수, 스케줄에 걸리는 시간.
 
@@ -223,7 +230,7 @@ if max_scaled_down > 0 and available > min_avail and old_spec > 0:
 ## 쓰이는 자료구조·알고리즘
 
 - **거르고 점수 매기기(탐욕)** — 스케줄러는 파드를 하나씩 꺼내 그 순간 가장 점수가 높은 노드에 놓는다. 전체를 최적으로 채우는 문제(빈 패킹)를 풀지 않는다. [algorithm/23-greedy](../../algorithm/23-greedy/2-summary.md) · 빈 패킹이 어려운 문제인 까닭은 [algorithm/40-complexity-p-np](../../algorithm/40-complexity-p-np/2-summary.md).
-- **우선순위 큐** — 스케줄을 기다리는 파드와 선점의 대상을 우선순위로 고른다. [data-structure/07-heap](../../data-structure/07-heap/2-summary.md).
+- **우선순위 큐** — 스케줄을 기다리는 파드를 우선순위가 높은 것부터 꺼낸다. [data-structure/07-heap](../../data-structure/07-heap/2-summary.md).
 - **지수 백오프** — 컨테이너 재시작 간격 10초 → 300초. [06-retry-backoff-jitter](../06-retry-backoff-jitter/2-summary.md).
 - **연속 N번의 상태 기계** — probe의 `failureThreshold`·`successThreshold`. [33-hysteresis-and-flapping](../33-hysteresis-and-flapping/2-summary.md) · [25](../25-high-availability-topology/2-summary.md) 3절.
 - **비중과 쿼터(CPU 스케줄링)** — 요청은 경쟁할 때의 비중, 한도는 주기마다의 시간. [os/08-cpu-scheduling](../../os/08-cpu-scheduling/2-summary.md) · os/28 4절.
@@ -242,17 +249,19 @@ if max_scaled_down > 0 and available > min_avail and old_spec > 0:
 
 ### 2. 코드 — 요청으로 거르고 점수 매기기 (Java)
 
-스케줄러의 두 걸음을 Java로 옮겼다. 거르기는 소스의 비교(파드의 요청 > allocatable − 이미 놓인 요청의 합이면 뺀다), 점수는 `LeastAllocated`의 식이다. 실제 kube-scheduler 코드가 아니고, 다른 점수 플러그인은 넣지 않았다.
+스케줄러의 두 걸음을 Java로 옮겼다. 거르기는 소스의 비교(파드의 요청 > allocatable − 이미 놓인 요청의 합이면 뺀다), 점수는 `LeastAllocated`의 식이다. 요청이 없으면 점수에서만 100m · 200Mi로 친다(동작·원리 6절). 실제 kube-scheduler 코드가 아니고, 다른 점수 플러그인은 넣지 않았다.
 
 ```java
 boolean fits(Pod p) {                             // 실제 사용량(cpuUsed)은 보지 않는다
     return p.cpuRequest() <= cpu - cpuRequested && p.memRequest() <= mem - memRequested;
 }
 long score(Pod p) {
-    long c = (cpu - (cpuRequested + p.cpuRequest())) * 100 / cpu;
-    long m = (mem - (memRequested + p.memRequest())) * 100 / mem;
+    // cpuScored·memScored: 이미 놓인 파드의 합 — 요청이 없는 파드는 기본값으로 더해 둔 것
+    long c = Math.max(0, cpu - (cpuScored + orDefault(p.cpuRequest(), 100))) * 100 / cpu;
+    long m = Math.max(0, mem - (memScored + orDefault(p.memRequest(), 200))) * 100 / mem;
     return (c + m) / 2;
 }
+static long orDefault(long request, long value) { return request == 0 ? value : request; }  // 점수에서만 쓴다
 
 static String qos(long cpuReq, long cpuLim, long memReq, long memLim) {   // 컨테이너 하나짜리 파드
     if (cpuReq == 0 && cpuLim == 0 && memReq == 0 && memLim == 0) return "BestEffort";
@@ -272,18 +281,18 @@ static String qos(long cpuReq, long cpuLim, long memReq, long memLim) {   // 컨
   node-3: 파드  4개 | CPU 요청 합 4000m / 4000m (100%) | 쓰려는 CPU   400m ( 10%) | 메모리 요청 합 4096Mi / 8192Mi | 쓰려는 메모리  1200Mi ( 14%)
   Pending 2개 (처음 걸린 파드: api-13)
 [나. 요청 없음, 쓰려는 양 900m · 2000Mi] 파드 14개
-  node-1: 파드  6개 | CPU 요청 합    0m / 4000m (  0%) | 쓰려는 CPU  5400m (135%) | 메모리 요청 합    0Mi / 8192Mi | 쓰려는 메모리 12000Mi (146%)
-  node-2: 파드  6개 | CPU 요청 합    0m / 4000m (  0%) | 쓰려는 CPU  5400m (135%) | 메모리 요청 합    0Mi / 8192Mi | 쓰려는 메모리 12000Mi (146%)
-  node-3: 파드  2개 | CPU 요청 합    0m / 4000m (  0%) | 쓰려는 CPU  1800m ( 45%) | 메모리 요청 합    0Mi / 8192Mi | 쓰려는 메모리  4000Mi ( 48%)
+  node-1: 파드  5개 | CPU 요청 합    0m / 4000m (  0%) | 쓰려는 CPU  4500m (112%) | 메모리 요청 합    0Mi / 8192Mi | 쓰려는 메모리 10000Mi (122%)
+  node-2: 파드  5개 | CPU 요청 합    0m / 4000m (  0%) | 쓰려는 CPU  4500m (112%) | 메모리 요청 합    0Mi / 8192Mi | 쓰려는 메모리 10000Mi (122%)
+  node-3: 파드  4개 | CPU 요청 합    0m / 4000m (  0%) | 쓰려는 CPU  3600m ( 90%) | 메모리 요청 합    0Mi / 8192Mi | 쓰려는 메모리  8000Mi ( 97%)
   Pending 0개
 QoS: Guaranteed / Burstable / BestEffort  (요청=한도 / CPU 요청<한도 / 아무것도 없음)
 cgroup 값: cpu 요청 250m → shares 256 | cpu 한도 500m → quota 50000 / period 100000 | 요청 없음 → shares 2
 ```
 
 - 가: 노드 셋의 CPU가 10%만 쓰이는데 13번째 파드부터 놓을 곳이 없다. 스케줄러가 본 것은 요청의 합 100%다. 요청을 실제의 10배로 적으면 노드의 90%를 비워 두고 노드를 더 사게 된다.
-- 나: 14개가 전부 놓였다. 요청이 0이라 어느 노드도 걸러지지 않고 점수도 전부 같다. 같은 점수에서는 무작위로 고르므로 두 노드에 6개씩 몰렸고, 그 두 노드에서 쓰려는 메모리가 allocatable의 146%다. 그 뒤는 동작·원리 7절이다 — 축출과 OOM kill이고, 이 파드들은 `BestEffort`라 맨 먼저 나간다.
+- 나: 14개가 전부 놓였다. 요청이 0이라 어느 노드도 걸러지지 않는다. 점수에 넣는 기본값 덕분에 5 · 5 · 4로 고르게 퍼졌지만, 5개가 놓인 두 노드에서 쓰려는 메모리가 allocatable의 122%다. 기본값 100m · 200Mi는 실제로 쓰려는 900m · 2000Mi를 모른다. 그 뒤는 동작·원리 7절이다 — 축출과 OOM kill이고, 이 파드들은 `BestEffort`라 맨 먼저 나간다.
 - 두 경우 모두 스케줄러는 옳게 일했다. 틀린 것은 적힌 숫자다.
-- 마지막 줄은 동작·원리 5절의 환산을 같은 식으로 셈한 것이다. 요청이 없는 컨테이너의 비중 2는 `250m`짜리의 128분의 1이다. CPU가 모자라는 순간에는 거의 받지 못한다.
+- 마지막 줄은 동작·원리 5절의 환산을 같은 식으로 셈한 것이다. 요청이 없는 컨테이너의 shares 2는 `250m`짜리의 128분의 1이다. cgroup v2 노드에서는 런타임이 이 값을 `cpu.weight`로 바꾸므로 비율이 그대로 남지는 않는다. opencontainers/cgroups의 지금 환산식으로는 1과 35다. 어느 쪽이든 CPU를 다툴 때 요청이 없는 쪽의 몫이 훨씬 작다.
 
 ### 3. 매니페스트 — 세 가지를 적은 Deployment
 
@@ -395,7 +404,7 @@ kubectl get poddisruptionbudgets
 - Kubernetes가 놓고 세고 지우는 단위는 파드다. 파드는 한 번만 스케줄되고, "옮겨 갔다"는 옛 파드가 지워지고 새 파드가 만들어졌다는 뜻이다.
 - 워크로드 종류는 파드에게 무엇을 지켜 주느냐로 고른다. 아무 파드로나 바꿔도 되면 Deployment, 이름·순번·디스크가 따라와야 하면 StatefulSet이다.
 - probe 셋은 실패했을 때의 결과가 다르다. liveness와 startup은 컨테이너를 죽이고, readiness는 트래픽만 끊는다. 적지 않으면 셋 다 Success다.
-- 요청은 스케줄러에게, 한도는 커널에게 하는 말이다. 스케줄러는 사용량이 아니라 요청의 합을 본다. 실험에서 CPU 10%를 쓰는 노드에 파드를 놓지 못했고, 요청이 0인 파드는 allocatable의 146%까지 몰렸다.
+- 요청은 스케줄러에게, 한도는 커널에게 하는 말이다. 스케줄러는 사용량이 아니라 요청의 합을 본다. 실험에서 CPU 10%를 쓰는 노드에 파드를 놓지 못했고, 요청이 0인 파드는 걸러지지 않고 allocatable의 122%까지 놓였다.
 - CPU가 모자라면 느려지고 메모리가 모자라면 죽는다. 노드가 모자랄 때는 요청을 넘겨 쓰는 파드가 먼저 나간다.
 - 롤링 교체가 새 판의 건강을 보는 곳은 가용한 파드 수 하나이고, 그것은 readiness가 정한다. 실험에서 readiness probe가 없자 교체는 8초에 "성공"했고 처리할 수 있는 파드는 0개였다.
 
@@ -417,7 +426,8 @@ kubectl get poddisruptionbudgets
   - Kubernetes 문서 "Resource Management for Pods and Containers" <https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/> · "Pod Quality of Service Classes" <https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/> · "Reserve Compute Resources for System Daemons"(Node Allocatable) <https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/>
   - Kubernetes 문서 "Kubernetes Scheduler" <https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/> · "Scheduler Configuration"(Scheduling plugins) <https://kubernetes.io/docs/reference/scheduling/config/> · "Assigning Pods to Nodes" <https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/> · "Pod Priority and Preemption" <https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/>
   - Kubernetes 문서 "Node-pressure Eviction" <https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/> · "Disruptions" <https://kubernetes.io/docs/concepts/workloads/pods/disruptions/> · "API-initiated Eviction" <https://kubernetes.io/docs/concepts/scheduling-eviction/api-eviction/> · "Specifying a Disruption Budget for your Application" <https://kubernetes.io/docs/tasks/run-application/configure-pdb/>
-  - kubernetes 저장소 v1.38.0 — `pkg/controller/deployment/rolling.go`, `pkg/controller/deployment/util/deployment_util.go`(`NewRSNewReplicas`·`ResolveFenceposts`), `pkg/kubelet/cm/helpers_linux.go`(`MilliCPUToQuota`·`MilliCPUToShares`), `pkg/kubelet/qos/policy.go`, `pkg/scheduler/framework/plugins/helper/resource_fit.go`, `pkg/scheduler/framework/plugins/noderesources/least_allocated.go`, `pkg/kubelet/eviction/defaults_linux.go` <https://github.com/kubernetes/kubernetes/tree/v1.38.0>
+  - kubernetes 저장소 v1.38.0 — `pkg/controller/deployment/rolling.go`, `pkg/controller/deployment/util/deployment_util.go`(`NewRSNewReplicas`·`ResolveFenceposts`), `pkg/kubelet/cm/helpers_linux.go`(`MilliCPUToQuota`·`MilliCPUToShares`), `pkg/kubelet/qos/policy.go`, `pkg/scheduler/framework/plugins/helper/resource_fit.go`, `pkg/scheduler/framework/plugins/noderesources/least_allocated.go`·`resource_allocation.go`, `pkg/scheduler/util/pod_resources.go`(점수용 기본 요청), `pkg/kubelet/kuberuntime/kuberuntime_container_linux.go`(`memory.oom.group`), `pkg/kubelet/eviction/defaults_linux.go` <https://github.com/kubernetes/kubernetes/tree/v1.38.0>
+  - Kubernetes 문서 "Kubelet Configuration (v1beta1)"(`singleProcessOOMKill`) <https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/> · opencontainers/cgroups `utils.go`(`ConvertCPUSharesToCgroupV2Value`, main 가지) <https://github.com/opencontainers/cgroups/blob/main/utils.go>
 - 실험 목록
   - 롤링 교체의 네 경우(동작·원리 9절): `replicas` 8 · `maxSurge`·`maxUnavailable` 25% · readiness probe 있음/없음 × 새 판 정상/비정상. Python 3.12.3, Linux 7.0, 가상 시간.
   - 요청으로 거르고 점수 매기기(적용 2절): 노드 3 · 파드 14 × 2, QoS 분류, cgroup 값 환산. JDK 21.0.5 temurin, 난수 씨앗 고정.

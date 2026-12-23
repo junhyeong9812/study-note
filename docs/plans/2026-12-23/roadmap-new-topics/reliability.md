@@ -206,7 +206,7 @@
 - 노드 자원이 모자랄 때: kubelet 의 축출 차례와 기본 임계값, `oom_score_adj`.
 - 롤링 교체의 두 식(늘리기 · 줄이기)과 가용, 자발적 · 비자발적 중단과 PodDisruptionBudget · Eviction API.
 - 장애 여섯: 한가한 노드의 Pending · liveness 가 시작 중인 앱을 죽임 · readiness 가 없는 롤링 교체 · OOMKilled 와 축출의 구분 · CPU 한도가 probe 를 실패시킴 · drain 과 PDB.
-- 파일: 정리 글(424줄) · 질문 10 · 정답 10 · 단계 학습(절 11 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 파일: 정리 글(434줄) · 질문 10 · 정답 10 · 단계 학습(절 11 · 새 질문 없음 · 통합 1) · `metadata.md`.
 - 읽는 자리: 54(앞 편) 바로 뒤 — 21 뒤, 23 앞. 폴더 번호는 60 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 11.5 절의 54 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다).
 
 ### 이미 있어 뺀 것과 가리킨 글
@@ -228,13 +228,13 @@
 - 같은 문서 — "Resource Management for Pods and Containers"(요청과 한도 · CPU 단위 · 요청으로 하는 스케줄링 · cgroup 으로의 적용 · `FailedScheduling` 의 예와 점검 목록), "Pod Quality of Service Classes"(세 클래스의 조건), "Reserve Compute Resources for System Daemons"(Node Allocatable).
 - 같은 문서 — "Kubernetes Scheduler"(filtering · scoring · binding · 같은 점수는 무작위), "Scheduler Configuration"(`NodeResourcesFit` 의 기본 전략), "Assigning Pods to Nodes"(affinity 두 종류), "Pod Priority and Preemption"(선점 · PDB 는 best effort).
 - 같은 문서 — "Node-pressure Eviction"(기본 hard 임계값 · 축출의 차례 · PDB 와 유예를 지키지 않음 · `oom_score_adj` 표), "Disruptions"(자발적 · 비자발적 · PDB 의 한계), "API-initiated Eviction"(200 · 429 · 500), "Specifying a Disruption Budget for your Application"(0개를 허락하는 예산과 drain).
-- kubernetes 저장소 v1.38.0 태그(최신 릴리스가 v1.38.0, 2026-12-16 임을 릴리스 API 로 확인) — `pkg/controller/deployment/rolling.go`(`reconcileOldReplicaSets` · `scaleDownOldReplicaSetsForRollingUpdate`), `pkg/controller/deployment/util/deployment_util.go`(`NewRSNewReplicas` · `ResolveFenceposts` 의 올림과 내림), `pkg/kubelet/cm/helpers_linux.go`(`MilliCPUToQuota` · `MilliCPUToShares` · 주기 100000 · 최소 shares 2), `pkg/kubelet/qos/policy.go`(−997 · 1000), `pkg/scheduler/framework/plugins/helper/resource_fit.go`(거르기의 비교), `noderesources/least_allocated.go`(점수의 식), `pkg/scheduler/apis/config/v1/defaults.go`(기본 전략), `pkg/apis/core/v1/defaults.go`(probe 기본값), `pkg/apis/apps/v1/defaults.go`(25%), `pkg/kubelet/eviction/defaults_linux.go`(100Mi · 10%). <https://github.com/kubernetes/kubernetes/tree/v1.38.0>
+- kubernetes 저장소 v1.38.0 태그(최신 릴리스가 v1.38.0, 2026-12-16 임을 릴리스 API 로 확인) — `pkg/controller/deployment/rolling.go`(`reconcileOldReplicaSets` · `scaleDownOldReplicaSetsForRollingUpdate`), `pkg/controller/deployment/util/deployment_util.go`(`NewRSNewReplicas` · `ResolveFenceposts` 의 올림과 내림), `pkg/kubelet/cm/helpers_linux.go`(`MilliCPUToQuota` · `MilliCPUToShares` · 주기 100000 · 최소 shares 2), `pkg/kubelet/qos/policy.go`(−997 · 1000), `pkg/scheduler/util/pod_resources.go`(점수용 기본 요청), `kuberuntime_container_linux.go`(`memory.oom.group`), `pkg/scheduler/framework/plugins/helper/resource_fit.go`(거르기의 비교), `noderesources/least_allocated.go`(점수의 식), `pkg/scheduler/apis/config/v1/defaults.go`(기본 전략), `pkg/apis/core/v1/defaults.go`(probe 기본값), `pkg/apis/apps/v1/defaults.go`(25%), `pkg/kubelet/eviction/defaults_linux.go`(100Mi · 10%). <https://github.com/kubernetes/kubernetes/tree/v1.38.0>
 - 받았지만 글에 쓰지 않은 것: "Scheduling Framework" · "Scheduler Performance Tuning" · "Resource Bin Packing" · "Pod Topology Spread Constraints" · "Safely Drain a Node" · "About cgroup v2" · "Configure Quality of Service for Pods" · "Configure Liveness, Readiness and Startup Probes"(task) · 용어집 열한 항목 · `kubelet.go` · `prober/worker.go` · `eviction/helpers.go` · `disruption.go` · `eviction.go`.
 
 ### 돌린 실험과 돌리지 못한 것
 
 - 돌렸다 — 롤링 교체의 네 경우(Python 3.12.3 · Linux 7.0 · 가상 시간). v1.38.0 의 늘리기 · 줄이기 식을 옮긴 모형이다. 두 번 돌려 출력이 글자까지 같았다. 정리 글의 코드는 돌린 소스의 조정 부분이고, 출력은 환경 줄과 끝의 요약 표를 실었다(경우마다의 시각별 표는 싣지 않았다). 단계 학습의 바꾼 질문(`replicas` 4 → 옛 3 · 새 2 에서 멈춤)은 값을 바꿔 돌려 확인했다.
-- 돌렸다 — 요청으로 거르고 점수 매기기(Java, JDK 21.0.5 temurin · 난수 씨앗 고정). 두 번 돌려 출력이 같았다. 정리 글의 코드는 돌린 소스의 `fits` · `score` · `qos` 다.
+- 돌렸다 — 요청으로 거르고 점수 매기기(Java, JDK 21.0.5 temurin · 난수 씨앗 고정). 두 번 돌려 출력이 같았다. 정리 글의 코드는 돌린 소스의 `fits` · `score` · `orDefault` · `qos` 다.
 - 돌리지 않았다 — Kubernetes 자체(Docker 를 쓰지 않는다). 동작과 기본값은 문서와 소스에서 옮겼고 글에 그렇게 밝혔다. 적용 3절의 매니페스트와 4절의 `kubectl` 명령, 실제 cgroup 에서의 throttling 과 OOM kill(sudo 가 필요하다 — `os/28` · `os/13` 에 실험이 있다)도 돌리지 않았다.
 
 ### 넣을 링크(기존 글은 고치지 않았다)
@@ -253,10 +253,14 @@
 ### 확인하지 못한 것
 
 - Kubernetes 문서는 website 저장소 main 가지의 지금 글을 받았다. 그것이 v1.38 의 문서인지는 대조하지 않았다. 수치 가운데 소스와 맞춰 본 것은 probe 기본값 · 롤링의 25% 와 올림 · 내림 · 축출의 기본 임계값 · `oom_score_adj` · CPU 환산식이고, 재시작 백오프(10초 ~ 300초 · 10분) · `backoffLimit` 6 · 사이드카의 v1.29 는 문서의 문장만 봤다.
-- cgroup v2 노드에서 CPU 요청은 shares 가 아니라 `cpu.weight` 로 적힌다. 그 변환은 컨테이너 런타임의 몫이고 여기서는 찾아보지 않았다 — 글에는 kubelet 의 shares 환산까지만 적고 "비중"이라고 불렀다.
+- cgroup v2 노드에서 CPU 요청은 shares 가 아니라 `cpu.weight` 로 적힌다. 그 변환은 컨테이너 런타임의 몫이다. 글에는 opencontainers/cgroups main 가지의 환산식으로 셈한 값(shares 2 → 1 · 256 → 35)을 적었고, 런타임의 판마다 어느 식을 쓰는지는 확인하지 않았다.
 - 자원 문서는 "요청의 합이 노드의 용량보다 작다(less than)"고 적지만 소스의 비교는 파드의 요청이 남은 자리보다 클 때만 거른다(꼭 맞으면 놓인다). 실험의 모형은 소스를 따랐고(노드마다 4000m 을 꽉 채운다), 글에는 "넘겨 놓지 않는다"로 적었다.
-- 스케줄러의 점수는 `LeastAllocated` 하나만 모형에 넣었다. 실제 기본 구성에는 다른 점수 플러그인(`NodeResourcesBalancedAllocation` · `PodTopologySpread` · `ImageLocality` 등)이 함께 돌아, 요청이 없는 파드 14개가 실제로 6 · 6 · 2 로 놓인다는 뜻은 아니다. 글의 주장은 "요청이 0이면 거르기가 막지 못한다"까지다. 요청이 없는 파드에 스케줄러가 점수용 기본 요청을 넣는지는 v1.38.0 에서 찾지 못해 쓰지 않았다.
+- 스케줄러의 점수는 `LeastAllocated` 하나만 모형에 넣었다. 실제 기본 구성에는 다른 점수 플러그인(`NodeResourcesBalancedAllocation` · `PodTopologySpread` · `ImageLocality` 등)이 함께 돌아, 요청이 없는 파드 14개가 실제로 꼭 5 · 5 · 4 로 놓인다는 뜻은 아니다. 글의 주장은 "요청이 0이면 거르기가 막지 못한다"까지다. 요청이 없는 컨테이너에 점수용 기본 요청(100m · 200Mi)을 넣는 것은 v1.38.0 소스에서 확인해 모형에 넣었다.
 - 롤링 교체의 모형은 지워지는 파드가 바로 사라진다고 놓았고 `minReadySeconds` · probe 의 연속 실패 횟수 · 스케줄 시간을 뺐다. 컨테이너 시작 2초 · 앱 준비 20초 · probe 주기 5초는 내가 정한 값이다. 실제 컨트롤러는 ReplicaSet 의 status 를 watch 로 받아 움직이므로 1초마다 한 번 조정한다는 것도 모형의 가정이다.
 - 장애 5(CPU 한도 → probe 타임아웃 → 재시작)는 probe 문서의 주의와 `os/28` 의 throttling 동작을 이은 추론이다. 한 출처가 이 사슬을 통째로 적은 것은 아니고, 돌려 재현하지도 않았다.
 - 장애 여섯의 "보이는 형태"와 `kubectl` 의 출력은 클러스터에서 보지 않았다. `kubectl logs --previous` 는 받은 문서에 나오지 않아 `kubectl` 의 보통 쓰임으로 적었다.
 - 축출 문서는 "kubelet 은 QoS 클래스를 축출의 차례에 쓰지 않는다"고 따로 적는다(차례는 요청 초과 · 우선순위 · 요청 대비 사용량이고, QoS 는 그 결과를 어림하는 데 쓸 수 있다). 글은 이 차례를 따랐고 QoS 표의 "먼저 나간다"는 QoS 문서의 문장이다 — 두 문서의 말투가 다르다는 것을 적어 둔다.
+
+### 출처 대조
+
+정리 글 · 정답 · 단계 학습의 사실 문장 130개쯤(수치 · 기본값 · 판 번호 · 인용 · 코드 예 · 실험 출력)을 출처를 새로 받아 대조했다(2026-12-23 — Kubernetes 문서는 main, 소스는 v1.38.0 태그). 기본값과 문서에서 옮긴 수치는 모두 같았고, 롤링 교체의 실험은 다시 돌려 출력이 글자까지 같았다. 고친 것은 열이다. ① 스케줄러 모형이 틀렸다. "요청이 0이면 점수도 전부 같아 무작위로 6 · 6 · 2 로 몰린다"고 했으나, 스케줄러는 점수를 셈할 때 요청이 없는 컨테이너를 CPU 100m · 메모리 200Mi 로 친다(`pkg/scheduler/util/pod_resources.go`). 모형을 고쳐 다시 돌렸고(5 · 5 · 4 · 메모리 122%), 6절 · 적용 2절의 코드와 출력 · 정답 6 · 힌트 · 핵심 문장을 바로잡았다. "요청이 0이면 거르기가 막지 못한다"는 결론은 그대로다. ② 메모리 한도를 넘으면 프로세스 하나가 죽는다고 했으나, cgroup v2 노드의 기본은 컨테이너의 프로세스를 모두 함께 죽이는 것이다(`memory.oom.group`). ③ shares 의 128분의 1이 cgroup v2 의 `cpu.weight` 에서는 그대로 남지 않음을 적었다. ④ 9절의 제목 "유일한 판정"은 컨테이너가 뜨지 못하는 판이 반례라 고쳤다(단계 학습의 절 이름도). ⑤ 8절에 옛 파드 가운데 가용하지 않은 것을 먼저 치우는 걸음을 더했다. ⑥ 새 파드는 "이름이 다르다"고 했으나 StatefulSet 이면 이름이 같다 — 다른 것은 UID 다. ⑦ StatefulSet 의 차례와 PVC 가 남는 것은 기본 설정일 때임을 밝혔다. ⑧ EndpointSlice 조건의 예외 둘(`publishNotReadyAddresses` · 모두 `terminating` 일 때)을 더했다. ⑨ 파드 수준 자원이 QoS 클래스를 정하는 경우와, 축출의 차례 셋이 메모리가 모자랄 때의 것임을 적었다. ⑩ 선점의 대상을 우선순위 큐로 고른다는 말은 근거가 없어 지웠다. 남은 약한 곳: 실험 둘은 정한 값의 모형이고, 장애 5 의 사슬은 두 출처를 이은 추론이며, 매니페스트와 `kubectl` 명령은 클러스터에서 돌려 보지 않았다.
