@@ -77,7 +77,7 @@
 | 관측 | 스핀락 과점유 | 뮤텍스 경합 |
 |---|---|---|
 | `ps -L -o stat,wchan` | 대부분 `R`, wchan 없음 | 다수가 `S` + `futex_do_wait`(7.0 기준 이름) |
-| `/proc/<pid>/status` ctxt | `voluntary_ctxt_switches` 거의 정지, `nonvoluntary`만 증가 | `voluntary`가 빠르게 증가 |
+| `/proc/<pid>/status` ctxt(작업 스레드는 `/proc/<pid>/task/<tid>/status` — `/proc/<pid>/status`는 메인 스레드 하나의 값) | `voluntary_ctxt_switches` 거의 정지, `nonvoluntary`만 증가 | `voluntary`가 빠르게 증가 |
 | `strace -f -c -e trace=futex` | futex 호출이 거의 없다 | futex 호출이 많다(`FUTEX_WAIT`·`FUTEX_WAKE`, `EAGAIN` 섞임) |
 | user/sys 시간 | 거의 전부 user | futex 시스템 콜 때문에 sys 비중이 크다 |
 
