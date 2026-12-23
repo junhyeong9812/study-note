@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §5에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 40 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 41 · 검수 완료 0
 
 > 가상화(CPU·메모리) → 동시성 → 영속성 → I/O·격리. 기존 부트캠프 노트는 프로세스·메모리 기초만 덮는다 — **동기화 심화·시그널·파일시스템·fsync·I/O 모델·컨테이너**가 신규의 중심.
 > 뼈대: OSTEP(장 번호 확인), CS:APP 3판 7~12장, Linux man-pages(`signal(7)`·`epoll(7)`·`fsync(2)`).
@@ -20,6 +20,7 @@
 | 07 | `threads-and-context-switch` | 스레드·TCB·컨텍스트 스위칭 비용 | 필수 | 초안(Claude) | [07-threads-and-context-switch](07-threads-and-context-switch/) · [../foundations/process-thread](../foundations/process-thread/) |
 | 08 | `cpu-scheduling` | FIFO·SJF·RR·MLFQ·CFS·멀티코어 | 필수 | 초안(Claude) | [08-cpu-scheduling](08-cpu-scheduling/) · [../foundations/process-thread](../foundations/process-thread/) |
 | 39 | `boot-and-init-systemd` | 부팅(앞 편): 펌웨어(UEFI)·부트로더·커널 명령줄·initramfs·PID 1이 생기는 길 — 서비스 관리는 뒤 편(읽는 자리: 04 뒤 · 05 앞) | 권장 | 초안(Claude) | [39-boot-and-init-systemd](39-boot-and-init-systemd/) |
+| 45 | `linux-service-management` | 서비스 관리(뒤 편): systemd 유닛·의존과 차례·`Type=`·재시작 정책과 시작 한도·멈춤·타이머·저널과 로그 회전·디스크가 찼을 때(읽는 자리: 39 바로 뒤 · 05 앞) | 권장 | 초안(Claude) | [45-linux-service-management](45-linux-service-management/) |
 
 ## 5.2 메모리 가상화
 

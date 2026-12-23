@@ -146,3 +146,76 @@
 다른 모델이 정리 글 · 질문 · 정답 · 단계 학습의 사실 문장을 약 95개로 나누어 2026-12-23에 원문을 새로 받아 대조했다(커널 `v7.0` 태그의 문서와 소스 · man7.org · systemd v263 문서와 v255 소스 · GRUB 매뉴얼 2.16 · shim · klibc · UAPI · Microsoft Learn · 깔린 man 페이지). 실험은 이미 켜져 있는 같은 부팅에서 다시 돌려 출력이 글과 같았다(`efibootmgr` · ESP · 커널 로그 · `lsinitramfs` · `unmkinitramfs`로 푼 `init` · `ps` · `systemd-analyze`). 고친 것은 여덟이다. ① "PID 1 말고는 프로세스가 모두 fork와 exec로 생긴다"는 `kthreadd`가 반례라 커널이 직접 만드는 것을 뺐다. ② "커널이 모르는 인자는 버려지지 않는다"는 이름에 점이 든 인자가 반례다(`init/main.c`의 `unknown_bootoption`) — 정리 글과 정답 6에 예외를 적었다. ③ rootfs의 `/init`이 "있으면 끝"이 아니라 "실행에 성공하면 끝"이다(정답 7도). initramfs로 켜질 때 `init=`을 읽는 것은 `/init` 스크립트라는 말도 더했다. ④ PID 1은 fork(2)로 생기지 않지만 안쪽 복제 코드(`kernel_clone()`)는 같다고 밝혔다(정답 7도). ⑤ init 후보 목록이 "끝까지 실패하지 않게 한다"는 같은 글의 `No working init found.` 패닉과 어긋나 고쳤다. ⑥ `grub.cfg` 항목의 `boot` 줄은 메뉴 항목에서는 저절로 실행된다고 적었다. ⑦ NTFS의 읽기 전용 마운트는 ntfs-3g의 동작으로 좁혔다. ⑧ 장애 3의 원인에 BCDBoot가 기본으로 Windows Boot Manager를 첫 자리에 둔다는 근거를 달았다(위 "확인하지 못한 것"의 셋째 항목 가운데 BCDBoot의 기본 동작은 이것으로 확인됐다. 어느 업데이트가 BCDBoot를 부르는지는 여전히 모른다).
 
 남은 약한 곳: UEFI 규격의 본문은 이번 대조에서 읽지 못했다(원문 사이트가 HTTP 403이고 보관 사본도 열어 보지 못했다). `BootNext`를 넘기기 전에 지움 · `BootOrder`의 차례 · x64의 기본 경로 · `db`와 `dbx` · `SetupMode`에서의 인증은 EDK II의 소스로, PK와 KEK의 뜻 · ESP의 FAT32는 Microsoft 문서로 대신 확인했다. 대신할 근거를 찾지 못해 확인하지 못한 것은 일곱이다: "정책 엔진"이라는 말, 벤더 디렉터리의 이름이 겹치지 않아야 한다는 요구, 레거시의 첫 섹터 코드와 견준 설명, `ExitBootServices()` 뒤에 부트 서비스가 모두 끝난다는 말, `AuditMode==0` 조건, 2.11의 날짜(검색 결과로만 보았다), 글에 적은 규격의 절 번호들. Secure Boot의 거부 규칙은 본문이 32.4.2, 관련 목록이 32.5.3을 가리켜 규격을 열 수 있을 때 다시 볼 자리다.
+
+## 45-linux-service-management — 서비스 관리 (뒤 편 — systemd 유닛과 저널) (2026-12-23)
+
+### 범위
+
+- PID 1이 된 systemd가 서비스 하나를 다루는 길이다: 유닛 파일(종류 · 자리와 우선순위 · 드롭인 · `daemon-reload` · `enable`과 `start` · 상태 · cgroup으로 따라가기), 의존과 차례(`Wants=` · `Requires=` · `BindsTo=` · `After=` · 기본 의존 · `network.target`과 `network-online.target`), `Type=`이 정하는 "시작됐다", 재시작 정책(`Restart=`의 표 · `RestartSec=` · 시작 한도 · `WatchdogSec=` · `OnFailure=`), 멈춤(`KillMode=` · SIGTERM → `TimeoutStopSec=` → SIGKILL), 타이머(단조 · 달력 · `AccuracySec=` · `RandomizedDelaySec=` · `Persistent=` · 겹치지 않음), 저널(받는 곳 · 표준 출력의 레코드화 · 믿을 수 있는 필드 · 우선순위 접두사 · 저장 자리 · 크기 상한 · 속도 제한), 로그 회전(logrotate의 `create`와 `copytruncate`), 디스크가 찼을 때(`ENOSPC` · 슈퍼유저 몫 · 저널 줄이기).
+- 두 편 가운데 뒤 편이다. 앞 편(39)의 끝인 "systemd가 `default.target`을 목표로 삼는다"에서 이어 쓴다. 타깃의 뜻과 부팅의 차례 그림은 39에 맡기고 다시 쓰지 않았다.
+- 호스트 한 대의 저널과 회전까지만 다룬다. 여러 대의 로그를 모으고 저장하는 쪽은 reliability 영역의 새 주제(55)의 몫이라 이 글에는 "범위가 아니다" 한 줄만 두었다(그 폴더가 아직 없어 링크는 걸지 않았다).
+- 읽는 자리는 39 바로 뒤, 05 앞이다. 폴더 번호는 45라 커리큘럼의 5.1 소절(커널과 프로세스)에서 39의 줄 바로 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 40 → 41).
+- 파일: `1-question.md`(10문항) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합 — 로그 회전 절은 예측과 대조만) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/`의 글에서 systemd · systemctl · journalctl · journald · logrotate · `Restart=` · `After=` · `WantedBy` · `OnCalendar` · copytruncate를 찾았다. 걸린 글은 이 낱말을 진단 명령이나 예로 **쓰기만** 했다(`os/04`의 `KillMode=control-group` 한 줄 · `os/21`의 `LimitNOFILE=`과 `copytruncate` 한 줄 · `os/13` · `37` · `38`의 `journalctl -k` · `reliability/49`의 표 한 칸 "logrotate / 로깅 드라이버 상한"). 유닛 · 의존 · 재시작 정책 · 타이머 · 저널을 정의하는 글이 없어 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: 타깃과 부팅의 차례(`os/39`), 고아와 `KillMode=`가 나온 자리(`os/04`), exec와 래퍼 스크립트(`os/05`), 시그널(`os/06`), fd와 inode · "지웠는데 공간이 안 돌아온다"(`os/21`), cgroup(`os/28`), 서비스의 힘을 줄이는 설정(`os/40`), OOM(`os/13`), 종료 신호를 받은 프로그램이 할 일(`reliability/14`), 감독 트리와 재시작 강도(`reliability/49`), 속도 제한(`reliability/11`), 백오프와 지터(`reliability/06`), 여러 대의 스케줄러(`reliability/30`), 알림(`reliability/43`), 위상 정렬과 의존 풀기(`algorithm/12` · `data-structure/34`).
+- 짧게만 쓴 것: `copytruncate`의 유실 경고는 `os/21`에 한 줄이 이미 있어, 여기서는 두 방식의 맞바꿈 그림과 실험으로 넓혔다. 감독이라는 생각은 `reliability/49`가 Erlang으로 다뤄, 여기서는 systemd의 설정과 기본값만 적었다.
+- 쓰지 않은 것: 소켓 활성화 · 경로 유닛 · 슬라이스와 자원 제한(`MemoryMax=` 등) · 템플릿 유닛(`@`) · 생성기 · `systemd-run`과 일시 유닛 · 사용자 관리자와 linger · 저널의 파일 형식과 봉인(FSS) · syslog 데몬으로 넘기기 · 저널 namespace · cron과의 견줌(cron의 문서를 열지 않았다) · 다른 init(SysV · OpenRC · runit).
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다. systemd는 작성 환경에 깔린 255판(255.4-1ubuntu8.19)의 man 페이지를 글의 근거로 삼고, 기본값은 freedesktop.org의 최신 263판과 견주었다.
+
+- systemd(1) — 유닛의 열한 종류 · 상태 · 작업 큐 · "requirement와 ordering은 서로 상관없다" · cgroup. <https://www.freedesktop.org/software/systemd/man/latest/systemd.html>
+- systemd.unit(5) — 탐색 경로와 표 · 드롭인 · `Wants=` · `Requires=` · `BindsTo=` · `PartOf=` · `Before=`/`After=` · `OnFailure=` · `StartLimitIntervalSec=`/`StartLimitBurst=` · `WantedBy=`. <https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html>
+- systemd.service(5) — `Type=`의 여덟 값 · `Restart=`와 표 · `RestartSec=` · `RestartSteps=` · `TimeoutStartSec=`/`TimeoutStopSec=` · `WatchdogSec=` · `SuccessExitStatus=` · 기본 의존. <https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html>
+- systemd.kill(5) — `KillMode=` · `KillSignal=`. systemd.timer(5) · systemd.time(7) — 타이머 설정과 달력 식. systemd-system.conf(5) — 관리자의 기본값. systemd.special(7) — `network-online.target`. systemd.exec(5) — `StandardOutput=` · `SyslogLevelPrefix=` · 종료 상태 표의 203. systemctl(1) — `enable` · `mask` · `edit` · `daemon-reload` · `reset-failed`.
+- systemd-journald.service(8) · journald.conf(5) · journalctl(1) · systemd.journal-fields(7) · sd-daemon(3). <https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html>
+- logrotate(8) 3.21.0(깔린 판과 man7.org의 것) · 작성 환경의 `/etc/logrotate.conf` · `logrotate.timer` · `logrotate.service`(`systemctl cat`). <https://man7.org/linux/man-pages/man8/logrotate.8.html>
+- man-pages(man7.org): write(2) · full(4) · statfs(2) · mke2fs(8).
+- 받아 두었으나 글의 근거로 쓰지 않은 것: systemd.syntax(7) · systemd-run(1) · systemd.resource-control(5) · systemd.target(5) · systemd.socket(5) · systemd-analyze(1) · systemd-cat(1) · daemon(7) · logrotate.conf(5) · Journal File Format(systemd.io).
+
+### 돌린 실험과 돌리지 못한 것
+
+리눅스 7.0 · Ubuntu 24.04 · systemd 255.4 · 일반 사용자의 사용자 관리자(`systemctl --user`, sudo 없이), 2026-12-23. 유닛은 `$XDG_RUNTIME_DIR/systemd/user/`에 `nt006-` 접두사로 두었다가 실험 뒤 전부 지우고 `daemon-reload` 했다. 시스템 관리자와 `/etc`는 건드리지 않았다.
+
+- 의존: `Wants=`만 있을 때와 드롭인으로 `After=`를 더했을 때의 시작 차례(`journalctl --user -o short-monotonic`), `systemctl --user cat` · `show`.
+- `Type=simple`과 `exec`에서 없는 바이너리의 `start` 종료 코드와 `ExecMainStatus=203`.
+- 재시작: `exit 1`의 되풀이(기본값 100ms · 10초 · 5번)와 `Start request repeated too quickly.`, 한도 뒤의 `start` 실패, `reset-failed`. 끝난 까닭 넷(`exit 0` · SIGTERM · SIGKILL · `stop`)의 `NRestarts`.
+- 멈춤: SIGTERM을 무시하는 셸 스크립트에 `TimeoutStopSec=2`(2.15초 · `stop-sigterm` 타임아웃 · SIGKILL). 자식 둘을 둔 서비스의 주 프로세스만 SIGKILL로 죽였을 때 남은 자식의 정리.
+- 타이머: 3초 걸리는 `oneshot`에 2초 주기 타이머(겹치지 않음), `TZ=UTC systemd-analyze calendar`, `list-timers`.
+- 저널: `<3>` 접두사와 `-p err`, `-o json`의 필드(서른 개), `journalctl --disk-usage`와 부팅 로그의 `System Journal … max 4.0G` 줄.
+- logrotate 3.21.0(저장소 밖 임시 자리 · 따로 둔 상태 파일): `create`와 `copytruncate`에서 쓰는 프로그램(Python 3.12)의 fd와 inode · 크기.
+- 디스크: `/dev/full`에 쓰기(셸 · Python 3.12 · JDK 21.0.5), `stat -f /`의 free와 available.
+- 글에는 출력에서 줄을 골라 실었고(그렇게 적었다) 유닛의 설명 글과 일부 줄을 뺐다. `Type=`과 끝난 까닭의 실험은 출력 블록 없이 본문 한 줄로 결과만 옮겼다(줄 수 때문에).
+- 돌리지 못한 것: 시스템 관리자(PID 1)의 유닛, `enable`과 재부팅 뒤의 시작, `/etc/systemd/system`의 드롭인, `network-online.target`, `Type=notify` · `forking`, `WatchdogSec=`, `OnFailure=`, `Persistent=`의 따라잡기, 저널의 속도 제한과 `--vacuum-size=` · `--rotate`, `postrotate`로 다시 열기, 실제로 가득 찬 디스크. root가 필요하거나 시스템을 바꾸는 것들이다. 글에 "돌리지 않은 것"으로 적고 문서를 근거로 달았다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/os/39-boot-and-init-systemd/2-summary.md` — "해결하는 문제" 들머리의 "뒤 편(os/45 서비스 관리)"과 "PID 1" 절의 "유닛 자체의 설명은 뒤 편에 둔다", 장애 4의 "유닛의 차례와 기다림을 고치는 법은 뒤 편에 둔다"에 `[45-linux-service-management](../45-linux-service-management/2-summary.md)` 링크. 관련 주제의 후속 목록에도 한 줄.
+- `cs/os/04-process-and-lifecycle/2-summary.md` — "서비스 관리자에게 그룹 단위로 끄게 한다. systemd `KillMode=control-group`" 줄 옆이나 관련 주제에: `45 — 서비스 관리자가 유닛의 cgroup을 멈추는 차례`.
+- `cs/os/06-signals/2-summary.md` — SIGTERM 뒤 SIGKILL이 나오는 대목이나 관련 주제에: `45 — systemd의 SIGTERM → TimeoutStopSec → SIGKILL`.
+- `cs/os/21-files-and-descriptors/2-summary.md` — 로그 회전 예방 줄(`copytruncate`) 옆에: `45 — 회전의 두 방식과 실험`. `LimitNOFILE=`이 나오는 줄에도 유닛 설정이라는 뜻으로 한 줄.
+- `cs/os/13-oom-and-memory-limits/2-summary.md` · `cs/os/37-os-symptom-index/2-summary.md` · `cs/os/38-os-incidents/2-summary.md` — `journalctl -k`가 나오는 자리나 "더 읽기" 칸에 45번(저널). `37`에는 `ENOSPC` 줄과 `Start request repeated too quickly` · `stop-sigterm timed out` 증상을 더할 때.
+- `cs/reliability/14-graceful-shutdown/2-summary.md` — 관련 주제에: `os/45 — 종료 신호를 보내는 쪽(서비스 관리자)의 차례와 타임아웃`.
+- `cs/reliability/49-steady-state-fail-fast-and-supervision/2-summary.md` — 감독 트리 절이나 "로그 보존" 표 옆에: `os/45 — 호스트의 감독자(systemd)의 재시작 정책과 시작 한도 · 저널의 상한`.
+- `cs/reliability/30-scheduler-and-cron-ha/2-summary.md` — 관련 주제에: `os/45 — 호스트 한 대의 타이머`. `cs/reliability/15-logging/2-summary.md` — 관련 주제에 `os/45`(표준 출력이 저널의 레코드가 되는 길).
+- `cs/os/40-users-permissions-and-capabilities/2-summary.md` — "서비스의 힘을 줄이는 차례"에: `45 — 유닛 파일의 나머지 설정`.
+
+### 확인하지 못한 것
+
+- 시스템 관리자(PID 1)에서의 동작은 보지 못했다. 실험은 모두 사용자 관리자에서 했다. 기본값(100ms · 10초에 5번 · 90초)은 `systemctl --user show`와 문서가 같았지만, 배포판이 시스템 쪽 기본값을 바꿔 두었는지는 보지 않았다.
+- `SystemKeepFree=`의 기본값은 255판 문서가 15%, 263판 문서가 5%다. 어느 판에서 바뀌었는지는 찾지 않았다. 글에는 둘을 다 적었다.
+- 재시작이 "종료 뒤 100ms"가 아니라 0.3초쯤 뒤에 예약됐다(저널의 시각). 타이머가 모이는 효과로 짐작하지만 확인하지 않아 글에는 간격을 적지 않았다.
+- 타이머 실험에서 2초 주기의 작업이 3초 간격으로 돈 것을 "이미 활성이면 다시 시작하지 않는다"는 문서의 말로 설명했다. `oneshot`은 도는 동안 `activating`이므로 문서의 "active"와 글자까지 같은 경우는 아니다. `OnUnitActiveSec=`의 기준 시점이 `oneshot`에서 언제인지는 소스로 확인하지 않았다.
+- "재시작 간격이 2초를 넘으면 기본 한도에 닿지 않는다"는 한도의 정의(구간 안에 burst번보다 많이)에서 끌어낸 계산이고 돌려 보지 않았다. 정답 6과 단계 학습의 Q6이 이 계산에 기댄다.
+- "밑줄 필드를 흉내 낸 글을 표준 출력에 써도 `MESSAGE`일 뿐"(단계 학습 Q9의 바꾼 질문)은 systemd.journal-fields(7)의 "바꿀 수 없다"에서 끌어낸 것이고 돌려 보지 않았다.
+- `copytruncate`의 유실은 문서의 경고만 적었다. 실험에서는 잃은 줄이 없었다.
+- 슈퍼유저 몫 5%는 mke2fs(8)의 기본값과 `stat -f /`의 차(5.1%)로 보았다. `tune2fs -l`로 그 파일 시스템의 설정값을 직접 읽지는 못했다(root가 필요하다).
+- inode가 다 찬 경우와 다른 파일 시스템(XFS · Btrfs)의 예약은 쓰지 않았다.
+- 실험 출력에는 사용자 관리자의 PID와 uid 1000이 든 cgroup 경로가 그대로 보인다(호스트 이름 · 주소는 없다).
+- 읽는 차례("39 바로 뒤 · 05 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 영역의 맨 뒤에 놓인다.
