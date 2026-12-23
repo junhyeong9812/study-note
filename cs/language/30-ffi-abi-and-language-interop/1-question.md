@@ -2,7 +2,7 @@
 
 ## 질문
 
-1. (왜) `int add(int a, int b) { return a + b; }` 한 줄을 세 가지로 컴파일해 심볼을 봤다. `add_c.o`는 C로, `add_cpp.o`는 C++로, `add_wrapped.o`는 앞에 `extern "C"`를 붙인 C++로 컴파일한 것이다. C로 쓴 `caller.c`는 `int add(int a, int b);`를 선언하고 부른다. 둘째 링크는 왜 실패하나? `extern "C"`가 바꾼 것과 바꾸지 않은 것은 무엇인가? 이름 말고 두 기계어가 맞물리려면 더 맞아야 하는 것 둘을 들고, Rust와 Go처럼 C가 아닌 두 언어가 서로를 부를 때도 가운데에 C의 꼴이 놓이는 까닭을 말하라.
+1. (왜) `int add(int a, int b) { return a + b; }` 한 줄을 세 가지로 컴파일해 심볼을 봤다. `add_c.o`는 C로, `add_cpp.o`는 C++로, `add_wrapped.o`는 앞에 `extern "C"`를 붙인 C++로 컴파일한 것이다. C로 쓴 `caller.c`는 `int add(int a, int b);`를 선언하고 부른다. 아래의 링크는 왜 실패하나? `extern "C"`가 바꾼 것과 바꾸지 않은 것은 무엇인가? 이름 말고 두 기계어가 맞물리려면 더 맞아야 하는 것 둘을 들고, Rust와 Go처럼 C가 아닌 두 언어가 서로를 부를 때도 가운데에 C의 꼴이 놓이는 까닭을 말하라.
 
    ```text
    add_c.o: 0000000000000000 T add
