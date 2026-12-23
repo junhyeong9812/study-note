@@ -56,7 +56,7 @@ RFC 9293 Figure 12의 정상 종료를 옮긴 것이다(시퀀스 번호는 RFC 
   - FIN은 시퀀스 번호 하나를 차지한다. 그래서 A의 FIN(SEQ=100)에 대한 ACK가 101이다.
 - 두 방향은 따로 닫힌다. 그래서 FIN이 두 번, ACK가 두 번 오간다(4-way).
   - B가 FIN을 받고 곧바로 close하면 ACK와 FIN을 한 세그먼트로 합쳐 보낼 수 있다. 그러면 패킷은 3개로 보인다.
-- 2번과 3번 사이에 B는 아직 데이터를 보낼 수 있다.
+- 둘째 세그먼트(B의 ACK)와 셋째 세그먼트(B의 FIN) 사이에 B는 아직 데이터를 보낼 수 있다.
   - 이 상태를 **half-close**라 한다(RFC 9293 §3.6.1).
 
   - *half-close*: 한 방향만 닫힌 연결. 정상 기능이다. 이 노트 제목의 half-**open**과 이름이 비슷하지만 전혀 다르다.
@@ -293,7 +293,7 @@ half-open을 다루는 수단은 두 종류다.
 - **윈도 범위 검사** — RST 유효성은 "SEQ가 수신 윈도 안에 있나"라는 구간 비교다(§3.5.3). 모듈러 산술로 비교한다(시퀀스 번호가 2^32에서 돌기 때문, §3.4).
 - **타이머** — 연결마다 타이머가 여러 개 붙는다.
   - TIME-WAIT 2MSL, FIN-WAIT-2 타임아웃(`tcp_fin_timeout`), keepalive, 재전송.
-  - `ss -o`가 이 타이머를 `timer:(이름,남은 시간,재전송 횟수)`로 보여 준다. 이름은 `on`(재전송 계열)·`keepalive`·`timewait`·`persist`(제로 윈도 probe)다(ss(8)).
+  - `ss -o`가 이 타이머를 `timer:(이름,남은 시간,재전송 횟수)`로 보여 준다. 이름은 `on`(재전송 계열)·`keepalive`·`timewait`·`persist`(제로 윈도 probe)·`delack`(지연 ACK)이고, 어느 것도 아니면 `unknown`이다(ss(8)).
 
 ## 적용 — 풀어나가는 법
 
@@ -446,7 +446,7 @@ sysctl net.ipv4.tcp_fin_timeout net.ipv4.tcp_retries2 net.ipv4.tcp_keepalive_tim
   - 참고로 Cloudflare의 한 실험에서는 약 940초였다. 기본값이 아니라 그 환경의 측정값이다.
 - **대처**
   - `TCP_USER_TIMEOUT`(리눅스 2.6.37+)으로 "ACK 없이 버틸 최대 시간"을 줄인다.
-  - keepalive와 함께 쓰면 keepalive 실패로 닫는 시점도 user timeout이 정한다(tcp(7) "will override keepalive"). 그래서 대략 `KEEPIDLE + KEEPINTVL × KEEPCNT`로 맞추라는 권고가 있다(Cloudflare).
+  - keepalive와 함께 쓰면 keepalive 실패로 닫는 시점도 user timeout이 정한다(tcp(7) "will override keepalive"). 그래서 user timeout을 `KEEPIDLE + KEEPINTVL × KEEPCNT`보다 조금 작게 두라는 권고가 있다(Cloudflare).
   - 앱 수준의 전체 요청 타임아웃을 따로 둔다. 완료는 상대의 **앱 수준 응답**으로 판단한다.
 
 ### 5. FIN-WAIT-2가 쌓인다

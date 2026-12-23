@@ -62,7 +62,7 @@
 
 ### 최장 접두사 매칭 — 가장 구체적인 줄이 이긴다
 
-RFC 1812 §5.2.4.3의 예를 그대로 옮긴다.
+RFC 1812 §5.2.4.3이 Basic Match와 Longest Match에서 든 예를 한 표에 모았다.
 
 ```text
   목적지: 10.144.2.5
@@ -157,6 +157,7 @@ RFC 1812 §5.2.4.3의 예를 그대로 옮긴다.
   - 조회 비용은 테이블 크기가 아니라 **주소 길이(IPv4 32비트)**에 비례한다.
 - **경로 압축(radix/PATRICIA 트라이)** — 가지가 없는 한 줄짜리 노드들을 건너뛰어 깊이를 줄인다. 개념: [radix 트라이](../../data-structure/20-radix-trie/2-summary.md), [트라이](../../data-structure/09-trie/2-summary.md).
 - **리눅스 FIB = LC-trie** (kernel "LC-trie implementation notes")
+  - *FIB(Forwarding Information Base)*: 패킷을 넘길 때 다음 홉을 찾으려고 조회하는 경로 표다(RFC 1812 §5.2.4.3의 용어).
   - 경로 압축: 갈라짐이 없는 비트들은 건너뛴다.
   - 레벨 압축: 꽉 찬 자식들을 한 단계 끌어올려, 한 노드가 비트 여러 개로 여러 자식을 한 번에 인덱싱한다.
   - 정확히 맞는 잎이 없으면 프리픽스 길이를 하나씩 줄이며 위로 **되돌아가(backtrack)** 최장 일치를 찾는다.
@@ -233,7 +234,7 @@ ip route del 10.8.0.0/16
 
 ### 3. 코드에서 에러를 해석한다
 
-- Java: `connect`가 `java.net.NoRouteToHostException`을 던지면 커널이 `EHOSTUNREACH`를 돌려준 것이다(OpenJDK `Net.c`의 errno→예외 매핑). 원인은 경로가 `unreachable`이거나, 중간에서 ICMP host unreachable이 왔거나, 같은 서브넷에서 ARP 응답이 없는 경우 등이다 [?].
+- Java: `connect`가 `java.net.NoRouteToHostException`을 던지면 커널이 `EHOSTUNREACH`를 돌려준 것이다(OpenJDK `Net.c`의 errno→예외 매핑). 원인은 경로가 `unreachable`이거나, 중간에서 ICMP host unreachable이 왔거나, 같은 서브넷에서 ARP 응답이 없는 경우 등이다(ip-route(8) · `net/ipv4/icmp.c` `icmp_err_convert[]` · `net/ipv4/arp.c` `arp_error_report()` → `net/ipv4/route.c` `ipv4_link_failure()`).
   - 같은 매핑에서 `ENETUNREACH`는 전용 예외가 없어 `SocketException`("Network is unreachable")으로 온다. `EACCES`(prohibit 경로)는 `BindException`으로 매핑된다.
 - Node.js: `err.code`가 `ENETUNREACH`(맞는 경로 없음), `EHOSTUNREACH`(호스트 도달 불가)로 온다.
 - 이 둘은 "서버가 죽었다"와 다르다. **경로 문제**다. `ip route get`부터 본다.

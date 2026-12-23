@@ -30,7 +30,7 @@
 
 ### 1. 기본형 — multipart/form-data (RFC 7578)
 
-HTML 폼 파일 업로드의 와이어 형식이다.
+HTML 폼 파일 업로드의 와이어 형식(연결 위로 실제 오가는 바이트의 꼴)이다.
 
 ```text
   POST /upload HTTP/1.1
@@ -133,7 +133,7 @@ tus 확장:
                 Upload-Concat: final;<URL1> <URL2> ... 로 합침
 ```
 
-- IETF에서 tus를 바탕으로 한 "Resumable Uploads for HTTP"를 표준화하고 있다. `Upload-Offset`·`Upload-Complete`·`Upload-Length`·`Upload-Limit` 헤더와 `104 (Upload Resumption Supported)` 상태 코드를 쓴다. 2026-07 기준 draft-12, 아직 RFC가 아니다(IETF datatracker).
+- IETF에서 tus를 바탕으로 한 "Resumable Uploads for HTTP"를 표준화하고 있다. `Upload-Offset`·`Upload-Complete`·`Upload-Length`·`Upload-Limit` 헤더와 `104 (Upload Resumption Supported)` 상태 코드를 쓴다. 2026-12 기준 draft-16(2026-11-23)이고 아직 RFC가 아니다(IETF datatracker).
 
 ### 5. 오브젝트 스토리지 멀티파트 업로드 — S3
 
@@ -390,7 +390,7 @@ aws s3api list-multipart-uploads --bucket my-bucket
 - RFC 7578 multipart/form-data(§4.1 경계 · §4.2 Content-Disposition·filename · §4.3 다중 파일 · §4.4 부분 Content-Type · §7 보안) <https://www.rfc-editor.org/rfc/rfc7578>
 - RFC 9110 §10.1.1 Expect/100-continue · §15.5.14 413 Content Too Large <https://www.rfc-editor.org/rfc/rfc9110>
 - tus 재개 가능 업로드 프로토콜 1.0(코어·creation·expiration·checksum·termination·concatenation) <https://tus.io/protocols/resumable-upload>
-- IETF draft-ietf-httpbis-resumable-upload(Resumable Uploads for HTTP, draft-12) <https://datatracker.ietf.org/doc/draft-ietf-httpbis-resumable-upload/>
+- IETF draft-ietf-httpbis-resumable-upload(Resumable Uploads for HTTP, draft-16) <https://datatracker.ietf.org/doc/draft-ietf-httpbis-resumable-upload/>
 - Amazon S3 문서
   - 멀티파트 업로드 개요·과금·체크섬 <https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html>
   - 멀티파트 한도 <https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html>

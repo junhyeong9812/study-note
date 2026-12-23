@@ -39,7 +39,7 @@
   - 예: 상류가 연결 거부, 응답 도중 끊음·RST, 헤더가 깨짐.
   - 볼 곳: nginx `error.log`의 `connect() failed (111: Connection refused)`나 `upstream prematurely closed connection`. 상류 프로세스 생존 여부, keep-alive 수명 불일치(35번).
 - 503 Service Unavailable: 응답하는 서버가 일시적 과부하·점검으로 처리 불가다(§15.6.4). `Retry-After`를 보낼 수 있다(MAY).
-  - LB가 "건강한 대상 없음"을 503으로 표현하기도 한다(AWS ALB 문서).
+  - LB가 "요청을 넘길 대상 없음"을 503으로 표현하기도 한다(AWS ALB 문서: 등록된 대상이 없거나 모두 unused 상태일 때 등).
   - 볼 곳: 용량 지표, 헬스체크 상태, 대상 수.
 - 504 Gateway Timeout: 게이트웨이가 상류의 응답을 제때 못 받았다(§15.6.5).
   - 볼 곳: nginx `upstream timed out`, 상류 처리 시간(느린 쿼리·외부 호출), 게이트웨이 타임아웃 설정.

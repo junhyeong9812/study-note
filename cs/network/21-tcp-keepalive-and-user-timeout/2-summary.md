@@ -73,7 +73,7 @@ keepalive는 **조용할 때** 확인하고, user timeout은 **보낸 게 확인
 
 - keepalive는 소켓에 `SO_KEEPALIVE`를 켰을 때만 동작한다(tcp(7)).
 - tcp(7)도 "실제 연결 추적 장치와 앱 타임아웃은 이보다 훨씬 짧을 수 있다"고 경고한다.
-- `TCP_KEEPIDLE`·`TCP_KEEPINTVL`·`TCP_KEEPCNT`는 리눅스 전용이다. 이식성 있는 코드에서는 쓰지 말라고 적혀 있다(tcp(7)).
+- `TCP_KEEPIDLE`·`TCP_KEEPINTVL`·`TCP_KEEPCNT`는 모든 운영체제에 있는 옵션이 아니다(FreeBSD에는 같은 이름이 있다 — FreeBSD tcp(4)). tcp(7)는 이식성 있는 코드에서는 쓰지 말라고 적는다.
 
 ### 2. 왜 기본 2시간은 실무에서 쓸모없나 — 중간 장비의 idle timeout
 
@@ -82,8 +82,8 @@ keepalive는 **조용할 때** 확인하고, user timeout은 **보낸 게 확인
                                     |
   t=0      마지막 요청
   t=350s   장비가 기록 삭제  (양 끝은 모름)
-  t=7200s  첫 keepalive probe  -> 이미 늦음
   t=1000s(예시) 다음 요청 -> 장비가 모르는 연결 -> RST 또는 drop
+  t=7200s  (그 요청이 없었다면) 첫 keepalive probe  -> 이미 늦음
 ```
 
 - 중간 장비는 "조용한 연결"을 일정 시간 뒤 잊는다.
@@ -166,12 +166,12 @@ keepalive는 **조용할 때** 확인하고, user timeout은 **보낸 게 확인
 ## 쓰이는 자료구조·알고리즘
 
 - **타이머** — 연결마다 keepalive 타이머, 재전송 타이머, persist 타이머가 있다.
-  - 리눅스는 재전송·persist(zero window probe)를 한 타이머(`icsk_retransmit_timer`)에 용도를 바꿔 가며 걸고, keepalive는 별도 타이머(`icsk_keepalive_timer`)에 건다(`include/net/inet_connection_sock.h`).
+  - 리눅스는 재전송·persist(zero window probe)를 한 타이머에 용도를 바꿔 가며 걸고, keepalive는 별도 타이머에 건다. 필드 이름은 커널 판에 따라 다르다. 6.18까지는 재전송이 `icsk_retransmit_timer`, keepalive가 `struct sock`의 `sk_timer`였다. 6.19부터는 재전송이 `struct sock`의 `tcp_retransmit_timer`, keepalive가 `icsk_keepalive_timer`다(`include/net/sock.h`, `include/net/inet_connection_sock.h`).
   - `ss -o`는 이 중 하나를 골라 `on`·`persist`·`keepalive` 순서의 우선순위로 보여 준다(ss(8), `net/ipv4/inet_diag.c`). 그래서 재전송 중에는 `keepalive`가 아니라 `on`이 보인다.
   - 수십만 연결의 타이머를 다루는 구조(타이머 휠, 힙)는 [data-structure/26-timer-structures](../../data-structure/26-timer-structures/2-summary.md). [힙](../../data-structure/07-heap/2-summary.md) 참고.
 - **실패 탐지기(failure detector)** — "N번 연속 무응답이면 죽은 것으로 본다"는 규칙이다. 간격 × 횟수가 **탐지 시간**, 한 번의 무응답을 사망으로 보지 않는 것이 **오탐 방지**다(MUST-29).
   - 분산 시스템의 heartbeat 기반 실패 탐지와 같은 트레이드오프다. 빨리 잡으면 오탐이 늘고, 오탐을 줄이면 늦게 잡는다.
-- **상태 기계** — 연결 상태(19번)와 별개로 "idle → probing → dead" 작은 상태 기계가 keepalive를 돈다.
+- **상태 기계** — 연결 상태(19번)와 별개로 keepalive에는 "idle → probing → dead"라는 작은 상태 기계가 따로 돈다.
 
 ## 적용 — 풀어나가는 법
 
@@ -330,6 +330,7 @@ nstat -az TcpExtTCPKeepAlive
   - 커널 문서 nf_conntrack-sysctl — `nf_conntrack_tcp_timeout_established`(432000) <https://docs.kernel.org/networking/nf_conntrack-sysctl.html>
   - 커널 문서 snmp_counter — `TcpExtTCPKeepAlive`, `TcpExtTCPAbortOnTimeout` <https://docs.kernel.org/networking/snmp_counter.html>
   - ss(8) — `-o` 타이머(`on`·`keepalive`·`persist`) <https://man7.org/linux/man-pages/man8/ss.8.html>
+- FreeBSD tcp(4) — `TCP_KEEPIDLE`·`TCP_KEEPINTVL`·`TCP_KEEPCNT` <https://man.freebsd.org/cgi/man.cgi?query=tcp&sektion=4>
 - 런타임·라이브러리
   - Java SE 21 `jdk.net.ExtendedSocketOptions` — `TCP_KEEPIDLE`·`TCP_KEEPINTERVAL`·`TCP_KEEPCOUNT`(JDK 11) <https://docs.oracle.com/en/java/javase/21/docs/api/jdk.net/jdk/net/ExtendedSocketOptions.html>
   - Node.js `net` — `setKeepAlive`, `keepAlive`·`keepAliveInitialDelay` <https://nodejs.org/api/net.html>

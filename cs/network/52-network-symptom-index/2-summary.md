@@ -82,7 +82,7 @@
   - 이 함수를 거치는 것은 `socket()`·`connect()`·`bind()` 같은 호출이다. `accept()` 실패는 `Net.c`가 errno 문자열로 `IOException`을 바로 던진다.
 - 읽기 쪽은 `SocketDispatcher.c`가 `ECONNRESET`·`EPIPE`를 `ConnectionResetException`으로 바꾸고, `NioSocketImpl`이 이를 `SocketException("Connection reset")`으로 다시 던진다.
 - 쓰기 쪽은 `IOUtil.c`의 `convertReturnVal`이 errno 문자열("Broken pipe", "Connection reset by peer")로 `IOException`을 만들고, `NioSocketImpl`이 같은 메시지의 `SocketException`으로 바꾼다(`asSocketException`).
-- 이것은 `java.net.Socket`이 NIO 기반 구현을 쓰는 JDK(JEP 353, JDK 13부터)의 경로다. JDK 8 같은 옛 구현은 매핑이 다를 수 있다 [?].
+- 이것은 `java.net.Socket`이 NIO 기반 구현을 쓰는 JDK(JEP 353, JDK 13부터)의 경로다. JDK 8의 옛 구현은 connect의 매핑이 일부 다르다. `EADDRNOTAVAIL`을 `BindException`이 아니라 `NoRouteToHostException`으로 올린다. `EADDRINUSE`·`EACCES`는 따로 가르지 않아 `SocketException`이 된다(jdk8u `PlainSocketImpl.c` `socketConnect`). `ECONNREFUSED`·`ETIMEDOUT`·`EHOSTUNREACH`는 같다.
 - Node는 시스템 에러의 errno 이름을 `err.code` 문자열로 그대로 싣는다. Node `errors` 문서 "Common system errors" 목록에는 `EADDRINUSE`·`ECONNREFUSED`·`ECONNRESET`·`EMFILE`·`EPIPE`·`ETIMEDOUT`·`ENOTFOUND`가 있다. `EHOSTUNREACH`·`EADDRNOTAVAIL`은 그 목록에 없고 errno 이름 규칙을 따른 것이다. `ECONNREFUSED`·`ENOTFOUND`는 이 노트 작성 환경(Node 18)에서 재현했다.
 
 ### 2. 연결 수립(connect) 단계의 증상
@@ -501,9 +501,11 @@ curl -sv -o /dev/null -w 'dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_
   - `src/java.base/unix/native/libnio/ch/Net.c` `handleSocketErrorWithMessage` — errno → 예외 클래스 <https://github.com/openjdk/jdk/blob/master/src/java.base/unix/native/libnio/ch/Net.c>
   - `src/java.base/unix/native/libnio/ch/SocketDispatcher.c` · `sun/nio/ch/NioSocketImpl.java` — 읽기의 "Connection reset"
   - JEP 353 "Reimplement the Legacy Socket API"(JDK 13) <https://openjdk.org/jeps/353>
+  - jdk8u `jdk/src/solaris/native/java/net/PlainSocketImpl.c` `socketConnect` — 옛 구현의 connect errno → 예외(`EADDRNOTAVAIL` → `NoRouteToHostException`) <https://github.com/openjdk/jdk8u/blob/master/jdk/src/solaris/native/java/net/PlainSocketImpl.c>
 - Node.js `errors` — Common system errors <https://nodejs.org/api/errors.html> · `dns` — 오류 코드 상수 <https://nodejs.org/api/dns.html>
 - DNS: RFC 1035 §4.1.1(RCODE) <https://www.rfc-editor.org/rfc/rfc1035> · RFC 2308(부정 캐시, §2.2 NODATA) <https://www.rfc-editor.org/rfc/rfc2308> · RFC 8914(Extended DNS Errors) <https://www.rfc-editor.org/rfc/rfc8914>
 - TLS: RFC 8446 §6 alert 목록·번호 <https://www.rfc-editor.org/rfc/rfc8446>
+  - 2026년 7월에 RFC 9846이 대체했다. 이 노트가 쓴 alert의 이름·번호와 절 번호(§6)는 그대로다 <https://www.rfc-editor.org/rfc/rfc9846>
 - HTTP: RFC 9110 §15.6.3(502)·§15.6.4(503)·§15.6.5(504) <https://www.rfc-editor.org/rfc/rfc9110>
 - nginx 소스 `src/http/ngx_http_upstream.c` — 상류 오류 로그 문자열, `ngx_http_upstream_next`의 504/502 선택 <https://github.com/nginx/nginx/blob/master/src/http/ngx_http_upstream.c> · `src/os/unix/ngx_recv.c` — `recv() failed`
 - 작성 환경 재현(2026-09-30, Linux 7.0 커널, Python 3, Node 18): `ECONNREFUSED`, RST 뒤 `ECONNRESET` → `EPIPE`, bind `EADDRNOTAVAIL`, `EMFILE`, Node `ENOTFOUND`·`ESERVFAIL`, `dig`의 SERVFAIL + EDE 9

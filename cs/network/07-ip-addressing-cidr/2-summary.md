@@ -121,6 +121,8 @@ MAC 주소는 "어느 장비인가"만 말해 준다.\
   192.0.2.0/24       문서용 (TEST-NET-1)                RFC 6890
 ```
 
+  - *CGN(Carrier-Grade NAT)*: 가입자 여럿이 같은 IPv4 주소를 나눠 쓰게 하는 NAT다. 가입자가 아니라 통신사가 운영한다(RFC 6888 §2). `100.64.0.0/10`은 CGN 장비와 가입자 장비를 잇는 구간에 쓰라고 떼어 둔 대역이다(RFC 6598).
+
 - 사설 대역은 인터넷에서 의미가 없다. 그래서 조직 밖으로 경로를 광고하지 않고, 받으면 걸러야 한다(RFC 1918 §3).
 - 사설 대역은 누구나 쓰므로 **조직끼리 합치거나 VPN으로 이으면 겹치기 쉽다.** 장애 시나리오 1·2의 뿌리다.
 - `172.16.0.0/12`는 `172.16`부터 `172.31`까지다. 도커 기본 풀의 `172.17.0.0/16`도 이 안에 있다.
@@ -257,7 +259,7 @@ docker network inspect bridge --format '{{json .IPAM.Config}}'   # 도커 기본
   - 도커는 기본 주소 풀의 첫 대역 `172.17.0.0/16`을 쓴다(Docker "Networking overview" 기본 풀).
   - 이 경로는 기본 경로(`0.0.0.0/0`)보다 프리픽스가 길다. 그래서 사내 서버로 가야 할 패킷이 도커 브리지로 빨려 들어간다(최장 접두사 매칭, 08번).
 - **대처**
-  - `/etc/docker/daemon.json`의 `bip`(기본 브리지 대역)와 `default-address-pools`(새 네트워크 대역)를 사내 대역과 겹치지 않게 바꾸고 도커를 재시작한다(Docker bridge 문서).
+  - `/etc/docker/daemon.json`의 `bip`(기본 브리지 대역)와 `default-address-pools`(새 네트워크 대역)를 사내 대역과 겹치지 않게 바꾸고 도커를 재시작한다(`bip`는 Docker "Bridge network driver", `default-address-pools`는 "Networking overview").
   - 새 개발자 PC·CI 러너 이미지에 이 설정을 기본으로 넣는다.
 
 ### 3. 서브넷 주소가 바닥난다
@@ -304,6 +306,7 @@ docker network inspect bridge --format '{{json .IPAM.Config}}'   # 도커 기본
   - RFC 4632 — CIDR. §3.1 프리픽스 표기, §4 집약 <https://www.rfc-editor.org/rfc/rfc4632>
   - RFC 1918 — 사설 대역 3개, §3 외부로 경로를 광고하지 않음 <https://www.rfc-editor.org/rfc/rfc1918>
   - RFC 6598 — `100.64.0.0/10` 공유 주소 <https://www.rfc-editor.org/rfc/rfc6598>
+  - RFC 6888 §2 — CGN의 뜻(가입자 여럿이 같은 IPv4 주소를 나눠 씀) <https://www.rfc-editor.org/rfc/rfc6888>
   - RFC 3927 — `169.254/16` 링크 로컬, §2.1 선택 범위 <https://www.rfc-editor.org/rfc/rfc3927>
   - RFC 6890 — 특수 목적 주소 레지스트리(0/8, 127/8, 192.0.2.0/24·203.0.113.0/24 문서용, 255.255.255.255) <https://www.rfc-editor.org/rfc/rfc6890>
   - RFC 3021 — `/31` 점대점 링크 <https://www.rfc-editor.org/rfc/rfc3021>
@@ -316,7 +319,7 @@ docker network inspect bridge --format '{{json .IPAM.Config}}'   # 도커 기본
   - "How VPC peering connections work" — 겹치는 CIDR 불가("Overlapping CIDR blocks" 항목) <https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html>
   - "Access instance metadata" — `169.254.169.254` <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html>
 - Docker 문서
-  - "Networking overview" — 기본 주소 풀(`172.17.0.0/16`부터) <https://docs.docker.com/engine/network/>
+  - "Networking overview" — 기본 주소 풀(`172.17.0.0/16`부터), `daemon.json`의 `default-address-pools` <https://docs.docker.com/engine/network/>
   - "Bridge network driver" — `daemon.json`의 `bip`, `fixed-cidr` <https://docs.docker.com/engine/network/drivers/bridge/>
 - Node.js `net.BlockList` <https://nodejs.org/api/net.html>
 - Linux `net/ipv4/route.c` `ip_route_output_key_hash_rcu()` — 목적지 0이면 루프백으로 보냄 <https://github.com/torvalds/linux/blob/master/net/ipv4/route.c>

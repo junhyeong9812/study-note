@@ -41,7 +41,7 @@ TCP는 받았다는 확인(ACK)이 와야 더 보낼 수 있다.\
 ```
 
 - **처리 지연(d_proc)**: 헤더를 보고, 비트 오류를 검사하고, 어디로 보낼지 정하는 시간.
-- **큐잉 지연(d_queue)**: 출력 링크가 바빠서 큐에서 기다리는 시간. 그때그때 트래픽에 따라 0에서 매우 크게까지 변한다.
+- **큐잉 지연(d_queue)**: 출력 링크가 바빠서 큐에서 기다리는 시간. 그때그때 트래픽에 따라 0일 수도, 매우 클 수도 있다.
 - **전송 지연(d_trans)**: 패킷의 모든 비트를 링크에 밀어 넣는 시간. 패킷 길이 L ÷ 링크 속도 R.
 - **전파 지연(d_prop)**: 비트 하나가 선로를 따라 이동하는 시간. 거리 ÷ 전파 속도.
 - HPBN도 같은 넷(propagation·transmission·processing·queuing)으로 나눈다.
@@ -128,11 +128,11 @@ TCP 송신자는 한 RTT 동안 최대 **윈도**만큼만 보낼 수 있다.
 
 ### 대역폭보다 지연이 문제인 경우가 많다
 
-- 작은 요청을 많이 주고받는 웹 트래픽은 대부분 RTT에 묶인다.
+- 작은 요청을 많이 주고받는 웹 트래픽의 응답 시간은 대부분 RTT에 따라 정해진다.
 - HPBN은 "대부분의 웹사이트에서 성능 병목은 대역폭이 아니라 지연"이라고 적는다.
 - 이유
   - 연결 수립(TCP 1 RTT, TLS 1~2 RTT)부터 RTT 단위로 비용이 든다.
-  - 혼잡 윈도는 작게 시작해서 RTT마다 커진다(18번). 짧은 전송은 창이 다 커지기 전에 끝난다.
+  - 혼잡 윈도는 작게 시작해서 RTT마다 커진다(18번). 짧은 전송은 윈도가 다 커지기 전에 끝난다.
   - 응용이 순차로 여러 번 왕복하면 그 수만큼 RTT가 곱해진다.
 
 ### bufferbloat — 큐가 너무 커서 생기는 지연
@@ -178,7 +178,7 @@ iperf3 -c db.us-east.example.com -t 10          # 클라이언트 -> 서버
 iperf3 -c db.us-east.example.com -t 10 -R       # 서버 -> 클라이언트 (-R 역방향)
 ```
 
-- iperf3의 `-w`는 양쪽 소켓 버퍼(=윈도) 크기를 정한다. 값을 바꿔 가며 처리량이 윈도에 묶였는지 확인할 수 있다(iperf3 문서).
+- iperf3의 `-w`는 양쪽 소켓 버퍼(=윈도) 크기를 정한다. 값을 바꿔 가며 처리량이 윈도 크기를 따라 달라지는지 확인할 수 있다(iperf3 문서).
 
 ### 2. 연결 하나의 상태를 본다
 
@@ -204,7 +204,7 @@ bdpBytes(1e9, 1);     // 125,000 바이트 ≈ 125 KB  (예시: 같은 리전, 1
 - 리눅스는 기본으로 수신 버퍼를 자동 조절한다(`tcp_moderate_rcvbuf`, 기본 켜짐). 상한은 `tcp_rmem`의 세 번째 값이다(ip-sysctl).
   - `tcp_rmem` 최대 기본값은 메모리 크기에 따라 131072바이트~32MB 사이다(Linux 6.16부터. 6.15까지는 131072바이트~6MB, ip-sysctl).
   - 송신 쪽 `tcp_wmem` 최대 기본값은 64K~4MB 사이다(ip-sysctl).
-- 앱이 `SO_RCVBUF`를 직접 설정하면 그 소켓의 자동 조절이 **꺼진다**(ip-sysctl `tcp_rmem`). 작은 값을 박아 두면 고BDP 경로에서 처리량이 묶인다.
+- 앱이 `SO_RCVBUF`를 직접 설정하면 그 소켓의 자동 조절이 **꺼진다**(ip-sysctl `tcp_rmem`). 작은 값으로 고정해 두면 고BDP 경로에서 처리량이 그 버퍼 크기를 넘지 못한다.
 - 64 KiB보다 큰 윈도가 필요하면 버퍼 크기를 **연결 전에** 정해야 한다. window scale이 SYN에서 정해지기 때문이다.
 
 ```java
@@ -239,7 +239,7 @@ s.connect(new InetSocketAddress(host, port), 3_000);
 - **원인**: 처리량 ≤ 윈도 / RTT다. 윈도가 BDP보다 작다.
   - 앱이 `SO_RCVBUF`를 작게 고정해 자동 조절이 꺼졌다.
   - `tcp_rmem`·`rmem_max` 상한이 작다.
-  - 중간 장비가 window scale 옵션을 지워 윈도가 64 KiB에 묶였다.
+  - 중간 장비가 window scale 옵션을 지워 윈도가 64 KiB를 넘지 못한다.
 - **대처**
   - `SO_RCVBUF` 고정을 없애 자동 조절에 맡기거나, BDP 이상으로 연결 전에 설정한다.
   - `tcp_rmem`/`tcp_wmem`의 최대값을 BDP 이상으로 올린다.
@@ -262,7 +262,7 @@ s.connect(new InetSocketAddress(host, port), 3_000);
 
 - **현상**: 대역폭을 10배로 늘렸는데 API p50 응답 시간이 거의 안 줄었다.
 - **보이는 형태**: 요청·응답이 작다(수 KB). 트레이스에 원격 호출이 순차로 여러 번 있다.
-- **원인**: 작은 전송은 전송 지연이 아니라 RTT(전파·연결 수립·왕복 횟수)가 지배한다. HPBN이 말하는 "지연이 병목"인 경우다.
+- **원인**: 작은 전송에서는 전송 지연이 아니라 RTT(전파·연결 수립·왕복 횟수)가 응답 시간의 대부분을 차지한다. HPBN이 말하는 "지연이 병목"인 경우다.
 - **대처**: 왕복 수를 줄인다. 배치 호출, 연결 재사용(keep-alive, HTTP/2), 데이터 지역화(같은 리전·CDN)를 쓴다.
 
 ### 4. 이용률이 높아지자 지연이 갑자기 튄다
@@ -298,12 +298,12 @@ s.connect(new InetSocketAddress(host, port), 3_000);
   - RFC 6298 §2 — SRTT/RTTVAR EWMA(α=1/8, β=1/4) <https://www.rfc-editor.org/rfc/rfc6298>
   - RFC 7567 — 버퍼는 버스트 흡수용, tail drop의 문제, AQM SHOULD <https://www.rfc-editor.org/rfc/rfc7567>
   - RFC 8290 — FQ-CoDel, target 5 ms, interval 100 ms <https://www.rfc-editor.org/rfc/rfc8290>
+  - RFC 9438 §1 — CUBIC이 리눅스·Windows·Apple의 기본 혼잡 제어 <https://www.rfc-editor.org/rfc/rfc9438>
 - Linux 문서
   - ip-sysctl `tcp_rmem`·`tcp_wmem`(SO_RCVBUF/SO_SNDBUF 설정 시 자동 조절 꺼짐)·`tcp_moderate_rcvbuf`·`tcp_window_scaling` <https://docs.kernel.org/networking/ip-sysctl.html>
     - `tcp_rmem` 최대 기본값: v6.15 문서 "between 131072 and 6MB", v6.16 문서 "between 131072 and 32MB"
   - sysctl net — `rmem_max`(v6.18 문서부터 "Default: 4194304"), `default_qdisc`(pfifo_fast) <https://docs.kernel.org/admin-guide/sysctl/net.html>
   - Linux 소스 `net/core/sock.c` — v6.18 `sysctl_rmem_max = 4 << 20`, v6.17 `= SK_RMEM_MAX`(`include/net/sock.h`)
-- RFC 9438 §1 — CUBIC이 리눅스·Windows·Apple의 기본 혼잡 제어 <https://www.rfc-editor.org/rfc/rfc9438>
   - socket(7) `SO_RCVBUF`(커널이 2배로 잡음) · tcp(7) 버퍼는 listen/connect 전에 설정 <https://man7.org/linux/man-pages/man7/tcp.7.html>
   - ss(8) `-i`의 `rtt`, `cwnd`, `send` <https://man7.org/linux/man-pages/man8/ss.8.html>
 - iperf3 옵션 `-c`, `-t`, `-R`, `-w`, `-P` <https://software.es.net/iperf/invoking.html>

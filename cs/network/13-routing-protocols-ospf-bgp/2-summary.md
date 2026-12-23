@@ -91,7 +91,7 @@ OSPF가 링크 상태, RIP이 거리 벡터, BGP가 경로 벡터다.
 - RIP은 거리 16을 "무한(도달 불가)"으로 쓴다(RFC 2453 §3.4.1). 그래서 RIP 망의 지름은 15홉까지다.
 - 위처럼 서로 잘못된 값을 주고받으며 16까지 올라가는 문제를 **counting to infinity**라 한다(RFC 2453 §3.4.2).
 - 완화책이 **split horizon**이다. 어떤 이웃에게서 배운 경로는 그 이웃에게 다시 알리지 않는다(RFC 2453 §3.4.3). poisoned reverse는 한 걸음 더 나가 그 이웃에게 "무한"으로 알린다.
-- RIP은 업데이트를 30초마다 보낸다(RFC 2453 §3.1). 그래서 수렴이 느리다.
+- RIP은 업데이트를 30초마다 보낸다(RFC 2453 §3.8). 그래서 수렴이 느리다.
 
 ### 경로 벡터 — BGP
 
@@ -153,11 +153,11 @@ BGP로 배운 경로도 포워딩 테이블에 들어가면 같은 규칙을 탄
 ## 쓰이는 자료구조·알고리즘
 
 - **다익스트라** — OSPF의 최단 경로 트리 계산(RFC 2328 §16.1). 우선순위 큐로 가장 가까운 노드부터 확정한다. [algorithm/14-dijkstra](../../algorithm/14-dijkstra/2-summary.md)
-- **벨만-포드** — 거리 벡터의 식 `D(x,y) = min_v { c(x,v) + D(v,y) }`를 라우터마다 분산으로 반복한다(RFC 2453 §3.1). [algorithm/15-bellman-floyd](../../algorithm/15-bellman-floyd/2-summary.md)
+- **벨만-포드** — 거리 벡터의 식 `D(x,y) = min_v { c(x,v) + D(v,y) }`를 라우터마다 분산으로 반복한다(RFC 2453 §3.4). [algorithm/15-bellman-floyd](../../algorithm/15-bellman-floyd/2-summary.md)
 - **그래프** — LSDB는 가중 그래프다. 링크 비용이 간선 가중치다. [data-structure/08-graph](../../data-structure/08-graph/2-summary.md)
 - **트라이(LPM)** — 계산 결과는 포워딩 테이블에 들어가 최장 접두사 매칭으로 조회된다. [data-structure/20-radix-trie](../../data-structure/20-radix-trie/2-summary.md)
 - **상태 기계** — OSPF 이웃 상태(Down → Init → 2-Way → ExStart → Exchange → Loading → Full), BGP 세션 FSM.
-- **RIB 단계** — BGP는 Adj-RIB-In(이웃별로 받은 것) → Loc-RIB(고른 것) → Adj-RIB-Out(이웃별로 보낼 것)으로 나눠 둔다(RFC 4271 §1.1·§3.1).
+- **RIB 단계** — RIB(Routing Information Base)는 라우터가 가진 경로 정보의 모음이다. BGP는 Adj-RIB-In(이웃별로 받은 것) → Loc-RIB(고른 것) → Adj-RIB-Out(이웃별로 보낼 것)으로 나눠 둔다(RFC 4271 §1.1·§3.2).
 
 링크 상태와 거리 벡터의 차이를 코드로 보면 이렇다(TypeScript, 개념 예시).
 
@@ -246,7 +246,7 @@ vtysh -c 'show bgp summary'          # BGP 세션이 Established인가, 받은 �
 
 - **현상**: 모든 서비스가 한꺼번에 사라진다. DNS 조회부터 실패한다.
 - **보이는 형태**
-  - 외부에서 권한 DNS 서버 주소로 가는 경로가 없다. 공용 리졸버는 SERVFAIL을 준다.
+  - 외부에서 권한 DNS 서버 주소로 가는 경로가 없다. 공용 리졸버는 SERVFAIL(이름 서버 쪽 문제로 질의를 처리하지 못했다는 DNS 응답 코드, RFC 1035 §4.1.1)을 준다.
   - 사용자 앱이 재시도하며 공용 리졸버의 질의량이 평소의 30배로 뛰었다(Cloudflare 관측).
 - **원인** (Meta 엔지니어링 블로그)
   - 정기 작업 중 백본 용량을 점검하려던 명령이 백본 연결 전체를 끊었다. 이를 막아야 할 감사 도구에 버그가 있었다.
@@ -309,7 +309,7 @@ vtysh -c 'show bgp summary'          # BGP 세션이 Established인가, 받은 �
   - RFC 2328 OSPF Version 2 <https://www.rfc-editor.org/rfc/rfc2328>
     - §3.1 backbone(Area 0) · §8.2 패킷 수신 검사(area·인증) · §10.5 Hello 수신 조건 · §10.6 DD 패킷의 Interface MTU 검사
     - §13 flooding · §16.1 최단 경로 트리(다익스트라) · 부록 C.3 HelloInterval(LAN 예시 10초)·RouterDeadInterval(배수, 예: 4)
-  - RFC 2453 RIP Version 2 — §3.1 벨만-포드·30초 업데이트, §3.4.1 무한 = 16, §3.4.2 counting to infinity(직접 연결 망 메트릭 1 예), §3.4.3 split horizon <https://www.rfc-editor.org/rfc/rfc2453>
+  - RFC 2453 RIP Version 2 — §3.1 벨만-포드 기반, §3.4 거리 벡터의 식, §3.8 30초 업데이트, §3.4.1 무한 = 16, §3.4.2 counting to infinity(직접 연결 망 메트릭 1 예), §3.4.3 split horizon <https://www.rfc-editor.org/rfc/rfc2453>
   - RFC 1812 Requirements for IP Version 4 Routers — §5.2.4.3 Longest Match <https://www.rfc-editor.org/rfc/rfc1812>
   - RFC 4271 BGP-4 <https://www.rfc-editor.org/rfc/rfc4271>
     - §4 메시지 4종 · §4.4 KEEPALIVE(Hold Time의 1/3) · §5.1.2 AS_PATH

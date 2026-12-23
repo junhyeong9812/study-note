@@ -28,7 +28,7 @@ TCP는 데이터를 보내기 전에 양쪽이 먼저 합의해야 할 것이 �
 리눅스는 accept 큐가 차면 새 SYN을 거절하지 않고 **버린다**. 클라이언트는 재전송하느라 느려진다.
 
 실무 예:
-- 배포 직후 트래픽이 몰려 connect가 1초, 2초, 3초씩 걸린다(리눅스 6.5+ 클라이언트 기준, 아래 표). 서버 로그에는 아무것도 없다.
+- 배포 직후 트래픽이 몰려 connect가 1초, 2초, 3초씩 걸린다(리눅스 6.5+ 클라이언트 기준. 간격은 아래 "클라이언트 쪽 — connect가 끝나는 세 가지 방법"에서 푼다). 서버 로그에는 아무것도 없다.
 - 방화벽이 막은 포트로 connect하면 에러 없이 2분 넘게 멈춘다.
 - 서버 프로세스가 죽은 포트로 connect하면 바로 `Connection refused`가 난다.
 
@@ -160,7 +160,7 @@ RFC 9293은 3-way handshake의 **주된 이유**를 "오래된 중복 SYN이 혼
 
   - *SYN cookie*: SYN 큐에 상태를 저장하지 않고, 필요한 정보를 SYN-ACK의 시퀀스 번호에 암호학적으로 담는 기법이다. 마지막 ACK의 확인 번호로 상태를 복원한다(RFC 4987 §3.6).
     - 대가: 시퀀스 번호에 담을 자리가 좁아 일부 TCP 옵션을 잃을 수 있다(RFC 4987 §3.6). 리눅스는 타임스탬프 필드에 윈도 스케일·SACK 정보를 담아 보완한다(Cloudflare).
-    - tcp(7)은 SYN cookie를 "최후 수단"이라 부르고, 과부하 서버의 튜닝 수단으로 쓰지 말라고 적는다.
+    - tcp(7)은 SYN cookie를 "최후 수단"이라 부르고, 과부하 서버의 튜닝 수단으로 쓰지 말라고 적는다. 까닭으로 TCP 프로토콜 위반이고 TCP 확장 같은 다른 부분과 충돌한다는 점을 든다. 대안으로는 `tcp_max_syn_backlog`·`tcp_synack_retries`·`tcp_abort_on_overflow`를 보라고 한다.
 
 ### 클라이언트 쪽 — connect가 끝나는 세 가지 방법
 
@@ -171,7 +171,7 @@ RFC 9293은 3-way handshake의 **주된 이유**를 "오래된 중복 SYN이 혼
   즉시 실패                    서버 호스트가 RST로 응답 (그 포트에 listen 없음)   ECONNREFUSED
                                                                               Java ConnectException "Connection refused"
   오래 멈췄다 실패              SYN에 아무 응답 없음 (방화벽 DROP·호스트 다운)     ETIMEDOUT
-                              -> SYN 재전송 tcp_syn_retries(기본 6)번 (+ 6.5+는 선형 4번)   Java ConnectException "timed out"
+                              -> SYN 재전송 tcp_syn_retries(기본 6)번 (+ 6.5+는 선형 4번)   Java ConnectException "Connection timed out"
                               -> 약 131초 뒤 포기 (6.5+ 기본, ip-sysctl) / 6.5 이전 약 127초 (tcp(7))
 ```
 
@@ -319,7 +319,7 @@ sysctl net.core.somaxconn net.ipv4.tcp_max_syn_backlog net.ipv4.tcp_syncookies \
 
 - **현상**: 정상 사용자의 연결이 느리거나 실패한다. 서버 CPU는 여유가 있다.
 - **보이는 형태**
-  - 커널 로그: `TCP: request_sock_TCP: Possible SYN flooding on port <주소>:<포트>. Sending cookies.` 형태다. `TCP: `는 tcp_input.c의 `pr_fmt`, `request_sock_TCP`는 request sock 슬랩 이름이다(net/ipv4/tcp_input.c `tcp_syn_flood_action`, 현재 master 기준).
+  - 커널 로그: `TCP: request_sock_TCP: Possible SYN flooding on port <주소>:<포트>. Sending cookies.` 형태다. `TCP: `는 tcp_input.c의 `pr_fmt`, `request_sock_TCP`는 request sock 슬랩 이름이다(net/ipv4/tcp_input.c `tcp_syn_flood_action`, 현재 master 기준). 슬랩은 커널이 같은 종류의 객체를 모아 두는 할당 캐시이고, request sock은 SYN 큐의 요청 하나를 담는 객체다.
   - `ss -tan state syn-recv` 개수가 폭증한다.
   - `TcpExtSyncookiesSent`가 오른다.
 - **원인**: 위조 출발지로 SYN만 대량으로 보내 SYN 큐를 채운다. 마지막 ACK는 오지 않는다(RFC 4987).

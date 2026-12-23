@@ -132,6 +132,7 @@ RFC 7323의 Window Scale 옵션이 이 한계를 푼다.
 ```
 
 - 리눅스는 수신 버퍼를 자동으로 키운다(`tcp_moderate_rcvbuf` 기본 켜짐, tcp(7)).
+  - 위 그림의 max 기본값 상한 32MB는 리눅스 6.16부터의 값이다. 6.15까지의 커널 문서는 6MB로 적는다(ip-sysctl `tcp_rmem`).
 - 앱이 `SO_RCVBUF`를 직접 설정하면 그 소켓의 자동 튜닝이 꺼진다(ip-sysctl `tcp_rmem`).
   - 작은 값을 박아 두면 고BDP 경로에서 처리량이 묶인다.
 - 커널은 `SO_RCVBUF`로 준 값을 두 배로 잡는다. 관리용 오버헤드 몫이다(socket(7)).
@@ -243,7 +244,7 @@ tcpdump -ni eth0 'host 10.0.0.7 and tcp[14:2] = 0'     # TCP 헤더 Window 필�
 nstat -az TcpExtTCPToZeroWindowAdv TcpExtTCPFromZeroWindowAdv
 ```
 
-- `tcp[14:2] = 0` 필터는 SYN이 아닌 세그먼트의 스케일 전 필드값이다. 스케일이 있어도 0은 0이다.
+- `tcp[14:2]`는 스케일을 곱하기 전의 헤더 필드값이다. 스케일이 있어도 0은 0이므로 이 필터로 zero window를 잡을 수 있다.
 
 ## 장애 시나리오와 대처
 
@@ -322,7 +323,7 @@ nstat -az TcpExtTCPToZeroWindowAdv TcpExtTCPFromZeroWindowAdv
 - Linux
   - tcp(7) — `tcp_window_scaling`, `tcp_moderate_rcvbuf`, `tcp_adv_win_scale`(6.6부터 폐기, ip-sysctl), 버퍼는 listen/connect 전에 설정, `TCP_USER_TIMEOUT`(zero window 포함) <https://man7.org/linux/man-pages/man7/tcp.7.html>
   - socket(7) — `SO_RCVBUF` 값 두 배 <https://man7.org/linux/man-pages/man7/socket.7.html>
-  - 커널 문서 ip-sysctl `tcp_rmem`(기본값, `SO_RCVBUF`가 자동 튜닝을 끔) <https://docs.kernel.org/networking/ip-sysctl.html>
+  - 커널 문서 ip-sysctl `tcp_rmem`(기본값 — max의 상한은 6.16부터 32MB, 6.15까지 6MB · `SO_RCVBUF`가 자동 튜닝을 끔) <https://docs.kernel.org/networking/ip-sysctl.html>
   - 커널 문서 snmp_counter — `TcpExtTCPToZeroWindowAdv` <https://docs.kernel.org/networking/snmp_counter.html>
   - ss(8) — `persist` 타이머, `wscale` <https://man7.org/linux/man-pages/man8/ss.8.html>
   - net/ipv4/tcp_timer.c `tcp_keepalive_timer` — 미확인·미전송 데이터가 있으면 keepalive probe 생략 <https://github.com/torvalds/linux/blob/master/net/ipv4/tcp_timer.c>
