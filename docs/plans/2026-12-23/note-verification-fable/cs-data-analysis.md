@@ -563,3 +563,93 @@
 - `26-bayesian-thinking` 의 "연구 가설"(묶음 02 가 적어 둔 것)과 `27-da-symptom-index` 의 "하루 앞"(묶음 04 가 적어 둔 것)은 아직 그대로다. `23` 의 "몇 일"은 이번에 고쳤다.
 - `27` 이 22 · 23 · 24 · 25 의 수(0.622 · 0.003 · 12회 → 5회 · 28.6 · −0.676 따위)를 다시 적는다면 이 묶음의 출력과 대조한다 — 넷 다 다시 계산해 맞은 값이다.
 - 글에 실험 코드가 "핵심"만 있어도, 설정 문장의 수(표준편차 · 표본 크기 · 시드)와 "목록마다 차례로 뽑기"를 어림해 짜면 글자까지 같은 출력이 나오는 일이 많다 — 한두 가지 차례를 돌려 보고 그래도 안 맞으면 "확인하지 못함"으로 적는다.
+
+## 묶음 06 (2026-12-23 · 기준 `bc4f44b`)
+
+이 영역의 남은 세 주제다(26 · 27 · 28). 셋 다 `4-study.md` 가 없다(주제마다 세 파일 + `metadata.md`).
+
+묶음에 두루 쓴 출처(전부 2026-12-23 에 받음 · 원문은 저장소에 싣지 않았다):
+
+| 줄임 | 출처 |
+|---|---|
+| TB | <https://allendowney.github.io/ThinkBayes2/> 의 차례 · `chap04.html` · `chap11.html` · `chap18.html` |
+| ASA | 묶음 02 와 같은 파일(<https://www.amstat.org/docs/default-source/amstat-documents/p-valuestatement.pdf>) |
+| OS-tex | 묶음 01 과 같은 파일(OpenIntro 4판 5장의 원본 `.tex`) |
+| BDA3 | <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>(5장) |
+| PY-r | <https://docs.python.org/3.12/library/random.html> |
+| PG-dt | 묶음 04 와 같은 파일(<https://www.postgresql.org/docs/17/functions-datetime.html>) |
+| FJ | 묶음 03 과 같은 파일(Fabijan 외 KDD 2019 저자판 PDF) |
+| SQ | OpenAlex API `api.openalex.org/works/doi:10.1086/269085`(Squire 1988 의 초록 · 권 · 쪽) |
+| NA | <https://www.archives.gov/electoral-college/1936> |
+| WP | Wikipedia "The Literary Digest" 의 지금 판(2026-11-25)과 2026-05-30 판(`oldid=1356817583`)의 원문(wikitext) · 판 목록(API) |
+| LZ | <https://gking.harvard.edu/files/gking/files/0314policyforumff.pdf>(Lazer 외 2014) |
+| HAP | 글이 단 Internet Archive 사본(Herndon · Ash · Pollin 2013, PERI WP 322) |
+| PHE | <https://www.gov.uk/government/news/phe-statement-on-delayed-reporting-of-covid-19-cases> |
+
+실행: Python 3.12.3 으로 다시 돌렸다. 글자까지 같은 수가 나온 것 — 26 의 베타-이항 실험(시드 26 을 A · B · C 에 이어 쓰면 신용구간 셋 [0.552, 0.975] · [0.870, 0.923] · [0.738, 0.987]) · 평탄 사전 셋 · Beta(9,2) 의 정확한 분위수 0.555 · 0.975 · 격자 근사 0.8182 · 0.9000 · 디리클레 별점 셋 · 세 가게 SQL 의 손계산(4.608 · 4.698 · 4.643 · 4.600) · 단측 p 0.0827 · 0.0291 / 27 의 (1) · (2) · (3) · (6) 과 0 · 1 로 된 1만 건의 p99 두 정의 / 28 의 `digest_sim.py`(층 → 지지 후보 차례로 한 사람씩 뽑으면 n = 349,373 · 83,514 와 네 줄이 글자까지 같다) · `rr_table2.py` 의 다섯 줄. PostgreSQL · Java 21 실험은 다시 돌리지 못해 읽어서 대조했다.
+
+### 26-bayesian-thinking
+
+본 것: `2-summary.md` 262줄 · `1-question.md` 18줄 · `3-answer.md` 63줄.
+
+대조해 맞은 것: Think Bayes 2판의 장 · 절 번호(4장 Estimating Proportions · 18장 Conjugate Priors · 18.4 Binomial Likelihood · 18.6 The Dirichlet Distribution · 11.9 Dependence and Independence) · 18.4 의 "the conjugate prior of the binomial distribution, which is the beta distribution. The beta distribution is bounded between 0 and 1, so it works well for representing the distribution of a probability" · 11.9 의 "In general, you cannot construct a joint distribution from two marginal distributions, but in the special case where the distributions are independent, you can"(TB) · OpenIntro 5.2.2 가 "Constructing a 95% confidence interval" · 5.2.5 가 "Interpreting confidence intervals" 이고 5.2.5 의 "Making a probability interpretation is a common error"(OS-tex) · BDA3 5.1 의 "sometimes called empirical Bayes, can be viewed as an approximation to the complete hierarchical Bayesian analysis"(BDA3) · ASA 발표문의 날짜(March 7, 2016)(ASA) · `random.betavariate` 와 `statistics.NormalDist` 가 3.12 문서에 있다(PY-r) · 베타 분산의 식과 0.0082 · 0.0192 · CDF `x⁹(10 − 9x)` · 가중 평균 식 · 머리 그림의 4.58 · 4.35 · 4.23 · "0.08점만 움직였다"(4.227 − 4.15) · Java 출력 0.8182 · 0.8980(손계산) · 사이트 평균 4.192 에서의 4.581 · 4.379 · 4.266.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:137 · `3-answer.md`:56 | 사실 | "p값은 연구 가설이 참일 확률을 재지 않는다" → "p값은 살펴보는 가설이 참일 확률을 재지 않는다"(두 곳) | ASA: "P-values do not measure the probability that the studied hypothesis is true". 묶음 02 가 09 에서 같은 줄을 같은 꼴로 고쳤다 — "연구 가설"은 흔히 대립가설을 가리켜 원문보다 좁고, 이 줄이 부정하는 "B가 나쁠 확률 8.3%"는 귀무 쪽의 확률이라 좁은 뜻으로는 맞물리지 않는다 | 고침 |
+| `2-summary.md`:90 · 242 | 이해 | "**사후 분포라는 가정 아래에서** 성립한다" → "**사전과 모형을 받아들인다는 가정 아래에서** 성립한다" · 핵심 문장의 "사후 분포라는 가정 아래에서의 말이다" → "사전과 모형을 받아들인다는 가정 아래에서의 말이다" | 사후 분포는 계산의 결과이지 가정이 아니다. 가정은 사전과 모형이고, 정답 9 가 그렇게 적는다("사전과 모형을 받아들인다는 조건 아래에서의 확률") · 4절의 해석 줄도 "사전과 모형을 받아들이면"이다 | 고침 |
+| `2-summary.md`:254 | 낡음 | ASA 발표문의 주소 `…/asa/files/pdfs/P-ValueStatement.pdf` → `https://www.amstat.org/docs/default-source/amstat-documents/p-valuestatement.pdf`(옛 주소로 2026-10-08 에 확인했다는 말은 남기고, 그 주소가 2026-12-23 에 열리지 않는다고 덧붙임) | 옛 주소는 2026-12-23 에 404 쪽으로 넘어간다(302 → 301 → 404 안내 쪽). 새 주소는 `application/pdf` 로 열리고 09 · 11 이 이미 이 주소를 쓴다 | 고침 |
+| `2-summary.md`:130 ~ 131 · 185 ~ 193 · 261 | 사실 | 베이즈 A/B 의 두 값(0.9172 · 0.9703)은 같은 시드 99 로 두 가지 차례로 돌려 0.9165 · 0.9161 / 0.9706 · 0.9707 이 나왔다 — 글자까지는 다시 만들지 못했다(글에 코드가 없고, 같은 파일에서 별점 계산이 먼저 돈다). SQL 의 출력과 Java 출력은 다시 돌리지 못했다 | 차이는 몬테카를로 오차(20만 번에서 약 0.0006) 안이고 단측 p 두 값은 글자까지 같다. SQL 의 세 줄은 손계산과 같다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 제안 0 · 확인하지 못함 1.
+
+### 27-da-symptom-index
+
+본 것: `2-summary.md` 574줄 · `1-question.md` 17줄 · `3-answer.md` 63줄.
+
+대조해 맞은 것: 표 열넷의 120줄 전부 — 줄마다 가리키는 leaf 의 「장애 시나리오와 대처」에 그 번호의 시나리오가 있고(제목을 하나씩 읽어 줄의 내용과 맞는지 봤다), 줄에 적힌 수 405개가 모두 그 leaf 의 정리 글에 있다(기계로 대조 — 앞선 묶음이 고친 뒤의 글 기준). 따로 읽어 본 것: 17-1 의 122% · 43% · 1.95배 · 18-3 의 18.8% · 10-3 의 2.4배 · 26건 · 15 의 "0.1% 칸 하나 … 100만 명 규모에서 p = 0.32" · 15-2 의 0.239 · 0.231 · 11-4 의 "1500 × 0.0027 ≈ 4.0" · 23-2 의 평균 나이 3일과 "3일 뒤" · 12 실험 B 의 네 줄(−2.50 · +0.57 · +0.46 · n 넷) · 09-2 의 62% · −7.5 ~ +9.5 · 16-5 의 [−0.0014, +0.0178] · 11 의 0.018 · 89% · 63%. 증상 지도의 "노트" 칸 열넷이 아래 표의 leaf 와 같다. ASA 원칙 1 · 2 · 5 의 따옴표(ASA) · PostgreSQL 17 의 9.9.2 가 `date_trunc` 이고 "truncation to day produces a value that is midnight in that zone"(PG-dt) · Fabijan 외 4.2 "SRMs Indicate Invalid Analysis" 의 "a selection bias that invalidates any causal inference" · 5.2 "Experiment Execution SRMs" 의 리다이렉트(FJ) · 다시 계산한 X² 25.60 · p 4.2e-07 · 0.26 · 0.61 · 1.95 · 8.1% · 14.2% · 64.2% · 반올림된 전환율로 낸 −2.51%p · +0.51%p · 79,863 × 3.53% ≈ 2,819 · (123 + 527)/2 = 325 · (138 + 530)/2 = 334 · 0 이 9,900개 · 1 이 100개일 때의 0.01 과 0.99(10배로 늘려도 같다) · 0.0027 × 1500 ≈ 4.05 · 가리키는 절(15 의 2절 · 적용 1절의 다섯 순서 · 12 의 4절 · 11 의 4절 · 25 의 뒷문 기준)이 실제로 있다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:294 | 사실 | "'나라마다 같은 가중'과 '나라-연도마다 같은 가중'이 −0.1%와 2.2%로 달라진 Reinhart–Rogoff 재현" → "성장률 평균이 2.2%에서 −0.1%로 달라진 Reinhart–Rogoff 재현 … 가중을 바꾼 것만으로는 2.2% → 1.9%였고, 수식 범위 누락과 연도 제외가 겹쳐 −0.1%가 됐다. 한 해만 남은 나라가 1/7 무게를 가진 것처럼, 구성 … 이 평균을 움직인 모양이다" | HAP Table 3(90% 이상 구간): "Country-year weighting, all data 2.2" · "Country weights only 1.9" · 셋에 옮겨 적기 오류까지 겹쳐 −0.1. 가중만으로는 0.3%p 다 — 28 의 사건 3 과 핵심 문장도 "하나씩은 0.3%p 안팎"이라고 적는다 | 고침 |
+| `2-summary.md`:165 · `3-answer.md`:62 | 이해 | "이름표가 `2026-10-01`로 하루 앞이 됐다" → "하루 전 날짜가 됐다" · 정답 8 의 "하루 앞선 날짜로 표시된다" → "하루 전 날짜로 표시된다" | "하루 앞"은 다음 날로도 읽힌다(10-02 의 묶음에 10-01 이 붙은 것이다). 묶음 04 가 17 에서 같은 말을 "하루 전"으로 고쳤다 | 고침 |
+| `2-summary.md`:273 | 이해 | "(0-2절 (3)·(5))" → "(0-2절 (3) · SQL (5))" | 0-2절에는 번호 매긴 목록이 둘이다. Python 의 (5) 는 날짜 경계고, 구성비를 보는 것은 Python 의 (3) 과 SQL 의 (5)(`ROLLUP` 구성비)다. 같은 글의 다른 줄은 SQL 쪽을 "0-2절 SQL (3)"처럼 밝혀 적는다(323 · 490줄) | 고침 |
+| `2-summary.md`:169 · `3-answer.md`:23 | 이해 | "큰 인스턴스 p99와 작은 인스턴스 p99의 중간값이다" → "… 의 한가운데(두 값의 평균)다"(두 곳) | 통계 글에서 "중간값"은 중앙값으로 읽힌다. 여기서 말하는 것은 두 p99 의 산술 평균이다(바로 뒤의 "크기 싸움" 풀이가 평균으로 계산한다 — (123 + 527)/2 = 325) | 고침 |
+| `2-summary.md`:571 | 낡음 | ASA 보도자료의 주소 `…/asa/files/pdfs/P-ValueStatement.pdf` → `https://www.amstat.org/docs/default-source/amstat-documents/p-valuestatement.pdf` | 26 과 같다(옛 주소는 2026-12-23 에 404 안내 쪽으로 넘어간다) | 고침 |
+| `2-summary.md`:107 ~ 123 · 152 ~ 161 | 구조 | 0-2절의 SQL 실험 출력의 번호((1) ~ (5))를 Python 실험의 번호((1) ~ (6))와 맞추거나 "S1 ~ S5"처럼 다른 꼴로 바꾸는 안 | 두 목록의 같은 번호가 다른 것을 가리킨다(Python (3) 부분군 반전 · (5) 날짜 경계 / SQL (3) 날짜 경계 · (5) 구성비). 본문이 대개 "SQL (3)"으로 밝혀 적지만 위 273줄처럼 헷갈린 곳이 나왔다. 질문 8 이 "`first_queries.sql` (3)"으로 번호를 쓰고 있어 바로 바꾸지 않았다 | 제안 |
+| `2-summary.md`:117 ~ 118 · 152 ~ 161 | 사실 | `triage.py` (4)의 네 값(123 · 527 · 325 · 255 — 시드 7)과 SQL 실험의 출력은 다시 만들지 못했다(분포의 설정이 글에 없다 · PostgreSQL 을 돌리지 못한다) | 수끼리는 맞는다 — 평균 325 · 334.0 은 두 p99 의 평균이고, 합친 p99 가 작은 인스턴스의 p90 근처라는 풀이는 건수(9,000 : 1,000)에서 따라 나온다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 3 · 문장 0 · 제안 1 · 확인하지 못함 1.
+
+### 28-da-incidents
+
+본 것: `2-summary.md` 411줄 · `1-question.md` 17줄 · `3-answer.md` 66줄.
+
+대조해 맞은 것: Squire 초록의 두 문장(글자 그대로) · 52(1) · 125쪽부터(SQ) · 선거인단 523 : 8 · 총 531 · 과반 266 · Maine 5 · Vermont 3(NA) · 2차 출처의 수(1,000만 · 238만 · Landon 57.08% · 370명 · Roosevelt 60.8% · Gallup 5만 · 55.7% · Freedman 외 4판 pp. 335–336)가 글이 밝힌 2026-05-30 판에 그대로 있다(WP) · Lazer 외의 따옴표 여덟("more than double the proportion of doctor visits …" · 그림 설명의 두 문장 · "These errors are not randomly distributed …" · "find the best matches among 50 million search terms to fit 1152 data points" · "part flu detector, part winter detector" · "Google is also changing the data-generating process" · "a fairly simple projection forward …" · "All of these differences are statistically significant at P < 0.05") · 86개 변경(2012년 6 ~ 7월) · 2011년 6월 · 2012년 2월 · 45개 검색어 · MAE 0.486 · 0.311 · 0.232 · 두 모형의 구성 · "GFT engineers updated the algorithm in 2009" · 정답 3 의 "overfitting the small number of cases"(LZ) · HAP 의 날짜(April 15, 2013) · Table 1(4.1 · 2.8 · 2.8 · −0.1) · 초록의 두 대목 · "A coding error in the RR working spreadsheet entirely excludes five countries …" · 각주 5 · 세 나라의 빠진 연도 · 7.7 · 11.9 · −9.9 · 10.8 · −7.6 · −7.9 · 110 · 96 · 71("with only 71 country-years") · 7개국 · Table 2 의 열 줄과 합계(110 · 96 · 75) · 14.3% · 4.5% · Table 3 의 일곱 줄(2.2 · 1.9 · 1.9 · 1.9 · 0.3 · 0.0 · −0.1) · 38% ~ 117% · "RR does not indicate or discuss the decision" · "we follow RR in assuming that causation runs from public debt to GDP growth" · "We were unable to replicate the RR results from the publicly available country spreadsheet data"(HAP) · PHE 발표문의 따옴표 다섯 · 10-04 게시 · 10-05 "Added background information" · 표의 여덟 줄 · 합 15,841 · 11,968(75.6%) · 2,458(PHE) · `digest_sim.py` 의 이론값(61% · 52% · 39.4%) · "±0.3%p 남짓" · "22%p" · "±1.7%p 남짓".
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:26 | 질문정답 | "계절 밖(여름)에 온 2009년 H1N1 대유행을 완전히 놓쳤다" → "계절 밖에 온 2009년 H1N1 대유행을 완전히 놓쳤다" | LZ: "GFT completely missed the nonseasonal 2009 influenza A-H1N1 pandemic". 원문은 "nonseasonal"이라고만 하고 여름이라고 하지 않는다. 정리 글(110줄)도 "계절 밖의"로만 적는다 — "여름"은 이 글의 합성 실험(시험 1)의 설정이다 | 고침 |
+| `2-summary.md`:258 ~ 261 | 사실 | "날짜별 표(원문 그대로)"의 네 칸 "1,415 · 3,049 · 4,133 · 4,786" → "1415 · 3049 · 4133 · 4786" | PHE 의 표는 이 네 수를 쉼표 없이 적는다("1415" · "3049" · "4133" · "4786"). "원문 그대로"라고 밝힌 표라 꼴을 맞췄다(아래의 계산 줄은 그대로) | 고침 |
+| `2-summary.md`:47 | 낡음 | `[?]` 문단 끝에 덧붙임: "이 문서는 2026-11에 숫자가 고쳐져, 지금 판(2026-12-23 열람)은 Roosevelt의 실제 득표율을 62.5%로 적는다(발송 수·응답 수·Landon 57.08%·Gallup 55.7%는 그대로다). 이 노트의 60.8%는 2026-05-30 판의 값이다." | WP: 판 목록에 2026-11-19 "add source, update numbers" 가 있고, 지금 판은 "the official tally saw Roosevelt receive 62.5% of the popular vote", 2026-05-30 판은 "60.8% of the popular vote and 523 electoral votes" 다. 글의 링크는 지금 판으로 열린다. 어느 값이 맞는지는 1차 출처(NA 는 일반 투표의 수를 싣지 않는다)로 가리지 못해 글의 값은 그대로 두고 판의 차이만 적었다 | 고침 |
+| `2-summary.md`:143 ~ 147 | 사실 | `gft_overfit.py` 의 다섯 줄(시드 2013)은 다시 만들지 못했다(시즌의 모양 · 잡음의 크기가 글에 없다) | 수끼리는 맞는다(관찰 줄 · 정답 3 · 4 가 출력과 같다) | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 제안 0 · 확인하지 못함 1.
+
+### 이 묶음에서 되풀이된 꼴
+
+- 색인 글(27)의 표 120줄은 수가 전부 leaf 와 맞았다. 어긋난 것은 표 밖의 이음 문장이었다 — 사건 글(28)의 한 줄 요약이 원문보다 넓었고(가중 하나가 2.2 → −0.1 을 만든 것처럼 적음), 같은 절 안의 두 번호 목록을 가리키는 번호가 섞였다.
+- 열리지 않게 된 주소(ASA 의 옛 PDF 주소)가 두 주제에 남아 있었다. 2차 출처(Wikipedia)는 글이 판의 날짜를 밝혀 두었고, 그 사이 숫자가 바뀌었다 — 옛 판(`oldid`)을 받아 글의 값이 그 판의 것임을 확인했다.
+- 정답이 정리 글에 없는 꾸밈("여름")을 원문의 말에 덧붙인 곳이 하나 있었다.
+
+### 다음 묶음이 알아야 할 것
+
+- `cs/data-analysis/` 의 스물여덟 주제를 모두 봤다. 남은 묶음은 없다.
+- 앞선 묶음이 넘긴 둘(`26` 의 "연구 가설" · `27` 의 "하루 앞")은 이번에 고쳤다.
+- 다른 영역에 알릴 것: `data-engineering/17-de-incidents` 의 `2-summary.md`:56 ~ 59 도 같은 PHE 표의 네 수를 쉼표를 넣어 적는다(원문은 쉼표가 없다 — 그 글이 "원문 그대로"라고 밝혔는지 그 영역에서 본다). ASA 의 옛 주소(`…/asa/files/pdfs/P-ValueStatement.pdf`)는 `cs/` 의 다른 영역 글에는 없었다.
