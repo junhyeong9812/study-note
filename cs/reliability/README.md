@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §11에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 54 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 55 · 검수 완료 0
 
 > "여러 대가 돌 때 어떻게 버티고, 어떻게 보고, 어떻게 바꾸나". 기존 ops-patterns(복원력 패턴)·server-design(컬렉션)·failure 노트가 주력이다. 신규는 **성능 측정·관측성·사고 대응**.
 > 뼈대: Google 『Site Reliability Engineering』(이하 SRE — 장 번호 3·4·6·21·22 외 `[?]`), Nygard 『Release It!』 [?], Gregg 『Systems Performance』 [?], Dean–Barroso 2013.
@@ -88,6 +88,7 @@
 | 46 | `disaster-recovery` | RPO/RTO·백업 리전·복구 훈련 | 권장 | 초안(Claude) | [46-disaster-recovery](46-disaster-recovery/) |
 | 47 | `server-design-antipatterns` | 흔한 안티패턴 카탈로그(구조·운영 — 코드 수준 성능·안정성 안티패턴은 48) | 권장 | 초안(Claude) | [47-server-design-antipatterns](47-server-design-antipatterns/) · [../systems/server-design/11-antipatterns.md](../systems/server-design/11-antipatterns.md) |
 | 51 | `cells-stamps-and-blast-radius` | Deployment Stamps·셀 기반 아키텍처·Geode·셔플 샤딩 — 장애 반경을 구조로 제한 | 권장 | 초안(Claude) | [51-cells-stamps-and-blast-radius](51-cells-stamps-and-blast-radius/) |
+| 56 | `configuration-change-safety` | 설정 변경의 안전(읽는 자리: 24 뒤, 25 앞). 설정 변경도 배포다 — 안전한 반영의 세 성질(단계적·되돌리기·조종 유지), 게이트 넷(정적 검증·리뷰와 판 기록·단계적 반영·받는 쪽 검사), 결함의 세 종류, 직전 정상본, 재시작이 있어야 하는 설정과 실행 중 바뀌는 설정, 긴급 경로 | 권장 | 초안(Claude) | [56-configuration-change-safety](56-configuration-change-safety/) |
 
 ## 11.6 영역 마감
 

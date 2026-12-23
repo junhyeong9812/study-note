@@ -64,3 +64,63 @@
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 70여 개(수치 · 기본값 · 판 번호 · 날짜 · 인용 · 코드 예 · 실험 출력)를 출처를 새로 받아 대조했다(2026-12-23 — Collector · contrib 는 v0.167.0 태그와 main, Loki 는 v3.7.11 태그와 main, 나머지는 지금의 문서). 기본값 · 판 · 날짜 · 영문 인용은 모두 출처와 같았고, v0.167.0 태그의 `filelogreceiver` README 와 contrib 예도 `file_log` · `otlp_grpc` 표기임을 확인했다(위 "확인하지 못한 것"의 첫 항목은 이로써 풀렸다). 실험 둘은 다시 돌려 크기 · 줄 수 · 유실 · 중복이 글과 같았다. 고친 것은 넷이다. ① 실험 D 의 600줄을 "재시작 5초 동안 쓰인 줄과 죽을 때 큐에 있던 줄"이라 했으나, 모형을 다시 돌려 보니 죽을 때 큐는 비어 있었고 600줄은 죽은 틱부터 다시 뜬 틱까지 6틱 동안 쓰인 줄이다 — 정리 글 관찰 4 · 정답 5 · 단계 학습 Q5 의 힌트와 정답의 요소를 바로잡았다. ② 질문 2 가 묻는 "큐를 네트워크를 건너는 구간에 집중하는 까닭"이 정리 글에 없었다 — Collector 문서 "Resiliency"의 까닭(앱과 로컬 에이전트 사이는 로컬 네트워크라 덜 중요하고, 큐를 두면 에이전트가 없을 때 앱에 해가 될 수 있다)을 정리 글 3절에 더하고 정답 2 · 정답의 요소를 그에 맞췄다. ③ 적용 5절이 `otelcol_exporter_enqueue_failed_*`까지 "Resiliency 가 권하는 것"이라 했으나 그 문서가 권하는 것은 queue_size · queue_capacity · send_failed 이고, enqueue_failed 는 exporterhelper README 에 있다 — 지표마다 출처를 나눠 적었다. 남은 약한 곳: 실험 둘은 모형이라 실제 도구의 수치를 뜻하지 않고, 적용 2절의 Collector 설정과 Loki "기존 데이터에도 적용"(main 문서에만 있는 경고)의 v3.7.11 동작은 돌려 보지 않았다.
+
+## 56-configuration-change-safety — 설정 변경의 안전
+
+### 범위
+
+- 설정 변경이 코드 변경과 같은 힘을 갖는데 지나는 길이 짧다는 것, 안전한 반영의 세 성질(단계적 · 되돌리기 · 조종을 잃지 않기)과 밀폐(hermetic).
+- 변경이 지나는 게이트 넷(정적 검증 · 리뷰와 판 기록 · 단계적 반영 · 받는 쪽 검사)과 설정 사고의 세 종류(흔한 오류 · 미묘한 오류 · 올바른 설정이 코드 버그를 드러냄), 게이트마다 잡는 것과 못 잡는 것.
+- 받는 쪽의 방어(검사 → 통째로 교체 → 직전 정상본), 설정이 실제로 적용되는 때(Kubernetes ConfigMap 의 환경 변수 · 볼륨 · `subPath` · `immutable`), 단계와 bake 정하기, 긴급 경로.
+- 장애 여섯: 전역 즉시 반영 · 카나리 통과 뒤 전체에서 실패 · 되돌렸는데 복구 안 됨 · 일부만 새 값 · 받는 쪽의 조용한 거절 · 설정과 코드의 판 불일치.
+- 파일: 정리 글 · 질문 10 · 정답 10 · 단계 학습(절 10 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 24(피처 플래그의 수명) 뒤, 25(고가용성 토폴로지) 앞. 폴더 번호는 56 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 11.5 절의 24 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다 — 생성기는 표에서 이 줄을 11.5 절의 끝에 놓는다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 설정의 정의 · 빌드와 릴리스의 분리 · 기동 때의 검증은 `software-design/48` — 다시 쓰지 않고 가리켰다(48 의 장애 5 "설정 변경도 새 릴리스로"가 이 주제의 출발점이다).
+- 롤링 · 카나리 · 되돌릴 수 있는 변경의 판정 · 같은 시각의 대조군과 견주는 카나리 판정은 `reliability/23`, 플래그의 유형 · 기본값 · 제거 순서 · 결정적 해시 버킷은 `reliability/24` — 정의하지 않고 절 번호로 가리켰다.
+- 사건의 복원은 기존 실사건 주제에 있다: CrowdStrike 채널 파일 291 은 `reliability/53`, Knight Capital 과 Cloudflare WAF(2019)는 `engineering-practice/20`. 이 주제는 그 둘을 다시 쓰지 않고, 거기에 없는 사건 셋(Cloudflare 2025-11-18 · 2025-12-05, Google Cloud 2025-06-12)만 장애 시나리오의 근거로 짧게 썼다.
+- `rename` 의 원자성과 크래시 때의 조건은 `os/24`, fail-open · fail-closed 의 정의는 `security/01`, 셀 단위의 피해 범위는 `reliability/51`, 메시 설정 오류는 `reliability/50` 장애 4, 재시도의 백오프는 `reliability/06`, 호환 규칙은 `api-design/07` — 한 줄로 가리켰다.
+- 설정 언어의 설계(Workbook 14장 앞부분과 15장의 Jsonnet)와 코드형 인프라 · GitOps 는 뺐다(뒤쪽은 `engineering-practice` 의 새 주제 몫).
+- 낱말 검색(설정 변경 · 설정 반영 · last-known-good · 직전 정상 · config push): `cs/` 에서 걸린 글은 위에 든 것과 사건을 한 줄로 드는 글들뿐이었고, 반영 절차 자체를 다루는 글은 없었다. `languages/` · `playground/` 에는 이 범위를 다루는 글이 없었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-23)
+
+- Google, The Site Reliability Workbook 14장 "Configuration Design and Best Practices" — 설정과 코드의 차이, "Safe Configuration Change Application"의 세 성질 · 밀폐 · 화면 해상도와 방화벽의 예, "Semantic validation", "Ownership and Change Tracking". <https://sre.google/workbook/configuration-design/>
+- 같은 책 부록 C "Results of Postmortem Analysis" — 표 C-1(2010–2017, Binary push 37% · Configuration push 31%). <https://sre.google/workbook/postmortem-analysis/>
+- Tang 외, "Holistic Configuration Management at Facebook"(SOSP 2015) — 3.1 · 3.3절(validator · 오류 방지의 다섯 수단 · canary spec 의 단계), 3.4절(프록시의 디스크 캐시), 6.3절(카나리 약 10분 · 베이스라인 지연 약 14.5초), 6.4절(세 사례 · 석 달의 16% · 42% · 36% · 22%). PDF 를 `pdftotext` 로 풀어 읽었다. <https://sigops.org/s/conferences/sosp/2015/current/2015-Monterey/printable/008-tang.pdf>
+- Cloudflare 블로그 — "Cloudflare outage on November 18, 2025"(feature file · 5분마다 생성 · 한도 200 과 약 60 · 시각 · 후속 조치), "Cloudflare outage on December 5, 2025"(두 변경이 나간 두 길 · 킬 스위치 · fail-open 계획), "Code Orange: Fail Small"(2025-12-19 — 설정과 소프트웨어 배포의 차이 · "rarely necessary" · break glass). <https://blog.cloudflare.com/18-november-2025-outage/> · <https://blog.cloudflare.com/5-december-2025-outage/> · <https://blog.cloudflare.com/fail-small-resilience-plan/>
+- Google Cloud 사고 보고서 2025-06-12 — 정책 변경과 전역 복제 · 플래그 보호 없음 · red-button 40분 · us-central-1 약 2시간 40분 · 백오프 없음 · 조치. <https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW>
+- AWS AppConfig 사용자 안내서 — 배포 전략(Linear · Exponential 의 `G*(2^N)` · bake time), 미리 정의된 전략 넷, validator(JSON Schema · Lambda). <https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-deployment-strategy.html>
+- AWS Builders' Library "Automating safe, hands-off deployments" — 설정 전용 파이프라인과 자동 되돌리기. <https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/>
+- Kubernetes — 문서 "ConfigMaps"(website 저장소 main 의 원문: 마운트한 ConfigMap 의 갱신 · 환경 변수 · `subPath` · Immutable ConfigMaps v1.21 stable), kubernetes 저장소 master 의 `pkg/volume/util/atomic_writer.go`(Write 의 주석 열두 단계), kubectl 참조 "kubectl rollout restart". <https://kubernetes.io/docs/concepts/configuration/configmap/>
+- Helm 문서 "Chart Development Tips and Tricks" — Automatically Roll Deployments(helm-www 저장소 main 의 원문). <https://helm.sh/docs/howto/charts_tips_and_tricks/>
+- nginx 문서 "Controlling nginx"(Changing Configuration) · "Command-line parameters"(`-t`). <https://nginx.org/en/docs/control.html>
+- 받았지만 글에 쓰지 않은 것: Workbook 15장 · 16장, SRE 책 8장(설정 패키지의 네 방식).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 반영 방식 × 결함 모형(인스턴스 1000대 · 가상 시간 · Python 3.12.7 · Linux 7.0). 세 번 돌려 출력이 글자까지 같았다. 정리 글의 코드 여덟 줄은 돌린 소스와 같다. 단계 학습의 바꾼 질문 둘(알아채기 20초 · 임계 5%)의 답도 값을 바꿔 돌려 확인했다.
+- 돌렸다 — 읽는 중에 바뀌는 설정 파일(실제 파일 · 실제 스레드 · ext4). 세 번 돌렸고 덮어쓰기의 수는 실행마다 달라 범위로 적었다. "판이 섞인" 읽기는 따로 돌려 앞쪽과 뒤쪽이 이웃한 두 판인 것을 확인했다.
+- 돌렸다 — 설정 보관함(Java, JDK 21.0.5 temurin). 정리 글의 코드는 돌린 소스에서 `main` 을 뺀 것이다.
+- 돌리지 않았다 — nginx · Kubernetes · Helm · AWS AppConfig 자체(Docker 를 쓰지 않는다). 동작과 수치는 문서에서 옮겼고 글에 그렇게 밝혔다. 적용 5절의 명령도 돌리지 않았다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/software-design/48-configuration-and-12factor/2-summary.md` — 장애 5 "설정 변경이 릴리스 없이 일어나 되돌릴 수 없다"의 대처 줄 끝이나 "관련 주제·근거"의 후속에 한 줄: 설정 변경의 반영 절차는 `[reliability/56-configuration-change-safety](../../reliability/56-configuration-change-safety/2-summary.md)`.
+- `cs/reliability/24-feature-flag-lifecycle/2-summary.md` "관련 주제·근거"의 후속 — 플래그 값을 포함한 설정 변경의 단계적 반영.
+- `cs/reliability/23-deployment-strategies/2-summary.md` "관련 주제·근거"의 후속 — 코드가 아닌 설정의 배포.
+- `cs/reliability/53-reliability-incidents/2-summary.md` — 장애 5 "'설정이라서' 한 번에 내보낸다"의 대처 줄이나 적용 2절 점검 목록의 CrowdStrike 줄.
+- `cs/engineering-practice/20-practice-incidents/2-summary.md` — 적용 3절 "규칙·설정 변경의 배포 파이프라인"이나 "관련 주제·근거".
+- `cs/reliability/50-sidecar-ambassador-and-service-mesh/2-summary.md` 장애 4 "메시 설정 오류 하나가 전 서비스 장애"의 대처 줄, `cs/reliability/51-cells-stamps-and-blast-radius/2-summary.md` 의 "배포·설정 변경은 셀 웨이브로" 줄.
+
+### 확인하지 못한 것
+
+- Kubernetes · Helm 의 문서와 소스는 main · master 가지의 지금 글을 받았다. 어느 판의 것인지는 가리지 않았다(`immutable` 의 v1.21 stable 만 문서의 표기다).
+- AWS AppConfig · nginx 의 문서는 판이 붙지 않은 지금의 문서다.
+- Facebook 논문의 수치(16% · 42 · 36 · 22% · 14.5초 · 약 10분)는 2015년의 것이다. 지금의 값은 알 수 없다.
+- 동작·원리 4절 표의 "주로 잡는 게이트" 열은 논문의 문장을 이 글의 게이트 넷에 놓은 해석이다(글에 그렇게 적었다). 논문에 그 표는 없다.
+- Cloudflare 의 "Code Orange" 계획은 계획이다. 그 뒤 실제로 무엇이 바뀌었는지는 찾아보지 않았다.
+- 실험 6절은 모형이다. 알아채는 시간 60초 · 전파 5초 · 단계의 비율은 내가 정한 값이고 실제 시스템의 수치가 아니다.
+- 적용 5절의 지표 이름(`app_config_version_info` · `app_config_rejected_total`)은 예시다.
