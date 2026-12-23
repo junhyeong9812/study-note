@@ -48,6 +48,8 @@ MERGE INTO t53_tgt t USING t53_src s ON t.id = s.id
 
 3. `WHEN` 절의 순서 (예측)
 
+대상은 PostgreSQL 18.6 이다.
+
 아래 상태에서 시작한다.
 
 ```text
@@ -74,6 +76,8 @@ MERGE INTO t53_tgt t USING t53_src s ON t.id = s.id
 
 4. `WHEN NOT MATCHED` 를 빼면 (경계)
 
+대상은 PostgreSQL 18.6 이다.
+
 아래 상태에서 시작한다.
 
 ```text
@@ -97,6 +101,8 @@ MERGE INTO t53_tgt t USING t53_src s ON t.id = s.id
 - `id=4`(원본에만 있다) 는 어떻게 되는가? 에러인가?
 
 5. ★★ `MERGE` 만 되는 일 (예측)
+
+대상은 PostgreSQL 18.6 이다.
 
 아래 상태에서 시작한다.
 
@@ -123,6 +129,8 @@ MERGE INTO t53_tgt t USING t53_src s ON t.id = s.id
 - `id=1` 은 어떻게 되고, 이 일을 upsert 한 문으로 할 수 있는가?
 
 6. ★★ upsert 만 되는 일 (예측)
+
+대상은 PostgreSQL 18.6 이다.
 
 아래 상태에서 시작한다.
 
@@ -154,6 +162,8 @@ MERGE INTO t53_tgt t USING (SELECT 9 AS id, 'ann' AS name, 5 AS qty) s ON t.id =
 
 8. 원본에 중복이 있으면 (예측)
 
+대상은 PostgreSQL 18.6 이다.
+
 아래 상태에서 시작한다.
 
 ```text
@@ -176,6 +186,8 @@ MERGE INTO t53_tgt t USING t53_dup s ON t.id = s.id WHEN MATCHED THEN UPDATE SET
 - 무엇이 일어나고, 같은 상황을 `UPDATE … FROM` 으로 던졌을 때와 어떻게 다른가?
 
 9. 무엇을 했는지 돌려받기 (예측)
+
+대상은 PostgreSQL 18.6 이다.
 
 아래 상태에서 시작한다.
 
@@ -211,6 +223,8 @@ MERGE INTO t53_tgt t USING t53_src s ON t.id = s.id
 - 「들어오는 행을 반영한다」와 「두 표를 맞춘다」 중 어느 쪽이 52이고 어느 쪽이 53인가?
 
 12. 원본이 비어 있으면 (경계)
+
+대상은 PostgreSQL 18.6 이다.
 
 아래 상태에서 시작한다.
 

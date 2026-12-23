@@ -130,6 +130,8 @@ UPDATE t50_emp e SET dept_name = (SELECT d.name FROM t50_dept d WHERE d.id = e.d
 
 6. 짝이 둘이면 (예측)
 
+아래 질의는 전부 `BEGIN`/`ROLLBACK`(MySQL 은 `START TRANSACTION`/`ROLLBACK`) 으로 감싸 돌린다 — 매번 질문에 적은 상태에서 시작한다.
+
 아래 상태에서 시작한다.
 
 ```text
@@ -161,6 +163,8 @@ UPDATE t50_emp e SET dept_name = (SELECT m.label FROM t50_map m WHERE m.dept_id 
 
 7. ★★ `SET` 목록 안에서 서로 참조하면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 -- id=1 은 dept_id=10, salary=300 이다
 UPDATE t50_emp SET dept_id = salary, salary = dept_id WHERE id = 1;
@@ -169,6 +173,8 @@ UPDATE t50_emp SET dept_id = salary, salary = dept_id WHERE id = 1;
 - 두 엔진에서 `(dept_id, salary)` 가 각각 무엇이 되는가?
 
 8. `WHERE` 를 빠뜨리면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이고, 설정은 둘 다 기본값이다.
 
 아래 상태에서 시작한다.
 
@@ -191,6 +197,8 @@ UPDATE t50_emp SET salary = 0;
 - 몇 행이 바뀌고, 무엇이 막아 주는가?
 
 9. ★ 안전 모드가 막는 것 (경계)
+
+아래 질의는 전부 `BEGIN`/`ROLLBACK`(MySQL 은 `START TRANSACTION`/`ROLLBACK`) 으로 감싸 돌린다 — 매번 질문에 적은 상태에서 시작한다.
 
 아래 상태에서 시작한다.
 
@@ -221,6 +229,8 @@ UPDATE t50_emp SET salary = 0 WHERE salary > 0 LIMIT 10;  -- (d)
 - PostgreSQL 18.6 에서 `SET sql_safe_updates = 1` 은 도는가?
 
 11. `UPDATE` 가 중간에 제약을 어기면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 상태에서 시작한다.
 
@@ -269,6 +279,9 @@ SHOW WARNINGS;
 
 13. `ORDER BY`·`LIMIT` 은 어디에 붙나 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+아래 질의는 전부 `BEGIN`/`ROLLBACK`(MySQL 은 `START TRANSACTION`/`ROLLBACK`) 으로 감싸 돌린다 — 매번 질문에 적은 상태에서 시작한다.
+
 ```sql
 UPDATE t50_emp SET salary = 0 ORDER BY id LIMIT 1;                                  -- (a)
 UPDATE t50_emp e JOIN t50_dept d ON d.id=e.dept_id SET e.salary = 0 ORDER BY e.id LIMIT 1;  -- (b)
@@ -277,6 +290,8 @@ UPDATE t50_emp e JOIN t50_dept d ON d.id=e.dept_id SET e.salary = 0 ORDER BY e.i
 - 두 문은 두 엔진에서 각각 어떻게 되는가?
 
 14. 두 열을 안전하게 교환하려면 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 이 질문이 가리키는 7번의 코드다.
 

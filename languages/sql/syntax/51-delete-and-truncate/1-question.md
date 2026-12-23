@@ -10,6 +10,8 @@
 
 1. `DELETE` 는 되돌아오나 (예측)
 
+환경 — PostgreSQL 18.6 · MySQL 8.4.10(**InnoDB**), `autocommit=1`, `sql_safe_updates=0`.
+
 아래 표에서 답한다.
 
 ```text
@@ -31,6 +33,8 @@ SELECT count(*) FROM t51_a;
 - 두 엔진에서 마지막 `count(*)` 는 각각 얼마인가?
 
 2. ★★ `TRUNCATE` 는 되돌아오나 (예측)
+
+환경 — PostgreSQL 18.6 · MySQL 8.4.10(**InnoDB**), `autocommit=1`, `sql_safe_updates=0`.
 
 아래 표에서 답한다.
 
@@ -54,6 +58,8 @@ SELECT count(*) FROM t51_a;
 
 3. 왜 그런가 (왜)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 이 질문이 가리키는 2번의 코드다. 2번은 두 엔진에서 마지막 `count(*)` 가 각각 얼마인지를 묻는다.
 
 ```sql
@@ -64,6 +70,8 @@ SELECT count(*) FROM t51_a;
 - 2번의 차이는 무엇 때문인가? 그 차이가 **`TRUNCATE` 앞에서 한 `INSERT`** 에는 어떤 영향을 주는가?
 
 4. 비운 뒤 다음 번호 (예측)
+
+환경 — PostgreSQL 18.6 · MySQL 8.4.10(**InnoDB**), `autocommit=1`, `sql_safe_updates=0`.
 
 아래 표에서 답한다.
 
@@ -112,6 +120,8 @@ SELECT * FROM t51_a ORDER BY id;
 
 6. ★ FK 자식이 있는 표를 비우면 (예측)
 
+환경 — PostgreSQL 18.6 · MySQL 8.4.10(**InnoDB**), `autocommit=1`, `sql_safe_updates=0`.
+
 아래 표에서 답한다.
 
 ```text
@@ -135,6 +145,8 @@ TRUNCATE t51_p;                   -- (c) 다시 던지면?
 - (a)·(b)·(c) 가 각각 어떻게 되는가?
 
 7. 두 개의 `CASCADE` (경계)
+
+환경 — PostgreSQL 18.6 · MySQL 8.4.10(**InnoDB**), `autocommit=1`, `sql_safe_updates=0`.
 
 아래 표에서 답한다.
 
@@ -204,6 +216,8 @@ SELECT (SELECT count(*) FROM t51_p) AS p, (SELECT count(*) FROM t51_c) AS c;
 
 10. 비운 뒤 디스크는 줄어드나 (예측)
 
+환경 — PostgreSQL 18.6 · MySQL 8.4.10(**InnoDB**), `autocommit=1`, `sql_safe_updates=0`.
+
 아래 표에서 답한다.
 
 ```text
@@ -220,9 +234,13 @@ TRUNCATE t51_big;         -- 뒤에 표 크기는?
 
 11. 얼마나 빠른가 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - 5만 행에서 `TRUNCATE` 가 `DELETE` 보다 몇 배 빨랐는가? 두 엔진에서 **결론의 강도가 같은가**?
 
 12. ★ 대량 삭제를 왜 나누나 (왜)
+
+환경 — PostgreSQL 18.6 · MySQL 8.4.10(**InnoDB**), `autocommit=1`, `sql_safe_updates=0`.
 
 아래 표에서 답한다.
 
@@ -239,6 +257,8 @@ ROLLBACK;
 - 이 숫자는 얼마이고, `LIMIT 10000` 을 붙이면 어떻게 달라지는가?
 
 13. 나눠 도는 문법 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 DELETE FROM t51_big LIMIT 10000;
@@ -257,6 +277,8 @@ TRUNCATE t51_c;           -- (b)
 - 두 문은 각각 통과하는가?
 
 15. 조인을 쓰는 삭제 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 

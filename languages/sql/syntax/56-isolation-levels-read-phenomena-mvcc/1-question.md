@@ -15,6 +15,8 @@ SELECT @@transaction_isolation;      -- MySQL
 
 2. ★ `READ UNCOMMITTED` 로 남의 미커밋 값을 읽으면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -60,6 +62,8 @@ t56_item (재고 · 3행)              t56_duty (당직 · 2행)
 - `SHOW transaction_isolation` 이 `read uncommitted` 를 돌려주는데도 999 가 안 보이는 것을 어떻게 설명하는가?
 
 4. 반복 불가능 읽기와 팬텀 — 기본값에서 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
@@ -145,6 +149,8 @@ SELECT count(*) FROM t56_item WHERE grp = 10 FOR SHARE;   -- (나)
 - 5번의 결과를 근거로 「막는다/안 막는다」 중 무엇이라고 답해야 하는가?
 
 7. ★ 쓰기 왜곡 — 둘이 동시에 퇴근하면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
@@ -269,6 +275,8 @@ SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 - 마지막 줄은 어떻게 되는가?
 
 14. `BEGIN ISOLATION LEVEL …` (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - 두 엔진 중 어느 쪽이 이 문법을 받고, 안 받는 쪽은 무엇으로 대신하는가?
 

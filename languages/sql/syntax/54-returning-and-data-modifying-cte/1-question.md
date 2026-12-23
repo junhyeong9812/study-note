@@ -11,6 +11,8 @@
 
 1. `RETURNING` 은 어느 문에 붙나 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 상태에서 시작한다.
 
 ```text
@@ -35,6 +37,8 @@ DELETE FROM t54_a WHERE id = 5               RETURNING id, name, qty;
 
 2. 별칭 없이 쓴 열은 앞 값인가 뒤 값인가 (경계)
 
+대상은 PostgreSQL 18.6 이다.
+
 이 질문이 가리키는 1번의 코드다.
 
 ```sql
@@ -46,6 +50,8 @@ DELETE FROM t54_a WHERE id = 5               RETURNING id, name, qty;
 - 1번의 `UPDATE` 가 돌려준 `qty` 는 `+1` 하기 전인가 후인가? `DELETE` 는?
 
 3. ★ `OLD` 와 `NEW` (예측)
+
+대상은 PostgreSQL 이다.
 
 아래 상태에서 시작한다.
 
@@ -71,6 +77,8 @@ DELETE FROM t54_a WHERE id=4               RETURNING id, OLD.qty AS before, NEW.
 
 4. 변경문을 `FROM` 에 놓으면 (경계)
 
+대상은 PostgreSQL 18.6 이다.
+
 ```sql
 SELECT * FROM (DELETE FROM t54_a WHERE id=4 RETURNING *) AS d;
 SELECT (SELECT count(*) FROM (WITH d AS (DELETE FROM t54_a WHERE id=4 RETURNING *) SELECT * FROM d) AS s) AS n;
@@ -79,6 +87,8 @@ SELECT (SELECT count(*) FROM (WITH d AS (DELETE FROM t54_a WHERE id=4 RETURNING 
 - 두 문은 각각 어떻게 되는가?
 
 5. ★★ 같은 문 안에서 세면 (예측)
+
+대상은 PostgreSQL 18.6 이다.
 
 아래 상태에서 시작한다.
 
@@ -120,6 +130,8 @@ SELECT (SELECT count(*) FROM t54_a) AS a_seen_in_same_stmt,
 
 7. 두 번 참조하면 두 번 도나 (예측)
 
+대상은 PostgreSQL 18.6 이다.
+
 아래 상태에서 시작한다.
 
 ```text
@@ -142,6 +154,8 @@ SELECT (SELECT count(*) FROM d) AS c1, (SELECT count(*) FROM d) AS c2;
 - `c1`·`c2` 는 각각 얼마이고, 몇 행이 지워지는가?
 
 8. ★ 아무도 안 읽으면 (예측)
+
+대상은 PostgreSQL 18.6 이다.
 
 아래 상태에서 시작한다.
 
@@ -169,6 +183,8 @@ SELECT 1 AS dummy;
 - 읽기 전용 CTE 는 참조가 한 번이면 인라인되고 둘이면 벽이 선다. 변경 CTE 에도 그 규칙이 적용되는가?
 
 10. 같은 행을 두 조각이 건드리면 (예측)
+
+대상은 PostgreSQL 18.6 이다.
 
 ```sql
 WITH u1 AS (UPDATE t54_a SET qty = 100 WHERE id=1 RETURNING id),

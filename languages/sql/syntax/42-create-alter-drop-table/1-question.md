@@ -11,6 +11,8 @@
 
 1. 이미 있는 표를 또 만들면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 CREATE TABLE t42_a (id int);                 -- (a)  t42_a 가 이미 있다
 CREATE TABLE IF NOT EXISTS t42_a (id int);   -- (b)
@@ -30,6 +32,8 @@ CREATE TABLE IF NOT EXISTS t42_a (id int);   -- (b)
 - 1번 (b) 가 MySQL 에서 아무 출력도 안 냈다면, **건너뛴 것인지 새로 만든 것인지** 어떻게 아는가?
 
 3. ★ 트랜잭션 안에서 표를 만들고 되돌리면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 BEGIN;                       -- MySQL 은 START TRANSACTION
@@ -71,6 +75,8 @@ ALTER TABLE t42_a MODIFY COLUMN c1 bigint, ALGORITHM=COPY,    LOCK=NONE;
 
 7. ★ 행이 있는 표에 `NOT NULL` 열을 추가하면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 -- t42_a 에 행이 하나 있다
 ALTER TABLE t42_a ADD COLUMN req int NOT NULL;
@@ -79,6 +85,8 @@ ALTER TABLE t42_a ADD COLUMN req int NOT NULL;
 - 두 엔진에서 각각 무엇이 나오고, **기존 행의 `req` 는 무엇이 되는가**?
 
 8. ★ 표를 가리키는 뷰가 있는데 표를 지우면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 CREATE VIEW v42_a AS SELECT id, name FROM t42_a;
@@ -118,6 +126,8 @@ ALTER TABLE t42_c MODIFY COLUMN id bigint;
 - PG 로 쓴 DDL 을 MySQL 로 옮길 때, **에러가 나서 안전한 것**과 **에러가 안 나서 위험한 것**은 각각 무엇인가?
 
 12. 실험 뒷정리는 어떻게 하나 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - 두 엔진에서 실험용 표를 지우는 방법이 왜 달라야 하는가?
 

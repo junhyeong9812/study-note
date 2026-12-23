@@ -33,6 +33,8 @@ SELECT * FROM t49_a ORDER BY id;
 
 2. ★★ 부분 실패 — 앞의 것이 남나 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -109,6 +111,8 @@ SELECT id, CONCAT('[',name,']') AS name_shown, LENGTH(name) AS len FROM t49_a WH
 
 5. 생성 열에 값을 주면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 표에서 답한다.
 
 ```text
@@ -132,6 +136,8 @@ INSERT INTO t49_a VALUES (5,'eve',DEFAULT,7,3,DEFAULT);
 
 6. 「전부 기본값인 한 행」 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 INSERT INTO t49_d DEFAULT VALUES;
 INSERT INTO t49_d VALUES ();
@@ -141,6 +147,8 @@ INSERT INTO t49_d VALUES ();
 
 7. 값 개수가 모자라면 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 INSERT INTO t49_p VALUES (3);     -- t49_p 는 열이 둘(id, name)이다
 ```
@@ -148,6 +156,8 @@ INSERT INTO t49_p VALUES (3);     -- t49_p 는 열이 둘(id, name)이다
 - 두 엔진에서 각각 어떻게 되는가?
 
 8. `NOT NULL` 을 어기는 두 가지 방법 (경계)
+
+환경 — PostgreSQL 18.6 · MySQL 8.4.10, MySQL 의 `sql_mode` 에 `STRICT_TRANS_TABLES` 가 켜져 있다.
 
 아래 표에서 답한다.
 
@@ -171,6 +181,8 @@ INSERT INTO t49_a (id,name) VALUES (11,NULL);
 - 두 문의 에러가 두 엔진에서 각각 같은가, 다른가?
 
 9. ★ 외래키를 어기는 삽입 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 CREATE TABLE t49_c (id int PRIMARY KEY, p_id int REFERENCES t49_p(id), memo varchar(10));
@@ -227,6 +239,8 @@ SELECT LAST_INSERT_ID();
 - MySQL 8.4.10 에서 이 값은 얼마인가?
 
 13. 길이를 넘기면 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 INSERT INTO t49_a (id,name) VALUES (31,'abcdefghijklmno');   -- name 은 varchar(10)

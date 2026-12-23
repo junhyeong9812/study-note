@@ -6,6 +6,8 @@
 
 1. ★ 세 절에 던지면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 -- (A)
 SELECT name FROM emp8 WHERE ROW_NUMBER() OVER (ORDER BY id) <= 2;
@@ -81,6 +83,8 @@ SELECT name, COUNT(*) OVER () AS c FROM emp8;
 - 「순위 2위까지」를 뽑으려면 질의를 어떻게 고치는가? 서브쿼리와 CTE 중 무엇이 맞는가?
 
 6. ★ 감쌌는데 답이 다르다 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
@@ -240,6 +244,8 @@ emp8
 - 같은 창을 세 함수가 쓸 때 `WINDOW` 절을 어떻게 적고, 그 절은 질의의 어느 자리에 오는가?
 
 12. ★ `QUALIFY` 를 던지면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 SELECT name, ROW_NUMBER() OVER (ORDER BY salary DESC, id) AS rn FROM emp8 QUALIFY rn <= 2;

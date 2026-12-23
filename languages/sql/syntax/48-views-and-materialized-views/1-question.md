@@ -83,6 +83,8 @@ CREATE MATERIALIZED VIEW mv48_high AS SELECT id FROM emp;
 
 7. 집계 뷰에 `INSERT` (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 CREATE VIEW v48_agg AS SELECT dept_id, count(*) AS cnt FROM t48_emp GROUP BY dept_id;
 INSERT INTO v48_agg VALUES (30, 1);

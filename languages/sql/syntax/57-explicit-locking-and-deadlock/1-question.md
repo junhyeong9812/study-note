@@ -15,6 +15,8 @@ SELECT @@innodb_lock_wait_timeout;        -- MySQL
 
 2. ★ 남이 쥔 행을 그냥 `FOR UPDATE` 로 집으면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```text
 A: BEGIN; SELECT ... WHERE id = 1 FOR UPDATE;
 B: BEGIN; SELECT ... WHERE id = 1 FOR UPDATE;
@@ -23,6 +25,8 @@ B: BEGIN; SELECT ... WHERE id = 1 FOR UPDATE;
 - 타임아웃을 3초로 걸어 뒀을 때 B 는 두 엔진에서 각각 무엇을 받는가?
 
 3. ★ `NOWAIT` 을 붙이면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 이 질문이 가리키는 2번의 코드다.
 
@@ -110,6 +114,8 @@ SELECT id, payload FROM t57_q WHERE state='ready' ORDER BY id LIMIT 1 FOR UPDATE
 - `SELECT count(*) … FOR UPDATE SKIP LOCKED` 같은 질의가 위험한 이유는 무엇인가?
 
 8. `SKIP LOCKED` 와 `NOWAIT` 을 같이 쓰면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 SELECT id FROM t57_lk WHERE id = 1 FOR UPDATE SKIP LOCKED NOWAIT;
@@ -242,6 +248,8 @@ A: 같은 SELECT 를 다시
 
 14. ★ 교착을 일부러 만들면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```text
 A: BEGIN; SELECT ... id = 1 FOR UPDATE;
 B: BEGIN; SELECT ... id = 2 FOR UPDATE;
@@ -270,6 +278,8 @@ B: SELECT ... id = 1 FOR UPDATE;
 
 17. 잠금 단계의 수 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 SELECT id FROM t57_lk WHERE id = 1 FOR NO KEY UPDATE;
 ```
@@ -277,6 +287,8 @@ SELECT id FROM t57_lk WHERE id = 1 FOR NO KEY UPDATE;
 - 두 엔진에서 각각 어떻게 되는가?
 
 18. 집계와 함께 쓰면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
@@ -299,6 +311,8 @@ SELECT count(*) FROM t57_lk FOR UPDATE;
 - 두 엔진에서 각각 무엇이 나오는가?
 
 19. 외부 조인의 NULL 쪽에 붙이면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 

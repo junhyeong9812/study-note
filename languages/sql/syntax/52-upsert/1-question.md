@@ -61,6 +61,8 @@ INSERT INTO dept VALUES (40,'legal2') AS new ON DUPLICATE KEY UPDATE name = new.
 
 4. 삽입인가 갱신인가 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - 한 upsert 문이 삽입했는지 갱신했는지를 확실히 알아내는 방법이 두 엔진에 각각 있는가?
 
 5. 대상을 안 적으면 (경계)
@@ -87,6 +89,8 @@ INSERT INTO dept VALUES (40,'hr')     ON CONFLICT DO NOTHING;
 
 6. 한 문 안에 같은 키가 둘 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 상태에서 시작한다.
 
 ```text
@@ -107,6 +111,8 @@ INSERT INTO dept VALUES (40,'legal'), (40,'legal2') ... 충돌 처리 ...
 - 두 엔진에서 각각 무엇이 일어나는가?
 
 7. 조건부 갱신 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - 「넣으려는 값이 기존 값보다 클 때만 덮어써라」를 두 엔진에서 각각 어떻게 쓰는가?
 
