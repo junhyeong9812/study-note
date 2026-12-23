@@ -241,7 +241,8 @@ SELECT LAST_INSERT_ID();
 
 13. 길이를 넘기면 (연결)
 
-대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
+MySQL 의 `sql_mode` 는 기본값이다.
 
 ```sql
 INSERT INTO t49_a (id,name) VALUES (31,'abcdefghijklmno');   -- name 은 varchar(10)

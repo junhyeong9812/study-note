@@ -279,8 +279,7 @@ SHOW WARNINGS;
 
 13. `ORDER BY`·`LIMIT` 은 어디에 붙나 (경계)
 
-대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
-아래 질의는 전부 `BEGIN`/`ROLLBACK`(MySQL 은 `START TRANSACTION`/`ROLLBACK`) 으로 감싸 돌린다 — 매번 질문에 적은 상태에서 시작한다.
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 UPDATE t50_emp SET salary = 0 ORDER BY id LIMIT 1;                                  -- (a)
