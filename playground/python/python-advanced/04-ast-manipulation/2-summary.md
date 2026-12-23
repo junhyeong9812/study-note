@@ -348,7 +348,7 @@ src = ast.unparse(new)                      # 상수가 두 배가 된 소스
 2. **`NodeVisitor` 는 읽기, `NodeTransformer` 는 고쳐 쓰기다** — 변환기의 `visit_X` 가 돌려준 노드가 그 자리를 차지한다.
 3. **`visit_X` 를 정의했으면 `generic_visit` 을 불러야 아래로 내려간다.**
 4. **변환한 나무는 `fix_missing_locations` → `compile` → `exec` 로 실행하고, `unparse` 로 소스로 되돌린다.**
-5. **믿을 수 없는 문자열은 `eval` 이 아니라 리터럴만 받는 `literal_eval` 로 바꾼다.**
+5. **바깥에서 온 문자열을 값으로 바꿀 때는 `eval` 이 아니라 리터럴만 받는 `literal_eval` 을 쓴다** — 코드는 실행되지 않지만, 믿을 수 없는 입력이 메모리나 C 스택을 바닥내는 것까지 막지는 못한다(「더 들어가면」).
 
 ## 관련 자료
 

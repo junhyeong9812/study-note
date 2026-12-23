@@ -55,8 +55,8 @@ sys.platform == 'darwin'  ──▶ CDLL('libc.dylib')
                                    ▼
                      libc 객체 ── libc.abs, libc.strlen … 속성으로 C 함수에 접근
 
-ctypes.util.find_library('c')  ──▶ 이름 'c' 에 해당하는 실제 라이브러리 경로(문자열)
-ctypes.util.find_library('m')  ──▶ 수학 라이브러리 libm 의 경로
+ctypes.util.find_library('c')  ──▶ 이름 'c' 에 해당하는 실제 라이브러리의 파일 이름이나 경로(문자열)
+ctypes.util.find_library('m')  ──▶ 수학 라이브러리 libm 의 파일 이름이나 경로
 ```
 
 - `CDLL(이름)` 은 공유 라이브러리를 불러와 객체 하나로 돌려준다.
@@ -403,7 +403,7 @@ ctypes 는 함수마다 `argtypes` · `restype` 와 구조체를 손으로 옮�
 - **libc** — C 표준 라이브러리 함수(`abs` · `strlen` · `printf` · `qsort` …)가 든 라이브러리.
 - **libm** — 수학 함수(`sin` · `cos` …)가 든 라이브러리.
 - **`CDLL`** — 공유 라이브러리를 불러와 함수를 속성으로 꺼내 쓰게 하는 ctypes 클래스.
-- **`find_library`** — 짧은 라이브러리 이름으로 실제 파일 경로를 찾는 헬퍼.
+- **`find_library`** — 짧은 라이브러리 이름으로 실제 파일의 이름이나 경로를 찾는 헬퍼.
 - **호출 규약** — 함수를 부를 때 인자를 놓는 자리와 차례, 정리 책임을 정한 약속(cdecl 등).
 - **시그니처** — 함수의 인자 타입들과 반환 타입의 묶음.
 - **`argtypes`** — C 함수의 인자 타입 리스트.

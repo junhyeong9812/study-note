@@ -320,7 +320,7 @@ Pipe 절의 데이터는 `["hello", "world", 42, [1, 2, 3]]` 네 개인데 주�
 - 공식 문서는 한 프로세스가 넣은 항목끼리는 넣은 차례대로 도착하지만, 여러 프로세스가 넣은 항목 사이의 차례는 어긋날 수 있다고 적는다.
 - `multiprocessing.Queue` 의 `put` 은 값을 곧장 파이프에 쓰지 않고 내부 버퍼와 백그라운드 스레드(feeder)를 거쳐 보낸다(공식 문서).
 - 그 때문에 큐에 넣은 항목이 다 빠져나가지 않은 상태에서 그 프로세스를 `join` 하면 멈출 수 있다는 주의가 문서에 있다(「Joining processes that use queues」).
-- `Pipe` 의 `recv` 가 `EOFError` 를 내려면 반대쪽 끝을 가진 모든 프로세스가 그 끝을 닫아야 한다 — 예제의 부모 프로세스는 두 끝을 모두 쥔 채로 있다. 그래서 송신자가 `None` 없이 `close` 만 하면 수신자의 `recv` 는 `EOFError` 를 내지 않고 계속 기다린다(리눅스 · Python 3.12.3 · fork 방식에서 돌려 확인).
+- `Pipe` 의 `recv` 가 `EOFError` 를 내려면 반대쪽 끝을 가진 모든 프로세스가 그 끝을 닫아야 한다 — 예제의 부모 프로세스는 두 끝을 모두 쥔 채로 있다. 그래서 송신자가 `None` 없이 `close` 만 하면 수신자의 `recv` 는 `EOFError` 를 내지 않고 계속 기다린다(리눅스 · Python 3.12.3 · fork 방식에서 돌려 확인). fork 에서는 수신자도 보내는 쪽 끝의 사본을 물려받으므로, 부모가 수신자를 띄운 뒤에 자기 끝을 닫는 것만으로는 풀리지 않는다.
 - `Connection.poll(timeout)` 으로 `recv` 전에 받을 것이 있는지 볼 수 있다.
 - 작업을 여러 프로세스에 나눠 결과만 모을 때는 `multiprocessing.Pool` 이나 `concurrent.futures.ProcessPoolExecutor` 가 큐를 직접 다루는 것보다 간단할 때가 많다 (확인 필요).
 - 공유 메모리(`multiprocessing.shared_memory`, `Value`, `Array`)는 직렬화 없이 같은 메모리를 보는 다른 길이다 (확인 필요).
