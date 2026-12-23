@@ -558,3 +558,117 @@
 ### 다른 영역에 알릴 것 (묶음 05)
 
 - 없음. (`cs/database/57-db-incidents/3-answer.md` :76 의 "30분 넘게"는 원문의 "30+ minutes of data" 와 맞는다 — 고치지 않는다.)
+
+## 묶음 06 (26 ~ 30) — 기준 `1b581e5a`
+
+이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 시작할 때 잰 `check_notes.py --all` 은 873 PASS / 0 FAIL · WARN 290 이다.
+
+### 26-incident-response-and-postmortem
+
+본 것: `2-summary.md` 304줄 · `1-question.md` 19줄 · `3-answer.md` 73줄.
+
+대조한 출처: Google SRE 책 14장("Prioritize. Stop the bleeding, restore service, and preserve the evidence for root-causing." · 세 위험 Sharp Focus on the Technical Problem · Poor Communication · Freelancing · "The operations team should be the only group modifying the system during an incident" · Planning 의 "filing bugs, ordering dinner, arranging handoffs, and tracking how the system has diverged from the norm" · "The incident commander's most important responsibility is to keep a living incident document" · "Google Docs SRE use Google Sites" · "You're now the incident commander, okay?" · 선언 기준 셋 · "It is better to declare an incident early …") · 15장(포스트모템의 정의 · 작성 기준 다섯 · "You can't "fix" people, but you can fix systems and processes" · "swept under the rug" · "An unreviewed postmortem might as well never have existed" · Wheel of Misfortune · 4분 장애와 즉시 롤백) · 부록 C(Command Hierarchy · Exit Criteria 의 "SLOs for 30+ minutes" · "most recent first: times are in UTC") · SRE Workbook 9장("ICS was established in 1968 by firefighters as a way to manage wildfires" · 3Cs · IC · CL · OL · "the person who declares the incident typically steps into the IC role" · "Google always aims to first stop the impact of an incident, and then find the root cause" · GKE 사례의 7 a.m. · 9:56 · 10:59 · 11:59 · 12:11 · "6 hours and 40 minutes" · "would have been mitigated by 10 a.m." · "you only need to know the location of the root cause" · "blunt instruments and may cause other disruptions" · "Declare incidents early and often" · Google Home 사례 · "Browsing postmortems is a great way to discover mitigations") · Workbook 10장(Missing context · Key details omitted · "mostly mitigative" · "trying to change human behavior is less reliable" · "equal priority" · "Improve" · "Make better" · "Only one action item was assigned a tracking bug" · Missing ownership · Ben Treynor Sloss 의 P[01] 문장 · "Three years after this outage … dramatically reduced the blast radius and rate") · PagerDuty Incident Response 문서의 세 쪽("treat it as the higher one … review during a postmortem" · "Gather forensic data (heap dumps, etc), and consider doing a rolling restart" · "within 3 calendar days for a SEV-1 and 5 business days for a SEV-2" · Draft · In Review · Reviewed · Closed). 실험은 다시 돌리지 못했다(컨테이너) — 출력의 시각으로 다시 계산했다: 1370 − 1008 = 362 · 1871 − 1008 = 863 · 1871 − 1370 = 501 · 1248 − 1000 = 248 · 5251 − 1000 = 4251 · 5251 − 1248 = 4003 · 실패 수의 비(5 대 25)와 완화까지의 시간의 비(863 대 4251)가 같은 폭이다 · 1초 창에 19건이면 실패 1건이 5.3%(20건이면 5.0% 라 넘지 않는다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:137 | 이해 | "탐지 규칙도 TTM의 일부다." → "탐지 규칙도 피해 구간(TTD + TTM)의 길이를 정한다." | 같은 글의 시간축 그림(§1)과 :134 가 TTM 을 "탐지 → 완화"로 정한다. 탐지 규칙이 흔드는 것은 그 앞의 TTD 다(이 관찰이 말하는 것도 TTD 의 46 ~ 378ms). 그림의 "사용자가 피해를 보는 구간"이 TTD + TTM 이다 | 고침 |
+| `2-summary.md`:288 | 이해 | "— "사용자 가시 저하"의 베이스라인" → "— "사용자 가시 저하"를 가르는 기준(SLO)" | SLO 는 비교해 볼 앞선 측정값(베이스라인)이 아니라 저하를 판정하는 기준이다. 낱말 바꾸기(기준선 → 베이스라인)가 뜻이 다른 자리에 남긴 것으로 보인다 | 고침 |
+| `2-summary.md`:64 | 질문정답 | "무딘 도구라 다른 방해를 낳을 수 있다" → "무딘 도구라 정밀한 수정보다 영향이 넓고, 다른 방해를 낳을 수 있다" | 정답 4 의 대가 "정밀한 수정보다 영향이 넓다"가 정리 글에 없었다. 원문: "generic mitigations are blunt instruments and may cause other disruptions to the service. However, while they may have broader impact than a precise solution, …" — <https://sre.google/workbook/incident-response/> | 고침 |
+| `2-summary.md`:170 | 질문정답 | "… (UTC·출처)를 적는다." → "… (UTC·출처)를 적고, 몇 초 차이의 순서는 단정하지 않는다." | 정답 10 의 "몇 초 차이의 순서는 단정하지 않는다"가 정리 글에 없었다. 정답의 글을 옮긴 것이다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 고칠 것을 찾지 못했다. PagerDuty 문서의 기한과 상태값은 오늘의 문서와 같다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 2 · 낡음 0 · 이해 2 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 27-failure-point-checklist
+
+본 것: `2-summary.md` 228줄(고치기 전 225줄) · `1-question.md` 19줄 · `3-answer.md` 68줄.
+
+대조한 출처: Google SRE 책 27장("Checklists are used to reduce failure and ensure consistency and completeness … aviation preflight checklists and surgical checklists" · Question / Action item 의 예 · "adding new questions to Google's launch checklist required approval from a vice president" · "Every question's importance must be substantiated, ideally by a previous launch disaster" · "Once or twice a year a team member reviews the entire checklist" · "Implement rate limiting using system X." · "engineers are likely to sidestep processes that they consider too burdensome") · 부록 E("circa 2005, slightly abridged" · "What happens when: Machine dies, rack fails …" · "Load balancing, rate-limiting, timeout, retry and error handling behavior") · Kafka 4.1 설정 문서의 네 쪽(`acks` Default all · `enable.idempotence` Default true 와 "If conflicting configurations are set and idempotence is not explicitly enabled, idempotence is disabled" · `min.insync.replicas` Default 1 · `unclean.leader.election.enable` Default false · `retention.ms` Default 604800000 (7 days) 와 "This represents an SLA on how soon consumers must read their data" · `enable.auto.commit` Default true) · Kafka 4.1 브랜치의 `KafkaConsumer.java` Javadoc("Using automatic offset commits can also give you "at-least-once" delivery, but the requirement is that you must consume all data returned from each call to poll(Duration) before any subsequent calls, or before closing the consumer. … committed offset to get ahead of the consumed position, which results in missing records") · 같은 브랜치의 `docs/design/design.md`("if a topic is configured with only two replicas and one fails …, then writes that specify acks=all will succeed. However, these writes could be lost if the remaining replica also fails" · unclean 선출 금지 · 최소 ISR) · 같은 영역 04 의 카탈로그 번호(F-03 · F-09 · F-10 · F-11 · F-12 · F-16 · F-19 · F-20 · F-21 · F-25 의 이름이 표 · 정답 3 과 같다). 실험은 원래 코드가 저장소에 없어 다시 돌리지 못했다 — 출력의 수를 맞춰 보았다: 10000 − 9913 = 87 · 10089 − 10000 = 89 · 단계마다 1% 면 1만 건에서 100건 안팎.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:58 ~ 59(새 줄) | 질문정답 | 5칸 그림 아래에 "그림에 다 적지 못한 장치(원본 5칸 표): 칸 2의 멱등 프로듀서, 칸 3의 unclean 선출 금지와 "보존 기간 vs 소비자 최대 지연", 칸 4의 DLQ(…)" 와 "보존 기간을 묻는 까닭: Kafka 설정 문서는 `retention.ms`를 소비자가 데이터를 얼마나 빨리 읽어야 하는지의 SLA라고 적는다. 소비자가 그보다 오래 밀리면 읽기 전에 메시지가 지워질 수 있다." 를 더함 | 정답 7 의 "보존 기간 vs 소비자 최대 지연"과 정답 10 의 "DLQ"가 정리 글에 없었다(그림에는 칸마다 장치 하나씩만 있다). 원본 `engineering/failure-point-checklist` 의 5칸 표에 같은 장치가 있다. 보존 기간의 까닭은 Kafka 4.1 Topic Configs 의 `retention.ms`: "This represents an SLA on how soon consumers must read their data." — <https://kafka.apache.org/41/configuration/topic-configs/> | 고침 |
+| `2-summary.md`:116 | 이해 | "이것이 ⚠ 칸("점검 없이 출시 → 알려진 실패 모드 재발")과 이어지는 고리다." → "이것이 장애 시나리오 1(⚠ "점검 없이 출시 → …")과 이어지는 고리다." | 이 글에서 "칸"은 메시지 파이프라인의 다섯 칸을 뜻한다. 따옴표 안의 글은 「장애 시나리오와 대처」 1 의 제목이다 | 고침 |
+| `2-summary.md`:104 | 사실 | 본 실행의 아웃박스 중복은 89 인데 "seed 1~5로 다시 돌리면 … 아웃박스 중복 90~107" — 본 실행의 seed 가 1 ~ 5 밖이면 어긋나지 않는다 | 원래 코드(`Pipeline.java`)가 저장소에 없어 본 실행의 seed 를 볼 수 없었다. 실험 기록이라 글자를 그대로 두었다 | 확인하지 못함 |
+| `2-summary.md`:73 · :228 (28 :47 · :229 도 같다) | 구조 | 코드와 실험 목록의 "scratchpad/rel/01/e27/Pipeline.java" · "scratchpad `rel/06/e28/Bh.java`" — 읽는 사람이 갈 수 없는 자리를 가리킨다(묶음 05 의 23 · 24 · 25 와 같은 꼴) | 저장소에 그 파일이 없다. 실험 목록의 꼴에 걸린 것이라 고치지 않았다 | 제안 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 고칠 것을 찾지 못했다. Kafka 는 글이 4.1 로 판을 박아 적었고, 4.1 문서의 기본값이 글과 같다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 1.
+
+### 28-bulkhead
+
+본 것: `2-summary.md` 231줄 · `1-question.md` 19줄 · `3-answer.md` 87줄.
+
+대조한 출처: Resilience4j 저장소의 v2.4.0 소스(오늘도 가장 새 태그다) — `BulkheadConfig.java`(`DEFAULT_MAX_CONCURRENT_CALLS = 25` · `DEFAULT_MAX_WAIT_DURATION = Duration.ofSeconds(0)` · fair call handling true) · `ThreadPoolBulkheadConfig.java`(`DEFAULT_QUEUE_CAPACITY = 100` · `Duration.ofMillis(20)` · 코어 = `availableProcessors() > 1 ? availableProcessors() − 1 : 1` · 최대 = `availableProcessors()`) · `SemaphoreBulkhead.java`(`semaphore.tryAcquire(timeout, TimeUnit.MILLISECONDS)`) · `CircuitBreakerConfig.java`(`DEFAULT_RECORD_EXCEPTION_PREDICATE = throwable -> true` · slow call 100% · 60초) · `BulkheadMetricNames.java`(`resilience4j.bulkhead.available.concurrent.calls` · `.max.allowed.concurrent.calls`) · Resilience4j Bulkhead 문서("a SemaphoreBulkhead which uses Semaphores" · "a FixedThreadPoolBulkhead which uses a bounded queue and a fixed thread pool" · "unlike Hystrix, does not provide "shadow" thread pool option. It is up to the client to ensure correct thread pool sizing" · 기본값 표) · Hystrix 위키 "How it Works"("the caller may "walk away" from a dependency call that is taking too long" · "queueing, scheduling, and context switching" · "there's no way to force the latent thread to stop work - the best Hystrix can do on the JVM is to throw it an InterruptedException" · "Most Java HTTP client libraries do not interpret InterruptedExceptions. So make sure to correctly configure connection and read/write timeouts") · Hystrix README("no longer in active development, and is currently in maintenance mode") · Apache HttpClient 5.6 `RequestConfig.Builder`(`setConnectionRequestTimeout` "Default: 3 minutes." · `setConnectTimeout` 은 `ConnectionConfig.Builder` 쪽으로 옮겨져 Deprecated) · Envoy `circuit_breaker.proto` 문서(앞 묶음에서 받아 둔 것 — 세 상한 모두 "If not specified, the default is 1024"). 실험은 다시 돌리지 못했다(컨테이너 · 2.4.0 라이브러리) — 수를 맞춰 보았다: 추천 100건 × 1초 ÷ 스레드 20 = 5초(전체 5138ms) · 대기 2초에서 성공 52건 × 1초 ÷ 4칸 = 13초(전체 13017ms) · 4 + 96 = 100 · 14 + 86 = 100 · 50건/초 × 0.2초 = 10칸.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:123 | 질문정답 | "… 받은 예외를 모두 실패로 센다. 그래서 `ignoreExceptions(…)`로 빼거나" 사이에 "이 예외까지 세면 우리 쪽 칸이 찼을 뿐인데 하류 장애로 오인해 멀쩡한 하류의 회로를 연다." 를 더함 | 질문 8("실패로 세면 어떤 일이 생기나")의 답 "멀쩡한 하류의 회로를 연다"가 정리 글에 없었다 — 빼라는 대처만 있었다. 정답의 글을 옮긴 것이다 | 고침 |
+| `2-summary.md`:16 | 이해 | "*벌크헤드(bulkhead)*: 배의 칸막이벽." → "… 배의 칸막이벽(격벽 — 아래 그림과 실험 출력의 "격벽"이 이것이다)." | 그림 · 코드 주석 · 실험 출력은 "격벽"이라 적고 본문은 "벌크헤드"라 적는데, 둘이 같은 것이라는 풀이가 없었다. 실험 출력의 글자는 바꿀 수 없어 풀이를 더했다 | 고침 |
+| `2-summary.md`:90 | 이해 | 관찰 3 끝에 "출력에서 `3)` 줄 바로 위의 괄호 줄이 이 변형의 것이다." 를 더함 | 출력에서 "(호출자 200ms 포기 14건, …)" 줄이 `2)` 줄과 `3)` 줄 사이에 있어 변형 2 의 것으로 읽힌다. 포기 14건 · 전용 풀 · 큐 10 은 변형 3 의 조건이다(정답 5 도 그 줄을 `3)` 줄과 묶어 옮긴다) | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 고칠 것을 찾지 못했다. Resilience4j 의 가장 새 태그가 2.4.0 이라 기본값은 지금도 같다. 『Release It!』 본문은 글이 스스로 `[?]` 로 표시해 두었다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0줄 · 구조 제안 0(27 의 제안에 함께 적었다) · 확인하지 못함 0.
+
+### 29-cache-stampede
+
+본 것: `2-summary.md` 286줄 · `1-question.md` 19줄 · `3-answer.md` 80줄.
+
+대조한 출처: Vattani · Chierichetti · Lowenstein 의 논문 PDF("Proceedings of the VLDB Endowment, Vol. 8, No. 8" · Figure 3 의 `function XFetch(key, ttl; β = 1)` 과 `if !value or Time() − ∆β log(rand()) ≥ expiry` · "The parameter β defaults to 1" · 5절 IMPLEMENTATION NOTES 의 "this time ∆ can be recorded upon recomputation of the item and stored as part of the cache value. The scaled gap −∆β log(rand()) corresponds to sampling from D = Exp(1/β) and scaling by a factor ∆") · Nishtala 외의 논문 PDF 3.2.1절("The lease is a 64-bit token" · "return a token only once every 10 seconds per key" · "a special notification telling the client to wait a short amount of time. Typically, the client with the lease will have successfully set the data within a few milliseconds" · 17K/s · 1.3K/s) · Caffeine 위키 "Refresh"("The old value (if any) is still returned while the key is being refreshed" · "a refresh will only be actually initiated when the entry is queried" · "If an entry isn't queried after it comes eligible for refreshing, it is allowed to expire" · "the old value is kept and the exception is logged … and swallowed") · "Population"("or null if not computable") · Redis 문서 "Distributed Locks with Redis"("the mutual exclusion guarantee, which is only limited to a given window of time from the moment the lock is acquired" · 소유자를 확인하는 해제 스크립트). 실험은 원래 코드가 저장소에 없어 다시 돌리지 못했다 — 수를 맞춰 보았다: 1/ms × 100ms = 100(동시 최대 101) · 154 ÷ 3 ≈ 51 · 2000/s × 0.05s = 100 · 2000/s × 0.2s = 400 · 키마다 읽기가 평균 200ms 에 한 번이면 첫 100ms 구간에 1000 × (1 − e^−0.5) ≈ 393(출력 398) · p99(3500건의 위에서 35번째)가 기다림 100 · 99 · … 가 세 번 되풀이되는 분포에서 89ms 안팎.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:100 | 질문정답 | 부정 캐시의 풀이 끝에 "데이터를 만들 때 그 키의 부정 캐시 항목을 지우는 방법도 있다." 를 더함 | 정답 9 의 "짧게 두거나 생성 시 부정 캐시 항목을 지운다"의 뒤쪽이 정리 글에 없었다. 정답의 글을 옮긴 것이다 | 고침 |
+
+- 문장 다듬기: 1줄. :175 "줄 옛 값이 남아 있는 동안은" → "돌려줄 옛 값이 남아 있는 동안은".
+- 사실 · 낡음: 고칠 것을 찾지 못했다. Redis 분산 락 문서의 주소는 오늘도 그대로 열린다(해제에 쓸 수 있는 `DELEX` 명령이 문서에 더해졌으나 글이 옮긴 문장과는 상관없다).
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 1줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 30-scheduler-and-cron-ha
+
+본 것: `2-summary.md` 278줄 · `1-question.md` 18줄 · `3-answer.md` 66줄.
+
+대조한 출처: 쿠버네티스 문서 "CronJob"(사이트의 오늘 글과 문서 저장소의 `cron-jobs.md` — "A CronJob creates a Job object approximately once per execution time of its schedule" · "the Jobs that you define should be idempotent" · "Starting with Kubernetes v1.32, CronJobs apply an annotation batch.kubernetes.io/cronjob-scheduled-timestamp" · Allow (default) · Forbid · Replace · "concurrency policy only applies to the Jobs created by the same CronJob" · "less than 10 seconds, the CronJob may not be scheduled … checks things every 10 seconds" · `CRON_TZ` · `TZ` 는 "validation error") · 쿠버네티스 v1.34.0 과 master 의 `pkg/controller/cronjob/utils.go`(`nextScheduleTime` 이 `manyMissed` 일 때 `TooManyMissedTimes` 경고와 로그만 남기고 `mostRecentTime` 을 돌려준다) · ShedLock README("executed at most once at the same time" · "execution on other nodes does not wait, it is simply skipped" · "ShedLock is not a distributed scheduler" · "assumes that clocks on the nodes are synchronized" · "You have to set lockAtMostFor to a value which is much longer than normal execution time … more than one process will effectively hold the lock" · lockAtLeastFor 의 "really short tasks and clock difference between the nodes" — 가장 새 태그는 7.13.0 이고 글이 옮긴 문장은 그대로다) · Spring Batch 문서 "Advanced Meta-Data Usage"(6.1.1 — "You have to tell it manually that you know that the execution either failed or should be considered aborted (change its status to FAILED or ABANDONED)" · "Recovering a job" 절의 `jobOperator.recover(jobExecution)`) · Netty 4.1 `HashedWheelTimer` Javadoc("the default tick duration is 100 milliseconds" · "The default number of ticks per wheel … is 512" · Varghese 와 Lauck 의 논문 · "approximated I/O timeout scheduling") · PostgreSQL 17 문서 9.9.2(`date_trunc(field, source [, time_zone ])` · "By default, truncation is done with respect to the current TimeZone setting"). 실험은 다시 돌리지 못했다(PostgreSQL 컨테이너) — 출력을 시간표로 따라가 보았다: 끝나자마자 풀면 A 가 50ms 에 풀고 B 가 150ms 에 다시 잡아 회차마다 둘(12회) · 최소 보유 400ms 면 B 의 150ms 가 막혀 6회 · lease 400ms 에서 A 의 2번 회차(500 ~ 1200ms)가 도는 동안 900ms 에 락이 만료되고 B 가 1150ms 에 잡아 1150 ~ 1200ms 가 겹친다(동시 최대 2) · 놓친 4 ~ 9 에서 정책마다 6 · 1 · 2개 · 타이머 휠의 (3 + 12) mod 8 = 7 · 12 div 8 = 1.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:68 · :74 · :241 · :272 · `3-answer.md`:42 | 낡음 | "문서: … 놓친 회차가 100개를 넘으면 Job을 시작하지 않고 오류를 남긴다 … 단 v1.34.0 컨트롤러 소스는 경고만 남기고 가장 최근 회차를 그대로 돌려준다" → "문서: … 100개를 넘으면 `TooManyMissedTimes` 경고 이벤트를 남기고, 가장 최근에 놓친 회차 하나는 그래도 시작한다. 그보다 앞서 놓친 회차들은 시작하지 않는다 … v1.34.0 컨트롤러 소스도 같다 … 2026-10-31에 고쳐지기 전의 문서는 "Job을 시작하지 않고 오류를 남긴다"고 적었다". 장애 4 의 "문서는 Job을 시작하지 않는다고 적지만, v1.34.0 소스는 …" 와 정답 6 의 괄호도 같은 뜻으로 고침. 표 머리의 열람 날짜에 "2026-12-23 다시 확인"을 더하고 근거 줄의 요약도 맞춤 | 글이 문서를 본 날(2026-10-01) 뒤에 문서가 고쳐졌다 — 문서 저장소의 2026-10-31 커밋 "docs: fix CronJob missed-schedule and unsuspend wording". 오늘의 문서: "If there are more than 100 missed schedules, it records a `TooManyMissedTimes` Warning Event with the message below, and still starts a Job for the most recent missed schedule. Jobs for the earlier missed schedules are never started, however many there are." · 예의 끝도 "it records the warning above and starts one Job, for the most recent schedule" — <https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/>. 소스(v1.34.0 · master)는 글이 적은 대로다 | 고침 |
+| `2-summary.md`:92 | 낡음 | "(Spring Batch도 JVM이 갑자기 죽은 실행은 사람이 FAILED·ABANDONED로 바꿔 줘야 재시작할 수 있다고 적는다 — [31])" 에 "6.x 문서는 그런 실행을 `JobOperator.recover(…)`로 되살리는 API도 함께 적는다" 를 더함 | 오늘의 문서(6.1.1)는 손으로 상태를 바꾸라는 문장을 그대로 두면서, 그 앞에 "Recovering a job" 절을 두었다: "the job execution will stay in a `STARTED` state which is not restartable. In this case, it is possible to recover such a job execution with the JobOperator API: … jobOperator.recover(jobExecution); jobOperator.restart(jobExecution);" — <https://docs.spring.io/spring-batch/reference/job/advanced-meta-data.html> | 고침 |
+| `2-summary.md`:43 | 질문정답 | ① 의 풀이 끝에 "리더가 바뀌는 사이에 걸린 회차는 아무도 돌리지 않을 수 있어 보정(4절)도 필요하다." 를 더함 | 정답 2 의 표가 리더 방식의 빈틈으로 "리더가 둘이 되는 순간"과 "리더 교체 사이의 회차" 둘을 적는데, 정리 글에는 앞의 것만 있었다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실: 고칠 것을 찾지 못했다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 06 의 합
+
+- 읽은 줄: 1,795줄(다섯 주제 × 세 파일).
+- 고친 것: 사실 0 · 질문정답 6 · 낡음 2 · 이해 5 · 문장 1줄. 제안 1 · 확인하지 못함 1. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 30 의 한 줄(정답 6 의 괄호)만 고쳤고 나머지는 모두 `2-summary.md` 다.
+- 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과(처음 몇 번은 `test_실제_요청_연결이_안_되면_열_번_뒤_실패한다` 가 실패했고, 글을 바꾸지 않은 채 다시 돌린 네 번은 모두 통과했다 — "아무도 듣지 않는 포트"를 고르는 테스트라 같은 PC 에서 나란히 도는 다른 작업 트리의 테스트와 포트가 겹칠 때 실패한다. 이 묶음이 고친 파일과 무관하다) · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
+- 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(10 · 10 · 10 · 10 · 9)와 파일 목록이 그대로다.
+
+### 다음 묶음이 알아야 할 것 (묶음 06 뒤)
+
+- **31 에 30 과 같은 낡은 문장이 있다**: `31-batch-job-restart-and-checkpoint` 의 `2-summary.md` :278 ~ 279 · `3-answer.md` :68("문서는 놓친 회차가 100번을 넘으면 시작하지 않는다고 적는다 … 단, 소스는 다르다") — 쿠버네티스 CronJob 문서가 2026-10-31 에 고쳐져 지금은 문서와 소스가 같다(경고 이벤트를 남기고 가장 최근 회차 하나를 시작한다). 받아 둔 오늘의 문서와 v1.34.0 · master 소스를 그대로 쓰면 된다. 31 은 Spring Batch 6 문서의 "Recovering a job"(`JobOperator.recover`)도 함께 본다.
+- **글이 "문서는 A 라 적지만 소스는 B 다"라고 적은 곳은 문서부터 다시 연다** — 문서가 소스에 맞춰 고쳐졌을 수 있다. 문서 저장소의 그 파일 커밋 목록(`gh api 'repos/…/commits?path=…'`)을 보면 언제 고쳐졌는지 나온다.
+- 이 묶음에서도 틀린 수치는 찾지 못했다. 가장 많은 꼴은 여전히 **정답에만 있고 정리 글에 없는 답**(여섯 곳)이고, 원본 글(`engineering/…` · `ops-patterns/…`)에서 온 장치가 정답에만 실린 경우가 많다(27 의 DLQ · 보존 기간) — 정리 글이 "기초는 원본에 있다"고 넘긴 주제는 정답의 장치 이름을 정리 글에서 하나씩 찾아본다.
+- 낱말 바꾸기가 남긴 것: "베이스라인"이 "기준"의 자리에 박힌 곳(26) · 그림과 실험 출력은 "격벽"인데 본문은 "벌크헤드"인 곳(28 — 출력의 글자는 바꾸지 못하니 풀이를 더한다).
+- `sre.google` · `response.pagerduty.com` · `kafka.apache.org/41/…`(설정은 `producer-configs/` 같은 아래 쪽에 있다) · `resilience4j.readme.io` · `hc.apache.org` · `netty.io` · `docs.spring.io` · `www.vldb.org` · `www.usenix.org` 는 `curl` 로 열린다. GitHub 위키는 `raw.githubusercontent.com/wiki/<소유자>/<저장소>/<쪽>.md` 로 받는다.
+- 동기화 스크립트 테스트의 한 건은 다른 작업 트리와 나란히 돌 때 포트가 겹쳐 실패할 수 있다 — 몇 번 다시 돌려 본다.
+
+### 다른 영역에 알릴 것 (묶음 06)
+
+- 없음. (CronJob 의 "100개 초과" 문장을 `cs/` 전체에서 찾아보았다 — reliability 의 30 · 31 에만 있다. 52 의 :176 은 이벤트 이름과 조건만 적어 낡지 않았다.)
