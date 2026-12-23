@@ -286,7 +286,7 @@ gRPC 서비스 설정(gRFC A6의 예시 모양):
 }
 ```
 
-- A6: `maxAttempts`는 원 요청을 포함한 수이고, 5보다 크면 5로 취급한다(검증 오류는 아니다). grpc-java는 이 상한을 `ManagedChannelBuilder.maxRetryAttempts`로 바꿀 수 있다(서비스 설정 값이 더 크면 이 값으로 줄인다 — 같은 파일 Javadoc).
+- A6: `maxAttempts`는 원 요청을 포함한 수이고, 5보다 크면 5로 취급한다(검증 오류는 아니다). grpc-java는 이 상한을 `ManagedChannelBuilder.maxRetryAttempts`로 바꿀 수 있다(서비스 설정 값이 더 크면 이 값으로 줄인다 — `ManagedChannelBuilder.java`의 Javadoc).
 
 ### 4. 진단
 
@@ -313,7 +313,7 @@ sum(rate(client_requests_total{attempt!="1"}[5m])) / sum(rate(client_requests_to
 
 - 현상: DB가 조금 느려졌을 뿐인데 DB 쿼리 수가 평소의 수십 배로 뛰고 회복하지 못한다.
 - 보이는 형태: DB에 같은 쿼리(같은 상관 ID)가 수십 번. 게이트웨이·서비스·SDK 설정에 각자 `retries: 3`.
-- 원인: 계층마다 자기 시야에서 "3번"을 지켰다. 실험 C: 3계층 × 시도 4 = 64.
+- 원인: 계층마다 자기 시야에서 "3번"을 지켰다. 실험 C: 3계층이 저마다 시도 4번이면 4 × 4 × 4 = 64번이다.
 - 대처: 재시도는 한 계층에서만. 서비스 메시 재시도와 앱 재시도가 겹치지 않게 한쪽을 끈다(50 사이드카·서비스 메시). 남는 계층에는 예산을 둔다.
 
 ### 3. 예산 없이 장애가 길어진다
