@@ -132,7 +132,7 @@ v2  REQ-1 | N | 상품 검색 API는 상품 100000건, 초당 50요청에서 p95
     (v2 테스트 폴더에는 일부러 없는 요구 REQ-9를 가리키는 테스트 하나를 넣었다)
 ```
 
-- v1의 REQ-1 "빨라야 한다"는 속도, 곧 품질을 묻는 요구다. 아래 4절 표 기준으로는 비기능 요구다. v1 입력은 이것을 F(기능)로 잘못 분류해 두었다. 그래서 출력의 "비기능 0"은 비기능 요구가 없다는 뜻이 아니라, 비기능 요구를 비기능으로 적지 않았다는 뜻이다. v2는 같은 요구를 N으로 고쳐 적었다.
+- v1의 REQ-1 "빨라야 한다"는 속도, 곧 품질을 묻는 요구다. 위 4절 표 기준으로는 비기능 요구다. v1 입력은 이것을 F(기능)로 잘못 분류해 두었다. 그래서 출력의 "비기능 0"은 비기능 요구가 없다는 뜻이 아니라, 비기능 요구를 비기능으로 적지 않았다는 뜻이다. v2는 같은 요구를 N으로 고쳐 적었다.
 
 (실험, JDK 21 temurin 21.0.12, `java Trace.java v1` / `v2`, 2026-10-05)
 
@@ -290,6 +290,6 @@ class OrderCancelTest {
   - ISO/IEC/IEEE 29148:2018 — 3장 정의(3.1.19 requirement, 3.1.20 elicitation, 3.1.21 requirements engineering, 3.1.22 management, 3.1.23 traceability, 3.1.24 traceability matrix, 3.1.25 validation, 3.1.26 verification, 3.1.28 stakeholder)와 목차(5.2.5~5.2.8, 5.3)는 iTeh 공개 견본 PDF로 확인: https://standards.iteh.ai/catalog/standards/iso/8cf2bc2b-8b5e-4907-a82a-d1c5676c9e85/iso-iec-ieee-29148-2018
   - 5.2.5 특성 9가지·5.2.6 집합 특성: 2차 출처로 확인 — https://www.modernrequirements.com/blogs/iso-29148-explained/ . 요구 냄새 범주: arXiv 2403.17479 "Natural Language Requirements Testability Measurement Based on Requirement Smells" 표 3(Femmer 외의 목록, 29148:2011 기반) — https://arxiv.org/abs/2403.17479
   - SWEBOK v4 1장 Software Requirements(장 번호는 https://www.computer.org/education/bodies-of-knowledge/software-engineering 의 장별 웨비나 목록으로 확인, 절 이름 `[?]`).
-  - JUnit 5 `@Tag`·Maven Surefire `groups`: JUnit 5 User Guide "Tagging and Filtering", Maven Surefire "Using JUnit 5 Platform" 문서.
+  - JUnit 5 `@Tag`·Maven Surefire `groups`: JUnit 5 User Guide "Tagging and Filtering", Maven Surefire "Using JUnit 5 Platform" 문서. 2026-12 기준 JUnit 사용자 안내서의 현재 판은 6.1.3이다. "Tagging and Filtering" 절과 `org.junit.jupiter.api.Tag`는 그 판에도 그대로 있다(https://docs.junit.org/current/writing-tests/tagging-and-filtering.html).
 - 실험 목록
   - 요구 고쳐 쓰기 전후 추적 매트릭스·모호어 검사: `Trace.java` + 입력 `v1/`·`v2/`(requirements.txt, tests/*.java), `docker run eclipse-temurin:21-jdk java Trace.java v1|v2`, JDK 21.0.12(temurin), `--network none`.
