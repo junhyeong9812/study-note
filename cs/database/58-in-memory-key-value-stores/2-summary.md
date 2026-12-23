@@ -2,7 +2,7 @@
 
 ## 해결하는 문제
 
-디스크에 사는 DB는 읽기 한 번에 파서, 플래너, 버퍼 풀, 락, WAL을 거친다. "이 세션 토큰이 유효한가", "이 사용자가 1분에 몇 번 불렀나"처럼 키 하나로 값 하나를 찾는 일에는 이 단계들이 무겁다.\
+디스크에 사는 DB는 질의 하나가 파서, 플래너, 버퍼 풀, 락을 거치고, 쓰기라면 WAL까지 거친다. "이 세션 토큰이 유효한가", "이 사용자가 1분에 몇 번 불렀나"처럼 키 하나로 값 하나를 찾는 일에는 이 단계들이 무겁다.\
 인메모리 키-값 저장소는 데이터 전체를 메모리에 두고, 키로 값을 찾는 명령만 받는다. 그래서 명령 하나가 마이크로초 단위로 끝난다.
 
 쉬운 예: 은행 창구 뒤 금고(DB)와 창구 직원 책상 위의 메모판이다.
@@ -280,7 +280,7 @@ redis-cli INFO stats  | grep -E 'evicted_keys|expired_keys|keyspace_hits|keyspac
 redis-cli INFO errorstats           # errorstat_OOM 이 늘고 있나
 ```
 
-- 적중률은 `keyspace_hits / (keyspace_hits + keyspace_misses)`다. 적중률이 기대보다 낮고 `evicted_keys`가 빠르게 늘면 한도가 작거나 정책이 접근 패턴과 맞지 않는 것이다(Redis eviction 문서).
+- 적중률은 `keyspace_hits / (keyspace_hits + keyspace_misses)`다. 적중률이 기대보다 낮고 `evicted_keys`의 비율이 높으면 고른 정책이 지우지 말아야 할 키를 너무 자주 지우는 것일 수 있다(Redis eviction 문서).
 - 컨테이너의 메모리 한도는 `maxmemory`보다 크게 둔다. 5절의 복사분과 6절의 버퍼가 그 위에 얹힌다. 한도에 닿으면 OOM kill이다([os/13](../../os/13-oom-and-memory-limits/2-summary.md)).
 
 ### 4. 영속 설정을 잃어도 되는 양으로 고른다
