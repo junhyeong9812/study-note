@@ -122,7 +122,7 @@ epoll(7)의 파이프 예를 그대로 재현한 것이다.
 - 그래서 ET 사용법은 epoll(7)이 정해 둔다.
   - fd를 **논블로킹**으로 둔다.
   - `read`/`write`가 **`EAGAIN`을 돌려줄 때까지** 처리한 뒤에만 다시 기다린다.
-- 스트림(소켓·파이프)이면 `read`가 요청보다 적게 돌려준 것으로도 "비었다"를 알 수 있다. 데이터그램·정규 모드 터미널이면 `EAGAIN`까지 읽는 방법뿐이다(epoll(7) Q&A).
+- 스트림(소켓·파이프)이면 `read`가 요청보다 적게 돌려준 것으로도 "비었다"를 알 수 있다. 데이터그램·정규 모드(canonical mode — 줄 단위로 입력을 넘기는 모드) 터미널이면 `EAGAIN`까지 읽는 방법뿐이다(epoll(7) Q&A).
 - LT는 "더 빠른 poll"이다. poll과 의미가 같아 poll 자리에 그대로 쓸 수 있다(epoll(7)).
 
   - *레벨 트리거 / 엣지 트리거*: 하드웨어 인터럽트 용어에서 왔다. 전압이 "높은 상태"에 반응하면 레벨, "올라가는 순간"에 반응하면 엣지다.
@@ -239,7 +239,7 @@ while (true) {
 ```
 
 - OpenJDK 리눅스 구현은 `EPollSelectorProvider`를 기본으로 쓰고(`DefaultSelectorProvider`), 관심 등록에 `EPOLLET`을 붙이지 않는다(`EPollSelectorImpl`). 즉 레벨 트리거다.
-- Netty의 네이티브 epoll 전송은 기본이 엣지 트리거다(`AbstractEpollChannel`의 `flags = Native.EPOLLET`). `EpollMode.LEVEL_TRIGGERED`로 바꿀 수 있다.
+- Netty 4.1의 네이티브 epoll 전송은 기본이 엣지 트리거다(`AbstractEpollChannel`의 `flags = Native.EPOLLET`). `EpollMode.LEVEL_TRIGGERED`로 바꿀 수 있다. 4.2(2025-04)부터는 레벨 트리거로만 돌고, `EpollMode`는 쓰지 않는 것(deprecated)이 되어 설정해도 아무 일도 하지 않는다(4.2의 `EpollMode` 주석: "Netty always uses level-triggered mode").
 - Node는 libuv가 리눅스에서 epoll을 쓴다(libuv 설계 문서).
 
 ### 3. 진단 명령
@@ -338,6 +338,7 @@ cat /proc/sys/fs/epoll/max_user_watches
   - fs/eventpoll.c — 개요 주석(ep_poll_callback, LT 재큐잉), `struct rb_root_cached rbr`, `rdllist` <https://github.com/torvalds/linux/blob/master/fs/eventpoll.c>
   - OpenJDK `sun/nio/ch/DefaultSelectorProvider.java`(linux) → `EPollSelectorProvider`, `EPollSelectorImpl.java`(EPOLLET 미사용) <https://github.com/openjdk/jdk/tree/master/src/java.base/linux/classes/sun/nio/ch>
   - Netty 4.1 `AbstractEpollChannel`(`flags = Native.EPOLLET`), `EpollMode` <https://github.com/netty/netty/tree/4.1/transport-classes-epoll>
+  - Netty 4.2 `EpollMode`(deprecated — "Netty always uses level-triggered mode"), `EpollChannelConfig.setEpollMode`(no-op) <https://github.com/netty/netty/tree/4.2/transport-classes-epoll>
 - 문서
   - Dan Kegel, "The C10K problem" — I/O 전략 1(논블로킹 + 레벨 트리거 준비 알림), 2(준비 "변화" 알림 = 엣지 트리거), "준비 알림은 힌트일 뿐" <http://www.kegel.com/c10k.html>
   - nginx `ngx_core_module` — `accept_mutex`(1.11.3부터 기본 off, `EPOLLEXCLUSIVE`·`reuseport`면 불필요) <https://nginx.org/en/docs/ngx_core_module.html#accept_mutex>
