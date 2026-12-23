@@ -94,7 +94,7 @@ early -> 3
 ```
 
 - 정의의 꼴은 `이름() 복합명령` 이다(XCU 2.9.5: "fname ( ) compound-command [io-redirect ...]"). 몸통은 보통 `{ …; }` 이고, 닫는 `}` 앞에는 `;` 나 줄바꿈이 있어야 한다.
-- **함수가 받는 것은 위치 매개변수뿐이다.** 괄호 안에 매개변수 이름을 적는 문법이 없다. 부를 때 준 인자가 함수가 도는 동안 `$1` · `$#` · `"$@"` 가 되고("The operands to the command temporarily shall become the positional parameters"), 끝나면 부른 쪽의 것이 돌아온다(둘째 줄의 `outer1` · 2).
+- **함수가 인자를 받는 자리는 위치 매개변수뿐이다.** 괄호 안에 매개변수 이름을 적는 문법이 없다. 부를 때 준 인자가 함수가 도는 동안 `$1` · `$#` · `"$@"` 가 되고("The operands to the command temporarily shall become the positional parameters"), 끝나면 부른 쪽의 것이 돌아온다(둘째 줄의 `outer1` · 2).
 - `$0` 은 함수 이름이 되지 않는다("The special parameter 0 shall be unchanged"). 첫 줄에서 스크립트 이름 그대로였다.
 - 함수의 종료 상태는 안에서 마지막으로 실행된 명령의 것이다. `is_even` 은 `[` 의 결과를 그대로 내보내므로 `if is_even "$n"` 처럼 조건 자리에 쓸 수 있다(03번 주제).
 - `return 수` 는 함수를 거기서 끝내고 그 수를 종료 상태로 남긴다. `early` 의 `echo 뒤` 는 돌지 않았다. `return` 은 값을 돌려주는 문법이 아니다 — (8)절.
@@ -123,9 +123,9 @@ i=20 total=30
 (exit 0)
 ```
 
-- **함수는 새 프로세스도 새 환경도 만들지 않는다.** bash 매뉴얼: "Functions are executed in the context of the current shell; no new process is created to interpret them". 표준도 서브셸에서 도는 것을 넷으로 꼽고 나머지는 "shall be executed in the current shell environment" 라고 적는다(XCU 2.13).
+- **함수는 새 프로세스도 새 환경도 만들지 않는다.** bash 매뉴얼: "Functions are executed in the context of the current shell; no new process is created to interpret them". 표준도 서브셸에서 도는 것을 넷으로 꼽고, 따로 적은 것(외부 명령은 제 환경에서 돈다)을 뺀 나머지는 "shall be executed in the current shell environment" 라고 적는다(XCU 2.13).
 - 그래서 `bump` 안의 대입은 바깥의 `count` 를 바꿨고, 함수 안에서 처음 만든 `note` 도 함수가 끝난 뒤에 남았으며, `cd /` 는 스크립트의 자리를 옮겼다.
-- **함수 안에서 쓴 이름은 전부 전역이다.** `sum` 이 반복 변수로 쓴 `i` 는 부른 쪽 반복문의 `i` 와 같은 변수다. 부른 쪽의 `echo` 가 본 `i` 는 1 · 2 · 3 이 아니라 세 번 다 `20` 이었다. 반복은 세 번 돌았다 — `for` 의 목록 `1 2 3` 은 시작할 때 이미 정해졌고, 바퀴마다 `i` 에 다시 넣기 때문이다. 오류도 경고도 없다.
+- **함수 안에서 그냥 쓴 이름은 함수의 것이 되지 않는다.** 따로 막지 않으면((3)절의 `local`) 전역이다. `sum` 이 반복 변수로 쓴 `i` 는 부른 쪽 반복문의 `i` 와 같은 변수다. 부른 쪽의 `echo` 가 본 `i` 는 1 · 2 · 3 이 아니라 세 번 다 `20` 이었다. 반복은 세 번 돌았다 — `for` 의 목록 `1 2 3` 은 시작할 때 이미 정해졌고, 바퀴마다 `i` 에 다시 넣기 때문이다. 오류도 경고도 없다.
 - 표준이 이렇게 정한 까닭은 근거 설명(Rationale)에 있다. 함수는 "a convenient mechanism for grouping common commands that were to be executed in the current execution environment" 로 받아들여졌고, 따로의 환경이 필요하면 스크립트로 떼어 실행하면 된다는 것이다(XRAT C.2.9.5).
 
 ### (3) `local` — 부른 쪽의 변수를 불린 쪽이 본다
@@ -188,7 +188,7 @@ echo "{ } 뒤: x=$x"
 ```
 
 - `( 목록 )` 은 목록을 **서브셸**에서 돌린다. 서브셸은 지금의 환경을 베낀 것이다("A subshell environment shall be created as a duplicate of the shell environment", XCU 2.13). 그래서 `export` 하지 않은 `x` 도, 함수 `f` 도 안에서 그대로 보였다.
-- **안에서 바꾼 것은 밖에 남지 않는다**("Changes made to the subshell environment shall not affect the shell environment"). `x=2` 와 `cd /` 뒤에도 바깥의 `x` 는 1 이고 자리는 그대로였다. 표준이 꼽는 환경에는 변수 · 작업 폴더 · 열린 파일 · `umask` · 함수 · 셸 옵션 · 별칭이 든다. `trap` 만은 그대로 베끼지 않는다 — 무시하도록 둔 것이 아니면 처음 동작으로 돌아간다(08번 주제).
+- **안에서 바꾼 것은 밖에 남지 않는다**("Changes made to the subshell environment shall not affect the shell environment"). `x=2` 와 `cd /` 뒤에도 바깥의 `x` 는 1 이고 자리는 그대로였다. 표준이 꼽는 환경에는 변수 · 작업 폴더 · 열린 파일 · `umask` · 함수 · 셸 옵션 · 별칭이 든다. `trap` 은 그대로 베끼지 않는다 — 무시하도록 둔 것이 아니면 처음 동작으로 돌아간다(08번 주제).
 - **서브셸 안의 `exit` 는 서브셸만 끝낸다**("the shell shall exit from the subshell environment and continue in the environment from which that subshell environment was invoked", `exit`). 스크립트는 다음 줄로 갔고 `exit 7` 의 7 은 괄호 전체의 종료 상태로 `$?` 에 남았다.
 - `{ 목록; }` 은 묶기만 한다("Execute compound-list in the current process environment", XCU 2.9.4.1). `x=3` 이 밖에 남았다. 여러 명령에 리디렉션을 한 번에 걸 때 쓰는 꼴이다(04번 주제 (7)절).
 - 서브셸의 쓸모는 "되돌릴 필요가 없다"는 데 있다. `( cd build && make )` 뒤에는 `cd -` 가 필요 없고, 중간에 실패해도 자리가 바뀐 채 남지 않는다.
@@ -254,7 +254,7 @@ c=3 sh -c     c=3
 - **서브셸과 자식 프로세스는 다르다.** 서브셸은 베낀 것이라 `a` 와 `b` 가 다 보였다. `sh -c` 는 새로 시작한 프로그램이라 `export` 한 `b` 만 받았다. 표준: "Variables with the export attribute, along with those explicitly exported for the duration of the command, shall be passed to the utility environment variables"(XCU 2.13).
 - `export` 는 값을 보내는 명령이 아니라 변수에 **속성을 붙이는** 명령이다("which shall cause them to be in the environment of subsequently executed commands"). 붙인 뒤에 값을 바꾸면 다음 자식은 새 값 `22` 를 받았다 — 다시 `export` 하지 않아도 된다. 값을 준 뒤에 `export 이름` 으로 나중에 붙여도 된다(`v-more2.sh`).
 - 셸이 시작할 때 받은 환경 변수는 처음부터 `export` 속성을 갖고 있다("If a variable is initialized from the environment, it shall be marked for export immediately", XCU 2.5.3). `PATH` · `HOME` 이 `export` 없이도 자식에게 가는 까닭이다.
-- **명령 앞에 붙인 대입은 그 명령 하나에만 간다.** `c=3 sh -c …` 의 자식은 `c` 를 받았고 그 뒤 지금의 셸에 `c` 는 없었다(05번 주제 (1)절). 함수 앞에 붙였을 때는 함수가 도는 동안 보이는 것까지만 표준이 정하고, 함수가 끝난 뒤에도 남는지는 "It is unspecified" 다(XCU 2.9.1.2). 이 PC의 세 셸에서는 남지 않았다(`v-prefix.sh`).
+- **외부 명령 앞에 붙인 대입은 그 명령 하나에만 간다.** `c=3 sh -c …` 의 자식은 `c` 를 받았고 그 뒤 지금의 셸에 `c` 는 없었다(05번 주제 (1)절). 함수 앞에 붙였을 때는 함수가 도는 동안 보이는 것까지만 표준이 정하고, 함수가 끝난 뒤에도 남는지는 "It is unspecified" 다(XCU 2.9.1.2). bash 와 dash 에서는 남지 않았다(`v-prefix.sh`). bash 매뉴얼은 이런 대입이 "affect only the environment seen by that command" 라고, dash 매뉴얼은 그 변수가 "made local to the function" 이라고 적는다.
 - **방향은 부모에서 자식으로 하나뿐이다.** 자식이 `b` 를 바꾸고 `d` 를 `export` 해도 부모의 `b` 는 22 이고 `d` 는 없다. 환경은 프로세스가 시작할 때 건네받는 `이름=값` 문자열의 배열이고(XBD 8.1), 자식은 제 사본을 고칠 뿐이다. 프로세스를 만드는 쪽은 [`cs/os/05`](../../../../cs/os/05-fork-exec-wait/2-summary.md)다.
 - 함수는 변수가 아니어서 `export` 가 보내지 않는다. `f` 를 정의한 뒤의 `sh -c 'f'` 는 127 이었다(`v-more2.sh`). 표준에는 함수를 내보내는 문법이 없다.
 
@@ -283,9 +283,9 @@ conf 의 함수
 ```
 
 - `sh 파일` · `./파일` 은 **새 프로세스**에서 그 파일을 돌린다. 안에서 정한 `APP_PORT` 는 그 프로세스와 함께 사라졌다. 파일 안에 `export` 를 적어도 같다 — 방향이 부모에서 자식뿐이다((6)절).
-- `. 파일` 은 파일의 명령을 **지금의 셸에서** 돌린다("execute the resulting commands in the current environment", `dot`). 변수와 함수가 남았다. 설정 파일과 함수 모음을 읽어 들이는 길은 이것 하나다.
+- `. 파일` 은 파일의 명령을 **지금의 셸에서** 돌린다("execute the resulting commands in the current environment", `dot`). 변수와 함수가 남았다. 설정 파일과 함수 모음을 읽어 들일 때 쓰는 꼴이다.
 - 그래서 **`.` 으로 읽은 파일의 `exit` 는 읽어 들인 스크립트를 끝낸다.** 마지막 `echo` 는 돌지 않았고 스크립트의 종료 상태가 9 였다. 읽히는 파일을 중간에서 끝내려면 `return` 을 쓴다 — 표준의 `return` 은 "current function or dot script" 를 끝낸다. `return 5` 뒤에 `$?` 는 5 였고 부른 스크립트는 계속 돌았다(`v-more2.sh`).
-- 이름에 슬래시가 없으면 `.` 은 파일을 PATH 에서 찾는다("shall use the search path specified by PATH", `dot`). 지금 폴더의 파일을 읽을 때 `./conf.sh` 라고 적는 까닭이다.
+- 이름에 슬래시가 없으면 `.` 은 파일을 PATH 에서 찾는다("shall use the search path specified by PATH", `dot`). 지금 폴더의 파일을 읽을 때 `./conf.sh` 라고 적는 까닭이다. bash 는 posix 모드가 아니면 PATH 에 없을 때 지금 폴더도 찾아서(`man bash` 의 `.`) `. conf.sh` 가 돌지만, 같은 줄이 dash 와 `bash --posix` 에서는 파일을 찾지 못했다.
 - `source` 는 bash 의 다른 이름이다. 표준의 이름은 `.` 뿐이고, `source` 는 (3)절의 `local` 과 같은 "결과가 정해지지 않은 이름"의 표에 있다. dash 는 `source: not found`(127)였다(`v-source.sh`).
 
 ### (8) 함수가 값을 돌려주는 길 — 종료 상태 · 출력 · 변수
@@ -367,7 +367,8 @@ return 300 -> 44
 | `local` 과 동적 범위 | **구현(bash · dash)** — 표준에 없다 | bash(1) FUNCTIONS · dash(1) · (3)절 실측 |
 | `local x` 직후에 bash 는 없음, dash 는 바깥의 값 | **구현(셸마다 다름)** | dash(1) · (3)절 실측 |
 | `return 300` 이 44(bash) · 300(dash) | **구현(셸마다 다름)** — 표준은 정하지 않는다 | `return` · (8)절 실측 |
-| 함수 앞의 대입이 함수 뒤에 남지 않는다 | **이 PC의 관찰** — 표준은 정하지 않는다 | XCU 2.9.1.2 · (6)절 실측 |
+| 함수 앞의 대입이 함수 뒤에 남지 않는다 | **구현(bash · dash)** — 표준은 정하지 않는다 | XCU 2.9.1.2 · bash(1) ENVIRONMENT · dash(1) Functions · (6)절 실측 |
+| 스크립트 안의 `sh` 가 dash 다 | **이 PC의 관찰** — 배포판이 `/bin/sh` 를 무엇에 이었는가에 달렸다 | `ls -l /bin/sh` |
 
 ## 언제 쓰고 언제 안 쓰나
 
