@@ -229,7 +229,7 @@ B upsert+del: rows=6 sum=650  ids=[1, 3, 4, 5, 6, 7]
  C4 CHECKPOINT 뒤 한 번 더 advance             48 MB     3    0/D91E168 → 0/D91E2E8                   592 bytes reserved
 ```
 
-- 관찰(단계 이름 C1~C4는 실험 스크립트 `c.sh`에서 왔다. 실험 C와는 관계없다. 실험 E의 D1~D3도 `d.sh`의 이름이다)
+- 관찰(C1~C4는 실험 C가 아니라 이 실험 D의 단계 이름이다. 아래 실험 E의 D1~D3도 실험 D가 아니라 실험 E의 단계 이름이다. 두 실험의 스크립트 파일 이름이 `c.sh`·`d.sh`다)
   - 슬롯이 없을 때는 체크포인트가 WAL을 지워 `pg_wal`이 48 MB(=`max_wal_size`)에 머물렀다.
   - 연결된 소비자가 없는(`active=f`) 슬롯 하나가 147 MB를 붙잡았다. `wal_status`는 `extended`(=`max_wal_size`를 넘었지만 슬롯 때문에 보존 중, 문서 52.19)였다.
   - `pg_replication_slot_advance`로 소비를 끝낸 것처럼 해도 `restart_lsn`은 `confirmed_flush_lsn`보다 한참 뒤에 남았다(C3). 체크포인트 뒤 다시 advance하자 따라붙었고 `pg_wal`이 48 MB로 돌아왔다(C4).
