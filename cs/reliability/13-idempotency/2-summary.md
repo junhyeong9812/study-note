@@ -34,7 +34,7 @@
 
 - *멱등(idempotent)*: 같은 요청을 여러 번 보내도 서버 상태에 대한 효과가 한 번 보낸 것과 같은 성질. 응답까지 같을 필요는 없다(RFC 9110의 정의는 "의도한 효과"가 같은 것).
 - 멱등 키는 "효과"뿐 아니라 **첫 응답을 재생**해 준다(Stripe는 첫 요청의 상태 코드와 본문을 저장해 돌려주고, 재생 응답에는 `Idempotent-Replayed: true` 헤더가 붙는다. 무엇을 저장·재생하는지는 API마다 다르다). 재시도한 클라이언트가 첫 시도의 결과(승인 번호)를 받아야 다음 단계로 갈 수 있기 때문이다.
-- 보장의 범위: 같은 키가 저장소에 **살아 있는 동안**, **같은 범위(사용자·계정) 안에서**만 성립한다. Stripe는 키를 24시간 이상 지나면 지울 수 있고, 지운 뒤 같은 키가 오면 새 요청으로 처리한다(Stripe API 문서 "Idempotent requests").
+- 보장의 범위: 같은 키가 저장소에 **살아 있는 동안**, **같은 범위(사용자·계정) 안에서**만 성립한다. Stripe(API v1)는 만든 지 24시간이 넘은 키를 자동으로 지우고, 지운 뒤 같은 키가 오면 새 요청으로 처리한다(Stripe API 문서 "Idempotent requests", 2026-12-23 확인).
 
 ### 2. 키 저장소의 판정 순서
 
@@ -52,7 +52,7 @@
 
 - *지문(fingerprint)*: 요청 본문에서 의미 있는 필드만 정규화해 해시한 값. 같은 키에 다른 금액이 오는 오용을 잡는다.
 - *선점(claim)*: "이 키는 내가 처리한다"를 **원자적으로** 기록하는 것. DB에서는 유일 제약이 원자성을 준다. 확인(SELECT) 후 삽입(INSERT)으로 나누면 그 틈에 여럿이 동시에 이긴다.
-- 상태 코드: IETF 초안(draft-ietf-httpapi-idempotency-key-header-07, 2025-10-15 게시, 2026-04-18 만료 — RFC 아님)은 키 누락 400, 다른 본문 422, 처리 중 재요청 409를 권한다. Stripe는 409를 "같은 멱등 키 등으로 다른 요청과 충돌"로 쓰고, 재생 응답에 `Idempotent-Replayed: true` 헤더를 붙인다(Stripe "Advanced error handling").
+- 상태 코드: IETF 초안(draft-ietf-httpapi-idempotency-key-header-09, 2026-11-21 게시 · 2027-05-25 만료 — RFC 아님. 2026-12-23 확인)은 키 누락 400, 다른 본문 422, 처리 중 재요청 409를 권한다. Stripe는 409를 "같은 멱등 키 등으로 다른 요청과 충돌"로 쓰고, 재생 응답에 `Idempotent-Replayed: true` 헤더를 붙인다(Stripe "Advanced error handling").
 
 ### 3. 무엇을 저장하나 — 실패 응답도 저장하나?
 
@@ -63,6 +63,7 @@
 | 500 | 저장, 같은 500 재생. 결과는 "불확정"으로 취급 | 부작용이 났을 수 있어 새 키 재시도를 권하지 않는다. Stripe가 사후 대사·웹훅으로 정리 |
 | 검증 실패·동시 충돌·429 | 저장 안 함 | 엔드포인트 실행이 시작되기 전이라 재시도 가능 |
 
+- 이 표는 Stripe API v1의 동작이다. 지금 문서(2026-12-23 확인)는 API v2를 따로 적는다 — 재시도가 성공한 작업을 되풀이하지 않고, 실패했거나 일부만 된 작업은 가능하면 끝까지 이어서 한 뒤 갱신된 응답을 준다.
 - 정책은 둘 중 하나를 고르는 것이다.
   - "실패도 저장" — 일시 오류가 그 키의 영구 결과가 된다. 대신 부작용 여부가 불확실한 요청을 두 번 실행하지 않는다.
   - "실패면 재선점 허용" — 일시 오류가 지나면 같은 키로 성공할 수 있다. 대신 실패 전에 부작용이 났다면 두 번 실행될 수 있다.
@@ -291,11 +292,11 @@ HAVING count(*) > 1;
   - [api-design/05-idempotency-keys](../../api-design/05-idempotency-keys/2-summary.md) — API 계약 쪽
 - 후속(AI 엔지니어링): [ai-engineering/20-agent-loop-and-tool-safety](../../ai-engineering/20-agent-loop-and-tool-safety/2-summary.md) — 에이전트 부작용 도구의 멱등 키
 - 근거
-  - Stripe API 문서 "Idempotent requests"(첫 결과의 상태 코드·본문 저장, 500 포함, 24시간 뒤 정리 가능, 255자, 파라미터 비교, 실행 시작 전 실패는 저장 안 함) <https://docs.stripe.com/api/idempotent_requests>
+  - Stripe API 문서 "Idempotent requests"(첫 결과의 상태 코드·본문 저장, 500 포함, API v1은 24시간이 넘은 키를 자동 정리, 255자, 파라미터 비교, 실행 시작 전 실패는 저장 안 함) <https://docs.stripe.com/api/idempotent_requests>
   - Stripe "Advanced error handling"(400·500 캐시, 500은 불확정, 429는 멱등 계층 앞, `Idempotent-Replayed`, 409 Conflict) <https://docs.stripe.com/error-low-level>
-  - IETF draft-ietf-httpapi-idempotency-key-header-07(2025-10-15, 만료 2026-04-18 — RFC 아님): §2.6 Enforcement, §2.7 400·422·409 <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/>
+  - IETF draft-ietf-httpapi-idempotency-key-header-09(2026-11-21 게시, 만료 2027-05-25 — RFC 아님. 2026-12-23 확인): §2.6 Enforcement, §2.7 400·422·409 <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/>
   - Brandur Leach, "Implementing Stripe-like Idempotency Keys in Postgres", 2017-10-27(원자 단계·복구 지점·외부 상태 변경·completer·reaper) <https://brandur.org/idempotency-keys>
   - RFC 9110 §9.2.2 Idempotent Methods
 - 실험 목록
-  - 실험 A~C 동시 20요청 × 5라운드: naive / claim / onetx, 지문 불일치 422 — `Idem.java`, PostgreSQL 17.11 전용 컨테이너, JDK 21 + JDBC 42.7.4, 2회 실행
+  - 실험 A~C 동시 20요청 × 5라운드: naive / claim / onetx, 지문 불일치 422 — `Idem.java`, PostgreSQL 17.11 전용 컨테이너, JDK 21 + JDBC 42.7.4, 집필 2회 + 점검 3회 실행
   - 실험 E1·E2 외부 호출 뒤 크래시 → 재선점 재시도: 외부 키 전달 없음(2건) vs 있음(1건) — 같은 파일
