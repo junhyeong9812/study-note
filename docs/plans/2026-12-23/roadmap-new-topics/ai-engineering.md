@@ -65,3 +65,61 @@ Python 3.12.3 · Linux x86_64 · 표준 라이브러리만, 2026-12-23.
 ### 출처 대조
 
 2026-12-23에 다른 워커가 출처를 새로 받아 정리 글 · 정답 · 단계 학습의 사실 문장 약 110개(수치 · 판 · 이름 · 기본값 · 인용 · 코드 예 · 실험 출력)를 대조했다. 받은 것: llama.cpp의 quantize · perplexity README와 `ggml-common.h` · `ggml.h`(master `b580dc11` — 글이 적은 `5c9cd370` 뒤의 판이지만 인용한 대목과 표의 값은 같다), PR #1684 본문(GitHub API), GGUF 명세, safetensors README, Hugging Face Hub "GGUF", vLLM 문서(Quantization · FP8 W8A8 · INT4 W4A16 · Quantized KV Cache · GGUF · Kernel Backends — 저장소의 원문), Ollama "Importing a model", Python 3.12 `struct` 문서, arXiv 초록 넷. 실험 A · C · D는 같은 스크립트를 Python 3.12.3에서 다시 돌려 출력이 글자까지 같았고(C는 두 번 돌려 같음), 실험 B는 같은 커밋의 파일 앞 16 MiB를 새로 받아 읽어 같은 출력과 Hub API의 파일 크기(4,920,739,232바이트)를 다시 얻었으며 `Q6_K` 33개가 `attn_v` 16 · `ffn_down` 16 · `output.weight`인 것도 텐서 이름으로 확인했다. 고친 것은 셋이다(파일로는 다섯 곳). ① 6절 "8비트와 6비트는 perplexity가 소수 둘째 자리에서 달라진다" — 8비트의 ΔPPL은 0.0027이라 셋째 자리에서 달라진다. 표의 ΔPPL을 그대로 적는 문장으로 바꿨다. ② `--pure`를 "모든 텐서를 같은 형식으로"라 적었으나 지금의 quantize README는 양자화하는 텐서에 같은 형식을 요청할 뿐 모든 텐서를 양자화하지는 않는다고 적는다 — 그 단서를 더했다. ③ 장애 5 · 정답 9 · 단계 학습 Q9의 "시작 로그의 커널 표" — vLLM 문서는 선택된 커널(클래스)을 시작할 때 로그에 적는다고만 하고 표라고 하지 않는다. "선택된 커널"로 고치고 근거로 "Kernel Backends"를 더했다. 남은 약한 곳: "두 방법(GPTQ · AWQ) 모두 표본 자료가 필요하다"는 AWQ 초록(calibration set)과 vLLM INT4 W4A16 절차(GPTQ 알고리즘에 표본 자료)에 기대고 GPTQ 초록에는 그 말이 없다. 정답 9의 "8.9 이상의 GPU에서만"은 문서가 NVIDIA GPU에 대해 적은 것이다. 겹침과 어긋남은 찾지 못했다(양자화의 정의는 24편과 같은 뜻이고, 교차 엔트로피 = 엔트로피 + KL은 03편 2절을 가리킨다).
+
+## 28-local-model-serving-operations — 로컬 모델 서버 운영 (2026-12-23)
+
+### 범위
+
+- 로컬 런타임 셋(llama.cpp의 `llama-server` · Ollama · vLLM)을 띄울 때 정하는 값: 문맥 길이의 세 수와 런타임별 기본값, 넘친 프롬프트를 거절하는 서버와 앞을 버리는 서버, 생성 도중 문맥이 찼을 때의 중단 사유와 문맥 밀기, 병렬 슬롯과 문맥 · 메모리의 곱, 적재 · 유지 · 내림과 첫 요청의 지연, GPU와 CPU에 나눠 싣기, 채팅 템플릿, OpenAI 호환 API의 범위.
+- 읽는 자리는 09 뒤, 10 앞이다. 폴더 번호는 28이라 커리큘럼의 "22.7 로컬 모델 운영" 소절에 27 다음 줄로 두고 요지 칸에 읽는 자리를 적었다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 ollama · llama.cpp · llama-server · num_ctx · keep_alive · 채팅 템플릿 · chat template · n_gpu_layers · OpenAI 호환을 찾았다. 걸린 글은 앞 주제 27편뿐이었다(GGUF 메타데이터의 `tokenizer.chat_template` 한 줄 · Ollama 가져오기 한 줄). 깊게 다뤄진 글이 없어 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: KV 캐시 크기 식과 동시 요청 수의 상한(`ai-engineering/08`) · 연속 배칭 · 페이지드 KV · 선점(`ai-engineering/09`) · 중단 사유 · 타임아웃 층위 · 재시도(`ai-engineering/11`) · 토큰 수 세기와 대화 기록 누적(`ai-engineering/04`) · 콜드 스타트의 구간과 예열(`reliability/42`) · 대기열 한도와 거절(`reliability/12`) · `mmap`과 페이지 캐시(`os/14`) · 등급 고르기와 `가중치 + KV + 여유`(`ai-engineering/27`).
+- 지연을 재는 법(TTFT 등)은 10편의 몫이라 쓰지 않았다. 양자화 등급은 27편을 가리켰다.
+- 목록의 선수 `architecture/24-gpu-architecture-and-memory`는 아직 없는 주제라 링크하지 않고, 있는 글 `architecture/21-simd-and-gpu`를 가리켰다.
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- llama.cpp `tools/server/README.md`(master `b580dc11`) — 기능 목록, 옵션 표, `/health` · `/props` · `/apply-template`, `context_length`의 설명, Responses의 중단 사유, "Sleeping on Idle". <https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md>
+- Ollama 문서(`main` `4594b8af`의 `docs/`) — `faq.mdx` · `context-length.mdx` · `api/openai-compatibility.mdx` · `api/errors.mdx` · `modelfile.mdx` · `template.mdx` · `api.md`. <https://docs.ollama.com/faq>
+- Ollama 소스(같은 커밋) — `server/prompt.go`(`chatPrompt`) · `server/routes.go`(`truncate` · `shift`의 기본) · `api/types.go` · `envconfig/config.go`.
+- vLLM 문서와 소스(`main` `e39b6b51`) — `docs/serving/online_serving/openai_compatible_server.md` · `docs/serving/online_serving/README.md`("Chat Template") · `docs/configuration/optimization.md` · `docs/configuration/conserving_memory.md` · `vllm/config/model.py` · `vllm/config/cache.py` · `vllm/config/scheduler.py` · `vllm/renderers/params.py`. <https://docs.vllm.ai/en/latest/>
+- Hugging Face Transformers 문서 "Chat templates"(저장소의 `docs/source/en/chat_templating.md`). <https://huggingface.co/docs/transformers/chat_templating>
+
+### 돌린 실험과 돌리지 못한 것
+
+llama.cpp 릴리스 b13638(`cbe12fcef`)의 ubuntu x64 CPU 빌드와 공개 모델 파일 SmolLM2 135M Instruct `Q4_K_M`(`bartowski/SmolLM2-135M-Instruct-GGUF` 커밋 `09816acd`, 105,454,432바이트)을 저장소 밖에 받아 `-ngl 0 --threads 4`로 돌렸다. 구동 스크립트는 Python 3.12.7 표준 라이브러리만 쓴 `serve_lab.py`다.
+
+- A · A′. 문맥 256토큰에서 긴 프롬프트의 400, 문맥이 찬 요청의 `finish_reason`, `--context-shift`. 두 번 돌려 출력이 같았다.
+- A″. Ollama `chatPrompt`의 자르기 고리를 Python으로 옮겨, 이 서버의 템플릿과 토크나이저로 토큰을 세며 14개 메시지 대화에서 버려지는 메시지를 셌다. Ollama를 돌린 것이 아니라고 글에 밝혔다.
+- B. `-c 1024`에서 슬롯 옵션 네 가지의 `n_ctx_slot`과 361토큰 요청의 결과.
+- C. `--sleep-idle-seconds 2`에서 `/health`의 변화와 첫 요청의 시간. 세 번 돌린 범위를 적었고 블록에는 첫 번째 실행의 출력을 실었다.
+- D. 같은 `messages`를 템플릿 설정 넷으로 푼 프롬프트와 응답.
+- 돌리지 못한 것: Ollama와 vLLM의 실행(설치하지 않음), GPU에 나눠 싣기(GPU 빌드를 쓰지 않음), 수 GB 모델의 적재 시간. 이 대목은 문서와 소스를 인용했다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/09-inference-serving-and-batching/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[28편](../28-local-model-serving-operations/2-summary.md) — 로컬 서버를 띄울 때의 손잡이(문맥 · 슬롯 · 유지 시간 · 템플릿)`.
+- `cs/ai-engineering/10-inference-latency-metrics/2-summary.md` — "관련 주제·근거"의 선행 목록에 28편(첫 요청의 적재 지연).
+- `cs/ai-engineering/25-ai-symptom-index/2-summary.md` — "응답이 잘림" 줄과 "첫 토큰이 늦음" 줄의 leaf 목록에 28편(조용한 절단 · 모델 내림). 증상 지도의 칸을 고치는 일이라 검증 작업의 몫이다.
+- `cs/ai-engineering/27-quantization-and-model-formats/2-summary.md` — "관련 주제·근거"의 후속 목록에 28편. 본문 "받은 파일에서 확인할 것"의 `tokenizer.chat_template` 줄도 이 주제의 7절과 닿는다.
+- `cs/ai-engineering/04-tokenization-and-token-cost/2-summary.md` — 장애 "대화 기록 누적으로 문맥 창 초과"에 `로컬 서버는 오류 없이 앞을 버릴 수 있다 — [28편]`.
+- `cs/reliability/42-cold-start-and-scale-from-zero/2-summary.md` — "관련 주제·근거"의 후속 목록에 `ai-engineering/28 — 모델 적재와 유지 시간`.
+
+### 확인하지 못한 것
+
+- Ollama의 조용한 자르기는 소스(`server/prompt.go` · `server/routes.go`)로만 확인했다. Ollama를 실제로 돌려 응답을 보지 않았다. `truncate: false`를 줬을 때 넘친 요청이 어떤 오류로 돌아오는지도 보지 않았다. MLX 백엔드에서는 `truncate`가 거짓으로 바뀌는 분기가 있는데 글에는 적지 않았다.
+- Ollama 문서의 기본 문맥 값이 문서마다 다르다(FAQ 4096 · "Context length" VRAM별 · Modelfile 2048). 어느 것이 지금의 동작인지는 실행으로 확인하지 않았고 글에 셋을 모두 적었다.
+- `llama-server`의 `--chat-template llama2`가 Jinja가 켜진 채로는 글자 `llama2`로 읽히고 `chatml`은 이름으로 읽힌 까닭을 소스에서 확인하지 않았다. 이 빌드에서 본 동작으로만 적었다.
+- `-np`의 자동이 슬롯 4개인 것은 이 빌드 · 이 장치에서 본 값이다. 자동이 무엇에 따라 정해지는지는 확인하지 않았다.
+- vLLM의 문맥 초과 오류는 소스의 문구로만 확인했고 HTTP 상태 코드는 적지 않았다. 쉬면 모델을 내리는 손잡이는 연 문서에서 찾지 못했다고 적었다(없다는 확인은 아니다).
+- 받지 않는 OpenAI 요청 칸을 보냈을 때 Ollama가 오류를 내는지 무시하는지는 문서에 없어 확인하지 못했다.
+- "문맥을 늘리면 GPU에 올릴 수 있는 층이 준다"와 "응답의 프롬프트 토큰 수가 내가 센 값보다 작으면 서버가 줄인 것이다"는 문서의 동작을 이은 해석이라고 글에 밝혔다.
+- 실험 C의 시간은 105 MB 모델이 페이지 캐시에 있을 때의 값이다. 큰 모델의 적재 시간은 Ollama API 문서의 응답 예(6.3초)를 인용했다.

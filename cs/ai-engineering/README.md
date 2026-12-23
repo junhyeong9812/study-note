@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §22에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 27 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 28 · 검수 완료 0
 
 > **범위**: 백엔드 개발자가 LLM을 **느리고 비싸고 비결정적인 외부 의존성**으로 호출·서빙·검색·평가·보호하는 데 필요한 것. 원리(학습·어텐션·디코딩)는 이 목적에 필요한 동작 수준까지만 다룬다. **다루지 않는 것**: 비전·음성·강화학습·이미지 생성·정렬(alignment) 연구, 모델 사전학습, 특정 SDK·프레임워크 사용법. 다 읽으면 "잘린 응답·같은 입력 다른 답·첫 토큰 지연·429 폭주·검색 품질 붕괴·평가 점수 흔들림·간접 인젝션"을 증상으로 보고 원인 leaf를 짚을 수 있어야 한다.
 > **단일 출처**(여기서 반복하지 않고 링크만): 엔트로피 = math/14 · 코사인·내적 = math/13 · 경사 하강 = data-analysis/22 · BM25·분석기 = database/46 · 백분위·히스토그램 = data-analysis/05 · 큐잉·리틀 법칙 = math/10 · 신뢰구간·검정 = data-analysis/08·09 · 타임아웃·재시도·서킷·멱등 = reliability/05·06·10·13 · 토큰 버킷 = reliability/11.
@@ -70,3 +70,4 @@
 | # | 주제 | 요지 | 등급 | 상태 | 노트 |
 |---|---|---|---|---|---|
 | 27 | `quantization-and-model-formats` | 양자화 = 가중치를 "스케일 × 작은 정수"로 줄여 저장. 크기 = 가중치 수 × 가중치당 비트(bpw) ÷ 8, 블록마다의 스케일(`Q4_K` = 4.5 bpw), 등급 이름은 섞음(`Q4_K_M` ≈ 4.89 bpw), GGUF = 메타데이터 + 정렬된 텐서, 손실은 같은 모델의 FP16 대비 ΔPPL·KL로, GPU 서빙 쪽의 GPTQ·AWQ·FP8(W·A 표기). 읽는 자리: 08 뒤, 09 앞 | 권장 | 초안(Claude) | [27-quantization-and-model-formats](27-quantization-and-model-formats/) |
+| 28 | `local-model-serving-operations` | 로컬 런타임(llama.cpp 서버·Ollama·vLLM)의 손잡이. 문맥 길이는 셋(학습된 길이·서버가 잡은 길이·요청의 프롬프트+출력), 넘친 프롬프트는 거절(400)하거나 앞을 버리고 200, 병렬 수와 문맥은 곱(`llama-server`는 나누고 Ollama는 곱한다), 유지 시간이 지나면 내려가고 첫 요청이 적재를 기다림, 넘치는 몫은 CPU로, 채팅 템플릿 = `messages` → 문자열, OpenAI 호환은 부분집합. 읽는 자리: 09 뒤, 10 앞 | 권장 | 초안(Claude) | [28-local-model-serving-operations](28-local-model-serving-operations/) |
