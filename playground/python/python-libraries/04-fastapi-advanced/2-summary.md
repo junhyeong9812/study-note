@@ -222,6 +222,9 @@ async def ping(token = Depends(get_token), tasks: BackgroundTasks = None):
 ### 3. `allow_origins=["*"]` 과 `allow_credentials=True` 는 충돌한다
 원본 주석은 모든 출처(`"*"`)를 허용하면서 인증 정보도 허용하면 충돌하는 함정이 있다고 적는다.
 예제가 출처를 `http://localhost:3000` 으로 콕 집은 까닭이다.
+FastAPI 문서도 「`allow_credentials` 가 `True` 면 `allow_origins` · `allow_methods` · `allow_headers` 어느 것도 `['*']` 로 둘 수 없고 모두 하나씩 적어야 한다」고 적는다 — 브라우저는 쿠키 같은 인증 정보를 실어 보낸 요청의 응답에 `Access-Control-Allow-Origin: *` 가 오면 그 응답을 스크립트가 읽지 못하게 막는다(문서가 가리키는 MDN 의 CORS 안내).
+다만 서버가 오류를 내 주지는 않는다. Starlette 1.11.2 로 이 조합을 돌려 보면 `*` 대신 요청의 `Origin` 을 그대로 돌려주어, 어느 출처든 인증 정보까지 허용된다.
+예제의 `allow_methods=["*"]` · `allow_headers=["*"]` 도 응답에는 글자 `*` 로 나가지 않는다 — 메서드는 목록으로 풀리고, 헤더는 요청이 물어 온 이름이 그대로 돌아온다.
 
 ### 4. 미들웨어 순서를 등록 순서로 착각한다
 원본 주석대로 등록 역순으로 실행된다.
@@ -248,8 +251,8 @@ async def ping(token = Depends(get_token), tasks: BackgroundTasks = None):
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | 문자열 안의 `\\n` 이 출력에 `\n` 으로 보인다 · `print` 가 끝에 줄바꿈을 붙인다 | 파이썬 언어 · 내장 함수 규칙 |
-| 미들웨어가 등록 역순으로 실행된다 | FastAPI(바탕인 Starlette)의 구현 — 언어 보장이 아니다 (확인 필요) |
-| `yield` 의존성의 정리가 요청 처리 뒤에 실행된다 | FastAPI 의 동작 — 응답 전송과의 정확한 선후는 버전에 따라 다를 수 있다 (확인 필요) |
+| 미들웨어가 등록 역순으로 실행된다 | FastAPI(바탕인 Starlette)의 구현 — 언어 보장이 아니다. FastAPI 문서: 「마지막에 더한 미들웨어가 가장 바깥이고 처음 더한 것이 가장 안쪽이다」 |
+| `yield` 의존성의 정리가 요청 처리 뒤에 실행된다 | FastAPI 의 동작 — 응답 전송과의 선후는 버전마다 달랐다. 지금의 기본은 「응답을 보낸 뒤」다(「더 들어가면」의 둘째 줄) |
 | `BackgroundTasks` 가 응답 뒤 같은 프로세스에서 실행된다 | FastAPI/Starlette 의 구현 |
 | 끊긴 연결에서 `WebSocketDisconnect` 가 난다 | FastAPI/Starlette 의 구현 |
 | 워커마다 `ConnectionManager` 가 따로 생긴다 | 운영체제의 프로세스 모델 — 프로세스는 메모리를 나누지 않는다 |
@@ -305,9 +308,9 @@ async def ping(token = Depends(get_token), tasks: BackgroundTasks = None):
 
 ## 더 들어가면
 
-- 같은 요청 안에서 같은 의존성이 여러 번 쓰이면 FastAPI 는 기본적으로 한 번만 호출하고 결과를 재사용한다. `Depends(f, use_cache=False)` 로 끌 수 있다 (확인 필요).
-- `yield` 의존성의 정리 코드가 응답 전송 앞에 도는지 뒤에 도는지는 FastAPI 버전에 따라 바뀐 적이 있다 (확인 필요).
-- `def` 로 쓴 동기 백그라운드 작업(`send_email` 처럼 `time.sleep` 을 쓰는 것)은 스레드 풀에서 돌아 이벤트 루프를 막지 않는다 (확인 필요).
-- `HTTPBearer` 는 `Authorization` 헤더가 아예 없으면 의존성 함수가 실행되기 전에 스스로 오류 응답을 낸다. 그 상태 코드는 버전에 따라 다르다 (확인 필요).
-- `broadcast` 도중 한 연결이 이미 끊겨 있으면 `send_text` 가 예외를 낼 수 있어, 실무에서는 연결마다 예외를 잡는다 (확인 필요).
-- 테스트에서는 `app.dependency_overrides[get_db] = 가짜_함수` 로 의존성을 바꿔 끼울 수 있다 (확인 필요).
+- 같은 요청 안에서 같은 의존성이 여러 번 쓰이면 FastAPI 는 기본적으로 한 번만 호출하고 결과를 재사용한다. `Depends(f, use_cache=False)` 로 끌 수 있다(FastAPI 문서의 하위 의존성 쪽). 한 경로가 `get_current_user` 와 `get_admin_user` 를 함께 받게 해 돌려 보면 `get_current_user` 는 한 번만 불린다.
+- `yield` 의존성의 정리 코드가 응답 전송 앞에 도는지 뒤에 도는지는 FastAPI 버전에 따라 바뀌었다. 0.106.0 앞에서는 응답을 보낸 뒤, 0.106.0 부터는 경로 함수가 끝난 뒤 응답을 보내기 앞, 0.118.0 에서 다시 응답을 보낸 뒤로 돌아왔다. 0.121.0 부터는 `Depends(get_db, scope="function")` 으로 「응답을 보내기 앞」을 고를 수 있다(기본은 `scope="request"` — 응답을 보낸 뒤). 0.168.4 에서 이 예제를 돌리면 `db.close()` 는 두 미들웨어의 뒷부분이 다 돈 다음에 불린다.
+- `def` 로 쓴 동기 백그라운드 작업(`send_email` 처럼 `time.sleep` 을 쓰는 것)은 스레드 풀에서 돌아 이벤트 루프를 막지 않는다 — Starlette 의 `BackgroundTask` 는 `async` 함수면 `await` 하고 아니면 `run_in_threadpool` 로 돌린다. 돌려 보면 `send_email` 이 찍는 스레드 이름은 `AnyIO worker thread` 다. 작업은 등록한 차례대로 하나씩 돌아, `write_audit_log` 는 `send_email` 의 2초가 끝난 뒤에 실행된다.
+- `HTTPBearer` 는 `Authorization` 헤더가 아예 없으면 의존성 함수가 실행되기 전에 스스로 오류 응답을 낸다. 그 상태 코드는 0.122.0 에서 403 → 401 로 바뀌었다(변경 기록: 「인증 정보가 빠졌을 때 보안 클래스가 `401` 을 쓴다」). 0.168.4 의 응답은 401 · `{"detail":"Not authenticated"}` · `WWW-Authenticate: Bearer` 다.
+- `broadcast` 도중 한 연결이 이미 닫혀 있으면 `send_text` 가 예외를 내고, 그 뒤 차례의 연결은 메시지를 못 받는다. 그래서 실무에서는 연결마다 예외를 잡는다. Starlette 1.11.2 에서 서버가 닫은 연결에 `send_text` 를 부르면 `Cannot call "send" once a close message has been sent.` 예외가 난다.
+- 테스트에서는 `app.dependency_overrides[get_db] = 가짜_함수` 로 의존성을 바꿔 끼울 수 있다(FastAPI 문서: 「`app.dependency_overrides` 는 단순한 `dict` 다」 — 키가 원래 의존성, 값이 바꿔 끼울 함수다).
