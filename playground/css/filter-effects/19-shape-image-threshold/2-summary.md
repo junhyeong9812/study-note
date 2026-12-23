@@ -231,5 +231,5 @@ Chrome 159 에서도 그렇다 — 왼쪽 절반만 불투명하고 오른쪽 �
 
 - 0 보다 작거나 1 보다 큰 숫자는 계산값에서 0~1 범위로 잘린다 — `-0.5` 는 `0`, `2` 는 `1` 이 된다.
 - 다른 출처(도메인)의 이미지를 `shape-outside` 에 쓰면 CORS(다른 출처의 자원을 읽어도 된다는 서버의 허용) 없이는 도형이 만들어지지 않는다 — 명세는 이때 `none` 을 준 것과 같다고 적는다.
-- 도형과 글 사이에 여백을 두는 것은 `margin-right` 보다 `shape-margin` 이 맞다 — 글은 margin 상자가 아니라 도형의 윤곽을 따라 흐르므로 `margin-right` 는 글과의 간격으로 보이지 않는다. 원본 예제에서 `margin-right: 12px` 를 빼도 줄의 시작 위치가 같고, `shape-margin: 12px` 를 더해야 줄이 12 ~ 17px 밀려난다(Chrome 159 에서 잰 값).
+- 도형과 글 사이에 여백을 두는 것은 `margin-right` 보다 `shape-margin` 이 맞다 — 글은 margin 상자가 아니라 도형의 윤곽을 따라 흐르므로 `margin-right` 는 글과의 간격으로 보이지 않는다. 원본 예제에서 `margin-right: 12px` 를 빼도 줄의 시작 위치가 같고, `margin-right: 12px` 를 둔 채 `shape-margin: 12px` 를 더해야 줄이 12 ~ 17px 밀려난다(Chrome 159 에서 잰 값). 넓힌 도형은 margin box 에서 잘리므로, `margin-right` 를 빼면 상자 오른쪽 끝에 닿는 위쪽 줄은 그만큼 밀려나지 않는다.
 - 이미지 도형은 content box(내용 상자)에 맞춰 놓인다 — 명세는 이미지를 요소의 content box 크기에 맞춘 그림처럼 놓는다고 적는다. padding 이 있으면 도형은 그 안쪽에서 시작한다(`circle()` 같은 도형 함수의 기본 기준 상자가 margin box 인 것과 다르다).
