@@ -127,3 +127,123 @@
 - 검사: `check_notes.py --all` 901 PASS / 0 FAIL(시작 전과 같다) · `check_question_form.py --all` 통과(playground 243 PASS / 0 FAIL) · `gen_area_readme.py --check` 통과 · 검사기와 동기화 스크립트의 테스트 통과.
 - 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 질문 수(9 · 9 · 8 · 10 · 10)와 정답 수가 고치기 전과 같음 · 파일 목록 같음 · `1-question.md` 는 다섯 주제 모두 고치지 않음.
 - 이 갈래에서 되풀이되는 꼴: ① 글마다 「구현 세부사항 대 언어 보장」 표와 「더 들어가면」에 `(확인 필요)` 가 열 개 안팎 있다 — 대부분 표준 라이브러리의 문서 주석 한 줄로 확인된다. ② 원본 과제의 팁이 옛 구현을 말한다(정렬의 TimSort · pdqsort). ③ 「nightly 에서만」 같은 서술은 판마다 다시 보아야 한다. ④ 정리 글의 「문법」 예가 에디션 2021 의 동작에 기대는데 질문 글의 「확인 방법」은 에디션 없는 `rustc` 를 든다. ⑤ 넘침의 서술이 "패닉할 수도 있다"로 뭉뚱그려져 있다 — 디버그와 릴리스를 둘 다 돌려 갈라 적는다. ⑥ 퀴즈가 발췌 코드 없이 실습 코드의 이름을 쓴다(제안으로만).
+
+## 묶음 02 (2026-12-24) — rust-error-concurrency 04, rust-io 02 · 05 · 09 · 12
+
+기준 `origin/main` = `8f8ba0c5a`(묶음 01 의 커밋 위에 이었다). 검사기 기준 수(시작 전) 901 PASS / 0 FAIL.
+
+출처의 줄임(이 묶음에서 더한 것) — `anyhow:<경로>` 는 <https://github.com/dtolnay/anyhow/blob/master/> (받은 때의 판 1.0.105) · `csv:<경로>` 는 <https://github.com/BurntSushi/rust-csv/blob/master/> (1.4.0) · `tempfile:<경로>` 는 <https://github.com/Stebalien/tempfile/blob/master/> (3.27.0) 아래의 파일이다. 「돌림」은 rustc 1.92.0(64비트 Linux)으로 컴파일해 돌린 것이다.
+
+### rust-error-concurrency/04-anyhow
+
+본 것: `2-summary.md` 347줄 · `1-question.md` 210줄 · `3-answer.md` 362줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:261 ~ 264 | 사실 | "`Box<dyn Error>` 자체는 `Error` 를 구현하지 않는 것으로 안다 — 그렇다면 이 줄은 컴파일되지 않는다(확인 필요)" → "구현하지 않는다 — 그래서 이 줄은 컴파일되지 않는다(E0599)". `map_err` 로 바꾸는 방법 · 실제 anyhow 가 이 경우를 따로 다룬다는 서술의 "(확인 필요)"를 떼고 근거를 적음 | 돌림: 정답 코드 그대로는 `error[E0599]: the method with_context exists for enum Result<u32, Box<dyn Error>>, but its trait bounds were not satisfied … trait bound Box<dyn std::error::Error>: std::error::Error was not satisfied`. `std:alloc/src/boxed.rs` `impl<E: Error> Error for Box<E>`(크기가 정해진 `E` 만). `anyhow:src/context.rs` — 비공개 트레이트 `ext::StdError` 를 `E: std Error + Send + Sync + 'static` 과 `anyhow::Error` 양쪽에 구현하고 `impl<T, E> Context<T, E> for Result<T, E> where E: ext::StdError + Send + Sync + 'static` | 고침 |
+| `2-summary.md`:264 · `3-answer.md`:354 | 사실 | (없던 것) → 정답 코드에 컴파일을 막는 곳이 하나 더 있음을 적음: `fn find_user(users: &[User], name: &str) -> Result<&User>` 는 E0106, `<'a>` 수명을 적어야 한다. 「풀이 요점」의 주의 줄을 두 오류와 고친 뒤의 실제 출력으로 고쳐 씀 | 돌림: `error[E0106]: missing lifetime specifier … this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from users or name`. 두 곳을 고친 판은 컴파일되고 `성공: Alice(30세)` · `실패: 이름이 비어있습니다` · `실패: 'Alice' 사용자 생성 중: 나이가 비현실적입니다: 300` · `실패: 'Bob' 사용자 생성 중: 나이 파싱 실패: invalid digit found in string` · `items.get(5): Err("인덱스 범위 초과")` · `완료` 를 찍는다 | 고침 |
+| `2-summary.md`:210 · `3-answer.md`:49 | 질문정답 | "그 전제가 의심스러운 까닭은 「어디서 틀리나 4」에 있다" · "컴파일 문제가 없다는 전제 위에 있다" → "원본 코드 그대로는 컴파일되지 않는다 — 고친 뒤의 흐름이다" | 위 두 줄과 같다 — 정리 글 · 정답이 같은 사실을 같은 말로 적도록 맞춤 | 고침 |
+| `2-summary.md`:268 | 이해 | "한글 이름은 17글자만 넘어도(51바이트) 걸린다" → "17글자만 되어도(51바이트) 걸린다" | 17글자가 곧 51바이트라 「넘어도」가 맞지 않는다. 돌림: 한글 16글자는 통과, 17글자는 `이름이 너무 깁니다: 51 글자`, 20글자는 `60 글자`(퀴즈 7 의 정답과 같다) | 고침 |
+| `2-summary.md`:289 · `3-answer.md`:13 | 사실 | `ParseIntError` 의 문구 "(확인 필요)" → "Rust 1.92 에서 `invalid digit found in string` — 문구는 약속이 아니다" | `std:core/src/num/error.rs` `IntErrorKind::InvalidDigit => "invalid digit found in string"` · 돌림 | 고침 |
+| `2-summary.md`:290 | 사실 | 문자열로 만든 `Box<dyn Error>` 의 `{:?}` 모양 "(확인 필요)" → "문자열의 `Debug` 꼴(따옴표가 붙는다)" | 돌림: `let e: Box<dyn Error> = "문자열 에러".into(); println!("{:?}", e)` → `"문자열 에러"` | 고침 |
+| `2-summary.md`:343 | 사실 | `main` 이 `Err` 를 돌려줄 때 "(확인 필요)" → "표준 에러에 `Error: ` 뒤로 `Debug` 형식 · 실패 종료 코드(Linux 에서 1)" | `std:std/src/process.rs` `impl<T: Termination, E: fmt::Debug> Termination for Result<T, E>` — `io::attempt_print_to_stderr(format_args_nl!("Error: {err:?}")); ExitCode::FAILURE` · 돌림: `Error: ParseIntError { kind: InvalidDigit }` · 종료 코드 1 | 고침 |
+| `2-summary.md`:344 ~ 346 | 사실 | `anyhow::Error` 의 `Debug` 의 `Caused by:` · context 뒤의 `downcast_ref` · `{:#}` 의 한 줄 — "(확인 필요)"를 뗌(`{}` 는 맨 바깥 설명만 찍는다는 말을 덧붙임) | `anyhow:src/lib.rs` "To print causes as well using anyhow's default formatting of causes, use the alternate selector "{:#}"." · "The Debug format "{:?}" includes your backtrace if one was captured. Note that this is the representation you get by default if you return an error from `fn main`" · 예 `Error: Failed to read instrs from ./path/to/instrs.json / Caused by: No such file or directory (os error 2)` · 「Effect on downcasting」 절 "Anyhow's context supports both of the following use cases" | 고침 |
+| `2-summary.md`:347 · 348 | 사실 | `bail!` = `return Err(anyhow!(…))` · `Send + Sync` — "(확인 필요)"를 떼고 "`anyhow::Error` 는 담는 에러에 `Send` · `Sync` · `'static` 을 요구한다"를 덧붙임 | `anyhow:src/macros.rs` "This macro is equivalent to `return Err(anyhow!($args...))`" · `anyhow:src/lib.rs` "`Error` requires that the error is `Send`, `Sync`, and `'static`." | 고침 |
+| `1-question.md`:155 · `3-answer.md`:251 | 구조 | 시작 코드와 정답 코드의 `find_user` 시그니처 · `create_user` 의 `with_context` 줄이 그대로라 「확인 방법」(`rustc anyhow.rs`)대로 하면 컴파일되지 않는다. 정답 코드는 원본 과제의 주석판을 옮긴 것이라 이 글에서 고치지 않고 「풀이 요점」에 고치는 법만 적었다. 원본 과제의 코드를 고친 뒤 두 코드 블록을 다시 옮기는 안 | 위 E0599 · E0106 | 제안 |
+
+돌려서 맞은 것(두 곳을 고친 판으로): 퀴즈 1(`나이 파싱 실패: invalid digit found in string`) · 퀴즈 2(`나이는 0보다 커야 합니다: 0` · `"-5"` 는 파싱 실패) · 퀴즈 3(`완료`) · 퀴즈 6(`()` 를 돌려주는 `main` 안의 `ensure!` 는 E0308 `expected (), found Result<_, _>`) · 퀴즈 7(60 > 50) · 「문법」 절의 `check_port`(`Ok(80)` · `Err("포트는 0일 수 없다")` · `Err("포트 파싱 실패: invalid digit found in string")`). 문서로 맞은 것: 「anyhow 는 앱, thiserror 는 라이브러리」(`anyhow` README "Use Anyhow if you don't care what error type your functions return, you just want it to be easy. This is common in application code. Use thiserror if you are a library that wants to design your own dedicated error type(s)").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 7 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### rust-io/02-bufread-bufwrite
+
+본 것: `2-summary.md` 329줄 · `1-question.md` 202줄 · `3-answer.md` 337줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:274 | 사실 | 기본 버퍼 8KB "바뀔 수 있다(확인 필요)" → "표준 문서가 「지금은 8 KiB 이고 뒤에 바뀔 수 있다」고 적는다" | `std:std/src/io/buffered/bufreader.rs` · `bufwriter.rs` "Creates a new `BufReader<R>` with a default buffer capacity. The default is currently 8 KiB, but may change in the future." | 고침 |
+| `2-summary.md`:325 | 사실 | `BufWriter::into_inner()` 의 "(확인 필요)"를 뗌 | `std:std/src/io/buffered/bufwriter.rs` "The buffer is written out before returning the writer." · "An `Err` will be returned if an error occurs while flushing the buffer." | 고침 |
+| `2-summary.md`:326 | 사실 | `lines()` 가 `\r\n` 의 `\r` 까지 지운다 "(확인 필요)"를 뗌 | `std:std/src/io/mod.rs` "Each string returned will *not* have a newline byte (the `0xA` byte) or `CRLF` (`0xD`, `0xA` bytes) at the end." · 돌림: `"ab\r\ncd\n"` 을 「문법」 절의 `copy_upper` 로 옮기면 `"AB\nCD\n"` | 고침 |
+| `2-summary.md`:327 | 사실 | 큰 읽기는 내부 버퍼를 거치지 않는다 "(확인 필요)" → "(Rust 1.92 의 구현 — 문서의 약속은 아니다)" | `std:std/src/io/buffered/bufreader.rs` 의 `read` 안 주석 "If we don't have any buffered data and we're doing a massive read (larger than our internal buffer), bypass our internal buffer entirely." — 문서 주석이 아니라 구현의 주석이라 그렇게 한정해 적었다 | 고침 |
+| `2-summary.md`:328 | 사실 | "표준 출력도 버퍼링된다 … (확인 필요)" → "(줄 단위 — 개행마다 내보낸다)" 를 밝히고 표시를 뗌 | `std:std/src/io/stdio.rs` "By default, the handle is line-buffered when connected to a terminal, meaning it flushes automatically when a newline (`\n`) is encountered." · `Stdout` 의 필드 `LineWriter<StdoutRaw>` | 고침 |
+| `2-summary.md`:329 | 사실 | `lines()` 는 줄마다 새 `String` 을 할당한다 "(확인 필요)"를 뗌 | `std:std/src/io/mod.rs` `impl<B: BufRead> Iterator for Lines<B>` 의 `next` — `let mut buf = String::new(); match self.buf.read_line(&mut buf)` | 고침 |
+| `2-summary.md`:268 | 사실 | 「얼마나 빨라지는지는 파일 크기 · 읽기 크기 · 운영체제에 따라 다르다 (확인 필요)」 — 그대로 | 재어 보아야 하는 서술이다. 이 묶음에서는 재지 않았다 | 확인하지 못함 |
+
+돌려서 맞은 것: 정답 코드 전체(처음 5줄 · `읽은 바이트: 25` · 세그먼트 100개 · `':' 까지: 12 bytes -> "라인 0001:"` · `총 2685바이트, 42개 청크` · 에러 로그 둘 · `에러 수: 2`) · 퀴즈 1(`"라인 0001: 데이터_7\n라인 0002: 데이터_14"`) · 퀴즈 2 · 퀴즈 3(`"라인 0001:"` 과 `split(b':')` 의 `"라인 0001"`) · UTF-8 이 아닌 줄에서 `lines()` 는 `Err(InvalidData)`. 읽어서 맞은 것: 「6번째 줄까지는 읽힌다」(정답 코드가 `line?` 뒤에 `i >= 5` 를 본다). 문서로 맞은 것: `Drop` 때의 flush 는 에러를 버린다(`bufwriter.rs` "It is critical to call `flush` before `BufWriter<W>` is dropped. Though dropping will attempt to flush the contents of the buffer, any errors that happen in the process of dropping will be ignored.").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### rust-io/05-stdin-stdout
+
+본 것: `2-summary.md` 368줄 · `1-question.md` 191줄 · `3-answer.md` 333줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:296 · 297 · 310 | 사실 | 원본 팁 「stdin 은 기본적으로 줄 버퍼링된다」에 대해 "터미널이 … 때문일 수 있고 … 따로 봐야 한다(확인 필요)" · 표의 "의심스러운 주장 … (확인 필요)" → "Rust 의 stdin 은 줄 버퍼가 아니라 `BufReader`(덩어리 버퍼)다. 한 줄씩 들어오는 것은 터미널의 기본 모드(canonical 모드) 때문이다" · 표는 "맞지 않는다" | `std:std/src/io/stdio.rs` `pub struct Stdin { inner: &'static Mutex<BufReader<StdinRaw>> }` · "Each handle is a shared reference to a global buffer of input data to this process." · Linux `termios(3)` "In canonical mode: Input is made available line by line. An input line is available when one of the line delimiters is typed" (<https://man7.org/linux/man-pages/man3/termios.3.html>) | 고침 |
+| `2-summary.md`:309 | 사실 | "stdout 이 줄 버퍼링이다 — 현재 구현(문서화된 동작인지 버전별로 확인 필요)" → "표준 문서가 「터미널에 이어져 있으면 기본으로 줄 버퍼링」이라고 적는다. 터미널이 아닐 때의 방식은 문서가 말하지 않는 구현 세부" | `std:std/src/io/stdio.rs` "By default, the handle is line-buffered when connected to a terminal, meaning it flushes automatically when a newline (`\n`) is encountered. For immediate output, you can manually call the `flush` method." | 고침 |
+| `2-summary.md`:367 | 사실 · 낡음 | "터미널이 아닐 때(파이프 · 파일)도 줄 버퍼링으로 동작하는 것으로 안다 — C 의 stdio 와 다를 수 있다(확인 필요)" → "Rust 1.92 에서는 줄 버퍼링으로 동작한다 — 소스에 고칠 일 메모가 있어 뒤 판에서 바뀔 수 있다. C 와 같은지는 확인하지 않았다(확인 필요)" | 같은 파일 `// FIXME: this should be LineWriter or BufWriter depending on the state of stdout (tty or not).` · `inner: &'static ReentrantLock<RefCell<LineWriter<StdoutRaw>>>` — 2026-12-24 의 `master` 도 같다. 돌림: 표준 출력을 파이프와 `/dev/null` 로 돌린 채 `print!("A")` → 1.5초 → `println!("B")` → 1.5초 → `print!("C")` 를 하면 `write(1, "AB\n", 3)` 이 1.5초에, `write(1, "C", 1)` 이 끝날 때 나간다. C 쪽은 열지 않았다 | 고침(C 와의 비교는 확인하지 못함) |
+| `2-summary.md`:366 | 사실 | stdout 잠금은 재진입 잠금 "…멈추지 않는 것으로 안다(확인 필요)" → "멈추지 않는다(정답 코드도 끝까지 돈다)" | 같은 파일 `ReentrantLock` · 돌림: 정답 코드의 `stdout_buffering_demo`(잠금을 쥔 `BufWriter` 가 살아 있는 채 `println!`)가 멈추지 않고 끝난다 | 고침 |
+| `2-summary.md`:363 ~ 365 | 사실 | `read_line` 은 덧붙인다 · EOF 에서 `Ok(0)` · `BufWriter` 의 drop — "(확인 필요)"를 뗌 | 같은 파일 `Stdin::read_line` "Previous content of the buffer will be preserved. To avoid appending to the buffer, you need to `clear` it first." · `std:std/src/io/mod.rs` "If this function returns `Ok(0)`, the stream has reached EOF." · 돌림: 입력 `ab\n` 뒤 둘째 `read_line` 은 0. `bufwriter.rs` 의 문장은 위 02 주제와 같다 | 고침 |
+| `2-summary.md`:368 · 369 | 낡음 | "최근 Rust 에는 `io::read_to_string` … (도입 버전 확인 필요)" · "`Stdin::lines()` … 최근 버전에 있다(도입 버전 확인 필요)" → "Rust 1.65 부터" · "Rust 1.62 부터" | `std:std/src/io/mod.rs` `#[stable(feature = "io_read_to_string", since = "1.65.0")]` · `std:std/src/io/stdio.rs` `#[stable(feature = "stdin_forwarders", since = "1.62.0")]` | 고침 |
+| `2-summary.md`:239 | 이해 | 「문법」 예의 `use` 줄 풀이에 "(위 예는 `lines()` 를 쓰지 않아 `BufRead` 에 「쓰지 않는 import」 경고가 붙는다)"를 덧붙임 | 돌림: `warning: unused import: BufRead`. 풀이는 「`lines()` 용 `BufRead`」라고 적는데 예에는 `lines()` 가 없다 | 고침 |
+| `3-answer.md`:18 | 사실 | 퀴즈 1 의 `ParseIntError` 문구 "추론한 것이다(확인 필요)" → "문구다(Rust 1.92 — 구현의 것이라 바뀔 수 있다)" | `std:core/src/num/error.rs` · 돌림: `Err("파싱 에러: invalid digit found in string")` | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체 · 퀴즈 1 ~ 3(`[10, 20, 30] []` · `abc` · `200` · `25` · `-3` 의 네 줄) · `"42\n".parse::<i32>()` 는 `Err` · 「문법」 절의 예(`3 4 x 5` → `합: 12`). 읽어서 맞은 것: 「`println!` 은 자동 flush」의 풀이(「어디서 틀리나 8」 — `LineWriter` 가 개행에서 내보낸다는 위 문서와 맞는다).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 2 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### rust-io/09-serde-csv
+
+본 것: `2-summary.md` 351줄 · `1-question.md` 212줄 · `3-answer.md` 373줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:347 | 사실 | "`csv` 크레이트는 헤더 이름과 구조체 필드 이름을 맞춰 매핑하는 것으로 알려져 있어 … (확인 필요)" → "헤더가 있으면 이름으로 맞춘다 … 대신 이름이 글자까지 같아야 한다 — 쉼표 뒤에 공백이 있는 이 예제 데이터는 「필드가 없다」는 에러가 난다" | `csv:src/reader.rs` "Tuples and tuple structs decode their fields in the order that they are defined. Structs will do the same only if `has_headers` has been disabled using `ReaderBuilder`, otherwise, structs and maps are deserialized based on the fields defined in the header row." · 돌림(csv 1.4.0 · serde 1): 컬럼 차례를 `salary,name,active,department` 로 바꿔도 `Employee` 로 읽힌다 · `name, department, salary, active` 는 `CSV deserialize error: record 1 (line: 2, byte: 33): missing field department` | 고침 |
+| `2-summary.md`:348 | 사실 | "`trim` 설정이 `ReaderBuilder` 에 있다고 알려져 있다 (확인 필요)" → "있다 — `.trim(csv::Trim::All)` 을 켜면 공백 낀 헤더와 값도 읽힌다" | `csv:src/reader.rs` `pub fn trim(&mut self, trim: Trim)` "Whether fields are trimmed of leading and trailing whitespace or not. By default, no trimming is performed." · 돌림: 같은 데이터가 `Ok(Employee { name: "Alice", department: "Eng", salary: 95000.0, active: true })` | 고침 |
+| `2-summary.md`:346 | 사실 | `Deserialize` · `Serialize` derive 가 있어야 한다 "(확인 필요)"를 뗌 | `csv:src/reader.rs` `pub fn deserialize<D>(&mut self) … where D: DeserializeOwned` · `csv:src/writer.rs` `pub fn serialize<S: Serialize>(&mut self, record: S)` | 고침 |
+| `2-summary.md`:349 | 사실 | RFC 4180 · 따옴표는 두 번 겹쳐 적는다 "(확인 필요)" → "따옴표로 감싼 값 안의 따옴표는 두 번 겹쳐 적는다" | RFC 4180 2절 7항 "If double-quotes are used to enclose fields, then a double-quote appearing inside a field must be escaped by preceding it with another double quote." (<https://www.rfc-editor.org/rfc/rfc4180.txt>) · 돌림: `csv` 의 `Writer` 가 `Seoul, "Korea"` 를 `"Seoul, ""Korea"""` 로 쓰고 `Reader` 가 되읽는다 | 고침 |
+| `2-summary.md`:350 | 사실 | `to_csv_row` 에 "경고를 낼 수 있다 (확인 필요)" → "쓰이지 않는 메서드라는 경고를 낸다(컴파일은 된다)" | 돌림: `warning: method to_csv_row is never used` | 고침 |
+| `2-summary.md`:351 | 사실 | 고유 메서드 `to_string` 과 `Display` — "(확인 필요)"를 뗌 | 정답 코드의 `CsvWriter` 는 `impl Display` 없이 `fn to_string(&self) -> String` 을 직접 가진다(읽음). `Display` 를 구현한 타입이 `{}` 로 찍히는 것은 언어의 기본 동작이다 | 고침 |
+| `2-summary.md`:163 | 사실 | "평균은 87600 이다(직접 계산한 값 — 실행하지 않음)" → "(정답 코드를 돌려도 `평균 급여: 87600` 이 찍힌다)" | 돌림: `평균 급여: 87600` · `Engineering 부서: 3명, 평균 급여: 95000` · `Marketing 부서: 2명, 평균 급여: 76500` · `활성 직원: 4/5` | 고침 |
+| `2-summary.md`:299 | 사실 | `f64` 의 Display · Debug 의 꼴 — 돌려 확인한 동작임을 적고, 「규칙이 문서로 보장되는 범위는 확인 필요」는 그대로 | 돌림: `95000.0_f64` 는 `{}` 로 `95000`, `{:?}` 로 `95000.0`. 그 규칙을 약속하는 문서 문장은 찾지 않았다 | 확인하지 못함 |
+
+돌려서 맞은 것: 정답 코드 전체(헤더 · 행 수 5 · 이름 다섯 · 쓰기 결과의 `Alice,Engineering,95000,true` 꼴) · 퀴즈 1(`["id", "name"]` · `2`) · 퀴즈 2(`Ok(false)` · `true`) · 퀴즈 3(`"name,salary\nAlice,95000\n"`) · 퀴즈 5(다섯 칸 `["Kim", "\"Seoul", "Korea\"", "50000.0", "true"]` · `salary 파싱 에러`) · 퀴즈 7(칸이 셋인 행의 맵은 키 3개) · `"1"` · `"TRUE"` 는 `bool` 로 파싱되지 않는다 · 없는 컬럼 이름은 빈 `Vec` · 「문법」 절의 예(`["a", "b"] 2 Ok(1.0) false`) · `HashMap` 의 맵을 찍은 키 차례가 행마다 다르다. `csv` 크레이트의 `has_headers(false)` · `delimiter(b'\t')` 도 돌려 보았다(`StringRecord(["a", "b"])`).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 7 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### rust-io/12-tempfile
+
+본 것: `2-summary.md` 339줄 · `1-question.md` 215줄 · `3-answer.md` 367줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:286 | 사실 | 원본 주석 「`flush()` → 디스크에 즉시 반영」에 대해 "의심스럽다 — … `flush` 가 하는 일이 거의 없고 … `sync_all` 의 일로 알려져 있다 (확인 필요)" → "맞지 않는다 — `flush` 가 Unix 와 Windows 에서 지금은 아무 일도 하지 않는다고 표준 문서가 적는다. 디스크까지 내려보내는 것은 `sync_all` 의 일이다" | `std:std/src/fs.rs` `impl Write for &File` 의 `flush` "Since a `File` structure doesn't contain any buffers, this function is currently a no-op on Unix and Windows. Note that this may change in the future." · `sync_all` "Attempts to sync all OS-internal file content and metadata to disk." · `std:std/src/sys/fs/unix.rs` `pub fn flush(&self) -> io::Result<()> { Ok(()) }` | 고침 |
+| `2-summary.md`:281 · 336 | 사실 | `drop` 이 불리는 경우 "프로세스가 강제로 끝나는 경우는 별개다 (확인 필요)" · "`process::exit` · `panic = "abort"` · 신호 … 임시 파일이 남는다 (확인 필요)" → 표시를 떼고 "패닉이 스택을 되감을 때는 불린다"를 덧붙임 | `std:std/src/process.rs` `exit` "Note that because this function never returns, and that it terminates the process, no destructors on the current stack or any other thread's stack will be run." · 돌림(정답 코드의 `TempDir` 로): 정상 종료 = 지워짐 · `process::exit(0)` = 남음 · 기본 빌드의 `panic!` = 지워짐 · `-C panic=abort` 의 `panic!` = 남음 · `SIGTERM` = 남음 | 고침 |
+| `2-summary.md`:273 ~ 275 | 사실 · 이해 | "`target.parent()` 는 `unwrap_or(Path::new("."))` 로 현재 디렉토리를 대신 쓴다" → "`None` 이면 … 대신 쓴다. 다만 `None` 인 것은 루트 · 드라이브 접두사로 끝나는 경로와 빈 경로뿐이고(루트와 빈 경로는 다음 `unwrap()` 에서 패닉), 이름만 있는 경로의 `parent()` 는 빈 경로 `Some("")` 다 — 결과는 같다" | `std:std/src/path.rs` `parent` "Returns `None` if the path terminates in a root or prefix, or if it's the empty string." · `file_name` "Returns `None` if the path terminates in `..`." · 돌림: `Path::new("config.json").parent()` = `Some("")` · `Path::new("/").parent()` = `None` · `Path::new("").parent()` = `None` · `Path::new("a/..").file_name()` · `Path::new("/").file_name()` · `Path::new("").file_name()` 모두 `None`. 앞 글은 이름만 있는 경로가 `"."` 갈래로 간다고 읽혔다 | 고침 |
+| `2-summary.md`:262 · `3-answer.md`:69 | 사실 | "다른 파일시스템일 수 있고, 그러면 원자적 교체를 기대할 수 없다" 뒤에 "`fs::rename` 은 새 이름이 다른 마운트 지점에 있으면 아예 실패한다(Linux 에서는 `CrossesDevices`)"를 덧붙임 | `std:std/src/fs.rs` `rename` "This will not work if the new name is on a different mount point." · POSIX `rename()` "[EXDEV] The links named by new and old are on different file systems and the implementation does not support links between file systems." (<https://pubs.opengroup.org/onlinepubs/9699919799/functions/rename.html>) · 돌림: 디스크의 임시 디렉토리에서 메모리 파일시스템으로 `fs::rename` → `Err(CrossesDevices)`(os error 18) | 고침 |
+| `2-summary.md`:284 · 338 · `3-answer.md`:63 | 사실 | 열린 파일을 지우는 일 — "운영체제마다 다르다 (확인 필요)" → "Linux 에서는 열린 채로도 지워진다. 표준 문서는 「플랫폼에 따라 … 즉시 삭제를 막을 수 있다」고만 적는다". 「더 들어가면」은 Windows 쪽에만 "(확인 필요)"를 남김. 정답 5 의 "(확인 필요) 항목에 기댄다"를 그에 맞춤 | `std:std/src/fs.rs` `remove_file` "Note that there is no guarantee that the file is immediately deleted (e.g., depending on platform, other open file descriptors may prevent immediate removal)." · 돌림: 열린 `File` 이 있는 경로에 `remove_file` → `Ok(())`, 그 뒤 그 핸들에 `write_all` → `Ok(())`. Windows 는 돌릴 수 없었다 | 고침(Windows 는 확인하지 못함) |
+| `2-summary.md`:285 | 사실 | PID 의 재사용 "(확인 필요)" → "(POSIX: 프로세스 ID 는 그 프로세스가 살아 있는 동안 유일하다)" | POSIX 기본 정의 3.300 "Process ID — The unique positive integer identifier representing a process during its lifetime." · 3.301 "Process Lifetime — The period of time that begins when a process is created and ends when its process ID is returned to the system." (<https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap03.html>) | 고침 |
+| `2-summary.md`:337 | 사실 | `create_new(true)` · `create_dir` 는 있으면 실패 · `create_dir_all` 은 있어도 성공 "…으로 알려져 있다 (확인 필요)" → 표시를 뗌 | `std:std/src/fs.rs` `create_new` "Sets the option to create a new file, failing if it already exists." · 돌림: `create_dir` 두 번째 = `Err(AlreadyExists)` · `create_dir_all` 두 번째 = `Ok(())` · 있는 파일에 `create_new(true)` = `Err(AlreadyExists)` | 고침 |
+| `2-summary.md`:340 | 사실 | 이름 없는 임시 파일이 「더 안전하다고 알려져 있다 … (확인 필요)」 → 크레이트 문서의 말로 고쳐 적음(경로에 기대지 않는다 · 마지막 핸들이 닫히면 OS 가 지운다) | `tempfile:src/lib.rs` "`tempfile()` relies on the OS to remove the temporary file once the last handle is closed. `TempDir` and `NamedTempFile` both rely on Rust destructors for cleanup." · "In the presence of pathological temporary file cleaner, relying on file paths is unsafe … This isn't an issue for `tempfile` as it doesn't rely on file paths." | 고침 |
+| `2-summary.md`:341 | 낡음 | "`TempDir` 에는 자동 삭제를 끄는 메서드가 따로 있다 (이름 · 버전 확인 필요)" → "`keep()`(3.20 에서 `into_path()` 의 이름을 바꾼 것)과 `disable_cleanup(true)`(3.20 에 더해짐)" | `tempfile:CHANGELOG.md` 3.20.0 "Rename `TempDir::into_path` (via deprecation) to `TempDir::keep` to mirror `NamedTempFile::keep`." · "Add `TempDir::disable_cleanup`, `NamedTempFile::disable_cleanup`, and `TempPath::disable_cleanup`" · `tempfile:src/dir/mod.rs` `pub fn keep(mut self) -> PathBuf` · `pub fn disable_cleanup(&mut self, disable_cleanup: bool)` | 고침 |
+| `2-summary.md`:287 · 339 | 사실 | 전원 장애 때 새 파일이 비어 있을 수 있다 · `sync_all` 뒤 `rename` 하고 디렉토리도 동기화하라는 권고 — "(확인 필요)" 그대로 | 그 권고를 적은 1차 출처(파일시스템 문서)를 열지 않았다. POSIX `rename()` 은 내구성을 말하지 않는다 | 확인하지 못함 |
+
+돌려서 맞은 것: 정답 코드 전체(끝난 뒤 임시 디렉토리가 남지 않는다) · 퀴즈 1(`안: true` · `밖: false`) · 퀴즈 2(`output_0.tmp` · `output_1.tmp` · 다시 `output_0.tmp`) · 퀴즈 3(`.config.json.tmp` 는 남지 않는다) · 퀴즈 4 · `let _ = TempDir::new(..)?` 는 그 자리에서 지워지고 `_guard` 는 살아 있다 · 「문법」 절의 예(`hi` 를 찍고 파일이 지워진다). 문서로 맞은 것: `rename` 의 원자성(POSIX "a link named new shall remain visible to other threads throughout the renaming operation and refer either to the file referred to by new or old before the operation began").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 8 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 3.
+
+### 묶음 02 의 끝
+
+- 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 질문 수(9 · 9 · 9 · 10 · 10)와 정답 수가 고치기 전과 같음 · 파일 목록 같음 · `1-question.md` 는 다섯 주제 모두 고치지 않음.
+- 이 묶음에서 새로 보인 꼴: ① 정답 코드가 컴파일되지 않는 주제가 있다(anyhow — 글이 한 곳을 의심만 했고 실제로는 두 곳이다). 정답 코드는 먼저 그대로 컴파일해 본다. ② 원본 과제의 팁 · 주석이 틀린 곳(「stdin 은 줄 버퍼링」 · 「`flush()` → 디스크에 즉시 반영」)을 글이 "의심스럽다(확인 필요)"로 남겨 두었다 — 표준 라이브러리 소스의 구조체 정의와 문서 주석으로 판정된다. ③ 바깥 크레이트(anyhow · csv · tempfile)의 서술은 크레이트 저장소의 문서 주석과 CHANGELOG 로, csv 는 저장소 밖 임시 프로젝트에서 돌려 확인했다. ④ 「도입 버전 확인 필요」는 소스의 `#[stable(since = …)]` 한 줄로 끝난다. ⑤ 운영체제에 따라 갈리는 서술은 Linux 쪽만 돌려 확인하고 다른 쪽은 표시를 남겼다.
+- 검사: `check_notes.py --all` 901 PASS / 0 FAIL(시작 전과 같다) · `check_question_form.py --all` 통과(playground 243 PASS / 0 FAIL) · `gen_area_readme.py --check` 통과 · 검사기의 테스트 387개와 동기화 스크립트의 테스트 35개 통과.
