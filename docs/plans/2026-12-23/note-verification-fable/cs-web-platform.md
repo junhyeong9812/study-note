@@ -423,3 +423,158 @@ Qwik 의 리스너 직렬화 예 `<button on:click="./chunk.js#handler_symbol">`
 - **Qwik 문서는 저장소 main 과 qwik.dev 화면이 다르다**(main 은 `q-e:click`, 화면은 `on:click`). 22(islands)가 Qwik 의 속성 이름을 적으면 qwik.dev 화면을 기준으로 보고, 바뀌었으면 고친다.
 - React 저장소의 주소는 `react/react` 다(`facebook/react` 는 넘어간다). `patterns.dev` 는 12-23 에 이름 풀이가 되지 않았다 — 22 가 이 글을 근거로 들면 다시 받아 본다.
 - 풀이 없이 나온 지표 약어(TTI 같은 것)는 08 에 풀이가 있는지 먼저 보고, 없으면 첫 자리에 한 번 푼다.
+
+## 묶음 05 (21 ~ 27) — 기준 `5b48026d`(가지의 앞 묶음 끝) · `origin/main` 은 `a6b11ef7`
+
+검사: `check_notes.py --all` 은 시작 전 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL(WARN 290 그대로). 검사기 테스트 335 · sync 테스트 35 통과, 생성 문서 `--check` 통과. 제목 줄 · 질문과 정답의 번호와 수(10 · 10 · 9 · 8 · 9 · 10 · 9) · 파일 목록은 `origin/main` 과 같다. 질문의 글은 고치지 않았다. 이 일곱 주제에도 `4-study.md` 는 없다. 글의 브라우저 실험(headless Chrome 151 · 155 · Playwright · React 19.2.8 · 19.3.1)은 다시 돌리지 않았고, 출력과 관찰 줄의 수 · 산수만 대조했다. 26 의 미니 두 트리 실험과 27 의 리스너 · 잠금 · 논리 판정 실험은 Node 18 · jsdom 22 로 저장소 밖에서 다시 돌렸다(글은 Node 20 · jsdom 29). 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 21-component-and-state-patterns
+
+본 것: `2-summary.md` 312줄 · `1-question.md` 19줄 · `3-answer.md` 91줄(422줄).
+
+대조한 출처: Flux "In-Depth Overview"(보관 사이트) · Redux "Three Principles"(저장소 원문) · react.dev "Choosing the State Structure" · "Sharing State Between Components"(저장소 원문) · TanStack Query "Important Defaults" · "Query Invalidation" · "Query Retries" · "Server Rendering"(저장소 main) · patterns.dev "Container/Presentational Pattern"(사이트는 12-23 에 이름 풀이가 되지 않아 Internet Archive 2026-09-30 사본으로 읽음) · React 저장소 `packages/react-devtools-shared/src/devtools/views/Settings/GeneralSettings.js` · npm 레지스트리(react 19.2.8 의 게시일).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:236 · 260 | 사실 | "React DevTools Profiler: "Highlight updates when components render"로" · "Profiler에서 키 입력마다 목록 전체가 번쩍인다" → "React DevTools: 설정(General)의 "Highlight updates when components render"를 켜고" · "React DevTools의 갱신 강조("Highlight updates when components render")를 켜면" | 이 체크 상자는 Profiler 가 아니라 DevTools 설정의 General 에 있다 — React 저장소 `GeneralSettings.js` 118줄 "Highlight updates when components render"(코드 검색으로 이 문구가 든 설정 파일은 이것 하나) | 고침 |
+| `2-summary.md`:96 · 305 | 사실 | "patterns.dev: Hooks가 대부분 대체" → "많은 경우 Hooks로 대체할 수 있다"(근거 목록은 원문 문장으로) | 원문: "In many cases, the Container/Presentational pattern can be replaced with React Hooks." — "대부분 대체"는 원문보다 넓다(같은 글이 "we can still use the Container/Presentational pattern, even with React Hooks"라고도 쓴다) | 고침 |
+| `2-summary.md`:174 | 질문정답 | 질문 5("각 컴포넌트는 무엇을 보이나")의 정답은 "각자 fetch" 둘이 무효화 신호를 받지 않는다고 답하는데 정리 글에는 그 줄이 없었다 → 실험 ③의 관찰 줄에 정답의 문장("`useEffect(…, [])`로 마운트 때 한 번만 … 이 값은 출력에 싣지 않았다 — 코드로 판단")을 옮겨 적음 | 정답 5번에만 있던 답. 출력에 없는 값이라는 한정도 정답의 것 그대로 옮겼다(새 수치는 더하지 않았다) | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): Flux 의 "three major parts: the dispatcher, the stores, and the views" · "a fourth part of the Flux update cycle" · "data flows through the application in a single direction — there are no two-way bindings" · 연쇄 갱신("cascading updates") · Redux 세 원칙의 제목 셋과 "global state … stored in an object tree within a single store" · react.dev 의 원칙 다섯 · "Don't mirror props in state" · `initial` · `default` 접두사 · 제어 · 비제어의 정의("driven by props rather than its own local state") · TanStack Query 의 stale 기본 · 다시 가져오는 계기 셋 · 5분(`5 * 60 * 1000`) · 서버의 `gcTime` `Infinity` · "silently retried 3 times, with exponential backoff delay" · 서버의 재시도 0 · 구조 공유 · `invalidateQueries` 의 두 동작("marked as stale" · "refetched in the background"). 산수: 10글자 × 1000행 = 10,000 · 스크립트 시간 251/217/230 대 78/72/80(약 3배) · 요청 4 = 2 + 1 + 1.
+
+갈래별 수: 사실 2 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 22-islands-and-micro-frontends
+
+본 것: `2-summary.md` 303줄 · `1-question.md` 19줄 · `3-answer.md` 86줄(408줄).
+
+대조한 출처: Jason Miller "Islands Architecture" · Cam Jackson "Micro Frontends"(martinfowler.com) · microservices.io "Client-side UI composition" · Astro 문서 "Islands" · "Template directives reference"(저장소 원문) · webpack 문서 `plugins/module-federation-plugin.mdx` · `concepts/module-federation.mdx`(저장소 main) · module-federation.io "shared" · react.dev "Invalid Hook Call Warning" · patterns.dev "Islands Architecture"(Internet Archive 2026-11-21 사본) · WHATWG HTML "module map"(앞 묶음이 받아 둔 원문).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:76, `3-answer.md` 3번 | 사실 | iframe 의 비용 "조각 사이 통합(라우팅·높이·통신)이 어렵다"(표의 머리는 이 행을 "Jackson 글 기준"이라 하고, 정답은 "(Jackson)"이라 적는다) → "통합이 어렵다 — 라우팅·히스토리·딥링크가 복잡해지고 반응형 화면을 만들기도 까다롭다" | 원문: "It can be difficult to build integrations between different parts of the application, so they make routing, history, and deep-linking more complicated, and they present some extra challenges to making your page fully responsive." — "높이" · "통신"은 이 글에 없다 | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): Miller 의 "coined by Etsy's frontend architect Katie Sylor-Miller during a meeting we had in 2019" · 자리(placeholders or slots) 설명 · Jackson 의 정의("An architectural style where independently deliverable frontend applications are composed into a greater whole") · 2019-06-19 · "re-compile and release every single micro frontend" · "download React n times" · "communicate by sending messages or events … avoid having any shared state" · microservices.io 의 두 문장 · Astro 의 "stripping out all client-side JavaScript automatically" · `client:idle`(`requestIdleCallback`) · `client:visible`(`IntersectionObserver`) · `client:only`("Skips HTML server rendering") · `server:defer` · webpack 의 `singleton`("disabled by default" · "the highest semantic version is used") · `strictVersion` 의 기본값 문장 · "if the shared module has already been used (loaded), the newly provided one is ignored without a warning" · "An already-loaded version is never replaced" · react.dev 의 "resolve to the same module" · `window.React1 === window.React2` · patterns.dev 의 "Progressive hydration still treats the page as one tree … Islands never assemble that tree on the client at all" 와 안 맞는 곳 문장 · module map 의 (URL, 모듈 종류) 키. 산수: 194,727 + 9,340 = 204,067 · 194,727 + 199 = 194,926 · 194,727 + 194,241 = 388,968.
+
+앞 묶음의 당부 대조: 이 글은 Qwik 을 적지 않는다(속성 이름 문제 없음). patterns.dev 는 여전히 이름 풀이가 되지 않아 Internet Archive 사본으로 읽었다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 23-web-symptom-index
+
+본 것: `2-summary.md` 581줄 · `1-question.md` 18줄 · `3-answer.md` 83줄(682줄).
+
+대조한 것: 이 글은 01 ~ 22 의 장애 시나리오를 뒤집은 색인이라, 행마다의 leaf 번호와 수치를 그 leaf 의 지금 글(앞 묶음들이 고친 뒤의 것)과 대조했다. leaf 의 장애 시나리오는 기계로 세어 104건(글의 수와 같다)이고, 글이 쓴 `NN-k` 는 모두 그 번호의 시나리오 제목과 맞는다. 행에 적힌 실험 수치 100여 개를 leaf 에서 찾아 모두 있었다(13 의 1072~1092 · 0.63 → 1.55 · 328 · 560 · 18 · 376, 14 의 1.47 → 5.4 · 0.19 → 4.9 · 154KB · 14KB, 15 의 3초 · 2초 · 4,582KB · 23.9초 · 2.02초 · 37 · 363, 17 의 108,589 · 321MB · 117MB, 19 의 593,744 · 250,446 · 446~618, 20 의 26.3 · 480 → 872 · 15번 중 3번 들). 바깥 출처: web.dev "Largest Contentful Paint" · Chrome for Developers "Discover issues with rendering performance".
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:488 · 496 | 사실 | Rendering 탭 항목 "Layer borders" → "Layer Borders"(글이 "문서 기준"이라고 적은 이름) | <https://developer.chrome.com/docs/devtools/rendering/performance> — "Open the Rendering tab and check Layer Borders." 나머지 넷(Paint flashing · Layout Shift Regions · Frame rendering stats · Scrolling Performance Issues)은 문서와 같다 | 고침 |
+| `3-answer.md` 7번 | 질문정답 | "텍스트 LCP가 폰트를 기다림: 15 실험 B, LCP 2016~2020ms" → "15 실험에서 Chrome `auto`는 2초까지 글자가 안 보였고 LCP가 2.02초로 밀렸다(15의 실험 B 2016~2020ms)" | 질문 7이 "실험 수치를 하나씩" 묻는데 정리 글에 있는 수는 "Chrome `auto` 2초"(§1) · "`auto`면 LCP 2.02초"(§6)다. 2016~2020ms 는 15번 글에만 있다 — 정리 글의 수를 앞에 두고 15의 수는 괄호로 | 고침 |
+| `2-summary.md`:87 ~ 89 · 115 | 이해 | 수집기 코드의 `log('event-timing', { dur, inputDelay, processing })` 에는 `name` 이 없는데 출력 줄에는 `"name":"click"` 이 있다 | 코드는 "핵심만" 옮긴 발췌라고 적혀 있고 원래 스크립트가 저장소에 없다. 출력(실험 기록)에 맞춰 코드를 지어 고치지 않았다 | 확인하지 못함 |
+| `2-summary.md`:126 ~ 132 | 구조 | "관찰과 해석"이 (1) · (2) · (3) · (5)와 이미지만 풀고 (4) 잡지 않은 거부는 줄이 없다 — 출력 첫 줄(`unhandledrejection`)을 가리키는 한 줄을 더하는 안 | 심은 결함 다섯 가운데 하나만 관찰이 비어 있다. 줄을 더하는 일이라 제안으로 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): web.dev 의 "Placeholder images or other images with a low entropy" · 실험 출력의 산수(긴 태스크 302 · 클릭 `dur` 304 = `inputDelay` 3 + `processing` 300 + 프레임 · CLS 0.0202 · 이미지 400ms 늦음과 `layout-shift` 의 t=448) · "4회 실행"(한 번 + 세 번 더) · 증상 지도의 절 번호(§1 ~ §18)와 본문 절의 대응 · 0절 그림의 leaf(05-3 · 07-1 · 10-2 · 10-5 · 19-1 · 16-1 · 11-1 · 13-3 · 13-2 · 15-1).
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 24-web-incidents
+
+본 것: `2-summary.md` 327줄 · `1-question.md` 17줄 · `3-answer.md` 72줄(416줄).
+
+대조한 출처: ICO "Penalty Notice — British Airways plc"(2020-10-16 — ico.org.uk 가 12-23 에 403 을 돌려줘 Internet Archive 의 같은 PDF 를 받아 `pdftotext` 로 읽음) · RiskIQ 글의 Internet Archive 사본(글이 든 주소) · Sansec "Polyfill supply chain attack hits 100K+ sites" · Cloudflare 블로그(2024-06-26) · Valve "Update on Christmas Issues" · PCI SSC 블로그 · W3C "Subresource Integrity"(`/TR/SRI/` 가 지금 보여 주는 2026-03-20 작업 초안과 2016-06-23 권고안) · W3C CSP Level 2 · Level 3.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:245 | 사실 | "`integrity`에 해시를 여러 개 적으면 그중 하나만 맞아도 통과하므로(W3C SRI §3.3.4)" → "그중 가장 강한 알고리즘의 해시들 가운데 하나만 맞아도 통과하므로(W3C SRI 작업 초안 §3.3.3·§3.3.4 — 2016년 권고안에서는 §3.3.4·§3.3.5) … 같은 알고리즘으로 각각 적을 수 있다" | "Do bytes match metadataList?": "Let metadata be the result of getting the strongest metadata from parsedMetadata. For each item in metadata: … If actualValue is a case-sensitive match for expectedValue, return true." — 알고리즘이 섞이면 가장 강한 것의 해시만 본다. 예도 sha384 둘이다. 절 번호 3.3.4 는 지금의 작업 초안 것이고 권고안에서는 3.3.5 다 | 고침 |
+| `2-summary.md`:108 · 날짜 표 | 낡음 | Sansec 글의 갱신 "06-26·27·28" → "06-26·27·28, 2026-12-18" + 날짜 표에 2026-12-18 행(bootcdn.net · staticfile.net 이 여전히 라이브러리 끝에 난독화 코드를 붙임 — Referer 를 보내는 모바일 브라우저 · 대개 새 IP 의 첫 다운로드에만) | <https://sansec.io/research/polyfill-supply-chain-attack> — "Update December 18th, 2026: bootcdn.net and staticfile.net still inject malware … They only do so for mobile browsers that send a Referer header, and usually only for the first download from a new IP address. Desktop browsers and repeat downloads get clean copies, so a scan from one server sees nothing." 글의 10-04 조회 뒤에 붙은 갱신이고, 06-28 행이 적은 도메인의 지금 상태다 | 고침 |
+| `2-summary.md`:325 | 낡음 | W3C "Subresource Integrity" 주소 뒤에 "(이 주소는 지금 다음 판의 작업 초안(2026-03-20)을 보여 준다. 권고안은 2016-06-23 판 …)" 덧붙임 | `/TR/SRI/` 는 지금 "W3C Working Draft, 20 March 2026"(sri-2 — `Integrity-Policy` 가 든 판)으로 넘어간다. 본문 57줄의 "W3C 표준"은 2016년 권고안으로 맞다 | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): ICO 의 단락과 문장 — 1.2 · 1.7(£20m) · 3.4 ~ 3.8(2018-06-22 · Swissport · Citrix) · 3.15("stored in plain text") · 3.21 ~ 3.22(2018-07-26 · 시험용 기능 · 2015-12 · 95일 · 약 108,000장) · 3.25(08-14 ~ 08-25 · 15일 · "without interrupting the normal BA booking and payment procedure") · 3.26(90분 · 20분 · 각주 20 의 POST) · 3.27(496,636 · 39,480) · 4.1(429,612 · 244,000 · 77,000 · 108,000 · 612) · 5.2 · 5.3(£183.39m · 2019-07-04) · 6.92 ~ 6.93(file integrity monitoring 의 인용 · PCI DSS 3.2.1 의 10.5.5 · 11.5 · "at least weekly"). RiskIQ 의 Modernizr 2.6.2 · "baggage claim information page" · "not break functionality" · 22줄 · `mouseup` · `touchend` · `paymentForm` · `personPaying` · `Last-Modified` 2012-12 · "operated by the threat group Magecart". Sansec 의 인용 넷과 표본 코드(`isPc()` · 0~2시 10% · `admin_id` · `adminlevels` · 분석 도구가 있으면 `setTimeout(…, 2000)`) · 06-25 · 06-27 · 06-28 갱신. Cloudflare 의 인용 다섯과 2024-06-08 15:23:51 · 글쓴이 셋. Valve 의 인용 다섯과 2015-12-30 · `/oldnews/19852` 로 넘어감. PCI SSC 블로그의 "properly authorized, checked for integrity, and monitored for tampering". CSP Level 2 는 권고안(2016-12-15) · Level 3 은 작업 초안(2026-12-08).
+
+다시 돌리지 못한 것: 실험 24-A(headless Chrome · Playwright)는 다시 돌리지 않았다. 출력 여덟 줄과 관찰 줄의 대응만 읽어 대조했다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 25-stacking-context-and-containing-block
+
+본 것: `2-summary.md` 445줄 · `1-question.md` 18줄 · `3-answer.md` 133줄(596줄).
+
+대조한 출처: CSS 2.2 Appendix E · §11.1.1 · CSS Positioned Layout 3(편집자 초안) · CSS Overflow 3(편집자 초안) · CSS Flexbox 1 · CSS Grid 1(편집자 초안) · MDN "Stacking context" · "Containing block"(mdn/content 원문).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:103 | 사실 | "(CSS Flexbox 1 §4.3·CSS Grid 1 §9.5 [?] — 절 번호는 기억, 동작은 실험 B (3)으로 확인)" → "(CSS Flexbox 1 §4.3 "Flex Item Z-Ordering"·CSS Grid 1 §6.5 "Z-axis Ordering: the z-index property" — flex 아이템의 동작은 실험 B (3)으로도 확인)" | <https://drafts.csswg.org/css-flexbox-1/> 4.3 "Flex Item Z-Ordering": "z-index values other than auto create a stacking context even if position is static". <https://drafts.csswg.org/css-grid-1/> 의 그 절은 6.5 다(9.5 가 아니다). 실험 B (3)은 flex 만 쟀으므로 "flex 아이템의"로 한정 | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): MDN 의 "the z-index values of its child stacking contexts only have meaning within its parent's stacking context" · 쌓임 맥락을 만드는 목록(글이 발췌한 줄 모두 — `container-type: size | inline-size` · `contain: layout | paint` · top layer 포함) · 기준 상자 규칙 넷과 `content-visibility: auto` · CSS Positioned Layout 3 의 "The z-index property applies to all positioned boxes" · "Fixed and sticky positioned boxes nonetheless form a stacking context" · fixed positioning containing block · Appendix E 의 단계 번호(3 음수 · 4 블록 · 5 float · 7 인라인 · 8 auto/0 · 9 양수, "in tree order") · §11.1.1 의 클리핑 문장과 `body` 전파 · CSS Overflow 3 §3.1.4 "Overflow Viewport Propagation" · "must then have a used overflow value of visible" · "must still be scrollable programmatically" · "all descendants whose containing block chain includes the box".
+
+다시 돌리지 못한 것: 실험 A ~ D(headless Chrome 155)는 다시 돌리지 않았다. 출력과 관찰 줄 · 정답의 인용이 글자까지 같은지만 대조했다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 26-portals-and-two-trees
+
+본 것: `2-summary.md` 501줄 · `1-question.md` 19줄 · `3-answer.md` 135줄(655줄).
+
+대조한 출처: react.dev "createPortal"(저장소 원문) · React v17.0 블로그(legacy.reactjs.org) · WHATWG DOM "Dispatching events"(앞 묶음이 받아 둔 원문) · npm 레지스트리(react 19.3.1 · jsdom 29.1.1 · vitest 4.1.12 의 게시일).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:496 | 사실 | React 17 릴리스 노트 주소 뒤의 "URL·날짜는 기억으로 적음 [?]" → "2020-10-20, "it will attach them to the root DOM container into which your React tree is rendered"" | <https://legacy.reactjs.org/blog/2020/10/20/react-v17.html> 가 200 으로 열리고 "React v17.0 — October 20, 2020", "In React 17, React will no longer attach event handlers at the document level under the hood. Instead, it will attach them to the root DOM container into which your React tree is rendered" | 고침 |
+
+문장 다듬기: 0줄.
+
+다시 돌려 본 것: 1 ~ 3절의 코드(`Node` · `nodeOf` · `dispatch` · `createRoot` · `createChild` · `createPortal`)를 글자 그대로 옮겨 Node 18.19 · jsdom 22 로 돌렸다. (a) ~ (d)의 DOM 경로 · 논리 경로 · 단계 1 · 2 의 순서, `inject` 의 dark · dark · light, `contains` 대 논리 조상 네 줄, 트리 순서 `inner-btn, portal2-btn, portal-btn, fake-btn` 이 글의 출력과 같았다. React 실험(react 19.3.1)은 다시 돌리지 않았다.
+
+맞다고 확인한 것(고치지 않음): react.dev 의 "A portal only changes the physical placement of the DOM node. In every other way, the JSX you render into a portal acts as a child node of the React component that renders it" · 글이 적은 패키지 판이 실험 날짜(2026-11-04)에 있었다(react 19.3.1 은 10-14 · vitest 4.1.12 는 10-15 · jsdom 29.1.1 은 04-30 게시) · 이 글이 가리키는 04 번 글의 문장("아직 invoke하지 않은 조상(버블 쪽)에 추가하면 같은 이벤트에서 불릴 수 있다")이 04 번 글에 있다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 27-modal-dialog-behavior
+
+본 것: `2-summary.md` 668줄 · `1-question.md` 18줄 · `3-answer.md` 89줄(775줄).
+
+대조한 출처: WAI-ARIA APG "Dialog (Modal) Pattern" · WHATWG DOM §2.9 · W3C Pointer Events Level 3(권고안 2026-06-30) · Pointer Events 편집자 초안 · UI Events 작업 초안(2026-02-21)과 2024-09-07 판 · CSS Overflow 3 · Chrome for Developers "Console Utilities API reference".
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:190 · 242 · 660 | 사실 | "마우스 기준 순서는 UI Events·Pointer Events 명세가 정한다 (절 번호 미확인) [?]" → Pointer Events Level 3 §11.2(포인터 이벤트 뒤에 대응하는 마우스 이벤트) + "Mouse Event Order" 표(`mousedown → mouseup → click` — UI Events 에서 Pointer Events 4 초안으로 옮겨짐). 근거 목록의 줄도 주소와 절로 바꿈 | <https://www.w3.org/TR/pointerevents3/> §11.2: "Dispatch the pointer event. … If the PREVENT MOUSE EVENT flag is not set … pointerdown, then fire a mousedown event. … pointerup, then fire a mouseup event." 편집자 초안 "Mouse Event Order": "1 mousedown 2 mousemove OPTIONAL … 3 mouseup 4 click". UI Events 2024-09-07 판에는 "Mouse Event Order" 절이 있고, 2026-02-21 판은 `click` · `mousedown` · `mouseup` 을 "[POINTEREVENTS4] defines the following terms"로 가리킨다 | 고침 |
+| `2-summary.md`:221, `3-answer.md` 4번 | 사실 | "click은 누른 요소와 뗀 요소의 공통 조상에서 난다고 알려져 있다 (UI Events 원문 미대조) [?]" → "가장 가까운 공통 조상에서 난다(Pointer Events Level 3 §4.2.12.3 … — 포인터가 캡처되지 않았을 때)" | §4.2.12.3 "Event dispatch": "let target be the nearest common inclusive ancestor of the corresponding pointerdown and pointerup targets in the DOM at the moment event is being dispatched"(캡처된 경우는 캡처 대상) | 고침 |
+| `2-summary.md`:579 | 사실 | "`getEventListeners(document).keydown` 개수(Chrome DevTools 콘솔 전용) [?]" → "(Chrome DevTools 콘솔에서만 되는 Console Utilities API — 스크립트에서는 못 부른다)" + 근거 목록에 한 줄 | <https://developer.chrome.com/docs/devtools/console/utilities> — "getEventListeners(object) returns the event listeners registered on the specified object", "These functions only work when you call them from the Chrome DevTools Console. They won't work if you try to call them in your scripts." | 고침 |
+| `2-summary.md`:599 | 이해 | "(`showModal() [?]`의 스크롤 처리 미측정)" → "(`showModal()`의 스크롤 처리는 미측정 [?])" | 확인하지 못함 표시가 코드 글자 안에 들어가 메서드 이름처럼 읽혔다 | 고침 |
+| `2-summary.md`:220 | 구조 | "흔한 오해: "click을 캡처로 들으면 열자마자 닫힘도 해결된다" — 이 경우는 맞다" — 맞는 말에 "흔한 오해" 머리가 붙어 있다. "대안: click 캡처" 같은 머리로 바꾸고 한계(드래그)를 앞에 두는 안 | 다른 "흔한 오해" 줄은 모두 틀린 생각을 바로잡는다. 머리와 줄의 뜻을 바꾸는 일이라 제안으로 | 제안 |
+
+문장 다듬기: 0줄.
+
+글이 스스로 남긴 "미측정" 표시는 그대로 뒀다(재지 못한 것이라 출처로 닫을 수 없다): `pointerdown` 닫기의 click-through · `preventDefault` 없는 `first.focus()` 뒤의 실제 이동 · `showModal()` 의 스크롤 처리.
+
+다시 돌려 본 것: Node 18.19 · jsdom 22 로 (1) 디스패치 도중 붙인 리스너 셋 — click 1 · click 2 의 여섯 줄이 글의 출력과 같다 (2) 잠금 세 구현의 overflow 변화 — naive `hidden · hidden · '' · ''` · saveEveryTime `hidden × 4` · refcount `hidden · hidden · hidden · scroll` 로 글의 표와 같다 (3) `isLogicallyInside` — `contains=false` · 논리 `true`. ESC · Tab · pointerdown 순서 실험은 글에 코드 전체가 없어 다시 돌리지 않았다.
+
+맞다고 확인한 것(고치지 않음): APG 의 Tab · Shift+Tab 순환 · "Escape: Closes the dialog" · "When a dialog closes, focus returns to the element that invoked the dialog unless … The invoking element no longer exists" · "Windows under a modal dialog are inert" · DOM §2.9 의 "Let listeners be a clone of event's currentTarget attribute value's event listener list" · "This avoids event listeners added after this point from being run" · `removed` 가 false 인 리스너만 부름 · CSS Overflow 3 §3.1.4.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 05 의 수
+
+본 줄: 3,954줄(일곱 주제). 고침: 사실 10 · 질문정답 2 · 낡음 2 · 이해 1. 구조 제안 2 · 확인하지 못함 1.
+
+### 다른 영역에 알릴 것
+
+- `languages/web-api/22-input-event-order`: 마우스 이벤트(`click` · `mousedown` · `mouseup` · `mouseenter` 들)의 정의와 "Mouse Event Order" 표가 UI Events 에서 Pointer Events 4 초안으로 옮겨졌다(UI Events 2026-02-21 판). 그 글 1041줄이 `mouseenter` 의 `bubbles` 를 UI Events 가 정한다고 적는다 — 고치지 않았다. 그 글이 쓰는 UI Events 3.6.5 · 3.6.6 의 절 번호는 지금 판의 목차와 같다.
+- `cs/security/25-supply-chain-security` · `19-xss-and-csp`: polyfill.io 사건을 적는다면 Sansec 글의 2026-12-18 갱신(bootcdn.net · staticfile.net 이 여전히 악성 코드를 넣음)과, `https://www.w3.org/TR/SRI/` 가 지금 2026-03-20 작업 초안(절 번호가 2016년 권고안과 다르다)을 보여 준다는 것을 본다. 12-23 의 검색으로는 `cs` · `languages` 의 다른 글에 이 주소와 이 사건의 본문이 없다.
+
+### 다음 묶음이 알아야 할 것
+
+- **글이 스스로 단 `[?]`("절 번호는 기억" · "원문 미대조" · "URL은 기억")은 출처를 열면 닫히는 것이 많다**: 25 ~ 27 에서 다섯을 닫았고 하나(Grid 의 절 번호)는 기억이 틀렸다. 재지 못해서 단 `[?]`(실브라우저 미측정)는 닫지 않는다 — 둘을 가른다.
+- **명세의 자리가 옮겨진 꼴**: 마우스 이벤트는 UI Events 에서 Pointer Events 4 로, `/TR/SRI/` 는 다음 판의 작업 초안으로 넘어갔다. 절 번호를 적은 글은 주소가 지금 어느 판을 보여 주는지 먼저 본다.
+- 열리지 않는 원문은 Internet Archive 사본(`web.archive.org/web/2026/<주소>`)으로 읽을 수 있다 — patterns.dev(이름 풀이 안 됨) · ico.org.uk(403)를 그렇게 읽었고 기록에 사본 날짜를 적었다.
+- 28 번부터의 글이 01 ~ 27 의 수치를 다시 인용하면, 23 처럼 leaf 의 지금 글에서 그 수를 찾아 대조한다(이 가지의 앞 묶음들이 leaf 를 고쳤다).
