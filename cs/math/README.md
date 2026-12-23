@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §1에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 18 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 19 · 검수 완료 0
 
 > 백엔드에서 수학이 "틀리면" 보이는 곳: 정렬 예외, 음수 샤드 인덱스, ID 충돌, 부동소수 합계 불일치, 이용률 80% 절벽. 증명보다 **불변식·확률·큐잉**을 우선한다.
 > 뼈대: MIT 6.042 『Mathematics for Computer Science』(Lehman·Leighton·Meyer, 이하 MCS — 장 번호는 2018-06-06 개정판 PDF 기준), CLRS 3판 부록, OpenIntro 3·4장(확률 부분).
@@ -42,6 +42,7 @@
 | 14 | `information-theory-basics` | 엔트로피·부호화·압축 한계·오류 검출/정정 부호 | 권장 | 초안(Claude) | [14-information-theory-basics](14-information-theory-basics/) |
 | 15 | `numerical-stability` | 부동소수 오차 누적·파국적 상쇄·Kahan 합 | 권장 | 초안(Claude) | [15-numerical-stability](15-numerical-stability/) |
 | 19 | `matrices-as-transformations` | 행렬 = 선형 변환·랭크·직교·투영·최소제곱(읽는 자리: 13 뒤 · 14 앞) | 권장 | 초안(Claude) | [19-matrices-as-transformations](19-matrices-as-transformations/) |
+| 20 | `eigen-and-svd` | 고유값·고유벡터·대각화·SVD·저랭크 근사·PCA(읽는 자리: 19 뒤 · 14 앞) | 권장 | 초안(Claude) | [20-eigen-and-svd](20-eigen-and-svd/) |
 
 ## 1.5 영역 마감
 
