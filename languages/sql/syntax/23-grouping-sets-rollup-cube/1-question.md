@@ -6,8 +6,7 @@
 
 1. ★ `ROLLUP` 이 무엇을 더 주나 (예측)
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -35,8 +34,7 @@ SELECT dept_id, SUM(salary) FROM emp GROUP BY ROLLUP(dept_id);
 SELECT dept_id, SUM(salary) FROM emp GROUP BY ROLLUP(dept_id);
 ```
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -54,8 +52,7 @@ emp (사원)                          dept (부서)
 
 3. `COALESCE` 로 되나 (경계)
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -73,8 +70,7 @@ emp (사원)                          dept (부서)
 
 4. ★ 라벨 붙이기 (예측)
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -103,8 +99,7 @@ FROM emp GROUP BY ROLLUP(dept_id);
 
 6. ★ 구분이 불가능한 두 행 (예측)
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -126,8 +121,7 @@ SELECT dept_id, name, SUM(salary) FROM emp GROUP BY CUBE(dept_id, name);
 
 7. 두 열을 접으면 (경계)
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)

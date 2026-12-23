@@ -23,7 +23,6 @@ id 순서 (LAG·LEAD 가 쓰는 줄)
   1     2     3      4     5     6     7     8
  ann   bob   cho    dan   eve   fay   gus   hui
  300   500   NULL   400   300   500   400   400
-              ^^^^ 한가운데에 NULL 이 있다
 ```
 
 ```sql
@@ -52,7 +51,6 @@ id 순서 (LAG·LEAD 가 쓰는 줄)
   1     2     3      4     5     6     7     8
  ann   bob   cho    dan   eve   fay   gus   hui
  300   500   NULL   400   300   500   400   400
-              ^^^^ 한가운데에 NULL 이 있다
 ```
 
 ```sql
@@ -148,7 +146,6 @@ id 순서 (LAG·LEAD 가 쓰는 줄)
   1     2     3      4     5     6     7     8
  ann   bob   cho    dan   eve   fay   gus   hui
  300   500   NULL   400   300   500   400   400
-              ^^^^ 한가운데에 NULL 이 있다
 ```
 
 ```sql

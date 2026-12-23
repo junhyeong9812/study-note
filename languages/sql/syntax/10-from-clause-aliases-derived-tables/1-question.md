@@ -71,7 +71,7 @@ SELECT * FROM (VALUES ROW(1,'x'),ROW(2,'y')) AS v(a,b);
 
 8. 이름이 겹칠 때 (예측)
 
-아래 표에서 답한다. **두 표가 `id` 와 `name` 을 둘 다 갖고 있다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)

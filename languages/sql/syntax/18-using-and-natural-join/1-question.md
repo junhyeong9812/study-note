@@ -140,8 +140,6 @@ emp (사원)                          dept (부서)
 ```text
  emp  : id   name   dept_id   salary
  dept : id   name
-        ↑     ↑
-  겹치는 이름은 둘인데, 정작 붙여야 할 짝(emp.dept_id ↔ dept.id)은 이름이 다르다
 ```
 
 ```sql
@@ -171,8 +169,6 @@ emp (사원)                          dept (부서)
 ```text
  emp  : id   name   dept_id   salary
  dept : id   name
-        ↑     ↑
-  겹치는 이름은 둘인데, 정작 붙여야 할 짝(emp.dept_id ↔ dept.id)은 이름이 다르다
 ```
 
 ```sql
@@ -284,8 +280,6 @@ emp (사원)                          dept (부서)
 ```text
  emp  : id   name   dept_id   salary
  dept : id   name
-        ↑     ↑
-  겹치는 이름은 둘인데, 정작 붙여야 할 짝(emp.dept_id ↔ dept.id)은 이름이 다르다
 ```
 
 ```sql

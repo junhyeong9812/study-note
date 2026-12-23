@@ -138,8 +138,6 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-`dev` 부서의 사원은 `cho` 하나뿐이고 그 급여가 `NULL` 이라는 것이 이 문항의 열쇠다.
-
 ```sql
 -- (A)
 SELECT name FROM emp WHERE salary > ANY (SELECT salary FROM emp WHERE dept_id = 20);
