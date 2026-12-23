@@ -68,7 +68,7 @@ DEFLATE(33번)는 1990년대 설계다. 지금의 요구 몇 가지에 맞지 �
 
   - 레벨이 오르면 윈도(2^W), 체인·탐색 깊이가 대체로 커지고 전략이 바뀐다. 매개변수마다 단조 증가는 아니다(전체 표에서 S는 레벨 12의 6 → 13의 4로 줄고, 전략이 btlazy2로 바뀐다). 레벨 3의 윈도 2^21 = 2MiB는 아래 실험의 `zstd -lv` 출력 `Window Size: 2.00 MiB`와 같다.
   - 전략 이름은 `lib/zstd.h`의 `ZSTD_strategy`(ZSTD_fast=1 … ZSTD_btultra2=9)다. 오른쪽 설명 열은 이름에서 읽은 해석이다.
-- 해제기는 매치를 찾지 않는다. 리터럴·시퀀스를 엔트로피 복호(허프만·FSE, RFC 8878 §3.1.1.3·§4)한 뒤 그대로 복사한다. 그래서 해제 속도는 레벨과 거의 같다. zstd README: "Decompression speed is preserved and remains roughly the same at all settings".
+- 해제기는 매치를 찾지 않는다. 리터럴·시퀀스를 엔트로피 복호(허프만·FSE, RFC 8878 §3.1.1.3·§4)한 뒤 그대로 복사한다. 그래서 해제 속도는 레벨이 달라도 거의 같다. zstd README: "Decompression speed is preserved and remains roughly the same at all settings".
 - 기본값이 제품마다 다르다(확인한 것만).
   - gzip CLI 기본 `-6`(gzip 1.12 man), xz 기본 `6`(xz 5.4.5 `--help`).
   - zstd CLI 기본 `3`, 범위 1~19, `--ultra`로 22까지, `--fast=N`은 음수 레벨(zstd 1.5.5 man).
@@ -94,7 +94,7 @@ DEFLATE(33번)는 1990년대 설계다. 지금의 요구 몇 가지에 맞지 �
 - LZ4 프레임 형식(`lz4_Frame_format.md`): 매직 `0x184D2204`, 블록 최대 크기 64KB·256KB·1MB·4MB 중 하나, 선택적 xxHash-32 블록·콘텐츠 체크섬, 블록 독립 플래그(독립이 아니면 앞 블록 64KB를 참조).
 - LZ4_HC: CPU 시간을 더 써서 비율을 올리는 고압축 변형이다. README는 "모든 버전이 같은 해제 속도"라고 적는다.
 - LZ4도 사전 압축을 지원한다. 어떤 파일이든 사전으로 쓸 수 있지만 마지막 64KB만 쓰인다(README). offset 상한 65535와 같은 이유다.
-- 이 환경에는 lz4 CLI가 없다(설치하지 않음). 속도·비율은 lz4 README의 lzbench 표(Silesia 코퍼스, Core i7-9700K)를 인용만 한다: LZ4 1.9.0 기본 비율 2.101, 압축 780MB/s, 해제 4970MB/s.
+- 이 환경에는 lz4 CLI가 없다(설치하지 않음). 속도·비율은 lz4 README의 lzbench 표(Silesia 코퍼스, Core i7-9700K)를 인용만 한다: LZ4 1.11.1 기본 비율 2.113, 압축 780MB/s, 해제 5060MB/s(2026-12-23에 본 README — 2026-11에 lzbench 2.4.2로 다시 잰 표다. 그 전 표는 LZ4 1.9.0의 2.101 · 780MB/s · 4970MB/s였다).
 
 ### 3. zstd 프레임 구조 (RFC 8878)
 
@@ -232,7 +232,7 @@ xz -6            1216808   8.63    13392~13633       0.8   306~321
 관찰과 해석(이 두 입력·이 호스트 한정):
 - **해제 시간은 레벨과 거의 무관하다.** zstd는 `--fast=4`부터 `-19`까지 notes에서 19~30ms 안에 있다(점검 재실행에서는 18~32ms — 시간은 실행마다 다르다). 압축 시간은 55ms → 4.3초로 약 80배 벌어졌다.
 - notes에서 zstd -3은 gzip -6/-9보다 작고(1.16MB vs 1.21MB) 압축 시간은 약 1/6~1/9이다(87ms vs 499·755ms, 재실행에서는 91ms vs 480·669ms로 약 1/5~1/7). 해제는 약 3배 빠르다(25ms vs 83ms).
-- 높은 레벨의 이득은 체감한다. log에서 zstd -9 → -19는 크기 15.5% 감소에 압축 시간 약 40배.
+- 레벨이 높아질수록 얻는 것이 줄어든다. log에서 zstd -9 → -19는 크기 15.5% 감소에 압축 시간 약 40배.
 - 레벨이 높다고 늘 작지는 않다. log에서 zstd -1(1,662,097)이 -3(1,685,777)보다 작았다. 레벨은 "탐색에 쓰는 노력"이지 결과 크기를 보장하지 않는다.
 - xz -6은 zstd -19와 비율이 비슷하지만 해제가 6배쯤 느리다(notes 156ms vs 25ms).
 
@@ -405,7 +405,7 @@ random.bin 2000000 -> zstd -19: 2000061 xz -6: 2000160
 이 주제를 쓰는 곳(🔧):
 - Kafka 프로듀서 배치 압축 — [systems/kafka-why-fast](../../systems/kafka-why-fast/2-summary.md) · 배치 크기와 왕복 — [reliability/40-batching-and-round-trips](../../reliability/40-batching-and-round-trips/2-summary.md)
 - HTTP `br`·`zstd`, 공유 사전(`dcb`·`dcz`) — [network/39-http-content-encoding](../../network/39-http-content-encoding/2-summary.md)
-- TOAST 압축의 LZ4 선택지(PostgreSQL `default_toast_compression` — 기본 `pglz`, `--with-lz4` 빌드에서 `lz4` 선택 가능, PostgreSQL 문서 runtime-config-client) — [database/06-pages-and-tuple-layout](../../database/06-pages-and-tuple-layout/2-summary.md) · 컬럼 저장 압축 — [database/37-row-vs-column-storage](../../database/37-row-vs-column-storage/2-summary.md)
+- TOAST 압축의 LZ4 선택지(PostgreSQL `default_toast_compression` — 18까지는 기본 `pglz`이고 `--with-lz4` 빌드에서 `lz4`를 고를 수 있다. 19부터는 `lz4`로 빌드됐으면 기본이 `lz4`다, PostgreSQL 문서 runtime-config-client) — [database/06-pages-and-tuple-layout](../../database/06-pages-and-tuple-layout/2-summary.md) · 컬럼 저장 압축 — [database/37-row-vs-column-storage](../../database/37-row-vs-column-storage/2-summary.md)
 - 측정 방법 — [reliability/38-microbenchmarking](../../reliability/38-microbenchmarking/2-summary.md)
 
 ## 적용 — 풀어나가는 법
@@ -453,7 +453,7 @@ p.put(ProducerConfig.BATCH_SIZE_CONFIG, 64 * 1024);      // 배치 크기, 기�
 
 - **현상**: "작을수록 좋다"며 동적 응답·로그 전송에 최고 레벨을 켰더니 처리량이 떨어지고 p99가 뛴다.
 - **보이는 형태**: CPU 사용률 포화, 프로파일 상위에 압축 함수, 요청 지연 p99 상승, 프로듀서 쪽 배치 대기 증가. 실험에서 zstd -19는 log를 0.5MB/s로 압축했다(-3은 74MB/s).
-- **원인**: 높은 레벨은 매치 탐색·파싱에 쓰는 노력을 크게 늘린다. 크기 이득은 체감한다(-9 → -19: 15.5% 감소에 약 40배 시간). Brotli CLI는 **기본이 최고 품질 11**이라, 정적 빌드용 설정을 동적 응답에 그대로 옮기면 이 상황이 된다.
+- **원인**: 높은 레벨은 매치 탐색·파싱에 쓰는 노력을 크게 늘린다. 크기 이득은 갈수록 줄어든다(-9 → -19: 15.5% 감소에 약 40배 시간). Brotli CLI는 **기본이 최고 품질 11**이라, 정적 빌드용 설정을 동적 응답에 그대로 옮기면 이 상황이 된다.
 - **대처**: 요청마다 하는 압축은 낮은 레벨(zstd 1~3, lz4) · 높은 레벨은 빌드 시 한 번(정적 `.br`·`.zst`) · 레벨 변경 전후로 내 데이터 벤치 · 압축 CPU를 지표로.
 
 ### 2. 공유 딕셔너리 버전 불일치 → 해제 실패
@@ -486,7 +486,7 @@ p.put(ProducerConfig.BATCH_SIZE_CONFIG, 64 * 1024);      // 배치 크기, 기�
 
 ## 핵심 문장
 
-- 현대 코덱의 레벨은 "압축기가 탐색에 쓰는 노력"이다. 압축 시간은 수십 배 벌어지고 크기 이득은 체감하며, 해제 속도는 거의 그대로다.
+- 현대 코덱의 레벨은 "압축기가 탐색에 쓰는 노력"이다. 압축 시간은 수십 배 벌어지고 크기 이득은 갈수록 줄어들며, 해제 속도는 거의 그대로다.
 - LZ4는 엔트로피 단계를 빼고 바이트 정렬 형식으로 속도를, zstd는 큰 윈도·허프만+FSE·사전으로 넓은 범위를, Brotli는 문맥 모델링과 내장 사전으로 웹 텍스트 비율을 노린다.
 - ANS(FSE)는 상태 하나에 기호를 쌓아 기호당 소수 비트를 쓴다. 허프만의 1비트 벽을 넘는다.
 - 작은 레코드는 과거가 없어 안 줄어든다. 배치로 모으거나, 과거를 빌려주는 사전을 쓴다. 사전은 프레임에 실리지 않으므로 버전 관리가 곧 해제 가능성이다.
