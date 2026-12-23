@@ -226,6 +226,8 @@ SET async_insert_max_data_size = 10000000;  -- 버퍼 크기
 SET async_insert_busy_timeout_ms = 1000;    -- 최대 대기 시간
 ```
 
+`async_insert`의 기본값은 판마다 다르다 — 26.2부터 켜짐(1)이 기본이고 그 전에는 꺼짐(0)이었다. `wait_for_async_insert`의 기본값은 1이다. 실제 값은 서버에서 확인한다.
+
 **전/후 대비 — wait_for_async_insert 의 두 값**
 
 ```text
@@ -275,9 +277,9 @@ Merges are processing significantly slower than inserts.
 ```text
 설정                      의미
 ────────────────────────────────────────────────────
-parts_to_delay_insert     이 수를 넘으면 인서트를 인위적으로 지연 (1차 경고)
-parts_to_throw_insert     이 수를 넘으면 예외 발생 (2차 차단)
-max_parts_in_total        테이블 전체 파트 수 상한
+parts_to_delay_insert     한 파티션의 활성 파트가 이 수를 넘으면 인서트를 인위적으로 지연 (1차 경고)
+parts_to_throw_insert     한 파티션의 활성 파트가 이 수를 넘으면 예외 발생 (2차 차단)
+max_parts_in_total        테이블의 모든 파티션을 합친 활성 파트 수 상한 — 넘으면 역시 예외
 background_pool_size      병합에 쓸 스레드 수
 ```
 
@@ -299,7 +301,7 @@ WHERE name LIKE '%parts_to%';
 
 > **가장 흔한 진짜 원인은 과도한 파티셔닝이다.** 파티션 수 × 파트 수로 곱해지기 때문. 파티션 개수는 보통 수백~수천 이하를 목표로 잡는다.
 
-**비용** — 파티션을 성기게 잡으면 파트 폭증은 막지만, 그만큼 `DROP PARTITION`으로 지울 수 있는 단위가 커진다(아래 PARTITION BY 절과 맞교환).
+**비용** — 파티션을 성기게 잡으면 파트 폭증은 막지만, 그만큼 `DROP PARTITION`으로 지울 수 있는 단위가 커진다(위 「쓰이는 자료구조·알고리즘」의 PARTITION BY 절과 맞교환).
 
 ---
 
@@ -334,8 +336,8 @@ WHERE name LIKE '%parts_to%';
 - **희소 인덱스(sparse primary index)** — 일정 행 간격마다 마크 하나만 저장하는 색인. 그래뉼 단위 스킵의 근거.
 - **그래뉼(granule)** — `index_granularity`(기본 8192행) 단위의 읽기 블록. 스킵의 최소 단위.
 - **파티션 프루닝(partition pruning)** — 쿼리 조건으로 읽을 파티션을 미리 걸러내는 것.
-- **TTL(Time To Live)** — 데이터의 보관 기간. 지나면 파티션 단위로 싸게 지운다.
-- **mutation** — ClickHouse에서 UPDATE·DELETE를 파트 재작성으로 처리하는 무거운 연산.
+- **TTL(Time To Live)** — 데이터의 보관 기간. 기간이 지난 행은 병합 때 지워지고, 파트의 모든 행이 지났으면 파트를 통째로 버리게 할 수 있다(`ttl_only_drop_parts`).
+- **mutation** — ClickHouse에서 `ALTER TABLE ... UPDATE`·`DELETE`를 파트 재작성으로 처리하는 무거운 연산. `DELETE FROM`(가벼운 삭제)은 행에 삭제 표시만 해 두고, 실제로 지우는 일은 뒤의 병합에 맡긴다.
 - **최종적 일관성(eventual consistency)** — 지금은 중복·불일치가 있어도 병합 후 결국 정리되는 상태.
 
 ---
@@ -344,7 +346,7 @@ WHERE name LIKE '%parts_to%';
 
 > 아래는 원고에 없던 배경 지식이다. 복습 시 본문(원고)과 섞어 인출하지 않는다.
 
-- **"기본 키 = 정렬 키"라는 오해.** ClickHouse의 PRIMARY KEY는 유일성 제약이 아니다. 유니크 키가 아니라 "정렬 순서이자 희소 인덱스의 기준"일 뿐이다. 그래서 같은 키가 여러 파트에 중복돼도 막지 않는다 — `ReplacingMergeTree`가 병합 시점에야 정리하는 이유가 이것이다.
+- **"기본 키 = 유일 키"라는 오해.** ClickHouse의 PRIMARY KEY는 유일성 제약이 아니다(따로 적지 않으면 정렬 키가 그대로 기본 키가 된다). 유니크 키가 아니라 "정렬 순서이자 희소 인덱스의 기준"일 뿐이다. 그래서 같은 키가 여러 파트에 중복돼도 막지 않는다 — `ReplacingMergeTree`가 병합 시점에야 정리하는 이유가 이것이다.
 - **LowCardinality 는 사전 인코딩이다.** 예시의 `LowCardinality(String)`은 값 종류가 적은 컬럼(metric 이름 등)을 정수 딕셔너리로 바꿔 저장·비교를 싸게 만든다. 카디널리티가 높은 컬럼(예: user_id)에 붙이면 오히려 사전이 커져 손해다.
 - **OPTIMIZE TABLE ... FINAL 남발 금지.** 수동 병합은 쓰기 끝난 과거 파티션에만 제한적으로 쓴다. 활성 테이블에 돌리면 큰 파트를 강제로 다시 써서 I/O를 폭발시키고, 끝나도 새 인서트가 다시 파트를 만든다 — 밑 빠진 독이다.
 - **materialized view = 삽입 트리거.** 롤업에 쓰는 MV는 "뷰"라는 이름과 달리, 원본에 INSERT가 들어올 때마다 집계 상태를 계산해 대상 테이블에 쓰는 삽입 시점 트리거에 가깝다. 그래서 MV를 만든 뒤 들어온 데이터만 반영되고, 과거 데이터는 별도로 채워 넣어야 한다.
