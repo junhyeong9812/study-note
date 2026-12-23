@@ -81,7 +81,7 @@ seaborn 함수는 그림을 결국 matplotlib 의 `Axes` 에 그린다.
 
 `split=True` 는 hue 의 두 그룹을 바이올린 하나의 왼쪽 반 · 오른쪽 반에 나눠 그린다.
 반쪽이 둘뿐이므로 원본처럼 두 그룹(남 · 여) 비교에 쓴다.
-셋 이상일 때의 동작은 정리에서 다루지 않는다.
+셋 이상일 때의 동작은 버전마다 다르다(2-summary 「더 들어가면」).
 근거: 2-summary 「동작 방식 (5)」.
 
 ### 8. heatmap 은 숫자 하나로 요약, pairplot 은 점 전체를 보여 준다
@@ -546,7 +546,7 @@ g.add_legend()
 - 상관 히트맵은 「수치 열만 → `.corr()` → `heatmap`」 차례가 핵심이고, `vmin`/`vmax`/`center` 가 상관계수의 범위와 맞물린다.
 - boxplot · violinplot 절은 `plt.subplots` 로 칸을 만들고 `ax=` 로 칸을 골라 그리는 matplotlib 연동을 보여 준다.
 - `hue` 는 거의 모든 절에 등장한다 — 범주별 색 구분이 seaborn 의 기본 도구다.
-- 문자열 속 `ci=95` 는 버전에 따라 다른 인자로 바뀌었을 수 있으니, 떼어 돌릴 때 경고가 나면 그 부분을 의심한다(확인 필요).
+- 문자열 속 `ci=95` 는 seaborn 0.12.0 부터 물러나는 인자다. 떼어 돌리면 `FutureWarning` 이 나니 `errorbar=('ci', 95)` 로 바꾼다(2-summary 「어디서 틀리나 8」).
 
 ## 실행 검증
 
