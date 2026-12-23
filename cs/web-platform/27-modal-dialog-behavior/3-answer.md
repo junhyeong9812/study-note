@@ -35,7 +35,7 @@ click ── button ─ … ─ #card ◀ 핸들러: 열기 + document에 click 
 | `pointerdown` | 모달은 여는 click에서 생긴다. 그 클릭의 `pointerdown`은 이미 끝났다 → 여는 클릭이 닫기 판정에 쓰이지 않는다 |
 | 캡처 | 앱 코드가 버블에서 `stopPropagation`해도 document 캡처가 먼저 받는다 |
 
-- click 캡처 대안: 열자마자 닫힘은 생기지 않는다(document 캡처는 여는 핸들러보다 먼저 지나감 — 3번 (나)). 그러나 입력창에서 눌러 끌다 오버레이에서 떼는 드래그에서 click이 공통 조상에서 나면 "바깥"으로 오판될 수 있다(Pointer Events Level 3 §4.2.12.3 — click 대상은 누른 대상과 뗀 대상의 가장 가까운 공통 조상). 누르는 순간 판정하는 `pointerdown`은 누른 지점 하나로만 판정한다.
+- click 캡처 대안: 열자마자 닫힘은 생기지 않는다(document 캡처는 여는 핸들러보다 먼저 지나감 — 3번 (나)). 그러나 입력창에서 눌러 끌다 오버레이에서 떼는 드래그에서 click이 공통 조상에서 나면 "바깥"으로 오판될 수 있다(Pointer Events Level 3 §4.2.12.3 — 포인터가 캡처되지 않았으면 click 대상은 누른 대상과 뗀 대상의 가장 가까운 공통 조상). 누르는 순간 판정하는 `pointerdown`은 누른 지점 하나로만 판정한다.
 - 알려진 위험(미검증): `pointerdown`에서 닫으면 이어지는 click이 모달이 사라진 자리 아래 요소에 떨어질 수 있다(click-through) [?]. jsdom 실험으로는 재지 못했다.
 
 ### 5. ESC가 전부 닫음
