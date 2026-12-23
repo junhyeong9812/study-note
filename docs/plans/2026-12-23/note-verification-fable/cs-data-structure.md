@@ -698,8 +698,8 @@
 | 3-answer.md:105–108 | 사실 | 손계산 표의 "17의 조상" 열 — 4층 0 · 3층 1 · 2층 2 · 1층 4 → 4층 1 · 3층 2 · 2층 4 · 1층 8 | 표의 머리가 적은 규칙("잎 인덱스를 층 수만큼 2로 나누면")대로 17 >> 1 = 8, >> 2 = 4, >> 3 = 2, >> 4 = 1 이다. 한 층씩 밀려 있었다. "서로 다른 조상 수" 열(3)과 합계 27 · 55 는 그대로 맞다 | 고침 |
 | 3-answer.md:72 | 사실 | "8층 [1] 은 같다 -> 512..767 블록 256개를 한 번에 버린다" → "256..511" | 8층의 [1] 이 덮는 잎은 256..511 이다. 512..767 은 600 을 품은 [2] 라 다르다(같은 정답의 표도 8층의 다른 조상을 0 · 2 · 3 으로 적는다) | 고침 |
 | 3-answer.md:141–142, 168 | 사실 | (건너뛰기를 뺀 변종) "비교 횟수가 55 → 2047 … 전수 비교(1024)보다도 많아진다" → 방문 노드가 2047개가 되고, 그 코드의 `sameNode` 호출은 잎마다 한 번씩 1024번으로 전수 비교와 같아진다 | 실린 변종의 코드는 0층에서만 `sameNode` 를 부른다. impl 에 그 변종을 얹어 재면 1024블록 · 차이 3개에서 비교 1024 · 방문 2047 이다(README 도 "전수는 둘 다 1024번" 이라 적는다) | 고침 |
-| 2-summary.md:313 | 사실 | "해시 재계산 = 경로 길이 = height()" → "잎 1 + 경로의 내부 노드 height() 개" | 같은 줄이 1024잎에서 11번이라고 적는데 `height()` 는 10 이다. 테스트의 메시지도 "잎 1개 + 10개의 내부 노드. 높이 + 1 이다" | 고침 |
-| 3-answer.md:380–382 | 사실 | "rsync 는 전송 한 번을 위해 짓지만 … 카산드라는 지어둔 트리를 반복되는 repair 에 쓴다" → Dynamo 논문의 노드는 키 범위마다 트리를 유지하고, 카산드라의 전체 repair 는 그때마다 트리를 지어 서로 보내며, rsync 는 머클 트리를 짓지 않는다고 고쳐 적음 | Dynamo 논문 "Each node maintains a separate Merkle tree for each key range" · 카산드라 문서 <https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html> "full repairs where replicas hash their entire dataset, create Merkle trees, send them to each other and sync any ranges that don't match" · rsync 기술 보고서 <https://rsync.samba.org/tech_report/node2.html> "a weak ``rolling'' 32-bit checksum … and a strong 128-bit MD4 checksum"(트리가 없다) | 고침 |
+| 2-summary.md:313 | 사실 | "해시 재계산 = 경로 길이 = height()" → "잎 1 + 경로의 내부 노드 height() 개" 와 승격된 자리는 해시하지 않아 그만큼 적다는 한 줄 | 같은 줄이 1024잎에서 11번이라고 적는데 `height()` 는 10 이다. 테스트의 메시지도 "잎 1개 + 10개의 내부 노드. 높이 + 1 이다" | 고침 |
+| 3-answer.md:380–382 | 사실 | "rsync 는 전송 한 번을 위해 짓지만 … 카산드라는 지어둔 트리를 반복되는 repair 에 쓴다" → Dynamo 논문의 노드는 키 범위마다 트리를 유지하고, 카산드라의 전체 repair 는 그때마다 트리를 지어 서로 보내며(데이터가 크면 통째로 보내는 것보다 트리가 작다), rsync 는 머클 트리를 짓지 않는다고 고쳐 적음 | Dynamo 논문 "Each node maintains a separate Merkle tree for each key range" · 카산드라 문서 <https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html> "full repairs where replicas hash their entire dataset, create Merkle trees, send them to each other and sync any ranges that don't match" · rsync 기술 보고서 <https://rsync.samba.org/tech_report/node2.html> "a weak ``rolling'' 32-bit checksum … and a strong 128-bit MD4 checksum"(트리가 없다) | 고침 |
 | 2-summary.md:46, 3-answer.md:143 | 이해 | "git 의 커밋, 비트코인 블록, rsync 의 파일 동기화, CT 로그가 전부 이 구조로" → rsync 자리에 Cassandra 의 복제본 복구 · "rsync·카산드라가 이 구조를 쓰는 유일한 이유" → "카산드라 같은 복제본 복구가" | 같은 정리 글 509행이 "rsync 자체는 머클 트리가 아니라 블록별 롤링 체크섬 + 강한 해시" 라고 적는다(위의 rsync 기술 보고서와 맞음). 문제 설명을 옮긴 따옴표(558행)는 원본 그대로 두었다 | 고침 |
 | 3-answer.md:367–369 | 이해 | 블록 4개 그림 아래의 "경로 11개만 새로 만든다" · "(해시 2047번)" → "(1024잎이면 11개)" · "(1024잎 규모면 해시 약 2천 번)" | 그림은 블록 4개인데 수는 1024잎의 것이었다(4개면 경로 3 · 해시 7) | 고침 |
 | 3-answer.md:757 | 이해 | "홀수 잎(3, 5, 6, 7, 9, 11)에서만 두 규칙이 갈리고" → "2의 거듭제곱이 아닌 잎 수(테스트는 3, 5, 6, 7, 9, 11)에서만" | 6 은 홀수가 아니다. 바로 다음 줄이 "조건은 2의 거듭제곱이지 짝수가 아니다" 라고 적는다 | 고침 |
@@ -776,3 +776,12 @@
 - **재귀 · 반복을 말하는 문장은 impl 의 메서드 이름과 맞댄다.** `toString` 은 `appendAll`, `substring` 은 `appendRange` 였고, README 가 적지 않은 재귀(`splitNode`)가 더 있었다.
 - **정리 글의 정정 상자가 바로잡은 사실을 정답이 옛 서술로 들고 있는지 본다**(Rust `HashMap`). 정리 글 안에서도 앞 절의 한 줄 요약이 뒤 절의 자세한 서술과 어긋난다(rsync 와 머클 트리 · "키 둘" 대 "키 셋").
 - 30 · 31번 정답이 29번 · 28번을 번호로 가리키며 요약한 문장("이중 해싱이 가장 적다" 꼴)은 그 주제의 README 표와 맞댄다. 31번은 `ceilingEntry` 를 쓴다.
+
+### 묶음 07 의 출처 대조 (2026-12-23)
+
+고친 23 곳을 원본 과제의 구현(27 · 28 · 29-open-addressing)으로 다시 재거나 출처를 새로 받아 맞대었다. 새로 쓴 문장 둘이 넓어서 좁혔다(위 표에도 반영). 되돌린 것은 없다.
+
+- 27-merkle-tree 2-summary.md:313 — "잎 1 + 경로의 내부 노드 height() 개" 는 경로에 승격된 자리가 없을 때의 수다. 잎 5개(높이 3)의 마지막 잎을 갈면 해시가 2번, 1000개(높이 10)의 마지막 잎은 9번, 1025개(높이 11)의 마지막 잎은 2번이다. 승격된 자리만큼 적다는 줄을 붙였다.
+- 27-merkle-tree 3-answer.md:381 — "데이터를 통째로 보내 견주는 것보다 트리가 훨씬 작다" 에 "데이터가 크면" 을 붙였다. 블록이 몇 개 안 되거나 해시보다 작으면 트리가 작지 않다.
+- 다시 잰 것: 1024블록 · 차이 3개에서 방문 55 · 비교 55, 건너뛰기를 빼면 방문 2047 · 비교 1024, 8층의 [1] 은 같고 [2] 는 다름. 흩뿌린 삽입 1000번의 839 · 120(4~31자) · 41 과 합 29,376, 한가운데 삽입의 12 · 3125 → 513 · 4126 → 재균형 뒤 13, 넣는 문자열 32 · 33 · 500자의 0 · 33 · 500, 깊이 2만 5천에서 `toString` · `rebalance` · 끝 쪽 `insert` · `delete` 의 `StackOverflowError`. `hashCode` 가 같은 키 둘은 용량 8 에 들어가고 셋째에서 재해싱 4번 뒤 예외(용량 128). 큐의 세 배수 2.58 · 3.32 · 2.93.
+- 새로 받은 것: RFC 9162 · 6962, 카산드라 Dynamo 문서, rsync 기술 보고서, Rust `RELEASES.md`(1.36.0).
