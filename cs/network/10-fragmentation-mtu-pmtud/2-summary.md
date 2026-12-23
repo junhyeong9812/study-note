@@ -131,7 +131,7 @@ RFC 1191의 규칙
   - `ip_no_pmtu_disc`를 켜거나 소켓에 `IP_PMTUDISC_DONT`를 주면 끌 수 있다(같은 문서).
 - UDP에서 `IP_PMTUDISC_DO`를 켜면 알려진 PMTU보다 큰 데이터그램은 `EMSGSIZE`로 거절된다(같은 문서).
 - 캐시된 PMTU는 `min_pmtu`(기본 552) 아래로 내려가지 않는다. 캐시 유지 시간은 `mtu_expires`다(kernel ip-sysctl 문서).
-  - PTB가 `min_pmtu`보다 작은 값을 알리면 PMTU를 `min_pmtu`에 두고 그 경로 MTU를 **잠근다**. 잠긴 경로에서 `IP_PMTUDISC_WANT` 소켓은 DF를 끄고 보낸다. 그래서 중간에서 조각날 수 있다(`net/ipv4/route.c` `__ip_rt_update_pmtu()`, `include/net/ip.h` `ip_dont_fragment()`).
+  - PTB("너무 크다" 메시지 — IPv4는 ICMP 3/4, IPv6는 Packet Too Big)가 `min_pmtu`보다 작은 값을 알리면 PMTU를 `min_pmtu`에 두고 그 경로 MTU를 **잠근다**. 잠긴 경로에서 `IP_PMTUDISC_WANT` 소켓은 DF를 끄고 보낸다. 그래서 중간에서 조각날 수 있다(`net/ipv4/route.c` `__ip_rt_update_pmtu()`, `include/net/ip.h` `ip_dont_fragment()`).
 
 ### PMTUD 블랙홀 — 알림이 오지 않으면
 
