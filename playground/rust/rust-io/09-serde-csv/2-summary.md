@@ -343,7 +343,7 @@ fn main() {
 
 ## 더 들어가면
 
-- `rdr.deserialize()` 로 `Employee` 를 받으려면 구조체에 `#[derive(serde::Deserialize)]`, `wtr.serialize` 에는 `#[derive(serde::Serialize)]` 가 붙어야 한다 — 예제의 `Employee` 는 `Debug, Clone` 만 derive 해서 그대로는 크레이트와 쓸 수 없다.
+- `rdr.deserialize()` 로 `Employee` 를 받으려면 구조체에 `#[derive(serde::Deserialize)]`, `wtr.serialize` 에는 `#[derive(serde::Serialize)]` 가 붙어야 한다 — 예제의 `Employee` 는 `Debug, Clone` 만 derive 해서 그대로는 이 두 메서드에 쓸 수 없다.
 - `csv` 크레이트는 헤더가 있으면 헤더 이름과 구조체 필드 이름을 맞춰 매핑하므로, 컬럼 순서가 바뀌어도 견딘다. 대신 이름이 글자까지 같아야 한다 — 이 예제 데이터처럼 쉼표 뒤에 공백이 있으면 헤더가 `" department"` 로 읽혀 「필드가 없다」는 에러가 난다.
 - 문자열 칸의 앞뒤 공백을 자동으로 지우는 `trim` 설정이 `ReaderBuilder` 에 있다 — `.trim(csv::Trim::All)` 을 켜면 위의 공백 낀 헤더와 값도 읽힌다.
 - 인용부호를 쓰는 CSV 관례는 RFC 4180 으로 정리되어 있으며, 따옴표로 감싼 값 안의 따옴표는 두 번 겹쳐 적는다.
