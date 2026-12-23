@@ -219,7 +219,12 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 정답 파일에 있다.
+표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 아래와 같다.
+
+```sql
+CREATE TABLE deptx (dept_id int PRIMARY KEY, dept_name text);
+INSERT INTO deptx SELECT id, name FROM dept;      -- dept 는 읽기만 한다
+```
 
 ```sql
 -- deptx 의 열 = dept_id, dept_name 일 때
@@ -246,7 +251,12 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 정답 파일에 있다.
+표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 아래와 같다.
+
+```sql
+CREATE TABLE deptx (dept_id int PRIMARY KEY, dept_name text);
+INSERT INTO deptx SELECT id, name FROM dept;      -- dept 는 읽기만 한다
+```
 
 10번의 질의는 아래와 같다.
 
