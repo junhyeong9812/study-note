@@ -170,7 +170,7 @@ echo "[$RANDOM]" | tr -s 0-9 N         | 0:[N]      | 0:[]                      
 (exit 0)
 ```
 
-- 표준은 이 문법들을 "오류"라고 적지 않는다. `[[` 는 예약어로 읽힐 수 있고 그때 "the results are unspecified" 다(XCU 2.4). `local` · `source` 는 그 이름의 명령을 부르면 결과가 정해지지 않은 이름의 표에 있다(XCU 2.9.1.4). 그래서 셸마다 다르게 해도 표준을 어긴 것이 아니고, **dash 에서 틀리는 꼴이 셋으로 갈린다.**
+- 표준에서 이 줄들의 자리는 하나가 아니다. `[[` 는 예약어로 읽힐 수 있고 그때 "the results are unspecified" 다(XCU 2.4). `local` · `source` 는 그 이름의 명령을 부르면 결과가 정해지지 않은 이름의 표에 있다(XCU 2.9.1.4). 이 셋은 셸마다 달라도 표준을 어긴 것이 아니다. 배열 대입과 `<<<` 는 표준의 문법(XCU 2.10)에 없는 구문 오류이고, 비대화형 셸은 구문 오류에서 끝나야 한다(2.8.1). `&>` 는 표준의 문법으로는 `&` 와 `>` 이고 `{1..3}` 은 보통 글자다 — **여기서는 0 으로 다른 답을 낸 dash 가 표준대로다.** dash 에서 틀리는 꼴은 셋으로 갈린다.
 - **① 그 줄만 실패하고 다음 줄로 간다(127).** dash 에게 `[[` 와 `source` 는 찾지 못한 명령일 뿐이다. `set -e` 가 없으면 스크립트는 계속 돌고, 조건 자리에서는 "거짓"으로 읽힌다((1)절의 2번 줄).
 - **② 거기서 스크립트가 끝난다(2).** 배열 · `<<<` 는 구문 오류이고 `${x/b/-}` 는 `Bad substitution` 이다. 그 앞의 줄은 이미 돈 뒤다 — `echo before` 다음 줄에 배열 대입을 둔 파일은 `before` 를 찍고 2 로 끝났다(`v-more.sh`). 반쯤 돈 채 멈춘다.
 - ★ **③ 종료 상태는 0 인데 답이 다르다.** `{1..3}` 과 `$'a\tb'` 는 글자 그대로 나왔고, `&>` 는 `echo hi` 를 백그라운드로 보낸 뒤 빈 명령의 출력을 `/dev/null` 로 돌려 `hi` 가 화면에 나왔으며([04번 주제](../04-pipes-redirection-and-file-descriptors/2-summary.md)), `$RANDOM` 은 빈 글이었다. 오류 문구도 0 이 아닌 종료 상태도 없어서 `set -e` 로도 잡히지 않는다. 세 꼴 가운데 가장 늦게 드러난다.
@@ -205,7 +205,7 @@ printf '%b\n' 'a\tb'      | a \t b \n   | a \t b \n      | a \t b \n
 (exit 0)
 ```
 
-- 배시즘이 아닌데도 갈리는 자리다. `echo` 는 표준에 있는 명령이지만, 표준이 그 동작의 일부를 정하지 않았다: 첫 인자가 `-` 뒤에 `e` · `E` · `n` 만 이어진 꼴이거나 인자에 백슬래시가 들어 있으면 "the results are implementation-defined".
+- 배시즘이 아닌데도 갈리는 자리다. `echo` 는 표준에 있는 명령이지만, 표준이 그 동작의 일부를 정하지 않았다: 첫 인자가 `-` 뒤에 `e` · `E` · `n` 만 이어진 꼴이거나 인자에 백슬래시가 들어 있으면 "the results are implementation-defined". (표준의 XSI 확장을 따르는 시스템에는 정해 두었다 — `-n` · `-e` 도 글로 찍고 백슬래시 꼴은 푼다. 세 셸 다 `-n` 을 옵션으로 읽으므로 그대로는 아니다.)
 - **`echo -e` 는 dash 에서 `-e` 라는 글자를 찍는다**(2번 줄). dash 의 `echo` 는 `-n` 만 옵션으로 읽는다(매뉴얼의 꼴이 `echo [-n] args...` 다).
 - **백슬래시는 반대로 갈린다**(3번 줄). dash 의 `echo` 는 옵션 없이도 `\t` 를 탭으로 바꾸고, bash 와 BusyBox 는 글자 그대로 둔다. 경로나 정규식처럼 백슬래시가 든 값을 `echo "$v"` 로 찍으면 셸에 따라 값이 바뀐다.
 - **값이 `-n` 이면 세 셸 다 아무것도 찍지 않는다**(4번 줄). `echo "$v"` 는 값이 옵션처럼 생긴 날 값을 잃는다.
@@ -288,10 +288,10 @@ p.sh: 2: set: Illegal option -o pipefail
 (exit 0)
 ```
 
-- shellcheck 는 먼저 **이 파일이 어느 셸의 것인지**를 정한다. shellcheck(1): "The default is to deduce the shell from the file's shell directive, shebang, or .bash/.bats/.dash/.ksh extension, in that order." 셋 다 없으면 `SC2148`(error)을 내고 셸에 달린 조언을 하지 않는다(1번 줄). `.sh` 확장자로는 정하지 않는다(`v-more.sh`).
+- shellcheck 는 먼저 **이 파일이 어느 셸의 것인지**를 정한다. shellcheck(1): "The default is to deduce the shell from the file's shell directive, shebang, or .bash/.bats/.dash/.ksh extension, in that order." 셋 다 없으면 `SC2148`(error — 어느 셸인지 몰라 조언이 맞지 않을 수 있다)을 낸다(1번 줄). 검사를 그만두는 것은 아니다 — `lib` 의 `[[` 와 `${x^^}` 에 이식성 경고가 없었듯 이번 판은 bash 의 문법을 받는 쪽으로 읽었다. `.sh` 확장자로는 정하지 않는다(`v-more.sh`).
 - **같은 몸통에 첫 줄에 따라 다섯 줄이 나오고 한 줄도 나오지 않는다**(2 · 3번 줄). `[[` · `==` · `${x^^}` · `local` 은 bash 스크립트에서는 틀린 것이 아니다. 첫 줄 없이 `.` 으로 읽히는 파일은 지시문 `# shellcheck shell=sh` 로 알린다(4번 줄). `-s` 는 첫 줄보다 앞선다(5번 줄) — 그래서 `-s bash` 를 늘 붙여 돌리면 `#!/bin/sh` 스크립트의 배시즘이 가려진다.
 - ★ **`sh` 는 이 시스템의 `sh` 가 아니다.** shellcheck(1): "sh refers to POSIX sh (not the system's), and will warn of portability issues." `-s dash` 는 dash 가 받는 `local` 을 경고하지 않고, 나머지를 warning 이 아니라 error 로 올린다(6번 줄 — "In dash, … is not supported").
-- ★ **표준에 있다고 내 `sh` 가 받는 것은 아니다**(7 ~ 9번 줄). `set -o pipefail` 은 POSIX.1-2024 에 들어왔고([07번 주제](../07-strict-mode-errexit-pipefail-nounset/2-summary.md) (5)절) shellcheck 0.12.0 은 그에 맞춰 경고를 뺐다(변경 기록: "SC3040: Support `pipefail` as specified in POSIX.1-2024"). 그런데 이 PC의 `sh`(dash 0.5.12)는 그 줄에서 끝났다. `-s dash` 로도 경고가 없었다 — shellcheck 가 아는 "dash"와 이 PC의 dash 의 판이 다르다. `$'…'` 도 같다(`v-more.sh` — 검사는 통과하고 dash 는 `$` 를 글자로 찍었다).
+- ★ **표준에 있다고 내 `sh` 가 받는 것은 아니다**(7 ~ 9번 줄). `set -o pipefail` 은 POSIX.1-2024 에 들어왔고([07번 주제](../07-strict-mode-errexit-pipefail-nounset/2-summary.md) (5)절) shellcheck 0.12.0 은 그에 맞춰 경고를 뺐다(변경 기록: "SC3040: Support `pipefail` as specified in POSIX.1-2024"). 그런데 이 PC의 `sh`(dash 0.5.12)는 그 줄에서 끝났다. `-s dash` 로도 경고가 없었다. `$'…'` 도 같다(`v-more.sh` — 검사는 통과하고 dash 는 `$` 를 글자로 찍었다). dash 의 소스에는 둘 다 0.5.13 에 있고 0.5.12 에 없다 — 검사는 내 dash 의 판을 묻지 않는다.
 
 ### (7) 경고를 끄는 법과 그 범위
 
@@ -319,7 +319,7 @@ s.sh:6:1: warning: Use 'cd ... || exit' or 'cd ... || return' in case cd fails. 
 - 일부러 그렇게 쓴 줄은 **그 줄 위의 지시문**으로 끈다. `$opts` 는 옵션 둘로 나뉘어야 해서 따옴표를 뺀 것이다. 지시문은 바로 다음 명령 하나에만 걸린다 — 4번째 줄의 `ls` 는 조용하고 5번째 줄의 `ls` 는 그대로 걸렸다(1번 줄). shellcheck(1): "they apply to the immediately following command or block".
 - **첫 명령보다 앞에 적은 지시문은 파일 전체에 걸린다.** "If they appear before the first command, they are considered file-wide." `#!` 바로 아래에 `disable=SC2086` 을 둔 파일은 두 `ls` 가 다 조용했다(`v-more.sh`). 한 줄을 끄려다 파일을 끄게 되는 자리다.
 - `-S 등급` 은 그 등급 아래를 보지 않고, **종료 상태도 보이는 것만 따른다.** `-S warning` 은 `info` 인 `SC2086` 을 뺐고, `-S error` 는 경고가 남아 있는데 0 으로 끝났다(2 · 3번 줄).
-- 저장소의 규칙은 `.shellcheckrc` 에 둔다. shellcheck 는 이 파일을 "in the script's directory and each parent directory" 에서 찾아 그 안의 `키=값` 을 파일 전체의 지시문으로 읽는다(4번 줄). `--norc` 를 주면 읽지 않는다(`v-more.sh`).
+- 저장소의 규칙은 `.shellcheckrc` 에 둔다. shellcheck 는 이 파일을 "in the script's directory and each parent directory" 에서 찾아 그 안의 `키=값` 을 파일 전체의 지시문으로 읽는다(4번 줄). 거기 없으면 `~/.shellcheckrc` 와 `$XDG_CONFIG_HOME/shellcheckrc` 를 본다 — 내 홈의 설정이 경고를 가릴 수 있다. `--norc` 를 주면 읽지 않는다(`v-more.sh`).
 - 기본으로 꺼져 있는 검사가 있다(`--list-optional` — 0.12.0 에서 12개). `-o check-set-e-suppressed` 를 켜면 `if` 의 조건에서 부른 함수에 `SC2310`("set -e will be disabled")이 나온다(`v-more.sh`) — [07번 주제](../07-strict-mode-errexit-pipefail-nounset/2-summary.md) (3)절의 그 자리다.
 
 ### (8) ★ shellcheck 가 보지 못하는 것 — 그 셸에서 돌려 본다
@@ -360,8 +360,8 @@ dash b.sh    -> 2
 
 - **`clean.sh` 는 검사를 통과했고(0), 두 `sh` 에서 서로 다른 줄이 틀렸다.** 스크립트의 종료 상태는 둘 다 0 이다.
 - **문자열 속의 코드는 문자열이다**(2번). `sh -c '…'` 에 건넨 글 안의 `[[` 는 검사하지 않는다. `eval` 에 넘기는 글 · `ssh 호스트 '명령'` 의 명령 · 변수에 담아 둔 명령이 다 같다. dash 는 127 을 냈고 BusyBox 는 통과시켰다.
-- **외부 도구의 옵션은 셸의 문법이 아니다**(1 · 3번). shellcheck 0.12.0 은 `grep -P` 와 `sed -i ''` 에 아무 말도 하지 않았다. `grep -P` 는 GNU grep 에만 있어 BusyBox 에서 2 였고, `sed -i ''` 는 FreeBSD 의 꼴이라 GNU sed 와 BusyBox 의 sed 가 다 실패했다([09번 주제](../09-text-tools-grep-sed-awk-xargs/2-summary.md) (1) · (4)절). 배시즘을 다 걷어내도 도구의 차이는 남는다.
-- 값도 보지 못한다. `$f` 가 빈칸을 품을지 · `-n` 일지는 돌 때 정해진다. 그래서 shellcheck 는 값을 몰라도 틀릴 수 있는 꼴(따옴표 없는 변수)을 통째로 경고한다.
+- **외부 도구의 옵션은 셸의 문법이 아니다**(1 · 3번). shellcheck 0.12.0 은 `grep -P` 와 `sed -i ''` 에 아무 말도 하지 않았다. `grep -P` 는 GNU grep 의 확장이고 이 BusyBox 의 `grep` 에는 없어 2 였고, `sed -i ''` 는 FreeBSD 의 꼴이라 GNU sed 와 BusyBox 의 sed 가 다 실패했다([09번 주제](../09-text-tools-grep-sed-awk-xargs/2-summary.md) (1) · (4)절). 도구의 옵션을 보는 검사가 없지는 않다(`cp -r` 에 `SC2336`). 그래도 이 두 줄처럼 놓치는 것이 있어, 배시즘을 다 걷어내도 도구의 차이는 남는다.
+- 값도 보지 못한다. `$f` 가 빈칸을 품을지 · `-n` 일지는 돌 때 정해진다. 그래서 shellcheck 는 값을 모르는 `y=$1` 뒤의 `echo $y` 에 `SC2086` 을 낸다(`x=1` 처럼 파일 안에서 안전함이 보이는 값의 `echo $x` 에는 내지 않았다).
 - **`sh -n` 은 구문만 본다.** 표준: "sh -n can be used to check for many syntax errors". `[[` 와 `${x^^}` 가 든 `b.sh` 는 `dash -n` 을 통과하고(0) 돌리면 2 로 끝났다 — dash 에게 `[[` 는 명령의 이름이고, 그 이름이 있는지는 돌 때 찾는다. 배열 대입처럼 구문이 깨지는 줄은 `dash -n` 이 잡았고, 같은 파일을 `bash -n` 은 통과시켰다(`v-more.sh`). 구문 검사에도 **대상 셸**을 써야 한다.
 - 남는 길은 **그 셸에서 돌려 보는 것**이다. 데비안 정책 문서도 같은 차례를 적는다: "Checking your script with checkbashisms from the devscripts package or running your script with an alternate shell such as posh may help uncover violations". 그리고 물러설 자리도 적는다: "If in doubt whether a script complies with these requirements, use /bin/bash."
 
@@ -370,7 +370,7 @@ dash b.sh    -> 2
 | 형태 | 뜻 | 층 |
 |---|---|---|
 | `#!/bin/sh` · `#!/bin/bash` · `#!/usr/bin/env bash` | 파일을 직접 실행할 때 읽을 프로그램 | 구현(커널) — 표준은 "unspecified" |
-| `sh 파일` · `bash 파일` · `. 파일` | 적은 셸이 · 지금의 셸이 읽는다(첫 줄은 주석) | POSIX(`sh` · `.`) |
+| `sh 파일` · `bash 파일` · `. 파일` | 적은 셸이 · 지금의 셸이 읽는다(첫 줄은 주석) | POSIX(`sh` · `.`) — `#!` 로 시작하는 첫 줄을 주석으로 넘기는 것은 구현 |
 | `bash --posix` · `set -o posix` · `sh` 라는 이름의 bash | 표준과 다른 동작을 표준 쪽으로(확장은 그대로) | 구현(bash) |
 | `sh -n 파일` | 실행하지 않고 구문만 읽는다 | POSIX |
 | `printf '%s\n' "$v"` | `echo "$v"` 의 어디서나 같은 꼴 | POSIX |
@@ -387,7 +387,7 @@ dash b.sh    -> 2
 
 ### 2. ★ shellcheck 가 조용하니 어디서나 돈다고 여긴다
 
-- 검사는 셸의 문법을 본다. 도구의 옵션 · 문자열 속의 코드 · 값은 보지 못한다((8)절). `sh` 는 표준의 `sh` 라서, 표준에 새로 든 문법을 옛 `sh` 가 받는지도 보지 못한다((6)절).
+- 검사는 셸의 문법을 본다. 도구의 옵션에는 놓치는 것이 있고, 문자열 속의 코드와 돌 때의 값은 보지 못한다((8)절). `sh` 는 표준의 `sh` 라서, 표준에 새로 든 문법을 옛 `sh` 가 받는지도 보지 못한다((6)절).
 - 대상 셸에서 실제로 돌리는 검사를 따로 둔다.
 
 ## 구현 세부사항 대 언어 보장
@@ -428,6 +428,7 @@ dash b.sh    -> 2
 - POSIX.1-2024 XCU [2장 Shell Command Language](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)(2.1 · 2.4 · 2.9.1.4) · [`sh`](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sh.html) · [`echo`](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/echo.html)
 - 이 PC의 `man bash`(5.2 — INVOCATION · COMMAND EXECUTION · `echo`) · `man dash`(0.5.12 — `echo`) · `man 2 execve`(Interpreter scripts), 웹의 [Bash 설명서](https://www.gnu.org/software/bash/manual/bash.html) 6.11.2 Bash POSIX Mode(웹의 판은 5.3 이다)
 - [Debian Policy Manual](https://www.debian.org/doc/debian-policy/ch-files.html) 4.7.4.1 의 10.4 Scripts — `/bin/sh` 에 기대도 되는 것
+- dash 의 소스 [`options.c`](https://git.kernel.org/pub/scm/utils/dash/dash.git/tree/src/options.c?h=v0.5.13) · [`parser.c`](https://git.kernel.org/pub/scm/utils/dash/dash.git/tree/src/parser.c?h=v0.5.13)(0.5.13 — `pipefail` · `$'…'`)
 - shellcheck v0.12.0 의 [`shellcheck.1.md`](https://github.com/koalaman/shellcheck/blob/v0.12.0/shellcheck.1.md)(옵션 · 지시문 · 종료 상태) · [`CHANGELOG.md`](https://github.com/koalaman/shellcheck/blob/master/CHANGELOG.md) · 위키의 [SC2148](https://www.shellcheck.net/wiki/SC2148) · [SC3037](https://www.shellcheck.net/wiki/SC3037) · [SC3040](https://www.shellcheck.net/wiki/SC3040) · [SC3043](https://www.shellcheck.net/wiki/SC3043)
 
 ## 용어 풀이
@@ -446,4 +447,4 @@ dash b.sh    -> 2
 
 **기준 소스** — POSIX.1-2024(The Open Group Base Specifications Issue 8)의 XCU 2장 · `sh` · `echo`. 구현은 이 PC의 `man bash`(5.2) · `man dash`(0.5.12) · `man 2 execve` 와 웹의 Bash 설명서(5.3) · Debian Policy Manual 4.7.4.1 · shellcheck v0.12.0 의 `shellcheck.1.md` 와 변경 기록 · 위키.\
 **실행 검증** — 출력은 전부 「이 판」의 셸과 도구로 2026-12-23 에 실제로 돌려 받은 것이고 고친 글자가 없다. 스크립트 이름만 적은 실험(`v-more`)도 같은 날 돌렸다. 스크립트는 bash 와 dash 로 돌려 출력을 견주었다.\
-**판** — `sh` 는 이 PC의 dash 0.5.12 와 BusyBox 1.36.1 로만 돌렸다. ksh · zsh · posh · macOS 와 BSD 의 `sh` · 더 새 판의 dash 는 돌리지 않았고, `checkbashisms` 는 이 PC에 없어 돌리지 않았다(데비안 정책 문서의 문장만 인용했다). shellcheck 의 번호와 등급은 0.12.0 의 것이다.
+**판** — `sh` 는 이 PC의 dash 0.5.12 와 BusyBox 1.36.1 로만 돌렸다. ksh · zsh · posh · macOS 와 BSD 의 `sh` · 더 새 판의 dash 는 돌리지 않았고(0.5.13 은 소스만 읽었다), `checkbashisms` 는 이 PC에 없어 돌리지 않았다(데비안 정책 문서의 문장만 인용했다). shellcheck 의 번호와 등급은 0.12.0 의 것이다.
