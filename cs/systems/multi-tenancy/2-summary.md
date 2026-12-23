@@ -336,7 +336,7 @@ DB 분리       ❌ N번 + 순서·롤백까지
 > 아래는 원고에 없던 배경 지식이다. 복습 시 본문(원고)과 섞어 인출하지 않는다.
 
 - **"silo vs pool"이라는 업계 용어.** 위 격리 모델 표에서 인스턴스/DB 분리를 **silo(격리된 곳간)**, 행 단위 공유를 **pool(공용 웅덩이)**, 둘을 섞은 것을 **bridge**라고 부른다(AWS SaaS Lens 등에서 정립). 원고의 4단계 표는 이 silo↔pool 스펙트럼을 세분한 것이다.
-- **RLS는 Postgres·SQL Server 등이 실제로 제공한다.** 원고에서 "쿼리를 우회할 수 없다"고 한 RLS는 이론이 아니라 DB 기능이다 — `CREATE POLICY`로 정책을 걸면 애플리케이션이 조건을 빼먹어도 DB가 행을 걸러 준다. 단, 예외가 있다 — PostgreSQL에서는 superuser와 `BYPASSRLS` 속성을 가진 역할이 정책을 늘 건너뛰고, **테이블 소유자도 기본으로는 건너뛴다**(`ALTER TABLE ... FORCE ROW LEVEL SECURITY`를 걸어야 소유자에게도 적용된다). 애플리케이션이 테이블 소유자 계정으로 접속하면 RLS가 걸러 주지 않으므로 접속 계정 관리가 함께 필요하다. SQL Server는 문법이 달라 `CREATE SECURITY POLICY`와 인라인 테이블 값 함수로 건다.
+- **RLS는 Postgres·SQL Server 등이 실제로 제공한다.** 원고에서 "쿼리를 우회할 수 없다"고 한 RLS는 이론이 아니라 DB 기능이다 — PostgreSQL이라면 테이블에 `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`를 켜고 `CREATE POLICY`로 정책을 걸면 애플리케이션이 조건을 빼먹어도 DB가 행을 걸러 준다. 단, 예외가 있다 — PostgreSQL에서는 superuser와 `BYPASSRLS` 속성을 가진 역할이 정책을 늘 건너뛰고, **테이블 소유자도 기본으로는 건너뛴다**(`ALTER TABLE ... FORCE ROW LEVEL SECURITY`를 걸어야 소유자에게도 적용된다). 이 설정 없이 애플리케이션이 테이블 소유자 계정으로 접속하면 RLS가 걸러 주지 않으므로 접속 계정 관리가 함께 필요하다. SQL Server는 문법이 달라 `CREATE SECURITY POLICY`와 인라인 테이블 값 함수로 건다.
 - **"noisy neighbor(시끄러운 이웃)".** 위 「리소스 편중」 절의 현상을 부르는 표준 용어다. 한 주체가 공용 자원을 독점해 다른 주체의 성능을 떨어뜨리는 현상 전체를 가리키며, 쿼터·풀 분리·우선순위 큐가 그 표준 대응이다.
 - **인가 모델의 두 축 — RBAC vs ABAC.** 원고의 "운영자 권한 단계"는 인가 설계 문제인데, 실무 선택지는 보통 둘이다. **RBAC**(Role-Based, 역할에 권한을 묶음: 상담원/관리자/승인자)와 **ABAC**(Attribute-Based, 속성으로 판단: "자기 지점 고객에 한해"). 권한 단계가 "지점·금액 한도"까지 가면 RBAC만으로는 부족해 ABAC가 섞인다.
 - **감사 로그와 원장(ledger)은 다르다.** 원고가 지적한 "원장은 자금은 남기지만 행위자를 안 남긴다"는 흔한 혼동이다 — 원장은 *무엇이 얼마나 움직였나*(회계 사실)를 남기고, 감사 로그는 *누가 그 조작을 했나*(행위 책임)를 남긴다. 둘은 목적이 달라 하나로 합칠 수 없다.
