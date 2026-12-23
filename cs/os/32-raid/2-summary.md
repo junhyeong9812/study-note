@@ -93,8 +93,8 @@
 ### 두 개까지 견디기 — RAID 6
 
 - 패리티를 둘(P, Q) 둔다. **아무 디스크 둘**을 잃어도 데이터를 잃지 않는다. N개 데이터에 N+2 디스크가 필요하다(md(4) RAID6).
-- P는 XOR, Q는 갈루아 체 GF(2⁸) 연산으로 만든다(H. Peter Anvin, "The mathematics of RAID-6"). 커널 인터페이스는 `raid6_gen_syndrome`·`raid6_recov_2data`다(include/linux/raid/pq.h).
-- 평소·디스크 1개 고장 때 성능은 RAID5와 비슷하고, 2개 고장 상태에서는 매우 느리다(md(4)).
+- P는 XOR, Q는 갈루아 체 GF(2⁸) 연산으로 만든다(H. Peter Anvin, "The mathematics of RAID-6"). 커널 인터페이스는 `raid6_gen_syndrome`·`raid6_recov_2data`다(include/linux/raid/pq.h — 7.2부터의 이름이다. 7.1까지는 `raid6_call.gen_syndrome`·`raid6_2data_recov`였다).
+- 평소·디스크 1개 고장 때 성능은 RAID5보다 조금 낮지만 비슷하고, 2개 고장 상태에서는 매우 느리다(md(4)).
 
 ### 한눈에 비교 (OSTEP Figure 38.8, N = 디스크 수, B = 디스크 용량)
 
@@ -142,7 +142,7 @@
   - PPL이 켜진 배열은 거부하지 않고 "starting dirty degraded array with PPL"을 남기고 시작한다(drivers/md/raid5.c `raid5_run`).
   - **PPL(Partial Parity Log)**: 쓰기 전에 부분 패리티를 로그로 남긴다. 쓰기 성능이 최대 30~40% 줄 수 있다(raid5-ppl.rst).
   - **저널(write journal) 디스크**: 데이터를 먼저 빠른 캐시 디스크에 쓰고 나서 RAID 디스크에 쓴다(raid5-cache.rst).
-  - write-intent 비트맵: 크래시 뒤 전체 대신 쓰던 구간만 resync한다. PPL과 함께 쓸 수 없다(raid5-ppl.rst).
+  - write-intent 비트맵: 크래시 뒤 전체 대신 쓰던 구간만 resync(데이터와 패리티·사본을 다시 맞추는 일)한다. PPL과 함께 쓸 수 없다(raid5-ppl.rst).
 
 ### 스크러빙 — 읽지 않는 블록도 주기적으로 읽는다
 
@@ -209,12 +209,12 @@ smartctl -a /dev/sdX                              # 재할당·보류 섹터 수
 - **보이는 형태**: `dmesg`에 남은 디스크의 읽기 오류(`I/O error`, `Medium Error`/`Unrecovered read error` 류), `/proc/mdstat`의 두 번째 `(F)` 표시, 앱의 `EIO`.
 - **원인**
   - RAID5는 재구축 동안 중복이 없다. 남은 디스크 전부를 끝까지 읽어야 한다.
-  - 그때 다른 디스크의 읽을 수 없는 섹터(LSE·URE)나 고장이 나면 그 스트라이프는 되살릴 수 없다(OSTEP 45.2).
+  - 그때 다른 디스크의 읽을 수 없는 섹터(LSE, 데이터시트의 말로는 URE — unrecoverable read error, 복구 불가 읽기 오류)나 고장이 나면 그 스트라이프는 되살릴 수 없다(OSTEP 45.2).
   - 같은 시기에 산 디스크는 비슷한 시기에 늙는다는 경험칙이 있다 [?].
 - **대처**
   - 큰 디스크·많은 디스크는 RAID6·RAID10을 쓴다.
   - 정기 스크럽으로 LSE를 재구축 **전에** 찾아 고친다. md 스크럽은 읽기 오류를 다른 디스크의 데이터로 다시 써서 고친다(md(4)). 현장 연구에서도 대부분의 LSE가 스크럽으로 발견되었다(OSTEP 45.1).
-  - 핫 스페어를 둬 degraded 시간을 줄인다. 재구축 속도 하한을 너무 낮추지 않는다.
+  - 핫 스페어(미리 꽂아 두어 고장이 나면 바로 재구축에 들어가는 예비 디스크)를 둬 degraded 시간을 줄인다. 재구축 속도 하한을 너무 낮추지 않는다.
   - 백업에서 복구할 수 있게 한다. RAID는 백업이 아니다.
 
 ### 2. RAID5 write hole → 조용히 틀린 복구
