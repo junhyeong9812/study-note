@@ -26,7 +26,7 @@
 
 Little 법칙의 기초(식당 예, 풀 크기 계산, 대기 시간 역산)는 원고 [server-design/01-scaling-principles](../../systems/server-design/01-scaling-principles.md) §2에 있다. 성립 조건과 닫힌 루프 실험은 [reliability/21-scaling-principles](../../reliability/21-scaling-principles/2-summary.md) §2·§4에 있다. 여기서는 그 위의 **대기행렬 수학**(M/M/1, 분산의 효과, 서버 여러 대, 풀 크기의 여유)을 다룬다.
 
-참고: 원고 §2 식당 예의 "초당 2명 × 30분 = 60명"은 단위가 어긋났다. 분당 2명 × 30분이면 평균 60명이고, 초당 2명이면 2 × 1,800초 = 평균 3,600명이다. 또 "항상 60명"이 아니라 **평균** 60명이다(L은 시간 평균).
+참고: 원고 §2 식당 예는 "분당 2명 × 30분 = 평균 60명"이다. 도착률과 체류 시간의 단위를 맞춰야 한다 — 초당 2명이면 2 × 1,800초 = 평균 3,600명이다. 그리고 60명은 어느 순간에나 있는 수가 아니라 **평균**이다(L은 시간 평균).
 
 ## 동작·원리
 
@@ -207,7 +207,7 @@ Svc h2 = r -> r.nextDouble() < 0.1 ? exp(r, 5.5) : exp(r, 0.5);   // 평균 1, C
 - 관찰 1: 서버당 이용률이 같은 0.8인데, 공유 큐의 평균 대기(0.203)가 따로 줄(3.98)의 약 20분의 1이다. 시뮬레이션이 Erlang C 이론(대기 확률 0.409, Wq 0.205)과 맞다.
 - 관찰 2: 서버가 많을수록 같은 이용률에서 대기가 짧다(풀링 효과). 큰 풀은 높은 이용률을 견딘다. 작은 풀(c = 1)은 0.8에서 이미 대기가 서비스 시간의 4배다.
 - 관찰 3: a = 200에서 c = 200이면 발산, c = 210(이용률 95%)이면 평균 대기 7.5 ms, c = 220이면 1.1 ms다. **평균 동시 처리 수(Little) = 필요한 풀 크기가 아니다.** 여유분이 필요하고, 그 크기는 Erlang C로 어림한다(c = 250의 0.000은 소수 셋째 자리 미만).
-- 참고: 원고 §2의 "L = 1000 × 0.2 = 200 → 워커 스레드가 200개 필요"는 **평균 동시 처리 수**다. 정확히 200개로 잡으면 이용률 100%라 대기가 발산한다(위 c = 200 행). 원고의 "또는 비동기로 200건 동시 진행"도 같은 여유가 필요하다.
+- 참고: 원고 §2의 "L = 1000 × 0.2 = 200"은 **평균 동시 처리 수**다. 정확히 200개로 잡으면 이용률 100%라 대기가 발산한다(위 c = 200 행). 그래서 원고도 "200개 + 여유분"이라 적는다. 비동기로 동시에 진행할 때도 같은 여유가 필요하다.
 
 ### 5. 모형이 깨지는 곳
 
@@ -323,7 +323,7 @@ static int poolSize(double lambda, double meanService, double targetWqSec) {
 ## 관련 주제·근거
 
 - 원고·선행
-  - 원고 [systems/server-design/01-scaling-principles](../../systems/server-design/01-scaling-principles.md) §2 Little's Law(이 노트는 원고를 수정하지 않는다 — 원고 §2의 "200개 필요"는 평균이라는 점을 4절 참고에 적었다)
+  - 원고 [systems/server-design/01-scaling-principles](../../systems/server-design/01-scaling-principles.md) §2 Little's Law(이 노트는 원고를 수정하지 않는다 — 원고 §2의 200은 평균 동시 처리 수이고 여유분이 따로 든다는 점을 4절 참고에 적었다)
   - [09-common-distributions](../09-common-distributions/2-summary.md) — 포아송·지수 분포
   - [07-probability-and-bayes](../07-probability-and-bayes/2-summary.md) — 확률 기초
 - 다른 영역
