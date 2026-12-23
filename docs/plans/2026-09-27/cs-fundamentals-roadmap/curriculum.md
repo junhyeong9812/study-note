@@ -160,6 +160,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | slug | 요지 | 선행 | ⚠ 깨지면 | 🔧 | 📚 | 등급 | 기존 |
 |---|---|---|---|---|---|---|---|
 | 13-linear-algebra-essentials | 벡터·행렬·내적·노름·코사인 유사도 | 06 | 정규화 누락 → 유사도 검색 순위 왜곡; 행/열 순회 방향 → 캐시 미스로 10배 느림 | 행렬곱, 임베딩 근사 최근접 탐색(ANN) | MIT 18.06 (Strang) [?] | 권장 | 신규 |
+| 19-matrices-as-transformations | 행렬 = 선형 변환·랭크·직교·투영·최소제곱(읽는 자리: 13 뒤 · 14 앞) | 13 | 큰 값의 열(유닉스 시각)을 그대로 넣은 직선 맞춤 → 기울기 부호가 뒤집힘; 범주 열 전부 + 절편 → `Singular matrix` 또는 도구마다 다른 계수; 차원을 줄인 벡터에서 원본 복원 시도 | 가우스 소거(랭크), QR 분해, 정규방정식 | MIT 18.06SC 강의 요약 · Higham "Seven Sins of Numerical Linear Algebra" · LAPACK Users' Guide(LLS) | 권장 | 신규 |
 | 14-information-theory-basics | 엔트로피·부호화·압축 한계·오류 검출/정정 부호 | 07 | 이미 압축·암호화된 데이터 재압축 → 오히려 커짐; 압축 폭탄(zip bomb) OOM | 허프만 부호, CRC, 해밍 코드 | Shannon 1948 · MCS [?] | 권장 | 신규 |
 | 15-numerical-stability | 부동소수 오차 누적·파국적 상쇄·Kahan 합 | architecture/03-floating-point-ieee754 | 큰 수+작은 수 반복 합산 손실 → 집계 합계가 원장과 불일치; 병렬 합산 순서마다 다른 결과 | Kahan summation, pairwise sum | Goldberg 1991 · Higham 『Accuracy and Stability of Numerical Algorithms』 [?] | 권장 | 신규 |
 | 10-queueing-and-littles-law | L=λW, M/M/1, 이용률과 대기시간의 비선형 관계 | 09 | 이용률 80% 넘자 지연 급등(대기 ∝ ρ/(1−ρ)); 스레드풀·커넥션풀 크기 오산정 | 큐, 포아송 도착, 서비스 시간 분포 | Little 1961 · Harchol-Balter 『Performance Modeling and Design of Computer Systems』 [?] | 필수 | `systems/server-design/01-scaling-principles.md` (분할 — Little's Law 절) |
