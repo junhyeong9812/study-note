@@ -52,7 +52,7 @@
 - PostgreSQL 17 문서(23.2.2.4)가 드는 대가
   1. 성능 손해가 있다.
   2. B-tree 중복 제거(deduplication)를 쓸 수 없다.
-  3. 패턴 매칭 등 일부 연산을 못 쓴다. 로컬 재현: `ERROR: nondeterministic collations are not supported for LIKE`.
+  3. 패턴 매칭 등 일부 연산을 못 쓴다. 로컬 재현(PostgreSQL 17.11): `ERROR: nondeterministic collations are not supported for LIKE`. 18부터는 `LIKE`가 된다.
 - 표준·미리 정의된 collation은 모두 deterministic이다. 비결정적 collation은 ICU로 직접 만들어야 한다.
 
 ### 5. 제공자별 정렬 결과
@@ -104,7 +104,7 @@ SELECT id, name FROM person
   - 영향: text·varchar·char B-tree 인덱스, 텍스트 범위 파티션.
   - 무관: `C`·`POSIX` 컬럼, ICU collation 컬럼(glibc 변경과 무관)(PostgreSQL wiki).
 - 확인 방법
-  - PostgreSQL 15부터는 `datcollversion` 불일치 경고(`collation "…" has version mismatch`)가 나온다. 다만 glibc 버전을 대신 쓰므로, 백포트된 변경은 놓칠 수 있다.
+  - PostgreSQL 15부터는 DB 기본 collation의 기록된 버전(`datcollversion`)이 지금 버전과 다르면 접속할 때 경고(`database "…" has a collation version mismatch`)가 나온다. 따로 만든 collation은 `collation "…" has version mismatch`로 나온다. 다만 glibc 버전을 대신 쓰므로, 백포트된 변경은 놓칠 수 있다.
   - `amcheck`의 `bt_index_check(idx)`로 순서 불변식을 검사한다(`heapallindexed => true`는 힙 행 누락까지 보는 선택 검사).
   - `( echo "1-1"; echo "11" ) | LC_COLLATE=en_US.UTF-8 sort`를 옛·새 OS에서 비교한다.
 - 대처
