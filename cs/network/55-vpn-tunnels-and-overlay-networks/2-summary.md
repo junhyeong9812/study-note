@@ -63,9 +63,9 @@
 
 - **IPIP** — 바깥 IP 헤더 하나만 붙인다. 바깥 헤더의 프로토콜 칸이 4이고(RFC 2003 §3.1, IANA 프로토콜 번호 표), 본문이 곧 안쪽 IPv4 패킷이다. 가장 얇지만 IPv4만 싣는다.
 - **GRE**(Generic Routing Encapsulation) — 바깥 IP 헤더 뒤에 4바이트 헤더를 둔다. 헤더의 Protocol Type 칸에 본문의 종류를 이더넷의 종류 번호로 적으므로(RFC 2784 §2.4) IPv4가 아닌 것도 싣는다. 선택 사항인 Key 4옥텟은 한 터널 안의 흐름을 가르는 데 쓴다(RFC 2890 §2.1).
-- **VXLAN** — 이더넷 프레임째로 UDP에 싣는다. 8바이트 헤더의 VNI 24비트가 겹쳐 놓은 망들을 가른다(RFC 7348 §5). 헤더의 꼴과 50바이트의 계산은 02와 10에, 노드 사이에서 쓰는 모습은 58에 있어 여기서는 견줄 만큼만 적는다. 같은 생각에 길이가 바뀌는 옵션을 더한 것이 Geneve(UDP 6081, RFC 8926)다.
+- **VXLAN** — 이더넷 프레임째로 UDP에 싣는다. 8바이트 헤더의 VNI(VXLAN Network Identifier) 24비트가 겹쳐 놓은 망들을 가른다(RFC 7348 §5). 헤더의 꼴과 50바이트의 계산은 02와 10에, 노드 사이에서 쓰는 모습은 58에 있어 여기서는 견줄 만큼만 적는다. 같은 생각에 길이가 바뀌는 옵션을 더한 것이 Geneve(UDP 6081, RFC 8926)다.
 - **3계층 터널과 2계층 터널** — IPIP · WireGuard는 IP 패킷을 싣는다. 두 끝은 서로 다른 서브넷이고 사이는 라우팅이다. VXLAN은 프레임을 싣는다. 두 끝이 같은 2계층 망처럼 보여 ARP와 브로드캐스트까지 건너간다([05](../05-arp/2-summary.md) · [06](../06-switching-and-vlan/2-summary.md)).
-- **왜 UDP에 싣나** — 프로토콜 번호 4 · 47의 패킷에는 포트가 없다. 포트를 바꿔 여러 호스트를 한 주소 뒤에 숨기는 NAT(11)는 이런 패킷을 가를 수단이 없다. IPsec도 같은 문제를 만나, ESP 패킷을 UDP에 넣어 NAT를 지나는 방법을 따로 정했다(RFC 3948 §1). UDP에 실으면 NAT와 방화벽이 아는 꼴이 되고, VXLAN처럼 출발 포트를 안쪽 헤더의 해시로 정해 여러 경로에 흐름을 흩을 수도 있다(RFC 7348 §5).
+- **왜 UDP에 싣나** — 프로토콜 번호 4 · 47의 패킷에는 포트가 없다. 포트를 바꿔 여러 호스트를 한 주소 뒤에 숨기는 NAT(11)는 이런 패킷을 포트로 가를 수 없다. IPsec도 같은 문제를 만나, IPsec의 암호화된 패킷(ESP, Encapsulating Security Payload)을 UDP에 넣어 NAT를 지나는 방법을 따로 정했다(RFC 3948 §1). UDP에 실으면 NAT와 방화벽이 아는 꼴이 되고, VXLAN처럼 출발 포트를 안쪽 헤더의 해시로 정해 여러 경로에 흐름을 흩을 수도 있다(RFC 7348 §5).
 - **왜 TCP에는 싣지 않나** — WireGuard 문서는 TCP 위의 터널을 지원하지 않는다고 적고, 까닭으로 "TCP 위에 TCP를 싣는 것의 고전적으로 나쁜 성능"을 든다(Known Limitations "TCP Mode"). 바깥 TCP가 손실을 재전송으로 메우는 동안 안쪽 TCP는 그것을 지연으로만 보고 자기 타이머로 또 재전송한다([16](../16-tcp-reliability-retransmission/2-summary.md) · [18](../18-tcp-congestion-control/2-summary.md) — 해석).
 - **터널은 암호화가 아니다** — 표의 위 셋은 내용을 가리지도, 보낸 쪽을 확인하지도 않는다. RFC 2784 §6은 GRE를 쓰는 망의 보안이 보통의 IPv4 망과 비슷하다고 적고, 패킷을 거르려면 방화벽이 GRE 안을 들여다보거나 터널의 끝점에서 걸러야 한다고 한다.
   - *VPN*: 터널에 **상대 확인과 암호화**를 더해, 남의 망 위에 사설 망처럼 쓸 수 있는 길을 만든 것이다. 믿을 수 있는 망 안에서 주소 공간만 이으면 될 때는 위 셋으로 충분하고, 인터넷을 건널 때는 모자란다.
@@ -146,11 +146,11 @@ AllowedIPs = 192.0.2.201/32
 
 - **1왕복이다** — 메시지 둘로 대칭 키를 만든다(Noise 프레임워크의 IK 꼴, 프로토콜 문서). 148 · 92는 문서에 적힌 필드의 길이를 더한 값이다.
   - 시작하는 쪽은 받는 쪽의 공개키를 **미리 알고** 있어야 첫 메시지를 만들 수 있다. 자기 공개키는 암호화해 싣는다.
-  - 키 합의와 전방 비밀성의 원리는 [security/07](../../security/07-key-exchange-forward-secrecy/2-summary.md)에 있다. 핸드셰이크는 몇 분마다 다시 일어나 키를 바꾼다. 리눅스 구현의 상수로는 세션 키가 120초가 되면 새로 맺고 180초가 넘은 키로는 받지 않는다(`messages.h`의 `REKEY_AFTER_TIME` · `REJECT_AFTER_TIME`).
-- **데이터 메시지** — 종류 · 수신자 색인 · 64비트 카운터의 16바이트 헤더 뒤에 암호문이 온다. 안쪽 패킷은 16의 배수가 되게 0으로 채운 뒤 ChaCha20-Poly1305로 암호화하고, 16바이트 인증 태그가 붙는다(프로토콜 문서). AEAD의 뜻은 [security/03](../../security/03-symmetric-encryption-and-aead/2-summary.md)에 있다.
+  - 키 합의와 전방 비밀성의 원리는 [security/07](../../security/07-key-exchange-forward-secrecy/2-summary.md)에 있다. 데이터가 오가는 동안 핸드셰이크는 몇 분마다 다시 일어나 키를 바꾼다. 리눅스 구현에서는 핸드셰이크를 시작했던 쪽이 데이터를 보낼 때 세션 키가 120초를 넘었으면 새로 맺고, 180초가 넘은 키로는 받지 않는다(`send.c` · `receive.c`, 상수는 `messages.h`의 `REKEY_AFTER_TIME` · `REJECT_AFTER_TIME`).
+- **데이터 메시지** — 종류 · 수신자 색인 · 64비트 카운터의 16바이트 헤더 뒤에 암호문이 온다. 안쪽 패킷은 16의 배수가 되게 0으로 채운 뒤 ChaCha20-Poly1305로 암호화하고, 16바이트 인증 태그가 붙는다(프로토콜 문서). 리눅스 구현은 채운 길이가 인터페이스의 MTU를 넘지 않게 자르므로, MTU를 꽉 채운 패킷에는 채움이 붙지 않을 수 있다(`send.c`의 `calculate_skb_padding`). AEAD의 뜻은 [security/03](../../security/03-symmetric-encryption-and-aead/2-summary.md)에 있다.
   - 바깥 IPv4 20 + UDP 8 + 헤더 16 + 태그 16 = 60바이트가 덧붙는다. 바깥이 IPv6이면 80이다.
 - **인증되지 않은 패킷에는 답하지 않는다** — 문서는 서버가 허가받지 않은 클라이언트에게 "전혀 응답하지 않는다"고 적는다. 인증되지 않은 패킷 때문에 상태를 만들지 않으려는 것이다(프로토콜 문서 "DoS Mitigation").
-  - 모든 핸드셰이크 메시지에는 받는 쪽의 **공개키로 만든** MAC(`mac1`)이 든다. 받는 쪽이 누구인지조차 모르는 쪽은 어떤 응답도 끌어낼 수 없다(백서 §5.3).
+  - 모든 핸드셰이크 메시지에는 받는 쪽의 **공개키로 만든** 메시지 인증 코드(MAC, 필드 이름 `mac1`)가 든다. 받는 쪽이 누구인지조차 모르는 쪽은 어떤 응답도 끌어낼 수 없다(백서 §5.3).
   - 부하가 높을 때는 보낸 주소를 확인하는 쿠키를 돌려주고, 그 쿠키로 만든 둘째 MAC이 있는 메시지만 처리한다(같은 문서).
 - **연결이 없다** — 붙고 끊는 명령이 없다. 인터페이스를 올려 두면 보낼 패킷이 생길 때 핸드셰이크가 저절로 일어난다(프로토콜 문서 "Connection-less Protocol"). "붙어 있나"를 말해 주는 것은 마지막 핸드셰이크의 시각뿐이다.
 
@@ -158,7 +158,7 @@ AllowedIPs = 192.0.2.201/32
 
 "답하지 않는다"가 밖에서 어떻게 보이는지를 루프백의 UDP로 봤다.\
 수신기는 WireGuard가 아니다. 프로토콜 문서의 `mac1` 규칙 하나만 옮긴 Python 모형이다. 148바이트 메시지의 `mac1`이 맞으면 92바이트를 돌려주고, 틀리면 아무것도 보내지 않는다.\
-실제 WireGuard는 `mac1`이 맞아도 보낸 쪽이 설정된 피어가 아니면 답하지 않는다. 이 모형은 그 앞 단계만 본다.
+실제 WireGuard는 `mac1`이 맞아도 보낸 쪽이 설정된 피어가 아니면 핸드셰이크 응답을 보내지 않는다(부하가 높을 때의 쿠키 응답은 `mac1`만 맞으면 나간다 — `receive.c`). 이 모형은 그 앞 단계만 본다.
 
 (실험, Python 3.12.3 · Linux 7.0.0 · 루프백, 2026-12-24 — 5번 돌려 같은 출력)
 
@@ -170,7 +170,7 @@ AllowedIPs = 192.0.2.201/32
 ```
 
 - (가)와 (나): 닫힌 UDP 포트는 ICMP로 "없다"를 알려 주지만, 답하지 않는 수신기는 그것조차 주지 않는다. 밖에서는 방화벽이 조용히 버린 것([48](../48-firewalls-and-network-policy/2-summary.md)의 drop)과 **구별되지 않는다**.
-- (다): 꼴이 맞아도 받는 쪽의 공개키를 모르면 같은 결과다. 포트를 하나씩 두드려 보는 것으로는 이 서비스를 찾을 수 없다.
+- (다): 꼴이 맞아도 받는 쪽의 공개키를 모르면 같은 결과다. 포트를 하나씩 두드려 봐도 무엇이 듣는지 확인할 수 없다. 다만 다른 닫힌 포트들이 (가)처럼 ICMP로 답하는 호스트라면, 혼자 조용한 포트는 "듣는 이가 있거나 방화벽이 버린다"는 것까지는 드러낸다.
 - 대가가 있다. 키를 잘못 넣은 정상 사용자에게도 **똑같이 조용하다**. 오류 메시지가 오지 않으므로 진단은 양쪽의 카운터와 패킷 캡처로 한다(장애 1).
 
 ### 5. 끝점 따라가기와 살려 두기
@@ -194,7 +194,7 @@ AllowedIPs = 192.0.2.201/32
 | WireGuard | 1420 | 80을 뺀다(`device.c`, 백서 §4의 예) |
 
 - WireGuard가 60이 아니라 80을 빼는 것은 바깥이 IPv6일 때(40 + 8 + 16 + 16)에 맞춘 것이다. 리눅스 구현은 IPv4와 IPv6 헤더 가운데 큰 쪽으로 계산한다(`device.c`).
-- 언더레이가 1500보다 작으면 그만큼 더 줄여야 한다. `wg-quick`은 끝점으로 가는 경로의 MTU에서 80을 빼서 정한다(`wg-quick`의 `set_mtu_up`).
+- 언더레이가 1500보다 작으면 그만큼 더 줄여야 한다. `wg-quick`은 끝점으로 가는 경로(끝점을 모르면 기본 경로)의 MTU에서 80을 빼서 정한다(`wg-quick`의 `set_mtu_up`).
 - **터널 위의 터널**은 두 번 줄어든다. WireGuard(1420) 위에 VXLAN 오버레이를 올리면 안쪽은 1420 − 50 = 1370까지다. 클러스터의 노드를 VPN으로 이을 때 이 계산을 빠뜨리기 쉽다(장애 5).
 - MTU를 맞추지 못했을 때의 일은 10에 있다. 감싸는 쪽은 터널의 MTU를 기억해 두었다가 원래 보낸 쪽에 "너무 크다"를 돌려줄 수 있어야 한다(RFC 2003 §5.1). 그 알림이 막히면 10의 PMTUD 블랙홀이고, 급한 우회는 MSS 클램핑이다.
 - 리눅스의 WireGuard는 바깥 패킷에 DF를 켜지 않고 보낸다(`socket.c`의 `udp_tunnel_xmit_skb` 호출). 인터페이스 MTU를 언더레이보다 크게 잡으면 바깥 패킷이 조각날 수 있고, 조각이 왜 나쁜지는 10에 있다(해석).
@@ -222,10 +222,10 @@ AllowedIPs = 192.0.2.201/32
 ```
 
 - **상태 방화벽의 규칙을 거꾸로 쓴다** — 방화벽과 NAT는 "나간 패킷과 맞는 들어오는 패킷"만 통과시킨다. 그 판단은 주소와 포트가 맞는지만 본다. 그래서 **양쪽이 거의 같은 때에 서로에게 보내면** 양쪽 NAT가 모두 상대의 패킷을 답으로 본다(Tailscale "How NAT traversal works"). 구멍 뚫기(hole punching)다.
-- **자기 바깥 주소를 알아낸다** — NAT 뒤에서는 자기가 밖에서 어떤 주소와 포트로 보이는지 모른다. 공인 주소의 서버에 물으면 서버가 본 주소를 돌려준다. 이 일을 하는 프로토콜이 STUN이고, 그렇게 알아낸 주소를 reflexive transport address라 한다(RFC 8489 §1 · §2). 통신에 쓸 **그 소켓으로** 물어야 한다. 소켓마다 NAT의 매핑이 다르다(Tailscale 같은 글).
+- **자기 바깥 주소를 알아낸다** — NAT 뒤에서는 자기가 밖에서 어떤 주소와 포트로 보이는지 모른다. 공인 주소의 서버에 물으면 서버가 본 주소를 돌려준다. 이 일을 하는 프로토콜이 STUN(Session Traversal Utilities for NAT)이고, 그렇게 알아낸 주소를 reflexive transport address라 한다(RFC 8489 §1 · §2). 통신에 쓸 **그 소켓으로** 물어야 한다. 소켓마다 NAT의 매핑이 다르다(Tailscale 같은 글).
 - **때와 주소를 맞출 길이 따로 있어야 한다** — 서로의 주소와 공개키를 주고받고 시작할 때를 맞추려면 이미 닿는 다른 길이 필요하다. 메시 VPN에서는 조정 서버가 그 일을 한다.
 - **안 되는 NAT가 있다** — 목적지마다 다른 포트를 주는 NAT에서는 STUN 서버에 보인 포트와 피어에게 보일 포트가 다르다. 알아낸 주소가 쓸모없어진다. 매핑의 종류와 RFC가 목적지와 무관한 매핑을 요구하는 까닭은 11에 있다. UDP를 통째로 막는 망도 있다.
-- **그래서 중계가 있다** — 직접 길이 안 열리면 양쪽이 모두 닿는 서버가 패킷을 옮긴다. 표준의 이름은 TURN이고, 후보 주소(인터페이스의 주소 · STUN으로 얻은 주소 · 중계의 주소)를 모아 되는 길을 고르는 절차가 ICE다(RFC 8445 §2.1). Tailscale은 HTTPS 위에서 도는 자체 중계(DERP)를 쓴다.
+- **그래서 중계가 있다** — 직접 길이 안 열리면 양쪽이 모두 닿는 서버가 패킷을 옮긴다. 표준의 이름은 TURN(Traversal Using Relays around NAT)이고, 후보 주소(인터페이스의 주소 · STUN으로 얻은 주소 · 중계의 주소)를 모아 되는 길을 고르는 절차가 ICE(Interactive Connectivity Establishment)다(RFC 8445 §2.1). Tailscale은 HTTPS 위에서 도는 자체 중계(DERP)를 쓴다.
   - 중계는 내용을 못 본다. 암호화의 두 끝이 피어이고 개인키는 노드를 떠나지 않으므로, 중계는 이미 암호화된 패킷을 옮길 뿐이다(Tailscale "How Tailscale works").
   - 중계는 느리다. 먼저 중계로 통신을 시작하고 직접 길이 열리면 그리로 옮기는 식으로 쓴다(Tailscale "How NAT traversal works").
 - **제어와 데이터를 가른다** — 조정 서버는 공개키와 끝점과 정책을 나눠 주기만 하고 트래픽은 지나가지 않는다. 같은 글의 말로는 제어 쪽은 허브-스포크이고 데이터 쪽이 메시다. 조정 서버가 멈춰도 이미 맺은 터널로 가는 데이터는 조정 서버를 지나지 않는다(해석). 반대로 조정 서버는 누구에게 어느 공개키를 줄지 정하므로, 그 서버를 믿는다는 전제가 깔린다(해석).
@@ -264,17 +264,17 @@ Address = 192.0.2.201/32
 PublicKey = <GB의 공개키>
 Endpoint = 203.0.113.1:51820
 AllowedIPs = 192.0.2.0/24
-PersistentKeepalive = 25
 ```
 
 ```bash
+umask 077                                            # 개인키 파일을 나만 읽게
 wg genkey | tee privatekey | wg pubkey > publickey   # 키 쌍 만들기 (Quick Start)
 wg-quick up wg0                                      # 인터페이스 · 주소 · MTU · 경로를 한 번에
 wg show wg0                                          # 피어마다 endpoint · allowed ips · latest handshake · transfer
 ip route get 192.0.2.130                             # 이 목적지가 wg0 으로 나가는가
 ```
 
-- 노트북의 허용 대역 `192.0.2.0/24`는 "이 대역으로 가는 것은 GB에게"다. 두 지점의 대역이 모두 이 안에 있다. 인터넷 트래픽은 터널에 넣지 않는다.
+- 노트북의 허용 대역 `192.0.2.0/24`는 "이 대역으로 가는 것은 GB에게"다. 두 지점의 대역이 모두 이 안에 있다. 인터넷 트래픽은 터널에 넣지 않는다. 노트북은 늘 먼저 거는 쪽이라 `PersistentKeepalive`를 적지 않았다(5절).
 - 노트북에서 지점 A(192.0.2.10)까지 가려면 **세 곳**이 맞아야 한다. 노트북의 허용 대역, GB가 받은 패킷을 GA로 넘기는 전달 설정과 GA 피어의 허용 대역, 그리고 GA의 설정에 노트북의 주소(192.0.2.201)가 GB 피어의 허용 대역으로 들어 있어야 답이 돌아온다.
 - 게이트웨이 뒤의 호스트는 터널을 모른다. 호스트의 기본 게이트웨이가 GA · GB가 아니면 답이 터널로 돌아오지 않는다. 그때는 호스트나 망의 라우터에 상대 대역의 경로를 넣는다(08).
 - `wg genkey | wg pubkey`는 이 PC에서 돌려 봤다. 키는 32바이트이고 base64로 44글자다. 같은 개인키에서는 같은 공개키가 나온다.
@@ -296,8 +296,8 @@ wg show wg0 allowed-ips
 ping -M do -s 1392 -c 2 192.0.2.130      # 1392 + 8 + 20 = 1420
 ```
 
-- (1)에서 나가는 패킷만 보이고 들어오는 것이 없다 → 상대의 UDP 포트가 막혔거나 끝점 주소가 틀렸다. 닫힌 포트와 틀린 키는 밖에서 구별되지 않으므로(4절의 실험) **받는 쪽에서도** 캡처한다.
-- (2)에서 핸드셰이크 시각이 없다 → 키가 서로 맞지 않거나 바깥 길이 막혔다(장애 1). 시각은 있는데 받은 바이트가 늘지 않는다 → 상대가 답을 터널로 보내지 못한다(상대의 허용 대역 · 경로).
+- (1)에서 나가는 패킷만 보이고 들어오는 것이 없다 → 상대의 UDP 포트가 막혔거나, 끝점 주소가 틀렸거나, 키가 틀렸다. 방화벽이 조용히 버린 것과 틀린 키는 밖에서 구별되지 않으므로(4절의 실험) **받는 쪽에서도** 캡처한다. 듣는 이가 없는 포트라면 ICMP port unreachable이 돌아오는데, 위의 필터로는 보이지 않으니 `or icmp`를 더해 본다.
+- (2)에서 핸드셰이크 시각이 없다 → 키가 서로 맞지 않거나 바깥 길이 막혔다(장애 1). 시각은 있는데 받은 바이트가 거의 늘지 않는다(상대는 받기만 해도 32바이트의 빈 패킷은 보낸다) → 상대가 답을 터널로 보내지 못한다(상대의 허용 대역 · 경로).
 - (3)에서 다른 인터페이스가 나온다 → 경로 표의 문제다. `wg0`이 나오는데 ping이 `Required key not available`로 실패한다 → 허용 대역에 없다(장애 2).
 - (4)에서 큰 것만 실패한다 → MTU다(6절 · 장애 5).
 
@@ -310,7 +310,7 @@ ping -M do -s 1392 -c 2 192.0.2.130      # 1392 + 8 + 20 = 1420
 - **원인**: 공개키를 잘못 넣었거나(자기 공개키를 상대 자리에 넣는 일이 흔하다), 상대의 UDP 포트가 방화벽에 막혔거나, 끝점 주소가 틀렸다. WireGuard는 인증되지 않은 패킷에 답하지 않으므로 셋이 **같은 모습**이다(4절).
 - **대처**
   - 양쪽에서 `wg show`의 `public key`와 상대 설정의 `PublicKey`를 글자대로 견준다.
-  - 받는 쪽의 언더레이에서 캡처한다. 패킷이 도착하지 않으면 길의 문제, 도착하는데 답이 없으면 키의 문제다.
+  - 받는 쪽의 언더레이에서 캡처한다. 패킷이 도착하지 않으면 길의 문제, 도착하는데 답이 없으면 먼저 키를 의심한다. 보낸 쪽의 시계가 뒤로 돌아간 경우에도 핸드셰이크가 되지 않는다(Known Limitations "Unreliable Monotonic Counter").
   - 리눅스 커널 모듈은 동적 디버그를 켜면 버린 까닭을 커널 로그에 남긴다(wg(8) "DEBUGGING INFORMATION").
 
 ### 2. 터널은 살아 있는데 한 대역만 가지 않는다
@@ -383,9 +383,9 @@ ping -M do -s 1392 -c 2 192.0.2.130      # 1392 + 8 + 20 = 1420
   - RFC 4301 "Security Architecture for the Internet Protocol" §3.2 · §4.1 <https://www.rfc-editor.org/rfc/rfc4301.html> · RFC 7296 "IKEv2" §2 · §2.23 <https://www.rfc-editor.org/rfc/rfc7296.html> · RFC 3948 "UDP Encapsulation of IPsec ESP Packets" §1 <https://www.rfc-editor.org/rfc/rfc3948.html>
   - RFC 8489 "STUN" §1 · §2 <https://www.rfc-editor.org/rfc/rfc8489.html> · RFC 8445 "ICE" §2.1 후보의 종류 <https://www.rfc-editor.org/rfc/rfc8445.html>
 - WireGuard(2026-12-24에 받은 것)
-  - 프로젝트 문서 — "Conceptual Overview"(Cryptokey Routing · Built-in Roaming) <https://www.wireguard.com/> · "Protocol & Cryptography"(메시지의 꼴 · 타이머 · DoS Mitigation) <https://www.wireguard.com/protocol/> · "Quick Start"(키 만들기 · 살려 두기) <https://www.wireguard.com/quickstart/> · "Known Limitations"(TCP Mode · Roaming Mischief) <https://www.wireguard.com/known-limitations/> · "Routing & Network Namespaces" <https://www.wireguard.com/netns/>
+  - 프로젝트 문서 — "Conceptual Overview"(Cryptokey Routing · Built-in Roaming) <https://www.wireguard.com/> · "Protocol & Cryptography"(메시지의 꼴 · 타이머 · DoS Mitigation) <https://www.wireguard.com/protocol/> · "Quick Start"(키 만들기 · 살려 두기) <https://www.wireguard.com/quickstart/> · "Known Limitations"(TCP Mode · Roaming Mischief · Unreliable Monotonic Counter) <https://www.wireguard.com/known-limitations/> · "Routing & Network Namespaces" <https://www.wireguard.com/netns/>
   - Jason A. Donenfeld, "WireGuard: Next Generation Kernel Network Tunnel"(백서) §1 · §2 · §2.1 · §3 · §4 · §5.3 <https://www.wireguard.com/papers/wireguard.pdf>
-  - 리눅스 커널 v7.4 `drivers/net/wireguard/` — `messages.h`(메시지의 구조와 상수) · `device.c`(MTU · `ENOKEY`) · `allowedips.c` · `receive.c`(출발지 검사) · `send.c`(채움) · `socket.c` · `peer.c` <https://github.com/torvalds/linux/tree/v7.4/drivers/net/wireguard> · `net/ipv4/ip_tunnel.c`(`ip_tunnel_bind_dev`의 MTU)
+  - 리눅스 커널 v7.4 `drivers/net/wireguard/` — `messages.h`(메시지의 구조와 상수) · `device.c`(MTU · `ENOKEY`) · `allowedips.c` · `receive.c`(출발지 검사) · `send.c`(채움 · 키 바꾸기) · `socket.c` · `peer.c` <https://github.com/torvalds/linux/tree/v7.4/drivers/net/wireguard> · `net/ipv4/ip_tunnel.c`(`ip_tunnel_bind_dev`의 MTU)
   - wg(8) · wg-quick(8)과 `wg-quick` 스크립트 — 이 PC의 wireguard-tools v1.0.20210914 <https://man7.org/linux/man-pages/man8/wg.8.html> · 같은 태그의 `src/show.c`(`wg show`가 찍는 줄) <https://git.zx2c4.com/wireguard-tools/tree/src/show.c?h=v1.0.20210914>
 - 메시 VPN(만든 쪽의 글)
   - Avery Pennarun, "How Tailscale works"(2020-03-20) — 허브-스포크와 메시, 조정 서버, DERP <https://tailscale.com/blog/how-tailscale-works>
