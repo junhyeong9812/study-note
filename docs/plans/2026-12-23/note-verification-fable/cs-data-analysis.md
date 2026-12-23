@@ -334,3 +334,117 @@
 - OpenIntro 4판의 PDF(화면 낭독기용 판)를 받아 두었다 — 절 번호 · 예제 번호 · 상자의 문장을 TeX 대신 PDF 로 바로 대조할 수 있다(예제 번호는 TeX 로는 셀 수 없다). Fabijan 외 2019 · Kohavi 책의 차례 두 쪽 · Primer 1장과 차례 · PostgreSQL 17 의 문서 다섯 쪽도 받아 두었다(저장소에 싣지 않았다).
 - `16` 이후의 글도 14 · 15 처럼 `scratchpad/…` 로 시작하는 실험 파일 이름을 적는다 — 저장소 안의 상대 경로 꼴이라 그대로 뒀다.
 - 묶음 02 가 적어 둔 둘(`26` 의 "연구 가설" · `23` 의 "몇 일")은 아직 그대로다.
+
+## 묶음 04 (2026-12-23 · 기준 `bc4f44b`)
+
+이 다섯 주제에도 `4-study.md` 가 없다(주제마다 세 파일 + `metadata.md`).
+
+묶음에 두루 쓴 출처(전부 2026-12-23 에 받음 · 원문은 저장소에 싣지 않았다):
+
+| 줄임 | 출처 |
+|---|---|
+| K1 | Kohavi · Tang · Xu 의 1장 PDF — <https://experimentguide.com/> 의 "Chapter 1" 내려받기(차례가 함께 실려 있다) |
+| KC6 · KC7 | Cambridge Core 의 6장 · 7장 쪽(Summary 와 쪽수) — <https://www.cambridge.org/core/books/trustworthy-online-controlled-experiments/D97B26382EB0EB2DC2019A7A7B518F59> 에서 따라감 |
+| DKL | 묶음 02 와 같은 파일(Deng · Knoblich · Lu, KDD 2018) |
+| PYS | <https://docs.python.org/3.12/library/statistics.html> |
+| PG-agg · PG-dt · PG-te | PostgreSQL 17 문서의 `functions-aggregate` · `functions-datetime` · `queries-table-expressions` |
+| MS | <https://modern-sql.com/feature/filter> |
+| WT | Wickham 2014 의 PDF — <https://www.jstatsoft.org/article/view/v059i10> 의 "Paper" |
+| FPP | <https://otexts.com/fpp3/missing-outliers.html> |
+| WK-장 | Wilke 의 온라인판 — <https://clauswilke.com/dataviz/> 의 2 · 3 · 4 · 6 · 7 · 10 · 13 · 17 · 19 · 20 · 21 · 26장 쪽 |
+| WCAG | <https://www.w3.org/TR/WCAG22/> |
+| OS-pdf | 묶음 03 과 같은 파일(OpenIntro 4판 PDF) |
+
+실행: Python 3.12.3 으로 수를 다시 계산했다. **글자 그대로 같은 수가 나온 것** — 16 의 세 사용자 표(0.130 · 0.250) · 실험 A 의 비(0.00293/0.00537 ≈ 55% · 741/4000 = 18.5% · 몬테카를로 표준오차 0.7%p) · 실험 B 의 +34.6% · 2배 / 17 의 716(= 228 + 488) · 1.22(= 488/400) · 0.43 · 1.95배 · 3.42 · 코호트 표의 성숙 칸(관측 끝 10-08 00:00 KST 와 가입 주로 어느 칸이 비는지 따져 봄) · 08-31 이 월요일 · 백분위 다섯(30 · 40 · 616 · 30 · 40 · 1000) / 18 의 20,333 · 12,200 · 7.5% · 8.1% · 18.8% · 지역 합 둘 · 일별 합 2,000 / 19 의 실험 [1](38 · 40 · 16 · 40 · 2.5) · [2](열두 칸 · +22.0% · +2.9%) · [3](모형을 식으로 다시 계산 — 34.3% · 19.9% · 25.0%) · [4](무지개 아홉 칸 · 회색 0.604) / 20 의 닫힌 식 대조 넷 · 배심원 5.89 · 0.1171 · iPod 40.13 · 1.93e-09 · 칸별 기여 여섯 · 유방촬영 −0.00012 · 0.0112 · 0.00070 · −0.164 · 0.0269 · 0.8698 · 0.865 · SRM 25.6 · 4.2e-07 · 0.256 · 0.613 · [13, 14, 3] 의 9.83 · 0.0073. 코드가 다 적히지 않은 시뮬레이션(20 의 1종 오류율 다섯 줄 · 이벤트 단위 검정)은 같은 설정을 다른 시드로 돌려 표집 오차 안에서 맞는지만 봤다(5칸 균등 세 줄 0.051 · 0.010 · 0.0011 / 0.047 · 0.0080 · 0.0008 / 0.049 · 0.010 · 0.0012 · 기대 0.6 칸 0.046 · 0.026 · 0.0044 · 이벤트 단위 0.171 · 사용자 단위 0.053 · [13, 14, 3] 의 정확 p 0.0245). PostgreSQL 의 실행 기록은 다시 돌리지 못했다(Docker 를 쓰지 않는다) — 읽어서 대조했다.
+
+### 16-metrics-design
+
+본 것: `2-summary.md` 286줄 · `1-question.md` 17줄 · `3-answer.md` 52줄.
+
+대조해 맞은 것: OEC 의 정의 "The OEC must be measurable in the short term (the duration of an experiment) yet believed to causally drive long-term strategic objectives" · "'Profit' is not a good OEC, as short-term theatrics (e.g., raising prices) can increase short-term profit, but may hurt it in the long run" · "Customer lifetime value is a strategically powerful OEC" · "easily measured over relatively short durations (e.g., one to two weeks)" · "If the goals are too hard to measure, it is important to agree on surrogates (see Chapter 7)" · "experimenting to improve the food or lighting on a sinking cruise ship … via high weight in the OEC, or, equivalently, using passenger safety as a guardrail metric … software crashes" · "what the organization is not willing to change" · Bing 의 OEC(매출만으로는 모자람) · 차례의 6장 90쪽 · 7장 102쪽 · 사이드바 둘 · "Goodhart's Law, Campbell's Law, and the Lucas Critique" 109쪽 · 21장 제목(K1) · 6장 pp. 90 – 101 · 7장 Summary 의 "measurable in the short term (experiment duration) and computable, as well as sufficiently sensitive and timely" · "combine them into an Overall Evaluation Criterion" · "multiple iterations to adjust and refine the OEC"(KC6 · KC7) · 3절 식 (6) 의 꼴과 KDD 2018 Applied Data Science Track(DKL) · `quantiles` 의 기본 `method='exclusive'`(PYS) · 가드레일 규칙에 C 의 두 값을 넣은 판정.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:47 | 문장 | "승객 안전은 OEC에 아주 큰 가중치를 주거나, 같은 효과로 가드레일로 둔다." → "승객 안전은 OEC에서 아주 큰 가중치를 주거나, 그와 마찬가지로 가드레일 지표로 둘 수 있다." | "같은 효과로"는 "equivalently"의 직역이라 무엇의 효과인지 읽히지 않는다(K1: "captured either via high weight in the OEC, or, equivalently, using passenger safety as a guardrail metric") | 고침 |
+| `2-summary.md`:35 · `3-answer.md`:16 | 구조 | 그림은 "고객 생애 가치"를 실험 기간 안에 직접 못 재는 장기 목표 칸에 두는데, 정답 2 는 "1장은 고객 생애 가치를 전략적으로 강력한 OEC의 예로 든다"고 적는다. 정리 글의 OEC 풀이에 그 한 줄을 더하고 그림의 예를 다른 것으로 바꾸는 안 | 둘 다 K1 에 있는 말이다(정답의 문장은 원문 그대로). 정리 글에는 정답의 그 줄이 없다 — 질문 2 를 푸는 데는 없어도 된다. 그림을 고치는 일이라 바로 고치지 않았다 | 제안 |
+| `2-summary.md`:108 ~ 148 | 사실 | 실험 A(시드 16) · B(시드 2016)의 수를 글자 그대로 다시 만들지 못했다(코드의 일부만 글에 있다). 설정의 "20%는 헤비 사용자"와 출력의 741명(18.5%)이 4,000명에서는 표집 오차의 끝자락이다(기대 800 · 표준편차 약 25) | 설정으로 손으로 따진 값은 글과 맞는다 — 비율 지표 ≈ 0.137 · 사용자 평균 0.22 · 헤비의 노출 몫 ≈ 75% | 확인하지 못함 |
+
+문장 다듬기: 1줄(위 표의 것).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 제안 1 · 확인하지 못함 1.
+
+### 17-sql-for-analysis
+
+본 것: `2-summary.md` 317줄 · `1-question.md` 18줄 · `3-answer.md` 60줄.
+
+대조해 맞은 것: 9.21 "Aggregate Functions" · 표 9.62 "Ordered-Set Aggregate Functions" · `percentile_cont` 의 "interpolate between adjacent input items if needed" · `percentile_disc` 의 "the first value within the ordered set of aggregated argument values whose position in the ordering equals or exceeds the specified fraction"(PG-agg) · 9.9.1 의 `week` 풀이 "By definition, ISO weeks start on Mondays" · 9.9.2 `date_trunc` 의 시간대 인자(PG-dt) · 7.2.1.1 "Joined Tables"(PG-te) · "SQL:2003 introduced the filter clause as part of the optional feature 'Advanced OLAP operations' (T612)" 와 `CASE` 로 흉내 내기(MS) · `quantiles` 의 기본 방식(PYS) · 글이 가리키는 다른 글의 자리(`syntax/25` 의 5절 · `database/05` 의 장애 3 · `24` 의 실험 E · `27` 의 0-2절)가 실제로 있다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:57 | 질문정답 | "조인 행을 세면 전환율이 122%다." → "주문이 붙은 조인 행(716행 가운데 488행)을 세면 전환율이 122%다(488/400)." | 바로 위 출력의 조인 행은 716 이라 "조인 행을 세면"대로 나누면 179% 가 된다. 질문 2 와 정답 2 는 "주문이 붙은 행 488개 ÷ 400명 = 1.22"로 적는다 | 고침 |
+| `2-summary.md`:267 | 이해 | "세션이 UTC면 하루 앞 날짜가 된다" → "세션이 UTC면 하루 전 날짜가 된다" | "하루 앞"은 다음 날로도 읽힌다. KST 자정의 순간은 UTC 로 전날 15:00 이라 이름표가 전날이 된다(`27` 의 0-2절 — 10-02 의 묶음이 `2026-10-01` 로) | 고침 |
+| `2-summary.md`:109 ~ 113 · 128 | 사실 | 세션 그림의 22:31 → 22:54 간격(22분)이 128줄의 생성 규칙 "k번째 이벤트 = 시작 + k×7분 + 0~2분"의 이웃 간격(5 ~ 9분)보다 넓다 — k 를 건너뛰는 이벤트가 있는 것으로 보이는데 `setup.sql` 이 글에 없어 확인하지 못했다. 나머지 PostgreSQL 출력([1] ~ [7] · `pushdown.sql`)도 다시 돌리지 못했다 | 출력끼리는 맞물린다 — 716 = 228 + 488 · 1.22 · 0.43 · 4680/1368 = 3.42 · 세션 수 = 방문 수 · 코호트 표의 빈 칸이 관측 끝과 맞음 · 백분위 다섯 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 제안 0 · 확인하지 못함 1.
+
+### 18-data-cleaning-and-quality
+
+본 것: `2-summary.md` 282줄 · `1-question.md` 18줄 · `3-answer.md` 60줄.
+
+대조해 맞은 것: "Each variable forms a column. Each observation forms a row. Each type of observational unit forms a table." · "This is Codd's 3rd normal form (Codd 1990), but with the constraints framed in statistical language" · 3장의 다섯 문제(문장 다섯 전부) · 표 1 의 값(John Smith — · 2 / Jane Doe 16 · 11 / Mary Johnson 3 · 1) · "an observation that should have been made, but was not, so it is important to keep it" · PDF 머리의 "August 2014, Volume 59, Issue 10"(학술지 쪽의 게재일은 2014-09-12 — 글은 PDF 머리를 따랐다)(WT) · "Simply replacing outliers without thinking about why they have occurred is a dangerous practice. They may provide useful information about the process that produced the data" · "if we are willing to assume that the outliers are genuinely errors, or that they won't occur in the forecasting period" · "7 in every 1000 observations" · "only 1 in 500,000 normally distributed observations" · "This is the rule we prefer to use" · 절 번호 13.9(FPP) · `data-engineering/17` 의 15,841건 · `.xls` 65,536행 · BBC 가 XLS 의 출처라는 적음(그 글과 대조).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:50 · `3-answer.md`:9 | 사실 | "(예: 남성의 임신 횟수)" → "(예: 임신한 남성의 수)" | WT 2절: "Structural missing values, which represent measurements that cannot be made (e.g., the count of pregnant males) can be safely removed" — 세는 것은 횟수가 아니라 사람 수다 | 고침 |
+| `2-summary.md`:113 | 이해 | "탐지 규칙의 예: 사분위 범위(IQR) 밖 1.5배 또는 3배(13.9는 …" → "탐지 규칙의 예: 가운데 50%(1사분위~3사분위)에서 사분위 범위(IQR)의 1.5배 또는 3배보다 멀리 떨어진 값(13.9는 …" | "IQR 밖 1.5배"는 무엇의 1.5배인지 읽히지 않는다. FPP: "those that are greater than 1.5 interquartile ranges (IQRs) from the central 50% of the data" | 고침 |
+| `2-summary.md`:127 ~ 161 | 사실 | `cleaning.py`(시드 18)의 출력을 글자 그대로 다시 만들지 못했다(코드의 일부만 글에 있다) | 출력 안의 수끼리는 맞는다 — 23,662 × 861/1000 = 20,373 · 14,794,000 − 13,760,000 = 1,034,000(7.5%) · 지역 합 둘 · 1,115,000(8.1%) · 일별 합이 두 줄 다 2,000 · 50,771,400/62,551,400(18.8% 빠짐) | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 제안 0 · 확인하지 못함 1.
+
+### 19-data-visualization-principles
+
+본 것: `2-summary.md` 272줄(고친 뒤 273줄) · `1-question.md` 17줄 · `3-answer.md` 51줄.
+
+대조해 맞은 것: 그림 2.1 의 설명(미적 요소 여섯 · 연속과 이산 둘 다 나타내는 넷 · 이산만 나타내는 둘) · 2.1 "Aesthetics and types of data" · 3.1 의 "if the x and the y axes are measured in the same units, then the grid spacings for the two axes should be equal" 과 가로세로 비율 · 3.2 "Nonlinear axes" · 4.2 의 "two sequential scales stiched together at a common midpoint, which usually is represented by a light color" · 6.1 의 정렬("Whenever there is a natural ordering … we should retain that ordering") · 알파벳순 기본값 · 6.3 의 "bars … need to start at zero" · 10.1 의 "simple fractions, such as one-half, one-third, or one-quarter … very small datasets" · 그림 10.4 의 설명(회사 다섯 · 2015 ~ 2017 · 문제 둘) · 13.3 의 두 줄 그래프를 위아래로 · 연결 산점도 · 17장의 "The sizes of shaded areas in a visualization need to be proportional to the data values they represent"(Bergstrom · West 2016 인용) · 17.1 의 "Bars on a linear scale should always start at 0" · "the bar height represents the extent to which median incomes exceed $50,000, an arbitrary number" · 주가 예 · 17.2 의 "whether we want to visualize amounts or ratios" · 17.3 의 "human perception primarily judges distances and not areas" · 19.1 의 "three to five … eight to ten different categories or more" · 그림 19.4 의 "from moderately dark to light to very dark and back to moderately dark" · 19.3 의 순차 척도 · 빨강과 초록 · 그림 20.5 ~ 20.8 의 주가(2012년 6월 = 100) · 21.1 "Small multiples" · 26.1 의 파이와 타이타닉 막대("the bars all look shorter than they actually are") · 26.2 · 26.3(WK-장) · 상대 휘도의 식과 문턱 0.04045(WCAG — 2021년 5월 전에는 0.03928 이었다는 주가 붙어 있다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:57 뒤 | 질문정답 | 2절에 한 줄을 더함: "파이 차트는 이 원칙을 지킨다. 조각의 넓이가 각도에, 각도가 값에 비례해서다. 파이가 막대보다 덜 정확히 읽히는 까닭은 원칙 위반이 아니라 넓이 지각의 부정확함이다(Wilke 17.3)." | 질문 8 의 "파이 차트는 비례 잉크 원칙을 어기나?"의 답이 정답에만 있고 정리 글에 없었다. WK-17: "Because the area of each pie wedge is proportional to its angle which is proportional to the data value the wedge represents, pie charts satisfy the principle of proportional ink. However, we perceive the area in a pie chart differently from the same area in a bar plot" | 고침 |
+| `2-summary.md`:12 | 이해 | 머리 그림의 "y축 0부터" B 막대 `#` 24개 → 23개(뒤의 빈칸을 하나 늘려 자리를 맞춤) | A 가 22개(52)면 B(55)는 22 × 55/52 = 23.3 이라 23개다. 24개면 길이 비가 1.09 로 그림 위에 적은 "1.06배"와 어긋난다 — 잉크가 값에 비례해야 한다는 글의 첫 그림이다 | 고침 |
+| `3-answer.md`:51 | 구조 | 정답 8 의 셋째 줄(파이가 잘 맞는 경우 — Wilke 10.1 · 그림 10.4)은 정리 글에 없고 근거 목록에만 있다. 정리 글 4절이나 장애 2 의 대처에 한 줄로 더하는 안 | 원문과는 맞다(WK-10). 질문 8 이 묻는 것 밖의 덧붙임이라 정답만으로도 어긋남은 아니다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 제안 1 · 확인하지 못함 0.
+
+### 20-categorical-inference
+
+본 것: `2-summary.md` 327줄 · `1-question.md` 18줄 · `3-answer.md` 66줄. 고친 것 없음.
+
+대조해 맞은 것: 5.1.3 의 상자 "Central Limit Theorem and the success-failure condition"(np ≥ 10 · n(1 − p) ≥ 10) · 6.1.1 · "use p̂ in place of p" · "use the null value to check the success-failure condition" · 6.1.4 의 "we can simulate the null distribution of p̂ using the null value" · "Clopper-Pearson interval. The details are beyond the scope of this book" · 6.2.2 · 6.2.3 의 합동 비율 상자 · 유방촬영 표(500 · 44,425 / 505 · 44,405) · Z = −0.17 · 0.8650 · 6.3 의 배심원 수와 기대 · 6.3.4 의 "k − 1 degrees of freedom" · "Each expected count must be at least 5" · 상자 "Conditions for the chi-square test"의 두 조건과 "Failing to check conditions may affect the test's error rates" · "larger values of X² would provide greater evidence against the null hypothesis" · 6.4.2 의 df = (R − 1) × (C − 1) · "When analyzing 2-by-2 contingency tables, one guideline is to use the two-proportion methods" · 본문에 "Fisher's exact" 가 없음(OS-pdf 를 글자로 찾음) · 7.2.1.1 "Joined Tables"(PG-te) · 정답 6 의 "기대 1건씩 2칸이면 X² 는 0 또는 2 뿐"(p = 0.157) · 질문 아홉과 정답 아홉의 수 전부.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:223 ~ 252 | 구조 | 적어 둔 SQL 은 한 줄(x2 · df · min_expected)만 돌려주는데 바로 아래 출력의 첫 표(칸마다의 expected · contrib)는 다른 쿼리의 것이다 — 첫 표 위에 "칸별로 펼친 쿼리(`e20_pg.sql`)의 출력"이라고 한 줄 적는 안 | 15 의 SQL 발췌와 같은 꼴이다. 실행 기록이라 바로 고치지 않았다(칸별 기여 여섯과 합 40.13 은 다시 계산해 맞다) | 제안 |
+| `2-summary.md`:144 ~ 177 · 237 ~ 266 | 사실 | 1종 오류율 표(시드 2020) · 이벤트 단위 실험(시드 2024) · 몬테카를로 p(시드 1) · PostgreSQL 출력을 글자 그대로 다시 만들지 못했다(코드가 글에 없다 · PostgreSQL 을 돌리지 못한다). "n=100, 희귀 칸 1%"는 칸의 수가 글에 없다 | 같은 설정을 다른 시드로 돌린 값이 표집 오차 안이다(위 "실행"). [13, 14, 3] 의 정확 p 는 0.0245 로 글의 몬테카를로 0.0249 와 맞는다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 제안 1 · 확인하지 못함 1.
+
+### 이 묶음에서 되풀이된 꼴
+
+- 수와 인용은 이번에도 거의 다 맞았다. 어긋난 것은 (1) 출력 옆의 풀이가 출력의 어느 수를 나눈 것인지 흐린 곳(17 의 "조인 행을 세면 122%") (2) 질문이 묻는 것의 답이 정답에만 있는 곳(19 질문 8) (3) 원문의 예를 옮기며 세는 대상이 바뀐 곳(18 의 "count of pregnant males") (4) 첫 그림의 글자 막대가 그 글의 원칙(길이가 값에 비례)과 한 글자 어긋난 곳(19)이다.
+- "~ 앞" · "~ 밖 1.5배"처럼 방향이나 기준이 둘로 읽히는 짧은 말은 원문의 문장과 맞춰 풀어 쓴다(17 · 18).
+- 적어 둔 SQL 과 그 아래 출력의 열이 다른 꼴이 15 에 이어 20 에도 있다(제안으로 남김).
+
+### 다음 묶음이 알아야 할 것
+
+- Wilke 의 열두 장 · FPP3 13.9 · Wickham 2014 의 PDF · Kohavi 1장 PDF(차례 포함) · WCAG 2.2 · PostgreSQL 17 의 `functions-datetime` · Python 3.12 `statistics` 문서를 받아 두었다(저장소에 싣지 않았다).
+- `27-da-symptom-index` 의 `2-summary.md`:165 에도 "이름표가 … 하루 앞이 됐다"가 있다 — 17 에서 "하루 전"으로 고친 것과 같은 말이니 그 묶음에서 맞춘다.
+- 묶음 02 가 적어 둔 둘(`26` 의 "연구 가설" · `23` 의 "몇 일")은 아직 그대로다.
+- Kohavi 6장의 분류 이름(목표 · 동인 · 가드레일)은 이번에도 본문을 열지 못했다(Cambridge 의 6장 쪽에는 Summary 만 있다) — 16 의 `[?]` 는 그대로 뒀다.
