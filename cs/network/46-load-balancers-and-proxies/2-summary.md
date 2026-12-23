@@ -301,7 +301,7 @@ static int[] populate(long[][] offSkip, int M) {
 #### 헬스체크 3종과 무엇을 검사하나
 
 - liveness·readiness·startup의 뜻은 원고 §3 표를 본다. startup probe는 기동이 오래 걸리는 앱에 둔다. 이것이 성공할 때까지 liveness·readiness 검사는 시작되지 않는다(probe 문서).
-- Kubernetes에서 readiness가 실패하면 EndpointSlice 컨트롤러가 그 Pod IP를 서비스 엔드포인트에서 뺀다(probe 문서). 재시작은 liveness 실패 때 일어난다.
+- Kubernetes에서 readiness가 실패하면 EndpointSlice 컨트롤러가 그 Pod IP를 서비스 엔드포인트에서 뺀다(probe 문서). 재시작은 liveness나 startup이 실패할 때 일어난다.
 - 무엇을 검사할지에 대해 두 1차 문서가 강조점이 다르다.
   - Kubernetes 문서: 앱이 뒤쪽 서비스에 엄격히 의존하면 readiness가 필요한 뒤쪽 서비스까지 확인하게 할 수 있다고 적는다. 오류만 낼 Pod에 트래픽을 보내지 않으려는 목적이다.
   - Spring Boot Actuator 문서: liveness는 외부 시스템 검사에 의존하면 안 된다고 적는다. 외부 시스템이 실패하면 쿠버네티스가 전 인스턴스를 재시작해 연쇄 장애를 만들 수 있어서다. readiness에 외부 시스템을 넣을지는 개발자가 신중히 정하라고 적는다. 그래서 Spring Boot는 readiness 그룹에 외부 검사를 기본으로 넣지 않는다.

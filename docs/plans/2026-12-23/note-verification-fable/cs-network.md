@@ -820,7 +820,7 @@
 
 ## 묶음 09 (2026-12-23) — 42 ~ 46
 
-기준: `origin/main` a6b11ef7(작업 트리의 앞선 커밋 feca15ab 위에서). 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 사실이 틀린 곳은 찾지 못했다 — 이 묶음에서 나온 것은 거의 낡음이다(인터넷 초안의 판 둘 · TLS 1.3 의 정본 · 그 사이 고쳐진 원고를 가리키던 줄 · 옮겨 간 문서 주소). 46 의 실험 일곱은 Docker 와 JDK 21 이 필요해 다시 돌리지 못했고, 출력과 "관찰" 줄 · 정답의 수를 맞대어 읽었다.
+기준: `origin/main` a6b11ef7(작업 트리의 앞선 커밋 feca15ab 위에서). 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 사실로 고친 곳은 하나다(46 의 재시작 조건) — 이 묶음에서 나온 것은 거의 낡음이다(인터넷 초안의 판 둘 · TLS 1.3 의 정본 · 그 사이 고쳐진 원고를 가리키던 줄 · 옮겨 간 문서 주소). 46 의 실험 일곱은 Docker 와 JDK 21 이 필요해 다시 돌리지 못했고, 출력과 "관찰" 줄 · 정답의 수를 맞대어 읽었다.
 
 ### 42-large-file-upload-patterns
 
@@ -895,17 +895,18 @@
 |---|---|---|---|---|
 | `2-summary.md`:129 | 낡음 | "원고 §3 분배 표의 Least Connections '함정' 칸에 있는 "일반적으로 가장 무난한 기본값"은 함정이 아니라 평가이고, 근거도 없다. … 원고가 다음 줄에 쓴 "새로 뜬 서버로 쏠림"…" → "… 칸에는 예전에 "…"이라고 적혀 있었다. 함정이 아니라 평가였고 근거도 없어서 지금은 고쳐져 있다. … 원고가 지금 그 칸에 적은 "새로 뜬 서버로 쏠림"…" | 원고 `cs/systems/server-design/02-request-path.md` 의 그 칸은 지금 "새로 뜬 서버로 쏠림(아래) · 짧은 HTTP 세션엔 잘 맞지 않음(HAProxy 문서) · 동시 처리 수가 적으면 차이를 못 냄"이다 — 그 낱말은 저장소의 기록에서 한 번 들어왔다가 고침 커밋에서 빠졌다. 정리 글은 없는 글귀를 "있는"이라고 가리키고 있었다 | 고침 |
 | `2-summary.md`:303 | 질문정답 | "liveness·readiness·startup의 뜻은 원고 §3 표를 본다." 뒤에 "startup probe는 기동이 오래 걸리는 앱에 둔다. 이것이 성공할 때까지 liveness·readiness 검사는 시작되지 않는다(probe 문서)."를 더함 | 질문 9 가 셋에 각각 무엇을 넣는지 묻고 정답이 startup 을 이렇게 답하는데, 정리 글에는 startup 의 뜻이 없었다. Kubernetes 문서 "If a startup probe is configured, Kubernetes does not execute liveness or readiness probes until the startup probe succeeds" · "useful for Pods that have containers that take a long time to come into service" | 고침 |
+| `2-summary.md`:304 | 사실 | "재시작은 liveness 실패 때 일어난다" → "재시작은 liveness나 startup이 실패할 때 일어난다" — 윗줄에 startup 의 뜻을 더하고 나니 startup 의 실패는 재시작을 부르지 않는 것처럼 읽혔다 | Kubernetes 문서 "If the startup probe fails, the kubelet kills the container, and the container is subjected to its restart policy" <https://kubernetes.io/docs/concepts/workloads/pods/probes/> | 고침 |
 | `2-summary.md`:744 | 낡음 | 근거 목록의 Kubernetes 주소 `…/docs/concepts/configuration/liveness-readiness-startup-probes/` → `…/docs/concepts/workloads/pods/probes/` | 옛 주소가 301 로 새 주소에 넘긴다. 글의 제목과 글이 옮긴 대목은 새 자리에 그대로 있다 <https://kubernetes.io/docs/concepts/workloads/pods/probes/> | 고침 |
 | `2-summary.md`:335 · 750 | 이해 | 실험 3 의 관찰은 "합계를 확인한 4회 모두 89건", 실험 목록은 "deep·reject 3회"라고 적는다 | 어느 수가 맞는지 실험을 다시 돌려야 알 수 있다(Docker · JDK 21). 실험 기록이라 고치지 않았다 — 다른 실험처럼 "3회 + 점검 재실행 1회"일 수 있다 | 확인하지 못함 |
 | `2-summary.md`:128 · 735 | 사실 | 글이 단 `[?]`(Mitzenmacher 의 원 논문 서지 · Karger 외 STOC 1997 원문) | 글도 열지 못했다고 적었다. 이번에도 Envoy · HAProxy 문서의 인용까지만 확인했다 | 확인하지 못함 |
 
 문장 다듬기: 0줄.
 
-갈래별 수: 사실 0 · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
 
 ### 묶음 09 의 합과 검사
 
-- 합: 사실 0 · 질문정답 2 · 낡음 5 · 이해 3 · 문장 2 · 구조 제안 0 · 확인하지 못함 7. 질문의 글은 한 곳도 고치지 않았다. 정답 파일도 고친 곳이 없다(고친 곳이 모두 `2-summary.md`).
+- 합: 사실 1 · 질문정답 2 · 낡음 5 · 이해 3 · 문장 2 · 구조 제안 0 · 확인하지 못함 7. 질문의 글은 한 곳도 고치지 않았다. 정답 파일도 고친 곳이 없다(고친 곳이 모두 `2-summary.md`).
 - 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(42 · 45 는 10, 43 · 44 · 46 은 9)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
 
