@@ -288,3 +288,55 @@
 ### 출처 대조
 
 다른 워커가 2026-12-23 에 정리 글 · 정답 글 · 단계 학습의 사실을 불릿과 표의 줄로 세어 약 230줄(글끼리 되풀이된 것 포함) 대조했다. POSIX.1-2024 의 XCU 2장 · XBD 3장, Bash Reference Manual(5.3)은 원문을 새로 받았고 이 PC의 `man bash` · `man dash` 를 다시 읽었다. 정리 글의 영문 인용은 원문과 글자가 같았다(패턴 표기법의 인용 하나는 줄임표로 이은 것을 둘로 나눴다). 글에 실린 스크립트 열(`e1` ~ `e8` · `e1b` · `e8b`)은 글에서 뽑아 적힌 셸마다 다시 돌려 출력이 같음을 보았고, 이름만 적은 실험과 바꾼 질문의 답은 같은 내용의 명령을 새로 써서 확인했다. 정리 글에서 고친 것은 여덟이다. (1) dash 가 bash 의 꼴에서 "스크립트 전체를" 끝내고 첫 `echo` 도 돌지 않는다는 풀이가 틀렸다 — 그 꼴이 든 줄에서 끝나고 앞줄은 이미 돈다(실험의 첫 `echo` 에 그 꼴이 들어 있었을 뿐이다). 질문 5번 · 정답 5번 · 단계 학습 Q5 도 함께 고쳤다. (2) 명령 앞에 붙은 대입이 남지 않는다는 규칙을 특수 내장 명령도 함수도 아닌 명령으로 좁혔다(`g=hi :` 는 dash 와 `bash --posix` 에서 남는다 — 정답 1번 · 단계 학습 Q1 도). (3) `#` · `%` 의 패턴이 "경로 이름 확장의 패턴"이라던 것을 같은 표기법으로 고치고, 여기서는 `*` 가 `/` 에도 맞는다는 차이를 더했다(표의 줄 · 정답 4번도). (4) 없음과 빈 값을 구분하는 길이 (3)절의 꼴"만"이라던 것을 풀었다(bash 의 `[ -v ]` 도 있다). (5) 변수를 바꾸는 것이 `:=` 하나뿐이라던 문장에 콜론 없는 `=` 를 더했다. (6) 연관 배열의 열쇠가 "아무 문자열"이라던 것에서 빈 글을 뺐다. (7) `local` · `readonly` 의 `-A` 를 더했다. (8) `${#k}` 의 6 이 바이트 수와 같다는 것을 더했다(질문 9번의 힌트가 묻는데 글에 없었다). 단계 학습에서는 셋째 칸이 남긴 걸음이나 답을 미리 주던 둘째 칸 힌트 둘(Q7 · Q9)과 결론을 주던 (7)절의 읽기 전 질문을 고쳤다. 남은 약한 곳 — `:?` 의 종료 상태 1 · 2 와 dash 의 글자 세기, 빈 열쇠의 오류는 실행 결과에 기댄다. bash 5.3 과 다른 셸은 돌리지 않았다.
+
+## 06-functions-subshells-and-scope — 함수 · 서브셸 · 범위 (2026-12-23)
+
+### 범위
+
+- 줄이 도는 세 자리(지금의 셸 · 서브셸 · 자식 프로세스)의 문법: 함수의 정의와 위치 매개변수 · 종료 상태 · 함수가 지금의 셸에서 돌아 변수가 전역인 것 · `local` 과 동적 범위 · `( )` 와 `{ }` · 서브셸이 생기는 네 자리(괄호 · 명령 치환 · 파이프라인 · `&`)와 `$$` · `export` 속성과 자식 프로세스가 받는 것 · 실행과 `.` 의 차이 · 함수가 값을 돌려주는 세 길(종료 상태 · 출력 · 변수).
+- 파일: `1-question.md`(9문항) · `2-summary.md`(420줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 README 의 주제 목록에 06번 줄을 더했다.
+- 07 · 08번 주제는 아직 쓰이지 않았다(이 글은 "07번 주제 · 08번 주제"라고 글로만 가리키고 링크는 걸지 않았다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `issue/` 에서 서브셸 · subshell · `local` · `export` · `BASHPID` · `lastpipe` 를 찾았다. 셸 갈래 밖에서 서브셸을 설명한 글은 없었다(`issue/shell` 의 카드와 `issue/cross-cutting` 의 정답 두 편이 낱말만 쓴다).
+- 같은 갈래가 이미 다룬 것은 다시 쓰지 않고 가리켰다: 파이프 뒤의 `while` 에서 변수가 사라지는 실험과 표준의 허락(04번 (5)절 — 여기서는 `read` 한 줄과 `lastpipe` 만) · `{ …; } > 파일`(04번 (7)절) · 명령 앞의 대입이 그 명령에만 가는 것과 함수마다의 위치 매개변수(05번 (1) · (8)절) · `local x=$(cmd)` 가 종료 상태를 가리는 것(03번 (2)절) · 함수가 내장 명령과 파일을 가리는 찾는 차례(01번 — 이 글에 다시 적지 않았다).
+- 프로세스를 만들고 환경을 건네는 커널 쪽은 `cs/os/05-fork-exec-wait` 를 가리켰다.
+- 함수와 서브셸 안에서의 `set -e` 는 07번, 서브셸의 `trap` 과 `&` 로 띄운 작업을 기다리는 일은 08번의 몫이라 한 줄씩만 두었다.
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- POSIX.1-2024(Issue 8) XCU 2장 — 2.5.2 Special Parameters(서브셸의 `$`) · 2.5.3 Shell Variables(환경에서 온 변수의 export 표시) · 2.9.1.2 Variable Assignments(함수 앞의 대입에서 정하지 않은 셋) · 2.9.1.4 Command Search and Execution(1b 의 이름 표에 `local` · `source`) · 2.9.4.1 Grouping Commands · 2.9.5 Function Definition Command · 2.13 Shell Execution Environment(환경의 목록 · 유틸리티가 받는 것 · 서브셸) · 2.15 의 `dot` · `exit` · `export` · `return` · `set -a`. <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
+- 같은 표준 XBD 8.1 Environment Variable Definition. <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html>
+- 같은 표준 XRAT C.2.9.5(함수가 지금의 환경에서 돌게 된 까닭 · 지역 변수가 초안에서 빠진 까닭). <https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xcu_chap01.html>
+- 이 PC의 `man bash`(GNU Bash 5.2) — Shell Function Definitions · FUNCTIONS(지금의 셸에서 돈다 · 동적 범위) · COMMAND EXECUTION ENVIRONMENT · ENVIRONMENT · `local` · `export` · `.`/`source` · `BASHPID` · `BASH_SUBSHELL` · `lastpipe`. 글의 bash 인용은 모두 여기서 글자 대조했다.
+- Bash Reference Manual(Edition 5.3 · 2025-05-18) — 절 번호(3.3 · 3.7.3 · 3.7.4)를 확인하는 데만 썼다. <https://www.gnu.org/software/bash/manual/bash.html>
+- 이 PC의 `man dash`(0.5.12) — Functions(`local` 이 바깥의 값을 물려받는다 · 동적 범위).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: bash 5.2.21(1)-release · dash 0.5.12-6ubuntu5 · Ubuntu 24.04.5 LTS · `LC_ALL=C`. 스크립트마다 bash · dash · `bash --posix` 세 가지로 돌렸다. 스크립트 안의 `sh` 는 dash 다.
+- 돌린 것: 함수의 인자와 종료 상태(`e1`) · 지금의 셸에서 도는 함수(`e2`) · `local`(`e3`) · `( )` 와 `{ }`(`e4`) · 서브셸이 생기는 자리(`e5`) · `$$` · `BASHPID` · `BASH_SUBSHELL` · `lastpipe`(`e5b`) · 치환 안의 `exit`(`e5c`) · `export`(`e6`) · 실행과 `.`(`e7`) · 값을 돌려주는 길(`e8`) · 함수 앞의 대입(`v-prefix`) · 틀리는 자리(`v-pitfalls`) · `function` 예약어 · `export -f` · `export -n` · `set -a` · `env -i` · `declare -g` · 함수 안의 `declare` · `local` 뒤의 `unset`(`v-more`) · 정의 전에 부르기 · dot 스크립트의 `return` · 나중에 붙인 `export` · 괄호 몸통 함수 · 불린 함수의 대입 · `python3` 이 받는 환경(`v-more2`) · `source`(`v-source`) · 단계 학습의 바꾼 질문에 적은 답 여덟(`v-study`).
+- 글의 출력은 틀 파일의 자리표를 실행 결과로 채워 만들었다(손으로 옮기지 않았다).
+- 돌리지 않은 것: bash 5.2 밖의 판(5.3 · 4.x · macOS 의 3.2) · zsh · ksh(함수가 따로의 범위를 갖는 `function` 꼴) · busybox sh · bash 의 `localvar_inherit` · `local -` · `FUNCNEST` · 대화형 셸(작업 제어가 켜진 곳에서의 `lastpipe`).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 넣으면 좋은 한 줄이다.
+
+- `languages/shell/syntax/04-pipes-redirection-and-file-descriptors/2-summary.md` (5)절 끝의 "서브셸은 06번 주제가 다룬다" · 들머리의 "06번 주제로" · 용어 풀이의 "(06번 주제)" — 글자만 있고 링크가 없다. `../06-functions-subshells-and-scope/2-summary.md` 로 건다.
+- `languages/shell/syntax/05-variables-arrays-and-parameter-expansion/2-summary.md` 들머리의 "(`local` · `export`)는 06번 주제로" 와 (8)절 끝의 "— 06번 주제" — 같은 링크.
+- `languages/shell/syntax/03-exit-status-and-conditionals/2-summary.md` (2)절의 `local z=$(false)` 풀이 — `local` 자체는 이 주제 (3)절.
+- `cs/os/05-fork-exec-wait/2-summary.md` 의 "작업 디렉터리·환경 변수·권한을 바꾼다" 줄 아래 또는 관련 자료 — "셸에서 무엇이 환경으로 건네지는가(`export`)와 서브셸은 `languages/shell/syntax/06-functions-subshells-and-scope`".
+- `issue/shell/quoting-expansion-layers/2-summary.md` 의 dotenv 를 `source` 하는 대목 — 실행과 `.` 의 차이는 이 주제 (7)절.
+
+### 확인하지 못한 것
+
+- 함수 앞의 대입이 함수 뒤에 남지 않는 것 · `return 300` 의 44 와 300 · 함수 밖의 `local` 뒤에 bash 가 계속 도는 것은 실행 결과에만 기댄다. 매뉴얼에서 그 수와 진행을 적은 문장은 찾지 않았다(44 가 300 을 256 으로 나눈 나머지와 같다는 풀이는 글에 적지 않았다).
+- 웹의 Bash Reference Manual 은 5.3 이다. 5.3 에서 `local` · `lastpipe` · 함수 앞 대입의 동작이 5.2 와 같은지는 돌려 보지 않았다.
+- "서브셸이 프로세스인가"는 글에서 판정하지 않았다. 표준은 서브셸 환경이라고만 적고 bash 매뉴얼은 "A subshell is a copy of the shell process" 라고 적는다 — 커널 쪽은 `cs/os/05` 로 넘겼다.
+- ksh 의 `function 이름 { }` 꼴이 정적 범위에 가까운 지역 변수를 갖는다는 것은 XRAT 의 "other than the KornShell" 한 구절로만 보았고 글에 적지 않았다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0 — 절 이름이 정리 글의 제목과 같은지도 이 함수가 본다) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 영문 인용 스물넷과 받은 원문의 글자 대조(매뉴얼의 줄 나눔 붙임표는 이어 붙여 대조)는 따로 대조했다.
+- 갈래 README 의 05번 줄에 있는 링크 `../02-quoting-and-expansion-order/` 는 README 의 자리에서 보면 한 단계 위를 가리켜 닿지 않는다(06번 줄은 `04-…/` 꼴로 적었다). 앞선 줄이라 고치지 않았다.
