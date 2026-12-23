@@ -149,6 +149,7 @@ CheckCsvW.java:4: error: cannot find symbol
 
 - 전달 클래스는 한 번 만들어 재사용할 수 있다. Kotlin은 `class Derived(b: Base) : Base by b`로 컴파일러가 전달 메서드를 만들어 준다(Kotlin 문서 "requiring zero boilerplate code").
 - *SELF 문제*: 감싸인 객체가 자기 자신(`this`)을 바깥에 넘기면(콜백 등록 등), 그 뒤의 호출은 래퍼를 거치지 않는다. Kotlin 문서도 "members overridden in this way do not get called from the members of the delegate object"라고 적는다.
+  - 이름은 Lieberman(OOPSLA '86)의 글에서 왔다. 그 글의 위임은 요청을 넘길 때 **처음 요청을 받은 객체도 함께 넘긴다**("whenever a message is delegated, it must also pass along the object that originally received the message"). 그러면 넘겨받은 쪽의 자기 호출이 처음 받은 객체로 돌아온다. 자바의 래퍼는 그 객체를 넘기지 않아, 감싸인 객체 안의 `this`는 래퍼가 아니라 감싸인 객체 자신이다. 엄밀히 가르면 이 노트의 래퍼는 위임이 아니라 전달이고, SELF 문제는 그 차이에서 나온다.
 
 ### 실험 D: 콜백에 `this`를 등록하는 부품을 감쌌을 때
 
@@ -316,6 +317,7 @@ git log --numstat --format='%h %s' -- 'src/main/java/*Base*.java' | head -40
   - Wikipedia "Design Patterns"(GoF 책 요약 — white-box/black-box 재사용 용어, 2차 출처) <https://en.wikipedia.org/wiki/Design_Patterns>
   - L. Mikhajlov, E. Sekerinski, "A study of the fragile base class problem", ECOOP'98, LNCS pp.355–382. doi:10.1007/BFb0054099
   - A. Snyder, "Encapsulation and inheritance in object-oriented programming languages", OOPSLA '86, pp.38–45. doi:10.1145/28697.28702
+  - H. Lieberman, "Using Prototypical Objects to Implement Shared Behavior in Object Oriented Systems", OOPSLA '86, pp.214–223. doi:10.1145/28697.28718 — 위임의 뜻과 "The SELF Problem" <https://web.media.mit.edu/~lieber/Lieberary/OOP/Delegation/Delegation.html>
   - OpenJDK jdk21u `src/java.base/share/classes/java/util/AbstractCollection.java`(`addAll`·`@implSpec`), `HashSet.java` <https://github.com/openjdk/jdk21u>
   - Fowler refactoring.com 카탈로그 "Replace Superclass with Delegate" <https://refactoring.com/catalog/replaceSuperclassWithDelegate.html> · "Replace Subclass with Delegate" <https://refactoring.com/catalog/replaceSubclassWithDelegate.html>
   - JEP 409 Sealed Classes(JDK 17) <https://openjdk.org/jeps/409>
