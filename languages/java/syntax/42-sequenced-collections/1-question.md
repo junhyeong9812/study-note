@@ -1,14 +1,5 @@
 # java/syntax/42 — `SequencedCollection` (21): 순서 있는 컬렉션의 공통 API — 질문
 
-## 예시 데이터
-
-여러 문항이 이 데이터를 쓴다.
-
-```java
-List<String> list = new ArrayList<>(List.of("a", "b", "c"));
-LinkedHashMap<String,Integer> lhm = new LinkedHashMap<>();  // {a=1, b=2, c=3}
-```
-
 ## 질문
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
