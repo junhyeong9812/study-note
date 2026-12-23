@@ -130,7 +130,7 @@ Arrays.sort(buf, 0, k);
 // 같은 값 c개가 연속이면 c(c-1)/2쌍
 ```
 
-(실험, 시뮬레이션: `SplittableRandom` 시드 1·2·3, 32비트는 k마다 400회·48/64비트는 4회 반복, OpenJDK 21.0.12 Temurin 컨테이너 `--network none --cpus=2 -Xmx600m`, 2026-10-07. 아래는 시드 1, 다른 시드의 값은 출력 아래 관찰에)
+(실험, 시뮬레이션: `SplittableRandom` 시드 1·2·3, 32비트는 k마다 400회·48/64비트는 4회 반복, OpenJDK 21.0.12 Temurin 컨테이너 `--network none --cpus=2 -Xmx600m`, 2026-10-07. 아래는 시드 1, 다른 시드의 값은 일부만 출력 아래 관찰에)
 
 ```text
 bits=32 k=10,000 trials=400 seed=1 | sim P(>=1)=0.010 exact=0.01157 approx=0.01157 | sim pairs/trial=0.010 expected=0.0116
