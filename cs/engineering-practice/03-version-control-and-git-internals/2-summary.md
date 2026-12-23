@@ -266,7 +266,7 @@ SHA-256 2cf8d83d9ee29543b34a87727421fdecb7e3f3a183d337639025de576db9ebb4
 ```
 
 - `git hash-object`(SHA-1 저장소)·SHA-256 저장소의 결과와 같다.
-- 바이트 수는 **문자 수가 아니라 바이트 수**다. 한글 파일이면 UTF-8 바이트로 센다.
+- 헤더에 넣는 크기는 **문자 수가 아니라 바이트 수**다. 한글 파일이면 UTF-8 바이트로 센다.
 
 ### 2. 공유 브랜치의 이력은 고쳐 쓰지 않는다 — 꼭 해야 하면 조건부로
 
@@ -337,7 +337,7 @@ unreachable commit 0fdcdacc757e919a3a2171b5e38ecb19c77a28ba
 ```
 
 - **현상**: 어제 병합된 동료의 수정이 `main`에서 사라졌다. 새로 클론한 사람은 그 커밋을 아예 받지 못한다.
-- **보이는 형태**: push 출력의 `+ 0fdcdac...ef56ee6 main -> main (forced update)`. 동료 쪽 `git status`가 `[ahead 1, behind 1]`.
+- **보이는 형태**: push 출력의 `+ 0fdcdac...ef56ee6 main -> main (forced update)`. 동료 쪽 `git status -sb`가 `[ahead 1, behind 1]`(옵션 없는 `git status`는 같은 상태를 "have diverged"로 적는다).
 - **원인**: fast-forward가 아닌 갱신을 `--force`로 밀었다. 원격은 bare라 reflog가 없다. 도달 불가가 된 커밋은 새 클론에 전달되지 않는다.
 - **대처**
   - 커밋을 아직 가진 사람(작성자 로컬 브랜치·reflog, 또는 fetch만 해 둔 사람의 `origin/main` reflog)이 다시 push하거나 병합한다.
@@ -372,7 +372,7 @@ unreachable commit 0fdcdacc757e919a3a2171b5e38ecb19c77a28ba
 
 - **현상**: `git reset --hard origin/main` 뒤 로컬 커밋이 안 보인다.
 - **원인**: 커밋이 지워진 게 아니라 이름표가 옮겨졌다. 객체는 남아 있고 reflog가 가리킨다.
-- **대처**: `git reflog`에서 ID를 찾아 `git reset --hard HEAD@{1}` 또는 `git branch rescue <id>`. 실험에서 `HEAD@{1}`로 `bob: fix`를 되살렸다. 기본 만료(도달 불가 reflog 30일, 객체 prune 2주 유예) 안에 해야 한다.
+- **대처**: `git reflog`에서 ID를 찾아 `git reset --hard HEAD@{1}` 또는 `git branch rescue <id>`. 실험에서 `HEAD@{1}`로 `bob: fix`를 되살렸다. 기본 만료(도달 불가 reflog 30일, 객체 prune 2주 유예) 안에 해야 한다. 커밋한 적 없는 작업 트리 변경은 참조가 가리킨 적이 없어 reflog에 없다. `reset --hard`로 날리면 이 방법으로는 되살리지 못한다.
 
 ## 핵심 문장
 
@@ -399,7 +399,7 @@ unreachable commit 0fdcdacc757e919a3a2171b5e38ecb19c77a28ba
   - git 문서(2.43 설치본 man·git-scm.com/docs): git-push(`--force-with-lease`, `--force-if-includes`, 백그라운드 fetch 경고), merge-strategies(`ort` 기본, 가상 merge base, `-s ours` vs `-X ours`, `recursive`는 v2.50.0부터 별칭), git-merge "HOW CONFLICTS ARE PRESENTED"(diff3·zdiff3), git-gc(`gc.reflogExpire` 90일·`gc.reflogExpireUnreachable` 30일·`gc.pruneExpire` 2주), git-config `core.logAllRefUpdates`(bare 기본 false), git-init `--object-format`
   - git 릴리스 노트: 2.13.0(충돌 탐지 SHA-1 기본), 2.29.0(SHA-256 지원 실험적, 상호 운용 없음), 2.30.0(`--force-if-includes`), 2.34.0(`ort` 기본), 2.35.0(zdiff3), 2.36.0(`--remerge-diff`) — `/usr/share/doc/git/RelNotes/`
   - SWE@G 16장 "Version Control and Branch Management"(Titus Winters) — source of truth, one-version rule <https://abseil.io/resources/swe-book/html/ch16.html>
-  - SWEBOK v4 Software Configuration Management KA(장 번호 `[?]`)
+  - SWEBOK v4 8장 Software Configuration Management(장 번호는 IEEE CS 페이지 <https://www.computer.org/education/bodies-of-knowledge/software-engineering> 의 장별 웨비나 목록으로 확인)
 - 실험 목록(모두 일회용 저장소, author `Example <ex@example.invalid>`, 커밋 날짜 고정, git 2.43.0 / Ubuntu 호스트)
   - 객체 열기·해시 재계산·같은 내용 공유·바뀐 경로만 새 객체(5 → 9개)·커밋 해시 재계산·SHA-256 저장소
   - Java `MessageDigest`로 블롭 ID 재계산(eclipse-temurin:21-jdk, `--network none`)
