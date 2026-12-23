@@ -12,6 +12,7 @@
 접수 도장은 한 번 찍히면 다시 찍지 않는다.
 JPA Auditing 도 똑같은 구조다.
 엔티티가 처음 저장될 때 생성 시각과 생성자를 채우고, 변경이 감지되어 UPDATE 가 나갈 때 수정 시각과 수정자를 채운다.
+다만 Spring Data 의 기본 설정(`modifyOnCreate = true`)에서는 처음 저장될 때 수정 시각과 수정자 칸에도 같은 값이 함께 들어간다.
 
 | 비유 | 실체 |
 |---|---|
@@ -27,9 +28,11 @@ JPA Auditing 도 똑같은 구조다.
   new Post(...)          save / persist              필드 변경 → 커밋
  ┌──────────────┐      ┌──────────────────┐       ┌──────────────────┐
  │ createdAt=∅  │ ───▶ │ createdAt = 지금  │ ───▶  │ createdAt  그대로 │
- │ createdBy=∅  │      │ createdBy = 사용자│       │ updatedAt = 지금  │
- │ updatedAt=∅  │      │                   │       │ updatedBy = 사용자│
+ │ createdBy=∅  │      │ createdBy = 사용자│       │ createdBy  그대로 │
+ │ updatedAt=∅  │      │ updatedAt = 지금  │       │ updatedAt = 지금  │
+ │ updatedBy=∅  │      │ updatedBy = 사용자│       │ updatedBy = 사용자│
  └──────────────┘      └──────────────────┘       └──────────────────┘
+   (가운데 칸의 updatedAt · updatedBy 는 기본 설정 modifyOnCreate = true 일 때)
 ```
 
 ## 이 주제가 답하려는 질문
@@ -65,6 +68,7 @@ class JpaAuditingConfig          (이것이 없으면 @CreatedDate 등은 그냥
 엔티티 생명주기 이벤트            AuditingEntityListener 가 하는 일
 ──────────────────────          ────────────────────────────────
 persist 직전          ─────▶    @CreatedDate · @CreatedBy 칸 채움
+                                (기본 설정에서는 @LastModifiedDate · @LastModifiedBy 칸도 함께)
 UPDATE 직전(변경 감지)  ─────▶    @LastModifiedDate · @LastModifiedBy 칸 채움
 ```
 
@@ -234,7 +238,7 @@ abstract class Base {
 ### 8. 익명 사용자가 `"SYSTEM"` 으로 걸러진다고 믿는다
 
 원본의 주장 → 인증되지 않은 요청은 `authentication == null || !isAuthenticated()` 로 걸러 `"SYSTEM"` 으로 기록한다.
-왜 의심스러운가 → Spring Security 의 익명 인증이 켜져 있으면 로그인 안 한 요청에도 익명 인증 객체가 들어가고, 그 객체의 `isAuthenticated()` 가 `true` 일 수 있다 — 그러면 `"SYSTEM"` 이 아니라 익명 사용자 이름이 기록된다 (확인 필요).
+왜 의심스러운가 → Spring Security 의 익명 인증이 켜져 있으면 로그인 안 한 요청에도 익명 인증 객체(`AnonymousAuthenticationToken`)가 들어가고, 이 객체는 만들어질 때 `isAuthenticated()` 가 `true` 로 맞춰진다 — 그러면 `"SYSTEM"` 이 아니라 익명 사용자 이름(필터의 기본값은 `anonymousUser`)이 기록된다.
 
 ### 9. 원본 예제를 한 파일에 그대로 넣는다
 
@@ -267,7 +271,7 @@ Java 는 `public` 최상위 클래스를 파일 하나에 하나만 허용하므
 ## 핵심 문장
 
 1. **`@EnableJpaAuditing` (스위치)와 `AuditingEntityListener` (리스너)가 둘 다 있어야 감사 필드가 채워진다.**
-2. **`@CreatedDate` · `@CreatedBy` 는 최초 persist 때, `@LastModifiedDate` · `@LastModifiedBy` 는 변경 감지로 UPDATE 가 날 때 채워진다.**
+2. **`@CreatedDate` · `@CreatedBy` 는 최초 persist 때, `@LastModifiedDate` · `@LastModifiedBy` 는 변경 감지로 UPDATE 가 날 때(기본 설정에서는 최초 persist 때도) 채워진다.**
 3. **「누가」 는 `AuditorAware` 빈이 공급하고, 보통 Spring Security 의 `SecurityContext` 에서 꺼낸다.**
 4. **`@MappedSuperclass` 베이스를 상속시키면 모든 엔티티의 감사 필드가 일관된다 — 필요에 따라 시간용 · 시간+사용자용으로 나눈다.**
 5. **Spring Data 없이도 JPA 표준 `@PrePersist` / `@PreUpdate` 로 시각은 직접 채울 수 있다.**
@@ -301,7 +305,7 @@ Java 는 `public` 최상위 클래스를 파일 하나에 하나만 허용하므
 
 ## 더 들어가면
 
-- Spring Data 의 기본 설정에서는 최초 저장 때 `@LastModifiedDate` · `@LastModifiedBy` 도 생성 값과 같이 채워진다고 알려져 있다. `@EnableJpaAuditing(modifyOnCreate = false)` 로 끌 수 있다 (확인 필요).
+- Spring Data 의 기본 설정(`modifyOnCreate = true`)에서는 최초 저장 때 `@LastModifiedDate` · `@LastModifiedBy` 도 생성 값과 같이 채워진다. `@EnableJpaAuditing(modifyOnCreate = false)` 로 끌 수 있다.
 - 시각을 어디서 얻을지 바꾸려면 `@EnableJpaAuditing(dateTimeProviderRef = "...")` 로 `DateTimeProvider` 빈을 지정할 수 있다 — 테스트에서 시각을 고정할 때 쓴다 (확인 필요).
 - 원본은 `BaseTimeEntity` 와 그 자식 `BaseEntity` 양쪽에 같은 리스너를 붙였다. 부모에 붙인 리스너는 자식에게도 적용되므로 한쪽은 중복일 수 있다 — 구현체가 같은 리스너를 두 번 부르는지는 따로 확인해야 한다 (확인 필요).
 - `@CreatedDate` 는 `LocalDateTime` 외에 `Instant` · `Long` 등 다른 시각 타입도 받는다고 알려져 있다 (확인 필요).
