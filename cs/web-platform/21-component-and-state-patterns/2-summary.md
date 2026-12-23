@@ -171,7 +171,7 @@ function fetchQuery(key, fn) { let e = qc.get(key); if (!e) { e = { data: undefi
 - ① store: 행 렌더는 0이었지만 스크립트 시간은 local보다 컸다(144~183ms). 변경마다 구독자 1000개의 선택자(`getSnapshot`)를 실행해 비교하기 때문이다. 선택자 구독은 렌더를 막지만 공짜는 아니다.
 - ① 이벤트 지속은 세 방식 모두 80~120ms였다(사실 점검 재실행: global 104~112, local 64~112, store 96~144ms — 범위가 겹쳐 방식 간 차이로 읽기 어렵다. 행 렌더 수·②·③·④ 출력은 재실행과 같았다). 이 페이지에서는 입력 뒤 프레임 처리 비용이 커서 차이가 작게 나타났다(Event Timing은 8ms 단위로 반올림된다). 입력 지연과의 관계는 18번에서 더 크게 다룬다.
 - ② state로 복사한 쪽은 첫 값(1000)에 멈췄다. `useState`의 인자는 첫 렌더에만 쓰인다.
-- ③ 요청 수 4 = 각자 fetch 2 + 키 캐시 1(두 컴포넌트가 진행 중 promise를 공유) + 전역 복사 1. 이름을 바꾸고 `invalidate`하자 키 캐시는 1번 다시 가져와 둘 다 새 이름을 보였다. 전역 복사본은 아무도 무효화하지 않아 옛 이름이 남았다.
+- ③ 요청 수 4 = 각자 fetch 2 + 키 캐시 1(두 컴포넌트가 진행 중 promise를 공유) + 전역 복사 1. 이름을 바꾸고 `invalidate`하자 키 캐시는 1번 다시 가져와 둘 다 새 이름을 보였다. 전역 복사본은 아무도 무효화하지 않아 옛 이름이 남았다. "각자 fetch" 컴포넌트 둘은 `useEffect(…, [])`로 마운트 때 한 번만 가져오는 코드라 무효화 신호를 받지 않는다(이 값은 출력에 싣지 않았다 — 코드로 판단).
 
 ④ 제어 전환 경고(개발 빌드). `value`가 `undefined`로 시작해 입력 뒤 문자열이 되는 입력창, 그리고 `onChange` 없이 `value`만 준 입력창:
 
@@ -233,7 +233,7 @@ function Editor({ initialText }: { initialText: string }) {
 
 ### 4. 진단
 
-- React DevTools Profiler: "Highlight updates when components render"로 입력 한 번에 번쩍이는 범위를 본다.
+- React DevTools: 설정(General)의 "Highlight updates when components render"를 켜고 입력 한 번에 번쩍이는 범위를 본다.
 - 렌더 카운터(`window.__renders++`)와 CDP `ScriptDuration` 증가분(실험 ①의 방법).
 - Network 패널에서 같은 API가 한 화면에 몇 번 불리는지(실험 ③의 4회).
 - 개발 빌드 콘솔의 제어·비제어 경고(실험 ④).
@@ -257,7 +257,7 @@ function Editor({ initialText }: { initialText: string }) {
 ### 3. 전역 스토어 하나 변경에 전 트리 재렌더 → 입력 지연 (⚠ 커리큘럼)
 
 - **현상**: 큰 목록 화면에서 검색창 타이핑이 끊긴다.
-- **보이는 형태**: Profiler에서 키 입력마다 목록 전체가 번쩍인다. 실험 ① global: 10글자에 행 렌더 10,000회, 스크립트 시간 217~251ms(local 72~80ms).
+- **보이는 형태**: React DevTools의 갱신 강조("Highlight updates when components render")를 켜면 키 입력마다 목록 전체가 번쩍인다. 실험 ① global: 10글자에 행 렌더 10,000회, 스크립트 시간 217~251ms(local 72~80ms).
 - **원인**: 자주 바뀌는 값(입력 중 글자)을 많은 컴포넌트가 읽는 Context·스토어 조각에 두었다. `memo`도 Context 구독은 막지 못한다.
 - **대처**: 입력 중 값은 로컬로 내린다. 공유가 필요하면 선택자 구독으로 필요한 조각만 읽게 한다(구독자 수에 비례하는 비교 비용은 남는다 — 실험 ① store). 재렌더 비용 자체는 18번.
 
