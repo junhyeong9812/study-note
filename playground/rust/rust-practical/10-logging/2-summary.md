@@ -64,7 +64,7 @@ Trace < Debug < Info < Warn < Error
 level >= min_level  →  true / false
 ```
 
-- `enum` 에 `PartialOrd` · `Ord` 를 derive 하면 변형(variant)을 **선언한 차례대로** 작은 것부터 큰 것이 된다.
+- `enum` 에 `PartialOrd` · `Ord` 를 derive 하면 변형(variant)이 **선언한 차례대로** 작은 것부터 큰 것이 된다(`Trace = 5` 처럼 변형에 값을 직접 매기면 그 값의 크기를 따른다 — 이 예제는 매기지 않는다).
 - 그래서 `Trace` 를 맨 위에, `Error` 를 맨 아래에 적으면 「덜 중요한 것 < 더 중요한 것」이 된다.
 - 문턱 판정은 정수 비교처럼 `level >= self.min_level` 한 줄로 끝난다.
 - `Display` 구현은 `"INFO "` · `"WARN "` 처럼 뒤에 공백을 붙여 다섯 글자로 맞춘다 — 줄마다 `[레벨]` 칸 너비가 같아져 눈으로 훑기 쉽다.
@@ -225,6 +225,7 @@ log_msg!(logger, Level::Debug, "http::server", "무시됨");          // 버려�
 ### 3. 접두사 일치는 이름 경계를 모른다
 `starts_with("db")` 는 `db::query` 뿐 아니라 `dbx::cache` 처럼 `db` 로 시작하는 엉뚱한 모듈에도 걸린다.
 `::` 경계를 따지지 않기 때문이다.
+실제 `env_logger` 도 접두사로 찾으므로 같은 일이 생긴다 — 문서의 예에서 `RUST_LOG=example` 은 `examples::and_more_examples` 에도 걸린다.
 
 ### 4. 버려질 메시지도 `format!` 비용은 낸다
 `log_msg!` 는 `format!` 으로 문자열을 만든 **뒤** `log` 를 부른다.
@@ -260,10 +261,10 @@ log_msg!(logger, Level::Debug, "http::server", "무시됨");          // 버려�
 | derive 한 `PartialOrd` · `Ord` 는 `enum` 변형을 선언 차례로 비교한다 | 언어 · 표준 라이브러리 문서 |
 | 지역 변수는 범위 끝에서 drop 되고, 안쪽 블록 변수가 먼저 drop 된다 | 언어 |
 | `Instant` 로 잰 걸린 시간의 값 | 실행 환경마다 다르다 — 보장 없음 |
-| `Duration` 의 `{:?}` 표기 꼴 | 표준 라이브러리의 `Debug` 구현 — `Debug` 꼴은 안정성을 약속하지 않는다(확인 필요) |
+| `Duration` 의 `{:?}` 표기 꼴 | 표준 라이브러리의 `Debug` 구현 — 표준 문서는 표준 라이브러리 타입의 `Debug` 꼴이 안정적이지 않고 뒤의 버전에서 바뀔 수 있다고 적는다(rustc 1.92 에서는 `1.5ms` · `42ns` 꼴) |
 | `RUST_LOG` 를 읽어 모듈별 레벨을 정하는 동작 | `env_logger` 크레이트(언어 아님) |
 | `tracing` 이 async 에 적합하다 | `tracing` 크레이트의 설계 · 원본 팁의 주장 |
-| 「처음 일치한 필터로 끝낸다」 | 이 문서의 손수 만든 `Logger` 구현일 뿐이다 — 실제 `env_logger` 의 규칙과 같다고 보장하지 않는다 |
+| 「처음 일치한 필터로 끝낸다」 | 이 문서의 손수 만든 `Logger` 구현일 뿐이다 — 실제 `env_logger` 의 규칙은 다르다(「더 들어가면」의 첫 줄) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -316,9 +317,10 @@ log_msg!(logger, Level::Debug, "http::server", "무시됨");          // 버려�
 
 ## 더 들어가면
 
-- 실제 `env_logger` 는 여러 지시어가 한 모듈에 걸리면 넣은 차례가 아니라 가장 구체적인(긴) 이름을 고른다고 알려져 있다(확인 필요).
-- 실제 `log` 의 `info!` 같은 매크로는 레벨을 먼저 확인한 뒤에야 메시지를 꾸민다고 알려져 있다 — 이 문서의 `log_msg!` 와 다른 점이다(확인 필요).
-- `log` 는 파사드라서 `env_logger` 같은 백엔드를 초기화하지 않으면 아무것도 찍히지 않는다(확인 필요).
-- `let _ = Span::new(..)` 처럼 이름 없이 `_` 에 받으면 값이 그 문장 끝에서 바로 drop 된다 — 스팬이 곧바로 끝나 버린다. `_span` 처럼 이름을 주어야 범위 끝까지 산다(확인 필요).
-- `tracing::info!(path = %req.path(), …)` 의 `%` 는 `Display` 로, `?user` 의 `?` 는 `Debug` 로 필드를 기록하는 표기다(확인 필요).
-- async 함수는 `.await` 마다 멈췄다 재개되므로, `tracing` 은 스팬에 들어가고 나오는 일을 재개 시점마다 다시 맞춰 준다(확인 필요).
+- 실제 `env_logger` 는 여러 지시어가 한 모듈에 걸리면 넣은 차례가 아니라 가장 긴 이름을 고른다 — 지시어를 이름 길이로 정렬해 두고 긴 것부터 접두사를 맞춰 본다. 그래서 `RUST_LOG=http=warn,http::auth=trace` 는 차례를 바꿔 적어도 `http::auth` 에 `trace` 가 걸린다.
+- 실제 `log` 의 `info!` 같은 매크로는 레벨을 먼저 확인한 뒤에야 메시지를 꾸민다(펼친 코드가 `lvl <= max_level()` 을 먼저 본다) — 이 문서의 `log_msg!` 와 다른 점이다.
+- `log` 는 파사드(로그를 남기는 쪽의 매크로만 주고 찍는 일은 다른 크레이트에 맡기는 얇은 층)라서 `env_logger` 같은 백엔드를 초기화하지 않으면 아무것도 찍히지 않는다. 또 `env_logger` 는 `RUST_LOG` 를 주지 않으면 `error` 레벨만 찍는다.
+- `let _ = Span::new(..)` 처럼 이름 없이 `_` 에 받으면 값이 그 문장 끝에서 바로 drop 된다 — 스팬이 곧바로 끝나 버린다. `_span` 처럼 이름을 주어야 범위 끝까지 산다(rustc 1.92 로 확인).
+- `tracing::info!(path = %req.path(), …)` 의 `%` 는 `Display` 로, `?user` 의 `?` 는 `Debug` 로 필드를 기록하는 표기다.
+- async 함수는 `.await` 마다 멈췄다 재개된다. `#[tracing::instrument]` 나 `.instrument(span)` 으로 스팬을 붙인 future 는 poll 될 때마다 스팬에 들어가고 멈출 때 나온다. 반대로 `span.enter()` 의 가드를 `.await` 너머까지 쥐고 있으면 기록이 틀어진다고 `tracing` 문서가 경고한다.
+- 「동작 방식 (6)」의 `.json()` 은 `tracing-subscriber` 의 `json` feature 를 켜야 쓸 수 있다. `#[tracing::instrument]` 는 함수의 인자를 `Debug` 로 기록하므로 인자 타입(`Request`)에 `Debug` 가 없으면 `skip(req)` 로 뺀다.
