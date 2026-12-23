@@ -120,7 +120,7 @@ safe  : 예외(user) 뒤 available=10 reserved=0 invariant=true
 ```
 
 - Meyer 1992: 동적 바인딩은 일을 하청 주는 것이고, 하청은 원청의 약속을 지켜야 한다. 하청이 사전조건을 강화하거나 사후조건을 약화하면 "fooling" 호출자가 된다.
-- Eiffel은 이를 문법으로 강제한다: 재정의에서 `require else`로 붙인 조건은 원래 사전조건과 **or**, `ensure then`은 원래 사후조건과 **and** 된다(Eiffel 문서). 그래서 재정의가 사전조건을 강화할 수 없다.
+- Eiffel은 이를 문법으로 강제한다: 재정의에서 `require else`로 붙인 조건은 원래 사전조건과 **or**, `ensure then`은 원래 사후조건과 **and** 된다(두 키워드의 꼴은 Meyer 1992 — "require else new_pre"·"ensure then new_post". Eiffel 문서는 `require else`와 or·and로 합쳐진다는 것을 적고, 사후조건 쪽 키워드는 "and then"이라고만 적는다). 그래서 재정의가 사전조건을 강화할 수 없다.
 - 자바에는 이 강제가 없다. LSP([22-solid](../22-solid/2-summary.md))가 같은 규칙을 원칙으로 말한다.
 
 ### 실험 B: 자바에서 하위 타입이 계약을 바꾸면
@@ -178,7 +178,7 @@ record Money(long won) {
 
 ## 쓰이는 자료구조·알고리즘
 
-- **호어 삼중항(Hoare triple)** `{P} S {Q}`(지금 쓰는 표기, Hoare 1969 원문은 `P {S} Q`): "P가 참일 때 S를 실행해 **끝난다면** Q가 참". 종료 자체는 따로 증명한다(부분 정확성). 사전조건 = P, 사후조건 = Q. Hoare 1969 "An axiomatic basis for computer programming". Meyer 1992도 클래스 불변식이 Hoare의 data invariant에서 왔다고 적는다.
+- **호어 삼중항(Hoare triple)** `{P} S {Q}`(지금 쓰는 표기. Hoare 1969 원문은 중괄호를 프로그램 쪽에 쳐 `P {Q} R`로 적었다 — 원문의 P가 사전조건, Q가 프로그램, R이 결과): "P가 참일 때 S를 실행해 **끝난다면** Q가 참". 종료 자체는 따로 증명한다(부분 정확성). 사전조건 = P, 사후조건 = Q. Hoare 1969 "An axiomatic basis for computer programming". Meyer 1992도 클래스 불변식이 Hoare의 data invariant에서 왔다고 적는다.
 - **불변식 검사 = 술어 평가**: `invariant()`는 객체 상태에 대한 불리언 함수. 공개 메서드 끝마다 평가하면 비용은 술어의 복잡도에 비례한다(예: 항목 합 검사는 O(항목 수)). 그래서 운영에서는 끄거나 가벼운 것만 남긴다.
 - **상태 기계의 가드**: 상태 전이의 사전조건이 가드다. "PAID에서만 refund 가능"은 `refund`의 사전조건이자 상태 기계의 전이 가드([domain-modeling/11-state-machines-in-domain](../../domain-modeling/11-state-machines-in-domain/2-summary.md)).
 - **스냅숏(old 값)**: 사후조건 `qty == old(qty) - n`을 검사하려면 호출 전 값을 저장해야 한다. Eiffel `old` 식, 자바는 지역 변수(실험 A의 `int old`). Oracle 문서는 상태를 저장하는 내부 클래스 방법을 보인다.
@@ -277,7 +277,7 @@ grep -rhoE 'if \([a-zA-Z.()]+ ?[<>]=? ?[0-9]+\)' src/main/java | sort | uniq -c 
 - 후속(AI 엔지니어링): [ai-engineering/14-structured-output-and-tool-calling](../../ai-engineering/14-structured-output-and-tool-calling/2-summary.md) — 도구 호출 인자 검증(사전 조건)
 - 글·문서
   - Bertrand Meyer, "Applying 'Design by Contract'", IEEE Computer 25(10):40–51, 1992-10. doi:10.1109/2.161279 · 저자 PDF <https://se.inf.ethz.ch/~meyer/publications/computer/contract.pdf>
-  - Eiffel 문서 "Design by Contract and Assertions"(불변식 시점, 책임 소재, `require else`·`ensure then`) <https://www.eiffel.org/doc/solutions/Design_by_Contract_and_Assertions>
+  - Eiffel 문서 "Design by Contract and Assertions"(불변식 시점, 책임 소재, 재정의에서 사전조건은 or·사후조건은 and로 합쳐짐 — `ensure then`이라는 키워드 꼴은 위 Meyer 1992에서 확인) <https://www.eiffel.org/doc/solutions/Design_by_Contract_and_Assertions>
   - C. A. R. Hoare, "An axiomatic basis for computer programming", CACM 12(10):576–580, 1969. doi:10.1145/363235.363259
   - Oracle, "Programming With Assertions"(기본 비활성, 공개 메서드 인자 검사에 쓰지 말 것, 사후조건·클래스 불변식) <https://docs.oracle.com/javase/8/docs/technotes/guides/language/assert.html>
   - JEP 395 Records(JDK 16) <https://openjdk.org/jeps/395>
