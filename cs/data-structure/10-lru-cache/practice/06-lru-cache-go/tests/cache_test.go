@@ -38,10 +38,15 @@ func keysInOrder[Key comparable, Value any](t *testing.T, cache *lru.Cache[Key, 
 	return cache.KeysInOrder()
 }
 
-// requireListEnds 는 Cache 가 든 줄을 Capacity()+1 칸까지만 훑어, 그 안에 끝나지 않으면 그 테스트를 실패시킨다.
+// listWalkLimit 은 줄을 훑는 칸 수의 상한 — 고리를 끊는 데만 쓴다. 용량과 상관없이 넉넉하게 둔다:
+// 줄의 길이는 판정하지 않는다(낡은 노드를 남겼다가 한꺼번에 치우는 풀이의 줄은 용량보다 길 수 있고, 그것도 바른 답이다).
+// 이 파일의 테스트는 캐시 하나에 연산을 3,000번까지 하므로 고리가 없는 줄은 이 상한에 닿지 않는다.
+const listWalkLimit = 100_000
+
+// requireListEnds 는 Cache 가 든 줄을 listWalkLimit 칸까지만 훑어, 그 안에 끝나지 않으면 그 테스트를 실패시킨다.
 //
 // 고리가 생긴 줄을 KeysInOrder 가 훑으면 슬라이스가 끝없이 늘어 메모리 상한에 걸리고, 그때는 다른 테스트의 결과까지 모두 사라진다.
-// 제출 코드의 훑기에는 밖에서 상한을 둘 수 없어 비공개 필드의 값을 연다. 연 값은 이 상한에만 쓴다 — 줄의 내용이나 차례는 여기서 보지 않고,
+// 제출 코드의 훑기에는 밖에서 상한을 둘 수 없어 비공개 필드의 값을 연다. 연 값은 이 상한에만 쓴다 — 줄의 내용 · 차례 · 길이는 여기서 보지 않고,
 // 줄을 찾지 못하면 아무것도 말하지 않는다(필드의 꼴은 structure_test.go 가 타입으로 본다).
 func requireListEnds[Key comparable, Value any](t *testing.T, cache *lru.Cache[Key, Value]) {
 	t.Helper()
@@ -49,7 +54,6 @@ func requireListEnds[Key comparable, Value any](t *testing.T, cache *lru.Cache[K
 	if fields.Kind() != reflect.Struct {
 		return
 	}
-	limit := cache.Capacity() + 1
 	for position := range fields.NumField() {
 		field := fields.Field(position)
 		if field.Type() != reflect.TypeFor[*lru.DoublyLinkedList[Key, Value]]() {
@@ -61,16 +65,16 @@ func requireListEnds[Key comparable, Value any](t *testing.T, cache *lru.Cache[K
 		}
 		steps := 0
 		for node := order.Head.Next; node != nil && node != order.Tail; node = node.Next {
-			if steps++; steps > limit {
-				t.Fatalf("줄을 앞으로 %d칸 넘게 훑어도 끝나지 않는다(용량 %d) — 고리가 생겼거나 버린 노드가 줄에 남았다. "+
-					"Get · Put 이 노드를 옮기기 전에 떼는지, LinkLast · Unlink 의 링크 네 줄이 맞는지 본다", limit, cache.Capacity())
+			if steps++; steps > listWalkLimit {
+				t.Fatalf("줄을 앞으로 %d칸 넘게 훑어도 끝나지 않는다 — 고리가 생겼거나 줄이 끝없이 길다. "+
+					"Get · Put 이 노드를 옮기기 전에 떼는지, LinkLast · Unlink 의 링크 네 줄이 맞는지 본다", listWalkLimit)
 			}
 		}
 		steps = 0
 		for node := order.Tail.Prev; node != nil && node != order.Head; node = node.Prev {
-			if steps++; steps > limit {
-				t.Fatalf("줄을 뒤로 %d칸 넘게 훑어도 끝나지 않는다(용량 %d) — 고리가 생겼거나 버린 노드가 줄에 남았다. "+
-					"Get · Put 이 노드를 옮기기 전에 떼는지, LinkLast · Unlink 의 링크 네 줄이 맞는지 본다", limit, cache.Capacity())
+			if steps++; steps > listWalkLimit {
+				t.Fatalf("줄을 뒤로 %d칸 넘게 훑어도 끝나지 않는다 — 고리가 생겼거나 줄이 끝없이 길다. "+
+					"Get · Put 이 노드를 옮기기 전에 떼는지, LinkLast · Unlink 의 링크 네 줄이 맞는지 본다", listWalkLimit)
 			}
 		}
 	}

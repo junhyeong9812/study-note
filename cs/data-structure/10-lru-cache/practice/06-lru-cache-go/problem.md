@@ -108,7 +108,7 @@ func DeduplicateStream[Item comparable](capacity int, stream []Item) []Item
 - 파일은 폴더 없이 맨 위에 두고 첫 줄은 `package lru`다. `go.mod`는 문제의 것(`tests/go.mod`)이 놓이므로 만들지 않는다.
 - 파일을 더할 때 이름이 `_test.go`로 끝나지 않게 한다. `go.work`와 폴더 `vendor`도 두지 않는다. 러너가 그런 제출을 받지 않는다.
 - 끊긴 줄을 따라가면 `nil` 포인터를 읽어 패닉한다. 테스트는 패닉을 받아 그 테스트의 실패로 바꾸고 패닉이 난 줄을 적는다(`패닉: … nil pointer dereference (list.go:52)`). 그 줄부터 본다.
-- 줄에 고리가 생기면 `KeysInOrder`가 끝없이 슬라이스를 늘리다 메모리 상한에 걸리고, 실행 전체가 멈춰 테스트마다의 결과가 남지 않는다. 그래서 `cache_test.go`는 `KeysInOrder`를 부르기 전에 `Cache`의 `*DoublyLinkedList` 필드를 열어 줄을 `Capacity()+1`칸까지만 훑고, 그 안에 끝나지 않으면 그 테스트만 실패시킨다. 필드의 값은 이 상한에만 쓴다.
+- 줄에 고리가 생기면 `KeysInOrder`가 끝없이 슬라이스를 늘리다 메모리 상한에 걸리고, 실행 전체가 멈춰 테스트마다의 결과가 남지 않는다. 그래서 `cache_test.go`는 `KeysInOrder`를 부르기 전에 `Cache`의 `*DoublyLinkedList` 필드를 열어 줄을 10만 칸까지만 훑고, 그 안에 끝나지 않으면(고리이거나 끝없이 긴 줄이면) 그 테스트만 실패시킨다. 필드의 값은 이 상한에만 쓴다 — 줄의 길이는 판정하지 않는다.
   - 그 실패가 나오면 `Get` · `Put`이 노드를 옮기기 **전에** 떼는지부터 본다 — 떼지 않고 `LinkLast`하면 맨 뒤 노드가 자기 자신을 가리킨다. 그다음이 `LinkLast` · `Unlink`의 링크 네 줄이다.
   - 이 확인이 닿지 않는 고리도 있다. `Put`이나 `Get` 자체가 끝없이 도는 풀이는 여전히 실행 전체를 시간 초과나 메모리 초과로 끝내고, 어느 테스트가 걸렸는지 남지 않는다.
 - `int / int`는 정수 나눗셈이다. `float64(hits / total)`은 적중률이 100%가 아닌 한 `0`이다. 나누기 **전에** `float64`로 바꾼다.
