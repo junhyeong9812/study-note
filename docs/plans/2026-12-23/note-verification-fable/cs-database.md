@@ -612,3 +612,94 @@
 - 26 ~ 30번은 문서 인용 · 기본값 · 절 번호가 거의 다 맞았다. 결함은 (가) "17에는 없다" · "17에서는 ~ 만 된다"처럼 한 판에 묶어 적은 문장이 그 뒤 판에서 풀린 곳(PostgreSQL 18 의 `uuidv7()` · NOT NULL 의 `NOT VALID`, Hibernate 7.0 의 `SoftDeleteType.TIMESTAMP`), (나) 뒤 번호의 글이 없던 때에 링크 없이 적어 둔 줄(29번의 33번), (다) 질문이 묻는 값이 정답에만 있는 곳, (라) 원고(`systems/server-design/…`)를 한 군데만 "원본"이라 부른 곳에서 나왔다. 31 ~ 35번도 원고를 가리키는 "참고:" 인용 줄과 "관련 주제"의 링크 없는 번호를 먼저 본다.
 - MySQL 문서의 장 번호는 판마다 다르다 — 8.0 의 "What Is New"는 1.3 이고, 8.4 의 번호(17.12 · 15.1.1 · 13.2.2 · 7.1.15 · 14.23)는 글과 같았다. INSTANT 의 행 버전 상한은 8.4 에서 64, 9.1.0 부터 255 다.
 - 받아 둔 것: "Scaling Memcache at Facebook" 전문(31 · 49번의 캐시 글), MySQL 8.4 Online DDL 두 쪽과 binlog(32 · 34번), RFC 9562, PostgreSQL 18 ALTER TABLE, Connector/J 의 날짜 · 시간 속성 쪽.
+
+## 묶음 07 (2026-12-23 · 기준 `6b49d749`)
+
+이 다섯 주제에는 `4-study.md` 가 없다. 새로 받은 출처: AWS Builders' Library "Caching challenges and strategies", Redis 문서 네 쪽(Keys and values · redis-cli · Key eviction · cluster spec)과 7.4 의 `redis.conf` · `redis-cli.c`, Spring Data Redis 3.5.x · 4.0.x 소스, Spring Framework 6.2.x 소스, jackson-databind 2.18 · 3.x 의 `DeserializationFeature`, Java SE 21 의 `Serializable` · `Files` · `Charset` · `String`, PostgreSQL 17 문서(26.2 · 26.4 · 19.5 · 19.6 · 19.11 · 9.28 · 5.12 · UPDATE · COPY · 24.1 · 23.3)와 `postgres.c` · `standby.c`, MySQL 8.4 문서(19.4.10 · 19.1.6.2 · 19.1.6.3 · 19.1.7.1 · 19.2.1.1 · 14.18.2 · 7.4.4.2 · 26.2.4 · 26.2.4.1 · 26.4 · 26.6.1 · 15.2.2 · 15.2.9 · 15.2.17 · 8.1.6), GitHub 의 2012-09-14 글, CMU 15-445 Fall 2024 Lecture #22 노트, Debezium PostgreSQL 커넥터 문서, Citus 문서, gh-ost `doc/command-line-flags.md`, pg_repack 문서, Stripe "Online migrations at scale", RFC 4180, WHATWG Encoding, OWASP "CSV Injection", Microsoft 지원 문서. MySQL 문서와 CMU 노트는 원 주소가 막혀 웹 아카이브에 보관된 원문을 받았다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 31-cache-key-versioning-and-serialization
+
+본 것: `2-summary.md` 270줄 · `1-question.md` 19줄 · `3-answer.md` 85줄(374줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:64 | 낡음 | "deprecated다(Jackson 3 기반으로 이동). 이 절은 3.x 기준이다." → "deprecated다(Jackson 3 기반 `GenericJacksonJsonRedisSerializer`·`JacksonJsonRedisSerializer`로 이동). 이 절은 3.x 기준이다. Jackson 3.0부터는 `FAIL_ON_UNKNOWN_PROPERTIES`의 기본값이 `false`다(jackson-databind 3.x 소스 주석)." | 같은 절 60줄이 "기본값은 `true`다"라고 적는데 이는 Jackson 2 의 값이다. jackson-databind 3.x `DeserializationFeature.java`: "Feature is disabled by default as of Jackson 3.0 (in 2.x it was enabled)." · `FAIL_ON_UNKNOWN_PROPERTIES(false)`. 2.18 의 같은 파일은 `FAIL_ON_UNKNOWN_PROPERTIES(true)`. Spring Data Redis 4.0.x 소스: "@deprecated since 4.0 in favor of {@link GenericJacksonJsonRedisSerializer}" · "in favor of {@link JacksonJsonRedisSerializer}". <https://github.com/FasterXML/jackson-databind/blob/3.x/src/main/java/tools/jackson/databind/DeserializationFeature.java> | 고침 |
+| 2-summary.md:258 | 낡음 | "reliability `29-cache-stampede` — 원고:" → "[reliability/29-cache-stampede](../../reliability/29-cache-stampede/2-summary.md) — 원고:" | 그 글이 없던 때에 링크 없이 적어 둔 줄이다. 지금은 `cs/reliability/29-cache-stampede/2-summary.md` 가 있다. | 고침 |
+
+- 확인해서 맞은 것: AWS 글("Cached data is treated as if it were in a persistent store" · "older versions can gracefully handle seeing new formats/fields" · poison pill · "discarding the cached data can lead to mass refreshes of caches, which can lead to dependent service throttling or brownouts" · soft TTL / hard TTL · negative cache "using a different TTL" · request coalescing "only one pending request is out for uncached resources"), Redis Keys and values("a key of 1024 bytes is a bad idea" · "hashing it (for example with SHA1) is a better idea" · `"object-type:id"` · 해시 태그), redis-cli("`--hotkeys` … only works when maxmemory-policy is *lfu"), Key eviction(Morris counter), 7.4 `redis.conf` 의 `# maxmemory-policy noeviction`, Spring Data Redis 3.5.x(`defaultCacheConfig()` 주석의 eternal · cache null values yes · `JdkSerializationRedisSerializer` · `SEPARATOR = "::"` · `"Cannot deserialize"` · `this(new ObjectMapper(), …)` · `"@class"` · `"Could not read JSON:…"`), Spring Framework 6.2.x(`SimpleKeyGenerator` — "Returns the parameter itself if a single non-null value is given" · 배열이면 `SimpleKey`, `SimpleCacheErrorHandler` 의 `throw exception`, `Jackson2ObjectMapperBuilder` — "`FAIL_ON_UNKNOWN_PROPERTIES` is disabled"), Java SE 21 `Serializable`(`InvalidClassException` · 명시 선언 권고), "Scaling Memcache at Facebook" §3.2.1(64비트 토큰 · 키당 10초 · 한 주 관측 17K/s → 1.3K/s).
+- 코드 예: TTL 지터를 Node 18 로 다섯 번 다시 돌렸다 — 다섯 번 모두 54 ~ 65분에 걸쳐 만료됐고 분당 수는 766 ~ 897개였다(글의 796 ~ 871개는 한 번 돌린 값이고 같은 범위다). `java.util.Date` 의 `serialVersionUID` 는 7523967970034938905 로 글의 메시지와 맞다.
+- 질문과 정답: 정답 2 의 "대소문자를 통일한다"와 정답 9 의 "캐시와 DB를 주기적으로 대조한다"는 정리 글에 없는 덧붙임이지만 질문이 묻는 답(정규화 · write-behind 와 대처)은 정리 글에 있어 그대로 두었다.
+- 문장 다듬기: 3줄. 대표 — "옛 코드는 새 형식·필드를 우아하게 다뤄야 한다" → "옛 코드는 새 형식·필드를 만나도 오류 없이 처리해야 한다"(정리 글 21줄 · 정답 4 의 같은 문장) · "DB 부하가 치솟고 p99가 튄다" → "DB 부하와 p99가 함께 치솟는다".
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 3 · 구조 제안 0 · 확인하지 못함 0.
+
+### 32-replication-leader-follower
+
+본 것: `2-summary.md` 294줄 · `1-question.md` 19줄 · `3-answer.md` 87줄(400줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:18 | 질문정답 | (없음) → "그래서 복제가 푸는 것은 가용성과 읽기 확장까지다. 팔로워도 리더와 같은 쓰기를 전부 재생하고 모든 노드가 전체 데이터를 가지므로, 팔로워를 늘려도 쓰기 용량과 데이터 크기는 그대로다(원본 §1 "복제로 해결되지 않는 것" — 이쪽은 33번의 분할이 맡는다). 잘못 실행한 `DROP`도 그대로 전파되므로 백업을 대신하지도 못한다(20번)."을 더했다 | 질문 1 이 "어떤 문제는 풀지 못하나 · 팔로워를 늘려도 쓰기 용량이 그대로인 이유"를 묻는데 정리 글에는 푸는 것 둘만 있고 못 푸는 것은 정답 1 과 원고에만 있었다. 원고 `systems/server-design/03-data-layer.md` §1 "복제로 해결되지 않는 것": "쓰기 부하 — 모든 복제본이 같은 쓰기를 다 수행한다 … 데이터 크기 — 각 복제본이 전체 데이터를 갖는다". 33번 정리 글의 첫 문단도 같은 말을 한다. | 고침 |
+| 2-summary.md:80 | 질문정답 | (없음) → "다른 값 `AFTER_COMMIT`은 스토리지 엔진에 커밋한 **뒤에** 응답을 기다린다. 응답이 오기 전에 다른 클라이언트가 그 커밋을 볼 수 있어서, 그때 리더가 죽어 페일오버하면 이미 본 데이터가 새 리더에 없을 수 있다(19.1.6.2)."를 더했다 | 질문 4 가 `AFTER_SYNC` 와 `AFTER_COMMIT` 의 차이를 묻는데 정리 글에는 `AFTER_SYNC` 뿐이었다. MySQL 8.4 19.1.6.2 `rpl_semi_sync_source_wait_point`: "AFTER_COMMIT: The source writes each transaction to its binary log and the replica, syncs the binary log, and commits the transaction to the storage engine. The source waits for replica acknowledgment of transaction receipt after the commit." · "After the commit and before replica acknowledgment, other clients can see the committed transaction before the committing client. … it is possible for such clients to see a loss of data relative to what they saw on the source." <https://dev.mysql.com/doc/refman/8.4/en/replication-options-source.html> | 고침 |
+| 2-summary.md:281 | 낡음 | "distributed `06-replication-strategies`·`07-consistency-models`·`10-leader-election` — [distributed/README](…)" → 세 글의 `2-summary.md` 로 가는 링크 셋 | 세 글이 지금은 `cs/distributed/` 아래에 있다(영역 README 만 가리키던 줄). | 고침 |
+| 2-summary.md:115 · 282 | 사실 | DDIA 1판 5장의 절 이름과 세 용어(read-your-writes · monotonic reads · consistent prefix reads)의 분류 | 책이라 원문을 열지 못했다. 고치지 않았다. | 확인하지 못함 |
+
+- 확인해서 맞은 것: PostgreSQL 17 26.2.5 · 26.2.8("PostgreSQL streaming replication is asynchronous by default. … The amount of data loss is proportional to the replication delay at the time of failover."), 26.2.6("replication slots can cause the server to retain so many WAL segments that they fill up the space allocated for pg_wal"), 19.5.1 `synchronous_commit`("If synchronous_standby_names is empty, the only meaningful settings are on and off; remote_apply, remote_write and local all provide the same local synchronization level as on" · `remote_apply` 의 "it has become visible to queries on the standby(s)"), 19.6.1 `max_slot_wal_keep_size`(-1 기본), 19.6.3 `max_standby_streaming_delay`("The default is 30 seconds" · "not the same as the maximum length of time a query can run before cancellation; rather it is the maximum total time allowed to apply WAL data once it has been received") · `hot_standby_feedback`("can cause database bloat on the primary" · 기본 off), 26.4(힌트 비트는 WAL 에 남지 않음 · `hot_standby_feedback` 와 cleanup 충돌), 27.2 의 `write_lag` · `flush_lag` · `replay_lag` 풀이와 wait event `SyncRep`("Waiting for confirmation from a remote server during synchronous replication."), 9.28 `pg_last_xact_replay_timestamp`("the time at which the commit or abort WAL record for that transaction was generated on the primary"), `pg_rewind`, `postgres.c` 의 `ERRCODE_T_R_SERIALIZATION_FAILURE` + "canceling statement due to conflict with recovery", `standby.c` 의 `ERRCODE_T_R_DEADLOCK_DETECTED` + "User transaction caused buffer deadlock with recovery.". MySQL 8.4 19.4.10("MySQL replication by default is asynchronous" · "only after the events have been written to its relay log and flushed to disk" · "the source reverts to asynchronous replication" · 실패한 리더는 "should be discarded"), 19.1.6.2(`AFTER_SYNC` 기본 · timeout 10000), 19.1.6.3(`replica_parallel_workers` 4), 19.1.7.1(`Seconds_Behind_Source` 0 이 "not strictly true"인 경우), 14.18.2(`WAIT_FOR_EXECUTED_GTID_SET` 의 기본 timeout 0), 19.2.1.1(`UUID()` · `SYSDATE()` · `RAND()` · `NOW()`), 7.4.4.2. GitHub 글(2012-09-14 · 16개 비공개 저장소 · 8:19 ~ 8:26 의 7분 · "We use Redis to query dashboard event stream entries and repository routes from automatically generated MySQL ids").
+- 실험 기록(binlog 이벤트 · WAL 의 `HOT_UPDATE` · 슬롯의 339 MB · `ERROR 1193`)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 이 글은 원고(`systems/server-design/…`)를 처음부터 끝까지 "원본"이라 부른다. 글 안에서 한결같고 다른 뜻의 "원본"과 섞이지 않아 그대로 두었다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 2 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 33-partitioning-and-sharding
+
+본 것: `2-summary.md` 262줄 · `1-question.md` 19줄 · `3-answer.md` 93줄(374줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:8 · 38 · 41 · 72 · 115 · 140 · 167 · 206 과 1-question.md 의 질문 7 | 이해 | 제안: 원고(`systems/…`)를 가리키는 "원본"을 "원고"로 바꾸는 안 | 이 글에서 "원본"은 재샤딩에서 옮겨 오는 쪽 샤드도 가리킨다(173 ~ 179 · 212 · 222 · 224줄의 "원본의 변경 로그" · "원본과 새 샤드"). 두 뜻이 한 글에 섞여 있다. 질문 7 의 글("원본이 '사전 분할'을 권하는 이유는?")도 함께 바꿔야 해서 고치지 않았다(질문 글은 틀렸을 때만 고친다). | 제안 |
+| 2-summary.md:39 · 67 · 125 · 254 | 사실 | DDIA 1판 6장의 절 이름("Skewed Workloads" · "Partitioning and Secondary Indexes" · "Request Routing")과 분류 | 책이라 원문을 열지 못했다. 고치지 않았다. | 확인하지 못함 |
+
+- 확인해서 맞은 것: PostgreSQL 17 5.12.1("inclusive at the lower end and exclusive at the upper end" · "far faster than a bulk operation. These commands also entirely avoid the VACUUM overhead caused by a bulk DELETE"), 5.12.2.2(`DETACH PARTITION … CONCURRENTLY` · "the DEFAULT partition will be scanned … whilst holding an ACCESS EXCLUSIVE lock on the DEFAULT partition" · 미리 둔 `CHECK` 제약), 5.12.2.3("the constraint's columns must include all of the partition key columns … can only directly enforce uniqueness within their own partitions"), 5.12.6, F.30 pg_stat_statements. MySQL 8.4 26.2.4(`MOD(expr, num)`), 26.2.4.1("less likely to be evenly distributed"), 26.4("Pruning can also be applied to short ranges, which the optimizer can convert into equivalent lists of values" · "used only if the range size is smaller than the number of partitions"), 26.6.1("every unique key on the table must use every column in the table's partitioning expression"). CMU 15-445 Fall 2024 Lecture #22("only 1/n fraction of the keys are moved"), Debezium("Reads the current position in the server's transaction log" · "continues streaming from the position that it read in Step 2"), Citus 문서(coordinator · reference table · co-location), 원고 `03-data-layer.md` §2 의 표("범위 쿼리 불가" · "실무에서 가장 실용적" · "처음부터 논리 샤드를 많이" · "흔한 실수" · 확장 사다리).
+- 계산: `MOD(id, 4)` 로 id 1 · 2 · 5 · 9 → p1 에 3행 · p2 에 1행. `hash % 4 → % 5` 에서 제자리에 남는 것은 `h mod 20` 이 0 ~ 3 인 키라 1/5 이다. 같은 꼴의 시뮬레이션(Python · MD5 · 키 10만)을 한 번 돌렸다 — 80.0% 이동 · vnode 100개에서 18.7% 이동 · 두 링 모두 새 노드가 아닌 곳으로 옮겨진 키 0. vnode 1개의 이동량은 노드가 놓인 자리에 따라 크게 달라진다(이번에는 9.7%). 글의 54.5% 는 새 노드의 부하 54488 과 맞는다(옮겨진 키는 모두 새 노드로 간다).
+- 실험 기록(가지치기 `EXPLAIN` · PK 거부 · 범위 밖 INSERT · `ERROR 1503` · `ERROR 1526` · 짧은 범위 가지치기)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 문장 다듬기: 4줄. 대표 — "전 파티션을 훑는다" → "모든 파티션을 스캔한다"(정리 글 41줄 · 정답 2) · "그래프에서 하나만 튄다" → "그래프에서 한 샤드만 치솟는다" · "대조를 필수 관문으로 둔다" → "대조를 전환의 필수 조건으로 둔다".
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 4 · 구조 제안 1 · 확인하지 못함 1.
+
+### 34-large-backfill-and-batch-dml
+
+본 것: `2-summary.md` 290줄 · `1-question.md` 19줄 · `3-answer.md` 85줄(394줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:136 | 낡음 | "reliability `13-idempotency`(원고: …)" → "[reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md)(원고: …)" | 그 글이 없던 때에 링크 없이 적어 둔 줄이다. 지금은 `cs/reliability/13-idempotency/2-summary.md` 가 있다. | 고침 |
+
+- 확인해서 맞은 것: PostgreSQL 17 UPDATE("table bloat, increased replica lag, and increased lock contention … smaller batches, possibly with a VACUUM operation on the table between batches. While there is no LIMIT clause for UPDATE … a self-join on the system column ctid"), 24.1.2("it will not return the space to the operating system, except in the special case where one or more pages at the end of a table become entirely free"), 27.2("For an asynchronous standby, the replay_lag column approximates the delay before recent transactions became visible to queries"), 19.11 `lock_timeout`("A value of zero (the default) disables the timeout"). MySQL 8.4 15.2.2("repeat the DELETE statement until the number of affected rows is less than the LIMIT value") · 15.2.17 · 17.3("commit transactions regularly, including transactions that issue only consistent reads") · `binlog_cache_size`("The size of the memory buffer to hold changes to the binary log during a transaction"). gh-ost `command-line-flags.md`(chunk-size "default is 1000; allowed range is 10 to 100000" · max-lag-millis 와 changelog 테이블의 heartbeat · nice-ratio "sleeps one millisecond for every millisecond spent copying rows" · critical-load "bail out immediately" · `critical-load-hibernate-seconds` · `critical-load-interval-millis`), Stripe 글(2017-02-02 · 네 단계 · 백필은 Part 1 안 · Hadoop 과 MapReduce), pg_repack 문서("without holding an exclusive lock on the processed tables during processing" · ACCESS EXCLUSIVE 는 처음과 끝에만).
+- 계산: OFFSET 청크의 흐름을 손으로 다시 따라갔다 — k = 0 ~ 4 가 1000행씩 처리하고 k = 5 에서 남은 5,000행에 OFFSET 5000 이라 0행(처리 5,000 · 남은 5,000). 비멱등 재실행은 1000원이 앞 5,000행 4000원 · 뒤 5,000행 2000원.
+- 실험 기록(1205 · 28 → 57 MB · 체크포인트 재실행 · `<=>`)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 문장 다듬기: 1줄 — "배타 락을 쥐지 않고" → "배타 락을 잡지 않고".
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 35-bulk-file-import-export
+
+본 것: `2-summary.md` 321줄 · `1-question.md` 18줄 · `3-answer.md` 101줄(440줄). 고친 것 없음.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:142 | 이해 | 제안: 로컬 재현의 정규식 `'^[=+\-@\t\r]'` 에 LF 가 없다는 것을 한마디 덧붙이는 안 | 같은 글 137 · 242줄과 정답 9 의 위험 시작 문자 목록에는 LF(0x0A)가 있다(OWASP 의 지금 목록과 같다). 142줄은 그때 돌린 실험의 기록이라 고치지 않았다. | 제안 |
+
+- 확인해서 맞은 것: RFC 4180(Informational · 2005-10 · "there is no formal specification in existence … seems to be followed by most implementations" · "should be enclosed in double-quotes" · "must be escaped by preceding it with another double quote" · "double quotes may not appear inside the fields" · ABNF 의 `file` 과 `escaped`), WHATWG Encoding(레이블 `ks_c_5601-1987` · `windows-949` · "This matches the KS X 1001 standard and the Unified Hangul Code, more commonly known together as Windows Codepage 949. It covers the Hangul Syllables block of Unicode in its entirety" · decode 의 BOM sniff 와 바이트 버리기), OWASP(시작 문자 `=` `+` `-` `@` 탭 · CR · LF · 전각 · 세 가지 완화 · "not reliable in Microsoft Excel after saving and re-opening" · 따옴표 안 탭 · "There is no universal CSV sanitization strategy that is safe for all spreadsheet applications and all downstream consumers"), Microsoft 지원 문서("normally if it was saved with BOM" · Power Query), PostgreSQL 17 COPY("more a convention than a standard" · "quoted values containing embedded carriage returns and line feeds" · `ON_ERROR` 의 "error converting a column's input value into its data type" · `LOG_VERBOSITY verbose` · "COPY TO STDOUT always sends "\n"") · 23.3 의 UHC 와 별칭 WIN949, MySQL 8.4 15.2.9("The LOCAL modifier has the same effect as IGNORE. This occurs because the server has no way to stop transmission of the file in the middle of the operation") · 8.1.6("By default, local_infile is disabled"), Java SE 21 `Files`(`readAllBytes` 의 `OutOfMemoryError` · `newBufferedReader` 의 `IOException`) · `Charset.decode` 와 `String(byte[], Charset)`("always replaces malformed-input and unmappable-character sequences").
+- 코드 예: 정리 글의 파서를 그대로 떼어 Node 18 로 돌렸다 — 인용 필드의 쉼표 · `""` · 따옴표 안 CRLF · BOM 제거 · 3글자 청크와 16바이트 청크(`TextDecoder` 스트림)에서 같은 결과 · `1,"abc` → `line 1: unterminated quote` · `abc"def` → `quote inside unquoted field` · `""` → 한 행 · `maxField` 초과 → `field too long`. `TextDecoder('utf-8')` 는 BOM 을 지웠고 `Buffer.toString` 은 남겼다. Java 8(Nashorn)로 — `8C 63 B9 E6` 을 `EUC-KR` 로 읽으면 `MalformedInputException: Input length = 1` · `MS949` 로는 "똠방" · CP949 "홍길동"을 `new String(bytes, UTF_8)` 로 읽으면 `ȫ�浿`. `split(',')` 는 5칸.
+- 실험 기록(COPY · LOAD DATA 의 오류 문구 · `ON_ERROR ignore` · `IGNORE` 의 값 변환 · 3948)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 07 의 합과 검사
+
+- 본 줄 수 1,982. 고침: 사실 0 · 질문정답 2 · 낡음 4 · 이해 0 · 문장 8. 제안 2 · 확인하지 못함 2(둘 다 DDIA — 책). 질문 글(`1-question.md`)은 고치지 않았다.
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 10 · 10 · 9)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 다음 묶음이 알아야 할 것 (묶음 07 뒤)
+
+- 31 ~ 35번도 문서 인용 · 기본값 · 절 번호는 모두 맞았다. 결함은 (가) 질문이 묻는 것이 정답과 원고에만 있고 정리 글에 없는 곳(32번의 "복제가 못 푸는 것" · `AFTER_COMMIT`), (나) 뒤에 생긴 글을 링크 없이 번호만 적어 둔 "관련 주제" 줄(reliability 13 · 29번, distributed 06 · 07 · 10번), (다) 한 판의 기본값을 판 이름 없이 적은 곳(Jackson 2 의 `FAIL_ON_UNKNOWN_PROPERTIES` — 3.0 부터 `false`)에서 나왔다.
+- 32 · 33번은 원고를 "원본"이라 부른다. 33번은 재샤딩의 "원본" 샤드와 섞이고 질문 7 의 글에도 들어 있어 제안으로만 남겼다. 36번부터도 "원본"이 두 뜻으로 쓰이는지 먼저 본다.
+- 웹 아카이브의 `id_` 주소는 gzip 으로 온다 — `curl --compressed` 로 받는다. 받아 둔 것: MySQL 8.4 복제 여섯 쪽 · 파티셔닝 여덟 쪽 · LOAD DATA · DELETE · UPDATE, PostgreSQL 17 의 26.2 · 26.4 · 19.5 · 19.6 · 19.11 · 9.28 · 5.12 · COPY, RFC 4180, WHATWG Encoding.
