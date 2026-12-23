@@ -26,8 +26,6 @@ emp8 을 salary 로 줄 세운 모습 (cho 제외)
 
   salary:  300   300   400   400   400   500   500
   name  :  ann   eve   dan   gus   hui   bob   fay
-           \_____/     \_________________/   \_____/
-            덩어리1          덩어리2          덩어리3
 ```
 
 ```sql
@@ -74,8 +72,6 @@ emp8 을 salary 로 줄 세운 모습 (cho 제외)
 
   salary:  300   300   400   400   400   500   500
   name  :  ann   eve   dan   gus   hui   bob   fay
-           \_____/     \_________________/   \_____/
-            덩어리1          덩어리2          덩어리3
 ```
 
 ```sql
@@ -119,8 +115,6 @@ emp8 을 salary 로 줄 세운 모습 (cho 제외)
 
   salary:  300   300   400   400   400   500   500
   name  :  ann   eve   dan   gus   hui   bob   fay
-           \_____/     \_________________/   \_____/
-            덩어리1          덩어리2          덩어리3
 ```
 
 ```sql
@@ -156,8 +150,6 @@ emp8 을 salary 로 줄 세운 모습 (cho 제외)
 
   salary:  300   300   400   400   400   500   500
   name  :  ann   eve   dan   gus   hui   bob   fay
-           \_____/     \_________________/   \_____/
-            덩어리1          덩어리2          덩어리3
 ```
 
 - `EXCLUDE CURRENT ROW`·`EXCLUDE GROUP`·`EXCLUDE TIES` 는 각각 무엇을 빼고, `ann` 에서 값이 어떻게 달라지는가?
