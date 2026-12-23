@@ -249,3 +249,122 @@
 - 06 ~ 10 도 사실의 틀림은 거의 없었다. 걸린 꼴은 (1) 절 번호를 가리키는 말("5절")과 세는 말("세 질문")이 본문과 어긋남 (2) 실험이 해석으로 남긴 것을 다른 절이 단정으로 옮김 (3) 글이 적은 뒤에 바뀐 바깥 사실 — 문서의 제목(V8 저장소 문서) · 뒤 판의 기본값(ZGC 의 JEP 474 → 490) · 새 판의 경고(Python 3.14 PEP 765) (4) `-XX:-옵션` 을 "켠다"고 적은 말이다.
 - 11 ~ 15 는 10 의 실험 · 옵션을 이어받는다(`-XX:+ZGenerational` · `GC(n)` 로그 읽기 · `OmitStackTraceInFastThrow`). 같은 문장이 있으면 10 · 08 에서 고친 꼴과 맞춘다.
 - gchandbook.org 는 이 PC 에서 열리지 않는다 — Wayback Machine 의 사본(`web.archive.org/web/2026id_/…` — gzip 으로 온다)으로 목차를 볼 수 있다. Go 는 1.27.1 · Rust 는 1.92.0 이 깔려 있어 짧은 예는 돌릴 수 있다.
+
+## 묶음 03 (2026-12-23) — 11 ~ 15
+
+기준 `origin/main` = `a6b11ef7`(앞 묶음의 끝 `5bf7e7a6` 위에서 시작). 검사기 기준 수(시작 전) 873 PASS / 0 FAIL. 이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 돌려 본 것은 Python 3.12.3 · Node 18.19.1 · JDK 21.0.5 · 25.0.1(SDKMAN) · gcc 13.3.0 · clang 18.1.3 · Go 1.27.1 이다(글의 실험 기록은 그때의 판으로 돌린 것이라 수를 고치지 않았다). 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 11-gc-tuning-and-gc-logs
+
+본 것: `2-summary.md` 276줄 · `1-question.md` 20줄 · `3-answer.md` 71줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:46(새 줄) | 낡음 | (없음) → "이 판정으로 수집기를 고르는 것은 JDK 26까지다. JDK 27부터는 수집기를 지정하지 않으면 CPU 수·메모리와 상관없이 G1을 고른다(JEP 523 — "the JVM will always select G1, regardless of the number of processors and the available physical memory"). 이 노트의 실험과 아래 장애 5는 JDK 21 기준이다." | JEP 523 "Make G1 the Default Garbage Collector in All Environments"(Status Closed / Delivered · Release 27, <https://openjdk.org/jeps/523>) — "If you do not specify a garbage collector on the command line then the JVM will always select G1, regardless of the number of processors and the available physical memory." 소스로도 대조: jdk26u `gcConfig.cpp` 의 `select_gc_ergonomically` 는 `if (os::is_server_class_machine())` 로 갈리고, jdk27u 는 `#if INCLUDE_G1GC` 아래에서 조건 없이 `FLAG_SET_ERGO_IF_DEFAULT(UseG1GC, true)` 다 | 고침 |
+| `2-summary.md`:247 | 낡음 | "… 1792MB 이상이면 G1, 아니면 Serial, 최대 힙은 한도의 25%." → "… 아니면 Serial(JDK 26까지 — JDK 27부터는 늘 G1), 최대 힙은 한도의 25%." | 위와 같다. `핵심 문장` 이 판을 적지 않고 "JVM 기본값은"이라고 일반으로 말한다 | 고침 |
+| `1-question.md`:9 (4번) | 질문정답 | "… / `[1.445s] GC(15) 시작` / `GC(15) Old regions: 206->211`, 영역 1MB." → "… / `[1.445s] GC(15) 시작` / `GC(15) ... 474M->231M(512M)` / `GC(15) Old regions: 206->211`, 영역 1MB." | 질문은 "아래 로그로 할당률 … 을 계산하라"인데 주어진 로그에 GC(15) 가 시작할 때의 힙 사용량(474M)이 없다. 정답 4번은 "GC(15) 시작 1.445s에 474M(GC(15) 줄의 앞 값)"으로 계산한다 — 그 줄이 질문에 없었다. 더한 값은 정리 글 4절 로그의 `474M->231M(512M)` 그대로다 | 고침(질문의 글) |
+| `2-summary.md`:197 | 이해 | "계산은 [os/13 §3·장애 2]" → "계산은 [os/13 적용 3·장애 2]" | os/13 의 `동작·원리` 3절은 「OOM killer는 누구를 고르나」이고, 한도의 계산은 `적용` 의 「3. 한도를 설계한다」에 있다. 같은 글의 "os/13 §5"(47 · 71줄)는 `동작·원리` 의 5절을 가리켜, "§3"만 읽으면 OOM killer 절로 간다 | 고침 |
+| `2-summary.md`:266 ~ 268 | 이해 | 근거 목록에서 "8장 Garbage-First Garbage Collector Tuning — …" 줄이 "JDK 17 G1 튜닝 가이드 — … JDK 8 GC 튜닝 가이드 9장 …" 줄의 아래에 있었다 → 2장 · 7장 줄 바로 뒤(JDK 21 가이드 아래)로 올리고 JDK 17 · JDK 8 줄을 그 뒤에 두었다 | 8장의 내용(Observing Full Garbage Collections · Humongous Object Fragmentation · Tunable Defaults 의 `GCTimeRatio`=12 · `-Xmn`)은 JDK 21 가이드의 것이다(JDK 21 G1 튜닝 장 "Table 8-1 Tunable Defaults … -XX:GCTimeRatio=12"). 줄의 자리만 바꾸었고 글자는 그대로다 | 고침 |
+| `2-summary.md`:189 | 이해 | 코드 블록의 주석 "(… 힙 밖 사용량을 재고 정한다, os/13 §3)"도 같은 가리킴말이다. 안: "os/13 적용 3" | `# ` 로 시작하는 줄이라 제목 줄을 보는 기계 확인(`^[-+]#{1,6} `)에 걸린다 — 그 확인을 비워 두려고 고치지 않았다 | 제안 |
+| `2-summary.md`:102 ~ 114 | 구조 | 4절의 로그 덩어리에 GC(14) 의 끝 줄(`[1.318s] … 467M->226M(512M)`)이 없어, 114줄의 "직전 GC(14)가 끝난 1.318s에 226M"을 본문에서 볼 수 없다. 안: 로그 덩어리 맨 위에 그 한 줄을 더한다 | 실험 기록에 줄을 더하는 일이라 고치지 않았다(그 줄은 질문 4번에만 있다) | 제안 |
+| `2-summary.md`:97 · 141 · 203 | 낡음 | `InitiatingHeapOccupancyPercent` 는 JDK 27 에서 다른 이름(`G1IHOP`)의 옛 이름이 되어 없앨 예정으로 표시됐다. 안: 97줄에 한 구절을 더한다 | jdk27u `arguments.cpp` — `{ "InitiatingHeapOccupancyPercent", JDK_Version::jdk(27), JDK_Version::jdk(28), JDK_Version::jdk(29) }` · `{"InitiatingHeapOccupancyPercent" COMMA "G1IHOP" }`. JDK 27 에서는 아직 받는 이름이고, 릴리스 노트의 문장으로는 대조하지 못해 본문에 넣지 않았다 | 제안 |
+
+대조했고 맞은 것: JDK 21 GC 튜닝 가이드 Ergonomics("two or more processors and physical memory larger than or equal to 1792 MB" · "preferentially meet one of two goals" · "If the average plus the variance of the pause-time is greater than the maximum pause-time goal …") · G1 장("sorting them according to efficiency. More efficient regions that take less time to collect and that contain more free space …" · "generally should be as fast as other young collections" · "most objects were already moved" · "This might be very slow." · "Humongous objects are objects larger or equal the size of half a region" · "Any leftover space in the last region of the sequence will be lost for allocation until the entire object is reclaimed" · "may force an initial mark young collection immediately") · G1 튜닝 장("indicated by (Evacuation Failure) tags" · "Often concurrent marking has not been able to complete in time" · "-XX:G1ReservePercent; or, disable the adaptive calculation of the IHOP by setting it manually using -XX:-G1UseAdaptiveIHOP and -XX:InitiatingHeapOccupancyPercent" · "Avoid limiting the young generation size to particular values by using options like -Xmn" · `-XX:GCTimeRatio=12` · "Humongous Object Fragmentation" · "Humongous regions: X->Y") · JDK 17 G1 튜닝 장("indicated by to-space exhausted tags") · JDK 8 가이드 G1 장("This is why this method of garbage collection is called Garbage-First.") · `java` 문서("This is a soft goal, and the JVM will make its best effort to achieve it" · "By default, for G1 the maximum pause time target is 200 milliseconds" · `-XX:-UseContainerSupport`) · jdk21u `os.cpp`(`server_processors = 2` · `2UL * G` · `256UL * M`) · `gcConfig.cpp` 의 `select_gc_ergonomically`. 수의 계산(248MB / 0.127s ≈ 1.95GB/s · 5MB / 248MB ≈ 2% · 600KB / 1MB 영역의 낭비 약 40% · GC 횟수 2.4 ~ 2.5배 · 800KB 의 `byte[][]`)과 실험 표 · 관찰 · 정답의 수가 서로 맞는다. os/13 의 5절 · 장애 1 · 2, 10번의 장애 4 · 실험 1(149 ~ 201ms)을 가리키는 말도 맞다.
+
+다시 돌리지 못한 것: 실험 1 ~ 3(Docker 의 한도 · 컨테이너 이미지가 있어야 한다) — 읽어서 대조했다.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 2 · 이해 2 · 문장 0 · 제안 3(구조 1 · 이해 1 · 낡음 1) · 확인하지 못함 0.
+
+### 12-object-layout-and-allocation-reduction
+
+본 것: `2-summary.md` 314줄 · `1-question.md` 19줄 · `3-answer.md` 66줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:45(새 줄) | 낡음 | (없음) → "위 그림과 이 노트의 수치는 JDK 21 기본 배치(헤더 12B)다. 그 뒤 판에서 헤더를 8B로 줄인 *compact object headers*가 들어왔다: JDK 24에서 실험 기능(JEP 450), JDK 25에서 정식 기능(JEP 519 — `-XX:+UseCompactObjectHeaders`로 켠다), JDK 27부터 기본(JEP 534)이다. 켜면 `Long`의 값이 오프셋 8에서 시작해 `Long`은 16B가 된다(JDK 25.0.1에서 이 옵션으로 확인: `Long 8 long value`)." | JEP 534 "Compact Object Headers by Default"(Closed / Delivered · Release 27 — "Make compact object headers the default object header layout in the HotSpot JVM. Compact object headers reduce object headers from 96 bits down to 64 bits on 64-bit architectures", <https://openjdk.org/jeps/534>) · JEP 519(Release 25 — "Change compact object headers from an experimental feature to a product feature." · "introduced as an alternative object-header layout by JEP 450 in JDK 24"). JDK 25.0.1 로 실험 1 의 코드를 다시 짜 돌렸다 — 기본: `Long 16 long value` · `Integer 12 int value`(글과 같다), `-XX:+UseCompactObjectHeaders`: `Long 8 long value` · `Integer 8 int value` · `Order` 는 `amount@8 qty@16 paid@20 status@21 customer@24` | 고침 |
+| `2-summary.md`:288 | 낡음 | "… 그래서 `Long`은 24B, `Integer`는 16B다." → "… `Integer`는 16B다(JDK 21 기본 배치 — JDK 27부터는 8B 헤더가 기본이다)." | 위와 같다 | 고침 |
+| `2-summary.md`:132 | 이해 | "재사용(풀링)은 수명을 늘려 오히려 비싸질 수 있다(5절, 실험 4)" → "(6절, 실험 4)" | 풀링은 「6. 객체 풀링은 왜 GC 언어에서 반패턴이 되나」에 있다. 5절은 「탈출 분석과 스칼라 치환」이다 | 고침 |
+| `2-summary.md`:263 | 이해 | "할당률 계산(11번 §4: 이 노트의 부하는 약 1.95GB/s)" → "(11번 §4: 그 노트의 부하는 약 1.95GB/s)" | 1.95GB/s 는 11번 4절의 로그에서 계산한 값이다. 이 글(12번)의 부하가 아니다 | 고침 |
+| `2-summary.md`:81 | 낡음 | "클래스 포인터 압축 `UseCompressedClassPointers`는 별도 옵션이라 켜진 채"는 JDK 21 의 실험 관찰로 맞다. 안: 그 옵션이 JDK 25 에서 없앨 예정으로 표시되고 JDK 27 에서 없어졌다는 한 구절을 더한다 | jdk27u `arguments.cpp` — `{ "UseCompressedClassPointers", JDK_Version::jdk(25), JDK_Version::jdk(27), JDK_Version::undefined() }`. 릴리스 노트의 문장으로는 대조하지 못해 본문에 넣지 않았다 | 제안 |
+
+대조했고 맞은 것: JOL README 의 예시 출력(`0 8 (object header: mark)` · `8 4 (object header: class)`) · Shipilëv Quark #18("Hotspot does not do stack allocations per se, but it does approximate that with Scalar Replacement." · "when control flow merges before the access" · "Calling non-inlined — and thus opaque for current analysis — instance method bails. Doing some things that rely on object identity bail") · `java` 문서("By default this range is 32 GB." · "represented as 32-bit offsets instead of 64-bit pointers" · "4GB * ObjectAlignmentInBytes" · "the unused space between objects also increases") · `Long.valueOf`("This method will always cache values in the range -128 to 127, inclusive, and may cache other values outside of this range.") · G1 튜닝 장("decreasing the allocation rate in the old generation") · jdk21u `globals.hpp`(`notproduct(bool, PrintFieldLayout, …)`) · `c2_globals.hpp`(`product(bool, DoEscapeAnalysis, true, …)` · `product(bool, EliminateAllocations, true, …)` · `notproduct(bool, PrintEliminateAllocations, …)`). 수의 계산(3.5배 · 4배 · 24 B/개 · Young GC 약 20배 · 총 시간 2.5 ~ 2.6배 · Old 82개 영역 · 정답 8번의 18B)이 표와 맞는다.
+
+다시 돌린 것(JDK 21.0.5): 실험 1 의 오프셋(압축 참조 켬 · 끔 모두 글과 같다 · `ARRAY_OBJECT_INDEX_SCALE` 4 / 8 · `-XX:+PrintFieldLayout` 의 오류 문구) · 실험 3 의 호출당 할당 바이트(기본: 1라운드 `noEscape` 0.05 · 3 · 5라운드 0.00 / `escapes` 32.00 · `-XX:-DoEscapeAnalysis` 와 `-XX:TieredStopAtLevel=1` 은 둘 다 32.00 — 정답 6번의 표가 C1 의 `escapes` 를 32.00 으로 적는데 정리 글의 실험 기록에는 그 칸이 없다. 돌려 보니 32.00 이 맞다). 실험 2 · 4 는 읽어서 대조했다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 2 · 문장 0 · 제안 1(낡음) · 확인하지 못함 0.
+
+### 13-language-memory-model
+
+본 것: `2-summary.md` 271줄 · `1-question.md` 19줄 · `3-answer.md` 69줄.
+
+**본 것 · 사실 · 질문과 정답 · 최신성에 문제 없음.** 문장 하나만 다듬었다.
+
+문장 다듬기 1줄:
+- `2-summary.md`:87 "plain은 다른 스레드에 대해 순서 제약이 없고" → "plain은 다른 스레드와의 사이에 순서 제약이 없고"
+
+| 글의 자리 | 대조한 출처 | 결과 |
+|---|---|---|
+| synchronizes-with 여섯 간선 · hb 의 뜻 · "hb ≠ 실행 순서" · data race 의 정의 · 올바른 동기화 | JLS SE21 17.4.4 · 17.4.5 — "An unlock action on monitor m synchronizes-with all subsequent lock actions on m" · "If one action happens-before another, then the first is visible to and ordered before the second." · "does not necessarily imply that they have to take place in that order in an implementation" · "This is an extremely strong guarantee for programmers." | 같다 |
+| "a data race cannot cause incorrect behavior such as returning the wrong length for an array" · 17.3 의 `while (!this.done)` · 17.5 의 final · 17.7 의 `long` · `double` | JLS SE21 17.3 · 17.4.5 · 17.5 · 17.7 — "The compiler is free to read the field this.done just once" · "A thread that can only see a reference to an object after that object has been completely initialized is guaranteed to see the correctly initialized values for that object's final fields." · "treated as two separate writes: one to each 32-bit half" | 같다 |
+| C11 의 race = UB · NOTE 12 | N1570 5.1.2.4 ¶25("Any such data race results in undefined behavior.") · ¶26 NOTE 12("programs that correctly use simple mutexes and memory_order_seq_cst operations to prevent all data races … 'sequential consistency'" · "most single-threaded program transformations continue to be allowed") | 같다(단락 번호도) |
+| POPL 2005 의 초록 · Figure 2 | 논문 PDF — "it guarantees sequential consistency to data-race-free programs" · "Figure 2: An Out Of Thin Air Result"(`r1 = x; y = r1;` ∥ `r2 = y; x = r2;` · "we want to disallow r1 == r2 == 42") | 같다 |
+| `VarHandle` 의 접근 모드 | JDK 21 API — "Access modes control atomicity and consistency properties. Plain read (get) and write (set) accesses … impose no observable ordering constraints with respect to threads other than the executing thread. Opaque operations are bitwise atomic and coherently ordered with respect to accesses to the same variable. …" | 같다 |
+| `java.util.concurrent` 의 hb | 패키지 문서 — "Actions in a thread prior to placing an object into any concurrent collection happen-before actions subsequent to the access or removal of that element from the collection in another thread." · `ExecutorService` 의 "Memory consistency effects" | 같다 |
+| 실험 2(C 의 race) | gcc 13.3.0 · clang 18.1.3 으로 같은 꼴의 소스를 다시 짜 돌렸다 — `-O0` 은 `data=42` · `-O2` 는 3회 모두 exit 124 · `-O2 -DUSE_ATOMIC` 은 `data=42` · objdump 의 `10eb mov … # ready` / `10f5: jmp 10f5` · TSan 의 "Read of size 1" · "Location is global 'ready' of size 1" · exit 66 · 원자 판은 보고 없음 | 글과 같다(주소까지) |
+
+수의 대조: 실험 1 의 표와 "15만 ~ 26만" · "6 ~ 18%" · "12만 ~ 35만" · 정답 5 · 9번의 범위가 서로 맞다. architecture/14 의 절(§2 · §6 · §7 · 실험 2 · 3 · 장애 1 · 4)과 정답 10번의 "약 1,593만 ~ 1,958만"도 그 글과 맞다. 실험 1(Java 의 SB 리트머스)은 다시 돌리지 않고 읽어서 대조했다. 132 · 241줄의 `[?]`(64비트 HotSpot 에서 실제로 찢기는가)는 글이 스스로 "확인하지 않았다"고 적은 자리라 그대로 두었다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 14-concurrency-models
+
+본 것: `2-summary.md` 342줄 · `1-question.md` 19줄 · `3-answer.md` 88줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:102 | 낡음 | "(JDK 24 이후도 기본이 아닌 `LM_LEGACY` 잠금 모드에서는 고쳐지지 않았다 — JEP 491 구현 PR 설명)" → "(JDK 24·25에서도 기본이 아닌 `LM_LEGACY` 잠금 모드를 고르면 고쳐지지 않는다 — JEP 491 구현 PR 설명. 이 모드를 고르는 `LockingMode` 옵션은 JDK 24에서 없앨 예정으로 표시됐고, JDK 26부터는 이 모드 자체가 없다 — 옵션을 줘도 26은 무시하고 27은 모르는 옵션으로 본다)" | jdk25u · jdk26u `arguments.cpp` — `{ "LockingMode", JDK_Version::jdk(24), JDK_Version::jdk(26), JDK_Version::jdk(27) }`(없앨 예정 24 · 무시 26 · 끝 27). jdk25u `globals.hpp` 에는 `product(int, LockingMode, LM_LIGHTWEIGHT, …)` 가 있고 jdk26u `globals.hpp` 에는 `LockingMode` 가 없다. jdk27u `arguments.cpp` 에는 그 줄도 없다. JDK 25.0.1: "Option LockingMode was deprecated in version 24.0 and will likely be removed in a future release." PR 의 문장은 그대로다(openjdk/jdk PR 21565 — "The changes fix pinning issues when using `LM_LIGHTWEIGHT`, i.e. the default locking mode, (and `LM_MONITOR` which comes for free), but not when using `LM_LEGACY` mode. Note that the `LockingMode` flag has already been deprecated (JDK-8334299), with the intention to remove `LM_LEGACY` code in future releases.") | 고침 |
+| `3-answer.md`:46 (5번) | 낡음 | "(기본 잠금 모드 기준 — 기본이 아닌 `LM_LEGACY` 모드는 제외)" → "(기본 잠금 모드 기준 — JDK 24·25에서 고를 수 있던 `LM_LEGACY` 모드는 제외)" | 위와 같다 | 고침 |
+
+문장 다듬기 1줄:
+- `2-summary.md`:31 "수첩에 적는 방식이면 종업원은 적지만," → "수첩에 적는 방식이면 종업원 수는 적어도 되지만," ("적는 … 적지만"이 쓰다 · 적다 두 뜻으로 겹쳐 읽힌다)
+
+대조했고 맞은 것: JEP 444("Virtual threads are not faster threads" · "a work-stealing ForkJoinPool that operates in FIFO mode" · 공용 풀은 "LIFO mode" · `jdk.virtualThreadScheduler.parallelism` · `maxPoolSize` · "There are two scenarios …: When it executes code inside a synchronized block or method, or When it executes a native method or a foreign function." · "Pinning does not make an application incorrect, but it might hinder its scalability." · `-Djdk.tracePinnedThreads=short` · "jdk.VirtualThreadPinned … enabled by default, with a threshold of 20ms" · `jcmd <pid> Thread.dump_to_file -format=json <file>` · "Do not pool virtual threads" · "stored in Java's garbage-collected heap as stack chunk objects") · JEP 491("eliminate nearly all cases" · 네이티브 코드가 자바로 되부른 뒤의 블로킹은 남는다) · Go 1.14 릴리스 노트("Goroutines are now asynchronously preemptible.") · Go 명세 Channel types("unbuffered and communication succeeds only when both a sender and receiver are ready") · Effective Go("Do not communicate by sharing memory; instead, share memory by communicating." · "This approach can be taken too far. Reference counts may be best done by putting a mutex around an integer variable") · C# `await`("returns the result of the operation immediately without suspension of the enclosing method") · Rust Reference 의 await 식(`Poll::Ready`) · ECMAScript 2024 의 27.7.5.3 Await · 15.8 의 Note 1 · Netty `EventLoop`("Will handle all the I/O operations for a Channel once registered.") · Node `monitorEventLoopDelay`(`resolution` · 나노초).
+
+다시 돌린 것: 실험 1 · 2 를 JDK 21.0.5(병렬도 2 · `maxPoolSize` 2)로 — 풀 200개 5,086ms · 가상 스레드 339ms · `synchronized` 5,011ms · `ReentrantLock` 102ms · `reason:MONITOR` 와 `<== monitors:1`. 같은 코드를 JDK 25.0.1 로 돌리면 `synchronized` 가 101ms 다(JEP 491 의 뒤). 실험 4 를 Go 1.27.1 로 — 무버퍼 1001 · 버퍼 1 은 새로 남는 고루틴 없음. 실험 3 을 Node 18 로 — 동기 판은 타이머 최대 지연이 handler 시간과 같고 비동기 판은 0ms(절대값은 판과 기계가 달라 다르다). 모두 글의 관찰과 같은 쪽이다.
+
+열지 못한 것: 근거 목록의 core-libs-dev 메일 보관소 링크(333줄)는 이 PC 에서 403 이었다 — 같은 글(PR 의 설명)을 GitHub 의 openjdk/jdk PR 21565 에서 받아 대조했다. 링크는 그대로 두었다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 15-gil-and-runtime-constraints
+
+본 것: `2-summary.md` 298줄 · `1-question.md` 19줄 · `3-answer.md` 84줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:92 | 낡음 | "켜는 법(용어집·free-threading HOWTO): `--disable-gil`로 빌드한 인터프리터를 `-X gil=0` 또는 `PYTHON_GIL=0`으로 실행한다." → "켜는 법(free-threading HOWTO·명령줄 문서): `--disable-gil`로 빌드한 인터프리터는 GIL 없이 돈다. 실행할 때 `-X gil=1` 또는 `PYTHON_GIL=1`로 GIL을 다시 켤 수 있고, `-X gil=0`·`PYTHON_GIL=0`은 꺼진 상태를 강제한다(3.13 용어집은 "`-X gil=0`으로 실행해야 한다"고 적었는데 지금 용어집에서는 그 문장이 빠졌다)." | 3.13 용어집: "After building Python with this option, code must be run with -X gil=0 or after setting the PYTHON_GIL=0 environment variable." 지금(3.15.3)의 용어집(<https://docs.python.org/3/glossary.html#term-global-interpreter-lock>)에는 이 문장이 없고 "As of Python 3.13, the GIL can be disabled using the --disable-gil build configuration. This feature enables improved performance …"로 이어진다. HOWTO: "Free-threaded builds of CPython support optionally running with the GIL enabled at runtime using the environment variable PYTHON_GIL or the command-line option -X gil." 명령줄 문서(<https://docs.python.org/3/using/cmdline.html>): "-X gil=0,1 forces the GIL to be disabled or enabled, respectively. Setting to 0 is only available in builds configured with --disable-gil." 같은 글의 장애 4("강제로 끄려면 `PYTHON_GIL=0`/`-X gil=0`")와도 이제 맞는다 | 고침 |
+| `2-summary.md`:82 | 낡음 | "기본 빌드(3.12·3.13·3.14)" → "기본 빌드(3.12~3.15)"(그림의 칸 너비를 맞춰 빈칸 수를 고쳤다) | 지금의 문서가 3.15.3 이고 HOWTO 가 여전히 "the default GIL-enabled build"와 견준다 | 고침 |
+
+대조했고 맞은 것: 용어집의 나머지 문장("the GIL is always released when doing I/O" · "designed so as to release the GIL when doing computationally intensive tasks such as compression or hashing" · "implicitly safe against concurrent access" · "at the expense of much of the parallelism afforded by multi-processor machines") · `sys.setswitchinterval`(3.12 — "the ideal duration of the "timeslices"" · "the actual value can be higher" · "The interpreter doesn't have its own scheduler.") · PEP 703(Status Final · Python-Version 3.13 · 표 "One thread 6% 5% / Multiple threads 8% 7%"(pyperformance 1.0.6 · Intel Skylake · AMD Zen 3) · "Jython and IronPython" 절) · HOWTO(3.14판과 3.15판이 같다 — "the average overhead ranges from about 1% on macOS aarch64 to 8% on x86-64 Linux systems" · "The new sys._is_gil_enabled() function" · `Py_GIL_DISABLED` · 확장을 import 하면 GIL 이 켜지고 경고 · "It's recommended to use the threading.Lock … instead of relying on the internal locks of built-in types") · 3.12 C API("A Per-Interpreter GIL" · "Changed in version 3.12: Immortal objects are not modified.") · `multiprocessing`("effectively side-stepping the Global Interpreter Lock by using subprocesses instead of threads") · CPython 3.12 `Python/bytecodes.c`(`CHECK_EVAL_BREAKER()` 14곳 — `JUMP_BACKWARD` · `INSTRUMENTED_JUMP_BACKWARD` · `CALL` 계열 12곳 · `RESUME` 은 `eval_breaker` 를 직접 읽는다) · Node 22 `worker_threads`("useful for performing CPU-intensive JavaScript operations. They do not help much with I/O-intensive work." · "Unlike `child_process` or `cluster`, `worker_threads` can share memory.").
+
+다시 돌린 것(Python 3.12.3): 실험 2 — `plain` 3회 모두 5,000,000 · `with_call` 2,455,457 ~ 3,146,321 · `g += 1` 의 바이트코드(`LOAD_GLOBAL` · `LOAD_CONST` · `BINARY_OP 13 (+=)` · `STORE_GLOBAL`) · `sys.getswitchinterval()` 0.005 · `sys._is_gil_enabled` 없음. 실험 1 의 꼴(직렬 1.92초 · 스레드 2.14초 · 프로세스는 빨라짐 · sha256 스레드는 빨라짐 — 코어를 묶지 않아 절대값은 다르다). 실험 3 · 4 는 읽어서 대조했다(171줄의 "약 5~25%"는 1ms 로 반올림된 표의 값으로는 약 4 ~ 23% 가 나온다 — 반올림 전의 값을 알 수 없어 그대로 두었다).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 03 의 합과 검사
+
+- 합: 사실 0 · 질문정답 1 · 낡음 8 · 이해 4 · 문장 2 · 제안 4(구조 1 · 이해 1 · 낡음 2) · 확인하지 못함 0. 질문의 글(`1-question.md`)은 한 곳을 고쳤다 — 11 의 4번(계산에 쓸 로그 한 줄이 질문에 없었다).
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 10 · 10 · 10)와 정답 제목 수가 앞과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 OK · 동기 요청 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전과 같다) · `gen_area_readme.py --check` 통과.
+
+### 다른 영역에 알릴 것 (묶음 03)
+
+- JDK 27 의 JEP 523(수집기를 지정하지 않으면 늘 G1)은 같은 영역의 `10-garbage-collection`(131 · 134 · 203줄 — "서버급 기계 기본" · "CPU 2개 이상·메모리 1792MB 이상이면 G1, 아니면 Serial") · `26-pl-symptom-index`, `cs/ai-engineering/25-ai-symptom-index`, `history/java/99-그-뒤` 에도 닿을 수 있다. 이번 묶음 밖이라 읽거나 고치지 않았다.
+- `cs/os/13-oom-and-memory-limits` 가 로컬 확인에 `-XX:MaxRAM` 을 쓴다. jdk27u `arguments.cpp` 의 표로는 `MaxRAM` 이 JDK 26 에서 없앨 예정 · JDK 27 에서 무시다(`{ "MaxRAM", JDK_Version::jdk(26), JDK_Version::jdk(27), JDK_Version::jdk(28) }`). 그 영역에서 본다.
+- JDK 27 부터 객체 헤더 8B 가 기본(JEP 534)이라, `Long` 24B · `Integer` 16B · "헤더 12B"를 적은 다른 글(`languages/java` · `cs/architecture` · `cs/data-structure`)이 있으면 판을 한정해야 한다. 찾아보지는 않았다.
+
+### 다음 묶음이 알아야 할 것 (묶음 03 뒤)
+
+- 11 ~ 15 는 글 안의 사실 틀림이 없었고, 걸린 것은 거의 다 "글이 적힌 뒤에 바뀐 바깥 사실"이다. JDK 26 · 27 이 크게 바꿨다: 기본 수집기(JEP 523) · 객체 헤더(JEP 534) · `LockingMode` · `UseCompressedClassPointers` · `MaxRAM` · `InitiatingHeapOccupancyPercent`(→ `G1IHOP`). HotSpot 옵션이 나오는 글은 jdk26u · jdk27u `src/hotspot/share/runtime/arguments.cpp` 의 `special_jvm_flags` 표(없앨 예정 · 무시 · 끝의 판)를 한 번 보면 빠르다. JEP 는 머리의 Status · Release 와 "Relates to"(뒤의 JEP)를 본다.
+- docs.python.org 의 `/3/` 는 지금 3.15.3 이다. 글이 "용어집"을 근거로 든 문장은 판마다 바뀌었을 수 있다(3.13 용어집의 `-X gil=0` 문장이 빠졌다) — `/3.13/` 같은 판 주소와 견준다.
+- 코드 블록 안의 `# ` 로 시작하는 주석 줄을 고치면 제목 줄을 보는 기계 확인에 걸린다 — 그런 줄은 제안으로 남긴다. mail.openjdk.org 의 메일 보관소는 이 PC 에서 403 이다(PR 의 글은 `gh api` 로 받는다).
