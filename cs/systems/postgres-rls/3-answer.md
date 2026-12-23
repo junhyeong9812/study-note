@@ -16,7 +16,7 @@ USING       → SELECT · UPDATE · DELETE가 "읽는 행"에 적용   "이 행�
 WITH CHECK  → INSERT · UPDATE가 "쓰는 결과 행"에 적용        "이 행을 써도 되는가"
 ```
 
-`WITH CHECK`를 생략하고 `USING`만 적으면, 명령을 가리지 않는 정책(`FOR ALL`, 기본)과 `FOR UPDATE` 정책에서는 PostgreSQL이 **`USING` 식을 쓰는 행의 검사에도 그대로 쓴다** — 그래서 생략만으로는 뚫리지 않는다. 쓰기 방향의 구멍은 **`WITH CHECK`를 `USING`보다 느슨하게 적었을 때**(예: `WITH CHECK (true)`) 난다 — 남의 테넌트 ID로 INSERT가 가능하고, UPDATE로 `tenant_id`를 남의 값으로 바꿔 행을 넘겨줄 수 있다. 읽는 행과 쓰는 행은 따로 검사되므로 두 식을 모두 맞게 적어야 양쪽이 막힌다.
+`WITH CHECK`를 생략하고 `USING`만 적으면, 명령을 가리지 않는 정책(`FOR ALL`, 기본)과 `FOR UPDATE` 정책에서는 PostgreSQL이 **`USING` 식을 쓰는 행의 검사에도 그대로 쓴다** — 그래서 생략만으로는 뚫리지 않는다. 쓰기 방향의 구멍은 **`WITH CHECK`를 `USING`보다 느슨하게 적었을 때**(예: `WITH CHECK (true)`) 난다 — 남의 테넌트 ID로 INSERT가 가능하다. UPDATE로 `tenant_id`를 남의 값으로 바꾸는 것은 `WHERE`·`RETURNING`에서 열을 읽지 않을 때만 통과한다(열을 읽으면 읽기 쪽 정책의 `USING`이 바뀐 행에도 적용되어 거절된다). 읽는 행과 쓰는 행은 따로 검사되므로 두 식을 모두 맞게 적어야 양쪽이 막힌다.
 
 ---
 

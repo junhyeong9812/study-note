@@ -120,7 +120,7 @@ USING         SELECT · UPDATE · DELETE의 읽는 행   "이 행이 보이는�
 WITH CHECK    INSERT · UPDATE의 쓰는 결과 행       "이 행을 써도 되는가"
 ```
 
-> **쓰기 검사가 느슨하면 구멍이 난다**: `WITH CHECK`를 `USING`보다 느슨하게 적으면(예: `WITH CHECK (true)`) 남의 테넌트 ID로 INSERT가 가능하고, UPDATE로 `tenant_id`를 남의 값으로 바꿔 데이터를 넘겨줄 수도 있다.\
+> **쓰기 검사가 느슨하면 구멍이 난다**: `WITH CHECK`를 `USING`보다 느슨하게 적으면(예: `WITH CHECK (true)`) 남의 테넌트 ID로 INSERT가 가능하다. UPDATE로 `tenant_id`를 남의 값으로 바꾸는 것은 문장이 열을 읽지 않을 때(`WHERE`·`RETURNING` 없이 전체를 바꿀 때)만 통과한다 — `WHERE id = 1`처럼 열을 읽으면 읽기 쪽 정책(`SELECT`·`ALL`)의 `USING`이 바뀐 행에도 적용되어 거절된다.\
 > 다만 `WITH CHECK`를 아예 생략한 경우는 다르다 — 위처럼 명령을 가리지 않는 정책(`FOR ALL`, 기본)과 `FOR UPDATE` 정책에서는 PostgreSQL이 `USING` 식을 쓰는 행의 검사에도 그대로 쓴다([CREATE POLICY](https://www.postgresql.org/docs/current/sql-createpolicy.html)). 그래도 둘 다 적어 두면 쓰기 검사가 무엇인지 정책만 보고 알 수 있다. *(Claude 보강 — 원고는 "`USING`만 있으면 뚫린다"고 적었는데 공식 문서와 달라 바로잡았다)*
 
 #### 요청마다 세션 변수 주입
