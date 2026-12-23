@@ -101,7 +101,7 @@
 이벤트 1,000만 건을 만들고, 각 이벤트를 기저율로 이상/정상으로 정한 뒤 탐지기를 통과시켰다.
 
 ```java
-// scratchpad/math/07/e07/Bayes.java 핵심
+// Bayes.java 핵심
 boolean bad = r.nextDouble() < prev;
 boolean alarm = bad ? r.nextDouble() < sens : r.nextDouble() >= spec;
 if (alarm) { pos++; if (bad) tp++; }
@@ -164,7 +164,7 @@ double theory = sens * prev / (sens * prev + (1 - spec) * (1 - prev));   // 베�
 ### 실험: 블룸 필터 위양성 — 공식 vs 실측, 용량 초과
 
 ```java
-// scratchpad/math/07/e07/Bayes.java 핵심 — 64비트 섞기 후 이중 해싱 h1 + i·h2
+// Bayes.java 핵심 — 64비트 섞기 후 이중 해싱 h1 + i·h2
 long h = mix(key); int h1 = (int) h, h2 = (int) (h >>> 32);
 for (int i = 0; i < k; i++) { int idx = Math.floorMod(h1 + i * h2, m); bits[idx >>> 6] |= 1L << idx; }
 double formula = Math.pow(1 - Math.exp(-(double) k * inserted / m), k);
@@ -182,7 +182,7 @@ double formula = Math.pow(1 - Math.exp(-(double) k * inserted / m), k);
 ```
 
 - 관찰 1: 설계 용량(10만)에서 켜진 비트가 51.78%다. "최적 k면 절반이 켜진다"와 맞는다.
-- 관찰 2: 용량의 2배를 넣으면 위양성이 1% → 15.7%, 3배면 43.6%가 된다. 선형이 아니라 k제곱으로 커진다.
+- 관찰 2: 용량의 2배를 넣으면 위양성이 1% → 15.7%, 3배면 43.6%가 된다. 삽입 수에 비례하는 것이 아니라 켜진 비트 비율의 k제곱으로 커진다.
 - 관찰 3: 공식과 실측이 앞 세 줄은 0.02%p 안, 30만 줄은 0.12%p(실측이 더 큼) 차이다. 섞기 함수가 균등 가정을 잘 흉내 냈다는 뜻이다. 해시가 나쁘면 이 일치가 깨진다.
 - 해석: 30만 줄의 차이는 비회원 100만 개의 표본 오차(약 ±0.05%p)보다 크다. 다만 이 실험은 이중 해싱이라 독립 해시 모형의 Bose 외(2008) 하한 정리로 차이를 설명할 수는 없다. 한 시드의 관찰로만 남긴다.
 
@@ -250,7 +250,7 @@ System.out.printf("기대 PPV %.1f%%, 하루 1e6건이면 오경보 %.0f건%n", 
 
 - 현상: 온콜이 알람을 무시하기 시작한다. 진짜 장애 알람도 묻힌다.
 - 보이는 형태: 하루 알람 수천~수만 건, 조치 비율 한 자릿수 %(실측 PPV도 낮을 가능성의 신호). 알람 대부분이 "자동 해제".
-- 원인: 기저율이 낮다(0.1%). 오경보율 1%가 정상 99.9%에 곱해져 진짜 알람의 10배가 된다(1절 그림, 실험 A).
+- 원인: 기저율이 낮다(0.1%). 오경보율 1%가 정상 99.9%에 곱해져 진짜 알람의 10배가 된다(「해결하는 문제」의 그림, 실험 A).
 - 대처: 3절 식으로 기대 PPV를 먼저 계산한다. 오경보율을 낮추고(지속 조건·SLO 기반), 독립인 두 번째 신호와 AND로 묶는다. 알람마다 "진짜 이상이었나"(사후 판정)를 기록해 PPV를 지표로 관리하고, 조치 비율은 별도 지표로 둔다.
 
 ### 2. 블룸 필터 용량 초과 → 위양성 급증
@@ -299,5 +299,5 @@ System.out.printf("기대 PPV %.1f%%, 하루 1e6건이면 오경보 %.0f건%n", 
 - P. Graham, "A Plan for Spam", 2002-08 — https://paulgraham.com/spam.html (상위 15개 단어, 결합식, 0.9 임계).
 
 실험 목록:
-- 실험 A(기저율 PPV, 유병률 0.1·1·10%)·실험 B(블룸 필터 공식 vs 실측, 용량 1~3배): `scratchpad/math/07/e07/Bayes.java`, `docker run --rm --pull never --network none --cpus=2 -u $(id -u):$(id -g) eclipse-temurin:21-jdk java Bayes.java 42`(재실행 seed 1·2·3). OpenJDK 21.0.12 Temurin, 2026-10-07.
+- 실험 A(기저율 PPV, 유병률 0.1·1·10%)·실험 B(블룸 필터 공식 vs 실측, 용량 1~3배): `Bayes.java`, `docker run --rm --pull never --network none --cpus=2 -u $(id -u):$(id -g) eclipse-temurin:21-jdk java Bayes.java 42`(재실행 seed 1·2·3). OpenJDK 21.0.12 Temurin, 2026-10-07.
 - 계산 보조: 두 번째 탐지기 사후 확률(90.75%), 블룸 m·k, 나이브 베이즈 예시(0.9979) — 호스트 Python 3.12.3 표준 라이브러리.
