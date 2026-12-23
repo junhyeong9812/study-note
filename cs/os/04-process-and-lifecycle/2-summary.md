@@ -103,7 +103,7 @@ OSTEP 4.4의 세 상태에 생성·종료를 더한 것이다.
 
 - 원고 §5·§6은 "PCB에 PC·SP·레지스터를 저장한다"고 설명한다. 리눅스 x86-64에서 실제 위치는 나뉘어 있다.
   - 유저 모드 레지스터는 커널에 들어올 때 **커널 스택 맨 위(`pt_regs`)** 에 저장된다(02번).
-  - 문맥 교환 때는 `__switch_to_asm`이 callee-saved 레지스터(rbp·rbx·r12~r15)를 커널 스택에 push하고, 스택 포인터를 `thread.sp`에 저장한다(arch/x86/entry/entry_64.S).
+  - 문맥 교환 때는 `__switch_to_asm`이 callee-saved 레지스터(호출된 함수가 원래 값으로 되돌려 놓아야 하는 레지스터 — rbp·rbx·r12~r15)를 커널 스택에 push하고, 스택 포인터를 `thread.sp`에 저장한다(arch/x86/entry/entry_64.S).
   - 개념상 모두 "그 프로세스의 PCB에 딸린 기록"이다.
 - **리눅스 스레드도 `task_struct` 하나씩이다.** 한 프로세스의 스레드들은 `tgid`가 같다. 사용자에게 보이는 PID가 `tgid`다(wait(2) "Linux notes": 스레드는 `clone`으로 만든 프로세스). 07번에서 이어진다.
 - `/proc/<pid>/status`에서 이 값 일부를 사람이 읽을 수 있게 보여 준다.
@@ -159,8 +159,8 @@ OSTEP 4.4의 세 상태에 생성·종료를 더한 것이다.
 
 - **이중 원형 연결 리스트(프로세스 목록)** — 프로세스마다 스레드 그룹 리더의 `task_struct`가 `tasks` 필드로 이어진다(kernel/fork.c `copy_process`). `for_each_process(p)`는 `init_task`에서 출발해 한 바퀴 돈다. 스레드까지 모두 돌려면 `for_each_process_thread`를 쓴다(include/linux/sched/signal.h). 리눅스의 `list_head`는 구조체 안에 링크를 넣는 방식이다. [data-structure/02-linked-list](../../data-structure/02-linked-list/2-summary.md)
 - **트리(부모-자식 관계)** — `children`·`sibling` 리스트로 프로세스 트리를 만든다. `pstree`가 보여 주는 모양이다.
-- **상태 기계** — `__state` 값이 위의 전이만 허락한다. 좀비에서 R로 돌아가는 길은 없다.
-- **ID 할당(IDR = 기수 트리 기반)** — 새 PID는 `idr_alloc_cyclic`으로 다음 빈 번호를 순환하며 고른다(kernel/pid.c). `pid_max`에 닿으면 `RESERVED_PIDS`(300)부터 다시 빈 번호를 찾는다(kernel/pid.c `alloc_pid`, include/linux/threads.h). [data-structure/20-radix-trie](../../data-structure/20-radix-trie/2-summary.md)
+- **상태 기계** — `__state` 값은 위 그림의 전이로만 바뀐다. 좀비에서 R로 돌아가는 길은 없다.
+- **ID 할당(IDR = 기수 트리 기반)** — 새 PID는 `idr_alloc_cyclic`으로 다음 빈 번호를 순환하며 고른다(kernel/pid.c). `pid_max`에 닿으면 `RESERVED_PIDS`(300)부터 다시 빈 번호를 찾는다(kernel/pid.c `alloc_pid`, include/linux/pid.h). [data-structure/20-radix-trie](../../data-structure/20-radix-trie/2-summary.md)
 - **대기 큐** — S·D 상태의 태스크는 대개 기다리는 사건(I/O 완료, 락)의 대기 큐에 걸려 있다. 사건이 생기면 깨워 R로 만든다(17번). 대기 큐가 유일한 방법은 아니다. `nanosleep`은 타이머(`hrtimer_sleeper`)가 태스크를 직접 깨운다(kernel/time/hrtimer.c `do_nanosleep`).
 
 ## 적용 — 풀어나가는 법
