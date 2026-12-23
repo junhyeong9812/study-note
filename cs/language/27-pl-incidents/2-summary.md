@@ -98,7 +98,7 @@ C는 배열 경계를 검사하지 않는다. 경계를 넘은 읽기는 미정�
 
 #### 실험: 등호 끝 검사 장난감 (다른 노트의 실험)
 
-[20](../20-undefined-behavior-and-memory-safety/2-summary.md) 실험 3(`e20/overrun.c`, 자기 로컬 코드·합성 데이터, 읽기 40바이트 제한)을 옮긴다. 새로 돌리지 않았다.
+[20](../20-undefined-behavior-and-memory-safety/2-summary.md) 실험 3(`e20/overrun.c`, 직접 짠 로컬 코드·합성 데이터, 읽기 40바이트 제한)을 옮긴다. 새로 돌리지 않았다.
 
 ```text
   -O0/-O2, 한 풀 안에 두 요청:  check p == pe   read 40 bytes: "<>hi<p><.....user_002 cookie=FAKE-SESSIO"
@@ -154,7 +154,7 @@ C는 배열 경계를 검사하지 않는다. 경계를 넘은 읽기는 미정�
 
 #### 실험: 같은 "선언 길이 에코"를 Java로 (`echo/Echo.java`)
 
-선언 길이 40, 실제 payload 5바이트(`ping!`). 요청 2의 합성 데이터 `user_002 cookie=FAKE-SESSION-0002`가 같은 풀의 8번 칸부터 들어 있다. 자기 로컬 코드이며 네트워크를 쓰지 않는다.
+선언 길이 40, 실제 payload 5바이트(`ping!`). 요청 2의 합성 데이터 `user_002 cookie=FAKE-SESSION-0002`가 같은 풀의 8번 칸부터 들어 있다. 직접 짠 로컬 코드이며 네트워크를 쓰지 않는다.
 
 ```java
 static byte[] echoOwnArray(byte[] payload, int claimed) {          // (a) 요청마다 자기 배열
@@ -183,7 +183,7 @@ static byte[] echoChecked(int off, int len, int claimed) {          // (c) 선�
 - 관찰 1 — (a) 요청마다 배열을 따로 쓰면, Java는 같은 실수를 **누출이 아니라 예외**로 바꿨다. 실패가 드러나고 옆 데이터는 나가지 않는다.
 - 관찰 2 — (b) 풀(큰 `byte[]` 하나)을 나눠 쓰면 Java에서도 옆 요청의 데이터가 응답에 실렸다. 경계 검사는 "그 배열 안인가"만 보고, "그 요청의 구간 안인가"는 모른다. 20 실험 3의 "ASan이 풀 안 넘침을 못 잡음"과 같은 구조다.
 - 관찰 3 — (c) 선언 길이를 실제 길이와 대조하는 한 줄이 언어와 무관한 수정이다. Heartbleed의 1.0.1g 수정과 같은 방향이다.
-- 해석: 메모리 안전 언어는 **공간 안전의 기본값**을 바꾼다(기본이 예외). 그러나 프로그램이 스스로 만든 하위 구간(풀·슬랩·`ByteBuffer.slice` 없이 offset으로 나눈 버퍼)의 경계는 여전히 프로그래머 몫이다.
+- 해석: 메모리 안전 언어는 **공간 안전의 기본값**을 바꾼다(기본이 예외). 그러나 프로그램이 스스로 만든 하위 구간(풀·슬랩(slab — 같은 크기의 칸으로 미리 잘라 둔 메모리 덩어리)·`ByteBuffer.slice` 없이 offset으로 나눈 버퍼)의 경계는 여전히 프로그래머 몫이다.
 
 #### 막았을 장치 (해석)
 
@@ -276,7 +276,7 @@ t1 + 사내 미러(삭제 전 사본)     app_001:ok   app_002:ok   app_003:ok
 
 - 커리큘럼 27 행에는 없지만, 같은 언어 원리(백트래킹 정규식 엔진)가 전 세계 CPU 100%가 된 사건이다. Cloudflare 원문은 "27분" 장애, 문제 정규식 끝부분 `.*(?:.*=.*)`, PCRE에 폭주 방지 장치가 없었다고 적는다([02-1](../02-lexing-and-regular-languages/2-summary.md)).
 - 사건의 정본은 [algorithm/43-alg-incidents](../../algorithm/43-alg-incidents/2-summary.md) 사건 3(알고리즘 관점)과 [engineering-practice/20-practice-incidents](../../engineering-practice/20-practice-incidents/2-summary.md)(배포 절차 관점)다. 이 노트는 되풀이하지 않는다.
-- 언어 관점 한 줄(해석): 정규식은 정규 언어라 선형 시간 엔진(Thompson NFA 시뮬레이션·DFA)으로 돌릴 수 있는데, 역참조 같은 확장을 지원하는 백트래킹 엔진을 썼다. Cloudbleed가 쓴 Ragel도 같은 이론(정규 언어 → DFA) 위에 있다. 이론이 같아도 **어떤 엔진·어떤 생성 코드**인지가 장애를 갈랐다.
+- 언어 관점 한 줄(해석): 정규식은 정규 언어라 선형 시간 엔진(Thompson NFA 시뮬레이션·DFA)으로 돌릴 수 있는데, 역참조 같은 확장을 지원하는 백트래킹 엔진을 썼다. Cloudbleed가 쓴 Ragel도 같은 이론(정규 언어 → DFA) 위에 있다. 이론이 같아도 **어떤 엔진·어떤 생성 코드**인지에 따라 장애가 났다.
 
 ### 세 사건을 나란히 (해석)
 
