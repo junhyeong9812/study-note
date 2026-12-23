@@ -141,7 +141,7 @@
 (RFC 9110 §15.6.3~§15.6.5)
 
 - 502·504는 **게이트웨이나 프록시가** 상류 문제를 대신 알리는 코드다. 원인은 상류 쪽에 있다.
-- 503은 응답하는 서버 자신의 상태다. 다만 LB가 "살아 있는 대상이 없다"를 503으로 표현하기도 한다(AWS ALB 문서).
+- 503은 응답하는 서버 자신의 상태다. 다만 LB가 "요청을 넘길 대상이 없다"를 503으로 표현하기도 한다(AWS ALB 문서: 대상 그룹에 등록된 대상이 없거나, 등록된 대상이 모두 쓰이지 않는(unused) 상태일 때).
 - nginx 소스에서는 상류 타임아웃이 504, 연결 오류·잘못된 응답이 502가 된다(`ngx_http_upstream_next`).
 
 ### 6. 헤더 — 대소문자 무시, 여러 줄이면 쉼표로 합침
@@ -288,7 +288,7 @@ res.setHeader('Set-Cookie', [
   - nginx `error.log`에 `upstream timed out` 또는 `connect() failed`가 찍힌다.
 - **원인** — 숫자별로 보는 곳이 다르다.
   - 502: 상류가 연결을 거부했거나, 응답 도중 끊었거나, 응답이 깨졌다. AWS ALB 문서는 "대상의 keep-alive가 LB idle timeout보다 짧아 대상이 먼저 끊은 경우"도 502 원인으로 든다.
-  - 503: 서버가 스스로 과부하·점검이라고 답했거나, LB에 건강한 대상이 없다.
+  - 503: 서버가 스스로 과부하·점검이라고 답했거나, LB에 요청을 넘길 대상이 없다(ALB는 등록된 대상이 없거나 모두 unused 상태일 때).
   - 504: 상류가 연결은 됐지만 제때 답하지 않았다. 느린 쿼리·외부 호출 대기가 흔하다.
 - **대처**
   - 대시보드를 "누가 만든 5xx인가"로 나눈다.
@@ -357,7 +357,7 @@ res.setHeader('Set-Cookie', [
   - §9.2.1 안전 · §9.2.2 멱등과 재시도 · §9.2.3 메서드와 캐시
   - §15.1 상태 코드 개요 · §15.4.2~§15.4.9 리다이렉트 · §15.5.2 401 · §15.5.4 403 · §15.5.6 405 · §15.6.3~§15.6.5 502/503/504
 - RFC 5789 PATCH §2 <https://www.rfc-editor.org/rfc/rfc5789>
-- RFC 7538 308 Permanent Redirect <https://www.rfc-editor.org/rfc/rfc7538>
+- RFC 7538 308 Permanent Redirect <https://www.rfc-editor.org/rfc/rfc7538> — RFC 9110이 대체했다(308의 지금 정의는 RFC 9110 §15.4.9)
 - RFC 6585 §4 429 Too Many Requests <https://www.rfc-editor.org/rfc/rfc6585> · RFC 9110 §15.5.9 408(클라이언트는 요청을 다시 보낼 수 있음, MAY)
 - RFC 6265bis 초안 §5.6.7.2 "Lax-allowing-unsafe"(최상위 요청 한정, 2분 권장) <https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/>
 - RFC 6265 HTTP State Management(쿠키) §4.1.2 속성 · §5.3 저장 모델 · §5.4 Cookie 헤더 <https://www.rfc-editor.org/rfc/rfc6265>
