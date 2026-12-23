@@ -320,3 +320,67 @@ Python 3.12.3(표준 라이브러리만) · JDK 21.0.5 temurin · Linux x86_64, 
 ### 출처 대조
 
 다른 모델이 2026-12-23에 원문을 새로 받아 대조했다 — Goodfellow 외 6장, SLP3 6 · 7장, 논문 여섯(He 외 · Ba 외 · Vaswani 외 · Hendrycks · Gimpel · Xiong 외의 초록 · GPT-2 논문의 2.3절과 표 2), openai/gpt-2의 코드 · README · 모델 카드, 공개 가중치 파일의 헤더와 마스크 바이트. 정리 글의 사실 문장 약 120개와 질문 · 정답 · 단계 학습을 보았다. 실험 A~F는 앞서 쓴 코드를 새로 받은 설정 · 헤더로 다시 돌려 출력이 글의 블록과 줄까지 같았다. 정리 글에서 고친 내용은 열이다. (1) 차원이 다르면 지름길에 행렬을 두거나 0으로 채워 맞출 수 있다는 것(He 외 3.2 · 4.1절)을 더하고, "파라미터를 더하지 않는다"를 항등 지름길로 좁힘. (2) `1 + F′(x)`가 기울기를 보장하지는 않는다는 단서(`F′`가 −1에 가까운 경우)를 더하고, 실험 C의 결론을 그 실험의 범위로 낮춤. (3) GELU의 기울기가 음수에서 0이 아니라는 말에 최솟값 자리와 크게 음수인 쪽의 예외를 더함. (4) 활성화 함수에 파라미터가 없다는 말에 PReLU와 게이트형 활성화의 예외를 더함. (5) 깊은 망이 유닛을 덜 쓴다는 말을 책의 세기("often", 층당 유닛과 파라미터)로 맞춤. (6) 이름의 끝이 `weight` · `bias`이면 완전 연결 층이나 층 정규화라는 말이 임베딩(`wte.weight`)에서 틀려 이름으로 가르게 바꿈. (7) 배수 불변을 양수배로 좁힘. (8) README가 이름을 든 수는 117M과 345M뿐이라 그렇게 적음. (9) · (10) 위에 적은 문장 둘을 뺌. 질문 하나와 정답 셋을 (1) · (2) · (3) · (5)에 맞췄다. 단계 학습은 Q1과 Q3의 자리를 답이 실제로 나오는 실험 A · 실험 B의 절로 옮기고(실험 B의 절을 더함), Q4 · Q6의 문장을 맞추고, N1에 빠진 요소(약 17배)와 바꾼 질문의 답을 더했다. 남은 약한 곳: 학습을 돌린 실험이 없어 열화 문제와 정규화 자리의 차이는 논문의 말에만 기대고, 실험 C는 무작위 가중치와 seed 다섯의 결과다.
+
+## 42-prompt-anatomy-and-instruction-design — 프롬프트의 구조와 지시 설계 (2026-12-23)
+
+### 범위
+
+- 요청의 구획(도구 정의 · 시스템 프롬프트 · 메시지)과 모델이 받는 문자열, 메시지의 역할과 우선순위(Anthropic의 `system` · 대화 도중의 `role: "system"` 메시지, OpenAI의 `instructions` · `developer`, Model Spec의 권한 차례와 "기본으로 권한 없음"), 시스템 프롬프트의 네 구획과 차례(긴 자료의 자리에 대한 두 제공자 문서의 차이), 예시 넣기(few-shot의 정의 · 예시의 조건 · 넣는 두 자리 · 치우침 셋과 내용 없는 입력으로 재기), 출력 형식 지시(말로 부탁 · 예시 · 프리필 · 스키마 강제의 보장 범위, 프리필을 받지 않는 모델), 프롬프트의 판 관리(코드로 관리 · 배포 단위 = 프롬프트의 판 × 모델 스냅샷 × 디코딩 설정 · 옛 모델용 지시).
+- 읽는 자리는 10 뒤, 11 앞이다. 폴더 번호는 42라 커리큘럼에 새 소절 "22.11 프롬프트의 구조"를 더해 그 아래에 줄을 두었다(요지 칸에 읽는 자리를 적음). 번호로는 43보다 앞이지만 앞선 커밋의 소절(22.10)을 고치지 않으려고 뒤에 두었다. 커리큘럼의 "권장 학습 순서" 줄은 고치지 않았다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(447줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합, 새 질문 하나) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/`에서 few-shot · 퓨샷 · 시스템 프롬프트 · system prompt · 프롬프트 엔지니어링 · prompt engineering · 채팅 템플릿을 찾았다. 걸린 글은 `ai-engineering/04` · `12` · `22` · `23` · `24` · `25` · `27` · `28` · `29` · `30`과 `playground/cse/18-nlp`였다. 어느 글도 프롬프트의 구획 · 역할의 우선순위 · 예시 넣기 · 판 관리를 주제로 다루지 않았다(시스템 프롬프트는 캐시의 접두 · 유출의 대상 · 창을 채우는 것으로만 나온다. `24`는 "지시 · 예시로 보여 준다"를 한 줄로만 적는다). 그래서 주제 전체를 썼다.
+- 다시 쓰지 않고 가리킨 것: 채팅 템플릿의 정의와 실험(`ai-engineering/28` 7절) · 토큰 세기(`04`) · 다음 토큰의 분포와 샘플링(`07`) · 프리픽스 캐시의 키와 구획의 배치 · 캐시 키의 프롬프트 판(`12` 2절 · 적용 2절 · 장애 4) · 형식 보장의 단계와 검증 · 거부 · 잘림(`14`) · 중단 사유(`11` 3절) · 회귀 게이트(`19` 6절) · 시스템 프롬프트는 비밀도 통제도 아니다 · 프롬프트만으로 막을 때와 모델 밖에서 막을 때(`22` 5절 · 2절) · 예시로 안 잡히는 행동의 파인튜닝(`24` 적용 1절) · 폴백 모델의 형식 차이(`13`) · 해시(`security/04`) · 코드 리뷰(`engineering-practice/05`) · 기능 플래그(`reliability/24`).
+- 범위 밖이라 쓰지 않은 것: 단계별 사고(chain-of-thought)와 생각 설정 · 프롬프트 체이닝 · 에이전트용 시스템 프롬프트(도구 쓰는 법 · 서브에이전트) · 프롬프트 자동 생성과 최적화 · 프롬프트 관리 도구(외부 제품)의 사용법 · 문맥이 길어질 때의 덜어내기(`29`가 다룬다).
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다(Anthropic 문서는 `.md` 원문, OpenAI 문서와 Model Spec은 HTML에서 글자를 뽑음, 논문은 PDF를 `pdftotext`로).
+
+- Anthropic "Prompting best practices" — General principles(Be clear and direct · Add context · Use examples effectively · Structure prompts with XML tags · Give Claude a role · Long context prompting) · Control the format of responses · Migrating away from prefilled responses · Tool usage의 강조 누그러뜨리기 · Migration considerations. <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices>
+- Anthropic "Prompt engineering overview" — Before prompt engineering. <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview>
+- Anthropic "Using the Messages API" — Multiple conversational turns · System role in messages · Prefilling Claude's response · Alternatives to a prefill. <https://platform.claude.com/docs/en/build-with-claude/working-with-messages>
+- Anthropic "Mid-conversation system messages and tool changes" — When to use · How it works · Placement after tool results · Combining with prompt caching · Limitations. <https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages>
+- Anthropic Messages API 참조 "Create a Message" — `messages`의 설명. <https://platform.claude.com/docs/en/api/messages/create>
+- Anthropic "Increase output consistency" · "Prompting Claude Fable 5.2"(Review prompts and harnesses designed for earlier models) · 릴리스 노트 "System prompts" · "Define success criteria and build evaluations"(머리의 흐름도만 봄 — 글에 인용하지 않음) · "Reduce prompt leak"(받았으나 인용하지 않음).
+- OpenAI "Text generation" — Prompt engineering(스냅샷 고정 · 평가) · Message roles and instruction following · Version prompts in code. `platform.openai.com/docs/guides/text`가 여기로 옮겨 준다. <https://developers.openai.com/api/docs/guides/text>
+- OpenAI "Prompt engineering" — Message formatting with Markdown and XML · Save on cost and latency with prompt caching · Few-shot learning. <https://developers.openai.com/api/docs/guides/prompt-engineering>
+- OpenAI Model Spec 2026-10-29판(뿌리 주소가 이 판으로 옮겨 준다) — Definitions · The chain of command의 "Follow all applicable instructions" · "Ignore untrusted data by default" · 머리의 "운영 모델이 아직 명세를 완전히 반영하지 않는다". 처음에 2025-12-18판을 받았다가 "더 새 판이 있다"는 알림을 보고 최신 판으로 다시 받았다. <https://model-spec.openai.com/2026-10-29.html>
+- Brown 외, arXiv 2005.14165 — 2절 "Approach"(few-shot · one-shot · zero-shot · K · `n_ctx`). <https://arxiv.org/abs/2005.14165>
+- Zhao 외, arXiv 2102.09690 v2 — 초록 · 1절 · 3절 일부 · 4절 · 5절 머리. <https://arxiv.org/abs/2102.09690>
+- Min 외, arXiv 2202.12837 — 초록 · 1절 머리. <https://arxiv.org/abs/2202.12837>
+
+### 돌린 실험과 돌리지 못한 것
+
+- A · B: llama.cpp 릴리스 b13638의 ubuntu x64 CPU 빌드와 SmolLM2 135M Instruct `Q4_K_M`(28편 실험과 같은 파일)을 저장소 밖에서 `-c 2048 -np 1 -ngl 0 --threads 4`로 띄우고 Python 3.12.3 표준 라이브러리 스크립트로 물었다. 두 번 돌려 출력이 같았고 글의 블록은 출력 파일과 글자 단위로 대조했다.
+  - A. 완성 경로 `/completion`의 다음 토큰 확률(`n_probs 40`)에서 ` Positive` · ` Negative`의 몫을 읽었다. 예시 배열 11가지 × (내용 없는 입력 + 손으로 쓴 검증 20개).
+  - B. 채팅 경로 `/v1/chat/completions`(`temperature 0` · `max_tokens 16`)로 지시만 · 시스템 프롬프트 안의 태그 예시 · 대화 턴 예시의 형식 일치 수를 셌다.
+- C: JDK 21.0.5 temurin, 단일 파일. 템플릿의 내용 해시 판 · 자리와 값의 대조 · 닫는 태그가 든 입력 · 배포 단위의 이름. 두 번 돌려 출력이 같았다. 글의 Java 발췌는 실험 파일과 `diff`로 같음을 확인했다.
+- 돌리지 못한 것: 상용 모델(Claude · GPT)에서의 역할 우선순위, 프리필의 400, 대화 도중의 시스템 메시지, 긴 문서의 자리에 따른 품질 차이, 옛 모델용 강조가 새 모델에서 지나치게 먹는 것. API 키가 없어 돌리지 않았고 제공자 문서를 인용했다. 글의 실험 목록에 "돌리지 않은 것"으로 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/07-decoding-and-nondeterminism/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[42편](../42-prompt-anatomy-and-instruction-design/2-summary.md) — 이 분포에 조건을 거는 프롬프트의 구획 · 역할 · 예시`.
+- `cs/ai-engineering/11-llm-api-client-contract/2-summary.md` — "관련 주제·근거"의 선행 목록에 42편(읽는 자리가 11 앞이다).
+- `cs/ai-engineering/12-prompt-and-semantic-caching/2-summary.md` — 적용 "2. 프리픽스 캐시 — 프롬프트를 '안 바뀌는 것 먼저'로 배치"에 `[42편] 3절 — 구획의 차례와 긴 자료의 자리`, 장애 4(모델 · 프롬프트 버전을 키에 안 넣음)에 `[42편] 6절 — 프롬프트의 판을 매기는 법`.
+- `cs/ai-engineering/14-structured-output-and-tool-calling/2-summary.md` — "1. 형식을 맞추는 세 단계"의 "프롬프트로 부탁" 줄에 `[42편] 5절 — 말로 부탁하는 법과 프리필`.
+- `cs/ai-engineering/19-llm-evaluation/2-summary.md` — "6. 회귀 게이트"나 "관련 주제·근거"에 `[42편] 6절 — 평가를 다시 돌려야 하는 배포 단위(프롬프트 · 모델 · 설정)`.
+- `cs/ai-engineering/22-prompt-injection-and-llm-security/2-summary.md` — "2. 프롬프트만으로 막을 때와 모델 밖에서 막을 때"에 `[42편] 2절 — 역할의 우선순위가 학습된 행동이라는 것`.
+- `cs/ai-engineering/24-fine-tuning-vs-rag-decision/2-summary.md` — 적용 "2. 판단 순서"의 "프롬프트(지시·예시)로 베이스라인을 잰다" 줄에 `[42편] 4절 — 예시 넣기와 그 치우침`.
+- `cs/ai-engineering/28-local-model-serving-operations/2-summary.md` — "7. 채팅 템플릿" 끝에 `[42편] — 템플릿에 들어가기 전의 구획과 역할`(같은 브랜치의 새 글이지만 앞선 커밋을 고치지 않으려고 두었다).
+- `cs/ai-engineering/13-model-routing-and-fallback/2-summary.md` — 폴백 모델의 형식 차이를 다루는 절에 `[42편] 실험 B — 지시를 따르는 정도는 모델마다 다르다`.
+
+### 확인하지 못한 것
+
+- 실험 A · B는 1억 3천만 파라미터 모델 하나와 손으로 쓴 검증 20개의 결과다. 다른 모델에서의 크기와 방향은 재지 않았다. 실험 A에서 이 모델이 균형 잡힌 배열에서 마지막 예시의 반대쪽으로 기운 까닭은 확인하지 않았다(본 대로만 적었다).
+- Zhao 외 · Min 외의 결과가 지금의 모델에서 같은 크기로 나타나는지는 확인하지 않았고 글에 그렇게 적었다. 두 논문의 본문은 `pdftotext`로 뽑은 글자로 읽어 그림(Zhao 그림 4 등)의 수치는 본문 문장에 있는 것만 썼다.
+- OpenAI 문서와 Model Spec은 HTML에서 태그를 지워 읽었다. 탭으로 나뉜 예제 코드는 읽지 않았다. 표의 "도구 결과 = `tool` 역할"은 Model Spec의 정의이고 Responses API의 실제 요청 꼴(도구 결과 항목)은 확인하지 않았다.
+- 해석으로 밝힌 곳: 역할의 우선순위가 학습된 행동이지 강제가 아니라는 것(근거 둘을 함께 적음), 요청마다 바뀌는 긴 문서의 자리에서 두 문서의 권고가 캐시와 부딪친다는 것, 앱의 시스템 프롬프트 공개에서 "API에서는 필요한 지시를 스스로 적는다"로 이은 것, 판이 평가 · 캐시 · 관측에 닿는다는 것, 장애 6의 "별칭이 가리키는 스냅샷이 바뀌었을 수 있다".
+- Anthropic 문서의 대화 도중 시스템 메시지는 지원 모델 목록이 있는 기능이다. 글에는 "지원 모델에서"라고만 적었고 목록은 옮기지 않았다. 프리필을 받는 모델의 경계("Claude 4.5와 그 앞")는 문서의 문장 그대로다.
+- 실험 C3의 꺾쇠 바꾸기는 구획의 경계만 지킨다. 그렇게 바꾼 입력을 모델이 어떻게 읽는지는 돌려 보지 않았다.
+- 단계 학습(`4-study.md`)은 검사기만 통과시켰고 사이트의 읽기로는 확인하지 않았다.
+- 검사: `check_notes.py --all`은 878 → 879 PASS · FAIL 0, `gen_area_readme.py --check` 같음, `scripts/notes/tests` 301개 통과. `scripts/sync/tests`의 `test_실제_요청_연결이_안_되면_열_번_뒤_실패한다`는 다섯 번 가운데 두 번 실패했다 — 빈 포트를 골라 쓰는 테스트이고 이 변경과 닿지 않는다(같은 기계에서 다른 작업이 함께 돌고 있었다).
