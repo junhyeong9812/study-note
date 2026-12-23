@@ -53,7 +53,7 @@ DB 커넥션 하나를 새로 여는 일은 비싸다.
   - 예외: 쓰는 동안 수명(`maxLifetime`)이 지났거나 제거 표시(evict)된 커넥션은 반납 때 실제로 닫힌다(HikariCP 6.3.0 `HikariPool.recycle()`).
 - 풀이 꽉 찼으면 `getConnection()`이 막힌다(블로킹). `connectionTimeout`이 지나면 예외다.
   - *connectionTimeout*: 풀에서 커넥션을 기다리는 최대 시간. HikariCP 기본값 30000ms(README).
-- 로컬 재현(예시, PostgreSQL 17.11, HikariCP 6.3.0): 풀 2개, `connectionTimeout` 1000ms, 세 스레드가 각각 2초짜리 쿼리를 보냈다.
+- 로컬 재현(예시, PostgreSQL 17.11, HikariCP 6.3.0): 풀 크기 2, `connectionTimeout` 1000ms, 세 스레드가 각각 2초짜리 쿼리를 보냈다.
 
 ```text
   t0 got conn after 3ms
@@ -152,8 +152,8 @@ DB 커넥션 하나를 새로 여는 일은 비싸다.
 ```
 
 - 로컬 재현(예시, HikariCP 6.3.0): 두 스레드 모두 `request timed out after 2000ms (total=2, active=2, idle=0, waiting=0)`.
-- HikariCP 위키 "Pool-locking" 절의 최소 크기: `pool size = Tn × (Cm − 1) + 1`.
   - HikariCP 6.3.0 `HikariConfig.setConnectionTimeout(0)`은 `Integer.MAX_VALUE` ms(약 24.8일)로 바뀐다. 최솟값은 250ms다.
+- HikariCP 위키 "Pool-locking" 절의 최소 크기: `pool size = Tn × (Cm − 1) + 1`.
   - Tn = 최대 스레드 수, Cm = 한 스레드가 **동시에** 쥐는 최대 커넥션 수.
   - 예: Tn = 8, Cm = 3 → 8 × 2 + 1 = 17. 교착을 피하는 **최소값**이지 최적값이 아니다.
 - 이것은 os 교착의 네 조건 그대로다. 점유 대기(바깥 커넥션을 잡은 채 대기)를 없애는 게 근본 해법이다.
