@@ -64,3 +64,7 @@
 - `redis.conf` · `NetworkReceive.java` · `channel_arg_names.h` · `PROTOCOL-HTTP2.md` 는 기본 가지의 오늘 판을 받았다. 특정 릴리스 태그의 값과 견주지는 않았다.
 - 학습 콘텐츠(`4-study.md`)는 검사기만 통과시켰다. 사이트의 읽기로는 확인하지 않았다.
 - `metadata.md` 의 초안 칸은 `2026-12-23 (claude-fable-5-2)` 로 적었다. 이 영역의 기존 글은 `(Claude)` 로 적는다.
+
+### 출처 대조
+
+다른 워커가 출처 25가지(RFC 9293 · 9112 · 9113 · 6455 · 8446 · 5321 · 8259, recv(2), Beej, Redis 명세와 `redis.conf`, Kafka 4.4 Protocol Guide · Broker Configs · `NetworkReceive.java`, gRPC `PROTOCOL-HTTP2.md` · `channel_arg_names.h`, Protobuf 두 쪽, MCP 2026-07-28 stdio, LSP 3.17, Netty 4.1 소스 셋, Java 21 `DataInput` · `ByteBuffer`)를 새로 받아 정리 글의 사실 문장 약 75개와 정답 · 단계 학습의 대응 문장을 견주었다. 두 실험(Node v18.19.1 쓰기 경계 · JDK 21.0.5 디코더)과 진단 명령 두 줄 · 계산값(1195725856 · 1347375956 · 67,108,864 · 0x16030100)도 다시 돌려 글의 출력과 같음을 봤다(Node C 의 이벤트 수는 다시 돌린 10회에서 5번 5회 · 6번 5회로, 글의 "5 ~ 6번"과 맞는다). 고친 것은 8곳이다 — recv(2)가 "normally" 라고 한 것을 "보통"으로 살리고 `MSG_WAITALL` 예외를 밝힘(정리 글 · 정답 · 단계 학습의 같은 문장), RFC 6455 §10.4 의 "a long stream of small frames"를 "끝없이"에서 "길게 이어"로, TLS 의 2^14 상한이 평문 레코드(`TLSPlaintext`)의 것임을 표와 층 그림에 밝힘, 첫 ClientHello 의 버전 0x0301 이 권고(SHOULD)이고 넷째 바이트가 길이의 높은 바이트임을 밝힘, Netty `failFast` 의 근거가 클래스 주석이 아니라 생성자 주석임, Java 실험 5행이 디코더에 넣은 네 메시지가 아니라 `PING` · 한글 문장 · `END` 세 메시지를 문자열로 나눈 것임. 남은 약한 곳: 23번은 "붙어 읽기", 이 글은 "붙은 읽기"라고 써 낱말이 조금 다르다(23번은 고치지 않았다). Node 실험의 조각 수는 환경에 달린 관찰이다. Kafka 브로커와 Netty 디코더의 동작은 소스 인용만이고 돌려 보지 않았다.

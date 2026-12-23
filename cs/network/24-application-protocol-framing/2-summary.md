@@ -43,7 +43,7 @@ TCP는 바이트의 순서만 지킨다([16](../16-tcp-reliability-retransmissio
 ```
 
 - TCP 명세는 세그먼트 경계와 앱의 읽기·쓰기 버퍼 경계 사이에 **아무 대응도 보장하지 않는다**고 적는다("TCP guarantees no correlation between the boundaries of TCP segments sent and received and the boundaries of the read or write buffers of user application data", RFC 9293 §3.7).
-- 리눅스 `recv()`는 요청한 양이 다 올 때까지 기다리지 않고, 지금 있는 만큼을 요청 크기 이하로 돌려준다(recv(2)).
+- 리눅스 `recv()`는 보통 요청한 양이 다 올 때까지 기다리지 않고, 지금 있는 만큼을 요청 크기 이하로 돌려준다(recv(2) "normally return any data available, up to the requested amount". 다 모일 때까지 기다리게 하는 `MSG_WAITALL` 플래그는 따로 있다).
 - 그래서 받는 쪽이 한 번의 읽기로 얻는 것은 세 가지 가운데 하나다.
   - *부분 읽기(partial read)*: 메시지 하나의 앞부분만 왔다.
   - *붙은 읽기*: 메시지 둘 이상이 한 번에 왔다. 마지막 것은 반쪽일 수 있다.
@@ -191,14 +191,14 @@ HTTP/1.1 chunked도 같은 구조다(40번).
 
 길이 자리에 적힌 값은 상대가 **보내겠다고 말한** 양이다.\
 받는 쪽이 그 말만 믿고 버퍼를 잡으면, 4바이트짜리 헤더 하나가 기가바이트 단위의 메모리를 요구한다.\
-WebSocket 명세는 이 공격을 직접 적는다. 악의적인 상대가 2^60 크기의 프레임 하나를 보내거나 작은 조각을 끝없이 보내 메모리를 고갈시킬 수 있으므로, 구현은 프레임 크기와 조립한 메시지 크기에 상한을 두라고 한다(RFC 6455 §10.4, SHOULD).
+WebSocket 명세는 이 공격을 직접 적는다. 악의적인 상대가 2^60 크기의 프레임 하나를 보내거나 작은 조각을 길게 이어 보내 메모리를 고갈시킬 수 있으므로, 구현은 프레임 크기와 조립한 메시지 크기에 상한을 두라고 한다(RFC 6455 §10.4, SHOULD).
 
 아래 표는 프로토콜과 구현이 실제로 두는 상한이다.
 
 | 대상 | 상한 | 근거 |
 |---|---|---|
 | HTTP/2 프레임 페이로드 | 처음 값 2^14(16,384)옥텟. 받는 쪽이 `SETTINGS_MAX_FRAME_SIZE`로 2^24-1까지 올릴 수 있다 | RFC 9113 §4.2 |
-| TLS 1.3 레코드 | 2^14바이트 | RFC 8446 §5.1 |
+| TLS 1.3 평문 레코드(`TLSPlaintext`)의 fragment | 2^14바이트 | RFC 8446 §5.1 |
 | Kafka 요청 | `socket.request.max.bytes` 기본 104857600(100 MiB) | Kafka 4.4 Broker Configs |
 | Redis 벌크 문자열 | `proto-max-bulk-len` 기본 512mb | redis.conf |
 | gRPC 수신 메시지(C 코어) | `grpc.max_receive_message_length` 기본 4MB | `channel_arg_names.h` |
@@ -206,7 +206,7 @@ WebSocket 명세는 이 공격을 직접 적는다. 악의적인 상대가 2^60 
 넘었을 때의 반응도 명세가 정한다. HTTP/2는 `FRAME_SIZE_ERROR`를 보내고, TLS는 `record_overflow` 경보로 연결을 끝낸다. Kafka는 `Invalid receive (size = … larger than …)` 예외를 낸다(`NetworkReceive.java`).
 
 - **검사하는 자리** — 길이를 읽은 직후, 본문을 기다리거나 버퍼를 잡기 **전**이다. 부호 있는 정수로 읽어 음수가 된 값도 여기서 거른다.
-- **넘었을 때** — 길이 접두 방식에서는 그 프레임을 건너뛰려 해도 적힌 길이만큼을 읽어 버려야 한다. 길이 자체를 믿을 수 없으면(다른 프로토콜의 바이트였다면) 다음 프레임의 시작을 찾을 방법이 없다. 그래서 대개 연결을 닫는다. TLS 명세가 그렇게 정한다. Netty의 `LengthFieldBasedFrameDecoder`는 넘친 프레임의 바이트를 버리면서 `TooLongFrameException`을 낸다. 예외를 길이를 본 즉시 낼지 프레임을 다 버린 뒤 낼지는 `failFast`가 정한다(Netty 4.1 소스의 클래스 주석).
+- **넘었을 때** — 길이 접두 방식에서는 그 프레임을 건너뛰려 해도 적힌 길이만큼을 읽어 버려야 한다. 길이 자체를 믿을 수 없으면(다른 프로토콜의 바이트였다면) 다음 프레임의 시작을 찾을 방법이 없다. 그래서 대개 연결을 닫는다. TLS 명세가 그렇게 정한다. Netty의 `LengthFieldBasedFrameDecoder`는 넘친 프레임의 바이트를 버리면서 `TooLongFrameException`을 낸다. 예외를 길이를 본 즉시 낼지 프레임을 다 버린 뒤 낼지는 `failFast`가 정한다(Netty 4.1 소스의 생성자 주석).
 - **크기만이 아니다** — 길이는 맞게 적고 본문을 아주 천천히 보내도 버퍼와 연결을 계속 차지한다. 프레임 하나를 다 받는 데 걸리는 시간에도 상한을 둔다. RFC 9112 §7.1.1은 청크 확장의 길이를 제한하라고 하면서, 메시지의 다른 부분에 길이 제한과 타임아웃을 적용하는 것과 같은 방식이라고 적는다. 느린 요청 공격은 [security/28](../../security/28-dos-and-abuse/2-summary.md)의 몫이다.
 - **누적 버퍼 전체에도** — Redis는 클라이언트별 질의 버퍼를 기본 1gb로 제한한다. 설정 주석은 클라이언트 버그 같은 까닭으로 프로토콜이 어긋났을 때 버퍼가 끝없이 커지는 것을 막기 위해서라고 적는다(redis.conf `client-query-buffer-limit`).
 
@@ -215,7 +215,7 @@ WebSocket 명세는 이 공격을 직접 적는다. 악의적인 상대가 2^60 
 ```text
   gRPC 메시지        [플래그 1][길이 4][ protobuf 본문 .................. ]
   HTTP/2 DATA 프레임 [9옥텟 헤더][ 페이로드 ...... ][9옥텟 헤더][ 페이로드 ...... ]
-  TLS 레코드         [헤더][ 2^14바이트 이하 ][헤더][ ............ ][헤더][ ..... ]
+  TLS 레코드         [헤더][ 평문 2^14바이트 이하 ][헤더][ ............ ][헤더][ ..... ]
   TCP                바이트 스트림 (세그먼트 경계는 위 어느 것과도 무관)
 ```
 
@@ -313,7 +313,7 @@ final class LengthPrefixedDecoder {
 ```
 
 - 1\~4행: 틀린 수신기는 경계가 우연히 맞을 때만 통과한다. 누적 디코더는 어떻게 잘라도 같은 4개를 낸다.
-- 5행: 같은 메시지를 이스케이프 없이 줄바꿈 구분자로 실으면, 본문 속 줄바꿈 때문에 3개가 4개로 읽힌다(3절).
+- 5행: `PING` · 줄바꿈이 든 한글 문장 · `END` 세 메시지를 이스케이프 없이 줄바꿈 구분자로 이어 붙인 뒤 줄로 나누면, 본문 속 줄바꿈 때문에 3개가 4개로 읽힌다(3절).
 - 6행: 디코더에 `GET / HTTP/1.1`을 넣었다. 앞 4바이트 `GET `이 길이 1195725856으로 읽혀 상한에 걸렸다.
 - 7행: `FF FF FF FF`는 부호 있는 정수로 -1이다. `n > 상한`만 검사하면 -1은 그대로 지나간다. 그래서 `n < 0`을 함께 본다.
 - 8행: 상한 검사 없이 헤더 `7F FF FF F0`만 믿고 배열을 잡으면, 본문이 1바이트도 오기 전에 힙이 모자란다.
@@ -356,7 +356,7 @@ printf 'GET ' | xxd                                    # 00000000: 4745 5420
 
 - **현상**: 서버가 터무니없이 큰 길이를 읽었다는 오류를 낸다.
 - **보이는 형태**: Kafka의 `InvalidReceiveException`, 문구는 `Invalid receive (size = 1195725856 larger than 104857600)`. 104857600은 `socket.request.max.bytes`의 기본값이다. 브로커를 띄워 재현하지는 않았다. 문구는 Kafka 소스(`NetworkReceive.java`)에서, 1195725856은 아래 계산에서 왔다.
-- **원인**: Kafka는 앞 4바이트를 요청의 크기로 읽는다(Protocol Guide). HTTP 클라이언트(헬스체크 · 브라우저 · 잘못 설정한 모니터링)가 그 포트에 `GET `으로 시작하는 요청을 보냈고, 그 4바이트가 1195725856으로 읽혔다. 평문 포트에 TLS로 붙어도 같은 종류의 일이 생긴다. 첫 ClientHello 레코드는 `16 03 01`로 시작하므로(RFC 8446 §5.1의 `handshake(22)`와 버전 0x0301) 앞 4바이트가 3억 6천만이 넘는 수로 읽힌다(0x16030100 = 369,295,616, 직접 계산).
+- **원인**: Kafka는 앞 4바이트를 요청의 크기로 읽는다(Protocol Guide). HTTP 클라이언트(헬스체크 · 브라우저 · 잘못 설정한 모니터링)가 그 포트에 `GET `으로 시작하는 요청을 보냈고, 그 4바이트가 1195725856으로 읽혔다. 평문 포트에 TLS로 붙어도 같은 종류의 일이 생긴다. 첫 ClientHello 레코드는 대개 `16 03 01`로 시작하므로(RFC 8446 §5.1의 `handshake(22)`와, 첫 ClientHello에 권하는(SHOULD) 버전 0x0301) 앞 4바이트가 3억 6천만이 넘는 수로 읽힌다(넷째 바이트가 0이어도 0x16030100 = 369,295,616, 직접 계산).
 - **대처**
   - 수를 글자로 바꿔 누가 붙었는지 확인하고(적용 4), 그 클라이언트의 포트·프로토콜 설정을 고친다.
   - 서버 쪽은 상한 검사가 이미 막았다. 상한이 없었다면 그만큼 버퍼를 잡으려 했을 것이다(장애 3).
@@ -429,7 +429,7 @@ printf 'GET ' | xxd                                    # 00000000: 4745 5420
   - Model Context Protocol 명세 2026-07-28, stdio 전송 <https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio>
   - Language Server Protocol 3.17 Base Protocol — `Content-Length` 헤더 <https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#baseProtocol>
 - 구현
-  - Netty 4.1 `ByteToMessageDecoder` · `LengthFieldBasedFrameDecoder` · `LineBasedFrameDecoder` 소스의 클래스 주석 <https://github.com/netty/netty/tree/4.1/codec/src/main/java/io/netty/handler/codec>
+  - Netty 4.1 `ByteToMessageDecoder` · `LengthFieldBasedFrameDecoder` · `LineBasedFrameDecoder` 소스의 클래스·생성자 주석 <https://github.com/netty/netty/tree/4.1/codec/src/main/java/io/netty/handler/codec>
   - Java 21 `DataInput.readInt`·`readFully` <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/DataInput.html> · `ByteBuffer`(처음 순서 `BIG_ENDIAN`) <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html>
 - 실험 목록
   - 쓰기 경계와 `'data'` 경계 — Node v18.19.1, Linux 7.0.0, 같은 PC의 루프백 TCP, 10회(2026-12-23). A는 10회 모두 1번, B는 10회 모두 2번, C는 5\~6번.
