@@ -124,7 +124,7 @@ Node.js 문서가 인용한 zlib의 메모리 공식이다(`zlib/zconf.h`).
 
 ```text
   연결 1개   : deflate 256KB + inflate 32KB  ≈ 288KB  (+ 수 KB의 작은 객체)
-  연결 1만개 : ≈ 2.8GB
+  연결 1만개 : ≈ 2.9GB
   윈도·memLevel을 줄이면 (windowBits=10, memLevel=7):
              deflate = 4KB + 64KB = 68KB,  inflate = 1KB  ->  1만 연결 ≈ 0.7GB
 ```
