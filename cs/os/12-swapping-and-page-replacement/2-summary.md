@@ -6,7 +6,7 @@
 이 노트는 그다음 질문을 다룬다. **물리 메모리가 꽉 찼을 때 어느 페이지를 내보내고, 그 선택이 틀리면 무슨 일이 생기나.**
 
 프로세스들이 쓰려는 메모리의 합은 물리 메모리보다 클 수 있다.\
-가상 메모리는 "당장 쓰는 페이지만 RAM에 두고 나머지는 디스크에 둔다"로 이 착각을 유지한다.
+가상 메모리는 "당장 쓰는 페이지만 RAM에 두고 나머지는 디스크에 둔다"는 방법으로, 프로세스마다 메모리가 넉넉한 것처럼 보이게 한다.
 
 ```text
   가상 주소 공간 합계  >  물리 메모리
@@ -152,7 +152,7 @@
 - **refault 거리**: 내보낸 페이지가 곧 다시 폴트되면, 커널은 "내보냈다가 다시 읽기까지의 접근 수"를 잰다. 이 값이 메모리에 들어갈 수 있는 크기면 그 페이지를 바로 active로 올린다(mm/workingset.c). `/proc/vmstat`의 `workingset_refault_*`가 이 횟수다.
 - 리눅스 6.1에서 대안 구현 **Multi-Gen LRU(MGLRU)**가 선택 기능으로 들어왔다(kernelnewbies Linux 6.1). 빌드 설정에 따라 기본으로 켜진다(`CONFIG_LRU_GEN_ENABLED`, `/sys/kernel/mm/lru_gen/enabled`, kernel.org multigen_lru). 작성 환경(Ubuntu 24.04, 리눅스 7.0)은 `0x0007`(전부 켜짐)이었다.
 - MGLRU가 켜진 커널은 위의 두 목록 대신 페이지를 **여러 세대(generation)**로 나눠 회수한다(kernel.org mm/multigen_lru "Evictable pages are divided into multiple generations"). 그래서 작성 환경에서 실제로 도는 것은 MGLRU 쪽이다. "한 번 쓴 페이지를 자주 쓴 페이지와 구분한다"는 발상은 같다.
-- 익명 페이지(스왑 대상)와 파일 페이지(버리기만 하면 됨) 중 어느 쪽을 더 회수할지는 `vm.swappiness`가 정한다. 0~200, 기본 60이다. 100이면 두 I/O 비용을 같다고 본다(kernel.org sysctl/vm).
+- 익명 페이지(스왑 대상)와 파일 페이지(버리기만 하면 됨) 중 어느 쪽을 더 회수할지는 `vm.swappiness`가 정한다. 0~200, 기본 60이다. 100이면 두 I/O 비용을 같다고 보고, 값이 낮을수록 스왑 I/O를 더 비싸게 본다(kernel.org sysctl/vm).
 
 ### 4. 작업 집합과 스래싱
 
@@ -211,7 +211,7 @@ full avg10=0.01 avg60=0.15 avg300=0.08 total=765472724
 
 - `so`가 튀면 무언가를 스왑으로 내보내는 중이다. `si`가 계속 높으면 내보낸 것을 다시 읽는 중이다. 스왑을 통한 스래싱은 `si`와 `so`가 **둘 다 계속** 높은 모습이다.
 - 스왑이 없어도 스래싱은 난다. 코드·파일 페이지를 버렸다가 곧 다시 읽는 경우다. 이때 `si`/`so`는 0이고, `bi`·`pgmajfault`·`workingset_refault_file`이 계속 높다.
-- PSI의 `full`이 커질수록 스래싱에 가깝다. 문서는 `full`에 오래 머무는 워크로드를 스래싱으로 본다(kernel.org psi).
+- PSI(pressure stall information — task가 자원을 기다리느라 멈춘 시간을 재는 커널 통계, 08번)의 `full`이 커질수록 스래싱에 가깝다. 문서는 `full`에 오래 머무는 워크로드를 스래싱으로 본다(kernel.org psi).
 - PSI는 `/proc/pressure/`에 있다. cgroup v2에서는 cgroup마다 `memory.pressure`로도 본다(kernel.org psi).
 
 ### 2. 스캔 오염을 피한다
@@ -309,7 +309,7 @@ posix_fadvise(fd, 0, 0, POSIX_FADV_SEQUENTIAL);
   - PSI — `/proc/pressure/memory`의 some/full <https://docs.kernel.org/accounting/psi.html>
   - `mm/workingset.c` 머리 주석 — Double CLOCK lists, refault distance <https://github.com/torvalds/linux/blob/master/mm/workingset.c>
   - `mm/vmscan.c`(v7.0) — `get_scan_count`의 `cgroup_reclaim(sc) && !swappiness`, MGLRU `min_type`/`max_type`·`get_type_to_scan` <https://raw.githubusercontent.com/torvalds/linux/v7.0/mm/vmscan.c>
-  - `include/linux/mm_inline.h` `folio_is_file_lru` 주석 — tmpfs·swap-backed 페이지는 익명 LRU · tmpfs(5) "pages ... can be swapped out"
+  - `include/linux/mm_inline.h` `folio_is_file_lru` 주석 — tmpfs·swap-backed 페이지는 익명 LRU · tmpfs(5) "The filesystem can employ swap space when physical memory pressure demands it"
 - man: vmstat(8) si/so, posix_fadvise(2), mlock(2)(`RLIMIT_MEMLOCK`, `CAP_IPC_LOCK`), proc_pid_status(5) `VmSwap`
 - MySQL 8.4 Reference Manual, "Buffer Pool"(midpoint insertion, old 3/8) <https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool.html>
 - kernelnewbies, Linux 6.1(MGLRU) <https://kernelnewbies.org/Linux_6.1>
