@@ -336,7 +336,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md:53` | 낡음 | "기본으로는 꺼져 있고 `share.version=1`로 켠다." → "4.1에서는 기본으로 꺼져 있고 `share.version=1`로 켠다. Kafka 4.2 업그레이드 노트는 이 기능을 정식(production-ready)이라고 적는다." | "경계가 흐려지고 있다"의 예로 든 미리보기 기능이 그 사이 정식이 됐다. Kafka 4.2 Upgrade "Notable changes in 4.2.0": "Queues for Kafka (KIP-932) is production-ready in Apache Kafka 4.2." <https://kafka.apache.org/42/getting-started/upgrade/> · 4.1 쪽 문장("ships with a preview of Queues for Kafka" · "use the kafka-features.sh tool to upgrade to share.version=1")은 글과 같다 | 고침 |
-| `2-summary.md:178` | 사실 | "…5개까지만 기억하기 때문이다(`enable.idempotence`·`max.in.flight.requests.per.connection` 설정 문서)." → "…(순서와 상한은 `enable.idempotence`·`max.in.flight.requests.per.connection` 설정 문서, 5개는 브로커 소스 `ProducerStateEntry.NUM_BATCHES_TO_RETAIN = 5` @ 4.1.0)." | 설정 문서에는 "less than or equal to 5 (with message ordering preserved for any allowable value)"만 있고 "최근 배치 5개를 기억한다"는 까닭은 없다. 까닭의 근거는 소스다: `storage/src/main/java/org/apache/kafka/storage/internals/log/ProducerStateEntry.java` @ 4.1.0 의 `public static final int NUM_BATCHES_TO_RETAIN = 5;` 와 "We will retain at most {@link ProducerStateEntry#NUM_BATCHES_TO_RETAIN}". 글의 내용은 맞고 근거의 가리킴만 바로잡았다 | 고침 |
+| `2-summary.md:178` | 사실 | 상한이 5인 까닭의 근거를 설정 문서에서 브로커 소스(`ProducerStateEntry.NUM_BATCHES_TO_RETAIN`)로 바꿨다가 원래 문장으로 되돌렸다 | 설정 문서에 그 까닭이 적혀 있다. Kafka 4.1 Producer Configs 의 `max.in.flight.requests.per.connection`: "because broker only retains at most 5 batches for each producer" <https://kafka.apache.org/41/configuration/producer-configs/> · 4.1.0 소스 `ProducerConfig.java` 의 같은 글. 원래의 근거 가리킴이 맞았다 | 되돌림 |
 
 출처로 맞춰 본 것(모두 글과 같음): Kafka 4.1 Design 4.6("it is important to read the fine print" · 소비자 · 발행자 장애 · 소비자 여럿 · 디스크 유실의 세 경우 · "letting the consumer store its offset in the same place as its output") · "A write to a Kafka partition is not considered committed until all in-sync replicas have received the write." · 4.1 Upgrade(share group 의 "per-record acknowledgement and counting of delivery attempts" · "rather than as part of an ordered stream") · Producer Configs(`enable.idempotence` 의 "If conflicting configurations are set and idempotence is not explicitly enabled, idempotence is disabled." · `max.in.flight.requests.per.connection` 의 재시도 순서 뒤바뀜) · KIP-98("we can only guarantee idempotent production within a single producer session") · Kreps 외 2011(3.2 의 컨슈머 그룹 · 3.3 의 "In general, Kafka only guarantees at-least-once delivery.").
 
@@ -344,7 +344,7 @@
 
 열지 않은 출처(의심은 없다): DDIA 1판 11장(책).
 
-갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
 
 ### 18-consumer-failure-handling
 
@@ -398,7 +398,7 @@
 
 ### 묶음 04 의 합
 
-사실 1 · 질문정답 1 · 낡음 2 · 이해 2 · 문장 0 · 제안 2 · 확인하지 못함 0. 질문의 글(`1-question.md`)과 정답 글은 고치지 않았다(고친 여섯 곳은 모두 정리 글). 제목 줄 · 질문과 정답의 번호와 수(9 · 9 · 10 · 9 · 10) · 파일 목록은 다섯 주제 모두 `origin/main` 과 같다.
+사실 0 · 질문정답 1 · 낡음 2 · 이해 2 · 문장 0 · 제안 2 · 확인하지 못함 0. 질문의 글(`1-question.md`)과 정답 글은 고치지 않았다(고친 다섯 곳은 모두 정리 글). 제목 줄 · 질문과 정답의 번호와 수(9 · 9 · 10 · 9 · 10) · 파일 목록은 다섯 주제 모두 `origin/main` 과 같다.
 
 ### 다른 영역에 알릴 것(묶음 04)
 
@@ -406,6 +406,6 @@
 
 ### 다음 묶음이 알아야 할 것(묶음 04)
 
-- 이 다섯에서도 따옴표와 수는 모두 출처와 맞았다(Azure 의 패턴 문서는 2026 년에 고쳐 쓰였지만 글이 옮긴 대목은 그대로다). 나온 결함은 **그 사이 판이 올라 상태가 바뀐 기능**(Kafka 4.1 의 미리보기 → 4.2 의 정식) · **근거로 든 문서에 그 까닭이 없는 곳**(설정 문서 ↔ 소스) · **절 번호의 가리킴**("§2 실험" ↔ 3절의 실험) · **질문이 묻는데 정답에만 있는 것**(하나)이었다.
+- 이 다섯에서도 따옴표와 수는 모두 출처와 맞았다(Azure 의 패턴 문서는 2026 년에 고쳐 쓰였지만 글이 옮긴 대목은 그대로다). 나온 결함은 **그 사이 판이 올라 상태가 바뀐 기능**(Kafka 4.1 의 미리보기 → 4.2 의 정식) · **절 번호의 가리킴**("§2 실험" ↔ 3절의 실험) · **질문이 묻는데 정답에만 있는 것**(하나)이었다.
 - Kafka 4.1 을 기준으로 "preview" · "early access" · "기본 classic"이라 적은 문장은 4.2 이후의 업그레이드 노트와 맞춰 본다 — `21-kafka-internals` 에서 다시 나올 수 있다. 글이 "4.1 에서는"이라고 판을 못 박았으면 틀린 것은 아니니 지금 상태를 한 문장 덧붙이는 데서 멈춘다.
 - 받아 둔 원문에 더한 것: microservices.io 의 패턴 일곱 · EIP 요약 쪽 열넷 · Azure 패턴 여섯 · RabbitMQ `ttl.md` · Service Bus 만료 · Kafka 4.1 의 Producer / Consumer Configs · KafkaConsumer javadoc · 4.1 / 4.2 Upgrade · `ConsumerCoordinator` · `ProducerStateEntry` · `BuiltInPartitioner` · KIP-98 · Kreps 2011 · Spring Kafka 의 두 쪽과 `RetryableTopic.java` · PostgreSQL 17 의 두 쪽 · Debezium Outbox Event Router — 뒤 묶음(21 · 22 · 23 · 29 · 34)에서 다시 쓸 수 있다.

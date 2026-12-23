@@ -175,7 +175,7 @@ at-least-once 위에서 중복을 **결과에서** 없애는 것을 흔히 *effe
 - Kafka는 파티션 안의 순서만 보장한다. 같은 키는 기본 파티셔너가 `murmur2(키) % 파티션 수`로 같은 파티션에 보낸다(kafka-clients `Utils.murmur2`·`toPositive`로 위 배치를 계산해 확인).
 - 같은 키 안에서도 순서가 깨지는 경우
   - 파티션 수를 늘리면 `% N`의 N이 바뀌어 키가 다른 파티션으로 간다. 옛 파티션에 남은 메시지와 새 파티션의 메시지가 동시에 소비될 수 있다.
-  - 멱등을 끄고 `max.in.flight.requests.per.connection`이 1보다 크면, 재시도된 배치가 뒤 배치보다 늦게 들어갈 수 있다. 멱등을 켜면 5 이하의 어떤 값에서도 순서를 지킨다. 상한이 5인 이유는 브로커가 프로듀서마다 최근 배치 5개까지만 기억하기 때문이다(순서와 상한은 `enable.idempotence`·`max.in.flight.requests.per.connection` 설정 문서, 5개는 브로커 소스 `ProducerStateEntry.NUM_BATCHES_TO_RETAIN = 5` @ 4.1.0).
+  - 멱등을 끄고 `max.in.flight.requests.per.connection`이 1보다 크면, 재시도된 배치가 뒤 배치보다 늦게 들어갈 수 있다. 멱등을 켜면 5 이하의 어떤 값에서도 순서를 지킨다. 상한이 5인 이유는 브로커가 프로듀서마다 최근 배치 5개까지만 기억하기 때문이다(`enable.idempotence`·`max.in.flight.requests.per.connection` 설정 문서).
   - 소비 쪽에서 재시도 토픽으로 넘기면 그 메시지는 같은 키의 뒤 메시지보다 늦게 처리된다(18번).
   - Kafka 4.1 share group은 파티션을 여럿이 나눠 읽으므로 순서를 기대하지 않는 처리용이다(upgrade 노트).
 
