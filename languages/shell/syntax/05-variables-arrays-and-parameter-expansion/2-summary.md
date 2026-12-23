@@ -99,8 +99,8 @@ greeting=hello world -> 127  greeting:
 
 - **`=` 의 양쪽에 빈칸을 두지 못한다.** `x = 1` 은 대입이 아니라 `x` 라는 명령에 인자 `=` 와 `1` 을 준 줄이다(127 은 명령을 찾지 못했다는 종료 상태 — 01번 주제). 셸은 `이름=값` 이 **한 낱말**일 때만 대입으로 읽는다.
 - 이름에 쓸 수 있는 글자는 밑줄 · 숫자 · 영문자이고 첫 글자는 숫자가 아니다(XBD 3.216: "a word consisting solely of underscores, digits, and alphabetics … The first character of a name is not a digit").
-- **상태는 셋이다.** `y=` 는 빈 값이 든 변수를 만들고, `unset z` 는 변수를 없앤다. 표준: "A parameter is set if it has an assigned value (null is a valid value)"(XCU 2.5). `"$y"` 와 `"$z"` 는 둘 다 빈 인자로 보이지만 `${y+set}` 은 `set`, `${z+set}` 은 빈 글이다 — (3)절의 꼴로만 둘을 구분할 수 있다.
-- 대입의 오른쪽은 나누지 않지만(02번 주제 (8)절) **빈칸은 낱말을 끝낸다.** `greeting=hello world` 는 "`greeting=hello` 를 환경에 넣고 `world` 를 실행하라"는 줄이다. 명령 앞에 붙은 대입은 그 명령에만 건네지고 지금의 셸에는 남지 않아서(XCU 2.9.1.2: "shall not affect the current execution environment") 뒤에서 `greeting` 은 없는 변수였다. 값에 빈칸이 있으면 인용한다 — `greeting='hello world'`.
+- **상태는 셋이다.** `y=` 는 빈 값이 든 변수를 만들고, `unset z` 는 변수를 없앤다. 표준: "A parameter is set if it has an assigned value (null is a valid value)"(XCU 2.5). `"$y"` 와 `"$z"` 는 둘 다 빈 인자로 보이지만 `${y+set}` 은 `set`, `${z+set}` 은 빈 글이다 — 값만 꺼내 보아서는 같고, (3)절의 콜론 없는 꼴로 구분한다.
+- 대입의 오른쪽은 나누지 않지만(02번 주제 (8)절) **빈칸은 낱말을 끝낸다.** `greeting=hello world` 는 "`greeting=hello` 를 환경에 넣고 `world` 를 실행하라"는 줄이다. 특수 내장 명령(`:` · `export` 류)도 함수도 아닌 명령 앞에 붙은 대입은 그 명령에만 건네지고 지금의 셸에는 남지 않아서(XCU 2.9.1.2: "shall not affect the current execution environment") 뒤에서 `greeting` 은 없는 변수였다. 값에 빈칸이 있으면 인용한다 — `greeting='hello world'`.
 
 값을 못 바꾸게 묶는 `readonly` 는 표준에 있다. 묶인 변수에 대입했을 때 스크립트가 **계속 도는가**는 셸마다 달랐다.
 
@@ -212,11 +212,11 @@ echo "6: ${g#a*} | ${g#"a*"}"
 
 - `${x#패턴}` 은 **앞**에서, `${x%패턴}` 은 **뒤**에서 패턴에 맞는 부분을 뗀다. 글자를 한 번 쓰면 가장 짧게, 두 번 쓰면(`##` · `%%`) 가장 길게 맞춘다(XCU 2.6.2 의 Remove Smallest / Largest Prefix · Suffix Pattern).
 - `${p##*/}` 는 마지막 `/` 까지를 떼어 파일 이름을, `${p%/*}` 는 마지막 `/` 부터를 떼어 폴더를 남긴다. 넷째 줄은 같은 `server.tar.gz` 에서 `%.*`(마지막 점부터) · `%%.*`(첫 점부터) · `#*.`(첫 점까지) · `##*.`(마지막 점까지)를 뗀 것이다.
-- **패턴은 경로 이름 확장의 패턴이지 정규식이 아니다**("pattern matching notation …, rather than regular expression notation"). `*` 는 "아무 글자 0개 이상"이고 `.` 은 글자 점이다.
+- **패턴은 경로 이름 확장과 같은 표기법이지 정규식이 아니다**("pattern matching notation" · "rather than regular expression notation"). `*` 는 "아무 글자 0개 이상"이고 `.` 은 글자 점이다. 다만 파일 이름을 찾을 때와 달리 여기서는 `*` 가 `/` 에도 맞는다 — `${p##*/}` 의 `*` 가 `/var/log/app` 을 통째로 삼킨다.
 - **맞지 않으면 값을 그대로 낸다.** 다섯째 줄의 `${f%.zip}` 은 오류가 아니라 원래 값이다. 맞는 자리도 정해져 있다 — `%` 는 값의 **끝**, `#` 은 **처음**에 붙은 것만 뗀다.
 - 패턴 글자를 글자로 쓰려면 **중괄호 안에서** 인용한다. 여섯째 줄에서 `${g#a*}` 는 `a` 만 뗐고(가장 짧게 맞추면 `*` 가 0글자다), `${g#"a*"}` 는 글자 `a*` 를 뗐다. 전체를 큰따옴표로 싸는 것은 패턴을 인용하지 않는다.
 
-`${#x}` 는 표준이 "length in characters" 라고 적은 글자 수다. 무엇을 한 글자로 세는가는 로캘과 셸에 달렸다. `k=한글` 에 `${#k}` 는 `LC_ALL=C` 의 bash 에서 6 이었고, 스크립트 안에서 `LC_ALL=C.UTF-8` 로 바꾼 뒤에는 2 였다. dash 는 두 번 다 6 이었다(`e4b-len.sh`).
+`${#x}` 는 표준이 "length in characters" 라고 적은 글자 수다. 무엇을 한 글자로 세는가는 로캘과 셸에 달렸다. `k=한글` 에 `${#k}` 는 `LC_ALL=C` 의 bash 에서 6 이었고, 스크립트 안에서 `LC_ALL=C.UTF-8` 로 바꾼 뒤에는 2 였다. dash 는 두 번 다 6 이었다(`e4b-len.sh`). 6 은 바이트 수와 같다 — UTF-8 로 적은 한글 두 글자는 6바이트다(`printf 한글 | wc -c`).
 
 ### (5) bash 가 더한 꼴 — 부분 문자열 · 바꾸기 · 대소문자
 
@@ -246,7 +246,7 @@ e5-bash-only.sh: 3: Bad substitution
 - **뒤에서 세려면 콜론 뒤에 빈칸을 둔다.** `${s: -4}` 는 끝의 네 글자이고, 빈칸 없는 `${s:-4}` 는 (3)절의 기본값 꼴이라 값이 있는 `s` 를 그대로 냈다(둘째 줄). bash 매뉴얼: "a negative offset must be separated from the colon by at least one space to avoid being confused with the :- expansion".
 - `${s/패턴/글}` 은 처음 맞은 한 곳을, `${s//패턴/글}` 은 전부를 바꾼다. `/#` 은 값의 처음에, `/%` 는 끝에 붙은 것만 바꾼다. 패턴은 여기서도 정규식이 아니다. 맞는 것 가운데 가장 긴 것을 바꾼다("the longest match of pattern against its value is replaced").
 - `${s^^}` 는 전부 대문자로, `${s,,}` 는 전부 소문자로, `^` · `,` 하나는 첫 글자만 바꾼다.
-- **이 셋은 표준에 없다.** POSIX 의 매개변수 확장은 (3) · (4)절의 꼴이 전부이고, dash 는 스크립트 전체를 `Bad substitution` 으로 끝냈다 — 첫 `echo` 도 돌지 않았다. bash 를 `sh` 라는 이름으로 둔 곳에서는 돌기 때문에 내 PC에서는 드러나지 않을 수 있다. `#!/bin/sh` 에서 같은 일은 (4)절의 떼기를 겹쳐 쓰거나 `cut` · `sed` · `tr` 로 하고, bash 의 꼴을 쓰려면 첫 줄을 `#!/bin/bash` 로 밝힌다(10번 주제).
+- **이 셋은 표준에 없다.** POSIX 의 매개변수 확장은 (3) · (4)절의 꼴이 전부이고, dash 는 그 꼴이 든 첫 줄(3번 줄)에서 `Bad substitution` 을 찍고 끝났다. 그 앞줄의 명령은 이미 돈 뒤다 — 앞에 `echo` 한 줄을 더 둔 스크립트에서는 그 줄이 찍히고 나서 끝났다. 스크립트가 반쯤 돌고 멈춘다는 뜻이다. bash 를 `sh` 라는 이름으로 둔 곳에서는 돌기 때문에 내 PC에서는 드러나지 않을 수 있다. `#!/bin/sh` 에서 같은 일은 (4)절의 떼기를 겹쳐 쓰거나 `cut` · `sed` · `tr` 로 하고, bash 의 꼴을 쓰려면 첫 줄을 `#!/bin/bash` 로 밝힌다(10번 주제).
 
 ### (6) ★ 배열(bash) — 값 하나에 낱말 하나
 
@@ -318,7 +318,7 @@ declare -A 없이: 1 개, 번호: 0, 값: 443
 
 - **번호는 이어져 있지 않아도 된다**("nor any requirement that members be indexed or assigned contiguously"). 1번을 지우고 10번에 넣은 뒤 원소는 **셋**이고 번호는 `0 2 10` 이다. 지운 뒤에 뒤의 원소가 당겨지지 않는다.
 - 그래서 `0` 부터 `${#arr[@]} - 1` 까지 세는 반복은 구멍 난 배열에서 틀린다 — 1번은 없고 10번은 닿지 않는다. 번호가 필요하면 `"${!arr[@]}"`(있는 번호들)로 돌고, 값만 필요하면 `"${arr[@]}"` 로 돈다.
-- **연관 배열은 `declare -A` 로 먼저 밝혀야 한다**("Associative arrays are created using declare -A name"). 열쇠는 아무 문자열이고 `"${!port[@]}"` 가 열쇠들을 낸다. 매뉴얼에 열쇠가 나오는 차례를 정한 문장이 없어서 출력은 `sort` 를 거쳤다.
+- **연관 배열은 `declare -A` 로 먼저 밝혀야 한다**("Associative arrays are created using declare -A name" — `local` 과 `readonly` 도 `-A` 를 받는다). 열쇠는 비어 있지 않은 문자열이고(빈 글을 열쇠로 주면 5.2.21 은 `bad array subscript` 오류를 냈다) `"${!port[@]}"` 가 열쇠들을 낸다. 매뉴얼에 열쇠가 나오는 차례를 정한 문장이 없어서 출력은 `sort` 를 거쳤다.
 - 밝히지 않은 `m[http]=80` 은 오류 없이 **번호 배열**이 된다. 번호 배열의 첨자는 산술식으로 읽히고("The subscript is treated as an arithmetic expression"), 산술식에서 없는 변수 `http` · `https` 는 0 이다. 두 대입이 모두 0번에 들어가 원소는 하나, 값은 나중 것 `443` 이었다.
 
 ### (8) 배열이 없는 `sh` — 위치 매개변수가 하나뿐인 목록
@@ -395,7 +395,7 @@ args "$@"
 |---|---|---|
 | 빈 값도 "있는" 값이고, 없애는 것은 `unset` 뿐이다 | **POSIX 보장** | XCU 2.5 |
 | 콜론은 없음 또는 빈 값을, 콜론 없는 꼴은 없음만 본다 | **POSIX 보장** | XCU 2.6.2 |
-| `#` · `%` 의 패턴은 경로 이름 확장의 패턴이다 | **POSIX 보장** | XCU 2.6.2 · 2.14 |
+| `#` · `%` 의 패턴은 정규식이 아니라 셸의 패턴 표기법이다 | **POSIX 보장** | XCU 2.6.2 · 2.14 |
 | `:?` 가 스크립트를 끝낸다 | **POSIX 보장** — 종료 상태의 수는 구현(bash 1 · dash 2) | XCU 2.6.2 · (3)절 실측 |
 | `readonly` 변수에 대입하면 대화형이 아닌 셸이 끝난다 | **POSIX 보장** — bash 기본 모드는 계속 돈다 | XCU 2.8.1 · (1)절 실측 |
 | `${x:o:n}` · `${x/p/s}` · `${x^^}` | **구현(bash)** — dash 는 `Bad substitution` | bash(1) Parameter Expansion · (5)절 실측 |
@@ -415,7 +415,7 @@ args "$@"
 ## 핵심 문장
 
 - 변수의 상태는 **없음 · 빈 값 · 값 있음** 셋이고, `${x:-w}` 의 콜론은 앞의 둘을 묶어 본다. 콜론을 빼면 "없음"만 본다.
-- `${…}` 는 꺼내면서 고쳐 읽는다. 변수를 바꾸는 것은 `:=` 하나뿐이다.
+- `${…}` 는 꺼내면서 고쳐 읽는다. 기본값 · 떼기 꼴 가운데 변수를 바꾸는 것은 `:=` (와 콜론 없는 `=`)뿐이다.
 - `#` 은 앞, `%` 는 뒤에서 뗀다. 한 번은 짧게 두 번은 길게, 패턴은 정규식이 아니다.
 - 기본값 · 길이 · 떼기까지가 POSIX 이고, 부분 문자열 · 바꾸기 · 대소문자 · 배열은 bash 다.
 - `"${arr[@]}"` 는 원소 하나를 낱말 하나로 낸다. 인용을 빼거나 번호를 빼면(`$arr`) 그 보장이 사라지고, 원소를 지우면 번호에 구멍이 남는다.
