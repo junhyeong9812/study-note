@@ -14,6 +14,8 @@ HDD random access  ~10 ms    (100,000배)
   sequential write ~600 MB/s     → 같은 디스크인데 수천 배 차이
 ```
 
+*(600 MB/s는 Kafka 설계 문서가 든 수인데, 디스크 한 대가 아니라 7200rpm SATA 디스크 여섯 대를 묶은 배열에서 잰 순차 쓰기다. 같은 문서는 그 배열의 랜덤 쓰기를 약 100 kB/s로 적고 차이를 "6000배 넘게"라고 한다.)*
+
 순차가 빠른 이유는 HDD에서는 헤드가 이미 그 자리에 있어 회전만 하면 되기 때문이고, SSD에서는 큰 블록을 한 번에 프로그램하고 컨트롤러가 여러 채널에 병렬 배치할 수 있기 때문이다. 랜덤이 느린 이유는 HDD는 매번 seek + 회전 대기(~10 ms), SSD는 FTL 매핑 조회 + read-modify-write + GC/write amplification이다(→ nand-flash).
 
 대역폭 = IOPS × I/O 크기. 작은 I/O가 많으면(인덱스 조회, 4KB 랜덤) IOPS가 병목이고, 큰 I/O가 적으면(로그 순차 쓰기) 대역폭이 병목이다. Kafka는 후자 쪽으로만 일한다.
@@ -94,7 +96,7 @@ Kafka Log File
    NIC ──→ Network ──→ Consumer
 ```
 
-CPU 복사 0회(NIC가 scatter/gather DMA를 지원할 때), DMA 2회, 컨텍스트 스위치 2회. **JVM은 데이터 경로에서 빠진다.** *(Claude 보강)* Kafka가 이렇게 할 수 있는 이유는 브로커가 메시지를 "해석"하지 않기 때문이다. 프로듀서가 보낸 바이트를 그대로 로그에 붙이고, 컨슈머에게 그대로 내보낸다. 압축도 프로듀서가 배치 단위로 하고 브로커는 풀지 않는다. *(Claude 보강)*
+CPU 복사 0회(NIC가 scatter/gather DMA를 지원할 때), DMA 2회, 컨텍스트 스위치 2회. **JVM은 데이터 경로에서 빠진다.** *(Claude 보강)* Kafka가 이렇게 할 수 있는 이유는 브로커가 메시지를 "해석"하지 않기 때문이다. 프로듀서가 보낸 바이트를 그대로 로그에 붙이고, 컨슈머에게 그대로 내보낸다. 압축도 프로듀서가 배치 단위로 한다. 브로커는 받을 때 배치를 검증하려고 한 번 풀어 볼 뿐, 압축된 그대로 로그에 쓰고 컨슈머에게도 압축된 채로 보낸다(브로커·토픽의 압축 설정이 프로듀서와 다를 때만 다시 압축한다). *(Claude 보강)*
 
 #### fetch 한 번의 실제 경로
 
@@ -337,7 +339,7 @@ Chronicle Queue       mmap 기반, syscall 자체를 제거. 나노초 단위 �
 #### B. TLS와 zero-copy — 왜 못 쓰고, 어떤 우회가 있나
 
 - `sendfile()`은 커널이 페이지 캐시의 바이트를 그대로 NIC로 보내는 것이므로, 그 바이트를 **암호화해서** 보내야 하는 TLS와 원리적으로 충돌한다. Kafka 브로커에서 `security.protocol=SSL`이면 fetch 응답은 JVM의 SSLEngine을 거쳐 암호화되고, 결국 일반 방식(페이지 캐시 → JVM → 소켓 버퍼)으로 돌아간다. 이 때문에 TLS를 켜면 브로커 CPU 사용량이 눈에 띄게 늘어난다.
-- 커널 쪽 해법이 kTLS(Kernel TLS)다. 핸드셰이크는 사용자 공간에서 하고 대칭키를 커널 소켓에 심어 두면, 커널이 sendfile 경로에서 암호화까지 하므로 zero-copy가 다시 가능해진다(NIC 오프로드를 붙이면 CPU 부담도 줄인다). Linux 4.13+ 에 들어갔고 OpenSSL 3.x가 지원하지만, **JDK의 SSLEngine은 kTLS를 쓰지 않아 Kafka 브로커에 바로 적용되지는 않는다**(정확한 현황은 확인 필요).
+- 커널 쪽 해법이 kTLS(Kernel TLS)다. 핸드셰이크는 사용자 공간에서 하고 대칭키를 커널 소켓에 심어 두면, 커널이 sendfile 경로에서 암호화까지 하므로 zero-copy가 다시 가능해진다(NIC 오프로드를 붙이면 CPU 부담도 줄인다). Linux 4.13+ 에 들어갔고 OpenSSL 3.x가 지원하지만, **JDK의 SSLEngine은 kTLS를 쓰지 않아 Kafka 브로커에 바로 적용되지는 않는다**(Kafka 설계 문서도 커널 안에서 암호화하는 `SSL_sendfile`은 지금 지원하지 않아 SSL을 켜면 `sendfile`을 쓰지 않는다고 적는다. JDK 쪽의 현황은 확인하지 못했다).
 - 실무 절충: 브로커 간 복제 트래픽이나 같은 VPC 안의 클라이언트는 PLAINTEXT로 두고 경계에서만 TLS를 종단(terminate)하거나, 네트워크 계층 암호화(IPsec·WireGuard)로 대체하는 식으로 zero-copy를 지키는 구성이 흔하다.
 
 #### C. 페이지 캐시에 맡긴 대가 — flush, JVM heap, lag의 상호작용
@@ -349,8 +351,8 @@ Chronicle Queue       mmap 기반, syscall 자체를 제거. 나노초 단위 �
 #### D. 이후의 변화 — KRaft, Tiered Storage, 그리고 "디스크를 버린" 설계
 
 - **KRaft**(ZooKeeper 제거): 메타데이터를 Raft 로그(내부 `__cluster_metadata` 토픽)로 관리한다. Kafka 3.3에서 production-ready, 4.0에서 ZooKeeper 모드가 제거됐다. 성능보다 운영 단순화와 컨트롤러 failover 속도(수십만 파티션 규모)가 동기다.
-- **Tiered Storage**(KIP-405): 세그먼트가 로컬에서 닫히면 S3 같은 원격 저장소로 올리고, 로컬에는 최근 것만 남긴다. 오래된 데이터 읽기는 원격에서 가져오므로 **lag 큰 컨슈머가 로컬 페이지 캐시를 오염시키지 않는다**는 부수 효과가 있다. 3.6에서 early access, 3.9에서 GA(정확 버전은 확인 필요).
-- **Diskless 계열**(WarpStream, AutoMQ, KIP-1150 "Diskless Topics" 제안): 브로커가 로컬 디스크 없이 오브젝트 스토리지에 직접 쓴다. 이 경우 sendfile·페이지 캐시라는 원고의 트릭 ②③이 사라지고, 대신 배치(④)를 극대화해 S3 PUT 횟수를 줄이는 쪽으로 최적화 축이 옮겨간다. "가진 저장소가 잘하는 패턴"이 S3에서는 '큰 객체 적게 쓰기'이므로, 원고 5절의 결론이 그대로 적용되는 사례다.
+- **Tiered Storage**(KIP-405): 세그먼트가 로컬에서 닫히면 S3 같은 원격 저장소로 올리고, 로컬에는 최근 것만 남긴다. 오래된 데이터 읽기는 원격에서 가져오므로 **lag 큰 컨슈머가 로컬 페이지 캐시를 오염시키지 않는다**는 부수 효과가 있다. 3.6에서 early access, 3.9에서 GA(production ready)가 됐다.
+- **Diskless 계열**(WarpStream, AutoMQ, 채택된 KIP-1150 "Diskless Topics"): 브로커가 로컬 디스크 없이 오브젝트 스토리지에 직접 쓴다. 이 경우 sendfile·페이지 캐시라는 원고의 트릭 ②③이 사라지고, 대신 배치(④)를 극대화해 S3 PUT 횟수를 줄이는 쪽으로 최적화 축이 옮겨간다. "가진 저장소가 잘하는 패턴"이 S3에서는 '큰 객체 적게 쓰기'이므로, 원고 5절의 결론이 그대로 적용되는 사례다.
 
 ### 실행 환경
 
