@@ -314,3 +314,106 @@
 - **"이러면 어떻게 된다" 를 말로만 적은 변형**(분기 하나를 빼면 · 항등원을 바꾸면 · 검사 하나만 남기면)이 실린 코드와 어긋나는 곳이 주제마다 하나씩 나왔다. 실린 코드를 작은 스크립트로 옮겨 그 변형을 실제로 돌려 본다 — "맞는 경우" 로 든 예가 정말 맞는지도 같이.
 - 원본 과제의 README 가 든 수(9.586 · 90% · 1,922 · 14개 · 20만)는 코드 · 테스트로 다시 세면 조금씩 다르다. 글이 README 의 수를 옮겼으면 식이나 테스트 입력으로 다시 세고, 난수가 걸리면 `jjs`(JDK 8 에 딸려 있다)로 진짜 `java.util.Random` 을 불러 확인한다. 질문의 글에 든 수는 고치지 않고 제안으로 남긴다.
 - 정리 글의 "전체 흐름" 그림 한 줄이 아래 절의 자세한 그림 · 정답과 어긋나는 꼴(h1 · h2 의 자리 · 용량 4 의 100%)이 있다. 전체 흐름의 줄마다 아래 절과 맞대어 본다. 32-inverted-index 에 Lucene 의 FST 이야기가 있으면 10.3 의 바뀜(용어 색인이 트라이로)을 맞대어 본다.
+
+## 묶음 04 (2026-12-23)
+
+기준 `origin/main` a6b11ef7(작업 트리의 시작 `eeaed1ed`). 이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 이 PC 에 `javac` 가 없어 원본 과제의 구현은 작은 파이썬 스크립트로 옮겨 다시 돌렸고, 난수가 걸리는 곳은 `jjs` 로 진짜 `java.util.Random` 을 불러 확인했다.
+
+### 14-union-find
+
+본 것: `2-summary.md` 684줄 · `1-question.md` 30줄 · `3-answer.md` 893줄 = 1,607줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:120 | 사실 | 경로 압축 그림의 "before (union 6번으로 만들어진 모양)" → "union 4번으로" | 그림의 배열은 `parent [1][2][3][4][4]` — 원소 다섯의 사슬이고 `union(i, i-1)` 네 번으로 만들어진다 | 고침 |
+| 3-answer.md:426 · 427 | 사실 | 걸음 수 표(n = 1024)의 "크기만 켬 + 같은 크기 짝짓기 … 약 `n log2 n`" → "`(n/2) log2 n` = 5,120", "둘 다 켬 … 첫 라운드만 `n log n`, 이후 약 `2n`" → "첫 라운드 2,036(약 `2n`), 이후 1,023(약 `n`)" | 실린 `find` · `union` 을 옮겨 같은 짝짓기 순서로 세면 깊이의 합이 5,120(= 1024 x 10 / 2)이다. 압축을 켜면 첫 훑기에서 2,036 걸음, 둘째 훑기에서 1,023 걸음이다(다시 셈). 표의 머리가 "n = 1024, 직접 측정" 이라 수로 적었다 | 고침 |
+| 3-answer.md:805 | 사실 | "`largeChain` 이 n = 100,000 으로 그것(재귀 깊이 17)을 실제로 확인한다" → 스택이 넘치지 않는 것을 확인할 뿐이고, 그 테스트의 `union(i - 1, i, 1)` 순서는 깊이 1 짜리 별 모양을 만든다고 밝힘 | 원본 과제의 `WeightedUnionFindTest.largeChain` 은 `uf.union(i - 1, i, 1)` 을 차례로 부른다. 실린 `union` 은 크기가 같거나 큰 쪽(늘 뿌리 0)을 위에 두므로 새 원소가 뿌리 밑에 붙는다 — 옮겨 돌리면 최대 깊이 1 · 재귀 깊이 1 이다(다시 셈) | 고침 |
+| 3-answer.md:418 | 이해 | "이후 모든 find 가 2 걸음(자기 → 뿌리)이다" → "한 걸음" | 정리 글의 찾기 절이 "다음 find 가 한 걸음이 된다" 고 하고, 같은 정답의 걸음 수는 부모로 한 번 옮기는 것을 1 로 센다(사슬 `find(0)` = 4 걸음) | 고침 |
+| 2-summary.md:629 | 문장 | "연산당 상각 O(log² n)" → "연산당 상환 O(log² n)" | 이 글의 용어 풀이와 본문이 amortized 를 "상환" 으로 적는다 | 고침 |
+| 2-summary.md:654 · 660–663, 3-answer.md 의 코드 머리 10곳 | 구조 | 저장소 밖 절대 경로(09 와 같은 꼴) | 공개 저장소 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): 원본 과제의 `ArrayUnionFind` · `MapUnionFind` · `DisjointSet` · `WeightedUnionFind` 인용, README 의 문장과 수("52개 중 49개" · "52개 중 6개" · "우주의 원자 수보다 큰 n 에서도 4"), 테스트의 수(`chainStaysFast` 20만 · 20 라운드 · 3칸 간격 = 1,333,340 번, `withoutCompressionStaysDeep` 999, `bothOffIsSlow` 2만, `matchesNaive` 3000, `agreesWithIntVersion` 2000, `beyondCacheRange` 1000~1099, `matchesGroundTruth` 200개 · 4000 스텝 · seed 8888). 다시 돌린 것: 정리 글의 구조 그림(`parent [0,0,0,2,4,4,4,6]` · `treeSize [4,1,2,1,4,1,2,1]`), 가중치 그림(`weight [0,3,13,5]` → `find(3)` 뒤 18), `arbitraryMergeOrder` 의 덤프(`parent [0,0,0,0,0,4,4,6]` · `weight [0,1,11,12,112,1,11,1]` · 깊이 `[0,1,1,1,1,2,2,3]`)와 틀린 순서의 `diff(0,7)` = 12 · 차례로 물으면 일곱 값이 다 맞는 것 · `repeatedFindIsStable` 의 별 모양 · 틀린 순서가 `matchesGroundTruth` 의 step 216 에서 처음 어긋나는 것(`jjs` 로 확인) · n = 1024 · 16384 짝짓기의 최대 깊이 10 · 14.
+- 출처를 열지 않고 읽기만 한 문장(의심은 없음): Tarjan 의 O(m α(n)) · Holm–de Lichtenberg–Thorup 2001 의 O(log² n) · CLRS 3판 21장 · Sedgewick 4판 1.5 · 글이 스스로 잰 시간(49 ms · 338 ms).
+- 갈래별 수: 사실 3 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 15-b-tree
+
+본 것: `2-summary.md` 757줄 · `1-question.md` 32줄 · `3-answer.md` 1,275줄 = 2,064줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:471 | 이해 | "[B] 와 [C] 는 결과 트리가 똑같은데 반환값만 1 과 1 로 갈린다" → "결과 트리도 반환값(1)도 똑같다 — 다만 시작 i 가 각각 1 과 2 였으므로 [B] 는 i 그대로, [C] 는 i-1 이다" | 실린 `fill` 은 [B] 에서 `return i`(= 1), [C] 에서 `return i - 1`(= 1)이다 — 두 값이 같으므로 "갈린다" 가 성립하지 않는다 | 고침 |
+| 2-summary.md:660 | 이해 | "`BTree.removeFrom` — 잎 / 내부 노드 / 선행자 / 후속자 / 병합의 네 경우" → "잎에서 지우기와 내부 노드의 세 갈래(선행자 / 후속자 / 병합), 네 경우" | 다섯을 늘어놓고 넷이라 적혀 있었다. 실린 `removeFrom` 은 잎 하나와 내부 노드의 세 갈래다(정답 5번의 그림 [a][b][c]) | 고침 |
+| 2-summary.md:295 · 305 · 750 | 이해 | "후행자(successor)" → "후속자(successor)" | 같은 정리 글의 전체 흐름 [4] · 질문 5 · 정답 5 가 모두 "후속자" 다 — 한 글 안에서 같은 것에 이름이 둘이었다 | 고침 |
+| 2-summary.md:722 · 728–731 | 구조 | 저장소 밖 절대 경로(09 와 같은 꼴) | 공개 저장소 | 제안 |
+| 2-summary.md:638 | 낡음 | "NTFS 의 디렉터리 인덱스도 B-트리 계열이다 [?]" — 글이 스스로 `[?]` 로 둔 곳 | 1차 출처를 열지 않았다 | 확인하지 못함 |
+| 2-summary.md:686, 3-answer.md:1262 | 사실 | "InnoDB 문서는 무작위 삽입이면 페이지가 1/2~15/16 찬다고 설명한다" | MySQL 참조 문서(「The Physical Structure of an InnoDB Index」)를 받으려 했으나 안내 화면만 돌아와 원문을 열지 못했다. 고치지 않았다 | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): SQLite 파일 형식 문서 — "\"Table b-trees\" use a 64-bit signed integer key and store all data in the leaves. \"Index b-trees\" use arbitrary keys and store no data at all. … An interior page contains K keys together with K+1 pointers to child b-tree pages." <https://www.sqlite.org/fileformat2.html>. 원본 과제의 `BTree` · `BPlusTree` 인용, README 의 수("48개 중 42개" · "48개 중 8개" · "9개가 무너진다" · 84행의 문장 · 표의 27 과 4), 테스트의 수(`wideIsShallow` 차수 100 · 100만 · 4층, `higherDegreeIsShallower` 64 · 2만, `sortedInsertStaysBalanced` 1만 · 30층, `removeFromInternal` 100 · 50, `heldDuringDelete` 차수 3 · 400, `doesNotScanWholeTree` 64 · 30만 · 폭 11 · 2만 번, `noDuplication` 200, `chainSurvivesDeletion` 500 · 250). 다시 돌린 것: t = 2 에 10 ~ 130 을 차례로 넣은 그림(뿌리 `[40 80]` · 잎 `[110 120 130]`), order 4 의 B+트리에 10 ~ 100 을 넣은 그림(손으로), 넣기 · 지우기 그림의 앞뒤, `log2(10^8)` ≈ 26.6 · `log100(10^8)` = 4 · `log256(10^9)` ≈ 3.7.
+- 출처를 열지 않고 읽기만 한 문장(의심은 없음): ext4 HTree · Btrfs · WiredTiger · RFC 9562 의 UUIDv7 · Rust `BTreeMap` · Abseil `btree_map` · CLRS 3판 18장 · Bayer–McCreight 1972.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### 16-red-black-tree
+
+본 것: `2-summary.md` 614줄 · `1-question.md` 33줄 · `3-answer.md` 1,238줄 = 1,885줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:249, 3-answer.md:288–289 · 596 · 601 · 607 · 872 | 사실 | `flipColors` 가 "모든 경로의 검은 링크 수를 함께 +1"(넣기) · "동시에 -1"(지우기) 한다 → 아래 두 링크가 검어지는 만큼 위 링크가 붉어져(지우기는 그 반대) h 를 지나는 경로의 검은 링크 수는 그대로다. 검은 높이가 느는 것은 빨강이 뿌리까지 올라와 `root.color = BLACK` 으로 덮일 때뿐 | 색은 "그 노드로 들어오는 링크" 다. 뒤집기 전 `h 검 + 자식 빨` = 1, 뒤 `h 빨 + 자식 검` = 1. h 를 지나는 경로만 +1 이 되면 h 의 형제 쪽과 어긋나 불변식이 깨진다. 같은 정답의 6번("`h: 검→빨`(-1) 과 `자식: 빨→검`(+1) 이 상쇄")과 4번("뿌리를 검게 … 이때 모든 경로의 검은 링크가 동시에 1 늘어난다 — 트리가 위로 자라는 유일한 지점"), 정리 글의 같은 그림 아래 줄이 이미 그렇게 적는다 | 고침 |
+| 3-answer.md:19–23 | 사실 | "1,2,3,4,5 를 순서대로 넣은 레드블랙 트리" 그림 `(2B)` 뿌리 · `(1B)` · `(4B)` 밑에 `(3B)(5B)` → `(4B)` 뿌리 · 왼쪽 `(2R)` 밑에 `(1B)(3B)` · 오른쪽 `(5B)` | 실린 `put` · `balance` 를 옮겨 1 ~ 5 를 넣으면 뿌리 4, 왼쪽 2(빨강)다(다시 셈). 앞의 그림은 1 로 가는 길의 검은 링크가 1, 3 으로 가는 길이 2 라 불변식에도 어긋난다 | 고침 |
+| 2-summary.md:127–130 · 143 | 사실 | "G F E 순서로 넣던 중간 모습" `(FB)` 밑에 `(ER)` 과 `(GB)` → "G F 순서로 넣은 모습" `(GB)` 밑에 `(FR)`, 2-3 읽기의 예도 `[ F G ]` 로 | G · F · E 를 넣는 어느 때에도 그 모양은 나오지 않는다 — G, F 뒤에는 `(GB) // (FR)`, E 까지 넣으면 `(FB)` 밑에 `(EB)(GB)` 다(다시 셈). 앞의 그림은 E 쪽과 G 쪽의 검은 링크 수가 달라 불변식에도 어긋난다 | 고침 |
+| 2-summary.md:316, 3-answer.md:883 | 사실 | 빌리기(borrow) 예 "1..6 이 든 트리에서 deleteMin, h = 2 인 지점" → "1..4 가 든 트리에서 deleteMin, h = 2(뿌리) 인 지점" | 1 ~ 6 을 넣은 트리는 뿌리 4 · 왼쪽 `(2R)` 밑에 `(1B)(3B)` 라 h = 2 에서 `h.right.left` 가 없다 — 병합 갈래다. 그림의 네 모양(`(2B)` 밑에 `(1R)` · `(4R)` · 그 왼쪽 `(3R)` 부터 `(3R)` 밑에 `(2B)(4B)` 까지)은 1 ~ 4 를 넣은 트리의 `deleteMin` 을 따라가면 글자 그대로 나온다(다시 셈) | 고침 |
+| 2-summary.md:32 | 이해 | "규칙 세 개를 지킨다:" → "규칙을 지킨다(뿌리는 검다는 규칙에 더해 다음 셋):" | 같은 정리 글의 머리와 전체 흐름이 "규칙 넷" 이라 한다 | 고침 |
+| 3-answer.md:1160 | 이해 | "`min(a..r)` 과 `min(a..l-1)` 을 알아도" → "`min(1..r)` 과 `min(1..l-1)`" | 풀이 없이 나온 `a` 다. 앞 줄의 식이 `prefixSum(r) - prefixSum(l-1)` 이고 정답 15번이 `min(1..r)` 로 적는다 | 고침 |
+| 2-summary.md:579 · 585–588 | 구조 | 저장소 밖 절대 경로(09 와 같은 꼴) | 공개 저장소 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): 원본 과제의 `RedBlackTree` 인용 전부, README 의 수("26개 중 25개" · "26개 중 16개" · "크기 1~6 … 무작위 3000스텝 + TreeMap 대조 2만스텝"), 테스트의 수(`sortedInsertStaysBalanced` 10만 · 상한 33, `otherAdversarialOrders` 5만, `matchesTreeMap` 2만, `shuffled` 5,000, `tinyTreesUnderPressure` 1~6). 다시 돌린 것: A ~ G 를 넣은 완전 이진 트리와 그 추적(rotateLeft 4 · rotateRight 0 · flipColors 4), 오름차순 10만 개의 회전 99,984 번(삽입당 한 번 남짓) · 높이 17, A B C 에서 최솟값을 지우는 병합 예(`(CB) // (BR)`), `2*log2(10^9)` ≈ 60.
+- 출처를 열지 않고 읽기만 한 문장(의심은 없음): JDK `HashMap` 의 `TREEIFY_THRESHOLD = 8` · `MIN_TREEIFY_CAPACITY = 64` · Linux 6.6 의 EEVDF 와 6.1 의 maple tree · libstdc++ `_Rb_tree` · CLRS 3판 13 · 14장 · Sedgewick 2008.
+- 갈래별 수: 사실 4 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 17-fenwick-tree
+
+본 것: `2-summary.md` 576줄 · `1-question.md` 31줄 · `3-answer.md` 1,096줄 = 1,703줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:135–141 | 사실 | "트리처럼 세워 보면(부모 = i + lowbit(i))" 그림 — `tree[4]` 밑에 `tree[2]` 와 `tree[6]`, 그 밑에 `tree[1] tree[3]` · `tree[5] tree[7]` → `tree[8]` 밑에 `tree[4]` · `tree[6]` · `tree[7]`, `tree[4]` 밑에 `tree[2]` · `tree[3]`, `tree[2]` 밑에 `tree[1]`, `tree[6]` 밑에 `tree[5]` | 그림이 스스로 든 규칙으로 부모를 세면 1→2 · 2→4 · 3→4 · 4→8 · 5→6 · 6→8 · 7→8 이다. 그림 바로 아래 줄도 "tree[6] 의 부모 = 6 + 2 = 8" 이라 적는다 | 고침 |
+| 2-summary.md:56 | 사실 | 전체 흐름 [3] 의 마지막 걸음 "tree[8] -> 9 > n 끝" → "16 > n 끝" | 8 + lowbit(8) = 16. 아래 갱신 절의 그림이 "다음 x = 16 > n = 8 -> 끝" 이다 | 고침 |
+| 3-answer.md:692 | 사실 | "1억 건을 하나씩 `add` 하면 20억 회, 한 번 훑으면 2억 회 — 재기동 시간이 10배 달라진다" → "쓰기가 약 13.5억 회, 한 번 훑으면 약 2억 회 — 쓰기 횟수가 7배쯤" | 같은 정답의 표가 쓰는 세는 법(n = 100만에서 10,095,616 · 1,999,993 — 다시 세어 일치)으로 n = 1억을 세면 `add` 쪽이 1,352,152,320 회다 | 고침 |
+| 3-answer.md:357 | 사실 | "`x += x & -x` 가 … x 가 최소 두 배씩 커지는 효과가 있다" → "그 최하위 1비트가 걸음마다 최소 두 배가 된다" | 7 → 8 처럼 x 는 두 배가 되지 않는다. 두 배가 되는 것은 최하위 1비트다(정리 글: "한 걸음마다 x 의 최하위 1비트 자리가 반드시 위로 올라간다") | 고침 |
+| 3-answer.md:154 · 155 | 이해 | "`min(a..r)`" · "`min(a..l-1)`" → "`min(1..r)`" · "`min(1..l-1)`" | 풀이 없이 나온 `a` 다. 바로 아래 그림이 `min(1..4)` · `min(1..2)` 로 적는다 | 고침 |
+| 3-answer.md:356 | 이해 | "n 비트 안의 1 은 아무리 많아도 `floor(log2 n) + 1` 개" → "n 이하인 수의 1비트는" | n 은 비트 수가 아니라 원소 수(인덱스의 상한)다 | 고침 |
+| 2-summary.md:549 · 555–558, 3-answer.md 의 코드 머리와 각주(1050) | 구조 | 저장소 밖 절대 경로(09 와 같은 꼴) | 공개 저장소 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): 원본 과제의 `FenwickTree` · `FenwickTree2D` 인용, README 의 수("23개 중 20개" · 30초 제한 · "18-circuit-breaker" 라고 적힌 다음 절), `PrefixSumTree` 주석의 표("구간 갱신" 행), 테스트의 수(`buildMatchesIncremental` 의 n 여덟 가지, `nPlusOne`). 다시 돌린 것: 예 배열 `[3,1,4,1,5,9,2,6]` 의 `tree`(3 4 4 9 5 14 2 31) · `prefixSum(6)` = 25 · `rangeSum(2,6)` = 21, n = 16 의 걸음 수 표 전부(`add` 합 48 = 평균 3.00, `prefixSum` 합 33 = 평균 2.06, `set` 최선 6 = idx 0 · 1 · 3 · 7 · 15, 최악 9 = idx 14), `add` 평균 2.13(n = 15) · 2.88(17) · 2.74(19), 쓰기 횟수 표(15/20 · 31/48 · 1,994/5,060 · 1,999,993/10,095,616), 빈도표 `tree` `0 0 3 3 0 2 0 5 0 1` 과 `findPrefixIndex(4)` = 5 · `(7)` = -1, 3 x 3 격자의 45 · 12 · 28 · 27.
+- 출처를 열지 않고 읽기만 한 문장(의심은 없음): Fenwick 1994(Software: Practice and Experience 24(3)) · cp-algorithms "Fenwick Tree" · 글이 스스로 돌린 틀린 2D 변종의 값(22 대신 1).
+- 갈래별 수: 사실 4 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 18-bitset
+
+본 것: `2-summary.md` 637줄 · `1-question.md` 33줄 · `3-answer.md` 2,125줄 = 2,795줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:337–346 · 358 · 415 | 사실 | "`list.sort(Comparator.comparingDouble(x -> jaccard(me, x)))` 에 NaN 이 끼면 전순서가 깨져 `IllegalArgumentException`" → `<` · `>` 로 직접 쓴 비교자가 그렇고, `Comparator.comparingDouble` 은 `Double.compare` 를 써서 예외 없이 NaN 을 맨 뒤에 세운다고 고침(용어 풀이와 질문별 답도 "직접 쓴 비교자" 로) | OpenJDK 21 `Comparator.java`: `(c1, c2) -> Double.compare(keyExtractor.applyAsDouble(c1), keyExtractor.applyAsDouble(c2))`. `Double.java` 의 `compareTo` 문서: "{@code Double.NaN} to be equal to itself and greater than all other {@code double} values". NaN 이 섞인 5,000개를 두 비교자로 정렬해 보면 `comparingDouble` 은 끝나고(NaN 이 맨 뒤) `a<b?-1:(a>b?1:0)` 은 "Comparison method violates its general contract!" 로 죽는다(`jjs` 로 돌림) | 고침 |
+| 3-answer.md:614–617 · 625 · 652 | 사실 | 순진한 열거의 예 "mask = 0b1000…0001(k = 2) → 21억 번 · 5억 배", 표의 "mask=2^31+1 · 2,147,483,650", 질문별 답의 "21억 번" → "mask = 2^30 + 1 → 약 10억 7천만 번 · 약 2.7억 배", "1,073,741,826", "10억 번 넘게" | 맨 윗자리(31번)가 켜진 32비트 값은 `int` 에서 음수다 — 실린 `enumerateSubsets` 가 `mask < 0` 이면 예외를 던지므로 그 예는 이 메서드에 들어올 수 없다. 음수가 아닌 `int` 에서 같은 꼴의 예는 2^30 + 1 이고 M + 1 = 1,073,741,826 이다 | 고침 |
+| 3-answer.md:1329–1331 | 사실 | "`AbstractCollection.removeAll` — 상대가 Set 이면 contains 가 O(1) 이라 순회 방향을 뒤집는다" → "`AbstractSet.removeAll(c)` — `size() > c.size()` 이면 상대를 돌며 remove, 아니면 자기를 돌며 `c.contains`(크기로 가르는 분기)" | OpenJDK 21 `AbstractSet.java`: `if (size() > c.size()) { for (Object e : c) modified |= remove(e); } else { … if (c.contains(i.next())) …`. `AbstractCollection.removeAll` 은 분기 없이 자기를 돌며 `c.contains` 만 묻는다 | 고침 |
+| 3-answer.md:1963 · 2080 | 사실 | 표의 "HyperLogLog · ~12KB로 10억 · 상대오차 ~2%" → "표준오차 ~0.81%", 질문별 답의 "킬로바이트 단위로 ~2% 오차" → "킬로바이트 단위(Redis 구현은 12KB)로 표준오차 1% 안쪽" | Redis 문서: "The Redis implementation uses up to 12 KB of memory and provides a standard error rate of 0.81%." <https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/> — 12KB 와 짝이 되는 오차는 0.81% 다 | 고침 |
+| 2-summary.md:70 · 501 · 593, 3-answer.md:2114 | 질문정답 | "켜진 비트가 워드의 1/6 미만이면" · "켜진 비율을 본다 — 워드의 1/6 미만이면" → "0이 아닌 워드가 전체 워드의 1/6 미만이면" · "0이 아닌 워드의 비율을 본다" | 정답 8번: "조건은 '켜진 비트의 1/6' 이 아니라 '0 이 아닌 워드의 1/6' 이다 … 64칸마다 하나씩만 켜도(전체의 1.5%) 엔트리는 15,625개 — 전패다". 식도 `E x 48 < W x 8` 로 워드 수끼리의 비다 | 고침 |
+| 2-summary.md:604 · 610–613, 3-answer.md 의 코드 머리 13곳 | 구조 | 저장소 밖 절대 경로(09 와 같은 꼴) | 공개 저장소 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): 원본 과제의 `WordBitSet` · `SparseBitSet` · `BitSetProblems` 인용, README 의 수("98개 중 82개" · "58비트" · "워드의 1/6 미만" · 변종 세 곳의 "98개가 다 통과"). 다시 센 것: 체의 지우기 횟수 2,122,048(p*p 부터) · 2,197,839(2p 부터) · 차이 75,791, 1000 이하 소수 168개 · 합 76,127 · 역수 합 2.198080, `46341 * 46341` 의 넘침, n = 30 추적, 15,626 워드 = 125,008 바이트, 1억 행의 워드 1,562,500개, 비트맵 크기 표(250KB · 2.1MB · 625KB · 125GB), 손익분기 표(2,604 · 124,992 · 125,040 · 750,000), `mask = 1011` 의 열거 `[11,10,9,8,3,2,1,0]`, `(1L << 64) - 1` = 0, 2^31 비트 = 256MB, 2^64 비트 = 2 엑사바이트.
+- 출처를 열지 않고 읽기만 한 문장(의심은 없음): JLS 15.19 의 시프트 규칙 · `java.util.BitSet` 문서의 스레드 안전 문장 · Roaring 의 컨테이너 셋과 4096(Chambi 외 2016 · Lemire 외 2018) · roaringbitmap.org 의 사용처 · PostgreSQL 비트맵 힙 스캔 · Oracle 비트맵 인덱스 · 글이 스스로 잰 값(133ms).
+- 갈래별 수: 사실 4 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 04 합계
+
+본 줄 10,054. 고침: 사실 15 · 질문정답 1 · 낡음 0 · 이해 8 · 문장 1(= 25). 구조 제안 5 · 확인하지 못함 2. 질문의 글을 고친 곳 없음. 문장은 읽으며 다듬을 곳을 찾았으나 뜻을 바꾸지 않고 손댈 만큼 어색한 곳이 한 곳뿐이었다.
+
+### 다음 묶음이 알아야 할 것
+
+- **그림이 "어떤 입력을 넣은 결과" 라고 적혀 있으면 그 입력을 실제로 넣어 본다.** 이번 묶음에서 그림의 딱지와 그림이 어긋난 곳이 넷이었다(1 ~ 5 를 넣은 레드블랙 트리 · "G F E 중간 모습" · "1..6 에서 deleteMin" · 펜윅의 부모 사슬). 원본 과제의 구현은 스무 줄 안팎의 파이썬으로 옮겨진다 — 이 PC 에 `javac` 는 없고 `jjs` 는 있다.
+- 한 연산이 "모든 경로를 +1 한다" 같은 전역 문장은 같은 글의 다른 절(불변식이 유지되는 까닭 · 높이가 느는 유일한 지점)과 맞대어 본다. 글 안에서 서로 어긋나면 식으로 다시 센다.
+- JDK 의 동작을 든 문장(`Comparator.comparingDouble` · `removeAll`)은 OpenJDK 저장소의 소스 한 줄로 확인된다(`gh api` 로 `openjdk/jdk` 의 파일을 받는다). 손으로 쓴 비교자와 라이브러리 비교자를 섞어 적은 곳이 있었다.
+- 테스트 이름으로 "실제로 확인한다" 고 적은 문장은 그 테스트의 입력 순서가 정말 그 모양(사슬 · 깊은 나무)을 만드는지 본다 — `union(i - 1, i)` 는 크기로 붙이면 별 모양이다.
+- 19-probabilistic-counting 에 HyperLogLog 의 메모리와 오차를 짝지은 문장이 있으면 12KB ↔ 0.81%(Redis) · 1.5KB ↔ 2%(원논문 초록)의 짝을 맞대어 본다.
