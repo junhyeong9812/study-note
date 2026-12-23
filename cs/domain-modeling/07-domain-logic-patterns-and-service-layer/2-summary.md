@@ -80,8 +80,8 @@
 - 정의(PoEAA, Randy Stafford): "Defines an application's boundary with a layer of services that establishes a set of available operations and coordinates the application's response in each operation."
 - 업무 로직의 두 갈래(Stafford)
   - *domain logic*: 순수하게 문제 영역에 관한 로직. 예: 계약의 수익 인식을 계산하는 전략.
-  - *application logic*: 애플리케이션의 책임에 관한 로직. 예: 계산 결과를 계약 관리자와 연동된 애플리케이션에 알리기. "workflow logic"이라고도 불린다.
-  - 나누는 까닭: application logic을 도메인 객체에 넣으면 그 객체를 다른 애플리케이션에서 재사용하기 어렵고, 나중에 application logic만 워크플로 도구로 다시 구현하기도 어렵다(01번).
+  - *application logic*: 애플리케이션의 책임에 관한 로직. 예: 계산한 결과를 계약 관리자에게, 그리고 연동된 다른 애플리케이션에도 알리기. "workflow logic"이라고도 불린다.
+  - 나누는 까닭: application logic을 도메인 객체에 넣으면 그 객체를 다른 애플리케이션에서 재사용하기 어렵고(01번), 나중에 application logic만 워크플로 도구로 다시 구현하기도 어렵다.
 - 두 구현 방식(Stafford)
   - *domain facade*: Domain Model 위의 얇은 파사드. 업무 로직을 구현하지 않는다.
   - *operation script*: 더 두꺼운 클래스가 애플리케이션 로직을 직접 구현하고, 도메인 로직은 도메인 객체에 맡긴다.

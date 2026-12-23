@@ -48,7 +48,7 @@
   - "domain model"이라 부르는 것에 대부분 public getter·setter만 있고 업무 로직이 거의 없나?
   - 그 "domain model"을 자주 쓰는 컴포넌트들에 시스템 업무 로직 대부분이 있나?
   - Vernon은 올바른 답이 "둘 다 예" 아니면 "둘 다 아니요"라고 쓴다. 둘 다 "예"면 그 "domain model"은 빈약하다("It's anemic"), 둘 다 "아니요"면 건강하다고 같은 발췌에 적혀 있다.
-- 원인으로 Vernon이 드는 것: 1990년대 Visual Basic 폼 디자이너의 프로퍼티 시트가 JavaBean 명세와 Hibernate 같은 영속 프레임워크에 영향을 줬고, 책을 쓴 당시(발췌 2012) 시장의 프레임워크 대부분이 단순 객체의 public 프로퍼티를 요구해 그 사용을 부추긴다("Just about every framework on the market today requires, and therefore promotes, the use of public properties on simple objects.").
+- 원인으로 Vernon이 드는 것: 1990년대 Visual Basic 폼 디자이너의 프로퍼티 시트가 JavaBean 명세와 Hibernate 같은 영속 프레임워크에 영향을 줬고, 책을 쓴 당시(발췌 2012) 시장의 프레임워크 대부분이 단순 객체의 public 프로퍼티를 요구해 그 사용을 부추겼다("Just about every framework on the market today requires, and therefore promotes, the use of public properties on simple objects.").
   - 같은 발췌의 단서: Hibernate가 public getter·setter를 요구했다는 비판은 "역사적 관점"이고, Hibernate는 오래전부터 숨긴 접근자와 필드 직접 접근을 지원한다고 Vernon도 적는다(실험 C와 같은 결론).
 
 ### 3. 캡슐화 = 상태 공간을 줄인다
