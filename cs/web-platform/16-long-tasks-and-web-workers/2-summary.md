@@ -12,7 +12,7 @@
 ```
 
 - *긴 태스크(long task)*: 50ms를 넘는 태스크. 50ms를 넘는 부분을 "차단 시간"으로 본다(web.dev "Optimize long tasks").
-- *INP(Interaction to Next Paint)*: 클릭·탭·키 입력에서 다음 화면이 그려질 때까지의 지연. 페이지의 상호작용 중 가장 느린 축(50번당 최고 1개는 제외)을 고르고, 사용자 페이지 뷰의 75번째 백분위로 판정한다. 200ms 이하 "좋음", 500ms 초과 "나쁨"(web.dev "Interaction to Next Paint").
+- *INP(Interaction to Next Paint)*: 클릭·탭·키 입력에서 다음 화면이 그려질 때까지의 지연. 페이지의 상호작용 중 가장 느린 것(50번당 최고 1개는 제외)을 고르고, 사용자 페이지 뷰의 75번째 백분위로 판정한다. 200ms 이하 "좋음", 500ms 초과 "나쁨"(web.dev "Interaction to Next Paint").
 
 쉬운 예: 계산대가 하나뿐인 가게다.
 - 손님 한 명(긴 계산)이 계산대를 300ms 붙잡으면 뒤의 손님(클릭)은 기다린다.
