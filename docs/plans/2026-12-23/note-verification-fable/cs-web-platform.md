@@ -17,7 +17,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:28 · 99 · 237, `3-answer.md` 1번 · 6번 | 사실 | "하위 리소스(이미지·스크립트)는 그 렌더러로 들어온다(Site Isolation 문서, Limitations)" → 근거 절을 "Recommendations for Web Developers"(CORB 최선 노력은 Limitations 그대로)로 | <https://www.chromium.org/Home/chromium-security/site-isolation/> — Limitations 절에는 "Sites vs Origins" · "Filtering cross-site data: … CORB is a best effort approach" · "Unavailable in some settings" 셋만 있다. 이미지·스크립트 대목은 Recommendations 절의 "other resources which any site is allowed to request (e.g., images, scripts, etc.)" | 고침 |
-| `2-summary.md`:159 | 질문정답 | "호스트를 뒤집어 넣어 가장 긴 공개 접미사를 찾는다" → "도메인은 오른쪽 라벨이 상위라(`kr` → `co` → `example`), 호스트를 뒤집어 넣어야 루트에서부터 따라가며 … 찾을 수 있다" | 질문 7 이 "왜 뒤집어 조회하나"를 묻는데 까닭이 정답에만 있었다. 소스의 `LookupSuffixInReversedSet` · `effective_tld_names-reversed-inc.cc` 로 뒤집어 조회함을 확인 | 고침 |
+| `2-summary.md`:159 | 질문정답 | "호스트를 뒤집어 넣어 가장 긴 공개 접미사를 찾는다" → "도메인은 오른쪽 라벨이 상위라(`kr` → `co` → `example`), 호스트를 뒤집어 넣으면 루트에서부터 따라가며 … 한 번의 순회로 찾을 수 있다" | 질문 7 이 "왜 뒤집어 조회하나"를 묻는데 까닭이 정답에만 있었다. 소스의 `LookupSuffixInReversedSet` · `effective_tld_names-reversed-inc.cc` 로 뒤집어 조회함을 확인. 처음에는 "뒤집어 넣어야 … 찾을 수 있다"로 고쳤으나, 뒤집지 않고 접미사마다 따로 조회해도 찾을 수는 있어 정답 7번과 같은 말("한 번의 순회로")로 좁혔다 | 고침 |
 | `2-summary.md`:99 | 이해 | "CORB(현재 ORB)도 최선 노력 방식이다" → "막을 수 있는 만큼만 막는 최선 노력(best effort) 방식이다" | 풀이 없이 나온 직역 낱말. 원문 "a best effort approach that tries to protect as much sensitive content as possible" | 고침 |
 | `2-summary.md`:210 | 이해 | "탭 간 동기화(같은 사이트 탭 둘)가 한쪽이 무거울 때 다른 쪽까지 느려진다고 가정하고 …" → "같은 사이트 탭 둘을 동기화하면서, 한쪽이 무거우면 다른 쪽까지 느려진다고 가정하고 …" | 주어와 서술어가 맞지 않던 문장 | 고침 |
 | `2-summary.md`:101 ~ 102 | 낡음(제안) | 연혁에 "Chrome 92: Android 에서 서드파티 로그인(OAuth) 사이트와 COOP 헤더를 쓰는 사이트까지 격리, 확장 프로그램끼리도 격리"를 한 줄 덧붙이는 안 | 같은 문서 Current Status: "In Chrome 92, this expanded to include sites that use third-party login providers (e.g., OAuth) and sites that adopt Cross-Origin-Opener-Policy headers." 지금 글이 틀린 것은 아니다("부터") | 제안 |
@@ -36,7 +36,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:120, `3-answer.md` 4번 | 사실 | "4× 스로틀에서 약 4~5배로 늘었다" → "4배 안팎으로 늘었다(범위의 끝끼리 견주면 약 3.7~4.3배, 아래 재실행은 약 4.7~4.9배)" | 글의 실험 출력으로 다시 계산: 함수 실행 532.6/145.7 = 3.66 · 767.3/180.5 = 4.25, `LayoutDuration` 503.7/136.3 = 3.70 · 682.9/161.3 = 4.23. 재실행 579.2/124.2 = 4.66 · 914.9/185.8 = 4.92. 첫 출력만으로는 5배에 닿지 않는다 | 고침 |
+| `2-summary.md`:120, `3-answer.md` 4번 | 사실 | "4× 스로틀에서 약 4~5배로 늘었다" → "4배 안팎으로 늘었다(교차 코드의 범위를 끝끼리 견주면 약 3.7~4.3배, 아래 재실행은 약 4.6~4.9배)" | 글의 실험 출력으로 다시 계산: 함수 실행 532.6/145.7 = 3.66 · 767.3/180.5 = 4.25, `LayoutDuration` 503.7/136.3 = 3.70 · 682.9/161.3 = 4.23. 재실행은 함수 579.2/124.2 = 4.66 · 914.9/185.8 = 4.92, `LayoutDuration` 533.9/116.5 = 4.58 · 798.8/171.2 = 4.67(처음에는 함수만 세어 4.7~4.9배로 적었던 것을 바로잡음). 첫 출력만으로는 5배에 닿지 않는다 | 고침 |
 | `2-summary.md`:206 | 구조 | 장애 1 의 제목 "읽기·쓰기 교대 → layout thrashing 강제 동기 레이아웃"은 낱말 둘이 이음 없이 붙어 있다 — "읽기·쓰기 교대 → 강제 동기 레이아웃 반복(layout thrashing)" 꼴로 | 제목은 학습 기록의 자리라 고치지 않는다 | 제안 |
 
 문장 다듬기: 3줄(+ 위 사실 고침과 같은 줄의 "시간은 판마다 흔들렸고" → "시간은 실행마다 달랐고") — "시간 값은 흔들릴 수 있다" → "시간 값은 실행마다 달라질 수 있다" · "…는 [13 …]이 본문이다" → "…는 [13 …]에서 자세히 다룬다" · "판에 따라 이름이 다르다" → "Lighthouse 버전에 따라 이름이 다르다".
@@ -92,7 +92,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:13 | 사실 | 대비 그림의 서버 쪽 "타임아웃은 라이브러리 기본값이 있다" → "타임아웃 기본값은 라이브러리마다 다르다 (없는 것도 있다)" | 기본값이 없는 널리 쓰이는 클라이언트가 있다. Requests 문서: "Nearly all production code should use this parameter in nearly all requests. Failure to do so can cause your program to hang indefinitely" · Go `net/http` `Client.Timeout`: "A Timeout of zero means no timeout." | 고침 |
-| `2-summary.md`:188 | 이해 | "`catch`가 받은 메시지는 셋 다 `Failed to fetch`로 같다. 원인(연결 실패인지 CORS인지)은 …" → "CORS로 막힌 세 경우와 연결 거부(없는 포트) 모두 `Failed to fetch`로 같다. …" | 출력에서 `Failed to fetch` 는 CORS 셋 + 없는 포트 하나(+ `include` 와 `ACAO: *` 하나)다. "셋"만 세면 뒤 문장의 "연결 실패인지 CORS인지"와 맞물리지 않는다 | 고침 |
+| `2-summary.md`:188 | 이해 | "`catch`가 받은 메시지는 셋 다 `Failed to fetch`로 같다. 원인(연결 실패인지 CORS인지)은 …" → "CORS 헤더가 없는 세 경우와 연결 거부(없는 포트), `include` + `ACAO: *`까지 모두 `Failed to fetch`로 같다. …" | 출력에서 `Failed to fetch` 는 CORS 헤더가 없는 셋 + 없는 포트 하나 + `include` 와 `ACAO: *` 하나로 다섯이다. "셋"만 세면 뒤 문장의 "연결 실패인지 CORS인지"와 맞물리지 않는다 | 고침 |
 | `3-answer.md` 6번 | 질문정답 | "요청은 이미 서버에 갔고, 서버는 계속 처리했다." → "요청은 이미 서버에 닿았고, 클라이언트가 끊어도 서버 처리가 되돌려지지는 않는다(서버가 그 뒤 끝까지 처리했는지는 이 실험이 따로 재지 않았다)." | 정리 글의 실험이 보인 것은 서버 로그에 요청이 남았다는 것까지다("서버 로그에는 요청이 남았다" · "중단은 … 서버 처리를 되돌리지 않는다"). 정답이 실험보다 넓게 말했다 | 고침 |
 | `2-summary.md`:314 | 구조 | 근거 목록의 "keepalive 본문 합계 64KiB 제한"은 본문 어디에도 쓰이지 않고 절 번호도 없다 — 빼거나, 쓰는 자리(web-api/34)를 가리키는 안 | 표준에는 있다(HTTP-network-or-cache fetch: "greater than 64 kibibytes, then return a network error") — 틀린 것은 아니고 자리가 없다 | 제안 |
 

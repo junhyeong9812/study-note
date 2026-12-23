@@ -156,7 +156,7 @@ run1 iframe localhost:P1 (다른 사이트)         renderer=4 OOPIF타깃=1
 ## 쓰이는 자료구조·알고리즘
 
 - **사이트 → 프로세스 대응표(해시 맵)**: 내비게이션마다 목적지 URL의 사이트를 계산하고, 그 사이트를 맡은 프로세스를 찾거나 새로 만든다. → [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md)
-- **Public Suffix List 조회 = DAFSA**: Chromium은 PSL을 빌드 때 DAFSA(결정적 비순환 유한 상태 오토마톤, 접미사를 공유하는 압축 트라이) 바이트 배열로 컴파일해 둔다. 도메인은 오른쪽 라벨이 상위라(`kr` → `co` → `example`), 호스트를 뒤집어 넣어야 루트에서부터 따라가며 가장 긴 공개 접미사를 찾을 수 있다(`net/base/registry_controlled_domains/registry_controlled_domain.cc` — `kDafsa`, `effective_tld_names-reversed-inc.cc`, `make_dafsa.py`). → [data-structure/09-trie](../../data-structure/09-trie/2-summary.md)
+- **Public Suffix List 조회 = DAFSA**: Chromium은 PSL을 빌드 때 DAFSA(결정적 비순환 유한 상태 오토마톤, 접미사를 공유하는 압축 트라이) 바이트 배열로 컴파일해 둔다. 도메인은 오른쪽 라벨이 상위라(`kr` → `co` → `example`), 호스트를 뒤집어 넣으면 루트에서부터 따라가며 가장 긴 공개 접미사를 한 번의 순회로 찾을 수 있다(`net/base/registry_controlled_domains/registry_controlled_domain.cc` — `kDafsa`, `effective_tld_names-reversed-inc.cc`, `make_dafsa.py`). → [data-structure/09-trie](../../data-structure/09-trie/2-summary.md)
 - **프레임 트리**: 탭 하나의 frame들을 트리로 들고, 노드마다 담당 렌더러를 기록한다. 다른 사이트 노드는 다른 프로세스를 가리킨다.
 - **메시지 큐(IPC)**: 프로세스 사이는 메시지로만 통한다. 각 프로세스는 받은 메시지를 자기 이벤트 루프의 태스크로 처리한다. → [data-structure/04-queue-deque](../../data-structure/04-queue-deque/2-summary.md)
 
