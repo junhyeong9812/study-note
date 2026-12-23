@@ -84,10 +84,10 @@ Rust 의 확장 트레이트도 똑같은 구조다.
     └─③ 범위에 없으면 → 컴파일 오류 (메서드를 찾지 못함)
 ```
 
-- ① · ② 는 후보 타입 하나마다 차례로 따진다 — 먼저 값의 타입 그대로, 거기서 못 찾으면 자동 역참조한 타입으로 넘어가 다시 ① · ② 다. ③ 은 모든 후보에서 못 찾았을 때다.
+- ① · ② 는 후보 타입 하나마다 차례로 따진다 — 먼저 값의 타입 `T` 그대로, 다음은 그 참조 `&T` · `&mut T`, 거기서도 못 찾으면 자동 역참조한 타입으로 넘어가 다시 ① · ② 다. 메서드는 `self` 를 받는 꼴에 맞는 후보에서 찾아진다(`&self` 메서드는 `&T` 차례에서). ③ 은 모든 후보에서 못 찾았을 때다.
 - 원본 예제는 트레이트와 `main` 이 한 파일 · 한 모듈에 있어서 `use` 없이도 범위에 있다.
 - 트레이트를 다른 모듈이나 다른 크레이트에 두면 쓰는 쪽에서 `use 경로::StringExt;` 를 해야 메서드가 보인다.
-- 원본 규칙 3번대로, 확장 메서드와 이름이 같은 고유 메서드가 같은 타입에 있으면 고유 메서드가 먼저 불린다.
+- 원본 규칙 3번대로, 확장 메서드와 이름이 같은 고유 메서드가 같은 타입에 있고 `self` 를 받는 꼴도 같으면 고유 메서드가 먼저 불린다. 꼴이 다르면 뒤집힐 수 있다 — 고유 메서드가 `&mut self` 이고 확장 메서드가 `&self` 면 `&T` 차례가 먼저라 확장 메서드가 불린다.
 - 그래서 원본은 이름이 겹치지 않도록 `clamp_to` · `is_between` · `truncate_with_ellipsis` 처럼 고유한 이름을 붙였다.
 - `impl StringExt for str` 은 `str` 에 구현했지만, `String` 값에서도 부를 수 있다 — 메서드 호출 때 `String` 이 자동 역참조되어 `str` 로 보이기 때문이다.
 
@@ -358,6 +358,6 @@ fn main() { println!("{}", "hi".shout()); }
 - 확장 트레이트 대신 새 타입으로 감싸기(newtype, `struct MyVec(Vec<i32>)`)로도 고아 규칙을 비켜 갈 수 있다 — 외부 트레이트(`Display` 등)를 구현하고 싶을 때는 이쪽이 맞다.
 - 크레이트 `itertools` 의 `Itertools` 트레이트가 「`Iterator` 에 대한 확장 트레이트 + blanket impl」의 대표적인 예다 — `pub trait Itertools: Iterator` 와 `impl<T> Itertools for T where T: Iterator + ?Sized {}` 로 되어 있다.
 - 표준 `Iterator` 에 나중에 같은 이름의 메서드가 추가되면(예: 불안정 기능 `intersperse`), 확장 트레이트 메서드와 충돌해 경고나 모호성 오류가 날 수 있다 — `unstable_name_collisions` 린트가 이를 알린다. 이 예제의 `intersperse_with` 가 바로 그 경우다: 표준 `Iterator` 에 같은 이름의 불안정 메서드가 있어(2026-12 의 개발 판에서도 불안정), rustc 1.92 에서 부르면 내 메서드가 불리되 「이 이름의 메서드가 앞으로 표준 라이브러리에 더해질 수 있다」는 경고가 나온다.
-- `i32` 에는 `Ord` 트레이트의 `clamp` 가 있고 `f64` 에는 고유 메서드 `clamp` 가 있다 — 트레이트 메서드끼리 이름이 겹치면 고유 메서드처럼 한쪽이 이기는 것이 아니라 모호성 오류가 난다. `clamp` 라는 이름의 확장 메서드를 두 타입에 붙여 보면 `f64` 에서는 오류 없이 고유 메서드가 불리고, `i32` 에서는 E0034(「multiple applicable items in scope」)로 컴파일되지 않는다.
+- `i32` 에는 `Ord` 트레이트의 `clamp` 가 있고 `f64` 에는 고유 메서드 `clamp` 가 있다 — 트레이트 메서드끼리 이름이 겹치면 고유 메서드처럼 한쪽이 이기는 것이 아니라, `self` 를 받는 꼴까지 같으면 모호성 오류가 난다. 표준의 것처럼 `self` 를 값으로 받는 `clamp` 라는 이름의 확장 메서드를 두 타입에 붙여 보면 `f64` 에서는 오류 없이 고유 메서드가 불리고, `i32` 에서는 E0034(「multiple applicable items in scope」)로 컴파일되지 않는다.
 - 외부 크레이트가 내 트레이트를 구현하지 못하게 막고 싶으면 「봉인된 트레이트(sealed trait)」 기법을 쓴다 — 바깥에서 이름을 부를 수 없는 비공개 모듈의 트레이트를 슈퍼트레이트로 요구하는 방법이다(Rust API Guidelines 의 C-SEALED).
 - `main` 이 쓰지 않는 `intersperse_with` 와 `IntersperseWith` 는 컴파일 때 「쓰이지 않는다」는 경고를 받는다 — rustc 1.92 는 「method `intersperse_with` is never used」 · 「struct `IntersperseWith` is never constructed」 두 경고를 낸다(실행에는 지장이 없다).

@@ -373,3 +373,13 @@
 - 검사: `check_notes.py --all` 901 PASS / 0 FAIL(시작 전과 같다) · `check_question_form.py --all` 통과(playground 243 PASS / 0 FAIL) · `gen_area_readme.py --check` 통과 · 검사기와 동기화 스크립트의 테스트 통과.
 - 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 질문 수(열씩)와 정답 수가 고치기 전과 같음 · 파일 목록 같음. `1-question.md` 는 Strategy 의 질문 8 한 줄만 고쳤다(답이 둘이 되는 질문).
 - 이 갈래에서 되풀이되는 꼴(묶음 01 · 02 에 더해): ④ 「늘 그렇다」로 적힌 컴파일러 규칙에 예외가 있다 — 클로저의 타입(붙잡지 않으면 함수 포인터로 맞춰진다) · 메서드 찾기(후보 타입마다 고유 → 트레이트). 규칙 문장은 작은 반례를 컴파일해 본다. ⑤ 외부 크레이트를 흉내 낸 예제는 「실제 크레이트에서는」 줄이 손 구현과 다르게 움직인다(reqwest 의 `header` 는 덧붙이고, regex 의 위치는 바이트) — 크레이트를 받아 돌려 대조한다. ⑥ 크레이트의 판과 권고가 그 사이 바뀐다(reqwest 0.13 · `LazyLock`) — crates.io 와 CHANGELOG 를 연다. ⑦ 에디션을 주지 않은 `rustc` 는 2015 에디션이다 — 글의 「확인 방법」이 `rustc 파일.rs` 인 주제에서 2021 의 것(`TryFrom` 의 prelude 등)을 덧붙일 때 적어 둔다.
+
+### 묶음 03 의 교차 대조
+
+사실 · 질문정답 · 낡음으로 고친 것을 모두 출처를 새로 받고 rustc 1.92.0 · regex 1.13.2 · reqwest 0.12.28 과 0.13.5 로 다시 돌려 대조했다. 아래 셋은 새로 쓴 문장이 지나치게 넓어 바로잡았고, 나머지는 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `rust-patterns/14-extension-trait/2-summary.md`:87 · 90, `3-answer.md`:96 | 사실 | "고유 메서드가 같은 타입에 있으면 고유 메서드가 먼저 불린다" → `self` 를 받는 꼴도 같을 때로 한정하고, 후보 차례에 빠져 있던 `&T` · `&mut T` 를 적음 | `ref:expressions/method-call-expr.md` "Then, for each candidate `T`, add `&T` and `&mut T` to the list immediately after `T`." · "because `&self` methods are looked up first, the trait method is found before the struct's `&mut self` method is found" · 돌림 — 한 타입에 고유 `&mut self` 와 트레이트 `&self` 를 두면 트레이트 메서드가 불린다 | 고침 |
+| `rust-patterns/14-extension-trait/2-summary.md`:361 | 사실 | "트레이트 메서드끼리 이름이 겹치면 … 모호성 오류가 난다" → `self` 를 받는 꼴까지 같을 때로 한정 | 돌림 — `i32` 에 `clamp(self, ..)` 를 붙이면 E0034, `clamp(&self, ..)` 를 붙이면 오류 없이 `Ord::clamp` 가 불린다(`5_i32.clamp(0, 3)` = 3) | 고침 |
+| `rust-practical/05-http-reqwest/2-summary.md`:399 | 사실 | "「나중 값이 이긴다」는 이 시뮬레이션의 `HashMap` 에서만 맞는 말이다" → `header` 에 한정하고, 덮어쓰는 길로 `headers(..)` 를 적음 | `reqwest:src/async_impl/request.rs` 의 `header_sensitive` 는 `append`, `headers` 는 `replace_headers` · 돌림(두 판 모두) — `.header("x-a", "1").headers({x-a: 2})` 뒤 `x-a` 는 `2` 하나 | 고침 |

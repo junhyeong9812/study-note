@@ -396,7 +396,7 @@ DELETE 응답(204)의 바디는 빈 문자열이다.
 
 ## 더 들어가면
 
-- HTTP 헤더 이름은 대소문자를 가리지 않는다; 시뮬레이션의 `HashMap<String, String>` 은 `content-type` 과 `Content-Type` 을 다른 키로 본다; reqwest 는 이름을 소문자로 맞춰 담는 전용 `HeaderMap` 을 쓴다. 또 실제 `RequestBuilder::header` 는 같은 이름을 두 번 부르면 덮어쓰지 않고 값을 하나 더 붙인다 — 「나중 값이 이긴다」는 이 시뮬레이션의 `HashMap` 에서만 맞는 말이다.
+- HTTP 헤더 이름은 대소문자를 가리지 않는다; 시뮬레이션의 `HashMap<String, String>` 은 `content-type` 과 `Content-Type` 을 다른 키로 본다; reqwest 는 이름을 소문자로 맞춰 담는 전용 `HeaderMap` 을 쓴다. 또 실제 `RequestBuilder::header` 는 같은 이름을 두 번 부르면 덮어쓰지 않고 값을 하나 더 붙인다 — 이 시뮬레이션의 `header` 처럼 「나중 값이 이긴다」가 아니다. 덮어쓰려면 `HeaderMap` 을 통째로 받는 `headers(..)` 를 쓴다.
 - 실제 reqwest 의 `send()` 도 4xx/5xx 응답을 `Err` 로 바꾸지 않는다(404 를 주는 서버에 보내면 `Ok` 다); 상태를 에러로 바꾸려면 `Response::error_for_status()` 를 쓴다.
 - 실제 타임아웃은 `reqwest::Client::builder().timeout(Duration::from_secs(5)).build()?` 꼴로 정한다.
 - `reqwest::Client` 는 내부에서 이미 `Arc` 를 쓴다 — 문서는 재사용하려고 `Rc` 나 `Arc` 로 다시 감쌀 필요가 없다고 적는다. 여러 태스크에 나눠 줄 때는 `clone()` 해 쓴다.
