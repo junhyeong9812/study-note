@@ -27,7 +27,7 @@ RFC 4251은 앞서 쓰던 telnet · rlogin을 보안 수준이 SSH보다 훨씬 
 ## 동작·원리
 
 프로토콜은 RFC 4251 ~ 4254(2006)를, 구현의 기본값은 OpenSSH 10.6(2026-10-06 릴리스, 포터블 10.6p2는 2026-11-05)의 매뉴얼을 따라 적는다.\
-실험은 이 PC에 깔린 OpenSSH 9.6p1로 돌렸다. 두 버전에서 값이 다른 곳은 그렇게 적는다.
+실험은 이 PC에 깔린 OpenSSH 9.6p1로 돌렸다. 두 버전에서 값이 다른 곳은 그렇게 적고, 그 가운데 몇 가지는 10.6p2를 소스에서 빌드해 확인했다.
 
 ### 1. 세 층 — 전송 · 인증 · 채널
 
@@ -194,7 +194,7 @@ Authenticated to 127.0.0.1 ([127.0.0.1]:22022) using "publickey".
   client_input_channel_req: channel 0 rtype exit-status reply 0
 ```
 
-- **전송 층**(버전 줄 ~ `NEWKEYS`): 버전 줄 둘, 골라진 키 교환과 암호 알고리즘, 서버가 내민 호스트 키와 그것이 `known_hosts`와 맞는다는 확인이 차례로 나온다. 9.6의 기본 키 교환은 `sntrup761x25519-sha512@openssh.com`이었다. 10.0부터는 2절의 `mlkem768x25519-sha256`이 먼저 골라진다(돌려 보지 않음 — 매뉴얼과 릴리스 노트의 값).
+- **전송 층**(버전 줄 ~ `NEWKEYS`): 버전 줄 둘, 골라진 키 교환과 암호 알고리즘, 서버가 내민 호스트 키와 그것이 `known_hosts`와 맞는다는 확인이 차례로 나온다. 9.6의 기본 키 교환은 `sntrup761x25519-sha512@openssh.com`이었다. 10.0부터는 2절의 `mlkem768x25519-sha256`이 먼저 골라진다(10.6p2를 빌드해 같은 PC에서 붙여 보니 그랬다).
 - **사용자 인증**(`Authentications that can continue` ~ `Authenticated`): 서버가 계속할 수 있는 방법의 목록을 주고, 클라이언트가 키를 내밀고(`Offering`), 서버가 받겠다고 한 뒤(`Server accepts key`)에 인증이 끝난다. 그림의 네 줄과 같다.
 - **연결**(`channel 0` 이하): 채널 0번이 세션으로 열리고, 그 채널에서 돈 명령의 종료 코드가 `exit-status` 요청으로 돌아왔다. `ssh`의 종료 코드 3이 원격 명령의 것이다.
 
@@ -216,7 +216,7 @@ Authenticated to 127.0.0.1 ([127.0.0.1]:22022) using "publickey".
 인증이 끝나면 연결 프로토콜이 암호화된 연결 하나를 채널로 나눈다.
 
 - 어느 쪽이든 채널을 열 수 있다. 여는 쪽이 채널의 종류, 자기 쪽 채널 번호, **처음 윈도우 크기**, 최대 패킷 크기를 보내고 상대가 받아들이거나 거절한다(RFC 4254 §5.1).
-- 채널마다 흐름 제어가 따로다. 윈도우만큼만 보낼 수 있고, 받는 쪽이 `WINDOW_ADJUST`로 늘려 준다(RFC 4254 §5.2). 느린 채널 하나가 연결의 메모리를 다 쓰지 못하게 한다. 같은 생각이 TCP의 수신 윈도우([17](../17-tcp-flow-control/2-summary.md))와 HTTP/2의 스트림 윈도우([36](../36-http2-multiplexing/2-summary.md))에 있다.
+- 채널마다 흐름 제어가 따로다. 윈도우만큼만 보낼 수 있고, 받는 쪽이 `WINDOW_ADJUST`로 늘려 준다(RFC 4254 §5.2). 느린 채널 하나가 연결의 메모리를 다 쓰지 못하게 한다(해석). 같은 생각이 TCP의 수신 윈도우([17](../17-tcp-flow-control/2-summary.md))와 HTTP/2의 스트림 윈도우([36](../36-http2-multiplexing/2-summary.md))에 있다.
 - 채널의 종류는 다음과 같다.
   - `session` — 원격 프로그램 하나다. 요청에 따라 셸(`shell`), 명령 하나(`exec`), 이름 붙은 하위 시스템(`subsystem`)이 된다. 채널 하나에는 셋 가운데 하나만 된다(RFC 4254 §6.5). SFTP가 하위 시스템으로 돈다(ssh(1) `-s`). 명령이 끝나면 종료 코드가 `exit-status`로 돌아온다(§6.10).
   - `direct-tcpip` — "받는 쪽이 이 호스트의 이 포트로 TCP 연결을 맺어 이 채널에 이어 달라"는 채널이다(RFC 4254 §7.2). 로컬 포워딩과 점프 호스트가 쓴다.
@@ -304,7 +304,7 @@ inner 에서 실행됨
 
 ### 1. 접속이 안 될 때 — 어느 층에서 막혔나
 
-메시지가 층을 말해 준다. 표는 위 실험들에서 본 문구를 층에 맞춘 것이다.
+메시지가 층을 말해 준다. 표는 이 글의 실험들에서 본 문구를 층에 맞춘 것이다(첫 줄의 둘은 실험 출력에 없는, TCP 연결이 실패할 때의 문구다).
 
 | 보이는 문구 | 막힌 층 | 먼저 볼 것 |
 |---|---|---|
@@ -345,6 +345,7 @@ Received disconnect from 127.0.0.1 port 22022:2: Too many authentication failure
 - 첫째와 둘째는 클라이언트에서 **같은 문구**다. 키가 목록에 없는 것과 목록 파일을 서버가 믿지 않는 것은 서버의 로그로만 구별된다.
   - 이 PC의 패키지는 폴더가 그룹 쓰기 가능(775)일 때는 통과시켰다. Debian · Ubuntu의 패키지에는 그룹에 파일 주인만 들어 있으면 그룹 쓰기를 허용하는 패치가 있다(Debian `user-group-modes.patch`). 그래서 실험은 777로 했다.
 - 셋째: 클라이언트는 에이전트의 키를 차례로 낸다. 실험에서 서버는 맞는 키(일곱째)의 차례가 오기 전에 연결을 끊었다. 한 연결에 허용되는 인증 시도의 수가 `MaxAuthTries`(기본 6)다(sshd_config(5)).
+  - 10.6의 서버는 다르게 센다. "이 키로 해도 되나"를 물었다가 거절된 것은 여섯 번까지 `MaxAuthTries`에 넣지 않고, 그 뒤부터 실패로 센다(`PubkeyAuthOptions`의 `max-pk-ok`, 10.6 릴리스 노트). 10.6p2에서 돌려 보니 틀린 키 여섯 뒤의 맞는 키는 통과했고, 틀린 키가 열한 개일 때까지 통과하다가 열두 개에서 같은 문구로 끊겼다(출력은 싣지 않았다).
 - 넷째: 쓸 키를 정해 주고 `IdentitiesOnly yes`를 켜자 그 키만 냈다. 이때 개인키 파일은 다른 곳으로 치워 두었다. 공개키 파일은 "어느 키인가"만 알려 주고 서명은 에이전트가 했다.
 
 ### 2. 클라이언트 설정 — 안쪽 서버와 안쪽 서비스에 닿기
@@ -426,7 +427,7 @@ user@127.0.0.1: Permission denied (publickey).
 
 - **현상**: 키를 여럿 쓰는 사람만 어떤 서버에 못 들어간다. 비밀번호를 물어보기도 전에 끊긴다.
 - **보이는 형태**: `Received disconnect from … Too many authentication failures`. 서버 로그에는 `maximum authentication attempts exceeded`.
-- **원인**: 클라이언트가 에이전트의 키를 차례로 내밀었고, 맞는 키의 차례가 오기 전에 서버의 `MaxAuthTries`가 찼다("세 경우" 실험의 셋째).
+- **원인**: 클라이언트가 에이전트의 키를 차례로 내밀었고, 맞는 키의 차례가 오기 전에 서버의 `MaxAuthTries`가 찼다("세 경우" 실험의 셋째). 10.6부터는 거절된 물음 여섯 번을 따로 봐주므로, 기본값이면 맞는 키 앞에 틀린 키가 열둘은 있어야 난다.
 - **대처**
   - 호스트마다 `IdentityFile`과 `IdentitiesOnly yes`를 적는다(적용 2).
   - 서버의 `MaxAuthTries`를 올리는 것은 추측 시도의 한도도 함께 올리므로 뒤로 미룬다.
@@ -471,10 +472,11 @@ user@127.0.0.1: Permission denied (publickey).
 - OpenSSH(openssh-portable 저장소의 태그 `V_10_6_P2`, 2026-12-23에 받은 것)
   - ssh(1) — `-A` · `-D` · `-J` · `-L` · `-R` · `-G`, "AUTHENTICATION", "VERIFYING HOST KEYS" <https://man.openbsd.org/ssh.1>
   - ssh_config(5) — `KexAlgorithms` · `StrictHostKeyChecking` · `UpdateHostKeys` · `VerifyHostKeyDNS` · `HashKnownHosts` · `ForwardAgent` · `ProxyJump` · `IdentitiesOnly` · `ServerAliveInterval` · `GatewayPorts` <https://man.openbsd.org/ssh_config.5>
-  - sshd_config(5) — `PasswordAuthentication` · `PermitRootLogin` · `MaxAuthTries` · `MaxStartups` · `PerSourcePenalties` · `PerSourceNetBlockSize` · `AllowTcpForwarding` · `AllowAgentForwarding` · `GatewayPorts` · `StrictModes` · `UsePAM` · `AllowUsers` · `PermitOpen` <https://man.openbsd.org/sshd_config.5>
+  - sshd_config(5) — `PasswordAuthentication` · `PermitRootLogin` · `MaxAuthTries` · `MaxStartups` · `PerSourcePenalties` · `PerSourceNetBlockSize` · `AllowTcpForwarding` · `AllowAgentForwarding` · `GatewayPorts` · `StrictModes` · `UsePAM` · `AllowUsers` · `PermitOpen` · `PubkeyAuthOptions` <https://man.openbsd.org/sshd_config.5>
   - sshd(8) — "AUTHORIZED_KEYS FILE FORMAT", "SSH_KNOWN_HOSTS FILE FORMAT", "FILES", `-t` · `-T` <https://man.openbsd.org/sshd.8> · ssh-keygen(1) <https://man.openbsd.org/ssh-keygen.1> · ssh-agent(1) <https://man.openbsd.org/ssh-agent.1> · ssh-add(1) <https://man.openbsd.org/ssh-add.1>
-  - 릴리스 노트 — 10.6 · 10.1(약한 키 교환 경고) · 10.0(`mlkem768x25519-sha256` 기본, DSA 삭제) · 9.9(ML-KEM 하이브리드 추가) · 9.8(`PerSourcePenalties`, 경쟁 조건 수정) · 9.6(strict KEX) · 9.5(Ed25519 기본) · 8.8(`ssh-rsa` 서명 끔) <https://www.openssh.com/releasenotes.html>
+  - 릴리스 노트 — 10.6(`max-pk-ok`) · 10.1(약한 키 교환 경고) · 10.0(`mlkem768x25519-sha256` 기본, DSA 삭제) · 9.9(ML-KEM 하이브리드 추가) · 9.8(`PerSourcePenalties`, 경쟁 조건 수정) · 9.6(strict KEX) · 9.5(Ed25519 기본) · 8.8(`ssh-rsa` 서명 끔) <https://www.openssh.com/releasenotes.html>
   - Debian 패키지의 `user-group-modes.patch` — 주인만 든 그룹의 쓰기를 허용 <https://salsa.debian.org/ssh-team/openssh/-/blob/master/debian/patches/user-group-modes.patch> · curl(1) "EXIT CODES" — 56(이 PC의 curl 8.5.0 매뉴얼)
 - 실험 목록
   - 루프백의 `sshd` 둘(22022 · 22023)과 `ssh` · `ssh-keygen` · `ssh-keyscan` · `ssh-agent` · `ssh-add` — OpenSSH 9.6p1 Ubuntu-3ubuntu13.20, Ubuntu 24.04, Linux 7.0.0, curl 8.5.0, Python 3.12.3. `sshd`는 배포판 패키지(`openssh-server`)를 받아 풀어 일반 사용자로 띄웠다(`UsePAM no` · `StrictModes no`, 둘째 경우만 `yes`). 5회 돌려 지문과 키 값만 달랐다(2026-12-23). 글의 출력 블록 다섯은 그 한 실행의 출력을 절에 맞춰 나눈 것이다. 설정을 다시 읽힌 뒤의 세션(적용 3)은 같은 `sshd`로 따로 한 번 돌렸다.
-  - 돌리지 않은 것: OpenSSH 10.x(이 PC에 없다 — 10.x의 기본값은 매뉴얼과 릴리스 노트의 인용), 다른 기계 사이의 접속과 "내 PC에서 닿지 않는 안쪽 망"(한 PC의 루프백에서만 돌렸다), 에이전트 포워딩, 호스트 인증서, SSHFP.
+  - OpenSSH 10.6p2는 공식 소스 묶음(릴리스 노트의 SHA256과 같음)을 받아 `--without-openssl --without-zlib`로 빌드해, 골라지는 키 교환과 에이전트의 키 수만 루프백에서 확인했다(2026-12-23). 위의 출력 블록은 모두 9.6p1의 것이다.
+  - 돌리지 않은 것: 다른 기계 사이의 접속과 "내 PC에서 닿지 않는 안쪽 망"(한 PC의 루프백에서만 돌렸다), SSHFP. 에이전트 포워딩 · 호스트 인증서 · 출발지별 벌점은 10.6p2로 되는지만 한 번씩 확인했고 출력은 싣지 않았다.
