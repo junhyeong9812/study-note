@@ -36,7 +36,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `3-answer.md`:58 | 사실 | "x86 커널은 `-fno-jump-tables`로 점프 테이블도 막으니" → "x86 커널은 IBT를 켠 빌드와 GCC의 retpoline 빌드에서 `-fno-jump-tables`로 점프 테이블도 막으니" | v7.0 `arch/x86/Makefile` 102줄은 `CONFIG_X86_KERNEL_IBT` 갈래 안, 224줄은 `CONFIG_MITIGATION_RETPOLINE` 안의 `ifndef CONFIG_CC_IS_CLANG` 안이다 — 조건 없이 붙는 옵션이 아니다. 정리 글의 근거 목록은 이미 "(IBT·retpoline 설정)"이라 적어 정답만 넓었다. <https://github.com/torvalds/linux/blob/v7.0/arch/x86/Makefile> | 고침 |
+| `3-answer.md`:58 | 사실 | "x86 커널은 `-fno-jump-tables`로 점프 테이블도 막으니" → "x86 커널은 간접 분기 공격을 막는 설정(IBT, 또는 GCC로 빌드한 retpoline)을 켜면 `-fno-jump-tables`로 점프 테이블도 막으니" | v7.0 `arch/x86/Makefile` 102줄은 `CONFIG_X86_KERNEL_IBT` 갈래 안, 224줄은 `CONFIG_MITIGATION_RETPOLINE` 안의 `ifndef CONFIG_CC_IS_CLANG` 안이다 — 조건 없이 붙는 옵션이 아니다. 정리 글의 근거 목록은 이미 "(IBT·retpoline 설정)"이라 적어 정답만 넓었다. <https://github.com/torvalds/linux/blob/v7.0/arch/x86/Makefile> | 고침 |
 | `2-summary.md`:107 · 292 | 이해 | "함수 호출의 약 100배" → "100배를 넘는다(위 값으로 약 120~180배)" · 핵심 문장은 "100배 이상" | 바로 위 표의 값이 109 ns 대 0.6~0.9 ns 라 121 ~ 182배다. 풀이의 수가 표와 어긋났다(논리). | 고침 |
 | `2-summary.md`:123 · `4-study.md`:53 | 이해 | "1,000,000 / 4096 ≈ 245번이다" → "≈ 244.1이라, 가득 찬 버퍼 244번에 덜 찬 마지막 버퍼 한 번을 더해 245번이다" · 힌트도 같은 꼴 | 나눗셈의 값은 244.14 이고 245 는 마지막 덜 찬 버퍼까지 센 호출 수다. 다시 돌린 `strace -c` 도 245번. 같은 파일의 바꾼 질문(Q4)은 이미 "≈ 244.1 — 덜 찬 마지막 버퍼까지"로 적고 있었다. | 고침 |
 | `2-summary.md`:108 ~ 110 | 이해 | "투기 실행" · "KPTI"에 풀이를 한 번씩 붙임 | 두 낱말이 풀이 없이 처음 나온 자리다. | 고침 |
@@ -70,11 +70,12 @@
 | `2-summary.md`:163 | 사실 | "`RESERVED_PIDS`(300)부터 … (kernel/pid.c `alloc_pid`, include/linux/threads.h)" → "… include/linux/pid.h)" | v7.0 `include/linux/pid.h`:49 `#define RESERVED_PIDS 300`. `threads.h` 에는 `PID_MAX_DEFAULT` · `PID_MAX_LIMIT` · `PIDS_PER_CPU_DEFAULT` 만 있다. <https://github.com/torvalds/linux/blob/v7.0/include/linux/pid.h> | 고침 |
 | `4-study.md`:116 | 이해 | 정답의 요소 Q4 의 두 줄이 한 줄에 붙어 있었다("… 다섯 이상을 든다.- 유저 모드 레지스터는 …") → 줄을 나눔 | 줄바꿈이 빠져 불릿 하나가 두 주장을 담고 가운데에 "- "가 글자로 남았다(깨진 줄). 요소의 수는 2 → 3 으로, 검사기의 2 ~ 6 안이다. | 고침 |
 | `4-study.md`:21 | 이해 | "앞 절에서 끝난 프로세스는 … 좀비로 남는다고 했다" → "앞 절들에서 …" | 바로 앞 절(PCB = `task_struct`)이 아니라 두 절 앞(상태 전이)의 내용이다. | 고침 |
+| `2-summary.md`:162 | 사실 | "`__state` 값이 위의 전이만 허락한다" → "상태(`__state`, 끝난 뒤에는 `exit_state`)는 정해진 전이로만 바뀐다. 위 그림의 전이에, 멈춤(T·t)으로 들어가고 나오는 전이가 더해진다" | 위 그림에는 멈춤 상태가 없는데 같은 글의 로컬 재현이 S → T → S 를 보인다. 좀비 값은 `__state`가 아니라 `exit_state`에 든다 — v7.0 `include/linux/sched.h`:112 "Used in tsk->exit_state" 아래 `EXIT_ZOMBIE`. <https://github.com/torvalds/linux/blob/v7.0/include/linux/sched.h> | 고침 |
 | `2-summary.md`:106 | 이해 | "callee-saved 레지스터(rbp·rbx·r12~r15)" → "callee-saved 레지스터(호출된 함수가 원래 값으로 되돌려 놓아야 하는 레지스터 — rbp·rbx·r12~r15)" | 풀이 없이 나온 용어. 레지스터 여섯은 entry_64.S 183 ~ 188줄의 push 와 같다. | 고침 |
 
-- 문장 다듬기: 1줄. `2-summary.md`:162 "`__state` 값이 위의 전이만 허락한다" → "`__state` 값은 위 그림의 전이로만 바뀐다".
 - 대조해 맞은 것: `task_state_array`(R · S · D · T · t · X · Z · P · I) · `TASK_KILLABLE` · `TASK_IDLE` · `sched_contributes_to_load` 의 세 조건 · `__task_state_index` 가 `TASK_FROZEN` 을 D 로 보이는 것 · `list_add_tail_rcu(&p->tasks, …)` 가 리더 갈래 안 · `RLIMIT_NPROC` 면제의 세 조건 · `idr_alloc_cyclic` 과 `RESERVED_PIDS` 로 되감기 · `PIDS_PER_CPU_DEFAULT` 1024 · `pid_max` 가 v6.14 부터 네임스페이스별 · `procs_blocked` = `nr_iowait()` · `kill_orphaned_pgrp` · fork(2) 의 EAGAIN 네 한도와 `SCHED_DEADLINE` 줄 · wait(2) 의 좀비 · subreaper · 스레드 문장 · proc_loadavg(5) 의 "state R … state D" · proc_sys_kernel(5) 의 32768 · getrlimit(2) · PR_SET_PDEATHSIG 의 "parent … is the thread" · OSTEP 4.4 · 4.5.
-- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
 
 ### 05-fork-exec-wait
 
@@ -95,7 +96,7 @@
 ### 묶음 01 의 합
 
 - 본 줄: 3,058줄(주제 다섯 × 네 파일).
-- 고친 것: 사실 3 · 질문정답 0 · 낡음 0 · 이해 13 · 문장 1. 제안 2 · 확인하지 못함 2.
+- 고친 것: 사실 4 · 질문정답 0 · 낡음 0 · 이해 13 · 문장 0. 제안 2 · 확인하지 못함 2.
 - 질문의 글(`1-question.md`)은 한 글자도 고치지 않았다.
 - 불변식 1 의 기계 확인: 주제 다섯 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 10 · 9 · 9 · 10)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: `notes-check.yml` 의 명령 넷 통과(검사기 테스트 · 동기화 스크립트 테스트 · `check_notes.py --all` 873 PASS / 0 FAIL · `gen_area_readme.py --check`).

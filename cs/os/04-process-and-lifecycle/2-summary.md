@@ -159,7 +159,7 @@ OSTEP 4.4의 세 상태에 생성·종료를 더한 것이다.
 
 - **이중 원형 연결 리스트(프로세스 목록)** — 프로세스마다 스레드 그룹 리더의 `task_struct`가 `tasks` 필드로 이어진다(kernel/fork.c `copy_process`). `for_each_process(p)`는 `init_task`에서 출발해 한 바퀴 돈다. 스레드까지 모두 돌려면 `for_each_process_thread`를 쓴다(include/linux/sched/signal.h). 리눅스의 `list_head`는 구조체 안에 링크를 넣는 방식이다. [data-structure/02-linked-list](../../data-structure/02-linked-list/2-summary.md)
 - **트리(부모-자식 관계)** — `children`·`sibling` 리스트로 프로세스 트리를 만든다. `pstree`가 보여 주는 모양이다.
-- **상태 기계** — `__state` 값은 위 그림의 전이로만 바뀐다. 좀비에서 R로 돌아가는 길은 없다.
+- **상태 기계** — 상태(`__state`, 끝난 뒤에는 `exit_state`)는 정해진 전이로만 바뀐다. 위 그림의 전이에, 멈춤(T·t)으로 들어가고 나오는 전이가 더해진다. 좀비에서 R로 돌아가는 길은 없다.
 - **ID 할당(IDR = 기수 트리 기반)** — 새 PID는 `idr_alloc_cyclic`으로 다음 빈 번호를 순환하며 고른다(kernel/pid.c). `pid_max`에 닿으면 `RESERVED_PIDS`(300)부터 다시 빈 번호를 찾는다(kernel/pid.c `alloc_pid`, include/linux/pid.h). [data-structure/20-radix-trie](../../data-structure/20-radix-trie/2-summary.md)
 - **대기 큐** — S·D 상태의 태스크는 대개 기다리는 사건(I/O 완료, 락)의 대기 큐에 걸려 있다. 사건이 생기면 깨워 R로 만든다(17번). 대기 큐가 유일한 방법은 아니다. `nanosleep`은 타이머(`hrtimer_sleeper`)가 태스크를 직접 깨운다(kernel/time/hrtimer.c `do_nanosleep`).
 
