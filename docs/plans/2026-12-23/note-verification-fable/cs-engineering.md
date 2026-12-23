@@ -31,7 +31,7 @@
 |---|---|---|---|---|
 | `2-summary.md`:304 | 사실 | "2012년 영상이 널리 퍼지며" → "2012년에 낸 글과 2014년의 소개 영상이 널리 퍼지며" | 2012년에 나온 것은 글("Scaling Agile @ Spotify", 머리의 날짜 "Oct 2012")이고, 영상을 실은 글 "Spotify engineering culture (part 1)"은 2014-03-27 이다 | 고침 |
 | `2-summary.md`:136 | 낡음 | 역할 표의 "개발팀 … 자기조직화"에 덧붙임 — 2020년판 스크럼 가이드는 이 역할을 '개발자(Developers)'라 부르고 팀이 '스스로 관리한다(self-managing)'고 적는다 | Scrum Guide 2020: "Scrum defines three specific accountabilities within the Scrum Team: the Developers, the Product Owner, and the Scrum Master." · "self-managing, meaning they internally decide who does what, when, and how" | 고침 |
-| `2-summary.md`:144 | 낡음 | 데일리 스크럼의 "어제/오늘/장애물 공유"에 덧붙임 — 2020년판은 이 세 질문을 정해 두지 않는다 | Scrum Guide 2020: "The Developers can select whatever structure and techniques they want, as long as their Daily Scrum focuses on progress toward the Sprint Goal and produces an actionable plan for the next day of work." | 고침 |
+| `2-summary.md`:144 | 낡음 | 데일리 스크럼의 "어제/오늘/장애물 공유"에 덧붙임 — 2020년판은 이 세 질문을 정해 두지 않으며, 스프린트 목표로 가는 진척에 초점을 두고 다음 하루의 실행 계획을 내기만 하면 진행 방식은 개발자들이 고른다(처음에 덧붙인 "…자리라고만 적는다"는 틀려 바로잡음 — 같은 절이 장애물을 찾는 일도 적는다: "Daily Scrums improve communications, identify impediments") | Scrum Guide 2020: "The Developers can select whatever structure and techniques they want, as long as their Daily Scrum focuses on progress toward the Sprint Goal and produces an actionable plan for the next day of work." | 고침 |
 | `2-summary.md`:441 | 이해 | 콘웨이 논문의 해 — "(1968, *Datamation*)" → "(1967년에 써서 1968년 4월 *Datamation*에 실렸다 — 본문의 "(1967)"은 쓴 해다)" | 본문 284줄과 정답 9는 1967, 근거 목록은 1968 이라 서로 달라 보였다. Conway: "In 1967 I submitted a paper … Datamation … published it April 1968" | 고침 |
 | `2-summary.md`:247 · 260 · 462 | 확인하지 못함 | 스쿼드 "6~12명" | 2012년 글에는 스쿼드의 사람 수가 없다(트라이브의 "100 people or so"만 있다). 영상의 말은 글자로 받지 못했다 — 그대로 둔다 | 확인하지 못함 |
 | `2-summary.md`:207 ~ 213 | 확인하지 못함 | 칸반의 "핵심 원칙" 다섯 | 칸반의 1차 출처(Anderson 의 책)를 열지 못했다 — 그대로 둔다 | 확인하지 못함 |
@@ -84,7 +84,7 @@
 |---|---|---|---|---|
 | `2-summary.md`:243 | 낡음 | 접근 통제 항목의 끝 "비밀번호 작성 규칙" → "인증수단의 안전한 적용·관리(지금의 고시에는 비밀번호 작성 규칙을 따로 정한 조항이 없다 — 제5조 ⑤ …)" | 고시 제2026-9호에 "작성 규칙"이라는 말이 없다. 제5조 ⑤: "개인정보처리자는 개인정보취급자 또는 정보주체의 인증수단을 안전하게 적용하고 관리하여야 한다." | 고침 |
 | `2-summary.md`:221 | 낡음 | "(개인정보보호위원회 고시, 2023 통합 개정)" → "… 2023 통합 개정 — 지금의 판은 고시 제2026-9호, 2026-07-01 시행)" | 법령정보센터의 머리: "[시행 2026. 7. 1.] [개인정보보호위원회고시 제2026-9호, 2026. 7. 1., 일부개정]". 조문 부록은 이미 이 판으로 적혀 있다 | 고침 |
-| `2-summary.md`:186 | 질문정답 | 자동화된 결정 절에 한 문장 더함 — 기준과 절차 · 처리 방식을 미리 공개해야 한다(④ · 시행령 제44조의4) | 정답 7의 "결정 기준·절차 공개"가 정리 글에 없었다. 법 제37조의2 ④: "자동화된 결정의 기준과 절차, 개인정보가 처리되는 방식 등을 정보주체가 쉽게 확인할 수 있도록 공개하여야 한다." | 고침 |
+| `2-summary.md`:186 | 질문정답 | 자동화된 결정 절의 문단 끝에 한 문장 더함 — 기준과 절차 · 처리 방식을 미리 공개해야 한다(④ · 시행령 제44조의4) | 정답 7의 "결정 기준·절차 공개"가 정리 글에 없었다. 법 제37조의2 ④: "자동화된 결정의 기준과 절차, 개인정보가 처리되는 방식 등을 정보주체가 쉽게 확인할 수 있도록 공개하여야 한다." | 고침 |
 | `2-summary.md`:383 | 낡음 | 실행 환경의 기준일 문장에 덧붙임 — 시행령은 2026-11-10 에 타법개정(대통령령 제36804호)이 있었으나 인용한 조문은 그대로다(2026-12-24 대조) | 법령정보센터의 시행령 머리와 인용 86문장의 기계 대조 | 고침 |
 | `2-summary.md`:186 | 확인하지 못함 | "자동화된 결정이 이루어진다는 사실을 미리 알린 경우에는 거부권이 인정되지 않아(① 단서)" | ① 단서의 글은 "제15조제1항제1호ㆍ제2호 및 제4호에 따라 이루어지는 경우"까지다. "미리 알린"은 조문에 없다(해설의 풀이로 보인다) — 해설서를 열지 못해 그대로 둔다 | 확인하지 못함 |
 | `2-summary.md` 전체 | 구조 | 절 번호가 1 · 2 · 4 · 5 → 3 · 7 → 6 의 차례로 놓인다(일곱 절 꼴에 맞추며 옮긴 자리). 번호를 읽는 차례로 다시 매기는 안 | 제목이 바뀌는 일이라 제안으로 둔다 | 제안 |
