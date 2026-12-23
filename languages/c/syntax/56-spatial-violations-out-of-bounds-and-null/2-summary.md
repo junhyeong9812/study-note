@@ -1,6 +1,6 @@
-# c/syntax/56 — 공간 위반 — 범위 밖 접근과 널 역참조: 「**경계를 넘은 접근은 대개 성공한다 — 막는 것은 접근하기 전의 검사뿐이다**」 — 정리 (힌트)
+# c/syntax/56 — 공간 위반 — 범위 밖 접근과 널 역참조: 「**경계를 넘은 접근은 성공할 수 있다 — 막는 것은 접근하기 전의 검사뿐이다**」 — 정리 (힌트)
 
-이 주제는 여러 형제가 넘긴 자리에서 시작한다. [15번 형제](../15-pointer-arithmetic-and-indexing/) (3)절은 끝 한 칸 뒤를 읽은 프로그램이 값을 찍고 종료 코드 0 으로 끝난 것을 보이고 「경계 밖 접근이 성공할 수 있다는 것은 56번이 정본」이라고 적었다. [19번 형제](../19-void-pointer-null-pointer-and-null/) (9)절은 널 역참조가 컴파일러와 최적화 수준에 따라 죽기도 하고 살기도 하는 것을 보이고 「왜 죽었나 · 어떤 실패 계급인가」를 이 편으로 넘겼다. 여기서는 그 둘을 편다 — 경계를 넘은 읽기와 쓰기가 **무엇을 만드나**, 죽는다면 **누가 죽이나**, 그런 접근을 만드는 반복 조건은 어떤 꼴인가다. [54번](../54-signed-integer-overflow/) · [55번](../55-strict-aliasing-rule/)이 연 축(미정의 동작)의 셋째 편이고, 뒤로는 목록의 57번(시간 위반 — 해제 후 사용)과 58번(UB 를 잡는 도구)이 잇는다. 소스의 전체는 질문 글에 있고 여기는 필요한 줄만 싣는다.
+이 주제는 여러 형제가 넘긴 자리에서 시작한다. [15번 형제](../15-pointer-arithmetic-and-indexing/) (3)절은 끝 한 칸 뒤를 읽은 프로그램이 값을 찍고 종료 코드 0 으로 끝난 것을 보이고 「경계 밖 접근이 성공할 수 있다는 것은 56번이 정본」이라고 적었다. [19번 형제](../19-void-pointer-null-pointer-and-null/) (9)절은 널 역참조가 컴파일러와 최적화 수준에 따라 죽기도 하고 살기도 하는 것을 보이고 「왜 죽었나 · 어떤 실패 계급인가」를 이 편으로 넘겼다. 여기서는 그 둘을 편다 — 경계를 넘은 읽기와 쓰기가 **무엇을 만드나**, 죽는다면 **누가 죽이나**, 그런 접근을 만드는 반복 조건은 어떤 꼴인가다. [54번](../54-signed-integer-overflow/) · [55번](../55-strict-aliasing-rule/)이 연 축(미정의 동작)의 셋째 편이고, 뒤로는 목록의 57번(시간 위반 — 해제 후 사용)과 58번(UB 를 잡는 도구)이 잇는다. 소스는 질문 글의 해당 질문에 그 질문이 쓰는 만큼 실려 있고 여기는 필요한 줄만 싣는다.
 
 핵심 확인 방법은 둘째 — **인덱스와 바이트 수를 한 칸씩 바꾼 실행**이다. 같은 위반이 어느 칸에서는 값을 찍고 어느 칸에서는 죽는데, 그 경계가 배열의 끝이 아닌 다른 곳에 있다는 것이 이 편의 내용이다.
 
@@ -36,7 +36,7 @@ x86_64 · Linux 7.0 · 페이지 4096바이트 · sizeof(int)=4 · /proc/sys/vm/
 **배열은 「번호표만 있고 칸막이는 없는 사물함 줄」이다.**
 
 - **4번까지 받은 사람이 5번 문을 열어도 문은 열린다.** 그 칸은 남의 것이거나 빈 칸일 뿐이다. → **범위 밖 읽기는 값을 돌려준다**
-- **경비원은 건물(페이지)의 출입구에만 서 있다.** 건물 안에서 남의 칸을 여는 것은 보지 못하고, 건물 밖으로 나가려 할 때만 막는다. → **죽는 것은 매핑되지 않은 페이지에 닿았을 때뿐이다**
+- **경비원은 건물(페이지)의 출입구에만 서 있다.** 건물 안에서 남의 칸을 여는 것은 보지 못하고, 건물 밖으로 나가려 할 때만 막는다. → **읽기가 죽는 것은 배열 밖이어서가 아니라 매핑되지 않은 페이지에 닿아서다**
 - **남의 칸에 물건을 넣으면 그 칸의 주인이 나중에 열어 보고 놀란다.** → **쓴 자리와 증상이 나는 자리가 다르다**
 - **0번지는 「아무도 살지 않는 건물」이라 대개 경비원이 막는다.** 다만 0번지에서 멀리 걸어가면 사람이 사는 건물이 나온다. → **널 역참조가 죽는 것은 운영체제의 배려이고, 널 + 큰 오프셋은 그 밖이다**
 
@@ -92,7 +92,7 @@ static int in_static[4] = {10, 20, 30, 40};
 
 ### (2) 범위 밖 쓰기 — 쓴 자리와 증상이 나는 자리가 다르다
 
-**언제 쓰나** — 죽은 줄을 보고 그 줄을 고치려 할 때. 죽은 줄은 대개 범인이 아니다.
+**언제 쓰나** — 죽은 줄을 보고 그 줄을 고치려 할 때. 죽은 줄이 범인이 아닐 수 있다.
 
 ```c
 struct account { char name[8]; int is_admin; };
@@ -103,9 +103,14 @@ static void inside_struct(size_t count) {
     for (size_t i = 0; i < count; i++) cursor[i] = 'A';
     printf("inside_struct : is_admin = %d\n", user.is_admin);
 }
+static void on_stack(size_t count) {
+    char buffer[16];
+    for (size_t i = 0; i < count; i++) buffer[i] = 'A';
+    printf("on_stack      : wrote %zu bytes, buffer[0] = %c\n", count, buffer[0]);
+}
 ```
 
-`on_heap(count)` 는 `malloc(24)` 둘(`first` · `second`)을 받아 `second` 에 `"neighbor"` 를 넣고, `first` 에 `count` 바이트를 쓴 뒤 `second` 를 찍고 둘을 해제한다. `on_stack(count)` 는 `char buffer[16]` 에 `count` 바이트를 쓰고 돌아온다(전체는 질문 글).
+`on_heap(count)` 는 `malloc(24)` 둘(`first` · `second`)을 받아 `second` 에 `"neighbor"` 를 넣고, `first` 에 `count` 바이트를 쓴 뒤 `second` 를 찍고 둘을 해제한다. 이 함수의 소스는 질문 글 3번에 있다.
 
 ```text
 ===== s56b.c — gcc -std=c17 -Wall -Wextra -pedantic -O0 (경고 0) · ./x <함수> <쓴 바이트 수> =====
@@ -119,7 +124,7 @@ on_stack      25 : 「*** stack smashing detected ***: terminated」 · exit 134
 ```
 
 - ★ **구조체 안에서 한 바이트를 넘기면 이웃 멤버가 바뀐다.** 아홉째 바이트는 `is_admin` 의 첫 바이트였고 0 이 65(`'A'`)가 됐다. 종료 코드 0, 경고 0 이다. 권한을 뜻하는 값이 문자열 복사로 바뀐 것이다.
-- ★ **힙에서 한 바이트를 넘긴 25 는 아무 증상이 없다.** glibc 의 배치 주석대로면 `first` 의 24바이트 바로 뒤가 `second` 덩어리의 크기 칸이다. 관리 정보의 한 바이트가 바뀌었는데 `free` 둘이 통과했다. 망가진 채로 계속 도는 상태다.
+- ★ **힙에서 한 바이트를 넘긴 25 는 아무 증상이 없다.** glibc 의 배치 주석대로 `first` 의 24바이트 바로 뒤가 `second` 덩어리의 크기 칸이다. 그 칸을 직접 찍는 작은 프로그램에서 한 바이트를 넘기자 0x21 이 0x41 로 바뀌었다. 관리 정보가 바뀌었는데 `free` 둘이 통과했다. 망가진 채로 계속 도는 상태다.
 - **33 에서야 죽는데, 죽는 곳은 쓰는 줄이 아니라 `free(second)` 다.** 메시지는 「이중 해제」를 말하지만 이 프로그램은 이중 해제를 하지 않았다 — glibc 는 다음 덩어리가 힙의 끝을 넘는지 보는 검사에서 이 문장을 찍는다. 할당기의 오류 메시지가 가리키는 줄과 문구는 원인을 알려 주지 않는다.
 - **스택은 8바이트를 넘겨 써도 조용했다.** 16바이트 배열에 24바이트를 쓰고도 돌아왔다. 25 에서 멈춘 것은 이 판의 gcc 가 플래그 없이 `-fstack-protector-strong` 을 켜 두기 때문이다(`gcc -Q --help=common`). GCC 문서는 이 검사가 함수에 들어올 때 감시 변수를 놓고 **함수를 나갈 때** 확인한다고 적는다 — 쓴 순간이 아니다. 감시 값과 공격 쪽은 [`cs/security/24`](../../../../cs/security/24-memory-safety-exploits/)가 정본이다.
 - **빌드를 바꾸면 증상이 바뀐다.** 같은 소스에서 gcc `-O2` 는 `on_heap 33` 이 `"neighbor"` 를 찍고 종료 코드 0 이었다. clang `-O0` 의 `on_stack 25` 는 아무것도 찍지 않고 139, clang `-O2` 는 돌아와서 0 이었다. 칸마다의 까닭은 캐지 않았다 — 「이 빌드에서 안 죽었다」가 무엇도 뜻하지 않는다는 것만 읽는다.
@@ -191,7 +196,7 @@ clang -O2 : contains(22) = 1 | contains(99) = 1
 - ★ **`-O2` 의 `contains` 는 표를 보지 않고 1 을 돌려준다.** 표에 없는 99 도 「있다」가 됐다. 두 컴파일러가 같았다.
 - **이렇게 읽을 수 있다** — 루프가 `i == 4` 까지 가면 `table[4]` 를 읽는데 그것은 UB 다. 컴파일러는 UB 가 일어나지 않는다고 놓으므로 「루프는 그 전에 `return 1` 로 나간다」가 남는다. GCC 문서는 `-faggressive-loop-optimizations` 가 루프의 횟수를 언어의 제약에서 끌어내며 루프의 코드가 범위 밖 배열 접근 같은 UB 를 일으키지 않는다고 가정한다고 적고, 기본으로 켜져 있다고 적는다. gcc 에 `-fno-aggressive-loop-optimizations` 를 주니 `-O2` 에서도 0 이 나왔다.
 - **경고는 0건이었다.** (3)의 `a` 는 같은 `<=` 인데 gcc `-O2` 가 경고했다. 거기는 쓰는 루프였고 여기는 중간에 빠져나갈 수 있는 읽는 루프다 — 같은 실수가 꼴에 따라 진단을 비켜 간다.
-- **범위 밖 접근의 피해는 그 한 칸에 머물지 않는다.** 읽은 값을 쓰지 않아도, 그 칸이 읽을 수 있는 메모리여도 프로그램의 다른 부분이 바뀐다. 컴파일러의 이 추론의 정본은 [`cs/language/20`](../../../../cs/language/20-undefined-behavior-and-memory-safety/)이다.
+- **범위 밖 접근의 피해는 그 한 칸에 머물지 않는다.** 읽은 값을 비교에만 쓰고 그 칸이 읽을 수 있는 메모리여도, 앞의 네 칸을 보는 일까지 사라졌다. 컴파일러의 이 추론의 정본은 [`cs/language/20`](../../../../cs/language/20-undefined-behavior-and-memory-safety/)이다.
 
 ### (5) 널 역참조 — 죽이는 것은 운영체제이고, 널에서 멀어지면 죽지도 않는다
 
@@ -218,12 +223,12 @@ m        : mmap at 0     : Operation not permitted
            mmap at 65536 : mapped
 ```
 
-- **표준이 말하는 것은 둘뿐이다.** 널 포인터는 어떤 객체나 함수의 포인터와도 같지 않다는 것, 그리고 단항 `*` 에 잘못된 값이 들어가면 동작이 정의되지 않는다는 것이다. 각주는 그 잘못된 값의 예로 널 포인터를 든다. 「죽는다」는 말은 표준에 없다.
+- **이 절이 기대는 표준의 문장은 둘이다.** 널 포인터는 어떤 객체나 함수의 포인터와도 같지 않다는 것, 그리고 단항 `*` 에 잘못된 값이 들어가면 동작이 정의되지 않는다는 것이다. 각주는 그 잘못된 값의 예로 널 포인터를 든다. 「죽는다」는 약속은 거기에 없다.
 - ★ **죽이는 것은 운영체제다.** 주소 0 이 든 페이지가 매핑돼 있지 않아서 CPU 가 접근을 거절하고 커널이 `SIGSEGV` 를 보낸다. `signal(7)` 은 이 신호의 기본 동작을 코어를 남기고 끝내는 것으로 적는다. 139 는 그 결과다.
 - **`t` 가 닿은 주소는 0 이 아니라 0x1000 이다.** `record->tail` 은 널에 멤버의 오프셋 4096 을 더한 자리를 읽는다. 널 역참조는 「0번지 접근」이 아니라 「0 + 오프셋 접근」이다.
 - ★ **오프셋이 충분히 크면 죽지 않는다.** `f` 는 널을 배열로 삼아 큰 인덱스로 읽었고, 그 자리가 `marker` 여서 4242 를 받아 정상 종료했다. 할당 실패를 검사하지 않은 포인터에 밖에서 온 인덱스를 더하는 코드가 이 꼴이다 — 읽기 대신 쓰기였다면 원하는 자리에 쓰는 것이 된다.
 - **낮은 주소가 비어 있는 것은 커널의 설정이다.** 이 PC 에서 주소 0 의 `mmap` 은 「Operation not permitted」로 거절됐고 65536 은 됐다. 커널 문서는 `mmap_min_addr` 을 사용자 프로세스가 매핑하지 못하게 막는 주소 공간의 크기라고 적고 기본값은 0(보호 없음)이라고 적는다. 이 PC 의 값은 65536 이다 — 0x1000 의 `t` 는 그 안이라 죽었고, 65536 을 넘는 오프셋에는 이 보호가 닿지 않는다.
-- **처리기로 「복구」할 수는 없다.** 표준은 `SIGSEGV` 처럼 계산 예외에 해당하는 신호의 처리기가 **돌아오면** 동작이 정의되지 않는다고 적고, POSIX 도 `kill()` 류로 만들어진 것이 아닌 `SIGSEGV` 의 처리기에서 정상적으로 돌아온 뒤의 동작을 정의하지 않는다. 처리기가 할 수 있는 일은 남기고 끝내는 것이다. 잘못 닿은 주소를 남기면 `z` 와 `t` 를 가를 수 있다.
+- **처리기로 「복구」할 수는 없다.** 표준은 `SIGSEGV` 처럼 계산 예외에 해당하는 신호의 처리기가 **돌아오면** 동작이 정의되지 않는다고 적고, POSIX 도 `kill()` 류로 만들어진 것이 아닌 `SIGSEGV` 의 처리기에서 정상적으로 돌아온 뒤의 동작을 정의하지 않는다. 그래서 이 실험의 처리기는 돌아오지 않고, 기록을 남긴 뒤 `_exit` 으로 끝낸다. 잘못 닿은 주소를 남기면 `z` 와 `t` 를 가를 수 있다.
 - **컴파일러 쪽의 이야기는 다른 글이 정본이다.** GCC 의 `-fdelete-null-pointer-checks` 는 「주소 0 접근은 언제나 트랩한다」고 놓고 역참조 뒤의 널 검사를 지운다([`cs/language/20`](../../../../cs/language/20-undefined-behavior-and-memory-safety/) 실험 1). 널이 소스에 상수로 보이면 clang 이 읽기를 통째로 지우는 것은 [19번 형제](../19-void-pointer-null-pointer-and-null/) (9)절이 보였다. 이 절에서 네 빌드가 같았던 것은 널이 실행 중에야 정해지게 써서다.
 
 ### (6) 경계를 지키는 꼴 — 길이를 함께 넘기고 쓰기 전에 묻는다
@@ -286,11 +291,12 @@ strcpy 가 1바이트 넘김 (s56c b)           | 경고 1건           | 침묵
 힙 [5000] (s56a h 5000)                 | 0건               | 침묵                    | heap-buffer-overflow
 ```
 
-- **컴파일 경고는 횟수가 상수로 보이는 루프와 크기가 보이는 복사만 잡았다.** 인덱스가 실행 중에 정해지는 다섯 줄은 0건이다. GCC 문서는 `-Warray-bounds` 가 `-O2` 이상에서 더 잘 듣는다고 적는다 — (3)에서 `-O0` 의 경고가 1건뿐이던 까닭이다.
-- **UBSan 의 `bounds` 는 배열의 크기가 그 식에서 보일 때만 본다.** Clang 문서는 이 검사를 「in cases where the array bound can be statically determined」라고 적는다. `squares[i]` 는 `int[4]` 라는 타입이 보여서 잡혔고, 포인터(`base[index]` · `cursor[i]`)를 거친 나머지는 모두 지나갔다.
-- ★ **ASan 은 객체의 둘레에 둔 레드존을 밟을 때 잡는다.** ASan 의 설명은 `malloc` 으로 받은 영역 둘레의 메모리(red zone)를 접근 금지로 표시하고 모든 접근 앞에 그 표시를 보는 검사를 넣는다고 적는다. 바로 옆 칸(`[5]`)은 레드존이라 잡혔다.
+- **컴파일 경고는 횟수가 상수로 보이는 루프와 크기가 보이는 복사만 잡았다.** 인덱스가 실행 중에 정해지는 다섯 줄은 0건이다. GCC 문서는 `-Warray-bounds` 가 `-O2` 이상에서 기본인 `-ftree-vrp` 가 켜져 있을 때 더 잘 듣는다고 적는다 — (3)의 `a` 도 `-O0` 에서는 경고가 없었다.
+- **UBSan 의 `bounds` 는 배열의 크기가 그 식에서 보일 때만 본다.** Clang 문서는 이 검사를 「in cases where the array bound can be statically determined」라고 적는다. `squares[i]` 는 `int[4]` 라는 타입이 보여서 잡혔고, 포인터(`base[index]` · `cursor[i]`)를 거친 나머지는 이 `-O0` 빌드에서 모두 지나갔다.
+- **최적화를 켜면 gcc 의 UBSan 이 더 본다.** `-O1` 과 `-O2` 에서는 `base[index]` 를 읽는 네 줄(정적 `[5]` · `[100]` · 스택 `[100]` · 힙 `[5000]`)에 「load of address … with insufficient space for an object of type 'int'」가 나왔다. `-fsanitize=undefined` 에 든 `object-size` 검사다 — `-O2` 에서 그것만 끄니 `[100]` 이 다시 조용했다. 구조체 안의 넘침은 `-O2` 에서도 침묵이었고, clang `-O2` 의 UBSan 은 `[100]` 에 침묵이었다.
+- ★ **ASan 은 객체의 둘레에 둔 레드존을 밟을 때 잡는다.** ASan 의 설명은 `malloc` 으로 받은 영역 둘레의 메모리(red zone)를 접근 금지로 표시하고 모든 접근 앞에 그 표시를 보는 검사를 넣는다고 적는다. 끝에서 가까운 칸(`[5]`)은 레드존이라 잡혔다.
 - ★ **레드존을 건너뛴 접근은 보지 못했다.** 정적 배열과 스택 배열의 `[100]` 은 레드존 너머의 다른 유효한 메모리에 떨어져 값을 찍고 종료 코드 0 이었다. 「ASan 이 조용하다」는 「범위 안이다」가 아니다. 힙의 `[5000]` 이 잡힌 것은 이 판의 관찰이다 — 그 자리에 다른 할당이 있었다면 달랐을 수 있다.
-- **객체 안의 넘침은 두 도구 모두 지나갔다.** `name` 에서 `is_admin` 으로 넘는 쓰기는 같은 구조체 안이라 레드존이 없고, 포인터를 거쳐 UBSan 도 보지 못했다. 한 덩어리로 크게 받아 나눠 쓰는 풀에서도 같다([`cs/language/20`](../../../../cs/language/20-undefined-behavior-and-memory-safety/) 실험 3).
+- **객체 안의 넘침은 이 꼴에서 두 도구 모두 지나갔다.** `name` 에서 `is_admin` 으로 넘는 쓰기는 같은 구조체 안이라 레드존이 없고, 포인터를 거쳐 UBSan 도 보지 못했다. 한 덩어리로 크게 받아 나눠 쓰는 풀에서도 같다([`cs/language/20`](../../../../cs/language/20-undefined-behavior-and-memory-safety/) 실험 3).
 - **도구의 전체 그림과 플래그의 조합은 목록의 58번 주제의 몫이다.** 여기는 「무엇이 빠지나」까지다.
 
 ## 문법 — 형태와 규칙
@@ -346,11 +352,11 @@ p->field        /* p 가 널이면 UB — 닿는 주소는 0 + field 의 오프�
 
 ### 4. 「ASan 이 조용하니 범위 밖 접근은 없다」
 
-(7)에서 레드존을 건너뛴 두 읽기와 구조체 안의 쓰기가 지나갔다. ASan 은 「객체의 바로 옆」을 잡는 도구다.
+(7)에서 레드존을 건너뛴 두 읽기와 구조체 안의 쓰기가 지나갔다. ASan 이 보는 것은 「접근 금지로 표시된 자리를 밟았나」다.
 
 ### 5. 「한 칸 더 읽을 뿐 쓰지는 않으니 해가 없다」
 
-(4)의 `contains` 는 읽은 값을 쓰지도 않았는데 `-O2` 에서 표에 없는 값을 있다고 답했다.
+(4)의 `contains` 는 읽은 값을 견주기만 했는데 `-O2` 에서 표에 없는 값을 있다고 답했다.
 
 ## 구현 세부사항 대 언어 보장
 
@@ -379,12 +385,12 @@ p->field        /* p 가 널이면 UB — 닿는 주소는 0 + field 의 오프�
 ## 핵심 문장
 
 1. ★ **범위 밖 접근은 UB 이고, 표준이 드는 결과의 첫째는 「상황을 무시하고 예측할 수 없는 결과를 내는 것」이다 — 원소 넷짜리 배열의 인덱스 1019 가 값을 돌려줬다.**
-2. **죽는 경계는 배열의 끝이 아니라 매핑된 페이지의 끝이다. 죽이는 것은 언어가 아니라 운영체제다.**
+2. **죽는 경계는 배열의 끝이 아니라 매핑된 페이지의 끝이다. 범위 밖을 읽은 프로세스를 죽이는 것은 언어가 아니라 운영체제다.**
 3. ★ **넘겨 쓴 바이트는 이웃(다른 멤버 · 할당기의 관리 정보 · 스택의 감시 값)을 바꾸고, 증상은 그 이웃이 쓰일 때 다른 줄에서 난다.**
 4. **넘기는 반복 조건은 네 꼴이다 — `<=` · 널 문자 한 칸 · 부호 없는 `>= 0` · 빈 배열의 `count - 1`.**
 5. **컴파일러는 범위 밖 접근이 없다고 놓는다 — 한 칸 더 읽는 검색이 `-O2` 에서 항상 참이 됐다.**
 6. ★ **널 역참조가 닿는 곳은 0 + 오프셋이다. 가까우면 운영체제가 죽이고 멀면 값을 돌려준다.**
-7. **UBSan 은 타입에 크기가 보이는 배열만, ASan 은 객체의 바로 옆만 본다.**
+7. **UBSan 의 `bounds` 는 타입에 크기가 보이는 첨자를, ASan 은 객체 둘레의 레드존을 본다 — 둘 다 비켜 가는 위반이 있다.**
 
 ## 관련 자료
 
@@ -421,7 +427,7 @@ p->field        /* p 가 널이면 UB — 닿는 주소는 0 + field 의 오프�
 ## 실행 환경
 
 **기준 소스** — C23 대응 공개 초안 [**N3220**](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf)에서 다음 문장을 본문에서 직접 찾아 읽었다 — 6.5.7 의 「**If the pointer operand and the result do not point to elements of the same array object or one past the last element of the array object, the behavior is undefined.**」과 「If the result points one past the last element of the array object, it shall not be used as the operand of a unary * operator that is evaluated.」 · 부록 J.2 의 「**An array subscript is out of range, even if an object is apparently accessible with the given subscript**」 · 용어 3.5.3 의 주석 「Possible undefined behavior ranges from **ignoring the situation completely with unpredictable results**, …」 · 단항 `*` 문단의 「If an invalid value has been assigned to the pointer, the behavior of the unary * operator is undefined.」과 각주 「Among the invalid values for dereferencing a pointer by the unary * operator are **a null pointer**, …」 · 6.3.2.3 의 「guaranteed to compare unequal to a pointer to any object or function」 · 7.14.1.1 의 「If and when the function returns, if the value of sig is SIGFPE, SIGILL, SIGSEGV, or any other implementation-defined value corresponding to a computational exception, the behavior is undefined」.
-[GCC 13.3 — Optimize Options](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Optimize-Options.html)(`-faggressive-loop-optimizations` · `-fdelete-null-pointer-checks`) · [Warning Options](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Warning-Options.html)(`-Warray-bounds` · `-Waggressive-loop-optimizations`) · [Instrumentation Options](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Instrumentation-Options.html)(`-fstack-protector` · `-fsanitize=bounds`) · [Clang 18.1 — UndefinedBehaviorSanitizer](https://releases.llvm.org/18.1.0/tools/clang/docs/UndefinedBehaviorSanitizer.html)(`-fsanitize=bounds`) · [AddressSanitizer 의 알고리즘 설명](https://github.com/google/sanitizers/wiki/AddressSanitizerAlgorithm)(red zone · 접근 앞의 검사) · [glibc 2.39 `malloc/malloc.c`](https://sourceware.org/git/?p=glibc.git;a=blob;f=malloc/malloc.c;hb=glibc-2.39)(덩어리의 배치 주석 · `PREV_INUSE` · 「double free or corruption (out)」을 찍는 검사) · [리눅스 커널 문서 — `vm` sysctl](https://docs.kernel.org/admin-guide/sysctl/vm.html)(`mmap_min_addr`) · [`signal(7)`](https://man7.org/linux/man-pages/man7/signal.7.html)(`SIGSEGV` 의 번호와 기본 동작) · [POSIX.1-2024 — Signal Concepts](https://pubs.opengroup.org/onlinepubs/9799919799/functions/V2_chap02.html)(처리기에서 돌아온 뒤의 동작) · [Bash 설명서](https://www.gnu.org/software/bash/manual/bash.html)(「128+N」).
+[GCC 13.3 — Optimize Options](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Optimize-Options.html)(`-faggressive-loop-optimizations` · `-fdelete-null-pointer-checks`) · [Warning Options](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Warning-Options.html)(`-Warray-bounds` · `-Waggressive-loop-optimizations`) · [Instrumentation Options](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Instrumentation-Options.html)(`-fstack-protector` · `-fsanitize=bounds` · `-fsanitize=object-size`) · [Clang 18.1 — UndefinedBehaviorSanitizer](https://releases.llvm.org/18.1.0/tools/clang/docs/UndefinedBehaviorSanitizer.html)(`-fsanitize=bounds`) · [AddressSanitizer 의 알고리즘 설명](https://github.com/google/sanitizers/wiki/AddressSanitizerAlgorithm)(red zone · 접근 앞의 검사) · [glibc 2.39 `malloc/malloc.c`](https://sourceware.org/git/?p=glibc.git;a=blob;f=malloc/malloc.c;hb=glibc-2.39)(덩어리의 배치 주석 · `PREV_INUSE` · 「double free or corruption (out)」을 찍는 검사) · [리눅스 커널 문서 — `vm` sysctl](https://docs.kernel.org/admin-guide/sysctl/vm.html)(`mmap_min_addr`) · [`signal(7)`](https://man7.org/linux/man-pages/man7/signal.7.html)(`SIGSEGV` 의 번호와 기본 동작) · [POSIX.1-2024 — Signal Concepts](https://pubs.opengroup.org/onlinepubs/9799919799/functions/V2_chap02.html)(처리기에서 돌아온 뒤의 동작) · [Bash 설명서](https://www.gnu.org/software/bash/manual/bash.html)(「128+N」).
 **실행 검증** — 이 문서의 출력 · 종료 코드 · 경고의 수 · 기계어는 「이 판」의 버전에서 실제로 돌려 받은 것이다. 셸은 `LC_ALL=C`. 표는 인자마다 돌린 출력과 종료 코드를 한 줄씩 모은 요약이다(값은 그대로, 실행마다 달라지는 값만 그렇게 적었다). 「5초 안에 끝나지 않음」은 `timeout 5` 로 끊은 것이다. (4) · (5)의 소스는 GNU 속성(`noinline`)을 써서 `-pedantic` 을 뺐다. (7)의 clang 쪽 ASan 은 `ASAN_OPTIONS=symbolize=0` 으로 돌려 gcc 와 같은 칸에서 잡고 놓치는 것만 확인했다(그 설정 없이는 이 PC 에서 보고를 찍다 멈췄다).
 **버전** — 표준의 문장은 C23 초안(N3220) 기준이다. 옛 판과의 차이는 원문을 열지 않아 적지 않았다. 커널 문서와 `signal(7)` 은 2026-12-23 에 받은 판이다.
 **경계** — 포인터를 만드는 산술의 규칙은 [15번 형제](../15-pointer-arithmetic-and-indexing/), 널 포인터의 정의는 [19번 형제](../19-void-pointer-null-pointer-and-null/), 컴파일러의 추론은 [`cs/language/20`](../../../../cs/language/20-undefined-behavior-and-memory-safety/), 공격과 완화는 [`cs/security/24`](../../../../cs/security/24-memory-safety-exploits/), 도구의 전체는 목록의 58번 주제가 정본이다. 여기는 **경계를 넘은 접근이 무엇을 만들고 어떤 코드가 그것을 만드나**만 본다.
