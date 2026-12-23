@@ -686,7 +686,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:278 ~ 279 · :362 · `3-answer.md`:68 | 낡음 | "문서는 놓친 회차가 100번을 넘으면 잡을 시작하지 않고 오류를 남긴다고 적는다 … 단, 컨트롤러 소스는 다르다 … 문서와 구현이 다르므로 이벤트를 보고 판단한다" → "문서는 … 100번을 넘으면 `TooManyMissedTimes` 경고 이벤트를 남기고, 가장 최근에 놓친 회차 하나는 그래도 시작한다고 적는다. 그보다 앞서 놓친 회차들은 시작하지 않는다 … 컨트롤러 소스도 같다 … 2026-10-31에 고쳐지기 전의 문서는 "잡을 시작하지 않고 오류를 남긴다"고 적어 구현과 달랐다". 근거 줄의 요약과 정답 8 의 괄호도 같은 뜻으로 고침 | 묶음 06 의 30 과 같은 낡음. 오늘의 문서: "If there are more than 100 missed schedules, it records a `TooManyMissedTimes` Warning Event with the message below, and still starts a Job for the most recent missed schedule. Jobs for the earlier missed schedules are never started, however many there are." — <https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/>. 소스(v1.34.0 · master)는 글이 적은 대로다 | 고침 |
-| `2-summary.md`:255 | 사실 | "스킵 정책 클래스는 … 예 그대로다. 6.x에서 패키지가 `org.springframework.batch.infrastructure.*`로 옮겨졌다(같은 문서 XML 예의 클래스 이름)" → "… 이 클래스의 패키지는 `org.springframework.batch.core.step.skip`이다(v6.0.5 소스). 6.x에서 `…infrastructure.*`로 옮겨진 것은 리더·라이터 쪽(item) 클래스다(같은 문서 XML 예의 `…infrastructure.item.file.FlatFileParseException`)" | 앞 문장에 이어 읽으면 스킵 정책 클래스가 `infrastructure` 로 옮겨진 것으로 읽힌다. v6.0.5 의 `LimitCheckingExceptionHierarchySkipPolicy.java` 는 `package org.springframework.batch.core.step.skip;` 이고, 문서 XML 예에서 `infrastructure` 가 붙은 것은 `FlatFileParseException` 뿐이다 — <https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/configuring-skip.html> | 고침 |
+| `2-summary.md`:255 | 사실 | "스킵 정책 클래스는 … 예 그대로다. 6.x에서 패키지가 `org.springframework.batch.infrastructure.*`로 옮겨졌다(같은 문서 XML 예의 클래스 이름)" → "… 이 클래스의 패키지는 `org.springframework.batch.core.step.skip`이다(v6.0.5 소스). 6.x에서 `…infrastructure.*`로 옮겨진 것은 `spring-batch-infrastructure` 모듈의 클래스다. 리더·라이터가 든 `item`과 `repeat`·`support` 등이다(6.0 마이그레이션 안내. 같은 문서 XML 예의 `…infrastructure.item.file.FlatFileParseException`)" | 앞 문장에 이어 읽으면 스킵 정책 클래스가 `infrastructure` 로 옮겨진 것으로 읽힌다. v6.0.5 의 `LimitCheckingExceptionHierarchySkipPolicy.java` 는 `package org.springframework.batch.core.step.skip;` 이고, 문서 XML 예에서 `infrastructure` 가 붙은 것은 `FlatFileParseException` 뿐이다. 처음에는 옮겨진 것을 item 쪽만으로 적었다가 출처 대조에서 넓혔다 — 6.0 마이그레이션 안내 "All APIs defined in the `spring-batch-infrastructure` module were moved from `org.springframework.batch.*` to `org.springframework.batch.infrastructure.*`"(v6.0.5 소스에도 item · repeat · support · poller 가 있다) — <https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/configuring-skip.html> | 고침 |
 | `2-summary.md`:63 | 질문정답 | "외부 호출 쪽 멱등 키는 [13-idempotency] 참고." → "외부 호출에는 행마다 멱등 키(예: 정산일 + 원천 ID)를 실어 상대가 두 번째 요청을 무시하게 한다. 상대가 멱등 키를 받지 않으면 "요청함" 기록을 먼저 남기고, 결과를 상대의 기록과 맞춰 보는(대사) 경로를 둔다. 자세한 것은 [13-idempotency] 참고." | 정답 4 의 셋째 줄(행마다 멱등 키 · 지원하지 않으면 "요청함" 기록과 대사)이 정리 글에는 없었다 | 고침 |
 
 - 문장 다듬기: 0줄.
@@ -718,7 +718,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:81 | 낡음 | "HPA 객체별 `tolerance` 필드는 기능 게이트 `HPAConfigurableTolerance`(알파 1.33, 베타 1.35 — 기본 꺼짐, GA 1.37) 뒤에 있다." → "… 뒤에 있었다. 1.37부터는 게이트가 켜진 채 고정되어 따로 켜지 않아도 쓸 수 있다(2026-12-23 확인 — 가장 새 판은 1.38). 1.36까지의 클러스터에서는 게이트를 켜야 한다." | 게이트 문서의 `stage: stable · defaultValue: true · locked: true · fromVersion: "1.37"`. 가장 새 판이 1.38 이라 "뒤에 있다"는 지금의 클러스터에 맞지 않는다 — <https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/> | 고침 |
+| `2-summary.md`:81 | 낡음 · 사실 | "HPA 객체별 `tolerance` 필드는 기능 게이트 `HPAConfigurableTolerance`(알파 1.33, 베타 1.35 — 기본 꺼짐, GA 1.37) 뒤에 있다." → "…(알파 1.33 — 기본 꺼짐, 베타 1.35 — 기본 켜짐, GA 1.37) 뒤에 있었다. 1.35부터는 따로 켜지 않아도 쓸 수 있고, 1.37부터는 켜진 채 고정이다. 1.33·1.34에서는 게이트를 켜야 하고, 그 전 판에는 이 게이트가 없다(소스로 확인. 지금의 게이트 문서는 베타를 "기본 꺼짐"으로 적어 소스와 다르다)" | 게이트 문서의 `stage: stable · defaultValue: true · locked: true · fromVersion: "1.37"`. 가장 새 판이 1.38 이라 "뒤에 있다"는 지금의 클러스터에 맞지 않는다. 처음에는 게이트 문서의 베타 `defaultValue: false` 를 따라 "1.36까지는 켜야 한다"고 적었다가 출처 대조에서 바로잡았다: v1.35.0 · v1.36.0 의 `pkg/features/kube_features.go` 는 1.35 베타가 `Default: true` 이고, `CHANGELOG-1.35.md` 는 "The `HPAConfigurableTolerance` feature gate is now enabled by default", 문서 저장소의 `release-1.35` · `release-1.36` 도 `defaultValue: true` 다(`main` 만 false) — <https://github.com/kubernetes/kubernetes/blob/v1.35.0/pkg/features/kube_features.go> · <https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/> | 고침 |
 | `2-summary.md`:104 | 사실 | "`keep_firing_for: 5m`은 첫 거짓 평가 뒤 300초가 지나면 해소된다." → "… 첫 거짓 평가 뒤 거짓이 300초 동안 이어져야 해소된다. 그 사이 한 번이라도 참이 되면 처음부터 다시 센다." | `rules/alerting.go`: 조건이 다시 참인 평가에서 `a.KeepFiringSince = time.Time{}`("reset keepFiringSince"). 정답 7 도 "해소 조건(5분 연속 거짓)"이라 적고, 관찰 4("해소가 계속 미뤄진다")도 이 동작이어야 맞는다 — <https://github.com/prometheus/prometheus/blob/main/rules/alerting.go> | 고침 |
 | `2-summary.md`:139 | 질문정답 | 관찰 4 의 발화 수 옆에 firing 표본의 범위를 더함 — "발화 110~115회(firing 표본 174~200)" · "1~5회(firing 표본 1~8)" | 질문 7 이 "발화 수와 firing 시간"을 묻고 정답 7 의 표가 세 시드의 범위를 적는데, 정리 글에는 앞 두 설정의 firing 표본이 시드 1 의 값(186 · 3)뿐이었다. 더한 수는 정답의 표에서 옮겼다(186 · 3 이 그 범위 안이다) | 고침 |
 | `2-summary.md`:241 | 질문정답 | 장애 5 의 대처 끝에 "헬스체크 요청이 일반 요청의 대기 줄에 밀려 늦지 않게 따로 받는다." 를 더함 | 정답 9 의 "헬스체크를 일반 요청 큐와 분리한다"가 정리 글에 없었다 | 고침 |
@@ -726,7 +726,7 @@
 - 문장 다듬기: 0줄.
 - 질문의 글은 고치지 않았다.
 
-갈래별 수 — 사실 1 · 질문정답 2 · 낡음 1 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+갈래별 수 — 사실 2(하나는 :81 의 베타 기본값 — 낡음과 같은 줄) · 질문정답 2 · 낡음 1 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
 
 ### 34-tail-latency-and-stragglers
 
@@ -736,7 +736,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:169(새 줄) | 질문정답 | 적용 1 의 끝에 "트레이스에서 "가장 늦게 끝난 리프"가 요청마다 다르면 무작위 straggler이고, 늘 같은 리프면 그 노드의 문제다." 를 더함 | 정답 9 의 "측정"이 적는 트레이스 확인(매번 다른지 같은지)이 정리 글에 없었다 | 고침 |
+| `2-summary.md`:169(새 줄) | 질문정답 | 적용 1 의 끝에 "트레이스에서 "가장 늦게 끝난 리프"가 요청마다 다르면 무작위 straggler이고, 늘 같은 리프면 그 노드나 그 리프가 맡은 파티션의 문제를 의심한다." 를 더함 | 정답 9 의 "측정"이 적는 트레이스 확인(매번 다른지 같은지)이 정리 글에 없었다. 처음에는 "그 노드의 문제다"로 단정했다가 출처 대조에서 넓혔다 — 뜨거운 파티션을 맡은 리프는 노드를 바꿔도 늦다(같은 글의 selective replication 줄) | 고침 |
 
 - 문장 다듬기: 0줄.
 - 사실 · 낡음: 찾지 못했다. 질문의 글은 고치지 않았다.
@@ -756,13 +756,13 @@
 ### 묶음 07 의 합
 
 - 읽은 줄: 2,004줄(다섯 주제 × 세 파일).
-- 고친 것: 사실 2 · 질문정답 4 · 낡음 3 · 이해 0 · 문장 0줄. 제안 0 · 확인하지 못함 0. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 31 의 한 줄(정답 8 의 괄호)만 고쳤고 나머지는 모두 `2-summary.md` 다.
+- 고친 것: 사실 3(하나는 33 의 낡음과 같은 줄) · 질문정답 4 · 낡음 3 · 이해 0 · 문장 0줄. 제안 0 · 확인하지 못함 0. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 31 의 한 줄(정답 8 의 괄호)만 고쳤고 나머지는 모두 `2-summary.md` 다.
 - 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
 - 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(9 · 9 · 9 · 10 · 9)와 파일 목록이 그대로다.
 
 ### 다음 묶음이 알아야 할 것 (묶음 07 뒤)
 
-- 이 묶음도 틀린 수치는 없었다. 낡음은 모두 **글을 쓴 뒤(2026-10)에 판이 올라간 것**이다: 쿠버네티스 1.38(기능 게이트의 "뒤에 있다"는 GA 판을 넘겼는지 본다) · Airflow 안정판 3.4.1(`stable` 주소를 "3.3 문서"라 적은 곳) · Envoy 1.40.2 · Spring Batch 문서 6.1.1. 판을 못 박아 적은 실험 · 소스(Envoy 1.39.1 · spring-batch v6.0.5 · Resilience4j 2.4.0)는 낡지 않는다.
+- 이 묶음도 틀린 수치는 없었다. 낡음은 모두 **글을 쓴 뒤(2026-10)에 판이 올라간 것**이다: 쿠버네티스 1.38(기능 게이트의 "뒤에 있다"는 GA 판을 넘겼는지 본다. 기본값은 게이트 문서만 보지 말고 그 판의 `kube_features.go` 로도 본다 — `HPAConfigurableTolerance` 는 둘이 다르다) · Airflow 안정판 3.4.1(`stable` 주소를 "3.3 문서"라 적은 곳) · Envoy 1.40.2 · Spring Batch 문서 6.1.1. 판을 못 박아 적은 실험 · 소스(Envoy 1.39.1 · spring-batch v6.0.5 · Resilience4j 2.4.0)는 낡지 않는다.
 - 글이 Prometheus 의 `keep_firing_for` · `for` 를 한 줄로 풀어 쓴 곳은 `rules/alerting.go` 로 대조한다(조건이 다시 참이면 `KeepFiringSince` 를 지운다 — "거짓이 이어져야" 해소). 43-alerting-and-on-call 에 같은 풀이가 있을 수 있다.
 - `airflow.apache.org` · `www.gnu.org` · `man7.org` · `docs.oracle.com` · `www.envoyproxy.io` 는 `curl` 로 열린다. Spring Batch 문서의 쪽 주소는 `docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/<쪽>.html` 꼴이다.
 - 41-autoscaling 은 33 과 같은 HPA 문서 · 게이트를 쓴다 — 받아 둔 `horizontal-pod-autoscale.md` 와 게이트 문서를 그대로 쓰면 된다.

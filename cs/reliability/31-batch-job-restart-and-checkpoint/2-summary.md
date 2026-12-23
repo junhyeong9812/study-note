@@ -252,7 +252,7 @@ Step settle(JobRepository repo, PlatformTransactionManager tx,
 }
 ```
 
-- 스킵 정책 클래스는 Spring Batch 문서 "Configuring Skip Logic"의 예 그대로다. 이 클래스의 패키지는 `org.springframework.batch.core.step.skip`이다(v6.0.5 소스). 6.x에서 `org.springframework.batch.infrastructure.*`로 옮겨진 것은 리더·라이터 쪽(item) 클래스다(같은 문서 XML 예의 `…infrastructure.item.file.FlatFileParseException`).
+- 스킵 정책 클래스는 Spring Batch 문서 "Configuring Skip Logic"의 예 그대로다. 이 클래스의 패키지는 `org.springframework.batch.core.step.skip`이다(v6.0.5 소스). 6.x에서 `org.springframework.batch.infrastructure.*`로 옮겨진 것은 `spring-batch-infrastructure` 모듈의 클래스다. 리더·라이터가 든 `item`과 `repeat`·`support` 등이다(6.0 마이그레이션 안내. 같은 문서 XML 예의 `…infrastructure.item.file.FlatFileParseException`).
 - 커서 리더는 OFFSET 대신 키 기준 페이지를 쓰는 리더를 고른다. 정렬 키를 유일 키로 둔다.
 
 ### 3. 쿠버네티스 CronJob

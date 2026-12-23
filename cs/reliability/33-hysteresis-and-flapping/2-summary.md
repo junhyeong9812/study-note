@@ -78,7 +78,7 @@
 ```
 
 - 출처: Kubernetes 문서 "Horizontal Pod Autoscaling"(2026-10-01 열람) — 알고리즘, Stability of workload scale, Stabilization window, Tolerance.
-  - 허용 오차 기본값은 kube-controller-manager의 `--horizontal-pod-autoscaler-tolerance`로 바꾼다. HPA 객체별 `tolerance` 필드는 기능 게이트 `HPAConfigurableTolerance`(알파 1.33, 베타 1.35 — 기본 꺼짐, GA 1.37) 뒤에 있었다. 1.37부터는 게이트가 켜진 채 고정되어 따로 켜지 않아도 쓸 수 있다(2026-12-23 확인 — 가장 새 판은 1.38). 1.36까지의 클러스터에서는 게이트를 켜야 한다.
+  - 허용 오차 기본값은 kube-controller-manager의 `--horizontal-pod-autoscaler-tolerance`로 바꾼다. HPA 객체별 `tolerance` 필드는 기능 게이트 `HPAConfigurableTolerance`(알파 1.33 — 기본 꺼짐, 베타 1.35 — 기본 켜짐, GA 1.37) 뒤에 있었다. 1.35부터는 따로 켜지 않아도 쓸 수 있고, 1.37부터는 켜진 채 고정이다. 1.33·1.34에서는 게이트를 켜야 하고, 그 전 판에는 이 게이트가 없다(2026-12-23에 v1.32 ~ v1.38 소스 `pkg/features/kube_features.go`로 확인. 지금의 게이트 문서는 베타를 "기본 꺼짐"으로 적어 소스와 다르다).
   - 축소 안정화 기본값은 `--horizontal-pod-autoscaler-downscale-stabilization`(5분) 또는 `behavior.scaleDown.stabilizationWindowSeconds`.
 - ①은 값의 축(대칭 밴드), ②는 시간의 축이다. 둘을 함께 쓴다.
 
