@@ -390,3 +390,147 @@
 - 11 ~ 15 는 실험이 많은 글이고, 찾은 것의 대부분이 **같은 수를 다른 자리에서 다시 적을 때의 어긋남**이다: 머리 그림 · 정답이 실험 표와 다름(11) · 다른 주제의 수를 옮기며 한 끗 다름(13 의 "1.2~1.5" · 14 의 "3~5배"). 16 번부터도 "N번 실험 M"을 가리키는 수는 그 주제의 표를 열어 대조한다.
 - 바깥 문서의 제목을 따옴표로 옮긴 곳은 오늘의 원문과 글자까지 대조한다(jboner gist 의 제목이 "(~2012 except when noted)"로 바뀌고 2026 의 줄이 붙었다). 근거 괄호의 한 줄 요약은 같은 절의 반대쪽 문장까지 읽는다(Drepper §6.3.1 — stride 인식과 "페이지 경계를 넘지 못한다"가 한 절에 있다).
 - 받아 둔 원문: Drepper 는 두 단 짜임이라 `pdftotext`(짜임 옵션 없이)로 푼 것이 읽힌다 · Internet Archive 의 `id_` 주소는 gzip 그대로 온다 · OpenJDK 21u 는 `gh api …/contents/<경로>?ref=jdk-21.0.12-ga` · 이 기계가 글의 실험 호스트(i7-13700HX)라 `lscpu` · `/sys` · `/proc` 의 읽기와 C 실험(포인터 사슬 · stride · 원자 연산의 `objdump`)은 다시 돌릴 수 있다. "⚠ 칸" · "사실 점검 재실행"은 영역 전체에 되풀이되는 제안 거리다.
+
+## 묶음 04 (2026-12-23 · 기준 `5f72ec8` · 대조 기준 `origin/main` = `bc4f44b`)
+
+이 묶음은 일곱 주제다(16 · 18 ~ 23 — 17번은 `systems/nand-flash` 가 맡아 이 영역에 폴더가 없다).
+
+### 16-storage-media-workload
+
+본 것: `2-summary.md` 275줄 · `1-question.md` 19줄 · `3-answer.md` 68줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:115 | 이해 | "헤드가 그 트랙을 지나는 sweep에서 처리되므로" → "… sweep(한 방향으로 한 번 쓸고 가는 길)에서 처리되므로" — 영어 낱말이 풀이 없이 처음 나오고 같은 줄에서 세 번 더 쓰인다 | OSTEP 37.5: "a single pass across the disk a sweep"(`ostep-file-disks.txt` 37.5 SCAN 대목) | 고침 |
+| 2-summary.md:57 | 문장 | "… QD별로 재야 한다. 원고 §1·수치 출처." → "… QD별로 재야 한다(수치의 출처는 원고 §1과 그 글의 "수치 출처")." — 명사만 남은 끊긴 문장 | 논리(원고 `systems/storage-media-workload` 에 "수치 출처" 절이 있고 168 · 170 · 212 가 거기에 있다) | 고침 |
+| 2-summary.md:96 · 101 · 3-answer.md:29 | 구조 | "(점검 재실행 1회, 같은 코드)" — 글을 만든 과정의 말(앞 묶음과 같은 꼴). "따로 한 번 더 돌린 것"이면 같은 뜻이다 | `cs/README.md` §5 | 제안 |
+| 1-question.md:14 · 3-answer.md:62 · 67(질문 9 · 10) | 구조 | 질문 10 의 정답(지우기 단위 · 쓰기 증폭)은 정리 글에 "쓰기 쪽 비용은 nand-flash 가 정본" 한 줄뿐이라 가리킨 글을 읽어야 풀린다(질문이 그 글을 직접 가리키므로 고치지 않음). 정답 9 의 "메모리 · 파일 디스크립터도 든다"는 정리 글에 없다 — 적용 3 에 한 구절을 더하면 닫힌다 | 논리 | 제안 |
+
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 2 · 확인하지 못함 0.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - OSTEP 37(오늘 받은 PDF): 37.2 "one such head per surface" · 37.3 정착 "0.5 to 2 ms" · 37.4 식과 Figure 37.5 · 37.6(0.66 · 0.31 MB/s, "almost a factor of 200 or so … more than a factor 300") · Aside 의 "one-third the full distance" · 37.5 의 F-SCAN "freezes the queue" · "favors the middle tracks" · "say 16" · "33, then 8, then 34" · anticipatory(`ostep-file-disks.txt`).
+  - 커널 문서 `block/blk-mq`: "without mechanical parts nor random access penalty" · NONE 스케줄러(`kernel-blk-mq.txt`). 커널 v7.0 `block/mq-deadline.c` 의 `struct rb_root sort_list[DD_DIR_COUNT]` · `block/elevator.c` 의 `elv_rb_add` 가 `blk_rq_pos` 로 비교.
+  - CS:APP 3판 6.1.2 · 6.1.3(목차) · 원고의 168 · 170 · 212 · He10 탐색 8.0ms.
+  - 다시 계산한 것(Python): 8.33 / 4.17 / 0.016 / 12.2ms / 82 IOPS / 0.33MB/s · 1/550 ~ 1/900 · IOPS × 지연 = 큐 깊이(31.9 · 16.0 · QD1 1.0 · QD4 4.0) · IOPS × 4KiB = MB/s 여섯 행 · 1.4 ~ 2.1배 · 40 ~ 48배 · FCFS 평균 3,512 / 3,573 / 3,009 · 상주 15.7 ~ 16.0% = 약 2.1만 페이지(무작위 2.2만 번의 기대 고유 페이지 약 2.03 ~ 2.06만과 맞음) · M/M/1 84ms · 이용률 0.71 ~ 0.88.
+- 다시 돌리지 못한 것: NVMe 실험(파일을 만들고 `O_DIRECT` 로 읽는 일이라 하지 않음) · `Elevator.java`(원본 코드가 글에 없음 — LOOK 의 총 이동은 "위로 약 4,950 + 아래로 약 9,900"으로 어림해 표의 14,7xx ~ 14,8xx 와 맞음).
+
+### 18-pipelining-and-branch-prediction
+
+본 것: `2-summary.md` 235줄 · `1-question.md` 18줄 · `3-answer.md` 65줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:114 | 이해 | "브랜치리스 판은 데이터 순서와 무관하게 비슷하다." → "브랜치리스(branchless — 분기 없이 마스크로 고르는 `sumBranchless`) 판은 …" — 이 글에서 열 번 넘게 쓰는 낱말이 처음 나오는 자리에 풀이가 없었다(풀이는 62줄 뒤 적용 3 에 있다) | 논리 | 고침 |
+| 2-summary.md:104 · 129 · 142 · 205 · 3-answer.md:35 · 65 | 구조 | "집필 3회 + 점검 재실행 2회" · "점검 3회" — 과정의 말 | `cs/README.md` §5 | 제안 |
+| 3-answer.md:59(질문 8) | 구조 | 정답의 "같음 검사를 먼저 하면 비교 분기가 하나 더 생긴다 · 대부분 '같지 않음'이라 잘 맞지만 본문이 길어진다"는 정리 글에 없다(정리 글은 34 · 154행의 한 줄씩). 자료구조 절의 이진 탐색 줄에 한 문장을 더하면 닫힌다 | 논리 | 제안 |
+
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - CS:APP 3판 목차: 3.6.6 · 4.4 · 4.4.1 Computational Pipelines · 4.5 · 4.5.4 Next PC Prediction · 4.5.5 Pipeline Hazards · 5.11.2(`csapp-preface.txt`).
+  - 다시 돌린 것(gcc 13.3.0 · 같은 꼴의 C): `-O1` 은 `cmp $0x7f` + `cmovg` · `-O2` 는 `pcmpgtd` → `pand` → `paddq` 와 "loop vectorized using 16 byte vectors" · `-fno-if-conversion -fno-if-conversion2 -fno-tree-vectorize` 는 `cmp $0x7f,%eax ; jle`.
+  - 다시 돌린 것(Python 3.12.3 · 글의 풀이대로 다시 짠 예측기, 시드 42): 무작위 50.28 / 50.25 / 50.27 / 50.66 · 정렬 100.0 / 99.99 / 99.99 / 99.98 · TTTN 50.0 / 74.99 / 74.98 / 99.97 · TN 0.0 / 50.0 / 99.99 / 99.99 — 글의 표와 소수 둘째 자리에서만 다르다(카운터의 첫 상태 차이).
+  - 다시 계산한 것: 마스크 식의 넘침 주석(`v < MIN_VALUE + 128` 에서 마스크 −1) · 20ns · 29ns · 27ns · 1.1 ~ 1.3ns · 5 ~ 6사이클. 이 기계의 `lscpu -e` 최대 클록(P 4800 · E 3700) · `perf_event_paranoid` = 4.
+- 다시 돌리지 못한 것: `Branch.java`(Java 21 없음) · C 의 시간 측정(같은 부하 조건이 아니라 비율만 읽어 대조).
+
+### 19-out-of-order-and-speculation
+
+본 것: `2-summary.md` 261줄 · `1-question.md` 18줄 · `3-answer.md` 68줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:161 | 이해 | "작업 집합이 10 MB를 넘으면" → "작업 집합(working set — 일정 시간 동안 프로그램이 실제로 만지는 데이터)이 10 MB를 넘으면" — 이 글에서 풀이 없이 나온다(풀이는 11번 글에 있다) | Gregg 2018: "Working set size (hot data): more than 10 Mbytes will cost additional overhead due to TLB flushing"(`gregg-kpti.txt`) · 풀이의 글귀는 11번 정리 글 53행 | 고침 |
+| 2-summary.md:74 · 259 · 3-answer.md:19 | 구조 | "집필 각 3회 + 점검 재실행 각 9회" — 과정의 말 | `cs/README.md` §5 | 제안 |
+
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - Spectre 논문: II-A Out-of-order Execution · II-B Speculative Execution 의 "may be in a different (but valid) state" · "192 micro-ops" · IV 의 "up to 188 simple instructions" · 초록의 containerization · JIT · JavaScript(`spectre.txt`).
+  - Meltdown 논문: "3.2 KB/s to 503 KB/s" · "6.3 Limitations on ARM and AMD" · Exynos M1(`meltdown.txt`).
+  - 커널 문서(오늘 판): x86/pti 의 "23.3. Overhead" · "on the order of a hundred cycles" · "On systems without PCID support, each CR3 write flushes the entire TLB" · hw-vuln/spectre 의 `usercopy/swapgs barriers …` 문구 · "no guarantee that all possible attack vectors for Spectre variant 1 are covered" · "Hardware-focused mitigation" · "Use IBPB on SECCOMP or indirect branch restricted tasks" · 매개변수 문서의 `mitigations=off` 문장 · `pti=`("Not specifying this option is equivalent to pti=auto") · `spec_store_bypass_disable=` 의 "Default mitigations: X86: "prctl""(`kernel-x86-pti.txt` · `kernel-hw-vuln-spectre.txt` · `kernel-parameters.txt` · `kernel-spec-ctrl.txt`).
+  - Gregg 2018-02-09: "At 50k syscalls/sec per CPU the overhead may be 2%" · "more than 10 Mbytes … a 1% overhead … into a 7% overhead" · "pcid, fully available in Linux 4.14" · MySQL OLTP(`gregg-kpti.txt`).
+  - 이 기계에서 다시 읽은 것(커널은 그 사이 7.0.0-44 로 올랐다): `meltdown` · `spectre_v1` · `spectre_v2` · `spec_store_bypass` · `reg_file_data_sampling` · `vmscape` 의 값이 글과 같다 · `pti` 플래그 0개 · CPU 플래그 일곱 · `Speculation_Store_Bypass: thread vulnerable`. os/02 의 `getppid` 약 109ns.
+- 다시 돌리지 못한 것: `ilp.c` 의 시간(표의 비율만 다시 계산) · 컨테이너 안에서 읽기(Docker 금지).
+
+### 20-multicore-and-numa
+
+본 것: `2-summary.md` 289줄 · `1-question.md` 19줄 · `3-answer.md` 64줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:48(질문 7) | 질문정답 | "2개 96,535~105,211이 최고 → 8·32개 64,138~79,457. 같은 회차 2개 대비 약 7~39% 감소." → "… → 4개 79,894~92,396 → 8·32개 64,138~79,457. 4·8·32개에서 같은 회차 2개 대비 약 7~39% 감소." — 8 · 32개만으로는 감소가 17% 아래로 내려갈 수 없다(79,457 / 96,535 = 0.82). "약 7%"는 4개 줄에서만 나오는 값이고, 정리 글 183행도 "4·8·32개로 늘리자 … 약 7~39%"다 | 정리 글 실험 표(176 ~ 179행) · 다시 계산 | 고침 |
+| 2-summary.md:64 | 이해 | "(작업 집합이 겹치지 않을 때의 모형 —" → "(두 스레드의 작업 집합, 곧 각자 실제로 만지는 데이터가 겹치지 않을 때의 모형 —" — 풀이 없이 나온 용어 | Drepper §3.3.4 의 하이퍼스레드 대목(`drepper-cpumemory.txt` 2040 ~ 2077행) | 고침 |
+| 2-summary.md:91 · 254 · 3-answer.md:31 | 구조 | "점검 재실행에서는" — 과정의 말 | `cs/README.md` §5 | 제안 |
+
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - Drepper 2007: §3.3.4 의 "Hyper-threads are therefore only useful in a limited range of situations" · "has a hit rate of 95% then the multi-threaded code needs a hit rate of at least 80%"(정답 2) · §5.1 NUMA factor · §5.4 의 "2-hop reads and writes are 30% and 49% (respectively) slower than 0-hop reads" · Figure 5.2 `numa_maps` · §6.5(`drepper-cpumemory.txt`).
+  - 커널 문서(오늘 판): `numa_memory_policy` 의 "local allocation" · "during boot up, the system default policy will be set to interleave" · `numastat` 의 `numa_hit` · `numa_miss` · `other_node` 풀이 · `sysctl/kernel` 의 `numa_balancing`("periodically unmapping pages and later trapping a page fault") · `mm/numa` 의 fallback(`kernel-numa-memory-policy.txt` · `kernel-numastat.txt` · `kernel-sysctl-kernel.txt` · `kernel-mm-numa.txt`).
+  - GNU Coreutils `nproc`: "available to the current process" · JDK 21u `globals.hpp` 의 `UseNUMA` 기본 `false` · CS:APP 3판 12.6 · 1.9.2(목차).
+  - 이 기계에서 다시 읽은 것: `lscpu -e` 의 CORE · L2 번호(E코어 16 ~ 19 가 8번 · 20 ~ 23 이 9번) · MAXMHZ · `cpu_core/cpus` 0-15 · `cpu_atom/cpus` 16-23 · `thread_siblings_list` 0-1 · `numactl -H`(1 노드 · 37775 MB · 거리 10) · `numastat` 의 `numa_miss 0` · `other_node 0` · `numa_balancing` 0. 15번 글의 "약 17 ~ 18µs · 재실행 약 8µs"(장애 4 의 "약 8~18µs").
+  - 다시 계산한 것: chain 18 ~ 30% · wide 15 ~ 28% · 40 ~ 57ns · 3 ~ 6% · 39%.
+- 다시 돌리지 못한 것: `cores.c` 의 시간 · `Oversub.java`(Java 21 · Docker 없음).
+
+### 21-simd-and-gpu
+
+본 것: `2-summary.md` 284줄 · `1-question.md` 19줄 · `3-answer.md` 67줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:165 | 사실 | "값은 ±1~100이라 8번 곱해도(최대 약 3,900만)" → "… (절댓값이 최대 약 4,000만)" — 갈래 B(`x * 5 - 11` 여덟 번)에 −100 을 넣으면 −40,136,716 이다. 3,900만(= 100 × 5⁸ = 39,062,500)은 `- 11` 을 뺀 값이다. `int` 범위 안이라는 결론은 그대로다 | 다시 계산(Python: 갈래 A 100 → 679,060 · 갈래 B −100 → −40,136,716) | 고침 |
+| 2-summary.md:154 · 3-answer.md:57(질문 8) | 사실 | "(경계에서 어긋나면 128바이트가 세그먼트 5개에 걸쳐 5개가 든다)"를 가이드 §2.3.4.1 로 달았는데, 오늘 판(v13.5)의 그 절에는 이 문장이 없다(같은 절의 "from the same 32-byte segments" 규칙에서 계산으로 따라 나오기는 한다 — 오프셋 4 에서 시작하면 4 ~ 131 이 세그먼트 다섯에 걸친다). 글이 읽은 판(v13.4.2)은 받지 못했다 | <https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html>(`cuda-guide-writing-kernels.txt` 1012 ~ 1057행) | 확인하지 못함 |
+| 2-summary.md:53 ~ 54 | 구조 | 질문 2 는 어려운 루프의 조건을 "셋 이상" 묻는데 정리 글의 ✘ 줄은 둘이다(정답은 ✔ 줄을 뒤집어 셋을 채운다). ✘ 줄에 "앞 반복 결과를 쓰는 의존" 한 줄을 더하면 정리 글만으로 닫힌다 | 논리 | 제안 |
+| 2-summary.md:86 · 131 | 구조 | "점검 재실행 1회" — 과정의 말 | `cs/README.md` §5 | 제안 |
+
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - CUDA Programming Guide(오늘 판은 v13.5 — 글이 읽은 v13.4.2 와 절 번호 · 아래 문장이 같다): §1.2.2.2 "groups of 32 threads called warps" · "will be masked off" · "warp divergence" · "utilization of the GPU is maximized when threads within a warp follow the same control flow path" · §2.3.4.1 "32-byte memory transactions" · "four 32-byte memory transactions … 100% utilization" · "128 / 1024 = 12.5%"(`cuda-guide-programming-model.txt` · `cuda-guide-writing-kernels.txt`).
+  - GCC 13.3 Optimize-Options: `-ftree-loop-vectorize` 가 `-O2` 목록에 있음 · "The 'very-cheap' model only allows vectorization if the vector code would entirely replace the scalar code" · `-fassociative-math` 의 "This violates the ISO C and C++ language standard by possibly changing computation result"(`gcc133-optimize-options.txt`).
+  - JLS SE 21 §15.7.3("algebraic identities such as the associative law") · Vector API 는 오늘도 인큐베이터다(JDK 27 의 JEP 목록 "Vector API (Twelfth Incubator)" — `openjdk-jdk27.txt`).
+  - 다시 돌린 것(gcc 13.3.0): `gcc -Q -O2 --help=optimizers` 의 `very-cheap` · `-O3` 의 `dynamic` · `-O3 -march=native` 의 `add` 가 `vmovdqu` / `vpaddd … ymm` · `-O3` 만이면 `movdqu` / `paddd` · `fsum` 이 "32 byte vectors"로 보고되고도 `vaddss` 로만 더함 · `-ffast-math` 에서 `vaddps` + `vextractf128` · `branchy` 와 `diverge` 의 `vpcmpgtd` · `vpblendvb` · 스칼라 판의 `jle`(cmov 없음) · `-march=x86-64-v3` 의 `__AVX2__` · `__FMA__` · `/proc/cpuinfo` 의 `avx2` · `fma` · `avx_vnni` 있음 · `avx512f` 없음.
+  - 다시 계산한 것: 4 ~ 5배 · 1.1 ~ 1.3배 · 약 9배 · 2.3배 · 4.5 ~ 5배 · 3.6 ~ 3.8배 · 4.9배 · 4.1배.
+- 다시 돌리지 못한 것: 시간 측정(부하 조건이 다름) · `SimdJava.java` · `UseAVX` · `MaxVectorSize`(Java 21 없음).
+
+### 22-arch-symptom-index
+
+본 것: `2-summary.md` 489줄 · `1-question.md` 18줄 · `3-answer.md` 75줄. 색인의 행마다 가리키는 주제의 장애 절 번호와 옮겨 온 수 · 메시지를 그 주제의 글과 대조했다(01 ~ 16 · 18 ~ 21 의 장애 절 제목 전부, 그리고 수가 든 행).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:322 | 낡음 | "그 노트의 "평소 100µs가 GC와 겹치면 수 ms" 같은 수치는 그 노트 안에서 출처가 밝혀져 있지 않다. 이 색인은 …" → "그 노트도 스파이크의 크기를 "페이지 읽기는 수십 µs, 블록 지우기는 수 ms(OSTEP 44장)"까지만 적고, 실제 폭은 장치마다 다르다고 둔다. 이 색인도 …" — `systems/nand-flash` 가 그 사이 고쳐져 그 문장이 없다(지금의 §8 은 OSTEP 44장을 달고 "실제 스파이크 폭은 장치마다 다름 `[?]`"으로 적는다) | `cs/systems/nand-flash/2-summary.md` 151행 · OSTEP 44.4 "10s of microseconds" · "a few milliseconds"(`ostep-file-ssd.txt`) | 고침 |
+| 3-answer.md:64(질문 8) | 낡음 | "그 노트의 "100µs → 수 ms" 같은 수치는 출처가 밝혀져 있지 않아 이 색인의 근거로 쓰지 않았다." → "그 노트도 스파이크의 크기는 같은 OSTEP 44장의 "읽기 수십 µs, 지우기 수 ms"까지만 적는다(실제 폭은 장치마다 다르다)." | 위와 같다 | 고침 |
+| 2-summary.md:357 | 이해 | "database/56(`1366`·`1292` 등 DB 오류 코드)" → "(`1292` 등 DB 오류 코드)" — `database/56` 에는 1366 이 없다(1366 은 이 영역의 04-4 에 있다) | `cs/database/56-db-symptom-index/2-summary.md` 를 읽음(1292 는 109행) | 고침 |
+| 2-summary.md:147 | 구조 | "오래 켜 둔 장비만 고장(248일 등) → 02-4 · 23 사건 5" — 23번의 사건 5 는 2038년(가동 시간과 무관한 날짜)이고, "오래 켜 두면 드러난다"는 사건 1(Patriot)이다(23번도 사건 1 에서 02-4 를 가리킨다). "23 사건 1 · 5"로 적으면 맞물린다 | 23번 정리 글 131 · 304행 | 제안 |
+
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - 색인 행 ↔ 주제: 가리키는 장애 번호 전부가 그 주제의 장애 절 제목과 맞는다. 옮겨 온 수(10번의 26만 · 약 7,900 · 1,024줄 · 12번의 3 ~ 6배 · 3 ~ 7배 · 14번의 10회 중 9회 · 42만 ~ 407만 · 11번의 2 ~ 16배 · 15 ~ 35배 · 10 ~ 40배 · 13번의 2.6 ~ 2.9ms · 15번의 30,278 · 06번의 36895 · 24 / 20바이트 · 16 · 18 ~ 21번의 수 전부)가 원래 글과 같다.
+  - OSTEP 44(오늘 받은 PDF): 44.4 Flash Performance And Reliability · 44.8 Garbage Collection 의 "garbage collection can be expensive"(`ostep-file-ssd.txt`).
+  - bash 매뉴얼 Exit Status "Bash uses the value 128+N as the exit status" · signal(7) 의 번호(SIGILL 4 · SIGBUS 7, MIPS 는 다름) · execve(2) 의 `ENOEXEC` · iostat(1) 의 await("time spent by the requests in queue and the time spent servicing them") · Clang UBSan 문서의 `unsigned-integer-overflow` · `implicit-integer-sign-change` · Ada RM 4.6 의 `Constraint_Error` · JLS §12.8 · CS:APP 8.5 Signals.
+  - 다시 돌린 것(gcc 13.3.0 `-O0` · bash `LC_ALL=C`): `sig.c` 세 경우의 메시지와 exit 139 · 132 · 135 가 글의 출력과 글자까지 같다 · `ud2` 하나. 이 기계의 `discard_max_bytes` 2199023255040 · `rotational` 0 · `fstrim.timer` enabled · `ext4 rw,relatime`.
+- 질문 · 정답: 아홉 모두 정리 글로 풀린다. 정답 8 의 한 줄(위 표)만 고쳤다.
+
+### 23-arch-incidents
+
+본 것: `2-summary.md` 530줄 · `1-question.md` 18줄 · `3-answer.md` 69줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:482 | 이해 | "시스템 수준에서 정한다(R3·R6)." → "… (R3, 그리고 예외를 작업 단위로 가두고 대체 수단을 마련하라는 R6)." — 사실 절은 R3 · R5 · R10 만 풀어 적어 R6 이 풀이 없이 나온다 | Ariane 501 보고서 4장: "R6 Wherever technically feasible, consider confining exceptions to tasks and devise backup capabilities."(`ariane5.txt` 565 ~ 566행) | 고침 |
+
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - GAO/IMTEC-92-26(Internet Archive 사본 · 스캔본의 글자 층): 28명 · "an inaccurate tracking calculation that became worse the longer the system operated" · 100시간 · "registers are only 24 bits long" · 02-11 이스라엘 자료의 20% · 50% · 약 20시간 · "60 to 90 seconds" · 02-16 배포 · 02-26 도착 · "MACH 5 (3750 mph)" · "very long run times" · endurance test · 부록 II 의 오차 칸(.0034 · .0687 · .2472 · .3433)과 각주 둘(`gao-imtec-92-26.txt`).
+  - Ariane 501 보고서: "about 40 seconds" · 3700 m · H0 + 36.7초 · "Approx. 0.05 seconds later" · H0 + 39초 · BH · 일곱 가운데 넷 · 80% · "physically limited or that there was a large margin of safety" · EEPROM · R3 · R5 · R10(`ariane5.txt`).
+  - Intel 백서(Internet Archive 사본 3 · 4 · 7절): "1 in 9 billion" · "12th bit position to the right of the binary point … or in the 4th significant decimal digit" · "a few missing entries in a lookup table" · "shift and subtract" · radix 4 SRT · PLA 로 내려받는 스크립트 · "The 5 critical entries" · "0 instead of +2" · 다섯 비트 패턴 · "long string of 1's" · Figure 4-1 · 4-3 · "27,000 years"(`intel-fdiv-wp-3.txt` · `-4.txt` · `-7.txt`).
+  - Nicely FAQ · 원 메일(Internet Archive 사본): 1994-10-04 · Pentium-60 과 486DX-33 · `1/824633702441.0` 과 "beyond the eighth significant digit" · Coe 의 두 값 · "only 12 matching bits and 14 significant bits" · 12-20 교체 발표 · 01-17 의 4억 7,500만 달러 · x87 과 ultraprecision 두 방법(`nicely-pentbug.html` · `nicely-bugmail1.txt`).
+  - Edelman 1997: 3절의 "popular misconception" · 4절 Figure 4.1 의 별 다섯 · "unreachable"로 오인하는 대목(`edelman-pentiumbug.txt`).
+  - Project Zero 2018-01-03: 세 변형과 CVE 번호 · 2017-06-01 보고 · 각주 [1](`pzero-2018.txt`). Kocher 초록의 "processor designs as well as updates to instruction set architectures" · Lipp 초록의 "independent of the operating system … does not rely on any software vulnerabilities" · KAISER. 커널 hw-vuln/spectre 의 CVE 셋과 "nospec accessor macros".
+  - 2038: 커널 `core-api/timekeeping` 의 "have been replaced because the tv_sec member overflows in year 2038 on 32-bit architectures" · 커널 v7.0 `time64.h` 의 `typedef __s64 time64_t;` · glibc 2.34 공지(2021-08-02)의 `_TIME_BITS` · `_FILE_OFFSET_BITS=64` · 5.1 · glibc 매뉴얼 원본(`manual/creature.texi` 오늘 판)의 "Currently it defaults to 64 bits on most architectures … (i686, ARM), this is planned to change" · "stops working in the year 2038" · "immune to the Y2038 problem" — 오늘도 같은 문장이다 · LWN 643234 · time(2) 의 `EOVERFLOW` · database/27 의 13.2.2 와 1292.
+  - 다시 돌린 것(Python 3.12.3): 실험 A 의 23비트 여섯 행과 24비트 두 행 · 2001 m/s · 1676 m/s · `patriot2` 의 360000.0 · 359999.999987987 · float32 347024.78125(−12975.2초 · ulp 0.03125) · 실험 C 의 정확값 30자리 · 6.101e-5 ≈ 2^−14.0 · 잔차 −1e-23 / 256.0 · 0x2FFFFF 22비트 · 1.0111 뒤의 1 열일곱 · 열두째 비트에서 갈림(`…0111…` / `…0110…`) · 2038 · 1901 · 2106 의 네 시각 · 24855.13일 · 약 2920억 년 · `divisionChecks` 의 true / false · `Math.round(40000.7)` 포화.
+- 다시 돌리지 못한 것: `Y2038.java` · 적용 2 의 `main`(Java 21 · Docker 없음 — 같은 값을 Python 으로 계산해 맞춤).
+- 질문 · 정답: 아홉 모두 정리 글로 풀리고 정답의 수가 정리 글 · 실험 출력과 같다. 문제 없음.
+
+### 다음 묶음이 알아야 할 것(묶음 04 뒤 — 이 영역의 마지막 묶음)
+
+- 16 · 18 ~ 23 에서 찾은 것은 (1) 다른 글을 옮겨 적은 문장이 그 글이 고쳐진 뒤에도 남은 곳(22번이 `systems/nand-flash` 의 옛 문장을 "출처가 없다"고 적음) (2) 정답이 정리 글의 범위를 좁혀 옮기며 수가 맞지 않게 된 곳(20번 정답 7) (3) 코드의 식에서 한 항을 빼고 어림한 수(21번의 3,900만) (4) 풀이 없이 나온 낱말(sweep · 브랜치리스 · 작업 집합 · R6)이다. 색인 글(22)과 사건 글(23)은 행마다 가리키는 글을 열어 대조하는 것이 가장 얻는 것이 많다.
+- 영역 전체에 남은 제안 거리: 실험 조건에 섞인 "집필 · 점검 재실행" 같은 과정의 말(16 · 18 ~ 21) · 10번 글이 표의 PAD 1000(프레임 1,056 B)을 본문에서 "지역 배열 1 KiB"로 적는 곳(22번이 그대로 옮김 — 수는 맞다).
+- 받아 둔 원문: `gao.gov` · Intel 옛 주소 · Nicely 의 글은 Internet Archive 의 `id_` 주소로 받는다 · Nicely FAQ 는 본문에 `<` 가 섞여 태그를 지우면 문장이 잘리니 HTML 그대로 찾는다 · glibc 매뉴얼의 HTML 은 이 자리에서 받아지지 않아 GitHub 거울의 `manual/creature.texi` 로 받았다 · CUDA 가이드는 판이 v13.5 로 올랐다.
