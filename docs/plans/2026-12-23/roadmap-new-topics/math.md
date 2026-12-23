@@ -79,7 +79,7 @@
 - 고유값 · 고유벡터(정의 · `det(A − λI) = 0` · 대각합과 행렬식 · 복소수 고유값 · 고유벡터가 모자란 행렬), 대각화와 거듭제곱(`Aᵏ = SΛᵏS⁻¹` · 피보나치 · 1을 넘는 고유값), 대칭 행렬(`A = QΛQᵀ` · `AᵀA`의 고유값이 0 이상), SVD(정의 · `AᵀA`와의 관계 · A의 고유값과 다른 수라는 것), 특이값으로 읽는 랭크 · 2-노름 조건수 · 유사역행렬, 저랭크 근사(에카르트–영 정리 · 남긴 비율 · 저장 수), PCA(두 길 · 평균 빼기 · 크기 맞추기 · 맞지 않는 경우), 라이브러리의 약속(`eig` · `eigh` · `svd`의 순서와 부호 · `full_matrices`).
 - 두 편(19 · 20)으로 나눈 주제의 뒤 편이다. 19가 미뤄 둔 두 가지(조건수를 특이값으로 적기 · 차원을 줄일 때 잃는 양)를 5절 · 6절에서 받았다.
 - 읽는 자리는 19 뒤, 14 앞이다. 커리큘럼의 1.4 소절 19 줄 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 18 → 19).
-- 파일: `1-question.md`(10문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합, 새 질문 1개) · `metadata.md`.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(452줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합, 새 질문 1개) · `metadata.md`.
 - 표기: 제목과 본문은 '고유값'으로 적었다. `cs/ai-engineering/02`는 '고윳값'으로 적는다 — 본문 2절에 같은 말이라고 한 번 밝혔다.
 
 ### 이미 있어 뺀 것과 가리킨 글
@@ -98,7 +98,7 @@
 
 모두 2026-12-23에 원문을 받아 읽었다.
 
-- MIT OCW 18.06SC Linear Algebra(Fall 2011) 강의 요약 PDF — "Eigenvalues and eigenvectors" · "Diagonalization and powers of A" · "Markov matrices; Fourier series" · "Symmetric matrices and positive definiteness" · "Similar matrices and Jordan form"(첫 절) · "Singular value decomposition". 정의 · 식 · 예의 행렬(`[[3,1],[1,3]]` · `[[4,4],[−3,3]]` · `[[4,3],[8,6]]`) · 피보나치를 여기서 가져왔다. <https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/>
+- MIT OCW 18.06SC Linear Algebra(Fall 2011) 강의 요약 PDF — "Eigenvalues and eigenvectors" · "Diagonalization and powers of A" · "Markov matrices; Fourier series" · "Symmetric matrices and positive definiteness" · "Similar matrices and Jordan form"(첫 절) · "Positive definite matrices and minima"(양의 준정부호의 정의만) · "Singular value decomposition". 정의 · 식 · 예의 행렬(`[[3,1],[1,3]]` · `[[4,4],[−3,3]]` · `[[4,3],[8,6]]`) · 피보나치를 여기서 가져왔다. <https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/>
   - "Singular value decomposition" 요약에는 "The columns of U and V are bases for the row and column spaces, respectively"라는 문장이 있는데 끝의 정리(v가 행공간 · u가 열공간)와 반대다. 글은 끝의 정리와 Higham의 글을 따랐다.
   - 같은 요약은 `[[4,4],[−3,3]]`의 `u₁`을 `(1, 0)`으로 적고 NumPy는 `(−1, 0)`을 돌려준다. `v₁`의 부호도 함께 반대인 같은 분해라는 것을 본문에 적었다.
   - "Eigenvalues and eigenvectors" 요약의 "In order for λ to be an eigenvector"는 eigenvalue의 오식으로 읽었다.
@@ -108,7 +108,7 @@
 - LAPACK Users' Guide "Symmetric Eigenproblems (SEP)" · "Nonsymmetric Eigenproblems (NEP)" · "Singular Value Decomposition (SVD)"(드라이버) · "Singular Value Decomposition"(계산 루틴). <https://www.netlib.org/lapack/lug/node29.html>
 - NumPy 문서(v2.5) `numpy.linalg.svd` · `eig` · `eigh` · `eigvalsh` · `cond` · `pinv` · `matrix_rank`, PyPI의 최신 판(2.5.5), GitHub 태그 `v2.5.5`의 `numpy/linalg/_linalg.py`(LAPACK 루틴 이름).
 - scikit-learn 문서(1.10.0) `sklearn.decomposition.PCA`, PyPI의 최신 판(1.10.0), GitHub 태그 `1.10.0`과 `1.5.1`의 `sklearn/decomposition/_pca.py`, 태그 `1.10.0`의 `sklearn/utils/extmath.py`(`svd_flip`).
-- 받아 두었으나 글에 쓰지 않은 것: 18.06SC "Differential equations and e^{At}" · "Complex matrices; fast Fourier transform" · "Positive definite matrices and minima" · "Change of basis; image compression" 요약, Shlens "A Tutorial on Principal Component Analysis"(arXiv 1404.1100), scikit-learn 사용 안내의 분해 장.
+- 받아 두었으나 글에 쓰지 않은 것: 18.06SC "Differential equations and e^{At}" · "Complex matrices; fast Fourier transform" · "Change of basis; image compression" 요약, Shlens "A Tutorial on Principal Component Analysis"(arXiv 1404.1100), scikit-learn 사용 안내의 분해 장.
 - 열지 못한 것: Jolliffe · Cadima(2016)의 PCA 개관 논문(출판사와 PMC 모두 본문이 오지 않았다) — 쓰지 않았다. Eckart · Young(1936) 원 논문 — 정리는 Higham의 글이 적은 꼴로 옮기고 본문에 그렇게 밝혔다.
 
 ### 돌린 실험과 돌리지 못한 것
@@ -118,6 +118,7 @@
 - `EigenPower.java`(OpenJDK 21.0.5 temurin, 외부 라이브러리 없음): 방향이 그대로인 벡터 / 거듭 곱했을 때의 방향 / 거듭제곱 반복의 걸음 수 / 피보나치 / 고유값 1.1과 0.9. (1)의 출력은 줄 수 때문에 글에 싣지 않았고 (2)는 여덟 줄 가운데 넷, (4)는 다섯 줄 가운데 넷만 실었다(본문의 실험 표시에 적었다).
 - `svd.py`(Python 3.12.7 Anaconda 배포 + NumPy 1.26.4): 강의의 두 행렬의 SVD / 특이값의 비와 조건수 / 8×6 표의 저랭크 근사 / 유사역행렬.
 - `pca.py`(같은 Python + scikit-learn 1.5.1): PCA의 두 길 / 평균을 빼지 않은 경우 / 단위와 표준화 / 부호(복원 추출 200번) / 겹친 열의 공분산 / `full_matrices`의 크기.
+- `flip.py`(같은 환경, 출처 대조 때 더함): `PCA`의 부호 규칙이 복원 추출 200번에서 뒤집히는 횟수 — 표준화한 자료 13번 · 하지 않은 자료 0번.
 - `bigsvd.py`: 200000×10 행렬의 기본 SVD. `ulimit -v 4000000`을 건 셸에서 한 번 돌려 `MemoryError`를 받았다.
 - 처음 만든 PCA 자료(CPU 사용률 · 응답 시간 · 대기 길이)는 평균 벡터의 방향과 퍼진 방향이 거의 같아(내적 0.999) "평균을 빼지 않으면"의 차이가 보이지 않았다. 첫 열을 유휴율로 바꿔 두 방향이 다르게 한 뒤 다시 돌렸다(내적 0.675).
 - 돌리지 않은 것: NumPy 2.x · scikit-learn 1.10에서의 같은 실험(이 PC의 판은 1.26.4 · 1.5.1이다), 메모리 상한 없이 큰 SVD를 돌려 프로세스가 죽는 경우, LAPACK 루틴의 직접 호출, 큰 행렬에서의 시간 비교.
@@ -146,3 +147,7 @@
 - 장애 1 · 2 · 5의 현상은 실제 사례의 출처가 없는 설명용 상황이다(원인과 수치는 실험으로 보였다). 세 곳 모두 본문에 "(설명용 상황)"을 적었다.
 - NumPy 2.x · scikit-learn 1.10에서의 실행 결과는 보지 않았다. 문서(2.5 · 1.10.0)와 실험 환경(1.26.4 · 1.5.1)의 판이 다르다.
 - 읽는 차례("19 뒤 · 14 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 19 뒤, 영역의 끝에 놓인다.
+
+### 출처 대조
+
+정리 글의 목록 줄 134개("관련 주제·근거" 앞까지)와 정답 · 단계 학습을 새로 받은 출처(18.06SC 요약 7편 · Higham의 글 둘 · CS168 강의 노트 셋 · LAPACK Users' Guide · NumPy 문서와 2.5.5 소스 · scikit-learn 문서와 1.10.0 · 1.5.1 소스 · PyPI의 최신 판), 다시 돌린 실험, 식의 유도로 대조했다(2026-12-23). 글에 실은 실험 출력 74줄은 다시 돌린 출력과 글자까지 같았다. 고친 것은 아홉 가지다. (1) 거듭 곱하면 "가장 큰 고유값의 방향만 남는다"에 조건(절댓값이 가장 큰 고유값이 하나 · 시작 벡터에 그 성분이 있음)이 없던 것 — `[[0,1],[1,0]]`은 고유값이 1과 −1이라 `(1,0)`이 두 방향을 오간다. 거듭제곱 반복의 가정도 "절댓값이 가장 큰"으로 고쳤다. (2) 평균을 빼지 않으면 첫 방향이 평균 쪽이라는 말에 조건(평균이 퍼진 폭보다 훨씬 클 때)을 달았다 — 같은 자료의 평균을 `(1,1,1)`로 옮기면 내적이 0.37이다. (3) "숫자가 큰 열"이 방향을 정한다 → 퍼진 폭의 숫자가 큰 열(값이 100만 근처여도 거의 변하지 않는 열은 첫 방향을 차지하지 않는다). (4) 정답 8의 "비율 0.99는 한 열의 분산이 나머지보다 훨씬 크다는 뜻" — ms 자료에서 응답 시간의 분산은 전체의 87%이고, 0.99에는 세 열이 함께 움직이는 몫이 섞여 있다. (5) `svd_flip`의 규칙이면 부호가 정해진다고 읽히던 대처 — 표준화한 자료에서 200번 가운데 13번 뒤집혔다(`flip.py`). (6) 대칭 행렬에 `eig`를 쓰면 "정렬되지 않은 결과를 받는다" → 순서가 보장되지 않는다. (7) 실험 (5)가 25걸음 뒤에 커진다고 한 것(가장 작은 것은 38걸음째). (8) SVD의 '회전'에 뒤집기도 들어간다는 것. (9) 양의 준정부호의 출처가 없던 것. 남은 약한 곳: 에카르트–영 정리의 증명은 보지 않았고, 장애 1 · 2 · 5의 현상은 실제 사례의 출처가 없는 설명용 상황이다.
