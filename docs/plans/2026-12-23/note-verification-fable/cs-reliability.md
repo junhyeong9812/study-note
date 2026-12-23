@@ -401,7 +401,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:12 | 이해 | 첫 표의 줄 이름 "계획 시각부터 잼(도착률 고정)" → "계획 시각부터 잼(wrk2 방식)" | 그 줄의 수(84ms · 939ms)는 실험의 B(closed · 계획 시각부터)의 것이다. 도착률을 고정한 것은 C(open — 81.2ms · 935.3ms)다. 같은 글의 실험 출력과 맞췄다 | 고침 |
+| `2-summary.md`:12 | 이해 | 첫 표의 줄 이름 "계획 시각부터 잼(도착률 고정)" → "계획 시각부터 잼(wrk2 방식)" | 그 줄의 수(84ms · 939ms)는 실험의 B(closed · 계획 시각부터)의 것이다. 도착률을 고정한 것은 C(open — 81.2ms · 935.3ms)다. 같은 글의 실험 출력과 맞췄다. 줄 이름의 폭이 달라져 수의 칸 자리도 윗줄에 맞췄다 | 고침 |
 | `2-summary.md`:167 | 사실 | 코드 주석 "(k6 문서 constant-arrival-rate 예)" → "(꼴은 k6 문서 constant-arrival-rate 예, 수치는 예시)" | k6 문서의 예는 `rate: 30` · `duration: '30s'` · `preAllocatedVUs: 2` · `maxVUs: 50` 이고 글의 수(200 · 1m · 50 · 300)와 다르다 — <https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/> | 고침 |
 
 - 문장 다듬기: 1줄. :81 "도착률이 응답 시간에 묶인다" → "도착률이 응답 시간에 따라 정해진다".
@@ -419,7 +419,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:68 | 사실 | "지금 쓰는 식은 그 논증을 후대에 식으로 정리한 것이다 [?] — 원문 PDF를 열지 못해 "원문에 식이 없다"는 점은 2차 출처로만 확인했다." → "지금 쓰는 식은 그 논증을 후대에 식으로 정리한 것이다. 본문은 IEEE SSCS News(Summer 2007)의 재수록본으로 읽었다 — 식이 없고, 재수록본의 편집자 주도 "it has no equations and only a single figure"라고 적는다(2026-12-23 열람)." | 재수록본의 본문을 받아 읽었다(저장소에 싣지 않았다). 본문에 등호가 든 식이 없고 편집자 주가 같은 말을 적는다. 글이 `[?]` 로 미뤄 둔 것을 확인해 표시를 뗀 것이다 | 고침 |
-| `2-summary.md`:217 | 사실 | "위 HikariCP 지표 이름은 Micrometer 연동 기준의 예다. 히스토그램 버킷 노출 여부는 설정에 따른다 [?]." → "위 HikariCP 지표 이름은 Micrometer 연동 기준이다. HikariCP는 획득 시간(`hikaricp.connections.acquire`)을 히스토그램 설정 없는 Timer로 등록한다(HikariCP 소스 `MicrometerMetricsTracker`, 2026-12-23 열람). 그래서 `_bucket` 시계열은 기본으로 나오지 않고, 레지스트리 쪽에서 백분위 히스토그램을 켜야 나온다(16 「적용」 3의 Spring Boot 설정과 같은 방식)." | <https://github.com/brettwooldridge/HikariCP/blob/dev/src/main/java/com/zaxxer/hikari/metrics/micrometer/MicrometerMetricsTracker.java> 의 `connectionObtainTimer` 는 `publishPercentileHistogram` 을 부르지 않는다. 같은 영역 16 의 「적용」 3 이 Spring Boot 의 `percentiles-histogram` 설정을 적는다 | 고침 |
+| `2-summary.md`:217 | 사실 | "위 HikariCP 지표 이름은 Micrometer 연동 기준의 예다. 히스토그램 버킷 노출 여부는 설정에 따른다 [?]." → "위 HikariCP 지표 이름은 Micrometer 연동 기준이다. HikariCP는 획득 시간(`hikaricp.connections.acquire`)을 히스토그램 설정 없는 Timer로 등록한다(HikariCP 소스 `MicrometerMetricsTracker`, 2026-12-23 열람). 그래서 `_bucket` 시계열은 기본으로 나오지 않고, 레지스트리 쪽에서 백분위 히스토그램이나 SLO 버킷을 켜야 나온다(16 「적용」 3의 Spring Boot 설정과 같은 방식)." | <https://github.com/brettwooldridge/HikariCP/blob/dev/src/main/java/com/zaxxer/hikari/metrics/micrometer/MicrometerMetricsTracker.java> 의 `connectionObtainTimer` 는 `publishPercentileHistogram` 을 부르지 않는다. 같은 영역 16 의 「적용」 3 이 Spring Boot 의 `percentiles-histogram` "(또는 SLO 버킷 설정)"을 적는다. Micrometer 의 `DistributionStatisticConfig.isPublishingHistogram()` 도 백분위 히스토그램이 켜졌거나 `serviceLevelObjectives` 가 있으면 참이다 — 처음에 백분위 히스토그램만 적었던 것을 바로잡았다 | 고침 |
 | `2-summary.md`:73 | 이해 | 실험 1 의 첫 줄 끝에 "이 실험의 s는 §3 식의 배율 s가 아니라 직렬 비율이다 — §3의 기호로는 p = 1 − (직렬 비율), 배율 = P다." | 바로 앞 절(§3)은 s 를 "그 부분을 몇 배 빠르게 했나"로 정의하는데 실험 1 의 글 · 코드 · 출력은 s 를 직렬 비율로 쓴다. 출력은 실험 기록이라 글자를 바꾸지 않고 풀이를 덧붙였다 | 고침 |
 
 - 문장 다듬기: 3줄. "기준선"(baseline 의 뜻) → "베이스라인" 세 곳 — :31 그림의 "② 측정(기준선)"(늘어난 폭만큼 아래 두 줄의 세로줄 자리를 맞췄다) · :189 "기준선: k6 open 200 rps" · :194 "기준선 범위". 같은 글의 :170 과 정답 7 · 8 · 9 가 이미 "베이스라인"이라 적는다.

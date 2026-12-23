@@ -214,7 +214,7 @@ hikaricp_connections_pending
 histogram_quantile(0.99, sum by (le) (rate(hikaricp_connections_acquire_seconds_bucket[5m])))
 ```
 
-- 위 HikariCP 지표 이름은 Micrometer 연동 기준이다. HikariCP는 획득 시간(`hikaricp.connections.acquire`)을 히스토그램 설정 없는 Timer로 등록한다(HikariCP 소스 `MicrometerMetricsTracker`, 2026-12-23 열람). 그래서 `_bucket` 시계열은 기본으로 나오지 않고, 레지스트리 쪽에서 백분위 히스토그램을 켜야 나온다(16 「적용」 3의 Spring Boot 설정과 같은 방식).
+- 위 HikariCP 지표 이름은 Micrometer 연동 기준이다. HikariCP는 획득 시간(`hikaricp.connections.acquire`)을 히스토그램 설정 없는 Timer로 등록한다(HikariCP 소스 `MicrometerMetricsTracker`, 2026-12-23 열람). 그래서 `_bucket` 시계열은 기본으로 나오지 않고, 레지스트리 쪽에서 백분위 히스토그램이나 SLO 버킷을 켜야 나온다(16 「적용」 3의 Spring Boot 설정과 같은 방식).
 - 풀 크기와 타임아웃의 기초는 [database/21-connection-pooling](../../database/21-connection-pooling/2-summary.md).
 
 ### 3. 어디부터 고칠지 — Amdahl로 순위 매기기
