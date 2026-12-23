@@ -233,7 +233,7 @@ sheet.replaceSync(newCss);                  →  A 와 B 가 함께 바뀐다
 
 ## 더 들어가면
 
-- 채택된 시트는 문서의 `<style>` · `<link>` 시트보다 뒤에 놓인다(CSSOM 의 「final CSS style sheets」 — 문서의 시트들 다음에 채택 목록이 배열 차례로 온다). 그래서 출처 · 중요도 · 계층 · 특이도가 같으면 채택된 시트의 규칙이 이긴다.
+- 채택된 시트는 문서의 `<style>` · `<link>` 시트보다 뒤에 놓인다(CSSOM 의 「final CSS style sheets」 — 문서의 시트들 다음에 채택 목록이 배열 차례로 온다). 그래서 출처 · 중요도 · 계층 · 특이도처럼 먼저 견주는 기준이 모두 같으면 채택된 시트의 규칙이 이긴다.
 - 예전 표준에서는 `adoptedStyleSheets` 가 고정 배열(`FrozenArray`)이어서 `push` 가 막혀 있었고 재할당만 됐다. 지금 표준은 `ObservableArray` 라서 `push` 같은 배열 조작도 받아들인다(Chromium 은 99 판부터).
 - `replace` · `replaceSync` 에 넘긴 CSS 안의 `@import` 규칙은 버려진다(CSSOM — 두 메서드 모두 파싱한 규칙에서 `@import` 를 빼고 넣는다).
 - `sheet.insertRule` · `sheet.deleteRule` 로 규칙을 하나씩 넣고 뺄 수도 있다(둘 다 `CSSStyleSheet` 의 메서드다).
