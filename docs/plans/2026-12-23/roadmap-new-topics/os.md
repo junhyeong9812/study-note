@@ -333,7 +333,7 @@
 
 리눅스 7.0 · Ubuntu 24.04 · 일반 사용자(sudo 없이), 2026-12-24.
 
-- eBPF C(tracepoint에 붙는 카운터)를 `clang -O2 -g -target bpf`로 컴파일하고 `llvm-objdump-18 -d`로 바이트코드를 뽑았다(clang 18.1.3). 커널에 싣지는 않았다.
+- eBPF C(tracepoint에 붙는 카운터 — 해시 맵)를 `clang -O2 -g -target bpf`로 컴파일하고 `llvm-objdump-18 -d`로 바이트코드를 뽑았다(clang 18.1.3). 커널에 싣지는 않았다.
 - cBPF 소켓 필터 다섯을 유닉스 도메인 데이터그램 소켓에 `SO_ATTACH_FILTER`로 붙였다(gcc 13.3). 넷(범위 밖 분기 · `ret`로 끝나지 않음 · 쓰지 않은 메모리 칸 읽기 · 상수 0으로 나누기)은 `EINVAL`, 하나는 붙어서 데이터그램 넷 가운데 둘만 통과했다. 단계 학습의 바꾼 질문 둘(두 줄만 남긴 필터 · 두 `ret`가 모두 통과인 필터)도 돌려 답을 확인했다.
 - 권한 없는 `bpf(BPF_PROG_LOAD)`의 `EPERM`(strace 6.8로도 확인) · bpftrace 0.20.2의 root 요구 문구 · `bpftool feature probe unprivileged` · `bpftool btf dump file /sys/kernel/btf/vmlinux format c`에서 `struct trace_event_raw_sys_enter`(bpftool v7.7.0).
 - 작성 환경의 값: `kernel.unprivileged_bpf_disabled=2` · `perf_event_paranoid=4` · lockdown `none` · `CONFIG_BPF_JIT_ALWAYS_ON=y` · `CONFIG_DEBUG_INFO_BTF=y`.
@@ -357,10 +357,16 @@
 ### 확인하지 못한 것
 
 - eBPF 프로그램을 이 PC의 커널에 실어 보지 못했다. 검증기의 거부(널 검사 누락 · 쓰지 않은 스택 · 100만 명령)는 커널 문서와 소스의 글로만 근거를 달았고 오류 문구도 소스의 형식 문자열이다.
-- kprobe의 동작(브레이크포인트 → 트랩 → 복사한 명령 실행)은 커널 문서의 서술이다. x86-64에서 함수 진입의 kprobe가 ftrace 자리나 점프 최적화를 쓰는 경우는 싣지 않았다.
-- fentry가 "트랩 대신 트램펄린으로 직접 부른다"는 bpftrace 매뉴얼의 한 문장에 기댔다. `kernel/bpf/trampoline.c`는 받아 두기만 했다.
-- bpftrace의 동작은 0.20.2의 문서로 적었다. 최신 0.27.1에서 `BPFTRACE_MAX_PROBES`의 기본값 · root 요구 문구가 같은지는 보지 않았다(`max_map_keys` 4096과 `fentry` 이름은 0.27.1 문서에서 확인).
+- kprobe의 동작(브레이크포인트 → 트랩 → 복사한 명령 실행)은 커널 문서의 서술이다. x86-64에서 함수 진입의 kprobe가 ftrace 자리나 점프 최적화를 쓰는 경우는 문서와 소스로 한 줄만 적었고 돌려 보지 않았다.
+- fentry의 설명(트램펄린으로 거의 비용 없이 부른다)은 bpftrace 매뉴얼의 한 문장에 기댔다. `kernel/bpf/trampoline.c`는 받아 두기만 했다.
+- bpftrace의 동작은 0.20.2의 문서로 적었다. 최신 0.27.1에서 `max_probes`의 기본값은 1024로 바뀌었다(글은 0.20.2의 512). root 요구 문구가 같은지는 보지 않았다(`max_map_keys` 4096과 `fentry` 이름은 0.27.1 문서에서 확인).
 - "없는 맵 키는 0으로 읽힌다"는 튜토리얼 Lesson 7의 설명("now - zero")에 기댔다.
 - XDP · tc의 자리 설명은 Cilium 문서에 기댔다(커널 문서에는 같은 서술을 찾지 못했다). XDP 논문(CoNEXT 2018)은 받지 못했다.
 - tail call 깊이는 bpf(2)(32)와 커널 헤더(`MAX_TAIL_CALL_CNT` 33)의 숫자가 달라 글에 싣지 않았다.
 - 읽는 차례("31 뒤 · 32 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 41과 45 사이에 놓인다.
+
+### 출처 대조 (2026-12-24)
+
+다른 모델이 정리 글 · 질문 · 정답 · 단계 학습의 사실 문장을 약 120개로 나누어 2026-12-24에 원문을 새로 받아 대조했다(RFC 9669 · man7.org · 커널 `v7.0` 태그의 문서와 소스 · bpftrace `v0.20.2`와 `v0.27.1` · Cilium 저장소). 실험은 다시 컴파일하고 돌려 출력이 글과 같았다. 고친 것은 열이다. ① 예로 든 배열 맵과 상수 키 `0`은 리눅스 6.14부터 널 검사를 빼도 검증기가 받아들인다(커널의 selftest `verifier_array_access.c`에 같은 경우가 성공으로 적혀 있다). 예를 해시 맵으로 바꾸고(바이트코드는 같다) 예외를 적었다. ② 쓴 적 없는 스택 읽기는 `CAP_PERFMON`이 있으면 거부되지 않아 조건을 달고, 그것을 묻던 바꾼 질문 하나를 범위 밖 읽기로 바꿨다. ③ "추적 전에 들어간 호출의 반환이 잡힌다"는 튜토리얼의 설명은 kretprobe의 동작과 어긋나, 두 probe가 붙는 사이의 틈으로 바로잡았다. ④ kprobe가 걸릴 때마다 트랩이 든다는 문장에 점프 최적화와 ftrace를 더했다. ⑤ 커널 잠금에 두 단계가 있음을 적었다. ⑥ 링 버퍼의 덮어쓰기 모드를 더했다. ⑦ fentry가 "트랩 대신"이라는 말과 ⑧ "받는 프로세스는 깨어나지도 않았다"는 근거가 없어 뺐다. ⑨ "helper 호출로만"에 kfunc를 더했다. ⑩ 모듈의 버그로 "커널이 죽는다"는 단정을 풀었다.
+
+남은 약한 곳: 검증기의 거부와 통과 · kprobe 붙이기 · 이벤트 손실은 root가 없어 소스와 문서로만 보았다. 특히 ①과 ②는 이 PC의 커널에 실어 확인하지 못했다. 장애 시나리오의 "가장 바쁜 순간의 것일수록 빠진다" 같은 증상 서술은 장치에서 끌어낸 것이고 빈도의 근거는 없다.

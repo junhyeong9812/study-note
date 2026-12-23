@@ -68,7 +68,7 @@ eBPF는 사용자가 쓴 작은 프로그램을 커널이 **먼저 검증한 뒤
 
 ### 실험: C 한 조각을 바이트코드로
 
-`openat` 시스템 콜이 들어올 때마다 맵의 0번 칸을 1 올리는 프로그램을 clang으로 컴파일하고 기계어 대신 바이트코드를 뽑았다. 커널에 싣지는 않았다(아래 권한 절).
+`openat` 시스템 콜이 들어올 때마다 해시 맵 `counts`에서 키 `0`의 값을 1 올리는 프로그램을 clang으로 컴파일하고 기계어 대신 바이트코드를 뽑았다. 커널에 싣지는 않았다(아래 권한 절).
 
 ```c
 SEC("tracepoint/syscalls/sys_enter_openat")
@@ -103,7 +103,7 @@ int count_openat(void *ctx) {
 - 0 ~ 3번: 키 `0`을 스택(`r10 - 4`)에 쓰고 그 주소를 둘째 인자 R2에 넣는다.
 - 4번: 첫째 인자 R1에 맵을 넣는다. 지금은 `0x0`이고, 적재할 때 로더가 진짜 맵으로 바꿔 넣는다. 64비트 상수라 두 칸(4 · 5번)을 쓴다. 그래서 다음 명령의 번호가 6이다.
 - 6번: `call 0x1`은 1번 helper(`bpf_map_lookup_elem`)를 부른다. 결과가 R0에 온다.
-- 7번: **R0가 0인지 본다.** 0이면 쓰기를 건너뛴다. C 소스의 `if (value)`다. 이 한 줄이 없으면 검증기가 거부한다(다음 절).
+- 7번: **R0가 0인지 본다.** 0이면 쓰기를 건너뛴다. C 소스의 `if (value)`다. 해시 맵에서 이 한 줄을 빼면 검증기가 거부한다(다음 절).
 - 9번: 맵의 값에 1을 더한다. `lock`이 붙은 원자적 연산이라 여러 CPU가 동시에 더해도 값이 깨지지 않는다(RFC 9669 5.3 Atomic operations).
 - 오브젝트 파일은 `ELF 64-bit LSB relocatable, eBPF`로 나왔다. 섹션 이름(`tracepoint/syscalls/sys_enter_openat`)이 "어디에 붙일 프로그램인가"를 로더에게 알린다(커널 문서 libbpf program_types).
 
@@ -120,11 +120,12 @@ int count_openat(void *ctx) {
 
 - 검증기가 추적하는 것은 값 자체가 아니라 **값의 종류와 범위**다. 레지스터마다 "쓴 적 없음 · 그냥 숫자 · 무엇을 가리키는 포인터"를 기억한다(커널 문서 verifier "Register value tracking").
 - 거부되는 것들(커널 문서 verifier)
-  - 쓴 적 없는 레지스터를 읽는다. 스택도 같다. 먼저 쓴 자리만 읽을 수 있다.
+  - 쓴 적 없는 레지스터를 읽는다. 스택도 먼저 쓴 자리만 읽을 수 있다. 다만 스택 쪽은 `CAP_PERFMON`이 있는 적재에서는 풀린다(커널 소스 v7.0 include/linux/bpf_verifier.h `allow_uninit_stack`).
   - 포인터가 아닌 값으로 메모리를 읽거나 쓴다. 메모리 접근은 컨텍스트 · 맵 · 스택을 가리키는 포인터로만 하고, 범위와 정렬을 검사받는다.
   - 스택의 범위 밖을 건드린다. 스택은 512바이트다(`MAX_BPF_STACK`, 커널 소스 include/linux/filter.h).
   - 유형에 허락되지 않은 함수를 부르거나, 인자의 종류가 helper의 선언과 다르다.
 - **널 검사를 강제한다.** 맵 조회의 결과는 "맵 값의 포인터이거나 NULL"이라는 종류다. 프로그램이 NULL이 아님을 확인한 분기 안에서만 진짜 포인터로 바뀐다(커널 문서 verifier, `PTR_TO_MAP_VALUE_OR_NULL`). 위 실험의 7번 명령이 그 확인이다.
+  - 예외가 있다. 배열 맵을 **범위 안의 상수 키**로 찾으면 검증기가 값이 있음을 스스로 알 수 있으므로 확인을 요구하지 않는다(`CAP_BPF`가 있는 적재, 리눅스 6.14부터 — 커널 소스 verifier.c `can_elide_value_nullness` · `get_constant_map_key`). 해시 맵에는 이 예외가 없다.
 - **끝나는지를 본다.** 검증기는 경로를 따라가며 본 명령을 세고, 100만 개를 넘기면 프로그램이 너무 크다며 거부한다(`BPF_COMPLEXITY_LIMIT_INSNS`, 커널 소스 include/linux/bpf.h · kernel/bpf/verifier.c).
   - 뒤로 뛰는 분기(반복문)는 `CAP_BPF`가 없는 적재에서는 1단계에서 거부된다. 있으면 받아들이되 2단계에서 반복을 실제로 따라가 끝나는지를 확인한다(커널 소스 verifier.c `push_insn`).
   - 경로가 갈라질 때마다 끝까지 따라가면 수가 폭발한다. 그래서 이미 안전하다고 확인한 상태에 포함되는 상태를 다시 만나면 그 가지는 건너뛴다(커널 문서 verifier "Pruning").
@@ -173,7 +174,7 @@ recv -> Resource temporarily unavailable
 
 - 앞의 넷은 한 번도 돌지 않고 `EINVAL`로 거부됐다. 커널은 cBPF 필터가 범위 밖으로 뛰지 않는지, `ret`로 끝나는지, 상수 0으로 나누지 않는지, 쓰지 않은 메모리 칸을 읽지 않는지를 붙이기 전에 검사한다(커널 소스 net/core/filter.c `bpf_check_classic` · `check_load_and_stores`).
 - cBPF의 분기는 앞으로만 간다(같은 소스의 주석 "All jumps are forward as they are not signed"). 뒤로 뛸 수 없으니 반복이 없고, 프로그램은 길이만큼만 돈다. eBPF 검증기의 "끝나는가"를 가장 단순하게 푼 꼴이다.
-- 다섯째 필터가 붙은 뒤 보낸 넷 가운데 **둘만** 받았다. 보내는 쪽의 `send`는 넷 다 성공했다. 걸러진 데이터그램은 커널 안에서 버려졌고 받는 프로세스는 깨어나지도 않았다.
+- 다섯째 필터가 붙은 뒤 보낸 넷 가운데 **둘만** 받았다. 보내는 쪽의 `send`는 넷 다 성공했다. 걸러진 데이터그램은 커널 안에서 버려졌다.
 - eBPF는 이 틀을 넓힌 것이다. 붙일 자리가 소켓에서 커널 곳곳으로, 할 수 있는 일이 "통과 · 버림"에서 helper 호출과 맵 접근으로 늘었다(bpf(2)). 일이 늘어난 만큼 검사도 위 절처럼 무거워졌다.
 
 ### 훅 — kprobe와 tracepoint
@@ -189,6 +190,7 @@ recv -> Resource temporarily unavailable
 ```
 
 - *kprobe*: 돌고 있는 커널의 거의 아무 명령에나 끼어드는 장치다. 붙이면 커널이 그 자리의 명령을 복사해 두고 첫 바이트를 **브레이크포인트 명령**(x86이면 `int3`)으로 바꾼다. CPU가 그 자리에 오면 트랩이 걸리고, 레지스터가 저장된 뒤 붙인 핸들러가 돈다. 그다음 복사해 둔 원래 명령을 실행하고 이어서 간다(커널 문서 kprobes "How Does a Kprobe Work?"). 03번에서 본 트랩 그대로다.
+  - 트랩은 기본 방식이다. 그림도 그것만 그렸다. 커널은 조건이 맞으면 브레이크포인트를 점프 명령으로 바꿔 비용을 줄이고(커널 문서 kprobes "How Does Jump Optimization Work?"), x86에서 함수 맨 앞의 ftrace 자리에 붙인 kprobe는 처음부터 ftrace를 거쳐 핸들러를 부른다(커널 소스 kernel/kprobes.c `check_ftrace_location` · arch/x86/kernel/kprobes/ftrace.c). 작성 환경의 커널은 둘 다 켜고 빌드돼 있었다(`CONFIG_OPTPROBES` · `CONFIG_KPROBES_ON_FTRACE`).
   - *kretprobe*: 함수가 **돌아올 때** 도는 probe다. 함수 진입에 kprobe를 두고, 거기서 스택의 돌아갈 주소를 저장한 뒤 "트램펄린"의 주소로 바꿔 놓는다. 함수가 `ret`를 하면 트램펄린으로 가고 거기서 핸들러가 돈다(커널 문서 kprobes "How Does a Return Probe Work?").
   - 붙일 수 없는 곳이 있다. kprobe 자신을 구현하는 코드처럼 트랩이 겹치면 안 되는 함수는 금지 목록에 있고, 커널이 등록을 거절한다(커널 문서 kprobes "Blacklist").
   - **인라인된 함수**는 호출한 쪽에 녹아 있어서 함수의 주소에 붙여도 그 사본들에서는 걸리지 않는다. 컴파일러는 요청 없이도 인라인한다(커널 문서 kprobes "Kprobes Features and Limitations").
@@ -203,7 +205,7 @@ recv -> Resource temporarily unavailable
 
 - "덜 깨진다"이지 "안 깨진다"가 아니다. bpftrace 문서는 tracepoint가 kprobe보다 안정된 인터페이스라고 적지만(bpftrace 매뉴얼 Probes), 커널 문서는 **둘 다 안정 ABI가 아니다**라고 못 박는다. tracepoint도 커널 내부 구현에 딸려 있어 바뀔 수 있다(커널 문서 bpf_design_QA).
 - 그 밖의 훅
-  - *fentry · fexit*: 함수의 진입 · 반환에 붙는 새 방식이다. 트랩 대신 BPF 트램펄린으로 프로그램을 직접 부르고, 타입 정보(BTF, 아래)로 인자의 타입을 안다(bpftrace 매뉴얼 kfunc). bpftrace 0.20은 `kfunc` · `kretfunc`라는 이름도 함께 쓴다.
+  - *fentry · fexit*: 함수의 진입 · 반환에 붙는 새 방식이다. BPF 트램펄린을 써서 커널 코드가 프로그램을 거의 비용 없이 부르고, 타입 정보(BTF, 아래)로 인자의 타입을 안다(bpftrace 매뉴얼 kfunc). bpftrace 0.20은 `kfunc` · `kretfunc`라는 이름도 함께 쓴다.
   - *uprobe · USDT*: 커널이 아니라 사용자 프로그램의 함수와, 프로그램이 스스로 넣어 둔 정적 지점에 붙는다(bpftrace 매뉴얼 Probes). 이 글에서는 이름만 든다.
   - 일정 간격의 타이머(`profile` · `interval`)에도 붙는다. CPU 프로파일링이 이 길이다.
 
@@ -225,11 +227,11 @@ recv -> Resource temporarily unavailable
 ```
 
 - 이벤트를 하나하나 봐야 할 때는 *링 버퍼*를 쓴다. 옛 방식인 perf 버퍼는 CPU마다 버퍼가 따로다. 그래서 메모리를 CPU 수만큼 쓰고, 서로 다른 CPU에서 난 이벤트(`fork` · `exec` · `exit`)의 차례가 섞인다. BPF 링 버퍼(`BPF_MAP_TYPE_RINGBUF`)는 버퍼 하나를 모든 CPU가 함께 써서 둘을 푼다(커널 문서 ringbuf "Motivation"). 리눅스 5.8에 들어왔다(커널 소스 태그 v5.7에는 문서가 없고 v5.8에 있다).
-- 어느 쪽이든 버퍼는 크기가 정해져 있다. 읽는 쪽이 느려 자리가 없으면 `bpf_ringbuf_reserve()`가 자리를 잡지 못하고 NULL을 돌려준다(bpf-helpers(7)). 그 이벤트는 기록되지 않는다. 커널은 추적 때문에 멈추지 않고 **이벤트를 버리는 쪽**을 고른다.
+- 어느 쪽이든 버퍼는 크기가 정해져 있다. 읽는 쪽이 느려 자리가 없으면 `bpf_ringbuf_reserve()`가 자리를 잡지 못하고 NULL을 돌려준다(bpf-helpers(7)). 그 이벤트는 기록되지 않는다. 커널은 추적 때문에 멈추지 않고 **이벤트를 버리는 쪽**을 고른다. 리눅스 6.19부터는 새 이벤트 대신 오래된 이벤트를 덮어쓰는 모드(`BPF_F_RB_OVERWRITE`)를 고를 수도 있다(커널 소스 uapi/linux/bpf.h). 어느 모드든 이벤트는 사라진다.
 
 ### helper와 BTF — 프로그램이 커널에서 할 수 있는 일
 
-- 프로그램이 커널에 시키는 일은 helper 호출로만 한다. 맵 조회 · 현재 시각(`bpf_ktime_get_ns`) · 현재 PID(`bpf_get_current_pid_tgid`) 같은 것들이다(bpf-helpers(7)).
+- 프로그램이 커널에 시키는 일은 helper(와 kfunc) 호출로 한다. 맵 조회 · 현재 시각(`bpf_ktime_get_ns`) · 현재 PID(`bpf_get_current_pid_tgid`) 같은 것들이다(bpf-helpers(7)).
 - 커널 메모리를 직접 따라가 읽고 싶을 때는 `bpf_probe_read_kernel()`을 쓴다. 주소가 틀려도 커널이 죽지 않고 오류를 돌려준다(bpf-helpers(7) "Safely attempt to read"). 추적 프로그램은 이 길로 임의의 커널 메모리를 **읽을** 수 있다. 임의의 커널 메모리에 **쓰는** 길은 없다(커널 문서 bpf_design_QA).
 - 문제는 구조체의 모양이다. `task_struct`의 어느 필드가 몇 번째 바이트에 있는지는 커널 버전과 빌드 설정마다 다르다. 한 커널에서 컴파일한 프로그램을 다른 커널에 실으면 엉뚱한 자리를 읽는다.
 - *BTF(BPF Type Format)*: 타입 정보를 담는 형식이다(커널 문서 btf). 돌고 있는 커널은 자기 타입 정보를 `/sys/kernel/btf/vmlinux`로 내놓는다. 로더(libbpf)는 프로그램이 쓰는 필드를 이 정보와 맞춰 보고 오프셋을 **실을 때 고쳐 넣는다**. 한 번 컴파일해 여러 커널에서 돌리는 이 방식을 CO-RE(Compile Once – Run Everywhere)라 한다(커널 문서 libbpf_overview).
@@ -256,7 +258,7 @@ struct trace_event_raw_sys_enter {
 - capability(40번에서 정의했다): `CAP_BPF`는 특권 BPF 연산을, `CAP_PERFMON`은 성능 관측 계열을 연다. 둘 다 리눅스 5.8에서 `CAP_SYS_ADMIN`에서 갈라져 나왔다(capabilities(7)).
   - 추적 계열 프로그램(kprobe · tracepoint · perf_event · tracing · LSM)을 실으려면 `CAP_PERFMON`이, 네트워크 계열(XDP · tc 등)은 `CAP_NET_ADMIN`이 더 있어야 한다(커널 소스 kernel/bpf/syscall.c `is_perfmon_prog_type` · `is_net_admin_prog_type`).
 - `kernel.perf_event_paranoid`: `CAP_PERFMON`이 없는 사용자가 perf 이벤트를 어디까지 쓸 수 있나를 정한다(커널 문서 sysctl/kernel). 31번에서 다뤘다.
-- 커널 잠금(lockdown)이 켜져 있으면 root여도 BPF와 kprobe가 제한된다(kernel_lockdown(7)). 작성 환경은 `none`(꺼짐)이었다.
+- 커널 잠금(lockdown)이 켜져 있으면 root여도 BPF와 kprobe가 제한된다(kernel_lockdown(7)). 잠금은 두 단계이고, kprobe와 BPF의 커널 메모리 읽기를 막는 것은 센 쪽인 `confidentiality`다(커널 소스 include/linux/security.h `enum lockdown_reason`). 작성 환경은 `none`(꺼짐)이었다.
 
 (실험, 리눅스 7.0 · gcc 13.3 · bpftrace v0.20.2 · UID 1000, 2026-12-24 — 명령 둘뿐인 프로그램 `r0 = 0; exit`을 `BPF_PROG_LOAD`로 싣기, 이어서 bpftrace 실행)
 
@@ -318,7 +320,8 @@ kretprobe:vfs_read /@start[tid]/ { @ns[comm] = hist(nsecs - @start[tid]); delete
 ```
 
 - 진입에서 스레드 ID를 키로 시작 시각을 적고, 반환에서 꺼내 뺀다. 한 스레드는 한 번에 시스템 콜 하나만 하고 있으므로 스레드 ID로 짝이 맞는다.
-- `/@start[tid]/` 필터가 없으면 추적을 시작하기 전에 들어간 `read`의 반환을 잡아 "지금 − 0"이라는 엉뚱한 값을 넣는다(튜토리얼 Lesson 7).
+- `/@start[tid]/` 필터가 없으면 시작 시각이 적히지 않은 `read`의 반환을 잡아 "지금 − 0"이라는 엉뚱한 값을 넣는다(튜토리얼 Lesson 7).
+  - 시작 시각 없이 반환만 잡히는 틈은 두 probe가 차례로 붙는 사이다. bpftrace 0.20.2는 kretprobe를 먼저, kprobe를 나중에 붙인다(소스 src/bpftrace.cpp `attach_reverse`). 그사이에 들어간 호출은 kretprobe만 걸린다. 둘 다 붙기 전에 들어간 호출은 돌아갈 주소가 바뀌지 않았으므로 반환도 잡히지 않는다(위 kretprobe의 동작).
 - `delete`를 빼면 끝난 스레드의 키가 맵에 남는다. 맵에는 키 개수 상한이 있다(bpftrace의 기본 4096, 매뉴얼 `BPFTRACE_MAX_MAP_KEYS`). 맵이 가득 차면 새 키의 갱신은 버려진다(bpftrace 문서 v0.27.1 language "lost map update events (if the map is full)"). 그러면 새로 뜬 스레드는 시작 시각이 적히지 않고, 없는 키는 0으로 읽힌다.
 
 ### 2. 어느 훅에 붙일지 고른다
@@ -330,7 +333,7 @@ kretprobe:vfs_read /@start[tid]/ { @ns[comm] = hist(nsecs - @start[tid]); delete
 
 ### 3. 관측 밖의 쓰임 — 같은 장치, 다른 훅
 
-훅이 바뀌면 프로그램의 **반환값이 뜻을 갖는다**. 추적 프로그램은 보기만 하지만 아래 자리의 프로그램은 커널의 결정을 바꾼다.
+훅이 바뀌면 프로그램의 **반환값이 뜻을 갖는다**. 추적 프로그램은 대개 보기만 하지만 아래 자리의 프로그램은 커널의 결정을 바꾼다.
 
 | 훅 | 프로그램이 정하는 것 | 근거 |
 |---|---|---|
@@ -377,8 +380,8 @@ CONFIG_UPROBE_EVENTS is set to y
 ### 2. 검증기가 프로그램을 거부한다
 
 - **현상**: C로 쓴 eBPF 프로그램이 컴파일은 되는데 실을 때 실패한다.
-- **보이는 형태**: 적재가 오류로 끝나고 검증 로그에 `R0 invalid mem access …`(종류에 맞지 않는 메모리 접근) · `invalid read from stack …`(쓴 적 없는 스택 읽기) · `BPF program is too large. Processed … insn` 같은 줄이 남는다(문구는 커널 소스 kernel/bpf/verifier.c).
-- **원인**: 검증기는 "실제로 일어나는가"가 아니라 "일어날 수 **있는** 경로가 있는가"를 본다. 맵 조회 뒤 NULL 검사를 빼면, 실제로는 키가 늘 있더라도 NULL일 수 있는 경로가 있으므로 거부한다. 반복이 길거나 분기가 많으면 따라갈 상태가 100만 명령을 넘는다.
+- **보이는 형태**: 적재가 오류로 끝나고 검증 로그에 `R0 invalid mem access …`(종류에 맞지 않는 메모리 접근) · `invalid read from stack …`(쓴 적 없는 스택 읽기 — `CAP_PERFMON`이 없는 적재) · `BPF program is too large. Processed … insn` 같은 줄이 남는다(문구는 커널 소스 kernel/bpf/verifier.c).
+- **원인**: 검증기는 "실제로 일어나는가"가 아니라 "일어날 수 **있는** 경로가 있는가"를 본다. 해시 맵 조회 뒤 NULL 검사를 빼면, 실제로는 키가 늘 있더라도 NULL일 수 있는 경로가 있으므로 거부한다. 반복이 길거나 분기가 많으면 따라갈 상태가 100만 명령을 넘는다.
 - **대처**: 로그의 명령 번호를 바이트코드(`llvm-objdump -d`)와 맞춰 어느 줄인지 찾는다. 포인터를 쓰기 전에 NULL · 범위 검사를 넣는다. 큰 버퍼는 512바이트 스택이 아니라 맵에 둔다. 반복은 상한이 상수로 보이게 쓴다.
 
 ### 3. 이벤트나 키가 조용히 빠진다
@@ -402,14 +405,14 @@ CONFIG_UPROBE_EVENTS is set to y
 
 - **현상**: 추적을 켠 동안 처리량이 떨어지고 sys CPU가 오른다. 끄면 돌아온다.
 - **보이는 형태**: `kprobe:tcp_*`처럼 와일드카드로 수백 개 함수에 한꺼번에 붙였거나, 패킷 · 스케줄링처럼 초당 수십만 번 불리는 자리에 붙였다.
-- **원인**: 프로그램 한 번은 짧지만 0은 아니다. kprobe는 걸릴 때마다 트랩 한 번이 든다. 검증기는 한 번의 실행이 끝난다는 것만 보장하고 호출 빈도는 모른다. bpftrace 문서도 probe 수 상한(기본 512)을 올리면 큰 오버헤드를 내거나 시스템을 멈추게 할 수 있다고 경고한다(bpftrace 매뉴얼 `BPFTRACE_MAX_PROBES`).
+- **원인**: 프로그램 한 번은 짧지만 0은 아니다. 트랩으로 걸리는 kprobe는 걸릴 때마다 트랩 한 번이 들고, 점프로 줄여도 비용이 남는다(커널 문서 kprobes "Probe Overhead"). 검증기는 한 번의 실행이 끝난다는 것만 보장하고 호출 빈도는 모른다. bpftrace 문서도 probe 수 상한(기본 512)을 올리면 큰 오버헤드를 내거나 시스템을 멈추게 할 수 있다고 경고한다(bpftrace 매뉴얼 `BPFTRACE_MAX_PROBES`).
 - **대처**: 좁게 붙인다. 와일드카드 대신 함수 하나, 필터로 PID 하나. 먼저 `count()`로 그 자리가 초당 몇 번 불리는지부터 센다. 시간 제한(`interval:s:10 { exit(); }`)을 걸어 붙인 채 잊지 않게 한다.
 
 ## 핵심 문장
 
 - eBPF는 사용자가 쓴 작은 프로그램을 커널이 **먼저 검증한 뒤** 커널 안의 훅에서 돌리는 기능이다. 모듈과 다른 점은 싣기 전의 검사다.
 - 검증기는 가능한 경로를 모두 따라가며 레지스터의 종류와 범위를 추적한다. 끝나지 않을 수 있거나 허락되지 않은 메모리에 닿을 수 있는 프로그램은 한 번도 돌지 못한다.
-- kprobe는 거의 모든 커널 함수에 트랩으로 끼어들고, tracepoint는 미리 넣어 둔 자리에서 정해진 필드를 준다. 넓게 붙는 쪽이 커널 변화에 더 잘 깨진다.
+- kprobe는 거의 모든 커널 함수에 (기본 방식에서는 트랩으로) 끼어들고, tracepoint는 미리 넣어 둔 자리에서 정해진 필드를 준다. 넓게 붙는 쪽이 커널 변화에 더 잘 깨진다.
 - 결과는 맵으로 꺼낸다. 커널 안에서 집계하고 표만 읽는 것이 이벤트마다 대상을 멈추는 `strace`와 갈리는 지점이다.
 - 커널은 추적 때문에 멈추지 않는다. 버퍼가 차거나 맵이 차면 이벤트와 키를 버린다. 빠진 수를 확인하지 않은 추적 결과는 하한일 뿐이다.
 - 같은 장치에 훅만 바꾸면 패킷을 버리고(XDP) 보안 결정을 내리고(LSM) 스케줄러를 갈아 끼운다(sched_ext). 그만큼 실을 자격은 capability와 sysctl로 좁혀 둔다.
@@ -429,9 +432,9 @@ CONFIG_UPROBE_EVENTS is set to y
 - 커널 문서와 소스(태그 v7.0)
   - Documentation/bpf/verifier.rst · bpf_design_QA.rst · ringbuf.rst · map_hash.rst · map_array.rst · btf.rst · prog_lsm.rst · libbpf/libbpf_overview.rst · libbpf/program_types.rst <https://docs.kernel.org/bpf/>
   - Documentation/trace/kprobes.rst · tracepoints.rst <https://docs.kernel.org/trace/kprobes.html> · Documentation/networking/filter.rst · Documentation/scheduler/sched-ext.rst · Documentation/admin-guide/sysctl/kernel.rst(`unprivileged_bpf_disabled` · `perf_event_paranoid`)
-  - kernel/bpf/verifier.c(`push_insn` · 오류 문구) · kernel/bpf/syscall.c(`is_perfmon_prog_type` · `is_net_admin_prog_type`) · include/linux/bpf.h(`BPF_COMPLEXITY_LIMIT_INSNS`) · include/linux/filter.h(`MAX_BPF_STACK`) · include/uapi/linux/bpf.h(`enum xdp_action`) · net/core/filter.c(`bpf_check_classic`) <https://github.com/torvalds/linux/tree/v7.0>
-  - 들어온 버전은 태그로 확인했다: sched-ext 문서는 v6.11에 없고 v6.12에 있다. BPF LSM 문서는 v5.6에 없고 v5.7에 있다. ringbuf 문서는 v5.7에 없고 v5.8에 있다.
-- bpftrace(저장소 태그 v0.20.2 — 작성 환경에 깔린 버전. 최신 릴리스는 v0.27.1, 2026-10-24) — man/adoc/bpftrace.adoc(Probes · kfunc · 환경 변수) · docs/tutorial_one_liners.md(Lesson 1 · 3 · 4 · 7) <https://github.com/bpftrace/bpftrace>. v0.27.1의 문서는 `kfunc` 대신 `fentry`만 쓴다.
+  - kernel/bpf/verifier.c(`push_insn` · `can_elide_value_nullness` · 오류 문구) · kernel/bpf/syscall.c(`is_perfmon_prog_type` · `is_net_admin_prog_type`) · include/linux/bpf.h(`BPF_COMPLEXITY_LIMIT_INSNS`) · include/linux/filter.h(`MAX_BPF_STACK`) · include/uapi/linux/bpf.h(`enum xdp_action`) · net/core/filter.c(`bpf_check_classic`) · include/linux/bpf_verifier.h(`allow_uninit_stack`) · include/linux/security.h(잠금 단계) · kernel/kprobes.c와 arch/x86/kernel/kprobes/ftrace.c(ftrace를 거치는 kprobe) <https://github.com/torvalds/linux/tree/v7.0>
+  - 들어온 버전은 태그로 확인했다: sched-ext 문서는 v6.11에 없고 v6.12에 있다. BPF LSM 문서는 v5.6에 없고 v5.7에 있다. ringbuf 문서는 v5.7에 없고 v5.8에 있다. `can_elide_value_nullness`는 v6.13에 없고 v6.14에 있다. `BPF_F_RB_OVERWRITE`는 v6.18에 없고 v6.19에 있다.
+- bpftrace(저장소 태그 v0.20.2 — 작성 환경에 깔린 버전. 최신 릴리스는 v0.27.1, 2026-10-24) — man/adoc/bpftrace.adoc(Probes · kfunc · 환경 변수) · docs/tutorial_one_liners.md(Lesson 1 · 3 · 4 · 5 · 7) · src/bpftrace.cpp(붙이는 차례) <https://github.com/bpftrace/bpftrace>. v0.27.1의 문서는 `kfunc` 대신 `fentry`만 쓴다.
 - Cilium 문서 "BPF and XDP Reference Guide" 프로그램 유형(XDP · tc) <https://docs.cilium.io/en/latest/reference-guides/bpf/progtypes/> — 저장소의 원문(`Documentation/reference-guides/bpf/progtypes.rst`)으로 읽었다.
 - 실험 목록(리눅스 7.0, Ubuntu 24.04, 일반 사용자, sudo 없이, 2026-12-24)
   - eBPF C를 바이트코드로 컴파일하고 역어셈블(clang 18.1.3 · llvm-objdump 18)
