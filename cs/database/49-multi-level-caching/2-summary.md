@@ -115,7 +115,7 @@ Redis 문서의 예다. 데이터 연결 D와 무효화 연결 I가 따로일 �
 ```
 
 - Caffeine javadoc: 기본값으로는 **어떤 축출도 하지 않는다**. `maximumSize`나 `maximumWeight`, 만료를 직접 걸어야 한다.
-- `softValues()`에 기대지 않는다. javadoc 경고: "대부분의 경우 캐시별 최대 크기를 두는 편이 soft reference보다 낫다". soft reference는 메모리 압박 때 **전역** LRU처럼 한꺼번에 치워진다.
+- `softValues()`에 기대지 않는다. javadoc 경고: "대부분의 경우 캐시별 최대 크기를 두는 편이 soft reference보다 낫다". soft reference는 메모리 압박 때 캐시를 가리지 않고 **전역** LRU 순서로 치워진다.
 - 캐시 항목 수보다 **크기**가 문제일 때는 `maximumWeight` + `weigher`로 바이트 근사치를 센다.
 
 ### 6. W-TinyLFU — 무엇을 L1에 남기나
@@ -263,7 +263,7 @@ void onReconnect()            { l1.invalidateAll(); }   // 놓친 메시지를 �
 - **현상**: 이벤트 시작과 함께 캐시 조회 지연이 치솟는다. 클러스터 전체 CPU는 낮은데 샤드 하나만 100%다.
 - **보이는 형태**: 그 샤드의 `INFO` 명령 통계·네트워크 출력만 튄다. 앱 로그에 Redis 타임아웃(클라이언트 라이브러리 예외)이 쌓인다.
 - **원인**: 키 하나는 슬롯 하나, 슬롯 하나는 마스터 하나에 있다. 샤드를 늘려도 그 키의 부하는 나뉘지 않는다. 값이 크면 네트워크가 먼저 포화된다.
-- **대처**: 핫키를 L1에 짧은 TTL로 둔다(인스턴스 수만큼으로 부하 감소). 키 복제(`key:1..N`에 같은 값, 랜덤 조회), 읽기 복제본. 큰 값은 쪼개거나 줄인다. 기본 대처표는 원본 04-caching §5.
+- **대처**: 핫키를 L1에 짧은 TTL로 둔다(인스턴스 수만큼으로 부하 감소). 키 복제(`key:1..N`에 같은 값, 랜덤 조회), 읽기 복제본. 큰 값은 쪼개거나 줄인다. 기본 대처표는 원본 [systems/server-design/04-caching.md](../../systems/server-design/04-caching.md) §5에 있다.
 
 ### 4. 무효화가 옛 값에 역전당한다
 
@@ -301,8 +301,8 @@ void onReconnect()            { l1.invalidateAll(); }   // 놓친 메시지를 �
   - [48-search-index-sync-and-reindexing](../48-search-index-sync-and-reindexing/2-summary.md) — 커밋 후 전달, outbox·CDC로 무효화 이벤트 만들기
   - [data-structure/19-probabilistic-counting](../../data-structure/19-probabilistic-counting/2-summary.md) — Count-Min Sketch
 - 후속(AI 엔지니어링): [ai-engineering/12-prompt-and-semantic-caching](../../ai-engineering/12-prompt-and-semantic-caching/2-summary.md) — LLM 응답 의미 캐시
+- Spring Framework 문서 — `@Transactional` 메서드 가시성(인터페이스 프록시는 public만, 6.0+ 클래스 프록시는 protected·package-visible도) <https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html>
 - Redis 문서
-  - Spring Framework `@Transactional` 메서드 가시성(인터페이스 프록시는 public만, 6.0+ 클래스 프록시는 protected·package-visible도) <https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html>
   - Client-side caching reference — 추적·BCAST·OPTIN·NOLOOP, 무효화 테이블, RESP2 REDIRECT, 경쟁 상태와 자리표시자, 연결 끊김 시 비우기, 캐시할 키 고르기 <https://redis.io/docs/latest/develop/reference/client-side-caching/>
   - `CLIENT TRACKING`(Redis 6부터) <https://redis.io/docs/latest/commands/client-tracking/>
   - Pub/Sub — "at-most-once message delivery semantics" <https://redis.io/docs/latest/develop/pubsub/>
