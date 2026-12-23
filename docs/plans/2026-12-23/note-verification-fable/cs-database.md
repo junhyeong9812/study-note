@@ -800,6 +800,16 @@
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 8 · 9 · 8 · 9)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
 
+### 묶음 08 의 출처 대조로 바로잡은 것
+
+통째로 되돌린 것은 없다. 사실 둘 · 낡음 하나 · 질문정답 하나를 출처를 새로 받아(Neo4j Cypher Manual, PostgreSQL REL_17_STABLE 의 `hash.c` · `hashpage.c` · `hashinsert.c` · `hashutil.c`, 웹 아카이브의 CMU L1, RFC 8259) 대조했다. Cypher 의 규칙과 옮겨 간 주소, 39번의 처음 버킷 수는 맞았고, 36번의 문서 모델 정의는 고친 문장이 글의 다른 줄과 어긋나 바로잡았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 36 2-summary.md:44 | 사실 | "값은 스칼라·배열이거나 다른 문서를 가리키는 포인터다." → "값은 스칼라·배열·다른 문서다(CMU 노트의 말로는 "다른 문서를 가리키는 포인터"). … JSON에서는 다른 문서를 값 자리에 그대로 중첩해 넣을 수 있다(RFC 8259 §3)." | CMU L1 §7 의 글자는 "a pointer to another document" 가 맞다. 그러나 그것만 옮기면 중첩 문서가 빠져, 같은 글의 그림("포함 관계 = 중첩" · `contact_info{ }`)과 정답 1("연락처는 중첩 객체다")에 어긋난다. RFC 8259 §3: "A JSON value MUST be an object, array, number, or string, or one of the following three literal names". <https://www.rfc-editor.org/rfc/rfc8259.txt> | 고침 |
+| 36 2-summary.md:58 | 이해 | "여기서 지역성은" → "이런 값에서 지역성은" | "여기서"가 절 전체로 읽히면 윗줄의 "보통 하나의 연속된 문자열로 저장되므로"와 어긋난다. TOAST 로 나뉘는 큰 `jsonb` 값에만 하는 말이다. | 고침 |
+| 38 2-summary.md:13 | 이해 | 따옴표 안의 "기존 것은 고치지 않고 새로 쓰고, 읽을 때 최신 것을 우선한다" → "기존 것 안 고치고 새로 … 쓴다", "읽을 때 최신 것을 우선하면 된다" | 따옴표로 묶었는데 초안(`cs/systems/lsm-tree/2-summary.md` 39줄)의 글자와 달랐다. | 고침 |
+
 ### 다음 묶음이 알아야 할 것 (묶음 08 뒤)
 
 - 36 ~ 40번도 문서 인용 · 기본값 · 절 번호 · 소스의 식은 모두 맞았다(RocksDB main 의 기본값과 ClickHouse 26.3 의 `async_insert` 도 오늘 그대로다). 결함은 (가) 근거로 든 문서보다 좁거나 다르게 옮긴 한 구절(CMU 의 "pointer to another document" · Cypher 의 "in a given MATCH result"), (나) 옮겨 간 외부 문서 주소(Neo4j), (다) 글 뒤쪽에서야 풀리는 가리킴말("초안")과 주어가 빠진 문장, (라) 질문이 묻는 수가 정답에만 있는 곳(39번의 처음 버킷 수)에서 나왔다.
