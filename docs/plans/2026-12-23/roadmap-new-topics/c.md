@@ -63,3 +63,63 @@
 ### 출처 대조 (2026-12-23)
 
 정리 글의 불릿 59 · 표의 줄 24 · 출력 블록 11(합 94 항목)을 새로 받은 원문(N3220 · GCC 13.3 문서 넷 · GCC 14 변경 목록 · Clang 18.1 문서 · 리눅스 커널 최상위 `Makefile`)과 다시 돌린 실험(`s54a` ~ `s54i` 전부, 사전 검사 대조는 따로 짠 하네스로 연산 15000867 번에 어긋남 0)에 맞춰 보았다. 영문 인용과 실험 출력은 글과 같았다. 고친 것은 아홉이다 — 정리 글 다섯(경고가 "두 피연산자가 다 상수일 때뿐"이라는 단정은 03번 글의 루프 경고가 반례라 좁힘 · gcc `-O2` 의 `after` 에는 비교가 남는다는 사실을 더함 · "C 만 약속 없음"이라는 단정을 지우고 `cs/architecture/02-integer-overflow-and-truncation` 의 언어별 비교표를 가리킴 · 15번 글이 `p + huge` 를 이 편으로 넘겼는데 거꾸로 15번 쪽 일이라고 적은 것을 빈 자리로 바로잡음 · 조사 하나), 정답 글 하나(1번의 분류가 "어느 C 구현에서도 같다"는 말을 타입의 폭이 같은 구현으로 좁힘), 단계 학습 셋(모든 CPU 가 넘침을 안다는 말을 x86-64 로 좁힘 · Q1 셋째 힌트와 Q10 둘째 힌트가 남은 걸음을 미리 준 것을 지움). 「문법 — 형태」의 조각 셋은 clang 18.1 `-std=c2x` 로 컴파일되는 것까지 확인했다. 남은 약한 곳: 포인터 산술의 넘침(`p + huge`)은 15번과 이 편 어느 쪽도 다루지 않는다. gcc 14 이상의 `<stdckdint.h>` 는 여전히 변경 목록의 문장뿐이고, UB 의 관찰값은 이 판에서만 맞다. `cs/architecture/02` 도 지워지는 검사(`x + 1 < x`)와 언어별 비교를 다뤄 앞의 "이미 있어 뺀 것" 목록에 드는 글이다 — 서로 어긋나는 말은 없었다.
+
+## 55-strict-aliasing-rule — 엄격한 앨리어싱 규칙 (2026-12-23)
+
+### 범위
+
+- 접근이 허용되는 lvalue 타입의 목록(타입 여섯 × 빌드 여섯의 격자), 문자 타입 예외의 방향, 유효 타입(선언된 객체 / `malloc` 덩어리 / `memcpy` 가 옮기는 타입), 태그가 다른 구조체와 union 멤버의 주소, 컴파일러가 얻는 것(루프 안의 읽기가 남는 함수와 사라지는 함수), 규칙 안에서 쓰는 길(`memcpy` · union · `__may_alias__` · `-fno-strict-aliasing`), 도구(`-Wstrict-aliasing` 의 세 수준 · UBSan 과 ASan 의 침묵 · TypeSanitizer).
+- 파일: `1-question.md`(10문항 — 소스는 질문마다 그 몸 안에) · `2-summary.md`(439줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합 · 새 질문 없음) · `metadata.md`.
+
+### 꼴에서 정한 것
+
+- 54번과 같은 꼴을 따랐다(제목 `# c/syntax/55 — …` · `## 질문` 아래 번호 한 줄 · 정리 글 300 ~ 450줄 · 별표는 핵심 줄에만).
+- 영역 목록(`languages/c/syntax/README.md`)에는 55번 줄이 이미 있었다. 줄을 더하지 않고 제목에 폴더 링크만 걸었다.
+- 목록의 선수 칸은 「05, 23」이다. 작업 목록이 적은 선수(03 · 15 · 33 · 37)와 다르다 — 글은 05 · 23 을 선행으로 적고 33 · 37 은 관련 자료로 가리켰다. 03 · 15 는 이 편의 내용과 닿는 데가 없어 가리키지 않았다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `languages/` · `cs/` · `playground/` 에서 앨리어싱 · aliasing · `strict` · 유효 타입 · effective type 을 찾았다. `cs/` 와 `playground/` 에는 이 규칙을 다룬 글이 없었다(`cs/language/20` 은 `-fno-strict-overflow` 만 적는다).
+- `languages/c/syntax/05-explicit-casts-and-pointer-conversions` (5)절이 `int` ↔ `float` 위반을 다섯 최적화 수준 × 두 플래그로, `-O2` 기계어의 한 줄 차이, `-Wstrict-aliasing` 수준별 건수, UBSan · ASan 의 침묵, `memcpy` 와 캐스트의 같은 기계어를 이미 실행으로 보였다. 그 한 건의 수준별 실행은 다시 싣지 않았다. 이 편은 타입을 여섯으로 넓힌 격자와 목록의 문장을 맡았다.
+- `languages/c/syntax/23-union-and-the-boundary-of-type-punning` 이 union 을 거친 펀닝(C 는 허용 · C++ 는 아님)과 `unsigned` ↔ `float` 위반 열 벌을 실행으로 보였다. union 을 거친 읽기는 가리키기만 하고, 「멤버의 주소를 떼어 넘기면」 한 칸만 더했다.
+- `languages/c/syntax/33-restrict-and-the-aliasing-contract` 가 타입이 같은 포인터의 로드 수를 `restrict` 로 보였다. 이 편 (5)절은 타입이 **다를** 때의 로드만 본다.
+- 05 · 23 이 「55번이 정본」이라고 넘긴 것(규칙 자체)이 이 글의 본체다.
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- C23 대응 공개 초안 N3220 — 6.5.1 의 유효 타입 문단과 허용 목록 문단 · 각주 둘(할당받은 객체 · 목록의 뜻) · 타입 절의 「nevertheless distinct types」 · 문자 타입의 정의 · 호환 타입 절(같은 태그) · 적합성 절의 「shall」 문장 · 구조체와 union 멤버 절의 공통 앞부분 문단과 「type punning」 각주 · typedef 가 새 타입을 만들지 않는다는 문장. <https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf>
+- GCC 13.3 문서 — Optimize Options(`-fstrict-aliasing` 의 요약 · union 예 셋 · 켜지는 수준 · `-fipa-strict-aliasing`) · Warning Options(`-Wstrict-aliasing` 과 수준 1 ~ 3) · Common Type Attributes(`may_alias`) · Structures, Unions 구현 정의 절. <https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/>
+- Clang 18.1 — User's Manual 의 「Strict Aliasing」 절(clang 은 모든 최적화 수준에서 기본으로 켜고 clang-cl 은 끈다). <https://releases.llvm.org/18.1.0/tools/clang/docs/UsersManual.html>
+- Clang 20.1 — Release Notes 의 Sanitizers 항목(「Introduced an experimental Type Sanitizer」) · TypeSanitizer 문서(쓰는 법 · 예의 출력 · 실험 단계라는 문장). <https://releases.llvm.org/20.1.0/tools/clang/docs/>
+- 리눅스 커널 최상위 `Makefile`(master) — `KBUILD_CFLAGS += -fno-strict-aliasing` 줄. <https://github.com/torvalds/linux/blob/master/Makefile>
+- 받아 두었으나 글의 근거로 쓰지 않은 것: Clang 의 지금 판 TypeSanitizer 문서(20.1 것과 문장이 달라 20.1 것을 썼다) · Clang 19.1 릴리스 노트(TypeSanitizer 가 없다는 것만 봤다).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: gcc 13.3.0(Ubuntu 13.3.0-6ubuntu2~24.04.2) · clang 18.1.3 · glibc 2.39 · x86-64 리눅스 · `LC_ALL=C` · 기본 `-std=c17 -Wall -Wextra -pedantic`.
+- 돌린 것: 타입 여섯 × 빌드 여섯(`s55a`) · 바이트 버퍼의 두 방향과 `memcpy` 의 기계어(`s55b` — 네 빌드와 sanitizer 네 빌드) · 할당받은 덩어리의 유효 타입(`s55c`) · 태그가 다른 구조체와 union 멤버의 주소(`s55e`) · 루프 셋의 기계어(`s55d` — gcc `-O2` 와 `-fno-strict-aliasing`, clang 은 `memset` 의 유무만) · `__may_alias__` 와 `memcpy`(`s55f`) · 경고 수(`s55g` — 두 컴파일러 × 두 최적화 수준 × 세 수준, `s55a` 의 수준 2) · `s55a` 의 `-O2 -fsanitize=undefined,address`. 모든 프로그램을 두 번 돌려 같았다.
+- 출력에서 바꾼 것: 격자 다섯은 빌드마다의 출력을 한 표로 모은 요약이다(값은 그대로 · 글에 그렇게 적었다).
+- 돌리지 않은 것: TypeSanitizer(clang 18.1.3 이 `-fsanitize=type` 을 거절한다 — 문서의 예를 인용하고 그렇게 적었다) · 정리 글 「문법 — 형태」의 조각 넷 · 질문 10번의 `packet_length` · 「루프 조건의 값을 지역 변수에 받아 두기」의 효과 · 시간 측정 · 32비트 대상 · 단계 학습 「바꾼 질문」의 답(규칙으로만 적었다).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/c/syntax/05-explicit-casts-and-pointer-conversions/2-summary.md` — (5)절 끝 용어 풀이의 「정본은 목록의 **55번 주제**」 · 「관련 자료」의 「목록의 **55번 주제** (엄격한 앨리어싱 규칙)」 · 「실행 환경」 경계 문장의 세 자리에 `[55번 형제](../55-strict-aliasing-rule/)` 링크.
+- `languages/c/syntax/23-union-and-the-boundary-of-type-punning/2-summary.md` — (4)절의 「정본은 목록의 **55번 주제**」 · 「관련 자료」 · 「실행 환경」 경계 문장의 세 자리에 같은 링크.
+- `languages/c/syntax/33-restrict-and-the-aliasing-contract/2-summary.md` 의 「관련 자료」 — 타입이 다를 때의 가정은 55번.
+- `languages/c/syntax/50-string-h-memory-functions-memcpy-memmove-memset-memcmp/2-summary.md` 의 「관련 자료」 — `memcpy` 가 다른 타입으로 읽는 표준의 길인 까닭은 55번.
+- `languages/cpp/syntax/03-four-cast-operators/2-summary.md` 의 `reinterpret_cast` 자리 — C 쪽 규칙의 목록은 `languages/c/syntax/55-strict-aliasing-rule`.
+- `cs/language/20-undefined-behavior-and-memory-safety/2-summary.md` 의 리눅스 커널 플래그 줄 — 같은 `Makefile` 의 `-fno-strict-aliasing` 과 그 규칙은 55번.
+
+### 확인하지 못한 것
+
+- union 의 「공통 앞부분」 문단과 `two_tags(&u.m, &u.s)` 가 `-O2` 에서 1 을 낸 것 사이 — 표준의 문장으로 이 호출이 허용되는지는 가르지 못했다. 글에는 관찰과 GCC 문서의 문장만 적고 「더 들어가면」에 남겼다.
+- Clang 문서는 이 가정이 모든 최적화 수준에서 기본으로 켜져 있다고 적는데, 이 판의 clang `-O0` 은 다시 읽은 값을 냈다. 가정을 쓸 최적화가 `-O0` 에서 돌지 않아서인지는 확인하지 않았다(`-O0` 과 `-O2` 만 돌렸고 `-O1` 은 23번 글이 돌렸다).
+- `uint8_t` 가 문자 타입이라는 것은 이 판 glibc 의 전처리 결과(`unsigned char` 의 typedef)로만 확인했다.
+- 옛 판(C99 · C11 · C17)의 문장과 C23 의 차이는 원문을 열지 않아 적지 않았다. 「같은 태그면 호환」 조건의 문장은 N3220 의 것이다.
+- 리눅스 커널 `Makefile` 은 master 의 그날 판을 받았다. 줄 번호는 적지 않았다.
+- `-Wstrict-aliasing=2` 가 `struct box` 줄에 낸 `might break` 를 「거짓 경고」라고 적은 것은 목록의 집합체 항목에 비춘 이 글의 판정이다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 절 이름 8개가 정리 글의 제목과 글자까지 같은지 · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 질문 글의 꼴 검사(`check_question_form.py` PASS) · 질문 글의 소스 일곱이 돌린 파일과 같은지를 따로 대조했다.
