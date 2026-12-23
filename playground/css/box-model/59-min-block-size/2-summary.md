@@ -253,6 +253,6 @@ flex 의 주축 = 가로(row), 교차축 = 세로
 - `min-block-size` 와 `max-block-size` 가 부딪치면(최소가 최대보다 크면) 최소값이 이긴다 — 브라우저가 먼저 상한으로 크기를 누르고, 그 결과가 하한보다 작으면 하한으로 다시 올리기 때문이다.
 - 인라인 방향의 짝은 `min-inline-size` 다 — 가로 쓰기에서 `min-width` 에 대응한다.
 - 가로 쓰기에서 같은 요소에 `min-height` 와 `min-block-size` 를 함께 쓰면 둘이 같은 축을 다루므로, 캐스케이드에서 우선순위가 높은 선언이 이기고 우선순위가 같으면 나중에 적은 선언이 이긴다.
-- `min-content` 같은 키워드 값 사이, 그리고 키워드와 길이 사이는 중간값을 만들 수 없어 부드럽게 보간되지 않고 한 번에 바뀐다.
+- `min-content` 와 `max-content` 처럼 서로 다른 키워드 사이는 부드럽게 보간되지 않고 한 번에 바뀐다. 키워드와 길이 사이도 기본으로는 그렇지만, `interpolate-size: allow-keywords` 를 켜면 이어진다(MDN 호환 자료로는 Chrome 129 부터).
 - 블록 방향에서는 `min-content` · `max-content` · `fit-content` 가 따로 정한 경우가 아니면 모두 콘텐츠가 정하는 자동 크기와 같다 — 문법 표의 「가장 좁게 접혔을 때」 · 「접히지 않고 펼쳐졌을 때」의 차이는 인라인 방향에서 드러나는 것이다.
 - CSS Sizing 3 은 `min-width` · `min-height` · `min-block-size` 의 초기값을 `auto` 로 정의한다(CSS Logical Properties 1 의 표는 아직 `0`).

@@ -231,6 +231,6 @@ max-inline-size ≈ max-width     max-inline-size ≈ max-height
 
 - 같은 박스에서 `min-inline-size` 가 `max-inline-size` 보다 크면 최소값이 이긴다 — 브라우저가 먼저 상한으로 크기를 누르고, 그 결과가 하한보다 작으면 하한으로 다시 올리기 때문이다.
 - 같은 규칙에 `max-width` 와 `max-inline-size` 를 함께 쓰면, 가로 쓰기에서는 같은 자리를 다투므로 나중에 선언된 쪽이 적용된다. 서로 다른 규칙에 적었으면 캐스케이드에서 우선순위가 높은 선언이 이긴다.
-- 애니메이션은 길이 · 백분율 사이에서 부드럽게 보간되지만, `none` 이나 `min-content` 같은 키워드와 길이 사이는 중간값을 만들 수 없어 부드럽게 이어지지 않고 한 번에 바뀐다.
+- 애니메이션은 길이 · 백분율 사이에서 부드럽게 보간되지만, `none` 이나 `min-content` 같은 키워드와 길이 사이는 기본으로는 부드럽게 이어지지 않고 한 번에 바뀐다. `interpolate-size: allow-keywords` 를 켜면 `min-content` 같은 크기 키워드와 길이 사이는 이어진다(MDN 호환 자료로는 Chrome 129 부터) — `none` 은 켜도 그대로다.
 - `box-sizing: border-box` 를 쓰면 패딩 · 테두리까지 상한 안에 들어간다.
 - 블록 방향의 짝은 `max-block-size` 다(가로 쓰기에서 `max-height`).

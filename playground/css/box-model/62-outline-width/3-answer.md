@@ -15,7 +15,7 @@
 
 `outline-style` 이 `none` 이면 `outline-width` 는 적힌 값(`thick`)과 상관없이 0 으로 계산된다.
 선이 그려지지 않으니 `outline-color: red` 도 화면에 드러나지 않는다.
-이 계산 규칙은 CSS 2 와 CSS Basic User Interface 3(권고)의 것이다. Level 4 초안은 이 특례를 빼서 계산된 값이 적힌 두께 그대로 남는다고 적는다 — 외곽선이 보이지 않는 것은 어느 쪽이든 같다(2-summary 「더 들어가면」).
+이 계산 규칙은 CSS 2 와 CSS Basic User Interface 3 의 것이다. Level 4 초안은 이 특례를 뺐고, 그것을 따르는 브라우저에서는 계산된 값이 적힌 두께 그대로 남는다(Chrome 159 에서 재면 5px) — 외곽선이 보이지 않는 것은 어느 쪽이든 같다(2-summary 「더 들어가면」).
 근거: 2-summary 「동작 방식 (2)」, 「어디서 틀리나 1」.
 
 ### 2. 자식은 부모의 8px 를 물려받지 않고 기본값 `medium` 을 쓴다

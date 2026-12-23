@@ -75,7 +75,7 @@ outline-style: solid;                                                         �
 ```
 
 - 브라우저는 `outline-width` 에 적힌 값을 곧바로 쓰지 않고 「계산된 값」을 만든다.
-- 그때 `outline-style` 이 `none` 이면 적힌 두께와 상관없이 0 으로 계산한다.
+- 그때 `outline-style` 이 `none` 이면 적힌 두께와 상관없이 0 으로 계산한다(CSS 2 의 규칙이다 — 이 규칙을 뺀 브라우저도 선은 그리지 않는다. 「더 들어가면」).
 - 그래서 외곽선을 보이게 하려면 `outline-style` 에 `none` 이 아닌 값(예: `solid`)을 함께 준다.
 
 > **계산된 값** — 적힌 값을 규칙에 따라 다듬어 실제로 쓰는 최종 값이다.\
@@ -154,7 +154,7 @@ outline-width: <length> | thin | medium | thick
 원본 팁: `outline-style` 이 `none` 이면 `outline-width` 는 0 으로 계산된다.
 `outline-width: 4px` 만 적으면 선 모양이 `none` 인 채로 남아 외곽선이 보이지 않을 수 있다.
 두께를 정할 때는 `outline-style` 에 `solid` 같은 값을 반드시 함께 준다.
-개발자 도구에서 계산된 `outline-width` 가 0 으로 보이면 이 경우를 먼저 의심한다.
+개발자 도구에서 계산된 `outline-style` 이 `none` 으로 보이면 이 경우다 — 계산된 `outline-width` 는 브라우저에 따라 0 이거나 적힌 두께 그대로다.
 
 ### 2. 키워드를 정확한 px 로 믿었다
 
@@ -178,7 +178,7 @@ outline-width: <length> | thin | medium | thick
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `thin` = 1px, `medium` = 3px, `thick` = 5px | 지금의 CSS 명세(CSS Backgrounds and Borders 3 의 선 두께 값)가 정한다 — 옛 CSS 2 는 브라우저에 맡겼고, 원본의 「보통」은 그 옛 명세에 맞는 표현이다 |
-| `outline-style` 이 `none` 이면 `outline-width` 는 0 으로 계산된다 | CSS 2 와 CSS Basic User Interface 3(권고)의 계산값 규칙이다 — Level 4 초안은 이 특례를 뺐다(「더 들어가면」) |
+| `outline-style` 이 `none` 이면 `outline-width` 는 0 으로 계산된다 | CSS 2 와 CSS Basic User Interface 3 의 계산값 규칙이다 — Level 3 권고의 2026-04 판은 이 특례를 빼자는 정정 후보를 달았고, Level 4 초안은 뺐다(「더 들어가면」) |
 | 기본값 `medium`, 상속 안 됨 | CSS 명세의 속성 정의 |
 | 애니메이션 가능 | CSS 명세의 속성 정의 (길이로 보간) |
 
@@ -226,4 +226,4 @@ outline-width: <length> | thin | medium | thick
 - `outline-width` 에는 퍼센트 값을 쓸 수 없다 — 0 이상의 길이와 키워드 셋만 받는다.
 - 외곽선과 요소 사이의 간격은 `outline-offset` 으로 조절한다(기본값 `0` — 테두리 바로 바깥에서 그리기 시작한다).
 - 키보드 포커스 표시에 외곽선이 쓰이므로, 포커스 외곽선을 없앨 때는 다른 포커스 표시를 반드시 마련한다 — 명세가 작성자에게 요구하는 것이다.
-- `outline-style` 이 `none` 일 때 두께를 0 으로 계산하는 규칙은 CSS 2 와 CSS Basic User Interface 3(권고)의 것이다. Level 4 초안은 2021-03 판 뒤에 이 특례를 빼서, 계산된 값은 적힌 두께 그대로 남는다 — 선이 그려지지 않는 것은 어느 쪽이든 같다. 브라우저가 어느 쪽을 따르느냐에 따라 개발자 도구에 보이는 값은 다를 수 있다(화면으로 확인하지는 않았다).
+- `outline-style` 이 `none` 일 때 두께를 0 으로 계산하는 규칙은 CSS 2 와 CSS Basic User Interface 3 의 것이다. Level 3 권고의 2026-04 판은 이 특례를 빼자는 정정 후보를 달았고, Level 4 초안은 2021-03 판 뒤에 뺐다 — 그러면 계산된 값은 적힌 두께 그대로 남는다. Chrome 159 에서 재 보니 `outline-width: thick; outline-style: none` 의 계산된 두께는 0 이 아니라 5px 이었다. 선이 그려지지 않는 것은 어느 쪽이든 같다.
