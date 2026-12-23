@@ -2,7 +2,7 @@
 
 - 무엇을: `cs/reliability/` 의 주제를 다섯씩 묶어, 주제마다 세 파일(`2-summary.md` · `1-question.md` · `3-answer.md` — 이 영역의 첫 다섯 주제에는 `4-study.md` 가 없다)을 끝까지 읽고 여섯 가지(사실 · 질문과 정답 · 이해 · 최신성 · 설명 구조 · 문장)를 보았다.
 - 어떻게: 사실은 글이 단 1차 출처의 원문을 직접 받아(`curl` · GitHub 는 `gh api`) 글자로 대조했다. 받은 원문은 저장소에 싣지 않았다. 결정적 모델의 실험은 작은 스크립트로 다시 계산했고, JDK 21 · PostgreSQL 실험은 다시 돌리지 못해 출력과 풀이를 읽어 대조했다.
-- 고친 범위: 틀린 사실 · 정리 글과 정답의 어긋남 · 뜻이 통하지 않는 문장 · 풀이 없는 낱말 · 어색한 문장만 고쳤다. 절의 제목 · 질문의 번호와 수 · 질문의 글은 그대로다. 절의 차례 · 제목에 걸린 것은 제안으로 남겼다.
+- 고친 범위: 틀린 사실 · 정리 글과 정답의 어긋남 · 뜻이 통하지 않는 문장 · 풀이 없는 낱말 · 어색한 문장만 고쳤다. 절의 제목 · 질문의 번호와 수는 그대로다. 질문의 글은 49 의 질문 2 한 곳만 고쳤다(읽히는 뜻이 실험과 달랐다). 절의 차례 · 제목에 걸린 것은 제안으로 남겼다.
 
 ## 묶음 01 (01 ~ 05) — 기준 `a6b11ef7`
 
@@ -1064,7 +1064,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:69 | 사실 | 기본 정책 풀이 뒤에 "(MeshConfig 문서와 Istio 소스의 기본값에는 `retriable-status-codes`가 하나 더 붙어 있다. 재시도할 상태 코드를 정책이나 헤더로 따로 지정했을 때만 듣는 조건이고 기본 정책에는 지정된 코드가 없어, 기본으로 5xx를 재시도하지 않는다는 점은 같다.)" 를 더함 | 글이 옮긴 VirtualService 레퍼런스는 넷("connect-failure,refused-stream,unavailable,cancelled")만 적지만, MeshConfig 레퍼런스의 `defaultHttpRetryPolicy` 는 "connect-failure,refused-stream,unavailable,cancelled,retriable-status-codes" 라 적고 소스의 `defaultRetryOn` 도 그 다섯이다(기본 정책에 `RetriableStatusCodes` 는 비어 있다). Envoy 문서: "retriable-status-codes: Envoy will attempt a retry if the upstream server responds with any response code matching one defined in either the retry policy or in the x-envoy-retriable-status-codes header" — <https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/> | 고침 |
+| `2-summary.md`:69 | 사실 | 기본 정책 풀이 뒤에 "(MeshConfig 문서와 Istio 소스의 기본값에는 `retriable-status-codes`가 하나 더 붙어 있다. 재시도할 상태 코드를 정책이나 헤더로 따로 지정했을 때만 듣는 조건이다. 1.24부터는 기본 정책에 지정된 코드가 없어 이 조건이 더하는 재시도가 없다. 1.23까지는 503이 지정돼 있어 503 응답도 기본으로 재시도했다 — 1.24 변경 기록 <https://istio.io/latest/news/releases/1.24.x/announcing-1.24/change-notes/>.)" 를 더함 | 글이 옮긴 VirtualService 레퍼런스는 넷("connect-failure,refused-stream,unavailable,cancelled")만 적지만, MeshConfig 레퍼런스의 `defaultHttpRetryPolicy` 는 "connect-failure,refused-stream,unavailable,cancelled,retriable-status-codes" 라 적고 소스의 `defaultRetryOn` 도 그 다섯이다(1.24 부터 기본 정책에 `RetriableStatusCodes` 는 비어 있다. `release-1.23` 의 소스는 `RetriableStatusCodes: []uint32{http.StatusServiceUnavailable}` 이고, 1.24 변경 기록이 "Fixed default retry policy to exclude retries on 503 which is potentially unsafe for idempotent requests. This behavior can be temporarily reverted with EXCLUDE_UNSAFE_503_FROM_DEFAULT_RETRY=false" 라 적는다 — 처음 더한 문장은 판을 가리지 않아 1.23 까지의 동작과 어긋나서 판을 밝혔다). Envoy 문서: "retriable-status-codes: Envoy will attempt a retry if the upstream server responds with any response code matching one defined in either the retry policy or in the x-envoy-retriable-status-codes header" — <https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/> | 고침 |
 
 - 문장 다듬기: 0줄.
 - 질문정답 · 낡음 · 이해: 찾지 못했다(Istio 의 지금 판은 1.32 이고 글은 "2026-10-01 latest 문서 기준"으로 못 박았다 — 옮긴 문장이 지금도 같다). 질문의 글은 고치지 않았다.
