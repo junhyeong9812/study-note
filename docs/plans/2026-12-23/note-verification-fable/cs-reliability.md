@@ -14,7 +14,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:108 | 이해 | "즉 **고장을 반으로 줄이는 것과 복구를 두 배 빠르게 하는 것은 가용성에서 같은 값**이다." → "식을 MTTF로 나누면 1 / (1 + MTTR/MTTF)라서, 가용성은 두 값의 비(MTTR/MTTF)만으로 정해진다. 그래서 **고장을 반으로 …**" | 앞 줄의 예(999/1 과 499.5/0.5)는 "둘을 함께 반으로"이고 결론은 "한쪽만 바꾸기"라 다리가 빠져 있었다. 식의 변형 MTTF/(MTTF+MTTR) = 1/(1+MTTR/MTTF) 는 항등식이다(장애 5 의 999/0.5 와 1998/1 이 같은 값인 것과도 맞는다) | 고침 |
+| `2-summary.md`:108 | 이해 | "즉 **고장을 반으로 줄이는 것과 복구를 두 배 빠르게 하는 것은 가용성에서 같은 값**이다." → "식을 MTTF로 나누면 1 / (1 + MTTR/MTTF)라서, 가용성은 두 값의 비(MTTR/MTTF)만으로 정해진다. 그래서 **고장을 반으로 줄이는 것(MTTF 두 배)과 …**" | 앞 줄의 예(999/1 과 499.5/0.5)는 "둘을 함께 반으로"이고 결론은 "한쪽만 바꾸기"라 다리가 빠져 있었다. 식의 변형 MTTF/(MTTF+MTTR) = 1/(1+MTTR/MTTF) 는 항등식이다(장애 5 의 999/0.5 와 1998/1 이 같은 값인 것과도 맞는다). "고장을 반으로"를 달력 시간당 횟수로 읽으면 값이 달라지므로(MTTF = MTTR = 1 이면 66.7% 와 75%) 괄호로 뜻을 정했다 | 고침 |
 | `2-summary.md`:280 | 사실 | Treynor 외 "The Calculus of Service Availability"(ACM Queue 2017) — 글이 이미 `[?]` 로 표시 | `queue.acm.org` 가 자동 요청을 막아(차단 화면) 이번에도 원문을 열지 못했다. 표시를 그대로 둔다 | 확인하지 못함 |
 
 - 문장 다듬기: 1줄. 대표 — :44 "이 구분이 주는 것은 대처의 위치다." → "이렇게 구분하면 어느 칸에 대처할지가 보인다."
@@ -33,8 +33,8 @@
 |---|---|---|---|---|
 | `2-summary.md`:58 | 이해 | 그림의 "평균 = 143ms (300ms보다 낮다 → "평균 < 200ms" SLO 통과)" → "(200ms보다 낮다 → …)" | 통과를 가르는 기준은 200ms 다(같은 줄 · 실험 A 의 머리 줄). 300ms 는 다음 줄의 비율 SLO 의 임계값이다 | 고침 |
 | `2-summary.md`:44 | 질문정답 | (없음) → "SLI가 모두 같은 꼴(분자·분모·임계값)이면 경보 로직·SLO 분석·버짓 계산·보고서 도구를 하나로 쓸 수 있다(Workbook 2장)." | 정답 2 에만 있던 답이다. 원문: "making all of your SLIs follow a consistent style allows you to take better advantage of tooling: you can write alerting logic, SLO analysis tools, error budget calculation, and reports to expect the same inputs: numerator, denominator, and threshold" — <https://sre.google/workbook/implementing-slos/> | 고침 |
-| `2-summary.md`:94 | 질문정답 | (없음) → "Workbook 2장은 사용자가 서비스가 실제로 내는 성능을 기대하게 된다는 점도 적는다 — 99.999%·10ms로 돌던 서비스가 눈에 띄게 나빠지면 사용자는 불만을 갖는다." | 정답 10 에만 있던 답이다. 원문: "if your service returns successful requests 99.999% of the time in less than 10 ms, any significant regression from that baseline may make them unhappy" — 같은 장 | 고침 |
-| `2-summary.md`:243 | 사실 | "Workbook 5장이 권하는 셋 — …" 뒤에 "같은 절은 이어서 넷째 길도 다룬다 — 한 건 실패에 사람을 바로 깨울 일이 아니라면 SLO를 낮추거나 윈도를 늘린다." 를 덧붙임 | 목록("a few key options")은 셋이 맞지만 같은 절의 넷째 소절 "Lowering the SLO or Increasing the Window" 가 빠져 한 줄 요약이 원문보다 좁았다 — <https://sre.google/workbook/alerting-on-slos/> | 고침 |
+| `2-summary.md`:94 | 질문정답 | (없음) → "Workbook 2장은 사용자가 서비스가 실제로 내는 성능을 기대하게 된다는 점도 적는다 — 99.999%·10ms로 돌던 서비스가 눈에 띄게 나빠지면 사용자는 불만을 가질 수 있다." · `3-answer.md`:58 의 "크게 나빠지면 사용자가 불만을 갖는다"도 "눈에 띄게 나빠지면 사용자가 불만을 가질 수 있다"로 | 정답 10 에만 있던 답이다. 원문이 "may" 라 단정하지 않는다. 원문: "if your service returns successful requests 99.999% of the time in less than 10 ms, any significant regression from that baseline may make them unhappy" — 같은 장 | 고침 |
+| `2-summary.md`:243 | 사실 | "Workbook 5장이 권하는 셋 — …" 뒤에 "같은 절은 이어서 넷째 길도 다룬다 — 한 건 실패에 사람을 바로 깨울 일이 아니라면 SLO를 낮추거나 경보 윈도를 늘린다." 를 덧붙임 | 목록("a few key options")은 셋이 맞지만 같은 절의 넷째 소절 "Lowering the SLO or Increasing the Window" 가 빠져 한 줄 요약이 원문보다 좁았다. 늘리는 것은 SLO 기간이 아니라 "the time window used for the alerting logic"이다 — <https://sre.google/workbook/alerting-on-slos/> | 고침 |
 
 - 문장 다듬기: 1줄. 대표 — :173 "그것에 묶이지 말라고 적는다" → "그것에 얽매이지 말라고 적는다".
 - 낡음: Prometheus 문서의 고전 버킷 · NHCB 대목은 오늘의 원문과 같다. Micrometer `serviceLevelObjectives(Duration...)` 는 지금도 `Timer.Builder` 에 있다.
@@ -69,7 +69,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:289 | 사실 | "원문에서 "가장 바쁜 클러스터 하나에서 954건"이다" → "원문에서 "가장 바쁜 클러스터들 가운데 하나에서 954건"(one of our busiest clusters)이다" | 원문: "For example, one of our busiest clusters had 954 writes in the affected window." — <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/> | 고침 |
-| `2-summary.md`:141 | 질문정답 | 관찰 3 의 "(판단을 … 같은 문장에 넣어야 한다)" → "(… 같은 문장에 넣거나, 버전 조건부 UPDATE나 행 락 `SELECT ... FOR UPDATE`로 판단과 저장 사이를 막아야 한다)" | 정답 4 의 보완 셋 가운데 둘(버전 조건부 UPDATE · 행 락)이 이 자리에 없었다. 버전 조건부 UPDATE 는 같은 글의 실험과 「장치를 코드로」 절에 이미 있다 | 고침 |
+| `2-summary.md`:141 | 질문정답 | 관찰 3 의 "(판단을 … 같은 문장에 넣어야 한다)" → "(… 같은 문장에 넣거나, 버전 조건부 UPDATE나 행 락 `SELECT ... FOR UPDATE` 등으로 판단과 저장 사이를 막아야 한다)" | 정답 4 의 보완 셋 가운데 둘(버전 조건부 UPDATE · 행 락)이 이 자리에 없었다. 버전 조건부 UPDATE 는 같은 글의 실험과 「장치를 코드로」 절에 이미 있다 | 고침 |
 | `2-summary.md`:44 | 이해 | "메시지·응답 유실이 낀 항목(F-10·F-11·F-20 등)에 맞는다" → "(F-10·F-11 등, 그리고 C 묶음의 F-20)" | B 묶음(F-09~F-19)의 공통점을 말하면서 C 묶음의 F-20 을 B 의 항목처럼 들었다(같은 글의 표 :40~42) | 고침 |
 | `2-summary.md`:259 | 구조 | 장애 4 의 "원인" 줄 하나에 Knight Capital 사례(날짜 · 배포 경과 · 손실 · 되돌림)가 다 들어 있다 — "원인"은 한 문장으로 두고 사례를 따로 불릿으로 나누는 안 | 현상 → 보이는 형태 → 원인 → 대처의 네 줄 꼴에서 이 줄만 다섯 문장이다. 줄의 짜임을 바꾸는 일이라 제안으로 둔다 | 제안 |
 
@@ -87,7 +87,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `3-answer.md`:8 | 질문정답 | "A가 B를 부르기 전 1.8초를 썼다면, 게이트웨이 기준으로 남은 것은 1.2초 남짓인데 B는 2.0초를 기다린다. 그 차이만큼 …" → "… A에게 남은 것은 0.7초(2.5 − 1.8)인데 B에게는 고정값 2.0초를 준다. 그 차이(1.3초)만큼 …" | 같은 예를 정리 글 :46 은 "B에게 2.0초를 주는 것은 거짓말이다. 남은 것은 0.7초다"라고 푼다. 정답은 같은 그림의 수를 다르게 읽어(게이트웨이의 3.0 에서 뺌) 다른 값을 냈다 — 정리 글의 읽기(수 = 그 홉이 받은 시간)에 맞췄다 | 고침 |
+| `3-answer.md`:8 | 질문정답 | "A가 B를 부르기 전 1.8초를 썼다면, 게이트웨이 기준으로 남은 것은 1.2초 남짓인데 B는 2.0초를 기다린다. 그 차이만큼 …" → "… A에게 남은 것은 0.7초(2.5 − 1.8)인데 B에게는 고정값 2.0초를 준다. 그 차이(최대 1.3초)만큼 … 헛일이 생길 수 있다" | 같은 예를 정리 글 :46 은 "B에게 2.0초를 주는 것은 거짓말이다. 남은 것은 0.7초다"라고 푼다. 정답은 같은 그림의 수를 다르게 읽어(게이트웨이의 3.0 에서 뺌) 다른 값을 냈다 — 정리 글의 읽기(수 = 그 홉이 받은 시간)에 맞췄다 | 고침 |
 | `2-summary.md`:29 | 이해 | "gRPC가 데드라인을 **선로에 싣는 방식**" → 뒤에 "(선로 = wire, 네트워크로 실제 오가는 헤더·바이트)" 를 붙임 | "선로"는 wire 의 직역인데 풀이 없이 처음 나오고 정리 글에서만 여덟 번 쓰인다 | 고침 |
 | `2-summary.md`:49 · `1-question.md`:6 | 구조 | 낱말 "선로"를 "전송 형식" · "헤더에 싣는 값"처럼 풀어 쓰는 안 | 절의 제목(「2. 전파 — … 선로에는 남은 시간을 싣는다」)과 질문 2 의 글에 들어 있어 바꾸면 불변식 1 · 2 에 걸린다. 풀이를 한 번 붙이는 데서 멈췄다 | 제안 |
 
