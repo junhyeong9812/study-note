@@ -38,10 +38,10 @@
 | 묶음 | 범위 | 공통점(원본) |
 |---|---|---|
 | A. 동시성·DB (F-01~F-08) | 한 DB 안 | 부하가 걸릴 때만 틀린다, 에러 없이 조용히 틀린다, 늘려서 풀리지 않는다, "정상 동작"이 원인이다 |
-| B. 분산·비동기 (F-09~F-19) | 프로세스·네트워크가 갈릴 때 | 두 장군 문제가 뿌리, 선언과 장치를 혼동하기 쉽다, 한 건이 전체를 막는다 |
+| B. 분산·비동기 (F-09~F-19) | 프로세스·네트워크가 나뉠 때 | 두 장군 문제가 뿌리, 선언과 장치를 혼동하기 쉽다, 한 건이 전체를 막는다 |
 | C. 결제 도메인 (F-20~F-25) | 돈·상대 기관이 걸릴 때 | 되돌리기가 비싸다, 조용히 틀리는 것이 많다, 그래서 "막기"만큼 "빨리 알기"에 투자한다 |
 
-참고: 원본 B 묶음의 "두 장군 문제가 뿌리"는 메시지·응답 유실이 낀 항목(F-10·F-11·F-20 등)에 맞는다. 재시도 폭풍(F-09)·배포 스큐(F-17)·핫스팟(F-19)은 유실 없이도 생긴다(두 장군 문제는 메시지가 유실될 수 있을 때 양쪽이 합의할 수 없다는 한계다 — Lamport·Lynch, *Distributed Computing* §4.2.1).
+참고: 원본 B 묶음의 "두 장군 문제가 뿌리"는 메시지·응답 유실이 낀 항목(F-10·F-11 등, 그리고 C 묶음의 F-20)에 맞는다. 재시도 폭풍(F-09)·배포 스큐(F-17)·핫스팟(F-19)은 유실 없이도 생긴다(두 장군 문제는 메시지가 유실될 수 있을 때 양쪽이 합의할 수 없다는 한계다 — Lamport·Lynch, *Distributed Computing* §4.2.1).
 
 ### 3. 색인 — 25개 한 줄씩과 장치, 자세히 볼 곳
 
@@ -138,7 +138,7 @@ COMMIT;
 
 - 관찰 1 — plain: 두 UPDATE가 모두 `UPDATE 1`로 성공했고 최종 50. **T1의 +30이 에러 없이 사라졌다.** 신호 없는 고장이다.
 - 관찰 2 — optimistic: T2가 `UPDATE 0`을 받았다. 앱이 이 0을 보고 다시 읽어 재시도해야 80이 된다. 0을 무시하면 이번엔 T2의 +50이 사라진다 — 장치는 "0행"이라는 신호까지만 준다.
-- 관찰 3 — atomic: `held = held + 50`은 최신 값을 읽어 더해 80. 단 "가용잔액이 충분한가"처럼 **읽은 값으로 판단**해야 하면 이 꼴만으로는 안 된다(판단을 `WHERE held + 50 <= limit`처럼 같은 문장에 넣어야 한다).
+- 관찰 3 — atomic: `held = held + 50`은 최신 값을 읽어 더해 80. 단 "가용잔액이 충분한가"처럼 **읽은 값으로 판단**해야 하면 이 꼴만으로는 안 된다(판단을 `WHERE held + 50 <= limit`처럼 같은 문장에 넣거나, 버전 조건부 UPDATE나 행 락 `SELECT ... FOR UPDATE`로 판단과 저장 사이를 막아야 한다).
 - 관찰 4 — PostgreSQL REPEATABLE READ는 같은 경합에서 T2를 **직렬화 오류로 거부**했다. 유실이 신호 있는 실패로 바뀌었다. 앱은 이 오류에 트랜잭션 전체를 재시도해야 한다.
   - 참고: 원본 F-01은 "RR의 끝까지 같은 사진은 쓰기에 위험하다"고 MySQL InnoDB 기준으로 적는다. Jepsen(MySQL 8.0.34)은 MySQL RR이 lost update를 허용함을 확인했다. PostgreSQL 17 RR은 위 실험처럼 거부한다 — **격리 수준 이름이 같아도 제품마다 동작이 다르다.**
   - 참고: 원본은 Jepsen을 "load-modify-save 패턴에서 커밋된 변경을 조용히 버린다 — 9,048 트랜잭션 중 198건"으로 인용한다. Jepsen 원문(2023-12)의 수치는 "9,048개 성공 트랜잭션 중 446개 트랜잭션이 198건의 lost update에 관여"이고, 시험은 list-append(키에 원소 덧붙이기) 워크로드다. "load-modify-save"라는 문구는 원문에서 찾지 못했다.
@@ -286,7 +286,7 @@ SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = 'i
 - 문서·사고 보고서
   - Jepsen, "MySQL 8.0.34", 2023-12 — RR에서 lost update, 9,048 트랜잭션 중 446개가 198건에 관여 <https://jepsen.io/analyses/mysql-8.0.34>
   - SEC Administrative Proceeding 34-70694 (Knight Capital, 2013) — 8대 중 1대 미배포, Power Peg, 약 45분간 주문 송출, 그 포지션에서 결국 4억 6천만 달러 초과 손실(1항·17항) <https://www.sec.gov/litigation/admin/2013/34-70694.pdf>
-  - GitHub, "October 21 post-incident analysis", 2018 — 연결 43초 단절 → 24시간 11분 저하, "data integrity over site usability". 참고: 원본 F-18의 "954건 미복제"는 원문에서 "가장 바쁜 클러스터 하나에서 954건"이다 <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/>
+  - GitHub, "October 21 post-incident analysis", 2018 — 연결 43초 단절 → 24시간 11분 저하, "data integrity over site usability". 참고: 원본 F-18의 "954건 미복제"는 원문에서 "가장 바쁜 클러스터들 가운데 하나에서 954건"(one of our busiest clusters)이다 <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/>
   - Kubernetes 문서 "CronJob" — 실행 시점마다 Job을 "대략 한 번" 만들며 둘이 만들어지거나 하나도 안 만들어질 수 있으므로 Job은 멱등해야 한다(F-15) <https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/>
   - 원본의 다른 실사건(우아한형제들·Airbnb·Percona·PlanetScale·Toss·Santander·카카오페이·Revolut·Bank of Ireland·Chase·Citi/Revlon·Deutsche Bank·삼성증권·Stripe·Twilio)은 이 노트에서 다시 확인하지 않았다. 원본도 F-15·F-25의 연도에 "확인 필요"를 달았다 `[?]`
 - 실험 목록
