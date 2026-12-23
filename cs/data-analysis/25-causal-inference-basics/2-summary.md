@@ -127,7 +127,7 @@ elif v in Z: return "막힘"                          # 사슬·분기: 통제�
 
 - `{Z}`만이 뒷문을 막고, 인과 경로는 열어 두고, 비인과 경로를 막힌 채로 둔다. 이 그래프에서 전체 효과를 위한 조정 집합이다.
 - `{Z, M}`은 인과 경로까지 막는다. `{Z, C}`와 `{Z, D}`는 막혀 있던 충돌 경로를 연다. D는 C의 자손이라 D만 통제해도 열린다.
-- 이 판정은 그래프 단위의 간단 버전이다. 모든 경로를 나열하므로 노드가 많으면 경로 수가 폭증한다. 실제 도구는 경로를 나열하지 않는 탐색으로 판정한다. 예: NetworkX의 d-분리 구현은 Darwiche(2009)의 선형 시간 알고리즘에 기반한다고 문서에 적혀 있다(https://networkx.org/documentation/stable/reference/algorithms/d_separation.html).
+- 이 판정은 경로를 하나씩 나열해 보는 간단 버전이다. 그래서 노드가 많으면 경로 수가 폭증한다. 실제 도구는 경로를 나열하지 않는 탐색으로 판정한다. 예: NetworkX의 d-분리 구현은 Darwiche(2009)의 선형 시간 알고리즘에 기반한다고 문서에 적혀 있다(https://networkx.org/documentation/stable/reference/algorithms/d_separation.html).
 
 ### 3. 차분의 차분(DiD) — 측정 못 한 차이를 전후 변화로 지운다
 
@@ -274,7 +274,7 @@ FROM daily_orders;
 
 근거:
 - J. Pearl, M. Glymour, N. P. Jewell, 『Causal Inference in Statistics: A Primer』, Wiley, 2016. 저자 사이트(http://bayes.cs.ucla.edu/PRIMER/)의 목차·2장·3장 PDF: 2.2 Chains and Forks, 2.3 Colliders(충돌 변수와 그 자손을 조건부로 보면 의존이 생김), 2.4 d-separation, 3.3 정의 3.3.1(뒷문 기준)과 조정 공식, 통제 집합의 세 요건. PDF 본문에서 확인.
-- M. A. Hernán, J. M. Robins, 『Causal Inference: What If』, 2025-01-02판 PDF(https://miguelhernan.org/whatifbook): 기술 노트 2.3(양성성 조건), 기술 노트 7.3(Difference-in-differences and negative outcome controls, 가법적 동일 교란), 16.1(도구 변수의 세 조건, 이중맹검 시험 예), 16.3·16.4(넷째 조건: 동질성·단조성, compliers의 효과). PDF 본문에서 확인.
+- M. A. Hernán, J. M. Robins, 『Causal Inference: What If』, 2025-01-02판 PDF(https://miguelhernan.org/whatifbook): 기술 노트 2.3(양성성 조건), 기술 노트 7.3(Difference-in-differences and negative outcome controls, 가법적 동일 교란), 16.1(도구 변수의 세 조건, 이중맹검 시험 예), 16.3·16.4(넷째 조건: 동질성·단조성, compliers의 효과). PDF 본문에서 확인. 같은 쪽의 최신판은 2026-08-19판으로 바뀌었고(2026-12-23 확인), 여기 든 절·기술 노트의 번호와 내용은 그 판에서도 같다.
 - J. D. Angrist, J.-S. Pischke, 『Mostly Harmless Econometrics』(2009) — 커리큘럼 지정 출처이나 본문을 열지 못했다. 이 노트의 서술은 이 책에 기대지 않는다 `[?]`.
 
 실험 목록:
