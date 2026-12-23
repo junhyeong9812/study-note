@@ -38,7 +38,7 @@ t55_acct (계좌 · 2행)
 
 대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
-아래 표에서 답한다.
+시작 상태는 아래 표와 같다(`id = 1` 의 `bal` 이 900).
 
 ```text
 t55_acct (계좌 · 2행)
@@ -76,7 +76,7 @@ COMMIT;
 
 5. `SAVEPOINT` 가 되돌리는 범위 (예측)
 
-아래 표에서 답한다.
+시작 상태는 아래 표와 같다(`id = 1` 의 `bal` 이 900).
 
 ```text
 t55_acct (계좌 · 2행)
@@ -122,7 +122,7 @@ SELECT id, bal FROM t55_acct ORDER BY id;
 
 대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
-아래 표에서 답한다.
+시작 상태는 아래 표와 같다(`id = 1` 의 `bal` 이 900).
 
 ```text
 t55_acct (계좌 · 2행)
@@ -192,7 +192,7 @@ t55_acct (계좌 · 2행)
 
 대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
-아래 표에서 답한다.
+시작 상태는 아래 표와 같다(`id = 1` 의 `bal` 이 900).
 
 ```text
 t55_acct (계좌 · 2행)
