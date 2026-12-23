@@ -157,7 +157,7 @@ RFC 826의 수신 처리는 이렇다.
   - RFC 5227은 이것을 *ARP Announcement*라 부른다. 브로드캐스트 ARP 요청이고, sender IP와 target IP 모두 알리는 주소다.
   - RFC 5227은 전통적인 "gratuitous ARP"(한 번만 알림)는 주소 충돌 **검출**에는 부족하다고 적는다.
 - 쓰이는 곳
-  - **페일오버**: VRRP는 새 Master가 되면 각 가상 IP에 대해 gratuitous ARP 요청을 브로드캐스트한다(RFC 5798 §6.4 상태 기계 동작).
+  - **페일오버**: VRRP는 새 Active 라우터(RFC 5798까지의 이름은 Master)가 되면 각 가상 IP에 대해 gratuitous ARP를 브로드캐스트한다(RFC 9568 §6.4 상태 기계 동작. 2024년 4월에 RFC 5798을 대체한 판이고, 이 동작은 RFC 5798 §6.4와 같다).
   - **인터페이스 기동·MAC 변경**: 리눅스 `arp_notify=1`이면 장치가 올라오거나 MAC이 바뀔 때 gratuitous ARP를 보낸다(기본 0, ip-sysctl).
 - 리눅스가 gratuitous ARP를 받을 때
   - `arp_accept`는 **표에 없는** IP의 gratuitous ARP로 새 항목을 만들지 정한다(기본 0 = 만들지 않음).
@@ -249,10 +249,10 @@ if (connect(fd, (struct sockaddr *)&addr, sizeof addr) < 0) {
   - 이웃들이 VIP → 예전 MAC 항목을 캐시에 들고 있다.
   - 새 서버가 알리지 않으면, 이웃은 자기 NUD 절차가 돌 때까지 예전 MAC으로 보낸다. REACHABLE 만료(15~45초) + DELAY(5초) + PROBE 실패를 거쳐야 다시 브로드캐스트로 묻는다(리눅스 기본값 기준 계산).
 - **대처**
-  - 넘겨받은 쪽이 즉시 gratuitous ARP를 보내게 한다. VRRP 구현(keepalived 등)은 Master 전환 시 보낸다(RFC 5798). 수동이면 `arping -U`/`-A`.
+  - 넘겨받은 쪽이 즉시 gratuitous ARP를 보내게 한다. VRRP 구현(keepalived 등)은 Active(옛 이름 Master)로 전환할 때 보낸다(RFC 9568). 수동이면 `arping -U`/`-A`.
   - 받는 쪽이 리눅스면, 이미 있는 항목은 `arp_accept`와 무관하게 갱신된다(ip-sysctl).
   - gratuitous ARP를 무시하는 장비가 있으면 그 장비의 ARP 타임아웃을 줄이거나 항목을 flush한다.
-  - VRRP의 가상 MAC(`00-00-5E-00-01-{VRID}`, RFC 5798)을 쓰면 VIP의 MAC이 바뀌지 않는다. 이웃의 ARP 캐시는 그대로 맞고, 스위치의 MAC 학습만 새 포트로 옮기면 된다.
+  - VRRP의 가상 MAC(`00-00-5E-00-01-{VRID}`, RFC 9568 §7.3)을 쓰면 VIP의 MAC이 바뀌지 않는다. 이웃의 ARP 캐시는 그대로 맞고, 스위치의 MAC 학습만 새 포트로 옮기면 된다.
   - 클라우드 VPC는 L2 브로드캐스트·gratuitous ARP가 막혀 있는 경우가 많다 [?]. 그때는 클라우드 API로 IP를 옮긴다.
 
 ### 2. IP 충돌 — 두 장비가 같은 IP를 쓴다
@@ -310,9 +310,11 @@ if (connect(fd, (struct sockaddr *)&addr, sizeof addr) < 0) {
   - RFC 826 — ARP 패킷 필드, opcode(1 request, 2 reply), 수신 알고리즘(Merge_flag), 캐시 만료는 범위 밖 <https://www.rfc-editor.org/rfc/rfc826>
   - RFC 1122 §2.3.2.1 캐시 비우기 MUST·타임아웃 설정 SHOULD·ARP flooding 방지 MUST, §2.3.2.2 미해결 주소 패킷 보관 SHOULD <https://www.rfc-editor.org/rfc/rfc1122>
   - RFC 5227 — ARP Probe(sender IP 0)·ARP Announcement(sender = target IP), PROBE_WAIT·PROBE_NUM·ANNOUNCE_NUM·ANNOUNCE_INTERVAL <https://www.rfc-editor.org/rfc/rfc5227>
-  - RFC 5798 VRRP — 가상 MAC 00-00-5E-00-01-{VRID}, Master 전환 시 gratuitous ARP <https://www.rfc-editor.org/rfc/rfc5798>
+  - RFC 9568 VRRP — §7.3 가상 MAC 00-00-5E-00-01-{VRID}, §6.4 Active 전환 시 gratuitous ARP <https://www.rfc-editor.org/rfc/rfc9568>
+    - RFC 9568(2024년 4월)이 RFC 5798을 대체했다. Master라는 이름이 Active Router로 바뀌었고, 위 두 가지는 RFC 5798(§7.3·§6.4)과 같다 <https://www.rfc-editor.org/rfc/rfc5798>
   - RFC 4861 §7.3 — NUD 상태와 forward progress 확인, 상수(REACHABLE_TIME 30,000 ms, DELAY_FIRST_PROBE_TIME 5 s, MAX_UNICAST_SOLICIT 3) <https://www.rfc-editor.org/rfc/rfc4861>
-  - RFC 7042 — ARP EtherType 0x0806 <https://www.rfc-editor.org/rfc/rfc7042>
+  - RFC 7042 부록 B — ARP EtherType 0x0806 <https://www.rfc-editor.org/rfc/rfc7042>
+    - 2024년 4월에 RFC 9542가 RFC 7042를 대체했다. 새 판은 EtherType 목록을 싣지 않고 IANA 등록부를 가리킨다. 값은 등록부에서도 같다 <https://www.iana.org/assignments/ieee-802-numbers/>
 - Linux 문서
   - arp(7) — `base_reachable_time_ms`(30000), `delay_first_probe_time`(5), `ucast_solicit`/`mcast_solicit`(3), `gc_stale_time`(60), `gc_thresh1/2/3`(128/512/1024), `unres_qlen`(3 — 3.3 이전 값, 현재는 ip-sysctl 참고) <https://man7.org/linux/man-pages/man7/arp.7.html>
   - ip-neighbour(8) — NUD 상태, `ip neigh show/flush` <https://man7.org/linux/man-pages/man8/ip-neighbour.8.html>
