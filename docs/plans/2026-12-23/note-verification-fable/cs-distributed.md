@@ -204,3 +204,107 @@
 - 이 다섯에서도 수치와 따옴표는 모두 출처와 맞았다. 나온 결함은 **원문보다 좁게 옮긴 한 줄 요약**("one of our busiest" → "가장 바쁜 하나") · **소스를 근거로 든 풀이가 소스와 다른 곳**(리더의 CheckQuorum 을 "무작위 타이머"라 적음 — 근거로 든 함수 곁의 함수까지 읽는다) · **질문이 묻는데 정리 글에 없는 것**(ACID 의 C)이었다. 질문마다 정리 글에서 답의 자리를 찾아본다.
 - 코드 블록 안의 `# ` 로 시작하는 주석 줄을 고치면 제목 줄의 기계 확인에 걸린다(제목이 아니어도) — 그런 줄은 제안으로 남긴다.
 - GitHub 2018 사고는 `36-distributed-incidents` 에도 나온다 — 받아 둔 보고서 원문으로 그 주제의 수와 인용을 다시 맞춘다.
+
+## 묶음 03 (11 ~ 15)
+
+기준 `origin/main` = `a6b11ef7`. 검사기(`check_notes.py --all`)는 시작할 때 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 출처는 2026-12-23 에 `curl` · `gh api` 로 직접 받았고(요약 도구로 본 것 없음) 받아 둔 원문은 저장소에 싣지 않았다. 실험은 다시 돌리지 못했다(컨테이너 · Java 21 없음, 이 환경에는 `javac` 도 없다) — 출력의 수는 손과 작은 스크립트로 다시 계산해 맞춰 보았고, Java 코드 예는 읽어서 대조했다.
+
+### 11-consensus-raft
+
+본 것: `2-summary.md` 331줄 · `1-question.md` 19줄 · `3-answer.md` 93줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:302` | 문장 | "(리스 기반 읽기는 시계 가정에 기대 예외)" → "(리스 기반 읽기만 예외인데, 시계 가정에 기댄다)" | "기대 예외"가 말이 끊겨 읽히지 않았다. 같은 글 「8. 로그 압축과 읽기」의 내용(리스 읽기는 클럭 스큐가 유한하다는 가정에 기댄다)과 같은 뜻으로 풀었다 | 고침 |
+
+문장 다듬기: 1줄(위 한 곳이 전부).
+
+출처로 맞춰 본 것(모두 글과 같음): Raft 논문(§5.3 일관성 검사와 term 단위 건너뛰기 · §5.4.1 · 그림 8 의 (a) ~ (e) · §6 "non-voting members" · §8 "commit a blank no-op entry into the log at the start of its term" · 리스 읽기의 "assumes bounded clock skew" · §9.3 "consistently took longer than 10 seconds" · "median downtime of 287ms" · "12–24ms, it takes only 35ms on average (the longest trial took 152ms)" · "conservative election timeout such as 150–300ms" · 그림 16 의 "broadcast time of roughly 15ms") · go.etcd.io/raft v3.6.0 `raft.go`("communicating with the quorum. It is the default and suggested option." · "It can be affected by clock drift." · "Never change our term in response to a PreVote" · 로그 문자열 "is starting a new election" · "became candidate") · etcd v3.6.5 `server/etcdserver/bootstrap.go` 의 `raftConfig`(`ReadOnlyOption` 을 주지 않는다 · `CheckQuorum: true`) · `server/etcdserver/server.go`(`raftpb.ConfChange` 하나씩) · `server/etcdmain/help.go`(`--snapshot-count '10000'` 과 "Deprecated in v3.6" · `--strict-reconfig-check` 의 "Reject reconfiguration requests that would cause quorum loss." · `--pre-vote 'true'` · `--max-learners '1'`) · etcd v3.6 API guarantees("may access stale data with respect to quorum") · MIT 6.5840 Spring 2026 Lab 3 안내("no more than ten times per second" · 예시 출력의 `TestFigure83C`) · 일정표(LEC 6 · 7 이 Raft (1)(2)). 바깥 링크 아홉은 모두 열렸다(Consul · CockroachDB · KIP-595 는 새 주소로 넘겨 준다).
+
+다시 계산한 것(모두 글과 같음): 정답 2 의 `prevLogIndex` 5 → 4 → 3 · commitIndex 예(7, 7, 6, 4, 3 → 6) · 3대 과반 2 + 4대 과반 3 > 4 · 실험 관찰 4 의 과반(4대 가운데 3) · 왕복 6 ~ 14 ms.
+
+열지 않은 출처(의심은 없다): DDIA 1판 9장(책) · Consul · CockroachDB · TiKV · KIP-595 의 본문(주소만 확인).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 12-coordination-and-fencing
+
+본 것: `2-summary.md` 287줄 · `1-question.md` 19줄 · `3-answer.md` 80줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:137` | 사실 | "안전성이 시간 가정(키 만료 시간·네트워크 지연·프로세스 멈춤이 TTL보다 짧다)에 기댄다." → "안전성이 시간 가정(노드마다 키를 거의 제 시간만큼 들고 있다가 만료시킨다·네트워크 지연이 TTL에 견줘 작다·프로세스 멈춤이 TTL보다 훨씬 짧다)에 기댄다." | Kleppmann 2016: "it assumes that all Redis nodes hold keys for approximately the right length of time before expiring; that the network delay is small compared to the expiry duration; and that process pauses are much shorter than the expiry duration." <https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html> — 앞의 글은 "키 만료 시간이 TTL 보다 짧다"로 읽혀 원문의 첫 가정과 달랐다 | 고침 |
+| `2-summary.md:55` (새 줄) | 질문정답 | (없음) → "깨어난 쪽은 자식 목록을 다시 읽어 자기가 가장 작은지 확인한다. 사라진 앞 znode가 소유자가 아니라 기다리다 그만둔 대기자의 것일 수 있고, 그러면 더 작은 번호가 아직 남아 있기 때문이다(같은 절: "The previous lock request may have been abandoned")." | 질문 2 가 "왜 그 확인이 필요한가"를 묻는데 까닭이 정답에만 있었다. Hunt 외 2010 §2.4: "Once the znode being watched by the client goes away, the client must check if it now holds the lock. (The previous lock request may have been abandoned and there is a znode with a lower sequence number still waiting for or holding the lock.)" <https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf> | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): Hunt 외 2010(§2.1 "one-time triggers" · §2.2 `sync` 와 버전 인자 · §2.3 "Linearizable writes" · "FIFO client order" · §2.4 "Simple Locks without Herd Effect" 의 `create(l + "/lock-", EPHEMERAL|SEQUENTIAL)` · `exists(p, true)`) · Kleppmann 2016(효율 대 정확성 · HBase · 토큰 33 / 34 · "you can use the zxid or the znode version number as fencing token") · antirez "Is Redlock safe?"(고유 값으로 "Check and Set" · 토큰 순서가 작업 순서와 같지 않을 수 있다 · "switch to the monotonic time API … I'll implement this in the next weeks" · 과반을 얻은 뒤 "check again" · 자동 해제 락 모두의 문제라는 말) · redis.io Distributed Locks(오늘도 "You should implement fencing tokens." · "Redis is not using monotonic clock for TTL expiration mechanism." · "a wall-clock shift may result in a lock being acquired by more than one process" · `SET resource_name my_random_value NX PX 30000`) · etcd v3.6.5 `client/v3/concurrency/mutex.go`(`tryAcquire` 의 `Compare(CreateRevision(m.myKey), "=", 0)` · 이미 있으면 그 키의 `CreateRevision` 을 다시 씀 · `waitDeletes(ctx, client, m.pfx, m.myRev-1)` · `IsOwner` · `Unlock` 의 `Delete(ctx, m.myKey)`) · `session.go`(`defaultSessionTTL = 60`) · `etcdctl/README.md`(`ETCD_LOCK_KEY` · `ETCD_LOCK_REV`) · ZooKeeper 3.9.3 Programmer's Guide 의 Stat(`czxid` · `version` = "The number of changes to the data of this znode") · MIT 6.5840 Spring 2026 L9 노트("a ZK read may not see latest completed writes!" · 세션이 끝나면 "deletes session's ephemeral znodes *and* ignores further requests from that session") · 일정표(LEC 9 = Zookeeper).
+
+다시 계산한 것(모두 글과 같음): 실험의 만료 시각(2672 − 142 = 2530 ms · 2238 − 142 = 2096 ms → "약 2 ~ 2.5초") · 멈춤 3.5초(151 → 3694 · 3664).
+
+열지 않은 출처(의심은 없다): DDIA 1판 8 · 9장(책).
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 13-distributed-id-generation
+
+본 것: `2-summary.md` 346줄 · `1-question.md` 19줄 · `3-answer.md` 84줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:17` | 사실 | "(k-sorted, 목표 1초 이내)" → "(k-sorted — 1초 안을 약속하고 수십 ms를 노린다고 적는다: "we're promising 1s, but shooting for 10's of ms")" | Snowflake README(snowflake-2010 브랜치): "k-sorted … within a reasonable bound (we're promising 1s, but shooting for 10's of ms)" <https://github.com/twitter-archive/snowflake/tree/snowflake-2010> — 1초는 약속한 범위이고 목표는 수십 ms 다 | 고침 |
+| `2-summary.md:55` | 이해 | "재시작하면 -1로 돌아간다(실험 2)." → "…(실험 1의 2번 출력)." | "실험 2"는 PostgreSQL 인덱스 실험이다. 재시작 뒤의 역행은 실험 1 의 출력 "== 2. 시계 역행"에 있고, 같은 글의 다른 곳은 이것을 "실험 1-2"라 부른다 | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): Snowflake README(Cassandra 에 순차 ID 기능이 없음 · "minimum 10k ids per second per process" · "Uncoordinated" · "Directly Sortable" · "under 64bits" · "custom epoch gives us 69 years" · "configured machine id - 10 bits - gives us up to 1024 machines" · NTP 와 "run in a mode where ntp won't move the clock backwards") · `IdWorker.scala`(`twepoch = 1288834974657L` · `workerIdBits = 5L` · `datacenterIdBits = 5L` · `sequenceBits = 12L` · `lastTimestamp = -1L` · `InvalidSystemClock("Clock moved backwards. …")` · `tilNextMillis`) · RFC 9562(§5.7 · §6.2 의 Method 1 ~ 3 과 "Monotonic Error Checking" 의 "MAY reuse the previous timestamp and increment the previous counter method" · §6.3 "stable storage … last known timestamp" · §6.4 "Implementations that choose to leverage an embedded node id SHOULD utilize UUIDv8" · "remaining 74 bits") · PostgreSQL `uuid.c`(REL_18_STABLE: "Replace Leftmost Random Bits with Increased Clock Precision (Method 3)" · "at least SUBMS_MINIMAL_STEP greater than the previous returned timestamp (on this backend)") · PostgreSQL 18 문서 9.14 UUID Functions · CREATE SEQUENCE 의 Notes("lost when that session ends, resulting in "holes"" · "might be generated out of sequence when all the sessions are considered") · jakartaee/persistence `SequenceGenerator`(`int allocationSize() default 50;`).
+
+다시 계산한 것(모두 글과 같음): twepoch = 2010-11-04 01:42:54 UTC · 2^41 ms = 69.7년(365일 기준) · 소진 시각 2080-07-10 17:30:30 UTC · 실험 출력의 ID 넷(`2102038474650710016` · `…714112` · `2102038470456504320` · `2102038470447992832`) · 2^31 ms = 24.9일 · 블록 실험(A 가 1 ~ 100 · 201 ~ 300 · 401 ~ 450 을 쓰고 451 ~ 500 을 버림 · 재시작 뒤 601 · Redis 700 · 앞보다 작은 id 249 − 2 = 247) · Node 18 로 `JSON.parse` 의 끝자리(…017 → …000)를 다시 돌려 같음.
+
+돌리지 못한 것: `UuidV7` Java 예(읽어서 대조 — 같은 ms 에서는 카운터가 늘고, 넘치면 시각을 한 칸 밀어 `msb` 가 늘 커진다) · `Snow.java` · `pk.sql`.
+
+열지 않은 출처(의심은 없다): DDIA 1판 9장(책).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 14-two-phase-commit
+
+본 것: `2-summary.md` 324줄 · `1-question.md` 19줄 · `3-answer.md` 82줄. 문제 없음(고친 곳 없음).
+
+| 파일:줄 | 갈래 | 본 것 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:173` · `:319` | 사실 | MySQL 8.4 매뉴얼의 절 번호 "15.3.8.1" 과 `XA RECOVER` 의 설명 | 2026-12-23 에 <https://dev.mysql.com/doc/refman/8.4/en/xa-statements.html> 을 두 번 받았으나 두 번 다 "Technical Difficulties" 쪽만 왔다. 글을 의심할 까닭은 없다 | 확인하지 못함 |
+
+출처로 맞춰 본 것(모두 글과 같음): MIT 6.5840 Spring 2026 L11 노트("strong strict two-phase locking" · TID · "Neither A nor B can commit unless they both agreed." · PREPARE 전의 크래시는 잊어도 됨 · YES 뒤에는 디스크에 락과 임시 변경까지 · "TC must write COMMIT to disk before sending COMMIT msgs" · "Participants must filter out duplicate COMMITs (using TID)" · TC 의 타임아웃 중단 · "if B voted YES, it must "block": wait for TC decision." · "usually used only in a single small domain / not between banks, not between airlines, not over wide area" · "Raft and two-phase commit solve different problems!" · "2PC does not help availability" · "The TC and servers should each be replicated with Raft" · "Spanner uses this arrangement") · 일정표(LEC 11 = Distributed Transactions · LEC 12 = Spanner) · PostgreSQL 17 `PREPARE TRANSACTION` 의 Caution(VACUUM · wraparound · 락 유지 · `max_prepared_transactions` 를 0 으로) · 19.4 Resource Consumption("zero (which is the default)" · "at least as large as max_connections") · KIP-939(오늘도 `Current state: "Accepted"`) · kafka-clients 4.1.0 `KafkaProducer.java`(공개 트랜잭션 메서드 다섯뿐) · `ProducerConfig.java`(`transaction.two.phase.commit.enable`) · `PreparedTxnState.java` 가 4.1.0 에 있음. 오늘의 최신 태그 4.4.0 의 `KafkaProducer.java` 에도 `prepareTransaction()` 이 없어, 4.1 을 기준으로 적은 글의 말이 지금도 뒤집히지 않는다.
+
+다시 계산한 것(모두 글과 같음): 잔액의 흐름(tx-1 뒤 900 / 1100 → tx-2 중단으로 그대로 → tx-3 커밋으로 800 / 1200).
+
+열지 않은 출처(의심은 없다): DDIA 1판 9장(책) · Mohan 외 1986 의 원문.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 15-saga
+
+본 것: `2-summary.md` 251줄 · `1-question.md` 18줄 · `3-answer.md` 72줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:38` (새 줄) | 질문정답 | (없음) → "Azure "Saga" 패턴은 이때 생기는 이상 현상을 lost update(한 사가가 다른 사가의 변경을 덮어씀)·dirty read(다른 사가가 아직 끝내지 않은 변경을 읽음) 등으로 부르고, 대응책으로 semantic lock·commutative updates·pessimistic view(값 갱신이 재시도 트랜잭션에서 일어나도록 걸음 순서를 바꾼다)·reread values를 든다." | 질문 9 가 이상 현상 둘과 대응책의 짝을 묻는데 "dirty read"와 "pessimistic view"가 정답과 근거 목록에만 있었다. Azure "Saga" 패턴: "Lost updates: When one saga modifies data without considering changes made by another saga" · "Dirty reads: When a saga or transaction reads data that another saga has modified, but the modification isn't complete." · "Pessimistic view: Reorder the sequence of the saga so that data updates occur in retryable transactions to eliminate dirty reads." <https://learn.microsoft.com/en-us/azure/architecture/patterns/saga> | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): Garcia-Molina · Salem 1987(초록의 LLT 와 "interleaved" · 1절의 좌석 예 "C_i cannot simply store in the database the number of seats that existed when T_i ran because other transactions could have run between …" · 보장 `T1..Tn` 또는 `T1..Tj, Cj..C1` · 순방향 복구의 "a reliable copy of the code for all missing transactions plus a save-point" · 6절 "OTHER ERRORS" 의 "the system is stuck it cannot abort the transaction nor can it complete it") · microservices.io Saga("Lack of automatic rollback" · "Lack of isolation (the "I" in ACID)") · Azure "Compensating Transaction"("this approach can overwrite changes from other concurrent application instances" · "might not need to undo the work in the exact reverse order" · "perform some undo steps in parallel" · "can fail") · Azure "Saga"(compensable · pivot · retryable 의 뜻 · 이상 현상 셋 · 대응책 다섯) · 원본 `ops-patterns/08-saga` 의 「설계 — 걸음과 보상이 지켜야 할 계약」과 장애 2번 · `23-orchestration-vs-choreography` 의 주문 100건 실험.
+
+다시 계산한 것(모두 글과 같음): 재고의 기대값(1000 − 140 = 860) · 보상 없음(1000 − 200 = 800 · `CAPTURED` 200) · 중복 보상(860 + 60 = 920) · 실패 비율(끝자리 0 · 1 · 2 → 200 가운데 60).
+
+열지 않은 출처(의심은 없다): Richardson 『Microservices Patterns』 4장(책).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 03 의 합
+
+사실 2 · 질문정답 2 · 낡음 0 · 이해 1 · 문장 1 · 제안 0 · 확인하지 못함 1. 질문의 글(`1-question.md`)과 정답 글은 고치지 않았다(고친 여섯 곳은 모두 정리 글). 제목 줄 · 질문과 정답의 번호와 수(10 · 10 · 10 · 10 · 9) · 파일 목록은 다섯 주제 모두 `origin/main` 과 같다.
+
+### 다른 영역에 알릴 것(묶음 03)
+
+- 없다. Snowflake README 의 k-sorted 범위는 `cs/api-design/29-api-incidents` 에도 나오는데 거기는 원문 그대로("we're promising 1s, but shooting for 10's of ms") 적혀 있다.
+
+### 다음 묶음이 알아야 할 것(묶음 03)
+
+- 이 다섯에서도 따옴표와 수는 거의 다 출처와 맞았다. 나온 결함은 **여러 가정을 한 괄호에 줄이다 뜻이 틀어진 요약**(Redlock 의 시간 가정) · **약속과 목표를 뒤섞은 한 낱말**("목표 1초") · **질문이 까닭이나 이름을 묻는데 정답과 근거 목록에만 있는 것**(둘) · **실험 번호의 가리킴**("실험 2" ↔ "실험 1 의 2번 출력")이었다. 질문마다 정리 글의 본문(근거 목록 말고)에서 답의 자리를 찾아본다.
+- `dev.mysql.com` 은 이날 `curl` 에 "Technical Difficulties" 쪽만 돌려주었다 — MySQL 매뉴얼을 근거로 든 주제는 다시 받아 본다. 이 환경에는 `javac` 가 없어 Java 예는 읽어서만 대조한다.
+- 받아 둔 원문에 더한 것: ZooKeeper 논문 · Kleppmann 과 antirez 의 락 글 · redis.io 의 락 문서 · RFC 9562 · Snowflake README 와 `IdWorker.scala` · PostgreSQL `uuid.c` · 6.5840 의 2PC · ZooKeeper 노트와 일정표 · Sagas 논문 · Azure 의 두 패턴 · Kafka 4.1.0 / 4.4.0 `KafkaProducer.java` — 뒤 묶음(16 outbox · 23 · 28)에서 다시 쓸 수 있다.
