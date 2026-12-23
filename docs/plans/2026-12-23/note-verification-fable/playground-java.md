@@ -108,3 +108,115 @@
 - 이 갈래의 글은 원본 예제 하나를 풀어 쓴 꼴이라 틀림이 적다. 되풀이될 만한 결함의 꼴: ① 원본 주석의 낱말을 그대로 옮긴 용어 풀이(qualified 를 "정규화된") ② 정답의 제목이 본문보다 넓게 단정함(예제 그대로는 일어나지 않는 일) ③ "원본의 출력 주석에서 빠진 줄"의 수 ④ "6번 절" 처럼 원본 코드의 주석 번호를 정리 글의 절 번호처럼 가리킴 ⑤ 주어와 목적어가 뒤바뀐 "A 는 B 만 돌려준다".
 - "원본 예제의 조각 … 원본 그대로 싣는다:" 문장은 이 갈래의 다른 주제 여럿에 같은 꼴로 있다(이번에는 맡은 주제의 한 곳만 다듬었다).
 - JDK 21 이 있으면 정답 코드를 정답 글에서 뽑아 그대로 돌릴 수 있다 — 예상 출력 · "컴파일 에러" 서술 · 경계 질문의 답을 모두 실행으로 확인할 수 있었다.
+
+## 묶음 02 (2026-12-24) — data-processing 03 · 05 · 06 · 07 · design-patterns 06
+
+대조한 출처(모두 2026-12-24 에 받음 — 받은 원문은 저장소에 싣지 않았다):
+
+| 출처 | 받은 파일 | 대조한 것 |
+|---|---|---|
+| OpenCSV 5.9 의 소스 jar(Maven Central) <https://repo1.maven.org/maven2/com/opencsv/opencsv/5.9/opencsv-5.9-sources.jar> | `opencsv-5.9-sources.jar` | `CSVParserBuilder.withIgnoreLeadingWhiteSpace` 의 문서 "if true, white space in front of a quote in a field is ignored" · `ICSVParser.DEFAULT_IGNORE_LEADING_WHITESPACE = true` · `CsvToBeanBuilder.build()` 의 `if (csvReader != null) { bean.setCsvReader(csvReader); } else { CSVParser parser = buildParser(); …` · `AbstractMappingStrategy.createBean()` 의 `T rootBean = type.newInstance();` · `CsvDataTypeMismatchException extends CsvFieldAssignmentException`(이것이 `extends CsvException`) · `CsvToBean<T> implements Iterable<T>` · `FieldAccess` 의 setter 찾기 · `HeaderColumnNameMappingStrategy` 의 `toUpperCase()` |
+| Jakarta XML Binding API 4.0.0 의 소스 jar <https://repo1.maven.org/maven2/jakarta/xml/bind/jakarta.xml.bind-api/4.0.0/jakarta.xml.bind-api-4.0.0-sources.jar> | `jakarta.xml.bind-api-4.0.0-sources.jar` | `XmlAccessType.PUBLIC_MEMBER` — "Every public getter/setter pair and every public field will be automatically bound to XML, unless annotated by XmlTransient" · `XmlType` — "a class must either have a public no-arg constructor or a static no-arg factory method" · `XmlValue` — "At most one field or property can be annotated with the …" |
+| JEP 320 <https://openjdk.org/jeps/320> | `jep320.html` | Release 11 · 지운 모듈에 `java.xml.bind (JAXB)` |
+| Apache POI `poi-ooxml` 5.2.5 · 5.3.0 · 5.5.1 의 소스 jar <https://repo1.maven.org/maven2/org/apache/poi/poi-ooxml/> | `poi-ooxml-<판>-sources.jar` | `SXSSFWorkbook.close()` — 5.2.5 에는 `dispose()` 호출이 없고, 5.3.0 · 5.5.1 에는 "// Dispose of any temporary files backing this workbook on disk" 아래 `dispose();` 가 있다 · `dispose()` 의 문서(5.3.0 ~) "@deprecated use close() to close the workbook instead which also disposes of the temporary files" · `StylesTable.MAXIMUM_STYLE_ID = SpreadsheetVersion.EXCEL2007.getMaxCellStyles()` |
+| Apache POI 변경 기록 <https://poi.apache.org/changes.html> | `poi-changes.html` | "68183 SXSSF SXSSFWorkbook now removes temp files when closed - removing need for a separate dispose call" |
+
+돌려 본 것(JDK 21.0.5 · 의존성은 글에 적힌 판 — `jakarta.xml.bind-api` 4.0.0 + `jaxb-runtime` 4.0.3 · `opencsv` 5.9 · `poi-ooxml` 5.2.5, POI 는 5.5.1 로도): 다섯 주제의 정답 코드 전부 · 정리 글의 최소 예제(`Note` · 템플릿 한 줄 · `ObjectAdapter` / `ClassAdapter`) · 퀴즈의 발췌 코드 · 경계 질문의 답. CSV 말고 네 주제는 정답 코드의 출력이 글의 예상과 같았다.
+
+### java-data-processing/03-xml-jaxb
+
+본 것: `2-summary.md` 333줄 · `1-question.md` 226줄 · `3-answer.md` 513줄.
+
+돌려서 맞춰 본 것: 정답 코드의 출력(도서 수 2 · 두 줄의 `Book{…}` · 3권 · `<book>` 셋 · 새 서점의 XML — 자식 요소의 차례 `title → author → price → year` · 들여쓰기 네 칸 · `standalone="yes"` 까지 글의 예상과 같음) · `Note` 최소 예제 · 기본 생성자가 없으면 `IllegalAnnotationsException`("인수가 없는 기본 생성자가 없습니다") · `@XmlValue` 둘이면 같은 예외("클래스당 하나만 허용") · XML 에 없는 요소의 필드는 기본 생성자가 남긴 값 그대로 · API jar 만 두면 실행 때 `JAXBException: Implementation of Jakarta XML Binding-API has not been found` · XML 선언 앞에 공백이 있으면 `UnmarshalException`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:110–111 · 247–249 · `3-answer.md`:73 | 사실 | "필드에 `@XmlElement` 를 붙이고 public getter 도 두면 같은 값이 두 번 매핑되는 문제가 생길 수 있다" → "… 같은 이름의 public getter/setter 쌍도 두면 같은 값이 두 번 매핑 대상으로 잡힌다" + 예제의 `Bookstore` 에서 `FIELD` 를 빼면 `JAXBContext.newInstance` 가 「같은 이름의 속성이 둘」 예외로 멈추고, getter 만 있는 `JaxbBook` 은 겹치지 않았다는 것 | `XmlAccessType.PUBLIC_MEMBER` 의 문서는 "getter/setter pair" 를 대상으로 든다. 돌려 보니(`jaxb-runtime` 4.0.3) 세 클래스에서 `@XmlAccessorType` 을 지우면 `Bookstore` 만 `IllegalAnnotationsException`("동일한 이름 "books" 을 사용하는 속성이 두 개")이고 `JaxbBook` · `BookPrice` 는 통과했다. getter 만 둔 `String` · `int` · `List` 필드도 통과(세 경우를 돌린 범위의 말이라 글에는 예제의 두 클래스로 한정해 적었다) | 고침 |
+| `1-question.md`:55 (질문 5) | 질문정답 | "필드 어노테이션과 public getter 가 함께 있을 때" 를 "public getter/setter 쌍이 함께 있을 때" 로 바꾸는 안 | getter 만으로는 겹치지 않는다(위). 정답과 정리 글을 쌍으로 맞췄고, 질문은 답이 달라지지 않아 그대로 뒀다 | 제안 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안 | 돌린 결과가 예상과 같았다. 글의 실행 기록이라 그대로 뒀다 | 제안 |
+
+"(확인 필요)" · "(추론)" 가운데 확인된 것(글의 표기는 그대로 뒀다): XML 에 없는 요소의 필드는 기본값 그대로(실행) · 기본 생성자의 예외 경로는 "static no-arg factory method"(`XmlType`) · 선언 앞 공백은 거부됨(실행) · Java 11 에서 제거(JEP 320).
+
+문장 다듬기: 1줄 — `3-answer.md`:87 "인터페이스는 있어 코드는 맞춰지지만" → "인터페이스는 있어 컴파일은 되지만".
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 2 · 확인하지 못함 0.
+
+### java-data-processing/05-csv-opencsv
+
+본 것: `2-summary.md` 325줄 · `1-question.md` 185줄 · `3-answer.md` 457줄.
+
+돌려서 맞춰 본 것: **정답 코드를 그대로 돌리면 끝까지 돌지 않는다** — `=== CsvToBean: CSV -> 객체 ===` 머리 줄 다음 `parse()` 에서 `CsvBeanIntrospectionException`(원인 `IllegalAccessException: … cannot access a member of class Employee with modifiers "public"`). `Employee` 를 `public class` 로 바꿔 따로 두면 끝까지 돌고, 그때의 출력은 글의 예상과 같다(퀴즈 1 · 2 · 3 의 줄 · 개발팀 `7167만원` · 부서 줄의 차례는 디자인팀 → 기획팀 → 개발팀으로 CSV 의 차례와 다름). 그 밖에: `CSVWriter` 는 기본으로 모든 값을 큰따옴표로 감쌈 · `writeNext(배열, false)` 는 필요한 값만 · 손으로 따옴표를 붙인 `"a"` 는 `"""a"""` · `StatefulBeanToCsv` 의 헤더는 `"부서","연봉","이름","입사년도","직급"`(이름순 · 영문 `column` 은 대문자로) · setter 가 없어도 필드에 값이 들어감 · 기본 생성자가 없으면 `CsvBeanIntrospectionException` · `for (Employee e : csvToBean)` 가능 · 열 차례를 바꾼 CSV 도 이름 매핑으로 맞게 읽힘.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:100 · 223–225 · `3-answer.md`:447 | 사실 | (없음) → Bean 클래스도 `public` 이어야 한다 · 원본처럼 `class Employee` 로 두면 opencsv 5.9 · JDK 21 에서 `parse()` 가 `CsvBeanIntrospectionException` 으로 멈추고, `public class` 로 따로 두면 끝까지 돈다 | 위 실행 · `AbstractMappingStrategy.createBean()` 이 `type.newInstance()` 를 그대로 부른다(접근 열기 없음). 정답 코드 · 시작 코드의 글은 원본을 옮긴 것이라 그대로 두고 풀이로 알렸다 | 고침 |
+| `2-summary.md`:102–103 · 254–258 | 사실 | "`withIgnoreLeadingWhiteSpace(true)` 는 셀 앞쪽 공백을 지운다" → "따옴표로 감싼 값에서 여는 따옴표 앞의 공백을 무시하게 하는 설정이다. 따옴표 없는 값의 앞 공백은 그대로 남는다" + 「어디서 틀리나 8」에 원본 주석과 다른 점 · 기본값 `true` · 빌더에 `CSVReader` 를 넘기면 쓰이지 않는다는 것 | `CSVParserBuilder` 의 문서 "white space in front of a quote in a field is ignored" · 기본값 상수 · `build()` 의 갈래(위 표). 돌려 보니 `  홍,  개,…` 의 앞 공백은 설정과 무관하게 남고, `   "홍"` 은 `Reader` 를 넘긴 빌더에서 `true` 면 `홍`, `false` 면 `   "홍`, `CSVReader` 를 넘긴 빌더에서는 두 값 모두 `홍` | 고침 |
+| `2-summary.md`:241 | 사실 | (원본 주석의 `CsvException` 만 적음) → opencsv 5.9 에서 `parse()` 가 던지는 것은 `RuntimeException` 이고 원인이 `CsvException` 의 하위 `CsvDataTypeMismatchException` 이다 — `catch (CsvException e)` 로는 잡히지 않는다 | 실행(`RuntimeException: Error parsing CSV line: 2` ← `CsvDataTypeMismatchException: Conversion of 칠천 to int failed`) · 소스의 상속 줄 | 고침 |
+| `3-answer.md`:20 | 질문정답 | "여섯 번째 호출에서 `null`" → "루프 조건의 여섯 번째 호출(헤더까지 세면 일곱 번째 `readNext()`)에서 `null`" | 정리 글 「동작 방식 (1)」의 그림은 "readNext() 7번째 → null" 로 센다 — 세는 기준이 달라 어긋나 보였다 | 고침 |
+| `3-answer.md`:67 | 이해 | "「어어디서 틀리나 2」" → "「어디서 틀리나 2」" | 깨진 가리킴 | 고침 |
+| `1-question.md` 의 시작 코드 · 정답 코드 · 원본 조각의 `class Employee` | 구조 | `public class Employee` 로 바꾸고 파일을 나누는 안(실습의 "확인 방법"에도 한 줄) | 지금의 시작 코드를 채워 돌리면 위 예외로 멈춘다. 원본(study-practice 의 기준 코드)과 같이 고쳐야 해서 이 묶음에서는 풀이로만 알렸다 | 제안 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안 | 위 실행 | 제안 |
+
+"(확인 필요)" 가운데 확인된 것(글의 표기는 그대로 뒀다): setter 가 없으면 필드에 직접 넣는다 · `StatefulBeanToCsv` 의 헤더는 대문자 · 이름순 · `CSVWriter` 는 기본으로 모든 값을 감싸고 `writeNext(배열, false)` 로 끈다 · `CsvToBean` 은 `Iterable`.
+
+문장 다듬기: 없음.
+
+갈래별 수: 사실 3 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### java-data-processing/06-excel-poi
+
+본 것: `2-summary.md` 372줄 · `1-question.md` 200줄 · `3-answer.md` 567줄.
+
+돌려서 맞춰 본 것(5.2.5): 정답 코드의 출력 — `행 수: 10`(글의 추론대로, 원본 주석의 11 이 아님) · 데이터 다섯 줄 · `  null	null	합계:	[수식:SUM(D4:D8)]	` · 평균 줄. 그 밖에: 같은 이름의 시트는 `IllegalArgumentException` · `=` 로 시작하는 수식은 `FormulaParseException` · 색만 주고 패턴을 안 주면 `getFillPattern()` 이 `NO_FILL` · `getLastCellNum()` 은 열 2 · 3 뿐일 때 4 · 빈 행이 낀 시트에서 `getLastRowNum()+1` 과 `getPhysicalNumberOfRows()` 가 다름 · POI 로 쓴 수식 셀의 저장된 값은 `0.0` 이고 `FormulaEvaluator` 로 계산하면 값이 나옴 · `#,##0` 셀은 값 `7500.0` · `DataFormatter` 로는 `7,500` · `createCellStyle()` 은 64,000 번째 다음에서 `IllegalStateException`("You can define up to 64000 style in a .xlsx Workbook") · SXSSF 에서 창 밖의 행은 `getRow(0)` 이 `null`, `createRow(0)` 은 `IllegalArgumentException`("already written to disk") · `dispose()` 없이 `close()` 만 하면 5.2.5 는 임시 파일이 남고 5.5.1 은 지워진다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:373–376 | 낡음 | "POI 버전에 따라 `SXSSFWorkbook.close()` 가 임시 파일을 지우는지가 다를 수 있다 — `dispose()` 를 명시적으로 부르는 편이 안전하다(확인 필요)" → 5.2.5 의 `close()` 는 지우지 않아 `dispose()` 를 따로 부른다 · 5.3.0 부터는 `close()` 가 안에서 `dispose()` 를 부르고 `dispose()` 는 deprecated — `try-with-resources` 만으로 정리된다 | 세 판의 `SXSSFWorkbook.java`(위 표) · 변경 기록의 68183 · 두 판으로 돌린 임시 파일의 수 | 고침 |
+| `2-summary.md`:202 · `3-answer.md`:98–99 | 낡음 | (없음) → "이것은 원본이 쓴 5.2.5 의 동작이다 — 5.3.0 부터는 `close()` 가 임시 파일도 함께 지운다" 한 줄씩(정답 10 의 근거에 「더 들어가면」 더함) | 위와 같음. 질문 10 은 원본 코드(5.2.5)의 까닭을 묻는 것이라 그대로 뒀다 | 고침 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안(퀴즈 3 의 "찍힐 것으로 본다" · 「어디서 틀리나 10」의 "(추론)"도) | 위 실행 | 제안 |
+| `2-summary.md`:309 | 구조 | "워크북당 `CellStyle` 64,000개 제한"의 "누가 보장하나"를 "POI 가 xlsx 의 한도로 둔 값(`SpreadsheetVersion.EXCEL2007`)"으로 적는 안 | `StylesTable.MAXIMUM_STYLE_ID` · 위 실행. 글이 "(확인 필요)"로 적고 있어 그대로 뒀다 | 제안 |
+
+"(확인 필요)" 가운데 확인된 것(글의 표기는 그대로 뒀다): 엑셀로 열지 않은 파일의 수식 셀에는 계산된 값이 없다(0.0) · `FormulaEvaluator` · `getCachedFormulaResultType()` · `DataFormatter.formatCellValue` · `getPhysicalNumberOfRows()` · 64,000 한도.
+
+문장 다듬기: 없음.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### java-data-processing/07-template-engine
+
+본 것: `2-summary.md` 346줄 · `1-question.md` 208줄 · `3-answer.md` 538줄.
+
+돌려서 맞춰 본 것: 정답 코드의 출력 전부(메일 · 태그 셋 카드의 `<li>{{.}}</li>` 세 줄 · 빈 카드) · 퀴즈 1(`할인 적용: 10%` · 빈 줄 · `총 금액: 1,479,000원` · 끝의 개행) · 퀴즈 2(`<ul><li>{{.}}</li><li>{{.}}</li></ul>`) · 퀴즈 3(`: 노트북`) · 퀴즈 4 · 정리 글의 한 줄 예제(`민수님 주문: [A1] [B2] (일반 회원)`) · 겹친 섹션은 `X{{#b}}YZ{{/a}}` · `{{#a}}in{{/zzz}}` 는 `in` · 값이 `"yes"` 면 두 섹션 모두 빈 문자열 · 항목 값 `"{{orderId}}"` 가 바깥 3패스에서 `ORD-1` 로 다시 바뀜 · `$5 \ x` 가 글자 그대로 · `quoteReplacement` 없이 `$5` 는 `IndexOutOfBoundsException: No group 5`, 끝의 `\` 는 `IllegalArgumentException` · 한글 키 `{{이름}}` 은 잡히지 않음 · `<script>` 가 그대로 나감.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:79 | 이해 | "상품 줄마다 이름 · 수량 · 가격이 빈 줄이 된다" → "상품 줄마다 이름 · 수량 · 가격 자리가 빈 채로 찍힌다(`  -  x 개 (원)`)" | 줄이 비는 것이 아니라 값의 자리만 빈다. 변수를 먼저 지운 템플릿을 엔진에 넣어 돌린 결과가 `  -  x 개 (원)` | 고침 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 넷 · "실행 결과" · "실행 검증" 표 · 「어디서 틀리나 2 · 6」의 "(추론)" | 구조 | "실행하지 않음" · "(추론)" 표기를 돌려 확인한 것으로 바꾸는 안 | 위 실행 | 제안 |
+
+문장 다듬기: 없음. 그 밖에는 문제 없음.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### java-design-patterns/06-adapter
+
+본 것: `2-summary.md` 300줄 · `1-question.md` 170줄 · `3-answer.md` 299줄.
+
+돌려서 맞춰 본 것: 정답 코드의 출력(레거시 → PayPal · `$37.5` 가 오차 없이 찍힘 — `50000 * 0.00075` 는 `37.5`) · 퀴즈 1(`50000원` · `true`) · 퀴즈 3(`NumberFormatException: For input string: "PP-1700000000000"` · 취소 줄 없음) · PayPal 의 `refund` 는 늘 `true` · 정리 글의 `ObjectAdapter` · `ClassAdapter` 최소 예제 · `Arrays.asList` 의 `set` 은 배열도 바꾸고 `add` · `remove` 는 `UnsupportedOperationException`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:287 | 이해 | "두 Adaptee 클래스는 한 줄도 고치지 않는다 — 고칠 것은 어댑터와 클라이언트뿐이다" → "… — 시작 코드에서 채워 넣을 곳은 Target · 어댑터 · 클라이언트뿐이다" | "클라이언트를 고친다"로 읽히면 "새 시스템이 와도 클라이언트는 그대로"(정답 4 · 핵심 문장 2)와 어긋난다. 실습의 시작 코드에서 `TODO` 가 있는 곳은 `PaymentProcessor` · 두 어댑터 · `processOrder` · `main` 이다 | 고침 |
+| `2-summary.md`:5 · 249 · `3-answer.md`:46 · "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기와 `$37.5` 의 "(확인 필요)"를 돌려 확인한 것으로 바꾸는 안 | 위 실행 | 제안 |
+
+"(확인 필요)" 가운데 확인된 것(글의 표기는 그대로 뒀다): `Arrays.asList` 의 고정 크기 · `set` 이 배열에 비침.
+
+문장 다듬기: 없음. 그 밖에는 문제 없음.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 02 의 합과 다음 묶음에 알릴 것
+
+- 합: 본 줄 5,039 · 사실 4 · 질문정답 1 · 낡음 2 · 이해 3 · 문장 1 · 구조 제안 8 · 확인하지 못함 0.
+- 바깥 라이브러리를 쓰는 주제는 글에 적힌 판의 jar 를 받아 정답 코드를 그대로 돌려야 한다 — 읽어서는 보이지 않는 결함이 나왔다(공개가 아닌 Bean 클래스에서 OpenCSV 가 멈춤). 같은 파일에 `class X` 로 둔 Bean 을 리플렉션 라이브러리에 넘기는 예제가 이 갈래에 더 있을 수 있다.
+- 되풀이될 만한 결함의 꼴: ① 원본 주석이 설정의 뜻을 넓게 적음(`withIgnoreLeadingWhiteSpace` = "앞 공백 제거") ② 원본 주석의 예외 이름이 실제로 던져지는 타입의 부모 ③ 원본이 고른 판 뒤에 바뀐 동작(POI 5.3.0 의 `close()`) — 소스 jar 를 두 판 받아 견주면 바로 갈린다 ④ "getter" 라고만 적었지만 실제 조건은 getter/setter 쌍.
+- 소스 jar 는 Maven Central 의 `<아티팩트>-<판>-sources.jar` 로 받는다(문서 사이트의 판별 경로는 막혀 있었다).
