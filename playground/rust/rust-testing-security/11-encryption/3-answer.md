@@ -31,7 +31,7 @@
 **왜 그런가**
 장난감 `decrypt` 가 `Err` 를 내는 경우는 데이터가 `nonce_len` 보다 짧을 때뿐이다.
 35바이트 ≥ 12 이므로 언제나 `Ok` 다.
-키가 다르면 시작 상태가 달라져 키스트림이 통째로 바뀌고, 그 키스트림으로 XOR 한 결과는 원래 평문이 아니다.
+키가 다르면 대개 시작 상태가 달라져 키스트림이 통째로 바뀌고, 그 키스트림으로 XOR 한 결과는 원래 평문이 아니다.
 인증이 없으니 「틀렸다」는 것을 알릴 길이 없다.
 근거: 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 5」.
 
@@ -110,7 +110,7 @@ GCM 은 인증된 암호화(AEAD)라 암호화와 함께 변조 감지까지 한
 | `cipher.decrypt(&encrypted, nonce_len)` | `cipher.decrypt(&nonce, ciphertext.as_ref())?` |
 
 차이는 키 · nonce 를 CSPRNG(`OsRng`)으로 만든다는 점과, `encrypt` · `decrypt` 가 `?` 로 실패를 전한다는 점이다.
-위 호출 꼴은 원본이 적은 `aes-gcm` 0.10 의 것이다 — 0.11 부터는 `Key::<Aes256Gcm>::generate()` · `Nonce::generate()` 로 만든다(2-summary 「동작 방식 (6)」).
+위 호출 꼴은 원본이 적은 `aes-gcm` 0.10 의 것이다 — 0.11 부터는 `Key::<Aes256Gcm>::generate()` · `Nonce::generate()` 로 만든다(`aead::Generate` 를 가져와야 한다 — 2-summary 「동작 방식 (6)」).
 근거: 2-summary 「동작 방식 (6)」 · 「언제 쓰고 언제 안 쓰나」.
 
 ## 실습 정답

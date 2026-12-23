@@ -839,3 +839,16 @@
 - 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 번호 붙은 줄(질문과 요구 조건)이 고치기 전과 글자까지 같음 · 정답 수(10 · 10 · 10 · 9 · 10) 같음 · 파일 목록 같음 · `metadata.md` 는 고치지 않음. `1-question.md` 는 `10-password-hashing` 의 실습 「확인 방법」 한 곳만 고쳤다(번호 붙은 질문은 그대로).
 - 다른 글에 알릴 것: `argon2` · `aes-gcm` · `password-hash` 의 2026 년 큰 판 올림(0.6 · 0.11 · 0.6)으로 `SaltString::generate(&mut OsRng)` · `Aes256Gcm::generate_nonce(&mut OsRng)` 꼴이 지어지지 않는다 — 같은 꼴을 적은 다른 갈래의 글(`rust-practical` 의 인증 · 보안 주제, `languages/rust` 의 암호 예)이 있으면 같이 볼 만하다.
 - 이 갈래에서 되풀이되는 꼴(묶음 01 ~ 05 에 더해): ⑰ 원본이 손으로 만든 난수 · 해시가 실제로는 뜻한 대로 움직이지 않는다(2^64 LCG 의 아래 비트는 주기가 짧아 `% 4` 가 되풀이 · 손으로 만든 라운드 식은 256 라운드부터 입력과 무관한 값) — 「예상」 줄을 추론으로 두지 말고 돌려서, 주석이 말하는 의도와 실제 출력을 따로 적는다. ⑱ 정답의 제목이 틀린 예상 값을 담은 경우 — 제목은 두고 바로 아래에 실제 결과를 적은 뒤 제안으로 남긴다. ⑲ 원본이 문자열로 찍는 `use` 줄이 그 판에서도 모자라다(트레이트를 가져오지 않았거나 기능을 켜지 않았다) — 원본 꼴 그대로 한 번, 고친 꼴로 한 번 짓는다. ⑳ 원본의 대안 표가 이름만 적어(`OnceCell`) 표준 라이브러리의 같은 이름과 뜻이 갈린다 — 표의 이름을 그 자리에 실제로 써 본다.
+
+### 묶음 06 의 교차 대조
+
+사실 · 질문정답 · 낡음으로 고친 것을 모두 출처를 새로 받고 rustc 1.92.0 · proptest 1.12.0 · argon2 0.5.3 과 0.6.0 · aes-gcm 0.10.3 과 0.11.1 로 다시 돌려 대조했다. 퀴즈 2 의 해시는 라운드 수마다 무작위 입력 5000 가지로 다시 돌렸다(128 라운드까지 모두 다르고, 160 라운드부터 모두 같다). 아래 여섯을 바로잡았고, 나머지는 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `14-input-sanitization/2-summary.md`:284 · 326 | 사실 | "PostgreSQL 은 `E'…'` 문자열에서만 백슬래시를 읽는다" → 보통의 `'…'` 와 C 식 이스케이프로 한정하고, 빠진 한정어 "설정마다" 를 되살림 | PostgreSQL 19 문서 4.1.2.3절 — `U&'…'` 도 "writing a backslash followed by the four-digit hexadecimal code point number" · 18 문서 4.1.2.2절 "If the configuration parameter standard_conforming_strings is off, then PostgreSQL recognizes backslash escapes in both regular and escape string constants." · 19 릴리스 노트 "Force standard_conforming_strings to always be on" | 고침 |
+| `10-password-hashing/3-answer.md`:39 ~ 40 | 질문정답 | "해시 부분도 달라" 바로 다음 줄이 "해시 부분은 같다" 로 어긋남 → 제대로 된 해시와 이 예제를 나눠 적음 | 돌림 — 두 문자열의 해시 부분이 모두 `f7` 32번 | 고침 |
+| `10-password-hashing/1-question.md`:192 ~ 193 | 질문정답 | 실습의 확인 방법이 퀴즈 2 의 답(`"wrong"` 도 `true`)을 드러냄 → 3-answer 퀴즈 2 의 실행 결과와 견주라고만 적음 | 논리(번호 붙은 질문은 그대로) | 고침 |
+| `11-encryption/2-summary.md`:205 · `3-answer.md`:113 | 낡음 | 0.11 의 `generate()` 꼴에 `aead::Generate` 를 가져와야 한다는 말을 더함 | 돌림(0.11.1) — 가져오지 않으면 E0599, 가져오면 암호문 39바이트 | 고침 |
+| `11-encryption/3-answer.md`:34 | 사실 | "키가 다르면 시작 상태가 달라져" → "대개" 를 붙임(정리 글의 고친 문장과 맞춤) | 돌림 — 끝 두 바이트가 `[1, 0]` 과 `[0, 37]` 인 키의 결과가 같음 | 고침 |
+| `15-unsafe-audit/2-summary.md`:253 | 사실 | `undocumented_unsafe_blocks` 가 늘 알리는 듯한 문장 → `restriction` 묶음이라 켜야 한다는 말을 더함 | `clippy_lints/src/undocumented_unsafe_blocks.rs` `pub UNDOCUMENTED_UNSAFE_BLOCKS, restriction,` | 고침 |

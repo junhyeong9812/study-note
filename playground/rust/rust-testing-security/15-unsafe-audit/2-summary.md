@@ -250,7 +250,7 @@ fn first(b: &Bytes) -> Option<u8> {
 원본 팁: 「모든 unsafe 블록에 `// SAFETY:` 주석을 달아 불변량을 명시한다」.
 주석이 없으면 감사하는 사람이 조건을 거꾸로 추리해야 한다.
 원본 예제에서는 `get_unchecked` 정의 위에도 `// SAFETY: caller는 …` 를 달았다.
-**원본의 주장 → 왜 의심스러운가**: 정의 쪽 조건은 「호출자가 지킬 계약」이라 `raw_utils` 처럼 `/// # Safety` 문서 절로 적는 편이 문서에 드러나고 일관된다. `// SAFETY:` 는 보통 「이 블록에서 왜 지켜졌나」를 적는 자리로 쓴다. Clippy 의 두 린트가 이 나눔을 그대로 따른다 — `missing_safety_doc` 은 공개된 `unsafe fn` 의 문서에 `# Safety` 절이 없으면 알리고, `undocumented_unsafe_blocks` 는 `unsafe` 블록 바로 앞에 `// SAFETY:` 주석이 없으면 알린다.
+**원본의 주장 → 왜 의심스러운가**: 정의 쪽 조건은 「호출자가 지킬 계약」이라 `raw_utils` 처럼 `/// # Safety` 문서 절로 적는 편이 문서에 드러나고 일관된다. `// SAFETY:` 는 보통 「이 블록에서 왜 지켜졌나」를 적는 자리로 쓴다. Clippy 의 두 린트가 이 나눔을 그대로 따른다 — `missing_safety_doc` 은 공개된 `unsafe fn` 의 문서에 `# Safety` 절이 없으면 알리고, `undocumented_unsafe_blocks` 는 `unsafe` 블록 바로 앞에 `// SAFETY:` 주석이 없으면 알린다(이쪽은 `restriction` 묶음이라 켜야 움직인다).
 
 ### 4. debug_assert! 를 안전망으로 믿는다
 원본 규칙 3 은 「debug_assert! 로 불변량 검증」이다.

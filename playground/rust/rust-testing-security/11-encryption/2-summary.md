@@ -202,7 +202,7 @@ Cargo.toml: aes-gcm = "0.10"
 - 복호화가 실패할 수 있다는 점이 장난감 `decrypt`(언제나 `Ok`)와 다르다 — GCM 이 변조를 감지하기 때문이다.
 - 예제는 이 코드를 실행하지 않고 `println!` 으로 글자만 찍는다.
 - 실제로 `aes-gcm` 0.10.3 으로 지어 보면 원본의 `use` 줄만으로는 `generate_nonce` 를 찾지 못한다(E0599) — 이 함수는 `AeadCore` 트레이트의 것이라 `use aes_gcm::aead::AeadCore;` 를 더해야 한다. 더하면 23바이트 평문의 암호문이 39바이트로 나온다(인증 태그 16바이트가 붙는다).
-- 이 호출 꼴은 0.10 의 것이다. 0.11(2026-06)부터는 `OsRng` 를 넘기지 않고 `Key::<Aes256Gcm>::generate()` · `Nonce::generate()` 로 만든다(`getrandom` 기능 — 기본으로 켜져 있다). `generate_nonce` 는 없어졌고 `generate_key` 는 deprecated 경고가 난다(0.11.1 로 확인).
+- 이 호출 꼴은 0.10 의 것이다. 0.11(2026-06)부터는 `OsRng` 를 넘기지 않고 `Key::<Aes256Gcm>::generate()` · `Nonce::generate()` 로 만든다(`getrandom` 기능 — 기본으로 켜져 있다). 이때도 트레이트를 가져와야 한다 — `use aes_gcm::aead::Generate;` 가 없으면 E0599 다. `generate_nonce` 는 없어졌고 `generate_key` 는 deprecated 경고가 난다(0.11.1 로 확인).
 
 ## 문법 — 형태와 규칙
 
