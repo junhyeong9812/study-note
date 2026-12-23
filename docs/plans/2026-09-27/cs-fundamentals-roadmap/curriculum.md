@@ -494,6 +494,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 28-containers-namespaces-cgroups | namespace·cgroup·이미지 레이어 | 13, 08 | 컨테이너가 호스트 코어 수를 보고 스레드풀 과다; CPU throttling; PID 1 시그널 미전달 | 계층형 cgroup 트리, 유니온 FS | `namespaces(7)` · `cgroups(7)` | 필수 | 신규 |
 | 40-users-permissions-and-capabilities | UID/GID·권한 비트·umask·setuid·sudo·capability·no_new_privs·seccomp·LSM — 장치의 정의(읽는 자리: 21 뒤 · 22 앞) | 01, 04, 21 | root에서 일반 사용자로 바꾼 서비스가 80번 포트에서 `BindException: Permission denied`; 컨테이너에서 `sudo`가 "no new privileges"로 실패; 파일 권한은 맞는데 위쪽 디렉터리의 `x`가 없어 `EACCES` | 비트마스크, 집합 연산(capability 변환식), 첫 일치 규칙 | `credentials(7)` · `capabilities(7)` · `seccomp(2)` · OSTEP 55 | 필수 | 신규 |
 | 31-os-observability-tools | top·vmstat·iostat·strace·perf·/proc, USE 방법론 | 02 | load average를 CPU 사용률로 오해(D 상태 I/O 대기 포함) | 샘플링 프로파일러 | Gregg 『Systems Performance』 2판 2장 [?] | 권장 | 신규 |
+| 42-ebpf-and-dynamic-tracing | eBPF와 동적 추적: 적재·검증기·JIT·훅(kprobe·tracepoint)·맵과 링 버퍼·BTF·`bpftrace` 한 줄·관측 밖의 쓰임(XDP·LSM·sched_ext) — 장치까지(읽는 자리: 31 뒤 · 32 앞) | 02, 03, 31 | 커널을 올린 뒤 kprobe 스크립트가 함수를 못 찾거나 인라인으로 0건; 검증기가 `invalid mem access`로 적재 거부; 버퍼·맵이 차서 이벤트와 키가 조용히 빠짐; 일반 사용자·컨테이너에서 `Operation not permitted`; 뜨거운 경로에 와일드카드로 붙여 sys CPU 급등 | 해시 맵, 링 버퍼(쓰는 쪽 여럿·읽는 쪽 하나), 제어 흐름 그래프 DFS, 상태 공간 탐색과 가지치기 | `bpf(2)` · `bpf-helpers(7)` · RFC 9669 · 커널 문서 bpf/verifier · trace/kprobes · bpftrace 매뉴얼 | 권장 | 신규 |
 
 ### 5.6 영역 마감
 

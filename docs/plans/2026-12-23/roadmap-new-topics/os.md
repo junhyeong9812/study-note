@@ -300,3 +300,67 @@
 "확인하지 못한 것" 가운데 둘은 풀렸다. 스크립트의 bash는 명령이 SIGINT로 죽으면 자기도 SIGINT로 끝났고, 명령이 SIGINT를 처리하고 정상으로 끝나면 다음 줄로 넘어갔다(pty에서 확인). Node의 `detached: true`로 띄운 자식은 PID · PGID · SID가 같았고 음수 PID로 보낸 SIGTERM에 끝났다.
 
 남은 약한 곳: 실제 SSH 접속의 끊김 · `KillUserProcesses=yes`에서의 로그아웃 · 고아가 된 그룹에 가는 SIGHUP은 문서로만 보았다. 장애 시나리오의 "흔한 까닭"에는 빈도의 근거가 없다.
+
+## 42-ebpf-and-dynamic-tracing — eBPF와 동적 추적 (2026-12-24)
+
+### 범위
+
+- eBPF 프로그램이 커널에서 돌기까지(`bpf(2)` · 적재 · 검증 · JIT · 붙이기 · fd의 수명), 바이트코드(레지스터 · 명령 크기 · helper 호출), 검증기(두 단계 · 레지스터의 종류 추적 · 널 검사 · 100만 명령 상한 · 512바이트 스택 · 뒤로 뛰는 분기와 `CAP_BPF` · 가지치기), 훅(kprobe · kretprobe · tracepoint의 동작과 맞바꿈 · fentry/uprobe/USDT는 이름만), 맵과 링 버퍼(커널 안 집계 · `max_entries`와 `E2BIG` · perf 버퍼와 BPF 링 버퍼), helper와 BTF · CO-RE, 권한(`unprivileged_bpf_disabled` · `CAP_BPF` · `CAP_PERFMON` · lockdown), `bpftrace` 한 줄 읽기, 관측 밖의 쓰임(XDP · tc · LSM · sched_ext)을 표 하나로.
+- 장치까지만 썼다. 운영에서 늘 켜 두는 프로파일링의 설계는 싣지 않았다(목록의 메모 — `reliability` 쪽 주제의 몫).
+- 읽는 자리는 31 뒤, 32 앞이다. 폴더 번호는 42라 커리큘럼의 5.5 소절에서 31 바로 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다.
+- 파일: `1-question.md`(10문항 — 질문이 쓰는 바이트코드 · 필터 코드 · 스크립트는 그 질문의 몸 안에) · `2-summary.md`(440줄) · `3-answer.md` · `4-study.md`(절 10개 + 새 질문 둘 + 통합) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/`에서 eBPF · bpftrace · kprobe · tracepoint · uprobe · XDP를 찾았다. `cs/os/02`와 `cs/os/31`은 "eBPF 계열로 대신한다"는 한 줄씩뿐이고 정의가 없었다. `history/network/06-현대-네트워킹`의 7절이 eBPF · XDP · Cilium을 연표와 한 문단으로 다룬다(네트워킹의 흐름). 정의하는 글이 없어 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: 옛 BPF(cBPF) 소켓 필터와 `tcpdump -d`(`network/50`의 BPF 필터 절) · 트랩(`os/03`) · `strace`의 정지 비용과 `perf_event_paranoid`(`os/02` · `os/31`) · capability · seccomp · LSM의 정의(`os/40`) · fd의 상속과 복제(`os/21`) · 기본 스케줄러(`os/08`) · 컨테이너가 커널을 함께 쓴다는 것(`os/28`) · 해시 맵 · 링 버퍼 · LRU · DFS(`data-structure/05` · `25` · `10` · `algorithm/12`).
+- 좁힌 것: 네트워킹 쪽 쓰임(XDP · tc)은 표의 두 줄과 "앞에서 버리면 싸다" 한 줄만 두고 `history/network/06`과 `network/25`를 가리켰다. uprobe · USDT · fentry는 이름과 한 줄 설명뿐이다. libbpf로 프로그램을 쓰는 법(스켈레톤 · 링크 · 고정)은 싣지 않았다.
+
+### 연 출처
+
+모두 2026-12-24에 원문을 받아 읽었다(rfc-editor.org · man7.org · GitHub의 커널 `v7.0` 태그 · bpftrace 저장소의 `v0.20.2`와 `v0.27.1` 태그 · Cilium 저장소).
+
+- RFC 9669 "BPF Instruction Set Architecture (ISA)"(2024-10) — 초록("no longer an acronym") · 3절 명령 인코딩(64비트 · 128비트) · 5.3 원자적 연산. <https://www.rfc-editor.org/rfc/rfc9669.txt>
+- bpf(2) — 명령 · 맵 · 정적 분석 · fd와 수명 · `PERF_EVENT_IOC_SET_BPF`(4.1) · `E2BIG` · JIT와 `CONFIG_BPF_JIT_ALWAYS_ON` · HISTORY(3.18). bpf-helpers(7) — `bpf_ktime_get_ns` · `bpf_get_current_pid_tgid` · `bpf_probe_read_kernel` · `bpf_ringbuf_reserve`. capabilities(7) — `CAP_BPF` · `CAP_PERFMON`(5.8). perf_event_open(2) — kprobe · uprobe PMU. kernel_lockdown(7). <https://man7.org/linux/man-pages/man2/bpf.2.html>
+- 커널 문서(v7.0) — `Documentation/bpf/verifier.rst`(두 단계 · 레지스터 종류 · `PTR_TO_MAP_VALUE_OR_NULL` · Pruning) · `bpf_design_QA.rst`(레지스터 규약 · 안정 ABI가 아닌 것 · cBPF 변환 · 읽기와 쓰기) · `ringbuf.rst` · `map_hash.rst` · `map_array.rst` · `btf.rst` · `libbpf/libbpf_overview.rst`(CO-RE) · `libbpf/program_types.rst` · `prog_lsm.rst` · `Documentation/trace/kprobes.rst` · `tracepoints.rst` · `Documentation/networking/filter.rst` · `Documentation/scheduler/sched-ext.rst` · `Documentation/admin-guide/sysctl/kernel.rst`.
+- 커널 소스(v7.0) — `kernel/bpf/verifier.c`(`push_insn`의 뒤로 뛰는 분기와 `bpf_capable` · 오류 문구) · `kernel/bpf/syscall.c`(`is_perfmon_prog_type` · `is_net_admin_prog_type` · 명령 수 상한) · `include/linux/bpf.h`(`BPF_COMPLEXITY_LIMIT_INSNS` 1000000) · `include/linux/filter.h`(`MAX_BPF_STACK` 512) · `include/uapi/linux/bpf.h`(`enum xdp_action` · helper 번호) · `net/core/filter.c`(`bpf_check_classic` · `check_load_and_stores`) · `include/linux/security.h`(lockdown 사유).
+- 들어온 버전은 태그 사이의 파일 유무로 확인했다: `Documentation/scheduler/sched-ext.rst`(v6.11 없음 · v6.12 있음) · `Documentation/bpf/bpf_lsm.rst`(v5.6 없음 · v5.7 있음) · `Documentation/bpf/ringbuf.rst`(v5.7 없음 · v5.8 있음).
+- bpftrace — `man/adoc/bpftrace.adoc`(v0.20.2: Probes · kfunc · `BPFTRACE_MAX_MAP_KEYS` · `BPFTRACE_MAX_PROBES` · `BPFTRACE_PERF_RB_PAGES` · hist) · `docs/tutorial_one_liners.md`(Lesson 1 · 3 · 4 · 5 · 6 · 7 · 8) · `docs/language.md`(v0.27.1: fentry · "lost map update events"). 최신 릴리스 v0.27.1(2026-10-24)은 GitHub API로 확인했다. <https://github.com/bpftrace/bpftrace>
+- Cilium 문서 "BPF and XDP Reference Guide"의 프로그램 유형(XDP · tc) — 저장소의 `Documentation/reference-guides/bpf/progtypes.rst` 원문.
+- 받아 두었으나 글의 근거로 쓰지 않은 것: `Documentation/bpf/kfuncs.rst` · `bpf_licensing.rst` · `bpf_prog_run.rst` · `redirect.rst` · `prog_sk_lookup.rst` · `map_cgroup_storage.rst` · `Documentation/trace/events.rst` · `kprobetrace.rst` · `uprobetracer.rst` · `fprobe.rst` · `Documentation/userspace-api/seccomp_filter.rst` · `kernel/bpf/core.c` · `trampoline.c` · `kernel/trace/bpf_trace.c`(lockdown 검사 자리만 봄) · socket(7) · bpftrace `reference_guide.md` · Cilium `architecture.rst`.
+
+### 돌린 실험과 돌리지 못한 것
+
+리눅스 7.0 · Ubuntu 24.04 · 일반 사용자(sudo 없이), 2026-12-24.
+
+- eBPF C(tracepoint에 붙는 카운터)를 `clang -O2 -g -target bpf`로 컴파일하고 `llvm-objdump-18 -d`로 바이트코드를 뽑았다(clang 18.1.3). 커널에 싣지는 않았다.
+- cBPF 소켓 필터 다섯을 유닉스 도메인 데이터그램 소켓에 `SO_ATTACH_FILTER`로 붙였다(gcc 13.3). 넷(범위 밖 분기 · `ret`로 끝나지 않음 · 쓰지 않은 메모리 칸 읽기 · 상수 0으로 나누기)은 `EINVAL`, 하나는 붙어서 데이터그램 넷 가운데 둘만 통과했다. 단계 학습의 바꾼 질문 둘(두 줄만 남긴 필터 · 두 `ret`가 모두 통과인 필터)도 돌려 답을 확인했다.
+- 권한 없는 `bpf(BPF_PROG_LOAD)`의 `EPERM`(strace 6.8로도 확인) · bpftrace 0.20.2의 root 요구 문구 · `bpftool feature probe unprivileged` · `bpftool btf dump file /sys/kernel/btf/vmlinux format c`에서 `struct trace_event_raw_sys_enter`(bpftool v7.7.0).
+- 작성 환경의 값: `kernel.unprivileged_bpf_disabled=2` · `perf_event_paranoid=4` · lockdown `none` · `CONFIG_BPF_JIT_ALWAYS_ON=y` · `CONFIG_DEBUG_INFO_BTF=y`.
+- 돌리지 못한 것(모두 root나 `CAP_BPF` · `CAP_PERFMON`이 필요하다): eBPF 프로그램의 적재와 검증기의 거부(오류 문구는 커널 소스에서 옮겼다) · kprobe · tracepoint에 붙이기 · bpftrace 한 줄(출력은 저장소의 튜토리얼에서 옮기고 "돌리지 않았다"고 적었다) · XDP · LSM · sched_ext · 이벤트 손실과 맵 넘침 · kretprobe의 `nmissed`.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/os/31-os-observability-tools/2-summary.md` — "5. 정밀 도구 — 비용이 있다"에서 eBPF를 괄호로 푼 줄(120행 부근)과 "관련 주제·근거"의 후속에: `[42-ebpf-and-dynamic-tracing](../42-ebpf-and-dynamic-tracing/2-summary.md) — eBPF의 장치(검증기 · 훅 · 맵)와 bpftrace 한 줄`.
+- `cs/os/02-system-calls/2-summary.md` — 장애 4 "운영 중 `strace`로 서비스 지연"의 "오버헤드가 작은 커널 추적(eBPF 도구…)" 줄과 관련 주제의 후속에 42번.
+- `cs/os/03-interrupts-traps-faults/2-summary.md` — 관련 주제의 후속에: `42 — 트랩을 쓰는 장치의 예(kprobe의 브레이크포인트)`.
+- `cs/os/40-users-permissions-and-capabilities/2-summary.md` — seccomp 절의 BPF를 말하는 줄이나 관련 주제에: `42 — eBPF와 CAP_BPF · CAP_PERFMON, BPF LSM`.
+- `cs/os/08-cpu-scheduling/2-summary.md` — 관련 주제의 후속에: `42 — BPF로 스케줄러를 갈아 끼우는 sched_ext`.
+- `cs/os/37-os-symptom-index/2-summary.md` — 도구를 고르는 줄에 42번(권한이 있을 때의 추적).
+- `cs/network/50-network-diagnostics/2-summary.md` — "7. BPF 필터" 절 끝이나 관련 주제에: `os/42 — cBPF에서 eBPF로(검증기 · 훅 · 맵)`.
+- `cs/network/25-kernel-network-stack/2-summary.md` — 관련 주제에: `os/42 — 수신 경로에 프로그램을 붙이는 XDP · tc`.
+- `cs/reliability/36-profiling/2-summary.md` — 관련 주제의 선행에: `os/42 — 커널 쪽 프로파일링 도구가 서 있는 장치`.
+- `history/network/06-현대-네트워킹/post.md` — 7절 eBPF 문단에 `cs/os/42`(장치의 정의).
+
+### 확인하지 못한 것
+
+- eBPF 프로그램을 이 PC의 커널에 실어 보지 못했다. 검증기의 거부(널 검사 누락 · 쓰지 않은 스택 · 100만 명령)는 커널 문서와 소스의 글로만 근거를 달았고 오류 문구도 소스의 형식 문자열이다.
+- kprobe의 동작(브레이크포인트 → 트랩 → 복사한 명령 실행)은 커널 문서의 서술이다. x86-64에서 함수 진입의 kprobe가 ftrace 자리나 점프 최적화를 쓰는 경우는 싣지 않았다.
+- fentry가 "트랩 대신 트램펄린으로 직접 부른다"는 bpftrace 매뉴얼의 한 문장에 기댔다. `kernel/bpf/trampoline.c`는 받아 두기만 했다.
+- bpftrace의 동작은 0.20.2의 문서로 적었다. 최신 0.27.1에서 `BPFTRACE_MAX_PROBES`의 기본값 · root 요구 문구가 같은지는 보지 않았다(`max_map_keys` 4096과 `fentry` 이름은 0.27.1 문서에서 확인).
+- "없는 맵 키는 0으로 읽힌다"는 튜토리얼 Lesson 7의 설명("now - zero")에 기댔다.
+- XDP · tc의 자리 설명은 Cilium 문서에 기댔다(커널 문서에는 같은 서술을 찾지 못했다). XDP 논문(CoNEXT 2018)은 받지 못했다.
+- tail call 깊이는 bpf(2)(32)와 커널 헤더(`MAX_TAIL_CALL_CNT` 33)의 숫자가 달라 글에 싣지 않았다.
+- 읽는 차례("31 뒤 · 32 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 41과 45 사이에 놓인다.
