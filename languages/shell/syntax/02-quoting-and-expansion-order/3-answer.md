@@ -138,7 +138,7 @@ e9-test-empty.sh: 3: [: =: unexpected operator
 
 **왜 그런가**
 
-- `args a $e b` 는 인자 **둘**이다. 인용하지 않은 확장의 결과가 비면 빈 낱말이 아니라 낱말 0개가 된다(표준: "zero fields (rather than an empty field)").
+- `args a $e b` 는 인자 **둘**이다. 낱말이 인용하지 않은 확장 하나뿐이고 그 결과가 비면 빈 낱말이 아니라 낱말 0개가 된다(표준: "zero fields (rather than an empty field)").
 - `args a "$e" b` 는 인자 **셋**이다. 큰따옴표 안의 빈 결과는 빈 낱말 하나로 남는다.
 - `[ $x = yes ]` 는 `[ = yes ]` 가 된다. 비교할 왼쪽이 사라져 `[` 가 오류를 내고 종료 상태 2 로 끝난다. 문구는 셸마다 다르다.
 - 고치는 법은 `[ "$x" = yes ]` 다. 빈 인자가 자리를 지켜 비교가 되고, 같지 않으므로 1 이다.
