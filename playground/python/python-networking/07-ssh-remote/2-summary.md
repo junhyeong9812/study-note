@@ -252,14 +252,16 @@ finally:
 ### 3. 「채널 3개」라는 원본 주석
 
 원본 주석은 `exec_command` 가 「비동기 채널 3개 (stdin/stdout/stderr)」를 돌려준다고 적는다.
-그런데 종료 코드를 `stdout.channel` 에서 꺼내는 걸 보면, 세 객체는 한 명령의 한 채널에 붙은 세 흐름으로 보는 편이 자연스럽다.
-그래서 「채널 3개」라는 표현은 의심스럽다 (확인 필요).
+그런데 세 객체는 채널 셋이 아니라 한 명령의 한 채널에 붙은 세 흐름이다.
+paramiko 5.1.0 으로 로컬 SSH 서버에 붙어 보면 `stdin.channel is stdout.channel is stderr.channel` 이 참이다 — 그래서 종료 코드를 `stdout.channel` 에서 꺼내도 `stderr.channel` 에서 꺼내도 같다.
 
 ### 4. 키 파일 경로에 `~` 를 그대로 쓴다
 
 원본은 한쪽에서 `key_filename='/home/user/.ssh/id_rsa'` 처럼 절대 경로를 쓰고, 다른 쪽에서 `'~/.ssh/deploy_key'` · `from_private_key_file('~/.ssh/id_rsa')` 처럼 `~` 를 쓴다.
 `~` 를 홈 디렉터리로 바꾸는 것은 셸의 일이고, 파이썬의 파일 열기는 이를 저절로 풀지 않는다.
-라이브러리가 풀어 주는지 확실하지 않으니 `os.path.expanduser` 로 먼저 풀어 넘기는 편이 안전하다 (확인 필요).
+paramiko 는 풀어 주지 않는다 — `key_filename='~/.ssh/id_rsa'` 도 `RSAKey.from_private_key_file('~/.ssh/id_rsa')` 도 `FileNotFoundError: [Errno 2] No such file or directory: '~/.ssh/id_rsa'` 로 끝난다(paramiko 5.1.0).
+`sshtunnel` 은 다르다 — `ssh_pkey` 로 받은 경로를 스스로 `os.path.expanduser` 로 푼다(`sshtunnel.py`).
+라이브러리마다 다르니 `os.path.expanduser` 로 먼저 풀어 넘기는 편이 안전하다.
 
 ### 5. 키와 비밀번호를 둘 다 넘기고 비밀번호가 쓰일 거라 믿는다
 
@@ -270,7 +272,8 @@ finally:
 
 `with` 는 `__enter__` 가 끝까지 성공해야 블록에 들어가고, 그래야 나올 때 `__exit__` 를 부른다.
 `__enter__` 안의 `connect()` 가 예외를 던지면 `__exit__` 는 불리지 않는다.
-이때 `self.client` 에 만들어 둔 `SSHClient` 는 `close()` 없이 남는다 (원본에 근거 없음 — 추론).
+이때 `self.client` 에 만들어 둔 `SSHClient` 는 `close()` 없이 남는다.
+로컬 SSH 서버에 틀린 비밀번호로 붙어 보면 `AuthenticationException` 이 나고 `__exit__` 는 한 번도 불리지 않으며, `client` 의 전송 계층은 `close()` 를 직접 부를 때까지 서버와 이어진 채로 남는다(paramiko 5.1.0).
 
 ### 7. `shell=True` 에 바깥 입력을 이어 붙인다
 
@@ -281,12 +284,12 @@ finally:
 ### 8. 병렬 실행에서 한 서버의 실패가 전체를 멈춘다
 
 `for f in futures: f.result()` 는 실패한 작업의 예외를 그 자리에서 다시 던진다.
-예외를 잡지 않으면 그 뒤 서버들의 결과는 찍히지 않는다 (원본에 근거 없음 — 추론).
+예외를 잡지 않으면 그 뒤 서버들의 결과는 찍히지 않는다 — 세 작업 가운데 둘째가 예외를 내게 하면 첫째 결과만 찍히고 `for` 가 그 예외로 끝난다(Python 3.12.3). 셋째 작업은 끝까지 돌지만 그 결과를 꺼낼 사람이 없다.
 
 ### 9. 터널 입구 포트가 이미 쓰이고 있다
 
 `local_bind_address=('127.0.0.1', 5432)` 는 내 PC 의 5432 번을 연다.
-내 PC 에 이미 PostgreSQL 이 5432 번에서 돌고 있으면 그 포트를 열 수 없다 (원본에 근거 없음 — 추론).
+내 PC 에 이미 PostgreSQL 이 5432 번에서 돌고 있으면 그 포트를 열 수 없다 — 이미 다른 소켓이 듣고 있는 포트를 입구로 주면 `with` 에 들어가다가 `HandlerSSHTunnelForwarderError: An error occurred while opening tunnels.` 로 끝난다(sshtunnel 0.5.1).
 
 ## 구현 세부사항 대 언어 보장
 
@@ -353,11 +356,11 @@ finally:
 
 ## 더 들어가면
 
-- known_hosts 를 쓰려면 `client.load_system_host_keys()` 로 시스템의 known_hosts 를 읽고 `RejectPolicy()` 를 거는 꼴이 흔하다 (확인 필요).
-- `exec_command` 의 `timeout` 은 명령 전체의 제한 시간이라기보다 채널에서 데이터를 기다리는 시간 제한으로 동작한다고 알려져 있다 (확인 필요).
-- `stdout` 을 끝까지 읽은 뒤에 `stderr` 를 읽는 방식은, 원격 명령이 `stderr` 로 아주 많이 쓰면 버퍼가 차서 서로 기다리는 상황이 생길 수 있다 — `get_pty=True` 나 `channel.set_combine_stderr(True)` 를 쓰는 해법이 있다 (확인 필요).
-- 원격 포트 포워딩(`ssh -R`)은 방향이 반대로, 원격 서버의 포트를 내 PC 쪽으로 넘긴다 (확인 필요).
-- `local_bind_address` 에 포트 0 을 주면 운영체제가 빈 포트를 골라 주고, 그 값을 `local_bind_port` 로 읽는 방식이 충돌을 피한다 (확인 필요).
-- 명령에 바깥 값을 넣어야 하면 `shlex.quote` 로 감싸 셸 인젝션을 막는다 (확인 필요).
+- known_hosts 를 쓰려면 `client.load_system_host_keys()` 로 사용자의 known_hosts(OpenSSH 가 쓰는 그 파일)를 읽는다. 호스트 키 정책은 따로 바꾸지 않아도 `RejectPolicy` 가 기본이다 — `AutoAddPolicy` 를 거는 줄을 빼기만 하면 된다. 로컬 SSH 서버에 붙어 보면 known_hosts 에 없는 서버는 `SSHException: Server '…' not found in known_hosts` 로 거절되고, 그 서버의 키를 known_hosts 에 적어 둔 뒤에는 같은 코드로 접속된다(paramiko 5.1.0).
+- `exec_command` 의 `timeout` 은 명령 전체의 제한 시간이 아니라 채널에서 읽기 · 쓰기 한 번을 기다리는 시간 제한이다(paramiko 문서: 「명령의 채널 타임아웃을 정한다 — `Channel.settimeout` 을 보라」). `timeout=1` 로 `sleep 3` 을 돌리면 `stdout.read()` 가 약 1초 뒤 `TimeoutError`(`socket.timeout`)로 끝나지만, 0.7초마다 한 줄씩 네 번 찍는 2.8초짜리 명령은 같은 `timeout=1` 로도 끝까지 읽힌다(paramiko 5.1.0).
+- `stdout` 을 끝까지 읽은 뒤에 `stderr` 를 읽는 방식은, 원격 명령이 `stderr` 로 아주 많이 쓰면 서로 기다리다 멈춘다. 로컬 SSH 서버로 재 보면 `stderr` 에 1,000,000바이트를 쓰는 명령은 문제없이 읽히지만, 채널의 기본 창 크기인 2,097,152바이트를 쓰는 명령부터는 `stdout.read()` 가 돌아오지 않는다 — 원격은 `stderr` 를 받아 줄 자리가 나기를 기다리고, 내 쪽은 `stdout` 이 닫히기를 기다린다. `exec_command` 를 부르기 전에 채널에 `set_combine_stderr(True)` 를 걸어 두 흐름을 합치면 5,000,000바이트도 한 번에 읽힌다(paramiko 5.1.0). `get_pty=True` 로도 풀린다는 말은 확인하지 못했다 (확인 필요).
+- 원격 포트 포워딩(`ssh -R`)은 방향이 반대다 — 원격 서버 쪽 포트로 들어온 연결을 내 PC 쪽으로 넘긴다(OpenSSH `ssh(1)`: 「원격 호스트의 TCP 포트로 온 연결을 로컬 쪽으로 넘긴다」).
+- `local_bind_address` 에 포트 0 을 주면 운영체제가 빈 포트를 골라 주고, 그 값을 `local_bind_port` 로 읽는 방식이 충돌을 피한다 — `('127.0.0.1', 0)` 으로 열면 `local_bind_port` 에 그때 고른 포트 번호가 들어 있다(sshtunnel 0.5.1). `local_bind_address` 를 아예 안 주면 모든 인터페이스(`0.0.0.0`)의 아무 포트에서 듣는다(sshtunnel README).
+- 명령에 바깥 값을 넣어야 하면 `shlex.quote` 로 감싸 셸 인젝션을 막는다 — `'echo ' + 'x; echo INJECTED'` 를 셸로 돌리면 두 줄(`x` · `INJECTED`)이 찍히고, `shlex.quote` 로 감싸면 `x; echo INJECTED` 한 줄이 글자 그대로 찍힌다(Python 3.12.3). POSIX 셸이 아닌 셸이나 Windows 의 셸에서는 `shlex.quote` 가 맞게 감싼다는 보장이 없다(Python 문서).
 - Windows 의 `cmd.exe` 에서는 `echo "Hello"` 가 따옴표까지 찍는다 (확인 필요).
-- 서버가 아주 많으면 Fabric · Ansible 같은 도구가 이 패턴을 감싸 준다 (확인 필요).
+- 서버가 아주 많으면 Fabric · Ansible 같은 도구가 이 일을 맡는다. Fabric 은 paramiko 위에 지은 라이브러리다(Fabric README). Ansible 은 paramiko 가 아니라 기본으로 시스템의 OpenSSH 를 쓴다(Ansible 문서).
