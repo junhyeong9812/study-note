@@ -95,3 +95,105 @@
 - `dev.mysql.com` 과 CMU 강의 노트는 지정한 User-Agent 로 받으면 막힌다(403 · 시간 초과). `https://web.archive.org/web/2026id_/<원 주소>` 로 보관된 원문을 받으면 된다(gzip 으로 올 때가 있다).
 - 이 영역의 글은 문서의 절 번호와 인용이 대체로 맞다. 결함은 사실보다 "정답에만 있는 내용" · "실험 한 번을 일반화한 문장" · "풀이 없이 나온 낱말" 쪽에서 나온다. Spring 의 예외 번역을 말하는 다른 주제(18 · 23 · 24번 등)가 `sql-error-codes.xml` 을 기본 경로로 적었는지 볼 것(6.0부터 기본이 바뀌었고, 기본 번역기가 `DuplicateKeyException` 을 내는 것은 6.0.3부터다).
 - DB 실험은 못 돌린다. 표준 SQL 로 정해지는 값은 `python3` 의 `sqlite3`(3.45.1 — 윈도 함수 · 재귀 CTE 지원)로 맞춰 볼 수 있다. 계획 출력 · 에러 코드 · 락 대기는 읽어서만 대조한다.
+
+## 묶음 02 (2026-12-23 · 기준 `2e7b1754`)
+
+- 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 사실은 PostgreSQL 17 · 18 문서와 소스(REL_17_STABLE · 태그 REL_17_11), MySQL 8.4 문서(웹 아카이브에 보관된 원문)와 `page0page.h`, CMU 15-445 Fall 2024 강의 노트와 일정표, UTS #10, PostgreSQL wiki, Spring Framework 6.2.12 소스를 직접 받아 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+- 이 묶음은 앞선 작업이 07 · 08 의 정리 글을 고치다 끊긴 자리에서 이었다. 남아 있던 다섯 줄은 출처로 다시 확인한 뒤 살렸다(아래 표에 함께 적었다).
+- PostgreSQL · MySQL 실험은 다시 돌리지 못했다. 실험 기록의 수는 손 계산으로 맞는지만 보았다(페이지당 행 수 · 페이지 수 · 죽은 튜플 비율 · 배수).
+
+### 06-pages-and-tuple-layout
+
+본 것: `2-summary.md` 310줄 · `1-question.md` 18줄 · `3-answer.md` 86줄(414줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:139 | 질문정답 | (없음) → "얻는 것은 인덱스 쓰기를 더는 것만이 아니다. 한 행을 여러 번 갱신해 생긴 중간 버전을 VACUUM을 기다리지 않고 평소 동작(SELECT 포함) 중에 치울 수 있다(65.7)." | 정답 4 의 "중간 버전은 평소 SELECT 중에도 정리될 수 있다"가 정리 글에 없었다. PostgreSQL 17 65.7: "row versions other than the oldest and the newest can be completely removed during normal operation, including SELECTs, instead of requiring periodic vacuum operations." | 고침 |
+| 2-summary.md:263 | 질문정답 | "…인덱스는 688,128바이트로 덜 컸다." 뒤에 → "대가로 테이블이 처음부터 크다(45 → 89페이지)." | 정답 4 의 "대가: 처음부터 테이블이 크다(재현에서 45 → 89페이지)"가 정리 글에 없었다. 수는 정답의 실험 기록 그대로다(1만 행 · 페이지당 226행의 절반 113행 → 89페이지로 손 계산과 맞는다). | 고침 |
+| 2-summary.md:141 | 이해 | "PG는 **힙 페이지**가, InnoDB는 **undo**와 보조 인덱스의 삭제 표시 레코드가 purge 전까지 쌓인다." → "PG에서는 옛 버전이 **힙 페이지**에 VACUUM 전까지 쌓이고, InnoDB에서는 **undo**와 보조 인덱스의 삭제 표시 레코드가 purge 전까지 쌓인다." | 앞 절의 주어("힙 페이지가")와 서술어("purge 전까지 쌓인다")가 맞지 않았다 — PostgreSQL 에는 purge 가 없다. 내용은 같은 절의 앞 불릿(VACUUM 이 치운다)과 같다. | 고침 |
+| 2-summary.md:168 · 269 | 구조 | 제안: `ERROR 1118` 의 까닭(768바이트 미만 고정 길이 칼럼은 밖으로 못 나간다)이 「5. 한 페이지에 안 들어가는 값」과 장애 3 에 같은 길이로 두 번 나온다 — 앞의 것을 한 줄로 줄이고 장애 3 을 가리키기 | 겹치는 설명. 내용은 MySQL 8.4 17.10 과 같다. | 제안 |
+
+- 확인해서 맞은 것: PostgreSQL 17 65.1(`_fsm` · 1GB 세그먼트) · 65.2("wider than TOAST_TUPLE_THRESHOLD bytes (normally 2 kB)" · 18바이트 포인터 · 1GB 상한 · 네 전략) · 65.6("logically equivalent, so a particular item (row) can be stored in any page" · 헤더 24바이트 · 표 65.4 · "a 1 bit indicates not-null" · "make sure you have the right alignment") · 65.7(요약 인덱스 예외 · fillfactor) · 24.1.2("except in the special case where one or more pages at the end of a table become entirely free") · MySQL 8.4 17.3(숨은 필드 셋의 크기 · 보조 인덱스의 삭제 표시) · 17.6.2.1 · 17.10("less than or equal to 40 bytes are stored in line" · "greater than or equal to 768 bytes are encoded as variable-length fields" · 20바이트 포인터) · 17.11.2("slightly less than half a database page") · `page0page.h`("The number may drop below the minimum in the first and the last slot" · `MAX_N_OWNED = 8` · `MIN_N_OWNED = 4`) · CMU L3(힙 파일) · L4(단편화 · 오버플로 페이지).
+- 손 계산으로 맞은 실험 수: 행 34 · 32바이트와 정렬 여백 6, `pd_upper` 8080 → 8040, 56 대 42바이트, 페이지당 226 · 15행과 443 · 6667페이지, 45 → 266페이지(행마다 버전 여섯)와 `dead_tuple_percent 73.43`, TOAST 세 값의 `lp_len` 34 · 153 · 46.
+- 문장 다듬기: 1줄. `2-summary.md:75` "이 "한 번 거친 간접 참조"가 슬롯 페이지의 핵심이다." → "이렇게 슬롯을 한 번 거쳐 가리키는 것(간접 참조)이 슬롯 페이지의 핵심이다."
+- 갈래별 수: 사실 0 · 질문정답 2 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 07-buffer-pool
+
+본 것: `2-summary.md` 315줄 · `1-question.md` 18줄 · `3-answer.md` 91줄(424줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:109 · 307 | 낡음 | "링 버퍼 조건은 `heapam.c`의 `scan->rs_nblocks > NBuffers / 4`다(REL_17_STABLE)." → "…`heapam.c` `initscan`의 `scan->rs_nblocks > NBuffers / 4`다(태그 REL_17_11 기준. 그 뒤 REL_17_STABLE 가지에서는 같은 비교를 지역 변수로 옮겨 `nblocks > NBuffers / 4`로 적는다. 뜻은 같다)." 근거 목록의 같은 식에도 "태그 REL_17_11" | 글이 옮긴 식이 가리킨 가지에서 그 사이 바뀌었다. `heapam.c` 태그 REL_17_11: `scan->rs_nblocks > NBuffers / 4)` · REL_17_STABLE(오늘): `nblocks > NBuffers / 4)`. | 고침 |
+| 2-summary.md:152 | 사실 | "종료·복구 종료 체크포인트에서만 그것까지 쓴다" → "종료·복구 종료 체크포인트와, 호출자가 전부 쓰라고 지정한(`CHECKPOINT_FLUSH_ALL`) 체크포인트에서만 그것까지 쓴다" | `bufmgr.c` `BufferSync`(REL_17_STABLE): "if CHECKPOINT_IS_SHUTDOWN, CHECKPOINT_END_OF_RECOVERY or CHECKPOINT_FLUSH_ALL is set, we write even unlogged buffers" · `if (!((flags & (CHECKPOINT_IS_SHUTDOWN \| CHECKPOINT_END_OF_RECOVERY \| CHECKPOINT_FLUSH_ALL)))) mask \|= BM_PERMANENT;` | 고침 |
+| 2-summary.md:135 | 이해 | "이것이 InnoDB의 스캔 저항이다. 운영자가 고를 수 있는 두 개의 조절 수단이다." → "…스캔 저항이다. 운영자가 조절할 수 있는 값은 old 구간의 비율(`innodb_old_blocks_pct`)과 이 시간 창(`innodb_old_blocks_time`) 둘이다." | 둘째 문장에 주어가 없어 "두 개"가 무엇인지 읽히지 않았다. MySQL 8.4 17.8.3.3: "Both innodb_old_blocks_pct and innodb_old_blocks_time can be specified in the MySQL option file … or changed at runtime". | 고침 |
+| 2-summary.md:283 | 이해 | "InnoDB는 `innodb_io_capacity`와 `_lwm`으로 미리 조금씩 쓴다." → "…`innodb_io_capacity`와 `innodb_max_dirty_pages_pct_lwm`으로 미리 조금씩 쓴다." | 앞에 붙을 이름 없이 `_lwm` 만 있어 `innodb_io_capacity_lwm`(없는 변수)으로 읽혔다. 같은 글 147줄 · 313줄이 가리키는 변수는 `innodb_max_dirty_pages_pct_lwm`(기본 10)이다. | 고침 |
+| 1-question.md | 구조 | 제안: 「4. 왜 운영체제 캐시(mmap)에 맡기지 않나」를 묻는 질문이 없다(질문 7 은 권장 크기만 묻는다) — 질문을 하나 더하거나 질문 7 에 묶기 | 질문을 더하는 일이라 고치지 않았다. | 제안 |
+
+- 확인해서 맞은 것: 버퍼 README(핀 · "For sequential scans, a 256KB ring is used" · "we instead discard the buffer from the ring" · VACUUM 링은 "WAL is flushed if needed" · "ring size of 16MB (but not more than 1/8th of shared_buffers)") · `freelist.c`(`ring_size_kb` 256 / 16 × 1024 / 2048 · `Min(NBuffers / 8, ring_buffers)` · 핀 없는 버퍼의 usage_count 만 내린다 — 글이 적은 README 와 코드의 차이 그대로) · `bufmgr.c` `PinBuffer`("Ring buffers shouldn't evict others from pool. Thus we don't make usagecount more than 1") · PostgreSQL 17 19.4.1(25% · 40% · `max_wal_size`) · `vacuum_buffer_usage_limit` 기본 2MB · 절 번호 19.4.5 · F.25 · 27.2.13 · MySQL 8.4 17.5.1("3/8 of the buffer pool is devoted to the old sublist" · "up to 80% of physical memory" · `not young` 의 뜻) · 17.8.3.3(37 · 1000) · 17.8.3.1 · CMU L6("Why not use the OS?"의 네 줄 · sequential flooding · LRU-K · localization · priority hints · "An approximation for LRU-2 … two linked lists and only evict from the old list") · 일정표의 강의 이름 "Lecture #06: Memory Management"(노트 제목은 "Buffer Pools").
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 08-btree-indexes
+
+본 것: `2-summary.md` 265줄 · `1-question.md` 18줄 · `3-answer.md` 92줄(375줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:21 | 질문정답 | (없음) → "이진 탐색 트리처럼 노드 하나에 키가 하나뿐이면 층이 log₂N(20만 행이면 약 18층)이 되고, 층마다 페이지를 하나씩 읽어야 한다." | 질문 1 은 "정렬 배열이나 이진 탐색 트리 대신"을 묻는데 정리 글에는 이진 탐색 트리가 한 번도 나오지 않았다(정답 1 에만 있었다). log₂200,000 ≈ 17.6. | 고침 |
+| 2-summary.md:41 | 질문정답 | "내부 노드는 길 안내용 구분 키만 가진다(CMU 15-445 L8)." 뒤에 → "값이 빠진 만큼 내부 노드 한 페이지에 구분 키가 더 많이 들어가 갈래 수가 커진다." | 질문 1 의 뒷부분("값을 잎에만 두고 … 무엇을 쉽게 하나")의 답 가운데 "갈래가 더 많아진다"가 정답 1 에만 있었다. | 고침 |
+| 2-summary.md:143 | 이해 | "MySQL 8.4 `CREATE INDEX ix ON users ((lower(email)))` → `Index lookup … using ix_lower_email`" → "`CREATE INDEX ix_lower_email ON users ((lower(email)))` → …" | 만든 인덱스의 이름(`ix`)과 바로 뒤 계획에 나온 이름(`ix_lower_email`)이 달랐다. 계획은 실험 기록이라 두고 명령의 이름을 맞췄다. | 고침 |
+| 2-summary.md:82~90 | 구조 | 제안: 「2. 삽입과 분할」 안의 WAL · FPI 실험(쓰기 비용)을 장애 1 로 옮기거나 따로 절로 | 절 하나가 분할의 원리 · 밀도 실험 · WAL 실험 셋을 담아 길다. 절을 나누는 일이라 고치지 않았다. | 제안 |
+
+- 확인해서 맞은 것: PostgreSQL 17 64.1.4.1("Page splits “cascade upwards” in a recursive fashion … a root page split operation takes place") · 64.1.4.2 · 64.1.4.3 · 64.5 · F.31 · CREATE INDEX("B-trees use a default fillfactor of 90" · "also when extending the index at the right") · 11.9("All indexes in PostgreSQL are secondary indexes") · nbtree README("only when it's become completely empty of items … a scan moving in the opposite direction might miss the items") · MySQL 8.4 17.6.2.2(1/16 · 15/16 · 1/2 ~ 15/16 · "MERGE_THRESHOLD, which is 50%") · 17.8.11 · 17.6.2.3 · 15.1.15 · 14.3("For comparisons of a string column with a number, MySQL cannot use an index on the column") · CMU L8("Every inner node other than the root is at least half full") · 일정표의 "Lecture #09: Indexes & Filters II"(노트 제목은 "Indexes II").
+- 손 계산으로 맞은 수: 잎당 366개(색인 튜플 20바이트 · 페이지당 407개의 90%) · 5,800만 · 230억 · 1052/767 ≈ 1.37과 3049/2149 ≈ 1.42 · 1.9배 · 1.7배 · WAL 1.6배 · dirtied 2.7배.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 2 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 09-index-design
+
+본 것: `2-summary.md` 279줄 · `1-question.md` 18줄 · `3-answer.md` 86줄(383줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:56 · 275 | 낡음 | "PostgreSQL 17 B-tree에는 skip scan이 없다. 18 문서 11.3에서 처음 설명된다." → "…없다. 18에서 들어왔다(18 릴리스 노트 "Allow skip scans of btree indexes", 설명은 18 문서 11.3)." 근거 목록에 릴리스 노트 한 줄 | 18 은 설명만 더한 것이 아니라 기능을 넣었다. PostgreSQL 18 릴리스 노트: "Allow skip scans of btree indexes" · 머리의 "Support for "skip scan" lookups that allow using multicolumn B-tree indexes in more cases." <https://www.postgresql.org/docs/18/release-18.html> | 고침 |
+| 3-answer.md:26 | 낡음 | "18 문서에 설명이 추가됐다." → "18에서 들어왔다(설명은 18 문서 11.3)." | 위와 같다. | 고침 |
+| 2-summary.md:209 · 276 | 사실 | "실제 변환 방향은 제품·타입 조합마다 다르다 [?]." → "변환 방향은 제품·타입 조합마다 다르므로 `EXPLAIN`으로 확인한다. 확인된 예 하나: MySQL은 문자열 컬럼을 숫자와 비교하면(`WHERE str_col = 1`) 그 컬럼의 인덱스로 값을 찾지 못한다. `'1'`·`' 1'`·`'1a'`처럼 1로 바뀌는 문자열이 여럿이어서다(MySQL 8.4 14.3)." 근거 목록에 14.3 | `[?]` 로 남아 있던 문장에 확인한 예를 하나 붙였다. MySQL 8.4 14.3: "For comparisons of a string column with a number, MySQL cannot use an index on the column to look up the value quickly. … The reason for this is that there are many different strings that may convert to the value 1, such as '1', ' 1', or '1a'." 다른 조합은 열어 보지 않아 일반화하지 않았다. | 고침 |
+| 2-summary.md:31 | 이해 | 그림의 "(42, 01-01 08:62)" → "(42, 01-01 09:02)" | 62분은 없는 시각이다. 같은 그림의 `(42, 00:42)` · `(43, 00:43)` 과 실험의 수(하루 조건에 워커마다 720행 통과 = 분마다 한 행 · 테넌트 500종)로 보면 둘째 행은 542분째 = 09:02 다. 설명용 그림이고 실험 출력이 아니다. | 고침 |
+| 3-answer.md:31 | 사실 | "`Heap Fetches: 800`… 옛 버전과 새 버전의 인덱스 항목을 모두 확인했기 때문으로 보인다." | 추측으로 적힌 풀이다. 실험을 다시 돌리지 못했고 이 수를 설명하는 문서의 대목을 찾지 못했다. 그대로 두었다. | 확인하지 못함 |
+| 2-summary.md:101~115 · 233~238 | 구조 | 제안: 「4. 표현식 인덱스」와 장애 3 이 08번의 「5. 인덱스를 못 타는 조건」 · 장애 2 와 같은 예(`lower(email)`)로 겹친다 — 여기서는 08번을 가리키고 설계 판단(정규화 저장 대 표현식 인덱스)만 남기기 | 두 주제에 같은 설명이 있다. 절을 줄이는 일이라 고치지 않았다. | 제안 |
+
+- 확인해서 맞은 것: PostgreSQL 17 11.3(등호 · 첫 부등호 규칙과 `(a, b, c)` 예 · "in most cases the planner would prefer a sequential table scan") · 11.8("x < 1 implies x < 2; otherwise the predicate condition must exactly match" · "Matching takes place at query planning time … parameterized query clauses do not work with a partial index") · 11.7 · 11.9 · 65.7 · CREATE INDEX(INVALID · 유일 인덱스의 둘째 스캔 · 파티션 테이블의 `CONCURRENTLY`) · MySQL 8.4 10.2.1.2("The query references only one table" · "references only columns in the index") · 10.3.6 · 10.3.12(`use_invisible_indexes`) · CMU L8("Composite Index" · "Selection Conditions").
+- 손 계산으로 맞은 수: 한 주 조건의 `rows=20`(10,080 / 500) · `Rows Removed by Filter: 99280`(100,000 − 720) · 버퍼 807(800 + 7) · 시간 약 10배(2.73 / 0.26).
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 2 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 10-collation-and-text-comparison
+
+본 것: `2-summary.md` 330줄 · `1-question.md` 19줄 · `3-answer.md` 154줄(503줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:229 · 328 | 낡음 | "`sql-error-codes.xml`의 MySQL `duplicateKeyCodes`에 1062가 있다." → "Spring Framework 5.x까지는 `sql-error-codes.xml`의 MySQL `duplicateKeyCodes`(1062)로 번역한다. 6.0부터는 클래스패스 루트에 직접 둔 `sql-error-codes.xml`이 없으면 이 표를 쓰지 않고, 6.0.3부터 기본 번역기가 SQLSTATE `23000`에 에러 번호 1062면 같은 예외를 낸다(`SQLStateSQLExceptionTranslator`의 `indicatesDuplicateKey`. 6.0.0~6.0.2는 상위 타입 `DataIntegrityViolationException`)." 근거 목록에 그 소스 | 묶음 01 의 02번과 같은 결함이다(근거는 그 절 — `JdbcAccessor.java` 의 Javadoc · 태그 v6.0.0 ~ v6.0.3 의 번역기 · 이슈 #29511). `SQLStateSQLExceptionTranslator.java`: "either SQL state 23505 as a specific indication, or the generic SQL state 23000 with a well-known vendor code" · 목록의 `1062,  // MySQL/MariaDB`. | 고침 |
+| 2-summary.md:120 · 329 | 낡음 | "…`LIKE`가 `ERROR: nondeterministic collations are not supported for LIKE`로 실패했다(PostgreSQL 17.11)." 뒤에 → "PostgreSQL 18부터는 `LIKE`가 비결정적 collation을 받는다(18 릴리스 노트 "Allow LIKE with nondeterministic collations")." 근거 목록에 한 줄 | 18 에서 바뀐 동작이다. PostgreSQL 18 릴리스 노트: "Allow LIKE with nondeterministic collations (Peter Eisentraut)". | 고침 |
+| 3-answer.md:55 | 낡음 | "로컬 재현: `ERROR: … not supported for LIKE`." → "로컬 재현(PostgreSQL 17.11): `ERROR: … not supported for LIKE`. 18부터는 `LIKE`가 된다." | 위와 같다. | 고침 |
+| 2-summary.md:317 | 낡음 | "database `32-replication-leader-follower` — 복제본의 locale 불일치." → `[32-replication-leader-follower](../32-replication-leader-follower/2-summary.md)` 링크로 | 글을 쓸 때 없던 32번 주제가 지금은 있다(폴더와 세 파일). | 고침 |
+| 3-answer.md:107 | 사실 | "PostgreSQL 15부터는 `datcollversion` 불일치 경고(`collation "…" has version mismatch`)가 나온다." → "PostgreSQL 15부터는 DB 기본 collation의 기록된 버전(`datcollversion`)이 지금 버전과 다르면 접속할 때 경고(`database "…" has a collation version mismatch`)가 나온다. 따로 만든 collation은 `collation "…" has version mismatch`로 나온다." | 두 경고의 문구가 다르다. `postinit.c`(REL_17_STABLE): `errmsg("database \"%s\" has a collation version mismatch", name)` · `pg_locale.c`: `errmsg("collation \"%s\" has version mismatch", …)`. 정리 글의 재현(265~271줄)은 따로 만든 collation 의 것이라고 스스로 적고 있어 두었다. | 고침 |
+| 2-summary.md:234 | 이해 | "요구사항을 먼저 정한다(동작·원리 적용 1의 표)." → "…(적용 1의 표)." | 가리키는 표는 「적용 — 풀어나가는 법」 1 에 있다. 「동작·원리」에는 그런 표가 없다. | 고침 |
+| 2-summary.md:281 | 구조 | 제안: 장애 3 의 「원인」 아래에 든 "확인 방법"(`sort` 시험)을 「보이는 형태」나 「대처」로 옮기기 | 원인 목록에 확인 방법이 섞여 있다. 불릿을 다른 묶음으로 옮기는 일이라 제안으로 남긴다. | 제안 |
+
+- 확인해서 맞은 것: UTS #10(Version 18.0.0 · Date 2026-08-31 · 표 2 의 다섯 줄 "role < roles < rule" … · 4 Variable Weighting) · PostgreSQL 17 23.2("lower, upper, and initcap; by pattern matching operators; and by to_char") · 23.2.2.4("All standard and predefined collations are deterministic" · "performance penalty" · "B-tree cannot use deduplication" · "pattern matching operations" · "There are different trade-offs for each approach") · ALTER COLLATION("the C library's version is used as a proxy … maintainers are free to back-port" · ICU 는 "available on all platforms" · "this does not actually check whether all affected objects have been rebuilt correctly") · F.1 amcheck("an inconsistency in the collation order between a primary server and a standby server") · 51.15 `pg_database` · PostgreSQL wiki "Locale data changes"("glibc version 2.28, released 2018-08-01" · 영향받는 네 경로와 `pg_dump` · 논리 복제 · "C" · "POSIX" · ICU 는 영향 없음 · `sort` 시험) · MySQL 8.4 12.3.1 · 12.10.1(UCA 9.0.0 · `NO PAD` 대 `PAD SPACE` 표의 `utf8mb4_bin` = PAD SPACE) · 12.8.5 · Connector/J(`characterEncoding` · `connectionCollation`) · Spring Framework 6.2.12 `HibernateJpaDialect.java`(`ConstraintViolationException` → `DataIntegrityViolationException` — `jdbcExceptionTranslator` 를 따로 넣지 않았을 때).
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 4 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 02 의 합과 검사
+
+- 본 줄 수 2,099. 고침: 사실 3 · 질문정답 4 · 낡음 7 · 이해 6 · 문장 1. 제안 5 · 확인하지 못함 1. 질문 글(`1-question.md`)은 고치지 않았다.
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 9 · 9 · 9 · 10)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 다음 묶음이 알아야 할 것 (묶음 02 뒤)
+
+- 이 영역의 글은 "PostgreSQL 17 에는 없다 / 안 된다"고 적은 곳이 18 에서 바뀐 경우가 있다(B-tree skip scan · 비결정적 collation 의 `LIKE`). 18 릴리스 노트를 받아 두고 "17" · "없다" · "못 쓴다"가 붙은 문장마다 찾아본다.
+- 소스의 식을 옮기고 `REL_17_STABLE` 이라고 적은 줄은 가지가 그 사이 움직였을 수 있다 — 실험에 쓴 판의 태그(`REL_17_11`)와 가지를 둘 다 받아 비교한다.
+- 질문 1(왜)의 답 가운데 한 조각이 정답에만 있는 꼴이 06 · 08 에서 되풀이됐다. 56번(`sql-error-codes.xml` 의 표를 근거로 든다)과 18번은 Spring 의 예외 번역 문장을 볼 것.
