@@ -45,7 +45,7 @@
      마지막 전령이 붙잡혀도 결정이 같아야 한다 → 마지막 전령은 쓸모없다 → 하나 줄인다 → …
 ```
 
-- Gray 1978 "Notes on Data Base Operating Systems" §5.8.3.3.1 "The Generals Paradox"(466쪽)의 증명:
+- Gray 1978 "Notes on Data Base Operating Systems" §5.8.3.3.1 "The Generals Paradox"(465쪽)의 증명:
   - 고정 길이 프로토콜 중 **가장 짧은 것** P가 있다고 하자.
   - P의 마지막 전령이 사라졌다고 하자. 그러면 이 전령은 쓸모없었거나, 한 장군이 필요한 메시지를 못 받은 것이다.
   - P가 가장 짧으므로 마지막 메시지는 쓸모없지 않다. 그러니 마지막 메시지가 사라지면 한 장군은 진군하지 않는다. 모순. 따라서 그런 P는 없다.
@@ -282,7 +282,7 @@ public void onOrderPaid(OrderPaidEvent e) {
   - [ops-patterns/failure-modes](../../ops-patterns/failure-modes/2-summary.md) — 「전제 — 두 장군 문제」, F-10 유실·F-11 중복
 - 근거
   - Fischer, Lynch, Paterson, "Impossibility of Distributed Consensus with One Faulty Process", JACM 32(2):374–382, 1985 — 서론(모델 가정), §2 정의, 정리 1·보조정리 1~3, §4 정리 2, §5 결론 <https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf>
-  - Jim Gray, "Notes on Data Base Operating Systems", 1978 — §5.8.3.3.1 The Generals Paradox(466쪽), §5.8.3.3.2 Two Phase Commit Protocol(467쪽) <https://jimgray.azurewebsites.net/papers/dbos.pdf>
+  - Jim Gray, "Notes on Data Base Operating Systems", 1978 — §5.8.3.3.1 The Generals Paradox(465쪽), §5.8.3.3.2 Two Phase Commit Protocol(466쪽) <https://jimgray.azurewebsites.net/papers/dbos.pdf>
   - 위키백과 "Two Generals' Problem" — Akkoyunlu·Ekanadham·Huber 1975 최초 발표, Gray 1978 명명 <https://en.wikipedia.org/wiki/Two_Generals%27_Problem>
   - DDIA 1판 8장 "Byzantine Faults"(비잔틴 장군 문제를 두 장군 문제의 일반화로 소개), 9장 "Distributed Transactions and Consensus"의 "The Impossibility of Consensus" 상자(Chandra–Toueg 1996, Ben-Or 1983 인용)
   - Dwork, Lynch, Stockmeyer, "Consensus in the Presence of Partial Synchrony", JACM 35(2), 1988
