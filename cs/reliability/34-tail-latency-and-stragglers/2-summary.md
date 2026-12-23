@@ -166,6 +166,7 @@ histogram_quantile(0.99, sum by (le) (rate(root_request_seconds_bucket[5m])))
 ```
 
 - 루트 p99가 리프 p99보다 훨씬 크면 팬아웃 증폭이다. 1 − (1 − q)^N으로 예상치를 계산해 비교한다.
+- 트레이스에서 "가장 늦게 끝난 리프"가 요청마다 다르면 무작위 straggler이고, 늘 같은 리프면 그 노드의 문제다.
 
 ### 2. 순서 — 싼 것부터
 
