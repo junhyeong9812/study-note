@@ -76,7 +76,7 @@
   - 같은 자원에 병렬 작업을 허용하지 않으면 두 번째 시도에 `ABORTED`를 돌려준다(must).
   - 완료된 작업 자원은 시간이 지나면 만료시킬 수 있다(may). 경험칙 **30일**.
 - `google.longrunning.Operations` 서비스(operations.proto): `GetOperation`·`ListOperations`·`DeleteOperation`·`CancelOperation`·`WaitOperation`.
-  - `CancelOperation`: 비동기 취소를 **시작**한다. 성공은 보장하지 않는다. 취소에 성공하면 작업은 지워지지 않고 `error.code = 1`(CANCELLED)로 남는다.
+  - `CancelOperation`: 비동기 취소를 **시작**한다. 성공은 보장하지 않는다. 서버가 이 메서드를 지원하지 않으면 `UNIMPLEMENTED`를 돌려준다. 취소에 성공하면 작업은 지워지지 않고 `error.code = 1`(CANCELLED)로 남는다.
   - `WaitOperation`: 끝나거나 지정 시간까지 기다렸다 최신 상태를 준다. best-effort라 바로 돌아와도 끝났다는 보장이 없다.
 - Azure REST API Guidelines(vNext)
   - p99 응답 시간이 1초를 넘으면 LRO로 만들라고 한다(AIP의 10초 경험칙보다 훨씬 짧다).
@@ -218,7 +218,7 @@ var headers = op.done() ? Map.<String,String>of() : Map.of("Retry-After", String
 return response(200, op.toJson(), headers);
 ```
 
-- 같은 키 다른 본문에 무엇을 돌려줄지는 문서마다 다르다. Azure 가이드는 같은 `Operation-Id`에 다른 요청이면 `409`, IETF Idempotency-Key 초안(-07, 만료)은 `422`를 쓴다(위 코드는 Azure 쪽을 따랐다) → [05-idempotency-keys](../05-idempotency-keys/2-summary.md).
+- 같은 키 다른 본문에 무엇을 돌려줄지는 문서마다 다르다. Azure 가이드는 같은 `Operation-Id`에 다른 요청이면 `409`, IETF Idempotency-Key 초안(-09, 2026-11-21 — 2026-12-23 확인)은 `422`를 쓴다(위 코드는 Azure 쪽을 따랐다) → [05-idempotency-keys](../05-idempotency-keys/2-summary.md).
 - 작업 자원 조회도 인가 대상이다. 작업 ID를 추측 가능한 순번으로 두면 남의 결과를 열람하는 열거 공격에 열린다. UUID + 소유자 검사.
 
 ### 3. 클라이언트 폴링 (JDK `HttpClient`)
