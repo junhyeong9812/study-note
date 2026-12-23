@@ -10,7 +10,7 @@ LSM은 제자리를 고치지 않는다. 쓰기를 메모리에 모았다가 **�
   LSM     put(k) → WAL 끝에 덧붙이고 memtable에  쓰기 = 순차·지연·대량  (정리 비용은 compaction이 나중에)
 ```
 
-쉬운 예: 장부를 고치지 않고 정정 기록을 뒤에 덧붙이는 회계다. 최신 줄이 답이고, 결산 때 옛 줄을 정리한다(초안 §2와 같은 비유).
+쉬운 예: 장부를 고치지 않고 정정 기록을 뒤에 덧붙이는 회계다. 최신 줄이 답이고, 결산 때 옛 줄을 정리한다(기존 초안 [systems/lsm-tree](../../systems/lsm-tree/2-summary.md) §2의 "기존 것은 고치지 않고 새로 쓰고, 읽을 때 최신 것을 우선한다"를 비유로 옮긴 것이다).
 
 똑같은 구조다.\
 정정 기록 = 새 버전·tombstone, 결산 = compaction.
@@ -72,7 +72,7 @@ LSM은 제자리를 고치지 않는다. 쓰기를 메모리에 모았다가 **�
 
 - Tuning Guide의 레벨 예시(L0 512MB, L1 512MB, L2 5GB, L3 51GB, L4 512GB, 데이터 500GB)
   - SA = (0.5 + 0.5 + 5 + 51 + 512)GB / 500GB ≈ **1.14**.
-  - WA ≈ 1(L0로 flush) + 2(L0→L1, 두 레벨 크기가 같아서) + 10 + 10 + 10 = **33**. 한 바이트가 L1 아래로 내려갈 때마다 그 레벨의 약 10배와 섞여 다시 쓰인다. WAL 쓰기는 이 계산에 넣지 않았다.
+  - WA ≈ 1(L0로 flush) + 2(L0→L1, 두 레벨 크기가 같아서) + 10 + 10 + 10 = **33**. 한 바이트가 L1 아래로 한 레벨 내려갈 때마다, 약 10배 큰 다음 레벨의 데이터와 섞여 다시 쓰인다. WAL 쓰기는 이 계산에 넣지 않았다.
 - WA가 크면 디스크 대역폭이 병목이 된다. WA 50, 디스크 500MB/s면 DB는 10MB/s밖에 못 받는다(Tuning Guide). 플래시 수명도 준다.
 - 재는 법: `DB::GetProperty("rocksdb.stats")`의 compaction 통계, 또는 `iostat`의 디스크 쓰기량 ÷ 앱의 쓰기량(Tuning Guide).
 
@@ -161,7 +161,7 @@ try (Options opt = new Options().setCreateIfMissing(true);
     byte[] key = ByteBuffer.allocate(12).putInt(queueId).putLong(seq).array(); // big-endian → 순번 순 정렬
     db.put(key, payload);
 
-    // 소비한 구간 [head, tail) 을 한 번에 지운다 — 키마다 delete() 대신 범위 tombstone 하나
+    // 소비한 구간 [oldHead, newHead) 를 한 번에 지운다 — 키마다 delete() 대신 범위 tombstone 하나
     db.deleteRange(keyOf(queueId, oldHead), keyOf(queueId, newHead));
 
     try (ReadOptions ro = new ReadOptions()
