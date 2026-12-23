@@ -52,13 +52,13 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                salary >= 400  : bob dan fay gus hui  (5행)
-+----+------+---------+--------+    salary < 400   : ann eve              (2행)
-| id | name | dept_id | salary |    salary IS NULL : cho                  (1행)
+emp8
 +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    dept_id = 10   : 4행
-|  2 | bob  |      10 |    500 |    dept_id = 20   : 3행
-|  3 | cho  |      20 |   NULL |    dept_id = NULL : 1행
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
 |  5 | eve  |      10 |    300 |
 |  6 | fay  |      10 |    500 |
@@ -95,13 +95,13 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                salary >= 400  : bob dan fay gus hui  (5행)
-+----+------+---------+--------+    salary < 400   : ann eve              (2행)
-| id | name | dept_id | salary |    salary IS NULL : cho                  (1행)
+emp8
 +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    dept_id = 10   : 4행
-|  2 | bob  |      10 |    500 |    dept_id = 20   : 3행
-|  3 | cho  |      20 |   NULL |    dept_id = NULL : 1행
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
 |  5 | eve  |      10 |    300 |
 |  6 | fay  |      10 |    500 |
@@ -139,13 +139,13 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                salary >= 400  : bob dan fay gus hui  (5행)
-+----+------+---------+--------+    salary < 400   : ann eve              (2행)
-| id | name | dept_id | salary |    salary IS NULL : cho                  (1행)
+emp8
 +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    dept_id = 10   : 4행
-|  2 | bob  |      10 |    500 |    dept_id = 20   : 3행
-|  3 | cho  |      20 |   NULL |    dept_id = NULL : 1행
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
 |  5 | eve  |      10 |    300 |
 |  6 | fay  |      10 |    500 |
@@ -181,13 +181,13 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                salary >= 400  : bob dan fay gus hui  (5행)
-+----+------+---------+--------+    salary < 400   : ann eve              (2행)
-| id | name | dept_id | salary |    salary IS NULL : cho                  (1행)
+emp8
 +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    dept_id = 10   : 4행
-|  2 | bob  |      10 |    500 |    dept_id = 20   : 3행
-|  3 | cho  |      20 |   NULL |    dept_id = NULL : 1행
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
 |  5 | eve  |      10 |    300 |
 |  6 | fay  |      10 |    500 |
@@ -218,13 +218,13 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                salary >= 400  : bob dan fay gus hui  (5행)
-+----+------+---------+--------+    salary < 400   : ann eve              (2행)
-| id | name | dept_id | salary |    salary IS NULL : cho                  (1행)
+emp8
 +----+------+---------+--------+
-|  1 | ann  |      10 |    300 |    dept_id = 10   : 4행
-|  2 | bob  |      10 |    500 |    dept_id = 20   : 3행
-|  3 | cho  |      20 |   NULL |    dept_id = NULL : 1행
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
 |  5 | eve  |      10 |    300 |
 |  6 | fay  |      10 |    500 |

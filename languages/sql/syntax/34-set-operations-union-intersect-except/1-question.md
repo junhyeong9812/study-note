@@ -20,8 +20,6 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것과 `dan` 의 `dept_id` 가 **`NULL`** 이라는 것이 이 문항의 열쇠다.
-
 ```sql
 -- (A) SELECT dept_id FROM emp UNION     SELECT id FROM dept;
 -- (B) SELECT dept_id FROM emp INTERSECT SELECT id FROM dept;
@@ -47,8 +45,6 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것과 `dan` 의 `dept_id` 가 **`NULL`** 이라는 것이 이 문항의 열쇠다.
-
 ```sql
 -- (A) SELECT dept_id FROM emp UNION ALL     SELECT id      FROM dept;
 -- (B) SELECT dept_id FROM emp EXCEPT ALL    SELECT id      FROM dept;
@@ -72,8 +68,6 @@ emp (사원)                          dept (부서)
 |  4 | dan  |    NULL |    400 |    +----+-------+
 +----+------+---------+--------+
 ```
-
-`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것이 이 문항의 열쇠다.
 
 ```sql
 -- (A)
@@ -99,8 +93,6 @@ emp (사원)                          dept (부서)
 |  4 | dan  |    NULL |    400 |    +----+-------+
 +----+------+---------+--------+
 ```
-
-`ann` 과 `bob` 의 `dept_id` 가 **둘 다 10** 이라는 것과 `dan` 의 `dept_id` 가 **`NULL`** 이라는 것이 이 문항의 열쇠다.
 
 ```sql
 SELECT e.dept_id AS e_dept, d.id AS d_id FROM emp e LEFT  JOIN dept d ON e.dept_id = d.id

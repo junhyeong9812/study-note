@@ -56,13 +56,6 @@ SELECT REGEXP_LIKE('abc','^A') AS a;   -- (c)
 
 대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
 
-★ **환경을 먼저 읽어라.**
-
-```text
-PG    데이터베이스 collate = en_US.utf8  (libc 제공자, 결정적)
-MySQL 기본 collation      = utf8mb4_0900_ai_ci
-```
-
 ```sql
 SELECT 'abc' ILIKE 'A%' AS r;                                -- (a)
 SELECT 'abc' LIKE 'A%' COLLATE utf8mb4_0900_as_cs AS r;      -- (b)
@@ -131,13 +124,6 @@ t38 (20,000행)
 
 8. PG 의 계획이 왜 예상과 달랐나 (왜)
 
-★ **환경을 먼저 읽어라.**
-
-```text
-PG    데이터베이스 collate = en_US.utf8  (libc 제공자, 결정적)
-MySQL 기본 collation      = utf8mb4_0900_ai_ci
-```
-
 두 엔진에 같은 모양으로 만든 표 `t38` 을 쓴다.
 
 ```text
@@ -160,13 +146,6 @@ t38 (20,000행)
 10. 이식할 때 어디가 조용한가 (연결)
 
 대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다.
-
-★ **환경을 먼저 읽어라.**
-
-```text
-PG    데이터베이스 collate = en_US.utf8  (libc 제공자, 결정적)
-MySQL 기본 collation      = utf8mb4_0900_ai_ci
-```
 
 - 패턴 매칭에서 **에러 없이 답만 달라지는** 자리는 어디인가?
 
