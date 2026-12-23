@@ -672,3 +672,101 @@
 ### 다른 영역에 알릴 것 (묶음 06)
 
 - 없음. (CronJob 의 "100개 초과" 문장을 `cs/` 전체에서 찾아보았다 — reliability 의 30 · 31 에만 있다. 52 의 :176 은 이벤트 이름과 조건만 적어 낡지 않았다.)
+
+## 묶음 07 (31 ~ 35) — 기준 `4f4e056f`
+
+이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 시작할 때 잰 `check_notes.py --all` 은 873 PASS / 0 FAIL · WARN 290 이다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 31-batch-job-restart-and-checkpoint
+
+본 것: `2-summary.md` 368줄 · `1-question.md` 18줄 · `3-answer.md` 76줄.
+
+대조한 출처: 쿠버네티스 문서 "CronJob"(문서 저장소의 `cron-jobs.md` — 묶음 06 이 받아 둔 오늘의 글. 그 파일의 커밋 목록에서 2026-10-31 의 "docs: fix CronJob missed-schedule and unsuspend wording" 을 다시 확인했다) · 쿠버네티스 v1.34.0 · master 의 `pkg/controller/cronjob/utils.go`(robfig/cron/v3 import) 와 `go.mod`(v3.0.1) · Spring Batch 문서 6.1.1 의 "Advanced Metadata Usage"("As of v6.0+, Spring Batch provides a JobExecutionShutdownHook" · "Recovering a job" · "This is a business decision, and there is no way to automate it. Change the status to FAILED only if it is restartable and you know that the restart data is valid") · "Configuring Skip Logic"("the eleventh skip triggers the exception" 대목 · `LimitCheckingExceptionHierarchySkipPolicy(skippableExceptions, skipLimit)` 예 · XML 예의 `org.springframework.batch.infrastructure.item.file.FlatFileParseException`) · "Controlling Step Flow"(`getSkipCount() > 0` 이면 `COMPLETED WITH SKIPS`) · "ItemStream"("This method is called before committing") · "The Domain Language of Batch"("JobInstance = Job + identifying JobParameters" · "saved at every commit point") · "Configuring a Step for Restart" · "The Commit Interval"(`chunk(10).transactionManager(transactionManager)`) · spring-batch v6.0.5 소스 여섯(`JobExecutionShutdownHook.run` 이 `jobOperator.stop` 을 한 번 부르고 끝남 · `JobOperator.stop` Javadoc "The only way to be sure of that is to poll the job execution status" · `SimpleJobOperator.stop` 의 STOPPING + `setEndTime` · `SimpleJobRepository.update` 의 "Upgrading job execution status from STOPPING to STOPPED" · `TaskExecutorJobLauncher` 의 `COMPLETED || ABANDONED` 거절 · `LimitCheckingExceptionHierarchySkipPolicy` 의 `Assert.isTrue(skipLimit > 0, …)` 와 `package org.springframework.batch.core.step.skip`) · robfig/cron v3.0.1 `doc.go`("jobs scheduled during daylight-savings leap-ahead transitions will not be run!") 와 `spec.go`("increment the field until it matches") · cron(8) man page("Local time changes of less than three hours … This only applies to jobs that run at a specific time and jobs that run with a granularity greater than one hour … those jobs that would have run in the interval that has been skipped will be run immediately … running the same job twice is avoided"). 실험 E31a · E31b 는 다시 돌리지 못했다(PostgreSQL 컨테이너 · Go 컨테이너) — 수를 손으로 다시 셌다: `id % 7 + 1` 의 1 ~ 1000 합 4003 · 1 ~ 549 합 2193 · 1 ~ 500 합 1997 · 4003 + 2193 = 6196 · 137 · 444 · 901 의 금액 5 + 4 + 6 = 15 를 빼면 3988. 2026-03-08 은 3월 둘째 일요일, 2026-11-01 은 11월 첫째 일요일이다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:278 ~ 279 · :362 · `3-answer.md`:68 | 낡음 | "문서는 놓친 회차가 100번을 넘으면 잡을 시작하지 않고 오류를 남긴다고 적는다 … 단, 컨트롤러 소스는 다르다 … 문서와 구현이 다르므로 이벤트를 보고 판단한다" → "문서는 … 100번을 넘으면 `TooManyMissedTimes` 경고 이벤트를 남기고, 가장 최근에 놓친 회차 하나는 그래도 시작한다고 적는다. 그보다 앞서 놓친 회차들은 시작하지 않는다 … 컨트롤러 소스도 같다 … 2026-10-31에 고쳐지기 전의 문서는 "잡을 시작하지 않고 오류를 남긴다"고 적어 구현과 달랐다". 근거 줄의 요약과 정답 8 의 괄호도 같은 뜻으로 고침 | 묶음 06 의 30 과 같은 낡음. 오늘의 문서: "If there are more than 100 missed schedules, it records a `TooManyMissedTimes` Warning Event with the message below, and still starts a Job for the most recent missed schedule. Jobs for the earlier missed schedules are never started, however many there are." — <https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/>. 소스(v1.34.0 · master)는 글이 적은 대로다 | 고침 |
+| `2-summary.md`:255 | 사실 | "스킵 정책 클래스는 … 예 그대로다. 6.x에서 패키지가 `org.springframework.batch.infrastructure.*`로 옮겨졌다(같은 문서 XML 예의 클래스 이름)" → "… 이 클래스의 패키지는 `org.springframework.batch.core.step.skip`이다(v6.0.5 소스). 6.x에서 `…infrastructure.*`로 옮겨진 것은 리더·라이터 쪽(item) 클래스다(같은 문서 XML 예의 `…infrastructure.item.file.FlatFileParseException`)" | 앞 문장에 이어 읽으면 스킵 정책 클래스가 `infrastructure` 로 옮겨진 것으로 읽힌다. v6.0.5 의 `LimitCheckingExceptionHierarchySkipPolicy.java` 는 `package org.springframework.batch.core.step.skip;` 이고, 문서 XML 예에서 `infrastructure` 가 붙은 것은 `FlatFileParseException` 뿐이다 — <https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/configuring-skip.html> | 고침 |
+| `2-summary.md`:63 | 질문정답 | "외부 호출 쪽 멱등 키는 [13-idempotency] 참고." → "외부 호출에는 행마다 멱등 키(예: 정산일 + 원천 ID)를 실어 상대가 두 번째 요청을 무시하게 한다. 상대가 멱등 키를 받지 않으면 "요청함" 기록을 먼저 남기고, 결과를 상대의 기록과 맞춰 보는(대사) 경로를 둔다. 자세한 것은 [13-idempotency] 참고." | 정답 4 의 셋째 줄(행마다 멱등 키 · 지원하지 않으면 "요청함" 기록과 대사)이 정리 글에는 없었다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 1 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 32-batch-and-job-time-bounds
+
+본 것: `2-summary.md` 336줄 · `1-question.md` 18줄 · `3-answer.md` 56줄.
+
+대조한 출처: 쿠버네티스 문서 "Jobs"(문서 저장소의 `job.md` — "The `activeDeadlineSeconds` applies to the duration of the job, no matter how many Pods are created. Once a Job reaches `activeDeadlineSeconds`, all of its running Pods are terminated and the Job status will become `type: Failed` with `reason: DeadlineExceeded`" · "takes precedence over its `.spec.backoffLimit`" · "timer will be stopped and reset when a Job is suspended and resumed") · "CronJob"(시작 마감 · 10초 · Allow · Forbid · Replace · "only applies to the Jobs created by the same CronJob") · Airflow 안정판 문서(오늘은 3.4.1 이 열린다) Tasks("If execution_timeout is breached, the task times out and AirflowTaskTimeout is raised" · "The SLA feature from Airflow 2 has been removed in 3.0 and was replaced in Airflow 3.1 with Deadlines Alerts" · "Such tasks were formerly known as zombie tasks") · "Deadline Alerts"("new in Airflow 3.1 and should be considered experimental" · reference · interval · callback · `DAGRUN_QUEUED_AT` · `DAGRUN_LOGICAL_DATE` · `FIXED_DATETIME` · `AVERAGE_RUNTIME` · "The import path for AsyncCallback was changed in Airflow 3.2") · 설정 문서(`max_active_runs_per_dag` Default 16) · Airflow main 의 `task-sdk/src/airflow/sdk/definitions/dag.py`("Task instances that are running when a DagRun is timed out will be marked as skipped" · `schedule: ScheduleArg = None`) · JDK 21 `PrintWriter` Javadoc("Methods in this class never throw I/O exceptions … checkError()") · GNU coreutils 매뉴얼 "timeout invocation"("124 if command times out" · "137 if command or timeout is sent the KILL(9) signal (128+9)") · SRE 책 22장("periodically checkpoints the progress of the catchup, it would be a good idea to check the deadline only after writing the checkpoint"). 실험 A · B 는 다시 돌리지 못했다(JDK 21 컨테이너) — 출력을 시간표로 따라가 보았다: A 는 회차 7 · 완료 6 · 동시 최대 2 · B 는 run#3 ~ 7 다섯이 건너뜀 · C 는 1001ms 에 잡은 리스가 2501ms 에 만료되고 run#3(2001ms) 하나만 건너뛰어 완료 5.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:330 | 낡음 | 근거 줄 "Airflow 3.3 문서 Tasks … <…/stable/core-concepts/tasks.html>" 끝에 "— 이 주소는 늘 가장 새 안정판을 보여 준다. 2026-12-23에는 3.4.1 문서가 열리고, 이 글이 옮긴 대목(아래 Deadline Alerts의 "실험적" 표시 포함)은 그대로다" 를 더함 | 글은 "3.3 문서"라 적는데 `stable` 주소는 오늘 3.4.1 을 연다(문서의 첫 쪽에 "Airflow 3.4.1"). 글이 옮긴 문장들은 위에 적은 대로 그대로다 — <https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html> | 고침 |
+
+- 문장 다듬기: 0줄.
+- 질문과 정답은 정리 글과 어긋난 곳이 없다. 질문의 글은 고치지 않았다.
+- 적어 둘 것(고치지 않음): 3.4.1 의 Tasks 문서에는 `execution_timeout` 뒤에 감독 프로세스가 바깥에서 SIGTERM · SIGKILL 로 강제한다는 문장이 더 있다. 글의 문장은 틀리지 않아 그대로 두었다.
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 33-hysteresis-and-flapping
+
+본 것: `2-summary.md` 269줄 · `1-question.md` 18줄 · `3-answer.md` 80줄.
+
+대조한 출처: 쿠버네티스 문서 "Horizontal Pod Autoscaling"(문서 저장소의 `horizontal-pod-autoscale.md` — 식 · "0.1 by default" · "This is sometimes referred to as thrashing, or flapping. It's similar to the concept of hysteresis in cybernetics" · "`--horizontal-pod-autoscaler-downscale-stabilization` … defaults to 5 minutes" · "For scaling up there is no stabilization window" · `--horizontal-pod-autoscaler-tolerance`) · 기능 게이트 `HPAConfigurableTolerance` 의 문서(alpha 1.33 ~ 1.34 · beta 1.35 ~ 1.36 `defaultValue: false` · stable 1.37 `locked: true`) · 쿠버네티스의 가장 새 판(v1.38.0, 2026-12-16) · Prometheus 문서 "Alerting rules"(`for` · pending · "keep_firing_for … This can be used to prevent situations such as flapping alerts, false resolutions due to lack of data loss" · `ALERTS{alertname=…, alertstate=…}`) · Prometheus main 의 `rules/alerting.go`(`ts.Sub(a.ActiveAt) >= r.holdDuration` · 조건이 거짓인 평가에서 `KeepFiringSince` 가 비었으면 그때로 두고 `ts.Sub(a.KeepFiringSince) < r.keepFiringFor` 동안 유지 · 조건이 다시 참이면 "The alert is firing, reset keepFiringSince") · Alertmanager 문서 "Configuration"(`group_wait` default 30s · `repeat_interval` default 4h) · Resilience4j v2.4.0(가장 새 판) `CircuitBreakerConfig.java`(50 · 60 · 10 · 100 · 100) · 쿠버네티스 API `core/v1/types.go` 의 `Probe`("Defaults to 1. Must be 1 for liveness and startup" · "Defaults to 3"). 실험은 다시 돌리지 못했다(전체 코드가 글에 없다) — 관찰의 범위가 시드 1 의 출력을 품는지 대조했다(58 ∈ 57 ~ 65 · 7 ∈ 7 ~ 11 · 4.31 ∈ 4.30 ~ 4.36 · 4.67 ∈ 4.65 ~ 4.75 · 113 ∈ 110 ~ 115 · 373 ∈ 266 ~ 429). 50 × 4/3 = 66.7 · 45 × 4/3 = 60.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:81 | 낡음 | "HPA 객체별 `tolerance` 필드는 기능 게이트 `HPAConfigurableTolerance`(알파 1.33, 베타 1.35 — 기본 꺼짐, GA 1.37) 뒤에 있다." → "… 뒤에 있었다. 1.37부터는 게이트가 켜진 채 고정되어 따로 켜지 않아도 쓸 수 있다(2026-12-23 확인 — 가장 새 판은 1.38). 1.36까지의 클러스터에서는 게이트를 켜야 한다." | 게이트 문서의 `stage: stable · defaultValue: true · locked: true · fromVersion: "1.37"`. 가장 새 판이 1.38 이라 "뒤에 있다"는 지금의 클러스터에 맞지 않는다 — <https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/> | 고침 |
+| `2-summary.md`:104 | 사실 | "`keep_firing_for: 5m`은 첫 거짓 평가 뒤 300초가 지나면 해소된다." → "… 첫 거짓 평가 뒤 거짓이 300초 동안 이어져야 해소된다. 그 사이 한 번이라도 참이 되면 처음부터 다시 센다." | `rules/alerting.go`: 조건이 다시 참인 평가에서 `a.KeepFiringSince = time.Time{}`("reset keepFiringSince"). 정답 7 도 "해소 조건(5분 연속 거짓)"이라 적고, 관찰 4("해소가 계속 미뤄진다")도 이 동작이어야 맞는다 — <https://github.com/prometheus/prometheus/blob/main/rules/alerting.go> | 고침 |
+| `2-summary.md`:139 | 질문정답 | 관찰 4 의 발화 수 옆에 firing 표본의 범위를 더함 — "발화 110~115회(firing 표본 174~200)" · "1~5회(firing 표본 1~8)" | 질문 7 이 "발화 수와 firing 시간"을 묻고 정답 7 의 표가 세 시드의 범위를 적는데, 정리 글에는 앞 두 설정의 firing 표본이 시드 1 의 값(186 · 3)뿐이었다. 더한 수는 정답의 표에서 옮겼다(186 · 3 이 그 범위 안이다) | 고침 |
+| `2-summary.md`:241 | 질문정답 | 장애 5 의 대처 끝에 "헬스체크 요청이 일반 요청의 대기 줄에 밀려 늦지 않게 따로 받는다." 를 더함 | 정답 9 의 "헬스체크를 일반 요청 큐와 분리한다"가 정리 글에 없었다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 1 · 질문정답 2 · 낡음 1 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 34-tail-latency-and-stragglers
+
+본 것: `2-summary.md` 270줄 · `1-question.md` 19줄 · `3-answer.md` 66줄.
+
+대조한 출처: Dean · Barroso "The Tail at Scale"(앞 묶음이 받아 둔 PDF 의 글 — "63% of user requests will take more than one second" · "one in 10,000 … almost one in five" · Table 1 의 10 · 70 · 140ms · "95th-percentile expected latency … approximately 5%" · "from 1,800ms to 74ms while sending just 2% more requests" · "two times the average network message delay (1ms or less …)" · Table 2 의 −16% · "nearly 40%" · "less than 1%" · "tagging them as lower priority") · gRPC 제안서 A6("Values greater than 5 are treated as 5" · "by default, a client-side maximum value of 5 … channel arguments" · "Only one of retryPolicy or hedgingPolicy may be set" · "gRPC call deadlines apply to the entire chain of hedged requests" · "Throttling also applies to hedged RPCs" · "The only RPCs that are counted as failures for the throttling policy are RPCs that fail with a status code that qualifies as a retryable or non-fatal status code, or that receive a pushback response" · "gRPC retries do not provide a mechanism to specifically mark a method as idempotent") · Envoy `HedgePolicy` 문서("a retry will be issued without resetting the original request, leaving multiple upstream requests in flight" · "you must have a RetryPolicy"). 식을 다시 계산했다: 1 − 0.99^10 = 9.6% · 1 − 0.99^100 = 63.4% · 1 − 0.9999^2000 = 18.1% · 0.99^100 = 36.6%(단체 사진의 "약 37%") · 0.99 × 2 + 0.01 × 60 = 2.58ms · 200 × 2.58ms = 52% · 300 × 2.58ms = 77% · 77 × 1.63 = 125%. 실험 2 는 다시 돌리지 못했다(JDK 21 컨테이너) — 관찰의 수가 출력의 줄과 맞는지 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:169(새 줄) | 질문정답 | 적용 1 의 끝에 "트레이스에서 "가장 늦게 끝난 리프"가 요청마다 다르면 무작위 straggler이고, 늘 같은 리프면 그 노드의 문제다." 를 더함 | 정답 9 의 "측정"이 적는 트레이스 확인(매번 다른지 같은지)이 정리 글에 없었다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 찾지 못했다. 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 35-timeout-design-worksheet
+
+본 것: `2-summary.md` 315줄 · `1-question.md` 18줄 · `3-answer.md` 77줄.
+
+대조한 출처: Envoy FAQ "How do I configure timeouts?"("The route timeout defaults to 15 seconds" · per_try_timeout · "idle_timeout Overrides the connection manager's stream_idle_timeout for the route" · stream_idle_timeout "Defaults to 5 minutes" · "The cluster connect_timeout, 5 seconds by default, includes the TLS handshake") · Envoy router filter 문서(오늘 다시 받음 — `5xx` 의 "does not respond at all (disconnect/reset/read timeout)" · "Envoy will not retry when a request exceeds …" · `x-envoy-expected-rq-timeout-ms` 의 "is either taken from the x-envoy-upstream-rq-timeout-ms header or the route timeout, in that order" — 글이 적은 대로 문서는 지금도 per-try 를 말하지 않는다) · Envoy v1.39.1 `router.cc` 의 `setTimeoutHeaders`(per-try 가 있으면 per-try · 헤징이거나 0 이면 전체 · `std::min(expected_timeout, global_timeout - elapsed_time)`) 와 그 앞의 "If it's >= global we just ignore it" · `route_components` 문서의 `include_request_attempt_count`("Defaults to false") · Resilience4j 문서 "Aspect order"(`Retry ( CircuitBreaker ( RateLimiter ( TimeLimiter ( Bulkhead ( Function ) ) ) ) )`) · Resilience4j v2.4.0 `CircuitBreakerConfig.java`(가장 새 판도 2.4.0). 실험 A · B 는 다시 돌리지 못했다(Envoy · JDK 21 컨테이너) — 출력을 따라가 보았다: 예산표의 0.65 + 0.3 + 1.5 = 2.45 · 0.1 + 2.45 + 0.2 = 2.75 · `/retry/` 의 도착 11328 · 12350 · 13354ms 와 승인 12829 · 13851 · 14855ms(각 1.5초 뒤) · 키가 있을 때 20682ms 도착 → 22187ms 승인(클라이언트 1.51초) · 세 번째 시도의 3.5 − 2 = 1.5초 > 1초 · A 의 #1(45 → 1039) · #2(1147 → 2147) · #3(2247 → 2348).
+
+- 본 것 · 문제 없음. 사실 · 질문과 정답 · 낡은 문장 · 뜻이 통하지 않는 문장을 찾지 못했다(Envoy 의 가장 새 판은 1.40.2 지만 글은 실험과 소스를 1.39.1 로 못 박아 적어 낡지 않았다).
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 07 의 합
+
+- 읽은 줄: 2,004줄(다섯 주제 × 세 파일).
+- 고친 것: 사실 2 · 질문정답 4 · 낡음 3 · 이해 0 · 문장 0줄. 제안 0 · 확인하지 못함 0. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 31 의 한 줄(정답 8 의 괄호)만 고쳤고 나머지는 모두 `2-summary.md` 다.
+- 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
+- 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(9 · 9 · 9 · 10 · 9)와 파일 목록이 그대로다.
+
+### 다음 묶음이 알아야 할 것 (묶음 07 뒤)
+
+- 이 묶음도 틀린 수치는 없었다. 낡음은 모두 **글을 쓴 뒤(2026-10)에 판이 올라간 것**이다: 쿠버네티스 1.38(기능 게이트의 "뒤에 있다"는 GA 판을 넘겼는지 본다) · Airflow 안정판 3.4.1(`stable` 주소를 "3.3 문서"라 적은 곳) · Envoy 1.40.2 · Spring Batch 문서 6.1.1. 판을 못 박아 적은 실험 · 소스(Envoy 1.39.1 · spring-batch v6.0.5 · Resilience4j 2.4.0)는 낡지 않는다.
+- 글이 Prometheus 의 `keep_firing_for` · `for` 를 한 줄로 풀어 쓴 곳은 `rules/alerting.go` 로 대조한다(조건이 다시 참이면 `KeepFiringSince` 를 지운다 — "거짓이 이어져야" 해소). 43-alerting-and-on-call 에 같은 풀이가 있을 수 있다.
+- `airflow.apache.org` · `www.gnu.org` · `man7.org` · `docs.oracle.com` · `www.envoyproxy.io` 는 `curl` 로 열린다. Spring Batch 문서의 쪽 주소는 `docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/<쪽>.html` 꼴이다.
+- 41-autoscaling 은 33 과 같은 HPA 문서 · 게이트를 쓴다 — 받아 둔 `horizontal-pod-autoscale.md` 와 게이트 문서를 그대로 쓰면 된다.
+
+### 다른 영역에 알릴 것 (묶음 07)
+
+- 없음. (`HPAConfigurableTolerance` 와 "Airflow 3.3"을 `cs/` 전체에서 찾아보았다 — reliability 의 33 · 32 에만 있다. `keep_firing_for` 는 같은 영역의 43 · 52 에도 나온다 — 그 묶음이 본다.)
