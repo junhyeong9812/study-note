@@ -584,7 +584,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:242 · 341 · `3-answer.md`:82 · `4-study.md`:110 · 184 · 224 | 낡음 | "Netty의 네이티브 epoll 전송은 기본이 엣지 트리거다 … `EpollMode.LEVEL_TRIGGERED`로 바꿀 수 있다" → "Netty 4.1의 … 4.2(2025-04)부터는 레벨 트리거로만 돌고, `EpollMode`는 쓰지 않는 것(deprecated)이 되어 설정해도 아무 일도 하지 않는다". 근거 목록에 4.2 줄을 더함. 정답 10 · 학습 글의 힌트 · 정답의 요소 · 바꾼 질문도 "4.1"로 한정 | 4.1 가지의 `AbstractEpollChannel`: `protected int flags = Native.EPOLLET;`. 4.2 가지의 `EpollMode`: "@deprecated Netty always uses level-triggered mode." · `EpollChannelConfig.setEpollMode`: "@deprecated Netty always uses level-triggered mode and so this method is just a no-op." · `getEpollMode()` 는 `LEVEL_TRIGGERED` 를 돌려준다. <https://github.com/netty/netty/blob/4.2/transport-classes-epoll/src/main/java/io/netty/channel/epoll/EpollMode.java> | 고침 |
+| `2-summary.md`:242 · 341 · `3-answer.md`:82 · `4-study.md`:110 · 184 · 224 | 낡음 | "Netty의 네이티브 epoll 전송은 기본이 엣지 트리거다 … `EpollMode.LEVEL_TRIGGERED`로 바꿀 수 있다" → "Netty 4.1의 … 4.2(2025-04)부터는 채널의 읽기·쓰기 이벤트를 레벨 트리거로 등록하고, `EpollMode`는 쓰지 않는 것(deprecated)이 되어 설정해도 아무 일도 하지 않는다". 예외 한 문장(4.2.22부터 입력이 닫혀 관심 이벤트가 없는 채널은 `EPOLLET`으로 등록)도 더함. 근거 목록에 4.2 줄을 더함. 정답 10 · 학습 글의 힌트 · 정답의 요소 · 바꾼 질문도 "4.1"로 한정 | 4.1 가지의 `AbstractEpollChannel`: `protected int flags = Native.EPOLLET;`. 4.2 가지의 `EpollMode`: "@deprecated Netty always uses level-triggered mode." · `EpollChannelConfig.setEpollMode`: "@deprecated Netty always uses level-triggered mode and so this method is just a no-op." · `getEpollMode()` 는 `LEVEL_TRIGGERED` 를 돌려준다. 처음에는 "레벨 트리거로만 돈다"로 적었으나 출처 대조에서 바로잡았다: `AbstractEpollChannel.opsToSubmit()` 이 `ops` 가 비고 입력이 닫힌 채널에 `EpollIoOps.EPOLLET` 을 돌려준다(태그 `netty-4.2.21.Final` 에 없고 `netty-4.2.22.Final` 에 있음). <https://github.com/netty/netty/blob/4.2/transport-classes-epoll/src/main/java/io/netty/channel/epoll/EpollMode.java> | 고침 |
 | `1-question.md`:14 | 질문정답 | 질문 10 "Netty 네이티브 epoll 전송은" → "Netty 4.1의 네이티브 epoll 전송은" | 위 줄과 같은 근거 — 판을 적지 않으면 답이 판에 따라 둘(4.1 은 엣지 · 4.2 는 레벨)이 된다. 정리 글 · 정답은 4.1 의 소스를 근거로 엣지를 답으로 든다. | 고침 |
 | `2-summary.md`:125 | 이해 | "데이터그램·정규 모드 터미널이면" → "데이터그램·정규 모드(canonical mode — 줄 단위로 입력을 넘기는 모드) 터미널이면" | 풀이 없이 나온 직역 낱말. epoll(7): "packet/token-oriented files (e.g., datagram socket, terminal in canonical mode)". | 고침 |
 
@@ -616,7 +616,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `4-study.md`:72 | 이해 | Q2 힌트 1 "같은 namespace인지 확인하는 법은 앞 절에서 본 것을 떠올려라" → "… namespace 절(1절)에서 본 것을 떠올려라" | Q2 는 「쓰이는 자료구조·알고리즘」 절에 붙어 있고 그 앞 절은 「5. 이미지 = 읽기 전용 층 + 쓰기 층」이다. `/proc/<pid>/ns/` 의 번호를 견주는 법은 1절에 있다. | 고침 |
-| `2-summary.md`:214 | 이해 | "위 실험은 **affinity(cpuset)**이고" → "**affinity(스레드가 돌 수 있는 CPU를 몇 개로 정해 두는 것 — cpuset)**이고" | 이 글에서 풀이 없이 처음 나온 낱말(08번에 `taskset` · `sched_setaffinity(2)` 로 나온다). | 고침 |
+| `2-summary.md`:214 | 이해 | "위 실험은 **affinity(cpuset)**이고" → "**affinity(스레드가 어느 CPU에서 돌 수 있는지 정해 두는 것 — cpuset)**이고" | 이 글에서 풀이 없이 처음 나온 낱말(08번에 `taskset` · `sched_setaffinity(2)` 로 나온다). | 고침 |
 | `2-summary.md`:283 | 이해 | "p99 지연이 튄다" → "p99 지연(요청 100개 가운데 가장 느린 1개쯤이 겪는 지연)이 튄다" | 풀이 없이 나온 줄임말. | 고침 |
 | `4-study.md`:176 | 구조 | 제안: 바꾼 질문 Q3 의 답("셸이 pid 1이라 SIGTERM이 node에 닿지 않고")에 정리 글 256줄의 단서(셸이 단일 명령을 exec 로 갈아 끼우는지는 구현마다 다르다)를 한 구절 붙인다. | 다시 돌려 보니 `sh -c 'sleep 3'` 은 dash 가 남고 `bash -c 'sleep 3'` 은 sleep 으로 바뀌었다 — 이미지의 `/bin/sh` 가 무엇이냐에 따라 답이 갈린다. 원래 질문의 정답(3번)은 이 단서를 달고 있다. | 제안 |
 
@@ -650,7 +650,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:60 · 297 · 308 · `3-answer.md`:19 | 낡음 | "최소 크기는 pipe(7)이 1페이지로 적지만 현재 커널 소스는 `PIPE_MIN_DEF_BUFFERS` = 2페이지다" → "최소 크기는 2페이지다(리눅스 5.14 전에는 1페이지 …). 작성 환경의 pipe(7)(man-pages 6.7)은 1페이지로만 적고 있었고, man-pages 6.20은 "two pages (one page before Linux 5.14)"로 적는다". 정답 2 의 "현재 커널 소스 2페이지" → "리눅스 5.14부터 2페이지" · 근거 목록 두 줄에도 판을 적음 | man7.org 의 pipe(7)(6.20): "individual pipes created by a user will be limited to two pages (one page before Linux 5.14), and attempts to increase a pipe's capacity will be denied." `fs/pipe.c` 의 `#define PIPE_MIN_DEF_BUFFERS 2` 는 v5.13 태그에 없고 v5.14 태그에 있다. <https://man7.org/linux/man-pages/man7/pipe.7.html> | 고침 |
+| `2-summary.md`:60 · 297 · 308 · `3-answer.md`:19 | 낡음 | "최소 크기는 pipe(7)이 1페이지로 적지만 현재 커널 소스는 `PIPE_MIN_DEF_BUFFERS` = 2페이지다" → "최소 크기는 2페이지다(메인라인은 5.14부터이고 그 전에는 1페이지였다 … 5.10·5.4·4.19 장기 지원판에도 백포트). 작성 환경의 pipe(7)(man-pages 6.7)은 1페이지로만 적고 있었고, man-pages 6.20은 "two pages (one page before Linux 5.14)"로 적는다". 정답 2 의 "현재 커널 소스 2페이지" → "2페이지 — 메인라인은 5.14부터, 그 전에는 1페이지" · 근거 목록 두 줄에도 판을 적음 | man7.org 의 pipe(7)(6.20): "individual pipes created by a user will be limited to two pages (one page before Linux 5.14), and attempts to increase a pipe's capacity will be denied." `fs/pipe.c` 의 `#define PIPE_MIN_DEF_BUFFERS 2` 는 v5.13 태그에 없고 v5.14 태그에 있다. 안정판 저장소의 linux-5.10.y · 5.4.y · 4.19.y 가지에도 있다(고친 커밋 46c4c9d1beb7 이 `Cc: stable`). <https://man7.org/linux/man-pages/man7/pipe.7.html> | 고침 |
 | `4-study.md`:25 · 28 · 32 · 85 | 이해 | "앞 절에서 공유 메모리는 …" → "1절에서 …" · "앞 절의 파이프로 이 일을 하면" → "2절의 파이프로 …" · "앞 절의 교착은" → "동작·원리 3절의 교착은"(읽기 전 질문과 Q9 힌트 1) | 5절의 앞 절은 4절(유닉스 소켓)이고 같은 물리 페이지 매핑은 1절에 있다. 6절의 앞 절은 5절(공유 메모리)이고 파이프는 2절이다. 「적용 2」의 앞 절은 「적용 1. 어떤 IPC를 고르나」이고 교착은 동작·원리 3절이다. | 고침 |
 | `2-summary.md`:256 | 이해 | "`set -o pipefail`과 함께 쓰면 141을 실패로 오해하지 않게 처리한다" → "`set -o pipefail`을 켜 두었다면 앞 명령의 141이 파이프라인 전체의 실패로 잡히므로, 이 141을 실패로 오해하지 않게 따로 처리한다" | 왜 처리가 필요한지가 빠져 뜻이 잡히지 않았다(pipefail 이면 0 이 아닌 종료 코드로 끝난 마지막 명령의 값이 파이프라인의 값이 된다). | 고침 |
 
@@ -669,7 +669,7 @@
 
 ### 다른 영역에 알릴 것 (묶음 06)
 
-- Netty 4.2 에서 바뀐 것 셋(epoll 전송은 레벨 트리거로만 · `EventExecutorGroup` 을 받는 `addLast` 류 deprecated · `NioEventLoopGroup` deprecated 와 새 그룹의 스레드 이름)은 Netty 를 다루는 다른 글에도 닿는다. 이름이 보이는 곳: `cs/os/36-server-concurrency-architectures` · `cs/language/14-concurrency-models`(이 영역의 36번은 뒤 묶음에서 본다).
+- Netty 4.2 에서 바뀐 것 셋(epoll 전송의 채널 이벤트는 레벨 트리거로 · `EventExecutorGroup` 을 받는 `addLast` 류 deprecated · `NioEventLoopGroup` deprecated 와 새 그룹의 스레드 이름)은 Netty 를 다루는 다른 글에도 닿는다. 이름이 보이는 곳: `cs/os/36-server-concurrency-architectures` · `cs/language/14-concurrency-models`(이 영역의 36번은 뒤 묶음에서 본다).
 
 ### 다음 묶음이 알아야 할 것 (묶음 06 뒤)
 

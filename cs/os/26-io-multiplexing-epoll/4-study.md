@@ -181,7 +181,7 @@
 
 ### Q10
 - 리눅스 OpenJDK의 NIO `Selector`는 `EPollSelectorProvider`를 쓰고 `EPOLLET`을 붙이지 않아 레벨 트리거다.
-- Netty 4.1의 네이티브 epoll 전송은 기본이 엣지 트리거다(`flags = Native.EPOLLET`). 4.2부터는 레벨 트리거로만 돈다.
+- Netty 4.1의 네이티브 epoll 전송은 기본이 엣지 트리거다(`flags = Native.EPOLLET`). 4.2부터는 채널의 읽기·쓰기 이벤트를 레벨 트리거로 등록한다.
 - Netty는 내부에서 "끝까지 읽기"를 책임진다.
 - NIO에서는 덜 읽어도 다음 `select()`가 다시 알려 주지만, `OP_WRITE`를 켜 둔 채 두면 바쁜 루프가 난다.
 - 직접 NIO 루프를 짤 때는 관심 비트를 필요할 때만 켜고 끄는 LT 규칙을 지킨다.

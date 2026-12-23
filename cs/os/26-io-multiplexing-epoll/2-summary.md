@@ -239,7 +239,7 @@ while (true) {
 ```
 
 - OpenJDK 리눅스 구현은 `EPollSelectorProvider`를 기본으로 쓰고(`DefaultSelectorProvider`), 관심 등록에 `EPOLLET`을 붙이지 않는다(`EPollSelectorImpl`). 즉 레벨 트리거다.
-- Netty 4.1의 네이티브 epoll 전송은 기본이 엣지 트리거다(`AbstractEpollChannel`의 `flags = Native.EPOLLET`). `EpollMode.LEVEL_TRIGGERED`로 바꿀 수 있다. 4.2(2025-04)부터는 레벨 트리거로만 돌고, `EpollMode`는 쓰지 않는 것(deprecated)이 되어 설정해도 아무 일도 하지 않는다(4.2의 `EpollMode` 주석: "Netty always uses level-triggered mode").
+- Netty 4.1의 네이티브 epoll 전송은 기본이 엣지 트리거다(`AbstractEpollChannel`의 `flags = Native.EPOLLET`). `EpollMode.LEVEL_TRIGGERED`로 바꿀 수 있다. 4.2(2025-04)부터는 채널의 읽기·쓰기 이벤트를 레벨 트리거로 등록하고, `EpollMode`는 쓰지 않는 것(deprecated)이 되어 설정해도 아무 일도 하지 않는다(4.2의 `EpollMode` 주석: "Netty always uses level-triggered mode"). 예외가 하나 있다. 4.2.22부터는 입력이 닫혀 관심 이벤트가 하나도 남지 않은 채널을 `EPOLLET`만 붙여 등록한다. `EPOLLHUP` 같은 레벨 트리거 알림에 거듭 깨지 않으면서 연결 리셋(`EPOLLERR`)은 알아채려는 것이다(`AbstractEpollChannel.opsToSubmit`).
 - Node는 libuv가 리눅스에서 epoll을 쓴다(libuv 설계 문서).
 
 ### 3. 진단 명령
@@ -338,7 +338,7 @@ cat /proc/sys/fs/epoll/max_user_watches
   - fs/eventpoll.c — 개요 주석(ep_poll_callback, LT 재큐잉), `struct rb_root_cached rbr`, `rdllist` <https://github.com/torvalds/linux/blob/master/fs/eventpoll.c>
   - OpenJDK `sun/nio/ch/DefaultSelectorProvider.java`(linux) → `EPollSelectorProvider`, `EPollSelectorImpl.java`(EPOLLET 미사용) <https://github.com/openjdk/jdk/tree/master/src/java.base/linux/classes/sun/nio/ch>
   - Netty 4.1 `AbstractEpollChannel`(`flags = Native.EPOLLET`), `EpollMode` <https://github.com/netty/netty/tree/4.1/transport-classes-epoll>
-  - Netty 4.2 `EpollMode`(deprecated — "Netty always uses level-triggered mode"), `EpollChannelConfig.setEpollMode`(no-op) <https://github.com/netty/netty/tree/4.2/transport-classes-epoll>
+  - Netty 4.2 `EpollMode`(deprecated — "Netty always uses level-triggered mode"), `EpollChannelConfig.setEpollMode`(no-op), `AbstractEpollChannel.opsToSubmit`(4.2.22부터 — 입력이 닫힌 채널의 `EPOLLET`) <https://github.com/netty/netty/tree/4.2/transport-classes-epoll>
 - 문서
   - Dan Kegel, "The C10K problem" — I/O 전략 1(논블로킹 + 레벨 트리거 준비 알림), 2(준비 "변화" 알림 = 엣지 트리거), "준비 알림은 힌트일 뿐" <http://www.kegel.com/c10k.html>
   - nginx `ngx_core_module` — `accept_mutex`(1.11.3부터 기본 off, `EPOLLEXCLUSIVE`·`reuseport`면 불필요) <https://nginx.org/en/docs/ngx_core_module.html#accept_mutex>

@@ -79,5 +79,5 @@
 ### 10. NIO와 Netty의 기본
 
 - **Java NIO Selector**: 리눅스 OpenJDK는 `EPollSelectorProvider`를 쓰고, 등록에 `EPOLLET`을 붙이지 않는다 → **레벨 트리거**. 덜 읽어도 다음 `select()`에서 다시 알려 준다. 대신 `OP_WRITE`를 켜 둔 채 두면 7번의 바쁜 루프가 난다.
-- **Netty 4.1 epoll 전송**: 기본 **엣지 트리거**(`AbstractEpollChannel`의 `flags = Native.EPOLLET`). Netty가 내부에서 "끝까지 읽기"를 책임진다. `EpollMode.LEVEL_TRIGGERED`로 바꿀 수 있다. 4.2부터는 레벨 트리거로만 돌고 `EpollMode`는 쓰지 않는 것(deprecated)이 됐다.
+- **Netty 4.1 epoll 전송**: 기본 **엣지 트리거**(`AbstractEpollChannel`의 `flags = Native.EPOLLET`). Netty가 내부에서 "끝까지 읽기"를 책임진다. `EpollMode.LEVEL_TRIGGERED`로 바꿀 수 있다. 4.2부터는 채널의 읽기·쓰기 이벤트를 레벨 트리거로 등록하고 `EpollMode`는 쓰지 않는 것(deprecated)이 됐다.
 - 의미: 직접 NIO 루프를 짤 때는 LT 규칙(관심 비트 끄고 켜기)을, 네이티브 epoll을 직접 쓸 때는 ET 규칙(`EAGAIN`까지)을 지켜야 한다.

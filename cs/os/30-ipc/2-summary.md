@@ -57,7 +57,7 @@
 ```
 
 - 리눅스 2.6.11부터 기본 용량은 16페이지, 즉 4 KiB 페이지에서 65,536바이트다. 2.6.35부터 `fcntl(F_GETPIPE_SZ/F_SETPIPE_SZ)`로 보고 바꿀 수 있다. 비특권 사용자의 상한은 `/proc/sys/fs/pipe-max-size`(기본 1 MiB)다(pipe(7)).
-- 예외: 비특권 사용자가 가진 파이프 페이지 합계가 `/proc/sys/fs/pipe-user-pages-soft`(4.5+, 기본 16384)에 닿으면, 새 파이프는 최소 크기로 만들어지고 `F_SETPIPE_SZ`로 늘리기도 거부된다(pipe(7)). 최소 크기는 2페이지다(리눅스 5.14 전에는 1페이지 — pipe(7), fs/pipe.c `alloc_pipe_info`의 `PIPE_MIN_DEF_BUFFERS`). 작성 환경의 pipe(7)(man-pages 6.7)은 1페이지로만 적고 있었고, man-pages 6.20은 "two pages (one page before Linux 5.14)"로 적는다. 이때는 §3의 교착이 훨씬 작은 출력에서도 난다.
+- 예외: 비특권 사용자가 가진 파이프 페이지 합계가 `/proc/sys/fs/pipe-user-pages-soft`(4.5+, 기본 16384)에 닿으면, 새 파이프는 최소 크기로 만들어지고 `F_SETPIPE_SZ`로 늘리기도 거부된다(pipe(7)). 최소 크기는 2페이지다(메인라인은 5.14부터이고 그 전에는 1페이지였다 — pipe(7), fs/pipe.c `alloc_pipe_info`의 `PIPE_MIN_DEF_BUFFERS`. 5.10·5.4·4.19 장기 지원판에도 같은 수정이 백포트됐으므로 판 번호만으로 1페이지라고 단정하지 않는다). 작성 환경의 pipe(7)(man-pages 6.7)은 1페이지로만 적고 있었고, man-pages 6.20은 "two pages (one page before Linux 5.14)"로 적는다. 이때는 §3의 교착이 훨씬 작은 출력에서도 난다.
 - 커널 구조체는 16칸(`PIPE_DEF_BUFFERS`)짜리 `pipe_buffer` 배열과 head/tail 인덱스를 가진 링이다(include/linux/pipe_fs_i.h).
 - 작성 환경에서 논블로킹으로 1바이트씩 쓰자 정확히 65,536바이트 뒤 `EAGAIN`이 났다(로컬 재현).
 
@@ -305,7 +305,7 @@ cat /proc/sys/fs/pipe-max-size /proc/sys/fs/mqueue/msg_max
 - Node.js src/node.cc `ResetSignalHandlers`(SIGPIPE → `SIG_IGN`) · OpenJDK src/hotspot/os/posix/signals_posix.cpp(SIGPIPE 무시)
 - 커널 소스
   - include/linux/pipe_fs_i.h — `pipe_inode_info`(링, `rd_wait`/`wr_wait`, `readers`/`writers`), `PIPE_DEF_BUFFERS 16` <https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/pipe_fs_i.h>
-  - fs/pipe.c — `alloc_pipe_info()`: soft 한도 초과 비특권 사용자는 `PIPE_MIN_DEF_BUFFERS`(2 — v5.13에는 없고 v5.14부터 있다) <https://raw.githubusercontent.com/torvalds/linux/master/fs/pipe.c>
+  - fs/pipe.c — `alloc_pipe_info()`: soft 한도 초과 비특권 사용자는 `PIPE_MIN_DEF_BUFFERS`(2 — 메인라인 v5.13에는 없고 v5.14부터 있다. 장기 지원판 linux-5.10.y·5.4.y·4.19.y에도 있다) <https://raw.githubusercontent.com/torvalds/linux/master/fs/pipe.c>
   - ipc/mqueue.c — `posix_msg_tree_node`, `msg_tree`(rbtree)
 - Java SE `Process` — 제한된 버퍼, 교착 경고 <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Process.html>
 - Node.js `child_process` — 파이프 용량, `stdio: 'ignore'`, `exec`의 `maxBuffer` 기본 1024*1024 <https://nodejs.org/api/child_process.html>
