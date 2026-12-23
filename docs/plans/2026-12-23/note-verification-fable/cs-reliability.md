@@ -986,3 +986,107 @@
 ### 다른 영역에 알릴 것 (묶음 09)
 
 - 없음. (`wellarchitected/latest/reliability-pillar` 주소를 `cs/` · `playground/` · `languages/` · `history/` 에서 찾아보았다 — reliability 의 45 에만 있다.)
+
+## 묶음 10 (46 ~ 50) — 기준 `a2104013`
+
+이 다섯 주제에도 `4-study.md` 가 없다 — 주제마다 세 파일을 보았다. 컨테이너에서 돌린 실험(PostgreSQL 17.11 · JDK 21 · Erlang/OTP 27 · Envoy 1.35.13)은 다시 돌리지 못해 출력의 합 · 차 · 풀이를 다시 계산해 대조했다. 50 의 레지스트리 TTL 시뮬레이션은 규칙이 글에 다 있어 손으로 다시 셌다. 받은 원문은 저장소에 싣지 않았다.
+
+### 46-disaster-recovery
+
+본 것: `2-summary.md` 285줄 · `1-question.md` 19줄 · `3-answer.md` 88줄.
+
+대조한 출처: AWS 백서 "Disaster Recovery of Workloads on AWS"("Publication date: February 12, 2021" · "High availability … focuses on components of the workload, whereas disaster recovery focuses on discrete copies of the entire workload" 절의 "a point-in-time backup is also required as part of a DR strategy" · BCP 절의 RTO "the maximum acceptable delay between the interruption of service and restoration of service" · RPO "the maximum acceptable amount of time since the last data recovery point" · 급여 시스템 예 · "If the cost of the recovery strategy is higher than the cost of the failure or loss, the recovery option should not be put in place unless there is a secondary driver such as regulatory requirements" · "you should use only data plane operations as part of your failover operation. This is because the data planes typically have higher availability design goals than the control planes" · 가중치 변경 "be aware this is a control plane operation" · Detection 절의 "If your recovery time objective is one hour, then you need to detect the incident, notify appropriate personnel, engage your escalation processes, evaluate information …, declare a disaster and recover within an hour" 와 "failing over when there is no need to can in itself introduce availability risks" · Testing 절의 "the only error recovery that works is the path you test frequently" · "Manage configuration drift at the DR Region" · AWS Config · CloudFormation) · AWS 백서 "AWS Fault Isolation Boundaries"(아래 표) · AWS Well-Architected Framework "Definitions"("Workload: A set of components that together deliver business value") · PostgreSQL 17 문서 26.2.5("asynchronous by default" · "typically under one second") · 26.2.8("The amount of data loss is proportional to the replication delay at the time of failover" · "written to the write-ahead log on disk of both the primary and standby server") · 26.2.8.4("Such transaction commits may never be completed if any one of the synchronous standbys should crash") · 27.2 의 `SyncRep`("Waiting for confirmation from a remote server during synchronous replication") · `pg_stat_replication` 의 지연 열 풀이 · `wal_sender_timeout`("The default value is 60 seconds") · SRE 책 26장("No one really wants to make backups; what people really want are restores") · Fowler "BlueGreenDeployment"(1 March 2010 · "this allows you to test your disaster-recovery procedure on every release"). 다시 계산: 1,220 − 580 = 640 · 26.110 − 22.889 = 3.221초 · 0.5초당 +63 · +64(동기) 와 +73 ~ +109(비동기).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:176 · `3-answer.md`:71 | 낡음 | "(AWS 백서 "AWS Fault Isolation Boundaries" 부록 B)" → "(… 의 "Partitional services best practices" 절 — 2026-10-29 개정 전에는 부록 B <주소>)" (정답 7 에도 같은 가리킴) | 백서의 "Document revisions" 에 "Major revision … Restructured the global services best practices. October 29, 2026" 이 붙었고 지금 목차에 부록이 없다. 글이 옮긴 대목("A non-statically stable design would be to update the value of a Route 53 resource record using the ChangeResourceRecordSets API, change the weight of a weighted record, or create new records to perform failover. These approaches depend on the Route 53 control plane")은 지금 "Partitional services best practices" 쪽에 있다 — <https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html>. 개정 전 자리가 부록 B 였다는 것은 보존된 옛 페이지(2025-10 갈무리)의 같은 문장으로 확인했다 | 고침 |
+| `2-summary.md`:15 | 이해 | "가용성은 작업의 **구성 요소**를" → "가용성은 작업(workload — 함께 하나의 서비스를 이루는 구성 요소의 묶음)의 **구성 요소**를" | 백서의 workload 를 옮긴 "작업"이 풀이 없이 나와 "일 하나"로 읽힌다(이 영역의 다른 글에는 이 뜻의 "작업"이 없다). Well-Architected "Definitions" 의 뜻풀이 — <https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html> | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 질문정답: 찾지 못했다. 백서의 그림 6 은 그림 파일이라 글자로 대조하지 못했고 묶음 05 가 25 에서 그림으로 본 값(시간 · 수십 분 · 분 · 실시간)과 같다. 질문의 글은 고치지 않았다.
+- 알아 둘 것: 개정된 Fault Isolation Boundaries 백서는 "In December 2025, we announced that Route 53 supports a standby control plane endpoint in us-west-2" 를 적는다. 글의 문장("레코드 값 · 가중치를 API 로 바꾸는 것은 제어 플레인 작업이다")은 그대로 맞아 더하지 않았다. 같은 백서는 ARC 에 "Region switch"를 더해 적는다.
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 47-server-design-antipatterns
+
+본 것: `2-summary.md` 218줄 · `1-question.md` 19줄 · `3-answer.md` 75줄.
+
+대조한 출처: 저장소의 원본 `cs/systems/server-design/11-antipatterns.md`(항목 29개의 번호와 이름 · 묶음의 수 4 · 5 · 7 · 5 · 8 · 17번의 그림 "DB 락 / 리더 선출") · PostgreSQL 17 문서 "System Administration Functions"(`pg_try_advisory_lock`: "Obtains an exclusive session-level advisory lock if available. This will either obtain the lock immediately and return true, or return false without waiting") · JDK 21 API `Executors.newFixedThreadPool`("a fixed number of threads operating off a shared unbounded queue") · `ThreadPoolExecutor.CallerRunsPolicy`("unless the executor has been shut down, in which case the task is discarded"). 다시 계산: 0.999^5 = 0.99501 · 3 × 3 × 3 = 27 · 2대 × 70% → 140% · (N−1)/N = 67% · 75%. 실험(PostgreSQL 17.11 · JDK 21)은 다시 돌리지 못했다 — 출력의 지급 행 수(3 · 3 / 1 · 3 / 1 · 1)를 관찰 · 정답 4 의 표와 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:96 | 질문정답 | 관찰 3 에 "단, 실행 기록과 지급이 한 트랜잭션일 때의 이야기다. 따로 커밋하면 기록만 남기고 지급 전에 죽은 회차는 다시 실행되지 않고(누락), 지급한 뒤 기록 전에 죽으면 다음 인스턴스가 또 지급한다(중복)." 를 더함 | 질문 6 이 "그렇지 않으면 무엇이 깨지나"를 묻고 정답 6 이 누락 · 중복 둘을 답하는데, 정리 글에는 "한 트랜잭션"이라는 말뿐이고 깨지는 것이 없었다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음 · 이해: 찾지 못했다. 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 48-performance-and-stability-antipatterns-in-code
+
+본 것: `2-summary.md` 302줄 · `1-question.md` 17줄 · `3-answer.md` 59줄.
+
+대조한 출처: Microsoft Learn "Performance antipatterns for cloud applications"(표의 열 항목과 한 줄 풀이 · "Last updated on 2026-02-03" 이 지금도 그대로) · "Improper Instantiation"("intended to be instantiated once and reused throughout the lifetime of an application" · "the web server might exhaust the number of available sockets") · "Extraneous Fetching"("This is often a result of overcompensating for the Chatty I/O antipattern" · "showing 20 at a time") · "Busy Front End"("asynchronous work on a large number of background threads can starve other concurrent foreground tasks of resources") · pragprog.com 의 책 목차(4장의 열두 항목이 글의 차례와 같다) · 출판사 발췌 PDF(P1.0 — "Integration points are the number-one killer of systems. … Every socket, process, pipe, or remote procedure call can and will hang" · 1968년의 "software crisis") · JDK 21 API `HttpClient`("An HttpClient instance typically manages its own pools of connections … Connection pools are typically not shared between HttpClient instances. Creating a new client for each operation, though possible, will usually prevent reusing such connections" · `close()` Since 21) · jdk21u `ServerConfig.java`(`DEFAULT_MAX_IDLE_CONNECTIONS = 200` · `sun.net.httpserver.nodelay`) · connect(2)("all port numbers in the ephemeral port range are currently in use"). 실험(JDK 21 컨테이너)은 다시 돌리지 못했다 — 출력의 합(ESTABLISHED + TIME_WAIT = 219 · 300)과 범위(스레드 513 ~ 900 · TIME_WAIT 19 ~ 140)를 관찰 · 정답 2 의 표와 대조했고, 300ms × 2 − 0.5초 = 0.1초를 다시 계산했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:174 | 이해 | "필요 스레드 ≈ 도착률 × 대기 시간" → "필요 스레드 ≈ 도착률 × 스레드 하나가 요청에 묶여 있는 시간(체류 시간)" | Little 의 법칙의 시간 항은 시스템 안에 머무는 시간 전체다. "대기 시간"으로 적으면 큐에서 기다린 시간만으로 읽힌다. 이 글이 가리키는 21 의 정리 글이 "동시 건수 = 도착률 × 체류 시간"이라 적는다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 질문정답 · 낡음: 찾지 못했다. 질문의 글은 고치지 않았다.
+- 알아 둘 것: Slow Responses · Self-Denial · Dogpile 의 원문 정의는 글이 스스로 `[?]` 로 적어 두었다(책 본문은 발췌에 없다) — 새로 세지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 49-steady-state-fail-fast-and-supervision
+
+본 것: `2-summary.md` 349줄 · `1-question.md` 18줄 · `3-answer.md` 68줄.
+
+대조한 출처: pragprog.com 의 책 목차(5장의 열두 항목) · Armstrong 2003 박사 논문(목차 "4.3 Error handling philosophy · 4.3.1 Let some other process fix the error · 4.3.2 Workers and supervisors · 4.4 Let it crash") · Erlang/OTP `supervisor` 문서("if more than MaxR restarts occur within MaxT seconds, the supervisor terminates all child processes and then itself. The termination reason for the supervisor itself in that case will be shutdown. intensity defaults to 1 and period defaults to 5" · restart "defaults to permanent" · `rest_for_one` 의 뜻 — 지금 열리는 문서는 stdlib 8.1.3 이고 글이 못 박은 8.1 과 이 대목이 같다) · SRE 책 7장("the set of machines that still needed to be Diskerased was (correctly) empty. Unfortunately, the empty set was used as a special value, interpreted to mean "everything."" · "sent almost all the machines we have in all colos to Diskerase" · "Within minutes … wiped the disks on all machines in our CDN" · "the only effect visible externally was a slight increase in latency" · "the better part of two days reinstalling" · "adding more sanity checks—including rate limiting—into our automation, and making our decommission workflow idempotent") · 쿠버네티스 문서 "Pod Lifecycle"("exponential backoff delay (10s, 20s, 40s, …), that is capped at 300 seconds (5 minutes). Once a container has executed for 10 minutes without any problems, the kubelet resets the restart backoff timer" · 닻 `#restart-policy` 는 지금 제목 "Container restarts"에 그대로 붙어 있다). 다시 계산: swallow — 30 → −1,000,000 뒤 +10 × 6 = −999,940 · 음수로 나간 횟수 1 + 6 = 7 / crash — 30 + 6 × 10 = 90 / Governor 주석의 "10대 중 3대까지"(n − 1 < 0.7n 이 처음 참이 되는 n = 3). 실험 1(OTP 27)은 다시 돌리지 못했다 — pid 의 차례(84 → 87 · 93 그대로 · 98 → 100 → 102)를 관찰 · 정답과 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:171 · `1-question.md`:6 | 이해 | "요청 30만 건마다 기록 한 줄(을 남긴다)." → "요청 30만 건이 들어오고, 건마다 기록 한 줄을 남긴다." | 앞 문장은 "30만 건에 한 줄"로 읽힌다. 실험은 30만 건이 건마다 한 줄을 남겨 무한 리스트에 300,000건이 쌓인 것이다(출력 "요청 300000건 뒤 남은 기록 300000건"). 질문 2 는 글자대로 읽으면 요청의 수가 없어 "몇 건을 남기나"에 답할 수 없다 — 그래서 질문의 글도 같은 낱말만 고쳤다(묻는 것 · 번호는 그대로) | 고침 |
+| `2-summary.md`:15 | 이해 | "… 노트에 있다." 뒤에 "남은 하나(Decoupling Middleware)는 이 노트에서 다루지 않는다." 를 더함 | 5장의 항목은 열둘인데 "이 노트의 여섯"과 "앞 노트의 다섯"을 더하면 열하나라 수가 맞지 않았다. Decoupling Middleware 는 `cs/` 의 어느 글에도 없다(찾아봄) | 고침 |
+| `2-summary.md`:5 ~ 12 | 구조 | "해결하는 문제"의 머리가 "네 가지 습관"(Steady State · Fail Fast · Let It Crash · Governor)만 그리는데 글은 여섯(Handshaking · Test Harness 포함)을 다룬다. 머리 그림에 두 줄을 더하거나 "네 가지 습관과 그것을 시험 · 조율하는 둘"로 나누는 안 | 제목 줄과 첫 그림에 걸려 있어 고치지 않았다 | 제안 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 질문정답 · 낡음: 찾지 못했다(쿠버네티스 문서에 `KubeletCrashLoopBackOffMax` · `ReduceDefaultCrashLoopBackOffDecay` 게이트 절이 있지만 기본 동작의 수 10s · 300s · 10분은 그대로다).
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
+
+### 50-sidecar-ambassador-and-service-mesh
+
+본 것: `2-summary.md` 357줄 · `1-question.md` 18줄 · `3-answer.md` 72줄.
+
+대조한 출처: Burns · Oppenheimer 2016(사이드카의 "logsaver" 와 git 저장소에서 주기적으로 동기화하는 컨테이너 · 앰배서더의 twemproxy 와 "connecting to a single server on localhost" · 어댑터의 같은 감시 인터페이스 · "containers on the same machine share the same localhost") · Azure "Sidecar pattern"("Low latency: The sidecar's proximity to the primary application minimizes communication latency") · "Ambassador pattern"("an out-of-process proxy that's colocated with the client" · "the ambassador could handle retries, but that approach might not be safe unless all operations are idempotent" · "include HTTP request headers to opt out of retry or specify the maximum number of times to retry") · microservices.io 의 다섯 글(Eureka 와 Ribbon · "ELB also functions as a Service Registry" · "The client must typically periodically renew its registration" · Registrator · "Clustering frameworks such as Kubernetes and Marathon" · Service Template 의 "copy/paste programming") · 쿠버네티스 문서 "Sidecar Containers"("active by default since Kubernetes v1.29" · started 와 `startupProbe` · "shut down in the opposite order of their appearance in the Pod specification") · 기능 게이트 `SidecarContainers`(alpha 1.28 · beta 1.29 · stable 1.33) · "Termination of Pods"("the containers in the Pod receive the TERM signal at different times and in an arbitrary order") · Istio "Traffic Management"("The default retry behavior for HTTP requests is to retry twice" · "25ms+") · VirtualService 레퍼런스(기본 정책 · "If 0, retries will be disabled. The maximum possible number of requests made will be 1 + attempts") · MeshConfig 레퍼런스(`holdApplicationUntilProxyStarts` "Default value is 'false'") · Istio 소스 `pilot/pkg/networking/core/route/retry/retry.go` · Envoy `route_components`("num_retries … defaults to 1") · Envoy 라우터 필터 문서. 다시 셈: 실험 1 의 3 × 3 = 9(#7 ~ #15) · 실험 2 — B 로 가는 호출은 300ms 마다(t = 100 + 300k), B 가 죽은 t = 2000 뒤 TTL 3초면 t = 2200 ~ 4000 의 7건, TTL 10초면 t = 2200 ~ 10900 의 30건(글의 출력과 같다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:69 | 사실 | 기본 정책 풀이 뒤에 "(MeshConfig 문서와 Istio 소스의 기본값에는 `retriable-status-codes`가 하나 더 붙어 있다. 재시도할 상태 코드를 정책이나 헤더로 따로 지정했을 때만 듣는 조건이고 기본 정책에는 지정된 코드가 없어, 기본으로 5xx를 재시도하지 않는다는 점은 같다.)" 를 더함 | 글이 옮긴 VirtualService 레퍼런스는 넷("connect-failure,refused-stream,unavailable,cancelled")만 적지만, MeshConfig 레퍼런스의 `defaultHttpRetryPolicy` 는 "connect-failure,refused-stream,unavailable,cancelled,retriable-status-codes" 라 적고 소스의 `defaultRetryOn` 도 그 다섯이다(기본 정책에 `RetriableStatusCodes` 는 비어 있다). Envoy 문서: "retriable-status-codes: Envoy will attempt a retry if the upstream server responds with any response code matching one defined in either the retry policy or in the x-envoy-retriable-status-codes header" — <https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/> | 고침 |
+
+- 문장 다듬기: 0줄.
+- 질문정답 · 낡음 · 이해: 찾지 못했다(Istio 의 지금 판은 1.32 이고 글은 "2026-10-01 latest 문서 기준"으로 못 박았다 — 옮긴 문장이 지금도 같다). 질문의 글은 고치지 않았다.
+- 알아 둘 것: 쿠버네티스 문서는 파드 종료의 풀이를 "Pod Lifecycle"에서 따로의 글 "Termination of Pods"(`/docs/concepts/workloads/pods/pod-termination/`)로 옮겼다. 이 글은 문서의 이름만 들어 고칠 곳이 없다.
+
+갈래별 수 — 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 10 의 합
+
+- 읽은 줄: 1,964줄(다섯 주제 × 세 파일).
+- 고친 것: 사실 1 · 질문정답 1 · 낡음 1 · 이해 4 · 문장 0줄. 제안 1 · 확인하지 못함 0. 질문의 글(`1-question.md`)은 49 의 질문 2 한 곳만 고쳤다(읽히는 뜻이 실험과 달랐다). 정답의 글은 46 의 한 줄만 고쳤고 나머지는 모두 `2-summary.md` 다.
+- 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
+- 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(10 · 10 · 8 · 9 · 9)와 파일 목록이 그대로다.
+
+### 다음 묶음이 알아야 할 것 (묶음 10 뒤)
+
+- AWS 백서 "AWS Fault Isolation Boundaries"는 2026-10-29 에 크게 고쳐져 부록 A · B 가 없어졌다(내용은 "Global services best practices" 아래 세 절로). 51-cells-stamps-and-blast-radius 가 이 백서나 "static stability"를 걸었으면 절의 이름을 지금 목차(`toc-contents.json`)와 대조한다.
+- 쿠버네티스 문서의 파드 종료 풀이는 "Termination of Pods"라는 따로의 글로 옮겨졌다(옛 닻 `#pod-termination` 을 건 글이 있으면 본다).
+- 같은 제품의 문서 둘이 같은 기본값을 다르게 적는 일이 있다(Istio 의 VirtualService 와 MeshConfig) — 기본값은 소스의 상수까지 본다.
+- "N 건마다 한 줄"처럼 수와 "마다"가 붙은 실험 조건 문장은 출력의 수와 맞는지 읽어 본다.
+- `learn.microsoft.com` · `istio.io` · `envoyproxy.io` · `microservices.io` · `pragprog.com`(발췌 PDF 는 `media.pragprog.com`) · `erlang.org` · `usenix.org` 는 `curl` 로 열린다.
+
+### 다른 영역에 알릴 것 (묶음 10)
+
+- 없음. (Fault Isolation Boundaries 백서와 `retriable-status-codes` · `defaultHttpRetryPolicy` 를 `cs/` · `playground/` · `languages/` · `history/` 에서 찾아보았다 — reliability 의 46 과 50 에만 있다.)
