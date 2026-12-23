@@ -30,7 +30,7 @@ DDIA 1판 3부의 제목이 'Derived Data'다(출판사 목차로 확인). 3부 
 실무 예:
 - 주문 DB가 원천, Elasticsearch 상품 검색 인덱스가 파생이다([database/48](../../database/48-search-index-sync-and-reindexing/2-summary.md)).
 - 쓰기 모델이 원천, CQRS 조회 모델이 파생이다([domain-modeling/21](../../domain-modeling/21-cqrs/2-summary.md)).
-- 이벤트 소싱에서는 이벤트 로그가 원천, 현재 상태 테이블이 파생이다([distributed/22](../../distributed/22-event-sourcing/2-summary.md)).
+- 이벤트 소싱에서는 이벤트 로그가 원천, 현재 상태 테이블이 파생이다([distributed/22](../../distributed/22-event-sourcing/2-summary.md)). 보통의 CRUD 시스템과는 거꾸로다. 거기서는 현재 상태 테이블이 원천이고 변경 로그(WAL·binlog)는 그 부산물이다.
 
 ## 동작·원리
 
