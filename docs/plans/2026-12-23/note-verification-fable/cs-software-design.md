@@ -828,3 +828,131 @@
 - 『Clean Architecture』 의 장 번호는 InformIT 목차로 확인된다 — "독자 요약으로만 확인 [?]" 이 남은 주제(41 이후)는 그 목차로 갈아 끼울 수 있다. Richards · Ford 책은 1장만 공개라 다른 장 번호는 확인하지 못한다.
 - Martin 의 옛 칼럼 셋(Granularity · Stability · OO Design Quality Metrics)은 글이 단 주소에서 PDF 로 열린다. 41 이후가 같은 정의를 옮기면 대문자로 된 원문 정의와 접속사까지 맞춘다.
 - 모형 실험(논리 시간 · 결정적)은 코드가 글에 다 있으면 작은 스크립트로 옮겨 다시 셈할 수 있다.
+
+## 묶음 09 (2026-12-23) — 41 ~ 45
+
+기준: `origin/main` a6b11ef7 · 시작할 때의 HEAD 5d7b281e · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치.
+
+### 41-architecture-fitness-rules
+
+본 것: `2-summary.md` 325줄 · `1-question.md` 18줄 · `3-answer.md` 86줄.
+
+대조한 출처: ArchUnit User Guide(지금 열리는 판이 "version 1.5.1" — "It does so by analyzing given Java bytecode, importing all classes into a Java code structure." · 4.7 Cycle Checks · 8.2.1 의 설정 예("# default is 100 cycles.maxNumberToDetect" · "# default is 20 cycles.maxNumberOfDependenciesPerEdge") · 8.2.2 `CycleDetector` · 8.6 "If violations are fixed, FreezingArchRule will automatically reduce the known stored violations to prevent any regression." · 8.6.1 "By default FreezingArchRule will ignore line numbers" · 8.6.2 "a CI build should probably never create a new the violation store" · `freeze.refreeze=true` · 9 "extended support for writing tests with JUnit 4, JUnit 5, and JUnit 6") · Maven Central 의 ArchUnit 판 목록(1.5.1 이 있다) · npm 의 dependency-cruiser(18.5.0 은 2026-09-30 에 올라왔다) · Node 배포 목록(v22.23.2) · import-linter 저장소의 `docs/contract_types/` · `docs/get_started/configure.md` · `docs/release_notes.md` · JLS 21 13장("A reference to a field that is a constant variable (§4.12.4) must be resolved at compile time to the value V denoted by the constant variable's initializer." · 13.4.9 "final Fields and static Constant Variables") · Simon Brown 의 글("I'd personally like to use the compiler to enforce my architecture if at all possible." · "they are fallible, and the feedback loop is longer than it should be" · "perhaps if you're trying to follow the CQRS pattern") · O'Reilly 의 『Building Evolutionary Architectures』 2판 목차(2장 "Fitness Functions" · 책의 날짜 2022-11-22).
+
+다시 계산한 것: 실험 A 의 간선(웹 → 서비스 → 리포지토리 → 도메인 · 웹 → 리포지토리 우회 · 서비스 → 도메인 · 도메인 → 웹)에서 순환을 손으로 뽑으니 출력의 셋과 같다. 계층 규칙의 위반 3건(도메인 → 웹 1 · 우회 2)과 동결 뒤의 새 2건, 실험 C 의 남은 2건이 서로 맞다. JS 쪽의 "3 modules, 3 dependencies" → "4 modules, 4 dependencies"도 간선을 세어 맞았다. 실험 자체(JDK 21 · ArchUnit · node 22 컨테이너)는 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:221 | 낡음 | "계약 종류: Forbidden, Layers, Independence, Protected, Acyclic siblings" → "계약 종류: Forbidden, Protected, Layers, Independence, Private modules(2.17부터), Acyclic siblings" | import-linter 의 계약 종류 문서가 지금 여섯을 든다("Forbidden" · "Protected" · "Layers" · "Independence" · "Private modules" · "Acyclic siblings"). 릴리스 노트 "2.17 (2026-11-18) … Add `private_modules` contract type." — 글을 쓴 10월 뒤에 생겼다. | 고침 |
+| `2-summary.md`:256 | 낡음 | "(설정: setup.cfg·.importlinter·pyproject.toml — …)" → "(설정: setup.cfg·.importlinter·pyproject.toml·importlinter.toml(2.18부터) — …)" | 설정 문서: "`setup.cfg` (INI format) · `.importlinter` (INI format) · `pyproject.toml` (TOML format) · `importlinter.toml` (TOML format)". 릴리스 노트 "2.18 (2026-12-17) … Add support for `importlinter.toml` configuration files." | 고침 |
+| `2-summary.md`:127 | 이해 | "6단계: 기존 위반을 고치자 저장소가 3줄 → 0줄이 됐다." 뒤에 "3줄 가운데 도메인 → 웹 1건은 5단계(아래 실험 C의 Java 쪽)에서, 우회 2건은 이 6단계에서 고쳤다."를 더함 | 출력의 6단계 제목은 "기존 우회 고친 뒤"인데 우회는 위반 셋 가운데 둘뿐이다. 남은 하나(도메인 → 웹)는 실험 목록이 "C — `run2.sh` 5단계"로 적은 단계에서 고쳤고, 실험 C 의 출력에 우회 2건만 남은 것이 그것을 보인다. 그 설명 없이는 3 → 0 이 맞지 않는다. | 고침 |
+| `2-summary.md`:318 | 사실 | "2장 "Fitness Functions" — O'Reilly 장 페이지 제목으로 확인, 본문 미열람 [?]" → "… O'Reilly 목차로 확인, 본문 미열람" | 틀린 것을 바로잡은 것이 아니라 확인 표시를 갱신한 것이다. O'Reilly 의 목차에 "2. Fitness Functions"가 있다(장 쪽 자체는 403). 규칙 글 1절: `[?]` 는 확인하지 못한 것에만. | 고침 |
+| `3-answer.md`:8 | 이해 | "② 패키지·모듈 사이 순환(같은 컴파일 단위 안)" → "② 패키지·모듈 사이 순환(한꺼번에 컴파일되는 한 묶음 안에서는 컴파일러가 막지 않는다)" | Java 에서 "컴파일 단위"는 소스 파일 하나를 가리키는 말(JLS 7.3)이라 "파일 하나 안의 순환"으로 읽힌다. 뜻한 것은 함께 컴파일되는 묶음이다. | 고침 |
+
+그대로 둔 것: 정리 글 10줄의 "패키지·모듈 사이 순환"에서 JPMS 모듈끼리의 순환은 컴파일러가 막지만, 글은 가시성으로 막히지 않는 것을 말하는 자리라 두었다. 8번 정답의 "5번" 가리킴은 맞다. `consideringOnlyDependenciesInLayers()` 는 실험 기록의 코드다. Checkstyle `ImportControl` 은 글의 `[?]` 그대로다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 2 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 42-ui-architecture-patterns
+
+본 것: `2-summary.md` 260줄 · `1-question.md` 18줄 · `3-answer.md` 69줄.
+
+대조한 출처: Fowler "GUI Architectures"("18 July 2006" · "I've lost count of the times I've seen something described as MVC which turned out to be nothing like it." · "At the heart of MVC, and the idea that was the most influential to later frameworks, is what I call Separated Presentation." · "the only way I could see what was going on was via a debugger and trace statements. Observer behavior is hard to understand and debug because it's implicit behavior." · "MVP is an architecture that first appeared in IBM and more visibly at Taligent during the 1990's. It's most commonly referred via the Potel paper." · "remove any view/controller separation" · "packaging all the edits to the model in a command - this provides a good foundation for providing undo/redo behavior") · PoEAA 카탈로그("A controller that handles all requests for a Web site." · "An object that handles a request for a specific page or action on a Web site." · "Renders information into HTML by embedding markers in an HTML page.") · Gossman 의 글(쪽의 날짜 2005-10-08 · "The term means "Model of a View" … the ViewModel contains data-transformers that convert Model types into View types, and it contains Commands the View can use to interact with the Model.") · Flux "In-Depth Overview"("We found that two-way data bindings led to cascading updates, where changing one object led to another object changing, which could also trigger more updates.") · `Dispatcher.js`("Dispatch.dispatch(...): Cannot dispatch in the middle of a dispatch." · `_isDispatching` · `_isHandled` · `_isPending`) · 저장소는 보관 상태 · npm 의 flux(4.0.4) · Spring Framework 문서("designed around the front controller pattern where a central Servlet, the DispatcherServlet, provides a shared algorithm for request processing") · React 블로그("May 06, 2014 by Bill Fisher and Jing Chen") · Elm 가이드(Model · View · Update).
+
+다시 돌린 것: 양방향 바인딩 실험을 글의 코드 그대로 작은 스크립트로 옮겨 Node 18 에서 돌렸다. 8000 은 갱신 2회, 12000 은 4회, 10500 은 `RangeError` 이고 처음 여섯 줄이 글과 글자까지 같다. 넘치기까지의 횟수는 2165회로 글의 2058회와 다른데, 글이 스스로 "스택 크기가 다르면 숫자도 달라진다"고 적은 대로다(판이 다르다). flux 패키지를 쓰는 단방향 쪽은 돌리지 않고 `Dispatcher.js` 의 문구와 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:252 | 낡음 | Reenskaug 자료 페이지의 주소 뒤에 "(2026-12-23 현재 이 주소는 404로 열리지 않는다)"를 더함 | 그 주소와 그 위 폴더가 모두 404 이고, 안내 쪽은 옮기지 않은 개인 쪽이라고 적는다. 보관본을 찾으려 했으나 Internet Archive 가 "Temporarily Offline"이어서 바꿔 달 주소를 확인하지 못했다. | 고침 |
+| `2-summary.md`:236 | 문장 | "Flux 자체가 강제하는 것은 디스패치 중 디스패치 거부다 — 디스패처는 디스패치 중 디스패치를 거부해 연쇄를 막는다." → "Flux 자체가 강제하는 것은 따로 있다 — 디스패처가 디스패치 도중의 디스패치를 거부해 연쇄를 막는다." | 같은 말이 줄표 앞뒤로 두 번 나왔다. 뜻은 같다. | 고침 |
+| `2-summary.md`:29 · 41 · 252 | 사실 | Smalltalk MVC 의 "1978–79 Xerox PARC"(Reenskaug 자료 페이지가 근거). 쪽이 열리지 않고 보관본도 열지 못했다. Fowler 의 글은 "in the 70's"까지만 적는다. | — | 확인하지 못함 |
+
+그대로 둔 것: Elm Architecture 의 시작 연도는 글이 스스로 확인하지 않았다고 적었다. 120줄과 4번 정답의 "`--stack-size=2000`에서 4190회"는 그때의 재실행 기록이다. 정답 5 의 `waitFor([토큰…])` 는 정리 글의 `waitFor()` 와 같은 것이다.
+
+문장 다듬기: 1줄(위 표).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 1.
+
+### 43-data-across-boundaries
+
+본 것: `2-summary.md` 258줄 · `1-question.md` 18줄 · `3-answer.md` 84줄.
+
+대조한 출처: PoEAA "Data Transfer Object"("An object that carries data between processes in order to reduce the number of method calls." · "It needs to be serializable to go across the connection. Usually an assembler is used on the server side to transfer data between the DTO and any domain objects.") · "Remote Facade"("Provides a coarse-grained facade on fine-grained objects to improve efficiency over a network." · "Within a single address space fine-grained interaction works well, but this happy state does not exist when you make calls between processes." · "the Remote Facade contains no domain logic. All the Remote Facade does is translate coarse-grained methods onto the underlying fine-grained objects.") · Fowler "LocalDTO"("21 October 2004" · "Not just do you not need them in a local context, they are actually harmful both because a coarse-grained API is more difficult to use and because you have to do all the work moving data from your domain or data source layer into the DTOs." · "As my contributor Randy Stafford says in P of EAA "Don't underestimate the cost of [using DTOs].... It's significant, and it's painful - perhaps second only to the cost and pain of object-relational mapping"." · "Another argument I've heard is using them in case you want to distribute later. This kind of speculative distribution boundary is what I rail against with the FirstLaw." · "One case where it is useful to use something like a DTO is when you have a significant mismatch between the model in your presentation layer and the underlying domain model.") · jackson-core 2.18 `StreamWriteConstraints`(`DEFAULT_MAX_DEPTH = 1000` · `@since 2.16`) · jackson-databind 2.15 `BeanSerializerBase`("Infinite recursion (StackOverflowError)") · MapStruct `Mapper.java` · `MapperConfig.java`(`unmappedTargetPolicy() default ReportingPolicy.WARN`) · Spring Boot `JpaBaseConfiguration`(main 은 `module/spring-boot-jpa/…` · 3.5.x 는 `spring-boot-project/spring-boot-autoconfigure/…` — 둘 다 `@ConditionalOnWebApplication(type = Type.SERVLET)` · `matchIfMissing = true` · "spring.jpa.open-in-view is enabled by default.") · Maven Central 의 판 목록(hibernate-core 7.4.11.Final · h2 2.5.252 · jackson-databind 2.22.3 이 있다).
+
+다시 계산한 것 · 돌린 것: 왕복 `3 + 2N` 은 N = 1 · 10 · 50 에서 5 · 23 · 103 으로 출력과 같고, 5ms 를 곱한 값(25 · 115 · 515)이 출력의 시간(26 · 119 · 527)과 어긋나지 않는다. 진단 명령은 임시 폴더에 패키지 깊이가 둘인 소스를 두고 bash 에서 돌려 보았다(아래 표). Hibernate · Jackson · 레코드 실험(JDK 21)은 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:190 | 사실 | 진단 명령의 둘째 줄 앞에 `shopt -s globstar   # bash: 이것을 켜야 아래의 ** 가 여러 단계 폴더에 맞는다(끄면 "No such file"로 끝난다)` 한 줄을 더함 | `src/main/java/**/web` 은 bash 의 기본 설정에서 `**` 가 `*` 처럼 한 단계에만 맞는다. `src/main/java/com/shop/web/` 을 둔 임시 폴더에서 글의 명령은 "그런 파일이나 디렉터리가 없습니다"로 끝났고(종료 코드 1), `globstar` 를 켜니 `public ResponseEntity<Member` · `public Member` 두 줄이 나왔다. | 고침 |
+| `2-summary.md`:116 | 질문정답 | "… 도메인에서 DTO로 옮기는 매핑 일이 생긴다." 뒤에 ""나중에 분산할지 모르니" 미리 둔다는 주장도, 추측으로 원격 경계를 긋는 일이라며 받아들이지 않는다."를 더함 | 6번 정답이 이 반론을 답의 하나로 드는데 정리 글에 없었다. 원문: "Another argument I've heard is using them in case you want to distribute later. This kind of speculative distribution boundary is what I rail against with the FirstLaw." | 고침 |
+| `3-answer.md`:58 | 이해 | ""나중에 분산할지 몰라서"도 투기적이라고 본다." → ""나중에 분산할지 몰라서" 미리 두는 것도 추측으로 원격 경계를 긋는 일이라고 본다." | "투기적"은 speculative 의 직역이라 뜻이 통하지 않는다(여기서는 추측에 기댄다는 뜻). 정리 글에 더한 문장과 말을 맞췄다. | 고침 |
+
+그대로 둔 것: 8번 정답의 "서비스 테스트는 직렬화를 안 하니 통과한다"는 정리 글의 관찰 2 에서 따라 나온다. 관찰 1 의 "깊이 1000 에서 중단"과 오류 문구의 "(1001) exceeds … (1000"은 같은 말이다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 44-architecture-in-code
+
+본 것: `2-summary.md` 275줄 · `1-question.md` 19줄 · `3-answer.md` 70줄.
+
+대조한 출처: Cockburn "Hexagonal Architecture"(의도문 · "ports and adapters show up in two flavors, which I'll call primary and secondary … They could be also called driving adapters and driven adapters." · FIT 와 목의 예) · Martin "The Clean Architecture"("the name of something declared in an outer circle must not be mentioned by the code in the an inner circle" · "By the same token, data formats used in an outer circle should not be used by an inner circle, especially if those formats are generate by a framework in an outer circle." · "the source code dependencies oppose the flow of control at just the right points across the boundary") · Graça 의 글("November 16, 2017" · "it is of utmost importance that the Ports are created to fit the Application Core needs and not simply mimic the tools APIs") · Simon Brown 의 글("this is very much an idealistic solution, because there are real-world performance, complexity, and maintenance issues associated with breaking your source code up in this way") · InformIT 의 『Clean Architecture』 목차("Chapter 22: The Clean Architecture").
+
+다시 계산한 것: 실험 B 의 `git diff --stat` 을 줄마다 `+` `-` 로 세어 합계 줄과 맞춰 보았다 — C1 6/1 · 6/1, C2 2/1 · 4/3 · 5/4, C3 1/0 · 1/0 · 1/1 이 모두 맞고, 그 아래 "정리" 표와 관찰 2 의 "+5 −1, 영속 모델 +1", 관찰 3 의 "2 → 4"도 맞다. 실험 A 의 파일 수 · 줄 수는 핵심 문장 · 4번 정답과 같다. 실험(JDK 21 · ArchUnit)은 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:46 | 질문정답 | 의존성 규칙의 풀이 끝에 "바깥 원에서 쓰는 데이터 형식(특히 프레임워크가 만든 것)도 안쪽 원에서 쓰지 않는다."를 더함 | 3번 질문이 "의존성 규칙은 무엇을 금지하나"를 묻고 정답이 이것을 답의 하나로 드는데 정리 글에 없었다. 원문: "data formats used in an outer circle should not be used by an inner circle, especially if those formats are generate by a framework in an outer circle." | 고침 |
+| `2-summary.md`:105 | 이해 | 실험 표기 줄 끝에 "— 계층형의 위반 5건 가운데 3줄만 옮겼다"를 더함 | 출력의 머리는 "was violated (5 times)"인데 아래에 위반 줄이 셋뿐이고, 줄였다는 표시가 없었다. 빠진 두 줄을 지어 넣지 않고 줄였다는 것만 밝혔다. | 고침 |
+| `2-summary.md`:269 | 사실 | "22장 … — 장 번호는 독자 요약 저장소 목차로만 확인, 본문 미열람 [?] <…github.com/serodriguez68/clean-architecture>" → "… 장 번호는 InformIT 목차로 확인, 본문 미열람 <…informit.com/store/clean-architecture-…>" | 확인 표시를 갱신한 것이다. 출판사 쪽 목차에 "Chapter 22: The Clean Architecture"가 있다. 같은 책을 단 38 · 40 과 같은 주소다. | 고침 |
+| `2-summary.md`:87 ~ 93 | 구조 | `### 3. 코드 핵심` 끝의 실행 출력이 "실험 B의 변경 C1~C3을 모두 적용한 뒤"의 것이라, C2 가 더하는 `grade` 가 C2 를 소개하기(127줄) 전에 먼저 나온다. 이 출력을 실험 B 의 끝으로 옮기거나, 이 자리에는 변경 전(base)의 출력을 두는 안. | 출력을 옮기거나 바꾸는 일이라 고치지 않았다(base 의 출력은 글에 없다). | 제안 |
+
+그대로 둔 것: 3번 정답의 "테스트 하네스(FIT)" · "목"은 Cockburn 의 예이고 정리 글의 "테스트" · "DB, 외부 API"보다 자세할 뿐이다. 5번 정답의 "새 영속 객체를 만들면 버전이 사라진다"는 관찰 2 와 같은 말이다. 진단 명령의 jdeps 줄은 읽어서만 보았다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 45-monolith-vs-microservices
+
+본 것: `2-summary.md` 323줄 · `1-question.md` 18줄 · `3-answer.md` 94줄.
+
+대조한 출처: Lewis · Fowler "Microservices"("25 March 2014" · "a suite of small services, each running in its own process and communicating with lightweight mechanisms, often an HTTP resource API. These services are built around business capabilities and independently deployable by fully automated deployment machinery. There is a bare minimum of centralized management of these services, which may be written in different programming languages and use different data storage technologies.") · "MicroservicePrerequisites"("28 August 2014" · "Rapid provisioning: you should be able to fire up a new server in a matter of hours." · "Basic Monitoring" · "detecting a drop in orders" · "a DeploymentPipeline that can execute in no more than a couple of hours" · "if you don't have certain baseline competencies, you shouldn't consider using the microservice style") · "MicroservicePremium"("13 May 2015" · "don't even consider microservices unless you have a system that's too complex to manage as a monolith") · "MonolithFirst"("3 June 2015" · 두 관찰 · "The first reason for this is classic Yagni." · "Any refactoring of functionality between services is much harder than it is in a monolith." · "anybody's advice on these topics must be seen as tentative") · Newman 의 두 책 쪽(2판의 "Chapter 2, How to Model Microservices" · "Chapter 3, Splitting the Monolith" · 『Monolith to Microservices』 의 "Chapter 4: Decomposing The Database · Pattern: The Shared Database") · microservices.io("Services must be loosely coupled so that they can be developed, deployed and scaled independently" · "Keep each microservice's persistent data private to that service and accessible only via its API.") · Shopify 의 글("Published on Feb 21, 2019" · "A modular monolith is a system where all of the code powers a single application and there are strictly enforced boundaries between different domains.") · Prime Video 의 글(글이 단 보관본 — "Marcin Kolny Mar 22, 2023" · "hit a hard scaling limit at around 5% of the expected load" · "AWS Step Functions charges users per state transition" · S3 를 거치는 프레임 전달) · Spring Modulith 의 검증 문서(세 규칙) · OpenJDK 21u `ServerConfig.java`(`noDelay = Boolean.getBoolean("sun.net.httpserver.nodelay")` — 기본 false) · 이 저장소의 `cs/reliability/01-…`(99.5010% · 99.4957%).
+
+다시 계산한 것 · 돌린 것: 0.999⁵ = 0.99501. 실험 B 의 `git diff --stat` 세 벌(5/5 · 3/3 · 3/3)을 줄마다 세어 합계와 맞았다. 진단의 awk 한 줄은 폴더 셋을 건드린 커밋 셋짜리 임시 저장소에서 돌려 `2 a b` · `1 a c` 가 나왔다(mawk). 실험 A(JDK 21 의 `HttpServer`)는 다시 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:44 | 이해 | "경계 없이 나누면 오른쪽 위가 아니라 왼쪽 아래(분산 모놀리스)로 간다." → "경계 없이 나누면 오른쪽 아래(마이크로서비스)가 아니라 왼쪽 아래(분산 모놀리스)로 간다." | 바로 위 2×2 표에서 오른쪽 위는 모듈러 모놀리스(배포 단위 1개)다. 서비스로 나누며 바란 칸은 오른쪽 아래의 마이크로서비스다. 1번 정답의 표도 같은 배치다. | 고침 |
+| `2-summary.md`:319 | 낡음 | "…"Verifying Application Module Structure"(2.1.1)" → "…(2.1.1 때 읽음 — 2026-12-23 현재 이 주소는 2.2.0의 쪽을 열고, 규칙 세 줄은 그대로다)" | 판 마디가 없는 주소가 지금은 2.2.0 을 연다(쪽의 `version` 2.2.0). 규칙 세 줄("No cycles on the application module level" · "Efferent module access via API packages only" · "Explicitly allowed application module dependencies only (optional)")은 글이 옮긴 것과 같다. 본문 237줄의 "문서(2.1.1)"는 읽은 판을 적은 것이라 두었다. | 고침 |
+
+그대로 둔 것: 3번 정답의 "같은 조건으로 다시 돌린 2회는 1.2~1.7μs, 3324~3443μs"는 정리 글에 없는 재실행 기록이나 답(수천 배)을 바꾸지 않는다. Newman 2판의 "분산 모놀리스" 정의 자리는 글의 `[?]` 그대로다(본문은 이번에도 열지 못했다). Prime Video 글은 글이 단 보관본 주소로 열렸다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 09 의 합
+
+- 본 줄: 1,935줄(다섯 주제 · 세 파일씩).
+- 고침 15: 사실 3 · 질문정답 2 · 낡음 4 · 이해 5 · 문장 1. 구조 제안 1 · 확인하지 못함 1.
+- 질문의 글을 고친 곳: 없음. 정답 글을 고친 곳은 41 의 1번 · 43 의 6번 둘이다.
+- 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 9/9(41 · 42 · 43 · 45) · 10/10(44)로 앞뒤 같음 · 파일 목록 같음(바뀐 파일은 다섯 주제의 `2-summary.md` 와 41 · 43 의 `3-answer.md` 뿐이고 더하거나 지운 파일 없음) · `1-question.md` 변경 없음.
+- 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작과 같음) · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치.
+- 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 다른 영역에 알릴 것 (묶음 09)
+
+- import-linter 는 2.17(2026-11-18)에 `private_modules` 계약을, 2.18(2026-12-17)에 `importlinter.toml` 설정 파일과 `ignored_imports`(옛 `ignore_imports` 는 경고와 함께 아직 동작)를 더했다. 계약 종류 · 설정 파일 · 그 옵션 이름을 적은 다른 영역의 글(`languages/python` 등)이 있으면 볼 일이다.
+- 판 마디가 없는 Spring Modulith 문서 주소(`docs.spring.io/spring-modulith/reference/…`)는 지금 2.2.0 을 연다.
+- Reenskaug 의 MVC 자료 쪽(`folk.universitetetioslo.no/trygver/…`)은 404 다. 같은 주소를 단 글(변천사 · `web-platform` 등)이 있으면 볼 일이다.
+- bash 에서 `**` 를 쓰는 진단 명령은 `shopt -s globstar` 없이는 한 단계에만 맞는다. 다른 영역의 진단 명령에도 같은 꼴이 있을 수 있다.
+
+### 다음 묶음이 알아야 할 것 (묶음 09 뒤)
+
+- O'Reilly 의 책은 장 쪽이 403 이어도 목차 API(`/api/v2/epubs/urn:orm:book:<ISBN>/table-of-contents/`)가 열린다 — "장 제목만 확인 [?]"이 남은 O'Reilly 책(Richards · Ford 포함)은 이것으로 장 번호와 제목을 확인할 수 있다.
+- 글 안의 표 · 그림의 칸을 "오른쪽 위" 같은 말로 가리키면 그림에서 그 칸을 짚어 본다(45). 출력 머리의 "(N times)"와 아래에 옮긴 줄 수가 다르면 줄였다는 표시가 있는지 본다(44).
+- 셸 진단 명령은 임시 폴더에서 한 번 돌려 본다(43 의 `**`). 정답이 "~도 든다"로 더한 항목은 정리 글에 있는지 본다(43 · 44).
