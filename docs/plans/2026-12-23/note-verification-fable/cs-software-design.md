@@ -191,3 +191,94 @@
 - 06 ~ 10 은 실험 이름을 A · B · C 로 일관되게 써서 묶음 01 의 "실험 N" 어긋남이 없었다. 대신 **정답이 1판 원문에서 더 가져온 것**(리팩터링 이름 · 한 가지 경우 더)이 정리 글에 없는 꼴이 있었다 — 정답의 줄을 하나씩 정리 글에서 찾아본다.
 - 글이 따옴표로 옮긴 **도구 README 의 문장**은 판이 올라가며 바뀐다(google-java-format 은 2026-10-30 에 2.0.0 이 나오고 11-02 에 README 가 바뀌었다). 태그의 판과 지금의 판을 둘 다 받아 대조한다. PMD 는 글이 7.28.0 문서를 판 번호가 든 주소로 가리켜 그대로 맞았다(지금의 판은 7.30.0).
 - APOSD 2판 커뮤니티 번역 사이트의 영문판은 장마다 도입과 몇 절의 본문만 싣는다(나머지는 절 제목뿐). 요약 쪽 주소는 `summary.html` 이다.
+
+## 묶음 03 (2026-12-23) — 11 ~ 15
+
+기준: `origin/main` a6b11ef7 · 묶음 02 의 끝 44cd2d8d 위에서 시작 · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 실험(JDK 21 · git 2.43.0 · PMD 7.28.0 컨테이너)은 다시 돌리지 못해, 출력 안의 수끼리(`git diff --stat` 의 파일별 줄 수와 합 · 영수증의 줄 합 · 할인 계산)와 출력 아래 풀이 · 정답의 수를 손으로 다시 계산해 대조했다.
+
+### 11-when-to-abstract
+
+본 것: `2-summary.md` 289줄 · `1-question.md` 18줄 · `3-answer.md` 89줄.
+
+대조한 출처: Metz "The Wrong Abstraction" <https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction>("Posted on January 20, 2016" · "I originally wrote the following for my Chainline Newsletter" · "My RailsConf 2014 "all the little things" talk included a section where I asserted: duplication is far cheaper than the wrong abstraction" · "prefer duplication over the wrong abstraction" · "sunk cost fallacy" · "If you find yourself passing parameters and adding conditional paths through shared code, the abstraction is incorrect. It may have been right to begin with, but that day has passed." · "Although it occasionally makes sense to accumulate a few conditionals to gain insight into what's going on" · 되돌리는 세 단계 "Re-introduce duplication by inlining … Within each caller, use the parameters being passed to determine the subset … Delete the bits that aren't needed") · 『The Pragmatic Programmer』 20주년판 발췌 PDF("Tip 15 DRY—Don't Repeat Yourself" · "we did a poor job of explaining" · "it's a tiny and fairly trivial part" · "Here's the acid test: when some single facet of the code has to change, do you find yourself making that change in multiple places, and in multiple different formats?" · "That's a coincidence, not a duplication.") · 『Refactoring』 2판 출판사 미리보기 PDF 의 목차(2장 "When Should We Refactor?") · 글이 2차 출처로 밝힌 두 곳(Don Roberts 의 지침 인용 · "Three strikes, then you refactor.") · Wikipedia "Rule of three"("Three strikes and you refactor" 표기) · refactoring.com 카탈로그(Inline Function · Extract Function). 실험 출력의 `git diff --stat` 은 파일별 줄 수와 합이 맞았다(12 = 9+3 · +12/−6 · 되돌리기 +17/−21) · 12,000/11 = 1,090.9 → 1,091.
+
+본 것 · 문제 없음.
+
+그대로 둔 것: 8번 질문의 `XxxHelper2` 와 정리 글의 `XxxUtil2` · `XxxHelper` 는 이름만 조금 다르고 뜻이 같아 고치지 않았다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 12-simple-design-and-yagni
+
+본 것: `2-summary.md` 236줄 · `1-question.md` 18줄 · `3-answer.md` 85줄.
+
+대조한 출처: Fowler bliki "BeckDesignRules" <https://martinfowler.com/bliki/BeckDesignRules.html>(2 March 2015 · "in the late 1990's" · "Passes the tests / Reveals intention / No duplication / Fewest elements" · "the first edition of The White Book (p 57)" 와 그 판의 네 줄 · "I've always seen their order as unimportant, since they feed off each other" · 각주 "In the rare case they are in conflict (in tests are the only examples I can recall), empathy wins over some strictly technical metric." · "Ironically the extra complexity of all of these elements usually made the system harder to modify") · "Yagni" <https://martinfowler.com/bliki/Yagni.html>(26 May 2015 · "three classes of presumptive features, and four kinds of costs" · "your odds are at least ⅔" 와 각주의 Kohavi "only ⅓ of them improved the metrics" · "Using lookup tables for error messages rather than inline literals" · "without them yagni turns from a beneficial practice into a curse" · "Yagni requires (and enables) malleable code." · "the second edition refers to the related notion of "incremental design"") 와 그 글의 그림 `images/yagni/sketch.png`. 실험 출력의 수(spec-v2 +20/−8 의 파일별 합 · VIP 20,000 → 19,000 → 18,050 · 대조 30,000 → 29,000 → 28,130 · 2^20 = 1,048,576)는 다시 계산해 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:54 ~ 63 · 69 · `3-answer.md`:19 ~ 24 | 사실 | 세 부류와 비용의 짝 — "필요 없었다 → build + carry · 맞게 만들었다 → delay + carry · 틀린 모양 → repair" → "필요 없었다 → build + delay + carry · 맞게 만들었다 → delay + carry · 틀린 모양 → repair + delay + carry". 정리 글의 그림에 두 줄을 더하고 출처 줄에 "글의 그림은 delay·carry를 세 부류 모두에 잇는다. build는 필요 없던 기능에만, repair는 틀리게 만든 기능에만 잇는다"를 덧붙임. 2번 정답의 그림과 풀이도 같게. | Fowler "Yagni" 의 그림(`sketch.png`): "Wrong feature" → "Cost of building" 과 묶음 [Cost of carry + Cost of delay] · "Right feature, built wrong" → "Cost of repair" 와 같은 묶음 · "Right feature, built right" → 같은 묶음. 본문도 "Should we never need the piracy-pricing software, we'll incur a cost of carry on every feature built until we remove the piracy-pricing feature". 글은 Fowler 의 짝이라고 밝히고 delay 와 carry 를 일부 부류에서 뺐다. | 고침 |
+
+그대로 둔 것: 3번 질문의 "(가) 아직 없는 해적 보험 가격 계산"은 Fowler 의 예인데 정리 글에는 이 예가 없다. "아직 없는"이라는 말로 추정 기능임을 알 수 있어 질문은 고치지 않았다. 9번 정답의 "저주(curse)"와 1번 정답의 "그가 떠올린 예는 테스트 코드뿐"은 정리 글에 없는 덧붙임이지만 원문과 맞고, 질문이 묻는 답(인용 문장 · "empathy wins")은 정리 글에 있다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 13-refactoring
+
+본 것: `2-summary.md` 263줄 · `1-question.md` 18줄 · `3-answer.md` 77줄.
+
+대조한 출처: Fowler bliki "DefinitionOfRefactoring" <https://martinfowler.com/bliki/DefinitionOfRefactoring.html>(1 September 2004 · 명사 · 동사 정의 둘 다 "without changing its observable behavior") · 『Refactoring』 2판 출판사 미리보기 PDF(목차의 2장 절 다섯 · "Chapter 4: Building Tests" · 1장 본문 "Before you start refactoring, make sure you have a solid suite of tests. These tests must be self-checking." · "Refactoring changes the programs in small steps, so if you make a mistake, it is easy to find where the bug is." · "I commit after each successful refactoring … I then squash changes into more significant commits before I push" · "I'll revert to my last good commit and redo what I just did with smaller steps. That works because I commit so frequently and because small steps are the key to moving quickly") · refactoring.com 카탈로그(글이 든 리팩터링 다섯). 실험 출력의 수(영수증 #8 의 줄 합 30,378 + 67,696 + 106,696 = 204,770 · 범인 커밋 +2/−1 = 3줄과 +18/−8 = 26줄 · 호출처 18 + 선언 1 = +19/−19 와 7파일 · migrate 의 6파일 × 3줄 + `BulkService` 1줄)는 다시 계산해 맞았다.
+
+본 것 · 문제 없음.
+
+그대로 둔 것: 실험 B 끝의 "기능 1·3의 변경이 사라진다"는 기능 커밋 셋 가운데 어느 둘이 기존 줄을 고쳤는지 글에 적혀 있지 않아 번호를 대조할 수 없었다(실험 스크립트가 저장소에 없다). 어긋남이 드러난 것은 아니어서 수에 넣지 않았다. 「The Two Hats」의 풀이는 글이 스스로 "본문은 열지 못했다 [?]"로 표시했고 이번에도 미리보기에 그 절의 본문이 없어 표시를 그대로 두었다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 14-tidy-first
+
+본 것: `2-summary.md` 224줄 · `1-question.md` 18줄 · `3-answer.md` 86줄.
+
+대조한 출처: Beck "Structure & Behavior" <https://newsletter.kentbeck.com/p/structure-and-behavior>(Feb 09, 2021 · "one thing separates them and it's not a little thing: reversibility" · "Don't like my extracted helper function? Inline it." · "Reversible decisions don't need the same level of scrutiny" · "expensive-to-reverse structure changes, like extracting a service") · "Management: Separate Tidying" <https://newsletter.kentbeck.com/p/management-separate-tidying>(Mar 15, 2022 · 공개된 도입부 "Reviewers complain that my PRs are too long.") · Fowler "An example of preparatory refactoring" <https://martinfowler.com/articles/preparatory-refactoring-example.html>(05 January 2015) · Beck 의 트윗(2012-09-25 — 공개 끼워 넣기 주소로 본문 확인) · 글이 2차 출처로 밝힌 독자 요약 두 곳(1 ~ 3부의 장 이름 · "Never / Later / After / First" 의 기준 · "Constantine's equivalence: cost(sw) ~= cost(changes) ~= cost(big changes) ~= coupling" · "with as few tidying per PR as possible"). 출판사 쪽의 목차는 이번에도 열리지 않아(403) 글의 `[?]` 표시를 그대로 두었다. 실험 출력의 수(섞은 커밋 21 + 23 = 44줄 · 정리 커밋 43줄 · 회원 40일 × 100 = 4,000 → 상한 3,000 · 비회원 40일 × 200 = 8,000 → 상한 5,000)는 다시 계산해 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:69 | 사실 | "Fowler …(2015-01-05)이 이 문장을 인용하며" → "Fowler …(2015-01-05)이 이 트윗을 "make the change easy, then make the easy change"로 줄여 인용하며" | Fowler 의 글은 "as Kent Beck pithily put it "make the change easy, then make the easy change""라고 줄인 꼴을 옮기고 트윗으로 잇는다. 글이 따옴표로 든 긴 문장("for each desired change, … (warning: this may be hard), …")은 트윗의 것이다. | 고침 |
+| `2-summary.md`:58 | 구조 | 절 제목 `### 3. 언제 정리하나 — 먼저·나중·나중에 따로·안 함 (Part II)` 의 "나중"이 본문 · 질문 · 정답의 "바로 뒤(After)"와 다르다. 제목을 "먼저·바로 뒤·나중에 따로·안 함"으로 맞추는 안. | 같은 절의 그림과 3번 질문 · 정답 · 핵심 문장이 모두 "바로 뒤"라 쓴다. 제목은 바꾸지 않는 자리라 고치지 않았다. | 제안 |
+| `2-summary.md`:196 | 이해 | 장애 4 의 원인 예("`d > 0`의 반대를 … `d < 0`으로 써서 d = 0이 본문으로 들어감")는 이 글의 연체료 함수에서는 숫자를 바꾸지 않는다 — d = 0 이면 본문이 0 × 일당 = 0 을 내어 가드 절의 0 과 같다. "현상: 숫자가 달라졌다"와 이어지게, 본문이 0일 때 0 이 아닌 값을 내는 예(예: 기본 수수료를 더하는 본문)로 바꾸거나 "본문이 0일 때도 0을 내면 드러나지 않는다"를 덧붙이는 안. | 글의 `lateFee` 코드로 계산: `Math.min(0 * perDay, CAP)` = 0. 일반론으로는 맞는 문장이고 새 예를 지어 넣는 일이라 고치지 않았다. | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 15-error-handling-design
+
+본 것: `2-summary.md` 279줄 · `1-question.md` 18줄 · `3-answer.md` 74줄.
+
+대조한 출처: 『Effective Java』 3판 Pearson 목차 PDF(Item 49 · 73 · 75 · 76 · 77 의 제목) · Item 77 을 옮긴 2차 자료("the catch block should contain a comment explaining why it is appropriate to do so, and the variable should be named ignored") · PMD errorprone 규칙 문서 <https://pmd.github.io/pmd/pmd_rules_java_errorprone.html>(`EmptyCatchBlock` 의 `allowExceptionNameRegex` 기본값 `^(ignored|expected)$` · `allowCommentedBlocks` false) · sonar-java 소스(`@Rule(key = "S2139")` · 메시지 "Either log this exception and handle it, or rethrow it with some contextual information.") · Spring Framework 6.2.x 소스 `ExceptionHandlerMethodResolver`(`resolveExceptionMapping` 이 예외 자체의 타입으로 먼저 찾고 없을 때만 `getCause()` 로 내려간다 · `ExceptionDepthComparator` 와 `MediaType`) 와 main 갈래의 같은 파일(같은 꼴) · Spring 문서 "Exceptions"("a root exception match is generally preferred to a cause exception match" · "a cause match on a higher-priority @ControllerAdvice bean is preferred to any match (for example, root) on a lower-priority @ControllerAdvice bean") · "Error Responses"("RFC 9457" · 문서의 판 7.1.1) · `ProblemDetail.java`(`@since 6.0`) · APOSD 저자 페이지(2판의 큰 변경 셋) · 글이 2차 출처로 밝힌 요약 두 곳(기법 넷의 이름 · 파일 삭제와 `substring` 의 예 · "you can go too far says the author") · refactoring.com 카탈로그(글이 든 셋). 실험 출력의 수(20건 가운데 4의 배수 5건 · 저장 15건)는 다시 계산해 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:131 | 이해 | 기법 표의 "요청 경계의 핸들러 하나(1절의 B)" → "…(실험 1의 B)" | A · B 는 `### 실험 1` 의 두 설계 이름이고 `### 1. 세 자리` 절에는 B 가 없다. 글의 다른 곳(장애 1 의 "실험 1의 A")과 같은 가리킴말로 맞췄다. | 고침 |
+| `2-summary.md`:178 · 191 | 낡음 | "`ProblemDetail`은 Spring Framework 6.x의 RFC 9457 응답 표현이다" → "…6.0부터 있는 RFC 9457 응답 표현이다(… — 2026-12에 연 문서는 7.1.1판이고 같은 설명이다)" · 코드 주석 "(Spring Framework 6.x)" → "(Spring Framework 6.0 이상)" | 지금의 판은 7.x 다 — 문서 <https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html> 의 판 표시가 7.1.1 이고 "ProblemDetail — representation for an RFC 9457 problem detail"이라 적는다. 클래스는 `@since 6.0`(공식 저장소 main 갈래의 `ProblemDetail.java`). "6.x의"는 6.x 에만 있는 것으로 읽힌다. | 고침 |
+
+문장 다듬기: 1줄 · 대표: `2-summary.md`:147 "APOSD도 이 기법을 지나치게 쓸 수 있다고 경계한다고 2차 요약이 전한다(" → "2차 요약에 따르면 APOSD도 이 기법을 지나치게 쓸 수 있다고 경계한다("('~다고 ~다고'가 겹친 문장 — 뜻과 출처 표기는 그대로).
+
+그대로 둔 것: 실험 출력의 머리 번호(`== 1` ~ `== 5`)와 실험 목록의 번호(1 ~ 4)가 다르다 — 출력은 catch-log-rethrow 의 두 설계를 1 · 2 로 따로 센다. 글 안의 가리킴말("실험 1의 A" · "실험 2: 호출 20, 저장 15")은 실험 목록의 번호와 맞아 고치지 않았다. `String.substring(2,10)` 의 예외 문장은 JDK 21 에서 돌린 기록이라 다시 돌리지 못했고 그대로 두었다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 03 의 합
+
+- 본 줄: 1,792줄(다섯 주제 · 세 파일씩).
+- 고침 5: 사실 2 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 1. 구조 제안 2 · 확인하지 못함 0.
+- 질문의 글을 고친 곳: 없음. 고친 곳은 정리 글 넷과 정답 하나(12 의 2번 정답 — 정리 글과 같은 짝으로)다.
+- 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 다섯 주제 모두 9/9 로 앞뒤 같음 · 파일 목록 같음 · `1-question.md` 변경 없음.
+- 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 다음 묶음이 알아야 할 것 (묶음 03 뒤)
+
+- 글이 "누구의 분류 · 짝"이라고 밝힌 **그림은 원문의 그림과 대조**한다. Fowler bliki 의 그림은 글자가 그림 파일 안에 있어 본문 글만 받으면 보이지 않는다(그림 파일을 따로 받아 본다).
+- `17-error-messages-and-log-level-policy` 의 160 · 189줄에도 "Spring Framework 6.x" 표기가 있다(15 와 같은 꼴 — 지금의 문서는 7.1.1판 · `ProblemDetail` 은 `@since 6.0`). 16 ~ 20 을 맡는 묶음이 본다.
+- Substack 뉴스레터는 쪽 안의 `"post_date"` 로 날짜를 확인할 수 있다. 트윗의 본문은 공개 끼워 넣기(oembed) 주소로 받을 수 있다. 출판사(O'Reilly)의 책 쪽은 403 으로 막힌다.
