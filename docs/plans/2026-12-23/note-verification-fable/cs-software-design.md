@@ -494,3 +494,105 @@
 - "아래 ○○ 에서 엄밀히 가른다" 같은 앞쪽의 가리킴말은 가리킨 자리에 그 말이 실제로 있는지 본다(21).
 - 실험의 글자가 절의 차례와 어긋난 주제가 이어진다(18 · 22 · 23). 제목이라 고치지 않고 제안으로만 남긴다.
 - sync 테스트는 부하가 높으면 시간 때문에 실패한다 — 실패하면 `origin/main` 의 `scripts/sync` 를 저장소 밖에 풀어 같은 실패인지 보고, 잠시 뒤 다시 돌린다.
+
+## 묶음 06 (2026-12-23) — 26 ~ 30
+
+기준: `origin/main` a6b11ef7 · 묶음 시작 때의 작업 브랜치 끝 ce2c69f6 · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 나머지 검사는 아래 "묶음 06 의 합"에 적었다. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다.
+
+### 26-functional-core-imperative-shell
+
+본 것: `2-summary.md` 270줄 · `1-question.md` 18줄 · `3-answer.md` 70줄.
+
+대조한 출처: Destroy All Software 의 발표 쪽("Boundaries — A talk by Gary Bernhardt from SCNA 2012 … using simple values (as opposed to complex objects) not just for holding data, but also as the boundaries between components and subsystems") · 스크린캐스트 쪽("Functional Core, Imperative Shell was published on 2012-07-12. It uses Ruby 1.9.3 and Vim 7.3.") · Seemann "Dependency rejection"("functional programming must reject the notion of dependencies" · "the type of refactoring I demonstrate here can surprisingly often be performed. I don't want to claim that it's always possible to do it like this.") · "Impureim sandwich"("Since January 2017 I've been singing the praise of the impure/pure/impure sandwich, but I've never published an article that defines the term.") · Manning livebook 7장 쪽(제목 "Refactoring toward valuable unit tests" · "This chapter covers — Recognizing the four types of code · Understanding the Humble Object pattern · Writing valuable tests" · "Chapter 4 covered … the four attributes: protection against regressions, resistance to refactoring, fast feedback, and maintainability.") · JEP 441("requiring that pattern switch statements cover all possible input values" · "exhaustiveness is required of any switch statement that uses pattern or null labels …"). 실험(JDK 21 · Mockito)은 다시 돌리지 못해 읽어서 대조했다 — 할인 계산(10,000 → VIP 9,000 → 쿠폰 8,000)과 `InOrder` 실패의 꼴(고객 다음에 쿠폰을 기다리는 검증 · 바뀐 순서)은 손으로 따라가 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:139 | 질문정답 | "(livebook 7장 서두가 4장의 네 속성을 다시 든다)" → "(livebook 7장 서두가 4장의 네 속성 — 회귀 방지, 리팩터링 내성, 빠른 피드백, 유지보수성 — 을 다시 든다)" | 6번 질문이 "네 속성 중"이라고 묻고 정답이 넷의 이름을 다 적는데, 정리 글에는 리팩터링 내성 하나만 있었다. livebook 7장 머리의 문장(위)으로 넷을 확인했다. | 고침 |
+
+그대로 둔 것: 장애 1 의 "보이는 형태"에 든 `TooManyActualInvocations` 는 실험 A 의 출력에는 없는 이름이다(실험은 `VerificationInOrderFailure` 만 보였다) — 일반적인 꼴을 함께 든 것으로 읽었다. 「해결하는 문제」의 "쉬운 예 → 똑같은 구조다 → 실무 예" 석 줄은 이 영역의 주제들이 함께 쓰는 틀이라 손대지 않았다. `[?]`(Khorikov 의 축 이름)는 본문을 열지 못해 그대로다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 27-design-patterns-gof
+
+본 것: `2-summary.md` 281줄 · `1-question.md` 18줄 · `3-answer.md` 85줄.
+
+대조한 출처: Wikipedia "Design Patterns" 원문(`"Program to an interface, not an implementation." (Gang of Four 1995:18)` · `"Favor 'object composition' over 'class inheritance'." (Gang of Four 1995:20)` · `publication_date = 1994` · `pages = 395`) · Fowler 의 책 소개 글("how to evolve most of the popular Gang of Four patterns, showing that they need not be designed in up front, but evolved to as a system grows") · Industrial Logic 카탈로그("Below are 27 refactorings from Joshua Kerievsky's book" · 9번 Inline Singleton) · Spring `SimpleApplicationEventMulticaster` javadoc(지금 판과 6.2.x — "By default, all listeners are invoked in the calling thread." · `setErrorHandler`: "Default is none, with a listener exception stopping the current multicast and getting propagated to the publisher of the current event.") · JEP 441(옛 `switch` 문은 그대로 컴파일된다는 대목) · 이 저장소의 `engineering/design-patterns-gof`(「14. Command」 · 「19. Observer」의 `AFTER_COMMIT` · 「23. Visitor」의 sealed 대안 · 「우선순위」 표의 높음 넷 · 「관련 자료」의 "Martin Fowler, "Refactoring to Patterns"의 관점" 줄). 실험 출력의 수는 다시 셌다 — 변경 2 의 여섯 파일(3 + 6 + 9 + 2 + 2 + 3 = 25 = 19 + 6) · 스택 깊이 3 과 5(팩토리 `create()` 는 계산 때 스택에 없다) · B2 보충의 `hasNext()`(끝에서 두 번째를 지우면 `cursor == size`). 실험(JDK 21 · Spring)은 다시 돌리지 못해 읽어서 대조했다.
+
+본 것 · 문제 없음.
+
+그대로 둔 것: 9번 정답의 "Inline Singleton처럼 패턴에서 멀어지는 것도 있다"는 정리 글(적용 5 의 "29의 패턴에서 멀어지기")보다 한 낱말 자세하지만 질문의 답을 바꾸지 않는다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 28-taming-conditionals
+
+본 것: `2-summary.md` 248줄 · `1-question.md` 19줄 · `3-answer.md` 73줄.
+
+대조한 출처: InformIT 의 『Refactoring』 2판 목차("Repeated Switches 79" · "Chapter 10: Simplifying Conditional Logic 259 · Decompose Conditional 260 · Consolidate Conditional Expression 263 · Replace Nested Conditional with Guard Clauses 266 · Replace Conditional with Polymorphism 272 · Introduce Special Case 289 · Introduce Assertion 302") · Microsoft Press 샘플 PDF 의 목차("18 Table-Driven Methods … 411") · JEP 361("The cases of a switch expression must be exhaustive … (Obviously switch statements are not required to be exhaustive.) … in the case of an enum switch expression that covers all known constants, a default clause is inserted by the compiler" · Release 14) · JEP 441 · PMD 7.17.0 의 design 규칙 문서("1-4 denote low complexity, 5-7 denote moderate complexity, 8-10 denote high complexity, and 11+ is very high complexity" · `methodReportLevel 10` · `classReportLevel 80` · CognitiveComplexity `reportLevel 15` · SonarSource 백서 링크) · PMD 공식 저장소의 `pmd_releases/7.17.0` 꼬리표(2025-09-12 · `CycloVisitor.java` 의 `visit(ASTThrowStatement …) { data.increment(); }` · `quickstart.xml` 136 · 139줄의 주석 처리된 두 규칙). 실험(JDK 21 · PMD)은 다시 돌리지 못해 읽어서 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:37 | 이해 | "위로 갈수록 바꾸기 쉬운 것이 늘지만, …" → "단이 올라갈수록(1 → 5) 바꾸기 쉬운 것이 늘지만, …" | 그림은 1단을 맨 위 줄에, 5단을 맨 아래 줄에 적는다. "위로 갈수록"을 그림의 위쪽으로 읽으면 뜻이 뒤집힌다(2번 정답의 그림은 5단을 위에 그린다). 뜻은 그대로 두고 방향만 밝혔다. | 고침 |
+| `2-summary.md`:85 · 97 | 사실 | "`IfLadder`의 11 = 1 + `if` 10" · 인지 복잡도 31 | `IfLadder` 의 코드는 GOLD · SILVER 가지가 "…"로 줄여져 있어 `if` 의 수와 중첩을 다시 셀 수 없었다(보이는 가지만으로는 `if` 가 일곱). PMD 의 세는 규칙(`if` + 1 · `throw` + 1)과 `Table` 의 3 = 1 + 1 + 1 은 소스로 확인했다. 실험 기록이라 고치지 않았다. | 확인하지 못함 |
+
+그대로 둔 것: 7번 정답의 "(컴파일 후 enum이 바뀌었을 때용)"은 정리 글에 없는 풀이지만 JEP 361 의 문장("to indicate that the enum definition has changed between compile-time and runtime")과 맞고 답을 바꾸지 않는다. javac 가 오류를 한 곳씩만 알린 것과 `-XDshould-stop.ifError=GENERATE` 는 실험 기록이다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 29-refactoring-to-patterns
+
+본 것: `2-summary.md` 298줄 · `1-question.md` 18줄 · `3-answer.md` 87줄.
+
+대조한 출처: Industrial Logic 카탈로그와 항목 쪽 여섯(Replace Type Code With Class — "A field's type (e.g. a String or int) fails to protect it from unsafe assignments and invalid equality comparisons." · Replace Conditional Logic With Strategy — "Conditional logic in a method controls which of several variants of a calculation are executed." · Replace State-Altering Conditionals with State — "The conditional expressions that control an object's state transitions are complex." · Introduce Null Object — "Logic for dealing with a null field or variable is duplicated throughout your code." · Move Accumulation To Collecting Parameter — "You have a single bulky method that accumulates information to a local variable." · Inline Singleton — "Code needs access to an object but doesn't need a global point of access to it. … Move the Singleton's features to a class that stores and provides access to the object. Delete the Singleton.") · Fowler 의 책 소개 글 · InformIT 의 2판 목차("Replace Conditional with Polymorphism 272" · "Introduce Special Case 289" · "Replace Type Code with Subclasses 362") · openjdk/jdk21u `klassVtable.hpp` 32줄("A klassVtable abstracts the variable-length vtable that is embedded in InstanceKlass"). 실험 출력의 수는 다시 셌다 — step1 26 + 1 + 11 = 38 = 18 + 20 · step2 15 + 17 + 8 = 40 = 19 + 21(관찰의 "약 40줄" · "약 80줄") · `<local3>`(정적 메서드의 인자 `String` 0 · `long` 1 ~ 2 → 지역 변수 3) · `AccountType$4`(넷째 상수). 실험(JDK 21)은 다시 돌리지 못해 읽어서 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:233 | 질문정답 | "리팩터링 커밋과 기능 커밋을 나눈다(14 tidy-first). 실험 A도 …" → 그 사이에 두 문장을 더함: "나누면 리팩터링 커밋은 "동작이 같은가"만, 기능 커밋은 "무엇이 바뀌었나"만 보면 된다. 섞으면 둘을 한꺼번에 봐야 하고, 되돌릴 때도 함께 되돌려진다." | 9번 질문이 "나누는 이유"를 묻는데 정리 글은 나눈다고만 하고 까닭을 14 로 넘겼다. 더한 말은 9번 정답과 14 의 정리 글(리뷰 · 되돌리기 — 관찰 1 · 3)에 있는 것이다. | 고침 |
+| `2-summary.md`:189 | 구조 | `### 실험 C` 가 「쓰이는 자료구조·알고리즘」 안에 있다. 규칙 글은 실험을 「동작·원리」나 「적용」에 둔다 — 「동작·원리」 3절(실험 B) 뒤로 옮기는 안. | 절을 옮기는 일이라 고치지 않았다. | 제안 |
+
+그대로 둔 것: 관찰 2 의 "숫자로는 둘 다 4줄"은 v0 의 3 + 1(더한 줄 셋 · 지운 줄 하나)과 뒤 판의 4 + 0 을 함께 가리킨다. 9번 정답의 명령(`-- '*Test.java'`)은 정리 글의 것과 경로 꼴이 다르지만 같은 것을 본다. 8번 정답의 절차는 정리 글의 장애 3 과 적용 1 의 2 · 5 를 이은 것이다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 30-pattern-languages-and-catalogs
+
+본 것: `2-summary.md` 282줄 · `1-question.md` 17줄 · `3-answer.md` 70줄.
+
+대조한 출처: Fowler "Writing Software Patterns"(01 August 2006 · "forces are a way of exploring the indications and contra-indications for the pattern" · "I try to think about when I would not use the pattern" · "I like to make my pattern names be noun phrases" · "Every author tends to make his own particular pattern form" · 형식 여섯의 풀이 — APL 을 옮긴 Alexandrian 의 차례 · GOF 의 열한 칸 · Portland 의 "the word "therefore" emphasized typographically" · Coplien 의 "Problem, Context, Forces, and Solution" · POSA 의 열세 칸 · P of EAA 의 "how it works, when to use it, and one or more examples") · Wikipedia "A Pattern Language" 원문("All 253 patterns together form a language." · "the patterns are still hypotheses, all 253 of them") · "Software design pattern" 원문(Name 부터 Related Patterns 까지 열세 칸) · "Pattern-Oriented Software Architecture" 원문(1996 · 2000 · 2004 · 2007 · 2007 · 5권 "On Patterns and Pattern Languages") · "Martin Fowler" 원문("2002. Patterns of Enterprise Application Architecture") · "Domain-driven design" 원문(August 22, 2003) · martinfowler.com 의 Repository 쪽("Mediates between the domain and data mapping layers using a collection-like interface" · "another layer of abstraction over the mapping layer where query construction code is concentrated" · "a good write-up of this pattern in Domain Driven Design" · 05 March 2003) · Gateway 쪽(아래) · DDD 레퍼런스 PDF 의 Repositories 항("Therefore: For each type of aggregate that needs global access, create a service that can provide the illusion of an in-memory collection of all objects of that aggregate's root type. … Provide repositories only for aggregate roots that actually need direct access.") · microservices.io 의 API Gateway 쪽("the single entry point for all clients" · Context · Problem · Forces · Solution · Resulting context · Related patterns · "The Microservice architecture pattern creates the need for this pattern" · Discovery · Circuit Breaker) 과 패턴 목록 쪽(제목 "A pattern language for microservices") · Enterprise Integration Patterns 사이트("This pattern language consisting of 65 integration patterns") · Azure Architecture Center 「Cloud design patterns」(「Combine patterns」의 네 줄 · Well-Architected 기둥). 실험 A 의 수(변경 1 — 3 대 4 파일 · 변경 3 — 1 대 2 파일 · 10,000 + 3,000 + 2,500 = 15,500)는 다시 셌다. 실험(JDK 21)은 다시 돌리지 못해 읽어서 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:88 | 사실 | "PoEAA: 외부 시스템·자원 접근을 감싸는 **객체**. 특수 API를 평범한 메서드 호출로 번역" → "…**객체**. 평범한 메서드 호출을 그 자원의 특수 API 호출로 번역" | Gateway 쪽: "Other objects access the resource through this Gateway, which translates the simple method calls into the appropriate specialized API." 번역의 방향이 거꾸로 적혀 있었다. | 고침 |
+| `3-answer.md`:25 | 질문정답 | "EIP: 65개 패턴을 메시지 흐름(채널 → 라우팅 → 변환)을 따라 배열한 패턴 언어." → "EIP: 65개 패턴을 하나의 패턴 언어로 엮었다(사이트가 스스로 "pattern language"라고 부른다)." | "메시지 흐름을 따라 배열"은 정리 글에 없고, 연 두 쪽(사이트 첫 쪽 · 패턴 개요 쪽)에도 그 문장이 없다 — 개요 쪽은 갈래(채널 · 메시지 구성 · 라우팅 · 변환 · 엔드포인트 · 시스템 관리)로 묶어 보일 뿐이다. 정리 글의 말에 맞췄다. | 고침 |
+
+그대로 둔 것: 형식 표의 GoF 줄이 "Collaborations"(책의 칸 이름)로 적고 Wikipedia 는 "Collaboration"으로 적는다 — Fowler 의 목록도 복수형이라 그대로 두었다. `[?]` 둘(POSA 1권의 패턴 목록)은 출판사 목차를 열지 못해 그대로다. 2번 정답이 드는 Portland 형식은 정리 글 형식 표의 Alexandrian 줄 괄호에 있다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 06 의 합
+
+- 본 줄: 1,854줄(다섯 주제 · 세 파일씩).
+- 고침 5: 사실 1 · 질문정답 3 · 낡음 0 · 이해 1 · 문장 0. 구조 제안 1 · 확인하지 못함 1.
+- 질문의 글을 고친 곳: 없음. 정답 글은 한 곳(30 의 3번 — 정리 글에 없던 EIP 풀이). 27 은 고친 것이 없다.
+- 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 9/9(26 · 27 · 29) · 10/10(28) · 8/8(30)으로 앞뒤 같음 · 파일 목록 같음(바뀐 파일만 있고 더하거나 지운 파일 없음) · `1-question.md` 변경 없음.
+- 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작과 같음) · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치.
+- 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 다음 묶음이 알아야 할 것 (묶음 06 뒤)
+
+- "(연결)" · "(경계)" 질문이 묻는 까닭 · 목록이 정리 글에서는 다른 주제로 넘기는 한 줄뿐인 곳이 있다(26 의 네 속성 · 29 의 커밋을 나누는 까닭). 정답의 글머리표마다 정리 글에 같은 말이 있는지 본다.
+- 외부 쪽의 한 문장을 줄여 옮긴 표의 칸은 주어와 목적어의 방향까지 원문과 맞춘다(30 의 Gateway — "A 를 B 로 번역"이 거꾸로였다).
+- 그림에 "위 · 아래"로 방향을 말한 줄은 그림이 실제로 그 차례로 그려져 있는지 본다(28).
+- 실험의 코드가 "…"로 줄여진 주제는 출력의 수를 다시 세지 못한다 — 세는 규칙만 도구의 소스로 확인하고 "확인하지 못함"으로 적는다(28 의 PMD 수).
+- 31 이후가 같은 카탈로그(Industrial Logic · martinfowler.com `eaaCatalog` · microservices.io · Azure 「Cloud design patterns」)를 든다면 이번에 받아 둔 원문과 같은 식으로 본다. `engineering/design-patterns-gof` 의 「관련 자료」에는 『Refactoring to Patterns』의 저자가 아직 Fowler 로 적혀 있다(다른 영역 — 27 이 그 틀림을 밝혀 둔다).
