@@ -318,7 +318,7 @@
 
 - 문장 다듬기: 0줄.
 - 출처로 확인해 맞았던 것(고치지 않음)
-  - gist 의 열세 줄(0.5ns · 5 · 7 · 25 · 100ns · 3µs · 10µs · 150µs · 250µs · 500µs · 1ms · 10ms · 20ms · 150ms)이 글의 막대와 같다.
+  - gist 의 2012 무렵 열네 줄(0.5ns · 5 · 7 · 25 · 100ns · 3µs · 10µs · 150µs · 250µs · 500µs · 1ms · 10ms · 20ms · 150ms)이 글의 막대와 같다.
   - Norvig "Teach Yourself Programming in Ten Years": "Approximate timing for various operations on a typical PC" · "fetch from L1 cache memory 0.5 nanosec" · "branch misprediction 5" · "fetch from L2 cache memory 7" · "Mutex lock/unlock 25" · "fetch from main memory 100" · "send 2K bytes over 1Gbps network 20,000 nanosec" · "fetch from new disk location (seek) 8,000,000 nanosec"(`norvig-21-days.txt` 187 ~ 198행).
   - `ss(8)`: "rtt:<rtt>/<rttvar> rtt is the average round trip time, rttvar is the mean deviation of rtt, their units are millisecond"(이 자리의 man-pages) · CS:APP 6.1 · 6.4.7 의 절 제목 · Drepper "6.3 Prefetching".
   - 계산: AMAT 7.25 · 9.5(31% 증가) · 0.15ms → 0.35ms(2.3배) · 500µs ÷ 1ns = 50만 · ÷ 100ns = 5천 · 루프백 ÷ DRAM = 146 ~ 190배 · 10만 × 2.6 ~ 2.9ms = 4.3 ~ 4.8분 · 미스율 1% 를 경계로 한 p99 의 풀이.
@@ -334,7 +334,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
 | 2-summary.md:193 | 이해 | "(12번 실험 3: 같은 라인 원자적 증가 3~5배)" → "… 3~6배" | 12 정리 글 24 · 183 · 264행 "3~6배"(표의 1437~2341 ÷ 390~498 · 1708~2457 ÷ 412~472) | 고침 |
-| 2-summary.md:67 | 문장 | "순차적으로 끼워 넣으면 r0 == 0 && r1 == 0 은 불가능해 보인다" → "두 스레드의 명령을 어떤 순서로 한 줄에 섞어 세워도 r0 == 0 && r1 == 0 은 불가능해 보인다"(무엇을 어디에 끼우는지 읽히지 않는 말) | 문체 | 고침 |
+| 2-summary.md:67 | 문장 | "순차적으로 끼워 넣으면 r0 == 0 && r1 == 0 은 불가능해 보인다" → "각 스레드 안의 순서는 지킨 채 두 스레드의 명령을 어떤 순서로 한 줄에 섞어 세워도 r0 == 0 && r1 == 0 은 불가능해 보인다"(무엇을 어디에 끼우는지 읽히지 않는 말. 처음 고친 글 "두 스레드의 명령을 어떤 순서로 …"는 "순차적으로"가 품던 "스레드마다 프로그램 순서를 지킨다"는 조건을 떨어뜨려, 문자 그대로면 r0 = y · r1 = x 를 먼저 세워 0 · 0 이 나온다 — 교차 대조에서 조건을 되살림) | 문체 | 고침 |
 | 2-summary.md:114 | 구조 | "아키텍처별 (Cookbook 표)"의 x86 CAS 칸 `lock cmpxchg` — Cookbook 의 칸은 "CAS: cmpxchg"다(`lock` 접두는 아래 `objdump` 가 보여 준다). 근거 목록(336행)은 "CAS = cmpxchg"로 바르게 적는다. 표를 원문대로 두고 싶으면 `cmpxchg` 로 | Cookbook 표의 x86 행: "no-op · no-op · no-op · mfence or cpuid or locked insn · yes · CAS: cmpxchg · xchg, locked insn · full"(`jsr133-cookbook.txt` 514 ~ 545행) | 제안 |
 | 2-summary.md:244 | 구조 | DCL 을 고치는 법 한 불릿에 조건 넷(volatile · JDK4 이하 · 불변 객체와 `this` 유출 · 한 번만 읽기)이 이어져 있다. 하위 불릿 넷으로 나누면 읽힌다(뜻은 그대로) | 논리 | 제안 |
 | 2-summary.md:96 · 101 · 152 · 197 · 344 | 구조 | 같은 코어의 하드웨어 스레드 쌍에서 0회 — 글은 "관찰일 뿐 보장으로 읽지 않는다"고 바르게 한정한다. 이번에 다시 지은 판에서는 같은 쌍(cpu2 · cpu3)에서도 나왔으니(아래) 그 한정을 "출발을 맞추는 방식에 따라 나올 수 있다"로 굳혀도 된다 · "2번째는 사실 점검 재실행" 꼴의 과정의 말 | 다시 돌림(아래) · `cs/README.md` §5 | 제안 |
