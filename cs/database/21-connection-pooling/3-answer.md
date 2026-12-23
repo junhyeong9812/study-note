@@ -69,7 +69,7 @@
   1. **누가 오래 쥐나**: DB에서 `pg_stat_activity`를 `state`·`now() - xact_start` 순으로 본다. `active`로 오래 도는 쿼리인가, `idle in transaction`인가?
   2. `idle in transaction`이 많으면 트랜잭션 안에서 앱이 딴 일을 한다(외부 HTTP 호출 등, [24](../24-transaction-boundaries-in-app-code/2-summary.md)).
   3. `active`이고 `wait_event_type = 'Lock'`이면 락 대기다. `pg_blocking_pids()`로 막는 쪽을 찾는다([22](../22-database-side-timeouts/2-summary.md)).
-  4. DB에서 보면 세션이 거의 다 `idle`인데(하는 일이 없는데) 풀은 전부 `active`라면 누수다. `leakDetectionThreshold`를 켜서 반납하지 않은 스택을 찾는다.
+  4. DB에서 보면 세션이 거의 다 `idle`인데(하는 일이 없는데) 풀은 전부 `active`라면, 앱이 커넥션을 쥐고만 있는 것이다. 반납을 빠뜨린 누수이거나, 트랜잭션이 끝난 뒤에도 커넥션을 쥔 채 딴 일을 하는 코드다(OSIV 등, [23](../23-orm-and-n-plus-one/2-summary.md)). `leakDetectionThreshold`를 켜서 오래 반납하지 않은 스택을 찾는다.
 - 대처: 원인 세션 정리 → 잡은 시간 단축 → 서버 측 타임아웃으로 상한 → `connectionTimeout` 단축(빨리 실패). 풀을 키우는 것은 마지막이다.
 
 ### 9. `too many clients`

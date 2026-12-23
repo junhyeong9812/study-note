@@ -501,6 +501,16 @@
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 9 · 10 · 9)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
 
+### 묶음 05 의 출처 대조로 바로잡은 것
+
+| 파일:줄 | 처음 고친 글 → 바로잡은 글 | 근거 |
+|---|---|---|
+| 21 · 3-answer.md:72 | "세션이 거의 다 `idle`인데 풀은 전부 `active`라면 누수다" → "앱이 커넥션을 쥐고만 있는 것이다. 반납을 빠뜨린 누수이거나, 트랜잭션이 끝난 뒤에도 커넥션을 쥔 채 딴 일을 하는 코드다(OSIV 등)" | "누수다"로 못 박으면 반례가 있다. 23번 정리 글 125줄이 적은 대로 OSIV 에서는 트랜잭션이 끝난 뒤에도 요청 끝까지 커넥션을 잡는다. 이때 DB 세션은 `idle` 이고 풀은 `active` 로 세지만 요청이 끝나면 반납되므로 누수가 아니다. |
+| 24 · 3-answer.md:70 | "여기서 던진 예외는 호출자에게 가지만" → "`afterCommit`에서 던진 예외는 호출자에게 가지만" | 질문이 `afterCommit` 과 `@TransactionalEventListener` 를 함께 묻는데 예외의 전파는 앞의 것에만 맞다. 리스너는 `TransactionalApplicationListenerSynchronization` 의 `afterCompletion` 에서 불리고, `TransactionSynchronizationUtils.invokeAfterCompletion` 은 예외를 잡아 로그만 남긴다. <https://github.com/spring-projects/spring-framework/blob/6.2.x/spring-tx/src/main/java/org/springframework/transaction/event/TransactionalApplicationListenerSynchronization.java> |
+
+- 제안: 24번 정리 글 198줄 아래와 정답 8 에 "`@TransactionalEventListener`(`AFTER_COMMIT`)에서 던진 예외는 호출자에게 가지 않고 로그만 남는다"를 더하는 안(근거는 위 표의 둘째 줄).
+- 나머지 고친 곳은 새로 받은 출처(HikariCP 6.3.0 의 README · `HikariConfig.java` 와 위키, Hibernate 6.6 가이드 7.1, Spring 6.2 의 `HibernateJpaDialect.java` · `TransactionSynchronization.java` · `TransactionalEventListener.java`)나 글 안의 다른 줄과 대조했고 그대로 두었다.
+
 ### 다음 묶음이 알아야 할 것 (묶음 05 뒤)
 
 - 21 ~ 25번은 기본값 · 문서 인용 · 소스의 문구가 거의 다 맞았다(HikariCP · PostgreSQL · MySQL · Spring · Hibernate · Fowler 카탈로그를 모두 열어 대조). 결함은 (가) 질문이 센 수("두 가지" · "각각의")와 정답 · 정리 글의 수가 어긋나는 곳, (나) "셋이다" 뒤의 목록이 넷인 곳처럼 목록과 머리말이 어긋나는 곳, (다) 소스의 메서드 이름을 한 줄에 둘 적으며 일을 잘못 나눈 곳, (라) 다른 주제의 규칙을 줄여 옮기다 좁아진 곳에서 나왔다.
