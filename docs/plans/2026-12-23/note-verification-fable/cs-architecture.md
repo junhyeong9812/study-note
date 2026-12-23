@@ -119,3 +119,133 @@
 - 이 영역의 글은 실험 출력 · 출처 인용이 촘촘하고 앞선 점검을 이미 거쳐, 틀린 사실이 드물다. 찾은 것은 거의가 (1) 직역한 낱말이 풀이 없이 나온 곳("끈적한" · "수식용" · "전용 지원") (2) "같은 절" 같은 가리킴말이 엉뚱한 출처를 가리키는 곳 (3) 장애 절의 한 줄이 논리로 맞지 않는 곳이다.
 - 정리 글이 "실험 N"으로 가리키는 출력이 발췌에 없는 꼴이 04 · 05 에서 되풀이된다(제안으로만).
 - `docs.oracle.com` 은 가끔 이름 풀이에 실패한다(다시 받으면 된다) · `dev.mysql.com` 은 403 이라 Internet Archive 사본으로 · Ariane 보고서의 텍스트 사본도 인증서 오류라 Internet Archive 로 받았다.
+
+## 묶음 02 (2026-12-23 · 기준 `5c4adde` · 대조 기준 `origin/main` = `bc4f44b`)
+
+### 06-byte-order-and-alignment
+
+본 것: `2-summary.md` 293줄 · `1-question.md` 17줄 · `3-answer.md` 75줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:93 | 이해 | "투명하게 처리하지만 성능 비용이 큰 것." → "프로그램이 따로 손쓰지 않아도 알아서 처리하지만(transparently) 성능 비용이 큰 것."(직역한 낱말이 풀이 없이 나옴 — 한 번 풀어 씀) | 커널 문서 "Unaligned Memory Accesses": "Some architectures are able to perform unaligned memory accesses transparently, but there is usually a significant performance cost."(`kernel-unaligned.txt` 108 ~ 109행 · <https://docs.kernel.org/core-api/unaligned-memory-access.html>) | 고침 |
+| 2-summary.md:124 | 구조 | 실험 출력 앞의 표시가 `(실험, 환경, 날짜)` 한 줄이 아니라 "환경:" 불릿이다(묶음 01 의 01 ~ 05 와 같은 꼴 · 07 · 08 도 같다) | `cs/README.md` §3 "실험" | 제안 |
+| 2-summary.md:293 | 구조 | 실험 목록 끝의 "파일 위치: scratchpad `arch/01/e06/`"는 읽는 사람이 열 수 없는 자리다(07 · 08 의 같은 줄도). 지우거나 `practice/` 로 옮긴 뒤 그 자리를 가리키는 것이 맞다 | `cs/README.md` §5(cs = 지식 본문만) | 제안 |
+| 2-summary.md:98 · 99(두 곳) | 사실 | 글이 스스로 `[?]` 를 단 셋(#AC 의 "켜져 있음"이 CR0.AM 과 EFLAGS.AC 두 비트라는 것 · AArch64 의 비정렬 규칙 · FEAT_LSE2) — SDM 3권과 Arm 매뉴얼 원문을 이번에도 열지 못했다(Arm 문서 사이트는 스크립트로 그려진다) | — | 확인하지 못함 |
+
+- 문장 다듬기: 2줄 — 2-summary.md:92 "비정렬 접근을 했을 때 아키텍처마다 다르다" → "비정렬 접근을 했을 때 일어나는 일은 아키텍처마다 다르다"(주어가 빠진 문장) · 2-summary.md:191 "1/256로" → "1/256으로".
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - 커널 문서 "Unaligned Memory Accesses": 자연 정렬의 정의 "addr % N == 0" · 네 가지 결과 · "subtle code bug that is hard to detect"(`kernel-unaligned.txt` 94 ~ 118행). "Memory alignment"(ARM): 비트 0 = 메시지 · 비트 1 = 고쳐 주기("slow … not recommended for production use") · 비트 2 = `SIGBUS`(`kernel-arm-memalign.txt` 100 ~ 116행).
+  - `byteorder(3)`: "On the i386 the host byte order is Least Significant Byte first, whereas the network byte order, as used on the Internet, is Most Significant Byte first."(이 자리의 man-pages).
+  - Java 21 `ByteBuffer`: "The initial order of a byte buffer is always BIG_ENDIAN." · `DataInput.readInt` 의 식 `(((a & 0xff) << 24) | …`(`java21-ByteBuffer.txt` 106행 · `java21-DataInput.txt` 431행).
+  - Intel `MOV` 의 #AC(0)(비공식 사본): "If alignment checking is enabled and an unaligned memory reference is made while the current privilege level is 3."(`felix-mov.txt` 332행) · RFC 791 "APPENDIX B: Data Transmission Order"(`rfc791.txt` 2481행) · N1570 §6.2.6.1 ¶6 "the bytes of the object representation that correspond to any padding bytes take unspecified values"(`n1570.txt` 2551행) · CS:APP 2.1.3 · 3.9.3(`csapp-preface.txt`).
+  - 다시 돌린 것(gcc 13.3.0 `-O2`): `__builtin_bswap32` · 손으로 쓴 교환 → `bswap %eax` · `htons` → `rol $0x8,%ax` · `memcpy(&v, p+1, 4)` → `mov 0x1(%rdi),%eax` · `-m64` 24 / 16 / 8 과 `-m32` 20 / 12 / 4(`gcc -S` 의 상수) · EFLAGS.AC 를 켠 비정렬 load 가 `SIGBUS`(종료 7), 정렬된 주소는 그대로 끝남. 계산: 0x901F = 36895 · 0.1 의 바이트열 · 길이 256 의 두 바이트열.
+  - Java 실험(`Endian.java` · `KeyOrder.java`)은 Java 21 이 없어 다시 돌리지 못했고, 출력의 값을 손으로 계산해 맞춤(부호 비트 뒤집기 뒤의 순서 포함).
+- 질문 · 정답: 여덟 모두 정리 글로 풀리고 정답이 정리 글 · 실험 출력과 맞는다. 문제 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 2 · 구조 제안 2 · 확인하지 못함 3.
+
+### 07-logic-gates-to-adder
+
+본 것: `2-summary.md` 315줄 · `1-question.md` 19줄 · `3-answer.md` 77줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:115 | 이해 | "… 1 다른 것은, 이 입력의 캐리가 a0·b0의 AND(1단)에서 시작하고 최장 경로는 a0⊕b0을 거치는 XOR→AND→OR(3단)에서 시작하기 때문이다." → "… 1 다른 것은, 첫 캐리 c1에 닿는 길이 다르기 때문이다. 이 입력의 c1은 a0·b0의 AND→OR(2단)로 나오고, 최장 경로는 … XOR→AND→OR(3단)로 c1에 닿는다. 그 뒤로는 둘 다 비트마다 2단씩 늘어난다." — 앞 글은 1단과 3단을 견주어 차이가 2 로 읽힌다(실제 차이는 1) | 논리 + 다시 돌림: 글의 회로(`c' = OR(g, AND(p, c))`)를 같은 단위 지연 모델로 옮겨 돌리면 0xFFFF + 1 은 c1 이 t=2 · cout 이 t=32, 구조적 최장 경로는 33 | 고침 |
+| 2-summary.md:282 | 이해 | "결과를 S·V(부호)로 읽느냐" → "결과를 N·V(부호 — x86 이름으로는 SF·OF)로 읽느냐" — 6절은 플래그를 C · V · Z · N 으로 불렀고 S 는 풀이 없이 여기서 처음 나온다 | 글 안의 어긋남(6절의 플래그 그림) | 고침 |
+| 3-answer.md:66(질문 8) | 질문정답 | "주기를 16 단위 이하로 줄이자 12 단위에서 …" → "주기를 16 단위보다 짧게 줄이자(16 단위까지는 오답 0) 12 단위에서 …" — 정리 글 장애 1 과 08 의 실험 3 은 16 단위에서 오답 0 | 08 정리 글 96행 "주기 40·20·17·16 단위: … 0" · 다시 돌림(아래) | 고침 |
+| 2-summary.md:275 | 구조 | "실험 8의 `INT32_MAX + 1 → -2147483648`"이 가리키는 출력이 발췌(212행까지)에 없다(묶음 01 의 04 · 05 와 같은 꼴) | 논리 | 제안 |
+| 2-summary.md:314 · 315 | 구조 | 실험 목록의 "(2차 검토 보강)"은 글을 만든 과정의 말이고, "파일 위치: scratchpad …"는 열 수 없는 자리다 | `cs/README.md` §5 | 제안 |
+| 3-answer.md:71(질문 9) | 구조 | 정답의 "모든 단계에 로깅을 켜 호스트를 찾고" · "`taskset -c 59`로 코어를 고정해 재현"은 정리 글 장애 2 에 없다. 사실은 원문과 맞다 — 정리 글의 "보이는 형태"에 한 줄을 더하면 정리 글만으로 정답 전부가 나온다 | Dixit 외: "logging was enabled across all the individual worker …" · `for x in {0..2}; do taskset -c 59 ./bitflip_repro.sh; done`(`dixit2021.txt` 204 · 248행) | 제안 |
+| 2-summary.md:146 · 304 | 사실 | 글이 스스로 `[?]` 를 단 둘(실제 CPU 의 가산기 구조 · Patterson & Hennessy 부록의 장 번호) — 열 수 있는 1차 출처를 찾지 못했다 | — | 확인하지 못함 |
+
+- 문장 다듬기: 0줄.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - Ginosar 2011(Internet Archive 사본 — 원 주소는 이 자리에서 이어지지 않았다): "an ASIC designed for a 28-nm high-performance CMOS process" · "S = T_C − t_pCQ(FF1) − t_SETUP(FF2) − t_PD(wire)"(`ginosar2011.txt` 396 ~ 409행).
+  - Dixit 외(arXiv:2102.11245): §3.1 "uncertainty in the arrival time for signals … One example of such failure is a timing path error" · §3.2 Early Life Failures · §3.3 Degradation · §3.4 End-of-Life Wear-out · "file size computation is now 0, the file was not written" · "clean system event logs and clean kernel logs" · 단일 스레드로 줄이자 "consistent for a certain subset of data values on one particular core" · "Int(1.1^53) = 0" · "Int(1.1^52) = 142" · Core 59 · §7.1 Opportunistic · §7.2 Periodic · §7.3 Production Friendly(`dixit2021.txt`).
+  - Hochschild 외(HotOS 2021): "We refer to these cores as "mercurial."" · "on the order of a few mercurial cores per several thousand machines"(`hochschild2021.txt` 51 · 62행).
+  - OpenJDK 21u `BigInteger.add(int[] x, int[] y)`: `(y[--yIndex] & LONG_MASK) + (sum >>> 32)`(`jdk21u-BigInteger.java` 1448행) · N1570 §6.2.5 ¶9 · §6.5 ¶5 · JLS §15.18.2(묶음 01 에서 받은 원문) · CS:APP 2.1.6 · 4.2 · 4.2.1 ~ 4.2.3 · 4.2.5 의 절 제목(`csapp-preface.txt` 171 · 296 ~ 302행).
+  - 다시 돌린 것 — 글의 리플 회로를 Python 으로 옮긴 단위 지연 모델: 게이트 수 20 · 40 · 80 · 160 · 320 과 최장 경로 9 · 17 · 33 · 65 · 129 · 입력별 안정 시각 3 · 17 · 31 · 32 · 2 · 0xFFFF + 1 의 t=2 · 9 · 25 · 31 · 32 의 합 비트 — 모두 글과 같다. gcc 13.3.0 `-O2`: `add` + `seto` / `setb` · `cmp` + `setl` / `setb`.
+  - Kogge–Stone 은 원 소스가 없어 다시 돌리지 못했다. 게이트 수 다섯은 "2n + 3·Σ(n − d) + n + 2" 로 세면 29 · 77 · 197 · 485 · 1157 이 나와 표와 맞는다(이 식은 표에 맞춰 본 셈이고 글의 주장은 아니다). 0xFFFF + 1 의 10 단위 · 무작위 10만 쌍의 24,986 은 읽어서만 대조(무작위 두 16비트 수의 부호 있는 넘침은 이론으로 1/4).
+- 질문 · 정답: 열 모두 정리 글로 풀린다. 위의 둘(질문 8 의 경계 · 질문 9 의 좁히기 단계) 밖에는 문제 없음.
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 3 · 확인하지 못함 2.
+
+### 08-sequential-logic-clock
+
+본 것: `2-summary.md` 306줄 · `1-question.md` 19줄 · `3-answer.md` 80줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:45(질문 5) | 질문정답 | "옛 캐리(비트 0→1)가 사라지기 전에 새 전달 비트(비트 1~5)가 켜져, 짧은 캐리 펄스(글리치)가 위로 번졌다." → "… 사라지기 전에 비트 1의 전달이 새로 켜졌고, 비트 2~5의 전달은 61일 때부터 켜져 있었다. 그래서 짧은 캐리 펄스(글리치)가 비트 1에서 위로 번졌다." — 새로 켜지는 전달 비트는 비트 1 하나다 | 논리: 61 = `00111101`, 62 = `00111110` 이고 더하는 쪽이 0 이라 전달 p = 입력 비트 — 61 에서 p 는 비트 0 · 2 ~ 5, 62 에서 비트 1 ~ 5. 다시 돌림: 같은 모델(+1 을 캐리 입력으로)에서 합 출력이 `62, 61, 61, 59, 59, 55, 55, 47, 47, 31, 31, 127, 127, 63` — 글의 추적과 같다 | 고침 |
+| 2-summary.md:303 · 306 | 구조 | 실험 목록의 "2차 검토에서 다시 돌려 같은 출력"은 글을 만든 과정의 말이고, "scratchpad …" 두 줄은 열 수 없는 자리다 | `cs/README.md` §5 | 제안 |
+| 2-summary.md:294 · 191 · 298 | 사실 | 글이 스스로 `[?]` 를 단 Patterson & Hennessy 부록의 장 번호 · Intel Quartus 문서의 `set_max_skew`(글도 Internet Archive 사본으로 보았다고 적음) — 이번에 원문을 받지 못했다 | — | 확인하지 못함 |
+
+- 문장 다듬기: 0줄.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - Ginosar 2011: 도입 예화(J 우주선 — "metastability failure in a supposedly good synchronizer … turned on too many units simultaneously … overloaded the power supply") · "that was the problem that grounded the J spacecraft"(같은 입력을 두 동기화기로) · "Rate(failures) = T_W F_C F_D × e^(−S/τ)" · MTBF 식 · "τ = 10 ps, T_W = 20 ps … F_C = 1 GHz" · "2 million times/s" · "4 × 10^29 years" · "the output will most likely be either 0 or 1 … may (or may not) toggle at some later time" · "the two flip-flops should be placed near each other" · "some bits might pass through after one cycle, while others might take two cycles … a complete loss of data" · "MTBF decreases roughly linearly with the number of synchronizers. Thus, if your system uses 1,000 synchronizers …" · 그림 10(두 방향 제어 · 데이터 동기화기) · 그림 12(두 클록 FIFO) · 포인터의 Gray 부호(`ginosar2011.txt`).
+  - 커널 문서 "CPU Performance Scaling": "different clock frequency and voltage configurations, often referred to as Operating Performance Points or P-states"(`kernel-cpufreq.txt`) · CS:APP 4.2.5 · 4.3 · 4.3.1 의 절 제목.
+  - 계산(Python): 진입률 2×10^6 · MTBF 0.011초 · 243초 · 2.59×10^15초 · 1.34×10^37초 = 4.26×10^29년 · "1011" 감지기의 출력 `000010000100001` · 5 GHz → 0.2 ns · 800 MHz → 1.25 ns.
+  - 다시 돌린 것 — 8비트 카운터를 같은 단위 지연 모델로 옮김(+1 은 캐리 입력): 주기 40 · 20 · 17 · 16 에서 오답 0, 12 에서 10(처음 #62: 62 → 127), 8 에서 46(#14: 14 → 31), 4 에서 172(#2: 2 → 7) — 글과 같다. +1 을 b0 에 넣은 모델에서도 오답 수와 처음 틀린 자리는 같고 시각별 추적만 다르다(글리치 펄스의 너비가 1) — 글의 추적은 캐리 입력 쪽 모델의 것이다.
+  - SR 래치 · D 래치 / 플립플롭 파형 · FSM · Gray 열거(Java 21 · 원 스크립트)는 다시 돌리지 못했고 읽어서 대조: 동시 해제의 `11 00 11 00` · 어긋난 해제의 `01` · 상승 에지 t=10 · 30 · 50 · 70 과 D 파형의 글리치(14 ~ 16) · 하강(33) · 3 → 4 의 2진(세 비트 모두 바뀜)과 Gray(`010` → `110`).
+- 질문 · 정답: 열 모두 정리 글로 풀린다. 위의 한 곳 밖에는 문제 없음.
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### 09-isa-and-machine-code
+
+본 것: `2-summary.md` 308줄 · `1-question.md` 18줄 · `3-answer.md` 82줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:25(질문 2) | 문장 | "대가의 교환: 가변 길이는 …" → "서로 맞바꾸는 것: 가변 길이는 …"(trade-off 를 한자어로 직역한 말 — 07 정리 글은 "맞바꾼다"로 쓴다) | 문체 | 고침 |
+| 2-summary.md:91 | 구조 | 제목 "아키텍처는 18번째 바이트에 적혀 있다" — `e_machine` 은 오프셋 0x12 = 18(0 부터 센 자리)이라 1 부터 세면 19번째 바이트다. 본문은 "오프셋 0x12"로 바르게 적는다. 제목을 "오프셋 18" 꼴로 바꾸면 맞는다 | `/usr/include/elf.h` 의 `Elf64_Ehdr`(e_ident 16바이트 + e_type 2바이트 뒤) — 제목은 학습 기록이 붙는 자리라 고치지 않음 | 제안 |
+| 3-answer.md:51(질문 5) | 구조 | 정답의 `tonistiigi/binfmt` · Docker Desktop VM 의 QEMU · Rosetta 설정은 정리 글에 없다. 사실은 원문과 맞다 — 정리 글 4절에 한 줄을 더하면 닫힌다 | Docker 문서: "the builder uses the QEMU that's bundled within the Docker Desktop VM" · "Use the tonistiigi/binfmt image" · 설정 문서 "Use Rosetta for x86_64/amd64 emulation on Apple Silicon"(`docker-multiplatform.txt` 472 ~ 481행 · `docker-desktop-settings.txt`) | 제안 |
+| 2-summary.md:296 · 87 | 낡음 | "AAPCS64(2025Q4)" — 오늘 저장소 `main` 의 판은 2026Q3 이다. 글이 기대는 문장("thirty-one, 64-bit, general-purpose (integer) registers … labeled r0-r30" · SP)은 그대로다. 판을 박아 둔 인용이라 글은 그대로 | `aapcs64.rst` 6행 `2026Q3` · 830행 | 제안(그대로 둠) |
+| 2-summary.md:81 | 사실 | 글이 스스로 `[?]` 를 단 "A64 = 고정 길이 32비트" — Arm 매뉴얼 원문을 받지 못했다(실험 출력의 명령은 모두 4바이트) | — | 확인하지 못함 |
+
+- 문장 다듬기: 위 표의 1줄.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - System V AMD64 ABI "Draft Version 0.99.6": "The AMD64 architecture provides 16 general purpose 64-bit registers." · "Figure 3.4: Register Usage"(`sysv-amd64-abi-0.99.txt` 3 · 513 · 758행).
+  - 커널 소스 v7.0: `fs/exec.c` 의 `search_binary_handler` 와 `list_for_each_entry(fmt, &formats, lh)` · `fs/binfmt_elf.c` 의 `e_type != ET_EXEC && … != ET_DYN` 과 `elf_check_arch` · `fs/binfmt_misc.c` 의 `insert_binfmt(&misc_format)` · `binfmt_elf` · `binfmt_script` 의 `register_binfmt` · `include/linux/binfmts.h` 의 "adds a new binfmt at the top of the list" · `arch/x86/kernel/traps.c` 의 `"%s[%d] %s%s ip:%lx sp:%lx error:%lx"`(`show_unhandled_signals` · `printk_ratelimit`)와 `"invalid opcode"` → `SIGILL`(`linux-v7.0-*`).
+  - `execve(2)`: "An executable is not in a recognized format, is for the wrong architecture, or has some other format error" · `elf.h` 의 `EM_X86_64 62` · `EM_AARCH64 183`.
+  - Docker 문서 Multi-platform builds: "share the host kernel" · "can't run a linux/amd64 container on an arm64 host (without using emulation)" · "manifest list" · "Emulation with QEMU can be much slower than native builds, especially for compute-heavy tasks like compilation and compression or decompression. Use multiple native nodes or cross-compilation instead, if possible."(`docker-multiplatform.txt` 423 ~ 472행) — 글이 따옴표로 옮긴 대목이 오늘도 같다.
+  - Apple 문서(문서 JSON 으로 받음): "translated apps launch or run more slowly at times" · "doesn't support running AVX512 vector instructions"(`apple-rosetta.json`) · Kubernetes: "The Kubelet populates this with runtime.GOARCH as defined by Go."(`k8s-labels.txt` 1035행) · OpenJDK 21u `os_linux.cpp`: `" (Possible cause: can't load %s .so on a %s platform)"` · `"AMD 64"` · `"AARCH64"`(1694 · 1714 · 1791행) · CS:APP 3.2 · 3.4.1.
+  - 다시 돌린 것(gcc 13.3.0 `-O2` · clang 18 `--target=aarch64-linux-gnu -O2`): `add` · `add_mem` · `big` 의 두 ISA 바이트가 글과 글자까지 같다 · `20 00` 을 x86-64 로 풀면 `and %al,(%rax)` · `gcc -Q --help=common` 의 `-fcf-protection=full` · `ld.so --help` 의 v2 · v3 `(supported, searched)` 와 v4 는 표시 없음.
+  - Docker 실행 · Java 21 실험(`exec format error` · exit 255 · `UnsatisfiedLinkError` · `UseAVX`)은 다시 돌리지 못했다(Docker 금지 · Java 21 없음) — 메시지의 꼴만 소스와 대조.
+- 질문 · 정답: 아홉 모두 정리 글로 풀린다(질문 5 의 덧붙은 사실은 위 제안). 문제 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0(제안 1) · 이해 0 · 문장 1 · 구조 제안 2 · 확인하지 못함 1.
+
+### 10-calling-convention-and-stack-frame
+
+본 것: `2-summary.md` 313줄 · `1-question.md` 18줄 · `3-answer.md` 84줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:199 | 문장 | "그래서 지역 배열을 넘친 길이가 충분하면 자기 프레임의 반환 주소까지 덮인다." → "그래서 지역 배열의 끝을 넘겨 쓴 길이가 충분히 길면 …"(무엇이 넘치는지 읽히지 않는 말) | 문체 | 고침 |
+| 2-summary.md:166 · 189 · 3-answer.md:67 | 구조 | "집필 때 실행과 점검 재실행(행마다 3회)을 합친 범위" · "점검 재실행에서는 9,081·3,372" — 글을 만든 과정의 말이 실험의 조건 설명에 섞여 있다. "두 번의 측정 묶음" 꼴로 바꾸면 과정의 말 없이 같은 뜻이다(정답에도 같은 말이 있어 함께 바꿔야 한다) | `cs/README.md` §5 | 제안 |
+| 2-summary.md:53 · 302 | 낡음 | "AAPCS64(2025Q4)" — 오늘의 판은 2026Q3. 글이 따옴표로 옮긴 대목("at any point at which memory is accessed via SP" · "SP mod 16 = 0" · "frame record of two 64-bit values" · "x[NGRN] and x[NGRN+1]")과 "Registers r19-r29 and SP are Callee-saved"는 그대로다 | `aapcs64.rst` 6 · 873 · 1214 ~ 1228 · 2051행 | 제안(그대로 둠) |
+| 2-summary.md:53 · 150 | 사실 | 글이 스스로 `[?]` 를 단 둘(지금의 리눅스 gcc 32비트 코드가 16바이트 정렬을 쓴다 · gdb 가 `.eh_frame` 으로 되감는다) — 개정판 i386 psABI 와 GDB 문서를 이번에 열지 않았다 | — | 확인하지 못함 |
+
+- 문장 다듬기: 위 표의 1줄.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - System V AMD64 ABI 0.99.6: "Figure 3.3: Stack Frame with Base Pointer" · "the value (%rsp + 8) is always a multiple of 16" · "red zone" · "leaf functions may use this area for their entire stack frame" · A.2.2 "The Linux kernel does not honor the red zone … with the option -mno-red-zone" · `__int128` 의 INTEGER 분류(`sysv-amd64-abi-0.99.txt` 547 ~ 578 · 640 · 4590행).
+  - i386 ABI 4판: "Registers %ebp, %ebx, %edi, %esi, and %esp "belong" to the calling function" · "requires that the stack be aligned on a word boundary" · "Argument words are pushed onto the stack in reverse order"(`abi386-4.txt` 1849 · 1866 · 1878행).
+  - OpenJDK 21u: `globals_linux_x86.hpp` 의 `ThreadStackSize 1024` · `globals_linux_aarch64.hpp` 의 `ThreadStackSize 2040` 과 주석 "we set them to 2 pages less than 2MB" · `java` 도구 문서 "Linux/x64: 1024 KB" · "Linux/Aarch64: 2048 KB" · `Thread` Javadoc "may have no effect whatsoever" · `pthread_create(3)` 의 `RLIMIT_STACK` 대목 · CS:APP 3.7 · 3.7.1 · 3.7.6 · 3.10.3.
+  - 다시 돌린 것(gcc 13.3.0 `-fno-inline -fcf-protection=none` · clang 18): `-O0` `adder`(인자를 `-0x14` ~ `-0x1c(%rbp)` 에 · `sub` 없음) · `-O2` `adder` 의 `lea` + `imul` · `-O2` `caller` 의 `push $0x7` … `pop %rdx` 와 `sum7` 의 `add 0x8(%rsp),%r9d` · `-O0` `caller` 의 `mov %eax,%ebx` · `-m32 -O0` 의 `push $0x2` → `$0x14` → `$0xa` 와 `add $0xc,%esp` · `add $0x1c,%esp` · ARM64 `-O0` `caller` — 글과 같다. `gcc -Q --help=common -O2` 의 `-fomit-frame-pointer [enabled]` · `dpkg-buildflags --get CFLAGS` 의 두 플래그.
+  - 재귀 깊이: 원 `recurse.c` 가 없어 글의 발췌로 다시 지은 판을 돌렸다 — `-O1` · PAD 0 에서 261,887(글의 범위 안) · 16 MiB 에서 524,136(글의 범위에서 26 밖 — 다시 지은 판이라 프레임의 짜임이 다르다) · PAD 1000 은 프레임이 달라(1,040 B) 수가 다르고 자릿수만 맞는다. 계산: 8 MiB ÷ 32 · 48 · 1,056 · 1,072 = 262,144 · 174,762 · 7,943 · 7,825 · 262,144 ÷ 7,943 ≈ 33.
+  - `fpwalk.c` · `Deep.java` 의 출력은 다시 돌리지 못했다(읽어서 대조).
+- 질문 · 정답: 아홉 모두 정리 글로 풀리고 정답이 정리 글 · 다시 돌린 디스어셈블과 맞는다. 문제 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0(제안 1) · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 2.
+
+### 묶음 02 의 검사
+
+- `python3 -m unittest discover -s scripts/notes/tests` — 301 OK · `scripts/sync/tests` — 35 OK · `check_notes.py --all` — 869 PASS / 0 FAIL · `gen_area_readme.py --check` — 같음.
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(8 · 10 · 10 · 9 · 9)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다. 질문 글(`1-question.md`)은 한 줄도 고치지 않았다.
+- 바뀐 줄: 06 = 3 · 07 = 3(정답 1 포함) · 08 = 1(정답) · 09 = 1(정답) · 10 = 1 — 어느 주제도 정리 글의 2할에 한참 못 미친다.
+- 묶음의 수: 사실 0 · 질문정답 2 · 낡음 0 · 이해 3 · 문장 4 · 제안 11(구조 9 · 낡음을 그대로 둠 2) · 확인하지 못함 10.
+
+### 다음 묶음이 알아야 할 것(묶음 02 뒤)
+
+- 06 ~ 10 에서도 틀린 사실은 나오지 않았다. 찾은 것은 (1) 실험의 수를 풀이하는 문장이 수와 맞지 않는 곳(07 의 "1단 대 3단" · 08 정답의 "비트 1~5") (2) 정답과 정리 글의 경계 값이 한 끗 어긋난 곳("16 단위 이하") (3) 앞 절과 다른 이름으로 불린 플래그다. 실험의 수는 거의 다 맞으니, 수 옆의 풀이 문장을 작은 스크립트로 따로 따져 보는 쪽이 얻는 것이 많다.
+- 단위 지연 회로 실험(07 · 08)은 글의 식만으로 Python 에 옮겨 다시 돌릴 수 있다. 08 의 카운터는 +1 을 캐리 입력으로 넣은 모델이다(b0 에 넣으면 추적의 글리치 너비가 달라진다).
+- 실험 목록에 "2차 검토" · "점검 재실행" 같은 과정의 말과 "scratchpad …" 자리가 되풀이된다(06 ~ 08 · 10) — 제안으로만 남겼다. 영역을 한꺼번에 정리할 거리다.
+- 글이 스스로 단 `[?]` 가운데 Arm 매뉴얼 · Intel SDM 3권에 기대는 것은 이 자리에서 원문을 받지 못한다(스크립트로 그리는 사이트 · 큰 PDF). AAPCS64 는 GitHub 의 rst 원문으로 받을 수 있고 오늘의 판은 2026Q3 이다.
+- `webee.technion.ac.il` 은 이어지지 않아 Internet Archive 사본으로 받았다 · Apple 개발자 문서는 `…/tutorials/data/documentation/….json` 으로 본문이 온다 · `raw.githubusercontent.com` 이 429 를 내면 `gh api …/contents/<경로>?ref=<태그>` 에 `Accept: application/vnd.github.raw` 로 받는다.
