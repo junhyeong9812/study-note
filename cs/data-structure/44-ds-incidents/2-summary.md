@@ -387,7 +387,7 @@ static final Map<OrderKey, Object> CACHE = new ConcurrentHashMap<>();
   - JEP 180 "Handle Frequent HashMap Collisions with Balanced Trees"(Release 8, Created 2013/02/08) <https://openjdk.org/jeps/180>
   - PEP 456 "Secure and interchangeable hash algorithm"(Python-Version 3.4, Created 27-Sep-2013) <https://peps.python.org/pep-0456/>
   - Python 언어 레퍼런스 `object.__hash__` — "Changed in version 3.3: Hash randomization is enabled by default." <https://docs.python.org/3/reference/datamodel.html> · 명령줄 문서 `-R`·`PYTHONHASHSEED` <https://docs.python.org/3/using/cmdline.html>
-  - Apache Tomcat 7.0 HTTP 커넥터 문서 `maxParameterCount`(기본 10000) <https://tomcat.apache.org/tomcat-7.0-doc/config/http.html>
+  - Apache Tomcat 7.0 HTTP 커넥터 문서 `maxParameterCount`(기본 10000) <https://tomcat.apache.org/tomcat-7.0-doc/config/http.html> · [9.0](https://tomcat.apache.org/tomcat-9.0-doc/config/http.html)·[10.1](https://tomcat.apache.org/tomcat-10.1-doc/config/http.html)(기본 10000) · [11.0](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html)(기본 1000)
   - JDK-6423457 <https://bugs.openjdk.org/browse/JDK-6423457>
   - jdk7u `HashMap.java`(`transfer()` 598~614행, 대체 해시 `ALTERNATIVE_HASHING_THRESHOLD_DEFAULT`) · jdk21u `HashMap.java`(`resize()` "preserve order", `TREEIFY_THRESHOLD = 8`, `MIN_TREEIFY_CAPACITY = 64`, `newHashMap`)
   - Paul Tyma, "A Beautiful Race Condition", 2009-06-09 <https://mailinator.blogspot.com/2009/06/beautiful-race-condition.html>

@@ -161,7 +161,7 @@ instanceof Exception = false
 | `StackOverflowError`, 같은 메서드 프레임이 반복(OpenJDK 21에서 1024줄로 잘림 — 0-1 실험) | 재귀 깊이가 스레드 스택(기본 1024KB, Linux x64)을 넘음 | 그때 n과 깊이의 관계: log n인가 n인가 | [stack 1](../03-stack/2-summary.md) · [recursion 2](../../algorithm/03-recursion/2-summary.md) |
 | 정렬 입력 1만 200개는 되고 1만 300개에서 `put`이 터짐(원본 README 실측) | 균형 없는 트리가 한 줄 → 높이 = 원소 수 | 입력이 정렬돼 들어오나, 트리 높이 | [persistent 1](../26-persistent/2-summary.md) · [binary-search-tree 1](../06-binary-search-tree/2-summary.md) · [data-structures-basics 2](../01-data-structures-basics/2-summary.md) |
 | 10만 개를 한 줄로 이은 뒤 `find`에서 터짐 | 크기로 붙이기 없는 재귀 `find` | 크기·랭크로 붙이나, `find`가 재귀인가 | [union-find 1](../14-union-find/2-summary.md) |
-| `toString()`을 부르는 순간 터짐, 트레이스에 `appendAll`이 수만 번(원본 실측 깊이 19,628 생존·19,726 실패) | 한쪽에만 `concat`, 재균형 없음 | `depth()`가 `2·log2(leafCount)`를 넘나 | [rope 1](../28-rope/2-summary.md) |
+| `toString()`을 부르는 순간 터짐, `appendAll` 재귀가 수만 겹(트레이스에는 1024줄까지만 남는다. 원본 실측 깊이 19,628 생존·19,726 실패) | 한쪽에만 `concat`, 재균형 없음 | `depth()`가 `2·log2(leafCount)`를 넘나 | [rope 1](../28-rope/2-summary.md) |
 | `keysWithPrefix`에서 `collect`가 수천 번 | 깊이 = 가장 긴 키 길이 | 키 길이 분포, 상한 | [trie 3](../09-trie/2-summary.md) |
 | 순환에서 탐색이 끝나지 않음, 재귀면 결국 `StackOverflowError` | 방문 표시 누락 | 방문 집합이 있나 | [graph 1](../08-graph/2-summary.md) |
 
