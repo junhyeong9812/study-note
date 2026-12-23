@@ -216,3 +216,107 @@
 - 글이 단 `[?]` 가운데 벤더 문서 한 편으로 확정되는 것이 있다(06 의 port security). Cisco 문서는 브라우저 꼴의 머리말(User-Agent · Accept · Accept-Language)을 함께 보내야 받아진다.
 - 약어가 풀이 없이 처음 나오는 곳이 주제마다 하나씩 있었다(LLDP · CGN · FIB · PMTUD · PTB) — 코드 블록의 주석과 표 안도 본다.
 - 다른 주제에 알릴 것: `cs/network/26-packet-journey` · `52-network-symptom-index` 에 낱말 "탐침"이 남아 있다(이 묶음 밖이라 고치지 않았다).
+
+## 묶음 03 (2026-12-23) — 11 ~ 15
+
+기준: `origin/main` a6b11ef7(묶음 01 · 02 의 커밋 위에서 이어 함). 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 교재(Kurose & Ross 8판 · Stevens 2판)의 절 번호는 원문을 열 수 없어 대조하지 못했다(의심되는 곳은 없었다). 질문의 글은 한 곳도 고치지 않았다. 리눅스 소스는 master 와 필요한 태그(v6.4 · v6.5 · v6.12 · v6.13)를 받아 대조했고, 이 PC(리눅스 7.0)에서 볼 수 있는 값은 직접 보았다.
+
+### 11-nat-and-conntrack
+
+본 것: `2-summary.md` 372줄 · `1-question.md` 19줄 · `3-answer.md` 84줄.
+
+대조한 출처: RFC 1918 §3, RFC 3022 §2.2 · §4.2, RFC 4787 §4.1 · REQ-1(Justification "will force the use of a UDP relay") · REQ-3 · REQ-5(5a · 5c), RFC 5382 REQ-1 · REQ-5, RFC 8085 §3.5, RFC 9293 §3.5.1, iptables-extensions(8)(`--ctstate` 다섯 · SNAT 는 "POSTROUTING and INPUT" · DNAT 는 "PREROUTING and OUTPUT" · `-j CT --notrack`), 커널 문서 nf_conntrack-sysctl(`nf_conntrack_max` 는 "set to nf_conntrack_buckets by default" · established 432000 · time_wait 120 · udp 30 · udp_stream 120), 리눅스 소스 `net/netfilter/nf_conntrack_core.c`(`NF_CT_EVICTION_RANGE` 8 · `early_drop()` · `table full, dropping packet` 두 꼴 · `nf_conntrack_init_start()` 의 262144) · `nf_conntrack_proto_tcp.c`(SYN_RECV → ESTABLISHED 에서 ASSURED) · `nf_nat_core.c` `nf_nat_used_tuple()` · `include/net/netfilter/nf_conntrack.h`("These are my tuples; original and reply"), AWS "NAT gateway basics"(55,000 · 8개 · 탄력적 IP 2개) · "Troubleshoot NAT gateways"(350초 · RST) · "NAT gateway metrics and dimensions", tcp(7)(`tcp_keepalive_time` 7200), Java 21 `ExtendedSocketOptions` Javadoc. 적용 2 의 Java 조각은 JDK 21 에서 컴파일해 돌렸고 `TCP_KEEPIDLE` 300 이 읽혔다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:164 ~ 166 | 질문정답 | 정답 10("보낼 게 없으면 아무 패킷도 오가지 않는다. `read()`는 타임아웃이 없으면 영원히 블록한다")이 정리 글에 없었다 → "이쪽이 보낼 것 없이 상대의 데이터만 기다리고 있으면 오가는 패킷이 없다. 읽기 타임아웃을 걸지 않았다면 읽기 호출이 끝없이 기다린다" 를 조용히 버리는 장비의 줄 아래에 더함 | 논리(매핑이 지워지고 RST 도 없으면 어느 쪽도 패킷을 내지 않는다) · 정답 10 | 고침 |
+| `2-summary.md`:165 · 362 | 이해 | "half-open" 이 풀이 없이 나옴(질문 10 이 이 개념을 묻는다) → 용어 풀이 한 줄과 근거 목록 한 줄 | RFC 9293 §3.5.1 "An established connection is said to be "half-open" if one of the TCP peers has closed or aborted the connection at its end without the knowledge of the other" <https://www.rfc-editor.org/rfc/rfc9293> | 고침 |
+| `2-summary.md`:137 | 이해 | "이유: STUN 같은 …" — 바로 앞 줄이 "리눅스는 EIM 을 보장하지 않는다" 라서 "이유" 가 그 줄의 이유로 읽힘 → "RFC가 EIM을 요구하는 이유: …" | RFC 4787 REQ-1 Justification "In order for UNSAF methods to work, REQ-1 needs to be met. Failure to meet REQ-1 will force the use of a UDP relay" <https://www.rfc-editor.org/rfc/rfc4787> | 고침 |
+| `1-question.md`:14 | 구조 | 질문 10 "클라이언트가 보내기만 기다리고 있으면" 은 누가 보내는지가 빠져 "보낼 차례만 기다린다"로도 읽힌다(정답의 제목은 "read만 기다리면"). 질문의 글이라 그대로 둠. 안: "클라이언트가 상대의 데이터만 기다리고(읽기만 하고) 있으면" | 불변식 2 | 제안 |
+| `2-summary.md`:164 | 사실 | RST 없이 조용히 버리는 장비 `[?]` — 글이 단 `[?]`. 장비마다 다른 동작이라 한 출처로 확정하지 못했다 | — | 확인하지 못함 |
+| `2-summary.md`:324 | 사실 | 닫힌 연결도 TIME_WAIT 동안 매핑을 잡는다 `[?]` — 리눅스 conntrack 은 `nf_conntrack_tcp_timeout_time_wait` 120초 동안 항목을 두지만, 이 줄이 말하는 AWS NAT 게이트웨이의 동작은 문서에서 찾지 못했다 | — | 확인하지 못함 |
+
+문장 다듬기: 1줄. `2-summary.md`:99 "방화벽도 그 연결을 모르는 것이 된다" → "방화벽도 그 연결을 모르게 된다".
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 1 · 구조 제안 1 · 확인하지 못함 2.
+
+### 12-dhcp
+
+본 것: `2-summary.md` 324줄 · `1-question.md` 19줄 · `3-answer.md` 89줄.
+
+대조한 출처: RFC 2131 §2.2("the least recently assigned address") · §3.1(Figure 3 · Table 2 · 서버의 ICMP 확인 SHOULD · 클라이언트의 ARP 확인 SHOULD 와 DECLINE MUST) · §3.2 · §4.1(67 · 68 · giaddr) · §4.3.1("SHOULD be chosen as follows" 의 네 차례) · §4.3.2 · §4.4.1("e.g., the first DHCPOFFER message") · §4.4.4 · §4.4.5(0.5 · 0.875 · fuzz · "down to a minimum of 60 seconds" · xid · "MUST immediately stop") · §7("quite insecure"), RFC 2132 §3.3 · §3.5 · §3.8 · §9.2 · §9.7 · §9.11 · §9.12(코드 51 · 54 · 58 · 59), RFC 3118 §2(코드 90), RFC 1542 §4.1.1, RFC 1122 §3.3.1.1, RFC 3927 §2.1 · §2.2(`PROBE_NUM` 3) · §2.7 · §2.11, ISC DHCP `server/dhcp.c`(`network %s: no free leases`), AWS "DHCP option sets in Amazon VPC". 리스 테이블의 TypeScript 는 `tsc --strict` 로 컴파일해 Node 18 에서 돌렸고(같은 기기에 같은 주소 · 풀이 비면 `null` · 만료 뒤 회수) 글의 설명과 같았다. 질문 4 · 7 의 셈(4시간 · 7시간 · 8시간, 21시 ~ 다음 날 9시)은 다시 셈해 맞았다. 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+본 것 · 문제 없음(고친 곳 없음).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:281 | 사실 | 벤더의 DHCP snooping 기능 `[?]` — 글이 단 `[?]`. 벤더 문서 둘을 열어 보았으나 받아지지 않았다(접근 거부 · 스크립트로 그리는 쪽) | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 13-routing-protocols-ospf-bgp
+
+본 것: `2-summary.md` 327줄 · `1-question.md` 19줄 · `3-answer.md` 87줄.
+
+대조한 출처: RFC 2328 §3.1 · §8.2 · §10.5 · §10.6("larger than the router can accept on the receiving interface without fragmentation") · §13 · §16.1 · 부록 C.3(LAN 10초 · "some multiple of the HelloInterval (say 4)"), RFC 2453 §3.1 · §3.2 · §3.4 · §3.4.1 · §3.4.2 · §3.4.3 · §3.4.4 · §3.8, RFC 1812 §5.2.4.3, RFC 4271 §1.1 · §3 · §3.1 · §3.2 · §4.4 · §5.1.2 · §6.5 · §8.2.1 · §8.2.2 · §9.1.1 · §9.1.2 · §9.1.2.2 · §10(HoldTime 90 · KeepaliveTime 1/3 · ConnectRetryTime 120), RFC 4724 §4.2, RFC 8538 초록, RFC 6811 §2, RFC 7454 §6 · §8 · §9, RFC 1035 §4.1.1, RIPE NCC 사례 연구(18:47 · 20:07 · 20:18 · 21:01 과 접두사 · AS 번호), Meta 엔지니어링 블로그("a command was issued with the intention to assess the availability of global backbone capacity" · "a bug in that audit tool" · "our DNS servers disable those BGP advertisements"), Cloudflare 블로그(15:40 UTC · "30x more queries than usual" · 21:00 UTC). TypeScript 두 함수는 `tsc --strict` 로 컴파일해 Node 18 에서 돌렸다 — `linkState` 는 A · B · C · N 에 0 · 1 · 2 · 3 을, `distanceVectorStep` 을 A 와 B 사이에 되풀이하면 4 · 5 · 6 … 15 뒤에 항목이 사라졌다(16 = 도달 불가). 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:94 · 156 · 312 | 사실 | RIP 의 30초 업데이트와 벨만-포드 식의 근거가 둘 다 "RFC 2453 §3.1" 이었다 → 30초는 §3.8, 식은 §3.4 로. 근거 목록의 줄도 "§3.1 벨만-포드 기반, §3.4 거리 벡터의 식, §3.8 30초 업데이트" 로 | §3.1 은 "RIP is a routing protocol based on the Bellman-Ford (or distance vector) algorithm" 과 Berkeley routed 의 내력만 적는다 · 식은 §3.4 "D(i,j) = min [d(i,k) + D(k,j)]" · §3.8 "Every 30 seconds, the RIP process is awakened to send an unsolicited Response message" <https://www.rfc-editor.org/rfc/rfc2453> | 고침 |
+| `2-summary.md`:160 | 사실 | RIB 셋의 근거 "RFC 4271 §1.1·§3.1" → "§1.1·§3.2" | §3.1 "Routes are stored in the Routing Information Bases (RIBs): namely, the Adj-RIBs-In, the Loc-RIB, and the Adj-RIBs-Out, as described in Section 3.2" · §3.2 의 제목이 "Routing Information Base" <https://www.rfc-editor.org/rfc/rfc4271> | 고침 |
+| `2-summary.md`:160 | 이해 | "RIB 단계" 의 RIB 가 풀이 없이 나옴 → "RIB(Routing Information Base)는 라우터가 가진 경로 정보의 모음이다" 를 앞에 더함 | RFC 4271 §3.2 | 고침 |
+| `2-summary.md`:249 | 이해 | "SERVFAIL" 이 풀이 없이 나옴(질문 7 의 정답도 쓴다) → "SERVFAIL(이름 서버 쪽 문제로 질의를 처리하지 못했다는 DNS 응답 코드, RFC 1035 §4.1.1)" | RFC 1035 §4.1.1 RCODE 2 "Server failure - The name server was unable to process this query due to a problem with the name server" <https://www.rfc-editor.org/rfc/rfc1035> | 고침 |
+| `2-summary.md`:264 | 사실 | 링크 혼잡 · CPU 과부하 · MTU 문제로 BGP 메시지가 늦거나 사라진다 `[?]` — 글이 단 `[?]`. 운영 경험의 일반화라 1차 출처를 찾지 못했다 | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 14-udp
+
+본 것: `2-summary.md` 344줄 · `1-question.md` 19줄 · `3-answer.md` 88줄.
+
+대조한 출처: RFC 768, RFC 1122 §4.1.3.1 · §4.1.3.4, RFC 8200 §8.1, RFC 8085 §3.1 · §3.2 · §3.5("SHOULD NOT transmit them more frequently than once every 15 seconds" · "NOT RECOMMENDED for general use") · §6, RFC 4787 REQ-5, RFC 1035 §4.2.1, RFC 9000 §8 · §8.1 · §14.1, RFC 2827, udp(7), IP_MTU_DISCOVER(2const), ip(7), socket(7), ss(8), tcpdump(1), 리눅스 소스 `include/net/udp.h`(master · v6.12 · v6.13) · `net/ipv4/udp.c`(`udp_err()` · `__udp_queue_rcv_skb()`) · `net/ipv4/ip_output.c`, kernelnewbies "Linux_6.13"("udp: Introduces 4-tuple hash for connected udp sockets"), Node.js `dgram` 문서. 이 PC 에서 돌려 본 것: 기본 UDP 소켓(`IP_PMTUDISC_WANT`)으로 3000바이트를 보내면 에러 없이 나가고 `IP_PMTUDISC_DO` 로는 `EMSGSIZE` · 100 · 300 · 50바이트를 200바이트 버퍼로 받으면 100 · 200(`MSG_TRUNC`) · 50 · 닫힌 포트에 연결하지 않은 소켓은 두 번 다 성공, 연결한 소켓은 둘째 보내기에서 `ECONNREFUSED` · Java 조각은 JDK 21 에서 수신 버퍼가 `rmem_max` 로 깎이고 1500바이트 버퍼에 3000바이트가 잘려 들어옴 · Node 18 에서 연결한 `dgram` 소켓의 `'error'` 이벤트로 `ECONNREFUSED`. 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:295 · 296 · 339 | 낡음 | `IP_MTU_DISCOVER` 의 근거가 "ip(7)" 과 그 주소였다 → "IP_MTU_DISCOVER(2const)" 와 그 주소로. 근거 목록에 "예전에는 ip(7) 안에 있던 설명이고, 지금 ip(7)은 이 페이지를 가리키기만 한다" 를 적음 | 지금의 ip(7) 에는 이 옵션의 설명이 없고 SEE ALSO 에 "IP_MTU_DISCOVER(2const)" 만 있다 · IP_MTU_DISCOVER(2const) "IP_PMTUDISC_WANT will fragment a datagram if needed according to the path MTU" · "The kernel will reject (with EMSGSIZE) datagrams that are bigger than the known path MTU" <https://man7.org/linux/man-pages/man2/IP_MTU_DISCOVER.2const.html> · 같은 영역의 10 은 이미 이 이름으로 적는다 | 고침 |
+| `2-summary.md`:276 · 335 | 이해 | "BCP 38" 이 풀이도 근거 목록의 줄도 없이 나옴(정답 7 도 쓴다) → "BCP 38 = RFC 2827. ISP가 고객 쪽에서 들어오는 패킷의 출발지 주소가 그 고객에게 준 대역 안인지 보고, 아니면 버린다" 와 근거 목록 한 줄 | RFC 2827 머리 "BCP: 38" · §3 "IF packet's source address from within 204.69.207.0/24 THEN forward as appropriate IF packet's source address is anything else THEN deny packet" <https://www.rfc-editor.org/rfc/rfc2827> | 고침 |
+| `2-summary.md`:271, `3-answer.md`:60 | 사실 | CISA 표의 증폭 배율(DNS 28 ~ 54 · NTP 556.9 · Memcached 10,000 ~ 51,000) — 원문이 접근 거부로 받아지지 않았다. 의심해서가 아니라 대조하지 못한 것 | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 15-tcp-handshake-and-backlog
+
+본 것: `2-summary.md` 377줄 · `1-question.md` 19줄 · `3-answer.md` 85줄.
+
+대조한 출처: RFC 9293 §3.4.1(MUST-8 · SHLD-1 · MUST-9 · 4.55시간) · §3.5(Figure 6 · 7 · 8 · "The principal reason for the three-way handshake") · §3.5.2 · §3.7.1(SHLD-5), RFC 7323 §2.1, RFC 6298 (2.1) · (5.5), RFC 4987 §3.6, listen(2), connect(2), tcp(7)(`tcp_syn_retries` "approximately 127 seconds" · `tcp_max_syn_backlog` 128 · 256 · 1024 와 `TCP_SYNQ_HSIZE` · `tcp_syncookies` · `tcp_abort_on_overflow`), 커널 문서 ip-sysctl 의 master · v6.4 · v6.5(`tcp_syn_linear_timeouts` 는 v6.5 에 처음 있다 · "67seconds" · "131seconds" · "This has no effect on SYNACK at the passive TCP side" · `somaxconn` 4096), 리눅스 소스 master `net/ipv4/tcp_input.c`(`tcp_conn_request()` · `tcp_syn_flood_action()` · `tcp_reset()`) · `tcp_minisocks.c`(`listen_overflow:`) · `inet_connection_sock.c`(`reqsk_queue_hash_req()` → `inet_ehash_insert()`) · `tcp_timer.c`(`max_retransmits += sysctl_tcp_syn_linear_timeouts`) · `include/net/inet_connection_sock.h` · `net/core/sock.c`("request_sock_%s"), iptables-extensions(8) REJECT, Java 21 `ServerSocket` Javadoc, Node.js `net` 문서, nginx `listen` 문서, Tomcat 10.1 HTTP Connector 문서, Cloudflare "SYN packet handling in the wild". 재전송 시각은 다시 셈했다(6.5 이전 1 + 2 + … + 64 = 127 · 6.5 부터 마지막 재전송 67초 · 포기 131초 · 재전송 10번). 이 PC(리눅스 7.0)의 `tcp_max_syn_backlog` 4096 · `tcp_syn_linear_timeouts` 4 · `somaxconn` 4096 을 보았다. Java 조각은 JDK 21 에서 닫힌 포트에 `ConnectException`, 답 없는 주소에 `SocketTimeoutException` 을 냈고, Node 조각은 Node 18 에서 `ECONNREFUSED` 와 `connect timeout` 을 냈다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:163 | 질문정답 | 질문 9 "tcp(7)은 왜 튜닝 수단으로 쓰지 말라고 하나" 의 답(프로토콜 위반 · TCP 확장과 충돌 · 대안 셋)이 정답에만 있었다 → 정리 글의 그 줄에 "까닭으로 TCP 프로토콜 위반이고 TCP 확장 같은 다른 부분과 충돌한다는 점을 든다. 대안으로는 `tcp_max_syn_backlog`·`tcp_synack_retries`·`tcp_abort_on_overflow`를 보라고 한다" 를 더함 | tcp(7) `tcp_syncookies` "This is a violation of the TCP protocol, and conflicts with other areas of TCP such as TCP extensions. … For recommended alternatives see tcp_max_syn_backlog, tcp_synack_retries, and tcp_abort_on_overflow" <https://man7.org/linux/man-pages/man7/tcp.7.html> | 고침 |
+| `2-summary.md`:174 | 사실 | 표의 `Java ConnectException "timed out"` → `"Connection timed out"`(같은 글 294줄과 맞춤) | OpenJDK `Net.c` 가 `ETIMEDOUT` 을 `ConnectException` 으로 바꾸고 글귀는 OS 의 것이다("Connection timed out") | 고침 |
+| `2-summary.md`:31 | 이해 | "(리눅스 6.5+ 클라이언트 기준, 아래 표)" — 간격을 푸는 곳은 표가 아니라 뒤의 절이다 → "간격은 아래 "클라이언트 쪽 — connect가 끝나는 세 가지 방법"에서 푼다" | 논리(가리키는 자리) | 고침 |
+| `2-summary.md`:322 | 이해 | "request sock 슬랩 이름" — 슬랩과 request sock 이 풀이 없이 나옴 → 뒤에 "슬랩은 커널이 같은 종류의 객체를 모아 두는 할당 캐시이고, request sock은 SYN 큐의 요청 하나를 담는 객체다" 를 더함 | 리눅스 소스 `net/core/sock.c` `rsk_prot->slab_name = kasprintf(GFP_KERNEL, "request_sock_%s", prot->name)` | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 03 의 합과 검사
+
+- 합: 사실 3 · 질문정답 2 · 낡음 1 · 이해 7 · 문장 1 · 구조 제안 1 · 확인하지 못함 5. 질문의 글은 한 곳도 고치지 않았다.
+- 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(다섯 모두 10)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
+
+### 다음 묶음이 알아야 할 것
+
+- 이 다섯 주제는 버전에 달린 값(6.5 의 `tcp_syn_linear_timeouts` · 6.13 의 hash4 · 5.4 의 `somaxconn`)을 이미 판과 함께 적고 있었고, 태그별 소스로 대조해 모두 맞았다. 뒤의 TCP 주제도 같은 식으로 태그별 `ip-sysctl.rst` 와 소스를 본다(받아 둔 원문에 v6.4 · v6.5 · v6.12 · v6.13 이 더해졌다).
+- man7.org 는 소켓 옵션의 설명을 ip(7) · tcp(7) 에서 따로의 `…(2const)` 페이지로 옮기고 있다. 글이 "ip(7) `IP_…`" 로 적은 근거는 지금의 ip(7) 에 그 설명이 남아 있는지 본다(14 에서 하나).
+- 정답에만 있는 답이 또 둘 나왔다(11 의 정답 10 · 15 의 정답 9). "왜 ~ 라고 하나" 꼴의 질문은 정리 글이 그 까닭까지 적는지 본다.
+- RFC 의 절 번호가 한 칸씩 어긋난 근거가 있었다(13 의 RFC 2453 §3.1 → §3.4 · §3.8, RFC 4271 §3.1 → §3.2). 근거 목록의 절 번호는 원문의 목차로 본다.
+- CISA(cisa.gov)와 Cisco 문서는 이 PC 에서 접근 거부로 받아지지 않았다. 같은 출처가 뒤 주제에 나오면 다른 길이 있는지부터 본다.
