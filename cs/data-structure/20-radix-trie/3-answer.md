@@ -1078,7 +1078,7 @@ PrefixMap 주석이 이것을 그대로 적고 있다.
 - `totalEdgeChars` 를 재는 테스트가 **구조 테스트에만** 있다는 점이 의미심장하다 — 계약으로는 관찰할 수 없는 성질이다.
 - 리눅스 `fib_trie` 는 여기서 한 걸음 더 간다 — 간선 라벨을 `String` 으로 들지 않고, 노드마다 그 자리까지의 키(`t_key key`)와 비트 자리 `pos`·갈래 폭 `bits` 를 정수로 든다(path compression + level compression).\
   건너뛴 구간이 맞는지는 내려가는 노드마다 찾는 키와 노드의 키를 XOR 해 민 값 하나로 확인한다 — 그 값이 `1 << bits` 이상이면 건너뛴 비트가 어긋난 것이다.\
-  (원본에 근거 없음 — 리눅스 v6.6 `net/ipv4/fib_trie.c` 의 `struct key_vector` 와 `fib_find` 주석 "mismatch in skip bits" 를 읽고 적었다)
+  (원본에 근거 없음 — 리눅스 v6.6 `net/ipv4/fib_trie.c` 의 `struct key_vector` 와 `fib_find_node`·`fib_table_lookup` 주석 "mismatch in skip bits" 를 읽고 적었다)
 - 이 등식은 **압축 불변식이 지켜질 때만** 성립한다. 병합을 빼먹으면 노드 수가 늘어나고 간선 라벨이 잘게 쪼개진 채 남는다(글자 총합은 그대로).
 
 ---
