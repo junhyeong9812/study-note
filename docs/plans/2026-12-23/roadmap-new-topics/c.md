@@ -1,0 +1,61 @@
+# 로드맵의 새 주제 — c 기록
+
+새 주제를 쓸 때마다 절을 하나씩 덧붙인다. 기존 글은 고치지 않고, 넣을 링크는 여기에만 적는다.
+
+## 54-signed-integer-overflow — 부호 있는 정수 오버플로 (2026-12-23)
+
+### 범위
+
+- 어느 연산이 넘치고 어느 것은 넘침이 아닌가(덧셈 · 뺄셈 · 곱셈 · 부호 바꾸기 · `abs` · `INT_MIN / -1` 과 `% -1` / 승격 뒤의 변환 · 좁히는 변환 · 부호 없는 계산), 더한 뒤에 묻는 검사가 지워지는 것, 넘치기 전에 묻는 식(덧셈 · 뺄셈 · 곱셈 · 나눗셈), 넓은 타입과 캐스트의 자리, `__builtin_*_overflow` 와 C23 `<stdckdint.h>`, 플래그 셋(`-fwrapv` · `-ftrapv` · `-fsanitize=signed-integer-overflow`), 상수식의 경고.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합 · 새 질문 없음) · `metadata.md`.
+
+### 꼴에서 정한 것
+
+- 정리 글 · 정답 글의 절 골격과 제목의 꼴(`# c/syntax/54 — …`)은 이 갈래의 기존 주제(33 · 53)를 따랐다. 분량은 이 작업의 기준(정리 글 300 ~ 450줄)을 따라 기존 주제(700 ~ 900줄)보다 짧다 — 소스는 정리 글에 필요한 줄만 싣고 전체는 질문 글에 모았다.
+- **질문 글은 이 갈래의 `### N.` 머리 꼴이 아니라 `## 질문` 아래 번호 한 줄 꼴(`1. (유형) …`)로 썼다.** 단계 학습의 검사(`study_errors`)와 사이트의 퀴즈가 질문 번호를 이 꼴의 줄에서 읽기 때문이다(`languages/shell` 의 새 주제와 같은 판단). 질문이 가리키는 소스는 `## 이 파일이 싣는 소스` 절에 모았다. 같은 갈래의 뒤 주제(55 ~ 58)도 단계 학습을 쓰려면 이 꼴이어야 한다.
+- 영역 목록(`languages/c/syntax/README.md`)에는 54번 줄이 이미 있었다. 줄을 더하지 않고 제목에 폴더 링크만 걸었다(01 ~ 28번 줄의 꼴). 29 ~ 53번 줄에 링크가 없는 것은 건드리지 않았다.
+- 별표는 핵심 줄에만 두었다(기존 주제는 거의 모든 줄에 둔다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `languages/` · `cs/` · `playground/` 에서 오버플로 · overflow · `fwrapv` · `ckd_add` · `__builtin_add_overflow` · `INT_MAX` 를 찾았다.
+- `languages/c/syntax/03-integer-promotion-and-usual-arithmetic-conversions` (4) · (5)절이 `INT_MAX + 1` 을 네 최적화 수준과 UBSan 으로, 넘침을 루프 조건에 넣었을 때의 무한 루프, `-fwrapv`, 부호 없는 계산의 정의를 이미 실행으로 보였다. 다시 쓰지 않고 들머리에서 가리켰다. 그 글이 "안 돌려 봤다"고 적은 `-ftrapv` 와 "54번 주제"로 넘긴 사전 검사를 이 글이 맡았다.
+- `cs/language/20-undefined-behavior-and-memory-safety` 가 컴파일러의 추론(`x + 1 > x` · 넘침 검사의 삭제)과 `__builtin_add_overflow` · `ckd_add` 의 유무를 실험으로 적었다. 추론의 설명은 그 글을 정본으로 가리키고, 이 글 (3)절은 실행 결과와 기계어 한 블록만 두었다.
+- `languages/c/syntax/37-malloc-calloc-realloc-free` 가 부호 없는 곱의 랩어라운드(`malloc(n * 2)`)와 `calloc` 의 검사를 실행으로 보였다. 「어디서 틀리나」 3번에서 가리키기만 했다.
+- `languages/c/syntax/35` (4)절 · `51` 의 비교자 `return a - b` 넘침, `languages/c/syntax/11` 의 시프트, `cs/algorithm/06-binary-search` 의 `lo + (hi - lo) / 2` 는 「관련 자료」 · 「더 들어가면」에서 가리켰다.
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- C23 대응 공개 초안 N3220 — 식 일반의 예외 조건 문단(범위 밖이면 UB) · 타입 절의 부호 없는 계산 문단 · 곱셈 연산자 절의 몫 문단(`a/b` 와 `a%b` 둘 다 UB) · 6.3.1.3 변환(구현 정의) · `abs` · 7.20 `<stdckdint.h>`(설명 · 반환값 · 예) · 용어 3.28 wraparound · 정수 표현 절의 NOTE(2의 보수) · `calloc` 의 반환 문단. <https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf>
+- GCC 13.3 문서 — Integer Overflow Builtins(무한 정밀도 · 반환값 · 셋째 인자의 타입) · Code Gen Options(`-fwrapv` · `-ftrapv` · `-fwrapv-pointer`) · Instrumentation Options(`-fsanitize=signed-integer-overflow` 가 보는 연산 · `SCHAR_MAX` 예) · Integers implementation(부호 있는 타입으로의 변환은 2^N 으로 나눈 나머지 · 신호 없음). <https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/>
+- GCC 14 Release Series — Changes(C23 항목의 `<stdckdint.h>`). <https://gcc.gnu.org/gcc-14/changes.html>
+- Clang 18.1 문서 — UndefinedBehaviorSanitizer(`signed-integer-overflow` · `unsigned-integer-overflow` 의 "not undefined behavior, but it is often unintentional" · `-fsanitize=integer` 묶음). <https://releases.llvm.org/18.1.0/tools/clang/docs/UndefinedBehaviorSanitizer.html>
+- 받아 두었으나 글의 근거로 쓰지 않은 것: Clang 의 지금 판 UBSan 문서(18.1 과 문장이 달라 18.1 것을 썼다) · GCC 13.3 Optimize Options.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: gcc 13.3.0(Ubuntu 13.3.0-6ubuntu2~24.04.2) · clang 18.1.3 · glibc 2.39 · x86-64 리눅스 · `LC_ALL=C` · `ulimit -c 0` · 기본 `-std=c17 -Wall -Wextra -pedantic`.
+- 돌린 것: 여덟 식의 UBSan 보고(`s54a`) · `INT_MIN / -1` 과 `% -1` 의 격자(두 컴파일러 × 플래그 넷, `s54b`) · 사전 검사 함수의 표(`s54c`)와 `__builtin_*_overflow` 대조(경계값 289 쌍 + 난수 2천만 쌍, 어긋남 0) · 더한 뒤의 검사(`s54d` — 출력과 `objdump`) · 캐스트의 자리(`s54e`) · 내장 함수 일곱 줄(`s54f`) · `<stdckdint.h>`(`s54g` — gcc 는 에러, clang 은 출력) · 플래그 격자(두 컴파일러 × 일곱, `s54h`) · 상수식 경고(`s54i`) · 단계 학습의 바꾼 질문에 적은 답 넷(`short` 곱 · `unsigned` 합 · `signed char` 증가).
+- 출력에서 바꾼 것: (2)의 격자에서 실행마다 달라지는 두 칸을 `(실행마다 다른 값)` 으로 적은 것 하나. 두 격자는 스크립트가 칸마다 빌드하고 돌려 만든 요약이다.
+- 돌리지 않은 것: gcc 14 이상의 `<stdckdint.h>` · `long` / `long long` 용 사전 검사 · `-fwrapv-pointer` · 32비트 대상 · 정리 글 「문법 — 형태」 절의 조각 셋(형태만 보이는 글이라 따로 컴파일하지 않았고 글에 그렇게 적었다).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/c/syntax/03-integer-promotion-and-usual-arithmetic-conversions/2-summary.md` (4)절 끝의 "근본 해법은 넘치기 전에 검사하는 것이다(목록의 54번 주제)" 와 「더 들어가면」의 "(목록의 54번 주제)" 두 자리 — `[54번 형제](../54-signed-integer-overflow/)` 로 링크를 건다.
+- `cs/language/20-undefined-behavior-and-memory-safety/2-summary.md` 의 "넘침 검사는 연산 전에: `__builtin_add_overflow`(GCC·Clang), C23 `ckd_add`" 줄 — "식을 쓰는 법은 `languages/c/syntax/54-signed-integer-overflow`".
+- `languages/c/syntax/35-function-pointers-and-callback-tables/2-summary.md` (4)절(`return a - b` 가 넘친다) — 뺄셈의 사전 검사는 54번.
+- `languages/c/syntax/37-malloc-calloc-realloc-free/2-summary.md` 의 "곱하기 전에 `n > SIZE_MAX / size` 를 검사한다" 줄 — 부호 있는 쪽의 같은 식은 54번.
+- `cs/security/24-memory-safety-exploits` 의 「관련 주제·근거」 — 정수 넘침이 길이 계산을 틀리게 만드는 코드 쪽 바탕으로 54번.
+
+### 확인하지 못한 것
+
+- "gcc 14 부터 `<stdckdint.h>` 가 있다" 는 GCC 14 변경 목록의 문장으로만 확인했다. gcc 14 를 돌려 보지 않았다.
+- 정리 글 (3)절에서 gcc `-O2` 는 떼어 놓은 `after` 함수에는 비교를 남기고 `main` 에 넣은 사본에서 답이 달라졌다(출력은 clang 과 같다). 글에는 clang 의 기계어만 실었고 gcc 쪽 기계어의 풀이는 적지 않았다.
+- `-fwrapv` 와 UBSan 을 함께 주면 보고가 사라지는 것은 이 판 두 컴파일러의 관찰이다. Clang 의 지금 판 문서는 "`-fwrapv` 가 켜져 있어도 검사를 넣는다"고 적는다 — 판이 오르면 clang 쪽 칸이 달라질 수 있다.
+- gcc `-O2 -fwrapv` 에서 `INT_MIN / -1` 이 -2147483648 로 나온 것은 관찰이다. GCC 문서는 `-fwrapv` 를 덧셈 · 뺄셈 · 곱셈에 대해서만 적는다.
+- "부호 있는 넘침이 C89 부터 UB" 같은 옛 판의 사실은 원문을 열지 않아 글에 적지 않았다(N3220 기준으로만 적었다).
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 언어 태그 없는 울타리 0 · 상대 링크의 실재는 따로 대조했다. 검사기를 이 폴더에 직접 걸면 `cs/` 전용 규칙(7절 골격 · 제목의 경로)에서만 걸린다 — 이 갈래의 기존 주제와 같다.
