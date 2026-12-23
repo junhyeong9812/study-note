@@ -334,6 +334,6 @@ print(pipe.score(X_test, y_test))
 - `OneHotEncoder` 의 `handle_unknown` 기본값은 `'error'` 라서 미지 카테고리를 만나면 예외(`ValueError`)가 난다.
 - 1.2 보다 앞선 버전에서는 `sparse_output` 대신 `sparse` 라는 인자를 썼다. 1.2 의 변경 기록은 `sparse` 를 1.4 에서 없앤다고 예고했고, 1.10.0 에서 `sparse=False` 를 주면 `TypeError` 가 난다.
 - `StandardScaler` 의 표준편차는 표본 표준편차(n−1)가 아니라 모표준편차(n)로 계산된다 — 문서의 말로는 `numpy.std(x, ddof=0)` 과 같다(원본 데이터의 `scale_` 첫 값이 111.80 이고, n−1 로 나누면 129.10 이다).
-- `ColumnTransformer` 에 열 이름(`'age'`)을 쓰려면 입력이 열 이름을 가진 pandas `DataFrame` 이어야 한다(NumPy 배열에 열 이름을 주면 `fit` 에서 `ValueError` 가 난다).
+- `ColumnTransformer` 에 열 이름(`'age'`)을 쓰려면 입력이 열 이름을 가진 `DataFrame` 이어야 한다. pandas 의 것이 흔하고, 1.4 부터는 polars 의 것도 받는다(NumPy 배열에 열 이름을 주면 `fit` 에서 `ValueError` 가 난다).
 - 파이프라인 단계의 인자는 `GridSearchCV` 에서 `'model__C'` 처럼 `단계이름__인자` 꼴로 가리킨다.
 - `OrdinalEncoder` 에 `categories` 를 주지 않으면 범주를 정렬한 순서로 번호를 매긴다 — 그러면 `high=0, low=1, medium=2` 가 되어 실제 순서와 어긋난다.

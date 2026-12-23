@@ -364,7 +364,7 @@ print(rf.feature_importances_)      # 특성 중요도
 
 ## 더 들어가면
 
-- 트리의 `feature_importances_` 는 분할로 줄어든 불순도를 특성별로 모아 정규화한 값이라 합이 1 이 된다.
+- 트리의 `feature_importances_` 는 분할로 줄어든 불순도를 특성별로 모아 정규화한 값이라 합이 1 이 된다(한 번도 나누지 못해 뿌리만 있는 트리면 모두 0 이다).
 - `RandomForestClassifier` 는 단순 다수결이 아니라 트리들의 예측 확률을 평균해 가장 큰 클래스를 고른다 — 사용자 안내서가 「원 논문과 달리 분류기마다 한 표씩 던지게 하지 않고 확률 예측을 평균한다」고 적는다.
 - 불순도 기반 중요도는 값의 종류가 많은 특성을 과대평가하는 경향이 있어, 순열 중요도(`permutation_importance`)를 함께 보기도 한다 — `feature_importances_` 의 문서가 이 경고와 대안을 함께 적는다.
 - `GridSearchCV` 는 기본 설정에서 탐색이 끝난 뒤 최적 조합으로 전체 데이터에 한 번 더 학습해 `best_estimator_` 를 만든다(`refit=True` 가 기본값).
