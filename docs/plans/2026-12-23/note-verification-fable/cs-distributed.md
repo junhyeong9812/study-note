@@ -14,7 +14,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md:133` | 문장 | "절댓값은 호스트 부하에 따라 컸지만 순서와 수십 배 차이는 같았다). 순서(…)는 같았다." → "호스트 부하 때문에 절댓값은 더 컸지만 수십 배 차이는 같았다). 순서(…)는 두 번 모두 같았다." | "부하에 따라 컸지만"이 뜻이 통하지 않고 "순서는 같았다"가 한 줄에 두 번 나온다. 수 · 한정어는 그대로 | 고침 |
+| `2-summary.md:133` | 문장 | "절댓값은 호스트 부하에 따라 컸지만 순서와 수십 배 차이는 같았다). 순서(…)는 같았다." → "절댓값의 폭은 호스트 부하에 따라 더 컸지만 수십 배 차이는 같았다). 순서(…)는 여섯 번 모두 같았다." | "부하에 따라 컸지만"이 뜻이 통하지 않고 "순서는 같았다"가 한 줄에 두 번 나온다. 뒤에 돌린 값은 아래 끝이 비슷하고(`MGET` 1.4 → 1.3 ms) 위 끝이 커졌으니(1.9 → 3.6 ms) "폭"이 컸다고 적는다. 실행은 세 번씩 두 차례, 모두 여섯 번이다. 수는 그대로 | 고침 |
 | `2-summary.md:140-147` | 구조 | 삼각형 그림에서 "캐시가 최신인지 물어봐야 한다"가 내결함성 – 성능 변에 붙어 있다. 강의 노트와 정답 8번은 이것을 일관성의 예로 든다 — 그림의 두 라벨을 "내결함성: 복제본에 보낸다 / 일관성: 캐시가 최신인지 묻는다"처럼 꼭짓점 곁으로 옮기는 안 | MIT 6.5840 L1 노트 "Fault tolerance and consistency require communication / e.g., send data to backup server / e.g., check if cached data is up-to-date" <https://pdos.csail.mit.edu/6.824/notes/l01.txt> | 제안 |
 
 출처로 맞춰 본 것(모두 글과 같음): 6.5840 L1 노트(분산의 이유 넷 · 어려움 넷 · 세 목표) · L2 RPC 노트("Client never sees a response" · "does *not* know if the server saw the request") · nighthacks 의 여덟 목록 · 위키백과(1994 일곱 · "Around 1997" Gosling · Joy 와 Lyon 의 넷 · "stall or infinitely wait") · Java 21 `HttpRequest.Builder.timeout`("the same as setting an infinite Duration, i.e. block forever") · `HttpClient.Builder.connectTimeout`("In the case where a new connection needs to be established") · `URLConnection.setReadTimeout`("A timeout of zero is interpreted as an infinite timeout") · JDK 21 `java.security`(보안 관리자가 없으면 30초 · `networkaddress.cache.negative.ttl=10`) · etcd v3.6 Tuning("continental United States is 130ms … US and Japan is around 350-400ms"). 실험 출력의 계산(55.5 / 1.58 ≈ 35배)도 맞다.
