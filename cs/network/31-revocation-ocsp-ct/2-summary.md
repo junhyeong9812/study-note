@@ -25,7 +25,7 @@
 
 실무 예:
 - OCSP 응답기가 느려지자 hard-fail 설정 클라이언트가 전부 연결 실패한다.
-- Let's Encrypt가 2025년에 OCSP를 끝냈다. 공인 인증서 최대 수명이 2026년부터 단계적으로 줄어든다.
+- Let's Encrypt가 2025년에 OCSP를 끝냈다. 공인 인증서 최대 수명은 2026년 3월에 200일로 줄었고, 2029년 47일까지 단계적으로 더 줄어든다.
 
 ## 동작·원리
 
@@ -78,7 +78,7 @@
 OCSP의 세 가지 문제:
 1. **사생활**: 응답기(CA)가 "누가 어느 사이트에 접속하는지"를 본다. Let's Encrypt가 OCSP를 끝낸 이유 중 하나다.
 2. **지연**: 캐시된 응답이 없으면 첫 연결마다 다른 서버에 한 번 더 묻는다.
-3. **가용성**: 응답기가 죽으면 어떻게 할 것인가 — soft-fail 대 hard-fail(§4).
+3. **가용성**: 응답기가 죽으면 어떻게 할 것인가 — soft-fail 대 hard-fail(아래 4번 절).
 
 ### 3. OCSP stapling — 서버가 대신 받아 붙여 준다
 
@@ -114,7 +114,7 @@ OCSP의 세 가지 문제:
 - hard-fail은 CA 장애를 그대로 내 장애로 만든다.
 - 브라우저의 선택
   - Chrome은 온라인 OCSP·CRL 검사를 일반적으로 하지 않는다. 대신 CRLSet(선별한 폐기 목록)을 내려받는다(Chromium 문서).
-  - Firefox는 137 버전부터 CRLite를 쓴다. CT 로그에 있는 인증서들의 폐기 상태를 압축 인코딩해 내려받아 로컬에서 검사한다(Mozilla Hacks, 2025).
+  - Firefox는 데스크톱 137 버전부터 CRLite를 쓴다. CT 로그에 있는 인증서들의 폐기 상태를 압축 인코딩해 내려받아 로컬에서 검사한다(Mozilla Hacks, 2025).
 - 서버 간 클라이언트(Java 등)는 폐기 검사 자체가 기본 꺼짐인 경우가 많다.
   - Java: `TrustManagerFactory.init(KeyStore)` 경로의 기본은 폐기 검사 비활성이다. `com.sun.net.ssl.checkRevocation=true`로 켠다(JSSE 가이드).
   - OCSP 조회는 `ocsp.enable` 보안 속성, CRL 배포점 사용은 `com.sun.security.enableCRLDP`로 켠다.
@@ -134,7 +134,7 @@ OCSP의 세 가지 문제:
 
 - 논리: 폐기 전파가 잘 안 되니 **인증서 수명 자체를 줄여** 피해 창을 좁힌다.
 - Let's Encrypt 계획(2025-12-02 공지)
-  - `tlsserver` 프로필은 2026-05-13부터 45일 인증서.
+  - `tlsserver` 프로필은 2026-05-13에 45일 인증서로 바꾼다고 했고, 프로필 문서의 지금 값도 45일이다.
   - 기본 `classic` 프로필은 2027-02-10에 64일, 2028-02-16에 45일.
   - 6일짜리 `shortlived` 프로필이 따로 있다.
 - 아주 짧은 수명 인증서는 폐기 정보 자체를 내지 않을 수 있다. RFC 9608은 이를 알리는 `noRevAvail` 확장을 정했다.
@@ -158,7 +158,7 @@ OCSP의 세 가지 문제:
 - *사전 인증서(precertificate)*: SCT를 인증서에 넣으려면 발급 전에 로그에 내야 한다. 그래서 critical "poison" 확장을 넣어 TLS에 쓸 수 없게 만든 사본을 제출한다(RFC 6962 §3.1).
 - SCT 전달 경로 세 가지(RFC 9162 §6): 인증서 확장, TLS 확장, stapled OCSP 응답.
 - Chrome: 공인 TLS 인증서는 CT 정책을 만족해야 검증된다. 인증서에 넣는 SCT는 수명 180일 이하면 2개, 초과면 3개다(Chrome CT 정책).
-- 규격: 현장에서 쓰는 것은 RFC 6962(CT 1.0)다. RFC 9162(CT 2.0, Experimental)가 6962를 대체 문서로 냈다.
+- 규격: 현장에서 쓰는 것은 RFC 6962(CT 1.0)다. RFC 9162(CT 2.0, Experimental)가 6962를 대체하는 문서로 나와 있다.
 
 ## 쓰이는 자료구조·알고리즘
 
@@ -319,12 +319,12 @@ tmf.init(new CertPathTrustManagerParameters(params));
   - [28-dns-caching-and-ttl](../28-dns-caching-and-ttl/2-summary.md) — TTL 캐시 모양
 - RFC 5280 §4.2.1.13 CRL 배포점 · §5 CRL · §5.1.2.5 nextUpdate · §5.3.1 사유 코드 · §6.3 CRL 검증 <https://www.rfc-editor.org/rfc/rfc5280>
 - RFC 6960 OCSP — §2.2 상태·Trusted Responder · §2.3 오류 응답 · §2.4 시각 필드 · §4.2.2.1 nextUpdate 없음의 뜻 · §4.2.2.2 위임 응답기 · §4.4.1 nonce <https://www.rfc-editor.org/rfc/rfc6960>
-- RFC 6066 §8 `status_request` <https://www.rfc-editor.org/rfc/rfc6066> · RFC 8446 §4.4.2.1 TLS 1.3의 OCSP·SCT 위치 <https://www.rfc-editor.org/rfc/rfc8446>
+- RFC 6066 §8 `status_request` <https://www.rfc-editor.org/rfc/rfc6066> · RFC 8446 §4.4.2.1 TLS 1.3의 OCSP·SCT 위치 <https://www.rfc-editor.org/rfc/rfc8446>(2026년 7월에 RFC 9846이 대체 — 새 판의 §4.5.1.1 <https://www.rfc-editor.org/rfc/rfc9846>)
 - RFC 7633 TLS Feature 확장(Must-Staple) — §4.2.3.1 불일치 시 거부(SHOULD), 다른 경로로 확인하면 수락 가능(MAY) <https://www.rfc-editor.org/rfc/rfc7633>
 - RFC 6962 CT 1.0 §3.1 사전 인증서 <https://www.rfc-editor.org/rfc/rfc6962> · RFC 9162 CT 2.0(Experimental) §1 · §2.1 머클 트리·증명 · §4.8 SCT · §6 SCT 전달 <https://www.rfc-editor.org/rfc/rfc9162>
 - RFC 9608 `noRevAvail` <https://www.rfc-editor.org/rfc/rfc9608> · RFC 9773 ACME ARI <https://www.rfc-editor.org/rfc/rfc9773> · RFC 8659 CAA <https://www.rfc-editor.org/rfc/rfc8659>
 - Let's Encrypt "Ending OCSP Support in 2025"(2024-12-05) <https://letsencrypt.org/2024/12/05/ending-ocsp/>
-- Let's Encrypt "Decreasing Certificate Lifetimes to 45 Days"(2025-12-02) <https://letsencrypt.org/2025/12/02/from-90-to-45/>
+- Let's Encrypt "Decreasing Certificate Lifetimes to 45 Days"(2025-12-02) <https://letsencrypt.org/2025/12/02/from-90-to-45/> · "Profiles"(프로필마다의 지금 수명) <https://letsencrypt.org/docs/profiles/>
 - CA/Browser Forum Ballot SC-081v3(2025-04-11 통과) <https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/> · 일정 표: DigiCert 안내 <https://knowledge.digicert.com/alerts/public-tls-certificates-199-day-validity>
 - Chromium "CRLSets" <https://www.chromium.org/Home/chromium-security/crlsets/> · Chrome CT 정책 <https://googlechrome.github.io/CertificateTransparency/ct_policy.html>
 - Mozilla Hacks "CRLite: Fast, private, and comprehensive certificate revocation checking in Firefox"(2025-08) <https://hacks.mozilla.org/2025/08/crlite-fast-private-and-comprehensive-certificate-revocation-checking-in-firefox/>
