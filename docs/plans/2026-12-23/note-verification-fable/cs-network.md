@@ -722,3 +722,98 @@
 - 근거 목록의 한 줄 요약이 본문보다 넓게 줄어든 꼴(36 의 "`h2`·`h2c` 폐기") · RFC 가 "~ 이하"로 권한 값을 "~ 를 권한다"로 옮긴 꼴(34 의 휴리스틱 10%)이 나왔다. 근거 목록의 요약은 본문의 문장과 맞대어 본다.
 - RFC 6265bis 는 오늘도 초안이다(22판 · RFC Editor "In Final Review"). 곧 RFC 번호가 붙을 수 있다 — 쿠키를 다루는 뒤 주제(security/11 등)에서 다시 확인한다.
 - 받아 둔 원문에 RFC 5789 · 5861 · 6265 · 6585 · 7538 · 7541 · 8246 · 8555 · 8737 · 8740 · 9110 · 9111 · 9112 · 9113 · 9114 · 9204 · 9218 · 9220, 6265bis 22판(datatracker), Chrome Root Program Policy 1.8, Let's Encrypt 글 둘, cert-manager 문서, SPIFFE X.509-SVID, nginx 의 proxy · upstream · v2 문서와 CHANGES · `ngx_http_upstream.c` · `ngx_http_special_response.c`, OpenSSL `SSL_CTX_set_verify(3)`, AWS ALB 문제 해결 · 속성, MDN `Set-Cookie`, WHATWG Fetch, Node `doc/api/http.md`(main), OkHttp `ConnectionPool.kt`, HttpClient 5 `PoolingHttpClientConnectionManager.java`, JDK 21 `java.net.http` 모듈 문서가 더해졌다.
+
+## 묶음 08 (2026-12-23) — 37 ~ 41
+
+기준: `origin/main` a6b11ef7(작업 브랜치의 앞 커밋 10b85079 위에서 시작). 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 돌려 본 것은 40 의 curl `(18)` 출력 둘이다(저장소 밖에서 작은 소켓 서버로 — curl 8.5.0 에서 글의 두 줄과 글자까지 같았다). 나머지 코드 예는 조각이라 API 이름과 설정 이름을 문서 · 소스와 대조했다.
+
+### 37-http3-quic
+
+본 것: `2-summary.md` 366줄 · `1-question.md` 19줄 · `3-answer.md` 127줄.
+
+대조한 출처: RFC 9000 — §2.1 · §2.2 · §5.1 · §5.2.3("SHOULD indicate that migration is not supported by using the disable_active_migration transport parameter") · §7(Figure 5 · 6) · §8.1("servers MUST NOT send more than three times as many bytes" · "A client that sends padded datagrams allows the server to send more data prior to completing address validation") · §9("MUST NOT initiate connection migration before the handshake is confirmed" · "MUST perform path validation … unless it has previously validated that address" · "MUST either drop the incoming packets on that path without generating a Stateless Reset or proceed with path validation") · §9.3 · §14("QUIC MUST NOT be used if the network path cannot support a maximum datagram size of at least 1200 bytes" · "UDP datagrams MUST NOT be fragmented at the IP layer") · §14.1("ensures that the network path supports a reasonable Path Maximum Transmission Unit (PMTU), in both directions"), RFC 9001 §5("these packets are not considered to have confidentiality or integrity protection") · §5.2 · §9.2, RFC 9002 §4.1("Separate packet number spaces ensures that the acknowledgment of packets sent with one level of encryption will not cause spurious retransmission of packets sent with a different encryption level") · §4.2 · §4.7 · §5.3 · §6.1.1(`kPacketThreshold` 3) · §6.1.2(9/8 · 1ms), RFC 9114 §1.2 · §3.1("A client MAY attempt access to a resource with an "https" URI by resolving the host identifier to an IP address, establishing a QUIC connection" · "clients SHOULD attempt to use TCP-based versions of HTTP in this case") · §3.1.1 · §6.2.1 · §10.9, RFC 9204 §2.1.2 · §5(두 설정의 "The default value is zero"), RFC 7838 §3 · §3.1("considered fresh for 24 hours"), RFC 9308 §2("between 3% [Trammell16] and 5% [Swett16] of networks block all UDP traffic" · "permits traversal of network middleboxes (including NAT) without requiring updates to existing network infrastructure") · §3.2, RFC 9312 §3.4.1 · §4.2("purged either through timers or least-recently-used eviction" · "30 to 60 seconds" · "at least two minutes is recommended"), nginx `ngx_http_v3_module`(지금도 "(1.25.0) provides experimental support" · `--with-http_v3_module`).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:132 | 질문정답 | 질문 6("패킷 번호 공간은 왜 셋으로 나뉘나")의 답이 정답에만 있었다 → 5절에 "번호 공간을 암호화 수준마다 나눈 까닭: 한 수준의 패킷에 대한 ACK가 다른 수준으로 보낸 패킷의 불필요한 재전송을 일으키지 않게 하려는 것이다(RFC 9002 §4.1). 0-RTT와 1-RTT는 같은 Application 공간을 쓴다" 한 줄 | RFC 9002 §4.1 의 위 문장 <https://www.rfc-editor.org/rfc/rfc9002> | 고침 |
+| `2-summary.md`:173 | 질문정답 | 질문 10("클라이언트 Initial은 왜 1,200바이트 이상이어야 하나")의 까닭이 정답에만 있었다 → 7절에 "채우는 까닭은 둘이다. 경로가 이 크기를 양방향으로 나를 수 있는지 처음부터 확인한다(§14.1). 그리고 클라이언트가 크게 보낸 만큼, 서버가 주소 검증 전에 보낼 수 있는 양(받은 바이트의 3배)도 커진다(§8.1)" 한 줄 | RFC 9000 §14.1 · §8.1 의 위 문장 <https://www.rfc-editor.org/rfc/rfc9000> | 고침 |
+| `2-summary.md`:87 | 질문정답 | 질문 4("처음 방문한 사이트에 HTTP/3로 바로 접속할 수 있나")의 정답이 드는 "바로 시도해도 된다(MAY)"가 정리 글에 없었다 → 3절에 한 줄 | RFC 9114 §3.1 의 위 문장 <https://www.rfc-editor.org/rfc/rfc9114> | 고침 |
+| `2-summary.md`:164 | 이해 | "첫 비행에 요청이 실린다" → "첫 비행(flight — 한쪽이 한 번에 보내는 패킷 묶음)에 요청이 실린다" | 풀이 없이 나온 직역 낱말 | 고침 |
+| `2-summary.md`:168 | 이해 | "재전송 위험" → "재전송(replay) 위험 … 여기서 재전송은 5절의 손실 복구가 아니라, 누군가 엿들은 패킷을 그대로 다시 보내는 것이다" | 5절은 같은 낱말을 손실 복구(retransmission)의 뜻으로 쓴다. 29번은 "재전송(replay)"으로 적는다 | 고침 |
+| `2-summary.md` 장애 5 의 제목 | 구조 | 제목 "0-RTT 재전송으로 요청이 두 번 처리된다"의 "재전송"을 "다시 보내기 공격(replay)"처럼 손실 복구와 다른 낱말로 바꾸는 안 | 제목은 불변식 1 의 자리라 고치지 않았다 | 제안 |
+| `2-summary.md`:200 | 사실 | "보안 장비가 … UDP 443을 막고 TCP로 강제하는 운영도 흔하다 `[?]`" — 글이 단 `[?]` | "흔하다"를 가릴 1차 출처가 없다(RFC 9312 는 SNI 를 읽는 법만 적는다) | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 3 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 38-websocket-sse-long-lived
+
+본 것: `2-summary.md` 441줄 · `1-question.md` 19줄 · `3-answer.md` 93줄.
+
+대조한 출처: RFC 6455 — §4.2.2(403) · §5.1("a client MUST mask all frames … The server MUST close the connection upon receiving a frame that is not masked. In this case, a server MAY send a Close frame with a status code of 1002 … A server MUST NOT mask any frames … A client MUST close a connection if it detects a masked frame") · §5.5("125 bytes or less") · §5.5.2 · §5.5.3("must have identical "Application data"") · §7.1.1("SHOULD be closed first by the server, so that it holds the TIME_WAIT state") · §7.2.3("between 0 and 5 seconds" · "truncated binary exponential backoff") · §7.4.1("1006 is a reserved value and MUST NOT be set as a status code in a Close control frame") · §10.2("SHOULD verify the |Origin| field") · §10.3, IANA WebSocket Close Code Number Registry(1012 Service Restart · 1013 Try Again Later), RFC 8441, RFC 6202 §2.2("the maximal latency is over three network transits") · §5.5("408 Request Timeout … 504 Gateway Timeout" · "timeouts as high as 120 seconds, but generally 30 seconds is a safer value"), WHATWG HTML §9.2(오늘의 판 — 절 번호 9.2.3 · 9.2.4 · 9.2.6 · 9.2.7 이 글과 같다. "every 15 seconds or so" · "can be told to stop reconnecting using the HTTP 204 No Content response code" · "user agents might introduce an exponential backoff delay" · "probably in the region of a few seconds" · "status is not 200, or if response's `Content-Type` is not `text/event-stream`, then fail the connection"), MDN `EventSource`(저장소의 원문 — "set to a very low number (6)"), nginx "WebSocket proxying"("# proxy_http_version 1.1; # before version 1.29.7" · "does not transmit any data within 60 seconds" · "periodically send WebSocket ping frames"), AWS ALB 속성("60 seconds" · "1 through 4000 seconds" · "do not support HTTP/2 PING frames. These do not reset the connection idle timeout").
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:171 | 질문정답 | 질문 3("규칙을 어기면 받는 쪽은 어떻게 해야 하나")의 답이 정답에만 있었다 → 마스킹 항목 아래에 "규칙을 어긴 프레임을 받은 쪽은 연결을 닫아야 한다(MUST, §5.1). 서버는 마스킹 안 된 프레임을, 클라이언트는 마스킹된 프레임을 받았을 때다. 이때 close 코드 1002를 쓸 수 있다(MAY)" 한 줄 | RFC 6455 §5.1 의 위 문장 <https://www.rfc-editor.org/rfc/rfc6455> | 고침 |
+
+문장 다듬기: 1줄 — "(예: 25초 (예시))" → "(25초 (예시))"(`2-summary.md`:272).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 39-http-content-encoding
+
+본 것: `2-summary.md` 322줄 · `1-question.md` 19줄 · `3-answer.md` 89줄.
+
+대조한 출처: RFC 9110 — §8.4("MUST generate a Content-Encoding header field that lists the content codings in the order in which they were applied" · "without losing the identity of its underlying media type" · "all other metadata about the representation is about the coded form" · "that encoding would not be restated in Content-Encoding") · §8.4.1.1 ~ §8.4.1.3("Some non-conformant implementations send the "deflate" compressed data without the zlib wrapper") · §8.8.3.3(`"123-a"` 70 · `"123-b"` 43 · Note) · §12.5.3(판정 규칙 셋 · "the acceptable content coding with the highest non-zero qvalue is preferred" · "SHOULD send a response without any content coding unless the identity coding is indicated as unacceptable" · "ought to respond with a 415") · §14.1.2("calculated with respect to the encoded sequence of bytes"), RFC 9659("decoders MUST support a Window_Size of up to and including 8 MB, and encoders MUST NOT generate frames requiring a Window_Size larger than 8 MB" · "Some browsers and user agents limit window sizes"), RFC 9842(2025년 9월 · `dcb` · `dcz`), nginx `ngx_http_gzip_module`("by half or even more" · "may be subject to BREACH attacks" · `gzip_comp_level 1` · `gzip_min_length 20` · `gzip_proxied off` · `gzip_vary off` · "Responses with the "text/html" type are always compressed") · CHANGES 1.7.3("weak entity tags are now preserved on response modifications, and strong ones are changed to weak") · 소스 `ngx_http_core_module.c` 의 `ngx_http_gzip_ok`, Spring Boot `Compression.java`(`minResponseSize = DataSize.ofKilobytes(2)`), Node `zlib` 문서의 Flushing 절.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:68 | 사실 | "흔한 서버 구현은 요청이 해당 코딩을 받는다고 밝힐 때만 압축한다 `[?]`" → "nginx의 gzip 모듈은 요청에 `Accept-Encoding` 헤더가 없으면 압축하지 않는다(소스의 `ngx_http_gzip_ok`). 다른 서버도 대개 … 밝힐 때만 압축한다 `[?]`" — 확인된 한 구현을 적고, 일반화에는 `[?]` 를 남겼다 | nginx 소스 `ae = r->headers_in.accept_encoding; if (ae == NULL) { return NGX_DECLINED; }` <https://github.com/nginx/nginx/blob/master/src/http/ngx_http_core_module.c> | 고침 |
+| `2-summary.md`:210 | 이해 | 코드 주석 "(q=0은 무시하지 않음 — 실무는 파서 사용)" → "(q=0을 걸러 내지 못함 — 실무는 파서 사용)" | 바로 아래 222줄이 "`gzip;q=0`도 허용으로 읽는 버그가 있다"고 적는다 — 주석은 반대로 읽혔다 | 고침 |
+| `2-summary.md`:68 · 150 | 사실 | "다른 서버도 대개 … `[?]`" · "실무 캐시는 `Accept-Encoding` 값을 몇 가지 버킷으로 정규화 `[?]`" — 글이 단 `[?]` 둘 | 구현 · 사업자마다 다른 동작이라 한 출처로 가릴 수 없었다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
+
+### 40-chunked-and-streaming-responses
+
+본 것: `2-summary.md` 344줄 · `1-question.md` 19줄 · `3-answer.md` 95줄.
+
+대조한 출처: RFC 9112 §6.3("ought to be handled as an error" · "MUST first remove the received Content-Length field" · "some existing services respond to chunked with a 411") · §7.1 · §7.1.1 · §8, RFC 9113 §5.2 · §6.9.2 · §7(`INTERNAL_ERROR` 0x02) · §8.1 · §8.2.2, RFC 9110 §6.5.1("in most cases, the trailers are simply discarded" · "Because of the potential for trailer fields to be discarded in transit"), gRPC `PROTOCOL-HTTP2.md`("Trailers-Only is permitted for calls that produce an immediate error. Status must be sent in Trailers even if the status code is OK"), Node `stream` 문서(`getDefaultHighWaterMark` — "`65536` (64 KiB) on non-Windows platforms and `16384` (16 KiB) on Windows" · v22.0.0 "bump default highWaterMark" · "may lead to a remotely exploitable vulnerability"), nginx proxy · core 문서(`proxy_buffering on` · `proxy_max_temp_file_size 1024m` · `send_timeout 60s`). 그림의 청크 크기는 세어 보았다(31바이트 = `1f` · 16바이트 = `10`).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:68 | 사실 | "RFC 9112 §7.1.1도 청크 확장은 중계자가 지우거나 다시 쓸 수 있다고 적는다" → "RFC 9112 §7.1.1도 chunked 코딩은 연결마다 따로 적용되고, 받는 쪽(중계자 포함)이 풀거나 다시 짜기 쉽다고 적는다. 그래서 청크 확장도 앱까지 전달된다고 기대할 수 없다" — 원문이 지우거나 다시 짠다고 한 것은 청크 확장이 아니라 chunked 코딩이고, 그래야 윗줄("프록시는 청크 경계를 바꿀 수 있다")의 근거가 된다. 정답 9 는 바르게 적혀 있다 | RFC 9112 §7.1.1 "The chunked coding is specific to each connection and is likely to be removed or recoded by each recipient (including intermediaries) before any higher-level application would have a chance to inspect the extensions" <https://www.rfc-editor.org/rfc/rfc9112> | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 41-range-requests-and-resume
+
+본 것: `2-summary.md` 299줄 · `1-question.md` 19줄 · `3-answer.md` 89줄.
+
+대조한 출처: RFC 9110 — §13.1.5(약한 태그 MUST NOT · 날짜의 조건 · "MUST ignore the Range header field if the If-Range condition evaluates to false" · "by exact match") · §14.1.2 · §14.2("A server MAY ignore the Range header field" · "GET is the only method for which range handling is defined" · "Range is ignored when a conditional GET would result in a 304") · §14.3("A client MAY generate range requests regardless of having received an Accept-Ranges field. The information only provides advice" · "MUST NOT assume") · §14.4 · §15.3.7("A client MUST inspect a 206 response's Content-Type and Content-Range field(s)") · §15.3.7.2 · §15.3.7.3 · §15.5.17 의 Note · §17.15, nginx `max_ranges`("processed as if there were no byte ranges specified"), GNU Wget 매뉴얼("Wget has no way of verifying that the local file is really a valid prefix of the remote file" · "garbled file"), WHATWG Fetch(`range` 의 판정 — "If rangeValue[0] is null, then return false" · CORS-safelisted response-header 일곱에 `Content-Range` 없음), Amazon S3 presigned URL 문서의 FAQ("When Range is included in X-Amz-SignedHeaders, Amazon S3 requires that If-Range also be signed if present in the request"). Java 예의 `cr.substring(6, cr.indexOf('-'))` 는 손으로 따라가 보았다(`"bytes 6000-9999/10000"` → `6000`).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:20 | 이해 | "큰 파일의 앞부분만 읽기: ZIP의 끝(중앙 디렉터리)이나 …" → "큰 파일의 일부만 읽기: …" | "앞부분만"이라 하고 바로 "ZIP의 끝"을 예로 든다 | 고침 |
+
+문장 다듬기: 1줄 — "이 리소스는 바이트 범위 요청을 지원한다는 **권고**다" → "이 리소스가 바이트 범위 요청을 지원한다고 알리는 **참고용 정보**다. 보장이 아니다"(`2-summary.md`:50 · 원문 "The information only provides advice").
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 08 의 합과 검사
+
+- 합: 사실 2 · 질문정답 4 · 낡음 0 · 이해 4 · 문장 2 · 구조 제안 1 · 확인하지 못함 3. 질문의 글은 한 곳도 고치지 않았다. 정답 파일도 고친 곳이 없다(고친 곳이 모두 `2-summary.md`).
+- 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(다섯 주제 모두 10)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
+
+### 다음 묶음이 알아야 할 것
+
+- 이 다섯 주제는 RFC 의 절 번호 · MUST/SHOULD · 기본값이 거의 다 원문과 맞았다. 틀린 곳보다 **정답에만 있는 답**이 많았다(넷) — "왜"를 묻는 질문의 까닭이 정리 글에 한 줄로라도 있는지 질문마다 맞대어 본다.
+- "재전송"이 손실 복구(retransmission)와 다시 보내기 공격(replay) 두 뜻으로 쓰인다(37 · 29). 0-RTT 를 다루는 뒤 주제(43 · 52)에서 같은 낱말이 나오면 어느 뜻인지 한 번 풀어 준다. "첫 비행"(flight)은 29 의 174줄에도 풀이 없이 있다(이번 묶음 밖이라 두었다).
+- 글이 단 `[?]` 가운데 nginx 의 동작은 소스 한 줄로 가려지는 것이 있다(39 의 `ngx_http_gzip_ok`). "흔하다" · "대개" 같은 일반화는 그대로 `[?]` 로 둔다.
+- 받아 둔 원문에 RFC 6202 · 7692 · 7838 · 7932 · 8878 · 9000 · 9001 · 9002 · 9204 · 9308 · 9312 · 9659 · 9842, WHATWG HTML 의 server-sent events 장, IANA WebSocket 등록부 · HTTP 매개변수 등록부, MDN `EventSource`, nginx 의 v3 · websocket · gzip 문서와 CHANGES · `ngx_http_core_module.c`, Node `zlib` · `stream` 문서(main), gRPC `PROTOCOL-HTTP2.md`, Spring Boot `Compression.java`, GNU Wget 매뉴얼, Amazon S3 presigned URL 문서가 더해졌다.
