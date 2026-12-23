@@ -110,6 +110,7 @@
 
 - 핸들러가 도는 동안 **그 시그널 자신은 자동으로 막힌다**(`SA_NODEFER`를 주지 않으면). `sa_mask`에 넣은 시그널도 함께 막힌다(signal(7)).
 - 커널은 "지금 핸들러 안이다"라는 상태를 따로 기록하지 않는다. 필요한 정보는 전부 유저 스택의 프레임에 있다(signal(7)).
+- (d)의 *트램펄린*(signal trampoline)은 `sigreturn(2)`을 부르는 작은 유저 공간 코드다. 커널이 핸들러의 복귀 주소를 이 코드로 맞춰 두기 때문에, 핸들러가 return하면 커널로 다시 들어간다(signal(7), sigreturn(2)).
 - **SIGKILL(9)과 SIGSTOP(19)은 잡거나 막거나 무시할 수 없다**(signal(7)). 그래서 SIGKILL은 정리 코드를 돌릴 기회가 없다.
 
 주요 시그널(번호는 x86·ARM 기준, signal(7)):
@@ -381,6 +382,6 @@ kubectl get pod <pod> -o jsonpath='{.status.containerStatuses[0].lastState.termi
   - nodejs/node `src/node.cc` — 시작 시 SIGPIPE·SIGXFSZ를 `SIG_IGN`으로 설정
 - POSIX.1-2024 XCU §2.8.2 — 시그널 종료 상태는 128보다 큰 값 <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
 - Java `java` 명령 문서 `-Xrs` — HUP·INT·TERM·QUIT 핸들러를 설치하지 않음 <https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html>
-- Kubernetes 문서 "Pod Lifecycle — Termination of Pods" — SIGTERM/STOPSIGNAL → 유예(기본 30초) → SIGKILL <https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/>
+- Kubernetes 문서 "Pod Lifecycle — Termination of Pods" — SIGTERM → 유예(기본 30초) → SIGKILL <https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/> · 이미지의 `STOPSIGNAL`과 단계별 흐름은 따로 떨어진 "Termination of Pods" 쪽에 있다 <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/>
 - 교재: CS:APP 3판 8.5 Signals(8.5.3 수신, 8.5.4 블록, 8.5.5 핸들러 작성, 8.5.6 동시성 버그)
 - 로컬 재현(리눅스 7.0 · glibc 2.39): 대기 비트마스크와 비누적, 핸들러 안 `malloc` 데드락(gdb 백트레이스), `yes | head -1` → 141, `kill -TERM`/`-9`/`-SEGV` → 143/137/139
