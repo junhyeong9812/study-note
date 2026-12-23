@@ -450,3 +450,109 @@
 - 코드 블록 안의 셸 주석(`# …`)을 고치면 불변식 1 의 기계 확인(`^[-+]#{1,6} `)에 제목 줄처럼 걸린다 — 풀이는 블록 아래의 글머리표에 적는다.
 - `docs/current/` 를 가리키는 PostgreSQL 의 절 번호는 지금 19판의 번호와 대조한다(9장의 뒤쪽 절이 하나씩 밀렸다). MySQL 문서는 원문이 막혀 요약 도구로 받는다.
 - 이 영역의 글끼리 같은 사실을 다르게 적은 곳이 있었다(16번의 `/proc/<pid>/status` 와 20번의 풀이) — 뒤 주제가 앞 주제의 명령을 다시 쓸 때 서로 견준다. 근거 목록과 본문이 같은 글의 제목을 다르게 적은 곳도 있었다(20번의 Jones).
+
+## 묶음 05 (21 ~ 25) — 2026-12-23
+
+기준: `origin/main` a6b11ef7 (작업 트리의 앞 커밋 de92f6f2 위에서 이었다). 검사기 `check_notes.py --all` 은 시작 전 873 PASS / 0 FAIL, 끝난 뒤에도 같다.
+
+공통으로 대조한 출처(받아 둔 원문은 저장소에 싣지 않았다):
+
+- man7.org 의 man 페이지(지금 man-pages 6.20): open(2) · close(2) · write(2) · unlink(2) · rename(2) · fsync(2) · sync_file_range(2) · read(2) · connect(2) · poll(2) · epoll_ctl(2) · getrlimit(2) · mmap(2) · aio(7) · proc_sys_fs(5) · proc_pid_stat(5) · lsof(8) · logrotate(8) · mke2fs(8) · mkfs.xfs(8) · vmstat(8).
+- 리눅스 v7.0 태그: `fs/file.c` · `include/linux/fdtable.h` · `include/linux/fs.h` · `fs/ext4/namei.c` · `fs/ext4/ialloc.c` · `fs/ext4/super.c` · `fs/ext4/extents.c` · `fs/ext4/ext4_jbd2.h` · `fs/jbd2/journal.c` · `lib/errseq.c` · `include/linux/sched.h` · `Documentation/admin-guide/ext4.rst` · `Documentation/filesystems/ext4/`(ifork · directory · blockgroup) · `Documentation/filesystems/vfs.rst` · `Documentation/block/writeback_cache_control.rst` · `Documentation/ABI/stable/sysfs-block`.
+- OSTEP 원문(39 · 40 · 41 · 42 · 43 · 33장의 PDF) — 글이 적은 절 번호를 모두 견주었다.
+- LWN 322823 · 752063 · POSIX.1-2024 XBD 3장 · PostgreSQL 문서(current)와 master 소스(`bufmgr.c` · `bufpage.c` · `sync.c`)와 wiki "Fsync Errors" · USENIX 의 두 논문 초록 · libuv(`src/unix/fs.c` · ChangeLog · `docs/src/design.rst`) · OpenJDK jdk21u `UnixFileDispatcherImpl.c` · Node `doc/api/fs.md` · Tomcat 10.1 HTTP Connector · Java SE 21 `Thread.State` · e2fsprogs `e2fsck/unix.c` · Axboe 의 io_uring 글 · CS:APP 3판 서문 PDF.
+- MySQL 8.4 문서(Doublewrite Buffer)는 원문이 막혀 요약 도구로 받았다.
+
+다시 돌린 실험(저장소 밖 임시 자리 · 리눅스 7.0 · e2fsprogs 1.47.0 · gcc 13.3): 22번의 16 MiB ext4 이미지(`mke2fs -N 64`)의 블록 그룹 출력과 inode 고갈 · `filefrag -v /usr/bin/bash` · `lsattr -d /usr/bin` — 23번의 `freeb` 뒤 `e2fsck -fn`(Pass 5 `+1291`)과 저널 1024블록 — 21번의 `close(0)` 뒤 `open()` = 0 과 지운 파일의 매핑이 `lsof` 에 보이는 꼴 — 25번의 빈 논블로킹 소켓 `read`(`errno=11`, `EAGAIN` = `EWOULDBLOCK` = 11) · 정규 파일의 `poll`(바로 `POLLIN`) · `epoll_ctl`(`EPERM`). 모두 글의 기록과 같았다. 다시 돌리지 않은 것: 시간 재기(24번의 fsync · fdatasync 시간, 25번의 재시도 루프) · 열린 채 지운 파일의 `df` · Java 21 · Node 의 strace(이 PC 에는 JDK 8 뿐이다) — 읽어서 앞뒤만 견주었다.
+
+### 21-files-and-descriptors
+
+본 것: `2-summary.md` 294줄 · `1-question.md` 19줄 · `3-answer.md` 76줄 · `4-study.md` 204줄(합 593줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:99 | 사실 | "지워진 매핑이면 `DEL` 표시가 붙는다" → "지운 파일의 매핑이면 그 열이 `mem` 대신 `DEL`로 보인다" | lsof(8) 의 FD 열 풀이는 `DEL` 과 `mem` 을 같은 열의 서로 다른 값으로 적는다("FD is the File Descriptor number of the file or: … DEL deleted file; … mem memory-mapped file;"). 다시 돌려 보니 매핑한 파일을 지우기 전에는 FD 열이 `mem`, 지운 뒤에는 `DEL` 이었다(덧붙는 표시가 아니다). <https://man7.org/linux/man-pages/man8/lsof.8.html> | 고침 |
+| `2-summary.md`:292 | 사실 | "파일 공유·I/O 리다이렉션 절(절 번호 [?])" → "10.8 "Sharing Files"·10.9 "I/O Redirection" (3판 서문 PDF의 목차로 확인)" | 3판 서문 PDF 의 목차: "10.8 Sharing Files 906" · "10.9 I/O Redirection 909". 확인한 것은 `[?]` 를 떼고 근거를 적는다(`cs/README.md` 1절). <http://csapp.cs.cmu.edu/3e/pieces/preface3e.pdf> | 고침 |
+| `2-summary.md`:103 · `3-answer.md`:30 | 이해 | "fd 상태를 unspecified로 두었다" · "POSIX.1-2008은 unspecified," → "fd 상태를 정하지 않았다(unspecified)" · "이때 fd 상태를 정하지 않았고(unspecified)," | 풀이 없이 쓰인 원어 낱말. close(2): "the state of fd is unspecified". | 고침 |
+| `2-summary.md`:119 | 이해 | "그래서 `rm`이 쓰는 시스템 콜이 `unlink` 계열이다." → "`rm`이 부르는 시스템 콜이 바로 이 `unlink` 계열이다." | 앞 문장(열린 파일은 마지막 fd 가 닫힐 때까지 남는다)에서 `rm` 이 `unlink` 를 쓴다는 것이 따라 나오지 않는다 — 이음말이 맞지 않았다. | 고침 |
+
+- 대조해 맞은 것: open(2) 의 "lowest-numbered file descriptor not currently open" · `O_APPEND` 의 "single atomic step" 과 NFS · `O_CLOEXEC` — write(2) BUGS 의 "before Linux 3.14 … fixed in Linux 3.14" — close(2) 의 "releases the file descriptor early in the close operation" · "especially be observed with NFS and with disk quota" · "writing the file once more or creating a backup" · "holds a reference to the underlying open file description" · "POSIX.1-2024 standardized the behavior of HP-UX … There are no plans to change the behavior on Linux" — getrlimit(2) 의 "one greater than the maximum file descriptor number" 와 `EMFILE` — proc_sys_fs(5) 의 `file-nr` 세 수("free file handles" 는 늘 0) · `nr_open` 기본 1048576 — `fs/file.c` 의 `sysctl_nr_open = 1024*1024` · `roundup_pow_of_two(slots_wanted)` · `find_next_fd` 의 `find_next_zero_bit` 와 `full_fds_bits` — `fdtable.h` 의 `NR_OPEN_DEFAULT BITS_PER_LONG` — `fs.h` 의 `f_ref` · `f_pos` · `f_flags` · `f_inode` — OSTEP 39.5 · 39.6 · 39.14 · 39.15("you can't create one to a directory … inode numbers are only unique within a particular file system") — logrotate(8) `copytruncate`.
+- 고치지 않은 것: "man-pages 6.19" 라는 판 표기 — man7.org 는 지금 6.20 이고 같은 문장이 그대로 있다. 글이 본 판을 적은 것이라 그대로 두었다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 22-file-system-implementation
+
+본 것: `2-summary.md` 293줄 · `1-question.md` 19줄 · `3-answer.md` 74줄 · `4-study.md` 203줄(합 589줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:140 | 이해 | "디스크를 랜덤 메모리처럼 다뤘다." → "디스크를 임의 접근 메모리(RAM)처럼 다뤄 데이터를 곳곳에 흩어 놓았다." | "랜덤 메모리"는 뜻이 통하지 않는 줄임이다. OSTEP 41.1: "treated the disk like it was a random-access memory; data was spread all over the place". | 고침 |
+| `3-answer.md`:40 | 구조 | 제안: 정답 5 의 "쓰기 지연(ext4 delayed allocation — 23번)"을 받칠 한 줄(쓰기를 모아 늦게 내는 버퍼링 — OSTEP 40.7)을 정리 글 "경로 한 번 여는 데 드는 I/O" 절에 더하거나, 정답에서 그 항목을 뺀다. | 정리 글의 그 절은 페이지 캐시와 dcache 만 든다. `4-study.md` 의 "정답의 요소" Q5 도 캐시와 블록 그룹 배치만 든다. 틀린 말은 아니고 질문은 정리 글만으로 풀려서 고치지 않았다. | 제안 |
+
+- 대조해 맞은 것: OSTEP 40.2(inode 80개 · 비트맵 한 블록이 32K 객체) · 40.3("(12 + 1024) · 4K or 4144KB" · "just over 4 GB") · 40.6(루트 inode 2 · 만들기 "10 I/Os" · 할당 write 의 다섯 I/O) · 41.1("only 2% of overall disk bandwidth") · 41.4 의 배치 규칙 셋 · 41.6 — ext4 문서 ifork("a contiguous run of 1,000 blocks … `ee_len = 1000`" · "the first four extents" · "the maximum length of a initialized extent is 32768") · directory(`indirect_levels` 의 "Cannot be larger than 3 if the INCOMPAT_LARGEDIR feature is set; cannot be larger than 2 otherwise") · blockgroup("in case the beginning of the disk gets trashed") — vfs.rst("never saved to disc: they exist only for performance" · hard links) — `namei.c` 의 `"Directory (ino: %lu) index full, reach max htree level :%d"` 와 `"Large directory feature is not enabled on this filesystem"` · `s_max_dir_size_kb` 의 `-ENOSPC` — `ialloc.c` 의 `-ENOSPC` — mke2fs(8) `-i`("it is not possible to change this ratio … resizing a file system changes the number of inodes to maintain this ratio") · `-m`("The default percentage is 5%") · `-T`(3 MB · 512 MB · 4 TB · 16 TB 경계) — 이 PC 의 `/etc/mke2fs.conf`(16384 · small 4096 · floppy 8192 · big 32768 · huge 65536) — mkfs.xfs(8) `maxpct`("25% for filesystems under 1TB").
+- 바꾼 질문의 답을 다시 계산했다: 4096 / 128 × 4 = 128 · (12 + 256) × 1 KB = 268 KB · (12 + 256 + 256²) × 1 KB = 65804 KB · (12 + 2048) × 8 KB = 16480 KB · 52000 − 2000 = 50000(전체의 5%).
+- 다시 돌린 것: 블록 그룹 출력(Blocks 0-4095 · 비트맵 3 · 19 · inode 테이블 35-38 · 3057 free blocks, 53 free inodes) · 작은 파일 60개 쓰기(`Could not allocate inode` · `Free inodes: 0` · `Free blocks: 3004`) · `filefrag`(354블록 한 extent) · `lsattr -d /usr/bin` 의 `I` — 글과 같다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 23-crash-consistency-and-journaling
+
+본 것: `2-summary.md` 289줄 · `1-question.md` 19줄 · `3-answer.md` 74줄 · `4-study.md` 219줄(합 601줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:44 · `3-answer.md`:7 · 8 | 이해 | "그러나 블록 5번엔 쓰레기 데이터" · "inode는 블록 5를 가리키고, 비트맵도 5를 "사용 중"이라 한다" · "블록 5에는" → "그러나 새 블록엔 쓰레기 데이터" · "inode는 새 블록(OSTEP의 예에서는 5번)을 가리키고, 비트맵도 그 블록을 "사용 중"이라 한다" · "그 블록에는" | 글은 블록 번호를 든 적이 없는데 "5번"이 풀이 없이 나왔다(OSTEP 42.1 의 예에서 새 데이터 블록이 5번이다). | 고침 |
+| `2-summary.md`:168 | 이해 | "backpointer 기반 일관성, optimistic crash consistency" → 두 낱말에 한 줄 풀이를 붙임(블록마다 자기가 속한 inode 를 되가리키는 포인터 · 쓰기를 기다리지 않고 내보내고 트랜잭션 체크섬으로 불일치를 잡는다) | 풀이 없이 나온 원어 낱말 둘. OSTEP 42.4: "an additional back pointer is added to every block … each data block has a reference to the inode to which it belongs" · "issues as many writes to disk as possible by using a generalized form of the transaction checksum". | 고침 |
+| `2-summary.md`:251 | 이해 | "복구 계획(RTO)" → "복구 계획의 목표 복구 시간(RTO)" | 풀이 없이 나온 줄임말. | 고침 |
+
+- 대조해 맞은 것: OSTEP 42.1 의 여섯 경우 · 42.2("trusting the information within the inodes") · 42.3 의 네 단계 · "the disk guarantees that any 512-byte write will either happen or not" · 체크섬 · 원형 로그 · "write the pointed-to object before the object that points to it" · revoke 레코드 · 42.4(Soft Updates · COW 의 "flip the root structure") · 43.5 · 43.6("every 30 seconds or so") · 43.11("clean cold segments sooner and hot segments later") · 43.12(머리 · 꼬리 타임스탬프 · roll forward) · 43.13("concerns over cleaning costs … perhaps limited LFS's initial impact") — ext4 admin guide 의 `data=journal`("will disable delayed allocation and O_DIRECT support") · `data=ordered` · `data=writeback`("stale data exposed … a security exposure") · `commit=`("limits the maximum age of the running transaction … the latest 5 seconds of metadata changes") · `barrier` · `journal_async_commit`("This will enable 'journal_checksum' internally") · `auto_da_alloc` · `errors=remount-ro` — `super.c` 의 `"can't mount with journal_async_commit in data=ordered mode"`(`ext4_load_and_init_journal` · `__ext4_remount` 의 `-EINVAL`) · `"Remounting filesystem read-only"` — `journal.c` 의 `"Aborting journal on device %s.\n"` — LWN 322823(Corbet, 2009-03-11 · "it can still take a minute or so" · "POSIX certainly does not require it") — PostgreSQL `full_page_writes`("unrecoverable data corruption, or silent data corruption" · "only based on the same circumstances recommended for that parameter") · master 의 `invalid page in block %u of relation "%s"` · `page verification failed, calculated checksum %u but expected %u` — e2fsck 의 `" contains a file system with errors"` + `", check forced.\n"` — MySQL 8.4 의 doublewrite 풀이와 Fusion-io 문장 셋(요약 도구로 받음).
+- 다시 돌린 것: `bmap a 0` = 1291 · `freeb 1291` 뒤 `e2fsck -fn` 의 Pass 1 ~ 5 이름과 `Block bitmap differences:  +1291` · 저널 1024블록 — 글과 같다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 24-fsync-and-durability
+
+본 것: `2-summary.md` 295줄 · `1-question.md` 19줄 · `3-answer.md` 76줄 · `4-study.md` 188줄(합 578줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:256 | 이해 | "요구 사항(RPO)" → "요구 사항(RPO — 잃어도 되는 데이터의 한도)" | 풀이 없이 나온 줄임말. | 고침 |
+
+- 대조해 맞은 것: fsync(2) 의 "This includes writing through or flushing a disk cache if present. The call blocks until the device reports that the transfer has completed" · 디렉터리 fsync 문장 · fdatasync 의 `st_atime` · `st_mtime` 과 파일 크기 · `EIO` 의 "Since Linux 4.13 … all file descriptors that might have written the data" 와 "most local filesystems … were open on the file when the error was recorded" · HISTORY 의 "do not know how to flush disk caches" — open(2) 의 `O_DIRECT`("does not give the guarantees of the O_SYNC flag … O_SYNC must be used in addition to O_DIRECT") — sync_file_range(2) 의 "extremely dangerous" · "None of these operations writes out the file's metadata" · "does not flush disk write caches" — rename(2) 의 "atomically replaced" — writeback_cache_control.rst(휘발성 캐시 · "fsync, sync or an unmount" · `REQ_PREFLUSH` · `REQ_FUA`) — sysfs-block 의 `write_cache`("it might not be safe to toggle the setting from "write back" to "write through"") — `extents.c` 의 unwritten → written 변환 뒤 `ext4_update_inode_fsync_trans(handle, inode, 1)` 과 unwritten 할당 때의 `0` · `ext4_jbd2.h` 의 `if (datasync) ei->i_datasync_tid = …` — `lib/errseq.c` 주석(32비트 · 낮은 비트의 오류 코드 · 위쪽의 카운터 · "seen" 플래그) — commit b4678df184b3 의 제목과 `Cc: stable`(v4.16 에는 없고 v4.17 에 들어 있다) — LWN 752063(Corbet, 2018-04-18 · Ts'o 의 USB 풀이 · checkpointer · direct I/O) — wiki "Fsync Errors"("PostgreSQL 12 commit … backpatched to PostgreSQL 11, 10, 9.6, 9.5 and 9.4") — `data_sync_retry`("off, which is the default … PANIC-level error") · `sync.c` 의 `data_sync_elevel(ERROR)` 와 `could not fsync file "%s": %m` — Pillai 외의 초록("vary widely among six popular Linux file systems" · "eleven widely-used systems … 60 vulnerabilities") · Rebello 외의 초록("three Linux file systems (ext4, XFS, Btrfs)" · "pages are always marked clean") — OSTEP 39.7("you also need to fsync() the directory") · 39.8("(usually) implemented as an atomic call with respect to system crashes") — jdk21u `force0`(`md == JNI_FALSE` 면 `fdatasync`) — libuv `uv__fs_fsync` 의 `F_FULLFSYNC` 주석 — Node `fs.writeFileSync` 의 `flush`(v21.0.0 · v20.10.0).
+- 계산을 다시 했다: 1000 ms / 5 ms = 초당 200건 · 2000건이면 10개 · 바꾼 질문의 1000 / 2 = 500건 · 1500 / 500 = 3개.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 25-io-models
+
+본 것: `2-summary.md` 327줄 · `1-question.md` 18줄 · `3-answer.md` 79줄 · `4-study.md` 212줄(합 636줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:124 | 이해 | "poll(2)·select(2)·epoll은 "블로킹 모드로 해도 안 막힐까"를 알려 준다. 정규 파일은 항상 "준비됨"으로 나온다." → 뒤 문장을 "정규 파일은 poll·select에서 항상 "준비됨"으로 나온다(poll(2))."로 | 바로 다음 줄이 "epoll에는 정규 파일을 아예 못 넣는다(`EPERM`)"라서, 앞 문장대로 읽으면 epoll 도 정규 파일을 "준비됨"으로 알리는 것처럼 앞뒤가 어긋난다. poll(2): "poll()ing regular files, block devices, and other files with no reasonable polling semantic always returns instantly as ready to read and write". 다시 돌려 보니 정규 파일의 `poll` 은 바로 `POLLIN`, `epoll_ctl` 은 `EPERM` 이었다. | 고침 |
+| `2-summary.md`:316 | 낡음 | "(작성 시 원 URL 404, 보관본 …)" → "(작성 시 원 URL 404였고 2026-12-23에는 다시 열린다, 보관본 …)" | 원 URL 이 지금은 200 으로 열리고 받은 글의 끝에 "Version: 0.4, 2019-10-15" 가 있다. <https://kernel.dk/io_uring.pdf> | 고침 |
+| `2-summary.md`:68 · 324 | 사실 | Stevens 『UNIX Network Programming』 1권 6.2 "I/O Models" — 글이 스스로 `[?]` 로 둔 곳 | 책 원문을 열지 못했다. `[?]` 를 그대로 두었다. | 확인하지 못함 |
+
+- 대조해 맞은 것: POSIX.1-2024 XBD 3.31 · 3.48 · 3.226 · 3.371 의 번호와 정의문 — read(2) 의 "POSIX.1-2001 allows either error to be returned for this case, and does not require these constants to have the same value" — connect(2) 의 `EINPROGRESS`("UNIX domain sockets failed with EAGAIN instead" · `SO_ERROR`) — open(2) 의 "this flag has no effect for regular files and block devices; that is, I/O operations will (briefly) block when device activity is required" — epoll_ctl(2) 의 `EPERM` — aio(7) 의 "provided in user space by glibc … expensive and scales poorly" — proc_pid_stat(5) 의 "D Waiting in uninterruptible disk sleep" — `sched.h` 의 `TASK_KILLABLE (TASK_WAKEKILL | TASK_UNINTERRUPTIBLE)` — vmstat(8) 의 "b: The number of processes blocked waiting for I/O to complete" — Axboe 의 "it only supports async IO for O_DIRECT (or un-buffered) accesses … For normal (buffered) IO, the interface behaves in a synchronous manner" 와 "if meta data is required to perform IO, the submission will block" — Kernel Newbies 의 "Linux 5.1 … includes io_uring" — libuv ChangeLog 의 1.45.0 "linux: introduce io_uring support" · 1.49.0 "linux: disable SQPOLL io_uring by default" · design 문서의 "run blocking file I/O operations in a thread pool" 과 "is not thread-safe" — Tomcat 의 `maxThreads`("If not specified, this attribute is set to 200") — `Thread.State` 의 RUNNABLE 풀이 — CS:APP 3판 목차의 12.2 — OSTEP 33.5 · 33.6.
+- 다시 돌린 것: 빈 논블로킹 소켓의 `read` 가 `n=-1 errno=11 (Resource temporarily unavailable)` · `EAGAIN` 과 `EWOULDBLOCK` 이 둘 다 11 — 글과 같다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 묶음 05 의 합
+
+- 본 줄: 2,997줄(주제 다섯 × 네 파일).
+- 고친 것: 사실 2 · 질문정답 0 · 낡음 1 · 이해 8 · 문장 0. 제안 1 · 확인하지 못함 1.
+- 질문의 글(`1-question.md`)은 한 글자도 고치지 않았다.
+- 불변식 1 의 기계 확인: 주제 다섯 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 10 · 10 · 9)와 정답 제목 수가 `origin/main` 과 같고, 파일 목록이 같다.
+- 검사: `notes-check.yml` 의 명령 넷 통과(검사기 테스트 335 · 동기화 스크립트 테스트 35 · `check_notes.py --all` 873 PASS / 0 FAIL · `gen_area_readme.py --check`).
+
+### 다른 영역에 알릴 것 (묶음 05)
+
+- 없음(이 묶음에서 고친 사실은 이 영역 안의 글에만 있다).
+
+### 다음 묶음이 알아야 할 것 (묶음 05 뒤)
+
+- 이 묶음의 다섯 주제는 사실이 거의 다 맞았다 — 실험 기록(이미지 · `e2fsck` · `filefrag`)도 다시 돌리면 글자까지 같다. 남은 결함은 풀이 없이 나온 줄임말(RTO · RPO)과 원어 낱말, 출처의 예에서 따라온 번호("블록 5")였다.
+- 한 문장이 도구 여럿을 묶어 말하고 바로 다음 줄이 그 가운데 하나를 예외로 드는 곳(25번의 poll · select · epoll)을 본다.
+- man7.org 는 지금 man-pages 6.20 이다. 글이 판 번호를 적은 곳(21번의 6.19)은 같은 문장이 지금 판에도 있는지만 견주면 된다. kernel.dk 의 io_uring 글은 원 URL 이 다시 열린다.
