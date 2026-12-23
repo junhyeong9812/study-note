@@ -60,7 +60,7 @@
 ```
 
 - *멱등 쓰기*: 같은 쓰기를 두 번 해도 한 번과 같게 만드는 방법. 예: 원천 행 ID에 유일 제약 + `ON CONFLICT DO NOTHING`, 결과를 덮어쓰는 `UPSERT`.
-- 체크포인트는 **속도**(다시 읽지 않음)를, 멱등 쓰기는 **정확성**(다시 써도 같음)을 준다. 외부 호출처럼 트랜잭션에 묶이지 않는 부수효과가 있으면 둘 다 필요하다. 외부 호출 쪽 멱등 키는 [13-idempotency](../13-idempotency/2-summary.md) 참고.
+- 체크포인트는 **속도**(다시 읽지 않음)를, 멱등 쓰기는 **정확성**(다시 써도 같음)을 준다. 외부 호출처럼 트랜잭션에 묶이지 않는 부수효과가 있으면 둘 다 필요하다. 외부 호출에는 행마다 멱등 키(예: 정산일 + 원천 ID)를 실어 상대가 두 번째 요청을 무시하게 한다. 상대가 멱등 키를 받지 않으면 "요청함" 기록을 먼저 남기고, 결과를 상대의 기록과 맞춰 보는(대사) 경로를 둔다. 자세한 것은 [13-idempotency](../13-idempotency/2-summary.md) 참고.
 
 ### 3. 실행 이력 — 잡 저장소와 상태 기계
 
@@ -252,7 +252,7 @@ Step settle(JobRepository repo, PlatformTransactionManager tx,
 }
 ```
 
-- 스킵 정책 클래스는 Spring Batch 문서 "Configuring Skip Logic"의 예 그대로다. 6.x에서 패키지가 `org.springframework.batch.infrastructure.*`로 옮겨졌다(같은 문서 XML 예의 클래스 이름).
+- 스킵 정책 클래스는 Spring Batch 문서 "Configuring Skip Logic"의 예 그대로다. 이 클래스의 패키지는 `org.springframework.batch.core.step.skip`이다(v6.0.5 소스). 6.x에서 `org.springframework.batch.infrastructure.*`로 옮겨진 것은 `spring-batch-infrastructure` 모듈의 클래스다. 리더·라이터가 든 `item`과 `repeat`·`support` 등이다(6.0 마이그레이션 안내. 같은 문서 XML 예의 `…infrastructure.item.file.FlatFileParseException`).
 - 커서 리더는 OFFSET 대신 키 기준 페이지를 쓰는 리더를 고른다. 정렬 키를 유일 키로 둔다.
 
 ### 3. 쿠버네티스 CronJob
@@ -275,8 +275,8 @@ spec:
 
 - 쿠버네티스 문서 "CronJob"의 규칙:
   - `concurrencyPolicy` 기본은 `Allow`다. `Forbid`는 앞 실행이 안 끝났으면 새 실행을 건너뛴다. `Replace`는 앞 실행을 새 실행으로 바꾼다.
-  - `startingDeadlineSeconds`를 두지 않으면 마감이 없다. 문서는 놓친 회차가 100번을 넘으면 잡을 시작하지 않고 오류를 남긴다고 적는다("too many missed start times").
-    - 단, 컨트롤러 소스(v2, v1.34.0·master `pkg/controller/cronjob/utils.go` `nextScheduleTime`)는 다르다. `TooManyMissedTimes` 경고 이벤트와 로그만 남기고 가장 최근 회차를 그대로 돌려준다. 그 회차는 마감·`concurrencyPolicy` 검사를 거쳐 시작될 수 있다. 문서와 구현이 다르므로 이벤트를 보고 판단한다.
+  - `startingDeadlineSeconds`를 두지 않으면 마감이 없다. 문서는 놓친 회차가 100번을 넘으면 `TooManyMissedTimes` 경고 이벤트("too many missed start times")를 남기고, 가장 최근에 놓친 회차 하나는 그래도 시작한다고 적는다. 그보다 앞서 놓친 회차들은 시작하지 않는다(2026-12-23 다시 확인).
+    - 컨트롤러 소스(v2, v1.34.0·master `pkg/controller/cronjob/utils.go` `nextScheduleTime`)도 같다. `TooManyMissedTimes` 경고 이벤트와 로그만 남기고 가장 최근 회차를 그대로 돌려준다. 그 회차는 마감·`concurrencyPolicy` 검사를 거쳐 시작될 수 있다. 2026-10-31에 고쳐지기 전의 문서는 "잡을 시작하지 않고 오류를 남긴다"고 적어 구현과 달랐다. 옛 문서를 옮긴 글을 보면 이벤트로 확인한다.
   - 컨트롤러는 10초마다 확인하므로 `startingDeadlineSeconds`를 10초 미만으로 두면 스케줄되지 않을 수 있다.
   - 문서는 잡이 "적어도 한 번" 실행된다고 적는다(마감이 넉넉하고 `Allow`일 때). 같은 문서는 회차 하나에 잡이 둘 생기거나 하나도 안 생기는 경우가 있다며 "Jobs ... should be idempotent"라고 적는다.
 
@@ -359,7 +359,7 @@ kubectl get jobs -l <selector> --sort-by=.status.startTime   # 같은 회차 잡
 - 문서·소스
   - Spring Batch 6.0 문서: "Configuring a Step for Restart"(startLimit·allowStartIfComplete), "Configuring Skip Logic"(11번째 스킵에서 실패), "Controlling Step Flow"(COMPLETED WITH SKIPS 리스너), "ItemStream"(update는 커밋 전), "The Domain Language of Batch"(JobInstance = Job + 식별 파라미터, ExecutionContext는 커밋마다 저장), "Advanced Metadata Usage"(STARTED 고착·recover·ABANDONED·JobExecutionShutdownHook 6.0+) <https://docs.spring.io/spring-batch/reference/>
   - spring-batch 소스 v6.0.5 태그: `JobExecutionShutdownHook.java`(stop 한 번 부르고 반환), `JobOperator.java`(stop javadoc: 폴링으로만 확인), `SimpleJobOperator.java`(STOPPING + endTime), `SimpleJobRepository.java`(STOPPING → STOPPED 승격), `TaskExecutorJobLauncher.java`(COMPLETED·ABANDONED 거절), `LimitCheckingExceptionHierarchySkipPolicy.java`(`skipLimit > 0`)
-  - Kubernetes 문서 "CronJob"(concurrencyPolicy·startingDeadlineSeconds·100회 누락·timeZone). 100회 누락은 소스 `utils.go` `nextScheduleTime`(v1.34.0·master)과 다르다 — 경고 이벤트만 <https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/>
+  - Kubernetes 문서 "CronJob"(concurrencyPolicy·startingDeadlineSeconds·100회 누락·timeZone). 100회 누락은 경고 이벤트를 남기고 가장 최근 회차 하나를 시작한다 — 소스 `utils.go` `nextScheduleTime`(v1.34.0·master)과 같다. 2026-10-31 전의 문서는 "시작하지 않는다"고 적었다 <https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/>
   - kubernetes `pkg/controller/cronjob/utils.go`(robfig/cron/v3 import), `go.mod`(v3.0.1)
   - robfig/cron `doc.go`("leap-ahead transitions will not be run"), `spec.go`(`Next`) <https://github.com/robfig/cron>
   - cron(8) man page(cronie — DST 3시간 미만 처리) <https://man7.org/linux/man-pages/man8/cron.8.html>

@@ -46,7 +46,7 @@
 |---|---|---|
 | 모양 | 힙은 평평, RSS만 우상향 | 종료가 매번 유예 시간(Docker 10초·K8s 30초)을 꽉 채움, SIGTERM 수신 로그 없음 |
 | 원인 | 힙 밖 누수(direct buffer·스레드 스택·metaspace·native) | 셸 형식 CMD로 `sh`가 PID 1 → SIGTERM 미전달, 또는 유예 < 드레이닝 기한 |
-| 대처 | NMT diff로 영역 좁히기, `MaxDirectMemorySize`를 컨테이너 한도 안쪽으로(커널 kill → JVM 예외로) | exec 형식 ENTRYPOINT·`exec java`·`--init`, 유예를 전파 대기 + 드레이닝 + 정리에서 역산 |
+| 대처 | NMT diff로 영역 좁히기, `MaxDirectMemorySize`를 컨테이너 한도 안쪽으로(커널 kill → JVM 예외로) | exec 형식 ENTRYPOINT·`exec java`(`--init`만으로는 `sh` 아래의 앱에 신호가 닿지 않음), 유예를 전파 대기 + 드레이닝 + 정리에서 역산 |
 | leaf | [37-2](../37-memory-leak-and-heap-analysis/2-summary.md) | [14-2](../14-graceful-shutdown/2-summary.md) · [14-4](../14-graceful-shutdown/2-summary.md) |
 
 - 힙만 늘리는 것은 앞 경우를 악화시킬 수 있다. 컨테이너 한도 안에서 힙 밖에 남은 자리가 줄어든다.

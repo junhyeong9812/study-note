@@ -5,7 +5,7 @@
 ### 1. 도달 가능성
 
 - GC는 루트에서 강한 참조를 따라 **닿지 않는** 객체만 회수한다(약한 참조로만 닿으면 회수될 수 있다). 더 쓰지 않아도 강한 참조로 닿기만 하면 남는다. 누수 = 닿지만 쓰지 않는 객체.
-- GC 루트 예(MAT 분류): static 필드를 가진 시스템 클래스(System Class), 실행 중인 스레드(Thread), 스택의 지역 변수(Java Local), JNI 전역 참조(JNI Global), 동기화 중인 모니터(Busy Monitor).
+- GC 루트 예(MAT 분류): 부트스트랩·시스템 클래스로더가 올린 클래스(System Class — 그 클래스의 static 필드가 가리키는 객체가 여기서 닿는다), 실행 중인 스레드(Thread), 스택의 지역 변수(Java Local), JNI 전역 참조(JNI Global), 동기화 중인 모니터(Busy Monitor).
 
 ### 2. 바닥선
 

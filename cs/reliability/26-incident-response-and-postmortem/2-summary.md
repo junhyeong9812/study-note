@@ -61,7 +61,7 @@ SRE Workbook 9장의 GKE 사례(유럽 존에서 클러스터 생성 실패)는 
 
 - *일반 완화*: 원인을 완전히 이해하기 전에 첫 대응자가 쓸 수 있는 **무딘 도구**. 배포와 상관이 보이면 롤백, 한 지역에 몰려 있으면 그 지역을 빼기.
 - 원문 요지: "완화하려면 세부를 다 알 필요가 없다. 원인이 **어디에** 있는지만 알면 된다."
-- 무딘 도구라 다른 방해를 낳을 수 있다(원문도 그렇게 적는다). 그래서 **사고 전에** 만들어 두고 연습한다.
+- 무딘 도구라 정밀한 수정보다 영향이 넓을 수 있고, 다른 방해를 낳을 수 있다(원문도 그렇게 적는다). 그래서 **사고 전에** 만들어 두고 연습한다.
 
 ### 3. 역할 — 재귀적으로 나눈다
 
@@ -134,7 +134,7 @@ t= 5251ms [deploy] v1으로 롤백 완료
 - 출력의 "완화까지"는 **배포(고장)→롤백**이다. 위 시간축 그림의 TTM(탐지→완화)으로 다시 재면 501ms(1871−1370)와 4003ms(5251−1248)다.
 - 관찰 1: 실패 요청 수는 **완화까지 걸린 시간에 비례**했다. 3회 실행에서 완화 먼저 4~5건, 원인 먼저 25건이었다.
 - 관찰 2: 프로브 총수가 다른 것(67 vs 152)은 실행 길이가 달라서다(완화 먼저 쪽이 일찍 끝난다). 비교할 것은 실패 수다.
-- 관찰 3: TTD는 실행마다 46~378ms로 흔들렸다(집필 3회 + 재실행 3회). 1초 창 안의 요청 수(약 17~20건)에 따라 실패 1건만으로 5%를 넘느냐가 갈리기 때문이다. 탐지 규칙도 TTM의 일부다.
+- 관찰 3: TTD는 실행마다 46~378ms로 흔들렸다(집필 3회 + 재실행 3회). 1초 창 안의 요청 수(약 17~20건)에 따라 실패 1건만으로 5%를 넘느냐가 갈리기 때문이다. 탐지 규칙도 피해 구간(TTD + TTM)의 길이를 정한다.
 - 해석: 이 실험은 "롤백이 원인을 몰라도 피해를 멈춘다"는 구조를 보인다. 실제 배수(4초 vs 0.5초)는 시나리오 값이라 일반화하지 않는다.
 
 ### 7. 비난 없는 포스트모템
@@ -167,7 +167,7 @@ t= 5251ms [deploy] v1으로 롤백 완료
 ## 쓰이는 자료구조·알고리즘
 
 - **타임라인 = 시각순 병합 로그** — 배포 기록·경보·채팅·지표 변화는 각자 시각순이다. 하나로 합치는 것은 정렬된 리스트 k개의 병합이다. 최소 힙으로 머리만 비교하면 전체 N줄을 O(N log k)에 합친다 → [data-structure/07-heap](../../data-structure/07-heap/2-summary.md).
-  - 주의: 서로 다른 기계의 시각을 합친다. 시계가 어긋나면 순서가 뒤집힌다 → [distributed/04-physical-clocks-and-ntp](../../distributed/04-physical-clocks-and-ntp/2-summary.md). 타임라인에는 "어느 시계 기준인가"(UTC·출처)를 적는다.
+  - 주의: 서로 다른 기계의 시각을 합친다. 시계가 어긋나면 순서가 뒤집힌다 → [distributed/04-physical-clocks-and-ntp](../../distributed/04-physical-clocks-and-ntp/2-summary.md). 타임라인에는 "어느 시계 기준인가"(UTC·출처)를 적고, 몇 초 차이의 순서는 단정하지 않는다.
 - **슬라이딩 윈도 집계** — 실험의 경보 규칙(최근 1초 실패율)은 덱으로 만든 시간 창이다. 번 레이트 경보의 바탕 → [02-slo-sli-error-budget](../02-slo-sli-error-budget/2-summary.md).
 - **역할 계층 = 트리** — IC 아래 OL·CL, 그 아래 하위 사고. 위임하지 않은 역할은 부모(IC)가 가진다.
 - **상태 기계** — 사고 상태(선언 → 완화 → 해결 → 포스트모템 → 종료)와 포스트모템 상태(PagerDuty: Draft → In Review → Reviewed → Closed).
@@ -285,7 +285,7 @@ sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
 
 - 선행
   - [43-alerting-and-on-call](../43-alerting-and-on-call/2-summary.md) — 증상 기반 경보·온콜(사고의 입구)
-  - [02-slo-sli-error-budget](../02-slo-sli-error-budget/2-summary.md) — "사용자 가시 저하"의 베이스라인
+  - [02-slo-sli-error-budget](../02-slo-sli-error-budget/2-summary.md) — "사용자 가시 저하"를 가르는 기준(SLO)
 - 후속·연결
   - [44-runbooks-and-operational-readiness](../44-runbooks-and-operational-readiness/2-summary.md) — 경보마다 런북, 출시 전 PRR
   - [45-chaos-and-resilience-testing](../45-chaos-and-resilience-testing/2-summary.md) — 게임 데이로 사고 대응 연습

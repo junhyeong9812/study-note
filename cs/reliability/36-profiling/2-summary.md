@@ -163,6 +163,7 @@ Hot.light;Hot.mix 13
    - 높다 → CPU 프로파일.
    - 낮은데 느리다 → wall-clock 또는 off-CPU(락·I/O 대기). 락이 의심되면 `lock`.
    - GC가 잦다 → `alloc` 프로파일, 힙 누수는 37.
+   - 전체 평균이 낮아도 스레드 하나·코어 하나만 꽉 찬 것일 수 있다. 코어별·스레드별 사용률(`mpstat -P ALL`, `top -H`)도 본다.
 3. 부하를 **재현한 상태에서** 30~60초(예시) 프로파일한다. 한가한 서버의 프로파일은 정상 시 모습일 뿐이다.
 4. 넓은 꼭대기부터 본다. 고친 뒤 **같은 조건으로 다시** 잰다(20: 한 가지만 바꾸기).
 
@@ -181,6 +182,7 @@ asprof -e alloc --alloc 512k -d 30 -f /tmp/alloc.html <pid>
 asprof -e ctimer -d 30 -f /tmp/cpu.html <pid>
 # JDK 내장 JFR로 같은 시간대 기록(GC·락·I/O 이벤트까지)
 jcmd <pid> JFR.start duration=60s filename=/tmp/rec.jfr
+jcmd <pid> Thread.print     # 지금 이 순간 모든 스레드의 스택(스냅숏) — wall·lock 프로파일이 가리킨 대기 지점을 한 번 더 확인
 ```
 
 - 컨테이너 안 프로파일: Docker 기본 seccomp가 `perf_event_open`을 막는다. 문서의 선택지는 seccomp 완화(+`SYS_ADMIN`), `--fdtransfer`, 또는 `ctimer`(async-profiler "Profiling In Container").
@@ -212,7 +214,10 @@ finally { p.execute("stop"); }
 - 현상: 프로파일러가 지목한 작은 메서드(`setResult` 같은)를 고쳤는데 아무것도 안 바뀐다.
 - 보이는 형태: 맨 위 프레임이 루프를 가진 함수가 아니라 그 **호출자**나 바로 다음 호출. 위 실험에서 `mix` 대신 `heavy`/`light`가 맨 위에 찍히고 비율이 4.9~8.5:1로 부풀었다(실행마다 다르다).
 - 원인: 세이프포인트에서만 스택을 찍는 샘플러(JVMTI 기반 JVisualVM 류 — Wakart 2016-02, 실험의 `Thread.getStackTrace` 샘플러).
-- 대처: 세이프포인트 밖에서 찍는 프로파일러(async-profiler)를 쓴다. 세이프포인트 밖에서 찍는 다른 프로파일러 — AsyncGetCallTrace 기반 프로파일러, 그리고 AGCT가 아닌 자체 샘플러(스레드를 잠깐 멈추고 `JfrGetCallTrace`로 스택을 읽음 — JDK 21 소스 `jfrThreadSampler.cpp`)를 쓰는 JFR(JMC) — 도 `-XX:+UnlockDiagnosticVMOptions -XX:+DebugNonSafepoints`가 꺼져 있으면 디버그 정보 해상도(PC → 바이트코드 위치 변환) 때문에 위치가 흐려진다 — Wakart 2016-06 후속 글은 이것이 세이프포인트 편향과는 다른 문제라고 적는다. JDK 21에서는 JFR을 켜도 이 플래그 기본값은 `false`였다(`-XX:StartFlightRecording -XX:+PrintFlagsFinal`로 확인) [?: JDK 21 JFR에서의 효과 수치는 확인하지 않음].
+- 대처: 세이프포인트 밖에서 찍는 프로파일러(async-profiler)를 쓴다.
+  - 세이프포인트 밖에서 찍는 프로파일러는 더 있다. AsyncGetCallTrace 기반 프로파일러가 그렇고, JFR(JMC)도 그렇다. JFR은 AGCT가 아닌 자체 샘플러를 쓴다(스레드를 잠깐 멈추고 `JfrGetCallTrace`로 스택을 읽음 — JDK 21 소스 `jfrThreadSampler.cpp`).
+  - 이 프로파일러들도 `-XX:+UnlockDiagnosticVMOptions -XX:+DebugNonSafepoints`가 꺼져 있으면 위치가 흐려진다. 디버그 정보의 해상도(PC → 바이트코드 위치 변환)가 거칠기 때문이다. Wakart 2016-06 후속 글은 이것이 세이프포인트 편향과는 다른 문제라고 적는다.
+  - JDK 21에서는 JFR을 켜도 이 플래그 기본값은 `false`였다(`-XX:StartFlightRecording -XX:+PrintFlagsFinal`로 확인) [?: JDK 21 JFR에서의 효과 수치는 확인하지 않음].
 
 ### 3. 컨테이너에서 CPU 프로파일이 안 되거나 커널 시간이 안 보인다
 
