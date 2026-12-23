@@ -1876,3 +1876,9 @@ roadmap.md §출처 전체 — HPBN, Beej, packagecloud 커널 네트워크 스�
 |---|---|---|---|---|---|---|---|
 | 25-ai-symptom-index | 역색인: 응답이 잘림·JSON 파싱 실패, 같은 입력 다른 답, 첫 토큰이 늦음·스트림 멈칫, 429가 안 끝남, 비용 급증, 검색이 엉뚱함·결과 수 부족, 모델 교체 뒤 품질 붕괴, 평가 점수 흔들림, 에이전트 반복, 모델이 문서 속 지시를 따름 | 전체 | — | — | 이 영역 leaf | 필수 | 신규 |
 | 26-ai-incidents | 실사건: Mata v. Avianca(2023 — 생성된 가짜 판례 인용 제재) · Anthropic 응답 품질 저하 3중 버그(2025-08~09 — 문맥 길이 라우팅 오류·TPU 출력 손상·근사 top-k 컴파일러 버그) · Greshake 외 간접 인젝션 시연(2023 — 실제 LLM 통합 앱) · Moffatt v. Air Canada(2024 — 챗봇 오안내 배상) | 25 | — | — | S.D.N.Y. 22-cv-1461 Opinion and Order on Sanctions (2023-06-22) · Anthropic "A postmortem of three recent issues" (2025-09-17) · Greshake 외 2023 · 2024 BCCRT 149 (CRT 공식 결정 페이지, 2024-02-14) | 권장 | 신규 |
+
+### 22.7 로컬 모델 운영 (2026-12-23 더함)
+
+| slug | 요지 | 선행 | ⚠ 깨지면 | 🔧 | 📚 | 등급 | 기존 |
+|---|---|---|---|---|---|---|---|
+| 27-quantization-and-model-formats | 양자화 = 가중치를 "스케일 × 작은 정수"로 줄여 저장. 크기 = 가중치 수 × 가중치당 비트(bpw) ÷ 8, 블록마다의 스케일(`Q4_K` = 4.5 bpw), 등급 이름은 섞음(`Q4_K_M` ≈ 4.89 bpw), GGUF = 메타데이터 + 정렬된 텐서, 손실은 같은 모델의 FP16 대비 ΔPPL·KL로, GPU 서빙 쪽의 GPTQ·AWQ·FP8(W·A 표기). 읽는 자리: 08 뒤, 09 앞 | 03, 08, architecture/03-floating-point-ieee754 | 파일 크기만 보고 등급을 고름 → 가중치가 VRAM을 다 써 KV 캐시 몫이 없어 긴 문맥에서 OOM. 다른 모델·토크나이저의 perplexity와 비교해 선택 → 결론 무의미. 이미 양자화한 파일을 재양자화 → 품질 급락. 같은 등급을 모델을 가리지 않고 재사용 → 1위 토큰이 바뀌는 위치가 늘어 형식이 엄격한 출력이 깨짐 | 균등 격자 반올림(스케일 × 정수), 고정 크기 블록 레코드·비트 패킹, 키-값 메타데이터 + 오프셋 표, 정렬과 mmap(os/14), KL(math/14) | llama.cpp quantize·perplexity README · llama.cpp PR #1684 (k-quants) · GGUF 명세(ggml docs/gguf.md) · safetensors README · vLLM 문서 Quantization · Frantar 외 2022 (GPTQ) · Lin 외 2023 (AWQ) · Micikevicius 외 2022 (FP8) — 확인일 2026-12-23 | 권장 | 신규 (연결: `os/14-mmap-and-page-cache`) |
