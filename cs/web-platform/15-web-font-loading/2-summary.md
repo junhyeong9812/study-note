@@ -49,7 +49,7 @@ CSS Fonts 4 `font-display`(규범)
 | `block` | 짧게(3초 권장) | 무한 | 안 보이다가 도착하면 교체 |
 | `swap` | 아주 짧게(100ms 이하 권장) | 무한 | 바로 대체 폰트, 도착하면 교체 |
 | `fallback` | 아주 짧게(100ms 이하 권장) | 짧게(3초 권장) | 3초 안에 오면 교체, 아니면 대체 폰트 고정 |
-| `optional` | — | — | 첫 페인트에 "즉시" 쓸 수 있으면 쓰고, 아니면 block·swap이 다 끝난 것으로 취급. 페이지 레이아웃을 "튀게" 하면 안 된다 |
+| `optional` | — | — | 첫 페인트에 "즉시" 쓸 수 있으면 쓰고, 아니면 block·swap이 다 끝난 것으로 취급. 페이지 레이아웃을 "튀게" 하면 안 된다. 한 번 대체 폰트로 그린 글자는 그 페이지가 끝날 때까지 이 폰트로 바꾸지 않는다 |
 
 - 명세는 "UA가 조금 다른 시간이나 더 정교한 동작을 쓸 수 있다"고 허용한다. 그래서 실제 값은 브라우저 구현을 봐야 한다.
 - Chromium 구현(소스 `third_party/blink/renderer/core/loader/resource/font_resource.cc`, `.../css/remote_font_face_source.cc`, main 브랜치 2026-10-04 조회)
