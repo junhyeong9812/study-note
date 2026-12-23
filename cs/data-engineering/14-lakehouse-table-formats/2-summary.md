@@ -89,7 +89,7 @@ SELECT * FROM prod.db.orders TIMESTAMP AS OF '2026-09-30 23:59:59';
 SELECT * FROM prod.db.orders VERSION AS OF 10963874102873;      -- 스냅샷 ID, 또는 브랜치·태그 이름
 ```
 
-- 시각 기준 조회는 `snapshot-log`로 그 시각 직전 스냅샷을 찾는다. 해당 스냅샷이 없으면 "정보가 부족하다는 오류를 내야 한다"(Spec Appendix F "Point in Time Reads").
+- 시각 기준 조회는 `snapshot-log`로 그 시각 직전 스냅샷을 찾는다. 그 시각 이전의 스냅샷이 없거나 `snapshot-log`(선택 필드)가 비어 있으면 "빠진 메타데이터가 무엇인지 알려 주는 오류 메시지를 내야 한다"(Spec Appendix F "Point in Time Reads" — "should raise an informative error message about the missing metadata").
 - 태그·브랜치로 참조된 스냅샷은 만료되지 않는다. 브랜치·태그 자체도 기본으로 만료되지 않는다 — `history.expire.max-ref-age-ms`(기본 `Long.MAX_VALUE`)를 줄이면 main 외의 참조도 만료될 수 있다(Iceberg Spark Procedures `expire_snapshots`, Configuration).
 
 ### 4. 만료·고아 파일·compaction — MVCC의 VACUUM에 해당
@@ -271,7 +271,7 @@ CALL prod.system.remove_orphan_files(table => 'db.orders');
 ### 3. 만료 후 time travel 쿼리 실패
 
 - **현상**: "9월 말 기준으로 다시 뽑아 달라"는 감사 요청에 `TIMESTAMP AS OF` 쿼리가 실패한다.
-- **보이는 형태**: 스냅샷이 없다는 오류. 모형 실험 C의 "메타데이터에 없는 스냅샷". 명세는 해당 시각 이전 스냅샷이 없으면 정보가 부족하다는 오류를 내라고 한다.
+- **보이는 형태**: 스냅샷이 없다는 오류. 모형 실험 C의 "메타데이터에 없는 스냅샷". 명세는 해당 시각 이전 스냅샷이 없으면 빠진 메타데이터를 알려 주는 오류 메시지를 내라고 한다.
 - **원인**: 만료 정책(예: 5일)이 업무의 재현 요구(월말 마감)보다 짧다.
 - **대처**: 재현해야 하는 시점은 태그로 고정한다(브랜치·태그는 기본으로 만료되지 않는다). 장기 보존이 필요한 숫자는 time travel에 기대지 말고 별도 스냅샷 테이블로 남긴다([database/50-temporal-and-bitemporal-tables](../../database/50-temporal-and-bitemporal-tables/2-summary.md)).
 

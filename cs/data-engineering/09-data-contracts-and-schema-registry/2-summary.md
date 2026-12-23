@@ -134,7 +134,7 @@ Confluent 문서의 Avro 규칙표(변경 → 허용 여부. "optional" = 기본
 | 스칼라 타입 좁히기 | | ✔ | |
 
 - 같은 표의 Protobuf 열은 다르다. 예를 들어 Protobuf는 스칼라 타입 넓히기·좁히기가 세 모드 모두 ✔이고, 필수 필드 추가·삭제는 셋 다 빈칸이다. 포맷마다 규칙이 다르므로 Avro 규칙을 일반 원리로 옮기지 않는다.
-- JSON Schema는 `compatibilityPolicy`(lenient·strict)와 `additionalProperties`(열림·닫힘)에 따라 표가 또 달라진다(같은 문서).
+- JSON Schema는 `compatibilityPolicy`(lenient·strict)와 `additionalProperties`(열림·닫힘)에 따라 표가 또 달라진다(같은 문서). 2026-12-23에 본 8.4 문서에는 셋째 정책 `LOGICAL`도 있다. JSON Schema에는 strict 규칙을 쓰고, 세 포맷 모두에 Flink·Iceberg가 스키마를 SQL로 옮기는 방식에 바탕을 둔 검사를 더한다.
 
 ### 실험: 필드 집합 비교로 판정하기 (모형)
 
@@ -214,7 +214,7 @@ v3 소비자가 v1 레코드를 재생 -> 실패: missing required field region
   - 생산자 코드가 바뀌면 운영 중에 새 스키마가 등록되는 경로가 생긴다. 그래서 등록을 CI로 옮기고 운영 직렬화기는 등록하지 않게 하는 설계를 쓰기도 한다(해석).
 - ④ 브로커 쪽 스키마 ID 검증(Broker-Side Schema ID Validation)은 Confluent Cloud·Confluent Platform(Confluent Server) 기능이다. 토픽 설정 `confluent.value.schema.validation=true`로 켠다(Confluent "Schema Validation" 문서). 같은 계열 문서는 키·값이 null인 메시지는 이 검증을 통과한다고 적는다.
   - Apache Kafka 4.1의 토픽 설정 목록(`TopicConfig.java`)에는 스키마 관련 설정이 없다. 오픈소스 Kafka 브로커만으로는 이 검증이 없다.
-- ⑤⑥ 뒷단: 레지스트리 밖으로 들어오는 데이터(JSON 파일, DB 추출, SaaS API)에는 이것밖에 없다. 실험 2가 이 경우다.
+- ⑤⑥ 뒷단: 레지스트리 밖으로 들어오는 데이터(JSON 파일, DB 추출, SaaS API)에는 이것밖에 없다. 바로 아래 실험(이름 바뀐 필드가 하류에서 NULL이 된다)이 이 경우다.
 
 ### 실험: 이름 바뀐 필드가 하류에서 NULL이 된다 (PostgreSQL 17)
 
@@ -402,7 +402,7 @@ curl -s -X POST -H 'Content-Type: application/vnd.schemaregistry.v1+json' \
   - [15-data-mesh-and-data-products](../15-data-mesh-and-data-products/2-summary.md) — 계약을 데이터 제품의 인터페이스로
   - [api-design/07-versioning-and-compatibility](../../api-design/07-versioning-and-compatibility/2-summary.md), [database/26-schema-migration](../../database/26-schema-migration/2-summary.md)(expand/contract), [distributed/22-event-sourcing](../../distributed/22-event-sourcing/2-summary.md)(옛 이벤트 버전 다루기), [distributed/17-queues-logs-and-delivery-semantics](../../distributed/17-queues-logs-and-delivery-semantics/2-summary.md)
 - 근거
-  - Confluent "Schema Evolution and Compatibility for Schema Registry on Confluent Platform"(문서 표기 Confluent Platform 8.3, 2026-10-07 열람) — 호환성 유형 정의, 기본 BACKWARD·비transitive, Avro/Protobuf/JSON Schema 규칙표, 업그레이드 순서, Protobuf BACKWARD_TRANSITIVE 권장 <https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html>
+  - Confluent "Schema Evolution and Compatibility for Schema Registry on Confluent Platform"(쓸 때 문서 표기 Confluent Platform 8.3, 2026-10-07 열람. 2026-12-23에 8.4 문서에서 아래 항목을 다시 확인) — 호환성 유형 정의, 기본 BACKWARD·비transitive, Avro/Protobuf/JSON Schema 규칙표, 업그레이드 순서, Protobuf BACKWARD_TRANSITIVE 권장 <https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html>
   - Confluent "Schema Registry API Reference" — `GET /config/{subject}`(`defaultToGlobal`), `POST /compatibility/subjects/{subject}/versions`(등록과 같은 검사)·`.../versions/{version}`(`is_compatible`·`verbose`), 등록 409 <https://docs.confluent.io/platform/current/schema-registry/develop/api.html>
   - Confluent "Formats, Serializers, and Deserializers" — wire format(0번 바이트·4바이트 ID·빅엔디언), 8.1.1 헤더 GUID, `TopicNameStrategy`, `auto.register.schemas`·`use.latest.version` <https://docs.confluent.io/platform/current/schema-registry/fundamentals/serdes-develop/index.html>
   - Bitol ODCS v3.2.0 — 절 구성, Data Quality 라이브러리 지표, 전체 예제 파일(`slaProperties`·`team`·`quality`) <https://bitol-io.github.io/open-data-contract-standard/latest/>
