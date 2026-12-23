@@ -114,3 +114,59 @@
 ### 출처 대조
 
 다른 워커가 2026-12-23 에 정리 글 · 정답 글 · 단계 학습의 사실을 불릿과 표의 줄로 세어 204줄(글끼리 되풀이된 것 포함) 대조했다. POSIX.1-2024 와 Issue 7 의 XCU 2장 · Bash Reference Manual(5.3)은 원문을 새로 받았고 이 PC의 `man bash` · `man dash` 를 다시 읽었다. 영문 인용은 모두 원문과 글자가 같았다. 글에 실린 스크립트를 글에서 뽑아 적힌 셸마다 다시 돌려 출력이 같음을 보았고, 소스를 싣지 않은 `e8` · `e11` ~ `e13` 과 바꾼 질문의 답은 같은 내용의 명령을 새로 써서 확인했다. 정리 글에서 고친 것은 일곱이다. (1) 백슬래시의 예외(줄바꿈)가 인용에서 잘려 있어 더했다. (2) "빈 값은 인자 0개"를 빈 결과뿐인 낱말로 좁혔다(`x$e` 는 남는다 — 정답 4번 · 단계 학습도). (3) "인자 여럿을 문자열 변수에 담아 넘길 수 없다"를 빈칸이 든 인자로 좁혔다(`ls -l` 은 된다). (4) 낱말의 수가 "달라지지 않음"이라던 표의 줄을 나누기까지로 좁혔다. (5) `args` 가 찍지 않은 출력도 있어 그 설명을 고쳤다. (6) `"$@"` 말고 bash 의 `"${name[@]}"` 도 예외임을 더했다. (7) 돌린 셸(`e9` · `e10`)과 `LC_ALL=C` 의 범위를 실제에 맞췄다. 단계 학습에서는 셋째 칸이 남긴 걸음을 둘째 칸이 미리 주던 힌트 넷(Q1 · Q2 · Q6 · Q9)과 `find` 가 받는 인자에서 빠진 `.` 을 고쳤다. 남은 약한 곳 — 매개변수 확장의 결과를 다시 확장하지 않는다는 문장은 실행 결과에 기댄다. `e8` · `e11` ~ `e13` 은 글에 소스가 없어 읽는 사람이 그대로 다시 돌릴 수 없다.
+
+## 03-exit-status-and-conditionals — 종료 상태와 조건 (2026-12-23)
+
+### 범위
+
+- 명령이 남기는 종료 상태와 그것으로 길을 고르는 문법: 0 ~ 255 와 `$?`(바로 앞 명령의 것 · 8비트 · 셸이 만드는 126 / 127 / 128 보다 큰 값), 누구의 것이 남는가(파이프라인의 맨 오른쪽 · `!` · 명령 이름 없는 대입과 명령 치환 · `local` / `export` 가 가리는 것), `&&` · `||`(같은 우선순위 · 왼쪽부터 · `A && B || C` 는 `if` 가 아님), `if` · `while` 의 조건 자리(명령 목록 · 실행된 가지가 없으면 0), `[` / `test`(명령 · 인자 수의 규칙 · 글자 비교와 수 비교 · 인용 없는 `<` `>` 는 리디렉션), `[[ … ]]`(나누지 않음 · 오른쪽이 패턴 · `=~` · `-eq` 는 산술식 · 표준 밖), `(( … ))`(값이 0 이 아니면 종료 상태 0).
+- `pipefail` 과 `set -e` 는 07번, 파이프와 리디렉션 자체는 04번, 이식성 전반은 10번의 몫이라 한 줄씩만 두고 넘겼다. `case` 는 02번 주제가 낱말 규칙을 적었고 이 글에서는 다루지 않았다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합 · 새 질문 없음 — 절 하나에 질문 하나가 맞아떨어졌다) · `metadata.md`. 꼴은 01 · 02번 주제와 갈래 README 의 규칙을 따랐다. 갈래 README 의 목록에 03번 줄을 더했다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `issue/` 에서 종료 상태 · 종료 코드 · exit status · `[[ ` · `128 +` · `WEXITSTATUS` · `PIPESTATUS` · `local` 을 찾았다. `&&` / `||` 의 우선순위, `[` 의 인자 수 규칙, `[[` 와 `[` 의 차이를 설명한 글은 없었다.
+- `cs/os/05-fork-exec-wait` 가 종료 코드의 하위 8비트와 "128 + N 은 셸의 관례"를, `cs/os/06-signals` 가 128 + N 과 표준의 "128 보다 큰 값"을 적는다. 커널 쪽 까닭은 다시 쓰지 않고 가리켰고, 이 글에는 셸에서 본 값(44 · 143)과 `kill -l` 만 두었다.
+- `issue/shell/exit-status-semantics` 가 사고 사례로 같은 영역을 다룬다(`| tail` 뒤의 `$?` · 그룹과 순차 명령 · `grep` 0건 · `$((09))` · 훅의 종료 코드 계약 · `PIPESTATUS`). 이 글은 규칙만 쓰고 사례는 카드를 가리켰다. `PIPESTATUS` · `iconv` · `head` 의 절단은 다시 쓰지 않았다.
+- `issue/shell/errexit-ignored-in-condition`(조건 자리에서 `set -e` 가 꺼짐)은 07번 주제에 붙는 카드라 「관련 자료」에 한 줄로만 가리켰다.
+- 01번 주제의 126 · 127, 02번 주제의 "빈 결과는 인자 0개"와 `[ $x = yes ]` 의 오류는 다시 설명하지 않고 절 번호로 가리켰다.
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- POSIX.1-2024(Issue 8) XCU 2장 — 2.4 Reserved Words(`!` · `[[` 의 "unspecified") · 2.5.2(`?`) · 2.8.2 Exit Status for Commands · 2.9.1.3(명령 이름 없는 명령의 종료 상태) · 2.9.2 Pipelines(종료 상태의 표 · `!`) · 2.9.3 Lists(우선순위 · 예 두 줄 · AND / OR 목록) · 2.9.4.1(`((` 의 허락) · 2.9.4.4 ~ 2.9.4.6(`if` · `while` · `until`) · 2.9.5(함수의 종료 상태) · 특수 내장 명령 `exit` · `return`. <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
+- 같은 표준의 유틸리티 `test`(프라이머리 목록 · 인자 수의 알고리즘 · 종료 상태 · `-a` / `-o` / 괄호를 뺀 APPLICATION USAGE · `[[` 를 넣지 않은 RATIONALE) · `false`(1 ~ 125) · `true` · `kill`(`-l exit_status`). <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/test.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/false.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/true.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/kill.html>
+- POSIX.1-2017(Issue 7 · 2018 edition)의 `test` — `-a` · `-o` · 괄호가 `OB XSI` 표시로 남아 있던 것을 확인. <https://pubs.opengroup.org/onlinepubs/9699919799/utilities/test.html>
+- Bash Reference Manual(Edition 5.3 · 2025-05-18) — 절 번호(3.2.5.2 · 3.7.5 · 6.4)와 `[[` · 128+N 의 문장이 5.3 에도 있음을 확인. <https://www.gnu.org/software/bash/manual/bash.html>
+- 이 PC의 `man bash`(GNU Bash 5.2) — EXIT STATUS · `[[ expression ]]` · `((expression))` · CONDITIONAL EXPRESSIONS(`arg1 OP arg2`) · ARITHMETIC EVALUATION(없는 변수는 0) · `test` / `[` 내장 명령 · `local`. 돌린 판의 문장은 여기서 인용했다.
+- 이 PC의 `man dash`(0.5.12) — `test` / `[`(`-a` · `-o` 가 적혀 있고 `[[` · `==` 는 없음).
+- 받아 두었으나 글의 근거로 쓰지 않은 것: POSIX 의 `sh` · `wait` · XCU 1장 · XRAT 의 한 장.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: bash 5.2.21(1)-release · dash 0.5.12-6ubuntu5 · Ubuntu 24.04.5 LTS · `LC_ALL=C`. 스크립트마다 빈 폴더를 새로 만들고 돌렸다.
+- bash · dash · `bash --posix` 셋으로 돌린 것: 종료 상태와 `$?`(`e1`) · 누구의 것이 남나(`e2`) · `&&` / `||`(`e3`) · `if`(`e4`) · `[` 의 인자 수(`e5`) · 비교와 리디렉션(`e7`) · `-a` / `-o`(`e10`).
+- bash · dash 둘로 돌린 것: `/usr/bin/[`(`e6`) · `[[`(`e8` · `e8b`) · `((`(`e9`) · `==`(`e11`) · `set -e` 와 `(( i++ ))`(`e12`) · `readonly` 와 권한 없는 폴더(`e13`) · 단계 학습의 바꾼 질문에 적은 답(`v-variants` · `v2`). bash 문법뿐인 `v-bash`(패턴 · `=~` · `[[ 08 -eq 8 ]]` · `(( n -= 5 ))`)는 bash 로만 돌렸다.
+- 정리 글과 정답 글의 소스 · 출력은 스크립트 파일과 실행 결과를 기계로 끼워 넣었다(손으로 옮겨 적지 않았다). 시그널 실험은 출력에 pid 가 섞이지 않는 SIGTERM 하나만 실었다(SIGKILL 은 137 을 보았으나 bash 의 알림 줄에 pid 가 들어가 뺐다).
+- 돌리지 않은 것: zsh · ksh · busybox sh · bash 5.3 · `LC_ALL=C` 가 아닌 로캘에서의 `<` / `>` 글자 차례 · `[[ =~ ]]` 의 정규식 문법 오류(종료 상태 2 — 매뉴얼의 문장도 글에 싣지 않았다).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `issue/shell/exit-status-semantics/2-summary.md` 의 「핵심 문장」 아래 — "규칙 자체(`$?` · `&&` / `||` · `[` 와 `[[`): `languages/shell/syntax/03-exit-status-and-conditionals`".
+- `cs/os/06-signals/2-summary.md` 의 「종료 코드 128+N」 절 끝 — "셸에서 이 수로 길을 고르는 문법은 `languages/shell/syntax/03-exit-status-and-conditionals`".
+- `cs/os/05-fork-exec-wait/2-summary.md` 의 "bash는 시그널로 죽은 명령을 128 + 시그널 번호로 보여 준다" 줄 아래 — 같은 주제로.
+- `languages/shell/syntax/02-quoting-and-expansion-order/2-summary.md` 의 (8)절 끝 "`[[ … ]]` 안의 규칙은 03번 주제가 다룬다" 와 「어디서 틀리나」 2번 — 03번 폴더로 가는 링크(지금은 글자로만 가리킨다).
+- `languages/shell/syntax/01-command-lookup-path-and-builtins/2-summary.md` 의 (5)절 "종료 상태 전체는 03번 주제가 다루고" — 03번 폴더로 가는 링크.
+
+### 확인하지 못한 것
+
+- `exit 300` 이 44 로 보인 것은 실행 결과다(`sh -c` 의 `sh` 는 이 PC에서 dash). 표준은 255 보다 큰 값의 결과를 대부분 정하지 않는다고 읽었고(`exit`: 256 과, 시그널 종료 상태에 맞지 않는 256 초과는 "unspecified"), 글에는 "0 ~ 255 만 쓴다"로 적었다.
+- `[ 9 < 10 ]`(리디렉션 실패)의 종료 상태가 bash 1 · dash 2 로 갈린 까닭은 매뉴얼에서 찾지 않았다. 실행 결과로만 적었다.
+- `[ "!" -a "" ]` 가 bash 1 · dash 2 인 것, `[ abc == abc ]` 가 dash 에서 오류인 것은 이 PC의 두 판에서 본 것이다. dash 의 더 새 판은 확인하지 않았다.
+- `local` 이 명령 치환의 종료 상태를 가리는 것은 bash 매뉴얼의 `local` 반환 값 문장과 실행 결과에 기댄다. dash 의 매뉴얼에서 같은 문장을 찾지는 않았다. POSIX.1-2024 의 본문에서 `local` 은 "결과를 정하지 않는 명령 이름" 목록에만 나온다고 읽었다(2.9.1.4 의 목록 — 글에는 "표준의 유틸리티가 아니다"로만 적었다).
+- "C 나 Java 의 `&&` 가 `||` 보다 먼저 묶인다"는 견줌은 출처를 열지 않은 일반 지식이다.
+- bash 5.3 은 돌리지 않았다. 웹 매뉴얼(5.3)에서 확인한 것은 `[[` 의 나누지 않음 · 128+N · `arg1 OP arg2` 문장이 남아 있다는 것까지다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0 — 절 이름이 정리 글의 제목과 같은지도 이 함수가 본다) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 영문 인용과 받은 원문의 글자 대조(매뉴얼의 줄 나눔 붙임표 한 곳은 눈으로 확인)는 따로 대조했다.
