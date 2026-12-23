@@ -118,6 +118,12 @@ t48_emp                             emp (기존 · 건드리지 않는다)
 CREATE VIEW v48_high AS SELECT id, name, salary FROM t48_emp WHERE salary >= 400;
 ```
 
+이 표에 아래 문으로 한 행이 더 들어간 뒤다.
+
+```sql
+INSERT INTO v48_high VALUES (5,'eve',700);
+```
+
 ```sql
 INSERT INTO v48_high VALUES (6,'fox',100);   -- v48_high 는 salary >= 400 만 보여 준다
 SELECT * FROM v48_high;

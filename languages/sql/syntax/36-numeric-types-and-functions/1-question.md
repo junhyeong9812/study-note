@@ -8,9 +8,7 @@
 
 대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
 
-MySQL 쪽 조건을 밝혀 둔다 — 이 답은 이 설정에서 나온 것이다.
-
-```text
+MySQL 은 기본 설정이다.text
 div_precision_increment = 4                                                    (기본값)
 ```
 

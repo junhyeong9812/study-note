@@ -53,9 +53,6 @@ WITH RECURSIVE staff AS (...), tree AS (
 
 3. 고리에 `UNION` (예측)
 
-★ **직접 돌려 볼 때는 반드시 안전장치를 먼저 건다** —\
-MySQL 은 `SET SESSION cte_max_recursion_depth = 5;`, PG 는 `SET statement_timeout = '300ms';`.
-
 `cyc` 는 아래와 같다. 계층은 **CTE 안에서** 만든다.
 
 ```sql
@@ -148,16 +145,11 @@ WITH RECURSIVE cyc AS (...), t AS (
 
 7. 깊이 열과 `UNION` 을 같이 쓰면 (왜)
 
-★ **직접 돌려 볼 때는 반드시 안전장치를 먼저 건다** —\
-MySQL 은 `SET SESSION cte_max_recursion_depth = 5;`, PG 는 `SET statement_timeout = '300ms';`.
-
 - 깊이 열을 붙인 질의에서 `UNION` 이 고리를 못 끊는 이유는 무엇인가?
 
 8. `LIMIT` 이 멈춰 주나 (예측)
 
-대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.\
-★ **직접 돌려 볼 때는 반드시 안전장치를 먼저 건다** —\
-MySQL 은 `SET SESSION cte_max_recursion_depth = 5;`, PG 는 `SET statement_timeout = '300ms';`.
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이고, 설정은 둘 다 기본값이다.
 
 ```sql
 -- (A) 바깥 LIMIT

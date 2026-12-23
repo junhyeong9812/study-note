@@ -64,15 +64,8 @@ INSERT INTO t40 VALUES ('2026-02-30');      -- (b) t40 (d DATE)
 
 대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
 
-★ **시간대를 먼저 읽어라 — 이 답은 이 설정에서 나온 것이다.**
-
-```text
-PG     SHOW timezone              ->  Etc/UTC
-MySQL  @@global.time_zone         ->  SYSTEM
-       @@session.time_zone        ->  SYSTEM
-       @@system_time_zone         ->  UTC
-       mysql.time_zone_name 행 수 ->  1795  (시간대 이름표가 적재돼 있다)
-```
+★ **시간대를 먼저 읽어라 — 이 답은 이 설정에서 나온 것이다.**\
+PG 의 시간대는 `Etc/UTC`, MySQL 의 시간대는 `SYSTEM`(서버의 시간대 `UTC`)이다.
 
 ```sql
 -- PG:    (ts timestamptz, dt timestamp)
