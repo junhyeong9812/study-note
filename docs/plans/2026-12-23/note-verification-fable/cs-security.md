@@ -346,7 +346,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:164 | 사실 | "쿠키 자체는 `SameSite=None; Secure`여야 교차 사이트에 실린다" 뒤에 한 문장 — 제3자 쿠키를 막는 브라우저(Safari 의 기본 설정 등)에서는 그렇게 해도 실리지 않는다 | 이 속성은 필요한 조건이지 넉넉한 조건이 아니다 — WebKit: "Cookies for cross-site resources are now blocked by default across the board." <https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/> (`20` 의 묶음 04 고침과 같은 근거) | 고침 |
-| `2-summary.md`:15 | 문장 | "`http`·`https` 같은 URL 기준이다" → "이 세 요소로 출처가 정해지는 것은 `http`·`https`처럼 호스트가 있는 URL이다" | 무엇의 기준인지가 빠진 문장 — RFC 6454 §4 는 이름 권한(호스트)이 없는 URI 에 고유 식별자를 준다 <https://www.rfc-editor.org/rfc/rfc6454> | 고침 |
+| `2-summary.md`:15 | 문장 | "`http`·`https` 같은 URL 기준이다" → "이 세 요소로 출처가 정해지는 것은 `http`·`https` 같은 URL이다" | 무엇의 기준인지가 빠진 문장 — RFC 6454 §4 는 이름 권한(호스트)이 없는 URI 뿐 아니라 구현이 지원하지 않는 스킴에도 고유 식별자를 주고 `file` 은 구현에 맡긴다. 그래서 처음 고친 "호스트가 있는 URL"은 넓어 뺐다(Node 의 `new URL("foo://a.b/x").origin` 은 `null`) <https://www.rfc-editor.org/rfc/rfc6454> | 고침 |
 | `2-summary.md`:209 | 구조 | 실험 목록의 "코드: `scratchpad/…`" 줄을 지우는 안(`19` · `20` 과 같은 제안) | 저장소에 없는 자리 | 제안 |
 
 대조해 맞은 것: WHATWG Fetch(2026-12-23 받음) — credentials mode "Unless stated otherwise, it is "same-origin"" · "If max-age is failure or null, then set max-age to 5" · 그 다음 줄의 "imposed limit"(브라우저마다의 상한) · CORS-preflight cache 는 오늘도 §4.9 이고 항목이 (network partition key · origin · URL · max-age · credentials · method · header name) · preflight 는 "ok status"(200 ~ 299)여야 한다 <https://fetch.spec.whatwg.org/> / Spring Framework 문서의 "Wildcards are not authorized in allowedOrigins, but alternatively the allowedOriginPatterns property may be used" <https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html> / RFC 6454 §4. 실험 출력과 풀이 · 정답 2 · 4 · 5 · 6 이 서로 맞는다.
@@ -400,7 +400,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:70 | 이해 | "…(실험, 같은 환경, 2026-10-07). 재현 설치(§1)의 "같은 입력 → 같은 바이트"를 깨는 바꿔치기(④의 일부)를 잡는다." → 마지막 문장 앞에 "어느 쪽이든 integrity 대조는" | 주어가 없어 무엇이 잡는다는 것인지 알 수 없었다. 다시 돌린 실험에서 빈 캐시는 `EINTEGRITY`, 같은 캐시는 옛 바이트 설치 — 두 경우 모두 바꾼 내용은 설치되지 않았다 | 고침 |
+| `2-summary.md`:70 | 이해 | "…(실험, 같은 환경, 2026-10-07). 재현 설치(§1)의 "같은 입력 → 같은 바이트"를 깨는 바꿔치기(④의 일부)를 잡는다." → 마지막 문장을 "어느 쪽이든 락파일의 integrity 해시는 … 바꿔치기(④의 일부)가 설치되지 않게 한다"로 | 주어가 없어 무엇이 잡는다는 것인지 알 수 없었다. 다시 돌린 실험에서 빈 캐시는 `EINTEGRITY`, 같은 캐시는 옛 바이트 설치 — 두 경우 모두 바꾼 내용은 설치되지 않았다. 같은 캐시에서는 경보가 없었으므로 "잡는다"가 아니라 "설치되지 않게 한다"로 적었다 | 고침 |
 | `2-summary.md`:104 | 문장 | "Trillian — "Verifiable Data Structures" 백서(…)를 구현한 **머클 트리** 기반(…)." → "Trillian은 … 구현한 **머클 트리** 기반 로그다(…)." | 서술어가 없는 명사 토막 | 고침 |
 | `2-summary.md`:105 | 낡음 | "(SLSA v1.0 Build track)" 뒤에 — 2026-12-23 의 최신 판은 v1.2 이고 아래 L1 ~ L3 의 풀이에 옮긴 문장은 v1.2 에도 그대로 있다 | `https://slsa.dev/spec/` 가 `v1.2/` 로 넘어간다. v1.2 "Build track basics" 에 "but is trivial to bypass or forge" · "requires an explicit "attack"" · "vulnerability that is beyond the capabilities of most adversaries" 가 그대로 있다 <https://slsa.dev/spec/v1.2/build-track-basics> | 고침 |
 | `2-summary.md`:27 · 123 · 251, `3-answer.md`:51 | 사실 | GAO-18-559 에서 옮긴 것(1억 4,550만 명 · 2017-03-10 · 05-13 · 약 76일 · 약 10개월 · 수신자 목록 · "the scan did not detect the vulnerability on the online dispute portal") | GAO 의 쪽과 PDF 가 이 PC 의 요청에 403 을 냈다(govinfo 의 주소도 PDF 를 주지 않았다) — 원문을 열지 못했다 | 확인하지 못함 |
