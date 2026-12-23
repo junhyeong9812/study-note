@@ -188,3 +188,89 @@
 - 되풀이되는 꼴 하나 더: 질문이 두 가지를 묻는데 뒤 절반의 답이 정답에만 있다(07 의 질문 4 · 08 의 질문 4 · 09 의 질문 2). 질문을 "~ 은? ~ 은?"으로 쪼개 조각마다 정리 글의 줄을 찾는다.
 - 판 번호 없는 Spring 문서 주소(`docs.spring.io/…/reference/…` · `docs/current/javadoc-api`)는 지금 Spring Framework 7.1.1 · Spring Data 4.2.1 · Spring Security 7.2.1 을 낸다. 글이 "4.1 문서" · "7.1 문서" · "Javadoc(6.2)"처럼 판을 적은 곳은 옮긴 문장이 지금 판에도 있는지 대조하고 근거 줄에 그 사실을 적는다.
 - Evans 2003년 책 · Vernon 『IDDD』 본문은 목차(InformIT · Pearson 견본 PDF)까지만 열린다. Vernon 1장은 InformIT 발췌로, "Effective Aggregate Design"은 받아 둔 PDF 로 대조된다.
+
+## 묶음 03 (11 ~ 15)
+
+- 기준: 묶음 02 의 끝 f18b8bf9(`origin/main` a6b11ef7 위) · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과 · 생성 문서 비교 통과.
+- 이 다섯 주제에도 `4-study.md` 가 없어 세 파일만 봤다.
+- 실험: JDK 21 · PostgreSQL 17.11 실험은 그대로 다시 돌리지 못했다. 대신 이 PC 의 JDK 8u514(`jjs` — 번들 tzdb 2026f) · Python · Node 18.19.1 로 같은 계산을 옮겨 돌렸다. 12 의 실험 B(`double` 100만 번 = 10000.000000171856) · C(seed 7 · 1,000 ~ 100,000원 = `1000 + nextInt(99001)` 로 옮기니 총액 51714157 · 건별 합 1706580 · 합계 1회 1706567 · 차이 13 이 글자 그대로 나온다) · D(하루 길이 넷 · Lord_Howe · Apia · Santiago · XAU −1), 13 의 실험 B ~ F 와 RFC 9557 파싱 셋 · 마지막 저장 전이(New_York 2008-11-02 · London 1997-10-26), 14 의 실험 A(배분 열 줄) · B(seed 42 · 가격 `100 + nextInt(100000)` 로 옮기니 4309건 · 최대 4원) · C(33,000개 · 첫 예 10,005원 · 차이는 모두 1원) · D 의 예외 문장 둘 · Node 출력 여섯 줄이 글과 같았다. PostgreSQL 실험(11 의 동시 전이 · 13 · 14 의 재현)은 문서로만 대조했다.
+- 13 의 실험 A 는 새 규칙을 고정 오프셋으로 모형화한 것인데, tzdb 2026f 가 든 JDK 8u514 로 `America/Winnipeg` 2026-12-01 09:00 을 바꾸니 `2026-12-01T14:00:00Z` 가 나왔다 — 글이 모형으로 낸 "다시 계산한 UTC"와 같다.
+- 대조한 출처(직접 받음, 2026-12-23): Harel 1987 논문 PDF(글의 주소는 받을 때 "사이트 점검 중" 안내만 냈다 — Internet Archive 에 보존된 같은 주소의 사본을 받아 첫 쪽과 참고문헌 쪽을 그림으로 읽었다 · 권 · 호 · 쪽은 Crossref 로도 확인) · JLS SE 21 14장 · 15장 · Jakarta Persistence 3.1 명세 · PostgreSQL 17 문서 여섯 쪽(13.2 · 8.5 · B.2 · 설치의 configure 옵션 · 9.3 · 8.1 · 9.9) · IANA tzdb NEWS · Skeet 2019 글 · RFC 9557 · Java SE 21 API 여섯(`RoundingMode` · `MathContext` · `BigDecimal` · `Currency` · `ZonedDateTime` · `LocalDate`) · openjdk/jdk21u `ZoneRules.java` · `LocalDate.java`(`gh api`) · Microsoft 의 2012-02-29 사후 분석 · Wikipedia "Zune 30" · Fowler 『PoEAA』 Money 카탈로그 쪽과 초안 사본 · SIX `list-one.xml` · InformIT 의 『Analysis Patterns』 목차 · NASA MCO 1단계 보고서(묶음 01 에서 받은 것). 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 11-state-machines-in-domain
+
+- 본 것: `2-summary.md` 315줄 · `1-question.md` 19줄 · `3-answer.md` 69줄.
+- 사실 · 질문정답 · 낡음 · 이해: 문제 없음.
+- 맞음을 확인한 것: 실험의 수를 손으로 다시 셌다 — 상태 8 × 이벤트 7 = 56 · 허용 9 · 거부 47 · if문 예시가 통과시킨 19칸(SHIP 5 + CANCEL 3 + REFUND 6 + PREPARE 5 — 출력의 목록과 하나씩 맞음) · ON_HOLD 를 더한 뒤 72칸 · 허용 12 · 통과 21. Harel 초록의 "extend conventional state-transition diagrams with essentially three elements, dealing, respectively, with the notions of hierarchy, concurrency and communication" · 8(3) 231–274 · 참고문헌 [12] 의 CS84-05(1984). JLS 15.28.1 "It is a compile-time error if a switch expression is not exhaustive" <https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html> · 명세의 "the enumerated type is assumed to be ORDINAL" · PostgreSQL 13.2 의 "The search condition of the command (the WHERE clause) is re-evaluated" 와 "could not serialize access due to concurrent update" <https://www.postgresql.org/docs/17/transaction-iso.html> · basic/09 의 `EnumMap` · 결과 3갈래 · BFS.
+- 최신성: Harel PDF 의 주소는 2026-12-23 에 점검 안내만 냈다(잠깐의 일로 보여 주소는 그대로 뒀다).
+- 문장 다듬기: 3줄 — "2칸을 더 새게 했다" → "불법 전이 2칸을 더 통과시켰다" · "56칸 중 19칸을 새게 했고" → "56칸 중 불법 전이 19칸을 통과시켰고" · "47칸 중 19칸을 새게 했다" → "통과시켰다"(같은 글의 실험 해설이 이미 "통과시켰다"를 쓴다).
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 3 · 구조 제안 0 · 확인하지 못함 0.
+
+### 12-time-money-and-units
+
+- 본 것: `2-summary.md` 265줄(고친 뒤 266줄) · `1-question.md` 18줄 · `3-answer.md` 80줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:169 (새 줄) | 질문정답 | 타입 표 아래에 한 줄을 더함: "회의 시작(미래 일정)을 결제 시각처럼 `Instant` 하나로만 두면, 회의 전에 그 지역의 시간대 규칙이 바뀌었을 때 처음 뜻한 현지 시각(예: 09:00)을 되살릴 수 없다. 그래서 현지 시각 + tz ID를 원본으로 둔다(13번 노트 실험 A에서 1시간 어긋났다)." | 질문 7 의 뒤 절반("회의 시작을 결제 시각과 같은 타입으로 두면 무엇이 문제인가")의 답이 정답에만 있었다. 정답 7 의 문장을 옮겼고 새 사실은 없다(13 의 실험 A 출력: 09:00 → 10:00 · 두 UTC 차이 `PT1H`) | 고침 |
+
+- 맞음을 확인한 것: 1 lbf = 0.45359237 × 9.80665 = 4.4482216152605 N(곱이 딱 떨어진다) · 10 lbf·s = 44.48 N·s · 54.48 · 실험 B · C · D 를 옮겨 돌린 값(위) · 2026-03-08 이 3월 둘째 일요일 · 2026-11-01 이 11월 첫째 일요일 · `RoundingMode.HALF_EVEN` 의 "It is sometimes known as \"Banker's rounding,\"" · `Currency.getDefaultFractionDigits` 의 "In the case of pseudo-currencies, such as IMF Special Drawing Rights, -1 is returned." · `atStartOfDay(ZoneId)` 의 "at the earliest valid time" · `ZoneRules` 의 `lastRules` 갈래와 `Arrays.binarySearch` · 『Analysis Patterns』 목차의 "3. Observations and Measurements. Quantity. Conversion Ratio." · MCO 보고서의 근본 원인 문장 · "low by a factor of 4.45" · "On September 29, 1999" · `SM_FORCES` · SIS 의 Newton-seconds · RFC 9557 의 꼴(오프셋 뒤에 접미사) · SIX 목록의 공표일(오늘 받은 것도 `Pblshd="2026-09-17"` — KRW 0 · USD 2 · KWD 3 · XAU N.A.).
+- 문장 다듬기: 1줄 — "여름에 시계를 당기는 제도" → "앞당기는 제도".
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 13-instant-vs-local-time-and-tz-rules
+
+- 본 것: `2-summary.md` 360줄 · `1-question.md` 19줄 · `3-answer.md` 85줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:28 | 사실 | "Unicode CLDR의 캐나다 시간 표기 버그를 피하려는 임시 처리 — 2026b 항목 참고" → "Unicode CLDR과 ICU의 한계(원문 \"limitation\")를 피해 가려는 임시 처리 — 같은 처리를 먼저 쓴 2026b 항목 참고" | NEWS 2026e: "This new temporary hack works around a limitation in Unicode CLDR 48.2.2 (2026-09-21) and ICU 78.3 (2026-03-17), and is planned to be removed after CLDR and ICU are fixed." — 원문은 버그라 하지 않고, 표기라고도 하지 않으며, ICU 도 함께 든다 <https://data.iana.org/time-zones/tzdb/NEWS> | 고침 |
+| 2-summary.md:98 | 이해 | "재계산 작업이 필요하다(적용 §3)" → "(적용 §2)" | 재계산 배치는 「2. 실무 예 — 미래 일정 테이블과 재계산 작업」에 있다. 3절은 반복 일정 규칙이다 | 고침 |
+| 2-summary.md:203 | 이해 | "전환 뒤로 계속 1시간 밀린다(03-09 03:30, 11-02 01:30)" → "계속 1시간 어긋난다(봄에는 늦게 03-09 03:30, 가을에는 이르게 11-02 01:30)" | 같은 실험 D 출력에서 가을은 02:30 이 01:30 으로 당겨진다 — "밀린다"는 봄에만 맞다 | 고침 |
+| 2-summary.md:313 | 이해 | "전환 뒤 매일 1시간 밀린다 — 실험 D 출력 …03-09T03:30" → "매일 1시간 어긋난다 — 봄 전환 뒤에는 늦게: 실험 D 출력 …" | 위와 같음 | 고침 |
+| 3-answer.md:60 (정답 6) | 질문정답 | "실험 D 출력 끝에서 `2026-03-08 02:30 유효 오프셋 = []`." → "공백 시각 `2026-03-08T02:30`의 유효 오프셋 목록은 비어 있다(`[]`)." | 정리 글에 실린 실험 D 출력(여섯 줄)에는 그 줄이 없다. 값은 옮겨 돌려 확인했다(`getValidOffsets` → `[]` · 중복 시각 01:30 은 `[-04:00, -05:00]`) | 고침 |
+| 3-answer.md:66 (정답 7) | 낡음 | "IANA 최신은 2026e(2026-09-29)." → "글을 쓴 때(2026-10-03)의 IANA 최신은 2026e(2026-09-29)였다(그 뒤 2026-10-27에 2026f가 나왔다 — IANA NEWS)." | NEWS 맨 위: "Release 2026f - 2026-10-27 23:16:49 -0700"(쿠바가 2026-11-01 에 시계를 되돌리지 않음 · 윤초 폐지). 매니토바의 규칙은 2026f 에서 바뀌지 않았다 | 고침 |
+
+- 맞음을 확인한 것: NEWS 2026e 의 "Manitoba moves to permanent -05 on 2026-10-31." · "temporarily model the change to occur on 2026-11-01 at 02:00"(원문은 줄이 나뉘어 있다) · 2025a(2025-01-15)의 "Paraguay stopped changing its clocks after the spring-forward transition on 2024-10-06" · "This affects timestamps starting 2025-03-22" · Skeet 글의 날짜(2019-03-27) · "UTC start: derived field for convenience" · "Time zone rules version: for optimization purposes" · 코드 주석 "Preserve the local time, but with the new time zone rules" · RFC 9557(April 2024 · Standards Track · Updates 3339) · critical 표시("MUST NOT act on the IXDTF string unless it can process the suffix tag") · 3.4 의 MUST / MAY 와 예시 문자열 둘 · `Z` 의 뜻("the time in UTC is known, but the offset to local time is unknown") · PostgreSQL 8.5 의 "the latest known rules for a given time zone will continue to be observed indefinitely far into the future" · B.2 의 "assigned the UTC offset that prevailed just after the transition" 과 "the standard-time interpretation is preferred when in doubt" · 설치 문서의 "PostgreSQL includes its own time zone database" · "The main advantage of using this option is that the PostgreSQL package won't need to be upgraded whenever any of the many local daylight-saving time rules change." · 9.9.4 `AT TIME ZONE` · `ZonedDateTime` Javadoc 의 공백("adjusted to be later by the length of the gap") · 중복("the earlier offset" · "the previous offset will be retained") · `resolvePreviousValid` 소스(2월 28 / 29 · 4 · 6 · 9 · 11월 30) · `ZoneRules` 의 두 갈래 · Azure 글의 두 인용(글자 일치 — "UST" 도 원문 그대로) · Wikipedia 의 Zune 대목(Freescale 의 MC13783 PMIC 드라이버 · "recharge after midday GMT on January 1, 2009") · 실험 B 의 31일 달 일곱(1 · 3 · 5 · 7 · 8 · 10 · 12월) · 실험 D 의 +24h 계산(07:30Z · 06:30Z) · 가리키는 `java/syntax/51` 의 절((3) · (4) · (7) · 「tzdb 판이 달라졌다」).
+- 최신성: 글의 판 번호(JDK 21.0.12 → 2026b · 17.0.19 → 2026a · postgres:17 → 2026c)는 "실측" 날짜가 붙은 실험 기록이라 그대로 뒀다. 마지막 저장 전이의 목록(쓰이는 자료구조 절 — "tzdb 2026b" 표시)도 그 판의 기록이다: 2026f 에서는 `America/Winnipeg` 의 마지막 전이가 2026-03-08 이고 반복 규칙이 0개다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 1 · 이해 3 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 14-money-arithmetic-rounding-allocation
+
+- 본 것: `2-summary.md` 302줄 · `1-question.md` 19줄 · `3-answer.md` 86줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:104 | 이해 | "합계 세액을 정한 뒤 줄에 배분한다(§5)" → "(§6)" | 배분은 「6. 배분 — 곱셈이 아니라 allocator」다. 5절은 할인 · 세금 계산 순서다 | 고침 |
+| 2-summary.md:21 | 이해 | "1원 단위 지폐는 없고 누군가 1원을 더 내야 한다." → "값이 3으로 나누어떨어지지 않으면, 1원보다 작게는 낼 수 없으니 누군가 1원을 더 내야 한다." | 앞 문장은 뜻이 통하지 않는다(문제는 1원짜리 돈이 없는 것이 아니라 1원보다 작게 쪼갤 수 없는 것 — 바로 위 그림의 10000 / 3 = 3333.33…) | 고침 |
+| 2-summary.md:56 · 254 · 260 · 170 | 구조 | 실험 E(통화 자릿수 · "센트 가정") · F(`equals` / `compareTo` / `HashSet` / `TreeSet` / `stripTrailingZeros`)는 결과가 본문 문장에만 인용되고 출력 블록이 없다 → 「2. 통화별 소수 자릿수」와 「7. 직렬화」에 출력 블록을 싣는 안 | 다른 실험(A ~ D · Node)은 모두 출력 블록이 있다. 실험 기록을 지어 넣을 수 없어 제안으로 둔다(값 자체는 옮겨 돌려 확인: `1.0`.equals(`1.00`) = false · `100`.stripTrailingZeros() = `1E+2` · KWD 3 · CLF 4) | 제안 |
+
+- 맞음을 확인한 것: Fowler 초안 사본의 "Multiplication works well for the former, but an allocator works better for the latter." · "Matt Foemmel's simple conundrum" · 3.5 / 1.5 의 반올림 풀이("Rounding down gives me 4 cents and rounding up gives me six cents") · "scattering pennies across the allocated monies in a way that looks pseudo-random from the outside" · 코드의 `for (int i = 0; i < remainder; i++) results[i].amount++;`(앞 칸부터) · 원본 주소는 오늘도 404 이고 사본 주소는 열린다 · 반올림 모드 표(`RoundingMode` Javadoc 의 표와 맞음) · `MathContext(int)` 의 "the HALF_UP rounding mode" · `DECIMAL64` 의 HALF_EVEN · `longValue()` 의 "any fractional part of this BigDecimal will be discarded" · PostgreSQL 9.3 의 "For numeric, ties are broken by rounding away from zero. For double precision, the tie-breaking behavior is platform dependent, but “round to nearest even” is the most common rule." · 8.1 의 "the system will round the value to the specified number of fractional digits" · SIX 목록(KRW · JPY 0 · USD · EUR 2 · KWD · BHD 3 · CLF 4 — 공표일 2026-09-17 그대로) · 적용 절의 `allocate` 를 옮겨 무작위 2만 건으로 "합 = 원금 · 각 몫과 비례값의 차이 < 1"을 확인 · 12 를 가리키는 "적용 §2".
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 15-basic-modeling-exercises
+
+- 본 것: `2-summary.md` 256줄(고친 뒤 258줄) · `1-question.md` 19줄 · `3-answer.md` 80줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:173 (새 줄) | 질문정답 | 4단계 표 아래에 한 줄을 더함: "3단계 뒤에 두는 까닭(이 노트의 묶음 제안): 3단계의 09(결과 3갈래)·10(취소 결과 셋)·13(4갈래 결과)에서 \"결과를 값으로 돌려준다\"를 상태 전이의 맥락에서 먼저 만난다. 4단계는 그것을 검증·판정 일반(사유 목록·결측·집행 방식)으로 넓힌다." | 질문 10 의 뒤 절반("왜 4단계를 3단계 다음에 두는지")의 답이 정답에만 있었다. 정답 10 의 문장을 옮겼다 — 편마다의 결과 타입은 `basic/` 의 글로 확인(09 APPLIED / IGNORED / REJECTED · 10 CANCELLED / DUPLICATE / INSUFFICIENT · 13 `StockResult {OK, DUPLICATE, SHORT, UNKNOWN}`) | 고침 |
+
+- 맞음을 확인한 것(`basic/` 의 글과 대조): 01 의 TODO 다섯 이름 · 측정 넷(444 · 571 · 720 · 943)과 "넷 다 절반이 넘었다"(그 글에 지금도 그대로 있다) · 40분 · `chargeIgnoringMidnight` · 06 의 635 / 1,000 · `refundByUnusedDays` · `ProrationPolicy` 네 필드 · 05 의 9,723줄 중 1,109줄 · `unpairedCount` · 12 의 규칙 4 와 `stored()` · 09 의 64칸 · 빈칸 55 · 13 의 `shouldRetry` · 14 의 `lotCount()` · 21 의 `Decision` 4값 · 07 의 22 ~ 08시와 `QuietHours` · 18 의 `ShippingPolicy` · 29 의 `FareRule` 과 "환승 30분, 최대 4회" · 24 의 동점 규칙 셋 · 03 의 "2명 테스트는 통과하고 3명부터" · 02 의 고아 좌석 · 표의 30편과 6단계의 편 수(6 + 6 + 7 + 4 + 4 + 3 = 30).
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 03 의 합
+
+- 본 줄 수 1,992 · 고침: 사실 1 · 질문정답 3 · 낡음 1 · 이해 5 · 문장 4줄 · 제안 1 · 확인하지 못함 0.
+- 질문의 글(`1-question.md`)은 고치지 않았다. 제목 줄 · 질문 번호와 수(12 는 9, 나머지는 10) · 정답 번호 · 파일 목록은 `origin/main` 과 같다.
+
+### 다음 묶음이 알아야 할 것
+
+- `17-subdomains` 의 정리 글에 "IANA 최신판은 2026e(2026-09-29 공표)"가 있다 — 2026-10-27 에 2026f 가 나왔다(13 의 정답 7 과 같은 꼴).
+- `basic/01-parking-fee` 의 "넷 다 절반이 넘었다"(표의 444 / 1,000 과 어긋남)를 15 의 정리 글 · 질문 9 · 정답 9 가 "어긋나 있다"는 사실로 가리킨다. `basic/01` 을 고치면 15 의 그 세 곳이 낡는다 — 함께 본다.
+- `basic/` 의 글에는 원본 과제의 절대 경로가 여러 줄 있다(예: `basic/13-inventory` 의 관련 주제 절). 공개 저장소이니 그 묶음에서 본다.
+- 이 PC 의 JDK 8(`jjs`)로 `java.time` · `BigDecimal` · `java.util.Random` 의 계산을 옮겨 돌릴 수 있다(번들 tzdb 는 2026f). 실험의 seed 와 범위가 글에 적혀 있으면 수가 글자 그대로 다시 나온다.
+- 글 안의 "§N" 가리킴은 절 번호와 하나씩 대조한다(13 의 "적용 §3" · 14 의 "§5"가 한 칸씩 어긋나 있었다).
