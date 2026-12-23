@@ -187,7 +187,7 @@ button 핸들러(click 2): 리스너 3개 등록
 
 #### 1-3. 해결 — 닫기를 다른 이벤트(`pointerdown`)에 건다
 
-클릭 한 번은 이벤트 여러 개다. 마우스 기준 순서는 UI Events·Pointer Events 명세가 정한다 (절 번호 미확인) [?].
+클릭 한 번은 이벤트 여러 개다. 마우스 기준 순서는 Pointer Events 명세가 정한다. 포인터 이벤트를 먼저 보내고 대응하는 마우스 이벤트를 뒤이어 낸다(Level 3 §11.2: `pointerdown` 뒤 `mousedown`, `pointerup` 뒤 `mouseup`). `mousedown → mouseup → click` 차례는 마우스 이벤트 순서 표("Mouse Event Order")에 있다 — 이 표는 UI Events에 있다가 Pointer Events 4 초안으로 옮겨졌다.
 
 ```text
 시간 →   pointerdown ─ mousedown ─ (뗌) ─ pointerup ─ mouseup ─ click
@@ -218,7 +218,7 @@ document.addEventListener('pointerdown', onPointerDown, true);
 
 - *캡처 단계*: `window`에서 대상 쪽으로 내려가며 리스너를 부르는 단계. 내려가는 길에서 먼저 받으므로 아래 요소의 `stopPropagation`에 막히지 않는다.
   - 흔한 오해: "click을 캡처로 들으면 열자마자 닫힘도 해결된다" — 이 경우는 맞다(document 캡처는 여는 핸들러보다 먼저 지나감, 위 실험 표). 다만 드래그 문제(아래)는 남는다.
-- click을 피하는 이유 하나 더: 입력창 안에서 눌러 텍스트를 끌다 오버레이에서 떼면, click은 누른 요소와 뗀 요소의 공통 조상에서 난다고 알려져 있다 (UI Events 원문 미대조) [?]. 그러면 "바깥"으로 오판될 수 있다. `pointerdown`은 누른 지점 하나로만 판정한다.
+- click을 피하는 이유 하나 더: 입력창 안에서 눌러 텍스트를 끌다 오버레이에서 떼면, click은 누른 요소와 뗀 요소의 가장 가까운 공통 조상에서 난다(Pointer Events Level 3 §4.2.12.3: "the nearest common inclusive ancestor of the corresponding pointerdown and pointerup targets" — 포인터가 캡처되지 않았을 때). 그러면 "바깥"으로 오판될 수 있다. `pointerdown`은 누른 지점 하나로만 판정한다.
 - 알려진 위험(미검증): `pointerdown`에서 모달을 닫으면 그 뒤의 `click`이 모달이 사라진 자리 아래 요소에 떨어질 수 있다(click-through) [?]. 이 노트의 실험 환경(jsdom)은 실제 입력 시퀀스와 hit-test를 흉내 내지 않아 재지 못했다. 실브라우저에서 오버레이 아래 버튼을 두고 확인해야 한다.
 
 ### 실험: 닫기를 pointerdown 캡처에 걸었을 때의 순서
@@ -239,7 +239,7 @@ document.addEventListener('pointerdown', onPointerDown, true);
 ```
 
 - 여는 click이 끝난 뒤에도 `open=true`다. 다음 pointerdown(바깥)에서야 닫혔다.
-- 순서 자체는 손으로 디스패치한 것이다. 실브라우저가 이 순서로 내는지는 이 실험이 보이지 않는다(명세 근거는 위 [?]).
+- 순서 자체는 손으로 디스패치한 것이다. 실브라우저가 이 순서로 내는지는 이 실험이 보이지 않는다(명세 근거는 1-3의 Pointer Events 절).
 
 ### 2. ESC — 맨 위 모달만 (모달 스택)
 
@@ -576,7 +576,7 @@ close() ──────┐
 |---|---|---|
 | 모달이 안 열린다(열린 직후 닫힘) | 닫기를 여는 것과 같은 click 버블로 들음 | 닫기 콜백에 reason 로그 → 여는 click 직후 `outside`가 찍히나. 여는 버튼에 `stopPropagation`을 넣으면 사라지나(가려짐 확인) |
 | 모달 안 드롭다운을 누르면 닫힌다 | DOM `contains` 판정 + portal | `dialog.contains(e.target)`가 `false`인지 콘솔로 확인 |
-| ESC 한 번에 전부 닫힌다 | 모달별 리스너, 맨 위 확인 없음 | `getEventListeners(document).keydown` 개수(Chrome DevTools 콘솔 전용) [?] · 닫힘 reason이 escape/destroy 중 무엇인가 |
+| ESC 한 번에 전부 닫힌다 | 모달별 리스너, 맨 위 확인 없음 | `getEventListeners(document).keydown` 개수(Chrome DevTools 콘솔에서만 되는 Console Utilities API — 스크립트에서는 못 부른다) · 닫힘 reason이 escape/destroy 중 무엇인가 |
 | Tab으로 뒤 페이지에 들어간다 | 가두기 없음 또는 `preventDefault` 누락 | 마우스를 치우고 Tab 연타 → `document.activeElement` 관찰 |
 | 위 모달만 닫았는데 배경이 스크롤된다 | 카운트 없는 잠금 | 열기·닫기마다 `body.style.overflow` 로그 |
 | 모달을 다 닫았는데 스크롤이 안 된다 | 잠글 때마다 저장 / 부모 destroy 경로에서 해제 누락 | 카운트 값이 0이 되는지, 원래 값이 무엇으로 저장됐는지 |
@@ -596,7 +596,7 @@ close(reason) / 부모 destroy ───────────────▶ 
                                              unlockScroll(); previous.focus(); onClose(reason)
 ```
 
-- 네이티브 `<dialog>`의 `showModal()`을 쓸 수 있으면 inert·ESC(`cancel` 이벤트)·최상위 레이어를 브라우저가 준다. 바깥 클릭·스크롤 잠금은 그때도 직접 정한다 (`showModal() [?]`의 스크롤 처리 미측정).
+- 네이티브 `<dialog>`의 `showModal()`을 쓸 수 있으면 inert·ESC(`cancel` 이벤트)·최상위 레이어를 브라우저가 준다. 바깥 클릭·스크롤 잠금은 그때도 직접 정한다 (`showModal()`의 스크롤 처리는 미측정 [?]).
 
 ## 장애 시나리오와 대처
 
@@ -657,7 +657,9 @@ close(reason) / 부모 destroy ───────────────▶ 
 - 근거
   - WAI-ARIA APG "Dialog (Modal) Pattern" — 키보드 상호작용(Tab·Shift+Tab 순환, Escape), 열 때·닫을 때 포커스. https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ (2026-11-04 확인)
   - WHATWG DOM 표준 §2.9 "Dispatching events" — invoke 단계의 리스너 목록 복사("This avoids event listeners added after this point from being run"), removed 표시. https://dom.spec.whatwg.org/#concept-event-listener-inner-invoke (2026-11-04 확인)
-  - W3C UI Events · Pointer Events — `pointerdown → mousedown → pointerup → mouseup → click` 순서, 드래그 시 click 대상 (절 번호·원문 미대조) [?]
+  - W3C Pointer Events Level 3(권고안 2026-06-30) — §11.2 포인터 이벤트 뒤에 대응하는 마우스 이벤트(`pointerdown` → `mousedown`, `pointerup` → `mouseup`), §4.2.12.3 드래그 시 click 대상(누른 대상과 뗀 대상의 가장 가까운 공통 조상). https://www.w3.org/TR/pointerevents3/ (2026-12-23 확인)
+  - Pointer Events 편집자 초안 "Mouse Event Order" — `mousedown → mouseup → click` 순서 표. UI Events 작업 초안(2026-02-21)은 `click`·`mousedown`·`mouseup`의 정의를 Pointer Events 4로 가리킨다. https://w3c.github.io/pointerevents/ (2026-12-23 확인)
+  - Chrome for Developers "Console Utilities API reference" — `getEventListeners(object)`, "These functions only work when you call them from the Chrome DevTools Console". https://developer.chrome.com/docs/devtools/console/utilities (2026-12-23 확인)
   - CSS Overflow Level 3 §3.1.4 viewport propagation — body overflow의 뷰포트 전파. https://drafts.csswg.org/css-overflow-3/ (본문 해설·실험: [25-stacking-context-and-containing-block](../25-stacking-context-and-containing-block/2-summary.md))
 - 실험 목록 (전부 Node 20.19.6 · vitest 4.1.12 · jsdom 29.1.1, 2026-11-04, 임시 테스트로 돌린 뒤 삭제)
   - 디스패치 도중 붙인 리스너 3종(document 버블·캡처·대상 자신)의 실행 여부, 위임 지점 `stopPropagation`이 버그를 가리는지
