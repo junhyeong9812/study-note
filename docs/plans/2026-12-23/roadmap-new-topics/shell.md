@@ -540,3 +540,68 @@
 ### 출처 대조
 
 다른 워커가 2026-12-23 에 정리 글 · 정답 글 · 단계 학습의 사실을 불릿과 표의 줄로 세어 약 280줄(글끼리 되풀이된 것 포함) 대조했다. POSIX.1-2024 의 `grep` · `sed` · `awk` · `xargs` · `find` · XBD 9장 · 3장 · `<limits.h>` · `exec`, Issue 7 의 `sed` · `xargs` · `find`, GNU sed 설명서(4.10) · GNU grep 설명서(3.12) · FreeBSD sed(1) · 커널 v7.0 의 `fs/exec.c` 는 원문을 새로 받았고 이 PC의 `man grep` · `man sed` · `man xargs` · `man 2 execve` 를 다시 읽었다. 영문 인용은 모두 원문과 글자가 같았다. 글에 실린 스크립트 여덟(`e1` ~ `e8`)은 글에서 뽑아 bash 와 dash 로 다시 돌려 적힌 출력과 같음을 보았고, `v-more` 와 바꾼 질문의 답은 쓴 워커의 스크립트를 다시 돌려 글의 서술과 같음을 보았다. 고친 사실은 여덟이다. (1) `sed … > f.tmp && mv f.tmp f` 에서 일어나는 일이 `-i` 와 "같다"던 것을 풀었다 — 권한은 이어지지 않는다(755 가 644 가 됐다). (2) awk 의 필드끼리는 수로 비교한다던 것을 수 꼴의 필드로 좁혔다(`10 9x` 는 글로 비교했다). (3) 리눅스의 한계가 스택 한도의 1/4 이라던 것에 위 6MiB · 아래 128KiB 의 끝을 더했다(스택 한도 256KB 와 64MB 로 돌려 확인). (4) `-I{}` 가 줄 앞의 빈칸을 버리고 따옴표는 여전히 읽는다는 것을 더했다. (5) `xargs` 가 멈추는 것이 255 일 때뿐인 듯 적은 정답의 문장에 시그널과 실행하지 못한 때를 더했다. (6) 보통 글자 앞의 백슬래시가 "undefined" 라는 문장에 따로 정한 예외가 있음을 적었다. (7) `find … -exec grep … {} +` 는 찾은 파일이 하나뿐이면 `grep -r` 과 달리 파일 이름을 붙이지 않음을 적었다. (8) `find … -exec sed … {} +` 를 "표준으로만" 적은 꼴이라던 것을 고르고 넘기는 자리로 좁혔다(`-i` 는 표준에 없다). 단계 학습은 바꾼 질문 셋(Q3 · Q7 · Q8)이 원래 질문에 없는 지식(`s` 의 번호 플래그 · 스택 한도 · `pipefail`)을 물어 같은 요소를 묻는 것으로 바꾸고 답을 돌려 확인했다. 남은 약한 곳 — BusyBox 의 동작과 `cut` 의 구분자는 실행 결과에만 기댄다. FreeBSD 의 `sed -i ''` 는 매뉴얼만 읽었다. `v-more` 는 글에 소스가 없어 읽는 사람이 그대로 다시 돌릴 수 없다. gawk · BSD 의 도구는 돌리지 않았다.
+
+## 10-posix-sh-vs-bash-and-shellcheck — POSIX sh 와 Bash · shellcheck (2026-12-23)
+
+### 범위
+
+- 이식성과 정적 검사: 스크립트를 누가 읽는가(첫 줄의 `#!` · `sh 파일` · `. 파일` · 첫 줄 없는 파일) · `sh` 로 불린 bash 와 POSIX 모드(확장은 꺼지지 않는다) · 같은 줄을 bash · dash · BusyBox 의 `sh` 에 주었을 때 틀리는 세 꼴(그 줄만 실패 · 거기서 끝남 · 0 으로 다른 답) · `echo` 와 `printf` · shellcheck(출력 읽는 법 · 등급 넷 · 종료 상태) · 셸을 정하는 차례와 `sh` 가 표준의 `sh` 라는 것(`pipefail` 로 본 "표준에 있다 ≠ 내 `sh` 가 받는다") · 경고를 끄는 범위(지시문 · `-S` · `.shellcheckrc` · 선택 검사) · 검사가 보지 못하는 것(문자열 속의 코드 · 도구의 옵션 · 값)과 `sh -n` · 대상 셸에서 돌려 보기.
+- 문법(언어) 쪽만 맡았다. 첫 줄을 읽어 프로그램을 고르는 커널 쪽은 execve(2) 의 두 문장만 적고 `cs/os/05` 를 가리켰다.
+- 이 갈래의 마지막 주제다. 들머리에 "뒤로 넘기는 것은 없다"고 적었다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 README 의 주제 목록에 10번 줄을 더했다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `issue/` 에서 shellcheck · bashism · `/bin/sh` · dash · POSIX 모드 · 셔뱅을 찾았다. 이식성이나 정적 검사를 설명한 주제 글은 없었다. `languages/ts/syntax` 의 몇 편이 스크립트 예에 `# shellcheck disable=SC2086` 주석을 쓰고 있을 뿐이고, `cs/os/28` · `cs/reliability/14` 는 `/bin/sh -c` 를 컨테이너의 PID 1 문제로 다룬다(겹치지 않는다).
+- 범위의 큰 부분은 같은 갈래의 01 ~ 09번이 이미 다뤘다 — 문법 하나하나가 `sh` 에서 어떻게 되는가(`[[` 03번 · `&>` · `<<<` 04번 · 배열 · `${x/…}` 05번 · `local` 06번 · `pipefail` 07번 · EXIT 트랩 08번 · `sed -i` 와 `grep` 의 옵션 09번)와 POSIX 모드에서 바뀌는 자리(01번 (3)절 · 07번 (4)절 · 08번 (6)절). 이 글은 그것들을 다시 설명하지 않고 한 표((3)절)에 모아 가리켰고, 앞 주제에 없는 것 — 누가 읽는가 · POSIX 모드가 확장을 끄지 않는다는 것 · 틀리는 꼴의 분류 · `echo` · shellcheck — 으로 범위를 좁혔다.
+- `#!/usr/bin/env bash -e` 가 인자를 하나로 넘기는 것은 07번의 「더 들어가면」에 있어 다시 쓰지 않았다.
+- `checkbashisms` 는 이 PC에 없어 다루지 않았다(데비안 정책 문서의 문장에 이름으로만 나온다). ksh · zsh · macOS 의 `sh` 도 범위 밖으로 두었다.
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- POSIX.1-2024(Issue 8) XCU 2장 Shell Command Language — 2.1(첫 줄이 `#!` 이면 "unspecified") · 2.2.4 Dollar-Single-Quotes(이 판에 들어와 있음) · 2.4 Reserved Words(`[[` · `function` 등이 예약어로 읽힐 때 "unspecified") · 2.9.1.4 Command Search and Execution(결과가 정해지지 않은 이름의 표에 `local` · `source` · `ENOEXEC` 일 때 셸로 읽는 것) · 2.9.2 의 `pipefail`. <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
+- POSIX.1-2024 XCU `sh`(APPLICATION USAGE 의 `sh -n` · `sh` 의 경로를 가정하지 말라는 문장) · `echo`(OPERANDS · APPLICATION USAGE · RATIONALE). <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sh.html> · <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/echo.html>
+- POSIX.1-2024 XSH `exec`(RATIONALE 의 셸 스크립트 실행) · XCU `printf` · `command` · XCU 1장 — 받아 읽었고 인용하지 않았다.
+- 이 PC의 `man bash`(5.2 — INVOCATION 의 "invoked as sh" · `--posix` · COMMAND EXECUTION 의 실행 파일 꼴이 아닌 파일 · `echo` 와 `xpg_echo`) · `man dash`(0.5.12 — DESCRIPTION · `echo [-n] args...`) · `man 2 execve`(Interpreter scripts). 글의 인용은 여기서 글자 대조했다(줄 나눔과 붙임표는 이어 붙여 대조).
+- Bash 설명서(웹 · Edition 5.3) 6.11.2 Bash POSIX Mode — "in areas where the Bash default differs". 이 PC의 bash 는 5.2 다. <https://www.gnu.org/software/bash/manual/bash.html>
+- Debian Policy Manual 4.7.4.1 의 10.4 Scripts — `/bin/sh` 에 기대도 되는 것(POSIX.1-2017 + `echo -n` · `test -a/-o` · `local` · `kill -s` · `trap` 의 숫자)과 `checkbashisms` · `posh` · "use /bin/bash". <https://www.debian.org/doc/debian-policy/ch-files.html>
+- shellcheck: 공식 저장소의 릴리스 목록(`gh api` — 가장 새 것이 v0.12.0, 2026-12-03 게시) · v0.12.0 태그의 `shellcheck.1.md`(전문 — 옵션 · FORMATS · DIRECTIVES · RC FILES · RETURN VALUES) · `CHANGELOG.md`(v0.12.0 의 SC3040 · SC3003) · `README.md` · 위키의 SC2148 · SC2155 · SC2164 · SC3010 · SC3037 · SC3040 · SC3043 · SC2310 · SC2312 · Directive · Ignore · Optional. <https://github.com/koalaman/shellcheck> · <https://www.shellcheck.net/wiki/>
+- 인용한 shellcheck(1) 의 문장은 원문의 마크다운 표시(`*sh*` · 백틱)를 뺀 글자로 대조했다.
+- 열지 못한 것: Ubuntu 위키의 DashAsBinSh(404) · Alpine 위키(403). 그래서 "어느 배포판의 `sh` 가 무엇이다"는 이 PC에서 본 것(`/bin/sh` → dash)만 적었다. 위키의 SC2086 쪽은 받은 날 본문이 비어 있었다(인용하지 않았고, 그 번호의 설명은 도구가 찍은 문구만 썼다).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: bash 5.2.21 · dash 0.5.12(`/bin/sh`) · BusyBox 1.36.1 · shellcheck 0.12.0 · Ubuntu 24.04.5 LTS. 환경 변수를 비우고(`env -i`) `PATH` · `LC_ALL=C` · `HOME` 만 준 채 스크립트마다 bash 와 dash 로 돌렸다.
+- shellcheck 는 이 PC에 깔려 있지 않아, 공식 저장소의 v0.12.0 릴리스에 딸린 리눅스 x86_64 실행 파일(압축 파일의 sha256 `28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754`)을 저장소 밖 임시 자리에 받아 PATH 앞에 두고 썼다. sudo 와 Docker 는 쓰지 않았다.
+- 돌린 것: 누가 읽는가(`e1`) · POSIX 모드(`e2`) · 세 셸(`e3`) · `echo`(`e4`) · 첫 검사(`e5`) · 셸 정하기(`e6`) · 끄기(`e7`) · 한계(`e8`) · BusyBox 의 `[[` 패턴과 `-s busybox` / 구문 오류 앞의 줄 / 선택 검사의 수와 SC2310 / 종료 상태 2 · 3 · 4 / `-f diff` · `json1` · 등급 이름 / `-x` / `sh` 로 불린 bash 의 `echo` · `xpg_echo` / `command -v sh` · `getconf PATH` / `-s dash` 와 `local` / 확장자 / `$'…'` / `env` 로 부른 첫 줄 없는 파일 / `dash -n` 과 배열 / 첫 명령 앞의 지시문 / SC2155 / `--norc` / `SHELLCHECK_OPTS`(`v-more`) · 단계 학습의 바꾼 질문에 적은 답 여덟(`v-study`).
+- 글의 출력은 틀 파일의 자리표를 실행 결과로 채워 만들었다(손으로 옮기지 않았다). "dash 도 같은 출력"과 "다른 줄만"은 채우는 스크립트가 두 셸의 출력을 견줘 만들었다.
+- shellcheck 에 넣는 본보기 스크립트는 영문만 썼다. `LC_ALL=C` 에서 한글이 든 줄을 찍게 하니 이 실행 파일이 `commitBuffer: invalid argument` 로 끝났기 때문이다(매뉴얼은 C 로캘에서 UTF-8 로 낸다고 적는다 — 어긋남. 글에는 싣지 않았다).
+- 돌리지 않은 것: `checkbashisms` · `posh` · ksh · zsh(이 PC에 없다) · macOS 와 BSD 의 `sh` · 0.5.12 보다 새 dash · bash 가 `/bin/sh` 인 배포판(bash 로 가는 링크를 임시 폴더에 만들어 대신 보았다) · 다른 판의 shellcheck · 병합 전 검사에 실제로 건 것.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 넣으면 좋은 한 줄이다.
+
+- `languages/shell/syntax/03-exit-status-and-conditionals/2-summary.md` 「어디서 틀리나」 4번의 "(10번 주제)" — `../10-posix-sh-vs-bash-and-shellcheck/2-summary.md` 로 건다((3)절 — dash 에서 `[[` 가 127 로 실패하고 조건 자리에서 0 으로 끝나는 것).
+- `languages/shell/syntax/04-pipes-redirection-and-file-descriptors/2-summary.md` 「어디서 틀리나」 4번의 "(10번 주제)" — 같은 글의 (3)절(`&>` 가 0 으로 다른 답을 내는 꼴).
+- `languages/shell/syntax/07-strict-mode-errexit-pipefail-nounset/2-summary.md` 들머리의 "정적 검사는 10번 주제로" 와 (5)절의 `pipefail` 대목 — (6)절(검사는 통과하고 `sh` 는 거절한 것) · (7)절(SC2310 선택 검사).
+- `languages/shell/syntax/08-signals-trap-and-cleanup/2-summary.md` · `09-text-tools-grep-sed-awk-xargs/2-summary.md` 들머리의 "10번 주제로 넘어간다" — 이 글로 건다. 09번의 것은 "표준에 없는 옵션을 미리 잡는 정적 검사"라고 적혀 있는데, 이 글 (8)절의 결론은 **shellcheck 가 도구의 옵션(`grep -P` · `sed -i ''`)은 잡지 못했다**는 것이다 — 링크를 넣을 때 그 문장을 함께 봐야 한다(Fable 검증 작업의 몫).
+- `languages/shell/syntax/01-command-lookup-path-and-builtins/2-summary.md` 「용어 풀이」의 POSIX 모드 줄 — "이 모드가 확장 문법을 끄지 않는다는 것은 10번 (2)절".
+- `languages/shell/syntax/02-quoting-and-expansion-order/2-summary.md` 의 `$'…'` 대목 — "표준(2024)에는 있고 dash 0.5.12 에는 없는 것을 검사가 통과시키는 예는 10번 (6)절".
+- `cs/os/05-fork-exec-wait/2-summary.md` 의 exec 대목 — "첫 줄의 `#!` 와 `sh 파일` 로 읽는 셸이 달라지는 것은 `languages/shell/syntax/10` (1)절".
+- `languages/ts/syntax/35 · 36 · 41 · 43 · 44` 의 `# shellcheck disable=SC2086` 주석 — 링크보다는 그 지시문의 범위(다음 명령 하나)를 설명하는 자리로 이 글 (7)절을 가리킬 수 있다.
+- `languages/README.md` 에는 `shell` 갈래의 줄이 아직 없다(이 주제의 일이 아니라 적어만 둔다).
+
+### 확인하지 못한 것
+
+- shellcheck v0.12.0 의 동작(번호 · 등급 · `sh` 에서 `pipefail` 과 `$'…'` 를 경고하지 않는 것)은 그 판의 실행 결과와 변경 기록에 기댄다. 다른 판은 돌리지 않았다. "3000번대가 이식성 경고"라는 것은 매뉴얼과 위키가 `disable=SC3000-SC4000` 을 "compatibility warnings" 를 끄는 꼴로 적은 것과 실행 결과로 보았고, 번호의 대역을 정의한 문서는 찾지 않았다.
+- `-s dash` 가 `set -o pipefail` 을 경고하지 않는 까닭을 "shellcheck 가 아는 dash 의 판이 다르다"고 적은 것은 추론이다. 위키의 SC3040 쪽이 "dash version 5.13 included pipefail" 이라 적고 dash 저장소의 기록에 2024-04-05 의 "jobs: Implement pipefail option" 이 있는 것까지 보았지만, 그 커밋이 든 릴리스의 번호는 확인하지 않아 글에 싣지 않았다.
+- shellcheck 가 외부 도구의 옵션을 보지 못한다는 것은 `grep -P` 와 `sed -i ''` 두 줄의 실행 결과다. 0.12.0 의 변경 기록에는 도구의 옵션을 보는 검사(`cp -r` 의 SC2336)가 하나 있으므로 "하나도 보지 않는다"고는 적지 않았다.
+- BusyBox 1.36.1 의 `[[ ab == a* ]]` 가 패턴으로 맞춘다는 것 · BusyBox 의 `sh` 가 받는 문법의 목록은 실행 결과에만 기댄다(BusyBox 의 문서는 열지 않았다). shellcheck 의 SC2330 과 어긋난 까닭도 보지 않았다.
+- 첫 줄 없는 파일을 dash 와 `env` 가 "bash 가 아닌 셸"로 읽었다는 데까지만 보았다. 그 셸이 `/bin/sh` 인지는 확인하지 않았다.
+- bash 가 `/bin/sh` 인 시스템은 임시 폴더의 링크(`sh` → bash)로 흉내 냈다. 실제 그런 배포판에서 돌린 것이 아니다.
+- 데비안 정책 문서는 `/bin/sh` 에 기대도 되는 것을 POSIX.1-2017 로 적는다(글은 POSIX.1-2024 를 기준으로 썼다). 인용은 정책 문서의 글자 그대로이고, 원문의 각주 번호는 인용에서 뺐다.
+- 가지가 하나도 돌지 않은 `if` 의 종료 상태가 0 이라는 것(정답 1)은 실행 결과와 03번 주제에 기댄다. 이 글에서 표준의 그 문장을 다시 인용하지는 않았다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0 — 절 이름이 정리 글의 제목과 같은지도 이 함수가 본다 · `material_errors` 는 09번과 똑같이 제목의 경로 꼴 넷만 걸렸다) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 큰따옴표로 적은 영문 인용 서른 남짓과 받은 원문의 글자 대조는 따로 대조했다.
