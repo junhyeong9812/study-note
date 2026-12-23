@@ -60,7 +60,7 @@
 | # | 주제 | 요지 | 등급 | 상태 | 노트 |
 |---|---|---|---|---|---|
 | 23 | `socket-api` | socket/bind/listen/accept/connect/send/recv/close, 송수신 버퍼, fd | 필수 | 초안(Claude) | [23-socket-api](23-socket-api/) |
-| 24 | `application-protocol-framing` | TCP는 바이트 스트림 — 길이 접두·구분자·TLV 프레이밍 | 필수 | 초안(Claude) | [../systems/resp-protocol](../systems/resp-protocol/) |
+| 24 | `application-protocol-framing` | TCP는 바이트 스트림 — 길이 접두·구분자·TLV 프레이밍 | 필수 | 초안(Claude) | [24-application-protocol-framing](24-application-protocol-framing/) · [../systems/resp-protocol](../systems/resp-protocol/) |
 | 25 | `kernel-network-stack` | 송신: 소켓→TCP/IP→qdisc→드라이버→NIC(DMA) / 수신: NIC→DMA→IRQ→NAPI/softirq→IP→TCP→소켓 버퍼 | 권장 | 초안(Claude) | [25-kernel-network-stack](25-kernel-network-stack/) |
 | 26 | `packet-journey` | 종합: 프로세스→소켓→커널→NIC→스위치→라우터→…→수신측 역방향 | 필수 | 초안(Claude) | [26-packet-journey](26-packet-journey/) |
 
