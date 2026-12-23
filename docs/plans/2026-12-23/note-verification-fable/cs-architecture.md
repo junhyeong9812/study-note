@@ -401,7 +401,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary.md:115 | 이해 | "헤드가 그 트랙을 지나는 sweep에서 처리되므로" → "… sweep(한 방향으로 한 번 쓸고 가는 길)에서 처리되므로" — 영어 낱말이 풀이 없이 처음 나오고 같은 줄에서 세 번 더 쓰인다 | OSTEP 37.5: "a single pass across the disk a sweep"(`ostep-file-disks.txt` 37.5 SCAN 대목) | 고침 |
+| 2-summary.md:115 | 이해 | "헤드가 그 트랙을 지나는 sweep에서 처리되므로" → "… sweep(한 방향으로 한 번 쓸고 가는 길)에서 처리되므로" — 영어 낱말이 풀이 없이 처음 나오고 같은 줄에서 세 번 더 쓰인다 | OSTEP 37.5: "Let’s call a single pass across the disk (from outer to inner tracks, or inner to outer) a sweep."(`ostep-file-disks.txt` 637 ~ 638행) | 고침 |
 | 2-summary.md:57 | 문장 | "… QD별로 재야 한다. 원고 §1·수치 출처." → "… QD별로 재야 한다(수치의 출처는 원고 §1과 그 글의 "수치 출처")." — 명사만 남은 끊긴 문장 | 논리(원고 `systems/storage-media-workload` 에 "수치 출처" 절이 있고 168 · 170 · 212 가 거기에 있다) | 고침 |
 | 2-summary.md:96 · 101 · 3-answer.md:29 | 구조 | "(점검 재실행 1회, 같은 코드)" — 글을 만든 과정의 말(앞 묶음과 같은 꼴). "따로 한 번 더 돌린 것"이면 같은 뜻이다 | `cs/README.md` §5 | 제안 |
 | 1-question.md:14 · 3-answer.md:62 · 67(질문 9 · 10) | 구조 | 질문 10 의 정답(지우기 단위 · 쓰기 증폭)은 정리 글에 "쓰기 쪽 비용은 nand-flash 가 정본" 한 줄뿐이라 가리킨 글을 읽어야 풀린다(질문이 그 글을 직접 가리키므로 고치지 않음). 정답 9 의 "메모리 · 파일 디스크립터도 든다"는 정리 글에 없다 — 적용 3 에 한 구절을 더하면 닫힌다 | 논리 | 제안 |
