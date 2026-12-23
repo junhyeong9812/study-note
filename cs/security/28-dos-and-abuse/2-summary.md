@@ -39,7 +39,7 @@
 ```
 
 - 볼륨형은 **대역폭**을 채운다. GitHub 2018-02-28 사건: memcached UDP 증폭으로 **1.35 Tbps, 1억 2,690만 pps**, 증폭 계수 최대 51,000배, 17:21~17:26 UTC 불가·17:30까지 간헐 불가(GitHub 사후 보고). Akamai로 트래픽을 돌려 방어.
-- 프로토콜형은 **상태**를 채운다. SYN flood는 ACK를 안 보내 SYN 큐를 채운다. 방어는 SYN cookie(network/15 §4가 정본).
+- 프로토콜형은 **상태**를 채운다. SYN flood는 ACK를 안 보내 SYN 큐를 채운다. 방어는 SYN cookie(network/15의 "큐가 가득 찼을 때 리눅스가 하는 일" 절이 정본).
 - 애플리케이션형은 **CPU·DB·워커**를 묶는다. 정상처럼 보여 망 앞단에서 거르기 어렵다.
 
 ### 2. 느린 요청 — slowloris
@@ -91,7 +91,7 @@
 - 관찰 1: 정상 사용자(1건/s)는 **한 건도 안 막혔다**(허용 60, 429 0). 이 실험의 고른 1건/s 패턴에서는 리미터가 정상 트래픽을 건드리지 않았다. 평균이 보충 속도(5/s)보다 낮아도 정상 요청이 한순간 용량(20)을 넘게 몰리면 그 몫은 429가 된다.
 - 관찰 2: 초당 50건을 쏜 남용자는 허용 319건 뒤 2,681건이 429로 막혔다. 초기 버스트(용량 20)만 통과하고 그 뒤는 보충 속도(5/s)로 묶였다.
 - 관찰 3: 비싼 리포트(cost 10)는 허용 31건으로 더 일찍 막혔다 — **DB에 간 비용**은 cost1 남용(319)과 비슷한 310으로 수렴했다. 비용 가중치가 "비싼 엔드포인트일수록 더 적게 통과"를 만든다.
-- 토큰 버킷의 다섯 세는 법·분산 경합·제품별 구현은 [reliability/11-rate-limiter](../../reliability/11-rate-limiter/2-summary.md)가 정본이다.
+- 토큰 버킷을 비롯한 세는 방법 다섯·분산 경합·제품별 구현은 [reliability/11-rate-limiter](../../reliability/11-rate-limiter/2-summary.md)가 정본이다.
 
 ### 5. 거절도 공짜가 아니다 — 방어의 역설
 
@@ -115,12 +115,12 @@
 2. **프로토콜**: SYN cookie 유지(network/15), conntrack 한도·타임아웃, LB에서 연결 수 제한.
 3. **느린 요청**: 서버·프록시에 헤더/바디 수신 타임아웃과 최소 속도(아래 2).
 4. **앱·남용**: 키별 토큰 버킷, 비싼 엔드포인트는 cost 가중·페이지네이션·쿼리 상한, 인증·캡차로 사람/봇 구분.
-5. **거절 설계**: 429 + `Retry-After`, 클라이언트는 백오프+지터. 과부하 시 우선순위 셰딩(reliability/12).
+5. **거절 설계**: 429 + `Retry-After`, 클라이언트는 백오프+지터. 과부하 시 우선순위 셰딩(덜 중요한 요청부터 버려 중요한 요청을 살리는 것 — reliability/12).
 
 ### 2. 느린 요청 방어 (서버 설정)
 
 ```nginx
-# nginx: 수신 타임아웃·바디 크기 (기본값 — 확인한 판)
+# nginx: 수신 타임아웃·바디 크기 (아래 넷은 nginx 문서에 적힌 기본값 그대로)
 client_header_timeout 60s;   # 헤더 받는 시간
 client_body_timeout   60s;   # 바디 청크 사이 간격
 client_max_body_size  1m;    # 바디 상한 (기본 1m)
@@ -141,7 +141,7 @@ RequestReadTimeout handshake=0 header=20-40,MinRate=500 body=20,MinRate=500
 
 ### 3. 토큰 버킷 — 키별·cost 가중 (Java)
 
-- 키별 토큰 버킷 구현·분산 판(Redis Lua)은 [reliability/11-rate-limiter](../../reliability/11-rate-limiter/2-summary.md) §2·§3이 정본이다. 보안 관점의 추가는 **키 선택**과 **cost**다.
+- 키별 토큰 버킷 구현·분산 판(Redis Lua)은 [reliability/11-rate-limiter](../../reliability/11-rate-limiter/2-summary.md)의 적용 §2·§3이 정본이다. 보안 관점의 추가는 **키 선택**과 **cost**다.
 
 ```java
 // 비싼 엔드포인트는 cost를 크게 (실험: cost10이면 더 일찍 막힌다)
@@ -150,7 +150,7 @@ if (!bucket(keyFor(request)).tryAcquire(cost))
     return status(429).header("Retry-After", "1");   // 백오프 유도
 ```
 
-- 키 선택 주의: IP로만 세면 NAT·회사 공유 IP 하나가 통째로 막힌다(reliability/11 §4). 인증 사용자는 사용자 ID, 익명은 IP+경로 등으로 세분한다.
+- 키 선택 주의: IP로만 세면 NAT·회사 공유 IP 하나가 통째로 막힌다(reliability/11의 장애 시나리오 §4). 인증 사용자는 사용자 ID, 익명은 IP+경로 등으로 세분한다.
 
 ### 4. 진단
 
@@ -160,8 +160,8 @@ ss -tan state syn-recv | wc -l
 nstat -az | grep -i syncookie
 # 앱형: 429 비율, 느린 요청
 grep -c ' 429 ' access.log
-# 어떤 엔드포인트가 비싼가 (요청당 시간)
-awk '{print $7, $NF}' access.log | sort | tail
+# 어떤 엔드포인트가 비싼가 (요청당 시간 — 줄의 마지막 칸에 요청 시간을 남기는 로그 형식일 때, 느린 순으로 끝에 모인다)
+awk '{print $NF, $7}' access.log | sort -n | tail
 ```
 
 ## 장애 시나리오와 대처
@@ -169,7 +169,7 @@ awk '{print $7, $NF}' access.log | sort | tail
 ### 1. SYN flood → 연결 안 됨, CPU는 여유 (⚠ 커리큘럼)
 
 - **현상**: 정상 사용자의 연결이 느리거나 실패. 서버 CPU·앱 로그는 조용함.
-- **보이는 형태**: `ss -tan state syn-recv` 폭증, 커널 `Possible SYN flooding ... Sending cookies`, `TcpExtSyncookiesSent` 증가(network/15 §4 정본).
+- **보이는 형태**: `ss -tan state syn-recv` 폭증, 커널 `Possible SYN flooding ... Sending cookies`, `TcpExtSyncookiesSent` 증가(network/15의 "큐가 가득 찼을 때 리눅스가 하는 일" 절이 정본).
 - **원인**: 위조 출발지 SYN으로 SYN 큐를 채운다. 마지막 ACK가 안 온다.
 - **대처**: `tcp_syncookies=1` 유지, `tcp_synack_retries` 축소, 대규모는 망 앞단 DDoS 방어.
 
