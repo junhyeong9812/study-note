@@ -276,7 +276,7 @@ score(termFrequency, documentFrequency, documentCount) = tf * ln(N / df)
    ---------   ---    ------    --------     ----------------
    "the"       100      1.00      0.00            0.00     <- 모든 문서에 있다 = 문서를 못 가른다
    "cat"        60      1.67      0.51            1.53
-   "quantum"     2     50.00      3.91           11.73
+   "quantum"     2     50.00      3.91           11.74
    "zebra"       1    100.00      4.61           13.82     <- 드물수록 ln 이 커진다
 
    ln 은 df 가 작아질수록 급히 커지고, df 가 N 에 가까워지면 0 으로 내려앉는다.
@@ -349,7 +349,8 @@ LinearScanEngine   (전수 조사 기준선 - 색인을 아예 안 만든다)
    |   2   | "The dog barked"          |
    |   3   | "cat dog cat"             |
    +-------+---------------------------+
-   index(docId, text) 가 하는 일은 put 하나뿐이다 -> O(1). 만들어 두는 것이 없다.
+   index(docId, text) 가 하는 일은 put 하나뿐이다. 만들어 두는 것이 없다.
+   (README 의 표는 O(1) 로 적는다. 정확히는 TreeMap 의 put 이라 O(log 문서 수) 다)
    termCount() 조차 전 문서를 다시 분석해야 답한다. 저장해 둔 것이 없기 때문이다.
    TreeMap 인 이유 : 훑는 순서가 정해져야 답(동점 순서 포함)이 하나로 정해진다.
 ```
@@ -703,7 +704,7 @@ tf 는 Posting 안(문서 안)에서, df 는 포스팅 리스트 길이(색인 �
 
 - TODO 1~4 — 부품: `SimpleTokenizer`(자르기), `StandardAnalyzer`(자르기 → 소문자화 → 불용어 제거), `TfIdfScorer`(`tf × log(N/df)`), `SearchResult.compareTo`(점수 내림차순 · 동점은 문서 번호 오름차순).
 - TODO 5~6 — `LinearScanEngine`: 전수 조사 베이스라인. 대조가 여기 걸려 있으므로 먼저 만든다.
-- TODO 7~12 — `InvertedIndexEngine`: 색인 넣기(`insertSorted`), AND 교집합 병합(`intersect`), 구문 검색(`searchPhrase` / `containsPhrase`), 통계(`postingCount` / `positionCount`).
+- TODO 7~12 — `InvertedIndexEngine`: 색인 넣기(`index` / `insertSorted`), AND 교집합 병합(`intersect`), 점수 매겨 상위 k개(`search`), 구문 검색(`searchPhrase` / `containsPhrase`). 통계(`postingCount` / `positionCount`)는 채워져 있다.
 - 응용으로 생각할 것 — 병합 순서(짧은 것부터 231 대 질의 순서 683), 분석기 불일치가 만드는 조용한 0건, 위치를 담는 대가(포스팅 37,348 대 위치 40,158), 모든 문서에 있는 항을 물으면 색인이 지는 것, `df == N` 일 때 점수가 0 인 것.
 - 검증: `SearchEngineContractTest` 계약 + `CrossCheckTest` 무작위 대조(문서 2,000 · 질의 250) + `MeasurementTest` 수치 + `AnalyzerMismatchTest` + `PhraseTest` + `ScoringTest` (96개 중 86개가 처음에 실패한다).
 

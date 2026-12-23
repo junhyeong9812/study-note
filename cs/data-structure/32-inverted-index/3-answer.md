@@ -39,10 +39,12 @@ for (Map.Entry<Integer, String> entry : documents.entrySet()) {
 MeasurementTest 가 못 박은 수 (문서 2,000개, 낱말 200종)
 
   전수 조사 (LinearScanEngine)          역색인 (InvertedIndexEngine)
-    제일 흔한 낱말 t000   방문 2,000       제일 흔한 낱말 t000   방문   346  (df 346)
-    제일 드문 낱말 t199   방문 2,000       제일 드문 낱말 t199   방문     2  (df 2)
+    흔한 낱말 t000        방문 2,000       흔한 낱말 t000        방문   346  (df 346)
+    드문 낱말 t199        방문 2,000       드문 낱말 t199        방문     2  (df 2)
     드문 낱말 둘          방문 2,000       드문 낱말 둘          방문     8
 
+  (t000 이 df 가 제일 큰 낱말은 아니다. 낱말을 뽑는 규칙이 번호가 작을수록 흔하게 만들 뿐이라
+   이 말뭉치에서는 t001 이 352, t004 가 360 이다.)
   전수 조사는 질의가 무엇이든 2,000 이다. 질의를 안 보고 문서만 보기 때문이다.
   역색인은 "그 말이 실제로 든 문서 수" 만큼만 본다. 2 대 2,000 이 이 박스의 전부다.
 ```
@@ -656,7 +658,7 @@ return termFrequency * Math.log((double) documentCount / documentFrequency);
 
 | | 색인 | 넣기(index) | 찾기(search) | 근거가 되는 코드 |
 |---|---|---|---|---|
-| `LinearScanEngine` | 없다(원문만) | `documents.put` 한 줄 → O(1) | 전 문서 훑고 매번 재분석 → O(문서 수 × 문서 길이) | `documents` 는 `TreeMap<Integer,String>` 하나 |
+| `LinearScanEngine` | 없다(원문만) | `documents.put` 한 줄 → README 의 표는 O(1), `TreeMap` 이라 정확히는 O(log 문서 수) | 전 문서 훑고 매번 재분석 → O(문서 수 × 문서 길이) | `documents` 는 `TreeMap<Integer,String>` 하나 |
 | `InvertedIndexEngine` | 포스팅 37,348 + 위치 40,158 | 분석 + 항마다 `insertSorted` → O(문서의 항 수 × log df …) | 포스팅만 훑음 → O(관련 포스팅 수) | `index` 는 `Map<String, List<Posting>>` |
 
 - Q: 전수 조사가 `termCount()` 조차 비싼 이유는?\
@@ -741,14 +743,15 @@ if (mergeOrder == MergeOrder.SHORTEST_FIRST) {
 ```
 
 ```text
-df(t000) 약 346, df(t001) 그 다음, df(t199) = 2 라고 하자
+이 말뭉치에서 df(t000) = 346, df(t001) = 352, df(t199) = 2 다
 
-  QUERY_ORDER     [t000] x [t001]  -> 첫 병합부터 긴 것 둘을 통째로 훑는다
-                  그 결과 x [t199] -> 결과가 작아진 것은 마지막에야다
+  QUERY_ORDER     [t000] x [t001]  -> 첫 병합부터 긴 것 둘을 통째로 훑는다 (비교 644, 결과 53개)
+                  그 결과 x [t199] -> 결과가 작아진 것은 마지막에야다 (비교 39)
                   누적 비교 683
 
-  SHORTEST_FIRST  [t199] x [t000]  -> 길이 2 짜리로 시작한다
-                  그 결과 x [t001] -> 이미 2 이하다
+  SHORTEST_FIRST  [t199] x [t000]  -> 길이 2 짜리로 시작한다 (비교 231)
+                  그 결과 x [t001] -> 이미 2 이하다. 이 말뭉치에서는 첫 병합의 결과가 비어서
+                                      (t199 가 든 두 문서에 t000 이 없다) 둘째 병합은 돌지도 않는다
                   누적 비교 231
 
   답은 같다. 교집합은 순서와 무관하기 때문이다(결합법칙).
