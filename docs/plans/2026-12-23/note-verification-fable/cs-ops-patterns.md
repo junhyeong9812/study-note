@@ -104,3 +104,94 @@
 - "안쪽 / 바깥" 으로 겹침의 방향을 말하는 문장은 원본 과제의 `ResilienceStrategy` 주석(감싸는 쪽이 바깥)에 맞춰 읽는다 — 06 뒤의 주제에도 같은 말이 나올 수 있다.
 - 실무 예로 든 라이브러리 이름(Hystrix 처럼)은 그 기능이 정말 있는지 공식 문서로 본다.
 - 정리 글 끝의 저장소 밖 절대 경로와 용어 카드의 "예:" 는 영역 전체의 꼴이라 고치지 않고 제안으로만 적는다(주제마다 되풀이해 적지 않아도 된다).
+
+## 묶음 02 (2026-12-23)
+
+기준 `origin/main` a6b11ef7(묶음 01 의 커밋 89c3e9ce 위에서 이었다). 이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 다섯 주제 모두 제목 줄의 diff 가 비어 있고, 질문 · 정답의 번호와 수 · 파일 목록이 `origin/main` 과 같다. 질문의 글(`1-question.md`)은 한 줄도 고치지 않았다. 원본 과제의 Java 21 테스트는 다시 돌리지 못했다 — 테스트의 단언 · impl 코드와 글을 읽어서 맞대고, 단순한 산수(릴레이를 죽이는 주기별 중복 수 · 고정 지연의 실행 시각 · `*/7` 의 간격 · 건너뛴 칸 수)는 Node 스크립트로 다시 셌다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 06-idempotency-store
+
+본 것: `2-summary.md` 313줄 · `1-question.md` 205줄 · `3-answer.md` 503줄 = 1,021줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:107 · 305, 3-answer.md:272 | 사실 | 용어 카드 "409 Conflict — '지금 처리 중이니 나중에 다시 와라'는 HTTP 응답 코드" → "요청이 자원의 지금 상태와 부딪쳐 끝낼 수 없다는 HTTP 응답 코드. 여기서는 '같은 키가 지금 처리 중이니 나중에 다시 와라'는 뜻으로 쓴다" | 카드가 코드의 뜻을 이 글의 쓰임 하나로 좁혀 적었다. RFC 9110 15.5.10: "The 409 (Conflict) status code indicates that the request could not be completed due to a conflict with the current state of the target resource."(<https://www.rfc-editor.org/rfc/rfc9110>). Stripe 의 쓰임은 그대로다 — "409 Conflict: The request conflicts with another request (perhaps due to using the same idempotent key)."(<https://docs.stripe.com/api/errors>) | 고침 |
+| 2-summary.md:118 | 낡음 | "Stripe `Idempotency-Key` 헤더(TTL 24시간·409 Conflict)" → "(API v1 기준 키 보관 24시간·409 Conflict)" | Stripe 문서가 지금은 판을 갈라 적는다: "For API v1, Stripe automatically removes keys after they're at least 24 hours old." · "Idempotency keys are up to 255 characters long."(<https://docs.stripe.com/api/idempotent_requests>, 2026-12-23 에 받음) | 고침 |
+| 3-answer.md:105 | 질문정답 | "키마다 잠금을 잡고 람다를 부르기 때문에 …" → "그 키가 든 버킷에 잠금을 잡고 람다를 부르기 때문에 … 같은 키의 다른 호출은 그동안 기다리므로 사이에 끼어들 틈이 없다" | 정리 글(111줄)은 "그 키가 든 버킷의 첫 노드에 `synchronized`" 라고 쓰는데 정답은 "키마다 잠금" 이라 어긋났다. OpenJDK 21 `ConcurrentHashMap.compute`: 빈 버킷이면 `ReservationNode` 를 만들어 `synchronized (r)`, 아니면 버킷의 첫 노드 `f` 에 `synchronized (f)`(<https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/util/concurrent/ConcurrentHashMap.java>). 질문의 TODO 주석("키마다 잠금을 잡고")은 원본 과제의 글이라 그대로 두었다 | 고침 |
+| 2-summary.md:105 | 질문정답 | 「처리 중일 때 또 오면」 절에 "05번의 FAIL 정책·03번의 `BulkheadFullException`과 같은 모양이다 — 기다리게 하지 않고 즉시 알려서, 무엇을 할지(재시도·폴백·포기)는 호출자가 고르게 한다" 를 더함 | 질문 9 의 넷째 물음의 답이 정답에만 있었다. 더한 문장은 정답의 문장이다 | 고침 |
+| 2-summary.md:247–248 | 질문정답 | 「특히 생각해볼 것」 의 키 항목 아래에 값 객체로 둔 까닭 둘(타입이 같으면 인자 순서를 바꿔도 컴파일된다 · 검증이 한 군데로 모인다)과 길이 상한 255 의 까닭을 더함 | 질문 7 의 다섯째 · 여섯째 물음의 답이 정답에만 있었다. 원본 과제의 `IdempotencyKey`: `MAX_LENGTH = 255`("스트라이프가 255 다") · 공백뿐인 값 거절. 255 는 위 Stripe 문서로 대조 | 고침 |
+| 2-summary.md:260–261 | 질문정답 | 「한계」 에 셋째 "변종 23개 중 2개가 안 잡혔다 — 만료 시각을 반복문 밖에서 계산하는 것과 `compute` 람다 안에서 `now` 를 읽는 것. 둘 다 동치 변환" 을 더함 | 질문 12 의 셋째 물음이 "README 한계 3" 을 묻는데 정리 글의 한계는 둘뿐이었다. 원본 과제 README 의 한계 3 그대로다 | 고침 |
+| 2-summary.md:277 | 이해 | 링크의 이름 "api-design/06-refund" → "api-design/27-case-refund" | 링크가 가리키는 폴더는 `api-design/27-case-refund` 다 — 이름과 가는 곳이 달랐다 | 고침 |
+| 2-summary.md:148 | 문장 | "위 「문제」절의 TODO는 ③을 일부러 틀린 판부터 만들어 깨지는 것을 본 뒤 고친 판을 만든다." → "… 깨지는 것을 보게 한 뒤 고친 판을 만들게 한다." | 주어(TODO)와 서술어(본다 · 만든다)가 맞지 않았다 | 고침 |
+| 1-question.md:121–131, 2-summary.md:59–107 | 구조 | A 5번(`IdempotentExecutor.execute`)의 물음 가운데 `executions` 를 먼저 세는 까닭 · 예외를 감싸지 않는 까닭 · 응답 null · `replays` · 시도 횟수 2 · `expiresAt()` 의 넘침은 정리 글에 없고 TODO 주석과 정답 코드에 기대어 푼다 → 「동작·원리」 에 실행기 절을 하나 더하는 안 | 절을 더하는 일이라 고치지 않았다(B 갈래의 빠진 답 셋만 문장으로 더했다) | 제안 |
+| 2-summary.md:56, 3-answer.md:453–455 | — | "토스페이먼츠, GoCardless, AWS의 client token — 전부 이 모양" | Stripe 문서만 열었다. 나머지 셋의 문서는 열지 않았다 | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 500회 경주의 17 ~ 53회 = 3.4 ~ 10.6% · 보관 10,000 / 유효 99 / 최대 198(`StoreGrowthTest` 의 단언)과 "50배"(10,000 / 198) · 2,000회(`PURGE_ROUNDS`) · 잔액 9000 / 8000(`AtLeastOnceTest`) · `MAX_SLOT_ATTEMPTS = 2` · `expiresAt()` 의 넘침 검사(`now > Long.MAX_VALUE - ttlMillis`) · `isExpired` 의 `>=` · 테스트 수 81 / 71 · IETF 초안 `draft-ietf-httpapi-idempotency-key-header` 는 오늘도 RFC 가 아니다(datatracker: 09 판 2026-11-21, 상태 "I-D Exists") · Kafka 의 멱등 프로듀서(KIP-98 — 시퀀스 번호) · 다른 주제로 가는 링크 다섯.
+- 갈래별 수: 사실 1 · 질문정답 4 · 낡음 1 · 이해 1 · 문장 1 · 구조 제안 1 · 확인하지 못함 1.
+
+### 07-outbox
+
+본 것: `2-summary.md` 293줄 · `1-question.md` 140줄 · `3-answer.md` 278줄 = 711줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:151 · 206–207, 3-answer.md:268 | 이해 | 릴레이를 여럿 돌릴 때 "`SELECT … FOR UPDATE SKIP LOCKED`로 행을 나눠 잡고, 같은 주문의 이벤트는 같은 파티션 키로 보내 주문 단위 순서만 지킨다" → "행을 주문 id(파티션 키)의 해시로 나눠 릴레이마다 한 몫만 맡게 하고, 브로커에도 같은 키로 보낸다 — 같은 주문의 행은 늘 한 릴레이가 넣은 순서대로 내보내므로 주문 단위 순서는 지켜진다. `SKIP LOCKED`로 나눠 잡는 것은 같은 행을 둘이 집는 중복만 막는다 — 같은 주문의 앞뒤 행이 서로 다른 릴레이로 갈릴 수 있어 순서는 지키지 못한다" | 앞 글대로 하면 같은 주문의 앞 행(seq 1)을 릴레이 A 가, 뒤 행(seq 2)을 릴레이 B 가 잡을 수 있고 B 가 먼저 내보내면 같은 파티션 안에서도 순서가 뒤집힌다 — 파티션 키는 브로커에 들어온 순서만 지킨다. PostgreSQL 문서: "With SKIP LOCKED, any selected rows that cannot be immediately locked are skipped. Skipping locked rows provides an inconsistent view of the data, … but can be used to avoid lock contention with multiple consumers accessing a queue-like table."(<https://www.postgresql.org/docs/current/sql-select.html>). 같은 저장소의 `distributed/16-outbox-and-dual-write` 도 "중복은 줄지만 순서는 깨질 수 있다" 고 적는다. 새로 쓴 문장은 릴레이의 몫이 바뀌지 않는 동안에만 성립한다 | 고침 |
+| 3-answer.md:236 | 사실 | CDC "발행-표시 사이 창(중복)은 여전히 남는다" → "중복은 여전히 남는다 — CDC에는 표시가 없는 대신 '어디까지 읽었나'(변경 로그의 위치)를 발행 뒤에 기록하므로, 그 사이에서 죽으면 같은 변경을 다시 보낸다" | CDC 에는 "표시" 가 없다. PostgreSQL 문서(Logical Decoding Concepts): "in the case of a crash the slot might return to an earlier LSN, which will then cause recent changes to be sent again when the server restarts. Logical decoding clients are responsible for avoiding ill effects from handling the same message more than once."(<https://www.postgresql.org/docs/current/logicaldecoding-explanation.html>) | 고침 |
+| 2-summary.md:90 | 문장 | "정상 경로도 앞·뒤에서 죽어도 결과가 똑같아 보인다" → "정상 경로에서도, 앞이나 뒤에서 죽어도 결과가 똑같아 보인다" | 세 경우가 한 덩어리로 읽혔다 | 고침 |
+| 2-summary.md:16 · 60 | 구조 | 「해결하는 문제」 의 "실무 예" 와 「한눈에」 끝의 "실무 예" 가 같은 예를 두 번 든다 → 한쪽을 빼는 안 | 06 · 08 · 09 · 10 도 같은 꼴이다(영역의 꼴) | 제안 |
+| 2-summary.md:152 | — | "Kafka Connect JDBC source(폴링)" | Confluent 의 문서는 열지 않았다 | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 릴레이를 2 · 3 · 10개마다 죽일 때의 시도 199 · 149 · 111 과 중복 99 · 49 · 11(impl 의 `done >= crashAfter` 를 스크립트로 옮겨 다시 셈) · 직접 발행 67 / 33 · 독이 든 메시지의 "50번 · 나머지 넷"(`DeliveryTest`) · `CrashPoint` 의 주입 지점 셋 · "잃을 것이 없는 것이 아니라 …"(impl 주석) · 커밋 횟수 단언(`CrashTest`) · 테스트 수 29 / 20 · microservices.io "Pattern: Transactional outbox"("The Message relay might publish a message more than once … a message consumer must be idempotent" · 릴레이의 두 꼴 Transaction log tailing / Polling publisher) · Debezium 문서 "Outbox Event Router"("outbox event router single message transformation (SMT)") · 복제 슬롯("They will prevent removal of required resources even when there is no connection using them").
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 1 · 확인하지 못함 1.
+
+### 08-saga
+
+본 것: `2-summary.md` 275줄 · `1-question.md` 135줄 · `3-answer.md` 263줄 = 673줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:202 | 사실 | "(승인 보류는 카드사에 따라 잠시 보일 수 있다 [?])" → "(다만 승인 보류는 카드사에 따라 명세서에서 확정 결제와 구별되지 않게 보일 수 있다 — Stripe 문서 "Place a hold on a payment method")" | `[?]` 로 남아 있던 주장을 출처로 확인했다: "Card statements from some issuers and interfaces from payment methods don't always distinguish between authorizations and captured (settled) payments, which can sometimes confuse customers."(<https://docs.stripe.com/payments/place-a-hold-on-a-payment-method>) | 고침 |
+| 2-summary.md:242 | 이해 | 링크의 이름 "api-design/06-refund" → "api-design/27-case-refund" | 06 과 같음 | 고침 |
+| 2-summary.md:15 · 26 · 255, 3-answer.md:32 | 문장 | "실패하면 한 걸음들을 거꾸로 보상" → "실패하면 이미 한 걸음들을 거꾸로 보상"(네 줄) | "한 걸음" 이 "걸음 하나" 로도 읽혔다 | 고침 |
+| 2-summary.md:148 · 244 | — | Temporal · Camunda · Axon 의 사가 지원, Garcia-Molina & Salem "Sagas"(SIGMOD 1987) | 열지 않았다. Richardson 책 4장은 저자의 사이트로만 대조했다("See Chapter 4/section 4.3 of my book Microservices Patterns" — 격리 부족의 대책) | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 셋이 impl(`NaiveRunner` · `Saga`)과 같다 · `needsHumanHelp()` 는 `!compensationFailures.isEmpty()` · 테스트 수 14 · AWS Step Functions 의 오류 처리가 `Catch` · `Retry` 뿐이다(<https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html>) · 오케스트레이션과 코레오그래피의 뜻(microservices.io "Pattern: Saga") · 승인이 만료되면 풀린다("If the authorization expires before you capture the funds, the funds are released").
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1(네 줄) · 구조 제안 0 · 확인하지 못함 1.
+
+### 09-stampede
+
+본 것: `2-summary.md` 287줄 · `1-question.md` 153줄 · `3-answer.md` 271줄 = 711줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:138–139, 3-answer.md:133 · 173 | 사실 | 미리 갱신의 "아무도 안 기다린다" 아래에 "다만 이 impl은 갱신을 다른 스레드에 넘기지 않는다 — 갱신 자리를 잡은 요청 하나는 loader가 끝난 뒤에야 옛 값을 들고 돌아가고, 기다리지 않는 것은 나머지 요청이다. 그 하나까지 안 기다리게 하려면 갱신을 실행기(Executor)에 넘긴다(Caffeine의 `refreshAfterWrite`가 그렇게 한다)" 를 더함. 정답 3 의 "(아무도 안 기다린다)" → "(새 값을 기다렸다 받는 요청이 없다)" | 원본 과제의 `RefreshAheadCache.triggerRefresh` 는 자리를 잡은 스레드가 그 자리에서 `loader.load(key)` 를 부르고, `get` 은 그것이 돌아온 뒤에야 `found.value()` 를 준다 — 정답 4 의 코드도 같다. "뒤에서 갱신" 은 원본 주석의 말이고 코드는 한 요청이 loader 를 기다린다. Caffeine 위키 "Refresh": "Refresh operations are executed asynchronously using an Executor."(<https://github.com/ben-manes/caffeine/wiki/Refresh>) | 고침 |
+| 2-summary.md:146–147, 3-answer.md:216 | 이해 | "값이 최대 200ms(수명의 20%) 낡을 수 있다" → "갱신 시작점(800ms)을 지난 옛 값을 최대 200ms(수명의 20%) 동안 더 준다. 갱신이 도는 동안, 그리고 갱신이 실패하면 만료될 때까지 옛 값이 나간다" | 값의 나이는 수명(1000ms) 가까이까지 간다 — 200ms 는 갱신 시작점(800ms)부터 만료(1000ms)까지의 창이다. impl: `age >= ttlMillis * refreshAt` 이면 옛 값을 주고, 갱신이 실패하면 자리만 비워 다음 읽기가 다시 건다 | 고침 |
+| 2-summary.md:80 | 문장 | "`ConcurrentHashMap`을 쓰는 것"으로는" 안 되고" → "쓰는 것만으로는 안 되고" | 따옴표가 낱말 중간에 걸려 있었다 | 고침 |
+| 2-summary.md:104 · 215 · 283 | 구조 | "부정 캐시 사고(실패를 캐시)"(나쁜 것)와 "부정 캐시(negative cache)"(관통의 대처)가 한 글에 같이 나온다 → 앞의 것을 "실패가 캐시되는 사고" 처럼 다른 이름으로 바꾸는 안 | 용어 카드와 용어 풀이의 이름이라 고치지 않았다 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 골자 셋이 impl 과 같다 · 테스트 수 13 · `computeIfAbsent`("The entire method invocation is performed atomically. The supplied function is invoked exactly once per invocation of this method if the key is absent" — OpenJDK 21) · Go `singleflight`("making sure that only one execution is in-flight for a given key at a time") · Guava `LoadingCache`("If another call to get or getUnchecked is currently loading the value for key, simply waits for that thread to finish") · Caffeine `refreshAfterWrite`("The old value (if any) is still returned while the key is being refreshed" · "a refresh will only be actually initiated when the entry is queried") · Caffeine 이 null 결과를 담지 않는다("enters it into this cache unless null") · Vattani · Chierichetti · Lowenstein "Optimal Probabilistic Cache Stampede Prevention"(PVLDB 8권 — 첫 쪽으로 제목과 지은이 대조).
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 10-scheduler
+
+본 것: `2-summary.md` 289줄 · `1-question.md` 162줄 · `3-answer.md` 261줄 = 712줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:11 | 사실 | 머리 그림의 건너뛰기 "조용히 10회분이 사라짐" → "9회분" | 밀린 슬롯 열 가운데 하나는 돈다. 원본 과제의 `SchedulerTest`: `assertEquals(1, runs)` · `assertEquals(9, trigger.skipped(), "아홉 번을 조용히 버렸다")`. impl 의 식을 스크립트로 옮기면 `skips = (600000 − 120000) / 60000 + 1 = 9` | 고침 |
+| 2-summary.md:116 | 사실 | "실무 스케줄러 대부분이 이 방식이고 …" 아래에 "(전부는 아니다 — 자바 `ScheduledThreadPoolExecutor.scheduleAtFixedRate`는 다음 시각을 앞 예정 시각 + 주기로 잡으므로 밀린 회차를 이어서 몰아 돈다. 쓰는 스케줄러가 어느 쪽인지는 문서로 확인한다.)" 를 더함 | 같은 글이 `scheduleAtFixedRate` 를 고정 주기(몰아서)의 실무 예로 든다 — "대부분이 건너뛴다" 와 나란히 읽으면 어긋난다. OpenJDK 21 `ScheduledFutureTask.setNextRunTime`: `if (p > 0) time += p;`(앞 예정 시각에 주기를 더한다 — 지금 시각을 보지 않는다) · API 문서: "If any execution of this task takes longer than its period, then subsequent executions may start late, but will not concurrently execute."(<https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/util/concurrent/ScheduledThreadPoolExecutor.java>) | 고침 |
+| 2-summary.md:131–132 | 질문정답 | "한 칸씩 더하며 찾으면 안 된다 — 10분 밀렸을 때 열 번 돌게 되고 …" → "한 칸씩만 밀면 안 된다 — 부를 때마다 다음 한 슬롯만 주면 10분 밀렸을 때 열 번 돌게 되고, 그건 고정 주기와 같은 동작이다. `now`를 넘는 첫 슬롯으로 한 번에 건너뛴다" | 정답 2 는 "찾는 과정 자체는 값만 늦게 나올 뿐" 이고 문제는 "매 호출마다 다음 한 슬롯만 주면" 이라고 푼다 — 정리 글은 앞의 뜻으로 읽혔다. 원본 README: "건너뛸 때 한 칸씩 밀면 안 됩니다" | 고침 |
+| 2-summary.md:107, 3-answer.md:195 | 이해 | "하루 1440번이면 두 시간이 어긋난다" → "1440번(정각대로면 하루치)을 돌면 1440 × 5초 = 두 시간이 어긋난다" | 고정 지연은 한 바퀴가 65초라 24시간에 1,329번 돈다(스크립트) — "하루에 1440번" 이 아니라 "1440번을 돌면" 이 맞다 | 고침 |
+| 2-summary.md:108 · 111 | 구조 | "'매일 자정 작업'이 어느새 새벽 2시에 돈다" 는 분마다 도는 작업의 수(1440 × 5초)를 하루 한 번 도는 작업에 붙인 예다(하루 한 번이면 5초씩 밀려 두 시간까지 1,440일) → 예를 "매분 도는 작업이 하루 뒤에는 정각에서 두 시간 가까이 벗어난다" 로 바꾸는 안 | 원본 README 의 문장이고 용어 카드에도 실려 있어 고치지 않았다 | 제안 |
+| 2-summary.md:115 · 118 · 211 · 272 | — | "실무 스케줄러 대부분이 이 방식(건너뛰기)" · "실무 기본값" | 원본 과제의 주석에서 온 말이다. cron · Kubernetes `CronJob`("a Job for the most recent missed schedule is started immediately. Jobs for the earlier missed schedules are not started")은 건너뛰고 자바의 `scheduleAtFixedRate` 는 몰아서 돈다 — "대부분" 을 댈 출처는 찾지 못했다 | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 살아난 뒤의 실행 수 10 / 1 / 1 / 1 · 고정 지연의 실행 시각 60, 125, 190, 255, 320(스크립트) · `*/7` 의 분과 간격 7 × 7, 4, 7, 7 · 60 을 나누지 않는 수(7 · 8 · 9 · 11)에서만 시 경계의 간격이 짧아진다(스크립트) · 정답의 코드 넷이 impl 과 같다(10만 상한 · 이틀 상한 · 예정 시각 기록) · 테스트 수 27 / 22 · `DelayedWorkQueue`("based on a heap-based data structure") · Netty `HashedWheelTimer` · 리눅스 `hrtimer` 의 rbtree(커널 문서 `timers/hrtimers.rst`) · Quartz `MISFIRE_INSTRUCTION_FIRE_NOW` · Kubernetes `CronJob` 의 `startingDeadlineSeconds`("If the difference is higher than that limit, it will skip this execution") · cronie `cron(8)` 의 서머타임 보정("Local time changes of less than three hours … If time was adjusted one hour forward, those jobs that would have run in the interval that has been skipped will be run immediately. Conversely, if time was adjusted backward, running the same job twice is avoided.").
+- 갈래별 수: 사실 2 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 02 의 합과 다음 묶음이 알아야 할 것
+
+- 합: 본 줄 3,828 · 사실 6 · 질문정답 5 · 낡음 1 · 이해 5 · 문장 4 · 구조 제안 4 · 확인하지 못함 4.
+- 원본 과제의 **주석이 코드보다 좋게 말하는 곳**이 또 나왔다(09 의 "뒤에서 갱신 · 아무도 안 기다린다" — 코드는 한 요청이 loader 를 기다린다 · 10 의 그림 "10회분" — 테스트의 단언은 9). 주석의 말은 impl 의 흐름과 테스트의 단언으로 다시 본다.
+- 「장애 시나리오와 대처」 · C 갈래(통일 골격)는 원본 과제에 없는 덧붙인 글이라 대처의 논리를 따로 따져 본다(07 의 "SKIP LOCKED + 파티션 키면 순서가 지켜진다").
+- 링크의 이름 "api-design/06-refund" 가 `27-case-refund` 로 가는 꼴이 06 · 08 에 있었다 — 11 뒤의 주제에도 있으면 이름만 고친다. 정리 글에 남은 `[?]` 는 출처를 열어 근거로 바꾼다.
+- "이 상자" 는 원본 과제가 챕터를 부르는 말이다(영역 전체) — 깨진 낱말이 아니니 고치지 않는다.
