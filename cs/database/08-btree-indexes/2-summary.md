@@ -17,7 +17,8 @@
 - 다음 단어가 궁금하면 다음 쪽으로 넘기면 된다(잎끼리 연결).
 
 똑같은 구조다.\
-트리의 노드 하나 = 디스크 페이지 하나다. 노드가 수백 갈래로 갈라지므로 수천만 행도 3~4층이면 닿는다.
+트리의 노드 하나 = 디스크 페이지 하나다. 노드가 수백 갈래로 갈라지므로 수천만 행도 3~4층이면 닿는다.\
+이진 탐색 트리처럼 노드 하나에 키가 하나뿐이면 층이 log₂N(20만 행이면 약 18층)이 되고, 층마다 페이지를 하나씩 읽어야 한다.
 
 실무 예:
 - `EXPLAIN`에 `Index Scan using users_email`이 뜨면 B+트리를 탄 것이다.
@@ -37,7 +38,7 @@
                                                                          ⇄ = 형제 포인터(범위 스캔용)
 ```
 
-- *B+트리*: 모든 값(또는 행 주소)이 **잎**에만 있다. 내부 노드는 길 안내용 구분 키만 가진다(CMU 15-445 L8).
+- *B+트리*: 모든 값(또는 행 주소)이 **잎**에만 있다. 내부 노드는 길 안내용 구분 키만 가진다(CMU 15-445 L8). 값이 빠진 만큼 내부 노드 한 페이지에 구분 키가 더 많이 들어가 갈래 수가 커진다.
 - 루트에서 잎까지의 거리가 모든 잎에서 같다(균형). 루트를 뺀 내부 노드는 적어도 반쯤 찬다는 것이 교과서 규칙이다(L8).
 - 잎끼리는 형제 포인터로 이어진다. 그래서 `BETWEEN`·`ORDER BY`·`>` 같은 **범위 조회**가 잎을 옆으로 걷는 일이 된다. 해시 인덱스(39번)가 못 하는 일이다.
 - 교과서 B-트리와의 차이·기본 연산은 [data-structure/15 b-tree](../../data-structure/15-b-tree/2-summary.md)에 있다. 여기서는 DB 페이지 위의 모습에 집중한다.
@@ -139,7 +140,7 @@ B+트리는 **칼럼 값 그 자체의 순서**로 정렬돼 있다. 조건이 �
 
 - 해법 두 가지
   - 조건을 칼럼이 맨몸이 되게 고쳐 쓴다(날짜 → 반열린 범위).
-  - 식 자체에 인덱스를 만든다. PG `CREATE INDEX ON users (lower(email))` → `Index Scan using users_lower_email`. MySQL 8.4 `CREATE INDEX ix ON users ((lower(email)))` → `Index lookup … using ix_lower_email`(로컬 재현).
+  - 식 자체에 인덱스를 만든다. PG `CREATE INDEX ON users (lower(email))` → `Index Scan using users_lower_email`. MySQL 8.4 `CREATE INDEX ix_lower_email ON users ((lower(email)))` → `Index lookup … using ix_lower_email`(로컬 재현).
 - 경계: PG에서 `timestamptz`의 `created_at::date`에는 식 인덱스를 만들 수 없다. `ERROR: functions in index expression must be marked IMMUTABLE`(로컬 재현). 날짜 변환이 세션 시간대에 따라 달라서다(27번). 이때는 범위로 고쳐 쓴다.
 
 ## 쓰이는 자료구조·알고리즘
