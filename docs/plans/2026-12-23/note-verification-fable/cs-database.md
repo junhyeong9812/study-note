@@ -909,3 +909,100 @@
 - 41 ~ 45번도 문서 인용 · 기본값 · 소스의 식 · 손 계산은 모두 맞았다. 결함은 (가) 근거의 자리가 어긋난 곳(주석이 붙은 함수 이름 · PostgreSQL 문서의 절 번호 — BRIN 은 17 에서 64.5 다), (나) `systems/…` 의 옛 글을 가리키는 "원본" · "원고" · "초안"이 한 글 안에서 섞이거나 처음 나온 자리에 풀이가 없는 곳에서만 나왔다.
 - ClickHouse 문서는 저장소 `docs/` 아래(`reference/…` · `concepts/best-practices/…` · `snippets/…` · `resources/support-center/knowledge-base/…`)의 `.mdx` 로 받으면 된다. 가지 이름이 판 번호다(`26.8` — 오늘 `26.12` 까지 있다).
 - 받아 둔 것: 위 머리의 목록. PostgreSQL 문서의 쪽 제목 줄(받아 둔 글의 둘째 줄)로 절 번호를 한 번에 대조할 수 있다.
+
+## 묶음 10 (2026-12-23 · 기준 `cadbb6ec`)
+
+이 다섯 주제에도 `4-study.md` 가 없다. 새로 받은 것: PostgreSQL 17 문서(12.1 · 12.2 · 12.3 · 12.5 · 12.6 · 12.9 · 9.7 · 9.17 · 47.2 · 47.9 · NOTIFY · LISTEN · 8.17 · btree_gist · 부록 D.2), 18 문서(CREATE TABLE · 부록 D.2), 19 문서(릴리스 노트 · CREATE TABLE · UPDATE · 부록 D.2)와 판 지원 표, `contrib/pg_trgm/trgm_op.c`(REL_17_STABLE), MySQL 8.4 문서 둘(14.9.2 · 17.6.2.4 — 웹 아카이브), Elasticsearch 저장소 `docs/reference/` 의 글 열넷과 `elastic/docs-content` 의 글 넷, `elasticsearch-specification` 의 파일 다섯, Apache Lucene `main` 의 소스 여섯, Redis 문서 저장소의 글 셋, Caffeine `master` 의 소스 넷과 위키, Unicode 16.0 3장, Kulkarni · Michels 2012(웹 아카이브와 SIGMOD Record 의 PDF), Fowler "Bitemporal History", Snodgrass 책의 목차, 『Introduction to Information Retrieval』 차례(웹 아카이브 — 원 주소는 시간 초과). 저장소에 싣지 않았다.
+
+### 46-full-text-search-and-analyzers
+
+본 것: `2-summary.md` 415줄 · `1-question.md` 18줄 · `3-answer.md` 84줄(517줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 1-question.md:5 | 질문정답 | "역색인으로도 풀리지 않는 LIKE 대비 이점 두 가지를 더 대라." → "역색인이 LIKE보다 나은 점 두 가지를 더 대라." | 앞 문장은 글자대로 읽으면 "역색인으로도 풀리지 않는 이점"이라 뜻이 통하지 않는다. 정답 1 은 "LIKE 대비 이점 — 순위 · 정규화"를 답으로 든다(정리 글 12 · 13줄). 질문의 번호 · 유형 · 묻는 것은 그대로다. | 고침(질문 글) |
+| 2-summary.md:219 | 질문정답 | (없음) → "문서 길이를 점수에 반영할지는 두 함수의 `normalization` 인자(비트마스크)로 고른다. 기본값 0은 길이를 무시한다(12.3.3 Ranking Search Results)." | 정답 6 의 "길이 정규화는 `normalization` 비트마스크로 고른다(기본 0 = 길이 무시)"가 정리 글에 없었다. PostgreSQL 17 12.3.3: "0 (the default) ignores the document length". <https://www.postgresql.org/docs/17/textsearch-controls.html> | 고침 |
+
+- 확인해서 맞은 것: PostgreSQL 17 12.3("Ranks vectors based on the frequency of their matching lexemes" · "the ranking functions do not use any global information" · "Because to_tsvector(NULL) will return NULL, it is recommended to use coalesce" · `websearch_to_tsquery` 의 "will never raise syntax errors" · `ts_headline` 의 XSS 경고) · 12.6.2("converting the input token to lower case and checking it against a file of stop words") · 12.6.4("Thesauruses are used during indexing so any change in the thesaurus dictionary's parameters requires reindexing") · 12.9("an index entry for each word (lexeme), with a compressed list of matching locations" · "GIN indexes store only the words (lexemes) of tsvector values, and not their weight labels" · GiST 서명 "124 bytes" 와 "hashing each word into a single bit") · 12.2.2("only a query reference that uses the 2-argument version of to_tsvector with the same configuration name will use that index") · 12.5 의 하이픈 토큰 · F.33("two spaces prefixed and one space suffixed" · "a pattern with no extractable trigrams will degenerate to a full-index scan" · 임계값 0.3 · 0.6 · 0.5). `trgm_op.c` `compact_trigram` 의 "use only 3 upper bytes from crc". MySQL 8.4 14.9.8(`ngram_token_size` 최소 1 · 최대 10 · "As a read-only variable" · 최소 · 최대 길이 옵션 무시 · "abc" → "ab bc") · 14.9.6(재구축이 필요한 변수 여섯과 "Modifying innodb_ft_min_token_size, innodb_ft_max_token_size, or ngram_token_size requires restarting the server") · 14.9.2("Sphinx … based on BM25 and TF-IDF") · 17.6.2.4("The first six index tables comprise the inverted index") · `innodb_ft_min_token_size` 기본 3 · `ngram_token_size` 기본 2. Elasticsearch: nori 분석기의 구성 넷 · `decompound_mode` 세 값과 기본 `discard` · mecab-ko-dic · `세종시 세종 시` · "Usually, the same analyzer should be applied at index time and at search time" · "The `analyzer` setting can **not** be updated on existing fields" · `search_analyzer` 는 update mapping API 로 갱신 가능 · `synonym_graph` 의 "designed to be used as part of a search analyzer only" 와 `updateable` · BM25 기본 `k1` 1.2 · `b` 0.75 · `SearchType` 의 "Documents are scored using local term and document frequencies for the shard". Lucene: `BM25Similarity.idf` 의 `Math.log(1 + (docCount - docFreq + 0.5D) / (docFreq + 0.5D))` 와 `freq / (freq + norm)` · `KoreanTokenizer` 의 "rolling Viterbi search to find the least cost segmentation (path)" · nori `Viterbi.java` 의 `UnknownDictionary`. 『Introduction to Information Retrieval』 차례의 Tokenization(2.2 아래) · 6장 제목 · "Okapi BM25: a non-binary model".
+- 계산: ln(1 + 990.5 / 10.5) = 4.557 · ln 2 = 0.693 · 1 / 2.2 = 0.4545 · 2 / 3.2 = 0.625 · 10 / 11.2 = 0.893 · dl/avgdl = 0.5 → 0.571 · 2 → 0.323. `'삼성전자'` 의 트라이그램 5개(앞 공백 둘 · 뒤 공백 하나를 붙인 7글자).
+- 최신성: Elastic 의 옛 주소(`/guide/en/…/current/…`)는 새 문서 자리로 넘어간다. 글이 단 새 주소(`/docs/reference/…` · `/docs/api/…`)는 모두 열린다.
+- 실험 기록(PostgreSQL 17.11 의 tsvector · 실행 계획 · `ts_rank`, MySQL 8.4.10 의 ngram 결과와 점수)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 47-autocomplete-and-typeahead
+
+본 것: `2-summary.md` 326줄 · `1-question.md` 17줄 · `3-answer.md` 69줄(412줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:253 | 질문정답 | (없음) → "취소만으로는 순서 역전을 다 막지 못한다. 위 코드에서 취소는 다음 요청을 보내는 순간(`fetchSuggest` 안)에 일어난다. 입력이 바뀐 뒤 디바운스로 기다리는 150ms 사이에 앞 요청의 응답이 도착하면, 그 응답은 취소되지 않은 채 그려진다. 그래서 응답의 질의가 현재 입력과 같은지도 확인한다." | 질문 7("`AbortController`만으로 충분한가?")의 답("부족할 수 있다 — 취소가 닿기 전에 응답이 이미 도착")을 정리 글만으로는 낼 수 없었다(정리 글은 둘 다 하라고만 적는다). 논리: 같은 글의 코드에서 `inflight?.abort()` 는 `fetchSuggest` 안에 있고 `fetchSuggest` 는 `setTimeout(…, 150)` 뒤에 돈다 — 그 사이에 온 응답은 `body.q !== currentInput()` 검사만이 버린다. 문장을 "위 코드에서"로 한정했다. | 고침 |
+
+- 확인해서 맞은 것: PostgreSQL 17 11.10("compared strictly character by character rather than according to the locale-specific collation rules … when the database does not use the standard "C" locale") · 9.7.1("The default escape character is the backslash … To match the escape character itself, write two escape characters"). Elasticsearch: `edge_ngram` 의 "These default gram lengths are almost entirely useless" · "if the `max_gram` is `3`, searches for `apple` won't match the indexed term `app`" · `truncate` 의 "`apply`, `approximate` and `apple`" · `search_analyzer` 글의 edge n-gram 자동완성 예 · search-as-you-type 의 "Wraps the analyzer of `my_field._3gram` with an edge ngram token filter" · "Both prefix completion … and infix completion" · `multi_match` 의 `bool_prefix` · `max_shingle_size` "The default is 3, and valid values … 2 - 4 inclusive" · completion 의 "defaults to `50` UTF-16 code points" · "costly to build and are stored in-memory" · "Suggestions are near real-time … documents once deleted are never shown" · `weight` "A positive integer or a string containing a positive integer" · "automatically cancels a search request when your client's HTTP connection closes". Lucene `FST.java`("Represents an finite state machine (FST), using a compact byte[] format") · `NRTSuggester.java`("executes Top N search on a weighted FST" · "Output: Pair<Long, BytesRef> containing weight, surface form and docID" · "inadmissible due to over-pruning of potential paths"). Unicode 16.0 3.12(SBase = AC00 · LCount 19 · VCount 21 · TCount 28 · NCount 588 · SCount 11172 · `LIndex = SIndex div NCount` · `VIndex = (SIndex mod NCount) div TCount` · `TIndex = SIndex mod TCount`).
+- 계산: '삼' = U+C0BC = 49340 · SIndex 5308 · 9 · 0 · 16 · `0xAC00 + (9 × 21 + 4) × 28 + 21` = 49457 = U+C131 = '성' · '성' 다음 글자 '섲' · 호환 자모 ㅅ = U+3145 와 그 다음 ㅆ · 19 × 21 × 28 = 11172 · 30000 × 2 = 60000(30%).
+- 최신성: Unicode 는 17.0 이 나와 있다. 글은 판을 "16.0"으로 못 박았고 3.12 의 상수는 판에 따라 바뀌지 않는 것이라 그대로 두었다.
+- 실험 기록(접두사 LIKE 의 실행 계획 · `jamo()` · 맞춤 계획과 일반 계획)은 다시 돌리지 못해 읽어서 맞춰 보았다. 글이 "[?]"로 남긴 세 곳(`function_score` 로 섞는 편 · 인기 접두사의 적중률 · 서비스 워커 경로)은 그대로 두었다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 48-search-index-sync-and-reindexing
+
+본 것: `2-summary.md` 336줄 · `1-question.md` 17줄 · `3-answer.md` 80줄(433줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:175 | 사실 | "단, 최근 30초 동안 검색 요청이 없던 샤드는 refresh를 미룬다" → "단, `index.refresh_interval`을 따로 정하지 않은 인덱스에서는 최근 30초(`index.search.idle.after` 기본값) 동안 검색 요청이 없던 샤드가 refresh를 미룬다" | 조건 하나가 빠져 원문보다 넓었다. Index settings: "If this setting is not explicitly set, shards that haven't seen search traffic for at least `index.search.idle.after` seconds will not receive background refreshes until they receive a search request" · `index.search.idle.after` "(default is `30s`)". <https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules> | 고침 |
+| 2-summary.md:165 | 사실 | "`version_type: external`로 하면 원본 버전을 보존하고, 대상에 더 오래된 버전만 덮어쓴다." → "…원본 버전을 보존한다. 대상에 없는 문서는 만들고, 대상에 있는 문서는 그 버전이 원본보다 오래됐을 때만 덮어쓴다." | "대상에 더 오래된 버전만"이 무엇을 덮는지 읽히지 않았고, 없는 문서를 만든다는 것이 빠져 있었다. `ReindexRequest.ts`: "Setting `version_type` to `external` causes Elasticsearch to preserve the `version` from the source, create any documents that are missing, and update any documents that have an older version in the destination than they do in the source." <https://github.com/elastic/elasticsearch-specification/blob/main/specification/_global/reindex/ReindexRequest.ts> | 고침 |
+| 2-summary.md:45 · 316 | 낡음 | "[ops-patterns/07-outbox](…)(distributed `16-outbox-and-dual-write`)에 있다" → "[ops-patterns/07-outbox](…)와 [distributed/16-outbox-and-dual-write](…)에 있다" · 316줄 "distributed `16-outbox-and-dual-write` → [ops-patterns/07-outbox](…)" → 두 글의 링크 | 그 글이 지금은 `cs/distributed/16-outbox-and-dual-write/` 에 있다(이름만 적던 줄). 묶음 07 의 32번과 같은 꼴이다. | 고침 |
+| 2-summary.md:59 ~ 61 | 이해 | "그래서 두 가지가 풀린다." 아래 첫 줄이 "원시 WAL에는 커밋 전 변경도 있다 …"(예외)였다 → 풀리는 둘(한쪽만 성공 · 순서 꼬임)을 먼저 두고 예외를 "예외:"로 시작해 셋째 줄로 옮겼다 | "두 가지"를 세면 첫 줄이 그 둘에 들지 않아 앞뒤가 맞지 않았다. 글자는 "예외: " 두 글자만 더했다. | 고침 |
+
+- 확인해서 맞은 것: PostgreSQL 17 47.2.2("They will prevent removal of required resources even when there is no connection using them. This consumes storage because neither required WAL nor required rows from the system catalogs can be removed by VACUUM") · 47.9("incremental streaming of in-progress transactions") · NOTIFY("the notify events are not delivered until and unless the transaction is committed") · 9.17("transaction aborts or database crashes can result in gaps in the sequence of assigned values") · 9.27(`pg_snapshot_xmin ( pg_snapshot ) → xid8`) · 19.6(`max_slot_wal_keep_size` "-1 (the default) … unlimited" · "the standby using the slot may no longer be able to continue replication due to removal of required WAL files") · SELECT 의 `SKIP LOCKED`. Elasticsearch: `VersionType` 의 "strictly higher than the version of the stored document or if there is no existing document" 와 `external_gte` · `index.gc_deletes` "Defaults to `60s`" · `index.refresh_interval` "defaults to `1s` in Elastic Stack and `5s` in Serverless … `5s` is also the minimum value" · Aliases 의 "multiple actions in a single atomic operation" · "has no downtime and never points to both streams at the same time" · "If an alias points to multiple indices or data streams and `is_write_index` isn't set, the alias rejects write requests" · Reindex 의 "requires `_source` to be enabled" · "Reindex does not copy the settings from the source … Mappings, shard counts, and replicas, for example, must be configured ahead of time" · "Each sub-request gets a slightly different snapshot of the source" · "By default, version conflicts abort the reindex process" · "You **cannot** change the field type of an existing field" · Delete API 의 버전 충돌 409.
+- 논리: 3절의 seq 3 · 4 폴링 표와 `seq > 2 → {3, 4}`, 예시 워커의 "같은 버전도 409"(엄격히 클 때만)와 그 주석을 따라가 맞았다.
+- 최신성: 오늘의 Reindex 글은 원본을 point-in-time 으로 읽는다는 문단이 더해져 있다 — 글이 인용한 문장들은 그대로 있다. 옛 주소 둘(`aliases.html` · `docs-reindex.html`)은 새 자리로 넘어간다. `max_slot_wal_keep_size` 의 기본값은 글이 "PostgreSQL 17 기본"으로 한정해 적었다.
+- 실험 기록(binlog 이벤트 · 논리 슬롯 에러 · NOTIFY 와 시퀀스 빈틈 · 두 세션의 seq 순서)은 다시 돌리지 못해 읽어서 맞춰 보았다. Kleppmann 책은 글이 이미 "원문 미열람"이라 적어 두었다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 2 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 49-multi-level-caching
+
+본 것: `2-summary.md` 316줄 · `1-question.md` 17줄 · `3-answer.md` 68줄(401줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:118 | 사실 | "soft reference는 메모리 압박 때 **전역** LRU처럼 한꺼번에 치워진다." → "…메모리 압박 때 캐시를 가리지 않고 **전역** LRU 순서로 치워진다." | "한꺼번에"는 javadoc 에 없는 말이다. `Caffeine.softValues()`: "Softly referenced objects will be garbage-collected in a <i>globally</i> least-recently-used manner, in response to memory demand." 정답 6 도 "전역 LRU처럼 치워져"라고만 적는다. <https://github.com/ben-manes/caffeine/blob/master/caffeine/src/main/java/com/github/benmanes/caffeine/cache/Caffeine.java> | 고침 |
+| 2-summary.md:266 | 이해 | "기본 대처표는 원본 04-caching §5." → "기본 대처표는 원본 [systems/server-design/04-caching.md](…) §5에 있다." | "원본"이 어느 글인지는 291 · 296줄에 가서야 나온다(처음 나온 자리에 풀이가 없었다). 그 글의 「5. 핫키 문제」 절에 대처표가 있다. | 고침 |
+| 2-summary.md:304 | 이해 | "- Redis 문서" 아래 첫 줄이던 Spring Framework `@Transactional` 줄 → "- Spring Framework 문서 — …"로 꺼내 "Redis 문서" 앞에 따로 두었다 | Spring 문서가 "Redis 문서" 묶음 안에 들어 있었다. 내용(인터페이스 프록시는 public 만 · 6.0 부터 클래스 프록시는 protected · package-visible 도)은 Spring Framework 6.2 문서와 맞다: "As of 6.0, `protected` or package-visible methods can also be made transactional for class-based proxies by default. Note that transactional methods in interface-based proxies must always be `public`". | 고침 |
+
+- 확인해서 맞은 것: Redis client-side caching("The invalidation table can contain a maximum number of entries … by pretending that such key was modified (even if it was not)" · "we do is just store client IDs" · BCAST 의 "costs no memory at all in the server side" · "proportional both to the number of keys tracked and the number of clients requesting such keys" · `OPTIN` · NOLOOP 절 · `__redis__:invalidate` · "caching-in-progress" 예 · "Such a race condition is not possible when using a single connection" · 연결이 끊기면 비우기와 PING · "make sure you also request the key TTL" · "Putting a max TTL on every key is a good idea" · "Limiting the amount of memory used by clients is absolutely needed" · 계속 `INCR` 되는 전역 카운터와 드물게 읽히는 키). Pub/Sub("exhibits _at-most-once_ message delivery semantics"). `CLIENT TRACKING` since 6.0.0. `redis.conf` 의 `tracking-table-max-keys 1000000` 과 "In the "stats" INFO section". `redis-cli.c` 의 "only works when maxmemory-policy is *lfu". Cluster spec(`HASH_SLOT = CRC16(key) mod 16384` · 해시 태그). Caffeine: "will not perform any type of eviction" · "in most circumstances it is better to set a per-cache maximum size instead of using soft references" · `Cache.get` 의 "enters it into this cache unless {@code null}. The entire method invocation is performed atomically, so the function is applied at most once per key. Some attempted update operations … may be blocked … so the computation should be short and simple" · `BoundedLocalCache` 주석("A new entry starts in the admission window … If the main space is already full, then a historic frequency filter determines whether to evict the newly admitted entry or the victim entry" · "The admission window uses LRU and the main space uses Segmented LRU" · "using hill climbing") · `admit` 의 `candidateFreq >= ADMIT_HASHDOS_THRESHOLD`(6)와 `(random & 127) == 0` · `FrequencySketch` 의 "limited to 15 (4-bits) and an aging process periodically halves the popularity" · 위키 Efficiency("a 4-bit CountMinSketch, growing at 8 bytes per cache entry" · "Unlike `ARC` and `LIRS`, this policy does not retain evicted keys" · "competitive with `ARC` and `LIRS`").
+- 계산: 인스턴스 20 × 1초에 한 번 = 초당 약 20회 · 1 / 128.
+- 최신성: Redis · Caffeine 의 인용 문장은 오늘의 저장소에도 그대로 있다.
+- 실험 기록: 이 글에는 로컬 재현이 없다(글이 그렇게 적었다). Einziger 외 2017 은 글이 "원문 미열람"이라 적어 두었고 ACM 주소는 자동 요청을 막아(403) 열지 못했다 — 글의 주장에 쓰인 것은 Caffeine 소스다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 50-temporal-and-bitemporal-tables
+
+본 것: `2-summary.md` 333줄 · `1-question.md` 18줄 · `3-answer.md` 116줄(467줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:324 | 낡음 | `<https://cs.ulb.ac.be/public/_media/teaching/infoh415/tempfeaturessql2011.pdf>` → `<https://sigmodrecord.org/publications/sigmodRecord/1209/pdfs/07.industry.kulkarni.pdf>` | 앞 주소는 오늘 인증서가 맞지 않고(호스트 이름 불일치) 인증서를 무시해도 404 다. SIGMOD Record 의 자리는 열리고 같은 글이다("Temporal features in SQL:2011 — Krishna Kulkarni, Jan-Eike Michels (IBM Corporation)" · "SIGMOD Record, September 2012 (Vol. 41, No. 3)"). | 고침 |
+
+- 확인해서 맞은 것: Kulkarni · Michels 2012("SQL:2011 has adopted a closed-open period model" · `FOR PORTION OF EPeriod FROM DATE '2011-02-03' TO DATE '2011-09-10'` 과 `ENo = 22217` · "that row gets split into two or three contiguous rows" · `TIMESTAMP(12) GENERATED ALWAYS AS ROW START` · `WITH SYSTEM VERSIONING` · "users are not allowed to assign or change the values of Sys_start or Sys_end" · "result in the automatic insertion of a historical system row" · 각주 3 "it does require the transaction timestamp of a transaction to remain fixed during the entire transaction" · `FOR SYSTEM_TIME AS OF TIMESTAMP '2011-01-02 00:00:00'` · 절이 없으면 "returns only the current system rows" · 2.4 Bitemporal tables). Fowler(2021-04-07 · Sally 의 2/25 급여 · 2/15 인상 · 3/15 통보 · "people found them confusing. So instead we started to use actual/record"). Snodgrass 목차(5 Defining State Tables · 7 Modifying State Tables · 9 Transaction-Time State Tables · 10 Bitemporal Tables). PostgreSQL 17 8.17.6("The two-argument form constructs a range in standard form (lower bound inclusive, upper bound exclusive)") · 8.17.7("int4range, int8range, and daterange all use a canonical form … that is, [)") · CREATE TABLE `EXCLUDE`("not all of these comparisons will return TRUE. If all of the specified operators test for equality, this is equivalent to a UNIQUE constraint") · 부록 D.2 의 T180 · T181 · T502 · 9.9.5. PostgreSQL 18 CREATE TABLE("UNIQUE (id, valid_at WITHOUT OVERLAPS) behaves like EXCLUDE USING GIST (id WITH =, valid_at WITH &&)" · "Empty ranges/multiranges are not permitted" · `PERIOD` 외래 키) · 18 릴리스 노트("Temporal constraints … for PRIMARY KEY, UNIQUE, and FOREIGN KEY") · 18 부록 D.2 의 T180 · T181. MySQL 8.4 17.7.2.3.
+- 최신성: PostgreSQL 19 가 2026-11-19 에 나왔다. 19 문서의 부록 D.2 에도 T180 · T181 · T502 가 그대로 있고, UPDATE 문서에 `FOR PORTION OF` 가 없고, 릴리스 노트의 시간 테이블 항목은 문서 절을 더한 것뿐이다("Add documentation section about temporal tables"). 글은 "17 · 18"로 판을 못 박아 적었고 19 에서도 같아 그대로 두었다.
+- 손으로 따라간 것: 소급 정정의 세 행과 두 질의(부산 · 서울) · `[1/1, 3/1) && [3/1, ∞)` = false · 트리거의 `tstzrange(t, t)` = empty · 겹침 조건 `a.valid_from < b.valid_from AND b.valid_from < a.valid_to` 로 3/1 ~ 9/30 과 6/1 ~ 12/31 이 잡힘.
+- 실험 기록(제외 제약의 거부 · 바이템포럴 질의 · 트리거 이력의 `empty` · 범위 하한 오류 · MySQL 의 1064 와 겹친 두 행)은 다시 돌리지 못해 읽어서 맞춰 보았다. SQL:2011 본문은 글이 이미 "직접 열람하지 않았다"고 적어 두었다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 10 의 합과 검사
+
+- 본 줄 수 2,230. 고침: 사실 3 · 질문정답 3 · 낡음 2 · 이해 3 · 문장 0. 제안 0 · 확인하지 못함 0. 질문 글(`1-question.md`)은 46번의 1번 한 곳을 고쳤다(뜻이 통하지 않던 마지막 문장 — 묻는 것과 번호는 그대로).
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 8 · 8 · 8 · 9)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 다음 묶음이 알아야 할 것 (묶음 10 뒤)
+
+- 46 ~ 50번도 문서 인용 · 기본값 · 소스의 식 · 손 계산은 거의 다 맞았다. 결함은 (가) 정답에만 있고 정리 글에 없는 답(46 의 `normalization` · 47 의 "취소만으로 충분한가"), (나) 원문의 조건 하나를 떨어뜨린 한 줄 요약(48 의 refresh 를 미루는 조건 · 49 의 "한꺼번에"), (다) 그 사이 생긴 글을 이름만으로 가리키는 줄(`distributed/16-…`)과 죽은 바깥 링크(50 의 논문 주소)에서 나왔다. 바깥 링크는 주소마다 한 번씩 열어 본다.
+- Elasticsearch 문서는 `elastic/elasticsearch` 저장소의 `docs/reference/`(`text-analysis/` · `elasticsearch/mapping-reference/` · `elasticsearch/index-settings/` · `elasticsearch/rest-apis/` · `elasticsearch-plugins/`)와 `elastic/docs-content` 저장소(`manage-data/data-store/` · `solutions/search/`)의 `.md` 로 받으면 된다. API 의 풀이는 `elasticsearch-specification` 의 `.ts` 주석이 원문이다.
+- 웹 아카이브에서 `id_` 로 받은 MySQL 문서는 gzip 으로 올 때가 있다 — 글자가 깨져 보이면 풀어서 읽는다. PostgreSQL 19 문서(2026-11-19 발표)가 열려 있어 "17 · 18"로 적힌 문장은 19 문서로 한 번 더 본다.
