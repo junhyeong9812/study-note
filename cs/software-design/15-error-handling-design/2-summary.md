@@ -188,7 +188,7 @@ class ApiBoundary {
 }
 ```
 
-- `ProblemDetail`은 Spring Framework 6.0부터 있는 RFC 9457 응답 표현이다(Spring 문서 "Error Responses" — 2026-12에 연 문서는 7.1.1판이고 같은 설명이다). 메시지 설계는 [17](../17-error-messages-and-log-level-policy/2-summary.md).
+- `ProblemDetail`은 Spring Framework 6.0부터 있는 RFC 9457 응답 표현이다(Spring 문서 "Error Responses", 2026-12에 연 7.1.1판). 6.0이 나온 때의 문서는 앞선 표준인 RFC 7807로 적었고, RFC 9457이 그것을 대신했다. 메시지 설계는 [17](../17-error-messages-and-log-level-policy/2-summary.md).
 
 ### 3. 진단 — 코드베이스에서 냄새 찾기
 

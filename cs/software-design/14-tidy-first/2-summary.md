@@ -66,7 +66,7 @@
 
 - Part II(Managing)의 장: Separate Tidying, Chaining, Batch Sizes, Rhythm, Getting Untangled, First After Later Never(독자 요약으로 확인 [?]).
 - 판단 기준 요지(독자 노트 인용 — 원문 직접 확인 못 함 [?]): 다시 안 만질 코드면 안 함, 시간이 부족하면 나중, 같은 곳을 곧 또 바꾸면 바로 뒤, 정리하면 변경이 쉬워지면 먼저.
-- "먼저"의 원형은 Beck의 2012년 트윗이다: "for each desired change, make the change easy (warning: this may be hard), then make the easy change". Fowler "An example of preparatory refactoring"(2015-01-05)이 이 트윗을 "make the change easy, then make the easy change"로 줄여 인용하며 준비 리팩터링(preparatory refactoring)을 보인다.
+- "먼저"의 원형은 Beck의 2012년 트윗이다: "for each desired change, make the change easy (warning: this may be hard), then make the easy change". Fowler "An example of preparatory refactoring"(2015-01-05)이 이 문장을 인용하며 준비 리팩터링(preparatory refactoring)을 보인다.
 - *Getting Untangled*(독자 노트 인용 [?]): 정리와 변경이 뒤엉켜 버렸다면 버리고 정리부터 다시 하는 것도 선택지다.
 
 ### 4. 커밋·PR 분리

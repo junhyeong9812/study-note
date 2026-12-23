@@ -244,13 +244,13 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:69 | 사실 | "Fowler …(2015-01-05)이 이 문장을 인용하며" → "Fowler …(2015-01-05)이 이 트윗을 "make the change easy, then make the easy change"로 줄여 인용하며" | Fowler 의 글은 "as Kent Beck pithily put it "make the change easy, then make the easy change""라고 줄인 꼴을 옮기고 트윗으로 잇는다. 글이 따옴표로 든 긴 문장("for each desired change, … (warning: this may be hard), …")은 트윗의 것이다. | 고침 |
+| `2-summary.md`:69 | 사실 | "Fowler …(2015-01-05)이 이 문장을 인용하며" → "…이 이 트윗을 "make the change easy, then make the easy change"로 줄여 인용하며" → 처음 문장으로 되돌림 | Fowler 의 글은 두 번 인용한다. 앞부분에서는 "as Kent Beck pithily put it "make the change easy, then make the easy change""로 줄여 옮기고, 끝의 "Final Thoughts" 절에서는 "for each desired change, make the change easy (warning: this may be hard), then make the easy change"를 인용 상자로 그대로 싣는다 <https://martinfowler.com/articles/preparatory-refactoring-example.html>. 처음 문장이 맞았다. | 되돌림 |
 | `2-summary.md`:58 | 구조 | 절 제목 `### 3. 언제 정리하나 — 먼저·나중·나중에 따로·안 함 (Part II)` 의 "나중"이 본문 · 질문 · 정답의 "바로 뒤(After)"와 다르다. 제목을 "먼저·바로 뒤·나중에 따로·안 함"으로 맞추는 안. | 같은 절의 그림과 3번 질문 · 정답 · 핵심 문장이 모두 "바로 뒤"라 쓴다. 제목은 바꾸지 않는 자리라 고치지 않았다. | 제안 |
 | `2-summary.md`:196 | 이해 | 장애 4 의 원인 예("`d > 0`의 반대를 … `d < 0`으로 써서 d = 0이 본문으로 들어감")는 이 글의 연체료 함수에서는 숫자를 바꾸지 않는다 — d = 0 이면 본문이 0 × 일당 = 0 을 내어 가드 절의 0 과 같다. "현상: 숫자가 달라졌다"와 이어지게, 본문이 0일 때 0 이 아닌 값을 내는 예(예: 기본 수수료를 더하는 본문)로 바꾸거나 "본문이 0일 때도 0을 내면 드러나지 않는다"를 덧붙이는 안. | 글의 `lateFee` 코드로 계산: `Math.min(0 * perDay, CAP)` = 0. 일반론으로는 맞는 문장이고 새 예를 지어 넣는 일이라 고치지 않았다. | 제안 |
 
 문장 다듬기: 0줄.
 
-갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0. (사실로 고쳤던 1은 되돌렸다)
 
 ### 15-error-handling-design
 
@@ -261,7 +261,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:131 | 이해 | 기법 표의 "요청 경계의 핸들러 하나(1절의 B)" → "…(실험 1의 B)" | A · B 는 `### 실험 1` 의 두 설계 이름이고 `### 1. 세 자리` 절에는 B 가 없다. 글의 다른 곳(장애 1 의 "실험 1의 A")과 같은 가리킴말로 맞췄다. | 고침 |
-| `2-summary.md`:178 · 191 | 낡음 | "`ProblemDetail`은 Spring Framework 6.x의 RFC 9457 응답 표현이다" → "…6.0부터 있는 RFC 9457 응답 표현이다(… — 2026-12에 연 문서는 7.1.1판이고 같은 설명이다)" · 코드 주석 "(Spring Framework 6.x)" → "(Spring Framework 6.0 이상)" | 지금의 판은 7.x 다 — 문서 <https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html> 의 판 표시가 7.1.1 이고 "ProblemDetail — representation for an RFC 9457 problem detail"이라 적는다. 클래스는 `@since 6.0`(공식 저장소 main 갈래의 `ProblemDetail.java`). "6.x의"는 6.x 에만 있는 것으로 읽힌다. | 고침 |
+| `2-summary.md`:178 · 191 | 낡음 | "`ProblemDetail`은 Spring Framework 6.x의 RFC 9457 응답 표현이다" → "…6.0부터 있는 RFC 9457 응답 표현이다(…, 2026-12에 연 7.1.1판). 6.0이 나온 때의 문서는 앞선 표준인 RFC 7807로 적었고, RFC 9457이 그것을 대신했다" · 코드 주석 "(Spring Framework 6.x)" → "(Spring Framework 6.0 이상)" | 지금의 판은 7.x 다 — 문서 <https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html> 의 판 표시가 7.1.1 이고 "ProblemDetail — representation for an RFC 9457 problem detail"이라 적는다. 클래스는 `@since 6.0`(공식 저장소 main 갈래의 `ProblemDetail.java`). 같은 파일의 v6.0.0 은 "Representation for an RFC 7807 problem detail"이라 적고, RFC 9457(2023-07)의 머리에 "Obsoletes: 7807"이 있다. "6.x의"는 6.x 에만 있는 것으로 읽힌다. | 고침 |
 
 문장 다듬기: 1줄 · 대표: `2-summary.md`:147 "APOSD도 이 기법을 지나치게 쓸 수 있다고 경계한다고 2차 요약이 전한다(" → "2차 요약에 따르면 APOSD도 이 기법을 지나치게 쓸 수 있다고 경계한다("('~다고 ~다고'가 겹친 문장 — 뜻과 출처 표기는 그대로).
 
@@ -272,8 +272,8 @@
 ### 묶음 03 의 합
 
 - 본 줄: 1,792줄(다섯 주제 · 세 파일씩).
-- 고침 5: 사실 2 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 1. 구조 제안 2 · 확인하지 못함 0.
-- 질문의 글을 고친 곳: 없음. 고친 곳은 정리 글 넷과 정답 하나(12 의 2번 정답 — 정리 글과 같은 짝으로)다.
+- 고침 4: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 1. 구조 제안 2 · 확인하지 못함 0. 14 의 사실 1은 출처 대조에서 되돌렸다.
+- 질문의 글을 고친 곳: 없음. 고친 곳은 정리 글 둘(12 · 15)과 정답 하나(12 의 2번 정답 — 정리 글과 같은 짝으로)다.
 - 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 다섯 주제 모두 9/9 로 앞뒤 같음 · 파일 목록 같음 · `1-question.md` 변경 없음.
 - 받아 둔 출처 원문은 저장소에 싣지 않았다.
 
