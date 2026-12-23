@@ -15,7 +15,7 @@
 ```
 
 - SWE@G 12장의 정의: *깨지기 쉬운 테스트(brittle test)*는 "fails in the face of an unrelated change to production code that does not introduce any real bugs".
-- 팀이 이런 테스트를 계속 쓰면, 계속 커지는 테스트 묶음에서 늘어나는 실패를 하나씩 살피느라 테스트 유지에 드는 시간의 몫이 갈수록 커진다. 변경마다 손으로 고쳐야 하는 묶음을 "자동" 테스트라 부르기는 어렵다고까지 적는다(12장 "Preventing Brittle Tests").
+- 팀이 이런 테스트를 계속 쓰면, 계속 커지는 테스트 묶음에서 늘어나는 실패를 하나씩 살피느라 팀 시간에서 테스트 유지가 차지하는 몫이 갈수록 커진다. 변경마다 손으로 고쳐야 하는 묶음을 "자동" 테스트라 부르기는 어렵다고까지 적는다(12장 "Preventing Brittle Tests").
 
 쉬운 예: 화재경보기가 토스트만 구워도 울린다.\
 몇 번 겪으면 사람들은 경보가 울려도 창문만 연다. 진짜 불이 나도 마찬가지다.\

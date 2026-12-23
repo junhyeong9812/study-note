@@ -51,7 +51,7 @@
 | `2-summary.md`:300 | 이해 | 2차 요약 줄에 olano.dev 요약과 주소를 더함 | 본문 76줄이 "2차 요약(olano.dev)"의 인용이라 적는데 주소가 어디에도 없었다. 그 글에 인용 문장이 글자 그대로 있다 | 고침 |
 | `2-summary.md`:45 · 54 · 58 · 76 | 확인하지 못함 | Khorikov 책 4장 본문에 기대는 네 대목(곱셈 가치 · 4.4절의 예 · "non-negotiable" · "The more the test is coupled …")은 글이 이미 `[?]` 나 "직접 확인하지 못했다"로 적어 두었다 | livebook 은 장 머리와 절 제목까지만 무료다. 2차 요약에 그 대목이 있는 것까지만 확인했다 — 표시는 그대로 둔다 | 확인하지 못함 |
 
-문장 다듬기: 2줄 — `2-summary.md`:18 "늘어나는 테스트 묶음의 실패를 훑느라 테스트 유지가 팀 시간의 점점 큰 몫을 먹는다" → "계속 커지는 테스트 묶음에서 늘어나는 실패를 하나씩 살피느라 테스트 유지에 드는 시간의 몫이 갈수록 커진다"(12장의 "an ever-increasing proportion of their time … an increasing number of failures in an ever-growing test suite"를 옮긴 문장) · :54 "앞의 세 기둥은 서로 당긴다." → "앞의 세 기둥은 하나를 올리면 다른 쪽이 내려가기 쉽다."
+문장 다듬기: 2줄 — `2-summary.md`:18 "늘어나는 테스트 묶음의 실패를 훑느라 테스트 유지가 팀 시간의 점점 큰 몫을 먹는다" → "계속 커지는 테스트 묶음에서 늘어나는 실패를 하나씩 살피느라 팀 시간에서 테스트 유지가 차지하는 몫이 갈수록 커진다"(12장의 "a larger and larger proportion of the team’s time … an increasing number of failures in an ever-growing test suite"를 옮긴 문장) · :54 "앞의 세 기둥은 서로 당긴다." → "앞의 세 기둥은 하나를 올리면 다른 쪽이 내려가기 쉽다."
 
 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 2 · 구조 제안 0 · 확인하지 못함 1.
 
