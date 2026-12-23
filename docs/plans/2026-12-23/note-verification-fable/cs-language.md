@@ -208,7 +208,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:156 | 사실 | "`GC(15) Pause Young …` = 15번째 수집" → "= 번호 15인 수집(번호는 0부터 매기므로 16번째)" | jdk21u `src/hotspot/share/gc/shared/gcId.cpp` — `uint GCId::_next_id = 0;` · `uint GCId::create() { return _next_id++; }`. 첫 수집이 `GC(0)` 이다 | 고침 |
-| `2-summary.md`:135 | 낡음 | "이후 버전에서 기본값이 바뀌었다(JEP 474)." → "이후 버전에서 기본값이 바뀌었다: JDK 23부터 세대형이 기본이고(JEP 474), JDK 24에서 비세대형이 없어져 `ZGenerational` 옵션은 무시된다(JEP 490 — JDK 25.0.1은 "Ignoring option ZGenerational; support was removed in 24.0" 경고를 낸다)." | JEP 474(Release 23 — "Switch the default mode of the Z Garbage Collector (ZGC) to the generational mode.") · JEP 490(Release 24 — "Remove the non-generational mode by obsoleting the ZGenerational option …", <https://openjdk.org/jeps/490>). JDK 25.0.1 에 `-XX:+UseZGC -XX:+ZGenerational` 을 주어 경고 글을 확인. 글의 표가 "JDK 21은 `-XX:+ZGenerational`"이라 권하므로, 지금 판에서는 그 옵션이 무시된다는 것을 한 번 적었다 | 고침 |
+| `2-summary.md`:135 | 낡음 | "이후 버전에서 기본값이 바뀌었다(JEP 474)." → "이후 버전에서 기본값이 바뀌었다: JDK 23부터 세대형이 기본이고(JEP 474), JDK 24에서 비세대형이 없어졌다(JEP 490). `ZGenerational` 옵션은 JDK 24·25에서는 경고만 내고 무시되지만(JDK 25.0.1: "Ignoring option ZGenerational; support was removed in 24.0"), JDK 26부터는 옵션 자체가 없어져 그대로 두면 JVM이 뜨지 않는다(JDK 26.0.2.1: "Unrecognized VM option 'ZGenerational'")." | JEP 474(Release 23 — "Switch the default mode of the Z Garbage Collector (ZGC) to the generational mode.") · JEP 490(Release 24 — "Remove the non-generational mode by obsoleting the ZGenerational option …", <https://openjdk.org/jeps/490>). JEP 490 은 "The option will expire in a future release, at which point it will not be recognized by the HotSpot JVM, which will refuse to start."라고도 적고, JDK 26 에서 그렇게 됐다(openjdk/jdk 커밋 `d8515f084d` "8369983: Remove expired ZGC flags for JDK 26"). `-XX:+UseZGC -XX:+ZGenerational` 을 JDK 25.0.1 에 주면 경고 뒤 뜨고, 26.0.2.1 에 주면 "Unrecognized VM option"과 함께 종료 코드 1 이다. 글의 표가 "JDK 21은 `-XX:+ZGenerational`"이라 권하므로 뒤 판에서 어떻게 되는지를 적었다 | 고침 |
 | `2-summary.md`:14 | 이해 | "세 질문에 대한 답을 차례로 본다" → "네 질문에 대한 답을 차례로 본다" | 바로 뒤에 넷을 늘어놓는다(무엇을 지우나 · 빈칸을 어떻게 모으나 · 어떻게 덜 훑나 · 어떻게 덜 멈추나) — `동작·원리` 의 1 ~ 4절과 하나씩 맞는다 | 고침 |
 | `2-summary.md`:87 | 이해 | "동시에 하려면 장벽(barrier)이 필요하다(5절)" → "(4절)" | 장벽은 「4. 동시 GC」에 나온다. 5절은 「HotSpot 수집기 지도」다 | 고침 |
 | `2-summary.md`:123 | 이해 | "이 경쟁이 앱 지연으로 보인다(실험 1의 ZGC)" → "… 보일 수 있다(실험 1의 ZGC — 거기서도 해석으로 적었다)" | 같은 글의 실험 1(159줄)과 장애 5(263줄) · 정답 5번은 "가능성이 있다는 해석" · "CPU 사용을 따로 재지 않았고 … 배제하지 못한다"라고 적는다. 123줄만 단정이었다 | 고침 |
@@ -232,10 +232,16 @@
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 8 · 9 · 10 · 10)와 정답 제목 수가 앞과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전과 같다) · `gen_area_readme.py --check` 통과. 동기 요청 스크립트 테스트 35개는 마지막에 돌렸을 때 OK 였다 — 그 앞의 몇 번은 `MainOverHttpTest` 의 둘(기다린 시간의 목록을 보는 테스트)이 실패했는데, 이 묶음의 변경을 치워 둔 상태에서도 똑같이 실패했고 글 파일과 닿지 않는 테스트다(기대한 60초 대기 사이에 0.001 ~ 0.05초의 대기가 섞였다 — 다른 작업이 함께 돌던 때였고 원인을 끝까지 따지지는 않았다).
 
+### 출처 대조 (묶음 02)
+
+- 사실 · 낡음으로 고친 네 줄을 출처와 실행으로 다시 대조했다. 바로잡은 것은 하나다(10 의 표에 반영): `ZGenerational` 이 "JDK 24에서 … 무시된다"는 24 · 25 에서만 맞고, JDK 26 부터는 JVM 이 뜨지 않는다.
+- 맞은 것: V8 저장소 문서의 커밋 셋과 제목 둘 · Python 3.14 What's New 의 PEP 765 절(3.14 로 돌려 보지는 않았다) · `gcId.cpp` 의 `_next_id = 0` 과 JDK 21.0.5 로그의 첫 줄 `GC(0)`.
+- 이해 · 문장으로 고친 아홉 줄은 전부 읽었고 뜻 · 수치 · 한정어가 그대로다. `-XX:-OmitStackTraceInFastThrow` 는 JDK 21.0.5 로 다시 돌려 20만 번 모두 스택이 있음을 보았다.
+
 ### 다른 영역에 알릴 것 (묶음 02)
 
 - `languages/python/syntax/25-exceptions-and-finally` 는 `finally` 안 `return` 을 다루는데 Python 3.14 의 `SyntaxWarning`(PEP 765)을 적지 않는다. 그 영역에서 본다.
-- `history/java/java-21` · `java-23` · `java-24` 가 `ZGenerational` 을 적는다. 이번에 읽지는 않았다 — 같은 사실(JEP 474 · 490)이 있는 자리로만 적어 둔다.
+- `history/java/java-21` · `java-23` · `java-24` 가 `ZGenerational` 을 적는다. 이번에 읽지는 않았다 — 같은 사실(JEP 474 · 490, JDK 26 부터는 옵션을 주면 JVM 이 뜨지 않음)이 있는 자리로만 적어 둔다.
 - `scripts/sync/tests` 의 `MainOverHttpTest` 두 테스트가 이 PC 에서 돌릴 때마다 결과가 달랐다(실패 넷 뒤 통과 — 글과 무관 · 변경을 치워도 같다 · 원인은 따지지 않았다).
 
 ### 다음 묶음이 알아야 할 것 (묶음 02 뒤)

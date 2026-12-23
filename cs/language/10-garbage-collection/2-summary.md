@@ -132,7 +132,7 @@ WeakSet에만 담긴 b   : 회수됨
 | ZGC | `-XX:+UseZGC`(+`-XX:+ZGenerational`로 세대형) | 동시 | 동시 | `java` 문서 "max pause times of a few milliseconds" |
 
 - 기본 수집기는 기계에 따라 다르다. CPU 2개 이상·메모리 1792MB 이상이면 G1, 아니면 Serial(Oracle GC 튜닝 가이드 2장, OpenJDK `os::is_server_class_machine`). 컨테이너에서 이 경계가 실제로 갈리는 모습은 [11](../11-gc-tuning-and-gc-logs/2-summary.md) 실험 1.
-- JDK 21의 ZGC는 `-XX:+UseZGC`만 주면 비세대형이고, 세대형은 `-XX:+ZGenerational`을 더한다(JEP 439, Release 21). 이후 버전에서 기본값이 바뀌었다: JDK 23부터 세대형이 기본이고(JEP 474), JDK 24에서 비세대형이 없어져 `ZGenerational` 옵션은 무시된다(JEP 490 — JDK 25.0.1은 "Ignoring option ZGenerational; support was removed in 24.0" 경고를 낸다).
+- JDK 21의 ZGC는 `-XX:+UseZGC`만 주면 비세대형이고, 세대형은 `-XX:+ZGenerational`을 더한다(JEP 439, Release 21). 이후 버전에서 기본값이 바뀌었다: JDK 23부터 세대형이 기본이고(JEP 474), JDK 24에서 비세대형이 없어졌다(JEP 490). `ZGenerational` 옵션은 JDK 24·25에서는 경고만 내고 무시되지만(JDK 25.0.1: "Ignoring option ZGenerational; support was removed in 24.0"), JDK 26부터는 옵션 자체가 없어져 그대로 두면 JVM이 뜨지 않는다(JDK 26.0.2.1: "Unrecognized VM option 'ZGenerational'").
 - G1 세부(영역·humongous·evacuation failure)와 튜닝은 [11](../11-gc-tuning-and-gc-logs/2-summary.md).
 
 ### 실험 1: 같은 부하, 네 수집기 (Java 21)
