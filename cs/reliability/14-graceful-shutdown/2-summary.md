@@ -51,7 +51,7 @@
             → 유예 시간(terminationGracePeriodSeconds, 기본 30초) 끝 → SIGKILL │
 ```
 
-- 쿠버네티스 문서 "Pod Lifecycle — Termination of Pods"의 순서다.
+- 쿠버네티스 문서 "Termination of Pods"의 순서다(전에는 "Pod Lifecycle" 쪽의 한 절이었고, 2026-06부터 따로 떨어진 쪽이다 — 2026-12-23 확인).
   - kubelet이 종료를 시작하는 **것과 같은 때에** 컨트롤 플레인이 EndpointSlice에서 파드를 빼는 일을 평가한다("At the same time as the kubelet is starting graceful shutdown").
   - 종료 중인 엔드포인트는 `ready=false`로 노출된다. 그래서 LB가 일반 트래픽을 보내지 않게 된다.
   - 기본 유예 시간은 30초다. `preStop`이 유예 시간을 다 쓰면 kubelet은 2초를 한 번 더 준다.
@@ -180,7 +180,7 @@ Runtime.getRuntime().addShutdownHook(new Thread(() -> {
 - **상태 기계** — RUNNING → (준비 해제) → DRAINING → STOPPED. 원본 [ops-patterns/19](../../ops-patterns/19-graceful-shutdown/2-summary.md)의 세 상태에 "준비 해제·전파 대기"가 앞에 붙는다.
 - **진행 중 요청 카운터** — 요청 시작에 +1, 끝에 −1 하는 원자 카운터(`AtomicInteger`·`LongAdder`). 드레이닝은 "이 값이 0이 되거나 기한이 될 때까지 기다리기"다.
   - 카운터를 지표로 내보내면 "종료 직전 처리 중 몇 건이었나"를 볼 수 있다([16-metrics-and-golden-signals](../16-metrics-and-golden-signals/2-summary.md)).
-- **기한(deadline)** — 드레이닝 기한 ≤ 오케스트레이터 유예 시간 − 전파 대기 − 정리 시간. 기한은 "지금부터 N초"가 아니라 종료 시작 시각 + N으로 정한다.
+- **기한(deadline)** — 드레이닝 기한 ≤ 오케스트레이터 유예 시간 − 전파 대기 − 정리 시간. 기한은 "지금부터 N초"가 아니라 종료 시작 시각 + N으로 정한다. 길이는 가장 긴 정상 요청 시간을 기준으로 잡는다 — 평균으로 잡으면 그보다 오래 걸리는 요청이 잘릴 수 있다(원본 ops-patterns/19의 측정).
 - **열린 연결 집합** — 서버가 연결 목록을 들고 있어야 드레이닝 중 유휴 연결을 닫고, 응답 뒤 `Connection: close`를 붙일 수 있다.
 - **신호 → 플래그 전달** — 신호 핸들러는 플래그만 세우고 실제 일은 일반 스레드가 한다([os/06-signals](../../os/06-signals/2-summary.md) 「적용」 1).
 
@@ -332,7 +332,7 @@ ss -tan state established '( sport = :8080 )' | wc -l
   - [23-deployment-strategies](../23-deployment-strategies/2-summary.md) — 롤링·블루그린·카나리
   - [distributed/18-consumer-failure-handling](../../distributed/18-consumer-failure-handling/2-summary.md) — 컨슈머 재처리
 - 문서·소스
-  - Kubernetes 문서 "Pod Lifecycle — Termination of Pods"(기본 유예 30초, preStop 2초 연장, EndpointSlice 동시 평가, terminating 엔드포인트 ready=false) <https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination>
+  - Kubernetes 문서 "Termination of Pods"(기본 유예 30초, preStop 2초 연장, EndpointSlice 동시 평가, terminating 엔드포인트 ready=false) <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/> — 2026-06부터 따로 떨어진 쪽이다. 전의 자리 "Pod Lifecycle — Termination of Pods"(<https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination>)에는 요약과 이 쪽으로 가는 링크만 남았다(2026-12-23 확인)
   - Kubernetes 문서 "Container Lifecycle Hooks"(Sleep 핸들러) <https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/>
   - Docker 문서 `docker container stop`(SIGTERM 뒤 유예, Linux 기본 10초) <https://docs.docker.com/reference/cli/docker/container/stop/>, Dockerfile reference(셸 형식 ENTRYPOINT는 신호를 전달하지 않음) <https://docs.docker.com/reference/dockerfile/>
   - pid_namespaces(7) — init 프로세스의 신호 처리 <https://man7.org/linux/man-pages/man7/pid_namespaces.7.html>
