@@ -230,3 +230,113 @@
 - 묶음 01 의 말 그대로다 — 인용과 수는 거의 다 맞고, 고칠 것은 **작업 낱말**("사실 점검 재실행" · "집필 N번" · "scratchpad `ts/…`" — 본문의 괄호 · 코드 주석의 첫 줄 · 실험 목록)에서 나온다. 11 ~ 20 에도 같은 꼴이 남아 있다(여덟 파일). 실험 C 처럼 글 안에 Surefire 의 "재실행"이 따로 있으면 낱말이 두 뜻으로 겹치니 풀어 쓸 때 가려 쓴다.
 - **옮겨 간 문서 주소**가 이 묶음의 새 꼴이다: 판 없는 JUnit 주소(`junit.org/junit5/docs/current/…`)는 6.x 로 넘어가 닻이 죽는다 — 글의 실험 판(5.13.4)의 주소로 · Awaitility 의 위키는 `www.awaitility.org/docs/usage/…` 로 옮겨 갔다 · Lincheck 은 3.0 에서 쓰임이 넓어졌다(11 뒤의 글이 Lincheck · Awaitility · JUnit 의 "current" 주소를 들면 같이 본다). Spring Boot 참조 문서의 판 없는 주소는 지금 4.2.0 이다.
 - 받아 둔 원문에 SWE@G 14장 · Luo 외 · Micco · Fowler 둘 · JUnit 5.13.4 안내서 · ISTQB 둘 · Testcontainers 문서 · Java SE 21 javadoc 셋이 더해졌다 — 11(픽스처) · 12(테스트 냄새) · 20(증상 색인)이 같은 출처를 든다.
+
+## 묶음 03 (2026-12-23) — 11 ~ 15
+
+새로 대조한 출처(모두 2026-12-23 에 받음 · 앞 묶음에서 받아 둔 SWE@G 12장 · GOOS 차례 · JUnit 5.13.4 안내서도 다시 썼다):
+
+| 출처 | 받은 파일 | 대조한 것 |
+|---|---|---|
+| xunitpatterns.com 의 Fresh Fixture · Shared Fixture · Minimal Fixture · Standard Fixture · Creation Method · Erratic Test | `xunit-fresh-fixture.*` 등 여섯 | 인용 다섯("This defines the state …" · "brand-new test fixture" · "reuse the same instance" · "smallest and simplest" · "Intent Revealing Names") · 쪽 번호(311 · 317 · 302 · 305 · 415) · 변수 종류별 수명(지역 · 인스턴스 · 클래스) · "collisions" · Immutable Shared Fixture 를 먼저 고려 · "hang around" 와 Unrepeatable Test · Interacting Tests · Test Run War · Lonely Test · Erratic Test 의 정의 문장 |
+| xunitpatterns.com 의 Test Smells · Obscure Test · Fragile Test · Slow Tests · Assertion Roulette · Conditional Test Logic · Test Code Duplication · Custom Assertion · Parameterized Test · Delegated Setup · Humble Object · Test-Specific Subclass | `xunit-test-smells.*` 등 열둘 | 세 갈래의 스멜 열다섯 · 스멜 여섯의 정의 문장과 Cause 목록 · 쪽 번호 열(186 · 239 · 253 · 224 · 200 · 213 · 474 · 607 · 411 · 695) · Mystery Guest · General Fixture · Eager Test · Overspecified Software 의 뜻 · "tests for our tests" · 패턴 다섯의 질문과 답 · Humble 변형 셋 · Feathers 의 원 글 안내. Test-Specific Subclass 페이지에는 쪽 안내가 없다 |
+| Fowler "ObjectMother" <https://martinfowler.com/bliki/ObjectMother.html> | `fowler-objectmother.*` | 날짜(2006-10-24) · 정의 문장 · "coined on a Thoughtworks project" · "many tests will depend on the exact data in the mothers" · Schuh · Punke |
+| Nat Pryce "Test Data Builders" <https://natpryce.com/articles/000714.html> | `pryce-builders.*` | 날짜(2007-08-27) · 빌더의 네 요소 · "commonly used or safe values" · "You can add constructor arguments without breaking tests at all" · "does not cope at all well with variation in the test data". 글이 적은 `http://www.…` 주소는 `https://www.…` 로 넘어간 뒤 TLS 오류로 열리지 않는다 |
+| maven-surefire-plugin `test` 목표 문서 · Maven Central 의 판 목록 | `surefire-test-mojo.*` | `runOrder` 의 값 여섯과 기본값 · `runOrderRandomSeed`(3.0.0-M6) · "Since 3.6.0, alphabetical, reversealphabetical and random also sort the test methods inside each class for JUnit 5/6 tests" · "hourly was removed in 3.6.0" · 지금의 판 3.7.0 |
+| Pact 문서 다섯(How Pact works · What is Pact good for · Matching · Can I Deploy · Pending pacts) | `pact-*.{html,txt}` | 소비자 테스트의 물음 문장 · "minimal expected response" · "without having to spin up the services together" · 제공자 상태 · Postel 의 법칙(응답의 "unexpected" 값은 무시 · 요청 본문과 쿼리는 허용하지 않음 · 헤더는 예외) · 맞지 않는 곳(공개 API · 제공자 기능 테스트 · pass through · 성능과 부하) · `can-i-deploy` 예시 명령 · 검증 행렬 · `record-deployment` · `enablePending` 과 "first successful verification" |
+| Ian Robinson "Consumer-Driven Contracts" · Fowler "ContractTest" | `robinson-cdc.*` · `fowler-contracttest.*` | 날짜(2006-06-12 · 2011-01-12) · 세 계약의 구분과 "subset" · "need not be run as part of your regular deployment pipeline" · "Often running just once a day is plenty" · "shouldn't necessarily break the build" |
+| Maven Central — `au.com.dius.pact.consumer:junit5` 의 판 목록 · Confluent "Schema Evolution and Compatibility" | `confluent-evolution.*` | Pact JVM 4.7.5 가 있다(지금 4.7.7) · 포맷 셋의 호환 규칙 표와 BACKWARD 의 뜻 |
+| Claessen · Hughes, ICFP 2000 <https://www.cs.tufts.edu/~nr/cs257/archive/john-hughes/quick.pdf> | `quickcheck.pdf` · `.txt` · `quickcheck-flow.txt` | "OK, passed 100 tests" · 2.3 의 `Arguments exhausted after 64 tests.` 와 후보 1000(기본값) · 2.4 의 `classify` · "43% trivial" · `collect` · "The best solution, though, is to replace the condition with a custom test data generator" · 5.4 의 Gill("Three problems were found" · `smaller :: a -> [a]`) |
+| fast-check 4.10.2(npm 꾸러미) | `fast-check.d.ts` · `fast-check.js` | "Number of runs before success: 100 by default" · "Way to replay a failing property directly with the counterexample" · "biased by default" · `shrinkInteger` 와 `halvePosInteger`(`floor(n / 2)`) |
+| jqwik User Guide 1.10.1 <https://jqwik.net/docs/1.10.1/user-guide.html> · `current` | `jqwik-1101.*` · `jqwik-current.*` | `tries` 1000 · `BOUNDED`(10초) · `MIXIN` · `SAMPLE_FIRST` · "starting with version 1.10 jqwik comes with an Anti-AI Usage Clause". `current` 는 지금 1.10.2 다 |
+| Jia · Harman, IEEE TSE 2011(저자 판 PDF) · Crossref 의 서지 | `jia-harman.pdf` · `.txt` | II.A 의 두 가설(DeMillo 외 1978 · Offutt 의 문장 "Complex mutants are coupled to simple mutants …") · "program equivalence is undecidable" · MS 의 정의(죽인 수 / 등가가 아닌 변이체 수) · III 의 Mutant Sampling · Selective Mutation · IV 의 제목 · 37권 5호 649–678쪽. 글이 적은 UCL 의 주소는 세 번 모두 시간 초과였다 |
+| Petrović · Ivanković, ICSE-SEIP 2018 <https://research.google.com/pubs/archive/46584.pdf> | `google-mutation.pdf` · `.txt` | 7만 diff · 110만 변이체 · 15만 발견 · 20% → 80% · 6,000명 · 줄당 변이체 하나와 무작위 연산자 · arid 노드의 예("a log statement, calls to memory-reserving functions … or writes to stdout") · "A compound node is an arid node iff all of its compounds are arid" · 참고문헌 [11] 이 Just 외 2014 |
+| PIT 문서 셋(Mutators · Basic concepts · Maven) | `pit-*.{html,txt}` | DEFAULTS 묶음의 연산자 열하나 · "not be too easy to detect … minimise the number of equivalent mutations" · 바이트코드를 바꿈 · 로깅 줄과 `FLOGCALL` · 결과 일곱 · 시간 초과의 예 · `mutationThreshold` · `testStrengthThreshold` 의 정의 · `timeoutFactor` 1.25 · `timeoutConstant` 4000 · `withHistory` |
+
+다시 돌려 본 것: 14 의 실험 가운데 시드를 고정한 넷을 글의 생성기 코드와 버그 설명대로 다시 짜서 fast-check 4.10.2(Node 18)로 돌렸다 — `fc.statistics`(시드 42 · 1만 개)의 다섯 비율, chars 0/200 · runs 200/200, dedup 전체 int 47/200(축소 반례 37종 · 앞의 셋 `[-3,0,-3]` `[5,0,5]` `[-16,0,-16]`) · 0..3 범위 200/200(4종), sort 시드 1 ~ 30 의 30/30 과 한쪽이 0 근처인 쌍 5개가 모두 글과 같았다. `shrinkInteger(1000, 0)` 의 후보 차례(0 · 500 · 750 · 875)도 소스로 확인했다. 다시 짠 코드는 저장소에 싣지 않았다.
+
+돌리지 못한 것(Java 21 · Docker): 11 의 실험 A ~ C, 12 의 단언 스타일 실험, 13 의 Pact 실험, 15 의 PIT 실험. 출력과 표 · 관찰 · 정답의 수를 서로 맞춰 보고 계산되는 것은 다시 계산했다 — 11 의 순서별 횟수(4 + 4 + 2 + 5 + 3 + 2 = 20 · 통과 8 · 실패 12) · 2,000 × 0.95 = 1,900 · 12 의 세금과 합계(1,000 / 900 · 11,000 / 10,900) · 배송비 규칙의 두 결함 입력 · 실행 순서 여덟 · 15 의 변이체 14개(6번 줄 2 · 7번 줄 6 · 8번 줄 5 · 9번 줄 1) · PartialTest 의 6 / 14 와 6 / 8 · `abs` 의 다섯 · 할인 금액 여덟 줄(99,999 VIP → 95,000) · 14 의 정렬 반례 셋의 차(2,147,483,649 · −2,147,483,648).
+
+### 11-test-data-and-fixtures
+
+본 것: `2-summary.md` 321줄 · `1-question.md` 19줄 · `3-answer.md` 81줄. 사실 · 질문정답은 문제 없음(xunitpatterns 의 인용과 쪽 번호, Fowler · Pryce 의 인용과 날짜, GOOS 22장의 절 이름, 12장의 "should state those values directly" · DAMP, JUnit 5.13.4 의 2.11 · 2.12 가 글과 같다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:247 · 316, `3-answer.md`:60 | 낡음 | "Surefire `runOrder`는 테스트 **클래스** 순서를 정한다 …" 뒤에 한 문장 더함 — "3.6.0부터는 alphabetical·reversealphabetical·random이 JUnit 5·6 테스트의 클래스 안 메서드 순서도 함께 정한다(`@TestMethodOrder`를 붙인 클래스는 제 순서를 지킨다 …)" · 근거 목록과 정답 8 의 명령 주석에도 같은 단서 | Surefire `test` 목표 문서: "Since 3.6.0, alphabetical, reversealphabetical and random also sort the test methods inside each class for JUnit 5/6 tests. A class with @TestMethodOrder keeps its own order." 지금의 판은 3.7.0 이다. 정리 글 코드 블록의 `# Surefire: …` 주석 줄은 손대지 않았다(줄 머리가 `# ` 라 제목 줄 확인에 걸린다) | 고침 |
+| `2-summary.md`:312 | 낡음 | Pryce 글의 주소 `http://www.natpryce.com/articles/000714.html` → `https://natpryce.com/articles/000714.html` | 옛 주소는 `https://www.…` 로 넘어간 뒤 TLS 오류로 열리지 않는다. `www` 없는 주소에서 같은 글(2007-08-27)이 열린다 | 고침 |
+| `2-summary.md`:67 | 이해 | "테스트 간 "collisions" → *Erratic Test*. 하위 원인이 …" → "테스트끼리 부딪쳐("collisions") *Erratic Test*(어떤 때는 통과하고 어떤 때는 실패하는 테스트)가 된다. 그 원인 가운데 하나가 …" | *Erratic Test* 가 풀이 없이 처음 나왔다. 뜻은 그 페이지의 정의 문장 "sometimes they pass and sometimes they fail" | 고침 |
+| `2-summary.md`:318 | 이해 | "실험 목록(코드는 scratchpad `ts/03/fixtures`, …)" → "실험 목록(실험 코드는 이 저장소에 싣지 않았다)" | 이 저장소에 없는 자리 | 고침 |
+
+문장 다듬기: 4줄 — `2-summary.md`:70 "많은 테스트를 섬기다 보면" → "많은 테스트에 두루 쓰이다 보면" · :202 "테스트가 끝나도 "hang around"해서," → "테스트가 끝나도 그대로 남아서("hang around")," · :266 "여러 테스트를 섬기는 표준 픽스처가" → "여러 테스트가 함께 쓰는 표준 픽스처가"(`3-answer.md`:81 도 같은 낱말).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 2 · 문장 4 · 구조 제안 0 · 확인하지 못함 0.
+
+### 12-test-smells-and-xunit-patterns
+
+본 것: `2-summary.md` 305줄 · `1-question.md` 19줄 · `3-answer.md` 117줄. 질문정답 · 낡음은 문제 없음(스멜 분류와 정의 · Cause 목록 · 쪽 번호 열 · 패턴 다섯의 문장, JUnit 5.13.4 의 2.5 · 2.11 · 2.17, 12장의 절 이름 둘이 글과 같다. 실험 출력과 표 · 관찰 · 정답 3 ~ 6 · 10 의 수와 순서가 서로 맞는다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:17 | 사실 | "(페이지마다 "책 N쪽을 보라"는 안내가 붙어 있다)" → "(스멜·패턴 페이지 대부분에 …)" | Test-Specific Subclass 페이지에는 쪽 안내가 없다(받은 열여덟 페이지 가운데 하나) — 글의 표도 이 패턴에만 쪽을 적지 않았다 | 고침 |
+| `2-summary.md`:184 | 이해 | "(실험 출력의 `Suppressed:`·`Multiple Failures`)" → "(실험 출력의 `(3 failures)`·`Multiple Failures`)" | 글에 실린 출력에는 `Suppressed:` 가 없다. 실린 출력에 있는 두 낱말로 가리키게 했다 | 고침 |
+| `2-summary.md`:79 | 이해 | "테스트 특유의 같음 판단·…" → "테스트 특유의 같음 판단(이 테스트에서 무엇을 "같다"고 볼지)·…" | "test-specific equality" 의 직역이 풀이 없이 나왔다(쓰이는 자료구조 절과 정답 6 에도 같은 낱말이 있어 처음 자리에서 한 번 풀었다) | 고침 |
+| `2-summary.md`:94 ~ 123 | 구조 | 실험의 코드 블록에는 a1 · a2 · a3 · b1 · c1 · c2 만 있는데 출력과 표에는 a4 · b2 도 나온다. 안: 코드 블록에 a4(통화 `assertTrue` 한 줄)와 b2(정답 4 의 고친 테스트)를 보탠다 | 읽는 사람이 표의 a4 · b2 가 어떤 코드인지 본문에서 찾을 수 없다(b2 는 정답 4 에만 있다). 실험 코드가 저장소에 없어 줄을 지어 넣지 않았다 | 제안 |
+
+문장 다듬기: 1줄 — `2-summary.md`:62 "테스트가 소프트웨어의 구조·동작을 필요 이상으로 말한다." → "… 필요 이상으로 자세히 정해 둔다."("A test says too much about how the software should be structured or behave." 를 옮긴 문장).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 13-contract-testing
+
+본 것: `2-summary.md` 291줄 · `1-question.md` 19줄 · `3-answer.md` 71줄. 사실 · 질문정답 · 낡음은 문제 없음(Pact 문서 다섯 · Robinson · Fowler 의 대목과 날짜가 글과 같다. Pact JVM 은 4.7.5 로 판을 밝혀 두었고 pending pacts 는 지금도 켜야 동작한다 — 문서: "In the future, this feature will be enabled by default". 실험 출력과 표 · 정답 4 가 서로 맞는다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:222 | 이해 | "계약은 "모양과 의미의 최소 약속"만 본다." → "계약은 요청·응답의 내용과 형식만 본다(같은 문서: "checking the contents and format of requests and responses")." | 장애 3 은 "의미 변경은 타입 매처로 못 잡는다"고 적는데 여기서는 계약이 "의미의 약속"을 본다고 해 앞뒤가 어긋났다. Pact 문서 "What is Pact good for": "Pact is about checking the contents and format of requests and responses." | 고침 |
+| `2-summary.md`:29 | 이해 | "… 소비자만 운영에서 깨진다(커리큘럼 ⚠ 칸)." → "…(아래 장애 시나리오 1)." | "커리큘럼 ⚠ 칸"은 글을 쓰던 때의 작업 낱말이다. 같은 장애가 장애 시나리오 1 이다 | 고침 |
+
+문장 다듬기: 1줄 — `2-summary.md`:255 "`enablePending`(언어별 같은 옵션)을 켜야" → "`enablePending`(언어에 따라 이름은 다르고 구실은 같은 옵션)을 켜야"(문서의 "enablePending (or equivalent for your language)").
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 14-property-based-testing
+
+본 것: `2-summary.md` 295줄 · `1-question.md` 19줄 · `3-answer.md` 78줄. 사실 · 질문정답은 문제 없음(QuickCheck 논문의 절 번호와 출력 · 수, fast-check 4.10.2 의 주석 셋과 축소 소스, jqwik 1.10.1 의 기본값 넷이 글과 같다. 시드를 고정한 실험 넷은 다시 돌려 같은 수가 나왔다 — 위 "다시 돌려 본 것").
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:289 | 낡음 | jqwik User Guide 의 주소 `…/docs/current/user-guide.html` → `…/docs/1.10.1/user-guide.html` | `current` 는 지금 1.10.2 의 안내서다. 글이 본 판(1.10.1)의 주소에 기본값 넷과 Anti-AI 조항의 안내가 그대로 있다 | 고침 |
+| `2-summary.md`:90 · 290 | 이해 | 코드 주석 "// scratchpad/ts/07/fc/props.mjs 발췌 …" → "// props.mjs 발췌 …" · "실험 목록(2026-10-03, 코드는 scratchpad/ts/07/fc/)" → "실험 목록(2026-10-03, 실험 코드는 이 저장소에 싣지 않았다)" | 이 저장소에 없는 자리 | 고침 |
+| `2-summary.md`:165 · 295, `3-answer.md`:73 | 이해 | "(재실행, 같은 환경)" → "(같은 환경에서 따로 돌린 결과)" · "사실 점검 재실행(같은 환경) — 위 4개 결정적 출력(시드 고정) 일치." → "같은 환경에서 다시 돌린 결과 — 위 4개 가운데 시드를 고정한 출력은 모두 일치." · "(재실행 시드 1~30 중 5개는" → "(시드 1~30으로 다시 돌린 30개 중 5개는" | 작업 낱말 — 수는 그대로 | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 5 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 15-mutation-testing
+
+본 것: `2-summary.md` 309줄 · `1-question.md` 19줄 · `3-answer.md` 76줄. 사실은 문제 없음(Jia · Harman 의 절과 정의, Google 논문의 수 다섯과 arid 의 정의, PIT 문서 셋의 연산자 묶음 · 점수 정의 · 기본값이 글과 같다. 변이체의 수와 점수 계산, 생존자와 그것을 죽이는 입력이 코드와 맞는다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:299 | 낡음 | Jia · Harman 논문의 주소 `http://crest.cs.ucl.ac.uk/…/JiaH10.pdf` → `https://doi.org/10.1109/TSE.2010.62` | 옛 주소는 `http` · `https` 모두 시간 초과로 닿지 않는다(세 번). DOI 는 IEEE Xplore 의 그 논문으로 넘어가고, Crossref 의 서지가 글의 "IEEE TSE 37(5), 2011"과 같다(37권 5호 649–678쪽). 본문 대조는 다른 대학에 걸린 저자 판 PDF 로 했다 | 고침 |
+| `2-summary.md`:179 | 질문정답 | "로그 출력·메모리 예약 호출처럼" → "로그 출력·메모리 예약 호출·표준 출력(stdout) 쓰기처럼" | 정답 7 이 드는 셋 가운데 "stdout 쓰기"가 정리 글에 없었다. 논문: "a log statement, calls to memory-reserving functions like std::vector::reserve or writes to stdout" | 고침 |
+| `2-summary.md`:76 · 145 · 305 | 이해 | 코드 주석 "// scratchpad/ts/07/m/src/main/java/exp/Pricing.java …" 둘 → "// src/main/java/exp/….java …" · "실험 목록(2026-10-03, 코드는 scratchpad/ts/07/m/)" → "실험 목록(2026-10-03, 실험 코드는 이 저장소에 싣지 않았다)" | 이 저장소에 없는 자리 | 고침 |
+| `2-summary.md`:309 | 이해 | "사실 점검 재실행(같은 환경, `--network none`) — …" → "같은 환경에서 다시 돌린 결과(`--network none`) — …" | 작업 낱말 — 결과는 그대로 | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 4 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 03 의 합과 확인
+
+- 본 줄: 2,039줄(다섯 주제의 세 파일씩 · `metadata.md` 는 빼고 셈).
+- 갈래별 합: 사실 1 · 질문정답 1 · 낡음 4 · 이해 15 · 문장 6 · 구조 제안 1 · 확인하지 못함 0. 질문의 글은 한 곳도 고치지 않았다.
+- 불변식 1: 주제 다섯 모두 `git diff origin/main` 에 제목 줄 변경 0 · 질문 수(다섯 모두 10)와 정답 제목 수가 앞과 같음 · `1-question.md` · `metadata.md` 변경 없음 · 파일 목록 같음.
+- 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · 검사기 테스트 335개 · 동기화 스크립트 테스트 35개 통과 · `gen_area_readme.py --check` 통과.
+
+### 다음 묶음이 알아야 할 것
+
+- 코드 블록 안의 `# …` 주석 줄(bash)은 고치지 마라 — 제목 줄 기계 확인(`^[-+]#{1,6} `)에 걸린다. 고칠 말은 블록 아래의 풀이 줄에 적는다(11 에서 한 번 걸려 되돌렸다).
+- **닿지 않는 주소**가 이 묶음의 꼴이다: 옛 대학 서버의 논문 PDF(시간 초과) · `http://www.` 로 적힌 개인 블로그(TLS 오류) · 판 없는 `current` 주소(jqwik 은 1.10.2 로 넘어갔다). 근거 목록의 주소는 하나씩 열어 본다. 논문은 DOI 로 바꾸고 Crossref 로 서지를 맞춘다.
+- Surefire 는 3.6.0 에서 `runOrder` 가 메서드 순서까지 정하게 바뀌었다(지금 3.7.0) — 16 뒤의 글이 `runOrder` · `hourly` 를 들면 같이 본다. 작업 낱말("scratchpad" · "사실 점검 재실행" · "커리큘럼 ⚠ 칸")은 16 ~ 21 에도 남아 있을 것이다. JS 로 된 실험(fast-check)은 Node 18 에서 다시 돌려 볼 수 있다.
