@@ -128,3 +128,63 @@
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 90여 개(수치 · 비율 · 날짜 · 시각 · 판 번호 · 기본값 · 인용 · 코드 예 · 실험 출력)를 출처를 새로 받아 대조했다(2026-12-23 — Workbook 14장과 부록 C, Facebook 논문 PDF, Cloudflare 글 셋, Google Cloud 보고서, AppConfig 안내서 셋, Builders' Library, Kubernetes 문서와 `atomic_writer.go`(master), Helm · nginx 문서, kubectl 참조). 수치 · 비율 · 시각 · 절 번호 · 영문 인용은 모두 출처와 같았다. 실험 셋을 다시 돌렸다. 반영 모형은 출력이 글자까지 같았고 단계 학습의 바꾼 질문 둘(알아채기 20초 → 10대 · 임계 5% → 100대)도 맞았다. Java 설정 보관함은 출력이 같았다. 읽는 중에 바뀌는 파일은 세 가지 깨진 모습과 이름 바꾸기의 0은 같았으나 수는 글의 세 번의 범위 밖으로 나왔다. 고친 것은 넷이다. ① 5절의 AtomicWriter 를 "`..data` 심볼릭 링크를 새 디렉터리로 rename"이라 했으나, 소스 주석의 단계는 새 디렉터리를 가리키는 임시 링크 `..data_tmp`를 만들어 `..data`로 rename 하는 것이다 — 정리 글 5절과 정답 7을 바로잡았다. ② Google Cloud 의 red-button 롤아웃이 "시작 40분 안에" 끝났다는 말은 보고서의 "Within 40 minutes of the incident"이므로 "사고 시작 뒤 40분 안에"로 고쳤다(정리 글 장애 3 · 정답 10). ③ 단계 학습 Q10 힌트의 "재시도에 백오프가 없었다"는 보고서가 다시 뜨는 작업의 몰림(herd)에 대해 말한 것이라 "다시 뜰 때"로 고쳤다. ④ 실험 7절에 따로 세 번 더 돌린 수(덮어쓰기 읽기 4328~5132번 · 판이 섞임 2~5)와 수가 부하에 따라 달라진다는 것을 덧붙였다. 남은 약한 곳: 실험 6절은 정한 값의 모형이고, "판이 섞인" 읽기가 두 판의 길이가 같을 때 나온다는 조건은 따로 반증하지 않았으며, nginx · Kubernetes · Helm · AppConfig 의 동작은 문서로만 확인했다.
+
+## 54-container-orchestration-and-reconciliation — 컨테이너 오케스트레이션과 조정 루프 (앞 편 — 조정 모델)
+
+### 범위
+
+- 명령형과 선언형, 객체의 spec(원하는 상태)과 status(실제 상태), 조정 루프의 세 걸음과 그것이 장애에 강한 까닭.
+- 레벨 방식과 엣지 방식, 필드가 동작이 아니라 상태여야 하는 까닭, 조정 함수의 멱등.
+- 컨트롤 플레인의 구성(API 서버 · etcd · 컨트롤러 매니저 · 스케줄러 · kubelet)과 "모든 대화는 API 서버를 거친다", Borg · Omega 와의 차이.
+- watch 와 `resourceVersion`(목록 뒤 watch · `410 Gone` · `409 Conflict`), 컨트롤러의 사슬(Deployment → ReplicaSet → 스케줄러 → kubelet), 레이블 · 소유자 참조 · finalizer, 리더 선출과 컨트롤 플레인이 멈췄을 때.
+- 장애 여섯: 손으로 고친 것이 되돌아감 · 한 필드의 두 주인 · 수렴하지 않는 선언 · 지워지지 않는 객체 · 컨트롤 플레인 장애 · 응답 없는 노드.
+- 파일: 정리 글 · 질문 10 · 정답 10 · 단계 학습(절 11 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 21(확장의 원리) 뒤, 23(배포 전략) 앞. 폴더 번호는 54 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 11.5 절의 23 줄 위에 줄을 더하고 README 는 생성기로 다시 만들었다).
+- 두 편 가운데 앞 편이다. 파드의 안 · 워크로드 종류(StatefulSet · DaemonSet · Job) · probe · 자원의 요청과 한도 · 스케줄링 제약은 뒤 편(60)의 몫이라 쓰지 않았다. 파드와 Service 는 이 글을 읽는 데 필요한 한 줄씩만 풀었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- HPA 의 식 · 주기 · 안정화 창은 `reliability/41`(그 1절이 "제어 루프"를 HPA 에 한해 푼다) — 다시 쓰지 않고, 자동 확장기가 `replicas` 한 필드만 고친다는 것과 두 주인의 충돌만 썼다.
+- Deployment 의 롤링 값(maxSurge · maxUnavailable · progressDeadlineSeconds)과 멈춘 배포의 판정은 `reliability/23` 2절, 파드의 종료 순서는 `reliability/14`, probe 의 기본값과 존 분산은 `reliability/25` — 가리키기만 했다.
+- etcd 와 Raft · 과반을 잃었을 때의 실험은 `distributed/11`, 리스와 리더 선출은 `distributed/10`, fencing 은 `distributed/12`, 오케스트레이션과 코레오그래피의 맞바꿈은 `distributed/23`, 부분 실패는 `distributed/03` — 정의하지 않고 가리켰다.
+- 낙관적 동시성 제어는 `database/17`, 멱등은 `reliability/13`, 백오프는 `reliability/06`, 토큰 버킷은 `reliability/11`, 진동은 `reliability/33`, 자동화의 속도 상한은 `reliability/49` 5절, 정적 안정성은 `reliability/51`, 엣지 · 레벨 트리거의 `epoll` 쪽은 `os/26`, 컨테이너 자체는 `os/28`.
+- ConfigMap 이 적용되는 때는 같은 묶음의 `reliability/56` 8절이 다뤘다 — 가리키기만 했다.
+- 낱말 검색(조정 루프 · reconcil · 원하는 상태 · desired state · 레벨 트리거 · control loop · kube-apiserver · ownerReference · resourceVersion): `cs/` 에서 조정 모델 자체를 설명하는 글은 없었다. 걸린 글은 HPA 의 루프(`reliability/41` · `33`), 데이터 대사의 뜻으로 쓴 reconcile(`database/48` · `api-design` 사례들), etcd 를 저장소로 다루는 `distributed` 글들이었다. `languages/` · `playground/` · `history/` 에서는 Kubernetes 를 이름만 드는 글뿐이었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-23)
+
+- Kubernetes 문서(website 저장소 main 가지의 원문) — "Overview"(What Kubernetes is not · Self-healing), "Objects In Kubernetes"(record of intent · spec 과 status), "Kubernetes Object Management"(세 방법의 표와 평), "Controllers"(온도 조절기 · Job 컨트롤러 · 설계), "Cluster Architecture"와 용어집 여덟 항목(구성 요소의 정의), "Communication between Nodes and the Control Plane"(hub-and-spoke). <https://kubernetes.io/docs/concepts/>
+- 같은 문서 — "Kubernetes API Concepts"(Efficient detection of changes · etcd 3 의 5분 · 410 Gone · 409 Conflict · Reflector), "Server-Side Apply"(Field management · Conflicts · Transferring ownership · `--show-managed-fields`), "Horizontal Pod Autoscaling"(Migrating Deployments and StatefulSets to horizontal autoscaling). <https://kubernetes.io/docs/reference/using-api/api-concepts/>
+- 같은 문서 — "Deployments"(controlled rate · stalled Deployment), "ReplicaSet"(ownerReferences · 파드 거두기), "Kubernetes Scheduler"(filtering · scoring · binding), "Owners and Dependents", "Garbage Collection"(background 가 기본), "Finalizers"(deletionTimestamp · 202 · pv-protection · 손으로 빼지 말라는 주의).
+- 같은 문서 — "Leases"(노드 하트비트 · 리더 선출), "Nodes"(노드 컨트롤러 · 5초 · 축출 속도 0.1 · 0.55 · 50), "Taints and Tolerations"(`tolerationSeconds=300` · 끊긴 노드에서 계속 도는 파드), `kube-controller-manager` 참조(leader-elect 15초 · 10초 · 2초, node-monitor-grace-period 50초), "Troubleshooting Clusters"(Specific scenarios · Mitigations), "Kubernetes API health endpoints", "Declarative Management of Kubernetes Objects Using Configuration Files"(`kubectl diff`).
+- kubernetes/community(master) — "Writing Controllers"(세 줄 루프 · Level driven, not edge driven · SharedInformers · 리더 선출의 한계 · 오류를 돌려주어 다시 넣기), "API Conventions"(Spec and Status · level-based · generation 과 observedGeneration). <https://github.com/kubernetes/community/tree/master/contributors/devel>
+- kubernetes 저장소 v1.38.0 태그(최신 릴리스가 v1.38.0, 2026-12-16 임을 릴리스 API 로 확인) — client-go `util/workqueue` 의 `doc.go` · `queue.go`(dirty · processing) · `default_rate_limiters.go`(5ms ~ 1000s · 10 qps · 버킷 100), `pkg/controller/controller_utils.go`(expectations 의 주석 · `ExpectationsTimeout` 5분), `pkg/controller/replicaset/replica_set.go`(`manageReplicas`), `api/apps/v1/types.go`(`observedGeneration`). <https://github.com/kubernetes/kubernetes/tree/v1.38.0>
+- Burns · Grant · Oppenheimer · Brewer · Wilkes, "Borg, Omega, and Kubernetes", ACM Queue 2016년 1–2월호 — spec 과 status · 조정 컨트롤러 루프 · 코레오그래피 · 레이블 · 세 시스템의 API 구조. 글의 웹 쪽은 403 이라 PDF 를 `pdftotext` 로 풀어 읽었다. <https://queue.acm.org/detail.cfm?id=2898444>
+- 받았지만 글에 쓰지 않은 것: "Operator pattern" · "API Priority and Fairness"(flow-control) · "The Kubernetes API" · client-go `reflector.go` · `go.mod`.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 이벤트를 놓친 컨트롤러 모형(엣지 / 레벨 / 레벨 + 30초 재확인, Python 3.12.3 · Linux 7.0 · 가상 시간 · 난수 씨앗 고정). 두 번 돌려 출력이 글자까지 같았다. 정리 글의 코드 일곱 줄은 돌린 소스에서 호출 수를 세는 줄을 뺀 것이다. 불일치한 47초가 전부 정지 구간(253 ~ 299초)이고 레벨 방식이 319초에 메웠다는 것은 불일치한 틱을 따로 뽑아 확인했다.
+- 돌렸다 — 키만 담는 큐와 조정 함수(Java, JDK 21.0.5 temurin · 난수 씨앗 고정). 정리 글의 코드는 돌린 소스의 `add` · `done` · `reconcile` 이다. 단계 학습의 바꾼 질문(이벤트 100개에 조정 한 번)은 값을 바꿔 돌려 12번임을 확인했다.
+- 돌렸다 — 한 필드에 주인 둘 모형(Python 3.12.3 · 가상 시간). 두 번 돌려 출력이 같았다.
+- 돌리지 않았다 — Kubernetes 자체(Docker 를 쓰지 않는다). 동작과 기본값은 문서와 소스에서 옮겼고 글에 그렇게 밝혔다. 적용 4절의 `kubectl` 명령도 돌리지 않았다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/reliability/21-scaling-principles/2-summary.md` "관련 주제·근거"의 후속 — 여러 대를 굴리는 장치의 모델은 `[54-container-orchestration-and-reconciliation](../54-container-orchestration-and-reconciliation/2-summary.md)`.
+- `cs/reliability/23-deployment-strategies/2-summary.md` — 동작·원리 2절 "Kubernetes Deployment에서의 롤링"의 첫머리나 "관련 주제·근거"의 선행에 한 줄: Deployment · ReplicaSet · 컨트롤러가 무엇인지는 54.
+- `cs/reliability/41-autoscaling/2-summary.md` — 1절 "제어 루프"의 용어 풀이 아래나 "관련 주제·근거"의 선행: 조정 루프 일반과 `replicas` 의 두 주인(54 적용 3절).
+- `cs/reliability/14-graceful-shutdown/2-summary.md` "관련 주제·근거" — 파드를 지우는 주체(컨트롤러 · kubelet)의 모델.
+- `cs/reliability/25-high-availability-topology/2-summary.md` 적용 3절 "Kubernetes 예"나 "관련 주제·근거" — 컨트롤 플레인 장애와 응답 없는 노드(54 장애 5 · 6).
+- `cs/os/28-containers-namespaces-cgroups/2-summary.md` "관련 주제·근거"의 후속 — 컨테이너 여러 개를 여러 서버에서 굴리는 쪽.
+- `cs/distributed/11-consensus-raft/2-summary.md` 해결하는 문제의 "etcd(Kubernetes의 저장소)" 줄이나 "관련 주제·근거" — etcd 위에 놓이는 조정 모델. `cs/distributed/23-orchestration-vs-choreography/2-summary.md` "관련 주제·근거" — 코레오그래피의 실례.
+- 이 글 쪽에 나중에 넣을 링크: 뒤 편 `60-container-workloads-probes-and-resources` 가 쓰이면 해결하는 문제의 "뒤 편"과 파드 · Service 의 용어 풀이에 링크를 단다. 선수로 잡힌 `network/56` · `network/58` 은 이 가지에 아직 없어 링크하지 않았다 — 생기면 "관련 주제·근거"의 선행에 더한다.
+
+### 확인하지 못한 것
+
+- Kubernetes 문서는 website 저장소 main 가지의 지금 글을 받았다. 그것이 v1.38 의 문서인지, 플래그의 기본값(lease 15초 · node-monitor-grace-period 50초 등)이 v1.38.0 의 소스와 같은지는 대조하지 않았다.
+- kubernetes/community 의 두 문서는 master 가지의 지금 글이다. "Writing Controllers"의 코드 예는 옛 이름(`DefaultControllerRateLimiter`)을 쓰는데, v1.38.0 소스에서는 그 이름이 deprecated 이고 `DefaultTypedControllerRateLimiter` 가 같은 값을 준다 — 글에는 값만 적었다.
+- 장애 6의 시간(50초 + 5분)은 기본값을 차례로 든 것이다. 노드가 끊긴 뒤 파드가 실제로 다른 노드에서 뜨기까지의 합계를 돌려 재지는 않았다.
+- "etcd 3 을 쓰는 클러스터는 기본으로 최근 5분의 변화를 보존한다"는 API Concepts 문서의 문장이다. API 서버의 watch 캐시가 따로 갖는 이력의 크기는 찾아보지 않았다.
+- 실험 셋은 모형이다. 이벤트 유실 10% · 죽음 확률 0.4% · 정지 50초 · 준비 20초 · 주기 15초와 120초는 내가 정한 값이고 실제 클러스터의 수치가 아니다. 실제 watch 는 이벤트를 임의로 잃지 않는다(끊기면 판부터 다시 받는다) — 모형의 "유실"은 컨트롤러가 그 변화를 처리하지 못한 모든 경우를 뭉뚱그린 것이다.
+- Burns 외의 글은 2016년의 것이다. ReplicationController 를 예로 들며, 지금의 ReplicaSet 으로 바꿔 읽었다.
