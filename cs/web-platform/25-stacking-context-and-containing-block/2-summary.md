@@ -100,7 +100,7 @@
 
 - 같은 z-index 값이면 **트리 순서상 뒤의 것**이 위다(E.2 8·9단계 "in tree order").
 - 위치 지정 요소(⑥)는 z-index가 auto여도 위치 지정 없는 블록(③)보다 위에 그려진다. 그래서 `position: static`인 요소에 z-index를 아무리 줘도, 겹친 `position: relative` 형제가 위로 온다(아래 실험 B).
-- z-index는 위치 지정 상자에 적용된다(CSS Positioned Layout 3: "The z-index property applies to all positioned boxes"). 예외로 flex·grid 아이템은 `position: static`이어도 z-index가 적용된다(CSS Flexbox 1 §4.3·CSS Grid 1 §9.5 [?] — 절 번호는 기억, 동작은 실험 B (3)으로 확인).
+- z-index는 위치 지정 상자에 적용된다(CSS Positioned Layout 3: "The z-index property applies to all positioned boxes"). 예외로 flex·grid 아이템은 `position: static`이어도 z-index가 적용된다(CSS Flexbox 1 §4.3 "Flex Item Z-Ordering"·CSS Grid 1 §6.5 "Z-axis Ordering: the z-index property" — flex 아이템의 동작은 실험 B (3)으로도 확인).
   - *위치 지정 요소(positioned)*: `position`이 `static`이 아닌 요소.
   - 흔한 오해: "개발자 도구 Computed에 z-index: 100이 보이니 적용된 것이다." 계산값은 100으로 나오지만 그리기에서는 쓰이지 않는다(실험 B (1)).
 
