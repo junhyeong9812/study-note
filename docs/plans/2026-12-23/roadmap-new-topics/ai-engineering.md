@@ -127,3 +127,60 @@ llama.cpp 릴리스 b13638(`cbe12fcef`)의 ubuntu x64 CPU 빌드와 공개 모�
 ### 출처 대조
 
 2026-12-23에 다른 워커가 출처를 새로 받아 정리 글 · 정답 · 단계 학습의 사실 문장 약 120개(기본값 · 옵션 이름 · 수치 · 인용 · 코드 예 · 실험 출력)를 대조했다. 받은 것: llama.cpp `tools/server/README.md`(master — 글이 적은 `b580dc11`과 같은 바이트 수), Ollama 문서 `faq.mdx` · `context-length.mdx` · `api/openai-compatibility.mdx` · `api/errors.mdx` · `modelfile.mdx` · `template.mdx` · `api.md`와 소스 `server/prompt.go` · `server/routes.go` · `api/types.go` · `envconfig/config.go`(main), vLLM 문서 넷과 `vllm/config/model.py` · `vllm/config/scheduler.py` · `vllm/renderers/params.py` · `vllm/exceptions.py` · `vllm/entrypoints/serve/exception_handling/error_response.py`(main), Hugging Face "Chat templates". 실행 파일과 모델은 릴리스 b13638의 sha256(GitHub 릴리스의 digest)과 Hub API의 파일 크기 · LFS sha256 · 커밋 `09816acd`로 같은 것임을 확인하고 같은 스크립트를 다시 돌렸다. 실험 A · A′ · A″ · B · D는 출력이 글자까지 같았다. 실험 C는 세 번 돌려 `/health` 503 → 200, 잠든 뒤 `/health` 200 · 그 뒤에도 `is_sleeping=True`, 로그 네 줄이 같았고 시간은 깨어 있을 때 166 – 406 ms · 잠든 뒤 첫 요청 726 – 964 ms로 글의 범위보다 짧았다(차이는 약 0.4 – 0.8초 — 장치의 부하에 따라 달라지는 값이다). 고친 것은 넷이다(파일로는 다섯 곳). ① 해결하는 문제의 "다른 서버는 같은 요청을 400으로 거절한다(실험 A)" — 실험 A는 361토큰 프롬프트였지 324토큰 대화가 아니다. "문맥을 넘는 요청"으로 고쳤다(그 대화를 `-c 256`에 보내 보니 400 · `n_prompt_tokens` 324였다). ② 3절 그림이 vLLM을 "HTTP 400"에 두었으나 본문과 기록은 상태 코드를 확인하지 않았다고 적었다 — 소스에서 `VLLMValidationError`가 400 `BadRequestError`로 바뀌는 처리기를 찾아 근거로 더했다. ③ 정답 8의 단서 3과 장애 4의 대처가 `GET /props`가 "모델이 실제로 받는 문자열"을 보여 준다고 적었다 — `/props`의 `chat_template`은 템플릿이고 문자열은 `/apply-template`이 보여 준다. 둘을 갈라 적었다. ④ 4절의 server README 인용 "할당한 `--ctx-size`를 `--parallel`로 나눈 것"에 원문의 "padded"와 학습된 상한을 더했다. 남은 약한 곳: server README는 `/props`의 `chat_template`을 "모델의 원래 Jinja2 템플릿"이라 적는데, 이 빌드에서 `--chat-template chatml`을 주자 바꾼 템플릿이 나왔다(`--no-jinja --chat-template llama2`면 글자 `llama2`) — 글은 "서버가 쓰는 템플릿"이라 적은 채 두었다. 슬롯 문맥 인용의 출처 대목은 라우터 모드의 `/models` 설명이다. 실험 C의 시간은 장치 부하에 따라 달라 범위는 참고 값이다. 겹침과 어긋남은 찾지 못했다(KV 크기 식은 08편, 선점은 09편, 중단 사유 · 타임아웃은 11편, 예열 · readiness는 reliability/42를 가리키고 다시 정의하지 않는다).
+
+## 29-context-engineering-and-agent-memory — 문맥 관리와 에이전트의 기억 (2026-12-23)
+
+### 범위
+
+- 문맥을 예산으로 보기: 창에 세는 것과 캐시된 접두, 딱딱한 한도(창)와 무른 한도(context rot), 덜어내는 자리 넷(들어오기 전 · 들어온 뒤 · 문맥 밖 · 따로 떼기), 도구 출력의 상한과 잘림 안내, 필요할 때 불러오기, 오래된 도구 결과 지우기와 프리픽스 캐시의 맞바꿈, 컴팩션(요약에 남길 것 · 조용한 실패), 노트와 기억 파일(클라이언트 쪽 메모리 도구 · 저장소의 책임 넷), 단기 · 장기 기억의 구분과 기억 고르기(최근성 · 중요도 · 관련도), 잊기(만료 · 갱신 · 감쇠).
+- 목록은 "문맥 관리 / 기억"의 두 편으로 나눌 수 있다고 적었으나 한 편으로 썼다. 기억 쪽(7 · 8절)이 문맥 밖으로 옮기는 자리의 연장이라 따로 떼면 앞 편의 표와 실험을 다시 설명해야 했다.
+- 읽는 자리는 20 뒤, 21 앞이다. 폴더 번호는 29라 커리큘럼에 새 소절 "22.8 에이전트의 문맥과 기억"을 더해 그 아래에 줄을 두었다(요지 칸에 읽는 자리를 적음). 커리큘럼의 "권장 학습 순서" 줄은 고치지 않았다.
+- 파일: `1-question.md`(10문항) · `2-summary.md` · `3-answer.md` · `4-study.md`(절 10개 + 통합) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/`에서 context rot · 컴팩션 · compaction · MemGPT · 메모리 도구 · 컨텍스트 엔지니어링 · `clear_tool_uses`를 찾았다. 걸린 글은 모두 저장 엔진 · 로그의 컴팩션(LSM · Kafka 등)이었고 LLM의 문맥 관리를 다룬 글은 없었다. 주제 전체를 썼다.
+- 다시 쓰지 않고 가리킨 것: 문맥 창과 토큰 세기 · 중단 사유의 처리(`ai-engineering/04`) · 접두 누적 해시와 캐시 단가(`ai-engineering/12`) · 루프와 "누적 입력이 턴 수의 제곱"(`ai-engineering/20`) · 가운데에 둔 정보를 덜 쓰는 현상 Lost in the Middle(`ai-engineering/06` 7절 — 여기서는 길이에 따른 저하만 썼다) · 호출 전에 골라 넣는 검색(`ai-engineering/15`) · 간접 인젝션(`ai-engineering/22`) · 페이징(`os/12`) · LRU(`data-structure/10`) · 큐(`data-structure/04`) · 힙(`data-structure/07`).
+- `ai-engineering/04`의 장애 4 "대화 기록 누적으로 문맥 창 초과"와 닿지만 그 글은 넘침의 증상과 토큰 세기까지이고 줄이는 법은 다루지 않는다.
+- 서브에이전트(여러 에이전트의 문맥 나누기)는 표의 한 줄과 인용 한 줄만 두었다. 목록의 범위 밖이다.
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- Anthropic, "Effective context engineering for AI agents"(2025-09-29) — 문맥과 컨텍스트 엔지니어링의 정의, context rot, 주의 예산과 n² 쌍, "기울기", 필요할 때 불러오기와 혼합 방식, 컴팩션(재현율 먼저 · 최근 파일 다섯), 구조화된 노트, 서브에이전트의 요약 크기, 과제별 고르기. <https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents>
+- Anthropic, "Writing effective tools for agents — with agents"(2025-09-11) — 페이지 나누기 · 범위 · 필터 · 자르기, 25,000토큰 기본 제한, 잘린 응답의 안내, `concise` · `detailed`(72 · 206토큰). <https://www.anthropic.com/engineering/writing-tools-for-agents>
+- Chroma 기술 보고서 "Context Rot"(2025-07-14) — 모델 18개, 난이도 고정, LongMemEval의 두 입력, 방해 문장, 한계 절. <https://research.trychroma.com/context-rot>
+- Anthropic 문서 다섯 — "Context windows"(창에 세는 것 · 캐시 · 넘침) · "Context editing"(`clear_tool_uses_20250919`의 기본값 표 · 캐시 무효화와 `clear_at_least` · 서버에서 적용 · 저장 경고) · "Compaction overview" · "Compaction at a token threshold"(`compact_20260112` · 기본 150,000 · 최소 50,000 · `max_tokens` · 빈 요약 · 캐시 중단점 · 기본 요약 지시문) · "Memory tool"(`memory_20250818` · 명령 · 덧붙는 규약 · 보안 고려 · 여러 세션 패턴). <https://platform.claude.com/docs/en/build-with-claude/context-editing> 외
+- OpenAI 문서 "Compaction" — `compact_threshold`, 암호화된 컴팩션 항목. <https://developers.openai.com/api/docs/guides/compaction>
+- Packer 외, "MemGPT"(arXiv 2310.08560) 2절 · Park 외, "Generative Agents"(arXiv 2304.03442) 4.1절 — 본문은 ar5iv 변환본으로 읽었다.
+
+### 돌린 실험과 돌리지 못한 것
+
+JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `java ContextBudget.java` · 난수 없음, 2026-12-23. 다시 돌려 출력이 글의 블록과 줄까지 같은 것을 확인했다.
+
+- A. 60턴 루프에 줄이는 법 아홉 가지를 걸어 끝난 턴 · 최대 문맥 · 누적 입력 · 캐시 반영 값 · 지움과 요약 횟수를 적었다. 모델은 스텁이고 토큰 크기는 예시 값이다.
+- B. 같은 루프의 끝에서 사실 다섯 개가 문맥 · 노트에 남았는지.
+- C. 기억 다섯 개를 관련도만으로 고를 때와 세 점수의 합으로 고를 때의 1위, 키로 덮어쓰기. 중요도 · 관련도는 예시 값이다.
+- 돌리지 못한 것: 실제 모델로 문맥 길이에 따른 품질을 재는 일, 서버 쪽 문맥 편집 · 컴팩션 · 메모리 도구의 실제 호출. 이 부분은 문서와 보고서를 인용했고 글에 출처를 적었다. 실험의 "요약이 세부를 남긴다 / 버린다"는 스위치일 뿐 실제 요약의 내용을 잰 것이 아니라고 글에 밝혔다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` — "동작·원리" 2절의 "오래된 도구 결과를 지우는 문맥 편집이나 요약을 쓰면 이 모양이 깨진다" 줄 끝, 또는 "관련 주제·근거"의 후속 목록에 `[29편](../29-context-engineering-and-agent-memory/2-summary.md) — 이력을 줄이는 법과 캐시와의 맞바꿈`.
+- `cs/ai-engineering/04-tokenization-and-token-cost/2-summary.md` — 장애 4 "대화 기록 누적으로 문맥 창 초과"의 대처 줄 끝, 또는 "관련 주제·근거"의 후속 목록에 29편.
+- `cs/ai-engineering/12-prompt-and-semantic-caching/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[29편] — 이력을 지우거나 요약할 때 접두 캐시가 깨지는 값`.
+- `cs/ai-engineering/06-transformer-and-attention/2-summary.md` — 7절 Lost in the Middle의 끝이나 "관련 주제·근거"에 `[29편] — 길이에 따른 저하(context rot)와 줄이는 법`.
+- `cs/ai-engineering/22-prompt-injection-and-llm-security/2-summary.md` — "관련 주제·근거"에 `[29편] — 기억 저장소에 남는 지시`.
+- `cs/ai-engineering/25-ai-symptom-index/2-summary.md` — "에이전트 반복" · "비용 급증" 줄에 29편(역색인의 줄을 고치는 일이라 검증 작업의 몫이다).
+
+### 확인하지 못한 것
+
+- 논문 둘은 arXiv 원문 PDF가 아니라 ar5iv 변환본으로 읽었다. MemGPT의 70% · 100% · 50%는 논문이 "예"로 든 값이다.
+- Chroma 보고서의 "모든 모델군에서 유의하게 높았다"는 보고서의 문장을 옮긴 것이고, 모델별 수치는 글에 싣지 않았다.
+- Claude Code의 도구 응답 25,000토큰 기본 제한과 "요약 + 최근 파일 다섯"은 2025-09의 글이 적은 것이다. 지금의 Claude Code가 같은 값인지는 확인하지 않았다(글에 "글을 쓴 때의"라고 적었다).
+- Anthropic의 문맥 편집과 컴팩션은 베타다. 기본값 · 헤더 · 모델별 동작(저장 경고가 없는 모델 등)은 2026-12-23의 문서 기준이고 바뀔 수 있다. "Compaction on demand" 쪽 문서는 열지 않아 개요 문서가 적은 것(쓸 수 있으면 이쪽을 권함)만 썼다.
+- OpenAI 쪽은 "Compaction" 문서 하나만 근거로 썼다. 임계값의 기본값이나 한도는 쓰지 않았다.
+- "도구 결과에 섞여 들어온 지시가 기억에 적히면 다음 세션에도 남는다" · "임계값 방식에서 한 번의 도구 결과가 남은 자리보다 크면 넘칠 수 있다" · 잊기의 세 갈래는 출처의 문장이 아니라 해석이고 글에 "해석"이라고 적었다.
+- 작업이 한 번 끊겼다가 이어졌다. 정리 글과 실험은 앞서 쓰인 것을 출처 원문과 실험 재실행으로 다시 대조한 뒤 이어 썼다(고친 곳 하나 — 생성 도중 창에 닿을 때의 중단 사유가 Claude 4.5 이후 모델의 동작이라는 단서).
