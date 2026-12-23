@@ -254,3 +254,119 @@
 - 정리 글의 그림(```text 블록)과 정답의 풀이가 같은 값을 다르게 적은 곳이 있었다(04 의 `diff(f, x, y)`). 정답이 「원본 주석이 틀렸다」고 적은 값은 정리 글의 그림에서도 찾아본다.
 - 라이브러리의 인자가 없어진 곳이 있다(`AdaBoostClassifier(algorithm=)` · `OneHotEncoder(sparse=)`). scikit-learn 을 쓰는 남은 주제(05 ~ 08 · 11 ~)에서도 「버전에 따라 다르다(확인 필요)」는 `doc/whats_new/` 로 풀린다.
 - 조각을 돌리는 데 든 휠: numpy · scipy · sympy · mpmath · scikit-learn · joblib · threadpoolctl · cloudpickle · narwhals.
+
+## 묶음 03 (2026-12-24)
+
+기준 `origin/main` = `8f8ba0c5a` · 이 묶음을 시작한 자리 `1a09064e1`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+돌린 판: Python 3.12.3 · seaborn 0.13.2 · matplotlib 3.11.2 · pandas 3.1.2 · numpy 2.5.5 · plotly 7.2.0 · statsmodels 0.15.0 · Pillow 13.0.0(리눅스 x86-64). Dash 와 pmdarima 는 깔지 않아 저장소의 코드와 변경 기록만 읽었다.\
+정답 글의 「정답 코드」 블록은 다섯 주제 모두 꺼내 돌려, 찍힌 것이 「실행 결과」 블록과 글자까지 같은지 스크립트로 견주었다(다섯 모두 같았다). 그래서 이 두 블록은 줄마다 읽지 않고, 문자열 속 조각을 따로 떼어 라이브러리와 함께 돌려 보는 데 품을 썼다.
+
+### python-data-science/11-seaborn-plots
+
+본 것: `2-summary.md` 364줄 · `1-question.md` 186줄 · `3-answer.md` 557줄. 원본이 문자열로만 찍는 조각을 `tips` · `iris` · `fmri` 로 실제로 그려 보았다(그림 파일은 보지 않고 경고 · 예외 · 그려진 요소의 수를 보았다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:281 · 306 | 사실 | 수염 끝이 「경계 안쪽의 가장 먼 실제 값까지만 그려진다(확인 필요)」 → 표시를 떼고 문서의 말과 실행 값을 적음(「왜 의심스러운가」 → 「왜 틀렸나」) | seaborn 0.13.2 `boxplot` 의 `whis`: "If scalar, whiskers are drawn to the farthest datapoint within *whis * IQR* from the nearest hinge." · 실행: Q1=10 · Q3=20 에 34 · 36 을 넣으면 수염 끝 34 · 점 36 | 고침 |
+| 2-summary:286 · 305 · 360 · 3-answer:549 | 낡음 | `ci=95` 가 「최근 버전에서 다른 이름으로 바뀌어 경고가 날 수 있다(확인 필요)」 → 0.12.0 에서 물러났고 0.13.2 에서 `FutureWarning` 과 함께 그려진다 | `lineplot` 설명글: "ci … deprecated:: 0.12.0 Use the new `errorbar` parameter" · 실행: "The `ci` parameter is deprecated. Use `errorbar=('ci', 95)` for the same effect." | 고침 |
+| 2-summary:363 · 3-answer:84 | 낡음 | `hue` 없는 `split=True` · 범주 셋 이상의 동작이 「버전마다 다르다(확인 필요)」 → 0.13.0 을 경계로 적음. 정답 7 의 「정리에서 다루지 않는다」를 그 대목을 가리키게 고침 | `violinplot` 의 `split`: "versionchanged:: v0.13.0 Previously, this option required a `hue` variable with exactly two levels." · [v0.13.0 변경 기록](https://github.com/mwaskom/seaborn/blob/v0.13.2/doc/whatsnew/v0.13.0.rst): "can be set to `True` regardless of the number of `hue` variable levels (or even without `hue`)" · v0.12.2 코드의 "There must be exactly two hue levels to use `split`." · 실행 | 고침 |
+| 2-summary:234 | 사실 | 「`heatmap` 은 `data=` 꼴이 아니라 행렬을 첫 인자로 받는다」 → 「`x` · `y` 에 열 이름을 받는 꼴이 아니다」(`heatmap` 의 첫 인자 이름이 바로 `data` 다) | 실행: `inspect.signature(sns.heatmap)` = `(data, *, vmin=None, …)` | 고침 |
+| 2-summary:359 · 361 · 362 · 364 | 사실 | `(확인 필요)` 넷의 표시를 떼고 확인한 값을 적음(그림판을 스스로 만드는 함수 · `load_dataset` 의 인터넷과 캐시 · 한글 글꼴 · KDE 대역폭) | [함수 개관](https://github.com/mwaskom/seaborn/blob/v0.13.2/doc/_tutorial/function_overview.ipynb)의 axes-level / figure-level · `load_dataset`: "Load an example dataset from the online repository (requires internet)." · 실행(`pairplot(ax=…)` 이 `TypeError` · "Glyph … missing from font(s) DejaVu Sans") · `kdeplot` Notes: "an under-smoothed curve can create false features out of random variability" | 고침 |
+| 3-answer:44 · 55 | 질문정답 | 정답 2 · 3 의 「예상(실행하지 않음)」 → 돌려 확인한 것으로 | 실행: 수염 34 · 점 36 / 상자 8개(범례를 끄고 `ax.patches` 를 셈) | 고침 |
+| 2-summary (4) 절의 그림 | 구조 | 그림이 수염 끝을 「원본 기준: Q3 + 1.5×IQR」로 그려 두고 바로잡음은 「어디서 틀리나 7」에 있다 — 그림을 「경계 안쪽의 가장 먼 값」으로 바꾸고 경계를 점선으로 따로 그리는 안 | 위 `whis` 대목 | 제안 |
+| 1-question 7 | 구조 | 「`split=True` 는 그룹을 몇 개까지 … 나눠 보여 주게 되어 있나」는 0.13.0 뒤로 범주 수 제한이 없어져 물음의 뜻이 좁아졌다(바이올린 하나의 반쪽이 둘이라는 답은 그대로 맞아 고치지 않았다) — 「범주가 둘일 때 한 바이올린에 어떻게 그려지나」로 바꾸는 안 | 위 `split` 대목 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 7 · 질문정답 2 · 낡음 6 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### python-data-science/12-plotly-interactive
+
+본 것: `2-summary.md` 374줄 · `1-question.md` 225줄 · `3-answer.md` 674줄. 원본의 Express · Graph Objects · Subplots 블록 넷을 문자열에서 꺼내 plotly 7.2.0 으로 돌렸다(`show` 는 불린 횟수만 세게 바꿔 끼웠다) — 넷 다 예외 없이 돌았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:283 | 사실 | `'xy'` 칸에 파이를 넣으면 「어떤 오류가 나는지는 확인 필요」 → `ValueError` 와 그 말 | 실행: "Trace type 'pie' is not compatible with subplot type 'xy' at grid position (1, 2)" | 고침 |
+| 2-summary:156 · 3-answer:77 | 사실 | 「축이 없어서」는 풀이(추론) → `make_subplots` 설명글의 말을 옮기고 풀이임을 남김 | `make_subplots` 의 `specs`: "'xy': 2D Cartesian subplot type for scatter, bar, etc." · "'domain': Subplot type for traces that are individually positioned. pie, parcoords, parcats, etc." | 고침 |
+| 2-summary:96 | 사실 | 세로축 범위를 고정하는 까닭(추론) → 문서의 말 | [plotly.py 애니메이션 안내](https://github.com/plotly/plotly.py/blob/main/doc/python/animations.md): "Plotly Express will *not* automatically compute the union of all x/y/color ranges, so these must be specified manually to avoid scale jumps across frames" | 고침 |
+| 2-summary:307 | 사실 | `fig.show()` 가 「노트북 등에서는 다르게 뜰 수 있음(확인 필요)」 → 기본 렌더러와 자동 고르기 | [렌더러 안내](https://github.com/plotly/plotly.py/blob/main/doc/python/renderers.md): "`plotly.py` attempts to autodetect an appropriate renderer at startup" | 고침 |
+| 2-summary:369 ~ 372 · 374 | 사실 | `(확인 필요)` 다섯의 표시를 떼고 확인한 값을 적음(`px` 가 `go.Figure` 를 돌려줌 · `update_traces` · `include_plotlyjs` · kaleido · `@callback` 의 두 꼴) | 실행(`isinstance(px.scatter(…), go.Figure)` 참 · 저장 크기 4,829,188 / 13,524 바이트 · "Image export requires the Kaleido package, v1.0.0 or greater") · `write_html` 설명글 · Dash `_callback.py`: "`@dash.callback` is an alternative to `@app.callback` … introduced in Dash 2.0." | 고침 |
+| 2-summary:373 | 낡음 | `run_server` → `run` 의 「버전 경계는 확인 필요」 → 2.4.0 에서 이름이 생기고 3.0.0 에서 옛 이름이 없어짐 | [Dash 변경 기록](https://github.com/plotly/dash/blob/dev/CHANGELOG.md) 2.4.0: "Rename `app.run_server` to `app.run` while preserving `app.run_server` for backwards compatibility." · 3.0.0: "`Dash.run_server` has been removed in favor of `Dash.run`." | 고침 |
+| 3-answer:56 | 질문정답 | 정답 3 의 「예상(실행하지 않음)」 → 원본 블록을 돌려 `show` 가 한 번, 마지막 산점도에서 불린 것을 확인 | 실행 | 고침 |
+| 2-summary (5) 절 · 「구현 세부사항」의 주소 줄 | 사실 | Dash 조각은 돌리지 못했다 — 기본 주소 `127.0.0.1:8050` 은 `dash.py` 의 코드(`host or "127.0.0.1"` · `os.getenv("PORT", "8050")`)로만 맞음을 보았고, 콜백이 실제로 도는지는 보지 못했다 | Dash 저장소의 `dash/dash.py` | 확인하지 못함 |
+| 2-summary 「더 들어가면」의 `run_server` 줄 | 구조 | Dash 3 부터는 옛 글의 `app.run_server` 가 곧바로 오류다 — 「어디서 틀리나」로 올리는 안 | 위 변경 기록 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 10 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-data-science/13-time-series
+
+본 것: `2-summary.md` 345줄 · `1-question.md` 204줄 · `3-answer.md` 722줄. 정답 코드의 함수를 꺼내 노이즈를 뺀 데이터 · 기울기를 바꾼 데이터 · 트렌드만 남긴 데이터로 다시 돌리고, 같은 데이터를 statsmodels 의 `adfuller` · `seasonal_decompose` · `acf` · `ARIMA` · `SARIMAX` 에 넣어 견주었다. 퀴즈 1 ~ 5 의 값과 「문법」 절의 손 계산은 모두 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:154 · 3-answer:64 | 사실 | 「트렌드가 있으면 … 모든 lag 에 양의 상관이 얹힌다」 → lag 가 작을 때로 한정(이 예제의 lag 1 ~ 24 에서는 양수 · 120개에서 lag 44 부터 음수). 정답 3 의 같은 말과 추론 표시도 함께 | 실행: 트렌드만 남긴 120개의 이 예제 ACF — lag 6 0.8502 · lag 24 0.416 · lag 43 0.017 · lag 44 −0.0015 · lag 60 −0.2501. 트렌드를 뺀 데이터의 lag 6 은 −0.8716 | 고침 |
+| 2-summary:258 · 264 · 3-answer:120 | 사실 | 반 칸 치우침의 크기 「약 0.25 · 약 3(추론)」 → 0.25(기울기의 절반) · 3 으로 확정 | 실행: 노이즈를 뺀 데이터에서 `trend[6]` − 참값 = −0.25 · 계절성 12개의 합 3.0. 기울기 2.0 이면 −1.0 · 12.0, 기울기 −1.0 이면 +0.5 · −6.0 | 고침 |
+| 2-summary:276 | 사실 | `lag=24` 가 작은 데에 분모의 몫이 있다(추론) → `n - lag` 로 나눈 값을 적음 | 실행: lag 12 0.7451 → 0.8279 · lag 24 0.5221 → 0.6526 | 고침 |
+| 2-summary:282 | 사실 | 「버전이 달라도 `gauss` 수열이 같다는 보장은 없다(확인 필요)」 → 문서가 보장하는 것은 `random()` 뿐 | [CPython `random.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/random.rst): "Most of the random module's algorithms and seeding functions are subject to change across Python versions, but two aspects are guaranteed not to change: … The generator's `random()` method will continue to produce the same sequence when the compatible seeder is given the same seed." | 고침 |
+| 2-summary:286 | 사실 | 「라이브러리의 표준 분해 · ACF 와 정의가 다를 수 있다(확인 필요)」 → 분해는 다르고(13칸 창 · 합 0) ACF 의 분모는 같다 | statsmodels 0.15.0 `seasonal_decompose` 코드: `filt = np.array([0.5] + [1] * (period - 1) + [0.5]) / period` · `period_averages -= np.mean(period_averages, axis=0)` · `acf` 의 `adjusted`: "If True, then denominators for autocovariance are n-k, otherwise n." · 실행: 같은 데이터의 `acf` 여섯 값이 이 예제와 같고 계절성 합은 0 | 고침 |
+| 2-summary:288 | 사실 | API 가 「버전마다 달라질 수 있다(확인 필요)」 → statsmodels 쪽은 돌려 확인 · `auto_arima` 는 정의만 읽음 | 실행(0.15.0) · pmdarima 저장소 `pmdarima/arima/auto.py` 의 `def auto_arima(… m=1, seasonal=True, …)` | 고침 |
+| 2-summary:340 ~ 345 | 사실 | `(확인 필요)` 여섯의 표시를 떼고 확인한 값을 적음(ADF 의 귀무가설 · 2×12 이동 평균 · 합을 0 으로 · 곱셈 모형 · pandas 의 `rolling` · `ewm` · PACF) | `adfuller` Notes: "The null hypothesis of the Augmented Dickey-Fuller is that there is a unit root" · 실행: 이 데이터의 p 0.92 · 한 번 차분하면 4e-13 · [Forecasting: Principles and Practice 3판](https://otexts.com/fpp3/classical-decomposition.html): "If m is an even number, compute the trend-cycle component using a 2×m-MA" · "adjusted to ensure that they add to zero" · [같은 책의 ARIMA 장](https://otexts.com/fpp3/non-seasonal-arima.html): "there is a significant spike at lag p in the PACF, but none beyond lag p" · 실행(pandas 3.1.2): `ewm(alpha=0.3)` 의 둘째 값 105.37 · `adjust=False` 면 102.39 | 고침 |
+| 2-summary:288 | 사실 | `auto_arima` 는 돌리지 못했다(pmdarima 를 깔지 않음) — `best_model.order` · `seasonal_order` 는 그 저장소의 `arima.py` 에 속성이 있는 것만 보았다 | pmdarima 저장소 | 확인하지 못함 |
+| 2-summary 「어디서 틀리나 6 · 7」 | 구조 | 틀린 곳(반 칸 치우침 · 합이 0 이 아님)과 고치는 법(2×12 이동 평균 · 평균 빼기)이 「더 들어가면」에 떨어져 있다 — 6 · 7 의 끝에 고치는 법을 한 줄씩 잇는 안 | — | 제안 |
+| 2-summary (5) 절 | 구조 | `lag=6` 이 작은 까닭을 말로만 푼다 — 「트렌드만 · 트렌드를 뺀 것 · 원본」 세 줄의 ACF 표(0.85 · −0.87 · 0.16)를 두는 안 | 위 실행 값 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 13 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### python-data-science/14-image-processing
+
+본 것: `2-summary.md` 392줄(고친 뒤 393) · `1-question.md` 233줄 · `3-answer.md` 570줄. 퀴즈 1 ~ 3 의 조각과 「어디서 틀리나」의 장면(JPEG 로 저장 · 회전 · 마스크 없는 `paste` · 크기가 다른 `blend` · `with`)을 Pillow 13.0.0 으로 돌렸다 — 답은 모두 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:295 · 330 | 낡음 | 「`LANCZOS` 가 품질이 가장 좋다」(원본 팁 · 「Pillow 문서와 일반적 평가(확인 필요)」) → 12 까지 맞고 13.0.0 에서 더해진 `MKS2021` 이 문서의 비교 표에서 더 높다 | [Pillow 13.0.0 `concepts.rst`](https://github.com/python-pillow/Pillow/blob/13.0.0/docs/handbook/concepts.rst): `Resampling.MKS2021` "versionadded:: 13.0.0" · 「Filters comparison table」의 LANCZOS 별 넷 · MKS2021 별 다섯(속도는 둘 다 별 하나) | 고침 |
+| 2-summary:318 · 332 | 사실 | 원본 팁 「with문은 지원하지 않는다」가 「의심스럽다(확인 필요)」 → 틀렸다 | [Pillow 문서 `Image.rst`](https://github.com/python-pillow/Pillow/blob/13.0.0/docs/reference/Image.rst)의 예제 `with Image.open("hopper.jpg") as im:` · 실행 | 고침 |
+| 2-summary:323 · 334 | 사실 | 원본 주석 「`textbbox` (Pillow 10+)」가 「의심스럽다(확인 필요)」 → 8.0.0 에서 들어왔고 10.0.0 에서는 `textsize` 가 없어짐 | `ImageDraw.rst` 의 `textbbox`: "versionadded:: 8.0.0" · `deprecations.rst` 「Font size and offset methods」: "deprecated:: 9.2.0 · versionremoved:: 10.0.0 … `ImageDraw.textsize()`" · 실행(13.0.0 에 `textsize` 없음) | 고침 |
+| 2-summary:333 | 사실 | `Image.Resampling` · `Image.Transpose` 가 「특정 버전 이후(확인 필요)」 → 9.1.0 | `releasenotes/9.1.0.rst` 「Constants」: "Instead, `enum.IntEnum` classes have been added." | 고침 |
+| 2-summary:268 · 331 | 사실 | 「JPEG 로 저장할 이미지는 `RGB`(또는 `L`) 모드여야 한다」 → 저장되는 모드와 안 되는 모드를 실행 값으로(`CMYK` · `1` 도 저장된다) · 오류의 이름 | 실행: `RGBA` · `LA` · `P` 는 "OSError: cannot write mode … as JPEG" · `L` · `CMYK` · `1` 은 저장됨 | 고침 |
+| 2-summary:308 | 사실 | `blend` 의 「에러가 난다」 → 오류의 이름과 모드가 달라도 같다는 것 | 실행: "ValueError: images do not match" | 고침 |
+| 2-summary:387 ~ 393 | 사실 | `(확인 필요)` 일곱의 표시를 떼고 확인한 값을 적음(`thumbnail` 의 `None` · 키우지 않음 · `format` 이 `None` · 지연 로딩 · `exif_transpose` · `ImageOps.fit` · `numpy.array`) | `Image.py` 의 `thumbnail`: "modifies the image to contain a thumbnail version of itself, no larger than the given size" · `open`: "This is a lazy operation; this function identifies the file, but the file remains open and the actual image data is not read from the file until you try to process the data" · 실행 | 고침 |
+| 3-answer:10 · 24 · 38 | 질문정답 | 정답 1 ~ 3 의 「예상(실행하지 않음)」 → 돌려 같은 값을 확인한 것으로 | 실행: `(200, 100)` · `(1600, 1200) (800, 600)` · `(350, 150, 650, 450)` | 고침 |
+| 2-summary (2) 절의 리샘플링 표 | 구조 | 표가 「원본의 설명」(최고 품질 · 빠름 · 가장 빠름)만 싣는다 — Pillow 문서의 비교 표(줄이기 · 키우기 · 속도의 별)를 옮겨 싣고 `BICUBIC`(`resize` · `thumbnail` 의 기본값) · `MKS2021` 줄을 더하는 안 | 위 `concepts.rst` · 실행(`thumbnail` 의 `resample` 기본값 `BICUBIC`) | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 15 · 질문정답 3 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-data-structures/07-bisect
+
+본 것: `2-summary.md` 347줄 · `1-question.md` 219줄 · `3-answer.md` 377줄(셋 다 끝까지 읽음). (2) 절의 손 흐름 · 퀴즈 1 ~ 4 · 정답 6 의 값을 3.12.3 으로 확인했다 — 모두 맞았다. `1-question.md` · `3-answer.md` 는 고친 곳이 없다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:344 | 사실 | 연습 파일을 `bisect.py` 로 지으면 「그 파일을 가져올 수 있다 — 다르게 짓는 편이 안전하다(확인 필요)」 → 실제로 오류가 나고, 이 글의 실행은 `-I` 로 돌려 비켜 갔다는 것 | 실행(3.12.3): 정답 코드를 `bisect.py` 로 저장해 돌리면 "AttributeError: partially initialized module 'bisect' has no attribute 'bisect_left' (most likely due to a circular import)" · `python3 -I` 로는 끝까지 돎 | 고침 |
+| 2-summary:343 | 사실 | `key` 인자가 3.10 부터 「생겼다고 알려져 있다(확인 필요)」 → 문서로 확정하고 `bisect_*` 와 `insort_*` 가 `x` 를 다르게 다루는 것을 더함 | [CPython `bisect.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/bisect.rst): "versionchanged:: 3.10 Added the *key* parameter." · "the key function is not applied to the *x* value" · `insort`: "the *key* function (if any) is applied to *x* for the search step but not for the insertion step" | 고침 |
+| 2-summary:347 | 사실 | 내림차순 리스트(확인 필요) → 돌린 값 | 실행: `bisect_left([9, 7, 5, 3, 1], 7)` = 5 · 부호를 뒤집은 리스트에서 1 · `key=lambda v: -v` 에 `-7` 을 넘기면 1 | 고침 |
+| 2-summary:342 · 345 · 346 | 사실 | `(확인 필요)` 셋의 표시를 떼고 근거를 적음(`lo` · `hi` · sortedcontainers 의 구조 · `heapq`) | `bisect.rst`: "The parameters *lo* and *hi* may be used to specify a subset of the list" · [sortedcontainers 구현 설명](https://github.com/grantjenks/python-sortedcontainers/blob/master/docs/implementation.rst): "using only one list and `bisect.insort` would produce sluggish behavior for lengths exceeding ten thousand. So the implementation … uses a list of lists" · [`heapq.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/heapq.rst): "its smallest element is always the root, `heap[0]`" · "This is clearly logarithmic on the total number of items in the tree." | 고침 |
+| 2-summary:289 · 290 | 사실 | 「C 로 구현」 줄에 CPython 코드가 하는 일을 적음(순수 Python 판을 정의한 뒤 C 판으로 덮어씀) · O(n) 삽입 줄에 문서의 말을 더함 | CPython `Lib/bisect.py`: `try: from _bisect import *` / `except ImportError: pass` · `bisect.rst`: "the *O*(log *n*) search is dominated by the slow *O*(*n*) insertion step" | 고침 |
+| 2-summary:289 | 사실 | 다른 구현(PyPy)에서 어떤지 — PyPy 저장소의 그 자리를 열지 못해 표시를 그대로 둠 | — | 확인하지 못함 |
+| 2-summary 「더 들어가면」의 `bisect.py` 줄 | 구조 | 정답 코드의 파일 이름이 바로 `reference/bisect.py` 라 그대로 받아 돌리면 곧바로 이 오류를 만난다 — 「어디서 틀리나」로 올리는 안(질문 글의 「확인 방법」은 이미 다른 이름으로 저장하라고 적는다) | 위 실행 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 8 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 03 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험 387 · 동기화 시험 35 통과 · `gen_area_readme.py --check` 통과.
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(17 · 16 · 24 · 18 · 27)와 `3-answer.md` 의 `### N.` 수(10 · 9 · 10 · 10 · 10)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: 없다(`1-question.md` 다섯 모두 `origin/main` 과 같다).
+- 정리 글에서 바뀐 줄: 11 · 10 · 13 · 17 · 8 줄 — 모두 정리 글의 2할에 한참 못 미친다.
+- 커밋: 주제 11 은 둘(정답 2 · 3 의 실행 확인을 나중에 더함), 나머지는 하나씩.
+
+### 다음 묶음이 알아야 할 것
+
+- 원본 팁 · 주석이 「지금의 판」에서 틀린 곳이 주제마다 하나씩 있었다(seaborn 의 `ci` · Pillow 의 「with 를 지원하지 않는다」 · 「LANCZOS 가 가장 좋다」). 글은 이것을 「의심스럽다(확인 필요)」로 남겨 두었고, 라이브러리의 설명글과 변경 기록으로 모두 풀렸다. 새 판이 낸 새 기능(Pillow 13.0.0 의 `MKS2021`)이 「가장 ~ 하다」는 말을 낡게 만든 곳도 있었다 — 최상급 표현은 지금 판의 문서와 견준다.
+- 글이 스스로 단 「추론」 가운데 넓게 말한 것이 하나 틀렸다(13 의 「모든 lag 에 양의 상관」). 추론 표시는 조건을 바꿔(노이즈를 빼고 · 한 성분만 남겨) 돌려 보면 맞는 범위가 드러난다.
+- 정답 글의 「정답 코드」와 「실행 결과」는 스크립트로 꺼내 돌려 견주면 한 번에 확인된다(이 묶음의 다섯은 글자까지 같았다).
+- 표준 모듈과 같은 이름의 정답 코드 파일(`reference/bisect.py`)은 그대로 돌리면 자기 자신을 가져와 오류가 난다 — `python-data-structures` 의 남은 주제(`heapq` · `collections` 따위)에서도 같은 일이 있는지 본다.
+- 더 든 휠: pandas · matplotlib(contourpy · cycler · fonttools · kiwisolver · pyparsing · pillow · packaging · python-dateutil · six) · seaborn · plotly · statsmodels · patsy · tzdata · pytz. Dash · pmdarima · kaleido 는 깔지 않았다.
