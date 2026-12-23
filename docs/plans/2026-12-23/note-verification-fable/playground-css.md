@@ -120,3 +120,124 @@
 - 이 영역의 글은 원본 재료(study-site 항목)에서 쓴 초안이라 본문은 좁고 안전하게 적혀 있고, 틀리기 쉬운 것은 「더 들어가면」과 「구현 세부사항 대 언어 보장」 표의 `(확인 필요)` 줄에 몰려 있다. 그 줄들을 명세의 속성 정의 표(Value · Initial · Percentages)와 대조하는 것이 품의 대부분이다.
 - 되풀이되는 꼴: 의사 클래스 · 서술자의 한 줄 풀이가 명세보다 넓음(`:blank`) · 가로쓰기와 왼→오른을 말없이 전제한 "왼쪽 · 짝수" · 서술자 값의 문법이 좁게 적힘(`base-palette` 의 키워드 · `font-family` 의 목록).
 - 지원 범위는 날짜를 붙여 적었다(2026-12 확인) — 다음에 볼 때 다시 대조할 줄이다.
+
+## 묶음 02 (box-model 20 · 32 · 33 · 36 · 37) — 기준 `bf50617d5`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 387 통과, 생성 문서 `--check` 통과. sync 테스트 35 는 첫 번에 하나가 떨어졌고(다른 검사와 함께 돌아 기계가 바쁠 때) 따로 세 번 다시 돌려 세 번 모두 통과했다 — 글과 무관하다.
+
+이 묶음에서 새로 받은 출처: CSS Backgrounds and Borders Level 3 의 편집자 초안 <https://drafts.csswg.org/css-backgrounds-3/> 과 2024-03-11 후보 권고 초안 <https://www.w3.org/TR/css-backgrounds-3/> · CSS Borders Level 4 <https://drafts.csswg.org/css-borders-4/> · CSS 2 「Box model」 <https://www.w3.org/TR/CSS2/box.html> · 「Tables」 <https://www.w3.org/TR/CSS2/tables.html> · CSS Values Level 4 <https://drafts.csswg.org/css-values-4/> · CSS Transitions Level 2 <https://drafts.csswg.org/css-transitions-2/> · Web Animations <https://drafts.csswg.org/web-animations-1/> · CSS Sizing Level 3 <https://drafts.csswg.org/css-sizing-3/> · MDN 호환 자료 `css/properties/` 의 다섯 속성. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### box-model/20-padding-block
+
+본 것: `2-summary.md` 261줄 · `1-question.md` 101줄 · `3-answer.md` 149줄(511줄).
+
+대조한 출처: CSS Logical Properties Level 1 · CSS Writing Modes Level 4 · CSS Box Model Level 4(묶음 01 에서 받은 것) · MDN 호환 자료 `css/properties/padding-block.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:258 | 사실 · 이해 | "두 개의 롱핸드를 묶은 단축 속성이다 (확인 필요)" → 확인 표시를 떼고, 이 글에서 처음 나오는 「롱핸드」를 "(단축 속성이 묶는 낱낱의 속성)"으로 풀어 씀 | css-logical-1 "These two shorthand properties set the padding-block-start & padding-block-end and padding-inline-start & padding-inline-end, respectively." 값 "<'padding-top'>{1,2}" | 고침 |
+| `2-summary.md`:259 | 사실 | "둘은 같은 변을 가리키므로 캐스케이드에서 나중에 오는(또는 우선순위가 높은) 선언이 이긴다 (확인 필요)" → "가로 쓰기에서 `padding-top` 과 `padding-block-start` 는 같은 변을 가리키므로 우선순위가 높은 선언이, 우선순위가 같으면 나중에 적은 선언이 이긴다" | css-logical-1 "the computed value of both properties in the pair is derived from the specified value of the property declared with higher priority in the CSS cascade." · "this requires implementations to maintain relative order of declarations within a CSS declaration block". 같은 변인 것은 가로 쓰기일 때라는 조건이 빠져 있었다 | 고침 |
+| `2-summary.md`:260 · 261 | 사실 | `direction: rtl` 이 블록 방향을 바꾸지 않는다 · 같은 꼴의 논리적 속성 가족 — 확인 표시를 뗌 | css-writing-modes-4 "The direction property specifies the inline base direction of a box" · "The writing-mode property determines the block flow direction." · css-logical-1 의 목차(`margin-block` · `inset-block` · `border-block` 단축 속성) | 고침 |
+| `2-summary.md`:216 | 낡음 | "원본에 정보 없음 (확인 필요)" → Chrome 87 · Firefox 66 · Safari 14.1 부터(2026-12 확인) | `css/properties/padding-block.json` 의 `version_added` | 고침 |
+| `2-summary.md`:110 | 구조(제안) | 포함 블록의 예 "가장 가까운 블록 수준 부모의 내용 영역"을 "가장 가까운 블록 컨테이너 조상의 내용 영역"으로 좁히는 안 — 글이 "보통은"이라 한정했고 쉬운 말로 쓴 것이라 고치지 않았다 | CSS 2 의 포함 블록 정의는 열지 않았다 — 제안으로만 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 값 1 ~ 2개 · 첫 값이 시작, 둘째 값이 끝 · 음수 불가 · 퍼센트가 포함 블록의 인라인 크기 기준(10% × 400px = 40px) · `vertical-rl` 의 블록 방향이 오른쪽 → 왼쪽("Right-to-left block flow direction") · `padding` 이 물리적 단축 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### box-model/32-border-right-width
+
+본 것: `2-summary.md` 234줄 · `1-question.md` 104줄 · `3-answer.md` 136줄(474줄).
+
+대조한 출처: CSS Backgrounds and Borders Level 3(편집자 초안 · 2024-03-11 후보 권고 초안) · CSS 2 「Box model」 · CSS Sizing Level 3 · CSS Logical Properties Level 1 · MDN 호환 자료 `css/properties/border-right-width.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:149 ~ 151 · 169 ~ 172 · 194, `3-answer.md` 3번 · 5번 | 낡음 | `thin` · `medium` · `thick` 이 "보통 1px · 3px · 5px" · "모든 환경에서 정확히 이 값인지는 (확인 필요)" → "1px · 3px · 5px 과 같다"(지금의 명세가 못 박았고, 옛 CSS 2 는 브라우저에 맡겼다). 정답 5번의 둘째 답 "「보통 5px」 라고만 적었다" → "지금의 명세는 5px 과 같다고 정하므로 믿어도 된다" | css-backgrounds-3 "The thin, medium, and thick keywords are equivalent to 1px, 3px, and 5px, respectively."(2024-03-11 판에도 같은 문장 · 바뀐 것 목록 "Precisely defined the size of border-width thin, medium, and thick. (Issue 7254)") · CSS 2 §8.5.1 "The interpretation of the first three values depends on the user agent." | 고침 |
+| `2-summary.md`:148 · 156 · 209, `3-answer.md` 5번 | 사실 | "양수 길이 값" · "길이는 양수여야 한다" → "0 이상의 길이" — 0 은 받는 값이다(글의 질문 7 도 "0 에서 5px 로"라 적는다) | "<line-width> = <length [0,∞]> \| thin \| medium \| thick — Negative values are invalid." | 고침 |
+| `2-summary.md`:233 ~ 234 | 사실 · 낡음 | "`hidden` 일 때도 계산된 두께가 0 이 된다고 알려져 있다 (확인 필요)" → 확인 표시를 떼고, 0 이 「계산된 값」에서 「쓰이는 값」으로 옮겨 간 것을 한 줄로 덧붙임 | 2024-03-11 판 "Computed value: absolute length, snapped as a border width; zero if the border style is none or hidden" → 편집자 초안 "Computed value: absolute length, snapped as a border width" · "The resolved value for the border-width properties is the used value. If the border-style corresponding to a given border-width is none or hidden, then the used width is 0." · 바뀐 것 목록 "Changed the special case … from a computed-value effect to a resolved-value effect. (Issue 11494)" | 고침 |
+| `2-summary.md`:235 ~ 237 | 사실 | 백분율 불가 · `box-sizing: border-box` · `border-inline-end-width` 의 (확인 필요) → 확인 표시를 뗌(마지막 줄은 "오른쪽에서 왼쪽으로 쓰는 문서에서는 왼쪽"을 밝혀 다시 씀) | "Percentages: N/A" · css-sizing-3 "border-box — … the padding and border of the box (but not its margins) are essentially laid out and drawn inside the used width and height, with the content box sized to fill the remaining space." · css-logical-1 "The mapping depends on the element's writing-mode, direction, and text-orientation." | 고침 |
+| `2-summary.md`:65 ~ 81 · `1-question.md` 1번 · `3-answer.md` 1번 · 4번 | 구조(제안) | (2)의 제목과 본문 · 질문 1 은 "계산된 두께 0"이라 적는다 — 편집자 초안의 말로는 "쓰이는 값 0"이다. 화면과 `getComputedStyle` 의 결과는 같아 질문의 답(0 · 선이 없다)은 그대로라 본문은 두고 「더 들어가면」에만 적었다. 편집자 초안이 권고안으로 올라가면 (2)의 제목과 용어 풀이의 예를 고치는 안 | 위의 두 판 대목 | 제안 |
+| `2-summary.md`:167 · `3-answer.md`:43 | 구조(제안) | 「어디서 틀리나 2」의 제목 "키워드의 px 값을 정확한 값으로 믿는다"와 정답 5번의 제목 "키워드 px 은 「보통」일 뿐이다"는 옛 명세 때의 말이다 — 제목은 고치지 못해 본문에서 풀었다. 제목을 "키워드로는 1px · 3px · 5px 만 쓸 수 있다" 쪽으로 바꾸는 안 | 위의 키워드 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 기본값 `medium` · 상속 안 됨 · 애니메이션 가능("Animation type: by computed value") · 스타일 기본값 `none` · `border-right` 의 값 문법 `<line-width> \|\| <line-style> \|\| <color>` · 0 + 16 + 200 + 16 + 5 = 237px · 질문 1 ~ 4 · 6 · 7 의 답.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### box-model/33-border-bottom-width
+
+본 것: `2-summary.md` 241줄 · `1-question.md` 98줄 · `3-answer.md` 147줄(486줄).
+
+대조한 출처: 32 와 같다 + CSS Values Level 4(두께를 기기 픽셀에 맞추는 알고리즘).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:47 ~ 49 · 54 · 140 ~ 142 · 173 ~ 175 · 195, `3-answer.md` 2번 · 5번 · 풀이 요점 | 낡음 | 키워드가 "브라우저가 정한 두께 (보통 1px)" · "브라우저 관례인지 명세 고정값인지 (확인 필요)" → "1px · 3px · 5px 과 같다"(명세의 고정값). 정답 5번의 둘째 답 "「보통」이라 정확한 두께로 믿을 수 없다" → "`thin` 은 1px 이라 2px 이 아니고, 2px 을 뜻하는 키워드는 없다". 풀이 요점 "키워드처럼 브라우저마다 달라질 여지가 없다" → "몇 px 인지가 코드에 그대로 드러난다" | 32 의 키워드 대목과 같다 | 고침 |
+| `2-summary.md`:196 | 사실 | "`thin` ≤ `medium` ≤ `thick` 순서 — 명세가 순서를 정한다는 것은 (확인 필요)" → "옛 CSS 2 가 이 순서를 지키라고 했고, 지금은 값이 정해져 저절로 성립한다" | CSS 2 §8.5.1 "The following relationships must hold, however: 'thin' <='medium' <= 'thick'." | 고침 |
+| `2-summary.md`:139, `3-answer.md` 5번 | 사실 | "양수 길이 값" → "0 이상의 길이 값" · 정답의 "원본이 「양수 길이 값」만 허용하므로" → "두께는 0 이상의 길이만 받으므로" | "<length [0,∞]>" — 글의 질문 8 도 "0 에서 4px 로"라 적는다 | 고침 |
+| `2-summary.md`:238 ~ 240 | 사실 · 낡음 | 퍼센트 불가 · `hidden` · `border-block-end-width` 의 (확인 필요) → 확인 표시를 떼고 「계산값」에서 「쓰이는 값」으로 옮겨 간 것을 한 줄 덧붙임 | 32 의 대목과 같다 · css-logical-1 의 `border-block-end-width` | 고침 |
+| `2-summary.md`:242 | 사실 | "아주 얇은 값(예: `0.5px`)은 브라우저가 기기 픽셀에 맞춰 반올림해 그릴 수 있다 (확인 필요)" → "0 보다 크고 기기 픽셀 하나보다 얇은 값은 하나로 올리고, 그보다 굵은 값은 정수 배로 내린다 — `0.5px` 은 기기 픽셀이 CSS 1px 과 같은 화면에서 1px" | css-values-4 "To snap a length as a line width … If the absolute value of len is greater than zero, but less than 1 device pixel, round it away from zero to 1 or -1 device pixel. If the absolute value of len is greater than 1 device pixel, round it towards zero to the nearest integer number of device pixels."(같은 정의가 "snap as a border width"라는 이름도 갖는다). 반올림이 아니라 올림 · 내림이다. 기기 픽셀이 CSS 픽셀의 절반인 화면에서는 `0.5px` 이 그대로 기기 픽셀 하나라 문장을 그 화면으로 한정했다 | 고침 |
+| `2-summary.md`:243 | 사실 | `box-shadow` 로 밑줄을 대신하는 것의 (확인 필요) → 확인 표시를 떼고 "그림자는 배치에 영향을 주지 않는다" | css-backgrounds-3 "Shadows do not influence layout" | 고침 |
+| `3-answer.md`:18 · 46 | 구조(제안) | 정답 2번의 제목 "기본값 `medium` — 보통 3px" · 5번의 제목 "키워드는 px 이 고정이 아니다"는 옛 명세 때의 말이다 — 제목은 고치지 못해 본문에서 풀었다. 정리 글 「어디서 틀리나 3」의 제목 "키워드 두께를 정확한 px 로 믿는다"도 같다 | 위의 키워드 대목 | 제안 |
+| `2-summary.md`:60 ~ 79 | 구조(제안) | (2)의 "두께를 0 으로 계산" · 계산값의 예 — 32 의 제안과 같다 | 32 의 두 판 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 40 + 0 + 5 = 45px · `border-box` 에서 바깥 높이가 그대로이고 내용 영역이 줄어드는 것 · 단축 속성이 빠진 두께를 `medium` 으로 되돌리는 것 · 질문 1 · 3 · 4 · 6 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### box-model/36-border-right-style
+
+본 것: `2-summary.md` 264줄 · `1-question.md` 102줄 · `3-answer.md` 147줄(513줄).
+
+대조한 출처: CSS Backgrounds and Borders Level 3 · CSS 2 「Tables」 §17.6.2.1 · CSS Transitions Level 2 · Web Animations · CSS Logical Properties Level 1.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:216, `3-answer.md` 3번 | 낡음 | "`medium` 두께가 실제로 몇 px 인가 — 브라우저가 정한다 (확인 필요)" → "CSS 명세 — 3px 과 같다" | 32 의 키워드 대목 | 고침 |
+| `2-summary.md`:218 | 사실 | "점선의 점 모양(둥근 점인지 네모 점인지)과 간격 — 브라우저가 정한다 (확인 필요)" → "점 모양은 명세가 둥근 점으로 적는다(`dashed` 의 선분은 끝이 네모나다). 간격과 선분의 길이는 브라우저가 정한다" | "dotted — A series of round dots." · "dashed — A series of square-ended dashes." · "Note: There is no control over the spacing of the dots and dashes, nor over the length of the dashes." | 고침 |
+| `2-summary.md`:217 | 사실 | 3D 무늬의 색 (확인 필요) → 확인 표시를 떼고 명세가 적은 만큼을 덧붙임 | "groove — Looks as if it were carved in the canvas. (This is typically achieved by creating a "shadow" from two colors that are slightly lighter and darker than the specified border-color.)" | 고침 |
+| `2-summary.md`:260 | 사실 | `double` 의 "합이 테두리 두께가 되도록 그린다고 알려져 있다 (확인 필요)" → 앞 문장의 확인 표시를 떼고 "(줄 하나하나의 굵기는 명세가 정하지 않는다)"를 덧붙임. 얇을 때 실선처럼 보인다는 뒤 문장은 표시를 남김 | "double — Two parallel solid lines with some space between them. (The thickness of the lines is not specified, but the sum of the lines and the space must equal border-width.)" | 고침 |
+| `2-summary.md`:261 · 262 | 사실 | `transition-behavior: allow-discrete` "바뀌는 순간을 정할 뿐이다 (확인 필요)" → "기본값 `normal` 에서는 전환이 시작되지 않아 즉시 바뀌고, `allow-discrete` 를 주면 진행의 50% 지점에서 한 번에 바뀐다" · `@keyframes` 의 "중간쯤" → "구간 진행의 50% 지점" | css-transitions-2 "When normal is specified, transitions will not be started for discrete properties, only for interpolable properties." · "Note: When values with a discrete animation type are transitioned, they flip at 50% progress." · web-animations-1 "Interpolation swaps from Va to Vb at 50% (p=0.5)" | 고침 |
+| `2-summary.md`:263 · 264 | 사실 | `border-inline-end-style` · 표 병합의 충돌 차례 (확인 필요) → 확인 표시를 떼고 차례를 명세대로 적음(`none` 이 가장 약함 · 두께가 같을 때의 무늬 차례) | CSS 2 §17.6.2.1 "Borders with the 'border-style' of 'hidden' take precedence over all other conflicting borders." · "Borders with a style of 'none' have the lowest priority." · "narrow borders are discarded in favor of wider ones. If several have the same 'border-width' then styles are preferred in this order: 'double', 'solid', 'dashed', 'dotted', 'ridge', 'outset', 'groove', and the lowest: 'inset'." | 고침 |
+| `2-summary.md`:131 · 176 · 234 | 구조(제안) | "애니메이션 가능 여부가 「불가」" · "애니메이션: 안 된다(discrete)" — 명세의 말은 "Animation type: discrete"(애니메이션은 되지만 값이 한 번에 뒤바뀐다)이다. "부드럽게 이어지지 않는다(discrete)"로 바꾸는 안. 원본 재료의 칸 이름을 옮긴 것이고 「더 들어가면」에 풀이가 있어 본문은 두었다 | css-backgrounds-3 의 `border-*-style` 정의 표 | 제안 |
+| `2-summary.md`:260 | 확인하지 못함 | 두께가 1 ~ 2px 일 때 `double` 이 실선처럼 보인다 | 명세는 줄의 굵기를 정하지 않는다 — 화면으로 봐야 한다(돌리지 않았다) | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `<line-style>` 의 열 값과 차례 · 기본값 `none` · 상속 안 됨 · `border-style` 값 넷의 차례("top, right, bottom, and left") · 색의 기본값 `currentcolor` · `hidden` 이 "Same as none, but has different behavior in the border conflict resolution rules for border-collapsed tables" · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### box-model/37-border-bottom-style
+
+본 것: `2-summary.md` 235줄 · `1-question.md` 93줄 · `3-answer.md` 138줄(466줄).
+
+대조한 출처: 36 과 같다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:90 | 질문정답 | (3)의 그림 "어느 순간 한 번에 바뀐다" → "올리자마자 한 번에 바뀐다" — 정답 2번은 "마우스를 올리는 그 즉시"라 적고 「더 들어가면」도 "즉시"라 적는데 그림만 때를 흐리게 적었다(그림의 코드는 `transition: all 1s` 뿐이라 기본값 `normal` 이다) | css-transitions-2 "When normal is specified, transitions will not be started for discrete properties" | 고침 |
+| `2-summary.md`:191 · 192 | 사실 | 3D 무늬의 명암 · 점과 선분의 간격 (확인 필요) → 확인 표시를 뗌 | 36 의 대목과 같다 | 고침 |
+| `2-summary.md`:232 | 사실 · 낡음 | "계산된 값이 0 이 되어 … 고 알려져 있다 (확인 필요)" → 확인 표시를 떼고 두 판의 말(계산된 값 → 쓰이는 값)을 적음 | 32 의 두 판 대목 | 고침 |
+| `2-summary.md`:234 ~ 236 | 사실 | `double` · 단축 속성 `border-bottom` · 명암의 바탕색 (확인 필요) → `double` 은 명세의 문장(합이 굵기와 같다)을 앞에 두고 "3px 이라는 문턱"에만 표시를 남김 · 나머지는 확인 표시를 뗌(명암은 "보통"을 붙임) | 36 의 `double` · `groove` 대목 · `border-bottom` 의 값 "<line-width> \|\| <line-style> \|\| <color>" | 고침 |
+| `2-summary.md`:217 ~ 218 | 이해 | 「관련 자료」의 마지막 줄과 `## 용어 풀이` 사이에 빈 줄이 없었다 → 빈 줄을 넣음(제목 줄은 그대로) | 다른 주제의 꼴과 대조 | 고침 |
+| `2-summary.md`:95 · 135 | 구조(제안) | "애니메이션 가능 여부가 `False`" — 36 의 제안과 같다 | 36 의 대목 | 제안 |
+| `2-summary.md`:234 | 확인하지 못함 | `double` 이 "대략 3px 이상"이어야 이중선으로 보인다 | 명세는 줄의 굵기를 정하지 않는다 — 화면으로 봐야 한다(돌리지 않았다) | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 정답 2번의 `transition-behavior` 풀이(기본값 `normal` · `allow-discrete` 일 때 0.5초 지점) · 열 키워드의 뜻 · `hidden` 이 표 병합에서 이기는 것("Any border with this value suppresses all borders at this location.") · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 3 · 질문정답 1 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 이 영역의 다음 묶음이 알아야 할 것(묶음 02 에서 더한 것)
+
+- `border-*-width` 의 글은 넷 다 같은 원본에서 나와 같은 낡은 줄을 갖는다: 키워드 `thin` · `medium` · `thick` 을 "보통 1px · 3px · 5px"(지금의 명세는 고정값) · "양수 길이"(0 도 받는다) · 스타일이 `none` 일 때의 0 을 "계산된 값"(편집자 초안은 "쓰이는 값"). `border-top-width` · `border-left-width` 와 `border-width` 를 볼 때 같은 대목으로 대조한다.
+- 그 낡은 말이 「어디서 틀리나」와 정답의 **제목**에 들어 있다 — 제목은 고치지 못하므로 본문에서 "제목의 「보통」은 옛 명세 때의 표현"이라 풀고 제안으로 남겼다.
+- `border-*-style` 의 글은 "애니메이션 불가"를 원본 재료의 칸에서 옮겼다 — 명세의 말은 `discrete` 다. `transition-behavior` 의 풀이가 있는 글(37)과 없는 글(36)이 섞여 있어 「더 들어가면」에서 맞췄다.
