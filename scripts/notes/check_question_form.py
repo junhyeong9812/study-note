@@ -9,8 +9,9 @@ error(exit 1):
   짝 — 파일 없음 · `## 질문` 절 없음 · 번호 질문 없음 · 질문이나 정답의 겹친 번호 · 정답 없는 질문 · 질문 없는 정답
   울타리 — 닫히지 않은 코드 울타리(그 뒤의 질문과 정답이 모두 코드로 읽힌다)
   빈 정답 — 몸이 비었는데 제목도 비었거나 질문의 제목과 같음. 화면은 정답의 제목도 그리므로 제목에 답을 적은 것은 맞다
-  버려지는 글 — 첫 번호 줄 앞의 코드나 표 · 질문들 사이의 제목 아래에서 다음 번호 줄까지의 글 · 정답을 끊은 번호 없는 제목 아래의 글.
-    HTML 주석은 글로 세지 않는다. KNOWN_DROPPED 의 폴더는 WARN 으로 찍기만 한다.
+  버려지는 글 — 첫 번호 줄 앞의 코드나 표 · 질문들 사이의 제목 아래에서 다음 번호 줄까지의 글 · 정답을 끊은 번호 없는 제목 아래의 글 ·
+    질문 절 뒤의 CLOSING_SECTIONS 가 아닌 절의 글(마지막 질문이 거기서 잘렸다). HTML 주석과 구분선(`---`)은 글로 세지 않는다.
+    KNOWN_DROPPED 에 적힌 종류와 건수 그대로면 WARN, 다르면 error, 버려지는 글이 없어졌는데 남아 있으면 목록에서 빼라는 error.
   --all 에서 주제가 하나도 없는 뿌리(폴더 이름이 바뀌어 아무것도 안 본 채 통과하지 않게).
 보지 못하는 것: 마지막 정답 뒤의 `##` 절은 `## 실행 검증` 같은 맺음 절로 본다 — 그 정답의 이어지는 글이어도 가르지 못한다.
 글의 다른 규칙(제목 · 절 · 링크 · metadata)은 check_notes.py 가 본다."""
@@ -19,16 +20,31 @@ import collections, os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 QUIZ_ROOTS = ('cs', 'playground', 'languages', 'history')
 QUESTION_FILE, ANSWER_FILE = '1-question.md', '3-answer.md'
-# 버려지는 글이 이미 있는 폴더 — 글을 고치면 여기서 뺀다. 새 폴더는 더하지 않는다.
+# 질문 절 뒤에 오는 절. 새 이름의 절을 두려면 여기에 더한다.
+CLOSING_SECTIONS = ('복습 기록', '실행 환경', '실습')
+
+# 버려지는 글의 종류
+BEFORE_FIRST_QUESTION, AFTER_QUESTION_HEADING = '첫 번호 줄 앞의 코드나 표', '질문을 끝낸 제목 아래의 글'
+AFTER_QUESTION_SECTION, AFTER_ANSWER_HEADING = '질문 절 뒤의 모르는 절', '정답을 끝낸 제목 아래의 글'
+# 버려지는 글이 이미 있는 폴더 — (종류, 건수). 글을 고치면 여기서 뺀다. 새 폴더는 더하지 않는다.
 KNOWN_DROPPED = {
-    # 첫 질문 앞의 지문
-    'cs/api-design/22-case-order-point', 'cs/api-design/23-case-coupon-issue', 'cs/api-design/24-case-stock-deduct',
-    'cs/api-design/25-case-settlement-report', 'cs/api-design/26-case-delivery-webhook', 'cs/api-design/27-case-refund',
+    # 문제 지문
+    'cs/api-design/22-case-order-point': (BEFORE_FIRST_QUESTION, 1),
+    'cs/api-design/23-case-coupon-issue': (BEFORE_FIRST_QUESTION, 1),
+    'cs/api-design/24-case-stock-deduct': (BEFORE_FIRST_QUESTION, 1),
+    'cs/api-design/25-case-settlement-report': (BEFORE_FIRST_QUESTION, 1),
+    'cs/api-design/26-case-delivery-webhook': (BEFORE_FIRST_QUESTION, 1),
+    'cs/api-design/27-case-refund': (BEFORE_FIRST_QUESTION, 1),
     # `### B. 개념` 아래의 번호 없는 질문들
-    'cs/algorithm/21-dp-basics', 'cs/algorithm/22-dp-advanced', 'cs/algorithm/23-greedy',
-    'cs/algorithm/24-divide-conquer', 'cs/algorithm/25-string-matching', 'cs/algorithm/30-sweeping',
+    'cs/algorithm/21-dp-basics': (AFTER_QUESTION_HEADING, 1),
+    'cs/algorithm/22-dp-advanced': (AFTER_QUESTION_HEADING, 1),
+    'cs/algorithm/23-greedy': (AFTER_QUESTION_HEADING, 1),
+    'cs/algorithm/24-divide-conquer': (AFTER_QUESTION_HEADING, 1),
+    'cs/algorithm/25-string-matching': (AFTER_QUESTION_HEADING, 1),
+    'cs/algorithm/30-sweeping': (AFTER_QUESTION_HEADING, 1),
     # 정답들 사이의 `## 부록` · `## 정리`
-    'cs/algorithm/19-network-flow', 'cs/data-structure/20-radix-trie',
+    'cs/algorithm/19-network-flow': (AFTER_ANSWER_HEADING, 1),
+    'cs/data-structure/20-radix-trie': (AFTER_ANSWER_HEADING, 1),
 }
 
 FENCE = re.compile(r'\s*(`{3,}|~{3,})(.*)')
@@ -36,6 +52,7 @@ HEADING = re.compile(r'(#{1,6})(?:[ \t]|$)')
 QUESTION_NUMBER = re.compile(r'([0-9]{1,9})\. ')
 ANSWER_HEADING = re.compile(r'###[ \t]+([0-9]{1,9})\.(?:[ \t]+(.*))?')
 COMMENT = re.compile(r'<!--.*?-->', re.DOTALL)
+THEMATIC_BREAK = re.compile(r' {0,3}([-*_])[ \t]*(?:\1[ \t]*){2,}')
 TABLE_ROW = re.compile(r'\s*\|')
 QUESTION_KIND = re.compile(r'\s*\([^()]*\)\s*$')   # 제목 끝의 (왜) · (예측)
 
@@ -56,11 +73,12 @@ def read_lines(text):
     return lines, opened_at
 
 def visible(lines):
-    """HTML 주석과 빈 줄만 있으면 빈 문자열."""
-    return COMMENT.sub('', '\n'.join(lines)).strip()
+    """HTML 주석 · 구분선 · 빈 줄만 있으면 빈 문자열. 울타리 안의 `---` 도 빼지만 울타리 줄이 남아 빈 글이 되지 않는다."""
+    text = '\n'.join(line for line in lines if not THEMATIC_BREAK.fullmatch(line))
+    return COMMENT.sub('', text).strip()
 
 def read_questions(text):
-    """([(번호, 제목)], 버려지는 글의 까닭들) — `## 질문` 절이 없으면 (None, [])."""
+    """([(번호, 제목)], 버려지는 글 [(종류, 까닭)]) — `## 질문` 절이 없으면 (None, [])."""
     questions, dropped, found_section = [], [], False
     inside = in_question = section_has_question = False
     heading_line, skipped, skipped_material = '', [], False
@@ -69,15 +87,17 @@ def read_questions(text):
         """어느 질문에도 들지 않은 글을 판정한다."""
         nonlocal skipped, skipped_material
         if visible(skipped):
-            if section_has_question:
-                dropped.append(f'{QUESTION_FILE}: 제목 `{heading_line}` 이 앞 질문을 끝내 그 아래의 글이 버려짐')
+            if not inside:
+                dropped.append((AFTER_QUESTION_SECTION, f'{QUESTION_FILE}: 제목 `{heading_line}` 이 질문 절을 끝내 그 아래의 글이 버려짐'))
+            elif section_has_question:
+                dropped.append((AFTER_QUESTION_HEADING, f'{QUESTION_FILE}: 제목 `{heading_line}` 이 앞 질문을 끝내 그 아래의 글이 버려짐'))
             elif skipped_material:
-                dropped.append(f'{QUESTION_FILE}: 첫 번호 줄 앞의 코드나 표가 버려짐 — 쓰는 질문 안에 둔다')
+                dropped.append((BEFORE_FIRST_QUESTION, f'{QUESTION_FILE}: 첫 번호 줄 앞의 코드나 표가 버려짐 — 쓰는 질문 안에 둔다'))
         skipped, skipped_material = [], False
 
     for line, fenced in read_lines(text)[0]:
         heading = None if fenced else HEADING.match(line)
-        if heading:
+        if heading and (inside or len(heading.group(1)) <= 2):
             finish_skipped()
             if len(heading.group(1)) <= 2:
                 inside = len(heading.group(1)) == 2 and line[2:].strip() == '질문'
@@ -86,6 +106,8 @@ def read_questions(text):
             heading_line, in_question = line.strip(), False
             continue
         if not inside:
+            if found_section and heading_line.lstrip('#').strip() not in CLOSING_SECTIONS:
+                skipped.append(line)
             continue
         number = None if fenced else QUESTION_NUMBER.match(line)
         if number:
@@ -99,7 +121,7 @@ def read_questions(text):
     return (questions, dropped) if found_section else (None, [])
 
 def read_answers(text):
-    """([(번호, 제목, 몸)], 버려지는 글의 까닭들)."""
+    """([(번호, 제목, 몸)], 버려지는 글 [(종류, 까닭)])."""
     answers, dropped = [], []
     body, cut_line, cut_level, skipped = None, None, 0, []
 
@@ -107,7 +129,7 @@ def read_answers(text):
         """정답을 끊은 제목 아래의 글을 판정한다 — `##` 은 뒤에 정답이 더 있을 때만(없으면 맺음 절이다)."""
         nonlocal cut_line, skipped
         if cut_line and visible(skipped) and (cut_level == 3 or answer_follows):
-            dropped.append(f'{ANSWER_FILE}: 번호 없는 제목 `{cut_line}` 이 {answers[-1][0]}번 정답을 끝내 그 아래의 글이 버려짐')
+            dropped.append((AFTER_ANSWER_HEADING, f'{ANSWER_FILE}: 번호 없는 제목 `{cut_line}` 이 {answers[-1][0]}번 정답을 끝내 그 아래의 글이 버려짐'))
         cut_line, skipped = None, []
 
     for line, fenced in read_lines(text)[0]:
@@ -162,7 +184,7 @@ def form_errors(question_text, answer_text):
     return errors
 
 def dropped_text(question_text, answer_text):
-    """쪼갤 때 어느 질문 · 정답에도 들지 않고 버려지는 글."""
+    """쪼갤 때 어느 질문 · 정답에도 들지 않고 버려지는 글 [(종류, 까닭)]."""
     return read_questions(question_text)[1] + read_answers(answer_text)[1]
 
 def check(folder):
@@ -178,9 +200,16 @@ def check(folder):
     if errors:
         return errors, []
     errors, dropped = form_errors(*texts), dropped_text(*texts)
-    if os.path.relpath(os.path.abspath(folder), ROOT) in KNOWN_DROPPED:
-        return errors, dropped
-    return errors + dropped, []
+    reasons = [reason for _, reason in dropped]
+    known = KNOWN_DROPPED.get(os.path.relpath(os.path.abspath(folder), ROOT))
+    if not known:
+        return errors + reasons, []
+    if not dropped:
+        return errors + ['버려지는 글이 없어졌음 — KNOWN_DROPPED 에서 뺀다'], []
+    kind, count = known
+    if [found_kind for found_kind, _ in dropped] == [kind] * count:
+        return errors, reasons
+    return errors + reasons + [f'KNOWN_DROPPED 에 적힌 것(「{kind}」 {count}건)과 다름'], []
 
 def topics_under(root):
     topics = []

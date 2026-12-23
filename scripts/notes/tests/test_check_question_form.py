@@ -112,6 +112,16 @@ class FormErrorsTests(unittest.TestCase):
         text = ANSWER.replace('### 2. 둘째\n\n본문', '### 2. 둘째\n\n<!-- 나중에\n쓴다 -->')
         self.assert_error(QUESTION, text, '몸이 비었', '[2]')
 
+    def test_구분선만_있는_정답은_빈_정답이다(self):
+        for line in ('---', '***', '___', ' - - -', '-----  '):
+            with self.subTest(line=line):
+                self.assert_error(QUESTION, ANSWER.replace('첫째\n\n본문', f'첫째\n\n{line}'), '몸이 비었', '[1]')
+
+    def test_구분선이_아닌_줄은_정답의_몸이다(self):
+        for body in ('--', '-*-', '--- 끝', '    ---', '```text\n---\n```'):
+            with self.subTest(body=body):
+                self.assertEqual([], checker.form_errors(QUESTION, ANSWER.replace('첫째\n\n본문', f'첫째\n\n{body}')))
+
 
 class DroppedTextTests(unittest.TestCase):
     """쪼갤 때 어느 질문 · 정답에도 들지 않는 글."""
@@ -121,7 +131,7 @@ class DroppedTextTests(unittest.TestCase):
         dropped = checker.dropped_text(question_text, answer_text)
         self.assertEqual(1, len(dropped), dropped)
         for keyword in keywords:
-            self.assertIn(keyword, dropped[0])
+            self.assertIn(keyword, dropped[0][1])
 
     def assert_kept(self, question_text, answer_text):
         self.assertEqual([], checker.dropped_text(question_text, answer_text))
@@ -139,6 +149,17 @@ class DroppedTextTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assert_kept(QUESTION.replace('1. 첫째', f'{text}\n\n1. 첫째'), ANSWER)
 
+    def test_마지막_질문의_몸_안의_절_제목은_그_아래의_글을_버린다(self):
+        for heading in ('## 자료', '# 자료'):
+            for text in ('```text\n표\n```', '- 무엇인가?', '### 작은 제목\n\n글'):
+                with self.subTest(heading=heading, text=text):
+                    self.assert_dropped(QUESTION.replace('## 복습', f'{heading}\n\n{text}\n\n## 복습'), ANSWER, f'`{heading}`', '질문 절을 끝내')
+
+    def test_질문_절_뒤의_정해진_절과_빈_절은_된다(self):
+        for section in ('## 실습\n\n### 실습 1. 만들기\n\n글', '## 실행 환경\n\n글', '## 자료\n\n---'):
+            with self.subTest(section=section):
+                self.assert_kept(QUESTION.replace('## 복습', f'{section}\n\n## 복습'), ANSWER)
+
     def test_질문_절_밖의_코드는_보지_않는다(self):
         self.assert_kept('# 제목\n\n```text\n그림\n```\n\n' + QUESTION + '\n```text\n그림\n```\n', ANSWER)
 
@@ -154,7 +175,7 @@ class DroppedTextTests(unittest.TestCase):
         self.assert_dropped(QUESTION.replace('## 복습 기록\n', '### 자료\n\n- 무엇인가?\n'), ANSWER, '`### 자료`')
 
     def test_질문들_사이의_묶음_제목은_된다(self):
-        for group in ('### B. 개념', '### B. 개념\n\n<!-- 안내 -->'):
+        for group in ('### B. 개념', '### B. 개념\n\n<!-- 안내 -->', '### B. 개념\n\n---'):
             with self.subTest(group=group):
                 self.assert_kept(QUESTION.replace('2. 둘째', f'{group}\n\n2. 둘째'), ANSWER)
 
@@ -170,7 +191,7 @@ class DroppedTextTests(unittest.TestCase):
                 self.assert_dropped(QUESTION, ANSWER + '\n### 까닭\n\n글\n' + ending, '`### 까닭`', '2번 정답')
 
     def test_정답들_사이의_묶음_제목과_네_단계_제목은_된다(self):
-        for heading in ('### B. 개념', '## 둘째 묶음', '#### 까닭\n\n글'):
+        for heading in ('### B. 개념', '### B. 개념\n\n---', '## 둘째 묶음', '#### 까닭\n\n글'):
             with self.subTest(heading=heading):
                 self.assert_kept(QUESTION, ANSWER.replace('### 2.', f'{heading}\n\n### 2.'))
 
@@ -229,24 +250,43 @@ class CommandTests(unittest.TestCase):
         self.assertIn('3-answer.md 없음', output)
         self.assertIn('1-question.md 없음', output)
 
+    KNOWN = 'cs/api-design/22-case-order-point'   # 첫 번호 줄 앞의 코드 1건
+    BEFORE_FIRST = QUESTION.replace('1. 첫째', '```text\n지문\n```\n\n1. 첫째')
+
     def test_버려지는_글은_틀림이고_이미_알려진_폴더에서만_WARN_이다(self):
-        known = sorted(checker.KNOWN_DROPPED)[0]
-        text = QUESTION.replace('1. 첫째', '```text\n지문\n```\n\n1. 첫째')
-        self.add_topic(known, text)
-        for arguments in (['--all'], [known], [f'{known}/'], [str(self.root / known)]):
+        self.add_topic(self.KNOWN, self.BEFORE_FIRST)
+        for arguments in (['--all'], [self.KNOWN], [f'{self.KNOWN}/'], [str(self.root / self.KNOWN)]):
             with self.subTest(arguments=arguments):
                 code, output = self.run_checker(*arguments)
                 self.assertEqual(0, code, output)
                 self.assertIn('WARN ', output)
-        self.add_topic('languages/area/01-topic', text)
+        self.add_topic('languages/area/01-topic', self.BEFORE_FIRST)
         code, output = self.run_checker('--all')
         self.assertEqual(1, code, output)
         self.assertIn('FAIL languages/area/01-topic\n', output)
 
+    def test_알려진_폴더도_종류나_건수가_다르면_틀림(self):
+        other_kind = QUESTION.replace('2. 둘째', '### 자료\n\n글\n\n2. 둘째')
+        more = self.BEFORE_FIRST.replace('1. 첫째', '### A. 과제\n\n| 표 |\n\n1. 첫째')
+        both = self.BEFORE_FIRST.replace('2. 둘째', '### 자료\n\n글\n\n2. 둘째')
+        for name, text in (('다른 종류', other_kind), ('늘어난 건수', more), ('종류가 더해짐', both)):
+            with self.subTest(name=name):
+                self.add_topic(self.KNOWN, text)
+                code, output = self.run_checker(self.KNOWN)
+                self.assertEqual(1, code, output)
+                self.assertIn('KNOWN_DROPPED 에 적힌 것', output)
+
+    def test_알려진_폴더를_고치면_목록에서_빼라고_한다(self):
+        self.add_topic(self.KNOWN)
+        code, output = self.run_checker('--all')
+        self.assertEqual(1, code, output)
+        self.assertIn('KNOWN_DROPPED 에서 뺀다', output)
+
     def test_알려진_폴더도_쪼갤_수_없으면_틀림(self):
-        known = sorted(checker.KNOWN_DROPPED)[0]
-        self.add_topic(known, QUESTION.replace('2. 둘째', '### 2. 둘째'))
-        self.assertEqual(1, self.run_checker(known)[0])
+        self.add_topic(self.KNOWN, self.BEFORE_FIRST.replace('2. 둘째', '### 2. 둘째'))
+        code, output = self.run_checker(self.KNOWN)
+        self.assertEqual(1, code, output)
+        self.assertIn('WARN ', output)   # 버려지는 글은 적힌 그대로다 — 틀린 까닭은 번호의 짝이다
 
     def test_실습_폴더_안의_글은_보지_않는다(self):
         self.add_topic('languages/area/01-topic/practice/01-problem', '질문 꼴이 아닌 글\n')
