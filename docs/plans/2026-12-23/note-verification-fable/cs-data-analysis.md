@@ -93,3 +93,122 @@
 - 사실의 틀림은 찾지 못했다. 다섯 주제 모두 출처를 줄 단위로 밝혀 두었고 대조한 인용은 전부 원문과 맞았다.
 - 나온 것은 (1) 글 안에서 절을 가리키는 번호가 어긋난 곳(05 의 "(4절)") (2) 풀이 없이 나온 용어(불편 추정 · native histogram) (3) 고쳐 쓰다 남은 낱말("위 식은 개념 그림이다")이다.
 - 한 불릿에 주장을 여럿 싣고 괄호로 예외를 덧붙인 긴 불릿이 04 · 05 에 있다 — 틀리지는 않아 제안으로만 남겼다.
+
+## 묶음 02 (2026-12-23 · 기준 `bc4f44b`)
+
+이 다섯 주제에도 `4-study.md` 가 없다(주제마다 세 파일 + `metadata.md`).
+
+묶음에 두루 쓴 출처(전부 2026-12-23 에 받음 · 원문은 저장소에 싣지 않았다):
+
+| 줄임 | 출처 |
+|---|---|
+| OS-2 · OS-5 | 묶음 01 과 같은 파일(2장 · 5장) |
+| OS-6 | 같은 저장소 `ch_inference_for_props/TeX/ch_inference_for_props.tex` |
+| OS-7 | 같은 저장소 `ch_inference_for_means/TeX/ch_inference_for_means.tex` |
+| OS-8 | 같은 저장소 `ch_regr_simple_linear/TeX/ch_regr_simple_linear.tex` |
+| OS-t | 같은 저장소 `main.tex`(부록의 차례) · `extraTeX/tables/TeX/tTable.tex` |
+| WK-7 · WK-9 | <https://clauswilke.com/dataviz/histograms-density-plots.html> · <https://clauswilke.com/dataviz/boxplots-violins.html> |
+| PY · PY-r | <https://docs.python.org/3.12/library/statistics.html> · <https://docs.python.org/3.12/library/random.html> |
+| PG-math | <https://www.postgresql.org/docs/17/functions-math.html> |
+| TS-8 · TS-9 | <https://greenteapress.com/thinkstats2/html/thinkstats2009.html> · <https://greenteapress.com/thinkstats2/html/thinkstats2010.html> |
+| ASA | <https://www.amstat.org/docs/default-source/amstat-documents/p-valuestatement.pdf> |
+| HV | 글이 단 Hubert · Vandervieren 2008 의 PDF |
+| GC | <http://www.stat.columbia.edu/~gelman/research/published/retropower_final.pdf> |
+| DKL | <https://alexdeng.github.io/public/files/kdd2018-dm.pdf> |
+| CR | Crossref API `api.crossref.org/works/<DOI>`(Efron 1979 · Wilson 1927 · Wasserstein · Lazar 2016 · Brown · Cai · DasGupta 2001 · Gelman · Carlin 2014) |
+
+실행: 글에 코드나 설정이 다 적힌 실험은 Python 3.12.3 으로 다시 돌렸다. 같은 수가 나온 것 — 06 의 실험 전부(Anscombe 네 세트 · 쌍봉 지연의 히스토그램 두 폭 · 5수치 · 울타리 밖 1,953건 · 40ms 분리) · 09 의 실험 C(세 줄) · 실험 D(13.0 이상 10번) · 10 의 실험 A · B(시드 31 을 네 n 에 이어 쓰면 28.85 · 50.5 · 78.8 · 97.5%) · C · D(3,406건 · 26건 · +2.43%p · 17.2%). 코드가 글에 없는 시뮬레이션(07 의 A ~ E · 08 의 A · C · D · 09 의 A · B)은 같은 설정을 다른 난수로 돌려 표집 오차 안에서 맞는지만 봤다. Java · PostgreSQL 의 실행 기록은 다시 돌리지 못했다(JDK 8 뿐 · Docker 를 쓰지 않는다) — 읽어서 대조했다.
+
+### 06-exploratory-data-analysis
+
+본 것: `2-summary.md` 241줄 · `1-question.md` 19줄 · `3-answer.md` 63줄. 고친 것 없음.
+
+대조해 맞은 것: 절 번호 2.1.1 ~ 2.1.7 · 2.2.6 "Comparing numerical data across groups" · 주석으로 남은 `%\section{Exploratory data analysis}` · 그 뒤의 "Case study: malaria vaccine"(OS-2 26 ~ 2166줄) · 7.1 의 "if the bin width is too small … overly peaky and visually busy … too large, then smaller features … may disappear" · "always explore multiple bin widths" · 기본 폭이 맞는다는 보장이 없다는 문장(WK-7) · 9.1 의 "invented by the statistician John Tukey in the early 1970s" · "violin plots will accurately represent bimodal data whereas a boxplot will not" · "verify that you have sufficiently many data points in each group"(WK-9) · `correlation` 의 "measures the strength and direction of a linear relationship" · `method='ranked'`(PY) · `width_bucket` 의 "inclusive lower bounds and exclusive upper bounds. Returns 0 for an input less than low, or count+1 for an input greater than or equal to high. If low > high, the behavior is mirror-reversed"(PG-math) · 8.3 "Types of outliers in linear regression" 과 "high leverage"(OS-8 1218 ~ 1292줄) · 로그정규 μ=0 · σ=1 의 "7.76% upper exceedance probability"(HV — 따로 계산해도 7.758%) · Tukey 1970 예비판과 1977(묶음 01 의 Wickham · Stryjewski 원문 참고문헌) · Anscombe 의 서지와 "4.125 ±0.003" · 0.816(Wikipedia "Anscombe's quartet" 원문) · `textHistogram` 의 실행 기록(손으로 따라가 0+ 2 · 10+ 1 · 80+ 1 · 120+ 1).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:17 · 35 · 61 | 구조 | "봉우리"가 17줄과 1절의 그림(35줄)에서 먼저 나오고 풀이는 2절(61줄)에 있다 — 풀이를 처음 나오는 17줄 아래로 옮기는 안 | 글의 규칙 "용어는 처음 나오는 자리 바로 아래에서 푼다". 17줄은 "봉우리 수"를 괄호 속 예로만 써서 읽는 데 막히지는 않는다. 풀이를 옮기면 두 절이 바뀐다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 제안 1 · 확인하지 못함 0.
+
+### 07-sampling-distributions-and-clt
+
+본 것: `2-summary.md` 258줄 · `1-question.md` 17줄 · `3-answer.md` 58줄.
+
+대조해 맞은 것: 절 번호 5.1.3 "Central Limit Theorem" · 5.1.5 "More details regarding the Central Limit Theorem" · 성공 · 실패 조건 · 독립 확인법("random assignment" · "simple random sample") · "When the sample exceeds 10% of the population size, the methods we discuss tend to overestimate the sampling error slightly"(OS-5 462 ~ 566줄) · 7.1.1 · 7.1.2 와 n < 30 "no clear outliers" / n ≥ 30 "no particularly extreme outliers"(OS-7 48 ~ 221줄) · 8.3 "Sampling distributions" 의 "as sample size increases, standard error gets smaller; standard deviation does not" · "confidence intervals and standard errors only quantify sampling error"(TS-8) · Efron 의 Annals of Statistics 7(1) 1–26, 1979(CR) · `binomialvariate` 의 "Added in version 3.12" · "statistical bootstrapping" 예(PY-r) · 왜도 0 의 반례(−3 · −1 · 2 에 확률 0.1 · 0.5 · 0.4 — 평균 0 · 셋째 중심 적률 0) · SE 0.42%p · √2 × 0.42 ≈ 0.6%p · 이론 왜도 2/√n · `math/08` 3절 · `math/09` 4절 · 5절 · 적용 절의 코드(`bootstrap_se` 가 돈다 · `se_proportion(520, 5000)` ≈ 0.0043).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:81 | 이해 | "([math/09] 4절, 실험 C)" → "([math/09] 4절 · 이 글 4절의 실험 C)" | `math/09` 에도 "실험 C"(Zipf 접근)가 있어, 앞의 꼴은 그 실험을 가리키는 것으로 읽힌다. 분산이 무한한 파레토를 돌린 것은 이 글 4절의 실험 C 다 | 고침 |
+| `2-summary.md`:47 | 문장 | "… 독립으로 뽑은 관측일 때 식(OpenIntro 7.1.1, 5.1.3)." → "… 독립으로 뽑은 관측이면 아래 표의 식을 쓴다(OpenIntro 7.1.1, 5.1.3)." | 서술어가 없는 문장이고 "식"이 무엇을 가리키는지(바로 아래의 표) 적혀 있지 않았다 | 고침 |
+| `2-summary.md`:224 | 이해 | "상한 절사(winsorizing)"가 풀이 없이 나온다. 121줄의 "절사 평균"(끝의 값을 버림)과 낱말이 겹쳐 같은 처리로 읽힌다 — 224줄 아래에 풀이 한 줄을 두는 안 | winsorizing 의 정의를 실은 1차 출처를 열지 않았다 | 제안 |
+| `2-summary.md`:60 ~ 130 · 153 | 사실 | 실험 A ~ E 의 수치를 글자 그대로 다시 만들지 못했다(코드가 글에 없다) | 같은 설정을 다른 난수로 돌린 값은 표집 오차 안에서 맞았다 — 정규 n=10 91.7% · 로그정규 66 · 78 · 85 · 92% · 놓친 쪽이 거의 다 위 · 지수의 표준편차 1.003 · 0.445 · 0.183 과 왜도 2.01 · 0.88 · 0.42 · 파레토 n=10000 의 2.76 ~ 2.94 ~ 3.47 | 확인하지 못함 |
+
+문장 다듬기: 1줄(위 표의 둘째 줄).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 제안 1 · 확인하지 못함 1.
+
+### 08-confidence-intervals
+
+본 것: `2-summary.md` 256줄 · `1-question.md` 18줄 · `3-answer.md` 59줄.
+
+대조해 맞은 것: 절 번호 5.2.2 "Constructing a 95% confidence interval" · 5.2.3 · 5.2.5 "Interpreting confidence intervals" · 그림 5.6(25개 가운데 24개 — "24 of the resulting confidence intervals contain") · "Making a probability interpretation is a common error" · "A confidence interval says nothing about individual observations or point estimates" · "only apply to sampling error, not to bias"(OS-5 956 ~ 1470줄) · 7.1.3 "Introducing the t-distribution"(OS-7) · 부록의 t 표 df 4 2.78 · df 9 2.26 · df 29 2.05(OS-t) · 8.3 의 "People often think that there is a 90% probability that the actual parameter, µ, falls in the 90% confidence interval. Sadly, that is not true"(TS-8) · 평균의 90% 부트스트랩 구간 예(PY-r) · Wilson 의 JASA 22(158) 209–212, 1927 · Brown · Cai · DasGupta 의 Statistical Science 16(2) 와 초록 "we recommend the Wilson interval or the equal-tailed Jeffreys prior interval for small n"(CR) · 다시 계산한 것 — z* 1.645 · 1.96 · 2.576 · Wald [4.1%, 15.9%] · [9.8%, 10.2%] · A · B 의 구간과 SE 2.03 / 1.44%p · 차이의 구간 [0.68, 6.32]%p · `z²/(n+z²)`. 실험 B 의 포함률은 이항 확률을 정확히 더한 값(Wald 63.5 · 92.8 · 87.9 · 94.9% · Wilson 92.2 · 96.4 · 97.0 · 95.5%)과 0.4%p 안에서 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:27 | 문장 | "100일 중 몇 일은" → "100일 중 며칠은" | 맞춤법("며칠"이 바른 표기다). 뜻은 그대로다 | 고침 |
+| `2-summary.md`:100 · 175 · `3-answer.md`:39 | 사실 | 0건/50건의 Wilson 위끝 "0.0714" — 글에 실린 `wilson(0, 50)`(z 를 `inv_cdf` 로 구함)을 돌리면 0.07135 가 나와 넷째 자리에서 0.0713 이다. 0.0714 는 z = 1.96 으로 계산한 값(3.8416/53.8416 = 0.071350)이다. 코드 주석을 `0.0713` 으로 맞추거나 "z = 1.96 일 때"를 밝히는 안 | 글의 수는 실험 E 의 기록이고 두 값 모두 "약 7.1%"로 같다. 기록을 지어 고치지 않았다 | 제안 |
+| `2-summary.md`:50 ~ 71 · 85 · 112 | 사실 | 실험 A(시드 11) · C(시드 13) · D(시드 14)의 수치를 글자 그대로 다시 만들지 못했다(코드가 글에 없다) | 값은 이론과 맞는다 — n=5 의 z 구간 포함률은 t 분포로 계산해 87.8% · 포함 개수는 이항(100, 0.95)의 평균 95 근처 | 확인하지 못함 |
+
+문장 다듬기: 1줄(위 표의 첫 줄).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 제안 1 · 확인하지 못함 1.
+
+### 09-hypothesis-testing
+
+본 것: `2-summary.md` 246줄 · `1-question.md` 18줄 · `3-answer.md` 68줄.
+
+대조해 맞은 것: 절 번호 5.3.1 ~ 5.3.7 의 제목 · 법정 예 · "if we reduce how often we make one type of error, we generally make more of the other type" · p값의 정의 "the probability of observing data at least as favorable to the alternative hypothesis as our current data set, if the null hypothesis were true" · "do not have sufficient evidence to reject" · "the Type 2 Error can be reduced while not affecting the Type 1 Error rate" · "increases viewership of a TV show by 0.001%"(OS-5 1574 ~ 2765줄) · 6.2.3 의 "pooled proportion to check the success-failure condition"(OS-6 867 ~ 985줄) · 여섯 원칙의 차례와 날짜 March 7, 2016(ASA) · 성명 본문의 The American Statistician 70(2) 129–133(CR) · 9.9 "Errors" 의 "if the threshold is 5%, the false positive rate is 5%" · 9.10 "Power" 의 "a negative hypothesis test does not imply that there is no difference" · 9.11 "Replication" · 순열로 귀무 분포를 만드는 예(TS-9) · drug 9명 · placebo 10명의 순열 검정 예(PY-r) · 실험 C 세 줄 · 정규 근사 검정력 37.1% · 몬테카를로 SE 0.8%p(다시 계산).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:105 · `3-answer.md`:16 | 사실 | "p값은 연구 가설이 참일 확률도" → "p값은 살펴보는 가설이 참일 확률도"(두 곳) | ASA: "P-values do not measure the probability that the studied hypothesis is true". "the studied hypothesis" 는 살펴보는 가설이고 귀무가설도 든다. "연구 가설"은 흔히 대립가설(research hypothesis)을 가리키는 말이라 원문보다 좁다 — 바로 아래 111줄이 이 원칙으로 "귀무가설이 참일 확률이 3%"를 부정하므로 좁은 뜻으로는 앞뒤가 맞지 않는다 | 고침 |
+| `2-summary.md`:9 | 이해 | 그림의 "← 확실히 있지만 아주 작은 차이" — p ≈ 0.02 하나를 "확실히 있다"고 읽는 것은 이 글의 3절(차이가 없어도 20번에 1번은 유의)과 어긋난다. "유의하지만 아주 작은 차이"로 바꾸는 안 | 그림 안의 문장이고 뜻이 달라지는 고침이다 | 제안 |
+| `2-summary.md`:139 · `3-answer.md`:68 | 사실 | 강한 귀무가설 · 약한 귀무가설의 근거 "Stark, Berkeley Stat 240 노트 3장" | 글에 주소가 없고, 짐작한 주소(stat.berkeley.edu 의 Stark 강의 자리 · Internet Archive)는 404 였다. 근거 목록에도 이 출처가 없다 | 확인하지 못함 |
+| `2-summary.md`:67 ~ 98 · `3-answer.md`:31 | 사실 | 실험 A(시드 21) · B(시드 22)의 칸별 수(338 ~ 435 · 2016 · 104)를 글자 그대로 다시 만들지 못했다 | 같은 설정을 다시 돌린 값은 p < 0.05 비율 4.9% · 37.0% 로 맞았다. 0.9 ~ 1.0 칸의 기대 비율은 이산이라 약 9.3%(전환 수의 차가 −3 ~ 3 일 확률)로 10% 보다 작다 — 글의 풀이와 맞는다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 제안 1 · 확인하지 못함 2.
+
+### 10-power-and-sample-size
+
+본 것: `2-summary.md` 233줄 · `1-question.md` 18줄 · `3-answer.md` 70줄(고친 뒤 73줄).
+
+대조해 맞은 것: 절 번호 7.4.2 "Computing the power for a 2-sample test" · 7.4.3 "Determining a proper sample size" · "the minimum effect size of interest" · 0.42 · 97.7% · "This is a very bad situation to be in" · "ethically questionable" · "the power is around 80%, and sometimes 90%" · `0.84 × SE + 1.96 × SE = 2.8 × SE` · 250.88 · "roughly 30 or smaller … rework the calculations … a little larger" · 38번째 예 · 연습의 답 `1.28 × SE + 2.58 × SE = 3.86 × SE`(OS-7 2062 ~ 2516줄) · 6.2.1 의 성공 · 실패 조건(OS-6) · 9.10 의 "a power of 80% is considered acceptable"(TS-9) · Gelman · Carlin 의 Perspectives on Psychological Science 9(6) 641–651 과 초록의 Type S · Type M · "exaggeration ratio"(GC · CR) · Deng · Knoblich · Lu 의 제목과 KDD 2018(DKL) · `testing/19` 의 "그룹당 200건이면 약 4분의 1" · `07` 실험 E 의 1.45배 · 다시 계산한 것 — 14,749 · 57,760 · 356,332 · 1,419,070 과 기간 · 14,731 · 14,751 · 2.802 · 3.857 · 1.34배 · 15.7 · 반대쪽 기각역 0.0001.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:24(정답 2) | 사실 | "반대쪽 기각역(…)은 무시할 만큼 작아 뺀 근사다(OpenIntro 7.4.2)." → "반대쪽 기각역(…)은 뺀 근사다. OpenIntro 7.4.2는 진짜 효과와 반대 방향으로 기각하는 것은 쓸모가 없다는 이유로 일부러 뺀다. 혈압 예제에서는 그 넓이도 약 0.0001로 작다(계산)." | OS-7 2282 ~ 2288줄: "we ignored the upper rejection region … The reasoning? There wouldn't be any value in rejecting the null hypothesis and concluding there was an increase when in fact there was a decrease." 교재가 든 까닭은 넓이가 작아서가 아니다. 정리 글 46줄("일부러 무시한다 … 약 0.0001, 계산")과도 맞췄다 | 고침 |
+| `3-answer.md`:46 ~ 47(정답 6) | 질문정답 | 표 앞에 두 줄을 더함: "네 가지: ① 효과 δ가 크다 ② SE를 줄인다(표본 n을 늘리거나 개별 값의 분산 σ²를 줄인다) ③ α를 키운다 ④ 단측 검정." · "아래 표는 설계로 바꿀 수 있는 ② ~ ④의 대가다(②는 두 줄로 나눴다). ①은 표 아래에 적었다." | 질문 6 은 "조절 수단 네 가지"를 묻는다. 정리 글 49 ~ 53줄의 넷은 δ · SE · α · 단측인데, 정답의 표는 n · σ² · α · 단측의 넷을 실어 정리 글대로 답한 사람이 틀린 것으로 읽힌다 | 고침 |
+| `2-summary.md`:134 | 이해 | "… 넣을 수도 있다(Deng·Knoblich·Lu, KDD 2018)(Think Stats 2판 9.10도 재표집 시뮬레이션으로 검정력을 구한다)." → Think Stats 의 괄호를 앞 문장("… 검정력은 이렇게 잰다") 끝으로 옮김 | Think Stats 9.10 은 시뮬레이션으로 검정력을 구하는 절이고 델타 방법을 다루지 않는다(TS-9). 괄호가 델타 방법 문장에 붙어 그 근거로 읽혔다 | 고침 |
+| `2-summary.md`:69 · 226 | 사실 | Kohavi 외 2020 의 표본 크기 경험식(`16σ²/δ²`) | 책을 열지 못했다. 글도 `[?]` 로 표시해 두었다. 식 자체는 `2·(1.96+0.84)²` ≈ 15.7 로 계산이 맞다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 제안 0 · 확인하지 못함 1.
+
+### 이 묶음에서 되풀이된 꼴
+
+- 교재 인용의 절 번호와 따옴표는 이번에도 전부 맞았다. 어긋난 것은 (1) 외부 문서를 옮긴 한 줄이 원문보다 좁은 곳(09 의 "연구 가설") (2) 교재가 든 까닭을 다르게 적은 곳(10 정답 2) (3) 정리 글과 정답이 "네 가지"를 다르게 센 곳(10 정답 6)이다.
+- 가리킴말: "실험 C"처럼 글자가 같은 이름이 다른 영역의 글에도 있으면, 다른 글의 링크 바로 뒤에 붙은 가리킴이 그 글의 것으로 읽힌다(07).
+- 시드만 적히고 코드가 없는 시뮬레이션은 글자 그대로 다시 만들 수 없다. 코드가 글에 다 있는 것(06 · 09 의 D · 10 의 B · D)은 같은 수가 나왔다.
+
+### 다음 묶음이 알아야 할 것
+
+- `26-bayesian-thinking` 의 `3-answer.md`:56 과 `2-summary.md`:137 근처에도 ASA 원칙 2 를 "연구 가설"로 옮긴 문장이 있다 — 그 묶음에서 원문("the studied hypothesis")과 대조해 본다.
+- `23-time-series-basics` 의 `2-summary.md`:250 에 "몇 일"이 있다("며칠").
+- OpenIntro 의 6장 · 7장 · 8장 원문과 Think Stats 8장 · 9장 · Python `random` 문서 · ASA 성명은 받아 두었다(저장소에 싣지 않았다).
+- 검사 넷 가운데 `scripts/sync/tests` 가 한 번 실패 1 로 나왔다가 이어서 세 번은 통과했다(다른 작업이 나란히 돌 때의 흔들림으로 보인다 — 글과는 무관).
