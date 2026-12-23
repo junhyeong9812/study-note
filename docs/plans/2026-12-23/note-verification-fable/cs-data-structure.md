@@ -903,3 +903,69 @@
 - 31-consistent-hashing 2-summary.md:460 · 651 — `>>` 변종의 버킷 번호가 음수나 범위 밖으로 나온다는 말에 "많은 키" 를 붙였다. 키 2만 개 가운데 13,293개가 그렇고 5,555개는 원래 답과 같다.
 - 다시 잰 것: 방문 5,229 · 412,371 · 392,858 · 800,000(답 1,943), 등호 변종의 스위핑 2 · 4, 모듈로 이동 89,905 · 89,941 과 조합 90 가운데 9, WEAK 의 961, 평균 비 1.372 · 1.167 · 1.112, df 346 · 352 · 360 · 2 와 포스팅 37,348, 비교 644 + 39 · 231, 3 x ln 50 = 11.736, 검은색을 무시한 방문 6 · 14 · 30 · 1,048,574.
 - 새로 받은 것: AWS 문서 셋(폴더 · 디렉터리 버킷 · `RenameObject`), Redis 「Scale with Redis Cluster」, Cassandra 의 Dynamo 문서, OpenJDK 21u `TreeMap.java`, libketama 의 README("replace how our memcached clients mapped keys to servers").
+
+## 묶음 09 (2026-12-23)
+
+기준 `origin/main` a6b11ef7(작업 트리의 앞선 커밋 66982cd1 위에서 시작). 이번 묶음은 주제 셋이다(35-allocator · 43-ds-symptom-index · 44-ds-incidents) — 셋 다 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 제목 줄 · 질문과 정답의 번호와 수(11 · 8 · 9) · 파일 목록은 `origin/main` 과 같다. 질문의 글은 고치지 않았다.
+
+### 35-allocator
+
+본 것: `2-summary.md` 883줄 · `1-question.md` 26줄 · `3-answer.md` 977줄 = 1,886줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:362–375 | 사실 | (버디가 쪼갤 때 앞쪽 반을 내놓으면) "512 는 512 의 배수다. 아직 괜찮다 … 768 은 256 의 배수다. 여기까지도 우연히 맞는다" → 뒤쪽 반의 시작도 늘 그 크기의 배수라 짝 계산은 그대로 성립하고 달라지는 것은 주소다(256 넷이 768 · 512 · 256 · 0 으로 나간다). 앞쪽을 내놓으면서 `address` 를 옮기지 않으면 다음 `allocate` 가 같은 주소를 또 준다 | 정답 구현의 `allocate` 를 작은 스크립트로 옮겨 두 변종을 만들었다. "앞쪽을 내놓고 `address` 를 뒤로 옮기는" 변종은 용량 1024 · 크기 1~100 의 임의 할당 · 해제 400걸음을 씨앗 200개로 돌려 겹침 0 · 전부 돌려준 뒤 통짜 복귀 200번이다. "앞쪽을 내놓고 `address` 를 그대로 두는" 변종은 첫 `allocate(256)` 뒤 두 번째가 같은 주소 0 을 준다. 과제의 TODO 8 주석("반대로 하면 주소가 2의 거듭제곱의 배수가 아니게 되고")은 첫 변종에는 맞지 않는다 — 그렇게 적었다 | 고침 |
+| 2-summary.md:812 | 사실 | "삽입 후 이웃과 겹치는지 검사한다" → "목록에 끼우기 전에 뒤쪽 이웃과 겹치는지 검사한다" | `impl/FreeListAllocator.java` 의 `insertAndCoalesce` 가 `free.add(i, block)` 앞에서 `free.get(i).start < block.end()` 하나만 본다 | 고침 |
+| 2-summary.md:762 | 낡음 | "슬랩(slab) 계열 할당자(SLAB·현재 기본 SLUB)" → "(지금 리눅스 소스에 있는 구현은 SLUB 하나다)" | 리눅스 `mm/Kconfig`(오늘 받은 master) 의 「Slab allocator options」 에 `config SLUB` / `def_bool y` 만 있고 `config SLAB` 과 고르는 `choice` 가 없다. os 영역의 `11-heap-allocation` 도 같은 말을 적는다 | 고침 |
+| 2-summary.md:161–162 | 이해 | "주소가 범위 밖이면 … 예외를 던진다 / 회수는 안 하지만 던지지도 않는다" → 둘째 줄 앞에 "범위 안의 주소면" | 두 줄이 맞붙어 "던진다 / 던지지도 않는다" 로 읽혔다. `BumpAllocator.free` 는 범위 밖에서만 던진다 | 고침 |
+| 2-summary.md:171 | 이해 | "ignoredFrees() = 1 로 낭비량만 세어둔다" → "무시한 free 의 횟수만 세어둔다" | `ignoredFrees()` 는 `freeCalls`(불린 횟수)를 돌려준다. 바이트가 아니다 | 고침 |
+| 3-answer.md:285 · 823 | 이해 | "덩어리 16개 상태에서 … scanned += 17" → 16바이트 덩어리 16개와 맨 끝의 큰 덩어리 하나(목록 길이 17)임을 밝힘 | `firstFitScansLeast` 는 16바이트 32개를 떼고 짝수 번째 16개를 돌려준다 — 남은 [512, 1024) 까지 자유 블록은 17개다(스크립트로 옮겨 1 대 17 을 다시 잼). "16개" 는 테스트 출력의 딱지다 | 고침 |
+| 3-answer.md:531–532 | 이해 | "올림이 안 일어나고, 그러면 버디의 이점이 통째로 사라진다" → 올림이 없어 버디가 치르는 값은 0 이지만, 크기가 전부 같아 빈 자리 목록도 조각이 제각각이 되지 않으니 버디가 앞설 것이 없고, 한 칸 걸러 비우면 짝이 사용 중이라 버디도 못 합친다 | 같은 정답 2번은 "요청이 이미 2의 거듭제곱이면 올림이 안 일어난다. 대가가 0 이 된다" 로 버디가 유리하다고 적는다. 올림은 버디의 값이지 이점이 아니어서 두 문장이 맞서 읽혔다. 두 구현 모두 512 / 16 / 32 인 것은 테스트의 단언 그대로다 | 고침 |
+| 3-answer.md:977 | 질문정답 | (C3) "이미 2의 거듭제곱이면 올림이 없어 이점이 사라진다(정답 5번 참고)" → "버디라고 외부 단편화를 피하지는 못한다(16바이트만 오가는 한 칸 걸러 비우기에서는 버디도 똑같이 32조각 — 정답 4번·5번 참고)" | 위와 같은 맞섬. 버디의 그 실험은 정답 4번에 있다 | 고침 |
+| 3-answer.md:916 | 질문정답 | "순간적으로 1.5배(2배 확장 시)의 공간이 필요하다" → "옛 배열의 3배(2배 확장 시 — 새 배열 기준으로는 1.5배)" | 가리키는 `01-dynamic-array/3-answer.md` 가 "옛 배열의 3배(2배 확장 시 — 새 배열 기준으로는 1.5배)" 라 적는다. 바로 아랫줄도 "`n` 짜리와 `2n` 짜리를 동시에" 다 | 고침 |
+| 1-question.md:9 | 구조 | 질문 3 의 "그 전제가 깨지면(쪼갤 때 앞쪽 반을 내놓으면)" 은 앞쪽을 내놓는 것만으로는 전제가 깨지지 않는다 — "쪼갤 때 주소를 옮기지 않으면" 이나 "헤더를 붙여 주소를 밀면" 으로 바꾸는 안 | 위 첫 줄의 측정. 질문의 글이라 고치지 않았다(정답이 그 경우를 갈라 적는다) | 제안 |
+| 2-summary.md:850 · 880–883 | 구조 | 저장소 밖 절대 경로 | 공개 저장소 | 제안 |
+| 2-summary.md:760 · 763 · 765 | 확인하지 못함 | glibc `malloc` 의 bin 넷 · HotSpot TLAB · jemalloc · tcmalloc 의 size class 는 출처를 열지 않았다 | — | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 테스트 수(21 x 5 + 8 + 4 = 117, + 8 = 125), TODO 1~10, 요청 300개의 실패 169 / 170 / 178 · 덩어리 7 / 7 / 9 · 훑은 횟수 1,467 / 1,886 / 2,519(요청 열을 스크립트로 옮겨 다시 잼 — 셋 다 같다), 512 / 16 / 32 와 `allocate(17)`, 33바이트 16번 · 528 · 496 · first fit 31번, 버디 낭비 표(15 · 31 · 63), 정리 글의 그림들(자유 목록의 분할 · 병합 세 걸음 · 세 전략의 `allocate(10)` · 버디의 `allocate(10)` 과 `free(0)` · 16 XOR 16 = 0, 32 XOR 16 = 48), 예외 메시지 둘, `/proc/buddyinfo` 의 열(커널 문서 "Each column represents the number of pages of a certain order which are available"), 영역 표의 `31-allocator`, 34번이 고친 값과 겹치는 문장 없음.
+- 받아서 맞댄 출처: 리눅스 `mm/Kconfig` · `Documentation/filesystems/proc.rst`. 원본 과제의 구현 · 테스트 · README 는 읽어서 맞대었다(저장소에 싣지 않았다).
+- 갈래별 수: 사실 2 · 질문정답 2 · 낡음 1 · 이해 4 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 43-ds-symptom-index
+
+본 것: `2-summary.md` 409줄 · `1-question.md` 17줄 · `3-answer.md` 80줄 = 506줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:164 | 사실 | "`toString()`을 부르는 순간 터짐, `appendRange`가 수만 번" → "트레이스에 `appendAll`이 수만 번" | 원본 과제의 `impl/Rope.java` 에서 `toString()` 이 부르는 재귀는 `appendAll` 이다(`appendRange` 는 `substring` 쪽). 가리키는 28-rope 의 장애 1 도 묶음 07 에서 `appendAll` 로 바로잡혔다 | 고침 |
+| 3-answer.md:25–27 · 2-summary.md:359 | 구조 | 정답 2번은 "덤프 여러 장 → 키 수 → 키 클래스" 순서로 가르고, 정리 글 장애 2 의 대처와 2절 그림은 "키 수 → 덤프 → 공유 여부" 순서다. 질문이 "가장 싼 관찰을 순서대로" 를 물으므로 한쪽으로 맞추는 안(핵심 문장은 덤프를 "가장 싼 구분" 이라 적는다) | 둘 다 성립하는 순서라 어느 쪽이 틀렸다고 할 근거가 없다 | 제안 |
+
+- 대조만 하고 고치지 않은 것(맞음): `이름 k` 로 가리킨 leaf 의 시나리오 번호 전부(1~7절의 예순 남짓 — 가리킨 주제마다 「장애 시나리오와 대처」 의 k번째 제목과 맞대었다), leaf 에서 옮긴 수(19,415~41,224 · 1만 200 / 1만 300 · 19,628 / 19,726 · 688~826 ms · `size()` 400 언저리 · 용량 3 에 키 4개 · 집필 16번 중 2번과 점검 8번 중 1번 · `[a, b, d]`), 44번 실험 A 에서 옮긴 46~68 ms 와 31.7~35.3초, 정답 4번의 커서와 크기, `capacity/4`.
+- 받아서 맞댄 출처: OpenJDK 21u `globals.hpp`(`product(intx, MaxJavaStackTraceDepth, 1024, …`) · `globals_linux_x86.hpp`(`ThreadStackSize, 1024`) · `ArrayList.java`("the fail-fast behavior of an iterator cannot be guaranteed" · "on a best-effort basis") · `HashMap.java`(`TREEIFY_THRESHOLD = 8` · `MIN_TREEIFY_CAPACITY = 64` · "Note that this implementation is not synchronized."), JDK 21 `jcmd` 문서(`Thread.print` · `GC.class_histogram` · `GC.heap_dump` · `JFR.start`). 0-1 실험과 적용 3 의 코드는 다시 돌리지 못했다(JDK 21 없음) — 읽어서 대조했다.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 44-ds-incidents
+
+본 것: `2-summary.md` 398줄 · `1-question.md` 18줄 · `3-answer.md` 82줄 = 498줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:99 · 284, 3-answer.md:37 | 낡음 | "Tomcat `maxParameterCount` 기본 10000 등"(판 없이) → 7.0 · 9.0 · 10.1 문서는 기본 10000, 11.0 문서는 1000. 7 의 줄에는 11.0 이 넘는 요청을 거부한다는 말도 붙임 | Tomcat HTTP 커넥터 문서 — 7.0 "Parameter and value pairs beyond this limit will be ignored. … a default of 10000 is used" · 9.0(9.0.125) 과 10.1(10.1.63) "a default of 10000 is used" · 11.0(11.0.30) "Requests that exceed this limit will be rejected. … a default of 1000 is used" | 고침 |
+| 2-summary.md:266 | 이해 | (43번 2절은 덤프의 진행 · 멈춤을) "첫 질문으로 둔다" → "둘을 가르는 관찰로 둔다" | 43번 2절의 머리 문장과 그림은 "입력이 외부에서 오는가" 부터 묻고, 덤프는 갈래를 가르는 관찰로 나온다 | 고침 |
+| 2-summary.md:172 · 180 | 확인하지 못함 | JDK-6423457 의 등록일 · 종료 판정 · 평가 기록 — bugs.openjdk.org 가 403 을 돌려주었다(글도 평가 기록은 보관 사본으로 읽었다고 적는다) | — | 확인하지 못함 |
+| 2-summary.md:35 · 101 | 확인하지 못함 | SipHash 논문의 참고문헌이 발표 제목을 "Efficient …" 로 적는다는 말(논문을 열지 않음) · `String.hashCode` 를 랜덤화하지 않은 까닭(글이 이미 `[?]` 로 표시) | — | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): advisory 의 설명 · 영향 판 · 수정 판 · 타임라인 · CVE 목록(Java · Python 줄 없음)과 표 두 개, 28C3 발표의 제목과 날짜 · "99% of CPU for several minutes to hours", 실험 A 의 배율 전부(약 5~6.6배 · 2.9~4.8배 · 0.6~5.2배 · 114~125배 · 97~495배 · "2천 배가 넘는다")와 `"Aa"` · `"BB"` 의 2112 · `"AaBB"` 의 2,031,744, 실험 C 의 세 걸음(손으로 따라감), 정답 6번의 그림. 실험 A · B · C 는 다시 돌리지 못했다(JDK 21 · Docker 없음).
+- 받아서 맞댄 출처: oCERT-2011-003, JEP 180("will improve collision performance for any key type that implements Comparable" · "can then be removed" · Hashtable 과 WeakHashMap 의 되돌림), Oracle 「Collections Framework Enhancements in Java SE 7」("By default, the threshold is -1" · "The recommended value is 512" · "The value -1 is a synonym for 2147483647"), PEP 456("On strict C89 platforms without a 64 bit data type, or architectures such as SPARC, FNV is selected as fallback" · "Only a proper cryptographic hash function prevents the extraction of secret randomization keys"), Python 언어 레퍼런스("Changed in version 3.3: Hash randomization is enabled by default." · "the worst case performance of a dict insertion, O(n²) complexity") · 명령줄 문서("Specifying the value 0 will disable hash randomization.") · What's New in Python 3.11(`siphash13`), Tomcat 문서 넷, jdk7u `HashMap.java`(`transfer()` 598~614행 · `ALTERNATIVE_HASHING_THRESHOLD_DEFAULT = Integer.MAX_VALUE`), jdk21u `HashMap.java`("preserve order" · `newHashMap` 의 `@since 19`), 28C3 발표 페이지, Paul Tyma 의 글(2009-06-09).
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
+
+### 묶음 09 합계
+
+본 줄 2,890. 고침: 사실 3 · 질문정답 2 · 낡음 2 · 이해 5 · 문장 0(= 12). 구조 제안 3 · 확인하지 못함 3. 질문의 글을 고친 곳 없음. 문장은 읽으며 다듬을 곳을 찾았으나 뜻을 바꾸지 않고 손댈 곳이 없었다. 받아 둔 출처 원문(리눅스 소스 둘 · oCERT 권고문 · JEP 180 · Oracle 문서 · PEP 456 · Python 문서 셋 · Tomcat 문서 넷 · jdk7u 와 jdk21u 의 소스 넷 · 28C3 발표 페이지 · Tyma 의 글 · `jcmd` 문서)은 저장소에 싣지 않았다. 이 묶음으로 `cs/data-structure/` 의 주제를 모두 보았다.
+
+### 다음 묶음이 알아야 할 것 (묶음 09)
+
+- **과제의 TODO 주석이 말하는 "반대로 하면 깨진다" 는 변종을 실제로 만들어 돌린다.** 버디의 "앞쪽 반을 내놓으면" 은 주소만 달라지고 깨지지 않았다 — 깨지는 것은 주소를 옮기지 않는 다른 변종이었다. 정답이 "우연히 맞는다" 처럼 얼버무린 자리가 그 신호다.
+- **색인 글(증상 → leaf)은 가리킨 leaf 가 앞선 묶음에서 고쳐졌는지 본다.** 43번이 옮겨 적은 메서드 이름은 28-rope 가 고쳐지기 전의 것이었다. `git diff origin/main -- <가리킨 주제>` 로 바뀐 줄을 먼저 훑으면 빠르다.
+- **판 없이 적힌 기본값은 판마다 문서를 연다.** Tomcat 의 `maxParameterCount` 는 7.0 · 9.0 · 10.1 에서 10000, 11.0 에서 1000 이었다.
+- 다른 영역에 알릴 것: `algorithm/12-hash-functions` · `cs/data-structure/05-hashmap` 이 Tomcat 의 파라미터 상한 기본값을 판 없이 적었는지(이번에 훑은 두 글의 정리 글에는 그 낱말이 없었다), `os/11-heap-allocation` 의 SLUB 문장은 오늘의 `mm/Kconfig` 와 맞는다.
