@@ -110,7 +110,7 @@ Slack과 Roblox는 장애 중에 대시보드·경보가 **장애 난 그 시스
 | 07:01~07:15 | 네트워크 악화로 워커 스레드 이용률이 오르자 급격히 **확장** — 웹 계층에 1,200대 추가 시도 | 확장 반응 [41-1](../41-autoscaling/2-summary.md) |
 | (그 뒤) | provision-service가 같은 나쁜 네트워크 위에서 동시 대량 프로비저닝 → 두 자원 한도에 걸림: 가장 큰 것은 리눅스 open files 한도, 그리고 AWS 할당량. 덜 구성된 인스턴스가 많아 오토스케일 그룹 최대 크기에 걸림. 대시보드 인스턴스도 새로 못 띄움 | 준비 안 된 인스턴스 [41-5](../41-autoscaling/2-summary.md) · 자원 한도 [49-1](../49-steady-state-fail-fast-and-supervision/2-summary.md) |
 | ~08:15 | provision-service 복구, 건강한 인스턴스가 서비스에 들어오며 개선 | — |
-| ~09:15 | 웹 계층에 충분한 호스트. LB의 헬스체크 실패율은 여전히 매우 높았지만 panic mode + 재시도 + 서킷 브레이킹으로 서빙 재개 — "down이 아니라 degraded". 오류율을 낮출 만큼 프로비저닝하는 데 한 시간 더(네트워크가 덜 나아 평소보다 많은 인스턴스가 필요했고, 프로비저닝도 느렸음) | 헬스체크 오독 [47-2](../47-server-design-antipatterns/2-summary.md) · 서킷 [10](../10-circuit-breaker/2-summary.md) |
+| ~09:15 | 웹 계층에 충분한 호스트. LB의 헬스체크 실패율은 여전히 매우 높았지만 panic mode + 재시도 + 서킷 브레이킹으로 서빙 재개 — "down이 아니라 degraded". 오류율을 낮출 만큼 프로비저닝하는 데 한 시간이 걸렸다고 원문은 적는다(어느 시각부터의 한 시간인지는 밝히지 않는다. 네트워크가 덜 나아 평소보다 많은 인스턴스가 필요했고, 프로비저닝도 느렸음) | 헬스체크 오독 [47-2](../47-server-design-antipatterns/2-summary.md) · 서킷 [10](../10-circuit-breaker/2-summary.md) |
 | ~10:40 | AWS가 자체 감시로 패킷 드롭을 보고 TGW 용량을 **수동으로** 늘림. 모든 AZ에 반영, 네트워크·오류율·지연 정상 | — |
 
 - 원문의 원인 진술: TGW 하나가 과부하됐다. Slack의 연간 트래픽 패턴 — 연휴엔 낮고, 복귀 첫 월요일엔 클라이언트 캐시가 차가워 첫 연결에서 데이터를 더 받는다. "한 해 가장 조용한 때에서 가장 바쁜 날 중 하루로, 말 그대로 하룻밤 사이에" 간다. 자기 서빙 시스템은 빨리 확장했지만 TGW가 충분히 빨리 확장되지 않았다.
@@ -154,7 +154,7 @@ Slack과 Roblox는 장애 중에 대시보드·경보가 **장애 난 그 시스
 | 16:35 | 온라인 플레이어가 평소의 50%로 떨어짐, 결국 전면 장애 | — |
 | (진단 2) ~19:00 | 트래픽 한계를 의심해 전 노드를 128코어(2배)·NVMe 새 장비로 교체. 대부분 옮겼지만 여전히 비정상, KV 쓰기 p50 약 2초 | 증설로 덮기 [21-1](../21-scaling-principles/2-summary.md) |
 | 10-29 02:00~04:00 | 복귀 시도 1: 리더가 다른 voter와 자주 불일치. 장애 시작 무렵의 스냅숏으로 클러스터 상태를 되돌림(설정 데이터 일부 유실 감수, 사용자 데이터 아님). 내부 서비스 부하를 막으려 iptables로 차단 후 해제 → 다시 악화. "14시간 넘게" 지나도록 원인 모름 | 부하 차단 후 점진 복귀 [12-2](../12-backpressure-and-load-shedding/2-summary.md) |
-| 10-29 04:00~10-30 02:00 | 복귀 시도 2 (진단 3): 비필수 Consul 사용을 끄고 서비스를 한 자릿수 인스턴스로 축소, 헬스체크 주기 60초 → 10분. 16:00(24시간 넘게) 재개 → 02:00 다시 비정상, 부하가 훨씬 적은데도 | — |
+| 10-29 04:00~10-30 02:00 | 복귀 시도 2 (진단 3): 수천 개 컨테이너가 한꺼번에 다시 붙으려는 부하가 클러스터를 도로 밀어 넣는다고 의심해, 비필수 Consul 사용을 끄고 서비스를 한 자릿수 인스턴스로 축소, 헬스체크 주기 60초 → 10분. 16:00(24시간 넘게) 재개 → 02:00 다시 비정상, 부하가 훨씬 적은데도 | — |
 | 10-30 02:00~12:00 | 디버그 로그·OS 지표에서 KV 쓰기가 오래 막히는 "경합" 확인. 128코어가 악화시켰을 수 있다고 보고 64코어로 되돌림 — 효과 없음(진단 4) | 프로파일링 [36](../36-profiling/2-summary.md) |
 | 10-30 12:00~20:00 | perf 보고서·플레임 그래프에서 streaming 코드 경로가 경합의 원인임을 확인. 모든 Consul에서 streaming 끔. 15:51 설정 전파 완료, KV 쓰기 p50 300ms로. 일부 리더가 여전히 느림 → 그 서버가 리더로 남지 않게 막는 우회 | 플레임 그래프 [36-1](../36-profiling/2-summary.md) |
 | 10-30 20:00~10-31 05:00 | "54시간". 캐시 시스템(평소 초당 10억 요청) 재배포 중 문제 셋: 스냅숏 리셋 탓으로 보이는 잘못된 스케줄링 KV 데이터, 비정상 노드를 비어 있다고 본 스케줄러, 무에서 큰 클러스터를 띄우는 데 맞지 않는 배포 도구. 05:00("61시간") Consul·캐시 정상 | 콜드 스타트 [42-5](../42-cold-start-and-scale-from-zero/2-summary.md) · 해 보지 않은 경로 [45-4](../45-chaos-and-resilience-testing/2-summary.md) |
@@ -213,7 +213,7 @@ Slack과 Roblox는 장애 중에 대시보드·경보가 **장애 난 그 시스
 | 07-25 | Content Interpreter의 입력 문자열 조회 함수에 범위 검사 추가, 입력 배열 크기 = 기대 입력 수 검사 추가 | Fail Fast [49-2](../49-steady-state-fail-fast-and-supervision/2-summary.md) |
 | 07-25 (발표) | CEO LinkedIn 게시: 7-25 기준 Windows 센서 97% 넘게 온라인. 회복이 빨라진 이유로 "자동 복구 기법(automatic recovery techniques)" 개발을 듦(원 게시물은 못 열었고 TechTarget 7-26 보도의 인용) | — |
 | 07-29 17:00 PT 기준 | 주간 비교로 Windows 센서의 약 99%가 업데이트 전 대비 온라인(주간 변동은 보통 약 1%). 8-06자 RCA 서문이 든 시점 스냅숏이다 | — |
-| 08-09 / 08-19 | 7.11 이상 모든 Windows 센서에 핫픽스(입력 수 21 수정·범위 검사) 정식 배포 예정 / Content Validator 새 검사 운영 투입 예정 | — |
+| 08-09 / 08-19 | 7.11 이상 모든 Windows 센서에 핫픽스(입력 수 21 수정·범위 검사) 정식 배포 예정 / Content Validator 새 검사 운영 투입 예정(둘 다 8-06자 RCA가 적은 계획이다) | — |
 
 - 원문의 원인 진술(RCA): 세 가지가 겹쳤다 — (1) Content Validator가 검증한 입력 21개와 Content Interpreter에 실제로 주어진 20개의 불일치, (2) Content Interpreter의 잠복한 범위 밖 읽기, (3) 21번째 필드에 와일드카드가 아닌 조건을 쓰는 시험의 부재. 자동 시험은 정적 시험 사례 12개였고, 시험용 채널 파일의 21번째 필드가 모두 와일드카드였다.
 - 원문의 재발 방지(배포 쪽): Rapid Response Content도 카나리부터 점점 큰 링으로 단계 배포하고, 링마다 bake 시간 동안 원격 측정을 보고 다음 링으로 올리거나 되돌린다. 고객이 콘텐츠 업데이트를 어디에·언제 받을지 고를 수 있게 한다.
@@ -286,7 +286,7 @@ synchronized String remove(int requested, Instant now) {
 ### 1. 사고 보고서를 신뢰성 관점으로 읽는 순서
 
 1. **방아쇠**와 **확대 요인**을 나눈다. 방아쇠만 적고 닫으면 같은 확대 요인이 다른 방아쇠로 다시 온다(metastable 관점 — [distributed/36](../../distributed/36-distributed-incidents/2-summary.md)).
-2. 시간이 어디서 길어졌나를 본다. 탐지·진단·완화·복구 중 어느 구간인가. 네 사건 모두 복구 구간이 길었다.
+2. 시간이 어디서 길어졌나를 본다. 탐지·진단·완화·복구 중 어느 구간인가. 네 사건 모두 복구 구간이 길었다. Roblox는 그 앞의 진단 구간도 길었다 — 10-28 13:37의 첫 징후에서 10-30 15:51에 streaming을 다 끄기까지 이틀이 넘었다(계산).
 3. 감시·소통 경로가 장애 대상에 기댔나를 본다.
 4. 원문 조치를 "실수 방지"와 "반경·속도 제한"으로 나눈다. 내 시스템에는 뒤쪽이 더 잘 옮겨진다.
 5. 원문의 시각·수치와 내 해석을 섞지 않는다. 경과 시간 같은 계산은 계산이라고 적는다(Roblox의 "73시간"처럼 원문 안에서도 기준이 흔들릴 수 있다).
@@ -373,5 +373,5 @@ synchronized String remove(int requested, Instant now) {
   - CrowdStrike, "Falcon Content Update Preliminary Post Incident Report"(2024-07-25 1900 UTC 갱신) <https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/>
   - CrowdStrike, "External Technical Root Cause Analysis — Channel File 291"(2024-08-06) <https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf>
   - David Weston(Microsoft), "Helping our customers through the CrowdStrike outage", 2024-07-20 <https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/>
-  - TechTarget(Dark Reading), "CrowdStrike: 97% of Windows sensors back online after outage", 2024-07-26 — CEO LinkedIn 게시(7-25) 인용 <https://www.techtarget.com/searchsecurity/news/366599094/CrowdStrike-97-of-Windows-sensors-back-online-after-outage>
+  - TechTarget(SearchSecurity), "CrowdStrike: 97% of Windows sensors back online after outage", 2024-07-26 — CEO LinkedIn 게시(7-25) 인용 <https://www.techtarget.com/searchsecurity/news/366599094/CrowdStrike-97-of-Windows-sensors-back-online-after-outage>
 - 실행 확인(실험 의무는 면제된 종합 편): eclipse-temurin:21-jdk(OpenJDK 21.0.12), `--cpus=2`, 일회용 컨테이너 `sn-rl-w52-gov` — `Governor.java`. 경과 시간 계산은 Python `datetime`으로 원문 시각 사이를 뺐다.
