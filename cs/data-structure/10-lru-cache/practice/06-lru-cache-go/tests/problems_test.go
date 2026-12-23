@@ -104,4 +104,13 @@ func TestDeduplicateKeepsTheStreamUntouched(t *testing.T) {
 	if !slices.Equal(events, original) {
 		t.Fatalf("받은 스트림이 %v 로 바뀌었다 — 새 슬라이스에 담는다", events)
 	}
+	// 버린 것이 없어도 새 슬라이스다 — 결과를 고쳐도 받은 스트림은 그대로여야 한다.
+	distinct := []int{1, 2, 3}
+	survivors := lru.DeduplicateStream(3, distinct)
+	for position := range survivors {
+		survivors[position] = -1
+	}
+	if !slices.Equal(distinct, []int{1, 2, 3}) {
+		t.Fatalf("돌려받은 결과를 고쳤더니 받은 스트림이 %v 로 바뀌었다 — 버린 것이 없어도 새 슬라이스를 돌려준다", distinct)
+	}
 }

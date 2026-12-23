@@ -3,8 +3,10 @@ package lru_test
 import (
 	"fmt"
 	"math/rand/v2"
+	"reflect"
 	"slices"
 	"testing"
+	"unsafe"
 
 	"lru"
 )
@@ -29,9 +31,54 @@ func statisticsOf[Key comparable, Value any](cache *lru.Cache[Key, Value]) stati
 	return statistics{cache.Hits(), cache.Misses(), cache.Evictions()}
 }
 
+// keysInOrder 는 줄이 끝나는지 먼저 보고 KeysInOrder 를 부른다. 이 파일은 KeysInOrder 를 늘 이것으로 부른다.
+func keysInOrder[Key comparable, Value any](t *testing.T, cache *lru.Cache[Key, Value]) []Key {
+	t.Helper()
+	requireListEnds(t, cache)
+	return cache.KeysInOrder()
+}
+
+// requireListEnds 는 Cache 가 든 줄을 Capacity()+1 칸까지만 훑어, 그 안에 끝나지 않으면 그 테스트를 실패시킨다.
+//
+// 고리가 생긴 줄을 KeysInOrder 가 훑으면 슬라이스가 끝없이 늘어 메모리 상한에 걸리고, 그때는 다른 테스트의 결과까지 모두 사라진다.
+// 제출 코드의 훑기에는 밖에서 상한을 둘 수 없어 비공개 필드의 값을 연다. 연 값은 이 상한에만 쓴다 — 줄의 내용이나 차례는 여기서 보지 않고,
+// 줄을 찾지 못하면 아무것도 말하지 않는다(필드의 꼴은 structure_test.go 가 타입으로 본다).
+func requireListEnds[Key comparable, Value any](t *testing.T, cache *lru.Cache[Key, Value]) {
+	t.Helper()
+	fields := reflect.ValueOf(cache).Elem()
+	if fields.Kind() != reflect.Struct {
+		return
+	}
+	limit := cache.Capacity() + 1
+	for position := range fields.NumField() {
+		field := fields.Field(position)
+		if field.Type() != reflect.TypeFor[*lru.DoublyLinkedList[Key, Value]]() {
+			continue
+		}
+		order := *(**lru.DoublyLinkedList[Key, Value])(unsafe.Pointer(field.UnsafeAddr()))
+		if order == nil || order.Head == nil || order.Tail == nil {
+			continue
+		}
+		steps := 0
+		for node := order.Head.Next; node != nil && node != order.Tail; node = node.Next {
+			if steps++; steps > limit {
+				t.Fatalf("줄을 앞으로 %d칸 넘게 훑어도 끝나지 않는다(용량 %d) — 고리가 생겼거나 버린 노드가 줄에 남았다. "+
+					"Get · Put 이 노드를 옮기기 전에 떼는지, LinkLast · Unlink 의 링크 네 줄이 맞는지 본다", limit, cache.Capacity())
+			}
+		}
+		steps = 0
+		for node := order.Tail.Prev; node != nil && node != order.Head; node = node.Prev {
+			if steps++; steps > limit {
+				t.Fatalf("줄을 뒤로 %d칸 넘게 훑어도 끝나지 않는다(용량 %d) — 고리가 생겼거나 버린 노드가 줄에 남았다. "+
+					"Get · Put 이 노드를 옮기기 전에 떼는지, LinkLast · Unlink 의 링크 네 줄이 맞는지 본다", limit, cache.Capacity())
+			}
+		}
+	}
+}
+
 func requireKeys[Key comparable, Value any](t *testing.T, cache *lru.Cache[Key, Value], why string, expected ...Key) {
 	t.Helper()
-	if keys := cache.KeysInOrder(); !slices.Equal(keys, expected) {
+	if keys := keysInOrder(t, cache); !slices.Equal(keys, expected) {
 		t.Fatalf("KeysInOrder() = %v, 기대 %v — %s", keys, expected, why)
 	}
 	if cache.Len() != len(expected) {
@@ -118,7 +165,7 @@ func TestEvictionRemovesTheKeyFromBothIndexAndOrder(t *testing.T) {
 	cache := lru.New[int, string](3)
 	for key := range 100 {
 		cache.Put(key, fmt.Sprintf("value-%d", key))
-		if length := len(cache.KeysInOrder()); cache.Len() != length {
+		if length := len(keysInOrder(t, cache)); cache.Len() != length {
 			t.Fatalf("Len() = %d 인데 KeysInOrder 의 길이는 %d (key=%d) — 맵과 줄이 어긋났다", cache.Len(), length, key)
 		}
 		if cache.Len() > 3 {
@@ -282,9 +329,9 @@ func TestKeysInOrderIsASnapshot(t *testing.T) {
 	defer failOnPanic(t)
 	// 돌려준 슬라이스는 그 순간의 차례다 — 뒤의 연산이 그것을 바꾸지 않고, 그것을 고쳐도 캐시는 그대로다.
 	cache := filled(3, 1, 2, 3)
-	returned := cache.KeysInOrder()
+	returned := keysInOrder(t, cache)
 	cache.Get(1)
-	another := cache.KeysInOrder() // 다시 불러 본다 — 같은 배열을 되쓰는 풀이는 이때 먼저 준 것을 덮는다
+	another := keysInOrder(t, cache) // 다시 불러 본다 — 같은 배열을 되쓰는 풀이는 이때 먼저 준 것을 덮는다
 	if !slices.Equal(returned, []int{1, 2, 3}) {
 		t.Fatalf("먼저 받은 슬라이스가 뒤의 연산에 따라 %v 로 바뀌었다 — 새 슬라이스를 돌려준다", returned)
 	}

@@ -22,8 +22,13 @@ import (
 func failOnPanic(t *testing.T) {
 	t.Helper()
 	if reason := recover(); reason != nil {
-		t.Fatalf("패닉: %v (%s)", reason, panicLocation())
+		t.Fatal(panicText(reason))
 	}
+}
+
+// panicText 는 패닉의 글과 난 줄. recover 한 defer 함수 안에서 부른다.
+func panicText(reason any) string {
+	return fmt.Sprintf("패닉: %v (%s)", reason, panicLocation())
 }
 
 // panicLocation 은 패닉이 난 줄 — 부른 차례를 거슬러 runtime 이 아닌 첫 자리.

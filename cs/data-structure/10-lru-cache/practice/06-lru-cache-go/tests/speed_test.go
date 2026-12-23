@@ -8,7 +8,7 @@ import (
 	"lru"
 )
 
-// Get · Put(새 키 · 있는 키) · Contains · Remove(있는 키 · 없는 키) · 축출이 O(1) 인가 — 큰 캐시에 많은 연산을 시간 상한 안에.
+// Get · Put(새 키 · 있는 키) · Contains · Remove(있는 키 · 없는 키) · Len · 축출이 O(1) 인가 — 큰 캐시에 많은 연산을 시간 상한 안에.
 //
 // O(1) 풀이는 상한의 몇십 분의 일 안에 끝난다. 한 연산이라도 항목 수에 비례하면(줄을 훑어 키를 찾기 · 슬라이스에서 지우기 ·
 // 가장 오래된 것을 전부 훑어 고르기) 연산마다 수만 칸을 보게 되어 상한을 넘는다. 단계마다 따로 상한을 두고 연산 1,000번마다
@@ -18,7 +18,7 @@ import (
 const (
 	speedCapacity   = 50_000
 	speedOperations = 200_000
-	speedRounds     = 100_000 // 한 바퀴 = 두세 연산
+	speedRounds     = 100_000 // 한 바퀴 = 연산 하나에서 셋
 	checkEvery      = 1_000
 	stageBudget     = 2 * time.Second
 )
@@ -73,7 +73,7 @@ func TestPutExistingKeyStaysConstantTime(t *testing.T) {
 	}
 }
 
-func TestContainsAndRemoveStayConstantTime(t *testing.T) {
+func TestContainsRemoveAndLenStayConstantTime(t *testing.T) {
 	defer failOnPanic(t)
 	generator := rand.New(rand.NewPCG(20261223, 3))
 	cache := fillForSpeed(t)
@@ -97,8 +97,14 @@ func TestContainsAndRemoveStayConstantTime(t *testing.T) {
 			t.Fatalf("넣지 않은 키 %d 를 지웠다고 한다", key)
 		}
 	})
-	if cache.Len() != speedCapacity || cache.Evictions() != 0 {
-		t.Fatalf("Len = %d · Evictions = %d — 지운 자리를 다시 채웠을 뿐이다", cache.Len(), cache.Evictions())
+	// 줄을 세어 크기를 알면 여기서 걸린다.
+	runStage(t, "꽉 찬 캐시의 Len", speedRounds, func(int) {
+		if length := cache.Len(); length != speedCapacity {
+			t.Fatalf("Len() = %d, 기대 %d — 지운 자리를 다시 채웠을 뿐이다", length, speedCapacity)
+		}
+	})
+	if cache.Evictions() != 0 {
+		t.Fatalf("Evictions = %d, 기대 0 — 지운 자리를 다시 채웠을 뿐이다", cache.Evictions())
 	}
 }
 
@@ -109,29 +115,43 @@ func TestHitRatioOverALongRandomTrace(t *testing.T) {
 	for position := range accesses {
 		accesses[position] = generator.IntN(5 * speedCapacity)
 	}
-	// 한 번의 부름이라 중간에 시계를 볼 수 없다 — 따로 돌려 두고 상한까지만 기다린다.
+	// 한 번의 부름이라 중간에 시계를 볼 수 없다 — 따로 돌려 두고 상한까지만 기다린다. 판정은 고루틴 안에서 잰 시간으로 한다.
 	type outcome struct {
-		ratio  float64
-		reason any
+		ratio      float64
+		elapsed    time.Duration
+		panicError string // 패닉의 글과 난 줄, 없으면 빈 글
 	}
 	finished := make(chan outcome, 1)
 	go func() {
 		var result outcome
+		started := time.Now()
 		defer func() {
-			result.reason = recover()
+			if reason := recover(); reason != nil {
+				result.panicError = panicText(reason)
+			}
 			finished <- result
 		}()
 		result.ratio = lru.HitRatio(speedCapacity, accesses)
+		result.elapsed = time.Since(started)
 	}()
+	var result outcome
 	select {
-	case result := <-finished:
-		if result.reason != nil {
-			t.Fatalf("패닉: %v", result.reason)
-		}
-		if result.ratio < 0.1 || result.ratio > 0.25 {
-			t.Fatalf("HitRatio = %v — 키 250,000개 · 용량 50,000 이면 0.2 에 조금 못 미친다", result.ratio)
-		}
+	case result = <-finished:
 	case <-time.After(stageBudget):
-		t.Fatalf("접근 %d번의 HitRatio 가 %.0f초 안에 끝나지 않았다 — 항목 수에 비례하는 연산이 섞였다", len(accesses), stageBudget.Seconds())
+		// 결과와 타이머가 함께 준비되면 select 는 아무 쪽이나 고른다 — 이미 끝난 답을 떨어뜨리지 않게 한 번 더 본다.
+		select {
+		case result = <-finished:
+		default:
+			t.Fatalf("접근 %d번의 HitRatio 가 %.0f초 안에 끝나지 않았다 — 항목 수에 비례하는 연산이 섞였다", len(accesses), stageBudget.Seconds())
+		}
+	}
+	if result.panicError != "" {
+		t.Fatal(result.panicError)
+	}
+	if result.elapsed > stageBudget {
+		t.Fatalf("접근 %d번의 HitRatio 에 %.1f초 — 상한 %.0f초. 항목 수에 비례하는 연산이 섞였다", len(accesses), result.elapsed.Seconds(), stageBudget.Seconds())
+	}
+	if result.ratio < 0.1 || result.ratio > 0.25 {
+		t.Fatalf("HitRatio = %v — 키 250,000개 · 용량 50,000 이면 0.2 에 조금 못 미친다", result.ratio)
 	}
 }
