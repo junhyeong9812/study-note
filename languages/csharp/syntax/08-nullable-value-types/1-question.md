@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★ `int?` 에게 자기가 무엇인지 물으면 (예측)
+1. ★★ `int?` 에게 자기가 무엇인지 물으면 (예측)
 
 ```csharp
 // cs08b-struct.cs
@@ -39,7 +39,7 @@ Console.WriteLine($"none.GetHashCode()       : {none.GetHashCode()}");
 - `none.ToString()` 의 **길이**는?
 - `none.Equals(null)` 과 `none.GetHashCode()` 는?
 
-### 2. ★ 한 겹이 얼마나 드나 (예측)
+2. ★ 한 겹이 얼마나 드나 (예측)
 
 ```csharp
 // cs08b-size.cs
@@ -65,7 +65,7 @@ static void Row(string name, int bare, int lifted)
 - `Guid?` 는 왜 +4 인가?
 - ★ `sizeof(int?)` 를 쓰면 어떻게 되는가 — **에러 번호**는?
 
-### 3. `Value` 를 널일 때 읽으면 (예측)
+3. `Value` 를 널일 때 읽으면 (예측)
 
 ```csharp
 // cs08b-value.cs
@@ -80,7 +80,7 @@ Console.WriteLine(none.Value);
 - 트레이스에 **몇 줄**이 찍히고 그중 BCL 프레임은 무엇인가?
 - `(int)none` 은 이것과 **같은가 다른가**?
 
-### 4. ★★★ `object` 에 넣으면 무엇이 박싱되나 (예측)
+4. ★★★ `object` 에 넣으면 무엇이 박싱되나 (예측)
 
 ```csharp
 // cs08b-box.cs
@@ -129,7 +129,7 @@ static void Warm() {
 - `(int?)boxedNone` 은 예외인가 아닌가?
 - ★★ 이 결과가 [03번](../03-boxing-and-unboxing/)의 규칙에 무엇을 하는가?
 
-### 5. ★★ `GetType()` 을 부르면 (예측)
+5. ★★ `GetType()` 을 부르면 (예측)
 
 ```csharp
 // cs08b-gettype.cs
@@ -147,7 +147,7 @@ Console.WriteLine(none.GetType());
 - 트레이스의 **마지막에서 두 번째 줄**은 무엇인가?
 - 그렇다면 「이 값이 널 허용 값 타입인가」를 **어떻게 판별하는가**?
 
-### 6. ★★★ 널이 섞인 연산과 비교 (예측)
+6. ★★★ 널이 섞인 연산과 비교 (예측)
 
 ```csharp
 // cs08b-lifted.cs
@@ -193,7 +193,7 @@ static string Fmt<T>(T? v) where T : struct => v.HasValue ? v.Value.ToString()! 
 - ★★ `Comparer<int?>.Default.Compare(null, 1)` 은 무엇이고, 그것이 **위 결과와 모순인가**?
 - `bool?` 의 `&`·`|` 다섯 줄은?
 
-### 7. 값을 꺼내는 방법들 (경계)
+7. 값을 꺼내는 방법들 (경계)
 
 ```csharp
 // cs08b-form.cs
@@ -233,7 +233,7 @@ Console.WriteLine($"Nullable.GetUnderlyingType(typeof(int?)) = {Nullable.GetUnde
 - `(int)x` 가 `x.Value` 보다 **안전한가**?
 - `int?[3]` 의 원소 기본값은 — `int[3]` 과 무엇이 다른가?
 
-### 8. ★★ IL 은 무엇이라고 적어 놓았나 (왜)
+8. ★★ IL 은 무엇이라고 적어 놓았나 (왜)
 
 ```csharp
 // cs08b-il.cs
@@ -256,7 +256,7 @@ public static class Probe {
 - `LiftedAdd` 는 `Value` 를 쓰는가 `GetValueOrDefault` 를 쓰는가 — **왜**인가?
 - `IsNull`(`a == null`)은 **참조 비교인가**?
 
-### 9. 못 쓰는 자리 (경계)
+9. 못 쓰는 자리 (경계)
 
 ```csharp
 // cs08b-forbid.cs
@@ -273,21 +273,21 @@ Console.WriteLine($"{plain} {nested.HasValue} {refType.HasValue}");
 - ★★★ 첫 줄이 [06번](../06-nullable-reference-types/)의 같은 실수와 **심각도가 어떻게 다른가** — **왜**인가?
 - `int??` 라고 쓰면 어떻게 되는가 — `Nullable<int?>` 와 **같은 진단인가**?
 
-### 10. 무엇을 고르나 (경계)
+10. 무엇을 고르나 (경계)
 
 - 「0 과 없음을 구분한다」 말고 `T?` 를 쓰는 **다른 이유**가 있는가?
 - 센티널 값(`-1`)을 쓰는 것과 견주면 **무엇을 잃고 무엇을 얻는가**?
 - 비교가 걸리는 자리에서는 **무엇을 먼저 해야** 하는가?
 - `double?` 에는 왜 대안이 하나 더 있는가 — 그 대안의 함정은?
 
-### 11. ★★ 06 · 07 과 잇기 (연결)
+11. ★★ 06 · 07 과 잇기 (연결)
 
 - `string?` 과 `int?` 중 **런타임에 타입이 생기는 쪽**은?
 - 같은 실수(`int x = maybe;` / `string s = maybeStr;`)의 **심각도가 왜 달라지는가**?
 - [07번](../07-null-operators/)의 `arr?.Length < 2` 가 **여기 어느 규칙**으로 설명되는가?
 - `?.` 가 값 타입 멤버에서 만드는 것이 **정확히 무엇**인가?
 
-### 12. Java 와 잇기 (연결)
+12. Java 와 잇기 (연결)
 
 - Java 의 `Integer` 와 C# 의 `int?` 가 **메모리에서 어떻게 다른가**?
 - 널인 채로 꺼내면 **각각 무슨 예외**인가?

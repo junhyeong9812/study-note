@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `<template>` 안에 `<script>`·`<img>`·`<style>`·`<p>` 를 넣으면 (예측)
+1. `<template>` 안에 `<script>`·`<img>`·`<style>`·`<p>` 를 넣으면 (예측)
 
 ```html
 <!-- html09b-template-inert.html -->
@@ -55,7 +55,7 @@ window.__끝 = function () {
 - `틀.content.ownerDocument === document` 는 무엇인가? **그 답이 이 문항의 핵심**이다.
 - **서버 요청 로그에 `?in` 이 나오는가?**
 
-### 2. 그 `<template>` 이 `--dump-dom` 에 어떻게 보이나 (예측)
+2. 그 `<template>` 이 `--dump-dom` 에 어떻게 보이나 (예측)
 
 ```html
 <!-- html09b-template-tree.html -->
@@ -78,7 +78,7 @@ window.__끝 = function () {
 - 표 **안의** `<template>` 안에 쓴 `<tr><td>` 는 어떻게 되는가?
 - 1번의 `querySelectorAll` 결과와 여기 덤프가 어긋난다 — 무엇이 다른가?
 
-### 3. `shadowrootmode` 를 세 가지로 주면 (예측)
+3. `shadowrootmode` 를 세 가지로 주면 (예측)
 
 ```html
 <!-- html09b-dsd-tree.html -->
@@ -112,7 +112,7 @@ window.__끝 = function () {
 - **그림자 안의 `<p>` 가 덤프에 보이는가?**
 - 콘솔에 무엇이 나는가?
 
-### 4. 그림자를 글자로 다시 뽑으면 (예측)
+4. 그림자를 글자로 다시 뽑으면 (예측)
 
 ```html
 <!-- html09b-dsd-probe.html -->
@@ -163,7 +163,7 @@ window.__끝 = function () {
 - `getHTML({serializableShadowRoots: true})` 에는 보이는가? **`my-ser` 와 달라지는가?**
 - 왜 기본값이 「안 보임」인가?
 
-### 5. 슬롯 셋을 두고 하나만 채우면 (예측)
+5. 슬롯 셋을 두고 하나만 채우면 (예측)
 
 ```html
 <!-- html09b-slot.html -->
@@ -223,7 +223,7 @@ window.__끝 = function () {
 - `호스트.textContent` 와 `호스트.innerText` 가 달라지는가? 어떻게 달라지는가?
 - **기본 내용이 진짜 그려진 칸**은 어느 것인가? 그것을 무엇으로 쟀겠는가?
 
-### 6. `define` 보다 먼저 파서가 만든 요소는 (예측)
+6. `define` 보다 먼저 파서가 만든 요소는 (예측)
 
 ```html
 <!-- html09b-custom.html -->
@@ -267,25 +267,25 @@ window.__끝 = function () {
 - `define` 후 `#먼저` 의 `constructor.name` 은?
 - `constructor` 안에서 읽은 `this.id` 가 두 번 다 값이 있는가?
 
-### 7. `<template>` 안은 왜 안 사나 (왜)
+7. `<template>` 안은 왜 안 사나 (왜)
 
 - 「숨겼다」와 「안 산다」가 무엇이 다른가?
 - 스크립트가 안 돌고 자원을 안 받는 **한 줄짜리 이유**를 대라.
 - 그 이유를 프로브의 어느 줄로 확인했는가?
 
-### 8. 「안 보인다」의 세 가지 (경계)
+8. 「안 보인다」의 세 가지 (경계)
 
 - `<template>` 안의 `<p>` · 그림자 안의 `<p>` · `display: none` 인 `<p>` — 셋을 **덤프 / `querySelectorAll` / 화면** 세 칸으로 갈라라.
 - 「`--dump-dom` 에 없다」가 「문서에 없다」를 뜻하는 경우와 안 뜻하는 경우를 대라.
 - 이 주제에서 창 ①이 **통째로 사각지대**가 되는 자리는 어디인가?
 
-### 9. `<slot>` 의 기본 내용이 안 나오는 이유 (경계)
+9. `<slot>` 의 기본 내용이 안 나오는 이유 (경계)
 
 - 기본 내용이 나오는 조건을 한 문장으로 대라.
 - 이름 없는 칸에서 기본 내용이 잘 안 나오는 이유는?
 - 그것을 `innerText` 로 확인할 수 있는가? 없다면 무엇으로 재야 하는가?
 
-### 10. 마크업과 API 의 경계 (연결)
+10. 마크업과 API 의 경계 (연결)
 
 - `attachShadow`·`::part`·이벤트 재타깃팅의 정본은 어느 갈래의 몇 번인가?
 - 커스텀 요소 수명주기(`attributeChangedCallback` 등)의 정본은?

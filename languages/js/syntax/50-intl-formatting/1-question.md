@@ -10,7 +10,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 이 런타임은 어떤 로케일 데이터를 싣고 있나 (예측) ★★
+1. 이 런타임은 어떤 로케일 데이터를 싣고 있나 (예측) ★★
 
 ```js
 // js48b-50a-locale-data.js
@@ -57,7 +57,7 @@ echo "--- Chrome 151"; "${E[@]}" ./js48b-browser.sh js48b-50a-locale-data.js || 
 - ★★★ `[3]` 에서 `zz-ZZ` · `de-ZZ` · `x-nope` 는 각각 무엇이 되나?
 - ★ `[4]` 두 줄을 보고 small-icu 인지 full-icu 인지 말할 수 있나?
 
-### 2. 포맷 격자 (예측) ★★★ 이 주제의 축
+2. 포맷 격자 (예측) ★★★ 이 주제의 축
 
 ```js
 // js48b-50b-format-cells.js
@@ -155,7 +155,7 @@ paste <(printf '%s\n' "$a") <(printf '%s\n' "$b") <(printf '%s\n' "$c") | awk -F
 - ★★ `NumberFormat` 여섯 행 · `compact` 네 행의 글자는?
 - ★★ `sort()` · `Collator de` · `Collator sv` 세 행의 순서는?
 
-### 3. 포맷 결과와 손으로 친 문자열 (예측) ★★★
+3. 포맷 결과와 손으로 친 문자열 (예측) ★★★
 
 ```js
 // js48b-50c-lookalike-space.js
@@ -186,7 +186,7 @@ for (const p of time.formatRangeToParts(T, T2)) {
 - ★★★ node 20 에서 `[1]`\~`[3]` 의 `=== typed` 와 `every \s -> U+0020, ===` 는 각각? Chrome 151 에서는?
 - ★★ `[4]` 에서 literal 조각 넷의 코드 포인트는?
 
-### 4. 손으로 만든 천 단위 구분 (예측) ★★
+4. 손으로 만든 천 단위 구분 (예측) ★★
 
 ```js
 // js48b-50d-hand-format.js
@@ -218,7 +218,7 @@ console.log("rows where by hand and en-US differ: " + differ + " / " + rows.leng
 - ★★ 여덟 행에서 `by hand` 열과 `en-US` 열이 달라지는 행은? 마지막 줄의 수는?
 - ★ `en-IN` 열의 `12345678.9` 는?
 
-### 5. 인자 없는 호출과 환경 (예측) ★★
+5. 인자 없는 호출과 환경 (예측) ★★
 
 ```js
 // js48b-50e-default-locale.js
@@ -266,7 +266,7 @@ done
 - ★★ `LANG` 네 줄의 `locale` · `toLocaleString` · `sort` 열은? `LC_ALL=C.UTF-8` 줄은?
 - ★ `TZ` 두 줄의 마지막 열은? node 20 과 Chrome 은 어느 열에서 갈리나?
 
-### 6. 거절되는 인자 (예측) ★
+6. 거절되는 인자 (예측) ★
 
 ```js
 // js48b-50f-rejected-options.js
@@ -294,23 +294,23 @@ run('RelativeTimeFormat("en").format(1, "fortnight")', () => new Intl.RelativeTi
 
 - ★ 열 줄 각각 예외가 나는가? 난다면 **이름**은? (문구는 판마다 다를 수 있다 — 이름만 적어도 된다)
 
-### 7. 층을 가른다 (경계) ★★★
+7. 층을 가른다 (경계) ★★★
 
 - ★★★ 2번 격자의 한 칸(예 — `currency de-DE EUR`)에서 **ECMA-402 가 정하는 것**과 **데이터 판이 정하는 것**을 갈라라. 이 문서가 ECMA-402 에 대해 「보장」이라고 쓰지 않는 이유는?
 
-### 8. 같은 ICU 인데 두 메서드가 달라졌다 (왜) ★★
+8. 같은 ICU 인데 두 메서드가 달라졌다 (왜) ★★
 
 - ★★ node 에서 같은 포맷터의 `format()` 은 U+0020, `formatRange()` 는 U+202F 를 냈다. 이 차이를 **데이터가 아니라 그 위층**의 것으로 읽는 근거는 무엇인가? 그 읽기의 한계는?
 
-### 9. 비교 함수 없는 `sort()` (왜) ★★
+9. 비교 함수 없는 `sort()` (왜) ★★
 
 - ★★ 비교 함수 없는 `sort()` 에서 `ä` 가 `z` 뒤로 가는 이유를 ECMA-262 의 비교 연산으로 설명하라. `Collator sv` 가 우연히 같은 순서를 낸 것은 왜 우연인가?
 
-### 10. 포맷 결과를 테스트에 박는다 (연결) ★★
+10. 포맷 결과를 테스트에 박는다 (연결) ★★
 
 - ★★ 스냅샷 테스트에 `formatRange` 결과를 문자열로 박았다. node 를 올리거나 브라우저에서 돌릴 때 무엇이 깨질 수 있나(3번 · 2번)? 무엇으로 비교해야 판이 올라도 덜 깨지나?
 
-### 11. 시각과 글자 (연결) ★
+11. 시각과 글자 (연결) ★
 
 - ★ 49번의 `Date` 와 견주어, `new Date(T).toLocaleString()`(5번)은 **무엇을** 환경에서 읽나? 서버 로그에 쓸 시각은 무엇으로 적어야 하나?
 

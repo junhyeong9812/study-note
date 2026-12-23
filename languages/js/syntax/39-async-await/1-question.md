@@ -11,7 +11,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 네 가지 반환 모양과 한 번의 호출 (예측) ★★★ 이 주제의 축
+1. 네 가지 반환 모양과 한 번의 호출 (예측) ★★★ 이 주제의 축
 
 ```js
 // js36b-39a-async-basics.js
@@ -74,12 +74,12 @@ const log = (s) => console.log(s);
 - ★★★ `[1]` 네 행 각각 — `returned`/`threw`? 무엇을 돌려줬나? `inner` 와 같은 객체인가? 결국 무엇으로 확정되나?
 - ★★★ `[2]` 의 한 줄은?
 
-### 2. `await` 와 `return` 의 틱 (예측) ★★★
+2. `await` 와 `return` 의 틱 (예측) ★★★
 
 - ★★★ 1번 소스의 `[3]` — 여섯 행 각각의 `@k` 는?
 - ★★ `await 1` 행에서 `caller's next line` 과 `after await` 중 무엇이 먼저 찍히나?
 
-### 3. 작업 둘을 기다리는 네 가지 (예측) ★★★
+3. 작업 둘을 기다리는 네 가지 (예측) ★★★
 
 ```js
 // js36b-39b-seq-vs-par.js
@@ -110,7 +110,7 @@ const run = async (label, body) => {
 - ★★★ 네 행 각각의 로그 순서와 `b started before a ended` 는?
 - ★★ 결과 배열이 다른 행이 있나?
 
-### 4. 먼저 부르고 차례로 기다리는데 뒤의 것이 먼저 거부되면 (예측) ★★★
+4. 먼저 부르고 차례로 기다리는데 뒤의 것이 먼저 거부되면 (예측) ★★★
 
 ```js
 // js36b-39-h-early-reject.js
@@ -161,7 +161,7 @@ echo "rows where node18 gives the same two answers as node20: $same / 2"
 - ★★★ `one-by-one` 과 `all` 각각 — 훅이 있을 때의 한 줄과 훅이 없을 때의 종료 코드는?
 - ★ 마지막 줄의 `N / 2` 는?
 
-### 5. `forEach` · `for…of` · `Promise.all(map)` (예측) ★★★
+5. `forEach` · `for…of` · `Promise.all(map)` (예측) ★★★
 
 ```js
 // js36b-39d-foreach.js
@@ -192,7 +192,7 @@ const items = ["x", "y", "z"];
 
 - ★★★ 세 행 각각에서 `-- line after …` 는 어디쯤 찍히나? `forEach` 는 무엇을 돌려주나?
 
-### 6. `try` 안에서 `return p` 와 `return await p` (예측) ★★★
+6. `try` 안에서 `return p` 와 `return await p` (예측) ★★★
 
 ```js
 // js36b-39e-return-await.js
@@ -220,29 +220,29 @@ const variants = [
 
 - ★★★ 두 변형 각각 — `catch ran` 이 찍히나? `finally ran` 은 `caller: call returned` 보다 먼저인가? 호출자는 무엇을 받나?
 
-### 7. 최상위 `await` 는 어디서 되나 (경계) ★★
+7. 최상위 `await` 는 어디서 되나 (경계) ★★
 
 - ★★ 같은 글자를 `.mjs` 파일로 · `--input-type=module` 의 표준 입력으로 · `--input-type=commonjs` 의 표준 입력으로 주면 각각 어떻게 되나? CommonJS 판의 표준 출력은 몇 줄인가?
 - ★ 그래서 기준은 확장자인가, 「모듈 코드인가」인가? 그 판정은 누구의 몫인가?
 
-### 8. `async` 함수와 제너레이터 + 러너 (연결) ★★
+8. `async` 함수와 제너레이터 + 러너 (연결) ★★
 
 - ★★ 20번의 `yield` 와 이 주제의 `await` 는 무엇이 대응하나? 거부는 러너에서 무엇으로 바뀌나?
 - ★★ 옆에서 도는 다른 마이크로태스크와 섞인 **줄 순서까지** 같았나? 명세의 `Await` 와 러너의 한 줄은 어떤 두 걸음이 같은가?
 
-### 9. 파이썬 코루틴 · Rust `Future` 와 (연결) ★★
+9. 파이썬 코루틴 · Rust `Future` 와 (연결) ★★
 
 - ★★ 파이썬 `async def` 함수를 부르기만 하면 본문이 도나? JS 는?
 - ★ 그 차이가 4번의 함정과 어떻게 이어지나?
 - ★ Rust `Future` 는 어느 쪽에 가깝나 — 이 문서는 그것을 돌렸나?
 
-### 10. `Await` 의 세 걸음 (왜) ★★★
+10. `Await` 의 세 걸음 (왜) ★★★
 
 - ★★★ 명세의 `Await(arg)` 가 하는 세 걸음은?
 - ★★ 그래서 값이 이미 있어도 쉬는 이유는? thenable 이 한 틱 더 드는 이유는?
 - ★★ `try` 안의 `return p` 가 `catch` 를 건너뛰는 것은 32번의 어느 규칙과 같은가?
 
-### 11. 순차 대 병렬 — 무엇을 근거로 말하나 (경계) ★★
+11. 순차 대 병렬 — 무엇을 근거로 말하나 (경계) ★★
 
 - ★★ 3번의 `true` 를 만든 것은 `Promise.all` 인가, 다른 무엇인가?
 - ★ 이 문서가 「병렬이 빠르다」를 쓰지 않는 이유는? 연혁 문서의 그림은 가로 길이에 대해 스스로 무엇이라 적나?

@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 네 자리에서 각각 몇 개가 보이나 (예측)
+1. 네 자리에서 각각 몇 개가 보이나 (예측)
 
 ```java
 // zoo/Animal.java
@@ -25,13 +25,13 @@ public class Animal {
 - ③은 상속했는데 `pkg` 가 보이는가?
 - `javap -p zoo.Animal` 에서 package-private 필드는 어떻게 표시되는가?
 
-### 2. 기본값은 무엇인가 (왜)
+2. 기본값은 무엇인가 (왜)
 
 - 제어자를 안 쓰면 어느 수준인가?
 - "안 쓰면 닫힘"이라는 직관이 왜 틀린가?
 - 이 오해가 **테스트 코드에서 특히 안 드러나는** 이유는 무엇인가?
 
-### 3. ★ `protected` 의 진짜 경계 (경계)
+3. ★ `protected` 의 진짜 경계 (경계)
 
 ```java
 package farm;
@@ -50,7 +50,7 @@ class Puppy extends Dog { }
 - JLS 가 정한 조건을 한 문장으로 말하면 무엇인가?
 - `Cat extends Animal` 이 `Dog` 의 `prot` 을 읽으려 하면 어떻게 되는가?
 
-### 4. 그 규칙이 막아 버리는 코드 (예측)
+4. 그 규칙이 막아 버리는 코드 (예측)
 
 ```java
 package farm;
@@ -67,7 +67,7 @@ public class Dog extends zoo.Animal {
 - 그래서 `equals`·복사 생성자·`compareTo` 에서 `protected` **필드**를 쓸 수 있는가?
 - `Object.clone()` 이 `protected` 인데도 쓸 수 있게 되는 관용구는 무엇인가?
 
-### 5. `private` 의 경계는 어디인가 (예측)
+5. `private` 의 경계는 어디인가 (예측)
 
 ```java
 class Vault {
@@ -87,14 +87,14 @@ public class Ex {
 - 두 경우를 가르는 기준은 파일인가 클래스인가 nest 인가?
 - `javap -v -p` 로 그 관계를 확인하려면 어느 속성을 보는가?
 
-### 6. 어디에 붙일 수 있나 (경계)
+6. 어디에 붙일 수 있나 (경계)
 
 - 최상위 클래스에 `private` 을 붙이면?
 - 최상위 클래스에 `protected` 를 붙이면?
 - 인터페이스 멤버에 `protected` 를 붙이면?
 - 인터페이스 메서드를 구현하면서 제어자를 안 쓰면?
 
-### 7. `public` 메서드가 감춰진 타입을 반환한다 (예측)
+7. `public` 메서드가 감춰진 타입을 반환한다 (예측)
 
 ```java
 // zoo/Secret.java   package-private 클래스
@@ -111,24 +111,24 @@ public class Gate { public static Secret open() { return new Secret(); } }
 - `s.value` 는?
 - 이 상황을 한 줄로 요약하면, 그리고 방어는 무엇인가?
 
-### 8. `protected` 와 `static` (경계)
+8. `protected` 와 `static` (경계)
 
 - 다른 패키지의 하위 클래스에서 상위의 `protected static` 메서드를 부를 수 있는가?
 - 3번의 수신자 타입 규칙이 왜 여기에는 적용되지 않는가?
 
-### 9. `private` 은 보안인가 (왜)
+9. `private` 은 보안인가 (왜)
 
 - 리플렉션으로 `private` 필드를 읽을 수 있는가?
 - 그렇다면 `private` 은 무엇을 위한 도구인가?
 - Java 11 이전에는 중첩 클래스의 `private` 접근에 무엇이 끼어 있었는가?
 
-### 10. 설계 순서 (연결)
+10. 설계 순서 (연결)
 
 - 새 멤버를 만들 때 어느 수준에서 시작하는가, 왜인가?
 - `protected` **필드**와 `protected` **메서드** 중 무엇을 고르고 왜인가?
 - "하위 클래스만 보게 하고 싶다"는 Java 로 표현되는가?
 
-### 11. 정본 경계 (연결)
+11. 정본 경계 (연결)
 
 - 정보 은닉이 **왜** 필요한가는 어느 문서가 정본인가?
 - 그 문서가 다루는 언어에서는 이 주제의 규칙들이 왜 성립하지 않는가?

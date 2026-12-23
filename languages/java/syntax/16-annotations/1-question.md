@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 세 `@Retention` 은 각각 어디까지 살아남는가 (예측)
+1. 세 `@Retention` 은 각각 어디까지 살아남는가 (예측)
 
 ```java
 @Retention(RetentionPolicy.SOURCE)  @Target(ElementType.TYPE) @interface KeepInSource { String value() default "s"; }
@@ -20,7 +20,7 @@ static class Three {}
 - `javap -v` 로 `Three.class` 를 열면 어느 속성에 무엇이 들어 있는가?
 - `KeepInSource` 라는 이름이 클래스 파일에 남아 있는가?
 
-### 2. `@Retention` 을 안 적으면 무슨 일이 생기나 (예측)
+2. `@Retention` 을 안 적으면 무슨 일이 생기나 (예측)
 
 ```java
 @interface NoMeta { String value() default "d"; }     // @Retention 도 @Target 도 없다
@@ -37,7 +37,7 @@ static class C {
 - `@Target` 을 안 적었는데 여섯 자리에 다 붙는가?
 - 이 조합이 "조용한 실패"가 되는 이유는 무엇인가?
 
-### 3. `@Target` 이 막는 것 (예측)
+3. `@Target` 이 막는 것 (예측)
 
 ```java
 @Target(ElementType.METHOD) @Retention(RetentionPolicy.RUNTIME)
@@ -52,7 +52,7 @@ static class Ok { @MethodOnly void m() {}         // (B)
 - 그 메시지가 JDK 17 과 21 에서 같은가?
 - `ElementType` 에는 몇 개의 상수가 있고, 그중 Java 5 이후에 추가된 것은 무엇인가?
 
-### 4. 애너테이션 원소로 쓸 수 있는 타입 (예측)
+4. 애너테이션 원소로 쓸 수 있는 타입 (예측)
 
 ```java
 @interface Bad {
@@ -67,7 +67,7 @@ static class Ok { @MethodOnly void m() {}         // (B)
 - 쓸 수 있는 타입을 전부 나열하면 무엇인가?
 - 왜 그 목록으로 제한되는가?
 
-### 5. 애너테이션 선언에서 안 되는 것들 (예측)
+5. 애너테이션 선언에서 안 되는 것들 (예측)
 
 ```java
 @interface Need    { String value(); int order(); }   @Need("x") class A {}   // (A)
@@ -83,7 +83,7 @@ static class Ok { @MethodOnly void m() {}         // (B)
 - 애너테이션은 무엇을 상속하는가? 그것을 어떻게 확인하는가?
 - "값 없음"을 표현하려면 `null` 대신 무엇을 쓰는가?
 
-### 6. `@Repeatable` 을 두 번 붙이면 런타임에 무엇으로 보이나 (예측)
+6. `@Repeatable` 을 두 번 붙이면 런타임에 무엇으로 보이나 (예측)
 
 ```java
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) @Repeatable(Roles.class)
@@ -99,7 +99,7 @@ static class Ok { @MethodOnly void m() {}         // (B)
 - `Once` 에 대해서는 같은 셋이 각각 무엇인가?
 - 읽는 코드는 어느 API 를 써야 개수에 상관없이 동작하는가?
 
-### 7. `@Inherited` 는 어디까지 도는가 (경계)
+7. `@Inherited` 는 어디까지 도는가 (경계)
 
 ```java
 @Retention(RetentionPolicy.RUNTIME) @Inherited @interface Inheritable { String value(); }
@@ -117,7 +117,7 @@ static class FromInterface implements I {}
 - `FromInterface.class.getAnnotation(Inh.class)` 는 무엇인가? 왜인가?
 - `@Inherited` 를 메서드에 붙인 애너테이션에 달면 어떻게 되는가?
 
-### 8. 지역 변수에 붙인 런타임 애너테이션은 읽히는가 (예측)
+8. 지역 변수에 붙인 런타임 애너테이션은 읽히는가 (예측)
 
 ```java
 @Retention(RetentionPolicy.RUNTIME)
@@ -133,7 +133,7 @@ static class FromInterface implements I {}
 - `@Target(TYPE_USE)` 로 선언한 애너테이션을 지역 변수 **타입**에 붙이면 어떻게 달라지는가?
 - 파라미터 이름이 `a` 로 나오려면 무엇이 필요한가?
 
-### 9. `getAnnotation()` 이 돌려준 객체의 정체 (예측)
+9. `getAnnotation()` 이 돌려준 객체의 정체 (예측)
 
 ```java
 KeepAtRuntime k = Three.class.getAnnotation(KeepAtRuntime.class);
@@ -143,26 +143,26 @@ KeepAtRuntime k = Three.class.getAnnotation(KeepAtRuntime.class);
 - 같은 조회를 두 번 하면 `==` 가 참인가? 그것을 믿어도 되는가?
 - 두 애너테이션 인스턴스의 `equals` 는 무엇을 비교하는가?
 
-### 10. 표준 애너테이션들의 `@Retention` (예측)
+10. 표준 애너테이션들의 `@Retention` (예측)
 
 - `@Override`·`@Deprecated`·`@SuppressWarnings`·`@SafeVarargs`·`@FunctionalInterface` 의 `@Retention` 은 각각 무엇인가?
 - `@SuppressWarnings` 의 `@Target` 은 무엇인가? 왜 그런가?
 - 메타 애너테이션 다섯의 `@Retention`·`@Target` 은 무엇인가?
 
-### 11. 애너테이션의 `toString()` 을 믿어도 되는가 (경계)
+11. 애너테이션의 `toString()` 을 믿어도 되는가 (경계)
 
 - 같은 애너테이션을 JDK 17·21·25 에서 `toString()` 하면 결과가 같은가?
 - 무엇이 달라졌는가?
 - 그래서 로그·테스트에서 무엇을 하면 안 되는가?
 
-### 12. 무엇을 골라야 하나 (연결)
+12. 무엇을 골라야 하나 (연결)
 
 - 프레임워크가 리플렉션으로 읽을 애너테이션에는 어떤 `@Retention` 을 주는가?
 - 애너테이션 프로세서만 읽으면 되는 것은?
 - 바이트코드 분석기만 읽으면 되는 것은?
 - 애너테이션에 "런타임에 바뀌는 값"을 담을 수 있는가? 없다면 왜인가?
 
-### 13. 다른 주제와 잇기 (연결)
+13. 다른 주제와 잇기 (연결)
 
 - 애너테이션이 **제네릭이 될 수 없는** 이유는 어느 주제와 이어지는가?
 - 클래스 파일에 "지워지는 것"과 "속성으로 남는 것"이라는 구조를 공유하는 주제는 무엇인가?

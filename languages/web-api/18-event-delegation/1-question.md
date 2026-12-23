@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 직접 등록과 위임에 나중에 더한 항목 (예측)
+1. 직접 등록과 위임에 나중에 더한 항목 (예측)
 
 ```js
 // wa16b-18-q1.js
@@ -22,7 +22,7 @@ for (const b of 목록.querySelectorAll('.지움')) b.addEventListener('click', 
 - `e.target` 은 `li` 인가 `button` 인가 다른 것인가?
 - 위임이 나중에 더한 항목을 받는 이유를 **경로**로 설명하라.
 
-### 2. 목록의 안쪽 여백을 누르면 (예측)
+2. 목록의 안쪽 여백을 누르면 (예측)
 
 ```js
 // wa16b-18-q2.js
@@ -41,7 +41,7 @@ for (const b of 목록.querySelectorAll('.지움')) b.addEventListener('click', 
 - `closest()` 가 **어디까지** 올라갔는가?
 - 이 결과는 `closest()` 의 오작동인가 정의대로인가?
 
-### 3. `pointer-events: none` 을 두 자리에 주면 (예측)
+3. `pointer-events: none` 을 두 자리에 주면 (예측)
 
 ```js
 // wa16b-18-q3.js
@@ -56,7 +56,7 @@ for (const b of 목록.querySelectorAll('.지움')) b.addEventListener('click', 
 - 두 결과가 달라지는 이유는 무엇인가?
 - 「비활성 항목을 `pointer-events: none` 으로 막는다」의 함정은?
 
-### 4. 그림자 안의 × 를 누르면 (예측)
+4. 그림자 안의 × 를 누르면 (예측)
 
 ```js
 // wa16b-18-q4.js
@@ -78,7 +78,7 @@ for (const b of 목록.querySelectorAll('.지움')) b.addEventListener('click', 
 - 그림자 안의 `span.표` 에서 `closest('.지움')` · `closest('#열린')` · `closest('#목록')` 을 부르면?
 - `closed` 에서 바깥의 위임 리스너가 「무엇을 눌렀나」를 되찾을 방법이 있는가?
 
-### 5. `focus` 를 위임하면 (예측)
+5. `focus` 를 위임하면 (예측)
 
 ```js
 // wa16b-18-q5.js
@@ -93,7 +93,7 @@ for (const b of 목록.querySelectorAll('.지움')) b.addEventListener('click', 
 - 세 리스너 각각 불리나? 불리면 무엇을 찾나?
 - 셋이 달라지는 이유를 [16번 주제](../16-event-propagation-phases/1-question.md)의 격자로 설명하라.
 
-### 6. `mouseenter` 와 `mouseover` 를 위임하면 (예측)
+6. `mouseenter` 와 `mouseover` 를 위임하면 (예측)
 
 ```js
 // wa16b-18-q6.js
@@ -113,31 +113,31 @@ for (const b of 목록.querySelectorAll('.지움')) b.addEventListener('click', 
 - `로그2` 에 같은 항목이 여러 번 들어가는 이유는?
 - `로그3` 의 가드가 보는 `relatedTarget` 은 무엇인가?
 
-### 7. 위임이 성립하는 조건 (왜)
+7. 위임이 성립하는 조건 (왜)
 
 - 위임 리스너가 자손의 이벤트를 받으려면 **이벤트가 무엇을 해야** 하나?
 - 그 조건이 **깨지는 자리**를 넷 대라.
 - 각 자리의 처방을 한 줄씩 적어라.
 
-### 8. `stopPropagation` 한 자손 (경계)
+8. `stopPropagation` 한 자손 (경계)
 
 - 자손이 `stopPropagation()` 을 부르면 그 자손의 직접 리스너와 위임 리스너는 각각 불리나?
 - [17번 주제](../17-stoppropagation-vs-preventdefault/1-question.md)의 격자에서 어느 칸이 바뀐 것인가?
 - 자손 쪽이 원래 하려던 일이 「기본 동작을 막기」였다면 무엇을 불렀어야 했나?
 
-### 9. `closest()` 와 `contains()` 의 한 줄 가드 (왜)
+9. `closest()` 와 `contains()` 의 한 줄 가드 (왜)
 
 - `closest()` 는 명세상 어디서부터 어디까지 보나? **멈출 자리를 줄 수 있나**?
 - 가드가 없으면 어떤 사고가 **예외 없이** 나나?
 - `matches()` · `closest()` · `querySelector()` 는 각각 어느 쪽을 보나?
 
-### 10. 위임을 안 쓰는 편이 나은 자리 (경계)
+10. 위임을 안 쓰는 편이 나은 자리 (경계)
 
 - 위임이 **이득이 없는** 경우를 대라.
 - 위임 조상 안에 그림자 컴포넌트가 있을 때 **컴포넌트 쪽**이 해야 할 일은?
 - 이 편이 **재지 않은 것**은 무엇인가?
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - [12번 주제](../12-shadow-dom/1-question.md)가 합성 이벤트로 잰 `composedPath()` 칸 수와 이 편의 진짜 클릭 칸 수가 **다른 이유**는? 빠진 칸의 **성질**은 같은가?
 - `closest()` 가 받는 인자의 문법은 CSS 갈래의 몇 번 주제가 정본인가?

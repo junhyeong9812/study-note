@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 어디에 무엇이 있나 (예측)
+1. 어디에 무엇이 있나 (예측)
 
 ```js
 // wa36b-39-q1.js
@@ -17,7 +17,7 @@ typeof TaskController; typeof navigator.scheduling?.isInputPending;
 
 - 세 판 각각 `typeof` 는? node 의 `scheduler` 에는?
 
-### 2. 긴 작업 중의 클릭 (예측)
+2. 긴 작업 중의 클릭 (예측)
 
 ```js
 // wa36b-39-q2.js
@@ -32,7 +32,7 @@ typeof TaskController; typeof navigator.scheduling?.isInputPending;
 
 - (가)\~(다) 각각 핸들러는 언제?
 
-### 3. 양보 뒤의 순서 (예측)
+3. 양보 뒤의 순서 (예측)
 
 ```js
 // wa36b-39-q3.js
@@ -44,7 +44,7 @@ for (const x of "ABC") setTimeout(() => 적기(x), 0);          // 다른 작업
 
 - 두 양보 각각 적히는 순서는?
 
-### 4. `postTask` 우선순위 셋과 `setTimeout` (예측)
+4. `postTask` 우선순위 셋과 `setTimeout` (예측)
 
 ```js
 // wa36b-39-q4.js
@@ -56,7 +56,7 @@ for (const p of ["background", "user-visible", "user-blocking"]) scheduler.postT
 
 - 적히는 순서는?
 
-### 5. `timeRemaining()` 의 범위 (예측)
+5. `timeRemaining()` 의 범위 (예측)
 
 ```js
 // wa36b-39-q5.js
@@ -69,27 +69,27 @@ requestIdleCallback(d => 적기(d.timeRemaining()));
 
 - (가)\~(라) 각각은?
 
-### 6. `timeRemaining()` 의 상한 (왜)
+6. `timeRemaining()` 의 상한 (왜)
 
 - 한가한 페이지에서도 넘지 않는 값이 있다면 그 수는 HTML 명세의 어느 단계에서 오나? 명세가 적은 **그 수의 이유**는? 그리고 그 마감을 **더 당기는 것** 둘은?
 
-### 7. 「바쁜 페이지에서는 유휴 콜백이 안 불리다가 `timeout` 에만 불린다」 (경계)
+7. 「바쁜 페이지에서는 유휴 콜백이 안 불리다가 `timeout` 에만 불린다」 (경계)
 
 - 이 버전에서 그 문장을 시험한 조건과 결과는? 결과가 캡처마다 같았나? 그래서 `timeout` 은 무엇으로 읽어야 하나 — 어느 칸으로 가르나?
 
-### 8. `yield` 와 `setTimeout 0` 을 견주기 (경계)
+8. `yield` 와 `setTimeout 0` 을 견주기 (경계)
 
 - 문항 2 와 문항 3 을 합쳐서 — 두 양보가 **같게** 한 일이 있나, **다르게** 한 일이 있나? 다르게 한 일이 있다면 그 가운데 명세가 정한 것과 구현이 고른 것을 갈라라.
 
-### 9. 「`yield` 로 쪼개면 INP 가 줄어든다」 (경계)
+9. 「`yield` 로 쪼개면 INP 가 줄어든다」 (경계)
 
 - 이 편이 **잰 것**과 **재지 않은 것**을 갈라 답하라. 바꾼 창(「끼어들었나」)이 못 보는 것은?
 
-### 10. 취소 · 우선순위 바꾸기 · 같은 우선순위끼리 (경계)
+10. 취소 · 우선순위 바꾸기 · 같은 우선순위끼리 (경계)
 
 - `postTask` 직후 `TaskController.abort()` 하면 콜백과 약속은? `background` 로 건 일을 곧바로 `setPriority("user-blocking")` 하면? 같은 `background` 일 X(안에서 `yield`)와 뒤이어 등록한 Y 는 어느 순서인가 — 그 순서는 명세의 무엇이 정하나?
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - [JS 갈래 36번](../../js/syntax/36-event-loop-and-microtasks/1-question.md)의 「마이크로태스크로 잘게 쪼개 양보한다」가 틀린 이유를 문항 2 의 방식들과 견주어 말하라.
 - [`ops-patterns/10-scheduler`](../../../cs/ops-patterns/10-scheduler/1-question.md)의 스케줄러와 이 편의 스케줄러는 **무엇을 정하는 장치**인가 — 한 줄씩.

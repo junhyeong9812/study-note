@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 같은 칸을 양쪽에서 써 보면 (예측)
+1. 같은 칸을 양쪽에서 써 보면 (예측)
 
 ```js
 el.getAttribute('id')
@@ -18,7 +18,7 @@ el.removeAttribute('id');      // 두 창구에 각각 물으면?
 - 이 꼴에 드는 속성을 셋 더 대라.
 - 이 꼴에서 두 표면 중 무엇을 써야 하는가?
 
-### 2. 이름이 다른 둘 (예측)
+2. 이름이 다른 둘 (예측)
 
 ```js
 el.class            //  ?
@@ -32,7 +32,7 @@ label.htmlFor       //  ?
 - 이름이 달라진 이유는 무엇인가?
 - 이 꼴에 드는 것이 **둘뿐**인가?
 
-### 3. 세 칸을 나란히 두면 (예측)
+3. 세 칸을 나란히 두면 (예측)
 
 ```js
 // <input id="in" value="초기"> 를 form 안에 두고
@@ -47,7 +47,7 @@ form.reset();
 - 갈라진 뒤에 다시 이어 붙이는 방법이 있는가?
 - `value` 속성을 **반영하는** 성질은 무엇인가?
 
-### 4. 체크박스를 속성으로 켜면 (예측)
+4. 체크박스를 속성으로 켜면 (예측)
 
 ```js
 // <input id="ck" type="checkbox" checked>
@@ -61,7 +61,7 @@ ck.checked = true;  ck.removeAttribute('checked');
 - 두 번째 줄로 체크가 **켜지는가**?
 - `checked="false"` 라고 쓰면 어떻게 되는가?
 
-### 5. 같은 `href` 를 두 창구로 (예측)
+5. 같은 `href` 를 두 창구로 (예측)
 
 ```html
 <base href="https://example.org/a/b/">
@@ -79,7 +79,7 @@ lk.href = '../up.html';   // 그 뒤 속성과 프로퍼티는?
 - `lk.protocol`·`pathname`·`search`·`hash` 는 무엇을 돌려주는가?
 - 원문이 필요한 경우와 절대 URL 이 필요한 경우를 각각 하나씩 들어라.
 
-### 6. 없는 것을 물으면 (예측)
+6. 없는 것을 물으면 (예측)
 
 ```js
 const b = document.createElement('div');
@@ -94,14 +94,14 @@ b.getAttribute('data-x')    b.dataset.x
 - `if (el.getAttribute('title') === '')` 는 언제 참이 되는가?
 - 「있는지 없는지」를 물으려면 무엇을 써야 하는가?
 
-### 7. `value` 가 반영이 아닌 이유 (왜)
+7. `value` 가 반영이 아닌 이유 (왜)
 
 - 명세가 이것을 「버그」가 아니라 **설계**로 두는 이유를 사용자 입장에서 한 문장으로 적어라.
 - 명세가 그 상태에 붙인 **이름**은 무엇인가?
 - 만약 `value` 가 양방향 반영이었다면 어떤 일이 벌어지는가?
 - 같은 설계가 걸린 성질을 `value`·`checked` 말고 하나 더 들어라.
 
-### 8. 배선이 없거나 이상한 이름 (경계)
+8. 배선이 없거나 이상한 이름 (경계)
 
 ```js
 d.dataUserId                            // <div data-user-id="7">
@@ -117,7 +117,7 @@ d.setAttribute('CLASS', 'q');  d.className
 - 둘째·셋째 줄에 **에러가 없는 것**이 왜 위험한가?
 - 여섯째 줄에서 대문자가 어디로 갔는가? 그 규칙의 정본은 어느 갈래인가?
 
-### 9. 성질에만 있는 것은 어디까지 따라오나 (경계)
+9. 성질에만 있는 것은 어디까지 따라오나 (경계)
 
 ```js
 inp.value = '사용자가 친 것';  ck.click();
@@ -131,7 +131,7 @@ const c3 = document.importNode(fm, true);
 - 잃지 않는 쪽은 **구현의 친절인가 명세의 계약인가**?
 - `--dump-dom` 으로 그 문서를 찍으면 무엇이 보이는가?
 
-### 10. 다른 주제와 잇기 (연결)
+10. 다른 주제와 잇기 (연결)
 
 - [04번 주제](../04-textcontent-innerhtml-innertext/2-summary.md)의 `innerHTML` 과 이 주제의 창 ④ 가 만나는 자리를 한 문장으로 적어라.
 - [05번 주제](../05-documentfragment-and-template/2-summary.md)의 `cloneNode`·`importNode` 에 이 주제가 무엇을 덧붙였는가?

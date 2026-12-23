@@ -19,7 +19,7 @@ List<P> SRC = List.of(
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `groupingBy` 의 기본값 (예측)
+1. `groupingBy` 의 기본값 (예측)
 
 ```java
 Map<String, List<P>> g = SRC.stream().collect(Collectors.groupingBy(P::team));
@@ -30,7 +30,7 @@ Map<String, List<P>> g = SRC.stream().collect(Collectors.groupingBy(P::team));
 - `g.get("red")` 의 원소 순서는 무엇인가?
 - 1인자 `groupingBy` 는 무엇과 같은가?
 
-### 2. 키 순서를 예측하라 (예측)
+2. 키 순서를 예측하라 (예측)
 
 ```java
 List<String> keys = List.of("apple","banana","cherry","date","elderberry","fig","grape","honeydew");
@@ -43,7 +43,7 @@ keys.stream().collect(Collectors.groupingBy(s -> s)).keySet();
 - 그 "안정성"이 왜 오히려 위험한가?
 - 순서가 필요하면 무엇을 쓰는가?
 
-### 3. `partitioningBy` 가 `groupingBy` 와 다른 점 (예측)
+3. `partitioningBy` 가 `groupingBy` 와 다른 점 (예측)
 
 ```java
 SRC.stream().collect(Collectors.partitioningBy(p -> p.score() > 1000))   // (A)
@@ -56,7 +56,7 @@ SRC.stream().collect(Collectors.groupingBy(p -> p.score() > 1000))       // (B)
 - 이 차이를 보장하는 javadoc 문장은 무엇인가?
 - (A)의 결과 맵에 `put` 을 하면 어떻게 되는가?
 
-### 4. 다운스트림으로 무엇이 나오는가 (예측)
+4. 다운스트림으로 무엇이 나오는가 (예측)
 
 ```java
 groupingBy(P::team, TreeMap::new, Collectors.counting())
@@ -70,7 +70,7 @@ groupingBy(P::team, TreeMap::new, Collectors.mapping(P::name, Collectors.joining
 - 왜 `TreeMap::new` 를 넣었는가?
 - 다운스트림이 늘면 소스를 몇 번 읽는가?
 
-### 5. `maxBy` 를 다운스트림으로 (예측)
+5. `maxBy` 를 다운스트림으로 (예측)
 
 ```java
 groupingBy(P::team, TreeMap::new, Collectors.maxBy(Comparator.comparingInt(P::score)))
@@ -80,7 +80,7 @@ groupingBy(P::team, TreeMap::new, Collectors.maxBy(Comparator.comparingInt(P::sc
 - 그 값이 비어 있을 수 있는가, 왜 그런가?
 - 팀별 최고 득점자의 **이름만** 얻으려면 어떻게 고치는가?
 
-### 6. `filtering` 과 `filter` (예측)
+6. `filtering` 과 `filter` (예측)
 
 ```java
 // (A)
@@ -96,7 +96,7 @@ SRC.stream().filter(p -> p.score() >= 40)
 - 어느 쪽을 언제 쓰는가?
 - `filtering` 은 어느 버전부터인가?
 
-### 7. 2단 그룹핑 (예측)
+7. 2단 그룹핑 (예측)
 
 ```java
 groupingBy(P::team, TreeMap::new,
@@ -108,7 +108,7 @@ groupingBy(P::team, TreeMap::new,
 - 안쪽을 `partitioningBy` 로 바꾸면 무엇이 달라지는가?
 - 깊이 제한이 있는가?
 
-### 8. `teeing` (연결)
+8. `teeing` (연결)
 
 ```java
 SRC.stream().collect(Collectors.teeing(
@@ -120,7 +120,7 @@ SRC.stream().collect(Collectors.teeing(
 - 그 전에는 같은 일을 어떻게 했는가?
 - 왜 스트림을 두 번 쓸 수 없는가?
 
-### 9. 분류 함수가 `null` 을 돌려주면 (예측)
+9. 분류 함수가 `null` 을 돌려주면 (예측)
 
 ```java
 SRC.stream().collect(Collectors.groupingBy(p -> p.score() > 25 ? p.team() : null));
@@ -131,7 +131,7 @@ SRC.stream().collect(Collectors.groupingBy(p -> p.score() > 25 ? p.team() : null
 - 47번의 `toMap` `null` 값 예외와 비교하면 무엇이 다른가?
 - 방어는 무엇인가?
 
-### 10. `partitioningBy` 에 `null` 원소가 들어오면 (경계)
+10. `partitioningBy` 에 `null` 원소가 들어오면 (경계)
 
 ```java
 List<String> withNull = new ArrayList<>(List.of("a","bb")); withNull.add(null);
@@ -143,7 +143,7 @@ withNull.stream().collect(Collectors.partitioningBy(s -> s.length() > 1));
 - 술어를 `s != null && s.length() > 1` 로 바꾸면 결과는 무엇인가?
 - `groupingBy` 와 계약이 어떻게 다른가?
 
-### 11. 이 두 줄은 왜 컴파일이 안 되는가 (경계)
+11. 이 두 줄은 왜 컴파일이 안 되는가 (경계)
 
 ```java
 // (A)
@@ -158,7 +158,7 @@ System.out.println(SRC.stream().collect(
 - 둘은 같은 원인인가?
 - 각각 어떻게 고치는가?
 
-### 12. 이 코드의 버그를 찾아라 (연결)
+12. 이 코드의 버그를 찾아라 (연결)
 
 ```java
 Map<String, List<P>> byTeam = SRC.stream().collect(Collectors.groupingBy(P::team));

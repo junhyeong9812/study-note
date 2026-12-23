@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 구조 셋 × 사건 셋 × 빌더 둘 (예측)
+1. ★★★ 구조 셋 × 사건 셋 × 빌더 둘 (예측)
 
 ```kotlin
 // grid53.kt
@@ -115,7 +115,7 @@ fun main() {
 
 - 컴파일은 조용한가? 열여덟 행의 A·B·C · `caller saw` · `handler saw` · `A steps then` 은? 마지막 두 줄의 `N / M` 은?
 
-### 2. ★★★ 취소 뒤에 몇 걸음 (예측)
+2. ★★★ 취소 뒤에 몇 걸음 (예측)
 
 ```kotlin
 // swallow53.kt
@@ -154,7 +154,7 @@ fun main() {
 
 - 네 줄의 `steps after cancel` 과 `job.isCancelled` 는?
 
-### 3. ★★ 다섯 가지 루프 (예측)
+3. ★★ 다섯 가지 루프 (예측)
 
 ```kotlin
 // coop53.kt
@@ -197,7 +197,7 @@ fun main() {
 
 - 다섯 줄의 `steps` · 끝난 모양 · `isCancelled` 는?
 
-### 4. ★★ 정리 코드와 시간 제한 (예측)
+4. ★★ 정리 코드와 시간 제한 (예측)
 
 ```kotlin
 // final53.kt
@@ -254,7 +254,7 @@ fun main() = runBlocking {
 
 - 컴파일러는 무엇이라도 말하나? 다섯 줄의 로그는 무엇인가?
 
-### 5. ★ 셋 중 하나가 실패하는 적재 (예측)
+5. ★ 셋 중 하나가 실패하는 적재 (예측)
 
 ```kotlin
 // form53.kt
@@ -308,23 +308,23 @@ fun main() = runBlocking {
 
 - 다섯 줄의 출력은 무엇인가?
 
-### 6. `supervisorScope` 의 `async` 실패는 어디로 갔나 (왜)
+6. `supervisorScope` 의 `async` 실패는 어디로 갔나 (왜)
 
 - 1번의 `supervisorScope · one raises · async` 행에서 호출자도 핸들러도 예외를 못 봤다. 예외는 어디에 있고, 누가 꺼내야 하나?
 
-### 7. `launch(SupervisorJob())` 의 두 가지 불일치 (왜)
+7. `launch(SupervisorJob())` 의 두 가지 불일치 (왜)
 
 - 1번에서 이 구조가 `supervisorScope` 와 달라진 칸들을 **두 가지 성질**로 설명하면? 1.10.2 로 같은 격자를 돌리면 무엇이 같고 무엇이 다른가?
 
-### 8. 취소는 실패인가 (경계)
+8. 취소는 실패인가 (경계)
 
 - 1번의 `one child cancelled` 여섯 행에서 형제와 호출자는 어떻게 됐나? `coroutineScope` 가 이 사건을 「실패」로 치지 않는 것은 누구의 약속인가(언어인가 라이브러리인가)?
 
-### 9. Python 52 의 격자와 한 쌍으로 (연결)
+9. Python 52 의 격자와 한 쌍으로 (연결)
 
 - [Python 52번](../../../python/syntax/52-asyncio-concurrency-structure/)의 `gather`·`TaskGroup` 과 Kotlin 의 `coroutineScope`·`supervisorScope` 를 짝지으면 어느 것이 어느 것과 가깝나? **기다리던 쪽이 받는 것**은 어디서 갈리나?
 
-### 10. 운영 패턴과의 경계 (경계)
+10. 운영 패턴과의 경계 (경계)
 
 - [`ops-patterns/19`](../../../../cs/ops-patterns/19-graceful-shutdown/)(graceful shutdown)에 쓸 것과 이 주제에 쓸 것을 한 줄씩 가르면? 3번의 결과는 종료 처리에서 무엇을 뜻하나?
 

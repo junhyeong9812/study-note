@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 네 클래스 중 `this$0` 을 가진 것 (예측)
+1. ★★★ 네 클래스 중 `this$0` 을 가진 것 (예측)
 
 ```kotlin
 // nestgrid.kt
@@ -46,7 +46,7 @@ public class NestGrid {
 - `javap -p` 로 `Outer$Nested` · `Outer$Inner` · `NestGrid$SNested` · `NestGrid$JInner` 를 보면 **어느 것에 `this$0` 필드**가 있는가?
 - 그런 클래스의 **생성자**는 무엇을 인자로 받는가?
 
-### 2. ★★ `inner` 없이 바깥을 쓰거나 둘 수 없는 자리에 두면 (예측)
+2. ★★ `inner` 없이 바깥을 쓰거나 둘 수 없는 자리에 두면 (예측)
 
 ```kotlin
 // nestbad.kt
@@ -74,7 +74,7 @@ class Host {
 - 에러가 **몇 줄**이고 각각 무엇을 말하는가?
 - ★ 진단이 두 가지 `object` 를 **어떤 낱말로** 갈라 부르는가?
 
-### 3. ★ 만드는 쪽이 틀리면 (예측)
+3. ★ 만드는 쪽이 틀리면 (예측)
 
 ```kotlin
 // nestctor.kt
@@ -91,7 +91,7 @@ fun main() {
 
 - 두 줄이 각각 어떤 에러를 내는가? 올바른 꼴은 무엇인가?
 
-### 4. ★★★ 바깥을 한 번도 안 쓰는 「잡는 꼴」 (예측)
+4. ★★★ 바깥을 한 번도 안 쓰는 「잡는 꼴」 (예측)
 
 ```kotlin
 // nestunused.kt
@@ -115,7 +115,7 @@ public class NestUnused {
 - javac 21 기본으로 만든 `NestUnused$Unused` 에는? ★ `--release 17` 로 만들면?
 - 셋의 **생성자**는 바깥을 인자로 받는가?
 
-### 5. ★★ 익명 객체와 람다는 언제 바깥을 잡나 (예측)
+5. ★★ 익명 객체와 람다는 언제 바깥을 잡나 (예측)
 
 ```kotlin
 // nestanon.kt
@@ -145,27 +145,27 @@ fun main() {
 - 두 람다의 `invokedynamic` 서명은 각각 무엇을 넘겨받는가?
 - ★ 4번의 `inner` 와 비교하면 규칙이 어떻게 다른가?
 
-### 6. Java 와 기본값이 **반대**인 것 (왜)
+6. Java 와 기본값이 **반대**인 것 (왜)
 
 - 1번의 격자를 근거로 — Kotlin 의 `class B` 와 Java 의 `class B` 는 왜 **정반대**인가?
 - 이 갈래에서 **기본값이 뒤집힌 앞의 자리들**을 셋 대 보라. 네 곳의 공통점은?
 
-### 7. inner 객체가 바깥을 붙잡는다는 것의 정확한 뜻 (경계)
+7. inner 객체가 바깥을 붙잡는다는 것의 정확한 뜻 (경계)
 
 - [2-summary](2-summary.md) (4)의 `makeInner()` 가 돌려준 `Listener` 에서 무엇을 따라가면 `Screen` 이 나오는가?
 - ★★ 그 블록이 **증명한 것**과 **증명하지 않은 것**을 갈라 보라.
 
-### 8. `this@Outer` (경계)
+8. `this@Outer` (경계)
 
 - `inner class Inner(val name: String)` 안에서 `$name` 과 `${this@Outer.name}` 은 각각 누구의 것인가?
 - Java 의 어떤 꼴과 대응하는가?
 
-### 9. `this$0` 은 언어의 것인가 (경계)
+9. `this$0` 은 언어의 것인가 (경계)
 
 - 「`inner` 는 바깥을 참조한다」와 「`inner` 에는 `this$0` 필드가 생긴다」 중 **언어 보장**은 어느 쪽인가?
 - 4번의 갈림(kotlinc 는 남기고 javac 21 은 버린다)이 **둘 다 합법**인 이유는?
 
-### 10. 언제 중첩, 언제 `inner` (연결)
+10. 언제 중첩, 언제 `inner` (연결)
 
 - 오래 사는 이벤트 버스에 등록할 콜백을 만들 때 어느 꼴을 고르고 무엇을 인자로 넘기는가?
 - [25번 주제](../25-object-declaration-companion-and-object-expression/)의 `Outer$Companion` 은 이 주제의 어느 칸에 들어가는가?

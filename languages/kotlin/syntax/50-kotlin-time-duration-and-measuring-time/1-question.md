@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 스물다섯 줄의 시간 인자 (예측)
+1. ★★★ 스물다섯 줄의 시간 인자 (예측)
 
 ```kotlin
 // unit50.kt
@@ -113,11 +113,11 @@ print("cells the compiler blocked: %d / %d" % (blocked, len(probe_line)))
 
 - 각 행의 `compile` 칸은 `ok` 인가 진단인가? `ok` 인 행의 `value` 는? 마지막 줄의 `N / M` 은?
 
-### 2. ★★ 넘치는 두 곱셈 (왜)
+2. ★★ 넘치는 두 곱셈 (왜)
 
 - 1번의 `Long.MAX_VALUE.nanoseconds * 2` 행과 `(Long.MAX_VALUE / 2).milliseconds * 3` 행의 `value` 를 stdlib KDoc 의 어느 문장으로 설명하나?
 
-### 3. ★★ JVM 에서의 서명 (예측)
+3. ★★ JVM 에서의 서명 (예측)
 
 ```kotlin
 // dur50.kt
@@ -145,7 +145,7 @@ fun main() {
 
 - `javap -p Dur50Kt.class` 에서 `pauseFor`·`pauseMs`·`makeTimeout`·`maybe`·`many`·`mark` 의 서명은 각각 어떻게 보이나?
 
-### 4. ★★ 재기 여섯 줄 (예측)
+4. ★★ 재기 여섯 줄 (예측)
 
 ```kotlin
 // measure50.kt
@@ -178,7 +178,7 @@ fun main() {
 
 - 여섯 줄의 출력은 무엇인가? `6` 줄은 무엇을 드러내나?
 
-### 5. ★★★ `Instant` 두 파일 × 다섯 판 (예측)
+5. ★★★ `Instant` 두 파일 × 다섯 판 (예측)
 
 ```kotlin
 // inst50.kt
@@ -231,23 +231,23 @@ print("blocked cells: %d / %d" % (blocked, cells))
 
 - `inst50o.kt` 는 위 파일의 **첫 줄에 `@file:OptIn(kotlin.time.ExperimentalTime::class)` 한 줄**과 빈 줄을 더한 것이다. 열 칸은 각각 `ok` 인가 진단인가? 마지막 줄의 `N / M` 은?
 
-### 6. ★ `Instant` 여섯 줄 (예측)
+6. ★ `Instant` 여섯 줄 (예측)
 
 - 5번의 `inst50.kt` 를 2.4 기본값으로 돌리면 여섯 줄은 무엇인가?
 
-### 7. `Thread.sleep` 과 `kotlin.time.Duration` (경계)
+7. `Thread.sleep` 과 `kotlin.time.Duration` (경계)
 
 - 1번의 `Thread.sleep(5.seconds)` 칸을 JDK 쪽 `Thread.sleep` 의 오버로드로 설명하면? `kotlin.time.Duration` 을 `Thread.sleep` 에 넘기려면 무엇을 한 번 거쳐야 하나?
 
-### 8. 「2.1.0 도입」은 어디에 보이나 (경계)
+8. 「2.1.0 도입」은 어디에 보이나 (경계)
 
 - 5번의 격자로 「`kotlin.time.Instant` 가 2.1 에 들어왔다」를 확인할 수 있나? 없다면 무엇이 그 경계를 가리나?
 
-### 9. 재기와 시각 — Go 의 `m=` 와 (연결)
+9. 재기와 시각 — Go 의 `m=` 와 (연결)
 
 - [Go 48번](../../../go/syntax/48-time-monotonic-clock-duration-timer-and-ticker/)은 단조 시계를 `time.Time` 값 **안에** 두었다. Kotlin 은 경과 시간과 시각을 **무엇으로 가르나**? 그래서 Go 에서 나던 어떤 사고가 여기서는 안 나나?
 
-### 10. 「`Duration` 은 비용이 없다」 (경계)
+10. 「`Duration` 은 비용이 없다」 (경계)
 
 - 3번의 `javap` 로 말할 수 있는 것과 **말할 수 없는 것**은 각각 무엇인가?
 

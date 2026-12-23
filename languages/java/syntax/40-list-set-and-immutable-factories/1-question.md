@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 세 팩토리의 세 축 (예측)
+1. 세 팩토리의 세 축 (예측)
 
 ```java
 List<String> src = new ArrayList<>(List.of("a", "b", "c"));
@@ -21,7 +21,7 @@ List.copyOf(src)
 - 세 축의 이름을 각각 무엇이라 부르는가?
 - "불변"과 "수정 불가 뷰"를 javadoc 은 어떻게 구별하는가?
 
-### 2. `Arrays.asList` 는 어느 방향으로 비치나 (예측)
+2. `Arrays.asList` 는 어느 방향으로 비치나 (예측)
 
 ```java
 String[] back = {"a", "b", "c"};
@@ -37,7 +37,7 @@ System.out.println(view);
 - `set` 은 되는데 `add` 가 안 되는 이유를 한 문장으로 말하면?
 - `int[] arr` 를 `Arrays.asList(arr)` 에 넣으면 크기가 몇인 리스트가 되는가, 왜인가?
 
-### 3. `subList` 는 어디까지 살아 있나 (예측)
+3. `subList` 는 어디까지 살아 있나 (예측)
 
 ```java
 List<String> base = new ArrayList<>(List.of("a","b","c","d","e"));
@@ -57,7 +57,7 @@ b2.set(0, "A");         // (D) 그 다음 s2 를 읽으면?
 - (D)가 (C)와 다른 이유는 무엇인가?
 - `subList` 로 잘라낸 것을 캐시에 넣으면 무엇이 문제인가?
 
-### 4. 같은 프로그램을 세 번 실행하면 (예측)
+4. 같은 프로그램을 세 번 실행하면 (예측)
 
 ```java
 System.out.println(Set.of("a","b","c","d","e"));
@@ -70,7 +70,7 @@ System.out.println(List.of("a","b","c","d","e"));
 - 그 의도를 밝힌 JDK 소스의 필드 이름은 무엇인가?
 - 이 사실은 "여러 버전에서 같았다"는 관찰과 어떻게 다른 종류의 근거인가?
 
-### 5. 중복을 넣으면 (예측)
+5. 중복을 넣으면 (예측)
 
 ```java
 Set.of("a", "a")
@@ -84,7 +84,7 @@ new HashSet<>(List.of("a", "a"))
 - `HashSet` 과 `Set.of` 중 어느 쪽이 더 안전한가, 왜인가?
 - 런타임 데이터로 집합을 만들 때는 어느 쪽을 쓰는가?
 
-### 6. `Set` 에 넣고 필드를 바꾸면 (예측)
+6. `Set` 에 넣고 필드를 바꾸면 (예측)
 
 ```java
 class Box { int v; /* equals·hashCode 를 v 로 재정의 */ }
@@ -101,7 +101,7 @@ box.v = 99;
 - `new Box(99)` 로 찾으면 되는가?
 - javadoc 은 이 상황을 무엇이라 적는가?
 
-### 7. `removeIf` 가 가끔만 터진다 (경계)
+7. `removeIf` 가 가끔만 터진다 (경계)
 
 ```java
 Arrays.asList(1, 2).removeIf(n -> n % 2 == 0);
@@ -114,7 +114,7 @@ List.of(1, 3).removeIf(n -> n % 2 == 0);
 - 예외 메시지에 `remove` 가 붙는 이유는 무엇인가?
 - 이 갈림을 허용하는 javadoc 문장은 어느 것인가?
 
-### 8. `remove` 의 오버로드 (경계)
+8. `remove` 의 오버로드 (경계)
 
 ```java
 List<Integer> l = new ArrayList<>(List.of(10, 20, 30));
@@ -127,7 +127,7 @@ l.remove(100);
 - 셋째 줄은 무엇을 던지는가 — 메시지 전문은?
 - 이 함정이 `List<String>` 에서는 왜 안 생기는가?
 
-### 9. `copyOf` 는 언제 복사하나 (경계)
+9. `copyOf` 는 언제 복사하나 (경계)
 
 - `List.copyOf(List.of("a","b"))` 는 새 객체를 만드는가?
 - `List.copyOf(new ArrayList<>(...))` 는?
@@ -135,7 +135,7 @@ l.remove(100);
 - `Collections.unmodifiableList(이미_unmodifiable)` 은?
 - 이 최적화는 보장인가, 관측인가 — 근거 문장은?
 
-### 10. getter 에 무엇을 쓰나 (연결)
+10. getter 에 무엇을 쓰나 (연결)
 
 ```java
 private final List<String> items = new ArrayList<>();
@@ -147,7 +147,7 @@ public List<String> getItems() { return ???; }
 - 스냅샷이 필요하면 무엇을 쓰는가?
 - 복사 비용이 아까울 때의 선택과 그때 문서에 적어야 할 것은 무엇인가?
 
-### 11. 어느 것을 쓰는가 (연결)
+11. 어느 것을 쓰는가 (연결)
 
 - 상수 목록 선언 →
 - `null` 이 섞일 수 있는 값들로 리스트를 만든다 →
@@ -157,7 +157,7 @@ public List<String> getItems() { return ???; }
 - 조건에 맞는 원소를 지운다 →
 - 배열을 잠깐 리스트처럼 읽는다 →
 
-### 12. 무엇이 보장인가 (경계)
+12. 무엇이 보장인가 (경계)
 
 - `List.of(...)` 의 구체 타입이 `ImmutableCollections$List12` 라는 것은?
 - `Set.of("a","a")` 의 메시지가 `duplicate element: a` 라는 것은?

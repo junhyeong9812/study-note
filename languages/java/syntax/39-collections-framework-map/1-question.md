@@ -12,7 +12,7 @@ List<String> IN = List.of("pear", "apple", "fig", "apple", "date");
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `Map` 은 어디에 매달려 있나 (예측)
+1. `Map` 은 어디에 매달려 있나 (예측)
 
 ```java
 System.out.println(Collection.class.isAssignableFrom(Map.class));
@@ -28,7 +28,7 @@ for (String s : m) System.out.println(s);
 - `Map` 이 `Collection` 세계와 이어지는 통로는 무엇이며 몇 개인가?
 - 만약 `Map<K,V>` 가 `Collection<Map.Entry<K,V>>` 였다면 어느 메서드가 정의 불가능해지는가?
 
-### 2. 같은 데이터를 여섯 곳에 담으면 (예측)
+2. 같은 데이터를 여섯 곳에 담으면 (예측)
 
 ```java
 List<String> IN = List.of("pear", "apple", "fig", "apple", "date");
@@ -45,7 +45,7 @@ new PriorityQueue<>(IN)      // toString 과 poll 순서를 나눠서
 - 다섯 중 **javadoc 이 순서를 약속하는 것**은 무엇인가?
 - 약속하지 않는 것의 출력이 세 JDK 에서 똑같았다면, 그것을 테스트에 적어도 되는가?
 
-### 3. `null` 은 어디까지 들어가나 (예측)
+3. `null` 은 어디까지 들어가나 (예측)
 
 ```java
 new ArrayList<String>().add(null)
@@ -63,7 +63,7 @@ new ConcurrentHashMap<String,Integer>().put("a", null)
 - `ArrayDeque` 가 `null` 을 거부하는 이유를 그 클래스의 다른 메서드로 설명하면?
 - `Hashtable` 은 키와 값에서 **왜 다른 메시지**가 나오는가?
 
-### 4. 같은 `List` 인데 능력이 다르다 (예측)
+4. 같은 `List` 인데 능력이 다르다 (예측)
 
 ```java
 List<String> a = new ArrayList<>(List.of("a","b"));
@@ -79,7 +79,7 @@ List<String> d = Collections.unmodifiableList(a);
 - 그 차이를 허용하는 javadoc 문장은 무엇인가?
 - 이 설계에 이름이 있다 — 무엇이라 부르며, 무엇을 얻고 무엇을 잃었는가?
 
-### 5. `TreeSet` 에 내 타입을 넣으면 (예측)
+5. `TreeSet` 에 내 타입을 넣으면 (예측)
 
 ```java
 record P(String n) {}
@@ -94,7 +94,7 @@ new HashSet<>(List.of(new P("a"), new P("b")));
 - `HashSet` 은 왜 통과하는가 — 두 컬렉션이 요구하는 계약이 어떻게 다른가?
 - 고치는 방법은 몇 가지이며 각각 무엇인가?
 
-### 6. 계층에서 누가 누구를 확장하나 (경계)
+6. 계층에서 누가 누구를 확장하나 (경계)
 
 - `List` 는 `Collection` 을 **직접** 확장하는가?
 - `SortedSet` 이 확장하는 인터페이스는 몇 개이며 무엇인가?
@@ -102,7 +102,7 @@ new HashSet<>(List.of(new P("a"), new P("b")));
 - `LinkedList` 는 `List` 인가 `Deque` 인가?
 - `PriorityQueue.class.getInterfaces()` 에 `Queue` 가 없는데도 `instanceof Queue` 가 `true` 인 이유는 무엇인가?
 
-### 7. 다섯 질문으로 고른다 (연결)
+7. 다섯 질문으로 고른다 (연결)
 
 다음 요구에 각각 무엇을 고르는가.
 
@@ -114,7 +114,7 @@ new HashSet<>(List.of(new P("a"), new P("b")));
 - 여러 스레드가 동시에 카운터를 올린다 →
 - 점수 구간으로 범위 질의(80점 이상 90점 미만)를 한다 →
 
-### 8. 선언 타입을 무엇으로 두나 (왜)
+8. 선언 타입을 무엇으로 두나 (왜)
 
 ```java
 ArrayList<String> a = new ArrayList<>();
@@ -127,7 +127,7 @@ Collection<String> c = new ArrayList<>();
 - 반환 타입을 `ArrayList` 로 적으면 나중에 무엇이 곤란해지는가?
 - 반대로 **`LinkedHashMap` 으로 선언해야 하는** 상황은 언제인가?
 
-### 9. `Map` 을 도는 네 형태 (경계)
+9. `Map` 을 도는 네 형태 (경계)
 
 ```java
 for (String k : m.keySet())                       { m.get(k); }
@@ -141,7 +141,7 @@ m.forEach((k, v) -> { });
 - `Map.Entry` 와 `Map` 은 무엇이 다른가?
 - 넷 중 `Map` 이 `Iterable` 이 아니라는 사실을 가장 잘 드러내는 것은 무엇인가?
 
-### 10. 무엇이 보장이고 무엇이 구현 세부인가 (경계)
+10. 무엇이 보장이고 무엇이 구현 세부인가 (경계)
 
 - `HashMap` 의 키 순서는 보장인가? 근거 문장은 무엇인가?
 - `LinkedHashSet` 의 순서는 보장인가?
@@ -149,7 +149,7 @@ m.forEach((k, v) -> { });
 - `List.of(...)` 의 구체 타입이 `ImmutableCollections$List12` 라는 것은 보장인가?
 - "17·21·25 에서 같았다"는 것은 무엇의 근거가 되고 무엇의 근거가 안 되는가?
 
-### 11. 스택이 필요하다 (예측)
+11. 스택이 필요하다 (예측)
 
 ```java
 List<String> in = List.of("pear", "apple", "fig");
@@ -166,7 +166,7 @@ for (String s : in) { st.push(s); dq.push(s); }
 - `Stack` 의 상위 클래스는 무엇이고, 그래서 `st.add(0, "z")` 가 되는가?
 - 새 코드에서 스택이 필요하면 무엇을 쓰는가?
 
-### 12. 이 주제의 경계 (연결)
+12. 이 주제의 경계 (연결)
 
 - 「해시 충돌이 나면 버킷에서 무슨 일이 일어나나」는 어느 문서의 질문인가?
 - 「`HashMap` 과 `TreeMap` 중 무엇을 고르나」는 어느 문서의 질문인가?

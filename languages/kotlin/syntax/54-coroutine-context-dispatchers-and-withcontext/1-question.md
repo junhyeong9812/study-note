@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 디스패처 여덟 행 × 블로킹 N 개 (예측)
+1. ★★★ 디스패처 여덟 행 × 블로킹 N 개 (예측)
 
 ```kotlin
 // grid54.kt
@@ -82,7 +82,7 @@ fun main() = runBlocking {
 
 - 각 행의 `one thread`·`all on main`·`most at once`·`queued` 는 무엇인가? 마지막 줄의 `N / M` 은? `kotlinc` 는 무엇을 찍나?
 
-### 2. ★★★ `withContext` 의 안과 밖 (예측)
+2. ★★★ `withContext` 의 안과 밖 (예측)
 
 ```kotlin
 // within54.kt
@@ -149,7 +149,7 @@ fun main() = runBlocking(CoroutineName("outer54")) {
 
 - `1`\~`13` 중 찍히는 줄과 그 값은 무엇인가? `7` 의 세 줄에 나오는 클래스 이름은?
 
-### 3. ★★ 문맥을 더하고 빼면 (예측)
+3. ★★ 문맥을 더하고 빼면 (예측)
 
 ```kotlin
 // compose54.kt
@@ -193,7 +193,7 @@ fun main() {
 
 - `1`\~`11` 의 원소 수와 값은 무엇인가? `8` 에 찍히는 클래스 이름은?
 
-### 4. ★★ 중단 뒤 어느 스레드인가 (예측)
+4. ★★ 중단 뒤 어느 스레드인가 (예측)
 
 ```kotlin
 // unconf54.kt
@@ -226,7 +226,7 @@ fun main() = runBlocking {
 
 - `U1`\~`U4`·`M1`·`M2`·`C1`\~`C4` 는 어떤 순서로, 어느 스레드 이름으로 찍히나?
 
-### 5. ★★ 디스패처 둘을 더하면 (예측)
+5. ★★ 디스패처 둘을 더하면 (예측)
 
 ```kotlin
 // dplus54.kt
@@ -237,7 +237,7 @@ val both54 = Dispatchers.Default + Dispatchers.IO
 
 - 컴파일되나? 안 되면 진단은 무엇이고, 그 진단은 언어·라이브러리 중 어디서 오나?
 
-### 6. ★ 블로킹 API 를 감싸는 형태 (예측)
+6. ★ 블로킹 API 를 감싸는 형태 (예측)
 
 ```kotlin
 // form54.kt
@@ -264,19 +264,19 @@ fun main() = runBlocking(CoroutineName("form54")) {
 
 - 세 줄의 출력은 무엇인가?
 
-### 7. `Default` 에서 블로킹 호출이 줄을 서는 이유 (왜)
+7. `Default` 에서 블로킹 호출이 줄을 서는 이유 (왜)
 
 - 1번의 `Dispatchers.Default` 행이 `all N` 이 아닌 이유는 무엇인가? KDoc 은 `Default` 의 스레드 수를 어떻게 적나? 같은 호출이 `delay` 였다면 무엇이 달라지나?
 
-### 8. `withContext` 는 새 코루틴인가 (경계)
+8. `withContext` 는 새 코루틴인가 (경계)
 
 - 2번의 `1`·`2`·`7` 은 「같은 코루틴의 문맥만 바꾼다」는 설명과 어디서 맞고 어디서 어긋나나? KDoc 은 그것을 무엇이라 부르나?
 
-### 9. 한 스레드만 쓰는 디스패처의 약속 (경계)
+9. 한 스레드만 쓰는 디스패처의 약속 (경계)
 
 - 1번에서 `limitedParallelism(1)` 행의 `one thread` 가 `true` 였다 — 이것은 약속인가 관찰인가? 그 디스패처가 **보장하는 것**과 **보장하지 않는 것**은 무엇인가?
 
-### 10. 블로킹을 누가 흡수하나 (연결)
+10. 블로킹을 누가 흡수하나 (연결)
 
 - [Python 52번](../../../python/syntax/52-asyncio-concurrency-structure/)의 `asyncio.to_thread` 와 `withContext(Dispatchers.IO)` 는 어떻게 같은가? [Java 56번](../../../java/syntax/56-virtual-threads/)의 가상 스레드는 같은 문제를 어느 층에서 푸나?
 

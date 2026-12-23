@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 배열은 무엇의 인스턴스인가 (예측)
+1. 배열은 무엇의 인스턴스인가 (예측)
 
 ```java
 int[] a = new int[3];
@@ -18,7 +18,7 @@ System.out.println(a.toString());
 - `a.length` 는 필드인가 메서드인가?
 - 배열이 `Object` 에서 물려받은 `equals`/`hashCode`/`toString` 은 재정의돼 있는가?
 
-### 2. 이 배열들의 내용은 무엇인가 (예측)
+2. 이 배열들의 내용은 무엇인가 (예측)
 
 ```java
 int[] i = new int[2];
@@ -31,7 +31,7 @@ int[][] jag = new int[3][];
 - `new int[2][3]` 과 `new int[2][]` 는 무엇이 다른가?
 - `jag[0][0] = 1;` 을 하면 무슨 일이 생기는가?
 
-### 3. 이 코드는 어디서 터지는가 (예측)
+3. 이 코드는 어디서 터지는가 (예측)
 
 ```java
 String[] strings = new String[3];
@@ -44,14 +44,14 @@ objects[1] = Integer.valueOf(42);    // (C)
 - 터지는 곳의 예외 이름과 **메시지 전문**은 무엇인가?
 - 같은 일을 `List<String>` / `List<Object>` 로 하면 어디서 막히는가?
 
-### 4. 공변성의 검사는 누가 언제 하는가 (왜)
+4. 공변성의 검사는 누가 언제 하는가 (왜)
 
 - `Object[] o = new String[3];` 이 통과하는 근거는 JLS 의 어느 규칙인가?
 - 저장 시 검사를 하는 JVM 명령은 무엇이고, `int[]` 에는 왜 그 검사가 없는가?
 - 배열을 공변으로 만든 이유는 무엇이었나?
 - 제네릭은 왜 같은 선택을 하지 않았나?
 
-### 5. `Arrays.equals` 와 `deepEquals` 가 달라지는 지점 (예측)
+5. `Arrays.equals` 와 `deepEquals` 가 달라지는 지점 (예측)
 
 ```java
 int[][] p = {{1, 2}, {3, 4}};
@@ -64,7 +64,7 @@ int[]   f1 = {1, 2, 3}, f2 = {1, 2, 3};
 - `Arrays.toString(p)` 와 `Arrays.deepToString(p)` 는 각각 무엇을 찍는가?
 - 배열을 `HashMap` 의 키로 써도 되는가?
 
-### 6. `Arrays.asList` 가 놓는 함정 셋 (예측)
+6. `Arrays.asList` 가 놓는 함정 셋 (예측)
 
 ```java
 int[] prim = {1, 2, 3};
@@ -79,14 +79,14 @@ List<String> view = Arrays.asList(backing);
 - `backing[0] = "CHANGED"` 뒤 `view` 는 무엇인가?
 - 셋을 한꺼번에 피하려면 무엇을 쓰는가, 그 대가는?
 
-### 7. 복사 수단 넷의 차이 (경계)
+7. 복사 수단 넷의 차이 (경계)
 
 - `System.arraycopy` · `Arrays.copyOf` · `Arrays.copyOfRange` · `clone()` 은 각각 무엇이 다른가?
 - `Arrays.copyOf(src, src.length + 3)` 의 뒤 세 칸에는 무엇이 들어가는가?
 - `int[][] shallow = deep.clone(); shallow[0][0] = 99;` 뒤 `deep[0][0]` 은 무엇인가?
 - 다차원 배열을 방어적으로 복사하려면 무엇을 해야 하는가?
 
-### 8. 배열이 던지는 예외들의 메시지 (예측)
+8. 배열이 던지는 예외들의 메시지 (예측)
 
 ```java
 int[] a = new int[3];
@@ -102,19 +102,19 @@ System.arraycopy(a, 0, new int[2], 0, 3);   // (E)
 - (C)는 컴파일 에러인가 런타임 예외인가?
 - (D)의 메시지는 **무엇에 따라 달라지는가**?
 
-### 9. 배열 길이 0 과 `null` (경계)
+9. 배열 길이 0 과 `null` (경계)
 
 - `new int[0]` 은 합법인가, 그것으로 무엇을 할 수 있는가?
 - API 가 "결과 없음"을 돌려줄 때 `null` 과 길이 0 배열 중 무엇이 나은가, 왜인가?
 - `list.toArray()` 와 `list.toArray(new String[0])` 의 런타임 타입은 각각 무엇인가?
 
-### 10. 배열 대신 `List` 를 써야 하는 자리 (연결)
+10. 배열 대신 `List` 를 써야 하는 자리 (연결)
 
 - 공개 API 의 반환 타입으로 배열을 쓰면 무엇이 새는가?
 - `public static final int[] PRIMES` 가 상수가 못 되는 이유는 무엇인가?
 - 기본형 대량 데이터에서 배열이 여전히 유리한 이유는 무엇인가?
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - `Arrays.asList(int[])` 함정의 뿌리를 기본형/래퍼 규칙으로 설명할 수 있는가?
 - 배열을 메서드에 넘겼을 때 원소 변경은 보이고 재대입은 안 보이는 이유는 무엇인가?

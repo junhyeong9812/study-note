@@ -12,7 +12,7 @@ List<String> base() { return new ArrayList<>(List.of("e0", "e1", "e2", "e3", "e4
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `Iterator` 의 세 메서드 계약 (예측)
+1. `Iterator` 의 세 메서드 계약 (예측)
 
 ```java
 Iterator<String> it = new ArrayList<>(List.of("a")).iterator();
@@ -34,7 +34,7 @@ i4.next(); i4.remove();                         // (E)
 - (D)와 (E)의 **메시지가 다르다** — 왜인가?
 - `remove()` 를 `next()` 한 번당 몇 번 부를 수 있는가, 근거 문장은?
 
-### 2. ★ 어느 원소를 지울 때 터지나 (예측)
+2. ★ 어느 원소를 지울 때 터지나 (예측)
 
 ```java
 for (int k = 0; k < 5; k++) {
@@ -49,7 +49,7 @@ for (int k = 0; k < 5; k++) {
 - 크기 2 리스트에서 첫 원소를 지우면 어떻게 되는가?
 - 이 현상을 부르는 javadoc 의 표현은 무엇인가?
 
-### 3. 같은 일을 세 가지 형태로 쓰면 (예측)
+3. 같은 일을 세 가지 형태로 쓰면 (예측)
 
 ```java
 for (String s : l)          if (s.equals("e3")) l.remove(s);   // (A) 향상된 for
@@ -62,7 +62,7 @@ l.stream().forEach(s ->   { if (s.equals("e3")) l.remove(s); }); // (C)
 - (B)가 (A)와 다른 이유를 `ArrayList.forEach` 의 구현으로 설명하면?
 - 셋 중 가장 나쁜 실패는 무엇이며 왜인가?
 
-### 4. fail-fast 는 어떻게 구현돼 있나 (왜)
+4. fail-fast 는 어떻게 구현돼 있나 (왜)
 
 - `modCount` 는 어느 클래스의 무슨 필드인가?
 - `expectedModCount` 는 어디에 있는가?
@@ -70,7 +70,7 @@ l.stream().forEach(s ->   { if (s.equals("e3")) l.remove(s); }); // (C)
 - `checkForComodification()` 은 어느 메서드들이 부르는가, **`hasNext()` 는 부르는가**?
 - `AbstractList` 의 `modCount` javadoc 은 이 필드를 쓰는 것을 **의무**라고 하는가?
 
-### 5. 안전하게 지우는 법 셋 (연결)
+5. 안전하게 지우는 법 셋 (연결)
 
 ```java
 // (1)
@@ -89,7 +89,7 @@ for (String s : new ArrayList<>(l)) if (s.endsWith("1")) l.remove(s);
 - (3)의 비용은 무엇인가?
 - 셋 중 기본으로 무엇을 쓰는가?
 
-### 6. `removeIf` 안에서 컬렉션을 고치면 (경계)
+6. `removeIf` 안에서 컬렉션을 고치면 (경계)
 
 ```java
 l.removeIf(s -> { if (s.equals("e2")) l.add("x"); return false; });
@@ -99,7 +99,7 @@ l.removeIf(s -> { if (s.equals("e2")) l.add("x"); return false; });
 - `removeIf` 구현의 주석은 읽기와 쓰기를 어떻게 구분하는가?
 - `ArrayList.removeIf` 는 `modCount` 를 몇 번 올리는가?
 
-### 7. 맵에서 지우기 (예측)
+7. 맵에서 지우기 (예측)
 
 ```java
 for (String k : m.keySet()) if (k.equals("k1")) m.remove(k);      // (A)
@@ -114,7 +114,7 @@ for (var it = m.entrySet().iterator(); it.hasNext(); )
 - (A)만 다른 이유는 무엇인가?
 - 키·값을 다 보면서 지우려면 어느 것을 쓰는가?
 
-### 8. `ListIterator` 의 커서 (예측)
+8. `ListIterator` 의 커서 (예측)
 
 ```java
 List<String> l = new ArrayList<>(List.of("a", "b", "c"));
@@ -128,7 +128,7 @@ ListIterator<String> it = l.listIterator();
 - 시작 시점의 `previousIndex()` 는 무엇인가?
 - 커서는 원소를 가리키는가, 원소 사이를 가리키는가?
 
-### 9. `ListIterator` 의 `set` 과 `add` (예측)
+9. `ListIterator` 의 `set` 과 `add` (예측)
 
 ```java
 ListIterator<String> i2 = l.listIterator();
@@ -149,7 +149,7 @@ i6.next(); i6.add("x"); i6.set("y");      // (D) ?
 - (C)에서 방금 넣은 `"b2"` 를 루프가 다시 만나는가?
 - (D)가 그렇게 되는 이유를 `add` 구현의 **한 줄**로 말하면?
 
-### 10. 안 던지는 컬렉션 (예측)
+10. 안 던지는 컬렉션 (예측)
 
 ```java
 List<String> cow = new CopyOnWriteArrayList<>(base());
@@ -165,7 +165,7 @@ for (String k : chm.keySet()) if (k.equals("k1")) chm.remove(k);  // (C)
 - (B)가 그렇게 되는 이유는 무엇인가?
 - 이 컬렉션들이 안 던지는 것은 **보장인가**?
 
-### 11. 무엇이 보장인가 (경계)
+11. 무엇이 보장인가 (경계)
 
 - `next()` 가 끝에서 `NoSuchElementException` 을 던지는 것은?
 - 순회 중 수정이 `ConcurrentModificationException` 을 던지는 것은?
@@ -173,7 +173,7 @@ for (String k : chm.keySet()) if (k.equals("k1")) chm.remove(k);  // (C)
 - `removeIf` 가 `modCount` 를 한 번만 올리는 것은?
 - `ConcurrentModificationException` 을 `catch` 해서 재시도하는 코드는 왜 틀렸는가 — javadoc 문장은?
 
-### 12. 이 주제의 경계 (연결)
+12. 이 주제의 경계 (연결)
 
 - 「향상된 `for` 가 배열과 컬렉션에서 어떻게 다르게 컴파일되나」는 어느 문서인가?
 - 「`ArrayList` 에서 중간 삭제가 왜 O(n) 인가」는 어디인가?

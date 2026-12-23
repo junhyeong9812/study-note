@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `asserts x is T` 와 `asserts x` 는 각각 어디까지 좁히나 (예측)
+1. `asserts x is T` 와 `asserts x` 는 각각 어디까지 좁히나 (예측)
 
 ```ts
 // ex.14a.ts
@@ -62,7 +62,7 @@ console.log(scopeOfNarrowing, truthyOnUnion, truthyKeepsFalsy, inBranchOnly, ret
 - 15행 `const afterCall: null = v;` 와 36행 `const outside: null = v;` 는 어떻게 다른가?
 - 41행 `return 1;` 과 45행 `return "ok";` 는 각각 무슨 코드로 막히는가? 그것이 뜻하는 **반환 타입 규칙**은 무엇인가?
 
-### 2. 단언의 몸통이 거짓말을 하면 (예측)
+2. 단언의 몸통이 거짓말을 하면 (예측)
 
 ```ts
 // ex.14b.ts
@@ -111,7 +111,7 @@ run("shoutNever('hi')    :", () => shoutNever("hi"));
 - 다섯 줄의 실행 출력은 각각 무엇인가?
 - 이 주제에서 **컴파일러가 검사하지 않는 것**은 정확히 무엇인가?
 
-### 3. 어떤 이름으로 부르면 막히나 (예측)
+3. 어떤 이름으로 부르면 막히나 (예측)
 
 ```ts
 // ex.14c.ts
@@ -179,7 +179,7 @@ console.log(useDeclaredFn, useBareArrow, useTypedArrow, useDeclaredConst, useBar
 - 막힌 자리에서 `v` 는 무슨 타입이 되는가?
 - `bareObj.go(v)` 는 막히는데 `Guard.go(v)` 는 통과한다 — 그 기준은 무엇인가?
 
-### 4. `asserts this` 와 술어의 대비 (예측)
+4. `asserts this` 와 술어의 대비 (예측)
 
 ```ts
 // ex.14d.ts
@@ -236,7 +236,7 @@ console.log(useGeneric, useThis, byPredicate, byAssertion, afterReassign);
 - 31행(술어)과 37행(단언)은 **좁힘의 범위**가 어떻게 다른가?
 - 45행 `const after: null = v;` 는 무슨 타입인가?
 
-### 5. 단언 대상에 프로퍼티를 적으면 (예측)
+5. 단언 대상에 프로퍼티를 적으면 (예측)
 
 ```ts
 // ex.14e.ts
@@ -249,7 +249,7 @@ function assertProp(o: { v: unknown }): asserts o.v is string {
 - 진단은 **몇 건**이고, **`TSxxxx` 코드 네 개**는 무엇인가?
 - 이것은 타입 오류인가 **문법 오류**인가?
 
-### 6. `node:assert` 는 어떤 꼴인가 (예측)
+6. `node:assert` 는 어떤 꼴인가 (예측)
 
 ```ts
 // node-assert.d.ts
@@ -290,27 +290,27 @@ console.log(widen);
 - 5행과 7행의 probe는 각각 무슨 타입을 말하는가?
 - 같은 입력을 `--noEmit` 으로 한 번, 방출하며 한 번 던지면 **종료 코드가 어떻게 달라지는가**?
 
-### 7. 왜 `asserts` 의 반환 타입은 `void` 여야 하나 (왜)
+7. 왜 `asserts` 의 반환 타입은 `void` 여야 하나 (왜)
 
 - 1번의 41·45행이 낸 진단을 근거로 **한 문장**으로 댈 수 있는가?
 
-### 8. 왜 `TS2775` 라는 제약이 있나 (왜)
+8. 왜 `TS2775` 라는 제약이 있나 (왜)
 
 - 3번의 격자를 근거로 「**왜 이름에 타입 표기를 요구하는가**」를 설명할 수 있는가?
 
-### 9. 술어와 단언의 경계 (경계)
+9. 술어와 단언의 경계 (경계)
 
 - [**13번 주제**](../13-type-guards-and-predicates/)의 `x is T` 와 견주어 **무엇이 더 위험하고 왜 그런가**?
 
-### 10. `node:assert` 와 `asserts` 의 경계 (경계)
+10. `node:assert` 와 `asserts` 의 경계 (경계)
 
 - 「표준 라이브러리의 `assert`」와 「타입 시스템의 `asserts`」가 각각 **무엇을 책임지는가**?
 
-### 11. 13·15 와 잇기 (연결)
+11. 13·15 와 잇기 (연결)
 
 - 단언이 만든 좁힘도 [**15번 주제**](../15-control-flow-analysis-limits/)의 한계를 그대로 받는가?
 
-### 12. 세 층 가르기 (연결)
+12. 세 층 가르기 (연결)
 
 - 이 주제에서 **언어 보장** · **설정에 달린 것** · **이 버전(7.0.2)의 관찰**에 해당하는 항목을 하나씩 댈 수 있는가?
 

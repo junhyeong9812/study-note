@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 여러 값을 내보내고 되읽으면 (예측)
+1. ★★★ 여러 값을 내보내고 되읽으면 (예측)
 
 ```python
 # e47_grid.py
@@ -97,7 +97,7 @@ print("왕복이 같은 값·같은 타입으로 안 돌아오는 행 : %d / %d"
     counts["바뀐다"] + counts["거절"], m))
 ```
 
-### 2. ★★★ 키 하나짜리 dict · 같은 글자가 되는 두 키 (예측)
+2. ★★★ 키 하나짜리 dict · 같은 글자가 되는 두 키 (예측)
 
 ```python
 # e47_keys.py
@@ -159,7 +159,7 @@ print("[4] skipkeys=True")
 print("   ", json.dumps({(1, 2): "t", "a": 1, b"k": 2}, skipkeys=True))
 ```
 
-### 3. ★★ `sort_keys` 와 키의 종류 (예측)
+3. ★★ `sort_keys` 와 키의 종류 (예측)
 
 ```python
 # e47_sortkeys.py
@@ -189,7 +189,7 @@ print("   한 번 :", once)
 print("   두 번 :", json.dumps(json.loads(once), sort_keys=True))
 ```
 
-### 4. ★★★ 읽는 쪽 훅 (예측)
+4. ★★★ 읽는 쪽 훅 (예측)
 
 ```python
 # e47_hooks.py
@@ -250,7 +250,7 @@ print("   원본 :", src)
 print("   훅 뒤 :", back)
 ```
 
-### 5. ★★ 숫자 글자를 쓰고 읽기 (예측)
+5. ★★ 숫자 글자를 쓰고 읽기 (예측)
 
 ```python
 # e47_numbers.py
@@ -303,7 +303,7 @@ for n in (4300, 4301):
 print("   parse_int=Decimal 로 4301 자리 :", type(json.loads("7" * 4301, parse_int=decimal.Decimal)).__name__)
 ```
 
-### 6. ★★ 순환 · 공유 · `check_circular` · `default` (예측)
+6. ★★ 순환 · 공유 · `check_circular` · `default` (예측)
 
 ```python
 # e47_cycle.py
@@ -347,28 +347,28 @@ show("default=lambda o: o", lambda: json.dumps(Box(), default=lambda o: o))
 show("default=lambda o: [o]", lambda: json.dumps(Box(), default=lambda o: [o]))
 ```
 
-### 7. ★★★ `NaN` 을 기본으로 내보내는 것 (왜)
+7. ★★★ `NaN` 을 기본으로 내보내는 것 (왜)
 
 * 파이썬끼리는 `NaN` 이 왕복되는데 왜 이것이 사고가 되나 — **누가** 그 글자를 못 읽나?
 * 문서는 이 기본값을 무엇이라 부르나 — 그리고 **어느 인자**로, **쓰는 쪽과 읽는 쪽 각각** 막나?
 
-### 8. ★★ `ensure_ascii` 와 06편의 `backslashreplace` (경계)
+8. ★★ `ensure_ascii` 와 06편의 `backslashreplace` (경계)
 
 * 두 방법이 **같은 글자를 내는 자리와 다른 글자를 내는 자리**는 어디인가 — `é`·「가」·이모지로 답하라.
 * 이모지가 JSON 에서 **`\u` 네 자리 두 개**로 나가는 이유는?
 
-### 9. ★★ `default=` 가 불리는 자리 (경계)
+9. ★★ `default=` 가 불리는 자리 (경계)
 
 * `default` 는 **어떤 값에** 불리고 **어떤 값에** 안 불리나 — 그리고 **키 자리**에서는?
 * `default=str` 로 내보낸 `datetime` 을 되읽으면 무엇인가 — 되살리는 것은 누구의 몫인가?
 
-### 10. 층 가르기 (경계)
+10. 층 가르기 (경계)
 
 * 「키는 늘 `str`」·「`object_hook` 은 안쪽 객체부터」·「`Circular reference detected`」·「`indent` 를 주면 다른 인코더가 돈다」 —
   각각 **라이브러리 보장 · CPython 구현 · 이 버전의 관찰** 중 어디인가?
 * ★ 이 주제에서 **3.11 과 3.12 가 갈린 칸**은 무엇이었나 — 무엇은 안 갈렸나?
 
-### 11. JS 31편과의 경계 (연결)
+11. JS 31편과의 경계 (연결)
 
 * ★ [JS 31번](../../../js/syntax/31-json/2-summary.md)의 `reviver` 와 4번의 `object_hook` 은 **순서의 어느 점이 같고 어느 점이 다른가**?
 * ★ 같은 순환을 JS 와 파이썬에 주면 **예외가 말해 주는 것**이 어떻게 다른가 — 그리고 5번의 큰 정수를 JS 가 읽으면?

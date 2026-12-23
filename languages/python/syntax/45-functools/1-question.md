@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★ 캐시 없이 · 캐시로 · 우회해서 · 키워드 순서를 바꿔서 (예측)
+1. ★★ 캐시 없이 · 캐시로 · 우회해서 · 키워드 순서를 바꿔서 (예측)
 
 ```python
 # e45_lru_info.py
@@ -61,7 +61,7 @@ print("[6] pair(a=1, b=2) · pair(b=2, a=1) · pair(1, 2) :", pair.cache_info())
 print("    cache_parameters()                  :", pair.cache_parameters())
 ```
 
-### 2. ★★★ 캐시에 넘긴 객체를 지운 뒤 (예측)
+2. ★★★ 캐시에 넘긴 객체를 지운 뒤 (예측)
 
 ```python
 # e45_hold.py
@@ -146,7 +146,7 @@ print("    del 뒤 살아 있나            :", alive(r))
 print("    make(1) is r()              :", make(1) is r())
 ```
 
-### 3. ★★ 두 호출이 몇 칸이 되나 — `typed` 두 판 (예측)
+3. ★★ 두 호출이 몇 칸이 되나 — `typed` 두 판 (예측)
 
 ```python
 # e45_lru_keys.py
@@ -200,7 +200,7 @@ import _functools
 print("   그 타입이 C 모듈 _functools 의 것인가 :", functools._lru_cache_wrapper is _functools._lru_cache_wrapper)
 ```
 
-### 4. ★★ 리스트 인자 · 돌려준 리스트 · 돌려준 제너레이터 (예측)
+4. ★★ 리스트 인자 · 돌려준 리스트 · 돌려준 제너레이터 (예측)
 
 ```python
 # e45_mutable.py
@@ -253,7 +253,7 @@ print("   list(evens(7)) 둘째 :", list(evens(7)))
 print("   cache_info()        :", evens.cache_info())
 ```
 
-### 5. ★ 미리 채운 주문서 (예측)
+5. ★ 미리 채운 주문서 (예측)
 
 ```python
 # e45_partial.py
@@ -295,7 +295,7 @@ print("    partial :", by_partial())
 print("    lambda  :", by_lambda())
 ```
 
-### 6. ★★ 창구를 고르는 안내 데스크 (예측)
+6. ★★ 창구를 고르는 안내 데스크 (예측)
 
 ```python
 # e45_dispatch.py
@@ -362,29 +362,29 @@ except TypeError as ex:
     print("    TypeError:", ex)
 ```
 
-### 7. ★★ `cached_property` 는 두 번째 읽기부터 몸통을 안 부른다 (왜)
+7. ★★ `cached_property` 는 두 번째 읽기부터 몸통을 안 부른다 (왜)
 
 * 그 이유를 **비데이터 디스크립터**와 **인스턴스 `__dict__`** 두 낱말로 설명하라.
 * 원본(`self.items`)을 고친 뒤 다시 읽으면 무엇이 나오나 — 그리고 캐시를 지우는 한 줄은?
 * 같은 이유로 **`__slots__` 클래스**에서는 무엇이 일어나나?
 
-### 8. ★ `reduce` 의 가장자리 (경계)
+8. ★ `reduce` 의 가장자리 (경계)
 
 * `reduce(add, [])` · `reduce(add, [], 100)` · `reduce(add, [7])` 는 각각 무엇을 내고 `add` 를 몇 번 부르나?
 * 초깃값으로 `None` 을 주는 것은 「안 준 것」과 같은가?
 
-### 9. ★ 3.11 과 3.12 사이 (경계)
+9. ★ 3.11 과 3.12 사이 (경계)
 
 * `cached_property` 가 3.12 에서 잃은 것은 무엇이고, 그 결과 멀티스레드에서 무엇이 가능해졌나?
 * 한 `cached_property` 객체를 두 이름에 붙이면 두 버전이 **어떤 예외 타입**으로 알리나 — `except RuntimeError` 로 잡던 코드는 3.12 에서 어떻게 되나?
 
-### 10. 층 가르기 (경계)
+10. 층 가르기 (경계)
 
 * 「캐시는 인자와 반환값을 참조한다」·「`int` 인자 하나는 그 값 자체가 키」·「`partial` 을 겹치면 한 겹으로 편다」·「`partial` 에는 `__name__` 이 없다」 —
   각각 **라이브러리 보장 · CPython 구현** 중 어디인가?
 * ★ 이 문서가 「캐시가 메모리에 주는 영향」을 **무엇으로** 보였나 — 무엇은 재지 않았나?
 
-### 11. 이웃 주제와의 경계 (연결)
+11. 이웃 주제와의 경계 (연결)
 
 * ★ [12번](../12-dict-and-key-requirements/2-summary.md)의 「`1`·`1.0`·`True` 는 한 칸」과 3번의 결과는 **어디서 갈리나** — 둘 다 사전을 쓰는데 왜 다른가?
 * ★ [24번](../24-decorators/2-summary.md)의 `__wrapped__` 는 1번 `[4]` 에서 **몸통을 몇 번** 돌렸나 — 캐시를 완전히 건너뛰었다고 말할 수 있나?

@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ `when` 을 **문으로** 쓰고 가지 하나를 빼면 (예측)
+1. ★★★ `when` 을 **문으로** 쓰고 가지 하나를 빼면 (예측)
 
 ```kotlin
 // sealstmt.kt
@@ -39,7 +39,7 @@ fun exprOverInt(n: Int): String = when (n) {
 - 네 함수 중 **통과하는 것이 있다면 어느 것**이고 왜인가?
 - ★★ 에러 문구가 `'when' expression must be exhaustive.` 인데, 그 낱말을 곧이곧대로 읽으면 무엇을 오해하게 되는가?
 
-### 2. ★★ `sealed class` 와 `sealed interface` 를 한 파일에 (예측)
+2. ★★ `sealed class` 와 `sealed interface` 를 한 파일에 (예측)
 
 ```kotlin
 // sealkinds.kt
@@ -81,7 +81,7 @@ fun main() {
 - 두 `when` 에 `else` 가 없는데 컴파일되는 이유는?
 - ★ `JList` 가 `Json` 이면서 동시에 `Comparable<JList>` 다. 이것이 `sealed class` 로는 왜 곤란한가?
 
-### 3. ★★★ 변형을 **하나** 늘리면 몇 곳이 깨지나 (예측)
+3. ★★★ 변형을 **하나** 늘리면 몇 곳이 깨지나 (예측)
 
 ```kotlin
 // addnoelse3.kt
@@ -138,7 +138,7 @@ fun main() {
 - 여섯 함수 중 **안 깨지는 것이 몇 개**인가? 어느 것들인가?
 - `log` 는 값을 안 내는 `when` **문**이다. 깨지는가?
 
-### 4. ★★★ 같은 실험을 `else` 판에서 하면 (예측)
+4. ★★★ 같은 실험을 `else` 판에서 하면 (예측)
 
 ```kotlin
 // addelse4.kt
@@ -196,7 +196,7 @@ fun main() {
 - 출력에서 `Drag(3, 4)` 줄은 어떻게 찍히는가?
 - 3번과 이 문항의 수치를 격자로 적어 보라 — 그 격자가 말하는 것은 무엇인가?
 
-### 5. ★★ 앞줄 **한 줄**에 따라 통과와 에러가 갈린다 (예측)
+5. ★★ 앞줄 **한 줄**에 따라 통과와 에러가 갈린다 (예측)
 
 ```kotlin
 // sealflow.kt
@@ -230,7 +230,7 @@ fun main() {
 - ★★ `if (e is Scroll) return "scroll"` 을 **지우면** 무슨 일이 생기는가?
 - `flag(b)` 가 `else` 없이 통과하는 것은 같은 규칙인가 다른 규칙인가?
 
-### 6. ★ 하위 타입을 **다른 패키지**에 두면 (예측)
+6. ★ 하위 타입을 **다른 패키지**에 두면 (예측)
 
 ```kotlin
 // sealpkg.kt
@@ -252,7 +252,7 @@ class Triangle : Shape
 - 조건은 「같은 파일」인가, 「같은 패키지」인가, 「같은 모듈」인가?
 - 이 제약이 없으면 완결성 검사가 왜 성립하지 않는가?
 
-### 7. ★★ `javap` 로 보면 `-jvm-target` 이 무엇을 바꾸는가 (경계)
+7. ★★ `javap` 로 보면 `-jvm-target` 이 무엇을 바꾸는가 (경계)
 
 ```kotlin
 // sealbyte.kt
@@ -267,7 +267,7 @@ class Rect(val w: Double, val h: Double) : Shape()
 - `-jvm-target 17` 로 바꾸면 클래스 파일에 **무엇이 더 생기는가**?
 - ★★ 「sealed 는 `PermittedSubclasses` 로 컴파일된다」는 말은 어느 조건에서 참인가?
 
-### 8. ★★ Java 쪽에서 상속을 시도하면 (경계)
+8. ★★ Java 쪽에서 상속을 시도하면 (경계)
 
 ```java
 // Intruder.java
@@ -280,19 +280,19 @@ public class Intruder extends Shape {
 - 17 로 컴파일한 `Shape` 에 대해서는 **몇 건**인가? 늘어난 한 건은 무엇인가?
 - 1.8 판에서도 막히기는 한다 — **막는 근거**가 17 판과 어떻게 다른가?
 
-### 9. 왜 `else` 가 안전망을 없애는가 (왜)
+9. 왜 `else` 가 안전망을 없애는가 (왜)
 
 - `else` 를 적는 순간 컴파일러가 **무엇을 그만두는가**?
 - 그런데도 `else` 가 **옳은 자리**가 있다. 어디인가 — 기준을 한 줄로 적어 보라.
 - `else` 대신 쓸 수 있는 중간 답은 무엇인가?
 
-### 10. `when` 을 `if` 사슬로 바꾸면 (경계)
+10. `when` 을 `if` 사슬로 바꾸면 (경계)
 
 - 3번의 `chain`·`noSubject` 두 함수는 변형이 늘었을 때 깨졌는가?
 - 「주체 없는 `when`」(`when { 조건 -> ... }`)은 완결성 검사를 받는가?
 - 리팩토링으로 `when` 을 `if` 로 바꿀 때 잃는 것을 한 줄로 적어 보라.
 
-### 11. Rust 의 `_` · Java 21 의 `switch` 와 대비 (연결)
+11. Rust 의 `_` · Java 21 의 `switch` 와 대비 (연결)
 
 - [`../../../rust/syntax/18-match-and-exhaustiveness/`](../../../rust/syntax/18-match-and-exhaustiveness/)의 같은 실험에서 `_` 판은 에러 몇 건, 경고 몇 건이었는가? Kotlin 과 무엇이 다른가?
 - Rust 의 `match` 에는 「문이라 검사 안 되는 자리」가 있는가?

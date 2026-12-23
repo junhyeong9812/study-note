@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 공식을 손으로 따라가라 (예측)
+1. 공식을 손으로 따라가라 (예측)
 
 ```css
 .bd  { background: #3399cc; }                          /* (51,153,204) */
@@ -16,7 +16,7 @@
 - `difference` 로 바꾸면?
 - `darken` 과 `lighten` 은 각각 무엇이 되는가?
 
-### 2. backdrop 이 하나가 아니다 (예측)
+2. backdrop 이 하나가 아니다 (예측)
 
 ```css
 .stage .left  { background: #3399cc; }   /* 왼쪽 절반 */
@@ -29,7 +29,7 @@
 - `mix-blend-mode` 가 섞는 대상은 「부모」인가 「바로 뒤 형제」인가 「뒤쪽 전부」인가?
 - 그 범위의 경계는 무엇이 정하는가?
 
-### 3. 조절 수단 두 개 (예측)
+3. 조절 수단 두 개 (예측)
 
 ```css
 .a, .b { background-image: linear-gradient(#cc6633, #cc6633);
@@ -43,7 +43,7 @@
 - `.a` 에서 `background-color` 를 `transparent` 로 바꾸면 무엇이 되는가?
 - `background-blend-mode` 는 요소 바깥을 보는가?
 
-### 4. 한 줄로 혼합을 끈다 (예측)
+4. 한 줄로 혼합을 끈다 (예측)
 
 ```css
 .page { background: #ffcc00; }
@@ -56,7 +56,7 @@
 - `.src` 자신에게 `isolation: isolate` 를 넣으면 무엇이 되는가?
 - `.page` 에 `isolation: isolate` 를 넣으면 무엇이 되는가 — 왜 그런가?
 
-### 5. `isolation` 을 안 썼는데 격리된다 (예측)
+5. `isolation` 을 안 썼는데 격리된다 (예측)
 
 부모에 아래 여섯을 각각 붙이고 같은 `multiply` 자식을 렌더한다.
 
@@ -71,21 +71,21 @@
 - `opacity: .999` 처럼 **화면이 안 바뀌는 값**도 격리를 만드는가?
 - 이 사실이 실무에서 만드는 대표 사고는 무엇인가?
 
-### 6. 공식이 안 통하는 자리 (경계)
+6. 공식이 안 통하는 자리 (경계)
 
 - 12개 모드 중 **채널별로 따로 계산되는** 모드를 분리 가능 모드라 한다. 아닌 것 넷은 무엇인가?
 - `multiply` 를 **흰 배경** 위에서 테스트하면 무엇이 보이는가 — 왜 그런가?
 - `screen` 을 **검정 배경** 위에서 테스트하면?
 - backdrop 과 source 가 채널마다 보색(`Cs = 255 - Cb`)이면 `color-dodge` 는 무엇이 되는가?
 
-### 7. `overlay` 를 손으로 (예측)
+7. `overlay` 를 손으로 (예측)
 
 - `overlay(Cb, Cs)` 는 `hard-light` 로 어떻게 표현되는가 — 인자 순서에 주의하라.
 - `Cb = 51`, `Cs = 204` 일 때 `overlay` 의 R 채널은 무엇인가?
 - `Cb = 153`, `Cs = 102` 일 때 G 채널은?
 - `overlay` 와 `hard-light` 의 결과가 서로 다른 이유를 한 문장으로.
 
-### 8. 조용히 버려지는 선언 (왜)
+8. 조용히 버려지는 선언 (왜)
 
 ```css
 .x { mix-blend-mode: multiplyy; background-blend-mode: 50%; isolation: isolated; }
@@ -96,14 +96,14 @@
 - 세 계산값은 각각 무엇이 되는가?
 - 이 주제에는 **3번 확인 방법을 전부 통과하는데 화면이 다른** 제4의 상태가 있다. 무엇인가?
 
-### 9. 값은 몇 개 쓰나 (경계)
+9. 값은 몇 개 쓰나 (경계)
 
 - `mix-blend-mode` 에 값을 여러 개 쓸 수 있는가?
 - `background-blend-mode` 는?
 - 배경 레이어가 하나뿐인데 `background-blend-mode: multiply` 를 걸면 무슨 일이 일어나는가?
 - `isolation` 의 값 둘은 무엇인가?
 
-### 10. 다른 주제로 잇기 (연결)
+10. 다른 주제로 잇기 (연결)
 
 - 혼합의 경계를 정하는 것은 무엇이고, 그 정본은 몇 번 주제인가?
 - [47번](../47-filter-and-backdrop-filter/2-summary.md)의 backdrop root 와 여기의 격리는 같은 축인가 — 무엇이 그것을 갈랐는가?

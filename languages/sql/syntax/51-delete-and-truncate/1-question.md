@@ -20,7 +20,7 @@ t51_a (자동 증가)      t51_p / t51_c (FK — 참조 동작 없음)
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `DELETE` 는 되돌아오나 (예측)
+1. `DELETE` 는 되돌아오나 (예측)
 
 ```sql
 BEGIN;  DELETE FROM t51_a;  SELECT count(*) FROM t51_a;  ROLLBACK;
@@ -29,7 +29,7 @@ SELECT count(*) FROM t51_a;
 
 - 두 엔진에서 마지막 `count(*)` 는 각각 얼마인가?
 
-### 2. ★★ `TRUNCATE` 는 되돌아오나 (예측)
+2. ★★ `TRUNCATE` 는 되돌아오나 (예측)
 
 ```sql
 BEGIN;  TRUNCATE t51_a;  SELECT count(*) FROM t51_a;  ROLLBACK;
@@ -38,11 +38,11 @@ SELECT count(*) FROM t51_a;
 
 - 두 엔진에서 마지막 `count(*)` 는 각각 얼마인가?
 
-### 3. 왜 그런가 (왜)
+3. 왜 그런가 (왜)
 
 - 2번의 차이는 무엇 때문인가? 그 차이가 **`TRUNCATE` 앞에서 한 `INSERT`** 에는 어떤 영향을 주는가?
 
-### 4. 비운 뒤 다음 번호 (예측)
+4. 비운 뒤 다음 번호 (예측)
 
 ```sql
 -- 두 엔진 다 "다음 번호 6" 인 상태에서 시작한다
@@ -53,7 +53,7 @@ SELECT count(*) FROM t51_a;
 
 - 세 경우의 새 행 `id` 는 두 엔진에서 각각 얼마인가?
 
-### 5. 롤백하면 번호도 돌아오나 (경계)
+5. 롤백하면 번호도 돌아오나 (경계)
 
 ```sql
 BEGIN; INSERT INTO t51_a (v) VALUES ('x'); ROLLBACK;
@@ -63,7 +63,7 @@ SELECT * FROM t51_a ORDER BY id;
 
 - `'y'` 의 `id` 는 얼마인가?
 
-### 6. ★ FK 자식이 있는 표를 비우면 (예측)
+6. ★ FK 자식이 있는 표를 비우면 (예측)
 
 ```sql
 DELETE FROM t51_p WHERE id = 1;   -- (a)
@@ -74,7 +74,7 @@ TRUNCATE t51_p;                   -- (c) 다시 던지면?
 
 - (a)·(b)·(c) 가 각각 어떻게 되는가?
 
-### 7. 두 개의 `CASCADE` (경계)
+7. 두 개의 `CASCADE` (경계)
 
 ```sql
 TRUNCATE t51_pc CASCADE;                    -- (a)  t51_cc 는 ON DELETE CASCADE 자식이다
@@ -83,11 +83,11 @@ DELETE FROM t51_pc WHERE id = 1;            -- (b)
 
 - 두 문이 `t51_cc` 에 남기는 행 수는 각각 얼마이고, 두 `CASCADE` 는 같은 것인가?
 
-### 8. 영향 행 수를 믿어도 되나 (경계)
+8. 영향 행 수를 믿어도 되나 (경계)
 
 - 7번 (b) 의 `DELETE n` / `ROW_COUNT()` 는 얼마이고, 실제로 사라진 행은 몇 개인가?
 
-### 9. ★ MySQL 의 FK 우회 (예측)
+9. ★ MySQL 의 FK 우회 (예측)
 
 ```sql
 SET FOREIGN_KEY_CHECKS=0;  TRUNCATE t51_p;  SET FOREIGN_KEY_CHECKS=1;
@@ -96,7 +96,7 @@ SELECT (SELECT count(*) FROM t51_p) AS p, (SELECT count(*) FROM t51_c) AS c;
 
 - `p` 와 `c` 는 각각 얼마이고, 무엇이 깨졌는가?
 
-### 10. 비운 뒤 디스크는 줄어드나 (예측)
+10. 비운 뒤 디스크는 줄어드나 (예측)
 
 ```sql
 -- 5만 행짜리 t51_big
@@ -106,11 +106,11 @@ TRUNCATE t51_big;         -- 뒤에 표 크기는?
 
 - 두 엔진에서 각각 어떻게 되는가?
 
-### 11. 얼마나 빠른가 (예측)
+11. 얼마나 빠른가 (예측)
 
 - 5만 행에서 `TRUNCATE` 가 `DELETE` 보다 몇 배 빨랐는가? 두 엔진에서 **결론의 강도가 같은가**?
 
-### 12. ★ 대량 삭제를 왜 나누나 (왜)
+12. ★ 대량 삭제를 왜 나누나 (왜)
 
 ```sql
 START TRANSACTION; DELETE FROM t51_big;
@@ -120,7 +120,7 @@ ROLLBACK;
 
 - 이 숫자는 얼마이고, `LIMIT 10000` 을 붙이면 어떻게 달라지는가?
 
-### 13. 나눠 도는 문법 (경계)
+13. 나눠 도는 문법 (경계)
 
 ```sql
 DELETE FROM t51_big LIMIT 10000;
@@ -128,7 +128,7 @@ DELETE FROM t51_big LIMIT 10000;
 
 - 두 엔진에서 각각 어떻게 되고, 안 되는 쪽은 무엇으로 대신하는가?
 
-### 14. ★★ 안전 모드가 막는 것 (예측)
+14. ★★ 안전 모드가 막는 것 (예측)
 
 ```sql
 SET sql_safe_updates=1;
@@ -138,7 +138,7 @@ TRUNCATE t51_c;           -- (b)
 
 - 두 문은 각각 통과하는가?
 
-### 15. 조인을 쓰는 삭제 (연결)
+15. 조인을 쓰는 삭제 (연결)
 
 ```sql
 DELETE FROM t51_c USING t51_p WHERE t51_p.id = t51_c.p_id AND t51_p.name='p1';   -- (a)

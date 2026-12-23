@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 다섯 짝 × 네 연산 — naive 와 aware (예측)
+1. ★★★ 다섯 짝 × 네 연산 — naive 와 aware (예측)
 
 ```python
 # e49_grid.py
@@ -54,7 +54,7 @@ for label, a, b in PAIRS:
 print("cells that raised TypeError : %d / %d" % (raised, total))
 ```
 
-### 2. ★★★ naive 로 저장한 값을 aware 로 찾으면 (예측)
+2. ★★★ naive 로 저장한 값을 aware 로 찾으면 (예측)
 
 ```python
 # e49_mixed.py
@@ -79,7 +79,7 @@ print("[8] incoming.replace(tzinfo=None) == stored :",
 print("[9] hash(incoming) == hash(stored) :", hash(incoming) == hash(stored))
 ```
 
-### 3. ★★★ 뉴욕 2026-03-08 새벽의 여섯 벽시계 × 두 `fold` (예측)
+3. ★★★ 뉴욕 2026-03-08 새벽의 여섯 벽시계 × 두 `fold` (예측)
 
 ```python
 # e49_gap.py
@@ -105,7 +105,7 @@ for h, m in [(1, 30), (2, 0), (2, 30), (2, 59), (3, 0), (3, 30)]:
 print("rows whose round trip changes the wall : %d / %d" % (moved, rows))
 ```
 
-### 4. ★★★ 뉴욕 2026-11-01 01:30 두 개 (예측)
+4. ★★★ 뉴욕 2026-11-01 01:30 두 개 (예측)
 
 ```python
 # e49_fold.py
@@ -137,7 +137,7 @@ for hh in (4, 5, 6, 7):
     print("     %s UTC -> %s %s fold=%d" % (u.strftime("%H:%M"), t.strftime("%H:%M"), t.tzname(), t.fold))
 ```
 
-### 5. ★★★ 세 시작점에 24시간을 두 방법으로 (예측)
+5. ★★★ 세 시작점에 24시간을 두 방법으로 (예측)
 
 ```python
 # e49_add24.py
@@ -164,7 +164,7 @@ for start in (datetime(2026, 3, 7, 12, 0, tzinfo=NY),
 print("rows where the two differences differ : %d / %d" % (split, rows))
 ```
 
-### 6. ★★ ISO 문자열 아홉 개와 `utcnow` — 두 판 (예측)
+6. ★★ ISO 문자열 아홉 개와 `utcnow` — 두 판 (예측)
 
 ```text
 탐침 하나를 아래 셸 스크립트가 두 인터프리터로 던진다. 열여덟 항목마다 두 판의 값을 적고, 마지막 줄의 수를 적는다.
@@ -230,30 +230,30 @@ print("rows that differ between 3.11 and 3.12 : %d / %d" % (diff, len(keys)))
 PY
 ```
 
-### 7. ★★ `timedelta` 가 들고 있는 칸 (왜)
+7. ★★ `timedelta` 가 들고 있는 칸 (왜)
 
 * `timedelta(hours=-1)` 을 `str` 로 찍으면 왜 `-1:00:00` 이 아닌 꼴이 나오나 — `timedelta` 는 **무엇을 몇 칸** 들고 있나?
 * `timedelta(months=1)` 이 안 되는 이유를 「단위의 길이」로 설명할 수 있나 — 그러면 `timedelta(days=1)` 은 서머타임 날에도 뜻이 하나인가?
 * 마이크로초 `2.5` 를 받으면 몇이 되나 — [50번](../50-decimal-float-precision-and-round/2-summary.md)의 어느 규칙과 같은가?
 
-### 8. ★★ 시간대 규칙은 어디서 오나 (경계)
+8. ★★ 시간대 규칙은 어디서 오나 (경계)
 
 * `ZoneInfo("America/New_York")` 가 뉴욕의 전이일을 아는 것은 **파이썬·명세·운영체제** 중 누구 덕인가 — 이 머신에서 그 출처의 판을 어떻게 찍나?
 * `PYTHONTZPATH=` 로 던지고 `tzdata` 패키지도 없으면 `ZoneInfo("UTC")` 는 무엇을 하나?
 * 같은 코드가 tzdata 판에 따라 **예외 없이 다른 답**을 내는 실측이 다른 갈래에 있다 — 어느 지역이었나?
 
-### 9. ★★ `TZ` 만 바꿔 같은 naive 를 던지면 (경계)
+9. ★★ `TZ` 만 바꿔 같은 naive 를 던지면 (경계)
 
 * `naive.astimezone(timezone.utc)`·`naive.timestamp()`·`naive.astimezone()`·`fromtimestamp(0)`·`fromtimestamp(0, timezone.utc)` 중 **`TZ` 에 따라 답이 바뀌는 것**은 어느 것이고, 왜 그런가?
 * `u.astimezone(SEOUL)` 과 `u.replace(tzinfo=SEOUL)` 은 각각 `u` 와 같은 순간인가?
 
-### 10. 층 가르기 (경계)
+10. 층 가르기 (경계)
 
 * 「naive 대 aware 의 `==` 는 `False`」·「같은 `tzinfo` 끼리는 `fold` 를 무시하고 비교한다」·「뉴욕은 2026-03-08 02:00 에 시계를 당긴다」·「`can't compare offset-naive and offset-aware datetimes`」 —
   각각 **라이브러리 보장 · tzdata · CPython 구현** 중 어디인가?
 * 「`ZoneInfo` 는 없는 시각을 만들 때 에러를 내지 않는다」를 근거로 쓸 때, 그 근거는 어느 문서 문장인가?
 
-### 11. 이웃 주제와의 경계 (연결)
+11. 이웃 주제와의 경계 (연결)
 
 * ★ [Java 51번](../../../java/syntax/51-java-time-types/2-summary.md)은 `2026-03-08 02:30 America/New_York` 을 무엇으로 바꿨나 — 파이썬의 `fold=0`·`fold=1` 중 어느 쪽의 왕복 결과와 같은 값이고, **바뀌는 시점**은 어떻게 다른가?
 * ★ [12번](../12-dict-and-key-requirements/2-summary.md)의 키 규칙으로 보면, naive 16:00 과 aware 16:00 UTC 를 한 `set` 에 넣으면 원소가 몇 개인가 — 그 까닭은 해시인가 같음인가?

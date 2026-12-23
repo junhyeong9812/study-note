@@ -19,7 +19,7 @@ List<P> SRC = List.of(
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 세 가지 `toList` 의 차이 (예측)
+1. 세 가지 `toList` 의 차이 (예측)
 
 ```java
 Stream.of("x", null).toList()
@@ -33,7 +33,7 @@ Stream.of("x", null).collect(Collectors.toUnmodifiableList())
 - "불변"이라는 한 단어로 셋을 묶으면 무엇을 놓치는가?
 - 기본으로 무엇을 쓰고, 언제 다른 것으로 바꾸는가?
 
-### 2. `toMap` 의 첫 함정 (예측)
+2. `toMap` 의 첫 함정 (예측)
 
 ```java
 List<P> dup = List.of(new P("red","kim",10), new P("blue","lee",20), new P("red","kim",30));
@@ -50,7 +50,7 @@ dup.stream().collect(Collectors.toMap(P::name, P::score));   // (B)
 - 둘 중 어느 쪽이 더 안전한가, 그 이유는 무엇인가?
 - 그 메시지를 만드는 JDK 소스는 어떻게 생겼는가?
 
-### 3. `toMap` 의 둘째 함정 (예측)
+3. `toMap` 의 둘째 함정 (예측)
 
 ```java
 List<P2> src = List.of(new P2("kim", 10), new P2("lee", null));   // score 가 Integer
@@ -66,7 +66,7 @@ src.stream().collect(Collectors.toMap(P2::name, P2::score, (a,b)->b))// (C)
 - 예외 메시지가 있는가?
 - **키**가 `null` 이면 어떻게 되는가?
 
-### 4. merge 함수가 `null` 을 돌려주면 (예측)
+4. merge 함수가 `null` 을 돌려주면 (예측)
 
 ```java
 List.of(new P("red","kim",10), new P("red","kim",30)).stream()
@@ -78,7 +78,7 @@ List.of(new P("red","kim",10), new P("red","kim",30)).stream()
 - 왜 그렇게 되는가 — 어느 메서드의 계약 때문인가?
 - 이것이 왜 위험한 실패 모드인가?
 
-### 5. 집계 수집기의 반환 타입 (예측)
+5. 집계 수집기의 반환 타입 (예측)
 
 ```java
 SRC.stream().collect(Collectors.counting())
@@ -92,7 +92,7 @@ SRC.stream().collect(Collectors.maxBy(Comparator.comparingInt(P::score)))
 - 빈 스트림에서 네 줄은 각각 무엇을 돌려주는가?
 - 그중 어느 것만 `Optional` 인가, 왜 그것만인가?
 
-### 6. `joining` 의 앞뒤 문자열 (예측)
+6. `joining` 의 앞뒤 문자열 (예측)
 
 ```java
 Stream.of("kim","lee").collect(Collectors.joining(", ", "[", "]"))
@@ -104,7 +104,7 @@ Stream.<String>empty().collect(Collectors.joining(", ", "[", "]"))
 - 숫자 스트림에 `joining` 을 바로 걸 수 있는가?
 - `joining` 은 내부에서 무엇을 쓰는가?
 
-### 7. 합계가 조용히 틀리는 자리 (예측)
+7. 합계가 조용히 틀리는 자리 (예측)
 
 ```java
 Stream.of(Integer.MAX_VALUE, 1).collect(Collectors.summingInt(i -> i))
@@ -115,7 +115,7 @@ Stream.of(Integer.MAX_VALUE, 1).collect(Collectors.summingLong(i -> i))
 - 첫 줄에서 예외나 경고가 나는가?
 - 실무에서 무엇을 기본으로 쓰는가?
 
-### 8. 빈 목록의 평균 (경계)
+8. 빈 목록의 평균 (경계)
 
 ```java
 orders.stream().collect(Collectors.averagingInt(Order::amount))   // orders 가 비었을 때
@@ -125,7 +125,7 @@ orders.stream().collect(Collectors.averagingInt(Order::amount))   // orders 가 
 - 이것이 왜 위험한가?
 - "데이터 없음"과 "평균이 0"을 구별하려면 무엇을 쓰는가?
 
-### 9. 이 코드는 왜 컴파일이 안 되는가 (경계)
+9. 이 코드는 왜 컴파일이 안 되는가 (경계)
 
 ```java
 System.out.println(src.stream().collect(
@@ -136,21 +136,21 @@ System.out.println(src.stream().collect(
 - 원인은 `toMap` 인가 `println` 인가?
 - 어떻게 고치는가?
 
-### 10. 반환 타입은 어디까지 믿어도 되나 (경계)
+10. 반환 타입은 어디까지 믿어도 되나 (경계)
 
 - `collect(Collectors.toList())` 가 `ArrayList` 라는 것을 코드에서 가정해도 되는가?
 - `toMap` 이 `HashMap` 이라는 것은 어떤가?
 - javadoc 의 어느 문장이 근거인가?
 - 그러면 **무엇이** 계약인가?
 
-### 11. 17·21·25 에서 무엇이 달랐나 (경계)
+11. 17·21·25 에서 무엇이 달랐나 (경계)
 
 - 예외 **메시지**는 세 버전에서 같았는가?
 - 스택트레이스는 어땠는가?
 - 람다 이름(`lambda$...$1`)은 어땠는가?
 - 그래서 이 주제의 동작을 테스트로 고정할 때 무엇을 쓰고 무엇을 쓰지 않는가?
 
-### 12. 무엇을 고르는가 (연결)
+12. 무엇을 고르는가 (연결)
 
 - 리스트를 id 로 맵으로 바꾼다 — 어느 `toMap` 을 쓰는가?
 - 키 순서가 입력 순서여야 한다 — 무엇을 더 주는가?

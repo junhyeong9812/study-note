@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (예측) / (왜) / (경계) / (연결) -->
 
-### 1. import/export 꼴들을 플래그마다 방출하면 (예측)
+1. import/export 꼴들을 플래그마다 방출하면 (예측)
 
 ```ts
 // lib36.mts
@@ -100,15 +100,15 @@ echo "끔과 갈린 칸 -- isolatedModules ${diff_count[1]} / $total · verbatim
 
 - 서른두 칸 각각의 「남은 줄 · 진단 · node」는? 마지막 줄의 세 수는?
 
-### 2. 이름 안쪽의 `type` 하나 (예측)
+2. 이름 안쪽의 `type` 하나 (예측)
 
 - 1번의 `i36c` 를 `--verbatimModuleSyntax` 로 방출하면 방출물의 첫 줄은 무엇이고, node 로 돌리면 무엇이 찍히는가? 기본 설정에서는?
 
-### 3. 안 쓰는 값 import (예측)
+3. 안 쓰는 값 import (예측)
 
 - 1번의 `i36g` 를 기본 설정과 `--verbatimModuleSyntax` 로 각각 방출해 node 로 돌리면, `lib36` 의 첫 줄은 각각 실행되는가?
 
-### 4. `erasableSyntaxOnly` 와 import/export 꼴 (예측)
+4. `erasableSyntaxOnly` 와 import/export 꼴 (예측)
 
 ```ts
 // kit36.d.mts
@@ -166,7 +166,7 @@ echo "7.0.2 에서 TS1294 가 난 탐침 $hit / $total"
 
 - 여섯 꼴 × 세 판은? 마지막 줄의 수는?
 
-### 5. `type` 을 붙인 `require` import (예측)
+5. `type` 을 붙인 `require` import (예측)
 
 ```ts
 // eqtype36.cts
@@ -177,7 +177,7 @@ export {};
 
 - 이 파일을 `--module nodenext` 로 방출하면 `.cjs` 에 import 의 흔적이 남는가? `--erasableSyntaxOnly` 를 주면?
 
-### 6. 옛 import 플래그를 판마다 (예측)
+6. 옛 import 플래그를 판마다 (예측)
 
 ```bash
 # ts34b-flags36.sh
@@ -218,19 +218,19 @@ echo "세 판이 한 답이 아닌 행 $split / $total"
 
 - 여섯 행 × 세 판은? 마지막 줄의 수는?
 
-### 7. 같은 진단, 다른 방출물 (왜)
+7. 같은 진단, 다른 방출물 (왜)
 
 - 1번의 `i36f` 에서 `isolatedModules` 와 `verbatimModuleSyntax` 는 같은 진단을 내는데 방출물이 다르다. 두 플래그가 각각 **무엇을 약속**하는 플래그이기에 그런가?
 
-### 8. `import type` 이 줄이는 것 (경계)
+8. `import type` 이 줄이는 것 (경계)
 
 - 「`import type` 을 쓰면 방출물이 줄어든다」 — 1번 격자의 **어느 칸 둘**을 견주면 이 문장의 참·거짓이 갈리는가? 어느 설정에서 참이 되는가?
 
-### 9. `erasableSyntaxOnly` 가 보는 것 (경계)
+9. `erasableSyntaxOnly` 가 보는 것 (경계)
 
 - 34편 3절은 「방출 줄이 있다」와 「`TS1294`」가 6 / 6 같았다. 5번은 그 규칙의 **반례**인가? 그렇다면 이 플래그는 무엇을 보고 막는가?
 
-### 10. 02·31·34 와 잇기 (연결)
+10. 02·31·34 와 잇기 (연결)
 
 - 1번의 `i36a` × `verbatimModuleSyntax` 칸은 02편 6절의 어느 블록과 같은 칸인가?
 - 1번 마지막 줄의 `erasableSyntaxOnly` 수는 31편 4절의 어느 관찰과 같은 성질인가?

@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 메서드 없는 값에 동사를 바꿔 가며 (예측)
+1. 메서드 없는 값에 동사를 바꿔 가며 (예측)
 
 ```go
 // t42grid.go
@@ -112,21 +112,21 @@ func main() {
 - `v01` 의 `%s` 와 `%d` 는?
 - `go vet` 은 이 프로그램에 대해 무엇이라 말하나?
 
-### 2. `String()`·`Error()` 를 가진 값들 (예측)
+2. `String()`·`Error()` 를 가진 값들 (예측)
 
 - 같은 프로그램의 `v07`\~`v13` 에서 **`String()`/`Error()` 가 불리는 동사**는 어느 것인가? 한 칸도 안 불리는 값이 있나?
 - `v12 Emb` 의 `%v` 에 `Extra` 가 보이나? `v13 Hold` 의 `%v` 는?
 - 마지막 줄의 수는?
 
-### 3. `PR{7}` 과 `&PR{7}` (왜)
+3. `PR{7}` 과 `&PR{7}` (왜)
 
 - 둘은 같은 타입 `PR` 의 값인데 왜 한쪽만 `String()` 이 불리나? 에러나 경고가 나오나([19번 주제](../19-method-sets-value-vs-pointer-receiver/))?
 
-### 4. `Hold` 의 두 필드 (왜)
+4. `Hold` 의 두 필드 (왜)
 
 - `Hold{Pub V; priv V}` 에서 `priv` 의 `String()` 이 안 불린 이유는? [40번 주제](../40-package-visibility-naming-and-internal/) (4)절의 `encoding/json` 과 무엇이 같은가?
 
-### 5. `String()` 이 자기 자신을 `%v` 로 (예측)
+5. `String()` 이 자기 자신을 `%v` 로 (예측)
 
 ```go
 // t42rec.go
@@ -151,7 +151,7 @@ func main() {
 - `go vet` 의 말과 `exit` 는? 실행의 `exit` 와 stdout 은?
 - `main` 에 `defer func(){ fmt.Println("recover:", recover()) }()` 를 걸면 `recover:` 줄이 찍히나?
 
-### 6. 재귀를 끊는 두 형태 (예측)
+6. 재귀를 끊는 두 형태 (예측)
 
 ```go
 // t42fix.go
@@ -181,7 +181,7 @@ func main() {
 - 두 줄의 출력은? `go vet` 은 무엇이라 말하나?
 - `Q` 쪽은 `String()` 안에서 `*q` 를 `%v` 로 찍는데 왜 5번처럼 재귀하지 않나?
 
-### 7. 잘못 쓴 동사들 (예측)
+7. 잘못 쓴 동사들 (예측)
 
 ```go
 // t42bad.go
@@ -208,19 +208,19 @@ func main() {
 - `vet` 은 몇 줄을 짚나?
 - 실행 출력은? `b3` 과 `b4` 는 각각 어느 줄에 찍히나? 마지막 `true`/`false` 는?
 
-### 8. 1번 격자의 `%s`·`%d` 칸과 `vet` (경계)
+8. 1번 격자의 `%s`·`%d` 칸과 `vet` (경계)
 
 - 1번의 `v01 %s` 는 7번의 `b1` 과 **같은 종류의 실수**다. 그런데 1번에서 `vet exit=0` 인 이유는? `vet` 의 `printf` 검사가 **볼 수 있는 것의 경계**는?
 
-### 9. `%w` 를 여러 개 쓰면 (연결)
+9. `%w` 를 여러 개 쓰면 (연결)
 
 - [24번 주제](../24-error-wrapping-and-errors-is-as-join/) (6)절에서 `fmt.Errorf("…: %w / %w", ErrA, ErrB)` 의 `%T` 와 `errors.Unwrap` 결과는 무엇이었나? 7번의 `b6` 과 무엇이 다른가?
 
-### 10. `nil` 포인터에 `String()` (연결)
+10. `nil` 포인터에 `String()` (연결)
 
 - 1번의 `v04 (*P)(nil)` 은 `%v` 가 `<nil>` 이다. **`String()` 이 있는 타입**의 `nil` 포인터라면 `fmt` 는 무엇을 하나([21번 주제](../21-nil-interface-vs-interface-holding-nil-pointer/))?
 
-### 11. `v05` 맵 출력의 근거 (경계)
+11. `v05` 맵 출력의 근거 (경계)
 
 - 1번의 `v05` 가 `map[a:1 b:2 c:3]` 으로 찍히는 것은 **명세·`fmt` 문서·구현** 중 어디에 적혀 있나? [09번 주제](../09-maps-declaration-comma-ok-delete-and-iteration-order/)는 무엇이라 적었나?
 

@@ -10,7 +10,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 문자열 여섯 × 시간대 셋 × 판 셋 (예측) ★★★ 이 주제의 축
+1. 문자열 여섯 × 시간대 셋 × 판 셋 (예측) ★★★ 이 주제의 축
 
 ```js
 // js48b-49a-parse-cell.js
@@ -92,7 +92,7 @@ echo "cells (string x TZ) where the three runtimes differ: $differ / $cells"
 - ★★★ 여섯 문자열 × 세 `TZ` 의 열여덟 칸은 각각 `+?h` 인가 `Invalid Date` 인가?
 - ★★★ 마지막 두 줄의 `N / 6` 과 `N / 18` 은?
 
-### 2. ISO 형식처럼 생긴 문자열 일곱 (경계) ★★
+2. ISO 형식처럼 생긴 문자열 일곱 (경계) ★★
 
 ```js
 // js48b-49b-iso-looking.js
@@ -134,7 +134,7 @@ done
 
 - ★★ `TZ=Asia/Seoul` 에서 일곱 줄은 각각 무엇이 되나? 그중 **ECMA-262 가 값을 정해 둔 줄**은 어느 것이고, 나머지는 누가 정했나?
 
-### 3. 숫자로 만든 `Date` (예측) ★★
+3. 숫자로 만든 `Date` (예측) ★★
 
 ```js
 // js48b-49c-month-numbers.js
@@ -157,7 +157,7 @@ console.log("getYear() of 2026-09-26".padEnd(30) + d.getYear());
 
 - ★★ `TZ=UTC` 에서 여덟 날짜와 마지막 세 숫자는?
 
-### 4. 한 `Date` 를 여러 자리에서 (예측) ★★
+4. 한 `Date` 를 여러 자리에서 (예측) ★★
 
 ```js
 // js48b-49d-shared-date.js
@@ -188,7 +188,7 @@ console.log("[6] x == y " + (x == y) + " · x === y " + (x === y) + " · x <= y 
 
 - ★★ `[1]`\~`[6]` 여섯 줄은?
 
-### 5. 뉴욕의 2026년 두 전이 (예측) ★★★
+5. 뉴욕의 2026년 두 전이 (예측) ★★★
 
 ```js
 // js48b-49e-new-york-transitions.js
@@ -213,7 +213,7 @@ ask("  setDate(+1)", byDate);
 - ★★★ `[1]` 의 여섯 줄 — 각 벽시계는 몇 시 `Z` 가 되고 몇 시로 읽혀 돌아오나?
 - ★★ `[2]` 의 `01:30` 은 오프셋이 몇 시간인가? `[3]` 의 두 줄은 같은가?
 
-### 6. Temporal 은 어느 판에 있나 (예측) ★★★
+6. Temporal 은 어느 판에 있나 (예측) ★★★
 
 ```js
 // js48b-49f-temporal-presence.js
@@ -261,7 +261,7 @@ echo "runs where the call on Temporal printed a value: $ok / $all"
 
 - ★★★ 다섯 번의 실행은 각각 무엇을 찍고 어떤 종료 코드로 끝나나? 마지막 줄의 `N / 5` 는?
 
-### 7. Temporal 에게 같은 질문 (예측) ★★
+7. Temporal 에게 같은 질문 (예측) ★★
 
 ```js
 // js48b-49g-temporal-behaviour.js
@@ -334,19 +334,19 @@ echo "lines where node20 --harmony-temporal differs from Chrome 151: $d / ${#C[@
 - ★★ Chrome 151 의 `[1]`\~`[6]` 은? 특히 `[2]` 의 네 줄 · `[3]` 의 `jan31` 두 줄 · `[5]` 의 다섯 줄 · `[6]` 의 앞 두 줄.
 - ★ node20 `--harmony-temporal` 은 어느 줄에서 Chrome 과 갈리나 — 값인가, 문구인가?
 
-### 8. 날짜만 쓴 문자열과 시각까지 쓴 문자열 (왜) ★★
+8. 날짜만 쓴 문자열과 시각까지 쓴 문자열 (왜) ★★
 
 - ★★ 1번에서 `"2026-09-26"` 과 `"2026-09-26T00:00"` 의 칸이 `TZ` 에 따라 **어떻게 움직였든**, 두 문자열을 가르는 규칙을 ECMA-262 의 한 문장으로 설명하라.
 
-### 9. 요약 줄을 어디까지 믿나 (경계) ★★★
+9. 요약 줄을 어디까지 믿나 (경계) ★★★
 
 - ★★★ 1번 마지막 줄의 `N / 18` 이 무엇이었든, 그 줄 하나로 「`Date` 파싱이 판에 따라 달라지는가」에 답할 수 있나? 이 격자가 **못 보는 것**은 무엇이고, 그 대신 무엇으로 물을 수 있나?
 
-### 10. 파이썬 `fold` · `Date` · Temporal 의 `02:30` (연결) ★★
+10. 파이썬 `fold` · `Date` · Temporal 의 `02:30` (연결) ★★
 
 - ★★ [Python 49](../../../python/syntax/49-datetime-and-zoneinfo/2-summary.md)의 갭 격자에서 `02:30;0` 은 무엇이었나? 5번의 `Date` 와 7번의 Temporal `(no option)` 은 그것과 같은 답인가 — 같다면 **경로**는 어떻게 다른가?
 
-### 11. `Object.freeze` 와 날짜 객체 (왜) ★★
+11. `Object.freeze` 와 날짜 객체 (왜) ★★
 
 - ★★ 4번 `[5]` 의 결과를 `Date` 가 값을 어디에 두는지로 설명하라. 7번 `[3]` 의 `jan31` 두 줄과 `Object.isFrozen(jan31)` 줄을 함께 놓으면 무엇을 알 수 있나?
 

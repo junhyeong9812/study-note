@@ -32,7 +32,7 @@ emp8                                dept
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★ 접느냐 안 접느냐 (예측)
+1. ★ 접느냐 안 접느냐 (예측)
 
 ```sql
 -- (A)
@@ -43,19 +43,19 @@ SELECT name, salary, AVG(salary) OVER () FROM emp8;
 
 - (A)와 (B)는 각각 몇 행을 돌려주고, `AVG` 의 값은 서로 같은가?
 
-### 2. 빈 괄호의 뜻 (왜)
+2. 빈 괄호의 뜻 (왜)
 
 - `OVER ()` 의 빈 괄호는 「무엇을 안 적었다」는 뜻이고, 그래서 창은 무엇이 되는가?
 
-### 3. ★ `GROUP BY` 로는 왜 못 쓰나 (왜)
+3. ★ `GROUP BY` 로는 왜 못 쓰나 (왜)
 
 - `salary - AVG(salary) OVER ()` 와 같은 열을 `GROUP BY` + 집계로 만들 수 없는 이유는 무엇인가?
 
-### 4. `cho` 의 편차 (경계)
+4. `cho` 의 편차 (경계)
 
 - `salary - AVG(salary) OVER ()` 가 `cho` 행에서 어떤 값이 되고, 그 값은 「평균과 같다」는 뜻인가?
 
-### 5. ★ `GROUP BY` 와 같이 쓰면 (예측)
+5. ★ `GROUP BY` 와 같이 쓰면 (예측)
 
 ```sql
 SELECT dept_id, COUNT(*) AS c, SUM(COUNT(*)) OVER () AS total_rows, COUNT(*) OVER () AS group_cnt
@@ -64,7 +64,7 @@ FROM emp8 GROUP BY dept_id;
 
 - `total_rows` 와 `group_cnt` 는 각각 얼마이고, 왜 둘이 다른가?
 
-### 6. ★ 중첩 규칙 (예측)
+6. ★ 중첩 규칙 (예측)
 
 ```sql
 -- (A)
@@ -77,7 +77,7 @@ SELECT SUM(SUM(salary) OVER ()) OVER () FROM emp8;
 
 - 셋 중 도는 것은 무엇이고, 안 도는 것은 두 엔진이 각각 뭐라고 하는가?
 
-### 7. 창에 섞인 빈 행 (예측)
+7. 창에 섞인 빈 행 (예측)
 
 ```sql
 SELECT d.name AS dept, COUNT(*) OVER (PARTITION BY d.id) AS star,
@@ -87,15 +87,15 @@ FROM dept d LEFT JOIN emp8 e ON e.dept_id = d.id;
 
 - `hr` 행의 `star` 와 `emp_cnt` 는 각각 얼마이고, 두 값이 다른 이유는 무엇인가?
 
-### 8. 무엇을 세야 인원수인가 (연결)
+8. 무엇을 세야 인원수인가 (연결)
 
 - 외부 조인 뒤의 창에서 「사원 수」를 세려면 어느 열을 세고, 그 열이 만족해야 할 조건은 무엇인가?
 
-### 9. 어디에 쓸 수 있나 (경계)
+9. 어디에 쓸 수 있나 (경계)
 
 - 윈도우 함수를 쓸 수 있는 절은 어디어디이고, 쓸 수 없는 절은 어디인가?
 
-### 10. ★ 방언 — `FILTER` 와 `OVER` (예측)
+10. ★ 방언 — `FILTER` 와 `OVER` (예측)
 
 ```sql
 SELECT name, salary, SUM(salary) FILTER (WHERE salary > 300) OVER () AS s FROM emp8;
@@ -103,11 +103,11 @@ SELECT name, salary, SUM(salary) FILTER (WHERE salary > 300) OVER () AS s FROM e
 
 - 이 문은 PostgreSQL 18.6 과 MySQL 8.4.10 에서 각각 어떻게 되는가?
 
-### 11. 도입 버전 (경계)
+11. 도입 버전 (경계)
 
 - 윈도우 함수는 PostgreSQL 과 MySQL 에서 각각 어느 버전부터 쓸 수 있는가?
 
-### 12. 그래도 `GROUP BY` 를 쓰는 자리 (왜)
+12. 그래도 `GROUP BY` 를 쓰는 자리 (왜)
 
 - 윈도우로 다 되는데도 `GROUP BY` 를 써야 하는 요구는 어떤 모양인가?
 

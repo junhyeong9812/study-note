@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 본문 일곱 × 직접 쓰나 (예측)
+1. 본문 일곱 × 직접 쓰나 (예측)
 
 ```js
 // wa28b-30-q1.js
@@ -21,7 +21,7 @@ await fetch("/echo?id=…", { method: "POST", body, ...(씀 ? { headers: { "Cont
 
 - 「안 씀」 일곱 칸에서 서버가 받은 `Content-Type` 을 적어라. 「씀」으로 바꾸면 서버 파싱이 달라지는 본문은?
 
-### 2. 같은 `FormData` 두 번 (예측)
+2. 같은 `FormData` 두 번 (예측)
 
 ```js
 // wa28b-30-q2.js
@@ -34,7 +34,7 @@ await fetch("/echo?…", { method: "POST", body: 만들기(), headers: { "Conten
 
 - 원문 · `Content-Type` · 서버 파싱을 두 요청 각각 적어라.
 
-### 3. 파일 칸 (예측)
+3. 파일 칸 (예측)
 
 ```js
 // wa28b-30-q3.js
@@ -52,7 +52,7 @@ await fetch("/echo", { method: "POST", body: f });
 
 - `f.get("b")` 는? 다섯 칸의 원문 머리(`filename` · `Content-Type`)는?
 
-### 4. 같은 폼, 두 길 (예측)
+4. 같은 폼, 두 길 (예측)
 
 ```js
 // wa28b-30-q4.js
@@ -65,7 +65,7 @@ document.forms[0].requestSubmit();   // 같은 폼을 진짜로 제출
 
 - 두 원문을 견준 결과와 실리는 칸은?
 
-### 5. 파이썬 클라이언트 둘 (예측)
+5. 파이썬 클라이언트 둘 (예측)
 
 ```js
 // wa28b-30-q5.js
@@ -81,19 +81,19 @@ document.forms[0].requestSubmit();   // 같은 폼을 진짜로 제출
 
 - 다섯 줄의 `Content-Type` 과 서버 파싱은?
 
-### 6. 자동 `Content-Type` 과 직접 쓴 `Content-Type` 이 만나는 자리 (왜)
+6. 자동 `Content-Type` 과 직접 쓴 `Content-Type` 이 만나는 자리 (왜)
 
 - Fetch 명세의 어느 두 문장이 문항 2의 결과를 만드나? 그때 본문은 어떻게 되나?
 
-### 7. `Content-Type` 을 맡길 때와 쓸 때 (경계)
+7. `Content-Type` 을 맡길 때와 쓸 때 (경계)
 
 - `FormData` · JSON 문자열 · 타입 없는 `Blob`·`ArrayBuffer` 각각에 `Content-Type` 을 직접 써야 하나? 한 기준으로 말하라.
 
-### 8. 파일 칸의 `filename` 은 누가 정하나 (경계)
+8. 파일 칸의 `filename` 은 누가 정하나 (경계)
 
 - 서버는 그 값을 어떻게 다뤄야 하나?
 
-### 9. 다른 주제와 잇기 (연결)
+9. 다른 주제와 잇기 (연결)
 
 - [28번 주제](../28-cors-simple-and-preflight/1-question.md)의 문항 1 격자에서, `JSON.stringify` 만 넘긴 `POST` 를 다른 출처로 보내면 어느 칸인가? 서버가 `Content-Type` 을 안 보고 JSON 으로 파싱하면?
 - 이 편의 **도구가 못 보는 것** 두 가지를 대라.

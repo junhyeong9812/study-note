@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `shutdown` 과 `shutdownNow` 는 각각 무엇을 하나 (예측)
+1. `shutdown` 과 `shutdownNow` 는 각각 무엇을 하나 (예측)
 
 ```java
 ExecutorService es = Executors.newFixedThreadPool(1);
@@ -19,7 +19,7 @@ List<Runnable> left = es.shutdownNow();
 - `shutdownNow()` 가 실행 중이던 작업에 실제로 하는 일은 무엇인가?
 - `while` 루프가 인터럽트를 확인하지 않으면 `awaitTermination(500ms)` 는 무엇을 반환하는가?
 
-### 2. 닫는 것을 잊으면 (예측)
+2. 닫는 것을 잊으면 (예측)
 
 ```java
 public static void main(String[] args) {
@@ -34,7 +34,7 @@ public static void main(String[] args) {
 - `ThreadFactory` 로 데몬 스레드를 만들면 어떻게 달라지는가, 그리고 그 대가는?
 - `close()`(21+) 는 `shutdown()` 과 무엇이 다른가 — 1.5초짜리 작업이 돌고 있으면 몇 ms 에 반환하는가?
 
-### 3. 이 코드는 어느 JDK 에서 컴파일되나 (경계)
+3. 이 코드는 어느 JDK 에서 컴파일되나 (경계)
 
 ```java
 try (ExecutorService es = Executors.newFixedThreadPool(1)) {
@@ -47,7 +47,7 @@ try (ExecutorService es = Executors.newFixedThreadPool(1)) {
 - `ExecutorService` 가 `AutoCloseable` 을 상속한 것은 어느 버전부터인가 — 무엇으로 확인했는가?
 - 17 을 지원해야 하면 이 코드를 무엇으로 바꾸는가?
 
-### 4. ★ 작업이 던진 예외는 어디로 가나 (예측)
+4. ★ 작업이 던진 예외는 어디로 가나 (예측)
 
 ```java
 Future<?> f = es.submit(() -> { throw new IllegalStateException("터졌다"); });   // (A)
@@ -61,7 +61,7 @@ es.submit(() -> { throw new IllegalStateException("터졌다"); });             
 - (C)는 어떻게 되는가?
 - 그래서 `submit` 을 쓸 때의 규칙 한 줄은?
 
-### 5. `Future` 의 상태를 어떻게 읽나 (예측)
+5. `Future` 의 상태를 어떻게 읽나 (예측)
 
 ```java
 Future<?> f = es.submit(() -> { Thread.sleep(5000); return 1; });
@@ -76,7 +76,7 @@ f.get();                             // (C)
 - `isDone() == true` 가 "성공"을 뜻하는가?
 - 성공·실패·취소를 구분하는 메서드와 그 도입 버전은?
 
-### 6. ★ `newFixedThreadPool` 에 10만 건을 던지면 (예측)
+6. ★ `newFixedThreadPool` 에 10만 건을 던지면 (예측)
 
 ```java
 ThreadPoolExecutor p = (ThreadPoolExecutor) Executors.newFixedThreadPool(2);
@@ -88,7 +88,7 @@ for (int i = 0; i < 100_000; i++) p.submit(() -> sleep(10));
 - 큐의 런타임 타입과 `remainingCapacity()` 는?
 - 이 상황이 운영에서 위험한 이유를 "지표"라는 말을 써서 한 줄로 설명하라.
 
-### 7. `maximumPoolSize` 는 언제 쓰이나 (예측)
+7. `maximumPoolSize` 는 언제 쓰이나 (예측)
 
 ```java
 new ThreadPoolExecutor(2, 8, 1, TimeUnit.SECONDS, q, new CallerRunsPolicy());
@@ -99,7 +99,7 @@ new ThreadPoolExecutor(2, 8, 1, TimeUnit.SECONDS, q, new CallerRunsPolicy());
 - 왜 그런가 — `ThreadPoolExecutor` 가 스레드를 늘리는 조건은 무엇인가?
 - 그래서 "스레드가 안 늘어난다"는 문제를 만나면 먼저 무엇을 보는가?
 
-### 8. 거절 정책 넷은 각각 무엇을 하나 (경계)
+8. 거절 정책 넷은 각각 무엇을 하나 (경계)
 
 스레드 1 + 큐 1 짜리 풀에 5건을 던졌다.
 
@@ -108,14 +108,14 @@ new ThreadPoolExecutor(2, 8, 1, TimeUnit.SECONDS, q, new CallerRunsPolicy());
 - 넷 중 **운영에서 가장 위험한 것**은 어느 것이고 왜인가?
 - 기본값은 어느 것인가?
 
-### 9. `Future` 로 못 하는 것은 무엇인가 (왜)
+9. `Future` 로 못 하는 것은 무엇인가 (왜)
 
 - `Future` 인터페이스가 선언한 메서드를 모두 열거하라.
 - "끝나면 이어서 ~해라"를 `Future` 로 표현할 수 있는가?
 - `Future` 셋의 결과를 합치려면 어떻게 해야 하는가 — 그때 내 스레드는 무엇을 하고 있는가?
 - `CompletableFuture` 가 그중 무엇을 메우는가?
 
-### 10. `thenApply` 는 어느 스레드가 도나 (예측)
+10. `thenApply` 는 어느 스레드가 도나 (예측)
 
 ```java
 CompletableFuture.supplyAsync(() -> 1, es).thenApply(x -> { /* 누가? */ return x; });
@@ -128,14 +128,14 @@ CompletableFuture.supplyAsync(() -> 1).thenApply(...);   // executor 없음
 - 30회 반복하면 결과가 실행마다 달라지는가?
 - executor 를 안 주면 어느 풀을 쓰는가 — 그것이 왜 위험한가(어느 주제가 그것을 실측했나)?
 
-### 11. `get()` 과 `join()` 은 무엇이 다른가 (경계)
+11. `get()` 과 `join()` 은 무엇이 다른가 (경계)
 
 - 작업이 예외를 던졌을 때 `get()` 과 `join()` 이 던지는 예외 타입은 각각 무엇인가?
 - 두 예외는 상속 관계인가?
 - `join()` 이 람다 안에서 쓰기 편한 이유는?
 - 원인 예외는 어느 메서드로 꺼내는가?
 
-### 12. 여러 작업을 기다리는 네 가지 (예측)
+12. 여러 작업을 기다리는 네 가지 (예측)
 
 ```java
 es.invokeAll(tasks);     // A:300ms, B:100ms, C:200ms
@@ -149,7 +149,7 @@ CompletableFuture.anyOf(fast, slow).join();
 - `allOf(...).join()` 의 반환값은 무엇인가?
 - `anyOf` 는 무엇을 반환하는가?
 
-### 13. `CompletableFuture.cancel(true)` 는 작업을 멈추나 (예측)
+13. `CompletableFuture.cancel(true)` 는 작업을 멈추나 (예측)
 
 ```java
 CompletableFuture<String> slow = CompletableFuture.supplyAsync(() -> { sleep(800); return "x"; }, es);
@@ -162,7 +162,7 @@ slow.cancel(true);
 - `FutureTask.cancel(true)` 와 무엇이 다른가?
 - 정말 멈추려면 작업 쪽이 무엇을 해야 하는가?
 
-### 14. 이 코드를 어떻게 고칠 것인가 (연결)
+14. 이 코드를 어떻게 고칠 것인가 (연결)
 
 각각 무엇을 바꿀지 한 줄로 답하라.
 
@@ -175,7 +175,7 @@ slow.cancel(true);
 (F) new ThreadPoolExecutor(8, 64, 60, SECONDS, new LinkedBlockingQueue<>());
 ```
 
-### 15. 주기 작업이 예외를 던지면 (예측)
+15. 주기 작업이 예외를 던지면 (예측)
 
 ```java
 ses.scheduleAtFixedRate(() -> {
@@ -190,7 +190,7 @@ ses.scheduleAtFixedRate(() -> {
 - 본문을 `try`/`catch` 로 감싸면 몇 회가 되는가?
 - 그래서 주기 작업 본문의 규칙 한 줄은?
 
-### 16. 풀 안에서 같은 풀을 기다리면 (예측)
+16. 풀 안에서 같은 풀을 기다리면 (예측)
 
 ```java
 ExecutorService single = Executors.newSingleThreadExecutor();

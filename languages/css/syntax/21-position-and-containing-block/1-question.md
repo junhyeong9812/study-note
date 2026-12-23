@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 다섯 값이 자리를 남기는가 (예측)
+1. 다섯 값이 자리를 남기는가 (예측)
 
 ```html
 <div class="row"><i>1</i><i class="x">2</i><i>3</i></div>
@@ -16,7 +16,7 @@
 - 컨테이너의 높이는 세 경우에서 같은가 다른가?
 - `static` 에서 `top: 20px` 은 어떤 에러를 내는가?
 
-### 2. `absolute` 는 어느 상자를 기준으로 재는가 (예측)
+2. `absolute` 는 어느 상자를 기준으로 재는가 (예측)
 
 ```css
 .anc { position: relative; margin: 20px; border: 10px solid; padding: 30px;
@@ -29,7 +29,7 @@
 - 같은 조상 안에서 `.kid` 에 `left: 50%` 를 주면 `rect.x` 는 몇인가?
 - **보통 블록**에 `width: 50%` 를 주면 폭은 몇인가 — 두 `50%` 가 같은가?
 
-### 3. 위로 아무도 없으면 (경계)
+3. 위로 아무도 없으면 (경계)
 
 ```css
 /* 조상 중 position 이 static 이 아닌 것이 하나도 없다 */
@@ -41,7 +41,7 @@
 - 그 기준의 **원점**은 어디인가 — 스크롤하면 따라 움직이는가?
 - `fixed` 였다면 무엇이 달라지는가?
 
-### 4. `fixed` 가 화면에 안 붙는다 (예측)
+4. `fixed` 가 화면에 안 붙는다 (예측)
 
 ```html
 <div style="transform: translateX(0)">
@@ -54,14 +54,14 @@
 - 같은 효과를 내는 선언을 **다섯 개 이상** 대 보라.
 - 그중 `opacity: 0.5` 는 포함되는가?
 
-### 5. 두 목록은 같은가 (경계)
+5. 두 목록은 같은가 (경계)
 
 - **포함 블록을 바꾸는 선언**과 **쌓임 맥락을 만드는 선언**은 같은 목록인가?
 - `opacity: 0.99` 는 각각에 해당하는가?
 - `position: relative; z-index: 1` 은?
 - 「`fixed` 가 안 붙는다」와 「`z-index` 가 안 먹는다」를 같은 원인으로 진단해도 되는가?
 
-### 6. `sticky` 가 안 붙는다 (예측)
+6. `sticky` 가 안 붙는다 (예측)
 
 ```html
 <div style="overflow:auto; height:120px">
@@ -77,7 +77,7 @@
 - **`clip`** 일 때는 — `hidden` 과 결과가 같은가 다른가?
 - 왜 그렇게 달라지는가(한 문장으로)?
 
-### 7. `overflow: hidden` 은 스크롤 컨테이너인가 (예측)
+7. `overflow: hidden` 은 스크롤 컨테이너인가 (예측)
 
 ```js
 box.scrollTop = 200;   // box 는 overflow: hidden, 내용은 넘친다
@@ -88,7 +88,7 @@ box.scrollTop = 200;   // box 는 overflow: hidden, 내용은 넘친다
 - `sticky` 가 `hidden` 안에서 동작하는 것과 이 결과는 어떻게 이어지는가?
 - 스크롤바는 보이는가?
 
-### 8. `inset` 단축 (예측)
+8. `inset` 단축 (예측)
 
 ```css
 .a { position: relative; inset: 10px auto auto 40px; }
@@ -100,7 +100,7 @@ box.scrollTop = 200;   // box 는 overflow: hidden, 내용은 넘친다
 - `.b` 는 폭·높이를 안 줬는데 크기가 정해지는가 — 왜?
 - `relative` 에서 `left` 와 `right` 를 둘 다 주면 어느 쪽이 이기는가?
 
-### 9. 잘림과 포함 블록 (연결)
+9. 잘림과 포함 블록 (연결)
 
 ```css
 .box { overflow: hidden; position: relative; }   /* 안에 absolute 자식과 fixed 자식 */
@@ -111,7 +111,7 @@ box.scrollTop = 200;   // box 는 overflow: hidden, 내용은 넘친다
 - 그 차이의 원인을 **포함 블록**으로 설명할 수 있는가?
 - 「잘렸나」를 `getBoundingClientRect()` 로 판정할 수 있는가 — 아니면 무엇으로 재는가?
 
-### 10. 다른 주제로 잇기 (연결)
+10. 다른 주제로 잇기 (연결)
 
 - `absolute` 와 `float` 는 「흐름에서 빠진다」가 같은데 **행 상자**에 대해서는 무엇이 다른가?
 - `%` 가 포함 블록을 만나 풀리는 단계의 이름은 무엇이며 정본은 몇 번 주제인가?

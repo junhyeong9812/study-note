@@ -25,11 +25,11 @@ MySQL  @@collation_server         = utf8mb4_0900_ai_ci
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 0. 환경을 어떻게 확인하나 (연결)
+0. 환경을 어떻게 확인하나 (연결)
 
 - 두 엔진에서 「지금 이 서버의 비교 규칙이 무엇인가」를 확인하는 명령은 각각 무엇인가?
 
-### 1. ★ 같은 비교, 다른 답 (예측)
+1. ★ 같은 비교, 다른 답 (예측)
 
 ```sql
 SELECT 'abc' = 'ABC' AS same_case, 'e' = 'é' AS accent, 'a' = 'a ' AS trailing_space;
@@ -37,7 +37,7 @@ SELECT 'abc' = 'ABC' AS same_case, 'e' = 'é' AS accent, 'a' = 'a ' AS trailing_
 
 - 세 값이 두 엔진에서 각각 무엇인가?
 
-### 2. ★ 여섯 값을 줄 세우면 (예측)
+2. ★ 여섯 값을 줄 세우면 (예측)
 
 ```sql
 -- 'apple' 'Banana' 'apricot' 'BANANA' '_x' 'Zebra' 를
@@ -48,7 +48,7 @@ ORDER BY v COLLATE utf8mb4_bin;      -- (b) MySQL
 
 - (a) 와 (b) 의 순서가 두 엔진에서 각각 어떻게 나오는가?
 
-### 3. ★ 같은 DDL, 다른 결과 (예측)
+3. ★ 같은 DDL, 다른 결과 (예측)
 
 ```sql
 CREATE TABLE t (v varchar(10) UNIQUE);
@@ -58,11 +58,11 @@ INSERT INTO t VALUES ('ABC');
 
 - 두 엔진에서 각각 무엇이 일어나는가?
 
-### 4. PG 에서 대소문자를 무시하려면 (경계)
+4. PG 에서 대소문자를 무시하려면 (경계)
 
 - PG 에서 `'abc' = 'ABC'` 를 참으로 만들려면 무엇을 해야 하는가?
 
-### 5. 뒤 공백 (예측)
+5. 뒤 공백 (예측)
 
 ```sql
 SELECT 'a' = 'a ' COLLATE utf8mb4_general_ci AS pad_space,
@@ -71,7 +71,7 @@ SELECT 'a' = 'a ' COLLATE utf8mb4_general_ci AS pad_space,
 
 - MySQL 에서 두 값이 무엇이고, 그 차이를 만드는 칸의 이름은 무엇인가?
 
-### 6. 섞으면 (예측)
+6. 섞으면 (예측)
 
 ```sql
 -- PG
@@ -82,7 +82,7 @@ SELECT ('abc' COLLATE utf8mb4_0900_as_cs) = ('ABC' COLLATE utf8mb4_general_ci) A
 
 - 두 문이 각각 어떻게 되는가?
 
-### 7. ★ `COLLATE` 의 대가 (예측)
+7. ★ `COLLATE` 의 대가 (예측)
 
 ```sql
 EXPLAIN SELECT * FROM t39 WHERE code = 'C000123';                        -- (a)
@@ -92,19 +92,19 @@ EXPLAIN SELECT * FROM t39 WHERE code = 'C000123' COLLATE utf8mb4_bin;    -- (b) 
 
 - (a) 와 (b) 의 계획이 두 엔진에서 각각 어떻게 달라지는가?
 
-### 8. 이름을 읽는 법 (경계)
+8. 이름을 읽는 법 (경계)
 
 - `utf8mb4_0900_as_ci` 는 무엇을 구분하고 무엇을 무시하는가?
 
-### 9. `\dO` 가 0행이면 (경계)
+9. `\dO` 가 0행이면 (경계)
 
 - PG 에서 `\dO` 가 0행이라는 것은 「collation 이 없다」는 뜻인가?
 
-### 10. 정렬이 왜 불안정한가 (왜)
+10. 정렬이 왜 불안정한가 (왜)
 
 - 같은 데이터가 서버를 옮겼을 때 다르게 줄 설 수 있는 이유는 무엇인가?
 
-### 11. 그래서 어디에 적어야 하나 (연결)
+11. 그래서 어디에 적어야 하나 (연결)
 
 - 「아이디는 대소문자를 구분하지 않는다」는 요구사항을 두 엔진에서 어디에 어떻게 적어야 하는가?
 

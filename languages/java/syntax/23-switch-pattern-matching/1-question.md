@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★ 패턴 `switch` 는 무엇으로 컴파일되나 (예측)
+1. ★ 패턴 `switch` 는 무엇으로 컴파일되나 (예측)
 
 ```java
 sealed interface Shape permits Circle, Square, Rect { }
@@ -27,14 +27,14 @@ static String name(Shape s) {
 - 소스에 `default` 가 없는데 바이트코드에는 있는가 — 있다면 무엇을 하는가?
 - `javap -v -p` 의 `BootstrapMethods` 에는 무엇이 찍히는가?
 
-### 2. 완결성을 만드는 네 가지 (경계)
+2. 완결성을 만드는 네 가지 (경계)
 
 - `default` 없이 완결하게 만드는 방법은 몇 가지이며 각각 무엇인가?
 - 그중 **새 타입이 생겼을 때 빌드를 멈춰 주는 것**은 어느 것인가?
 - `default` 와 `case Object o` 를 같이 쓰면 어떻게 되는가?
 - 패턴 `switch` **문**(statement)은 완결해야 하는가 — 옛 `enum` `switch` 문과 다른가?
 
-### 3. ★ `null` 을 넣으면 (예측)
+3. ★ `null` 을 넣으면 (예측)
 
 ```java
 // (a) 옛 switch
@@ -60,7 +60,7 @@ switch (sh) { case Circle c -> "원"; case Square q -> "정사각형"; }
 - `case null` 이 **있을 때와 없을 때** 바이트코드는 어디가 달라지는가?
 - `case null, String s ->` 처럼 다른 패턴과 묶을 수 있는가?
 
-### 4. ★ `case` 의 순서 (예측)
+4. ★ `case` 의 순서 (예측)
 
 ```java
 // (a)
@@ -78,7 +78,7 @@ switch (o) { case String s -> "문자열"; default -> "그 밖"; case Integer i 
 - (c)에서 `default` 가 마지막이 아니어도 되는가 — 옛 `switch` 와 다른가?
 - 이 규칙을 한 문장으로 말하면 무엇인가?
 
-### 5. ★ 가드가 붙으면 지배는 어떻게 되나 (예측)
+5. ★ 가드가 붙으면 지배는 어떻게 되나 (예측)
 
 ```java
 // (a)
@@ -102,7 +102,7 @@ switch (o) {
 - 둘의 차이를 만드는 규칙은 무엇인가?
 - 컴파일러가 (a)를 잡아 주지 않는 이유는 무엇이라고 생각하는가?
 
-### 6. `when` 가드의 평가 순서 (예측)
+6. `when` 가드의 평가 순서 (예측)
 
 ```java
 static StringBuilder log = new StringBuilder();
@@ -124,7 +124,7 @@ static String order(Object o) {
 - 이 결과가 가드 작성에 주는 실무 규칙은 무엇인가?
 - `when` 은 예약어인가 — `yield` 와 비교하면?
 
-### 7. 가드만으로 완결할 수 있나 (경계)
+7. 가드만으로 완결할 수 있나 (경계)
 
 ```java
 static String f(Object o) {
@@ -139,7 +139,7 @@ static String f(Object o) {
 - 고치는 방법 둘은 무엇인가?
 - 가드 붙은 `case` 와 무가드 `case` 는 완결성 계산에서 어떻게 다루어지는가?
 
-### 8. selector 타입과 상수 레이블 (경계)
+8. selector 타입과 상수 레이블 (경계)
 
 ```java
 static String f(Object o) {
@@ -156,7 +156,7 @@ static String f(Object o) {
 - `case null` 을 두 번 쓰면 어떤 에러인가?
 - `case int[] a` 처럼 배열 타입을 패턴으로 쓸 수 있는가?
 
-### 9. ★ `sealed` 계층이 컴파일 후에 바뀌었다 (예측)
+9. ★ `sealed` 계층이 컴파일 후에 바뀌었다 (예측)
 
 ```text
 1차:  Shape.java   public sealed interface Shape permits Circle, Square { }
@@ -173,7 +173,7 @@ static String f(Object o) {
 - 1차 컴파일 직후 `javap -v -p` 의 `Method arguments` 에는 무엇이 있었는가 — 2차 뒤에 그것이 바뀌었는가?
 - `MatchException` 의 javadoc 은 이 사례를 뭐라고 부르는가?
 
-### 10. `if` 사슬과 무엇이 다른가 (왜)
+10. `if` 사슬과 무엇이 다른가 (왜)
 
 ```java
 static String nameByIfElse(Shape s) {
@@ -188,7 +188,7 @@ static String nameByIfElse(Shape s) {
 - 같은 분기를 `sealed` + `switch` 로 쓰면 무엇이 달라지는가?
 - 그래서 `if` 사슬을 `switch` 로 옮기는 기준은 무엇인가?
 
-### 11. ★ 17 에서 컴파일하면 (경계 · 버전)
+11. ★ 17 에서 컴파일하면 (경계 · 버전)
 
 - JDK 17 의 javac 로 위 `name()` 을 컴파일하면 무엇이 출력되는가?
 - JDK 21 의 `javac --release 17` 로 컴파일하면 메시지가 같은가?
@@ -196,7 +196,7 @@ static String nameByIfElse(Shape s) {
 - 그렇게 만든 클래스 파일을 `--enable-preview` 없이 실행하면? JDK 21 로 실행하면?
 - 그 클래스 파일의 **버전 번호**는 무엇이며 무슨 뜻인가?
 
-### 12. 정본 경계와 선행 버전 (연결)
+12. 정본 경계와 선행 버전 (연결)
 
 - 이 주제와 **15번**(`sealed`)·**21번**(`switch` 문법)·**22번**(타입 패턴)·**24번**(`record` 패턴)의 경계는 각각 어디인가?
 - 이 주제의 선행 넷은 각각 몇 부터인가?

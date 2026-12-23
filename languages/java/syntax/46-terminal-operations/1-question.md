@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 이 두 블록의 출력 줄 수를 예측하라 (예측)
+1. 이 두 블록의 출력 줄 수를 예측하라 (예측)
 
 ```java
 // (A)
@@ -20,7 +20,7 @@ Stream.of("a", "b", "c").filter(s -> { System.out.println("  filter " + s); retu
 - 이 차이를 설명하는 javadoc 문장은 무엇인가?
 - 실무에서 이 함정이 드러나는 전형적인 증상은 무엇인가?
 
-### 2. 네 가지 단락 연산의 호출 횟수 (예측)
+2. 네 가지 단락 연산의 호출 횟수 (예측)
 
 ```java
 Stream.of(1, 2, 3, 4, 5).peek(print).anyMatch(i -> i % 2 == 0);
@@ -35,7 +35,7 @@ Stream.of("a", "b", "c").peek(print).findFirst();
 - 단락 평가를 하는 최종 연산을 전부 나열하라.
 - 단락 평가는 최종 연산만의 성질인가?
 
-### 3. 빈 스트림에서 무엇이 나오는가 (경계)
+3. 빈 스트림에서 무엇이 나오는가 (경계)
 
 - `Stream.empty().anyMatch(i -> true)` 는 무엇인가?
 - `Stream.empty().allMatch(i -> false)` 는 무엇인가?
@@ -43,7 +43,7 @@ Stream.of("a", "b", "c").peek(print).findFirst();
 - `Stream.empty().reduce(0, Integer::sum)` 과 `Stream.empty().reduce(Integer::sum)` 의 반환 타입과 값은 각각 무엇인가?
 - `IntStream.empty()` 의 `sum()` 과 `max()` 가 달라지는 이유는 무엇인가?
 
-### 4. 최종 연산이 있는데도 중간 연산이 안 돈다 (예측)
+4. 최종 연산이 있는데도 중간 연산이 안 돈다 (예측)
 
 ```java
 // (A)
@@ -59,7 +59,7 @@ Stream.of("a", "b", "c").filter(s -> true).peek(print).count();
 - 이 동작은 언어 보장인가 구현 세부인가?
 - 그래서 `peek` 로 디버깅할 때 무엇을 조심해야 하는가?
 
-### 5. 무한 스트림이 끝나는 조건 (예측)
+5. 무한 스트림이 끝나는 조건 (예측)
 
 ```java
 Stream.iterate(1, i -> { System.out.println("  next from " + i); return i * 2; }).limit(4).toList();
@@ -71,7 +71,7 @@ Stream.iterate(1, i -> { System.out.println("  next from " + i); return i * 2; }
 - `Stream.iterate(1, i -> i + 1).count()` 를 실행하면 무슨 일이 생기는가?
 - `limit` 는 최종 연산인가?
 
-### 6. 스트림을 두 번 건드리면 (예측)
+6. 스트림을 두 번 건드리면 (예측)
 
 ```java
 Stream<String> s = Stream.of("a", "b");
@@ -85,7 +85,7 @@ Stream<String> b = s.map(x -> x + "!");
 - 같은 원소를 다시 보려면 무엇을 해야 하는가?
 - 스트림을 메서드 반환값으로 돌려줘야 한다면 대신 무엇을 돌려주는가?
 
-### 7. `forEach` 와 `forEachOrdered` (예측)
+7. `forEach` 와 `forEachOrdered` (예측)
 
 ```java
 List<Integer> src = IntStream.rangeClosed(1, 12).boxed().toList();
@@ -101,7 +101,7 @@ src.parallelStream().forEachOrdered(print);   // (D)
 - 이 둘이 javadoc 에서 특별 취급되는 이유는 무엇인가?
 - `forEachOrdered` 가 병렬에서 치르는 대가는 얼마인가?
 
-### 8. 최종 연산이 스트림을 닫는가 (경계)
+8. 최종 연산이 스트림을 닫는가 (경계)
 
 ```java
 Stream<String> s = Stream.of("a", "b").onClose(() -> System.out.println("닫혔다"));
@@ -113,7 +113,7 @@ s.toList();
 - `Files.lines(path)` 를 닫지 않으면 무슨 일이 생기며, 예외가 나는가?
 - 스트림 중 `try`-with-resources 가 필요한 것은 어떤 것인가?
 
-### 9. `iterator()` 는 어느 쪽인가 (경계)
+9. `iterator()` 는 어느 쪽인가 (경계)
 
 ```java
 Stream<String> s = Stream.of("a", "b").peek(print);
@@ -125,7 +125,7 @@ Iterator<String> it = s.iterator();
 - 그 뒤 `s.count()` 를 부르면 무슨 일이 생기는가?
 - javadoc 은 이 메서드들을 뭐라고 부르는가?
 
-### 10. 어느 최종 연산을 고르는가 (연결)
+10. 어느 최종 연산을 고르는가 (연결)
 
 - "조건에 맞는 것이 하나라도 있나"를 묻고 싶다 — 무엇을 쓰는가?
 - 결과를 나중에 수정해야 한다 — `toList()` 인가 다른 것인가?
@@ -133,7 +133,7 @@ Iterator<String> it = s.iterator();
 - 1억 건에서 조건에 맞는 첫 건만 필요하다 — 어떤 파이프라인을 쓰는가?
 - 개수를 세려는데 `map` 안에 로그가 있다 — 무엇을 조심해야 하는가?
 
-### 11. 세 JDK 에서 무엇이 달랐나 (경계)
+11. 세 JDK 에서 무엇이 달랐나 (경계)
 
 - 같은 프로그램을 17·21·25 에서 돌렸을 때 달라진 것은 무엇인가?
 - 예외 **메시지**는 계약인가?

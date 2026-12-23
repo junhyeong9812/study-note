@@ -19,15 +19,15 @@ t46 (20,000행) — 이 편이 만들었다가 지운 표
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 복합 인덱스가 저장하는 순서 (왜)
+1. 복합 인덱스가 저장하는 순서 (왜)
 
 - `CREATE INDEX i ON t46 (a, b)` 가 만드는 정렬 순서를 그림으로 그리면 무엇인가?
 
-### 2. ★ `(a,b)` 와 `(b,a)` (경계)
+2. ★ `(a,b)` 와 `(b,a)` (경계)
 
 - 이 둘은 같은 인덱스인가 — 아니라면 어느 조건에서 달라지는가?
 
-### 3. ★ 부분 인덱스 (예측)
+3. ★ 부분 인덱스 (예측)
 
 ```sql
 CREATE INDEX t46_part_idx ON t46 (id) WHERE status = 'ACTIVE';
@@ -35,11 +35,11 @@ CREATE INDEX t46_part_idx ON t46 (id) WHERE status = 'ACTIVE';
 
 - 두 엔진에서 각각 어떻게 되고, 만들어진 쪽에서는 **몇 개 항목**이 들어가는가?
 
-### 4. 부분 인덱스가 줄이는 두 가지 (왜)
+4. 부분 인덱스가 줄이는 두 가지 (왜)
 
 - 부분 인덱스가 일반 인덱스보다 싼 이유 **두 가지**는 무엇인가?
 
-### 5. ★ 표현식 인덱스의 괄호 (예측)
+5. ★ 표현식 인덱스의 괄호 (예측)
 
 ```sql
 CREATE INDEX i ON t46 (lower(v));     -- (a)
@@ -48,7 +48,7 @@ CREATE INDEX i ON t46 ((lower(v)));   -- (b)
 
 - 두 엔진에서 (a)·(b) 는 각각 어떻게 되는가?
 
-### 6. ★ 접두 길이 (예측)
+6. ★ 접두 길이 (예측)
 
 ```sql
 CREATE INDEX t46_pref_idx ON t46 (code(10));
@@ -56,7 +56,7 @@ CREATE INDEX t46_pref_idx ON t46 (code(10));
 
 - 두 엔진에서 각각 무엇이 나오고, **PG 의 에러 문구가 왜 그렇게 나오는가**?
 
-### 7. 커버링 (예측)
+7. 커버링 (예측)
 
 ```sql
 CREATE INDEX t46_inc_idx ON t46 (a) INCLUDE (b);
@@ -64,7 +64,7 @@ CREATE INDEX t46_inc_idx ON t46 (a) INCLUDE (b);
 
 - 두 엔진에서 각각 어떻게 되고, `(a, b)` 로 만드는 것과 무엇이 다른가?
 
-### 8. ★ `UNIQUE` 인덱스와 `UNIQUE` 제약 (경계)
+8. ★ `UNIQUE` 인덱스와 `UNIQUE` 제약 (경계)
 
 ```sql
 CREATE UNIQUE INDEX t46_uix ON t46 (code);            -- (A)
@@ -73,7 +73,7 @@ ALTER TABLE t46 ADD CONSTRAINT t46_ucon UNIQUE (v);   -- (B)
 
 - 두 엔진의 카탈로그에서 (A)·(B) 는 어떻게 구분되는가?
 
-### 9. 지울 때 (예측)
+9. 지울 때 (예측)
 
 ```sql
 DROP INDEX t46_ucon;   -- PG
@@ -82,7 +82,7 @@ DROP INDEX t46_uix;    -- PG
 
 - 두 문은 각각 어떻게 되는가?
 
-### 10. 조건부 유일성 (예측)
+10. 조건부 유일성 (예측)
 
 ```sql
 ALTER TABLE t46 ADD CONSTRAINT t46_pu UNIQUE (code) WHERE status='ACTIVE';  -- (a)
@@ -91,7 +91,7 @@ CREATE UNIQUE INDEX t46_pu ON t46 (code) WHERE status='ACTIVE';             -- (
 
 - PG 에서 (a)·(b) 는 각각 어떻게 되고, 그 차이가 무엇을 뜻하는가?
 
-### 11. ★ 생성 열에 인덱스 (예측)
+11. ★ 생성 열에 인덱스 (예측)
 
 ```sql
 CREATE INDEX i ON t45_gv (total);   -- total 이 VIRTUAL
@@ -100,11 +100,11 @@ CREATE INDEX i ON t45_gs (total);   -- total 이 STORED
 
 - 두 엔진에서 각각 어떻게 되고, 그것이 [45번](../45-check-not-null-default-generated-columns/)의 기본값과 어떻게 이어지는가?
 
-### 12. 인덱스를 만들 때 무엇이 잠기나 (예측)
+12. 인덱스를 만들 때 무엇이 잠기나 (예측)
 
 - PG 의 `CREATE INDEX` 가 잡는 잠금은 무엇이고, [42번의 `ALTER TABLE`](../42-create-alter-drop-table/)과 무엇이 다른가?
 
-### 13. `CONCURRENTLY` 의 대가 (경계)
+13. `CONCURRENTLY` 의 대가 (경계)
 
 ```sql
 BEGIN; CREATE INDEX CONCURRENTLY i ON t46 (b); COMMIT;
@@ -112,7 +112,7 @@ BEGIN; CREATE INDEX CONCURRENTLY i ON t46 (b); COMMIT;
 
 - 이 문은 어떻게 되는가?
 
-### 14. ★ `USING HASH` (예측)
+14. ★ `USING HASH` (예측)
 
 ```sql
 CREATE INDEX i ON t46 (b) USING HASH;     -- (a)
@@ -121,7 +121,7 @@ CREATE INDEX i ON t46 USING hash (b);     -- (b)
 
 - 두 엔진에서 (a)·(b) 는 각각 어떻게 되고, **통과한 쪽에서는 무엇이 만들어지는가**?
 
-### 15. 없는 열에 (예측)
+15. 없는 열에 (예측)
 
 ```sql
 CREATE INDEX i ON t46 (nosuch);
@@ -129,7 +129,7 @@ CREATE INDEX i ON t46 (nosuch);
 
 - 두 엔진에서 각각 무엇이 나오고, 6번의 에러와 왜 다른가?
 
-### 16. 그래서 무엇을 안 만드나 (연결)
+16. 그래서 무엇을 안 만드나 (연결)
 
 - 인덱스를 **만들지 않기로 결정**할 때의 기준 세 가지는 무엇인가?
 

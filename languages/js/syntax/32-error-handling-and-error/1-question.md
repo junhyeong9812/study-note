@@ -12,7 +12,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `try` 와 `finally` 가 각각 세 가지로 끝나면 (예측) ★★★ 이 주제의 축
+1. `try` 와 `finally` 가 각각 세 가지로 끝나면 (예측) ★★★ 이 주제의 축
 
 ```js
 // js32b-32a-finally-grid.js
@@ -76,7 +76,7 @@ console.log("cells where the try block's own ending did not reach the caller: " 
 - ★★ `log` 열에 `after` 가 찍히는 행은?
 - ★★ 마지막 두 줄의 N 과 M 은?
 
-### 2. `finally` 가 흐름에 끼어드는 다른 자리들 (예측) ★★★
+2. `finally` 가 흐름에 끼어드는 다른 자리들 (예측) ★★★
 
 ```js
 // js32b-32b-finally-details.js
@@ -139,7 +139,7 @@ row("own keys of caught", JSON.stringify(Reflect.ownKeys(caught)));
 - ★★ `[3]` `order` 줄과, `catch` 가 던진 두 줄의 결과는?
 - ★★★ `[4]` 잡힌 예외의 `message` 는? 그 안에 원래 예외를 가리키는 것이 있나?
 
-### 3. 감싼 오류의 사슬을 끝까지 따라가면 (예측) ★★★
+3. 감싼 오류의 사슬을 끝까지 따라가면 (예측) ★★★
 
 ```js
 // js32b-32c-cause-chain.js
@@ -201,7 +201,7 @@ row("walk with a seen-set", walk.join(" -> "));
 - ★★ `[3]` 트랩 로그는 몇 개이고 어떤 순서인가?
 - ★★ `[4]` 두 줄은?
 
-### 4. 언어가 스스로 던지는 오류와 그 가족 (예측) ★★
+4. 언어가 스스로 던지는 오류와 그 가족 (예측) ★★
 
 ```js
 // js32b-32d-hierarchy.js
@@ -269,7 +269,7 @@ Promise.any([Promise.reject(new Error("a")), Promise.reject("b")]).catch((e) => 
 - ★★★ `[3]` `new NotFound('x').name` 과 `new NotFound2('x').name` 은?
 - ★★ `[4]` `errors` 의 길이 · 원본에 `push` 한 뒤 · `Promise.any` 가 거부한 값은?
 
-### 5. `Error` 가 아닌 값을 던지면 (예측) ★★
+5. `Error` 가 아닌 값을 던지면 (예측) ★★
 
 ```js
 // js32b-32e-thrown-values.js
@@ -326,7 +326,7 @@ done
 - ★★ 첫 소스 `[2]` — `stack` 은 데이터인가 접근자인가? `Error.prototype` 에 있나?
 - ★★★ 둘째 소스의 세 경우 — 표준 오류의 **던진 값 아래**는 서로 어떻게 다른가? 종료 코드는?
 
-### 6. 다른 realm 에서 만든 오류 (예측) ★★★
+6. 다른 realm 에서 만든 오류 (예측) ★★★
 
 ```js
 // js32b-32g-iserror-node.js
@@ -389,20 +389,20 @@ row("first line of e.stack", JSON.stringify(e.stack.split("\n")[0]));
 - ★★ `Proxy` · `DOMException` · 브랜드를 위조한 객체 행은?
 - ★ `[3]` Chrome 151 의 `stack` 은 데이터인가 접근자인가?
 
-### 7. 1번 격자는 명세의 어느 한 문장에서 오나 (왜) ★★★
+7. 1번 격자는 명세의 어느 한 문장에서 오나 (왜) ★★★
 
 - ★★★ `TryStatement : try Block Finally` 의 평가에서 `B` 와 `F` 는 무엇이고, `F` 가 무엇일 때 `B` 가 나가나?
 - ★★ 「예외를 삼킨다」는 따로 있는 규칙인가, 위 규칙의 뒷면인가?
 - ★★ `catch` 가 있으면 `B` 자리에 무엇이 들어가나? 그래서 2번 `[3]` 셋째 줄은 왜 그렇게 되나?
 - ★ `return n` 의 값이 `finally` 의 `n = 2` 를 못 보는 까닭은?
 
-### 8. `cause` 와 `stack` 은 누가 정하나 (왜) ★★
+8. `cause` 와 `stack` 은 누가 정하나 (왜) ★★
 
 - ★★★ `InstallErrorCause` 는 `options` 에 무엇을 먼저 묻고 무엇을 나중에 읽나? 그래서 `{ cause: undefined }` 는?
 - ★★ `cause`·`message`·`errors` 가 비열거인 것은 로그에 어떤 결과를 내나?
 - ★★★ `stack` 은 ECMA-262 에 있나? node 20 과 Chrome 151 의 모양은 같았나?
 
-### 9. 파이썬과 자바에 같은 질문을 던지면 (연결) ★★
+9. 파이썬과 자바에 같은 질문을 던지면 (연결) ★★
 
 ```sh
 # js32b-32f-python-contrast.sh
@@ -469,7 +469,7 @@ print("  swallow() ->", repr(swallow()))
 - ★★ 자바는 이 자리를 누가 알려 주나(Java 25 편)?
 - ★ Go 의 `%w` 사슬을 걷는 창과 JS 의 `cause` 사슬을 걷는 루프는 어떻게 대응하나? 「사슬 안에 이것이 있나」를 묻는 표준 함수가 JS 에 있나?
 
-### 10. 어디까지가 이 주제인가 — 판 경계와 이웃 (경계) ★★
+10. 어디까지가 이 주제인가 — 판 경계와 이웃 (경계) ★★
 
 - ★★★ `AggregateError` · `cause` · `Error.isError` 는 각각 몇 년 판인가? 이 머신의 세 엔진 중 어디에 있나?
 - ★★ 프로미스 거부와 `await` 의 `try`/`catch` 는 목록의 몇 번 주제가 정본인가?

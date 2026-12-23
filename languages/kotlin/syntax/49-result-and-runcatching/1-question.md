@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ `Result` 를 쓰는 열한 자리 × 다섯 판 (예측)
+1. ★★★ `Result` 를 쓰는 열한 자리 × 다섯 판 (예측)
 
 ```kotlin
 // ret49.kt
@@ -69,11 +69,11 @@ print("blocked cells outside the control row: %d / %d" % (blocked, cells))
 
 - 각 칸은 `ok` 인가 진단인가? 판마다의 종료 코드와 마지막 줄의 `N / M` 은?
 
-### 2. ★★ 2.0 아래 판 (예측)
+2. ★★ 2.0 아래 판 (예측)
 
 - 같은 파일을 `kotlinc -language-version 1.9 ret49.kt -d o49x` 로 던지면 무엇이 나오나?
 
-### 3. ★★ JVM 에서의 이름과 타입 (예측)
+3. ★★ JVM 에서의 이름과 타입 (예측)
 
 ```kotlin
 // val49.kt
@@ -99,7 +99,7 @@ fun main() {
 
 - `javap -p Val49Kt.class` 에서 `make`·`take`·`takeId`·`makeId`·`kept`·`many` 의 서명은 각각 어떻게 보이나? `box-impl` 은 어느 함수에 있나?
 
-### 4. ★★★ 다섯 가지 던지기 × 두 가지 잡기 (예측)
+4. ★★★ 다섯 가지 던지기 × 두 가지 잡기 (예측)
 
 ```kotlin
 // catch49.kt
@@ -137,7 +137,7 @@ fun main() {
 
 - 각 행의 `runCatching` 열·`catch (e: Exception)` 열·`is Exception` 열은? 마지막 줄의 `N / M` 은?
 
-### 5. ★★ 상자를 열고 바꾸기 (예측)
+5. ★★ 상자를 열고 바꾸기 (예측)
 
 ```kotlin
 // chain49.kt
@@ -166,7 +166,7 @@ fun main() {
 
 - `1`\~`9` 줄은 각각 무엇인가? `8` 줄은 어느 쪽 갈래가 찍나?
 
-### 6. ★ 포트 파싱 (예측)
+6. ★ 포트 파싱 (예측)
 
 ```kotlin
 // form49.kt
@@ -192,19 +192,19 @@ fun main() {
 
 - 여섯 줄의 출력은 무엇인가?
 
-### 7. 옛 제한의 흔적은 어디에 있나 (경계)
+7. 옛 제한의 흔적은 어디에 있나 (경계)
 
 - 이 판에서 1.4 로 컴파일해 볼 수 없는데, 「반환 타입 제한이 몇 판에서 풀렸나」를 무엇으로 확인할 수 있나? 그 창이 **못 보는** 것은?
 
-### 8. `runCatching` 이 잡는 범위는 누가 정했나 (경계)
+8. `runCatching` 이 잡는 범위는 누가 정했나 (경계)
 
 - 4번의 결과는 KDoc 계약인가 구현인가? `TODO()` 가 `runCatching` 안에 있으면 무엇이 조용히 일어나나?
 
-### 9. `map` 대 `mapCatching` (왜)
+9. `map` 대 `mapCatching` (왜)
 
 - `Result` 를 돌려주는 사슬인데도 `map` 안의 예외가 밖으로 새는 이유는 무엇인가? KDoc 은 이것을 어떻게 적나?
 
-### 10. Rust `Result<T, E>` · Go `(값, error)` 와 (연결)
+10. Rust `Result<T, E>` · Go `(값, error)` 와 (연결)
 
 - [Rust 22번](../../../rust/syntax/22-result-question-mark-and-from/)·[Go 23번](../../../go/syntax/23-error-interface-and-errors-as-values/)의 오류 값과 Kotlin `Result<T>` 는 **서명이 말해 주는 것**과 **컴파일러가 강제하는 것**에서 어떻게 다른가?
 

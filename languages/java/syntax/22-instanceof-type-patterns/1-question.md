@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 캐스트는 정말 사라졌는가 (왜)
+1. 캐스트는 정말 사라졌는가 (왜)
 
 ```java
 static String oldWay(Object o) {
@@ -22,7 +22,7 @@ static String newWay(Object o) {
 - 타입 패턴은 성능 기능인가 — 얻는 것이 무엇이고 대가가 무엇인가?
 - 이 점에서 [**23번 주제**](../23-switch-pattern-matching/)의 패턴 `switch` 와 어떻게 다른가?
 
-### 2. ★ 이 여섯 자리에서 `s` 가 보이는가 (예측)
+2. ★ 이 여섯 자리에서 `s` 가 보이는가 (예측)
 
 ```java
 // (A)
@@ -45,7 +45,7 @@ if (!(o instanceof String s) || /* 6 */ ) { }
 - (B)에서 `else` 가 없는데도 `s` 가 보이는 것이 이상하지 않은가 — 이 스코프 방식의 이름은?
 - `if (o instanceof String s || s.isEmpty())` 는 어떤가?
 
-### 3. ★ 스코프를 어겼을 때의 에러 (예측)
+3. ★ 스코프를 어겼을 때의 에러 (예측)
 
 ```java
 // (a)
@@ -65,7 +65,7 @@ if (o instanceof String s) return s;
 - (c)의 메시지는 왜 다른가?
 - (a)를 고치려면 무엇을 붙이는가 — 고치면 의미가 그대로인가?
 
-### 4. `while` 조건의 패턴 (예측)
+4. `while` 조건의 패턴 (예측)
 
 ```java
 static String loopScope(Deque<Object> q) {
@@ -83,7 +83,7 @@ loopScope(new ArrayDeque<>(List.of(1, 2, "여기", 3)));
 - `if (q.isEmpty()) return ...` 을 지우면 어떤 위험이 생기는가?
 - 이 형태는 2번의 어느 항과 같은 구조인가?
 
-### 5. 패턴 변수는 다시 대입할 수 있는가 (경계)
+5. 패턴 변수는 다시 대입할 수 있는가 (경계)
 
 ```java
 if (o instanceof String s) { s = s + "!"; return s; }
@@ -95,7 +95,7 @@ if (o instanceof final String s) return "final 패턴 " + s;
 - 붙이면 무엇이 달라지는가?
 - 대입하지 않는 것을 권하는 이유는 무엇인가?
 
-### 6. 패턴 둘을 잇는 법 (예측)
+6. 패턴 둘을 잇는 법 (예측)
 
 ```java
 // (a)
@@ -110,7 +110,7 @@ if (a instanceof Integer x || b instanceof Integer y) return "합? " + x + y;
 - (a)의 오른쪽에서 `x` 가 이미 보이는가?
 - 조건 연산자(`? :`)에서는 어떤가?
 
-### 7. `null` 을 넣으면 (예측)
+7. `null` 을 넣으면 (예측)
 
 ```java
 newWay(null);
@@ -123,7 +123,7 @@ orScope(null);           // if (!(o instanceof String s) || s.isEmpty()) return 
 - 그래서 `equals` 구현에서 무엇을 생략할 수 있는가?
 - `switch` 에서는 이 규칙이 그대로인가?
 
-### 8. 못 쓰는 자리 셋 (경계)
+8. 못 쓰는 자리 셋 (경계)
 
 ```java
 // (a)
@@ -141,7 +141,7 @@ static String f(String s) { if (s instanceof Integer i) return "정수 " + i; re
 - (c)의 에러는 패턴 때문인가, 아니면 패턴 없이 써도 같은가?
 - `record` 패턴의 컴포넌트에는 `var` 를 쓸 수 있는가?
 
-### 9. ★ 몇 부터인가 — 예외가 하나 있다 (경계 · 버전)
+9. ★ 몇 부터인가 — 예외가 하나 있다 (경계 · 버전)
 
 ```java
 // (a)
@@ -156,7 +156,7 @@ if (o instanceof String s) { ... }      // --release 15 로 컴파일
 - (a)가 21 에서 통과할 때 `sameType(null)` 은 무엇을 돌려주는가?
 - (b)는 무엇을 출력하는가 — 메시지가 알려 주는 최소 버전은 몇인가?
 
-### 10. `equals` 를 어떻게 쓰는가 (연결)
+10. `equals` 를 어떻게 쓰는가 (연결)
 
 ```java
 record Point(int x, int y) {
@@ -170,14 +170,14 @@ record Point(int x, int y) {
 - `equals` 의 **계약** 자체는 어느 주제가 정본인가?
 - `record` 인데 `equals` 를 직접 쓴 것은 무엇을 보이려는 것인가?
 
-### 11. 언제 `instanceof` 를 쓰고 언제 안 쓰나 (연결)
+11. 언제 `instanceof` 를 쓰고 언제 안 쓰나 (연결)
 
 - `instanceof` 사슬이 셋을 넘으면 무엇으로 옮기는가 — 그 이득은 무엇인가?
 - `if` 사슬이 가지를 빠뜨렸을 때 컴파일러는 무엇을 해 주는가?
 - 컴포넌트를 꺼내야 할 때는 어느 주제로 가는가?
 - 타입으로 분기하는 설계 자체를 의심해야 하는 경우는 언제인가?
 
-### 12. 무엇이 보장이고 무엇이 구현 세부인가 (경계)
+12. 무엇이 보장이고 무엇이 구현 세부인가 (경계)
 
 - "타입 패턴은 문법 설탕이다"라는 말은 어디까지 맞는가?
 - 바이트코드가 옛 형태와 같다는 것은 보장인가 구현 세부인가?

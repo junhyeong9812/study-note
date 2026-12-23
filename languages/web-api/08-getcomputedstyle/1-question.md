@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 값이 온 곳이 넷일 때 (예측)
+1. 값이 온 곳이 넷일 때 (예측)
 
 ```html
 <style>#sheet { font-size: 21px } #wins { color: blue !important }</style>
@@ -20,7 +20,7 @@
 - 인라인에 `red` 라고 썼는데 계산값은 무슨 글자인가?
 - 커스텀 속성(`--tone`)은 어느 칸에 보이는가?
 
-### 2. 돌려받은 객체를 만져 보면 (예측)
+2. 돌려받은 객체를 만져 보면 (예측)
 
 ```js
 const cs = getComputedStyle(el);
@@ -38,7 +38,7 @@ cs.cssText = 'color: lime'
 - 그것이 [07번 주제](../07-dataset-classlist-inline-style/2-summary.md)의 `el.style` 과 어떻게 다른가?
 - `cs.cssText` 가 빈 문자열인데 「값이 없다」로 읽으면 왜 틀리는가?
 
-### 3. 읽는 문법 셋 (예측)
+3. 읽는 문법 셋 (예측)
 
 ```js
 cs.fontSize
@@ -56,7 +56,7 @@ cs['--tone']
 - 커스텀 속성은 어느 창구로만 읽히는가? 왜인가?
 - `cs.length` 의 목록에 단축 이름(`margin`)이 있는가?
 
-### 4. 상자가 없는 요소에 물으면 (경계)
+4. 상자가 없는 요소에 물으면 (경계)
 
 ```js
 getComputedStyle(보이는요소).width      //  ?
@@ -73,7 +73,7 @@ el.remove();  getComputedStyle(el).color //  ?
 - `display: none` 에서 `color`·`fontSize`·`paddingTop` 은 어떤가?
 - 그 차이를 한 문장으로 설명하라.
 
-### 5. 의사 요소를 물으면 (경계)
+5. 의사 요소를 물으면 (경계)
 
 ```js
 getComputedStyle(el, '::before').content
@@ -90,7 +90,7 @@ getComputedStyle(el).content
 - 모르는 이름을 주면 예외인가?
 - 마지막 두 줄이 앞의 것들과 무엇이 다른가?
 
-### 6. 라이브인가 스냅숏인가 (예측)
+6. 라이브인가 스냅숏인가 (예측)
 
 ```js
 const cs1 = getComputedStyle(a), cs2 = getComputedStyle(a);
@@ -107,7 +107,7 @@ document.body.appendChild(a);  cs1.color  //  ?
 - 떼었다 다시 붙이면 어떻게 되는가? 그것이 무엇을 뜻하는가?
 - 값을 붙들어 두려면 무엇을 해야 하는가?
 
-### 7. 계산값과 실제 상자 (경계)
+7. 계산값과 실제 상자 (경계)
 
 ```js
 // .box { width: 200px; height: 40px; padding: 10px; border: 5px solid black }
@@ -120,7 +120,7 @@ document.body.appendChild(a);  cs1.color  //  ?
 - `transform` 은 계산값에 섞이는가?
 - 그래서 「보이나」를 계산값으로 판정하면 왜 틀리는가?
 
-### 8. 계산값이 그대로인데 결과만 달라지는 자리 (경계)
+8. 계산값이 그대로인데 결과만 달라지는 자리 (경계)
 
 ```js
 // #bar { display: flex; width: 200px }  #bar > div { flex: 1 1 0 }
@@ -134,7 +134,7 @@ long.style.overflow = '';  long.style.minWidth = '0';
 - 같은 결과에 이르는 두 길 중 **왜 한쪽만 계산값에 흔적이 남는가**?
 - 이 주제의 **창 ④** 를 `getBoundingClientRect` 로 정한 이유가 이것인가?
 
-### 9. 얼마나 비싼가 (예측)
+9. 얼마나 비싼가 (예측)
 
 ```js
 // 400행 · 9판 중앙값
@@ -148,14 +148,14 @@ for (const d of rows) sink += getComputedStyle(d).width;
 - 같은 쓰기 뒤에 `cs.color` 를 읽는 것과 `cs.width` 를 읽는 것의 순위는?
 - 표에 `0.00` 이 보이면 무엇이라고 읽어야 하는가?
 
-### 10. 왜 창 ④ 가 필요한가 (왜)
+10. 왜 창 ④ 가 필요한가 (왜)
 
 - CSS 갈래에서 `getComputedStyle` 은 진단 3종의 **몇째 창**이었나? 그 창은 무엇을 묻는가?
 - 이 주제에서 그 창을 그대로 쓸 수 없는 이유는 무엇인가?
 - 창 ① (`--dump-dom`)은 이 주제에서 무엇을 보여 주는가?
 - 「계산값은 무엇이 선언됐나를 말하지 무엇이 일어나나를 말하지 않는다」를 실측 하나로 뒷받침하라.
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - [07번 주제](../07-dataset-classlist-inline-style/2-summary.md)가 이 주제에 넘긴 질문을 한 문장으로 적어라.
 - [CSS 04번 주제](../../css/syntax/04-value-processing-stages/2-summary.md)와 이 주제의 **경계선**을 한 문장으로 그어라.

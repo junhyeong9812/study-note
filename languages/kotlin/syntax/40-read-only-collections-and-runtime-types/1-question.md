@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ `List<Int>` 로 받은 것 (예측)
+1. ★★★ `List<Int>` 로 받은 것 (예측)
 
 ```kotlin
 // hole40.kt
@@ -34,15 +34,15 @@ fun main() {
 
 - 컴파일되는가? 돌리면 `1`\~`4` 줄은 각각 무엇인가? 특히 `4 src:` 줄에 무엇이 찍히는가?
 
-### 2. ★★★ 같은 파일의 `5`\~`10` 줄 (예측)
+2. ★★★ 같은 파일의 `5`\~`10` 줄 (예측)
 
 - 1번 파일에서 `is MutableList<*>` 세 줄(`5`·`6`·`7`)과 캐스트 세 줄(`8`·`9`·`10`)은 각각 무엇을 찍는가?
 
-### 3. ★★ `is`/`as MutableList` 는 무엇으로 컴파일되나 (예측)
+3. ★★ `is`/`as MutableList` 는 무엇으로 컴파일되나 (예측)
 
 - 1번 파일을 `javap -c` 로 보면 `is MutableList<*>` 와 `as MutableList<Int>` 는 각각 **어떤 메서드 호출**이 되는가? 그 메서드는 무엇을 보고 판정하는가?
 
-### 4. ★★ 타입이 막는 줄 (예측)
+4. ★★ 타입이 막는 줄 (예측)
 
 ```kotlin
 // bad40.kt
@@ -57,7 +57,7 @@ fun main() {
 
 - 에러가 나는 줄은 어디이고 각각 무엇이라고 말하는가?
 
-### 5. ★★★ Java 가 받으면 (예측)
+5. ★★★ Java 가 받으면 (예측)
 
 ```kotlin
 // repo40.kt
@@ -89,7 +89,7 @@ public class JRepo {
 
 - `javac` 는 통과하는가? 돌리면 `1`\~`4` 줄은 각각 무엇인가?
 
-### 6. ★★ 연산 API 여덟 줄 (예측)
+6. ★★ 연산 API 여덟 줄 (예측)
 
 ```kotlin
 // ops40.kt
@@ -117,23 +117,23 @@ fun main() {
 
 - `1`\~`8` 줄은 각각 무엇인가? 특히 `2` 와 `7` 의 `rv` 는?
 
-### 7. `is MutableList` 가 `true` 인데 `add` 는 실패하는 이유 (왜)
+7. `is MutableList` 가 `true` 인데 `add` 는 실패하는 이유 (왜)
 
 - 2번에서 `listOf(1, 2)` 는 `is MutableList` 가 `true` 였는데 캐스트한 `add` 는 실패했다. `true` 는 무엇을 뜻하고 무엇을 뜻하지 않는가?
 
-### 8. 읽기 전용과 불변 (경계)
+8. 읽기 전용과 불변 (경계)
 
 - 「`List` 는 읽기 전용이다」와 「`List` 는 불변이다」는 **누가** 보장하는 말인가? 내부 상태를 밖에 내주면서 밖이 **절대** 못 고치게 하려면 무엇을 내줘야 하나?
 
-### 9. Kotlin `listOf` 와 Java `List.of` (연결)
+9. Kotlin `listOf` 와 Java `List.of` (연결)
 
 - 5번의 `3` 줄과 `4` 줄은 왜 다른가? [Java 40번](../../../java/syntax/40-list-set-and-immutable-factories/)의 말로 둘을 부르면?
 
-### 10. `asReversed()` 와 `reversed()` (왜)
+10. `asReversed()` 와 `reversed()` (왜)
 
 - 이름이 한 글자 차이인 두 함수를 원본이 **나중에 바뀌는** 코드에서 바꿔 쓰면 무엇이 달라지는가?
 
-### 11. C#·Rust·Python 의 같은 자리 (연결)
+11. C#·Rust·Python 의 같은 자리 (연결)
 
 - `IReadOnlyList<int>` 를 `List<int>` 로 캐스트해 `Add` 하면? Rust 에서 `&Vec<i32>` 로 받은 함수가 `push` 하면? Python 에서 `Sequence[int]` 힌트를 단 함수가 `list` 에 `append` 하면? 셋 중 **Kotlin 과 같은 구멍**은 어느 것인가?
 

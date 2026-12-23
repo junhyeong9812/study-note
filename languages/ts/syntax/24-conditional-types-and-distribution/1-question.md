@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (예측) / (왜) / (경계) / (연결) -->
 
-### 1. 같은 조건부를 두 꼴로 던지면 (예측)
+1. 같은 조건부를 두 꼴로 던지면 (예측)
 
 ```ts
 // ex.24a.ts
@@ -32,7 +32,7 @@ console.log(nakedUnion, wrappedUnion, nakedOne, wrappedOne, arrOn, arrOff, notNa
 - 7행과 8행은 어떤가 — 5·6행과 **무엇이 다른가**?
 - 12행과 13행의 답이 어떻게 달라지는가? 16행은 왜 그 답인가?
 
-### 2. `never` 를 넣으면 (예측)
+2. `never` 를 넣으면 (예측)
 
 ```ts
 // ex.24b.ts
@@ -59,7 +59,7 @@ console.log(nakedNever, wrappedNever, alwaysNever, badOnNever, badOnString, swal
 - 7행 `Wrapped<never>` 는 6행과 **같은 쪽인가 반대쪽인가**?
 - 13행과 14행을 근거로, `BadIsNever` 가 참을 내는 입력이 **있는가**?
 
-### 3. `boolean` 과 `any` 를 넣으면 (예측)
+3. `boolean` 과 `any` 를 넣으면 (예측)
 
 ```ts
 // ex.24c.ts
@@ -87,7 +87,7 @@ console.log(boolNaked, boolSplit, boolOff, anyNaked, anyWrapped, unknownNaked, n
 - 11행·12행·13행 셋을 나란히 적을 수 있는가?
 - 14행에는 **진단이 없다.** 왜인가?
 
-### 4. `Exclude` 를 손으로 다시 쓰면 (예측)
+4. `Exclude` 를 손으로 다시 쓰면 (예측)
 
 ```ts
 // ex.24d.ts
@@ -117,7 +117,7 @@ console.log(mineExclude, stockExclude, mineExtract, stockExtract, mineNonNull, s
 - 16행 `NoDistr<Color, "노랑">` 은 무엇을 뱉는가?
 - 19행은 왜 `IsNever` 로 감싸서 물었는가?
 
-### 5. 제네릭 안에서 조건부를 물으면 (예측)
+5. 제네릭 안에서 조건부를 물으면 (예측)
 
 ```ts
 // ex.24e.ts
@@ -147,7 +147,7 @@ console.log(outsideStr, outsideNum, deepKnown, nested);
 - 6행은 무슨 코드이고, 왜 막히는가?
 - 10행과 11행은 5행과 **무엇이 달라져서** 풀리는가?
 
-### 6. 같은 것을 Java 에 적으면 (예측)
+6. 같은 것을 Java 에 적으면 (예측)
 
 ```java
 // Union.java
@@ -167,30 +167,30 @@ public class Union {
 - 진단이 **몇 행에서** 났는가? 파서 단계인가 의미 검사 단계인가?
 - 9행에는 진단이 있는가 없는가? 그 사실이 무엇을 말하는가?
 
-### 7. `extends` 왼쪽 모양 하나로 갈리는 이유 (왜)
+7. `extends` 왼쪽 모양 하나로 갈리는 이유 (왜)
 
 - 「네이키드」의 조건을 **한 문장**으로 말하고, 1번 16행이 왜 분배되지 않는지 그 문장으로 설명할 수 있는가?
 
-### 8. `T extends never` 로는 `never` 를 못 잡는 이유 (왜)
+8. `T extends never` 로는 `never` 를 못 잡는 이유 (왜)
 
 - 2번 13·14행 **두 줄을 같이** 근거로 대며 설명할 수 있는가?
 
-### 9. 분배를 끄면 무엇을 잃나 (경계)
+9. 분배를 끄면 무엇을 잃나 (경계)
 
 - 4번 16행을 근거로, `[T]` 로 감싸는 것의 **대가**를 말할 수 있는가?
 - 2번 7행은 그 대가의 **다른 얼굴**이다. 어떻게 이어지는가?
 
-### 10. probe가 침묵할 때 (경계)
+10. probe가 침묵할 때 (경계)
 
 - 3번 14행처럼 **probe에 진단이 안 나는** 경우가 왜 생기는가?
 - 그때 **무엇으로 바꿔 물어야** 하는가? 그 새 창이 **못 보는 것**은 무엇인가?
 
-### 11. 22 · 25 와 잇기 (연결)
+11. 22 · 25 와 잇기 (연결)
 
 - [**22번 주제**](../22-keyof-and-indexed-access-types/)가 주는 것과 [**25번 주제**](../25-infer-and-recursive-conditional-types/)가 더하는 것을 이 주제 기준으로 **한 줄씩** 말할 수 있는가?
 - [**23번 주제**](../23-typeof-type-operator/)가 **왜 이 사슬에 안 들어가는지** 말할 수 있는가?
 
-### 12. 세 층 가르기 (연결)
+12. 세 층 가르기 (연결)
 
 - 이 주제에서 **언어 보장** · **이 버전(7.0.2)의 관찰** · **해당 없는 확인 방법**에 해당하는 항목을 하나씩 댈 수 있는가?
 - 이 주제에서 **재지 않은 것**은 무엇인가?

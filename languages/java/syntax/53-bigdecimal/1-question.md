@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★ `equals` 와 `compareTo` (예측)
+1. ★ `equals` 와 `compareTo` (예측)
 
 ```java
 BigDecimal a = new BigDecimal("1.0");
@@ -23,7 +23,7 @@ System.out.println(b.unscaledValue() + " / " + b.scale());
 - 해시가 다른 이유는 무엇인가?
 - 이것은 `equals`/`hashCode` 계약 위반인가?
 
-### 2. `HashSet` 과 `TreeSet` 에 같은 셋을 넣으면 (예측)
+2. `HashSet` 과 `TreeSet` 에 같은 셋을 넣으면 (예측)
 
 ```java
 var list = List.of(new BigDecimal("1"), new BigDecimal("1.0"), new BigDecimal("1.00"));
@@ -43,7 +43,7 @@ System.out.println(m.get(new BigDecimal("10.0")));
 - 마지막 줄이 예외인가 `null` 인가, 왜 그것이 더 나쁜가?
 - 금액을 `HashMap` 키로 쓰려면 무엇을 해야 하는가?
 
-### 3. `double` 로 만들면 무엇이 들어가는가 (예측)
+3. `double` 로 만들면 무엇이 들어가는가 (예측)
 
 ```java
 System.out.println(new BigDecimal(0.1));
@@ -59,7 +59,7 @@ System.out.println(BigDecimal.valueOf(1.0).scale());
 - `valueOf(0.1)` 이 `"0.1"` 을 내는 이유는 무엇인가?
 - `new BigDecimal(2.0)` 은 왜 깔끔한가, 그것이 왜 위험한가?
 
-### 4. `divide` 와 `setScale` 이 던지는 네 가지 (예측)
+4. `divide` 와 `setScale` 이 던지는 네 가지 (예측)
 
 ```java
 new BigDecimal("1").divide(new BigDecimal("3"));
@@ -74,7 +74,7 @@ new BigDecimal("10").divide(new BigDecimal("4"));
 - 정수 `0 / 0` 의 메시지와 `BigDecimal.ZERO.divide(ZERO)` 의 메시지는 어떻게 다른가?
 - `divide` 를 안전하게 쓰는 형태는 무엇인가?
 
-### 5. 반올림 모드 (예측)
+5. 반올림 모드 (예측)
 
 ```java
 // setScale(0, mode) 를 0.5 · 1.5 · 2.5 · -0.5 · -1.5 에 적용하면
@@ -86,7 +86,7 @@ new BigDecimal("10").divide(new BigDecimal("4"));
 - `HALF_EVEN` 을 회계에서 쓰는 이유는 무엇인가?
 - `Math.round(-0.5)` 는 무엇이고, 그것은 어느 모드에 해당하는가?
 
-### 6. 연산이 스케일을 어떻게 정하는가 (예측)
+6. 연산이 스케일을 어떻게 정하는가 (예측)
 
 ```java
 new BigDecimal("1.0").add(new BigDecimal("2.00"))
@@ -101,21 +101,21 @@ new BigDecimal("100").stripTrailingZeros().toPlainString()
 - 네 번째 줄이 `100` 이 아닌 이유는 무엇인가?
 - 그 값을 로그에 그대로 찍으면 무엇이 문제인가?
 
-### 7. `0` 인지 판정하기 (경계)
+7. `0` 인지 판정하기 (경계)
 
 - `BigDecimal.ZERO.equals(new BigDecimal("0.0"))` 는 무엇인가?
 - `0` 판정에 쓸 수 있는 방법을 두 가지 들 수 있는가?
 - `signum()` 이 돌려주는 값의 범위는 무엇인가?
 - 금액이 음수인지 검사할 때 `compareTo` 와 `signum` 중 무엇을 쓰겠는가?
 
-### 8. 되돌아갈 때 무엇이 조용히 틀리는가 (경계)
+8. 되돌아갈 때 무엇이 조용히 틀리는가 (경계)
 
 - `new BigDecimal("1.5").intValue()` 는 무엇인가?
 - `new BigDecimal("1e20").intValue()` 는 무엇인가?
 - `intValueExact()` 는 두 경우에 각각 어떤 메시지로 던지는가?
 - 이 대비는 [02번 주제](../02-numeric-operations/)의 어떤 메서드와 같은 철학인가?
 
-### 9. 계약인가 구현인가 (왜)
+9. 계약인가 구현인가 (왜)
 
 - `equals` 가 스케일을 본다는 사실은 어디에 적혀 있는가, 그 문장을 인용할 수 있는가?
 - 자바가 스스로 "natural ordering that is inconsistent with equals"라고 적은 이유는 무엇인가?
@@ -123,7 +123,7 @@ new BigDecimal("100").stripTrailingZeros().toPlainString()
 - `hashCode()` 가 돌려준 `311`·`3102` 라는 숫자를 코드가 의존해도 되는가?
 - 예외 메시지를 테스트에서 단언해도 되는가?
 
-### 10. 다른 주제와 잇기 (연결)
+10. 다른 주제와 잇기 (연결)
 
 - `0.1` 을 열 번 더하면 `double` 과 `BigDecimal` 이 각각 무엇을 내는가?
 - 그 `BigDecimal` 결과는 `BigDecimal.ONE` 과 `equals` 인가?

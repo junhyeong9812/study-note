@@ -21,7 +21,7 @@ t54_a                            t54_log
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `RETURNING` 은 어느 문에 붙나 (예측)
+1. `RETURNING` 은 어느 문에 붙나 (예측)
 
 ```sql
 INSERT INTO t54_a VALUES (5,'eve',50)        RETURNING id, name, qty;
@@ -31,11 +31,11 @@ DELETE FROM t54_a WHERE id = 5               RETURNING id, name, qty;
 
 - 세 문이 두 엔진에서 각각 어떻게 되고, PG 에서 각각 무엇을 돌려주는가?
 
-### 2. 별칭 없이 쓴 열은 앞 값인가 뒤 값인가 (경계)
+2. 별칭 없이 쓴 열은 앞 값인가 뒤 값인가 (경계)
 
 - 1번의 `UPDATE` 가 돌려준 `qty` 는 `+1` 하기 전인가 후인가? `DELETE` 는?
 
-### 3. ★ `OLD` 와 `NEW` (예측)
+3. ★ `OLD` 와 `NEW` (예측)
 
 ```sql
 UPDATE t54_a SET qty = qty*2 WHERE id <= 2 RETURNING id, OLD.qty AS before, NEW.qty AS after;
@@ -45,7 +45,7 @@ DELETE FROM t54_a WHERE id=4               RETURNING id, OLD.qty AS before, NEW.
 
 - 세 문의 `before`·`after` 는 각각 무엇인가? 이 문법은 어느 버전부터인가?
 
-### 4. 변경문을 `FROM` 에 놓으면 (경계)
+4. 변경문을 `FROM` 에 놓으면 (경계)
 
 ```sql
 SELECT * FROM (DELETE FROM t54_a WHERE id=4 RETURNING *) AS d;
@@ -54,7 +54,7 @@ SELECT (SELECT count(*) FROM (WITH d AS (DELETE FROM t54_a WHERE id=4 RETURNING 
 
 - 두 문은 각각 어떻게 되는가?
 
-### 5. ★★ 같은 문 안에서 세면 (예측)
+5. ★★ 같은 문 안에서 세면 (예측)
 
 ```sql
 WITH moved AS (DELETE FROM t54_a WHERE qty >= 30 RETURNING *),
@@ -66,11 +66,11 @@ SELECT (SELECT count(*) FROM t54_a) AS a_seen_in_same_stmt,
 
 - 세 숫자는 각각 얼마인가? 문이 끝난 뒤 `t54_a` 는 몇 행인가?
 
-### 6. 왜 그런가 (왜)
+6. 왜 그런가 (왜)
 
 - 5번처럼 설계한 이유는 무엇인가? PostgreSQL 문서는 그것을 어떻게 적는가?
 
-### 7. 두 번 참조하면 두 번 도나 (예측)
+7. 두 번 참조하면 두 번 도나 (예측)
 
 ```sql
 WITH d AS (DELETE FROM t54_a WHERE id=4 RETURNING *)
@@ -79,7 +79,7 @@ SELECT (SELECT count(*) FROM d) AS c1, (SELECT count(*) FROM d) AS c2;
 
 - `c1`·`c2` 는 각각 얼마이고, 몇 행이 지워지는가?
 
-### 8. ★ 아무도 안 읽으면 (예측)
+8. ★ 아무도 안 읽으면 (예측)
 
 ```sql
 WITH gone AS (DELETE FROM t54_a WHERE id=4 RETURNING *)
@@ -88,11 +88,11 @@ SELECT 1 AS dummy;
 
 - `id=4` 는 지워지는가?
 
-### 9. [32 번](../32-cte-with-clause/)의 인라인 규칙과의 관계 (연결)
+9. [32 번](../32-cte-with-clause/)의 인라인 규칙과의 관계 (연결)
 
 - 읽기 전용 CTE 는 참조가 한 번이면 인라인되고 둘이면 벽이 선다. 변경 CTE 에도 그 규칙이 적용되는가?
 
-### 10. 같은 행을 두 조각이 건드리면 (예측)
+10. 같은 행을 두 조각이 건드리면 (예측)
 
 ```sql
 WITH u1 AS (UPDATE t54_a SET qty = 100 WHERE id=1 RETURNING id),
@@ -102,7 +102,7 @@ SELECT (SELECT count(*) FROM u1) AS u1_rows, (SELECT count(*) FROM u2) AS u2_row
 
 - 끝난 뒤 `id=1` 의 `qty` 는 얼마인가? 그 값을 코드에서 기대해도 되는가?
 
-### 11. MySQL 에 무엇이 있고 무엇이 없나 (경계)
+11. MySQL 에 무엇이 있고 무엇이 없나 (경계)
 
 ```sql
 WITH moved AS (DELETE FROM t54_a WHERE qty >= 30 RETURNING *) SELECT * FROM moved;   -- (a)
@@ -111,11 +111,11 @@ WITH moved AS (SELECT * FROM t54_a WHERE qty >= 30) DELETE FROM t54_a WHERE id I
 
 - MySQL 8.4.10 에서 두 문은 각각 어떻게 되는가?
 
-### 12. MySQL 에서 「옮기기」를 쓰면 (연결)
+12. MySQL 에서 「옮기기」를 쓰면 (연결)
 
 - 3번 절의 「지우면서 보관 표에 넣기」를 MySQL 로 옮기면 몇 문이 되고, 순서를 어떻게 잡아야 하는가?
 
-### 13. 자동 생성 키 회수 (연결)
+13. 자동 생성 키 회수 (연결)
 
 - `INSERT … RETURNING id` 를 MySQL 에서 무엇으로 대신하고, 그것이 왜 동등물이 아닌가?
 

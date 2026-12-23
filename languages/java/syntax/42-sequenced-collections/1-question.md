@@ -13,7 +13,7 @@ LinkedHashMap<String,Integer> lhm = new LinkedHashMap<>();  // {a=1, b=2, c=3}
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 21 이전에는 어떻게 썼나 (왜)
+1. 21 이전에는 어떻게 썼나 (왜)
 
 여섯 컬렉션에서 **첫 원소**와 **끝 원소**를 꺼내는 21 이전 코드는 각각 무엇인가.
 
@@ -25,14 +25,14 @@ LinkedHashMap<String,Integer> lhm = new LinkedHashMap<>();  // {a=1, b=2, c=3}
 - `SortedMap` →
 - 여섯 중 **끝 원소를 O(1) 에 못 얻던 것**은 무엇이며, 내부적으로도 못 얻는 것인가?
 
-### 2. 21 이 통일한 것 (경계)
+2. 21 이 통일한 것 (경계)
 
 - `SequencedCollection` 의 메서드는 몇 개이며 무엇인가?
 - `SequencedMap` 은 왜 이름이 `getFirst` 가 아니라 `firstEntry` 인가?
 - `SequencedSet` 이 새로 더하는 메서드는 몇 개인가?
 - `SequencedMap` 에만 있는 뷰 메서드 셋은 무엇인가?
 
-### 3. 누가 하위 타입이 됐나 (예측)
+3. 누가 하위 타입이 됐나 (예측)
 
 ```java
 new ArrayList<>()      instanceof SequencedCollection
@@ -53,7 +53,7 @@ new TreeMap<>()        instanceof SequencedMap
 - `Set.of()` 가 빠진 이유는 무엇인가 — 40번과 이어서 말하면?
 - `ArrayDeque` 는 `List` 인가?
 
-### 4. ★ `reversed()` 는 복사인가 뷰인가 (예측)
+4. ★ `reversed()` 는 복사인가 뷰인가 (예측)
 
 ```java
 List<String> src = new ArrayList<>(List.of("a", "b", "c"));
@@ -72,7 +72,7 @@ rev.reversed() == src;   // (D) ?
 - javadoc 이 `reversed()` 를 뷰라고 적은 자리는 어디인가?
 - 「원본의 변경이 뷰에 보이는 것」은 보장인가?
 
-### 5. `LinkedHashMap` 의 순서 조작 (예측)
+5. `LinkedHashMap` 의 순서 조작 (예측)
 
 ```java
 LinkedHashMap<String,Integer> m = new LinkedHashMap<>();   // {a=1, b=2, c=3}
@@ -87,7 +87,7 @@ m.put("b", 99);           // (D) 순서가 바뀌는가?
 - 접근 순서 모드(`new LinkedHashMap<>(16, 0.75f, true)`)에서 `lastEntry()` 를 읽으면 순서가 바뀌는가?
 - 그 규칙을 적은 javadoc 문장은 무엇인가?
 
-### 6. 안 되는 것 (예측)
+6. 안 되는 것 (예측)
 
 ```java
 new HashSet<>(List.of("a")).getFirst()
@@ -105,14 +105,14 @@ new TreeMap<>().putFirst("z", 9)
 - `TreeSet` 이 `addFirst` 는 막고 `removeFirst` 는 허용하는 이유는 무엇인가?
 - **빈 컬렉션**과 **빈 맵**의 규약이 달라진다 — 어떻게 달라지는가?
 
-### 7. `TreeSet.reversed()` 와 `descendingSet()` (경계)
+7. `TreeSet.reversed()` 와 `descendingSet()` (경계)
 
 - 둘은 같은 것인가? `equals` 로 비교하면?
 - `TreeSet.reversed()` 의 **구체 타입**은 무엇인가?
 - 둘 다 뷰인가?
 - 새 코드에서는 무엇을 쓰는가, 왜인가?
 
-### 8. `sequencedKeySet()` 이 왜 따로 있나 (왜)
+8. `sequencedKeySet()` 이 왜 따로 있나 (왜)
 
 ```java
 LinkedHashMap<String,Integer> m = new LinkedHashMap<>();
@@ -125,7 +125,7 @@ m.keySet().reversed();                 // (C) ?
 - (C)가 그렇게 되는 이유는 **런타임 타입** 때문인가 **선언 타입** 때문인가?
 - 그래서 `sequencedKeySet()` 이라는 새 이름이 필요했던 이유는 무엇인가?
 
-### 9. 17 에서는 (예측)
+9. 17 에서는 (예측)
 
 ```java
 List<String> list = new ArrayList<>(List.of("a","b","c"));
@@ -137,7 +137,7 @@ SequencedCollection<String> sc = list;
 - JDK 21 의 `javac --release 17` 은 어떤가?
 - 21 에서 컴파일한 클래스 파일을 17 로 실행하면 무엇이 나오는가?
 
-### 10. 17 에서 되던 것이 21 에서 깨진다 (예측)
+10. 17 에서 되던 것이 21 에서 깨진다 (예측)
 
 ```java
 static class MyList extends ArrayList<String> {
@@ -150,7 +150,7 @@ static class MyList extends ArrayList<String> {
 - 이런 충돌이 날 수 있는 메서드 이름은 몇 개이며 무엇인가?
 - 이 현상을 무엇이라 부르는가?
 
-### 11. 어느 것을 쓰는가 (연결)
+11. 어느 것을 쓰는가 (연결)
 
 - 리스트를 역순으로 돈다 →
 - 역순 결과를 **보관**한다 →
@@ -159,7 +159,7 @@ static class MyList extends ArrayList<String> {
 - "순서가 있는 컬렉션만 받는다"를 타입으로 표현한다 →
 - 17 타깃 라이브러리에서 첫 원소를 얻는다 →
 
-### 12. 무엇이 보장인가 (경계)
+12. 무엇이 보장인가 (경계)
 
 - `reversed()` 가 뷰라는 것은?
 - 뷰에 쓴 것이 원본에 반영된다는 것은?

@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 형제 블록은 밀리는가 (예측)
+1. 형제 블록은 밀리는가 (예측)
 
 ```html
 <div style="display:flow-root; width:300px">
@@ -18,14 +18,14 @@
 - 다섯 중 몇 번째부터 행 상자가 왼쪽 끝으로 돌아오는가?
 - 블록에 배경색을 주면 화면에서 무엇이 보이는가?
 
-### 2. float 와 absolute 는 무엇이 다른가 (경계)
+2. float 와 absolute 는 무엇이 다른가 (경계)
 
 - 둘 다 「흐름에서 빠진다」고 하는데, **빠지는 정도**가 어떻게 다른가?
 - 같은 컨테이너에서 행 상자의 시작 x 와 폭이 각각 어떻게 되는가?
 - 어느 쪽이 부모 높이 계산에 참여하는가?
 - 「텍스트가 감싸 돌게」 하려면 둘 중 무엇을 써야 하는가?
 
-### 3. `<span>` 에 float 를 걸면 (예측)
+3. `<span>` 에 float 를 걸면 (예측)
 
 ```css
 span { float: left; width: 200px; height: 44px; }
@@ -36,7 +36,7 @@ span { float: left; width: 200px; height: 44px; }
 - `width` 선언을 지우면 폭이 몇이 되는가(규칙 이름으로 답하라)?
 - float 한 블록 요소에 `width` 를 안 주면 부모 폭을 다 쓰는가?
 
-### 4. `clear` 는 무엇을 하는가 (예측)
+4. `clear` 는 무엇을 하는가 (예측)
 
 ```html
 <div>
@@ -51,7 +51,7 @@ span { float: left; width: 200px; height: 44px; }
 - `clear: left` 와 `clear: both` 는?
 - `clear` 는 위쪽 float 만 보는가, 아래쪽 것도 보는가?
 
-### 5. `clear` 와 마진이 같이 있으면 (예측)
+5. `clear` 와 마진이 같이 있으면 (예측)
 
 ```css
 .target { clear: left; margin-top: 10px; }   /* float 의 밑변은 71 */
@@ -63,7 +63,7 @@ span { float: left; width: 200px; height: 44px; }
 - 그 계산값만 보고 「마진이 안 먹었다」로 판정해도 되는가?
 - `clear` 가 만드는 그 세로 간격의 이름은 무엇인가?
 
-### 6. 높이 붕괴 (왜)
+6. 높이 붕괴 (왜)
 
 ```html
 <div class="p"><div style="float:left; width:90px; height:60px"></div></div>
@@ -74,7 +74,7 @@ span { float: left; width: 200px; height: 44px; }
 - 다음 형제 블록은 어디에 놓이며, 화면에서는 무엇이 보이는가?
 - 이것을 막는 법의 **정본은 몇 번 주제**인가?
 
-### 7. flex 항목의 `float` (예측)
+7. flex 항목의 `float` (예측)
 
 ```css
 .flex { display: flex; }
@@ -86,7 +86,7 @@ span { float: left; width: 200px; height: 44px; }
 - 그 계산값으로 「먹었다」를 판정할 수 있는가?
 - 이 사실은 진단 3종 중 **어느 창의 한계**인가?
 
-### 8. 여럿을 띄우면 (예측)
+8. 여럿을 띄우면 (예측)
 
 ```css
 .col { width: 300px; }  .col i { float: left; width: 120px; height: 40px; }
@@ -97,14 +97,14 @@ span { float: left; width: 200px; height: 44px; }
 - 컨테이너를 500px 으로 키우면?
 - 이 배치가 옛 그리드였다면, 무엇 때문에 문제가 됐는가?
 
-### 9. 오늘 float 에 남은 용도 (왜)
+9. 오늘 float 에 남은 용도 (왜)
 
 - flex·grid 가 있는데도 float 가 할 수 있는 일 **하나**는 무엇인가?
 - flex 로는 왜 그것이 안 되는가?
 - 감싸는 모양을 사각형이 아니게 바꾸는 속성 이름은 무엇인가(이 주제 밖)?
 - 옛 코드의 `float: left; width: 33.33%` 를 오늘 무엇으로 옮기는가?
 
-### 10. 다른 주제로 잇기 (연결)
+10. 다른 주제로 잇기 (연결)
 
 - float 가 미는 「행 상자」의 정본은 몇 번 주제인가?
 - float 는 세로 마진 상쇄에 참여하는가 — 그 정본은 몇 번인가?

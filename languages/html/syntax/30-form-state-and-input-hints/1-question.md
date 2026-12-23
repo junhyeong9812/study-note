@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 속성 셋 · 대상 다섯 · 지점 셋 (예측)
+1. 속성 셋 · 대상 다섯 · 지점 셋 (예측)
 
 ```html
 <!-- html29b-30-grid.html -->
@@ -87,7 +87,7 @@ window.__종합 = 결과 => {
 - 폼1(`disabled`)의 `requestSubmit(disabled 단추)` 는 제출이 되나? 되면 서버 필드는?
 - Tab 열여덟 번이 닿은 순서는?
 
-### 2. `readonly` 칸 여덟과 짝 · `required` 와 겹친 세 폼 (예측)
+2. `readonly` 칸 여덟과 짝 · `required` 와 겹친 세 폼 (예측)
 
 ```html
 <!-- html29b-30-readonly.html -->
@@ -159,7 +159,7 @@ window.__종합 = 결과 => {
 - 타입마다 진짜 키 편집 뒤의 값(`readonly` 칸 / 짝) · `willValidate` · `:read-only` 는? 「편집을 막은 칸 N / 8」의 N 은?
 - 세 폼 각각의 `valueMissing` · `willValidate` · `:invalid` 와 제출 결과는?
 
-### 3. `autofocus` 두 판 (예측)
+3. `autofocus` 두 판 (예측)
 
 ```html
 <!-- html29b-30-autofocus.html -->
@@ -197,7 +197,7 @@ window.__끝 = async () => {
 
 - 그냥 열었을 때와 주소에 `#p1` 을 붙여 열었을 때, 각 줄의 포커스는?
 
-### 4. `autocomplete` 열일곱 · `inputmode` 일곱 (예측)
+4. `autocomplete` 열일곱 · `inputmode` 일곱 (예측)
 
 ```html
 <!-- html29b-30-hints.html -->
@@ -268,31 +268,31 @@ window.__끝 = () => {
 
 - 칸마다 IDL 값(`autocomplete` · `inputMode`)은? 접근성 노드의 속성 이름에 두 속성의 흔적이 있는가?
 
-### 5. `readonly` 가 붙지 않는 컨트롤 (왜)
+5. `readonly` 가 붙지 않는 컨트롤 (왜)
 
 - 명세가 `readonly` 를 텍스트 컨트롤에만 적용하는 이유로 드는 문장은? `select`·`button` 은 어떻게 다른가?
 
-### 6. 두 문장이 부딪히는 자리 (경계)
+6. 두 문장이 부딪히는 자리 (경계)
 
 - Checkbox 상태의 「적용되지 않는」 목록과 `readonly` 절의 제약 검증 문장을 나란히 두면 `readonly` 체크박스의 `willValidate` 는 어느 쪽으로 읽히나? 이 버전의 Chrome 은?
 
-### 7. `readonly` + `required` (경계)
+7. `readonly` + `required` (경계)
 
 - 빈 글자 칸과 안 켠 체크박스에서 각각 `valueMissing` 이 달라지는 명세 문장은? 둘 다 제출이 막히지 않은 이유는?
 
-### 8. `requestSubmit` 과 비활성 단추 (경계)
+8. `requestSubmit` 과 비활성 단추 (경계)
 
 - 명세의 `requestSubmit(단추)` 가 검사하는 두 조건은? 비활성 단추를 넘기면 그 단추의 `name` 은 왜 안 실리나?
 
-### 9. `inputmode` 가 바꾸는 것 (경계)
+9. `inputmode` 가 바꾸는 것 (경계)
 
 - 「`inputmode="numeric"` 이면 숫자 자판이 뜬다」를 이 판은 확인했나? 이 판이 잰 것과 못 잰 것을 갈라 대면?
 
-### 10. 명세·구현·관찰 가르기 (연결)
+10. 명세·구현·관찰 가르기 (연결)
 
 - 「`autocomplete="EMAIL"` 의 IDL 이 `"email"`」·「`readonly` 체크박스가 검증에서 빠진다」·「조각이 있으면 `autofocus` 가 안 먹는다」는 각각 어느 층인가?
 
-### 11. 정본 경계 긋기 (연결)
+11. 정본 경계 긋기 (연결)
 
 - `disabled`/`readonly` 의 제출 · `fieldset[disabled]` · 포커스 순서와 `tabindex` · `dialog` 의 포커스 트랩 · `:read-only` 로 칠하기의 정본은?
 

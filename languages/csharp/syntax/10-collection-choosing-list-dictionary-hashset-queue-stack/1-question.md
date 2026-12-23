@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 넷에게 같은 일을 시키면 (예측)
+1. 넷에게 같은 일을 시키면 (예측)
 
 ```csharp
 // cs10b-four.cs
@@ -39,7 +39,7 @@ Console.WriteLine($"Stack             [{string.Join(", ", stack)}]   Pop() = {st
 - ★ `set.Add("빨강")` 의 **되돌림값**은 무엇인가 — `List.Add` 와 왜 시그니처가 다른가?
 - ★ `stack` 을 `string.Join` 으로 찍으면 **어느 순서**로 나오는가?
 
-### 2. 하나씩 넣으면서 Capacity 를 찍으면 (예측)
+2. 하나씩 넣으면서 Capacity 를 찍으면 (예측)
 
 ```csharp
 // cs10b-capacity.cs
@@ -84,7 +84,7 @@ Console.WriteLine($"컬렉션 식        — List<int> x = [1, 2, 3] 의 Capacit
 - `new HashSet<int>(5).Capacity` 는 **몇**인가?
 - ★★★ 이 수열들은 **보장인가 구현인가** — 어느 문서가 무엇까지 약속하나?
 
-### 3. ★★★ 다섯을 넣고, 하나를 지우고, 하나를 더 넣으면 (예측)
+3. ★★★ 다섯을 넣고, 하나를 지우고, 하나를 더 넣으면 (예측)
 
 ```csharp
 // cs10b-dict-order.cs
@@ -128,7 +128,7 @@ static string Show(Dictionary<string, int> d) {
 - ★★ 이 중 **문서가 약속한 것**은 몇 줄인가?
 - ★★ `buckets` 와 `entries` 두 배열 중 **순회가 훑는 것**은 어느 쪽인가 — 그래서 해시 무작위화가 왜 안 닿는가?
 
-### 4. ★★★ 둘을 지우고 둘을 넣으면 (예측)
+4. ★★★ 둘을 지우고 둘을 넣으면 (예측)
 
 ```csharp
 // cs10b-freelist.cs
@@ -162,7 +162,7 @@ Console.WriteLine("  「여러 판을 돌리면 갈리나」는 다음 블록이
 - ★★ `HashSet` 도 **같은 일**이 벌어지는가?
 - ★ 이것을 **여러 번 돌려서** 알아낼 수 있었겠는가?
 
-### 5. ★★★ 같은 프로그램을 스무 판 돌려 가짓수를 세면 (예측)
+5. ★★★ 같은 프로그램을 스무 판 돌려 가짓수를 세면 (예측)
 
 ```csharp
 // cs10b-variety.cs
@@ -183,7 +183,7 @@ Console.WriteLine("해시 " + "alpha".GetHashCode());
 - ★★★ 둘이 달라진다면 — 이 런타임은 **무엇을 무작위화하고 무엇을 안 하는가**?
 - ★★ 그래서 「스무 번 돌려도 같았다」는 **무엇을 증명하는가**?
 
-### 6. ★★ `Equals` 만 재정의한 타입을 키로 쓰면 (예측)
+6. ★★ `Equals` 만 재정의한 타입을 키로 쓰면 (예측)
 
 ```csharp
 // cs10b-contract.cs
@@ -224,7 +224,7 @@ class GoodKey {
 - ★★★ `bad.Count` 는 **몇**이고 `bad.Contains(new BadKey(1))` 은 무엇인가?
 - ★★★ 넣은 뒤 `m.X` 를 고치면 — `Contains`·`Remove`·**순회**가 각각 무엇을 답하는가?
 
-### 7. `Stack` 의 순회는 거꾸로 나온다 (경계)
+7. `Stack` 의 순회는 거꾸로 나온다 (경계)
 
 ```csharp
 // cs10b-queue-stack.cs
@@ -261,7 +261,7 @@ Console.WriteLine($"3번 빼고 3번 더 넣어도 순서는 : {string.Join(" ",
 - 빈 큐에서 `Dequeue()` 와 `TryDequeue()` 는 **되돌림 방식**이 어떻게 달라지는가?
 - ★ 3번 빼고 3번 더 넣은 큐가 `3 4 5 6 7` 인 것은 **어느 구조** 때문인가?
 
-### 8. 순회 중 `Remove` 는 되고 `Add` 는 터진다 (경계)
+8. 순회 중 `Remove` 는 되고 `Add` 는 터진다 (경계)
 
 ```csharp
 // cs10b-throws.cs
@@ -300,7 +300,7 @@ static int Put(Dictionary<string, int> d) { d["없는키"] = 9; return d.Count; 
 - ★★ 같은 일을 `List` 에서 하면 **어느 쪽**인가 — 그리고 왜 달라지는가?
 - ★ 없는 키를 **읽는 것**과 **쓰는 것**은 왜 결과가 다른가?
 
-### 9. ★★ `struct` 키 조회 100번이 7200바이트를 낸다 (왜)
+9. ★★ `struct` 키 조회 100번이 7200바이트를 낸다 (왜)
 
 ```csharp
 // cs10b-boxing.cs
@@ -356,7 +356,7 @@ struct FastKey : IEquatable<FastKey> {
 - ★★ `FastKey` 쪽이 **0** 인 것은 **무엇 하나**의 차이인가?
 - ★ 기본 비교자의 타입 이름이 셋으로 나뉘는데, **이름이 무엇을 말해 주는가**?
 
-### 10. ★★ 사고를 여덟 자리에 심고 `-warn:9` 로 던지면 (경계)
+10. ★★ 사고를 여덟 자리에 심고 `-warn:9` 로 던지면 (경계)
 
 ```csharp
 // cs10b-quiet.cs
@@ -411,13 +411,13 @@ public class HashOnly { public override int GetHashCode() => 1; }
 - ★★ probe 7번과 8번은 대칭인데 **한쪽만** 경고가 나는 이유는?
 - ★ `cc exit` 이 **0** 인 것은 무엇을 말하는가?
 
-### 11. 넷 중 무엇을 고르나 (경계)
+11. 넷 중 무엇을 고르나 (경계)
 
 - 「이미 본 것인지만 알면 된다」 — 무엇을 고르나?
 - 「순서대로 꺼내되 넣은 순서를 지켜야 한다」 — `Dictionary` 로 되나?
 - ★ `list.RemoveAt(0)` 으로 큐를 흉내 내면 무엇이 나빠지는가?
 
-### 12. ★ 다른 갈래·앞 주제와 잇기 (연결)
+12. ★ 다른 갈래·앞 주제와 잇기 (연결)
 
 - Go 의 맵은 **왜 일부러 섞는가** — .NET 과 목적이 어떻게 다른가?
 - Python 은 같은 관찰을 **어떻게 처리했는가**(3.6 → 3.7)?
