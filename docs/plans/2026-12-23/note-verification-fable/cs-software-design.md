@@ -708,3 +708,123 @@
 - 원문의 "A or B, or both"를 "A 하고 B"로 좁혀 옮긴 정의가 있었다(31). 한 줄 정의는 접속사까지 원문과 맞춘다.
 - TypeScript · Node 로 된 실험은 이 PC 에서 다시 돌릴 수 있다(TS 7.0.2 가 npm 에 있다). 36 이후에 TS 실험이 있으면 코드를 그대로 옮겨 돌려 본다.
 - 정답이 Javadoc · 문서의 지침을 정리 글보다 한 줄 더 옮긴 곳이 있다(34 의 필터 쓰임새). 그 문서를 열어 맞으면 정리 글에 한 문장으로 더한다.
+
+## 묶음 08 (2026-12-23) — 36 ~ 40
+
+기준: `origin/main` a6b11ef7 · 묶음 시작 때의 작업 브랜치 끝 4c769c90 · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 나머지 검사는 아래 "묶음 08 의 합"에 적었다. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다.
+
+### 36-extension-points-and-plugins
+
+본 것: `2-summary.md` 336줄 · `1-question.md` 19줄 · `3-answer.md` 98줄.
+
+대조한 출처: JDK 21 `ServiceLoader` API 문서("Service providers are loaded and instantiated lazily, that is, on demand." · "the stream method to obtain a stream of providers that can be inspected and filtered without instantiating them" · "A provider constructor is a public constructor with no formal parameters." · "When processing the service loader's stream then ServiceConfigurationError may be thrown by any method that causes a service provider to be located or loaded.") · openjdk/jdk21u 의 `ServiceLoader.java`(클래스패스 제공자를 찾는 `hasNextService` 안에서 `service.isAssignableFrom(clazz)` 가 아니면 `fail(service, clazz.getName() + " not a subtype")` — 생성자를 얻기 전이다 · `fail` 의 `throw` 가 593행이라 글의 스택 줄 `ServiceLoader.java:593` 과 맞는다) · Fowler 의 PoEAA 카탈로그 두 쪽("Links classes during configuration rather than compilation." · "Defines an interface in a separate package from its implementation.") · Spring Boot 「Creating Your Own Auto-configuration」(지금 판 4.2.0 의 쪽 — "Auto-configurations must be loaded only by being named in the imports file … never the target of component scanning" · "we recommend using only @ConditionalOnBean and @ConditionalOnMissingBean annotations on auto-configuration classes (since these are guaranteed to load after any user-defined bean definitions have been added)" · "When placed on a @Bean method, the target type defaults to the return type of the method" · "provide as much type information as possible in the method's return type … the bean method's return type should be the concrete class and not the interface … their evaluation can only rely upon to type information that is available in the method signature") · Spring Boot 속성 부록(`spring.main.allow-bean-definition-overriding` 기본 `false`) · Spring Boot 「Endpoints」("By default, only the health endpoint is exposed over HTTP and JMX.") · Spring Framework 「Additional Capabilities of the ApplicationContext」("by default, event listeners receive events synchronously. This means that the publishEvent() method blocks until all listeners have finished processing the event … it operates inside the transaction context of the publisher if a transaction context is available") · Maven Shade 플러그인 「Resource Transformers」("ServicesResourceTransformer — Relocated class names in META-INF/services resources and merges them."). 실험 A · B · C(JDK 21 · Spring Boot 3.5.6)는 다시 돌리지 못해 읽어서 대조했다(이 PC 의 JDK 8 에는 `ServiceLoader.stream()` 이 없다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:106 | 이해 | "관찰 5 — 계약을 지키지 않은 제공자는 순회 중 `ServiceConfigurationError`로 실패했다." → "… `ServiceConfigurationError`로 실패했다. 출력에 "발견한 구현 클래스" 줄이 없으므로, `for` 반복까지 가기 전에 `stream()`이 제공자 클래스를 찾는 단계에서 던져졌다. JDK 21에서 클래스패스 제공자는 서비스 타입의 하위 타입인지를 생성 전에 검사받는다(`ServiceLoader.java`의 `not a subtype` 분기)." | 실험 출력의 5) 에는 `stream()` 뒤에 찍는 "발견한 구현 클래스" 줄이 없고 예외만 있다. 같은 실험의 관찰 2 가 "`stream()`은 생성하지 않고, 생성은 반복할 때"라고 갈라 적었는데 관찰 5 의 "순회 중"은 어느 쪽인지 읽히지 않았다. jdk21u 소스의 그 분기와 API 문서의 위 문장으로 확인했다. 범위는 "JDK 21 · 클래스패스 제공자"로 한정해 적었다(모듈의 제공자 메서드는 다른 분기다). | 고침 |
+| `2-summary.md`:26 | 이해 | "이 노트는 "찾는 방법" 네 가지를 다룬다. Java `ServiceLoader`, Spring Boot 자동 설정(조건부 빈), 이벤트 리스너, 그리고 그 바탕인 PoEAA의 Separated Interface·Plugin이다." → "이 노트는 "찾는 방법" 셋과 그 바탕을 다룬다. 찾는 방법은 Java `ServiceLoader`, Spring Boot 자동 설정(조건부 빈), 이벤트 리스너이고, 바탕은 PoEAA의 Separated Interface·Plugin이다." | 넷째로 센 Separated Interface · Plugin 은 구현을 찾는 방법이 아니라 그 바탕이라고 같은 문장이 스스로 적는다. 5절의 표가 넷째로 드는 것은 "DI 직접 조립"이라 "네 가지"가 표와도 어긋났다. | 고침 |
+
+그대로 둔 것: 9번 정답의 "기동 로그에 발견한 구현 목록을 남긴다"는 정리 글에 없는 한 줄이지만 질문이 묻는 원인 둘과 확인 방법(`unzip -l`)은 정리 글에 있다. 실험 라벨의 `scratchpad/sd/35/e36/…` 는 실험 기록이다. `ServicesResourceTransformer` 없이 합쳤을 때의 결과는 글이 스스로 `[?]` 로 두었다. Spring Boot 문서의 주소는 판 마디가 없는 지금 판(4.2.0)의 쪽이고, 글이 옮긴 대목 넷이 그대로 있다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 37-architecture-styles
+
+본 것: `2-summary.md` 264줄 · `1-question.md` 19줄 · `3-answer.md` 89줄.
+
+대조한 출처: Richards · Ford 『Fundamentals of Software Architecture』 1장(Thoughtworks 가 배포하는 무료 장 PDF — "Everything in software architecture is a tradeoff. —1st Law of Software Architecture" · "If an architect thinks they have discovered something that isn't a tradeoff, more likely they just haven't identified the tradeoff yet. —Corollary 1" · "Architecture characteristics refers to the "-ilities" that the system must support" · "The architecture characteristics define the success criteria of a system, which is generally orthogonal to the functionality of the system.") · Richards 『Software Architecture Patterns』 의 O'Reilly 공개 발췌("The 80-20 rule is usually a good practice to follow to determine whether or not you are experiencing the architecture sinkhole anti-pattern. It is typical to have around 20 percent of the requests as simple pass-through processing … if you find that this ratio is reversed … you might want to consider making some of the architecture layers open, keeping in mind that it will be more difficult to control change due to the lack of layer isolation.") · 이 저장소의 원본 글 `cs/systems/architecture-styles/2-summary.md`(글이 가리키는 절 · 인용 다섯 곳).
+
+다시 계산한 것: 실험 B 의 모형을 작은 스크립트로 옮겨 돌리니 동기 700/1000 · 전달 1000 · 최대 큐 301 · 최대 지연 300 으로 글과 같았다. 실험 A 의 `git diff --stat` 은 줄마다의 `+` `-` 수를 더해 합계 줄(2 · 6/5 · 7 · 7/7)과 맞춰 보았고, 수수료(200 · 100 → 300 · 200)도 맞다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:139 | 이해 | "마이크로커널이 계약·커널·**모든 플러그인**을 고쳤다(5개). 계층형은 층마다 한 곳씩 4개였다." → "마이크로커널이 계약·커널·**모든 플러그인**과 `Main`을 고쳤다(5개). 계층형은 세 층에서 한 곳씩과 `Main`으로 4개였다." | 바로 위 출력: kernel r2 의 다섯 파일은 `Main` · `Kernel` · `PaymentPlugin` · `CardPlugin` · `KakaoPlugin`, layered r2 의 네 파일은 `Main` · `PaymentService` · `PaymentRepository` · `PaymentController` 다. 층은 셋뿐이라 "층마다 한 곳씩 4개"는 수가 맞지 않았다. 4번 정답은 이미 "컨트롤러·서비스·리포지토리·Main" · "계약·커널·Main + 모든 플러그인"으로 적고 있다. | 고침 |
+| `2-summary.md`:224 | 이해 | "원본 1.3 "코어 계약을 정확히 그을 수 있을 때만 유효"" → "원본 「현장에서 만나는 상황 (마이크로커널)」 "코어 계약을 정확히 그을 수 있을 때만 유효"" | 원본 글에서 그 문장은 1.3 이 아니라 `## 적용` 아래의 `### 현장에서 만나는 상황 (마이크로커널)` 에 있다. 1.3 에 있는 것은 표의 "계약을 바꾸면 모든 플러그인이 깨진다"다(정리 글 141줄이 그것을 1.3 으로 바르게 가리킨다). | 고침 |
+| `3-answer.md`:63 | 질문정답 | "원본 1.3: 코어 계약을 정확히 그을 수 있을 때만 유효하다. 계약을 바꾸면 모든 플러그인이 깨진다." → "원본: 코어 계약을 정확히 그을 수 있을 때만 유효하다(「현장에서 만나는 상황 (마이크로커널)」). 계약을 바꾸면 모든 플러그인이 깨진다(1.3의 표)." | 위와 같다. 두 문장이 원본의 서로 다른 절에 있다. | 고침 |
+
+그대로 둔 것: 7번 질문의 글은 "(원본 1.3)"이라고 적는다 — 전제의 문장은 원본의 적용 절에, 그것을 어겼을 때의 결과는 1.3 에 있어 가리킴이 반만 맞지만, 정리 글만으로 풀 수 있고 답이 달라지지 않아 질문의 글은 고치지 않았다. 핵심 문장의 "마이크로커널에서 새 파일 하나"는 등록 파일 한 줄을 뺀 말이지만 관찰 1 이 그것을 따로 적는다. 2판(2025)은 장 번호가 다를 수 있으나 글의 8 · 10 · 12장은 1판의 것으로 읽었다.
+
+| 파일:줄 | 갈래 | 내용 | 판정 |
+|---|---|---|---|
+| `2-summary.md`:41 · 260 | 사실 | Richards · Ford 책의 8장(기술 분할 · 도메인 분할) · 10장 · 12장(마이크로커널이 두 분할을 다 준다는 평가) · 2부의 장 구성. 무료 장은 1장뿐이고 O'Reilly 의 책 쪽은 403 이라 목차를 열지 못했다. 글도 스스로 "독자 노트로 확인" · `[?]` 로 적었다. | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 38-layered-hexagonal-clean
+
+본 것: `2-summary.md` 257줄 · `1-question.md` 19줄 · `3-answer.md` 87줄.
+
+대조한 출처: Martin "The Clean Architecture"(13 August 2012 — "This rule says that source code dependencies can only point inwards. Nothing in an inner circle can know anything at all about something in an outer circle. In particular, the name of something declared in an outer circle must not be mentioned by the code in the an inner circle. That includes, functions, classes. variables, or any other named software entity." · "So we have the use case call an interface (Shown here as Use Case Output Port) in the inner circle, and have the presenter in the outer circle implement it.") · Cockburn "Hexagonal Architecture"("HaT Technical Report 2005.02 Date: 2005-09-04 (v 0.9 to be updated after reader comments)" · "Intent: Allow an application to equally be driven by users, programs, automated test or batch scripts, and to be developed and tested in isolation from its eventual run-time devices and databases.") · InformIT 의 『Clean Architecture』 목차("Part V: Architecture" · "Chapter 22: The Clean Architecture" · "Chapter 25: Layers and Boundaries" · "Chapter 26: The Main Component" · "Chapter 28: The Test Boundary") · ArchUnit User Guide(`layeredArchitecture()` · `onionArchitecture()` 의 예) · Maven Central 의 ArchUnit 판 목록(1.4.1 이 있다). 실험 A · B 는 다시 돌리지 못해 읽어서 대조했다 — `git diff --stat` 의 줄마다 수와 합계(9/4 · 9/2), 위반 건수와 나열된 줄 수(3 · 3 · 4 · 2), jdeps 간선과 관찰의 말이 서로 맞다.
+
+본 것 · 문제 없음.
+
+| 파일:줄 | 갈래 | 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:134 | 구조 | `### 3. 규칙을 테스트로 강제 — ArchUnit` 절이 코드 블록 하나뿐이다. 규칙 세 벌(v1 계층 규칙 · 업무 → 영속 금지 · v2 양파 규칙)이 저마다 무엇을 막는지와 `withOptionalLayers(true)` · `ignoreDependency` 가 왜 있는지를 한 줄씩 블록 앞에 두는 안. 지금은 그 풀이가 다음 절(실험 B 의 관찰)에 가서야 나온다. | 절 안의 글을 새로 쓰는 일이라 고치지 않았다. | 제안 |
+
+그대로 둔 것: 9번 정답의 "실행: `DB_URL`이 없으면 그 경로에서 실패, 있으면 그냥 동작"은 정리 글의 "컴파일은 되지만"보다 한 걸음 자세하나 실험 A 의 `Db.connect` 설명에서 따라 나온다. 6번 정답의 "포트·조립·매핑"에서 "매핑"은 장애 4 의 말이다. `consideringOnlyDependenciesInLayers()` 는 User Guide 의 예(`consideringAllDependencies()`)와 다른 선택지이고 실험 기록의 코드라 그대로 두었다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 39-component-principles
+
+본 것: `2-summary.md` 267줄 · `1-question.md` 19줄 · `3-answer.md` 85줄.
+
+대조한 출처: Martin "Granularity"("This is the fifth of my Engineering Notebook columns for The C++ Report." · REP "THE GRANULE OF REUSE IS THE GRANULE OF RELEASE. ONLY COMPONENTS THAT ARE RELEASED THROUGH A TRACKING SYSTEM CAN BE EFFECTIVELY REUSED." · CCP "THE CLASSES IN A PACKAGE SHOULD BE CLOSED TOGETHER AGAINST THE SAME KINDS OF CHANGES. A CHANGE THAT AFFECTS A PACKAGE AFFECTS ALL THE CLASSES IN THAT PACKAGE." · CRP "THE CLASSES IN A PACKAGE ARE REUSED TOGETHER. IF YOU REUSE ONE OF THE CLASSES IN A PACKAGE, YOU REUSE THEM ALL." · ADP "THE DEPENDENCY STRUCTURE BETWEEN PACKAGES MUST BE A DIRECTED ACYCLIC GRAPH (DAG)." · "the morning after syndrome" · 「Breaking the Cycle」의 두 방법 · "the package dependency structure jitters and grows. Thus the dependency structure must always be monitored for cycles.") · "Stability"("This is the sixth …" · SDP · SAP 의 정의 · 앞선 칼럼 목록의 "Nov/Dec, 1996" · "The area around (0,0) is a zone of exclusion … An example would be a database schema." · "Packages in the (1,1) zone … this too is a zone of exclusion." · "The Main Sequence") · "OO Design Quality Metrics"("October 28,1994" · Ca · Ce · "I : Instability : (Ce ÷ (Ca+Ce))" · "D : Distance … ranges from [0,~0.707]. (One can normalize this metric to range between [0,1] by using the simpler form |(A+I-1)|. I call this metric Dn)") · InformIT 목차(4부 12 · 13 · 14장) · Maven Central 의 `apache-maven` 판 목록(3.9.16 이 있다) · ArchUnit 판 목록.
+
+다시 계산한 것: 실험 A 의 표 여덟 줄에서 I = Fo/(Fi+Fo) 와 D = |A+I−1| 을 다시 셈해 모두 맞았다(0.17 = 1/6 · 0.67 = 2/3 · 0.33). 실험 B 의 순환 넷은 표의 의존 대상에서 손으로 뽑아 보니 e→w→e · e→w→u→e · e→w→d→e · e→w→d→u→e 로 넷이고 모두 `entities → web` 을 지난다. 적용 5 의 awk 한 줄은 폴더 셋을 건드린 커밋 둘짜리 임시 저장소에서 `p[3]` 으로 돌려 `2 3` 이 나왔다. 실험 A · B · C 자체(JDK 21 · ArchUnit · Maven 컨테이너)는 다시 돌리지 못했다.
+
+본 것 · 문제 없음.
+
+그대로 둔 것: 8번 정답의 "추상 클래스 2개는 `MoneyFormat`·`OrderPolicy` 인터페이스다"는 정리 글에 없는 세부지만 질문의 답(꼭 나쁘지 않다 · 지표는 질문거리)을 바꾸지 않는다. 9번 정답의 "인터페이스를 의존받는 쪽에 두고"는 Martin 의 예(인터페이스를 `MyDialogs` 에 두고 `MyApplication` 이 상속)와 같은 방향이다. 긴장 삼각형과 지대 이름(고통 · 쓸모없음)은 글이 스스로 `[?]` 로 두었고 책 본문은 이번에도 열지 못했다. Gradle 의 순환 처리도 글의 `[?]` 그대로다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 40-codebase-structure
+
+본 것: `2-summary.md` 302줄 · `1-question.md` 18줄 · `3-answer.md` 87줄.
+
+대조한 출처: Simon Brown 의 `simonbrown.je/modular-monolith`("This is a republish of a blog post that was originally published on the "Coding the Architecture" blog in 2016 … A version of this was also published as "The missing chapter" in Clean Architecture." · "customers being able to view the status of their orders" · "a "component" - a grouping of related functionality behind a well-defined interface, which resides inside an execution environment (i.e. an application). This definition comes from the C4 model." · "if you make all types in your Java application public, the packages are simply an organisation mechanism (a grouping, like folders) rather than being used for encapsulation." · 배치 넷의 가시성 대목("the OrdersController provides the sole entry point into the package …" · "the OrdersComponent interface has an inbound dependency from the controller, but everything else can be made package protected") · "relaxed layered architecture" · "perhaps if you're trying to follow the CQRS pattern" · "This benefit is much less relevant with the navigation facilities of modern IDEs" · "you can make a distinction between types that are public and types that are published" · "Périphérique anti-pattern of ports and adapters") · Martin "Screaming Architecture"(30 September 2011 — "do they scream: Health Care System, or Accounting System, or Inventory Management System? Or do they scream: Rails, or Spring/Hibernate, or ASP?") · JEP 261(Release 9 · "to add a readability edge from the source module to the target module") · InformIT 목차("Chapter 21: Screaming Architecture" · "Chapter 34: The Missing Chapter"). 실험(JDK 21 의 `javac` · JPMS · jdeps)은 다시 돌리지 못해 읽어서 대조했다 — `--dirstat` 의 25% 넷과 100%, 4파일 4줄, jdeps 의 "마지막에서 두 번째 줄"이 출력과 맞다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:51 | 이해 | "그러면 네 가지 배치는 의존 화살표가 똑같아진다." → "그러면 Brown이 견주는 네 가지 배치(위의 셋과 포트와 어댑터)는 의존 화살표가 똑같아진다." | 1절의 제목과 그림은 배치를 셋으로 소개하는데 바로 다음 절이 풀이 없이 "네 가지"라고 한다. 넷째(포트와 어댑터)는 그 아래 표에 가서야 이름이 나온다. Brown 의 글은 by layer · by feature · ports and adapters · by component 넷을 견준다. | 고침 |
+| `2-summary.md`:196 | 이해 | "`requires`가 가독성(readability) 간선, …" → "`requires`가 "읽는다" 간선(JEP 261의 readability edge — 한 모듈이 다른 모듈을 읽을 수 있다는 뜻이지, 글이 잘 읽힌다는 뜻의 가독성이 아니다), …" | 풀이 없이 나온 직역 낱말이다. 우리말의 "가독성"은 글이 잘 읽히는 정도인데 JPMS 의 readability 는 모듈 사이의 "reads" 관계다. JEP 261: "add a readability edge from the source module to the target module". | 고침 |
+| `2-summary.md`:294 | 사실 | "장 번호(21장 …, 34장 …)는 독자 요약 저장소 목차로만 확인, 본문 미열람 [?] <…github.com/serodriguez68/clean-architecture>" → "장 번호(…)는 InformIT 목차로 확인, 본문 미열람 <…informit.com/store/clean-architecture-…>" | 틀린 것을 바로잡은 것이 아니라 확인 표시를 갱신한 것이다. 출판사 쪽 목차에 "Chapter 21: Screaming Architecture 195" · "Chapter 34: The Missing Chapter 303" 이 그대로 있다. 규칙 글 1절: `[?]` 는 확인하지 못한 것에만 붙인다. 같은 책을 단 38 · 39 가 이미 이 주소를 근거로 쓴다. | 고침 |
+| `2-summary.md`:178 ~ 193 | 구조 | `## 쓰이는 자료구조·알고리즘` 안에 실험 출력 블록(jdeps 패키지 그래프)과 그 풀이가 들어 있다. 규칙 글 3절은 실험을 `## 동작·원리` 나 `## 적용` 안의 `### 실험: …` 절로 두라고 한다. 이 블록을 실험 A 바로 뒤의 새 절로 옮기고, 이 자리에는 "우회 경로는 간선 하나로 보인다(실험 …)"만 남기는 안. | 절을 더하고 옮기는 일이라 고치지 않았다. | 제안 |
+
+그대로 둔 것: 6번 정답의 "프레임워크는 도구로 팔 길이만큼 떨어뜨린다"는 정리 글의 "프레임워크는 도구이고"보다 한 구절 길다(Martin 의 글에 있는 말이다). 9번 정답의 "dependency-cruiser `no-circular`"는 41 의 내용을 미리 든 것이다. 실험 A 의 "alice"는 출력에 보이지 않지만 실험의 설정이다. Spring 의 package-private 빈은 글의 `[?]` 그대로다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 08 의 합
+
+- 본 줄: 1,966줄(다섯 주제 · 세 파일씩).
+- 고침 8: 사실 1 · 질문정답 1 · 낡음 0 · 이해 6 · 문장 0. 구조 제안 2 · 확인하지 못함 1.
+- 질문의 글을 고친 곳: 없음. 정답 글을 고친 곳은 37 의 7번 하나다. 38 · 39 는 고친 것이 없다.
+- 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 10/10(36 ~ 39) · 9/9(40)로 앞뒤 같음 · 파일 목록 같음(바뀐 파일은 36 · 37 · 40 의 `2-summary.md` 와 37 의 `3-answer.md` 뿐이고 더하거나 지운 파일 없음) · `1-question.md` 변경 없음.
+- 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작과 같음) · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치.
+- 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 다른 영역에 알릴 것 (묶음 08)
+
+- 판 마디가 없는 Spring Boot 문서 주소(`docs.spring.io/spring-boot/reference/…`)는 이제 4.2.0 의 쪽을 연다. 36 이 옮긴 대목은 그대로였지만, 본문이 "Spring Boot 3.5" 라고 판을 밝히고 판 없는 주소를 단 다른 영역의 글은 대목이 그대로인지 볼 일이다.
+- JPMS 의 readability 를 "가독성"으로만 옮긴 곳이 다른 영역(`languages/java` 의 모듈 주제 등)에도 있을 수 있다.
+
+### 다음 묶음이 알아야 할 것 (묶음 08 뒤)
+
+- 이 글들은 원본 글(`cs/systems/architecture-styles` · `cs/engineering/…`)의 절 번호와 인용을 자주 가리킨다. 가리킨 절을 열어 그 문장이 정말 그 절에 있는지 본다(37 은 적용 절의 문장을 1.3 의 것으로 가리켰다).
+- 실험 출력 아래 "관찰" 줄이 파일 · 층의 수를 말하면 출력의 파일 이름을 하나씩 세어 맞춘다(37 의 "층마다 한 곳씩 4개"는 층 셋 + `Main` 이었다). 출력에 **없는** 줄도 본다(36 의 5) 에는 `stream()` 뒤의 줄이 없었다).
+- 『Clean Architecture』 의 장 번호는 InformIT 목차로 확인된다 — "독자 요약으로만 확인 [?]" 이 남은 주제(41 이후)는 그 목차로 갈아 끼울 수 있다. Richards · Ford 책은 1장만 공개라 다른 장 번호는 확인하지 못한다.
+- Martin 의 옛 칼럼 셋(Granularity · Stability · OO Design Quality Metrics)은 글이 단 주소에서 PDF 로 열린다. 41 이후가 같은 정의를 옮기면 대문자로 된 원문 정의와 접속사까지 맞춘다.
+- 모형 실험(논리 시간 · 결정적)은 코드가 글에 다 있으면 작은 스크립트로 옮겨 다시 셈할 수 있다.
