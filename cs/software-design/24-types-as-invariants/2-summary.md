@@ -195,7 +195,7 @@ Note: Some messages have been simplified; recompile with -Xdiags:verbose to get 
 reset link -> a@example.com
 ```
 
-- 첫 블록: 인증 전 값을 넘기는 호출이 컴파일 오류(파일명은 실험 중 그 줄을 지우기 전 이름). 둘째 줄: 그 호출을 지운 뒤 `verify`를 거친 값만 재설정 링크를 받았다.
+- 앞의 다섯 줄(`1 error`까지): 인증 전 값을 넘기는 호출이 컴파일 오류(파일명은 실험 중 그 줄을 지우기 전 이름). 마지막 줄: 그 호출을 지운 뒤 `verify`를 거친 값만 재설정 링크를 받았다.
 - 한계: `new VerifiedEmail("...")`를 바깥에서 직접 부르면 우회된다. 막으려면 `VerifiedEmail`을 생성자가 `private`인 일반 클래스로 만들고 `verify`만 생성 경로로 둔다.
 
 ### 5. 비용 — 타입이 손해인 경우 (주장, 측정 아님)
