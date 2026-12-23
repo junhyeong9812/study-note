@@ -121,7 +121,7 @@ else             { /* 진짜 에러 */ }
 
 **정규 파일에는 논블로킹이 없다.**
 - open(2): `O_NONBLOCK`은 정규 파일과 블록 장치에 효과가 없다. 장치 작업이 필요하면 (잠깐) 블록된다.
-- poll(2)·select(2)·epoll은 "블로킹 모드로 해도 안 막힐까"를 알려 준다. 정규 파일은 항상 "준비됨"으로 나온다.
+- poll(2)·select(2)·epoll은 "블로킹 모드로 해도 안 막힐까"를 알려 준다. 정규 파일은 poll·select에서 항상 "준비됨"으로 나온다(poll(2)).
 - epoll에는 정규 파일을 아예 못 넣는다(`EPERM`, epoll_ctl(2)).
 
 ```text
@@ -313,7 +313,7 @@ vmstat 1                       # b 열 = I/O 완료를 기다리는 수(procs_bl
   - proc_pid_stat(5) — `/proc/<pid>/stat` 상태 `S`·`D`, `wchan` <https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html>
   - 커널 `include/linux/sched.h` — `TASK_KILLABLE` <https://github.com/torvalds/linux/blob/master/include/linux/sched.h>
 - 문서
-  - Jens Axboe, "Efficient IO with io_uring"(v0.4, 2019-10-15) §1.0 — native aio는 O_DIRECT에서만 비동기(2019년 기준) <https://kernel.dk/io_uring.pdf> (작성 시 원 URL 404, 보관본 <https://web.archive.org/web/2024id_/https://kernel.dk/io_uring.pdf>)
+  - Jens Axboe, "Efficient IO with io_uring"(v0.4, 2019-10-15) §1.0 — native aio는 O_DIRECT에서만 비동기(2019년 기준) <https://kernel.dk/io_uring.pdf> (작성 시 원 URL 404였고 2026-12-23에는 다시 열린다, 보관본 <https://web.archive.org/web/2024id_/https://kernel.dk/io_uring.pdf>)
   - Kernel Newbies "Linux 5.1" — io_uring 도입 <https://kernelnewbies.org/Linux_5.1>
   - libuv Design overview — 파일 I/O는 스레드 풀 <https://docs.libuv.org/en/v1.x/design.html>
   - libuv ChangeLog — 1.45.0 "linux: introduce io_uring support", 1.49.0 "linux: disable SQPOLL io_uring by default" <https://github.com/libuv/libuv/blob/v1.x/ChangeLog>
