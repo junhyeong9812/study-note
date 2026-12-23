@@ -18,7 +18,7 @@
   - `BigDecimal("1.0").equals(new BigDecimal("1.00"))`이 `false`
 
 쉬운 예: 피자 한 판 값을 셋이 나눠 낸다.
-- 값이 3으로 나누어떨어지지 않으면, 1원보다 작게는 낼 수 없으니 누군가 1원을 더 내야 한다. 누가 낼지 정하지 않으면 1원이 빈다.
+- 값이 10,000원이면 3으로 나누어떨어지지 않고, 1원보다 작게는 낼 수 없으니 누군가 1원을 더 내야 한다. 누가 낼지 정하지 않으면 1원이 빈다.
 
 똑같은 구조다.\
 **곱셈(비례 요금)** 과 **배분(정해진 총액을 나눔)** 은 다른 연산이다. Fowler는 "multiplication works well for the former, but an allocator works better for the latter"라고 썼다(PoEAA Money 초안, 아래 근거).
