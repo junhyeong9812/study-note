@@ -409,3 +409,100 @@
 - 이 다섯에서도 따옴표와 수는 모두 출처와 맞았다(Azure 의 패턴 문서는 2026 년에 고쳐 쓰였지만 글이 옮긴 대목은 그대로다). 나온 결함은 **그 사이 판이 올라 상태가 바뀐 기능**(Kafka 4.1 의 미리보기 → 4.2 의 정식) · **절 번호의 가리킴**("§2 실험" ↔ 3절의 실험) · **질문이 묻는데 정답에만 있는 것**(하나)이었다.
 - Kafka 4.1 을 기준으로 "preview" · "early access" · "기본 classic"이라 적은 문장은 4.2 이후의 업그레이드 노트와 맞춰 본다 — `21-kafka-internals` 에서 다시 나올 수 있다. 글이 "4.1 에서는"이라고 판을 못 박았으면 틀린 것은 아니니 지금 상태를 한 문장 덧붙이는 데서 멈춘다.
 - 받아 둔 원문에 더한 것: microservices.io 의 패턴 일곱 · EIP 요약 쪽 열넷 · Azure 패턴 여섯 · RabbitMQ `ttl.md` · Service Bus 만료 · Kafka 4.1 의 Producer / Consumer Configs · KafkaConsumer javadoc · 4.1 / 4.2 Upgrade · `ConsumerCoordinator` · `ProducerStateEntry` · `BuiltInPartitioner` · KIP-98 · Kreps 2011 · Spring Kafka 의 두 쪽과 `RetryableTopic.java` · PostgreSQL 17 의 두 쪽 · Debezium Outbox Event Router — 뒤 묶음(21 · 22 · 23 · 29 · 34)에서 다시 쓸 수 있다.
+
+## 묶음 05 (21 ~ 25)
+
+기준 `origin/main` = `a6b11ef7`. 검사기(`check_notes.py --all`)는 시작할 때 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 출처는 2026-12-23 에 `curl` · `gh api` 로 직접 받았고(요약 도구로 본 것 없음) 받아 둔 원문은 저장소에 싣지 않았다. Kafka · PostgreSQL · Java 21 실험은 다시 돌리지 못했다(컨테이너 · Java 21 없음) — 출력의 수는 손과 작은 스크립트로 다시 계산해 맞춰 보았고, Java 코드 예는 읽어서 대조했다.
+
+### 21-kafka-internals
+
+본 것: `2-summary.md` 328줄 · `1-question.md` 19줄 · `3-answer.md` 71줄. 문제 없음(고친 곳 없음).
+
+출처로 맞춰 본 것(모두 글과 같음): Kafka 4.1.0 `docs/toc.html` 의 절 번호(4.2 Persistence · 4.3 Efficiency · 4.6 Message Delivery Semantics · 4.9 Replication · 5.4 Log — 4.1 에서 Share Groups 가 4.8 로 들어와 Replication 이 4.9 다) · `docs/design.html`("in-kernel SSL_sendfile is currently not supported by Kafka" · "sendfile is not used when SSL is enabled" · "you will see no read activity on the disks whatsoever" · ISR 의 두 조건과 `broker.session.timeout.ms` · `replica.lag.time.max.ms` · "Regardless of the acks setting, the messages will not be visible to the consumers until all the following conditions are met" 의 두 조건 · "a committed message will not be lost, as long as there is at least one in sync replica alive, at all times" · 복제본 둘의 예 · `min.insync.replicas` 의 "This setting only takes effect if the producer uses acks=all") · `docs/implementation.html`("Each log file is named with the offset of the first message it contains.") · `docs/upgrade.html`("The minimum segment.bytes/log.segment.bytes has changed from 14 bytes to 1MB." — KIP-1030 · "The KIP-966 part 1: Eligible Leader Replicas(ELR) will be enabled by default on the new clusters.") · 4.1 Operations "Eligible Leader Replicas"("If ISR is not empty, select one of them. If ELR is not empty, select one that is not fenced. Select the last known leader if it is unfenced.") · 4.1 Broker Configs 의 기본값(`log.segment.bytes` 1073741824 · `log.index.interval.bytes` 4096 · `log.index.size.max.bytes` 10485760 · `log.flush.interval.messages` 9223372036854775807 · `log.flush.interval.ms` null · `log.retention.check.interval.ms` 300000 · `log.retention.hours` 168 · `log.retention.bytes` -1 · `log.roll.hours` 168 · `replica.lag.time.max.ms` 30000 · `broker.session.timeout.ms` 9000 · `min.insync.replicas` 1 · `unclean.leader.election.enable` false) · 4.1.0 `KafkaProducer.java` 의 클래스 주석("it is imperative to avoid application level re-sends since these cannot be de-duplicated" · "the producer can only guarantee idempotence for messages sent within a single session") · 4.1.0 `LogSegment.java`("@param baseOffset A lower bound on the offsets in this segment") · Kreps 외 2011 3.1("our message ids are increasing but not consecutive" · "A message is only exposed to the consumers after it is flushed." · "Each broker keeps in memory a sorted list of offsets"). 글이 단 주소 셋은 오늘 열린다.
+
+다시 계산한 것(모두 글과 같음): 1024건 ÷ 16건 = 64배치 · 64 × 16205 = 1,037,120바이트 · 인덱스 504 ÷ 63 = 8바이트(첫 배치에는 항목이 없어 63) · 멈춤 10:03:51 → 종료 10:03:59 는 8초로 세션 타임아웃 9초 안 · LAG 3000 − 10 = 2990.
+
+낡음으로 본 것: 글은 판을 "Kafka 4.1" · "kafka-clients 4.1.0"으로 못 박아 적었고, 4.2 업그레이드 노트에 이 글의 문장(세그먼트 최소 크기 · ELR 기본 · `acks` 기본 · 보존)을 뒤집는 줄은 없었다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 22-event-sourcing
+
+본 것: `2-summary.md` 323줄 · `1-question.md` 18줄 · `3-answer.md` 72줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:57` | 질문정답 | (없던 줄) → "검증은 ③에서 한 번만 하고, 이벤트를 접는(재생하는) 코드에는 넣지 않는다. 이벤트는 그때의 규칙으로 이미 승인된 사실이다. 접는 코드에 오늘의 규칙(`잔액 < 0`이면 예외)을 넣으면, 규칙이 바뀌기 전에 승인된 옛 이벤트에서 예외가 나 그 스트림을 더 접지 못한다(원본 ops-patterns/16 「동작 — 접기」)." | 질문 3 이 "재생 중에는 왜 검증하지 않나 · 넣으면 무엇이 깨지나"를 묻는데 정리 글에는 "검증은 여기 한 번"이라는 그림의 표시와 원본을 가리키는 한 줄뿐이었다. 까닭은 정답과 원본 `ops-patterns/16-event-sourcing` 의 「동작 — 접기」("재생하면서 검증하면 안 된다 … 과거를 부정하는 것")에만 있었다 | 고침 |
+| `2-summary.md:160` · `:320` · `3-answer.md:40` · `:43` | 낡음 | "Jackson 기본 설정(`FAIL_ON_UNKNOWN_PROPERTIES` 켜짐)에서는 …" → "Jackson 2.19 기본 설정(…)에서는 …. Jackson 3.0부터는 이 기능의 기본값이 꺼짐으로 바뀌었다(3.x 소스의 `DeserializationFeature` 주석). 3.x에서 모르는 필드를 실패로 드러내려면 직접 켜야 한다. 이 실험은 2.19로만 돌렸다." · 근거 목록과 정답 5 에도 같은 사실을 한 줄씩 | jackson-databind `3.x` 가지의 `DeserializationFeature.java`: "Feature is disabled by default as of Jackson 3.0 (in 2.x it was enabled)." · `FAIL_ON_UNKNOWN_PROPERTIES(false)` <https://github.com/FasterXML/jackson-databind/blob/3.x/src/main/java/tools/jackson/databind/DeserializationFeature.java> · 2.19.0 의 같은 파일은 `FAIL_ON_UNKNOWN_PROPERTIES(true)`. 글의 실험은 2.19 라 출력은 그대로 맞다. 3.x 에서 같은 실험이 어떻게 나오는지는 돌려 보지 못해(Java 17 이상이 없다) 글에 적지 않았다 — 기본값이 바뀌었다는 것까지만 적었다 | 고침 |
+| `1-question.md:9` | 구조 | 질문 5 의 "Jackson 기본 설정으로"를 "Jackson 2.x 기본 설정으로"로 판을 못 박는 안 | 3.0 부터 기본값이 달라 판에 따라 답이 갈린다. 정리 글의 실험이 2.19 로 못 박혀 있어 정리 글만 읽고 풀 수는 있으므로 질문의 글은 그대로 두었다(고치면 이미 푼 기록이 풀린다) | 제안 |
+
+출처로 맞춰 본 것(모두 글과 같음): Fowler "Event Sourcing"(2005-12-12 — "Capture all changes to an application state as a sequence of events." · Complete Rebuild · Temporal Query · Event Replay · "could be started at the beginning of the day from an overnight snapshot" · "The official system of record can either be the event logs or the current application state" · External Updates 의 게이트웨이 · External Queries 의 "If I ask for an exchange rate on December 5th and replay that event on December 20th, I will need the exchange rate on Dec 5 not the later one." · "design the gateway to the external system so that it remembers the responses to its queries and uses them during replay") · PostgreSQL 17 "62.5. Index Uniqueness Checks"("the would-be inserter must wait to see if that transaction commits. If it rolls back then there is no conflict. If it commits without deleting the conflicting row again, there is a uniqueness violation.") · Kafka 4.1 Design("Log compaction ensures that Kafka will always retain at least the last known value for each message key") · 원본 두 편의 절 이름(「재생 비용과 스냅샷」 · 「판별 기준 — 언제 쓰나」 · ops-patterns/16 의 재생 중 검증 금지와 잔액 −4000 의 예).
+
+다시 계산한 것(모두 글과 같음): 1000 − 700 − 700 = −400(이벤트 3 + 2 = 5) · 1000 − 700 = 300(이벤트 4) · 999,863 + 137 = 1,000,000 · 코드의 `for (int i = snapV; …)` 는 0 부터 세는 목록에서 스냅샷 다음 이벤트부터 읽어 `version > snapshot.version` 과 맞는다.
+
+열지 않은 출처(의심은 없다): DDIA 1판 11장(책).
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 23-orchestration-vs-choreography
+
+본 것: `2-summary.md` 245줄 · `1-question.md` 18줄 · `3-answer.md` 67줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:135` | 이해 | "결제 90건이 사라졌는데 LAG는 0이다." → "주문 90건은 결제조차 되지 않았는데 LAG는 0이다." | 바로 위 출력은 `결제 행 10` 이다. 11 ~ 100번은 처리된 적이 없으므로 있던 결제가 사라진 것이 아니라 결제가 일어나지 않았다(같은 글의 장애 3 도 "결제조차 안 됐다"고 적는다) | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): microservices.io "Saga"("Choreography - each local transaction publishes domain events that trigger local transactions in other services" · "Orchestration - an orchestrator (object) tells the participants what local transactions to execute" · 두 예의 걸음 — `PENDING` 주문 · `Reserve Credit` 명령) · Azure "Choreography"(오늘의 판 — "Under load, it can introduce performance bottlenecks and be the single point of failure (SPoF). When the orchestrator fails or becomes overloaded, the failure can propagate …" · "Without a central orchestrator holding the full transaction state, no single component has a complete view of an in-flight business operation. You must consistently use distributed tracing and correlation identifiers to maintain observability." · "Event schema evolution.") · Azure "Saga"("Pessimistic view: Reorder the sequence of the saga so that data updates occur in retryable transactions to eliminate dirty reads." · "Semantic lock") · KafkaConsumer javadoc 4.1(`commitSync()` 의 "Commit offsets returned on the last poll() for all the subscribed list of topics and partitions.") · 원본 `systems/orchestration-choreography` 의 「격리성 부재에 대한 대응」 표("비관적 뷰 — 조회 시 최악을 가정해 보여준다") · 비교표의 "긴 흐름 (3단계 이상)" · 판단 문장.
+
+다시 계산한 것(모두 글과 같음): skip-dup 100 − 10 = 90(결과 이벤트 90) · 버그 실행에서 결제 10 · COMPLETED 9 · PENDING 91 · 결과 이벤트 9 · 결제되지 않은 주문 90 · 조정자가 id 50 에서 멈춘 동안 `DONE 49` · `PAYMENT_REQUESTED 1`.
+
+열지 않은 출처(의심은 없다): Richardson 『Microservices Patterns』 4장(책).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 24-conflict-resolution-and-crdt
+
+본 것: `2-summary.md` 266줄 · `1-question.md` 19줄 · `3-answer.md` 58줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:59` | 이해 | "문서는 `true`를 권하고, 2.0부터 …" → "문서는 `allow_mult=true`를 권하고, 2.0부터 …" | 바로 앞 문장이 `last_write_wins=true` 라서 `true` 가 어느 설정인지 읽히지 않았다(LWW 를 권한다고 읽힌다). Riak KV "Causal Context": "In general, we recommend always setting allow_mult to true." <https://docs.riak.com/riak/kv/latest/learn/concepts/causal-context/index.html> · "Conflict Resolution" 은 LWW 를 "we advise against LWW as a general conflict resolution strategy"라고 적는다 | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): Cassandra 5.0 "Dynamo"("every mutation is timestamped (including deletes)" · "LWW-Element-Set CRDT" · "from the coordinator node's clock" · "Cassandra's correctness does depend on these clocks, so make sure a proper time synchronization process is running such as NTP." · "separate mutation timestamps to every column") · Cassandra "Tombstones"(`latest` 는 오늘 5.0 쪽을 연다 — "Its default value is 864000 seconds (ten days)" · "This kind of deleted but persistent object is called a zombie.") · CQL DML 의 `WRITETIME` · Riak KV 2.2 "Conflict Resolution"(`allow_mult` 가 `false` 면 "does not return siblings to the client" · `last_write_wins` 가 `true` 면 "foregoes the use of all internal conflict resolution strategies when making writes, effectively disregarding all previous writes") · Riak "Causal Context"("In Riak versions 2.0 and later, we recommend using dotted version vectors instead" · "reducing the likelihood of sibling explosion") · Dynamo 2007(4.4 의 "an "add to cart" operation is never lost. However, deleted items can resurface." · 6.3 의 "99.94% of requests saw exactly one version") · Shapiro 외 RR-7687(2.2 의 Strong Convergence · Theorem 2.1 "Assuming eventual delivery and termination" · Theorem 2.2 "Assuming causal delivery of updates and method termination" · 3.2 "CvRDTs and CmRDTs are equivalent") · RR-7506(3.3.5 Observed-Remove Set — 연산 기반 명세) · arXiv 1503.09052 와 1210.3368 의 제목 · 저자 · 해.
+
+다시 계산한 것(모두 글과 같음): 1050 − 100 = 950 < 1000 · 3 + 5 + 2 = 10 · 3 + 5 + 2 + 5 + 3 = 18 · max(4, 6) = 6 · (10 + 2) − (3 + 4) = 5 · 100 − 70 − 70 = −40 · 태그 1000 + 툼스톤 1000 = 2000 · 그림의 `vM {A:2, B:2}` 는 칸별 max `{A:2, B:1}` 에 쓰는 쪽 칸 +1 로 정답 4 의 context 와 맞는다.
+
+열지 않은 출처(의심은 없다): DDIA 1판 5장(책).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 25-impossibility-results
+
+본 것: `2-summary.md` 295줄 · `1-question.md` 18줄 · `3-answer.md` 81줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:48` · `:285` | 사실 | "The Generals Paradox"(466쪽) · Two Phase Commit Protocol(467쪽) → (465쪽) · (466쪽) | 글이 단 PDF <https://jimgray.azurewebsites.net/papers/dbos.pdf> 에서 "5.8.3.3.1. THE GENERALS PARADOX"는 머리에 465 가 찍힌 쪽에 있고(증명의 끝 "This contradiction proves that no such protocol P exists."도 같은 쪽), "5.8.3.3.2. THE TWO PHASE COMMIT PROTOCOL"은 466 이 찍힌 쪽에서 시작한다. 쪽 번호는 쪽의 맨 위에 있다(첫 쪽이 393). 위키백과 "Two Generals' Problem"도 "starting on page 465"라고 적는다 | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): Gray 1978("no fixed length protocol exists: Let P be the shortest such protocol. Suppose the last messenger in P gets lost. Then either this messenger is useless or one of the generals doesn't get a needed message. By the minimality of P, the last message is not useless …" · 도쿄의 컴퓨터와 독일 Fuessen 의 현금 지급기 · "If however, the restriction that the protocol have some finite fixed maximum length is relaxed then a solution is possible. The protocol about to be described may require arbitrarily many messages.") · 위키백과 원문(Akkoyunlu · Ekanadham · Huber 1975 가 처음 발표 · Gray 1978 이 이름을 붙임) · FLP 1985(서론의 "no completely asynchronous consensus protocol can tolerate even a single unannounced process death" · "delivers all messages correctly and exactly once" · 시계와 죽음 감지의 두 가정 · 2절 Consensus Protocols · "totally correct in spite of one fault" · Lemma 2 · Lemma 3 · Theorem 1 의 단계 구성("A queue of processes is maintained … earliest first") · 4절 Theorem 2 "a strict majority of the processes are alive initially" · 5절 "These results do not show that such problems cannot be "solved" in practice" · "termination might be required only with probability 1") · Ben-Or 1983(Theorem 1 의 N > 2t · 그 아래 Remark 의 "network partition") · Chandra · Toueg 1996(eventual weak accuracy "There is a time after which some correct process is never suspected by any correct process" · 정상 과반) · Raft 5.6 의 부등식 · Paxos Made Simple 2.4("must use either randomness or real time—for example, by using timeouts") · Kafka `4.1` 가지의 `docs/design/design.md`("it is important to read the fine print" · "Since 0.11.0.0, the Kafka producer also supports an idempotent delivery option" · "Exactly-once delivery for other destination systems generally requires cooperation with such systems" · Kafka Streams 와 `read_committed`).
+
+다시 계산한 것(모두 글과 같음): 실험 A 의 코드를 작은 스크립트로 옮겨 k = 1 ~ 8 을 다시 돌렸다 — 실행 수 · 규칙 수(4 · 6 · 9 · 12 · 16 · 20 · 25 · 30) · 일치 1 · 공격 0 · 불일치 규칙 수가 출력과 같다. 실험 B 는 시드를 알 수 없어 기댓값으로만 보았다(유실 약 10% · 전송 1 ÷ 0.81 ≈ 1.23배 · 중복 약 10% · 크래시 5% — 출력의 993 · 12277 · 949 · 489 가 그 둘레다).
+
+열지 않은 출처(의심은 없다): DDIA 1판 8 · 9장(책) · Dwork · Lynch · Stockmeyer 1988(글이 주소를 달지 않았고 한 줄 요약만 쓴다).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 05 의 합
+
+사실 1 · 질문정답 1 · 낡음 1 · 이해 2 · 문장 0 · 제안 1 · 확인하지 못함 0. 질문의 글(`1-question.md`)은 고치지 않았다. 정답 글은 `22` 의 정답 5 에 두 줄(판을 못 박음 · 3.0 의 기본값). 제목 줄 · 질문과 정답의 번호와 수(10 · 9 · 9 · 10 · 9) · 파일 목록은 다섯 주제 모두 `origin/main` 과 같다.
+
+### 다른 영역에 알릴 것(묶음 05)
+
+- `cs/database/31-cache-key-versioning-and-serialization` 의 `2-summary.md:60` · `3-answer.md:29` 가 Jackson `FAIL_ON_UNKNOWN_PROPERTIES` 의 기본값을 판 없이 "`true`다"라고 적는다 — Jackson 3.0 부터는 `false` 다(`cs/api-design` 의 `01` · `07` · `28` 은 이미 두 판을 나눠 적었다).
+
+### 다음 묶음이 알아야 할 것(묶음 05)
+
+- 이 다섯에서도 따옴표와 수는 거의 모두 출처와 맞았다. 나온 결함은 **인용한 문서의 쪽 번호**(PDF 의 쪽 머리 숫자와 한 쪽 어긋남) · **라이브러리의 큰 판이 올라 뒤집힌 기본값**(Jackson 2 → 3) · **질문이 묻는데 정리 글에는 원본을 가리키는 한 줄뿐인 것** · **바로 앞 문장 때문에 어느 설정인지 흐려진 `true`** 였다.
+- 글이 "원본 ○○에 있다"고만 하고 넘긴 내용을 질문이 묻는지 본다 — 이 영역의 뒤쪽 주제는 원본 글(`systems/` · `ops-patterns/`)을 가리키며 줄인 곳이 많다.
+- Kafka 4.1 문서의 절 번호는 4.1.0 태그의 `docs/toc.html` 로 맞춘다(4.1 에서 Share Groups 가 들어와 Replication 이 4.9 · Log Compaction 이 4.10). 누리집의 새 꼴에는 절 번호가 없다.
+- 받아 둔 원문에 더한 것: Kafka 4.1.0 `docs/` 의 design · implementation · upgrade · toc · ops 와 `LogSegment.java` · `4.1` 가지의 `design.md` · Fowler "Event Sourcing" · PostgreSQL 17 62.5 · jackson-databind 의 `DeserializationFeature.java` 두 판 · Azure "Choreography" · Cassandra Tombstones · DML · Riak 의 두 쪽 · Shapiro 의 보고서 둘 · FLP 1985 · Gray 1978 · Ben-Or 1983 · Chandra · Toueg 1996 · 위키백과 "Two Generals' Problem" — 뒤 묶음(26 · 28 · 29 · 33)에서 다시 쓸 수 있다.
