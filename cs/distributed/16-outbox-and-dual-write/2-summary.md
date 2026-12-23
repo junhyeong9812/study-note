@@ -163,7 +163,7 @@ DB orders 200, outbox 200, 미발행 200
 
 - **append-only 로그 테이블** — outbox는 단조 증가 id로 덧붙이는 표다. 릴레이는 id 순서로 읽는다. 커리큘럼 🔧 칸의 "로그 테이블 폴링". [ops-patterns/16-event-sourcing](../../ops-patterns/16-event-sourcing/2-summary.md)의 이벤트 저장소가 같은 모양이다.
 - **부분 인덱스** — `CREATE INDEX … ON outbox(id) WHERE published_at IS NULL`. 미발행 행만 담아 폴링 비용을 표 크기와 떼어 놓는다(실험 코드의 `outbox_unpublished`).
-- **`FOR UPDATE SKIP LOCKED`** — 여러 릴레이가 같은 행을 잡지 않게 한다. 중복은 줄지만 순서는 깨질 수 있다(실험 C).
+- **`FOR UPDATE SKIP LOCKED`** — 여러 릴레이가 같은 행을 잡지 않게 한다. 릴레이를 늘려 발행을 나눠 맡기면 처리량을 늘릴 수 있다. 중복은 줄지만 순서는 깨질 수 있다(실험 C).
 - **WAL + 논리 디코딩** — 커리큘럼 🔧 칸의 CDC. 커밋 순서로 변경을 내보내는 DB 로그를 그대로 메시지 원천으로 쓴다. [database/19-wal-and-logging](../../database/19-wal-and-logging/2-summary.md)
 - **멱등 소비(처리한 메시지 id 집합)** — at-least-once를 "효과는 한 번"으로 바꾸는 받는 쪽 장치. [ops-patterns/06-idempotency-store](../../ops-patterns/06-idempotency-store/2-summary.md)
 - **키 → 파티션 해시** — 같은 aggregate의 이벤트를 같은 파티션에 넣어 순서를 지킨다.
