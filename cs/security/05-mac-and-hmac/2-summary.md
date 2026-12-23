@@ -40,7 +40,7 @@ HMAC은 **바이트**에 대한 도장이다. 의미가 같아도 바이트가 �
 - RFC 2104 §2: B = 해시 블록 크기(SHA-256은 64바이트), ipad = 0x36을 B번, opad = 0x5C를 B번. §3: 키가 B보다 길면 먼저 해시한다. 출력 길이 L(SHA-256은 32바이트)보다 짧은 키는 "강하게 권하지 않는다".
 - 바깥 해시가 안쪽 결과를 감싸므로, 04번의 Merkle–Damgård 길이 확장 성질이 태그로 이어지지 않는다(원본 §3).
 
-로컬 재현(실험 E5 [A]) — RFC 4231 테스트 벡터를 JDK `Mac`, 위 그림대로 `MessageDigest`로 손계산, 호스트 openssl의 세 가지 방법으로 계산했다.
+로컬 재현(실험 E5 [A]) — RFC 4231 테스트 벡터를 세 구현으로 계산했다: JDK `Mac`, 위 그림대로 `MessageDigest`로 짠 손계산, 호스트 openssl(openssl은 TC1·TC2만).
 
 ```text
   (실험, OpenJDK 21.0.12 eclipse-temurin, --network none, 2026-10-07)

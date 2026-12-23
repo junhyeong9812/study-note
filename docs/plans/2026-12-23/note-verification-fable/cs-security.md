@@ -14,7 +14,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:165 | 사실 | "`AuthorizationFilter`는 요청마다가 아니라 디스패치마다" → "요청마다만이 아니라 디스패치마다" | Spring Security Reference "Authorize HttpServletRequests": "The AuthorizationFilter runs not just on every request, but on every dispatch." — 요청마다 도는 것을 부정하는 문장이 아니다 <https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html> | 고침 |
+| `2-summary.md`:165 | 사실 | "`AuthorizationFilter`는 요청마다가 아니라 디스패치마다" → "요청마다 한 번만이 아니라 디스패치마다" | Spring Security Reference "Authorize HttpServletRequests": "The AuthorizationFilter runs not just on every request, but on every dispatch." — 요청마다 도는 것을 부정하는 문장이 아니다 <https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html> | 고침 |
 | `2-summary.md`:164 · 268, `3-answer.md`:78 | 낡음 | "레퍼런스(7.1판)" → "(7.2판)" (세 곳) | 같은 주소가 지금 7.2.1 문서를 낸다(쪽의 판 표시 `7.2.1`). 글이 옮긴 두 문장("This is a good strategy if you do not want to accidentally forget to update your authorization rules." · 위의 디스패치 문장)은 7.2.1 에도 그대로 있다 | 고침 |
 | `2-summary.md`:141 | 이해 | "커리큘럼 🔧 칸이 비어 있다" → "커리큘럼 표의 🔧 칸(그 주제 안에서 쓰이는 자료구조·알고리즘을 적는 칸)이 비어 있다" | 풀이 없이 나온 안쪽 낱말 — 커리큘럼 글의 표 머리 "🔧 = 이 주제 안에서 쓰이는 자료구조·알고리즘" | 고침 |
 | `2-summary.md`:61 ~ 62 · 124 | 구조 | 심층 방어의 뜻과 "흔한 오해"가 2절(원칙 여덟)의 표 아래에 있고, 이름에 심층 방어가 든 5절에는 그림뿐이다. 뜻과 오해를 5절로 옮기는 안 | 절의 이름과 내용의 자리가 어긋남(읽는 차례의 논리) | 제안 |
@@ -71,7 +71,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:39(새 줄) | 질문정답 | MAC 의 풀이 아래에 한 줄을 더함: "HMAC은 대칭 키라 검증자도 같은 태그를 만들 수 있다. 그래서 제3자에게 "상대가 보냈다"를 증명하는 부인 방지는 주지 못한다. 공개 키 서명은 검증자가 서명을 만들 수 없어 부인 방지를 뒷받침할 수 있다(원본 §4, 06번)." | 질문 1 의 뒤쪽 물음("HMAC이 증명하지 못하는 성질")의 답이 정답에만 있고 정리 글의 본문에는 없었다(끝의 링크 한 줄에 낱말만). 내용은 정답 1 과 원본 §4("검증자가 서명을 위조할 수 없다" · "제3자에게 부인 방지 증명 가능")에서 옮겼고, "뒷받침"은 정답이 든 NIST SP 800-57 Part 1 Rev.5 §3.5("A real determination of non-repudiation is a legal decision …")와 맞춘 낱말이다 | 고침 |
-| `2-summary.md`:43 | 문장 | "…호스트 openssl로 세 번 계산했다" → "…호스트 openssl의 세 가지 방법으로 계산했다" | 세 번 되풀이한 것이 아니라 세 구현으로 한 번씩 계산했다(바로 아래 "세 구현이 같은 값을 낸다") | 고침 |
+| `2-summary.md`:43 | 문장 | "…호스트 openssl로 세 번 계산했다" → "…세 구현으로 계산했다: JDK `Mac`, … 손계산, 호스트 openssl(openssl은 TC1·TC2만)" | 세 번 되풀이한 것이 아니라 세 구현으로 계산했다(바로 아래 "세 구현이 같은 값을 낸다"). openssl 은 TC1 · TC2 만 돌렸다(글의 실험 절 · 정답 3) | 고침 |
 | `2-summary.md`:94 · 102 | 이해 | 3절 그림의 재직렬화 결과는 `"memo": "가"` 인데 바로 아래 실험 B 의 출력은 `"memo": "\uac00"` 이다. 그림을 실험과 같은 바이트로 맞추거나 그림에 "(직렬화기에 따라 다르다)"를 적는 안 | 그림과 실험 출력의 어긋남. 그림은 일반 직렬화기를, 실험은 Python 기본값을 보여 틀린 것은 아니어서 고치지 않았다 | 제안 |
 
 대조해 맞은 것: RFC 2104 §2(ipad · opad) · §3("strongly discouraged" · 긴 키는 강도를 크게 늘리지 않음) · §5(절반 이상 · 80비트 이상 · HMAC-SHA1-80) / RFC 4231 의 절 번호와 TC1 · TC2 · TC6 의 값(이 PC 에서 다시 계산 — openssl 의 두 명령과 출력 이름표도 글과 같다) / Java 21 `MessageDigest.isEqual` 의 Implementation Note / GitHub 문서의 네 가지(`X-Hub-Signature-256` · `sha256=` · "Never use a plain == operator" · UTF-8) / Node `timingSafeEqual`(길이가 다르면 오류) / 실험 `canon.py` 의 네 줄(Python 3 으로 다시 돌려 같은 결과) / CWE-208 의 이름 / 원본을 가리키는 자리(§1 의 TLS 문장 · §3 · §4 · §8 · [Claude 추가]). 시간 재기 표의 수와 그 아래 풀이 · 정답 4 · 5 의 수가 서로 맞다.

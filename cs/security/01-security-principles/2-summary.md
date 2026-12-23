@@ -162,7 +162,7 @@ http.authorizeHttpRequests(a -> a
 ```
 
 - Spring Security 레퍼런스(7.2판)는 `denyAll()`로 끝내는 이유를 "규칙 갱신을 잊는 사고를 막는다"고 적는다.
-- 같은 문서: `AuthorizationFilter`는 요청마다만이 아니라 **디스패치마다**(REQUEST·FORWARD·ERROR·INCLUDE) 돈다. 완전한 중재를 프레임워크 수준에서 지키는 설계다. 에러 페이지 포워드가 막혀 예상 밖 `AccessDeniedException`이 나면, 그 디스패치 유형만 명시적으로 허가한다.
+- 같은 문서: `AuthorizationFilter`는 요청마다 한 번만이 아니라 **디스패치마다**(REQUEST·FORWARD·ERROR·INCLUDE) 돈다. 완전한 중재를 프레임워크 수준에서 지키는 설계다. 에러 페이지 포워드가 막혀 예상 밖 `AccessDeniedException`이 나면, 그 디스패치 유형만 명시적으로 허가한다.
 
 ### 2. 예외 경로를 fail-closed로
 
