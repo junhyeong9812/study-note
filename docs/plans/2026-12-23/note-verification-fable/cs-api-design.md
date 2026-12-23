@@ -326,3 +326,108 @@
 - **정답에만 있는 답**이 이 묶음에서 가장 많이 나왔다(셋). 질문이 "~ 하면?" 을 둘 묻는 꼴에서 뒤 절반의 답(304 · `UNIMPLEMENTED` · 오류 때의 HTTP 상태)이 정리 글에 없다 — 질문마다 답의 낱말을 정리 글에서 찾아본다.
 - **코드 블록 안의 `# ` 로 시작하는 주석 줄**(bash · PromQL)은 고치면 제목 줄의 기계 확인(`^[-+]#{1,6} `)에 걸린다. 그런 줄은 그대로 두고 코드 아래에 풀이를 더한다.
 - **Idempotency-Key 초안**은 -09(2026-11-21)다. 뒤 주제(14 · 22 ~ 27)가 -07 · "만료"로 적으면 같은 근거로 고친다. gRPC 문서(grpc.io 의 가이드 · `PROTOCOL-HTTP2.md`)는 `grpc/grpc.io` 저장소의 `content/en/docs/…` 원문으로 받으면 글자가 그대로 보인다.
+
+## 묶음 04 (2026-12-23 · 기준 `bc4f44ba`)
+
+공통: 이 다섯 주제에도 `4-study.md` 가 없다. 컨테이너 실험(nginx · Kafka · JDK 21)은 다시 돌리지 못했다. 21 의 실험만 Node 18 에 같은 판의 패키지를 깔아 다시 돌렸다.
+
+### 18-api-style-selection
+
+본 것: `2-summary.md` 195줄 · `1-question.md` 18줄 · `3-answer.md` 85줄.
+
+사실 · 질문과 정답 · 최신성 · 문장에서 고칠 것 없음.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:85~90 | 사실 | 실험 출력(REST GET · GraphQL POST · GraphQL GET 의 캐시 상태와 백엔드 도달 횟수) | 다시 돌리지 못함. 관찰 줄 · 장애 2 · 핵심 문장 · 정답 3 · 8 의 수(GET 1번 · POST 5번)는 출력과 맞는다 | 확인하지 못함 |
+
+대조해 맞은 것: Fielding 2000 5.1.5("REST is defined by four interface constraints: identification of resources; manipulation of resources through representations; self-descriptive messages; and, hypermedia as the engine of application state" · "The trade-off, though, is that a uniform interface degrades efficiency, since information is transferred in a standardized form rather than one which is specific to an application's needs" · "designed to be efficient for large-grain hypermedia data transfer, optimizing for the common case of the Web") · RFC 9110 §9.2.3("This specification defines caching semantics for GET, HEAD, and POST, although the overwhelming majority of cache implementations only support GET and HEAD") · §9.3.3("Responses to POST requests are only cacheable when they include explicit freshness information … and a Content-Location header field that has the same value as the POST's target URI. A cached POST response can be reused to satisfy a later GET or HEAD request. In contrast, a POST request cannot be satisfied by a cached POST response because POST is potentially unsafe") · grpc-web README <https://github.com/grpc/grpc-web>("gRPC-web clients connect to gRPC services via a special proxy; by default, gRPC-web uses Envoy" · "Server-side Streaming RPCs … (NOTE: Only when `grpcwebtext` mode is used.)" · "Client-side and Bi-directional streaming is not currently supported") · grpc `doc/PROTOCOL-WEB.md`("Due to browser limitation") · graphql.org "Performance"("requests made with this HTTP method are typically considered cacheable by default and can help facilitate HTTP caching or the use of a content delivery network (CDN)" · "Using persisted queries … will allow the client to send a hash of the query instead") · GraphQL over HTTP 초안 <https://http-spec.graphql.org/draft/>("GET requests MUST NOT be used for executing mutation operations … status code 405 (Method Not Allowed) is RECOMMENDED") · nginx `proxy_cache_methods`(기본 `GET HEAD`) · `proxy_cache_key`(기본 `$scheme$proxy_host$request_uri`).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 19-api-gateway-and-bff
+
+본 것: `2-summary.md` 244줄 · `1-question.md` 19줄 · `3-answer.md` 87줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:53 | 낡음 | "정규식이 일치하지 않으면 기억해 둔 접두사 location을 쓴다." → 같은 문장 뒤에 "(nginx 1.31.5부터는 그 사이에, 변수 값이 비어 있지 않고 `0`이 아니면 일치하는 술어(predicate) location을 설정 순서대로 한 번 더 본다)" | nginx `location` 문서 <https://nginx.org/en/docs/http/ngx_http_core_module.html#location>(2026-12-23 에 받음): "A location can be defined by a prefix string, a regular expression, or a predicate (1.31.5)" · "A predicate location matches if the variable value is not empty and is not equal to "0"" · "If no match with a regular expression is found, predicate locations are checked in the order of their appearance in the configuration file. If no predicate location matches, the configuration of the prefix location remembered earlier is used". 글의 실험은 1.31.6 으로 돌렸다 | 고침 |
+| 2-summary.md:138 | 질문정답 | (없음) → Azure BFF 줄 아래에 "맞는 경우: 범용 백엔드 하나를 유지하는 개발 부담이 클 때, 특정 클라이언트 인터페이스의 요구에 맞춰 백엔드를 최적화하려 할 때." | 질문 7 이 "맞는 경우와 맞지 않는 경우를 둘씩" 묻는데 정리 글에는 "맞지 않는 경우"만 있었다. Azure "Backends for Frontends" <https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends>: "Use this pattern when: A shared or general-purpose backend service requires substantial development overhead to maintain. You want to optimize the backend for the requirements of specific client interfaces" | 고침 |
+| 2-summary.md:71~76 · 117~121 | 사실 | 실험 1(nginx 게이트웨이) · 실험 2(집계 A · B · C)의 출력 | 다시 돌리지 못함. 관찰 줄의 셈은 출력과 맞는다 — 연속 6건 가운데 통과 셋(`/orders/0` · `1` · `2`) · 50 + 80 + 3000 = 3130ms(순차 약 3.1초) · 예산 300ms 에 307ms | 확인하지 못함 |
+
+그대로 둔 것: 정답 8 의 "예제는 약 3분" · "HTTPS만"은 정리 글에 없는 덧붙임이지만 질문이 묻는 답(제한 · 위험)은 정리 글에 있다. Azure "Valet Key" 원문과는 맞는다("A short, window of operation, such as three minutes" · "Always use HTTPS to deliver the key").
+
+대조해 맞은 것: Azure "Gateway Offloading"("Never offload business logic to the gateway" · "Configure backend services to accept requests only through the intended gateway path. Otherwise, clients can connect directly to a backend and bypass authentication, throttling, request inspection, and logging" · "Don't treat unverified forwarded headers as proof of identity" · "Use connection draining or graceful shutdown mechanisms" · 맞지 않는 경우 "service-specific logic or routing rules that tightly couple backend service changes to gateway configuration changes") · "Gateway Aggregation"("it might be acceptable to time out and return a partial set of data" · "Rather than build aggregation into the gateway, consider placing an aggregation service behind the gateway" · "it might return a partial response when missing data is acceptable, or it might fail the entire request when complete and consistent order data is required. Make this decision explicit in the policy design") · "Gateway Routing"("Use application Layer 7 routing" · "blue green deployments") · "Gatekeeper"("The gatekeeper runs in a limited privilege mode" · "doesn't access the credentials or keys") · "Backends for Frontends"("Code duplication is a probable outcome" · "should only handle client-specific logic" · "if your organization uses GraphQL with frontend specific resolvers, BFF services might not add value") · "Valet Key"("it's usually not possible to create a key that limits the size of the data" · "The URL containing the key might be recorded in server log files") · Sam Newman "Backends For Frontends"("Written on Nov 18 2015" · "as (ex-SoundClouder) Phil Calçado called it a Backend For Frontend (BFF)" · "from Stewart Gleadow … 'one experience, one BFF'") · microservices.io "API Gateway"("the single entry point for all clients" · "simply proxied/routed" · "fanning out to multiple services") · nginx `limit_req`("“leaky bucket” method" · "Requests with an empty key value are not accounted" · `limit_req_status` 기본 503) · JDK 21 `HttpRequest.Builder.timeout` Javadoc("The effect of not setting a timeout is the same as setting an infinite Duration, i.e. block forever").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 20-messaging-protocols
+
+본 것: `2-summary.md` 242줄 · `1-question.md` 18줄 · `3-answer.md` 76줄.
+
+사실 · 질문과 정답 · 최신성 · 문장에서 고칠 것 없음.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:79~101 | 사실 | 실험 출력(`g-manual` · `g-auto` 의 두 번 읽기 · `--describe`) | 다시 돌리지 못함. 관찰 줄 · 정답 4 의 수(2회차 m1~m3 / m4~m6 · `CURRENT-OFFSET 6` · `LAG 4` = 10 − 6)는 출력과 맞는다 | 확인하지 못함 |
+
+대조해 맞은 것: MQTT 5.0 OASIS Standard("07 March 2019" · §4.3.1 "The message is delivered according to the capabilities of the underlying network. No response is sent by the receiver and no retry is performed by the sender" · 개요 "Message loss can occur. This level could be used, for example, with ambient sensor data" · "MUST be the minimum of the QoS of the originally published message and the Maximum QoS granted by the Server [MQTT-3.8.4-8]" · "The server is permitted to send duplicate copies … published with QoS 1 and the maximum QoS granted was QoS 0" · "within one and a half times the Keep Alive time period, it MUST close the Network Connection … [MQTT-3.1.2-22]") · RabbitMQ "AMQP 0-9-1 Model Explained"("Polling ("pull API"): this way is highly inefficient and should be avoided in most cases" · "connections are multiplexed with channels") · "Consumer Acknowledgements and Publisher Confirms"(""fire-and-forget"" · "should be considered unsafe" · "Values in the 100 through 300 range usually offer" · "automatically requeued" · "`redeliver`, set to `true`" · "`basic.ack` for a persistent message routed to a durable queue will be sent after persisting the message to disk") · "Heartbeats"("about 11 minutes with default configuration on Linux" · "default value suggested by RabbitMQ is `60`" · "Values within the 5 to 20 seconds range are optimal for most environments" · "about every `heartbeat timeout / 2` seconds" · "After two missed heartbeats") · Kafka 4.1 Protocol("Kafka uses a binary protocol over TCP. The protocol defines all APIs as request response message pairs" · "on a single TCP connection, requests will be processed in the order they are sent") · Kafka 4.1 설정 표(`acks` all · `enable.idempotence` true · `retries` 2147483647 · `delivery.timeout.ms` 120000 · `enable.auto.commit` true · `auto.commit.interval.ms` 5000 · `auto.offset.reset` latest · `session.timeout.ms` 45000 · `heartbeat.interval.ms` 3000).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 21-api-documentation-openapi
+
+본 것: `2-summary.md` 231줄 · `1-question.md` 18줄 · `3-answer.md` 75줄.
+
+본 것 · 문제 없음.
+
+다시 돌린 것: 실험을 Node 18.19.1 · @apidevtools/swagger-parser 12.1.0 · ajv 8.20.0 · ajv-formats 3.0.1 로 다시 돌렸다(글은 node 22.23.2 — 판이 다르다. 구현 응답은 HTTP 서버 없이 같은 객체를 바로 검증기에 넣었다). `Missing $ref pointer "#/components/schemas/Ordr". Token "Ordr" does not exist.` · 예제 PASS · 구현 응답의 오류 넷(필수 `createdAt` · 추가 속성 `created_at` · `/id must be string` · `/status must be equal to one of the allowed values`) · 엄격 모드의 `strict mode: unknown keyword: "discriminator"` 가 글과 글자까지 같았다.
+
+대조해 맞은 것: spec.openapis.org 각 판의 발행일(`dt-published` — 3.1.0 2021-02-15 · 3.1.1 2024-10-24 · 3.1.2 와 3.2.0 2025-09-19 · 3.2.1 2026-09-10. 2026-12-23 의 목록에서 3.2.1 이 가장 새 판이다) · OpenAPI 3.1.1("the Schema Object, which is a superset of the JSON Schema Specification Draft 2020-12" · `jsonSchemaDialect` "The default value for the `$schema` keyword within Schema Objects" · "The id MUST be unique among all operations described in the API … Tools and libraries MAY use the operationId to uniquely identify an operation" · "The version of the OpenAPI Document (which is distinct from the OpenAPI Specification version or the version of the API being described or the version of the OpenAPI Description)" · "the example SHOULD match the specified schema" · "Deprecated: The example field has been deprecated in favor of the JSON Schema examples keyword") · OpenAPI 3.0.3("an extended subset of JSON Schema Specification Wright Draft 00" · "null is not supported as a type (see nullable for an alternative solution)").
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 22-case-order-point
+
+본 것: `2-summary.md` 328줄 · `1-question.md` 110줄 · `3-answer.md` 350줄. 원본 과제의 체크리스트 · 근거 모음과 대조했고, 근거 모음이 든 바깥 글은 원문을 받아 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:261 · 3-answer.md:280 · 286 | 사실 | "잔액을 읽거나 쓸 수 없으면 (카드를) 청구하지도, (계정을) 정지하지도 않는다" → "잔액 데이터가 없거나 잔액을 쓸 수 없으면 …" (따옴표 안의 문장 셋) | Twilio "Billing Incident Post-Mortem" <https://twilio.com/en-us/blog/billing-incident-post-mortem-breakdown-analysis-and-root-cause-html>: "We are now introducing robust fail-safes, so that if billing balances don’t exist or cannot be written, the system will not suspend accounts or charge credit cards". 원문의 조건은 "읽을 수 없으면"이 아니라 "없거나(don't exist)"다 — 사고에서도 잔액이 읽히기는 했다(0 으로). 질문 8 의 글에는 이 문장이 없어 그대로다 | 고침 |
+| 2-summary.md:139 · 3-answer.md:130 | 사실 | 정리 글 "토스페이먼츠는 body 다르면 422/진행 중이면 409" → "토스페이먼츠는 진행 중이면 409(body가 다르면 422라는 구분은 그 회사 글이 IETF 초안의 제안으로 소개한다)" · 정답 "토스페이먼츠가 실제로 이 구분을 쓴다: …" → "토스페이먼츠의 글이 이 구분을 IETF 초안의 제안으로 소개한다: body 다르면 422, 진행 중이면 409(그 회사 API 문서에 실린 멱등키 에러는 진행 중의 409와 키 길이 초과의 400이다)." | 토스페이먼츠 "멱등성이 뭔가요?" <https://docs.tosspayments.com/blog/what-is-idempotency>: "IETF 명세를 살펴보면 아래 세 가지 시나리오에 대응하는 방법을 제안하고 있어요 … 422 Unprocessable Entity 재시도 된 요청 본문(payload)이 처음 요청과 다른데 같은 멱등키를 또 사용했을 때". 같은 회사의 API 문서 "인증 및 기타 헤더 설정" <https://docs.tosspayments.com/reference/using-api/idempotency-key>: "멱등키 헤더를 사용할 때 발생할 수 있는 에러는 두 가지가 있습니다 … HTTP 400 - INVALID_IDEMPOTENCY_KEY … HTTP 409 - IDEMPOTENT_REQUEST_PROCESSING". 422 를 그 회사 API 가 준다는 근거는 찾지 못했다 | 고침 |
+| 2-summary.md:214~216 | 질문정답 | (없음) → "나머지 축 — 짧게"에 "**동시 요청(F)**" 항목 세 줄을 더함: UNIQUE 가 한쪽만 통과시키고 진 쪽은 "이미 적용됨" 응답 · 앱 안의 락(`synchronized`)은 인스턴스 하나 안에서만 통한다 · DB 의 제약이 최종 방어선 | 질문 4 가 "`synchronized` 가 방어가 아닌 이유"와 "최종 방어선이 DB 제약이어야 하는 이유"를 묻는데 정리 글에 `synchronized` 도, 서버 여러 대 이야기도 없었다. 질문 1 의 "대략 10개 구획"도 정리 글에는 F 가 빠져 아홉뿐이었다. 원본 체크리스트 F: "인스턴스 하나에서만 동작하는 `synchronized` 는 방어가 아닙니다" · "DB 제약이 최종 방어선" | 고침 |
+| 2-summary.md:141 · 256 · 3-answer.md:144~148 | 사실 | Airbnb 의 "오직 master DB에서만" · 3단계(Pre-RPC / RPC / Post-RPC) · Orpheus | 원문(medium.com)이 403 으로 막혀 받지 못했다(요약 도구도 403). 원본 과제의 근거 모음과는 맞는다 | 확인하지 못함 |
+| 2-summary.md:22~48 | 구조 | "한눈에 — 쉽게 말하면" 절이 "해결하는 문제"의 앞 그림(동시 차감 그림)과 풀이를 거의 그대로 되풀이한다. 용어 풀이도 본문의 인용 상자 · 끝의 "용어 풀이" 절 · 정답의 인용 상자에 세 번 나온다. "한눈에" 절을 "해결하는 문제"에 합치고 본문의 인용 상자를 처음 나오는 곳 하나로 줄이는 안 | 절을 합치면 절의 식별자가 바뀐다. 과제 이식 글의 공통 꼴이라 23 ~ 27 과 함께 정해야 한다 | 제안 |
+
+그대로 둔 것: 정리 글 끝의 "관련 자료" · "myway 원본" 줄은 저장소 밖의 절대 경로를 적는다. 과제 이식 글 전체가 같은 꼴이라(이 영역의 22 ~ 27 과 다른 영역의 이식 글) 이 묶음에서 고치지 않았다 — 공개 저장소이니 한꺼번에 정할 일로 남긴다. "고아 승인"은 우아한형제들 글의 낱말이 아니라 이 글이 붙인 이름이다(따옴표는 글의 용어 표시로 읽힌다).
+
+요약 도구로 본 것(원문이 curl 에 막힘): 우아한형제들 "결제는 계속된다" — "현재는 장애 등으로 발생한 결제실패 건들의 실시간 결제 상태를 조회하여 1시간 이내에 취소가 될 수 있도록 기능을 구성하여" · "실제로 돈이 출금되는 경우도 발생합니다". MySQL 8.0 Reference Manual "CHECK Constraints" — "Prior to MySQL 8.0.16, CREATE TABLE permits only the following limited version of table CHECK constraint syntax, which is parsed and ignored" · "As of MySQL 8.0.16, CREATE TABLE permits the core features of table and column CHECK constraints, for all storage engines".
+
+대조해 맞은 것: 올리브영 "올영세일 선착순 쿠폰"("2025년 6월 올영세일" · "평균 미발급률 : 약 0.014% (10,000건당 약 1.4건 수준)" · "Redis GET/INCR 원자성(Atomicity) 부재" · "미발급/과발급 건은 모두 0건으로 해소되었지만, 기존 대비 약 21% 정도의 성능 저하" · "발급 수량 선차감(1번)과 이중 카운터 전략(3번)을 조합") · Stripe "Idempotent requests"("Retries with the same key return the saved response, including 500 errors" · "automatically removes keys after they’re at least 24 hours old" — 두 문장 모두 지금은 "For API v1"이 앞에 붙는다) · GoCardless "Idempotency keys"("HTTP/1.1 409 (Conflict)" · `"reason": "idempotent_creation_conflict"` · `"conflicting_resource_id"`) · AWS Builders' Library "Making retries safe with idempotent APIs"("deliver a semantically equivalent response") · Twilio(사고일 "July 18, 2013" · "redis-master dropped all balance data" · "putting it in read-only mode" · "With all account balances at zero and read-only … triggered the billing system to attempt a recharge" · "affected 1.4% of Twilio’s customers") · 토스 "은행 최초 코어뱅킹 MSA 전환기"("계좌 단위 현재 잔액 데이터에 대해서만 고유하게 Row Locking이 걸리도록" · "갱신하는 데이터에 대해서만 Lock을 획득해야 데드락과 시스템 성능 저하를 예방") · Mercari "デッドロックおじさん戦記"("idなどの絶対値でsortして、書き込み順を揃える") · 원본 체크리스트의 구획 열(A ~ J) · 변별점 표시(D · E · G) · 글이 "CHECKLIST 원문"으로 옮긴 문장 셋.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 04 의 검사
+
+- `python3 -m unittest discover -s scripts/notes/tests` — 301 OK
+- `python3 -m unittest discover -s scripts/sync/tests` — 35 OK
+- `python3 scripts/notes/check_notes.py --all` — 869 PASS / 0 FAIL
+- `python3 scripts/notes/gen_area_readme.py --check` — 생성 문서 전부 같음
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다. 질문의 수(9 · 10 · 9 · 9 · 14 — 22 는 그 아래 물음표 줄 39) · 정답의 수 · 번호 · 파일 목록이 `origin/main` 과 같다. 바뀐 파일은 19 의 `2-summary.md` 와 22 의 `2-summary.md` · `3-answer.md` 다. 질문의 글은 고치지 않았다.
+- 묶음의 합: 사실 2 · 질문정답 2 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 4. 본 줄 수 2,096.
+
+### 다음 묶음이 알아둘 것
+
+- **과제 이식 글(22 ~ 27)은 회사 사례를 원본 과제의 근거 모음에서 옮겼다.** 옮기면서 따옴표 안의 문장이 원문과 달라지거나("없거나" → "읽거나") 원문보다 넓어진 곳("글이 소개한다" → "그 회사가 쓴다")이 나왔다. `27-case-refund` 의 정리 글과 정답에 같은 Twilio 문장 · 같은 토스페이먼츠 422 가 있다 — 같은 근거로 고친다.
+- 과제 이식 글은 **체크리스트의 구획(A ~ J) 가운데 정리 글에 빠진 것**이 없는지 질문의 절 이름과 맞춰 본다(22 는 F 가 빠져 있었다).
+- medium.com 과 dev.mysql.com · techblog.woowahan.com 은 `curl` 이 막힌다. 뒤의 둘은 요약 도구로 열렸고 medium 은 그것도 막혔다. Azure 아키텍처 센터는 `learn.microsoft.com` 의 HTML 을 그대로 받으면 된다(GitHub 의 원고 저장소는 열리지 않았다).
