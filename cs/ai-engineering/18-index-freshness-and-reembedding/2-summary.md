@@ -148,7 +148,7 @@ DELETE 1
 (1 row)
 ```
 
-- 관찰 1: 차원이 다르면 `ERROR: different vector dimensions 4 and 3`으로 크게 실패한다. 차원이 같으면 m1·m2가 한 결과에 섞여 나온다. 실험 1의 "조용한 붕괴"가 이쪽이다.
+- 관찰 1: 차원이 다르면 `ERROR: different vector dimensions 4 and 3`으로 크게 실패한다. 차원이 같으면 m1·m2가 한 결과에 섞여 나온다. 실험 1에서 본, 오류 없이 품질만 무너지는 경우가 이쪽이다.
 - 관찰 2: 키 없는 적재를 재실행하면 같은 청크가 2배가 된다. 검색 top-k가 같은 내용으로 채워진다(해석 — 중복 청크가 다른 근거를 밀어낸다).
 - 관찰 3: 외래 키가 없으면 원천을 지워도 청크 4개가 남는다. 같은 DB라면 `ON DELETE CASCADE`로 0개가 된다. 다른 저장소라면 고아 청크 질의로 찾는다.
 
@@ -250,7 +250,7 @@ void reindexDocument(Connection con, long docId, String model, List<Chunk> chunk
 ### 4. 삭제 요청(개인정보)
 
 - 벡터 행 삭제는 질의에서 즉시 안 보이게 하지만, 물리적 제거·백업·로그·평가셋 사본은 따로다. 전파 지도와 보존 기한은 [data-engineering/12](../../data-engineering/12-data-retention-and-erasure/2-summary.md)가 단일 출처다.
-- pgvector README: HNSW 인덱스의 VACUUM은 오래 걸릴 수 있어 먼저 `REINDEX INDEX CONCURRENTLY`를 하면 빨라진다("Vacuuming"). 죽은 튜플은 결과 수를 줄일 수 있다(Troubleshooting). 대량 삭제 뒤에는 인덱스 재구성·VACUUM을 계획한다.
+- pgvector README: HNSW 인덱스의 VACUUM은 오래 걸릴 수 있어 먼저 `REINDEX INDEX CONCURRENTLY`를 하면 빨라진다("Vacuuming"). 죽은 튜플(지워졌지만 아직 정리되지 않은 행)은 결과 수를 줄일 수 있다(0.8.7 README Troubleshooting — 1.0.0 README에서는 이 문장이 빠졌다). 대량 삭제 뒤에는 인덱스 재구성·VACUUM을 계획한다.
 - 임베딩 벡터에서 원문을 복원할 수 있는지는 이 노트에서 다루지 않는다. 벡터도 원문과 같은 등급의 데이터로 지운다(해석 — 보수적 선택).
 
 ## 장애 시나리오와 대처
@@ -289,7 +289,7 @@ void reindexDocument(Connection con, long docId, String model, List<Chunk> chunk
 - 보이는 형태: `ERROR: different vector dimensions 4 and 3`(실험 2). 또는 `vector(1536)` 열에 3072차원 삽입 오류.
 - 원인: 새 모델 벡터를 옛 열·옛 인덱스에 섞었다.
 - 대처: 이것은 "크게 실패하는" 쪽이라 오히려 빨리 드러난다. 새 차원은 새 열(또는 차원 미지정 열 + 모델별 식·부분 인덱스)에 두고 2절 절차로 전환한다.
-- 함께 확인: pgvector는 `vector` 인덱스를 2,000차원까지만 지원한다(README, v0.8.7 기준). 3072차원 같은 새 모델은 `halfvec`(4,000차원까지) 인덱스나 `dimensions` 축소를 검토한다.
+- 함께 확인: pgvector는 `vector` 인덱스를 2,000차원까지만 지원한다(README, v0.8.7 기준 — 1.0.0에서도 같다). 3072차원 같은 새 모델은 `halfvec`(4,000차원까지) 인덱스나 `dimensions` 축소를 검토한다.
 
 ## 핵심 문장
 
@@ -310,7 +310,7 @@ void reindexDocument(Connection con, long docId, String model, List<Chunk> chunk
   - [16-vector-index-ann](../16-vector-index-ann/2-summary.md) — 버전별 부분 인덱스, 죽은 튜플과 결과 수
   - [17-hybrid-search-and-reranking](../17-hybrid-search-and-reranking/2-summary.md) — 어휘 색인도 같이 최신으로
 - 문서·논문
-  - pgvector README(2026-10-08 확인) — FAQ "Can I store vectors with different dimensions in the same column?"(식·부분 인덱스), 인덱스 차원 한도(vector 2,000·halfvec 4,000), "Vacuuming"(REINDEX 먼저), Troubleshooting(죽은 튜플) <https://github.com/pgvector/pgvector>
+  - pgvector README(v0.8.7 기준, 2026-10-08 확인 · 2026-12-23에 1.0.0판과 대조) — FAQ "Can I store vectors with different dimensions in the same column?"(식·부분 인덱스), 인덱스 차원 한도(vector 2,000·halfvec 4,000), "Vacuuming"(REINDEX 먼저)는 1.0.0에서도 같다. Troubleshooting의 죽은 튜플 문장은 0.8.7판에만 있다 <https://github.com/pgvector/pgvector>
   - OpenAI "Embeddings" 가이드(2026-10-08 확인) — text-embedding-3-small 1536·large 3072 기본 길이, `dimensions` 파라미터 <https://developers.openai.com/api/docs/guides/embeddings>
   - Lewis 외, "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", arXiv 2005.11401 (NeurIPS 2020) — 초록: 비파라미터 메모리, 지식 갱신이 열린 문제. 본문 "Index hot-swapping": 2016·2018 인덱스 교체, 70%·68% vs 12%·4% <https://arxiv.org/abs/2005.11401>
   - Kleppmann, 『Designing Data-Intensive Applications』 1판 11·12장 — 파생 데이터 재구축 [?]
