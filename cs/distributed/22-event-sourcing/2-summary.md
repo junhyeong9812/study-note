@@ -54,6 +54,7 @@
 - *스트림*: 한 애그리게이트(계좌 하나)의 이벤트 목록. 이벤트마다 스트림 안 순번(version)이 붙는다.
 - *기대 버전(expected version)*: "내가 읽은 상태는 version 3 기준이다"라는 조건. 저장소가 붙이기 직전에 확인한다. 낙관적 동시성 제어다.
 - ④가 없으면 두 요청이 같은 version 3 상태를 보고 각자 검증을 통과한다. 이벤트는 둘 다 붙고 불변식(잔액 ≥ 0)이 깨진다.
+- 검증은 ③에서 한 번만 하고, 이벤트를 접는(재생하는) 코드에는 넣지 않는다. 이벤트는 그때의 규칙으로 이미 승인된 사실이다. 접는 코드에 오늘의 규칙(`잔액 < 0`이면 예외)을 넣으면, 규칙이 바뀌기 전에 승인된 옛 이벤트에서 예외가 나 그 스트림을 더 접지 못한다(원본 ops-patterns/16 「동작 — 접기」).
 
 #### 실험: 기대 버전 검사가 있을 때와 없을 때
 
@@ -156,7 +157,7 @@ static JsonNode upcast(JsonNode n) {                              // v1 → v2, 
 [schema] 업캐스터를 거쳐 재생: Account[balance=300, version=2]
 ```
 
-- Jackson 기본 설정(`FAIL_ON_UNKNOWN_PROPERTIES` 켜짐)에서는 옛 필드 `amount` 하나 때문에 재생 전체가 실패했다.
+- Jackson 2.19 기본 설정(`FAIL_ON_UNKNOWN_PROPERTIES` 켜짐)에서는 옛 필드 `amount` 하나 때문에 재생 전체가 실패했다. Jackson 3.0부터는 이 기능의 기본값이 꺼짐으로 바뀌었다(3.x 소스의 `DeserializationFeature` 주석). 3.x에서 모르는 필드를 실패로 드러내려면 직접 켜야 한다. 이 실험은 2.19로만 돌렸다.
 - 반대로 이 설정을 끄기만 하면 예외 없이 읽히지만 값이 비어 **잔액이 조용히 틀린다**.
 
 ```text
@@ -316,7 +317,7 @@ SELECT type, schema_ver, count(*) FROM events GROUP BY type, schema_ver ORDER BY
   - Martin Fowler, "Event Sourcing", 2005-12-12 — 정의, Complete Rebuild·Temporal Query·Event Replay, 스냅샷, External Updates·External Queries <https://martinfowler.com/eaaDev/EventSourcing.html>
   - DDIA 1판 11장 Stream Processing — 이벤트 소싱, 변경 데이터 캡처, 상태·스트림·불변성
   - PostgreSQL 17 문서 — 유일 인덱스 삽입 시 커밋 안 된 충돌 행을 기다리는 동작(62.5 Index Uniqueness Checks) <https://www.postgresql.org/docs/17/index-unique-checks.html>
-  - Jackson 2.19 `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES`(기본 켜짐) — 실험 출력으로 확인
+  - Jackson 2.19 `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES`(기본 켜짐) — 실험 출력으로 확인. 3.0부터는 기본 꺼짐(jackson-databind 3.x `DeserializationFeature` 주석 "Feature is disabled by default as of Jackson 3.0 (in 2.x it was enabled)") <https://github.com/FasterXML/jackson-databind/blob/3.x/src/main/java/tools/jackson/databind/DeserializationFeature.java>
 - 실험 목록
   - 일회용 `sn-dw-w17-pg`(PostgreSQL 17.11): 기대 버전 검사 없음(잔액 −400·이벤트 5건) vs (stream_id, version) PK(23505, 잔액 300·이벤트 4건), B가 A 커밋까지 대기 후 오류
   - `Es22.java`(eclipse-temurin 21 JDK, Jackson 2.19.0, `--cpus=1`): 100만 이벤트 재생 333~1196ms vs 스냅샷 + 137건 0.05~0.10ms, 결과 동일 / 필드 이름 변경 → `UnrecognizedPropertyException`, 업캐스터 → 잔액 300
