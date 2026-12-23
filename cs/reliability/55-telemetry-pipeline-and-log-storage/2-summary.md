@@ -69,6 +69,7 @@ OpenTelemetry Collector의 pipeline은 receiver 묶음 → processor 줄 → exp
 - 표는 Collector 문서 "Agent deployment pattern"·"Gateway deployment pattern"의 Trade-offs를 옮긴 것이다.
 - 쿠버네티스 문서는 클러스터 수준 로깅의 선택지로 셋을 든다. 노드마다 도는 로깅 에이전트, 파드 안의 sidecar 컨테이너, 앱이 저장소로 직접 밀어 넣기. 노드 에이전트는 노드마다 하나만 돌고 앱을 고칠 필요가 없으며, DaemonSet으로 돌리라고 권한다.
 - 둘을 함께 쓰는 꼴이 흔하다. Collector 문서 "Resiliency"는 에이전트가 걷고 게이트웨이가 가공·묶기·내구성 있는 전송을 맡는 구성을 권하고, 큐·디스크 큐 같은 장치는 네트워크를 건너는 구간(에이전트 → 게이트웨이, 게이트웨이 → 저장소)에 집중하라고 적는다.
+  - 까닭도 함께 적는다. 앱(SDK)과 같은 호스트의 에이전트(sidecar · DaemonSet) 사이는 로컬 네트워크라 믿을 만해서 덜 중요하고, 거기에 큐를 더하면 에이전트가 없을 때 오히려 앱에 해가 될 수 있다.
 - sidecar와 서비스 메시의 배치 일반은 [50-sidecar-ambassador-and-service-mesh](../50-sidecar-ambassador-and-service-mesh/2-summary.md).
 
 ### 4. 버퍼가 찼을 때 — 기다린다, 버린다, 디스크로 넘긴다
@@ -132,7 +133,7 @@ E 재시작 5초 · 자리 저장 있음                쓴 줄  30000 | 도착 
 - 관찰 1 — A: 큐 1000줄은 초당 100줄에서 10초 분량이다. 장애 30초 가운데 큐가 받아 준 10초 뒤의 줄은 읽자마자 버려졌다. 어림으로는 20초 × 100줄 = 2000줄이고, 이 모형은 한 틱 안에서 읽기가 보내기보다 먼저라 복구되는 틱의 100줄이 더 버려졌다.
 - 관찰 2 — B: 같은 장애에서 읽기를 멈추자 한 줄도 잃지 않았다. 밀린 3000줄은 파일에 있었고, 복구 뒤 따라잡았다. 값은 지연이다(가장 늦은 줄이 30초 늦게 도착).
 - 관찰 3 — C: 장애가 120초면 밀린 양이 12000줄(1.2MB)이다. 파일이 붙들 수 있는 양은 회전 100KB × 5개쯤이라, 수집기가 읽기 전에 회전이 6000줄을 지웠다. **큐에서 버린 줄은 0인데 잃은 줄은 6000**이다. 수집기의 드롭 지표만 보면 이 유실이 보이지 않는다.
-- 관찰 4 — D: 읽은 자리를 저장하지 않으면 재시작 5초 동안 쓰인 줄과 죽을 때 큐에 있던 줄을 잃었다(600줄).
+- 관찰 4 — D: 읽은 자리를 저장하지 않으면 죽은 틱부터 다시 뜬 틱까지(150~155초, 6틱) 쓰인 줄을 잃었다(600줄). 다시 뜬 틱에도 앱이 먼저 쓰고 수집기는 파일의 끝에서 시작하기 때문이다. 이 실험에서는 죽을 때 메모리 큐가 비어 있었다. 큐에 줄이 남아 있었다면 그것도 함께 잃는다.
 - 관찰 5 — E: 자리를 5초마다 저장하면 잃지 않는다. 대신 "보냈지만 아직 저장 안 된" 400줄이 한 번 더 갔다. 5절의 at-least-once가 이 모양이다.
 
 ### 7. 로그 저장의 두 방식 — 전문 색인과 레이블 색인
@@ -302,10 +303,10 @@ service:
 ### 5. 진단 — 파이프라인 자신의 신호
 
 ```bash
-# 수집기 큐가 차는가 (OpenTelemetry Collector 자체 지표 — Collector 문서 "Resiliency"가 권하는 것)
-#   otelcol_exporter_queue_size / otelcol_exporter_queue_capacity   ← 1에 가까우면 곧 버린다
-#   otelcol_exporter_enqueue_failed_log_records                     ← 큐에 못 넣어 버린 수
-#   otelcol_exporter_send_failed_log_records                        ← 보내기에 실패한 수
+# 수집기 큐가 차는가 (OpenTelemetry Collector 자체 지표)
+#   otelcol_exporter_queue_size / otelcol_exporter_queue_capacity   ← 1에 가까우면 곧 버린다 (Collector 문서 "Resiliency"가 권하는 것)
+#   otelcol_exporter_send_failed_log_records                        ← 보내기에 실패한 수 (같은 문서가 권하는 것)
+#   otelcol_exporter_enqueue_failed_log_records                     ← 큐에 못 넣어 버린 수 (exporterhelper README)
 # Fluent Bit 로그에서 멈춤·재개
 #   [warn] [input] <PLUGIN NAME> paused (mem buf overlimit)
 # 레이블별 카디널리티 (Loki)
