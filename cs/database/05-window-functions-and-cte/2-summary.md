@@ -183,7 +183,7 @@ WITH RECURSIVE t(id) AS (SELECT 1 UNION SELECT e.id FROM emp e JOIN t ON e.boss 
 
 ## 쓰이는 자료구조·알고리즘
 
-- **정렬 + 한 번 훑기**: 윈도 함수는 파티션·정렬 키로 정렬한 뒤, 정렬된 행을 앞에서부터 훑으며 창을 옮긴다. 다만 `lead`·`FOLLOWING` 프레임처럼 뒤 행이 필요한 경우를 위해 PostgreSQL 17 `WindowAgg`는 현재 파티션의 행을 tuplestore에 모아 두고 필요한 행에 접근한다(`src/backend/executor/nodeWindowAgg.c` 머리 주석). 계획에 `WindowAgg` 위 `Sort`가 보인다(로컬 재현). [algorithm/02-merge-sort](../../algorithm/02-merge-sort/2-summary.md)
+- **정렬 + 한 번 스캔**: 윈도 함수는 파티션·정렬 키로 정렬한 뒤, 정렬된 행을 앞에서부터 차례로 읽으며 창을 옮긴다. 다만 `lead`·`FOLLOWING` 프레임처럼 뒤 행이 필요한 경우를 위해 PostgreSQL 17 `WindowAgg`는 현재 파티션의 행을 tuplestore에 모아 두고 필요한 행에 접근한다(`src/backend/executor/nodeWindowAgg.c` 머리 주석). 계획에 `WindowAgg` 위 `Sort`가 보인다(로컬 재현). [algorithm/02-merge-sort](../../algorithm/02-merge-sort/2-summary.md)
 - **슬라이딩 윈도**: `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` 같은 이동 프레임은 창이 한 칸 움직일 때 들어온 값과 나간 값만 반영할 수 있다. [algorithm/09-sliding-window](../../algorithm/09-sliding-window/2-summary.md) · 누계는 [algorithm/10-prefix-sum](../../algorithm/10-prefix-sum/2-summary.md)
 - **재귀 CTE = 층별 BFS(고정점 반복)**: 작업 테이블이 BFS의 프런티어다. `UNION`의 중복 제거가 방문 집합 역할을 한다. [algorithm/11-bfs](../../algorithm/11-bfs/2-summary.md), [data-structure/08-graph](../../data-structure/08-graph/2-summary.md)
 - **경로 기반 순환 탐지**: `CYCLE` 절은 행마다 지나온 경로 배열을 들고 다니며 "이 id가 경로에 있나"를 본다. DFS의 "현재 경로 위 노드" 검사와 같은 생각이다. [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md)
