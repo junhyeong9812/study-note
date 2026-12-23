@@ -9,7 +9,7 @@ LLM API는 겉보기에 평범한 HTTP API다. 그런데 평범한 HTTP 클라�
   200 = 성공                      200을 받은 뒤 스트림 안에서 error 이벤트가 온다
   본문을 다 받으면 성공            본문은 끝났는데 출력 한도에 걸려 문장·JSON이 잘렸다
   타임아웃 하나(예: 30초)          긴 생성은 정상인데 끊기고, 처음부터 다시 생성해 다시 과금된다
-  429면 잠깐 뒤 재시도              지출 한도 소진 429는 기다려도 안 풀린다 / 실패 요청도 한도를 먹는다
+  429면 잠깐 뒤 재시도              지출 한도 소진 429는 기다려도 안 풀린다 / 실패 요청도 한도를 먹을 수 있다
 ```
 
 쉬운 예: 택배다.
@@ -79,6 +79,9 @@ LLM 호출 클라이언트는 **종료 이벤트와 중단 사유까지 확인�
 - **`completed`·`stop`만으로 자연 종료라고 판정하지 않는다.** OpenAI Structured Outputs 가이드의 거부 예시는 Responses `status: "completed"` + 출력의 `refusal` 항목, Chat Completions `finish_reason: "stop"` + `message.refusal`이다. 성공으로 넘기기 전에 거부 항목·필드를 먼저 본다.
 - Anthropic Context windows 문서: Claude 4.5 이상 모델은 입력 + `max_tokens`가 문맥 창을 넘어도 요청을 받고, 생성이 창 끝에 닿으면 `model_context_window_exceeded`로 멈춘다. 이전 모델은 검증 오류로 거절한다(베타 헤더로 새 동작을 켤 수 있다). 같은 상황이 모델 세대에 따라 "요청 거부"와 "잘린 200"으로 나뉜다.
 - Anthropic 문서는 `model_context_window_exceeded`를 "잘린 응답으로 취급하라"고, `max_tokens`에 잘린 `tool_use` 블록은 한도를 올려 다시 요청하라고 적는다.
+- 2026-12-23 다시 확인: Anthropic "Stop reasons and fallback"의 값 표에 둘이 더 있다. 둘 다 HTTP 200으로 오지만 성공이 아니다.
+  - `server_timeout`(베타): Resumable Messages(한 턴을 여러 요청에 걸쳐 이어 받는 베타 기능)를 켠 요청에서만 나온다. 문서는 잘린 응답으로 취급하라고 적는다.
+  - `schema_enforcement_failed`: Claude 5.5보다 뒤 모델에서, 구조화 출력·strict 도구 요청의 출력이 끝내 스키마에 맞지 않았을 때 나온다. 문서는 응답을 버리고 그 안의 도구 호출도 실행하지 말라고 적는다([14](../14-structured-output-and-tool-calling/2-summary.md)).
 
 ### 4. 타임아웃 층위 — 무엇을 기다리는지 나눈다
 
@@ -114,8 +117,10 @@ LLM 호출 클라이언트는 **종료 이벤트와 중단 사유까지 확인�
 
 - *Retry-After*: 다시 시도하기 전 기다릴 시간(초) 또는 시각을 알려 주는 응답 헤더(RFC 9110 10.2.3). 429에 붙일 수 있다(RFC 6585 4절 — MAY).
 - 제공자별 차이(2026-10-08 확인)
-  - Anthropic: 한도는 토큰 버킷으로 연속 보충된다. RPM·ITPM·OTPM 중 하나를 넘으면 429와 `retry-after`. 사용 등급의 월 지출 상한에 닿은 429는 오류 type이 일시 한도와 **같은** `rate_limit_error`다. 대신 `retry-after`가 **없고** Messages API에서는 `error.details.error_code`가 `enforced_spend_limit_reached`다. 접근이 풀릴 때까지 계속 실패한다(SDK 자동 재시도도 실패). 조직·워크스페이스 지출 한도는 400으로 온다. 과부하는 529. 60 RPM이 초당 1건으로 집행될 수 있다.
-  - OpenAI: 429에 일시 한도(`Rate limit reached`, `Slow down`)와 결제·한도 소진(`Organization spend limit reached`·`Credit balance exhausted`·`Organization usage limit reached` 등)이 섞인다. 과부하는 503(`server_is_overloaded`). `error.code`로 구분한다. Retry-After는 최솟값으로 취급하고 작은 무작위 지연을 더하라고 한다. "실패한 요청도 분당 한도에 포함된다". 한도 계산은 `max_tokens`와 글자 수 기반 추정 토큰 중 큰 값이다.
+  - Anthropic: 한도는 토큰 버킷으로 연속 보충된다. RPM·ITPM·OTPM(분당 요청 수·입력 토큰 수·출력 토큰 수) 중 하나를 넘으면 429가 오고, `retry-after`가 있으면 그 초만큼 기다린다. 사용 등급의 월 지출 상한에 닿은 429는 오류 type이 일시 한도와 **같은** `rate_limit_error`다. 대신 `retry-after`가 **없고** Messages API에서는 `error.details.error_code`가 `enforced_spend_limit_reached`다. 접근이 풀릴 때까지 계속 실패한다(SDK 자동 재시도도 실패). 조직·워크스페이스 지출 한도는 400으로 온다. 과부하는 529. 60 RPM이 초당 1건으로 집행될 수 있다.
+    - 2026-12-23 다시 확인: 응답에 `x-should-retry` 헤더(`true`·`false`)가 있으면 그 값을 따르라고 적는다 — 500이어도 `false`면 재시도하지 않는다. 사용량이 갑자기 늘면 분당 한도 아래에서도 429가 날 수 있다(ramp limit). SDK는 스트림 안 오류를 재시도하지 않는다.
+  - OpenAI: 429에 일시 한도(`Rate limit reached`, `Slow down`)와 결제·한도 소진(`Organization spend limit reached`·`Credit balance exhausted`·`Organization usage limit reached` 등)이 섞인다. 과부하는 503(`server_is_overloaded`). `error.code`로 구분한다. Retry-After가 있으면 적어도 그만큼 기다리고, 없으면 재시도 간격을 늘리면서 작은 무작위 지연을 더하라고 한다. 실패한 요청도 분당 한도에 들어갈 수 있다("can count toward your per-minute limit"). 출력 토큰 한도를 너무 크게 잡으면 한도 오류가 날 수 있다고 적는다.
+    - 위 세 문장은 2026-12-23에 다시 확인한 글이다. 2026-10-08에 적어 둔 "한도 계산은 `max_tokens`와 글자 수 기반 추정 토큰 중 큰 값"이라는 문장은 오늘의 문서에 없다. 헤더는 밀리초 단위 `retry-after-ms`를 먼저 보고 그다음 `Retry-After`를 보라고 적는다.
   - Gemini API: 429 `RESOURCE_EXHAUSTED`·503 `UNAVAILABLE`에 지수 백오프, 400·402·403은 재시도하지 말라고 적는다. 한도는 API 키가 아니라 프로젝트 단위다.
 - 공식 SDK도 재시도한다(Anthropic SDK 기본 2회, OpenAI 공식 SDK는 429·503을 SDK 설정에 따라, Gemini Python SDK는 재시도 최대 4회 — 각 문서, 2026-10-08 확인). 앱 재시도와 곱해지므로 한쪽을 끄거나 합산해 상한을 잡는다([13-model-routing-and-fallback](../13-model-routing-and-fallback/2-summary.md)).
 - 백오프·지터·재시도 예산의 일반 원리는 [reliability/06-retry-backoff-jitter](../../reliability/06-retry-backoff-jitter/2-summary.md), 토큰 버킷은 [reliability/11-rate-limiter](../../reliability/11-rate-limiter/2-summary.md), 한도 계약 설계는 [api-design/14-rate-limit-and-quota-contracts](../../api-design/14-rate-limit-and-quota-contracts/2-summary.md)가 단일 출처다.
@@ -127,6 +132,9 @@ LLM 호출 클라이언트는 **종료 이벤트와 중단 사유까지 확인�
   - 4.5 이하 모델: 부분 응답을 assistant 메시지의 시작으로 넣는다.
   - 4.6 이후 모델: 부분 응답을 담은 user 메시지로 "끊긴 곳부터 이어 쓰라"고 지시한다.
   - 도구 호출·extended thinking 블록은 부분 복구가 안 된다. 마지막 텍스트 블록부터 이어 쓴다.
+- 2026-12-23 다시 확인: 같은 문서에 두 가지가 더해졌다.
+  - Claude 5.5보다 뒤 모델에서 구조화 출력·strict 도구 스트림이 끊기면, 부분 출력에서 이어 쓰지 말고 버린 뒤 요청을 다시 보내라고 적는다.
+  - Resumable Messages(베타)를 켠 요청은 `max_tokens`나 서버 타임아웃으로 끝난 스트림을 `message_delta`에 실린 재개 토큰으로 이어 받는다. 켜지 않은 요청에는 해당하지 않는다.
 - 처음부터 다시 요청하면 이미 받은 출력 토큰을 다시 생성하고 다시 과금된다. 끊긴 첫 시도의 생성분이 과금되는지는 제공자 문서에서 확인하지 못했다 [?].
 
 ### 실험: 모형 서버로 보는 계약 클라이언트
@@ -194,7 +202,7 @@ long wait = r.retryAfter() != null ? r.retryAfter().toMillis() + (long) (rnd.nex
 
 - 두 번째 실행과 점검 재실행도 분류·토큰 수가 모두 같았다. 시각만 달랐다([1]의 시도 2·3이 2620·4698 ms와 2422·4500 ms, stall 층위 2389·2388 ms). [1]의 시각은 지터(0~250 ms)와 첫 연결 준비 때문에 수백 ms 범위로 실행마다 달라진다.
 - [1] 시도 간격이 2초 이상이다. `retry-after`를 지켰다. 첫 시도는 연결 수립·JIT 준비로 수백 ms가 더 걸렸다.
-- [2] 한도 소진 429는 한 번에 멈췄다. 같은 429라도 오류 type만 다른 [2b]는 예산 5회를 다 쓰고 실패했다. 소진 429를 일시 429로 다루면 이렇게 계속 두드린다. OpenAI 문서대로라면 그 실패 요청들도 분당 한도를 먹는다.
+- [2] 한도 소진 429는 한 번에 멈췄다. 같은 429라도 오류 type만 다른 [2b]는 예산 5회를 다 쓰고 실패했다. 소진 429를 일시 429로 다루면 이렇게 계속 두드린다. OpenAI 문서대로라면 그 실패 요청들도 분당 한도를 먹을 수 있다.
 - [3] 순진한 클라이언트는 세 경우를 모두 성공으로 저장했다. 연결 끊김에서는 토큰 20개, 즉 응답의 절반이다.
 - [4] 전체 5초 하나는 정상인 긴 생성(longGen)을 236토큰에서 끊었고, 진짜 멈춘 stall은 5초까지 기다렸다. 층위 타임아웃은 longGen을 끝까지 받고 stall은 2.4초에 끊었다.
 - [5] 같은 정책으로 처음부터 재시도하면 이 모형에서는 매번 같은 곳에서 끊긴다(모형 서버는 같은 요청에 같은 출력을 보낸다). 성공 0건에 출력 토큰 708개를 생성시켰다.
@@ -251,7 +259,7 @@ String summaryOrFail(LlmResult r) {
 
 ```text
   요청 전   입력 토큰 추정(토큰 카운트 API나 토크나이저 — 04) + max_tokens ≤ 기능별 상한
-           max_tokens는 실제 필요에 맞게 — OpenAI는 한도 계산에 max_tokens를 쓴다
+           max_tokens는 실제 필요에 맞게 — OpenAI 문서: 출력 한도가 너무 크면 한도 오류가 날 수 있다
   요청 중   첫 토큰 / 이벤트 사이 / 전체 타임아웃, 스트림 오류 감시
   요청 후   usage(입력·출력·캐시 토큰) 기록, 시도 번호와 함께 → 재시도가 만든 비용을 분리해 본다
 ```
@@ -296,7 +304,7 @@ String summaryOrFail(LlmResult r) {
 
 - 현상: 429가 한 번 나기 시작하면 몇 분째 끝나지 않는다.
 - 보이는 형태: 429 비율이 계속 높고, 요청 수가 평소보다 많다(재시도분).
-- 원인: OpenAI 문서는 실패한 요청도 분당 한도에 들어간다고 적는다. 기다림 없이 다시 보내면 한도를 스스로 계속 채운다. SDK 재시도와 앱 재시도가 겹치면 더 빨리 찬다.
+- 원인: OpenAI 문서는 실패한 요청도 분당 한도에 들어갈 수 있다고 적는다. 기다림 없이 다시 보내면 한도를 스스로 계속 채운다. SDK 재시도와 앱 재시도가 겹치면 더 빨리 찬다.
 - 대처: `retry-after`를 최솟값으로 지키고 지터를 더한다. 시도 횟수·총 시간 예산을 둔다. 앱 쪽에 클라이언트 측 토큰 버킷을 두어 한도 근처에서 미리 줄인다.
 
 ### 5. 지출 한도 도달 429를 일시 오류로 재시도 → 영원히 안 풀린다 (⚠ 커리큘럼)
@@ -312,7 +320,7 @@ String summaryOrFail(LlmResult r) {
 - 스트리밍에서는 200 뒤에도 오류가 온다. 종료 이벤트 없이 끊긴 스트림은 불완전한 응답이다.
 - 출력 한도·문맥 창에 닿은 응답은 HTTP로는 정상이지만 잘린 것이다. 저장하지 말고 한도를 올리거나 이어 쓰게 한다.
 - 타임아웃은 첫 토큰·이벤트 사이·전체로 나눈다. 단일 전체 타임아웃은 정상인 긴 생성을 끊고, 재시도할 때마다 같은 출력을 다시 생성시킨다.
-- 429는 종류가 다르다. 일시 한도는 `retry-after`와 지터로 기다리고, 지출·쿼터 소진은 재시도하지 않는다. 실패 요청도 한도를 먹는다.
+- 429는 종류가 다르다. 일시 한도는 `retry-after`와 지터로 기다리고, 지출·쿼터 소진은 재시도하지 않는다. 실패 요청도 한도를 먹을 수 있다.
 - 이벤트 이름·오류 코드·헤더·중단 사유는 제공자마다 다르다. 일반 원리로 옮기지 말고 문서와 날짜를 적는다.
 
 ## 관련 주제·근거
@@ -333,11 +341,11 @@ String summaryOrFail(LlmResult r) {
   - RFC 6585 4절 429 Too Many Requests(Retry-After MAY) <https://www.rfc-editor.org/rfc/rfc6585> · RFC 9110 10.2.3 Retry-After(HTTP-date 또는 초) <https://www.rfc-editor.org/rfc/rfc9110>
 - 제공자 문서(모두 2026-10-08 확인)
   - Anthropic "Streaming messages" — 이벤트 흐름, `ping`, 스트림 안 `error`(`overloaded_error` ↔ 529), usage 누적, 오류 복구(이어 쓰기, 4.5 이하/4.6 이후) <https://platform.claude.com/docs/en/build-with-claude/streaming>
-  - Anthropic "Errors" — 400·401·402·403·413·429·500·504·529, 500은 백오프 재시도 권장, 지출 상한 429의 retry-after 없음, 200 뒤 오류, request-id, SDK 기본 2회 재시도, 10분 넘는 요청 <https://platform.claude.com/docs/en/api/errors>
+  - Anthropic "Errors" — 400·401·402·403·413·429·500·504·529, `x-should-retry`가 `false`면 재시도하지 않음(2026-12-23 다시 확인 — 없으면 백오프와 재시도 상한), 지출 상한 429의 retry-after 없음, 200 뒤 오류, request-id, SDK 기본 2회 재시도(스트림 안 오류는 재시도하지 않음), 10분 넘는 요청 <https://platform.claude.com/docs/en/api/errors>
   - Anthropic "Rate limits" — 토큰 버킷, RPM·ITPM·OTPM, `retry-after`, 60 RPM → 초당 1, "Reaching your spend cap"(type `rate_limit_error` + `enforced_spend_limit_reached`, retry-after 없음) <https://platform.claude.com/docs/en/api/rate-limits>
   - Anthropic "Stop reasons and fallback"·"Context windows" — `stop_reason` 값과 처리, `model_context_window_exceeded` <https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons> · <https://platform.claude.com/docs/en/build-with-claude/context-windows>
   - OpenAI "Streaming API responses" — Responses 의미 이벤트, Chat Completions data-only SSE <https://developers.openai.com/api/docs/guides/streaming-responses> · Chat Completions API reference — `finish_reason`, `data: [DONE]` <https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create>
-  - OpenAI "Rate limits" — 429 `slow_down`·503 `server_is_overloaded` 구분, Retry-After 최솟값 + 지터, SDK 자동 재시도와 합산, 실패 요청도 한도 포함, 스트림 시작 뒤 오류는 이벤트, `max_tokens` 기반 한도 계산 <https://developers.openai.com/api/docs/guides/rate-limits> · "Error codes" <https://developers.openai.com/api/docs/guides/error-codes>
+  - OpenAI "Rate limits" — 429 `slow_down`·503 `server_is_overloaded` 구분, Retry-After가 있으면 그 이상 기다리고 없으면 백오프 + 지터, SDK 자동 재시도(2회 = 시도 3번), 실패 요청도 한도에 들어갈 수 있음, 스트림 시작 뒤 오류는 이벤트, 너무 큰 출력 한도는 한도 오류를 부름(2026-12-23 다시 확인) <https://developers.openai.com/api/docs/guides/rate-limits> · "Error codes" <https://developers.openai.com/api/docs/guides/error-codes>
   - Gemini API "Troubleshooting" — 429·503 백오프, 400·402·403 재시도 금지, Python SDK 최대 4회 <https://ai.google.dev/gemini-api/docs/troubleshooting> · "Rate limits"(프로젝트 단위) <https://ai.google.dev/gemini-api/docs/rate-limits>
 - 실험 목록 (코드: scratchpad `ai/09/Mock.java`·`ai/09/Client11.java`)
   - `eclipse-temurin:21-jdk`(OpenJDK 21.0.12), `--network none --cpus=2`, 한 컨테이너 안 127.0.0.1, `Random(42)`, 2026-10-08, 2회 실행. 명령: `java Mock.java 18080 & java Client11.java 18080`
