@@ -95,7 +95,7 @@ t=900ms부터 1ms마다 10건씩 5초 동안 보낸다. 통과한 시각으로 "
 
 | 제품 | 방식 | 확인한 것 |
 |---|---|---|
-| nginx `limit_req` | 리키 버킷. `burst`(기본 0)만큼 줄 세우고 넘치면 거절. `nodelay`면 줄 선 요청을 지연 없이 처리 | 거절 상태 코드 기본 **503**(`limit_req_status 503`) — 429가 아니다 (nginx 모듈 문서) |
+| nginx `limit_req` | 리키 버킷. `burst`(기본 0)만큼 줄 세우고 넘치면 거절. `nodelay`면 줄 선 요청을 지연 없이 처리(차지한 줄 자리는 속도대로 비워진다 — NGINX 블로그) | 거절 상태 코드 기본 **503**(`limit_req_status 503`) — 429가 아니다 (nginx 모듈 문서) |
 | Resilience4j 2.x `RateLimiter` | 주기마다 허가를 `limitForPeriod`로 다시 채움(기본 구현 `AtomicRateLimiter`) — 고정 창 계열 | 기본 `limitForPeriod=50`, `limitRefreshPeriod=500ns`, `timeoutDuration=5s` (아래 실험 C) |
 | Stripe (2017) | 사용자별 토큰 버킷, Redis | 리미터 버그·Redis 장애 시 **fail open**(요청을 통과)하도록 모든 층에서 예외를 잡는다. 끄는 스위치(기능 플래그)를 둔다 |
 | Redis 문서의 INCR 패턴 | 초 단위 키 + `INCR` + `EXPIRE` = 고정 창 | 단일 카운터 변형은 INCR 뒤 EXPIRE가 빠지면 키가 남는 race가 있어 Lua로 묶으라고 적는다(실험 D의 "GET 후 INCR 초과 허용"과는 다른 race다) |
@@ -336,6 +336,7 @@ server {
   - IETF draft-ietf-httpapi-ratelimit-headers-12(초안, 2026-11-20 게시 · 2027-05-24 만료 — 2026-12-23 확인) <https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/>
   - Paul Tarjan, "Scaling your API with rate limiters", Stripe 블로그 2017-03-30 — 네 종류(요청 속도·동시 요청·전체 사용량 셰더·워커 사용률 셰더), 토큰 버킷 + Redis, fail open, 끄는 스위치 <https://stripe.com/blog/rate-limiters>
   - nginx `ngx_http_limit_req_module` — leaky bucket, burst 기본 0, nodelay, `limit_req_status` 기본 503 <https://nginx.org/en/docs/http/ngx_http_limit_req_module.html>
+  - NGINX 블로그 "Rate Limiting with NGINX" — `nodelay`는 요청을 바로 넘기되 줄 자리를 "taken"으로 표시하고 정해진 시간이 지나야 비운다 <https://blog.nginx.org/blog/rate-limiting-nginx>
   - Resilience4j RateLimiter 문서(주기·AtomicRateLimiter·SemaphoreBasedRateLimiter) <https://resilience4j.readme.io/docs/ratelimiter>
   - Redis `INCR` 문서 「Pattern: rate limiter」 1·2(초 단위 키 + MULTI/EXPIRE, 단일 카운터 race → Lua) <https://redis.io/docs/latest/commands/incr/>
   - Redis "Scripting with Lua"(스크립트 원자 실행) <https://redis.io/docs/latest/develop/programmability/eval-intro/>
