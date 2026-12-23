@@ -222,3 +222,117 @@
 - `check_notes.py --all`: 고치기 전 901 PASS / 0 FAIL → 고친 뒤 901 PASS / 0 FAIL. `check_question_form.py --all` · `gen_area_readme.py --check` · 두 시험 묶음(387 · 35) 통과.
 - 불변식 1: 다섯 주제 모두 `origin/main` 과 견준 제목 줄의 차이 0 · 질문 수(7 · 6 · 20 · 7 · 18)와 정답 번호 수가 고치기 전과 같다 · 파일 목록이 같다 · `1-question.md` 는 한 줄도 바뀌지 않았다.
 - 다음 묶음이 알아야 할 것: ① `[Claude 추가]` 의 "(확인 필요)" 표시는 거의 다 1차 출처 한 번으로 풀린다(이 묶음에서 여덟 곳) — 지우기 전에 원문을 열어 맞는지와 빠진 예외가 없는지를 함께 본다(RLS 의 테이블 소유자처럼). ② 원고의 절을 틀의 `##` 아래로 옮긴 글은 절의 번호가 섞여 있고 "다음 절" · "§3" · "위로 갈수록" 같은 가리킴말이 옮긴 뒤의 자리와 어긋난다. ③ 정답이 "원본에 없음 — 내 추론"이라고 적은 질문은 정리 글에 답이 없다. ④ 글의 수식이 있으면 범위의 두 끝을 다시 셈한다.
+
+## 묶음 03 (outbox-vs-dispatch-log ~ semaphore) — 기준 `e0505d53`
+
+이 다섯 주제에는 `4-study.md` 가 없어 세 파일씩 보았다. PostgreSQL · Redis 는 이 기계에서 돌리지 못해 공식 문서와 소스로 대조했고, 돌려 본 것은 Python 의 `asyncio.Semaphore` 와 RESP 직렬화의 셈 둘이다. 받은 원문은 저장소에 싣지 않았다.
+
+### outbox-vs-dispatch-log
+
+본 것: `2-summary.md` 376줄 · `1-question.md` 34줄 · `3-answer.md` 68줄.
+
+대조한 출처: PostgreSQL 문서 SELECT(잠금 절) · Apache Kafka 저장소의 `ProducerConfig.java`(4.0.0 · 4.1.0 · trunk) · KIP-939 · microservices.io 의 "Pattern: Transactional outbox" · Debezium 문서의 Outbox Event Router · Redis 문서의 replication · persistence.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:358 | 이해 | "다른 트랜잭션이 잠근 행을 건너뛰고 잠긴 것만 집는 조회" → "…건너뛰고 잠기지 않은 행만 집는 조회" | 앞뒤가 뒤집힌 문장이다. "With SKIP LOCKED, any selected rows that cannot be immediately locked are skipped." — <https://www.postgresql.org/docs/current/sql-select.html> | 고침 |
+| `2-summary.md`:367 · `3-answer.md`:52 (정답 9) | 낡음 | "브로커(카프카)는 애초에 XA 트랜잭션 참여자가 아니어서 이 그림에 끼지 못한다" → "XA 트랜잭션 참여자가 아니어서 오랫동안 이 그림에 끼지 못했다 … 다만 Kafka 4.1부터는 바깥 조정자가 이끄는 2PC에 프로듀서가 참여하게 하는 설정(`transaction.two.phase.commit.enable` — 기본은 꺼짐, KIP-939)이 들어왔다. XA 그대로는 아니고, 이 설정을 켠 트랜잭션은 브로커가 시간 초과로 끊어 주지 않아 조정자가 끝낼 때까지 열려 있다" (정답 9 에도 한 문장) | `ProducerConfig.java` 의 `TRANSACTION_TWO_PHASE_COMMIT_ENABLE_DOC`: "If set to true, then the broker is informed that the client is participating in two phase commit protocol and transactions that this client starts never expire." · 기본값 `false` · 이 설정은 태그 4.0.0 의 파일에는 없고 4.1.0 에 있다 — <https://github.com/apache/kafka/blob/4.1.0/clients/src/main/java/org/apache/kafka/clients/producer/ProducerConfig.java>. KIP-939 의 상태는 "Accepted" — <https://cwiki.apache.org/confluence/display/KAFKA/KIP-939%3A+Support+Participation+in+2PC>. 저장소 코드 검색에서 `XAResource` 는 0건이라 "XA 참여자가 아니다"는 그대로 맞다 | 고침 |
+| `2-summary.md`:189 | 구조 | 비교표에서 발송 로그의 중복이 "있음"인데 까닭이 글에 없다. 안: B 절에 "보낸 뒤 기록에 실패하면 대조 배치가 같은 이벤트를 다시 보낸다" 한 줄 | 정리 글만으로 표의 칸을 설명할 수 없다. 원고에 없는 설명을 더하는 일이라 남긴다 | 제안 |
+| `2-summary.md`:253 · :357 | 구조 | "배치 주기 = 최대 복구 지연 시간(RTO)" — RTO 는 보통 장애 뒤 서비스를 되살리는 목표 시간을 가리킨다. 여기서는 "유실분이 메워지기까지의 최대 지연"의 뜻으로 넓혀 쓴다(배치가 도는 시간은 셈에 없다). 안: 용어 풀이에 "이 글에서의 뜻"임을 밝힌다 | 글 안에서는 한결같이 쓰여 틀린 문장은 아니다 | 제안 |
+| `2-summary.md`:368 | 확인하지 못함 | listen-to-yourself 를 "아웃박스의 변종"이라고 부른 것 | 이 이름의 1차 출처를 찾지 못했다 | 확인하지 못함 |
+
+- 대조해 그대로 둔 것: 릴레이의 두 구현("There are two patterns for implementing the Message relay: The Transaction log tailing pattern · The Polling publisher pattern") · Debezium 의 Outbox Event Router · Redis 의 기본 복제("Redis uses by default asynchronous replication")와 기본 영속화("By default Redis saves snapshots of the dataset on disk").
+- 질문과 정답: 열두 질문의 번호와 정답이 맞물린다. 질문 9 의 "더 정확히"와 질문 3 · 10 의 인박스 풀이는 `[Claude 추가]` 에 있다.
+- 문장 다듬기: 0줄.
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0줄 · 구조 제안 2 · 확인하지 못함 1.
+
+### partitioning-vs-sharding
+
+본 것: `2-summary.md` 151줄 · `1-question.md` 16줄 · `3-answer.md` 31줄.
+
+대조한 출처: Vitess 문서의 Reshard · CockroachDB 문서의 Distribution Layer · Load-Based Splitting · TiDB 문서의 storage · PostgreSQL 문서 Table Partitioning · MongoDB 문서 Sharding · Citus 문서 concepts · Apache Kafka 저장소의 `BuiltInPartitioner.java`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:133 | 사실 | "Vitess·CockroachDB·TiDB 류는 데이터를 작은 range 단위로 쪼개 두고 크기·부하에 따라 자동 분할·이동시켜 resharding을 … 상시 동작으로 만든다" → "CockroachDB·TiDB 류는 … (TiDB에서는 Region) … 자동으로 나누고 노드 사이로 옮겨 … 상시 동작으로 만든다. Vitess는 결이 다르다 — 샤드를 다시 나누는 일을 운영자가 `Reshard` 워크플로로 시작해 단계를 밟는다(복사 → 검증 → 트래픽 전환 → 정리)" | Vitess: "`Reshard` is used to create and manage workflows to horizontally shard an existing keyspace" · 단계 "Initiate the migration using `create` … Confirm that data has been copied over correctly using VDiff … Cutover to the target keyspace with `SwitchTraffic` … Cleanup … with `complete`" — <https://vitess.io/docs/reference/vreplication/reshard/>. CockroachDB: "Once a range reaches that limit, we split it into two smaller ranges" · "Load-based splitting is enabled by default". TiDB: "Each segment is called a Region … The default size limit for each Region is 256 MiB" · PD 가 Region 을 노드에 고르게 편다 | 고침 |
+| `2-summary.md`:120 · `3-answer.md`:27 (정답 6) | 사실 | "각 파티션이 다른 브로커에 놓이고" → "파티션들이 여러 브로커에 나뉘어 놓이고" | 파티션마다 다른 브로커라는 뜻으로 읽히는데, 브로커 하나가 여러 파티션을 가진다(같은 폴더 kafka-why-fast 의 §4 그림과도 어긋났다). `hash(key) % N` 은 소스와 같다: `Utils.toPositive(Utils.murmur2(serializedKey)) % numPartitions` | 고침 |
+| `2-summary.md`:98 | 이해 | 원본 노트의 경로가 저장소 밖 절대 경로(`/home/…/db-engine-lab/…`)로 적혀 있었다 → `db-engine-lab/docs/study/Partitioning.md` | 공개 저장소에 기계의 경로를 싣지 않는다. 같은 글 「출처」의 표기와 맞췄다 | 고침 |
+| `2-summary.md`:41 · :47 · :55 · :59 ~ 60 | 문장 | 아래 "문장 다듬기" | 목록의 항목이 문장 중간에서 끊겨 있었다 | 고침 |
+| `3-answer.md`:15 (정답 3) | 구조 | "파티션마다 인덱스를 따로 타야 하므로 단일 테이블보다 오히려 느려질 수 있다"는 까닭이 정리 글에 없다(정리 글은 "키를 잘못 잡으면 오히려 성능이 나빠진다"까지). 안: 「파티셔닝의 단점」에 까닭 한 줄 | 원고 그대로인 절에 설명을 더하는 일이라 남긴다 | 제안 |
+
+- 대조해 그대로 둔 것: PostgreSQL 의 세 방식(Range · List · Hash) · MongoDB("Each shard must be deployed as a replica set") · Citus("distributed tables … horizontally partitioned across worker nodes").
+- 문장 다듬기: 5줄. 대표 셋 — "조인이나 파티션 간 쿼리가 복잡해질 수 있다는 점이다." → "…복잡해질 수 있다." · "일부만 가지고 있는다." → "일부만 가지고 있다." · "특정 샤드에 데이터가 몰리는 핫스팟 문제 / 샤드 추가 시 리밸런싱(재분배) 비용 등이 대표적이다." → "대표적인 단점은 넷이다. … 핫스팟이 생긴다. / 샤드를 추가할 때 리밸런싱(재분배) 비용이 든다."
+- 질문과 정답: 여섯 질문의 번호와 정답이 맞물린다. 질문 4 · 6 의 답은 `[Claude 추가]` 의 B · C · D 에 있다.
+
+갈래별 수 — 사실 2 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 5줄 · 구조 제안 1 · 확인하지 못함 0.
+
+### postgres-rls
+
+본 것: `2-summary.md` 338줄(고친 뒤 339줄) · `1-question.md` 31줄 · `3-answer.md` 85줄.
+
+대조한 출처: PostgreSQL 문서 CREATE POLICY · Row Security Policies · SET · Configuration Settings Functions · Function Volatility Categories · Customized Options · CREATE VIEW · PostgreSQL 저장소의 `pg_proc.dat` · Hibernate ORM 저장소의 `FilterDef.java` · `TenantId.java`. DB 가 없어 SQL 은 돌리지 못했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:123 ~ 124 · :134 · :291 · :40 · `3-answer.md`:19 (정답 2) | 사실 | "**둘 중 하나만 걸면 구멍이 난다**: `USING`만 있으면 남의 테넌트 ID로 INSERT가 가능하고 …" → "**쓰기 검사가 느슨하면 구멍이 난다**: `WITH CHECK`를 `USING`보다 느슨하게 적으면(예: `WITH CHECK (true)`) … 다만 `WITH CHECK`를 아예 생략한 경우는 다르다 — 명령을 가리지 않는 정책(`FOR ALL`, 기본)과 `FOR UPDATE` 정책에서는 PostgreSQL이 `USING` 식을 쓰는 행의 검사에도 그대로 쓴다". 「비용」 줄 · 핵심 문장 둘째 · 「문제」의 둘째 물음 · 정답 2 를 같은 뜻으로 맞췄다 | "For policies that can have both USING and WITH CHECK expressions (ALL and UPDATE), if no WITH CHECK expression is defined, then the USING expression will be used both to determine which rows are visible (normal USING case) and which new rows will be allowed to be added (WITH CHECK case)." — <https://www.postgresql.org/docs/current/sql-createpolicy.html>. 글의 예 정책은 명령을 적지 않아 `ALL` 이다 | 고침 |
+| `1-question.md`:7 (질문 2) | 질문정답 | "`USING`만 걸면 정확히 어디가 뚫리는가?" → "`WITH CHECK`를 생략하고 `USING`만 적으면 쓰는 행은 무엇으로 검사되고, 쓰기 방향의 구멍은 어떤 때 나는가?" | 질문의 전제가 위 문서와 어긋났다(생략만으로는 뚫리지 않는다). 번호와 앞 문장은 그대로다 | 고침 |
+| `2-summary.md`:150 · :318 · `3-answer.md`:56 (정답 7) | 사실 | "`current_setting()`은 STABLE 함수라 쿼리당 한 번 평가된다" → "…STABLE 함수라 인덱스 스캔의 비교값으로 쓸 수 있고, 그때는 행마다가 아니라 한 번만 평가된다". 용어 풀이도 "한 문장 안에서는 같은 인자에 같은 결과를 돌려준다고 보장된 함수 … 옵티마이저가 여러 번의 호출을 한 번으로 줄일 수 있다"로 | "A STABLE function … is guaranteed to return the same results given the same arguments for all rows within a single statement. This category allows the optimizer to optimize multiple calls of the function to a single call. In particular, it is safe to use an expression containing such a function in an index scan condition. (Since an index scan will evaluate the comparison value only once, not once at each row …)" — <https://www.postgresql.org/docs/current/xfunc-volatility.html>. 한 번으로 줄이는 것은 허용이지 보장이 아니다. `current_setting` 이 STABLE 인 것은 `pg_proc.dat` 의 `provolatile => 's'` | 고침 |
+| `2-summary.md`:200 · `3-answer.md`:70 (정답 9) | 사실 | "`session.get()` / `findById()`에는 적용되지 않는다 (1차 캐시 조회는 필터를 안 탄다)" → "…기본으로 적용되지 않는다 (기본 키로 바로 찾는 조회는 필터를 타지 않는다 — `@FilterDef`의 `applyToLoadByKey`를 켜면 걸 수 있지만 기본값은 `false`이고 아직 시험 단계 기능이다)" | `FilterDef.java`: "By default, a filter declared by an entity does not apply to lookups by primary key, for example, when: fetching a `@ManyToOne` association, or `find()` is called." · `@Incubating(since = "6.6") boolean applyToLoadByKey() default false;` — <https://github.com/hibernate/hibernate-orm/blob/main/hibernate-core/src/main/java/org/hibernate/annotations/FilterDef.java>. 까닭은 캐시가 아니라 기본 키 조회라는 경로다 | 고침 |
+| `2-summary.md`:331 | 사실 | "뷰도 뷰 소유자 기준으로 평가될 수 있어, … 그 소유자와 `security_barrier` 설정을 함께 봐야 한다" → "뷰는 기본으로 뷰 소유자의 정책이 적용되고, 뷰에 `security_invoker`를 켜면 뷰를 부른 사용자의 정책과 권한으로 평가된다. … 그 소유자와 `security_invoker`·`security_barrier` 설정을 함께 봐야 한다" | "If any of the underlying base relations has row-level security enabled, then by default, the row-level security policies of the view owner are applied … However, if the view has security_invoker set to true, then the policies and permissions of the invoking user are used instead" — <https://www.postgresql.org/docs/current/sql-createview.html> | 고침 |
+| `2-summary.md`:70 | 이해 | "(§4)" · "(§3)" → "(「함정 ② 정책 평가 비용」)" · "(「함정 ① 커넥션 풀에서의 세션 변수 관리」)" | 원고의 절 번호라 이 글에는 그 번호의 절이 없다 | 고침 |
+| `2-summary.md`:304 | 낡음 | "형제 주제 `clickhouse-mergetree`(이 배치에서 함께 이관) … *(지금은 텍스트 참조)*" → 같은 폴더의 글로 가는 링크 | 그 폴더가 지금 `cs/systems/` 에 있고 `tenant_id` 를 정렬 키의 앞에 둔 예를 싣는다 | 고침 |
+| `2-summary.md`:314 | 이해 | "**SET LOCAL** — … 커넥션 반납 시 자동 복원." → "… 트랜잭션이 끝나면 자동 복원된다." | "After COMMIT or ROLLBACK, the session-level setting takes effect again." — <https://www.postgresql.org/docs/current/sql-set.html>. 같은 글의 표("트랜잭션 종료 시 자동 복원")와도 맞춘다 | 고침 |
+| `2-summary.md`:151 · `1-question.md`:19 (질문 8) · `3-answer.md`:61 | 확인하지 못함 | "타입 캐스팅(`::bigint`)을 … text와 bigint 비교로 남으면 인덱스를 못 쓸 수 있다" — `current_setting` 은 `text` 를 돌려주고 `bigint = text` 연산자는 없으므로, 캐스팅을 빼면 느린 계획이 아니라 정책을 만들 때 오류가 날 것으로 보인다. 인덱스를 못 타는 것은 컬럼 쪽을 `tenant_id::text` 로 바꿔 적었을 때다 | DB 를 돌리지 못해 오류 문구를 확인하지 못했다. 질문 8 의 전제에 걸리므로 돌려 본 뒤에 고친다 | 확인하지 못함 |
+| `2-summary.md`:271 | 확인하지 못함 | "변수 미설정 시 … NULL을 반환" — 한 번 `SET LOCAL` 한 커넥션에서는 트랜잭션이 끝난 뒤 그 변수가 NULL 이 아니라 빈 문자열로 남는다고 알려져 있다(그러면 `''::bigint` 가 오류를 낸다 — 닫히기는 하지만 꼴이 다르다) | 공식 문서에서 이 동작을 적은 대목을 찾지 못했고 돌려 보지 못했다. 문서의 문장("If there is no such setting … NULL is returned")은 글과 같다 | 확인하지 못함 |
+| `2-summary.md`:140 | 구조 | 「함정 ② 정책 평가 비용」이 `## 쓰이는 자료구조·알고리즘` 아래에 있고 「함정 ①」은 `## 장애 시나리오와 대처` 에 있어, ② 가 ① 보다 먼저 나온다. 안: ② 를 장애 절로 옮기거나 번호를 뗀다 | 절의 차례와 제목을 바꾸는 일이다 | 제안 |
+
+- 대조해 그대로 둔 것: 정책이 없으면 모두 막힘("a default-deny policy is used") · 우회하는 주체("Superusers and roles with the BYPASSRLS attribute always bypass … Table owners normally bypass row security as well, though a table owner can choose to be subject to row security with ALTER TABLE ... FORCE ROW LEVEL SECURITY") · 정책 조건이 먼저 평가되고 leakproof 함수만 예외 · 트랜잭션 밖의 `SET LOCAL`("emits a warning and otherwise has no effect") · PERMISSIVE 는 OR · RESTRICTIVE 는 AND · 사용자 변수의 두 조각 이름("Custom options have two-part names") · `@TenantId`(`@since 6.0`).
+- 질문과 정답: 열한 질문의 번호와 정답이 맞물린다. 질문 11 의 답은 `[Claude 추가]` 에 있다. 질문의 글은 질문 2 하나만 바뀌었다.
+- 문장 다듬기: 0줄.
+
+갈래별 수 — 사실 4 · 질문정답 1 · 낡음 1 · 이해 2 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 2.
+
+### resp-protocol
+
+본 것: `2-summary.md` 101줄 · `1-question.md` 16줄 · `3-answer.md` 44줄.
+
+대조한 출처: Redis 문서의 RESP protocol spec · XADD · 글이 기준 소스로 든 ci-cd 의 `internal/shared/logger.go`. 직렬화의 요소 수와 길이는 `respArray` 를 작은 스크립트로 옮겨 다시 셌다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:27 · :30 | 사실 | "`XADD logs * level info line hi`는: `*8\r\n` ← 요소 8개짜리 배열" → "`XADD logs MAXLEN ~ 10000 * level info line hi`는: `*10\r\n` ← 요소 10개짜리 배열" | 아래 줄들이 `MAXLEN` · `~` · `10000` 을 싣는데 머리의 명령에는 없었고, 어느 쪽으로 세어도 8 이 아니다(없으면 7 · 있으면 10). 기준 소스의 주석과 호출: "RESP: XADD <stream> MAXLEN ~ 10000 * level <level> line <line>" · `respArray("XADD", logger.stream, "MAXLEN", "~", "10000", "*", "level", level, "line", line)` — 열 개. 옮긴 스크립트의 출력도 `*10\r\n$4\r\nXADD\r\n$4\r\nlogs\r\n$6\r\nMAXLEN\r\n…` | 고침 |
+| `2-summary.md`:40 · `3-answer.md`:27 (정답 5) | 사실 | "응답은 `$19\r\n1787...-0\r\n`" → "`$15\r\n1787...-0\r\n`(… 밀리초 시각 13자리 + `-0` = 15바이트)" | 엔트리 id 의 꼴은 "`<ms>-<seq>` (for example, `1526919030474-55`)" — <https://redis.io/docs/latest/commands/xadd/>. `1787…` 로 시작하는 밀리초 시각은 13자리이고 `-0` 을 붙이면 15바이트다 | 고침 |
+| `3-answer.md`:27 (정답 5) | 질문정답 | "응답은 **읽지도 파싱하지도 않고 버린다**" → "**한 번 읽기만 하고 파싱하지 않고 버린다**" | 질문 5 와 정리 글은 "읽기만 하고 버린다"이고 기준 소스도 `_, _ = connection.Read(buffer) // 응답은 확인만` 이다 | 고침 |
+| `2-summary.md`:91 | 사실 | "RESP는 사람이 `telnet`으로도 칠 수 있을 만큼 단순한 게 설계 목표였다(디버깅 용이)." 뒤에 "공식 문서가 꼽는 목표는 셋이다 — 구현하기 쉽고, 파싱이 빠르고, 사람이 읽을 수 있다. 실제로 `telnet`에서 칠 때는 `*`·`$`를 붙이지 않고 공백으로 나눈 한 줄(인라인 명령)로도 보낼 수 있다." 를 덧붙임 | "RESP is a compromise among the following considerations: Simple to implement. Fast to parse. Human readable." · "Sometimes you may need to send a command to the Redis server but only have `telnet` available. While the Redis protocol is simple to implement, it is not ideal for interactive sessions … For this reason, Redis also accepts commands in the inline command format." — <https://redis.io/docs/latest/develop/reference/protocol-spec/>. 원문은 telnet 을 설계 목표로 들지 않는다 — 앞 문장은 질문 6 이 묻는 것이라 두고 출처의 말을 곁에 붙였다 | 고침 |
+| `1-question.md`:10 (질문 6) | 구조 | "RESP가 사람이 `telnet`으로도 칠 수 있을 만큼 단순하게 설계된 목적은" — 출처의 목표는 "사람이 읽을 수 있다"이고 telnet 은 인라인 명령의 까닭으로 나온다. 안: "RESP 의 설계 목표 셋은" 으로 | 질문의 글을 바꾸는 일이고, 지금의 글로도 정리 글에서 답이 나온다 | 제안 |
+| `3-answer.md`:23 (정답 4) | 확인하지 못함 | "소켓에 쓰는 30줄이면 끝" — 정리 글에 없는 수 | 기준 소스의 줄 수를 세지 않았다(호출부와 `respArray` 는 확인) | 확인하지 못함 |
+
+- 대조해 그대로 둔 것: 다섯 타입의 첫 글자 · 길이를 앞세운 벌크 문자열("RESP is binary-safe and uses prefixed length to transfer bulk data") · RESP3("Redis 6.0 introduced experimental opt-in support of RESP3's features") · 정답 2 의 `*5`(다섯 요소 — 스크립트로 셈) · Go 의 `len(part)` 가 바이트 수라 한글에도 맞는다("한글" = 6바이트).
+- 질문과 정답: 여섯 질문의 번호와 정답이 맞물린다.
+- 문장 다듬기: 0줄.
+
+갈래별 수 — 사실 3 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 1.
+
+### semaphore
+
+본 것: `2-summary.md` 83줄 · `1-question.md` 16줄 · `3-answer.md` 46줄.
+
+대조한 출처: Python 문서의 asyncio Synchronization Primitives · 글이 기준 소스로 든 llm 래퍼의 `usecase/rewrite.py`. 글의 코드 꼴을 Python 3.12.3 에서 돌렸다 — `Semaphore(2)` 에 셋을 넣으면 둘이 들어가고 셋째는 `locked()` 가 참이라 바로 거절되며, 블록 안에서 예외가 나도 끝난 뒤의 값이 2 로 돌아온다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:25 (정답 4) | 이해 | "검색은 LLM(rewrite) 없이도 동작한다" → "검색은 LLM(검색어를 다시 써 주는 일 — rewrite) 없이도 동작한다" | "rewrite" 가 정리 글에 없고 풀이 없이 나왔다. 기준 소스의 `rewrite_messages(query)` 가 검색어를 다시 쓰는 일이다 | 고침 |
+| `2-summary.md`:15 · :71 | 구조 | "카운터가 1이면 뮤텍스와 사실상 같다" · "뮤텍스는 N=1인 특수 경우" — 뮤텍스에는 잠근 쪽만 풀 수 있다는 소유의 뜻이 붙는 구현이 많다(세마포어는 누구나 올릴 수 있다). 안: "왜 필요한가"에 차이 한 줄 | "사실상"이라는 한정어가 있어 틀린 문장은 아니고, 원고에 없는 설명을 더하는 일이다 | 제안 |
+
+- 대조해 그대로 둔 것: `locked()` — "Returns True if semaphore can not be acquired immediately." · `acquire()` — "If the internal counter is greater than zero, decrement it by one and return True immediately." — <https://docs.python.org/3/library/asyncio-sync.html>. 기준 소스도 `if sem.locked(): # 대기 없이 즉시 거절` 의 꼴이다. "거절까지 7.7ms"는 그때의 실측 기록이라 그대로 두었다.
+- 질문과 정답: 여섯 질문의 번호와 정답이 맞물린다.
+- 문장 다듬기: 0줄.
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 03 의 검사
+
+- `check_notes.py --all`: 고치기 전 901 PASS / 0 FAIL → 고친 뒤 901 PASS / 0 FAIL. `check_question_form.py --all` · `gen_area_readme.py --check` · 글 검사기의 시험 묶음(387) 통과. 동기화 스크립트의 시험 묶음(35)은 실제 HTTP 연결의 시간을 재는 `MainOverHttpTest` 만 기계가 바쁠 때 떨어졌고(다른 시험은 모두 통과), 다시 돌려 전부 통과한 것을 한 번 보았다 — 글과 무관하다.
+- 불변식 1: 다섯 주제 모두 `origin/main` 과 견준 제목 줄의 차이 0 · 질문 수(12 · 6 · 11 · 6 · 6)와 정답 번호 수가 고치기 전과 같다 · 파일 목록이 같다. `1-question.md` 는 postgres-rls 의 질문 2 한 줄만 바뀌었다(전제가 공식 문서와 어긋남).
+- 다음 묶음이 알아야 할 것: ① "하나만 걸면 뚫린다" 꼴의 단정은 생략했을 때의 기본 동작을 문서에서 확인한다(생략하면 다른 식이 대신 쓰이는 경우가 있다). ② 프로젝트의 코드를 기준 소스로 든 짧은 글은 예시 명령 · 요소 수 · 응답의 길이가 코드와 어긋나 있기 쉽다 — 코드를 열어 세어 본다. ③ "~ 는 애초에 못 한다"는 문장은 그 뒤에 들어온 기능이 있는지 저장소의 태그로 확인한다. ④ 원본 노트의 경로가 저장소 밖 절대 경로로 남은 곳이 있다. ⑤ 원고를 옮긴 목록에서 마지막 항목만 "~ 등이 대표적이다"로 끝나는 끊긴 문장.
