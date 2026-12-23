@@ -113,7 +113,7 @@ JsonMappingException: Cannot lazily initialize collection of role 'Boundary$Memb
 
 ### 4. 로컬 DTO에 대한 반론
 
-Fowler, "LocalDTO"(bliki, 2004-10-21): DTO의 목적은 비싼 원격 호출에서 데이터를 옮기는 것이다. 로컬 맥락에서는 필요 없을 뿐 아니라 해롭다 — 거친 API는 쓰기 어렵고, 도메인에서 DTO로 옮기는 매핑 일이 생긴다. PoEAA 기고자 Randy Stafford의 말("DTO의 비용은 상당하고 고통스럽다, 아마 ORM 다음으로")도 인용한다.\
+Fowler, "LocalDTO"(bliki, 2004-10-21): DTO의 목적은 비싼 원격 호출에서 데이터를 옮기는 것이다. 로컬 맥락에서는 필요 없을 뿐 아니라 해롭다 — 거친 API는 쓰기 어렵고, 도메인에서 DTO로 옮기는 매핑 일이 생긴다. "나중에 분산할지 모르니" 미리 둔다는 주장도, 추측으로 원격 경계를 긋는 일이라며 받아들이지 않는다. PoEAA 기고자 Randy Stafford의 말("DTO의 비용은 상당하고 고통스럽다, 아마 ORM 다음으로")도 인용한다.\
 같은 글에서 Fowler가 인정하는 예외: 프레젠테이션 모델과 도메인 모델 사이에 큰 불일치가 있으면 화면 전용 파사드·게이트웨이를 두는 것은 가치가 있다.
 
 ```text
@@ -187,6 +187,7 @@ public MemberView memberView(long id) {                     // 응답 모델은 
 ```bash
 # 컨트롤러가 엔티티를 반환하는가 (@Entity 클래스 이름 목록과 컨트롤러 반환 타입 대조)
 grep -rl '@Entity' src/main/java | xargs -n1 basename | sed 's/.java//' > entities.txt
+shopt -s globstar   # bash: 이것을 켜야 아래의 ** 가 여러 단계 폴더에 맞는다(끄면 "No such file"로 끝난다)
 grep -rhoE 'public (ResponseEntity<)?[A-Z][A-Za-z]+' src/main/java/**/web | grep -wFf entities.txt
 # 기동 로그에 open-in-view 경고가 있는가
 grep 'spring.jpa.open-in-view is enabled by default' app.log
