@@ -110,7 +110,7 @@ bec355d7b18e77ec 7ea085b0d093021e           # SHA-256 앞 8바이트: 원본 vs 
   스크럽:    주기적으로 전부 읽어 체크섬 확인 -> 사본이 아직 멀쩡할 때 고침
 ```
 
-- 대부분 데이터는 거의 읽히지 않는다. 검사하지 않은 데이터는 비트 부패가 **모든 사본**에 퍼질 때까지 모를 수 있다(OSTEP 45.7).
+- 대부분 데이터는 거의 읽히지 않는다. 검사하지 않은 데이터는 비트 부패(bit rot — 저장해 둔 비트가 시간이 지나며 저절로 바뀌는 일)가 **모든 사본**에 퍼질 때까지 모를 수 있다(OSTEP 45.7).
 - 그래서 주기적으로 모든 블록을 읽어 체크섬을 확인한다. 흔히 매일 밤·매주 돌린다(OSTEP 45.7).
 - 현장 연구에서도 대부분의 LSE가 스크럽으로 발견되었다(OSTEP 45.1).
 - 체크섬이 있어야 스크럽이 "어느 사본이 옳은가"를 안다. md RAID 스크럽은 불일치만 알고 옳은 쪽은 모른다(32번).
@@ -136,7 +136,7 @@ bec355d7b18e77ec 7ea085b0d093021e           # SHA-256 앞 8바이트: 원본 vs 
 - btrfs는 데이터와 메타데이터를 기본으로 체크섬한다. 메타데이터는 b-트리 노드 헤더에, 데이터는 별도의 체크섬 트리에 둔다(btrfs 문서 Checksumming).
   - 기본은 crc32c다. 커널 5.5부터 xxhash·sha256·blake2b도 고를 수 있다.
   - RAID1 같은 복제 프로파일에서는 스크럽과 평소 읽기가 검증된 사본으로 손상을 자동 수리한다(btrfs 문서 Scrub).
-  - `chattr +C`(NOCOW)를 준 파일은 데이터 체크섬도 꺼진다. 이 파일은 스크럽이 데이터를 검증·수리하지 못한다. systemd는 저널 파일에, libvirt 6.6+는 스토리지 풀 디렉터리에 기본으로 `+C`를 둔다(btrfs 문서 Scrub 경고).
+  - `chattr +C`(NOCOW — 덮어쓸 때 새 자리에 쓰지 않고 제자리에 쓰게 하는 속성)를 준 파일은 데이터 체크섬도 꺼진다. 이 파일은 스크럽이 데이터를 검증·수리하지 못한다. systemd는 저널 파일에, libvirt 6.6+는 스토리지 풀 디렉터리에 기본으로 `+C`를 둔다(btrfs 문서 Scrub 경고).
 
 ### 끝에서 끝까지(end-to-end) — 앱도 확인한다
 
@@ -269,9 +269,9 @@ cat /sys/block/md0/md/mismatch_cnt                 # md 스크럽 불일치 (32�
   - 원 연구: Bairavasundaram 외, LSE(SIGMETRICS 2007)·데이터 손상(FAST 2008) — OSTEP [B+07], [B+08]로 인용
 - 파일 시스템 문서
   - Documentation/filesystems/ext4/checksums.rst — `metadata_csum`, crc32c <https://docs.kernel.org/filesystems/ext4/checksums.html>
-  - btrfs 문서 Checksumming(crc32c 기본, 5.5+ xxhash·sha256·blake2b, 6.14+ O_DIRECT 폴백)·Scrub(자동 수리, NOCOW 경고) <https://btrfs.readthedocs.io/>
+  - btrfs 문서 Checksumming(crc32c 기본, 5.5+ xxhash·sha256·blake2b, 6.14+ 데이터 체크섬이 있는 파일의 O_DIRECT 쓰기는 버퍼드로 폴백, 7.3+는 폴백 대신 버퍼를 따로 복사(bounce)해 쓴다)·Scrub(자동 수리, NOCOW 경고) <https://btrfs.readthedocs.io/>
   - md(4) SCRUBBING AND MISMATCHES <https://man7.org/linux/man-pages/man4/md.4.html>
   - chattr(1) `C` 플래그 · fs/btrfs/ioctl.c `btrfs_fileattr_set()` — NOCOW는 크기 0인 일반 파일에서만 변경 <https://raw.githubusercontent.com/torvalds/linux/master/fs/btrfs/ioctl.c>
-- PostgreSQL 18 `initdb --data-checksums`(기본 켜짐) <https://www.postgresql.org/docs/current/app-initdb.html>, 17 문서(선택 사항) <https://www.postgresql.org/docs/17/app-initdb.html>
+- PostgreSQL 18 `initdb --data-checksums`(기본 켜짐) <https://www.postgresql.org/docs/18/app-initdb.html>, 17 문서(선택 사항) <https://www.postgresql.org/docs/17/app-initdb.html>
 - Java SE `java.util.zip.CRC32C`, Node.js `crypto.createHash`
 - 로컬 재현(e2fsprogs 1.47.0, Python 3): ext4 이미지에서 데이터 블록 손상은 `debugfs cat`·`e2fsck` 모두 조용히 통과, inode 손상은 `Inode checksum does not match inode`로 감지. CRC-32·SHA-256이 1비트 변경을 검출

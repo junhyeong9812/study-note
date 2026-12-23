@@ -49,7 +49,7 @@
 
 ### 6. 항상 즉시 죽나? — 아니다
 
-- **UMIP 흉내**: `sgdt`·`sidt`·`smsw`는 UMIP가 켜진 CPU(커널이 `CR4.UMIP` 설정)에서 #GP가 나지만, 리눅스가 가로채 가짜 값을 돌려주고 프로세스를 계속 돌린다(traps.c `fixup_umip_exception`). 로컬에서 `sgdt`가 base=0xfffffffffffe0000, limit=0을 받고 살아남았다.
+- **UMIP 흉내**: `sgdt`·`sidt`·`smsw`는 UMIP가 켜진 CPU(커널이 `CR4.UMIP` 설정)에서 #GP가 나지만, 리눅스가 가로채 가짜 값을 돌려주고 프로세스를 계속 돌린다(umip.c `fixup_umip_exception`). 로컬에서 `sgdt`가 base=0xfffffffffffe0000, limit=0을 받고 살아남았다.
 - **I/O 권한 부여**: `ioperm(2)`/`iopl(2)`로 권한(`CAP_SYS_RAWIO`)을 받은 프로세스는 허락된 포트에 `in`/`out`을 쓸 수 있다. 여전히 ring 3이다.
 - 또 프로세스가 `SIGSEGV` 핸들러를 달았다면 "즉시 종료"가 아니라 핸들러가 먼저 돈다(06번).
 

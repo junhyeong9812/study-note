@@ -43,7 +43,7 @@ Kegel의 "The C10K problem"(연결 1만 개를 동시에)은 이 질문을 I/O �
   스레드 N: read(cN) ...
 ```
 
-- 코드가 가장 단순하다. 상태가 스택에 있다(27번의 manual stack management가 없다).
+- 코드가 가장 단순하다. 상태가 스택에 있다(27번의 manual stack management, 곧 다음에 이어 할 일의 상태를 손으로 싸 두는 부담이 없다).
 - 비용은 **스레드 수 = 동시 연결 수**라는 데서 나온다.
   - **메모리**: 스레드마다 사용자 스택과 커널 스택을 가진다. Kegel은 스레드당 2MB 스택이면 32비트 1GB 사용자 공간에서 512개에 가상 메모리가 바닥난다고 계산했다.
     - x86-64 리눅스의 커널 스택은 `THREAD_SIZE` = 16KB다(KASAN 없는 빌드, `arch/x86/include/asm/page_64_types.h`).
@@ -113,7 +113,7 @@ Kegel의 "The C10K problem"(연결 1만 개를 동시에)은 이 질문을 I/O �
   동기 층     : 워커 스레드 풀. 요청을 꺼내 블로킹 코드로 처리 (JDBC, 파일, 외부 API)
 ```
 
-- POSA2의 Half-Sync/Half-Async는 동기 작업과 비동기 작업을 두 층으로 나누고, 그 사이에 **큐잉 층**을 둔다.
+- POSA2의 Half-Sync/Half-Async(아래에서는 HS/HA로 줄여 쓴다)는 동기 작업과 비동기 작업을 두 층으로 나누고, 그 사이에 **큐잉 층**을 둔다.
 - 흔한 구현
   - Tomcat NIO 커넥터: 커넥터가 논블로킹으로 연결을 관리하고, 요청 처리는 워커 풀(`maxThreads` 기본 200)에 넘긴다. 연결은 `maxConnections`(NIO 기본 8192)까지 받아 둔다.
   - Netty 이벤트 루프 + 비즈니스 `EventExecutorGroup`(27번).
@@ -121,7 +121,7 @@ Kegel의 "The C10K problem"(연결 1만 개를 동시에)은 이 질문을 I/O �
   - 동기 층은 블록할 수 있으니, 너무 많이 넣으면 재운다.
   - 비동기 층은 블록할 수 없으니, 넘치면 **버린다**. 논문은 "TCP면 보낸 쪽이 결국 재전송한다"고 적는데, 이는 큐잉 층이 커널 안에 있어 ACK 전에 버리는 경우(BSD 예)다.
   - 사용자 공간 이벤트 루프가 이미 `read`한 바이트는 커널 TCP가 ACK했다. 앱이 버려도 재전송되지 않고 조용히 사라진다. 그래서 명시적으로 거절(503·연결 종료)하거나, 읽기를 멈춰 수신 버퍼·TCP 윈도로 보낸 쪽을 늦춘다.
-- 대가(LF 논문의 지적): 요청마다 큐에 넣고 빼는 동적 할당, 동기화, **스레드 간 핸드오프의 컨텍스트 스위치**가 든다. 데이터가 다른 스레드로 넘어가 CPU 캐시 친화성도 떨어진다.
+- 대가(LF 논문의 지적 — 논문은 네트워크 I/O 스레드가 준비 알림으로 요청을 받아 큐로 워커에 넘기는 이 꼴의 스레드 풀을 Half-Sync/Half-Reactive라 부른다): 요청마다 큐에 넣고 빼는 동적 할당, 동기화, **스레드 간 핸드오프의 컨텍스트 스위치**가 든다. 데이터가 다른 스레드로 넘어가 CPU 캐시 친화성도 떨어진다.
 
 ### 5. 리더/팔로워 (Leader/Followers)
 
@@ -132,8 +132,8 @@ Kegel의 "The C10K problem"(연결 1만 개를 동시에)은 이 질문을 I/O �
 ```
 
 - 여러 스레드가 핸들 집합(예: epoll)을 **번갈아** 기다리고, 이벤트를 받은 스레드가 그 일을 직접 처리한다(Schmidt 외, Leader/Followers).
-- 장점(논문): 스레드 간 핸드오프 큐가 없다. 요청 버퍼를 자기 스택에 둘 수 있어 캐시 친화적이고 동적 할당·락이 준다. 이벤트마다 컨텍스트 스위치가 필요 없다(리더 승격 때는 필요).
-- 단점(논문): 구현이 복잡하다(승격·복귀가 동시에 일어난다). 큐가 없으니 이벤트를 **버리거나 우선순위를 다시 매길 수 없다.**
+- 장점(논문): 스레드 간 핸드오프 큐가 없다. 요청 버퍼를 자기 스택에 둘 수 있어 캐시 친화적이고 동적 할당·락이 준다. 이벤트마다 컨텍스트 스위치가 필요 없다(리더 승격 때는 필요). 서버 안에 큐를 더 두지 않아 우선순위 역전(급한 요청이 덜 급한 요청 뒤에서 기다리는 일)도 줄일 수 있다.
+- 단점(논문): 구현이 복잡하다(승격·복귀가 동시에 일어난다). 드러난 큐가 없으니 이벤트를 **버리거나 우선순위를 다시 매기기 어렵다.** 논문은 우회로 서비스 등급마다 리더/팔로워 그룹을 따로 두는 길을 든다.
 - 리눅스 epoll에서는 여러 스레드가 한 epfd를 기다리고 `EPOLLONESHOT`으로 한 fd를 한 스레드만 처리하게 하는 방식이 이 패턴에 가깝다(26번). 정확한 대응은 구현마다 다르다.
 
 ### 6. Acceptor-Connector
@@ -151,7 +151,7 @@ Kegel의 "The C10K problem"(연결 1만 개를 동시에)은 이 질문을 I/O �
 | 스레드 수 | 연결 수 | 루프 수(≈코어) | 적음 | 루프 + 워커 풀 | 풀 크기 |
 | 블로킹 코드 | 자유 | 금지 | 금지 | 동기 층에서만 | 가능(처리 스레드가 곧 리더 후보) |
 | 핸드오프 큐 | 없음 | 없음 | 완료 큐 | **있음** | 없음 |
-| 대표 | 전통 Tomcat BIO, 가상 스레드 | Redis, Node, nginx, Netty | IOCP, io_uring | Tomcat NIO + 워커, Netty + 비즈니스 풀 | ACE `ACE_TP_Reactor`, TAO(LF 논문 Known Uses) |
+| 대표 | 전통 Tomcat BIO(블로킹 I/O 커넥터), 가상 스레드 | Redis, Node, nginx, Netty | IOCP, io_uring | Tomcat NIO + 워커, Netty + 비즈니스 풀 | ACE `ACE_TP_Reactor`, TAO(LF 논문 Known Uses) |
 
 ## 쓰이는 자료구조·알고리즘
 
@@ -206,6 +206,8 @@ new ServerBootstrap().group(boss, worker)
     .childHandler(initializer);                      // 블로킹 로직은 별도 EventExecutorGroup (27번)
 ```
 
+- 위 코드는 Netty 4.1의 꼴이다. 4.2에서는 `NioEventLoopGroup`이 쓰지 않는 것(deprecated)이 됐고, `new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory())`처럼 그룹에 I/O 처리기 공장을 넘긴다(4.2의 `NioEventLoopGroup` Javadoc). 옛 클래스도 아직 동작하고, 기본 스레드 수 계산(CPU×2)은 4.2에서도 같다.
+
 ### 3. 진단 명령
 
 ```bash
@@ -246,7 +248,7 @@ ss -lnt 'sport = :8080'                          # Recv-Q = accept 큐 길이 (n
 ### 2. 리액터 스레드에서 DB 호출 → 모든 연결이 동시에 느려진다
 
 - **현상**: 특정 API만이 아니라 그 서버의 **모든** 연결 지연이 같은 시각에 튄다. Netty·WebFlux·Vert.x 서비스에서 흔하다.
-- **보이는 형태**: 스레드 덤프에서 `nioEventLoopGroup-*`(Reactor Netty·WebFlux면 `reactor-http-epoll-*`·`reactor-http-nio-*`) 스레드가 JDBC·블로킹 HTTP 호출 스택에 있다. 이벤트 루프 스레드 CPU는 낮은데 지연은 높다.
+- **보이는 형태**: 스레드 덤프에서 `nioEventLoopGroup-*`(Netty 4.2의 새 그룹 `MultiThreadIoEventLoopGroup`을 쓰면 `multiThreadIoEventLoopGroup-*`. Reactor Netty·WebFlux면 `reactor-http-epoll-*`·`reactor-http-nio-*`) 스레드가 JDBC·블로킹 HTTP 호출 스택에 있다. 이벤트 루프 스레드 CPU는 낮은데 지연은 높다.
 - **원인**: 리액터 핸들러는 비선점이다. DB 응답을 기다리는 동안 그 루프에 묶인 수천 연결의 이벤트가 처리되지 않는다(27번, Reactor 논문 한계). 연결이 루프에 고정돼 있어 다른 루프로 옮겨 가지도 못한다.
 - **대처**
   - 블로킹 호출을 워커 풀로 넘긴다(HS/HA로 전환). Netty `EventExecutorGroup`, Reactor의 `Schedulers.boundedElastic()`(Javadoc: 블로킹 작업용, 스레드 수 상한 있음).
@@ -266,13 +268,13 @@ ss -lnt 'sport = :8080'                          # Recv-Q = accept 큐 길이 (n
   - HS-HA 논문이 경고한 "층 사이 흐름 제어"가 없다.
 - **대처**
   - 유계 큐 + 거절 정책(빠른 503), 또는 큐 대기 시간 한도(오래 기다린 요청은 버림).
-  - 앞단에서 동시 연결·요청 수를 제한한다(Tomcat `maxConnections`·`acceptCount`, LB).
+  - 앞단에서 동시 연결·요청 수를 제한한다(Tomcat `maxConnections`·`acceptCount`, LB(로드 밸런서)).
   - 하류별로 풀을 나눈다(bulkhead, [reliability/12-backpressure-and-load-shedding](../../reliability/12-backpressure-and-load-shedding/2-summary.md)·[reliability/28-bulkhead](../../reliability/28-bulkhead/2-summary.md)).
 
 ### 4. 스레드(또는 가상 스레드)를 늘렸더니 DB 풀이 고갈
 
 - **현상**: 처리량을 올리려고 워커를 200 → 2000으로 늘리거나 가상 스레드로 바꿨더니, 오히려 타임아웃이 는다.
-- **보이는 형태**: HikariCP `... - Connection is not available, request timed out after 30001ms (total=10, active=10, idle=0, waiting=…)`(예시, HikariCP `HikariPool` 메시지). 숫자는 실제 대기 시간이라 `connectionTimeout`과 거의 같다. 괄호 카운트는 5.x 소스에 있고 4.0.3에는 없다. DB CPU·연결 수 포화.
+- **보이는 형태**: HikariCP `... - Connection is not available, request timed out after 30001ms (total=10, active=10, idle=0, waiting=…)`(예시, HikariCP `HikariPool` 메시지). 숫자는 실제 대기 시간이라 `connectionTimeout`과 거의 같다. 괄호 카운트는 5.1.0부터 소스에 있고 5.0.1·4.0.3에는 없다(그 판들은 `…ms.`로 끝난다). DB CPU·연결 수 포화.
 - **원인**: 동시성은 올랐지만 하류 DB 풀(예: 10개)과 DB 자체 처리량은 그대로다. 대기가 앱 스레드에서 DB 풀 대기로 옮겨 갔다. 가상 스레드는 속도가 아니라 규모를 준다(JEP 444).
 - **대처**: 하류 용량에서 거꾸로 동시성 한도를 정한다(세마포어·풀 크기). 풀 대기 타임아웃을 요청 타임아웃보다 짧게 둔다.
 
@@ -282,7 +284,7 @@ ss -lnt 'sport = :8080'                          # Recv-Q = accept 큐 길이 (n
 - 연결당 스레드는 단순하지만 스레드 수 = 연결 수라서 C10K에서 한도·스케줄링 비용에 먼저 닿는다. 가상 스레드는 이 스타일을 유지하며 OS 스레드를 줄인다(속도가 아니라 규모).
 - 리액터는 준비 알림으로 여러 연결을 한 루프가 처리한다. 멀티 리액터는 연결을 루프에 고정해 코어를 쓴다. 루프에서 블로킹하면 그 루프의 모든 연결이 멈춘다.
 - 프로액터는 완료 알림을 받는다(IOCP, io_uring). Java NIO.2는 리눅스에서 epoll + 스레드 풀로 흉내 낸다.
-- 반동기/반비동기의 생명은 **큐잉 층의 흐름 제어**다. 무한 큐는 지연 폭증 후 OOM으로 끝난다. 리더/팔로워는 큐를 없애 핸드오프 비용을 줄이지만 버리기·재정렬을 못 한다.
+- 반동기/반비동기의 생명은 **큐잉 층의 흐름 제어**다. 무한 큐는 지연 폭증 후 OOM으로 끝난다. 리더/팔로워는 큐를 없애 핸드오프 비용을 줄이지만 버리기·재정렬이 어렵다.
 
 ## 관련 주제·근거
 
@@ -312,7 +314,7 @@ ss -lnt 'sport = :8080'                          # Recv-Q = accept 큐 길이 (n
   - JEP 491 Synchronize Virtual Threads without Pinning(Java 24) <https://openjdk.org/jeps/491>
   - Java SE `Executors.newFixedThreadPool` — "shared unbounded queue" <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html>
   - Apache Tomcat HTTP Connector — `maxThreads` 200, `maxConnections` NIO 8192 <https://tomcat.apache.org/tomcat-10.1-doc/config/http.html>
-  - Netty 4.1 `MultithreadEventLoopGroup`(기본 CPU×2) <https://github.com/netty/netty/blob/4.1/transport/src/main/java/io/netty/channel/MultithreadEventLoopGroup.java>
+  - Netty 4.1 `MultithreadEventLoopGroup`(기본 CPU×2) <https://github.com/netty/netty/blob/4.1/transport/src/main/java/io/netty/channel/MultithreadEventLoopGroup.java>, 4.2 `NioEventLoopGroup`(deprecated → `MultiThreadIoEventLoopGroup` + `NioIoHandler.newFactory()`) <https://github.com/netty/netty/blob/4.2/transport/src/main/java/io/netty/channel/nio/NioEventLoopGroup.java>
   - nginx `ngx_core_module` — `worker_processes`(기본 1, `auto`) <https://nginx.org/en/docs/ngx_core_module.html#worker_processes>, `accept_mutex`(기본 off) <https://nginx.org/en/docs/ngx_core_module.html#accept_mutex>, CHANGES 1.11.3(accept_mutex off 기본, EPOLLEXCLUSIVE) <https://nginx.org/en/CHANGES>, `listen ... reuseport` <https://nginx.org/en/docs/http/ngx_http_core_module.html#listen>
   - Microsoft Learn "I/O Completion Ports" — FIFO 패킷 큐, LIFO 스레드 해제, concurrency value <https://learn.microsoft.com/en-us/windows/win32/fileio/i-o-completion-ports>
   - socket(7) — `SO_REUSEPORT`(3.9)의 accept 분배 <https://man7.org/linux/man-pages/man7/socket.7.html>
@@ -321,5 +323,5 @@ ss -lnt 'sport = :8080'                          # Recv-Q = accept 큐 길이 (n
   - Reactor Netty `TcpResources`(`"reactor-" + name` 접두사)·`DefaultLoopEpoll`("epoll"), reactor-core `Schedulers.boundedElastic` Javadoc <https://github.com/reactor/reactor-netty>
   - OpenJDK `src/hotspot/share/runtime/os.hpp` — `OS_NATIVE_THREAD_CREATION_FAILED_MSG` <https://github.com/openjdk/jdk/blob/master/src/hotspot/share/runtime/os.hpp>
   - Linux `arch/x86/include/asm/page_64_types.h` — `THREAD_SIZE` <https://github.com/torvalds/linux/blob/master/arch/x86/include/asm/page_64_types.h>
-  - HikariCP `HikariPool.java` `createTimeoutException()` — `elapsedMillis(startTime)` + 풀 카운트 <https://github.com/brettwooldridge/HikariCP/blob/dev/src/main/java/com/zaxxer/hikari/pool/HikariPool.java>
+  - HikariCP `HikariPool.java` `createTimeoutException()` — `elapsedMillis(startTime)` + 풀 카운트(5.1.0부터) <https://github.com/brettwooldridge/HikariCP/blob/dev/src/main/java/com/zaxxer/hikari/pool/HikariPool.java>
 - 로컬 재현(리눅스 7.0, glibc, gcc 13.3): 유휴 스레드 1000개의 VmSize·VmRSS(기본 8MB 스택 vs 256KB 스택)

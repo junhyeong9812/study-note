@@ -149,7 +149,7 @@
 
 ### Q7
 - 스핀락 과점유면 `ps -L`의 STAT가 대부분 `R`이고, 뮤텍스 경합이면 다수가 `S`에 wchan `futex_do_wait`다.
-- 스핀락 과점유면 `/proc/<pid>/status`의 `voluntary_ctxt_switches`가 거의 오르지 않고, 뮤텍스 경합이면 빠르게 오른다.
+- 스핀락 과점유면 `/proc/<pid>/status`(작업 스레드는 `/proc/<pid>/task/<tid>/status`)의 `voluntary_ctxt_switches`가 거의 오르지 않고, 뮤텍스 경합이면 빠르게 오른다.
 - `strace -c`로 보면 스핀락 과점유는 futex 호출이 거의 없고, 뮤텍스 경합은 futex 호출이 많다.
 
 ### Q6

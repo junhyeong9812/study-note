@@ -72,7 +72,7 @@
 
 ### 7. 30초 뒤 137
 
-- 흐름: kubelet이 컨테이너 런타임을 통해 SIGTERM(또는 이미지 `STOPSIGNAL`)을 보냄 → 유예(기본 30초) → 남은 프로세스에 SIGKILL → 137(k8s Pod Lifecycle 문서).
+- 흐름: kubelet이 컨테이너 런타임을 통해 SIGTERM(또는 이미지 `STOPSIGNAL`)을 보냄 → 유예(기본 30초) → 남은 프로세스에 SIGKILL → 137(k8s Termination of Pods 문서).
 - 원인 후보
   1. **앱이 PID 1이 아니다.** `CMD` 셸 형식이라 `sh -c`가 PID 1이고, 셸이 SIGTERM을 자식에게 전하지 않을 수 있다. 확인: 컨테이너 안에서 `ps -o pid,cmd` 또는 `cat /proc/1/cmdline`.
   2. **앱이 PID 1인데 핸들러가 없다.** PID 네임스페이스의 init은 다른 프로세스가 보낸 시그널 중 핸들러를 설치한 것만 받는다. 기본 동작(종료)도 일어나지 않는다(pid_namespaces(7)). 조상 네임스페이스의 SIGKILL·SIGSTOP은 예외다. 확인: `grep SigCgt /proc/1/status`에서 비트 14(SIGTERM)가 켜져 있는지.

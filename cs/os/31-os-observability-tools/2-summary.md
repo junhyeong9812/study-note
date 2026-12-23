@@ -117,10 +117,10 @@ Netflix 글 "Linux Performance Analysis in 60,000 Milliseconds"(Gregg)의 순서
 - `strace`는 시스템 콜마다 대상을 멈춘다. 작성 환경에서 `dd bs=1 count=200000`이 0.07~0.08초에서 `strace` 아래 7.9~8.3초로 약 100배 느려졌다(예시, 시스템 콜이 극단적으로 많은 경우, 로컬 재현).
   - 필터(`-e trace=...`)와 `-c`(요약)는 **출력**만 줄인다. ptrace 정지는 추적 안 하는 시스템 콜에서도 그대로다.
   - 정지 자체를 줄이는 `--seccomp-bpf`는 `-f`와 함께, 새로 띄우는 프로세스에만 된다. `-p`로 붙인 프로세스에는 적용되지 않는다(strace(1)).
-  - 그래서 운영 프로세스에 붙일 때는 아주 짧게 붙였다 떼고, 가능하면 eBPF 계열(`perf trace`·`bpftrace`, 권한 필요)로 대신한다.
+  - 그래서 운영 프로세스에 붙일 때는 아주 짧게 붙였다 떼고, 가능하면 eBPF(커널이 먼저 검증한 작은 프로그램을 커널 안에서 돌리는 기능 — 대상을 멈추지 않고 이벤트를 모을 수 있다) 계열(`perf trace`·`bpftrace`, 권한 필요)로 대신한다.
 - `perf`는 샘플링 프로파일러다. 일정 간격으로 "지금 어디서 돌고 있나"를 찍어 세면 오래 걸리는 함수가 많이 찍힌다.
   - 비특권 사용자의 사용 범위는 `kernel.perf_event_paranoid`로 정한다. 커널 문서의 기본값은 2이고 값이 클수록 제한이 많다. 작성 환경(Ubuntu)은 4였고 비특권 `perf stat`이 "No supported events found"로 거부됐다(로컬 재현). 2보다 큰 값의 뜻은 배포판 패치의 영역이다 [?].
-- PSI(`/proc/pressure/{cpu,memory,io}`): "자원을 기다리느라 멈춘 시간 비율"을 `some`(일부 태스크가 멈춤)·`full`(비유휴 태스크가 모두 멈춤)로 보여 준다(커널 문서 psi). 포화를 직접 재는 지표다.
+- PSI(Pressure Stall Information, `/proc/pressure/{cpu,memory,io}`): "자원을 기다리느라 멈춘 시간 비율"을 `some`(일부 태스크가 멈춤)·`full`(비유휴 태스크가 모두 멈춤)로 보여 준다(커널 문서 psi). 포화를 직접 재는 지표다.
   - 단 시스템 수준 `/proc/pressure/cpu`는 `some`만 본다. 그 `full` 줄은 정의되지 않는 값이라 5.13부터 호환용으로 0으로 나온다(psi 문서, 작성 환경에서도 `full ... total=0`). cgroup의 `cpu.pressure` full은 의미가 있다.
 
 ## 쓰이는 자료구조·알고리즘

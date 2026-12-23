@@ -187,8 +187,9 @@ pipeline.addLast("codec", new HttpServerCodec());             // I/O 스레드(�
 pipeline.addLast(biz, "handler", new MyBusinessLogicHandler()); // 별도 스레드에서 실행
 ```
 
-- Netty `ChannelPipeline` Javadoc 예제가 이 방식이다. "시간이 걸리는 작업으로 I/O 스레드가 막히지 않도록" 다른 그룹을 지정하라고 한다. 로직이 완전히 비동기이거나 매우 빠르면 필요 없다고도 적는다.
+- Netty 4.1의 `ChannelPipeline` Javadoc 예제가 이 방식이다. "시간이 걸리는 작업으로 I/O 스레드가 막히지 않도록" 다른 그룹을 지정하라고 한다. 로직이 완전히 비동기이거나 매우 빠르면 필요 없다고도 적는다.
 - 같은 문서는 `DefaultEventLoopGroup`으로 넘겨도 `ChannelHandlerContext`별로는 **순서대로** 처리되므로 여전히 병목이 될 수 있다고 경고한다.
+- 4.2에서는 `EventExecutorGroup`을 받는 `addLast`·`addFirst` 등이 쓰지 않는 것(deprecated)이 됐고, Javadoc의 이 예제와 경고도 빠졌다(4.2의 `ChannelPipeline`: "@deprecated use addLast(String, ChannelHandler)"). 4.2로 올리면 위 코드의 `addLast(biz, …)` 줄에 deprecated 경고가 뜬다.
 - 이벤트 루프 스레드에서 자기 자신의 결과를 블로킹으로 기다리면 Netty는 `BlockingOperationException`을 던진다. 교착에 빠질 가능성이 크기 때문이다(Netty 소스 Javadoc).
 
 ### 4. 진단 명령
@@ -212,17 +213,17 @@ redis-cli SLOWLOG GET 10
 
 ### 1. 이벤트 루프에서 블로킹 호출 → 모든 요청이 동시에 늦어진다
 
-- **현상**: 특정 API 하나가 느린 게 아니라, 그 순간 처리 중이던 **모든** 요청의 지연이 한꺼번에 튄다. 헬스 체크도 늦어져 LB가 인스턴스를 빼기도 한다.
+- **현상**: 특정 API 하나가 느린 게 아니라, 그 순간 처리 중이던 **모든** 요청의 지연이 한꺼번에 튄다. 헬스 체크도 늦어져 LB(로드 밸런서)가 인스턴스를 빼기도 한다.
 - **보이는 형태**
   - 지연 그래프에 모든 엔드포인트가 같은 시각에 스파이크.
   - Node: `monitorEventLoopDelay` 최댓값이 튄다(재현에서 500ms 차단 → 514ms).
   - `top -H`에서 루프 스레드 하나만 100%, 나머지는 한가하다.
-  - Netty: `nioEventLoopGroup-*`·`epollEventLoopGroup-*` 스레드 덤프가 JDBC·HTTP 클라이언트 호출 스택에 있다.
+  - Netty: `nioEventLoopGroup-*`·`epollEventLoopGroup-*` 스레드 덤프가 JDBC·HTTP 클라이언트 호출 스택에 있다. 스레드 이름은 그룹 클래스 이름에서 나온다 — 4.2의 새 그룹 `MultiThreadIoEventLoopGroup`을 쓰면 `multiThreadIoEventLoopGroup-*`다(`DefaultThreadFactory.toPoolName`).
 - **원인**: 핸들러가 동기 파일 I/O, 블로킹 DB·HTTP 호출, 큰 CPU 작업을 했다. 이벤트 루프는 비선점이라 그동안 다른 이벤트를 하나도 처리하지 못한다(Reactor 논문 한계, OSTEP 33.5).
 - **대처**
   - 블로킹 일은 별도 풀로 넘긴다(libuv 스레드 풀, `worker_threads`, Netty `EventExecutorGroup`).
   - 이벤트 루프 지연을 지표로 수집하고 경보를 건다.
-  - 드라이버 선택: 비동기 드라이버가 없으면 전용 풀 + 유계 큐로 격리한다(36번).
+  - 드라이버 선택: 비동기 드라이버가 없으면 전용 풀 + 유계 큐(길이에 상한을 둔 큐)로 격리한다(36번).
 
 ### 2. libuv 스레드 풀 고갈 → 파일·DNS가 이유 없이 느리다
 
@@ -283,6 +284,7 @@ redis-cli SLOWLOG GET 10
   - Node.js timers — "precisely delay"를 보장하지 않음 <https://nodejs.org/api/timers.html>
   - Node.js dns — `dns.lookup`은 스레드 풀의 동기 `getaddrinfo` <https://nodejs.org/api/dns.html>
   - Netty 4.1 `ChannelPipeline` Javadoc(EventExecutorGroup 예제·순서 경고), `BlockingOperationException` <https://github.com/netty/netty/blob/4.1/transport/src/main/java/io/netty/channel/ChannelPipeline.java>
+  - Netty 4.2 `ChannelPipeline`(`EventExecutorGroup`을 받는 메서드 deprecated), `NioEventLoopGroup`(deprecated → `MultiThreadIoEventLoopGroup`), `DefaultThreadFactory.toPoolName` <https://github.com/netty/netty/blob/4.2/transport/src/main/java/io/netty/channel/ChannelPipeline.java>
   - Redis latency 문서 — 대부분 단일 스레드, `KEYS`는 흔한 지연 원인 <https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/>
   - Redis `src/ae.c` — 시간 이벤트 O(N) 주석, epoll/kqueue/evport/select 백엔드 선택 <https://github.com/redis/redis/blob/unstable/src/ae.c>
   - Redis `redis.conf`(`rename-command`), ACL 문서(`-@dangerous`), `src/commands/keys.json`(`acl_categories`: KEYSPACE, DANGEROUS) <https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/>

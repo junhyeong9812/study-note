@@ -163,7 +163,7 @@ pthread_mutex_unlock(&m);
 ## 쓰이는 자료구조·알고리즘
 
 - **대기 큐(wait set)** — 조건마다 잠든 스레드의 목록이다. Java `Object`의 wait set은 이름대로 "집합"이라 깨우는 순서를 약속하지 않는다(`notify`는 임의 선택). [data-structure/04-queue-deque](../../data-structure/04-queue-deque/2-summary.md)
-- **원형 버퍼(bounded buffer)** — 생산자/소비자의 공유 버퍼다. `fill_ptr = (fill_ptr + 1) % MAX`(OSTEP 그림 30.13), `ArrayBlockingQueue`의 `putIndex`·`takeIndex`가 끝에서 0으로 돌아간다(OpenJDK 소스).
+- **원형 버퍼** — 생산자/소비자의 공유 버퍼(bounded buffer, 크기가 정해진 버퍼)를 배열 하나로 만든 것이다. `fill_ptr = (fill_ptr + 1) % MAX`(OSTEP 그림 30.13), `ArrayBlockingQueue`의 `putIndex`·`takeIndex`가 끝에서 0으로 돌아간다(OpenJDK 소스).
 - **술어 재검사 루프** — "깨어남 → 락 다시 잡음 → 술어 확인 → 거짓이면 다시 대기". 조건 변수 사용의 기본 알고리즘이다.
 - **futex 해시 버킷** — glibc 조건 변수도 결국 futex word 주소로 커널 대기 큐를 찾는다(16번).
 
@@ -309,7 +309,7 @@ strace -f -tt -e trace=futex -p <pid>
   - OSTEP 부록 D "Monitors (Deprecated)" <https://pages.cs.wisc.edu/~remzi/OSTEP/threads-monitors.pdf>
   - C.A.R. Hoare, "Monitors: An Operating System Structuring Concept", CACM 17(10), 1974 · B. Lampson, D. Redell, "Experience with Processes and Monitors in Mesa", CACM 1980 (OSTEP 참고문헌 경유, 원문 미열람)
 - POSIX.1-2024
-  - `pthread_cond_wait` — 원자적 해제, spurious wakeup "may occur", 기본 시계 `CLOCK_REALTIME`, 락 없이 호출 시 에러 또는 UB <https://pubs.opengroup.org/onlinepubs/9799919799/functions/pthread_cond_wait.html>
+  - `pthread_cond_wait` — 원자적 해제, spurious wakeup "may occur", 기본 시계 `CLOCK_REALTIME`, 락 없이 호출 시 에러 또는 정의되지 않은 동작 <https://pubs.opengroup.org/onlinepubs/9799919799/functions/pthread_cond_wait.html>
   - `pthread_cond_signal` — "적어도 하나", 대기자 없으면 효과 없음, RATIONALE "Multiple Awakenings" <https://pubs.opengroup.org/onlinepubs/9799919799/functions/pthread_cond_signal.html>
 - Java
   - JLS §17.1 Synchronization, §17.2 Wait Sets and Notification <https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html>

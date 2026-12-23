@@ -192,7 +192,7 @@ cat /proc/<pid>/oom_score /proc/<pid>/oom_score_adj
 jcmd <pid> VM.native_memory summary
 ```
 
-- NMT는 JVM이 아는 native 영역(힙, class/metaspace, thread, code, GC 등)을 나눠 보여 준다(Oracle `java`·`jcmd` 문서). JVM 밖 라이브러리의 `malloc`은 NMT에 안 잡힌다. RSS와 NMT 합계의 차이가 그 몫이다.
+- NMT(Native Memory Tracking — JVM이 스스로 쓴 native 메모리를 영역별로 세는 기능)는 JVM이 아는 native 영역(힙, class/metaspace, thread, code, GC 등)을 나눠 보여 준다(Oracle `java`·`jcmd` 문서). JVM 밖 라이브러리의 `malloc`은 NMT에 안 잡힌다. RSS와 NMT 합계의 차이가 그 몫이다.
 
 ### 3. 한도를 설계한다
 

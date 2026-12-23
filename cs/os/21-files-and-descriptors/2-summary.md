@@ -96,11 +96,11 @@ parent offset of a after child lseek(6): 6       # fork한 자식이 옮긴 오�
 ```
 
 - 마지막 fd가 닫히면 OFD가 해제된다. 그 파일이 이미 `unlink`된 상태였다면 이때 파일이 삭제된다(close(2)).
-  - 단 fd만 OFD를 잡는 것은 아니다. `mmap` 매핑은 fd를 닫아도 살아 있고(mmap(2)), 매핑이 풀릴 때(`munmap`·프로세스 종료)까지 파일을 붙잡는다. 이런 파일은 `lsof`에서 FD 열이 번호 대신 `mem`으로 보이고, 지워진 매핑이면 `DEL` 표시가 붙는다(lsof(8)).
+  - 단 fd만 OFD를 잡는 것은 아니다. `mmap` 매핑은 fd를 닫아도 살아 있고(mmap(2)), 매핑이 풀릴 때(`munmap`·프로세스 종료)까지 파일을 붙잡는다. 이런 파일은 `lsof`에서 FD 열이 번호 대신 `mem`으로 보이고, 지운 파일의 매핑이면 그 열이 `mem` 대신 `DEL`로 보인다(lsof(8)).
 - **close 성공 ≠ 디스크 기록**. 커널은 버퍼 캐시로 쓰기를 미룬다. 파일 시스템은 보통 close 때 버퍼를 비우지 않는다. 디스크까지 보장하려면 `fsync`(24번)를 쓴다(close(2) NOTES).
 - close의 반환값은 확인한다. 앞선 `write`의 오류가 마지막 close에서야 보고될 수 있다. NFS·디스크 쿼터에서 특히 그렇다(close(2)).
 - 그러나 **close를 재시도하지 않는다**. 리눅스는 close 초반에 fd를 먼저 풀어 준다. 오류는 그 뒤 단계에서 난다. 재시도하면 다른 스레드가 새로 받은 같은 번호를 닫을 수 있다(close(2)).
-  - `EINTR`도 리눅스에서는 fd가 이미 닫힌 상태다. POSIX.1-2008은 이때 fd 상태를 unspecified로 두었다. man-pages 6.19는 POSIX.1-2024가 HP-UX 방식(`EINTR`이면 fd가 열린 채 남음)을 표준화해 리눅스가 비준수가 되었고, 리눅스는 바꿀 계획이 없다고 적는다(close(2), man7.org).
+  - `EINTR`도 리눅스에서는 fd가 이미 닫힌 상태다. POSIX.1-2008은 이때 fd 상태를 정하지 않았다(unspecified). man-pages 6.19는 POSIX.1-2024가 HP-UX 방식(`EINTR`이면 fd가 열린 채 남음)을 표준화해 리눅스가 비준수가 되었고, 리눅스는 바꿀 계획이 없다고 적는다(close(2), man7.org).
 
 ### 이름 · 하드 링크 · 심볼릭 링크 · unlink
 
@@ -116,7 +116,7 @@ parent offset of a after child lseek(6): 6       # fork한 자식이 옮긴 오�
   - 로컬 재현: `link("f.txt","g.txt")` 뒤 `st_nlink`가 2였다(예시, 리눅스 7.0).
   - 디렉터리에는 보통 만들 수 없다(순환 방지). 다른 파일 시스템에도 만들 수 없다. inode 번호는 파일 시스템 안에서만 고유하다(OSTEP 39.15).
 - **심볼릭 링크**: 경로 문자열을 내용으로 가진 별도 파일이다. 가리키는 대상이 지워지면 끊긴 링크(dangling)가 된다(OSTEP 39.15).
-- **unlink**: 이름 하나를 지운다. 마지막 이름이고 아무도 열고 있지 않을 때만 파일이 삭제되고 공간이 돌아온다. 누가 열고 있으면 마지막 fd가 닫힐 때까지 파일이 남는다(unlink(2)). 그래서 `rm`이 쓰는 시스템 콜이 `unlink` 계열이다. GNU coreutils `rm`은 `unlinkat(2)`를 부르므로 strace는 `-e trace=unlink,unlinkat`으로 잡는다(로컬 재현, coreutils 9.4: `unlinkat(AT_FDCWD, "zz", 0) = 0`).
+- **unlink**: 이름 하나를 지운다. 마지막 이름이고 아무도 열고 있지 않을 때만 파일이 삭제되고 공간이 돌아온다. 누가 열고 있으면 마지막 fd가 닫힐 때까지 파일이 남는다(unlink(2)). `rm`이 부르는 시스템 콜이 바로 이 `unlink` 계열이다. GNU coreutils `rm`은 `unlinkat(2)`를 부르므로 strace는 `-e trace=unlink,unlinkat`으로 잡는다(로컬 재현, coreutils 9.4: `unlinkat(AT_FDCWD, "zz", 0) = 0`).
 - `rename`: 이름을 바꾼다. 다른 하드 링크와 열린 fd에는 영향이 없다(rename(2)). 크래시 원자성은 24번에서 다룬다.
 
 ### 열린 채 지운 파일 — 공간이 안 돌아오는 이유
@@ -289,6 +289,6 @@ ulimit -n                                 # 현재 셸의 soft 한도
   - Documentation/filesystems/vfs.rst — dentry·inode·file 객체
 - 교재
   - OSTEP 39장 "Interlude: Files and Directories" — 39.5~39.6 open file table·fork/dup 공유, 39.14~39.15 하드·심볼릭 링크 <https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf>
-  - CS:APP 3판 10장 "System-Level I/O" — 파일 공유·I/O 리다이렉션 절(절 번호 [?])
+  - CS:APP 3판 10장 "System-Level I/O" — 10.8 "Sharing Files"·10.9 "I/O Redirection" (3판 서문 PDF의 목차로 확인 <http://csapp.cs.cmu.edu/3e/pieces/preface3e.pdf>)
 - write(2) BUGS — 공유 OFD의 오프셋 갱신 원자성은 리눅스 3.14부터 <https://man7.org/linux/man-pages/man2/write.2.html>
 - 로컬 재현(리눅스 7.0, glibc/gcc 13.3): 공유 OFD vs 따로 open 동시 쓰기, fd 번호·dup/fork 오프셋 공유·링크 수·열린 채 unlink·`EMFILE`(C), 열린 채 `rm` 후 `df`·`lsof +L1`, Java 21·Node 18의 `EMFILE` 메시지

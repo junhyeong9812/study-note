@@ -31,7 +31,7 @@
 커널 안에도 같은 구조가 한 번 더 있다. 물리 페이지를 나누는 **buddy 할당자**와, 커널 객체를 나누는 **slab 할당자**다.
 
 실무 예:
-- 자바 서버에서 큰 요청을 처리한 뒤 힙 사용량은 줄었는데 프로세스 RSS가 안 줄어든다.
+- 자바 서버에서 큰 요청을 처리한 뒤 힙 사용량은 줄었는데 프로세스 RSS(프로세스가 지금 물리 메모리에 올려 둔 양)가 안 줄어든다.
 - C 서비스가 가끔 `free(): double free detected in tcache 2`를 찍고 죽는다(exit 134).
 - 커널 로그에 `page allocation failure: order:4`가 찍힌다. 빈 메모리 총량은 넉넉한데도 그렇다.
 
@@ -136,7 +136,7 @@ glibc는 목록 하나가 아니라 **크기별 여러 목록(bin)**을 쓴다(m
 - **외부 단편화**: 빈 공간이 잘게 흩어져 큰 요청을 못 채운다.
 - **내부 단편화**: 정렬·크기 등급 때문에 청크 안쪽이 남는다.
 
-RSS가 안 줄어드는 이유는 외부 단편화의 사용자 공간 판이다.
+RSS가 안 줄어드는 것은 외부 단편화가 사용자 공간에서 나타난 모습이다.
 
 ```text
   brk 힙은 "끝(top)"에서만 줄일 수 있다
@@ -286,7 +286,7 @@ freed by thread T0 here: ...  exit=1
 ```
 
 - glibc는 알아챈 힙 손상을 `malloc_printerr`로 알리고 `abort`한다(malloc/malloc.c). 메시지 종류: `double free detected in tcache 2`, `double free or corruption (fasttop)`, `(top)`, `(out)`, `(!prev)` 등.
-- **알아채지 못한** 손상은 조용히 지나간다. 한참 뒤 무관한 `malloc` 안에서 SIGSEGV로 터질 수 있다. 그래서 테스트·CI에서 AddressSanitizer를 켠다.
+- **알아채지 못한** 손상은 조용히 지나간다. 한참 뒤 무관한 `malloc` 안에서 SIGSEGV로 터질 수 있다. 그래서 테스트·CI에서 AddressSanitizer(ASan — 컴파일할 때 `-fsanitize=address`로 메모리 접근마다 검사 코드를 넣어, 해제된 메모리를 읽고 쓰는 것 같은 잘못된 접근을 그 자리에서 멈추고 알리는 도구)를 켠다.
 
 ## 장애 시나리오와 대처
 
@@ -303,7 +303,7 @@ freed by thread T0 here: ...  exit=1
 - **대처**
   - `MALLOC_ARENA_MAX`를 2~4 정도로 줄여 본다(값은 예시 — 측정하며 정한다).
   - 긴 수명 객체와 짧은 수명 객체를 다른 풀·arena로 나눈다. 원고 §11의 "다이나믹 힙"이 이 발상이다.
-  - 주기적으로 `malloc_trim(0)`을 부르거나, jemalloc·tcmalloc으로 바꿔 비교한다.
+  - 주기적으로 `malloc_trim(0)`을 부르거나, jemalloc·tcmalloc 같은 다른 할당자로 바꿔 비교한다.
   - 새는 게 아닌지(누수) 먼저 확인한다. 단편화는 일정 수준에서 멈추고, 누수는 계속 오른다.
 
 ### 2. double free → `SIGABRT`(exit 134)

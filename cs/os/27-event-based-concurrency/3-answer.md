@@ -82,7 +82,7 @@
 ### 9. Netty 전체 지연 스파이크
 
 - 스레드 덤프에서 `nioEventLoopGroup-*`/`epollEventLoopGroup-*` 스레드를 본다. JDBC 쿼리, 블로킹 HTTP 클라이언트, `Thread.sleep`, 큰 직렬화 같은 스택이 있으면 원인이다. 그 루프에 묶인 모든 채널이 같이 멈춘다.
-- 고치기: 블로킹 핸들러를 별도 `EventExecutorGroup`에 붙인다.
+- 고치기: 블로킹 핸들러를 별도 `EventExecutorGroup`에 붙인다(4.1의 Javadoc이 보이는 방식 — 4.2에서는 이 `addLast` 오버로드가 deprecated다).
 
 ```java
 pipeline.addLast(new DefaultEventExecutorGroup(16), "handler", new MyBusinessLogicHandler());

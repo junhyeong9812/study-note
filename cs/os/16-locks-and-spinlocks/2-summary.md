@@ -23,7 +23,7 @@
 
 실무 예:
 - 락을 잘못 고르면 CPU 사용률은 100%인데 처리량은 늘지 않는다(스핀락 과점유).
-- 24코어 머신에서 스레드를 4개에서 24개로 늘렸더니 오히려 느려진다(락 경합에 의한 처리량 역전, 아래 장애 2의 예시).
+- 24코어 머신에서 스레드를 4개에서 24개로 늘렸더니 오히려 느려진다(락 경합으로 처리량이 역전된다, 아래 장애 2의 예시).
 - glibc의 `pthread_mutex_lock`은 경합이 있을 때 **futex**로 잠든다(아래 로컬 재현). Java 스레드가 락을 기다리는 프로그램도 strace에 futex 호출이 잔뜩 보였다(로컬 재현, JDK 21).
 
 ## 동작·원리
@@ -147,7 +147,7 @@ void unlock(void) { __atomic_store_n(&flag, 0, __ATOMIC_RELEASE); }
   - glibc 기본 뮤텍스도 원자 명령으로 한 번 시도한 뒤 느린 경로로 간다. 여러 번 도는 것은 `PTHREAD_MUTEX_ADAPTIVE_NP` 유형이다. 지수 백오프로 정해진 횟수만큼 돈 뒤 잠든다(glibc `nptl/pthread_mutex_lock.c`).
 - 리눅스 **커널** mutex도 같은 발상이다(docs.kernel.org locking/mutex-design).
   - fastpath: `cmpxchg`로 주인 필드를 바꿔 본다.
-  - midpath(낙관적 스핀): 락 주인이 **CPU에서 실행 중**이면 곧 풀 것이라 보고 돈다. 스피너들은 MCS 락으로 줄을 세운다.
+  - midpath(낙관적 스핀): 락 주인이 **CPU에서 실행 중**이면 곧 풀 것이라 보고 돈다. 스피너(돌며 기다리는 스레드)들은 MCS 락(대기자를 연결 리스트로 줄 세우는 스핀락, 아래 「쓰이는 자료구조·알고리즘」)으로 줄을 세운다.
   - slowpath: 대기 큐에 들어가 잔다.
 
 ### 6. 로컬 재현 — 경합이 있어야 futex가 불린다
@@ -220,13 +220,14 @@ strace -f -c -e trace=futex -p <pid>        # Ctrl-C로 요약
 ps -L -o pid,lwp,stat,pcpu,wchan:20,comm -p <pid>
 
 # 자발적/비자발적 문맥 전환 누계 (락 대기로 잠들면 voluntary가 오른다)
-grep ctxt /proc/<pid>/status
+grep ctxt /proc/<pid>/task/<tid>/status      # 스레드마다 본다. /proc/<pid>/status는 <pid> 태스크 하나(메인 스레드)의 값뿐이다
 pidstat -w -t -p <pid> 1
 
 # Java: 누가 어떤 락을 기다리나
 jstack <pid> | grep -A3 'BLOCKED\|parking to wait'
 ```
 
+- `wchan`은 스레드가 잠들어 있는 커널 함수의 이름이다(ps(1)).
 - 스핀락 과점유는 반대로 보인다. `%CPU`는 높은데 voluntary 전환이 거의 없다.
 - `perf`는 이 환경에서 막혀 있어(`perf_event_paranoid=4`) 재현하지 못했다. 권한이 있으면 `perf top`에서 락 함수 비중을 본다.
 
@@ -237,7 +238,7 @@ jstack <pid> | grep -A3 'BLOCKED\|parking to wait'
 - **현상**: CPU 사용률이 치솟는데 처리량은 늘지 않는다. 한 CPU·과밀 환경에서 특히 심하다.
 - **보이는 형태**
   - `top`에서 해당 프로세스 `%CPU`가 스레드 수 × 100%에 가깝다. `ps -L`의 STAT가 `R`이다.
-  - `/proc/<pid>/status`의 `voluntary_ctxt_switches`는 거의 안 오르고 `nonvoluntary`만 오른다.
+  - 도는 스레드의 `/proc/<pid>/task/<tid>/status`에서 `voluntary_ctxt_switches`는 거의 안 오르고 `nonvoluntary`만 오른다(`/proc/<pid>/status`는 메인 스레드 하나의 값이다).
   - 로컬 재현(예시, 리눅스 7.0): 4스레드를 CPU 하나에 묶고(`taskset -c 0`) 임계 구역을 길게 했더니, test-and-set 스핀락 1.15초 대 pthread_mutex 0.48초였다.
 - **원인**: 락 주인이 임계 구역 도중 선점된다. 나머지 스레드가 타임 슬라이스를 통째로 돈다(OSTEP 28.8, pthread_spin_init(3) NOTES).
 - **대처**
@@ -264,7 +265,7 @@ jstack <pid> | grep -A3 'BLOCKED\|parking to wait'
   - 대신 락 변수의 캐시 라인이 코어 사이를 오가는 비용이 커진다(cacheline bouncing, mutex-design 문서).
   - 스핀락은 여기에 헛도는 CPU까지 더해진다.
 - **대처**
-  - 공유 지점 자체를 없앤다. 스레드별 카운터 후 합산, `LongAdder`, 샤딩한다.
+  - 공유 지점 자체를 없앤다. 스레드별 카운터로 세어 나중에 합치거나, `LongAdder`를 쓰거나, 샤딩한다(데이터를 여러 조각으로 나눠 조각마다 따로 잠근다).
   - 임계 구역에서 불필요한 일을 뺀다.
   - 원자 변수 하나로 끝나는 갱신은 락 대신 원자 명령을 쓴다(같은 재현에서 4스레드 `fetch_add`는 0.08초, mutex는 0.44초였다, 스레드당 100만 회).
 
@@ -314,6 +315,7 @@ jstack <pid> | grep -A3 'BLOCKED\|parking to wait'
   - futex(2) — futex word 32비트·4바이트 정렬, 비교+블록의 원자성, `FUTEX_PRIVATE_FLAG`(2.6.22+) <https://man7.org/linux/man-pages/man2/futex.2.html>
   - FUTEX_WAIT(2const) — `EAGAIN`, lost wake-up 방지 목적 · FUTEX_WAKE(2const) — 깨울 대상 보장 없음 <https://man7.org/linux/man-pages/man2/FUTEX_WAIT.2const.html>
   - pthread_spin_init(3) NOTES — 유저 공간 스핀락의 제약 <https://man7.org/linux/man-pages/man3/pthread_spin_init.3.html>
+  - `fs/proc/array.c` `task_context_switch_counts()` — `/proc/<pid>/status`의 ctxt 값은 그 태스크 하나의 `nvcsw`·`nivcsw` <https://github.com/torvalds/linux/blob/master/fs/proc/array.c>
   - docs.kernel.org locking/mutex-design — fastpath·midpath(낙관적 스핀, MCS)·slowpath <https://docs.kernel.org/locking/mutex-design.html>
   - kernel/locking/qspinlock.c — MCS 기반 queued spinlock <https://github.com/torvalds/linux/blob/master/kernel/locking/qspinlock.c>
   - glibc `sysdeps/nptl/lowlevellock.h`(상태 0/1/>1), `nptl/lowlevellock.c` `__lll_lock_wait`, `nptl/pthread_mutex_lock.c`(ADAPTIVE 스핀) <https://sourceware.org/git/?p=glibc.git;a=blob;f=nptl/lowlevellock.c>
