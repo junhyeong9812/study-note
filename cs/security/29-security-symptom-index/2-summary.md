@@ -34,7 +34,7 @@
       1~8절                                       9절
 ```
 
-- (가)는 가용성 문제로 보인다. 급하게 "보호를 끄는" 처방을 쓰면 (나)를 만든다(장애 시나리오 1~3).
+- (가)는 가용성 문제로 보인다. 급하게 "보호를 끄는" 처방을 쓰면 (나)를 만든다(장애 시나리오 2·3).
 - (나)는 증상이 없다는 것이 증상이다. 지표·로그에 "거부가 0건"인 구간을 찾는다.
 
   - *역색인*: "leaf → 증상" 목록을 "증상 → leaf" 목록으로 뒤집은 것([data-structure/32-inverted-index](../../data-structure/32-inverted-index/2-summary.md)).
@@ -157,7 +157,7 @@ catch (Exception e) {
 | 키 교체 배포 직후 `AEADBadTagException`·서명 `401`·외부 API 인증 오류 폭증 | 키 버전 없이 회전 — "새 키로 쓰기 + 옛 키로 읽기"를 동시에 못 함 | 실패 데이터·토큰의 키 버전 필드가 있나 | [09 장애 2](../09-randomness-and-key-management/2-summary.md) · [03 장애 4](../03-symmetric-encryption-and-aead/2-summary.md) |
 | `openssl dgst -verify` → `Verification failure`, 파일 배포 검증 실패 | 파일 변조, 다른 키의 서명, 전송 중 변환(줄 끝 변환 등) | 파일 digest를 다른 신뢰 경로의 값과 대조 | [06](../06-public-key-and-signatures/2-summary.md) 실험 · [04 장애 3](../04-hash-functions-and-digests/2-summary.md) |
 
-- 반대 방향이 더 위험하다. **서명이 틀렸는데 통과**하는 것은 증상이 없다. 9절 표의 "`alg: none`·HS/RS 혼동 수락", "검증 생략"을 본다.
+- 반대 방향이 더 위험하다. **서명이 틀렸는데 통과**하는 것은 증상이 없다. 9절 표의 "`alg: none`·HS/RS 혼동 수락"과 그 표 아래에 적은 서명 검증 생략([06 장애 1](../06-public-key-and-signatures/2-summary.md))을 본다.
 - 한 출처가 같은 메시지에 태그만 조금씩 바꾼 요청을 대량으로 보내는 `401` 묶음은 타이밍 공격 시도일 수 있다([05 장애 1](../05-mac-and-hmac/2-summary.md)).
 
 ### 3. `kid not found` — 키 맵에 그 키가 없다
@@ -198,6 +198,7 @@ catch (Exception e) {
 | Network 탭 `OPTIONS` `405`/`404`, 본 요청은 안 나감 | 프레임워크가 `OPTIONS`를 처리 못 함, 보안 필터가 preflight를 막음(인증 요구 → 401) | `curl -i -X OPTIONS -H 'Origin: …' -H 'Access-Control-Request-Method: PUT'` | [21 장애 2](../21-same-origin-and-cors/2-summary.md) |
 | 로그인했는데 교차 출처 API가 비인증 처리 | `credentials: 'include'` 누락, 서버 `ACAO: *`, 쿠키 `SameSite` | 요청 헤더에 `Cookie`가 있나, 응답에 `Access-Control-Allow-Credentials: true`·정확한 출처가 있나 | [21 장애 3](../21-same-origin-and-cors/2-summary.md) · [11](../11-sessions-and-cookie-security/2-summary.md) |
 
+- 위 그림의 `ACAO`는 `Access-Control-Allow-Origin`, `ACAC`는 `Access-Control-Allow-Credentials` 헤더를 줄여 쓴 것이다.
 - CORS 에러를 없애려고 "요청 `Origin`을 그대로 반사"하면 증상은 사라지고 [21 장애 4](../21-same-origin-and-cors/2-summary.md)가 생긴다(아래 장애 시나리오 2).
 - 단순 요청에서 CORS는 응답 **읽기**만 막는다(preflight가 실패하면 본 요청을 아예 안 보낸다). CSRF를 막지 않는다([21 장애 5](../21-same-origin-and-cors/2-summary.md)).
 
@@ -279,7 +280,7 @@ TLS alert와 인증서 오류의 표는 [network/52-network-symptom-index](../..
 | 저장 데이터의 nonce 필드에 중복 | GCM nonce 재사용 | 키별 nonce 중복 검사 배치 | [03 장애 2](../03-symmetric-encryption-and-aead/2-summary.md) |
 | 로그 저장소·에러 트래커에서 토큰·카드번호·이메일 발견 | 바디 통째 로깅, 예외 메시지에 PII | 로그에 토큰·카드 패턴 `grep` | [26 장애 2](../26-security-logging-and-audit/2-summary.md) · [27 장애 1·2](../27-pii-classification-masking-retention/2-summary.md) |
 | 침해 조사에 필요한 기록이 없다 | 감사 사건을 앱 로그에만, 보존 기한 경과 | 감사 사건 목록과 보존 기한 | [26 장애 1·4](../26-security-logging-and-audit/2-summary.md) |
-| 공식 버전·패치가 있었는데 그 경로로 침해 | 미패치 구성 요소·자산 목록 공백 | SBOM으로 그 구성 요소가 어디 있나 | [25 장애 1](../25-supply-chain-security/2-summary.md) |
+| 공식 버전·패치가 있었는데 그 경로로 침해 | 미패치 구성 요소·자산 목록 공백 | SBOM(소프트웨어 구성 요소 목록)으로 그 구성 요소가 어디 있나 | [25 장애 1](../25-supply-chain-security/2-summary.md) |
 
 - 이 표의 증상은 대시보드의 에러율에 나타나지 않는다. **거부 수가 0으로 떨어진 구간**, **검증 실패 수 지표가 아예 없는 경로**를 찾는 것이 탐지 방법이다([06 장애 1](../06-public-key-and-signatures/2-summary.md): 검증 실패 횟수를 지표로 남긴다).
 
@@ -360,7 +361,7 @@ catch (Exception e) {
 - `JwtValidationException`은 `BadJwtException`의 하위 클래스다(Spring Security `org.springframework.security.oauth2.jwt`). 그래서 catch 순서를 하위 클래스부터 둔다.
 - JWKS 페치 실패는 `BadJwtException`이 아닌 `JwtException`이라 위 두 catch에 걸리지 않는다(3절). 그 사유도 세려면 `JwtException` catch를 하나 더 둔다.
 - 메시지 문자열로 분류하는 것은 라이브러리 판이 바뀌면 깨진다. 판을 올릴 때 이 분류 테스트를 같이 돌린다(문구 예는 0-1절의 Nimbus 9.40).
-- `meter`는 Micrometer `MeterRegistry` 같은 지표 수집기다. 사유 태그는 고정된 몇 값으로만 둔다(토큰·사용자 ID를 태그로 넣지 않는다 — 카디널리티와 PII, [27](../27-pii-classification-masking-retention/2-summary.md)).
+- `meter`는 Micrometer `MeterRegistry` 같은 지표 수집기다. 사유 태그는 고정된 몇 값으로만 둔다(토큰·사용자 ID를 태그로 넣지 않는다 — 카디널리티(태그 값의 가짓수가 늘어 지표 저장소가 부푸는 문제)와 PII, [27](../27-pii-classification-masking-retention/2-summary.md)).
 
 ### 3. 시각을 겹쳐 본다
 
