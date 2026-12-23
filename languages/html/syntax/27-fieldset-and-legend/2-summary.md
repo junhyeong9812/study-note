@@ -529,7 +529,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The fieldset element」](https://html.spec.whatwg.org/multipage/form-elements.html#the-fieldset-element)(★ `disabled` 가 **첫 `legend` 자식의 자손을 빼고** 퍼진다 · 「비활성 fieldset」의 정의), [「The legend element」](https://html.spec.whatwg.org/multipage/form-elements.html#the-legend-element), [「Enabling and disabling form controls」](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#enabling-and-disabling-form-controls:-the-disabled-attribute)(★ 「폼 컨트롤이 **disabled** 인 조건」 · 비활성 컨트롤은 사용자 상호작용 작업의 `click` 을 **디스패치하지 않는다**), [「Constructing the entry list」](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#constructing-the-form-data-set), [`click()`](https://html.spec.whatwg.org/multipage/interaction.html#dom-click), 그리고 [HTML-AAM](https://w3c.github.io/html-aam/) 의 「4.1.5 fieldset 의 이름 계산」·`fieldset`/`legend` 역할 줄. **명세 본문은 2026-09-26 에 받아 해당 절을 직접 읽었다.**
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 클릭은 **CDP 의 진짜 마우스**다. 하네스는 [25번 주제](../25-label-association/3-answer.md)의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 클릭은 **CDP 의 진짜 마우스**다. 하네스는 25번 주제(`25-label-association/3-answer.md`)의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. `fieldset[disabled]` 는 명세의 브라우저 지원 표에 「Chrome 20+」로 적힌 오래된 표면이다(이 문서는 그 시점을 재지 않았다).
 **선행** — [25번 주제](../25-label-association/2-summary.md)(칸 **하나**의 이름) · [24번 주제](../24-input-types-choice-special/2-summary.md)(`disabled` 는 안 실린다 · 라디오 그룹은 `name` 으로 묶인다).

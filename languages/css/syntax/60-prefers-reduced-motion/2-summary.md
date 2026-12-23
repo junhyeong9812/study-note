@@ -77,7 +77,7 @@
 
 - **플래그가 먹었다.** [39번 주제](../39-color-scheme-and-preferences/2-summary.md)의 실측(그 편에서는 `--force-dark-mode` 류가 전부 안 먹었다)과 같은 결론이다.
 - **CDP `Emulation.setEmulatedMedia`** 로도 켜졌고 **끌 수도 있었다** — 한 브라우저 안에서 앞뒤로 바꿀 수 있어 대조에 더 편하다.
-- ★ **두 판을 같은 디버깅 포트로 돌리다가 한 번 틀린 결론을 냈다.** 앞 브라우저가 포트를 놓기 전에 뒤 브라우저가 붙어 **앞 판을 다시 잰 것**이다. 그때 「플래그가 안 먹는다」가 나왔다. 판마다 포트를 갈랐더니 위 표가 나왔다. **자세한 것은 [3-answer.md](3-answer.md) 의 실행 검증 절.**
+- ★ **두 판을 같은 디버깅 포트로 돌리다가 한 번 틀린 결론을 냈다.** 앞 브라우저가 포트를 놓기 전에 뒤 브라우저가 붙어 **앞 판을 다시 잰 것**이다. 그때 「플래그가 안 먹는다」가 나왔다. 판마다 포트를 갈랐더니 위 표가 나왔다. **자세한 것은 `3-answer.md` 의 실행 검증 절.**
 
 ## 동작 방식
 
@@ -449,6 +449,6 @@ WCAG 2.3.3 은 「**끌 수 있게 하라**」는 AAA 기준이고 **수단을 �
 ## 실행 환경
 
 **기준 소스** — [Media Queries Level 5](https://drafts.csswg.org/mediaqueries-5/) §12.1 「`prefers-reduced-motion`」 · [WCAG 2.2](https://www.w3.org/TR/WCAG22/) 의 2.3.3 Animation from Interactions(AAA)·2.2.2 Pause, Stop, Hide(A). 열어서 확인한 것만 적었다.
-**실행 검증** — 같은 문서를 **선호를 끈 판과 켠 판 두 번** 띄워 값을 대조했다. 선호는 **`--force-prefers-reduced-motion`** 으로 켰고, **`matchMedia('(prefers-reduced-motion: reduce)').matches` 로 켜졌는지 먼저 확인한 뒤** 측정했다. 하네스와 **한 번 헛다리를 짚은 기록**은 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 같은 문서를 **선호를 끈 판과 켠 판 두 번** 띄워 값을 대조했다. 선호는 **`--force-prefers-reduced-motion`** 으로 켰고, **`matchMedia('(prefers-reduced-motion: reduce)').matches` 로 켜졌는지 먼저 확인한 뒤** 측정했다. 하네스와 **한 번 헛다리를 짚은 기록**은 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 151.0.7922.173 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — `prefers-reduced-motion` 은 Baseline **widely**(newly 2020-01-15 → widely 2022-07-15). 엔진별로는 Safari 2017-03 · Firefox 2018-10 · Chrome 2019-04 — **이 갈래에서 가장 오래된 기능**이다. `api.webstatus.dev` 를 2026-09-23 에 직접 조회했다.

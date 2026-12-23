@@ -547,6 +547,6 @@ document.styleSheets[0].cssRules                     // 다른 출처 시트면 
 ## 실행 환경
 
 **기준 소스** — [CSS Syntax Level 3](https://drafts.csswg.org/css-syntax-3/) 의 「Parsing」·「Error Handling」 절과 [CSS Cascading and Inheritance Level 5](https://drafts.csswg.org/css-cascade-5/) 의 「Invalid at computed-value time」 규정. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `document.styleSheets[…].cssRules`·`CSS.supports()`·`getComputedStyle` 로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `document.styleSheets[…].cssRules`·`CSS.supports()`·`getComputedStyle` 로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — CSS 에는 언어 버전이 없다. 오류 복구 규칙 자체는 CSS1 부터 있었지만, **중첩(nesting)이 2023 년에 들어오면서 「중괄호를 안 닫았을 때」의 결과가 바뀌었다** — 본문 (5)가 그 이야기다.

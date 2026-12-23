@@ -732,6 +732,6 @@ el.innerText === el.textContent           // 트리 밖에서는 늘 true — �
 
 **이 갈래는 언어가 아니라 플랫폼이다.** 언어 문법은 [`../../`](../../) 에 있고, 여기는 **브라우저가 건네주는 객체와 그 계약**이다.\
 **기준 소스** — [WHATWG DOM Standard](https://dom.spec.whatwg.org/) 의 「`textContent`」 절 · [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 「`innerHTML`」(DOM Parsing)·「`innerText`」·「fragment parsing algorithm」 절. 열어서 확인한 것만 적었다.\
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 그래서 이 문서는 **「이식성」을 주장하지 않는다.** 특히 **`innerText` 는 원래 IE 의 확장**이었다가 뒤늦게 표준화된 것이라 엔진 차이가 남아 있을 수 있는 자리인데, 여기서는 **한 엔진의 관찰**만 싣는다.\
 **버전** — 웹 플랫폼 API 에는 언어 버전이 없다. `Trusted Types` 는 Baseline **newly**(2026-02-24), Sanitizer API 는 **limited** 다([`../README.md`](../README.md)) — 그래서 이 문서는 둘을 **대안으로 확정해 적지 않는다.**

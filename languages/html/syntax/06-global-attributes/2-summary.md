@@ -779,7 +779,7 @@ u2 의 display       = inline
 >
 > *(Chrome 151 headless 실측, 창 폭 780: `hidden` 은 높이 0 · 상자 0개 / `until-found` 는 높이 12 · 상자 1개 / 안 숨긴 것은 높이 36)*
 
-★ 「보이는 것」과 「바꿔 볼 것」의 단언을 **각각 따로 던져** 확인했다 — [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 두 블록이 있다.
+★ 「보이는 것」과 「바꿔 볼 것」의 단언을 **각각 따로 던져** 확인했다 — `3-answer.md` 의 `## 실행 검증` 절에 두 블록이 있다.
 
 ## 문법 — 형태와 규칙
 
@@ -907,7 +907,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Global attributes」](https://html.spec.whatwg.org/multipage/dom.html#global-attributes)·[「Embedding custom non-visible data」](https://html.spec.whatwg.org/multipage/dom.html#embedding-custom-non-visible-data-with-the-data-*-attributes)·[「Named access on the Window object」](https://html.spec.whatwg.org/multipage/nav-history-apis.html#named-access-on-the-window-object) 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **「이식성」을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 지원 상태는 **Baseline** 으로 읽는다. ★ 이 주제에서 **`hidden="until-found"` 와 `contenteditable="plaintext-only"` 둘만 최근 표면**이고 나머지는 20년 넘게 안정돼 있다.
 

@@ -469,6 +469,6 @@ CSS 는 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [CSS Cascading and Inheritance Level 5](https://drafts.csswg.org/css-cascade-5/) 의 「Inheritance」·「Defaulting」(`initial`/`inherit`/`unset`/`revert`/`revert-layer`) 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle` 로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 그대로 적어 두었다.\
+**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle` 로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 그대로 적어 두었다.\
 **엔진은 Chrome 하나다.** 이 머신의 Firefox 155.0.1 은 headless 스크린샷이 산출되지 않고, WebKit 은 아예 없다 — 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — CSS 에는 언어 버전이 없다. `inherit` 은 CSS1, `initial` 은 CSS3, `unset`·`revert` 는 css-cascade-4, `revert-layer` 는 css-cascade-5 에서 들어왔다. 실행 확인은 Chrome 151 한 판이다.

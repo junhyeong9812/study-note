@@ -242,7 +242,7 @@ cells answering y: 20 / 45
 ### (2) ★★ 넣고 빼는 넷과 `splice` — 무엇을 돌려주나
 
 **언제 쓰나** — `const n = a.push(x)` 의 `n` 을 쓰거나, `splice` 의 반환값으로 「지운 것」을 받을 때.
-★ 이 절의 블록(`js24b-24b-return-values.js`)은 소스와 출력 전문이 [1-question.md](1-question.md)·[3-answer.md](3-answer.md) 의 2번에 있다 — 여기서는 그림으로 읽는다.
+★ 이 절의 블록(`js24b-24b-return-values.js`)은 소스와 출력 전문이 [1-question.md](1-question.md)·`3-answer.md` 의 2번에 있다 — 여기서는 그림으로 읽는다.
 
 ```text
    a.splice(start, deleteCount, ...items)

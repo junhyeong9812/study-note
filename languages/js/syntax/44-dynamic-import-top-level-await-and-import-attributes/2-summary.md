@@ -160,7 +160,7 @@ gc():
   Chrome --js-flags=--expose-gc typeof gc: function
 ```
 
-세 판 대조기의 집계 줄 — 전문은 [3-answer.md](3-answer.md) 의 「실행 검증」에 있다.
+세 판 대조기의 집계 줄 — 전문은 `3-answer.md` 의 「실행 검증」에 있다.
 
 `node18 vs node20: identical 7 · differs 2   ·   node20 vs Chrome 151: identical 8 · differs 0 · node only 1`
 
@@ -406,7 +406,7 @@ pending44b.mjs: before await
 
 - ★★★ **`pending44b.mjs: before await` 한 줄 · `exit 13` · 표준 오류 0 줄**(두 판 같음). `importer44b.mjs: body` 는 **끝내 안 찍혔다** — 가져오는 쪽이 영영 기다린 채 이벤트 루프가 비었다. node 문서 「**끝내 안 풀리면 종료 코드 13**」 그대로다.
 - ★★ **경고가 한 줄도 없다** — 이 두 판에서는 **종료 코드만** 이 사실을 말한다. 「출력이 비었다」를 「정상 종료」로 읽으면 틀린다(18-A).
-- ★ Chrome 151 에서는 `before await` 한 줄 뒤 **아무것도 안 온다**([3-answer.md](3-answer.md) 5번 — 페이지에는 종료 코드가 없다).
+- ★ Chrome 151 에서는 `before await` 한 줄 뒤 **아무것도 안 온다**(`3-answer.md` 5번 — 페이지에는 종료 코드가 없다).
 
 ### (3) ★★ 실패한 `import()` — 파싱 실패 · 평가 중 예외 · 그리고 다시 부르면
 

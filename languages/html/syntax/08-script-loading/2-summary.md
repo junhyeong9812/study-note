@@ -641,7 +641,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The `script` element」](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element)·[「Scripts that will execute when the document has finished parsing」](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element:attr-script-defer)·[「document.write()」](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#document.write()) 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **「이식성」을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 지원 상태는 **Baseline** 으로 읽는다. `defer` 는 20년 넘었고 `type=module`/`nomodule` 은 2017\~2018 에 자리 잡았다.
 

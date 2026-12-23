@@ -487,7 +487,7 @@ animation-timeline: --scrol;        /* --scroll 의 오타 */
 ## 실행 환경
 
 **기준 소스** — [Scroll-driven Animations Level 1](https://drafts.csswg.org/scroll-animations-1/) (`scroll()`·`view()`·진행률 정의·이름 조회) · [CSS Animations Level 2](https://drafts.csswg.org/css-animations-2/) (`animation-timeline`). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 수치는 **Google Chrome 151.0.7922.173** headless 에 띄우고 **CDP 로 실제로 스크롤을 움직여** 잰 것이다. `Runtime.evaluate` 의 `scrollTo`/`scrollTop` 대입과 `Input.dispatchMouseEvent(type:"mouseWheel")` **둘 다 던져 봤고 둘 다 작동했다**(휠은 한 번에 정확히 지정한 px 만큼 움직였다). 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 수치는 **Google Chrome 151.0.7922.173** headless 에 띄우고 **CDP 로 실제로 스크롤을 움직여** 잰 것이다. `Runtime.evaluate` 의 `scrollTo`/`scrollTop` 대입과 `Input.dispatchMouseEvent(type:"mouseWheel")` **둘 다 던져 봤고 둘 다 작동했다**(휠은 한 번에 정확히 지정한 px 만큼 움직였다). 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 ⚠️ **버전 — Baseline `limited` 다.** `api.webstatus.dev` 를 **2026-09-23 에 직접 조회**한 값: Chrome 2023-07-18 · Edge 2023-07-21 · Safari 2025-09-15 · **Firefox 미구현.**\
 그래서 이 문서는 「이렇게 쓰면 된다」로 쓰지 않았다. 「**Chrome 에서는 이렇게 된다 + 어디까지 믿을 수 있나**」로 읽는다.

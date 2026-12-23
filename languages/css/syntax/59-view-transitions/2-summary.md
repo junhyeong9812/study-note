@@ -429,7 +429,7 @@ vt.skipTransition()    // 건너뛰기 (ready 가 AbortError 로 reject)
 ## 실행 환경
 
 **기준 소스** — [CSS View Transitions Level 1](https://drafts.csswg.org/css-view-transitions-1/) (의사 요소 트리·이름·스냅숏) · [CSS View Transitions Level 2](https://drafts.csswg.org/css-view-transitions-2/) (`@view-transition`, 문서 간 전환). 열어서 확인한 것만 적었다.
-**실행 검증** — **돌았다.** `document.startViewTransition()` 이 **Google Chrome 151.0.7922.173 headless 에서 실제로 실행**되고 `ready`/`finished` 가 모두 resolve 됐다. 의사 요소 트리는 **`document.getAnimations()` 로 UA 가 만든 애니메이션을 읽어** 확인했고, 계산값은 `getComputedStyle(document.documentElement, '::view-transition-…')` 로 읽었다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — **돌았다.** `document.startViewTransition()` 이 **Google Chrome 151.0.7922.173 headless 에서 실제로 실행**되고 `ready`/`finished` 가 모두 resolve 됐다. 의사 요소 트리는 **`document.getAnimations()` 로 UA 가 만든 애니메이션을 읽어** 확인했고, 계산값은 `getComputedStyle(document.documentElement, '::view-transition-…')` 로 읽었다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — `api.webstatus.dev` 를 **2026-09-23 에 직접 조회**한 결과 **같은 문서 뷰 전환은 Baseline `newly`**(저변 도달 2025-10-14)다 — Chrome 2023-03-07 · Safari 2024-09-16 · **Firefox 2025-10-14**. **문서 간 전환은 아직 `limited`**(Firefox 미구현)이고 이 편은 같은 문서 전환까지만 다룬다.\
 **문서 간 전환(`@view-transition`)은 여전히 `limited`** — Chrome 2024-06-11 · Safari 2024-12-11 · Firefox 없음. 이 문서는 **같은 문서 전환까지만** 다루고 문서 간은 존재와 Baseline 만 적는다.

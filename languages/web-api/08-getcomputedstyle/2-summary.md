@@ -1045,7 +1045,7 @@ for (const d of rows) { d.style.paddingLeft = '1px'; sink += getComputedStyle(d)
 
 **이 갈래는 언어가 아니라 플랫폼이다.** 여기서 다루는 것은 **「CSS 가 무엇을 계산하나」가 아니라 「스크립트가 그것을 어떻게 읽나**」다. **값이 어느 단계에서 픽셀이 되는지는 [CSS 04번 주제](../../css/syntax/04-value-processing-stages/2-summary.md)가 정본**이고 여기서 다시 쓰지 않는다.\
 **기준 소스** — [CSSOM](https://drafts.csswg.org/cssom/#dom-window-getcomputedstyle) 의 「`getComputedStyle()`」·「`CSSStyleDeclaration`」·「resolved values」 절. 열어서 확인한 것만 적었다.\
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 그래서 이 문서는 **「이식성」을 주장하지 않는다.**\
 **버전** — 웹 플랫폼 API 에는 언어 버전이 없다. `getComputedStyle` 은 DOM Level 2 Style(2000) 부터 있었고 **Baseline 추적 대상이 아닐 만큼 오래됐다**(갈래 [`../README.md`](../README.md) 의 「확인하지 못한 것」).\
 **선행** — [07번 주제](../07-dataset-classlist-inline-style/2-summary.md)(`el.style`)와 [CSS 04번 주제](../../css/syntax/04-value-processing-stages/2-summary.md)(값 처리 단계).

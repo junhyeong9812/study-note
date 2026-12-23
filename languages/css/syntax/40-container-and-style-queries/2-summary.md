@@ -466,6 +466,6 @@ getComputedStyle(el).containerType     // "normal" 이면 크기 조회 대상�
 ## 실행 환경
 
 **기준 소스** — [CSS Containment Module Level 3](https://drafts.csswg.org/css-contain-3/) 의 「Container Queries」·「`container-type`」·「Style Queries」 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle`·`cssRules` 로 읽은 것이다. **컨테이너 쿼리가 뷰포트와 무관하다는 것은 `--window-size` 를 500·780·1400 으로 바꿔 같은 문서를 세 번 띄워** 확인했다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle`·`cssRules` 로 읽은 것이다. **컨테이너 쿼리가 뷰포트와 무관하다는 것은 `--window-size` 를 500·780·1400 으로 바꿔 같은 문서를 세 번 띄워** 확인했다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — CSS 에 언어 버전은 없다. 크기 컨테이너 쿼리는 Baseline **widely**(newly 2023-02-14 → widely 2025-08-14) · **스타일 쿼리는 newly**(2026-05-19, 아직 widely 아님) — `api.webstatus.dev` 조회 결과.

@@ -80,11 +80,11 @@ Google Chrome 151.0.7922.173
   ES2026  WeakMap.prototype.getOrInsert       yes
 ```
 
-두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제에서 달라진 것은 `js20b-23d-weak-keys.js` 하나이고, 달라진 줄의 전문은 [3-answer.md](3-answer.md) 의 12번에 있다.
+두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제에서 달라진 것은 `js20b-23d-weak-keys.js` 하나이고, 달라진 줄의 전문은 `3-answer.md` 의 12번에 있다.
 
 `identical 18  ·  differs 6  ·  total 24`
 
-브라우저 probe를 돌리는 페이지(`js20b-page.html`)의 전문은 [3-answer.md](3-answer.md) 의 「실행 검증」에 있다.
+브라우저 probe를 돌리는 페이지(`js20b-page.html`)의 전문은 `3-answer.md` 의 「실행 검증」에 있다.
 
 ## 한눈에 — 쉽게 말하면
 
@@ -259,7 +259,7 @@ cells whose answer differs from the Map-key column: 9 / 56
      m.get(0) · m.get(-0)       ->  둘 다 "minus zero"    (get 도 먼저 접는다)
 ```
 
-- ★★★ **꺼낸 키는 `-0` 이 아니라 `+0` 이다** — [3-answer.md](3-answer.md) 2번의 블록이 `Object.is(key, -0)` **false**, `Object.is(key, +0)` **true** 를 찍었다. `Set` 도 같다.
+- ★★★ **꺼낸 키는 `-0` 이 아니라 `+0` 이다** — `3-answer.md` 2번의 블록이 `Object.is(key, -0)` **false**, `Object.is(key, +0)` **true** 를 찍었다. `Set` 도 같다.
 - ★★ **최신 초안은 `Map.prototype.set` 을 「SameValueZero 로 비교」라고 적지 않는다** — **먼저 `-0` 을 `+0` 으로 접고 그다음 SameValue 로 찾는다.**
   관찰되는 결과는 SameValueZero 와 같다. 다만 **「저장되는 키가 바뀐다」는 사실은 이 표현에서만 보인다** — 비교 규칙만 외우면 놓친다.
 - ★ **`NaN` 을 네 가지로 만들어 넣어도 한 칸**이다(`NaN` · `0/0` · `Number('x')` · `Math.sqrt(-1)` → `size` 1, 한 키에 4번 누적). 같은 블록에 있다.
@@ -529,7 +529,7 @@ row("JSON.stringify(new WeakMap([[t, 1]]))", JSON.stringify(new WeakMap([[t, 1]]
 - ★★★ **심볼은 둘로 나뉜다** — `Symbol('local')` 과 `Symbol.iterator` 는 **된다**(node 20), **`Symbol.for('registered')` 는 안 된다.**
   명세 `CanBeHeldWeakly` 가 그대로 적는다 — "If arg is a Symbol and KeyForSymbol(arg) is undefined, return true."
   ★ **등록된 심볼은 전역 레지스트리가 영원히 붙잡고 있어서**(같은 문자열로 언제든 다시 얻을 수 있다) 약하게 쥘 의미가 없다. 심볼 레지스트리는 [22번](../22-symbol-and-well-known-symbols/2-summary.md)이 정본이다.
-- ★★★ **이 블록이 두 판에서 달라졌다** — node 18 에서는 **심볼이 전부 거부**되고 `WeakRef` 문구가 `target must be an object` 다(ES2023 이전 판). 전문은 [3-answer.md](3-answer.md) 12번.
+- ★★★ **이 블록이 두 판에서 달라졌다** — node 18 에서는 **심볼이 전부 거부**되고 `WeakRef` 문구가 `target must be an object` 다(ES2023 이전 판). 전문은 `3-answer.md` 12번.
 - ★★ **`[2]` `get(1)` · `has(1)` 은 던지지 않는다** — `undefined` · `false`. **넣을 때만 막고 물을 때는 안 막는다.**
   ★ `register(t, t)`(대상과 보관값이 같은 객체)는 `TypeError` 다. 명세 `register` 가 `SameValue(target, heldValue)` 이면 던지고,
   그 note 가 이유를 준다 — 보관값은 **레지스트리가 그 칸을 가진 동안 살아 있다.** 보관값이 곧 대상이면 **대상이 영원히 안 죽는다.**

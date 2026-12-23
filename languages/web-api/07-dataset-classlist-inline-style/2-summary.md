@@ -820,7 +820,7 @@ if (getComputedStyle(el).color === 'rgb(255, 0, 0)') { }   // 08번 주제
 
 **이 갈래는 언어가 아니라 플랫폼이다.** 언어 문법은 [`../../`](../../) 에 있고, 여기는 **브라우저가 건네주는 객체와 그 계약**이다.\
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/dom.html#dom-dataset) 의 「`dataset`」 절과 [WHATWG DOM Standard](https://dom.spec.whatwg.org/#interface-domtokenlist) 의 「Interface `DOMTokenList`」 절, [CSSOM](https://drafts.csswg.org/cssom/#the-elementcssinlinestyle-interface) 의 「`ElementCSSInlineStyle`」·「`CSSStyleDeclaration`」 절. 열어서 확인한 것만 적었다.\
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 그래서 이 문서는 **「이식성」을 주장하지 않는다.**\
 **버전** — 웹 플랫폼 API 에는 언어 버전이 없다. `classList` 와 `dataset` 은 HTML5 가 들여왔고 `el.style` 은 DOM Level 2 Style(2000) 부터 있었다.\
 **선행** — [06번 주제](../06-attribute-vs-property/2-summary.md)(속성 대 성질). 거기서 「**`data-*` 와 `class` 는 반영이 아니다**」까지 봤고, 여기는 **그럼 무엇이냐**부터다.

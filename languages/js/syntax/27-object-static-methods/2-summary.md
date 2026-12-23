@@ -83,7 +83,7 @@ Google Chrome 151.0.7922.173
   ES2026  Array.fromAsync                             yes
 ```
 
-두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제의 probe(`js24b-27?-*.js`)는 전부 `identical` 이다. 전문은 [3-answer.md](3-answer.md) 의 「실행 검증」에 있다.
+두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제의 probe(`js24b-27?-*.js`)는 전부 `identical` 이다. 전문은 `3-answer.md` 의 「실행 검증」에 있다.
 
 `identical 26  ·  differs 4  ·  total 30`
 

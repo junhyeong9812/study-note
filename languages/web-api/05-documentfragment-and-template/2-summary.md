@@ -909,7 +909,7 @@ tpl.innerHTML = '<li>x</li>';                     // content 에 들어간다 (�
 
 **이 갈래는 언어가 아니라 플랫폼이다.** 언어 문법은 [`../../`](../../) 에 있고, 여기는 **브라우저가 건네주는 객체와 그 계약**이다.\
 **기준 소스** — [WHATWG DOM Standard](https://dom.spec.whatwg.org/) 의 「Interface `DocumentFragment`」·「Mutation algorithms」·「`cloneNode`」·「`importNode`」·「`adoptNode`」 절과 [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/scripting.html#the-template-element) 의 「The `template` element」 절. 열어서 확인한 것만 적었다.\
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 그래서 이 문서는 **「이식성」을 주장하지 않는다.**\
 **버전** — 웹 플랫폼 API 에는 언어 버전이 없다. `DocumentFragment` 는 DOM Level 1(1998) 부터 있었고 `<template>` 은 HTML5 후기에 들어와 오늘 모든 현행 엔진에 있다.\
 **선행** — [03번 주제](../03-node-creation-insertion-removal/2-summary.md)(노드 생성·삽입·제거). 거기서 「조각은 넣으면 빈다」까지 봤고, 여기는 **묶음 삽입 설계와 `<template>`** 부터다.
