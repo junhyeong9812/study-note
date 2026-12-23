@@ -19,12 +19,19 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8 을 salary DESC 로 줄 세운 모습
-
-  500  500 | 400  400  400 | 300  300 |  NULL
-  bob  fay | dan  gus  hui | ann  eve |  cho
-  (dept10)   (20 20 없음*)   (10 10)    (20)
-             * dan 은 dept_id 가 NULL 이다
+emp8
++----+------+---------+--------+
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
 ```
 
 **`WHERE salary IS NOT NULL` 로 `cho` 를 뺀 7행**을 쓴다.
@@ -52,12 +59,19 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8 을 salary DESC 로 줄 세운 모습
-
-  500  500 | 400  400  400 | 300  300 |  NULL
-  bob  fay | dan  gus  hui | ann  eve |  cho
-  (dept10)   (20 20 없음*)   (10 10)    (20)
-             * dan 은 dept_id 가 NULL 이다
+emp8
++----+------+---------+--------+
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
 ```
 
 **`WHERE salary IS NOT NULL` 로 `cho` 를 뺀 7행**을 쓴다.
@@ -81,12 +95,19 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8 을 salary DESC 로 줄 세운 모습
-
-  500  500 | 400  400  400 | 300  300 |  NULL
-  bob  fay | dan  gus  hui | ann  eve |  cho
-  (dept10)   (20 20 없음*)   (10 10)    (20)
-             * dan 은 dept_id 가 NULL 이다
+emp8
++----+------+---------+--------+
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
 ```
 
 **`WHERE salary IS NOT NULL` 로 `cho` 를 뺀 7행**을 쓴다.
@@ -118,12 +139,19 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8 을 salary DESC 로 줄 세운 모습
-
-  500  500 | 400  400  400 | 300  300 |  NULL
-  bob  fay | dan  gus  hui | ann  eve |  cho
-  (dept10)   (20 20 없음*)   (10 10)    (20)
-             * dan 은 dept_id 가 NULL 이다
+emp8
++----+------+---------+--------+
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
 ```
 
 **`WHERE salary IS NOT NULL` 로 `cho` 를 뺀 7행**을 쓴다.
@@ -208,12 +236,19 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8 을 salary DESC 로 줄 세운 모습
-
-  500  500 | 400  400  400 | 300  300 |  NULL
-  bob  fay | dan  gus  hui | ann  eve |  cho
-  (dept10)   (20 20 없음*)   (10 10)    (20)
-             * dan 은 dept_id 가 NULL 이다
+emp8
++----+------+---------+--------+
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
 ```
 
 - 「부서별 1위」를 `ROW_NUMBER ... = 1` 로 뽑을 때와 `RANK ... = 1` 로 뽑을 때 결과는 각각 몇 행인가?

@@ -61,11 +61,11 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                파티션으로 보면
+emp8
 +----+------+---------+--------+
-| id | name | dept_id | salary |    dept_id = 10   : ann(300) bob(500) eve(300) fay(500)
-+----+------+---------+--------+    dept_id = 20   : cho(NULL) gus(400) hui(400)
-|  1 | ann  |      10 |    300 |    dept_id = NULL : dan(400)
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
 |  2 | bob  |      10 |    500 |
 |  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
@@ -108,11 +108,11 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                파티션으로 보면
+emp8
 +----+------+---------+--------+
-| id | name | dept_id | salary |    dept_id = 10   : ann(300) bob(500) eve(300) fay(500)
-+----+------+---------+--------+    dept_id = 20   : cho(NULL) gus(400) hui(400)
-|  1 | ann  |      10 |    300 |    dept_id = NULL : dan(400)
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
 |  2 | bob  |      10 |    500 |
 |  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
@@ -145,11 +145,11 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                파티션으로 보면
+emp8
 +----+------+---------+--------+
-| id | name | dept_id | salary |    dept_id = 10   : ann(300) bob(500) eve(300) fay(500)
-+----+------+---------+--------+    dept_id = 20   : cho(NULL) gus(400) hui(400)
-|  1 | ann  |      10 |    300 |    dept_id = NULL : dan(400)
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
 |  2 | bob  |      10 |    500 |
 |  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
@@ -190,11 +190,11 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                파티션으로 보면
+emp8
 +----+------+---------+--------+
-| id | name | dept_id | salary |    dept_id = 10   : ann(300) bob(500) eve(300) fay(500)
-+----+------+---------+--------+    dept_id = 20   : cho(NULL) gus(400) hui(400)
-|  1 | ann  |      10 |    300 |    dept_id = NULL : dan(400)
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
 |  2 | bob  |      10 |    500 |
 |  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
@@ -238,11 +238,11 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8                                파티션으로 보면
+emp8
 +----+------+---------+--------+
-| id | name | dept_id | salary |    dept_id = 10   : ann(300) bob(500) eve(300) fay(500)
-+----+------+---------+--------+    dept_id = 20   : cho(NULL) gus(400) hui(400)
-|  1 | ann  |      10 |    300 |    dept_id = NULL : dan(400)
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
 |  2 | bob  |      10 |    500 |
 |  3 | cho  |      20 |   NULL |
 |  4 | dan  |    NULL |    400 |
