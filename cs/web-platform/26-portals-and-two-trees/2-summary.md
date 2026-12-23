@@ -493,7 +493,7 @@ function Modal({ onClose, children }) {
   - 자료구조: [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md), [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md)
 - 문서
   - react.dev "createPortal" <https://react.dev/reference/react-dom/createPortal> — portal은 DOM 노드의 물리적 위치만 바꾸고, Context 접근·이벤트 버블은 React 트리를 따른다
-  - React 17 릴리스 노트(이벤트 위임 위치 변경: `document` → 루트 컨테이너) <https://legacy.reactjs.org/blog/2020/10/20/react-v17.html> — URL·날짜는 기억으로 적음 [?]
+  - React 17 릴리스 노트(이벤트 위임 위치 변경: `document` → 루트 컨테이너) <https://legacy.reactjs.org/blog/2020/10/20/react-v17.html> — 2020-10-20, "it will attach them to the root DOM container into which your React tree is rendered"
   - WHATWG DOM 표준 "Dispatching events" <https://dom.spec.whatwg.org/#dispatching-events> — 경로는 디스패치 시작 때 부모를 따라 계산, stop propagation flag
   - WHATWG HTML 표준 "sequential focus navigation" <https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation> — 기본 Tab 순서의 바탕
 - 실험 목록(Node 20.19.6 · jsdom 29.1.1 · vitest 4.1.12 · react 19.3.1, 2026-11-04, 각 3회 같은 출력)
