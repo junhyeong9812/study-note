@@ -285,3 +285,138 @@
 - **이름과 그림의 어긋남**: 회전의 방향 · "대각선 논법"이라는 이름 · 예의 수(60% / 40%)처럼, 그림 · 식은 맞고 붙은 이름이나 앞 줄의 수가 어긋난 곳이 주제마다 하나씩 있었다.
 - **자료 목록**(끝 절)의 제목과 주소가 실제와 다른 곳이 둘 있었다(3Blue1Brown 의 제목 · Learn You a Haskell 의 주소) — 끝 절도 열어 본다.
 - 앞 장을 가리키는 줄(05 의 밀러-라빈 · 04 의 마스터 정리)은 앞 묶음에서 고친 것과 맞춰야 한다.
+
+## 묶음 03 (주제 11 ~ 15) — 2026-12-24
+
+기준: 앞 묶음의 끝 6e180782(`origin/main` 8f8ba0c5 위) · 검사기 `check_notes.py --all` 시작 901 PASS / 0 FAIL → 끝 901 PASS / 0 FAIL · `check_question_form.py --all` 통과(playground 243 PASS / 0 FAIL).
+
+이 다섯 주제에도 `4-study.md` 가 없다 — 정리 글 · 질문 · 정답 세 파일을 보았다. 다섯 글 모두 머리말(4번째 줄)에 앞 묶음과 같은 "그 뒤 2026-12-24 에 … 고쳤다" 문장을 덧붙였다. 질문 글(`1-question.md`)은 다섯 주제 모두 고치지 않았다.
+
+돌린 것: 정답의 계산(파이프라인 50 · 14 사이클 · 분기 예측 0.75 · 암달 20배 · 2.5 · 4 · 6.4배 · 2의 보수 `7 − 12` · `6.5` 의 IEEE 754 필드 · FCFS / SJF / RR 의 표 · 주소 변환 22288 · 12292 · 서브넷 `/26` · `/27` · cwnd 표 · RSA `31⁷ mod 33 = 4` · DH `K = 2` · `10⁸` 초 = 1,157일 = 3.17년 · `⌈log₂ 10⁶⌉ = 20` · `⌈log₂ 10⁸⌉ = 27`)을 손과 Python 으로 다시 따져 모두 같았다. 페이지 교체는 작은 스크립트(OPT · FIFO · LRU · Clock)로 다시 돌렸다 — 질문 13 은 FIFO 6 · LRU 5, 실습 2 는 OPT 7 · FIFO 10 · LRU 9 로 정답과 같다. `-3 / 2` 와 `-3 >> 1` 은 gcc 로 돌렸다.
+
+이 묶음에서 연 출처:
+
+| 줄임 | 출처 |
+|---|---|
+| OSTEP 22 | Arpaci-Dusseau, *Operating Systems: Three Easy Pieces* 22장 "Beyond Physical Memory: Policies" <https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf> |
+| APFS 참조 | Apple, *Apple File System Reference* <https://developer.apple.com/support/downloads/Apple-File-System-Reference.pdf> |
+| 커널 문서 | Linux 커널 문서 "EEVDF Scheduler" <https://www.kernel.org/doc/html/latest/scheduler/sched-eevdf.html>(앞 묶음에서 받은 것) |
+| RFC 5681 | TCP Congestion Control <https://www.rfc-editor.org/rfc/rfc5681.txt> |
+| RFC 9000 | QUIC: A UDP-Based Multiplexed and Secure Transport <https://www.rfc-editor.org/rfc/rfc9000.txt> |
+| RFC 8446 | The Transport Layer Security (TLS) Protocol Version 1.3 <https://www.rfc-editor.org/rfc/rfc8446.txt> |
+| SP 800-38A | NIST SP 800-38A, Recommendation for Block Cipher Modes of Operation <https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a.pdf> |
+| FIPS 202 | NIST FIPS 202, SHA-3 Standard <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf> |
+| Git 문서 | git/git `Documentation/BreakingChanges.adoc`(`gh api` 로 받음) |
+| PG 13.2 | PostgreSQL 문서 13.2 Transaction Isolation <https://www.postgresql.org/docs/current/transaction-iso.html>(받은 때의 판은 19) |
+| PG 18 릴리스 | PostgreSQL 18 릴리스 노트 <https://www.postgresql.org/docs/18/release-18.html> |
+
+### 11-computer-architecture
+
+본 것: `2-summary.md` 879줄 · `1-question.md` 109줄 · `3-answer.md` 242줄(전부).
+
+대조해 맞은 것: NAND 로 만든 NOT · AND · OR · 전가산기 진리표 · 3GHz 의 0.33ns · 2의 보수 범위 · IEEE 754 의 필드 폭과 bias · `0.1` 의 이진 전개 · 파이프라인 9 사이클 · 데이터 해저드의 사이클 번호(WB 5번째 · ID 3번째) · 메모리 계층 표의 "CPU 기준" 열(0.33ns 로 나눈 값) · 암달의 5.26배 · 정답의 계산 전부.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:455 | 사실 | 세탁소 비유 "총: 150분! (90분 절약)" → "(120분 절약)" | 바로 위 줄이 순차 270분이다. `270 − 150 = 120` | 고침 |
+| 2-summary.md:578 | 사실 | "레지스터 → SSD: 속도 차이 약 100만 배!" → "약 30만 배!" | 같은 표의 수: `100μs / 0.3ns ≈ 333,000` — 표의 SSD 줄 "CPU 기준"도 ~300,000 이다 | 고침 |
+| 2-summary.md:613 | 사실 | 직접 매핑 "캐시 인덱스 = (메모리 주소) mod (캐시 라인 수)" → "(메모리 블록 번호) mod (캐시 라인 수)" | 바로 윗줄이 "각 메모리 블록이 갈 수 있는 캐시 위치"라고 적는다. 주소를 그대로 나누면 이웃한 바이트가 서로 다른 라인으로 가, 7.2 의 공간적 지역성(이웃 주소가 한 블록으로 함께 올라온다)과 맞지 않는다 | 고침 |
+| 2-summary.md:698-700 | 사실 | "x/2 → x × 0.5 또는 x >> 1" 아래에 "(x × 0.5는 부동소수점일 때, x >> 1은 음수가 아닌 정수일 때다. 음의 홀수에서는 값이 다르다 — C에서 -3 / 2 = -1, -3 >> 1 = -2)" | gcc 로 돌렸다: `-3 / 2 = -1`, `-3 >> 1 = -2`, `7 / 2 = 7 >> 1 = 3`. (C 표준에서 음수의 `>>` 는 구현이 정한다 — 돌린 것은 gcc 하나다) | 고침 |
+| 2-summary.md:77 | 이해 | "답: 세 단계의 추상화" → "다섯 단계의 추상화" | 바로 아래에 [1단계] ~ [5단계]가 있고, 11절 원리 1 도 다섯(트랜지스터 → 게이트 → 회로 → CPU → 컴퓨터)을 적는다 | 고침 |
+| 2-summary.md:100 | 이해 | "논리 게이트: 1비트 입력을 받아" → "1비트 입력 한두 개를 받아" | 바로 아래의 AND · OR 는 입력이 둘이다 | 고침 |
+| 2-summary.md:527-529 | 이해 | "추측 안 하면: 항상 2~3 사이클 낭비" 아래에 "(2~3 사이클은 5단계 파이프라인에서 센 수다. 15단계 파이프라인에서 기다리면 분기마다 틀렸을 때와 비슷한 만큼을 잃으므로 차이는 더 벌어진다)" | 앞 줄은 15단계의 벌(15 사이클)로 `1.5` 를 셈하고 이 줄은 5단계의 수(2 ~ 3)와 견준다 — 서로 다른 파이프라인의 수라 `1.5` 대 `2~3` 이 "압도적"으로 읽히지 않는다. 기다리는 길이와 틀렸을 때 버리는 길이는 둘 다 "분기 결과가 나오는 단계까지의 거리"다 | 고침 |
+| 2-summary.md:347-349 | 구조 | 폰 노이만 병목의 "해결 시도들"에 "(2) 파이프라이닝"이 들어 있다 — 파이프라이닝은 CPU 와 메모리 사이의 전송을 덜어 주지 않는다. 이 줄을 6절의 머리로 옮기거나 빼는 안 | 절의 줄기 | 제안 |
+| 2-summary.md:686-693 | 확인하지 못함 | 연산 비용의 수(정수 나눗셈 20~90 사이클 등) — 요즘 CPU 에서는 나눗셈이 이보다 짧다고 알고 있다 | 제조사 표 · 측정 표를 열지 않았다. 고치지 않음 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 12-operating-systems
+
+본 것: `2-summary.md` 798줄 · `1-question.md` 149줄 · `3-answer.md` 456줄(전부).
+
+대조해 맞은 것: 경쟁 상태의 예(800) · RR 의 `(n − 1) × q` · 페이지 폴트율 0.1% 의 100배(`0.999 × 100ns + 0.001 × 10ms ≈ 10,100ns`) · 정답의 스케줄링 표 셋 · 페이지 교체 표 셋 · 주소 변환 · 내부 단편화 2288 바이트.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:617-618 | 사실 | 벨라디의 모순 "(FIFO에서만 발생. …)" → "(FIFO, Random처럼 '스택 성질'이 없는 알고리즘에서 발생. 아래 Clock에서도 일어날 수 있다. LRU에서는 일어나지 않는다. …)" | OSTEP 22: "LRU has what is known as a stack property … FIFO and Random (among others) clearly do not obey the stack property, and thus are susceptible to anomalous behavior". Clock 은 작은 스크립트로 반례를 찾았다 — 참조열 `4 2 3 4 5 5 2 4 2 1 4 2` 에서 프레임 3개는 폴트 6번, 4개는 7번(참조 비트를 적재 때 1 로 두는 Clock 으로 돌린 것이다). LRU 는 무작위 참조열 10만 개 · 프레임 1 ~ 6 에서 한 번도 늘지 않았다 | 고침 |
+| 2-summary.md:706-707 | 사실 | "→ ext4, NTFS, APFS 모두 저널링 사용." → "→ ext4, NTFS가 저널링을 사용한다. (APFS는 저널 대신, 고칠 때 새 자리에 쓰는 copy-on-write와 체크포인트로 같은 문제를 푼다)" | APFS 참조: "Within a container, the checkpoint mechanism and the copy-on-write approach to modifying objects enable crash protection" — 이 문서에 저널이라는 낱말은 나오지 않는다. ext4 · NTFS 는 따로 열지 않고 그대로 두었다 | 고침 |
+| 2-summary.md:302-305 | 낡음 | Linux CFS 풀이 아래에 "(리눅스 6.6부터는 CFS에서 EEVDF 스케줄러로 옮겨 가고 있다. EEVDF도 가상 실행 시간으로 CPU 시간을 고르게 나누되, 받을 몫이 남은 것 가운데 가상 마감이 가장 이른 것을 고른다)" | 커널 문서: "The Linux kernel began transitioning to EEVDF in version 6.6 …, moving away from the earlier Completely Fair Scheduler (CFS)" · "EEVDF picks tasks with lag greater or equal to zero and calculates a virtual deadline (VD) for each, selecting the task with the earliest VD". 묶음 02 의 `09-data-structures` 와 맞춘다 | 고침 |
+| 2-summary.md:291 | 이해 | MLFQ "빠르게 처리 (응답 시간 ↑)" → "(응답 시간이 짧아짐)" | 3.1 이 응답 시간을 "낮을수록 좋음"이라고 적는다 — "↑"는 나빠진다는 뜻으로 읽힌다 | 고침 |
+| 3-answer.md:27 | 구조 | 정답 2 끝의 "(직접 계산한 값 — 실행하지 않음)" — 계산이 없는 정답이다. 줄을 빼는 안 | 집필 때의 표기라 그대로 두었다 | 제안 |
+| 2-summary.md:301 | 확인하지 못함 | CFS "레드-블랙 트리로 구현 → O(log n) 선택" — 고르는 것은 가장 왼쪽 노드 하나라 넣고 빼는 쪽이 O(log n) 이라고 알고 있다 | 커널 문서의 CFS 쪽은 "picks the leftmost task from this tree" 까지만 적고 복잡도를 적지 않는다. 고치지 않음 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 13-networks
+
+본 것: `2-summary.md` 506줄 · `1-question.md` 125줄 · `3-answer.md` 218줄(전부).
+
+대조해 맞은 것: `/24` 의 254 · IPv6 의 `3.4 × 10³⁸` · 포트 범위 셋 · HTTP 상태 코드의 뜻 · DHCP 네 단계 · 정답의 서브넷(62개 · `10.0.0.63` · `/27` 의 30개 · `.31` · `255.255.255.224`) · cwnd 표 15줄 · 처리량 8배.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:291 | 사실 | "(1) Slow Start: cwnd = 1에서 시작, ACK마다 2배 (지수 증가)" → "ACK 하나마다 +1 → RTT마다 2배 (지수 증가)" | RFC 5681 3.1: "During slow start, a TCP increments cwnd by at most SMSS bytes for each ACK received that cumulatively acknowledges new data". ACK 마다 2배가 아니라 ACK 마다 한 세그먼트씩 늘어 한 왕복에 2배가 된다. 실습 2 의 문제 글("한 라운드(RTT)가 지날 때마다 2배")과도 맞는다 | 고침 |
+| 2-summary.md:54-55 | 사실 | 용어 표 QUIC 의 뜻 "Quick UDP Internet Connections" → "UDP 위의 전송 프로토콜. 표준(RFC 9000)은 줄임말이 아닌 이름이라 적는다" | RFC 9000 1.2: "QUIC: The transport protocol described by this document. QUIC is a name, not an acronym." | 고침 |
+| 2-summary.md:147-148 | 이해 | "IP: 논리적, 변경 가능, 전 세계적으로 유일한 주소" → "공인 IP는 전 세계적으로 유일한 주소 (사설 IP는 그 네트워크 안에서만 유일하다 — §3.2 NAT)" | 같은 글 3.2 가 사설 주소(192.168.x.x)를 여러 내부 네트워크가 쓴다고 적는다 — "모든 IP 가 전 세계에서 유일"과 맞지 않는다 | 고침 |
+| 3-answer.md:34 | 질문정답 | 정답 4 의 "IP 주소는 … 전 세계에서 유일한 주소다" → "공인 IP 는 전 세계에서 유일한 주소다(사설 IP 는 그 네트워크 안에서만 유일하다)" | 정리 글과 맞춤 | 고침 |
+| 2-summary.md:295 | 이해 | "(2) Congestion Avoidance: … 선형 증가 (+1씩)" → "(RTT마다 +1씩)" | RFC 5681 3.1: "During congestion avoidance, cwnd is incremented by roughly 1 full-sized segment per round-trip time (RTT)". 무엇마다 +1 인지가 빠져 있었다 | 고침 |
+| 2-summary.md:299 | 이해 | "타임아웃 → cwnd = 1, ssthresh = cwnd/2" → "ssthresh = cwnd/2, 그다음 cwnd = 1" | 적힌 차례대로 읽으면 `ssthresh = 1/2` 이 된다. RFC 5681 3.1 도 ssthresh 를 먼저 정하고(식 4) 그 뒤 cwnd 를 손실 윈도우(1 세그먼트)로 둔다. 정답 10 의 풀이(16 → ssthresh 8)와 맞는다 | 고침 |
+| 3-answer.md:83 | 질문정답 | 정답 10 이 옮겨 적은 규칙 「cwnd = 1, ssthresh = cwnd/2」 → 「ssthresh = cwnd/2, 그다음 cwnd = 1」 | 정리 글과 맞춤(따옴표로 옮긴 줄) | 고침 |
+| 2-summary.md:289 | 구조 | "cwnd = 1에서 시작" — 지금의 구현은 시작값이 1 보다 크다(RFC 5681 은 2 ~ 4 세그먼트를 적는다). 줄 끝에 "(교과서의 단순한 모형 — 실제 시작값은 더 크다)"를 덧붙이는 안 | 실습 2 가 1 에서 시작하는 모형으로 풀려 있어 본문은 그대로 두었다 | 제안 |
+| 2-summary.md:376 | 확인하지 못함 | "HTTP/2: … 서버 푸시" — 주요 브라우저가 서버 푸시를 뺐다고 알고 있다 | 브라우저 쪽 공지를 열지 않았다. 규격에는 남아 있는 기능이라 문장 자체는 틀리지 않다. 고치지 않음 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 2 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 14-security
+
+본 것: `2-summary.md` 581줄 · `1-question.md` 117줄 · `3-answer.md` 217줄(전부).
+
+대조해 맞은 것: RSA 의 식 · DH 의 식 · 서명과 검증의 차례 · SQL 삽입 예의 완성된 문자열 · 정답의 계산 전부(`n = 33` · `d = 7` · `c = 31` · `A = 8` · `B = 19` · `K = 2` · 16.7분 · 1,157일 · 3.17년). "Git: 식별자 = SHA-1"은 Git 문서로 대조했다 — 새 저장소의 기본을 sha256 으로 바꾸는 것은 다음 큰 판의 계획("will be changed")으로 적혀 있어 지금도 맞다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:304-312 | 사실 | TLS 1.3 핸드셰이크 그림: 클라이언트 Finished → 서버 Finished 차례 → 서버 Finished 를 ServerHello 묶음 바로 뒤로 옮기고("서버의 Finished가 같은 묶음으로 먼저 온다"), ClientHello · ServerHello 의 풀이에 "키 공유값"을 더함 | RFC 8446 그림 1: 서버가 `ServerHello + key_share … {Certificate*} {CertificateVerify*} {Finished}` 를 먼저 보내고, 그 뒤 클라이언트가 `{Finished}` 를 보낸다. `key_share` 는 ClientHello 와 ServerHello 에 실린다. 그림의 머리가 "TLS 1.3 간략"이다 | 고침 |
+| 2-summary.md:129 | 사실 | CBC "단점: 순차적이라 병렬화 불가." → "암호화가 순차적이라 병렬화 불가. (복호화는 병렬화 가능)" | SP 800-38A 6.2: "In CBC encryption … the forward cipher operations cannot be performed in parallel. In CBC decryption, however, … multiple inverse cipher operations can be performed in parallel" | 고침 |
+| 2-summary.md:229 | 사실 | "SHA-3: 256비트, 다른 구조" → "SHA-3: 224/256/384/512비트 (SHA3-256 등), 다른 구조" | FIPS 202: "four SHA-3 hash functions are named SHA3-224, SHA3-256, SHA3-384, and SHA3-512" | 고침 |
+| 2-summary.md:182-183 | 낡음 | "실전: RSA로 대칭키를 교환하고 …" 아래에 "(TLS 1.3은 RSA 키 교환을 없애고 (EC)DHE로만 키를 교환한다 — §6.1. RSA는 서명 쪽에 남아 있다)" | RFC 8446 1.2: "Static RSA and Diffie-Hellman cipher suites have been removed; all public-key based key exchange mechanisms now provide forward secrecy". 같은 글 6.1 의 그림도 키 교환을 ECDHE 로 적는다 | 고침 |
+| 2-summary.md:220-222 | 이해 | "정보가 소실된다 → 역추적이 '구조적으로' 불가능." 아래에 "(정보 소실이 막는 것은 '원래 그 입력'을 되찾는 일까지다. 같은 출력을 내는 아무 입력도 찾기 어렵다는 역상 저항은 계산이 어렵다는 데서 온다. 예: x mod 2²⁵⁶도 정보를 잃지만, 출력 자신이 곧 역상이다)" | 같은 절의 성질 (1) 역상 저항은 "입력을 찾기 어렵다"인데, 정보가 줄어드는 것만으로는 따라 나오지 않는다 — 반례 `x mod 2²⁵⁶` 은 무한 → 고정 길이로 줄이지만 출력 `y` 에 대해 `y` 자신이 역상이다 | 고침 |
+| 2-summary.md:467-470 | 구조 | OAuth 2.0 의 예 "Google로 로그인 → Google이 인증" — OAuth 2.0 은 인가의 틀이고(용어 표도 "인가 프레임워크"), 로그인은 그 위의 OpenID Connect 가 맡는다. 예를 "사진 앱이 내 드라이브를 읽게 허락"으로 바꾸거나 한 줄을 덧붙이는 안 | 절의 예를 바꾸는 일 | 제안 |
+| 2-summary.md:254 | 구조 | "0.1초 × 10⁹ = 실질적으로 불가능" — 실습 3 이 같은 수를 3.17년으로 셈한다. "약 3년"으로 맞추는 안 | 정리 글의 과장된 낱말 하나 — 정답 쪽이 바른 수를 준다 | 제안 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 15-database
+
+본 것: `2-summary.md` 808줄 · `1-question.md` 165줄 · `3-answer.md` 267줄(전부).
+
+대조해 맞은 것: JOIN 예의 행 수(3 · 4) · 실행 순서 · 이상 현상 셋 · 격리 수준 표(SQL 표준의 표와 같다 — PG 13.2 의 표 13.1) · "PostgreSQL 기본: Read Committed"(PG 13.2: "Read Committed is the default isolation level in PostgreSQL") · 9장의 B+ 트리 절 번호(§8) · 정답의 계산 전부(CS 3.85 · 3NF 분해 · 20 · 27 · 시간표 셋).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:335-336 | 사실 | "각 정규형은 이전 것을 포함한다: 1NF ⊂ 2NF ⊂ 3NF ⊂ BCNF" → "각 정규형은 이전 것의 조건을 포함한다: BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF (BCNF인 테이블은 모두 3NF이고, 3NF인 테이블은 모두 2NF다 — …)" | 같은 절이 "2NF = 1NF + …", "3NF = 2NF + …", "BCNF 는 3NF보다 엄격"이라고 적는다 — 조건이 느는 쪽이 부분집합이다. 앞의 기호대로면 "1NF 인 테이블은 모두 BCNF"가 되어, 4.1 의 비정규화 테이블(1NF 이지만 3NF 가 아니다)이 반례다 | 고침 |
+| 2-summary.md:586-587 | 낡음 | 최좌선 접두사 "A 없이 B를 찾으려면 전체 스캔해야 한다." 아래에 "(예외: 앞 열을 건너뛰며 찾는 skip scan을 하는 DB도 있다 — PostgreSQL은 18부터. 그래도 인덱스를 짤 때의 원칙은 그대로다)" | PG 18 릴리스: "Allow skip scans of btree indexes … This allows multi-column btree indexes to be used in more cases such as when there are no restrictions on the first or early indexed columns". 정답 12 는 원칙대로 "(가)만"으로 두었다 | 고침 |
+| 2-summary.md:468-469 | 이해 | 격리 수준 표 아래 "PostgreSQL 기본: Read Committed" 뒤에 "(위 표는 SQL 표준이 정한 최소한이다. 실제 DB는 더 막기도 한다 — PostgreSQL의 Repeatable Read는 Phantom Read도 막는다)" | PG 13.2: "PostgreSQL's Repeatable Read implementation does not allow phantom reads. This is acceptable under the SQL standard because the standard specifies which anomalies must not occur at certain isolation levels; higher guarantees are acceptable". 표 바로 아래에 실제 DB 의 기본값이 이어져, 표가 그 DB 들의 동작으로 읽힌다. 실습 3 (다)의 정답(Serializable)은 "표에서"라고 근거를 밝혀 두어 그대로 맞다 | 고침 |
+| 2-summary.md:44 | 구조 | 용어 표의 BASE("NoSQL의 일관성 모델")가 본문에 한 번도 나오지 않는다. 8.2 의 "결과적 일관성" 줄에 BASE 를 잇거나 표에서 빼는 안 | 용어 표와 본문의 맞물림 | 제안 |
+| 2-summary.md:370-372 | 구조 | BCNF 의 두 줄이 "모든 결정자가 후보키"와 "X가 반드시 슈퍼키"로 서로 다른 낱말을 쓴다. "자명하지 않은 모든 FD X → Y 에서 X 가 슈퍼키"로 하나로 맞추는 안 | 정답 7 이 두 표현을 같은 뜻으로 이어 적어 지금도 풀 수 있다 | 제안 |
+| 2-summary.md:586-587 | 확인하지 못함 | skip scan 은 MySQL 에도 있다고 알고 있다(8.0 의 Skip Scan Range Access Method) | MySQL 문서는 받아지지 않았다(막힘). 그래서 본문에는 PostgreSQL 만 적었다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 이 묶음에서 되풀이된 결함의 꼴
+
+- **같은 글 안의 수가 서로 어긋남**: 세탁소의 "90분 절약"(270 − 150) · "100만 배"(표는 30만) · "세 단계"(아래에 다섯) — 그림 · 표는 맞고 그 옆의 한 줄 요약이 틀린다.
+- **"~ 에서만" · "모두 ~" 꼴의 단정**: "FIFO에서만 발생" · "ext4, NTFS, APFS 모두 저널링" · "전 세계적으로 유일" — 목록의 한 항목이나 "만"이 틀린다. 목록은 항목마다 따로 대조한다.
+- **무엇마다인지가 빠진 증가 규칙**: "ACK마다 2배" · "+1씩" — 단위(ACK · RTT)를 표준 문서로 확인한다.
+- **부분집합 기호의 방향**: 조건이 느는 쪽을 ⊂ 의 큰 쪽에 적은 줄(정규형). 뒤의 장(타입 · 복잡도 클래스)의 포함 관계 줄도 본다.
+- **프로토콜 그림의 판**: "TLS 1.3"이라 적은 그림이 1.2 의 차례를 따랐다. 판 번호가 붙은 그림은 그 판의 RFC 그림과 견준다.
+- 다섯 주제 모두 "실행 검증" 표와 정답의 "(직접 계산한 값 — 실행하지 않음)" 줄은 집필 때의 표기라 그대로 두었다.
