@@ -115,7 +115,7 @@ expiresAtMillis 언제까지 유효한가. 이게 없으면 저장소가 무한�
 - **TTL + 스위퍼** — 만료 시각을 기록에 넣고 주기적으로 청소한다. [data-structure/10-lru-cache](../../data-structure/10-lru-cache/2-summary.md)가 크기로 버리는 것을 여기서는 시간으로 버린다.
 - **상태 기계** — IN_PROGRESS → COMPLETED / FAILED. FAILED만 재선점을 허용하는 전이 규칙이 본체다.
 - **불변 레코드** — 상태가 바뀌면 새 객체로 갈아끼운다. 절반만 바뀐 기록을 아무도 못 보게 하는 기본 기법.
-- 실제 시스템 — Stripe `Idempotency-Key` 헤더(API v1 기준 키 보관 24시간·409 Conflict), AWS API의 client token, Redis `SET key value NX EX ttl`(선점을 명령 하나로), Kafka idempotent producer(프로듀서 ID + 파티션별 시퀀스 번호로 브로커가 중복을 버린다 — KIP-98).
+- 실제 시스템 — Stripe `Idempotency-Key` 헤더(API v1 기준 키 보관 최소 24시간·409 Conflict), AWS API의 client token, Redis `SET key value NX EX ttl`(선점을 명령 하나로), Kafka idempotent producer(프로듀서 ID + 파티션별 시퀀스 번호로 브로커가 중복을 버린다 — KIP-98).
 
 ## 적용 — 풀어나가는 법
 
