@@ -34,7 +34,7 @@
 - 정의는 원본 §2. 여기서는 **비용의 차이**를 실험으로 본다.
 - *생일 경계(birthday bound)*: 값 공간이 N개일 때 무작위로 뽑으면 약 √N개쯤에서 처음 겹친다. 기대값은 √(πN/2).
   - 그래서 SHA-256(256비트)의 충돌 저항은 약 2^128이고, 2차 역상 저항은 약 2^256이다(짧은 메시지 기준).
-  - 2차 역상은 메시지가 길수록 비용이 낮아진다. NIST 예시: 2^33비트(1GiB) 메시지의 SHA-256은 232비트(SP 800-107 Rev.1 부록 A).
+  - 2차 역상은 메시지가 길수록 비용이 낮아진다. NIST 예시: 2^33비트(1GiB) 메시지에서 SHA-256의 2차 역상 강도는 256비트가 아니라 232비트다(SP 800-107 Rev.1 부록 A).
 
 로컬 재현(실험 E4 [C]) — SHA-256 출력의 **앞 n비트만** 쓰는 장난감 해시로 시도 횟수를 셌다.
 
@@ -203,7 +203,7 @@ sha256sum -c SHA256SUMS                    # 배포 파일 일괄 검증
   - "MD5 considered harmful today" — 위조 CA(2008-12-30, 25C3) <https://marc-stevens.nl/research/hashclash/rogue-ca/>
   - Microsoft 보안 권고 2718704 (2012-06-03) <https://learn.microsoft.com/en-us/security-updates/securityadvisories/2012/2718704> · MSRC "Flame malware collision attack explained" <https://www.microsoft.com/en-us/msrc/blog/2012/06/flame-malware-collision-attack-explained>
   - SHA-1 is a Shambles (선택 접두 충돌, CVE-2019-14855) <https://sha-mbles.github.io/>
-  - NIST SP 800-107 Rev.1 부록 A — 긴 메시지의 실제 2차 역상 강도(1GiB SHA-256 = 232비트) <https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-107r1.pdf>
+  - NIST SP 800-107 Rev.1 부록 A — 긴 메시지의 실제 2차 역상 강도(1GiB SHA-256 = 232비트) <https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-107r1.pdf>. NIST는 이 문서를 철회하기로 정했다고 적어 두었다(2022-12-20 알림 — 다른 표준에 없는 요구를 새 구현 지침으로 옮긴 뒤 철회) <https://csrc.nist.gov/pubs/sp/800/107/r1/final>
   - NIST CSRC 공지 (2022-12-15) — 2030-12-31까지 암호 보호용 SHA-1 퇴출 <https://csrc.nist.gov/news/2022/nist-transitioning-away-from-sha-1-for-all-apps>
   - RFC 2104 HMAC <https://www.rfc-editor.org/rfc/rfc2104>
   - CWE-328 Use of Weak Hash <https://cwe.mitre.org/data/definitions/328.html>
