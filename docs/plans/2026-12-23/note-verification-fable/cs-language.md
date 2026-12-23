@@ -126,3 +126,120 @@
 - 이 영역의 글은 출처와 실험이 꼼꼼해 사실의 틀림이 드물다. 걸리는 꼴은 (1) 실험 표 아래 "관찰" · 정답의 요약이 표의 일부 구간에서만 맞는 것 (2) 글 안의 가리킴말("1절" · "실험 7" · "시나리오 위 적용 3" · 실험 목록의 횟수) (3) 라이브러리의 큰 판이 오르며 바뀐 기본값(Jackson 3.0)이다.
 - Python 3.12 · Node 의 실험은 이 PC 에서 다시 돌릴 수 있다. Java 는 기본 `java` 가 JDK 8 이지만 SDKMAN 으로 깐 JDK 17 · 21 · 25 가 있어 `javac` 까지 돌릴 수 있다.
 - 낱말 표에 걸리는 말은 "갈린다 · 갈려 있다" · "이긴다" · "평평" 이 주제마다 한두 곳씩 나온다 — 문맥을 읽고 한 곳씩 고친다.
+
+## 묶음 02 (2026-12-23) — 06 ~ 10
+
+기준 `origin/main` = `a6b11ef7`(앞 묶음의 끝 `6466c634` 위에서 시작). 검사기 기준 수(시작 전) 873 PASS / 0 FAIL. 이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 돌려 본 것은 Python 3.12.3 · Node 18.19.1 · JDK 21.0.5(SDKMAN) · gcc 13 · Go 1.27.1 · rustc 1.92.0 이다(글의 실험 기록은 그때의 판으로 돌린 것이라 수를 고치지 않았다).
+
+### 06-values-references-passing
+
+본 것: `2-summary.md` 288줄 · `1-question.md` 18줄 · `3-answer.md` 77줄.
+
+**본 것 · 문제 없음.** 대조한 것은 아래와 같다.
+
+| 글의 자리 | 대조한 출처 | 결과 |
+|---|---|---|
+| JLS 5.1.7 의 박싱 범위 | JLS SE 21 §5.1.7(<https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html>) — "an integer in the range -128 to 127 inclusive, then let a and b be the results of any two boxing conversions of p. It is always the case that a == b." | 같다 |
+| `Integer.valueOf` 의 보장 | Java SE 21 API — "This method will always cache values in the range -128 to 127, inclusive, and may cache other values outside of this range." | 같다 |
+| `AutoBoxCacheMax` 기본 128 · `Integer` 캐시만 | jdk21u `c2_globals.hpp` — `product(intx, AutoBoxCacheMax, 128, "Sets max value cached by the java.lang.Integer autobox cache")`. JDK 21.0.5 로 돌림: 기본 `127==` 참 · `128==` 거짓, `-XX:AutoBoxCacheMax=1000` 이면 `Integer` 128 은 참 · `Long` 128 은 그대로 거짓 | 같다 |
+| `List.copyOf` 의 Implementation Note | Java SE 21 API `List.copyOf` — "If the given Collection is an unmodifiable List, calling copyOf will generally not create a copy." JDK 21.0.5: `List.copyOf(c) == c` 참 | 같다 |
+| 기본 인자는 한 번 평가 | Python 3.12 레퍼런스 8.7 — "Default parameter values are evaluated from left to right when the function definition is executed." Python 3.12.3 으로 `__defaults__` 누적 재현 | 같다 |
+| `deepcopy` 가 함수 · 클래스를 그대로 돌려줌 · 순환 처리 | Python 3.12 `copy` 문서 — "It does "copy" functions and classes (shallow and deeply), by returning the original object unchanged". 3.12.3 으로 재현(`deepcopy(f) is f` · 순환 사본) | 같다 |
+| `_Py_IMMORTAL_REFCNT` = `UINT_MAX`(64비트) | CPython 3.12 `Include/object.h` | 같다 |
+| PEP 683 의 "other possibilities" | PEP 683 원문 — 절 이름 "other possibilities" 아래 "mark every interned string as immortal" | 같다 |
+| 3.12.7 gh-113993 의 두 항목이 어긋남 | Python 3.12 변경 기록의 "Python 3.12.7 final" 절 — Core: "Strings interned with the C function PyUnicode_InternInPlace() are still immortal." · C API: "PyUnicode_InternInPlace() no longer prevents its argument from being garbage collected." · 3.12 C API 문서: "Note that interned strings are not “immortal”." | 같다 |
+| 3.12.3 의 `getrefcount` 값 | Python 3.12.3 으로 돌림: `None` · 5 · `"a"*1000` · `"abcde"` 모두 4294967295, 실행 중 만든 문자열 2(`==` 참 · `is` 거짓) | 같다(3.12.14 는 돌리지 못함) |
+| `Number::sameValue` 의 절 번호와 문장 · JS 원시값 일곱 | ECMAScript 2024 6.1.6.1.14 · 6.1. Node 18 로 `NaN === NaN` 거짓 · `Object.is(NaN, NaN)` 참 · `Object.is(+0, -0)` 거짓 재현 | 같다 |
+| JSON 왕복 · 구조화 복제의 한계(정답 8번) | MDN `JSON.stringify` — "{{jsxref("Map")}}, {{jsxref("Set")}}, etc. will become `"{}"`" · "undefined, Function, and Symbol values are not valid JSON values" · MDN 구조화 복제 — "The prototype chain is not walked or duplicated." Node 18 로 재현(`{"m":{},"d":1}` · `DataCloneError` · 사본 `instanceof A` 거짓) | 같다 |
+
+정답 8번의 `Map` · `undefined` · 프로토타입 이야기는 정리 글에 없는 덧붙임이지만, 질문이 묻는 고갱이(`Date` 가 문자열로 · 함수는 `DataCloneError`)는 정리 글에 있어 그대로 두었다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 07-scope-closures-first-class-functions
+
+본 것: `2-summary.md` 284줄 · `1-question.md` 17줄 · `3-answer.md` 65줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:167 | 낡음 | "(V8 문서 "Scopes and ScopeInfos": …)" → "(V8 저장소 문서 `docs/runtime/scopes-and-scope-infos.md` — 처음 제목은 "Scopes and ScopeInfos in V8"이었고 2026-11 개정 뒤로는 "Scopes, Contexts, `ScopeInfo`, and `ContextCell`"이다: …)" | v8/v8 저장소의 그 파일은 커밋 셋을 거쳤다(2026-04-17 첫 판 · 2026-11-16 "[docs] Overhaul V8 internals docs and add holes guide" · 2026-11-27). 첫 판의 첫 줄은 "# Scopes and ScopeInfos in V8", 지금 판은 "# Scopes, Contexts, `ScopeInfo`, and `ContextCell`"(<https://github.com/v8/v8/blob/main/docs/runtime/scopes-and-scope-infos.md>). 글이 적은 제목으로는 지금 문서를 찾을 수 없고 v8.dev/docs 목록에도 없어 경로를 함께 적었다. 글이 기대는 내용은 지금 판에도 있다 — "If a variable is referenced by an inner function …, V8 allocates it inside a heap object called a **`Context`**" · `FunctionContext` · `BlockContext` | 고침 |
+
+대조했고 맞은 것: Go 명세 "For statements"("Each iteration has its own separate declared variable (or variables) [Go 1.22].") · Go 1.22 릴리스 노트("In Go 1.22, each iteration of the loop creates new variables, to avoid accidental sharing bugs.") · Go 블로그("the new semantics will only apply in packages contained in modules that declare go 1.22 or later in their go.mod files") · JLS 21 §15.27.2 의 인용 · JDK 18 릴리스 노트("Prior to JDK 18, when javac compiles an inner class it always generates a private synthetic field with a name starting with this$ …" · "Note that the form of the inner class constructor is not affected by this change." · "Subclasses of java.io.Serializable are not affected by this change.") · `LambdaMetafactory` API 의 세 단계(Linkage · Capture · Invocation) · ECMAScript 2024 9.1 · Python FAQ 의 질문 제목. 돌려 본 것: Node 18 `var: 3,3,3` · `let: 0,1,2`, Python 3.12.3 `[2, 2, 2]` · `[0, 1, 2]` · 셀 `1` · `co_freevars ('x',)`, JDK 21.0.5 로 람다의 캡처 필드(`this` 를 쓰는 람다 `arg$1` · 안 쓰는 람다 없음 · `int` 캡처 `arg$1`) · `javap` 의 `invokedynamic` 서명 셋과 합성 메서드 셋 · `Anon$1` 에 `this$0` 없음 · `Anon$2` 에 있음 · effectively final 오류 글.
+
+다시 돌리지 못한 것: 실험 C(node 22 의 `heapUsed` 152.6 MiB) · 실험 D(경쟁의 수) — 읽어서 대조했다(9라운드 = 8 + 1 · 12라운드 = 3 + 9).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 08-error-handling-models
+
+본 것: `2-summary.md` 281줄 · `1-question.md` 18줄 · `3-answer.md` 76줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:147 | 낡음 | "Python·JS도 같다. … (예외 없음)." 뒤에 "Python은 3.14부터 `finally`를 벗어나는 `return`·`break`·`continue`에 컴파일러가 `SyntaxWarning`을 낸다(PEP 765, Python 3.14 "What's New" — 3.14로 돌려 보지는 않았다)."를 덧붙임 | PEP 765(Status: Final · Python-Version: 3.14 — <https://peps.python.org/pep-0765/>) · Python 3.14 What's New "PEP 765: Control flow in finally blocks" — "The compiler now emits a SyntaxWarning when a return, break, or continue statement have the effect of leaving a finally block." 바로 위 줄이 javac 의 경고가 기본으로 꺼져 있다고 적는데, Python 쪽은 3.14 부터 기본으로 경고가 나므로 "같다"만 남기면 지금 판과 어긋난다. 반환값이 1 인 것은 그대로다(경고일 뿐 오류가 아니다) | 고침 |
+| `3-answer.md`:62(7번) | 이해 | "`-XX:-OmitStackTraceInFastThrow`를 켜고 재기동한다" → "…를 주고 재기동한다(`-`가 붙었으므로 생략을 끄는 것이다)" | `-XX:-` 는 옵션을 끄는 꼴이라 "켜고"가 뜻을 뒤집는다. 정리 글 195줄은 "`-XX:-OmitStackTraceInFastThrow`로 재기동"이라 적는다. JDK 21.0.5 로 돌림: 기본은 수천 번 뒤부터 스택 0줄 · `message=null`, 이 옵션을 주면 20만 번 모두 스택 있음 | 고침 |
+| `2-summary.md`:97 · 133 | 구조 | 실험의 차례가 A → C → B → D 다. 95줄이 "위 바이트코드는 실험 B의 실제 `javap -c` 출력"이라고 아직 나오지 않은 실험을 가리킨다. 안: 「4. `finally`가 예외를 지운다」와 실험 B 를 「3. 검사 예외」 앞으로 옮기거나, 실험 이름을 나오는 차례대로 다시 붙인다 | 절의 제목과 차례에 학습 기록이 붙어 있어 고치지 않았다 | 제안 |
+
+대조했고 맞은 것: JLS 21 §11.1.1("The unchecked exception classes are the run-time exception classes and the error classes.") · §14.20.2("… (and the throw of value V is discarded and forgotten)") · JVMS 21 §2.10("its frame is popped" · "the execution of the thread in which the exception was thrown is terminated" · "The order in which the exception handlers of a method are searched for a match is important.") · jdk21u `globals.hpp`(`product(bool, OmitStackTraceInFastThrow, true, "Omit backtraces for some 'hot' exceptions in optimized code")`) · Go 블로그("Go code uses error values to indicate an abnormal state.") · Rust std `result` 문서의 절 "Results must be used" · Rust Reference "Panic"(unwind · abort 두 처리기) · Node 22 `process` 문서('uncaughtException' — "By default, Node.js handles such exceptions by printing the stack trace to stderr and exiting with code 1") · Python 3.12 실행 모델 4.3("the interpreter terminates execution of the program"). 돌려 본 것: gcc 13 으로 `atoi("12a")` 12 · `atoi("abc")` 0 · `strtol("abc")` 소비 0글자 · 큰 수 `9223372036854775807` 과 `ERANGE`, Go 1.27.1(`go.mod` 의 `go 1.23`)로 `vet exit=0` · `n = 0` · 에러 글 · panic 글, JDK 21.0.5 로 `handled` 의 예외 테이블(`0 4 5 Class java/lang/NumberFormatException`) · `swallow() = 1` · `overwrite() = 1` · `-Xlint:finally` 없이는 경고 없음 · 있으면 "[finally] finally clause cannot complete normally", Python 3.12.3 · Node 18 로 `finally` 안 `return` 이 1. 정답 4번의 "약 20배"는 표의 수(608~732 ÷ 29~36 = 17~25)로 맞다.
+
+다시 돌리지 못한 것: 실험 C(비용 표) — 읽어서 대조했다. 실험 D 의 "약 5천 번"은 이 PC 의 JDK 21.0.5 에서 8,555번째였다(JIT 시점에 달린 값이라 글의 수를 고치지 않았다).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 09-memory-management-models
+
+본 것: `2-summary.md` 380줄 · `1-question.md` 19줄 · `3-answer.md` 68줄.
+
+사실 · 질문정답 · 낡음 · 이해로 고칠 것은 없었다.
+
+문장 다듬기 1줄:
+- `2-summary.md`:291 "해제 직후 포인터를 `NULL`로 두면 그 변수의 재사용이 흔한 플랫폼(Linux 등)에서는 대개 즉시 크래시(null 역참조)로 드러나 …" → "해제 직후 포인터를 `NULL`로 둔다. 그러면 그 변수를 다시 썼을 때 흔한 플랫폼(Linux 등)에서는 대개 즉시 크래시(null 역참조)로 드러나 …"(앞의 꼴은 "재사용이 흔한 플랫폼"으로 읽힌다. 한정어 "대개"와 뒤의 UB 단서는 그대로다)
+
+대조했고 맞은 것: Python 3.12 `gc` 문서("Since the collector supplements the reference counting already used in Python" · "classifies objects into three generations" · "The free lists maintained for a number of built-in types are cleared whenever a full collection …") · `sys.getrefcount` 문서("do not rely on the returned value to be accurate, other than a value of 0 or 1") · C API("Changed in version 3.12: Immortal objects are not modified.") · PEP 703("a switch from plain non-atomic reference counting to biased reference counting") · JVMS 21 §2.5.3("objects are never explicitly deallocated") · Java SE 21 `System.gc`("suggests that the Java Virtual Machine expend effort" · "has made a best effort") · JEP 421(Release 18 · "Deprecate finalization for removal in a future release") · MDN `FinalizationRegistry`("A conforming JavaScript implementation, even one that does garbage collection, is not required to call cleanup callbacks.") · google/sanitizers 위키(`quarantine_size_mb` "256 (16 on iOS or Android)") · Rust 책 4.1 의 소유권 규칙 셋 · 15.6("Preventing memory leaks entirely is not one of Rust’s guarantees, meaning memory leaks are memory safe in Rust.") · 20.1 "Unsafe Rust" · Rust Reference "Destructors"("dropped in reverse order of declaration" · 절 "Not running destructors") · 오류 색인 E0382("A variable was used after its contents have been moved elsewhere.") · JLS 21 §14.20.3("Resources are closed in the reverse order from that in which they were initialized.") · GC 핸드북 2판의 목차(1.1 · 1.2 · 5.5 — 공식 사이트가 이 PC 에서 열리지 않아 Wayback Machine 에 남은 같은 주소의 사본으로 보았다). 돌려 본 것: Python 3.12.3 으로 실험 1(20MB 남음 → `gc.collect()` 2,000 → 0.0MB · 임계값 `(700, 10, 10)`) · 불멸 값(`sys.intern` 한 실행 중 문자열 4294967295), JDK 21.0.5 로 실험 2(`System.gc()` 뒤 `false`), gcc 13 으로 실험 3(구조체 20바이트 · `same=1` · `user_002 balance=999` · `-Wall` 의 `-Wuse-after-free` 경고 · ASan 의 `heap-use-after-free` 와 exit 1), rustc 1.92.0 으로 그림의 코드가 `error[E0382]` 로 거부됨.
+
+다시 돌리지 못한 것: CPython 3.12.14 의 값(`4` · `1` · 2,011) · 310줄의 "실험 1에서 2604"(`gc.get_count()` 의 0세대 값 — 3.12.3 에서는 2,098 이었다. 판과 스크립트의 나머지 줄에 달린 값이라 고치지 않았다).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 10-garbage-collection
+
+본 것: `2-summary.md` 302줄 · `1-question.md` 19줄 · `3-answer.md` 77줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:156 | 사실 | "`GC(15) Pause Young …` = 15번째 수집" → "= 번호 15인 수집(번호는 0부터 매기므로 16번째)" | jdk21u `src/hotspot/share/gc/shared/gcId.cpp` — `uint GCId::_next_id = 0;` · `uint GCId::create() { return _next_id++; }`. 첫 수집이 `GC(0)` 이다 | 고침 |
+| `2-summary.md`:135 | 낡음 | "이후 버전에서 기본값이 바뀌었다(JEP 474)." → "이후 버전에서 기본값이 바뀌었다: JDK 23부터 세대형이 기본이고(JEP 474), JDK 24에서 비세대형이 없어져 `ZGenerational` 옵션은 무시된다(JEP 490 — JDK 25.0.1은 "Ignoring option ZGenerational; support was removed in 24.0" 경고를 낸다)." | JEP 474(Release 23 — "Switch the default mode of the Z Garbage Collector (ZGC) to the generational mode.") · JEP 490(Release 24 — "Remove the non-generational mode by obsoleting the ZGenerational option …", <https://openjdk.org/jeps/490>). JDK 25.0.1 에 `-XX:+UseZGC -XX:+ZGenerational` 을 주어 경고 글을 확인. 글의 표가 "JDK 21은 `-XX:+ZGenerational`"이라 권하므로, 지금 판에서는 그 옵션이 무시된다는 것을 한 번 적었다 | 고침 |
+| `2-summary.md`:14 | 이해 | "세 질문에 대한 답을 차례로 본다" → "네 질문에 대한 답을 차례로 본다" | 바로 뒤에 넷을 늘어놓는다(무엇을 지우나 · 빈칸을 어떻게 모으나 · 어떻게 덜 훑나 · 어떻게 덜 멈추나) — `동작·원리` 의 1 ~ 4절과 하나씩 맞는다 | 고침 |
+| `2-summary.md`:87 | 이해 | "동시에 하려면 장벽(barrier)이 필요하다(5절)" → "(4절)" | 장벽은 「4. 동시 GC」에 나온다. 5절은 「HotSpot 수집기 지도」다 | 고침 |
+| `2-summary.md`:123 | 이해 | "이 경쟁이 앱 지연으로 보인다(실험 1의 ZGC)" → "… 보일 수 있다(실험 1의 ZGC — 거기서도 해석으로 적었다)" | 같은 글의 실험 1(159줄)과 장애 5(263줄) · 정답 5번은 "가능성이 있다는 해석" · "CPU 사용을 따로 재지 않았고 … 배제하지 못한다"라고 적는다. 123줄만 단정이었다 | 고침 |
+| `2-summary.md`:214 | 이해 | "수집기를 지연형(G1 → ZGC)으로 바꾸거나" → "수집기를 지연형(멈춤 시간을 줄이는 데 맞춘 수집기 — G1 → ZGC)으로 바꾸거나" | "지연형"이 풀이 없이 처음 나온다(늦추는 수집기로 읽힐 수 있다). 제목(260줄)과 정답 8번의 같은 낱말은 그대로 두었다 | 고침 |
+| `2-summary.md`:223 | 구조 | 실험 2 가 `장애 시나리오와 대처` 안, 장애 2 와 3 사이에 있다. 26줄("아래 실험 2") · 180줄 · 219줄이 먼저 가리킨다. 안: 실험 2 를 `동작·원리` 의 실험 1 뒤로 옮긴다 | 절의 차례라 고치지 않았다 | 제안 |
+
+문장 다듬기 3줄:
+- `2-summary.md`:221 "오르는지(누수) 평평한지(힙 부족)를 가르고" → "오르는지(누수) 그대로인지(힙 부족)를 가르고"
+- `2-summary.md`:273 "힙 부족(평평하다)인지는" → "힙 부족(그대로다)인지는"
+- `3-answer.md`:47(5번) "회차마다 값이 2배 가까이 갈려 범위로 읽는다" → "… 2배 가까이 달라져 범위로 읽는다"
+
+대조했고 맞은 것: JEP 439("The weak generational hypothesis states that young objects tend to die young, while old objects tend to stick around." · "Generational ZGC also uses store barriers") · Java SE 21 `java.lang.ref` 패키지 문서의 두 인용 · JDK 21 GC 튜닝 가이드(Ergonomics — "The VM considers machines as server-class if the VM detects two or more processors and physical memory larger than or equal to 1792 MB." · G1 — "G1 logically partitions the heap into cards, by default 512 byte sized areas. Remembered set entries are compressed indexes of these cards." · SATB · G1 Tuning — "-XX:+ExplicitGCInvokesConcurrent or let the VM completely ignore them by setting -XX:+DisableExplicitGC. External tools may still force Full GCs") · JDK 21 문제 해결 가이드("that could be a strong indication of a memory leak" · `GC overhead limit exceeded` 의 원인과 "Action: Increase the heap size.") · JDK 21 `java` 문서("providing max pause times of a few milliseconds" · "more than 98% of the total time is spent on garbage collection and less than 2% of the heap is recovered") · jdk21u 소스(`g1CollectedHeap.cpp` 의 `update_gc_overhead_counter` 와 로그 "GC Overhead Limit exceeded too often (%zu)." · `gc_globals.hpp` 의 `GCTimeLimit` 98 · `GCHeapFreeLimit` 2 · `GCOverheadLimitThreshold` 5 · `g1BarrierSet.hpp` 의 주석 · `zPageAllocator.cpp` 의 "Allocation Stall" · `os.cpp` 의 `is_server_class_machine`) · GC 핸드북 2판의 목차(2.2 · 2.4 · 3장 · 4장 · 9.3 · 9.8 · 11.8 의 "Cards and card tables" · 15장의 "The strong and weak tricolour invariants" · 16.5 Garbage-First · 17.5 아래의 ZGC — Wayback Machine 사본). 돌려 본 것: JDK 21.0.5 `-XX:+PrintFlagsFinal`(`MaxTenuringThreshold` 15 · `GCCardSizeInBytes` 512 · `MaxGCPauseMillis` 200 · `ZGenerational` false), Node 18 `--expose-gc` 로 `Set` 의 `a` 살아 있음 · `WeakSet` 의 `b` 회수됨. 정답 5번 · 6번 · 10번의 수는 정리 글의 표 · 출력과 같다.
+
+다시 돌리지 못한 것: 실험 1(수집기 넷의 표) · 실험 2(OOM 까지의 시간과 Full GC 횟수) — 읽어서 대조했다.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 4 · 문장 3 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 02 의 합과 검사
+
+- 합: 사실 1 · 질문정답 0 · 낡음 3 · 이해 5 · 문장 4 · 구조 제안 2 · 확인하지 못함 0. 질문의 글(`1-question.md`)은 고치지 않았다.
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 8 · 9 · 10 · 10)와 정답 제목 수가 앞과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전과 같다) · `gen_area_readme.py --check` 통과. 동기 요청 스크립트 테스트 35개는 마지막에 돌렸을 때 OK 였다 — 그 앞의 몇 번은 `MainOverHttpTest` 의 둘(기다린 시간의 목록을 보는 테스트)이 실패했는데, 이 묶음의 변경을 치워 둔 상태에서도 똑같이 실패했고 글 파일과 닿지 않는 테스트다(기대한 60초 대기 사이에 0.001 ~ 0.05초의 대기가 섞였다 — 다른 작업이 함께 돌던 때였고 원인을 끝까지 따지지는 않았다).
+
+### 다른 영역에 알릴 것 (묶음 02)
+
+- `languages/python/syntax/25-exceptions-and-finally` 는 `finally` 안 `return` 을 다루는데 Python 3.14 의 `SyntaxWarning`(PEP 765)을 적지 않는다. 그 영역에서 본다.
+- `history/java/java-21` · `java-23` · `java-24` 가 `ZGenerational` 을 적는다. 이번에 읽지는 않았다 — 같은 사실(JEP 474 · 490)이 있는 자리로만 적어 둔다.
+- `scripts/sync/tests` 의 `MainOverHttpTest` 두 테스트가 이 PC 에서 돌릴 때마다 결과가 달랐다(실패 넷 뒤 통과 — 글과 무관 · 변경을 치워도 같다 · 원인은 따지지 않았다).
+
+### 다음 묶음이 알아야 할 것 (묶음 02 뒤)
+
+- 06 ~ 10 도 사실의 틀림은 거의 없었다. 걸린 꼴은 (1) 절 번호를 가리키는 말("5절")과 세는 말("세 질문")이 본문과 어긋남 (2) 실험이 해석으로 남긴 것을 다른 절이 단정으로 옮김 (3) 글이 적은 뒤에 바뀐 바깥 사실 — 문서의 제목(V8 저장소 문서) · 뒤 판의 기본값(ZGC 의 JEP 474 → 490) · 새 판의 경고(Python 3.14 PEP 765) (4) `-XX:-옵션` 을 "켠다"고 적은 말이다.
+- 11 ~ 15 는 10 의 실험 · 옵션을 이어받는다(`-XX:+ZGenerational` · `GC(n)` 로그 읽기 · `OmitStackTraceInFastThrow`). 같은 문장이 있으면 10 · 08 에서 고친 꼴과 맞춘다.
+- gchandbook.org 는 이 PC 에서 열리지 않는다 — Wayback Machine 의 사본(`web.archive.org/web/2026id_/…` — gzip 으로 온다)으로 목차를 볼 수 있다. Go 는 1.27.1 · Rust 는 1.92.0 이 깔려 있어 짧은 예는 돌릴 수 있다.
