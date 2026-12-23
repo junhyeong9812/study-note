@@ -334,6 +334,6 @@ SQLAlchemy 문서의 기본값은 `save-update` 하나가 아니라 `save-update
 - `declarative_base` 를 `sqlalchemy.orm` 에서 가져오는 꼴은 1.4 부터의 경로이고(그 전에는 `sqlalchemy.ext.declarative` 에 있었다), 2.0 에서는 `DeclarativeBase` 를 상속하는 꼴이 그 자리를 넘겨받았다(함수의 설명글: 「`declarative_base` 는 새 `DeclarativeBase` 클래스로 대체된다」). 2.1.10 에서도 `declarative_base` 는 경고 없이 돈다.
 - 2.0 에서 `lazy="dynamic"` 은 레거시로 취급되고 `lazy="write_only"` 가 그 뒤를 잇는다(문서: 「dynamic 전략은 지금의 write_only 전략의 레거시 꼴이다」).
 - 부모를 지울 때 자식도 지우려면 `cascade="all, delete-orphan"` 같은 값을 쓴다(문서의 cascade 쪽 — `all` 은 `save-update, merge, refresh-expire, expunge, delete` 를 묶은 이름이다). 이 값을 주고 부서를 지우면 그 부서의 직원 행도 함께 지워진다(돌려 확인).
-- 컬렉션에 `joinedload` 를 쓰고 `first()` 처럼 LIMIT 을 걸면, SQLAlchemy 가 부모 쿼리를 서브쿼리로 감싸 LIMIT 이 부모 행 기준으로 걸리게 한다(문서: DISTINCT · LIMIT · OFFSET 이 있으면 문장을 먼저 서브쿼리로 감싸고 거기에 JOIN 을 붙인다). 예제의 `joinedload(...).first()` 가 내는 SQL 도 `FROM (SELECT … LIMIT ?) AS anon_1 LEFT OUTER JOIN employees …` 꼴이다.
+- 컬렉션에 `joinedload` 를 쓰고 `first()` 처럼 LIMIT 을 걸면, SQLAlchemy 가 부모 쿼리를 서브쿼리로 감싸 LIMIT 이 부모 행 기준으로 걸리게 한다(문서: DISTINCT · LIMIT · OFFSET 이 있으면 문장을 먼저 서브쿼리로 감싸고 거기에 JOIN 을 붙인다). 예제의 `joinedload(...).first()` 가 내는 SQL 도 `FROM (SELECT … LIMIT ? OFFSET ?) AS anon_1 LEFT OUTER JOIN employees …` 꼴이다.
 - `relationship(..., order_by=...)` 로 컬렉션의 순서를 정할 수 있다 — `order_by="Employee.name.desc()"` 를 주면 `dept.employees` 가 이름 내림차순으로 온다(돌려 확인).
 - `create_engine(..., echo=True)` 로 바꾸면 실제로 나가는 SQL 을 로그로 볼 수 있어, N+1 여부를 눈으로 확인하는 데 쓴다(`create_engine` 의 설명글: 「`True` 면 엔진이 모든 문장을 기록한다」).

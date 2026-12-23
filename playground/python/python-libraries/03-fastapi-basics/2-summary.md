@@ -295,7 +295,7 @@ v2 의 꼴은 `model_config = ConfigDict(from_attributes=True)` 다.
 
 - 검증에 실패하면 FastAPI 는 기본으로 상태 코드 422 와 어느 필드가 왜 틀렸는지 담은 JSON 을 돌려준다. FastAPI 0.168.4 로 이 예제를 띄워 `/users/abc` 를 부르면 422 와 `{"detail":[{"type":"int_parsing","loc":["path","user_id"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"abc"}]}` 이 온다.
 - `@app.post` 등에 `status_code` 를 안 주면 기본은 200 이다(FastAPI 문서: 「`200` 은 기본 상태 코드다」 · `@app.post` 로도 200 이 오는 것을 돌려 확인했다).
-- 응답 코드가 204 일 때는 핸들러가 무엇을 돌려주든 본문 없이 나간다 — FastAPI 0.79.0 부터 `status_code` 가 `204` · `304` · 200 미만이면 응답에서 본문을 뺀다(변경 기록). 0.168.4 에서 `delete_item` 의 응답 본문은 0바이트였다.
+- 응답 코드가 204 일 때는 핸들러가 `None` 이나 dict 같은 값을 돌려주면 본문 없이 나간다 — FastAPI 0.79.0 부터 `status_code` 가 `204` · `304` · 200 미만이면 응답에서 본문을 뺀다(변경 기록). 0.168.4 에서 `delete_item` 의 응답 본문은 0바이트였다. 다만 `JSONResponse` 같은 응답 객체를 직접 돌려주면 FastAPI 가 손대지 않고 그대로 내보내, 본문이 남는다(돌려 확인).
 - `response_model` 의 필수 필드가 돌려준 값에 빠지면 서버 쪽 검증 오류가 난다 — `ResponseValidationError` 가 나고 클라이언트는 500 을 받는다(돌려 확인). FastAPI 문서도 「데이터가 맞지 않으면 틀린 데이터를 보내는 대신 서버 오류를 돌려준다」고 적는다. `ItemResponse` 의 `description: Optional[str]` 도 기본값이 없어서 필수다.
 - 클래스 본문의 `list[str]` 꼴 힌트는 파이썬 3.9 이상에서 쓸 수 있다(PEP 585 — 파이썬 3.9 의 새 기능).
 - FastAPI 는 0.95.0 부터 `Annotated[int, Query(ge=0)] = 0` 꼴을 받고 이 꼴을 권한다(문서: 「함수 매개변수의 기본값 자리에 두는 것보다 `Annotated` 를 쓰기를 권한다」).
