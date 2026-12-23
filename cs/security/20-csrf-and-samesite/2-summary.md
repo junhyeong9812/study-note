@@ -164,7 +164,7 @@ if (site != null && !site.equals("same-origin") && !site.equals("same-site") && 
 
 - **현상**: 공격 페이지를 연 로그인 사용자의 계정에서 이체가 일어난다.
 - **보이는 형태**: 서버 로그에 교차 사이트에서 온 상태 변경 요청, `Referer`/`Origin`이 외부.
-- **원인**: 상태 변경을 GET으로 처리 + SameSite 미설정(또는 토큰 없음). `<img src=".../transfer?to=...">`로 유발. 미지정 쿠키가 `<img>` 요청에 붙는 것은 Lax-by-default가 없는 브라우저에서다(위 실험의 Chrome은 `s_default`를 `<img>` GET에 싣지 않았다). Chrome에서도 쿠키가 `SameSite=None`이면 붙고, 최상위 내비게이션 GET이면 Lax 쿠키도 붙는다.
+- **원인**: 상태 변경을 GET으로 처리 + SameSite 미설정(또는 토큰 없음). `<img src=".../transfer?to=...">`로 유발. 미지정 쿠키가 `<img>` 요청에 붙으려면 브라우저에 Lax-by-default가 없고 제3자 쿠키도 막지 않아야 한다(위 실험의 Chrome은 `s_default`를 `<img>` GET에 싣지 않았다. Safari와 Firefox는 Lax-by-default가 없어도 기본 설정에서 제3자 쿠키를 막거나 사이트별로 나눠 둔다). Chrome에서도 쿠키가 `SameSite=None`이면 붙고, 최상위 내비게이션 GET이면 Lax 쿠키도 붙는다.
 - **대처**: 상태 변경은 비안전 메서드로, CSRF 토큰, `SameSite=Lax` 이상. 실험에서 토큰 보호 엔드포인트는 `403`.
 
 ### 2. CSRF 토큰을 빼먹었는데 성공한다
