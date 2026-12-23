@@ -31,7 +31,7 @@ E2E는 조립 실수(설정·연결·화면 흐름)를 잡는 마지막 그물�
 
 실무 예:
 
-- 디자인 개편(클래스 이름·감싸는 div 변경)만 했는데 UI 테스트 수백 개가 빨강 → 커리큘럼 ⚠ 칸 "선택자 취약 → UI 변경마다 대량 실패".
+- 디자인 개편(클래스 이름·감싸는 div 변경)만 했는데 UI 테스트 수백 개가 빨강 → 선택자가 마크업에 묶여 UI 변경마다 대량으로 실패한다(아래 장애 시나리오 1).
 - Wacker(2015)의 가상 사례: E2E 통과율 90% 이상을 기능 완료 조건으로 걸었는데, 마감 하루 전 로그인 하나가 깨져 통과율 5%. 파트너 팀의 나쁜 빌드, 랩 하드웨어 고장, 큰 버그 뒤에 숨은 작은 버그로 마감 7일 뒤에야 89.54%("반올림하면 90%")가 됐고, 팀은 마일스톤을 한 주 늦게 끝냈다.
 
 ## 동작·원리
@@ -45,7 +45,7 @@ E2E는 조립 실수(설정·연결·화면 흐름)를 잡는 마지막 그물�
   ├────────── 전 구간 E2E(전부 진짜, 외부 결제만 샌드박스) ─────────────────────────────┤
 ```
 
-- SWE@G 14장의 처방: UI는 모양이 자주 바뀌어 테스트가 깨지기 쉽고, 비동기 동작이 많아 테스트하기 어렵다. 백엔드에 공개 API가 있으면 **UI/API 경계에서 테스트를 나누고**, 공개 API로 E2E를 몰아가는 편이 쉬운 경우가 많다고 적는다.
+- SWE@G 14장의 처방: UI는 모양이 자주 바뀌어 테스트가 깨지기 쉽고, 비동기 동작이 많아 테스트하기 어렵다. 백엔드에 공개 API가 있으면 **UI/API 경계에서 테스트를 나누고**, E2E 테스트는 공개 API를 불러서 돌리는 편이 쉬운 경우가 많다고 적는다.
   - 화면 쪽은 백엔드를 가짜로 두고 UI 동작만, 백엔드 쪽은 API로 업무 흐름만 검증한다. 둘 사이는 계약 테스트([13-contract-testing](../13-contract-testing/2-summary.md))로 잇는다.
 - 전 구간 E2E는 소수의 **핵심 사용자 여정**(가입·로그인·결제)에만 둔다.
 
@@ -62,7 +62,7 @@ E2E는 조립 실수(설정·연결·화면 흐름)를 잡는 마지막 그물�
 - *선택자(selector)·로케이터(locator)*: 테스트가 화면 요소를 찾는 방법.
 - *접근성 트리*: 브라우저가 화면 낭독기 등에 넘기는 요소 트리. 요소마다 역할(button·textbox·alert)과 접근 가능한 이름(레이블 텍스트)이 있다.
 - Testing Library 문서의 원칙: "테스트는 사용자가 코드와 상호작용하는 방식을 최대한 닮아야 한다." 쿼리 우선순위는 `getByRole` → `getByLabelText` → `getByPlaceholderText` → `getByText` → `getByDisplayValue` → `getByAltText`·`getByTitle` → `getByTestId`(최후).
-- Playwright 문서: "DOM은 자주 바뀌어 탄력 없는 테스트로 이어지므로 CSS와 XPath는 권장하지 않는다." 권장 로케이터는 `getByRole`·`getByText`·`getByLabel`·…·`getByTestId`.
+- Playwright 문서: "DOM은 자주 바뀌어 테스트가 잘 깨지게 되므로 CSS와 XPath는 권장하지 않는다." 권장 로케이터는 `getByRole`·`getByText`·`getByLabel`·…·`getByTestId`.
 
 ### 3. 실험: 마크업 개편·접근성 회귀·동작 버그에 두 스타일이 어떻게 반응하나
 
@@ -139,7 +139,7 @@ v3 역할·레이블 R2:  Found a label with the text of: 이메일, however no 
 ```
 
 - Testing Library `findBy*`: Promise를 반환하고, 기본 1000ms까지 재시도한다. `getBy*`는 즉시 찾고 없으면 예외, `queryBy*`는 없으면 `null`.
-- Playwright: 동작 전에 "actionability" 검사(보임·안정(애니메이션 끝)·이벤트를 받음·활성)를 통과할 때까지 자동으로 기다리고, 시간 안에 통과 못 하면 `TimeoutError`로 실패한다(Playwright 문서).
+- Playwright: 동작 전에 "actionability" 검사(클릭이라면 보임·안정(애니메이션 끝)·이벤트를 받음·활성)를 통과할 때까지 자동으로 기다리고, 시간 안에 통과 못 하면 `TimeoutError`로 실패한다(Playwright 문서). 이 노트를 쓴 뒤 문서가 여기에 Not Inert(`inert` 속성이 붙은 요소나 그 안의 요소가 아님)를 더해, 지금(2026-12 확인) 클릭의 검사는 다섯이다.
 - 시간·순서·네트워크가 만드는 불안정의 일반론은 [09-flaky-tests](../09-flaky-tests/2-summary.md).
 
 ## 쓰이는 자료구조·알고리즘
@@ -234,7 +234,7 @@ test('로그인 후 주문 목록이 보인다', async ({ page }) => {
 - 실험에서 동작이 같은 마크업 개편에 구조 선택자 테스트는 4/4 실패, 역할·레이블 테스트는 0/4 실패했다.
 - 같은 실험에서 레이블 연결이 끊긴 접근성 회귀는 역할·레이블 테스트만 잡았다(1/4), 구조 선택자는 0/4.
 - 고정 sleep 대신 조건이 참이 될 때까지 재시도하는 대기를 쓴다(`findBy*` 기본 1000ms, Playwright actionability 자동 대기).
-- SWE@G 14장은 UI/API 경계에서 테스트를 나누고 공개 API로 E2E를 몰아가는 편이 쉬운 경우가 많다고 적는다.
+- SWE@G 14장은 UI/API 경계에서 테스트를 나누고 E2E 테스트는 공개 API를 불러서 돌리는 편이 쉬운 경우가 많다고 적는다.
 
 ## 관련 주제·근거
 
@@ -251,7 +251,7 @@ test('로그인 후 주문 목록이 보인다', async ({ page }) => {
   - Mike Wacker, "Just Say No to More End-to-End Tests", Google Testing Blog, 2015-04-22 — 90% 통과율 가상 사례, 70/20/10 <https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html>
 - 제품 문서
   - Testing Library — About Queries(우선순위, getBy·queryBy·findBy, findBy 기본 1000ms) <https://testing-library.com/docs/queries/about/>
-  - Playwright — Locators(CSS·XPath 비권장) <https://playwright.dev/docs/locators>, Auto-waiting/Actionability(Visible·Stable·Receives Events·Enabled, TimeoutError) <https://playwright.dev/docs/actionability>
+  - Playwright — Locators(CSS·XPath 비권장) <https://playwright.dev/docs/locators>, Auto-waiting/Actionability(Visible·Stable·Receives Events·Enabled·Not Inert, TimeoutError) <https://playwright.dev/docs/actionability>
   - jsdom README — Unimplemented parts(Navigation·Layout) <https://github.com/jsdom/jsdom>
 - 실험 목록
-  - `app.js`(로그인 폼 v1~v4), `brittle.test.js`(CSS 경로 선택자 4개), `role.test.js`(역할·레이블 4개), `run.sh`(판×스타일 실행). node:22-bookworm-slim 컨테이너(`--network none`), Node 22.23.2, jsdom 26.1.0, @testing-library/dom 10.4.2, node:test TAP 출력, 2026-10-03. v1 8개 실행 시간 2179~2290ms(3회, 실행마다 다르다 — 점검 재실행 1회는 3031ms).
+  - `app.js`(로그인 폼 v1~v4), `brittle.test.js`(CSS 경로 선택자 4개), `role.test.js`(역할·레이블 4개), `run.sh`(판×스타일 실행). node:22-bookworm-slim 컨테이너(`--network none`), Node 22.23.2, jsdom 26.1.0, @testing-library/dom 10.4.2, node:test TAP 출력, 2026-10-03. v1 8개 실행 시간 2179~2290ms(3회, 실행마다 다르다 — 뒤에 다시 돌린 1회는 3031ms).
