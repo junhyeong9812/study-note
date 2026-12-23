@@ -67,10 +67,10 @@ u != null &  u.admin()   -> NullPointerException
 
 - F와 G가 동치 ⇔ `F IFF G`가 타당 ⇔ `F XOR G`(= NOT(F IFF G))가 충족 불가능(MCS 3.3.2 — 타당성과 충족 가능성의 관계).
 - SAT는 다항 시간 알고리즘이 알려져 있지 않다(MCS 3.5, [algorithm/40](../../algorithm/40-complexity-p-np/2-summary.md)). 그러나 실무 조건식은 변수가 몇 개라 2^n 전수가 몇 줄이다.
-- 한계: 변수가 수십 개(복잡한 정책 엔진)거나 조건이 숫자 범위·문자열을 포함하면 전수가 불가능하다. 그때는 SAT/SMT 솔버나 속성 기반 테스트를 쓴다.
+- 한계: 변수가 수십 개(복잡한 정책 엔진)거나 조건이 숫자 범위·문자열을 포함하면 전수가 불가능하다. 그때는 SAT 풀이 도구(숫자·문자열 조건까지 다루는 확장이 SMT 솔버다)나 속성 기반 테스트를 쓴다.
 
 ### 9. 비로그인 500
 
 - 가드 순서가 바뀌었을 가능성이 크다. `u != null && u.isAdmin()`이 `u.isAdmin() && u != null`로 바뀌었거나 `&&`가 `&`로 바뀌었다. 비로그인이면 `u`가 null이다.
-- `<parameter1>`: 도움말 NPE(JEP 358)는 지역 변수·매개변수 이름을 클래스 파일의 디버그 정보에서 얻는다. 실험에서 `javac -g`로 컴파일하면 `"u" is null`, `-g` 없이 컴파일하면 `"<parameter1>" is null`이었다.
+- `<parameter1>`: 무엇이 null인지 알려 주는 NPE 메시지(Helpful NullPointerExceptions, JEP 358)는 지역 변수·매개변수 이름을 클래스 파일의 디버그 정보에서 얻는다. 실험에서 `javac -g`로 컴파일하면 `"u" is null`, `-g` 없이 컴파일하면 `"<parameter1>" is null`이었다.
 - 대처: 가드를 앞으로 되돌리고, null 사용자 케이스를 테스트에 넣는다.
