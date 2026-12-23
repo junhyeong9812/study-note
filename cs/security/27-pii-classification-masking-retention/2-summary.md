@@ -3,7 +3,7 @@
 ## 해결하는 문제
 
 개인정보는 "있는 곳"이 아니라 "**복제되는 곳**"에서 샌다.\
-한 번 받은 카드번호·이메일·주민번호는 로그, 에러 트래커, 백업, 분석 DW, 스테이징으로 조용히 퍼진다.
+한 번 받은 카드번호·이메일·주민번호는 로그, 에러 트래커, 백업, 분석 DW(데이터 웨어하우스 — 분석용으로 데이터를 모아 둔 저장소), 스테이징으로 조용히 퍼진다.
 
 ```text
   운영 DB(암호화·접근통제 있음)
@@ -51,7 +51,7 @@
   익명화:   되돌릴 수 없게 집계·일반화 (비가역, 재식별 위험 관리)
 ```
 
-- *마스킹*: 표시할 때 일부만 보인다. PCI DSS v4.0 요건 3.4.1 — 원칙은 표시 시 최대 BIN + 마지막 4자리까지, 더 봐야 하는 역할은 문서화된 업무상 근거가 있을 때만(PCI SSC FAQ 1492). 표시 마스킹은 **저장된** PAN 보호(요건 3.5.1 — 암호화·절단·토큰화·키 해시)와 별개 요건이다(같은 FAQ).
+- *마스킹*: 표시할 때 일부만 보인다. PCI DSS v4.0 요건 3.4.1(v4.0은 2024-12-31에 물러났고, 뒤를 이은 v4.0.1은 요건을 더하거나 빼지 않은 한정 개정이다) — 원칙은 표시 시 최대 BIN + 마지막 4자리까지, 더 봐야 하는 역할은 문서화된 업무상 근거가 있을 때만(PCI SSC FAQ 1492). 표시 마스킹은 **저장된** PAN 보호(요건 3.5.1 — 암호화·절단·토큰화·키 해시)와 별개 요건이다(같은 FAQ).
 - *토큰화*: 민감 값을 **의미 없는 토큰**으로 바꾸고, 원본은 분리된 볼트에만 둔다. 앱·로그·분석은 토큰만 다룬다. 유출돼도 볼트 없이는 원본을 얻지 못한다. 단 같은 토큰으로 기록을 서로 연결할 수 있고, 결제에 쓰이는 토큰이면 그 자체로 악용될 수 있다 — 영향은 토큰의 용도·권한에 달렸다(PCI SSC Tokenization Guidelines).
 - *가명화(pseudonymisation)*: 식별자를 키 기반으로 치환. 같은 입력 → 같은 가명이라 조인·분석은 되지만, 키 없이는 원본 복원이 어렵다. GDPR이 권장 기법으로 든다(하지만 가명정보도 여전히 개인정보다).
 - *익명화*: 재식별이 안 되게 만든 것. 성공하면 개인정보가 아니게 된다.
@@ -99,7 +99,7 @@ HMAC 가명: 287958b90d3b5597 / 다시: 287958b90d3b5597   (같은 입력 → �
 키 파기 후 : 키 없음 → 백업 암호문 31바이트는 읽을 수 없음
 ```
 
-- 관찰: 사용자 키를 지우자, 백업에 남아 있는 암호문(31바이트)은 평문으로 되돌릴 수 없게 됐다. **백업 테이프를 일일이 찾아 지우지 않아도** 키 파기로 "읽을 수 없게" 만든다. 단 실험은 암호문 하나로 확인한 것이다. 그 키의 백업·에스크로 사본이나 이미 메모리에 풀린 키가 남아 있으면 다른 곳의 암호문은 여전히 복호된다 — 관련 키 사본을 모두 쓸 수 없게 해야 성립한다(NIST SP 800-88 Cryptographic Erase).
+- 관찰: 사용자 키를 지우자, 백업에 남아 있는 암호문(31바이트)은 평문으로 되돌릴 수 없게 됐다. **백업 테이프를 일일이 찾아 지우지 않아도** 키 파기로 "읽을 수 없게" 만든다. 단 실험은 암호문 하나로 확인한 것이다. 그 키의 백업·에스크로 사본(복구에 쓰려고 다른 곳에 맡겨 둔 사본)이나 이미 메모리에 풀린 키가 남아 있으면 다른 곳의 암호문은 여전히 복호된다 — 관련 키 사본을 모두 쓸 수 없게 해야 성립한다(NIST SP 800-88 Cryptographic Erase).
 - *crypto-shredding(암호 삭제)*: 데이터가 아니라 **키를 파기**해 실질적 삭제를 이루는 기법. 백업·파생본처럼 선택 삭제가 어려운 곳에서 특히 쓸모 있다([data-engineering/12-data-retention-and-erasure](../../data-engineering/12-data-retention-and-erasure/2-summary.md)).
   - 한계: 암호 자체가 뒤에 깨지면 과거 암호문이 복원될 수 있다. 법·규정이 "물리적 삭제"를 요구하면 이것만으로는 부족할 수 있다(해석).
 
@@ -120,7 +120,7 @@ HMAC 가명: 287958b90d3b5597 / 다시: 287958b90d3b5597   (같은 입력 → �
 - **형식 보존 토큰** — 토큰이 원본과 같은 형식(16자리)이면 기존 스키마를 안 바꾸고 끼운다(검사 숫자 같은 기존 검증 통과 여부는 따로 확인). 만드는 길은 둘이다: 볼트가 토큰↔원본 매핑을 들고 있는 방식(해시맵/보안 저장소), 그리고 볼트 없이 키로 암호화하는 **FPE(format-preserving encryption, NIST SP 800-38G)** — FPE는 키로 복호되는 암호다.
 - **HMAC(키 기반 가명)** — 같은 입력 → 같은 출력(조인 가능), 키 없이 역산 불가. [security 05-mac-and-hmac](../05-mac-and-hmac/2-summary.md)
 - **대칭 암호 + 키 계층(봉투 암호화)** — crypto-shredding은 데이터 키를 지워 삭제. [security 03-symmetric-encryption-and-aead](../03-symmetric-encryption-and-aead/2-summary.md) · [09-randomness-and-key-management](../09-randomness-and-key-management/2-summary.md)
-- **생일 경계** — 짧은 랜덤 ID·작은 값 공간은 충돌·열거가 쉽다(실험의 전화번호 열거). [security 16-identifiers-and-enumeration](../16-identifiers-and-enumeration/2-summary.md)
+- **생일 경계와 값 공간의 크기** — 짧은 랜덤 ID는 충돌이 일찍 나고(생일 경계), 작은 값 공간은 후보를 다 돌리는 열거가 쉽다(실험의 전화번호 열거 — 이쪽은 충돌이 아니라 후보 수의 문제다). [security 16-identifiers-and-enumeration](../16-identifiers-and-enumeration/2-summary.md)
 - **거부 목록 vs 허용 목록(집합 소속)** — redaction은 허용 목록이 안전하다(실험).
 
 ## 적용 — 풀어나가는 법
@@ -177,7 +177,7 @@ DELETE FROM access_log WHERE created_at < now() - interval '90 days';
 
 ```bash
 # 로그에 PII 패턴이 새는지 (카드 13~16자리·이메일·토큰)
-grep -E '[0-9]{13,16}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|bearer [A-Za-z0-9._-]+' app.log | head
+grep -iE '[0-9]{13,16}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|bearer [A-Za-z0-9._-]+' app.log | head
 # 스테이징이 운영 덤프로 구성됐는지 (실제 이메일 도메인 존재)
 psql staging -c "select count(*) from users where email not like '%@example.com'"
 ```
@@ -217,7 +217,7 @@ psql staging -c "select count(*) from users where email not like '%@example.com'
 - **현상**: "가명이라 안전"하다던 데이터에서 개인이 특정된다.
 - **보이는 형태**: 작은 값 공간을 키 없이 해시했거나(실험), 준식별자(생일+지역+성별) 조합으로 좁혀짐.
 - **원인**: 키 없는 해시(열거 가능), 또는 가명정보도 개인정보라는 점을 간과.
-- **대처**: 키 기반 가명(HMAC)+KMS, 준식별자 일반화·k-익명성 검토, 가명정보도 개인정보로 다뤄 접근통제·보존을 유지.
+- **대처**: 키 기반 가명(HMAC)+KMS, 준식별자 일반화·k-익명성(같은 준식별자 조합을 가진 사람이 k명 이상이 되게 하는 기준) 검토, 가명정보도 개인정보로 다뤄 접근통제·보존을 유지.
 
 ## 핵심 문장
 
@@ -242,8 +242,8 @@ psql staging -c "select count(*) from users where email not like '%@example.com'
   - NIST SP 800-122 Guide to Protecting the Confidentiality of PII(2010-04) — 기밀성 영향 수준 low/moderate/high, 최소 수집·비식별화 <https://csrc.nist.gov/pubs/sp/800/122/final>
   - OWASP Logging Cheat Sheet "Data to exclude" <https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html>
   - GDPR Art. 17 Right to erasure — (1) "without undue delay", (3) 예외(표현의 자유·법적 의무·공공보건·기록보존·법적 청구의 제기·행사·방어) <https://gdpr-info.eu/art-17-gdpr/>
-  - PCI DSS v4.0 요건 3.4.1 — 표시 시 BIN + 마지막 4자리 원칙, 업무상 근거 있는 역할 예외, 3.5.1(저장 PAN 보호)과 별개 — PCI SSC FAQ 1492 <https://www.pcisecuritystandards.org/faqs/1492/> (표준 본문 PDF는 원문 대조 못 함)
-  - 개인정보보호위원회 「가명정보 처리 가이드라인」(2024-02 개정판) — 가명처리 기준[?] (2025 개정안 의견수렴 중)
+  - PCI DSS v4.0 요건 3.4.1 — 표시 시 BIN + 마지막 4자리 원칙, 업무상 근거 있는 역할 예외, 3.5.1(저장 PAN 보호)과 별개 — PCI SSC FAQ 1492 <https://www.pcisecuritystandards.org/faqs/1492/> (표준 본문 PDF는 원문 대조 못 함) · v4.0의 은퇴일과 v4.0.1 — PCI SSC 블로그 "Just Published: PCI DSS v4.0.1" <https://blog.pcisecuritystandards.org/just-published-pci-dss-v4-0-1>
+  - 개인정보보호위원회 「가명정보 처리 가이드라인」(2024-02 개정판) — 가명처리 기준[?] (그 뒤 2026-03 개정판이 나왔다 — 2026-12-23 위원회 누리집의 지침 목록에서 확인, 개정판의 본문은 대조하지 않았다)
 - 실험(로컬, `--network none`, OpenJDK 21.0.12 Temurin)
   - redaction: 거부 목록은 공백 없는 카드·흘려 쓴 이메일을 흘림, 허용 목록은 안전 필드만 남김
   - 표시 마스킹 `411111******1111`
