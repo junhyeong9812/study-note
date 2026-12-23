@@ -89,7 +89,7 @@ after = [b + 3.0 + rng.gauss(0, 2) for b in base]
 ```
 
 - 대응 t는 4000번 모두 회귀를 잡았다. 독립 t는 한 번도 못 잡았다.
-- 독립 t는 진짜 효과(+3ms)가 있는데도 4000번 중 한 번도 기각하지 못했다. 두 그룹이 같은 엔드포인트라 강하게 상관되어 있는데, 독립 공식은 그 상관을 모르고 표준오차를 크게 잡기 때문이다(해석).
+- 독립 t가 진짜 효과(+3ms)를 한 번도 기각하지 못한 까닭: 두 그룹이 같은 엔드포인트라 강하게 상관되어 있는데, 독립 공식은 그 상관을 모르고 표준오차를 크게 잡는다(해석).
 - 짝을 키(엔드포인트)가 아니라 순서로 잘못 맞추면(D), 대응 t도 p = 0.872로 아무것도 못 잡는다. 대응의 힘은 **올바른 짝**에서 나온다.
 
 ### 3. 두 독립 평균의 차이
@@ -184,7 +184,7 @@ t_ppf(0.975, 67)        = 1.996
 
 - **t·F 꼬리 확률**: 정규화 불완전 베타 함수 I_x(a, b)를 연분수(modified Lentz)로 계산한다. `math.lgamma`만 쓴다. 임계값 t*는 꼬리 함수를 이분법으로 뒤집어 구한다(`t_ppf`). 이분법은 [algorithm/06-binary-search](../../algorithm/06-binary-search/2-summary.md)·[algorithm/07-parametric-search](../../algorithm/07-parametric-search/2-summary.md)와 같은 생각이다.
 - **짝짓기 = 키 조인**: 대응 분석은 (대상 키, 전/후)로 두 측정을 조인해 차이를 만든다. 순서로 맞추면 안 된다(실험 D). SQL 조인은 [database/04](../../database/04-sql-joins-and-aggregation/2-summary.md).
-- **요약 통계만으로 검정**: 독립 두 표본 t·Welch·ANOVA는 그룹별 (n, 평균, 분산)만 있으면 된다. 대응 t는 전·후 그룹별 요약으로는 안 되고(공분산이 빠진다) 짝별 차이의 (n, 평균, sd)를 보관해야 한다(OpenIntro 7.2.2). 그래서 원자료 없이 대시보드 요약으로도 계산할 수 있다. 분산 누적의 수치 안정성은 [math/15-numerical-stability](../../math/15-numerical-stability/2-summary.md).
+- **요약 통계만으로 검정**: 독립 두 표본 t·Welch·ANOVA는 그룹별 (n, 평균, 분산)만 있으면 된다. 그래서 이 셋은 원자료 없이 대시보드 요약으로도 계산할 수 있다. 대응 t는 전·후 그룹별 요약으로는 안 되고(공분산이 빠진다) 짝별 차이의 (n, 평균, sd)를 보관해야 한다(OpenIntro 7.2.2). 분산 누적의 수치 안정성은 [math/15-numerical-stability](../../math/15-numerical-stability/2-summary.md).
 
 ## 적용 — 풀어나가는 법
 
@@ -297,7 +297,7 @@ FROM d;
   - [07-sampling-distributions-and-clt](../07-sampling-distributions-and-clt/2-summary.md) — 표본 평균의 분포·표준오차
 - 후속·연결
   - [11-multiple-comparisons](../11-multiple-comparisons/2-summary.md) — ANOVA 뒤 쌍별 비교의 Bonferroni, 데이터 스누핑
-  - [20-categorical-inference](../20-categorical-inference/2-summary.md) — 범주형 데이터의 짝(카이제곱), 같은 직접 계산 방식
+  - [20-categorical-inference](../20-categorical-inference/2-summary.md) — 범주형 데이터의 추론(비율·카이제곱), 같은 직접 계산 방식
   - [13-linear-regression](../13-linear-regression/2-summary.md) — 회귀 기울기의 t 검정(df = n − 2)
   - [10-power-and-sample-size](../10-power-and-sample-size/2-summary.md) — 검정력(대응 설계가 높이는 것)
   - [14-ab-testing-design](../14-ab-testing-design/2-summary.md)(A/B 설계)

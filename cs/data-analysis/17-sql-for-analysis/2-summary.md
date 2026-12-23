@@ -54,7 +54,7 @@
          26575000 |     13635000
 ```
 
-- 조인 행을 세면 전환율이 122%다. 구매한 사용자 수를 `count(DISTINCT user_id)`로 세면 43%(172명/400명)다.
+- 주문이 붙은 조인 행(716행 가운데 488행)을 세면 전환율이 122%다(488/400). 구매한 사용자 수를 `count(DISTINCT user_id)`로 세면 43%(172명/400명)다.
 - 품목을 붙인 뒤 `sum(amount)`를 하면 매출이 1.95배다. 주문 금액은 주문 grain의 값인데 품목 grain에서 더했다.
 - 처방: **집계를 먼저 하고 붙인다**(선집계). 또는 세는 대상의 키로 `count(DISTINCT …)`를 쓴다. `sum(DISTINCT amount)`는 금액이 같은 다른 주문을 합쳐 버리므로 처방이 아니다(syntax/25 §5).
 
@@ -264,7 +264,7 @@ WHERE u.signup_at + (wk + 1) * interval '7 days' <= :observation_end
 - **현상**: "어제 매출"이 화면마다 다르다. 자정 근처 주문이 전날로 잡힌다.
 - **보이는 형태**: 실험에서 09-11 주문 수가 UTC 기준 3, KST 기준 6.
 - **원인**: 세션 `TimeZone`이 UTC인 채로 `date_trunc('day', ts)`·`ts::date`를 썼다.
-- **대처**: 날짜를 자르는 모든 곳에 시간대를 적는다(`date_trunc('day', ts, 'Asia/Seoul')`, 범위는 `>= '…+09' AND < '…+09'`). 날짜 이름표는 `(ts AT TIME ZONE 'Asia/Seoul')::date`로 붙인다 — `date_trunc(…, 'Asia/Seoul')::date`는 세션이 UTC면 하루 앞 날짜가 된다([27](../27-da-symptom-index/2-summary.md) 0-2절). 상세는 [database/27](../../database/27-temporal-types-and-session-timezone/2-summary.md).
+- **대처**: 날짜를 자르는 모든 곳에 시간대를 적는다(`date_trunc('day', ts, 'Asia/Seoul')`, 범위는 `>= '…+09' AND < '…+09'`). 날짜 이름표는 `(ts AT TIME ZONE 'Asia/Seoul')::date`로 붙인다 — `date_trunc(…, 'Asia/Seoul')::date`는 세션이 UTC면 하루 전 날짜가 된다([27](../27-da-symptom-index/2-summary.md) 0-2절). 상세는 [database/27](../../database/27-temporal-types-and-session-timezone/2-summary.md).
 
 ### 3. 최근 코호트의 리텐션이 급락한 것처럼 보인다
 

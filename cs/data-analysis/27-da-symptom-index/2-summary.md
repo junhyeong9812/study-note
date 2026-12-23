@@ -162,11 +162,11 @@ SELECT (SELECT round(avg(p)::numeric, 1) FROM (SELECT percentile_cont(0.99) WITH
 
 - 관찰
   - (2) 조인 뒤 합이 원천 합의 2배를 넘었다(130,000 vs 60,000). 품목이 많은 주문의 금액이 품목 수만큼 반복됐다. 원천 단독 합계와 나란히 두면 바로 보인다([17-1](../17-sql-for-analysis/2-summary.md)).
-  - (3) `date_trunc('day', ts, 'Asia/Seoul')`은 24건을 한 묶음으로 바르게 묶었다. 그런데 그 결과(KST 자정의 순간)를 UTC 세션에서 `::date`로 바꾸자 이름표가 `2026-10-01`로 하루 앞이 됐다. 묶음은 맞고 날짜 이름표만 틀리는 함정이다. 이름표는 `(ts AT TIME ZONE 'Asia/Seoul')::date`로 붙인다([database/27](../../database/27-temporal-types-and-session-timezone/2-summary.md)).
+  - (3) `date_trunc('day', ts, 'Asia/Seoul')`은 24건을 한 묶음으로 바르게 묶었다. 그런데 그 결과(KST 자정의 순간)를 UTC 세션에서 `::date`로 바꾸자 이름표가 `2026-10-01`로 하루 전 날짜가 됐다. 묶음은 맞고 날짜 이름표만 틀리는 함정이다. 이름표는 `(ts AT TIME ZONE 'Asia/Seoul')::date`로 붙인다([database/27](../../database/27-temporal-types-and-session-timezone/2-summary.md)).
     - 왜: `date_trunc`는 `timestamptz`를 그대로 돌려준다. PostgreSQL 17 문서(9.9.2)대로 "truncation to day produces a value that is midnight in that zone"이고, 그 값은 순간 `2026-10-01 15:00:00+00`이다. `timestamptz → date` 변환은 세션 `TimeZone`의 지역 날짜를 쓴다. UTC 세션에서는 그 순간이 10-01이다. 같은 식을 `TimeZone = 'Asia/Seoul'` 세션에서 돌리면 `2026-10-02`가 나온다(점검 재실행, 같은 컨테이너). 이름표가 세션 설정에 따라 바뀐다는 뜻이다.
   - (4) 이번에는 p99의 평균(334.0)이 합친 p99(485.1)보다 **작았다**. 위 Python 실험과 방향이 반대다.
     - 두 실험 모두 합친 1만 건의 상위 1%(100건)가 전부 작은 인스턴스(1,000건)에서 왔다. 그래서 합친 p99는 작은 인스턴스의 p90 근처가 된다(추가 계산: Python 데이터에서 작은 인스턴스 p90 = 255, SQL 데이터에서 485.5 — 같은 정의 `inclusive`).
-    - p99의 평균은 이 순위 구조와 상관없이 **큰 인스턴스 p99와 작은 인스턴스 p99의 중간값**이다. 그래서 "작은 쪽 p99가 작은 쪽 p90보다 얼마나 위에 있나"와 "큰 쪽 p99가 작은 쪽 p90보다 얼마나 아래에 있나"의 크기 싸움이 방향을 정한다(이 두 데이터처럼 상위 1%가 모두 작은 인스턴스에서 올 때의 설명).
+    - p99의 평균은 이 순위 구조와 상관없이 **큰 인스턴스 p99와 작은 인스턴스 p99의 한가운데(두 값의 평균)**다. 그래서 "작은 쪽 p99가 작은 쪽 p90보다 얼마나 위에 있나"와 "큰 쪽 p99가 작은 쪽 p90보다 얼마나 아래에 있나"의 크기 싸움이 방향을 정한다(이 두 데이터처럼 상위 1%가 모두 작은 인스턴스에서 올 때의 설명).
     - Python(로그정규에 일부 5배, 꼬리가 김): 527 − 255 = 272가 255 − 123 = 132보다 크다 → 평균 325가 합친 p99 255보다 컸다.
     - SQL(균등, 꼬리가 짧음): 530 − 485.5 = 44.5가 485.5 − 138 = 347.5보다 작다 → 평균 334.0이 합친 p99 485.1보다 작았다.
   - (5)는 12번 실험 B의 전환율·n에서 전환 건수를 역산해 넣은 것이다(예: 79,863 × 3.53% ≈ 2,819). `ROLLUP` 한 줄로 전체와 층별, 구성비를 같이 본다.
@@ -270,7 +270,7 @@ SELECT (SELECT round(avg(p)::numeric, 1) FROM (SELECT percentile_cont(0.99) WITH
 
 ### 4. 부분군 반전 · 부호가 뒤집힌다
 
-먼저 **두 비교 무리의 구성비**를 본다(0-2절 (3)·(5)). 그다음 그 층 변수가 처리보다 **앞에 정해지는지**(교란 후보) **뒤에 정해지는지**(매개·충돌 후보) 화살표를 그린다.
+먼저 **두 비교 무리의 구성비**를 본다(0-2절 (3) · SQL (5)). 그다음 그 층 변수가 처리보다 **앞에 정해지는지**(교란 후보) **뒤에 정해지는지**(매개·충돌 후보) 화살표를 그린다.
 
 ```text
   전체: 새 화면 −2.5%p          모바일: +0.57%p     PC: +0.46%p
@@ -291,7 +291,7 @@ SELECT (SELECT round(avg(p)::numeric, 1) FROM (SELECT percentile_cont(0.99) WITH
 | "캐시 미스가 많은 노드가 느리다(r ≈ 0.6)" → 캐시 증설, 지연 그대로 | 트래픽이 미스와 지연을 둘 다 늘렸다(교란). 트래픽을 고정하면 0.635 → 편상관 0.021 | 교란 후보로 층화·편상관, 한 노드만 바꾸는 실험 | [12-2](../12-correlation-vs-causation/2-summary.md) |
 
 - 하지 말 것: "부분군이 언제나 정답"으로 외운다. 층 변수가 매개면 층별 차이가 0으로 나와 효과를 지운다(5절 [12-5](../12-correlation-vs-causation/2-summary.md)). 어느 쪽이 맞는지는 숫자가 아니라 인과 화살표가 정한다([12](../12-correlation-vs-causation/2-summary.md) 4절).
-- 실사건: 부채가 많은 나라의 성장률 평균에서 "나라마다 같은 가중"과 "나라-연도마다 같은 가중"이 −0.1%와 2.2%로 달라진 Reinhart–Rogoff 재현([28 사건 3](../28-da-incidents/2-summary.md)). 구성(어느 나라가 몇 해 들어갔나)이 평균을 움직인 모양이다.
+- 실사건: 부채가 많은 나라의 성장률 평균이 2.2%에서 −0.1%로 달라진 Reinhart–Rogoff 재현([28 사건 3](../28-da-incidents/2-summary.md)). "나라-연도마다 같은 가중"을 "나라마다 같은 가중"으로 바꾼 것만으로는 2.2% → 1.9%였고, 수식 범위 누락과 연도 제외가 겹쳐 0.0%, 옮겨 적기 오류까지 더해 −0.1%가 됐다. 한 해만 남은 나라가 1/7 무게를 가진 것처럼, 구성(어느 나라가 몇 해 들어갔나)이 평균을 움직인 모양이다.
 
 ### 5. 효과가 안 보인다 · "효과 없음"으로 결론 냈다
 
@@ -568,7 +568,7 @@ SELECT percentile_cont(0.99) WITHIN GROUP (ORDER BY latency_ms) FROM request_log
 - 다른 영역 색인: [data-engineering/16-de-symptom-index](../../data-engineering/16-de-symptom-index/2-summary.md)(0행·정수배·과거가 바뀜의 파이프라인 쪽) · [reliability/52-reliability-symptom-index](../../reliability/52-reliability-symptom-index/2-summary.md)(지연·p99의 운영 쪽) · [math/16-math-symptom-index](../../math/16-math-symptom-index/2-summary.md)(합계 불일치의 계산 쪽)
 - 겹치는 노트: [math/07-probability-and-bayes](../../math/07-probability-and-bayes/2-summary.md)(기저율) · [math/08-expectation-variance-tails](../../math/08-expectation-variance-tails/2-summary.md)(꼬리와 평균) · [math/09-common-distributions](../../math/09-common-distributions/2-summary.md) · [database/27-temporal-types-and-session-timezone](../../database/27-temporal-types-and-session-timezone/2-summary.md) · [data-engineering/10-data-quality-and-data-observability](../../data-engineering/10-data-quality-and-data-observability/2-summary.md) · [reliability/19-performance-measurement](../../reliability/19-performance-measurement/2-summary.md)
 - 후속(AI 엔지니어링): [ai-engineering/25-ai-symptom-index](../../ai-engineering/25-ai-symptom-index/2-summary.md) — LLM 평가 점수 흔들림 등 증상 색인
-- 근거: 각 표의 수치는 해당 leaf의 실험·장애 시나리오에서 옮겼다(leaf 표기 `NN-k`). 원리의 1차 출처(OpenIntro Statistics 4판, Fabijan 외 KDD 2019, ASA 2016 p값 성명, Python `statistics`·PostgreSQL 17 문서 등)는 각 leaf의 「관련 주제·근거」에 있다. ASA 성명 원칙 번호는 ASA 보도자료(2016-03-07) <https://www.amstat.org/asa/files/pdfs/P-ValueStatement.pdf>에 실린 여섯 원칙의 순서다(원칙 1 "incompatible … with a specified statistical model", 2 "do not measure the probability that the studied hypothesis is true", 5 "does not measure the size of an effect").
+- 근거: 각 표의 수치는 해당 leaf의 실험·장애 시나리오에서 옮겼다(leaf 표기 `NN-k`). 원리의 1차 출처(OpenIntro Statistics 4판, Fabijan 외 KDD 2019, ASA 2016 p값 성명, Python `statistics`·PostgreSQL 17 문서 등)는 각 leaf의 「관련 주제·근거」에 있다. ASA 성명 원칙 번호는 ASA 보도자료(2016-03-07) <https://www.amstat.org/docs/default-source/amstat-documents/p-valuestatement.pdf>에 실린 여섯 원칙의 순서다(원칙 1 "incompatible … with a specified statistical model", 2 "do not measure the probability that the studied hypothesis is true", 5 "does not measure the size of an effect").
 - 실험 목록
   - `triage.py` — 호스트 Python 3.12.3 표준 라이브러리, i7-13700HX: 증상별 첫 계산 여섯 개(SRM X², 원천 대비 비율 모양, 층별·표준화 차이, p99 병합, UTC/KST 날짜, m개 비교의 FWER·Bonferroni·BH). (4)만 합성 난수 `random.Random(7)`. 추가 계산: 같은 데이터에서 작은 인스턴스의 p90(Python 255, SQL 데이터 485.5)과 합친 상위 100건의 출처
   - `first_queries.sql` — `postgres:17`(PostgreSQL 17.11), docker `--rm --pull never --network none --cpus=2`, 합성 데이터: SRM X², 팬아웃 합 대조, UTC/KST 날짜와 `date_trunc(…, 'Asia/Seoul')::date` 이름표 함정(점검 때 `pg_typeof`·`TimeZone = 'Asia/Seoul'` 세션으로 같은 식을 추가 실행), p99 평균 vs 합친 p99, `ROLLUP` 구성비
