@@ -8,9 +8,7 @@
 
 대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
 
-MySQL 은 기본 설정이다.text
-div_precision_increment = 4                                                    (기본값)
-```
+MySQL 은 기본 설정이다.
 
 ```sql
 SELECT 7/2 AS a, 5/2 AS b, -5/2 AS c, 1/3 AS d;
