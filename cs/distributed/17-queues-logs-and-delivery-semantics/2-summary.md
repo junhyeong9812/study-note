@@ -50,7 +50,7 @@
   - *컨슈머 그룹*: 같은 `group.id`를 쓰는 소비자 묶음. 그룹 안에서는 파티션 하나를 한 소비자만 맡고, 그룹끼리는 서로 독립이다(Kreps 외 2011 §3.2).
 - 로그에서 브로커가 소비자에 대해 기억하는 것은 그룹별 **커밋된 오프셋 숫자 하나**(파티션마다)다. 메시지별 ack 상태는 없다.
 - 그래서 로그는 재처리(오프셋 되감기)와 새 소비자 추가가 쉽다. 큐는 메시지별 재전달·우선순위·지연 전달 같은 "작업 하나하나" 관리가 쉽다.
-- 경계가 흐려지고 있다: Kafka 4.1은 *share group*(KIP-932, "Queues for Kafka")을 **미리보기(preview)** 로 넣었다. 파티션을 한 소비자에게 묶지 않고 여럿이 나눠 읽으며, 레코드별 ack와 전달 시도 횟수를 센다(Kafka 4.1 upgrade 노트). 기본으로는 꺼져 있고 `share.version=1`로 켠다.
+- 경계가 흐려지고 있다: Kafka 4.1은 *share group*(KIP-932, "Queues for Kafka")을 **미리보기(preview)** 로 넣었다. 파티션을 한 소비자에게 묶지 않고 여럿이 나눠 읽으며, 레코드별 ack와 전달 시도 횟수를 센다(Kafka 4.1 upgrade 노트). 4.1에서는 기본으로 꺼져 있고 `share.version=1`로 켠다. Kafka 4.2 업그레이드 노트는 이 기능을 정식(production-ready)이라고 적는다.
 
 실험(아래 §5 공용 환경)에서 같은 토픽을 그룹 두 개로 읽으면 둘 다 15건 전부를 받았다.
   - 단 커밋 위치가 없는 새 그룹은 `auto.offset.reset`을 따른다. Kafka 4.1 기본값은 `latest`라 기존 레코드를 건너뛴다. 처음부터 읽으려면 `earliest`(콘솔 컨슈머는 `--from-beginning`)를 준다(실험, Kafka 4.1.0 공용 노드, 2026-10-01: 3건 있는 토픽을 새 그룹이 기본값으로 읽으면 0건, `--from-beginning`이면 3건).
@@ -175,7 +175,7 @@ at-least-once 위에서 중복을 **결과에서** 없애는 것을 흔히 *effe
 - Kafka는 파티션 안의 순서만 보장한다. 같은 키는 기본 파티셔너가 `murmur2(키) % 파티션 수`로 같은 파티션에 보낸다(kafka-clients `Utils.murmur2`·`toPositive`로 위 배치를 계산해 확인).
 - 같은 키 안에서도 순서가 깨지는 경우
   - 파티션 수를 늘리면 `% N`의 N이 바뀌어 키가 다른 파티션으로 간다. 옛 파티션에 남은 메시지와 새 파티션의 메시지가 동시에 소비될 수 있다.
-  - 멱등을 끄고 `max.in.flight.requests.per.connection`이 1보다 크면, 재시도된 배치가 뒤 배치보다 늦게 들어갈 수 있다. 멱등을 켜면 5 이하의 어떤 값에서도 순서를 지킨다. 상한이 5인 이유는 브로커가 프로듀서마다 최근 배치 5개까지만 기억하기 때문이다(`enable.idempotence`·`max.in.flight.requests.per.connection` 설정 문서).
+  - 멱등을 끄고 `max.in.flight.requests.per.connection`이 1보다 크면, 재시도된 배치가 뒤 배치보다 늦게 들어갈 수 있다. 멱등을 켜면 5 이하의 어떤 값에서도 순서를 지킨다. 상한이 5인 이유는 브로커가 프로듀서마다 최근 배치 5개까지만 기억하기 때문이다(순서와 상한은 `enable.idempotence`·`max.in.flight.requests.per.connection` 설정 문서, 5개는 브로커 소스 `ProducerStateEntry.NUM_BATCHES_TO_RETAIN = 5` @ 4.1.0).
   - 소비 쪽에서 재시도 토픽으로 넘기면 그 메시지는 같은 키의 뒤 메시지보다 늦게 처리된다(18번).
   - Kafka 4.1 share group은 파티션을 여럿이 나눠 읽으므로 순서를 기대하지 않는 처리용이다(upgrade 노트).
 
