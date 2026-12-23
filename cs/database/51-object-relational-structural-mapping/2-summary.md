@@ -290,7 +290,7 @@ EXPLAIN FORMAT=TREE SELECT id FROM orders WHERE extra->>'$.coupon' = 'C42';     
 
 ### 5. 단방향 `@OneToMany`가 조인 테이블을 만들고 전부 지웠다 다시 넣는다
 
-- **현상**: 주문 줄 하나를 지웠을 뿐인데 SQL 로그에 DELETE 한 번과 INSERT 여러 번이 찍힌다. 스키마에 `order_lines` 같은 생각지 않은 연결 테이블이 있다.
+- **현상**: 주문 줄 하나를 지웠을 뿐인데 SQL 로그에 DELETE 한 번과 INSERT 여러 번이 찍힌다. 스키마에 `order_lines` 같은 생각지 않은 연결 테이블이 있다(Spring Boot의 기본 이름 규칙 `SpringImplicitNamingStrategy`는 `주인 테이블_필드` 꼴로 짓는다. JPA 명세의 기본 이름은 `Order_OrderLine`이다).
 - **보이는 형태**: `DELETE FROM Person_Phone WHERE Person_id = 1` 뒤에 남은 원소 수만큼 `INSERT INTO Person_Phone`(Hibernate 6.6 문서의 예).
 - **원인**
   - JPA는 단방향 `@OneToMany`의 기본 매핑으로 조인 테이블을 쓴다(Jakarta Persistence 3.1 2.11.5.1).
@@ -314,7 +314,7 @@ EXPLAIN FORMAT=TREE SELECT id FROM orders WHERE extra->>'$.coupon' = 'C42';     
   - [03-normalization](../03-normalization/2-summary.md) — 1NF와 반정규화
 - 연결
   - [28-key-strategy-surrogate-natural-public-id](../28-key-strategy-surrogate-natural-public-id/2-summary.md) — 대리키·자연키·UUID
-  - database `23-orm-and-n-plus-one` — 원고: [engineering/data-access](../../engineering/data-access/)
+  - [23-orm-and-n-plus-one](../23-orm-and-n-plus-one/2-summary.md) — ORM의 영속성 컨텍스트와 N+1. 원고: [engineering/data-access](../../engineering/data-access/)
   - [52-offline-concurrency-patterns](../52-offline-concurrency-patterns/2-summary.md) — aggregate 단위 버전
   - [data-structure/08-graph](../../data-structure/08-graph/2-summary.md) · [data-structure/32-inverted-index](../../data-structure/32-inverted-index/2-summary.md)
 - 책·명세·문서
