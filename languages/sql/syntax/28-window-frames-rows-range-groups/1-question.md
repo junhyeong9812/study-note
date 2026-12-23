@@ -97,6 +97,8 @@ FROM emp8 WHERE salary IS NOT NULL;
 
 6. ★ 방언 — `GROUPS` (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
@@ -162,6 +164,8 @@ emp8 을 salary 로 줄 세운 모습 (cho 제외)
 
 9. ★ 오프셋 `RANGE` 의 제약 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 -- (A)
 SELECT name, SUM(salary) OVER (ORDER BY salary RANGE BETWEEN 100 PRECEDING AND 100 FOLLOWING) FROM emp8 WHERE salary IS NOT NULL;
@@ -188,12 +192,19 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8 을 salary 로 줄 세운 모습 (cho 제외)
-
-  salary:  300   300   400   400   400   500   500
-  name  :  ann   eve   dan   gus   hui   bob   fay
-           \_____/     \_________________/   \_____/
-            덩어리1          덩어리2          덩어리3
+emp8
++----+------+---------+--------+
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
 ```
 
 ```sql

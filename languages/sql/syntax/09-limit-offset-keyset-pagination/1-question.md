@@ -28,6 +28,8 @@ SELECT id, name FROM emp ORDER BY id LIMIT 2 OFFSET 1;
 
 2. `FETCH FIRST` 방언 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 SELECT id, name FROM emp ORDER BY id FETCH FIRST 2 ROWS ONLY;
 ```
@@ -43,6 +45,8 @@ SELECT id, name FROM emp ORDER BY id LIMIT 1, 2;
 - PostgreSQL 18.6 의 에러 메시지에 무엇이 들어 있는가?
 
 4. `OFFSET` 단독과 `LIMIT ALL` (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 SELECT id FROM emp ORDER BY id OFFSET 2;    -- (A)

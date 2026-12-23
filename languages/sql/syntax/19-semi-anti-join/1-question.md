@@ -15,16 +15,9 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+    +----+-------+
 |  1 | ann  |      10 |    300 |    | 10 | sales |
 |  2 | bob  |      10 |    500 |    | 20 | dev   |
-|  3 | cho  |      20 |   NULL |    | 30 | hr    |  <- 사원이 없는 부서
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
 |  4 | dan  |    NULL |    400 |    +----+-------+
 +----+------+---------+--------+
-        ^
-        +-- dan 의 dept_id 가 NULL 이다
-```
-
-```text
- emp.dept_id 를 목록으로 만들면   (10, 10, 20, NULL)    <- NULL 이 있다
- dept.id   를 목록으로 만들면     (10, 20, 30)          <- PRIMARY KEY 라 NULL 이 없다
 ```
 
 ```sql
@@ -57,16 +50,9 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+    +----+-------+
 |  1 | ann  |      10 |    300 |    | 10 | sales |
 |  2 | bob  |      10 |    500 |    | 20 | dev   |
-|  3 | cho  |      20 |   NULL |    | 30 | hr    |  <- 사원이 없는 부서
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
 |  4 | dan  |    NULL |    400 |    +----+-------+
 +----+------+---------+--------+
-        ^
-        +-- dan 의 dept_id 가 NULL 이다
-```
-
-```text
- emp.dept_id 를 목록으로 만들면   (10, 10, 20, NULL)    <- NULL 이 있다
- dept.id   를 목록으로 만들면     (10, 20, 30)          <- PRIMARY KEY 라 NULL 이 없다
 ```
 
 ```sql
@@ -109,16 +95,9 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+    +----+-------+
 |  1 | ann  |      10 |    300 |    | 10 | sales |
 |  2 | bob  |      10 |    500 |    | 20 | dev   |
-|  3 | cho  |      20 |   NULL |    | 30 | hr    |  <- 사원이 없는 부서
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
 |  4 | dan  |    NULL |    400 |    +----+-------+
 +----+------+---------+--------+
-        ^
-        +-- dan 의 dept_id 가 NULL 이다
-```
-
-```text
- emp.dept_id 를 목록으로 만들면   (10, 10, 20, NULL)    <- NULL 이 있다
- dept.id   를 목록으로 만들면     (10, 20, 30)          <- PRIMARY KEY 라 NULL 이 없다
 ```
 
 ```sql
@@ -142,11 +121,9 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+    +----+-------+
 |  1 | ann  |      10 |    300 |    | 10 | sales |
 |  2 | bob  |      10 |    500 |    | 20 | dev   |
-|  3 | cho  |      20 |   NULL |    | 30 | hr    |  <- 사원이 없는 부서
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
 |  4 | dan  |    NULL |    400 |    +----+-------+
 +----+------+---------+--------+
-        ^
-        +-- dan 의 dept_id 가 NULL 이다
 ```
 
 ```sql
@@ -156,6 +133,8 @@ SELECT d.id, d.name FROM dept d LEFT JOIN emp e ON e.dept_id = d.id WHERE e.sala
 - `e.id IS NULL` 대신 `e.salary IS NULL` 로 쓰면 결과가 어떻게 되는가?
 
 9. `IN` 과 `EXISTS` 의 계획 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 1번의 (A)와 (B)는 아래와 같다.
 
@@ -185,6 +164,8 @@ SELECT d.id, d.name FROM dept d JOIN emp e ON e.dept_id = d.id;
 
 11. `NOT EXISTS` 와 `NOT IN` 의 계획 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 3번의 (A)와 (B)는 아래와 같다.
 
 ```sql
@@ -201,6 +182,8 @@ SELECT d.id, d.name FROM dept d WHERE NOT EXISTS (SELECT 1 FROM emp e WHERE e.de
 - 옵티마이저가 `NOT IN` 을 안티 조인으로 바꾸지 못하는 이유를 「느려서」가 아닌 말로 설명할 수 있는가?
 
 13. `LEFT JOIN … IS NULL` 의 계획 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 3번의 (C)는 아래와 같다.
 

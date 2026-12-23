@@ -66,6 +66,8 @@ emp8 을 salary DESC 로 줄 세운 모습
 
 3. ★ `ROW_NUMBER` 를 열 번 돌리면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
@@ -100,6 +102,8 @@ SELECT name, ROW_NUMBER() OVER (ORDER BY salary DESC) AS rn FROM emp8 WHERE sala
 - `ROW_NUMBER` 가 비결정적이 되는 조건 두 가지는 무엇이고, `RANK` 에는 왜 그 문제가 없는가?
 
 5. 고치는 법 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
@@ -153,6 +157,8 @@ SELECT NTILE(NULL) OVER (ORDER BY salary) FROM emp8;
 
 9. ★ 방언 — `NULL` 은 몇 등인가 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
@@ -166,12 +172,19 @@ WITH emp8 AS (
 ```
 
 ```text
-emp8 을 salary DESC 로 줄 세운 모습
-
-  500  500 | 400  400  400 | 300  300 |  NULL
-  bob  fay | dan  gus  hui | ann  eve |  cho
-  (dept10)   (20 20 없음*)   (10 10)    (20)
-             * dan 은 dept_id 가 NULL 이다
+emp8
++----+------+---------+--------+
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
 ```
 
 ```sql

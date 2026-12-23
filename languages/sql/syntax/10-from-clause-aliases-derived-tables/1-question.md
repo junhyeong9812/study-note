@@ -60,6 +60,8 @@ SELECT e1.name FROM (SELECT * FROM (SELECT * FROM emp) AS e1) AS e2;
 
 7. `VALUES` 리스트 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 -- (A)
 SELECT * FROM (VALUES (1,'x'),(2,'y')) AS v(a,b);
@@ -71,7 +73,7 @@ SELECT * FROM (VALUES ROW(1,'x'),ROW(2,'y')) AS v(a,b);
 
 8. 이름이 겹칠 때 (예측)
 
-아래 표에서 답한다. **두 표가 `id` 와 `name` 을 둘 다 갖고 있다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -92,6 +94,8 @@ SELECT id FROM emp e JOIN dept d ON e.dept_id = d.id;
 - 이 질의의 결과는 무엇인가?
 
 9. 열 이름까지 새로 붙이기 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 SELECT * FROM (SELECT id, name FROM emp WHERE salary >= 400) AS t(eid, ename) ORDER BY eid;

@@ -54,6 +54,8 @@ SELECT id, CASE WHEN salary > 400 THEN 'high' END AS c FROM emp;
 
 4. `CASE` 의 단락 평가 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 SELECT CASE WHEN 1 = 0 THEN 1/0 ELSE 99 END AS r;
 ```
@@ -84,6 +86,8 @@ SELECT CASE WHEN COUNT(*) < 0 THEN MIN(1/(salary-300)) ELSE 0 END AS r FROM emp;
 
 6. 결과 타입 통일 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 SELECT CASE WHEN TRUE THEN 1 ELSE 'x' END AS r;
 ```
@@ -99,6 +103,8 @@ SELECT COALESCE(NULL, NULL, NULL) AS all_null;
 - 결과는 무엇이고, 이 함수에 대한 어떤 믿음이 깨지는가?
 
 8. `COALESCE` 인자의 타입이 섞이면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 

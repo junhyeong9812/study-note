@@ -140,8 +140,6 @@ emp (사원)                          dept (부서)
 ```text
  emp  : id   name   dept_id   salary
  dept : id   name
-        ↑     ↑
-  겹치는 이름은 둘인데, 정작 붙여야 할 짝(emp.dept_id ↔ dept.id)은 이름이 다르다
 ```
 
 ```sql
@@ -171,8 +169,6 @@ emp (사원)                          dept (부서)
 ```text
  emp  : id   name   dept_id   salary
  dept : id   name
-        ↑     ↑
-  겹치는 이름은 둘인데, 정작 붙여야 할 짝(emp.dept_id ↔ dept.id)은 이름이 다르다
 ```
 
 ```sql
@@ -182,6 +178,8 @@ SELECT * FROM emp NATURAL LEFT JOIN dept;
 - 결과 행 수와 열 목록은 무엇이고, 그 결과가 **무엇과 구분되지 않는가**?
 
 8. 공통 열이 하나도 없으면 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 표에서 답한다.
 
@@ -223,7 +221,12 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 정답 파일에 있다.
+표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 아래와 같다.
+
+```sql
+CREATE TABLE deptx (dept_id int PRIMARY KEY, dept_name text);
+INSERT INTO deptx SELECT id, name FROM dept;      -- dept 는 읽기만 한다
+```
 
 ```sql
 -- deptx 의 열 = dept_id, dept_name 일 때
@@ -250,7 +253,12 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 정답 파일에 있다.
+표 하나(`deptx`)를 더 쓴다. **기존 `dept` 에서 만들어 롤백**했고, 만드는 문은 아래와 같다.
+
+```sql
+CREATE TABLE deptx (dept_id int PRIMARY KEY, dept_name text);
+INSERT INTO deptx SELECT id, name FROM dept;      -- dept 는 읽기만 한다
+```
 
 10번의 질의는 아래와 같다.
 
@@ -284,8 +292,6 @@ emp (사원)                          dept (부서)
 ```text
  emp  : id   name   dept_id   salary
  dept : id   name
-        ↑     ↑
-  겹치는 이름은 둘인데, 정작 붙여야 할 짝(emp.dept_id ↔ dept.id)은 이름이 다르다
 ```
 
 ```sql

@@ -75,6 +75,8 @@ SELECT 1 <=> 1, 1 <=> 2, 1 <=> NULL, NULL <=> NULL;
 
 5. 이식 가능한 형태 (연결)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - 두 엔진 모두에서 도는 `NULL` 안전 비교를 쓸 수 있는가, 그 형태의 한계는 무엇인가?
 
 6. ★ `NOT IN` 에 `NULL` 이 섞였을 때 (예측)
@@ -178,6 +180,8 @@ SELECT id, name FROM dept WHERE id NOT IN (SELECT dept_id FROM emp);
 
 10. `ISNULL` 이라는 이름 (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 -- (A) SELECT salary ISNULL FROM emp;
 -- (B) SELECT ISNULL(salary) FROM emp;
@@ -186,6 +190,8 @@ SELECT id, name FROM dept WHERE id NOT IN (SELECT dept_id FROM emp);
 - (A)와 (B)는 각각 어느 엔진에서 도는가?
 
 11. 인덱스를 타나 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - `WHERE v IS NULL` 과 `NULL` 안전 등호는 각각 인덱스를 타는가, 두 엔진에서 같은가?
 

@@ -63,6 +63,8 @@ SELECT e.name, (SELECT d.name FROM dept d WHERE d.id = e.dept_id) AS dept FROM e
 
 5. 계획에서 상관을 알아보기 (연결)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 4번의 질의는 아래와 같다.
 
 ```sql
@@ -137,8 +139,6 @@ emp (사원)                          dept (부서)
 |  4 | dan  |    NULL |    400 |    +----+-------+
 +----+------+---------+--------+
 ```
-
-`dev` 부서의 사원은 `cho` 하나뿐이고 그 급여가 `NULL` 이라는 것이 이 문항의 열쇠다.
 
 ```sql
 -- (A)

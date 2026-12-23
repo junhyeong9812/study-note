@@ -6,8 +6,7 @@
 
 1. ★ `ROLLUP` 이 무엇을 더 주나 (예측)
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -35,8 +34,7 @@ SELECT dept_id, SUM(salary) FROM emp GROUP BY ROLLUP(dept_id);
 SELECT dept_id, SUM(salary) FROM emp GROUP BY ROLLUP(dept_id);
 ```
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -54,8 +52,7 @@ emp (사원)                          dept (부서)
 
 3. `COALESCE` 로 되나 (경계)
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -73,8 +70,7 @@ emp (사원)                          dept (부서)
 
 4. ★ 라벨 붙이기 (예측)
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -103,8 +99,7 @@ FROM emp GROUP BY ROLLUP(dept_id);
 
 6. ★ 구분이 불가능한 두 행 (예측)
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -126,8 +121,7 @@ SELECT dept_id, name, SUM(salary) FROM emp GROUP BY CUBE(dept_id, name);
 
 7. 두 열을 접으면 (경계)
 
-아래 표에서 답한다.\
-★ **`dan` 의 `dept_id` 가 `NULL` 인 것이 결정적이다.**
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -195,9 +189,13 @@ SELECT dept_id, SUM(salary) FROM emp GROUP BY CUBE(dept_id);
 
 12. `ROLLUP` 없이 `GROUPING()` (경계)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 - `GROUP BY dept_id` 에 `GROUPING(dept_id)` 를 붙이면 두 엔진에서 각각 어떻게 되는가?
 
 13. 이식하려면 (연결)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - 두 엔진에서 같이 도는 소계 문법은 무엇이고, MySQL 에서 `GROUPING SETS` 가 필요하면 무엇으로 대신하는가?
 

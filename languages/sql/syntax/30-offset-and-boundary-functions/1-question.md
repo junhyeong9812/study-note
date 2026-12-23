@@ -23,7 +23,6 @@ id 순서 (LAG·LEAD 가 쓰는 줄)
   1     2     3      4     5     6     7     8
  ann   bob   cho    dan   eve   fay   gus   hui
  300   500   NULL   400   300   500   400   400
-              ^^^^ 한가운데에 NULL 이 있다
 ```
 
 ```sql
@@ -52,7 +51,6 @@ id 순서 (LAG·LEAD 가 쓰는 줄)
   1     2     3      4     5     6     7     8
  ann   bob   cho    dan   eve   fay   gus   hui
  300   500   NULL   400   300   500   400   400
-              ^^^^ 한가운데에 NULL 이 있다
 ```
 
 ```sql
@@ -62,6 +60,8 @@ SELECT name, salary, LAG(salary, 1, 0) OVER (ORDER BY id) AS lag_def FROM emp8;
 - `ann` 과 `dan` 의 `lag_def` 는 각각 얼마이고, 왜 다른가?
 
 3. ★★ `LAST_VALUE` 함정 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
@@ -148,7 +148,6 @@ id 순서 (LAG·LEAD 가 쓰는 줄)
   1     2     3      4     5     6     7     8
  ann   bob   cho    dan   eve   fay   gus   hui
  300   500   NULL   400   300   500   400   400
-              ^^^^ 한가운데에 NULL 이 있다
 ```
 
 ```sql
@@ -168,6 +167,8 @@ SELECT name, LAG(salary) IGNORE NULLS OVER (ORDER BY id) FROM emp8;
 
 10. ★ 그룹 대표를 뽑으면 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
@@ -181,15 +182,19 @@ WITH emp8 AS (
 ```
 
 ```text
-id 순서 (LAG·LEAD 가 쓰는 줄)
-  1     2     3      4     5     6     7     8
- ann   bob   cho    dan   eve   fay   gus   hui
- 300   500   NULL   400   300   500   400   400
-              ^^^^ 한가운데에 NULL 이 있다
-
-salary 오름차순 (경계 함수가 쓰는 줄, cho 제외)
- 300  300 | 400  400  400 | 500  500
- ann  eve | dan  gus  hui | bob  fay
+emp8
++----+------+---------+--------+
+| id | name | dept_id | salary |
++----+------+---------+--------+
+|  1 | ann  |      10 |    300 |
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
 ```
 
 ```sql
@@ -200,6 +205,8 @@ FROM emp8;
 - `dept_id = 10` 과 `dept_id = 20` 의 `top_earner` 는 두 엔진에서 각각 누구인가?
 
 11. ★ 방언 — 기본값의 타입과 경고 (예측)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
@@ -228,6 +235,8 @@ SELECT name, LEAD(salary, 1, 'x') OVER (ORDER BY id) AS l FROM emp8;
 - 두 엔진에서 각각 어떻게 되고, 통과하는 쪽에서 그 열에 `+ 0` 을 하면 무엇이 나오는가?
 
 12. 오프셋 0과 음수 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 - `LAG(salary, 0)` 과 `LAG(salary, -1)` 은 두 엔진에서 각각 어떻게 되는가?
 

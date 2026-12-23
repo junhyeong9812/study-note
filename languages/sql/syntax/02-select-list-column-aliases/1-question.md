@@ -117,6 +117,8 @@ SELECT * FROM (SELECT * FROM emp e JOIN dept d ON e.dept_id = d.id) t;
 
 8. 별칭 이름의 대소문자 (예측)
 
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
+
 ```sql
 SELECT id AS MyCol FROM emp ORDER BY id LIMIT 1;
 ```
@@ -124,6 +126,8 @@ SELECT id AS MyCol FROM emp ORDER BY id LIMIT 1;
 - 두 엔진의 출력 열 이름은 각각 무엇인가?
 
 9. 예약어를 별칭으로 (경계)
+
+대상은 PostgreSQL 18.6 과 MySQL 8.4.10 이다.
 
 ```sql
 SELECT id AS from FROM emp ORDER BY id LIMIT 1;
