@@ -936,7 +936,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary.md:253 | 질문정답 | (없음) → "취소만으로는 순서 역전을 다 막지 못한다. 위 코드에서 취소는 다음 요청을 보내는 순간(`fetchSuggest` 안)에 일어난다. 입력이 바뀐 뒤 디바운스로 기다리는 150ms 사이에 앞 요청의 응답이 도착하면, 그 응답은 취소되지 않은 채 그려진다. 그래서 응답의 질의가 현재 입력과 같은지도 확인한다." | 질문 7("`AbortController`만으로 충분한가?")의 답("부족할 수 있다 — 취소가 닿기 전에 응답이 이미 도착")을 정리 글만으로는 낼 수 없었다(정리 글은 둘 다 하라고만 적는다). 논리: 같은 글의 코드에서 `inflight?.abort()` 는 `fetchSuggest` 안에 있고 `fetchSuggest` 는 `setTimeout(…, 150)` 뒤에 돈다 — 그 사이에 온 응답은 `body.q !== currentInput()` 검사만이 버린다. 문장을 "위 코드에서"로 한정했다. | 고침 |
+| 2-summary.md:253 | 질문정답 | (없음) → "취소만으로는 현재 입력과 다른 결과가 그려지는 것을 다 막지 못한다. 위 코드에서 취소는 다음 요청을 보내는 순간(`fetchSuggest` 안)에 일어난다. 입력이 바뀐 뒤 디바운스로 기다리는 150ms 사이에 앞 요청의 응답이 도착하면, 그 응답은 아직 취소되지 않았다. 질의 확인(`body.q !== currentInput()`)이 없으면 "삼성"을 친 화면에 "삼" 결과가 잠시 그려진다. 그래서 응답의 질의가 현재 입력과 같은지도 확인한다." | 질문 7("`AbortController`만으로 충분한가?")의 답("부족할 수 있다 — 취소가 닿기 전에 응답이 이미 도착")을 정리 글만으로는 낼 수 없었다(정리 글은 둘 다 하라고만 적는다). 논리: 같은 글의 코드에서 `inflight?.abort()` 는 `fetchSuggest` 안에 있고 `fetchSuggest` 는 `setTimeout(…, 150)` 뒤에 돈다 — 그 사이에 온 응답은 `body.q !== currentInput()` 검사만이 버린다. 문장을 "위 코드에서"로 한정했다. | 고침 |
 
 - 확인해서 맞은 것: PostgreSQL 17 11.10("compared strictly character by character rather than according to the locale-specific collation rules … when the database does not use the standard "C" locale") · 9.7.1("The default escape character is the backslash … To match the escape character itself, write two escape characters"). Elasticsearch: `edge_ngram` 의 "These default gram lengths are almost entirely useless" · "if the `max_gram` is `3`, searches for `apple` won't match the indexed term `app`" · `truncate` 의 "`apply`, `approximate` and `apple`" · `search_analyzer` 글의 edge n-gram 자동완성 예 · search-as-you-type 의 "Wraps the analyzer of `my_field._3gram` with an edge ngram token filter" · "Both prefix completion … and infix completion" · `multi_match` 의 `bool_prefix` · `max_shingle_size` "The default is 3, and valid values … 2 - 4 inclusive" · completion 의 "defaults to `50` UTF-16 code points" · "costly to build and are stored in-memory" · "Suggestions are near real-time … documents once deleted are never shown" · `weight` "A positive integer or a string containing a positive integer" · "automatically cancels a search request when your client's HTTP connection closes". Lucene `FST.java`("Represents an finite state machine (FST), using a compact byte[] format") · `NRTSuggester.java`("executes Top N search on a weighted FST" · "Output: Pair<Long, BytesRef> containing weight, surface form and docID" · "inadmissible due to over-pruning of potential paths"). Unicode 16.0 3.12(SBase = AC00 · LCount 19 · VCount 21 · TCount 28 · NCount 588 · SCount 11172 · `LIndex = SIndex div NCount` · `VIndex = (SIndex mod NCount) div TCount` · `TIndex = SIndex mod TCount`).
 - 계산: '삼' = U+C0BC = 49340 · SIndex 5308 · 9 · 0 · 16 · `0xAC00 + (9 × 21 + 4) × 28 + 21` = 49457 = U+C131 = '성' · '성' 다음 글자 '섲' · 호환 자모 ㅅ = U+3145 와 그 다음 ㅆ · 19 × 21 × 28 = 11172 · 30000 × 2 = 60000(30%).
@@ -1000,6 +1000,11 @@
 - 본 줄 수 2,230. 고침: 사실 3 · 질문정답 3 · 낡음 2 · 이해 3 · 문장 0. 제안 0 · 확인하지 못함 0. 질문 글(`1-question.md`)은 46번의 1번 한 곳을 고쳤다(뜻이 통하지 않던 마지막 문장 — 묻는 것과 번호는 그대로).
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 8 · 8 · 8 · 9)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 묶음 10 의 출처 대조로 바로잡은 것
+
+- 47 `2-summary.md:253`: 처음 더한 문장은 디바운스 사이에 도착한 앞 응답을 "순서 역전"이라 부르고 "취소되지 않은 채 그려진다"고 적었다. 위 코드에는 질의 확인이 있어 그 응답은 그려지지 않고, 이 경우는 앞 응답이 먼저 와서 순서가 뒤바뀐 것도 아니다. 글의 코드를 작은 스크립트로 옮겨(응답 시각만 흉내) 돌려 보았다: 질의 확인을 빼면 입력이 "삼성"일 때 "삼"이 그려진 뒤 "삼성"으로 바뀌고, 확인을 넣으면 "삼성"만 그려진다. 다음 요청을 보낸 뒤에 도착하는 앞 응답은 취소만으로도 그려지지 않았다. 문장을 "현재 입력과 다른 결과가 그려지는 것"과 "질의 확인이 없으면"으로 바로잡았다.
+- 나머지 수정은 PostgreSQL 17 문서 · Elasticsearch 문서와 `ReindexRequest.ts` · `VersionType.java` · Caffeine 소스 · Spring 문서 · SIGMOD Record 의 논문을 새로 받아 맞춰 보았고 맞았다.
 
 ### 다음 묶음이 알아야 할 것 (묶음 10 뒤)
 
