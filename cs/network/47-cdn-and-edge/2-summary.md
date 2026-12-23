@@ -269,7 +269,7 @@ curl -s -b 'session=B' https://www.example.com/account | sha256sum
 
 - CDN은 사용자 가까운 공유 캐시(엣지)와 상위 계층·origin shield로 원점 요청을 줄인다. 계층이 깊을수록 원점 미스가 모인다.
 - 캐시 키는 최소 메서드 + URI에 Vary가 지목한 요청 헤더를 더한 것이다. 쿠키는 기본 키에 없으므로, 개인화 응답은 원점이 `private`/`no-store`로 막아야 한다.
-- `Set-Cookie`는 캐시를 막지 않는다(RFC 9111 §7.3). CDN 기본값이 막아 주는 것에 기대면 규칙 하나로 교차 노출 사고가 난다.
+- `Set-Cookie`는 캐시를 막지 않는다(RFC 9111 §7.3). CDN 기본값이 막아 주는 것에 기대면 설정 하나로 교차 노출 사고가 난다.
 - 무효화의 기본은 버전 붙은 URL이다. 퍼지는 URL·태그 단위로 하고, 전체 퍼지는 원점 스탬피드를 부른다.
 - 원점 보호는 요청 병합, 계층 캐시, stale 응답(`stale-while-revalidate`, `stale-if-error`) 세 가지로 한다.
 

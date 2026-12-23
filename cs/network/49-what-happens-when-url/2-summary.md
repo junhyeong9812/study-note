@@ -273,7 +273,7 @@ curl -sSIL https://example.com/ | grep -Ei '^(HTTP|location)'
 
 ### 3. 브라우저 안에서는 개발자 도구와 Resource Timing
 
-- 개발자 도구 Network 탭의 Timing은 Queueing, Stalled, DNS Lookup, Initial connection(TCP와 TLS 포함), Request sent, Waiting for server response(TTFB), Content download로 나눠 보여 준다(Chrome DevTools 문서).
+- 개발자 도구 Network 탭의 Timing은 Queueing, Stalled, DNS lookup, Initial connection(TCP와 TLS 포함), Request sent, Waiting for server response(TTFB), Content download로 나눠 보여 준다(Chrome DevTools 문서).
 - 코드로는 Resource Timing API로 같은 구간을 잰다.
 
 ```js

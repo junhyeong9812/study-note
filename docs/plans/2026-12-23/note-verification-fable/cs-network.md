@@ -932,11 +932,12 @@
 |---|---|---|---|---|
 | `2-summary.md`:48 | 이해 | "Origin Shield를 켜면 그 앞에 한 층을 더 둔다." → "… 지역 엣지 캐시와 원점 사이에 한 층을 더 둔다." — "그 앞"이 사용자 쪽으로도 읽혔다 | CloudFront 문서 "an additional layer of caching between the regional edge caches and your origin" <https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html> | 고침 |
 | `2-summary.md`:218 | 사실 | "이 기본값에 기대면, 규칙 하나로 깨진다." → "… 설정 하나로 깨진다. 예: Cloudflare에서 "모든 것을 캐시" 규칙에 원점 헤더를 무시하는 엣지 TTL까지 정하면, `Set-Cookie`를 떼어 내고 응답을 캐시한다(Cloudflare 문서)." | Cloudflare 문서는 "모든 것을 캐시" 규칙만으로는 `Set-Cookie` 응답을 캐시하지 않는다고 적는다 — "Cloudflare preserves the Set-Cookie but does not cache the asset". 캐시되는 것은 엣지 TTL 을 따로 준 때다 — "edge cache TTL is explicitly set using either the "Ignore cache-control header and use this TTL" … In this case, Cloudflare removes the Set-Cookie and the asset is cached" <https://developers.cloudflare.com/cache/concepts/cache-behavior/> | 고침 |
+| `2-summary.md`:272 | 질문정답 | 핵심 문장 "규칙 하나로 교차 노출 사고가 난다" → "설정 하나로 …" — 218줄과 맞춤 | nginx 는 `proxy_ignore_headers` 에 "Set-Cookie" 를 적는 설정 하나로 기본값이 꺼진다 <https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_ignore_headers> | 고침(출처 대조) |
 | `3-answer.md`:31 | 사실 | ""모든 것을 캐시" 같은 CDN 규칙이나 헤더 무시 설정 하나로 이 기본값이 사라진다." → "CDN 설정으로 이 기본값이 사라진다. 예: Cloudflare에서 "모든 것을 캐시" 규칙에 원점 헤더를 무시하는 엣지 TTL까지 정하면 `Set-Cookie`를 떼어 내고 캐시한다." | 윗줄과 같은 대목 — 규칙 "하나"가 아니라 둘의 조합이다 | 고침 |
 
 문장 다듬기: 0줄.
 
-갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+갈래별 수: 사실 2 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
 
 ### 48-firewalls-and-network-policy
 
@@ -958,7 +959,7 @@
 |---|---|---|---|---|
 | `2-summary.md`:123 | 이해 | "구현하지 않은 런타임은 주소 목록을 순서대로 시도하기도 한다. AAAA 질의를 먼저 보내고 곧바로 A 질의를 보내야 한다(SHOULD). … 250ms다(RFC 8305 §3, §5)." → "… RFC 8305는 AAAA 질의를 먼저 보내고 곧바로 A 질의를 보내라고 한다(SHOULD, §3). … 250ms다(§5)." — 주어가 없어, 바로 앞 문장의 "구현하지 않은 런타임"이 그래야 한다는 말로 읽혔다 | RFC 8305 §3 · §5 의 위 대목 <https://www.rfc-editor.org/rfc/rfc8305> | 고침 |
 | `2-summary.md`:183 · 428 | 사실 | 파서 차단의 근거 "(MDN 같은 문서)" → "(MDN "Populating the page: how browsers work")" · 근거 목록의 MDN 줄을 둘로 나눔(Critical rendering path = CSS 렌더 차단 · Populating the page = 스크립트의 파서 차단) | "Critical rendering path" 글에는 `async` · `defer` 와 파싱 멈춤을 잇는 문장이 없다("Some requests are blocking, which means the parsing of the rest of the HTML is halted until the imported asset is handled"까지만). 그 문장은 "Populating the page" 글에 있다 <https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work> | 고침 |
-| `2-summary.md`:276 | 낡음 | 개발자 도구의 단계 이름 "Waiting (TTFB), Content Download" → "Waiting for server response(TTFB), Content download" | 지금의 문서 "Waiting for server response. The browser is waiting for the first byte of a response, also known as Time To First Byte (TTFB)" · "Content download" <https://developer.chrome.com/docs/devtools/network/reference> | 고침 |
+| `2-summary.md`:276 | 낡음 | 개발자 도구의 단계 이름 "DNS Lookup, … Waiting (TTFB), Content Download" → "DNS lookup, … Waiting for server response(TTFB), Content download" | 지금의 문서 "Waiting for server response. The browser is waiting for the first byte of a response, also known as Time To First Byte (TTFB)" · "Content download" <https://developer.chrome.com/docs/devtools/network/reference> | 고침 |
 
 문장 다듬기: 0줄.
 
@@ -1001,8 +1002,8 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:85 · 504 | 사실 | "JDK 8 같은 옛 구현은 매핑이 다를 수 있다 [?]." → "JDK 8의 옛 구현은 매핑이 한 곳 다르다. connect의 `EADDRNOTAVAIL`을 `BindException`이 아니라 `NoRouteToHostException`으로 올린다(jdk8u `PlainSocketImpl.c` `socketConnect`). `ECONNREFUSED`·`ETIMEDOUT`·`EHOSTUNREACH`는 같다." · 근거 목록에 그 파일을 더함 | jdk8u `jdk/src/solaris/native/java/net/PlainSocketImpl.c` — `else if (errno == EADDRNOTAVAIL) { NET_ThrowByNameWithLastError(env, JNU_JAVANETPKG "NoRouteToHostException", "Address not available");` · `ECONNREFUSED` · `ETIMEDOUT` → `ConnectException` · `EHOSTUNREACH` → `NoRouteToHostException` <https://github.com/openjdk/jdk8u/blob/master/jdk/src/solaris/native/java/net/PlainSocketImpl.c> | 고침 |
-| `3-answer.md`:29 | 사실 | "옛 구현(JDK 8 등)의 매핑은 다를 수 있다. 확인하지 못했다." → "JDK 8의 옛 구현은 connect의 `EADDRNOTAVAIL`을 `NoRouteToHostException`으로 올린다(jdk8u `PlainSocketImpl.c`). 나머지 셋은 같다." | 윗줄과 같은 소스 | 고침 |
+| `2-summary.md`:85 · 504 | 사실 | "JDK 8 같은 옛 구현은 매핑이 다를 수 있다 [?]." → "JDK 8의 옛 구현은 connect의 매핑이 일부 다르다. `EADDRNOTAVAIL`을 `BindException`이 아니라 `NoRouteToHostException`으로 올린다. `EADDRINUSE`·`EACCES`는 따로 가르지 않아 `SocketException`이 된다(jdk8u `PlainSocketImpl.c` `socketConnect`). `ECONNREFUSED`·`ETIMEDOUT`·`EHOSTUNREACH`는 같다." · 근거 목록에 그 파일을 더함 | jdk8u `jdk/src/solaris/native/java/net/PlainSocketImpl.c` — `else if (errno == EADDRNOTAVAIL) { NET_ThrowByNameWithLastError(env, JNU_JAVANETPKG "NoRouteToHostException", "Address not available");` · `ECONNREFUSED` · `ETIMEDOUT` → `ConnectException` · `EHOSTUNREACH` → `NoRouteToHostException` · `EADDRINUSE` · `EACCES` 는 가지가 없어 마지막 `else` 의 `SocketException`("connect failed")으로 간다(지금 판 `Net.c` 는 둘 다 `BindException`) — 처음에 "한 곳 다르다"로 적은 것을 출처 대조에서 바로잡음 <https://github.com/openjdk/jdk8u/blob/master/jdk/src/solaris/native/java/net/PlainSocketImpl.c> | 고침 |
+| `3-answer.md`:29 | 사실 | "옛 구현(JDK 8 등)의 매핑은 다를 수 있다. 확인하지 못했다." → "JDK 8의 옛 구현은 connect의 `EADDRNOTAVAIL`을 `NoRouteToHostException`으로 올린다(jdk8u `PlainSocketImpl.c`). 표의 나머지 셋은 같다." | 윗줄과 같은 소스 | 고침 |
 | `2-summary.md`:508 | 낡음 | 근거 목록의 RFC 8446 줄 아래에 "2026년 7월에 RFC 9846이 대체했다. 이 노트가 쓴 alert의 이름·번호와 절 번호(§6)는 그대로다"를 더함(29 ~ 32 · 43 에서 한 것과 같은 꼴) | RFC 9846 머리 "Obsoletes: … 8446" · §6 "Alert Protocol" 의 위 번호 <https://www.rfc-editor.org/rfc/rfc9846> | 고침 |
 
 문장 다듬기: 0줄.
@@ -1027,7 +1028,7 @@
 
 ### 묶음 10 의 합과 검사
 
-- 합: 사실 5 · 질문정답 2 · 낡음 4 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 2. 질문의 글은 한 곳도 고치지 않았다. 정답 파일은 세 곳(47 · 50 · 52)을 고쳤다.
+- 합: 사실 5 · 질문정답 3 · 낡음 4 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 2. 질문의 글은 한 곳도 고치지 않았다. 정답 파일은 세 곳(47 · 50 · 52)을 고쳤다.
 - 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(47 · 48 · 51 은 9, 49 · 50 · 52 · 53 은 10)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
 
