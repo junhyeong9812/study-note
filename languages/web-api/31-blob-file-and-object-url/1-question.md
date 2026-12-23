@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 파일 입력의 `File` (예측)
+1. 파일 입력의 `File` (예측)
 
 ```js
 // wa28b-31-q1.js
@@ -18,7 +18,7 @@ new Uint8Array(await f.slice(0, 8).arrayBuffer());   // 바이트는?
 
 - 각 값은? `slice` 가 돌려주는 것의 종류는?
 
-### 2. 미리보기 둘 (예측)
+2. 미리보기 둘 (예측)
 
 ```js
 // wa28b-31-q2.js
@@ -34,7 +34,7 @@ fr.readAsDataURL(f);
 
 - URL 의 모양 · `<img>` 결과 · 적히는 순서 · 결과의 앞부분은?
 
-### 3. 올리기 둘 (예측)
+3. 올리기 둘 (예측)
 
 ```js
 // wa28b-31-q3.js
@@ -47,7 +47,7 @@ await fetch("/echo?id=u2", { method: "POST", body: f });
 
 - 서버가 받은 두 요청의 `Content-Type` · 바이트 수 · 파일 칸 머리는?
 
-### 4. 풀기 전과 뒤 (예측)
+4. 풀기 전과 뒤 (예측)
 
 ```js
 // wa28b-31-q4.js
@@ -63,7 +63,7 @@ URL.revokeObjectURL(u2); URL.revokeObjectURL("blob:" + location.origin + "/없�
 
 - 각 줄의 결과는?
 
-### 5. 풀지 않은 URL 을 다른 문서가 (예측)
+5. 풀지 않은 URL 을 다른 문서가 (예측)
 
 ```js
 // wa28b-31-q5.js
@@ -78,7 +78,7 @@ URL.revokeObjectURL(u2); URL.revokeObjectURL("blob:" + location.origin + "/없�
 
 - 다섯 자리(와 뒤로 가기)의 결과를 적어라.
 
-### 6. `<a download>` 로 저장 (예측)
+6. `<a download>` 로 저장 (예측)
 
 ```js
 // wa28b-31-q6.js
@@ -91,19 +91,19 @@ document.body.append(a); a.click();
 
 - 떨어진 파일의 이름 · 크기 · 원본과 같은가?
 
-### 7. blob URL 을 장부에서 지우는 때 (왜)
+7. blob URL 을 장부에서 지우는 때 (왜)
 
 - File API 명세는 blob URL 을 **언제** 지우나? 문항 5의 ③과 ⑤는 무엇이 갈랐나?
 
-### 8. 「`revokeObjectURL` 을 안 하면 무엇이 남나」 (경계)
+8. 「`revokeObjectURL` 을 안 하면 무엇이 남나」 (경계)
 
 - 이 편이 **관찰한 것**과 **관찰하지 않은 것**을 갈라 답하라.
 
-### 9. `FileReader` 대 `blob.text()` · 데이터 URL 대 오브젝트 URL (경계)
+9. `FileReader` 대 `blob.text()` · 데이터 URL 대 오브젝트 URL (경계)
 
 - 결과가 같은데 무엇이 다른가? 미리보기를 다른 출처에 넘겨야 하면 어느 쪽인가?
 
-### 10. 다른 주제와 잇기 (연결)
+10. 다른 주제와 잇기 (연결)
 
 - [30번 주제](../30-request-body-and-content-type/1-question.md) 문항 3의 `f.append("b", new Blob(["x"]))` 와 이 편의 `fd.append("f", f)` 는 원문의 `filename` 이 어떻게 다른가?
 - 이 편의 **도구가 못 보는 것** 두 가지를 대라.

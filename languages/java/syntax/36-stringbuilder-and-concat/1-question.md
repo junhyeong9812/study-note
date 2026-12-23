@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 세 메서드의 바이트코드를 예측하라 (예측)
+1. 세 메서드의 바이트코드를 예측하라 (예측)
 
 ```java
 static String constFold() { return "he" + "l" + "lo"; }
@@ -21,7 +21,7 @@ static String loopBuilder(String[] parts) {
 - `twoVars` 에 `StringBuilder` 가 나오는가?
 - `twoVars` 의 호출 대상은 무엇이고, 그것을 어떤 명령으로 확인하는가?
 
-### 2. ★ 루프 안 `+=` 는 무엇으로 컴파일되는가 (예측)
+2. ★ 루프 안 `+=` 는 무엇으로 컴파일되는가 (예측)
 
 ```java
 static String loopConcat(String[] parts) {
@@ -39,7 +39,7 @@ static String loopConcat(String[] parts) {
 - Java 8 시절의 바이트코드를 지금 JDK에서 재현하는 방법이 있는가?
 - 17·21·25에서 이 바이트코드가 같은가?
 
-### 3. n 을 2배로 늘리면 시간은 몇 배가 되는가 (예측)
+3. n 을 2배로 늘리면 시간은 몇 배가 되는가 (예측)
 
 - `s += "x"` 를 n번 도는 루프에서, n 을 2배로 하면 시간은 대략 몇 배가 되는가?
 - `StringBuilder` 쪽은 몇 배가 되는가?
@@ -47,7 +47,7 @@ static String loopConcat(String[] parts) {
 - 이 문서의 측정에서 "`+=` 가 `StringBuilder` 보다 1836배 느리다"는 문장은 왜 불완전한가?
 - 측정할 때 워밍업을 안 하면 무엇이 잘못되는가?
 
-### 4. `StringBuilder` 의 용량 (예측)
+4. `StringBuilder` 의 용량 (예측)
 
 ```java
 StringBuilder sb = new StringBuilder();
@@ -63,7 +63,7 @@ System.out.println(new StringBuilder("abc").capacity());
 - `new StringBuilder("abc")` 의 용량이 3이 아닌 이유는 무엇인가?
 - `capacity()` 가 돌려주는 것은 바이트 수인가 글자 수인가, 한글로 어떻게 확인하는가?
 
-### 5. `null` 이 섞이면 (예측)
+5. `null` 이 섞이면 (예측)
 
 ```java
 String s = null;
@@ -80,7 +80,7 @@ System.out.println(String.valueOf((char[]) null));
 - 왜 마지막 줄만 다른가?
 - 이 동작이 **조용한 실패**인 이유는 무엇인가?
 
-### 6. 반복과 서식의 경계 (예측)
+6. 반복과 서식의 경계 (예측)
 
 ```java
 "ab".repeat(0)
@@ -94,27 +94,27 @@ String.format("%,d", 1234567)
 - `repeat(0) == ""` 가 참인 것을 코드가 의존해도 되는가, 왜인가?
 - `String.format` 의 타입 오류는 컴파일 타임에 잡히는가?
 
-### 7. 잇는 세 가지 방법 (경계)
+7. 잇는 세 가지 방법 (경계)
 
 - `String.join`, `Collectors.joining`, `StringBuilder` 는 각각 언제 쓰는가?
 - `String.join(",", List.of())` 는 예외인가 빈 문자열인가?
 - `Collectors.joining` 의 내부는 실제로 무엇인가?
 - 그것이 `StringBuilder` 와 어떻게 다른가?
 
-### 8. 명세는 무엇을 보장하는가 (왜)
+8. 명세는 무엇을 보장하는가 (왜)
 
 - JLS는 `+` 가 `StringBuilder` 로 컴파일된다고 말하는가?
 - 명세가 실제로 쓰는 낱말은 무엇인가, 그 문장을 인용할 수 있는가?
 - 그래서 "`+` 는 `StringBuilder` 가 된다"는 설명은 무엇이었나?
 - 이 문서의 측정 수치 중 다른 기계에서 재현되는 것은 무엇이고 안 되는 것은 무엇인가?
 
-### 9. 어디를 고치고 어디를 두나 (경계)
+9. 어디를 고치고 어디를 두나 (경계)
 
 - 다음 셋 중 고쳐야 할 것은 무엇인가 — 루프 안 `+=` / 한 줄 `a + b + c` / `new StringBuilder().append().append().toString()` 한 줄?
 - 한 줄 연결을 `StringBuilder` 로 바꾸면 무엇이 나빠지는가?
 - 용량을 미리 잡는 최적화는 `+=` 를 고치는 것보다 먼저인가 나중인가, 왜인가?
 
-### 10. 다른 주제와 잇기 (연결)
+10. 다른 주제와 잇기 (연결)
 
 - 루프 안 `+=` 가 O(n²)인 근본 원인은 이 주제의 성질인가, [35번](../35-string/)의 성질인가?
 - `StringBuilder` 의 "2배 + 2" 증가 규칙과 동적 배열의 증폭 전략은 어떻게 이어지는가?

@@ -10,7 +10,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 누가 누구를 부르나 — 두 판 (예측) ★★★ 이 주제의 축
+1. 누가 누구를 부르나 — 두 판 (예측) ★★★ 이 주제의 축
 
 ```js
 // js40b-43a-interop-grid.js
@@ -64,7 +64,7 @@ console.log("blocked rows: " + blocked + " / " + rows.length);
 - ★★★ 16행 각각 — node 20 에서 `ok` 인가 `blocked` 인가? 막히면 무슨 이름·코드인가?
 - ★★★ node 18 과 답이 다른 행은 어느 것인가? 마지막 두 줄의 `N / 16` 은?
 
-### 2. `"type"` × 확장자 × 내용 (예측) ★★★
+2. `"type"` × 확장자 × 내용 (예측) ★★★
 
 ```js
 // js40b-43b-type-grid.js
@@ -102,7 +102,7 @@ console.log("blocked cells: " + blocked + " / " + total);
 - ★★★ 18칸 각각 — `CommonJS` / `ES module` / `blocked` 중 무엇인가(node 20)?
 - ★★ node 18 에서 다른 칸은? 막힌 칸의 수는 두 버전에서 각각 몇인가?
 
-### 3. CommonJS 의 카운터를 두 쪽에서 (예측) ★★★
+3. CommonJS 의 카운터를 두 쪽에서 (예측) ★★★
 
 ```js
 // state43c.cjs
@@ -133,7 +133,7 @@ console.log("after inc()  m.n = " + m.n + " · named n = " + n + " · ns.n = " +
 - ★★★ 두 파일 각각의 한 줄은?
 - ★★ 42번의 `main42a.mjs` 와 견주면 같은 `import { n }` 글자가 무엇이 다른가?
 
-### 4. ESM 에 없는 것 · `import.meta` (예측) ★★
+4. ESM 에 없는 것 · `import.meta` (예측) ★★
 
 ```js
 // meta43d.mjs
@@ -160,7 +160,7 @@ console.log("[2] this === module.exports " + (this === module.exports));
 - ★★ `meta43d.mjs` 의 일곱 줄은 node 20 에서? node 18 에서 달라지는 줄은?
 - ★ `meta43d.cjs` 의 두 줄은?
 
-### 5. 막힐 때의 문구 (예측) ★★
+5. 막힐 때의 문구 (예측) ★★
 
 ```js
 // noext43e.mjs
@@ -199,22 +199,22 @@ console.log(require("./lib43e.mjs").a);
 - ★★ 네 파일 각각 — node 20 에서 무슨 에러이고, 표준 출력은 몇 줄인가? node 18 에서 달라지는 파일은?
 - ★ 확장자 없는 `import` 의 문구는 옆의 `lib43e.mjs` 를 가리켜 주나?
 
-### 6. 판정 규칙의 우선순위 (왜) ★★★
+6. 판정 규칙의 우선순위 (왜) ★★★
 
 - ★★★ `.mjs` · `.cjs` · `"type"` · 문법 감지 — 무엇이 무엇을 이기나?
 - ★★ 문법 감지는 어떤 파일에만 적용되고, 몇 판에서 기본으로 켜졌나?
 
-### 7. lexer 가 하는 일과 못 하는 일 (왜) ★★
+7. lexer 가 하는 일과 못 하는 일 (왜) ★★
 
 - ★★ ESM 이 CommonJS 를 **이름으로** 가져올 때 node 는 그 이름을 어떻게 아나? 왜 「실행해 보고」가 아닌가?
 - ★ 그 방식이 1번의 이름 있는 가져오기 다섯 행과 3번의 `named n` 을 각각 어떻게 설명하나?
 
-### 8. 층을 가른다 (경계) ★★
+8. 층을 가른다 (경계) ★★
 
 - ★★ `require` · `module.exports` · `"type"` · `import.meta.dirname` · `import()` 문법 — 각각 ECMA-262 인가 node 인가?
 - ★ 브라우저에서 이 주제의 격자를 돌릴 수 있나?
 
-### 9. 같은 패키지를 두 길로 (경계) ★★
+9. 같은 패키지를 두 길로 (경계) ★★
 
 ```js
 // main43f.mjs
@@ -229,7 +229,7 @@ console.log("after two bump() through import: import side count = " + count + " 
 
 - ★★ `package.json` 의 `"imports"` 가 `#counter` 를 조건마다 다른 파일로 가르면, 두 `bump()` 뒤의 두 숫자는? 두 본문은 각각 몇 번 도나?
 
-### 10. 36번 · 42번과 이어 보기 (연결) ★★
+10. 36번 · 42번과 이어 보기 (연결) ★★
 
 - ★★ 36번에서 같은 파일의 `nextTick` 순위는 CommonJS 와 ES 모듈에서 각각 몇 위였나? 그것은 이 주제의 어느 규칙과 이어지나?
 - ★ 42번의 라이브 바인딩과 이 주제의 3번은 무엇이 한 쌍인가?

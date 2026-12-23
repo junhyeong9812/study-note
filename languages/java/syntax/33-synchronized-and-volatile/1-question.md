@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 동기화 없이 카운터를 올리면 몇 번이나 맞나 (예측)
+1. 동기화 없이 카운터를 올리면 몇 번이나 맞나 (예측)
 
 ```java
 static int plain = 0;
@@ -25,7 +25,7 @@ static int plain = 0;
 - 틀릴 때 값은 기대값보다 큰가 작은가?
 - 이 실험을 한 번만 돌려 보고 "안전하다"고 판단하면 무엇을 놓치는가?
 
-### 2. `volatile` 을 붙이면 더 자주 맞을까 (예측)
+2. `volatile` 을 붙이면 더 자주 맞을까 (예측)
 
 같은 실험을 `volatile int` 로 바꿔 돌렸다.
 
@@ -34,7 +34,7 @@ static int plain = 0;
 - 같은 프로그램을 `-Xint`(JIT 끔)로 돌리면 일반 `int++` 의 정답 횟수는 어떻게 되는가?
 - 그래서 "관측된 정답률"은 무엇을 재고 있는가?
 
-### 3. `n++` 은 바이트코드로 몇 개의 명령인가 (예측)
+3. `n++` 은 바이트코드로 몇 개의 명령인가 (예측)
 
 ```java
 synchronized void mSync() { n++; }
@@ -45,7 +45,7 @@ synchronized void mSync() { n++; }
 - `volatile` 을 붙이면 이 명령 개수가 줄어드는가?
 - 이 사실에서 "`volatile` 로는 카운터를 못 지킨다"가 왜 따라 나오는가?
 
-### 4. 플래그로 루프를 멈출 수 있나 (예측)
+4. 플래그로 루프를 멈출 수 있나 (예측)
 
 ```java
 static boolean running = true;              // (A)
@@ -58,7 +58,7 @@ static volatile boolean running2 = true;    // (B)
 - `-Xint` 로 돌리면 (A)는 어떻게 되는가?
 - 이 셋을 합치면 `volatile` 이 **하는 일**을 한 문장으로 무엇이라 할 수 있는가?
 
-### 5. `synchronized` 를 붙였는데 왜 틀리나 (예측)
+5. `synchronized` 를 붙였는데 왜 틀리나 (예측)
 
 공유 `static` 필드를 8스레드가 5만 번씩 올린다. 각 경우 10회 중 정답 횟수를 예측하라.
 
@@ -74,7 +74,7 @@ static volatile boolean running2 = true;    // (B)
 - (E)가 틀리는 이유를 한 줄로 설명하라.
 - 네 형태(`synchronized` 메서드 / `static synchronized` / `synchronized(this)` / `synchronized(X.class)`)의 **잠금 대상**을 각각 적어라.
 
-### 6. 잠금 대상을 잘못 고르는 네 가지 (경계)
+6. 잠금 대상을 잘못 고르는 네 가지 (경계)
 
 - 락 객체를 `private final` 로 두라고 하는 이유는?
 - `synchronized (boxedInteger)` 가 위험한 이유 **둘**은 무엇인가?
@@ -82,7 +82,7 @@ static volatile boolean running2 = true;    // (B)
 - `synchronized (null)` 은 컴파일 에러인가 런타임 에러인가 — 메시지는?
 - 블록 안에서 락 변수의 참조를 바꾸면, 나갈 때 풀리는 것은 어느 객체인가?
 
-### 7. 재진입 (예측)
+7. 재진입 (예측)
 
 ```java
 Object o = new Object();
@@ -97,14 +97,14 @@ synchronized int depth(int n) { return n == 0 ? 0 : 1 + depth(n - 1); }
 - 다른 스레드였다면 결과가 어떻게 달랐겠는가?
 - `Thread.holdsLock(o)` 은 각 지점에서 무엇을 반환하는가?
 
-### 8. `synchronized` 메서드와 블록은 컴파일 결과가 같은가 (예측)
+8. `synchronized` 메서드와 블록은 컴파일 결과가 같은가 (예측)
 
 - `synchronized` 메서드의 바이트코드에 `monitorenter` 가 있는가?
 - 없다면 무엇으로 표시되는가?
 - `synchronized` 블록에는 `monitorexit` 이 몇 개 나오는가 — 그리고 왜 그 개수인가?
 - `volatile int` 를 읽는 바이트코드는 일반 `int` 를 읽는 것과 다른가?
 
-### 9. `wait`/`notify` 를 잘못 부르면 (예측)
+9. `wait`/`notify` 를 잘못 부르면 (예측)
 
 ```java
 static final Object LOCK = new Object();
@@ -117,7 +117,7 @@ synchronized (other) { LOCK.wait(10); }         // (B) 다른 객체의 락을 �
 - 그 차이를 "남이 그 락을 잡는 데 걸린 시간"으로 어떻게 관측할 수 있는가?
 - `wait` 를 `if` 가 아니라 `while` 로 감싸야 하는 이유는?
 
-### 10. `InterruptedException` 을 삼키면 (예측)
+10. `InterruptedException` 을 삼키면 (예측)
 
 ```java
 try { Thread.sleep(10_000); } catch (InterruptedException e) { }
@@ -127,7 +127,7 @@ try { Thread.sleep(10_000); } catch (InterruptedException e) { }
 - 아무것도 안 하고 넘어가면 위쪽 코드는 인터럽트가 있었다는 것을 어떻게 아는가?
 - 올바른 처리 두 가지는 무엇인가?
 
-### 11. 교착은 어떤 모습으로 나타나나 (예측)
+11. 교착은 어떤 모습으로 나타나나 (예측)
 
 ```java
 t1: synchronized (A) { sleep(20); synchronized (B) { } }
@@ -140,7 +140,7 @@ t2: synchronized (B) { sleep(20); synchronized (A) { } }
 - 밖에서 이것을 확인하는 표준 수단은 무엇인가?
 - `t2` 를 `synchronized (A) { ... synchronized (B) }` 로 바꾸면 20회 중 몇 회 멈추는가?
 
-### 12. `long` 쓰기는 찢어지는가 (경계)
+12. `long` 쓰기는 찢어지는가 (경계)
 
 두 스레드가 `long` 필드에 `0x0000...0` 과 `0xFFFF...F` 를 번갈아 쓰고, 한 스레드가 읽는다.
 
@@ -149,14 +149,14 @@ t2: synchronized (B) { sleep(20); synchronized (A) { } }
 - 그 결과를 "안전하다"의 근거로 쓸 수 있는가?
 - `volatile` 을 붙이면 무엇이 추가로 보장되는가?
 
-### 13. 17 · 21 · 25 에서 무엇이 갈렸나 (경계)
+13. 17 · 21 · 25 에서 무엇이 갈렸나 (경계)
 
 - `IllegalMonitorStateException` 의 **스택 최상단 프레임**이 버전에 따라 달랐는가?
 - 값 기반 클래스에 락을 걸 때 나오는 **`javac` 경고의 린트 이름**은 세 버전에서 같았는가?
 - 경쟁 실험의 정답 횟수는 세 버전에서 같았는가?
 - 세 버전에서 같았던 항목들은 "보장"이라고 적어도 되는가?
 
-### 14. 이 코드를 어떻게 고칠 것인가 (연결)
+14. 이 코드를 어떻게 고칠 것인가 (연결)
 
 각각 무엇으로 바꿀지 한 줄로 답하라.
 

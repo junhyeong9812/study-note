@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 사용자별로 끊기 — 정렬 전과 뒤 (예측)
+1. ★★★ 사용자별로 끊기 — 정렬 전과 뒤 (예측)
 
 ```python
 # e44_groupby.py
@@ -34,7 +34,7 @@ print("[3] 그룹이 둘 이상인 키 : 정렬 전 %d / %d · 정렬 뒤 %d / %
     sum(v > 1 for v in a.values()), len(a), sum(v > 1 for v in b.values()), len(b)))
 ```
 
-### 2. ★★★ 모아 둔 그룹을 나중에 읽으면 (예측)
+2. ★★★ 모아 둔 그룹을 나중에 읽으면 (예측)
 
 ```python
 # e44_group_later.py
@@ -56,7 +56,7 @@ kept = {k: list(g) for k, g in groupby(rows, key=lambda w: w[0])}
 print("   ", kept)
 ```
 
-### 3. ★★★ 같은 파이프라인 두 벌 (예측)
+3. ★★★ 같은 파이프라인 두 벌 (예측)
 
 ```python
 # e44_lazy.py
@@ -103,7 +103,7 @@ for i in range(1, 4):
 print("[4] 다 쓴 pipe 를 다시 list 로 :", list(pipe))
 ```
 
-### 4. ★★ 복제한 두 이터레이터와 원본 (예측)
+4. ★★ 복제한 두 이터레이터와 원본 (예측)
 
 ```python
 # e44_tee.py
@@ -130,7 +130,7 @@ print("[4] 원본 src 에서 하나 :", next(src))
 print("[5] c 의 나머지 :", list(c), "· d :", list(d))
 ```
 
-### 5. ★★ 한 소스를 두 판에 (예측)
+5. ★★ 한 소스를 두 판에 (예측)
 
 ```text
 같은 소스를 python3 과 python3.11 에 각각 먹인다. 두 출력을 따로 적는다.
@@ -154,7 +154,7 @@ except (AttributeError, TypeError) as exc:
     print("batched(strict=True) ->", type(exc).__name__ + ":", exc)
 ```
 
-### 6. ★ 한 번 쓰는 것 · 끝없는 것 · 음수 (예측)
+6. ★ 한 번 쓰는 것 · 끝없는 것 · 음수 (예측)
 
 ```python
 # e44_misc.py
@@ -180,23 +180,23 @@ except ValueError as exc:
     print("    islice(..., -1) ->", type(exc).__name__ + ":", exc)
 ```
 
-### 7. ★★★ `groupby` 가 원소를 다루는 방식 (왜)
+7. ★★★ `groupby` 가 원소를 다루는 방식 (왜)
 
 * 1번의 정렬 전 결과와 2번의 `[1]`·`[2]` 결과를 **`groupby` 가 무엇을 기억하고 원본을 어떻게 당기는지**로 각각 설명하라.
 * 2번에서 **마지막 그룹**의 결과가 그렇게 나온 이유는? 그리고 **SQL 의 `GROUP BY`** 와는 무엇이 다른가?
 
-### 8. ★★ 자리로 고르는 조합 (경계)
+8. ★★ 자리로 고르는 조합 (경계)
 
 * `combinations('ABA', 2)` 는 무엇을 내나 — **값이 같은 `A` 둘**은 어떻게 취급되나?
 * `product`·`permutations`·`combinations`·`combinations_with_replacement` 의 개수를 **`math` 로 대조**하면 각각 어느 식인가?
 
-### 9. 층 가르기 (경계)
+9. 층 가르기 (경계)
 
 * 「`groupby` 는 키가 바뀔 때마다 새 그룹」·「`batched(strict=True)` 를 3.12 가 거부할 때의 문구」·「`tee` 는 상당한 보조 저장이 필요할 수 있다」 —
   각각 **라이브러리 보장 · CPython 구현** 중 어디인가?
 * ★ 이 문서가 「`tee` 는 메모리에 쌓는다」를 **무엇으로** 보였나 — 무엇은 재지 않았나?
 
-### 10. 이웃 주제와의 경계 (연결)
+10. 이웃 주제와의 경계 (연결)
 
 * ★ [JS 21번](../../../js/syntax/21-iterator-helpers/2-summary.md)·[Rust 36번](../../../rust/syntax/36-iterator-adapters-laziness-and-collect/2-summary.md)과 3번을 나란히 놓으면 **어느 칸이 같고**, 이 주제가 **한 칸 더** 간 것은 무엇인가?
 * ★ [16번](../16-iterator-protocol/2-summary.md)의 「소진된 것과 빈 것은 구분되지 않는다」는 이 주제의 **어느 두 블록**에서 다시 나오나?

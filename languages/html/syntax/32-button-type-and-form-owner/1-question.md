@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 폼 안의 단추 넷 · 폼 밖의 표본 아홉 (예측)
+1. 폼 안의 단추 넷 · 폼 밖의 표본 아홉 (예측)
 
 ```html
 <!-- html29b-32-accident.html -->
@@ -76,7 +76,7 @@ window.__종합 = 결과 => {
 - 다섯 시도 각각에서 서버는 무엇을 받았나? 페이지에 남았다면 `qty` 와 `창.open` 은?
 - 표본 아홉의 `.type` 과 `willValidate` 는?
 
-### 2. Enter 한 번 · 폼 열넷 (예측)
+2. Enter 한 번 · 폼 열넷 (예측)
 
 ```html
 <!-- html29b-32-implicit.html -->
@@ -138,7 +138,7 @@ window.__종합 = 결과 => {
 - 폼마다 제출됐나, `submitter` 의 `value` 와 서버가 받은 필드는? 「제출된 칸 N / 14」의 N 은?
 - 명세 열과 달라지는 칸이 있는가?
 
-### 3. 단추 여섯의 폼 소유자 (예측)
+3. 단추 여섯의 폼 소유자 (예측)
 
 ```html
 <!-- html29b-32-owner.html -->
@@ -182,7 +182,7 @@ window.__종합 = 결과 => {
 - 단추마다 `button.form` 과 눌렀을 때 서버가 받은 것은? `document.forms.length` 는?
 - `--dump-dom` 에서 `<form id="속">` 은 보이나?
 
-### 4. 한 폼 · 제출을 일으키는 열 가지 (예측)
+4. 한 폼 · 제출을 일으키는 열 가지 (예측)
 
 ```html
 <!-- html29b-32-submitter.html -->
@@ -237,31 +237,31 @@ window.__종합 = 결과 => {
 
 - 시도마다 `submit`·`invalid` 가 났나, 요청의 메서드·경로와 필드, 호출이 예외를 던졌다면 그 이름은?
 
-### 5. `type` 없는 `button` 이 제출하는 이유 (왜)
+5. `type` 없는 `button` 이 제출하는 이유 (왜)
 
 - 명세의 `type` 누락 기본값은 어느 상태이고, 그 상태의 `button` 이 제출 단추가 되는 조건 셋은?
 
-### 6. 폼 안의 `commandfor` 단추가 조용한 이유 (왜)
+6. 폼 안의 `commandfor` 단추가 조용한 이유 (왜)
 
 - 명세의 `button` 활성화 동작에서 `commandfor` 를 보는 단계는 어디이고, 그 앞에서 무엇이 돌아가나?
 
-### 7. 기본 단추 (경계)
+7. 기본 단추 (경계)
 
 - 명세의 「기본 단추」 정의는? `type=button`·`type=reset`·`disabled` 단추·폼 앞의 `form=` 단추는 각각 그 정의에서 어떻게 되나?
 
-### 8. Enter 와 제출자의 설정 (경계)
+8. Enter 와 제출자의 설정 (경계)
 
 - Enter 로 제출할 때 `formaction`·`formmethod`·`formnovalidate`·`name`/`value` 는 어느 단추의 것이 쓰이나? 그 이유는?
 
-### 9. `requestSubmit` 대 `submit()` (경계)
+9. `requestSubmit` 대 `submit()` (경계)
 
 - 단추 없는 `requestSubmit()`·`requestSubmit(단추)`·`submit()` 이 검증·`submit` 이벤트·단추의 설정에서 각각 어떻게 갈리나? `requestSubmit` 이 예외를 던지는 두 조건은?
 
-### 10. 명세·구현·관찰 가르기 (연결)
+10. 명세·구현·관찰 가르기 (연결)
 
 - 「`commandfor` 만 있는 단추의 `.type` 이 `"button"`」·「첫 제출 단추가 `disabled` 면 Enter 가 아무것도 안 한다」·「`form="없는id"` 단추는 소유자가 없다」는 각각 어느 층인가?
 
-### 11. 정본 경계 긋기 (연결)
+11. 정본 경계 긋기 (연결)
 
 - 제출을 일으키는 것 열여섯 시도 · `input` 의 `form` 속성 · 누른 단추만 실린다 · 중첩 `form` · `dialog` 를 여는 것의 정본은?
 

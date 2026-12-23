@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 네 가지 카운터의 정답률 (예측)
+1. 네 가지 카운터의 정답률 (예측)
 
 8스레드가 각 10만 회 올린다(기대 80만). 각각 10회 반복했을 때 정답 횟수를 예측하라.
 
@@ -19,7 +19,7 @@
 - (C)가 틀리는 이유를 한 줄로 설명하라 — `ai.get()` 도 `ai.set()` 도 원자적인데?
 - 이 문항에서 끌어낼 수 있는 일반 규칙 한 문장은 무엇인가?
 
-### 2. CAS 는 몇 번 다시 시도하나 (예측)
+2. CAS 는 몇 번 다시 시도하나 (예측)
 
 ```java
 do { cur = v.get(); } while (!v.compareAndSet(cur, cur + 1));
@@ -30,7 +30,7 @@ do { cur = v.get(); } while (!v.compareAndSet(cur, cur + 1));
 - 재시도가 늘면 **결과값**이 틀리는가?
 - 이 사실에서 `updateAndGet(x -> ...)` 의 람다에 대한 규칙이 무엇이 나오나?
 
-### 3. ★ `AtomicLong` 과 `LongAdder` 는 어디서 갈리나 (예측)
+3. ★ `AtomicLong` 과 `LongAdder` 는 어디서 갈리나 (예측)
 
 스레드당 200만 회 증가, 워밍업 3 + 측정 7의 중앙값.
 
@@ -39,14 +39,14 @@ do { cur = v.get(); } while (!v.compareAndSet(cur, cur + 1));
 - 같은 조건에서 `synchronized` 카운터는 어디쯤인가?
 - 이 세 수치의 **최소~최대 폭**은 얼마나 벌어졌는가 — 그래서 수치를 어떻게 읽어야 하는가?
 
-### 4. `LongAdder.sum()` 의 비용 (예측)
+4. `LongAdder.sum()` 의 비용 (예측)
 
 - 경합을 한 번도 안 겪은 `LongAdder` 의 `sum()` 과 `AtomicLong.get()` 중 어느 쪽이 빠른가?
 - 24스레드가 두들긴 뒤의 `sum()` 은 몇 배 느려지는가?
 - 왜 그런가 — `LongAdder` 가 값을 어떻게 갖고 있길래?
 - 그래서 `LongAdder` 를 **쓰면 안 되는** 용도는 무엇인가?
 
-### 5. ★ `ConcurrentHashMap` 에 카운트를 쌓는 다섯 가지 (예측)
+5. ★ `ConcurrentHashMap` 에 카운트를 쌓는 다섯 가지 (예측)
 
 8스레드 × 2만 회, 키 4개(기대 합 16만). 각 10회 중 정답 횟수를 예측하라.
 
@@ -63,7 +63,7 @@ do { cur = v.get(); } while (!v.compareAndSet(cur, cur + 1));
 - `ConcurrentHashMap` 이 **보장하는 단위**를 한 문장으로 말하라.
 - `ConcurrentHashMap<K, AtomicInteger>` + `computeIfAbsent` 조합은 안전한가?
 
-### 6. `putIfAbsent` 와 `computeIfAbsent` (예측)
+6. `putIfAbsent` 와 `computeIfAbsent` (예측)
 
 ```java
 for (int i = 0; i < 1000; i++) m1.putIfAbsent("k", makeExpensive());
@@ -74,7 +74,7 @@ for (int i = 0; i < 1000; i++) m2.computeIfAbsent("k", k -> makeExpensive());
 - 왜 그런가?
 - 값이 커넥션이나 버퍼일 때 이 차이가 왜 중요한가?
 
-### 7. `compute` 람다 안에서 같은 맵을 건드리면 (예측)
+7. `compute` 람다 안에서 같은 맵을 건드리면 (예측)
 
 ```java
 (1) m.computeIfAbsent("A", k -> m.computeIfAbsent("A", k2 -> 1));
@@ -88,14 +88,14 @@ for (int i = 0; i < 1000; i++) m2.computeIfAbsent("k", k -> makeExpensive());
 - `HashMap` 에서는 무엇이 나오는가?
 - javadoc 은 이 상황을 무엇이라 적는가?
 
-### 8. `size()` 는 믿을 수 있나 (경계)
+8. `size()` 는 믿을 수 있나 (경계)
 
 - 8스레드가 넣는 **도중에** `size()` 와 `mappingCount()` 를 같은 순간에 읽으면 얼마나 어긋나는가?
 - 모든 스레드가 끝난 **뒤에는** 정확한가?
 - `mappingCount()` 가 `size()` 와 다른 점 둘은 무엇인가?
 - javadoc 이 이 메서드들의 용도를 어떻게 한정하는가?
 
-### 9. 순회 중에 고치면 (예측)
+9. 순회 중에 고치면 (예측)
 
 ```java
 for (var e : chm.entrySet()) chm.put(newKey, 0);   // (A)
@@ -108,14 +108,14 @@ Iterator<Integer> it = cow.iterator(); cow.add(4); // (C)
 - `CopyOnWriteArrayList` 반복자의 `remove()` 는?
 - "약하게 일관된 반복자"와 "스냅샷 반복자"의 차이를 한 줄로 말하라.
 
-### 10. `CopyOnWriteArrayList` 는 언제 값을 내나 (예측)
+10. `CopyOnWriteArrayList` 는 언제 값을 내나 (예측)
 
 - 원소 5만 개를 하나씩 `add` 하면 `ArrayList` 대비 몇 배 느린가(자릿수)?
 - 왜 그런가?
 - 단일 스레드로 1만 개를 1000번 순회할 때 셋(`ArrayList`/`synchronizedList`/`CopyOnWriteArrayList`)의 차이는 컸는가?
 - 그 결과로 "읽기가 빠르다"를 주장할 수 있는가 — 왜 없는가?
 
-### 11. 8스레드가 동시에 `add` 하면 (예측)
+11. 8스레드가 동시에 `add` 하면 (예측)
 
 각 1만 건씩 8스레드(기대 8만), 10회 반복.
 
@@ -123,7 +123,7 @@ Iterator<Integer> it = cow.iterator(); cow.add(4); // (C)
 - `ArrayList` 에서 **예외가 난 실행**은 10회 중 몇 회인가?
 - 그 숫자가 왜 무서운가?
 
-### 12. "각각 원자적"과 "함께 원자적" (예측)
+12. "각각 원자적"과 "함께 원자적" (예측)
 
 ```java
 // 쓰는 쪽: x.incrementAndGet(); y.incrementAndGet();
@@ -134,14 +134,14 @@ Iterator<Integer> it = cow.iterator(); cow.add(4); // (C)
 - 이것을 0으로 만들려면 무엇으로 바꾸는가?
 - 그 방법으로 바꾸면 관측된 불일치는 몇 번인가?
 
-### 13. `null` 은 왜 금지인가 (왜)
+13. `null` 은 왜 금지인가 (왜)
 
 - `chm.put(null, "v")` 와 `chm.put("k", null)` 은 각각 어떻게 되는가?
 - `HashMap` 은 어떤가?
 - 이 금지가 **불편**이 아니라 **설계**인 이유를 `get(k) == null` 의 의미로 설명하라.
 - `merge` 의 remapping 함수가 `null` 을 반환하면 무슨 일이 나나?
 
-### 14. 이 코드를 어떻게 고칠 것인가 (연결)
+14. 이 코드를 어떻게 고칠 것인가 (연결)
 
 각각 무엇으로 바꿀지 한 줄로 답하라.
 
@@ -155,7 +155,7 @@ Iterator<Integer> it = cow.iterator(); cow.add(4); // (C)
 (G) synchronized (chm) { if (!chm.containsKey(k)) chm.put(k, v); }
 ```
 
-### 15. 경합이 있으면 `CopyOnWriteArrayList` 가 이기나 (예측)
+15. 경합이 있으면 `CopyOnWriteArrayList` 가 이기나 (예측)
 
 원소 5,000개를 각 스레드가 200번 순회한다. 스레드 1·8·24 에서 셋을 비교하라.
 
@@ -170,7 +170,7 @@ Iterator<Integer> it = cow.iterator(); cow.add(4); // (C)
 - (A)가 (B)보다 빠른데 왜 그것을 장점이라 할 수 없는가 — javadoc 은 무엇을 요구하는가?
 - `CopyOnWriteArrayList` 가 값을 내는 조건 **둘**을 말하라.
 
-### 16. `Collections.synchronizedMap` 을 써도 되나 (예측)
+16. `Collections.synchronizedMap` 을 써도 되나 (예측)
 
 8스레드가 각 20만 회 `merge`(키 1000개), 그리고 같은 실험을 읽기 99% 로 바꿨다.
 

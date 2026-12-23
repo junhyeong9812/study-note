@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (예측) / (왜) / (경계) / (연결) -->
 
-### 1. ★★★ 인터페이스를 하나도 구현하지 않은 `Bag` 을 `foreach` 하면 (예측)
+1. ★★★ 인터페이스를 하나도 구현하지 않은 `Bag` 을 `foreach` 하면 (예측)
 
 ```csharp
 // cs31b-pattern.cs
@@ -37,12 +37,12 @@ class Program {
 - ★★★ `Sum` 의 IL 에서 `MoveNext`·`get_Current` 는 **어떤 명령**으로 불리나?
 - ★★ `Walker.Dispose` 는 불리나?
 
-### 2. ★★ 확장 메서드 `GetEnumerator` 로 `int` 를 `foreach` 할 수 있나 (경계)
+2. ★★ 확장 메서드 `GetEnumerator` 로 `int` 를 `foreach` 할 수 있나 (경계)
 
 - `static IEnumerator<int> GetEnumerator(this int n)` 을 두고 `foreach (var i in 3)` 을 쓰면? `-langversion:8` 에서는 진단 코드가 무엇인가?
 - ★ `GetEnumerator` 가 아예 없는 타입을 `foreach` 하면 진단 코드는?
 
-### 3. ★★ 세 역할을 리플렉션으로 물으면 (예측)
+3. ★★ 세 역할을 리플렉션으로 물으면 (예측)
 
 ```csharp
 // cs31b-roles.cs
@@ -66,7 +66,7 @@ class Program {
 - `IEnumerable<T>` · `IEnumerator<T>` · `ICollection<T>` 가 **자기 멤버**로 가진 것은?
 - ★★ `List<int>` 의 공개 `GetEnumerator` 는 무엇을 돌려주나? `IEnumerable<int>` 로 받아 부르면?
 
-### 4. ★★★ `List<int>` · `IEnumerable<int>` · `int[]` 를 `foreach` 한 IL (예측)
+4. ★★★ `List<int>` · `IEnumerable<int>` · `int[]` 를 `foreach` 한 IL (예측)
 
 ```csharp
 // cs31b-il.cs
@@ -84,7 +84,7 @@ class Program {
 - ★★★ 셋 중 `try`/`finally` 가 있는 것은? `Dispose` 는 어떤 명령으로 불리나?
 - ★★ `OverArray` 에 `GetEnumerator` 가 있나?
 
-### 5. ★★★ 할당 바이트 — 네 줄 · 2×2 판 격자 (예측)
+5. ★★★ 할당 바이트 — 네 줄 · 2×2 판 격자 (예측)
 
 ```csharp
 // cs31b-alloc.cs
@@ -119,7 +119,7 @@ class Program {
 
 - 네 줄의 바이트는? 네 판(2×2)에서 달라지는 줄이 있나?
 
-### 6. ★★★ 순회 중에 고치면 — C# 일곱 줄 · Java 두 줄 (예측)
+6. ★★★ 순회 중에 고치면 — C# 일곱 줄 · Java 두 줄 (예측)
 
 ```csharp
 // cs31b-mod.cs
@@ -149,7 +149,7 @@ class Program {
 - `[1]`\~`[7]` 중 던지는 줄은? `[8]` 의 `_version` 은 어떻게 움직이나?
 - ★★★ 같은 `[3]`(마지막 원소 직전에서 마지막 원소를 지움)을 Java `ArrayList` 로 하면?
 
-### 7. ★★ `Dispose` 는 언제 불리나 — 끝까지 · `break` · 몸통이 던지면 (예측)
+7. ★★ `Dispose` 는 언제 불리나 — 끝까지 · `break` · 몸통이 던지면 (예측)
 
 ```csharp
 // cs31b-dispose.cs
@@ -183,19 +183,19 @@ class Program {
 
 - 세 경우 각각 로그의 마지막 줄은?
 
-### 8. ★★★ 1번이 컴파일된 이유 · `Walker.Dispose` 의 운명 (왜)
+8. ★★★ 1번이 컴파일된 이유 · `Walker.Dispose` 의 운명 (왜)
 
 - 1번과 4번을 근거로 「`foreach` 는 `IEnumerable` 을 봐야 하나」에 답하라. 1번의 `Walker.Dispose` 는 불렸나, 그 이유는?
 
-### 9. ★★★ 5번의 `[1]` 대 `[2]` (왜)
+9. ★★★ 5번의 `[1]` 대 `[2]` (왜)
 
 - 5번의 `[1]` 대 `[2]` 를 4번 IL 과 3번 리플렉션으로 설명하라. ([24번](../24-generics-and-type-parameters/) 과 어디서 이어지나?)
 
-### 10. ★★ 순회 중 수정 — C# · Java · Rust (경계)
+10. ★★ 순회 중 수정 — C# · Java · Rust (경계)
 
 - 세 언어는 「순회 중 수정」을 각각 **언제** 막나(실행 · 실행 · 컴파일)? 6번 `[3]` 에서 C# 과 Java 가 달라진 이유는?
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - ★★ `yield return` 으로 1번의 `Walker` 같은 열거자를 손으로 안 쓰고 만드는 주제는?
 - ★ 목록 패턴 `[1, .., 3]` 은 `foreach` 의 패턴과 같은 이름(`GetEnumerator`)을 쓰나?

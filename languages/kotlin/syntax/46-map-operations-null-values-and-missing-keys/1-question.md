@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 세 가지 맵 상태 × 열세 가지 읽기·넣기 (예측)
+1. ★★★ 세 가지 맵 상태 × 열세 가지 읽기·넣기 (예측)
 
 ```kotlin
 // grid46.kt
@@ -60,11 +60,11 @@ fun main() {
 
 - 각 칸(함수 × `absent`·`null-value`·`present`)에서 **돌려준 값 · 호출 뒤 맵 · 람다 호출 수**는 무엇인가? 던지는 칸은 어디인가?
 
-### 2. ★★ 두 상태를 같은 결과로 답하는 행 (예측)
+2. ★★ 두 상태를 같은 결과로 답하는 행 (예측)
 
 - 1번에서 `absent` 열과 `null-value` 열의 **돌려준 값**이 같은 행은 어느 것들인가? 마지막 줄의 `N / M` 은?
 
-### 3. ★★★ 캐시 · 기본값 감싸기 · 거른 맵 (예측)
+3. ★★★ 캐시 · 기본값 감싸기 · 거른 맵 (예측)
 
 ```kotlin
 // shape46.kt
@@ -98,7 +98,7 @@ fun main() {
 
 - 돌리면 `1`\~`8` 줄(과 그 사이의 `compute` 로그)은 각각 무엇인가? `compute` 로그는 몇 줄인가?
 
-### 4. ★★ 같은 객체, 두 가지 받는 타입 (예측)
+4. ★★ 같은 객체, 두 가지 받는 타입 (예측)
 
 ```kotlin
 // conc46.kt
@@ -116,7 +116,7 @@ fun main() {
 
 - `javap -c` 로 두 함수를 보면 각각 어떤 `Map` 메서드 호출이 박혀 있나?
 
-### 5. ★ 단어 세기와 묶기 (예측)
+5. ★ 단어 세기와 묶기 (예측)
 
 ```kotlin
 // form46.kt
@@ -145,23 +145,23 @@ fun main() {
 
 - 여섯 줄의 출력은 무엇인가?
 
-### 6. `getOrPut` 이 `{k=null}` 을 바꾸는 것은 누가 정했나 (경계)
+6. `getOrPut` 이 `{k=null}` 을 바꾸는 것은 누가 정했나 (경계)
 
 - 1번의 `getOrPut` 행이 보인 동작은 stdlib 의 **계약**인가, 구현이 우연히 그런 것인가? 구현은 무엇으로 「없음」을 판단하나?
 
-### 7. `getOrDefault` 와 `getOrElse` 는 무엇을 보나 (왜)
+7. `getOrDefault` 와 `getOrElse` 는 무엇을 보나 (왜)
 
 - `{k=null}` 칸에서 두 함수가 달라지는 이유는 무엇인가? `getOrDefault` 는 어디서 온 함수인가?
 
-### 8. `withDefault` 의 기본값이 닿는 범위 (경계)
+8. `withDefault` 의 기본값이 닿는 범위 (경계)
 
 - `withDefault` 로 감싼 맵에서 기본값이 **나오는** 읽기와 **안 나오는** 읽기는 무엇인가? KDoc 은 그 범위를 어떻게 적나?
 
-### 9. `ConcurrentHashMap.getOrPut` 의 약속 (왜)
+9. `ConcurrentHashMap.getOrPut` 의 약속 (왜)
 
 - `ConcurrentMap` 판 `getOrPut` 의 KDoc 은 무엇을 약속하고 무엇을 약속하지 **않나**? 이 문서가 경쟁 실행으로 재지 않은 이유는?
 
-### 10. Java `computeIfAbsent` 와 (연결)
+10. Java `computeIfAbsent` 와 (연결)
 
 - [Java 41번](../../../java/syntax/41-map-api-merge-compute/)의 격자에서 `putIfAbsent`·`computeIfAbsent` 는 `{k=null}` 칸을 어떻게 다루나? Kotlin 의 어느 함수와 같은 편인가?
 

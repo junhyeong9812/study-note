@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 초기화 메시지가 **어느 줄 사이에** 끼는가 (예측)
+1. ★★★ 초기화 메시지가 **어느 줄 사이에** 끼는가 (예측)
 
 ```kotlin
 // objinit.kt
@@ -44,20 +44,20 @@ fun main() {
 - ★★ `B` 를 찍는 데 `Service.VERSION` 을 읽었는데 왜 그 앞뒤에 `Service.Companion` 초기화가 안 나오는가?
 - `F` 에서 `Named.Factory.make()` 와 `Named.make()` 가 같은 것인가?
 
-### 2. ★★ `javap -p` 로 보면 `object` 와 `companion` 은 무엇인가 (경계)
+2. ★★ `javap -p` 로 보면 `object` 와 `companion` 은 무엇인가 (경계)
 
 - `object Registry` 는 클래스 파일에서 **무엇**이 되는가? 필드 이름은?
 - 생성자의 **접근자**는 무엇인가? 그렇다면 인스턴스는 누가 만드는가?
 - `companion object` 에 **이름을 안 주면** 필드 이름이 무엇이 되는가? 주면?
 - ★ 이중 검사 잠금 코드가 **안 보이는** 이유는 무엇인가?
 
-### 3. ★ `const val` 과 companion 의 `val` 은 **각각 어디에 사는가** (경계)
+3. ★ `const val` 과 companion 의 `val` 은 **각각 어디에 사는가** (경계)
 
 - 1번의 `Service` 를 `javap -v` 로 보면 `VERSION` 에 무슨 **속성**이 붙어 있는가?
 - companion 의 `tag` 는 **어느 클래스의** 필드인가? 그 접근자는 어디 있는가?
 - `access$getTag$cp()` 는 무엇을 하려고 생긴 것인가?
 
-### 4. ★★ `object` 식의 타입은 어디까지 보이는가 (예측)
+4. ★★ `object` 식의 타입은 어디까지 보이는가 (예측)
 
 ```kotlin
 // objexpr.kt
@@ -105,7 +105,7 @@ fun main() {
 - ★★ `D`·`E`·`F` 를 묶어서 — `object` 식이 만드는 인스턴스는 **몇 개**인가?
 - `G` 의 이름은 어떤 규칙으로 붙는가?
 
-### 5. ★★ 공개 함수가 익명 객체를 돌려주면 (예측)
+5. ★★ 공개 함수가 익명 객체를 돌려주면 (예측)
 
 ```kotlin
 // objexprbad.kt
@@ -130,7 +130,7 @@ fun main() {
 - 두 에러의 `receiver of type ...` 자리에 각각 무엇이 오는가? **왜 서로 다른가**?
 - 「익명 타입은 어디까지 산다」를 한 줄로 적어 보라.
 
-### 6. ★ `object` 에 붙일 수 없는 것 (예측)
+6. ★ `object` 에 붙일 수 없는 것 (예측)
 
 ```kotlin
 // objforbid.kt
@@ -154,7 +154,7 @@ object WithCtor(val x: Int)
 - ★ `object` 가 타입 파라미터를 못 받는 이유를 「인스턴스가 하나」와 엮어 설명해 보라.
 - 제네릭이 필요하면 어떻게 우회하는가?
 
-### 7. ★★ Java 에서 부르면 (예측)
+7. ★★ Java 에서 부르면 (예측)
 
 ```kotlin
 // objjava.kt
@@ -193,7 +193,7 @@ public class UseIt {
 - `Single.INSTANCE.hello()` 와 `Single.staticHello()` 는 **무엇이 다른가**?
 - `Svc.Companion.plain()` 과 `Svc.jvmStatic()` 은 **무엇이 다른가**?
 
-### 8. ★★ Java 에서 **못** 부르는 것 (예측)
+8. ★★ Java 에서 **못** 부르는 것 (예측)
 
 ```java
 // BadUse.java
@@ -210,19 +210,19 @@ public class BadUse {
 - ★★ 세 줄의 문구가 **둘로 나뉜다.** 어떻게 갈리고, 그 차이가 무엇을 말하는가?
 - 이것을 고치려면 Kotlin 쪽에 무엇을 적는가?
 
-### 9. `companion object` 가 `static` 이 **아닌** 것이 무엇을 가능하게 하나 (왜)
+9. `companion object` 가 `static` 이 **아닌** 것이 무엇을 가능하게 하나 (왜)
 
 - `static` 멤버로는 할 수 없는데 `companion object` 로는 되는 것을 **셋** 대 보라.
 - 그 대가는 무엇인가 — 7번·8번의 결과로 답해 보라.
 - `@JvmStatic` 은 그 대가를 어떻게 되사는가?
 
-### 10. `object` 안의 가변 상태 (경계)
+10. `object` 안의 가변 상태 (경계)
 
 - `object` 에 `var` 를 두면 그 값을 **누가 공유**하는가?
 - 테스트 사이에 상태가 남는 문제는 이것과 어떻게 이어지는가?
 - 「싱글턴이라 편하다」와 「전역이라 위험하다」가 왜 같은 사실인가?
 
-### 11. `enum` 상수·`data object` 와 같은 집안인 것 (연결)
+11. `enum` 상수·`data object` 와 같은 집안인 것 (연결)
 
 - [24번 주제](../24-enum-class-vs-sealed/)의 `enum` 상수는 클래스 파일에서 무엇이었는가? `object` 와 무엇이 같은가?
 - [22번 주제](../22-data-class-generated-members/)의 `data object` 는 그냥 `object` 에 **무엇**을 더한 것인가?

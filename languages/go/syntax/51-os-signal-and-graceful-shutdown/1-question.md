@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 서버 여덟 번 끄기 (예측)
+1. 서버 여덟 번 끄기 (예측)
 
 ```text
 ===== 소스: drive.go =====
@@ -214,37 +214,37 @@ func main() {
 
 - 칸 `A`…`H` 각각에서 느린 요청이 받은 것(`200 done` / `EOF` / …)과 서버가 끝난 모양(`exit N` / 신호로 죽음)은? 「진행 중 요청이 끝까지 간 칸」은 몇 / 8 인가?
 
-### 2. 같은 부품, 다른 결과 (왜)
+2. 같은 부품, 다른 결과 (왜)
 
 - 1번의 `A` 와 `E` 는 둘 다 `NotifyContext` 와 `Shutdown` 을 쓴다. 왜 `E` 만 요청이 끊기나? `E` 의 서버 종료가 `exit 0` 인 것은 무엇을 숨기나?
 
-### 3. 종료 중에 온 새 요청 (예측)
+3. 종료 중에 온 새 요청 (예측)
 
 - 1번 `A`·`B` 에서 `shutdown: start` 뒤 보낸 새 요청은 무엇을 받나? `Shutdown` 문서의 **어느 단계** 때문인가?
 
-### 4. 기한 100ms (경계)
+4. 기한 100ms (경계)
 
 - 1번 `B` 에서 `Shutdown` 은 무엇을 돌려주나? 그때 **핸들러를 끊은 것은 `Shutdown` 인가**, 다른 무엇인가?
 
-### 5. 두 번째 `SIGTERM` (예측)
+5. 두 번째 `SIGTERM` (예측)
 
 - 1번 `F`(`<-ctx.Done()` 뒤 `stop()` 을 부름)와 `G`(부르지 않음)에 `SIGTERM` 을 두 번 보내면 각각 어떻게 끝나나? `NotifyContext` 문서의 어느 문장이 이것을 가르나?
 
-### 6. 셸이 본 숫자 (예측)
+6. 셸이 본 숫자 (예측)
 
 <!-- 1번의 server 를 bash 의 coproc 으로 띄우고 첫 줄(addr …)을 읽은 뒤 ① -mode none 에 SIGTERM ② -mode shutdown 에 SIGTERM ③ -mode shutdown 에 SIGKILL 을 보내고, wait 의 $? 를 찍었다. -->
 
 - 세 줄의 종료 상태 숫자는? 그 숫자는 **누가** 만든 것인가?
 
-### 7. `SIGKILL` 을 넣어 두면 (경계)
+7. `SIGKILL` 을 넣어 두면 (경계)
 
 - `signal.NotifyContext(ctx, syscall.SIGTERM, syscall.SIGKILL)` 이라고 쓰면 1번 `H` 칸의 결과가 바뀌나? 쿠버네티스에서 이것이 왜 **기한 선택**의 문제가 되나?
 
-### 8. `ErrServerClosed` 를 `log.Fatal` 하면 (왜)
+8. `ErrServerClosed` 를 `log.Fatal` 하면 (왜)
 
 - `if err := srv.ListenAndServe(); err != nil { log.Fatal(err) }` 를 고루틴에 두고 `main` 에서 `Shutdown` 을 기다린다. 신호가 오면 무엇이 일어나나? 1번의 로그 칸 어디가 그 근거인가?
 
-### 9. 패턴과 배선 (연결)
+9. 패턴과 배선 (연결)
 
 - [`ops-patterns/19-graceful-shutdown`](../../../../cs/ops-patterns/19-graceful-shutdown/)의 RUNNING → DRAINING → STOPPED 세 단계는 1번 `A` 칸의 서버 로그 어느 줄에 대응하나? 그쪽의 「기한 초과면 세어서 보고」는 `B` 칸의 무엇에 대응하나?
 

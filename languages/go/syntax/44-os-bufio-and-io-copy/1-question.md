@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 쓰는 법과 끝내는 법 (예측)
+1. 쓰는 법과 끝내는 법 (예측)
 
 ```go
 // t44exit.go
@@ -54,11 +54,11 @@ func main() {
 
 - 열여섯 칸 각각의 파일 크기는? 마지막 줄의 수는?
 
-### 2. `defer` 줄의 칸들 (왜)
+2. `defer` 줄의 칸들 (왜)
 
 - 1번에서 `defer` 줄의 `panic` 칸과 `exit` 칸이 다른 이유를 [26번 주제](../26-defer-evaluation-lifo-named-results-and-loops/) (6)절과 [27번 주제](../27-panic-recover-and-where-to-use-them/)로 설명하라. 각각 **명세**인가 **`os` 패키지의 계약**인가?
 
-### 3. `/dev/full` 과 `Close` (예측)
+3. `/dev/full` 과 `Close` (예측)
 
 ```go
 // t44close.go
@@ -109,11 +109,11 @@ func main() {
 
 - `c1`\~`c4` 의 각 줄에 찍히는 에러는? **`Close` 가 에러를 돌려준 줄**은 어느 것인가?
 
-### 4. 「`defer f.Close()` 가 쓰기 에러를 삼킨다」 (경계)
+4. 「`defer f.Close()` 가 쓰기 에러를 삼킨다」 (경계)
 
 - 3번의 결과로 보면 이 머신에서 쓰기 에러는 **어디서** 보고됐나? 그렇다면 [26번 주제](../26-defer-evaluation-lifo-named-results-and-loops/) (5)절의 `dropped : <nil>` 은 **무엇이** 에러를 삼킨 것이었나? `Close` 의 에러를 그래도 받아야 하는 이유는?
 
-### 5. `fmt.Println` 과 `bufio` 의 `write` (예측)
+5. `fmt.Println` 과 `bufio` 의 `write` (예측)
 
 ```go
 // t44sys.go
@@ -145,7 +145,7 @@ func main() {
 
 - 두 모드의 `write` 호출 수와 받은 바이트는?
 
-### 6. C 의 `exit` 와 `_exit` (연결)
+6. C 의 `exit` 와 `_exit` (연결)
 
 ```c
 /* t44stdio.c */
@@ -166,7 +166,7 @@ int main(int argc, char **argv) {
 
 - 이 프로그램을 stdout 을 파일로 돌려 `strace` 로 세면 `exit`·`_exit` 두 모드의 `write` 수와 받은 바이트는? 1번의 `noflush × return` 과 견주면 Go 는 어느 쪽인가?
 
-### 7. 아주 긴 줄 (예측)
+7. 아주 긴 줄 (예측)
 
 ```go
 // t44scan.go
@@ -203,7 +203,7 @@ func main() {
 
 - 네 줄 각각의 `Scan` 횟수와 `Err` 는? 긴 줄 **뒤의 짧은 줄**은 읽혔나?
 
-### 8. `io.Copy` 가 부른 `Write` (예측)
+8. `io.Copy` 가 부른 `Write` (예측)
 
 ```go
 // t44copy.go
@@ -267,7 +267,7 @@ func main() {
 
 - 표의 `WriterTo`/`ReaderFrom` 칸은? 아래 네 줄의 `Write` 크기 목록은 각각?
 
-### 9. 파일 → 파일 복사의 시스템 호출 (경계)
+9. 파일 → 파일 복사의 시스템 호출 (경계)
 
 ```go
 // t44fcopy.go
@@ -303,7 +303,7 @@ func main() {
 
 - 두 모드에서 `COPY-BEGIN`\~`COPY-END` 사이에 나온 시스템 호출은? 이 결과로 「`io.Copy` 는 zero-copy 라서 빠르다」고 적어도 되나?
 
-### 10. 버퍼를 비워 주는 사람 (연결)
+10. 버퍼를 비워 주는 사람 (연결)
 
 - [Python 28번](../../../python/syntax/28-context-managers-and-with/)의 `with open(...)` 은 블록을 나갈 때 무엇을 해 주나? Go 에서 같은 일을 하려면 **무엇을 몇 개** 불러야 하고, 그 에러는 각각 어디서 받나?
 

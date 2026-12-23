@@ -4,14 +4,14 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 두 축의 정의 (왜)
+1. 두 축의 정의 (왜)
 
 - 인라인 축과 블록 축은 각각 무엇인가 — 「가로/세로」를 쓰지 않고 설명할 수 있는가?
 - `writing-mode` 와 `direction` 은 각각 무엇을 정하는가?
 - 둘 중 **축 자체를 바꾸는 것**은 어느 쪽인가?
 - `inline-size` 와 `block-size` 는 `horizontal-tb` 에서 각각 무엇으로 풀리는가?
 
-### 2. ★ 똑같은 선언, 다섯 판 (예측)
+2. ★ 똑같은 선언, 다섯 판 (예측)
 
 ```css
 /* 자식의 선언 — 다섯 판 모두 똑같다 */
@@ -27,7 +27,7 @@ border-inline-start: 6px solid;  padding-inline-end: 8px;
 - 이 네 답을 모으면 무엇을 알 수 있는가?
 - `getComputedStyle` 로 이것을 확인할 수 있는가 — 무엇이 돌아오는가?
 
-### 3. `direction` 과 `writing-mode` 는 같은 축인가 (경계)
+3. `direction` 과 `writing-mode` 는 같은 축인가 (경계)
 
 ```text
 ② writing-mode: vertical-rl            -> 상자 (250, 20)
@@ -39,7 +39,7 @@ border-inline-start: 6px solid;  padding-inline-end: 8px;
 - 둘을 동시에 쓸 수 있는가?
 - 실무에서 RTL 은 CSS 로 켜는가 마크업으로 켜는가, 왜 그런가?
 
-### 4. ★ 물리와 논리를 같이 쓰면 (예측)
+4. ★ 물리와 논리를 같이 쓰면 (예측)
 
 ```css
 .a { margin-inline-start: 20px; margin-left: 80px; }   /* ltr */
@@ -56,7 +56,7 @@ border-inline-start: 6px solid;  padding-inline-end: 8px;
 - 명시도가 다르면(논리 쪽이 클래스, 물리 쪽이 타입 선택자) 어떻게 되는가?
 - 이 중 **언어를 바꿨을 때 터지는** 경우는 어느 것인가?
 
-### 5. ★ flex 의 주축이 도는가 (예측)
+5. ★ flex 의 주축이 도는가 (예측)
 
 ```css
 .f { display: flex; flex-direction: row;
@@ -72,7 +72,7 @@ border-inline-start: 6px solid;  padding-inline-end: 8px;
 - `flex-direction: row` 를 「가로」가 아닌 말로 다시 정의할 수 있는가?
 - `.f.v` 에서 항목의 x 가 160 인 이유는 무엇인가(컨테이너 200, 항목 폭 40)?
 
-### 6. `inset-*` (예측)
+6. `inset-*` (예측)
 
 ```css
 .x { position: absolute; inset-block-end: 10px; inset-inline-start: 15px; }
@@ -84,7 +84,7 @@ border-inline-start: 6px solid;  padding-inline-end: 8px;
 - `inset: 10px` 는 논리 단축인가 물리 단축인가?
 - 논리 단축의 이름 두 개는 무엇인가?
 
-### 7. `text-align: start` / `end` (예측)
+7. `text-align: start` / `end` (예측)
 
 ```css
 /* 컨테이너 200px */
@@ -99,14 +99,14 @@ border-inline-start: 6px solid;  padding-inline-end: 8px;
 - `getComputedStyle(c).textAlign` 은 무엇을 돌려주는가 — 그것으로 어느 쪽인지 알 수 있는가?
 - 2번의 `margin-inline-start` 와 무엇이 다른가?
 
-### 8. 대응표 (경계)
+8. 대응표 (경계)
 
 - `vertical-rl` 에서 `margin-inline-start`·`margin-inline-end`·`margin-block-start`·`margin-block-end` 는 각각 어느 물리 마진이 되는가?
 - `width` 와 `height` 의 논리판 이름은 각각 무엇인가?
 - `left` 의 논리판은 무엇인가?
 - `margin-inline` 과 `margin-block` 은 각각 어느 두 방향의 단축인가?
 
-### 9. 유효하지 않은 것 (경계)
+9. 유효하지 않은 것 (경계)
 
 ```css
 .a { margin-inline-top: 4px; }
@@ -120,7 +120,7 @@ border-inline-start: 6px solid;  padding-inline-end: 8px;
 - `.c` 가 담겼다는 것이 「동작한다」는 뜻인가?
 - `writing-mode` 를 `transition` 에 태우면 어떻게 되는가?
 
-### 10. 다른 주제와 잇기 (연결)
+10. 다른 주제와 잇기 (연결)
 
 - 유니코드·문자 인코딩의 정본은 어느 폴더인가?
 - [24번](../24-flexbox-axes/)이 「축이 돈다」고만 적은 자리의 **왜**는 이 문서의 어느 절인가?

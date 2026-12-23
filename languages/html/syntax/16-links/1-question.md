@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `href` 열다섯 형태의 `a.href` (예측)
+1. `href` 열다섯 형태의 `a.href` (예측)
 
 ```html
 <!-- html13b-16-href.html -->
@@ -65,13 +65,13 @@ window.__끝 = () => {
 - `h14`(`http://[틀림`) 의 `a.href` 는? `:link` 는 참인가?
 - `h15`(`href` 없음)의 `:link`·포커스·역할은?
 
-### 2. 브라우저가 처리하는 `rel` (예측)
+2. 브라우저가 처리하는 `rel` (예측)
 
 - 1번 소스 그대로다. `a.relList.supports()` 가 참을 돌려주는 토큰은 여섯 중 어느 것인가?
 - `nofollow` 는? `stylesheet` 는?
 - 마지막 두 줄 「그대로인 칸 = N / 14」 의 N 은?
 
-### 3. `rel` 조합을 하나씩 누르면 (예측)
+3. `rel` 조합을 하나씩 누르면 (예측)
 
 ```html
 <!-- html13b-16-rel.html -->
@@ -120,13 +120,13 @@ window.__끝 = () => {
 - `_blank · 다른 출처` 의 서버 `Referer` 는 무엇인가?
 - `_blank · nofollow` 는 `rel 없음` 과 몇 칸이 달라지는가?
 
-### 4. 이름 target 에서 (예측)
+4. 이름 target 에서 (예측)
 
 - 3번 소스의 `창이름1`\~`창이름4` 넷이다. 각각의 `window.opener` 는?
 - `창이름3`(noreferrer)과 `창이름4`(referrerpolicy=no-referrer)는 몇 칸 달라지는가?
 - 마지막 줄 「**갈린 칸 = N / 27**」 의 N 은?
 
-### 5. `download` 와 `javascript:` (예측)
+5. `download` 와 `javascript:` (예측)
 
 ```html
 <!-- html13b-16-dl.html -->
@@ -150,37 +150,37 @@ window.__끝 = () => {
 - 다른 출처 `download` 의 결과는? 서버 B 는 요청을 받는가?
 - `javascript:` 링크를 누르면 `document.title`·`location.href`·서버 요청은?
 
-### 6. `_blank` 가 `noopener` 를 요구했고 지금은 기본인 이유 (왜)
+6. `_blank` 가 `noopener` 를 요구했고 지금은 기본인 이유 (왜)
 
 - `window.opener` 가 있으면 새 창이 원래 창에 무엇을 할 수 있나?
 - 명세의 「요소의 noopener 구하기」 알고리즘에서 `_blank` 는 어느 줄인가?
 - 기본이 바뀐 뒤 `rel="opener"` 는 왜 필요해졌나?
 
-### 7. `nofollow` 는 제 몇의 상태인가 (경계)
+7. `nofollow` 는 제 몇의 상태인가 (경계)
 
 - 브라우저 쪽 결과(0 / 3 · `supports` 거짓)는 「잴 것이 없다」인가 「재 봤더니 같았다」인가? 근거 둘을 대라.
 - 「검색 엔진이 따라가지 않는다」는 어느 상태인가?
 - 이 문서가 그 둘을 섞으면 무엇이 틀리게 되는가?
 
-### 8. `noreferrer` 대 `referrerpolicy="no-referrer"` (경계)
+8. `noreferrer` 대 `referrerpolicy="no-referrer"` (경계)
 
 - `_blank` 에서 둘은 몇 칸 달라지는가? 이름 target 에서는?
 - 명세가 `noreferrer` 에 대해 적은 「함의」는?
 - 서버 로그가 `document.referrer` 보다 강한 근거인 이유는?
 
-### 9. 링크와 버튼이 갈리는 기준 (경계)
+9. 링크와 버튼이 갈리는 기준 (경계)
 
 - `href` 없는 `<a>` 는 무엇을 잃는가(창 ② · 창 ⑦)?
 - `href="#"`·`href="javascript:…"` 로 버튼을 흉내 내면 무엇이 남고 무엇이 틀리는가?
 - 네이티브 차이의 정본은 어느 주제인가?
 
-### 10. 명세·구현·관찰 가르기 (경계)
+10. 명세·구현·관찰 가르기 (경계)
 
 - 교차 출처 `download` 를 **이동으로** 처리한 것은 명세인가 구현인가? 명세는 무엇이라 적는가?
 - 다른 출처로 `Referer` 가 출처만 간 것은 어느 층의 무엇 때문인가?
 - 「`_blank` 기본 `noopener`」를 **다른 엔진에서도 그렇다**고 적을 수 있는가?
 
-### 11. 정본 경계 긋기 (연결)
+11. 정본 경계 긋기 (연결)
 
 - **HTTP 헤더·요청 모델**의 연혁은 어디인가? 거기에 `Referer` 절이 있는가?
 - **`#fragment` 가 무엇을 찾나**의 정본은?

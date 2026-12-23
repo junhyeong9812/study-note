@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 같은 실행 파일을 세 번 (예측)
+1. ★★★ 같은 실행 파일을 세 번 (예측)
 
 ```bash
 # r46_ws.sh
@@ -47,7 +47,7 @@ done
 
 - 스크립트 뒤에 `cd ws && cargo run -q -p app1` → `cd ws && cargo build -q --workspace` → `ws/target/debug/app1` → `ws/target/debug/app2` → 다시 `cd ws && cargo run -q -p app1` 를 친다. 네 번의 출력(`a=… b=…`)은?
 
-### 2. ★★★ 켜면 사라지는 함수 (예측)
+2. ★★★ 켜면 사라지는 함수 (예측)
 
 ```bash
 # r46_neg.sh
@@ -81,7 +81,7 @@ printf 'fn main() {\n    println!("{}", gear::core_fn());\n}\n' > ws/app2/src/ma
 
 - `cargo run -q -p app1` · `cargo run -q -p app2` · `cargo build -q --workspace` 를 차례로 친다(전부 `ws/` 에서). 각각 통과하나? 막힌다면 무슨 번호가 **어느 패키지**에서 나나?
 
-### 3. ★★ 기본 feature 를 끈 쪽과 안 끈 쪽 (예측)
+3. ★★ 기본 feature 를 끈 쪽과 안 끈 쪽 (예측)
 
 ```bash
 # r46_default.sh
@@ -106,7 +106,7 @@ for n in 1 2; do printf 'fn main() {\n    println!("{}", gear::report());\n}\n' 
 
 - `cargo run -q -p app1` · `cargo run -q -p app2` · `cargo build -q --workspace` 뒤 `ws/target/debug/app1` 의 출력은?
 
-### 4. ★★★ 빌드 스크립트의 의존성과 본체의 의존성 (예측)
+4. ★★★ 빌드 스크립트의 의존성과 본체의 의존성 (예측)
 
 ```bash
 # r46_resolver.sh
@@ -133,7 +133,7 @@ printf 'fn main() {\n    println!("binary sees {}", gear::report());\n}\n' > ws/
 
 - `cd ws && cargo build -p app1` 이 표준 오류에 내는 `build script sees …` 줄과 `ws/target/debug/app1` 의 출력은? 루트의 `resolver = "2"` 를 `"1"` 로 바꾸고 같은 두 명령을 치면?
 
-### 5. ★★ 경로 의존성에 적은 판 번호 (예측)
+5. ★★ 경로 의존성에 적은 판 번호 (예측)
 
 ```bash
 # r46_version.sh
@@ -149,7 +149,7 @@ for n in 1 2; do printf 'fn main() {\n    println!("gear {}", gear::v());\n}\n' 
 
 - `cargo build -q -p app1` 은 통과하나? 그다음 app1 의 `version = "0.2"` 를 `"0.1.0"` 으로 고치고 다시 빌드한 뒤 `cargo metadata` 로 두 앱의 요구(`req`)를 찍으면 각각 무엇인가?
 
-### 6. ★★ 루트에 한 번 적은 의존성 (예측)
+6. ★★ 루트에 한 번 적은 의존성 (예측)
 
 ```bash
 # r46_inherit.sh
@@ -173,19 +173,19 @@ for n in 1 2 3; do printf 'fn main() {\n    println!("{}", gear::report());\n}\n
 
 - `cargo run -q -p app1` · `cargo run -q -p app2` · `cargo run -p app3` 의 출력은? app3 의 `default-features = false` 는 무엇을 하나?
 
-### 7. ★★★ feature 는 왜 「더하기」여야 하나 (왜)
+7. ★★★ feature 는 왜 「더하기」여야 하나 (왜)
 
 - 1\~3번에서 cargo 가 feature 를 합친 방식을 한 문장으로 말하라. 2번 같은 「끄는 feature」 대신 같은 목적을 무엇으로 설계해야 하나(예: `no_std` 지원)? cargo 문서는 배타적인 feature 가 **불가피할 때** 무엇을 권하나?
 
-### 8. ★★ `resolver` 를 안 적은 워크스페이스 (경계)
+8. ★★ `resolver` 를 안 적은 워크스페이스 (경계)
 
 - 4번 스크립트에서 `resolver` 줄을 **지우고** 빌드하면 cargo 는 몇 번 resolver 를 쓰고 무엇을 경고하나? 멤버의 `edition` 을 `"2024"` 로 올리면 경고가 무엇으로 바뀌나? 멤버마다 resolver 를 다르게 줄 수 있나?
 
-### 9. ★★ 잠금 파일과 `target/` 은 어디에 (경계)
+9. ★★ 잠금 파일과 `target/` 은 어디에 (경계)
 
 - 1번 스크립트로 워크스페이스를 만든 직후 `ls ws ws/app1` 은? `cd ws/app1 && cargo build -q` 뒤에는 `Cargo.lock` 과 `target/` 이 **어느 디렉토리**에 생기나?
 
-### 10. ★★ 「요구의 최댓값」과 「범위 안의 최신」 (연결)
+10. ★★ 「요구의 최댓값」과 「범위 안의 최신」 (연결)
 
 - Go 는 최소 판 선택(MVS)으로 판을 고르고 Cargo 는 캐럿 요구 범위에서 고른다. [Go 41번](../../../go/syntax/41-modules-go-mod-version-selection-and-workspaces/) (8)이 같은 요구 그래프에서 두 도구가 고른 판을 쟀다 — 각각 무엇이었고, 그 차이가 **`Cargo.lock` 의 필요**를 어떻게 설명하나? 5번의 `req` 와는 어떻게 이어지나?
 

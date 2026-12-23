@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 모드 열 개 × 파일이 없을 때와 있을 때 (예측)
+1. ★★★ 모드 열 개 × 파일이 없을 때와 있을 때 (예측)
 
 ```python
 # e48_modes.py
@@ -90,7 +90,7 @@ print("modes whose open() leaves an existing 'abc' file empty:", ", ".join(empti
 print("cells where the two states give different results: %d / %d" % (split, total))
 ```
 
-### 2. ★★ 덧붙이기 모드에서 앞으로 돌아가 쓰면 (예측)
+2. ★★ 덧붙이기 모드에서 앞으로 돌아가 쓰면 (예측)
 
 ```python
 # e48_append_seek.py
@@ -118,7 +118,7 @@ with open("log.txt", encoding="utf-8") as f:
     print("[6] r+ with seek, content   :", repr(f.read()))
 ```
 
-### 3. ★★★ 인코딩 없이 연 파일 — 환경 여덟 가지 × 두 판 (예측)
+3. ★★★ 인코딩 없이 연 파일 — 환경 여덟 가지 × 두 판 (예측)
 
 ```text
 탐침 하나를 아래 셸 스크립트가 행마다 두 인터프리터로 던진다. 열여섯 줄과 마지막 두 줄의 수를 적는다.
@@ -207,7 +207,7 @@ echo "rows where writing the Korean word without encoding= fails (3.12): $fail /
 echo "rows where 3.11 and 3.12 differ (version column excluded): $diff / ${#ROWS[@]}"
 ```
 
-### 4. ★★★ 줄 끝이 섞인 파일을 다섯 가지 `newline` 으로 (예측)
+4. ★★★ 줄 끝이 섞인 파일을 다섯 가지 `newline` 으로 (예측)
 
 ```python
 # e48_newline.py
@@ -248,7 +248,7 @@ print("    after  :", back)
 print("    same bytes :", back == RAW)
 ```
 
-### 5. ★★ 텍스트와 바이너리를 섞고, 텍스트에서 자리를 옮기면 (예측)
+5. ★★ 텍스트와 바이너리를 섞고, 텍스트에서 자리를 옮기면 (예측)
 
 ```python
 # e48_text_binary.py
@@ -293,7 +293,7 @@ with open("k.txt", "rb") as f:
     attempt("binary: seek(1, io.SEEK_CUR)", lambda: f.seek(1, io.SEEK_CUR))
 ```
 
-### 6. ★★★ 경로 조립과 이름 조각 (예측)
+6. ★★★ 경로 조립과 이름 조각 (예측)
 
 ```python
 # e48_path.py
@@ -352,28 +352,28 @@ attempt("Path('d/a.txt').read_text(...)", lambda: Path("d/a.txt").read_text(enco
 attempt("sorted(Path('d').glob('*.txt'))", lambda: [q.name for q in sorted(Path("d").glob("*.txt"))])
 ```
 
-### 7. ★★★ 「없으면 만들기」 두 가지 (왜)
+7. ★★★ 「없으면 만들기」 두 가지 (왜)
 
 * `exists()` 로 없는 것을 확인한 뒤 `open(path, 'w')` 로 만드는 코드를 두 작업자가 동시에 돌리면 **무엇이 남나** — 에러는 나나?
 * 같은 일을 `open(path, 'x')` 로 하면 무엇이 달라지고, **왜** 그 차이가 생기나 — [26번](../26-eafp-vs-lbyl/2-summary.md)의 어느 처방과 같은 모양인가?
 
-### 8. ★★ 쓰기 쪽 줄바꿈 변환을 이 머신에서 재면 (경계)
+8. ★★ 쓰기 쪽 줄바꿈 변환을 이 머신에서 재면 (경계)
 
 * `newline=None` 으로 `'a\nb'` 를 쓴 바이트와 `newline=''` 로 쓴 바이트를 견주면 **이 머신에서** 무엇을 알 수 있고 무엇을 알 수 없나?
 * 그 칸을 「재 봤더니 같았다」로 적으면 왜 틀리나 — 그리고 같은 질문을 **다른 창으로** 물으려면 어떻게 하나?
 
-### 9. ★ `pathlib` 의 판 경계 (경계)
+9. ★ `pathlib` 의 판 경계 (경계)
 
 * `Path.walk` 와 `relative_to(other, walk_up=True)` 를 `python3.11` 에서 쓰면 각각 무엇이 나나?
 * 두 버전에서 같은 예외 **타입**이 나는데 문구가 다르다면, 어느 쪽을 근거로 써야 하나?
 
-### 10. 층 가르기 (경계)
+10. 층 가르기 (경계)
 
 * 「`'w'` 는 자른다」·「`'a'` 는 `seek` 과 상관없이 끝에 쓴다」·「텍스트 모드 `tell()` 이 바이트 자리와 같은 숫자를 준다」·「`LC_CTYPE` 이 `C` 면 UTF-8 모드가 켜진다」 —
   각각 **라이브러리 보장 · 플랫폼 한정 서술 · CPython 구현 · 이 버전의 관찰** 중 어디인가?
 * ★ `open` 절과 `locale`·`os` 절이 **기본 인코딩을 서로 다르게** 적는 자리가 있다 — 실행은 어느 쪽 편이었나?
 
-### 11. 이웃 주제와의 경계 (연결)
+11. 이웃 주제와의 경계 (연결)
 
 * ★ [16번](../16-iterator-protocol/2-summary.md)의 「`iter(f) is f` · 두 번째 `for` 는 빈다」는 파일로 찍으면 어떻게 나오나 — `with` 를 나온 뒤 `read()` 는?
 * ★ 텍스트 모드가 **없는** 언어(Go)가 4번과 같은 바이트를 읽으면 `os.ReadFile` · `strings.Split` · `bufio.Scanner` 가 각각 무엇을 주나 — 파이썬의 어느 `newline` 칸과 같은 모양인가?

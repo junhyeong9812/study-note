@@ -1,20 +1,18 @@
 # java/syntax/41 — `Map` API: `merge`/`compute*`/`getOrDefault`/`putIfAbsent` — 질문
 
-## 예시 데이터
+## 질문
 
-여러 문항이 **키 하나짜리 맵의 세 상태**를 쓴다.
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. 세 상태에서 읽기 세 가지 (예측)
+
+**키 하나짜리 맵의 세 상태**를 쓴다.
 
 ```java
 Map<String,Integer> absent    = new LinkedHashMap<>();                 // {}
 Map<String,Integer> present   = new LinkedHashMap<>(); present.put("k", 1);    // {k=1}
 Map<String,Integer> nullValue = new LinkedHashMap<>(); nullValue.put("k", null); // {k=null}
 ```
-
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-### 1. 세 상태에서 읽기 세 가지 (예측)
 
 ```java
 m.get("k")
@@ -28,7 +26,15 @@ m.containsKey("k")
 - `getOrDefault` 의 기본 구현(`@implSpec`)을 코드로 쓰면 무엇인가?
 - `m.getOrDefault("k", 0)` 의 결과를 `int` 에 담으면 어느 칸에서 무엇이 터지는가?
 
-### 2. 넣기 다섯 가지 (예측)
+2. 넣기 다섯 가지 (예측)
+
+**키 하나짜리 맵의 세 상태**를 쓴다.
+
+```java
+Map<String,Integer> absent    = new LinkedHashMap<>();                 // {}
+Map<String,Integer> present   = new LinkedHashMap<>(); present.put("k", 1);    // {k=1}
+Map<String,Integer> nullValue = new LinkedHashMap<>(); nullValue.put("k", null); // {k=null}
+```
 
 ```java
 m.put("k", 5)
@@ -44,7 +50,15 @@ m.merge("k", 5, (o, n) -> o + n)
 - 그렇게 되는 이유를 `merge` 의 기본 구현 **한 줄**로 말하면?
 - `merge("k", null, f)` 는 세 상태에서 각각 무엇을 하는가?
 
-### 3. 람다는 언제 불리나 (예측)
+3. 람다는 언제 불리나 (예측)
+
+**키 하나짜리 맵의 세 상태**를 쓴다.
+
+```java
+Map<String,Integer> absent    = new LinkedHashMap<>();                 // {}
+Map<String,Integer> present   = new LinkedHashMap<>(); present.put("k", 1);    // {k=1}
+Map<String,Integer> nullValue = new LinkedHashMap<>(); nullValue.put("k", null); // {k=null}
+```
 
 ```java
 m.computeIfAbsent("k", x -> { 호출을 기록; return 5; });
@@ -57,7 +71,15 @@ m.compute("k", (x, v) -> { 호출을 기록; return 5; });
 - `compute` 의 람다에 넘어오는 옛값은 `{}` 와 `{k=null}` 에서 각각 무엇인가 — 구분이 되는가?
 - 람다 안에 DB 조회가 있다면 셋 중 무엇을 고르는가?
 
-### 4. ★ 람다가 `null` 을 돌려주면 (예측)
+4. ★ 람다가 `null` 을 돌려주면 (예측)
+
+**키 하나짜리 맵의 세 상태**를 쓴다.
+
+```java
+Map<String,Integer> absent    = new LinkedHashMap<>();                 // {}
+Map<String,Integer> present   = new LinkedHashMap<>(); present.put("k", 1);    // {k=1}
+Map<String,Integer> nullValue = new LinkedHashMap<>(); nullValue.put("k", null); // {k=null}
+```
 
 ```java
 m.compute("k", (x, v) -> null)
@@ -75,7 +97,7 @@ nullValue.compute("k", (x, v) -> v)
 - 왜 그렇게 되는가 — 어느 메서드의 계약 때문인가?
 - 이것이 왜 위험한 실패 모드인가?
 
-### 5. 캐시에 `null` 을 넣으려 하면 (경계)
+5. 캐시에 `null` 을 넣으려 하면 (경계)
 
 ```java
 cache.computeIfAbsent(key, k -> loadFromDb(k));   // loadFromDb 가 null 을 돌려준다
@@ -87,7 +109,7 @@ cache.computeIfAbsent(key, k -> loadFromDb(k));   // loadFromDb 가 null 을 돌
 - 예외나 경고가 나는가?
 - "없다는 사실"을 캐시하려면 어떻게 하는가?
 
-### 6. ★ 람다 안에서 같은 맵을 고치면 (예측)
+6. ★ 람다 안에서 같은 맵을 고치면 (예측)
 
 ```java
 Map<String,Integer> m = new HashMap<>();
@@ -107,7 +129,7 @@ big.computeIfAbsent("k", x -> { big.put("p0", 99); return 5; });     // (D)
 - 이 동작은 **보장인가**? javadoc 의 어느 낱말이 근거인가?
 - `TreeMap`·`LinkedHashMap`·`merge`·`compute` 에서도 같은가?
 
-### 7. 뷰 셋을 고치면 (예측)
+7. 뷰 셋을 고치면 (예측)
 
 ```java
 Map<String,Integer> m = new LinkedHashMap<>(); // {a=1, b=2, c=3}
@@ -125,7 +147,7 @@ keys.add("z");          // (D) ?
 - 순회하며 모든 값에 10을 곱하는 두 가지 방법은 무엇인가?
 - 뷰를 메서드 밖으로 넘길 때 무엇을 조심하는가?
 
-### 8. `Entry` 를 들고 나가면 (예측)
+8. `Entry` 를 들고 나가면 (예측)
 
 ```java
 Map<String,Integer> m = new HashMap<>(); m.put("a", 1);
@@ -142,7 +164,7 @@ free.setValue(2);       // (C) ?
 - (B)에서 `setValue` 가 성공하는 것이 왜 위험한가?
 - `Entry` 를 안전하게 보관하려면 어떻게 하는가?
 
-### 9. 순회 중 삭제 (예측)
+9. 순회 중 삭제 (예측)
 
 ```java
 for (String k : m.keySet()) if (k.equals("k1")) m.remove(k);   // (A)
@@ -155,7 +177,7 @@ for (var it = m.entrySet().iterator(); it.hasNext(); )
 - (A)가 터지고 (B)·(C)가 안 터지는 이유는 무엇인가?
 - 값 기준으로 지우려면 어느 뷰를 쓰는가?
 
-### 10. 카운팅을 한 줄로 (연결)
+10. 카운팅을 한 줄로 (연결)
 
 ```java
 // 옛 관용구
@@ -168,7 +190,7 @@ counts.put(w, old == null ? 1 : old + 1);
 - 멀티맵(`Map<K, List<V>>`)은 어느 메서드로 만드는가?
 - 거기서 `putIfAbsent` 를 쓰면 무엇이 낭비되는가?
 
-### 11. 무엇이 보장인가 (경계)
+11. 무엇이 보장인가 (경계)
 
 - `merge` 가 `null` 값에서 람다를 안 부른다는 것은?
 - `compute` 가 `null` 결과에 키를 지운다는 것은?
@@ -176,7 +198,7 @@ counts.put(w, old == null ? 1 : old + 1);
 - `entrySet` 의 원소가 `HashMap$Node` 라는 것은?
 - 근거가 되는 javadoc 표현을 각각 한 조각씩 대면?
 
-### 12. 이 주제의 경계 (연결)
+12. 이 주제의 경계 (연결)
 
 - 「해시 충돌이 나면 버킷이 어떻게 되나」는 어느 문서인가?
 - 「`Collectors.toMap` 이 중복 키에 던지는 예외」는 어디인가?

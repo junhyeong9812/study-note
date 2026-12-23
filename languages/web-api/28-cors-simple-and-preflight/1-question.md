@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 메서드 · Content-Type · 헤더 32칸 (예측)
+1. 메서드 · Content-Type · 헤더 32칸 (예측)
 
 ```js
 // wa28b-28-q1.js
@@ -18,7 +18,7 @@ await fetch(B + "/cors?id=" + id, { method, headers: { "Content-Type": 종류, .
 - OPTIONS 가 먼저 오는 칸과 안 오는 칸을 갈라라. 안 오는 칸의 공통점은?
 - 페이지가 받은 `status` 만 보고 두 부류를 구분할 수 있나?
 
-### 2. 격자 밖의 여덟 칸 (예측)
+2. 격자 밖의 여덟 칸 (예측)
 
 ```js
 // wa28b-28-q2.js
@@ -36,7 +36,7 @@ await fetch(B + "/cors?id=" + id, { method, headers: { "Content-Type": 종류, .
 
 - 칸마다 B 가 받은 순서는? 스트림 본문 칸들에서 페이지는 무엇을 받나?
 
-### 3. 프리플라이트의 답 셋 (예측)
+3. 프리플라이트의 답 셋 (예측)
 
 ```js
 // wa28b-28-q3.js
@@ -51,7 +51,7 @@ await fetch(B + 길, { method: "PUT", body: "주문" });
 
 - 세 칸의 페이지 결과와 서버 로그를 적어라. [25번 주제](../25-fetch-request-response/1-question.md)의 문항 2와 무엇이 다른가?
 
-### 4. 같은 PUT 두 번 (예측)
+4. 같은 PUT 두 번 (예측)
 
 ```js
 // wa28b-28-q4.js
@@ -64,7 +64,7 @@ for (let k = 0; k < 2; k++) await fetch(B + "/cors?id=m&…", { method: "PUT", b
 
 - 세 경우의 OPTIONS 횟수는?
 
-### 5. 도착한 응답 헤더 (예측)
+5. 도착한 응답 헤더 (예측)
 
 ```js
 // wa28b-28-q5.js
@@ -77,7 +77,7 @@ res.headers.get("x-secret"); res.headers.get("content-language"); [...res.header
 
 - 세 경우 각각의 `get` 값과 순회 이름 목록은?
 
-### 6. `no-cors` 로 보내면 (예측)
+6. `no-cors` 로 보내면 (예측)
 
 ```js
 // wa28b-28-q6.js
@@ -91,19 +91,19 @@ await fetch(B + "/cors?acao=none", { method: "PUT", mode: "no-cors", body: "x" }
 
 - 각 값과 서버 로그는?
 
-### 7. 명세에서 프리플라이트의 실패가 닿는 자리 (왜)
+7. 명세에서 프리플라이트의 실패가 닿는 자리 (왜)
 
 - 문항 3의 서버 로그를 Fetch 명세의 어느 단계가 정하나? 단순 요청(25편 문항 2)과는 어느 단계에서 갈리나?
 
-### 8. 리다이렉트와 프리플라이트 (경계)
+8. 리다이렉트와 프리플라이트 (경계)
 
 - 프리플라이트가 붙는 `PUT` 의 **본 요청**이 307 을 받으면 브라우저는 새 주소에 무엇을 보내나? 다른 출처를 거쳐 페이지 출처로 돌아오면 `Origin` 은? **프리플라이트 자체**가 307 을 받으면?
 
-### 9. CORS 가 못 막는 것 (경계)
+9. CORS 가 못 막는 것 (경계)
 
 - 같은 서버 B 에 Go `net/http` 클라이언트로 같은 `POST` 를 보내면? 그래서 CORS 는 누구를 위한 규칙인가?
 
-### 10. 다른 주제와 잇기 (연결)
+10. 다른 주제와 잇기 (연결)
 
 - [30번 주제](../30-request-body-and-content-type/1-question.md)에서 `JSON.stringify` 만 넘긴 본문의 `Content-Type` 은 무엇이었고, 그것을 다른 출처로 보내면 문항 1의 어느 칸에 해당하나?
 - 이 편의 **도구가 못 보는 것** 두 가지를 대라.

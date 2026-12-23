@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 코루틴 함수를 부르기만 하는 파일 — 표준 출력과 표준 오류 (예측)
+1. ★★★ 코루틴 함수를 부르기만 하는 파일 — 표준 출력과 표준 오류 (예측)
 
 ```text
 같은 파일을 네 번 던진다 — ① 2>/dev/null ② 2>&1 >/dev/null ③ -W error::RuntimeWarning 에 2>/dev/null ④ ③ 의 표준 오류에서 「Exception ignored in」 으로 시작하는 줄 수.
@@ -24,7 +24,7 @@ f()
 print("after f()")
 ```
 
-### 2. ★★★ 경고가 기록되는 자리 — 일곱 단계의 개수와 줄 번호 (예측)
+2. ★★★ 경고가 기록되는 자리 — 일곱 단계의 개수와 줄 번호 (예측)
 
 ```python
 # e51_when.py
@@ -67,7 +67,7 @@ for i, m in enumerate(w, 1):
     print("  #%d %s ; %s ; line %d" % (i, m.category.__name__, m.message, m.lineno))
 ```
 
-### 3. ★★★ 몸통이 `await` 전에 던지는 함수 — 파이썬 두 블록, node 두 블록 (예측)
+3. ★★★ 몸통이 `await` 전에 던지는 함수 — 파이썬 두 블록, node 두 블록 (예측)
 
 ```text
 파이썬은 ① 2>/dev/null ② 2>&1 >/dev/null, node 는 ③ hooks 인자 ④ 인자 없이 2>/dev/null. 네 블록의 줄과 종료 코드를 적는다.
@@ -104,7 +104,7 @@ console.log("caller: after f() -- got " + p.constructor.name);
 console.log("caller: end");
 ```
 
-### 4. ★★★ 루프 없이 `send` 로 한 걸음씩 (예측)
+4. ★★★ 루프 없이 `send` 로 한 걸음씩 (예측)
 
 ```python
 # e51_manual.py
@@ -195,7 +195,7 @@ print("[5] a hand-written driver")
 print("run_by_hand(g()) ->", run_by_hand(g()))
 ```
 
-### 5. ★★ `asyncio.run` 을 두 번 · 루프 밖 · 예외 · 코루틴 아닌 것 (예측)
+5. ★★ `asyncio.run` 을 두 번 · 루프 밖 · 예외 · 코루틴 아닌 것 (예측)
 
 ```python
 # e51_run.py
@@ -242,7 +242,7 @@ except Exception as e:
     print("   ", type(e).__name__, "|", e)
 ```
 
-### 6. ★★ 두 가지 순서로 `await` 하기 (예측)
+6. ★★ 두 가지 순서로 `await` 하기 (예측)
 
 ```python
 # e51_sequence.py
@@ -277,33 +277,33 @@ for main in (one_after_another, create_then_await):
     print("%-18s: %s" % (main.__name__, " > ".join(log)))
 ```
 
-### 7. ★★★ 루프가 없으면 무엇이 안 되나 (왜)
+7. ★★★ 루프가 없으면 무엇이 안 되나 (왜)
 
 * 루프 없이 `send(None)` 만으로 `asyncio.sleep(0)` 과 `asyncio.sleep(0.01)` 을 돌리면 각각 어디까지 가나 — 둘이 **왜** 갈리나?
 * 그 차이로 「이벤트 루프가 하는 일」을 한 문장으로 말하면? 「루프가 코루틴을 멈춘다」는 왜 틀린 문장인가?
 
-### 8. ★★ 코루틴은 제너레이터인가 (경계)
+8. ★★ 코루틴은 제너레이터인가 (경계)
 
 * `type` · `inspect.isgenerator` · `collections.abc.Iterator` · `next()` 로 물으면 코루틴은 각각 무엇이라 답하나 — 제너레이터와 **같은 것**과 **다른 것**을 하나씩?
 * 「몸통이 아직 안 돌았다」를 **로그 없이** 확인하려면 어느 함수를 쓰나?
 
-### 9. ★★ `await` 의 자리와 대상 (경계)
+9. ★★ `await` 의 자리와 대상 (경계)
 
 * `await 42` · `await f`(괄호 없음) · `def` 안의 `await` · 모듈 맨 위의 `await` 는 각각 어떤 예외 **타입**인가 — 실행 중인가, 컴파일 때인가?
 * `async def` 안에 `yield` 를 쓰면 무엇이 되고, `yield from` 과 값 있는 `return` 은?
 
-### 10. ★★ 도는 루프 안의 `asyncio.run` · 그리고 판 (경계)
+10. ★★ 도는 루프 안의 `asyncio.run` · 그리고 판 (경계)
 
 * 루프 안에서 `asyncio.run(inner())` 를 부르면 무엇이 나오고, `inner` 의 몸통은 도나 — 경고는?
 * 이 주제의 probe 여덟 줄을 3.11 과 3.12 에 던지면 몇 칸이 갈리나 — 그 결과를 「보장」으로 적으면 왜 틀리나?
 
-### 11. 층 가르기 (경계)
+11. 층 가르기 (경계)
 
 * 「부르면 코루틴 객체를 돌려준다」·「두 번 `await` 하면 `RuntimeError`」·「`asyncio.run` 은 끝에 루프를 닫는다」·「never awaited 경고가 난다」·「그 경고가 `del` 하는 줄에서 난다」 —
   각각 **언어 레퍼런스 · `asyncio` 문서 · CPython 구현** 중 어디인가?
 * ★ `asyncio-dev` 문서는 경고를 누가 낸다고 적는데, 1번 파일로 보면 그 주어는 왜 넓은가?
 
-### 12. 이웃 주제와의 경계 (연결)
+12. 이웃 주제와의 경계 (연결)
 
 * ★ [17번](../17-generators-yield/2-summary.md)의 「끝난 제너레이터에 `next`」와 이 주제의 「끝난 코루틴에 `send`」는 각각 무엇을 내나 — 첫 `send` 에 `None` 이 아닌 값을 주면 두 문구는 어디가 다른가?
 * ★ [JS 39번 동작 (9)](../../../js/syntax/39-async-await/2-summary.md)의 「부른 순간」 결과와 3번을 이으면, JS 로 옮긴 코드의 `f()` 한 줄은 파이썬에서 무엇을 잃나? 겹쳐 돌리는 도구는 어느 주제로 넘어가나?

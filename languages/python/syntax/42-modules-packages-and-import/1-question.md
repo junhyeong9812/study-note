@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 서로를 import 하는 두 파일의 로그 (예측)
+1. ★★★ 서로를 import 하는 두 파일의 로그 (예측)
 
 ```text
 세 파일이 한 디렉토리에 있다. 그 디렉토리에서 python3 -m omain 을 던진다.
@@ -50,7 +50,7 @@ print("omain : oa 에 든 이름 =", sorted(k for k in vars(oa) if not k.startsw
 print("omain :", oa.f())
 ```
 
-### 2. ★★★ 가져오는 방식 × 진입점 (예측)
+2. ★★★ 가져오는 방식 × 진입점 (예측)
 
 ```text
 두 표의 칸마다 출력(f>g>A 따위) 또는 예외 종류를 적는다. "--- 예외 문구 ---" 아래 줄들과 마지막 줄의 N / M 도 적는다.
@@ -116,7 +116,7 @@ for m in messages:
 print("깨진 칸 %d / %d" % (broken, total))
 ```
 
-### 3. ★★ 받아 넘긴 뒤의 대장 (예측)
+3. ★★ 받아 넘긴 뒤의 대장 (예측)
 
 ```text
 세 파일이 한 디렉토리에 있다. 그 디렉토리에서 python3 -m pmain 을 던진다.
@@ -149,7 +149,7 @@ for attempt in (1, 2):
     print("pmain %d : 'pa' in sys.modules =" % attempt, "pa" in sys.modules, "· 'pb' =", "pb" in sys.modules)
 ```
 
-### 4. ★★★ 진입 모듈을 다시 import 하면 (예측)
+4. ★★★ 진입 모듈을 다시 import 하면 (예측)
 
 ```text
 e42_twice/ 아래에 pkgm/__init__.py(빈 파일) · pkgm/mainmod.py · pkgm/usemod.py 가 있다.
@@ -184,7 +184,7 @@ def check(obj):
     return isinstance(obj, Token)
 ```
 
-### 5. ★★ 같은 파일을 두 방식으로 (예측)
+5. ★★ 같은 파일을 두 방식으로 (예측)
 
 ```text
 e42_rel/ 아래에 pkgr/__init__.py(빈 파일) · pkgr/util42r.py · pkgr/tool42r.py 가 있다.
@@ -205,7 +205,7 @@ from . import util42r
 print("tool42r : util42r.NAME =", util42r.NAME, file=sys.stderr)
 ```
 
-### 6. ★★ `__init__.py` 가 없는 두 디렉토리 (예측)
+6. ★★ `__init__.py` 가 없는 두 디렉토리 (예측)
 
 ```text
 e42_ns/
@@ -260,23 +260,23 @@ print("  reg42.__file__       :", os.path.relpath(reg42.__file__))
 print("  type(__path__)       :", type(reg42.__path__).__name__)
 ```
 
-### 7. ★★★ `import X` 와 `from X import n` 이 가르는 것 (왜)
+7. ★★★ `import X` 와 `from X import n` 이 가르는 것 (왜)
 
 * 2번 격자의 진입점 `import ca` 표에서 **「맨 위 import ca · 함수에서 씀」 행과 「맨 위 from ca import TAG」 행의 결과**를 **반쯤 찬 모듈**이라는 말로 설명하라.
 * 진입점을 `import cb` 로 바꾼 아래 표의 결과를 **위 표와 견주어** 설명하라.
 
-### 8. ★★ 같은 순환을 세 언어에 (경계)
+8. ★★ 같은 순환을 세 언어에 (경계)
 
 * Go · Python · JS(ESM) · JS(CommonJS) 가 순환에서 「아직 없는 이름」을 만났을 때 — **각각 무엇을 내고, 언제 알게 되나**?
 * 그중 **가장 조용한 것**은 무엇이고, 무엇이 그것을 겨우 알려 주나?
 
-### 9. 층 가르기 (경계)
+9. 층 가르기 (경계)
 
 * 「몸통 실행 전에 `sys.modules` 에 넣는다」·「`(most likely due to a circular import)` 꼬리」·「이름 공간 패키지의 `__path__` 타입 이름이 `_NamespacePath`」 —
   각각 **언어 보장 · CPython 구현** 중 어디인가?
 * ★ 4번에서 **`-m` 과 스크립트 실행**이 `sys.path[0]` 에 넣는 것은 각각 무엇인가 — 그것이 ②의 예외 종류를 어떻게 정했나?
 
-### 10. 이웃 주제와의 경계 (연결)
+10. 이웃 주제와의 경계 (연결)
 
 * ★ [21번](../21-scope-legb-global-nonlocal/2-summary.md)의 「모듈 전역 스코프」와 1번에서 `ob` 가 찍은 **「그 oa 에 든 이름」 줄의 값**은 어떻게 이어지나?
 * ★ [Go 01번](../../../go/syntax/01-packages-imports-main-and-init/2-summary.md)이 순환 import 를 「이 주제에서 유일하게 안전한 실수」라 부른 이유를, 2번 격자의 **24칸**과 견주어 말하라.

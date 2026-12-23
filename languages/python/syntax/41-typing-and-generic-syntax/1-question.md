@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 형태 열 개 × 다섯 창 (예측)
+1. ★★★ 형태 열 개 × 다섯 창 (예측)
 
 ```text
 각 행의 다섯 칸(type(obj) 의 이름 · origin · get_args · type_params · isinstance(1, obj))을 적는다.
@@ -76,7 +76,7 @@ for label, src in PROBES:
 print("isinstance 가 값을 낸 행 %d / %d" % (ok, len(PROBES)))
 ```
 
-### 2. ★★★ `type` 문과 `TypeAlias` 에 같은 값 (예측)
+2. ★★★ `type` 문과 `TypeAlias` 에 같은 값 (예측)
 
 ```python
 # e41_lazy.py
@@ -129,7 +129,7 @@ T = pick.__type_params__[0]
 print("  T.__bound__ :", T.__bound__, "· 평가 횟수", len(calls))
 ```
 
-### 3. ★★★ 같은 격자를 두 판에 (예측)
+3. ★★★ 같은 격자를 두 판에 (예측)
 
 ```text
 1번의 격자 소스(e41_grid.py)를 python3.11 과 python3 에 각각 먹인다.
@@ -155,7 +155,7 @@ for a, b in zip(out["python3.11"], out["python3"]):
 print("판이 갈린 행 %d / %d" % (split, len(out["python3"])))
 ```
 
-### 4. ★★ 리터럴과 `match` (예측)
+4. ★★ 리터럴과 `match` (예측)
 
 ```python
 # e41_literal.py
@@ -190,7 +190,7 @@ print("  Literal[1] == Literal[True] :", Literal[1] == Literal[True])
 print("  1 == True                   :", 1 == True)
 ```
 
-### 5. ★★ 두 표기와 문자열 (예측)
+5. ★★ 두 표기와 문자열 (예측)
 
 ```python
 # e41_pitfalls.py
@@ -214,7 +214,7 @@ for label, make in [
         print("  %-20s -> %s: %s" % (label, type(exc).__name__, exc))
 ```
 
-### 6. ★★ 제네릭 함수와 클래스가 들고 있는 것 (예측)
+6. ★★ 제네릭 함수와 클래스가 들고 있는 것 (예측)
 
 ```python
 # e41_generic.py
@@ -256,23 +256,23 @@ def clamp[N: (int, float)](x: N) -> N:
 print("  제약 :", clamp.__type_params__[0].__constraints__, "| clamp('s') :", clamp("s"))
 ```
 
-### 7. ★★ `isinstance` 의 두 번째 인자 (왜)
+7. ★★ `isinstance` 의 두 번째 인자 (왜)
 
 * 1번 격자의 `list[int]` 행에서 `isinstance(1, obj)` 칸이 그렇게 나온 이유는? `list` 의 **원소까지** 실행 중에 검사하려면 무엇을 쓰나?
 * `isinstance(1, list[int])` 를 **`<stdin>` 으로 던져 예외를 끝까지 흘리면** 트레이스백에 소스 줄과 캐럿이 나오나? 그 앞의 `print` 는 **어느 흐름으로** 찍어야 순서가 고정되나?
 
-### 8. ★★★ 3.13 기능은 어디까지 말할 수 있나 (경계)
+8. ★★★ 3.13 기능은 어디까지 말할 수 있나 (경계)
 
 * 3.12 에 `def first[T = int](...)` 를 던지면 무엇이 나오나 — 3.11 에 `def first[T](...)` 를 던진 출력과 **견주어** 적어라.
 * `typing_extensions` 백포트로 물은 블록은 **무엇을 말해 주고 무엇을 못 말하나**? 그 블록의 첫 줄이 어떻게 그 한계를 스스로 드러내나?
 
-### 9. 층 가르기 (경계)
+9. 층 가르기 (경계)
 
 * 「`type` 문의 값은 늦게 평가된다」·「`__value__` 를 여러 번 읽을 때의 평가 횟수」·「`isinstance(x, T)` 는 `TypeError`」·「`TypeVar(default=)` 의 오류 문구」 —
   각각 **언어 보장 · CPython 구현 · 이 버전의 관찰** 중 어디인가?
 * ★ 이 문서가 검사기에 대해 **한 줄도 주장하지 않는** 이유는?
 
-### 10. 이웃 주제와의 경계 (연결)
+10. 이웃 주제와의 경계 (연결)
 
 * ★ [40번](../40-type-hints-at-runtime/2-summary.md)의 「힌트는 실행을 안 바꾼다」는 이 주제의 **어느 블록 어느 줄**에서 다시 확인되나(둘 이상)?
 * ★ [TS 13번](../../../ts/syntax/13-type-guards-and-predicates/2-summary.md)의 「술어가 거짓말을 해도 컴파일러는 믿는다」와 이 주제의 백포트 블록 `[3]` — **믿는 쪽이 각각 누구**인가?

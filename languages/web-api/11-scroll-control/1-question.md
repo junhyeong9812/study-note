@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 문서를 굴리는 것은 누구인가 (예측)
+1. 문서를 굴리는 것은 누구인가 (예측)
 
 ```js
 // 표준 모드 (<!doctype html> 있음)
@@ -21,7 +21,7 @@ document.compatMode                       //  ?
 - 어느 읽기가 **두 모드에서 똑같이 동작하는가**?
 - 옛 코드에 `document.body.scrollTop || document.documentElement.scrollTop` 이 있는 이유는?
 
-### 2. 같은 일을 시키는 네 표면 (예측)
+2. 같은 일을 시키는 네 표면 (예측)
 
 ```js
 sc.scrollTop = 120;
@@ -35,7 +35,7 @@ sc.scrollBy({ top: -25 });
 - **두 인자 꼴과 객체 꼴의 축 순서**가 어떻게 다른가?
 - `scrollTo({top: 200})` 뒤에 `scrollLeft` 는 어떻게 되는가? 왜인가?
 
-### 3. 범위 밖 값을 넣으면 (예측)
+3. 범위 밖 값을 넣으면 (예측)
 
 ```js
 sc.scrollTop = -50;       //  ?
@@ -50,7 +50,7 @@ sc.scrollTop = 100.4;     //  ?
 - 상한은 무엇으로 정해지는가?
 - 마지막 줄의 실패를 **어떻게 진단하는가**?
 
-### 4. `scrollIntoView` 가 무엇을 움직이나 (예측)
+4. `scrollIntoView` 가 무엇을 움직이나 (예측)
 
 ```html
 <div id="outer" style="overflow:auto">
@@ -69,7 +69,7 @@ scrollY  outer.scrollTop  inner.scrollTop  mid.scrollTop   //  ?
 - 안 움직이는 것은 무엇이고 왜인가?
 - 한 요소만 보고 판정하면 **무엇을 놓치는가**?
 
-### 5. 옵션이 정하는 것 (예측)
+5. 옵션이 정하는 것 (예측)
 
 ```js
 t.scrollIntoView();                      t.scrollIntoView(true);
@@ -82,7 +82,7 @@ t.scrollIntoView({ block: 'nearest' });
 - 불리언 인자는 어느 옵션과 같은가?
 - **`nearest` 와 `end` 가 같은 결과를 주는 경우**는 언제인가? 언제 달라지는가?
 
-### 6. 어떤 `overflow` 가 굴러가나 (경계)
+6. 어떤 `overflow` 가 굴러가나 (경계)
 
 ```js
 for (const v of ['visible', 'hidden', 'clip', 'auto', 'scroll']) {
@@ -95,7 +95,7 @@ for (const v of ['visible', 'hidden', 'clip', 'auto', 'scroll']) {
 - **화면이 같은데 달라지는 짝**은 무엇인가?
 - `inner` 가 안 굴러갈 때 **그 몫은 어디로 가는가**?
 
-### 7. 스크롤 컨테이너를 스크립트로 찾기 (왜)
+7. 스크롤 컨테이너를 스크립트로 찾기 (왜)
 
 ```js
 const oy = getComputedStyle(e).overflowY;
@@ -107,7 +107,7 @@ const oy = getComputedStyle(e).overflowY;
 - `<html>` 의 `overflowY` 계산값은 무엇인가? 그런데 문서는 굴러가는가?
 - 사슬의 마지막 칸을 무엇으로 메우는가?
 
-### 8. `behavior: 'smooth'` (예측)
+8. `behavior: 'smooth'` (예측)
 
 ```js
 sc.scrollTo({ top: 500, behavior: 'auto' });    sc.scrollTop   //  ?
@@ -123,7 +123,7 @@ css.scrollTo({ top: 500, behavior: 'instant' }); css.scrollTop //  ?
 - `instant` 는 무엇을 하는가?
 - 도착을 기다리려면 무엇이 필요한가?
 
-### 9. 도착은 관측됐는가 (경계)
+9. 도착은 관측됐는가 (경계)
 
 ```js
 sc.scrollTo({ top: 500, behavior: 'smooth' });
@@ -135,7 +135,7 @@ sc.scrollTo({ top: 500, behavior: 'smooth' });
 - 이 도구가 기다리는 끝은 어디까지인가?
 - 그래서 이 항목은 **「안 돌려 본 것」인가 「못 잰 것」인가**?
 
-### 10. 위치 복원 (경계)
+10. 위치 복원 (경계)
 
 ```js
 history.scrollRestoration            //  ?
@@ -148,7 +148,7 @@ history.scrollRestoration = 'zzz';       //  예외인가? 되읽으면?
 - 뒤로 가기에서 위치가 **튀는 진짜 원인**은 무엇인가?
 - 이 문서가 그 순간을 관측했는가?
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - [09번 주제](../09-element-geometry/2-summary.md)와 이 주제의 경계선을 한 문장으로 그어라.
 - 스크롤 핸들러 안에서 좌표를 읽으면 어느 주제가 시작되는가?

@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 이 코드를 JDK 21 에서 빌드하면 (예측)
+1. 이 코드를 JDK 21 에서 빌드하면 (예측)
 
 ```java
 import java.util.stream.Gatherers;
@@ -23,7 +23,7 @@ public class Ex {
 - `Stream.gather` 메서드는 21 에 있는가?
 - 25 에서 같은 코드의 출력은 무엇인가?
 
-### 2. 이 기능은 몇 번부터 정식인가 (경계)
+2. 이 기능은 몇 번부터 정식인가 (경계)
 
 - `src.zip` 의 `@since` 는 무엇이라고 적혀 있는가?
 - 그 앞의 두 판에서는 어떤 상태였는가?
@@ -31,7 +31,7 @@ public class Ex {
 - `--release 21` 을 주면 에러 문구가 어떻게 **달라지는가**, 그 차이가 뜻하는 것은 무엇인가?
 - JDK 25 에서 `--release 23 --enable-preview` 로 그 시절을 재현할 수 있는가?
 
-### 3. 내장 Gatherer 넷의 출력을 예측하라 (예측)
+3. 내장 Gatherer 넷의 출력을 예측하라 (예측)
 
 ```java
 Stream.of(1,2,3,4,5,6,7,8).gather(Gatherers.windowFixed(3)).toList();
@@ -46,7 +46,7 @@ Stream.of(1,2,3,4,5).gather(Gatherers.fold(() -> "", (s, i) -> s + i)).toList();
 - `scan` 과 `fold` 는 입력 5개에 대해 각각 몇 개를 내놓는가?
 - `fold` 뒤에 `map`·`findFirst` 를 더 붙일 수 있는가?
 
-### 4. 빈 스트림과 짧은 창 (경계)
+4. 빈 스트림과 짧은 창 (경계)
 
 ```java
 Stream.<Integer>of().gather(Gatherers.windowFixed(3)).toList();
@@ -61,7 +61,7 @@ Stream.of(1,2).gather(Gatherers.windowSliding(5)).toList();
 - 소비하는 쪽 코드가 여기서 어떻게 깨지는가?
 - `Gatherers.windowFixed(0)` 은 **언제** 무엇을 던지는가?
 
-### 5. 단락 평가가 정말 통과하는지 (예측)
+5. 단락 평가가 정말 통과하는지 (예측)
 
 ```java
 List<Integer> seen = new ArrayList<>();
@@ -75,7 +75,7 @@ Optional<List<Integer>> first = Stream.of(1,2,3,4,5,6,7,8)
 - `gather` 앞에 최종 연산이 하나도 없으면 `seen` 은 무엇인가?
 - 무한 스트림에 `gather` 를 거는 것이 가능한 조건은 무엇인가?
 
-### 6. `Collector` 와 `Gatherer` 는 무엇이 다른가 (왜)
+6. `Collector` 와 `Gatherer` 는 무엇이 다른가 (왜)
 
 - 둘 다 "여러 원소를 하나로 모은다"인데 왜 둘인가?
 - `collect(...)` 뒤에 `map` 을 붙이려면 무엇을 해야 하는가?
@@ -83,7 +83,7 @@ Optional<List<Integer>> first = Stream.of(1,2,3,4,5,6,7,8)
 - 한 파이프라인에 `gather` 와 `collect` 를 같이 쓸 수 있는가?
 - "뒤에 더 붙일 연산이 없다"면 둘 중 무엇을 고르는가?
 
-### 7. 이 Gatherer 의 출력을 예측하라 (예측)
+7. 이 Gatherer 의 출력을 예측하라 (예측)
 
 ```java
 static <T> Gatherer<T, ?, T> dedupeAdjacent() {
@@ -108,7 +108,7 @@ static <T> Gatherer<T, ?, T> dedupeAdjacent() {
 - `return true;` 를 `return downstream.push(element);` 로 바꾸면 무엇이 달라지는가?
 - 이 변환을 `map` 이나 `filter` 로 쓸 수 없는 이유는 무엇인가?
 
-### 8. `integrate` 의 반환값은 무슨 뜻인가 (왜)
+8. `integrate` 의 반환값은 무슨 뜻인가 (왜)
 
 ```java
 Gatherer.Integrator.of((state, element, downstream) -> {
@@ -123,7 +123,7 @@ Gatherer.Integrator.of((state, element, downstream) -> {
 - `ofGreedy` 로 선언해 놓고 `false` 를 돌려주면 어떻게 되는가?
 - 이 Gatherer 와 `takeWhile` 의 결과는 무엇이 다른가?
 
-### 9. Gatherer 의 네 함수 (연결)
+9. Gatherer 의 네 함수 (연결)
 
 - 네 함수의 이름과 각각의 역할은 무엇인가?
 - 그중 **필수**인 것은 무엇인가?
@@ -131,7 +131,7 @@ Gatherer.Integrator.of((state, element, downstream) -> {
 - `ofSequential` 로 만든 Gatherer 를 `parallelStream()` 에 걸면 예외가 나는가?
 - `finisher` 가 있는 Gatherer 의 출력 원소 수는 입력과 어떤 관계인가?
 
-### 10. 창이 돌려준 리스트를 고치면 (예측)
+10. 창이 돌려준 리스트를 고치면 (예측)
 
 ```java
 List<List<Integer>> ws = Stream.of(1,2,3,4).gather(Gatherers.windowFixed(2)).toList();
@@ -144,7 +144,7 @@ ws.get(0).add(99);
 - 이 동작은 언어 보장인가 구현 세부인가?
 - 고쳐야 한다면 무엇을 하는가?
 
-### 11. 24 이전에는 어떻게 했나 (연결)
+11. 24 이전에는 어떻게 했나 (연결)
 
 ```java
 // 21 에서 3개씩 묶으려면
@@ -160,7 +160,7 @@ List<List<Integer>> chunks = IntStream.range(0, (materialized.size() + 2) / 3)
 - 세 우회가 **공통으로** 못 하는 것은 무엇인가?
 - 그래서 Gatherer 가 메운 구멍을 한 문장으로 말하면?
 
-### 12. 어느 것을 고르는가 (연결)
+12. 어느 것을 고르는가 (연결)
 
 - 1,000건씩 묶어 외부 API 로 보내야 한다 — 무엇을 쓰는가?
 - 직전 값과의 차이를 계산해야 한다 — 무엇을 쓰는가?

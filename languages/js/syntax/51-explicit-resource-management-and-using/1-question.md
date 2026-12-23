@@ -10,7 +10,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 판 × 기능 격자 (예측) ★★★ 이 주제의 축
+1. 판 × 기능 격자 (예측) ★★★ 이 주제의 축
 
 ```js
 // js48b-51a-support.js
@@ -67,7 +67,7 @@ echo "supported cells: $yes / $cells"
 - ★★★ 21칸 각각은 yes 인가 no 인가? 마지막 줄의 `N / 21` 은?
 - ★★ `#` 로 시작하는 두 줄은 판마다 무엇을 찍나?
 
-### 2. 선언을 둘 자리 (예측) ★★
+2. 선언을 둘 자리 (예측) ★★
 
 ```js
 // js48b-51b-positions.js
@@ -106,7 +106,7 @@ for (const [goal, text] of tries) {
 - ★★ Chrome 151 에서 `parsed` 가 되는 줄은 어느 것이고, 나머지 줄의 문구는?
 - ★ node 20 에서는 어느 줄이 `parsed` 인가?
 
-### 3. 갈래마다의 로그 (예측) ★★★
+3. 갈래마다의 로그 (예측) ★★★
 
 ```js
 // js48b-51c-order.js
@@ -178,7 +178,7 @@ part("[10] assigning to the binding", () => {
 
 - ★★★ Chrome 151 에서 `[1]`\~`[10]` 각각의 로그 줄과 `->` 뒤는?
 
-### 4. 치우다 던질 때 (예측) ★★★
+4. 치우다 던질 때 (예측) ★★★
 
 ```js
 // js48b-51d-errors.js
@@ -228,12 +228,12 @@ try { using a = bad("a"); throw new Error("body"); } catch (e) {
 - ★★★ `[1]`\~`[4]` 에서 호출자가 받는 것의 모양(겹쳤다면 어느 쪽이 `.error`, 어느 쪽이 `.suppressed` 인가)은?
 - ★ `[5]` 와 `[6]` 은?
 
-### 5. `DisposableStack` 의 네 메서드 (경계) ★★
+5. `DisposableStack` 의 네 메서드 (경계) ★★
 
 - ★★ `use` · `adopt` · `defer` 는 각각 무엇을 받고 무엇을 장부에 적나? 세 개를 차례로 넣고 `dispose()` 하면 어떤 순서로 불리나?
 - ★★ `dispose()` 를 두 번 부르면? 닫힌 스택에 `use` 하면? `move()` 뒤 원래 스택을 `dispose()` 하면?
 
-### 6. `await using` 과 마이크로태스크 틱 (예측) ★★
+6. `await using` 과 마이크로태스크 틱 (예측) ★★
 
 ```js
 // js48b-51f-await-using.js
@@ -281,7 +281,7 @@ const part = async (title, f) => {
 
 - ★★ `[1]`\~`[5]` 각각의 로그 줄은? 특히 `[3]` 과 `[4]` 에서 `after the block` 은 몇 번째 `tick` 뒤에 오나?
 
-### 7. 손으로 쓴 `try`/`finally` (왜) ★★
+7. 손으로 쓴 `try`/`finally` (왜) ★★
 
 ```js
 // js48b-51g-by-hand.js
@@ -323,7 +323,7 @@ try {
 - ★★ `[2]` 의 호출자는 왜 `body` 를 못 보나? 32번의 어느 결과와 같은 칸인가?
 - ★ `[3]` 은 node 20 과 Chrome 151 에서 어느 글자가 다르고, 왜 다른가?
 
-### 8. tsc 가 낮춘 코드 (예측) ★★
+8. tsc 가 낮춘 코드 (예측) ★★
 
 ```ts
 // in51h.ts
@@ -398,15 +398,15 @@ done
 - ★★ 그 방출물을 node 18 · node 20 · Chrome 151 에서 돌리면 `[2]` 의 `constructor` 와 `name` 은 각각? `[3]` 은?
 - ★ `target esnext` 의 방출물을 node 18 · 20 이 파싱하면?
 
-### 9. node 의 `Symbol.dispose` (왜) ★★★
+9. node 의 `Symbol.dispose` (왜) ★★★
 
 - ★★★ node 18·20 은 `Symbol.dispose` 가 `symbol` 인데 왜 `using` 을 못 쓰나? 그 심볼은 명세의 `Symbol.dispose` 와 같은 것인가 — 무엇으로 확인하나? 기능 검사를 어떻게 써야 하나?
 
-### 10. 이터레이터의 `return()` 과 견주면 (연결) ★★
+10. 이터레이터의 `return()` 과 견주면 (연결) ★★
 
 - ★★ 20·40번의 `return()` 도 「루프를 떠나는 모든 길에서 불린다」. `for (using x of it)` 에서 **값의 해제**와 **이터레이터의 닫기**는 각각 누구의 규칙인가? 47번의 `FinalizationRegistry` 와는 무엇이 정반대인가?
 
-### 11. 세 갈래의 해제 오류 (연결) ★★
+11. 세 갈래의 해제 오류 (연결) ★★
 
 - ★★ Python `with` · Java `try`-with-resources · JS `using` 은 해제 중 오류를 각각 어떤 모양으로 남기나? 「주인공」 이 되는 것은 어느 오류인가?
 

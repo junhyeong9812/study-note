@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `Path` 는 문자열과 무엇이 다른가 (예측)
+1. `Path` 는 문자열과 무엇이 다른가 (예측)
 
 ```java
 Path p = Path.of("sandbox/data/2026/report.csv");
@@ -20,7 +20,7 @@ Path.of("sandbox/data/").getNameCount();
 - 끝에 구분자가 있는 경로의 `getNameCount()` 는 무엇인가?
 - 문자열 연결로 같은 일을 하면 무엇이 달라지는가?
 
-### 2. `resolve` 와 `relativize` (예측)
+2. `resolve` 와 `relativize` (예측)
 
 ```java
 Path base = Path.of("sandbox/data");
@@ -38,7 +38,7 @@ Path.of("sandbox/data/a.txt").relativize(Path.of("sandbox"));
 - 그 위험을 막는 검사는 무엇인가?
 - `String.startsWith` 로 그 검사를 하면 어떤 입력에서 뚫리는가?
 
-### 3. `normalize` 는 어디까지 하는가 (경계)
+3. `normalize` 는 어디까지 하는가 (경계)
 
 ```java
 Path.of("sandbox/data/../logs/./app.log").normalize();
@@ -58,7 +58,7 @@ Files.isSameFile(a, b);
 - `toAbsolutePath()` 로 맞춰도 `equals` 가 `false` 인 이유는 무엇인가?
 - `Files.isSameFile(a, "sandbox/logs/../data/a.txt")` 를 `sandbox/logs` 가 없는 상태에서 부르면 무엇이 일어나는가?
 
-### 4. `Files.lines` 를 안 닫으면 (예측)
+4. `Files.lines` 를 안 닫으면 (예측)
 
 ```java
 for (int i = 0; i < 200; i++) {
@@ -72,7 +72,7 @@ for (int i = 0; i < 200; i++) {
 - 같은 일을 `try`-with-resources 로 하면 fd 가 얼마나 늘어나는가?
 - 이 코드가 운영에서 터질 때의 증상은 무엇인가?
 
-### 5. `Files.walk` 는 언제 새는가 (예측)
+5. `Files.walk` 는 언제 새는가 (예측)
 
 ```java
 // (A)
@@ -87,7 +87,7 @@ for (int i = 0; i < 100; i++) Files.walk(box).filter(Files::isRegularFile).findF
 - `System.gc()` 를 부르면 회수되는가 — `Files.lines` 쪽과 같은가?
 - javadoc 은 `walk` 에 대해 뭐라고 요구하는가?
 
-### 6. 최종 연산이 파일을 닫는가 (예측)
+6. 최종 연산이 파일을 닫는가 (예측)
 
 ```java
 Stream<String> s1 = Files.lines(box.resolve("f0.txt"));
@@ -105,7 +105,7 @@ s1.count();   // ?
 - 그 메시지는 어느 주제에서 본 것과 같은가?
 - 닫은 스트림에 `toList()` 를 부르면 어떻게 되는가?
 
-### 7. `readAllLines` 대 `lines` — 메모리 (예측)
+7. `readAllLines` 대 `lines` — 메모리 (예측)
 
 70MB(72,888,896바이트)·200만 줄 파일에서 끝자리가 `7`인 줄을 센다.
 
@@ -120,7 +120,7 @@ try (Stream<String> s = Files.lines(big)) { s.filter(l -> l.endsWith("7")).count
 - OOM 스택트레이스의 마지막 JDK 프레임은 무엇인가?
 - 이 경계 수치는 보장인가?
 
-### 8. 없는 파일·없는 디렉터리 (경계)
+8. 없는 파일·없는 디렉터리 (경계)
 
 ```java
 Files.readString(box.resolve("없음.txt"));
@@ -139,7 +139,7 @@ Files.delete(box.resolve("p"));                 // 비어 있지 않을 때
 - `createDirectories` 를 두 번 불러도 되는가?
 - 디렉터리를 통째로 지우려면 어떻게 하는가?
 
-### 9. 심볼릭 링크와 `walk` (예측)
+9. 심볼릭 링크와 `walk` (예측)
 
 ```java
 Files.createSymbolicLink(box.resolve("link-to-a"), Path.of("a"));
@@ -155,7 +155,7 @@ Files.walk(box, FileVisitOption.FOLLOW_LINKS); // (C)
 - `Files.isDirectory(link)` 는 기본으로 무엇을 돌려주고, `NOFOLLOW_LINKS` 를 주면 무엇인가?
 - 끊어진 링크에서 `exists()`·`exists(NOFOLLOW)`·`notExists()` 는 각각 무엇인가?
 
-### 10. 권한 없는 디렉터리를 만나면 (예측)
+10. 권한 없는 디렉터리를 만나면 (예측)
 
 ```java
 Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("---------"));
@@ -172,7 +172,7 @@ Files.walkFileTree(box, new SimpleFileVisitor<>() {
 - `catch (IOException e)` 로 (A)를 잡을 수 있는가?
 - 부분 실패를 허용해야 하면 무엇을 쓰는가?
 
-### 11. 원자적 이동 (예측)
+11. 원자적 이동 (예측)
 
 ```java
 Files.move(src, dstSameFs, StandardCopyOption.ATOMIC_MOVE);   // ext4 -> ext4
@@ -187,7 +187,7 @@ Files.copy(src, existingDst);                                 // 옵션 없이
 - "쓰다 만 파일이 보이면 안 된다"는 요구를 만족시키는 관용구를 써라.
 - 그 관용구에서 임시 파일을 **어디에** 만들어야 하는가, 왜인가?
 
-### 12. 세 JDK 에서 무엇이 달랐나 (경계)
+12. 세 JDK 에서 무엇이 달랐나 (경계)
 
 ```java
 Files.createDirectories(Path.of("sandbox/p/q"));   // 여러 단계를 새로 만들 때
@@ -199,7 +199,7 @@ Files.createDirectories(Path.of("sandbox/p/q"));   // 여러 단계를 새로 �
 - javadoc 의 `@return` 은 무엇을 약속하는가?
 - 그래서 이 반환값을 어떻게 다뤄야 하는가?
 
-### 13. 어느 것을 고르는가 (연결)
+13. 어느 것을 고르는가 (연결)
 
 - 100바이트짜리 설정 파일을 읽는다 — 무엇을 쓰는가?
 - 크기를 모르는 로그 파일에서 조건에 맞는 줄을 센다 — 무엇을 쓰는가?

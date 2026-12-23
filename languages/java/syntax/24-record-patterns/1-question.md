@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 한 줄이 무엇으로 펼쳐지나 (예측)
+1. 한 줄이 무엇으로 펼쳐지나 (예측)
 
 ```java
 record Point(int x, int y) { }
@@ -22,7 +22,7 @@ static String withRecordPattern(Object o) {
 - `javap -c -p` 의 **예외 테이블**에는 무엇이 있는가 — 그 구간은 어디인가?
 - 이 사실이 실무에서 주는 주의 하나는 무엇인가?
 
-### 2. ★ `null` 컴포넌트 — 네 가지 (예측)
+2. ★ `null` 컴포넌트 — 네 가지 (예측)
 
 ```java
 record Holder(Object o) { }      // 컴포넌트 타입이 Object
@@ -39,7 +39,7 @@ new Typed(null)  instanceof Typed(Point(var x, var y))   // (d)
 - 네 결과를 **한 문장의 규칙**으로 정리하면 무엇인가?
 - 그 규칙이 바이트코드의 **어느 차이**에서 나오는가?
 
-### 3. ★ 완결한데 안 맞는다 (예측)
+3. ★ 완결한데 안 맞는다 (예측)
 
 ```java
 sealed interface I permits A, B { }
@@ -64,7 +64,7 @@ static String g(R r) {
 - `MatchException` 의 javadoc 은 이 상황을 예고하고 있는가 — 몇 번째 사례인가?
 - 이 `MatchException` 은 [**23번 주제**](../23-switch-pattern-matching/)의 것과 원인이 같은가?
 
-### 4. 접근자가 던지면 (예측)
+4. 접근자가 던지면 (예측)
 
 ```java
 record Bad(int v) {
@@ -81,7 +81,7 @@ if (o instanceof Wrap(Bad(int v))) System.out.println("v=" + v);
 - 이것을 만드는 바이트코드 장치는 무엇인가?
 - 여기서 나오는 실무 규칙은 무엇인가?
 
-### 5. `var` 와 제네릭 (예측)
+5. `var` 와 제네릭 (예측)
 
 ```java
 record Point(int x, int y) { }
@@ -102,7 +102,7 @@ static String inferred(Box<String> b) { if (b instanceof Box(String s)) return "
 - (c)처럼 타입 인자를 생략하면 추론되는가?
 - `instanceof var v` 는 왜 막히는데 `Point(var x, var y)` 는 되는가?
 
-### 6. 중첩과 이름 (경계)
+6. 중첩과 이름 (경계)
 
 ```java
 // (a)
@@ -120,7 +120,7 @@ if (o instanceof Point(int x, int y) p) System.out.println(p);
 - (c)는 컴파일되는가 — 안 된다면 에러가 **몇 개**이며 어떤 종류인가?
 - 통째와 해체가 **같은 자리에** 동시에 필요하면 어떻게 하는가?
 
-### 7. 개수와 타입이 안 맞으면 (경계)
+7. 개수와 타입이 안 맞으면 (경계)
 
 ```java
 // (a)
@@ -142,7 +142,7 @@ if (o instanceof Plain(int x, int y)) ...
 - (d)의 메시지가 알려 주는 이 문법의 **정식 이름**은 무엇인가?
 - `record` 에 컴포넌트를 추가하면 기존 `record` 패턴은 어떻게 되는가 — 그것은 좋은 일인가?
 
-### 8. ★ 원시 타입을 넓혀 받으려 하면 (경계 · 버전)
+8. ★ 원시 타입을 넓혀 받으려 하면 (경계 · 버전)
 
 ```java
 record Point(int x, int y) { }
@@ -154,7 +154,7 @@ if (o instanceof Point(long x, long y)) System.out.println(x + y);
 - 25 에서 `--enable-preview` 를 붙이면 컴파일되는가 — 출력은?
 - 두 메시지가 다르다는 사실이 문서 작성에 주는 규칙은 무엇인가?
 
-### 9. ★ 17 에서 컴파일하면 (경계 · 버전)
+9. ★ 17 에서 컴파일하면 (경계 · 버전)
 
 ```java
 record Point(int x, int y) { }
@@ -166,7 +166,7 @@ if (o instanceof Point(int x, int y)) System.out.println(x + y);
 - 두 메시지가 이렇게 다른 이유는 무엇인가?
 - [**23번 주제**](../23-switch-pattern-matching/)의 패턴 `switch` 를 17 에서 컴파일했을 때와 비교하면?
 
-### 10. 가드와 함께 (예측)
+10. 가드와 함께 (예측)
 
 ```java
 return switch (o) {
@@ -183,14 +183,14 @@ return switch (o) {
 - 한 가지 안에서 통째(`Point p`)와 해체를 섞을 수 있는가?
 - `case Point(int x, int y) when x == y` 를 뒤로 옮기면 어떻게 되는가?
 
-### 11. 언제 쓰고 언제 안 쓰나 (연결)
+11. 언제 쓰고 언제 안 쓰나 (연결)
 
 - `record` 패턴을 안 쓰는 편이 나은 경우 넷은 무엇인가?
 - 컴포넌트에 `null` 이 들어올 수 있으면 먼저 무엇을 하는가 — 그 문법은 어느 주제가 정본인가?
 - 사용자 정의 해체(deconstructor)는 21·25 에 있는가?
 - 그 사실이 설계에 주는 압력은 무엇인가?
 
-### 12. 정본 경계 (연결)
+12. 정본 경계 (연결)
 
 - 이 주제와 **14번**(`record`)·**22번**(타입 패턴)·**23번**(패턴 `switch`)·**15번**(`sealed`)의 경계는 각각 어디인가?
 - `MatchException` 은 23번과 24번에 각각 **어떤 사례**로 나오는가?

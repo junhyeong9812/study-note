@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 세 입력에 건 「끝」의 여러 조합 (예측)
+1. ★★★ 세 입력에 건 「끝」의 여러 조합 (예측)
 
 ```python
 # e46_anchor.py
@@ -41,7 +41,7 @@ print("match(\\d+$) vs fullmatch(\\d+), differing inputs: %d / %d"
       % (sum(a != b for _, a, b in rows), len(rows)))
 ```
 
-### 2. ★★ 같은 입력, 다른 수량자 (예측)
+2. ★★ 같은 입력, 다른 수량자 (예측)
 
 ```python
 # e46_greedy.py
@@ -60,7 +60,7 @@ print("[8]", re.match(r"a{3,5}aa", "aaaaaa"), re.match(r"a{3,5}+aa", "aaaaaa"))
 print("[9]", re.findall(r"a.c", "a\nc abc"), re.findall(r"a.c", "a\nc abc", re.S))
 ```
 
-### 3. ★★ 선택 그룹이 빠진 매치와 `split` (예측)
+3. ★★ 선택 그룹이 빠진 매치와 `split` (예측)
 
 ```python
 # e46_groups.py
@@ -81,7 +81,7 @@ print("[10] split empty :", re.split(r"\b", "hi yo"))
 print("[11] sub x*      :", repr(re.sub("x*", "-", "abxd")))
 ```
 
-### 4. ★★★ 치환 템플릿 격자 (예측)
+4. ★★★ 치환 템플릿 격자 (예측)
 
 ```python
 # e46_sub.py
@@ -140,7 +140,7 @@ print("cells that differ from the template text: %d / %d  (raised: %d · warned:
       % (changed + raised, total, raised, len(warned)))
 ```
 
-### 5. ★★★ 한 probe를 두 판에 (예측)
+5. ★★★ 한 probe를 두 판에 (예측)
 
 ```text
 e46_vgrid.sh 를 돌린다 — 탐침을 python3.11 과 python3 에 각각 먹이고 나란히 놓는다. 표 전체와 마지막 줄을 적는다.
@@ -233,7 +233,7 @@ echo ""
 echo "rows where the two versions differ: $split / ${#order[@]}"
 ```
 
-### 6. ★★ `str` 과 `bytes` · 숫자 · 이스케이프 (예측)
+6. ★★ `str` 과 `bytes` · 숫자 · 이스케이프 (예측)
 
 ```python
 # e46_types.py
@@ -281,23 +281,23 @@ show('re.search("\\bcat\\b", "a cat")', lambda: re.search("\bcat\b", "a cat"))
 show('re.search(r"\\bcat\\b", "a cat").span()', lambda: re.search(r"\bcat\b", "a cat").span())
 ```
 
-### 7. ★★★ 소유 수량자·원자 그룹으로 바꾼 패턴은 폭발 입력에서도 끝난다 (왜)
+7. ★★★ 소유 수량자·원자 그룹으로 바꾼 패턴은 폭발 입력에서도 끝난다 (왜)
 
 * `^(a+)+$` 에 `'a' * 30 + '!'` 를 주면 2초 안에 안 끝나는데, `^(a++)+$`·`^(?>a+)+$` 는 `n = 100000` 에서도 끝난다 — **되돌이 지점**으로 설명하면?
 * 바꾼 패턴이 **같은 답**을 낸다는 것은 어떻게 확인하나? 그리고 이 처방을 **아무 패턴에나** 쓸 수 없는 이유는?
 
-### 8. ★★ 컴파일 캐시 — 무엇이 약속이고 무엇이 판의 사정인가 (경계)
+8. ★★ 컴파일 캐시 — 무엇이 약속이고 무엇이 판의 사정인가 (경계)
 
 * `re.compile(p) is re.compile(p)` 가 참인 것, 플래그만 다르면 거짓인 것, `re.purge()` 뒤에 거짓인 것 중 **문서가 약속한 것**은?
 * 5번 표의 캐시 행을 두 버전에서 견주면 무엇을 말해 주나 — 그리고 「`re.compile` 이 빠르다」를 이 문서가 **왜 적지 않나**?
 
-### 9. 층 가르기 (경계)
+9. 층 가르기 (경계)
 
 * 「`$` 는 끝 줄바꿈 앞에서도 맞는다」·「캐시 상한 512」·「`invalid group reference 1 at position 2`」·「무효 이스케이프가 내는 경고의 종류」 —
   각각 **라이브러리 보장 · CPython 구현** 중 어디인가?
 * ★ 폭발 격자의 「`n = 30` 에서 안 끝났다」는 어느 층이고, 이 문서가 그 위에 **무엇을** 결론으로 세웠나?
 
-### 10. 이웃 주제와의 경계 (연결)
+10. 이웃 주제와의 경계 (연결)
 
 * ★ [JS 28번](../../../js/syntax/28-string-methods-and-template-literals/2-summary.md)의 `$` 격자와 4번을 나란히 놓으면 **없는 그룹**에서 두 언어가 어떻게 갈리나?
 * ★ [JS 30번](../../../js/syntax/30-regexp-advanced/2-summary.md)이 적은 「`a++`·`(?>…)` 는 파이썬 3.12 만 받았다」를 5번 표와 어떻게 맞춰 읽나? 그리고 [`cs/algorithm/25-string-matching/`](../../../../cs/algorithm/25-string-matching/2-summary.md)과는 무엇을 나눠 맡나?

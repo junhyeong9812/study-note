@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `equals` 만 재정의한 클래스의 여섯 줄을 예측하라 (예측)
+1. `equals` 만 재정의한 클래스의 여섯 줄을 예측하라 (예측)
 
 ```java
 class PointA {                        // equals 만 재정의, hashCode 는 안 함
@@ -23,7 +23,7 @@ PointA a1 = new PointA(1, 2), a2 = new PointA(1, 2);
 - 앞 두 줄과 마지막 줄의 답이 달라지는 이유는 무엇인가?
 - `new HashSet<>(List.of(a1, a2)).size()` 는 무엇인가?
 
-### 2. 계약의 조항을 세어 보라 (왜)
+2. 계약의 조항을 세어 보라 (왜)
 
 - `equals` 의 javadoc 계약은 몇 조항이고 각각 무엇인가?
 - `hashCode` 의 javadoc 계약은 몇 조항이고 각각 무엇인가?
@@ -31,7 +31,7 @@ PointA a1 = new PointA(1, 2), a2 = new PointA(1, 2);
 - 반대 방향(해시가 같으면 equals 도 같다)이 요구되지 **않는** 이유는 무엇인가?
 - `equals` 계약에서 `null` 조항이 따로 있는 이유는 무엇인가?
 
-### 3. 넣어 둔 키의 필드를 바꾸면 (예측)
+3. 넣어 둔 키의 필드를 바꾸면 (예측)
 
 ```java
 class Tag { String name; /* equals·hashCode 를 name 으로 재정의 */ }
@@ -48,7 +48,7 @@ key.name = "b";               // 넣은 뒤에 바꿨다
 - `map.remove(key)` 는 성공하는가?
 - 이 상태를 뭐라고 부르며, 왜 메모리 누수인가?
 
-### 4. `java.util.Date` 와 `java.sql.Timestamp` (예측)
+4. `java.util.Date` 와 `java.sql.Timestamp` (예측)
 
 ```java
 Date d = new Date(1000L);
@@ -62,7 +62,7 @@ Timestamp t = new Timestamp(1000L);
 - 어느 계약 조항이 깨졌으며, 그 원인이 되는 코딩 패턴은 무엇인가?
 - 이 패턴을 피하는 방법 두 가지는 무엇인가?
 
-### 5. 매개변수 타입을 잘못 쓰면 (예측)
+5. 매개변수 타입을 잘못 쓰면 (예측)
 
 ```java
 class Id {
@@ -79,7 +79,7 @@ Id a = new Id(1), b = new Id(1);
 - 컬렉션에서는 어느 쪽이 불리는가?
 - 이 실수를 컴파일 에러로 바꾸는 방법은 무엇인가?
 
-### 6. `toString` 은 무엇을 보장하는가 (경계)
+6. `toString` 은 무엇을 보장하는가 (경계)
 
 - `Object.toString()` 의 기본 구현은 정확히 무엇을 돌려주는가?
 - javadoc 은 `toString` 의 결과에 대해 어떤 보장을 **명시적으로 부정**하는가?
@@ -87,14 +87,14 @@ Id a = new Id(1), b = new Id(1);
 - `toString` 결과를 파싱하거나 비교에 쓰면 안 되는 이유는 무엇인가?
 - `toString` 은 계약인가 권고인가?
 
-### 7. `record` 는 무엇을 해결하는가 (연결)
+7. `record` 는 무엇을 해결하는가 (연결)
 
 - `record Pt(int x, int y) {}` 가 자동으로 만드는 메서드는 무엇인가?
 - `new Pt(1,2).toString()` 의 형태는 무엇인가?
 - `record` 의 `equals` 는 `instanceof` 를 쓰는데 왜 대칭성 문제가 없는가?
 - 컴포넌트를 하나 추가했을 때 손으로 쓴 클래스와 `record` 의 차이는 무엇인가?
 
-### 8. 어디까지가 이 주제이고 어디부터가 다른 주제인가 (경계)
+8. 어디까지가 이 주제이고 어디부터가 다른 주제인가 (경계)
 
 - "버킷을 어떻게 고르고 충돌을 어떻게 처리하나"는 어느 문서가 정본인가?
 - `TreeMap`/`TreeSet` 은 같음을 무엇으로 판정하는가, 그러면 `equals` 는 어떻게 되는가?

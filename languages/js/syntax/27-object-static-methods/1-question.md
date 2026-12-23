@@ -13,7 +13,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `Object.assign` 이 원본과 대상에게 무엇을 부르나 (예측) ★★★ 이 주제의 축
+1. `Object.assign` 이 원본과 대상에게 무엇을 부르나 (예측) ★★★ 이 주제의 축
 
 ```js
 // js24b-27a-assign-log.js
@@ -104,7 +104,7 @@ catch (e) { console.log("  target null          " + e.constructor.name + " 「" 
 - ★★ `[4]` 예외 한 줄과 `target afterwards` 는?
 - ★ `[5]` 다섯 줄.
 
-### 2. 복사 도구 넷을 같은 원본에 들이대면 (예측) ★★★
+2. 복사 도구 넷을 같은 원본에 들이대면 (예측) ★★★
 
 ```js
 // js24b-27b-copy-grid.js
@@ -174,7 +174,7 @@ console.log("cells whose answer differs from the Object.assign column: " + diffe
 - ★★ `[3]` 두 줄 — 복사본을 고쳤을 때 원본의 어느 쪽이 바뀌나?
 - ★ 마지막 줄 「N / M」의 N 과 M 은?
 
-### 3. 쓰기를 거부하는 대상에 `Object.assign` 을 하면 (예측) ★★★
+3. 쓰기를 거부하는 대상에 `Object.assign` 을 하면 (예측) ★★★
 
 ```js
 // js24b-27c-readonly-target.js
@@ -217,7 +217,7 @@ console.log("  fs.a  fs.inner.deep " + J([fs.a, fs.inner.deep]));
 - ★★★ `[2]` 예외 뒤 `t afterwards` 에는 무엇이 들어 있나? `c` 는?
 - ★★ `[3]` 복사본은 얼어 있나? `fs.inner.deep` 은?
 
-### 4. `keys`·`values`·`entries` 가 내는 순서와 묻는 것 (예측) ★★★
+4. `keys`·`values`·`entries` 가 내는 순서와 묻는 것 (예측) ★★★
 
 ```js
 // js24b-27d-keys-values-entries.js
@@ -276,7 +276,7 @@ show("Object.keys(null)", () => Object.keys(null));
 - ★★ `[3]` getter 가 도중에 `second` 를 지우고 `added` 를 넣으면 `entries` 결과에 무엇이 남나?
 - ★ `[4]` 네 줄.
 
-### 5. `Object.fromEntries` 가 받는 것과 `Map` 왕복 (예측) ★★
+5. `Object.fromEntries` 가 받는 것과 `Map` 왕복 (예측) ★★
 
 ```js
 // js24b-27e-fromentries.js
@@ -332,7 +332,7 @@ for (const [n, r] of [["fromEntries", viaEntries], ["Object.assign", viaAssign]]
 - ★★★ `[2]` `Object.keys(obj)` 와 `back.size`, 그리고 `back.get(1)` 은?
 - ★★★ `[4]` 두 행 — `"__proto__"` 가 자기 키가 되나, 프로토타입이 바뀌나?
 
-### 6. `Object.groupBy` 가 돌려주는 객체와 `Map.groupBy` (예측) ★★★
+6. `Object.groupBy` 가 돌려주는 객체와 `Map.groupBy` (예측) ★★★
 
 ```js
 // js24b-27f-groupby.web.js
@@ -415,31 +415,31 @@ for (const w of words) {
 - ★ `[5]` 넷째 줄은?
 - ★★★ `[6]` 여섯 줄 — 손으로 짠 쪽과 `groupBy` 는 어느 키에서 갈리나? 갈리면 문구까지.
 
-### 7. `Object.assign` 의 대입 한 번은 명세에서 무엇인가 (왜) ★★★
+7. `Object.assign` 의 대입 한 번은 명세에서 무엇인가 (왜) ★★★
 
 - ★★★ 명세 `Object.assign` 은 키마다 어떤 추상 연산을 **어떤 인자로** 부르나?
 - ★★ 그 인자는 **호출한 코드가 엄격 모드인가**와 어떤 관계인가? `t.a = 2` 는 같은 연산을 어떤 인자로 부르나?
 - ★ 명세 알고리즘에 **되돌리는 단계**가 있나? 3번의 `[2]` 와 맞춰 보라.
 
-### 8. 11번의 setter 한 줄과 이 문서 1번의 로그는 어떻게 이어지나 (연결) ★★★
+8. 11번의 setter 한 줄과 이 문서 1번의 로그는 어떻게 이어지나 (연결) ★★★
 
 - ★★★ 11번 `[4]` 에서 setter 호출이 스프레드 **몇 회**, `Object.assign` **몇 회**였나?
 - ★★ 이 문서 1번의 `[3]` 로그 첫 항목 `get target.q` 는 **누가** 부른 것인가?
 - ★ 대상 객체에 setter 가 없으면 둘의 결과가 달라지는 자리가 남나?
 
-### 9. `Object.groupBy` 의 결과 객체는 명세에서 어떻게 만들어지나 — 그리고 왜 (왜) ★★
+9. `Object.groupBy` 의 결과 객체는 명세에서 어떻게 만들어지나 — 그리고 왜 (왜) ★★
 
 - ★★ 명세는 결과 객체를 **어느 연산으로** 만드나? note 는 그 결과를 무엇이라 적나?
 - ★★★ 묶음 키가 `"toString"`·`"__proto__"` 라면, 결과가 보통 객체(`{}`)였을 때 무엇이 꼬이나? 6번의 `[6]` 과 맞춰 보라.
 - ★ 6번 `[1]` 의 줄 가운데 15번의 `Object.create(null)` 블록과 **같은 문구**가 나온 줄은?
 
-### 10. 파이썬 `dict` 병합과 JS `Object.assign` — 자리와 값은 어디서 오나 (연결) ★★
+10. 파이썬 `dict` 병합과 JS `Object.assign` — 자리와 값은 어디서 오나 (연결) ★★
 
 - ★★★ 파이썬 갈래 12번의 `b | a` 에서 `y` 는 몇 번째 자리에 무슨 값이었나? JS `Object.assign({}, b, a)` 는?
 - ★★ 정수처럼 생긴 키가 섞이면 **어느 언어만** 순서를 바꾸나?
 - ★ 파이썬 `a | [...]` 는 `TypeError` 였다. JS `Object.assign({}, [7, 8])` 은?
 
-### 11. 깊은 복사 · 동결은 어디까지가 이 주제인가 (경계) ★★
+11. 깊은 복사 · 동결은 어디까지가 이 주제인가 (경계) ★★
 
 - ★★ 2번 격자에서 `structuredClone` 열이 `assign` 열과 **다른 행**은 무엇이고, 그래도 잃는 것은 무엇인가?
 - ★★ `Object.freeze` 한 원본을 `assign` 으로 복사하면 **얼음이 따라오나**? 14번의 「동결은 얕다」와 어떻게 이어지나?

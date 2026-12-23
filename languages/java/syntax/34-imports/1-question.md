@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 온디맨드 둘이 겹치면 어디서 터지나 (예측)
+1. 온디맨드 둘이 겹치면 어디서 터지나 (예측)
 
 ```java
 import java.util.*;
@@ -21,7 +21,7 @@ public class Ex {
 - 에러 메시지의 첫 줄을 적을 수 있는가?
 - `List x = null;` 을 지우면 컴파일되는가?
 
-### 2. 단일 타입 import 둘이 겹치면 (예측)
+2. 단일 타입 import 둘이 겹치면 (예측)
 
 ```java
 import java.util.List;
@@ -32,7 +32,7 @@ import java.awt.List;
 - 1번과 **에러 나는 위치와 문구가 어떻게 다른가**?
 - 두 경우를 문구만 보고 구별할 수 있는가?
 
-### 3. 누가 이기나 — 우선순위 (예측)
+3. 누가 이기나 — 우선순위 (예측)
 
 ```java
 // 같은 패키지에 이런 클래스가 있다
@@ -55,7 +55,7 @@ public class Ex {
 - 진짜 `java.util.List` 를 쓰려면 어떻게 하는가?
 - 우선순위 네 단계를 강한 쪽부터 말할 수 있는가?
 
-### 4. `import` 를 지우고 풀네임으로 바꾸면 클래스 파일이 같은가 (예측)
+4. `import` 를 지우고 풀네임으로 바꾸면 클래스 파일이 같은가 (예측)
 
 ```java
 // A: import 를 쓴 판
@@ -70,7 +70,7 @@ import static java.lang.Math.max;
 - 다르다면 어느 속성이 다른가, 그것을 무엇으로 확인했는가?
 - 여기서 나오는 결론은 "쓰지 않는 `import` 를 지우는 이유"에 대해 무엇을 말하는가?
 
-### 5. `import module java.base;` 를 21 과 25 에서 각각 (예측)
+5. `import module java.base;` 를 21 과 25 에서 각각 (예측)
 
 ```java
 import module java.base;
@@ -89,7 +89,7 @@ public class Ex {
 - 이것이 **정식인가 프리뷰인가**, 그것을 어떻게 확인했는가?
 - `java.base` 가 export 하는 패키지는 몇 개인가 — 어떻게 셌는가?
 
-### 6. 모듈 import 두 개를 겹치면 (예측)
+6. 모듈 import 두 개를 겹치면 (예측)
 
 ```java
 import module java.base;
@@ -102,39 +102,39 @@ List<String> x = List.of("a");
 - 1번과 같은 종류의 에러인가?
 - 해소하는 방법은 무엇인가?
 
-### 7. `import java.util.*;` 로 `ConcurrentHashMap` 이 들어오나 (경계)
+7. `import java.util.*;` 로 `ConcurrentHashMap` 이 들어오나 (경계)
 
 - 들어오는가?
 - 들어오지 않는다면 그 이유를 한 문장으로 말할 수 있는가?
 - 패키지 이름의 점(`.`)은 무엇을 뜻하는가?
 
-### 8. `static import` 의 경계 (경계)
+8. `static import` 의 경계 (경계)
 
 - `static import` 로 들여올 수 있는 것은 메서드뿐인가?
 - 인터페이스의 static 메서드(`List.of`)도 되는가?
 - 같은 이름의 static 메서드를 두 타입에서 온디맨드로 들여오면 어떻게 되는가?
 - 시그니처가 다르면 어떻게 되는가?
 
-### 9. 남용 경계 (왜)
+9. 남용 경계 (왜)
 
 - `static import` 를 쓸 자리와 안 쓸 자리를 가르는 한 줄 기준은 무엇인가?
 - 테스트 코드에서 널리 쓰이는 이유는 무엇인가?
 - 모듈 import 선언이 권장되는 자리는 어디이고, 권장되지 않는 자리는 어디인가?
 
-### 10. 왜 이런 규칙인가 (왜)
+10. 왜 이런 규칙인가 (왜)
 
 - 온디맨드 충돌을 `import` 줄이 아니라 **쓰는 줄**에서 터뜨리는 설계의 이득은 무엇인가?
 - 단일 타입 import 가 온디맨드를 이기게 한 이유는 무엇인가?
 - 같은 패키지 타입이 `java.lang` 까지 가리게 한 것의 대가는 무엇인가?
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - `import` 와 접근 제어(`private`·package-private)는 각각 무엇을 정하는가?
 - `Class.forName("java.util.List")` 는 `import` 의 영향을 받는가?
 - `import` 가 통과했는데 실행에서 터질 수 있는가 — 어떤 오류인가?
 - 클래스 이름을 `Target`·`Type`·`Field` 로 지으면 무슨 일이 생기는가?
 
-### 12. 중첩 타입과 static 멤버 import (예측)
+12. 중첩 타입과 static 멤버 import (예측)
 
 ```java
 // (가)

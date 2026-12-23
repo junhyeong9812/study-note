@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★ 이 네 호출은 각각 무엇을 만드는가 (예측)
+1. ★★ 이 네 호출은 각각 무엇을 만드는가 (예측)
 
 ```kotlin
 fun sum(vararg xs: Int): Int = xs.sum()
@@ -20,7 +20,7 @@ fun callEmpty(): Int = sum()                 // [D]
 - `[C]` 가 만드는 **stdlib 내부 클래스**의 이름은 무엇이고, 생성자에 넘기는 숫자는 무엇을 뜻하는가?
 - `[D]` 는 아무것도 안 만드는가?
 
-### 2. ★★ 이 프로그램의 출력은 (예측)
+2. ★★ 이 프로그램의 출력은 (예측)
 
 ```kotlin
 fun mutate(vararg xs: Int): String {
@@ -41,7 +41,7 @@ println(sameRef(*src) === src)       // [B]
 - 그 근거가 되는 바이트코드 한 줄은 무엇인가?
 - 이 사실 중 **언어 보장**인 것과 **구현**인 것을 갈라 적으면 각각 무엇인가?
 
-### 3. `vararg` 파라미터와 배열 파라미터는 무엇이 다른가 (경계)
+3. `vararg` 파라미터와 배열 파라미터는 무엇이 다른가 (경계)
 
 ```kotlin
 fun join(vararg parts: String): String = parts.joinToString("-")
@@ -53,7 +53,7 @@ fun takesArray(xs: Array<out String>): Int = xs.size
 - `join` 을 배열로 부르려면 무엇이 필요하고, `takesArray` 를 낱개로 부를 수 있는가?
 - `javap` 가 `String...` 이라고 찍는 이유는 무엇인가?
 
-### 4. ★ `vararg` 가 마지막이 아닐 때 이 둘은 (예측)
+4. ★ `vararg` 가 마지막이 아닐 때 이 둘은 (예측)
 
 ```kotlin
 fun mid(a: Int, vararg xs: Int, b: Int): Int = a + xs.size + b
@@ -68,7 +68,7 @@ mid(1, 2, 3, 9)       // [B]
 - 그 에러 문구가 **진짜 원인을 말해 주는가**?
 - `[C]` 는 무엇이 나오는가?
 
-### 5. ★★ 로컬 함수는 클래스를 만드는가 (예측)
+5. ★★ 로컬 함수는 클래스를 만드는가 (예측)
 
 ```kotlin
 fun outerNoCapture(n: Int): Int {
@@ -93,7 +93,7 @@ fun outerCaptureVar(n: Int): Int {
 - `add` 의 파라미터가 **둘**인 이유는 무엇인가?
 - `bump` 의 첫 파라미터 타입은 무엇이고 왜 그것이 필요한가?
 
-### 6. 같은 일을 로컬 함수로 할 때와 람다로 할 때 (경계)
+6. 같은 일을 로컬 함수로 할 때와 람다로 할 때 (경계)
 
 ```kotlin
 fun withLocalFun(n: Int): Int {
@@ -113,7 +113,7 @@ fun withLambda(n: Int): Int {
 - 람다는 별도 클래스 파일을 만드는가?
 - 그래서 둘 중 무엇을 언제 고르는가?
 
-### 7. ★ 이 여섯 중 `infix` 가 거부되는 것은 (예측)
+7. ★ 이 여섯 중 `infix` 가 거부되는 것은 (예측)
 
 ```kotlin
 class Box(val v: Int) {
@@ -131,7 +131,7 @@ infix fun top(a: Int, b: Int) = a + b             // [F]
 - **공식 문서가 금지한다고 적었는데 컴파일러가 받아 주는 것**이 있는가?
 - 있다면 그것을 실제로 **중위로 호출**할 수 있는가?
 
-### 8. ★ 이 네 식의 값은 (예측)
+8. ★ 이 네 식의 값은 (예측)
 
 ```kotlin
 infix fun Int.x(o: Int) = this * o
@@ -147,21 +147,21 @@ infix fun Int.x(o: Int) = this * o
 - 중위 함수는 산술·비교·엘비스 중 **무엇보다 세고 무엇보다 약한가**?
 - `!b x n` 은 왜 컴파일이 안 되는가?
 
-### 9. `vararg` 에 기본값을 줄 수 있는가 (경계)
+9. `vararg` 에 기본값을 줄 수 있는가 (경계)
 
 - `fun f(vararg xs: Int = intArrayOf(1, 2))` 는 컴파일되는가?
 - 된다면 `f()` 와 `f(7, 8, 9)` 는 각각 무엇을 보는가?
 - 그 기본값은 어느 메서드 안에 들어가는가?
 - `tag(classes = arrayOf("a", "b"))` 처럼 **이름으로 배열을 직접** 넘길 수 있는가?
 
-### 10. 언제 `vararg` 를 쓰고 언제 안 쓰는가 (왜)
+10. 언제 `vararg` 를 쓰고 언제 안 쓰는가 (왜)
 
 - 호출자가 **이미 `List` 를 들고 있으면** 무엇이 더 싼가?
 - 호출자가 **이미 배열을 들고 있으면** `vararg` 의 대가는 무엇인가?
 - 그 대가를 피하려면 시그니처를 어떻게 바꾸는가?
 - 이 문서가 **재지 않은 것**은 무엇인가?
 
-### 11. 다른 주제와 잇기 (연결)
+11. 다른 주제와 잇기 (연결)
 
 - 기본 인자·`@JvmOverloads` 의 정본은 어느 주제인가?
 - 연산자 규약 표 전체(`plus`·`get`·`invoke`·`iterator`)의 정본은 어느 주제인가?

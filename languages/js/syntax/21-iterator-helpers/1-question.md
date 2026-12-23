@@ -12,7 +12,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 같은 파이프라인 두 벌의 콜백 로그 (예측) ★★★ 이 주제의 축
+1. 같은 파이프라인 두 벌의 콜백 로그 (예측) ★★★ 이 주제의 축
 
 원본 `1..10` · `map` 은 `x * 10` · `filter` 는 20 의 배수 · 앞의 두 개. 두 벌의 **결과 · `map`/`filter` 호출 수 · 로그 순서**를 적어라.
 `[2]` 는 **사슬을 만든 직후의 로그 수**도, `[3]` 은 **`next()` 마다 어느 콜백이 돌았나**도 적어라.
@@ -66,7 +66,7 @@ console.log("    results equal: " + String(JSON.stringify(a) === JSON.stringify(
 - `[1]` 과 `[2]` 의 `order` 줄은 어떻게 다른가?
 - `[3]` 의 `next#3` 은 콜백을 몇 개 부르나?
 
-### 2. 열 벌의 격자 — 어느 줄의 호출 수가 갈리나 (예측) ★★★
+2. 열 벌의 격자 — 어느 줄의 호출 수가 갈리나 (예측) ★★★
 
 원본은 언제나 `1..10`. 줄마다 **배열판 값 · 헬퍼판 값 · 호출 수 두 개**를 적고, 마지막 두 줄의 **N / 10** 을 적어라.
 
@@ -108,7 +108,7 @@ console.log("call-count cells that differ " + callDiff + " / " + cases.length);
 - `find(x > 3)` · `some(x === 2)` · `every(x < 4)` 의 배열판 호출 수는?
 - `reduce(sum)` 두 줄은?
 
-### 3. 원본에 로그를 심고 헬퍼·종단 메서드 열네 가지를 돌리면 (예측) ★★★
+3. 원본에 로그를 심고 헬퍼·종단 메서드 열네 가지를 돌리면 (예측) ★★★
 
 원본은 값 **다섯**(1\~5). 줄마다 **원본 `next` 횟수**와 **`return()` 이 불리나**를 적어라. 특히 `take(2)` · `take(5)` · `take(9)` 세 줄.
 
@@ -158,7 +158,7 @@ console.log("return() was called in " + rows.filter(([, , r]) => r > 0).length +
 - `take(5)` 는 여섯째 `next` 를 부르나?
 - `for (x of map(f)) break` 는 **원본**의 `return()` 까지 닿나?
 
-### 4. 같은 헬퍼 · 같은 원본을 두 번 쓰면 (예측) ★★★
+4. 같은 헬퍼 · 같은 원본을 두 번 쓰면 (예측) ★★★
 
 ```js
 // js20b-21f-consume.web.js
@@ -210,7 +210,7 @@ console.log("  typeof next / return / throw     " + typeof hh.next + " / " + typ
 - `[3]` 여덟 칸에는 무엇이 들어가나?
 - `[6]` `typeof … throw` 는?
 
-### 5. 인자를 잘못 주면 — 무엇이, 언제 던지나 (예측) ★★
+5. 인자를 잘못 주면 — 무엇이, 언제 던지나 (예측) ★★
 
 줄마다 **「만들 때(build)」인가 「첫 `next()`」인가**, 예외의 **타입**, 그리고 **원본 로그**를 적어라.
 
@@ -255,7 +255,7 @@ t("Iterator.prototype.toArray.call({})", () => Iterator.prototype.toArray.call({
 - `take(-1)` 은 원본을 한 번이라도 당기나? 원본의 `return()` 은?
 - `flatMap(x => 'ab')` 와 `flatMap(x => [x, x])` 는 무엇이 다른가?
 
-### 6. `Iterator.from` 이 돌려주는 것 (예측) ★★
+6. `Iterator.from` 이 돌려주는 것 (예측) ★★
 
 ```js
 // js20b-21e-from.web.js
@@ -294,7 +294,7 @@ t("Iterator.prototype.map.call(bare2, x => -x).toArray()", () => JSON.stringify(
 - `from(bare) === bare` 와 `from([7, 8].values()) === that iterator` 는 각각?
 - `from({})` 는 **부르는 순간** 던지나, 나중에 던지나?
 
-### 7. 제너레이터 · `Map` 이터레이터 · 문자열 이터레이터에 모두 `.map` 이 있는데 손으로 만든 `{ next }` 에는 없는 이유 (왜) ★★★
+7. 제너레이터 · `Map` 이터레이터 · 문자열 이터레이터에 모두 `.map` 이 있는데 손으로 만든 `{ next }` 에는 없는 이유 (왜) ★★★
 
 ```js
 // js20b-21d-chain.web.js
@@ -342,7 +342,7 @@ t("gen() instanceof Iterator", () => gen() instanceof Iterator);
 
 15번의 조회 규칙으로 답하라. 「이터레이터다」와 「헬퍼가 있다」는 같은 질문인가?
 
-### 8. 끝없는 제너레이터에 `.take(5)` 는 되는데 배열 메서드로는 같은 일을 못 하는 이유 (왜) ★★
+8. 끝없는 제너레이터에 `.take(5)` 는 되는데 배열 메서드로는 같은 일을 못 하는 이유 (왜) ★★
 
 ```js
 // js20b-21c-endless.web.js
@@ -369,11 +369,11 @@ show("naturals().take(0).toArray()", () => naturals().take(0).toArray());
 
 `filter(x => x % 7 === 0).take(3)` 과 `drop(100).take(2)` 은 원본을 몇 번 당기나? 그리고 `[...naturals()]` 는 왜 이 문서에서 돌리지 않았나?
 
-### 9. `take(5)` 가 값이 딱 다섯인데 닫는 것은 19번의 어느 줄과 같은 모양인가 (연결) ★★★
+9. `take(5)` 가 값이 딱 다섯인데 닫는 것은 19번의 어느 줄과 같은 모양인가 (연결) ★★★
 
 19번 요약 표의 `[a, b, c]` · `[a, b, c, d]` 두 줄과 3번의 `take(5)` · `take(9)` 두 줄을 **한 규칙**으로 묶어라.
 
-### 10. node 18/20 에서 헬퍼는 — 그리고 같은 질문을 무엇으로 바꿔 물었나 (연결) ★★
+10. node 18/20 에서 헬퍼는 — 그리고 같은 질문을 무엇으로 바꿔 물었나 (연결) ★★
 
 ```js
 // js20b-21x-node-absent.js
@@ -426,14 +426,14 @@ echo "identical $same  ·  differs $diffn  ·  total $((same + diffn))"
 
 `[1]` 은 무엇을 던지나? `[2]` 의 로그는 1번의 어느 줄과 같은가? 그 같음은 **「헬퍼의 성질」** 인가 **「무엇의 성질」** 인가?
 
-### 11. 파이썬 · Rust · Kotlin 에서 같은 지연 파이프라인은 어디에 있나 (연결) ★★
+11. 파이썬 · Rust · Kotlin 에서 같은 지연 파이프라인은 어디에 있나 (연결) ★★
 
 Python 갈래 목록([`python/syntax/README.md`](../../../python/syntax/README.md))의 **15번** · **16번** · **44번**,
 Rust 갈래 목록([`rust/syntax/README.md`](../../../rust/syntax/README.md))의 **36번**,
 Kotlin 갈래 목록([`kotlin/syntax/README.md`](../../../kotlin/syntax/README.md))의 **47번**과 견주어라.
 **「기본이 즉시냐 지연이냐」** 와 **「언제 표준에 들어왔나」** 두 축으로. ★ JS 헬퍼에 없는 **갈래 복제**는 어느 쪽에 있나?
 
-### 12. `Iterator.concat` 은 어느 판이고, 무엇을 받나 — 그리고 이 주제가 재지 않은 것 (경계) ★★
+12. `Iterator.concat` 은 어느 판이고, 무엇을 받나 — 그리고 이 주제가 재지 않은 것 (경계) ★★
 
 ```js
 // js20b-21i-concat.web.js

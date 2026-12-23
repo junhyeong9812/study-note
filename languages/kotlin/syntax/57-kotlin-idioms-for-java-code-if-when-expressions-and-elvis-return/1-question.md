@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 같은 로직 두 판 (예측)
+1. ★★★ 같은 로직 두 판 (예측)
 
 ```java
 // Legacy57.java
@@ -192,7 +192,7 @@ print(f"cells that differ: {diff} / {len(java)}")
 
 - 두 프로그램을 돌린 출력에 `diff` 를 걸면 무엇이 나오나? `pair57.py` 의 각 행 `same` 칸과 마지막 줄의 `N / M` 은?
 
-### 2. ★★ JVM 에 `-Duser.language=tr -Duser.country=TR` 를 붙여 다시 돌리면 (예측)
+2. ★★ JVM 에 `-Duser.language=tr -Duser.country=TR` 를 붙여 다시 돌리면 (예측)
 
 ```kotlin
 // keep57.kt
@@ -207,7 +207,7 @@ fun main() {
 
 - 1번의 두 프로그램을 이 플래그로 돌려 `pair57.py` 에 넣으면 마지막 줄은 무엇이고, `false` 인 행이 있다면 어느 것인가? 같은 플래그로 `keep57.kt` 를 돌리면 두 줄은 무엇인가?
 
-### 3. ★★★ 하위 타입을 하나 더한 두 판 (예측)
+3. ★★★ 하위 타입을 하나 더한 두 판 (예측)
 
 ```kotlin
 // pay57v2.kt
@@ -253,7 +253,7 @@ public class PaySwitch57 {
 
 - `kotlinc pay57v2.kt` 와 `javac PaySwitch57.java` 의 종료 코드는 각각 무엇이고, 진단이 있다면 무엇이라고 말하나?
 
-### 4. ★★ 같은 추가, 다른 두 모양 (예측)
+4. ★★ 같은 추가, 다른 두 모양 (예측)
 
 ```java
 // PayChain57.java
@@ -307,7 +307,7 @@ fun main() {
 
 - 두 파일은 컴파일되나? 된다면 실행하면 각각 무엇이 찍히나?
 
-### 5. ★★ 명령 줄 비교 (예측)
+5. ★★ 명령 줄 비교 (예측)
 
 ```java
 // Tern57.java
@@ -373,7 +373,7 @@ print(f"pairs with the same opcode sequence: {same_n} / {len(args) // 2}")
 
 - 여섯 쌍(`Tern57`·`Tern57Kt` 의 `pick`·`grade` · 1번 두 프로그램의 `grade`·`fee`·`cityOf`·`total`)에서 `same sequence` 가 `true` 인 쌍은 어느 것인가? 마지막 줄의 `N / M` 은?
 
-### 6. ★★ 같은 null 로직의 두 관용구 판 (예측)
+6. ★★ 같은 null 로직의 두 관용구 판 (예측)
 
 ```kotlin
 // over57.kt
@@ -419,27 +419,27 @@ fun main() {
 
 - 다섯 입력 각각의 `early`·`chain`·`same` 은 무엇인가? 마지막 줄의 `N / M` 은?
 
-### 7. Java 의 `s.toUpperCase()` 를 Kotlin 으로 글자 그대로 옮기면 (왜)
+7. Java 의 `s.toUpperCase()` 를 Kotlin 으로 글자 그대로 옮기면 (왜)
 
 - 2.4.20 에서 그 줄은 어떻게 되고, 왜 그런가? 옮기는 사람이 그 결과로 고르게 되는 함수는 2번의 결과와 어떻게 이어지나?
 
-### 8. `when` 에 `else ->` 한 줄이 하는 일 (왜)
+8. `when` 에 `else ->` 한 줄이 하는 일 (왜)
 
 - 4번의 `pay57e.kt` 가 3번의 `pay57v2.kt` 와 다르게 끝나는 이유는 무엇인가? Java 원본의 `else { throw … }` 와 견주면 어느 쪽이 더 조용한가?
 
-### 9. 5번의 `fee` 쌍을 덤프로 펼치면 (왜)
+9. 5번의 `fee` 쌍을 덤프로 펼치면 (왜)
 
 - 두 판의 `fee` 덤프에서 마지막 가지 자리에는 각각 무엇이 있나? Kotlin 쪽의 그 명령이 실제로 도는 때는 언제인가?
 
-### 10. 두 판 격자가 증명하는 범위 (경계)
+10. 두 판 격자가 증명하는 범위 (경계)
 
 - 1번의 결과는 「두 판이 같은 뜻이다」를 증명하나? 2번은 그 판단에 무엇을 보태나?
 
-### 11. 「Kotlin 답게」가 과하다는 말의 근거 (경계)
+11. 「Kotlin 답게」가 과하다는 말의 근거 (경계)
 
 - 6번에서 달라진 칸은 **관찰**인가 **판단**인가? 「`?.let` 을 겹겹이 쓰면 읽기 어렵다」는 어느 층의 말이고, 이 문서는 그 근거를 어디까지 확인했나?
 
-### 12. Java 21 `switch` 와 견주면 (연결)
+12. Java 21 `switch` 와 견주면 (연결)
 
 - 3번의 Java 판과 1번의 Java 원본은 무엇이 다른가? 「새 하위 타입을 컴파일러가 잡아 준다」는 Kotlin 만의 것인가 — [Java 23번](../../../java/syntax/23-switch-pattern-matching/)과 이어서 답하라.
 

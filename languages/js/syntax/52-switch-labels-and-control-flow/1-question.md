@@ -10,7 +10,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 판별식과 `case` 값의 격자 (예측) ★★★ 이 주제의 축
+1. 판별식과 `case` 값의 격자 (예측) ★★★ 이 주제의 축
 
 ```js
 // js48b-52a-case-grid.js
@@ -77,7 +77,7 @@ console.log("cells where switch differs from Object.is: " + vsIs + " / " + cells
 - ★★★ `[1]` 여덟 줄에서 `switch enters` 열은? `Object.is picks`·`SameValueZero picks` 와 다른 줄은 어디인가?
 - ★★★ `[2]` 64칸 가운데 `y` 인 칸은? 마지막 줄의 두 `N / 64` 는?
 
-### 2. `case` 식에 심은 로그 (예측) ★★★
+2. `case` 식에 심은 로그 (예측) ★★★
 
 ```js
 // js48b-52b-clause-order.js
@@ -137,7 +137,7 @@ console.log("  " + once());
 - ★★★ `[1]` 네 줄(`x = 1 · 2 · 3 · 9`)의 로그는? `[2]` 네 줄은?
 - ★★ `[3]`·`[4]` 의 로그는?
 
-### 3. `case` 안의 선언 (예측) ★★
+3. `case` 안의 선언 (예측) ★★
 
 ```js
 // js48b-52c-switch-scope.js
@@ -172,7 +172,7 @@ run("case 0: class K · case 1: new K", "switch (1) { case 0: class K {} case 1:
 
 - ★★ 줄마다 `compile:` 인가 `run:` 인가? `run:` 이면 값인가 예외인가?
 
-### 4. 라벨 — 실행되는 부분 (예측) ★★
+4. 라벨 — 실행되는 부분 (예측) ★★
 
 ```js
 // js48b-52d-labels.js
@@ -245,31 +245,31 @@ compile("'use strict'; lbl: function f() {}", "'use strict'; lbl: function f() {
 
 - ★★ `[1]` 세 줄 · `[2]` 한 줄 · `[3]` 한 줄은?
 
-### 5. 라벨 — `new Function` 으로 컴파일한 조각 (예측) ★★
+5. 라벨 — `new Function` 으로 컴파일한 조각 (예측) ★★
 
 - ★★ 4번 소스의 `[4]` 줄 가운데 **컴파일되는 것**은? 나머지는 각각 무슨 예외로 막히나?
 
-### 6. `NaN` 을 거르는 `switch` (왜) ★★★
+6. `NaN` 을 거르는 `switch` (왜) ★★★
 
 - ★★★ `case NaN:` 은 왜 어떤 판별식에도 안 걸리나? 명세 연산 이름으로 답하고, `NaN` 을 `switch` 모양으로 거르려면 어떻게 쓰나?
 
-### 7. `default` 의 자리 (경계) ★★★
+7. `default` 의 자리 (경계) ★★★
 
 - ★★★ `default` 가 목록 중간에 있을 때, 아무 `case` 도 안 맞는 값은 **어느 `case` 식을 평가한 뒤** `default` 에 들어가고, 그 뒤에 **어느 몸통**이 도나? 명세 `CaseBlockEvaluation` 의 어느 단계가 그것을 정하나?
 
-### 8. `case` 식의 부작용 (왜) ★★
+8. `case` 식의 부작용 (왜) ★★
 
 - ★★ `case` 식에 부작용이 있는 호출을 쓰면 왜 「값마다 평가 개수가 다르다」 가 되나? `switch (true) { case 조건: … }` 관용구는 그 성질의 어느 쪽에 기대나?
 
-### 9. Annex B 에 기대는 칸 (경계) ★★
+9. Annex B 에 기대는 칸 (경계) ★★
 
 - ★★ 3번·5번의 줄 가운데 **엄격 모드에서만 결과가 달라지는** 줄은? 그 줄들은 왜 ECMA-262 본문이 아니라 Annex B 의 층인가? 그 줄의 예외 문구를 근거로 쓰면 왜 안 되나?
 
-### 10. Go 의 `switch` 와 견주면 (연결) ★★
+10. Go 의 `switch` 와 견주면 (연결) ★★
 
 - ★★ Go 15번과 견주어, 「흘러내림」 이 **기본값인가 · 적어야 하는가 · 다음 `case` 의 조건을 보나** 세 가지를 JS·Go·Java(화살표) 로 갈라라.
 
-### 11. `finally` 와 라벨 (연결) ★
+11. `finally` 와 라벨 (연결) ★
 
 - ★ 32번의 `out: { try { return "T"; } finally { break out; } }` 는 무엇을 돌려주었나? 이 문서의 라벨 블록 `break` 와 그 결과를 이어서 설명하라.
 

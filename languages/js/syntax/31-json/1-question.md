@@ -13,7 +13,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 같은 값을 여러 자리에 놓으면 (예측) ★★★ 이 주제의 축
+1. 같은 값을 여러 자리에 놓으면 (예측) ★★★ 이 주제의 축
 
 ```js
 // js28b-31a-type-grid.js
@@ -87,7 +87,7 @@ console.log("rows whose three positions do not all agree: " + differ + " / " + v
 - ★★ `[3]` 네 줄 — 심볼 키 · 정수 키 · 비열거 키 · 상속된 키는 각각?
 - ★ 마지막 줄 「N / M」의 N 과 M 은?
 
-### 2. 고리가 있는 객체와 `BigInt` 를 넣으면 (예측) ★★★
+2. 고리가 있는 객체와 `BigInt` 를 넣으면 (예측) ★★★
 
 ```js
 // js28b-31b-throws.js
@@ -141,7 +141,7 @@ show("WeakSet replacer", () => JSON.stringify(a, (k, v) => {
 - ★★★ `[3]` 네 줄 — `BigInt` 가 속성 안에 있으면 어떻게 되나? `BigInt.prototype.toJSON` 을 달면?
 - ★★ `[4]` `back` 자리에는 무엇이 들어가나?
 
-### 3. `toJSON` 과 `replacer` 의 호출 로그 (예측) ★★★
+3. `toJSON` 과 `replacer` 의 호출 로그 (예측) ★★★
 
 ```js
 // js28b-31c-tojson-replacer.js
@@ -211,7 +211,7 @@ console.log("  length of the indent for 20         " + J({ a: 1 }, null, 20).spl
 - ★★★ `[4]` 네 줄 — 허용 목록은 `meta` 안의 키에도 적용되나? 배열의 인덱스에는?
 - ★★ `[5]` `10` 과 `20` 의 줄은 같은가? 마지막 줄의 수는?
 
-### 4. `JSON.parse` 에 `reviver` 를 주면 — 그리고 문법의 가장자리 (예측) ★★★
+4. `JSON.parse` 에 `reviver` 를 주면 — 그리고 문법의 가장자리 (예측) ★★★
 
 ```js
 // js28b-31d-parse-reviver.js
@@ -265,7 +265,7 @@ console.log("  " + J('{"a":1,"a":2}').padEnd(18) + "-> " + J(JSON.parse('{"a":1,
 - ★★ `[4]` 앞의 여덟 줄은 각각 값인가 예외인가? 마지막 두 줄은?
 - ★ `[4]` 의 문구는 두 node 버전에서 같을까?
 
-### 5. JSON 왕복과 `structuredClone` 을 같은 값에 (예측) ★★★
+5. JSON 왕복과 `structuredClone` 을 같은 값에 (예측) ★★★
 
 ```js
 // js28b-31e-deep-copy.js
@@ -322,7 +322,7 @@ console.log("rows where the two columns differ: " + differ + " / " + rows.length
 - ★★ `[2]` 두 줄 — 생성자 이름과 `name` 은 같은가?
 - ★ 마지막 줄 「N / M」의 N 과 M 은?
 
-### 6. 20자리 숫자를 읽고 쓰기 — 원문 접근 (예측) ★★
+6. 20자리 숫자를 읽고 쓰기 — 원문 접근 (예측) ★★
 
 ```js
 // js28b-31x-node-rawjson.js
@@ -381,21 +381,21 @@ show("replacer returns rawJSON for a BigInt", () => J({ id: 10n ** 20n }, (k, v)
 - ★★ `[2]` 일곱 줄 — `context` 에 `source` 가 있는 키는 어느 것인가? `"1.50"` 은 어떻게 나오나?
 - ★★ `[3]` 열 줄 — `JSON.rawJSON` 이 받지 않는 입력은?
 
-### 7. 1번 격자의 행들을 명세 연산으로 읽으면 (왜) ★★★
+7. 1번 격자의 행들을 명세 연산으로 읽으면 (왜) ★★★
 
 - ★★★ `SerializeJSONProperty` 가 `undefined` 를 돌려주는 값은 무엇인가?
 - ★★★ 그 `undefined` 를 `SerializeJSONObject` 와 `SerializeJSONArray` 는 각각 어떻게 처리하나?
 - ★★ 최상위는 어느 쪽 처리도 안 받는다 — 그 이유는 감싸개 `{"": v}` 와 어떻게 이어지나?
 - ★ `NaN` 이 `undefined` 와 다른 갈래로 가는 까닭은?
 
-### 8. 3번과 4번의 순서는 명세의 어떤 모양에서 오나 (왜) ★★★
+8. 3번과 4번의 순서는 명세의 어떤 모양에서 오나 (왜) ★★★
 
 - ★★★ `SerializeJSONProperty` 안에서 `toJSON` 과 `replacer` 는 몇 번째 단계인가?
 - ★★★ `InternalizeJSONProperty` 는 자식과 자기 이름 중 무엇을 먼저 처리하나?
 - ★★ 그래서 `reviver` 가 부모 객체를 받는 순간, 그 안의 자식은 어떤 상태인가?
 - ★ 순환 참조를 알아내는 명세의 장치는 무엇이고, 2번 `[2]` 가 그 장치에 안 걸리는 이유는?
 
-### 9. 파이썬 `json` 에 같은 질문을 던지면 (연결) ★★
+9. 파이썬 `json` 에 같은 질문을 던지면 (연결) ★★
 
 ```sh
 # js28b-31g-python-contrast.sh
@@ -457,14 +457,14 @@ show("json.loads('[1,]')", lambda: json.loads("[1,]"))
 - ★★ 파이썬이 쓴 `NaN` 을 JS `JSON.parse` 가 읽으면?
 - ★ `{1: 'a', '1': 'b'}` 의 결과를 JS 가 읽으면 어느 값이 남나?
 
-### 10. 13·22·23·27번의 결과와 어디서 만나나 (연결) ★★
+10. 13·22·23·27번의 결과와 어디서 만나나 (연결) ★★
 
 - ★★★ 27번 복사 격자의 네 도구 곁에 JSON 왕복을 다섯째로 세우면, **얕음** 행에서 무엇이 다른가?
 - ★★ 27번 `[4]` 의 `"__proto__"` 실험과 4번 `[3]` 은 어떻게 이어지나?
 - ★★ 23번에서 `Map` 을 JSON 으로 옮긴 두 우회로는 무엇이었나?
 - ★ 22번의 hint 표에서 `JSON.stringify(x)` 줄은 무엇이었나?
 
-### 11. 깊은 복사와 판 경계 — 어디까지가 이 주제인가 (경계) ★★
+11. 깊은 복사와 판 경계 — 어디까지가 이 주제인가 (경계) ★★
 
 - ★★ `structuredClone` 은 누가 정하는 API 인가? 그 예외 이름은?
 - ★★ 깊은 복사 수단 비교는 목록의 몇 번 주제가 정본인가?

@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. `select` 열 개의 선택 상태 (예측)
+1. `select` 열 개의 선택 상태 (예측)
 
 ```html
 <!-- html25b-26-sent.html -->
@@ -69,13 +69,13 @@ window.__시도 = [
 - `select` 마다 `.value` · `selectedIndex` · `selectedOptions` 의 값들은?
 - `datalist` 안의 `input` 의 `willValidate` 와, 그것이 `form.elements` 에 있는가?
 
-### 2. 목록 밖 글자를 치고 보내면 (예측)
+2. 목록 밖 글자를 치고 보내면 (예측)
 
 - 1번 폼의 `d1` 에 「목록에 없는 곳」을 진짜로 치고 `보냄`(urlencoded)·`멀티`(multipart)를 각각 누르면, `__칸목록` 의 열네 칸 중 어느 칸이 실리나?
 - `s4` 는 본문에 어떤 모양으로 실리나? `s5` · `s6` · `s7` · `s10` 의 값은?
 - `t1` · `t2` 의 줄바꿈은 본문에서 무슨 바이트가 되나?
 
-### 3. `textarea` 다섯의 세 시점 (예측)
+3. `textarea` 다섯의 세 시점 (예측)
 
 ```html
 <!-- html25b-26-textarea.html -->
@@ -129,7 +129,7 @@ window.__끝 = () => O.join("\n");
 - 세 시점(파싱 직후 · 스크립트가 바꾼 뒤 · `form.reset()` 뒤)마다 `t1`\~`t5` 의 `.value` · `textContent` · `defaultValue` · `getAttribute('value')` · `textLength` 는?
 - 스크립트가 끝난 뒤 `--dump-dom` 에 `t2` 와 `t4` 는 어떻게 직렬화되나?
 
-### 4. `optgroup`·`datalist`·`textarea` 의 트리 (예측)
+4. `optgroup`·`datalist`·`textarea` 의 트리 (예측)
 
 ```html
 <!-- html25b-26-ax.html -->
@@ -153,38 +153,38 @@ window.__끝 = () => O.join("\n");
 - 접근성 트리에서 두 `select` 는 어떤 층으로 찍히고, `optgroup` 의 이름은? `disabled` 인 `optgroup` 의 선택지에는 무엇이 붙나?
 - `줄임` 의 선택지 이름은? `datalist` 는 트리 어디에 있나?
 
-### 5. 단일 `select` 의 「안 고름」 (왜)
+5. 단일 `select` 의 「안 고름」 (왜)
 
 - 명세의 selectedness setting algorithm 이 첫 선택지를 고르는 조건은? `size=3` 이면 왜 안 도나?
 - 서버가 「사용자가 아무것도 안 골랐다」를 알려면 마크업을 어떻게 해야 하나?
 
-### 6. `option` 의 값과 이름 (왜)
+6. `option` 의 값과 이름 (왜)
 
 - `value` 가 없는 `option` 의 값은 명세상 무엇이고, 공백은 어떻게 되나?
 - `label` 속성은 값과 트리 이름 중 무엇을 바꾸나?
 
-### 7. `textarea` 의 값이 사는 자리 (왜)
+7. `textarea` 의 값이 사는 자리 (왜)
 
 - 원 값 · API 값 · 값은 각각 어디에 쓰이고 줄바꿈이 어떻게 다른가?
 - 자식 텍스트를 바꿨을 때 `.value` 가 따라오는 조건은?
 - 첫 줄바꿈이 파서에서 사라지는데 직렬화가 되살리지 않으면 무슨 일이 생기나?
 
-### 8. `datalist` 의 두 문장 (경계)
+8. `datalist` 의 두 문장 (경계)
 
 - `datalist` 조상을 가진 칸에 걸린 명세 문장 둘은? 이 버전은 각각 지켰나?
 - `datalist` 로 입력을 제한할 수 있나? 제한이 필요하면?
 
-### 9. 명세·구현·관찰 가르기 (경계)
+9. 명세·구현·관찰 가르기 (경계)
 
 - 이 주제에서 명세와 달라진 항목은 몇 개이고 어디인가?
 - 「단일 `select` 를 `combobox` → `MenuListPopup` 으로 찍는다」는 어느 층인가?
 
-### 10. 이 실험이 못 보는 것 (경계)
+10. 이 실험이 못 보는 것 (경계)
 
 - 선택 창·자동완성 줄을 이 실험이 못 보는 이유는?
 - `wrap="hard"` 의 결과를 이 실험이 싣지 않은 이유는?
 
-### 11. 정본 경계 긋기 (연결)
+11. 정본 경계 긋기 (연결)
 
 - 「안 실린다」를 증명하는 격자 방식 · 첫 줄바꿈을 파서가 지우는 것의 정본은?
 - 필수 `select` 의 빈 선택지 · `textarea` 의 `maxlength` 는 어디서 다루나?

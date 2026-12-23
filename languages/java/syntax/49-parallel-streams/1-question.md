@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 어떤 소스가 잘 갈리는가 (예측)
+1. 어떤 소스가 잘 갈리는가 (예측)
 
 ```java
 new ArrayList<>(...).spliterator()        // 원소 1024개
@@ -20,7 +20,7 @@ Stream.iterate(1, i -> i + 1).spliterator()
 - `LinkedList` 는 `SIZED` 가 붙어 있는데도 왜 잘 안 갈리는가?
 - 무한 스트림의 `estimateSize()` 는 무엇인가?
 
-### 2. 병렬이 이득인 경우와 손해인 경우 (예측)
+2. 병렬이 이득인 경우와 손해인 경우 (예측)
 
 다음 여섯 가지에서 **병렬 / 순차** 배수의 부호(1보다 큰가 작은가)를 예측하라.
 
@@ -39,7 +39,7 @@ Stream.iterate(1, i -> i + 1).spliterator()
 - 판단 기준이 "원소 수"가 아니라면 무엇인가?
 - 이 수치들을 다른 머신에서 그대로 믿어도 되는가?
 
-### 3. 누가 실행하는가 (예측)
+3. 누가 실행하는가 (예측)
 
 ```java
 IntStream.range(0, 1000).forEach(i -> 스레드이름기록());            // (A)
@@ -51,7 +51,7 @@ IntStream.range(0, 1000).parallel().forEach(i -> 스레드이름기록());  // (
 - `ForkJoinPool.getCommonPoolParallelism()` 은 코어 수와 같은가?
 - 호출한 스레드(`main`)도 일을 하는가?
 
-### 4. 공용 풀을 공유한다는 것 (예측)
+4. 공용 풀을 공유한다는 것 (예측)
 
 - 병렬 스트림 둘이 동시에 돌면 무슨 일이 생기는가?
 - 다른 스레드가 공용 풀을 쓰는 중일 때 내 작업 시간은 얼마나 달라지는가?
@@ -59,7 +59,7 @@ IntStream.range(0, 1000).parallel().forEach(i -> 스레드이름기록());  // (
 - 병렬 스트림 안에서 블로킹 I/O 를 하면 무엇이 막히는가?
 - 전용 풀을 쓰려면 어떻게 하며, 그 동작은 계약인가?
 
-### 5. `ArrayList` 에 `forEach` 로 `add` 하면 (예측)
+5. `ArrayList` 에 `forEach` 로 `add` 하면 (예측)
 
 ```java
 List<Integer> out = new ArrayList<>();
@@ -73,14 +73,14 @@ System.out.println(out.size());
 - `out` 에 `null` 이 들어갈 수 있는가, 왜인가?
 - 순차로 바꾸면 어떻게 되는가?
 
-### 6. 그 사고를 고치는 방법 (연결)
+6. 그 사고를 고치는 방법 (연결)
 
 - `collect(toList())` 로 바꾸면 결과가 맞는가?
 - `Collections.synchronizedList` 로 감싸면 무엇이 해결되고 무엇이 안 되는가?
 - `CopyOnWriteArrayList` 는 왜 이 자리에 부적절한가?
 - javadoc 의 어느 문장이 "바깥 상태를 고치지 마라"의 근거인가?
 
-### 7. `reduce` 가 병렬에서 다른 답을 내는 두 경우 (예측)
+7. `reduce` 가 병렬에서 다른 답을 내는 두 경우 (예측)
 
 ```java
 List<Integer> n = IntStream.rangeClosed(1, 10).boxed().toList();
@@ -97,7 +97,7 @@ n.parallelStream().reduce(100, Integer::sum);    // (D) 병렬
 - 예외나 경고가 나는가?
 - (B)를 여러 번 돌리면 같은 값이 나오는가, 그것이 왜 함정인가?
 
-### 8. 순서를 지키는 연산의 값 (예측)
+8. 순서를 지키는 연산의 값 (예측)
 
 1000만 개 `int[]` 병렬 파이프라인이다.
 
@@ -114,7 +114,7 @@ n.parallelStream().reduce(100, Integer::sum);    // (D) 병렬
 - (E)의 셋을 빠른 순서로 나열하라.
 - 병렬에서 **이득인** 순서 의존 연산도 있는가?
 
-### 9. `findFirst` 와 `findAny` (예측)
+9. `findFirst` 와 `findAny` (예측)
 
 ```java
 IntStream.range(0, 1000).boxed().toList()
@@ -127,7 +127,7 @@ IntStream.range(0, 1000).boxed().toList()
 - 어느 쪽이 더 싼가, 왜인가?
 - 이 차이가 순차 개발에서 안 드러나는 이유는 무엇인가?
 
-### 10. 병렬에서의 `Collectors` (예측)
+10. 병렬에서의 `Collectors` (예측)
 
 ```java
 Collectors.toList().characteristics()
@@ -143,7 +143,7 @@ Collectors.groupingByConcurrent(...).characteristics()
 - `groupingByConcurrent` 는 무엇을 얻고 무엇을 잃는가?
 - javadoc 은 `toMap` 의 병렬 비용을 뭐라고 적고 있는가?
 
-### 11. 병렬에서 중복 키가 나면 (예측)
+11. 병렬에서 중복 키가 나면 (예측)
 
 ```java
 IntStream.range(0, 200_000).boxed().toList()
@@ -155,7 +155,7 @@ IntStream.range(0, 200_000).boxed().toList()
 - 예외가 한 번 더 감싸지는 경우가 있는가?
 - 그래서 병렬에서 난 예외를 어떻게 진단해야 하는가?
 
-### 12. `.parallel()` 을 어디에 붙이는가 (경계)
+12. `.parallel()` 을 어디에 붙이는가 (경계)
 
 ```java
 IntStream.range(0, 2000)
@@ -169,14 +169,14 @@ IntStream.range(0, 2000)
 - `parallel()` 뒤에 `sequential()` 을 부르면 어떻게 되는가?
 - 이것이 왜 위험한가?
 
-### 13. 17·21·25 에서 무엇이 갈렸나 (경계)
+13. 17·21·25 에서 무엇이 갈렸나 (경계)
 
 - 소스별 분할 특성 중 버전에 따라 달라진 것이 있는가?
 - 어느 소스에서 무엇이 달랐는가?
 - 수집기 특성은 어땠는가?
 - 그래서 `estimateSize()` 를 코드에서 써도 되는가?
 
-### 14. 이 코드에 `.parallel()` 을 붙일 것인가 (연결)
+14. 이 코드에 `.parallel()` 을 붙일 것인가 (연결)
 
 각각 판단하고 이유를 한 줄로 적어라.
 

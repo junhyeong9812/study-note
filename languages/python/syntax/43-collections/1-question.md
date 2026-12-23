@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. ★★★ 새 `defaultdict` 에 조회 여덟 가지 (예측)
+1. ★★★ 새 `defaultdict` 에 조회 여덟 가지 (예측)
 
 ```python
 # e43_lookup.py
@@ -56,7 +56,7 @@ except KeyError as exc:
     print("n['z'] ->", type(exc).__name__ + ":", exc)
 ```
 
-### 2. ★★★ 이웃의 이웃을 세는 순회 (예측)
+2. ★★★ 이웃의 이웃을 세는 순회 (예측)
 
 ```python
 # e43_iterate.py
@@ -76,7 +76,7 @@ except RuntimeError as exc:
 print("[3] 순회 뒤 키 :", list(follows))
 ```
 
-### 3. ★★ `Counter` 의 빼기·음수·동률 (예측)
+3. ★★ `Counter` 의 빼기·음수·동률 (예측)
 
 ```python
 # e43_counter.py
@@ -109,7 +109,7 @@ print("  Counter(a=1) == Counter(a=1, b=0) :", Counter(a=1) == Counter(a=1, b=0)
 print("  {'a': 1} == {'a': 1, 'b': 0}      :", {"a": 1} == {"a": 1, "b": 0})
 ```
 
-### 4. ★★ `dict` 와 `OrderedDict` 에 같은 probe (예측)
+4. ★★ `dict` 와 `OrderedDict` 에 같은 probe (예측)
 
 ```python
 # e43_ordered.py
@@ -143,7 +143,7 @@ for label, fn in PROBES:
 print("갈린 칸 %d / %d" % (split, len(PROBES)))
 ```
 
-### 5. ★★ 겹쳐 본 두 설정 (예측)
+5. ★★ 겹쳐 본 두 설정 (예측)
 
 ```python
 # e43_chainmap.py
@@ -170,7 +170,7 @@ defaults["font"] = "mono"
 print("[6] defaults 에 넣은 뒤 cm['font'] :", cm["font"])
 ```
 
-### 6. ★★ 길이가 묶인 덱 (예측)
+6. ★★ 길이가 묶인 덱 (예측)
 
 ```python
 # e43_deque.py
@@ -197,22 +197,22 @@ except TypeError as exc:
     print("[8] d[1:2] ->", type(exc).__name__ + ":", exc)
 ```
 
-### 7. ★★ 격자에 factory 호출 수 열이 따로 있는 이유 (왜)
+7. ★★ 격자에 factory 호출 수 열이 따로 있는 이유 (왜)
 
 * 1번 격자가 `len` 전→후 말고 **factory 호출 수**를 따로 찍는 이유는? 그 열이 없으면 **무엇을 잘못 읽을 수 있나**?
 * 그 열로 확인되는 **문서 문장**은 무엇인가?
 
-### 8. ★★ 보장인가 관찰인가 (경계)
+8. ★★ 보장인가 관찰인가 (경계)
 
 * `Counter("bca" * 2).most_common()` 의 동률 순서는 **문서가 보장하는 것**인가, **이 버전에서 그랬을 뿐**인가? 근거 문장은?
 * 「`deque` 는 `list` 보다 빠르다」 — 이 문서가 **말할 수 있는 것과 없는 것**을 갈라라.
 
-### 9. 층 가르기 (경계)
+9. 층 가르기 (경계)
 
 * 「`defaultdict` 는 `__getitem__` 에서만 factory 를 부른다」·「`ChainMap` 이 지우기에 실패할 때의 문구」·「`Counter` 끼리의 `==` 가 값이 0 인 원소를 다루는 방식」 —
   각각 **라이브러리 보장 · CPython 구현** 중 어디인가? 셋째는 **몇 판부터**인가?
 
-### 10. 이웃 주제와의 경계 (연결)
+10. 이웃 주제와의 경계 (연결)
 
 * ★ [12번](../12-dict-and-key-requirements/2-summary.md) 동작 6 이 이미 보인 것과 이 주제의 1번이 **새로 보인 것**을 갈라라.
 * ★ `move_to_end` 는 [자료구조 10번 LRU 캐시](../../../../cs/data-structure/10-lru-cache/2-summary.md)의 **어느 동작**에 해당하나? 그 편이 직접 만든 구조는 무엇이고, `OrderedDict` 는 그중 무엇을 대신하나?

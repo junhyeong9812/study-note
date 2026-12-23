@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 한 동기 블록의 변경 다섯 번 (예측)
+1. 한 동기 블록의 변경 다섯 번 (예측)
 
 ```js
 // wa36b-37-q1.js
@@ -19,7 +19,7 @@ host.setAttribute("data-k", "1"); host.append(i()); host.setAttribute("data-k", 
 
 - 순서 · 콜백 수 · 레코드 수는?
 
-### 2. `then` 을 거는 자리 셋 (예측)
+2. `then` 을 거는 자리 셋 (예측)
 
 ```js
 // wa36b-37-q2.js
@@ -32,7 +32,7 @@ host.setAttribute("data-k", "1"); host.append(i()); host.setAttribute("data-k", 
 
 - 판마다 `then` 과 MO 콜백의 순서는?
 
-### 3. 옵션과 변경의 짝 넷 (예측)
+3. 옵션과 변경의 짝 넷 (예측)
 
 ```js
 // wa36b-37-q3.js
@@ -47,11 +47,11 @@ host.setAttribute("data-k", "1"); host.append(i()); host.setAttribute("data-k", 
 
 - (가)\~(라) 각각 레코드가 오나?
 
-### 4. 옵션을 어디까지 빼도 되나 (경계)
+4. 옵션을 어디까지 빼도 되나 (경계)
 
 - `observe(host)` · `observe(host, {})` · `observe(host, { subtree: true })` 는 각각 무엇을 하나? `{ attributeOldValue: true }` 만 준 것과 `{ attributes: false, attributeOldValue: true }` 는 왜 다르게 끝나나?
 
-### 5. 콜백이 오기 전에 큐를 건드리면 (예측)
+5. 콜백이 오기 전에 큐를 건드리면 (예측)
 
 ```js
 // wa36b-37-q5.js
@@ -63,7 +63,7 @@ host.setAttribute("data-k", "1"); host.append(i()); host.setAttribute("data-k", 
 
 - (가)\~(다) 각각은?
 
-### 6. 대입 한 번 · 이동 한 번의 레코드 (예측)
+6. 대입 한 번 · 이동 한 번의 레코드 (예측)
 
 ```js
 // wa36b-37-q6.js
@@ -78,7 +78,7 @@ a.append(i(), i(), i());                         // (다)
 
 - (가)\~(라) 각각 레코드 몇 개 · 무엇을 담나?
 
-### 7. 남의 스크립트가 넣은 `.ad` (예측)
+7. 남의 스크립트가 넣은 `.ad` (예측)
 
 ```js
 // wa36b-37-q7.js
@@ -93,15 +93,15 @@ const 셋 = div(".ad", "③"); slot.append(셋); 셋.remove();
 
 - (가)\~(다) 각각 몇 개 · 어느 것?
 
-### 8. 알림 마이크로태스크를 거는 규칙 (왜)
+8. 알림 마이크로태스크를 거는 규칙 (왜)
 
 - DOM 명세의 「queue a mutation observer microtask」는 **이미 걸려 있을 때** 무엇을 하나? 그 규칙이 문항 1 의 콜백 수와 문항 2 (다)의 순서를 어떻게 정하나?
 
-### 9. 옛 Mutation events 와 무엇이 다른가 (경계)
+9. 옛 Mutation events 와 무엇이 다른가 (경계)
 
 - 변경마다 **그 자리에서 동기로** 알리는 방식과 비교해 MO 가 얻는 것과 잃는 것은 각각 무엇인가(문항 1 · 5 의 결과로)?
 
-### 10. 다른 주제와 잇기 (연결)
+10. 다른 주제와 잇기 (연결)
 
 - [03번 주제](../03-node-creation-insertion-removal/1-question.md)의 「삽입이 곧 이동」은 MO 에게 몇 개의 사건으로 보이나 — 문항 6 의 어느 줄이 근거인가?
 - [05번 주제](../05-documentfragment-and-template/1-question.md)의 「조각 한 번 = 레코드 1개」와 문항 6 의 (나)는 같은 성질의 어느 두 얼굴인가?

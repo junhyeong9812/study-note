@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 스크롤을 세 번 움직이면 (예측)
+1. 스크롤을 세 번 움직이면 (예측)
 
 ```html
 <div id="head" style="height: 500px"></div>
@@ -28,7 +28,7 @@ t.scrollTop = 50;     // 자기 안쪽을 민다
 - 마지막 단계에서 **아무 칸도 안 변하는 이유**는 무엇인가?
 - `rect.top + scrollY` 는 무엇인가? `offsetTop` 인가?
 
-### 2. 중간 요소의 `position` 만 바꾸면 (예측)
+2. 중간 요소의 `position` 만 바꾸면 (예측)
 
 ```html
 <div id="a" style="margin-top:60px; padding:10px">
@@ -49,7 +49,7 @@ c.offsetTop      //  ?
 - `static` 일 때 `offsetParent` 는 무엇이 되는가? 왜인가?
 - 이 실험이 말하는 「`offsetTop` 을 쓰기 전에 반드시 할 일」은 무엇인가?
 
-### 3. `offsetParent` 가 `null` 이 되는 자리 (경계)
+3. `offsetParent` 가 `null` 이 되는 자리 (경계)
 
 ```js
 c.style.position = 'fixed';        c.offsetParent  c.offsetTop  //  ?
@@ -63,7 +63,7 @@ document.documentElement.offsetParent                            //  ?
 - **`offsetParent` 가 `null` 인데 `offsetTop` 에 값이 있는 줄**이 있는가? 그 값은 무엇 기준인가?
 - `body` 가 `null` 이라는 사실이 **어떤 반복문을 성립시키는가**?
 
-### 4. 세 계열이 각각 어느 칸을 재나 (예측)
+4. 세 계열이 각각 어느 칸을 재나 (예측)
 
 ```html
 <div class="box">내용 200x60 · padding 10 · border 5</div>
@@ -79,7 +79,7 @@ el.offsetWidth  el.clientWidth  el.scrollWidth  el.getBoundingClientRect().width
 - **마진은 어느 값에 들어 있는가**?
 - `scrollWidth` 와 `clientWidth` 가 같아지는 경우는 언제인가?
 
-### 5. 같은 상자를 잰 두 수의 눈금 (경계)
+5. 같은 상자를 잰 두 수의 눈금 (경계)
 
 ```css
 #frac { width: 100.6px; height: 40.4px; padding: 3.3px; border: 2.2px; margin-top: 8.6px }
@@ -94,7 +94,7 @@ frac.offsetTop     frac.getBoundingClientRect().top
 - **왜 한쪽만 소수인가**? 명세가 정한 것인가?
 - 두 계열을 섞어서 간격을 구하면 무엇이 생기는가?
 
-### 6. `transform` 을 주면 (예측)
+6. `transform` 을 주면 (예측)
 
 ```css
 #tr  { transform: scale(2) }
@@ -110,7 +110,7 @@ rot.offsetWidth   rot.getBoundingClientRect().width
 - **어느 계열이 변환을 반영하는가**? 왜 그쪽만인가?
 - 45도 돌린 상자의 `rect.width` 는 **무엇을 잰 값**인가? 폭과 높이가 같아지는 이유는?
 
-### 7. 상자가 하나가 아닌 것 (경계)
+7. 상자가 하나가 아닌 것 (경계)
 
 ```js
 줄을넘긴span.getClientRects().length          //  ?
@@ -126,7 +126,7 @@ el.getBoundingClientRect().left               //  ?
 - `getBoundingClientRect()` 가 조각이 여럿일 때 돌려주는 것은 무엇인가?
 - **돌려받은 객체는 라이브인가 스냅숏인가**? [08번 주제](../08-getcomputedstyle/2-summary.md)의 계산값 객체와 견주면?
 
-### 8. `display: none` 과 트리 밖 (경계)
+8. `display: none` 과 트리 밖 (경계)
 
 ```js
 getComputedStyle(숨긴요소).width   //  08번에서 확인한 것
@@ -139,7 +139,7 @@ getComputedStyle(숨긴요소).width   //  08번에서 확인한 것
 - [08번 주제](../08-getcomputedstyle/2-summary.md)에서 `display: none` 과 트리 밖은 **답이 달라졌다.** 여기서는 어떤가?
 - 그 차이를 한 문장으로 설명하라.
 
-### 9. 읽은 좌표를 도로 넣어 보면 (예측)
+9. 읽은 좌표를 도로 넣어 보면 (예측)
 
 ```js
 const r = t.getBoundingClientRect();
@@ -154,14 +154,14 @@ document.elementFromPoint(누적x, y);                                      //  
 - 뷰포트 밖으로 나간 점을 물으면 무엇이 오는가?
 - 이 창이 앞의 세 창과 **무엇이 다른가**?
 
-### 10. 왜 창 ④ 가 이것인가 (왜)
+10. 왜 창 ④ 가 이것인가 (왜)
 
 - [08번 주제](../08-getcomputedstyle/2-summary.md)의 창 ④ 는 무엇이었나? 이 주제와 어떤 관계인가?
 - 창 ① (`--dump-dom`)은 이 주제에서 무엇을 보여 주는가?
 - 이 주제에서 **해당 없는 확인 방법**은 무엇이고 왜인가?
 - 「읽기만 하는 창」의 한계를 한 문장으로 적어라.
 
-### 11. 좌표를 옮기려면 (연결)
+11. 좌표를 옮기려면 (연결)
 
 - 뷰포트 좌표를 문서 좌표로 바꾸는 식을 적어라.
 - 그 식이 **성립하지 않는 경우**는 언제인가?

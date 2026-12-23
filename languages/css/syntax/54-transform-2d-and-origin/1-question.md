@@ -4,7 +4,7 @@
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
 
-### 1. 형제는 따라 움직이는가 (예측)
+1. 형제는 따라 움직이는가 (예측)
 
 ```css
 b { display: inline-block; width: 80px; height: 40px; }
@@ -16,7 +16,7 @@ b { display: inline-block; width: 80px; height: 40px; }
 - 두 값이 다른 이유를 파이프라인 단계로 설명할 수 있는가?
 - 변환으로 상자가 오른쪽 밖으로 나가면 문서에 가로 스크롤바가 생기는가?
 
-### 2. 두 상자는 어디에 놓이는가 (예측)
+2. 두 상자는 어디에 놓이는가 (예측)
 
 ```css
 b { position: absolute; left: 100px; top: 100px; width: 80px; height: 40px; }
@@ -30,7 +30,7 @@ b { position: absolute; left: 100px; top: 100px; width: 80px; height: 40px; }
 - 크기만 봐서는 왜 둘을 구분할 수 없는가?
 - 시계 바늘처럼 「가운데를 축으로 뻗어 나가는」 모양을 만들려면 어느 순서를 쓰는가?
 
-### 3. 압정을 옮기면 (예측)
+3. 압정을 옮기면 (예측)
 
 ```css
 b { position: absolute; left: 100px; top: 100px; width: 80px; height: 40px;
@@ -43,7 +43,7 @@ b { position: absolute; left: 100px; top: 100px; width: 80px; height: 40px;
 - 세 경우의 `rect` **크기**는 같은가 다른가?
 - `transform-origin: top right` 를 200×80 상자에 주면 계산값은 무엇으로 나오는가?
 
-### 4. 선언 순서를 거꾸로 쓰면 (예측)
+4. 선언 순서를 거꾸로 쓰면 (예측)
 
 ```css
 .p1 { translate: 100px; rotate: 45deg; }
@@ -58,7 +58,7 @@ b { position: absolute; left: 100px; top: 100px; width: 80px; height: 40px;
 - `.p3` 의 `getComputedStyle(el).transform` 은 무엇을 돌려주는가?
 - 명세가 정한 네 항의 합성 순서를 적을 수 있는가?
 
-### 5. `%` 는 무엇의 절반인가 (경계)
+5. `%` 는 무엇의 절반인가 (경계)
 
 ```css
 .outer  { width: 500px; }
@@ -71,7 +71,7 @@ b { width: 80px; transform: translateX(50%); }   /* 둘 안에 하나씩 */
 - `position: absolute; left: 50%; transform: translateX(-50%)` 가 가운데 정렬이 되는 이유를 두 기준으로 설명할 수 있는가?
 - 이 「기준이 무엇인가」의 정본은 어느 주제인가?
 
-### 6. 왜 `<span>` 은 안 움직이는가 (경계)
+6. 왜 `<span>` 은 안 움직이는가 (경계)
 
 ```css
 span { transform: translateX(60px) scale(2); }
@@ -83,7 +83,7 @@ span { transform: translateX(60px) scale(2); }
 - `display: inline-block` 으로 바꾸면 어떻게 되는가?
 - 같은 인라인인데 `<img>` 는 왜 움직이는가?
 
-### 7. `transform` 하나에 딸려 오는 것 (연결)
+7. `transform` 하나에 딸려 오는 것 (연결)
 
 ```css
 .wrap { transform: translateZ(0); }
@@ -95,7 +95,7 @@ span { transform: translateX(60px) scale(2); }
 - `.wrap` 안에 `float` 자식이 있을 때 `.wrap` 의 높이는 어떻게 되는가?
 - 세 가지(쌓임 맥락·포함 블록·BFC)가 같은 축이 아니라는 것을 어떻게 확인했는가?
 
-### 8. 계산값에서 각도를 읽을 수 있는가 (왜)
+8. 계산값에서 각도를 읽을 수 있는가 (왜)
 
 ```css
 .a { transform: rotate(30deg); }
@@ -108,7 +108,7 @@ span { transform: translateX(60px) scale(2); }
 - `.b` 의 계산값에서 「`rotate(30deg)` 를 썼다」를 되읽을 수 있는가?
 - JS 로 현재 각도를 알아야 한다면 무엇을 쓰는 편이 나은가?
 
-### 9. 이 호버는 왜 이동을 잃는가 (경계)
+9. 이 호버는 왜 이동을 잃는가 (경계)
 
 ```css
 .a       { transform: translateX(50px); }
@@ -120,7 +120,7 @@ span { transform: translateX(60px) scale(2); }
 - 이동을 유지하면서 회전만 더하는 방법 두 가지를 들 수 있는가?
 - 애니메이션에서 이 문제가 특히 자주 나는 이유는 무엇인가?
 
-### 10. 다른 주제와 잇기 (연결)
+10. 다른 주제와 잇기 (연결)
 
 - 같은 이동을 `left` 로 만들 때와 `transform` 으로 만들 때 무엇이 다른가, 정본은 어느 주제인가?
 - 애니메이션에서 회전과 이동을 따로 제어하고 싶다면 무엇을 쓰는가?

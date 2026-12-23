@@ -5,7 +5,7 @@
 <!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
      유형 태그: (예측) / (왜) / (경계) / (연결) -->
 
-### 1. 자리 아홉 × `noImplicitAny` (예측)
+1. 자리 아홉 × `noImplicitAny` (예측)
 
 ```ts
 // ia42a.ts
@@ -73,11 +73,11 @@ export {};
 - 칸마다 `{ "compilerOptions": { "strict": true, "noImplicitAny": 켬/끔, "target": "es2022", "noEmit": true } }` 로 던진다. 켬에서 진단이 나는 probe는 어느 것이고 코드는 무엇인가? 끔에서는?
 - 7.0.2 와 5.9.3 의 답이 다른 probe가 있는가?
 
-### 2. 빈 배열 probe의 설정 셋 (예측)
+2. 빈 배열 probe의 설정 셋 (예측)
 
 - 1번의 `ia42f.ts` 를 `--noImplicitAny false`(나머지 `strict` 는 켬) · `--noImplicitAny false --strictNullChecks false` · `--strict false` 로 7.0.2 에 던지면 각각 무엇이 나는가?
 
-### 3. `JSON.parse` 를 받는 꼴 셋 (예측)
+3. `JSON.parse` 를 받는 꼴 셋 (예측)
 
 ```ts
 // json42a.ts
@@ -109,7 +109,7 @@ export {};
 - 셋을 `tsc --noEmit -t es2022` 로 하나씩 던지면 각각 무엇이 나는가?
 - `json42a.ts` 와 `json42c.ts` 를 방출해 `node` 로 돌리면 각각 무엇을 찍는가?
 
-### 4. 좁히는 꼴 넷 × 던지는 값 다섯 (예측)
+4. 좁히는 꼴 넷 × 던지는 값 다섯 (예측)
 
 ```ts
 // catch42.ts
@@ -163,7 +163,7 @@ export {};
 - 이 파일은 두 버전에서 타입 검사를 통과하는가?
 - 방출해 `node` 로 돌리면 다섯 행 × 네 열에 무엇이 찍히는가? 특히 `"m"` 행과 `null` 행의 `as Error` 칸, `vm realm Error` 행의 `instanceof` 칸은?
 
-### 5. 오류 값이 들어오는 자리 여섯 (예측)
+5. 오류 값이 들어오는 자리 여섯 (예측)
 
 ```ts
 // reason42.ts
@@ -179,23 +179,23 @@ export {};
 
 - `--strict --useUnknownInCatchVariables` 를 켬/끔으로 세 판(7.0.2 · 5.9.3 · 4.9.5)에 던지면 어느 행에서 무엇이 나는가? 판에 따라 달라지는 칸이 있는가?
 
-### 6. `let v;` 두 probe (왜)
+6. `let v;` 두 probe (왜)
 
 - 1번의 `ia42d.ts` 와 `ia42e.ts` 는 둘 다 `let v;` 로 시작한다. 켬에서 한쪽만 진단이 나는 까닭은 무엇인가?
 
-### 7. `noImplicitAny` 가 `JSON.parse` 를 못 보는 까닭 (왜)
+7. `noImplicitAny` 가 `JSON.parse` 를 못 보는 까닭 (왜)
 
 - 3번의 `json42a.ts` 는 켬에서도 진단 0줄인데 `node` 에서 터진다. `noImplicitAny` 가 이 `any` 를 잡지 못하는 까닭은 무엇이고, 한 단어로 막는 수는 무엇인가?
 
-### 8. `e as Error` 가 방출물에서 (경계)
+8. `e as Error` 가 방출물에서 (경계)
 
 - 4번의 `viaAs` 는 방출물에서 어떤 모양이 되는가? 그것이 `"m"` 을 던졌을 때의 출력과 어떻게 이어지는가?
 
-### 9. `catch` 변수에 적을 수 있는 주석 (경계)
+9. `catch` 변수에 적을 수 있는 주석 (경계)
 
 - `catch (e: Error)` 로 적으면 무엇이 나는가? 적을 수 있는 주석은 무엇인가? `Promise` 의 `.catch((r) => …)` 에서 `r` 의 보호를 받으려면 어떻게 하는가?
 
-### 10. 39 · JS 32 와 잇기 (연결)
+10. 39 · JS 32 와 잇기 (연결)
 
 - 39편 2절의 `pr39h` 는 이 주제의 어느 절이 넓힌 것인가?
 - 4번의 `vm realm Error` 행의 `instanceof` 칸은 JS 32편의 어느 사실이 TS 에 나타난 것인가?

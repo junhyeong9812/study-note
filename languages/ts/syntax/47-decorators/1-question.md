@@ -1,5 +1,14 @@
 # ts/syntax/47 — 데코레이터 — 질문
 
+## 질문
+
+<!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
+     유형 태그: (예측) / (왜) / (경계) / (연결) -->
+
+1. 자리 일곱 × 두 판 × 판 셋 (예측)
+
+격자의 칸마다 앞에 붙는 파일:
+
 ```ts
 // show47.ts
 // 격자의 칸마다 앞에 붙는 데코레이터 -- 받은 인자를 그대로 적는다(두 판 어느 쪽 시그니처로도 불릴 수 있게 느슨하게)
@@ -11,13 +20,6 @@ function show(label: string) {
     };
 }
 ```
-
-## 질문
-
-<!-- 형식: 질문 하나 = "?" 하나 = 한 줄.
-     유형 태그: (예측) / (왜) / (경계) / (연결) -->
-
-### 1. 자리 일곱 × 두 판 × 판 셋 (예측)
 
 - 아래 격자에서 칸마다 `show` 가 받는 인자 수와 둘째 인자는 무엇인가? 진단과 방출 도우미는? 4.9.5 의 「표준」 줄은 무엇이 나는가?
 
@@ -72,7 +74,7 @@ echo
 echo "표준과 레거시가 갈린 칸 $split_mode / $nm · 그중 node 로그까지 갈린 칸 $split_log / $nm · 한 판(모드)에서 세 판이 갈린 줄 $split_ver / $nv · 칸에 나온 방출 도우미 <$k>"
 ```
 
-### 2. 레거시 모양 둘을 두 판에 (예측)
+2. 레거시 모양 둘을 두 판에 (예측)
 
 - 아래를 `experimentalDecorators` 없이 / 있이 방출해 `node run47.cjs` 로 돌리면 각각 무엇이 찍히고 진단은 무엇인가?
 
@@ -100,7 +102,7 @@ class B {
 console.log("n() returned", new B().n());
 ```
 
-### 3. 평가와 적용 (예측)
+3. 평가와 적용 (예측)
 
 - 아래를 두 판으로 방출해 돌리면 `evaluate`·`apply` 줄은 어떤 순서로 나오는가?
 
@@ -123,7 +125,7 @@ console.log("-- new A()");
 new A();
 ```
 
-### 4. 메타데이터 두 길 (예측)
+4. 메타데이터 두 길 (예측)
 
 - 첫 파일을 레거시 + `--emitDecoratorMetadata` 로, 둘째·셋째를 표준 판(`--lib es2022,esnext.decorators,dom`)으로 방출해 node 18 · 20 에서 돌리면 각각 무엇이 찍히는가?
 
@@ -169,7 +171,7 @@ console.log("typeof Symbol.metadata:", typeof Symbol.metadata);
 console.log((Svc as any)[Symbol.metadata]);
 ```
 
-### 5. 엔진 셋과 `-t esnext` (예측)
+5. 엔진 셋과 `-t esnext` (예측)
 
 - 아래 `.js` 를 node 18 · 20 의 `--check` 로, 같은 문법을 Chrome 151 에서 간접 `eval` 로 던지면? 그리고 `.ts` 를 `-t esnext` 로 방출한 것을 `node --check` 하면?
 
@@ -192,7 +194,7 @@ function d(value: unknown, context: ClassDecoratorContext) {
 class A {}
 ```
 
-### 6. 필드 초기화 세 설정 (예측)
+6. 필드 초기화 세 설정 (예측)
 
 - 아래를 `-t es2022` · `-t es2022 --useDefineForClassFields false` · `-t es2021` 로 방출해 돌리면 줄 순서와 `n` 은 설정마다 같은가?
 
@@ -220,23 +222,64 @@ console.log("-- second");
 console.log("n =", new P().n);
 ```
 
-### 7. 표준 판의 매개변수 자리 (왜)
+7. 표준 판의 매개변수 자리 (왜)
 
 - 표준 판으로 `m(@p x: number)` 를 방출하면 방출물과 `node` 출력에서 그 데코레이터는 어떻게 되나? 진단 창만 보고 멈추면 왜 부족한가?
 
-### 8. 시그니처 검사가 보는 것 (왜)
+8. 시그니처 검사가 보는 것 (왜)
+
+이 질문이 가리키는 2번의 코드다.
+
+```ts
+// sig47.ts
+// 레거시 모양 (target, key, descriptor) 으로 쓴 데코레이터 둘 -- 하나는 느슨하게, 하나는 타입을 다 적어서
+function logKey(target: any, key?: any): void {
+    console.log("logKey got key:", String(key));
+}
+function wrap(target: any, key: string, d: PropertyDescriptor): void {
+    const orig = d.value;
+    d.value = function (this: unknown, ...a: unknown[]) {
+        console.log("wrapped call:", key);
+        return orig.apply(this, a);
+    };
+}
+class A {
+    @logKey m() {}
+}
+class B {
+    @wrap n() {
+        return 1;
+    }
+}
+console.log("n() returned", new B().n());
+```
 
 - 2번의 두 데코레이터에 대해 TS 가 시그니처에서 검사하는 것은 무엇이고, 그것이 두 함수를 어떻게 가르나?
 
-### 9. `reflect-metadata` 없이 (경계)
+9. `reflect-metadata` 없이 (경계)
+
+이 질문이 가리키는 4번의 코드다.
+
+```ts
+// meta47a.ts
+// 레거시 + emitDecoratorMetadata -- 방출물이 무엇을 부르나, 그리고 읽으려 하면
+function mark(...args: any[]): any {}
+class Svc {
+    @mark greet(name: string, n: number): boolean {
+        return true;
+    }
+}
+console.log("typeof Reflect.metadata:", typeof (Reflect as any).metadata);
+console.log((Reflect as any).getMetadata("design:paramtypes", Svc.prototype, "greet"));
+```
 
 - 4번 첫 파일의 방출물에서 `__metadata` 도우미는 `Reflect.metadata` 가 없을 때 무엇을 하나? 그러면 라이브러리 없는 실패는 어디서 드러나나?
 
-### 10. 세 층 (경계)
+10. 세 층 (경계)
 
 - 「데코레이터는 stage 3 이라 어느 ES 판에도 없다」를 이 문서는 무엇으로 뒷받침하고 무엇으로는 뒷받침하지 못하나?
 
-### 11. 다른 갈래와 잇기 (연결)
+11. 다른 갈래와 잇기 (연결)
 
 - Python 의 `@` 와 Java·Kotlin 의 애너테이션 사이에서 TS 데코레이터는 어디에 서나? 레거시의 `emitDecoratorMetadata` 는 어느 쪽에 가까운가?
 
@@ -245,8 +288,6 @@ console.log("n =", new P().n);
 ★★ **47 은 32 에서 온다** — [**32번 주제**](../32-class-type-aspects/) 5절이 필드 선언의 「정의 대 대입」을 쟀다.
 「표준 데코레이터」는 **TS 5.0 이 구현한 판**(`experimentalDecorators` 없음)을 뜻한다 — JS 표준이라는 뜻이 아니다.
 실행 환경: `tsc` **7.0.2** · `node` **v18.19.1** · **v20.19.6** · Chrome **151**. 판 비교에는 이 머신의 다른 프로젝트에 깔린 **`tsc` 5.9.3 · 4.9.5** 를 **읽기만** 해서 썼다(환경변수 `TSC_OLD`·`TSC_49`). 방출물은 `run47.cjs` 로 돈다(예외는 이름·메시지만 찍는다).
-
-격자의 칸마다 앞에 붙는 파일:
 
 ## 복습 기록
 
