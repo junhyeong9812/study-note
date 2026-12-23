@@ -684,3 +684,158 @@
 | `rust-project-structures/08-auth-jwt/2-summary.md`:377 | 사실 | 고치면서 빠진 한정어 "흔히" 를 되살리고, 403 대신 404 를 쓰는 경우를 덧붙임 | RFC 9110 15.5.4절 "An origin server that wishes to "hide" the current existence of a forbidden target resource MAY instead respond with a status code of 404 (Not Found)." | 고침 |
 | `rust-project-structures/08-auth-jwt/2-summary.md`:320 | 사실 | 암호 구현 feature 를 "골라야 한다" → 고르지 않으면 `CryptoProvider` 를 직접 만들어 넣어야 한다는 길을 덧붙임 | `jwt:README.md` "If you select neither feature, you need to provide your own `CryptoProvider`." | 고침 |
 | `rust-systems/13-mmap/2-summary.md`:299 | 사실 | Windows 에서 접근 오류가 모두 `EXCEPTION_IN_PAGE_ERROR` 로 오는 듯한 문장 → 매핑된 뷰를 읽고 쓰다 난 I/O 오류로 한정 | Microsoft 문서 「Reading and Writing From a File View」 "To guard against exceptions due to input and output (I/O) errors …" | 고침 |
+
+## 묶음 06 (2026-12-24) — rust-testing-security 06 · 10 · 11 · 14 · 15
+
+기준 `origin/main` = `8f8ba0c5a` · 앞선 묶음의 끝 `7d6c86e9f` 위에 이었다. 검사기 기준 수(시작 전) 901 PASS / 0 FAIL.
+
+다섯 주제 모두 정답 코드를 rustc 1.92.0 으로 컴파일해 돌렸고, 글이 문자열로만 찍는 바깥 크레이트의 코드는 원본 꼴 그대로 지어 보았다(proptest 1.12.0 · argon2 0.5.3 과 0.6.0 · aes-gcm 0.10.3 과 0.11.1). 정답 코드의 본문과 주석은 고치지 않았다 — 돌린 결과가 주석과 다른 곳은 정리 글과 정답 풀이에 적었다.
+
+출처의 줄임 — `proptest:<경로>` 는 <https://github.com/proptest-rs/proptest/blob/main/> 아래 · `pwh:<경로>` 는 <https://github.com/RustCrypto/password-hashes/blob/master/> 아래 · `aeads:<경로>` 는 <https://github.com/RustCrypto/AEADs/blob/master/> 아래 · `owasp:<이름>` 은 <https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/> 아래의 파일이다.
+
+### rust-testing-security/06-proptest
+
+본 것: `2-summary.md` 408줄 · `1-question.md` 258줄 · `3-answer.md` 651줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:158 ~ 159 · 193 · 293 ~ 294 | 사실 | 「`% 4` 로 만들면 반복 구간이 자주 생긴다」 → 그것은 원본 주석의 의도이고, 이 LCG 에서는 `% 4` 의 값이 `2, 1, 0, 3` 차례로만 돌아 이웃한 값이 같은 적이 없다 · `count += 1` 줄도 실행되지 않는다 | 돌림 — 프로퍼티 6 의 데이터 100 개를 모두 찍어 이웃한 값이 같은 곳 0 · 시작 값은 0 이나 2. 논리 — 곱셈 상수는 4 로 나눈 나머지가 1, 덧셈 상수는 3 이라 아래 두 비트는 한 걸음에 3 씩 는다 | 고침 |
+| `3-answer.md`:77 ~ 79 · 642 | 질문정답 | 정답 5 와 풀이 요점이 「자주 생긴다」로만 적음 → 의도와 실제를 나눠 적음(정리 글과 맞춤) | 위와 같다 | 고침 |
+| `2-summary.md`:279 ~ 281 · 348 | 사실 | 「최소」인지 "확인 필요" → `minimal failing input` 은 proptest 의 말이지만 가장 작은 반례라는 뜻은 아니다 | 돌림(proptest 1.12.0) — `dedup` 을 심은 정렬의 길이 보존이 `minimal failing input: v = [81, 81]` 로, 저장 파일에는 `shrinks to v = [-10, -10]` 도 남음(`[0, 0]` 이 아니다) · `proptest:proptest/README.md` "the input is automatically reduced to a _minimal_ test case" | 고침 |
+| `2-summary.md`:313 ~ 314 | 사실 | (덧붙임) 넘침 검사를 끈 빌드에서도 `next_i32(i32::MIN, i32::MAX)` 는 멈춘다 — `range` 가 0 이 되어 `% range` 가 패닉 | 돌림 — 디버그 "attempt to subtract with overflow" · `rustc -O` "attempt to calculate the remainder with a divisor of zero" | 고침 |
+| `2-summary.md`:325 · 350 | 사실 | 쓰지 않는 `use` 의 "(원본에 근거 없음 — 추론)" → 돌린 결과와 린트 이름 | 돌림 — "warning: unused import: `std::fmt`" · "`#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default" | 고침 |
+| `2-summary.md`:345 | 사실 | 릴리스 빌드의 넘침 "(확인 필요)" → Reference 의 말 | <https://github.com/rust-lang/reference/blob/master/src/behavior-not-considered-unsafe.md> "When the programmer has enabled `debug_assert!` assertions … implementations must insert dynamic checks that `panic` on overflow. Other kinds of builds may result in `panics` or silently wrapped values on overflow, at the implementation's discretion." | 고침 |
+| `2-summary.md`:347 | 사실 | LCG 상수의 "(확인 필요)" → 같은 두 상수가 PCG 의 C 구현에 있다 | <https://github.com/imneme/pcg-c/blob/master/include/pcg_variants.h> `#define PCG_DEFAULT_MULTIPLIER_64  6364136223846793005ULL` · `#define PCG_DEFAULT_INCREMENT_64   1442695040888963407ULL` | 고침 |
+| `2-summary.md`:402 | 사실 | 낮은 비트의 "(확인 필요)" → 돌린 결과 | 돌림 — `% 2` 는 `0, 1` 번갈아 · `% 4` 는 `0, 3, 2, 1` 되풀이 · `(x >> 33) % 4` 는 되풀이 없음 | 고침 |
+| `2-summary.md`:403 | 사실 | 256 의 "(확인 필요)" → 성공한 입력 256 개 · 바꾸는 법 | `proptest:book/src/proptest/tutorial/config.md` "The default number of successful test cases that must execute for a test as a whole to pass is currently 256." · `proptest:proptest/src/test_runner/config.rs` `cases: 256,` | 고침 |
+| `2-summary.md`:404 | 사실 | `proptest-regressions` 의 "(확인 필요)" → 책의 말과 돌린 결과 | `proptest:book/src/proptest/failure-persistence.md` "it _persists_ that failing case in a file … rooted at `proptest-regressions`. Later runs of tests will replay those test cases before generating novel cases." · "It is recommended to check these files in to your source control" · 돌림(파일 생김) | 고침 |
+| `2-summary.md`:405 | 사실 | 「`prop_assert!` 가 shrinking 과 더 잘 맞는다」 → 효과는 같고 다른 것은 출력이다 | `proptest:proptest/src/sugar.rs` "Both panicking via `assert!` and returning a test case failure have the same effect as far as proptest is concerned; however, the Rust runtime implicitly prints every panic to stderr by default … which can make test failures unnecessarily noisy." · 돌림(`assert_eq!` 로도 줄어든 반례가 나오고 줄이는 동안 패닉 메시지가 여러 번 찍힘) | 고침 |
+| `2-summary.md`:406 | 사실 | 조합기의 "(확인 필요)" → 책의 세 절 | `proptest:book/src/proptest/tutorial/transforming-strategies.md` · `filtering.md` · `enums.md` 에 `prop_map` · `prop_filter` · `prop_oneof!` | 고침 |
+| `2-summary.md`:407 | 사실 | `quickcheck` 크레이트의 "(확인 필요)" → 두 README 의 말(「원조」는 그대로 확인 필요) | <https://github.com/BurntSushi/quickcheck/blob/master/README.md> "It should be the same strategy used in Koen Claessen's QuickCheck for Haskell" · `proptest:proptest/README.md` "Proptest is a property testing framework (i.e., the QuickCheck family)" | 고침 |
+| `2-summary.md`:408 | 사실 | 퍼징의 "(확인 필요)" → Rust Fuzz Book 의 정의와 두 도구 | <https://github.com/rust-fuzz/book/blob/master/src/introduction.md> "Fuzz testing is a software testing technique used to find security and stability issues by providing pseudo-random data as input to the software." · "**afl.rs** and **cargo-fuzz**" · <https://github.com/rust-fuzz/cargo-fuzz/blob/main/README.md> "A `cargo` subcommand for fuzzing with `libFuzzer`!" | 고침 |
+| `3-answer.md`:10 · 37 · 43 · 54 · 98 | 사실 | 「예상 (실행하지 않음 …)」 셋과 「거의 확실하다 (추론)」 → 돌린 결과(프로퍼티 4 는 `FAILED (iteration 0)` · `길이 변경: 25 -> 24`, 5 는 `FAILED (iteration 1)`) | 돌림 | 고침 |
+| `2-summary.md`:401 | 사실 | 곱셈 상수가 Knuth 의 MMIX 상수라는 말 — 책(TAOCP 2권)을 열지 못했다 | — | 확인하지 못함 |
+| `2-summary.md`:407 | 사실 | Haskell 의 QuickCheck 가 「원조」라는 말 — 1차 자료(논문)를 열지 못했다 | — | 확인하지 못함 |
+| `2-summary.md` 「어디서 틀리나」 | 구조 | 「이 LCG 로는 RLE 의 반복 경로가 검사되지 않는다」를 따로 한 절로 세우는 안 — 지금은 3번 절 안에 넣었다(제목을 더하지 않으려고) | 위 첫 줄 | 제안 |
+
+돌려서 맞은 것: 정답 코드 전체(일곱 줄 `OK (100 iterations)`) · 퀴즈 2 · 3 의 출력 · 「문법」 절의 `buggy_sort` 예(`FAILED (iteration 1)` · `길이 변경: [2, 1, 0, 3, 2] -> [0, 1, 2, 3]`) · `next_string(0)` 의 패닉 · 원본의 `proptest!` 꼴(`"[a-z]{0,100}"` · `prop::collection::vec(-100..100i32, 0..50)`)이 1.12.0 에서 그대로 지어진다. `proptest = "1.0"` 은 지금도 1.12.0 으로 풀린다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 14 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### rust-testing-security/10-password-hashing
+
+본 것: `2-summary.md` 319줄 · `1-question.md` 196줄 · `3-answer.md` 538줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:27 ~ 47 · `2-summary.md`:91 · 255 ~ 258 | 사실 | 퀴즈 2 의 셋째 줄 「틀린 비밀번호: false」 → 실제로는 `true` — 원본의 라운드 식은 256 라운드부터 비밀번호와 솔트에 상관없이 같은 해시를 낸다(1000 라운드면 `f7` 이 32번) | 돌림 — 정답 코드 그대로 「틀린 비밀번호:   true」 · 입력 18가지로 라운드 수를 바꿔 보면 128 까지는 서로 다르고 160 · 256 · 1000 · 100000 에서는 한 값 · 반복 10 이면 `"wrong"` 은 `false`. 논리 — 맨 아래 비트는 「자기 XOR 다음 칸 XOR 라운드 비트」로 움직이고 32칸 고리에서 이 식을 32번 되풀이하면 처음 값이 지워진다. 아래 k 비트가 모든 칸에서 같아지면 그 위의 비트도 같은 식을 따르므로 32 × 8 = 256 라운드 안에 모든 비트가 지워진다 | 고침 |
+| `3-answer.md` 퀴즈 2 의 제목 | 구조 | 제목 「`false` · `true` · `false` · `true`」 를 「`false` · `true` · `true` · `true`」 로 바꾸는 안 — 제목 줄이라 그대로 두고, 바로 아래에 실제 결과가 제목과 다르다고 적었다 | 위와 같다 | 제안 |
+| `1-question.md`:192 ~ 193 | 질문정답 | 실습의 확인 방법 「검증 결과가 올바른 비밀번호에만 `true` 인지」 → 올바른 비밀번호가 `true` 인지 보고, `"wrong"` 도 `true` 로 찍힌다는 것을 알림(번호 붙은 질문은 고치지 않았다) | 위와 같다 | 고침 |
+| `3-answer.md`:101 ~ 102 | 질문정답 | 정답 8 「보통 `false` 가 나온다」 → 제대로 된 해시라면 `false`, 이 예제의 1000 라운드에서는 `true` | 돌림 — 솔트 자리에 hex 가 아닌 글자 32개 · 해시 자리에 `f7…` 를 넣은 문자열이 `true` | 고침 |
+| `3-answer.md`:535 | 질문정답 | 풀이 요점에 돌린 결과 한 줄을 더함 | 위와 같다 | 고침 |
+| `2-summary.md`:178 ~ 179 · 271 | 낡음 | `argon2 = "0.5"` 의 호출 꼴에 「0.5 에서도 `OsRng` 는 `std` 기능이 있어야 한다 · 0.6.0 에서 꼴이 바뀌었다」를 더함 · 표의 "다른 버전은 확인 필요" → 0.6.0 에서 바뀜 | 돌림 — 0.5.3 에 기능 없이 지으면 E0432(`OsRng` 는 `getrandom` 기능 뒤) · `features = ["std"]` 면 통과 · 0.6.0 에 원본 꼴은 E0432(`SaltString`) · E0061(`hash_password` 는 인자 하나). `pwh:argon2/CHANGELOG.md` "## 0.6.0 (2026-08-27)" · "Bump `password-hash` to v0.6" · "Removed - `std` feature" · `pwh:argon2/src/lib.rs` 의 예 `use argon2::{password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash}, Argon2};` · `argon2.hash_password(password)?.to_string()` | 고침 |
+| `2-summary.md`:204 | 낡음 | (덧붙임) 2026-12 의 최신 판은 `argon2` 0.6.0 · `bcrypt` 0.19.3 | crates.io API 의 `max_stable_version`(2026-12-24) | 고침 |
+| `2-summary.md`:228 ~ 229 · 269 · `3-answer.md`:40 ~ 41 · 108 | 사실 | 시계 해상도의 "(확인 필요)" 넷 → 표준 문서의 말 · 뒤 8바이트는 늘 0 | `std:std/src/time.rs` "The precision of `SystemTime` can depend on the underlying OS-specific time format. For example, on Windows the time is represented in 100 nanosecond intervals whereas Linux can represent nanosecond intervals." · 돌림(솔트 hex 의 뒤 16글자가 `0` · 연달아 부른 쌍 백만 개가 모두 다름) | 고침 |
+| `2-summary.md`:242 ~ 243 | 사실 | (덧붙임) 패닉 메시지 둘 | 돌림 — "byte index 6 is out of bounds of `abcd`" · "byte index 2 is not a char boundary" | 고침 |
+| `2-summary.md`:270 · `3-answer.md`:92 | 사실 | 상수 시간의 "(확인 필요)" → `subtle` 의 말 | <https://github.com/dalek-cryptography/subtle/blob/main/README.md> "This crate represents a “best-effort” attempt" · "should execute in constant time provided that a) the bitwise operations are constant-time and b) the bitwise operations are not recognized as a conditional assignment and optimized back into a branch." | 고침 |
+| `2-summary.md`:317 | 사실 | Argon2 변형의 "(확인 필요)" → RFC 9106 | <https://www.rfc-editor.org/rfc/rfc9106.txt> "Argon2 has one primary variant, Argon2id, and two supplementary variants, Argon2d and Argon2i." · "Argon2id works as Argon2i for the first half of the first pass over the memory and as Argon2d for the rest" · `pwh:argon2/README.md`(0.5.3) "chosen as the winner of the Password Hashing Competition in July 2015" | 고침 |
+| `2-summary.md`:318 | 사실 | 기본값의 "(확인 필요)" → 두 판 모두 Argon2id · 19 MiB · 2 · 1 | 돌림 — 0.5.3 과 0.6.0 모두 `$argon2id$v=19$m=19456,t=2,p=1$…` · `owasp:Password_Storage_Cheat_Sheet.md` "Use Argon2id with a minimum configuration of 19 MiB of memory, an iteration count of 2, and 1 degree of parallelism." | 고침 |
+| `2-summary.md`:319 | 사실 | bcrypt 72바이트의 "(확인 필요)" → 크레이트의 말 | <https://github.com/Keats/rust-bcrypt/blob/master/README.md> "Most if not all bcrypt implementation truncates the password after 72 bytes." · "0.16.0: add `non_truncating_*` functions" | 고침 |
+| `2-summary.md`:320 | 사실 | 페퍼의 "(확인 필요)" → OWASP 의 말 | `owasp:Password_Storage_Cheat_Sheet.md` "A pepper is **shared between stored passwords**" · "should not be stored along with the generated hash" · `pwh:argon2/src/lib.rs` `Argon2::new_with_secret(` | 고침 |
+| `2-summary.md`:321 | 사실 | 다시 해싱의 "(확인 필요)" → OWASP 의 말 | 같은 글 "The most common approach to upgrading the work factor is to wait until the user next authenticates, then re-hash their password with the new work factor. … hashes may never be upgraded if the user doesn't log back into the application." | 고침 |
+| `3-answer.md`:10 · 49 · 122 | 사실 | 「예상 (실행하지 않음 …)」 둘 → 돌린 결과 · 정답 10 에 판의 말을 더함 | 돌림 — `길이: 103 문자` · 반복 10 인 해셔로 1000 짜리 저장값을 검증하면 `true` | 고침 |
+| `2-summary.md`:211 · `3-answer.md`:72 | 사실 | 「GPU 로 초당 수십억 개」 — 수치의 1차 자료를 찾지 못했다 | — | 확인하지 못함 |
+| `2-summary.md`:316 | 사실 | 「`subtle` 로 맡기는 일이 많다」 — 쓰임새의 말이라 대조하지 못했다(크레이트가 하는 일은 README 로 확인해 덧붙였다) | — | 확인하지 못함 |
+
+돌려서 맞은 것: 퀴즈 1(103) · 퀴즈 3(`true`) · 「문법」 절의 값(44 · 88 · 44 · `0a` · 10 · `["", "1000", "ab", "cd"]` · `false`) · 조각이 다섯인 저장값과 숫자가 아닌 반복 횟수는 `false` · 대문자로 바꾼 저장값은 `false` · argon2 0.5.3 의 검증(`Ok(())` / `Err(Password)`).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 12 · 질문정답 3 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### rust-testing-security/11-encryption
+
+본 것: `2-summary.md` 357줄 · `1-question.md` 211줄 · `3-answer.md` 570줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:69 ~ 70 · `3-answer.md`:57 | 사실 | 「키나 nonce 가 하나라도 다르면 … 키스트림 전체가 달라진다」 → 대개 그렇고, 섞는 식이 `×31 + b` 뿐이라 다른 nonce 가 같은 키스트림을 만들기도 한다 | 돌림 — 끝 두 바이트가 `[1, 0]` 과 `[0, 31]` 인 두 nonce 의 암호문 23바이트가 같음 · 키 `[1, 0]` 과 `[0, 37]` 의 결과도 같음 | 고침 |
+| `2-summary.md`:204 ~ 205 · `3-answer.md`:118 | 낡음 | `aes-gcm = "0.10"` 의 코드에 「원본의 `use` 줄만으로는 `generate_nonce` 를 찾지 못한다 · 0.11 에서 꼴이 바뀌었다」를 더함 | 돌림 — 0.10.3 에 원본 꼴은 E0599("trait `AeadCore` which provides `generate_nonce` is implemented but not in scope") · 가져오면 평문 23 → 암호문 39 · 0.11.1 은 E0432(`aes_gcm::aead::OsRng`) · E0599(`generate_nonce`) · `generate_key` 는 deprecated 경고. `aeads:aes-gcm/CHANGELOG.md` "## 0.11.0 (2026-06-28)" · "Bump `aead` to v0.6" · 0.11.1 의 `src/lib.rs` 예 `let key = Key::<Aes256Gcm>::generate();` · `let nonce = Nonce::generate(); // MUST be unique per message` | 고침 |
+| `2-summary.md`:262 | 사실 | (덧붙임) nonce 12바이트 가운데 뒤 4바이트는 늘 0 | 돌림 — 암호문의 앞 12바이트가 `…, F3, 18, 00, 00, 00, 00` | 고침 |
+| `2-summary.md`:305 | 사실 | 시계 해상도의 "(확인 필요)" → 표준 문서의 말 | `std:std/src/time.rs` 의 `SystemTime` 정밀도 문장(위 주제와 같다) | 고침 |
+| `2-summary.md`:306 | 사실 | `sleep` 의 "(확인 필요)" → 표준 문서의 말 | `std:std/src/thread/mod.rs` "The thread may sleep longer than the duration specified due to scheduling specifics or platform-dependent functionality. It will never sleep less." · `std:std/src/time.rs` "this time measurement **is not monotonic**" | 고침 |
+| `2-summary.md`:356 | 사실 | 인증 태그의 "(확인 필요)" → RFC 5116 과 돌린 결과 | <https://www.rfc-editor.org/rfc/rfc5116.txt> 5.1절 "An authentication tag with a length of 16 octets (128 bits) is used." · "An AEAD_AES_128_GCM ciphertext is exactly 16 octets longer than its corresponding plaintext." · 돌림(23 → 39 · 한 비트 바꾼 암호문과 다른 키는 `Err(Error)`) | 고침 |
+| `2-summary.md`:357 | 사실 | nonce 가 겹칠 때의 "(확인 필요)" → RFC 5116 5.1.1절 | "The inadvertent reuse of the same nonce by two invocations of the GCM encryption operation, with the same key, but with distinct plaintext values, undermines the confidentiality of the plaintexts protected in those two invocations, and undermines all of the authenticity and integrity protection provided by that key." | 고침 |
+| `2-summary.md`:358 | 사실 | 카운터 nonce 의 "(확인 필요)" → RFC 5116 3.2절 | "The following method to construct nonces is RECOMMENDED. The nonce is formatted … with the initial octets consisting of a Fixed field, and the final octets consisting of a Counter field." | 고침 |
+| `2-summary.md`:359 | 사실 | `chacha20poly1305` 의 "(확인 필요)" → README 의 말 | `aeads:chacha20poly1305/README.md` "ChaCha20Poly1305 is notable for being simple and fast when implemented in pure software." | 고침 |
+| `2-summary.md`:360 | 사실 | `zeroize` 의 "(확인 필요)" → README 의 말 | <https://github.com/RustCrypto/utils/blob/master/zeroize/README.md> "Securely zero memory (a.k.a. zeroize) while avoiding compiler optimizations." | 고침 |
+| `3-answer.md`:10 · 26 ~ 29 · 46 · 56 | 사실 | 「예상 (실행하지 않음 …)」 셋 → 돌린 결과 · 「찍힐 것으로 본다」 → 찍힌다 | 돌림 — `암호문 길이: 35 (nonce 12 + 데이터 23)` · 틀린 키의 줄은 대체 문자가 섞인 글자 · `동일: false` · `enc1` 의 앞 8바이트는 nonce | 고침 |
+| `2-summary.md`:361 | 사실 | 「키는 코드 바깥에서 주입하는 것이 일반적이다」 — 쓰임새의 말이라 대조하지 못했다 | — | 확인하지 못함 |
+
+돌려서 맞은 것: 정답 코드 전체 · 키 글자 수(「어디서 틀리나 7」의 31바이트) · 「문법」 절의 XOR 왕복 · `to_bytes` 의 헤더(nonce 255 는 255, 256 은 0, 300 은 44 로 적혀 경계가 어긋남) · `from_bytes` 의 두 오류 · 짧은 데이터의 `Err("데이터가 너무 짧습니다")`.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### rust-testing-security/14-input-sanitization
+
+본 것: `2-summary.md` 383줄 · `1-question.md` 203줄 · `3-answer.md` 646줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:108 | 사실 | (덧붙임) `u16` 파싱은 앞의 `+` 를 받는다 — `validate_port("+80")` 은 `Ok(80)` | 돌림 · `std:core/src/num/mod.rs` 의 `from_str` 문서(부호 없는 정수는 "an optional `+` sign followed by only digits") | 고침 |
+| `2-summary.md`:284 · 326 | 사실 | 백슬래시 이스케이프의 "(확인 필요)" 둘 → PostgreSQL 은 `E'…'` 문자열에서만 백슬래시를 읽는다 | <https://www.postgresql.org/docs/current/sql-syntax-lexical.html>(19) "To include a single-quote character within a string constant, write two adjacent single quotes, e.g., 'Dianne''s horse'." · "Within an escape string, a backslash character (\) begins a C-like backslash escape sequence" | 고침 |
+| `2-summary.md`:325 | 사실 | `$1` 의 "(확인 필요)" → PostgreSQL 과 SQLite 의 문서 | 같은 글 "A dollar sign ($) followed by digits is used to represent a positional parameter in the body of a function definition or a prepared statement." · <https://www.sqlite.org/lang_expr.html> "?NNN A question mark followed by a number NNN holds a spot for the NNN-th parameter." | 고침 |
+| `2-summary.md`:327 | 사실 | 254 의 "(확인 필요)" → RFC 5321 과 RFC 3696 의 정오표 | <https://www.rfc-editor.org/rfc/rfc5321.txt> 4.5.3.1.3절 "The maximum total length of a reverse-path or forward-path is 256 octets (including the punctuation and element separators)." · <https://www.rfc-editor.org/errata/eid1690> "the upper limit on address lengths should normally be considered to be 254" | 고침 |
+| `2-summary.md`:378 | 사실 | `Path::starts_with` 의 "(확인 필요)" → 표준 문서와 돌린 결과 | `std:std/src/path.rs` "Only considers whole path components to match." · 돌림(`false` / 문자열 비교는 `true`) | 고침 |
+| `2-summary.md`:379 | 사실 | `canonicalize` 의 "(확인 필요)" → 표준 문서와 돌린 결과 | `std:std/src/path.rs` "Returns the canonical, absolute form of the path with all intermediate components normalized and symbolic links resolved." · 오류 조건 "`path` does not exist." · 돌림(`NotFound`) | 고침 |
+| `2-summary.md`:380 | 사실 | Windows 접두사의 "(확인 필요)" → 표준 문서의 말 | `std:std/src/path.rs` 의 `PathBuf::push` "if `path` has a prefix but no root, it replaces `self`." · 돌림(Linux 에서 `"C:foo"` 는 base 아래에 붙음) | 고침 |
+| `2-summary.md`:381 | 사실 | 널 바이트의 "(확인 필요)" → 돌린 결과 | 돌림 — `File::open("a\0b")` 는 `InvalidInput` "file name contained an unexpected NUL byte" | 고침 |
+| `2-summary.md`:382 | 사실 | HTML 맥락의 "(확인 필요)" → OWASP 의 말 | `owasp:Cross_Site_Scripting_Prevention_Cheat_Sheet.md` 의 다섯 절(HTML · HTML Attribute · JavaScript · CSS · URL Contexts) · "**Always surround attribute values with double (`"`) or single (`'`) quotation marks.**" | 고침 |
+| `2-summary.md`:383 | 사실 | 컴파일 시점 검사의 "(확인 필요)" → `sqlx` 의 말 | <https://github.com/launchbadge/sqlx/blob/main/README.md> "featuring compile-time checked queries without a DSL" · "`macros`: Add support for the `query*!` macros, which allows compile-time checked queries." | 고침 |
+| `2-summary.md`:384 | 사실 | newtype 의 "(확인 필요)" → 돌린 결과 · 같은 모듈 안에서는 만들 수 있다는 한정을 더함 | 돌림 — 다른 모듈에서 `m::Username("x".to_string())` 은 E0603 · `&str` 을 넘기면 E0308 | 고침 |
+| `3-answer.md`:10 · 30 · 45 | 사실 | 「예상 (실행하지 않음 …)」 셋 → 돌린 결과 | 돌림 — 이메일 여섯 줄 · 두 쿼리 문자열 · `가나다라마 (15 bytes)` | 고침 |
+
+돌려서 맞은 것: 정답 코드 전체 · 「동작 방식」의 모든 예(`validate_username("  alice_bob ")` · 포트 넷 · 경로 여섯 · `limit_input` 의 15 와 14) · 퀴즈 6(절대 경로 검사를 지우면 `"/etc/shadow"` 는 「기본 경로를 벗어났습니다」, `"/var/www/uploads_evil/x"` 는 통과) · 퀴즈 7(`"가나"` · `"123abc"` 통과) · 한글 11자는 「최대 30자」에 걸림 · `"a b@x.y"` 통과 · 「문법」 절의 코드.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 12 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### rust-testing-security/15-unsafe-audit
+
+본 것: `2-summary.md` 361줄 · `1-question.md` 248줄 · `3-answer.md` 599줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:52 | 이해 | 「**언언 쓰나**」 → 「**언제 쓰나**」(깨진 낱말 — 다른 절의 꼴과 같게) | 논리 | 고침 |
+| `2-summary.md`:292 · `3-answer.md`:94 | 사실 | (덧붙임) 대안 표의 `OnceCell` — 표준 라이브러리의 `std::cell::OnceCell` 은 `static` 에 둘 수 없다. 전역 상태에는 `OnceLock` · `LazyLock` | 돌림 — `static G: OnceCell<i32>` 는 E0277("`OnceCell<i32>` cannot be shared between threads safely") · `OnceLock` · `LazyLock` 은 통과 · 릴리스 노트 1.70.0 의 `std::cell::OnceCell` · `std::sync::OnceLock` | 고침 |
+| `2-summary.md`:200 | 사실 | (덧붙임) `cargo deny check` 의 네 검사 | <https://github.com/EmbarkStudios/cargo-deny/blob/main/README.md> 의 Licenses · Bans · Advisories · Sources 절("The sources check ensures crates only come from sources you trust.") | 고침 |
+| `2-summary.md`:253 | 사실 | 「`# Safety` 와 `// SAFETY:` 의 나눔」의 "(원본에 근거 없음 — 추론)" → Clippy 의 두 린트 | <https://github.com/rust-lang/rust-clippy/blob/master/clippy_lints/src/undocumented_unsafe_blocks.rs> "Checks for `unsafe` blocks and impls without a `// SAFETY: ` comment explaining why the unsafe operations performed inside the block are safe." · `clippy_lints/src/doc/mod.rs` 의 `MISSING_SAFETY_DOC` "`pub unsafe fn` without `# Safety` docs" | 고침 |
+| `2-summary.md`:265 ~ 266 | 사실 | 「UB 인가 논리 오류인가」의 "(원본에 근거 없음 — 추론)" → 돌린 결과 | 돌림 — 하나만 넣은 버퍼에 `get_unchecked(5)`: 디버그는 「인덱스 범위 초과: 5 >= 1」 패닉, `rustc -O` 는 패닉 없이 0 | 고침 |
+| `2-summary.md`:270 · `3-answer.md`:101 | 사실 | 빌림 규칙에 기댄 풀이의 "(원본에 근거 없음 — 추론)" 둘 → 근거를 적음 | <https://github.com/rust-lang/book/blob/main/src/ch04-02-references-and-borrowing.md> "At any given time, you can have _either_ one mutable reference _or_ any number of immutable references." · "References must always be valid." | 고침 |
+| `2-summary.md`:357 | 낡음 | 2024 에디션의 "(확인 필요)" → 에디션 안내서와 돌린 결과 · 「문법」 절의 예도 2024 에서는 경고가 난다는 말을 더함 | <https://github.com/rust-lang/edition-guide/blob/master/src/rust-2024/unsafe-op-in-unsafe-fn.md> "The `unsafe_op_in_unsafe_fn` lint now warns by default." · 돌림 — 정답 코드는 `--edition 2024` 에서 E0133 경고 셋, 2015 · 2018 · 2021 에서는 0 · 「문법」 절의 코드는 2024 에서 하나 | 고침 |
+| `2-summary.md`:358 | 사실 | Miri 의 "(확인 필요)" → README 의 말 | <https://github.com/rust-lang/miri/blob/master/README.md> "Miri tests one of many possible executions of your program, but it will miss bugs that only occur in a different possible execution." · "Miri fundamentally cannot ensure that your code is *sound*." | 고침 |
+| `2-summary.md`:359 | 사실 | RustSec 의 "(확인 필요)" → README 의 말 | <https://github.com/rustsec/rustsec/blob/main/cargo-audit/README.md> "Audit your dependencies for crates with security vulnerabilities reported to the RustSec Advisory Database." | 고침 |
+| `2-summary.md`:360 | 사실 | `LazyLock` 의 "(확인 필요)" → 1.80(2024-07-25) | 릴리스 노트 1.80.0 의 안정화 목록 `LazyCell` · `LazyLock` | 고침 |
+| `2-summary.md`:361 | 사실 | `dead_code` 의 "(확인 필요)" → 경고 셋 | 돌림 — "function `bytes_to_str_unchecked` is never used" · "function `copy_nonoverlapping` is never used" · "struct `SafeWrapper` is never constructed" | 고침 |
+| `2-summary.md`:362 | 사실 | 「길이가 맞지 않으면 패닉」 → `count` 가 어느 한쪽 길이를 넘으면 슬라이스를 자르는 자리에서 패닉(두 조각의 길이는 늘 `count` 로 같다) | 돌림 — "range end index 5 out of range for slice of length 4" | 고침 |
+| `2-summary.md`:363 | 사실 | `_unchecked` 짝의 "(확인 필요)" → 이 예제가 쓰는 두 짝으로 한정 | 정답 코드의 `get` / `get_unchecked` · `from_utf8` / `from_utf8_unchecked` | 고침 |
+| `3-answer.md`:10 · 26 · 45 | 사실 | 「예상 (실행하지 않음 …)」 둘과 `unwrap` 의 "(추론)" → 돌린 결과 | 돌림 — `Some(5)` · `None` · `[0, …, 9]` · 세 줄(`[미검증]`) · "called `Result::unwrap()` on an `Err` value: \"버퍼가 가득 찼습니다\"" | 고침 |
+| `2-summary.md` 「어디서 틀리나 9」의 표 · `3-answer.md` 퀴즈 9 의 제목 | 구조 | 표와 제목의 「`OnceCell`, `LazyLock`」 을 「`OnceLock`, `LazyLock`」 으로 바꾸는 안 — 원본 표를 옮긴 것이고 제목 줄이라 그대로 두고 표 아래에 풀이를 달았다 | 위 둘째 줄 | 제안 |
+
+돌려서 맞은 것: 정답 코드 전체 · 가득 찬 버퍼의 `Err("버퍼가 가득 찼습니다")` · `raw_utils` 의 두 함수(`[1, 2, 3, 0]` · `ok`) · 잘못된 UTF-8 의 `Err(Utf8Error { valid_up_to: 0, … })` · 「문법」 절의 코드(`Some(9)`). Miri 의 설치 · 실행 명령과 감지 목록은 README 와 맞다(`rustup +nightly component add miri` · "Out-of-bounds memory accesses and use-after-free" · "Invalid use of uninitialized data" · "Not sufficiently aligned memory accesses and references" · "Data races"). Miri 자체는 돌리지 않았다(nightly 를 깔지 않았다).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 11 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 06 의 끝
+
+- 검사: `check_notes.py --all` 901 PASS / 0 FAIL(시작 전과 같다) · `check_question_form.py --all` 통과(playground 243 PASS / 0 FAIL) · `gen_area_readme.py --check` 통과 · 검사기의 테스트 387개와 동기화 스크립트의 테스트 35개 통과.
+- 불변식 1 의 기계 확인: 다섯 주제 모두 `origin/main` 과의 diff 에 제목 줄의 변화 0 · 번호 붙은 줄(질문과 요구 조건)이 고치기 전과 글자까지 같음 · 정답 수(10 · 10 · 10 · 9 · 10) 같음 · 파일 목록 같음 · `metadata.md` 는 고치지 않음. `1-question.md` 는 `10-password-hashing` 의 실습 「확인 방법」 한 곳만 고쳤다(번호 붙은 질문은 그대로).
+- 다른 글에 알릴 것: `argon2` · `aes-gcm` · `password-hash` 의 2026 년 큰 판 올림(0.6 · 0.11 · 0.6)으로 `SaltString::generate(&mut OsRng)` · `Aes256Gcm::generate_nonce(&mut OsRng)` 꼴이 지어지지 않는다 — 같은 꼴을 적은 다른 갈래의 글(`rust-practical` 의 인증 · 보안 주제, `languages/rust` 의 암호 예)이 있으면 같이 볼 만하다.
+- 이 갈래에서 되풀이되는 꼴(묶음 01 ~ 05 에 더해): ⑰ 원본이 손으로 만든 난수 · 해시가 실제로는 뜻한 대로 움직이지 않는다(2^64 LCG 의 아래 비트는 주기가 짧아 `% 4` 가 되풀이 · 손으로 만든 라운드 식은 256 라운드부터 입력과 무관한 값) — 「예상」 줄을 추론으로 두지 말고 돌려서, 주석이 말하는 의도와 실제 출력을 따로 적는다. ⑱ 정답의 제목이 틀린 예상 값을 담은 경우 — 제목은 두고 바로 아래에 실제 결과를 적은 뒤 제안으로 남긴다. ⑲ 원본이 문자열로 찍는 `use` 줄이 그 판에서도 모자라다(트레이트를 가져오지 않았거나 기능을 켜지 않았다) — 원본 꼴 그대로 한 번, 고친 꼴로 한 번 짓는다. ⑳ 원본의 대안 표가 이름만 적어(`OnceCell`) 표준 라이브러리의 같은 이름과 뜻이 갈린다 — 표의 이름을 그 자리에 실제로 써 본다.
