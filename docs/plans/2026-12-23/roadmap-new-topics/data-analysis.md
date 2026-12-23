@@ -68,3 +68,73 @@
 ### 출처 대조
 
 정리 글의 목록 줄 약 130개와 실험 출력 블록 넷, 정답 · 단계 학습의 숫자를 새로 받은 원문과 대조했다(Elkan 2001의 식 2와 정리 2는 쪽 그림으로 글자까지 확인 · 네 프로그램을 다시 돌려 출력이 같음). 고친 곳은 정리 글 10곳, 정답 3곳, 단계 학습 3곳이다. 틀린 것은 셋이다: AUC가 계산값에서 가장 먼 줄(0.1%가 아니라 1% 줄이 더 멀다), 보정 곡선 그림의 "대각선 아래 = 과신"(실제보다 높게 예측한 쪽이다), 로지스틱 회귀의 보정에 붙인 "규제 없이"(문서의 예는 규제의 세기를 알맞게 고른 경우다). 나머지는 빠진 전제와 예외를 더한 것이다(두 부류 안의 점수 분포가 그대로일 때 · 정밀도가 늘 한 방향으로 움직이지는 않는 것 · 정확도가 양성 비율에 따라 바뀌지 않는 경우). 남은 약한 곳은 scikit-learn의 실제 함수 · 등위 회귀 · SQL을 돌려 보지 않은 것이다.
+
+## 33-clustering-and-dimensionality-reduction — 군집과 차원 축소 (2026-12-23)
+
+### 범위
+
+- k-평균(Lloyd 반복 · 관성 · 국소 최적 · k-means++ · 여러 번 돌리기), k-평균이 틀리는 꼴(길쭉한 군집 · 퍼짐과 크기가 다른 군집 · 단위가 다른 열 — 관성을 참 분할과 견주기), 군집 수 고르기(관성의 꺾임 · 실루엣 · 시작을 바꾼 답끼리의 일치 · 구조가 없는 기준 자료), PCA(공분산의 고유 분해 · 설명 분산 비율 = 복원 오차 · 단위와 표준화 · 부호), 임베딩의 2차원 그림 읽기(PCA 그림이 가리는 것 · t-SNE와 UMAP 그림의 함정 · 길이 정규화와 k-평균), 벡터 인덱스 IVFFlat의 목록 만들기를 k-평균으로 읽기.
+- 읽는 자리는 32 뒤(25 앞)다. 커리큘럼의 18.4 소절에서 32 다음 줄에 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 29 → 30).
+- 범위 밖이라 쓰지 않은 것: DBSCAN · 계층적 군집 · 가우스 혼합 모형의 동작(이름과 "대안"이라는 한 줄만), 커널 PCA · 요인 분석, t-SNE와 UMAP의 알고리즘 세부, 갭 통계량의 계산식.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(425줄) · `3-answer.md` · `4-study.md`(절 11개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 k-평균 · k-means · 군집 · PCA · 주성분 · t-SNE · UMAP · 실루엣 · 차원 축소 · 차원의 저주를 찾았다. `languages/`에는 걸린 글이 없다.
+- `cs/ai-engineering/16`: IVFFlat이 k-평균으로 목록을 만든다는 것, `lists` · `probes`의 권고, 빈 표에 만든 인덱스의 recall 실험을 다룬다. k-평균 자체의 설명은 없다. 이 주제는 인덱스의 설정과 recall 수치를 다시 쓰지 않고 그 글을 가리켰고, pgvector 소스에서 확인한 k-평균 쪽 사실(k-means++ 시작 · 500회 · 구면 k-평균 · 표본 수 · 표본이 없을 때)만 더했다.
+- `cs/ai-engineering/05` · `cs/math/13`: 임베딩 · 코사인 · 정규화 · "노름이 순위를 비튼다"를 다룬다. 다시 정의하지 않고 가리켰다. 이 주제에 더한 것은 길이 1에서 거리 제곱 = 2 − 2 · 코사인이라는 식과 k-평균에서의 결과뿐이다.
+- `cs/data-structure/25`: 고차원에서 공간 인덱스가 듣지 않는 까닭(차원의 저주)을 다룬다. 한 줄로 가리켰다.
+- `cs/algorithm/17`: 최소 신장 트리로 하는 단일 연결 군집화를 한 줄로 다룬다. 표에서 가리켰다.
+- `cs/math/08`(분산 · 공분산) · `cs/data-analysis/12`(상관계수): 정의를 가리켰다.
+- `playground/cse/19-data-mining` · `playground/cse/02-linear-algebra`: 한 장 안에서 k-평균의 두 단계 · 엘보 · 실루엣 · DBSCAN · PCA · t-SNE · UMAP을 몇 줄씩 다루고, 고윳값과 SVD를 유도한다. `cs/` 밖의 다른 꼴의 글이라 원고로 옮기지 않았고 사실은 아래 출처에서 새로 확인했다. 그 글에 없고 이 주제에 있는 것: 국소 최적과 시작 중심의 실험 · 관성을 참 분할과 견주기 · 구조가 없는 자료의 꺾임 · 설명 분산 비율과 복원 오차의 관계 · 단위의 영향 · 2차원 그림이 가리는 것.
+- 선수로 적힌 `cs/math/20-eigen-and-svd`는 이 작업 트리에 아직 없다. 그래서 고유벡터 · 고윳값을 이 글 4절에서 두 줄로 풀어 썼고 링크하지 않았다.
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다.
+
+- scikit-learn 사용자 안내서(받은 날의 stable = 1.10.0, PyPI의 최신 판도 1.10.0) — "Clustering"(<https://scikit-learn.org/stable/modules/clustering.html>)의 K-means · Silhouette Coefficient, `KMeans` API 문서(기본값 · `n_init='auto'` · greedy k-means++), 예제 "Demonstration of k-means assumptions", "Decomposing signals in components"의 PCA 절과 `PCA` API 문서, "Manifold learning"의 t-SNE 절과 `TSNE` API 문서, "Preprocessing data"의 표준화 절.
+- David Arthur · Sergei Vassilvitskii, "k-means++: The Advantages of Careful Seeding", SODA 2007(<https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf>) — 초록 · 1절(관성의 단조 감소 · 종료 · NP-hard) · 2.1절(국소 최적) · 2.2절(알고리즘) · 정리 1.1.
+- Robert Tibshirani · Guenther Walther · Trevor Hastie, "Estimating the number of clusters in a data set via the gap statistic", J. R. Statist. Soc. B 63 (2001) 411–423 — 요약과 1절. 받은 PDF가 쪽 그림이라 글자 추출이 되지 않아 첫 쪽을 그림으로 바꿔 읽었다. 그 뒤 쪽은 읽지 않았다.
+- Ian T. Jolliffe · Jorge Cadima, "Principal component analysis: a review and recent developments", Phil. Trans. R. Soc. A 374: 20150202 (2016) — 학술지 사이트는 403이라 PMC의 전문(<https://pmc.ncbi.nlm.nih.gov/articles/PMC4792409/>)으로 읽었다. 초록 · 2절 (a) · 2절 (c)(i).
+- Laurens van der Maaten · Geoffrey Hinton, "Visualizing Data using t-SNE", JMLR 9 (2008) 2579–2605(<https://www.jmlr.org/papers/volume9/vandermaaten08a/vandermaaten08a.pdf>) — 2절의 perplexity 설명.
+- Martin Wattenberg · Fernanda Viégas · Ian Johnson, "How to Use t-SNE Effectively", Distill 2016(<https://distill.pub/2016/misread-tsne/>) — 1 ~ 4절.
+- Leland McInnes · John Healy · James Melville, UMAP(arXiv 1802.03426) 초록, umap-learn 0.6.1 문서 "Basic UMAP Parameters"(<https://umap-learn.readthedocs.io/en/latest/parameters.html>).
+- pgvector v1.0.0(받은 날의 가장 새 태그) — `src/ivfkmeans.c` · `src/ivfbuild.c` · `src/ivfinsert.c` · README. `cs/ai-engineering/16`은 v0.8.7에서 확인한 글이다. `ivfkmeans.c`는 받은 날의 기본 브랜치와 v1.0.0에서 같았다.
+- 열지 못한 것: Rousseeuw(1987)의 실루엣 원전(출판사 사이트 403 — 정의는 scikit-learn 문서에서 가져왔고 글에도 그렇게 적었다), Lloyd(1982)의 원전(받지 않았다 — 글에서는 "Lloyd 알고리즘"이라는 이름만 scikit-learn 문서를 따라 썼다).
+
+### 돌린 실험과 돌리지 못한 것
+
+리눅스 7.0 x86-64, Python 3.12.3 표준 라이브러리, seed 33, 2026-12-23. 모두 합성 자료다.
+
+- `a_lloyd.py`: 군집 12개 × 100점에서 반복마다의 관성, 무작위 시작과 k-means++ 시작 100회씩의 끝 관성.
+- `b_failures.py`: 둥근 군집 · 길쭉한 띠 · 퍼짐이 다른 군집 · 크기가 다른 군집 · 단위가 다른 두 열(그대로 · 표준화 · 한 열만)에서 순도 · ARI · 관성과 참 분할의 관성.
+- `c_choose_k.py`: 군집 4개 자료와 균등 자료에서 k = 1 ~ 8의 관성 · 실루엣 · 시작을 바꾼 다섯 답끼리의 ARI.
+- `d_pca.py`: 2차원과 20차원 자료의 공분산 고유 분해(직접 구현한 야코비 회전), 설명 분산 비율과 복원 오차, 한 열을 1,000배 했을 때와 표준화했을 때.
+- `e_embedding.py`: 64차원 단위 벡터(주제 8개)의 2차원 · 7차원 PCA에서 k-평균의 순도와 주제 중심 사이 거리, 거리 제곱과 코사인의 식, 길이를 흩었을 때의 k-평균.
+- 다섯 프로그램을 두 번씩 돌려 출력이 같음을 확인했고, 글의 출력 블록은 출력 파일을 그대로 넣었다.
+- 첫 설계에서 바꾼 것 둘: 실험 A는 군집 6개 · 30회에서 군집 12개 · 100회로 늘렸다(6개에서는 무작위 21/30 · k-means++ 24/30이었다). 실험 B의 길쭉한 자료는 scikit-learn 예제의 변환 행렬로 만든 자료에서 순도가 0.997로 나와(실패가 보이지 않았다) 나란한 띠 셋으로 바꿨다.
+- 돌리지 않은 것: scikit-learn · umap-learn의 함수(작성 환경에 numpy와 pip가 없다), t-SNE와 UMAP(글에는 Distill 글의 실험을 인용하고 "돌리지 않았다"고 적었다), 가우스 혼합 모형, pgvector의 인덱스 만들기.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/ai-engineering/16-vector-index-ann/2-summary.md` — 동작·원리 1절의 IVFFlat 줄(`performing k-means`) 아래나 "쓰이는 자료구조·알고리즘"의 "k-평균 군집 + 목록" 줄에: `[data-analysis/33](../../data-analysis/33-clustering-and-dimensionality-reduction/2-summary.md) — k-평균의 동작 · 국소 최적 · 길이 정규화`.
+- `cs/ai-engineering/05-embeddings-and-similarity/2-summary.md` — "관련 주제·근거"에: `data-analysis/33 — 임베딩을 묶기와 2차원 그림 읽기`.
+- `cs/math/13-linear-algebra-essentials/2-summary.md` — 5절의 IVFFlat을 말하는 줄(ANN 정의)이나 "관련 주제·근거"에: `data-analysis/33 — 군집과 PCA`.
+- `cs/data-analysis/32-classification-metrics-and-thresholds/2-summary.md` — "관련 주제·근거"의 "같은 영역" 줄에: `33 — 라벨이 없을 때의 묶기`.
+- `cs/data-analysis/06-exploratory-data-analysis/2-summary.md` — 다봉 분포를 원인 후보로 나눠 보는 줄 아래에: `33 — 나눌 기준을 모를 때의 군집`.
+- `cs/data-analysis/27-da-symptom-index/2-summary.md` — 증상 표에 "돌릴 때마다 묶음이 달라진다 · 한 열이 묶음을 정한다" 줄을 넣을 때 33번으로.
+- `cs/math/20-eigen-and-svd`(새 주제)가 들어오면: 이 글 4절의 고유벡터 · 고윳값 풀이 줄과 "관련 주제·근거"의 선행 줄에 그 글로 가는 링크를 넣고, 커리큘럼 표의 선행 칸에도 더한다. 그 글의 "관련 주제"에는 `data-analysis/33 — 공분산 행렬의 고유 분해로 하는 PCA`.
+
+### 확인하지 못한 것
+
+- 장애 시나리오 다섯은 실험의 숫자와 pgvector 소스의 동작으로 꾸민 설명용 상황이다(글에도 그렇게 적었다). 실제 사건의 출처는 없다.
+- scikit-learn의 실제 함수 출력과는 맞춰 보지 않았다. 관성 · 실루엣 · ARI · PCA는 문서의 정의를 옮긴 직접 구현의 값이다. k-means++는 논문의 꼴이고 scikit-learn의 greedy 변형이 아니다.
+- t-SNE와 UMAP에 관한 문장은 모두 문서와 글의 인용이다. 직접 그려 본 것이 없다.
+- "가우스 혼합 모형이 대안"은 scikit-learn 예제의 설명을 옮긴 것이고 돌려 보지 않았다.
+- pgvector에서 나중에 넣은 행의 분포가 달라지면 목록이 쏠릴 수 있다는 것은 소스(넣을 때 중심을 다시 계산하지 않는다)에서 끌어낸 해석이고 실험하지 않았다(글에 "해석"이라고 적었다).
+- 갭 통계량 논문은 첫 쪽만 읽었다. 글에는 요약과 1절에 있는 말(엘보는 전해 오는 어림법 · 기준 분포와 견준다)만 썼다.
+- 실험 C의 "균등 자료에서도 k = 4에서 꺾인다"는 정사각형 범위의 자료 하나에서 본 것이다. 다른 꼴의 범위에서는 꺾이는 k가 다를 것이다(확인하지 않았다).
+- 읽는 차례("32 뒤 · 25 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 28 · 32 뒤에 놓인다.

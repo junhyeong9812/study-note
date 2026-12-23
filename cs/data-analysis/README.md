@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §18에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 29 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 30 · 검수 완료 0
 
 > 데이터가 어디서 왔나 → 요약 → 추론 → 관계·모델 → 실험 → 실무(SQL·정제·시각화). 확률·분포 기초는 **math/07~09이 단일 출처**(여기서 반복하지 않음).
 > 뼈대: OpenIntro Statistics 4판(장·절 확인), Kohavi·Tang·Xu 『Trustworthy Online Controlled Experiments』(2020, 장 번호 `[?]`), Wilke 『Fundamentals of Data Visualization』, Downey 『Think Stats』 2판, Tukey 『Exploratory Data Analysis』.
@@ -45,6 +45,7 @@
 | 25 | `causal-inference-basics` | 인과 DAG·교란 통제·차분의 차분·도구 변수 | 심화 | 초안(Claude) | [25-causal-inference-basics](25-causal-inference-basics/) |
 | 26 | `bayesian-thinking` | 사전·사후·베이즈 갱신 | 심화 | 초안(Claude) | [26-bayesian-thinking](26-bayesian-thinking/) |
 | 32 | `classification-metrics-and-thresholds` | 혼동 행렬·정밀도·재현율·F·ROC와 PR 곡선·비용으로 고르는 임계값·확률 보정(읽는 자리: 22 뒤 · 25 앞) | 권장 | 초안(Claude) | [32-classification-metrics-and-thresholds](32-classification-metrics-and-thresholds/) |
+| 33 | `clustering-and-dimensionality-reduction` | k-평균의 동작과 실패·군집 수 고르기(관성·실루엣·안정성)·PCA로 차원 줄이기·임베딩의 2차원 그림 읽기(읽는 자리: 32 뒤 · 25 앞) | 권장 | 초안(Claude) | [33-clustering-and-dimensionality-reduction](33-clustering-and-dimensionality-reduction/) |
 
 ## 18.5 실험
 
