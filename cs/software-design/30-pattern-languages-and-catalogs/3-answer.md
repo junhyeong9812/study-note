@@ -22,7 +22,7 @@
 
 - 패턴들이 선행·조합·대안 관계로 엮여 한 패턴의 결과가 다음 패턴의 맥락이 되는 체계.
 - Alexander 『A Pattern Language』(1977): 253개 패턴이 "함께 하나의 언어를 이룬다". 각 패턴 끝에 그것을 완성할 더 작은 패턴들을 잇는다.
-- EIP: 65개 패턴을 하나의 패턴 언어로 엮었다(사이트가 스스로 "pattern language"라고 부른다).
+- EIP: 65개 패턴. 각 패턴 끝의 Next 칸이 이어서 볼 패턴을 잇고, 분류는 대체로 메시지 흐름(채널 → 라우팅 → 변환)을 따른다.
 - microservices.io: 패턴마다 Related patterns(예: API Gateway는 Microservice Architecture가 필요를 만들고, Service Discovery를 쓰고, Circuit Breaker를 쓴다).
 - Azure: 「Combine patterns」 절(Retry + Circuit Breaker, Saga는 Compensating Transaction 위에 등).
 

@@ -572,7 +572,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:88 | 사실 | "PoEAA: 외부 시스템·자원 접근을 감싸는 **객체**. 특수 API를 평범한 메서드 호출로 번역" → "…**객체**. 평범한 메서드 호출을 그 자원의 특수 API 호출로 번역" | Gateway 쪽: "Other objects access the resource through this Gateway, which translates the simple method calls into the appropriate specialized API." 번역의 방향이 거꾸로 적혀 있었다. | 고침 |
-| `3-answer.md`:25 | 질문정답 | "EIP: 65개 패턴을 메시지 흐름(채널 → 라우팅 → 변환)을 따라 배열한 패턴 언어." → "EIP: 65개 패턴을 하나의 패턴 언어로 엮었다(사이트가 스스로 "pattern language"라고 부른다)." | "메시지 흐름을 따라 배열"은 정리 글에 없고, 연 두 쪽(사이트 첫 쪽 · 패턴 개요 쪽)에도 그 문장이 없다 — 개요 쪽은 갈래(채널 · 메시지 구성 · 라우팅 · 변환 · 엔드포인트 · 시스템 관리)로 묶어 보일 뿐이다. 정리 글의 말에 맞췄다. | 고침 |
+| `3-answer.md`:25 · `2-summary.md`:62 · 278 | 질문정답 | 정답 "EIP: 65개 패턴을 메시지 흐름(채널 → 라우팅 → 변환)을 따라 배열한 패턴 언어." → "EIP: 65개 패턴. 각 패턴 끝의 Next 칸이 이어서 볼 패턴을 잇고, 분류는 대체로 메시지 흐름(채널 → 라우팅 → 변환)을 따른다." · 정리 글에 같은 두 문장과 출처를 더함 | 정답의 말이 정리 글에 없었다. 처음에는 정답에서 "메시지 흐름"을 뺐으나, 그 말은 틀리지 않았고(Wikipedia "Enterprise Integration Patterns": "structured into 9 categories, which largely follow the flow of a message from one system to the next through channels, routing, and transformations") 빼면 3번 질문의 "관계는 어떻게 드러나나"에 답이 없어져 되살렸다. 관계가 드러나는 자리는 책의 Introduction 쪽으로 확인했다("Next – This section lists other patterns to be considered after applying the current one. … This is what makes the collection a pattern language and not just a pattern catalog."). | 고침 |
 
 그대로 둔 것: 형식 표의 GoF 줄이 "Collaborations"(책의 칸 이름)로 적고 Wikipedia 는 "Collaboration"으로 적는다 — Fowler 의 목록도 복수형이라 그대로 두었다. `[?]` 둘(POSA 1권의 패턴 목록)은 출판사 목차를 열지 못해 그대로다. 2번 정답이 드는 Portland 형식은 정리 글 형식 표의 Alexandrian 줄 괄호에 있다.
 
@@ -584,7 +584,7 @@
 
 - 본 줄: 1,854줄(다섯 주제 · 세 파일씩).
 - 고침 5: 사실 1 · 질문정답 3 · 낡음 0 · 이해 1 · 문장 0. 구조 제안 1 · 확인하지 못함 1.
-- 질문의 글을 고친 곳: 없음. 정답 글은 한 곳(30 의 3번 — 정리 글에 없던 EIP 풀이). 27 은 고친 것이 없다.
+- 질문의 글을 고친 곳: 없음. 정답 글은 한 곳(30 의 3번 — EIP 풀이. 정리 글에도 같은 말을 더했다). 27 은 고친 것이 없다.
 - 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 9/9(26 · 27 · 29) · 10/10(28) · 8/8(30)으로 앞뒤 같음 · 파일 목록 같음(바뀐 파일만 있고 더하거나 지운 파일 없음) · `1-question.md` 변경 없음.
 - 검사: `check_notes.py --all` 873 PASS / 0 FAIL(시작과 같음) · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치.
 - 받아 둔 출처 원문은 저장소에 싣지 않았다.

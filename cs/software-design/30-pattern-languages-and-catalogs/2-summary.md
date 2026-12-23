@@ -59,7 +59,7 @@
 
 - *패턴 언어(pattern language)*: 패턴들이 서로 선행·조합·대안 관계로 엮여, 한 패턴의 결과가 다음 패턴의 맥락이 되는 체계. Alexander 외 『A Pattern Language』(1977)가 253개 패턴으로 이 개념을 보였다("All 253 patterns together form a language" — 서문, Wikipedia 인용).
 - Alexander는 패턴을 확정된 정답이 아닌 **가설**로 보았다(같은 책 서문 — Wikipedia 인용).
-- Hohpe·Woolf 『Enterprise Integration Patterns』(2003)는 65개 패턴을 패턴 언어로 엮었다(enterpriseintegrationpatterns.com).
+- Hohpe·Woolf 『Enterprise Integration Patterns』(2003)는 65개 패턴을 패턴 언어로 엮었다(enterpriseintegrationpatterns.com). 각 패턴 끝의 Next 칸이 이어서 볼 패턴을 잇는다. 분류는 대체로 메시지가 흐르는 차례(채널 → 라우팅 → 변환)를 따른다(앞은 사이트에 실린 책의 Introduction, 뒤는 Wikipedia 「Enterprise Integration Patterns」).
 - microservices.io는 스스로를 "A pattern language for microservices"라고 부르고, 각 패턴 끝에 Related patterns를 둔다.
 - Azure Architecture Center 「Cloud design patterns」에는 「Combine patterns」 절이 있다: Retry + Circuit Breaker, Queue-Based Load Leveling + Competing Consumers, Gateway Routing·Aggregation·Offloading을 한 게이트웨이 뒤에, Saga를 Compensating Transaction 위에.
 
@@ -275,7 +275,7 @@ done
   - Martin Fowler, PoEAA 카탈로그 Repository·Gateway <https://martinfowler.com/eaaCatalog/repository.html> · <https://martinfowler.com/eaaCatalog/gateway.html>
   - Eric Evans, 『Domain-Driven Design Reference』(2015-03) Repositories <https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf>
   - Chris Richardson, microservices.io 「Pattern: API Gateway」·패턴 목록 <https://microservices.io/patterns/apigateway.html>
-  - Gregor Hohpe·Bobby Woolf, Enterprise Integration Patterns 사이트(65 패턴) <https://www.enterpriseintegrationpatterns.com/>
+  - Gregor Hohpe·Bobby Woolf, Enterprise Integration Patterns 사이트(65 패턴) <https://www.enterpriseintegrationpatterns.com/> · 책의 Introduction(Next 칸) <https://www.enterpriseintegrationpatterns.com/patterns/messaging/Introduction.html> · Wikipedia 「Enterprise Integration Patterns」(분류의 차례) <https://en.wikipedia.org/wiki/Enterprise_Integration_Patterns>
   - Azure Architecture Center 「Cloud design patterns」의 「Combine patterns」 <https://learn.microsoft.com/en-us/azure/architecture/patterns/>
 - 실험 목록
   - A 구현 하나짜리 Strategy + Factory vs 직접 코드, 같은 변경 3회의 `git diff --stat` — `scratchpad/sd/30/e30/` (git 2.43.0, 실행 확인 JDK 21.0.12 temurin `--cpus=2`)
