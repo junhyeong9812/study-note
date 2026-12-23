@@ -39,7 +39,7 @@
 ```
 
 - 볼륨형은 **대역폭**을 채운다. GitHub 2018-02-28 사건: memcached UDP 증폭으로 **1.35 Tbps, 1억 2,690만 pps**, 증폭 계수 최대 51,000배, 17:21~17:26 UTC 불가·17:30까지 간헐 불가(GitHub 사후 보고). Akamai로 트래픽을 돌려 방어.
-- 프로토콜형은 **상태**를 채운다. SYN flood는 ACK를 안 보내 SYN 큐를 채운다. 방어는 SYN cookie(network/15의 "큐가 가득 찼을 때 리눅스가 하는 일" 절이 정본).
+- 프로토콜형은 **상태**를 채운다. SYN flood는 ACK를 안 보내 SYN 큐를 채운다. 방어는 SYN cookie(network/15의 장애 시나리오 §4가 정본).
 - 애플리케이션형은 **CPU·DB·워커**를 묶는다. 정상처럼 보여 망 앞단에서 거르기 어렵다.
 
 ### 2. 느린 요청 — slowloris
@@ -169,7 +169,7 @@ awk '{print $NF, $7}' access.log | sort -n | tail   # 줄의 마지막 칸이 �
 ### 1. SYN flood → 연결 안 됨, CPU는 여유 (⚠ 커리큘럼)
 
 - **현상**: 정상 사용자의 연결이 느리거나 실패. 서버 CPU·앱 로그는 조용함.
-- **보이는 형태**: `ss -tan state syn-recv` 폭증, 커널 `Possible SYN flooding ... Sending cookies`, `TcpExtSyncookiesSent` 증가(network/15의 "큐가 가득 찼을 때 리눅스가 하는 일" 절이 정본).
+- **보이는 형태**: `ss -tan state syn-recv` 폭증, 커널 `Possible SYN flooding ... Sending cookies`, `TcpExtSyncookiesSent` 증가(network/15의 장애 시나리오 §4가 정본).
 - **원인**: 위조 출발지 SYN으로 SYN 큐를 채운다. 마지막 ACK가 안 온다.
 - **대처**: `tcp_syncookies=1` 유지, `tcp_synack_retries` 축소, 대규모는 망 앞단 DDoS 방어.
 

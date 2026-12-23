@@ -361,7 +361,7 @@ catch (Exception e) {
 - `JwtValidationException`은 `BadJwtException`의 하위 클래스다(Spring Security `org.springframework.security.oauth2.jwt`). 그래서 catch 순서를 하위 클래스부터 둔다.
 - JWKS 페치 실패는 `BadJwtException`이 아닌 `JwtException`이라 위 두 catch에 걸리지 않는다(3절). 그 사유도 세려면 `JwtException` catch를 하나 더 둔다.
 - 메시지 문자열로 분류하는 것은 라이브러리 판이 바뀌면 깨진다. 판을 올릴 때 이 분류 테스트를 같이 돌린다(문구 예는 0-1절의 Nimbus 9.40).
-- `meter`는 Micrometer `MeterRegistry` 같은 지표 수집기다. 사유 태그는 고정된 몇 값으로만 둔다(토큰·사용자 ID를 태그로 넣지 않는다 — 카디널리티(태그 값의 가짓수가 늘어 지표 저장소가 부푸는 문제)와 PII, [27](../27-pii-classification-masking-retention/2-summary.md)).
+- `meter`는 Micrometer `MeterRegistry` 같은 지표 수집기다. 사유 태그는 고정된 몇 값으로만 둔다(토큰·사용자 ID를 태그로 넣지 않는다 — 카디널리티(태그 값의 가짓수 — 늘면 지표 저장소가 부푼다)와 PII, [27](../27-pii-classification-masking-retention/2-summary.md)).
 
 ### 3. 시각을 겹쳐 본다
 
