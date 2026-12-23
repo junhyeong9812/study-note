@@ -282,3 +282,106 @@
 - 글이 "누구의 분류 · 짝"이라고 밝힌 **그림은 원문의 그림과 대조**한다. Fowler bliki 의 그림은 글자가 그림 파일 안에 있어 본문 글만 받으면 보이지 않는다(그림 파일을 따로 받아 본다).
 - `17-error-messages-and-log-level-policy` 의 160 · 189줄에도 "Spring Framework 6.x" 표기가 있다(15 와 같은 꼴 — 지금의 문서는 7.1.1판 · `ProblemDetail` 은 `@since 6.0`). 16 ~ 20 을 맡는 묶음이 본다.
 - Substack 뉴스레터는 쪽 안의 `"post_date"` 로 날짜를 확인할 수 있다. 트윗의 본문은 공개 끼워 넣기(oembed) 주소로 받을 수 있다. 출판사(O'Reilly)의 책 쪽은 403 으로 막힌다.
+
+## 묶음 04 (2026-12-23) — 16 ~ 20
+
+기준: 앞선 묶음의 끝 b81a8f77(`origin/main` 에서 갈라진 작업 가지) · 검사 `check_notes.py --all` 시작 873 PASS / 0 FAIL → 끝 873 PASS / 0 FAIL · 검사기 테스트 335 OK · sync 테스트 35 OK · 생성 문서 일치.
+
+### 16-error-strategy-exceptions-vs-results
+
+본 것: `2-summary.md` 324줄 · `1-question.md` 18줄 · `3-answer.md` 89줄.
+
+대조한 출처: Wlaschin "Railway Oriented Programming" <https://fsharpforfunandprofit.com/rop/>("I presented on this topic at NDC London 2014" · "Relationship to the Either monad and Kleisli composition" 절의 "this post is not trying to be a monad tutorial" · "Most people coming to F# are not familiar with monads") · "Against Railway-Oriented Programming" <https://fsharpforfunandprofit.com/posts/against-railway-oriented-programming/>(20 Dec 2019 · 소제목 #1 ~ #8 · 세 부류 Domain Errors · Panics · Infrastructure Errors 와 "Sometimes handling these should be modeled as part of the domain, and sometimes they can be treated as panics") · Spring 문서 "Rolling Back a Declarative Transaction"(기본은 `RuntimeException` 과 `Error` 에서만 롤백 · "support for Vavr's Try method") · Spring Framework 6.2.x 소스 `EnableTransactionManagement.java`(`rollbackOn()` `@since 6.2` · 기본값 `RollbackOn.RUNTIME_EXCEPTIONS`) · Vavr v0.10.5 소스 `Either.java`(`NoSuchElementException("get() on Left")`) · `Try.java`(`Failure.get()` 이 `sneakyThrow(cause)`) · RFC 9457(3.1.4 의 `detail` 문장 · "Obsoletes: 7807" · July 2023) · refactoring.com "Introduce Special Case"("aliases Introduce Null Object") · PoEAA 카탈로그 "Special Case"("occupant"). 실험 출력의 수(1000건 가운데 300건 × 추가 3번 = 900 → 1900 · 1.9배 · 여섯 방식의 남은 행 수와 풀이)는 다시 계산해 맞았다. Rust 의 `unwrap` 메시지는 이번에 열지 않았다(글이 "소스로만 확인"이라 밝힌 줄 — 고치지 않았다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:232 | 사실 | "결과 안에 예외 객체·스택 트레이스를 담지 않는다(Wlaschin: "Don't use Result to reinvent exceptions")" → "…담지 않는다. 에러 위치·스택 트레이스 같은 진단 정보가 필요하면 Result를 쓰지 말라는 것이 Wlaschin의 첫 항목이다("Don't use Result if you need diagnostics"). 둘째 항목은 예외로 다루는 편이 나은 것까지 Result로 다뤄 try-catch를 다시 만들지 말라는 것이다("Don't use Result to reinvent exceptions")" | 원문에서 스택 트레이스를 담지 말라는 말은 #1 아래에 있다 — "#1 – Don't use Result if you need diagnostics … don't use Result as a substitute for exceptions but then store a stack trace or a whole exception inside a Result". #2 는 "I've see people use Result indiscriminately for all kinds of error handling, including things that would be better handled with exceptions. Don't reinvent "try-catch"!". 글은 #1 의 내용에 #2 의 제목을 붙였다. 이 고침으로 7번 질문("세 가지 들라")의 답 셋(#1 · #2 · 적용 1절의 I/O)이 정리 글에 모두 있게 됐다 — 앞에는 둘뿐이었다. | 고침 |
+| `2-summary.md`:249 | 이해 | 진단 명령 아래에 한 줄 더함 — "첫 명령은 후보만 뽑는다. `rollbackFor`를 `throws`와 같은 줄에서만 거르므로, 애너테이션과 시그니처가 다른 줄이면(실험 C의 `checkedFailWithRule`처럼) `rollbackFor`가 있어도 나온다. 나온 줄은 눈으로 거른다." | 글의 실험 C 와 같은 꼴(애너테이션 한 줄 · 시그니처 다음 줄)의 작은 파일로 명령을 돌렸더니 `rollbackFor` 가 있는 `checkedFailWithRule` 줄도 나왔다. 명령의 주석은 "rollbackFor가 없는 곳"이라 적는다. 코드 블록 안의 주석 줄은 건드리지 않고(`# ` 로 시작해 제목 줄의 기계 확인에 걸린다) 블록 아래에 풀이를 두었다. | 고침 |
+
+그대로 둔 것: 실험 C 의 출력에서 "반환값:" 줄과 "(바깥이 잡음 …)" 줄이 그 메서드의 요약 줄보다 앞에 찍힌다 — 실험 코드가 그 차례로 찍은 기록이라 고치지 않았다(값은 줄마다 맞는다). 7번 정답의 "8개 소제목"과 번호(#1 · #2 · #3 · #6)는 원문과 맞다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 17-error-messages-and-log-level-policy
+
+본 것: `2-summary.md` 271줄 · `1-question.md` 18줄 · `3-answer.md` 74줄.
+
+대조한 출처: RFC 5424(6.2.1 의 "Facility and Severity values are not normative but often used." · "Table 2. Syslog Message Severities" · March 2009) · RFC 9457(3.1.4 의 "Consumers SHOULD NOT parse the "detail" member for information" · 5절의 "avoid making implementation details such as a stack dump available through the HTTP interface") · OWASP Error Handling Cheat Sheet("can also be used to identify injection points" · "here the Struts2 and Tomcat versions" · "a generic response is returned by the application but the error details are logged server side") · OWASP Logging Cheat Sheet("Note B: Each organization should ensure it has a consistent, and documented, approach to classification of events (type, confidence, severity)" · "Data to exclude" 의 목록 · "carriage return (CR), line feed (LF) and delimiter characters" · "CWE-117") · Oracle JDK 15 릴리스 노트("Enable ShowCodeDetailsInExceptionMessages by default" · "This could give remote attackers valuable hints" · JDK-8233014) · H2 `version-2.3.232` 소스 `ErrorCode.java`(`TABLE_OR_VIEW_NOT_FOUND_DATABASE_EMPTY_1 = 42104`) · Spring 문서 "Error Responses"(판 7.1.1 · "ProblemDetail — representation for an RFC 9457 problem detail") · 공식 저장소 main 갈래의 `ProblemDetail.java`(`@since 6.0` · `forStatusAndDetail(HttpStatusCode, String)` · `setProperty`). 실험 출력의 수(952 + 39 + 3 + 4 + 2 = 1000 · 정책 A 의 ERROR 48 = 39 + 3 + 4 + 2 · 정책 B 의 INFO 994 = 952 + 39 + 3 · 2/48 ≈ 4%)와 15 의 실험을 가리키는 수(SEVERE 4건 · 62줄 · 1건 · 16줄 · `connection reset` 4번)는 맞았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:189 | 낡음 | "`ProblemDetail`은 Spring Framework 6.x의 RFC 9457 표현이다(Spring 문서 "Error Responses")" → "…6.0부터 있는 RFC 9457 표현이다(Spring 문서 "Error Responses", 2026-12에 연 7.1.1판). 위 코드가 쓰는 `forStatusAndDetail`·`setProperty`는 지금의 소스(main 갈래)에도 그대로 있다" | 15 와 같은 꼴(묶음 03 이 남긴 말). 지금의 문서는 7.1.1판이고 클래스는 `@since 6.0` 이다. "6.x의"는 6.x 에만 있는 것으로 읽힌다. 두 메서드는 main 갈래의 `ProblemDetail.java` 에서 확인했다. | 고침 |
+| `2-summary.md`:160 | 구조 | 절 제목 `### 2. 코드 (Spring Framework 6.x)` 의 "6.x"를 "6.0 이상"으로 바꾸는 안. | 같은 근거. 제목은 바꾸지 않는 자리라 고치지 않았다(본문의 189줄이 범위를 밝힌다). | 제안 |
+
+그대로 둔 것: 5번 정답의 "DB 에러 코드가 보인다"와 정리 글의 "DB 제품 버전 단서(`[42104-232]`)"는 같은 꼬리표의 두 조각(42104 = 에러 코드 · 232 = 빌드 번호)을 각각 가리킨다 — 어긋남이 아니다. H2 의 SQLState `42S04` 는 실험 기록이라 다시 돌리지 못했고 그대로 두었다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 18-absence-and-null-design
+
+본 것: `2-summary.md` 289줄 · `1-question.md` 18줄 · `3-answer.md` 80줄.
+
+대조한 출처: InfoQ 의 Hoare 발표 쪽(날짜 "Aug 25, 2009" · "QCon London 2009" · 요약문 "Tony Hoare introduced Null references in ALGOL W back in 1965 "simply because it was so easy to implement", says Mr. Hoare. He talks about that decision considering it "my billion-dollar mistake".") · 『Effective Java』 3판 Pearson 목차(Item 54 "Return empty collections or arrays, not nulls" · Item 55 "Return optionals judiciously") · 저자 저장소 `chapter8/item55/Max.java` · JDK 21 API 문서 `Optional`("API Note: Optional is primarily intended for use as a method return type … A variable whose type is Optional should never itself be null; it should always point to an Optional instance" · value-based) · `Map`("They disallow null keys and values. Attempts to create them with null keys or values result in NullPointerException.") · JEP 358(Release 14 · "the variable name if a local variable table is available, otherwise "<parameter i>" or "<local i>"" · "if debug information is included in the class file (via javac -g), then local variable names are printed") · JDK 15 릴리스 노트(기본 켜짐) · jspecify.dev("Our 1.0.0 release is the first tool-neutral, library-neutral artifact for these annotations") · openjdk/jdk21u `List.java`(`of()` 가 `ImmutableCollections.EMPTY_LIST` 를 돌려준다) · refactoring.com "Introduce Special Case"("aliases Introduce Null Object"). 실험(JDK 21)은 다시 돌리지 못해 출력과 풀이를 읽어 대조했다 — 어긋남이 없었다.
+
+| 파일:줄 | 갈래 | 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:135 · 152 | 구조 | `### 실험 E: NPE 메시지는 무엇을 알려 주나 (JEP 358)` 가 `### 실험 D: Optional 필드와 직렬화` 보다 앞에 있다. D 는 2절(Optional — "필드: `Serializable`이 아니다(실험 D)")이 가리키는 실험이라 2절 바로 뒤로 옮기면 글자 차례(A · B · C · D · E)와 가리키는 자리가 함께 맞는다. | 절의 차례를 바꾸는 일이라 고치지 않았다. | 제안 |
+
+본 것 · 고칠 것 없음.
+
+그대로 둔 것: 실험 라벨이 "(실험 A, …)" 꼴로 글자를 함께 적는다 — 규칙 글의 "(실험, 환경, 날짜)"와 조금 다르지만 검사기가 통과시키고 뜻이 분명해 두었다. JSpecify 의 "도구별 지원 범위 [?]"는 글이 스스로 단 표시라 그대로 두었다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 19-immutability-and-value-objects
+
+본 것: `2-summary.md` 303줄 · `1-question.md` 18줄 · `3-answer.md` 80줄.
+
+대조한 출처: Fowler bliki "ValueObject" <https://martinfowler.com/bliki/ValueObject.html>(14 November 2016 · "This is an example of an Aliasing Bug" · "To avoid aliasing bugs I follow a simple but important rule: value objects should be immutable") · Oracle Java Tutorial "A Strategy for Defining Immutable Objects"(규칙 넷 · "Not all classes documented as "immutable" follow these rules") · 저자 저장소의 `Complex.java`("Pages 81-82") · `Period.java`("Broken "immutable" time period class (Pages 231-3)" · `private final Date`) · `Attacks.java`(`end.setYear(78)`) · JDK 21 API 문서 `Record`("a shallowly immutable, transparent carrier") · `Set`("The behavior of a set is not specified if the value of an object is changed in a manner that affects equals comparisons while the object is an element in the set") · `Collections.unmodifiableList`("Returns an unmodifiable view of the specified list") · Error Prone 문서와 소스 `ReturnValueIgnored.java`(`severity = ERROR` · `"java.math.BigInteger", "java.math.BigDecimal", "java.nio.file.Path"`) · JEP 395. 실험 출력의 수는 다시 계산해 맞았다 — `BigDecimal("2.0")` 의 해시 31 × 20 + 1 = 621 · `"2.00"` 은 31 × 200 + 2 = 6202 · 동시 실행 8회의 범위 194596 ~ 198092(집필 3회의 최솟값 194596 · 점검 5회의 최댓값 198092).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:171 · 259 · 300 · 301 | 이해 | "(실험 5절)" → "(동작·원리 3절의 실험 — 출력 머리 번호 5)" · "(실험 5절, 8회 실행)" → "(동작·원리 3절의 실험 — 출력 머리 번호 5, 8회 실행)" · 실험 목록의 "5절 스레드 4 × 5만 증가" → "출력 머리 번호 5(동작·원리 3절) 스레드 …" · "6절 영속 리스트 꼬리 공유" → "출력 머리 번호 6(동작·원리 4절) 영속 리스트 …" | 이 글에 5절 · 6절은 없다(동작·원리는 4절까지). 5 · 6 은 실험 출력의 머리 번호(`== 5.` · `== 6.`)이고, 그 실험은 3절(동시성)과 4절(영속 자료구조)에 있다. 18 이 같은 일을 "번호는 출력의 머리 번호"라고 밝힌 것과 같은 꼴로 맞췄다. | 고침 |
+
+문장 다듬기: 1줄 · 대표: `2-summary.md`:41 "`Period`는 `final Date` 필드를 가졌지만 생성자에 넘긴 `Date`를 밖에서 `setYear`로 바꿔 내부를 공격한다" → "`Period`는 필드가 `final Date`인데도, 생성자에 넘긴 `Date`를 밖에서 `setYear`로 바꾸면 내부 값이 함께 바뀐다(같은 폴더의 예제 `Attacks`)"(주어가 `Period` 인데 "공격한다"로 끝나 `Period` 가 공격하는 것처럼 읽혔다 — 공격하는 쪽은 예제 `Attacks` 다).
+
+그대로 둔 것: 8번 정답의 "엔티티를 해시 키로 쓰지 말고 불변 ID를 키로"는 정리 글의 장애 2 대처에 있다. 9번 정답의 "재시작하면 캐시가 다시 채워져"는 정리 글의 현상 줄에서 끌어낸 풀이다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 20-oop-fundamentals
+
+본 것: `2-summary.md` 297줄 · `1-question.md` 18줄 · `3-answer.md` 84줄.
+
+대조한 출처: Artima 의 Gamma 대담 <https://www.artima.com/articles/design-principles-from-design-patterns>("by Bill Venners June 6, 2005" · 두 원칙의 문장) · 출판사의 『Clean Architecture』 목차("Chapter 5: Object-Oriented Programming 33 Encapsulation? 34 Inheritance? 37 Polymorphism? 40") · Fowler bliki "TellDontAsk"(5 September 2013 · "This principle is most often associated with Andy Hunt and "Prag" Dave Thomas") · JVMS SE 21 6.5절 · JEP 213(Release 9 · "interfaces be allowed to have private methods") · openjdk/jdk21u `klassVtable.hpp`("A klassVtable abstracts the variable-length vtable that is embedded in InstanceKlass" · `class klassItable`) 와 `code/compiledIC.hpp`(있음) · 『Effective Java』 3판 Pearson 목차(Item 19 · Item 20) · 이 저장소의 `foundations/oop-basics`(§11 의 "-3000이 나오는데" · §15 의 `Police` 와 `Gun` · §17) · `22-solid` 의 실험(`setWidth(5); setHeight(4)` → `Square area=16`). 파이썬 실험 둘은 이 PC 의 Python 3.12.3 으로 다시 돌려 글의 출력과 글자까지 같았다(`5000` · `{'user': 'greg', '_Account__balance': 5000, '__balance': -3000}` · `-3000` · `TypeError Can't instantiate abstract class A without an implementation for abstract method 'eat'`). Java 실험은 다시 돌리지 못해 읽어서 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:151 · 290 | 사실 | "추상 클래스 대신 인터페이스를 권하는 항목은 Item 20이다(요약 저장소로 번호만 확인 [?])" → "…Item 20 "Prefer interfaces to abstract classes"다(두 제목 모두 Pearson 목차로 확인, 본문 미열람)" · 근거 목록의 줄에 "Item 19·20 — 제목은 Pearson 목차"와 그 주소를 더함 | Pearson 목차 PDF <https://www.pearson.de/media/muster/toc/toc_9780134686073.pdf> 에 "Item 19: Design and document for inheritance or else prohibit it" · "Item 20: Prefer interfaces to abstract classes". 확인하지 못했다는 표시(`[?]`)를 1차 출처로 풀었다 — 16 · 18 · 19 가 같은 목차를 근거로 쓴다. | 고침 |
+
+그대로 둔 것: 남은 `[?]` 셋(GoF 의 쪽 번호 · 『Clean Architecture』 5장 절의 결론 · Meyer 의 책)은 이번에도 본문을 열지 못해 그대로 두었다. "통합(aggregation)"은 원본 노트의 낱말을 따른 것이라 두었다. 실험 B 의 "세 곳 모두 선언 타입 `Animal`"은 출력 네 줄 가운데 `Animal` 이 적힌 셋을 가리킨다(넷째는 `Greeter`) — 맞다.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 04 의 합
+
+- 본 줄: 1,981줄(다섯 주제 · 세 파일씩).
+- 고침 6: 사실 2 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 1. 구조 제안 2 · 확인하지 못함 0.
+- 질문의 글을 고친 곳: 없음. 정답 글도 고치지 않았다 — 고친 곳은 모두 정리 글(16 · 17 · 19 · 20)이다. 18 은 고친 것이 없다.
+- 불변식 1: 주제마다 `git diff origin/main` 의 제목 줄 변경 0 · 질문 / 정답 수 다섯 주제 모두 9/9 로 앞뒤 같음 · 파일 목록 같음 · `1-question.md` 변경 없음.
+- 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### 다음 묶음이 알아야 할 것 (묶음 04 뒤)
+
+- 코드 블록 안의 `# ` 로 시작하는 주석 줄(셸 · 파이썬)을 고치면 제목 줄의 기계 확인(`^[-+]#{1,6} `)에 걸린다. 주석은 두고 블록 아래의 글머리표로 풀이를 단다.
+- 외부 글의 번호 붙은 항목(#1 · #2 …)을 옮긴 줄은 **항목의 제목과 그 아래의 내용이 같은 항목의 것인지** 원문으로 대조한다(16 — #1 의 내용에 #2 의 제목).
+- 실험 출력의 머리 번호(`== 5.`)를 "5절"이라 부른 가리킴말이 있었다(19). 21 이후에도 "N절"이 실제 절 번호인지 본다.
+- `[?]` 가운데 『Effective Java』의 항목 제목은 Pearson 목차 PDF 로 풀 수 있다. 21(상속보다 합성 — Item 18) · 22 가 같은 책을 든다면 같은 목차로 대조한다.
