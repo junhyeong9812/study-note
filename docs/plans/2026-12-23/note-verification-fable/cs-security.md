@@ -87,3 +87,86 @@
 - 이 영역의 글은 쓸 때 이미 출처 대조를 한 번 거쳐(글 안의 "참고:" · "주의:" 줄) 사실의 틀림이 드물다. 남은 결함은 ① 영어 원문의 한정어를 옮기다 뜻이 뒤집힌 문장("not just A, but B" → "A가 아니라 B") ② 주소는 "지금의 판"을 내는데 글에 박힌 판 번호(Spring Security · 다음 묶음의 JDK · OWASP 문서) ③ 정답에만 있고 정리 글에는 원본(`foundations`)으로 넘긴 답 ④ 집필 지시의 낱말이 본문에 남은 것("자기 예제" — `09-randomness-and-key-management` 는 이 낱말이 `###` 제목에 들어 있어 고치지 말고 제안으로)이다.
 - `04` · `05` 처럼 원본을 가리키는 주제는 가리킨 절 번호와 옮긴 문구가 원본에 그대로 있는지 `cs/foundations/security/` 를 열어 본다.
 - NIST 문서는 CSRC 의 문서 쪽 "Planning Note"에 철회 · 개정 결정이 적힌다(SP 800-107 Rev.1 철회 결정 · SP 800-38D 개정 결정). 뒤 주제가 같은 문서를 근거로 들면 그 쪽을 한 번 연다.
+
+## 묶음 02 (2026-12-23) — 06 ~ 10
+
+기준 `origin/main` = `a6b11ef7`(앞 묶음의 커밋 위에서 이어 작업). 검사: 검사기 테스트 335개 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전과 같다) · `gen_area_readme.py --check` 통과. 다섯 주제 모두 제목 줄 · 질문과 정답의 번호와 수(9 · 9 · 10 · 9 · 9) · 파일 목록이 `origin/main` 과 같다(질문 파일은 한 글자도 바꾸지 않았다). 이 다섯 주제에도 `4-study.md` 가 없다.
+
+다시 돌린 것: 이 PC 의 Python 3 · OpenSSL 3.0.13 · JRE 8(`jjs` — 컴파일러가 없어 스크립트로)로 돌릴 수 있는 것은 다시 계산했다. Java 21 · Bouncy Castle · Spring Security 를 쓰는 실험은 돌리지 못해 출력과 풀이의 수가 서로 맞는지만 읽어서 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 06-public-key-and-signatures
+
+본 것: `2-summary.md` 310줄 · `1-question.md` 18줄 · `3-answer.md` 76줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:67 | 이해 | "이 차이가 아래 §4의 핵심이다" → "아래 §5의 핵심이다" | 같은 메시지를 두 번 서명했을 때의 차이(난수 k)를 푸는 절은 "5. ECDSA와 Ed25519 — 서명마다 쓰는 비밀 난수 k"이고, 4절은 타원곡선의 점 덧셈이다(글 안의 가리킴 어긋남) | 고침 |
+| `2-summary.md`:66 | 문장 | "RSA-3072은 384바이트" → "RSA-3072는 384바이트" | 조사(삼천칠십이 + 는) | 고침 |
+
+대조해 맞은 것: RFC 8446 §4.4.3(`Transcript-Hash(Handshake Context, Certificate)` 에 서명) / SP 800-57 Part 1 Rev.5 표 2(112: k=2048 · f=224-255 / 128: k=3072 · f=256-383)와 설명 5("f (the size of n, where n is the order of the base point G)") / RFC 7748 §4.1 의 위수(2^252 + …) · §7("slightly under the standard 128-bit level. This is acceptable …") · RFC 8032("around the 128-bit security level") / RFC 8017 §8("Although no attacks are known against RSASSA-PKCS1-v1_5, … RSASSA-PSS is REQUIRED in new applications") · §7(RSAES-OAEP REQUIRED · v1_5 는 호환용) · §7.2(Bleichenbacher 대책 should) / RFC 6979 §1("Even slight biases in that process may be turned into attacks") · §3.2 의 HMAC_DRBG / RFC 8032 §5.1.6(`SHA-512(dom2(F, C) || prefix || PH(M))`) / Debian DSA-1571-1(2008-05-13 — "all DSA keys ever used on affected Debian systems for signing or authentication purposes should be considered compromised") / PS3 의 2차 보도(SiliconANGLE 2011-01-03 — 27C3 · fail0verflow · 서명마다 달라야 할 값이 고정). 장난감 RSA(n=3233 · φ=3120 · d=2753 · 65^d=588 · 588^17=65)와 장난감 곡선(1G ~ 20G · 위수 19)은 Python 으로 다시 계산해 글과 같았다. `openssl` 의 네 명령과 출력 문구(`Signature Verified Successfully` · `Signature Verification Failure` · `Verified OK` · `Verification failure` · 종료 코드 1 · Ed25519 서명 64바이트)는 이 PC 의 OpenSSL 3.0.13 에서 다시 돌려 같았다. 질문 3 · 5 · 6 의 수와 식이 정리 글 · 정답과 서로 맞는다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 07-key-exchange-forward-secrecy
+
+본 것: `2-summary.md` 244줄 · `1-question.md` 18줄 · `3-answer.md` 63줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:49 | 이해 | (그림 안) "이산 로그로 a·b를 구하면 풀리지만" → "이산 로그로 a나 b를 구하면 풀리지만" | 같은 그림이 `g^(ab)` 를 쓰고 있어 "a·b"가 곱으로 읽힌다. 풀리는 조건은 비밀 지수 둘 가운데 하나를 아는 것이다(정답 2: "이산 로그로 a 또는 b를 구하면 풀리고") | 고침 |
+| `2-summary.md`:201 | 문장 | "DHE_EXPORT가 켜져 있으면(클라이언트는 아니어도)" → "(클라이언트에는 꺼져 있어도)" | NVD CVE-2015-4000: "when a DHE_EXPORT ciphersuite is enabled on a server but not on a client" — 무엇이 "아닌지"가 빠져 있었다 <https://nvd.nist.gov/vuln/detail/CVE-2015-4000> | 고침 |
+| `2-summary.md`:172 | 낡음 | 코드 주석 "JDK 21에는 HKDF 공개 API가 없어 HMAC으로 구현하거나 라이브러리 사용"에 "JDK 25부터는 `javax.crypto.KDF` 가 있다"를 덧붙이는 안 | JEP 510 "Key Derivation Function API" — Status: Closed / Delivered · Release 25 <https://openjdk.org/jeps/510>. 글의 문장은 JDK 21 에 한정돼 있어 틀리지 않으므로 고치지 않았다 | 제안 |
+
+대조해 맞은 것: RFC 8446 §1.2("Static RSA and Diffie-Hellman cipher suites have been removed; all public-key based key exchange mechanisms now provide forward secrecy") · 부록 E.1("as long as the session key itself has been erased" · "not satisfied when PSK is used in the \"psk_ke\" PskKeyExchangeMode") · §8.1("the corresponding PSKs are deleted upon use, then connections established using PSKs enjoy forward secrecy") · §4.1.3("provides limited protection against downgrade attacks … It does not provide downgrade protection when static RSA is used") · §4.4.3 / RFC 7748 §6.1(테스트 벡터의 K · "Both MAY check … whether K is the all-zero value" · "a key-derivation function that includes K, K_A, and K_B") / RFC 7919 의 `ffdhe2048` · `ffdhe3072` / RFC 5246 §7.4.7.1 · §7.4.2(DH_DSS · DH_RSA) · RFC 4279 / SP 800-57 Part 1 Rev.5 표 1(임시 키 합의 키 "One key-agreement transaction" · 정적 키 합의 키 "1 to 2 years") / NVD 의 CVE-2015-4000 · CVE-2014-0160 설명("as demonstrated by reading private keys"). 장난감 DH(8 · 19 · 2)는 다시 계산해 같았고, `openssl ciphers -v 'HIGH:!aNULL'` 의 `Kx=RSA` 줄(`AES256-GCM-SHA384` …)과 `'ECDHE+AESGCM'` 의 0줄도 이 PC 의 OpenSSL 3.0.13 에서 같았다. `s_server` / `s_client` 실험은 다시 돌리지 않았다(출력과 풀이 · 정답 4 가 서로 맞는다).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 08-password-storage-and-kdf
+
+본 것: `2-summary.md` 300줄 · `1-question.md` 19줄 · `3-answer.md` 72줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:20 | 사실 | "(OWASP Password Storage Cheat Sheet 첫 문단)" → "(… 머리말)" | 빠른 해시가 맞지 않는다는 문장은 지금의 문서에서 머리말(Introduction)의 둘째 문단에 있다: "Fast hashing algorithms such as SHA‑256 are not suitable for password storage because they allow attackers to perform large numbers of guesses quickly." <https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html> | 고침 |
+
+대조해 맞은 것: OWASP 문서의 네 권고(Argon2id 19 MiB · t=2 · p=1 / scrypt 2^17 · r=8 · p=1 / bcrypt 는 레거시 · 10 이상 · 72바이트 / PBKDF2-HMAC-SHA256 600,000 — 오늘도 같다) · pepper("alone, it provides no additional secure characteristics" · "Peppers cannot be changed without knowledge of a user's password") · 두 방식 · "Upgrading the Work Factor" · "Upgrading Legacy Hashes" · bcrypt 선해시의 NUL 바이트와 password shucking / RFC 9106 §3.1(16바이트 RECOMMENDED) · §4(2 GiB · 64 MiB · 128비트 salt · 256비트 태그) · §1(Argon2id 의 첫 패스 앞 절반) · §5.3 태그 / RFC 7914 §12 벡터(Python `hashlib.scrypt` 로 다시 계산 — `fdbabe1c…cc0640`) / SP 800-63B-4 §3.1.1.2(15자 · 8자 · 64자 · 조합 규칙과 주기 변경 SHALL NOT · salt 32비트 · SP 800-132 SHOULD · 키 있는 해시 SHOULD · 하드웨어 보호 영역 SHOULD) / Okta 공지(2024-07-23 유입 · 2024-10-30 발견 · PBKDF2 · 52자 · 조건 넷) / NVD CVE-2025-22228(게시 2025-03-20 · 7.4 · CNA) · spring.io 공지(2025-03-19 · 수정판 일곱) / PyPI bcrypt 5.0.0(2025-09-25 · 변경 기록의 문장) / Spring Security 소스: `BCrypt.java` 의 6.4.4(모든 경로) · 6.5.0 · 7.1.1 · 지금의 `main`(`!for_check` — 검증 경로는 자른다) · `BCryptPasswordEncoder` 기본 강도 10 · `Argon2PasswordEncoder` 의 기본값(16 · 32 · 1 · 1<<14 · 2)과 클래스 주석 · `PasswordEncoderFactories` 의 `bcrypt` · `DelegatingPasswordEncoder` 의 예외. bcrypt 72바이트 실험은 이 PC 의 python3-bcrypt 3.2.2 로 다시 돌려 같았다(72 · 73 · 97 → True · 71 → False · 선해시 64바이트). 풀이의 셈(cost +2 ≈ 4배 · 약 60만 번 × 0.19초 ≈ 11만 배 · 100건 × 0.19초 ≈ 코어 19개 · 100 × 19 MiB ≈ 1.9 GiB · 한글 64자 = 192바이트)도 맞다.
+
+돌리지 못한 것: Java 21 + Bouncy Castle 의 시간 재기와 Spring `BCrypt.java` 단독 컴파일 실험(소스의 검사 줄을 읽어 출력과 대조했다).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 09-randomness-and-key-management
+
+본 것: `2-summary.md` 284줄 · `1-question.md` 18줄 · `3-answer.md` 75줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:93 · 94, `3-answer.md`:53 | 사실 | 키 수명 표의 대칭 데이터 암호화 키 · 키 포장 키: "2년 미만 / OUP + 3년 미만" → "2년 이하 / OUP + 3년 이하" (세 곳) | SP 800-57 Part 1 Rev.5 표 1 은 "≤ 2 years" · "≤ OUP + 3 years"다. PDF 에서 글자만 뽑으면 밑줄이 떨어져 "< 2 years"로 나오지만, 쪽을 그림으로 바꿔 보면 밑줄 친 "<"(≤)이고 본문 §5.3.6 도 대칭 데이터 암호화 키를 두고 "an originator-usage period of up to two years. A recipient-usage period of no more than three years beyond the end of the originator-usage period is recommended"라고 적는다 <https://doi.org/10.6028/NIST.SP.800-57pt1r5> | 고침 |
+| `2-summary.md`:56 | 구조 | 절 제목 "2. 예측 가능한 난수가 보이는 모습 (자기 예제)"의 "(자기 예제)"를 "(직접 만든 예제)"로 바꾸거나 떼는 안 | 집필 지시의 낱말이 제목에 남았다(`02-threat-modeling` 에서 본문의 같은 낱말을 고쳤다). 제목은 학습 기록이 붙는 자리라 고치지 않았다 | 제안 |
+| `2-summary.md`:53 · 274 | 사실 | SP 800-90A 가 Hash_DRBG · HMAC_DRBG · CTR_DRBG 를 정의한다 — 글이 이미 `[?]` 로 표시해 두었다 | 본문 PDF 를 열지 않았다(문서 쪽은 본문 없이 틀만 받아졌다) | 확인하지 못함 |
+
+대조해 맞은 것: Java SE 21 `Random`("uses a 48-bit seed, which is modified using a linear congruential formula") · `SecureRandom`("The seed supplements, rather than replaces, the existing seed" · "A PRNG SecureRandom will not seed itself automatically if setSeed is called before any nextBytes or reseed calls" · `getInstanceStrong` 의 RSA 키 대목 · "may block … if the entropy source is /dev/random" · 스레드 안전) · `UUID.randomUUID` / `random(7)` 의 "Choice of random source" / SP 800-57 표 1 의 나머지 줄(서명 개인키 1 to 3 years · 마스터 키 About 1 year · 임시 키 합의 키) · §5.5.1 / AWS KMS "Rotate AWS KMS keys"(현재 키 재료만 · "does not rotate the data keys … or re-encrypt any data … will not mitigate the effect of a compromised data key" · 기본 365일 · CloudTrail 의 `RotateKey`) / GitHub 문서("first revoke or rotate the secret … you generally don't need to rewrite repository history" · 포크와 다른 사람의 클론) / FTC 보도자료(2018-04-12 — 수 셋 · 접근 키 · 2016년 11월 · 2017년 11월. 원 주소는 자동 요청을 막아 보관본으로 읽었다) / Debian DSA-1571-1(영향받은 키의 종류 · 0.9.8c-1 · "recreated from scratch") / FindSecBugs 의 `PREDICTABLE_RANDOM`. 실험 가운데 `Random(42)` 의 세 수(431130 · 392763 · 211248)와 `SHA1PRNG` + `setSeed(42)` 의 `d50ac288b90ede2e`, 기본 알고리즘 `NativePRNG` · 강한 알고리즘 `NativePRNGBlocking` 은 이 PC 의 JRE 8 에서도 같은 값이 나왔다(알고리즘이 판과 무관하다). 암호문 길이(평문 38 + 태그 16 = 54 · 포장 32 → 40)와 후보 수(1분 = 6만)도 맞다.
+
+돌리지 못한 것: Java 21 의 봉투 암호화 실험과 git 이력 실험(출력과 풀이가 서로 맞는다).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 10-authentication-basics
+
+본 것: `2-summary.md` 322줄 · `1-question.md` 18줄 · `3-answer.md` 87줄. 문제 없음.
+
+대조해 맞은 것: OSTEP 54(principal · credential · what you know / have / are) / 23andMe 8-K/A(0.1% · 다른 사이트와 같은 아이디 · 비밀번호 · 서명일 2023-12-01 — 원 주소는 자동 요청을 막아 보관본으로 읽었다) / SP 800-63B-4(표지 July 2025) §3.2.5("Authenticators that involve the manual entry of an authenticator output (e.g., out-of-band and OTP authenticators) SHALL NOT be considered phishing-resistant" · 채널 바인딩과 검증자 이름 바인딩) · §3.1.3.3 · §3.2.9 · §3.2.2("no more than 100") · §3.1.3.2(푸시 수 제한 SHOULD · 인증 비밀 "at least six decimal digits (or equivalent)" SHALL) · §3.1.4.1 · §3.1.1.2 / RFC 4226 §5.3("masking the most significant bit … signed vs. unsigned modulo computations" · "MUST extract a 6-digit code at a minimum") · §7.3("MUST be across login sessions") · 부록 D / RFC 6238 §4 · §5.2("We RECOMMEND that at most one time step is allowed" · "MUST NOT accept the second attempt") · §6 · 정오표 2866(Verified — 32 · 64바이트 비밀) / WebAuthn Level 3(W3C Recommendation, 25 August 2026 · §1 "This scoping is enforced jointly by conforming User Agents and authenticators" · §4 의 Passkey · §6.1.1 의 서명 카운터) · Level 2(8 April 2021) / Uber 발표(September 19 — 구매했을 가능성 · 반복 로그인 · "Eventually, however, the contractor accepted one". 원 주소가 막혀 보관본으로 읽었다) / HIBP 의 범위 조회(해시의 앞 5글자) / Spring Security `main` 의 `hideUserNotFoundExceptions = true` · `"userNotFoundPassword"` · `mitigateAgainstTimingAttack`. 실험 표의 TOTP 24개 값(부록 B 의 18개 + 20바이트 키 열 6개)과 HOTP 셋은 Python 으로 다시 계산해 모두 같았다. 계정 열거 실험의 수(중앙값 차 0.8 ms · 흔들림 약 14 ms)와 풀이 · 정답 6 이 서로 맞는다.
+
+돌리지 못한 것: Java 21 의 계정 열거 시간 재기(읽어서 대조).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 02 의 합
+
+본 줄 1,924 · 고침: 사실 2 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 2 · 제안 2 · 확인하지 못함 1. 질문의 글을 고친 곳은 없다.
+
+### 다음 묶음이 알아야 할 것 (묶음 02 뒤)
+
+- NIST PDF 의 표에서 "≤"가 밑줄 친 "<"로 조판돼 있어 글자만 뽑으면 "<"로 읽힌다(SP 800-57 표 1). "미만 / 이하"가 걸린 수는 쪽을 그림으로 바꿔 보거나 본문의 문장("no more than")으로 다시 확인한다.
+- `sec.gov` · `uber.com` · `ftc.gov` 는 자동 요청을 막는다 — 보관본(web.archive.org)으로 읽고 그렇게 적는다.
+- 이 영역의 Java 실험 가운데 `java.util.Random` · `SHA1PRNG` · HMAC 계산처럼 판과 무관한 것은 JRE 8 의 `jjs` 나 Python 으로 다시 계산할 수 있다. 글 안에서 다른 절을 가리키는 번호("아래 §4")는 절 제목과 하나씩 맞춰 본다.
