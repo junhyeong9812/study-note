@@ -197,7 +197,7 @@ STP(Spanning Tree Protocol)는 스위치들이 BPDU라는 제어 프레임을 �
 - **스패닝 트리(그래프)**
   - 스위치 = 노드, 링크 = 간선이다.
   - 루트에서의 최단 경로(경로 비용 합)로 트리를 만든다. 분산 버전 최단 경로 트리다.
-  - 가중치 합 최소 트리인 [MST](../../algorithm/17-mst/2-summary.md)와 이름은 같지만 목적이 다르다. 같은 "사이클 없는 부분 그래프"라는 점만 공통이다.
+  - 가중치 합 최소 트리인 [MST](../../algorithm/17-mst/2-summary.md)와 이름이 비슷하지만 목적이 다르다. "사이클 없는 부분 그래프"라는 점만 같다.
 - **포트별 VLAN 멤버십 = 비트 집합**
   - VID가 12비트이므로 포트마다 4096비트 비트맵 하나로 "이 포트가 어느 VLAN에 속하나"를 표현할 수 있다.
   - 개념: [비트셋](../../data-structure/18-bitset/2-summary.md). 실제 장비 구현은 다양하다 [?].
@@ -263,7 +263,7 @@ ip -d link show br0
 # -e: 이더넷 헤더(MAC)까지 출력
 tcpdump -e -ni eth0 ether broadcast          # 브로드캐스트만
 tcpdump -e -ni eth0 vlan                     # 802.1Q 태그 붙은 프레임만
-tcpdump -e -ni eth0 'ether proto 0x88cc or stp'  # LLDP·STP BPDU
+tcpdump -e -ni eth0 'ether proto 0x88cc or stp'  # LLDP(이웃 장비에 자기를 알리는 프로토콜, EtherType 0x88CC)·STP BPDU
 ```
 
 - `tcpdump -e` 출력에 `vlan 20` 같은 태그 표시가 붙으면 트렁크로 들어온 프레임이다.
@@ -299,8 +299,9 @@ tcpdump -e -ni eth0 'ether proto 0x88cc or stp'  # LLDP·STP BPDU
 - **원인**
   - 테이블 용량보다 많은 MAC이 보였다. 가상 머신·컨테이너가 많거나, 공격자가 가짜 출발지 MAC을 쏟아 부었다(MAC flooding).
   - 테이블에 없는 목적지는 플러딩되므로, 스위치가 사실상 허브가 된다.
+  - 테이블에 자리가 있어도 생긴다. 가는 길과 오는 길이 다르면(비대칭 라우팅) 스위치가 그 MAC을 출발지로 한 프레임을 꾸준히 받지 못한다. 그러면 배운 항목이 에이징으로 지워지고 플러딩이 되풀이된다(Cisco "Unicast Flooding in Switched Campus Networks" Cause 1).
 - **대처**
-  - 포트당 학습 MAC 수를 제한한다(port security 류) [?].
+  - 포트당 학습 MAC 수를 제한한다(Cisco의 port security 기능 — 같은 Cisco 문서 Cause 3).
   - L2 영역(브로드캐스트 도메인)을 VLAN·L3로 쪼갠다.
   - 보안 관점: 플러딩되면 도청이 가능해진다. 민감 트래픽은 L2를 믿지 말고 TLS로 암호화한다.
 
@@ -351,4 +352,5 @@ tcpdump -e -ni eth0 'ether proto 0x88cc or stp'  # LLDP·STP BPDU
 - ip-link(8) — `type bridge`의 `ageing_time`·`stp_state`·`forward_delay`·`vlan_filtering` <https://man7.org/linux/man-pages/man8/ip-link.8.html>
 - Cisco, Catalyst 9200 "Configuring Optional Spanning-Tree Features" — PortFast, BPDU guard <https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/16-12/configuration_guide/lyr2/b_1612_lyr2_9200_cg/configuring_optional_spanning_tree_features.html>
 - Cisco, Catalyst 9200 "Configuring Spanning Tree Protocol" — 기본 우선순위 32768, 같으면 MAC이 가장 작은 스위치가 루트 <https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/16-12/configuration_guide/lyr2/b_1612_lyr2_9200_cg/configuring_spanning_tree_protocol.html>
+- Cisco, "Unicast Flooding in Switched Campus Networks"(Document ID 23563) — 유니캐스트 플러딩의 원인: 비대칭 라우팅(항목이 에이징으로 지워짐), 테이블 넘침과 port security <https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6000-series-switches/23563-143.html>
 - IEEE 802.1Q(VLAN 태그 형식, VID 0·4095 예약), IEEE 802.1D(브리지·STP) — 표준 원문은 직접 대조하지 못했다. 태그 형식은 K&R 6.4.4와 kernel 문서로 교차 확인했다.
