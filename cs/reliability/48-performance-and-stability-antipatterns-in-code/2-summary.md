@@ -171,7 +171,7 @@ bulkhead 헬스 체크 3: HTTP 200 (6ms)
 - **커넥션 풀** — 한 번 맺은 연결을 큐에 두고 빌려 쓰고 돌려준다. Improper Instantiation의 해법이다([database/21-connection-pooling](../../database/21-connection-pooling/2-summary.md)).
 - **배치·묶음 조회** — N번 왕복을 `IN (...)`·bulk API·DataLoader식 모으기로 1~몇 번으로([40-batching-and-round-trips](../40-batching-and-round-trips/2-summary.md)).
 - **keyset 페이지네이션 커서** — `WHERE id > :last ORDER BY id LIMIT n`. 상한 있는 조회의 기본 모양.
-- **고정 크기 스레드 풀 + 큐** — 묶인 스레드 수가 곧 처리 능력의 상한이다. Little의 법칙으로 "필요 스레드 ≈ 도착률 × 대기 시간"을 계산한다([21-scaling-principles](../21-scaling-principles/2-summary.md)).
+- **고정 크기 스레드 풀 + 큐** — 묶인 스레드 수가 곧 처리 능력의 상한이다. Little의 법칙으로 "필요 스레드 ≈ 도착률 × 스레드 하나가 요청에 묶여 있는 시간(체류 시간)"을 계산한다([21-scaling-principles](../21-scaling-principles/2-summary.md)).
 - **세마포어·별도 풀(벌크헤드)** — 통합 지점마다 동시 호출 수에 상한을 둔다.
 - **지터(무작위 지연)** — 같은 순간에 몰리는 Dogpile을 흩는다. 크론 시작 시각에 무작위 0~N초를 더한다.
 
