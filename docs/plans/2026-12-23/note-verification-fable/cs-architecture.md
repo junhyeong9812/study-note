@@ -249,3 +249,144 @@
 - 실험 목록에 "2차 검토" · "점검 재실행" 같은 과정의 말과 "scratchpad …" 자리가 되풀이된다(06 ~ 08 · 10) — 제안으로만 남겼다. 영역을 한꺼번에 정리할 거리다.
 - 글이 스스로 단 `[?]` 가운데 Arm 매뉴얼 · Intel SDM 3권에 기대는 것은 이 자리에서 원문을 받지 못한다(스크립트로 그리는 사이트 · 큰 PDF). AAPCS64 는 GitHub 의 rst 원문으로 받을 수 있고 오늘의 판은 2026Q3 이다.
 - `webee.technion.ac.il` 은 이어지지 않아 Internet Archive 사본으로 받았다 · Apple 개발자 문서는 `…/tutorials/data/documentation/….json` 으로 본문이 온다 · `raw.githubusercontent.com` 이 429 를 내면 `gh api …/contents/<경로>?ref=<태그>` 에 `Accept: application/vnd.github.raw` 로 받는다.
+
+## 묶음 03 (2026-12-23 · 기준 `9441238`)
+
+### 11-memory-hierarchy-and-locality
+
+본 것: `2-summary.md` 304줄 · `1-question.md` 19줄 · `3-answer.md` 62줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:11 | 이해 | 머리 그림의 "256MB 무작위 사슬 ~170~195 사이클" → "~182~195 사이클" — 실험 1 표의 256MB 행(P코어)은 182~195 다(170 근처는 64MB 행의 168~176) | 글 안의 어긋남(같은 글 110행 · 정답 4 의 "약 182~195사이클") | 고침 |
+| 3-answer.md:7(질문 1) | 질문정답 | "약 170~195사이클(약 200ns, …)" → "약 182~195사이클(220~233ns, …)" | 정리 글 실험 1 표의 256MB 행 "220~233 ns ≈ 182~195" | 고침 |
+| 3-answer.md:23(질문 3) | 질문정답 | "8MB 이후 145~195사이클" → "8MB 이후 135~195사이클" | 정리 글 실험 1 표의 8MB 행 "≈ 135~152" | 고침 |
+| 2-summary.md:97 · 112 · 132 · 160 · 301 | 구조 | "사실 점검 재실행 1회 포함" · "E코어 재실행(cpu18, 사실 점검)" — 글을 만든 과정의 말이 실험 조건에 섞여 있다(묶음 02 의 07 · 08 · 10 과 같은 꼴). "따로 한 번 더 돌린 것 포함" 꼴이면 과정의 말 없이 같은 뜻이다 | `cs/README.md` §5 | 제안 |
+| 2-summary.md:67 (13 의 88 · 93행 · 14 의 30행 · 15 의 194 · 236 · 243행도) | 구조 | "⚠ 칸의 두 증상" — "⚠ 칸"은 이 글 밖(주제 목록의 표)의 칸이라 이 글만 읽는 사람은 무엇을 가리키는지 알 수 없다. 처음 나올 때 "주제 목록 표의 ⚠(장애 증상) 칸"처럼 한 번 풀어 쓰면 닫힌다(영역을 한꺼번에 정리할 거리) | 논리 | 제안 |
+| 3-answer.md:29 · 51(질문 4 · 8) | 구조 | 정답의 "(9.7ns)"와 `HashMap$Node` 는 정리 글에 없다(정리 글은 순차 사슬을 "약 8 사이클"로만, 히스토그램 예를 `Long·Integer, LinkedList$Node` 로 적는다). 정리 글에 한 낱말씩 더하면 닫힌다 | 논리 | 제안 |
+| 2-summary.md:173 | 사실 | 글이 스스로 `[?]` 를 단 "`Integer` 객체당 16B" — JOL 을 돌릴 Java 21 이 이 자리에 없다 | — | 확인하지 못함 |
+
+- 문장 다듬기: 0줄.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - Drepper 2007: "3.3.2 Measurements of Cache Effects" · 그림 3.10 "Sequential Read Access, NPAD=0" · 3.11 "Sequential Read for Several Sizes" · 3.15 "Sequential vs Random Read, NPAD=0" · "6.3.1 Hardware Prefetching"의 "With contemporary hardware, strides are recognized as well" · "Currently prefetch units do not recognize non-linear access patterns"(`drepper-cpumemory-flow.txt` 7195 · 7234행).
+  - Intel "Data Dependent Prefetcher"(Internet Archive 사본 — 글이 적은 대로 원 주소 대신): "preventing recursive dereferencing (meaning the DDP will not use the contents of dereferenced memory addresses for further prefetches)"(`intel-ddp-wayback.txt` 88 · 99행).
+  - 커널 문서 "Concepts overview": "Whenever a file is read, the data is put into the page cache" · "The read accesses will result in creation of a page table entry that references a special physical page filled with zeroes"(`kernel-mm-concepts.txt` 174 ~ 190행) · CS:APP 6.1 · 6.2 · 6.3 · 6.5 · 6.6.1 · 6.6.2 의 절 제목(`csapp-preface.txt` 378 ~ 408행).
+  - 이 호스트에서 다시 읽은 것(같은 기계): `lscpu -C` 의 L1d 48K 12-way 64집합 · L2 2048집합 10-way · L3 30M 12-way · E코어 L2 2048K 16-way `16-19` 공유 · `taskset -c 2 getconf LEVEL1_DCACHE_SIZE` = 49152 · `-c 18` = 32768 · THP `madvise`.
+  - 다시 돌린 것(글의 발췌로 다시 지은 `chase.c` · gcc 13.3.0 `-O2` · 클록 약 0.87GHz): P코어 16KB 4.9 · 40KB 5.1 · 64KB 14.6 · 2MB 53 · 256MB 169 사이클, 256MB 순차 7.8 사이클, E코어 32KB 2.8 → 40KB 19.0 사이클 — 꺾이는 자리와 자릿수가 글과 같다(큰 크기의 값은 글의 범위보다 조금 낮게 나왔다 — 다시 지은 판 · 한 번 돌림).
+  - 계산: 64B ÷ 4B = 16 · 8MB ÷ 4KB = 2048 · 열/행 비 · `int[]` 대비 배수(11 ~ 12 · 35 ~ 40) · 무작위/순차 20배 남짓 · L1 대비 30배 남짓.
+  - 실험 2(`rowcol.c`)는 다시 돌리지 않았고 표의 수와 풀이 문장을 서로 대조했다. 실험 3(Java 21)은 다시 돌리지 못했다.
+- 질문 · 정답: 열 모두 정리 글로 풀린다. 위의 둘(질문 1 · 3 의 수) 밖에는 문제 없음.
+- 갈래별 수: 사실 0 · 질문정답 2 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 3 · 확인하지 못함 1.
+
+### 12-cache-organization
+
+본 것: `2-summary.md` 316줄 · `1-question.md` 19줄 · `3-answer.md` 73줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:97 | 사실 | "(Drepper §6.3.1: 일정 stride도 프리페치 대상)" → "(Drepper §6.3.1: 일정 stride도 프리페치 대상. 다만 같은 절은 그때의 하드웨어 프리페처가 페이지 경계를 넘지 못한다고도 적는다 — 4096B 간격은 라인마다 페이지가 달라, 이 문서의 서술만으로는 이 가설이 서지 않는다)" — 근거의 한 줄 요약이 원문보다 넓었다 | Drepper §6.3.1: "The drawbacks, as just described, are that the access patterns must be trivial and that prefetching cannot happen across page boundaries." · §3.3.2: "a limitation of hardware prefetching: it cannot cross page boundaries"(`drepper-cpumemory-flow.txt` 7261 · 2510행 · <https://people.freebsd.org/~lstewart/articles/cpumemory.pdf>) | 고침 |
+| 2-summary.md:310 | 사실 | "(저자 PDF로 확인, 학회명 RAID 2015는 PDF 본문에 표기 없음 [?])" → "(저자 PDF로 확인. PDF 본문에는 학회명이 없고, DOI 10.1007/978-3-319-26362-5_3의 등록 정보가 실린 곳을 『Research in Attacks, Intrusions, and Defenses』(RAID) 2015, LNCS로 적는다)" | Crossref 에 등록된 DOI 정보: container-title "Lecture Notes in Computer Science" · "Research in Attacks, Intrusions, and Defenses" · 2015 · 48 ~ 65쪽(`crossref-maurice-raid15.json` · <https://api.crossref.org/works/10.1007/978-3-319-26362-5_3>) | 고침 |
+| 2-summary.md:269 | 이해 | "크기는 2.4%밖에 안 늘었다." → "한 변은 2.4%(원소 수로는 약 4.9%)밖에 안 늘었다." — 1000×1000 → 1024×1024 에서 2.4% 는 한 변의 비율이다 | 계산: 1024 ÷ 1000 = 1.024 · 1024² ÷ 1000² = 1.0486 | 고침 |
+| 1-question.md:8(질문 4) | 구조 | "3번 실험의 64개 라인" — 질문 3 의 실험(정리 글의 실험 1)을 뜻하는데, 정리 글에는 "실험 3"(false sharing)이 따로 있어 헷갈린다. "64개 라인(4KB어치)"로 가려지기는 해 질문은 고치지 않았다. "3번 질문의 실험"으로 바꾸면 분명하다 | 논리(불변식 2 — 질문은 틀렸을 때만) | 제안 |
+| 2-summary.md:101 · 201 · 315 | 구조 | "1번은 사실 점검 재실행" 꼴의 과정의 말(11 과 같음) · 24 · 183행의 "⚠ 칸" | `cs/README.md` §5 | 제안 |
+| 2-summary.md:78 · 97 · 140 · 150 · 187 · 285 | 사실 | 글이 스스로 `[?]` 를 단 여섯(CS:APP 6.4.5 의 본문 · Intel 이 이 CPU 에 쓰는 교체 정책 · L2 의 단순 비트 인덱싱 가정 · Raptor Lake 의 L3 해시 · 저장 버퍼 전달로 본 풀이 · JLS 가 필드 순서를 메모리 순서로 보장하지 않는다) — 열 수 있는 1차 출처가 없거나(공개되지 않은 설계) 책 본문이다 | — | 확인하지 못함 |
+
+- 문장 다듬기: 0줄.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - Drepper 2007: §3.3.1 의 그림 3.5 "Fully Associative" · 3.6 "Direct-Mapped" · 3.7 "Set-Associative Cache Schematics" · 표 3.1 · "it only works well if the addresses used by the program are evenly distributed with respect to the bits used for the direct mapping" · §3.3.3 "Write-back caches have the chance to be significantly better performing, which is why most memory in a system with a decent processor is cached this way" · §3.3.4 "The data sent to the second processor is also received and processed by the memory controller which stores the content in memory" · §3.3.5 "Most caches evict the Least Recently Used (LRU) element first … maintaining the LRU list becomes more and more expensive and we might see different strategies adopted" · "If the cache is using physical address tags there is no way to find out how the virtual addresses correlate with the cache sets" · §6.4.1 "The machine has four P4 processors" · "390%, 734%, and 1,147% respectively" · 그림 6.11 "single processor, quad core machine (Intel Core 2 QX 6700). Even with this processor's two separate L2s … it does not increase with the number of cores"(`drepper-cpumemory-flow.txt`).
+  - Wikipedia "Pseudo-LRU"(원문 위키텍스트): "with A, C, B, D cache lines, if the access pattern was: C, B, D, A, on an eviction, B would be chosen instead of C. This is because both A and C are in the same half …" — 글의 두 배치((A, C \| B, D)는 B · (A, B \| C, D)는 C)를 손으로 따라가도 같다.
+  - Maurice 외: 초록의 "Sandy Bridge, Ivy Bridge and Haswell micro-architectures" · §2.1 "Contrary to the slices, the sets are directly addressed." · 그림 2(`maurice-raid15.txt` 29 · 168 · 201행).
+  - OpenJDK 21u(`jdk-21.0.12-ga`): `HashMap.hash` 주석 "Because the table uses power-of-two masking, sets of hashes that vary only in bits above the current mask will always collide." · `Striped64` 의 `@jdk.internal.vm.annotation.Contended static final class Cell` · `globals.hpp` 의 `ContendedPaddingWidth, 128` · `EnableContended, true` · `RestrictContended, true`("Restrict @Contended to trusted classes").
+  - 다시 돌린 것(gcc 13.3.0 `-O2` · cpu2): 글의 발췌로 다시 지은 `stride.c` — stride 4096 에서 K=12 6.0ns → K=13 11.5ns → K=14 13.1ns · K=64 11.5ns, stride 4160 은 K=13 · 64 모두 약 6ns(12 까지 히트 · 13 에서 꺾임은 글과 같고, K=13 의 값은 글의 9.3 ~ 9.9ns 보다 조금 높게 나왔다 — 다시 지은 판 · 한 번 돌림). `__atomic_fetch_add` → `lock addq $0x1,(%rdi)`.
+  - 계산: 48KB ÷ (12 × 64B) = 64 · L2 2048집합 = 인덱스 11비트(6 ~ 16) · 4096B 간격이면 비트 12 ~ 16 의 32집합 × 10칸 = 320 · 4160B 간격이면 L1 은 집합마다 16개 · L2 는 1024개가 모두 다른 집합(65·i mod 2048) · TwoC 의 280 − 144 = 136.
+  - 실험 2 · 3(코어 쌍 넷) · 4(Java 21)는 다시 돌리지 않았고 표와 풀이 문장을 대조했다.
+- 질문 · 정답: 열 모두 정리 글로 풀리고 정답이 정리 글과 맞는다(질문 7 의 "3~5배(E코어 쌍은 최대 약 6배)"는 정리 글의 "3~6배"와 같은 범위다). 질문 4 의 가리킴말은 위 제안.
+- 갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 6.
+
+### 13-latency-numbers
+
+본 것: `2-summary.md` 246줄 · `1-question.md` 19줄 · `3-answer.md` 61줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:35 · 55 · 238 | 낡음 | gist 의 제목을 따옴표로 옮긴 세 곳 "Latency Comparison Numbers (~2012)" → "Latency Comparison Numbers (~2012 except when noted)" · 55행 `제목에 "~2012"를 달고` → `제목에 "~2012 except when noted"를 달고`, 같은 줄의 "LLM 토큰 생성 같은 줄이 덧붙어 있다"에 `"(2026)" 표시와 함께` 와 "(위 막대에는 2012년 무렵의 줄만 옮겼다)"를 더함 | 오늘의 gist: 첫 줄 "Latency Comparison Numbers (~2012 except when noted)" · "Local LLM, generate 1 token 15,000,000 ns … Small model on consumer GPU (2026)" 들 · "By Jeff Dean: https://x.com/JeffDean" · "Originally by Peter Norvig: http://norvig.com/21-days.html#answers"(`jboner-gist.txt` 70 ~ 103행 · <https://gist.github.com/jboner/2841832>) | 고침 |
+| 2-summary.md:83 | 이해 | "(11번 실험 2의 행 우선 합: 원소당 1.2~1.5 ns)" → "… 1.1~1.5 ns" | 11 정리 글 146행 "원소당 약 1.1~1.5ns" · 실험 2 표(4000 · 4096 의 1.1 ~) | 고침 |
+| 2-summary.md:143 | 이해 | 실험 2 출력 옆 풀이 "← 왕복 1회 ≈ 60~142 µs" → "≈ 59~142 µs" | 같은 줄의 "59~142 ms" ÷ 1000번 | 고침 |
+| 2-summary.md:163 | 이해 | "주문 목록 API가 주문 100건마다 고객 조회 1번(… 0.5ms 가정, 예시) → 50ms" → "주문 100건 각각에 고객 조회 1번" — 앞 글은 "100건에 한 번"으로 읽혀 50ms 가 나오지 않는다 | 계산: 100 × 0.5ms = 50ms | 고침 |
+| 2-summary.md:75 · 140 · 244 | 구조 | "5회 중 2회는 사실 점검 재실행" 꼴의 과정의 말(11 과 같음) | `cs/README.md` §5 | 제안 |
+| 2-summary.md:114 · 241 | 사실 | 글이 스스로 `[?]` 를 단 "Hennessy·Patterson 부록 B" — 책 본문을 열 수 없다 | — | 확인하지 못함 |
+
+- 문장 다듬기: 0줄.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - gist 의 열세 줄(0.5ns · 5 · 7 · 25 · 100ns · 3µs · 10µs · 150µs · 250µs · 500µs · 1ms · 10ms · 20ms · 150ms)이 글의 막대와 같다.
+  - Norvig "Teach Yourself Programming in Ten Years": "Approximate timing for various operations on a typical PC" · "fetch from L1 cache memory 0.5 nanosec" · "branch misprediction 5" · "fetch from L2 cache memory 7" · "Mutex lock/unlock 25" · "fetch from main memory 100" · "send 2K bytes over 1Gbps network 20,000 nanosec" · "fetch from new disk location (seek) 8,000,000 nanosec"(`norvig-21-days.txt` 187 ~ 198행).
+  - `ss(8)`: "rtt:<rtt>/<rttvar> rtt is the average round trip time, rttvar is the mean deviation of rtt, their units are millisecond"(이 자리의 man-pages) · CS:APP 6.1 · 6.4.7 의 절 제목 · Drepper "6.3 Prefetching".
+  - 계산: AMAT 7.25 · 9.5(31% 증가) · 0.15ms → 0.35ms(2.3배) · 500µs ÷ 1ns = 50만 · ÷ 100ns = 5천 · 루프백 ÷ DRAM = 146 ~ 190배 · 10만 × 2.6 ~ 2.9ms = 4.3 ~ 4.8분 · 미스율 1% 를 경계로 한 p99 의 풀이.
+  - 다른 주제를 옮긴 수: L1 · L2 · DRAM 행은 11 의 실험 1 표와 같고, `os/02-system-calls` 의 `getppid` 는 "~109 ns"다.
+  - 실험 1(`lat.c`)은 원 소스가 없어 다시 돌리지 않았고, 실험 2(Java 21 · Docker)는 다시 돌리지 못했다.
+- 질문 · 정답: 열 모두 정리 글로 풀리고 정답의 수가 정리 글과 같다. 문제 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 14-cache-coherence-and-memory-ordering
+
+본 것: `2-summary.md` 348줄 · `1-question.md` 19줄 · `3-answer.md` 84줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:193 | 이해 | "(12번 실험 3: 같은 라인 원자적 증가 3~5배)" → "… 3~6배" | 12 정리 글 24 · 183 · 264행 "3~6배"(표의 1437~2341 ÷ 390~498 · 1708~2457 ÷ 412~472) | 고침 |
+| 2-summary.md:67 | 문장 | "순차적으로 끼워 넣으면 r0 == 0 && r1 == 0 은 불가능해 보인다" → "두 스레드의 명령을 어떤 순서로 한 줄에 섞어 세워도 r0 == 0 && r1 == 0 은 불가능해 보인다"(무엇을 어디에 끼우는지 읽히지 않는 말) | 문체 | 고침 |
+| 2-summary.md:114 | 구조 | "아키텍처별 (Cookbook 표)"의 x86 CAS 칸 `lock cmpxchg` — Cookbook 의 칸은 "CAS: cmpxchg"다(`lock` 접두는 아래 `objdump` 가 보여 준다). 근거 목록(336행)은 "CAS = cmpxchg"로 바르게 적는다. 표를 원문대로 두고 싶으면 `cmpxchg` 로 | Cookbook 표의 x86 행: "no-op · no-op · no-op · mfence or cpuid or locked insn · yes · CAS: cmpxchg · xchg, locked insn · full"(`jsr133-cookbook.txt` 514 ~ 545행) | 제안 |
+| 2-summary.md:244 | 구조 | DCL 을 고치는 법 한 불릿에 조건 넷(volatile · JDK4 이하 · 불변 객체와 `this` 유출 · 한 번만 읽기)이 이어져 있다. 하위 불릿 넷으로 나누면 읽힌다(뜻은 그대로) | 논리 | 제안 |
+| 2-summary.md:96 · 101 · 152 · 197 · 344 | 구조 | 같은 코어의 하드웨어 스레드 쌍에서 0회 — 글은 "관찰일 뿐 보장으로 읽지 않는다"고 바르게 한정한다. 이번에 다시 지은 판에서는 같은 쌍(cpu2 · cpu3)에서도 나왔으니(아래) 그 한정을 "출발을 맞추는 방식에 따라 나올 수 있다"로 굳혀도 된다 · "2번째는 사실 점검 재실행" 꼴의 과정의 말 | 다시 돌림(아래) · `cs/README.md` §5 | 제안 |
+| 2-summary.md:58 · 341 | 사실 | 글이 스스로 `[?]` 를 단 둘(실제 CPU 가 MESIF · MOESI 같은 변형을 쓴다 · Sorin 외의 책) — 1차 출처를 열지 못했다 | — | 확인하지 못함 |
+
+- 문장 다듬기: 위 표의 1줄.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - Drepper 2007 §3.3.3 "Caches are supposed to be coherent and this coherency is supposed to be completely transparent for the userlevel code" · §3.3.4 그림 3.18 "MESI Protocol Transitions" · "There are two situations when RFO messages are necessary: A thread is migrated from one processor to another … A cache line is truly needed in two different processors" · "A MESI transition cannot happen until it is clear that all the processors in the system have had a chance to reply to the message" · "the E→M transition is much faster than the S→M transition" · "6.4.2 Atomicity Optimizations".
+  - Sewell 외("Final version of CACM Research Highlights paper, May 17, 2010"): SB 예의 "Allowed Final State: Proc 0:EAX=0 ∧ Proc 1:EBX=0" · "each processor effectively has a FIFO buffer of pending memory writes" · "An MFENCE instruction flushes the store buffer of that thread"(`sewell-cacm.txt` 33 ~ 36 · 315행).
+  - JSR-133 Cookbook: x86 "current specs are nearly identical to TSO" · arm "Version 7+" · 표의 arm 행 "dmb (see below) · dmb (see below) · dmb-st · dmb · LL/SC: ldrex/strex" · "StoreLoad barriers are needed on nearly all recent multiprocessors, and are usually the most expensive kind" · Notes 의 "StoreStore barriers ("sfence") are needed with WriteCombining (WC) caching mode" · "require LoadLoad "lfence" only only in connection with these streaming instructions" · "Last modified: Tue Mar 22 07:11:36 EDT 2011"(`jsr133-cookbook.txt`).
+  - JSR-133 FAQ: "They must also ensure that after they are written, they are flushed out of the cache to main memory"(`jsr133-faq.txt` 393행) · DCL 선언문: 서명한 사람들(Bacon · Bloch · … · Lea · Pugh) · "the processor or the memory system may reorder those writes" · "When run on a system using the Symantec JIT, it doesn't work" · "Under the new Java Memory Model" · "As of JDK5 …" · "Double-Checked Locking Immutable Objects"(`dcl-declaration.txt`).
+  - JLS SE21: §17.3 의 `while (!this.done) Thread.sleep(1000);` 과 "The compiler is free to read the field this.done just once" · 표 17.4-B 와 "r2 == 2 and r1 == 1" · §17.4.4 의 synchronizes-with 목록(모니터 · volatile · 스레드 시작 · 기본값 쓰기 · 종료 감지 · 인터럽트) · §17.4.5 "a happens-before edge from the end of a constructor of an object to the start of a finalizer" · §17.5 "do not write a reference to the object being constructed in a place where another thread can see it before the object's constructor is finished" · §12.4.2 "initialization lock LC"(`jls21-17.txt` · `jls21-12.txt`).
+  - OpenJDK 21u(`jdk-21.0.12-ga`) `assembler_x86.cpp` `Assembler::membar`: "We only have to handle StoreLoad" · "much faster than the alternative of using cpuid instruction. We use here a locked add [esp-C],0."(233 ~ 237행) · CS:APP 12.4.1 · 12.5 의 절 제목.
+  - 다시 돌린 것(gcc 13.3.0 `-O2`): `atomic_store(release)` → `mov` · `atomic_store`(seq_cst) → `xchg` · `atomic_load(acquire)` → `mov` · `atomic_fetch_add` → `lock xadd` · `atomic_compare_exchange_strong` → `lock cmpxchg` · `atomic_thread_fence(seq_cst)` → `lock orq $0x0,(%rsp)` · `atomic_signal_fence` → 명령 없음 — 글과 같다.
+  - SB 리트머스: 원 `sb.c` 가 없어 글의 발췌로 다시 지었다(두 스레드를 회마다 깃발 변수로 출발시키는 판). cpu2 · cpu4 에서 컴파일러 펜스만이면 200만 회 가운데 14만 ~ 28만 회, seq_cst 펜스면 0회(2번) — "펜스 없이는 나오고 펜스를 넣으면 0"이 글과 같다. 빈도는 출발을 맞추는 방식이 달라 글의 9 ~ 4905 와 견줄 수 없다. 같은 판을 cpu2 · cpu3(같은 코어)에서 돌리면 63만 회가 나왔다 — 글의 "0회는 관찰일 뿐 보장으로 읽지 않는다"는 한정이 옳다.
+  - 계산: 2천만 − 19,578,627 = 421,373 · − 15,928,396 = 4,071,604 · − 19,995,088 = 4,912 · 4905 ÷ 9 ≈ 545배.
+  - 다른 글을 가리킨 곳: `languages/java/syntax/33` 의 (3)에 `-Xint` 와 "17 · 21 · 25 세 JDK 에서 같았다"가, (1)에 `int++` 이 더 자주 맞은 풀이가 있다.
+  - Java 실험 둘 · `javap -c` 는 다시 돌리지 못했다(Java 21 없음).
+- 질문 · 정답: 열 모두 정리 글로 풀리고 정답이 정리 글 · 출처와 맞는다. 문제 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 3 · 확인하지 못함 2.
+
+### 15-io-devices-interrupts-dma
+
+본 것: `2-summary.md` 303줄 · `1-question.md` 18줄 · `3-answer.md` 66줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:38(질문 5) | 이해 | "드라이버: 완료 칸을 꺼내 sk_buff로 올림" → "… 커널의 패킷 구조체(sk_buff)로 올림" — `sk_buff` 는 정리 글에 없고 풀이 없이 나온다 | 논리(정리 글 137행은 "완료 칸을 꺼내 처리"로만 적는다) | 고침 |
+| 2-summary.md:12 | 문장 | "이것이 없으면 CPU는 장치를 기다리느라 …" → "인터럽트와 DMA가 없으면 CPU는 …" — "이것"이 가리킬 말이 앞에 없다(바로 앞은 "두 가지 질문"이다) | 문체 | 고침 |
+| 3-answer.md:22 · 59(질문 3 · 8) | 구조 | 정답의 poll p99 "4.0~22.6µs"의 4.0 과 `softnet_stat` 의 `dropped` 는 정리 글에 없다(정리 글의 범위 줄은 poll 의 p99 를 적지 않고, `softnet_stat` 은 `time_squeeze` 만 든다). 정리 글의 범위 줄과 확인 표에 하나씩 더하면 닫힌다 | 논리 | 제안 |
+| 2-summary.md:165 · 194 · 236 · 243 | 구조 | "점검 재실행(1회)"의 과정의 말 · "⚠" 칸을 가리키는 말(11 의 제안과 같음) | `cs/README.md` §5 | 제안 |
+
+- 문장 다듬기: 위 표의 1줄.
+- 출처로 확인해 맞았던 것(고치지 않음)
+  - OSTEP 36장(© 2008–25 판): 절 번호 36.1 System Architecture · 36.2 A Canonical Device · 36.3 The Canonical Protocol · 36.4 Lowering CPU Overhead With Interrupts · 36.5 More Efficient Data Movement With DMA · 36.6 Methods Of Device Interaction · 그림 36.1 ~ 36.3 · "physics, and cost. The faster a bus is, the shorter it must be" · "Intel's Z270 Chipset" · "The CPU connects to an I/O chip via Intel's proprietary DMI" · "hard drives connect to the system via the eSATA interface" · USB 의 키보드 · 마우스 · §36.3 "By reading and writing these registers, the operating system can control device behavior"(글의 "OSTEP 36.3"이 맞다) · "a hybrid that polls for a little while and then, if the device is not yet finished, uses interrupts. This two-phased approach" · "it is possible for the OS to livelock" · coalescing · "Such instructions are usually privileged" · "the hardware then routes the load/store to the device instead of main memory" · 참고문헌 "[MR96] … USENIX '96, San Diego, CA, January 1996"(`ostep-file-devices.txt`).
+  - 커널 문서 `block/blk-mq`: "the bottleneck of having a single lock for multiple processors" · "software staging queues and hardware dispatch queues" · "the number of queues is defined by a per-CPU or per-node basis" · "used by device drivers to map the device submission queues (or device DMA ring buffer)" · "it will not be more than the number of cores of the system"(`kernel-blk-mq.txt` 78 ~ 145행).
+  - `networking/statistics`: "rx_missed_errors: Count of packets missed by the host." · "rx_dropped … may include packets discarded due to L2 address filtering but should not include packets dropped by the device due to buffer exhaustion which are counted separately in rx_missed_errors"(`kernel-net-statistics.txt` 237 ~ 259행) · `networking/scaling`: "a 4-tuple hash over IP addresses and TCP ports" · "RPS selects the CPU to perform protocol processing above the interrupt handler" · `networking/napi` 의 budget.
+  - 이 호스트에서 다시 읽은 것(같은 기계 · 부팅은 다름): `/proc/interrupts` 의 `nvme0q` 25줄(q0 + 24) · `eno1` 의 `queues` = `rx-0 tx-0` · `rps_cpus` = `000000` · `io_poll` = 0 · `irqbalance` `inactive` · `smp_affinity_list` = `0-23` 에 `effective_affinity_list` 는 CPU 하나(오늘은 19 — IRQ 번호와 받는 CPU 는 부팅마다 달라, 글의 136 · CPU16 은 그때의 기록이다).
+  - 계산: 0x740e = 29,710 · 100.9 − 82.6 = 18.3 · 94.2 − 77.2 = 17.0 · 96.4 − 88.4 = 8 · 읽기 수와 IRQ 증가의 차(1 · 1 · 9 · 4).
+  - 실험 셋(Java 21 · Docker · `O_DIRECT` 읽기 · 6일 누적 카운터)은 다시 돌리지 않았고 출력과 "관찰" 줄을 대조했다.
+- 질문 · 정답: 아홉 모두 정리 글로 풀린다(질문 3 · 8 의 덧붙은 값은 위 제안). 위의 한 곳 밖에는 문제 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 2 · 확인하지 못함 0.
+
+### 묶음 03 의 검사
+
+- `python3 -m unittest discover -s scripts/notes/tests` — 301 OK · `scripts/sync/tests` — 35 OK · `check_notes.py --all` — 869 PASS / 0 FAIL · `gen_area_readme.py --check` — 같음.
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 10 · 10 · 9)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다. 질문 글(`1-question.md`)은 한 줄도 고치지 않았다.
+- 바뀐 줄: 11 = 3(정답 2 포함) · 12 = 3 · 13 = 6 · 14 = 2 · 15 = 2(정답 1 포함) — 어느 주제도 정리 글의 2할에 한참 못 미친다.
+- 묶음의 수: 사실 2 · 질문정답 2 · 낡음 1 · 이해 7 · 문장 2 · 제안 11(모두 구조) · 확인하지 못함 10.
+
+### 다음 묶음이 알아야 할 것(묶음 03 뒤)
+
+- 11 ~ 15 는 실험이 많은 글이고, 찾은 것의 대부분이 **같은 수를 다른 자리에서 다시 적을 때의 어긋남**이다: 머리 그림 · 정답이 실험 표와 다름(11) · 다른 주제의 수를 옮기며 한 끗 다름(13 의 "1.2~1.5" · 14 의 "3~5배"). 16 번부터도 "N번 실험 M"을 가리키는 수는 그 주제의 표를 열어 대조한다.
+- 바깥 문서의 제목을 따옴표로 옮긴 곳은 오늘의 원문과 글자까지 대조한다(jboner gist 의 제목이 "(~2012 except when noted)"로 바뀌고 2026 의 줄이 붙었다). 근거 괄호의 한 줄 요약은 같은 절의 반대쪽 문장까지 읽는다(Drepper §6.3.1 — stride 인식과 "페이지 경계를 넘지 못한다"가 한 절에 있다).
+- 받아 둔 원문: Drepper 는 두 단 짜임이라 `pdftotext`(짜임 옵션 없이)로 푼 것이 읽힌다 · Internet Archive 의 `id_` 주소는 gzip 그대로 온다 · OpenJDK 21u 는 `gh api …/contents/<경로>?ref=jdk-21.0.12-ga` · 이 기계가 글의 실험 호스트(i7-13700HX)라 `lscpu` · `/sys` · `/proc` 의 읽기와 C 실험(포인터 사슬 · stride · 원자 연산의 `objdump`)은 다시 돌릴 수 있다. "⚠ 칸" · "사실 점검 재실행"은 영역 전체에 되풀이되는 제안 거리다.
