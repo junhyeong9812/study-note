@@ -196,3 +196,94 @@
 - 「장애 시나리오와 대처」 · C 갈래(통일 골격)는 원본 과제에 없는 덧붙인 글이라 대처의 논리를 따로 따져 본다(07 의 "SKIP LOCKED + 파티션 키면 순서가 지켜진다").
 - 링크의 이름 "api-design/06-refund" 가 `27-case-refund` 로 가는 꼴이 06 · 08 에 있었다 — 11 뒤의 주제에도 있으면 이름만 고친다. 정리 글에 남은 `[?]` 는 출처를 열어 근거로 바꾼다.
 - "이 상자" 는 원본 과제가 챕터를 부르는 말이다(영역 전체) — 깨진 낱말이 아니니 고치지 않는다.
+
+## 묶음 03 (2026-12-23)
+
+기준 `origin/main` a6b11ef7(앞 묶음들의 커밋 위에서 이어 함). 이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 검사: 검사기 테스트 335 · 동기화 스크립트 테스트 35 통과, `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같음), 영역 표 생성기 `--check` 통과. 다섯 주제 모두 제목 줄의 diff 가 비어 있고, 질문 · 정답의 번호와 수(16 · 16 · 16 · 11 · 12) · 파일 목록이 `origin/main` 과 같다. `1-question.md` 는 다섯 주제 모두 고치지 않았다. 원본 과제의 테스트는 이 PC 에서 다시 돌리지 못해(JDK 21 없음) impl 과 테스트를 읽어 대조하고, 수는 Node 스크립트로 옮겨 다시 셌다. 받아 둔 출처 원문과 스크립트는 저장소에 싣지 않았다.
+
+### 11-distributed-lock
+
+본 것: `2-summary.md` 313줄 · `1-question.md` 155줄 · `3-answer.md` 271줄 = 739줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:137, 2-summary.md:135 | 사실 | 갱신이 토큰을 올리면 "낡은 놈의 토큰보다 커져버리면, 펜싱이 막아야 할 '락 잃은 놈의 쓰기'가 통과할 수 있다" → "한 점유에 번호가 둘이 되어, 갱신 전의 번호를 들고 있던 그 점유 자신의 쓰기(다른 스레드·이미 보낸 요청)가 '낡은 쓰기'로 거절되고, 거절 목록도 더는 '둘이 같이 일했다'의 증거가 못 된다". 정리 글의 "펜싱이 무너진다" 도 같은 뜻으로 풀어 씀 | impl 의 `renew` 는 만료된 증서를 되살리지 않는다 — 그러니 낡은 소유자의 마지막 토큰은 늘 그 뒤에 잡은 소유자의 토큰보다 작다(갱신이 번호를 올려도 같다). `LeaseLock` · `FencedStore` 를 스크립트로 옮겨 갱신이 번호를 올리는 변형을 돌리면: 낡은 A 의 쓰기는 두 경우 모두 거절(A 2 · B 3), 달라지는 것은 같은 점유가 갱신 전 번호로 보낸 쓰기가 거절되는 것(거절 목록 `A-inflight@1`). 원본 README · TODO 의 "새 점유와 구별이 안 된다" 는 그대로 두었다 | 고침 |
+| 2-summary.md:107–117 | 구조 | "전 상태 — A가 잡고 죽었다. 시계가 10초 흘렀다:" 와 그 그림 사이에 용어 카드(ttl)가 끼어 있다 → 카드를 그림 아래로 내리는 안 | 12 의 「LeaseElection」 "전 상태" 도 같은 꼴이다(심장 박동 카드) | 제안 |
+| 2-summary.md:281 | — | Hunt 외 "ZooKeeper: Wait-free coordination for Internet-scale systems"(USENIX ATC 2010) | 논문은 열지 않았다 | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 다섯이 impl(`NaiveLock` · `LeaseLock` · `FencedStore`)과 같다 · 테스트 수 19 · 동시 잡기 500라운드 × 8스레드(`rounds = 500` · `threads = 8`) · 만료 5회 뒤 낡은 증서 넷의 거절 4회와 최종 값 `w4 의 값` · 24시간 뒤에도 A · `FencedStore.write` 가 동기화 없는 단일 스레드 모델 · Kleppmann "How to do distributed locking"("if you are using ZooKeeper as lock service, you can use the zxid or the znode version number as fencing token" · "it does not have any facility for generating fencing tokens" — <https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html>) · antirez "Is Redlock safe?"(<http://antirez.com/news/101>) · Redis 문서 "Distributed Locks with Redis"(`SET resource_name my_random_value NX PX 30000` · "Redis replication is asynchronous" · "You should implement fencing tokens" — <https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/>) · etcd 문서 "etcd versus other key-value stores"("fencing token is revision number in the case of etcd" — <https://etcd.io/docs/v3.5/learning/why/>) · ZooKeeper `czxid`("The zxid of the change that caused this znode to be created") · `distributed/README.md` 의 `12-coordination-and-fencing` · 06 의 "한계 1".
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 12-leader-election
+
+본 것: `2-summary.md` 282줄 · `1-question.md` 144줄 · `3-answer.md` 256줄 = 682줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:215–216 | 사실 | "Kubernetes leader election 의 lease = 이 구현의 임대(lease) 구조 그대로다" → "… 임대(lease)와 같은 꼴이다. 다만 client-go 는 만료를 저장소가 아니라 각 후보가 '갱신을 마지막으로 본 때'부터 자기 시계로 재고, 리더가 하나뿐임(펜싱)은 보장하지 않는다고 소스 주석에 적어 둔다" | client-go `tools/leaderelection/leaderelection.go` 의 패키지 주석: "This implementation does not guarantee that only one client is acting as a leader (a.k.a. fencing). A client only acts on timestamps captured locally to infer the state of the leader election. The client does not consider timestamps in the leader election record to be accurate …" · "LeaseDuration is the duration that non-leader candidates will wait to force acquire leadership. This is measured against time of last observed ack."(<https://github.com/kubernetes/client-go/blob/master/tools/leaderelection/leaderelection.go>) | 고침 |
+| 2-summary.md:80 | 질문정답 | 임대 카드의 예 "임대 5초면 심장 박동이 5초 넘게 끊긴 순간 남이 가져간다" → "임대 5초면 마지막 심장 박동에서 5초가 된 순간부터 남이 가져갈 수 있다" | 정답 5 와 impl: `isStale` 은 `now - lastHeartbeatAt >= leaseMillis` — 정확히 임대만큼 지난 순간이 이미 끊긴 것이다(질문 5 가 묻는 경계) | 고침 |
+| 2-summary.md:126 | 이해 | 교체 횟수 카드의 예 "임기 500ms면 19회, 1500ms면 0회다" → 앞에 "심장 박동을 1000ms마다 보낼 때" 를 더함 | 박동 주기가 없으면 수가 뜻을 잃는다. 원본 테스트 `shortLeasesFlap`(1000ms 씩 20번) — 스크립트 없이 손으로 따라가도 19 · 0 · 0, 저장된 테스트 출력도 같다 | 고침 |
+| 3-answer.md:245 | 이해 | "노드 간 클럭 스큐 때문이다" → "노드 간 시계가 어긋나 있기 때문이다(클럭 스큐)" | 정리 글은 "시계가 어긋나" 로만 쓴다 — 풀이 없이 나온 낱말 | 고침 |
+| 2-summary.md:23 | 문장 | "…"내가 반장인데?"\ (줄바꿈) 하면 임기 번호로 가려낸다" → 한 줄로 이음 | 물음표 뒤에서 문장이 둘로 잘려 있었다 | 고침 |
+| 2-summary.md 여러 곳 | 구조 | "임기" 가 번호(term)와 기간(임대의 길이 — "임기 500ms" · "임기 길이")의 두 뜻으로 쓰인다 → 기간은 "임대 길이" 로 통일하는 안 | 원본 과제의 낱말이고 용어 카드 · 질문(8번)에도 실려 있어 고치지 않았다 | 제안 |
+| 2-summary.md:245 | — | Ongaro & Ousterhout(USENIX ATC 2014) · Kleppmann 『DDIA』 8장의 절 이름 · Kafka 컨트롤러 선출 | 열지 않았다 | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 다섯이 impl(`NaiveElection` · `LeaseElection`)과 같다 · 테스트 수 20 · 임기 500 / 1500 / 5000ms 의 교체 19 / 0 / 0 · 동시 입후보 300라운드 × 8노드 · 나이브에서 A 가 옛 번호로 B 를 물러나게 하는 테스트(`naiveCannotTellThemApart`) · client-go 의 `RenewDeadline`("the duration that the acting master will retry refreshing leadership before giving up") · ZooKeeper 리더 선출 레시피("use the SEQUENCE\|EPHEMERAL flags when creating znodes" — <https://zookeeper.apache.org/doc/r3.9.3/recipes.html>) · `distributed/README.md` 의 `10-leader-election`.
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 1 · 구조 제안 1 · 확인하지 못함 1.
+
+### 13-snowflake
+
+본 것: `2-summary.md` 299줄 · `1-question.md` 134줄 · `3-answer.md` 260줄 = 693줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:11 · 47 · 50 · 206 · 253, 3-answer.md:33 · 36 · 170 · 223 | 사실 | 무작위 id 1,000개 가운데 앞의 것보다 작은 것 "496개" → "506개"(정리 글 47줄에는 "원본 README에는 496으로 적혀 있다" 를 남김) | 원본 테스트 `randomHasNoOrder` 는 `new RandomIdGenerator(42)` 로 1,000개를 뽑아 센다 — 씨앗이 고정이라 수가 정해진다. `java.util.Random`(48비트 LCG)과 `nextLong() >>> 1` 을 스크립트로 옮기면 506(첫 `nextInt` 가 −1170105035 로 자바와 같음을 확인) · 원본 과제에 남아 있는 테스트 출력도 "무작위 1000개 중 앞의 것보다 작은 것 506개" 다. 496 은 README 에만 있다(씨앗 0 ~ 199 로 돌리면 475 ~ 521 사이) | 고침 |
+| 2-summary.md:94–95, 3-answer.md:94–95 · 194 | 사실 | 41비트를 넘기면 "시각이 노드 자리를 침범해 다른 노드의 id와 겹치기 시작한다" → "시각이 비워 둔 맨 앞(부호) 비트로 넘쳐 id가 음수가 된다 … 한 비트 더 넘치면 윗자리가 잘려 같은 노드가 옛날에 만든 id와 겹친다" + 원본 주석과 다른 까닭 한 줄 | 식이 `(elapsed << 22) \| (node << 12) \| sequence` 라 시각은 노드보다 윗자리다. 64비트 정수로 옮겨 계산: 경과 2^41 → id −9223372036854747133(노드 7 · 일련번호 3 은 그대로) · 경과 2^42 + 5 → 경과 5 의 id 와 같다. 노드 범위를 넘긴 쪽(노드 1030 → 시각 +1 · 노드 6)이 "자리 침범" 이다. 원본 README(생각해볼 것 4) · TODO 5 의 주석이 틀린 곳 — 질문 글의 TODO 인용은 원문이라 그대로 두고 정답에서 바로잡았다 | 고침 |
+| 2-summary.md:115 | 사실 | "`System.currentTimeMillis`는 뒤로 갈 수 있다는 것이 계약이다" → "벽시계 시각이라 시스템 시계가 보정되면 뒤로 갈 수 있다 — 자바 문서도 단조 증가를 약속하지 않는다(경과 시간을 재는 용도로는 `System.nanoTime`을 따로 둔다)" | OpenJDK 21 `System.java`: `currentTimeMillis` 의 문서는 "the difference, measured in milliseconds, between the current time and midnight, January 1, 1970 UTC" 뿐이고 뒤로 간다는 말이 없다 · `nanoTime`: "This method can only be used to measure elapsed time and is not related to any other notion of system or wall-clock time."(<https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/lang/System.java>) | 고침 |
+| 3-answer.md:214 | 질문정답 | "임기 번호는 한 곳(합의 과정)에서 나왔다" → "한 곳(선출 장치)" | 12 의 정리 글 · 정답은 "한 곳(선출 장치)" · "합의 없이 리스 저장소 하나에 기대는 단순판" 이라 적는다 | 고침 |
+| 3-answer.md:217–218 | 질문정답 | ObjectId "시각 + 머신/프로세스 식별 + 카운터 … (바이트 구성 세부는 내 추론)" → "시각(4바이트) + 프로세스마다 한 번 뽑는 무작위 값(5바이트) + 카운터(3바이트) … (바이트 구성은 MongoDB 문서의 ObjectId 설명)" | 정리 글 176줄 · 정답 12 와 어긋났다. MongoDB 문서: "A 4-byte timestamp … A 5-byte random value generated once per client-side process. … A 3-byte incrementing counter per client-side process, initialized to a random value."(<https://www.mongodb.com/docs/manual/reference/bson-types/>) | 고침 |
+| 3-answer.md:32 · 38 · 153 | 이해 | "15번 B-트리" · "12번 스킵 리스트" · "11번 블룸 필터" → 앞에 "data-structure" 를 붙임 | 이 영역의 11 · 12 · 15번은 분산 락 · 리더 선출 · CRDT 다 — 원본 과제의 다른 상자를 가리키는 번호가 그대로 옮겨졌다(`cs/data-structure/` 의 11 · 12 · 15 가 그 주제) | 고침 |
+| 2-summary.md:40–42 · 186–187 · 283–284 | 구조 | "⚠ 정정" 상자는 "샤딩하면 못 쓴다" 가 과한 일반화라고 적는데, 용어 카드와 용어 풀이는 여전히 "샤딩하면 … 못 쓴다" 고 적는다 → 카드의 예를 "조각마다 1부터 세면 겹치므로 간격 · 구간 배정이 따로 필요하다" 로 맞추는 안 | 카드와 용어 풀이의 글이라 고치지 않았다 | 제안 |
+| 1-question.md:126 | 구조 | 14번(C4) "두 id의 무엇을 비교해 원인을 확인하고" — 정답은 "id만으로는 원인을 못 가린다 … 발급 로그의 인스턴스 식별자로" 라 질문의 전제와 조금 어긋난다 → "무엇으로 원인을 확인하고" 로 바꾸는 안 | 질문의 글은 틀린 사실이 아니라 고치지 않았다 | 제안 |
+| 2-summary.md:176 · 237 · 262 | — | Instagram 글의 해(2012) · 트위터의 `id_str` · "Announcing Snowflake"(2010) | Instagram 글(403 · 시간 초과)과 트위터 블로그(403)는 받지 못했고, X 개발자 문서는 본문이 스크립트로 그려져 대목을 찾지 못했다. 비트 배분 41 · 10 · 12 와 "69 years" 는 트위터의 보관 저장소 README 로 확인("time - 41 bits (millisecond precision w/ a custom epoch gives us 69 years)" — <https://github.com/twitter-archive/snowflake/tree/snowflake-2010>) | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 넷이 impl(`RandomIdGenerator` · `Snowflake`)과 같다 · 테스트 수 22 · 10만 개에 기다림 24번(`waited >= 24` · 저장된 출력 24) · 10노드 × 1000라운드 · 16스레드 × 500개 · 2^41 ms ≈ 69.7년 · `JSON.parse("1234567890123456789")` 가 1234567890123456800(Node) · `Number.MAX_SAFE_INTEGER` = 2^53 − 1 · Discord 문서(Timestamp 42 bits · Internal worker ID 5 · Internal process ID 5 · Increment 12 · "they are always returned as strings in the HTTP API to prevent integer overflows in some languages" — <https://github.com/discord/discord-api-docs/blob/main/developers/reference.mdx>) · RFC 9562 의 UUIDv7(`unix_ts_ms` 가 맨 앞 · "Fixed Bit-Length Dedicated Counter (Method 1)" 이 `rand_a` 를 카운터로 쓴다).
+- 갈래별 수: 사실 3 · 질문정답 2 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 14-logical-clock
+
+본 것: `2-summary.md` 293줄 · `1-question.md` 114줄 · `3-answer.md` 244줄 = 651줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:50 | 사실 · 문장 | "실무 예: DynamoDB/Riak의 버전 벡터(충돌 감지), Kafka 같은 이벤트 순서 논쟁의 근본 이론(램포트 1978)" → "Amazon Dynamo(2007 논문)·Riak의 버전 벡터(충돌 감지 — AWS의 DynamoDB 서비스는 아니다), Kafka 같은 시스템에서 이벤트 순서를 따질 때 바탕이 되는 이론(램포트 1978)" | 같은 글의 16줄 · 171줄과 어긋났다. Dynamo 논문: "Dynamo uses vector clocks [12] in order to capture causality between different versions of the same object."(<https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf>) · DynamoDB 문서(전역 테이블): "MREC asynchronously replicates writes between Regions and uses last-writer-wins conflict resolution for concurrent updates to an item."(<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html>) · Riak 문서: "Causal context comes in two forms in Riak: vector clocks and dotted version vectors" | 고침 |
+| 2-summary.md:248 | 이해 | "순서를 바꾸면 재기동·복구 때 시계가 뒤로 간다" → "… 새 사건이 받은 것과 같은 타임스탬프를 갖는다(시계가 앞으로 나아가지 못한다)" | 정답 2 의 그림과 TODO 5 의 주석: 올리고 합치면 `{A=1}` merge `{A=5,B=2}` = `{A=5,B=2}` — 받은 값과 같아질 뿐 작아지지는 않는다(merge 가 칸마다 max) | 고침 |
+| 2-summary.md:233 | 이해 | 측정 표 아래에 "칸이 노드 수보다 하나 많은 것은 측정의 꼴 때문이다 — 허브 하나가 노드 n대에게서 한 번씩 받으므로 허브 자신의 칸까지 n + 1칸이다" 를 더함 | 표가 "노드 2 → 칸 3" 인 까닭이 정리 글에 없었다(정답 4 에는 있다). 원본 테스트 `widthGrowsWithNodes`: `hub` 가 `n0 … n(size−1)` 에게서 받고 `assertEquals(size + 1, hub.width())` | 고침 |
+| 2-summary.md:172 · 257 | — | Lamport(CACM 1978) · Fidge(1988) · Mattern(1989) · Kulkarni 외 "Logical Physical Clocks"(2014) | 논문은 열지 않았다. CockroachDB 가 HLC 를 쓴다는 것은 문서로 확인("CockroachDB implements hybrid-logical clocks (HLC) which are composed of a physical component … and a logical component" — <https://www.cockroachlabs.com/docs/stable/architecture/transaction-layer>) | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 둘이 impl(`LamportClock` · `VectorClock`)과 같다 · 테스트 수 17 · 칸 수 3 / 51 / 201 · 워커 다섯 뒤 칸 6 · 재기동한 A 가 `{A=5,B=2}` 를 되받으면 `{A=6,B=2}`(`assertEquals(6L, after.get("A"))`) · `VersionVector.equals` 가 합집합을 돌며 0 칸을 무시한다 · `deadline-propagation` 링크 · `distributed/README.md` 의 `05-logical-clocks`.
+- 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 1 · 구조 제안 0 · 확인하지 못함 1.
+
+### 15-crdt
+
+본 것: `2-summary.md` 314줄 · `1-question.md` 132줄 · `3-answer.md` 306줄 = 752줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤(또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:42 | 사실 | "협업 문서 편집(Figma/Notion류)" → "협업 문서 편집(Yjs·Automerge 같은 CRDT 라이브러리 — Figma는 CRDT에서 착안했지만 중앙 서버가 최종 상태를 정하므로 '진짜 CRDT는 아니다'라고 밝힌다)" | Figma 블로그 "How Figma's multiplayer technology works": "Figma's tech is instead inspired by something called CRDTs" · "Figma isn't using true CRDTs though. CRDTs are designed for decentralized systems where there is no single central authority to decide what the final state should be."(<https://www.figma.com/blog/how-figmas-multiplayer-technology-works/>) · Yjs README: "Yjs is a CRDT implementation" · Automerge README: "a library which provides fast implementations of several different CRDTs". Notion 은 출처를 열지 않아 뺐다 | 고침 |
+| 2-summary.md:81 · 85 | 질문정답 | 그물의 경로 "B를 거쳐서도 오고 C를 거쳐서도 와서 B에서 2가 된다" → "B에게 바로도 오고 C를 거쳐서도 와서 B에서 2가 된다" | 정답 1 의 그림과 원본 테스트 `meshTopologyGivesDifferentAnswers`: `viaB = b.merge(a)`(B 가 A 를 바로 받음) · `viaC = c.merge(a)` · `atB = viaB.merge(viaC)` — B 에 닿는 두 경로는 A → B 와 A → C → B 다. 테스트의 주석 문장이 그대로 옮겨져 있었다 | 고침 |
+| 2-summary.md:162 | 이해 | 태그 번호를 안 맞추면 "합친 뒤 넣기가 상대가 이미 쓴 번호를 재사용해서" → 앞에 "같은 노드 이름의 상태가 두 벌(오래된 것과 최신 것) 돌 때, 오래된 쪽이" 를 더함 | 태그가 `노드:번호` 라 노드가 다르면 번호가 같아도 겹치지 않는다 — 겹치는 전제가 빠져 있었다. 원본 테스트 `tagsMustNotBeReusedAfterMerging` 의 주석: "같은 노드 이름의 상태가 두 벌 돌아다니는 상황이다. 한 벌은 오래됐고 한 벌은 최신인데, 오래된 쪽에 최신 것을 합친다." | 고침 |
+| 2-summary.md:215, 3-answer.md:264 | 이해 | "34번 의존성 해석기" → "data-structure 34번 의존성 해석기" | 13 과 같은 꼴 — 이 영역에는 34번이 없다 | 고침 |
+| 2-summary.md:235, 1-question.md:125 | 구조 | 장애 2 의 제목 "복제본을 복제했더니 카운트가 줄어든다" 와 질문 11 "좋아요 수가 줄어드는 이유" — `GCounter` 의 값은 내려가지 않고, 일어나는 일은 "한쪽의 증가가 사라져 실제보다 적게 보인다" 다(현상 줄은 그렇게 적는다) → 제목과 질문을 "실제보다 적다" 로 맞추는 안 | 질문의 글이라 고치지 않았다 | 제안 |
+| 2-summary.md:194 · 196 | — | LSM 의 툼스톤을 맨 아래 단계에서 버린다 · Automerge "JSON 문서 CRDT" · Akka Distributed Data | 열지 않았거나(RocksDB · Akka) 받은 README 에 그 대목이 없었다(Automerge) | 확인하지 못함 |
+
+- 대조만 하고 고치지 않은 것(맞음): 정답의 코드 셋이 impl(`NaiveCounter` · `GCounter` · `OrSet`)과 같다 · 테스트 수 21 · 한 번 8 · 두 번 13 · 그물에서 2 · 무작위 100회의 답 55 · 넣고 빼기 100번에 태그 200(`tagCount()` — 넣은 태그 100 + 지운 태그 100) · Redis 문서("Active-Active databases only use conflict-free replicated data types (CRDTs)" — <https://redis.io/docs/latest/operate/rs/databases/active-active/>) · Almeida · Shoker · Baquero "Delta State Replicated Data Types"(<https://arxiv.org/abs/1603.01529>) · Shapiro 외 "Conflict-free Replicated Data Types"(Inria HAL 의 서지로 제목 대조) · Yjs 가 YATA 를 구현한다(README).
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 03 의 합과 다음 묶음이 알아야 할 것
+
+- 합: 본 줄 3,517 · 사실 7 · 질문정답 4 · 낡음 0 · 이해 7 · 문장 2 · 구조 제안 5 · 확인하지 못함 5.
+- **원본 README 의 수가 테스트의 수와 다른 곳**이 나왔다(13 의 496 — 테스트는 씨앗 고정이라 506). 원본 과제 폴더에 남아 있는 테스트 출력과, 씨앗이 고정된 난수는 스크립트로 옮겨 다시 센 값을 README 의 수와 맞대어 본다.
+- **원본 주석의 풀이가 식과 어긋나는 곳**이 또 나왔다(13 의 "41비트를 넘기면 노드 자리를 침범" — 시각은 윗자리라 부호 비트로 넘친다 · 11 의 "갱신이 토큰을 올리면 낡은 쓰기가 통과" — 거절되는 것은 같은 점유의 쓰기다). 비트 식 · 토큰 비교는 작은 스크립트로 옮겨 극단 값을 넣어 본다.
+- **다른 상자를 가리키는 번호**("15번 B-트리" · "12번 스킵 리스트" · "34번 의존성 해석기")는 원본 과제의 data-structure 상자 번호다 — 이 영역의 번호와 겹치면 "data-structure" 를 앞에 붙인다. 16 뒤의 주제에도 있을 것이다.
+- 다른 영역에 알릴 것: `cs/distributed/05-logical-clocks/2-summary.md` 273줄의 "참고" 가 14 의 "실무 예: DynamoDB/Riak의 버전 벡터" 를 어긋난 원본으로 인용한다 — 이번에 그 줄을 바로잡았으니 그 참고도 맞춰야 한다.
