@@ -125,7 +125,7 @@ trap -- '' SIGUSR2
 
 - 표준: "The EXIT condition shall occur when the shell terminates normally (exits)". 끝줄까지 간 것(1) · `exit` 를 만난 것(2) · `set -e` 가 끝낸 것(3) 모두 여기에 든다. `set -u` 로 끝날 때도, 함수 안에서 건 트랩도 셸이 끝날 때 돌았다(`v-more.sh`) — 트랩은 함수가 아니라 셸에 걸린다.
 - **트랩 안의 `$?` 는 끝나려던 종료 상태다.** 2번은 3, 3번은 1 을 찍었다. 뒷정리가 성공과 실패를 가려 할 일이 다르면 트랩 첫머리에서 `rc=$?` 로 받아 둔다.
-- **트랩은 종료 상태를 바꾸지 않는다.** 2번은 트랩 안의 `echo` 가 0 으로 끝났어도 셸이 3 으로 끝났다. 바꾸는 것은 트랩 안의 `exit` 다 — 4번은 9 가 됐다. 표준: EXIT 트랩 안에서 `exit` 를 부르면 "the shell shall exit immediately"(`exit`).
+- **트랩에서 돈 명령의 종료 상태는 셸의 종료 상태가 되지 않는다.** 2번은 트랩 안의 `echo` 가 0 으로 끝났어도 셸이 3 으로 끝났다. 트랩이 셸을 스스로 끝내면 달라진다 — `exit 9` 를 부른 4번은 9 가 됐다. 표준: EXIT 트랩 안에서 `exit` 를 부르면 "the shell shall exit immediately"(`exit`). `set -e` 를 켠 셸에서는 트랩 안의 실패도 그렇게 끝낸다. `set -e` 와 `trap 'false' EXIT` 뒤의 `exit 3` 은 bash · dash 모두 1 로 끝났고, 트랩을 `false || true` 로 적자 3 이 남았다.
 - **두 번 걸면 뒤의 것만 돈다**(5번 줄 — 표준: "shall override a previous action"). 뒷정리가 늘면 트랩을 또 거는 것이 아니라 함수 하나에 모으고 그 함수를 한 번 건다.
 - **`exec 명령` 으로 바뀐 셸은 EXIT 트랩을 돌리지 않는다**(6번 줄). `exec` 는 새 프로세스를 만들지 않고 셸 자신을 그 프로그램으로 바꾼다(커널 쪽은 [`cs/os/05-fork-exec-wait`](../../../../cs/os/05-fork-exec-wait/2-summary.md)). 트랩을 돌릴 셸이 남아 있지 않다.
 
@@ -203,7 +203,7 @@ trap · term -> 143 · 남은 폴더 0
 - `trap` 은 만든 직후에 `trap 'rm -rf "$tmp"' EXIT` 를 걸고 SIGTERM 을 `exit 143` 으로 바꿨다((3)절). 세 길 모두 남은 폴더가 0 이다.
 - **순서는 "만들고 → 건다"다.** `tmp=$(mktemp -d) || exit 1` 로 만들기의 실패를 먼저 잡는다. `mktemp` 가 실패하면 `tmp` 는 빈 값이다 — 쓸 수 없는 `TMPDIR` 에서 `mktemp` 는 1 로 끝났다(`v-more.sh`).
 - **트랩의 명령은 작은따옴표로 적는다**((1)절). `"$tmp"` 가 도는 때에 펼쳐지고, 큰따옴표 안에 있어 이름에 빈칸이 있어도 인자 하나다(02번 주제). 임시 파일이 여럿이면 `mktemp -d` 로 폴더 하나를 만들어 그 안에 둔다 — 지울 것이 하나라 트랩도 한 줄이다.
-- **`mktemp` 는 POSIX 의 유틸리티가 아니다.** POSIX.1-2024 의 유틸리티 목록에 이 이름이 없다. 이 PC의 것은 GNU coreutils 다. 매뉴얼: "Create a temporary file or directory, safely, and print its name". 이름을 주지 않으면 `tmp.XXXXXXXXXX` 꼴로 `$TMPDIR`(없으면 `/tmp`)에 만든다. 권한은 파일 600, 폴더 700 이었다(매뉴얼: "Files are created u+rw, and directories u+rwx, minus umask restrictions"). 이름만 짓고 만들지는 않는 `-u` 를 매뉴얼은 "(unsafe)" 라고 적는다 — 이름을 지은 때와 만드는 때 사이가 벌어지기 때문이다.
+- **`mktemp` 는 POSIX 의 유틸리티가 아니다.** POSIX.1-2024 의 유틸리티 목록에 이 이름이 없다. 이 PC의 것은 GNU coreutils 다. 매뉴얼: "Create a temporary file or directory, safely, and print its name". 이름을 주지 않으면 `tmp.XXXXXXXXXX` 꼴로 `$TMPDIR`(없으면 `/tmp`)에 만든다. 권한은 파일 600, 폴더 700 이었다(매뉴얼: "Files are created u+rw, and directories u+rwx, minus umask restrictions"). 이름만 짓고 만들지는 않는 `-u` 를 매뉴얼은 "(unsafe)" 라고 적는다 — 이름을 지은 때와 만드는 때 사이에 다른 프로세스가 같은 이름을 만들 수 있기 때문이다(coreutils 설명서).
 
 ### (5) ★ 트랩은 언제 도는가 — 앞에서 도는 명령이 끝난 뒤
 
@@ -236,7 +236,7 @@ echo "3 다시 wait 가 돌아온 때: $(now)초 · wait 의 종료 상태 $rc"
 - 셸이 **`wait` 로 기다릴 때**(2번)는 트랩이 1초에 돌았다. 표준: 트랩이 걸린 시그널이 오면 `wait` 는 "return immediately with an exit status >128" 하고 곧바로 트랩이 돈다. `wait` 의 종료 상태는 138 이었다.
 - **이 138 은 띄운 작업이 끝났다는 뜻이 아니다.** `sleep 3` 은 아직 돌고 있었다. 다시 `wait` 하자 3초에 돌아와 0 을 냈다(3번 줄). `wait` 의 128 보다 큰 수는 "기다리다 시그널을 받았다"일 수도, "띄운 작업이 시그널로 끝났다"일 수도 있다.
 - 그래서 한 시간 걸리는 명령을 앞에서 돌리는 스크립트는 SIGTERM 에 걸어 둔 트랩을 **한 시간 뒤에** 돌린다. `sleep 3` 을 앞에서 돌리던 스크립트에 1초 뒤 SIGTERM 을 보내자 트랩은 3초에 돌았다(`v-more.sh`).
-- 트랩을 걸지 않은 스크립트는 그 자리에서 끝난다. 그런데 앞에서 돌던 명령은 남았다 — SIGTERM 은 셸 하나에만 갔기 때문이다. 스크립트가 143 으로 끝난 뒤에도 `sleep 31` 은 살아 있었다(`v-more.sh`).
+- 트랩을 걸지 않은 스크립트는 SIGTERM 에 그 자리에서 끝난다. 그런데 앞에서 돌던 명령은 남았다 — SIGTERM 은 셸 하나에만 갔기 때문이다. 스크립트가 143 으로 끝난 뒤에도 `sleep 31` 은 살아 있었다(`v-more.sh`).
 - 터미널의 Ctrl+C 는 다르게 간다. bash 매뉴얼: "^C sends SIGINT to all processes in that process group" — 셸과 앞에서 도는 명령이 함께 받는다. 터미널이 있어야 해서 돌려 보지 않았다.
 
 ### (6) `&` 와 `wait` — 띄운 작업의 종료 상태를 받는 길
@@ -265,7 +265,7 @@ echo "5 하나씩 wait 해 모은 결과 fail=$fail"
 
 - **`&` 로 끝난 줄은 기다리지 않고 0 을 남긴다.** 표준: "The exit status of an asynchronous AND-OR list shall be zero"(XCU 2.9.3.1). 띄운 것은 서브셸에서 돌고(06번 주제 (5)절) 그 PID 가 `$!` 에 남는다. 뒤에 다른 것을 띄우면 `$!` 가 바뀌므로 바로 변수에 받는다.
 - **`wait PID` 가 그 작업의 종료 상태를 돌려준다**(2번 줄). 시그널로 끝난 작업은 128 보다 큰 수다 — SIGTERM 을 보낸 `sleep 30` 은 143 이었다(`v-more.sh`).
-- **인자 없는 `wait` 는 언제나 0 이다.** 5 와 7 로 끝난 두 작업을 기다렸는데 0 이었다(4번 줄). 표준: "wait until all process IDs known to the invoking shell have terminated and exit with a zero exit status". 전부 끝났다는 것만 알려 주고 성공했는지는 버린다.
+- **인자 없는 `wait` 는 전부 끝나면 0 이다.** 5 와 7 로 끝난 두 작업을 기다렸는데 0 이었다(4번 줄). 표준: "wait until all process IDs known to the invoking shell have terminated and exit with a zero exit status". 전부 끝났다는 것만 알려 주고 성공했는지는 버린다. 기다리는 중에 트랩이 걸린 시그널이 오면 이 `wait` 도 (5)절처럼 돌아온다(USR1 을 보내자 138).
 - 여러 작업의 실패를 모으려면 PID 를 모아 두고 **하나씩** `wait` 한다(5번 줄). `wait "$p" || fail=1` 의 `||` 는 `set -e` 아래에서도 이 줄을 살린다(07번 주제 (2)절).
 - **같은 PID 는 한 번만 기다린다.** 표준은 기다린 PID 를 아는 목록에서 지우고, 모르는 PID 는 127 로 답하게 한다. `bash --posix` 는 127 이었고 bash 기본 모드와 dash 는 3 을 다시 냈다(3번 줄). 띄운 적 없는 PID 는 세 셸 모두 127 이었다(`v-more.sh`).
 - bash 의 `wait -n` 은 띄운 것 가운데 **먼저 끝난 하나**의 종료 상태를 돌려준다. 0.1초 뒤 2 로 끝나는 것과 0.3초 뒤 1 로 끝나는 것을 띄우자 2 · 1 의 차례였다(`v-bash.sh`). dash 는 `Illegal option -n` 으로 거절했다.
@@ -305,7 +305,7 @@ sleep 0.2; kill -INT "$pid"; wait "$pid";                  echo "6 & 로 띄운 
 - **서브셸에서 트랩은 처음 동작으로 돌아간다.** 표준: "When a subshell is entered, traps that are not being ignored shall be set to the default actions". SIGTERM 을 받은 서브셸은 부모의 트랩을 돌리지 않고 143 으로 끝났다(2번 줄 — 서브셸 안의 `$$` 는 부모의 PID 라서(06번 주제 (5)절) `sh -c 'kill … $PPID'` 로 보냈다). EXIT 트랩도 같다 — 서브셸이 끝날 때마다 돌지 않고 맨 끝에 한 번 돌았다.
 - **무시(`''`)는 돌아가지 않는다.** 위 문장의 "that are not being ignored" 가 이것이다. USR1 을 무시하게 둔 채 들어간 서브셸은 USR1 을 받고도 살아 있었다(3번 줄).
 - **자식 프로세스에는 명령을 건 트랩이 가지 않고, 무시만 간다.** 새로 띄운 셸은 SIGTERM 에 143 으로 끝났고(4번 줄) USR1 에는 살아 있었다(5번 줄). bash 매뉴얼은 빈 글을 건 시그널이 "is ignored by the shell and by the commands it invokes" 라고 적는다. 무시가 `exec` 를 건너 남는 까닭은 `cs/os/06` 의 「fork·exec 때 무엇이 남나」다.
-- **무시된 채 시작한 셸은 그 시그널에 트랩을 걸 수 없다**(5번 줄 아래 — 트랩이 돌지 않았다). 표준: "Signals that were ignored on entry to a non-interactive shell cannot be trapped or reset". 그래서 바깥 스크립트의 `trap '' TERM` 한 줄은 그 아래에서 도는 모든 스크립트의 SIGTERM 처리를 막는다. 무시는 필요한 서브셸 안에만 건다 — [`issue/shell/closed-pipe-sigpipe`](../../../../issue/shell/closed-pipe-sigpipe/2-summary.md) 카드가 그 꼴이다.
+- **무시된 채 시작한 셸은 그 시그널에 트랩을 걸 수 없다**(5번 줄 아래 — 트랩이 돌지 않았다). 표준: "Signals that were ignored on entry to a non-interactive shell cannot be trapped or reset". 그래서 바깥 스크립트가 `trap '' TERM` 을 걸면 그 뒤에 띄운 셸 스크립트는 SIGTERM 에 트랩을 걸지 못한다. 무시를 건 그 셸의 서브셸은 다르다 — 시작할 때 받은 무시가 아니라서, 괄호 안에서 다시 건 트랩이 bash · dash 모두 돌았다. 무시는 필요한 서브셸 안에만 건다 — [`issue/shell/closed-pipe-sigpipe`](../../../../issue/shell/closed-pipe-sigpipe/2-summary.md) 카드가 그 꼴이다.
 - **스크립트에서 `&` 로 띄운 명령은 SIGINT 를 무시한다**(6번 줄 — `sleep 1` 이 SIGINT 를 받고도 끝까지 돌아 0). 표준: 작업 제어가 꺼져 있으면 비동기 목록의 명령은 "a signal action of ignored (SIG_IGN) for the SIGINT and SIGQUIT signals" 를 물려받는다(XCU 2.12). 작업 제어는 대화형 셸에서만 기본으로 켜지므로(`set` 의 `-m`: "enabled by default for interactive shells") 스크립트가 이 경우다. 띄운 것을 끝내려면 SIGTERM 을 보낸다((6)절).
 
 ### (8) 스크립트가 끝나도 `&` 로 띄운 작업은 남는다
@@ -389,7 +389,7 @@ echo "3 wait 하던 스크립트에 TERM -> $rc · $((t1 - t0))초 뒤 · 띄운
 | 트랩은 앞에서 도는 명령이 끝난 뒤에 돌고, `wait` 는 곧바로 128 보다 큰 수로 돌아온다 | **POSIX 보장** | XCU 2.12 |
 | 서브셸에서 무시 아닌 트랩은 처음 동작으로 돌아간다 · 무시된 채 시작한 시그널은 걸 수 없다 | **POSIX 보장** | `trap` |
 | 스크립트에서 `&` 로 띄운 명령은 SIGINT · SIGQUIT 를 무시한다 | **POSIX 보장**(작업 제어가 꺼져 있을 때) | XCU 2.12 |
-| `&` 줄의 종료 상태는 0 · 인자 없는 `wait` 는 0 · 모르는 PID 는 127 | **POSIX 보장** | XCU 2.9.3.1 · `wait` |
+| `&` 줄의 종료 상태는 0 · 인자 없는 `wait` 는 전부 끝나면 0 · 모르는 PID 는 127 | **POSIX 보장** | XCU 2.9.3.1 · `wait` |
 | 이미 기다린 PID 를 다시 `wait` 하면 앞의 종료 상태가 나온다 | **구현(bash 기본 모드 · dash)** — 표준대로면 127 이고 `bash --posix` 가 그랬다 | `wait` · (6)절 실측 |
 | `trap` 목록의 이름이 `SIGUSR1` 인가 `USR1` 인가 · `SIG` 붙인 이름을 받는가 · `wait -n` | **구현(셸마다 다름)** | (1) · (6)절 실측 |
 | `mktemp` 가 있다 · 기본 이름과 권한 600 / 700 | **구현(GNU coreutils 9.4)** — POSIX 에 없다 | mktemp(1) · (4)절 실측 |
@@ -402,12 +402,12 @@ echo "3 wait 하던 스크립트에 TERM -> $rc · $((t1 - t0))초 뒤 · 띄운
 | 임시 파일 · 폴더를 만드는 스크립트 | `mktemp` 바로 뒤에 `trap 'rm -rf "$tmp"' EXIT` | 끝나는 길마다 한 번 돈다 |
 | `sh` 에서도 돌아야 하는 뒷정리 | 위에 더해 `trap 'exit 130' INT; trap 'exit 143' TERM` | 시그널의 길을 `exit` 의 길로 바꾼다 |
 | 멈추라는 요청에 바로 답해야 하는 오래 도는 일 | `일 & pid=$!; wait "$pid"` + 트랩에서 `kill "$pid"` | 앞에서 돌리면 트랩이 밀린다 |
-| 여러 작업을 함께 띄우고 하나라도 실패하면 실패 | PID 를 모아 하나씩 `wait "$p" \|\| fail=1` | 인자 없는 `wait` 는 언제나 0 |
+| 여러 작업을 함께 띄우고 하나라도 실패하면 실패 | PID 를 모아 하나씩 `wait "$p" \|\| fail=1` | 인자 없는 `wait` 는 작업이 실패해도 0 |
 | 한 구간에서만 시그널을 막기 | 그 구간을 서브셸로 묶고 그 안에서 `trap '' 조건` | 무시는 자식 프로세스까지 간다 |
 
 ## 핵심 문장
 
-- `trap '명령' EXIT` 는 셸이 끝줄 · `exit` · `set -e` 로 끝날 때 한 번 돈다. 트랩은 종료 상태를 바꾸지 않고, 한 조건에 명령은 하나다.
+- `trap '명령' EXIT` 는 셸이 끝줄 · `exit` · `set -e` 로 끝날 때 한 번 돈다. 트랩 안에서 셸을 끝내지 않으면(`exit` · `set -e` 아래의 실패) 종료 상태는 그대로이고, 한 조건에 명령은 하나다.
 - 시그널로 끝날 때 EXIT 트랩이 도는가는 **셸마다 다르다**(bash 는 돈다 · dash 는 돌지 않는다). `trap 'exit 143' TERM` 으로 시그널의 길을 `exit` 의 길로 바꾸면 같아진다.
 - `exit` 없는 시그널 트랩은 스크립트를 끝내지 않는다. 뒷정리는 EXIT 에만, 시그널에는 `exit` 만 건다. SIGKILL 은 걸 수 없다.
 - 트랩은 **앞에서 도는 명령이 끝난 뒤**에 돈다. `wait` 로 기다리고 있으면 곧바로 돈다.
@@ -425,7 +425,7 @@ echo "3 wait 하던 스크립트에 TERM -> $rc · $((t1 - t0))초 뒤 · 띄운
 - POSIX.1-2024 XCU [2.9.3.1 Asynchronous AND-OR Lists · 2.12 Signals and Error Handling · 2.15 의 `trap`(DESCRIPTION · RATIONALE · CHANGE HISTORY) · `exit`](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html) · [`wait`](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/wait.html) · [`nohup`](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/nohup.html) · [유틸리티 목록](https://pubs.opengroup.org/onlinepubs/9799919799/idx/utilities.html)
 - POSIX.1-2017(Issue 7 · 2018 Edition) XCU [2장](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html) — EXIT 조건이 언제 생기는지의 문장과 `trap -p` 가 없던 앞 판
 - [Bash Reference Manual](https://www.gnu.org/software/bash/manual/bash.html) — 3.7.6 Signals · 4.1 Bourne Shell Builtins 의 `trap` · 7.2 Job Control Builtins 의 `wait` · `disown`(웹의 판은 5.3 이다. 돌린 판 5.2 의 문장은 `man bash` 에서 확인했다)
-- 이 PC의 `man dash`(0.5.12)의 `trap` · `wait`, `man mktemp`(GNU coreutils 9.4), `man 7 signal`
+- 이 PC의 `man dash`(0.5.12)의 `trap` · `wait`, `man mktemp`(GNU coreutils 9.4), `man 7 signal` · GNU Coreutils 설명서의 [mktemp](https://www.gnu.org/software/coreutils/manual/html_node/mktemp-invocation.html) — `-u` 가 안전하지 않은 까닭
 
 ## 용어 풀이
 
