@@ -195,7 +195,9 @@ scholar.google.com — 학술 논문 전용 검색 엔진.
 └─────────────────┴──────────────────────────────────────────────┘
 
 참고:
-  위 표의 학회가 모두 CORE A*/A 인 것은 아니다 — CoRL 은 CORE 목록에 있지만 등급이 없다(Unranked).
+  위 표의 학회가 모두 CORE A*/A 인 것은 아니다 (ICORE2026 판 기준) —
+    CoRL 은 등급이 없고(Unranked), NSDI 는 "National: USA" 로 따로 묶이며,
+    RSS 는 자료를 내지 않아 이 판에서 빠졌다(2018 판까지는 A*).
   CORE Ranking (core.edu.au): A* > A > B > C 등급
   CCF (중국 컴퓨터 학회): A, B, C 등급
   CSRankings.org: 교수/대학 기준 학회 분류

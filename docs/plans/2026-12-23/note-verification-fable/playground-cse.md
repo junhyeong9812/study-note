@@ -513,13 +513,14 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary.md:230-231 | 사실 | Boosting 의 "대표: AdaBoost, Gradient Boosting (…)" 아래에 "(가중치를 높이는 것은 AdaBoost의 방식이다. Gradient Boosting은 가중치 대신 앞 모델까지의 손실 기울기(잔차)를 다음 모델이 맞추게 한다 — 앞의 오류를 보완하는 점은 같다)" | sklearn: AdaBoost — "those training examples that were incorrectly predicted … have their weights increased" · Gradient Boosting — "at each iteration, the estimator h_m is fitted to predict the negative gradients of the samples". 앞의 글은 가중치 방식을 Boosting 전체의 정의로 적었다. 정답 11 은 그대로 맞다 | 고침 |
+| 2-summary.md:230-231 | 사실 | Boosting 의 "대표: AdaBoost, Gradient Boosting (…)" 아래에 "(가중치를 높이는 것은 AdaBoost의 방식이다. Gradient Boosting은 가중치 대신 앞 모델까지의 손실 기울기(잔차)를 다음 모델이 맞추게 한다 — 앞의 오류를 보완하는 점은 같다)" | sklearn: AdaBoost — "those training examples that were incorrectly predicted … have their weights increased" · Gradient Boosting — "at each iteration, the estimator h_m is fitted to predict the negative gradients of the samples". 앞의 글은 가중치 방식을 Boosting 전체의 정의로 적었다 | 고침 |
+| 3-answer.md:137 | 질문정답 | 정답 11 "Boosting 은 앞 모델이 틀린 데이터에 가중치를 높여 순차적으로 보완하며 편향을 줄인다." → "Boosting 은 앞 모델의 오류를 다음 모델이 순차적으로 보완하며 편향을 줄인다(AdaBoost 는 틀린 데이터의 가중치를 높이고, Gradient Boosting 은 손실 기울기를 맞춘다)." | 위 줄에서 고친 정리 글과 같은 까닭 — 가중치 방식을 Boosting 전체로 넓힌 문장이 정답에도 있었다 | 고침 |
 | 2-summary.md:41 · 46 | 구조 | 용어 표의 AUC-ROC · CRISP-DM 이 본문에 나오지 않는다 | 용어 표와 본문의 맞물림 | 제안 |
 | 2-summary.md:192 | 확인하지 못함 | "UMAP: … 현재 표준." — "표준"이라 할 근거 | 출처를 열지 않았다 | 확인하지 못함 |
 
 문장 다듬기: 0줄.
 
-갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
 
 ### 20-computer-vision
 
@@ -549,14 +550,14 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary.md:257-258 · 3-answer.md:134 | 사실 | 1차 읽기 "Title, Abstract, Introduction의 마지막 문단(기여), Section 제목들, Conclusion만 읽기." → "Title, Abstract, Introduction을 꼼꼼히 읽고, Section 제목들과 Conclusion만 읽은 뒤 참고문헌을 훑는다." (정답 12 도 같게) | Keshav: "1. Carefully read the title, abstract, and introduction 2. Read the section and sub-section headings, but ignore everything else 3. Read the conclusions 4. Glance over the references" | 고침 |
-| 2-summary.md:268 | 사실 | "3차 (4~5시간, 필요시만)" → "3차 (초심자 기준 4~5시간, 필요시만)" | Keshav: "This pass can take about four or five hours for beginners, and about an hour for an experienced reader". 실습 2 는 4~5시간을 그대로 쓴다 | 고침 |
-| 2-summary.md:198 | 사실 | 학회 표 아래 "참고:"에 "위 표의 학회가 모두 CORE A*/A 인 것은 아니다 — CoRL 은 CORE 목록에 있지만 등급이 없다(Unranked)." | CORE 포털: "Conference on Robot Learning · CoRL · CORE2023 · Unranked"(ICORE2026 도 같다). 표의 머리는 "탑티어 학회 (CORE A*/A 등급)"이다 | 고침 |
-| 2-summary.md:361 | 사실 | "\"Writing a Great Research Paper\" (Simon Peyton Jones, YouTube)" → "\"How to Write a Great Research Paper\"" | SPJ: 쪽의 제목이 "How to write a great research paper" | 고침 |
-| 2-summary.md:336-337 · 3-answer.md:152 | 낡음 | Papers With Code 설명 아래에 "(2026-12 에 열어 보니 이 주소는 Hugging Face 의 Trending Papers (huggingface.co/papers/trending) 로 넘어간다 — 예전 사이트는 열리지 않는다)" · 정답 13 의 같은 줄에도 덧붙임 | 20 장과 같은 확인(302) | 고침 |
+| 2-summary.md:259-260 · 3-answer.md:134 | 사실 | 1차 읽기 "Title, Abstract, Introduction의 마지막 문단(기여), Section 제목들, Conclusion만 읽기." → "Title, Abstract, Introduction을 꼼꼼히 읽고, Section 제목들과 Conclusion만 읽은 뒤 참고문헌을 훑는다." (정답 12 도 같게) | Keshav: "1. Carefully read the title, abstract, and introduction 2. Read the section and sub-section headings, but ignore everything else 3. Read the conclusions 4. Glance over the references" | 고침 |
+| 2-summary.md:270 · 3-answer.md:139 | 사실 | "3차 (4~5시간, 필요시만)" → "3차 (초심자 기준 4~5시간, 필요시만)" · 정답 12 의 "4~5시간이 든다"에도 "초심자 기준"을 더함 | Keshav: "This pass can take about four or five hours for beginners, and about an hour for an experienced reader". 실습 2 는 4~5시간을 그대로 쓴다 | 고침 |
+| 2-summary.md:198-200 | 사실 | 학회 표 아래 "참고:"에 "위 표의 학회가 모두 CORE A*/A 인 것은 아니다 (ICORE2026 판 기준) — CoRL 은 등급이 없고(Unranked), NSDI 는 "National: USA" 로 따로 묶이며, RSS 는 자료를 내지 않아 이 판에서 빠졌다(2018 판까지는 A*)." | CORE 포털: CoRL "Unranked"(CORE2023 · ICORE2026) · NSDI "National: USA"(ICORE2026) · RSS "TBR"(CORE2023), "No submission in 2025, so excluded from 2026 rankings", CORE2018 "A*". 처음에는 CoRL 만 적었다가 표의 학회를 모두 다시 찾아 둘을 더했다. 표의 머리는 "탑티어 학회 (CORE A*/A 등급)"이다 | 고침 |
+| 2-summary.md:363 | 사실 | "\"Writing a Great Research Paper\" (Simon Peyton Jones, YouTube)" → "\"How to Write a Great Research Paper\"" | SPJ: 쪽의 제목이 "How to write a great research paper" | 고침 |
+| 2-summary.md:338-339 · 3-answer.md:152 | 낡음 | Papers With Code 설명 아래에 "(2026-12 에 열어 보니 이 주소는 Hugging Face 의 Trending Papers (huggingface.co/papers/trending) 로 넘어간다 — 예전 사이트는 열리지 않는다)" · 정답 13 의 같은 줄에도 덧붙임 | 20 장과 같은 확인(302) | 고침 |
 | 2-summary.md:194 | 확인하지 못함 | Eurographics 본 학회의 CORE 등급 — CORE2023 을 이름으로 찾으면 딸린 심포지엄(SCA · EuroVis 등)만 나온다 | 본 학회의 줄을 찾지 못했다 | 확인하지 못함 |
 | 2-summary.md:85-88 | 구조 | "References"는 Google Scholar 의 기능이 아니라 논문 안의 참고문헌 목록이다("Cited by" · "Related articles"와 달리 검색 결과에 단추가 없다). 한 줄로 가르는 안 | 4절이 셋을 Scholar 의 기능처럼 나란히 든다 — 화면을 열어 확인하지는 않았다 | 제안 |
-| 2-summary.md:210-211 | 구조 | "탑티어: 15~25%" 바로 아래의 두 예(~26% · ~25.8%)가 범위를 넘는다. 범위를 "15~26% 안팎"으로 넓히거나 예를 바꾸는 안 | 같은 절 안의 수 — 정답 실습 1 이 이 어긋남을 짚는다 | 제안 |
+| 2-summary.md:212-213 | 구조 | "탑티어: 15~25%" 바로 아래의 두 예(~26% · ~25.8%)가 범위를 넘는다. 범위를 "15~26% 안팎"으로 넓히거나 예를 바꾸는 안 | 같은 절 안의 수 — 정답 실습 1 이 이 어긋남을 짚는다 | 제안 |
 
 문장 다듬기: 0줄.
 
@@ -585,7 +586,7 @@
 ### 이 묶음에서 되풀이된 결함의 꼴
 
 - **정리 글의 계산 예가 틀리고 질문이 그 값을 옮겨 적음**: 컨볼루션의 `-2`(맞는 값 `-4`)가 질문의 발췌와 정답에 그대로 들어갔다. 그림의 풀링 출력도 틀렸다 — 본문의 작은 예는 항마다 다시 더한다.
-- **목록의 한 항목만 틀린 줄**: "순수 함수형" 네 언어 · "세대별 GC" 세 구현 · "Diffusion 기반" 세 제품 · "CORE A*/A" 표의 한 학회 — 항목마다 따로 대조한다.
+- **목록의 한 항목만 틀린 줄**: "순수 함수형" 네 언어 · "세대별 GC" 세 구현 · "Diffusion 기반" 세 제품 · "CORE A*/A" 표의 세 학회 — 항목마다 따로 대조한다.
 - **널리 도는 설명이 원 논문과 다름**: ResNet 의 문제를 "기울기 소실"로, 3-pass 의 1차를 "서론의 마지막 문단"으로, Boosting 전체를 "가중치 높이기"로 적은 줄 — 글이 이름을 댄 논문 · 문서를 연다.
 - **다른 장을 가리키는 번호**: "§4"(실은 3.4) · "Ch.16"(그 장에 없는 내용) · "Ch.05"(실은 Ch.04) — 가리킨 장의 정리 글을 찾아본다.
 - **문을 닫은 사이트**: Papers With Code — 자료 목록의 주소는 머리줄(302)만 받아도 드러난다.
