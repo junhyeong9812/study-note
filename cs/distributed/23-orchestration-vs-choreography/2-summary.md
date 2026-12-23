@@ -132,7 +132,7 @@ w14-order-created 0 100 100 0
 w14-payment-completed 0 9 9 0
 ```
 
-- 첫 레코드를 처리하고 커밋하는 순간 **poll이 돌려준 묶음 전체(100건)의 위치**가 커밋됐다. 10번째에서 죽자 11~100번은 처리되지 않은 채 "소비 완료"가 됐다. 결제 90건이 사라졌는데 LAG는 0이다.
+- 첫 레코드를 처리하고 커밋하는 순간 **poll이 돌려준 묶음 전체(100건)의 위치**가 커밋됐다. 10번째에서 죽자 11~100번은 처리되지 않은 채 "소비 완료"가 됐다. 주문 90건은 결제조차 되지 않았는데 LAG는 0이다.
 - Kafka 4.1 `KafkaConsumer` 문서: `commitSync()`는 "Commit offsets returned on the last poll() for all the subscribed list of topics and partitions". 레코드 단위로 커밋하려면 `commitSync(Map<TopicPartition, OffsetAndMetadata>)`에 `offset + 1`을 넘긴다. 위 본 실험은 이렇게 고친 코드다. 상세는 18(소비자 실패 처리).
 
 ## 쓰이는 자료구조·알고리즘

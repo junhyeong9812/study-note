@@ -74,7 +74,7 @@ org.apache.kafka.common.errors.RecordTooLargeException: The request included a m
 exit=0
 ```
 
-- 두 경우 모두 오프셋은 늘지 않았다(`w34-orders:0:1` 그대로).
+- 브로커가 거절한 이 전송에서도 오프셋은 늘지 않았다(`w34-orders:0:1` 그대로 — 1은 그 앞에 성공한 900,000바이트 한 건이다).
 
 ### 6. Claim Check의 순서와 수명
 

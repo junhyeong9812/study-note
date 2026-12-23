@@ -56,7 +56,7 @@
   - *형제(siblings)*: 동시라서 어느 쪽도 버릴 수 없어 함께 저장된 여러 버전.
 - 읽을 때 형제를 모두 받아 **앱이 합치고**, 합친 값을 두 벡터의 칸별 max(+ 자기 칸 +1)로 다시 쓴다.
 - Dynamo(2007): 장바구니가 이 방식이다. 합치기가 합집합이라 "담기"는 사라지지 않지만 **지운 상품이 되살아날 수 있다**고 논문이 적는다. 24시간 측정에서 요청의 99.94%가 버전 1개를 봤다.
-- Riak KV: 버킷 타입의 `allow_mult=true`면 CRDT가 아닌 쓰기의 동시 갱신에서 형제를 만든다. `false`면 형제를 클라이언트에 돌려주지 않고 Riak이 하나를 고른다(내부에선 버전 벡터를 계속 쓰고 형제가 생길 수도 있다). 쓰기 때 이력을 무시하고 늦은 타임스탬프로 덮어쓰는 진짜 LWW는 별도 속성 `last_write_wins=true`다(Riak KV 2.2 "Conflict Resolution"). 문서는 `true`를 권하고, 2.0부터 형제 수를 줄이는 dotted version vector를 권한다.
+- Riak KV: 버킷 타입의 `allow_mult=true`면 CRDT가 아닌 쓰기의 동시 갱신에서 형제를 만든다. `false`면 형제를 클라이언트에 돌려주지 않고 Riak이 하나를 고른다(내부에선 버전 벡터를 계속 쓰고 형제가 생길 수도 있다). 쓰기 때 이력을 무시하고 늦은 타임스탬프로 덮어쓰는 진짜 LWW는 별도 속성 `last_write_wins=true`다(Riak KV 2.2 "Conflict Resolution"). 문서는 `allow_mult=true`를 권하고, 2.0부터 형제 수를 줄이는 dotted version vector를 권한다.
 
 ### 3. CRDT — 자료형이 합치는 규칙을 가진다
 

@@ -116,7 +116,7 @@ OK
 - 클라이언트는 1000건 모두 성공으로 알았다. 새 리더에는 한 건도 없다.
 - 같은 실험을 지연 50ms로 먼저 돌렸을 때는 1000건이 모두 남았다. 마지막 `SET`과 승격 명령 사이(셸에서 `docker exec`를 다시 띄우는 시간)에 복제가 따라잡았다.
 - 해석: 잃는 양은 "승격 순간의 복제 지연"에 달렸다. 평소 지연이 작다는 것은 잃지 않는다는 보장이 아니다.
-- 실사례: GitHub 2018-10-21 사고(분석 글 2018-10-30). 미국 동부 허브와 동부 데이터센터 사이 연결이 43초 끊긴 동안 Orchestrator가 서부 데이터센터 쪽으로 MySQL 리더를 옮겼다. 동부에서 받았지만 서부로 복제되지 못한 쓰기가 남았다. 가장 바쁜 클러스터 하나에서 그런 쓰기가 954건이었다(원문 수치). GitHub은 binlog를 꺼내 자동으로 맞출 수 있는 쓰기와 사용자에게 연락해야 하는 쓰기를 가려내는 중이라고 적었다.
+- 실사례: GitHub 2018-10-21 사고(분석 글 2018-10-30). 미국 동부 허브와 동부 데이터센터 사이 연결이 43초 끊긴 동안 Orchestrator가 서부 데이터센터 쪽으로 MySQL 리더를 옮겼다. 동부에서 받았지만 서부로 복제되지 못한 쓰기가 남았다. 가장 바쁜 클러스터들 가운데 하나에서 그런 쓰기가 954건이었다(원문 수치 — "one of our busiest clusters"). GitHub은 binlog를 꺼내 자동으로 맞출 수 있는 쓰기와 사용자에게 연락해야 하는 쓰기를 가려내는 중이라고 적었다.
 
 ### 3. 다중 리더 — 각자 받고 나중에 맞춘다
 
@@ -334,7 +334,7 @@ void updateCart(String userId, CartChange c) {
   - Redis replication — 기본 비동기, `WAIT`는 CP로 바꾸지 않음, `min-replicas-to-write` <https://redis.io/docs/latest/operate/oss_and_stack/management/replication/> · `WAIT` 명령 — 승격은 최선 노력, 확인된 쓰기도 유실 가능 <https://redis.io/docs/latest/commands/wait/>
   - Apache Cassandra 5.0 — Dynamo(쓰기는 모든 복제본에, 일관성 수준, LWW), Hints(`max_hint_window` 3시간), Repair(Merkle 트리, gc grace 10일·7일 주기 권장) <https://cassandra.apache.org/doc/5.0/cassandra/architecture/dynamo.html>
 - 사고 보고서
-  - GitHub, "October 21 post-incident analysis"(2018-10-30) — 43초 연결 끊김, Orchestrator의 서부 승격, 복제 안 된 쓰기(바쁜 클러스터 하나에 954건) <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/>
+  - GitHub, "October 21 post-incident analysis"(2018-10-30) — 43초 연결 끊김, Orchestrator의 서부 승격, 복제 안 된 쓰기(가장 바쁜 클러스터들 가운데 하나에 954건) <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/>
 - 실험 목록
   - Redis 7.4.9 리더 1 + 복제본 1(일회용 컨테이너, Java 21 RESP 클라이언트): 직결 vs 복제 링크 50ms 지연 프록시에서 쓰고 바로 팔로워 읽기, `WAIT 1 100` 뒤 읽기
   - 같은 구성, 3000ms 지연 프록시: OK 받은 `SET` 1000건 직후 `REPLICAOF NO ONE` 승격 → 새 리더 0건
