@@ -167,6 +167,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 14-information-theory-basics | 엔트로피·부호화·압축 한계·오류 검출/정정 부호 | 07 | 이미 압축·암호화된 데이터 재압축 → 오히려 커짐; 압축 폭탄(zip bomb) OOM | 허프만 부호, CRC, 해밍 코드 | Shannon 1948 · MCS [?] | 권장 | 신규 |
 | 15-numerical-stability | 부동소수 오차 누적·파국적 상쇄·Kahan 합 | architecture/03-floating-point-ieee754 | 큰 수+작은 수 반복 합산 손실 → 집계 합계가 원장과 불일치; 병렬 합산 순서마다 다른 결과 | Kahan summation, pairwise sum | Goldberg 1991 · Higham 『Accuracy and Stability of Numerical Algorithms』 [?] | 권장 | 신규 |
 | 10-queueing-and-littles-law | L=λW, M/M/1, 이용률과 대기시간의 비선형 관계 | 09 | 이용률 80% 넘자 지연 급등(대기 ∝ ρ/(1−ρ)); 스레드풀·커넥션풀 크기 오산정 | 큐, 포아송 도착, 서비스 시간 분포 | Little 1961 · Harchol-Balter 『Performance Modeling and Design of Computer Systems』 [?] | 필수 | `systems/server-design/01-scaling-principles.md` (분할 — Little's Law 절) |
+| 22-markov-chains-and-steady-state | 전이 행렬·정상 분포·수렴의 조건(기약·비주기)·흡수 연쇄·출생·사망 연쇄에서 M/M/1(읽는 자리: 10 뒤) | 07, 09, 13 | 줄의 합이 1인 행렬을 열벡터에 곱함 → 정상 분포가 균등하게 나옴; 주기가 있는 연쇄를 거듭 곱함 → 반복이 멈추지 않고 횟수마다 다른 값; 나가는 길이 없는 상태가 확률을 다 가져감; 덜 섞인 짧은 실행의 평균을 장기 평균으로 읽음; 횟수 제한이 있는 재시도를 상태 하나로 그려 기댓값이 틀림 | 거듭제곱 반복, 가우스 소거, 기본 행렬 `(I−Q)⁻¹`, 강연결 판정, PageRank | Grinstead·Snell 『Introduction to Probability』 11장 · MCS 21.2 · Levin·Peres·Wilmer 『Markov Chains and Mixing Times』 1 · 2.5 · 4장 · Bertsekas·Gallager 『Data Networks』 3.3 | 심화 | 신규 |
 
 ### 1.5 영역 마감
 
