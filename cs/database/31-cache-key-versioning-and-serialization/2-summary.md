@@ -18,7 +18,7 @@ DB 앞에 캐시(cache-aside)를 두면 읽기가 빨라진다. 패턴·무효�
 - 배포 직후 `SerializationException: Cannot deserialize`가 쏟아진다. 캐시를 비우자 모든 요청이 미스로 DB에 몰린다.
 - 상품 캐시 키에 로캘이 없어 한국 사용자에게 영어 설명이 나간다. 테넌트가 없으면 다른 회사 데이터가 나간다.
 - 새벽 배치가 10만 개 키를 같은 TTL 1시간으로 넣었다. 정확히 1시간 뒤 DB CPU가 치솟는다.
-- AWS Builders' Library: 외부 캐시의 데이터는 **영속 저장소처럼** 다룬다. 새 코드는 옛 코드가 쓴 형식을 읽을 수 있어야 하고, 옛 코드는 새 형식·필드를 우아하게 다뤄야 한다(배포 중에는 둘이 섞여 돈다).
+- AWS Builders' Library: 외부 캐시의 데이터는 **영속 저장소처럼** 다룬다. 새 코드는 옛 코드가 쓴 형식을 읽을 수 있어야 하고, 옛 코드는 새 형식·필드를 만나도 오류 없이 처리해야 한다(배포 중에는 둘이 섞여 돈다).
 
 ## 동작·원리
 
@@ -61,7 +61,7 @@ DB 앞에 캐시(cache-aside)를 두면 읽기가 빨라진다. 패턴·무효�
   - Spring Data Redis의 `GenericJackson2JsonRedisSerializer` 기본 생성자는 자체 `new ObjectMapper()`를 쓴다. 그래서 이 기본값을 그대로 받는다. 구버전이 새 필드를 만나면 실패한다.
   - 값에 `@class` 타입 힌트를 넣으므로, 클래스 이름·패키지를 바꾸면 옛 값을 못 읽는다.
   - Spring의 `Jackson2ObjectMapperBuilder`는 이 기능을 끈다(소스 주석). "어느 ObjectMapper인가"에 따라 동작이 달라진다.
-  - Spring Data Redis 4.0부터 Jackson 2 기반 직렬화기(`GenericJackson2JsonRedisSerializer`·`Jackson2JsonRedisSerializer`)는 deprecated다(Jackson 3 기반으로 이동). 이 절은 3.x 기준이다.
+  - Spring Data Redis 4.0부터 Jackson 2 기반 직렬화기(`GenericJackson2JsonRedisSerializer`·`Jackson2JsonRedisSerializer`)는 deprecated다(Jackson 3 기반 `GenericJacksonJsonRedisSerializer`·`JacksonJsonRedisSerializer`로 이동). 이 절은 3.x 기준이다. Jackson 3.0부터는 `FAIL_ON_UNKNOWN_PROPERTIES`의 기본값이 `false`다(jackson-databind 3.x 소스 주석).
 
 ### 3. 버전을 어디에 두나
 
@@ -221,7 +221,7 @@ redis-cli --scan --pattern 'app:product:v2:*' | head   # 옛 버전 키가 남�
 
 ### 3. 같은 TTL 일괄 적재 → 동시 만료 눈사태
 
-- **현상**: 매일 같은 시각 DB 부하가 치솟고 p99가 튄다. 배치 예열 한 시간 뒤다.
+- **현상**: 매일 같은 시각 DB 부하와 p99가 함께 치솟는다. 배치 예열 한 시간 뒤다.
 - **보이는 형태**: Redis `expired_keys` 증가 속도와 `keyspace_misses`가 특정 분에 급증. 로컬 재현 시뮬레이션: 고정 TTL이면 1만 개가 같은 분에 만료.
 - **원인**: 같은 순간 같은 TTL로 넣었다.
 - **대처**: TTL 지터(±10% 등). 인기 키는 lease·싱글플라이트로 한 번만 채운다. soft/hard TTL로 만료 직전 백그라운드 갱신한다.
@@ -255,7 +255,7 @@ redis-cli --scan --pattern 'app:product:v2:*' | head   # 옛 버전 키가 남�
   - [30-caching-with-databases](../30-caching-with-databases/2-summary.md) — cache-aside·무효화·3대 사고. 원고: [systems/server-design/04-caching.md](../../systems/server-design/04-caching.md)
   - [api-design/07-versioning-and-compatibility](../../api-design/07-versioning-and-compatibility/2-summary.md) — 하위 호환 규칙.
 - 연결
-  - reliability `29-cache-stampede` — 원고: [ops-patterns/09-stampede](../../ops-patterns/09-stampede/2-summary.md)
+  - [reliability/29-cache-stampede](../../reliability/29-cache-stampede/2-summary.md) — 원고: [ops-patterns/09-stampede](../../ops-patterns/09-stampede/2-summary.md)
   - [49-multi-level-caching](../49-multi-level-caching/2-summary.md) — 로컬 L1 + Redis L2, 무효화 전파
   - [43-row-level-security](../43-row-level-security/2-summary.md) — 테넌트 격리를 DB에서 강제. 캐시는 그 강제 밖이라 키로 격리해야 한다
 - 후속(AI 엔지니어링): [ai-engineering/12-prompt-and-semantic-caching](../../ai-engineering/12-prompt-and-semantic-caching/2-summary.md) — 의미 캐시 키에 모델·프롬프트 버전·테넌트 넣기
