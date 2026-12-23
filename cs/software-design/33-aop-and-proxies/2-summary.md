@@ -214,7 +214,7 @@ WARNING: Exception encountered during context initialization - cancelling refres
                → this.inner()도 교체된 함수를 부른다 → 자기 호출도 감싸진다
 ```
 
-- TypeScript 5.0부터 `--experimentalDecorators` 없이 표준(TC39 Stage 3) 데코레이터를 쓴다. 옛 실험적 데코레이터와 타입 검사·출력이 다르고, 매개변수 데코레이터와 `--emitDecoratorMetadata`를 지원하지 않는다(TS 5.0 릴리스 노트).
+- TypeScript 5.0부터 `--experimentalDecorators` 없이 표준 데코레이터를 쓴다. 여기서 "표준"은 TC39의 데코레이터 제안을 TS 5.0이 구현한 판을 가리킨다 — 제안은 TS 5.0이 나올 때 Stage 3이었고, 2026-05 TC39 회의에서 Stage 2.7로 내려가 아직 ECMAScript 표준에 들어 있지 않다(tc39/proposal-decorators README). 옛 실험적 데코레이터와 타입 검사·출력이 다르고, 매개변수 데코레이터와 `--emitDecoratorMetadata`를 지원하지 않는다(TS 5.0 릴리스 노트).
 - 옛 실험적 데코레이터 문서: 식은 위에서 아래로 평가하고, 결과 함수는 아래에서 위로 호출한다(TS 핸드북 「Decorators」).
 
 ### 실험 F: TS 표준 데코레이터의 적용 순서와 자기 호출
@@ -369,13 +369,13 @@ class OrderTx {
   - [35-annotation-and-metadata-programming](../35-annotation-and-metadata-programming/2-summary.md) — 애너테이션을 읽어 동작을 만드는 쪽
 - 글·문서
   - Gregor Kiczales 외, "Aspect-Oriented Programming", ECOOP 1997, Springer LNCS 1241 — cross-cut·aspect weaver <https://www.cs.ubc.ca/~gregor/papers/kiczales-ECOOP1997-AOP.pdf>
-  - Spring Framework 6.2 문서 「Proxying Mechanisms」(JDK/CGLIB 선택, final·private 한계, Objenesis, 자기 호출과 해법) <https://docs.spring.io/spring-framework/reference/6.2/core/aop/proxying.html>
-  - Spring Framework 6.2 문서 「Declaring Advice」의 Advice Ordering <https://docs.spring.io/spring-framework/reference/6.2/core/aop/ataspectj/advice.html>
-  - Spring Framework 6.2 문서 「Using @Transactional」(`order` 기본 `Ordered.LOWEST_PRECEDENCE`) <https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/annotations.html>
+  - Spring Framework 6.2 문서 「Proxying Mechanisms」(JDK/CGLIB 선택, final·private 한계, Objenesis, 자기 호출과 해법) <https://docs.spring.io/spring-framework/reference/core/aop/proxying.html> — 6.2판의 쪽(`…/reference/6.2/…`)은 2026-12에 열리지 않는다. 지금 판(7.1.1)의 같은 쪽 주소이고, 이 노트가 옮긴 대목은 그대로 있다(아래 두 쪽도 같다)
+  - Spring Framework 6.2 문서 「Declaring Advice」의 Advice Ordering <https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/advice.html>
+  - Spring Framework 6.2 문서 「Using @Transactional」(`order` 기본 `Ordered.LOWEST_PRECEDENCE`) <https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html>
   - spring-aop 6.2.11 소스: `DefaultAopProxyFactory.createAopProxy`, `CglibAopProxy.doValidateClass`, `ReflectiveMethodInvocation.proceed`
   - Spring Boot 3.5 문서 「Aspect-Oriented Programming」(기본 CGLIB, `spring.aop.proxy-target-class`) <https://docs.spring.io/spring-boot/3.5/reference/features/aop.html>
   - JDK 21 API `java.lang.reflect.Proxy` <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/reflect/Proxy.html>
-  - TypeScript 5.0 릴리스 노트 「Decorators」 <https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html> · TS 핸드북 「Decorators」(실험적 데코레이터, 평가·호출 순서) <https://www.typescriptlang.org/docs/handbook/decorators.html>
+  - TypeScript 5.0 릴리스 노트 「Decorators」 <https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html> · TC39 데코레이터 제안(지금 Stage 2.7) <https://github.com/tc39/proposal-decorators> · TS 핸드북 「Decorators」(실험적 데코레이터, 평가·호출 순서) <https://www.typescriptlang.org/docs/handbook/decorators.html>
 - 실험 목록 (JDK 21.0.12 temurin `--cpus=2` 일회용 컨테이너, Spring Framework 6.2.11 · AspectJ weaver 1.9.24 · micrometer-observation 1.14.11 jar)
   - A 순수 JDK 프록시: 핸들러 디스패치, 구현 클래스 캐스팅 실패 — `scratchpad/sd/30/e33/src/exp33/Main.java`
   - B·C 프록시 종류(JDK vs CGLIB), 구현 타입 조회 실패
