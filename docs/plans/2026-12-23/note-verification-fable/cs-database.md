@@ -290,6 +290,14 @@
 - 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(8 · 9 · 9 · 9 · 10)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
 - 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK(첫 번은 `test_실제_요청_연결이_안_되면_열_번_뒤_실패한다` 하나가 잠드는 시간을 세는 자리에서 떨어졌고, 이어 세 번은 모두 통과했다 — 글과 무관하게 PC 가 바쁠 때 흔들리는 테스트다) · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
 
+### 묶음 03 의 출처 대조로 바로잡은 것
+
+| 파일:줄 | 처음 고친 글 → 바로잡은 글 | 근거 |
+|---|---|---|
+| 14 · 2-summary.md:101 | "한쪽이 읽은 것을 다른 쪽이 썼는데, …" → "한쪽이 읽은 것을 다른 쪽이 썼는데(읽은 범위에 새 행을 넣은 것도 든다), …" | 처음 글만 보면 이미 읽은 행을 고친 때만 rw 의존인 것처럼 읽힌다. 새 행을 넣어도 생긴다. `README-SSI`: "Inserting a new tuple creates a rw-conflict with any transaction holding a SIREAD lock on the entire relation." 같은 글 100줄("읽은 범위를 `SIRead` 술어 락으로 기록한다")과도 맞췄다. <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/storage/lmgr/README-SSI> |
+
+- 나머지 아홉 곳은 새로 받은 출처나 글 안의 절 · 링크와 대조했고 그대로 두었다.
+
 ### 다음 묶음이 알아야 할 것 (묶음 03 뒤)
 
 - 11 ~ 15번은 문서 절 번호 · 기본값 · 인용이 모두 맞았다. 결함은 글 안의 가리킴말("아래 3절" · 링크 글자와 주소), 풀이 없이 나온 내부 용어(rw 의존 · MultiXact · LWLock · left-deep), 질문의 "왜"가 정답에만 있는 조각에서 나왔다. 16번부터도 이 셋을 먼저 본다.
