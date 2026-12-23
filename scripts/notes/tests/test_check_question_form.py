@@ -70,7 +70,7 @@ class FormErrorsTests(unittest.TestCase):
 
     def test_코드_울타리_안의_번호_줄과_제목은_세지_않는다(self):
         for opening, inner, closing in (('```text', '~~~', '```'), ('~~~', '```', '~~~'),
-                                        ('````', '```', '````'), ('   ```', '```java', '   ```')):
+                                        ('````', '```', '````'), ('   ```', '~~~java', '   ```')):
             fenced = f'{opening}\n{inner}\n1. 줄\n## 제목\n### 2. 줄\n{closing}'
             with self.subTest(opening=opening):
                 # 두 글을 따로 본다 — 둘 다 똑같이 잘못 세면 번호의 짝이 맞아 버린다.
@@ -98,9 +98,29 @@ class FormErrorsTests(unittest.TestCase):
         self.assert_error(QUESTION, ANSWER + '\n```text\n닫지 않음\n', '3-answer.md: 11행', '닫히지 않음')
 
     def test_더_짧은_줄이나_글이_붙은_줄은_울타리를_닫지_않는다(self):
-        for opening, not_closing in (('````', '```'), ('```', '~~~'), ('```', '``` 끝')):
+        for opening, not_closing in (('````', '```'), ('```', '~~~')):
             with self.subTest(opening=opening, not_closing=not_closing):
                 self.assert_error(QUESTION, ANSWER + f'\n{opening}\n{not_closing}\n', '닫히지 않음')
+
+    def test_글이_붙은_줄은_울타리를_닫지_않고_안의_여는_줄로_잡힌다(self):
+        errors = checker.form_errors(QUESTION, ANSWER + '\n```\n``` 끝\n')
+        self.assertEqual(2, len(errors), errors)
+        self.assertIn('12행의 여는 울타리가 11행', errors[0])
+        self.assertIn('닫히지 않음', errors[1])
+
+    def test_울타리_안에_같은_길이의_여는_줄이_있으면_틀림(self):
+        for opening, inner, closing in (('```', '```sql', '```'), ('```text', '```sql', '```'), ('~~~', '~~~ sql', '~~~'),
+                                        ('````', '````sql', '````')):
+            fenced = f'{opening}\n\n{inner}\nSELECT 1;\n{closing}'
+            with self.subTest(opening=opening, inner=inner):
+                self.assert_error(QUESTION.replace('- 무엇인가?', fenced), ANSWER, '1-question.md: 9행', '7행에서 연')
+                self.assert_error(QUESTION, ANSWER.replace('첫째\n\n본문', f'첫째\n\n{fenced}'), '3-answer.md: 7행', '5행에서 연')
+
+    def test_더_긴_울타리나_다른_글자의_울타리_안의_여는_줄은_된다(self):
+        for opening, inner in (('````', '```sql'), ('~~~', '```sql'), ('```', '~~~sql')):
+            fenced = f'{opening}\n{inner}\n{opening}'
+            with self.subTest(opening=opening, inner=inner):
+                self.assertEqual([], checker.form_errors(QUESTION.replace('- 무엇인가?', fenced), ANSWER))
 
     def test_몸이_빈_정답은_제목에_답이_있어야_한다(self):
         for title in ('', ' 둘째', ' 둘째 (왜)'):
