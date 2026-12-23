@@ -1,6 +1,12 @@
 # sql/08-ORDER BY — 정렬 키·NULL 위치·정렬 안정성 — 질문
 
-예시 테이블은 이 폴더의 SQL 주제들이 공유한다.
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. ★ `NULL` 은 어디에 서나 (예측)
+
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -14,12 +20,6 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. ★ `NULL` 은 어디에 서나 (예측)
-
 ```sql
 SELECT id, salary FROM emp ORDER BY salary;
 ```
@@ -27,6 +27,20 @@ SELECT id, salary FROM emp ORDER BY salary;
 - PostgreSQL 18.6 과 MySQL 8.4.10 의 행 순서를 각각 적을 수 있는가?
 
 2. `DESC` 로 뒤집으면 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT id, salary FROM emp ORDER BY salary DESC;
@@ -48,6 +62,20 @@ SELECT id, salary FROM emp ORDER BY salary NULLS FIRST;
 
 5. ★ 동률의 순서는 보장되나 (경계)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
 ```sql
 SELECT name FROM emp ORDER BY dept_id;
 ```
@@ -55,6 +83,20 @@ SELECT name FROM emp ORDER BY dept_id;
 - `ann` 과 `bob` 의 앞뒤는 보장되는가, 같은 질의를 열 번 돌려 같으면 보장된 것인가?
 
 6. ★ 같은 `ORDER BY` 인데 순서가 바뀌는 판 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT name, dept_id FROM (SELECT * FROM emp ORDER BY id DESC) t ORDER BY dept_id;
@@ -68,6 +110,20 @@ SELECT name, dept_id FROM (SELECT * FROM emp ORDER BY id DESC) t ORDER BY dept_i
 
 8. ★ `ORDER BY` 가 없을 때 (예측)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
 ```sql
 SELECT id, name FROM emp;                  -- (A)
 UPDATE emp SET name = name WHERE id = 1;   -- 값은 그대로
@@ -77,6 +133,20 @@ SELECT id, name FROM emp;                  -- (B)
 - PostgreSQL 18.6 에서 (A)와 (B)의 행 순서가 같은가?
 
 9. 여러 키와 방향 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT name FROM emp ORDER BY dept_id DESC, salary ASC;

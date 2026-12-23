@@ -1,6 +1,16 @@
 # sql/06-조건 식 — CASE·COALESCE·NULLIF·GREATEST/LEAST — 질문
 
-예시 테이블은 이 폴더의 SQL 주제들이 공유한다.
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. 두 가지 `CASE` (왜)
+
+- 단순 `CASE` 와 검색 `CASE` 는 무엇이 다르고, 단순형이 내부적으로 무슨 연산을 쓰는가?
+
+2. ★ 단순 `CASE` 로 `NULL` 잡기 (예측)
+
+아래 표에서 답한다.
 
 ```text
 emp (사원)                          dept (부서)
@@ -14,16 +24,6 @@ emp (사원)                          dept (부서)
 +----+------+---------+--------+
 ```
 
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. 두 가지 `CASE` (왜)
-
-- 단순 `CASE` 와 검색 `CASE` 는 무엇이 다르고, 단순형이 내부적으로 무슨 연산을 쓰는가?
-
-2. ★ 단순 `CASE` 로 `NULL` 잡기 (예측)
-
 ```sql
 SELECT id, CASE dept_id WHEN NULL THEN 'matched NULL' ELSE 'not matched' END FROM emp;
 ```
@@ -31,6 +31,20 @@ SELECT id, CASE dept_id WHEN NULL THEN 'matched NULL' ELSE 'not matched' END FRO
 - `dan`(dept_id NULL)의 결과는 무엇인가?
 
 3. `ELSE` 를 빼면 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT id, CASE WHEN salary > 400 THEN 'high' END AS c FROM emp;
@@ -47,6 +61,20 @@ SELECT CASE WHEN 1 = 0 THEN 1/0 ELSE 99 END AS r;
 - 두 엔진에서 각각 무엇이 나오고, MySQL 의 결과가 단락 평가의 증거가 되는가?
 
 5. ★ 집계가 낀 `CASE` (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT CASE WHEN COUNT(*) < 0 THEN MIN(1/(salary-300)) ELSE 0 END AS r FROM emp;
@@ -71,6 +99,20 @@ SELECT COALESCE(NULL, NULL, NULL) AS all_null;
 - 결과는 무엇이고, 이 함수에 대한 어떤 믿음이 깨지는가?
 
 8. `COALESCE` 인자의 타입이 섞이면 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT COALESCE(salary, 'none') AS r FROM emp;

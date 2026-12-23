@@ -1,19 +1,5 @@
 # sql/02-SELECT 목록과 열 별칭의 유효 범위 — 질문
 
-예시 테이블은 이 폴더의 SQL 주제들이 공유한다.
-
-```text
-emp (사원)                          dept (부서)
-+----+------+---------+--------+    +----+-------+
-| id | name | dept_id | salary |    | id | name  |
-+----+------+---------+--------+    +----+-------+
-|  1 | ann  |      10 |    300 |    | 10 | sales |
-|  2 | bob  |      10 |    500 |    | 20 | dev   |
-|  3 | cho  |      20 |   NULL |    | 30 | hr    |
-|  4 | dan  |    NULL |    400 |    +----+-------+
-+----+------+---------+--------+
-```
-
 ## 질문
 
 <!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
@@ -32,6 +18,20 @@ SELECT salary * 12 AS annual, annual / 12 AS back FROM emp;
 
 3. ★ 별칭이 열 이름을 가릴 때 — 홀로 설 때와 식에 들어갈 때 (예측)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
 ```sql
 -- (A)
 SELECT id AS salary FROM emp ORDER BY salary;
@@ -43,6 +43,20 @@ SELECT id AS salary FROM emp ORDER BY salary + 0;
 
 4. `GROUP BY` 에서 이름이 겹치면 (예측)
 
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
+
 ```sql
 SELECT dept_id AS salary, COUNT(*) AS c FROM emp GROUP BY salary;
 ```
@@ -50,6 +64,20 @@ SELECT dept_id AS salary, COUNT(*) AS c FROM emp GROUP BY salary;
 - 이 질의는 통과하는가, 거부된다면 에러가 지목하는 열은 무엇인가?
 
 5. `HAVING` 의 별칭 — 방언 (연결)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT dept_id, COUNT(*) AS cnt FROM emp GROUP BY dept_id HAVING cnt >= 1;
@@ -66,6 +94,20 @@ SELECT id, name FROM emp ORDER BY 3;
 - 이 질의가 거부되는 이유를 한 줄로 말할 수 있는가?
 
 7. ★ `SELECT *` 가 만든 중복 열 이름 (예측)
+
+아래 표에서 답한다.
+
+```text
+emp (사원)                          dept (부서)
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |
+|  4 | dan  |    NULL |    400 |    +----+-------+
++----+------+---------+--------+
+```
 
 ```sql
 SELECT * FROM (SELECT * FROM emp e JOIN dept d ON e.dept_id = d.id) t;
