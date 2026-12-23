@@ -81,7 +81,7 @@
 - 두 편 가운데 앞 편이다. systemd의 유닛 · 의존 차례 · 재시작 · 타이머 · 저널은 뒤 편(os/45 서비스 관리)의 몫이라, 이 글에는 타깃의 뜻과 차례 그림 하나, `systemd.unit=` 한 줄만 두었다.
 - 듀얼 부팅은 "적용 4"와 "장애 3"에 두었다(ESP를 함께 쓴다 · 차례는 NVRAM · `os-prober`는 기본으로 꺼져 있다 · `BootNext`로 건너갔다 오기 · RTC · NTFS).
 - 읽는 자리는 04 뒤, 05 앞이다. 폴더 번호는 39라 커리큘럼의 5.1 소절(커널과 프로세스) 끝에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 39 → 40).
-- 파일: `1-question.md`(10문항) · `2-summary.md`(445줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(446줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`.
 
 ### 이미 있어 뺀 것과 가리킨 글
 
@@ -140,3 +140,9 @@
 - `systemd-analyze critical-chain`의 출력에는 작성 환경에 깔린 서비스의 유닛 이름이 그대로 보인다(호스트 이름 · 주소는 없다). 가릴지는 정하지 않았다.
 - 마무리하면서 원문과 다시 견주어 고친 문장이 하나 있다: systemd가 든 initramfs의 차례를 "`initrd.target`까지 간 뒤 루트를 마운트"로 적었던 것을 bootup(7)의 차례(루트를 `/sysroot`에 마운트 → 맨 마지막에 `initrd-switch-root.service`)로 바로잡았다.
 - 읽는 차례("04 뒤 · 05 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 영역의 뒤쪽에 놓인다.
+
+### 출처 대조
+
+다른 모델이 정리 글 · 질문 · 정답 · 단계 학습의 사실 문장을 약 95개로 나누어 2026-12-23에 원문을 새로 받아 대조했다(커널 `v7.0` 태그의 문서와 소스 · man7.org · systemd v263 문서와 v255 소스 · GRUB 매뉴얼 2.16 · shim · klibc · UAPI · Microsoft Learn · 깔린 man 페이지). 실험은 이미 켜져 있는 같은 부팅에서 다시 돌려 출력이 글과 같았다(`efibootmgr` · ESP · 커널 로그 · `lsinitramfs` · `unmkinitramfs`로 푼 `init` · `ps` · `systemd-analyze`). 고친 것은 여덟이다. ① "PID 1 말고는 프로세스가 모두 fork와 exec로 생긴다"는 `kthreadd`가 반례라 커널이 직접 만드는 것을 뺐다. ② "커널이 모르는 인자는 버려지지 않는다"는 이름에 점이 든 인자가 반례다(`init/main.c`의 `unknown_bootoption`) — 정리 글과 정답 6에 예외를 적었다. ③ rootfs의 `/init`이 "있으면 끝"이 아니라 "실행에 성공하면 끝"이다(정답 7도). initramfs로 켜질 때 `init=`을 읽는 것은 `/init` 스크립트라는 말도 더했다. ④ PID 1은 fork(2)로 생기지 않지만 안쪽 복제 코드(`kernel_clone()`)는 같다고 밝혔다(정답 7도). ⑤ init 후보 목록이 "끝까지 실패하지 않게 한다"는 같은 글의 `No working init found.` 패닉과 어긋나 고쳤다. ⑥ `grub.cfg` 항목의 `boot` 줄은 메뉴 항목에서는 저절로 실행된다고 적었다. ⑦ NTFS의 읽기 전용 마운트는 ntfs-3g의 동작으로 좁혔다. ⑧ 장애 3의 원인에 BCDBoot가 기본으로 Windows Boot Manager를 첫 자리에 둔다는 근거를 달았다(위 "확인하지 못한 것"의 셋째 항목 가운데 BCDBoot의 기본 동작은 이것으로 확인됐다. 어느 업데이트가 BCDBoot를 부르는지는 여전히 모른다).
+
+남은 약한 곳: UEFI 규격의 본문은 이번 대조에서 읽지 못했다(원문 사이트가 HTTP 403이고 보관 사본도 열어 보지 못했다). `BootNext`를 넘기기 전에 지움 · `BootOrder`의 차례 · x64의 기본 경로 · `db`와 `dbx` · `SetupMode`에서의 인증은 EDK II의 소스로, PK와 KEK의 뜻 · ESP의 FAT32는 Microsoft 문서로 대신 확인했다. 대신할 근거를 찾지 못해 확인하지 못한 것은 일곱이다: "정책 엔진"이라는 말, 벤더 디렉터리의 이름이 겹치지 않아야 한다는 요구, 레거시의 첫 섹터 코드와 견준 설명, `ExitBootServices()` 뒤에 부트 서비스가 모두 끝난다는 말, `AuditMode==0` 조건, 2.11의 날짜(검색 결과로만 보았다), 글에 적은 규격의 절 번호들. Secure Boot의 거부 규칙은 본문이 32.4.2, 관련 목록이 32.5.3을 가리켜 규격을 열 수 있을 때 다시 볼 자리다.

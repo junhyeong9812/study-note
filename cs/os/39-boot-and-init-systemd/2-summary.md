@@ -5,7 +5,7 @@
 이 주제가 메우는 자리부터 적는다.\
 [01-kernel-and-user-mode](../01-kernel-and-user-mode/2-summary.md)는 "트랩 테이블은 부팅 때 커널이 등록한다"고만 했다. [04-process-and-lifecycle](../04-process-and-lifecycle/2-summary.md)는 "고아는 init(PID 1)에 입양된다"고만 했다.\
 그 커널이 어떻게 메모리에 올라오고 PID 1이 어디서 생기는지는 어느 글도 말하지 않았다. 여기서 전원이 들어온 때부터 PID 1이 서비스를 띄우기 직전까지를 잇는다.\
-뒤로는 [05-fork-exec-wait](../05-fork-exec-wait/2-summary.md)로 이어진다. PID 1 말고는 프로세스가 모두 fork와 exec로 생긴다. PID 1이 된 systemd가 서비스를 어떻게 띄우고 지키는지는 뒤 편(os/45 서비스 관리)의 몫이다.
+뒤로는 [05-fork-exec-wait](../05-fork-exec-wait/2-summary.md)로 이어진다. PID 1과 커널 스레드처럼 커널이 직접 만드는 것을 빼면, 프로세스는 다른 프로세스의 fork로 생기고 exec로 프로그램을 바꾼다. PID 1이 된 systemd가 서비스를 어떻게 띄우고 지키는지는 뒤 편(os/45 서비스 관리)의 몫이다.
 
 전원이 들어온 순간 메모리는 비어 있다. 커널은 디스크의 **파일**이다.\
 파일을 읽으려면 디스크 드라이버와 파일 시스템 코드가 있어야 하는데, 그 코드는 아직 올라오지 않은 커널 안에 있다.\
@@ -118,7 +118,7 @@ configfile $prefix/grub.cfg
   grub.cfg 의 항목 하나 (꼴 — GRUB 매뉴얼 5.4.2)
      linux   /vmlinuz root=/dev/sda1      <- 커널 파일. 줄의 나머지가 그대로 커널 명령줄
      initrd  /initrd                      <- initramfs 파일(들)
-     boot
+     boot                                 <- 명령줄에서 손으로 칠 때만. 메뉴 항목의 끝에서는 저절로 실행된다
 ```
 
 - GRUB의 `linux` 명령은 커널 이미지를 올리고 **줄의 나머지를 그대로** 커널 명령줄로 넘긴다. `initrd` 명령은 initramfs를 차례로 올리고 `linux` 뒤에만 쓸 수 있다(GRUB 매뉴얼 `linux` · `initrd`).
@@ -135,7 +135,8 @@ configfile $prefix/grub.cfg
 | `panic=` | 패닉 뒤의 동작. 양수면 그 초 뒤 재부팅, 0이면 기다린다 | kernel-parameters |
 | `systemd.unit=` | systemd가 `default.target` 대신 띄울 유닛 | systemd(1) |
 
-- 커널이 모르는 인자는 버려지지 않는다. `이름=값` 꼴이면 환경 변수가 되고, 나머지는 PID 1의 인자로 넘어간다(bootparam(7)). 작성 환경의 PID 1이 `/sbin/init splash`로 보이는 까닭이다.
+- 커널이 모르는 인자는 대개 PID 1로 넘어간다. `이름=값` 꼴이면 환경 변수가 되고, 나머지는 PID 1의 인자가 된다(bootparam(7)). 작성 환경의 PID 1이 `/sbin/init splash`로 보이는 까닭이다.
+  - 예외: 이름에 점(`.`)이 들어 있으면 커널은 쓰이지 않은 모듈 인자로 보고 넘기지 않는다(init/main.c `unknown_bootoption`). `systemd.unit=`이 그런 꼴이다. 이런 인자도 `/proc/cmdline`에는 남는다.
 - 부트로더가 꼭 따로 있어야 하는 것은 아니다. 커널 이미지는 EFI 실행 파일(PE/COFF) 행세를 할 수 있어, 펌웨어가 커널을 바로 올릴 수 있다. 이 부분을 *EFI 부트 스텁*이라 한다(커널 문서 efi-stub). 부트 스텁에 커널을 넣고 initramfs와 명령줄까지 PE 섹션으로 함께 묶을 수 있게 한 EFI 실행 파일이 UKI(Unified Kernel Image)다(UAPI 규격 — 이름만 적는다).
 
 ### 커널 — 스스로를 세운 뒤 PID 1을 직접 만든다
@@ -154,10 +155,10 @@ configfile $prefix/grub.cfg
 ```
 
 - 커널은 init을 **먼저** 만들어 pid 1을 받게 하고, 그 뒤에 `kthreadd`를 만든다(init/main.c `rest_init`의 주석). 그래서 `ps`에서 두 프로세스의 PPID가 모두 0이다(아래 실험). 번호 0은 부팅을 해 온 커널 자신의 태스크다(kernel/pid.c `init_struct_pid`의 `.nr = 0`).
-- PID 1은 fork로 생기지 않는다. 커널 안에서 돌던 `kernel_init`이 `kernel_execve()`로 프로그램을 **갈아 끼워** 첫 유저 프로세스가 된다(init/main.c `run_init_process`). exec가 pid를 바꾸지 않는다는 것은 [05번](../05-fork-exec-wait/2-summary.md)과 같다.
+- PID 1은 fork로 생기지 않는다. 어느 프로세스가 fork(2)를 부른 것이 아니라 커널이 내부 함수 `user_mode_thread()`로 만든다. 복제를 맡는 안쪽 코드(`kernel_clone()`)는 fork(2)와 같다(kernel/fork.c). 커널 안에서 돌던 `kernel_init`이 `kernel_execve()`로 프로그램을 **갈아 끼워** 첫 유저 프로세스가 된다(init/main.c `run_init_process`). exec가 pid를 바꾸지 않는다는 것은 [05번](../05-fork-exec-wait/2-summary.md)과 같다.
 - 실행할 프로그램은 차례대로 찾는다(init/main.c `kernel_init`).
-  1. rootfs의 `/init`(`rdinit=`으로 바꿀 수 있다). 있으면 여기서 끝이다.
-  2. 없으면 커널이 `root=`의 장치를 직접 마운트하고, `init=`이 있으면 그것. 실패하면 `Requested init … failed`로 패닉이다.
+  1. rootfs의 `/init`(`rdinit=`으로 바꿀 수 있다). 실행에 성공하면 여기서 끝이다.
+  2. 없으면 커널이 `root=`의 장치를 직접 마운트하고, `init=`이 있으면 그것. 실패하면 `Requested init … failed`로 패닉이다. initramfs의 `/init`으로 켜질 때는 그 스크립트가 `init=`을 읽어 진짜 init으로 쓴다(작성 환경의 `init` 스크립트).
   3. 빌드 설정 `CONFIG_DEFAULT_INIT`.
   4. `/sbin/init` → `/etc/init` → `/bin/init` → `/bin/sh`.
   5. 모두 실패하면 `No working init found.`로 패닉이다.
@@ -270,7 +271,7 @@ $ ps -o pid,ppid,user,cmd -p 1,2
 
 ## 쓰이는 자료구조·알고리즘
 
-- **차례 목록과 폴백** — `BootOrder`는 16비트 번호의 배열이고, 펌웨어는 앞에서부터 성공할 때까지 시도한다. 커널의 init 후보(`/init` → `init=` → `/sbin/init` → … → `/bin/sh`)도 같은 꼴이다. 마지막 칸에 "무엇이든 되는 것"을 두어 끝까지 실패하지 않게 한다.
+- **차례 목록과 폴백** — `BootOrder`는 16비트 번호의 배열이고, 펌웨어는 앞에서부터 성공할 때까지 시도한다. 커널의 init 후보(`/init` → `init=` → `/sbin/init` → … → `/bin/sh`)도 같은 꼴이다. 뒤 칸에 `/bin/sh` 같은 후보를 두어 고장 난 시스템도 켤 여지를 남긴다(init/main.c의 주석). 그것마저 실패하면 패닉이다.
 - **아카이브(cpio)** — initramfs는 "머리(고정 폭 16진수 글자) + 파일 이름 + 내용"을 4바이트 경계에 맞춰 이어 붙인 것이다. 묶음 여럿을 이어 붙여도 되고 묶음마다 압축이 달라도 된다(커널 문서 initramfs buffer format). 색인이 없어 처음부터 차례로 풀어야 하는데, 부팅 때는 어차피 전부 푼다. 작성 환경은 zstd로 압축한다 → [algorithm/34-modern-codecs-lz4-zstd-brotli](../../algorithm/34-modern-codecs-lz4-zstd-brotli/2-summary.md).
 - **신뢰 사슬** — 펌웨어가 shim의 서명을, shim이 GRUB의 서명을, GRUB이 커널의 서명을 확인한다. 한 단계가 다음 단계만 검증하는 사슬이라 맨 앞의 열쇠 목록(`db` · `dbx`)이 뿌리가 된다 → [security/06-public-key-and-signatures](../../security/06-public-key-and-signatures/2-summary.md).
 - **의존 그래프** — systemd는 유닛의 의존 관계를 따라 `default.target`에서 거슬러 올라가며 띄울 것을 모은다. 차례가 있는 그래프를 푸는 법은 [data-structure/34-dependency-resolver](../../data-structure/34-dependency-resolver/2-summary.md), 위상 정렬은 [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md).
@@ -338,7 +339,7 @@ graphical.target @17.171s
 - **GRUB 메뉴에 다른 운영체제가 저절로 뜨지는 않는다.** `grub-mkconfig`가 `os-prober`로 다른 운영체제를 찾는 기능은 기본으로 꺼져 있다. 조용히 실행해 항목을 만드는 것이 공격 경로가 될 수 있어서다. `GRUB_DISABLE_OS_PROBER=false`로 켠다(GRUB 매뉴얼 6.1).
 - **원격에서 건너갔다 오기.** `BootNext`에 다른 운영체제의 항목을 적고 재부팅하면 한 번만 그쪽으로 간다. 그쪽에서 다시 재부팅하면 `BootOrder`의 첫 항목으로 돌아온다(위 3). 다른 쪽에 있는 동안 이쪽의 서비스는 내려가 있다.
 - **시계.** 하드웨어 시계(RTC)에는 시간대라는 개념이 없다. hwclock(8)은 UTC로 두는 쪽이 맞다고 적고, timedatectl(1)은 로컬 시각으로 두는 설정을 "완전히 지원되지 않는다"고 적는다. hwclock(8)은 Windows 7부터 레지스트리 값 `RealTimeIsUniversal`로 RTC를 UTC로 둘 수 있다고 적는다. 두 운영체제가 다르게 읽으면 건너갈 때마다 시각이 시간대만큼 어긋난다(해석).
-- **함께 보는 NTFS 파티션.** Windows를 완전히 끄지 않으면(최대 절전 · 빠른 시작) 리눅스에서 그 파티션은 읽기 전용으로만 마운트된다. 빠른 시작은 최대 절전 파일을 읽어 켜는 방식이다(ntfs-3g(8) · Microsoft 문서). `powercfg /h off`가 둘 다 끈다(ntfs-3g(8)).
+- **함께 보는 NTFS 파티션.** Windows를 완전히 끄지 않으면(최대 절전 · 빠른 시작) 리눅스의 ntfs-3g는 내장 디스크의 그 파티션을 읽기 전용으로만 마운트한다. 빠른 시작은 최대 절전 파일을 읽어 켜는 방식이다(ntfs-3g(8) · Microsoft 문서). `powercfg /h off`가 둘 다 끈다(ntfs-3g(8)).
 
 ## 장애 시나리오와 대처
 
@@ -372,7 +373,7 @@ graphical.target @17.171s
 
 - **현상**: 다른 운영체제에서 업데이트를 한 뒤, 또는 펌웨어를 올린 뒤 리눅스가 켜지지 않는다. 디스크의 파일은 그대로다.
 - **보이는 형태**: GRUB을 거치지 않고 다른 운영체제가 곧바로 뜬다. 또는 `efibootmgr`에 리눅스 항목이 없다.
-- **원인**: 차례를 정하는 것은 디스크가 아니라 NVRAM의 `BootOrder`다. 다른 운영체제가 자기 항목을 맨 앞에 두었거나, 변수가 지워져 펌웨어가 기본 경로 `\EFI\BOOT\BOOTX64.EFI`로 갔다(UEFI 3.4.3).
+- **원인**: 차례를 정하는 것은 디스크가 아니라 NVRAM의 `BootOrder`다. 다른 운영체제가 자기 항목을 맨 앞에 두었거나(Windows의 BCDBoot는 기본으로 Windows Boot Manager를 첫 자리에 둔다 — Microsoft 문서 BCDBoot), 변수가 지워져 펌웨어가 기본 경로 `\EFI\BOOT\BOOTX64.EFI`로 갔다(UEFI 3.4.3).
 - **대처**
   - 펌웨어의 부팅 메뉴에서 리눅스 항목을 골라 한 번 켠 뒤 `efibootmgr -o`로 차례를 되돌린다(efibootmgr(8), 돌리지 않음 — NVRAM을 바꾼다).
   - 항목이 사라졌을 때를 위한 장치가 shim에 있다. 기본 경로로 불린 shim은 같은 디렉터리의 fallback 프로그램을 실행하고, fallback은 `\EFI\` 아래 디렉터리마다 `BOOT${ARCH}.CSV`를 읽어 부팅 항목을 다시 만든다(shim `README.fallback`). 작성 환경의 ESP에 `fbx64.efi`(shim의 빌드 설정에서 fallback의 파일 이름이 `fb` + 아키텍처다)와 `BOOTX64.CSV`가 있었다(위 실험).
@@ -419,8 +420,8 @@ graphical.target @17.171s
   - The kernel's command-line parameters — `root=` · `init=` · `rdinit=` · `quiet` · `panic=` · `rootwait` <https://github.com/torvalds/linux/blob/v7.0/Documentation/admin-guide/kernel-parameters.txt>
   - Explaining the "No working init found." boot hang message <https://github.com/torvalds/linux/blob/v7.0/Documentation/admin-guide/init.rst>
   - The EFI Boot Stub <https://github.com/torvalds/linux/blob/v7.0/Documentation/admin-guide/efi-stub.rst> · x86 microcode의 "Early load microcode" <https://github.com/torvalds/linux/blob/v7.0/Documentation/arch/x86/microcode.rst>
-  - init/main.c — `rest_init`(pid 1 먼저, 그 뒤 kthreadd) · `kernel_init`(init 후보의 차례와 두 패닉) · `run_init_process` <https://github.com/torvalds/linux/blob/v7.0/init/main.c>
-  - kernel/exit.c — `Attempted to kill init!` · kernel/panic.c — `Kernel panic - not syncing:` · init/do_mounts.c — `VFS: Unable to mount root fs` · kernel/pid.c — `init_struct_pid` <https://github.com/torvalds/linux/blob/v7.0/kernel/exit.c>
+  - init/main.c — `rest_init`(pid 1 먼저, 그 뒤 kthreadd) · `kernel_init`(init 후보의 차례와 두 패닉) · `run_init_process` · `unknown_bootoption`(모르는 인자) <https://github.com/torvalds/linux/blob/v7.0/init/main.c>
+  - kernel/exit.c — `Attempted to kill init!` · kernel/panic.c — `Kernel panic - not syncing:` · init/do_mounts.c — `VFS: Unable to mount root fs` · kernel/pid.c — `init_struct_pid` · kernel/fork.c — `user_mode_thread` · `kernel_clone` <https://github.com/torvalds/linux/blob/v7.0/kernel/exit.c>
 - man 페이지
   - bootparam(7) — 모르는 인자는 환경 변수나 PID 1의 인자로, `ro` · `rw`, init 후보 <https://man7.org/linux/man-pages/man7/bootparam.7.html>
   - kill(2) NOTES — PID 1에는 핸들러를 건 시그널만 <https://man7.org/linux/man-pages/man2/kill.2.html>

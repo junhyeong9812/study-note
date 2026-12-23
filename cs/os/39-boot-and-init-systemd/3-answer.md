@@ -47,17 +47,17 @@
 ### 6. 커널이 모르는 인자
 
 - GRUB의 `linux` 명령은 줄의 나머지를 **그대로** 커널 명령줄로 넘긴다. GRUB은 인자의 뜻을 보지 않는다.
-- 커널이 모르는 인자는 버려지지 않는다. `이름=값` 꼴이면 환경 변수가 되고, 나머지는 **PID 1의 인자**로 넘어간다(bootparam(7)). `splash`는 값이 없는 낱말이므로 PID 1의 인자가 된다.
+- 커널이 모르는 인자는 대개 PID 1로 넘어간다. `이름=값` 꼴이면 환경 변수가 되고, 나머지는 **PID 1의 인자**가 된다(bootparam(7)). 이름에 점이 든 것은 넘기지 않는다. `splash`는 값이 없는 낱말이므로 PID 1의 인자가 된다.
 - 확인: 커널 로그의 `Run /init as init process` 아래 인자 줄에 `splash`가 찍히고, `ps -p 1`에서 명령이 `/sbin/init splash`로 보인다(정리 글의 실험).
 - `ro`는 루트를 읽기 전용으로 마운트하라는 뜻이다. 파일 시스템 검사 프로그램이 조용한(아무도 쓰지 않는) 파일 시스템에서 일하게 하려는 것이다.
 - 켜진 뒤에는 `/proc/cmdline`에서 읽는다.
 
 ### 7. PID 1은 fork로 생기지 않는다
 
-- 어느 프로세스도 fork하지 않았다. 커널이 부팅 끝에 `rest_init()`에서 `kernel_init` 스레드를 만들어 pid 1을 받게 하고, 이어서 `kthreadd`(pid 2)를 만든다. 둘을 만든 것은 부팅을 해 온 커널 자신(pid 0)이다. 그래서 둘의 PPID가 0이다.
+- 어느 프로세스도 fork(2)를 부르지 않았다. 커널이 부팅 끝에 `rest_init()`에서 `kernel_init` 스레드를 만들어 pid 1을 받게 하고, 이어서 `kthreadd`(pid 2)를 만든다. 둘을 만든 것은 부팅을 해 온 커널 자신(pid 0)이다. 그래서 둘의 PPID가 0이다.
 - `kernel_init`은 커널 안에서 드라이버 초기화와 initramfs 풀기를 마친 뒤 `kernel_execve()`로 프로그램을 갈아 끼운다. exec는 pid를 바꾸지 않으므로 pid 1이 그대로 첫 유저 프로세스가 된다.
 - 찾는 차례
-  1. rootfs의 `/init`(`rdinit=`으로 바꿀 수 있다).
+  1. rootfs의 `/init`(`rdinit=`으로 바꿀 수 있다). 실행에 성공하면 여기서 끝이다.
   2. `/init`이 없으면 커널이 `root=`의 장치를 직접 마운트하고, `init=`이 있으면 그것(실패하면 `Requested init … failed` 패닉).
   3. 빌드 설정 `CONFIG_DEFAULT_INIT`.
   4. `/sbin/init` → `/etc/init` → `/bin/init` → `/bin/sh`.
