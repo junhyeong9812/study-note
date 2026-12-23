@@ -227,3 +227,68 @@
 위 "확인하지 못한 것" 가운데 넷은 풀렸다. `SystemKeepFree=`가 바뀐 판(262), 재시작 간격과 한도의 계산(1.5초는 다섯 번 뒤 거절, 2.1초는 열두 번 재시작까지 거절 없음), 표준 출력에 밑줄 필드를 흉내 낸 글(다른 유닛의 로그로 잡히지 않았다), `OnUnitActiveSec=`의 기준 시점(v255 `timer.c`에서 유닛이 `inactive`를 벗어난 때와 타이머가 마지막으로 띄운 때 가운데 늦은 쪽).
 
 남은 약한 곳: 시스템 관리자(PID 1)의 동작 · `network-online.target` · `notify` · `Persistent=`의 따라잡기 · 속도 제한에 실제로 걸린 모습 · `oom-kill` 결과는 문서와 소스로만 보았다. 장애 시나리오의 "흔한 원인"은 앞의 설정에서 끌어낸 것이고 빈도의 근거는 없다.
+
+## 41-shell-pipes-and-process-environment — 셸이 커널에 시키는 일: 파이프와 프로세스 환경 (2026-12-23)
+
+### 범위
+
+- 셸이 `fork`와 `execve` 사이에서 하는 일(명령 찾기 · 내장 명령과 서브셸 · 리다이렉션 = `dup2`와 처리 차례 · 파이프라인의 잇기와 닫기), 환경 변수(`execve`의 `envp` · export · 명령 앞 대입 · 사본 · `/proc/<pid>/environ`), 세션 · 프로세스 그룹 · 제어 터미널 · 포그라운드 그룹, 작업 제어가 꺼진 셸(스크립트)의 Ctrl+C, 백그라운드의 터미널 읽기 · 쓰기(SIGTTIN · SIGTTOU), SIGHUP의 사슬과 `nohup` · `disown` · `setsid`, 끊긴 터미널에 쓰기(`EIO`), 프로그램에서 자식을 띄울 때 정할 것(Java `ProcessBuilder` · Node `spawn`).
+- 읽는 자리는 30 뒤, 31 앞이다. 폴더 번호는 41이라 커리큘럼의 5.5 소절(IPC · 링킹 · 격리 · 관측)에서 30 바로 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README는 생성기로 다시 만들었다(초안 41 → 42).
+- 파일: `1-question.md`(10문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `issue/`에서 프로세스 그룹 · 세션 · 제어 터미널 · setsid · SIGHUP · nohup · dup2 · 리다이렉션을 찾았다. `cs/os` 안에서는 `04`(새로 고아가 된 그룹의 예외 한 줄) · `05`(fork와 exec 사이의 `dup2` 예) · `30`(파이프 예의 `dup2`) · `37`(129 줄)이 낱말을 쓰기만 했고, 정의하는 글이 없어 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: fork · exec · wait의 시간표와 `O_CLOEXEC`(`os/05`) · 시그널의 기본 동작과 무시 설정의 `execve` 뒤 유지 · 128 + N(`os/06`) · fd 표와 열린 파일 기술(`os/21`) · 파이프의 버퍼 · EOF · SIGPIPE · 읽지 않는 파이프의 교착(`os/30`) · 고아의 입양(`os/04`) · 환경 변수로 넘기는 설정의 값(`software-design/48`) · 해시 테이블(`data-structure/05`).
+- 좁힌 것: 셸의 문법(인용 · 확장 · 종료 상태 · `set -euo pipefail`)과 "스크립트의 조용한 실패"는 싣지 않았다. 파이프라인의 종료 상태가 마지막 명령의 것이라는 한 줄만 두고 `issue/shell/exit-status-semantics`를 가리켰다. 인자 · 환경의 크기 상한도 `E2BIG` 한 줄과 `issue/shell/argument-size-limit` 링크뿐이다. `languages/shell` 묶음은 이 브랜치에 아직 없어 링크 없이 이름만 적었다.
+- 일부가 겹치는 패턴 카드 넷은 사례의 자리로 가리켰다: `issue/cross-cutting/os/process-group-and-tree-termination`(그룹 · 트리 단위의 종료) · `job-lifetime-bound-to-user-session`(cgroup과 사용자 세션) · `pty-semantics`(pty에 쓴 바이트의 뜻) · `subprocess-lifecycle-and-pipes`(자식 회수와 파이프). 이 글은 정의와 장치를, 카드는 겪은 사례를 맡는다. `playground/python/python-networking/11-process-management`는 Python `subprocess`의 쓰는 법이라 겹치지 않는다.
+- 서비스 관리자가 프로세스를 띄우는 쪽은 `os/45`로 넘겼다(표의 한 줄과 링크).
+
+### 연 출처
+
+모두 2026-12-23에 원문을 받아 읽었다(man7.org의 man-pages 6.20 · pubs.opengroup.org의 POSIX.1-2024 · gnu.org · sourceware.org · GitHub의 `v7.0` 태그 · freedesktop.org · docs.oracle.com · nodejs.org · OSTEP).
+
+- credentials(7) — 세션 · 프로세스 그룹("job") · 두 단 계층 · 제어 터미널과 `O_NOCTTY` · 포그라운드 작업 · SIGTTIN · `TOSTOP`과 SIGTTOU · fork · execve에서의 상속. <https://man7.org/linux/man-pages/man7/credentials.7.html>
+- setsid(2)(`EPERM` · 새 세션에 제어 터미널 없음) · setpgid(2)(같은 세션 · `EACCES`) · tcgetpgrp(3) · tty(4) · pty(7) · termios(3)(`ISIG` · `TOSTOP` · `VINTR` · `VQUIT` · `VSUSP` · `VEOF`).
+- environ(7)(NULL로 끝나는 배열 · fork의 사본 · 로그인과 셸 초기화) · execve(2)(`E2BIG`) · proc_pid_environ(5)(처음 환경 · ptrace 접근 검사) · dup(2)(같은 열린 파일 기술) · kill(2)(0과 음수 PID) · signal(7)(SIGHUP · SIGTSTP · SIGTTIN · SIGTTOU) · ps(1)(`STAT`의 `s` · `+`) · proc_pid_stat(5)(5 · 6 · 8번째 칸) · nohup(1) · setsid(1).
+- POSIX.1-2024 — Shell Command Language 2.7 · 2.9.1 · 2.9.2 · 2.13, General Terminal Interface 11.1.4 · 11.1.10, Definitions 3.86 · 3.247, `_exit()`, `cd`의 RATIONALE. <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
+- Bash Reference Manual 5.3판(2025-05-18) — 3.2.3 · 3.6 · 3.7.1 · 3.7.2 · 3.7.3 · 3.7.4 · 3.7.6 · 7.1. <https://www.gnu.org/software/bash/manual/bash.html>
+- The GNU C Library Reference Manual 2.44 — 29.5.3 Launching Jobs(양쪽에서 `setpgid`). <https://sourceware.org/glibc/manual/latest/html_mono/libc.html>
+- 커널 소스 `drivers/tty/tty_jobctrl.c`(v7.0) — `tty_signal_session_leader`(세션 리더에 SIGHUP · SIGCONT). `drivers/tty/n_tty.c` · `kernel/exit.c` · `include/linux/binfmts.h`는 받아 두었으나 글의 근거로 쓰지 않았다.
+- logind.conf(5)(`KillUserProcesses=`) · systemd.exec(5) "Environment Variables in Spawned Processes". <https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html>
+- Java 21 API `ProcessBuilder` · `System.getenv` · Node.js 18 `child_process`(`env` · `options.detached`).
+- OSTEP 5장 "Interlude: Process API". <https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf>
+- 받아 두었으나 글에 쓰지 않은 것: fork(2) · wait(2) · pipe(2) · pipe(7) · open(2) · chdir(2) · exec(3) · getenv(3) · setenv(3) · system(3) · popen(3) · posix_spawn(3) · daemon(3) · env(1) · pts(4) · ioctl_tty(2) · TIOCSCTTY(2const) · proc_pid_fd(5) · loginctl(1) · 커널 문서 sysctl/fs · POSIX 8장 Environment Variables · exec.
+
+### 돌린 실험과 돌리지 못한 것
+
+리눅스 7.0 · Ubuntu 24.04 · 일반 사용자(sudo 없이), 2026-12-23. 글을 마무리하면서 pty 실험 셋 · C 프로그램 둘 · 스크립트의 그룹 · 끊긴 터미널에 쓰기 · 두 번 연 파일을 한 번 더 돌려 결과가 글과 같음을 확인했다(PID만 달랐다).
+
+- 리다이렉션: `strace -f`로 본 자식의 `openat` → `dup2` → `close` → `dup2` → `execve`, 차례를 바꾼 두 줄의 fd 1 · 2, 한 파일을 두 번 연 덮어쓰기(bash 5.2.21 · strace 6.8).
+- 파이프라인: C로 쓴 두 자식 띄우기와 그룹, 부모의 `close`를 뺀 판이 `timeout 2`에 걸리는 것(gcc 13.3), bash의 `pipe2` · `clone` · `close` · `wait4` 차례.
+- 환경: export · 명령 앞 대입 · 자식의 변경 · 실행 중에 더한 변수와 `/proc/self/environ`(bash · Python 3.12.3), `ProcessBuilder`(JDK 21.0.5), `spawn`의 `env`(Node 18.19.1).
+- 세션 · 그룹 · 터미널(Python `pty` 모듈로 만든 pty 안의 `bash -i` · procps-ng 4.0.4): 작업마다의 PGID와 `TPGID`, Ctrl+C, 백그라운드의 읽기(`Stopped (tty input)`)와 `stty tostop` 뒤의 쓰기, 스크립트 셸의 그룹과 `&` 명령의 fd 0, pty를 끊었을 때 다섯 가지 띄우기의 생존, 끊긴 터미널에 쓰기의 `EIO`.
+- 실험 디렉터리의 경로는 `<dir>`로, 부모 디렉터리 이름이 찍히는 줄은 마지막 마디만 남겼다.
+- 돌리지 못한 것: 음수 PID로 그룹에 시그널 보내기(돌리지 않음으로 적었다) · 실제 SSH 접속의 끊김(pty의 반대쪽 끝을 닫는 것으로 대신했다) · `KillUserProcesses=yes`에서의 로그아웃(설정을 바꾸려면 root가 필요하다) · 새로 고아가 된 그룹에 가는 SIGHUP · SIGCONT(POSIX의 글만 근거로 달았다).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/os/05-fork-exec-wait/2-summary.md` — "관련 주제·근거"의 후속 목록에: `[41-shell-pipes-and-process-environment](../41-shell-pipes-and-process-environment/2-summary.md) — fork와 exec 사이에서 셸이 실제로 하는 일(리다이렉션 · 파이프 · 환경 · 그룹)`. 핵심 문장의 "그 사이에서 자식이 리다이렉트·파이프·환경을 바꿀 수 있다"가 이 주제로 이어진다.
+- `cs/os/30-ipc/2-summary.md` — "관련 주제·근거"의 후속에: `41 — 셸이 파이프라인을 잇고 닫는 차례`.
+- `cs/os/06-signals/2-summary.md` — 관련 주제의 후속에: `41 — 터미널이 시그널을 보내는 단위(포그라운드 프로세스 그룹)와 SIGHUP의 사슬`.
+- `cs/os/21-files-and-descriptors/2-summary.md` — 관련 주제의 후속에: `41 — 리다이렉션 = dup2, 한 번 열기와 두 번 열기의 차이`.
+- `cs/os/04-process-and-lifecycle/2-summary.md` — 새로 고아가 된 프로세스 그룹을 말하는 예외 줄 아래나 관련 주제에: `41 — 세션 · 프로세스 그룹 · 고아 프로세스 그룹의 정의`.
+- `cs/os/37-os-symptom-index/2-summary.md` — 129(SIGHUP) 줄의 "더 읽기" 칸에 41번.
+- `cs/os/45-linux-service-management/2-summary.md` — 관련 주제의 선행에: `41 — 터미널에서 띄운 프로세스가 로그인 세션에 묶이는 까닭`.
+- `issue/cross-cutting/os/process-group-and-tree-termination/2-summary.md` · `job-lifetime-bound-to-user-session/2-summary.md` — 관련 자리에 `cs/os/41`(세션 · 그룹 · SIGHUP의 정의).
+- `languages/shell` 묶음이 병합되면 그 README나 첫 주제에: `cs/os/41 — 셸이 커널에 시키는 일`. 이 글 들머리의 "`languages/shell` 묶음"에도 그때 링크를 건다.
+
+### 확인하지 못한 것
+
+- bash의 동작은 5.2.21에서 돌리고 5.3판 매뉴얼의 글로 근거를 달았다. 작업 제어가 꺼진 셸이 SIGINT를 받았을 때의 처리(명령이 끝나기를 기다렸다가 정한다)는 매뉴얼의 글만 보았고 실험하지 않았다. dash · zsh 등 다른 셸의 동작은 보지 않았다.
+- 커널이 끊김 때 세션 리더에만 SIGHUP을 보내는 것은 `tty_signal_session_leader`의 코드와 pty 실험(아무것도 하지 않은 작업만 죽음)으로 보았다. 직렬 터미널 · 실제 SSH 서버가 pty를 닫는 길은 따로 보지 않았다.
+- `KillUserProcesses=`의 배포판별 기본값은 작성 환경(Ubuntu 24.04의 설정 파일 주석 `#KillUserProcesses=no`)만 보았다.
+- Node의 `detached`와 Java에서 그룹째 끝내기는 문서의 글만 근거로 달았다(돌리지 않음).
+- 읽는 차례("30 뒤 · 31 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 영역의 뒤쪽에 놓인다.

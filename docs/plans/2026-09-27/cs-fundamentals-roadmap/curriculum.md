@@ -484,6 +484,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | slug | 요지 | 선행 | ⚠ 깨지면 | 🔧 | 📚 | 등급 | 기존 |
 |---|---|---|---|---|---|---|---|
 | 30-ipc | 파이프·공유 메모리·유닉스 소켓·메시지 큐 | 21 | 자식 stdout을 안 읽음 → 파이프 버퍼(64KiB) 가득 → 부모·자식 교착 | 링 버퍼 | CS:APP 10·11 [?] · `pipe(7)` | 권장 | 신규 |
+| 41-shell-pipes-and-process-environment | 셸이 커널에 시키는 일: fork-exec 사이의 리다이렉션(`dup2`)·파이프라인·환경 변수·세션·프로세스 그룹·제어 터미널·SIGHUP — 셸 문법은 `languages/shell`(읽는 자리: 30 뒤 · 31 앞) | 05, 06, 21, 30 | SSH가 끊기자 `&`로 돌려 둔 작업이 SIGHUP으로 종료(129); `2>&1 > log`로 써서 오류가 파일에 없음; 서비스로 띄우면 환경이 달라 `command not found`(127); 백그라운드 작업이 `Stopped (tty input)`; 끊긴 터미널에 쓰다 `EIO` | fd 표, 참조 카운트(파이프 EOF), 세션 → 그룹 두 단 계층 | `credentials(7)` · `environ(7)` · `setpgid(2)` · POSIX 셸 2.7 · 11.1.10 · Bash 매뉴얼 3.7 · OSTEP 5 | 권장 | 신규 |
 | 29-linking-and-loading | 정적/동적 링킹·심볼 해석·PIC·로더 | architecture/09-isa-and-machine-code | `undefined reference to`; `error while loading shared libraries`; alpine(musl)에서 glibc 바이너리 `GLIBC_2.xx not found` | 심볼 테이블(해시), 재배치 | CS:APP 7장 | 권장 | 신규 (연결: `languages/c/syntax/44·45`) |
 | 35-virtualization-hypervisor | 하이퍼바이저·VM·steal time | 01 | noisy neighbor → steal time 증가로 원인 모를 지연 | 섀도/중첩 페이지 테이블 | OSTEP 부록 B [?] | 권장 | 신규 |
 | 28-containers-namespaces-cgroups | namespace·cgroup·이미지 레이어 | 13, 08 | 컨테이너가 호스트 코어 수를 보고 스레드풀 과다; CPU throttling; PID 1 시그널 미전달 | 계층형 cgroup 트리, 유니온 FS | `namespaces(7)` · `cgroups(7)` | 필수 | 신규 |

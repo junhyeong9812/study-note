@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §5에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 41 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 42 · 검수 완료 0
 
 > 가상화(CPU·메모리) → 동시성 → 영속성 → I/O·격리. 기존 부트캠프 노트는 프로세스·메모리 기초만 덮는다 — **동기화 심화·시그널·파일시스템·fsync·I/O 모델·컨테이너**가 신규의 중심.
 > 뼈대: OSTEP(장 번호 확인), CS:APP 3판 7~12장, Linux man-pages(`signal(7)`·`epoll(7)`·`fsync(2)`).
@@ -70,6 +70,7 @@
 | 31 | `os-observability-tools` | top·vmstat·iostat·strace·perf·/proc, USE 방법론 | 권장 | 초안(Claude) | [31-os-observability-tools](31-os-observability-tools/) |
 | 35 | `virtualization-hypervisor` | 하이퍼바이저·VM·steal time | 권장 | 초안(Claude) | [35-virtualization-hypervisor](35-virtualization-hypervisor/) |
 | 40 | `users-permissions-and-capabilities` | UID/GID·권한 비트·umask·setuid·sudo·capability·no_new_privs·seccomp·LSM — 장치의 정의(읽는 자리: 21 뒤 · 22 앞) | 필수 | 초안(Claude) | [40-users-permissions-and-capabilities](40-users-permissions-and-capabilities/) |
+| 41 | `shell-pipes-and-process-environment` | 셸이 커널에 시키는 일: fork-exec 사이의 리다이렉션(`dup2`)·파이프라인·환경 변수·세션·프로세스 그룹·제어 터미널·SIGHUP — 셸 문법은 `languages/shell`(읽는 자리: 30 뒤 · 31 앞) | 권장 | 초안(Claude) | [41-shell-pipes-and-process-environment](41-shell-pipes-and-process-environment/) |
 
 ## 5.6 영역 마감
 
