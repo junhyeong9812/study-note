@@ -366,5 +366,5 @@ openssl verify -trusted_first -CAfile isrg-root-x1.pem -untrusted chain.pem leaf
   - Let's Encrypt, "Shortening the Let's Encrypt Chain of Trust"(2023-07-10) — 2024-02-08 기본 체인 변경, 2024-09-30 교차 서명 만료, Android 66%→93.9% <https://letsencrypt.org/2023/07/10/cross-sign-expiration.html>
   - OpenSSL, "Old Let's Encrypt Root Certificate Expiration and OpenSSL 1.0.2"(2021-09-13) — untrusted 체인 우선 동작, 대처 셋 <https://openssl-library.org/post/2021-09-13-letsencryptrootcertexpire/>
 - Pakistan Telecom–YouTube 2008-02-24
-  - RIPE NCC, "YouTube Hijacking: A RIPE NCC RIS case study"(2008) — UTC 타임라인, AS·접두사, 교훈 <https://www.ripe.net/publications/news/industry-developments/youtube-hijacking-a-ripe-ncc-ris-case-study>
+  - RIPE NCC, "YouTube Hijacking: A RIPE NCC RIS case study"(2008) — UTC 타임라인, AS·접두사, 교훈 <https://www.ripe.net/about-us/news/youtube-hijacking-a-ripe-ncc-ris-case-study/>
 - RFC 5280 §6.1(경로 검증 — 구축은 범위 밖) <https://www.rfc-editor.org/rfc/rfc5280> · RFC 4271(BGP-4) <https://www.rfc-editor.org/rfc/rfc4271> · RFC 6811(출발지 검증) <https://www.rfc-editor.org/rfc/rfc6811> · RFC 8767(serve-stale — §4 MAY, §5 최대 stale 타이머 1~3일 제안) <https://www.rfc-editor.org/rfc/rfc8767> · RFC 2308 §7.1(SERVFAIL 캐시 5분 상한) <https://www.rfc-editor.org/rfc/rfc2308>
