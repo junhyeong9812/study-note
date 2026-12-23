@@ -439,9 +439,9 @@
 
 - 이 묶음에서도 틀린 수치는 나오지 않았다. 나온 꼴은 넷이다 — **글이 `[?]` 로 미뤄 둔 것을 출처에서 확인할 수 있는 경우**(Amdahl 의 재수록본 · HikariCP 소스), **절마다 같은 글자를 다른 뜻으로 쓴 기호**(식의 s 와 실험의 s), **머리의 요약 표가 실험의 다른 줄 이름을 단 것**, **"문서의 예"라고 적었는데 수치는 글이 고친 것**.
 - 실험이 결정적 모델이면 출력의 평균 · 분위수를 손으로 다시 계산할 수 있다(19 의 멈춤 1초 · 16 의 두 구간 균등 분포 · 20 의 Amdahl 과 리틀의 법칙). 다시 돌리지 못해도 수는 맞춰 볼 수 있다.
-- OTel 명세의 `TraceIdRatioBased` 는 2027-01-01 을 기한으로 적는다. 그 뒤에 보는 묶음(샘플링을 적은 22 · 34 · 43 등)은 `ProbabilitySampler` 로 바뀌었는지 다시 본다.
+- OTel 명세의 `TraceIdRatioBased` 는 2027-01-01 을 기한으로 적는다. `cs/` 에서 이 샘플러를 적은 글은 17 하나뿐이다(낱말로 찾아 확인). 기한 뒤에 17 을 다시 볼 때 `ProbabilitySampler` 로 바뀌었는지 본다.
 - `ico.org.uk` 는 `curl` 로 열리지 않는다(자바스크립트 확인). `sre.google` · `brendangregg.com` · `www.w3.org/TR` · `www.postgresql.org` · `perfdynamics.com` 은 열린다. Prometheus · k6 · OTel 문서는 저장소의 원본 마크다운이 글자 대조에 낫다.
 
 ### 다른 영역에 알릴 것 (묶음 04)
 
-- OTel 의 `TraceIdRatioBased` 를 "대체 예정"으로만 적은 다른 영역의 글이 있으면(이번에는 찾아보지 않았다 — `cs/ai-engineering/23-llm-observability-and-cost` · `cs/distributed` 의 추적을 적은 글이 후보) 2027-01-01 의 기한을 함께 본다.
+- 없다. `TraceIdRatioBased` 를 적은 글을 `cs/` 전체에서 낱말로 찾았고 `reliability/17` 뿐이었다.
