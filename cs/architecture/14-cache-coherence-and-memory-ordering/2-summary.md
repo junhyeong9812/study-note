@@ -64,7 +64,7 @@ Drepper 2007 §3.3.4(그림 3.18)의 설명을 그림으로:
      스레드 0           스레드 1
      x = 1              y = 1
      r0 = y             r1 = x
-  순차적으로 끼워 넣으면 r0 == 0 && r1 == 0 은 불가능해 보인다 (누군가는 먼저 썼을 테니)
+  각 스레드 안의 순서는 지킨 채 두 스레드의 명령을 어떤 순서로 한 줄에 섞어 세워도 r0 == 0 && r1 == 0 은 불가능해 보인다 (누군가는 먼저 썼을 테니)
 
   x86에서 실제로 일어나는 일
    코어 0: x=1 → [저장 버퍼]에 대기     코어 1: y=1 → [저장 버퍼]에 대기
@@ -190,7 +190,7 @@ t.setDaemon(true); t.start(); Thread.sleep(300); plain = false; t.join(1000);   
 ```
 
 - *CAS(compare-and-swap)*: 값이 기대값과 같을 때만 새 값으로 바꾸는 원자 명령. 락·락 없는 자료구조의 재료다. 자세한 쓰임은 [os/16-locks-and-spinlocks](../../os/16-locks-and-spinlocks/2-summary.md)·[data-structure/29-concurrent-data-structures](../../data-structure/29-concurrent-data-structures/2-summary.md).
-- 원자 명령도 라인 소유권(RFO)을 거친다. 여러 코어가 같은 라인에 CAS를 하면 라인이 오가며 느려진다(12번 실험 3: 같은 라인 원자적 증가 3~5배).
+- 원자 명령도 라인 소유권(RFO)을 거친다. 여러 코어가 같은 라인에 CAS를 하면 라인이 오가며 느려진다(12번 실험 3: 같은 라인 원자적 증가 3~6배).
 
 ### 실험 3: 갱신 유실 (Java 21)
 

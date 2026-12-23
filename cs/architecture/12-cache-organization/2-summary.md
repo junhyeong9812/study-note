@@ -94,7 +94,7 @@
 
 - 4-way에 비트 3개, N-way에 N−1개로 끝난다. 정확한 LRU의 순서 정보보다 훨씬 작다.
 - 근사라서 틀릴 때가 있다. 위키백과 "Pseudo-LRU"의 예: 칸 배치가 (A, C | B, D)일 때 접근 순서 C, B, D, A 뒤에 가장 오래된 C 대신 B를 버린다(A와 C가 같은 절반이라 A 접근이 C 쪽 절반을 피하게 만든다). 위 그림의 (A, B | C, D) 배치에서는 같은 순서라도 C를 버려 우연히 맞는다.
-- Intel이 이 CPU의 각 층에 어떤 교체 정책을 쓰는지는 공개 문서로 확인하지 못했다 [?]. 아래 실험 1에서 "13개 라인을 12칸에 돌리는" 경우의 지연이 정확한 LRU라면 나와야 할 값(매번 미스, L2 약 15사이클)보다 낮은 약 8~9사이클이었다. 교체 정책이 정확한 LRU가 아니어서 일부가 히트했을 수도 있고, 간격이 일정(4096B)해 하드웨어 프리페처가 다음 라인을 미리 가져왔을 수도 있다(Drepper §6.3.1: 일정 stride도 프리페치 대상). 카운터 없이 둘을 가르지 못했다 — 해석이 아니라 미결로 둔다.
+- Intel이 이 CPU의 각 층에 어떤 교체 정책을 쓰는지는 공개 문서로 확인하지 못했다 [?]. 아래 실험 1에서 "13개 라인을 12칸에 돌리는" 경우의 지연이 정확한 LRU라면 나와야 할 값(매번 미스, L2 약 15사이클)보다 낮은 약 8~9사이클이었다. 교체 정책이 정확한 LRU가 아니어서 일부가 히트했을 수도 있고, 간격이 일정(4096B)해 하드웨어 프리페처가 다음 라인을 미리 가져왔을 수도 있다(Drepper §6.3.1: 일정 stride도 프리페치 대상. 다만 같은 절은 그때의 하드웨어 프리페처가 페이지 경계를 넘지 못한다고도 적는다 — 4096B 간격은 라인마다 페이지가 달라, 이 문서의 서술만으로는 이 가설이 서지 않는다). 카운터 없이 둘을 가르지 못했다 — 해석이 아니라 미결로 둔다.
 
 ### 실험 1: 2의 거듭제곱 stride 충돌 (C)
 
@@ -266,7 +266,7 @@ AtomicLongArray padded = new AtomicLongArray(nThreads * 16);  // 스레드 i는 
 
 ### 2. 행렬·이미지 크기가 1024일 때만 유난히 느리다
 
-- **현상**: 1000×1000 처리는 빠른데 1024×1024에서 몇 배 느리다. 크기는 2.4%밖에 안 늘었다.
+- **현상**: 1000×1000 처리는 빠른데 1024×1024에서 몇 배 느리다. 한 변은 2.4%(원소 수로는 약 4.9%)밖에 안 늘었다.
 - **보이는 형태**: 크기별 처리 시간 그래프에 2의 거듭제곱 지점마다 뾰족한 봉우리.
 - **원인**: 행 길이 4096B → 열 방향 접근이 한두 집합에 몰리는 충돌 미스(실험 2에서 4.7~6.4배, 11번 실험 2에서 N=1000 2.3배 vs N=1024 9~10배).
 - **대처**: 행 길이에 64B 패딩, 루프를 행 방향으로, 블록 단위 처리.
@@ -307,7 +307,7 @@ AtomicLongArray padded = new AtomicLongArray(nThreads * 16);  // 스레드 i는 
   - CS:APP 3판 6.4 Cache Memories(6.4.1 Generic Cache Memory Organization, 6.4.2 Direct-Mapped, 6.4.3 Set Associative, 6.4.4 Fully Associative, 6.4.5 Issues with Writes, 6.4.6 Anatomy of a Real Cache Hierarchy, 6.4.7 Performance Impact of Cache Parameters) · 6.5 · 6.6 — 절 제목은 목차 PDF로 확인 <https://csapp.cs.cmu.edu/3e/pieces/preface3e.pdf>, 본문 미확인
   - Drepper 2007 — §3.3.1 Associativity(그림 3.5~3.7, 표 3.1), §3.3.3 Write Behavior(write-through·write-back), §3.3.5 Other Details(가상·물리 주소, LRU), §6.4.1 Concurrency Optimizations(false sharing, 그림 6.10·6.11, 변수 분리 권고) <https://people.freebsd.org/~lstewart/articles/cpumemory.pdf>
   - Wikipedia "Pseudo-LRU"(tree-PLRU·bit-PLRU, 근사가 틀리는 예) <https://en.wikipedia.org/wiki/Pseudo-LRU>
-  - C. Maurice, N. Le Scouarnec, C. Neumann, O. Heen, A. Francillon, "Reverse Engineering Intel Last-Level Cache Complex Addressing Using Performance Counters" <https://cmaurice.fr/pdf/raid15_maurice.pdf> (저자 PDF로 확인, 학회명 RAID 2015는 PDF 본문에 표기 없음 [?])
+  - C. Maurice, N. Le Scouarnec, C. Neumann, O. Heen, A. Francillon, "Reverse Engineering Intel Last-Level Cache Complex Addressing Using Performance Counters" <https://cmaurice.fr/pdf/raid15_maurice.pdf> (저자 PDF로 확인. PDF 본문에는 학회명이 없고, DOI 10.1007/978-3-319-26362-5_3의 등록 정보가 실린 곳을 『Research in Attacks, Intrusions, and Defenses』(RAID) 2015, LNCS로 적는다)
   - OpenJDK 21: `java/util/HashMap.java` `hash()` 주석 · `java/util/concurrent/atomic/Striped64.java`(`@Contended` Cell) · `src/hotspot/share/runtime/globals.hpp`(`ContendedPaddingWidth` 128, `EnableContended`, `RestrictContended` true) <https://github.com/openjdk/jdk21u>
 - 실험 목록(환경: i7-13700HX, Linux 7.0.0-34, gcc 13.3.0 `-O2`, JDK 21.0.12 컨테이너 `--cpus=2 --cpuset-cpus=2,4`, 측정 중 클록 약 0.8~0.9GHz)
   - 실험 1 `stride.c` (1): K=4~64, stride 4096 vs 4160 포인터 사슬, cpu2, 3회
