@@ -629,3 +629,96 @@
 - Java 의 기본값은 판을 적는다. 보안 관리자에 기대는 문장은 JDK 24 부터 성립하지 않는다(JEP 486).
 - 이 PC 에는 sdkman 아래에 JDK 17 · 21 · 25 가 있다(`PATH` 에는 없다). Java 21 의 예를 컴파일하고 돌려 볼 수 있다.
 - 받아 둔 원문에 RFC 1034 · 2181 · 2308 · 4035 · 5246 · 5280 · 5869 · 6066 · 6960 · 6962 · 7301 · 7633 · 8446 · 8470 · 8767 · 8914 · 9162 · 9525 · 9608 · 9773 · 9846 · 9849, OpenSSL `x509_txt.c`(3.5 · 3.6 · master) · `s_cb.c` · `s_client` 문서, nginx ssl · upstream 문서, Oracle JSSE · PKI · Networking(21 ~ 25), Node `dns` · `tls` · `cli`, Let's Encrypt 글 넷, Chrome CT 정책, CoreDNS `cache`, Kubernetes DNS 문서가 더해졌다.
+
+## 묶음 07 (2026-12-23) — 32 ~ 36
+
+기준: `origin/main` a6b11ef7(작업 브랜치의 앞 커밋 9487c7aa 위에서 시작). 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 이 PC 에서 돌려 본 코드는 없다(조각 예라 API 이름과 설정 이름을 문서 · 소스와 대조했다).
+
+### 32-mtls-and-cert-operations
+
+본 것: `2-summary.md` 365줄 · `1-question.md` 19줄 · `3-answer.md` 118줄.
+
+대조한 출처: RFC 8446 과 RFC 9846 을 나란히 — §4.3.2("This message, if sent, MUST follow EncryptedExtensions") · §4.4.2("the client MUST send a Certificate message containing no certificates … A Finished message MUST be sent regardless") · §4.4.2.4("the server MAY at its discretion either continue the handshake without client authentication, or abort the handshake with a "certificate_required" alert … (considering the client unauthenticated) or abort the handshake") · §6.2(`certificate_required(116)` "Sent by servers when a client certificate is desired but none was provided by the client"), RFC 8555 §8.3("This request MUST be sent to TCP port 80"), RFC 9773("Select a uniform random time within the suggested window" · 부하 분산), SPIFFE X.509-SVID("MUST contain exactly one URI SAN" · "Leaf SVIDs SHOULD include this extension … fields `id-kp-serverAuth` and `id-kp-clientAuth` MUST be set" · `digitalSignature`), Let's Encrypt "Challenge Types"(머리의 "Last updated: February 12, 2026" 이 지금도 같다 · HTTP-01 과 TLS-ALPN-01 은 와일드카드 불가 · DNS-01 은 가능) · "Ending TLS Client Authentication Certificate Support in 2026"(2026-02-11 · 2026-07-08 · "impose a June 2026 deadline to split TLS Client and Server Authentication into separate PKIs"), Chrome Root Program Policy 1.8, cert-manager "Certificate resource"("Default value for spec.duration is 90 days" · "By default this will be 2/3 through the X.509 certificate's duration" · `renewBeforePercentage`), nginx `ngx_http_ssl_module`(`ssl_verify_depth 1` · "The list of certificates will be sent to clients") · `ngx_http_special_response.c`("400 No required SSL certificate was sent" · "400 The SSL certificate error"), OpenSSL `SSL_CTX_set_verify(3)`("a limit on the number of certificates between the end-entity and trust-anchor certificates. Neither the end-entity nor the trust-anchor certificates count against depth") · `apps/lib/s_cb.c`("Acceptable %s certificate CA names") · `x509_txt.c`("unsuitable certificate purpose" · "certificate has expired").
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:49 · 356 | 낡음 | 글 전체가 RFC 8446 의 절 번호로 근거를 단다 → 첫 인용 바로 아래에 "이 글에서 다른 RFC를 밝히지 않은 `§4.x`·`§6.2`는 RFC 8446의 절 번호다. 2026년 7월에 이를 대체한 RFC 9846은 규칙은 같고 4장의 절 번호가 다르다" 한 줄 · 근거 목록에 번호 대응(§4.3.2 → §4.4.2 · §4.4.2 → §4.5.1 · §4.4.2.3 → §4.5.1.2 · §4.4.2.4 → §4.5.1.3 · §4.6.2 → §4.7.2 · §6.2 그대로) | RFC 9846 의 절 제목("4.4.2. Certificate Request" · "4.5.1. Certificate" · "4.5.1.2. Certificate Selection"(첫 문장 "The following rules apply to the certificates sent by the client or server") · "4.5.1.3. Receiving a Certificate Message" · "4.7.2. Post-Handshake Authentication") · 빈 Certificate · 서버 재량 · 116 의 문장이 새 판에도 같은 글로 있다 <https://www.rfc-editor.org/rfc/rfc9846> | 고침 |
+| `2-summary.md`:101 · 362 | 낡음 | 그림의 "Chrome 루트 프로그램: 2026-06 까지 … 분리 요구" 아래에 "(정책 1.8: 2026-06-15 부터 어긴 계층을 내보내고, 2027-03-15 부터 발급하는 서버 인증서는 EKU 가 serverAuth 하나뿐)" 한 줄 · 근거 목록에 정책 문서를 더함 | Chrome Root Program Policy 1.8(Last updated: 2026-02-05) "Beginning June 15, 2026, the Chrome Root Program will phase-out PKI hierarchies found in violation of the below requirements" · "All corresponding subscriber certificates issued on or after March 15, 2027, MUST include the extendedKeyUsage extension and only assert an extendedKeyUsage purpose of id-kp-serverAuth" <https://googlechrome.github.io/chromerootprogram/crp/policy> · Let's Encrypt 글의 2026-03-16 갱신("Thanks to some timeline changes in the root program requirements …")이 이 일정 변경을 가리킨다 | 고침 |
+| `3-answer.md`:98 ~ 102 | 구조 | 정답 8 이 `ssl_trusted_certificate` 를 드는데 정리 글의 장애 4 는 "서버 신뢰 파일"이라고만 적는다. 정리 글 장애 4 의 대처에 지시어 이름 둘(`ssl_client_certificate` · `ssl_trusted_certificate`)을 적는 안 | nginx 문서 "If this is not desired, the ssl_trusted_certificate directive can be used" — 사실은 맞고, 정리 글에 이름만 없다 | 제안 |
+| `2-summary.md`:59 · 298 | 사실 | "클라이언트 쪽 에러가 … 첫 읽기·쓰기에서 드러나는 구현이 있다 `[?]`" — 글이 단 `[?]` | 구현마다 다른 동작이라 한 출처로 가릴 수 없었다(OpenSSL · JSSE 의 문서에서 이 동작을 적은 문장을 찾지 못했다) | 확인하지 못함 |
+
+문장 다듬기: 1줄 — "모든 클라이언트가 동시에 TLS 실패다" → "모든 클라이언트가 동시에 TLS 연결에 실패한다"(`2-summary.md`:263).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 1.
+
+### 33-http-semantics
+
+본 것: `2-summary.md` 371줄 · `1-question.md` 19줄 · `3-answer.md` 105줄.
+
+대조한 출처: RFC 9110 — 머리("Obsoletes: 2818, 7230, 7231, 7232, 7233, 7235, 7538, 7615, 7694") · §5.1 ~ §5.3("a proxy MUST NOT change the order of these field line values") · §7.2 · §9.2.1 ~ §9.2.3("the overwhelming majority of cache implementations only support GET and HEAD") · §9.3.3("Responses to POST requests are only cacheable when they include explicit freshness information … and a Content-Location header field that has the same value as the POST's target URI") · §15("treat an unrecognized status code as being equivalent to the x00 status code of that class") · §15.1("only recommendations") · §15.4(리다이렉트 뒤 걸음 5 "If the request method has been changed to GET or HEAD, remove content-specific header fields") · §15.4.2 · §15.4.3 · §15.4.8 · §15.5.2 · §15.5.4 · §15.5.6 · §15.6.3 ~ §15.6.5, RFC 5789 §2, RFC 6585 §4, RFC 6265 §4.1.2 · §5.3 · §5.4, `draft-ietf-httpbis-rfc6265bis-22`(datatracker — 아직 RFC 가 아니다. IESG 상태 "RFC Ed Queue", RFC Editor 상태 "In Final Review". §5.6.7.2 "Lax-Allowing-Unsafe" · "a cookie age of 2 minutes or less"), MDN `Set-Cookie`(저장소의 원문 — "Some browsers use `Lax` as the default value" · "no more than two minutes" · "The `Secure` attribute must also be set"), WHATWG Fetch("redirect count is 20, then return a network error"), Node `http` 문서(`message.headers` 의 중복 처리), nginx `proxy_next_upstream`("are not passed to the next server if a request has been sent to an upstream server (1.9.13)") · `ngx_http_upstream.c`, AWS ALB 문제 해결.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:144 · 291, `3-answer.md`:42 | 사실 | "LB가 "살아 있는 대상이 없다"를 503으로"(AWS ALB 문서) · "LB에 건강한 대상이 없다" · 정답의 "건강한 대상 없음" → "요청을 넘길 대상이 없다 … (AWS ALB 문서: 대상 그룹에 등록된 대상이 없거나, 등록된 대상이 모두 쓰이지 않는(unused) 상태일 때)" | AWS ALB 문제 해결 "HTTP 503: Service unavailable — The target groups for the load balancer have no registered targets, or all of the registered targets are in an unused state" <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html>. 글이 근거로 든 문서는 "건강한 대상 없음"을 503 의 원인으로 적지 않는다 | 고침 |
+| `2-summary.md`:360 | 낡음 | 근거 목록의 "RFC 7538 308 Permanent Redirect" 에 "RFC 9110이 대체했다(308의 지금 정의는 RFC 9110 §15.4.9)"를 더함 | RFC 9110 머리 "Obsoletes: … 7538 …" <https://www.rfc-editor.org/rfc/rfc9110> | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 34-http-caching
+
+본 것: `2-summary.md` 345줄 · `1-question.md` 19줄 · `3-answer.md` 110줄.
+
+대조한 출처: RFC 9111 — §3 · §3.5 · §4("MUST generate an Age header field" · 요청 합치기) · §4.1 · §4.2.1("this calculation is intended to reduce clock skew" · "the most restrictive directive should be honored") · §4.2.2 · §4.2.3 · §4.4 · §5.2.2.1 ~ §5.2.2.10(지시어의 절 번호 열 개) · §7.3, RFC 9110 §8.8 · §12.5.5 · §13.1.2 · §15.1(휴리스틱 캐시 가능 코드 열둘) · §15.4.5, RFC 8246 §2, RFC 5861 §3 · §4. Spring 의 예는 돌리지 않고 API 이름만 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:99, `3-answer.md`:34 ~ 35 | 사실 | "`Last-Modified` 이후 경과 시간의 일정 비율을 권하고" → "… 일정 비율을 넘지 않는 값을 권하고, 그 비율의 흔한 값으로 10%를 든다" · 정답 3 의 "경과 시간의 일부를 권하고" 도 같이 · "100일 × 10% = 약 10일(예시)" → "길어야 약 10일(예시)" | RFC 9111 §4.2.2 "caches are encouraged to use a heuristic expiration value that is no more than some fraction of the interval since that time. A typical setting of this fraction might be 10%" <https://www.rfc-editor.org/rfc/rfc9111> — 원문은 상한을 권한다 | 고침 |
+
+문장 다듬기: 1줄 — "모두 일치할 때만 검증 없이 재사용한다(MUST NOT otherwise, RFC 9111 §4.1)" → "…(일치하지 않으면 재사용 금지 — MUST NOT, RFC 9111 §4.1)"(`2-summary.md`:139).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 35-http-connection-management
+
+본 것: `2-summary.md` 376줄 · `1-question.md` 19줄 · `3-answer.md` 111줄.
+
+대조한 출처: RFC 9112 §9.2 ~ §9.6 · §9.8, Node `http` 문서(v26.15.1 — `server.keepAliveTimeout` "Default: 5000 (5 seconds)" · `http.Agent` 의 `keepAlive` · `maxSockets` · `scheduling`("Change the default scheduling from 'fifo' to 'lifo'" v15.6.0 · v14.17.0) · `agentKeepAliveTimeoutBuffer` 기본 1000 · `http.globalAgent`) 과 Node 저장소 `main` 의 `doc/api/http.md`, nginx `ngx_http_core_module`(`keepalive_timeout 75s` · `keepalive_time 1h` · `keepalive_requests 1000`) · `ngx_http_upstream_module`("Since 1.29.7, keepalive connections are enabled by default, with a default limit of 32 connections per each worker process" · "the least recently used connections are closed") · `ngx_http_proxy_module`("Since 1.29.7, version 1.1 is used by default. Before 1.29.7, version 1.0 was used by default") · CHANGES(1.29.7 은 2026-03-24), AWS ALB 속성("sets the idle timeout value for your load balancer to 60 seconds" · "configure the idle timeout of your application to be larger than the idle timeout configured for the load balancer") · 문제 해결(502), OkHttp `ConnectionPool.kt`(`maxIdleConnections: Int = 5` · `keepAliveDuration: Long = 5`), Apache HttpClient 5 `PoolingHttpClientConnectionManager.java`(`DEFAULT_MAX_TOTAL_CONNECTIONS = 25` · `DEFAULT_MAX_CONNECTIONS_PER_ROUTE = 5`), JDK 21 `java.net.http` 모듈 문서("jdk.httpclient.keepalive.timeout (default: 30)").
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:145 · 154 · 158 · 220 · 349 · 370, `3-answer.md`:47 | 낡음 | "Node `server.keepAliveTimeout` 기본 5초" 에 판을 적음("Node 26까지") + "개발 중인 27(알파)에서는 기본값이 65초로 바뀌었다" 한 줄 · 근거 목록에 개발 판의 문서를 더함. 질문 4("기본값 그대로면 어느 구간이 역전되나")는 지금 나와 있는 판(26 LTS 까지)에서 그대로 성립해 고치지 않았다 | Node 저장소 `doc/api/http.md` 의 변경 기록 "version: v27.0.0-alpha.0.0.0 … the default value for `http.Server.keepAliveTimeout` is changed from 5 to 65 seconds" · "Default: `65000` (65 seconds)" <https://github.com/nodejs/node/blob/main/doc/api/http.md> · 그 PR(62782)은 2026-04-26 에 병합 · 배포된 문서(v26.15.1)는 아직 "Default: 5000" <https://nodejs.org/api/http.html> | 고침 |
+| `2-summary.md`:158 | 낡음 | 같은 줄에 "Node 22.19·24.6부터 서버는 `keepAliveTimeout`에 `keepAliveTimeoutBuffer`(기본 1초)를 더한 시간이 지나야 소켓을 닫는다"를 더함 | Node 문서 "`server.keepAliveTimeoutBuffer` Added in: v24.6.0, v22.19.0 … Default: 1000 (1 second)" · "socketTimeout = keepAliveTimeout + keepAliveTimeoutBuffer" | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 36-http2-multiplexing
+
+본 것: `2-summary.md` 371줄 · `1-question.md` 19줄 · `3-answer.md` 108줄.
+
+대조한 출처: RFC 9113 — §3.1 ~ §3.4 · §4.1 · §4.2 · §5.1 · §5.1.1 · §5.1.2("MUST treat this as a stream error … of type PROTOCOL_ERROR or REFUSED_STREAM") · §5.2.1 ~ §5.2.3("Endpoints MUST read and process HTTP/2 frames from the TCP receive buffer as soon as data is available") · §5.3.1 · §5.3.2 · §6.5.2("no smaller than 100") · §6.8("Endpoints SHOULD always send a GOAWAY frame before closing a connection") · §6.9.2 · §8.2.1 · §8.2.2 · §8.3 · §8.7, RFC 7541 §1 · §2.3.2 · §4.1 · §7.1 · 부록 A(1 · 2 · 3 · 8 · 61번 줄), RFC 9218 §10("Non-incremental responses of the same urgency SHOULD be served by prioritizing bandwidth allocation in ascending order of the stream ID" · "Incremental responses of the same urgency SHOULD be served by sharing bandwidth among them"), nginx `ngx_http_v2_module`(`http2 off` · "appeared in version 1.25.1" · `http2_max_concurrent_streams 128`), AWS ALB 문제 해결("exceeds 10,000, the load balancer sends a GOAWAY frame and closes the connection with a TCP FIN").
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:360 | 사실 | 근거 목록의 "§3.1 `h2`·`h2c` 폐기" → "§3.1 버전 식별자 `h2`·`h2c`(폐기된 것은 `Upgrade: h2c`로 올라가는 방식)" — `h2` 까지 폐기된 것으로 읽혔다(본문 58줄은 바르게 적는다) | RFC 9113 §3.1 "The string "h2" identifies the protocol where HTTP/2 uses Transport Layer Security" · "The "h2c" string was previously used as a token for use in the HTTP Upgrade mechanism's Upgrade header field … This usage was never widely deployed and is deprecated by this document" <https://www.rfc-editor.org/rfc/rfc9113> | 고침 |
+
+문장 다듬기: 2줄 — "두 가지를 짚는다. TCP 수준 HoL이 남는다. 손실 시 혼잡 윈도가 줄어 …" → "두 가지를 짚는다. 하나는 TCP 수준 HoL이 남는다는 것이고, 다른 하나는 손실 시 혼잡 윈도가 줄어 … 떨어진다는 것이다"(`2-summary.md`:187) · "대부분의 라이브러리가 하지만, 커스텀 풀·프록시는 확인한다" → "대부분의 라이브러리는 이렇게 하지만, 직접 만든 풀·프록시는 확인한다"(`2-summary.md`:311).
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 2 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 07 의 합과 검사
+
+- 합: 사실 3 · 질문정답 0 · 낡음 5 · 이해 0 · 문장 4 · 구조 제안 1 · 확인하지 못함 1. 질문의 글은 한 곳도 고치지 않았다.
+- 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(다섯 주제 모두 10)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
+
+### 다음 묶음이 알아야 할 것
+
+- **Node 의 `server.keepAliveTimeout` 기본 5초**는 26 까지의 값이다(27 알파부터 65초). 같은 값을 적은 글이 더 있다 — `cs/network/46` · `52` 를 볼 때 판을 적는다. `cs/reliability/07-timeout-taxonomy-by-layer` 도 이 값을 쓴다(다른 영역).
+- **"LB에 건강한 대상이 없으면 503"** 을 AWS ALB 문서의 말로 적은 곳은 원문과 다르다(원문은 "등록된 대상이 없거나 모두 unused 상태"). `cs/network/52-network-symptom-index` 의 251 · 262줄과 정답 74줄이 같은 말을 쓴다 — 52 를 볼 때 출처를 무엇으로 달았는지 본다. 46 의 318줄은 일반 정책(`reject` / `failopen`)을 적은 것이라 다른 이야기다.
+- 근거 목록의 한 줄 요약이 본문보다 넓게 줄어든 꼴(36 의 "`h2`·`h2c` 폐기") · RFC 가 "~ 이하"로 권한 값을 "~ 를 권한다"로 옮긴 꼴(34 의 휴리스틱 10%)이 나왔다. 근거 목록의 요약은 본문의 문장과 맞대어 본다.
+- RFC 6265bis 는 오늘도 초안이다(22판 · RFC Editor "In Final Review"). 곧 RFC 번호가 붙을 수 있다 — 쿠키를 다루는 뒤 주제(security/11 등)에서 다시 확인한다.
+- 받아 둔 원문에 RFC 5789 · 5861 · 6265 · 6585 · 7538 · 7541 · 8246 · 8555 · 8737 · 8740 · 9110 · 9111 · 9112 · 9113 · 9114 · 9204 · 9218 · 9220, 6265bis 22판(datatracker), Chrome Root Program Policy 1.8, Let's Encrypt 글 둘, cert-manager 문서, SPIFFE X.509-SVID, nginx 의 proxy · upstream · v2 문서와 CHANGES · `ngx_http_upstream.c` · `ngx_http_special_response.c`, OpenSSL `SSL_CTX_set_verify(3)`, AWS ALB 문제 해결 · 속성, MDN `Set-Cookie`, WHATWG Fetch, Node `doc/api/http.md`(main), OkHttp `ConnectionPool.kt`, HttpClient 5 `PoolingHttpClientConnectionManager.java`, JDK 21 `java.net.http` 모듈 문서가 더해졌다.
