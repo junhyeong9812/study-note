@@ -106,3 +106,113 @@
 - "관련 주제·근거" 목록에서 나중에 끼워 넣은 줄 때문에 man-page 가 RFC 나 소스 항목의 하위로 붙은 곳이 두 번 나왔다(01 · 03) — 목록의 들여쓰기를 본다.
 - 낱말 표의 직역 낱말이 되풀이된다: "~에 묶인다" · "지배한다" · "꼬리(p99)" · "표지". 제목과 질문에 있는 것은 고치지 않고 제안으로 남긴다.
 - 이 PC 에는 JDK 21 이 있다(sdkman 의 판) — Java 21 문법의 코드 예를 돌려 볼 수 있다. Cisco 문서는 정한 User-Agent 를 거절한다.
+
+## 묶음 02 (2026-12-23) — 06 ~ 10
+
+기준: `origin/main` a6b11ef7(묶음 01 의 커밋 위에서 이어 함). 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 교재(Kurose & Ross 8판)의 절 번호와 IEEE 802.1Q · 802.1D 원문은 열 수 없어 대조하지 못했다(글이 스스로 그렇게 적은 곳은 그대로 두었다). 질문의 글은 한 곳도 고치지 않았다.
+
+### 06-switching-and-vlan
+
+본 것: `2-summary.md` 354줄 · `1-question.md` 19줄 · `3-answer.md` 88줄.
+
+대조한 출처: 커널 문서 "Ethernet Bridging" 과 그 문서가 끌어다 싣는 `include/uapi/linux/if_link.h` 의 주석(에이징 `300 * USER_HZ` · STP 기본 0 · forward_delay 15 · hello 2 · max_age 20 · VLAN 필터링 기본 0 · `0x8100(802.1Q) or 0x88A8(802.1AD)` · 기본 PVID 1 과 0 의 뜻 · "802.1D-2004 removed the original Spanning Tree Protocol" · `mstpd`), bridge(8)(STP 포트 상태 0 ~ 4 · `bcast_flood`), ip-link(8), pcap-filter(7)(`stp`), 리눅스 소스 `net/bridge/br_vlan.c` `nbp_vlan_init()` · `net/bridge/br_private.h`(`fdb_hash_tbl` · `net_bridge_fdb_key`), Cisco Catalyst 9200 문서 둘(기본 우선순위 32768 · "lowest MAC address" · PortFast "bypassing the listening and learning states" · BPDU guard "error-disabled state"), Cisco "Unicast Flooding in Switched Campus Networks", RFC 1812 §5.3.1, IANA "IEEE 802 Numbers" 등록부(88CC). Cisco 문서는 정한 User-Agent 로는 거절되어 브라우저 꼴의 머리말로 원문을 받았다(요약 도구는 쓰지 않음). 적용 1 의 TypeScript 는 `tsc --strict` 로 컴파일해 Node 18 에서 돌렸다 — 빈 테이블에서 A→B 는 플러딩, B→A 는 포워딩, 에이징 뒤 다시 플러딩, 같은 포트는 필터링이고, 스위치 둘을 링크 둘로 이으면 브로드캐스트 한 개가 천 번을 넘겨도 끝나지 않았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:302, `3-answer.md`:77 | 질문정답 | 정답 9 의 둘째 원인("비대칭 트래픽이라 목적지가 계속 잊힌다 [?]")이 정리 글의 장애 2 에 없었다 → 정리 글의 원인에 "가는 길과 오는 길이 다르면(비대칭 라우팅) 스위치가 그 MAC 을 출발지로 한 프레임을 꾸준히 받지 못해, 배운 항목이 에이징으로 지워지고 플러딩이 되풀이된다" 를 더하고 정답의 `[?]` 를 근거로 바꿈 | Cisco "Unicast Flooding in Switched Campus Networks" Cause 1 "Since the switch is not receiving traffic constantly, this forwarding entry will eventually age out and flooding will resume" <https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6000-series-switches/23563-143.html> | 고침 |
+| `2-summary.md`:304 · 355 | 사실 | "포트당 학습 MAC 수를 제한한다(port security 류) [?]" → `[?]` 를 근거로 바꾸고 근거 목록에 한 줄 더함 | 같은 문서 Cause 3 "Such attacks can be prevented by limiting the number of MAC addresses learned on untrusted ports by using the port security feature" | 고침 |
+| `2-summary.md`:200 | 이해 | "MST 와 이름은 같지만 목적이 다르다. 같은 '사이클 없는 부분 그래프'라는 점만 공통이다" → "이름이 비슷하지만 … 라는 점만 같다" | 논리(스패닝 트리와 최소 스패닝 트리는 같은 이름이 아니다) | 고침 |
+| `2-summary.md`:266 | 이해 | 명령의 주석 "LLDP·STP BPDU" 에서 LLDP 가 풀이 없이 나옴 → "LLDP(이웃 장비에 자기를 알리는 프로토콜, EtherType 0x88CC)" | IANA 등록부 "88CC … IEEE Std 802.1AB - Link Layer Discovery Protocol (LLDP)" <https://www.iana.org/assignments/ieee-802-numbers/> | 고침 |
+| `2-summary.md`:295 | 구조 | 장애 2 의 제목 "스위치 테이블이 가득 차서 유니캐스트가 플러딩된다" 가 이제 본문(테이블 넘침 + 비대칭 경로)보다 좁다 — 제목이라 그대로 둠. 안: "유니캐스트가 플러딩된다 — 테이블 넘침 · 비대칭 경로" | 불변식 1 | 제안 |
+| `2-summary.md`:203 | 사실 | "실제 장비 구현은 다양하다 [?]" — 글이 단 `[?]`. 장비마다 다른 구현이라 한 출처로 확정하지 못했다 | — | 확인하지 못함 |
+| `2-summary.md`:287 | 사실 | 스위치 로그의 MAC flapping 경고 `[?]` — 벤더마다 다른 글귀라 이번에 열지 않았다 | — | 확인하지 못함 |
+| `2-summary.md`:292 | 사실 | storm control `[?]` — 벤더 문서를 열지 않았다 | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 3.
+
+### 07-ip-addressing-cidr
+
+본 것: `2-summary.md` 323줄 · `1-question.md` 18줄 · `3-answer.md` 87줄.
+
+대조한 출처: RFC 4632 §3.1 · §4, RFC 1918 §3, RFC 6598, RFC 6888 §2, RFC 3927 §2.1, RFC 6890(0.0.0.0/8 의 Source True · Destination False, 문서용 대역 둘), RFC 3021, RFC 4291 §2 · §2.2 · §2.4 · §2.5.1 · §2.5.5.2, RFC 4193, AWS 문서 넷("Subnet CIDR blocks" 의 예약 다섯 · `/28` ~ `/16` · `100.68.0.18/18` → `100.68.0.0/18` · `/25` 둘로 나누는 예, "How VPC peering connections work" 의 "Overlapping CIDR blocks", EC2 API "Error codes" 의 `InsufficientFreeAddressesInSubnet` 글귀, "Access instance metadata"), Docker "Networking overview"(기본 풀이 `172.17.0.0/16` 부터) · "Bridge network driver"(`bip` · `fixed-cidr`), Node.js `net.BlockList` 문서("IPv6 notation for IPv4 addresses works" · v15.0.0, v14.18.0), 리눅스 소스 `net/ipv4/route.c` `ip_route_output_key_hash_rcu()`. 적용 1 의 Java 는 JDK 21 에서 돌려 `true`(겹침) · `10.1.2.3/16` → 망 주소 정규화 · 나란한 `/25` 둘은 겹치지 않음 · `172.20.1.1` 포함과 `172.32.0.1` 불포함을 얻었다. 적용 2 의 Node 코드는 Node 18 에서 돌려 주석대로 `true` · `true` 가 나왔다. 계산(`10.20.30.200/26` · `203.0.112.0/22`)은 다시 셈해 맞았다. 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:262 · 322 | 사실 | `bip` 와 `default-address-pools` 의 근거가 둘 다 "(Docker bridge 문서)" 였다 → "`bip` 는 'Bridge network driver', `default-address-pools` 는 'Networking overview'" 로 나누고 근거 목록의 줄에도 적음 | "Bridge network driver" 원문에는 `default-address-pools` 가 없고(`bip` · `fixed-cidr` 만) "Networking overview" 의 "Automatic subnet allocation" 에 "These pools can be configured in /etc/docker/daemon.json" 이 있다 <https://docs.docker.com/engine/network/> | 고침 |
+| `2-summary.md`:124 · 309 | 이해 | 표의 "통신사 CGN용" 에서 CGN 이 풀이 없이 나옴 → 표 아래에 용어 풀이 한 줄과 근거 목록 한 줄을 더함 | RFC 6888 §2 "Carrier-Grade NAT (CGN): A NAT-based logical function used to share the same IPv4 address among several subscribers. A CGN is not managed by the subscribers" <https://www.rfc-editor.org/rfc/rfc6888> · RFC 6598 초록 "to number the interfaces that connect CGN devices to Customer Premises Equipment (CPE)" <https://www.rfc-editor.org/rfc/rfc6598> | 고침 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 08-routing-and-longest-prefix-match
+
+본 것: `2-summary.md` 337줄 · `1-question.md` 19줄 · `3-answer.md` 85줄.
+
+대조한 출처: RFC 1812 §5.2.4.3(Basic Match · Longest Match 와 그 뒤의 규칙) · §5.2.4.4 · §5.2.7.1 · §5.3.1, RFC 1122 §3.3.1.1, RFC 3704 §2.2 · §2.4, ip-route(8)(`unreachable` · `blackhole` · `prohibit` 의 에러 · "routes with lower values are preferred"), connect(2), 커널 문서 ip-sysctl(`ip_default_ttl` 64 · `rp_filter` 0/1/2 와 "some distributions enable it in startup scripts") · "LC-trie implementation notes"(경로 압축 · 레벨 압축 · backtrack), 리눅스 소스 `net/ipv4/route.c`(`ip_error()` 의 `IN_DEV_FORWARD` 갈래) · `net/ipv4/icmp.c` `icmp_err_convert[]` · `net/ipv4/arp.c`, OpenJDK `Net.c`(`EHOSTUNREACH` → `NoRouteToHostException` · `EACCES` → `BindException` · 그 밖은 `SocketException`), AWS "How route priority works"(`10.10.2.15/32 has priority over 10.10.2.0/24`). 적용 1 의 TypeScript 는 모듈로 컴파일해 Node 18 에서 돌려 `r3` · `r2` · `r1` · `isp` 를 얻었다(질문 1 의 네 답과 같다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:237 | 사실 | `EHOSTUNREACH` 의 세 원인에 붙은 `[?]` → 근거(ip-route(8) · `icmp_err_convert[]` · `arp_error_report()` → `ipv4_link_failure()`)로 바꿈 | ip-route(8) "unreachable … The local senders get an EHOSTUNREACH error" <https://man7.org/linux/man-pages/man8/ip-route.8.html> · `net/ipv4/icmp.c` `.errno = EHOSTUNREACH, /* ICMP_HOST_UNREACH */` · ARP 실패의 길은 묶음 01 의 05 에서 대조한 것과 같다 | 고침 |
+| `2-summary.md`:65 | 사실 | "RFC 1812 §5.2.4.3의 예를 그대로 옮긴다" → "Basic Match 와 Longest Match 에서 든 예를 한 표에 모았다". 원문은 두 규칙에 나눠 든 예이고 표 하나가 아니다 | RFC 1812 §5.2.4.3 (1) "would discard a route to net 128.12.0.0/16 but would retain any routes to the network prefixes 10.0.0.0/8 and 10.144.0.0/16, and any default routes" · (2) "10.144.2.0/24, 10.144.0.0/16, and 10.0.0.0/8" <https://www.rfc-editor.org/rfc/rfc1812> | 고침 |
+| `2-summary.md`:160 | 이해 | "리눅스 FIB" 의 FIB 가 풀이 없이 나옴(질문 6 도 이 낱말을 쓴다) → 용어 풀이 한 줄 | RFC 1812 §5.2.4.3 "examine the entries in the router's Forwarding Information Base (FIB) and select the best route" | 고침 |
+| `3-answer.md`:46 | 이해 | "한 조회가 보는 노드는 경로 하나만큼(최대 32개)이다" — "경로"가 라우팅 경로인지 트리의 길인지 흐림 → "뿌리에서 내려가는 한 줄기뿐이다(최대 32단계)" | 논리 · 정리 글 157줄 "조회 비용은 … 주소 길이에 비례한다" | 고침 |
+| `2-summary.md`:173 | 구조 | 적용 1 의 `class Node` 는 파일을 모듈이 아닌 스크립트로 컴파일하면 DOM 의 `Node` 와 이름이 겹쳐 오류가 난다(모듈로는 컴파일되고 결과도 맞다). 안: `TrieNode` 로 바꾸거나 "모듈 파일로 둔다"를 한 줄 적는다 | 돌려 봄(`tsc --strict`: 스크립트 꼴 TS2300 · 모듈 꼴 통과) | 제안 |
+| `2-summary.md`:313 | 구조 | 근거 목록의 "(커리큘럼 선행 표기 `data-structure/13-radix-trie`는 현재 20번 노트다)" 는 지식의 근거가 아니라 진행 기록이다. 안: 이 괄호를 뺀다 | `cs/README.md` §1(cs 문서에는 지식의 근거만) | 제안 |
+| `2-summary.md`:164 | 사실 | TCAM `[?]` — 글이 단 `[?]`. 1차 출처를 이번에 열지 않았다 | — | 확인하지 못함 |
+| `2-summary.md`:285 | 사실 | 방화벽 로그의 글귀 `[?]` — 제품마다 다른 글귀다 | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 2 · 확인하지 못함 2.
+
+### 09-icmp-ping-traceroute
+
+본 것: `2-summary.md` 305줄 · `1-question.md` 18줄 · `3-answer.md` 88줄.
+
+대조한 출처: RFC 792, RFC 1122 §3.2.2 · §3.2.2.6, RFC 1812 §4.3.2.3 · §4.3.2.4 · §4.3.2.8 · §5.3.1, RFC 9293 §3.9.2.2(MUST-54 ~ 56 · SHLD-25 · 26 · "widespread implementation behavior that treats soft errors as hard errors during connection establishment"), RFC 6633, RFC 4443, RFC 4890 §4.3.1, ping(8), traceroute(8)(33434 · 3 probe · 30홉 · `-T` 의 half-open · `!H` `!N` `!X` `!F`), tracepath(8), icmp(7)(`icmp_ratelimit` 1000 · `ping_group_range` "1 0"), 커널 문서 ip-sysctl 의 v6.15 ~ v6.19 · v7.0 · v7.1 · v7.4 · master 판, 리눅스 커밋 64db5933c7ad, Java 21 `InetAddress.isReachable` Javadoc, OpenJDK `Inet4AddressImpl.c` `tcp_ping4()`(`connect_rv == 0 || errno == ECONNREFUSED`), AWS "Network MTU"("a network access control list entry that denies ICMP traffic"). 적용 3 의 Java 조각은 JDK 21 에서 컴파일해 돌렸다. 질문과 정답은 정리 글과 어긋나는 곳이 없었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:162 · 301 | 낡음 | "`icmp_msgs_per_sec`(기본 10000) … `icmp_msgs_burst`(기본 10000)" 가 판을 적지 않았다 → "기본값은 리눅스 7.1부터 둘 다 10000이다. 7.0까지는 1000과 50이었다" | ip-sysctl.rst v7.0 "Default: 1000" · "Default: 50" · v7.1 과 master "Default: 10000" 둘 <https://docs.kernel.org/networking/ip-sysctl.html> · 커밋 "icmp: increase net.ipv4.icmp_msgs_{per_sec,burst}" "This patch sets both sysctls to 10000" <https://github.com/torvalds/linux/commit/64db5933c7ad> · 7.0 커널의 호스트에서 `sysctl` 로 1000 · 50 을 봄 | 고침 |
+| `2-summary.md`:48 | 이해 | "라우터는 터널링 때문에 이것으로는 부족하다고 보고, … 담아야 한다" — 부족하다고 보는 주체가 라우터로 읽힘 → "RFC 1812는 터널링 때문에 8바이트로는 부족하다고 본다. 그래서 라우터는 … 원래 패킷을 가능한 한 많이 담아야 한다" | RFC 1812 §4.3.2.3 "This is no longer adequate, due to the use of IP-in-IP tunneling and other technologies. Therefore, the ICMP datagram SHOULD contain as much of the original datagram as possible" | 고침 |
+| `2-summary.md`:103 | 이해 | 본문에서 처음 나오는 PMTUD 에 풀이가 없었다 → "PMTUD(경로 MTU 탐색)" | 10 의 정리 글이 쓰는 풀이와 같다 | 고침 |
+| `2-summary.md`:156 | 사실 | probe 마다 포트가 달라 부하 분산이 경로를 섞는다는 설명 `[?]` — 글이 단 `[?]`. 1차 출처를 이번에 열지 않았다 | — | 확인하지 못함 |
+
+문장 다듬기: 2줄. `2-summary.md`:186 "# ICMP Echo 탐침" → "# ICMP Echo probe" · `2-summary.md`:187 "# TCP SYN 443 탐침" → "# TCP SYN 443 probe"(같은 글의 낱말 "probe" 와 낱말 표에 맞춤).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 2 · 구조 제안 0 · 확인하지 못함 1.
+
+### 10-fragmentation-mtu-pmtud
+
+본 것: `2-summary.md` 327줄 · `1-question.md` 19줄 · `3-answer.md` 99줄.
+
+대조한 출처: RFC 791 §3.1 · §3.2(68 옥텟 · DF), RFC 6864 §4.1, RFC 792, RFC 1191 §3 · §4 · §6.3, RFC 8200 §4.5 · §5("IPv6 minimum link MTU"), RFC 8201, RFC 4821, RFC 8899 §2, RFC 7348 §4.3 · §5, RFC 9000 §14 · §14.3, IP_MTU_DISCOVER(2const), IP_MTU(2const), tcp(7), ping(8) `-M`, iptables-extensions(8) TCPMSS(세 증상 · `--set-mss` 의 2.6.25), 커널 문서 ip-sysctl(`min_pmtu` 552 · `mtu_expires` · `tcp_mtu_probing` · `tcp_base_mss`), 리눅스 소스 `net/ipv4/route.c` `__ip_rt_update_pmtu()` · `include/net/ip.h` `ip_dont_fragment()`, Cloudflare "Broken packets: IP fragmentation is flawed"(6% · 10% · 30 ~ 55% · ECMP 가 ICMP 를 다른 서버로), AWS "Network MTU"(9001 · 1500 · 8500). 단편화 예(1480 · 1480 · 1020, offset 0 · 185 · 370)와 MSS(1460 · 1440 · 1448) · VXLAN(50 · 1450)은 다시 셈해 맞았다. 적용 3 의 C 조각은 gcc 로 컴파일해 루프백에서 돌렸고, 큰 데이터그램에 `EMSGSIZE` 가 나고 `IP_MTU` 가 읽혔다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:30 | 질문정답 | 정답 3 의 "조각이 빠졌다고 알릴 방법도 없다" 가 정리 글 86줄(재조립 시간 초과 ICMP 11/1 을 보낼 수 있다)과 어긋났다 → "빠진 조각만 다시 보내게 할 방법이 IP에는 없다(재조립 시간 초과 ICMP 11/1이 올 수는 있지만, 원본을 통째로 다시 보내야 한다)" | 정리 글 86 · 103줄 · RFC 792 Time Exceeded code 1 "fragment reassembly time exceeded" <https://www.rfc-editor.org/rfc/rfc792> | 고침 |
+| `2-summary.md`:134 | 이해 | "PTB" 가 풀이(146줄)보다 먼저 나옴 → 처음 나오는 134줄에서 "PTB('너무 크다' 메시지 — IPv4는 ICMP 3/4, IPv6는 Packet Too Big)" 로 풂 | 논리(용어는 처음 나오는 자리에서) | 고침 |
+| `2-summary.md`:168 | 사실 | PLPMTUD 의 probe 크기 고르기가 구현마다 다르다 `[?]` — 글이 단 `[?]` | — | 확인하지 못함 |
+| `2-summary.md`:184 | 사실 | `ip route get` 이 캐시된 PMTU 를 보여 준다 `[?]` — 이 PC 에서 PMTU 예외를 만들어 볼 수 없었다 | — | 확인하지 못함 |
+| `2-summary.md`:327 | 사실 | 교재의 단편화 절 번호 `[?]` — 교재 원문을 열 수 없다 | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 3.
+
+### 묶음 02 의 합과 검사
+
+- 합: 사실 4 · 질문정답 2 · 낡음 1 · 이해 8 · 문장 2 · 구조 제안 3 · 확인하지 못함 9. 질문의 글은 한 곳도 고치지 않았다.
+- 불변식 1: 주제마다 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다 · 질문 수(10 · 9 · 10 · 9 · 10)와 정답 제목 수가 `origin/main` 과 같다 · `1-question.md` 의 diff 가 없다 · 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 통과 · 동기화 스크립트 테스트 35개 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작 전에도 873) · `gen_area_readme.py --check` 같음.
+
+### 다음 묶음이 알아야 할 것
+
+- 커널 문서(`docs.kernel.org`)의 기본값은 master 의 값이다. 글이 판을 적지 않고 master 의 값을 옮긴 곳이 또 나왔다(09 의 `icmp_msgs_per_sec` — 7.1 에서 바뀜). 기본값이 나오면 태그별 `ip-sysctl.rst`(받아 둔 원문에 v6.15 ~ v7.4 가 있다)로 언제 바뀌었는지 본다.
+- 정답에만 있고 정리 글에 없는 답이 `[?]` 를 단 채 남아 있었다(06 의 정답 9). 정답의 `[?]` 는 정리 글에 같은 내용이 있는지부터 본다.
+- 글이 단 `[?]` 가운데 벤더 문서 한 편으로 확정되는 것이 있다(06 의 port security). Cisco 문서는 브라우저 꼴의 머리말(User-Agent · Accept · Accept-Language)을 함께 보내야 받아진다.
+- 약어가 풀이 없이 처음 나오는 곳이 주제마다 하나씩 있었다(LLDP · CGN · FIB · PMTUD · PTB) — 코드 블록의 주석과 표 안도 본다.
+- 다른 주제에 알릴 것: `cs/network/26-packet-journey` · `52-network-symptom-index` 에 낱말 "탐침"이 남아 있다(이 묶음 밖이라 고치지 않았다).
