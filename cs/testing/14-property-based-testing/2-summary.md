@@ -87,7 +87,7 @@
 버그 두 개를 심었다. `dedup`은 바로 앞 원소와만 비교한다(인접 중복만 제거). `unrle`은 반복 횟수를 한 자리 숫자로만 읽는다(10번 이상 반복이면 깨짐).
 
 ```js
-// scratchpad/ts/07/fc/props.mjs 발췌 — fast-check 4.10.2
+// props.mjs 발췌 — fast-check 4.10.2
 const abc = fc.constantFrom("a", "b", "c");
 // 생성기 A: 문자를 하나씩 뽑는다
 const chars = fc.array(abc, { maxLength: 30 }).map(cs => cs.join(""));
@@ -162,7 +162,7 @@ empty..............17.60%
 - fast-check 4.10.2 소스(`shrinkInteger`): 남은 거리를 `halvePosInteger(n) = floor(n / 2)`로 반씩 줄이며 후보를 낸다. 이진 탐색과 같은 모양이다.
 - 축소는 *탐욕적 국소 탐색*이다. 결과는 "더 줄일 한 걸음이 없는" 반례지 전역 최소가 아니다.
   - 실험의 `sort` 반례는 실행마다 `[68330691,-2079152958]`처럼 부호가 반대이고 차이가 약 2^31(21억)인 쌍으로 남았다. 오버플로를 내려면 두 수의 차이가 커야 해서, 한쪽만 줄이면 성질이 통과하기 때문이다.
-  - 쌍의 모양은 시드마다 다르다. 시드 1~30으로 다시 돌리면 30개 모두 실패했고, 그중 5개는 `[8,-2147483641]`·`[-26,2147483622]`처럼 한쪽이 0 근처까지 줄었다. 나머지 25개는 두 값이 모두 큰 수였다(재실행, 같은 환경).
+  - 쌍의 모양은 시드마다 다르다. 시드 1~30으로 다시 돌리면 30개 모두 실패했고, 그중 5개는 `[8,-2147483641]`·`[-26,2147483622]`처럼 한쪽이 0 근처까지 줄었다. 나머지 25개는 두 값이 모두 큰 수였다(같은 환경에서 따로 돌린 결과).
   - `dedup` 전체 int 범위 반례는 `[x, 0, x]` 꼴로 37종이 나왔다. 0..3 범위에서는 4종으로 수렴했다.
 - 역사: QuickCheck 논문(2000)의 본체에는 축소가 없다. 논문은 사용 사례에서 Gill이 `smaller :: a -> [a]` 메서드를 더해 "반례가 찾아지면 더 작은 것을 찾게" 확장했다고 소개한다(Claessen–Hughes 2000, 5.4절 Pretty Printing).
 
@@ -286,10 +286,10 @@ class DedupProperties {
   - Koen Claessen, John Hughes. "QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs." ICFP 2000, pp. 268–279 — 성질·생성기·`classify`/`collect`(2.4절, 43% trivial 예), `OK, passed 100 tests.` 출력, 사례 절의 `smaller` 확장(Gill) <https://www.cs.tufts.edu/~nr/cs257/archive/john-hughes/quick.pdf>
 - 문서·소스
   - fast-check 4.10.2 `lib/fast-check.d.ts` — `numRuns` 기본 100, `seed`, `path`(반례 재현), `endOnFailure`, `unbiased`("biased by default"); `lib/fast-check.js`의 `shrinkInteger`·`halvePosInteger` <https://fast-check.dev/>
-  - jqwik User Guide 1.10.1 — `tries` 기본 1000, 축소 `BOUNDED`(10초), edge cases `MIXIN`, after-failure `SAMPLE_FIRST`, 시드 보고 <https://jqwik.net/docs/current/user-guide.html>. 같은 가이드는 1.10부터 "Anti-AI Usage Clause"를 두어 AI 코딩 에이전트의 사용을 원하지 않는다고 밝힌다 — 이 노트의 실험을 fast-check(MIT)로 돌린 이유다.
-- 실험 목록(2026-10-03, 코드는 scratchpad/ts/07/fc/)
+  - jqwik User Guide 1.10.1 — `tries` 기본 1000, 축소 `BOUNDED`(10초), edge cases `MIXIN`, after-failure `SAMPLE_FIRST`, 시드 보고 <https://jqwik.net/docs/1.10.1/user-guide.html>. 같은 가이드는 1.10부터 "Anti-AI Usage Clause"를 두어 AI 코딩 에이전트의 사용을 원하지 않는다고 밝힌다 — 이 노트의 실험을 fast-check(MIT)로 돌린 이유다.
+- 실험 목록(2026-10-03, 실험 코드는 이 저장소에 싣지 않았다)
   - `props.mjs` — node:22-alpine(Node v22.23.2) · fast-check 4.10.2 `node props.mjs`: 예제 3개 통과, dedup·sort·rle 성질의 실패·축소 반례·시드(4회 실행, 실행마다 다름)
   - `rate.mjs` — rle 왕복 성질을 시드 1~200, 기본 100회로: chars 생성기 0/200, runs 생성기 200/200
   - `rate2.mjs` — dedup 성질: 전체 int 47/200(축소 반례 `[x,0,x]` 37종), 0..3 범위 200/200(4종)
   - `stats.mjs` — `fc.statistics` 1만 개(시드 42): chars 생성기의 10연속 이상 0%, runs 생성기 62.4%
-  - 사실 점검 재실행(같은 환경) — 위 4개 결정적 출력(시드 고정) 일치. 추가로 sort 성질을 시드 1~30으로 돌려 축소 반례 모양 확인(30/30 실패, 한쪽이 0 근처인 쌍 5개)
+  - 같은 환경에서 다시 돌린 결과 — 위 4개 가운데 시드를 고정한 출력은 모두 일치. 추가로 sort 성질을 시드 1~30으로 돌려 축소 반례 모양 확인(30/30 실패, 한쪽이 0 근처인 쌍 5개)
