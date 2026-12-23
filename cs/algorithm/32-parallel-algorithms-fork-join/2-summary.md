@@ -239,7 +239,7 @@ static final class SumTask extends RecursiveTask<Long> {
 - [1] 잎이 원소 1개면 작업이 3,355만 개 생기고 코어 8개로도 반복문 하나보다 약 20배 느리다(가장 빠른 회끼리 19배). 잎을 256 이상으로 두면 반복문보다 빠르다. 잎이 배열 전체면 나란히 풀 것이 없다.
 - [1] 작업이 3,355만 개든 511개든 훔치기는 수십 번이다. 4절의 "훔치기의 한계에 일의 크기는 들어 있지 않다"와 맞는다. 대부분의 작업은 만든 스레드가 자기 덱에서 꺼내 푼다.
 - [2] `fork()` 바로 뒤에 `join()`을 부르면 왼쪽이 다 끝나야 오른쪽이 시작한다. DAG가 한 줄이 되어 스팬이 일과 같아진다. 시간은 반복문(17.9 ~ 19.6 ms)의 두 배를 넘고, 훔치기는 오히려 늘었다. 작업이 스레드 사이를 옮겨 다닐 뿐 같은 순간에 풀 수 있는 잎은 하나다.
-- [3] 이 합은 병렬도가 아주 큰데도 P = 4에서 8로 늘릴 때 시간이 줄지 않았다. [3b]처럼 원소마다 하는 계산을 무겁게 하면 P = 8까지 준다(가장 빠른 회끼리 7.2배). 덧셈 한 번짜리 합에서는 메모리에서 값을 읽어 오는 속도가 한계가 된 것으로 본다(직접 재지는 않았다). 일과 스팬의 모형에는 메모리가 없다. [1]의 마지막 줄과 [3]의 P = 1이 반복문보다 느린 것은 같은 덧셈을 작업 객체 안에서 한 값이다. 속도 향상은 가장 빠른 한 스레드 코드와 견줘야 한다.
+- [3] 이 합은 병렬도가 아주 큰데도 P = 4에서 8로 늘릴 때 시간이 줄지 않았다. [3b]처럼 원소마다 하는 계산을 무겁게 하면 P = 8까지 준다(가장 빠른 회끼리 7.2배). 같은 줄에서 P = 4가 반복문의 4.4배로 4배를 넘은 것은 모형(일의 법칙)으로는 나올 수 없는 값이고, 다시 돌린 세 번은 3.9 ~ 4.1배여서 잰 시간의 흔들림으로 본다. 덧셈 한 번짜리 합에서는 메모리에서 값을 읽어 오는 속도가 한계가 된 것으로 본다(직접 재지는 않았다). 일과 스팬의 모형에는 메모리가 없다. [1]의 마지막 줄과 [3]의 P = 1이 반복문보다 느린 까닭은 따로 재지 않았다. 속도 향상은 가장 빠른 한 스레드 코드와 견줘야 한다.
 
 ### 6. 병렬 정렬 — 병합이 스팬을 정한다
 
@@ -266,9 +266,9 @@ static final class SumTask extends RecursiveTask<Long> {
 - 정렬 전체: 일 `Θ(n lg n)`, 스팬 `T∞(n) = T∞(n/2) + Θ(lg² n) = Θ(lg³ n)`, 병렬도 `Θ(n / lg² n)`(강의 8).
 - 차수는 그대로여도 상수는 는다. 이진 탐색과 fork가 병합마다 붙는다. 위 탐욕 실험의 [5]에서 일이 2.6배가 된 것이 이것이다.
 
-Java의 `Arrays.parallelSort`는 이 구조다.
+Java의 `Arrays.parallelSort`는 객체 배열에서 이 구조를 쓴다. 기본형 배열은 다르다.
 - 객체 배열: 문서는 "parallel sort-merge"라고 적고, 구현 주석은 CilkSort를 바탕으로 배열을 넷으로 나눠 정렬한 뒤 병합하며, 병합은 큰 쪽을 반으로 나누고 작은 쪽에서 이진 탐색으로 자리를 찾아 둘을 나란히 병합한다고 적는다(JDK 21 `ArraysParallelSortHelpers.java`). 길이가 `1 << 13`(8,192) 이하이거나 공용 풀의 병렬도가 1이면 나누지 않고 `TimSort`로 간다. 상수의 주석은 더 작게 나누면 작업 사이의 메모리 경합 때문에 속도 향상을 기대하기 어렵다고 적는다(JDK 21 `Arrays.java`의 `MIN_ARRAY_SORT_GRAN`).
-- `int[]` 같은 기본형 배열은 `DualPivotQuicksort`로 가고, 병렬도가 1보다 크고 길이가 `4 << 10`(4,096)을 넘을 때만 나란히 푼다(같은 판의 `DualPivotQuicksort.java`).
+- `int[]` 같은 기본형 배열은 `DualPivotQuicksort`로 가고, 병렬도가 1보다 크고 길이가 `4 << 10`(4,096)을 넘을 때만 나란히 푼다. 이때 반으로 나눠 정렬한 뒤 병합하는 것은 병렬도가 8 이상일 때뿐이다(`getDepth`가 병렬도를 8로 나눠 가며 깊이를 정한다). 그보다 작으면 배열을 피벗으로 가른 뒤 갈린 조각을 나란히 정렬하는 병렬 퀵 정렬이다(같은 판의 `DualPivotQuicksort.java`).
 
 ### 실험: 정렬의 속도 향상
 
@@ -286,7 +286,7 @@ Java의 `Arrays.parallelSort`는 이 구조다.
 ```
 
 - 병합을 차례대로 하는 판은 P = 1에 견주어 P = 2에서 1.87배, 4에서 3.05배, 8에서 3.75배다(가장 빠른 회끼리). 코어를 두 배로 늘릴 때마다 얻는 것이 준다. 탐욕 실험 [4]의 1.87 · 3.16 · 4.61배와 같은 모양이다.
-- `Arrays.parallelSort`는 `Arrays.sort`보다 약 4.5배 빨랐다(가장 빠른 회끼리). 공용 풀의 병렬도는 7이었고 부른 스레드도 함께 일한다.
+- `Arrays.parallelSort`는 `Arrays.sort`보다 약 4.5배 빨랐다(가장 빠른 회끼리). 공용 풀의 병렬도는 7이었고 부른 스레드도 함께 일한다. 입력이 `int[]`이고 병렬도가 8보다 작으므로 이 값은 병합을 나눈 정렬이 아니라 병렬 퀵 정렬의 것이다.
 
 ### 7. 병렬 누적합 — 한 줄로만 될 것 같은 계산을 트리로
 
@@ -348,7 +348,7 @@ Java의 `Arrays.parallelPrefix`는 이 알고리즘을 바탕으로 한다. 구�
 
 - [5] 코어 8개로 약 2.2배다. 일이 두 배라서 P배에는 한참 못 미친다. 그래도 "한 줄로만 되는 계산"이 빨라졌다.
 - 길이만 바꿔 같은 뺄셈을 넘기면 원소 32개까지는 맞고 33개부터 틀렸다(33개에서 9칸, 64개에서 32칸 — `PrefixShape.java`). 코어 하나에 고정해 공용 풀의 병렬도가 1일 때도 33개부터 틀렸다(1,000개에서 750칸).
-- [6] 뺄셈은 `(a − b) − c ≠ a − (b − c)`라 결합 법칙이 서지 않는다. 1,000칸 가운데 969칸이 달랐고 예외는 없었다. 앞의 31칸만 맞은 것은 맨 왼쪽 구간을 차례대로 누적했기 때문으로 본다(구현 주석의 "combines first and second pass for leftmost segment").
+- [6] 뺄셈은 `(a − b) − c ≠ a − (b − c)`라 결합 법칙이 서지 않는다. 1,000칸 가운데 969칸이 달랐고 예외는 없었다. 앞의 31칸은 맨 왼쪽 두 조각(15칸과 16칸)이다. 첫 조각은 차례대로 누적하고, 둘째 조각은 첫 조각의 끝 값을 받아 차례대로 이어 간다. 셋째 조각부터는 앞 조각들의 합을 따로 묶은 값을 받으므로 괄호가 바뀐다(`ArrayPrefixHelpers.java`의 `LongCumulateTask`).
 
 ## 쓰이는 자료구조·알고리즘
 
@@ -407,14 +407,14 @@ Java의 `Arrays.parallelPrefix`는 이 알고리즘을 바탕으로 한다. 구�
 - 현상: 코어 4개에서 3.1배였는데 8개에서 3.8배다.
 - 보이는 형태: 위 실험 [4]의 병합 정렬(P = 4에서 474.8 ~ 550.3 ms, P = 8에서 386.3 ~ 449.9 ms).
 - 원인: 두 절반만 나란히 풀고 병합은 한 스레드가 한다. 스팬이 `Θ(n)`이고 병렬도가 `Θ(lg n)`이다(6절). 맨 위 병합 하나가 원소 전부를 한 줄로 지나간다.
-- 대처: 병합까지 나누는 구현(`Arrays.parallelSort`)을 쓴다. 직접 짤 때는 스팬을 정하는 토막부터 찾아 그것을 나눈다. 코어 수가 적으면 병합을 나누지 않은 판이 더 빠를 수 있으니 잰 뒤에 고른다.
+- 대처: 라이브러리의 병렬 정렬(`Arrays.parallelSort`)을 먼저 쓴다. 객체 배열이면 병합까지 나눈다(6절). 직접 짤 때는 스팬을 정하는 토막부터 찾아 그것을 나눈다. 코어 수가 적으면 병합을 나누지 않은 판이 더 빠를 수 있으니 잰 뒤에 고른다.
 
 ### 4. 병렬 누적합이 에러 없이 틀린다
 
 - 현상: 누적 계산을 `Arrays.parallelPrefix`로 바꾼 뒤 결과가 달라졌다. 예외도 로그도 없다. 작은 배열로 짠 테스트는 통과한다.
 - 보이는 형태: 위 실험 [6]. 뺄셈을 넘기자 1,000칸 가운데 969칸이 차례대로 한 결과와 달랐다.
-- 원인: 넘긴 연산이 결합 법칙을 지키지 않는다. 병렬 판은 트리의 모양대로 괄호를 바꿔 묶는다(7절). 구간을 나누는 임계값은 길이와 공용 풀의 병렬도로 정해지고 가장 작은 값이 16이다(`ArrayPrefixHelpers.java`의 `MIN_PARTITION`). 위 실험에서 원소 32개까지는 맞았다. 작은 배열의 테스트는 이 결함을 보지 못한다. 코어가 하나인 환경에서도 틀린다.
-- 대처: 연산을 결합 법칙이 서는 꼴로 바꾼다(잔액의 차감이라면 음수를 더하는 덧셈으로). 차례대로 한 결과와 견주는 테스트를 임계값보다 큰 입력으로 둔다. 부동소수점이면 끝자리의 차이를 허용 오차로 다룬다.
+- 원인: 넘긴 연산이 결합 법칙을 지키지 않는다. 병렬 판은 트리의 모양대로 괄호를 바꿔 묶는다(7절). 구간을 나누는 임계값은 길이와 공용 풀의 병렬도로 정해지고 가장 작은 값이 16이다(`ArrayPrefixHelpers.java`의 `MIN_PARTITION`). 구간이 둘로만 갈리면 오른쪽 조각이 왼쪽의 끝 값을 받아 차례대로 이어 가므로 값이 맞고, 셋 이상으로 갈려야 틀린다. 그래서 위 실험에서 원소 32개까지는 맞았다. 작은 배열의 테스트는 이 결함을 보지 못한다. 코어가 하나인 환경에서도 틀린다.
+- 대처: 연산을 결합 법칙이 서는 꼴로 바꾼다(잔액의 차감이라면 음수를 더하는 덧셈으로). 차례대로 한 결과와 견주는 테스트를 조각이 셋 이상으로 갈리는 입력(이 구현에서는 33개 이상, 넉넉히 수백 개)으로 둔다. 부동소수점이면 끝자리의 차이를 허용 오차로 다룬다.
 
 ## 핵심 문장
 
@@ -436,9 +436,9 @@ Java의 `Arrays.parallelPrefix`는 이 알고리즘을 바탕으로 한다. 구�
 - Charles E. Leiserson 외, MIT OpenCourseWare 6.172 Performance Engineering of Software Systems(Fall 2018) 강의 7 "Races and Parallelism"(계산 DAG · 일과 스팬의 법칙 · 직렬 · 병렬 합성 · 탐욕 스케줄링의 증명과 따름정리 · 작업 훔치기의 한계 · 스택 공간)과 강의 8 "Analysis of Multithreaded Algorithms"(잎의 크기의 식 · 성능 조언 · 병합 정렬과 병렬 병합의 점화식) <https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/>
 - Richard P. Brent, "The Parallel Evaluation of General Arithmetic Expressions"(Journal of the ACM 21권 2호, 1974-04, 201–206쪽) — Lemma 2 <https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf>
 - Doug Lea, "A Java Fork/Join Framework"(저자 사이트의 PDF, 파일의 작성일 2000-04) — 2.1절 Work-Stealing. 실린 학회의 이름은 PDF에 없어 적지 않았다 <https://gee.cs.oswego.edu/dl/papers/fj.pdf>
-- Guy E. Blelloch, "Prefix Sums and Their Applications"(저자 사이트의 PDF, 책의 1장 꼴) — 정의, 1.2절(올라가기 · 내려가기 · Theorem 1.1 · 그림 1.2와 1.4 · `O(n/p + lg p)`). 이 글이 실린 책과 연도는 받은 PDF에 없어 적지 않았다(흔히 CMU-CS-90-190으로 불린다 `[?]`) <https://www.cs.cmu.edu/~guyb/papers/Ble93.pdf>
+- Guy E. Blelloch, "Prefix Sums and Their Applications"(저자 사이트의 PDF. 저자의 목록에 따르면 John H. Reif 엮음, Synthesis of Parallel Algorithms, Morgan Kaufmann, 1991에 실린 글 <https://www.cs.cmu.edu/~guyb/pubs.html>) — 정의, 1.2절(올라가기 · 내려가기 · Theorem 1.1 · 그림 1.2와 1.4 · `O(n/p + lg p)`). <https://www.cs.cmu.edu/~guyb/papers/Ble93.pdf>
 - Java SE 21 API — `ForkJoinTask`(DAG · 100 ~ 10,000 걸음 · join의 차례), `ForkJoinPool`(work-stealing · `getStealCount`), `Arrays.parallelSort` · `Arrays.parallelPrefix` <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ForkJoinTask.html>
-- OpenJDK jdk21u 소스(master) — `java/util/Arrays.java`(`MIN_ARRAY_SORT_GRAN = 1 << 13`), `ArraysParallelSortHelpers.java`(머리 주석), `DualPivotQuicksort.java`(`MIN_PARALLEL_SORT_SIZE = 4 << 10`), `ArrayPrefixHelpers.java`(머리 주석 · `MIN_PARTITION = 16`), `java/util/concurrent/ForkJoinPool.java`(WorkQueues 주석) <https://github.com/openjdk/jdk21u>
+- OpenJDK jdk21u 소스(master) — `java/util/Arrays.java`(`MIN_ARRAY_SORT_GRAN = 1 << 13`), `ArraysParallelSortHelpers.java`(머리 주석), `DualPivotQuicksort.java`(`MIN_PARALLEL_SORT_SIZE = 4 << 10` · `getDepth` · `Sorter`), `ArrayPrefixHelpers.java`(머리 주석 · `MIN_PARTITION = 16` · `LongCumulateTask`), `java/util/concurrent/ForkJoinPool.java`(WorkQueues 주석) <https://github.com/openjdk/jdk21u>
 - 열지 못한 것: Frigo · Leiserson · Randall의 Cilk-5 논문(받으려던 주소가 응답하지 않았다)과 CLRS의 다중 스레드 알고리즘 장. Cilk의 동작은 Blumofe · Leiserson 논문과 강의 슬라이드가 적은 범위로만 썼다.
 
 실험 목록(전부 2026-12-24, Linux 7.0 x86-64, 컨테이너 없이):
