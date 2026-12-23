@@ -326,7 +326,7 @@
 |---|---|---|---|---|
 | 2-summary:295 · 330 | 낡음 | 「`LANCZOS` 가 품질이 가장 좋다」(원본 팁 · 「Pillow 문서와 일반적 평가(확인 필요)」) → 12 까지 맞고 13.0.0 에서 더해진 `MKS2021` 이 문서의 비교 표에서 더 높다 | [Pillow 13.0.0 `concepts.rst`](https://github.com/python-pillow/Pillow/blob/13.0.0/docs/handbook/concepts.rst): `Resampling.MKS2021` "versionadded:: 13.0.0" · 「Filters comparison table」의 LANCZOS 별 넷 · MKS2021 별 다섯(속도는 둘 다 별 하나) | 고침 |
 | 2-summary:318 · 332 | 사실 | 원본 팁 「with문은 지원하지 않는다」가 「의심스럽다(확인 필요)」 → 틀렸다 | [Pillow 문서 `Image.rst`](https://github.com/python-pillow/Pillow/blob/13.0.0/docs/reference/Image.rst)의 예제 `with Image.open("hopper.jpg") as im:` · 실행 | 고침 |
-| 2-summary:323 · 334 | 사실 | 원본 주석 「`textbbox` (Pillow 10+)」가 「의심스럽다(확인 필요)」 → 8.0.0 에서 들어왔고 10.0.0 에서는 `textsize` 가 없어짐 | `ImageDraw.rst` 의 `textbbox`: "versionadded:: 8.0.0" · `deprecations.rst` 「Font size and offset methods」: "deprecated:: 9.2.0 · versionremoved:: 10.0.0 … `ImageDraw.textsize()`" · 실행(13.0.0 에 `textsize` 없음) | 고침 |
+| 2-summary:323 · 334 | 사실 | 원본 주석 「`textbbox` (Pillow 10+)」가 「의심스럽다(확인 필요)」 → 8.0.0 에서 들어왔고 10.0.0 에서는 `textsize` 가 없어짐(그 자리를 잇는 것은 `textbbox` 와 너비만 재는 `textlength`) | `ImageDraw.rst` 의 `textbbox`: "versionadded:: 8.0.0" · `deprecations.rst` 「Font size and offset methods」: "deprecated:: 9.2.0 · versionremoved:: 10.0.0 … `ImageDraw.textsize()`" · 실행(13.0.0 에 `textsize` 없음) | 고침 |
 | 2-summary:333 | 사실 | `Image.Resampling` · `Image.Transpose` 가 「특정 버전 이후(확인 필요)」 → 9.1.0 | `releasenotes/9.1.0.rst` 「Constants」: "Instead, `enum.IntEnum` classes have been added." | 고침 |
 | 2-summary:268 · 331 | 사실 | 「JPEG 로 저장할 이미지는 `RGB`(또는 `L`) 모드여야 한다」 → 저장되는 모드와 안 되는 모드를 실행 값으로(`CMYK` · `1` 도 저장된다) · 오류의 이름 | 실행: `RGBA` · `LA` · `P` 는 "OSError: cannot write mode … as JPEG" · `L` · `CMYK` · `1` 은 저장됨 | 고침 |
 | 2-summary:308 | 사실 | `blend` 의 「에러가 난다」 → 오류의 이름과 모드가 달라도 같다는 것 | 실행: "ValueError: images do not match" | 고침 |
@@ -343,7 +343,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary:344 | 사실 | 연습 파일을 `bisect.py` 로 지으면 「그 파일을 가져올 수 있다 — 다르게 짓는 편이 안전하다(확인 필요)」 → 실제로 오류가 나고, 이 글의 실행은 `-I` 로 돌려 비켜 갔다는 것 | 실행(3.12.3): 정답 코드를 `bisect.py` 로 저장해 돌리면 "AttributeError: partially initialized module 'bisect' has no attribute 'bisect_left' (most likely due to a circular import)" · `python3 -I` 로는 끝까지 돎 | 고침 |
+| 2-summary:344 | 사실 | 연습 파일을 `bisect.py` 로 지으면 「그 파일을 가져올 수 있다 — 다르게 짓는 편이 안전하다(확인 필요)」 → 실제로 오류가 나고, 정답 글의 실행은 파일 이름이 `example.py` 라 만나지 않았다는 것(`-I` 로 돌리면 `bisect.py` 라는 이름이어도 오류가 없다) | 실행(3.12.3): 정답 코드를 `bisect.py` 로 저장해 돌리면 "AttributeError: partially initialized module 'bisect' has no attribute 'bisect_left' (most likely due to a circular import)" · `python3 -I` 로는 끝까지 돎 | 고침 |
 | 2-summary:343 | 사실 | `key` 인자가 3.10 부터 「생겼다고 알려져 있다(확인 필요)」 → 문서로 확정하고 `bisect_*` 와 `insort_*` 가 `x` 를 다르게 다루는 것을 더함 | [CPython `bisect.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/bisect.rst): "versionchanged:: 3.10 Added the *key* parameter." · "the key function is not applied to the *x* value" · `insort`: "the *key* function (if any) is applied to *x* for the search step but not for the insertion step" | 고침 |
 | 2-summary:347 | 사실 | 내림차순 리스트(확인 필요) → 돌린 값 | 실행: `bisect_left([9, 7, 5, 3, 1], 7)` = 5 · 부호를 뒤집은 리스트에서 1 · `key=lambda v: -v` 에 `-7` 을 넘기면 1 | 고침 |
 | 2-summary:342 · 345 · 346 | 사실 | `(확인 필요)` 셋의 표시를 떼고 근거를 적음(`lo` · `hi` · sortedcontainers 의 구조 · `heapq`) | `bisect.rst`: "The parameters *lo* and *hi* may be used to specify a subset of the list" · [sortedcontainers 구현 설명](https://github.com/grantjenks/python-sortedcontainers/blob/master/docs/implementation.rst): "using only one list and `bisect.insort` would produce sluggish behavior for lengths exceeding ten thousand. So the implementation … uses a list of lists" · [`heapq.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/heapq.rst): "its smallest element is always the root, `heap[0]`" · "This is clearly logarithmic on the total number of items in the tree." | 고침 |
@@ -353,6 +353,13 @@
 
 문장 다듬기: 없음.\
 갈래별 수 — 사실 8 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 03 의 출처 대조
+
+사실 · 낡음 · 질문정답으로 고친 것을 모두 출처를 새로 받거나 다시 돌려 견주었다. 틀렸거나 넓게 말한 둘을 바로잡았다.
+
+- 07-bisect `2-summary.md` 의 `bisect.py` 줄: 정답 글의 실행이 오류를 비켜 간 까닭을 `-I` 하나로 적었으나, 정답 글의 명령은 `python3 -I example.py` 라 파일 이름만으로도 이미 비켜 간다 → 두 까닭을 나누어 적음.
+- 14-image-processing `2-summary.md` 「어디서 틀리나 10」: 「10 부터는 `textbbox()` 를 써야 한다」 → `textlength()` 도 대신할 수 있음을 더함(`deprecations.rst` 의 「Use instead」 칸: `textbbox` · `textlength` · `multiline_textbbox`).
 
 ### 묶음 03 의 검사
 
