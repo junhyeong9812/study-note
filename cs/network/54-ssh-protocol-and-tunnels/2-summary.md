@@ -9,7 +9,7 @@ TLS 주제들은 "브라우저가 처음 보는 서버를 어떻게 믿나"를 �
 
 원격 서버의 셸을 네트워크로 쓰려면 세 가지를 풀어야 한다.\
 지금 붙은 상대가 **진짜 그 서버**인지 알아야 하고, 서버는 내가 **누구인지** 알아야 하고, 한 번 맺은 안전한 연결로 셸 · 파일 전송 · 다른 포트로 가는 길을 **함께** 실어야 한다.\
-SSH 이전의 telnet · rlogin은 셋 다 하지 않았다. RFC 4251은 SSH를 "안전하지 않은 네트워크 위의 안전한 원격 로그인과 그 밖의 안전한 네트워크 서비스를 위한 프로토콜"이라고 적는다(RFC 4251 §1).
+RFC 4251은 앞서 쓰던 telnet · rlogin을 보안 수준이 SSH보다 훨씬 낮은 옛 방법으로 든다(RFC 4251 §4.1). 그리고 SSH를 "안전하지 않은 네트워크 위의 안전한 원격 로그인과 그 밖의 안전한 네트워크 서비스를 위한 프로토콜"이라고 적는다(RFC 4251 §1).
 
 쉬운 예: 은행의 대여 금고를 쓰러 간다.\
 먼저 이 건물이 진짜 그 은행인지 본다. 처음 온 날 간판과 직원의 얼굴을 기억해 두고, 다음에 올 때 달라졌으면 들어가지 않는다.\
@@ -163,8 +163,8 @@ Host key verification failed.
 - 서버는 두 가지를 본다. 그 키가 이 사용자에게 허용된 키인가, 서명이 맞는가(RFC 4252 §7).
 - 허용된 키의 목록이 서버의 `~/.ssh/authorized_keys`다. 한 줄에 키 하나이고, 줄 앞에 옵션을 붙여 그 키로 할 수 있는 일을 좁힌다(sshd(8) "AUTHORIZED_KEYS FILE FORMAT").
   - `from="…"` — 그 키를 쓸 수 있는 출발 주소를 좁힌다. 키를 도둑맞아도 아무 데서나 쓰지 못하게 한다.
-  - `command="…"` — 그 키로는 정해 둔 명령 하나만 돌게 한다.
-  - `restrict` — 포트 · 에이전트 · X11 포워딩과 PTY 할당을 모두 끈다. 필요한 것만 다시 켠다.
+  - `command="…"` — 그 키로는 정해 둔 명령 하나만 돌게 한다. 포워딩까지 막지는 않으므로 필요하면 `restrict`를 함께 적는다.
+  - `restrict` — 포트 · 에이전트 · X11 포워딩, PTY 할당, `~/.ssh/rc` 실행을 모두 끈다. 필요한 것만 다시 켠다.
 - 이 파일이나 `~/.ssh`, 홈 디렉터리를 다른 사용자가 쓸 수 있으면 `sshd`는 그 파일을 쓰지 않는다(`StrictModes`의 기본값 `yes` — sshd(8) "FILES").
 - **키의 종류** — `ssh-keygen`이 기본으로 만드는 키는 Ed25519다(ssh-keygen(1), 9.5 릴리스 노트). RSA 키는 쓸 수 있지만 SHA-1로 서명하는 `ssh-rsa` 서명 방식은 8.8부터 기본으로 꺼져 있고, 같은 키로 `rsa-sha2-256` · `rsa-sha2-512` 서명을 한다(8.8 릴리스 노트, RFC 8332). DSA는 10.0에서 없어졌다(10.0 릴리스 노트).
 - 개인키 파일은 passphrase로 암호화해 둘 수 있다(ssh-keygen(1)). passphrase에서 키를 뽑는 KDF의 뜻은 [security/08](../../security/08-password-storage-and-kdf/2-summary.md)에 있다.
@@ -205,11 +205,11 @@ Authenticated to 127.0.0.1 ([127.0.0.1]:22022) using "publickey".
   - *에이전트(ssh-agent)*: 개인키를 메모리에 갖고 있다가 SSH 클라이언트의 요청을 받아 서명 같은 개인키 연산을 대신 해 주는 프로그램이다(RFC 9987 §1, ssh-agent(1)).
 
 - 클라이언트는 유닉스 도메인 소켓으로 에이전트에 "이 키로 이 데이터에 서명해 달라"고 요청하고 서명을 받는다(RFC 9987 §5.6). 개인키 자체는 에이전트 밖으로 나오지 않는다.
-- 에이전트 프로토콜에는 인증이 없다. 에이전트와 말할 수 있으면 개인키 연산을 시킬 수 있다. 그래서 소켓을 주인만 쓸 수 있게 하는 것이 보호의 전부다(RFC 9987 §10).
+- 에이전트 프로토콜에는 인증이 없다. 에이전트와 말할 수 있으면 개인키 연산을 시킬 수 있다. 그래서 에이전트를 주인과 주인이 허락한 쪽에만 열어 두는 것이 결정적으로 중요하다. 유닉스 계열에서는 소켓의 파일 권한이나 붙어 온 쪽의 신원 검사로 한다(RFC 9987 §10).
 - **에이전트 포워딩**(`ssh -A`, `ForwardAgent`)은 원격 서버에서도 내 PC의 에이전트를 쓰게 한다. 기본은 꺼져 있다(ssh_config(5)).
   - 위험은 매뉴얼에 적혀 있다. 원격 호스트에서 파일 권한을 건너뛸 수 있는 사용자(root)는 넘겨진 소켓으로 내 에이전트를 쓸 수 있다. 키를 꺼내 가지는 못해도, 그 연결이 살아 있는 동안 내 키로 **다른 서버에 로그인**할 수 있다(ssh(1) `-A`).
   - 매뉴얼이 권하는 더 안전한 길이 7절의 점프 호스트다(같은 곳).
-- 에이전트를 쓸 때 줄이는 법: 키에 수명을 준다(`ssh-add -t`), 쓸 때마다 확인을 받는다(`ssh-add -c`).
+- 에이전트를 쓸 때 줄이는 법: 키에 수명을 준다(`ssh-add -t`), 쓸 때마다 확인을 받는다(`ssh-add -c`)(ssh-add(1)).
 
 ### 6. 채널 — 한 연결 위의 여러 흐름
 
@@ -247,7 +247,7 @@ Authenticated to 127.0.0.1 ([127.0.0.1]:22022) using "publickey".
 - **암호화되는 구간은 SSH 연결까지다.** 그림에서 `sshd`와 `db.internal` 사이는 보통의 TCP다.
 - **점프 호스트(`-J`, `ProxyJump`)** — 먼저 점프 호스트에 SSH로 붙고, 거기서 목적지로 가는 TCP 포워딩을 맺은 뒤, 그 안으로 목적지와 SSH 연결을 하나 더 맺는다(ssh_config(5) `ProxyJump`).
   - 둘째 SSH 연결의 양 끝은 내 PC와 목적지다. 호스트 키 확인과 사용자 인증도 내 PC가 목적지와 직접 한다. 점프 호스트는 암호화된 바이트를 나를 뿐이다(해석 — 아래 실험의 두 로그).
-  - 그래서 점프 호스트에 내 개인키도 에이전트도 둘 필요가 없다. 5절의 에이전트 포워딩이 하던 일을 위험 없이 대신한다.
+  - 그래서 점프 호스트에 내 개인키도 에이전트도 둘 필요가 없다. 5절의 에이전트 포워딩이 하던 일을 에이전트를 넘기는 위험 없이 대신한다.
   - 명령줄에 준 설정은 대체로 목적지에만 적용되고 점프 호스트에는 적용되지 않는다. 점프 호스트의 설정은 `~/.ssh/config`에 적는다(ssh(1) `-J`).
 
 ### 실험: 포워딩과 점프 호스트
@@ -298,7 +298,7 @@ inner 에서 실행됨
 - **키 합의와 전자서명** — 임시 키로 하는 Diffie-Hellman류 교환(security/07)에 호스트 키의 서명(security/06)을 묶는다. 교환 해시가 둘을 잇는다.
 - **길이 접두 프레이밍과 채널의 윈도우** — 전송 층의 패킷은 길이를 앞에 둔다(24). 연결 하나가 채널 번호로 흐름을 나누고, 채널마다 남은 윈도우를 센다(17, 36).
 - **무작위 조기 거절** — `MaxStartups`의 기본값 `10:30:100`은 인증 전 연결이 10개면 새 연결을 30% 확률로 거절하고, 수가 늘수록 확률을 올려 100개에서 전부 거절한다(sshd_config(5)).
-- **출발지별 벌점** — `PerSourcePenalties`는 인증에 실패한 출발 주소(대역)마다 벌점 시간을 쌓고, 쌓인 시간이 최소값을 넘으면 그 대역의 새 연결을 한동안 거절한다(sshd_config(5), 9.8부터 기본으로 켜짐). 한도를 두는 다른 방식은 [security/28](../../security/28-dos-and-abuse/2-summary.md) 참고.
+- **출발지별 벌점** — `PerSourcePenalties`는 인증에 실패한 출발 주소마다 벌점 시간을 쌓고, 쌓인 시간이 최소값을 넘으면 그 주소의 새 연결을 한동안 거절한다(sshd_config(5), 9.8부터 기본으로 켜짐). 묶는 단위는 `PerSourceNetBlockSize`이고 기본은 주소 하나씩이다. 한도를 두는 다른 방식은 [security/28](../../security/28-dos-and-abuse/2-summary.md) 참고.
 
 ## 적용 — 풀어나가는 법
 
@@ -381,8 +381,8 @@ Host bastion
 
 - **비밀번호를 끈다**(`PasswordAuthentication no` · `KbdInteractiveAuthentication no`) — PAM을 쓰는 시스템에서는 키보드 대화형 인증이 비밀번호 인증과 같은 구실을 한다(sshd_config(5) `UsePAM`). 그래서 비밀번호 로그인을 없애려면 둘을 함께 끈다(해석). 끈 뒤의 모습이 아래 출력이다. 괄호 안에 `publickey`만 남는다.
 - **들어올 수 있는 사용자를 적는다** — `PermitRootLogin no`로 root를 막고, `AllowUsers deploy admin`처럼 적으면 적힌 사용자만 로그인된다(sshd_config(5)).
-- **포워딩은 필요한 사용자에게만** — 전체에는 `AllowTcpForwarding no` · `AllowAgentForwarding no`를 주고, `Match User deploy` 절 아래에 `AllowTcpForwarding local`과 `PermitOpen db.internal:5432`를 두는 식으로 사용자마다 연다. 매뉴얼은 셸을 쓸 수 있는 사용자에게는 포워딩을 꺼도 보안이 나아지지 않는다고 적는다. 그 사용자가 자기 전달 프로그램을 돌릴 수 있기 때문이다(sshd_config(5) `AllowTcpForwarding`). 셸 없이 터널만 쓰는 계정에서 뜻이 있다.
-- **바꾸는 차례** — `sshd -t`로 설정을 검사하고(sshd(8)), 설정을 다시 읽힌 뒤, **지금 세션을 닫지 않은 채** 새 창에서 접속을 확인한다. 이미 인증된 세션은 설정을 바꿔도 이어지므로 되돌릴 길이 남는다(관행 — 근거 문서 없음 [?]).
+- **포워딩은 필요한 사용자에게만** — 전체에는 `AllowTcpForwarding no` · `AllowAgentForwarding no`를 주고, `Match User deploy` 절 아래에 `AllowTcpForwarding local`과 `PermitOpen db.internal:5432`를 두는 식으로 사용자마다 연다. 매뉴얼은 셸을 쓸 수 있는 사용자에게는 포워딩을 꺼도 보안이 나아지지 않는다고 적는다. 그 사용자가 자기 전달 프로그램을 돌릴 수 있기 때문이다(sshd_config(5) `AllowTcpForwarding` · `AllowAgentForwarding`). 셸 없이 터널만 쓰는 계정에서 뜻이 있다.
+- **바꾸는 차례** — `sshd -t`로 설정을 검사하고(sshd(8)), 설정을 다시 읽힌 뒤, **지금 세션을 닫지 않은 채** 새 창에서 접속을 확인한다. 이미 인증된 세션은 설정을 다시 읽혀도 이어지므로 되돌릴 길이 남는다. 9.6p1에서 `PubkeyAuthentication no`를 더하고 `sshd`에 SIGHUP을 보내 보니, 새 접속은 거절됐고 열어 둔 세션의 명령은 끝까지 돌았다(출력은 싣지 않았다).
 
 (실험, 위와 같은 실행, 2026-12-23)
 
@@ -430,7 +430,7 @@ user@127.0.0.1: Permission denied (publickey).
 - **대처**
   - 호스트마다 `IdentityFile`과 `IdentitiesOnly yes`를 적는다(적용 2).
   - 서버의 `MaxAuthTries`를 올리는 것은 추측 시도의 한도도 함께 올리므로 뒤로 미룬다.
-  - 9.8 이후의 서버에서는 실패가 출발 주소의 벌점으로도 쌓인다(`PerSourcePenalties`). 쌓인 시간이 기본 15초를 넘으면 그 주소 대역의 새 연결이 한동안(기본 최대 10분) 거절된다. NAT 뒤의 사무실이면 한 사람의 실패가 모두의 접속을 막는다. 믿는 대역은 `PerSourcePenaltyExemptList`에 넣는다(sshd_config(5), 9.8 릴리스 노트).
+  - 9.8 이후의 서버에서는 실패가 출발 주소의 벌점으로도 쌓인다(`PerSourcePenalties`). 쌓인 시간이 기본 15초를 넘으면 그 주소의 새 연결이 한동안(기본 최대 10분) 거절된다. NAT 뒤의 사무실은 출발 주소가 하나이므로 한 사람의 실패가 모두의 접속을 막을 수 있다. 믿는 대역은 `PerSourcePenaltyExemptList`에 넣는다(sshd_config(5), 9.8 릴리스 노트).
 
 ### 4. 점프 호스트에 넘긴 에이전트로 다른 서버가 뚫린다
 
@@ -439,7 +439,7 @@ user@127.0.0.1: Permission denied (publickey).
 - **원인**: 사용자들이 `ssh -A`로 붙었다. 점프 호스트의 root는 넘겨진 에이전트 소켓에 닿을 수 있고, 연결이 살아 있는 동안 그 에이전트에 서명을 시킬 수 있다(5절).
 - **대처**
   - `ForwardAgent`를 끄고 `ProxyJump`로 바꾼다. 인증이 내 PC와 목적지 사이에서 끝난다(7절).
-  - 점프 호스트의 `sshd`에서 `AllowAgentForwarding no`를 준다.
+  - 점프 호스트의 `sshd`에서 `AllowAgentForwarding no`를 준다. 셸을 쓸 수 있는 사용자는 자기 전달 프로그램으로 돌아갈 수 있으므로(적용 3) 앞의 것을 대신하지는 못한다.
   - 에이전트가 꼭 필요하면 `ssh-add -c`로 쓸 때마다 확인을 받는다.
 
 ## 핵심 문장
@@ -471,10 +471,10 @@ user@127.0.0.1: Permission denied (publickey).
 - OpenSSH(openssh-portable 저장소의 태그 `V_10_6_P2`, 2026-12-23에 받은 것)
   - ssh(1) — `-A` · `-D` · `-J` · `-L` · `-R` · `-G`, "AUTHENTICATION", "VERIFYING HOST KEYS" <https://man.openbsd.org/ssh.1>
   - ssh_config(5) — `KexAlgorithms` · `StrictHostKeyChecking` · `UpdateHostKeys` · `VerifyHostKeyDNS` · `HashKnownHosts` · `ForwardAgent` · `ProxyJump` · `IdentitiesOnly` · `ServerAliveInterval` · `GatewayPorts` <https://man.openbsd.org/ssh_config.5>
-  - sshd_config(5) — `PasswordAuthentication` · `PermitRootLogin` · `MaxAuthTries` · `MaxStartups` · `PerSourcePenalties` · `AllowTcpForwarding` · `GatewayPorts` · `StrictModes` · `UsePAM` · `AllowUsers` · `PermitOpen` <https://man.openbsd.org/sshd_config.5>
+  - sshd_config(5) — `PasswordAuthentication` · `PermitRootLogin` · `MaxAuthTries` · `MaxStartups` · `PerSourcePenalties` · `PerSourceNetBlockSize` · `AllowTcpForwarding` · `AllowAgentForwarding` · `GatewayPorts` · `StrictModes` · `UsePAM` · `AllowUsers` · `PermitOpen` <https://man.openbsd.org/sshd_config.5>
   - sshd(8) — "AUTHORIZED_KEYS FILE FORMAT", "SSH_KNOWN_HOSTS FILE FORMAT", "FILES", `-t` · `-T` <https://man.openbsd.org/sshd.8> · ssh-keygen(1) <https://man.openbsd.org/ssh-keygen.1> · ssh-agent(1) <https://man.openbsd.org/ssh-agent.1> · ssh-add(1) <https://man.openbsd.org/ssh-add.1>
   - 릴리스 노트 — 10.6 · 10.1(약한 키 교환 경고) · 10.0(`mlkem768x25519-sha256` 기본, DSA 삭제) · 9.9(ML-KEM 하이브리드 추가) · 9.8(`PerSourcePenalties`, 경쟁 조건 수정) · 9.6(strict KEX) · 9.5(Ed25519 기본) · 8.8(`ssh-rsa` 서명 끔) <https://www.openssh.com/releasenotes.html>
   - Debian 패키지의 `user-group-modes.patch` — 주인만 든 그룹의 쓰기를 허용 <https://salsa.debian.org/ssh-team/openssh/-/blob/master/debian/patches/user-group-modes.patch> · curl(1) "EXIT CODES" — 56(이 PC의 curl 8.5.0 매뉴얼)
 - 실험 목록
-  - 루프백의 `sshd` 둘(22022 · 22023)과 `ssh` · `ssh-keygen` · `ssh-keyscan` · `ssh-agent` · `ssh-add` — OpenSSH 9.6p1 Ubuntu-3ubuntu13.20, Ubuntu 24.04, Linux 7.0.0, curl 8.5.0, Python 3.12.3. `sshd`는 배포판 패키지(`openssh-server`)를 받아 풀어 일반 사용자로 띄웠다(`UsePAM no` · `StrictModes no`, 둘째 경우만 `yes`). 5회 돌려 지문과 키 값만 달랐다(2026-12-23). 글의 출력 블록 다섯은 그 한 실행의 출력을 절에 맞춰 나눈 것이다.
+  - 루프백의 `sshd` 둘(22022 · 22023)과 `ssh` · `ssh-keygen` · `ssh-keyscan` · `ssh-agent` · `ssh-add` — OpenSSH 9.6p1 Ubuntu-3ubuntu13.20, Ubuntu 24.04, Linux 7.0.0, curl 8.5.0, Python 3.12.3. `sshd`는 배포판 패키지(`openssh-server`)를 받아 풀어 일반 사용자로 띄웠다(`UsePAM no` · `StrictModes no`, 둘째 경우만 `yes`). 5회 돌려 지문과 키 값만 달랐다(2026-12-23). 글의 출력 블록 다섯은 그 한 실행의 출력을 절에 맞춰 나눈 것이다. 설정을 다시 읽힌 뒤의 세션(적용 3)은 같은 `sshd`로 따로 한 번 돌렸다.
   - 돌리지 않은 것: OpenSSH 10.x(이 PC에 없다 — 10.x의 기본값은 매뉴얼과 릴리스 노트의 인용), 다른 기계 사이의 접속과 "내 PC에서 닿지 않는 안쪽 망"(한 PC의 루프백에서만 돌렸다), 에이전트 포워딩, 호스트 인증서, SSHFP.
