@@ -26,7 +26,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `3-answer.md`:57–58 | 이해 | "`OptionalStep` 은 `subject()` 만 돌려준다. `subject()` 는 `SubjectStep` 에만, `SubjectStep` 은 `to()` 만, `ToStep` 은 `from()` 만 돌려준다." → "바깥에서 `OptionalStep` 을 처음 얻는 길은 `subject()` 의 반환값뿐이다. `subject()` 는 `SubjectStep` 에만 있고, `SubjectStep` 을 돌려주는 것은 `to()` 뿐이며, `to()` 가 있는 `ToStep` 을 돌려주는 것은 `from()` 뿐이다." | 앞 문장은 주어와 목적어가 뒤바뀌어 "`OptionalStep` 이 `subject()` 를 돌려준다"로 읽힌다(코드는 반대 — `subject()` 가 `OptionalStep` 을 돌려준다). `body()` 등도 `OptionalStep` 을 돌려주므로 "처음 얻는 길"로 한정했다 | 고침 |
+| `3-answer.md`:57–58 | 이해 | "`OptionalStep` 은 `subject()` 만 돌려준다. `subject()` 는 `SubjectStep` 에만, `SubjectStep` 은 `to()` 만, `ToStep` 은 `from()` 만 돌려준다." → "캐스팅을 쓰지 않으면(7번 참고) 바깥에서 `OptionalStep` 을 처음 얻는 길은 `subject()` 의 반환값뿐이다. `subject()` 는 `SubjectStep` 에만 있고, `SubjectStep` 을 돌려주는 것은 `to()` 뿐이며, `to()` 가 있는 `ToStep` 을 돌려주는 것은 `from()` 뿐이다." | 앞 문장은 주어와 목적어가 뒤바뀌어 "`OptionalStep` 이 `subject()` 를 돌려준다"로 읽힌다(코드는 반대 — `subject()` 가 `OptionalStep` 을 돌려준다). `body()` 등도 `OptionalStep` 을 돌려주므로 "처음 얻는 길"로 한정했다. 출처 대조에서 "캐스팅을 쓰지 않으면"을 더했다 — `((Email.OptionalStep) Email.builder()).build()` 는 `subject()` 없이도 컴파일 · 실행된다(돌려 확인 · 정답 7 과 맞춤) | 고침 |
 | `2-summary.md`:217 | 이해 | "마지막 줄 주석에 `타입 안전: …` 이 바로 이어져 찍힌다고 적혀 있다" → "코드 끝의 `// 출력:` 주석에는 `이메일2: …` 줄 바로 다음 줄에 `타입 안전: …` 이 적혀 있다" | "마지막 줄 주석"이 어느 주석인지 글만으로 알 수 없었다. 정답 코드 끝의 `// 출력:` 주석 셋째 줄을 가리킨다. 돌려 보니 글의 추론대로 그 앞에 빈 줄이 하나 찍힌다 | 고침 |
 | `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 "JDK 21 로 돌려 확인함"으로 바꾸고 예상을 출력으로 바꾸는 안 | 이번에 돌린 결과가 예상과 모두 같았다. 글이 스스로 단 실행 기록이라 이 묶음에서는 그대로 뒀다 | 제안 |
 | `2-summary.md`:195 · 228 | 사실 | "Lombok `@Builder` 는 스텝 빌더를 지원하지 않는다" | Lombok 문서에 그런 기능의 말이 없음까지만 확인했다. "지원하지 않는다"를 적은 원문은 찾지 못했다 — 글이 이미 "(확인 필요)"로 적고 있어 그대로 뒀다 | 확인하지 못함 |
@@ -59,7 +59,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:181 | 사실 | "감싸지 않으면 `of` 에 들어가기 전에 이미 예외가 난다" → "`of` 는 `Supplier` 만 받으므로 `Try.of(식)` 은 컴파일되지 않고, 식을 `of` 밖에서 먼저 계산해 두면 `of` 에 들어가기 전에 이미 예외가 난다" | 이 구현의 `Try.of(Supplier<T>)` 에 `Try.of(Integer.parseInt("x"))` 를 넘기면 `method of in class Try<T> cannot be applied to given types … required: Supplier<T>` 로 컴파일이 실패한다(돌려 확인). 앞 문장은 실행 중 예외가 나는 것처럼 읽혔다 | 고침 |
+| `2-summary.md`:181 | 사실 | "감싸지 않으면 `of` 에 들어가기 전에 이미 예외가 난다" → "`of` 는 `Supplier` 만 받으므로 `Try.of(Integer.parseInt("7"))` 처럼 값을 내는 식을 그대로 넘기면 컴파일되지 않고, 식을 `of` 밖에서 먼저 계산해 두면 `of` 에 들어가기 전에 이미 예외가 난다" | 이 구현의 `Try.of(Supplier<T>)` 에 `Try.of(Integer.parseInt("x"))` 를 넘기면 `method of in class Try<T> cannot be applied to given types … required: Supplier<T>` 로 컴파일이 실패한다(돌려 확인). 앞 문장은 실행 중 예외가 나는 것처럼 읽혔다. 출처 대조에서 "값을 내는 식"으로 좁혔다 — 식의 타입이 `Supplier` 이면 `Try.of(식)` 도 컴파일되고 `of` 에 들어가기 전에 예외가 난다(돌려 확인) | 고침 |
 | `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안 | 돌린 결과가 예상과 같았다. 글의 실행 기록이라 그대로 뒀다 | 제안 |
 
 문장 다듬기: 없음.
