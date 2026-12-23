@@ -485,6 +485,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 29-linking-and-loading | 정적/동적 링킹·심볼 해석·PIC·로더 | architecture/09-isa-and-machine-code | `undefined reference to`; `error while loading shared libraries`; alpine(musl)에서 glibc 바이너리 `GLIBC_2.xx not found` | 심볼 테이블(해시), 재배치 | CS:APP 7장 | 권장 | 신규 (연결: `languages/c/syntax/44·45`) |
 | 35-virtualization-hypervisor | 하이퍼바이저·VM·steal time | 01 | noisy neighbor → steal time 증가로 원인 모를 지연 | 섀도/중첩 페이지 테이블 | OSTEP 부록 B [?] | 권장 | 신규 |
 | 28-containers-namespaces-cgroups | namespace·cgroup·이미지 레이어 | 13, 08 | 컨테이너가 호스트 코어 수를 보고 스레드풀 과다; CPU throttling; PID 1 시그널 미전달 | 계층형 cgroup 트리, 유니온 FS | `namespaces(7)` · `cgroups(7)` | 필수 | 신규 |
+| 40-users-permissions-and-capabilities | UID/GID·권한 비트·umask·setuid·sudo·capability·no_new_privs·seccomp·LSM — 장치의 정의(읽는 자리: 21 뒤 · 22 앞) | 01, 04, 21 | root에서 일반 사용자로 바꾼 서비스가 80번 포트에서 `BindException: Permission denied`; 컨테이너에서 `sudo`가 "no new privileges"로 실패; 파일 권한은 맞는데 위쪽 디렉터리의 `x`가 없어 `EACCES` | 비트마스크, 집합 연산(capability 변환식), 첫 일치 규칙 | `credentials(7)` · `capabilities(7)` · `seccomp(2)` · OSTEP 55 | 필수 | 신규 |
 | 31-os-observability-tools | top·vmstat·iostat·strace·perf·/proc, USE 방법론 | 02 | load average를 CPU 사용률로 오해(D 상태 I/O 대기 포함) | 샘플링 프로파일러 | Gregg 『Systems Performance』 2판 2장 [?] | 권장 | 신규 |
 
 ### 5.6 영역 마감
