@@ -879,3 +879,110 @@
 ### 다른 영역에 알릴 것 (묶음 08)
 
 - 없음. (`continueBatchOnError` 와 `JMHSample` 을 `cs/` · `languages/` · `playground/` 에서 찾아보았다 — 앞의 것은 40 에만 있고, 뒤의 것은 38 과 `cs/language/22-ir-and-optimization` 의 정답 한 줄(`JMHSample_10_ConstantFold` 의 이름만 — 바뀐 샘플 코드에 기대지 않는다)에 있다.)
+
+## 묶음 09 (41 ~ 45) — 기준 `b1132c30`
+
+이 다섯 주제에도 `4-study.md` 가 없다 — 주제마다 세 파일을 보았다. 컨테이너에서 돌린 실험(JDK 21 · JDK 25 · PostgreSQL 17 · Redis · promtool)은 다시 돌리지 못해 출력의 합 · 비율 · 풀이를 다시 계산해 대조했다. 43 의 경보 규칙 시뮬레이션만은 글에 규칙과 창 계산식이 다 있어 작은 스크립트로 옮겨 다시 돌렸다(다섯 줄 모두 글의 표와 같다). 받은 원문은 저장소에 싣지 않았다.
+
+### 41-autoscaling
+
+본 것: `2-summary.md` 293줄 · `1-question.md` 19줄 · `3-answer.md` 85줄.
+
+대조한 출처: 쿠버네티스 문서 "Horizontal Pod Autoscaling"(문서 저장소의 `horizontal-pod-autoscale.md` — "control loop that runs intermittently" · `--horizontal-pod-autoscaler-sync-period` · "0.1 by default" · 파드 수준 request 가 없고 request 없는 컨테이너가 있으면 "the autoscaler takes no action for that metric" · "assuming those pods were consuming 100% of the desired value in case of a scale down, and 0% in case of a scale up" · "If the new ratio reverses the scale direction, or is within the tolerance, the controller doesn't take any scaling action" · "the largest of the desired replica counts is chosen" · 일부 지표를 못 읽고 나머지가 축소를 가리키면 "scaling is skipped" · `cpu-initialization-period` "default: 5 minutes" · `initial-readiness-delay` "default: 30 seconds" · "This approximates a rolling maximum" · Default behavior 의 YAML 과 "4 pods or a 100% of the currently running replicas may at most be added every 15 seconds") · "HorizontalPodAutoscaler Walkthrough"(`AbleToScale` · `ScalingActive` · `ScalingLimited`) · SRE Workbook 11장 "Managing Load"("Using autoscaling to scale up is more important and less risky than using it to scale down" · "most autoscaler implementations are intentionally more sensitive to jumps in traffic than to drops" · Handling Unhealthy Machines 의 "autoscaling simply won't occur" 와 "Autoscale using a capacity metric as observed by the load balancer" · Setting Constraints 의 두 사례(CPU 를 헛쓰는 버그 · 막힌 의존성) · "Set a minimum and maximum bound for scaling, making sure that you have enough quota" · Kill Switches · "perform a detailed dependency analysis on your backend services before deploying your autoscaler" · "set your thresholds such that your system autoscales before load shedding kicks in") · kube-state-metrics `main` 의 `docs/metrics/workload/`(`kube_horizontalpodautoscaler_status_desired_replicas` · `kube_deployment_status_replicas_ready` 둘 다 STABLE). 다시 계산: 105 ÷ 70 = 1.5 → ceil(4 × 1.5) = 6 · 75 ÷ 70 = 1.07 · 121,180 ÷ 1,021,050 = 11.9% · 30,180 ÷ 121,180 = 24.9% · 379 ÷ 267 = 1.42 · 357 ÷ 257 = 1.39 · 1,200 ÷ 70 = 17.1 → 18 · 계단 7 → 10 → 15 → 22 는 ceil(n × 100 ÷ 70) 과 같다(5 → 7 은 급증이 창의 한가운데에서 시작돼 평균이 100% 에 못 미친 첫 계산이다 — 글에 시뮬레이터의 전체 코드가 없어 다시 돌리지는 못했다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:65(새 줄) | 질문정답 | 3절에 "줄이는 곳도 구간마다 다르다. 동기화 주기(`--horizontal-pod-autoscaler-sync-period`)와 스케일 업 정책·안정화는 HPA·클러스터 설정으로 줄이고, 스케줄 대기는 여유 노드를 두어 줄인다. 이미지 pull(이미지 크기)·런타임 시작·워밍업·readiness 통과는 애플리케이션과 이미지 쪽에서 줄인다." 를 더함 | 질문 2 가 "어느 구간이 HPA 설정으로, 어느 구간이 애플리케이션으로 줄일 수 있나"를 묻고 정답 2 가 이 갈래를 답하는데, 정리 글에는 구간의 그림만 있고 갈래가 없었다("여유 노드"는 정답에만 있었다) | 고침 |
+| `2-summary.md`:161 | 이해 | "지연이 긴 루프에 큰 이득을 주면 진동한다." → "… 큰 이득(gain — 오차에 곱해 조정량을 정하는 배수)을 주면 진동한다." | 제어의 낱말 "이득"이 풀이 없이 한 번 나온다(읽는 사람은 "이익"으로 읽는다) | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 찾지 못했다(쿠버네티스 문서는 "v1.37 문서, 2026-10-01 열람"으로 못 박아 적었고, 가장 새 판 1.38 의 문서에서도 식 · 기본값 · Default behavior 가 그대로다. `tolerance` 필드의 "v1.33 도입 · v1.37 안정"은 묶음 07 이 33 에서 소스로 확인한 것과 같다). 질문의 글은 고치지 않았다.
+- 알아 둘 것: 정답 파일 끝의 빈 `## 복습 기록` 절은 묶음 08 이 이미 제안으로 적었다(41 · 42 포함) — 다시 세지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 42-cold-start-and-scale-from-zero
+
+본 것: `2-summary.md` 302줄 · `1-question.md` 19줄 · `3-answer.md` 86줄.
+
+대조한 출처: AWS Lambda 문서 "Understanding the Lambda execution environment lifecycle"("In the Init phase, Lambda performs three tasks" · "The Init phase is limited to 10 seconds. If all three tasks do not complete within 10 seconds, Lambda retries the Init phase at the time of the first function invocation with the configured function timeout" · "The 10-second timeout doesn't apply to functions that are using provisioned concurrency, SnapStart, or Lambda Managed Instances … your initialization code can run for up to 15 minutes. The time limit is 130 seconds or the configured function timeout (maximum 900 seconds …), whichever is higher" · `INIT_REPORT Init Duration: … Phase: init Status: timeout` · "If the Init phase is successful, Lambda doesn't emit the INIT_REPORT log unless SnapStart or provisioned concurrency is enabled" · "the first two steps of downloading the code and setting up the environment are frequently referred to as a "cold start". You are charged for this time" · "Cold starts typically occur in under 1% of invocations. The duration of a cold start varies from under 100 ms to over 1 second" · after-restore 훅 "within the timeout limit (10 seconds). Otherwise, you'll get a SnapStartTimeoutException") · "Improving startup performance with Lambda SnapStart"("Firecracker MicroVM snapshot of the memory and disk state" · "Java 11 and later · Python 3.12 and later · .NET 8 and later" · "unique IDs, unique secrets, and entropy that's used to generate pseudorandomness" · "The state of connections … isn't guaranteed") · "Handling uniqueness"(Java 용 scanning tool) · "Understanding Lambda function scaling"("Concurrency = (average requests per second) * (average request duration in seconds)" · 100 req/s × 0.5초 = 50) · "Configuring provisioned concurrency"("incurs additional charges" · "Both of the Application Auto Scaling alarms use the average statistic by default. Functions that experience quick bursts of traffic might not trigger these alarms") · "Monitoring for Lambda SnapStart"(`@initDuration` 을 쓰는 예시 질의) · CloudWatch Logs "Supported logs and discovered fields"(Lambda 줄에 `@initDuration` 이 지금도 없다) · AWS Compute Blog 의 글("by Aakash Bhattacharya and Tian Wen on 07 AUG 2025") · 쿠버네티스 문서 "Images"("By default, the kubelet pulls images serially" · `serializeImagePulls` · `maxParallelImagePulls`) · "Configure Liveness, Readiness and Startup Probes"("a maximum of 5 minutes (30 * 10 = 300s)" · "the container is killed after 300s") · SRE 책 22장 "Slow Startup and Cold Caching"(초기화 · 첫 요청 때의 연결 · "Just-In-Time compilation, hotspot optimization, and deferred class loading") · JEP 483(Release 24 · "It starts in 4.486 seconds on JDK 23 and in 2.604 seconds on JDK 24 when using an AOT cache — also an improvement of 42%" · "All runs must use the same JDK release and be on the same hardware architecture … and operating system" · "A subsequent run may specify extra class-path entries, appended to the training class path" · "Class paths must contain only JAR files" · "All runs must have consistent module options on the command line" · "HotSpot, by default, issues a warning and ignores the cache") · JEP 514 · 515(둘 다 Release 25) · JEP 310(Release 10) · JEP 350(Release 13). 다시 계산: 73.621 ÷ 0.408 = 180 · 93.166 ÷ 0.388 = 240 · 79.3 ÷ 0.39 = 203 · 89.6 − 13.4 = 76 · (538 − 307) ÷ 538 = 43% · 200 × 0.25 = 50 · 80 × 0.25 = 20 · 30 × 2 = 60초.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:219 | 질문정답 | AOT 캐시의 조건에 "명령행의 모듈 옵션도 같아야 한다." 를 더함 | 질문 5 가 "훈련 실행과 운영 실행이 무엇을 맞춰야 하나"를 묻고 정답 5 가 "같은 모듈 옵션"까지 넷을 답하는데 정리 글에는 셋(JDK 릴리스 · 아키텍처와 OS · 클래스패스)만 있었다. JEP 483 "All runs must have consistent module options on the command line" — <https://openjdk.org/jeps/483> | 고침 |
+| `2-summary.md`:147 | 이해 | "새 인스턴스가 필요한 비율 × 준비 시간 = 준비 중인 인스턴스 수다" → "새 인스턴스가 필요해지는 속도(초당 몇 대) × 준비 시간 = …" | Little's Law 의 도착률 자리인데 "비율"로 적혀 몫(ratio)으로 읽힌다. 같은 글 156줄이 "동시성 = 도착률 × 체류 시간"이라 적는다 | 고침 |
+| `2-summary.md`:270 | 이해 | "캐시가 용량 캐시였다(22)" → "캐시가 용량 캐시(비면 예상 부하를 감당하지 못하는 캐시)였다(22)" | "용량 캐시"가 이 글에서 풀이 없이 한 번 나온다. 풀이는 22 의 정리 글 122줄("캐시가 비면 예상 부하를 감당하지 못한다")에서 옮겼다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 찾지 못했다. Lambda 문서는 그 사이 함수를 "Event Function"이라 부르기 시작했지만 글이 옮긴 수치 · 조건은 그대로다. 질문의 글은 고치지 않았다.
+- 알아 둘 것: JEP 483 의 관련 JEP 목록에 "JEP 544: Ahead-of-Time Code Compilation"이 새로 달렸다(글은 483 · 514 · 515 만 다룬다 — 틀린 곳은 없어 더하지 않았다).
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 43-alerting-and-on-call
+
+본 것: `2-summary.md` 311줄 · `1-question.md` 19줄 · `3-answer.md` 79줄.
+
+대조한 출처: SRE 책 6장(표 6-1 의 세 줄 · "one person's symptom is another person's cause … Slow database reads are a symptom for the database SRE" · page 의 네 원칙 "Every time the pager goes off, I should be able to react with a sense of urgency … a few times a day" · "Every page should be actionable" · "If a page merely merits a robotic response, it shouldn't be a page" · "Pages should be about a novel problem or an event that hasn't been seen before" · "only worry about very definite, very imminent causes" · 각주 "Zero-redundancy (N + 0) situations count as imminent" · "When pages occur too frequently, employees second-guess, skim, or even ignore incoming alerts") · SRE 책 11장("Typical values are 5 minutes … and 30 minutes" · "at least 50% of SRE time into engineering: of the remainder, no more than 25% can be spent on-call" · "takes 6 hours. It follows that the maximum number of incidents per day is 2 per 12-hour on-call shift" · "a likely median value of 0" · 단일 사이트 "eight" · "number of daily tickets < 5, paging events per shift < 2" · "Misconfigured monitoring is a common cause of operational overload") · SRE Workbook 5장(표 5-4 "1,000 · 100% · 43 minutes" · 네 기준 · 방법 4 의 규칙 `> 36 * 0.001` 과 표 5-5 "Reset time: 58 minutes is still too long" · "make the short window 1/12 the duration of the long window" · 그림 5-6 의 풀이 · 표 5-8 · 방법 6 의 규칙(ticket 쪽 24h & 2h > 3 포함) · Low-Traffic Services 의 "if a system receives 10 requests per hour, then a single failed request results in an hourly error rate of 10%" 와 선택지 셋) · Prometheus 문서 "Alerting rules" · Alertmanager 문서 "Configuration"(`group_wait` 30s · `group_interval` 5m · `repeat_interval` 4h — 묶음 07 이 받아 둔 것). 다시 돌림: 글의 규칙 S1 · S4 · S6(page · ticket)과 창 계산식을 작은 스크립트로 옮겨 사건 다섯을 9일 구간 · 1분 해상도로 돌렸다 — 감지 · 해제 시각과 추가소모 · 총소모가 글의 표와 모두 같다(23.14% · 23.15% / 3.47% / 8.25% · 8.33% / 32.00% · 33.33% / 0.10%). promtool 실험은 다시 돌리지 못했다(읽어서 대조 — 10분 전면 장애 뒤 1시간 창이 1.44% 아래로 내려가는 때를 계산하면 끝난 뒤 약 59분이고, 글의 시뮬레이션 S4 는 +59m, promtool 은 3h8m 까지다). 30 ÷ 14.4 = 2.08일 · 14.4 × 1 ÷ 720 = 2%.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:58(새 줄) | 질문정답 | SRE 6장의 page 원칙에 "page는 새로운 문제, 곧 전에 본 적 없는 사건에 관한 것이어야 한다." 를 더함 | 질문 1 이 "SRE 6장이 page에 요구하는 성질"을 묻고 정답 1 이 넷("새로운 문제일 것" 포함)을 답하는데 정리 글에는 셋만 있었다. 원문 "Pages should be about a novel problem or an event that hasn't been seen before" — <https://sre.google/sre-book/monitoring-distributed-systems/> | 고침 |
+| `2-summary.md`:162 · `3-answer.md`:63 | 사실 | "Workbook 표 5-5의 "Reset time: 58 minutes"와 같은 값이다." → "…와 같은 값이다(Workbook의 값은 번 36 규칙의 것이라 임계는 다르다)." (정답 7 에도 같은 괄호) | 표 5-5 는 방법 4 의 규칙 `job:slo_errors_per_request:ratio_rate1h{job="myjob"} > 36 * 0.001` 의 장단점 표다. 실험의 1h 단독 규칙은 14.4 라, 같은 조건의 값을 다시 얻은 것처럼 읽히던 것을 한정했다 — <https://sre.google/workbook/alerting-on-slos/> | 고침 |
+| `2-summary.md`:199 | 이해 | "임박한 원인(디스크가 몇 시간 안에 참, N+0 중복도)" → "…(디스크가 몇 시간 안에 참, 여유가 0대인 N+0 상태 — 한 대만 더 빠져도 용량이 모자란다)" | "N+0 중복도"가 풀이 없이 한 번 나온다(영역의 다른 글에도 없다). SRE 6장 각주 "Zero-redundancy (N + 0) situations count as imminent" | 고침 |
+
+- 문장 다듬기: 0줄.
+- 낡음: 찾지 못했다(Prometheus 는 "3.15.0"으로 못 박은 실험이고, `keep_firing_for` 는 이름만 든다 — 묶음 07 이 33 에서 본 해소 조건과 어긋나는 문장이 없다). 질문의 글은 고치지 않았다.
+- 알아 둘 것: Workbook 의 저트래픽 절은 실패 1건을 "1,000x burn rate"라 적는다(10% ÷ 0.1% 는 100 이다). 글은 이 수를 옮기지 않고 "바로 울린다"고만 적어 고칠 것이 없다.
+
+갈래별 수 — 사실 1 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 44-runbooks-and-operational-readiness
+
+본 것: `2-summary.md` 246줄 · `1-question.md` 18줄 · `3-answer.md` 72줄.
+
+대조한 출처: SRE 책 1장("recording the best practices ahead of time in a "playbook" produces roughly a 3x improvement in MTTR as compared to the strategy of "winging it."" · "the practiced on-call engineer armed with a playbook works much better") · SRE 책 32장("The objectives of the Production Readiness Review are as follows: Verify that a service meets accepted standards of production setup and operational readiness, and that service owners are prepared to work with SRE … Improve the reliability of the service in production, and minimize the number and severity of incidents that might be expected" · "Simple PRR Model, which is usually targeted at a service that is already launched" · 운영의 여섯 축 · 체크리스트 예 넷 · Early Engagement · Frameworks and SRE Platform) · SRE 책 부록 E("Monitoring the monitoring" · "How to detect when backends die, and what to do when they die") · SRE 책 15장("A monitoring failure (which usually implies manual incident discovery)") · SRE Workbook 8장("whenever an alert is created, a corresponding playbook entry is usually created" · "Details in playbooks go out of date at the same rate as production environment changes. For daily releases, playbooks might need an update on any given day" · "just one entry for all "RPC Errors High" alerts" · "at least decide with your team what minimal, structured details your playbooks must have, and try to notice when your playbooks have accumulated a lot of information beyond these structured details" · "If your playbooks are a deterministic list of commands … we recommend implementing automation" · "Just like new code, new alerts should be thoroughly and thoughtfully reviewed. Each alert should have a corresponding playbook entry" · 교대 시작 · 끝의 handoff · "After two months, Sara, Mike, and the SRE transfer shadowed … At three months, they became the primary on-call, with the Kirkland SREs as backup … Next, the Nooglers shadowed the more experienced, local SREs") · Alertmanager `template/default.tmpl`(`{{ define "slack.default.text" }}{{ end }}`) · kube-prometheus `manifests/kubernetesControlPlane-prometheusRule.yaml`(경보 63개에 `runbook_url` 63개) · PostgreSQL 10 릴리스 노트("Rename SQL functions, tools, and options that reference "xlog" to "wal"" · "Rename WAL-related functions and views to use lsn instead of location"). 실험(PostgreSQL 17.11 컨테이너)은 다시 돌리지 못했다 — 출력의 세 관찰(링크 없음 1 · 에스컬레이션 절 없음 1 · 실패한 SQL 2)을 출력 줄과 세어 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:112(새 문단) | 질문정답 | 5절의 머리에 "SRE 32장이 적는 PRR의 목표는 둘이다. (1) 서비스가 운영 설정·운영 준비의 기준을 만족하고, 서비스 소유자가 SRE와 함께 일할 준비가 됐는지 확인한다. (2) 운영에서 서비스의 신뢰성을 높이고, 예상되는 사고의 수와 심각도를 줄인다." 를 더함 | 질문 7 이 "PRR의 목표 두 가지"를 묻고 정답 7 이 이 둘을 답하는데, 정리 글에는 근거 목록의 "PRR 목표·단계"라는 말뿐이고 목표가 없었다. 원문은 위 "대조한 출처"의 32장 대목 — <https://sre.google/sre-book/evolving-sre-engagement-model/> | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음 · 이해: 찾지 못했다(PostgreSQL 은 "17.11"로 못 박은 실험이다). 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 45-chaos-and-resilience-testing
+
+본 것: `2-summary.md` 219줄 · `1-question.md` 18줄 · `3-answer.md` 58줄.
+
+대조한 출처: Principles of Chaos Engineering("Last Update: 2019 March" · "the discipline of experimenting on a system in order to build confidence in the system's capability to withstand turbulent conditions in production" · "Chaos verifies that the system does work, rather than trying to validate how it works" · "hardware failures like servers dying, software failures like malformed responses, and non-failure events like a spike in traffic or a scaling event" · 약점의 예 넷 "improper fallback settings … retry storms from improperly tuned timeouts … outages when a downstream dependency receives too much traffic … cascading failures when a single point of failure crashes") · Basiri 외 2016(arXiv 1702.05843 — "Chaos Monkey is only active during normal working hours so that engineers can respond quickly if a service fails due to an instance termination" · "we run Chaos Kong exercises at a cadence of once a month" · "Chaos Kong … simulate the failure of an entire Amazon EC2 region" · FIT · "We use SPS as our primary indicator of the overall health of the system" · "our confidence in the results of past experiments decreases over time") · AWS Well-Architected REL12-BP05 의 두 페이지(아래 표) · SRE 책 15장(Wheel of Misfortune) · kubectl `delete.go`("we convert --grace-period=0 into --grace-period=1. Users may provide --force to bypass this conversion"). 실험(Redis · JDK 컨테이너)은 다시 돌리지 못했다 — 뒤 절반의 합을 다시 더했다(727 · 0 / 721 · 723 — 글과 같다). 떨어진 두 구간의 값 여덟(15 · 44 · 17 · 43 · 27 · 31 · 33 · 24)은 "15~44" 안이다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:41 | 이해 | "*대조군·실험군*: 같은 조건에서 장애를 넣은 쪽과 넣지 않은 쪽." → "…장애를 넣지 않은 쪽(대조군)과 넣은 쪽(실험군)." | 낱말의 차례(대조군 · 실험군)와 풀이의 차례(넣은 쪽 · 넣지 않은 쪽)가 엇갈려, 차례대로 읽으면 대조군이 장애를 넣은 쪽이 된다. 같은 글 68줄이 "대조군: `redis-a`(장애 없음). 실험군: `redis-b`"라 적는다 | 고침 |
+| `2-summary.md`:216 | 낡음 | REL12-BP05 의 근거 줄에 "이 백서 쪽 페이지에는 지금 "This whitepaper is for historical reference only"라는 안내가 붙어 있고, 같은 항목의 새 글은 Well-Architected Framework 쪽에 있다(안티패턴 둘은 새 글에도 그대로 있다) <https://docs.aws.amazon.com/wellarchitected/latest/framework/rel12-bp05.html>" 를 더함 | 글이 건 Reliability Pillar 쪽 주소는 아직 열리지만 머리에 "This whitepaper is for historical reference only and will be deprecated in the future. All updated guidance and best practices now live in the Well-Architected Framework whitepaper."가 붙었다. Framework 쪽 글의 안티패턴 "Teams document recovery procedures but never exercise them" · "Exercises exclude business decision-makers and involve only technical staff"는 글이 옮긴 둘과 같은 뜻이다. 게임 데이의 뜻풀이("a simulated failure in a production-like environment, using the same people and procedures")도 글과 어긋나지 않는다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 질문정답: 찾지 못했다. 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 09 의 합
+
+- 읽은 줄: 1,844줄(다섯 주제 × 세 파일).
+- 고친 것: 사실 1 · 질문정답 4 · 낡음 1 · 이해 5 · 문장 0줄. 제안 0 · 확인하지 못함 0. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 43 의 한 줄만 고쳤고 나머지는 모두 `2-summary.md` 다.
+- 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과 · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
+- 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(10 · 10 · 10 · 9 · 9)와 파일 목록이 그대로다.
+
+### 다음 묶음이 알아야 할 것 (묶음 09 뒤)
+
+- 이 묶음도 틀린 수치는 없었다. 찾은 것은 **정답에만 있는 답**(넷 — "두 가지" · "네 성질"처럼 수를 세어 묻는 질문은 정리 글에서 그 수만큼 찾아 본다)과 **풀이 없이 한 번 나오는 낱말**(이득 · 용량 캐시 · N+0)이다.
+- "외부 문서의 값과 같다"는 문장은 그 값이 나온 조건(규칙의 임계 · 창)까지 원문에서 본다 — 43 의 58분은 값은 같고 임계가 달랐다.
+- 규칙과 계산식이 글에 다 있는 시뮬레이션은 작은 스크립트로 옮겨 다시 돌릴 수 있다(43 의 표는 그렇게 대조했다). 전체 코드가 없는 것(41 의 HPA 시뮬레이터)은 계단 · 비율만 다시 계산한다.
+- AWS Well-Architected 의 `reliability-pillar/` 주소는 "historical reference only" 안내가 붙었다. 새 글은 `framework/` 아래에 있고 주소의 꼴이 다르다(`rel12-bp05.html` — 목차 `toc-contents.json` 에서 찾는다). 46-disaster-recovery 가 같은 백서를 걸었으면 같이 본다.
+- `docs.aws.amazon.com` · `sre.google` · `openjdk.org` · `principlesofchaos.org` · `arxiv.org` 는 `curl` 로 열린다. Lambda 문서는 함수를 "Event Function"이라 부르기 시작했다(글의 낱말을 고칠 일은 아니다).
+
+### 다른 영역에 알릴 것 (묶음 09)
+
+- 없음. (`wellarchitected/latest/reliability-pillar` 주소를 `cs/` · `playground/` · `languages/` · `history/` 에서 찾아보았다 — reliability 의 45 에만 있다.)
