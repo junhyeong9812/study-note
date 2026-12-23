@@ -125,7 +125,7 @@ HashSet  | n=10,000      1.61 ms | n=20,000      3.54 ms (x2.2) | n=40,000      
   - 이중 루프는 두 배마다 2.7~5.0배, 큰 n(4만 → 8만)에서는 두 번 다 4.0~4.1배였다. O(n²)의 "두 배에 네 배"가 보인다.
   - `HashSet`과 정렬은 두 배마다 1.7~2.5배였다. 이 크기·이 측정으로는 O(n)과 O(n log n)을 구분할 수 없었다. log n의 차이(log 2만 대 log 4만)는 1.07배 정도라 측정 잡음에 묻힌다(해석).
   - 작은 n의 비율(2.7배, 5.0배)이 흔들렸다. 진단에는 큰 n 쪽 비율을 쓰고, 여러 번 잰다.
-- 진단 함의: 두 배 실험은 **제곱 이상과 그 아래**를 가르는 싼 첫 진단이다. 측정한 범위 안의 비율이라 점근 복잡도를 확정하지는 않는다 — 확정은 코드의 연산 수 분석으로 한다. n log n과 n을 가르려면 크기 범위를 훨씬 넓혀야 한다. 정밀 측정은 JMH([reliability/38-microbenchmarking](../../reliability/38-microbenchmarking/2-summary.md)).
+- 진단에 주는 뜻: 두 배 실험은 **제곱 이상과 그 아래**를 가르는 싼 첫 진단이다. 측정한 범위 안의 비율이라 점근 복잡도를 확정하지는 않는다 — 확정은 코드의 연산 수 분석으로 한다. n log n과 n을 가르려면 크기 범위를 훨씬 넓혀야 한다. 정밀 측정은 JMH([reliability/38-microbenchmarking](../../reliability/38-microbenchmarking/2-summary.md)).
 
 ### 2. 정렬 계약 예외 — `Comparison method violates its general contract!`
 
@@ -210,13 +210,13 @@ HashSet  | n=10,000      1.61 ms | n=20,000      3.54 ms (x2.2) | n=40,000      
      ├─ 그 키만 응답 없음, 덤프가 같은 search 줄 ─────────────────────▶ 구간이 안 줄어듦(hi = mid 섞임)  binary-search 2
      ├─ 원소 약 10억(2^30) 넘는 배열에서만 음수 인덱스 예외 ──────────────▶ (lo + hi) / 2 오버플로       binary-search 1 · algorithm-basics 3
      ├─ 있는 값인데 "없음", 예외 없음 ───────────────────────────────▶ 정렬 전제 깨짐               binary-search 3 · algorithm-basics 4
-     ├─ 매개변수 탐색이 반례에서만 다른 답 ───────────────────────────────▶ 판정이 단조가 아님           parametric-search 1·2
+     ├─ 매개변수 탐색이 반례에서만 다른 답 ───────────────────────────────▶ 판정이 단조가 아님(1) · 답이 범위 밖(2)  parametric-search 1·2
      └─ 이진 탐색이 아닌데 비슷하게 멈춤 ─────────────────────────────────▶ 펜윅 0 인덱스·부분집합 순회   data-structure fenwick-tree 1 · bit-manipulation 2
 ```
 
 | 보이는 것 (메시지·수치·도구 판) | 흔한 원인 | 첫 진단 | leaf |
 |---|---|---|---|
-| CPU 한 코어 100%, 덤프 여러 장이 같은 `search` 프레임·같은 줄 | 닫힌 판(`lo <= hi`)에 `hi = mid`, 또는 `lo = mid` — 구간 2칸에서 제자리 | 판(닫힌/반열린)과 갱신식이 한 판으로 맞나 | [binary-search 2](../06-binary-search/2-summary.md) |
+| CPU 한 코어 100%, 덤프 여러 장이 같은 `search` 프레임·같은 줄 | 닫힌 판(`lo <= hi`)에 `hi = mid`(`lo == hi`인 1칸에서 제자리), 또는 `lo = mid`(구간 2칸 이하에서 제자리) | 판(닫힌/반열린)과 갱신식이 한 판으로 맞나 | [binary-search 2](../06-binary-search/2-summary.md) |
 | `ArrayIndexOutOfBoundsException: Index -1073741824 out of bounds for length 1073741825`(가상 배열 실험, OpenJDK 21.0.12) | `(low + high)`가 `int` 최대를 넘어 음수 | n이 2^30 근처 이상인가, 중간값 계산식 | [binary-search 1](../06-binary-search/2-summary.md) · [43-alg-incidents](../43-alg-incidents/2-summary.md) 사건 1 |
 | `Arrays.binarySearch`가 음수(없음), 선형으로 훑으면 있음 | 정렬 안 됨, 정렬·탐색 비교자 다름 | 디버그 빌드에서 `isSorted` | [binary-search 3](../06-binary-search/2-summary.md) · [algorithm-basics 4](../01-algorithm-basics/2-summary.md) |
 | 펜윅 `add` 한 번이 끝나지 않음(테스트 30초 제한) | 1-base 구조에 0 인덱스 — `0 & -0 == 0` | 진입점에서 `+1` 했나 | [data-structure/17-fenwick-tree](../../data-structure/17-fenwick-tree/2-summary.md) 장애 1 |

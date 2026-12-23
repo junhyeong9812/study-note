@@ -253,7 +253,7 @@ add 30,000,000번: 평균 119.1 ns/회 (nanoTime 오버헤드 포함)
 - 현상: 평소 빠르던 해시 조회·퀵 정렬이 특정 입력에서 급격히 느려진다.
 - 보이는 형태: 특정 요청(많은 키를 가진 JSON, 이미 정렬된 대량 데이터)에서만 CPU 급증.
 - 원인: 평균 경우 분석은 입력 분포를 가정한다. 해시 충돌을 노린 키(HashDoS, 28C3 Klink–Wälde 2011)나 고정 피벗 퀵 정렬의 정렬된 입력은 그 가정 밖이다.
-- 대처: 최악이 보장된 구조(`TreeMap`; 트리화된 `HashMap` 버킷 — JEP 180, 단 OpenJDK 21 소스 주석대로 키의 해시가 서로 다르거나 `Comparable`일 때만 O(log n)이고, 해시가 같고 비교도 못 하면(`compareTo`가 0인 경우 포함) 여전히 선형 탐색), 무작위화(무작위 피벗, 키 해시 시드)를 쓴다. 상세는 [12-hash-functions](../12-hash-functions/2-summary.md) · [39-randomized-algorithms](../39-randomized-algorithms/2-summary.md) · [03-quick-sort](../03-quick-sort/2-summary.md).
+- 대처: 최악이 보장된 구조(`TreeMap`, 트리화된 `HashMap` 버킷 — JEP 180)나 무작위화(무작위 피벗, 키 해시 시드)를 쓴다. 단 트리화된 버킷은 OpenJDK 21 소스 주석대로 키의 해시가 서로 다르거나 `Comparable`일 때만 O(log n)이다. 해시가 같고 비교도 못 하면(`compareTo`가 0인 경우 포함) 여전히 선형 탐색이다. 상세는 [12-hash-functions](../12-hash-functions/2-summary.md) · [39-randomized-algorithms](../39-randomized-algorithms/2-summary.md) · [03-quick-sort](../03-quick-sort/2-summary.md).
 
 ### 4. 측정을 잘못 읽음 — 워밍업 없는 비교, 작은 n 외삽
 
