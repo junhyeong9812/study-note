@@ -89,7 +89,7 @@
   11-01 ────────────────────────── 25h  01:00~01:59 가 두 번 있다(DST 끝)
 ```
 
-- *DST(일광 절약 시간, 서머타임)*: 여름에 시계를 당기는 제도. 1시간 DST면 시작하는 날은 23시간, 끝나는 날은 25시간이다.
+- *DST(일광 절약 시간, 서머타임)*: 여름에 시계를 앞당기는 제도. 1시간 DST면 시작하는 날은 23시간, 끝나는 날은 25시간이다.
   - 예외도 있다. Australia/Lord_Howe는 30분 DST라 2026-04-05가 24시간 30분, 2026-10-04가 23시간 30분이다. Pacific/Apia는 2011-12-30이 통째로 없다(실측 — 관련 주제·근거의 실험 목록 재현 메모).
 - 그래서 "하루 뒤"에는 두 뜻이 있다.
   - 달력 기준 하루(`Period.ofDays(1)`): 같은 현지 시각의 다음 날.
@@ -166,6 +166,7 @@ long once = BigDecimal.valueOf(sum).multiply(rate).setScale(0, RoundingMode.HALF
 | 생일·만기일 | `LocalDate` | `date` | `"1990-05-10"` |
 | 무게·거리 | `Quantity(BigDecimal, Unit)` | `numeric` + 단위 열(또는 열 이름에 단위 고정) | 값 + 단위 |
 
+- 회의 시작(미래 일정)을 결제 시각처럼 `Instant` 하나로만 두면, 회의 전에 그 지역의 시간대 규칙이 바뀌었을 때 처음 뜻한 현지 시각(예: 09:00)을 되살릴 수 없다. 그래서 현지 시각 + tz ID를 원본으로 둔다(13번 노트 실험 A에서 1시간 어긋났다).
 - 표의 선택은 출발점이다. 시간 쪽 근거는 13번, 금액 쪽 근거는 14번, DB 타입 쪽은 [database/27-temporal-types-and-session-timezone](../../database/27-temporal-types-and-session-timezone/2-summary.md)에 있다.
 
 ### 2. 값 객체로 감싼다 — 쉬운 예

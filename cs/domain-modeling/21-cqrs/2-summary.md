@@ -91,7 +91,7 @@ long place(Connection c, long id, ..., boolean lockAppend, int sleepMs) {
 [구멍 실험 lockAppend=true] orders 1000, events 1000, view 1000, 뷰에 영영 없는 주문 0
 ```
 
-- 직렬화 없이: 1,000건 중 25건이 뷰에 **영영** 없었다. 작성이 끝난 뒤 프로젝터를 더 돌려도 회복되지 않았다. 집필 3회 + 사실 점검 재실행 3회에서 14~25건(실행마다 다르다). 직렬화한 판은 6회 모두 0건.
+- 직렬화 없이: 1,000건 중 25건이 뷰에 **영영** 없었다. 작성이 끝난 뒤 프로젝터를 더 돌려도 회복되지 않았다. 집필 3회 + 재실행 3회에서 14~25건(실행마다 다르다). 직렬화한 판은 6회 모두 0건.
 - 왜:
 
 ```text
@@ -158,8 +158,8 @@ long place(Connection c, long id, ..., boolean lockAppend, int sleepMs) {
 ## 쓰이는 자료구조·알고리즘
 
 - **폴드(fold)** — 프로젝션 = 이벤트 목록을 누적 함수로 접기. 재구축 = 처음부터 다시 접기.
-- **append-only 로그 + 체크포인트** — 이벤트 테이블과 "어디까지 읽었나" 위치. 위치가 단조 증가한다는 가정이 시퀀스 구멍에서 깨진다(실험). [distributed/17-queues-logs-and-delivery-semantics](../../distributed/17-queues-logs-and-delivery-semantics/2-summary.md)
-- **집합 차(EXCEPT)·대조 조인** — 라이브 뷰 vs 재구축 뷰, 뷰 vs 쓰기 모델. PostgreSQL 17.11에서 `EXCEPT`는 조인이 아니라 집합 연산 노드 `HashSetOp Except`(해시를 못 쓰면 정렬 + `SetOp`)로 실행됐고, 같은 대조를 `NOT EXISTS`로 쓰면 `Hash Anti Join`(해시 반조인)이 나왔다(1만 행 표 두 개 EXPLAIN, 2026-10-03). [database/11-join-algorithms](../../database/11-join-algorithms/2-summary.md)
+- **append-only 로그 + 체크포인트** — 이벤트 테이블과 "어디까지 읽었나" 위치. "위치보다 작은 seq는 모두 이미 읽었다"는 가정이 시퀀스 구멍에서 깨진다(실험 — 위치 자체는 계속 커지기만 했다). [distributed/17-queues-logs-and-delivery-semantics](../../distributed/17-queues-logs-and-delivery-semantics/2-summary.md)
+- **집합 차(EXCEPT)·대조 조인** — 라이브 뷰 vs 재구축 뷰, 뷰 vs 쓰기 모델. PostgreSQL 17.11에서 `EXCEPT`는 조인이 아니라 집합 연산 노드 `HashSetOp Except`(해시를 못 쓰면 정렬 + `SetOp`)로 실행됐고, 같은 대조를 `NOT EXISTS`로 쓰면 `Hash Anti Join`(해시 안티 조인 — 짝이 없는 행만 남기는 조인)이 나왔다(1만 행 표 두 개 EXPLAIN, 2026-10-03). [database/11-join-algorithms](../../database/11-join-algorithms/2-summary.md)
 - **비정규화 테이블·인덱스** — 조회 모양 그대로 미리 만든 표. [database/03-normalization](../../database/03-normalization/2-summary.md)
 - **단조 위치 비교(토큰)** — read-your-writes. 체크포인트 ≥ 토큰.
 
@@ -279,7 +279,7 @@ EXCEPT SELECT order_id, customer, amount, status FROM order_view;
   - Evans, 『DDD Reference』 2015 감사의 글 — CQRS·이벤트 소싱을 Greg Young·Udi Dahan의 공으로 든다(원문 확인)
   - PostgreSQL 17 문서 9.17 Sequence Manipulation Functions(`nextval` 값은 중단돼도 재사용 안 됨 → 구멍) · 9.28.10 Advisory Lock Functions(`pg_advisory_xact_lock`)
 - 실험 목록
-  - 동시 작성자 4 + 폴링 프로젝터의 시퀀스 구멍 누락(직렬화 유무): PostgreSQL 17.11 + JDK 21 + pgjdbc 42.7.4, 일회용 컨테이너, 집필 3회 + 사실 점검 재실행 3회(14~25건 / 0건)
+  - 동시 작성자 4 + 폴링 프로젝터의 시퀀스 구멍 누락(직렬화 유무): PostgreSQL 17.11 + JDK 21 + pgjdbc 42.7.4, 일회용 컨테이너, 집필 3회 + 재실행 3회(14~25건 / 0건)
   - read-your-writes 토큰 대기 100회: 같은 환경
   - 프로젝터 버그 → 재구축 → EXCEPT 대조: 같은 환경
   - `EXCEPT` vs `NOT EXISTS` 실행 계획(1만 행 표 두 개 EXPLAIN): PostgreSQL 17.11 일회용 컨테이너 — `HashSetOp Except` / `Hash Anti Join`

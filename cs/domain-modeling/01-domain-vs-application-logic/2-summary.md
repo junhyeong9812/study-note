@@ -222,7 +222,7 @@ public class CancelAuthorizationService {
 
 ### 5. 경계를 기계로 지킨다
 
-- `domain` 패키지가 `org.springframework`·`jakarta.persistence`를 import하지 않는지, 서비스 밖에서 상태 setter를 부르지 않는지 ArchUnit 같은 아키텍처 테스트로 막는다. 방법은 [software-design/38](../../software-design/38-layered-hexagonal-clean/2-summary.md) 「실험 B」.
+- `domain` 패키지가 `org.springframework`·`jakarta.persistence`를 import하지 않는지, `domain` 패키지 밖에서 상태 setter를 부르지 않는지 ArchUnit 같은 아키텍처 테스트로 막는다. 방법은 [software-design/38](../../software-design/38-layered-hexagonal-clean/2-summary.md) 「실험 B」.
 
 ## 장애 시나리오와 대처
 

@@ -22,7 +22,7 @@
 똑같은 구조다.\
 **업무에서 일어나는 일(도메인 이벤트)을 여러 사람이 함께 벽에 시간 순서로 붙이고, 빈틈과 충돌을 찾는다.** 이것이 이벤트 스토밍이다.
 
-- *이벤트 스토밍(EventStorming)*: 복잡한 업무 도메인을 협업으로 탐색하는 유연한 워크숍 형식(eventstorming.com). Alberto Brandolini가 2013년 블로그 글 "Introducing Event Storming"(2013-11-18)으로 소개했다. 같은 글에 따르면 전신은 2012년 Italian Agile Day에서 발표한 "Event-Based modelling workshop"이고, 2013년 여름 직전에 지금 이름을 붙였다.
+- *이벤트 스토밍(EventStorming)*: 복잡한 업무 도메인을 협업으로 탐색하는 유연한 워크숍 형식(eventstorming.com). Alberto Brandolini가 2013년 블로그 글 "Introducing Event Storming"(2013-11-18)으로 소개했다. 같은 글에 따르면 전신은 2012년 Italian Agile Day에서 발표한 "Event-Based modelling workshop"이고, 2013년 여름에 널리 퍼지기 직전에 지금 이름을 붙였다.
 - *도메인 이벤트*: 도메인에서 일어난 의미 있는 일(Brandolini 2013). 도메인 전문가에게 의미가 있어야 한다. 과거형 동사로 쓴다(DDD Crew 용어집, 예: "Order Placed"). 코드에서의 도메인 이벤트는 [09-domain-events](../09-domain-events/2-summary.md).
 
 실무 예:

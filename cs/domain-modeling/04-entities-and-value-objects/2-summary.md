@@ -74,7 +74,7 @@
   - **동등성**: 속성 기반 `equals`/`hashCode` → 컬렉션·캐시 키·중복 제거가 의도대로 된다.
   - **불변성**: 공유해도 한쪽 수정이 다른 쪽으로 새지 않는다. 불변 규칙 자체는 [software-design/19](../../software-design/19-immutability-and-value-objects/2-summary.md)에서 다룬다.
   - **자기 검증**: 생성할 때 불변식을 검사한다(음수 금액 금지, 통화 필수). 만들어졌다면 유효하다.
-  - **연산을 담는다**: `Money.plus`가 통화 일치를 검사한다. 원시값 `long`은 이 자리를 갖지 못한다.
+  - **연산을 담는다**: `Money.plus`가 통화 일치를 검사한다. 원시값 `long`에는 이런 검사를 둘 자리가 없다.
 - *원시값 집착(primitive obsession)*: 금액을 `long`, 이메일을 `String`처럼 원시 타입으로 들고 다니는 것. 단위·통화·형식 규칙이 타입에 없어 호출하는 곳마다 다시 검사해야 한다. 타입으로 막는 방법은 [software-design/24](../../software-design/24-types-as-invariants/2-summary.md).
 
 ### 실험 A·B: equals 없는 값, 통화 없는 금액
@@ -125,7 +125,7 @@ Money.plus → IllegalArgumentException: 통화 불일치: KRW + USD
   - 한 세션 안에서는 같은 DB 행을 여러 번 `find`해도 **같은 인스턴스**를 돌려준다(영속 식별성 = Java 식별성).
   - "절대적인 경우"는 하나라고 적는다: 식별자로 쓰는 클래스(복합 키 등)는 id 값 기반 `equals`/`hashCode`를 구현해야 한다.
   - 이 경우와 이어서 다루는 몇 가지 경우 밖에서는 구현하지 않는 것도 고려하라고 한다. 세션 밖(transient·detached)에서 Java 컬렉션에 넣는다면 구현을 고려하라고 한다.
-  - **생성 ID 기반 `equals`/`hashCode`는 `Set`에서 깨진다.** ID가 저장할 때 채워지면서 hash가 바뀌기 때문이다. 대안으로 natural-id(업무 키) 기반, 또는 "hashCode는 상수, equals는 비일시(non-transient) 엔티티끼리만 id 비교"를 제시한다.
+  - **생성 ID 기반 `equals`/`hashCode`는 `Set`에서 깨진다.** ID가 저장할 때 채워지면서 hash가 바뀌기 때문이다. 대안으로 natural-id(업무 키) 기반, 또는 "hashCode는 상수, equals는 비일시(non-transient) 엔티티끼리만 id 비교"를 제시한다. 가이드는 natural-id 쪽이 가장 좋다("best")고 적되, 유일성을 보장하는 것이 엔티티 식별자뿐일 때가 있다고 덧붙인다 — 업무 키가 있어야 쓸 수 있는 방법이다.
 - Jakarta Persistence 3.1 §2.6: 임베디드 객체는 소유 엔티티에 엄격히 속하고, 엔티티 사이에 공유할 수 없다. **공유를 시도한 결과는 정의되지 않는다(undefined semantics).**
 
 ### 실험 C·D: Hibernate 6.6에서 엔티티 equals와 공유된 임베더블
@@ -297,7 +297,7 @@ assertTrue(set.contains(book));
 - 값 객체는 불변·속성 기반 동등성·자기 검증·연산을 함께 갖는다. `equals`가 없으면 컬렉션이 조용히 중복을 받아들인다.
 - 금액을 `long`으로 들고 다니면 통화를 섞는 순간을 막을 자리가 없다.
 - 엔티티 `equals`는 식별자가 언제 생기는지에 달려 있다. DB가 저장할 때 id를 채우면, id 기반 hash는 `Set` 안에서 바뀐다(Hibernate 6.6 가이드·실험).
-- JPA 임베더블은 엔티티끼리 공유하지 않는다. 불변으로 두면 공유해도 교체만 가능해 새지 않는다.
+- JPA 임베더블은 엔티티끼리 공유하지 않는다. 불변으로 두면 공유해도 바꾸는 길이 교체뿐이라, 한쪽의 변경이 다른 쪽으로 새지 않는다.
 
 ## 관련 주제·근거
 

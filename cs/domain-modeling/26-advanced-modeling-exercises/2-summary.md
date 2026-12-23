@@ -169,6 +169,8 @@
 
 **4단계 — 재생·재시도·대사**
 
+2단계 뒤에 두는 까닭: 재생·대사는 "어느 시각 기준으로 줄 세우나"(16), "마감 뒤에 온 기록을 어디에 넣나"(15)를 전제로 한다. 2단계에서 두 시각·기준 시점을 먼저 익혀 두면 이 단계의 줄 세우기·귀속 규칙이 같은 물음의 연장으로 보인다.
+
 | 편 | 요지 | 연습 포인트 |
 |---|---|---|
 | [14](../advanced/14-mileage-expiry/1-question.md) | 마일리지 소멸 | 적립분 목록, 사건 재생, 취소 시 되돌릴 곳 |
@@ -220,7 +222,7 @@
 ### 4. 개발 자료로만 검증한다 — 규칙이 배포 뒤에 처음 돈다
 
 - 현상: 유예·늦은 거래·취소 규칙이 운영에서 처음 실행된다.
-- 보이는 형태: 개발 환경(지연 0%, 취소 없음, 같은 소멸 기간)에서 규칙 갈래가 통째로 안 돌거나 조합이 전부 같은 답을 낸다(13 유예 0일, 14 소멸 기간이 모두 같은 자료, 15 지연 없는 자료, 16 지연 0%, 20 순서대로 + 금액 안 고침).
+- 보이는 형태: 개발 환경(지연 0%, 취소 없음, 같은 소멸 기간)에서 규칙 갈래가 통째로 안 돌거나 조합이 전부 같은 답을 낸다(13 유예에 들어간 날이 0일, 14 소멸 기간이 모두 같은 자료, 15 지연 없는 자료, 16 지연 0%, 20 순서대로 + 금액 안 고침).
 - 원인: 갈림을 만드는 입력이 테스트 자료에 없었다.
 - 대처: 측정용 자료에 지연·취소·경계 시각을 분포로 넣는다. "조합이 전부 같은 답"이면 자료부터 의심한다.
 
@@ -245,7 +247,7 @@
 - 선행: [21-cqrs](../21-cqrs/2-summary.md) · [15-basic-modeling-exercises](../15-basic-modeling-exercises/2-summary.md) — 커리큘럼상 이 트랙의 선행
 - 개념 leaf(위 문제 → 개념 표에서 편별로 연결): [03](../03-ubiquitous-language/2-summary.md) · [04](../04-entities-and-value-objects/2-summary.md) · [05](../05-aggregates-and-invariants/2-summary.md) · [06](../06-anemic-vs-rich-model/2-summary.md) · [08](../08-domain-services-and-policies/2-summary.md) · [09](../09-domain-events/2-summary.md) · [11](../11-state-machines-in-domain/2-summary.md) · [12](../12-time-money-and-units/2-summary.md) · [13](../13-instant-vs-local-time-and-tz-rules/2-summary.md) · [14](../14-money-arithmetic-rounding-allocation/2-summary.md)
 - 추적성 단원(13.3b)과 가장 가까운 편: 08·16·19·25 → [22](../22-decision-log-and-provenance/2-summary.md) · 09·10·30 → [23](../23-versioned-rules-and-effective-dating/2-summary.md) · 14·16 → [24](../24-double-entry-ledger/2-summary.md) · 15·17·18 → [25](../25-reconciliation/2-summary.md)
-- 다른 영역: [reliability/11-rate-limiter](../../reliability/11-rate-limiter/2-summary.md)(21) · [reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md)(16·17) · [database/50-temporal-and-bitemporal-tables](../../database/50-temporal-and-bitemporal-tables/2-summary.md)(10) · [distributed/22-event-sourcing](../../distributed/22-event-sourcing/2-summary.md)(14·16·20) · [api-design/06-refund](../../api-design/27-case-refund/2-summary.md)(04)
+- 다른 영역: [reliability/11-rate-limiter](../../reliability/11-rate-limiter/2-summary.md)(21) · [reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md)(16·17) · [database/50-temporal-and-bitemporal-tables](../../database/50-temporal-and-bitemporal-tables/2-summary.md)(10) · [distributed/22-event-sourcing](../../distributed/22-event-sourcing/2-summary.md)(14·16·20) · [api-design/27-case-refund](../../api-design/27-case-refund/2-summary.md)(04)
 - 후속: [27-dm-symptom-index](../27-dm-symptom-index/2-summary.md) · 컬렉션 [advanced/](../advanced/) · [advanced/index.md](../advanced/index.md) · 영역 표 [curriculum.md](../curriculum.md)
 
 ### 근거

@@ -26,7 +26,7 @@
 실무 예:
 - PG 거래 파일 vs 주문·결제 원장(일 단위).
 - 은행 입금 내역 vs 판매자 지급 원장 — 파트너가 보낸 입금 줄을 우리 판매 기록에 붙인다([advanced/18-settlement-match](../advanced/18-settlement-match/2-summary.md)).
-- Stripe는 "Payout reconciliation" 보고서로 은행에 들어온 지급 한 건을 그 지급에 묶인 거래 묶음과 맞추게 한다(Stripe Docs — 자동 지급(automatic payouts)을 켠 계정용이고, 수동 지급이면 Balance 보고서를 쓰라고 안내한다).
+- Stripe는 "Payout reconciliation" 보고서로 은행에 들어온 지급 한 건을 그 지급에 들어 있는 거래 묶음과 맞추게 한다(Stripe Docs — 자동 지급(automatic payouts)을 켠 계정용이고, 수동 지급이면 Balance 보고서를 쓰라고 안내한다).
 
 ## 동작·원리
 
@@ -269,7 +269,7 @@ PaymentStatus approve(Order order) {
 ```
 
 - 조회 API는 빠르지만 그 호출도 타임아웃날 수 있다. 대사는 늦지만 외부 장부 전체를 본다. 둘은 대체가 아니라 단계다.
-- 멱등키로 재시도하는 길도 있다. 다만 키 보존 기간이 유한하다 — Stripe 문서는 키를 최소 24시간 뒤 정리할 수 있고, 정리된 뒤 같은 키를 쓰면 새 요청으로 처리한다고 적는다. 키가 정리된 뒤의 재시도는 대사로 넘긴다([reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md)).
+- 멱등키로 재시도하는 길도 있다. 다만 키 보존 기간이 유한하다 — Stripe 문서는 API v1에서 만든 지 24시간 이상 된 키를 자동으로 지우고, 지워진 뒤 같은 키를 쓰면 새 요청으로 처리한다고 적는다. 키가 지워진 뒤의 재시도는 대사로 넘긴다([reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md)).
 
 ### 3. 진단 쿼리
 
@@ -339,7 +339,7 @@ SELECT run_date, result, count(*) FROM recon_break GROUP BY 1, 2 ORDER BY 1, 2;
 ### 근거
 
 - Stripe Docs, "Payout reconciliation report" — https://docs.stripe.com/reports/payout-reconciliation (지급 한 건과 거래 묶음을 맞춤, Dashboard 보고서는 하루 단위, 보고서 데이터는 별도 처리 일정) · 열 설명 https://docs.stripe.com/reports/report-types/payout-reconciliation ("Dates in the requested timezone, or UTC if not provided")
-- Stripe API Reference, "Idempotent requests" — https://docs.stripe.com/api/idempotent_requests (첫 결과 저장·같은 키는 같은 결과, 키는 최소 24시간 뒤 정리 가능)
+- Stripe API Reference, "Idempotent requests" — https://docs.stripe.com/api/idempotent_requests (첫 결과 저장·같은 키는 같은 결과, API v1은 24시간 이상 된 키를 자동으로 지움)
 - 토스페이먼츠 API 레퍼런스 — https://docs.tosspayments.com/reference (`GET /v1/payments/orders/{orderId}` 주문 ID로 결제 조회, `GET /v1/settlements`의 `dateType` = `soldDate`/`paidOutDate`)
 - PostgreSQL 17 문서 — 7.2.1.1 Joined Tables(FULL OUTER JOIN), 7.4 Combining Queries("duplicates are eliminated unless EXCEPT ALL is used") https://www.postgresql.org/docs/17/queries-union.html
 - 결제사별 정산 파일 형식·지연 시간은 계약·상품마다 다르다 [?] — 이 노트는 위 공개 문서로 확인한 범위만 적었다.
