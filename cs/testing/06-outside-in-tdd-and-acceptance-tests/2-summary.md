@@ -306,7 +306,7 @@ grep -rnE 'boolean [a-zA-Z]+\(' src/test/java --include='*Driver.java'
 - 문헌
   - Freeman·Pryce, 『Growing Object-Oriented Software, Guided by Tests』(Addison-Wesley 2009) — 1장 "The Bigger Picture"·"Levels of Testing", 2장 "Test-Driven Development with Objects"(Support for TDD with Mock Objects 절), 4장 "Kick-Starting the Test-Driven Cycle"(First, Test a Walking Skeleton · Expose Uncertainty Early), 5장 "Maintaining the Test-Driven Cycle"(Start Each Feature with an Acceptance Test · Separate Tests That Measure Progress from Those That Catch Regressions), 6장 "Internals vs Peers", 8장 "Only Mock Types That You Own", 10장 "The Walking Skeleton" — 목차 <https://growing-object-oriented-software.com/toc.html>
   - Dan North, "Introducing BDD" — Better Software 2006년 3월호 첫 게재(블로그 게시 2006-09-20), Given-When-Then 틀, "Acceptance criteria should be executable" <https://dannorth.net/blog/introducing-bdd/>
-- 실험 목록(코드는 scratchpad `ts/03/outside`, 개선 드라이버는 `ts/03/outside2`, 조립 실수 원본은 `outside/App.java.buggy.txt`)
+- 실험 목록(실험 코드는 이 저장소에 싣지 않았다)
   - `maven:3.9-eclipse-temurin-21` 이미지(Maven 3.9.16, JDK 21.0.11), `--cpus=2 -m 1g`, JUnit 5.13.4 · Mockito 5.24.0 · AssertJ 3.27.3, HTTP 서버는 127.0.0.1 임의 포트(컨테이너 안)
   - A: Composition Root에서 저장소를 두 개 만든 조립 실수 — 단위 4개 초록, 인수 테스트(Raw·DSL) 각 1개 실패, 고친 뒤 10개 통과
   - B: 서버 경로 변경 — 경로 리터럴 Raw 본문 5곳 vs 드라이버 2곳, 첫 DSL 드라이버의 거짓 통과(3개 중 2개만 실패), 개선 드라이버는 3개 모두 실패하며 단계·응답을 보고

@@ -203,7 +203,7 @@ DEFAULTS balanceText(missing)=balance=0
 
 - 둘째 줄: 없는 계좌인데 `balance=0`이 나왔다. `findBalance`가 원시 `long`이라 기본값 0이 왔고, 서비스는 이를 정상 잔액으로 다뤘다. 예외도 실패도 없다.
 - 반대 방향의 안전장치: `MockitoExtension`의 기본 엄격도는 `STRICT_STUBS`다(mockito-junit-jupiter 5.24.0 — `MockitoExtension` 기본 생성자가 `Strictness.STRICT_STUBS`를 쓰고, `@MockitoSettings`의 `strictness()` 기본값도 `STRICT_STUBS`). 쓰이지 않은 stub이 있으면 테스트가 실패한다.
-  - 범위: 이 검사는 `MockitoExtension`(JUnit 4는 `MockitoJUnitRunner`·`MockitoRule`, 또는 `MockitoSession`)을 쓸 때만 돈다(`Strictness` javadoc). 확장 없이 `Mockito.mock()`만 쓴 테스트는 같은 쓰이지 않은 stub이 있어도 통과했다(사실 점검 재실행, 같은 환경).
+  - 범위: 이 검사는 `MockitoExtension`(JUnit 4는 `MockitoJUnitRunner`·`MockitoRule`, 또는 `MockitoSession`)을 쓸 때만 돈다(`Strictness` javadoc). 확장 없이 `Mockito.mock()`만 쓴 테스트는 같은 쓰이지 않은 stub이 있어도 통과했다(같은 환경에서 따로 돌려 확인).
 
 ```text
 (실험, 같은 환경 — findBalance를 stub했지만 SUT가 부르지 않음)
@@ -374,10 +374,10 @@ grep -rn 'when(repo\.' src/test/java | wc -l
 - 제품 문서·소스
   - Mockito 5.24.0 소스 — `org.mockito.internal.stubbing.defaultanswers.ReturnsEmptyValues`(기본 응답), `org.mockito.Mockito` javadoc 13절 "Spying on real objects", `org.mockito.quality.Strictness`
   - mockito-junit-jupiter 5.24.0 — `MockitoSettings.strictness()` 기본 `STRICT_STUBS`, `MockitoExtension`
-- 실험 목록(코드는 scratchpad `ts/03/doubles`, 고친 판은 `ts/03/doubles-fixed`)
+- 실험 목록(실험 코드는 이 저장소에 싣지 않았다)
   - `maven:3.9-eclipse-temurin-21` 이미지(Maven 3.9.16, JDK 21.0.11), `--cpus=2 -m 1g`, JUnit 5.13.4 · Mockito 5.24.0 · AssertJ 3.27.3 · H2 2.3.232
   - A: 같은 서비스 시나리오 2개를 Mockito Stub·Fake·H2 구현으로 — Stub 2 초록, Fake·H2 각 1 실패 + 1 오류, 계약 테스트는 Fake·H2 모두 통과
   - B: 서비스와 Stub을 계약대로 고친 뒤 11개 전부 통과
   - C: stub 없는 mock의 기본 응답 출력, `UnnecessaryStubbingException` 메시지
-  - D(사실 점검 재실행): 같은 쓰이지 않은 stub을 확장 없이 `Mockito.mock()`으로 만들면 통과, `MockitoExtension`이면 `UnnecessaryStubbingException`. stub 없는 `boolean` 메서드는 `false`
-  - E(2차 리뷰 판정 재현, scratchpad `ts/adj-03/spy`): `spy()` 뒤 원본·spy 상태 분리 — `Counter`는 real=1·spied=2로 갈라짐, `ArrayList`는 내부 배열을 같이 써 둘 다 `[a, c]`
+  - D(C를 확인하려고 따로 돌린 것): 같은 쓰이지 않은 stub을 확장 없이 `Mockito.mock()`으로 만들면 통과, `MockitoExtension`이면 `UnnecessaryStubbingException`. stub 없는 `boolean` 메서드는 `false`
+  - E(`spy()`의 복사 확인): `spy()` 뒤 원본·spy 상태 분리 — `Counter`는 real=1·spied=2로 갈라짐, `ArrayList`는 내부 배열을 같이 써 둘 다 `[a, c]`

@@ -15,7 +15,7 @@
 ```
 
 - SWE@G 12장의 정의: *깨지기 쉬운 테스트(brittle test)*는 "fails in the face of an unrelated change to production code that does not introduce any real bugs".
-- 팀이 이런 테스트를 계속 쓰면, 늘어나는 테스트 묶음의 실패를 훑느라 테스트 유지가 팀 시간의 점점 큰 몫을 먹는다. 변경마다 손으로 고쳐야 하는 묶음을 "자동" 테스트라 부르기는 어렵다고까지 적는다(12장 "Preventing Brittle Tests").
+- 팀이 이런 테스트를 계속 쓰면, 계속 커지는 테스트 묶음에서 늘어나는 실패를 하나씩 살피느라 팀 시간에서 테스트 유지가 차지하는 몫이 갈수록 커진다. 변경마다 손으로 고쳐야 하는 묶음을 "자동" 테스트라 부르기는 어렵다고까지 적는다(12장 "Preventing Brittle Tests").
 
 쉬운 예: 화재경보기가 토스트만 구워도 울린다.\
 몇 번 겪으면 사람들은 경보가 울려도 창문만 연다. 진짜 불이 나도 마찬가지다.\
@@ -51,7 +51,7 @@ Khorikov 『Unit Testing PPP』 4장 "The four pillars of a good unit test"(장 
   결과     초록 │ 거짓 음성 ← 회귀 방지 부족 │ 참 음성
 ```
 
-- 앞의 세 기둥은 서로 당긴다. 4.4절 제목이 "In search of an ideal test"이고, 2차 요약들은 이 절의 논지를 "네 기둥을 모두 최대로 할 수는 없다"로 전한다. 책 본문의 예시 문장은 확인하지 못했다 [?]. 아래는 그 논지를 보이는 예다.
+- 앞의 세 기둥은 하나를 올리면 다른 쪽이 내려가기 쉽다. 4.4절 제목이 "In search of an ideal test"이고, 2차 요약들은 이 절의 논지를 "네 기둥을 모두 최대로 할 수는 없다"로 전한다. 책 본문의 예시 문장은 확인하지 못했다 [?]. 아래는 그 논지를 보이는 예다.
   - E2E 테스트: 회귀 방지·리팩터링 내성 높음, 느림.
   - 하찮은 테스트(getter 확인 등): 빠르고 안 깨지지만 잡는 버그가 거의 없음.
   - 깨지기 쉬운 테스트(내부 호출 고정): 빠르고 버그도 잡지만 리팩터링마다 빨강.
@@ -295,8 +295,9 @@ done
 - 교재·문서
   - Vladimir Khorikov, 『Unit Testing Principles, Practices, and Patterns』(Manning, 2020) — 3장 "The anatomy of a unit test"(3.1 AAA, 3.4 naming, 3.5 parameterized), 4장 "The four pillars of a good unit test"(4.1~4.5 절 제목 확인), 5장 "Mocks and test fragility" <https://livebook.manning.com/book/unit-testing/chapter-4/>
   - Khorikov, "False positives vs. flaky tests"(2020-02-11) — 거짓 양성·거짓 음성과 기둥의 대응 <https://khorikov.org/posts/2020-02-11-false-positives-flaky-tests/>
+  - Khorikov, "When to Mock"(2020-04-15) — 관리형·비관리형 의존의 구분 <https://enterprisecraftsmanship.com/posts/when-to-mock/>
   - talon.one 블로그 "How to assess the value of a unit test" — 네 기둥 곱셈 가치 모델 요약(2차 출처) <https://www.talon.one/blog/how-to-assess-the-value-of-a-unit-test>
-  - 2차 요약: binaryphile "Khorikov Unit Testing Guide"(2026, 리팩터링 내성 "non-negotiable") <http://www.binaryphile.com/testing/go/software-engineering/2026/01/07/khorikov-unit-testing-guide.html> · gniemann 리뷰(네 기둥 정의) <https://gist.github.com/gniemann/adaf12895c22eb5c11c0591f8cb5952c> · dzx.fr 요약(관찰 가능한 동작 = "immediate connection to the client's goals") <https://dzx.fr/blog/unit-testing-principles-practices-patterns/>
+  - 2차 요약: binaryphile "Khorikov Unit Testing Guide"(2026, 리팩터링 내성 "non-negotiable") <http://www.binaryphile.com/testing/go/software-engineering/2026/01/07/khorikov-unit-testing-guide.html> · gniemann 리뷰(네 기둥 정의) <https://gist.github.com/gniemann/adaf12895c22eb5c11c0591f8cb5952c> · dzx.fr 요약(관찰 가능한 동작 = "immediate connection to the client's goals") <https://dzx.fr/blog/unit-testing-principles-practices-patterns/> · olano.dev 요약("The more the test is coupled to the implementation details …" 문장) <https://olano.dev/blog/unit-testing-principles>
   - 『Software Engineering at Google』 12장 "Unit Testing" — brittle test 정의, 변경 네 종류, Test via Public APIs, Test State Not Interactions, Test Behaviors Not Methods, Don't Put Logic in Tests, Write Clear Failure Messages, DAMP Not DRY, 각주 6(arrange·act·assert) <https://abseil.io/resources/swe-book/html/ch12.html>
   - 같은 책 13장 "Test Doubles" — Prefer Realism Over Isolation, 상호작용 검증은 상태 변경 함수에만 <https://abseil.io/resources/swe-book/html/ch13.html>
   - Gerard Meszaros, xunitpatterns.com "Four-Phase Test"(책 358쪽) <http://xunitpatterns.com/Four%20Phase%20Test.html>

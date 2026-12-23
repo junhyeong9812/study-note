@@ -128,7 +128,7 @@ public String line(String grade, int qty, double unitPrice) {
   - 둘이 달라지는 곳은 음수 .5다. `Math.round(-949.5) = -949`, `HALF_UP`은 -950. 이런 입력 3개(SILVER,100,0.5 · SILVER,101,10.0 · BRONZE,101,0.5)는 B의 음수 방지가 0으로 덮어 "음수 → 0" 15줄 안에 묻혔다.
   - `double` 이진 표현 오차가 반올림 경계를 넘는 값(예: `1.005 * 100` = 100.49999999999999 → `Math.round` 100, 10진 100.5 `HALF_UP` 101)은 조합에 없었다.
 
-(실험, JDK 21.0.12 temurin, 2026-10-03 — 코드 `scratchpad/ts/adj-09/e17/src/legacy/RoundProbe.java`, 같은 105조합을 레거시 `double` 계산과 B의 `BigDecimal` 계산(음수 방지 전)으로 나란히 계산, 발췌)
+(실험, JDK 21.0.12 temurin, 2026-10-03 — 따로 짠 `RoundProbe.java`로 같은 105조합을 레거시 `double` 계산과 B의 `BigDecimal` 계산(음수 방지 전)으로 나란히 계산, 발췌)
 
 ```text
 SILVER,100,0.5  10진 총액=-952.5  double 총액=-952.5  Math.round=-952  HALF_UP(음수 방지 전)=-953  [정확히 .5] [둘이 다름]
@@ -302,8 +302,8 @@ GOLD,0,0.5 -> G|0|0|issued=<TIME>
   - Wikipedia 「Characterization test」(2차 출처 — 용어를 Feathers가 만들었다는 서술) <https://en.wikipedia.org/wiki/Characterization_test>
   - ApprovalTests.Java README(received/approved 파일, approved 커밋) <https://github.com/approvals/ApprovalTests.Java>
   - 『Software Engineering at Google』 13장 「Test Doubles」 — Seams <https://abseil.io/resources/swe-book/html/ch13.html>
-- 실험 목록(코드: `scratchpad/ts/09/e17/` — `src/main/java/legacy/Invoice.java`, `src/test/java/legacy/{CharacterizationTest,GoldenMasterTest,SpecExamplesTest}.java`, maven:3.9-eclipse-temurin-21(Maven 3.9.16, JDK 21.0.11), JUnit 5.13.4·surefire 3.5.3, `--cpus=2`, 2026-10-03)
+- 실험 목록(실험 코드는 이 저장소에 싣지 않았다 — `src/main/java/legacy/Invoice.java`, `src/test/java/legacy/{CharacterizationTest,GoldenMasterTest,SpecExamplesTest}.java`, maven:3.9-eclipse-temurin-21(Maven 3.9.16, JDK 21.0.11), JUnit 5.13.4·surefire 3.5.3, `--cpus=2`, 2026-10-03)
   - A — placeholder 기대값. `mvn test` → `expected: <?> but was: <S|101|-41>`.
   - B — 골든 마스터 105조합. 레거시 출력 승인 후 `mvn test -Dimpl=refactorA|refactorB -Dtest='GoldenMasterTest,SpecExamplesTest'` → A 0줄, B 15줄 다름(전부 음수→0), 손 테스트 3개는 둘 다 통과.
-  - B' — 반올림 재검(`scratchpad/ts/adj-09/e17/src/legacy/RoundProbe.java`, `javac` + `java`, eclipse-temurin:21-jdk JDK 21.0.12): 정확히 .5 총액 17개(음수 3개), 음수 방지를 빼면 `Math.round`≠`HALF_UP` 3줄(전부 음수 .5), 실제 B 차이 15줄 전부 음수.
+  - B' — 반올림 재검(`RoundProbe.java`, `javac` + `java`, eclipse-temurin:21-jdk JDK 21.0.12): 정확히 .5 총액 17개(음수 3개), 음수 방지를 빼면 `Math.round`≠`HALF_UP` 3줄(전부 음수 .5), 실제 B 차이 15줄 전부 음수.
   - C — 출력에 시각. `-Dimpl=stamped -Dscrub=false|true -Dapproved=approved-s.txt` → 105줄 중 105줄 다름 / 스크러버 적용 시 통과.

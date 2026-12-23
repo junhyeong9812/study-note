@@ -112,7 +112,7 @@ StrongTest       Pricing,0,30,0,8,0,4     >> Generated 14 mutations Killed 14 (1
   - PartialTest 정도로 커버리지가 낮으면 "테스트가 안 닿는 곳(8·9번 줄)"이 정확히 보인다. 낮은 커버리지는 유용한 신호다.
 - 도구마다 줄 수가 다르다: 같은 실행에서 PIT는 `Line Coverage (for mutated classes only): 4/5 (80%)`를 냈다. JaCoCo는 4/4다.
   - 원인(확인함): 남는 1줄은 11번 줄 `private Pricing() { }`이다. PIT HTML 보고서(`target/pit-reports/exp/Pricing.java.html`)가 6~9번 줄을 covered, 11번 줄을 uncovered로 표시한다. JaCoCo는 0.8.0부터 private 빈 무인자 생성자를 보고서에서 빼지만(changes 문서), PIT 1.20.4의 줄 매핑(`LineMapper.mapLines`)은 클래스의 모든 메서드를 걸러내지 않고 줄에 매핑한다(바이트코드로 확인).
-  - 대조 실행: 생성자를 지운 사본에서는 JaCoCo도 컴파일러가 만든 기본 생성자 줄(3번)을 미실행으로 세어 `Pricing,3,30,0,8,1,4`(4/5)가 됐다. PIT는 여전히 4/5이고 미실행 줄이 3번으로 바뀌었다. `MathUtil`(private 생성자 있음)도 PIT 2/3, PartialTest는 PIT 2/5 vs JaCoCo 2/4로 같은 차이를 보였다.
+  - 대조 실행: 생성자를 지운 사본에서는 JaCoCo도 컴파일러가 만든 기본 생성자 줄(3번)을 미실행으로 세어 `Pricing,3,30,0,8,1,4`(4/5)가 됐다. PIT는 여전히 4/5이고 미실행 줄이 3번으로 바뀌었다. 15번 노트의 `MathUtil`(private 생성자 있음)도 PIT 2/3, PartialTest는 PIT 2/5 vs JaCoCo 2/4로 같은 차이를 보였다.
   - 커버리지 수치를 비교할 때는 **같은 도구·같은 필터**인지부터 본다.
 
 ### 3. 무엇을 보장하고, 무엇을 못 보장하나
@@ -132,7 +132,7 @@ StrongTest       Pricing,0,30,0,8,0,4     >> Generated 14 mutations Killed 14 (1
 
 ## 쓰이는 자료구조·알고리즘
 
-- **제어 흐름 그래프**: 커버리지 종류는 전부 CFG 위의 덮개 문제다 — 노드 덮기(문장), 간선 덮기(분기), 경로 덮기(경로)([그래프](../../data-structure/08-graph/2-summary.md)).
+- **제어 흐름 그래프**: 커버리지 종류는 전부 CFG 위에서 무엇을 덮느냐의 문제다 — 노드 덮기(문장), 간선 덮기(분기), 경로 덮기(경로)([그래프](../../data-structure/08-graph/2-summary.md)).
 - **불리언 배열(비트맵) 계측**: JaCoCo는 클래스마다 `boolean[]` 프로브 배열에 실행 여부를 찍는다. 보고서는 프로브 → 간선 → 명령·줄·분기로 역추적해 만든다([data-structure/18-bitset](../../data-structure/18-bitset/2-summary.md)과 같은 발상).
 - **순환 복잡도 `v(G) = B − D + 1`**: CFG의 독립 경로 수. 분기 커버리지를 채우는 데 필요한 테스트 수의 감각을 준다.
 - **MC/DC = 진리표에서 독립 쌍 찾기**: 조건 하나만 바뀌고 결과가 바뀌는 두 행의 쌍을 조건마다 찾는다. 행끼리 쌍을 공유하면 행 수가 준다. NASA 튜토리얼은 n개 조건이면 "일반적으로 최소 n+1개"가 필요하다고 쓴다(하한이다 — 결정 모양에 따라 더 필요할 수 있다).
@@ -238,7 +238,7 @@ mvn clean test jacoco:report
   - JaCoCo 문서 — Coverage Counters(명령·분기·줄·복잡도, 예외 미포함) <https://www.jacoco.org/jacoco/trunk/doc/counters.html>, Control flow analysis(프로브·`boolean[]`·오버헤드) <https://www.jacoco.org/jacoco/trunk/doc/flow.html>, Change history(0.8.0 private 빈 생성자 필터) <https://www.jacoco.org/jacoco/trunk/doc/changes.html>
 - 논문
   - Laura Inozemtseva, Reid Holmes. "Coverage Is Not Strongly Correlated with Test Suite Effectiveness." ICSE 2014 — 5개 시스템, 31,000 스위트, 크기 고정 시 낮음~중간 상관 <https://www.cs.ubc.ca/~rtholmes/papers/icse_2014_inozemtseva.pdf>
-- 실험 목록(2026-10-03, 코드는 scratchpad/ts/07/m/ — 15번 노트와 같은 실행)
+- 실험 목록(2026-10-03, 15번 노트와 같은 실행 — 실험 코드는 이 저장소에 싣지 않았다)
   - `run.sh` — maven:3.9-eclipse-temurin-21, JaCoCo 0.8.14·PIT 1.20.4, `--cpus=2`: 스위트 4개의 `jacoco.csv`(명령·분기·줄)와 PIT 통계(Killed %, Line Coverage 4/5)
   - private 생성자 추가 전 첫 실행에서 JaCoCo가 기본 생성자 줄을 미실행 1줄로 센 것 확인(`Pricing,3,30,0,8,1,4`)
-  - 사실 점검 재실행(같은 환경) — 4개 스위트 출력 일치, 생성자 없는 사본 대조(JaCoCo `Pricing,3,30,0,8,1,4`, PIT 4/5·미실행 3번 줄), PIT HTML 줄 표시와 `LineMapper`·JaCoCo `LineImpl` 바이트코드(javap) 확인
+  - 같은 환경에서 다시 돌린 결과 — 4개 스위트 출력 일치, 생성자 없는 사본 대조(JaCoCo `Pricing,3,30,0,8,1,4`, PIT 4/5·미실행 3번 줄), PIT HTML 줄 표시와 `LineMapper`·JaCoCo `LineImpl` 바이트코드(javap) 확인

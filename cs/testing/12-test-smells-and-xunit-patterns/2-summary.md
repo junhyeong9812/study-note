@@ -14,7 +14,7 @@
   → 원인 파악에 30분(예시), 고친 뒤에도 또 다른 실패가 숨어 있다
 ```
 
-- Gerard Meszaros 『xUnit Test Patterns: Refactoring Test Code』(Addison-Wesley, 2007)는 이런 증상을 **테스트 스멜**로 이름 붙이고, 고치는 방법을 **패턴**으로 정리했다. 같은 내용의 초고가 xunitpatterns.com에 있다(페이지마다 "책 N쪽을 보라"는 안내가 붙어 있다).
+- Gerard Meszaros 『xUnit Test Patterns: Refactoring Test Code』(Addison-Wesley, 2007)는 이런 증상을 **테스트 스멜**로 이름 붙이고, 고치는 방법을 **패턴**으로 정리했다. 같은 내용의 초고가 xunitpatterns.com에 있다(스멜·패턴 페이지 대부분에 "책 N쪽을 보라"는 안내가 붙어 있다).
   - *테스트 스멜(test smell)*: 테스트 코드나 테스트 실행에서 보이는, 더 깊은 문제의 증상.
 
 쉬운 예: 요리 레시피에 "적당량의 소스(냉장고 두 번째 칸 참고)"라고 적혀 있다.\
@@ -59,7 +59,7 @@ xunitpatterns.com "Test Smells" 목록의 분류다.
   - *Mystery Guest*: 준비와 검증 사이의 인과가 안 보인다. 그 일부가 테스트 메서드 밖에서 일어나기 때문이다(외부 파일·공용 DB 행 등).
   - *General Fixture*: 이 테스트에 필요한 것보다 큰 픽스처를 만들거나 참조한다. 읽기 어렵고(Obscure), 느리고(Slow), 깨지기 쉽다(Fragile).
   - *Eager Test*: 한 테스트 메서드가 너무 많은 기능을 검증한다.
-  - *Overspecified Software*: 테스트가 소프트웨어의 구조·동작을 필요 이상으로 말한다. 행위 검증(mock) 스타일과 관련된 Behavior Sensitivity의 한 형태라고 사이트가 적는다([02](../02-good-unit-tests/2-summary.md), [04](../04-classical-vs-london/2-summary.md)).
+  - *Overspecified Software*: 테스트가 소프트웨어의 구조·동작을 필요 이상으로 자세히 정해 둔다. 행위 검증(mock) 스타일과 관련된 Behavior Sensitivity의 한 형태라고 사이트가 적는다([02](../02-good-unit-tests/2-summary.md), [04](../04-classical-vs-london/2-summary.md)).
 - Conditional Test Logic이 나쁜 이유(사이트 "Impact" 요지): 실행 경로가 여럿인 코드는 믿기 어렵다. 테스트는 테스트가 필요 없을 만큼 단순해야 한다. 그렇지 않으면 "테스트의 테스트"가 필요해진다.
 
 ### 3. 처방 패턴 — 스멜에서 패턴으로
@@ -76,7 +76,7 @@ xunitpatterns.com "Test Smells" 목록의 분류다.
 
 | 패턴 | xunitpatterns의 질문 → 답(요지) |
 |---|---|
-| Custom Assertion (474쪽) | 테스트 특유의 같음 판단·반복되는 단언 논리·조건 논리를 어떻게? → "Create a purpose-built Assertion Method that compares only those attributes of the object that define test-specific equality." |
+| Custom Assertion (474쪽) | 테스트 특유의 같음 판단(이 테스트에서 무엇을 "같다"고 볼지)·반복되는 단언 논리·조건 논리를 어떻게? → "Create a purpose-built Assertion Method that compares only those attributes of the object that define test-specific equality." |
 | Parameterized Test (607쪽) | 같은 테스트 논리가 여러 테스트에 반복되면? → 준비·검증에 필요한 정보를 받아 테스트 수명 전체를 수행하는 유틸리티에 넘긴다. JUnit 5에서는 `@ParameterizedTest`가 이 역할이다 |
 | Delegated Setup (411쪽) | Fresh Fixture를 어떻게 만드나? → "Each test creates its own Fresh Fixture by calling Creation Methods from within the Test Methods." |
 | Humble Object (695쪽) | 환경과 너무 단단히 묶인 코드를 어떻게 테스트하나? → "We extract the logic into a separate easy-to-test component that is decoupled from its environment." 변형: Humble Dialog(원 작성: Michael Feathers "The Humble Dialog Box"), Humble Executable, Humble Transaction Controller |
@@ -181,7 +181,7 @@ public ReceiptAssert hasVatOf(int percent) {
 ## 쓰이는 자료구조·알고리즘
 
 - **파라미터 표 = 데이터 주도 테스트.** `(입력, 기대값)` 행의 목록이다. 행 하나가 독립된 테스트 케이스가 되어 따로 성공·실패한다. 표의 행은 동치 분할·경계값으로 고른다([07](../07-test-design-techniques/2-summary.md)).
-- **오류 수집 리스트.** `assertAll`·`SoftAssertions`는 단언을 즉시 던지지 않고 실패를 리스트에 모은 뒤 끝에 한 번 던진다(실험 출력의 `Suppressed:`·`Multiple Failures`).
+- **오류 수집 리스트.** `assertAll`·`SoftAssertions`는 단언을 즉시 던지지 않고 실패를 리스트에 모은 뒤 끝에 한 번 던진다(실험 출력의 `(3 failures)`·`Multiple Failures`).
 - **Humble Object = 로직/접착 분리.** 의존 그래프를 "환경에 묶인 얇은 껍질"과 "순수 로직"으로 자른다. 껍질에는 분기가 거의 없어 테스트하지 않아도 위험이 작고, 로직은 small 테스트로 덮는다([software-design/26](../../software-design/26-functional-core-imperative-shell/2-summary.md)).
 - **Custom Assertion = 술어(predicate) + 설명.** "테스트 특유의 같음"을 함수 하나로 정의해 여러 테스트가 공유한다. 실패 메시지는 술어가 어긋난 이유를 도메인 말로 만든다.
 
