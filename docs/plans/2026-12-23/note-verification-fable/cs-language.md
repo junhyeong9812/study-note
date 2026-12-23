@@ -476,3 +476,97 @@
 - 16 ~ 20 도 글 안의 사실 틀림은 거의 없었다. 걸린 꼴은 (1) 글이 적힌 뒤 JDK 가 바꾼 동작과 소스 주석(JDK 25 의 `CompletableFuture` 기본 실행기 · JDK 23 의 `compiledIC.hpp`) (2) 코드 예의 주석이 그 예의 코드와 어긋남 (3) 근거 글의 분류를 원문보다 좁게 옮김이다.
 - `26-pl-symptom-index` 의 정리 글 322줄 · 정답에 "공용 풀 병렬도 … 작업마다 새 스레드"가 있다 — 16 에서 고친 꼴(JDK 24까지 / JDK 25부터)과 맞춘다. JDK 의 `java.util.concurrent` 동작이 나오는 글은 그 판의 릴리스 노트(`…/javase/25-relnote-issues.html` 류)에서 클래스 이름을 찾아보면 빠르다.
 - C · C++ 실험(gcc 13.3.0 · clang 18.1.3)은 글의 실험과 판이 같아 그대로 다시 돌릴 수 있다. cisa.gov 는 이 PC 에서 막혀 있다(Internet Archive `web/2024id_/` 사본으로 읽는다).
+
+## 묶음 05 (2026-12-23) — 21 ~ 25
+
+기준 `origin/main` = `a6b11ef7`. 검사기 기준 수(시작 전) 873 PASS / 0 FAIL. 이 다섯 주제에는 `4-study.md` 가 없어 세 파일씩 보았다.
+
+### 21-language-choice-tradeoffs
+
+본 것: `2-summary.md` 231줄 · `1-question.md` 18줄 · `3-answer.md` 85줄.
+
+**본 것 · 사실 · 질문과 정답 · 최신성에 문제 없음.** 문장 하나만 다듬었다.
+
+문장 다듬기 1줄:
+
+- `2-summary.md`:183 "… "받고 잊기"는 막는다 — 막히는 것은 "아예 `_`로 버리기"가 아니다." → "… "받고 잊기"는 막는다. 그러나 "아예 `_`로 버리기"는 막지 않는다."(부정이 뒤에 붙어 한 번에 읽히지 않았다. 정답 4번의 "명시적으로 버리기는 막지 않는다"와 같은 말)
+
+대조했고 맞은 것: JLS SE 21 §15.18.2(넘치면 2의 보수 하위 비트 · 부호가 수학적 합과 다름) · Go 명세 "Integer overflow" · "Run-time panics" · The Go Memory Model("races on multiword data structures can lead to inconsistent values not corresponding to a single write. When the values depend on the consistency of internal (pointer, length) or (pointer, type) pairs, as can be the case for interface values, maps, slices, and strings in most Go implementations, such races can in turn lead to arbitrary memory corruption.") · Data Race Detector("memory usage may increase by 5-10x and execution time by 2-20x" · "only finds races that happen at runtime, so it can't find races in code paths that are not executed") · Go FAQ("We considered adding variant types to Go, but after discussion decided to leave them out because they overlap in confusing ways with interfaces.") · Python 표준 타입("Integers have unlimited precision.") · Node.js 22 CLI `--unhandled-rejections`("v15.0.0 Changed default mode to throw. Previously, a warning was emitted.") · The Rust Book 3.2("index out of bounds: the len is 5 but the index is 10" · "The program resulted in a runtime error" · "This check has to happen at runtime, especially in this case, because the compiler can't possibly know what value a user will enter" · release 에서 "two's complement wrapping") · Rust Reference("Other kinds of builds may result in panics or silently wrapped values on overflow, at the implementation's discretion.") · Kotlin 1.6 새 소식(`when` 문의 빠진 분기는 1.6 에서 경고, `when` 식은 오류) · Clang ASan 문서의 2x(묶음 04 에서 받은 원문). 수의 계산(`MAX_SAFE_INTEGER + 2` 는 …993 을 담지 못해 …992 · `-Xshare:off` 123~198ms 는 기본 59~105ms 의 약 2배)이 표 · 정답과 맞는다.
+
+정답 3번의 셋째 예(Python `arr[-1]`)는 정리 글에 없지만, 질문이 바란 "예 둘"(JS · Java)은 정리 글 50줄에 있어 그대로 두었다.
+
+다시 돌린 것: 없음(실험 1 · 2 는 Docker 이미지 기준이라 읽어서 대조했다).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 제안 0 · 확인하지 못함 0.
+
+### 22-ir-and-optimization
+
+본 것: `2-summary.md` 300줄 · `1-question.md` 19줄 · `3-answer.md` 81줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:57 | 질문정답 | "… 백엔드가 기계어로 바꾼다(01의 파이프라인 그림)." → 뒤에 "가운데에 IR을 두면 "언어 N개 × CPU M개"를 프런트엔드 N개 + 백엔드 M개로 만들 수 있고, 미들엔드의 최적화는 한 번만 만들면 된다(LLVM이 이 구조다 — 01)." 를 더함 | 질문 1번이 "IR을 두는 이유 두 가지"를 묻고 정답의 둘째가 이 재사용인데, 정리 글에는 첫째(분석하기 쉬운 표현)만 있었다. 같은 문장이 `01-compile-interpret-jit` 정리 글 66줄에 있다("가운데 IR을 두면 "언어 N개 × CPU M개"를 N+M개 부품으로 만들 수 있다. LLVM이 이 구조다") | 고침 |
+| `2-summary.md`:162 | 사실 | "… 초기값과 반복 횟수만으로 정할 수 있으면 그 계산으로 바꾼다. `-O1` 이상 기본." → "… 정할 수 있으면, 그 계산이 충분히 쌀 때 그 계산으로 바꾼다. `-O1` 이상 기본." | GCC 13.3 Optimize Options `-ftree-scev-cprop` — "replace uses of the final value by such a computation, provided it is sufficiently cheap. … Enabled by default at -O1 and higher."(<https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Optimize-Options.html>). 따옴표로 옮긴 문장에서 조건 하나가 빠져 원문보다 넓었다 | 고침 |
+| `2-summary.md`:293 | 사실 | "Aho 외 『Compilers』(Dragon Book) 8·9장 `[?]`" — 장 번호를 대조하지 못했다 | 책의 공식 사이트가 이 PC 에서 인증서 오류로 열리지 않았다. `[?]` 를 그대로 두었다 | 확인하지 못함 |
+
+대조했고 맞은 것: GCC 13.3 Optimize Options(`-ftree-dce` "enabled by default at -O1 and higher" · `-finline-small-functions` "when their body is smaller than expected function call code" · `-fira-algorithm` — "'priority', which specifies Chow's priority coloring, or 'CB', which specifies Chaitin-Briggs coloring. Chaitin-Briggs coloring is not implemented for all architectures, but for those targets that do support it, it is the default" · `-fdelete-null-pointer-checks` 는 묶음 04 에서 받은 원문) · LLVM LangRef("The 'phi' instruction is used to implement the φ node in the SSA graph representing the function.") · LLVM Passes `mem2reg`("by using dominator frontiers to place phi nodes, then traversing the function in depth-first order to rewrite loads and stores as appropriate. This is just the standard SSA construction algorithm to construct "pruned" SSA form.") · LLVM Code Generator("Greedy — The default allocator.") · N1570 §6.5.3.2 ¶4 와 각주 102 · §5.1.2.4 ¶25("Any such data race results in undefined behavior."). 수의 계산(N(N−1)/2 = 19,999,999,900,000,000 · 1312~1686ms ÷ 2억 = 6.6~8.4ns · `0x3039` = 12345 · `cmp $0x1,%rdi; sbb %eax,%eax` 는 0 일 때 −1)이 맞는다.
+
+다시 돌린 것(gcc 13.3.0 · clang 18.1.3 · opt-18 — 글의 실험과 같은 판): `opt.c` 의 `-O0` / `-O2` 기계어와 `Inlining square/0 into use_square/1.` · `-O0 -fdump-tree-gimple -fdump-rtl-expand` 의 두 덤프와 GIMPLE 의 42 · `ssa.c` 세 단계의 LLVM IR(`%x.0 = phi i32 [ %a, %if.then ], [ %b, %if.else ]` · `%b.a = select i1 %tobool.not, i32 %b, i32 %a` 가 글자까지 같다) · 반복문 2억 회(`-O0` 약 1.4~1.5초, `-O2` 는 결과를 쓰든 안 쓰든 0.003~0.004ms · `final value replacement` 의 `* 19999999900000000` · 곱셈이 두 번째 `now()` 앞뒤 어디에 놓이는지는 다시 짠 코드에서 글과 달랐다 — 글의 `bench.c` 가 저장소에 없어 실험 기록은 그대로 두었다) · `status_of(NULL)` 다섯 빌드(SIGSEGV · 0 · −1 · SIGSEGV · −1)와 역참조 결과를 쓰는 판의 SIGSEGV · ASan · UBSan 의 문구 · `wait_for_stop` 의 `jmp` 자기 자신 · `DW_AT_producer`.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 제안 0 · 확인하지 못함 1.
+
+### 23-jit-tiered-compilation-and-warmup
+
+본 것: `2-summary.md` 293줄 · `1-question.md` 19줄 · `3-answer.md` 83줄.
+
+**본 것 · 문제 없음.**
+
+대조했고 맞은 것: jdk21u `compilationPolicy.hpp` 주석(다섯 단계의 정의 · "level 2 is generally faster than level 3 by about 30%" 와 "a method compiled with full profiling (level 3) is about 30% slower than a method at level 2" · "compiling it with C1 will yield the same code. In this case the method is compiled at level 1 instead of 4." · `i > TierXInvocationThreshold * s || (i > TierXMinInvocationThreshold * s && i + b > TierXCompileThreshold * s)` · "for 3->4 transition they come from MDO" · `b > TierXBackEdgeThreshold * s` · `s = queue_size_X / (TierXLoadFeedback * compiler_count_X) + 1` · "Compile queues are implemented as priority queues") · `globals.hpp`(`PerMethodRecompilationCutoff` 400 "After recompiling N times, stay in the interpreter" · `PerMethodTrapLimit` 100 "Limit on traps (of one kind) in a method" · `UseCodeCacheFlushing` true) · `codeCache.cpp`(`report_codemem_full` 의 두 문구 · `maybe_restart_compiler`) · `compileBroker.cpp` `handle_full_code_cache`(`UseCodeCacheFlushing` 이면 `stop_compilation`, 아니면 `disable_compilation_forever`) · `deoptimization.hpp`("Action_maybe_recompile, // recompile the nmethod; need not invalidate") · `sharedRuntime.cpp`(`set_to_megamorphic`) · JDK 21 `java` 문서("The default maximum code cache size is 240 MB; if you disable tiered compilation with the option -XX:-TieredCompilation, then the default size is 48 MB.") · JEP 483(Delivered, 24) · JEP 515(Delivered, 25 — "This will enable the JIT compiler to generate native code immediately upon application startup"). 수의 계산(머리 그림의 범위는 실험 1 의 두 표를 합친 것 · 코드 캐시 세 구역의 합 245,760Kb · 사용량 1,539Kb · 혼합 첫 200회 ÷ 단형 = 10.6~17.0배 · 재컴파일 뒤 2.7~3.9배)이 본문 · 정답과 맞는다.
+
+다시 돌린 것(JDK 21.0.5 · `-XX:ActiveProcessorCount=2` — 글은 21.0.12 의 컨테이너): `PrintFlagsFinal` 의 임계값 여덟과 `CICompilerCount = 2` · `ReservedCodeCacheSize = 251658240` · `TypeProfileWidth = 2` · `ReservedCodeCacheSize=2m` 의 거부 문구(글자까지 같다) · 실험 1 의 꼴(기본 3.4us ≈ C1만 3.9us ≪ `-Xint` 73us · 101~1000 구간에서 기본 11.6us > C1만 3.9us · `PrintCompilation` 의 여섯 줄이 같은 차례) · 실험 2 의 꼴(단형 1.7us → 혼합 첫 200회 30us → 재컴파일 뒤 10us · `trap_bci=27 class_check maybe_recompile` 두 줄 · `Deopt$Sq::area (10 bytes) inline (hot)` → `Deopt$Shape::area (0 bytes) virtual call`).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 제안 0 · 확인하지 못함 0.
+
+### 24-aot-native-image-and-startup
+
+본 것: `2-summary.md` 283줄 · `1-question.md` 19줄 · `3-answer.md` 73줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:87 | 낡음 | "JEP 544(열람 시 Targeted, Release 28)" → "JEP 544(2026-12 열람 시 Completed, Release 28 — JDK 28의 GA 일정은 2027-03)" | JEP 544 머리 — "Status Completed · Release 28 · Updated 2026/11/11"(<https://openjdk.org/jeps/544>). JDK 28 프로젝트 쪽 — "JDK 28 is in Rampdown Phase One. The overall feature set is frozen." · Features 에 "544: Ahead-of-Time Code Compilation" · Schedule "2027/03/09 General Availability"(<https://openjdk.org/projects/jdk/28/>) | 고침 |
+| `2-summary.md`:279 | 낡음 | 근거 목록의 "JEP 544(열람 시 Targeted, Release 28)" → "JEP 544(2026-12 열람 시 Completed, Release 28)" | 위와 같다 | 고침 |
+| `2-summary.md`:92 | 질문정답 | "… **클래스패스에는 JAR만**(디렉터리 불가). 사용자 정의 클래스 로더가 …" → "… **클래스패스에는 JAR만**(디렉터리 불가), 일관된 모듈 옵션. GC와 main 클래스는 달라도 된다. 사용자 정의 클래스 로더가 …" | 질문 6번("무엇을 맞춰야 하나")의 정답이 "일관된 모듈 옵션" 과 "GC와 main 클래스는 달라도 된다" 를 드는데 정리 글의 조건 줄에는 없었다. JEP 483 — "All runs must have consistent module options on the command line, and consistent module graphs." · "training and subsequent runs may use different garbage collectors. Another useful exception is that training and subsequent runs may use different main classes"(<https://openjdk.org/jeps/483>) | 고침 |
+| `2-summary.md`:81 ~ 87 (표) | 구조 | 표에 JDK 26 의 줄이 없다. 안: "+ 메서드 프로파일" 과 "+ 컴파일된 코드" 사이에 "JEP 516 — Ahead-of-Time Object Caching with Any GC(JDK 26)" 한 줄 | JDK 26 프로젝트 쪽 Features 에 "516: Ahead-of-Time Object Caching with Any GC"(<https://openjdk.org/projects/jdk/26/>). 표의 줄을 더하면 질문 7번의 사슬("CDS → AppCDS → AOT 캐시 → 프로파일 → 컴파일된 코드")과 줄 수가 달라져 고치지 않았다 | 제안 |
+
+대조했고 맞은 것: JEP 483(약 600개 JDK 클래스 · 0.031초 → 0.018초 · 42% · 11.4MB · PetClinic 3.2.0 · 약 21,000 클래스 · 4.486초 → 2.604초 · 130MB · "same JDK release … same hardware architecture … and operating system" · "Class paths must contain only JAR files" · "appended to the training class path" · "issues a warning and ignores the cache" · "-XX:AOTMode=on should be used with care" · "(Update: As of JDK 27, -XX:AOTMode=on is now -XX:AOTMode=required.)") · JEP 515 · JEP 514(Delivered, 25) · JEP 310(10) · JEP 350(13) · JEP 544("If the workload changes in production, regenerate native code dynamically") · GraalVM Native Image 문서(지금의 판 GraalVM 25 — "A native executable includes only the code required at run time, that is the application classes, standard-library classes, the language runtime, and statically-linked native code from the JDK." · "Only reachable elements are included in the final image. Once a native image is built, no new elements can be added at run time, for example, through class loading. We refer to this constraint as the closed-world assumption." · "The static class initializer of build-time initialized classes executes on the JVM running the image build." · "When native image starts up, it copies the initial image heap from the binary." · `System.getProperty("message")` 예 · "the call to Class#forName will be transformed into throw ClassNotFoundException("Foo")" · 상수의 정의 · `META-INF/native-image/<groupId>/<artifactId>/` · "MissingReflectionRegistrationError which extends java.lang.Error and should not be handled" · "Native Image is migrating to the more user-friendly implementation of reachability metadata" · `--exact-reachability-metadata` · `-XX:MissingRegistrationReportingMode=Warn` · Build Output 의 `25.5s` · `Peak RSS: 2.14GiB` · 6.88MiB · "36 available processor(s)" · "30.00GiB of memory" · "dedicated mode (which uses 85% of system memory) in containers or CI environments (when the $CI environment variable is set to true), but never more than 30GiB" · PGO 의 "it is difficult to generate machine code of the same quality as a JIT compiler" · "PGO is not available in GraalVM Community Edition.") · Spring Boot 문서("GraalVM is not directly aware of dynamic elements of your code and must be told about reflection, resources, serialization, and dynamic proxies." · "The application classpath is fixed at build time and cannot change." · "There is no lazy class loading" · "The Spring @Profile annotation and profile-specific configuration have limitations." · "Properties that change if a bean is created are not supported (for example, @ConditionalOnProperty and .enabled properties)." · 힌트 파일 셋의 이름) · JDK 21 `java` 문서("about 1300 core library classes" · "Neither the class path … nor the module path … can contain non-empty directories.").
+
+다시 돌린 것(JDK 21.0.5 — 글은 21.0.12 의 컨테이너): 실험 1 의 꼴 — 디렉터리 클래스패스의 `[error][cds] Error: non-empty directory 'out'` · 로드된 클래스와 아카이브에서 온 수가 끔 737 / 0 · 기본 704 / 699 · AppCDS 634 / 632(글은 735 / 0 · 702 / 698 · 632 / 630 — 판이 달라 둘씩 다르고 모양은 같다) · 끔이 기본의 약 2배. 실험 2 의 모형은 코드의 일부만 글에 있어 읽어서 대조했다. Native Image 는 이 PC 에도 없다.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0 · 제안 1(구조) · 확인하지 못함 0.
+
+### 25-lto-pgo-and-binary-size
+
+본 것: `2-summary.md` 273줄 · `1-question.md` 19줄 · `3-answer.md` 71줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 또는 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:182 | 이해 | "큰 프로그램에서는 디버그 정보가 크기의 약 4/5였다." → "큰 프로그램에서는 디버그 정보와 심볼이 크기의 약 4/5였다." | 바로 위 표의 주석이 "약 79%가 디버그 정보·심볼"이다. 79% 는 strip 이 지운 몫(13,309,872 → 2,762,888)이고, strip 은 디버그 절과 함께 심볼 테이블도 지운다(같은 글 87 ~ 92줄) | 고침 |
+
+대조했고 맞은 것: GCC 13.3 Optimize Options(`-flto` — "it generates GIMPLE (one of GCC's internal representations) and writes it to special ELF sections in the object file. When the object files are linked together, all the function bodies are read from these ELF sections and instantiated as if they had been part of the same translation unit." · "-flto and optimization options should be specified at compile time and during the final link" · "Use -flto=auto to use GNU make's job server, if available, or otherwise fall back to autodetection of the number of CPU threads" · `-flto-partition` "The default value is 'balanced'" · `-ffunction-sections` "Together with a linker garbage collection (linker --gc-sections option) these options may lead to smaller statically-linked executables (after stripping)." · `-fprofile-partial-training` "With -fprofile-use all portions of programs not executed during train run are optimized agressively for size rather than speed. … This leads to better performance when train run is not representative but also leads to significantly bigger code." · `-fprofile-use` 가 켜는 옵션 목록) · GCC 13.3 Instrumentation Options(`-fprofile-arcs` "Only arcs that are not on the spanning tree have to be instrumented" · "Each object file's auxname is generated from the name of the output file, if explicitly specified and it is not the final executable" · `-fprofile-dir` "Set the directory to search for the profile data files in to path.") · Clang ThinLTO("monolithic LTO implements this by merging all input into a single module, which is not scalable in time or memory, and also prevents fast incremental compiles" · "only the summaries are read and merged into a combined summary index" · "all transformations, including function importing, occur later when the modules are optimized in fully parallel backends" · gold 플러그인) · LLVM "How To Build Clang and LLVM with Profile-Guided Optimizations"("PGO does best when the profiles gathered represent how the user plans to use the compiler. Notably, highly accurate profiles of llc building x86_64 code aren't incredibly helpful if you're going to be targeting ARM.") · GNU ld `--gc-sections` · `--gc-keep-exported`("intended to be used for executables where unreferenced sections would otherwise be garbage collected regardless of the external visibility") · GNU `size`("The Berkeley style output counts read only data in the text column"). 수의 계산(275.8초 ÷ 61 = 4.5초 · 합 276초와 204초 · 최대 RSS 184.6 ÷ 31.7 = 5.8배 · strip 이 지운 몫 79.2% · text 2,750,940 → 1,183,695 는 57.0% 감소)이 본문 · 정답과 맞는다.
+
+다시 돌린 것(gcc 13.3.0 · clang 18.1.3 — 글의 실험과 같은 판, 코드는 글의 조각으로 다시 짰다): 실험 1(`-O2` 의 `call <scale>` 과 남은 심볼 둘 · `-flto` 의 `lea 0x1(%rdx,%rdx,2)` 와 심볼 없음 · `.gnu.lto_*` 절 15개 · `--gc-sections` 에서 `unused_helper` 만 사라짐 · ThinLTO 의 `LLVM IR bitcode` 와 `call scale` 없음 · `scale` 심볼 남음) · 실험 3(`path_b` 의 명령 수와 벡터 명령 수가 PGO 없음 37 · 20, 대표 훈련 83 · 21, 비대표 훈련 20 · 0, 부분 훈련 옵션 83 · 21 — 글은 37 · 20, 85(재빌드 83) · 21, 21 · 0, 83 · 21 · 비대표 훈련이 약 2배 느림) · 실험 4 의 작은 프로그램(strip 뒤 14,472바이트 · `-static` 약 785KB · strip 뒤 약 707KB). 실험 2(생성 파일 61개)는 글에도 생성 코드가 없어 읽어서 대조했다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 제안 0 · 확인하지 못함 0.
+
+### 묶음 05 의 합
+
+- 본 줄: 1,867줄(334 · 400 · 395 · 375 · 363).
+- 합: 사실 1 · 질문정답 2 · 낡음 2 · 이해 1 · 문장 1 · 제안 1(구조) · 확인하지 못함 1. 질문의 글(`1-question.md`)은 고치지 않았다.
+- 검사: `notes-check.yml` 의 명령 넷이 통과했다 — `check_notes.py --all` 873 PASS / 0 FAIL(시작 전과 같다).
+- 기계 확인: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 10 · 10 · 10 · 10)와 정답 절의 수 · 파일 목록이 `origin/main` 과 같다.
+
+### 다음 묶음이 알아야 할 것 (묶음 05 뒤)
+
+- 21 ~ 25 도 사실 틀림은 없었다. 걸린 꼴은 (1) "열람 시 Targeted" 처럼 열람한 때의 상태를 적은 JEP — 머리의 Status 와 그 판의 프로젝트 쪽(`openjdk.org/projects/jdk/<판>/`)을 함께 본다 (2) 정답에만 있고 정리 글에 없는 답(질문이 "두 가지" · "무엇을 맞춰야 하나"처럼 수와 범위를 묻는 곳) (3) 따옴표로 옮긴 옵션 설명에서 조건이 빠짐이다.
+- `26-pl-symptom-index` · `27-pl-incidents` 가 이 묶음의 글(JEP 544 · AOT 캐시 · `-fprofile-partial-training`)을 다시 적으면 여기서 고친 꼴과 맞춘다. 묶음 04 가 남긴 26 의 "공용 풀 병렬도" 줄도 아직 남아 있다.
+- gcc 13.3.0 · clang 18.1.3 · opt-18 실험은 글과 판이 같아 글자까지 다시 나온다. JDK 실험은 21.0.5 로 꼴만 대조된다(클래스 수 같은 수는 판마다 둘씩 다르다). kotlinlang.org 의 문서 쪽은 본문이 스크립트로 그려져 `curl` 로는 비어 있다 — 문서 저장소의 마크다운 원문(`docs/topics/whatsnew/`)으로 읽는다.
