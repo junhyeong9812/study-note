@@ -556,3 +556,123 @@
 - 이 묶음의 다섯 주제는 사실이 거의 다 맞았다 — 실험 기록(이미지 · `e2fsck` · `filefrag`)도 다시 돌리면 글자까지 같다. 남은 결함은 풀이 없이 나온 줄임말(RTO · RPO)과 원어 낱말, 출처의 예에서 따라온 번호("블록 5")였다.
 - 한 문장이 도구 여럿을 묶어 말하고 바로 다음 줄이 그 가운데 하나를 예외로 드는 곳(25번의 poll · select · epoll)을 본다.
 - man7.org 는 지금 man-pages 6.20 이다. 글이 판 번호를 적은 곳(21번의 6.19)은 같은 문장이 지금 판에도 있는지만 견주면 된다. kernel.dk 의 io_uring 글은 원 URL 이 다시 열린다.
+
+## 묶음 06 (26 ~ 30) — 2026-12-23
+
+기준: `origin/main` a6b11ef7 (작업 트리의 앞 커밋 82214d55 위에서 이었다). 검사기 `check_notes.py --all` 은 시작 전 873 PASS / 0 FAIL, 끝난 뒤에도 같다.
+
+공통으로 대조한 출처(받아 둔 원문은 저장소에 싣지 않았다):
+
+- man7.org 의 man 페이지(man-pages 6.20): epoll(7) · epoll_ctl(2) · epoll_wait(2) · select(2) · poll(2) · socket(7) · namespaces(7) · pid_namespaces(7) · cgroups(7) · cgroup_namespaces(7) · unshare(2) · setns(2) · ld.so(8) · ldd(1) · dlopen(3) · execve(2) · pipe(7) · fifo(7) · unix(7) · shm_overview(7) · mq_overview(7) · mq_send(3) · sysvipc(7) · write(2) · send(2). 이 PC 의 man(6.7 · binutils 의 ld(1))도 함께 보았다.
+- 리눅스 v7.0 태그: `fs/eventpoll.c` · `fs/binfmt_elf.c` · `fs/pipe.c` · `include/linux/pipe_fs_i.h` · `ipc/mqueue.c` · `mm/oom_kill.c` · `Documentation/admin-guide/cgroup-v2.rst` · `Documentation/scheduler/sched-bwc.rst` · `Documentation/filesystems/overlayfs.rst`. `fs/eventpoll.c` 는 master 와 v6.8 · v5.10 · v4.19 · v2.6.39 도, `fs/pipe.c` 는 master 와 v5.13 · v5.14 도 받아 견주었다.
+- OpenJDK: master 의 `EPollSelectorImpl.java` · `DefaultSelectorProvider.java` · `signals_posix.cpp`. 버그 번호의 판은 버그 사이트가 열리지 않아(오류 쪽만 돌아왔다) 저장소 태그로 대신 확인했다 — `cgroupV2Subsystem_linux.cpp` 가 jdk-14-ga 에 없고 jdk-15-ga 에 있음 · jdk-11.0.15-ga 에 없고 jdk-11.0.16-ga 에 있음 · jdk8u362-ga 에 없고 jdk8u372-ga 에 있음, `osContainer_linux.cpp` 가 jdk-9+181 에 없고 jdk-10+46 에 있음 · jdk8u181-b13 에 없고 jdk8u191-b12 에 있음, `UseContainerCpuShares` 가 jdk-18-ga 에 없고 jdk-19-ga 에 있음, `LauncherHelper` 의 `"system"` 이 jdk-10+46 에 없고 jdk-11-ga 에 있음.
+- Netty: 4.1 과 4.2 가지의 `AbstractEpollChannel.java` · `EpollMode.java` · `EpollChannelConfig.java` · `ChannelPipeline.java` · `NioEventLoopGroup.java` · `MultiThreadIoEventLoopGroup.java` · `DefaultThreadFactory.java` · `BlockingOperationException.java`. 태그 `netty-4.2.0.Final` 은 2025-04-03 에 찍혔다.
+- libuv v1.x: `docs/src/design.rst` · `threadpool.rst` · `misc.rst` · `src/timer.c` · `src/unix/core.c` · `linux.c` · ChangeLog — Node main 의 `doc/api/timers.md` · `dns.md` · `cli.md` · `os.md` · `child_process.md` · `src/node.cc` — Redis 의 `src/ae.c` · `commands/keys.json` · `scan.json` · `redis.conf` 와 문서 저장소의 latency · ACL 글 — nginx `ngx_core_module` — Kegel "The C10K problem" — Schmidt 의 Reactor 논문 PDF — OSTEP 33장 PDF — CS:APP 3판 서문 PDF 의 목차 — glibc `elf/dl-lookup.c` — musl wiki "Functional differences from glibc" — OCI image-spec `descriptor.md` — Docker 의 Dockerfile reference · `container_stop.md` · `container_run.md` · resource constraints 글(각 저장소의 원본) — 쿠버네티스 "Assign Memory Resources" — PostgreSQL "Peer Authentication" — Java SE 21 `System` · `Process`.
+
+다시 돌린 실험(저장소 밖 임시 자리 · 리눅스 7.0 · gcc 13.3 · glibc 2.39 · Node 18.19.1 · OpenJDK 8u514):
+
+- 26번: LT / ET(2048B 쓰고 1024B 읽기 — `wait2` 가 1 과 0, 1B 뒤 `read_all=1025` · `EAGAIN`) · `/proc/self/fdinfo` 의 `events: 19` 와 `80000019` · `FD_SET(1102)` 의 fortify abort(exit 134)와 `-O0 -U_FORTIFY_SOURCE` 의 무증상 · `max_user_watches` 8,590,959.
+- 27번: 100ms 타이머 + 500ms 동기 루프(간격 552 ms · 루프 지연 최대 512 ms — 글의 558 · 514 와 같은 꼴) · `pbkdf2` 8개의 두 물결(풀 4)과 한 물결(풀 8).
+- 28번: `nproc` · Node · `java -XshowSettings:system` 의 24 / 2(`taskset -c 0,1`) · `os.cpus().length` 는 묶어도 24 · `sh -c 'sleep 3'` 은 dash 가 남고 `bash -c` 는 sleep 으로 바뀜 · SIGTERM exit 143 · `MaxRAMPercentage` 25 · `MinRAMPercentage` 50 · `process.versions.uv` 1.48.0.
+- 29번: `nm` · `readelf -r` · 라이브러리 순서의 `undefined reference` · 정적 / 동적 크기 · `BIND_NOW` 와 `-z lazy` · `$ORIGIN` 의 RUNPATH · `-fno-pic` 과 PIE `.o` 의 `-shared` 실패 · 버전 스크립트로 `version 'LIBADD_2.0' not found`(exit 1) · 없는 인터프리터의 `ENOENT`(dash 와 bash 의 메시지, exit 127) · `LD_PRELOAD` 가로채기(100) · Node `ERR_DLOPEN_FAILED` · `-static` 의 `getaddrinfo` 경고 · `memcpy` 의 두 판.
+- 30번: `F_GETPIPE_SZ` 65536 · 논블로킹 1바이트 쓰기 65,536 뒤 `EAGAIN` · 60,000 / 70,000바이트(멈춘 동안 `S do_wait` · `S anon_pipe_write`) · `yes | head -1` 의 `PIPESTATUS=141 0` · DGRAM 10 · 3 과 STREAM 13 · 남은 소켓 파일의 재 bind 98 · connect 111 · 공유 카운터(보통 변수 2,308,494 — 실행마다 다르다 · 원자 연산 4,000,000) · mq 의 `high(9) low-1(1) low-2(1)` 과 10개 뒤 `EAGAIN`.
+- 다시 재지 않은 것: 26번의 poll / epoll_wait 호출 비용 표와 초당 330만 번 깨어남 · 29번의 `LD_DEBUG` 출력 — 읽어서 앞뒤만 견주었다. Docker 를 쓰는 재현(셸 형식 ENTRYPOINT 의 `docker stop` · alpine)은 돌리지 않았다.
+
+### 26-io-multiplexing-epoll
+
+본 것: `2-summary.md` 346줄 · `1-question.md` 19줄 · `3-answer.md` 83줄 · `4-study.md` 228줄(합 676줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:242 · 341 · `3-answer.md`:82 · `4-study.md`:110 · 184 · 224 | 낡음 | "Netty의 네이티브 epoll 전송은 기본이 엣지 트리거다 … `EpollMode.LEVEL_TRIGGERED`로 바꿀 수 있다" → "Netty 4.1의 … 4.2(2025-04)부터는 레벨 트리거로만 돌고, `EpollMode`는 쓰지 않는 것(deprecated)이 되어 설정해도 아무 일도 하지 않는다". 근거 목록에 4.2 줄을 더함. 정답 10 · 학습 글의 힌트 · 정답의 요소 · 바꾼 질문도 "4.1"로 한정 | 4.1 가지의 `AbstractEpollChannel`: `protected int flags = Native.EPOLLET;`. 4.2 가지의 `EpollMode`: "@deprecated Netty always uses level-triggered mode." · `EpollChannelConfig.setEpollMode`: "@deprecated Netty always uses level-triggered mode and so this method is just a no-op." · `getEpollMode()` 는 `LEVEL_TRIGGERED` 를 돌려준다. <https://github.com/netty/netty/blob/4.2/transport-classes-epoll/src/main/java/io/netty/channel/epoll/EpollMode.java> | 고침 |
+| `1-question.md`:14 | 질문정답 | 질문 10 "Netty 네이티브 epoll 전송은" → "Netty 4.1의 네이티브 epoll 전송은" | 위 줄과 같은 근거 — 판을 적지 않으면 답이 판에 따라 둘(4.1 은 엣지 · 4.2 는 레벨)이 된다. 정리 글 · 정답은 4.1 의 소스를 근거로 엣지를 답으로 든다. | 고침 |
+| `2-summary.md`:125 | 이해 | "데이터그램·정규 모드 터미널이면" → "데이터그램·정규 모드(canonical mode — 줄 단위로 입력을 넘기는 모드) 터미널이면" | 풀이 없이 나온 직역 낱말. epoll(7): "packet/token-oriented files (e.g., datagram socket, terminal in canonical mode)". | 고침 |
+
+- 대조해 맞은 것: select(2) 의 "an unreasonably low limit for many modern applications—and this limitation will not change" · "modified in place … the sets must be reinitialized before each call" · "Consider timeout to be undefined after select() returns" · NOTES 의 "will result in undefined behavior" · BUGS 의 "The Linux kernel imposes no fixed limit, but the glibc implementation makes fd_set a fixed-size type" · "a design error" · "has the wrong checksum and is discarded" — epoll(7) 의 파이프 예 다섯 단계와 "will probably hang" · ET 사용법 둘 · "simply a faster poll(2)" · 키("the combination of the file descriptor number and the open file description") · "explicitly removed from the interest list … before it is duplicated" · "just one of the threads (or processes) is awoken" · `max_user_watches`(2.6.28 · 90 / 160바이트 · 1/25) · Starvation 의 "round robin" · VERSIONS 의 kqueue · `/dev/poll` — epoll_ctl(2) 의 `EPOLLRDHUP`(2.6.17) · `EPOLLONESHOT`(2.6.2) · `EPOLLEXCLUSIVE`(4.5 · "one or more" · 기본은 전부) · `ENOSPC` · `EPERM` — socket(7) 의 `SO_REUSEPORT`(3.9) — `fs/eventpoll.c` 의 `struct rb_root_cached rbr` · `struct list_head rdllist` · `list_add_tail(&epi->rdllink, &ep->rdllist)` · `!(epi->event.events & EPOLLET)` · `"tfd: %8d events: %8x data: %16llx "` — OpenJDK `DefaultSelectorProvider`(`new EPollSelectorProvider()`)와 `EPOLLET` 이 없는 `EPollSelectorImpl` — nginx 의 "There is no need to enable accept_mutex on systems that support the EPOLLEXCLUSIVE flag (1.11.3) or when using reuseport" · "Prior to version 1.11.3, the default value was on" — Kegel 의 "is only a hint" — libuv 설계 문서의 "epoll on Linux, kqueue on OSX and other BSDs, event ports on SunOS" — OSTEP 33.2 · 33.3 — CS:APP 12.2.
+- 글이 따옴표로 옮긴 `fs/eventpoll.c` 의 "re-queueing items in level-triggered mode"는 v7.0 태그까지의 파일에는 없고 master 의 새 개요 주석에 있다(v7.0 의 같은 자리 주석은 "we need to insert back inside the ready list"). 글의 링크가 master 를 가리키므로 그대로 두었다.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 27-event-based-concurrency
+
+본 것: `2-summary.md` 290줄 · `1-question.md` 19줄 · `3-answer.md` 98줄 · `4-study.md` 209줄(합 616줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:190 · 192 · 287 · `3-answer.md`:85 | 낡음 | "Netty `ChannelPipeline` Javadoc 예제가 이 방식이다" → "Netty 4.1의 …"로 한정하고, 한 줄을 더함: 4.2에서는 `EventExecutorGroup`을 받는 `addLast`·`addFirst` 등이 deprecated가 됐고 Javadoc의 예제와 경고도 빠졌다. 정답 9에도 한 구절 · 근거 목록에 4.2 줄 | 4.1 가지의 `ChannelPipeline` Javadoc 에는 `new DefaultEventExecutorGroup(16)` 예제와 "it may still become a bottle-neck" 경고가 있다. 4.2 가지의 같은 파일에는 둘 다 없고 `addLast(EventExecutorGroup group, String name, ChannelHandler handler)` 에 "@deprecated use {@link #addLast(String, ChannelHandler)}" 가 붙어 있다. <https://github.com/netty/netty/blob/4.2/transport/src/main/java/io/netty/channel/ChannelPipeline.java> | 고침 |
+| `2-summary.md`:221 | 낡음 | "`nioEventLoopGroup-*`·`epollEventLoopGroup-*` 스레드 덤프가 …" 뒤에 한 문장: 스레드 이름은 그룹 클래스 이름에서 나오고, 4.2의 새 그룹 `MultiThreadIoEventLoopGroup`을 쓰면 `multiThreadIoEventLoopGroup-*`다 | 4.2 의 `NioEventLoopGroup`: "@deprecated Use {@link MultiThreadIoEventLoopGroup} with {@link NioIoHandler#newFactory()}". `MultithreadEventLoopGroup.newDefaultThreadFactory()` 는 `new DefaultThreadFactory(getClass(), …)`, `DefaultThreadFactory.toPoolName` 은 클래스의 짧은 이름의 첫 글자를 소문자로 바꾼다. 옛 클래스(`NioEventLoopGroup`)를 그대로 쓰면 이름도 그대로다. | 고침 |
+| `2-summary.md`:216 | 이해 | "LB가 인스턴스를 빼기도 한다" → "LB(로드 밸런서)가 …" | 풀이 없이 나온 줄임말. | 고침 |
+| `2-summary.md`:226 | 이해 | "전용 풀 + 유계 큐로 격리한다" → "전용 풀 + 유계 큐(길이에 상한을 둔 큐)로 격리한다" | 풀이 없이 나온 직역 낱말(bounded queue). | 고침 |
+| `1-question.md`:13 | 구조 | 제안: 질문 9 의 "Netty가 권하는 구조"를 "Netty 4.1의 Javadoc이 보이는 구조"로 한정하거나, 4.2 에서 블로킹 일을 떼어 내는 길을 정리 글에 더한 뒤 질문을 다시 쓴다. | 4.2 에서 그 오버로드가 deprecated 다(위 줄). 정리 글 · 정답은 4.1 을 밝혀 두어 지금도 답은 하나로 정해지므로 질문의 글은 고치지 않았다. 4.2 가 대신 무엇을 권하는지는 소스의 "@deprecated use addLast(String, ChannelHandler)" 밖에 확인하지 못했다. | 제안 |
+
+- 대조해 맞은 것: OSTEP 33.1("it is the only activity taking place in the system; thus, deciding which event to handle next is equivalent to scheduling") · 33.4 · 33.5 · 33.6(Pai 외의 하이브리드) · 33.7("Adya et al. call this work manual stack management" · continuation · 해시 테이블) · 33.8 의 네 어려움 — Reactor 논문의 11.2 Liabilities("Non-preemptive … should not perform blocking I/O on an individual Handle since this will block the entire process" · "the Active Object pattern may be more effective" · "Hard to debug … the inverted flow of control oscillates between the framework infrastructure and the method callbacks") — libuv 설계 문서의 단계 순서(now 갱신 → 타이머 → pending → idle → prepare → 타임아웃 계산 → I/O → check → close) · "is not thread-safe" · 타임아웃 규칙("the timeout of the closest timer is taken, or if there are no active timers, infinity") — threadpool 문서의 "Its default size is 4 … (the absolute maximum is 1024)" 와 1.30.0 의 128 → 1024 — `src/timer.c` 의 `heap_insert` · `heap_min` · `uv__next_timeout` — Node timers 의 "will likely not be invoked in precisely `delay` milliseconds … as close as possible" — dns 의 "a synchronous call to getaddrinfo(3) that runs on libuv's threadpool. This can have surprising negative performance implications" — cli 의 스레드 풀을 쓰는 API 목록(`fs` · `crypto.pbkdf2()` · `crypto.scrypt()` · `dns.lookup()` · `zlib`) — Netty `BlockingOperationException` 의 "will most likely enter a dead lock state" — Redis `ae.c` 의 "Note that's O(N) since time events are unsorted" · `keys.json` 의 `KEYSPACE` · `DANGEROUS` · `scan.json` 의 `"since": "2.8.0"` · latency 글의 "Redis uses a *mostly* single threaded design" 와 "a VERY common source of latency … is the use of the KEYS command in production environments" · ACL 글의 `-@dangerous` · `redis.conf` 의 `rename-command`.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 2 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 28-containers-namespaces-cgroups
+
+본 것: `2-summary.md` 375줄 · `1-question.md` 17줄 · `3-answer.md` 74줄 · `4-study.md` 184줄(합 650줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `4-study.md`:72 | 이해 | Q2 힌트 1 "같은 namespace인지 확인하는 법은 앞 절에서 본 것을 떠올려라" → "… namespace 절(1절)에서 본 것을 떠올려라" | Q2 는 「쓰이는 자료구조·알고리즘」 절에 붙어 있고 그 앞 절은 「5. 이미지 = 읽기 전용 층 + 쓰기 층」이다. `/proc/<pid>/ns/` 의 번호를 견주는 법은 1절에 있다. | 고침 |
+| `2-summary.md`:214 | 이해 | "위 실험은 **affinity(cpuset)**이고" → "**affinity(스레드가 돌 수 있는 CPU를 몇 개로 정해 두는 것 — cpuset)**이고" | 이 글에서 풀이 없이 처음 나온 낱말(08번에 `taskset` · `sched_setaffinity(2)` 로 나온다). | 고침 |
+| `2-summary.md`:283 | 이해 | "p99 지연이 튄다" → "p99 지연(요청 100개 가운데 가장 느린 1개쯤이 겪는 지연)이 튄다" | 풀이 없이 나온 줄임말. | 고침 |
+| `4-study.md`:176 | 구조 | 제안: 바꾼 질문 Q3 의 답("셸이 pid 1이라 SIGTERM이 node에 닿지 않고")에 정리 글 256줄의 단서(셸이 단일 명령을 exec 로 갈아 끼우는지는 구현마다 다르다)를 한 구절 붙인다. | 다시 돌려 보니 `sh -c 'sleep 3'` 은 dash 가 남고 `bash -c 'sleep 3'` 은 sleep 으로 바뀌었다 — 이미지의 `/bin/sh` 가 무엇이냐에 따라 답이 갈린다. 원래 질문의 정답(3번)은 이 단서를 달고 있다. | 제안 |
+
+- 대조해 맞은 것: namespaces(7) 의 여덟 종류 표 — unshare(2) 의 `CLONE_NEWPID`("The calling process is not moved into the new namespace. The first child created by the calling process will have the process ID 1") · `CLONE_NEWTIME`(같은 문장) — pid_namespaces(7) 의 init · 시그널 규칙 · "Since Linux 3.7, the kernel limits the maximum nesting depth for PID namespaces to 32" — cgroups(7) 의 "made official with the release of Linux 4.5" — cgroup-v2 문서의 `cpu.max`("The default is "max 100000"") · `cpu.weight`("The default is "100" … [1, 10000]") · `cpu.max.burst`("The default is "0"") · `memory.high`("never invokes the OOM killer") · `pids.max` · `memory.events.local`("not hierarchical") — sched-bwc 의 slice · burst — overlayfs 문서의 "A whiteout is created as a character device with 0/0 device number or as a zero-size regular file with the xattr "trusted.overlay.whiteout"" 와 copy_up — OCI descriptor 의 `digest` — Dockerfile reference 의 "as a subcommand of `/bin/sh -c`, which does not pass signals. This means that the executable will not be the container's `PID 1`" — `docker container stop` 의 "10 seconds for Linux containers" — `docker run --init` 의 "Run an init inside the container that forwards signals and reaps processes" — resource constraints 의 "`--cpus="1.5"` … the equivalent of setting `--cpu-period="100000"` and `--cpu-quota="150000"`" — OpenJDK 의 판 넷(위 공통 출처의 태그 대조) — java(1) 의 `-Xrs` — Node os 의 `availableParallelism()`(v19.4.0 · v18.14.0)과 "`os.cpus().length` should not be used to calculate the amount of parallelism" — libuv misc 의 "inspects the calling thread's CPU affinity mask" · ChangeLog 1.49.0(2024.09.25)의 "linux: fix uv_available_parallelism using cgroup" · `uv__get_constrained_cpu`(`linux.c` 에 정의 · `core.c` 에서 부름) — 쿠버네티스 글의 `OOMKilled` · `exitCode: 137` — `mm/oom_kill.c` 의 `"Memory cgroup out of memory"` · `"%s: Killed process %d (%s) …"`.
+- 고치지 않은 것: 실험 표의 "Java 8u504"(이 PC 는 지금 8u514 다 — 글이 돌린 판을 적은 것이라 그대로 두었다. 다시 돌린 값은 같다).
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 29-linking-and-loading
+
+본 것: `2-summary.md` 314줄 · `1-question.md` 17줄 · `3-answer.md` 82줄 · `4-study.md` 188줄(합 601줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:101 | 낡음 | execve(2): "The file pathname or a script or ELF interpreter does not exist." → "path or a script or ELF interpreter does not exist."(man-pages 6.20의 문장이다. 작성 환경의 6.7판은 앞의 문장이었다) | man7.org 의 execve(2)(6.20): "ENOENT path or a script or ELF interpreter does not exist." 이 PC 의 man(6.7): "ENOENT The file pathname or a script or ELF interpreter does not exist." <https://man7.org/linux/man-pages/man2/execve.2.html> | 고침 |
+| `2-summary.md`:269 | 사실 | "`sh: ./app: not found`(작성 환경의 dash)" → "`sh: 1: ./app: not found`(작성 환경의 dash. `1:`은 dash가 붙이는 줄 번호다)" | 없는 인터프리터 경로로 링크한 바이너리를 `sh -c` 로 다시 돌린 출력: `sh: 1: ./noint: not found`(exit 127). bash 쪽 메시지와 exit 코드는 글과 같았다. | 고침 |
+| `2-summary.md`:148 | 질문정답 | 지연 바인딩 · 즉시 바인딩 줄 아래에 한 줄을 더함: "지연 바인딩은 시작이 빠른 대신 첫 호출이 느리다. 즉시 바인딩은 없는 심볼을 첫 호출 때가 아니라 시작할 때 바로 드러낸다." | 정답 5 와 학습 글 Q5 의 정답의 요소가 이 득실을 답으로 드는데 정리 글에는 두 방식의 뜻만 있었다. ld.so(8) `LD_BIND_NOW`: "resolve all symbols at program startup instead of deferring function call resolution to the point when they are first referenced". | 고침 |
+| `2-summary.md`:157 | 이해 | "gcc 기본이 PIE(`--enable-default-pie`)였는데" → "PIE(position-independent executable — 실행 파일 자신도 아무 주소에나 올릴 수 있게 만든 것, `--enable-default-pie`)였는데" | 풀이 없이 나온 줄임말(PIC 는 풀려 있다). | 고침 |
+| `2-summary.md`:219 | 이해 | "NSS(`getaddrinfo` 등)" → "NSS(Name Service Switch — 호스트·사용자 이름 조회를 설정에 따라 실행 때 여는 라이브러리에 맡기는 장치. `getaddrinfo` 등이 쓴다)" | 풀이 없이 나온 줄임말. | 고침 |
+| `2-summary.md`:275 | 이해 | "glibc에만 있는 심볼·ABI 차이로" → "… ABI(바이너리끼리 맞춰야 하는 호출 방식·자료 배치의 약속) 차이로" | 풀이 없이 나온 줄임말. | 고침 |
+| `2-summary.md`:308 ~ 311 | 이해 | 근거 목록에서 execve(2) · ldd(1) 줄이 "musl wiki" 줄 아래에 들여 써 있던 것을 "Linux man-pages" 묶음 아래로 옮기고 musl wiki 줄을 그 뒤에 둠 | man 페이지 둘이 musl wiki 의 하위 항목처럼 보였다. 줄의 글은 그대로다. | 고침 |
+
+- 대조해 맞은 것: ld.so(8) 의 탐색 순서 다섯(DT_RPATH 는 "if present and DT_RUNPATH attribute does not exist" · DT_RUNPATH 는 "direct dependencies … do not apply to those objects' children" · `/lib64`, `/usr/lib64`) · `LD_PRELOAD` 의 "loaded before all others" — 글의 근거 목록이 적은 대로 "Use of DT_RPATH is deprecated" 는 이 PC 의 man 에만 있고 man7.org 판에는 없다 — ld(1) 의 "By default, the new dynamic tags are not created" — ldd(1) 의 "you should never employ ldd on an untrusted executable" 와 `objdump -p … | grep NEEDED` — `fs/binfmt_elf.c` 의 `PT_INTERP` · `load_elf_interp` · `NEW_AUX_ENT(AT_BASE, interp_load_addr)` · `NEW_AUX_ENT(AT_ENTRY, e_entry)` — glibc `dl-lookup.c` 의 `l_gnu_bitmask` · `l_gnu_buckets` — musl wiki 의 "only supports the subset of symbol versioning that allows to pick the default symbol version" — Java `System.loadLibrary` 의 `UnsatisfiedLinkError` — CS:APP 3판 목차의 7.5 · 7.6 · 7.6.3 · 7.7 · 7.7.2 · 7.9 ~ 7.13.
+- 다시 돌린 값 가운데 글과 다른 것: `-static` 실행 파일의 크기가 785,368바이트였다(글은 785,416 — 소스의 작은 차이로 달라지는 값이라 고치지 않았다).
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 1 · 질문정답 1 · 낡음 1 · 이해 4 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 30-ipc
+
+본 것: `2-summary.md` 312줄 · `1-question.md` 18줄 · `3-answer.md` 69줄 · `4-study.md` 227줄(합 626줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:60 · 297 · 308 · `3-answer.md`:19 | 낡음 | "최소 크기는 pipe(7)이 1페이지로 적지만 현재 커널 소스는 `PIPE_MIN_DEF_BUFFERS` = 2페이지다" → "최소 크기는 2페이지다(리눅스 5.14 전에는 1페이지 …). 작성 환경의 pipe(7)(man-pages 6.7)은 1페이지로만 적고 있었고, man-pages 6.20은 "two pages (one page before Linux 5.14)"로 적는다". 정답 2 의 "현재 커널 소스 2페이지" → "리눅스 5.14부터 2페이지" · 근거 목록 두 줄에도 판을 적음 | man7.org 의 pipe(7)(6.20): "individual pipes created by a user will be limited to two pages (one page before Linux 5.14), and attempts to increase a pipe's capacity will be denied." `fs/pipe.c` 의 `#define PIPE_MIN_DEF_BUFFERS 2` 는 v5.13 태그에 없고 v5.14 태그에 있다. <https://man7.org/linux/man-pages/man7/pipe.7.html> | 고침 |
+| `4-study.md`:25 · 28 · 32 · 85 | 이해 | "앞 절에서 공유 메모리는 …" → "1절에서 …" · "앞 절의 파이프로 이 일을 하면" → "2절의 파이프로 …" · "앞 절의 교착은" → "동작·원리 3절의 교착은"(읽기 전 질문과 Q9 힌트 1) | 5절의 앞 절은 4절(유닉스 소켓)이고 같은 물리 페이지 매핑은 1절에 있다. 6절의 앞 절은 5절(공유 메모리)이고 파이프는 2절이다. 「적용 2」의 앞 절은 「적용 1. 어떤 IPC를 고르나」이고 교착은 동작·원리 3절이다. | 고침 |
+| `2-summary.md`:256 | 이해 | "`set -o pipefail`과 함께 쓰면 141을 실패로 오해하지 않게 처리한다" → "`set -o pipefail`을 켜 두었다면 앞 명령의 141이 파이프라인 전체의 실패로 잡히므로, 이 141을 실패로 오해하지 않게 따로 처리한다" | 왜 처리가 필요한지가 빠져 뜻이 잡히지 않았다(pipefail 이면 0 이 아닌 종료 코드로 끝난 마지막 명령의 값이 파이프라인의 값이 된다). | 고침 |
+
+- 대조해 맞은 것: pipe(7) 의 "Since Linux 2.6.11, the pipe capacity is 16 pages (i.e., 65,536 bytes …)" · 2.6.35 의 `F_GETPIPE_SZ` / `F_SETPIPE_SZ` · `pipe-max-size` 기본 1048576 · `pipe-user-pages-soft`(4.5 · 기본 16384) · "POSIX.1 requires PIPE_BUF to be at least 512 bytes. (On Linux, PIPE_BUF is 4096 bytes.)" — `pipe_fs_i.h` 의 `#define PIPE_DEF_BUFFERS 16` · `head` / `tail` · `rd_wait, wr_wait` · `readers` · `writers` — `fs/pipe.c` 의 `too_many_pipe_buffers_soft` 와 `anon_pipe_write` — `ipc/mqueue.c` 의 `struct posix_msg_tree_node` · `struct rb_root msg_tree` — unix(7) 의 세 소켓 종류 · "Abstract sockets automatically disappear when all open references to the socket are closed" · "a nonportable Linux extension" · `SO_PEERCRED`("those that were in effect at the time of the call to connect(2), listen(2), or socketpair(2)") · unlink 는 호출자 몫 — shm_overview(7) 의 kernel persistence 와 `/dev/shm` — mq_overview(7) 의 "The default value for msg_max is 10" · "msgsize_max is 8192 bytes" · kernel persistence — mq_send(3) 의 "decreasing order of priority, with newer messages of the same priority being placed after older messages" — write(2) 의 `EPIPE`("seen only if the program catches, blocks or ignores this signal") — send(2) 의 `MSG_NOSIGNAL`("The EPIPE error is still returned") — PostgreSQL 의 "only available on operating systems providing the getpeereid() function, the SO_PEERCRED socket parameter, or similar mechanisms" — Node `src/node.cc` `ResetSignalHandlers` 의 `(nr == SIGPIPE || nr == SIGXFSZ) ? SIG_IGN : SIG_DFL` — HotSpot `signals_posix.cpp` 의 "Ignore SIGPIPE and SIGXFSZ" — Java `Process` 의 "limited buffer size … may cause the process to block, or even deadlock" — Node child_process 의 "limited (and platform-specific) capacity" · `maxBuffer`("If exceeded, the child process is terminated and any output is truncated … Default: `1024 * 1024`") — CS:APP 목차의 10.8 · 10.9 · 11.4 · 12.5.
+- 바꾼 질문의 답을 다시 계산했다: 16 × 16 KiB = 262,144 · 8 × 50만 = 4,000,000.
+- 문장 다듬기: 0줄.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 06 의 합
+
+- 본 줄: 3,169줄(주제 다섯 × 네 파일).
+- 고친 것: 사실 1 · 질문정답 2 · 낡음 5 · 이해 12 · 문장 0. 제안 2 · 확인하지 못함 0.
+- 질문의 글(`1-question.md`)은 한 곳을 고쳤다 — 26번 질문 10 에 "4.1의"를 넣어 판에 따라 답이 둘이 되는 것을 막았다. 그 밖의 질문은 한 글자도 고치지 않았다.
+- 불변식 1 의 기계 확인: 주제 다섯 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 8 · 8 · 9)와 번호 · 정답 제목 수가 `origin/main` 과 같고, 파일 목록이 같다.
+- 검사: `notes-check.yml` 의 명령 넷 통과(검사기 테스트 335 · 동기화 스크립트 테스트 35 · `check_notes.py --all` 873 PASS / 0 FAIL · `gen_area_readme.py --check`).
+
+### 다른 영역에 알릴 것 (묶음 06)
+
+- Netty 4.2 에서 바뀐 것 셋(epoll 전송은 레벨 트리거로만 · `EventExecutorGroup` 을 받는 `addLast` 류 deprecated · `NioEventLoopGroup` deprecated 와 새 그룹의 스레드 이름)은 Netty 를 다루는 다른 글에도 닿는다. 이름이 보이는 곳: `cs/os/36-server-concurrency-architectures` · `cs/language/14-concurrency-models`(이 영역의 36번은 뒤 묶음에서 본다).
+
+### 다음 묶음이 알아야 할 것 (묶음 06 뒤)
+
+- 이 묶음의 어긋남은 **라이브러리의 큰 판이 올라가며 기본 동작이 바뀐 것**(Netty 4.1 → 4.2)과 **글이 "man 은 이렇게 적지만 소스는 다르다"고 적어 둔 곳을 그 사이 man 이 따라잡은 것**(pipe(7) 의 2페이지 · execve(2) 의 문장)에서 나왔다. 근거 목록에 가지 이름(4.1 · v1.x)이 박힌 줄은 다음 가지의 같은 파일을 한 번 받아 본다. 36번은 Netty 를 다시 다룬다.
+- `fs/eventpoll.c` 는 v7.0 뒤 master 에서 개요 주석이 새로 쓰였다 — 글이 master 를 링크하고 따옴표로 옮긴 문장은 태그가 아니라 master 에서 찾는다.
+- 버그 사이트(bugs.openjdk.org)가 열리지 않으면 판의 경계는 `openjdk/jdk` · `jdk11u` · `jdk8u` 의 태그 둘에서 파일이나 낱말이 있는지로 확인할 수 있다. `4-study.md` 의 "앞 절"은 이 묶음에서도 다섯 곳이 두세 절 앞을 가리켰다(28 · 30).
