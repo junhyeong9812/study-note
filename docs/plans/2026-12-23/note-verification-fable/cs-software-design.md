@@ -644,7 +644,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:217 · 378 | 낡음 | "TypeScript 5.0부터 `--experimentalDecorators` 없이 표준(TC39 Stage 3) 데코레이터를 쓴다." → "… 표준 데코레이터를 쓴다. 여기서 "표준"은 TC39의 데코레이터 제안을 TS 5.0이 구현한 판을 가리킨다 — 제안은 TS 5.0이 나올 때 Stage 3이었고, 2026-05 TC39 회의에서 Stage 2.7로 내려가 아직 ECMAScript 표준에 들어 있지 않다(tc39/proposal-decorators README)." · 근거 목록에 제안의 주소를 더함 | tc39/proposal-decorators 의 README 머리가 "**Stage**: 2.7"이다(2026-06-19 커밋 "doc: Update readme to set stage to 2.7"). tc39/proposals 의 README 도 Decorators 를 "Stage 2.7" 표에 둔다. 2026-05-19 회의록 「Decorators for Stage 2.7」: "Is there any objection to moving this back to stage 2.7? … this is being demoted back to 2.7." 같은 README 의 "Since decorators have reached stage 3 …" 대목과 TS 5.0 이 나온 때(2023-03)로 "그때는 Stage 3"을 확인했다. | 고침 |
+| `2-summary.md`:217 · 378 | 낡음 | "TypeScript 5.0부터 `--experimentalDecorators` 없이 표준(TC39 Stage 3) 데코레이터를 쓴다." → "… 표준 데코레이터를 쓴다. 여기서 "표준"은 TC39의 데코레이터 제안을 TS 5.0이 구현한 판을 가리킨다 — 제안은 TS 5.0이 나올 때 Stage 3이었고, 2026-05 TC39 회의에서 Stage 2.7로 내려가 아직 ECMAScript 표준에 들어 있지 않다(tc39/proposal-decorators README · TC39 2026-05-19 회의록)." · 근거 목록에 제안과 회의록의 주소를 더함(회의록은 출처 대조 때 더했다 — README 는 지금의 단계만 적고 내려간 때를 적지 않는다) | tc39/proposal-decorators 의 README 머리가 "**Stage**: 2.7"이다(2026-06-19 커밋 "doc: Update readme to set stage to 2.7"). tc39/proposals 의 README 도 Decorators 를 "Stage 2.7" 표에 둔다. 2026-05-19 회의록 「Decorators for Stage 2.7」: "Is there any objection to moving this back to stage 2.7? … this is being demoted back to 2.7." 같은 README 의 "Since decorators have reached stage 3 …" 대목과 TS 5.0 이 나온 때(2023-03)로 "그때는 Stage 3"을 확인했다. | 고침 |
 | `2-summary.md`:372 ~ 374 | 낡음 | Spring Framework 문서의 주소 셋 `…/reference/6.2/core/aop/proxying.html` · `…/6.2/core/aop/ataspectj/advice.html` · `…/6.2/data-access/transaction/declarative/annotations.html` → 판 마디를 뺀 지금 판의 주소 + "6.2판의 쪽은 2026-12에 열리지 않는다. 지금 판(7.1.1)의 같은 쪽 주소이고, 이 노트가 옮긴 대목은 그대로 있다" | 세 주소가 모두 404 였다(`…/reference/6.2/index.html` 도 404 · 쪽의 판 고르기에는 7.0 과 7.1 만 남아 있다). 지금 판의 세 쪽에서 글이 옮긴 대목을 하나씩 찾아 그대로 있음을 확인했다(위 "대조한 출처"). 본문의 "Spring 6.2 문서"라는 말은 글이 쓰인 때의 판을 밝힌 것이라 두었다. | 고침 |
 
 그대로 둔 것: 6번 정답의 "재시도 애스펙트가 삼킨 예외는 바깥 트랜잭션 인터셉터가 보지 못해 그 자체로는 롤백을 일으키지 않는다"는 정리 글보다 한 걸음 자세하지만 정리 글의 "첫 시도의 쓰기가 남은 채로"와 같은 말이다. 8번 정답의 "private 메서드"는 정리 글 3절의 한계 목록에 있다. 실험 B 의 `$Proxy19` 같은 번호는 글이 스스로 "환경에 따라 다를 수 있다"고 적었다. Lombok jar 안의 실제 경로는 이 주제가 아니라 35 의 것이다. 질문과 정답의 "TS 표준 데코레이터"라는 말은 정리 글이 이제 뜻을 밝혀 두었으므로 그대로 두었다(질문의 글은 고치지 않았다).
@@ -667,7 +667,7 @@
 
 | 파일:줄 | 갈래 | 내용 | 판정 |
 |---|---|---|---|
-| `3-answer.md`:100 | 질문정답 | 정답에만 있는 둘째 원인 후보(같은 필터를 다른 이름으로 두 번 등록). Servlet 명세 §6.2.4 로 "선언 하나가 체인의 한 칸"임은 읽히지만, Spring Boot 에서 그렇게 등록했을 때 실제로 두 번 도는지를 적은 문서를 찾지 못했고 다시 돌려 보지도 못했다. 정답은 그대로 두었다. | 확인하지 못함 |
+| `3-answer.md`:83 | 질문정답 | 정답에만 있는 둘째 원인 후보(같은 필터를 다른 이름으로 두 번 등록). Servlet 명세 §6.2.4 로 "선언 하나가 체인의 한 칸"임은 읽히지만, Spring Boot 에서 그렇게 등록했을 때 실제로 두 번 도는지를 적은 문서를 찾지 못했고 다시 돌려 보지도 못했다. 정답은 그대로 두었다. | 확인하지 못함 |
 
 문장 다듬기: 0줄.
 
