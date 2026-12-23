@@ -208,3 +208,90 @@
 - 이 영역의 글은 "PostgreSQL 17 에는 없다 / 안 된다"고 적은 곳이 18 에서 바뀐 경우가 있다(B-tree skip scan · 비결정적 collation 의 `LIKE`). 18 릴리스 노트를 받아 두고 "17" · "없다" · "못 쓴다"가 붙은 문장마다 찾아본다.
 - 소스의 식을 옮기고 `REL_17_STABLE` 이라고 적은 줄은 가지가 그 사이 움직였을 수 있다 — 실험에 쓴 판의 태그(`REL_17_11`)와 가지를 둘 다 받아 비교한다.
 - 질문 1(왜)의 답 가운데 한 조각이 정답에만 있는 꼴이 06 · 08 에서 되풀이됐다. 56번(`sql-error-codes.xml` 의 표를 근거로 든다)과 18번은 Spring 의 예외 번역 문장을 볼 것.
+
+## 묶음 03 (2026-12-23 · 기준 `6265238e`)
+
+- 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다. 사실은 PostgreSQL 17 문서(14.1 · 14.2 · 13.2 ~ 13.5 · 19.4 · 19.7 · 19.10 ~ 19.12 · 28.4 · 36.15 · 50.5 · 60장 · 66.3 · 68.1 · PREPARE · BEGIN · F.3 · F.30)와 소스(`REL_17_STABLE` 의 `analyze.c` · `lwlock.h` · `deadlock.c` · lmgr `README` · `README-SSI` · `README.tuplock`), PostgreSQL 14 · 18 릴리스 노트와 18 의 14.1, MySQL 8.4 문서(10.2.1.4 · 10.2.1.7 · 10.9.6 · 15.3.1 · 15.3.7 · 15.7.3.1 · 15.8.2 · 17.7.1 · 17.7.2.1 · 17.7.2.2 · 17.7.5.2 · 17.8.10.1 · 17.14 · 17.20.5 · 19.1.6.4 — 웹 아카이브에 보관된 원문)와 `lock0priv.h`, CMU 15-445 Fall 2024 강의 노트 12 · 15 · 16 · 17(웹 아카이브), Berenson 외 1995(MSR-TR-95-51), Spring Framework 6.2.x 소스, HikariCP 소스, Connector/J `MysqlErrorNumbers`, pgJDBC 문서, Java 21 `java.sql.Connection` 을 직접 받아 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+- 문서의 절 번호 · 기본값 · 따옴표로 옮긴 문장 · 논문의 Remark 번호 · 강의 노트의 수치(1.4시간 · 50초 · 0.75초 · 0.45초)를 줄마다 원문과 맞춰 보았고 어긋난 곳이 없었다. 고친 것은 모두 글 안의 가리킴말 · 풀이 없이 나온 낱말 · 정답에만 있던 조각이다.
+- PostgreSQL · MySQL 실험은 다시 돌리지 못했다. 실험 기록의 수는 손 계산으로 맞는지만 보았다(Seq Scan 비용 9,673 · 독립 가정 50행과 5행 · 블록 중첩 루프 6,500 I/O · 교착 실험의 1000 ms 와 190 ms · `Rows Removed by Join Filter` 는 계산할 조건이 글에 없어 그대로 두었다).
+
+### 11-join-algorithms
+
+본 것: `2-summary.md` 231줄 · `1-question.md` 17줄 · `3-answer.md` 61줄(309줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:99 | 구조 | "한눈에 비교" 표의 첫 열 머리가 "중첩 루프(인덱스)"인데 조건 칸은 "아무 조건"이다. 아무 조건이나 받는 것은 인덱스 없는 중첩 루프이고, 인덱스로 찾는 꼴은 인덱스가 받는 조건이어야 한다. 열을 "중첩 루프"로 두고 조건 칸에 "아무 조건(인덱스로 찾으려면 인덱스가 받는 조건)"으로 적는 안. 표의 칸 너비가 함께 바뀌어 고치지 않았다. | 같은 글 45줄("조건이 등호가 아니어도 쓸 수 있는 유일한 기본형")과 46줄("안쪽에 인덱스가 있고 바깥이 작을 때")이 두 꼴을 따로 적는다. | 제안 |
+
+- 사실: CMU L12 의 표("Simple Nested Loop Join … 1.4 hours / Block Nested Loop Join M + (M · N) 50 seconds / Sort-Merge Join … 0.75 seconds / Hash Join 3 · (M + N) 0.45 seconds", "M = 1000, m = 100000, N = 500, n = 40000, B = 100 and 0.1 ms per I/O") · "B − 2 buffers to scan the outer table" · Bloom filter 와 "sideways information passing" · 재귀 분할 · 병합 조인의 최악 M · N, PostgreSQL 17 36.15("in practice the operator must represent equality") · 19.4 의 기본값, PostgreSQL 14 릴리스 노트의 Memoize, MySQL 8.4 10.2.1.4(`join_buffer_size` · `open_files_limit` · `Inner hash join (no condition)` · `NO_BNL` 과 `block_nested_loop`)가 글과 같다.
+- 문장 다듬기: 없음. 본 것 · 고칠 것 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 12-query-optimizer-and-explain
+
+본 것: `2-summary.md` 364줄 · `1-question.md` 19줄 · `3-answer.md` 82줄(465줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:140 | 이해 | "`join_collapse_limit`·`from_collapse_limit`(기본 8)은 … 최대 크기다. 1로 두면 쓴 순서대로 조인한다" → "… 최대 크기다. `join_collapse_limit`을 1로 두면 명시적 `JOIN`을 쓴 순서대로 조인한다" | 두 설정을 함께 든 뒤의 "1로 두면"이 어느 쪽인지 알 수 없었다. PostgreSQL 17 19.7.4 `join_collapse_limit`: "Setting it to 1 prevents any reordering of explicit JOINs. Thus, the explicit join order specified in the query will be the actual order in which the relations are joined." `from_collapse_limit` 에는 그런 문장이 없다. <https://www.postgresql.org/docs/17/runtime-config-query.html> | 고침 |
+| 2-summary.md:202 | 이해 | "System R의 left-deep 탐색이 원형이다." → 뒤에 "(left-deep: 조인 결과에 테이블을 하나씩 붙여 가서 왼쪽으로만 깊어지는 조인 트리)" | left-deep 이 풀이 없이 한 번만 나왔다. CMU L15 "iteratively construct a "left-deep" tree that minimizes the estimated amount of work to execute the plan". | 고침 |
+| 2-summary.md:344 | 이해 | "정렬·집계 노드와 스필 →" → "정렬·집계 노드와 스필(메모리 한도를 넘어 디스크 임시 파일로 넘기는 것) →" | 이 글에서 "스필"이 풀이 없이 처음 나온다. 풀이는 41번 정리 글 11줄의 것을 따랐다("넘으면 디스크 임시 파일로 넘긴다(스필, spill)"). | 고침 |
+| 3-answer.md:28 · 2-summary.md:303 | 질문정답 | 상관 컬럼 실험의 `rows=58` 을 정답은 "`Gather`가 `rows=58`로 추정했다"고, 정리 글은 "스캔 노드에서 `rows=58`"이라고 적는다. 병렬 계획이었다면 58 은 `Gather` 의 수이고 그 아래 스캔 노드의 수는 더 작다. | 실험을 다시 돌리지 못해 어느 노드의 수인지 가리지 못했다. 실험 기록이라 고치지 않았다. | 확인하지 못함 |
+| 2-summary.md:143 ~ 164 | 낡음 | "EXPLAIN 읽기" 절에 PostgreSQL 18 에서 달라진 출력 두 가지를 한 줄로 덧붙이는 안 — `EXPLAIN ANALYZE` 가 `BUFFERS` 를 스스로 싣고, `actual rows` 가 소수 둘째 자리까지 나온다(17 까지는 반올림한 정수라 `rows × loops` 가 어림값이다). 글은 "PostgreSQL 17"이라고 판을 적어 틀린 문장은 아니어서 고치지 않았다. | PostgreSQL 18 릴리스 노트 E.7.3.2.3: "Automatically include BUFFERS output in EXPLAIN ANALYZE" · "Modify EXPLAIN to output fractional row counts". 18 의 14.1 예: "rows=1.00 loops=10"(17 은 "rows=10 loops=1" 꼴의 정수). <https://www.postgresql.org/docs/18/release-18.html> | 제안 |
+
+- 사실: 비용 상수의 기본값과 `random_page_cost` 의 까닭(19.7.2 "the majority of random accesses to storage, such as indexed reads, are assumed to be in cache"), `geqo_threshold` 12 와 "FULL OUTER JOIN construct counts as only one FROM item", `geqo_seed`, `enable_nestloop`("It is impossible to suppress nested-loop joins entirely"), `analyze.c` 의 `stats->minrows = 300 * stats->attstattarget` 과 두 단계 표본(Vitter), `n_distinct` 의 음수, PREPARE 의 "first five executions", CMU L15 의 가정 셋과 "IBM System R, DB2, MySQL, Postgres, most open-source DBMSs", MySQL 8.4 의 히스토그램 두 종류 · `AUTO UPDATE` 와 `MANUAL UPDATE`(기본) · 10% 와 20, pgJDBC 의 `prepareThreshold`(default 5)와 `prepareThreshold=0`, 장 번호(60장 · 68.1 · F.3 · F.30)가 글과 같다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 0(낡음 제안 1) · 확인하지 못함 1.
+
+### 13-transactions-acid
+
+본 것: `2-summary.md` 327줄 · `1-question.md` 18줄 · `3-answer.md` 90줄(435줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:30 | 이해 | "(MySQL InnoDB는 애플리케이션이 `ROLLBACK`을 불러야 한다 — 아래 3절)" → "(… — 아래 동작·원리 2절과 장애 시나리오 3)" | 동작·원리의 3절은 "C — 일관성"이다. 문장 하나가 실패했을 때 InnoDB 가 그 문장만 되돌린다는 내용은 동작·원리 2절("A — 원자성")과 장애 시나리오 3("MySQL에서 오류를 삼키고 커밋")에 있다. | 고침 |
+
+- 사실: CMU L16(로그와 섀도 페이징 · 두 종류의 일관성 · "if a transaction causes an email to be sent, this cannot be rolled back" · "conflict serializable iff the dependency graph is acyclic"), PostgreSQL 17 28.4("three times wal_writer_delay") · BEGIN("autocommit" 모드) · 13.2(시퀀스는 롤백되지 않음), MySQL 8.4 17.20.5("Locks are not released in a rollback of a single SQL statement" · 교착은 트랜잭션 전체 · 락 대기 시간 초과는 문장만) · 17.14("The default setting of 1 is required for full ACID compliance" · `innodb_flush_log_at_timeout` 1 · `innodb_rollback_on_timeout` OFF · Dynamic No) · 19.1.6.4(`sync_binlog` 1), HikariCP `ProxyConnection.close()`(`isCommitStateDirty && !isAutoCommit` 이면 `rollback()`)와 `PoolBase.resetConnectionState`, `Connection.rollback()` 의 "SQLException - if … this Connection object is in auto-commit mode", `@TransactionalEventListener` 의 `phase() default TransactionPhase.AFTER_COMMIT` 이 글과 같다. 충돌 그래프 두 스케줄은 손으로 다시 그려 맞았다.
+- DDIA 의 문구(1판 · 2판)는 글이 스스로 단 출처라 다시 열지 않았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 14-isolation-levels-and-anomalies
+
+본 것: `2-summary.md` 295줄 · `1-question.md` 18줄 · `3-answer.md` 86줄(399줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:101 | 이해 | (없음) → "*rw 의존(rw 충돌)*: 동시에 도는 두 트랜잭션에서 한쪽이 읽은 것을 다른 쪽이 썼는데, 읽은 쪽 스냅샷에는 그 쓰기가 보이지 않는 관계다. 읽은 쪽이 먼저 실행된 것처럼 보이므로 간선은 읽은 쪽 → 쓴 쪽이다(`README-SSI`)." 한 줄을 더했다 | "rw 의존" · "rw 충돌 간선"이 풀이 없이 표와 본문과 질문 6 의 정답에 나왔다. `README-SSI`: "These "rw-conflicts" occur when one transaction attempts to read data which is not visible to it because the transaction which wrote it (or will later write it) is concurrent. The reading transaction appears to have executed first". <https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/storage/lmgr/README-SSI> | 고침 |
+| 2-summary.md:282 | 이해 | 링크 글자 "api-design/03-stock-deduct" → "api-design/24-case-stock-deduct" | 링크가 가리키는 폴더는 `api-design/24-case-stock-deduct` 다. 글자와 주소가 어긋났다. | 고침 |
+
+- 사실: Berenson 외의 표기와 식(P4 · A5A · A5B), Remark 3("ANSI SQL isolation should be modified to require P0 for all isolation levels") · Remark 8("READ COMMITTED « Snapshot Isolation") · Remark 9("REPEATABLE READ »« Snapshot Isolation"), PostgreSQL 17 13.2 의 "known in academic database literature … as Snapshot Isolation" · "these locks do not cause any blocking" · "A sequential scan will always necessitate a relation-level predicate lock" · READ ONLY 의 SIRead 락 풀기, 13.5 의 재시도 문장, `README-SSI` 의 위험 구조 · "We only roll back a transaction if Tout commits before Tpivot and Tin" · 거짓 양성, MySQL 8.4 17.7.2.1("It is not recommended to mix locking statements … with non-locking SELECT statements in a single REPEATABLE READ transaction" · SERIALIZABLE 의 `SELECT … FOR SHARE`) · 15.3.7 · 15.3.1, Spring 6.2.x `SQLStateSQLExceptionTranslator`(`"40001".equals(sqlState)` 이면 `CannotAcquireLockException` · 그 밖의 `40` 은 `PessimisticLockingFailureException`)와 두 예외의 `@Deprecated(since = "6.0.3")` 이 글과 같다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 15-two-phase-locking-and-deadlock
+
+본 것: `2-summary.md` 395줄 · `1-question.md` 19줄 · `3-answer.md` 139줄(553줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:90 | 질문정답 | (없음) → 줄 끝에 "의도 락끼리(IX–IX, IS–IX)가 호환인 것은 두 트랜잭션이 서로 다른 행을 잠글 수도 있어서다. 같은 행에서 부딪히는지는 행 락이 가린다."를 더했다 | 질문 3 이 "의도 락끼리는 왜 충돌하지 않는지"를 묻는데 까닭은 정답 3 에만 있었다(정리 글에는 호환 표뿐). MySQL 8.4 17.7.1: "The main purpose of intention locks is to show that someone is locking a row, or going to lock a row in the table." | 고침 |
+| 2-summary.md:124 | 이해 | "infomask 비트로 … 여럿이 공유로 잠그면 MultiXact를 쓴다" → "infomask 비트(튜플 헤더의 상태 표시 비트)로 … 여럿이 공유로 잠그면 MultiXact(여러 XID를 한데 묶어 가리키는 ID)를 `xmax`에 대신 적는다" | 두 낱말이 풀이 없이 나왔다. `README.tuplock`: "setting additional infomask bits to distinguish this case from the more normal case of having deleted the tuple" · "we replace the first locker's Xid with a new MultiXactId. Each MultiXact … comprises an array of Xids plus some flags bits for each". | 고침 |
+| 2-summary.md:206 | 이해 | "파티션마다 LWLock을 둔다." → "파티션마다 LWLock(공유 메모리 구조를 지키려고 짧게 쥐는 가벼운 내부 락)을 둔다." | LWLock 이 풀이 없이 나왔다. lmgr `README`: "Lightweight locks (LWLocks). These locks are typically used to interlock access to datastructures in shared memory." | 고침 |
+| 2-summary.md:51 | 문장 | "축소 단계에서 푼 쓰기 락 뒤의 값을 남이 읽었다." → "축소 단계에서 쓰기 락을 풀자 그 값을 남이 읽었다." | "푼 쓰기 락 뒤의 값"이 무엇을 가리키는지 한 번에 읽히지 않았다. 뜻은 그대로다. | 고침 |
+
+- 사실: CMU L17(2PL 만으로 충돌 직렬화 가능 · 연쇄 중단 · strict 스케줄의 정의 · "Strong Strict 2PL (also known as Rigorous 2PL)" · 희생자 기준 · wait-die 와 wound-wait · "reuses the same timestamp"), PostgreSQL 17 13.3 의 테이블 락 여덟 모드와 거는 명령 · 행 락 네 모드 · "Once acquired, a lock is normally held until the end of the transaction" · "difficult to predict" · "the most restrictive mode" · "wait indefinitely", 19.11 의 `lock_timeout`, `lwlock.h` 의 `LOG2_NUM_LOCK_PARTITIONS 4`, lmgr `README` 의 fast path 와 soft · hard edge 와 "usually by aborting the detecting process' transaction", `deadlock.c` 의 `FindLockCycleRecurse`, MySQL 8.4 17.7.1 의 호환 표와 "Intention locks do not block anything except full table requests" · READ COMMITTED 의 "Record locks for nonmatching rows are released" · 17.7.5.2 의 "small transactions" · 200 · 1,000,000 · `innodb_table_locks = 1` 과 `autocommit = 0`, `lock0priv.h` 의 `lock_rec_t`(`page_id` · `n_bits`), Connector/J `MysqlErrorNumbers`(`ER_LOCK_WAIT_TIMEOUT` → 40001 "Overrides "HY000" due to Bug#16634180" · `ER_LOCK_NOWAIT` 3572 는 HY000), Spring `sql-error-codes.xml` 의 MySQL(1213 · 1205,3572) · PostgreSQL(40P01 · 55P03 · 40001) 코드가 글과 같다. 교착 실험의 시간(1000 ms · 190 ms)은 적힌 차례(A 1초 쉼 · B 0.3초 늦게 · 1.5초 쉼)로 손 계산해 맞았다.
+- 문장 다듬기: 1줄(위 표).
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 03 의 합과 검사
+
+- 본 줄 수 2,161. 고침: 사실 0 · 질문정답 1 · 낡음 0 · 이해 8 · 문장 1. 제안 2 · 확인하지 못함 1. 질문 글(`1-question.md`)은 고치지 않았다.
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(8 · 9 · 9 · 9 · 10)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK(첫 번은 `test_실제_요청_연결이_안_되면_열_번_뒤_실패한다` 하나가 잠드는 시간을 세는 자리에서 떨어졌고, 이어 세 번은 모두 통과했다 — 글과 무관하게 PC 가 바쁠 때 흔들리는 테스트다) · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 다음 묶음이 알아야 할 것 (묶음 03 뒤)
+
+- 11 ~ 15번은 문서 절 번호 · 기본값 · 인용이 모두 맞았다. 결함은 글 안의 가리킴말("아래 3절" · 링크 글자와 주소), 풀이 없이 나온 내부 용어(rw 의존 · MultiXact · LWLock · left-deep), 질문의 "왜"가 정답에만 있는 조각에서 나왔다. 16번부터도 이 셋을 먼저 본다.
+- Spring 의 예외 번역 문장(14 · 15번)은 6.2.x 소스와 맞는다(`40001` → `CannotAcquireLockException` · 그 밖의 `40` → `PessimisticLockingFailureException` · `55P03` 은 표에 없음 · Connector/J 가 1205 를 `40001` 로 바꿈). 18 · 56번도 같은 문장을 쓰는지 대조만 하면 된다.
+- 받아 둔 것: PostgreSQL 17 의 13장 전부 · lmgr `README` · `README-SSI` · `README.tuplock`, MySQL 8.4 의 17.7 절들, CMU 노트 12 · 15 · 16 · 17, Berenson 1995. 16(MVCC) · 17(OCC) · 18 · 19(WAL)에서 다시 쓸 수 있다. 동기화 스크립트 테스트가 한 번 떨어지면 다시 돌려 본다.
