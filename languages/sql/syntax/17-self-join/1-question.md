@@ -99,7 +99,7 @@ SELECT a.name, b.name FROM emp a JOIN emp b ON a.dept_id = b.dept_id AND a.id < 
 6. 상사 붙이기 (예측)
 
 `staff` 한 표를 쓴다. **`emp` 에 `mgr_id` 한 칸을 더한 것**이고,\
-기존 `emp` 에서 만들어 트랜잭션으로 되돌렸다 — 만드는 문은 정답 파일에 있다.
+기존 `emp` 에서 만들어 트랜잭션으로 되돌렸다.
 
 ```text
 staff
@@ -122,7 +122,7 @@ SELECT e.name AS emp, m.name AS mgr FROM staff e JOIN staff m ON e.mgr_id = m.id
 7. 그것을 되살리려면 (연결)
 
 `staff` 한 표를 쓴다. **`emp` 에 `mgr_id` 한 칸을 더한 것**이고,\
-기존 `emp` 에서 만들어 트랜잭션으로 되돌렸다 — 만드는 문은 정답 파일에 있다.
+기존 `emp` 에서 만들어 트랜잭션으로 되돌렸다.
 
 ```text
 staff
@@ -147,7 +147,7 @@ SELECT e.name AS emp, m.name AS mgr FROM staff e JOIN staff m ON e.mgr_id = m.id
 8. 두 단계 위 (예측)
 
 `staff` 한 표를 쓴다. **`emp` 에 `mgr_id` 한 칸을 더한 것**이고,\
-기존 `emp` 에서 만들어 트랜잭션으로 되돌렸다 — 만드는 문은 정답 파일에 있다.
+기존 `emp` 에서 만들어 트랜잭션으로 되돌렸다.
 
 ```text
 staff
@@ -172,7 +172,7 @@ LEFT JOIN staff g ON m.mgr_id = g.id;
 9. 부하 수 세기 (경계)
 
 `staff` 한 표를 쓴다. **`emp` 에 `mgr_id` 한 칸을 더한 것**이고,\
-기존 `emp` 에서 만들어 트랜잭션으로 되돌렸다 — 만드는 문은 정답 파일에 있다.
+기존 `emp` 에서 만들어 트랜잭션으로 되돌렸다.
 
 ```text
 staff
