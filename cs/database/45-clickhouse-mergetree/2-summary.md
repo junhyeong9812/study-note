@@ -76,7 +76,7 @@ MergeTree는 이 두 문제를 한 구조로 푼다.
 
 - 동기 INSERT는 **최소 한 개의** 파트를 만든다. 여러 파티션 값에 걸치면 파티션마다 하나씩 만들 수 있다(문서 "Resolving the Too many parts exception").
 - 행 수가 `max_insert_block_size`를 넘으면 블록이 나뉘어 파트가 더 생길 수 있다(async insert 문서).
-- 원본은 "INSERT 한 번 = 파트 하나"라고 요약한다. 파티션이 하나인 작은 INSERT에서 맞는 말이다.
+- 원본 노트 [systems/clickhouse-mergetree](../../systems/clickhouse-mergetree/2-summary.md)(아래의 "원본"은 모두 이 글이다)는 "INSERT 한 번 = 파트 하나"라고 요약한다. 파티션이 하나인 작은 INSERT에서 맞는 말이다.
 
 > 참고: 원본 「대응 관계부터 잡기」 절·「핵심 문장」의 "INSERT 한 번이 파트 하나"는 한 파티션에 들어가는 작은 INSERT에 한정된다. 여러 파티션에 걸친 INSERT는 파티션마다 파트를 만든다(ClickHouse KB "Resolving the Too many parts exception").
 
@@ -341,7 +341,7 @@ SELECT count() FROM events WHERE tenant_id = 42 AND ts >= now() - INTERVAL 1 DAY
 - ClickHouse 소스 `26.8` 브랜치
   - `src/Storages/MergeTree/MergeTreeSettings.cpp` — `index_granularity` 8192, `parts_to_delay_insert` 1000, `parts_to_throw_insert` 3000(23.6 이전 300), `max_parts_in_total` 100000, `max_delay_to_insert` 1, `min_delay_to_insert_ms` 10, `max_avg_part_size_for_too_many_parts` 1 GiB, `old_parts_lifetime` 480초, `max_bytes_to_merge_at_max_space_in_pool` 150 GiB, `min_bytes_for_wide_part` 10 MiB
   - `src/Core/Settings.cpp` — async insert 기본값 · `src/Core/SettingsChangesHistory.cpp` — 26.2 "Enable async inserts by default."
-- PostgreSQL 17 문서 11.8 BRIN Indexes <https://www.postgresql.org/docs/17/brin.html>
+- PostgreSQL 17 문서 64.5 BRIN Indexes <https://www.postgresql.org/docs/17/brin.html>
 - PostgreSQL 17 문서 65.2 TOAST <https://www.postgresql.org/docs/17/storage-toast.html>
 - ClickHouse 문서 `ALTER TABLE ... MODIFY ORDER BY`, `OPTIMIZE`, `system.asynchronous_inserts`·`system.asynchronous_insert_log` (`docs/reference/` 아래, 2026-10 확인)
 - ClickHouse 소스 `26.8` `src/Storages/MergeTree/MergeTreeData.cpp` `delayInsertOrThrowIfNeeded` — `TOO_MANY_PARTS`를 내는 경로(테이블 전체·비활성 파트·dead blob·파티션별 활성 파트)
