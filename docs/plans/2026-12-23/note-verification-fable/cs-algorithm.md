@@ -1031,3 +1031,66 @@
 - **풀이 없는 한자말**: "체감하다(遞減)"가 34 에 세 번 있었다. 41 ~ 43 에도 같은 글쓴 때의 낱말이 있을 수 있다.
 - 실험 글의 본문에 `[?]` 표시가 남아 있다(34 정답 108행 · 40 정리 글 289행) — 출처로 확인되면 풀고, 아니면 제안으로.
 - www.rfc-editor.org · zlib.net · www.postgresql.org · algs4.cs.princeton.edu · kconrad.math.uconn.edu · export.arxiv.org · api.crossref.org 는 바로 열렸다. Karp 1972 의 PDF 는 스캔본뿐이라 글자를 읽지 못했다.
+
+## 묶음 09 (2026-12-23 · 기준 `34d96277`)
+
+`41-computability-and-halting` · `42-alg-symptom-index` · `43-alg-incidents`. 세 주제 모두 `4-study.md` 가 없다. 41 은 실험 글, 42 는 이 영역의 leaf 를 가리키는 색인, 43 은 실사건 글이다. 41 · 43 은 글이 든 1차 출처(JLS SE 21 16장, ethereum.org 의 gas 문서, Lucas 2021 의 초록(OpenAlex) · Rice 1953 · Thompson 1968 의 서지(Crossref), Bloch 의 2006 글, JDK-5045582 · JDK-6412541(Internet Archive 사본 — bugs.openjdk.org 와 bugs.java.com 은 오늘 오류 페이지였다), Stack Exchange 의 2016-07-20 사후 보고(Internet Archive 사본), Cloudflare 의 2019-07-12 글, RE2 문법 문서, .NET 문서의 문자 클래스 글)를 직접 받아 글자 그대로 대조했다. 글에 코드가 실린 실험은 저장소 밖에서 JDK 21(21.0.5)로 다시 돌렸다. 42 는 가리키는 leaf 마다 「장애 시나리오와 대처」의 번호와 표의 수치를 이 작업 트리의 지금 글(앞 묶음들이 고친 뒤의 것)과 한 줄씩 맞췄다. 받아 둔 원문과 스크립트는 저장소에 싣지 않았다. 질문 글은 세 주제 모두 한 줄도 고치지 않았다.
+
+### 41-computability-and-halting
+
+본 것: `2-summary.md` 282줄 · `1-question.md` 24줄 · `3-answer.md` 104줄(410줄). 다시 돌린 것: `Conservative.java`(글의 오류 출력과 글자까지 같다 — `Conservative.java:6: error: variable x might not have been initialized` · exit 1) · 글의 `H` · `D` 를 그대로 옮긴 `Halting.java`([1] H(B=100만) = "안 멈춘다" · [2] 비관 B=1000 은 예측 "안 멈춘다" / 실제 끝남 · 낙관 B=1000 은 예측 "멈춘다" / 3초 안에 안 끝남 · B=100만은 두 판 모두 `StackOverflowError`).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:26 | 사실 | 인용 "To avoid accidental or hostile infinite loops … each transaction is required to set a limit" → "In order to avoid accidental or hostile infinite loops … each transaction is required to set a limit" | <https://ethereum.org/developers/docs/gas/> 의 "Why do gas fees exist?" 문단: "In order to avoid accidental or hostile infinite loops or other computational wastage in code, each transaction is required to set a limit to how many computational steps of code execution it can use." 따옴표로 옮긴 문장의 첫머리가 원문과 달랐다. | 고침 |
+| 3-answer.md:7 | 질문정답 | "라이스 정리에 따르면, 자명하지 않은 의미 성질은 … 판정기가 없다" → "자명하지 않은 의미 성질은 … 판정기가 없다. … (받아들이는 언어의 성질이면 라이스 정리 그대로이고, null 역참조 같은 그 밖의 실행 동작 성질은 같은 꼴의 정지 문제 환원으로 보인다 — 요약 4절)" | 정리 글 4절의 ※ 와 장애 1 의 원인 줄이 "null 역참조 · `deleteAll()` 호출은 받아들이는 언어의 성질이 아니라 라이스 정리를 그대로 쓰지 않고 정지 문제를 직접 환원한다"고 적는다. 같은 정답의 5번도 그렇게 가른다. 1번만 예로 든 null 역참조에 라이스 정리를 바로 붙였다. | 고침 |
+| 3-answer.md:35 | 이해 | "D는 "H(P_i, P_i)가 끝난다면 무한 루프, 아니면 끝"으로 구현된다" → "D는 "H(P_i, P_i)가 '끝난다'고 답하면 무한 루프, 아니면 끝"으로 구현된다" | H 는 가정에서 언제나 끝난다 — 갈림은 H 가 끝나는지가 아니라 H 의 답이다(정리 글 3절의 `if (halts(src, src))`). | 고침 |
+| 2-summary.md:233 | 이해 | "실행 동작 성질은 정지 문제를 직접 환원해 정확하고 언제나 끝나는 판정이 불가능하다(… , §4)" → "실행 동작 성질은 정확하고 언제나 끝나는 판정이 불가능하다. 그런 판정기가 있으면 정지 문제를 풀 수 있기 때문이다 — §4의 환원 스케치처럼 정지 문제를 직접 환원해 보인다(…)" | "환원해 … 불가능하다"는 환원이 불가능의 까닭인지 보이는 방법인지 읽히지 않는다. 뜻은 4절의 환원 스케치 그대로다. | 고침 |
+| 2-summary.md:122 · 275 | 사실 | Sipser 3판의 절 번호(3.3 · 4.2)와 라이스 정리의 문제 번호(`[?]` 두 곳) | 책을 열 수 없었다. `[?]` 표시는 그대로 두었다. | 확인하지 못함 |
+
+문장 다듬기: 1줄 — 209행 "표현력을 일부 포기하는 대신이다." → "그 대신 표현력을 일부 포기한다."
+
+그 밖에 맞춰 본 것(문제 없음): JLS SE 21 16장의 두 문장("it also provides a special treatment of the expression operators &&, ||, !, and ? :, and of boolean-valued constant expressions" · "Except for the special treatment of the conditional boolean operators &&, ||, and ? : and of boolean-valued constant expressions, the values of expressions are not taken into account in the flow analysis") · Lucas 2021 의 초록("it was so named and, apparently, first stated in a 1958 book by Martin Davis" · "Kleene, who essentially formulated, in his 1952 book, what we know as the halting problem now") · 그 서지(JLAMP 121권 100687) · Rice 1953(Trans. AMS 74(2), 358–366) · 대각선 표의 D 행(대각선 끝남 · 무한 · 무한 · 끝남을 뒤집은 것) · 환원 스케치의 ⇔ · 건전 / 완전 표의 방향 · 정답 4 · 7 의 출력이 정리 글의 것과 같은지 · 정답 9 의 Agda 예는 정리 글에 없지만 질문이 묻는 답(업로드 때 못 막는 까닭 · 실행 때의 대처)은 정리 글 적용 1 · 장애 4 에 있다.
+
+갈래별 수: 사실 1 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 1 · 구조 제안 0 · 확인하지 못함 1
+
+### 42-alg-symptom-index
+
+본 것: `2-summary.md` 383줄 · `1-question.md` 17줄 · `3-answer.md` 77줄(477줄). 결정 트리와 표가 가리키는 leaf(이 영역의 서른넷과 41 · `data-structure/17-fenwick-tree` · `43-ds-symptom-index`)의 「장애 시나리오와 대처」 제목을 뽑아 `이름 k` 를 전부 맞췄고, 표의 수치를 leaf 의 실험 출력과 맞췄다. `Doubling.java` 의 배수는 출력의 시간으로 다시 나눠 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:213 | 이해 | "▶ 판정이 단조가 아님  parametric-search 1·2" → "▶ 판정이 단조가 아님(1) · 답이 범위 밖(2)  parametric-search 1·2" | `07-parametric-search` 의 장애 2 는 "답이 범위 밖에 있어 경계값이 답으로 나간다"(범위를 좁게 잡음 · 답이 없는 입력)다 — 단조가 깨진 것은 장애 1 뿐이다. 원인 칸이 두 leaf 를 한 원인으로 묶고 있었다. | 고침 |
+| 2-summary.md:219 | 이해 | "닫힌 판(`lo <= hi`)에 `hi = mid`, 또는 `lo = mid` — 구간 2칸에서 제자리" → "닫힌 판(`lo <= hi`)에 `hi = mid`(`lo == hi`인 1칸에서 제자리), 또는 `lo = mid`(구간 2칸에서 제자리)" | `06-binary-search` 장애 2: "`lo == hi == mid`인 순간 `hi = mid`가 아무것도 안 바꿔 제자리걸음이다. `lo = mid`로 쓴 경우도 같다 — 구간이 2칸일 때 mid가 lo와 같아 멈춘다." 같은 주제의 정답 7 도 둘을 갈라 적는다. "2칸"은 `lo = mid` 쪽만의 것이다. | 고침 |
+
+문장 다듬기: 1줄 — 128행 "진단 함의:" → "진단에 주는 뜻:"(풀이 없는 한자말).
+
+그 밖에 맞춰 본 것(문제 없음): `이름 k` 전부(1절 트리 여덟 갈래 · 2절 다섯 · 3절 여섯 · 4절 넷 · 5절 다섯 · 6절 표 열한 줄 — 예: `external-sort-and-k-way-merge 1·3` = 스필 · 팬인, `number-theory 2·3` = `a*a` · `i*i` 넘침, `modern-codecs 1·3·5` · `2·4`, `computability-and-halting 2·4`) · 거품 정렬 97 ~ 121 ms 와 추정 16 ~ 20분(01) · 16,000 × 15,999 ÷ 2 = 127,992,000(39) · 2,692,537 → 331,160,281 은 122.99배(03-recursion) · 109,600 → 986,409 는 9.0배(13) · 999,900 대 29,899(25) · n=31 의 0회와 n=32 의 4회 · `subtract` 의 3회와 17회 · `name만: 2` · 중복 55 · 누락 55(09) · 19,415 ~ 41,224 · `-Xss64m`(03-recursion) · 직선 5,000 / 10,000(12) · Jackson 의 두 문구(03-recursion 373행과 같다) · `Index -1073741824 … length 1073741825`(43) · `Index -8 out of bounds for length 10`(12-hash-functions) · 펜윅의 30초 제한 · `MaxJavaStackTraceDepth` 1024(ds 43) · `\s+$` 의 약 4초 · 약 15초와 `.*.*=.*` 의 약 19초(43 · engineering-practice/20) · 두 배 실험 출력의 배수 열여덟 개(예: 109.77 ÷ 28.68 = 3.8 · 449.15 ÷ 88.97 = 5.0)와 "관찰"의 범위(2.7 ~ 5.0 · 4.0 ~ 4.1 · 1.7 ~ 2.5) · log 40,000 ÷ log 20,000 = 1.07 · algs4 1.4절의 문장("DoublingTest.java generates a sequence of random input arrays, doubling the array size at each step … DoublingRatio.java is similar but also output the ratios in running times from one size to the next") · RE2 문법 문서의 `\1 backreference NOT SUPPORTED` · `(?=re) … NOT SUPPORTED` · 정답 2 · 4 · 5 · 6 의 수.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 1 · 구조 제안 0 · 확인하지 못함 0
+
+### 43-alg-incidents
+
+본 것: `2-summary.md` 406줄 · `1-question.md` 19줄 · `3-answer.md` 78줄(503줄). 다시 돌린 것(JDK 21.0.5): 실험 D 의 열한 줄(글자까지 같다) · `\u200c` · U+00A0 · U+2007 · U+202F 의 `isWhitespace = false` · `strip()` 길이 1 · `\s` 불일치 · 1 + … + 20,000 = 200,010,000 · 실험 E(`\s+$` 가 1만 → 2만 → 4만에서 0.51 → 2.26 → 9.04초 — 두 배에 4.4배 · 4.0배) · 실험 F(`.*.*=.*` 1.72 → 13.76초로 8.0배 · `[^=]*=` 가 2,000부터 두 배마다 4.0 · 4.0 · 4.1배). 시간의 절대값은 기계가 달라 다르고 배수는 글과 같다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:123 | 이해 | "200,010,000이다(실험 E의 마지막 줄)" → "200,010,000이다(실험 E 출력에서 첫 실행의 마지막 줄)" | 실험 E 의 출력 블록은 두 번의 실행을 이어 붙였고 `1+2+...+20000 = 200,010,000` 줄은 다섯째 줄(첫 실행의 끝)이다 — 블록의 마지막 줄은 둘째 실행의 n=40,000 이다. | 고침 |
+| 1-question.md:9 · 3-answer.md:38 | 질문정답 | 제안: 질문 5 와 정답 5 의 "실험 마지막 줄의 합"도 "첫 실행의 마지막 줄"로 맞춘다 | 위와 같다. 질문 글은 다듬기만으로 고치지 않는다(불변식 2) — 정리 글이 어느 줄인지 밝혔으니 풀 수는 있다. | 제안 |
+| 2-summary.md:318 | 사실 | "원래 서비스가 .NET 엔진을 썼다는 것은 사후 보고에 직접 없다 [?]" | 사후 보고의 본문을 다시 읽었다 — ".NET" 이 나오지 않는다("a simple backtracking Regex engine"이라고만 적는다). 글의 문장은 맞고, 어느 엔진이었는지는 1차 출처로 확인하지 못했다. `[?]` 는 두었다. | 확인하지 못함 |
+
+그 밖에 맞춰 본 것(문제 없음): Bloch 의 글("after lying in wait for nine years or so" · "This bug can manifest itself for arrays whose length (in elements) is 2^30 or greater (roughly a billion elements)" · `int mid = low + ((high - low) / 2);` · `int mid = (low + high) >>> 1;` · 닫는 괄호가 하나 더 있는 `mid = ((unsigned int)low + (unsigned int)high)) >> 1;` · "fix it now before it blows up" · "Update 17 Feb 2008 … not guaranteed to work by the relevant C99 standard") · JDK-5045582(제목 · Created 2004-05-11 · Fix Version 6 · Resolved In Build b83 · `1.5.0-beta` · "int mid = (low + high) >> 1; The correct calculation uses unsigned shift" · bugs.java.com 사본의 Resolved 2006-04-29 — JIRA 사본은 2006-04-28 19:17 로 적는다. 글이 "bugs.java.com 표시"라고 밝혔다) · JDK-6412541(Created 2006-04-12 · Duplicate) · Stack Exchange 의 사후 보고("a 34 minute outage starting at 14:44 UTC. It took 10 minutes to identify the cause, 14 minutes to write the code to fix it, and 10 minutes to roll out the fix" · 정규식 · "roughly 20,000 consecutive characters of whitespace" · "20,000+19,999+19,998+…+3+2+1 = 199,990,000" · "(performance is O(n²), not exponential, in length), but it was enough" · 후속 조치 셋) · Cloudflare 의 글(27 minutes · "every CPU core that handles HTTP/HTTPS traffic" · "nearly 100%" · 정규식 한 글자씩 · 단계 수 23 · 33 · 45 · 555 · 4,067 · 90 · 5,353 · "The Lua WAF uses PCRE internally" · 3,868 · "Switching to either the re2 or Rust regex engine which both have run-time guarantees. (ETA: July 31)" · "The test suite didn't have a way of identifying excessive CPU consumption" · "no increase in test suite run time was observed") · Thompson 1968(CACM 11(6), 419–422) · .NET 문서의 `\s` = `[\f\n\r\t\v\x85\p{Z}]` · engineering-practice/20 실험 B 의 값(2.66 · 2.37 · 2.49초 / 19.5 · 19.2 · 19.1초 / 3.50 · 6.11초 / 27.97 · 48.79초 / RE2J 3.5 ms 이하) · 넘침의 부등식과 −2^30 · 실험 E · F 의 "관찰" 범위(3.7 ~ 4.5초 · 3.7 ~ 4.8배 · 3.7 ~ 4.3배 · 약 7배 · 145 ~ 152 ms)를 출력의 수로 다시 나눈 것 · 정답 5 · 7 의 수.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1
+
+### 묶음 09 의 합
+
+본 줄 1,390 · 고침 8(사실 1 · 질문정답 1 · 낡음 0 · 이해 5 · 문장 2) · 제안 1 · 확인하지 못함 2. 질문 글을 고친 곳은 없다. 검사: 검사기 테스트 301 OK · 동기화 테스트 35 OK · `check_notes.py --all` 869 PASS / 0 FAIL · 생성 문서 같음. 불변식 1: 세 주제 모두 제목 줄의 diff 가 비어 있고 질문 · 정답의 수(9 · 8 · 10)와 파일 목록이 `origin/main` 과 같다.
+
+### 이 영역의 다음 묶음이 알아야 할 것 (묶음 09 뒤)
+
+- **색인 글은 가리키는 leaf 의 지금 글과 맞춘다**: 앞 묶음들이 leaf 의 수와 문장을 고쳤다. 42 가 옮긴 수는 이번에 모두 leaf 와 같았다 — leaf 를 다시 고치면 42 · `data-structure/43-ds-symptom-index` 의 같은 줄도 함께 본다.
+- **한 원인 칸에 leaf 둘을 묶은 줄은 leaf 의 제목을 하나씩 읽는다**: 42 의 `parametric-search 1·2` 는 원인이 둘이었다. "A, 또는 B — 조건"처럼 뒤에 붙은 조건이 둘 다에 걸리는지도 본다(`hi = mid` 는 1칸 · `lo = mid` 는 2칸).
+- **두 번의 실행을 이어 붙인 출력 블록에서 "마지막 줄"은 어느 실행의 것인지 본다**(43 의 실험 E).
+- bugs.openjdk.org 와 bugs.java.com 은 오늘 오류 페이지였다 — `archive.org/wayback/available?url=…` 로 사본의 시각을 찾아 `web.archive.org/web/<시각>id_/<원 주소>` 로 받는다. research.google · blog.cloudflare.com · ethereum.org · docs.oracle.com · api.openalex.org 는 바로 열렸다. RE2 의 문법 문서는 `gh api repos/google/re2/contents/doc/syntax.txt` 로도 받는다.
+- 이 묶음으로 `cs/algorithm` 의 마지막 주제(43)까지 보았다.
