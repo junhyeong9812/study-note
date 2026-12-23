@@ -71,7 +71,7 @@ NIC 링 버퍼가 차면 NIC가 버리고, 한 CPU 코어만 수신 처리를 �
   - 링 크기는 `ethtool -g`로 보고 `ethtool -G`로 바꾼다. 대부분의 드라이버는 바꿀 때 인터페이스를 내렸다 올린다(packagecloud).
 - **(3)~(5) IRQ → NAPI → softirq**
   - 패킷마다 인터럽트를 받으면 CPU가 인터럽트 처리만 하다 끝난다.
-  - 그래서 첫 인터럽트에서 **폴링 모드로 바꾼다**. 드라이버는 NAPI를 예약하고, 폴링이 끝날 때까지 인터럽트를 가려 두라고 권고된다(kernel docs NAPI "Scheduling and IRQ masking" — "Drivers should keep the interrupts masked").
+  - 그래서 첫 인터럽트에서 **폴링 모드로 바꾼다**. 드라이버는 NAPI를 예약한다. 폴링이 끝날 때까지 인터럽트를 가려 두라는 것이 커널 문서의 권고다(kernel docs NAPI "Scheduling and IRQ masking" — "Drivers should keep the interrupts masked").
   - *NAPI*: 리눅스 네트워크 스택의 이벤트 처리 방식이다. "인터럽트로 깨어나 → 폴링으로 몰아서 처리"한다.
   - *softirq*: 하드웨어 인터럽트 처리에서 미룬 일을 나중에 실행하는 커널 메커니즘이다. CPU마다 `ksoftirqd/N` 스레드가 있다.
   - NAPI poll은 보통 softirq 문맥에서 돈다. threaded NAPI를 켜면 전용 커널 스레드에서, busy polling이면 앱 프로세스가 직접 패킷을 확인할 수도 있다(kernel docs NAPI).
@@ -310,5 +310,5 @@ while (true) {
   - sysctl/net — `netdev_budget`, `netdev_budget_usecs`, `netdev_max_backlog`, `default_qdisc` <https://docs.kernel.org/admin-guide/sysctl/net.html>
 - Linux 커널 소스
   - `include/uapi/linux/if_link.h` — `rx_dropped`·`rx_missed_errors`·`rx_fifo_errors` 정의 <https://github.com/torvalds/linux/blob/master/include/uapi/linux/if_link.h>
-- iproute2 `ip/ipaddress.c` — `ip -s link`의 RX 열(`dropped`·`missed` 분리 출력) <https://github.com/iproute2/iproute2/blob/main/ip/ipaddress.c>
   - `include/linux/skbuff.h` — `struct sk_buff`, `struct sk_buff_head` <https://github.com/torvalds/linux/blob/master/include/linux/skbuff.h>
+- iproute2 `ip/ipaddress.c` — `ip -s link`의 RX 열(`dropped`·`missed` 분리 출력) <https://github.com/iproute2/iproute2/blob/main/ip/ipaddress.c>
