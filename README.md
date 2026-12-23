@@ -38,8 +38,6 @@ study-note/
 ├── portfolio/                 ← 대외용 정리 — project·lab에서 추려 산문으로 (k-brand-guard·markview)
 ├── history/                   ← 기술 변천사 8주제 (database·java·js·network·python·rust·spring·web)
 ├── workflow/                  ← 이 저장소 배포 시스템의 동작 흐름 문서
-├── 세미나/                     ← 컨퍼런스·세미나 후기 (예: nerdcon/nerdcon-5.md)
-├── 독후감/                     ← 책 후기 — 책=폴더, 챕터별 기록 (규칙: 독후감/README.md)
 ├── docs/                      ← 작업 기록(plans/날짜/작업명 — spec·log)·측정 로그·NEXT
 └── <주제>/                     ← 예: cs/systems/lsm-tree/
     ├── README.md              ← 그 주제의 공부 규칙
@@ -111,5 +109,3 @@ study-note/
 | [project/study-note-deploy-system](project/study-note-deploy-system/) | 이 저장소를 배포하는 시스템의 이슈별 구현 기록 (backend·front·llm — 골격: templates/project-issue.md) | — |
 | [lab](lab/) | 실험 프로젝트 포트폴리오 — 캐시·동시성·프로토콜·분산 로그 등 8종 | [index](lab/index.md) |
 | [opensource](opensource/) | 오픈소스 기여 아카이브 — spring-framework(머지 17건~)·spring-security·elasticsearch | [index](opensource/index.md) |
-| [세미나](세미나/) | 컨퍼런스·세미나 후기 — nerdcon-5 (2026-08-22, AI 시대 개발자 성장 방향) | — |
-| [독후감](독후감/) | 책 후기 — 아키텍트-첫걸음 (읽는 중) | [index](독후감/index.md) |
