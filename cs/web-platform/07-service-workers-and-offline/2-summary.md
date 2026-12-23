@@ -71,7 +71,7 @@
 - `updateViaCache` 기본값은 `imports`다(표준 §2.3). 이때 메인 워커 스크립트 요청의 캐시 모드는 `no-cache`다(표준 Update 알고리즘). `max-age`가 남아 있어도 서버에 확인(재검증)한다는 뜻이다. 서버가 `304`를 주면 캐시된 본문을 다시 쓸 수 있다. 아래 실험 5에서 `Cache-Control: max-age=86400`을 준 `sw.js`도 서버에 요청이 갔다(검증자 헤더가 없는 서버라 본문을 다시 받았다).
 - 마지막 확인이 86400초(24시간)보다 오래되면 등록이 *stale*로 간주된다(§2.3).
 - **새로고침 한 번으로는 새 워커가 활성화되지 않는다.** 새로고침 동안 옛 페이지와 새 페이지가 겹쳐, 옛 워커가 제어하는 클라이언트가 0이 되지 않는다(web.dev). 실험 6이 이것이다.
-- Chromium은 내비게이션 직후 바로 확인하지 않고 잠시 미룬다. 현재 main 소스에서 `ServiceWorkerVersion::ScheduleUpdate()`(`content/browser/service_worker/service_worker_version.cc`)는 `ServiceWorkerContext::kUpdateDelay`만큼 타이머를 걸고, 타이머가 돌고 있으면 `Reset()`으로 다시 건다. 그 값은 `base::Milliseconds(1000)`이다(`content/public/browser/service_worker_context.h`). Chromium 66판도 1초였다. 실험에서는 새로고침 0.5초 안에 요청 0회, 3.5초 안에 1회였다.
+- Chromium은 내비게이션 직후 바로 확인하지 않고 잠시 미룬다. 현재 main 소스에서 `ServiceWorkerVersion::ScheduleUpdate()`(`content/browser/service_worker/service_worker_version.cc`)는 `ServiceWorkerContext::kUpdateDelay`만큼 타이머를 걸고, 타이머가 돌고 있으면 `Reset()`으로 다시 건다. 그 값은 `base::Milliseconds(1000)`이다(`content/public/browser/service_worker_context.h`). Chromium 66 버전도 1초였다. 실험에서는 새로고침 0.5초 안에 요청 0회, 3.5초 안에 1회였다.
 
 ### 3. 캐시 전략
 
@@ -176,11 +176,11 @@ self.addEventListener('message', e => { if (e.data?.type === 'SKIP_WAITING') sel
 ```
 
 - 사용자가 동의할 때 `skipWaiting` → `controllerchange` → 새로고침. 작성 중인 폼이 날아가지 않게 한다.
-- 무조건 `skipWaiting`은 옛 페이지가 새 워커의 캐시(옛 청크가 지워진)로 요청하는 혼합 상태를 만들 수 있다(09번 `ChunkLoadError`와 연결).
+- 묻지 않고 무조건 `skipWaiting`을 하면, 옛 페이지가 옛 청크가 이미 지워진 새 워커의 캐시에 요청하는 혼합 상태가 생길 수 있다(09번 `ChunkLoadError`와 연결).
 
 ### 3. 배포 체크리스트
 
-1. `sw.js`는 해시 없는 고정 URL. 서버에서 `Cache-Control: no-cache`(기본 `updateViaCache`가 메인 스크립트의 `max-age`를 무시하고 재검증해도, `importScripts`·모듈 의존은 다르다).
+1. `sw.js`는 해시 없는 고정 URL. 서버에서 `Cache-Control: no-cache`(기본 `updateViaCache`인 `imports`에서 메인 스크립트는 `max-age`를 무시하고 재검증하지만, `importScripts`로 가져온 스크립트는 HTTP 캐시의 `max-age`를 따른다 — web.dev).
 2. 캐시 이름에 빌드 버전. activate에서 옛 캐시 삭제.
 3. HTML을 cache-first로 두지 않는다.
 4. 비상 해제 수단을 미리 둔다: 아무것도 안 하는 워커 배포(`self.registration.unregister()`) 또는 응답 헤더 `Clear-Site-Data: "cache", "storage"`.
@@ -254,7 +254,7 @@ self.addEventListener('message', e => { if (e.data?.type === 'SKIP_WAITING') sel
   - W3C Secure Contexts <https://w3c.github.io/webappsec-secure-contexts/> — 잠재적 신뢰 출처(루프백)
   - web.dev "The service worker lifecycle" <https://web.dev/articles/service-worker-lifecycle> — 갱신 시점, 바이트 비교, 새로고침으로 활성화 안 됨, skipWaiting·clients.claim
   - Chrome for Developers, Workbox "Caching strategies"·"Precaching"·"Handling service worker updates" <https://developer.chrome.com/docs/workbox/>
-  - Chromium main `content/browser/service_worker/service_worker_version.cc`(`ScheduleUpdate`)·`content/public/browser/service_worker_context.h`(`kUpdateDelay = base::Milliseconds(1000)`) <https://chromium.googlesource.com/chromium/src/+/main/content/public/browser/service_worker_context.h>, 66판 비교 <https://chromium.googlesource.com/chromium/src/+/66.0.3359.158/content/browser/service_worker/service_worker_version.cc>
+  - Chromium main `content/browser/service_worker/service_worker_version.cc`(`ScheduleUpdate`)·`content/public/browser/service_worker_context.h`(`kUpdateDelay = base::Milliseconds(1000)`) <https://chromium.googlesource.com/chromium/src/+/main/content/public/browser/service_worker_context.h>, 66 버전 비교 <https://chromium.googlesource.com/chromium/src/+/66.0.3359.158/content/browser/service_worker/service_worker_version.cc>
   - W3C Clear Site Data <https://w3c.github.io/webappsec-clear-site-data/>
 - 실험 목록
   - `exp07-sw.js` — Node 20.19.6 + playwright-core 1.62.1, headless Chrome 151.0.7922.173, 127.0.0.1 Node 서버(상태 플래그로 배포·다운 흉내). cache-first·network-first의 배포 후·서버 다운 결과, `sw.js`(max-age=86400) 갱신 확인 시점, waiting 유지와 탭 닫기 후 활성화, skipWaiting+claim 후 한 번 늦은 반영. 3회 실행 출력 동일.
