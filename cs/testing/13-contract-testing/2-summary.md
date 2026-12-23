@@ -26,7 +26,7 @@
 
 실무 예:
 
-- 응답 필드 이름 변경(`name` → `fullName`), 타입 변경(`id` 숫자 → 문자열), 필수 필드 삭제 — 제공자 쪽 테스트는 초록이고 소비자만 운영에서 깨진다(커리큘럼 ⚠ 칸).
+- 응답 필드 이름 변경(`name` → `fullName`), 타입 변경(`id` 숫자 → 문자열), 필수 필드 삭제 — 제공자 쪽 테스트는 초록이고 소비자만 운영에서 깨진다(아래 장애 시나리오 1).
 
 ## 동작·원리
 
@@ -219,7 +219,7 @@ class UserProviderPactTest {
 ### 4. 계약 테스트가 맞지 않는 곳 (Pact 문서 "What is Pact good for")
 
 - 소비자를 하나하나 알 수 없는 **공개 API** — 계약을 모을 소비자가 없다. 이 경우는 버저닝·하위 호환 규칙([api-design/07-versioning-and-compatibility](../../api-design/07-versioning-and-compatibility/2-summary.md))으로 간다.
-- 제공자 **기능** 테스트 — 그것은 제공자 자신의 테스트 몫이다. 계약은 "모양과 의미의 최소 약속"만 본다.
+- 제공자 **기능** 테스트 — 그것은 제공자 자신의 테스트 몫이다. 계약은 요청·응답의 내용과 형식만 본다(같은 문서: "checking the contents and format of requests and responses").
 - 요청을 검증 없이 하류로 넘기는 pass-through API, 성능·부하 테스트.
 
 ### 5. Fowler의 "ContractTest"(2011)와의 관계
@@ -252,7 +252,7 @@ class UserProviderPactTest {
 
 - 현상: 소비자가 아직 없는 엔드포인트를 기대하는 계약을 올리자 제공자 main 빌드가 빨강.
 - 원인: 소비자가 앞서 나가는 개발(새 기능)을 계약에 넣었다.
-- 대처: Pact Broker의 **pending pacts** — 제공자 검증 설정에서 `enablePending`(언어별 같은 옵션)을 켜야 동작한다. 새 계약 내용은 그 제공자 브랜치에서 처음 성공한 검증이 게시될 때까지 "보류" 상태이고, 보류 중 불일치는 검증 작업 전체를 실패시키지 않는다(Pact 문서). 기능을 끈 기본 흐름에서는 검증 작업이 오류로 끝난다.
+- 대처: Pact Broker의 **pending pacts** — 제공자 검증 설정에서 `enablePending`(언어에 따라 이름은 다르고 구실은 같은 옵션)을 켜야 동작한다. 새 계약 내용은 그 제공자 브랜치에서 처음 성공한 검증이 게시될 때까지 "보류" 상태이고, 보류 중 불일치는 검증 작업 전체를 실패시키지 않는다(Pact 문서). 기능을 끈 기본 흐름에서는 검증 작업이 오류로 끝난다.
 
 ### 5. 배포 순서가 꼬였다
 
