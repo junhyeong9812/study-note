@@ -258,7 +258,7 @@ border-right-style: <line-style>
 ## 더 들어가면
 
 - `double` 은 두 줄과 그 사이 틈의 합이 테두리 두께와 같도록 그린다(줄 하나하나의 굵기는 명세가 정하지 않는다). 두께가 1~2px 처럼 얇으면 두 줄로 보이지 않고 실선처럼 보일 수 있다 (얇을 때의 모습은 확인 필요).
-- 최근 CSS 에는 discrete 속성도 전환에 참여시키는 `transition-behavior: allow-discrete` 가 있다. 기본값 `normal` 에서는 discrete 속성의 전환이 아예 시작되지 않아 값이 즉시 바뀌고, `allow-discrete` 를 주면 전환이 시작된다. 그래도 중간값이 생기는 것은 아니고, 진행의 50% 지점에서 한 번에 바뀐다.
-- `@keyframes` 애니메이션에서는 discrete 값이 구간 진행의 50% 지점에서 뒤바뀐다.
+- 최근 CSS 에는 discrete 속성도 전환에 참여시키는 `transition-behavior: allow-discrete` 가 있다. 기본값 `normal` 에서는 discrete 속성의 전환이 아예 시작되지 않아 값이 즉시 바뀌고, `allow-discrete` 를 주면 전환이 시작된다. 그래도 중간값이 생기는 것은 아니고, 무늬 값은 진행의 50% 지점에서 한 번에 바뀐다.
+- `@keyframes` 애니메이션에서도 무늬 값은 구간 진행의 50% 지점에서 뒤바뀐다(`display` 의 `none` 처럼 바뀌는 때를 따로 정한 예외도 있다).
 - 쓰기 방향을 따르는 논리 속성 `border-inline-end-style` 은 가로 쓰기 · 왼쪽→오른쪽 문서에서 오른쪽 변과 같은 자리를 가리킨다.
 - 표 병합에서 충돌을 푸는 차례는 `hidden` 이 가장 강하고 `none` 이 가장 약하며, 그 사이에서는 두께가 두꺼운 쪽이 이기고, 두께가 같으면 무늬 차례(`double` · `solid` · `dashed` · `dotted` · `ridge` · `outset` · `groove` · `inset`)로 정해져 있다.
