@@ -125,7 +125,7 @@ WHERE table_schema NOT IN ('pg_catalog','information_schema') AND data_type IN (
   user_003 → K3                    evt_3 user_003 amount= 8000 contact=Enc_K3("…")
 ```
 
-- *crypto-shredding*: 데이터를 지우는 대신 **그 데이터를 연 유일한 키**를 지워 읽을 수 없게 만드는 삭제. 백업처럼 선택 삭제가 어려운 곳에 특히 쓸모 있다. 기본 개념과 봉투 암호화는 [security/27](../../security/27-pii-classification-masking-retention/2-summary.md) §4, [security/09](../../security/09-randomness-and-key-management/2-summary.md) §5.
+- *crypto-shredding*: 데이터를 지우는 대신 **그 데이터를 열 수 있는 유일한 키**를 지워 읽을 수 없게 만드는 삭제. 백업처럼 선택 삭제가 어려운 곳에 특히 쓸모 있다. 기본 개념과 봉투 암호화는 [security/27](../../security/27-pii-classification-masking-retention/2-summary.md) §4, [security/09](../../security/09-randomness-and-key-management/2-summary.md) §5.
 - 이 노트의 초점은 데이터 파이프라인에서의 **암호화 범위 설계**다. 무엇을 키로 묶느냐가 키 폐기 뒤 남는 것을 정한다.
 - EDPB Guidelines 02/2025(블록체인) 관련 문장 — 공개 의견 수렴 뒤 확정판 Version 2.0(2026-07-07 채택) §4.2 문단 51 기준. 수렴 전 v1.1(2025-04-08)에도 같은 취지 문장이 있다.
   - 복호 키를 지우면 암호화된 데이터는 이해할 수 없게 된다 — 단 알고리즘이 깨지거나, 복호 기법이 발전하거나, 키가 이미 유출된 경우는 예외다.
