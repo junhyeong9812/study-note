@@ -155,7 +155,7 @@ RFC 9112 §9.3을 줄인 것이다. 가장 최근 메시지를 보고 판단한�
 ```
 
 - 서버가 idle 시간을 알려 주기도 한다. `Keep-Alive: timeout=N` 응답 헤더다. Node `http.Agent`는 이 힌트에서 1초(`agentKeepAliveTimeoutBuffer` 기본값)를 빼서 먼저 소켓을 닫는다(Node 문서).
-- Node의 기본 5초는 26까지의 값이다. 개발 중인 27(알파)에서는 기본값이 65초로 바뀌었다(Node 저장소 `doc/api/http.md`). 또 Node 22.19·24.6부터 서버는 `keepAliveTimeout`에 `keepAliveTimeoutBuffer`(기본 1초)를 더한 시간이 지나야 소켓을 닫는다(Node 문서).
+- Node의 기본 5초는 26까지의 값이다. 개발 중인 27(알파)에서는 기본값이 65초로 바뀌었다(Node 저장소 `doc/api/http.md`). 또 요즘 Node 서버는 `keepAliveTimeout`에 여유 1초를 더한 시간이 지나야 소켓을 닫는다(20.18·22.9부터, Node 소스 `lib/_http_server.js`). 22.19·24.6부터는 이 여유를 `keepAliveTimeoutBuffer`(기본 1초)로 바꿀 수 있다(Node 문서).
 
 ### 7. 깔끔하게 닫기
 

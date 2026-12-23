@@ -642,7 +642,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:49 · 356 | 낡음 | 글 전체가 RFC 8446 의 절 번호로 근거를 단다 → 첫 인용 바로 아래에 "이 글에서 다른 RFC를 밝히지 않은 `§4.x`·`§6.2`는 RFC 8446의 절 번호다. 2026년 7월에 이를 대체한 RFC 9846은 규칙은 같고 4장의 절 번호가 다르다" 한 줄 · 근거 목록에 번호 대응(§4.3.2 → §4.4.2 · §4.4.2 → §4.5.1 · §4.4.2.3 → §4.5.1.2 · §4.4.2.4 → §4.5.1.3 · §4.6.2 → §4.7.2 · §6.2 그대로) | RFC 9846 의 절 제목("4.4.2. Certificate Request" · "4.5.1. Certificate" · "4.5.1.2. Certificate Selection"(첫 문장 "The following rules apply to the certificates sent by the client or server") · "4.5.1.3. Receiving a Certificate Message" · "4.7.2. Post-Handshake Authentication") · 빈 Certificate · 서버 재량 · 116 의 문장이 새 판에도 같은 글로 있다 <https://www.rfc-editor.org/rfc/rfc9846> | 고침 |
+| `2-summary.md`:49 · 356 | 낡음 | 글 전체가 RFC 8446 의 절 번호로 근거를 단다 → 첫 인용 바로 아래에 "이 글에서 다른 RFC를 밝히지 않은 `§4.x`·`§6.2`는 RFC 8446의 절 번호다. 2026년 7월에 이를 대체한 RFC 9846은 이 글이 옮긴 규칙은 같고 4장의 절 번호가 다르다"(RFC 9846 전체의 규칙이 같다는 뜻이 아니다 — `general_error`(117) alert 처럼 새로 든 것이 있다) 한 줄 · 근거 목록에 번호 대응(§4.3.2 → §4.4.2 · §4.4.2 → §4.5.1 · §4.4.2.3 → §4.5.1.2 · §4.4.2.4 → §4.5.1.3 · §4.6.2 → §4.7.2 · §6.2 그대로) | RFC 9846 의 절 제목("4.4.2. Certificate Request" · "4.5.1. Certificate" · "4.5.1.2. Certificate Selection"(첫 문장 "The following rules apply to the certificates sent by the client or server") · "4.5.1.3. Receiving a Certificate Message" · "4.7.2. Post-Handshake Authentication") · 빈 Certificate · 서버 재량 · 116 의 문장이 새 판에도 같은 글로 있다 <https://www.rfc-editor.org/rfc/rfc9846> | 고침 |
 | `2-summary.md`:101 · 362 | 낡음 | 그림의 "Chrome 루트 프로그램: 2026-06 까지 … 분리 요구" 아래에 "(정책 1.8: 2026-06-15 부터 어긴 계층을 내보내고, 2027-03-15 부터 발급하는 서버 인증서는 EKU 가 serverAuth 하나뿐)" 한 줄 · 근거 목록에 정책 문서를 더함 | Chrome Root Program Policy 1.8(Last updated: 2026-02-05) "Beginning June 15, 2026, the Chrome Root Program will phase-out PKI hierarchies found in violation of the below requirements" · "All corresponding subscriber certificates issued on or after March 15, 2027, MUST include the extendedKeyUsage extension and only assert an extendedKeyUsage purpose of id-kp-serverAuth" <https://googlechrome.github.io/chromerootprogram/crp/policy> · Let's Encrypt 글의 2026-03-16 갱신("Thanks to some timeline changes in the root program requirements …")이 이 일정 변경을 가리킨다 | 고침 |
 | `3-answer.md`:98 ~ 102 | 구조 | 정답 8 이 `ssl_trusted_certificate` 를 드는데 정리 글의 장애 4 는 "서버 신뢰 파일"이라고만 적는다. 정리 글 장애 4 의 대처에 지시어 이름 둘(`ssl_client_certificate` · `ssl_trusted_certificate`)을 적는 안 | nginx 문서 "If this is not desired, the ssl_trusted_certificate directive can be used" — 사실은 맞고, 정리 글에 이름만 없다 | 제안 |
 | `2-summary.md`:59 · 298 | 사실 | "클라이언트 쪽 에러가 … 첫 읽기·쓰기에서 드러나는 구현이 있다 `[?]`" — 글이 단 `[?]` | 구현마다 다른 동작이라 한 출처로 가릴 수 없었다(OpenSSL · JSSE 의 문서에서 이 동작을 적은 문장을 찾지 못했다) | 확인하지 못함 |
@@ -659,7 +659,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:144 · 291, `3-answer.md`:42 | 사실 | "LB가 "살아 있는 대상이 없다"를 503으로"(AWS ALB 문서) · "LB에 건강한 대상이 없다" · 정답의 "건강한 대상 없음" → "요청을 넘길 대상이 없다 … (AWS ALB 문서: 대상 그룹에 등록된 대상이 없거나, 등록된 대상이 모두 쓰이지 않는(unused) 상태일 때)" | AWS ALB 문제 해결 "HTTP 503: Service unavailable — The target groups for the load balancer have no registered targets, or all of the registered targets are in an unused state" <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html>. 글이 근거로 든 문서는 "건강한 대상 없음"을 503 의 원인으로 적지 않는다 | 고침 |
+| `2-summary.md`:144 · 291, `3-answer.md`:42 | 사실 | "LB가 "살아 있는 대상이 없다"를 503으로"(AWS ALB 문서) · "LB에 건강한 대상이 없다" · 정답의 "건강한 대상 없음" → "요청을 넘길 대상이 없다 … (AWS ALB 문서: 대상 그룹에 등록된 대상이 없거나, 등록된 대상이 모두 쓰이지 않는(unused) 상태일 때 등)" | AWS ALB 문제 해결 "HTTP 503: Service unavailable — The target groups for the load balancer have no registered targets, or all of the registered targets are in an unused state" <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html>. 글이 근거로 든 문서는 "건강한 대상 없음"을 503 의 원인으로 적지 않는다. 같은 문서가 503 의 원인을 하나 더 들어(target optimizer 를 켠 대상 그룹에 받을 준비가 된 대상이 없을 때) "등"을 붙였다. 등록된 대상이 모두 unhealthy 면 ALB 는 503 이 아니라 모든 대상으로 보낸다("If a target group contains only unhealthy registered targets, the load balancer routes requests to all those targets") <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html> | 고침 |
 | `2-summary.md`:360 | 낡음 | 근거 목록의 "RFC 7538 308 Permanent Redirect" 에 "RFC 9110이 대체했다(308의 지금 정의는 RFC 9110 §15.4.9)"를 더함 | RFC 9110 머리 "Obsoletes: … 7538 …" <https://www.rfc-editor.org/rfc/rfc9110> | 고침 |
 
 문장 다듬기: 0줄.
@@ -676,7 +676,7 @@
 |---|---|---|---|---|
 | `2-summary.md`:99, `3-answer.md`:34 ~ 35 | 사실 | "`Last-Modified` 이후 경과 시간의 일정 비율을 권하고" → "… 일정 비율을 넘지 않는 값을 권하고, 그 비율의 흔한 값으로 10%를 든다" · 정답 3 의 "경과 시간의 일부를 권하고" 도 같이 · "100일 × 10% = 약 10일(예시)" → "길어야 약 10일(예시)" | RFC 9111 §4.2.2 "caches are encouraged to use a heuristic expiration value that is no more than some fraction of the interval since that time. A typical setting of this fraction might be 10%" <https://www.rfc-editor.org/rfc/rfc9111> — 원문은 상한을 권한다 | 고침 |
 
-문장 다듬기: 1줄 — "모두 일치할 때만 검증 없이 재사용한다(MUST NOT otherwise, RFC 9111 §4.1)" → "…(일치하지 않으면 재사용 금지 — MUST NOT, RFC 9111 §4.1)"(`2-summary.md`:139).
+문장 다듬기: 1줄 — "모두 일치할 때만 검증 없이 재사용한다(MUST NOT otherwise, RFC 9111 §4.1)" → "…(일치하지 않으면 검증 없는 재사용 금지 — MUST NOT, RFC 9111 §4.1)"(`2-summary.md`:139 · 원문 "MUST NOT use that stored response without revalidation unless …").
 
 갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
 
@@ -689,7 +689,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:145 · 154 · 158 · 220 · 349 · 370, `3-answer.md`:47 | 낡음 | "Node `server.keepAliveTimeout` 기본 5초" 에 판을 적음("Node 26까지") + "개발 중인 27(알파)에서는 기본값이 65초로 바뀌었다" 한 줄 · 근거 목록에 개발 판의 문서를 더함. 질문 4("기본값 그대로면 어느 구간이 역전되나")는 지금 나와 있는 판(26 LTS 까지)에서 그대로 성립해 고치지 않았다 | Node 저장소 `doc/api/http.md` 의 변경 기록 "version: v27.0.0-alpha.0.0.0 … the default value for `http.Server.keepAliveTimeout` is changed from 5 to 65 seconds" · "Default: `65000` (65 seconds)" <https://github.com/nodejs/node/blob/main/doc/api/http.md> · 그 PR(62782)은 2026-04-26 에 병합 · 배포된 문서(v26.15.1)는 아직 "Default: 5000" <https://nodejs.org/api/http.html> | 고침 |
-| `2-summary.md`:158 | 낡음 | 같은 줄에 "Node 22.19·24.6부터 서버는 `keepAliveTimeout`에 `keepAliveTimeoutBuffer`(기본 1초)를 더한 시간이 지나야 소켓을 닫는다"를 더함 | Node 문서 "`server.keepAliveTimeoutBuffer` Added in: v24.6.0, v22.19.0 … Default: 1000 (1 second)" · "socketTimeout = keepAliveTimeout + keepAliveTimeoutBuffer" | 고침 |
+| `2-summary.md`:158, `3-answer.md`:48 | 낡음 | 같은 줄에 "요즘 Node 서버는 `keepAliveTimeout`에 여유 1초를 더한 시간이 지나야 소켓을 닫는다(20.18·22.9부터). 22.19·24.6부터는 이 여유를 `keepAliveTimeoutBuffer`(기본 1초)로 바꿀 수 있다"를 더함 · 정답 4 의 "Node가 5초에 닫는 순간" → "Node가 idle 연결을 먼저 닫는 순간"(실제로는 약 6초에 닫는다) | Node 문서 "`server.keepAliveTimeoutBuffer` Added in: v24.6.0, v22.19.0 … Default: 1000 (1 second)" · "socketTimeout = keepAliveTimeout + keepAliveTimeoutBuffer" · Node 소스 `lib/_http_server.js` 를 판마다 대조 — 20.17.0 · 22.8.0 에는 여유가 없고, 20.18.0 · 22.9.0 부터 상수 `HTTP_SERVER_KEEP_ALIVE_TIMEOUT_BUFFER = 1000` 을 더하며, 22.19.0 · 24.6.0 에서 옵션이 되었다 <https://github.com/nodejs/node/blob/v22.18.0/lib/_http_server.js> | 고침 |
 
 문장 다듬기: 0줄.
 
@@ -718,7 +718,7 @@
 ### 다음 묶음이 알아야 할 것
 
 - **Node 의 `server.keepAliveTimeout` 기본 5초**는 26 까지의 값이다(27 알파부터 65초). 같은 값을 적은 글이 더 있다 — `cs/network/46` · `52` 를 볼 때 판을 적는다. `cs/reliability/07-timeout-taxonomy-by-layer` 도 이 값을 쓴다(다른 영역).
-- **"LB에 건강한 대상이 없으면 503"** 을 AWS ALB 문서의 말로 적은 곳은 원문과 다르다(원문은 "등록된 대상이 없거나 모두 unused 상태"). `cs/network/52-network-symptom-index` 의 251 · 262줄과 정답 74줄이 같은 말을 쓴다 — 52 를 볼 때 출처를 무엇으로 달았는지 본다. 46 의 318줄은 일반 정책(`reject` / `failopen`)을 적은 것이라 다른 이야기다.
+- **"LB에 건강한 대상이 없으면 503"** 을 AWS ALB 문서의 말로 적은 곳은 원문과 다르다(원문은 "등록된 대상이 없거나 모두 unused 상태" 등이고, 모두 unhealthy 면 ALB 는 모든 대상으로 보낸다). `cs/network/52-network-symptom-index` 의 251 · 262줄과 정답 74줄이 같은 말을 쓴다 — 52 를 볼 때 출처를 무엇으로 달았는지 본다. 46 의 318줄은 일반 정책(`reject` / `failopen`)을 적은 것이라 다른 이야기다.
 - 근거 목록의 한 줄 요약이 본문보다 넓게 줄어든 꼴(36 의 "`h2`·`h2c` 폐기") · RFC 가 "~ 이하"로 권한 값을 "~ 를 권한다"로 옮긴 꼴(34 의 휴리스틱 10%)이 나왔다. 근거 목록의 요약은 본문의 문장과 맞대어 본다.
 - RFC 6265bis 는 오늘도 초안이다(22판 · RFC Editor "In Final Review"). 곧 RFC 번호가 붙을 수 있다 — 쿠키를 다루는 뒤 주제(security/11 등)에서 다시 확인한다.
 - 받아 둔 원문에 RFC 5789 · 5861 · 6265 · 6585 · 7538 · 7541 · 8246 · 8555 · 8737 · 8740 · 9110 · 9111 · 9112 · 9113 · 9114 · 9204 · 9218 · 9220, 6265bis 22판(datatracker), Chrome Root Program Policy 1.8, Let's Encrypt 글 둘, cert-manager 문서, SPIFFE X.509-SVID, nginx 의 proxy · upstream · v2 문서와 CHANGES · `ngx_http_upstream.c` · `ngx_http_special_response.c`, OpenSSL `SSL_CTX_set_verify(3)`, AWS ALB 문제 해결 · 속성, MDN `Set-Cookie`, WHATWG Fetch, Node `doc/api/http.md`(main), OkHttp `ConnectionPool.kt`, HttpClient 5 `PoolingHttpClientConnectionManager.java`, JDK 21 `java.net.http` 모듈 문서가 더해졌다.
