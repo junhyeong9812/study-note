@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §5에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 44 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 45 · 검수 완료 0
 
 > 가상화(CPU·메모리) → 동시성 → 영속성 → I/O·격리. 기존 부트캠프 노트는 프로세스·메모리 기초만 덮는다 — **동기화 심화·시그널·파일시스템·fsync·I/O 모델·컨테이너**가 신규의 중심.
 > 뼈대: OSTEP(장 번호 확인), CS:APP 3판 7~12장, Linux man-pages(`signal(7)`·`epoll(7)`·`fsync(2)`).
@@ -59,6 +59,7 @@
 | 33 | `data-integrity-checksums` | 조용한 손상·체크섬·스크러빙 | 권장 | 초안(Claude) | [33-data-integrity-checksums](33-data-integrity-checksums/) |
 | 34 | `zero-copy-and-io-uring` | sendfile·splice·mmap·io_uring | 심화 | 초안(Claude) | [34-zero-copy-and-io-uring](34-zero-copy-and-io-uring/) |
 | 36 | `server-concurrency-architectures` | 연결당 스레드 vs Reactor(단일·멀티 리액터) vs Proactor(IOCP·io_uring) vs Half-Sync/Half-Async(NIO 수신 + 워커 풀) vs Leader/Followers, Acceptor-Connector | 권장 | 초안(Claude) | [36-server-concurrency-architectures](36-server-concurrency-architectures/) |
+| 44 | `block-devices-partitions-lvm-mount` | 블록 장치 · 파티션 · LVM · mount: major · minor와 섹터·GPT(헤더 두 벌 · CRC · 보호용 MBR)·LVM(PV · VG · LV · PE와 device mapper의 구간 표)·스냅샷과 thin·장치와 파일 시스템의 크기는 따로(`resize2fs`)·mount(가려지는 내용 · 플래그의 두 층 · mountinfo)·fstab과 `nofail`·I/O 스케줄러 고르기·SMART(읽는 자리: 21 · 40 뒤 · 22 앞) | 권장 | 초안(Claude) | [44-block-devices-partitions-lvm-mount](44-block-devices-partitions-lvm-mount/) |
 
 ## 5.5 IPC·링킹·격리·관측
 
