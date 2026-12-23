@@ -769,3 +769,133 @@
 - 원본 데이터의 "애니메이션 불가"는 명세의 "discrete(불연속)"인 때가 많다(`print-color-adjust` · `mask-type`). "서서히 바뀌지 않는다"는 맞지만 "`@keyframes` 로 옮겨 갈 수 없다"는 틀리다 — 속성 정의의 "Animation type" 줄을 본다. 명세가 "not animatable" 이라 적는 속성(`forced-color-adjust`)도 Chrome 159 에서는 절반 지점에서 바뀐다.
 - 강제 색상 모드는 Chrome 을 `--force-high-contrast` 로 띄우면 `forced-colors: active` 가 참이 되어 계산값으로 잴 수 있다. 인쇄는 PDF 로 뽑아 그림으로 바꿔 픽셀을 읽었다 — `--print-to-pdf` 는 배경 그래픽 인쇄를 켠 때와 결과가 같으므로, `economy` 를 잴 때는 `Page.printToPDF` 의 `printBackground` 를 켠 것과 끈 것을 둘 다 잰다. 마스크 같은 그림은 `--screenshot` 의 픽셀로 쟀다.
 - CSS UI 4 는 2026-11-13 판에서 `caret-color` 에 둘째 값을, 그리고 `caret-shape` · `caret-animation` 을 두고 있다 — "캐럿의 모양은 정할 수 없다"는 문장이 나오면 대조한다.
+
+## 묶음 07 (filter-effects 18 · 19 · grid 26 · 27 · 28) — 기준 `12edcbefa`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 생성 문서 `--check` 통과. 검사기 테스트 387 · sync 테스트 35 통과.
+
+이 묶음에서 새로 받은 출처: CSS Shapes 1 편집자 초안 <https://drafts.csswg.org/css-shapes-1/> · CSS Box Alignment 3 <https://drafts.csswg.org/css-align-3/>(다시 받음) · CSS Grid 2 <https://drafts.csswg.org/css-grid-2/> · CSS Grid 3 편집자 초안(2026-12-19 판) <https://drafts.csswg.org/css-grid-3/> 과 공개 작업 초안 일곱 판(<https://www.w3.org/standards/history/css-grid-3/> 의 2024-09-19 · 2024-10-03 · 2025-02-07 · 2025-09-17 · 2025-12-16 · 2025-12-23 · 2026-01-21 — 가운데 다섯 판의 본문을 받음) · 2023-11-01 의 CSS Grid 3 초안 원문(`w3c/csswg-drafts` 의 `css-grid-3/Overview.bs`, 커밋 `db07383a`) · CSSWG 이슈 9988 · 10231 · 10232 · 10260 · 10552 · Firefox 소스의 `modules/libpref/init/StaticPrefList.yaml` · WebKit 블로그 「Release Notes for Safari Technology Preview 163」 · 「Introducing CSS Grid Lanes」 · MDN 호환 자료 `css/properties/` 의 `shape-margin` · `shape-outside` · `shape-image-threshold` · `place-items` · `place-self` · `justify-self` · `justify-items` · `align-self` · `display` · `fit-tolerance` · `grid-template-rows`. 받아 둔 원문은 저장소에 싣지 않았다.
+
+글의 예제는 "실행하지 않음"이라 밝힌 것이라 글의 실행 기록은 손대지 않았다. 고친 문장과 질문의 답은 작은 페이지를 Chrome 159 에서 열어 쟀다 — float 옆 글줄의 시작 위치(줄마다 첫 글자의 `Range.getBoundingClientRect()`), 그리드 아이템의 위치와 크기, 계산값, `CSS.supports()`. 아래 표의 "Chrome 159 에서 잰 값"이 그것이다. 다른 브라우저는 재지 않았다.
+
+### filter-effects/18-shape-margin
+
+본 것: `2-summary.md` 241줄 · `1-question.md` 123줄 · `3-answer.md` 164줄(528줄).
+
+대조한 출처: CSS Shapes 1 「Float Area Shape: the shape-outside property」 · 「Expanding a Shape: the shape-margin property」 · 「Relation to the box model and float behavior」 · CSS Masking 1 `clip-path` · MDN 호환 자료.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:97 ~ 108 · `3-answer.md`:33 ~ 36 | 사실 | "너비 80px 원 + shape-margin 16px → 넓어진 원의 오른쪽 끝은 96px 지점" · "원의 오른쪽 가장자리는 80px 지점" → `circle(50%)` 는 상자 키워드가 없으면 margin box(88 × 80)를 기준으로 잡혀 중심 44px · 반지름 약 42px · 오른쪽 끝 약 86px, 넓히면 약 102px. 80px 지점은 「80px 상자에 꼭 맞는 원」(`clip-path` 가 자른 보이는 원)의 끝이라고 갈라 적음 | "If `<shape-box>` is not supplied, then the reference box defaults to margin-box." · css-masking-1 "If no reference box is specified, the border-box will be used as reference box." · Chrome 159 에서 잰 값(`shape-margin` 없이 `margin-right: 8px` 면 가운데 줄이 86px, `margin-right: 40px` 면 111px, `circle(50%) border-box` 면 80px 에서 시작) | 고침 |
+| `2-summary.md`:112 ~ 113 · 143 · 147 | 사실 | 데모의 글과 「보이는 것」 "글줄의 왼쪽 끝이 원의 곡선을 따라 휘며" → 이 값에서는 넓어진 원이 margin box 를 거의 다 덮어 원 옆의 줄이 모두 88px 지점에서 곧게 시작한다(네모 float 과 같다) | Chrome 159 에서 잰 값(원본 예제의 값 · 글 크기 14px · 줄 간격 1.6 — 줄의 시작이 88 · 88 · 88 · 88, `shape-outside` 를 뺀 것도 88 · 88 · 88 · 88, `shape-margin: 0` 이면 82.2 · 86 · 85.8 · 76.1) · "Adding a shape-margin does NOT allow a float area to extend outside a float’s margin box." | 고침 |
+| `2-summary.md`:179 ~ 181 | 사실 | 「어디서 틀리나 3」 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값으로 바꾸고, margin 을 키우면 원도 커져 `margin-right: 16px` 로도 줄이 곧게 서는 것과 `circle(50%) border-box` 로 곡선을 살리는 길을 더함 | Chrome 159 에서 잰 값(`margin-right: 16px` — 96 · 96 · 96 · 96, `circle(50%) border-box` + `margin-right: 16px` — 93.2 · 96 · 95.8 · 89) | 고침 |
+| `2-summary.md`:197 ~ 204 | 사실 · 낡음 | 보장 표의 `(확인 필요)` 셋 → 명세의 속성 정의 · 적용 대상 · margin box 에서 잘림 · 기준 상자로 채우고, 지원 범위를 Chrome 37 · Firefox 62 · Safari 10.1 로 적음 | `shape-margin` "Initial: 0 · Applies to: floats and initial letter boxes · Inherited: no · Animation type: by computed value" · "the shape is clipped to the float’s margin box" · 호환 자료의 `version_added` | 고침 |
+| `2-summary.md`:243 ~ 248 | 사실 | 「더 들어가면」의 `(확인 필요)` 넷을 떼고(백분율의 기준에는 400px 상자의 10% = 40px 예를 더함), 음수를 받지 않는다는 것과 기준 상자의 줄을 더함 | "Percentages: refer to the inline size of the containing block" · "Value: `<length-percentage [0,∞]>`" · `<basic-shape>` 의 문법 · Chrome 159 에서 잰 값(너비 400px 상자 안의 `shape-margin: 10%` 가 40px 만큼 넓힘 · `shape-outside: margin-box` + `shape-margin: 16px` 는 줄이 88px 그대로 · `CSS.supports('shape-margin', '-5px')` 가 `false`) | 고침 |
+| `1-question.md`:49 | 질문정답 | 질문 3 "원의 오른쪽 가장자리에서 글이 시작하는 곳까지" → "80px 상자에 꼭 맞는 원의 오른쪽 가장자리(80px 지점)에서 …" — 질문의 코드에는 `clip-path` 가 없어 「원」이 `shape-outside` 의 원(끝이 약 86px)으로 읽히면 답이 약 2px 가 되어 정답(8px)과 어긋난다 | 위의 기준 상자 규칙과 잰 값 | 고침 |
+| `3-answer.md`:22 ~ 25 | 사실 | 정답 2 "글줄의 왼쪽 끝은 여전히 원(과 16px 띠, margin box 한계까지)을 따라 휜다" → margin 이 없어 넓어진 원이 상자를 거의 다 덮고 줄이 모두 80px 지점에서 곧게 시작한다 | Chrome 159 에서 잰 값(80 · 80 · 80 · 80, `shape-margin` 을 빼면 75.9 · 80 · 79.7 · 69.3) | 고침 |
+| `3-answer.md`:19 | 구조(제안) | 정답 2 의 제목 "글은 넓어진 원 경계를 따라 흐른다"는 이 코드에서 눈에 보이는 결과(곧은 줄)와 다르다 — 제목은 고치지 못해 본문에서 풀었다. 제목을 "박스는 네모로 보이고, 글은 80px 지점에서 곧게 시작한다"로 바꾸는 안 | 위의 잰 값 | 제안 |
+| `2-summary.md`:134 ~ 143 · `3-answer.md` 의 실습 | 구조(제안) | 원본 예제가 `shape-margin` 의 효과(곡선을 따른 고른 틈)를 보여 주지 못한다 — 데모와 실습의 값을 `shape-outside: circle(50%) border-box` · `margin-right: 16px` 로 바꾸면 곡선과 틈이 함께 보인다. 원본 과제의 정답 코드를 바꾸는 일이라 제안으로 둔다 | 위의 잰 값 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): float 이 없으면 글이 아래로 내려간다(Chrome 159) · `shape-outside` 없이 `shape-margin` 만 주면 줄의 시작이 그대로(88px) · 전환의 중간 값(25% 지점에서 4px) · 질문 4 ~ 7 의 답.
+
+갈래별 수: 사실 6 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### filter-effects/19-shape-image-threshold
+
+본 것: `2-summary.md` 233줄 · `1-question.md` 115줄 · `3-answer.md` 172줄(520줄).
+
+대조한 출처: CSS Shapes 1 「Shapes from Image」 · 「Choosing Image Pixels: the shape-image-threshold property」 · `shape-outside` 의 `<image>` 값 · CSS Color 4 `<opacity-value>` · MDN 호환 자료.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:147 ~ 149 · 165 ~ 172 · 190 · `3-answer.md`:67 | 사실 | 「이상」인가 「초과」인가 — "명세는 「임계값보다 큰」 알파를 넣는다고 적는 것으로 기억한다 (확인 필요)" → 명세는 초과라고 못박고 값 표의 세 줄(`0.0` · `0.5` · `1.0`)을 맞춤 | "The shape is defined by the pixels whose alpha value is greater than the threshold." · "A value of 0.5 means that the shape will enclose all the pixels that are more than 50% opaque." · Chrome 159 에서 잰 값(왼쪽 절반만 불투명한 그라데이션에 임계값 `0` — 줄이 50px 에서 시작) | 고침 |
+| `2-summary.md`:101 · 106 · 149 · `3-answer.md`:24 ~ 25 | 사실 | 임계값 `1.0` "완전 불투명한 픽셀만 → 거의 없음(좌상단 끝점 근처)" → 넘는 픽셀이 없어 도형이 빈다 | "The absence of any pixels with an alpha value greater than the specified threshold results in an empty float area that will not affect wrapping." · Chrome 159 에서 잰 값(135deg 그라데이션에 임계값 `1` — 모든 줄이 0px, 임계값 `0` — 모든 줄이 100px) | 고침 |
+| `2-summary.md`:91 · 135 · `3-answer.md`:12 | 사실 | "(코드에서 읽은 것 — 렌더 실측 아님)" 셋 → 잰 값 | Chrome 159 에서 잰 값(135deg · 임계값 0.5 · 100px 정사각형 · 줄 높이 10px — 줄의 시작이 99 · 89 · 79 · 70 · 59 · 49 · 40 · 29 · 19 · 9, 데모의 `to right` 120px 상자 — 60px) | 고침 |
+| `2-summary.md`:138 | 사실 | 문법에 백분율을 받는다는 줄을 더함(`50%` = `0.5` · Chrome 78 · Firefox 70 부터 · Safari 는 받지 않음) | "Value: `<opacity-value>`" · css-color-4 "`<opacity-value>` = `<number>` \| `<percentage>`" · 호환 자료 `percentages` · Chrome 159 에서 `50%` 의 계산값이 `0.5` | 고침 |
+| `2-summary.md`:188 ~ 193 | 사실 · 낡음 | 보장 표의 `(확인 필요)` 다섯 → 명세의 절과 속성 정의 · 지원 범위(Chrome 37 · Firefox 62 · Safari 10.1) | `shape-image-threshold` "Initial: 0 · Applies to: floats · Inherited: no · Animation type: by computed value" · 호환 자료 | 고침 |
+| `2-summary.md`:231 ~ 232 | 사실 | 범위 밖 숫자가 잘린다 · CORS `(확인 필요)` → 확인 표시를 떼고 예(`-0.5` → `0`, `2` → `1`)와 "`none` 과 같다"를 더함. CORS 는 한 번 풀어 씀 | "Computed value: specified number, clamped to the range [0,1]" · "If this results in network errors such that there is no valid fallback image, the effect is as if the value none had been specified." · Chrome 159 의 계산값 | 고침 |
+| `2-summary.md`:233 | 사실 | "이미지 도형은 margin 상자 안에서 잘리므로 `margin-right` 가 글과의 간격으로 보이지 않을 수 있다 (확인 필요)" → 까닭을 바로잡음(글은 margin 상자가 아니라 도형의 윤곽을 따라 흐른다) | Chrome 159 에서 잰 값(원본 예제에서 `margin-right: 12px` 가 있든 없든 줄의 시작이 99 · 89 · 79 …, `shape-margin: 12px` 를 더하면 111 · 105 · 95 · 85 …) | 고침 |
+| `2-summary.md`:234 | 사실 | "이미지 도형에서 기준 상자는 기본적으로 margin-box 다 (확인 필요)" → content box 다 | "The image is sized and positioned as if it were a replaced element whose specified width and height are the same as the element’s used content box size." · Chrome 159 에서 잰 값(padding 10px · margin 10px 인 100px 상자의 `to right` 그라데이션 — 줄이 70px 에서 시작하고 위 20px 에는 도형이 없다) | 고침 |
+| `1-question.md`:66 · 71 | 사실 | 실습의 "절반 이상 불투명한 부분만" · "알파가 절반(0.5) 이상인 부분만" → "절반 넘게" · "절반(0.5)을 넘는" (번호 붙은 질문이 아니라 실습의 요구 조건이다) | 위의 "greater than the threshold" | 고침 |
+| `3-answer.md` 의 정답 코드 주석 | 구조(제안) | 원본 정답 코드의 주석 "알파 0.5 이상인 픽셀만 도형에 포함"은 원본 그대로 두고 풀이 요점에 한 줄을 달았다 — 원본 과제의 주석을 고치는 안 | 위와 같음 | 제안 |
+
+문장 다듬기: 1줄(`2-summary.md`:55 "임계값 쪽을 넘는 픽셀" → "임계값을 넘는 픽셀").
+
+맞다고 확인한 것(고치지 않음): 135deg 그라데이션의 알파 0.5 선이 우상단 – 좌하단 대각선인 것 · 색을 바꿔도 윤곽이 같은 것(빨강으로 바꾼 줄의 시작이 같다) · 알파가 0 과 1 뿐이면 임계값 0.2 와 0.8 의 윤곽이 같은 것 · 상속되지 않는 것(부모에 준 `0.5` 가 자식의 계산값에 닿지 않는다) · 전환의 중간 값(25% 지점에서 0.125) · 질문 1 · 3 ~ 6 · 8 의 답.
+
+갈래별 수: 사실 9 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### grid/26-grid--place-items
+
+본 것: `2-summary.md` 248줄 · `1-question.md` 120줄 · `3-answer.md` 185줄(553줄).
+
+대조한 출처: CSS Box Alignment 3 `place-items` · `align-items` · `justify-items` · `justify-self` 의 「Flex Items」 · 「Grid Items」 · CSS Grid 2 「Grid Item Sizing」 · MDN 호환 자료.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:149 · 191 ~ 193 · 201 · 221 · `3-answer.md`:61 ~ 62 | 사실 | "애니메이션 가능하지 않다" · "애니메이션 가능이 `False` 다" → "서서히 바뀌지 않는다(원본 데이터는 「불가」, 명세의 표기는 「불연속」)" — `@keyframes` 에서는 절반 지점에서 넘어간다는 것과 보통의 `transition` 은 전환을 만들지 않는다는 것을 더함 | `place-items` "Animation type: discrete" · Chrome 159 에서 잰 값(`transition: all 1s` 로는 전환이 0개 · 키프레임 `start` → `end` 의 40% 지점은 (0, 0), 60% 지점은 (84, 80)) | 고침 |
+| `2-summary.md`:150 | 사실 | 초기값 줄을 더함 — `align-items` 는 `normal`, `justify-items` 는 명세에서 `legacy`(물려받은 `legacy` 가 없으면 `normal` 로 계산) | `justify-items` "Initial: legacy" · "otherwise it computes to normal" · Chrome 159 의 계산값(`normal` / `normal`) | 고침 |
+| `2-summary.md`:144 · `3-answer.md`:12 · 22 · 32 | 사실 | "(코드에서 읽은 것 — 렌더 실측 아님)" 넷 → 잰 값 | Chrome 159 에서 잰 값(`place-items: center` — 100px 칸의 16 × 20px 아이템이 (42, 40) · `end start` — (0, 80) · `stretch` — 100 × 100px) | 고침 |
+| `2-summary.md`:199 ~ 203 | 사실 · 낡음 | 보장 표의 "모듈 이름은 확인 필요" → CSS Box Alignment Module Level 3 · 지원 범위 "(확인 필요)" → Chrome 59 · Firefox 45 · Safari 11 | 명세의 제목 · "if omitted, it is copied from the first value" · 호환 자료 | 고침 |
+| `2-summary.md`:246 ~ 251 | 사실 | 「더 들어가면」의 `(확인 필요)` 다섯을 뗌. `normal` 의 줄은 "크기가 정해지지 않은 아이템에 대해 대개"를 "`width` · `height` 를 정하지 않은 보통 아이템 / 제 크기나 비율을 가진 요소는 제 크기로"로 좁히고, `stretch` 도 크기를 준 아이템은 늘리지 않는다는 줄과 `place-items: left` 가 받아들여지지 않는다는 것을 더함 | css-grid-2 "If the grid item has no preferred aspect ratio, and no natural size in the relevant axis (if it is a replaced element), the grid item is sized as for align-self: stretch." · css-align-3 "This property does not apply to flex items" · Chrome 159 에서 잰 값(정렬 없는 칸의 `div` 100 × 100px · 40 × 20px 그림은 그대로 · `place-items: stretch` 아래 30 × 30px 아이템은 그대로 · flex 에서 `center end` 의 둘째 값이 듣지 않음 · `vertical-rl` 에서 `end start` 가 칸의 왼쪽 위 · `CSS.supports('place-items', 'center legacy')` 참 · `'left'` 거짓) | 고침 |
+| `2-summary.md`:187 · `3-answer.md`:54 | 문장 | "상속이 `False` 다" → "상속되지 않는다(원본 데이터의 「상속: False」)" | 뜻은 같다 | 고침 |
+| `2-summary.md`:155 ~ 161 | 구조(제안) | 값 표의 `start` · `end` 가 "가로쓰기에서 셀 왼쪽 위 / 오른쪽 아래"인데 오른쪽→왼쪽 문서(`direction: rtl`)에서는 가로가 뒤집힌다(잰 값: `end start` 가 칸의 오른쪽 아래) — 표에 "왼쪽→오른쪽 문서에서"를 더하는 안 | Chrome 159 에서 잰 값 | 제안 |
+
+문장 다듬기: 2줄(위 표의 "상속이 `False` 다" 둘).
+
+맞다고 확인한 것(고치지 않음): 값 하나가 두 속성에 복사되는 것 · 남는 자리가 없으면 위치가 같은 것 · 안쪽 그리드에 닿지 않는 것(안쪽 그리드의 계산값이 `normal`) · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 2 · 구조 제안 1 · 확인하지 못함 0.
+
+### grid/27-grid--place-self
+
+본 것: `2-summary.md` 257줄 · `1-question.md` 113줄 · `3-answer.md` 175줄(545줄).
+
+대조한 출처: CSS Box Alignment 3 `place-self` · `align-self` · `justify-self`(`stretch` · `self-start` 의 정의 · 「Flex Items」) · CSS Grid 2 「Grid Item Sizing」 · MDN 호환 자료.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:154 · 210 | 사실 | "명세상 애니메이션 방식은 (확인 필요)" → 불연속(중간 값 없이 한 번에 바뀐다) | `place-self` "Animation type: discrete" | 고침 |
+| `2-summary.md`:211 | 낡음 | 지원 범위 "(확인 필요)" → Chrome 59 · Firefox 45 · Safari 11 | 호환 자료의 `version_added` | 고침 |
+| `2-summary.md`:115 | 사실 | "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | Chrome 159 에서 잰 값(100px 칸 — `start` (0, 0) · `center` (42, 40) · `end` (84, 80) 에 16 × 20px, `stretch` 는 100 × 100px) | 고침 |
+| `2-summary.md`:253 ~ 257 · `3-answer.md` 의 풀이 요점 | 사실 | 「더 들어가면」의 `(확인 필요)` 다섯을 뗌. `stretch` 의 조건에 "그 축의 margin 이 `auto` 가 아닐 때"를 더하고, `self-start` 에 예를 더하고, 블록 레이아웃의 `justify-self` 를 "Chrome 130 · Safari 27.3 부터, Firefox 는 아직"으로 적음 | "This property does not apply to flex items" · "When the box’s computed width/height … is auto and neither of its margins (in the appropriate axis) are auto" · `self-start` "corresponding to the alignment subject’s start side" · 호환 자료 `justify-self` 의 `context_block` · Chrome 159 에서 잰 값(크기를 준 아이템과 `margin: auto` 아이템은 `stretch` 에도 늘지 않음 · flex 에서 `place-self: start end` 의 둘째 값이 듣지 않음 · `direction: rtl` 아이템의 `self-start` 는 칸의 오른쪽, `start` 는 왼쪽 · 블록 안의 `justify-self: end` 가 오른쪽으로 붙음) | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 초기값 `auto` · 값 하나의 복사 · `center end` 가 오른쪽 가운데, `start end` 가 오른쪽 위(잰 값) · `auto` 가 부모의 `place-items` 를 따르는 것(부모 `center` 아래 `auto` 아이템이 가운데, 자기 값을 준 아이템은 그 값) · 컨테이너에 건 `place-self` 가 아이템에 닿지 않는 것 · 질문 1 ~ 7 의 답.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### grid/28-masonry-auto-flow
+
+본 것: `2-summary.md` 251줄 · `1-question.md` 123줄 · `3-answer.md` 197줄(571줄).
+
+대조한 출처: CSS Grid 3 편집자 초안(2026-12-19) · 공개 작업 초안 다섯 판 · 2023-11-01 의 초안 원문(`masonry-auto-flow` 가 실려 있던 판) · CSSWG 이슈 10231 · 10232 · 10260 · 10552 · Firefox 소스의 설정 목록 · WebKit 블로그 두 글 · MDN 호환 자료 `display` 의 `grid-lanes` · `fit-tolerance`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:15 · 122 · 176 ~ 182 · 219 · 231 · `3-answer.md`:57 | 낡음 | "아직 실험적 기능 · Firefox 에서 플래그를 켜면 쓸 수 있다"만 적혀 있었다 → 이 속성은 2024년 7월 초안에서 빠졌고 공개 작업 초안에는 한 번도 실리지 않았다는 것, 지금의 초안은 `display: grid-lanes` · `fit-tolerance` 라는 것, 지금의 Firefox 소스에 그 플래그가 없다는 것을 「한눈에」의 알림 한 줄 · 「어디서 틀리나 1」 · 「언제 쓰고」의 첫 줄 · 핵심 문장 5 · 정답 5 에 적음(원본 팁의 문장은 "원본 팁:"으로 남김) | 이슈 10231 "RESOLVED: Drop masonry-auto-flow"(2024-07-10) · 10232 "RESOLVED: Drop the next value of masonry auto flow"(2024-07-10) · 10260 "RESOLVED: drop the definite-first value of masonry-auto-flow"(2024-06-12) · 작업 초안 일곱 판 가운데 받은 다섯 판에 `masonry-auto-flow` 가 0번 · 편집자 초안 "Using display: grid-lanes together with grid-template-columns" · Firefox 설정 목록에 `layout.css.display-grid-lanes.enabled`(값 `false`)만 있고 `grid-template-masonry-value` 는 없음 · Chrome 159 에서 `CSS.supports('grid-template-rows', 'masonry')` · `('masonry-auto-flow', 'pack')` · `('display', 'grid-lanes')` 가 모두 `false` · 호환 자료 `grid-lanes`(Safari 26.4 · Firefox preview · Chrome false) | 고침 |
+| `2-summary.md`:142 · `3-answer.md`:41 | 사실 | 미지원 환경의 모습 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | Chrome 159 에서 잰 값(데모 — 4번이 (0, 100) 곧 둘째 행 첫 칸, 행 높이 100px · 50px) | 고침 |
+| `2-summary.md`:161 | 사실 | "애니메이션할 수 없다" → "서서히 바뀌지 않는다(빠지기 전 초안의 표기는 「불연속」)" | 2023-11-01 초안 "Animation type: discrete" | 고침 |
+| `2-summary.md`:198 | 사실 | 「기본값 두 개의 표기」 "(원본에 근거 없음 — 추론)" → 빠지기 전 초안으로 확인 | 2023-11-01 초안 "Initial: pack" · "items with a definite placement are placed before items with an indefinite position" · "picking definite items first for placement can be inhibited by specifying the ordered keyword" | 고침 |
+| `2-summary.md`:211 ~ 213 | 사실 · 낡음 | 보장 표의 `(확인 필요)` 둘과 플래그의 줄 → 어느 초안의 것인지 · 지금은 보장하는 곳이 없다는 것 · 같은 길이일 때의 규칙(옛 초안은 따로 적지 않았고 지금의 초안은 `fit-tolerance` 안이면 차례대로) | 2023-11-01 초안의 배치 알고리즘("Pick the line that resulted in the smallest max_pos") · 편집자 초안 "When multiple tracks are tied for least-filled, placing the items in order looks good." | 고침 |
+| `2-summary.md`:253 ~ 256 | 낡음 | 「더 들어가면」의 `(확인 필요)` 넷 → 작업 초안의 수와 기간 · 이름이 바뀐 차례(`masonry-direction` · `display: masonry` → `item-flow` 계열 → `display: grid-lanes`) · 허용 오차 속성의 이름(`masonry-slack` → `item-slack` → `item-tolerance` → `flow-tolerance` → `fit-tolerance`) · Safari 시험판 163(2023년 2월)과 Safari 26.4 | 작업 초안 판마다의 속성 목록과 「Recent Changes」("Defined a new inner display type, grid-lanes" · "Renamed item-tolerance to flow-tolerance" · "Renamed flow-tolerance to fit-tolerance" · "Dropped the item-* proposal for unified flow controls across layout modes") · `fit-tolerance` "normal: Resolves to a used value of 1em in grid lanes layout" · WebKit 블로그 "Enabled Masonry layout by default"(2023-02-08) | 고침 |
+| `1-question.md`:117 | 낡음 | 실습의 확인 방법 "플래그를 켠 Firefox 에서 열어 …"에 "지금의 Firefox 소스에는 이 플래그가 없다 — 플래그가 남아 있는 판이 없으면 평범한 3열 그리드 쪽만 확인한다"를 덧붙임(번호 붙은 질문이 아니다) | 위의 Firefox 설정 목록 | 고침 |
+| 주제 전체 | 구조(제안) | **다시 쓰기 제안** — 이 주제는 초안에서 빠진 속성을 가르친다. 질문 1 · 2 · 6 · 7 · 8 의 답은 옛 초안으로만 맞고 지금은 어느 브라우저에서도 확인할 수 없다. 주제를 `display: grid-lanes` · `fit-tolerance` 로 다시 쓰거나(질문과 제목이 바뀐다), 「변천」 글로 돌리는 안 | 위의 출처 | 제안 |
+| `2-summary.md`:82 · `3-answer.md` 의 풀이 요점 | 확인하지 못함 | 옛 초안대로의 배치(`pack` 에서 4번이 열2 의 40px 지점, 실습에서 4번이 열3 · 5번이 열1, `next` 에서 열1 · 열2)는 초안의 알고리즘을 손으로 따라가 맞다고 봤지만 그 구현이 든 브라우저를 구하지 못해 재지 못했다 — "(코드에서 읽은 것 — 렌더 실측 아님)"을 그대로 둠 | 2023-11-01 초안의 알고리즘(달리는 위치에 `grid-gap` 을 더한다) | 확인하지 못함 |
+
+문장 다듬기: 1줄(`2-summary.md`:122 "실험적 기능이라 대부분의 환경에서" → "초안에서 빠진 속성이라 지금의 브라우저는" — 위 낡음과 함께 고친 줄).
+
+맞다고 확인한 것(고치지 않음): 문법 `[ pack | next ] || [ definite-first | ordered ]` 와 초기값 `pack` · 상속되지 않음(2023-11-01 초안) · 모르는 선언이 버려져 평범한 그리드가 되는 것(Chrome 159) · 질문 3 · 4 · 5 의 답.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 4 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 1.
+
+### 이 영역의 다음 묶음이 알아야 할 것(묶음 07 에서 더한 것)
+
+- **도형 함수의 기준 상자가 속성마다 다르다** — `shape-outside: circle(50%)` 는 margin box, `clip-path: circle(50%)` 는 border box 가 기본이다. margin 이 있는 요소에서 "같은 원"이라 적은 글은 수치가 어긋난다. `shape-outside` 의 이미지는 또 달라 content box 다.
+- "(코드에서 읽은 것 — 렌더 실측 아님)"이 붙은 **데모의 「보이는 것」이 실제와 다른** 곳이 있었다(`shape-margin` 의 원본 예제는 곡선이 전혀 보이지 않는다). float 옆 글줄의 시작 위치는 줄마다 첫 글자의 `Range.getBoundingClientRect()` 로 잴 수 있다.
+- 원본 데이터의 값 풀이에서 **경계(이상 · 초과)와 양 끝 값**을 명세의 문장과 대조한다(`shape-image-threshold` 는 초과라서 `1.0` 이 빈 도형이다).
+- 정렬 속성(`place-*` · `align-*` · `justify-*`)의 "애니메이션 불가"도 명세에서는 불연속이다. 보통의 `transition` 은 전환을 만들지 않고, 키프레임에서는 절반 지점에서 넘어간다.
+- **초안에서 빠지거나 이름이 바뀐 속성**을 다루는 주제가 있다(`masonry-auto-flow`). 속성 이름을 지금의 편집자 초안과 공개 작업 초안에서 찾아 0번이면 CSSWG 이슈의 "RESOLVED" 줄과 옛 초안 원문(`w3c/csswg-drafts` 의 지난 커밋)으로 내력을 확인한다. Firefox 의 플래그 이름은 소스의 설정 목록에서 찾는다.
