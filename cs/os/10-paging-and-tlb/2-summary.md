@@ -102,7 +102,7 @@
 ```
 
 - `mmap`은 VMA만 만든다. 페이지 테이블 칸은 처음 건드릴 때 페이지 폴트로 채워진다.
-- PFN이 0으로 나온 것은 권한 때문이다. 리눅스 4.2부터 `CAP_SYS_ADMIN`이 없으면 pagemap의 PFN을 0으로 가린다. 이유는 Rowhammer 공격 방지다(Documentation/admin-guide/mm/pagemap.rst).
+- PFN이 0으로 나온 것은 권한 때문이다. 리눅스 4.2부터 `CAP_SYS_ADMIN`이 없으면 pagemap의 PFN을 0으로 가린다. 이유는 Rowhammer 공격(메모리 칸을 되풀이해 건드려 물리적으로 이웃한 칸의 비트를 뒤집는 공격) 방지다(Documentation/admin-guide/mm/pagemap.rst).
 
 ### TLB — 번역 결과의 캐시
 
@@ -165,7 +165,7 @@
 
 - 256 MB 전체가 큰 페이지로 잡힌 실행에서 접근당 약 18% 빨랐다. 폴트 수는 65,536 → 128로 정확히 512분의 1이었다.
 - 같은 실험의 다른 실행과 1 GB 실행에서는 일부만 큰 페이지로 잡혔다(`AnonHugePages`가 전체보다 작음). 2 MB 연속 물리 메모리를 매번 얻지는 못한다.
-- 이 수치에는 캐시 미스 비용이 함께 들어 있다. TLB 효과는 두 줄의 **차이**로만 읽는다. perf가 막힌 환경(`perf_event_paranoid=4`)이라 dTLB 미스를 직접 세지는 못했다.
+- 이 수치에는 캐시 미스 비용이 함께 들어 있다. TLB 효과는 두 줄의 **차이**로만 읽는다. perf가 막힌 환경(`perf_event_paranoid=4`)이라 dTLB(데이터 접근용 TLB) 미스를 직접 세지는 못했다.
 
 ## 쓰이는 자료구조·알고리즘
 
