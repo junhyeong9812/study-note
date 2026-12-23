@@ -131,6 +131,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | `2-summary.md`:385 | 낡음 | 근거 목록의 쿠버네티스 줄 "SIGTERM/STOPSIGNAL → 유예(기본 30초) → SIGKILL <…/pod-lifecycle/>" → "SIGTERM → 유예(기본 30초) → SIGKILL <…/pod-lifecycle/> · 이미지의 `STOPSIGNAL`과 단계별 흐름은 따로 떨어진 "Termination of Pods" 쪽에 있다 <…/pod-termination/>" | 문서가 그 사이 나뉘었다. 지금의 `pod-lifecycle.md` "Termination of Pods" 절은 SIGTERM → 유예 → KILL 만 적고 "For the full termination process — including custom stop signals, … see Termination of Pods"로 넘긴다. "Many container runtimes respect the `STOPSIGNAL` value defined in the container image"와 "The default `terminationGracePeriodSeconds` setting is 30 seconds"는 `pod-termination.md` 에 있다. <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/> | 고침 |
+| `2-summary.md`:293 · `3-answer.md`:75 | 낡음 | "(k8s Pod Lifecycle 문서 "Termination of Pods")" · "(k8s Pod Lifecycle 문서)" → "(k8s Termination of Pods 문서)" | 본문과 정답이 `STOPSIGNAL` 까지 이 문서로 대는데, 지금의 `pod-lifecycle.md` 에는 `STOPSIGNAL` 이 없고 `pod-termination.md` 에 흐름 전체가 있다(위 줄과 같은 까닭). | 고침 |
 | `2-summary.md`:113 | 이해 | (없음) → "(d)의 *트램펄린*(signal trampoline)은 `sigreturn(2)`을 부르는 작은 유저 공간 코드다. 커널이 핸들러의 복귀 주소를 이 코드로 맞춰 두기 때문에, 핸들러가 return하면 커널로 다시 들어간다(signal(7), sigreturn(2))." 한 줄을 더함 | 그림과 질문 4 · 정답 4 가 "트램펄린"을 쓰는데 정리 글에 풀이가 없었다. signal(7) (2): "configures the return address for that function to point to a piece of user-space code known as the signal trampoline" · (5): "The signal trampoline calls sigreturn(2)". | 고침 |
 | `3-answer.md`:57 · `4-study.md`:141 | 구조 | 제안: 정답 4 와 정답의 요소가 "(`SA_ONSTACK`이면 대체 스택)"을 적는데 정리 글에는 없다 — 정리 글의 전달 그림 아래에 한 줄을 더하거나 정답 쪽 괄호를 뺀다. | signal(7) (1.2) 와 맞는 내용이라 틀리지는 않았다. 채점의 요소가 정리 글 밖의 낱말에 걸려 있다. | 제안 |
 | `1-question.md`:7 | 구조 | 제안: 질문 3 의 "셋 중 무엇을 할 수 없나"는 앞 문장이 블록 · 무시 둘만 들어 "셋"(잡기 · 막기 · 무시)이 무엇인지 드러나지 않는다 — "잡기 · 막기 · 무시 가운데"로 풀어 쓴다. | 정리 글의 "잡거나 막거나 무시할 수 없다"를 읽으면 풀 수 있어 질문의 글은 고치지 않았다(불변식 2). | 제안 |
@@ -138,7 +139,7 @@
 
 - 대조해 맞은 것: `sig_ignored()` 의 "Blocked signals are never ignored" · `prepare_signal()` · `legacy_queue()` · `__send_signal_locked()` 의 `sig >= SIGRTMIN && info->si_code != SI_USER` → `-EAGAIN` 과 "silent loss of information" 갈래(v6.16 과 v7.0 이 같은 줄) · `struct sigpending { list; signal; }` · signal(7) 의 "Execution of signal handlers" (1) ~ (5) · "less portable" · "Standard signals do not queue" · "chooses an arbitrary thread" · `SO_RCVTIMEO` 목록 · fork/execve 의 세 문장 · signal-safety(7) 의 "all of whose functions are not async-signal-safe" 와 `errno` · pid_namespaces(7) 의 "Only signals for which the "init" process has established a signal handler …" 와 조상의 SIGKILL · SIGSTOP · close(2) 의 EINTR 풀이(지금 판은 POSIX.1-2024 가 HP-UX 쪽을 표준으로 삼았고 리눅스는 바꿀 계획이 없다고 덧붙였다 — 글의 결론과 같다) · send(2) `EPIPE` · `MSG_NOSIGNAL` · bash(1) "128+N" · POSIX XCU 2.8.2 "greater than 128" · `Terminator.java` 의 `Shutdown.exit(sig.getNumber() + 0200)` · `signals_posix.cpp` 의 "Ignore SIGPIPE and SIGXFSZ" · `node.cc` 의 `(nr == SIGPIPE || nr == SIGXFSZ) ? SIG_IGN : SIG_DFL` · glibc 2.39 `__libc_malloc` 의 `SINGLE_THREAD_P` 갈래 · Java 25 `-Xrs` 의 SIGINT · SIGTERM · SIGHUP · SIGQUIT.
 - 문장 다듬기: 0줄.
-- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 3 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
 
 ### 07-threads-and-context-switch
 
@@ -146,10 +147,10 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:91 | 이해 | "lazy TLB 상태에서" → "lazy TLB 상태(커널 스레드가 도는 동안 앞 task의 주소 공간을 그대로 얹어 두고, 그사이의 TLB 무효화 통지는 받지 않던 상태)에서" · "전역 ASID로" → "전역 ASID(아래)로" | 풀이 없이 나온 용어. v7.0 `tlb.c` `prev == next` 갈래: "Even in lazy TLB mode, the CPU should stay set in the mm_cpumask. The TLB shootdown code can figure out from cpu_tlbstate_shared.is_lazy whether or not to send an IPI" · "TLB contents went out of date while we were in lazy mode". | 고침 |
+| `2-summary.md`:91 | 이해 | "lazy TLB 상태에서" → "lazy TLB 상태(커널 스레드가 도는 동안 앞 task의 주소 공간을 그대로 얹어 두고, 그사이의 TLB 무효화 통지는 대개 받지 않던 상태)에서" · "전역 ASID로" → "전역 ASID(아래)로" | 풀이 없이 나온 용어. v7.0 `tlb.c` `prev == next` 갈래: "Even in lazy TLB mode, the CPU should stay set in the mm_cpumask. The TLB shootdown code can figure out from cpu_tlbstate_shared.is_lazy whether or not to send an IPI" · "TLB contents went out of date while we were in lazy mode". "대개"인 까닭은 `native_flush_tlb_multi()`: "If no page tables were freed, we can skip sending IPIs to CPUs in lazy TLB mode" · "if page tables are getting freed, we need to send the IPI everywhere". | 고침 |
 | `2-summary.md`:98 | 이해 | "동적 ASID 슬롯 6개" → "동적 ASID(address space ID — TLB 항목이 어느 주소 공간의 것인지 가르는 번호) 슬롯 6개" | 풀이 없이 나온 줄임말(풀이는 10번에 있다). | 고침 |
-| `2-summary.md`:126 | 이해 | "(IPI, 유휴 상태 탈출)" → "(IPI — CPU가 다른 CPU에 보내는 인터럽트 — 와 유휴 상태 탈출)" | 풀이 없이 나온 줄임말. | 고침 |
-| `2-summary.md`:128 | 이해 | "작업 집합이 클수록" → "작업 집합(스레드가 한동안 되풀이해 건드리는 메모리 범위)이 클수록" | working set 의 직역이 풀이 없이 쓰였다(질문 6 의 정답도 이 낱말에 기댄다). | 고침 |
+| `2-summary.md`:126 | 이해 | "(IPI, 유휴 상태 탈출)" → "(다른 CPU에 보내는 인터럽트인 IPI, 유휴 상태 탈출)" | 풀이 없이 나온 줄임말. | 고침 |
+| `2-summary.md`:125 | 이해 | "작업 집합이 작고" → "작업 집합(스레드가 한동안 되풀이해 건드리는 메모리 범위)이 작고" | working set 의 직역이 풀이 없이 쓰였다(질문 6 의 정답도 이 낱말에 기댄다). | 고침 |
 | `2-summary.md`:249 | 구조 | 제안: "현재 task 수 + 60으로 낮추고 … 61개를 만든 뒤" — 한도보다 하나 많은 까닭을 한 구절로 적는다(task 수를 센 명령 자신이 수에 들어갔다가 빠졌을 수 있다). | 실험 기록이라 고치지 않았다. 다시 돌리지 않았다. | 제안 |
 | `2-summary.md`:294 | 사실 | CS:APP 3판 8.2.5 · 12.3 의 절 번호 | 책 원문을 열 수 없었다. | 확인하지 못함 |
 
@@ -209,7 +210,7 @@
 ### 묶음 02 의 합
 
 - 본 줄: 3,175줄(주제 다섯 × 네 파일).
-- 고친 것: 사실 1 · 질문정답 0 · 낡음 1 · 이해 15 · 문장 0. 제안 6 · 확인하지 못함 4(모두 CS:APP 의 절 번호).
+- 고친 것: 사실 1 · 질문정답 0 · 낡음 3 · 이해 15 · 문장 0. 제안 6 · 확인하지 못함 4(모두 CS:APP 의 절 번호).
 - 질문의 글(`1-question.md`)은 한 글자도 고치지 않았다.
 - 불변식 1 의 기계 확인: 주제 다섯 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(10 · 10 · 10 · 10 · 10)와 정답 제목 수가 `origin/main` 과 같고, 파일 목록이 같다.
 - 검사: `notes-check.yml` 의 명령 넷 통과(검사기 테스트 335 · 동기화 스크립트 테스트 35 · `check_notes.py --all` 873 PASS / 0 FAIL · `gen_area_readme.py --check`).
