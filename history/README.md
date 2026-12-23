@@ -24,6 +24,7 @@
 | [java](java/) | 28 | JDK 1.0 \~ Java 26, 버전마다 한 편 | [README](java/README.md) |
 | [typescript](typescript/) | 1 (계획 6) | 탄생·1.0 — 원본 저장소 없이 1차 출처에서 새로 쓰는 갈래(나머지 편은 준비 중) | [README](typescript/README.md) |
 | [kotlin](kotlin/) | 1 (6편 준비 중) | 탄생·1.0 · 안드로이드 채택 · 코루틴 · 멀티플랫폼 · K2 컴파일러 · 개념사 — 원본 없이 1차 출처에서 새로 쓰는 갈래(기준일 2026-12-22) | [README](kotlin/README.md) |
+| [go](go/) | 1 (6편 준비 중) | 탄생 · Go 1 — 원본 없이 1차 출처에서 새로 쓰는 갈래 | [README](go/README.md) |
 
 8주제 91편(주제 README 포함)으로 이관이 끝났다.
 
