@@ -365,3 +365,135 @@
 - 원본 재료의 「애니메이션 가능」 칸은 명세의 "Animation type"과 어긋나는 곳이 있다(`border-spacing` 은 원본 False · 명세 by computed value).
 - 깨진 글자("쓍나")와 「관련 자료」 뒤의 빈 줄 빠짐이 한 번씩 더 나왔다.
 - 3D 무늬(`groove` · `ridge` · `inset` · `outset`)의 "조금 밝은 색과 조금 어두운 색"은 명세가 `groove` 에만 적은 문장이다 — 36 의 `2-summary.md`:217 과 37 의 :236 은 네 무늬 모두의 말처럼 적혀 있다(제안: 38 처럼 `groove` 의 문장이라고 밝힌다).
+
+## 묶음 04 (box-model 58 · 59 · 60 · 62 · cascade-specificity 01) — 기준 `1aa713ca4`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 387 통과, 생성 문서 `--check` 통과. sync 테스트 35 는 실제 HTTP 연결과 재시도 시간을 재는 `MainOverHttpTest` 의 한두 시험만 떨어졌다 붙었다 했다(여덟 번 돌려 한 번 35 모두 통과 — 기계가 바쁠 때 흔들리는 시험이고 글과 무관하다. 다른 시험은 여덟 번 모두 통과).
+
+이 묶음에서 새로 받은 출처: CSS Box Sizing 3 편집자 초안 <https://drafts.csswg.org/css-sizing-3/> · CSS 2 「Visual formatting model details」 <https://www.w3.org/TR/CSS2/visudet.html> · 「Assigning property values, Cascading, and Inheritance」 <https://www.w3.org/TR/CSS2/cascade.html> · 「User interface」 <https://www.w3.org/TR/CSS2/ui.html> · CSS Writing Modes 4 <https://drafts.csswg.org/css-writing-modes-4/> · CSS Overflow 3 <https://drafts.csswg.org/css-overflow-3/> · CSS Flexible Box Layout 1 <https://drafts.csswg.org/css-flexbox-1/> · CSS Basic User Interface 3 권고(2026-04-07 판) <https://www.w3.org/TR/css-ui-3/> · Level 4 작업 초안(2026-01-20) <https://www.w3.org/TR/css-ui-4/> · Selectors 4 <https://drafts.csswg.org/selectors-4/> · CSSWG 저장소의 이슈 11494 <https://github.com/w3c/csswg-drafts/issues/11494> · MDN 호환 자료 `css/properties/` 의 네 속성과 `css/selectors/` 의 `is` · `not` · `where`, `css/at-rules/layer` · MDN 자료 `mdn/data` 의 `css/properties.json`. 앞 묶음에서 받은 CSS Logical Properties 1 · CSS Backgrounds and Borders 3(두 판) · CSS Basic User Interface 4 편집자 초안 · CSS Cascading 5 · Web Animations · CSS 2 「Box model」도 다시 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### box-model/58-max-inline-size
+
+본 것: `2-summary.md` 236줄 · `1-question.md` 99줄 · `3-answer.md` 149줄(484줄).
+
+대조한 출처: CSS Box Sizing 3 · CSS 2 「Visual formatting model details」 §10.4 · CSS Logical Properties 1 · Web Animations · MDN 호환 자료 `css/properties/max-inline-size.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:192 | 낡음 | "어느 브라우저 몇 버전부터 지원하나 — 원본에 없음 (확인 필요)" → Chrome 57 · Firefox 41 · Safari 12.1 · Edge 79 부터(값 `min-content` · `max-content` 는 Firefox 66, `fit-content` 는 Firefox 94) | 호환 자료의 `version_added` — chrome 57 · firefox 41 · safari 12.1 · edge 는 `mirror`(Chrome 57 을 비추면 Chromium Edge 의 첫 판 79) · 하위 값 `max-content` · `min-content` 의 firefox 66 · `fit-content` 의 firefox 94 | 고침 |
+| `2-summary.md`:232 | 사실 | "`min-inline-size` 와 `max-inline-size` 가 충돌하면 최소값이 이긴다 (확인 필요)" → 확인 표시를 떼고 까닭(먼저 상한으로 누르고, 그 결과가 하한보다 작으면 하한으로 다시 올린다)을 덧붙임 | CSS 2 §10.4 "If the tentative used width is greater than 'max-width', the rules above are applied again, but this time using the computed value of 'max-width' as the computed value for 'width'. If the resulting width is smaller than 'min-width', the rules above are applied again, but this time using the value of 'min-width' as the computed value for 'width'." | 고침 |
+| `2-summary.md`:233 | 사실 | "나중에 선언된 쪽이 적용된다고 알려져 있다 (확인 필요)" → 확인 표시를 떼고 "서로 다른 규칙에 적었으면 캐스케이드에서 우선순위가 높은 선언이 이긴다"를 덧붙임 | css-logical-1 "the computed value of both properties in the pair is derived from the specified value of the property declared with higher priority in the CSS cascade." · "this requires implementations to maintain relative order of declarations within a CSS declaration block" | 고침 |
+| `2-summary.md`:234 | 사실 | "`none` 이나 키워드와 길이 사이는 부드럽게 이어지지 않을 수 있다 (확인 필요)" → "중간값을 만들 수 없어 … 한 번에 바뀐다" | css-sizing-3 `max-width` 묶음 "Animation type: by computed value, recursing into fit-content()" · web-animations-1 "If the number of components or the types of corresponding components do not match, or if any component value uses discrete animation and the two corresponding values do not match, then the property values combine as discrete." | 고침 |
+| `2-summary.md`:235 | 사실 | `box-sizing: border-box` (확인 필요) → 확인 표시를 뗌 | css-sizing-3 "border-box — Any <length-percentage> values in the sizing properties are applied to the border box … the padding and border of the box (but not its margins) are essentially laid out and drawn inside the used width and height" | 고침 |
+| `2-summary.md`:126 ~ 133 | 구조(제안) | 값 표에 지금의 문법에 있는 `stretch` 가 없다(원본의 구문 줄을 따랐다). 표 아래에 "지금의 명세는 `stretch` 도 받는다"를 한 줄 올리는 안 — 지원이 Chrome 138 · Safari 27 뿐이라 본문에는 넣지 않았다 | css-sizing-3 "<box-size> = <length-percentage [0,∞]> \| stretch \| min-content \| max-content \| fit-content" · 호환 자료 `stretch` 의 chrome 138 · firefox false · safari 27 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 초기값 `none` · 상속 안 됨 · 백분율의 기준("relative to width/height of containing block") · 가로 쓰기에서 `max-width` 와 한 쌍(css-logical-1 의 `max-size` 묶음) · 세로 쓰기에서 인라인 크기가 물리적 높이(css-writing-modes-4 "inline size … refers to the physical width (horizontal dimension) in horizontal writing modes, and to the physical height (vertical dimension) in vertical writing modes") · 200 + 16 + 16 = 232px · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### box-model/59-min-block-size
+
+본 것: `2-summary.md` 257줄 · `1-question.md` 101줄 · `3-answer.md` 152줄(510줄).
+
+대조한 출처: CSS Box Sizing 3 · CSS 2 §10.4 · §10.7 · CSS Logical Properties 1 · CSS Flexible Box Layout 1 · CSS Writing Modes 4 · Web Animations · MDN 호환 자료 `css/properties/min-block-size.json` · MDN 자료 `css/properties.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:201 | 사실 | "백분율이 기대대로 먹지 않을 수 있다 (확인 필요)" → "절대 위치로 놓인 요소가 아니면 백분율 `min-block-size` 는 `0` 으로 다뤄진다 — 바닥이 걸리지 않는다" | CSS 2 §10.7 "If the height of the containing block is not specified explicitly (i.e., it depends on content height), and this element is not absolutely positioned, the percentage value is treated as '0' (for 'min-height') or 'none' (for 'max-height')." | 고침 |
+| `2-summary.md`:211 | 낡음 | "이 문서는 적지 않는다 (확인 필요)" → Chrome 57 · Firefox 41 · Safari 12.1 · Edge 79 부터(키워드 값의 Firefox 판 포함) | 호환 자료의 `version_added` — 58 과 같은 수 | 고침 |
+| `2-summary.md`:253 | 사실 | 최소가 최대보다 크면 최소값이 이긴다 (확인 필요) → 확인 표시를 떼고 까닭을 덧붙임 | 58 의 CSS 2 §10.4 대목(높이는 §10.7 이 같은 차례를 적는다) | 고침 |
+| `2-summary.md`:254 | 사실 | `min-inline-size` ↔ `min-width` (확인 필요) → 확인 표시를 뗌 | css-logical-1 의 `min-block-size, min-inline-size` 정의("Logical property group: min-size") · css-writing-modes-4 의 인라인 크기 대목 | 고침 |
+| `2-summary.md`:255 | 사실 | "캐스케이드에서 나중 선언이 이긴다고 알려져 있다 (확인 필요)" → "가로 쓰기에서 … 우선순위가 높은 선언이 이기고 우선순위가 같으면 나중에 적은 선언이 이긴다"(같은 축인 것은 가로 쓰기일 때라는 조건이 빠져 있었다) | 58 의 css-logical-1 대목 | 고침 |
+| `2-summary.md`:256 | 사실 | "키워드 값 사이는 … 보간되지 않을 수 있다 (확인 필요)" → "키워드 값 사이, 그리고 키워드와 길이 사이는 … 한 번에 바뀐다" | 58 의 web-animations-1 대목 · css-sizing-3 `min-width` 묶음 "Animation type: by computed value, recursing into fit-content()" | 고침 |
+| `2-summary.md`:257(새 줄) | 사실 | 문법 표가 `min-content` 를 "가장 좁게 접혔을 때의 크기", `max-content` 를 "접히지 않고 펼쳐졌을 때의 크기"로 풀었는데 이것은 인라인 방향의 뜻이다 — 블록 방향에서는 셋 다 자동 크기와 같다는 줄을 「더 들어가면」에 덧붙임(표는 두었다) | css-sizing-3 "min-content — Use the min-content size in the relevant axis; for a box’s block size, unless otherwise specified, this is equivalent to its automatic size." · `max-content` 도 같은 문장 · "fit-content — … min(max-content, max(min-content, stretch))" | 고침 |
+| `2-summary.md`:157 ~ 164 | 구조(제안) | 문법 표의 「풀어 쓰면」 칸에 "블록 방향에서는 내용의 크기 그대로"를 넣어 표 안에서 풀어 주는 안 | 위의 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 「어디서 틀리나 4」와 정답 7번의 내력 — CSS Sizing 3 의 초기값 `auto`("Initial: auto" · "For min-width/min-height, specifies an automatic minimum size. Unless otherwise defined by the relevant layout module, however, it resolves to a used value of 0.") · CSS Logical Properties 1 의 표는 오늘도 "Initial: 0" · MDN 자료 `min-block-size` 의 `initial` 도 `0`(`min-height` 는 `auto`) — "아직"이 오늘도 맞다 · CSS Flexbox 1 의 절 번호 4.5 「Automatic Minimum Size of Flex Items」 · `vertical-rl` 에서 블록 크기가 물리적 너비 · 100 + 16 + 16 = 132px · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### box-model/60-max-block-size
+
+본 것: `2-summary.md` 262줄 · `1-question.md` 94줄 · `3-answer.md` 143줄(499줄).
+
+대조한 출처: CSS Box Sizing 3 · CSS 2 §10.7 · CSS Writing Modes 4 · CSS Overflow 3 · CSS Logical Properties 1 · Web Animations · MDN 호환 자료 `css/properties/max-block-size.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:78 | 이해 | "남은 글은 상자 밖으로 갈 곳이 생긴다"(뜻이 통하지 않는다) → "남은 글은 상자 안에 다 들어가지 못한다" | 바로 아래 세 갈래(삐져나옴 · 잘림 · 스크롤)가 "넘친 글"을 받는다 | 고침 |
+| `2-summary.md`:217 | 사실 | "세로 쓰기에서는 너비의 상한이 된다 — 원본에 근거 없음, 추론" → "원본에는 없다. 쓰기 모드 명세가 블록 크기를 세로 쓰기에서 물리적 너비라고 정한다" | css-writing-modes-4 "block size … refers to the physical height (vertical dimension) in horizontal writing modes, and to the physical width (horizontal dimension) in vertical writing modes." | 고침 |
+| `2-summary.md`:220 | 낡음 | "브라우저 지원 범위 — 원본에 없음 (확인 필요)" → Chrome 57 · Firefox 41 · Safari 12.1 · Edge 79 부터(키워드 값의 Firefox 판 포함) | 호환 자료의 `version_added` — 58 과 같은 수 | 고침 |
+| `2-summary.md`:259 | 사실 | 백분율 `max-block-size` 가 `none` 처럼 다뤄진다고 알려져 있다 (확인 필요) → 확인 표시를 떼고 "절대 위치로 놓인 요소가 아닌 한"을 덧붙임 | 59 의 CSS 2 §10.7 대목 | 고침 |
+| `2-summary.md`:260 | 사실 | "대체로 콘텐츠의 블록 크기와 같은 값이 되어 서로 차이가 거의 없다 (확인 필요)" → "따로 정한 경우가 아니면 모두 콘텐츠가 정하는 자동 크기와 같아 서로 차이가 없다 — 상한이 내용의 크기 그대로라서, 내용에 맞춰 자라는 상자(`block-size: auto`)에서는 아무것도 줄이지 않는다" | 59 의 css-sizing-3 대목. 덧붙인 문장은 `block-size` 를 내용보다 크게 정한 상자에서는 성립하지 않아(그때는 내용의 크기까지 줄어든다) `block-size: auto` 로 한정해 적었다 | 고침 |
+| `2-summary.md`:261 | 사실 | `none` 과 길이 사이는 보간되지 않는다 (확인 필요) → 확인 표시를 뗌 | 58 의 web-animations-1 대목 | 고침 |
+| `3-answer.md`:34 | 질문정답 | 정답 3번 "넘친 글은 파란 배경 아래 바깥까지" → "상자의 배경 아래 바깥까지" — 질문 1 · 3 의 발췌에는 배경색이 없다(파란 배경은 실습의 것) | 질문 1 의 발췌 `.box { max-block-size: 60px; padding: 16px; overflow: auto; }` | 고침 |
+| `2-summary.md`:262 | 확인하지 못함 | "접었다 펴는 UI 에서 `max-block-size` 를 넉넉한 길이로 두고 전환하는 기법이 쓰인다" — 표시를 남김 | 쓰임새의 말이라 1차 출처가 없다(`none` 과 길이 사이가 보간되지 않는다는 앞 줄에서 따라 나오는 방편이기는 하다) | 확인하지 못함 |
+| `2-summary.md`:167 · 172 ~ 179 | 구조(제안) | 58 과 같다 — 지금의 문법에 있는 `stretch` 가 문법 줄과 값 표에 없다 | 58 의 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `overflow` 의 초기값 `visible`(css-overflow-3 "Initial: visible") · 초기값 `none` · 상속 안 됨 · `block-size: 200px; max-block-size: 60px` → 60px 과 `min` 100 · `max` 60 → 100px(CSS 2 의 상한 → 하한 차례) · 60 + 16 + 16 = 92px · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 1 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### box-model/62-outline-width
+
+본 것: `2-summary.md` 227줄 · `1-question.md` 90줄 · `3-answer.md` 139줄(456줄).
+
+대조한 출처: CSS Basic User Interface 4(편집자 초안 · 2026-01-20 작업 초안) · CSS Basic User Interface 3 권고(2026-04-07 판) · CSS 2 「User interface」 · 「Box model」 §8.5.1 · CSS Backgrounds and Borders 3(두 판) · CSSWG 이슈 11494 · MDN 호환 자료 `css/properties/outline-width.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:49 ~ 51 · 56 · 91 · 161 ~ 163 · 180 · 198, `3-answer.md`:25 · 44 ~ 46 | 낡음 | 키워드가 "브라우저가 정한 두께 — 보통 1px · 3px · 5px" · "정확한 값은 브라우저가 정한다" → "지금의 명세는 1px · 3px · 5px 과 같다고 정한다(옛 CSS 2 는 브라우저에 맡겼다)". 정답 4번의 본문 "정확한 px 는 보장되지 않고 브라우저(구현)에 달려 있다" → "옛 명세에서는 보장되지 않았다 · 지금은 믿어도 된다 · 다만 키워드는 세 값뿐". 문법 표의 "원본이 적은 대략값" 칸은 원본의 말이라 두었다 | css-ui-4 "The outline-width property accepts the same values as border-width (CSS Backgrounds 3 § 3.3 Line Thickness: the border-width properties), with the same meaning." · css-backgrounds-3 "The thin, medium, and thick keywords are equivalent to 1px, 3px, and 5px, respectively."(2024-03-11 판에도 같은 문장) · CSS 2 §8.5.1 "The interpretation of the first three values depends on the user agent." | 고침 |
+| `2-summary.md`:181 · 229(새 줄), `3-answer.md`:18(새 줄) | 낡음 | "`outline-style` 이 `none` 이면 0 으로 계산된다 — CSS 명세의 계산값 규칙으로 알려져 있다 (확인 필요)" → "CSS 2 와 CSS Basic User Interface 3(권고)의 계산값 규칙이다 — Level 4 초안은 이 특례를 뺐다". 「더 들어가면」에 두 판의 말을 한 줄, 정답 1번에 같은 덧말을 한 줄 더함(본문 · 질문 1 은 두었다 — 지금의 권고와 맞고, 선이 보이지 않는다는 결론은 어느 쪽이든 같다) | CSS 2 `outline-width` "Computed value: absolute length; '0' if the outline style is 'none'" · CSS UI 3 권고 "absolute length, snapped as a border width; 0 if the outline style is none." · CSS UI 4 "Computed value: absolute length, snapped as a border width" 와 「Changes from the 16 March 2021 Working Draft」의 "Removed the special case of outline-width having a computed value of 0 when outline-style is none or hidden. (Issue 11494)"(2026-01-20 작업 초안에도 같은 줄) | 고침 |
+| `2-summary.md`:223 | 사실 | "`outline` 은 자리를 차지하지 않는다고 알려져 있다 (확인 필요)" → 확인 표시를 떼고 "그 상자와 주변 요소의 위치 · 크기가 달라지지 않는다"로 | css-ui-4 "Outlines do not take up space." · "the outline is always on top and doesn’t influence the position or size of the box, or of any other boxes. Therefore, displaying or suppressing outlines does not cause reflow." | 고침 |
+| `2-summary.md`:224 · 225 | 사실 | `outline` 단축 속성 · `outline-style` 의 기본값 `none` (확인 필요) → 확인 표시를 뗌 | css-ui-4 `outline` "Value: <'outline-width'> \|\| <'outline-style'> \|\| <'outline-color'>" · `outline-style` "Initial: none" | 고침 |
+| `2-summary.md`:226 | 사실 | "퍼센트 값을 쓸 수 없는 것으로 알려져 있다 (확인 필요)" → "쓸 수 없다 — 0 이상의 길이와 키워드 셋만 받는다" | css-ui-4 "Value: <line-width>" · "Percentages: N/A" · css-backgrounds-3 "<line-width> = <length [0,∞]> \| thin \| medium \| thick" | 고침 |
+| `2-summary.md`:227 | 사실 | `outline-offset` (확인 필요) → 확인 표시를 떼고 기본값 `0` 을 덧붙임 | css-ui-4 "By default, the outline is drawn starting just outside the border edge. However, it is possible to offset the outline and draw it beyond the border edge." · `outline-offset` "Initial: 0" | 고침 |
+| `2-summary.md`:228 | 사실 | "다른 포커스 표시를 마련하는 것이 접근성에 좋다 (확인 필요)" → "포커스 외곽선을 없앨 때는 다른 포커스 표시를 반드시 마련한다 — 명세가 작성자에게 요구하는 것이다" | css-ui-4 "authors must not make the outline invisible on such elements without making sure an alternative highlighting mechanism is provided." | 고침 |
+| `2-summary.md`:157 · 229 | 확인하지 못함 | 지금의 브라우저에서 `outline-style: none` 일 때 개발자 도구의 계산된 `outline-width` 가 0 인지 적힌 값인지 | 이슈 11494 의 2025-11 댓글은 Chromium 이 실험 기능 깃발 뒤에서 바꾸는 중이고 Gecko 가 구현을 보는 중이라고 적는다 — 화면으로 보지 않았다 | 확인하지 못함 |
+| `2-summary.md`:21 · 29 · 64 ~ 82 · 154 · 198, `1-question.md` 1번, `3-answer.md` 1번 · 3번 | 구조(제안) | Level 4 가 권고에 가까워지거나 브라우저가 따라가면, (2)절과 질문 1 을 "0 으로 계산된다"가 아니라 "선이 그려지지 않는다(두께 값은 남는다)"를 축으로 다시 쓰는 안 — 절의 제목 「선 모양이 없으면 두께는 0 이 된다」와 질문의 글이 걸려 있어 지금은 덧말만 달았다 | 위의 두 판 대목 | 제안 |
+| `3-answer.md`:40, `2-summary.md`:159 | 구조(제안) | 정답 4번의 제목 "「대략」일 뿐 — 정확한 값은 브라우저가 정한다" · 「어디서 틀리나 2」의 제목 "키워드를 정확한 px 로 믿었다"는 옛 명세 때의 말이다 — 제목은 고치지 못해 본문에서 풀었다(33 · 36 의 제안과 같다) | 위의 키워드 대목 | 제안 |
+| `2-summary.md`:81 ~ 82 | 구조(제안) | 용어 상자 "계산된 값 — … 실제로 쓰는 최종 값"은 쓰이는 값의 풀이에 가깝다(38 의 제안과 같다) | 38 의 대목 | 제안 |
+| `2-summary.md`:220 ~ 229 | 구조(제안) | "`outline-style: auto` 일 때는 `outline-width` 가 무시된다"를 「더 들어가면」에 한 줄 올리는 안(두께를 줬는데 달라지지 않는 또 하나의 경우) | css-ui-4 "The outline-width property is ignored when outline-style is auto." | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 초기값 `medium` · 상속 안 됨 · "Animation type: by computed value"(길이 사이를 이어 바꾼다) · 호환 자료의 지원 범위(Chrome 1 · Firefox 1.5 · Safari 1.2 · Edge 12 — 글은 지원 범위를 말하지 않는다) · 질문 2 · 5 ~ 7 의 답.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 4 · 확인하지 못함 1.
+
+### cascade-specificity/01-specificity-calculation
+
+본 것: `2-summary.md` 271줄 · `1-question.md` 140줄 · `3-answer.md` 204줄(615줄).
+
+대조한 출처: Selectors 4 §「Calculating a selector’s specificity」 · CSS Cascading 5 §6.1 「Cascade Sorting Order」 · §7 · CSS 2 §6.4.3 · MDN 호환 자료 `css/selectors/is.json` · `not.json` · `where.json` · `css/at-rules/layer.json`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:223, `3-answer.md`:76 | 사실 | 인라인의 네 칸 표기 "널리 쓰는 설명용 표기이고, 명세는 … 별개 단계로 다룬다고 알려져 있다 (확인 필요)" · 정답 8번 "설명용 표기이고, 명세의 처리 방식은 따로 확인이 필요하다" → "옛 CSS 2 명세의 표기다(`style` 속성의 선언이면 a=1). 지금의 선택자 명세는 세 칸만 세고, `style` 속성 선언은 캐스케이드 명세가 명시도보다 앞선 별개 단계에서 우선시킨다" — 설명용으로 지어낸 표기가 아니라 옛 명세의 표기였다 | CSS 2 §6.4.3 "count 1 if the declaration is from is a 'style' attribute rather than a rule with a selector, 0 otherwise (= a)" · "Concatenating the four numbers a-b-c-d (in a number system with a large base) gives the specificity." · selectors-4 "count the number of ID selectors in the selector (= A) …" 세 칸 · css-cascade-5 「Element-Attached Styles」 "declarations that are attached directly to an element (such as the contents of a style attribute) rather than indirectly mapped by means of a style rule selector take precedence over declarations the same importance that are mapped via style rule."(차례가 Layers · Specificity 보다 앞) | 고침 |
+| `2-summary.md`:222 | 낡음 | "오래된 브라우저의 지원 여부는 (확인 필요)" → `:is()` 는 Chrome 88 · Firefox 78 · Safari 14 부터, `:not()` 안의 선택자 목록은 Chrome 88 · Firefox 84 · Safari 9 부터 | 호환 자료의 `version_added` — `is` chrome 88 · firefox 78 · safari 14 · `not` 의 `selector_list` chrome 88 · firefox 84 · safari 9 | 고침 |
+| `2-summary.md`:266, `3-answer.md`:28 | 사실 | "명시도가 완전히 같으면 나중에 나온 선언이 이긴다 (확인 필요)" · 정답 2번의 "(원본에 근거 없음 — 추론 …)" → 확인 표시를 떼고 "명시도 다음 단계가 나온 순서다"로 | css-cascade-5 의 차례 Origin and Importance → Context → Element-Attached Styles → Layers → Specificity → Order of Appearance · "The last declaration in document order wins." | 고침 |
+| `2-summary.md`:267 | 사실 | `!important` (확인 필요) → 확인 표시를 떼고 "(출처와 중요도)"를 덧붙임 | 위의 차례의 첫 단계 "Origin and Importance" | 고침 |
+| `2-summary.md`:268 · 269 | 사실 | `:where()` 의 명시도 0 · `*` 와 결합자가 점수를 더하지 않음 (확인 필요) → 확인 표시를 뗌 | selectors-4 "The specificity of a :where() pseudo-class is replaced by zero." · "ignore the universal selector" · 예 "UL OL+LI /* a=0 b=0 c=3 */" | 고침 |
+| `2-summary.md`:270 | 사실 | 상속받은 값은 직접 맞는 규칙과 겨루지 않는다 (확인 필요) → 확인 표시를 떼고 "상속은 캐스케이드가 값을 내지 못했을 때에만 쓰인다"를 덧붙임 | css-cascade-5 §7 "When the cascade does not result in a value, the specified value must be found some other way. Inherited properties draw their defaults from their parent element through inheritance; all other properties take their initial value." | 고침 |
+| `2-summary.md`:271 | 낡음 | "최근에는 `@layer` 로 묶은 계층이 명시도보다 먼저 비교된다 (확인 필요)" → "최근에는"을 빼고 지원 범위(Chrome 99 · Firefox 97 · Safari 15.4)를 적음 | 위의 차례(Layers 가 Specificity 앞) · 호환 자료 `layer` 의 `version_added` | 고침 |
+| `2-summary.md`:13 · 20 ~ 23 · 173 ~ 180 · 237 | 구조(제안) | 글 전체가 네 칸 표기(인라인 · ID · 클래스 · 요소)를 축으로 삼는다. 지금의 명세대로 "선택자의 명시도는 세 칸 · 인라인은 그보다 앞선 단계"로 다시 쓰는 안 — 제목 · 질문 8 · 비유 표가 걸려 있어 본문은 두고 「구현 세부사항 대 언어 보장」과 정답 8번에서 풀었다 | 위의 대목 | 제안 |
+| `2-summary.md`:138 ~ 141 · 183 | 구조(제안) | `:is()` · `:not()` 과 같은 규칙을 따르는 `:has()`, 가상클래스 한 개에 목록의 가장 높은 명시도를 더하는 `:nth-child(… of S)` 를 「더 들어가면」에 한 줄 올리는 안 | selectors-4 "The specificity of an :is(), :not(), or :has() pseudo-class is replaced by the specificity of the most specific complex selector in its selector list argument." · ":nth-child() or :nth-last-child() … the specificity of the pseudo-class itself (counting as one pseudo-class selector) plus the specificity of the most specific complex selector in its selector list argument (if any)" | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 칸의 배정(ID · 클래스와 속성과 가상클래스 · 요소와 가상요소) · 왼쪽 칸부터의 비교("the specificity with a larger A value is more specific; if the two A values are tied, then …") · `:is(.a, #b)` 가 맞은 쪽과 상관없이 `#b` 의 점수를 쓰는 것(명세의 예 ":is(em, #foo) has a specificity of (1,0,0) … when matched against any of <em>, <p id=foo>, or <em id=foo>") · `:not(#x) .card` 의 0,1,1,0 · `#demo p`(0,1,0,1) > `#target`(0,1,0,0) · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### 이 영역의 다음 묶음이 알아야 할 것(묶음 04 에서 더한 것)
+
+- 크기의 논리 속성 글(`*-inline-size` · `*-block-size`)은 본문과 질문에 틀린 곳이 없었다 — 고친 것은 거의 「더 들어가면」의 `(확인 필요)` 줄과 지원 범위 칸이다. 같은 대목으로 대조한다: 상한 → 하한의 차례(CSS 2 §10.4 · §10.7) · 백분율이 내용에 달린 포함 블록에서 `0` / `none`(§10.7) · 블록 방향의 `min-content` · `max-content` · `fit-content` 는 자동 크기 · 논리 속성과 물리 속성의 짝은 캐스케이드 우선순위로(같은 축인 것은 쓰기 모드에 달렸다) · 지원 범위는 넷 다 Chrome 57 · Firefox 41 · Safari 12.1.
+- `min-*` 의 초기값은 CSS Sizing 3 이 `auto`, CSS Logical Properties 1 의 표와 MDN 자료가 `0` 이다 — 오늘도 그대로다.
+- `outline-*` 의 글: `outline-style: none` 일 때 `outline-width` 가 0 으로 계산된다는 원본의 팁은 CSS 2 · CSS UI 3 권고의 말이고 Level 4 초안은 뺐다. `outline` · `outline-style` · `outline-color` · `outline-offset` 을 볼 때 같은 대목으로 대조한다(`outline-color` 의 `invert` 는 Level 4 에서 물러났고 `auto` 가 들어왔다 — 바뀐 것 목록에 있다).
+- 캐스케이드 글: 원본은 명시도를 네 칸(인라인이 첫 칸)으로 적는다 — CSS 2 의 표기다. 지금의 차례(출처와 중요도 → 맥락 → 요소에 붙은 스타일 → 계층 → 명시도 → 나온 순서)로 `02-cascade-order` · `04-important` 를 대조한다.
