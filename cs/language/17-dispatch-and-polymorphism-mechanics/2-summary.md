@@ -155,7 +155,7 @@ call_final(Sq const&):           ← final 클래스: 대상이 확정 → 간�
 ```
 
 - *인라인 캐시(inline cache)*: 호출 지점마다 "지난번 수신 클래스와 그 구현 주소"를 기억해, 같은 클래스면 표 조회 없이 바로 부르는 장치.
-  - OpenJDK 21 `compiledIC.hpp` 주석: "The CompiledIC represents a compiled inline cache." 상태 전이 그림에 Clean → Monomorphic → Megamorphic가 있고 "[4]: Inline cache miss. We go directly to megamorphic call." JDK 23부터는 이 주석이 그림 대신 문장으로 바뀌었다("If that speculation fails, we transition to megamorphic"). 전이의 뜻은 같다.
+  - OpenJDK 21 `compiledIC.hpp` 주석: "The CompiledIC represents a compiled inline cache." 상태 전이 그림에 Clean → Monomorphic → Megamorphic가 있고 "[4]: Inline cache miss. We go directly to megamorphic call." JDK 23부터는 이 주석이 그림 대신 문장으로 바뀌었다("If that speculation fails, we transition to megamorphic"). 단형에서 빗나가면 megamorphic으로 간다는 뜻은 같다.
 - *단형(monomorphic)·이형(bimorphic)·메가모픽(megamorphic)*: C2 타입 프로파일 기준으로 한 호출 지점이 본 수신 타입이 1개·2개·많음.
   - 흔한 오해: 위 그림의 compiled IC 상태와 같은 분류라는 것. compiled IC는 단형에서 캐시 미스가 한 번 나면(두 번째 클래스) 바로 Megamorphic 스텁으로 간다("[4]"). 또 이미 쓰던 IC도 `set_to_clean`으로 Clean으로 되돌릴 수 있다(OpenJDK 21 `compiledIC.cpp`).
 - C2 플래그(OpenJDK 21 `c2_globals.hpp`): `UseBimorphicInlining`(기본 `true`, "Profiling based inlining for two receivers"), `TypeProfileMajorReceiverPercent`(기본 90, "% of major receiver type to all profiled receivers"). 호출 지점마다 기록하는 수신 타입 수는 `TypeProfileWidth`(기본 2, `runtime/globals.hpp`)다.
