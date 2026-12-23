@@ -91,6 +91,7 @@ out.txt = a
 | 도구(컴파일러) | 기계에 깔린 것 | 도구도 의존으로 선언(Bazel) |
 
 - SWE@G 18장(Erik Kuefler, Google 관례·저자 주장): "Most major build systems in use today, such as Ant, Maven, Gradle, Grunt, and Rake, are task based." 작업 기반은 임의 코드를 허용하므로 "the system can't have enough information to always be able to run builds quickly and correctly"라고 본다.
+  - 같은 장이 드는 작업 기반의 약점 셋: 빌드 단계를 병렬로 돌리기 어렵다. 증분 빌드가 어렵다(작업이 파일을 내려받거나 타임스탬프를 쓸 수 있어, 소스가 그대로여도 다시 돌려야 하는지 도구가 확신하지 못한다). 빌드 스크립트를 유지하고 디버깅하기 어렵다.
 - Gradle에도 작업 입력·출력 선언과 빌드 캐시가 있다. Gradle 문서("Build Cache"): "Since a task describes all of its inputs and outputs, Gradle can compute a build cache key that uniquely defines the task's outputs based on its inputs." 위 표는 SWE@G 저자의 분류이고, 실제 도구는 그 사이 어딘가에 있다(해석).
 - SWE@G 18장, 원격 캐시의 조건: "the same set of inputs will produce exactly the same output on any machine". 캐시 항목은 "keyed on both its target and a hash of its inputs".
   - *밀폐성(hermeticity)*: 빌드 단계가 선언한 입력만 볼 수 있게 하는 성질. SWE@G는 Bazel의 샌드박스가 "each action can see only a restricted view of the filesystem that includes the inputs it has declared"라고 쓴다.
