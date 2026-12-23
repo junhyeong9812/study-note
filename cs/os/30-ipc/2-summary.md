@@ -57,7 +57,7 @@
 ```
 
 - 리눅스 2.6.11부터 기본 용량은 16페이지, 즉 4 KiB 페이지에서 65,536바이트다. 2.6.35부터 `fcntl(F_GETPIPE_SZ/F_SETPIPE_SZ)`로 보고 바꿀 수 있다. 비특권 사용자의 상한은 `/proc/sys/fs/pipe-max-size`(기본 1 MiB)다(pipe(7)).
-- 예외: 비특권 사용자가 가진 파이프 페이지 합계가 `/proc/sys/fs/pipe-user-pages-soft`(4.5+, 기본 16384)에 닿으면, 새 파이프는 최소 크기로 만들어지고 `F_SETPIPE_SZ`로 늘리기도 거부된다(pipe(7)). 최소 크기는 pipe(7)이 1페이지로 적지만 현재 커널 소스는 `PIPE_MIN_DEF_BUFFERS` = 2페이지다(fs/pipe.c `alloc_pipe_info`). 이때는 §3의 교착이 훨씬 작은 출력에서도 난다.
+- 예외: 비특권 사용자가 가진 파이프 페이지 합계가 `/proc/sys/fs/pipe-user-pages-soft`(4.5+, 기본 16384)에 닿으면, 새 파이프는 최소 크기로 만들어지고 `F_SETPIPE_SZ`로 늘리기도 거부된다(pipe(7)). 최소 크기는 2페이지다(리눅스 5.14 전에는 1페이지 — pipe(7), fs/pipe.c `alloc_pipe_info`의 `PIPE_MIN_DEF_BUFFERS`). 작성 환경의 pipe(7)(man-pages 6.7)은 1페이지로만 적고 있었고, man-pages 6.20은 "two pages (one page before Linux 5.14)"로 적는다. 이때는 §3의 교착이 훨씬 작은 출력에서도 난다.
 - 커널 구조체는 16칸(`PIPE_DEF_BUFFERS`)짜리 `pipe_buffer` 배열과 head/tail 인덱스를 가진 링이다(include/linux/pipe_fs_i.h).
 - 작성 환경에서 논블로킹으로 1바이트씩 쓰자 정확히 65,536바이트 뒤 `EAGAIN`이 났다(로컬 재현).
 
@@ -253,7 +253,7 @@ cat /proc/sys/fs/pipe-max-size /proc/sys/fs/mqueue/msg_max
 - **보이는 형태**: exit code 141(128 + SIGPIPE 13). SIGPIPE를 무시·블록하거나 핸들러로 잡아 뒀다면 `write`가 `EPIPE`(`Broken pipe`)를 돌려준다(write(2)).
 - **원인**: 읽기 끝이 모두 닫힌 파이프(또는 상대가 닫은 소켓)에 썼다.
 - **대처**
-  - 셸 파이프라인(`… | head`)에서는 정상 동작일 수 있다. `set -o pipefail`과 함께 쓰면 141을 실패로 오해하지 않게 처리한다.
+  - 셸 파이프라인(`… | head`)에서는 정상 동작일 수 있다. `set -o pipefail`을 켜 두었다면 앞 명령의 141이 파이프라인 전체의 실패로 잡히므로, 이 141을 실패로 오해하지 않게 따로 처리한다.
   - 서버는 SIGPIPE를 무시(`signal(SIGPIPE, SIG_IGN)`)하거나 소켓에 `MSG_NOSIGNAL`을 쓰고 `EPIPE`를 에러로 처리한다. `MSG_NOSIGNAL`은 SIGPIPE만 막고 `EPIPE`는 그대로 돌려준다(send(2)).
   - 런타임은 이미 막아 둔다. Node는 시작할 때 SIGPIPE를 `SIG_IGN`으로 둔다(src/node.cc `ResetSignalHandlers`). HotSpot JVM은 SIGPIPE 핸들러를 걸고 무시한다(src/hotspot/os/posix/signals_posix.cpp "Ignore SIGPIPE and SIGXFSZ"). 그래서 이 런타임들에서는 프로세스가 죽지 않고 쓰기 에러(EPIPE)로 올라온다.
 
@@ -294,7 +294,7 @@ cat /proc/sys/fs/pipe-max-size /proc/sys/fs/mqueue/msg_max
   - [network/23-socket-api](../../network/23-socket-api/2-summary.md) — 소켓 API 공통 부분
 - 교재: CS:APP 3판 10장(10.8 파일 공유, 10.9 I/O 리다이렉션) · 11장(11.4 소켓 인터페이스) · 12.5 세마포어. CS:APP에 IPC 전용 장은 없다
 - Linux man-pages
-  - pipe(7) — 용량(2.6.11+ 16페이지), `F_GETPIPE_SZ`(2.6.35+), `pipe-max-size` 기본 1 MiB, EOF·SIGPIPE·EPIPE, PIPE_BUF 4096, `pipe-user-pages-soft`(4.5+) <https://man7.org/linux/man-pages/man7/pipe.7.html>
+  - pipe(7) — 용량(2.6.11+ 16페이지), `F_GETPIPE_SZ`(2.6.35+), `pipe-max-size` 기본 1 MiB, EOF·SIGPIPE·EPIPE, PIPE_BUF 4096, `pipe-user-pages-soft`(4.5+, 닿으면 2페이지 — 5.14 전에는 1페이지) <https://man7.org/linux/man-pages/man7/pipe.7.html>
   - write(2) — EPIPE는 SIGPIPE를 잡거나·블록하거나·무시할 때만 보인다
   - pipe(2) · fifo(7)
   - unix(7) — STREAM/DGRAM/SEQPACKET, 추상 이름, `SO_PEERCRED`, `SCM_RIGHTS`, unlink는 호출자 몫, `EADDRINUSE` <https://man7.org/linux/man-pages/man7/unix.7.html>
@@ -305,7 +305,7 @@ cat /proc/sys/fs/pipe-max-size /proc/sys/fs/mqueue/msg_max
 - Node.js src/node.cc `ResetSignalHandlers`(SIGPIPE → `SIG_IGN`) · OpenJDK src/hotspot/os/posix/signals_posix.cpp(SIGPIPE 무시)
 - 커널 소스
   - include/linux/pipe_fs_i.h — `pipe_inode_info`(링, `rd_wait`/`wr_wait`, `readers`/`writers`), `PIPE_DEF_BUFFERS 16` <https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/pipe_fs_i.h>
-  - fs/pipe.c — `alloc_pipe_info()`: soft 한도 초과 비특권 사용자는 `PIPE_MIN_DEF_BUFFERS`(2) <https://raw.githubusercontent.com/torvalds/linux/master/fs/pipe.c>
+  - fs/pipe.c — `alloc_pipe_info()`: soft 한도 초과 비특권 사용자는 `PIPE_MIN_DEF_BUFFERS`(2 — v5.13에는 없고 v5.14부터 있다) <https://raw.githubusercontent.com/torvalds/linux/master/fs/pipe.c>
   - ipc/mqueue.c — `posix_msg_tree_node`, `msg_tree`(rbtree)
 - Java SE `Process` — 제한된 버퍼, 교착 경고 <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Process.html>
 - Node.js `child_process` — 파이프 용량, `stdio: 'ignore'`, `exec`의 `maxBuffer` 기본 1024*1024 <https://nodejs.org/api/child_process.html>
