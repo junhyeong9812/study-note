@@ -445,3 +445,116 @@
 ### 다른 영역에 알릴 것 (묶음 04)
 
 - 없다. `TraceIdRatioBased` 를 적은 글을 `cs/` 전체에서 낱말로 찾았고 `reliability/17` 뿐이었다.
+
+## 묶음 05 (21 ~ 25) — 기준 `82632162`
+
+이 다섯 주제에도 `4-study.md` 가 없어 세 파일씩 보았다. 시작할 때 잰 `check_notes.py --all` 은 873 PASS / 0 FAIL 이다.
+
+### 21-scaling-principles
+
+본 것: `2-summary.md` 293줄 · `1-question.md` 19줄 · `3-answer.md` 96줄.
+
+대조한 출처: perfdynamics.com 의 USL 쪽("The Three Cs: Concurrency, Contention and Coherency" · "by virtue of point-to-point exchange of data between resources" · "NOTE: When β = 0 and γ = 1, eqn. (3) reduces to Amdahl's law" · "hardware and application scalability are two sides of the same coin" · "The objective of using eqn.(3) is NOT to produce a curve that passes through every data point" · N max = √((1 − α)/β) · β = 0 이면 "approaches a ceiling at 1/α") · JEP 444 의 Motivation("The scalability of server applications is governed by Little's Law" · 50ms · 200 → 2000 req/s · 10 → 100 concurrently). 실험은 다시 돌리지 못했다(코어 고정) — 출력의 수를 다시 계산했다: C(N) 열(953 ÷ 472 = 2.02 · 30832 ÷ 472 = 65.32) · λ×W 열(1493 × 44.36ms = 66.2) · 64 ÷ 5,016 = 12.76ms · 1,493 ÷ 4,412 = 0.34 · 글의 적합 식(절편 없는 두 변수 최소제곱)을 작은 스크립트로 옮겨 표의 처리량을 넣으니 α = 0.0271 · β = 0.00073 · N* = 36.4 와 α = −0.0566 · β = 0.00531 · N* = 14.1 이 그대로 나왔다. Erlang C 의 두 값(c = 210 → 7.51ms · c = 220 → 1.09ms)도 다시 계산해 맞았다. Little 1961 의 서지는 열지 않았다(글이 본문을 옮기지 않는다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:235 | 질문정답 | "원인: 경합(α)·일관성 비용(β). 노드끼리 상태를 맞추는 일이 N(N−1)로 는다." → "원인: 일관성 비용(β). 노드끼리 상태를 맞추는 일이 N(N−1)로 는다. 경합(α)만 있으면 처리량이 1/α 쪽으로 평평해질 뿐 줄지는 않는다(§3) — 줄었다면 β가 0보다 크다." | 정답 9 는 원인을 "β(조율 비용)" 하나로 적는다. 같은 글의 §3 도 "β > 0이면 … 줄어든다"고 적고, 출처도 같다: "A non-zero value of β is associated with measured throughput that goes retrograde" · β = 0 이면 "the scalability curve simply approaches a ceiling at 1/α". β = 0 일 때 C(N) = N ÷ (1 + α(N − 1)) 은 α < 1 인 한 N 에 대해 늘기만 한다 | 고침 |
+| `2-summary.md`:158 | 이해 | "coherence N=64 한 행을 빼면 λ×W와 측정 L이 소수 둘째 자리까지 거의 같다." → "… 거의 같다(contention과 coherence의 나머지 행은 차이 0.01 이하, parallel은 가장 큰 N=64에서 63.77 vs 63.93으로 0.16)." | 같은 절의 출력에서 parallel 의 N=64 는 63.77 과 63.93, N=32 는 31.92 와 31.95 다 — "소수 둘째 자리까지"는 parallel 줄에 맞지 않는다. 출력의 스물한 줄을 줄마다 빼 보았다 | 고침 |
+
+- 문장 다듬기: 1줄. :56 "지연이 같다면 처리량을 10배 하려면" → "지연이 같을 때 처리량을 10배로 늘리려면".
+- 사실 · 낡음: 고칠 것을 찾지 못했다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 1줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 22-capacity-and-load-testing
+
+본 것: `2-summary.md` 253줄 · `1-question.md` 19줄 · `3-answer.md` 79줄.
+
+대조한 출처: Google SRE 책 22장("if every cluster's breaking point is 5,000 QPS … peak load is 19,000 QPS, then approximately six clusters are needed to run the service at N + 2" · "healthy at 10,000 QPS, but started a cascading failure due to crashes at 11,000 QPS, dropping the load to 9,000 QPS will almost certainly not stop the crashes" · latency cache 와 capacity cache · 콜드 캐시가 되는 세 경우 · "When adding load to a cluster, slowly increase the load" · "Load test components until they break") · 18장(Auxon — "My service must be N + 2 per continent" · "Some services are load tested, while others infer their scaling based upon past performance") · k6 문서 저장소의 `ramping-arrival-rate.md` · `constant-arrival-rate.md`(`preAllocatedVUs` 필수 · `maxVUs` "If unset, same as `preAllocatedVUs`" · "Don't put sleep at the end of an iteration" · 선형으로 올림) · `dropped-iterations.md`("iterations drop if there are no free VUs") · `metrics/reference.md`(`http_req_duration` = sending + waiting + receiving · `http_req_blocked` "waiting for a free TCP connection slot"). 실험은 다시 돌리지 못했다 — 수를 다시 계산했다: 0.57 × 2 + 0.43 × 20 = 9.74ms · 16 ÷ 9.74ms ≈ 1,643/s · (1,800 − 1,629) × 4 = 684 · 200 ÷ 1,559 − 0.1 = 28.3ms · 0.85N ÷ (N − 1) 은 N = 6 에서 102% · N = 7 에서 99% · N = 10 에서 94.4% · 1,630 의 60 ~ 70% 는 978 ~ 1,141.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:205 | 질문정답 | "SRE 22장: 과부하로 서버가 죽기 시작하면, 부하를 장애 직전 수준 아래로 조금 내려서는 회복되지 않는다." 뒤에 "— 10,000 QPS에서 건강하던 서비스가 11,000 QPS에서 무너지기 시작했다면 9,000 QPS로 줄여도 멈추지 않는다. 건강한 서버가 일부뿐이라, 줄어든 용량으로 그 부하를 받아야 하기 때문이다." 를 더함 | 정답 10 의 예(10,000 · 11,000 · 9,000 QPS)와 까닭("건강한 서버가 일부뿐")이 정리 글에 없었다. 원문: "This is because the service will be handling increased demand with reduced capacity; only a small fraction of servers will usually be healthy enough to handle requests." — <https://sre.google/sre-book/addressing-cascading-failures/> | 고침 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 고칠 것을 찾지 못했다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 23-deployment-strategies
+
+본 것: `2-summary.md` 282줄 · `1-question.md` 19줄 · `3-answer.md` 89줄.
+
+대조한 출처: Google SRE 책 1장("roughly 70% of outages are due to changes in a live system" · 세 관행) · SRE Workbook 16장("We define canarying as a partial and time-limited deployment of a change in a service and its evaluation" · "perhaps no more than a dozen" · 20% 오류를 5% 에 내면 "a 1% overall error rate" · "impact on the budget is directly proportional to the amount of traffic exposed to defects" · "canary deployment in time-space" · 두 요청의 예 · "uses twice as many resources" · "Time of day" · "make sure the canary duration at minimum spans the duration of a single work unit") · Fowler "BlueGreenDeployment"(1 March 2010) · Sato "CanaryRelease"(25 June 2014) · 쿠버네티스 문서 저장소의 `deployment.md`(25% · rounding down · rounding up · "This defaults to 600" · "Kubernetes takes no action on a stalled Deployment other than to report a status condition with `reason: ProgressDeadlineExceeded`" · "By default, 10 old ReplicaSets will be kept" · 0 이면 "cannot be undone" · "ready for at least MinReadySeconds") · nginx "Controlling nginx"("Old worker processes close listen sockets and continue to service old clients") · `ngx_http_upstream_module`("weighted round-robin" · weight "by default, 1") · SEC 명령 34-70694(앞 묶음에서 받아 둔 보관본 — ¶15 의 여덟 대 가운데 한 대 · "second technician" · ¶17 의 "4 million executions … in approximately 45 minutes" · "$460 million" · ¶26 · ¶27 의 "uninstalled the new RLP code from the seven servers … This action worsened the problem"). 실험은 다시 돌리지 못했다(nginx · 컨테이너) — 수를 맞춰 보았다: 2p(1 − p) 의 세 값 · 4 ÷ 80 = 5% · 첫 교체에서 마지막 교체까지 33.562 − 27.063 = 6.5초 · 옮겨 둔 집계 줄의 거절 비율(33 ÷ 98 · 84 ÷ 183 · 93 ÷ 227)이 관찰의 34% · 44% · 38% 와 같은 폭 안이다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:39 | 질문정답 | 그림의 카나리 단계 "5% ─(지표 비교)─> 10% → 50% → 100%" → "… 25% → 50% → 100%" | 같은 글의 「쓰이는 자료구조·알고리즘」(`카나리 5% → 25% → 50% → 100%`)과 정답 2 의 그림, 질문 3 의 세 비율(5 · 25 · 50%)이 모두 25% 다. 그림만 10% 였다 | 고침 |
+| `2-summary.md`:153 | 질문정답 | §6 첫 줄 끝에 "같은 장은 카나리와 control이 백엔드·네트워크·저장소를 함께 쓰면 카나리의 나쁜 동작이 control까지 나쁘게 만들어 둘이 같이 움직일 수 있다고도 적는다. 그래서 둘의 비교에 더해 SLO 같은 고정 기준도 함께 본다." 를 더함 | 정답 8 의 "백엔드를 공유하면 서로 영향을 줄 수 있으니 SLO 같은 고정 기준도 함께 본다"가 정리 글에 없었다. 원문: "the canary and the control may share backends, frontends, networks, data stores, and other infrastructure" · "bad behavior of the canary deployment can also negatively impact the control … both A and B can change in tandem … It is important to also use absolute measures, such as defined SLOs" — <https://sre.google/workbook/canarying-releases/> | 고침 |
+| `2-summary.md`:246 | 질문정답 | 장애 4 의 대처에 "비멱등 요청은 멱등 키를 붙여야 재시도할 수 있다([13-idempotency])." 를 더함 | 정답 9 의 "비멱등 요청은 멱등 키를 붙여 재시도한다(13)"가 정리 글에 없었다. 정답의 글을 옮긴 것이다 | 고침 |
+| `2-summary.md`:126 · :133 | 사실 | 카나리 실행의 합계는 badToken 176 인데 관찰 3 은 "카나리 구간 거절 174건"이고 "철회 뒤에는 0이다" — 나머지 2건이 어느 구간의 것인지 | 카나리 실행의 줄별 출력이 글에 없어(합계만 있다) 맞춰 볼 수 없었다. 실험 기록이라 글자를 그대로 두었다 | 확인하지 못함 |
+| `2-summary.md`:118 · :282 (24 :248 · 25 :296 도 같다) | 구조 | 실험 출력의 "전체는 scratchpad `e23/out-rolling.txt`" 와 실험 목록의 "코드 scratchpad `rel/23/…`" — 읽는 사람이 갈 수 없는 자리를 가리킨다. 가리킴을 떼거나 `practice/` 로 옮길지 | 저장소에 그 파일이 없다. 실험 목록의 꼴에 걸린 것이고 세 주제에 같은 꼴이라 고치지 않았다 | 제안 |
+
+- 문장 다듬기: 0줄.
+- 사실 · 낡음: 고칠 것을 찾지 못했다. 쿠버네티스 Deployment 문서의 기본값과 따옴표로 옮긴 문장은 오늘의 문서와 같다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 0 · 질문정답 3 · 낡음 0 · 이해 0 · 문장 0줄 · 구조 제안 1 · 확인하지 못함 1.
+
+### 24-feature-flag-lifecycle
+
+본 것: `2-summary.md` 248줄 · `1-question.md` 19줄 · `3-answer.md` 85줄.
+
+대조한 출처: Hodgson "Feature Toggles (aka Feature Flags)"("should generally not stick around much longer than a week or two, although product-centric toggles may need to remain in place for a longer period" · "typically very static" · "a lifetime of hours or weeks" · "a small number of long-lived 'Kill Switches'" · Recommendations panel · "a manually-managed Circuit Breaker" · 제거 작업을 백로그에 · "expiration dates" · "time bombs" · 플래그 수의 상한 · 테스트할 세 설정 · 개정 목록의 "08 February 2016: final part" · "09 October 2017") · OpenFeature 명세 저장소의 `01-flag-evaluation.md`(Requirement 1.4.8 MUST · 1.4.9 SHOULD · 1.4.10 "MUST NOT throw exceptions … must always return the `default value` in the event of abnormal execution" — 번호가 오늘도 같다) · LaunchDarkly Java SDK `EvaluatorBucketing.java`(`DigestUtils.sha1Hex(prefix + "." + idHash).substring(0, 15)` · `prefix = flagOrSegmentKey + "." + salt` · `0xFFFFFFFFFFFFFFFL` 로 나눔) · SEC 명령 34-70694(¶13 의 "repurposed a flag" · "remained present and callable" · ¶14 의 2003 · 2005 · ¶19 의 "Power Peg disabled" · 97통 · "did not design these types of messages to be system alerts"). 실험은 원래 코드가 저장소에 없어 다시 돌리지 못했다 — 수를 다시 계산했다: 1 − (0.8¹⁰ + 0.2¹⁰) = 89.26% · 10,000 × 0.2 × 0.2 = 400 · 2,018 의 절반쯤인 1,054 · 2³⁰.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:163 | 사실 | 평가기 예의 `} catch (RuntimeException e) {` → `} catch (Exception e) {                                 // bucket(...)이 checked 예외를 선언하므로 Exception으로 받는다` | 예가 부르는 `bucket(...)` 은 「동작·원리」 4 에서 `throws Exception` 으로 선언돼 있다. 글의 두 조각을 이어 JDK 21 로 컴파일하니 앞의 꼴은 "unreported exception Exception; must be caught or declared to be thrown" 으로 실패하고 뒤의 꼴은 컴파일되고 돈다. 주석의 "오류여도 예외를 던지지 않고 기본값을 돌려준다"와도 뒤의 꼴이 맞는다 | 고침 |
+| `2-summary.md`:110 | 질문정답 | 관찰 5 끝에 "근거는 대부분의 플래그가 서로 상호작용하지 않고, 한 릴리스에서 설정이 바뀌는 플래그가 대개 하나를 넘지 않는다는 것이다. 그리고 이 권고는 "꺼짐 = 기존 동작, 켜짐 = 새 동작" 관례(§3)를 지킬 때에만 뜻이 있다고 적는다 — 그래야 "전부 켬"이 앞으로 올 상태를 뜻한다." 를 더함 | 질문 9 의 "그 권고가 성립하려면 어떤 관례가 필요하나"의 답(정답 9 의 "전제 관례")과 "대부분의 플래그는 서로 상호작용하지 않고 …"가 정리 글에 없었다 — 관례는 §3 에 있지만 테스트 권고와 이어져 있지 않았다. 원문: "Most feature flags will not interact with each other, and most releases will not involve a change to the configuration of more than one feature flag." · "Note that this advice only makes sense if you stick to a convention of toggle semantics where existing or legacy behavior is enabled when a feature is Off and new or future behavior is enabled when a feature is On." — <https://martinfowler.com/articles/feature-toggles.html> | 고침 |
+| `2-summary.md`:74 | 이해 | "(아래 넷째 줄)" → "(이 절의 넷째 줄)" | 이 문장은 절의 둘째 줄이고 가리키는 것은 절의 넷째 줄(로컬에 받아 둔 설정으로 평가)이다. "아래 넷째"는 네 줄 아래로 읽혀 절 밖을 가리킨다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 낡음: 고칠 것을 찾지 못했다. OpenFeature 의 요구 번호와 LaunchDarkly 소스의 식은 오늘도 글과 같다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 1 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 25-high-availability-topology
+
+본 것: `2-summary.md` 296줄 · `1-question.md` 19줄 · `3-answer.md` 87줄.
+
+대조한 출처: GitHub "October 21 post-incident analysis"(Jason Warner · October 30, 2018 · 22:52 UTC · "restored in 43 seconds" · "24 hours and 11 minutes" · Raft · "The US West Coast data center and US East Coast public cloud Orchestrator nodes were able to establish a quorum" · "one of our busiest clusters had 954 writes in the affected window" · "Orchestrator's actions behaved as configured, despite our application tier being unable to support this topology change") · 쿠버네티스 문서 "Liveness, Readiness, and Startup Probes"(v1.38 — `periodSeconds` "Default to 10 seconds" · `timeoutSeconds` "Defaults to 1 second" · `successThreshold` "Defaults to 1. Must be 1 for liveness and startup Probes" · `failureThreshold` 3) · AWS EC2 사용자 안내서("Availability Zones are multiple, isolated locations within each Region") · AWS 백서의 그림 6(그림을 받아 보았다 — Hours · 10s of minutes · Minutes · Real-time)과 "Detection" 쪽("Deep health checks … Use caution with this approach so that you do not trigger false alarms because failing over when there is no need to can in itself introduce availability risks") · 같은 영역 01 의 실험 수(99.9903% · 99.8856% · 99.8953%). 실험은 다시 돌리지 못했다(컨테이너) — 출력의 시각으로 다시 계산했다: 22.637 − 21.910 = 0.73초 · 23.639 − 21.910 = 1.73초 · 25.139 − 21.910 = 3.23초 · 임계값마다의 전이(연속 실패의 수 · 성공 두 번 뒤의 복귀)가 코드의 상태 기계와 맞는다 · 프로브 기본값의 20 ~ 30초(+1초).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:151 · `3-answer.md`:67 | 사실 | "서부에 이미 30분 넘는 쓰기가 쌓이자" → "서부가 이미 40분 가까이 쓰기를 받은 뒤라" (정답 7 도 같은 낱말로) | 원문: "by this point the West Coast database cluster had ingested writes from our application tier for nearly 40 minutes" — <https://github.blog/news-insights/company-news/oct21-post-incident-analysis/> | 고침 |
+| `2-summary.md`:294 | 사실 | AWS 백서의 근거 줄에서 "Detection" 을 선택지 쪽의 절처럼 적은 것 → 그림 6 은 선택지 쪽의 주소로, "Detection" 은 같은 백서의 따로의 쪽 주소로 나눠 적음 | 깊은 헬스체크와 불필요한 페일오버의 문장은 `detection.html` 쪽에 있다. 글이 단 주소(선택지 쪽)에는 그 절이 없다 — <https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/detection.html> | 고침 |
+| `2-summary.md`:267 | 질문정답 | 장애 5 의 원인에 "승격 직후 클라이언트가 한꺼번에 다시 붙는 커넥션 재수립 폭주." 를, 대처에 "재연결에는 지터·백오프를 둔다([06-retry-backoff-jitter])." 를 더함 | 정답 10 의 원인 "커넥션 재수립 폭주"와 고칠 것 "재연결에 지터·백오프(06)"가 장애 5 에 없었다(장애 1 의 "보이는 형태"에만 낱말이 있었다). 정답의 글을 옮긴 것이다 | 고침 |
+| `2-summary.md`:185 | 이해 | "짝수 대수는 1:1 분할에서 아무도 과반이 못 된다" → "짝수 대수는 반반으로 갈리면(예: 4대가 2:2) 어느 쪽도 과반이 못 된다" | "1:1"은 한 대씩 갈린 것으로 읽힌다(두 대일 때만 맞다). 뜻은 반반으로 갈린 경우다 | 고침 |
+
+- 문장 다듬기: 0줄.
+- 낡음: 고칠 것을 찾지 못했다. 프로브의 기본값은 v1.38 문서에서도 같다.
+- 질문의 글은 고치지 않았다.
+
+갈래별 수 — 사실 2 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0줄 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 05 의 합
+
+- 읽은 줄: 1,903줄(다섯 주제 × 세 파일).
+- 고친 것: 사실 3 · 질문정답 7 · 낡음 0 · 이해 3 · 문장 1줄. 제안 1 · 확인하지 못함 1. 질문의 글(`1-question.md`)은 한 곳도 고치지 않았다. 정답의 글은 25 의 한 줄(40분)만 고쳤고 나머지는 모두 `2-summary.md` 다.
+- 검사: 검사기 테스트 335 통과 · 동기화 스크립트 테스트 35 통과(처음 한 번은 하나가 실패했고, 글을 바꾸지 않은 채 다시 돌린 네 번은 모두 통과했다 — 이 묶음이 고친 파일과 무관한 테스트다) · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다 · WARN 도 290 으로 같다) · `gen_area_readme.py --check` 통과.
+- 불변식 1: 주제마다 `git diff origin/main` 에 바뀐 제목 줄이 없고, 질문 · 정답의 수(10 · 10 · 10 · 10 · 10)와 파일 목록이 그대로다.
+
+### 다음 묶음이 알아야 할 것 (묶음 05 뒤)
+
+- 이 묶음에서도 틀린 수치는 거의 없었다(하나 — GitHub 사고의 "30분 넘는"은 원문이 "nearly 40 minutes"). 가장 많이 나온 꼴은 여전히 **정답에만 있고 정리 글에 없는 답**(다섯 주제에서 일곱 곳)이다. 특히 장애 진단 질문의 정답이 "대처"에 한 줄을 더 얹는 일이 잦다(멱등 키 · 지터 · SRE 책의 예) — 정답의 마지막 불릿을 정리 글의 그 장애 절에서 찾아 본다.
+- **글의 코드 조각 둘을 이어 컴파일해 본다**: 24 의 평가기는 다른 절의 `bucket(...)`(checked 예외 선언)을 부르는데 `RuntimeException` 만 잡아 컴파일되지 않았다. 이 PC 에는 SDKMAN 아래에 JDK 17 · 21 · 25 가 있다(`PATH` 에는 JDK 8 의 `java` 뿐이고 `javac` 는 없다) — 컨테이너 없이 되는 Java 조각은 컴파일하고 돌릴 수 있다.
+- 새로 덧붙이는 문장에 "절대" · "항상" · "반드시"를 쓰면 검사기의 WARN 이 하나 는다 — 끝낸 뒤 WARN 수도 시작할 때와 맞춰 본다.
+- 그림 속의 수(AWS 백서의 그림 6)는 그림 파일을 받아 눈으로 읽으면 확인된다. `docs.aws.amazon.com` · `martinfowler.com` · `nginx.org` · `openjdk.org` · `kubernetes.io` 는 `curl` 로 열린다. 쿠버네티스의 프로브 개념 쪽은 문서 저장소의 그 경로에 마크다운이 없어(404) 사이트의 HTML 로 읽었다.
+- 23 · 24 · 25 의 실험 목록은 저장소에 없는 자리(scratchpad)를 가리킨다 — 원래 코드가 없어 난수 실험의 수는 다시 낼 수 없다.
+
+### 다른 영역에 알릴 것 (묶음 05)
+
+- `cs/database/57-db-incidents/3-answer.md` :76: GitHub 2018-10-21 사고에서 "서부에는 이미 30분 넘게 쌓인 사용자 쓰기가 있어" — 원문은 "for nearly 40 minutes" 다(`reliability/25` 는 이번에 고쳤다).
