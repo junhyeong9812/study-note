@@ -83,7 +83,7 @@ keepalive는 **조용할 때** 확인하고, user timeout은 **보낸 게 확인
   t=0      마지막 요청
   t=350s   장비가 기록 삭제  (양 끝은 모름)
   t=1000s(예시) 다음 요청 -> 장비가 모르는 연결 -> RST 또는 drop
-  t=7200s  첫 keepalive probe  -> 이미 늦음
+  t=7200s  (그 요청이 없었다면) 첫 keepalive probe  -> 이미 늦음
 ```
 
 - 중간 장비는 "조용한 연결"을 일정 시간 뒤 잊는다.
@@ -166,7 +166,7 @@ keepalive는 **조용할 때** 확인하고, user timeout은 **보낸 게 확인
 ## 쓰이는 자료구조·알고리즘
 
 - **타이머** — 연결마다 keepalive 타이머, 재전송 타이머, persist 타이머가 있다.
-  - 리눅스는 재전송·persist(zero window probe)를 한 타이머에 용도를 바꿔 가며 걸고, keepalive는 별도 타이머(`icsk_keepalive_timer`)에 건다(`include/net/inet_connection_sock.h`). 재전송 타이머의 이름은 커널 6.18까지 `icsk_retransmit_timer`였고, 6.19부터는 `struct sock`의 `tcp_retransmit_timer`다(`include/net/sock.h`).
+  - 리눅스는 재전송·persist(zero window probe)를 한 타이머에 용도를 바꿔 가며 걸고, keepalive는 별도 타이머에 건다. 필드 이름은 커널 판에 따라 다르다. 6.18까지는 재전송이 `icsk_retransmit_timer`, keepalive가 `struct sock`의 `sk_timer`였다. 6.19부터는 재전송이 `struct sock`의 `tcp_retransmit_timer`, keepalive가 `icsk_keepalive_timer`다(`include/net/sock.h`, `include/net/inet_connection_sock.h`).
   - `ss -o`는 이 중 하나를 골라 `on`·`persist`·`keepalive` 순서의 우선순위로 보여 준다(ss(8), `net/ipv4/inet_diag.c`). 그래서 재전송 중에는 `keepalive`가 아니라 `on`이 보인다.
   - 수십만 연결의 타이머를 다루는 구조(타이머 휠, 힙)는 [data-structure/26-timer-structures](../../data-structure/26-timer-structures/2-summary.md). [힙](../../data-structure/07-heap/2-summary.md) 참고.
 - **실패 탐지기(failure detector)** — "N번 연속 무응답이면 죽은 것으로 본다"는 규칙이다. 간격 × 횟수가 **탐지 시간**, 한 번의 무응답을 사망으로 보지 않는 것이 **오탐 방지**다(MUST-29).

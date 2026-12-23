@@ -440,9 +440,9 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:76 | 사실 | "`TCP_KEEPIDLE`·`TCP_KEEPINTVL`·`TCP_KEEPCNT`는 리눅스 전용이다" → "모든 운영체제에 있는 옵션이 아니다(FreeBSD에는 같은 이름이 있다 — FreeBSD tcp(4)). tcp(7)는 이식성 있는 코드에서는 쓰지 말라고 적는다" · 근거 목록에 FreeBSD tcp(4) 한 줄 | FreeBSD tcp(4) 에 `TCP_KEEPIDLE` · `TCP_KEEPINTVL` · `TCP_KEEPCNT` 가 같은 이름으로 있다 <https://man.freebsd.org/cgi/man.cgi?query=tcp&sektion=4> · tcp(7) 의 문장은 "should not be used in code intended to be portable" 까지다 | 고침 |
-| `2-summary.md`:169 | 낡음 | 재전송 타이머의 이름 `icsk_retransmit_timer`(`include/net/inet_connection_sock.h`) → "커널 6.18까지 `icsk_retransmit_timer`였고, 6.19부터는 `struct sock`의 `tcp_retransmit_timer`다(`include/net/sock.h`)" | 태그별 `inet_connection_sock.h` 에서 `icsk_retransmit_timer` 가 나오는 줄 수 — v6.17 5 · v6.18 5 · v6.19 0 · v7.0 0. master `include/net/sock.h` 에 `struct timer_list tcp_retransmit_timer;` <https://github.com/torvalds/linux/blob/master/include/net/sock.h> | 고침 |
-| `2-summary.md`:85 ~ 86 | 이해 | 그림의 시간 줄이 t=350s → t=7200s → t=1000s 의 차례였다 → t=1000s 줄을 t=7200s 줄 앞으로 | 시간이 흐르는 차례 | 고침 |
+| `2-summary.md`:76 | 사실 | "`TCP_KEEPIDLE`·`TCP_KEEPINTVL`·`TCP_KEEPCNT`는 리눅스 전용이다" → "모든 운영체제에 있는 옵션이 아니다(FreeBSD에는 같은 이름이 있다 — FreeBSD tcp(4)). tcp(7)는 이식성 있는 코드에서는 쓰지 말라고 적는다" · 근거 목록에 FreeBSD tcp(4) 한 줄 | FreeBSD tcp(4) 에 `TCP_KEEPIDLE` · `TCP_KEEPINTVL` · `TCP_KEEPCNT` 가 같은 이름으로 있다 <https://man.freebsd.org/cgi/man.cgi?query=tcp&sektion=4> · OpenBSD tcp(4) 에는 셋이 없다 <https://man.openbsd.org/tcp.4> · tcp(7) 의 문장은 "should not be used in code intended to be portable" 까지다 | 고침 |
+| `2-summary.md`:169 | 낡음 | 재전송 타이머 `icsk_retransmit_timer` · keepalive 타이머 `icsk_keepalive_timer`(`include/net/inet_connection_sock.h`) → "6.18까지는 재전송이 `icsk_retransmit_timer`, keepalive가 `struct sock`의 `sk_timer`였다. 6.19부터는 재전송이 `struct sock`의 `tcp_retransmit_timer`, keepalive가 `icsk_keepalive_timer`다" | 태그별 `inet_connection_sock.h` 에서 `icsk_retransmit_timer` 가 나오는 줄 수 — v6.17 5 · v6.18 5 · v6.19 0 · v7.0 0. `icsk_keepalive_timer` 는 거꾸로 v6.18 에 없고 v6.19 에 있다. keepalive 를 찍는 `net/ipv4/inet_diag.c` 도 v6.18 은 `timer_pending(&sk->sk_timer)`, v6.19 는 `timer_pending(&icsk->icsk_keepalive_timer)` 다. master `include/net/sock.h` 에 `struct timer_list tcp_retransmit_timer;` <https://github.com/torvalds/linux/blob/master/include/net/sock.h> | 고침 |
+| `2-summary.md`:85 ~ 86 | 이해 | 그림의 시간 줄이 t=350s → t=7200s → t=1000s 의 차례였다 → t=1000s 줄을 t=7200s 줄 앞으로, t=7200s 줄에 "(그 요청이 없었다면)" 을 더함 | 시간이 흐르는 차례. 1000초에 데이터를 보내면 idle 시간이 거기서 끊기므로 7200초의 probe 는 그 요청이 없을 때의 일이다 | 고침 |
 
 문장 다듬기: 1줄 — "…'idle → probing → dead' 작은 상태 기계가 keepalive를 돈다" → "keepalive에는 'idle → probing → dead'라는 작은 상태 기계가 따로 돈다".
 
@@ -521,7 +521,7 @@
 
 - 앞 묶음이 남긴 "고칠 것"도 원문을 다시 열어 본다. 21 의 Cloudflare 권고는 원문에 두 문장("slightly smaller than" · "Set TCP_USER_TIMEOUT to …")이 다 있어 고치지 않았다.
 - "리눅스 전용"이라는 말은 옵션마다 본다. tcp(7) 의 문장은 "이식성 있는 코드에서는 쓰지 말라"까지이고, keepalive 세부 옵션 셋은 FreeBSD 에도 같은 이름으로 있다. `TCP_CORK` · `MSG_MORE` · `TCP_QUICKACK` 은 이번에 다른 운영체제의 문서를 열어 보지 않았다(22 는 그대로 두었다).
-- 커널 구조체의 필드 이름은 판에 따라 바뀐다(재전송 타이머가 6.19 에서 `struct sock` 으로 옮겨 갔다). 글이 필드 이름과 파일을 함께 적으면 master 와 태그를 둘 다 본다. `gh api` 로 태그별 파일을 받을 수 있다.
+- 커널 구조체의 필드 이름은 판에 따라 바뀐다(6.19 에서 재전송 타이머는 `struct sock` 으로, keepalive 타이머는 `struct inet_connection_sock` 으로 옮겨 갔다). 글이 필드 이름과 파일을 함께 적으면 master 와 태그를 둘 다 본다. `gh api` 로 태그별 파일을 받을 수 있다.
 - "아래 표" · "아래 4번" 같은 가리킴말이 이 영역에서 계속 나온다(22 · 26). 가리키는 것이 정말 그 방향에 있는지, 번호가 둘 이상의 절에 있는지 본다.
 - 질문이 "MUST/MAY" 처럼 갈래를 이름으로 묻는데 정리 글에 한쪽만 있는 꼴이 나왔다(26 의 질문 5). 질문의 괄호 안 낱말을 정리 글에서 하나씩 찾아본다.
 - 받아 둔 원문에 packagecloud 두 글 · 커널 문서 `napi` · `scaling` · `driver` · `kapi` · gRPC keepalive · AWS NLB · Node `net` · `http`(v26.15.1) · libuv `stream.c` · `tcp.c` · iproute2 `ipaddress.c` 가 더해졌다.
