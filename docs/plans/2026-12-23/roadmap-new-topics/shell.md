@@ -235,3 +235,52 @@
 ### 출처 대조
 
 다른 워커가 2026-12-23 에 정리 글 · 정답 글 · 단계 학습의 사실을 불릿과 표의 줄로 세어 약 280줄(글끼리 되풀이된 것 포함) 대조했다. POSIX.1-2024 의 XCU 2장 · `sort`, Issue 7 의 XCU 2장, Bash Reference Manual(5.3)은 원문을 새로 받았고 이 PC의 `man bash` · `man dash` · `man ssh` 를 다시 읽었다. 정리 글과 정답 글의 영문 인용 서른은 원문과 글자가 같았다. 글에 실린 스크립트 아홉(`e1` ~ `e9`)은 글에서 뽑아 bash · dash · `bash --posix` 로 다시 돌려 출력이 같음을 보았고, 이름만 적은 실험과 바꾼 질문의 답은 같은 내용의 명령을 새로 써서 확인했다. 정리 글에서 고친 것은 다섯이다. (1) `exec > log.txt 2>&1` 을 되돌리는 꼴이 1번만 되돌려 표준 오류가 계속 파일로 갔다 — 1번과 2번을 둘 다 남겨 두고 되돌리는 꼴로 바꾸고 세 셸로 돌려 보았다. (2) here-document 의 큰따옴표가 특별하지 않다는 문장에 표준이 함께 적은 예외(`$(…)` · 역따옴표 · `${…}` 의 안)가 빠져 더했다. (3) "읽는 쪽이 먼저 끝나면 쓰는 쪽은 SIGPIPE 로 끝난다"를 계속 쓸 때로 좁혔다(`echo a | true` 가 0 으로 끝날 수 있다). (4) 반복문의 남은 줄을 다 가져가는 것은 표준 입력을 끝까지 읽는 명령으로 좁혔다(한 줄만 읽는 `read` 는 한 줄만 가져간다). (5) 표준 오류를 "늘" `2>` 로 돌린다는 문장에 bash 의 `&>` 를 예외로 적었다. 단계 학습에서는 셋째 칸이 남긴 걸음을 미리 주던 둘째 칸 힌트 셋(Q3 · Q7 · Q9)을 고쳤다. 질문과 정답은 고치지 않았다. 남은 약한 곳 — 리디렉션 실패의 1 · 2 와 `/dev/fd/63` 은 실행 결과에 기댄다. bash 5.3 과 다른 셸은 돌리지 않았다.
+
+## 05-variables-arrays-and-parameter-expansion — 변수 · 배열 · 매개변수 확장 (2026-12-23)
+
+### 범위
+
+- 변수에 값을 넣고 고쳐 꺼내는 문법: 대입의 꼴과 세 상태(없음 · 빈 값 · 값 있음) · `readonly` 대입 뒤의 진행 · `${name}` 의 이름 끝 · 기본값 네 꼴과 콜론 · 길이와 앞뒤 떼기(`#` · `##` · `%` · `%%`) · bash 가 더한 꼴(부분 문자열 · 바꾸기 · 대소문자) · bash 의 배열(번호 · 연관 · 구멍) · 배열 없는 `sh` 에서의 위치 매개변수 목록.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 README 의 주제 목록에 05번 줄을 더했다.
+- 06 · 07번 주제는 아직 쓰이지 않았다(이 글은 "06번 주제 · 07번 주제"라고 글로만 가리키고 링크는 걸지 않았다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `issue/` 에서 `${…:-` · `${…%` · `declare -a` · `declare -A` · `mapfile` · 매개변수 확장 · 연관 배열 · `[@]}` 를 찾았다. 셸 갈래 밖에서 걸린 글은 다른 언어의 `${` (JS · Rust)이거나 명령 예 한 줄이었고, 이 문법을 설명한 글은 없었다.
+- 같은 갈래 02번이 이미 다룬 것은 다시 쓰지 않고 가리켰다: 꺼낸 값의 낱말 나누기 · 대입의 오른쪽을 나누지 않는 규칙 · `"$@"` 와 `"$*"` · 값 속의 따옴표가 글자로 남는 까닭(02번 (6)절의 `opt` 예를 받아 배열로 푸는 데까지만 썼다).
+- 01번이 쓴 `PATH="${X:+$X:}$PATH"` 는 (3)절에서 한 줄로 받았다.
+- `local` · `export` · 명령 앞 대입의 범위는 06번, `set -u` 는 07번, `sh` 와 bash 가운데 무엇을 고를지는 10번의 몫이라 한 줄씩만 두었다.
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- POSIX.1-2024(Issue 8) XCU 2장 — 2.5 Parameters and Variables(set · null · unset) · 2.5.1 Positional Parameters(`${10}` · 함수에서의 바뀜) · 2.5.3 Shell Variables · 2.6.2 Parameter Expansion(가장 긴 이름 · 네 꼴과 콜론의 표 · word 를 필요할 때만 확장 · 길이 · 떼기 넷 · 패턴의 인용) · 2.8.1 Consequences of Shell Errors(변수 대입 오류) · 2.9.1.1 · 2.9.1.2 Variable Assignments · 2.15 의 `export`(배열을 확장으로 말한 APPLICATION USAGE) · `readonly` · `unset`. <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
+- 같은 표준 XBD 3.216 Name. <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap03.html>
+- 이 PC의 `man bash`(GNU Bash 5.2) — PARAMETERS(대입 · `+=`) · Arrays · Parameter Expansion(부분 문자열 · 바꾸기 · 대소문자 · `${!name}` · `@Q`) · ARITHMETIC EVALUATION(없는 변수는 0) · BUGS(배열은 export 되지 않는다). 글의 bash 인용은 모두 여기서 글자 대조했다.
+- Bash Reference Manual(Edition 5.3 · 2025-05-18) — Bash POSIX Mode 의 변수 대입 오류 줄. <https://www.gnu.org/software/bash/manual/bash.html>
+- 이 PC의 `man dash`(0.5.12) — Parameter Expansion(표준의 꼴만 있고 배열이 없음).
+- 받아 두었으나 글의 근거로 쓰지 않은 것: POSIX `read` · `unset` 유틸리티 쪽 · POSIX.1-2017 의 2장.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: bash 5.2.21(1)-release · dash 0.5.12-6ubuntu5 · Ubuntu 24.04.5 LTS · `LC_ALL=C`. 스크립트마다 bash · dash · `bash --posix` 세 가지로 돌렸다.
+- 돌린 것: 대입과 세 상태(`e1`) · `readonly`(`e1b`) · 이름의 끝(`e2`) · 기본값 네 꼴(`e3`) · 앞뒤 떼기(`e4`) · 길이와 로캘(`e4b`) · bash 의 꼴(`e5`) · 배열(`e6`) · 구멍과 연관 배열(`e7`) · 위치 매개변수 목록(`e8` · `e8b`) · 틀리는 자리(`v-pitfalls`) · `mapfile` · 간접 확장 · `@Q` · export 한 배열 · `+=`(`v-more`) · 명령 앞의 대입(`v-prefix`) · 단계 학습의 바꾼 질문에 적은 답 여덟(`v-study` · `v-study-bash`).
+- 글의 출력은 틀 파일의 자리표를 실행 결과로 채워 만들었다(손으로 옮기지 않았다). 예외는 정답 3번의 dash 출력 두 줄이다 — 같은 실행의 마지막 두 줄을 옮겨 적었다.
+- 돌리지 않은 것: bash 5.2 밖의 판(5.3 · 4.x · macOS 의 3.2) · zsh · ksh · busybox sh · `set -u` 아래의 빈 배열 · `nameref`(`declare -n`).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 넣으면 좋은 한 줄이다.
+
+- `languages/shell/syntax/02-quoting-and-expansion-order/2-summary.md` (6)절의 "bash 의 배열(05번 주제)" 과 들머리의 "05번 주제로" — 글자만 있고 링크가 없다. `../05-variables-arrays-and-parameter-expansion/2-summary.md` 로 건다.
+- `languages/shell/syntax/01-command-lookup-path-and-builtins/2-summary.md` 의 "이 꼴은 05번 주제의 매개변수 확장" — 같은 링크.
+- `issue/shell/quoting-expansion-layers/2-summary.md` 의 "인자는 인라인/배열" 방안 줄 — 배열로 인자를 넘기는 문법은 이 주제 (6)절.
+
+### 확인하지 못한 것
+
+- 연관 배열과 `${x^^}` 가 bash 의 어느 판에서 들어왔는지는 적지 않았다. bash 의 NEWS 를 받으려 했으나 저장소 주소가 다른 곳으로 넘겨져 원문을 열지 못했다.
+- "연관 배열의 열쇠가 나오는 차례를 매뉴얼이 정하지 않는다"는 `man bash` 의 Arrays 절에서 그런 문장을 찾지 못했다는 뜻이다. 소스는 보지 않았다.
+- dash 가 UTF-8 로캘에서도 `${#k}` 에 6 을 낸 것은 실행 결과다. 매뉴얼에서 까닭을 확인하지 않았다.
+- `readonly` 대입 뒤에 bash 기본 모드가 계속 도는 것은 5.2.21 에서 본 것이다. 웹 매뉴얼(5.3)의 POSIX 모드 목록에 "대입 뒤에 명령 이름이 없으면 끝난다"는 줄이 있어 5.3 의 기본 모드도 같다고 읽었지만 5.3 을 돌려 보지는 않았다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0 — 절 이름이 정리 글의 제목과 같은지도 이 함수가 본다) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 영문 인용 열아홉과 받은 원문의 글자 대조(매뉴얼의 줄 나눔 붙임표는 이어 붙여 대조)는 따로 대조했다.
