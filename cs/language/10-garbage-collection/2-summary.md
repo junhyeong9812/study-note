@@ -11,7 +11,7 @@
    └─ 지운 뒤 빈칸이 흩어지면 → 큰 객체를 못 넣는다 (단편화)
 ```
 
-- 이 노트는 세 질문에 대한 답을 차례로 본다: 무엇을 지우나(mark-sweep), 빈칸을 어떻게 모으나(복사·압축), 어떻게 덜 훑나(세대), 어떻게 덜 멈추나(동시 GC).
+- 이 노트는 네 질문에 대한 답을 차례로 본다: 무엇을 지우나(mark-sweep), 빈칸을 어떻게 모으나(복사·압축), 어떻게 덜 훑나(세대), 어떻게 덜 멈추나(동시 GC).
   - *STW(stop-the-world) 일시정지*: 수집기가 앱 스레드를 모두 세우고 일하는 구간. 이 동안 요청 처리가 멈춘다.
 
 쉬운 예: 사무실 대청소다.
@@ -84,7 +84,7 @@ WeakSet에만 담긴 b   : 회수됨
 - *복사 수집*: 산 객체만 다른 공간으로 옮기고 원래 공간을 통째로 비운다. 비용은 **산 객체 양**에 비례하고, 공간은 두 배 든다.
 - *압축(compaction)*: 같은 공간 안에서 산 객체를 한쪽으로 민다. 공간은 그대로, 대신 참조를 전부 고쳐야 한다.
 - 옮긴 뒤 빈칸이 하나로 이어지므로 할당이 "포인터 하나 더하기"가 된다. JVM의 TLAB 할당이 이 모양이다([os/11 §2 자바](../../os/11-heap-allocation/2-summary.md), [12](../12-object-layout-and-allocation-reduction/2-summary.md)).
-- 객체가 움직이므로 옛 주소를 가리키는 모든 참조를 새 주소로 고쳐야 한다. 앱을 멈추고 하면 쉽고, 동시에 하려면 장벽(barrier)이 필요하다(5절).
+- 객체가 움직이므로 옛 주소를 가리키는 모든 참조를 새 주소로 고쳐야 한다. 앱을 멈추고 하면 쉽고, 동시에 하려면 장벽(barrier)이 필요하다(4절).
 
 ### 3. 세대 — 금방 죽는 것만 자주 치운다
 
@@ -120,7 +120,7 @@ WeakSet에만 담긴 b   : 회수됨
 - 위 두 조건이 함께 일어나면 산 객체를 잃는다. 동시 수집기는 둘 중 하나를 장벽으로 막는다.
   - G1: *SATB*(snapshot-at-the-beginning). 마킹 시작 시점에 살아 있던 객체는 마킹 끝까지 산 것으로 본다(G1 문서). 그러려면 마킹 중 참조를 덮어쓸 때 옛 값을 수집기에 알려야 한다. OpenJDK jdk21u `g1BarrierSet.inline.hpp`의 `write_ref_field_pre`가 새 값을 쓰기 **전에** 필드의 옛 값을 SATB 큐에 넣는다(`g1BarrierSet.hpp` 주석: "objects that may have been disconnected from the pre-marking object graph"). "회색 → 흰 간선 제거"를 막는 쪽이다.
   - ZGC: *colored pointer*(참조 안에 상태 비트) + *load barrier*(참조를 읽을 때 끼워 넣는 코드). 세대형 ZGC는 store barrier도 쓴다(JEP 439 "Description").
-- 대가: 장벽 코드가 앱 스레드 경로에 들어간다. 그리고 수집기 스레드가 앱과 CPU를 나눠 쓴다. CPU를 2개로 제한한 컨테이너에서는 이 경쟁이 앱 지연으로 보인다(실험 1의 ZGC).
+- 대가: 장벽 코드가 앱 스레드 경로에 들어간다. 그리고 수집기 스레드가 앱과 CPU를 나눠 쓴다. CPU를 2개로 제한한 컨테이너에서는 이 경쟁이 앱 지연으로 보일 수 있다(실험 1의 ZGC — 거기서도 해석으로 적었다).
 
 ### 5. HotSpot 수집기 지도 (JDK 21)
 
@@ -132,7 +132,7 @@ WeakSet에만 담긴 b   : 회수됨
 | ZGC | `-XX:+UseZGC`(+`-XX:+ZGenerational`로 세대형) | 동시 | 동시 | `java` 문서 "max pause times of a few milliseconds" |
 
 - 기본 수집기는 기계에 따라 다르다. CPU 2개 이상·메모리 1792MB 이상이면 G1, 아니면 Serial(Oracle GC 튜닝 가이드 2장, OpenJDK `os::is_server_class_machine`). 컨테이너에서 이 경계가 실제로 갈리는 모습은 [11](../11-gc-tuning-and-gc-logs/2-summary.md) 실험 1.
-- JDK 21의 ZGC는 `-XX:+UseZGC`만 주면 비세대형이고, 세대형은 `-XX:+ZGenerational`을 더한다(JEP 439, Release 21). 이후 버전에서 기본값이 바뀌었다(JEP 474).
+- JDK 21의 ZGC는 `-XX:+UseZGC`만 주면 비세대형이고, 세대형은 `-XX:+ZGenerational`을 더한다(JEP 439, Release 21). 이후 버전에서 기본값이 바뀌었다: JDK 23부터 세대형이 기본이고(JEP 474), JDK 24에서 비세대형이 없어져 `ZGenerational` 옵션은 무시된다(JEP 490 — JDK 25.0.1은 "Ignoring option ZGenerational; support was removed in 24.0" 경고를 낸다).
 - G1 세부(영역·humongous·evacuation failure)와 튜닝은 [11](../11-gc-tuning-and-gc-logs/2-summary.md).
 
 ### 실험 1: 같은 부하, 네 수집기 (Java 21)
@@ -153,7 +153,7 @@ if ((allocated & 0xFFFF) < 300) live[r.nextInt(live.length)] = new byte[1024];
 | G1 | 5.4~6.4s | 3.4~7.5ms | 30.7~39.5ms | 72~122ms | 814~1,044ms (59~65회) | 69~111ms | 2~3 |
 | ZGC(세대형) | 4.7~5.4s | 0.24~0.74ms | 3.2~13.9ms | 11.9~30.1ms | 7.2~9.1ms (256~307회, 별도 2회 `gc+phases`) | 0.063~0.145ms | 0 |
 
-- 로그 한 줄 읽기: `GC(15) Pause Young (Normal) (G1 Evacuation Pause) 474M->231M(512M) 16.929ms` = 15번째 수집, 젊은 세대 STW, 힙 사용 474MB → 231MB(전체 512MB), 16.9ms 멈춤.
+- 로그 한 줄 읽기: `GC(15) Pause Young (Normal) (G1 Evacuation Pause) 474M->231M(512M) 16.929ms` = 번호 15인 수집(번호는 0부터 매기므로 16번째), 젊은 세대 STW, 힙 사용 474MB → 231MB(전체 512MB), 16.9ms 멈춤.
 - STW 최대는 Serial·Parallel이 가장 길다. 시작 직후 200MB 살아 있는 데이터를 처음 옮기는 Young GC(Serial 128~157ms·Parallel 108~190ms)와 Full GC에서 나왔다. 같은 설정에서도 회차마다 최대값이 2배 가까이 달라졌다 — 테일 레이턴시는 여러 번 돌려 범위로 본다.
 - G1은 이 부하에서 `Evacuation Failure`(8~11회)와 `Pause Full (G1 Compaction Pause)`를 겪었다. 힙 512MB에 산 데이터 200MB + 큰 Young이 겹친 결과다. 원인과 처방은 [11](../11-gc-tuning-and-gc-logs/2-summary.md) 실험 2.
 - ZGC의 STW는 모두 0.15ms 이하였다(`Pause Mark Start`·`Pause Mark End`·`Pause Relocate Start`, 2회 중 최대 0.063ms·0.145ms). 그런데 앱 지연 최대는 12~30ms였다. STW가 아니라 CPU 2개를 수집기 스레드와 나눠 쓴 결과일 가능성이 있다는 해석이다. 이 실험은 CPU 사용을 따로 재지 않았고, 재실행 때의 높은 호스트 부하로 인한 스케줄링 지연도 배제하지 못한다(로그에 `Allocation Stall`은 없었다).
@@ -211,14 +211,14 @@ jstat -gcutil <pid> 1000
 - **현상**: 평소 지연은 정상인데 몇 초~몇 분 간격으로 p99가 수백 ms로 튄다. 가끔 liveness 프로브가 실패해 파드가 재시작된다.
 - **보이는 형태**: GC 로그의 `Pause Young`/`Pause Full` 시각이 지연 스파이크와 겹친다. 실험 1에서 같은 부하에 Serial의 앱 지연 최대 149~201ms, ZGC 12~30ms.
 - **원인**: STW 동안 모든 요청 스레드가 멈춘다. 멈춤 길이는 옮겨야 할 산 데이터 양과 수집 방식에 달렸다.
-- **대처**: 프로브 타임아웃을 관측된 최대 STW보다 넉넉히 잡는다. 수집기를 지연형(G1 → ZGC)으로 바꾸거나, 힙·Young 크기를 조정한다([11](../11-gc-tuning-and-gc-logs/2-summary.md)). 할당률을 줄이면 Young GC 횟수 자체가 준다([12](../12-object-layout-and-allocation-reduction/2-summary.md)).
+- **대처**: 프로브 타임아웃을 관측된 최대 STW보다 넉넉히 잡는다. 수집기를 지연형(멈춤 시간을 줄이는 데 맞춘 수집기 — G1 → ZGC)으로 바꾸거나, 힙·Young 크기를 조정한다([11](../11-gc-tuning-and-gc-logs/2-summary.md)). 할당률을 줄이면 Young GC 횟수 자체가 준다([12](../12-object-layout-and-allocation-reduction/2-summary.md)).
 
 ### 2. ⚠ `OutOfMemoryError: GC overhead limit exceeded`
 
 - **현상**: 서비스가 몇십 초 동안 거의 응답하지 않다가 OOM으로 죽는다.
 - **보이는 형태**: 실험 2 — Parallel에서 `Pause Full (Ergonomics) 61M->61M(63M) 288ms`가 연달아 찍히고, 28초 중 27초가 STW였다.
 - **원인**: 산 데이터가 힙을 거의 채워 매 수집이 거의 못 회수한다. Parallel은 GC 시간이 98%를 넘고 회수가 2% 미만이면 이 OOM을 던진다(`java` 문서 `-XX:+UseGCOverheadLimit`, 두 수치의 플래그 `GCTimeLimit`=98·`GCHeapFreeLimit`=2는 `gc_globals.hpp`·`PrintFlagsFinal`).
-- **대처**: Oracle 문제 해결 가이드(JDK 21)는 이 에러의 전형적 원인을 "산 데이터가 힙에 겨우 들어가 여유가 없다"로 보고 힙 증설을 대처로 든다. 누수 없이 힙이 작아도 난다. 그래서 먼저 Full GC 뒤 바닥선이 시간이 지나며 오르는지(누수) 평평한지(힙 부족)를 가르고, 오르면 힙 덤프로 붙잡는 쪽을 찾는다([reliability/37](../../reliability/37-memory-leak-and-heap-analysis/2-summary.md)). `-XX:-UseGCOverheadLimit`로 끄면 죽는 시점만 늦어진다.
+- **대처**: Oracle 문제 해결 가이드(JDK 21)는 이 에러의 전형적 원인을 "산 데이터가 힙에 겨우 들어가 여유가 없다"로 보고 힙 증설을 대처로 든다. 누수 없이 힙이 작아도 난다. 그래서 먼저 Full GC 뒤 바닥선이 시간이 지나며 오르는지(누수) 그대로인지(힙 부족)를 가르고, 오르면 힙 덤프로 붙잡는 쪽을 찾는다([reliability/37](../../reliability/37-memory-leak-and-heap-analysis/2-summary.md)). `-XX:-UseGCOverheadLimit`로 끄면 죽는 시점만 늦어진다.
 
 ### 실험 2: static 컬렉션 누수 → 수집기마다 다른 OOM (Java 21)
 
@@ -270,7 +270,7 @@ for (;; i++) {
 - 세대 가설 덕에 젊은 영역만 자주 수집해도 대부분의 공간을 되찾는다. 대가는 Old → Young 참조를 기록하는 카드 테이블과 쓰기 장벽이다.
 - 동시 GC는 앱이 도는 중에 참조가 바뀌어 산 객체를 놓치지 않도록 장벽(SATB·load barrier)을 쓴다. 대신 앱 경로와 CPU에 비용이 흩어진다.
 - 같은 부하에서도 수집기마다 멈춤의 분포가 다르다. 평균이 아니라 p99·최대와 GC 로그를 나란히 본다.
-- `GC overhead limit exceeded`와 Full GC 반복은 "산 데이터가 힙을 거의 채웠다"는 신호다. 그것이 누수(계속 는다)인지 힙 부족(평평하다)인지는 Full GC 뒤 바닥선 추세로 가른다.
+- `GC overhead limit exceeded`와 Full GC 반복은 "산 데이터가 힙을 거의 채웠다"는 신호다. 그것이 누수(계속 는다)인지 힙 부족(그대로다)인지는 Full GC 뒤 바닥선 추세로 가른다.
 
 ## 관련 주제·근거
 
