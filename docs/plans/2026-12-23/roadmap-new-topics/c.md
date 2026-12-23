@@ -127,3 +127,73 @@
 ### 출처 대조 (2026-12-23)
 
 정리 글의 불릿 56 · 핵심 문장과 물음 9 · 표의 줄 25 · 출력 블록 9(합 99 항목)를 새로 받은 원문(N3220 · GCC 13.3 문서 셋 · Clang 18.1 사용자 설명서와 진단 목록 · Clang 20.1 릴리스 노트와 TypeSanitizer 문서 · 리눅스 커널 최상위 `Makefile`)과 다시 돌린 실험(`s55a` ~ `s55g` 전부)에 맞춰 보았다. 영문 인용과 실험의 값 · 경고 수 · 기계어는 글과 같았다. 고친 것은 열넷이다. 정리 글 여덟 — 금지되는 읽기를 「저장한 타입과 다른 타입」이라고 넓게 적은 것을 목록 밖의 타입으로 좁힘 · GCC 문서가 수준 3 도 여러 문장에 걸친 꼴을 본다고 적는 것과 이 판의 관찰을 갈라 적음 · `unsigned char *` 를 캐스트하는 꼴은 수준 1 에서도 0건이라는 것을 더함 · clang 의 0건은 그 플래그가 clang 에서 아무 효과가 없기 때문이라는 문서의 문장을 더함 · 「표준」 줄의 근거에 타입 절과 호환 타입 절을 더함 · 정렬 위반을 가리킨 05번의 절 번호((3) → (4)) · 지역 변수에 받아 두는 루프와 「문법 — 형태」의 규칙 안 조각 셋을 돌린 결과로 바꿈 · 공통 앞부분에서 23번 (5)절을 가리킴. 질문 글 하나(7번의 「나머지 둘은 무엇에 기대고 있나」는 `plain` 에 답이 없는 물음이라 바꿈), 정답 글 셋(8번의 clang · 10번의 경고 설명이 이 코드의 꼴에서는 틀렸던 것 · 10번의 최적화 수준을 gcc 로 좁힘), 단계 학습 둘(Q5 셋째 힌트가 남은 걸음의 답을 수로 알려 준 것 · Q10 의 요소). 앞의 「돌리지 않은 것」 가운데 지역 변수의 효과와 형태 조각 셋, `packet_length` 의 경고 수(gcc `-O2` 세 수준 모두 0건)는 이 대조에서 돌렸다. 남은 약한 곳: TypeSanitizer 는 문서의 예뿐이고, union 의 공통 앞부분 문단과 멤버 주소로 한 접근의 관계는 여전히 가르지 못했다. 목록 문장의 「underlying type」(열거형에 걸리는 부분)은 글에서 풀지 않았다. 「목록의 55번 주제」라고 적어 링크를 걸 수 있는 기존 글이 앞의 목록 밖에도 있다 — `languages/c/syntax` 의 14 · 19 · 22 · 24 · 31번 정리 글.
+
+## 56-spatial-violations-out-of-bounds-and-null — 공간 위반 — 범위 밖 접근과 널 역참조 (2026-12-23)
+
+### 범위
+
+- 범위 밖 읽기가 죽는 경계(정적 배열 · 힙 · 스택에서 인덱스를 바꿔 가며 — 페이지 단위), 범위 밖 쓰기가 남기는 것(구조체 안의 이웃 멤버 · 힙 덩어리의 크기 칸 · 스택 보호 — 쓴 줄과 멈춘 줄), 오프바이원을 만드는 반복 조건 넷(`<=` · 널 문자 한 칸 · 부호 없는 `>= 0` · 빈 배열의 `count - 1`), 범위 밖 접근이 없다는 컴파일러의 가정(항상 참이 된 검색), 널 역참조의 실패 계급(닿는 주소는 0 + 오프셋 · `SIGSEGV` · `mmap_min_addr` · 처리기에서 돌아오면 UB · 널 + 큰 인덱스가 값을 돌려주는 것), 경계를 지키는 꼴(양쪽 검사 · `size_t` 로 받기 · `i-- > 0` · 1 에서 시작하는 이웃 비교), 도구가 놓치는 것(경고 · UBSan `bounds` · ASan 의 레드존).
+- 파일: `1-question.md`(10문항 — 소스는 질문마다 그 몸 안에) · `2-summary.md`(428줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합 · 새 질문 없음) · `metadata.md`.
+
+### 꼴에서 정한 것
+
+- 54 · 55번과 같은 꼴을 따랐다(제목 `# c/syntax/56 — …` · `## 질문` 아래 번호 한 줄 · 정리 글 300 ~ 450줄 · 별표는 핵심 줄에만).
+- 영역 목록(`languages/c/syntax/README.md`)에는 56번 줄이 이미 있었다. 줄을 더하지 않고 제목에 폴더 링크만 걸었다. 폴더 이름과 글의 제목은 작업 목록의 것(「범위 밖과 null」)을, 목록 줄의 제목(「배열 밖 접근·널 역참조」)은 있던 그대로 두었다.
+- 목록의 선수 칸은 「15, 16」이다. 작업 목록이 적은 선수(03 · 15 · 33 · 37)와 다르다 — 글은 15 · 16 을 선행으로 적고 03 · 37 은 본문과 관련 자료에서 가리켰다. 33 은 이 편과 닿는 데가 없어 가리키지 않았다.
+- 실패 계급의 무게(왜 정합성 도메인에서 최악인가)는 목록의 「겹침」 칸대로 `languages/c-cpp-csharp.md` 에 두고 관련 자료에서 가리키기만 했다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `languages/` · `cs/` · `playground/` 에서 「56번」 · 끝 한 칸 뒤 · 오프바이원 · 널 역참조 · `delete-null-pointer` · `fsanitize=address` 를 찾았다. 이 편을 「정본」으로 가리키며 넘긴 글이 `languages/c/syntax` 에 아홉 편 있었다(01 · 15 · 16 · 17 · 18 · 19 · 20 · 26 · 37).
+- `15-pointer-arithmetic-and-indexing` (3) · (5)절 — 끝 한 칸 뒤가 합법이라는 것, `*end` 를 읽은 실행과 ASan · UBSan 의 보고 전문, 배열 밖 포인터를 만드는 것부터 UB 라는 것. 다시 싣지 않고 들머리와 (1)절에서 가리켰다. 그 글이 넘긴 「왜 죽지 않을 수 있나」를 (1)절이 맡았다.
+- `19-void-pointer-null-pointer-and-null` (9)절 — 상수 널의 역참조를 두 컴파일러 × 세 최적화 수준으로, clang 이 읽기를 지운 어셈블리, UBSan · ASan 의 보고. 다시 돌리지 않았다. 그 글이 넘긴 「왜 죽었나 · 영 페이지 · 신호 · 복구 가능성」을 (5)절이 맡았고, 널을 실행 중에 정해지게 써서 컴파일러의 삭제와 겹치지 않게 했다.
+- `cs/language/20-undefined-behavior-and-memory-safety` — 메모리 안전의 네 축, 널 검사의 삭제(`-fdelete-null-pointer-checks` · 리눅스 커널의 플래그), 등호 끝 검사(Cloudbleed 모양)와 풀 안의 넘침을 ASan 이 못 본 실험, 부록 L. 추론의 설명과 포인터 끝 검사는 그 글을 정본으로 가리켰다. 이 편 (4)절은 그 글에 없는 것(범위 밖 **읽기** 가 루프를 접게 하는 예)만 실었다.
+- `cs/security/24-memory-safety-exploits` — 스택 넘침과 감시 값 · ASLR · NX · Heartbleed 모양. (2)절의 스택 줄은 한 줄만 두고 가리켰다.
+- `49-string-functions-and-pitfalls` (1) ~ (3)절 — 문자열 함수의 경계 격자와 gcc `-O2` 가 멈추는 까닭. (3)절의 `b` 에서 가리키기만 했다.
+- `16` (길이를 잃는 까닭) · `37` (곱이 넘친 `malloc`) · `26` (끝의 배열) · `20` (널 없는 배열) 은 관련 자료와 「더 들어가면」에서 가리켰다.
+
+### 연 출처
+
+모두 2026-12-23 에 원문을 받아 읽었다.
+
+- C23 대응 공개 초안 N3220 — 6.5.7 의 포인터 덧셈 문단(같은 배열 · 끝 한 칸 뒤 · 역참조 금지) · 단항 `*` 문단과 「invalid values」 각주 · 용어 3.5.3(UB 의 정의와 주석 1) · 부록 J.2 의 범위 밖 첨자 항목 · 6.3.2.3 의 널 포인터 문단 · 7.14.1.1 의 처리기 반환 문장. <https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf>
+- GCC 13.3 문서 — Optimize Options(`-faggressive-loop-optimizations` 의 가정과 「enabled by default」 · `-fdelete-null-pointer-checks`) · Warning Options(`-Warray-bounds` 와 수준 · `-Waggressive-loop-optimizations`) · Instrumentation Options(`-fstack-protector` 계열 · `-fsanitize=bounds` · `bounds-strict`). <https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/>
+- Clang 18.1 — UndefinedBehaviorSanitizer(`-fsanitize=bounds` 의 「statically determined」) · AddressSanitizer(잡는 것의 목록). <https://releases.llvm.org/18.1.0/tools/clang/docs/>
+- AddressSanitizer 의 알고리즘 설명(google/sanitizers 위키 — red zone 을 접근 금지로 표시 · 접근 앞의 검사 · 스택의 red zone 예). <https://github.com/google/sanitizers/wiki/AddressSanitizerAlgorithm>
+- glibc 2.39 `malloc/malloc.c`(태그 `glibc-2.39`) — 할당된 덩어리의 배치 주석 · `#define PREV_INUSE 0x1` · 「double free or corruption (out)」을 찍는 검사의 조건. <https://sourceware.org/git/?p=glibc.git;a=blob;f=malloc/malloc.c;hb=glibc-2.39>
+- 리눅스 커널 문서 `Documentation/admin-guide/sysctl/vm.rst`(master) 의 `mmap_min_addr` 절 · 최상위 `Makefile` 의 `-fno-delete-null-pointer-checks` 줄(글에는 쓰지 않았다 — `cs/language/20` 이 이미 적는다). <https://docs.kernel.org/admin-guide/sysctl/vm.html>
+- `signal(7)`(man7.org) — `SIGSEGV` 의 번호와 기본 동작(Core) · 하드웨어 예외로 오는 신호. <https://man7.org/linux/man-pages/man7/signal.7.html>
+- POSIX.1-2024 「Signal Concepts」 — `kill()` 류로 만들어진 것이 아닌 `SIGSEGV` 의 처리기에서 정상적으로 돌아온 뒤의 동작은 정의되지 않는다는 문장. <https://pubs.opengroup.org/onlinepubs/9799919799/functions/V2_chap02.html>
+- Bash 설명서 — 신호 N 으로 끝난 명령의 종료 상태 128+N. <https://www.gnu.org/software/bash/manual/bash.html>
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: gcc 13.3.0(Ubuntu 13.3.0-6ubuntu2~24.04.2) · clang 18.1.3 · glibc 2.39 · x86-64 리눅스(커널 7.0) · 페이지 4096바이트 · `mmap_min_addr` 65536 · `LC_ALL=C` · 기본 `-std=c17 -Wall -Wextra -pedantic`.
+- 돌린 것: 자리 셋 × 인덱스(`s56a` — gcc `-O0` · `-O2` · clang `-O0`, 죽기 시작하는 인덱스를 `nm` 의 주소와 `/proc/self/maps` 로 셈과 맞춤) · 넘겨 쓴 바이트 수(`s56b` — 네 빌드) · 반복 조건 넷(`s56c` — 네 빌드와 경고의 수) · 항상 참이 된 검색(`s56d` — 여섯 빌드 · `objdump` · `-fno-aggressive-loop-optimizations`) · 널(`s56e` — 네 빌드, 처리기 유무, `mmap` 둘) · 검사 함수 셋과 두 루프(`s56f` — 네 빌드) · 도구 격자(앞의 파일들을 gcc 의 UBSan · ASan 빌드로) · 질문 10번의 함수(`s56h` — 일반 · ASan · UBSan)와 고친 판(ASan + UBSan). 표의 칸마다 두 번 이상 돌렸다.
+- 출력에서 바꾼 것: 표는 인자마다의 출력과 종료 코드를 한 줄씩 모은 요약이다. 실행마다 달라지는 값은 `(실행마다 다른 값)` 으로 적었다. sanitizer 의 보고는 종류를 말하는 낱말만 옮겼다(주소 · 스택 추적은 싣지 않았다).
+- 돌리지 않은 것: `SIGSEGV` 처리기에서 실제로 돌아오는 것 · `sessions` 가 널일 때의 `rename_session` · Valgrind(이 PC 에 없다) · `-fsanitize=bounds-strict` · `-fstrict-flex-arrays` · 32비트 대상 · 다른 할당기 · 주소 0 이 매핑된 환경 · 단계 학습 「바꾼 질문」의 답(셈과 규칙으로만 적었다) · 정리 글 「문법 — 형태」의 조각.
+- clang 의 ASan 빌드는 이 PC 에서 보고를 찍다가 멈췄다(10초에 끊음). `ASAN_OPTIONS=symbolize=0` 으로 돌려 gcc 와 같은 칸에서 잡고 놓치는 것만 확인했고 글에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다. 모두 「목록의 **56번 주제**」라고 글자로만 적힌 자리에 `[56번 형제](../56-spatial-violations-out-of-bounds-and-null/)` 링크를 거는 것이다.
+
+- `languages/c/syntax/15-pointer-arithmetic-and-indexing/2-summary.md` — (3)절 그림 해설의 「경계 밖 접근이 성공할 수 있다는 것은 목록의 56번 주제가 정본」 · 「관련 자료」 · 「실행 환경」 경계 문장의 세 자리.
+- `languages/c/syntax/19-void-pointer-null-pointer-and-null/2-summary.md` — (9)절 끝 · 「관련 자료」 · 「실행 환경」의 세 자리, `3-answer.md` 의 두 자리.
+- `languages/c/syntax/20-null-terminated-strings-and-string-literals/2-summary.md` 의 「관련 자료」와 「실행 환경」, `3-answer.md` 의 경계 표.
+- `languages/c/syntax/16-…` · `17-…` · `18-…` · `26-…` · `37-…` 의 `2-summary.md` 「관련 자료」(17 · 26 은 「실행 환경」과 정답 글에도), `01-declaration-syntax-and-reading/2-summary.md` 의 층 표.
+- `cs/language/20-undefined-behavior-and-memory-safety/2-summary.md` 의 「메모리 안전의 네 축」 절 — 공간 축을 코드로 보는 자리는 `languages/c/syntax/56-spatial-violations-out-of-bounds-and-null`.
+- `cs/security/24-memory-safety-exploits/2-summary.md` 의 「관련 주제·근거」 — 넘겨 쓴 바이트가 떨어지는 자리와 증상이 나는 줄은 56번.
+- `languages/c/syntax/README.md` 의 56번 줄 선수 칸(「15, 16」)은 그대로 두었다.
+
+### 확인하지 못한 것
+
+- (2)절의 `on_heap 25` 가 바꾼 것이 이웃 덩어리의 크기 칸이라는 것은 glibc 소스의 배치 주석과 `malloc_usable_size` 의 24 에서 끌어낸 것이다. 그 칸의 값을 직접 찍어 보지는 않았다.
+- (2) · (3)절에서 빌드마다 결과가 갈린 까닭(gcc `-O2` 의 `on_heap 33` 이 조용한 것 · clang `-O2` 의 `c` 가 출력 없이 0 으로 끝난 것 · clang `-O0` 의 `on_stack 25` 가 139 인 것)은 기계어를 보지 않아 가르지 못했다. 글에는 관찰만 적었다.
+- (4)절의 「컴파일러가 이렇게 읽었다」는 GCC 문서의 가정 문장과 `-fno-aggressive-loop-optimizations` 로 값이 돌아온 것에 기댄 설명이다. clang 쪽은 같은 출력만 확인했고 어느 최적화가 한 일인지는 보지 않았다.
+- (7)절에서 힙의 `[5000]` 을 ASan 이 잡은 것과 정적 · 스택의 `[100]` 을 놓친 것은 이 판의 관찰이다. 레드존의 폭은 문서에서 확인하지 않았다.
+- 스택에서 범위 밖을 읽은 칸(1019 · 1020)은 이 PC 의 환경 변수 크기에 따라 달라질 수 있다. 여섯 번씩 돌려 모두 종료 코드 0 이었다.
+- 「스택 보호가 플래그 없이 켜져 있다」는 이 판 gcc(Ubuntu)의 `gcc -Q --help=common` 출력으로만 확인했다.
+- 커널 문서의 `mmap_min_addr` 기본값 0 은 문서의 문장이고, 이 PC 의 65536 은 `/proc/sys/vm/mmap_min_addr` 을 읽은 값이다. 배포판이 그 값을 정하는 자리는 보지 않았다.
+- 옛 판(C99 · C11 · C17)의 문장과 조항 번호는 원문을 열지 않아 적지 않았다. 6.5.7 · 6.3.2.3 · 7.14.1.1 은 N3220 의 번호다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 절 이름 8개가 정리 글의 제목과 글자까지 같은지 · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 질문 글의 꼴 검사(`check_question_form.py` PASS) · 질문 글과 정리 글의 소스 줄이 돌린 파일에 있는지 · 영문 인용이 받은 원문에 글자 그대로 있는지를 따로 대조했다.
