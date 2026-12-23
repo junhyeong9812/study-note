@@ -918,3 +918,107 @@
 - **증가율 둘을 나란히 적은 문장은 폭이 같은지 본다**: 29 의 "DP 는 4.9배씩, 순열은 n−1배씩"은 앞이 두 칸 폭 · 뒤가 한 칸 폭이었다.
 - "이 박스"는 25 ~ 29 에 없었다. "⚠ 정정(2026-09-28)" 상자는 25 의 정답에 하나 있다.
 - sourceware.org 의 gitweb(`blob_plain`) · www.gnu.org · docs.suricata.io · rsync.samba.org · theory.stanford.edu · pdos.csail.mit.edu · api.crossref.org 는 바로 열렸다. git.savannah.gnu.org 는 자동 요청을 막아 grep 의 소스 대신 설명서를 썼다. GitHub 의 원문은 `gh api … -H 'Accept: application/vnd.github.raw'` 로 받는다.
+
+## 묶음 08 (2026-12-23 · 기준 `dab1d929`)
+
+`30-sweeping` · `33-lossless-compression-lz77-huffman` · `34-modern-codecs-lz4-zstd-brotli` · `39-randomized-algorithms` · `40-complexity-p-np`. 다섯 주제 모두 `4-study.md` 가 없다. 30 은 과제 이식 글이고 나머지 넷은 실험 글이다. 30 은 원본 과제의 `README.md` · `Sweep.java` · `Compress.java` · `MeasurementTest.java` 를 읽고, 병합을 작은 스크립트(`sweep_merge.py`)로 옮겨 "틀린 판"의 증상을 돌려 보았다. 실험 글 넷은 글이 든 1차 출처(RFC 1950 · 1951 · 1952 · 7692 · 7932 · 8878 · 9659, zlib 기술 문서, zstd v1.5.5 의 소스와 man, lz4 · brotli · kafka 저장소, jdk21u 소스, algs4 사이트, McIlroy · Conrad 의 글, PostgreSQL 문서)를 직접 받아 글자 그대로 대조했고, 돌릴 수 있는 것은 다시 돌렸다(Python 3.12 의 `gzip` · `zlib`, 이 기계의 gzip · zstd 1.5.5, 39 의 퀵정렬 · 적대자 코드는 JDK 21.0.5 로 옮겨서). 받아 둔 원문과 스크립트는 저장소에 싣지 않았다.
+
+### 30-sweeping
+
+본 것: `2-summary.md` 301줄 · `1-question.md` 151줄 · `3-answer.md` 476줄(928줄). 원본 과제의 `README.md` · `Sweep.java` · `Compress.java` · `MeasurementTest.java` 와 대조했다. 측정의 수(2,000 · 19,204 · 50만 · 400 · 2,924 · 3,324 · 100,680 · 20,136,000 · 30 · 6,057 · 687 · 8,693 · 999 · 89)는 원본 테스트의 단언과 읽어서 맞췄다. 병합의 세 판(정렬 없음 · 덮어쓰기 · 기준)은 스크립트로 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:319 | 사실 | "`[8,10], [1,3], [2,6]` 순으로 들어오면, `[8,10]` 다음에 `[1,3]` 이 와서 "안 겹침"으로 판정되고 끊어진다" → "`[1,3], [8,10], [2,6]` 순으로 들어오면, `[1,3]` 을 내보낸 뒤 `[2,6]` 이 `[8,10]` 에 "겹침"(2 ≤ 10)으로 삼켜져 `[1,3], [8,10]` 이 나온다 — 실제로는 … `[1,6], [8,10]` 이어야 한다" | 기준 코드의 판정은 `gap = next.start() - end` 가 0 이하면 붙인다. 정렬 없이 `[8,10], [1,3], [2,6]` 을 넣으면 `[1,3]` 의 gap 이 1 − 10 = −9 라 "겹침"이 되어 결과는 `[8,10]` 하나다(끊어지지 않는다). `[1,3], [8,10], [2,6]` 은 `[1,3], [8,10]` 이 나온다 — 정리 글의 장애 3 이 적은 예와 같다. | 고침 |
+| 3-answer.md:263 | 사실 | "`maxOverlapByScan` 쪽은 lo/hi 초기값이 `MAX_VALUE`/`MIN_VALUE` 라 빈 입력에서 루프가 이상하게 돌 수 있어" → "`maxOverlapByScan` 쪽도 lo/hi 가 초기값 `MAX_VALUE`/`MIN_VALUE` 그대로라 `lo > hi` 여서 루프가 한 번도 돌지 않는다. 다만 그것은 초기값이 우연히 만든 결과라, 명시적으로 막는 편이 안전하다" | 원본 `maxOverlapByScan` 의 바깥 루프는 `for (int x = lo; x <= hi; x++)` 다. 빈 입력이면 lo = `Integer.MAX_VALUE` · hi = `Integer.MIN_VALUE` 라 조건이 처음부터 거짓이고 `best` 는 0 으로 남는다. | 고침 |
+| 3-answer.md:244 | 사실 | "28번(체 vs 시행 나눗셈에서 쓰기 수 대 순회 수)" → "28번(최소 소인수 표 대 보통 체에서 쓰기 수 대 순회 수)" | 28번 정리 글 290 ~ 291행: "최소 소인수 표는 "쓰기"만 보면 보통 체의 절반(999,999 vs 2,122,048)이지만 "순회"를 보면 1.34배 비싸다". 체 대 시행 나눗셈은 32배의 이야기다. 같은 정답의 B 절(431행)도 최소 소인수 표로 적는다. | 고침 |
+| 3-answer.md:330 | 이해 | "(그래서 시작이 같을 때만 끝으로 2차 정렬을 한다)" → "(시작이 같을 때 끝으로 한 번 더 정렬해도 막지 못한다 — 시작이 다른 `[1,10]` · `[2,3]` 에서 나기 때문이다)" | "그래서"가 2차 정렬이 이 함정을 막는 것처럼 읽힌다. 덮어쓰는 판은 2차 정렬이 있어도 `[1,10], [2,3]` 에서 `[1,3]` 을 낸다(돌린 값). 같은 정답 357행이 2차 정렬은 정확성에 필요하지 않다고 적는다. | 고침 |
+| 2-summary.md:91 | 이해 | "(`rankOf`, 02번 이분 탐색 그대로)" → "(`rankOf`, 06번 이분 탐색 그대로 — 원본 표기는 "02번")" | 같은 글 183 · 200 · 263 · 273 · 286행이 이 시리즈의 번호를 06번으로 적고 "02번"은 원본 표기라고 밝힌다. 91행만 풀이 없이 02번이었다. | 고침 |
+| 2-summary.md:271~286 | 구조 | 제안: "이 챕터가 앞의 것들과 만나는 곳" · "관련 자료"의 다리 줄이 바로 위 "관련 주제·근거"의 선행 세 줄(06 · 10 · 17/23)을 되풀이한다 — 한 곳으로 모으고 번호 풀이("02번" · "17번")도 한 번만 | 같은 세 다리가 세 번, 원본 번호의 풀이가 네 번 나온다. | 제안 |
+| 2-summary.md:181 · 268 | 사실 | CLRS 3판 33.2 · de Berg 외 3판 2장 | 책을 열 수 없었다. | 확인하지 못함 |
+
+그 밖에 맞춰 본 것(문제 없음): 네 구간의 이벤트 여덟과 active 1 · 2 · 1 · 2 · 1 · 2 · 1 · 0 · `[1,3]` · `[3,5]` 의 2 와 1 · 병합 그림의 세 단계 · `[1,10]` · `[2,3]` 덮어쓰기의 `[1,3]` · 0.5 × 0.687 ≈ 34% · 2,000 × 11 ≈ 22,000 · 표 2,000개의 이분 탐색 11번 · 6,057 ÷ 30 ≈ 200배 · 비교자의 내림차순(닫힌 구간에서 +1 이 먼저) · `long gap` · 빈 입력의 가드 · 24번의 `floorDiv` · 23번의 활동 선택 · 영역 표의 `38-sweeping` · `data-structure` 의 `30-interval-tree` · `13-segment-tree` 폴더. 관련 자료의 원본 과제 절대 경로와 "용어 풀이" 절의 되풀이는 묶음 01 의 영역 제안에 든다.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1
+
+### 33-lossless-compression-lz77-huffman
+
+본 것: `2-summary.md` 441줄 · `1-question.md` 19줄 · `3-answer.md` 118줄(578줄). RFC 1951 · 1952 · 1950 · 7692 의 원문, zlib 기술 문서, jdk21u 의 `GZIPInputStream` · `GZIPOutputStream` · `InflaterInputStream` · `Deflater` · `System` 을 받아 대조했다. Java 실험(허프만 · LZ77 · 폭탄 · 예외)은 코드가 저장소에 없어 다시 돌리지 못했고 출력과 "관찰" 줄의 수를 읽어 맞췄다. Python 3.12 로 다시 돌린 것: `hi` 22바이트 · 11바이트 31바이트 · 같은 문자 100개 24바이트 · 무작위 1MiB +338 · 무작위 1MB +328(DEFLATE 만 310, memLevel 9 면 155) · 39바이트 멤버 1,000개의 재압축 197바이트(글은 198 — 멤버의 내용이 달라 1바이트 차이).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:179 | 문장 | 괄호 하나에 실험 · 블록 수 · memLevel · 다른 주제 가리킴이 모두 든 한 문장 → 본문 한 문장 + 아래 두 항목("실험 …: +328 B — 헤더·꼬리 18 B + DEFLATE 310 B" · "310 B는 무압축 블록 62개 × 5 B다 …")으로 나눔 | 수치 · 한정어는 그대로다(328 · 18 · 310 · 62 × 5 · 16K · 32K · 155). | 고침 |
+| 2-summary.md:125 · 276 · 432 | 사실 | CLRS 3판 16.3 | 책을 열 수 없었다. Huffman 1952(Proc. IRE 40(9), 1098–1101) · Ziv–Lempel 1977(IEEE Trans. Inf. Theory 23(3), 337–343)의 서지는 Crossref 의 기록과 같다. | 확인하지 못함 |
+
+그 밖에 맞춰 본 것(문제 없음): RFC 1951 §1.1("A simple counting argument shows that no lossless compression …" · "the worst case expansion is 5 bytes per 32K-byte block") · §2("limits distances to 32K bytes and lengths to 258 bytes") · §3.2.1("This constraint complicates the algorithm for computing code lengths from symbol frequencies") · §3.2.2 의 예(길이 2 · 1 · 3 · 3 → 10 · 0 · 110 · 111) · §3.2.3("the backward distance may cross one or more block boundaries" · "adds X,Y,X,Y,X to the output stream") · §3.2.7("0 - 15: Represent code lengths of 0 - 15") · §4("known not to be patented per se" · "The hash chains are singly linked. There are no deletions" · "arbitrarily truncated at a certain length, determined by a run-time parameter" · 게으른 매칭 · "starting with the most recent strings, to favor small distances") · RFC 1952 §2.2 의 멤버 · §2.3.1 의 ISIZE("modulo 2^32") · RFC 7692 §7.1.1 · zlib 기술 문서의 1032:1("one length/distance pair can represent at most 258 output bytes … eight bits in give 1032 bytes out") · `ABRACADABRA` 의 23비트(다른 합치기 순서의 길이 1 · 2 · 3 · 4 · 4 도 23) · H₀ 2.0404 · 22.4비트 · 2.0909 · 정규 부호 A=0 · B=100 · C=101 · D=110 · R=111 · 5 ÷ 32,768 ≈ 0.015% · 6.1125 × 3,522,642 ÷ 8 ≈ 2,691,522 · 1,073,741,824 ÷ 1,043,656 = 1029 · 토큰 0.3% 감소 · 0.469 × 10⁶ ÷ 8 ≈ 58,600 · `Blah b<5,18>!` 의 25글자 · jdk21u 의 예외 문구 셋 · `syncFlush` 기본 false · `BEST_SPEED = 1` · `BEST_COMPRESSION = 9` · `System.arraycopy` 의 "temporary array" · 가리킨 폴더 일곱 · 영역 표의 33.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 0 · 확인하지 못함 1
+
+### 34-modern-codecs-lz4-zstd-brotli
+
+본 것: `2-summary.md` 520줄 · `1-question.md` 19줄 · `3-answer.md` 114줄(653줄). zstd v1.5.5 의 `clevels.h` · `zstd.h` · `zstd_lazy.c` · `zstd.1.md`, zstd · lz4 의 README(오늘의 것과 lz4 는 2026-10-18 · 11-03 의 판도), lz4 의 블록 · 프레임 형식 문서, google/brotli 의 `brotli.md`, kafka trunk 의 `ProducerConfig.java` · `dependencies.gradle`, zlib 의 `deflate.c`, RFC 8878 · 7932 · 9659 · 1950, PostgreSQL 문서(19 와 18)를 받아 대조했다. 레벨 · 사전 · 프레임 실험은 입력 파일이 저장소에 없어 다시 돌리지 못했고 출력의 수를 읽어 맞췄다. 장애 5 의 예외만 이 기계의 gzip · zstd 1.5.5 로 다시 돌렸다(무작위 100KB 두 번 → gzip -9 200,056 → zstd -3 100,121 — 글의 200,060 · 100,125 와 같은 크기).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:97 · 3-answer.md:44 | 낡음 | "LZ4 1.9.0 기본 비율 2.101, 압축 780MB/s, 해제 4970MB/s" · "LZ4 기본 2.101, zstd -1 2.883(zstd 1.4.0 기준)" → "LZ4 1.11.1 기본 비율 2.113, 압축 780MB/s, 해제 5060MB/s(2026-12-23에 본 README — 2026-11에 lzbench 2.4.2로 다시 잰 표다. 그 전 표는 LZ4 1.9.0의 2.101 · 780MB/s · 4970MB/s였다)" · "LZ4 1.11.1 기본 2.113, zstd 1.5.7 -1 2.896이다(다시 재기 전의 표는 LZ4 1.9.0 2.101, zstd 1.4.0 -1 2.883)" | lz4 저장소 `README.md`(dev, 2026-12-23): "| **LZ4 default (v1.11.1)** | **2.113** | **780 MB/s** | **5060 MB/s** |" · "| [Zstandard] 1.5.7 -1 | 2.896 | 512 MB/s | 1570 MB/s |" · "The benchmark uses [lzbench] v2.4.2". 2026-10-18 의 판은 "|**LZ4 default (v1.9.0)** |**2.101**| **780 MB/s**| **4970 MB/s** |" · "| [Zstandard] 1.4.0 -1 | 2.883 |" 로 글이 쓴 때의 값과 같다. 표가 바뀐 커밋은 2026-11-03 · 11-21. | 고침 |
+| 2-summary.md:408 | 낡음 | "`default_toast_compression` — 기본 `pglz`, `--with-lz4` 빌드에서 `lz4` 선택 가능" → "18까지는 기본 `pglz`이고 `--with-lz4` 빌드에서 `lz4`를 고를 수 있다. 19부터는 `lz4`로 빌드됐으면 기본이 `lz4`다" | PostgreSQL 문서 19(current) runtime-config-client: "The supported compression methods are pglz and (if PostgreSQL was compiled with --with-lz4) lz4. The default is lz4 (if available); otherwise, pglz." 18 의 같은 쪽: "The default is pglz." | 고침 |
+| 2-summary.md:71 | 이해 | "그래서 해제 속도는 레벨과 거의 같다" → "그래서 해제 속도는 레벨이 달라도 거의 같다" | 속도가 레벨과 "같다"는 뜻이 통하지 않는다. 바로 뒤의 인용("remains roughly the same at all settings")과 그림의 "레벨과 거의 무관"이 뜻하는 바다. | 고침 |
+| 3-answer.md:108 | 구조 | 제안: "서버 모듈의 기본값은 따로 확인한다 [?] (모듈마다 다름)" 의 `[?]` 표시가 본문에 남아 있다 — 모듈 하나(예: nginx 의 brotli 모듈)의 기본값을 출처로 확인해 적거나 표시를 뺀다 | 확인 표시가 학습자에게 그대로 보인다. 어느 모듈을 들지는 글쓴이가 정할 일이라 고치지 않았다. | 제안 |
+
+문장 다듬기: 3줄(2-summary.md:235 · 456 · 489) — 풀이 없이 쓴 한자말 "체감하다(遞減)"를 풀었다. "높은 레벨의 이득은 체감한다" → "레벨이 높아질수록 얻는 것이 줄어든다" · "크기 이득은 체감한다(-9 → -19: …)" → "크기 이득은 갈수록 줄어든다(…)" · "크기 이득은 체감하며" → "크기 이득은 갈수록 줄어들며". 수치는 그대로다.
+
+그 밖에 맞춰 본 것(문제 없음): `clevels.h` 의 여덟 줄(레벨 1 · 3 · 5 · 9 · 13 · 16 · 19 · 22 의 W · C · S · 전략)과 레벨 12 → 13 의 S 6 → 4 · `ZSTD_fast=1` … `ZSTD_btultra2=9` · zstd man("selects `#` compression level [1-19] (default: 3)" · "unlocks high compression levels 20+ (maximum 22)" · "By default, `zstd` uses 128 MiB for decompression") · zstd README("Decompression speed is preserved and remains roughly the same at all settings" · "Dictionary gains are mostly effective in the first few KB" · "there is no _universal dictionary_") · lz4 블록 문서("There is no entropy encoder back-end nor framing layer" · 65535 · 0 은 잘못된 블록 · `minmatch` 4 · 마지막 5바이트 · 12바이트) · 프레임 문서(0x184D2204 · 64 KB · 256 KB · 1 MB · 4 MB · xxHash-32 · 블록 독립) · lz4 README("All versions feature the same decompression speed" · "only the final 64 KB are used") · `brotli.md`("use best compression level (default); same as "`-q 11`"" · `--lgwin` 10-24) · RFC 8878(매직 0xFD2FB528 · Frame_Header 2 to 14 bytes · 128 KB · 8 MB 권고 · Repeated_Offset 1 · 4 · 8 과 literals_length 0 의 밀림 · §4.1 의 "read from end to beginning" · "Symbol, Num_Bits, and Baseline" · §5 의 0xEC30A437 · "out of band") · RFC 7932(직전 두 바이트 p1 · p2 · LSB6 · MSB6 · UTF8 · Signed · 122,784 bytes · "121 different forms" · "between 4 and 24" · WBITS 10..24 와 `(1 << WBITS) - 16` · "The minimum length of the string to be duplicated is two") · RFC 9659 의 8 MB · RFC 1950 의 FDICT · Duda 의 논문 제목과 2013 · kafka 의 `COMPRESSION_TYPE_DOC` 문장 · `batch.size` 16384 · `compression.zstd.level` · `com.github.luben:zstd-jni` · `at.yawk.lz4:lz4-java` · `org.xerial.snappy:snappy-java` · `deflate_fast` · `deflate_slow` · `ZSTD_compressBlock_btlazy2` · `ZSTD_compressBlock_greedy` · 비율과 배수(2.43 · 3.85 · 약 80배 · 1/6 ~ 1/9 · 15.5% · 약 40배 · 6배 · 1.10 · 3.03 · 6.18 · 1.20 · 3.51 · 12바이트 · 49 ~ 243바이트 · 28%) · 20 × 10,506,647 = 210,132,940.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 3 · 이해 1 · 문장 3 · 구조 제안 1 · 확인하지 못함 0
+
+### 39-randomized-algorithms
+
+본 것: `2-summary.md` 341줄 · `1-question.md` 18줄 · `3-answer.md` 93줄(452줄). algs4 사이트 2.3 절, McIlroy 의 글, Conrad 의 글, jdk21u 의 `BigInteger.java` · `Random.java` · `DualPivotQuicksort.java` 를 받아 대조했다. 정리 글의 퀵정렬 코드와 적대자 비교자를 그대로 옮겨 JDK 21.0.5 로 돌렸다: 정렬된 입력의 고정 피벗 1,999,000 · 7,998,000 · 31,996,000 · 127,992,000, 시드 42 로 만든 입력을 시드 42 로 정렬한 값이 네 크기 모두 n(n−1)/2, 시드 43 으로 정렬한 값 23,624 · 53,252 · 118,397 · 265,755(글의 표와 한 자리도 다르지 않다), 키가 전부 같은 2,000개는 시드와 상관없이 1,999,000, 시드 0 ~ 999 의 분포 min 142,147 · p50 154,979 · max 185,312 · 평균 155,525(글과 같다 — p99 만 순위를 고르는 법에 따라 173,921 로 달랐다). 거짓말쟁이 비율 일곱 줄과 2(n+1)H(n) − 4n = 155,772 는 Python 으로 다시 셌다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:204 | 이해 | "새 노드 높이 = 동전 앞면이 나오는 동안 +1 → 기대 높이 O(log n)" → "… → 리스트 전체의 기대 높이 O(log n) (노드 하나의 기대 높이는 상수 — 공정한 동전이고 1층에서 시작하면 2층)" | 화살표 앞이 "새 노드 높이"라 뒤의 "기대 높이"가 노드 하나의 것으로 읽힌다. 노드 하나의 높이는 기하 분포라 기댓값이 상수(Σ k·2⁻ᵏ = 2)이고, O(log n) 은 n 개 가운데 가장 높은 것의 기댓값이다. `data-structure/12-skip-list` 정리 글 63행도 "절반이 1층, 1/4이 2층, ... -> 기대 높이 log n"으로 리스트 전체를 말한다. | 고침 |
+| 2-summary.md:84~148 | 구조 | 제안: 실험의 이름이 A · C · B · D 의 차례로 나온다 — 글의 차례대로 이름을 다시 매기거나(제목이 바뀐다) C 를 B 뒤로 옮긴다 | 실험 B 를 가리키는 문장(126행의 "아래 실험 B")이 C 를 지난 뒤에 닿는다. 제목과 차례가 바뀌는 일이라 고치지 않았다. | 제안 |
+| 2-summary.md:50 · 61 · 331 | 사실 | CLRS 3판 5.1 ~ 5.3 · 7.3 · 7.4.2 · 31.8 | 책을 열 수 없었다. | 확인하지 못함 |
+
+그 밖에 맞춰 본 것(문제 없음): 2n ln n 의 다섯 값(30,404 · 66,352 · 143,795 · 309,771 · 184,207) · 두 배마다 2.1 ~ 2.3배와 재실행의 2.0 ~ 2.4배 · 185,312 ÷ 155,526 = 1.19 · algs4("~2 N ln N compares" · "~N²/2 compares in the worst case, but random shuffling protects against this case" · "The standard deviation of the running time is about .65 N") · McIlroy("The general method works against any implementation of quicksort–even a randomizing one–that satisfies certain very mild and realistic assumptions") · Crossref 의 서지(Softw. Pract. Exper. 29(4), 341–344, 1999 · Vitter, ACM TOMS 11(1), 37–57, 1985) · Conrad(거짓말쟁이 25% 미만 — "due independently to Monier and Rabin") · 561 = 3 · 11 · 17 과 318 ÷ 558 = 57.0% · 홀수 합성수 82,016개(99,998 − 17,982) · `primeToCertainty` 의 `(Math.min(certainty, Integer.MAX_VALUE-1)+1)/2` · `sizeInBits < 100` 에서 `rounds = 50` 과 Miller–Rabin 만 · 그 밖에는 `passesMillerRabin(rounds, random) && passesLucasLehmer()` · "the probability that this BigInteger is prime exceeds (1 - 1/2^certainty)" · `Random` 의 "48-bit seed" · "may encounter contention" · "not cryptographically secure" · `seedUniquifier() ^ System.nanoTime()` · `DELTA = 3 << 1` · `MAX_RECURSION_DEPTH = 64 * DELTA` · `(bits += DELTA) > MAX_RECURSION_DEPTH` · 저수지 표집 코드(Algorithm R) · 가리킨 폴더 여덟 · 영역 표의 39.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1
+
+### 40-complexity-p-np
+
+본 것: `2-summary.md` 299줄 · `1-question.md` 18줄 · `3-answer.md` 81줄(398줄). libsolv 의 README, Crossref 의 서지(Mancinelli 외 · Cook · Karp), Clay 수학연구소의 P vs NP 쪽을 받아 대조했다. 실험 코드(`Reduction.java`)는 저장소에 없어 다시 돌리지 못했고 출력의 수를 읽어 맞췄다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:146 | 이해 | "이 식은 첫 두 절에서 대부분 걸러져 할당 하나의 비용이 작다" → "이 식은 어떤 할당이든 첫 두 절 안에서 걸러져(x1이 거짓이면 첫 절, 참이면 둘째 절) 할당 하나의 비용이 작다" | 같은 절 133행이 첫 두 절을 `x1` · `¬x1` 이라고 적는다. x1 의 값은 참 아니면 거짓이라 모든 할당이 둘 가운데 하나에서 거짓이 된다 — "대부분"이 아니다. | 고침 |
+| 2-summary.md:79 · 3-answer.md:79 | 사실 | "Karp(1972)는 SAT에서 21개 조합 문제로 환원해 전부 NP-완전임을 보였다" | 21개에 SAT 자신이 드는지(SAT 에서 나머지 스무 문제로 환원) 논문으로 확인하려 했으나 받은 PDF 가 글자 없는 스캔이었다. 서지(Complexity of Computer Computations, 85–103, 1972)는 Crossref 의 기록과 같다. | 확인하지 못함 |
+| 2-summary.md:44 · 79 · 288~289 | 사실 | CLRS 3판 34 · 35장의 절 번호 · Sipser 3판 7.3 · 7.4(글도 "세부 정리 번호는 확인 못 함 [?]"이라고 적는다) | 책을 열 수 없었다. | 확인하지 못함 |
+
+그 밖에 맞춰 본 것(문제 없음): 2²⁰ = 1,048,576 · 2²⁶ = 67,108,864 · 2⁴⁶ ≈ 7 × 10¹³ · 1,679 ms × 2²⁰ ≈ 20일 · 단계마다 약 2배(54 → 98 → 198 → 416 → 817 → 1,679) · 29 → 1,679 의 58배 · 23 → 1,432 의 62배 · 예제 식의 그래프(삼각형 둘 · 반대 리터럴 간선 둘 · {x2, x2}) · 정점 3m · 간선 O(m²) · 2|M| ≤ 2·OPT · libsolv README("a free package dependency solver using a satisfiability algorithm") · Mancinelli 외(ASE'06, 199–208) · Cook(STOC 1971 의 제목) · Clay 의 P vs NP 쪽 · 가리킨 폴더 여섯 · 영역 표의 40.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 2
+
+### 묶음 08 의 검사
+
+- `python3 -m unittest discover -s scripts/notes/tests` — 301개 OK
+- `python3 -m unittest discover -s scripts/sync/tests` — 35개 OK
+- `python3 scripts/notes/check_notes.py --all` — 869 PASS / 0 FAIL(WARN 290건 · 고치기 전과 같은 수)
+- `python3 scripts/notes/gen_area_readme.py --check` — 생성 문서 전부 같음
+- 다섯 주제 모두: `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 0줄 · 질문의 번호 줄(`^N. ` — 8 · 10 · 10 · 9 · 9)과 30 의 물음 줄(`^- ` — 38)의 수가 `origin/main` 과 같음(`1-question.md` 와 `metadata.md` 는 다섯 주제 모두 바뀌지 않았다) · 정답의 `#` 줄(11 · 12 · 12 · 11 · 11)과 30 의 `- Q:` 줄(38)의 수가 같음 · 파일 목록 같음.
+- 커밋: 30 `b71f30e3` · 33 `2ce1ed96` · 34 `86c56b47` · 39 `a973985e` · 40 `4fd428f0`.
+
+묶음 08 의 합: 본 줄 3,009 · 사실 3 · 질문정답 0 · 낡음 3 · 이해 5 · 문장 4 · 구조 제안 3 · 확인하지 못함 5. 수는 앞 묶음과 같이 고친 자리(파일:줄)로 셌고, "구조 제안"에는 구조가 아닌 갈래의 제안(34 의 `[?]` 표시)도 함께 셌다. 정리 글에서 바뀐 줄은 주제마다 1 · 1(셋으로 나눔) · 6 · 1 · 1줄로 2할에 한참 못 미친다. 실험 글 넷은 출처와 수가 거의 다 맞았다 — 고친 것은 그 사이 바뀐 바깥 문서 둘(lz4 README 의 표 · PostgreSQL 19 의 기본값)과 문장이다. 질문 글은 한 줄도 고치지 않았다.
+
+이번 묶음 밖의 같은 사실(고치지 않았다): `database/06-pages-and-tuple-layout/2-summary.md` 188행이 TOAST 압축을 "pglz(기본) 또는 lz4(빌드에 포함됐을 때)"로 적는다 — PostgreSQL 19 부터는 lz4 로 빌드됐으면 기본이 lz4 다(그 글의 "로컬 확인"은 그때의 판 기록이라 판 번호를 붙이면 된다).
+
+### 이 영역의 다음 묶음이 알아야 할 것 (묶음 08 뒤)
+
+- **이 기계에 JDK 21 이 있다**: 기본 `java` 는 8 이지만 SDKMAN 아래에 17 · 21 · 25 가 깔려 있다. 글에 코드가 통째로 실린 실험(39 의 퀵정렬 · 적대자)은 옮겨 돌리면 시드가 고정된 열이 한 자리까지 같게 나온다. 입력 파일이나 코드가 저장소에 없는 실험(33 · 34 · 40)은 읽어서 맞춘다.
+- **바깥 저장소의 README 에서 옮긴 벤치마크 표는 그 사이 다시 재졌는지 본다**: lz4 의 표는 2026-11 에 바뀌었다. `gh api 'repos/<저장소>/commits?path=README.md'` 로 바뀐 날을 보고, 글이 쓴 때의 판을 `?ref=<sha>` 로 받아 "그때는 맞았다"를 함께 확인한다.
+- **"기본값"은 새 큰 판에서 바뀐다**: PostgreSQL 문서의 `current` 가 19 가 되면서 `default_toast_compression` 의 기본이 바뀌었다. `docs/current/` 와 한 판 앞(`docs/18/`)을 나란히 받는다.
+- **틀린 판의 증상을 적은 정답은 정리 글의 장애 절과 입력 순서까지 견준다**: 30 의 정답은 정리 글과 다른 순서의 입력을 들었고, 그 순서에서는 증상이 반대(끊어지는 것이 아니라 삼켜진다)였다.
+- **"이상하게 돌 수 있다" 같은 흐린 문장은 코드의 조건식을 읽어 확정한다**: 30 의 대조군은 빈 입력에서 루프가 돌지 않았다.
+- **풀이 없는 한자말**: "체감하다(遞減)"가 34 에 세 번 있었다. 41 ~ 43 에도 같은 글쓴 때의 낱말이 있을 수 있다.
+- 실험 글의 본문에 `[?]` 표시가 남아 있다(34 정답 108행 · 40 정리 글 289행) — 출처로 확인되면 풀고, 아니면 제안으로.
+- www.rfc-editor.org · zlib.net · www.postgresql.org · algs4.cs.princeton.edu · kconrad.math.uconn.edu · export.arxiv.org · api.crossref.org 는 바로 열렸다. Karp 1972 의 PDF 는 스캔본뿐이라 글자를 읽지 못했다.
