@@ -228,3 +228,160 @@
 - **Anthropic API 버전 `2026-10-21`**: `temperature` · `top_p` · `top_k` 가 없어졌고(보내면 모든 모델에서 400), 레퍼런스 "Create a Message"는 새 버전의 매개변수만 싣는다. 뒤 주제(11 의 클라이언트 계약 · 14 의 구조화 출력 · 12 의 캐시 등)의 요청 예와 "(2026-10-08 확인)" 문장은 "API versions" · 이주 안내와 함께 대조한다.
 - 되풀이된 꼴: "(2026-10-08 확인)"이 붙은 외부 문서의 요약 · 정리 글에 남은 작업 메모("sources" · "작업 폴더 sources.md #…") · 정답에만 있는 지표 이름이나 수 · 풀이 없이 처음 나오는 약어(TTFT · SLO · HBM) · 근거의 한 줄 요약이 다른 출처의 낱말을 빌려 쓴 것(memory-bound ↔ 메모리 대역폭).
 - 실험의 스크립트는 저장소에 핵심만 실려 있어 난수에 기대는 출력은 다시 내지 못한다 — 식 · 산술 모형으로 계산되는 값만 다시 계산했다.
+
+## 묶음 03 (2026-12-23) — 11 ~ 15
+
+대조한 출처(모두 2026-12-23 에 받음 — 받아 둔 원문은 저장소에 싣지 않았다):
+
+| 출처 | 대조한 것 |
+|---|---|
+| Anthropic 문서(`.md`) "Errors" · "Rate limits" · "Streaming messages" · "Stop reasons and fallback" · "Context windows" · "Refusals and fallback" | 상태 코드와 오류 type · `x-should-retry` · SDK 재시도(2회 · 대상 상태) · "Long requests" · 지출 상한 429 · 토큰 버킷 · 60 RPM · ramp limit · `ping` · 스트림 안 `overloaded_error` · usage 누적 · Error recovery(4.5 이하 / 4.6 이후 · Resumable Messages) · stop_reason 값 아홉 · `model_context_window_exceeded` |
+| Anthropic 문서(`.md`) "Prompt caching" | 순서 · 누적 해시 · 중단점에만 쓰기 · lookback 20 · 100 percent identical · 최소 길이 표(512 ~ 4,096) · 5분 · 1시간 · 요청 시작부터 · 1.25배 · 2배 · 0.1배(각주의 0.05배 · 0.025배) · 워크스페이스 격리 · 사용량 필드의 합 |
+| Anthropic 문서(`.md`) "Structured outputs" · "schema rules" · "later models" · "Handling output that never matches a schema" · "troubleshooting" · "SDK helpers" · "Strict tool use" · "Handle tool calls" | 보장의 문장(Claude 5.5 이하 / 뒤 모델) · 미지원 키워드 · `minLength` · `maxLength` · 복잡도 상한 · 문법 컴파일과 캐시 · `schema_enforcement_failed` · 거부(200 · 과금) · enum 대소문자 · SDK 변환 · strict 의 보장 조건 · `tool_result` 의 자리 · `is_error` |
+| OpenAI 문서(`.md`) "Rate limits" · "Error codes" · "Streaming API responses" · "Create chat completion" · "Advanced usage" · "Prompt caching" · "Structured Outputs" · "Function calling" | 429 · 503 의 code · `Retry-After` · `retry-after-ms` · "can count toward your per-minute limit" · SDK 재시도를 끄라는 안내 · 의미 이벤트 이름 · `include_usage` 청크 · `finish_reason` 값 · KV 텐서 · 1,024 · 1.25배 · 2.5배 · 0.1배 · 0.05배 · 1.35배 대 2배 · `30m` · `12h` · `prompt_cache_retention` · 128 단위 내림 · JSON mode 와의 차이 · 지원 속성 · 첫 요청 지연 · strict 권장 · `call_id` |
+| Gemini API "Troubleshooting" · "Rate limits" | 429 · 503 백오프 · 400 · 402 · 403 재시도 금지 · Python SDK 최대 4회 · 프로젝트 단위 |
+| WHATWG HTML 9.2 · JSON Schema 2020-12 Core · Validation · json-schema.org "Specification" | 9.2.4 `Last-Event-ID` · Core 10.3.2.3 · Validation 6.1.1 · 6.1.2 · 6.2 · 6.3.1 · 6.5.3 · "The current version is 2020-12" |
+| arXiv 초록 쪽 2305.05176 · 2406.18665 · 2302.04761 · 2411.05276(초록 · PDF) · 2005.11401(PDF) · 2004.04906(묶음 01 에서 받은 PDF) · ACL Anthology 2024.tacl-1.9 | FrugalGPT("two orders of magnitude" · 98%) · RouteLLM("over 2 times" · 날짜) · Toolformer 초록 · GPT Semantic Cache(0.8 · TTL · hnswlib-node · 68.8% · 61.6 ~ 68.8% · 표 1 의 310 / 335 · 92.5 ~ 97.3%) · Lewis 외 초록 · 서론 · 4.1절(11.8%) · DPR 초록(9 ~ 19%) · 식 (1) |
+| Anthropic "Contextual Retrieval" · "A postmortem of three recent issues"(묶음 02 에서 받은 것) | 2024-09-19 · "no more than a few hundred tokens" · 5.7% → 3.7% → 2.9% · top-20 · 08-05 의 0.8% · 08-29 · 08-31 의 16% · sticky |
+| OpenTelemetry `semantic-conventions-genai` 저장소(`gh api` — 묶음 02 에서 받은 `registry/README.md` 와 지표 쪽) | `gen_ai.request.model` · `gen_ai.response.model` 의 정의 · 상태 Development · `gen-ai-metrics.md` 가 404 |
+
+다시 계산한 것(계산 스크립트는 저장소에 싣지 않았다): 11 의 실험 [2b] 간격이 Full Jitter 상한(500 · 1,000 · 2,000 · 4,000 ms) 안인지 · [5] 의 236 × 3 = 708 · 12 의 실험 [1](쓰기 300,100 · 읽기 297,000 · 1.2459배 · 0.126배) · 실험 [2] 의 임계값 다섯 × 테넌트 키 유무의 옳은 적중 · 오적중 · 놓침 열 줄(출력의 유사도에서 다시 셈) · 13 의 캐스케이드 식 · 실험 [B] 의 집계(693 + 276 + 31 · 658 + 310 + 32 · 장애 중 실패 35 = 10 + 5 × 5 · 닫힘 639) · 15 의 543 / 71 · 실험 2 의 두 정규식(Python `re` 로 같은 결과). Java 21 코드와 난수 · 합성 말뭉치에 기대는 출력은 다시 돌리지 못해 읽어서 대조했다.
+
+### 11-llm-api-client-contract
+
+본 것: `2-summary.md` 344줄 · `1-question.md` 19줄 · `3-answer.md` 91줄. 질문과 정답은 문제 없음(열 질문이 정리 글로 풀리고 실험의 수가 같다). 명세의 절 번호(RFC 9110 10.2.3 · RFC 6585 4절 · WHATWG 9.2.4)와 Anthropic 쪽 사실(지출 상한 429 · 이어 쓰기의 4.5 이하 / 4.6 이후 · `model_context_window_exceeded` · 10분 넘는 요청)은 오늘의 글과 같다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:82 ~ 84 | 낡음 | 중단 사유 절에 "2026-12-23 다시 확인" 세 줄을 더함: `server_timeout`(베타 — Resumable Messages 를 켠 요청에서만 · 잘림으로 취급) · `schema_enforcement_failed`(Claude 5.5 보다 뒤 모델 · 응답을 버리고 도구 호출도 실행하지 않음) | <https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons> 의 Quick reference 표: "`server_timeout` (beta) … Treat the response as truncated." · "`schema_enforcement_failed` … On models later than Claude 5.5, the output never matched your schema. Discard the response, and don't run its tool calls." | 고침 |
+| `2-summary.md`:121 | 낡음 | Anthropic 줄 아래에 한 줄을 더함: `x-should-retry` 헤더를 따르라 — 500 이어도 `false` 면 재시도하지 않음 · 한도 아래에서도 급증으로 429(ramp limit) · SDK 는 스트림 안 오류를 재시도하지 않음 | <https://platform.claude.com/docs/en/api/errors>: "500 - `api_error` … Don't retry if the response's `x-should-retry` header is `false`" · "The SDK doesn't retry an error in a stream." · "Without the SDK, follow `x-should-retry` and `retry-after` in your own code" · "A sharp increase in usage can also cause a 429 even while you're under your rate limits; see Ramp limits" | 고침 |
+| `2-summary.md`:122 ~ 123 | 낡음 | OpenAI 줄: "Retry-After는 최솟값으로 취급하고 작은 무작위 지연을 더하라고 한다. \"실패한 요청도 분당 한도에 포함된다\". 한도 계산은 `max_tokens`와 글자 수 기반 추정 토큰 중 큰 값이다." → "Retry-After가 있으면 적어도 그만큼 기다리고, 없으면 간격을 늘리면서 작은 무작위 지연을 더하라 · 실패한 요청도 분당 한도에 들어갈 수 있다 · 출력 토큰 한도를 너무 크게 잡으면 한도 오류가 날 수 있다" + 앞의 계산식이 오늘의 문서에 없다는 것과 `retry-after-ms` 를 먼저 보라는 한 줄 | <https://developers.openai.com/api/docs/guides/rate-limits>: "Each unsuccessful request can count toward your per-minute limit." · "If a temporary error has no valid retry delay, increase the delay between retries and add a small random delay." · "An output limit that's too high can cause rate limit errors." · "prefer a valid `retry-after-ms` in milliseconds, then `Retry-After`" · "Error codes": "If a Retry-After header is present, wait at least as long as it specifies" | 고침 |
+| `2-summary.md`:135 ~ 137 | 낡음 | 6절에 "2026-12-23 다시 확인" 세 줄을 더함: Claude 5.5 보다 뒤 모델의 구조화 출력 · strict 도구 스트림이 끊기면 이어 쓰지 말고 버린 뒤 다시 보냄 · Resumable Messages(베타)의 재개 토큰 | <https://platform.claude.com/docs/en/build-with-claude/streaming> "Error recovery": "If a stream with structured outputs or strict tools is interrupted on a model later than Claude 5.5, don't continue from the partial output. Discard it and send the request again." · "If the `message_delta` event has a resumption token, resume the stream." | 고침 |
+| `2-summary.md`:12 · 205 · 307 · 323 | 낡음 | "실패 요청도 (분당) 한도를 먹는다 / 들어간다" → "먹을 수 있다 / 들어갈 수 있다"(네 곳 — 장애 4 의 제목은 그대로) | 위 OpenAI 문장 "can count toward" | 고침 |
+| `2-summary.md`:262 | 낡음 | "OpenAI는 한도 계산에 max_tokens를 쓴다" → "OpenAI 문서: 출력 한도가 너무 크면 한도 오류가 날 수 있다" | 위와 같은 문장 | 고침 |
+| `2-summary.md`:344 | 낡음 | 근거 "Errors" 줄의 "500은 백오프 재시도 권장" → "`x-should-retry`가 `false`면 재시도하지 않음(없으면 백오프와 재시도 상한)" · "SDK 기본 2회 재시도(스트림 안 오류는 재시도하지 않음)" | 위 Anthropic "Errors" | 고침 |
+| `2-summary.md`:348 | 낡음 | 근거 OpenAI "Rate limits" 줄의 "Retry-After 최솟값 + 지터 · 실패 요청도 한도 포함 · `max_tokens` 기반 한도 계산" → 오늘의 세 문장에 맞춤 · "SDK 자동 재시도(2회 = 시도 3번)" | "Two retries allow up to three attempts, including the original request." | 고침 |
+| `3-answer.md`:68 ~ 69 | 낡음 | 정답 7: "OpenAI 문서는 최솟값으로 취급하고 작은 무작위 지연을 더하라고 한다"를 두 줄로 나눔 — 있음: 그 시간 이상(실험 클라이언트는 여기에 지터를 더함) · 없음: OpenAI 문서도 간격을 늘리며 작은 무작위 지연 | 위 OpenAI 문장. 질문 7 의 답(세 경우의 처리)은 그대로다 | 고침 |
+| `3-answer.md`:77 | 낡음 | 정답 8 의 따옴표 "unsuccessful requests contribute to your per-minute limit" → "Each unsuccessful request can count toward your per-minute limit"(2026-12-23 확인) · "한도를 먹으므로" → "한도에 들어갈 수 있으므로" | 위 OpenAI 문장 — 따옴표로 옮긴 문장이 그 사이 바뀌었다 | 고침 |
+| `2-summary.md`:120 | 이해 | "RPM·ITPM·OTPM 중 하나를 넘으면 429와 `retry-after`." → "RPM·ITPM·OTPM(분당 요청 수·입력 토큰 수·출력 토큰 수) 중 하나를 넘으면 429가 오고, `retry-after`가 있으면 그 초만큼 기다린다." | 약어 셋이 풀이 없이 나온다. "Rate limits": "requests per minute (RPM), input tokens per minute (ITPM), and output tokens per minute (OTPM) … When the response has a `retry-after` header, wait that many seconds" | 고침 |
+| `2-summary.md` 3절의 표 | 구조 | 중단 사유 표에 `server_timeout` · `schema_enforcement_failed` 두 행을 더하고 Anthropic 칸의 확인 날짜를 표에 다는 안 | 표를 다시 짜는 일이라 남긴다 — 이번에는 표 아래에 세 줄로 적었다 | 제안 |
+| `2-summary.md`:164 (실험 코드의 `retryable`) | 구조 | 재시도 판정에 `x-should-retry` 를 먼저 보는 줄을 더하는 안 | 실험 코드(그때의 판으로 돌린 것)를 바꾸는 일이라 남긴다 | 제안 |
+| `2-summary.md`:79 | 낡음 | "Chat Completions `finish_reason: \"stop\"` + `message.refusal`"이라는 거부 예를 오늘의 "Structured Outputs" 가이드에서 찾지 못했다 | 오늘의 가이드는 Responses 의 예(`status: "completed"` + `refusal` 항목)만 싣는다. `message.refusal` 필드 자체는 Chat Completions 레퍼런스에 있다("The refusal message generated by the model") — 10-08 의 기록으로 두었다 | 확인하지 못함 |
+| `2-summary.md`:176 ~ 200 | 사실 | 모형 서버 실험(Java 21)을 다시 돌리지 못했다 | 이 PC 의 Java 는 8 이다. 분류 · 토큰 수 · [2b] 의 간격 · [5] 의 합은 출력과 코드에서 다시 계산해 맞았다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 10 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 2.
+
+### 12-prompt-and-semantic-caching
+
+본 것: `2-summary.md` 282줄 · `1-question.md` 18줄 · `3-answer.md` 65줄. 질문과 정답은 문제 없음. Anthropic 쪽 사실(누적 해시 · lookback 20 · 최소 길이 · TTL 의 시작점 · 단가 배수 · 격리)과 GPT Semantic Cache 논문의 수(0.8 · 68.8% · 310 / 335 = 92.5%)는 오늘의 글 · PDF 와 같다. 실험 [1] 의 수와 실험 [2] 의 집계 열 줄은 다시 계산해 같았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:66 | 낡음 | 표 OpenAI 칸 "`prompt_cache_options.ttl` 30분(유일한 값이자 기본)" → "기본 `30m`(최소 수명 30분)" | <https://developers.openai.com/api/docs/guides/prompt-caching> "Cache lifetime" 표: `"30m"` (default) 30 minutes 1.25× · `"12h"` 12 hours 2.5× | 고침 |
+| `2-summary.md`:67 | 낡음 | "GPT-5.6 이후는 `30m` 하나뿐" → "GPT-5.6 이후는 Responses API에서 `12h`(최소 수명 12시간)" | 같은 표 · 모델 차이 표: "`\"30m\"` (default), or `\"12h\"` in the Responses API" | 고침 |
+| `2-summary.md`:68 | 낡음 | 쓰기 단가 "기본 입력의 1.25배(GPT-5.6 이전 모델은 쓰기 추가 요금 없음)" → "1.25배(`30m`), 2.5배(`12h`). GPT-5.6 이전 모델은 쓰기 추가 요금 없음" | "In the Responses API, you can choose a 12-hour minimum lifetime at a write rate of 2.5× ordinary input." | 고침 |
+| `2-summary.md`:75 | 낡음 | 표 아래에 "2026-12-23 다시 확인" 한 줄을 더함: `12h`(쓰기 2.5배)는 10-08 의 문서에 없던 값 · 문서는 "최소 수명"이라 부름 · 읽기 단가는 두 수명에서 같음 · Anthropic 칸은 그대로 | "These are total write rates, not surcharges on top of ordinary input. Cache-read rates are the same for both lifetimes." | 고침 |
+| `2-summary.md`:256 | 낡음 | 장애 5 의 대처 "긴 TTL(1시간·24h 보존)" → "긴 TTL(Anthropic 1시간, OpenAI `12h`·이전 모델의 `24h` 보존)" | 위와 같다 | 고침 |
+| `2-summary.md`:279 | 낡음 | 근거 줄 "`prompt_cache_options.ttl` 30m(GPT-5.6 이후)" → "30m·12h(… 12h와 그 쓰기 2.5배는 2026-12-23 다시 확인 때 더해져 있었다)" | 위와 같다 | 고침 |
+| `2-summary.md`:116 | 이해 | "HNSW(hnswlib-node)로" → "HNSW(그래프로 가까운 벡터를 빠르게 찾는 근사 최근접 색인 — 16, 구현은 hnswlib-node)로" | HNSW 가 풀이 없이 처음 나온다. 논문 2.5절: "implemented via hnswlib-node, to perform efficient similarity searches" | 고침 |
+| `2-summary.md`:160 | 이해 | "HNSW 같은 ANN을 쓴다" → "HNSW 같은 ANN(근사 최근접 탐색)을 쓴다" | ANN 이 풀이 없이 나온다 | 고침 |
+| `2-summary.md` "### 3. 수명과 값 — 제공자마다 다르다 (2026-10-08 확인)" | 구조 | 제목에 확인 날짜가 들어 있어 다시 확인할 때마다 제목과 본문이 어긋난다(07 의 3절과 같은 꼴). 안: 날짜를 본문 첫 줄로 내린다 | 제목은 바꾸지 않는다 — 표 아래에 다시 확인한 날을 적었다 | 제안 |
+| `2-summary.md` 2절 | 구조 | Anthropic 문서에 자동 캐싱(`cache_control` 을 요청 맨 위에 두면 마지막 블록에 중단점이 놓임)이 있다. 2절은 명시 중단점만 다룬다. 안: 2절 끝에 한 문단 | 새 내용을 더하는 일이라 남긴다. 오늘의 문서: "Automatic caching uses the same underlying caching infrastructure. Pricing, minimum token thresholds, context ordering requirements, and the 20-block lookback window all apply the same" | 제안 |
+| `2-summary.md`:130 ~ 149 | 사실 | 실험 [2] 의 유사도 여덟 값(0.64 · 0.29 · 0.82 · 0.84 · 0.86 · 0.86 · 0.44 · 1.00)을 다시 내지 못했다 | 문자 2-gram 을 세는 법을 일곱 가지로 바꿔 봤으나 값이 같지 않았다(공백 포함 0.67 · 0.35 · 0.80 · 0.83 · 0.88 · 0.86 · 0.45 · 1.00). 일곱 가지 모두에서 차례는 글과 같다(주문 1002 > 비밀번호 > 불가능 > 환불 가능 > 주문 취소) — 관찰 1 은 성립한다 | 확인하지 못함 |
+| `2-summary.md`:205 ~ 208 | 사실 | 파티션 해시 실험(Java 21)을 다시 돌리지 못했다 | 이 PC 의 Java 는 8 이다. 정규식 `\d{3,}` 와 ids 칸은 읽어서 출력 네 줄과 맞는 것을 봤다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 6 · 이해 2 · 문장 0 · 구조 제안 2 · 확인하지 못함 2.
+
+### 13-model-routing-and-fallback
+
+본 것: `2-summary.md` 304줄 · `1-question.md` 18줄 · `3-answer.md` 71줄. 질문과 정답은 문제 없음. 논문 둘의 초록 · 날짜, Anthropic 사후 분석의 수(0.8% · 08-29 · 16% · sticky), 캐스케이드 식, 실험 [A] · [B] 의 집계는 출처 · 다시 계산한 값과 같다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:88 | 낡음 | "Anthropic Structured outputs 문서는 숫자 범위(`minimum`·`maximum`)·문자열 길이 제약을 지원하지 않는다고 적는다" → "Anthropic 문서(\"Structured outputs schema rules\")는 숫자 범위(`minimum`·`maximum`·`multipleOf`)를 지원하지 않는다고 적고, 문자열 길이(`minLength`·`maxLength`)는 받되 강제하지 않는다고 적는다" | <https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules>: "Numerical constraints (such as `minimum`, `maximum`, `multipleOf`)"(Unsupported features) · "The API accepts `minLength` and `maxLength` but doesn't enforce them, so check string lengths in your own code." | 고침 |
+| `2-summary.md`:116 | 낡음 | Anthropic SDK 의 재시도 대상 "연결 오류·429·5xx" → "연결 오류·타임아웃·408·409·429·5xx(`x-should-retry` 헤더가 있으면 그 값을 따른다)" · OpenAI "SDK 재시도를 끄거나 한도에 합산하라" → "워커가 재시도를 관리하면 두 층이 곱해지지 않게 SDK 재시도를 끄라 — 워커 3번 × SDK 재시도 2회면 9번" | Anthropic "Errors": "the SDK retries connection errors, timeouts, and the statuses 408, 409, 429, and 500 and above" · OpenAI "Rate limits": "If your worker manages retries, disable SDK retries so the two layers don't multiply attempts. For example, three attempts in a worker with two SDK retries each can send nine requests." | 고침 |
+| `2-summary.md`:174 | 낡음 | "(상태 Development, 2026-10-08 확인)" → "(상태 Development, 2026-12-23 다시 확인 — 속성 정의는 `registry/README.md`로 옮겨졌다)" | 오늘의 `docs/gen-ai/registry/README.md` 에 두 속성이 Development 로 있다. `gen-ai-metrics.md` 는 `gh api` 로 404 | 고침 |
+| `2-summary.md`:218 | 낡음 | 거부 줄 끝에 한 문장을 더함: 거부는 HTTP 200 이라 오류 처리와 자동 재시도에 걸리지 않음 · 폴백은 서버 쪽(요청의 `fallbacks`)이나 클라이언트 쪽에서 | <https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback>: "The HTTP status is still 200, so error handlers and automatic retries don't catch it." · "Stop reasons and fallback": "Retry refused requests on a fallback model, server-side or in your client." | 고침 |
+| `2-summary.md`:248 | 낡음 | "실패 요청도 한도를 먹는다" → "먹을 수 있다" | 11 의 OpenAI 문장과 같다 | 고침 |
+| `2-summary.md`:296 ~ 297 | 낡음 | 근거 머리 "문서(모두 2026-10-08 확인)" → "(2026-10-08 확인, 2026-12-23 다시 확인)" · OpenAI 줄 "SDK 재시도를 끄거나 한도에 포함" → "재시도를 직접 관리하면 SDK 재시도를 끔(워커 3번 × SDK 2회 = 9번)" | 위와 같다 | 고침 |
+| `2-summary.md`:298 | 낡음 | Anthropic "Errors" 줄 "(연결 오류·429·5xx)" → "(연결 오류·타임아웃·408·409·429·5xx, `x-should-retry` 우선)" | 위와 같다 | 고침 |
+| `2-summary.md`:300 | 낡음 | Anthropic "Structured outputs"(숫자·문자열 제약 미지원) → "Structured outputs schema rules"(숫자 제약 미지원, 문자열 길이는 받되 강제하지 않음)과 새 주소 · "Refusals and fallback" 주소를 더함 | 위 88 · 218줄과 같다 | 고침 |
+| `2-summary.md`:301 | 낡음 | OTel 근거의 주소 `…/gen-ai-metrics.md` → `…/registry/README.md`, "2026-12-16부터 `gen-ai-metrics.md`는 없고 속성·지표 정의가 `registry/` 아래에 있다" | 묶음 02 의 10 에서 확인한 것과 같다(2026-12-16 커밋 "Generate registry pages per signal and split docs per operation (#797)") | 고침 |
+| `2-summary.md`:14 · 294 | 이해 | "요금 차이가 두 자릿수 크기(order of magnitude 둘, 약 100배)까지" → "요금이 자릿수 둘만큼(two orders of magnitude — 약 100배)까지 차이" | "두 자릿수"는 10 ~ 99 로 읽힌다. FrugalGPT 초록: "fees that can differ by two orders of magnitude" | 고침 |
+| `3-answer.md`:8 | 이해 | 정답 1 의 같은 낱말 | 위와 같다 | 고침 |
+| `2-summary.md`:89 | 이해 | 표 아래에 "*TTFT*: 첫 토큰까지 걸리는 시간(10)" 한 줄을 더함 | TTFT 가 3절의 표와 정답 4 에 풀이 없이 나온다 | 고침 |
+| `2-summary.md`:203 (코드 주석) | 구조 | 주석 "429·400·거부는 세지 않음(§4)"과 §4 표의 "429 일시 한도 — 따로 센다"의 말을 맞추는 안(주석을 "429는 따로, 400·거부는 세지 않음"으로) | 코드 예의 글이라 남긴다 — 뜻은 어긋나지 않는다(서킷 실패로는 세지 않는다) | 제안 |
+| `1-question.md`:8 (질문 4) | 질문정답 | 질문에 "(2026-10-08 문서 기준)"이 들어 있다. 답(숫자 범위는 Anthropic 미지원 · OpenAI 지원)은 오늘도 같다. 안: 날짜를 질문에서 빼고 정답에 둔다 | 질문의 글은 틀리지 않아 그대로 두었다 | 제안 |
+| `2-summary.md`:149 ~ 164 | 사실 | 실험 [B] 의 시드별 파싱 실패율(10.3% · 4.7% · 9.7%)을 다시 내지 못했다 | 저장소에는 코드의 핵심만 있다. A 호출 수 · 장애 중 실패 35 · 상태 전이 열세 개 · 모델별 집계의 합은 서킷 규칙으로 다시 계산해 같았다 | 확인하지 못함 |
+
+문장 다듬기: 1줄(그림 두 줄). 110 ~ 111줄: "게이트웨이 재시도 2회 시도 / 앱 재시도 3회 시도" → "게이트웨이 2회 시도 / 앱 3회 시도"(바로 아래 줄의 "3 × 3 × 2"와 같은 낱말로).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 9 · 이해 3 · 문장 1 · 구조 제안 2 · 확인하지 못함 1.
+
+### 14-structured-output-and-tool-calling
+
+본 것: `2-summary.md` 266줄 · `1-question.md` 19줄 · `3-answer.md` 86줄. 질문과 정답은 문제 없음. JSON Schema 의 절 번호 넷 · OpenAI 쪽 사실(JSON mode 와의 차이 · 지원 속성 · 모든 필드 required · 첫 요청 지연의 두 문구 · strict 권장) · `tool_result` 의 자리 · Toolformer 초록은 오늘의 글과 같다. Anthropic 구조화 출력 문서가 10-08 뒤에 여러 쪽으로 나뉘고 모델 세대별로 보장이 갈렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:74 ~ 79 | 낡음 | 3절 표 아래에 "2026-12-23 다시 확인" 여섯 줄을 더함: Claude 5.5 이하는 표 그대로(스키마 준수 보장) · 그 뒤 모델은 출력이 끝내 안 맞을 수 있고 200 + `schema_enforcement_failed`(버림 · 도구 호출 실행 안 함 · 과금) · JSON 은 `end_turn` 일 때만 파싱하고 도구는 `tool_use` 일 때만 실행 · 없는 값을 지어낼 수 있어 필수 + `null` · 스트림이 큰 조각으로 오고 `ping` 이 30초까지 벌어짐 | <https://platform.claude.com/docs/en/build-with-claude/structured-outputs>: "On Claude 5.5 and earlier models, structured outputs guarantee schema-compliant responses … On models later than Claude 5.5, output might never match your schema" · "Parse JSON output only when the stop reason is `end_turn`." · "…/output-that-never-matches": "The response has a 200 status code and `stop_reason: \"schema_enforcement_failed\"` … `content` can be empty" · "Discard the response. Don't run its tool calls" · "…/later-models": "Claude might make up a value. If your input might lack one, keep the property required and allow `null`." · "They can be 30 seconds apart, so set idle timeouts higher than that." · "You're billed for a response that stops with `schema_enforcement_failed`" | 고침 |
+| `2-summary.md`:69 | 낡음 | 표 Anthropic 칸 "숫자 범위(…)·문자열 길이·재귀 스키마 미지원 → 쓰면 400" → "숫자 범위(…)·재귀 스키마 미지원 → 쓰면 400. 문자열 길이(`minLength`·`maxLength`)는 받되 강제하지 않음" | "…/schema-rules" Unsupported features: "These features return a 400 error with details: Recursive schemas that use `$defs` or `definitions` … Numerical constraints" · "The API accepts `minLength` and `maxLength` but doesn't enforce them" | 고침 |
+| `2-summary.md`:70 | 낡음 | 표 enum 칸에 모델 세대를 나눔: "Claude 5.5 이하 모델: … 보장하지 않음. 그 뒤 모델: 스키마와 정확히 일치" | "On Claude 5.5 and earlier models, an `enum` or `const` value can also come back with different capitalization, with no error." · "…/later-models": "`enum` and `const` values match your schema exactly." | 고침 |
+| `2-summary.md`:38 | 낡음 | strict 도구의 보장에 조건을 더함: "중단 사유가 `tool_use`일 때" | "Strict tool use": "**Guarantees when the stop reason is `tool_use`:** Tool `input` strictly follows the `input_schema` · Tool `name` is always valid" | 고침 |
+| `2-summary.md`:53 | 낡음 | "\"grammar-constrained sampling\" … 로 바꿔 쓴다고 적는다" → "적었다(2026-10-08 확인 — 2026-12-23의 문서는 \"스키마를 문법으로 컴파일한다\"고만 적고 앞의 말은 쓰지 않는다)" | 오늘의 구조화 출력 쪽 여섯과 "Strict tool use"에 "sampling" · "decoding"이라는 낱말이 없다. "…/schema-rules": "Structured outputs work by compiling your JSON schemas into a grammar." | 고침 |
+| `2-summary.md`:56 | 낡음 | 문법 컴파일 머리 줄에 "2026-12-23 다시 확인 · 아래 Anthropic 세 줄은 Claude 5.5 이하 모델의 동작"을 더함 | "…/schema-rules" "Grammar compilation and caching": "This section describes Claude 5.5 and earlier models." · 상한 표 위: "The following limits apply to Claude 5.5 and earlier models." | 고침 |
+| `2-summary.md`:58 | 낡음 | "이름·설명만 바꾸면 유지된다" → "설명(`description`) 필드만 바꾸면 유지된다" | "Changing the JSON schema structure invalidates the grammar cache. When a request uses both structured outputs and tool use, changing its set of tools does too. Changing only `description` fields doesn't." — 오늘의 글에 이름은 없다 | 고침 |
+| `2-summary.md`:60 | 낡음 | 뒤 모델의 컴파일 한 줄을 더함: 스키마를 바꾸면(설명 포함) 다시 컴파일 · 같은 스키마로도 다시 일어날 수 있음 · 429 `schema_compilation_rate_limit_exceeded` · 529 · 명시 상한은 strict 도구 256개 | "…/later-models" "Schema compilation": "It happens after any change to the schema, including a `description`, and it can happen again with the same schema." · "On later models, the only complexity limits are 256 strict tools per request and the additional internal limits." | 고침 |
+| `2-summary.md`:80 | 낡음 | "Anthropic SDK 도우미는 …" → "Anthropic SDK 도우미 대부분은 …(Java SDK는 변환하지 않고 그런 제약을 거절한다)" | "…/sdk-helpers": "Most SDK helpers transform schemas that use unsupported features" · "The Java SDK doesn't transform schemas. Its local schema validation rejects unsupported constraints." | 고침 |
+| `2-summary.md`:167 | 낡음 | 처리 순서 ① 아래에 한 줄을 더함: "그 밖의 사유(schema_enforcement_failed 등) → 응답을 버린다(도구 호출도 실행하지 않는다)" | 위 74줄과 같다. 실험 코드의 `default` 갈래(알 수 없는 중단 사유 → 거절)와 같은 처리다 | 고침 |
+| `2-summary.md`:199 · 229 | 낡음 | 적용 3 과 장애 4 의 "(Anthropic 문서 …)"에 "Claude 5.5 이하 모델 기준"을 더함 | 위 56줄과 같다 | 고침 |
+| `2-summary.md`:243 | 낡음 | 장애 6 의 원인에 "(Anthropic 문서는 Claude 5.5 이하 모델에 대해 이렇게 적는다)"를 더함 | 위 70줄과 같다 | 고침 |
+| `2-summary.md`:249 | 낡음 | 핵심 문장 둘째에 "모델에 따라서는 출력이 끝내 스키마에 맞지 않은 채 200으로 온다(`schema_enforcement_failed`)"를 더함 | 위 74줄과 같다 | 고침 |
+| `2-summary.md`:266 ~ 268 | 낡음 | 근거 머리에 "Anthropic 쪽은 2026-12-23 다시 확인" · 아래에 하위 쪽 넷의 이름과 주소를 더함 | 오늘의 "Structured outputs" 쪽은 미지원 키워드 · 상한 · 캐시를 "schema rules"로, 거부 · enum 을 "troubleshooting"으로 보낸다 | 고침 |
+| `3-answer.md`:32 | 낡음 | 정답 3 의 enum 줄에 "(Claude 5.5 이하 모델)"을 더함 | 위 70줄과 같다. 질문 3 의 답 다섯과 숫자 범위의 답은 그대로다 | 고침 |
+| `3-answer.md`:61 | 낡음 | 정답 7 "(이름·설명만 바꾸면 유지)" → "(설명 필드만 바꾸면 유지 — Claude 5.5 이하 모델 기준)" | 위 58줄과 같다 | 고침 |
+| `3-answer.md`:85 | 낡음 | 정답 10 의 원인에 "Claude 5.5 이하 모델의 동작이다"를 더함 | 위 70줄과 같다 | 고침 |
+| `2-summary.md`:157 | 이해 | "푸시다운 오토마톤" 뒤에 "스택을 더해 중첩된 괄호를 따라가는 상태 기계"를 더함 | 풀이 없이 나온다 | 고침 |
+| `2-summary.md` 3절의 표 | 구조 | 표에 "끝내 스키마에 안 맞음" 행을 더하고 Anthropic 칸을 모델 세대 둘로 나누는 안 | 표를 다시 짜는 일이라 남긴다 — 표 아래에 적었다 | 제안 |
+| `2-summary.md`:107 ~ 112 (실험 코드) | 구조 | `switch` 에 `schema_enforcement_failed` 갈래를 이름으로 두는 안(지금은 `default` 가 받는다) | 실험 코드와 출력(그때의 판)을 바꾸는 일이라 남긴다 | 제안 |
+| `1-question.md`:11 · 14 (질문 7 · 10) | 질문정답 | 두 질문의 답이 Claude 5.5 이하 모델의 동작이다. 안: 뒤 모델에서 "200 인데 스키마에 안 맞는 응답"을 묻는 질문을 새로 두는 안 | 질문을 더하는 일이라 남긴다. 지금의 질문과 답은 틀리지 않다 | 제안 |
+| `2-summary.md`:80 | 낡음 | `transform_schema()` 라는 이름을 오늘의 문서에서 찾지 못했다 | 오늘의 "SDK helpers"는 변환의 다섯 단계만 적고 함수 이름을 싣지 않는다 — 10-08 의 기록으로 두었다 | 확인하지 못함 |
+| `2-summary.md`:132 ~ 142 | 사실 | 응답 처리 계약 실험(Java 21)을 다시 돌리지 못했다 | 이 PC 의 Java 는 8 이다. 출력 열 줄이 코드의 차례(중단 사유 → 문법 → 정규화 → 스키마 → 소유권)와 맞는 것을 읽어서 봤다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 17 · 이해 1 · 문장 0 · 구조 제안 3 · 확인하지 못함 2.
+
+### 15-rag-pipeline
+
+본 것: `2-summary.md` 325줄 · `1-question.md` 18줄 · `3-answer.md` 81줄. 사실 · 낡음은 문제 없음(Lewis 외의 초록 · 서론 · 4.1절의 11.8%, DPR 의 9 ~ 19% 와 식 (1), Contextual Retrieval 의 날짜 · "a few hundred tokens" · 5.7% → 2.9%, SLP3 2026-08-19판의 11장 이름이 글과 같다. 정답 7 이 드는 16번의 4.26행 · 4.21행도 16번의 글에 있다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:248 | 질문정답 | 적용 3 의 끝에 "pgvector의 반복 스캔도 같은 16번에서 다룬다"를 더함 | 정답 7 이 "반복 스캔·부분 인덱스·파티션을 함께 본다"고 답하는데 정리 글에는 부분 인덱스 · 파티션만 있었다. 16번 3절: "0.8.0부터 반복 인덱스 스캔(iterative index scan)이 있다" | 고침 |
+| `2-summary.md`:72 | 이해 | "임베딩·BM25 색인" → "임베딩·BM25(낱말 일치로 점수를 매기는 어휘 검색 — database/46) 색인" | BM25 가 풀이 없이 처음 나온다 | 고침 |
+| `2-summary.md`:79 ~ 80 | 이해 | 실험 1 의 검색 줄 아래에 "*TF-IDF*: 낱말이 그 청크에 자주 나올수록, 다른 청크에는 드물수록 가중치를 크게 주는 벡터 표현"을 더함 | TF-IDF 가 풀이 없이 처음 나온다 | 고침 |
+| `2-summary.md`:239 | 이해 | SQL 주석의 "문서 ACL" → "문서 ACL(접근 제어 목록)" | ACL 이 풀이 없이 처음 나온다 | 고침 |
+| `2-summary.md`:259 | 이해 | "(실험 1의 3절처럼)" → "(동작·원리 3절의 실험처럼)" | 실험 1 에는 절이 없다 — 가리키는 것은 동작·원리 3절(점수 임계값)의 실험이다 | 고침 |
+| `2-summary.md`:280 | 이해 | 장애 3 의 "(…, 실험 1)" → "(… — 동작·원리 3절, 실험 1과 같은 색인)" | 0.288 · 0.367 은 실험 1 의 표가 아니라 3절의 출력에 있다 | 고침 |
+| `2-summary.md` "### 3. 근거가 없을 때 — 점수 임계값" | 구조 | 3절의 출력 블록에 실험 이름과 라벨이 없다("실험 1과 같은 색인"뿐) — 글의 다른 곳이 "실험 1"로 부르게 된다. 안: "### 실험 1-b: 답 없는 질문의 top1 점수" 절로 떼고 `(실험, …)` 라벨을 단다 | 절을 더하는 일이라 남긴다 | 제안 |
+| `3-answer.md`:61 (정답 7) | 질문정답 | 정답이 16번의 수(선택도 10% 에서 평균 4.26행)를 든다 — 이 주제의 정리 글에는 없는 수다. 안: 수를 빼고 16번 링크만 두거나, 정리 글 적용 3 에 같은 수를 한 번 적는다 | 링크가 붙어 있고 수가 16번의 글과 같아 그대로 두었다 | 제안 |
+| `2-summary.md`:87 ~ 142 | 사실 | 실험 1(합성 말뭉치 seed 15)과 3절의 점수를 다시 내지 못했다 | 저장소에 말뭉치를 만드는 코드가 없다. 543 / 71 ≈ 7.6 · 73 → 2 · 150 → 240 은 표에서 다시 계산해 맞았고, 실험 2 의 두 정규식은 Python `re` 로 같은 결과(옛 패턴은 `[d100#1]` 을 놓침)를 냈다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 5 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 묶음 03 의 합과 다음 묶음이 알아야 할 것
+
+합: 본 줄 2,007 · 사실 0 · 질문정답 1 · 낡음 42 · 이해 12 · 문장 1 · 제안 11 · 확인하지 못함 8. 질문의 글은 다섯 주제 모두 그대로다. 검사: 검사기 테스트 301 · 동기화 테스트 35 통과 · `check_notes.py --all` 869 PASS / 0 FAIL · 생성 문서 같음.
+
+- **Anthropic 구조화 출력이 모델 세대로 갈렸다**: Claude 5.5 이하는 스키마 준수를 보장하고, 그 뒤 모델은 출력이 끝내 안 맞을 수 있다(200 + `stop_reason: "schema_enforcement_failed"`). 문서도 "schema rules" · "later models" · "troubleshooting" 등으로 나뉘었다. 뒤 주제(`20-agent-loop-and-tool-safety` · `21-mcp-protocol` · `22-prompt-injection-and-llm-security`)가 strict 도구 · 구조화 출력의 보장을 적으면 이 구분으로 대조한다.
+- **제공자의 재시도 안내가 바뀌었다**: Anthropic · OpenAI 모두 `x-should-retry` 헤더를 적고, OpenAI 는 `retry-after-ms` 와 "실패 요청은 한도에 들어갈 수 있다(can count)"로 적는다. OpenAI 프롬프트 캐시에는 `12h`(쓰기 2.5배)가 생겼다. `23-llm-observability-and-cost` 의 비용 식과 `20` 의 재시도 문장을 이것으로 대조한다.
+- **`23-llm-observability-and-cost` 의 OTel 주소**: `gen-ai-metrics.md` 는 없다. 속성(`gen_ai.request.model` 등)은 `docs/gen-ai/registry/README.md`, 지표는 `registry/metrics/` 아래에 있다.
+- 되풀이된 꼴: "(2026-10-08 확인)"이 붙은 제공자 문서의 요약(이번 묶음의 낡음 42 가운데 거의 전부) · 따옴표로 옮긴 영어 문장이 그 사이 바뀜 · 풀이 없이 처음 나오는 약어(RPM · ITPM · TTFT · ANN · HNSW · BM25 · TF-IDF · ACL) · 직역 낱말("두 자릿수 크기") · 실험을 가리키는 말이 다른 절의 출력을 가리킴 · 제목에 든 확인 날짜.
+- 제공자 문서는 주소 끝에 `.md` 를 붙이면 원문이 온다(Anthropic · OpenAI 둘 다) — HTML 에서 글을 뽑는 것보다 대조가 쉽다.
