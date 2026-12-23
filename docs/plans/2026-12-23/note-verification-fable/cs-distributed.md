@@ -506,3 +506,92 @@
 - 글이 "원본 ○○에 있다"고만 하고 넘긴 내용을 질문이 묻는지 본다 — 이 영역의 뒤쪽 주제는 원본 글(`systems/` · `ops-patterns/`)을 가리키며 줄인 곳이 많다.
 - Kafka 4.1 문서의 절 번호는 4.1.0 태그의 `docs/toc.html` 로 맞춘다(4.1 에서 Share Groups 가 들어와 Replication 이 4.9 · Log Compaction 이 4.10). 누리집의 새 꼴에는 절 번호가 없다.
 - 받아 둔 원문에 더한 것: Kafka 4.1.0 `docs/` 의 design · implementation · upgrade · toc · ops 와 `LogSegment.java` · `4.1` 가지의 `design.md` · Fowler "Event Sourcing" · PostgreSQL 17 62.5 · jackson-databind 의 `DeserializationFeature.java` 두 판 · Azure "Choreography" · Cassandra Tombstones · DML · Riak 의 두 쪽 · Shapiro 의 보고서 둘 · FLP 1985 · Gray 1978 · Ben-Or 1983 · Chandra · Toueg 1996 · 위키백과 "Two Generals' Problem" — 뒤 묶음(26 · 28 · 29 · 33)에서 다시 쓸 수 있다.
+
+## 묶음 06 (26 ~ 30)
+
+기준 `origin/main` = `a6b11ef7`. 검사기(`check_notes.py --all`)는 시작할 때 873 PASS / 0 FAIL, 끝난 뒤 873 PASS / 0 FAIL. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 보았다(모두 1,808줄). 실험은 다시 돌리지 않았고(컨테이너를 쓰지 않았다) 출력의 수를 손으로 다시 계산해 "관찰" 줄 · 정답과 맞춰 보았다.
+
+### 26-hybrid-clocks-and-truetime
+
+본 것: `2-summary.md` 280줄 · `1-question.md` 19줄 · `3-answer.md` 72줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:221` | 사실 | "상한을 키우면 안전해지지만 commit wait·읽기 재시작이 늘어난다(CockroachDB `--max-offset` 문서)." → "상한을 키우면 안전해지지만 대가가 따른다. Spanner에서는 commit wait(약 2ε)가 길어진다. CockroachDB에서는 장애에서 복구하는 시간과 불확실성 때문에 읽기를 다시 시작하는 횟수가 늘어난다(`--max-offset` 문서)." | 근거로 든 문서가 말하는 대가는 둘이고 commit wait 는 없다 — `cockroach start` 의 `--max-offset`: "Increasing this value will increase the time to recovery of failures as well as the frequency of uncertainty-based read restarts." <https://www.cockroachlabs.com/docs/stable/cockroach-start>. commit wait 가 ε 에 비례하는 것은 Spanner 쪽이다(논문 4.2.1 "the expected wait is at least 2 ∗ ε̄") | 고침 |
+| `2-summary.md:47` · `:255` | 사실 | "pt에서 ε 이상 벗어나지 않는다" · "ε 이상 벗어나지 않게 한다" → "ε보다 멀리 벗어나지 않는다" · "ε보다 멀리 벗어나지 않게 한다" | 같은 줄에 적힌 식이 `|l.f − pt.f| ≤ ε` 이다 — 차이가 꼭 ε 인 경우는 허용된다. "ε 이상 벗어나지 않는다"는 `< ε` 로 읽힌다. Kulkarni 외 2014 "Corollary 1. For any event f, |l.f − pt.f| ≤ ε" <https://cse.buffalo.edu/tech-reports/2014-04.pdf> | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): Kulkarni 외 2014(Figure 5 의 보내기 · 받기 규칙 네 갈래 · Theorem 1 · 2 · Corollary 1 · Corollary 3 "c.f ≤ N ∗ (ε + 1)" 과 그 증명의 "physical clock of a node is incremented by at least one between any two events on that node" · 3.4 의 "HLC only reads the physical clock but does not update it" · 6 Discussion 의 "most significant 48 bits" · "microsecond granularity" · "16 bits remain for c and allows it room to grow up to 65536") · Spanner 2012(3 의 `TT.now()` · `TT.after` · `TT.before` · "analogous to UNIX time with leap-second smearing" · "The majority of masters have GPS receivers" · Armageddon masters · "a variant of Marzullo's algorithm" · "varying from about 1 to 7 ms over each poll interval. ε̄ is therefore 4 ms most of the time" · 30초 · 200 microseconds/second · "sawtooth bounds from 0 to 6 ms. The remaining 1 ms comes from the communication delay to the time masters" · 주파수가 벗어난 기계의 축출 · 4.1.2 의 Start · Commit Wait 와 네 줄 증명 · 4.2.1 "at least 2 ∗ ε̄ … typically overlapped with Paxos communication" · 5.1 "commit wait is about 5ms") · CockroachDB `cockroach start`(`--max-offset` "Default: 500ms") · Transaction Layer("out of sync with at least half of the other nodes in the cluster by 80% of the maximum offset allowed, it crashes immediately" · "violations of single-key linearizability between causally dependent transactions" · non-blocking 범위의 "commit-wait" · read refreshing) · Operational FAQs(vMotion · `server.clock.forward_jump_check_enabled` · `--clock-device` 와 "you should not enable … because forward jumps will be expected and harmless" · "Google and Amazon have time sources that are compatible with each other … incompatible with the default NTP pool") · MIT 6.5840 일정("mar 31 LEC 12: Spanner — Read Spanner (2012)").
+
+다시 계산한 것(모두 글과 같음): 실험 1 의 네 줄(A +40ms — 1040 · 받기 (1040,1) · 보내기 (1040,2) · A 받기 pt 1051 → (1051,0)) · 2b 의 다섯 줄(15000 − 5001 = 9999 · 8999 · 4999 · 1 · 0) · 실험 3 의 평균 대기 2ε + 1(8001 · 14001) 과 위반 비율의 기댓값(끔: 두 균등 어긋남의 차가 0 ~ 0.5ms 를 넘을 확률 약 0.47 · ±7000µs: (14000 − 8250)² ÷ (2 × 14000²) ≈ 0.084 · ±10000µs: ≈ 0.173 — 출력 46940 · 8432 · 17063 이 그 둘레다) · 정답 2 의 계산.
+
+낡음으로 본 것: 글은 `cockroach start` 문서의 판을 "v26.3"으로 적었고, 글이 단 `stable` 주소는 오늘 v26.4 를 연다. `--max-offset` 의 기본값(500ms) · 80% 규칙 · FAQ 의 문장은 v26.4 에서도 같아 고치지 않았다.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 27-chain-replication-and-striping
+
+본 것: `2-summary.md` 298줄 · `1-question.md` 19줄 · `3-answer.md` 92줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:154` | 이해 | "핫 원장 0이 놓인 bookie 0·1·2에 9000씩 더 얹혔다." → "핫 원장 0의 9000개가 bookie 0·1·2에 놓여, 이 세 대가 나머지 두 대보다 8000씩 많다(20000 대 12000)." | 바로 위 출력은 `[20000, 20000, 20000, 12000, 12000]` 이다. 순환 배치에서 bookie 마다 원장 12개가 놓이고, 0 · 1 · 2 는 그 가운데 하나가 9000개짜리라 11 × 1000 + 9000 = 20000, 3 · 4 는 12 × 1000 = 12000 — 차이는 8000 이다. "9000씩 더"는 출력과 맞지 않는다 | 고침 |
+| `2-summary.md:194` | 문장 | "bookie의 `journalSyncData`(기본 true)는 저널을 fsync한 뒤 확인한다." → "`journalSyncData`(기본 true)가 켜져 있으면 bookie는 저널을 fsync한 뒤 확인한다." | 설정 이름이 "확인한다"의 주어로 읽혔다. 뜻은 그대로다 | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): MIT 6.5840 2026 L13 노트(두 접근 · "must handle split-brain syndrome … often uses paxos/raft" · ROWA · "N replicas can survive N-1 failures" · 헤드 · 테일 · 중간 장애와 체인 늘리기 · The Question · "p/b slow if even one server slow, quorum tolerates temporary slow minority" · 장애 탐지기의 딜레마 · "a terabyte at a gigabit/second takes two hours!" · rndpar 와 서버 셋이 함께 죽는 경우) · CR FAQ("Raft, for example, is not good at for replicating large amounts of data" · 분할 때 "safe (linearizable), but not very live" · "the paper doesn't explain how to avoid it" · 테일의 리스) · van Renesse · Schneider 2004("Servers are assumed to be fail-stop" · "at most t − 1 of the servers" · "reliable FIFO link" · Update Propagation Invariant 의 `Hist^j ⪯ Hist^i`) · BookKeeper 4.17.3 "The BookKeeper protocol"(메타데이터의 칸 · "E >= Qw >= Qa … the ledger creation operation will fail" · write quorum 의 `(entryid % E)` 와 표의 여섯 줄 · "There are only E distinct write quorums" · "The system can tolerate Qa – 1 failures without data loss." · "only if all entries with lower entry ids in the ledger have already been acknowledged" · 새 fragment 와 CAS · "(Qw - Qa)+1 bookies from each write quorum" · "LedgerFenced should be treated like a timeout" · "BookKeeper does not provide leader election") · BookKeeper 설정 참조(`journalSyncData` — "By default, data sync is enabled" · AutoRecovery 의 `ensemblePlacementPolicy` 기본 `RackawareEnsemblePlacementPolicy`) · "BookKeeper administration"("Ideally, the directories specified journalDirectory and ledgerDirectories should be on difference devices.") · concepts 의 striping · 원본 `systems/striping` 의 세 대목("2대까지 죽어도 안전" · "(확인 필요)" · 정답 3 의 "6ms 수준"). Kafka 4.1 의 `acks=all` 과 `replica.lag.time.max.ms` 30000 은 묶음 05 에서 받아 둔 원문으로 보았다.
+
+다시 계산한 것(모두 글과 같음): [A] · [B] 의 합(2 + 2 + 2 · 2 + 20 + 2) · 프라이머리 + 가장 느린 백업(2 + 2 · 2 + 20) · 느린 노드에 남은 일(200 × 20ms = 4000ms 에서 쓰기에 든 약 420ms 를 뺀 값이 3593ms 둘레) · [C] 의 5 × 6000 = 10000 × 3 · 세 배치의 합이 모두 84000 · 최대/평균 28000 ÷ 16800 = 1.67 · 23000 ÷ 16800 = 1.37 · 20000 ÷ 16800 = 1.19 · 펜싱 (3 − 2) + 1 = 2.
+
+남긴 것: `2-summary.md:252` 의 `[?]`(랙마다 bookie 수가 다를 때의 쏠림)는 글이 스스로 확인하지 못했다고 표시한 문장이라 그대로 두었다.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 1 · 구조 제안 0 · 확인하지 못함 0.
+
+### 28-consensus-paxos
+
+본 것: `2-summary.md` 294줄 · `1-question.md` 18줄 · `3-answer.md` 76줄. 문제 없음.
+
+출처로 맞춰 본 것(모두 글과 같음): Lamport "Paxos Made Simple"(2.1 의 안전성 조건 셋 · "customary asynchronous, non-Byzantine model" · 2.2 의 "There is an obvious generalization of a majority" · P1a 와 "assuming unique proposal numbers" · 2.3 "a value could be chosen with no learner ever finding out" · 2.4 의 distinguished proposer 와 "must use either randomness or real time" · 2.5 "each process plays the role of proposer, acceptor, and learner" · "An acceptor records its intended response in stable storage before actually sending the response" · "disjoint sets of numbers" · "Each proposer remembers (in stable storage) the highest-numbered proposal it has tried to issue" · 3 의 135 ~ 140 예와 no-op) · MIT 6.5840 2026 L4 노트("tricky b/c "chosen" is system-wide property" · "protocol will not change its mind" · "note: majority is out of all servers, not just out of live ones" · "2f+1 servers can tolerate f failed servers" · "no majority -> cannot proceed" · "if there's evidence that agreement *might* have been reached already, must act as if it had been." · "n=12 sees both vA and vB, but must choose vB" · "why does accept handler check n >= n_p?" · "oops, for a while A was chosen, then changed to B!" · "if lost, do not re-join!") · Raft 논문 10절("The algorithms for Chubby and Spanner have not been published in detail, though both claim to be based on Paxos.") · 5.4.1 의 선거 제한.
+
+다시 계산한 것(모두 글과 같음): 실험 1 ~ 4′ 의 다섯 흐름을 규칙대로 손으로 따라가 선택된 값의 목록이 출력과 같음을 보았다(3 은 세 대가 모두 `p2` 까지 받은 뒤 `a1A` 가 S1 · S2 에, `a2B` 가 S2 · S3 에 · 4 는 S2 가 `np` 를 잃고 `a10X` 를 받아 X 가 S1 · S2 로) · 실험 6 의 C(5,2) = 10 · C(10,2) = 45 · 서로소 쌍 10 × C(3,2) ÷ 2 = 15 · 크기 3 은 0.
+
+열지 않은 출처(의심은 없다): DDIA 1판 9장(책).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 29-outbox-vs-dispatch-log
+
+본 것: `2-summary.md` 201줄 · `1-question.md` 17줄 · `3-answer.md` 52줄. 문제 없음.
+
+출처로 맞춰 본 것(모두 글과 같음): microservices.io "Pattern: Transactional outbox"("Messages are guaranteed to be sent if and only if the database transaction commits" · "The Message relay might publish a message more than once. It might, for example, crash after publishing a message but before recording the fact that it has done so." · "a message consumer must be idempotent") · 같은 영역 `16-outbox-and-dual-write` 의 실험 기록("94회 재시작 후 수동 중단" · "전체 658, 서로 다른 7" · 배치 10 · 7번째 발행 직후 halt · 미발행 200 · 실험 A · B · `halt` 로 진짜 프로세스를 죽임) · 원본 `systems/outbox-vs-dispatch-log` 의 절(비교표 · 상태형 · 사건형의 예 · 성립 조건 둘 · 「현장에서 만나는 상황」 · 전량 스캔의 비용 · 다른 저장소에 두면 안 되는 이유 · 폴링 vs CDC).
+
+다시 계산한 것(모두 글과 같음): 100 × 3 = 300 · 실시간 경로에서 빠진 20(끝자리 0 의 `APPROVED` 10 + 끝자리 3 의 `SHIPPED` 10) → 280 · 상태형 소비자의 틀린 주문 10(끝자리 3) · `APPROVED` 90 · 배치 1회차의 대상 20(현재 상태 `SHIPPED` 에 로그가 없는 끝자리 3 과 5) · 300 − 290 = 중복 10 · 2회차 0.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 30-batch-and-stream-processing
+
+본 것: `2-summary.md` 278줄 · `1-question.md` 18줄 · `3-answer.md` 74줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md:44` | 이해 | "`<the, 1>` 수천 개 → `<the, 3842>` 하나" → "… `<the, 3842>` 하나 — 3842는 예시" | 논문 4.3 에는 "hundreds or thousands of records of the form <the, 1>" 까지만 있고 3842 라는 수는 없다. 같은 줄이 "(§4.3)"을 근거로 달아 논문의 수로 읽힌다. `cs/README.md` 의 규칙("설명용으로 든 수치는 (예시)를 붙인다")대로 표시했다 | 고침 |
+
+출처로 맞춰 본 것(모두 글과 같음): Dean · Ghemawat 2004(3.1 의 "hash(key) mod R). The number of partitions (R) and the partitioning function are specified by the user" · "an external sort is used" · 3.3 의 끝난 map 의 재실행과 끝난 reduce · "We rely on the atomic rename operation" · 결정적 함수의 전제 · 3.5 "M = 200,000 and R = 5,000, using 2,000 worker machines" · 3.6 "takes 44% longer to complete when the backup task mechanism is disabled" · 4.3 "commutative and associative") · Flink 2.1 "Timely Stream Processing"(처리 시간 "the system clock of the machines that run the respective operator" · 이벤트 시간 "occurred on its producing device … the progress of time depends on the data, not on any wall clocks" · "A Watermark(t) declares that event time has reached time t in that stream, meaning that there should be no more elements from the stream with a timestamp t' <= t" · "Such an operator's current event time is the minimum of its input streams' event times." · late elements) · Kafka 4.1.0 `docs/streams/core-concepts.html`("stream time" · "a record is discarded if its timestamp dictates it belongs to a window, but the current stream time is greater than the end of the window plus the grace period" · "commits on the input topic offsets, updates on the state stores, and writes to the output topics will be completed atomically instead of treating Kafka as an external system that may have side-effects" · "requires brokers version 2.5 or newer") · 4.1.0 `StreamsConfig.java`(`processing.guarantee` 의 기본 `AT_LEAST_ONCE` · 허용 값 둘) · 4.1.0 `TimeWindows.java`("aligned to the epoch … the first window starts at timestamp zero" · `ofSizeWithNoGrace` 의 CAUTION) · 4.1.0 `KStreamWindowAggregate.java`(`windowCloseTime = observedStreamTime - windows.gracePeriodMs()` · `if (windowEnd > windowCloseTime)`) · 4.1.0 `AbstractKStreamTimeWindowAggregateProcessor.java`("Skipping record for expired window. topic=[{}] partition=[{}] offset=[{}] timestamp=[{}] window={} expiration=[{}] streamTime=[{}]" · `droppedRecordsSensor.record()`) · MIT 6.5840 일정(LEC 1 의 준비 읽기 MapReduce (2004) · Lab 1) · 같은 영역 `17` 의 4절 · `systems/straggler` 의 Speculative Execution.
+
+다시 계산한 것(모두 글과 같음): 스큐의 합 62469 + 12468 + 12460 + 12603 = 100000 · 솔팅 1단계의 합 100000 · 2단계의 합 252 + 249 + 251 + 251 = 1003(= 소금을 붙인 키 4 + 다른 키 999) · 62469 ÷ 약 12500 ≈ 5배 · 윈도 실험의 일곱 줄을 소스의 식(`윈도 끝 > stream time − grace`)으로 따라감(`t=4s`: 10 > 12 − 5 · `t=5s`: 10 > 20 − 5 가 거짓이라 버려짐 · `t=13s`: 20 > 15) · 정답 7 의 표.
+
+낡음으로 본 것: 글은 Kafka Streams 를 4.1.0, Flink 문서를 2.1 로 못 박아 적었다. 그 판의 원문과 맞아 고치지 않았다.
+
+열지 않은 출처(의심은 없다): DDIA 1판 10 · 11장(책).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 06 의 합
+
+사실 2 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 1 · 제안 0 · 확인하지 못함 0. 질문의 글(`1-question.md`)과 정답 글(`3-answer.md`)은 고치지 않았다. 제목 줄 · 질문과 정답의 번호와 수(10 · 10 · 9 · 8 · 9) · 파일 목록은 다섯 주제 모두 `origin/main` 과 같다.
+
+### 다음 묶음이 알아야 할 것(묶음 06)
+
+- 이 다섯은 따옴표 · 절 번호 · 실험의 수가 거의 모두 출처와 맞았다(`28` · `29` 는 고친 곳이 없다). 나온 결함은 **근거로 든 문서가 말하지 않는 대가를 그 문서에 붙인 문장**(다른 제품의 대가와 한 줄에 섞임) · **`≤` 를 "이상 … 않는다"로 옮긴 경계 낱말** · **출력의 차이(8000)를 원장의 크기(9000)로 적은 관찰 줄** · **논문 절 번호 곁에 놓인 설명용 수** 였다.
+- 실험의 "관찰" 줄은 출력의 수로 직접 빼 보아야 드러난다 — 합이 맞아도 "얼마나 더"가 틀릴 수 있다.
+- CockroachDB 의 `stable` 주소는 오늘 v26.4 를 연다(글의 표기는 v26.3). 뒤 주제가 같은 문서를 가리키면 기본값이 그대로인지만 본다.
+- 받아 둔 원문에 더한 것: Kulkarni 외 2014 · Spanner 2012 · CockroachDB 의 세 쪽 · 6.5840 L13 노트와 CR FAQ · van Renesse · Schneider 2004 · BookKeeper 의 protocol · 설정 참조 · administration · concepts · "Transactional outbox" · MapReduce 2004 · Flink 2.1 time · Kafka 4.1.0 의 `core-concepts.html` · `StreamsConfig.java` · `TimeWindows.java` · `KStreamWindowAggregate.java` · `AbstractKStreamTimeWindowAggregateProcessor.java` — 뒤 묶음(31 · 33 과 스트림 · 저장소 쪽)에서 다시 쓸 수 있다.
