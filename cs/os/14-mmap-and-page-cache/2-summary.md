@@ -109,6 +109,8 @@ Kafka가 자기 캐시를 두지 않고 OS 페이지 캐시에 맡기는 이유�
 - 기본값 10·20·500·3000은 작성 환경(리눅스 7.0)의 `/proc/sys/vm/dirty_*` 값과 같았다. 문서는 각 값의 의미를 적는다(kernel.org sysctl/vm).
 - 그래서 `write` 성공은 "디스크에 있다"가 아니다. 전원이 나가면 dirty 페이지는 사라진다(24번 fsync).
 
+  - *flusher 스레드*: dirty 페이지를 디스크에 기록하는 커널의 백그라운드 스레드다(kernel.org sysctl/vm "background kernel flusher threads").
+
 ### 4. 파일 끝 너머를 건드리면 — SIGBUS
 
 ```text
@@ -222,7 +224,7 @@ try (FileChannel ch = FileChannel.open(path, READ, WRITE)) {
 
 - **현상**: 서비스가 로그 회전·파일 교체 시점에 죽는다.
 - **보이는 형태**: 종료 코드 135(128 + 7), 셸 메시지 "버스 오류(Bus error)". 자바면 `InternalError: a fault occurred in an unsafe memory access operation`.
-- **원인**: 프로세스가 `mmap`한 파일을 다른 프로세스가 `truncate`했다. 파일 끝을 넘은 페이지에 접근하면 커널이 `SIGBUS`를 보낸다(mmap(2)). 디스크가 꽉 차 sparse 파일의 구멍에 쓸 블록을 못 받을 때도 SIGBUS가 난다. ext4의 `page_mkwrite`가 `ENOSPC`를 받으면 `vmf_fs_error`가 `VM_FAULT_SIGBUS`로 바꾼다(include/linux/mm.h, fs/ext4/inode.c).
+- **원인**: 프로세스가 `mmap`한 파일을 다른 프로세스가 `truncate`했다. 파일 끝을 넘은 페이지에 접근하면 커널이 `SIGBUS`를 보낸다(mmap(2)). 디스크가 꽉 차 sparse 파일(크기만 잡혀 있고 디스크 블록이 아직 배정되지 않은 구간이 있는 파일)의 구멍에 쓸 블록을 못 받을 때도 SIGBUS가 난다. ext4의 `page_mkwrite`가 `ENOSPC`를 받으면 `vmf_fs_error`가 `VM_FAULT_SIGBUS`로 바꾼다(include/linux/mm.h, fs/ext4/inode.c).
 - **대처**
   - 매핑 중인 파일은 제자리에서 줄이지 않는다. 새 파일에 쓰고 `rename`으로 교체한다.
   - 파일 크기를 미리 확정(`fallocate`)하고 매핑 범위를 그 안으로 제한한다.
