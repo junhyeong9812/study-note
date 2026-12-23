@@ -112,7 +112,7 @@ where id = 1 and version = 0
 - Spring은 이를 `OptimisticLockingFailureException` 계열로 번역한다.
   - Hibernate `StaleObjectStateException`·`StaleStateException` → `ObjectOptimisticLockingFailureException`(Spring 6.2 `HibernateJpaDialect`)
   - `jakarta.persistence.OptimisticLockException` → `JpaOptimisticLockingFailureException`(`EntityManagerFactoryUtils`)
-- 허용 타입: Jakarta Persistence 기준 `int`·`Integer`·`short`·`Short`·`long`·`Long`·`java.sql.Timestamp`. Hibernate는 `Instant` 같은 날짜 타입도 허용한다. 가이드는 타임스탬프 버전이 "버전 번호보다 덜 믿을 만하다"고 적는다.
+- 허용 타입: Jakarta Persistence 3.1(Hibernate 6.6이 따르는 판) 기준 `int`·`Integer`·`short`·`Short`·`long`·`Long`·`java.sql.Timestamp`. Hibernate는 `Instant` 같은 날짜 타입도 허용한다. Jakarta Persistence 3.2부터는 표준에도 `java.time.Instant`·`java.time.LocalDateTime`이 들었다. 가이드는 타임스탬프 버전이 "버전 번호보다 덜 믿을 만하다"고 적는다.
 - 앱이 버전 값을 직접 고치면 안 된다(가이드 "forbidden"). 강제로 올리려면 `LockModeType.OPTIMISTIC_FORCE_INCREMENT`.
 
 ### 5. 충돌률이 성능을 가른다
@@ -236,11 +236,12 @@ for (int attempt = 1; ; attempt++) {
   - database [52-offline-concurrency-patterns](../52-offline-concurrency-patterns/2-summary.md)(여러 요청에 걸친 버전·aggregate 버전)
   - [api-design/11-concurrency-control-in-apis](../../api-design/11-concurrency-control-in-apis/2-summary.md)(ETag·`If-Match`·412)
   - [ops-patterns/14-logical-clock](../../ops-patterns/14-logical-clock/2-summary.md) — 논리 시계
-  - [api-design/03-stock-deduct](../../api-design/24-case-stock-deduct/2-summary.md) — 재고 차감의 방식 비교
+  - [api-design/24-case-stock-deduct](../../api-design/24-case-stock-deduct/2-summary.md) — 재고 차감의 방식 비교
 - 논문·강의
   - H. T. Kung, J. T. Robinson, "On Optimistic Methods for Concurrency Control", ACM TODS 6(2), 1981 — 읽기·검증·쓰기 단계, 검증 조건 (1)~(3)
   - CMU 15-445/645 Fall 2024 Lecture #18 Timestamp Ordering Concurrency Control(OCC 세 단계, 전방·후방 검증, 약점) <https://15445.courses.cs.cmu.edu/fall2024/notes/18-timestampordering.pdf> · Fall 2023 Lecture #17 노트(Basic T/O, R-TS·W-TS, Thomas Write Rule) <https://15445.courses.cs.cmu.edu/fall2023/notes/17-timestampordering.pdf>
 - PostgreSQL 17: 13.2.1 Read Committed — 동시 갱신 뒤 WHERE 재평가 <https://www.postgresql.org/docs/17/transaction-iso.html>
+- Jakarta Persistence `@Version` Javadoc — 3.1은 `java.sql.Timestamp`까지, 3.2는 `java.time.Instant`·`java.time.LocalDateTime`까지 든다 <https://github.com/jakartaee/persistence/blob/3.2-3.2.0-RELEASE/api/src/main/java/jakarta/persistence/Version.java>
 - Hibernate ORM 6.6 User Guide — 11.1 Optimistic(`@Version` 허용 타입, 버전 번호 vs 타임스탬프, 예 458 `@OptimisticLock(excluded)`), 표 LockModeType(`OPTIMISTIC_FORCE_INCREMENT`) <https://docs.jboss.org/hibernate/orm/6.6/userguide/html_single/Hibernate_User_Guide.html>
 - Hibernate ORM 6.6 소스 `hibernate-core/src/main/java/org/hibernate/StaleObjectStateException.java`(예외 메시지) · 가이드 HQL `update versioned`(벌크 UPDATE는 기본적으로 버전 불변) · 6.6 Javadoc `org.hibernate.stat.Statistics#getOptimisticFailureCount` <https://docs.hibernate.org/orm/6.6/javadocs/org/hibernate/stat/Statistics.html>
 - Spring Framework 6.2: `spring-orm/.../vendor/HibernateJpaDialect.java`(StaleObjectStateException → `ObjectOptimisticLockingFailureException`), `EntityManagerFactoryUtils.java`(`OptimisticLockException` → `JpaOptimisticLockingFailureException`) <https://github.com/spring-projects/spring-framework>
