@@ -1,6 +1,12 @@
 # sql/26-윈도우 함수의 개념 — 집계와 무엇이 다른가 — 질문
 
-예시 데이터는 26~31 여섯 주제가 공유한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. ★ 접느냐 안 접느냐 (예측)
+
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
 WITH emp8 AS (
@@ -28,12 +34,6 @@ emp8                                dept
 +----+------+---------+--------+
 ```
 
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. ★ 접느냐 안 접느냐 (예측)
-
 ```sql
 -- (A)
 SELECT AVG(salary) FROM emp8;
@@ -53,9 +53,65 @@ SELECT name, salary, AVG(salary) OVER () FROM emp8;
 
 4. `cho` 의 편차 (경계)
 
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+
+```sql
+WITH emp8 AS (
+  SELECT id, name, dept_id, salary FROM emp
+  UNION ALL SELECT 5, 'eve', 10, 300
+  UNION ALL SELECT 6, 'fay', 10, 500
+  UNION ALL SELECT 7, 'gus', 20, 400
+  UNION ALL SELECT 8, 'hui', 20, 400
+)
+```
+
+```text
+emp8                                dept
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |  <- 사원이 없는 부서
+|  4 | dan  |    NULL |    400 |    +----+-------+
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
+```
+
 - `salary - AVG(salary) OVER ()` 가 `cho` 행에서 어떤 값이 되고, 그 값은 「평균과 같다」는 뜻인가?
 
 5. ★ `GROUP BY` 와 같이 쓰면 (예측)
+
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+
+```sql
+WITH emp8 AS (
+  SELECT id, name, dept_id, salary FROM emp
+  UNION ALL SELECT 5, 'eve', 10, 300
+  UNION ALL SELECT 6, 'fay', 10, 500
+  UNION ALL SELECT 7, 'gus', 20, 400
+  UNION ALL SELECT 8, 'hui', 20, 400
+)
+```
+
+```text
+emp8                                dept
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |  <- 사원이 없는 부서
+|  4 | dan  |    NULL |    400 |    +----+-------+
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
+```
 
 ```sql
 SELECT dept_id, COUNT(*) AS c, SUM(COUNT(*)) OVER () AS total_rows, COUNT(*) OVER () AS group_cnt
@@ -79,6 +135,34 @@ SELECT SUM(SUM(salary) OVER ()) OVER () FROM emp8;
 
 7. 창에 섞인 빈 행 (예측)
 
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+
+```sql
+WITH emp8 AS (
+  SELECT id, name, dept_id, salary FROM emp
+  UNION ALL SELECT 5, 'eve', 10, 300
+  UNION ALL SELECT 6, 'fay', 10, 500
+  UNION ALL SELECT 7, 'gus', 20, 400
+  UNION ALL SELECT 8, 'hui', 20, 400
+)
+```
+
+```text
+emp8                                dept
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |  <- 사원이 없는 부서
+|  4 | dan  |    NULL |    400 |    +----+-------+
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
+```
+
 ```sql
 SELECT d.name AS dept, COUNT(*) OVER (PARTITION BY d.id) AS star,
        COUNT(e.id) OVER (PARTITION BY d.id) AS emp_cnt
@@ -89,6 +173,34 @@ FROM dept d LEFT JOIN emp8 e ON e.dept_id = d.id;
 
 8. 무엇을 세야 인원수인가 (연결)
 
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+
+```sql
+WITH emp8 AS (
+  SELECT id, name, dept_id, salary FROM emp
+  UNION ALL SELECT 5, 'eve', 10, 300
+  UNION ALL SELECT 6, 'fay', 10, 500
+  UNION ALL SELECT 7, 'gus', 20, 400
+  UNION ALL SELECT 8, 'hui', 20, 400
+)
+```
+
+```text
+emp8                                dept
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |  <- 사원이 없는 부서
+|  4 | dan  |    NULL |    400 |    +----+-------+
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
+```
+
 - 외부 조인 뒤의 창에서 「사원 수」를 세려면 어느 열을 세고, 그 열이 만족해야 할 조건은 무엇인가?
 
 9. 어디에 쓸 수 있나 (경계)
@@ -96,6 +208,34 @@ FROM dept d LEFT JOIN emp8 e ON e.dept_id = d.id;
 - 윈도우 함수를 쓸 수 있는 절은 어디어디이고, 쓸 수 없는 절은 어디인가?
 
 10. ★ 방언 — `FILTER` 와 `OVER` (예측)
+
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+
+```sql
+WITH emp8 AS (
+  SELECT id, name, dept_id, salary FROM emp
+  UNION ALL SELECT 5, 'eve', 10, 300
+  UNION ALL SELECT 6, 'fay', 10, 500
+  UNION ALL SELECT 7, 'gus', 20, 400
+  UNION ALL SELECT 8, 'hui', 20, 400
+)
+```
+
+```text
+emp8                                dept
++----+------+---------+--------+    +----+-------+
+| id | name | dept_id | salary |    | id | name  |
++----+------+---------+--------+    +----+-------+
+|  1 | ann  |      10 |    300 |    | 10 | sales |
+|  2 | bob  |      10 |    500 |    | 20 | dev   |
+|  3 | cho  |      20 |   NULL |    | 30 | hr    |  <- 사원이 없는 부서
+|  4 | dan  |    NULL |    400 |    +----+-------+
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
+```
 
 ```sql
 SELECT name, salary, SUM(salary) FILTER (WHERE salary > 300) OVER () AS s FROM emp8;

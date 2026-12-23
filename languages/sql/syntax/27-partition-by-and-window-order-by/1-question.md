@@ -1,6 +1,12 @@
 # sql/27-`PARTITION BY` 와 윈도우 `ORDER BY` — 질문
 
-예시 데이터는 26~31 여섯 주제가 공유한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. ★ 칸막이는 사람을 내보내나 (예측)
+
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
 
 ```sql
 WITH emp8 AS (
@@ -28,12 +34,6 @@ emp8                                파티션으로 보면
 +----+------+---------+--------+
 ```
 
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. ★ 칸막이는 사람을 내보내나 (예측)
-
 ```sql
 SELECT name, dept_id, SUM(salary) OVER () AS all_sum,
        SUM(salary) OVER (PARTITION BY dept_id) AS dept_sum
@@ -47,6 +47,34 @@ FROM emp8;
 - `PARTITION BY dept_id` 에서 `NULL` 이 한 칸이 되는 것은, `COUNT(DISTINCT dept_id)` 가 `NULL` 을 안 세는 것과 어떻게 다른가?
 
 3. ★ `ORDER BY` 하나로 값이 바뀐다 (예측)
+
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+
+```sql
+WITH emp8 AS (
+  SELECT id, name, dept_id, salary FROM emp
+  UNION ALL SELECT 5, 'eve', 10, 300
+  UNION ALL SELECT 6, 'fay', 10, 500
+  UNION ALL SELECT 7, 'gus', 20, 400
+  UNION ALL SELECT 8, 'hui', 20, 400
+)
+```
+
+```text
+emp8                                파티션으로 보면
++----+------+---------+--------+
+| id | name | dept_id | salary |    dept_id = 10   : ann(300) bob(500) eve(300) fay(500)
++----+------+---------+--------+    dept_id = 20   : cho(NULL) gus(400) hui(400)
+|  1 | ann  |      10 |    300 |    dept_id = NULL : dan(400)
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
+```
 
 ```sql
 SELECT name, dept_id,
@@ -67,6 +95,34 @@ FROM emp8;
 
 6. ★ 동률이 있는 열로 줄 세우면 (예측)
 
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+
+```sql
+WITH emp8 AS (
+  SELECT id, name, dept_id, salary FROM emp
+  UNION ALL SELECT 5, 'eve', 10, 300
+  UNION ALL SELECT 6, 'fay', 10, 500
+  UNION ALL SELECT 7, 'gus', 20, 400
+  UNION ALL SELECT 8, 'hui', 20, 400
+)
+```
+
+```text
+emp8                                파티션으로 보면
++----+------+---------+--------+
+| id | name | dept_id | salary |    dept_id = 10   : ann(300) bob(500) eve(300) fay(500)
++----+------+---------+--------+    dept_id = 20   : cho(NULL) gus(400) hui(400)
+|  1 | ann  |      10 |    300 |    dept_id = NULL : dan(400)
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
+```
+
 ```sql
 SELECT name, salary, SUM(salary) OVER (PARTITION BY dept_id ORDER BY salary) AS running
 FROM emp8;
@@ -76,6 +132,34 @@ FROM emp8;
 
 7. ★ 방언 — 창 안의 `NULL` 은 어디에 서나 (예측)
 
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+
+```sql
+WITH emp8 AS (
+  SELECT id, name, dept_id, salary FROM emp
+  UNION ALL SELECT 5, 'eve', 10, 300
+  UNION ALL SELECT 6, 'fay', 10, 500
+  UNION ALL SELECT 7, 'gus', 20, 400
+  UNION ALL SELECT 8, 'hui', 20, 400
+)
+```
+
+```text
+emp8                                파티션으로 보면
++----+------+---------+--------+
+| id | name | dept_id | salary |    dept_id = 10   : ann(300) bob(500) eve(300) fay(500)
++----+------+---------+--------+    dept_id = 20   : cho(NULL) gus(400) hui(400)
+|  1 | ann  |      10 |    300 |    dept_id = NULL : dan(400)
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
+```
+
 ```sql
 SELECT name, salary, ROW_NUMBER() OVER (ORDER BY salary) AS rn FROM emp8;
 ```
@@ -83,6 +167,41 @@ SELECT name, salary, ROW_NUMBER() OVER (ORDER BY salary) AS rn FROM emp8;
 - `cho`(salary `NULL`)의 `rn` 은 PostgreSQL 18.6 과 MySQL 8.4.10 에서 각각 얼마인가?
 
 8. `NULL` 위치 때문에 값까지 달라지는 자리 (연결)
+
+6번 질의는 아래 문이다.
+
+```sql
+SELECT name, salary, SUM(salary) OVER (PARTITION BY dept_id ORDER BY salary) AS running
+FROM emp8;
+```
+
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+
+```sql
+WITH emp8 AS (
+  SELECT id, name, dept_id, salary FROM emp
+  UNION ALL SELECT 5, 'eve', 10, 300
+  UNION ALL SELECT 6, 'fay', 10, 500
+  UNION ALL SELECT 7, 'gus', 20, 400
+  UNION ALL SELECT 8, 'hui', 20, 400
+)
+```
+
+```text
+emp8                                파티션으로 보면
++----+------+---------+--------+
+| id | name | dept_id | salary |    dept_id = 10   : ann(300) bob(500) eve(300) fay(500)
++----+------+---------+--------+    dept_id = 20   : cho(NULL) gus(400) hui(400)
+|  1 | ann  |      10 |    300 |    dept_id = NULL : dan(400)
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
+```
 
 - 6번 질의에서 `cho` 의 `running` 이 두 엔진에서 각각 무엇이 되고, 그 차이의 뿌리는 어느 규칙인가?
 
@@ -99,6 +218,34 @@ SELECT salary * 12 AS annual, SUM(salary) OVER (PARTITION BY annual) AS s FROM e
 - 이 문은 두 엔진에서 각각 어떻게 되고, MySQL 이 `HAVING` 에서는 별칭을 받아 주는 것과 어떻게 어긋나는가?
 
 11. 파티션 축은 무엇으로 잡나 (경계)
+
+아래 `emp8` 에서 답한다. **표는 `emp`·`dept` 그대로**이고, 행이 모자라는 만큼만 CTE 로 얹는다.
+
+```sql
+WITH emp8 AS (
+  SELECT id, name, dept_id, salary FROM emp
+  UNION ALL SELECT 5, 'eve', 10, 300
+  UNION ALL SELECT 6, 'fay', 10, 500
+  UNION ALL SELECT 7, 'gus', 20, 400
+  UNION ALL SELECT 8, 'hui', 20, 400
+)
+```
+
+```text
+emp8                                파티션으로 보면
++----+------+---------+--------+
+| id | name | dept_id | salary |    dept_id = 10   : ann(300) bob(500) eve(300) fay(500)
++----+------+---------+--------+    dept_id = 20   : cho(NULL) gus(400) hui(400)
+|  1 | ann  |      10 |    300 |    dept_id = NULL : dan(400)
+|  2 | bob  |      10 |    500 |
+|  3 | cho  |      20 |   NULL |
+|  4 | dan  |    NULL |    400 |
+|  5 | eve  |      10 |    300 |
+|  6 | fay  |      10 |    500 |
+|  7 | gus  |      20 |    400 |
+|  8 | hui  |      20 |    400 |
++----+------+---------+--------+
+```
 
 - `PARTITION BY salary` 처럼 키가 아닌 열로 창을 나눌 수 있는가? `cho` 의 `COUNT(*) OVER (PARTITION BY salary)` 는 얼마인가?
 

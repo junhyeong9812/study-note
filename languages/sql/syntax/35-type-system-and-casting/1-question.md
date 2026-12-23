@@ -1,8 +1,49 @@
 # sql/35-타입 체계와 캐스팅 (명시 변환·암시 변환) — 질문
 
+## 질문
+
+<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
+
+1. `CAST` 의 타입 이름 (예측)
+
 대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
 
-예시 표는 이 폴더의 주제들이 공유한다. 이 주제는 `emp`·`dept` 를 읽기만 하고, 인덱스 실험만 별도 표를 쓴다.
+```sql
+SELECT CAST('123' AS INTEGER) + 1 AS r;
+SELECT CAST('123' AS SIGNED)  + 1 AS r;
+```
+
+- 두 엔진에서 각각 어느 문이 돌고 어느 문이 죽는가?
+
+2. ★ 둘 다 통과하는데 답이 다른 것 (예측)
+
+대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
+
+```sql
+SELECT CAST(10 AS CHAR)        AS r;   -- (a)
+SELECT CAST(10 AS CHAR(10))    AS r;   -- (b)
+SELECT CAST(10 AS VARCHAR)     AS r;   -- (c)
+SELECT CAST(10 AS TEXT)        AS r;   -- (d)
+```
+
+- 네 문이 두 엔진에서 각각 어떻게 되고, 그중 **양쪽에서 같은 답을 내는 것**은 무엇인가?
+
+3. 변환이 실패하면 (예측)
+
+대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
+
+```sql
+SELECT 'abc' + 1 AS r;
+SELECT 1 = 'abc' AS r;
+```
+
+- 두 엔진에서 각각 무엇이 나오는가?
+
+4. ★ 따옴표 하나를 지우면 (예측)
+
+대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
+
+인덱스 실험은 아래의 별도 표 `t35` 를 쓴다.
 
 ```text
 emp (사원)                          dept (부서)         t35 (인덱스 실험용, 20,000행)
@@ -16,41 +57,6 @@ emp (사원)                          dept (부서)         t35 (인덱스 실�
 +----+------+---------+--------+
 ```
 
-## 질문
-
-<!-- 질문 하나 = "?" 하나 = 한 줄. 유형: (왜) / (예측) / (경계) / (연결) -->
-
-1. `CAST` 의 타입 이름 (예측)
-
-```sql
-SELECT CAST('123' AS INTEGER) + 1 AS r;
-SELECT CAST('123' AS SIGNED)  + 1 AS r;
-```
-
-- 두 엔진에서 각각 어느 문이 돌고 어느 문이 죽는가?
-
-2. ★ 둘 다 통과하는데 답이 다른 것 (예측)
-
-```sql
-SELECT CAST(10 AS CHAR)        AS r;   -- (a)
-SELECT CAST(10 AS CHAR(10))    AS r;   -- (b)
-SELECT CAST(10 AS VARCHAR)     AS r;   -- (c)
-SELECT CAST(10 AS TEXT)        AS r;   -- (d)
-```
-
-- 네 문이 두 엔진에서 각각 어떻게 되고, 그중 **양쪽에서 같은 답을 내는 것**은 무엇인가?
-
-3. 변환이 실패하면 (예측)
-
-```sql
-SELECT 'abc' + 1 AS r;
-SELECT 1 = 'abc' AS r;
-```
-
-- 두 엔진에서 각각 무엇이 나오는가?
-
-4. ★ 따옴표 하나를 지우면 (예측)
-
 ```sql
 -- t35.code 는 varchar(20) 이고 인덱스가 걸려 있다
 SELECT * FROM t35 WHERE code = 'C000123';   -- (a)
@@ -61,6 +67,8 @@ SELECT * FROM t35 WHERE code = 123;         -- (b)
 
 5. `BOOLEAN` 은 어디까지 타입인가 (예측)
 
+대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
+
 ```sql
 SELECT TRUE + TRUE AS sum;
 SELECT CAST(1 AS BOOLEAN) AS b;
@@ -70,6 +78,8 @@ SELECT CAST(1 AS BOOLEAN) AS b;
 
 6. 집합 연산의 열 타입 (예측)
 
+대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
+
 ```sql
 SELECT 1 AS c UNION SELECT 'a' AS c;
 ```
@@ -77,6 +87,8 @@ SELECT 1 AS c UNION SELECT 'a' AS c;
 - 두 엔진에서 각각 무엇이 나오는가?
 
 7. `NULL` 에 타입이 있나 (경계)
+
+대상은 **PostgreSQL 18.6** 과 **MySQL 8.4.10** 두 서버다. 「두 엔진에서」라고 물으면 **각각** 답한다.
 
 - `SELECT NULL AS x` 로 만든 열의 타입은 두 엔진에서 각각 무엇인가?
 
