@@ -712,3 +712,96 @@
 - 31 ~ 35번도 문서 인용 · 기본값 · 절 번호는 모두 맞았다. 결함은 (가) 질문이 묻는 것이 정답과 원고에만 있고 정리 글에 없는 곳(32번의 "복제가 못 푸는 것" · `AFTER_COMMIT`), (나) 뒤에 생긴 글을 링크 없이 번호만 적어 둔 "관련 주제" 줄(reliability 13 · 29번, distributed 06 · 07 · 10번), (다) 한 판의 기본값을 판 이름 없이 적은 곳(Jackson 2 의 `FAIL_ON_UNKNOWN_PROPERTIES` — 3.0 부터 `false`)에서 나왔다.
 - 32 · 33번은 원고를 "원본"이라 부른다. 33번은 재샤딩의 "원본" 샤드와 섞이고 질문 7 의 글에도 들어 있어 제안으로만 남겼다. 36번부터도 "원본"이 두 뜻으로 쓰이는지 먼저 본다.
 - 웹 아카이브의 `id_` 주소는 gzip 으로 온다 — `curl --compressed` 로 받는다. 받아 둔 것: MySQL 8.4 복제 여섯 쪽 · 파티셔닝 여덟 쪽 · LOAD DATA · DELETE · UPDATE, PostgreSQL 17 의 26.2 · 26.4 · 19.5 · 19.6 · 19.11 · 9.28 · 5.12 · COPY, RFC 4180, WHATWG Encoding.
+
+## 묶음 08 (2026-12-23 · 기준 `6d8c0585`)
+
+36 ~ 40번에는 `4-study.md` 가 없어 세 파일만 보았다. 새로 받은 출처: PostgreSQL 17 문서(8.14 · 64.2 ~ 64.6 · 11.2 · 11.10 · F.6) · 9.6 문서 11.2 · 10 과 19 의 릴리스 노트, PostgreSQL 소스 REL_17_STABLE(`access/hash/` 의 README · `hash.c` · `hashutil.c` · `hashinsert.c` · `hashpage.c` · `hash.h` · `brin.c`), MySQL 8.4 문서 아홉 쪽(웹 아카이브), RocksDB main 의 `options.h` · `advanced_options.h` · `table.h` · `column_family.cc` · `compaction_iterator.cc` 와 위키 저장소, ClickHouse 문서 셋 · 26.3 릴리스 글 · `Settings.cpp`, Apache Parquet Concepts, Neo4j Cypher Manual. CMU 15-445 노트(L1 · L2 · L5 · L7 · L9 · L12)는 앞 묶음이 받아 둔 것을 썼다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 36-data-models-document-graph
+
+본 것: `2-summary.md` 270줄 · `1-question.md` 18줄 · `3-answer.md` 77줄(365줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:44 | 사실 | "이름 붙은 필드와 값(스칼라·배열·중첩 문서)의 계층으로 레코드를 저장한다." → "이름 붙은 필드와 값의 계층으로 레코드를 저장한다. 값은 스칼라·배열이거나 다른 문서를 가리키는 포인터다." | 이 줄이 근거로 든 CMU 15-445 Fall 2024 Lecture #01 §7: "The document data model is a collection of record documents containing a hierarchy of named field/value pairs. A field's value can be either a scalar type, an array of values, or a pointer to another document." <https://15445.courses.cs.cmu.edu/fall2024/notes/01-relationalmodel.pdf> | 고침 |
+| 2-summary.md:125 · 268 | 사실 | "한 경로 안에서 같은 간선은 다시 안 지나지만" → "한 `MATCH` 결과 안에서 같은 간선은 다시 안 지나지만" · 근거 줄의 "(기본: 한 경로에서 같은 관계 재사용 안 함)" → "(기본: 한 `MATCH` 결과에서 같은 관계를 다시 지나지 않음, 노드는 다시 지날 수 있음)" | Neo4j Cypher Manual "Paths with unique relationships": "By default Cypher does not allow the same relationship to be traversed more than once in a given MATCH result, regardless of the direction it is traversed in. The same restriction does not hold for nodes, which may be re-traversed any number of times in a matched path." 범위가 경로 하나가 아니라 `MATCH` 결과 하나다. | 고침 |
+| 2-summary.md:268 | 낡음 | `<https://neo4j.com/docs/cypher-manual/current/patterns/reference/>` → `<https://neo4j.com/docs/cypher-manual/current/patterns/unique-relationship-paths/>` | 옛 주소는 지금 301 로 `patterns/` 첫 쪽에 떨어지고, 그 이름의 글은 `patterns/unique-relationship-paths/` 에 있다(둘 다 직접 받아 확인). | 고침 |
+| 2-summary.md:17 | 이해 | "얽힌 관계(…)는 표와 조인으로 쓰면 쿼리가 길고 깊이를 미리 모른다." → "얽힌 관계(…)는 몇 단계를 따라가야 할지 미리 알 수 없다. 그래서 표와 조인으로 쓰면 쿼리가 길어진다." | "깊이를 미리 모른다"는 표로 쓴 결과가 아니라 데이터의 성질이고, 쿼리가 길어지는 까닭이다(같은 글 104 · 115줄과 정답 6). 앞뒤가 뒤집혀 읽혔다. | 고침 |
+| 2-summary.md:58 | 이해 | "논리적으로 한 값이라 한 번에 읽힌다는 뜻이다." → "그러니 여기서 지역성은 디스크에서 붙어 있다는 뜻이 아니라, 논리적으로 한 값이라 한 번에 읽힌다는 뜻이다." | 주어가 없어 무엇이 "뜻이다"인지 읽히지 않았다. 앞 문장(큰 `jsonb` 는 TOAST 로 따로 청크 저장)과 윗줄(지역성)을 잇는 말이다. | 고침 |
+
+- 확인해서 맞은 것: PostgreSQL 17 8.14("stores an exact copy of the input text, which processing functions must reparse on each execution" · "slightly slower to input … significantly faster to process" · "all the key/value pairs are kept. (The processing functions consider the last value as the operative one.)" · `\u0000` 과 numeric 범위) · 8.14.2("any update acquires a row-level lock on the whole row. Consider limiting JSON documents to a manageable size") · 8.14.4 · 5.5.1("a check constraint is satisfied if the check expression evaluates to true or the null value") · 65.2 TOAST. MySQL 8.4 13.5(자동 검증 · "last duplicate key wins") · 15.1.15 의 다중 값 인덱스. CMU Lecture #02 §1("SQL:2023 Property Graph Queries, Multi-Dimensional Arrays"). PostgreSQL 19 가 2026-11-19 에 나왔지만 릴리스 노트와 SQL 명령 목록에 속성 그래프 항목이 없다 — "PostgreSQL 17 … 은 이를 지원하지 않는다"는 그대로 맞다.
+- DDIA 2장: 원서는 열지 못했고, 글이 스스로 밝힌 대로 번역 저장소 Vonng/ddia 의 1판 2장으로 대조했다(임피던스 불일치 · 지역성과 "전체를 다시 쓴다" · IMS 의 "复制（非规范化）数据或手动解决引用" · 암묵적 스키마와 정적/동적 타입 비유 · MySQL `ALTER TABLE` 의 전체 복사 · 예 2-2 · 예 2-4 의 Cypher 네 줄 · "4 行 … 29 行" · 트리플 저장소 · "关系模型和文档模型的混合"). 그 저장소의 파일 자리는 `ch2.md` 에서 `content/v1/zh/data-models.md` 로 옮겨졌다 — 근거 줄의 "`ch2`로 대조"는 그때의 기록이라 그대로 두었다.
+- 이 글의 "원본"(212줄 "원본 변경 이벤트")은 복사본의 원본 한 뜻으로만 쓰였다.
+- 실험 기록(22P02 · 3140 · 3156 · 3819 · 23514 · WAL 422KB · `CREATE PROPERTY GRAPH` 문법 오류)은 다시 돌리지 못해 읽어서 맞춰 보았다. (31 + 0 + 40) / 3 = 23.67 · (31 + 40) / 2 = 35.5.
+- 문장 다듬기: 없음(위의 이해 둘이 전부다).
+- 갈래별 수: 사실 2 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 37-row-vs-column-storage
+
+본 것: `2-summary.md` 221줄 · `1-question.md` 17줄 · `3-answer.md` 86줄(324줄). 고친 것 없음 — 본 것 · 문제 없음.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:215 | 사실 | DDIA 1판 3장의 절 이름 "Column-Oriented Storage" | 책이라 원문을 열지 못했다. 글도 "이 노트의 수치는 인용하지 않았다"고 적어 두었다. 고치지 않았다. | 확인하지 못함 |
+
+- 확인해서 맞은 것: CMU 15-445 Fall 2024 L5(NSM "Inefficient for scanning large portions of the table and/or a subset of the attributes" · DSM "Reduces the amount of I/O wasted per query" · "Slow for point queries, inserts, updates, and deletes because of tuple splitting/stitching" · "The most commonly used approach is fixed-length offsets" · "A less common approach is to use embedded tuple ids" · PAX 의 행 그룹 · 비트맵은 "only practical if the value cardinality is low" · Roaring · order-preserving). Apache Parquet Concepts("A row group consists of a column chunk for each column" · "guaranteed to be contiguous in the file" · "Column chunks are divided up into pages"). ClickHouse 문서 ALTER("asynchronous background processes" · "mutations execute by rewriting whole data parts" · "There is no atomicity … a SELECT query that started executing during a mutation will see data from parts that have already been mutated along with data from parts that have not been mutated yet" · `system.mutations`) · ALTER UPDATE("unlike similar queries in OLTP databases this is a heavy operation not designed for frequent use" · `IN PARTITION`) · UPDATE("Lightweight updates are currently beta" — 오늘도 베타다) · 26.3 릴리스 글("starting with 26.3 LTS, asynchronous inserts are enabled by default") · master 의 `Settings.cpp`(`DECLARE(Bool, async_insert, true, …` · `{"26.2", false, true, "Enable async inserts by default."}`).
+- ClickHouse 문서의 세 주소(`/docs/sql-reference/statements/…`)는 지금 `/docs/reference/statements/…` 로 넘겨 준다. 옛 주소로도 같은 글이 열려 그대로 두었다.
+- 압축 실험: 같은 꼴의 합성 데이터(10만 행 · country 5종 · status 3종 · amount 1 ~ 10만 무작위)를 Python 3 zlib 레벨 6 으로 다시 돌렸다 — 원문 2,243,212바이트 · 행 단위 660,099 · 칼럼별 572,513(id 212,846 · country 46,078 · status 39,164 · amount 274,425) · 정렬 뒤 country 333 · status 1,589 · status 연속 구간 66,634 → 15 · country 5. 난수가 달라 끝자리만 다르고 글의 수와 같은 크기다(id 는 글자까지 같다). 6667페이지 × 8KB = 52MB · 4바이트 × 10만 = 400KB.
+- PostgreSQL 실험(443 · 6667 버퍼)은 다시 돌리지 못해 06번 6절의 표와 맞춰 보았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 38-lsm-storage-engine
+
+본 것: `2-summary.md` 240줄 · `1-question.md` 18줄 · `3-answer.md` 94줄(352줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:13 | 이해 | "결산 때 옛 줄을 정리한다(초안 §2와 같은 비유)." → "결산 때 옛 줄을 정리한다(기존 초안 [systems/lsm-tree](../../systems/lsm-tree/2-summary.md) §2의 "기존 것은 고치지 않고 새로 쓰고, 읽을 때 최신 것을 우선한다"를 비유로 옮긴 것이다)." | "초안"이 무엇인지는 220줄에 가서야 나온다(처음 나온 자리에 풀이가 없었다). 또 그 초안 §2 에는 회계 비유가 없고 같은 생각이 글로 있다("기존 것 안 고치고 새로 (42,"B")를 쓴다 … 읽을 때 최신 것을 우선하면 된다") — "같은 비유"가 맞지 않았다. | 고침 |
+| 2-summary.md:75 | 이해 | "한 바이트가 L1 아래로 내려갈 때마다 그 레벨의 약 10배와 섞여 다시 쓰인다." → "한 바이트가 L1 아래로 한 레벨 내려갈 때마다, 약 10배 큰 다음 레벨의 데이터와 섞여 다시 쓰인다." | "그 레벨의 약 10배"가 무엇의 10배인지 읽히지 않았다. Tuning Guide: "when a byte from level 1 is compacted into level 2, it is compacted with 10 bytes from level 2 (because level 2 is 10x bigger)". 정답 4 의 말과 맞췄다. | 고침 |
+| 2-summary.md:164 | 이해 | 코드 주석 "소비한 구간 [head, tail) 을 한 번에 지운다" → "소비한 구간 [oldHead, newHead) 를 한 번에 지운다" | 바로 아랫줄이 `db.deleteRange(keyOf(queueId, oldHead), keyOf(queueId, newHead))` 다. `tail` 이라는 이름은 코드에 없다. | 고침 |
+| 2-summary.md:239 | 사실 | DDIA 1판 3장의 절 이름 "SSTables and LSM-Trees" · O'Neil 외 논문의 서지(Acta Informatica, 1996) | 책과 논문 원문을 열지 못했다(글도 "원문 미열람"이라 적었다). 고치지 않았다. | 확인하지 못함 |
+
+- 확인해서 맞은 것(RocksDB main, 오늘): `options.h`(`write_buffer_size = 64 << 20` · `level0_file_num_compaction_trigger = 4` · `max_bytes_for_level_base = 256 * 1048576`) · `advanced_options.h`(`max_write_buffer_number = 2` · `level0_slowdown_writes_trigger = 20` · `level0_stop_writes_trigger = 36` · `max_bytes_for_level_multiplier = 10` · soft `64 * 1073741824ull` · hard `256 * 1073741824ull` · `level_compaction_dynamic_level_bytes = true` 와 "from an empty DB, we make last level the base level" 주석 · `SkipListFactory`) · `table.h`(`filter_policy = nullptr` · `block_size = 4 * 1024`) · `column_family.cc`("Stalling writes because we have %d level-0 files" · "Stopping writes because of estimated pending compaction bytes" · `max_write_buffer_number > 3 && num_unflushed_memtables >= max_write_buffer_number - 1`) · `compaction_iterator.cc` 의 `KeyNotExistsBeyondOutputLevel`. 위키 Tuning Guide(세 증폭의 정의와 예 · "(512 MB + 512 MB + 5GB + 51GB + 512GB) / (500GB) = 1.14" · "1 + 2 + 10 + 10 + 10 = 33" · "number_of_level0_files + number_of_non_empty_levels" · "Default bits_per_key is 10, which yields ~1% false positive rate" · "Block size is 4KB by default" · Universal 의 "temporarily increase size amplification by a factor of two" 와 샤딩 권고 · `max_size_amplification_percent` 200), Write Stalls("typically 1ms" · "if one column family triggers write stall, the whole DB will be stalled" · `no_slowdown` → `Status::Incomplete()` · 조절 수단 넷 · FAQ 안내), Compaction("Rocksdb implements Tiered+Leveled (termed Level Compaction in the code)" · "Classic Leveled compaction, introduced by LSM-tree paper by O'Neil et al, minimizes space amplification at the cost of read and write amplification" · "Tiered compaction minimizes write amplification at the cost of read and space amplification"), Overview("The default implementation of the memtable for RocksDB is a skiplist. The skiplist is a sorted set, which is a necessary construct when the workload interleaves writes with range-scans" · "removes duplicate and overwritten keys in the memtable when it is flushed"), Delete A Range Of Keys(MyRocks 의 테이블 ID 접두사 · "the chunk of tombstones may slow down iterators" · `SingleDelete` · `NewCompactOnDeletionCollectorFactory` · "For users of RocksDB 5.18+, the native DeleteRange function"), Implement Queue Service(`<queue_id, sequence_id>` · big endian · `Seek(<queue_id, 0>)` 와 마지막 항목의 `Next()` · `iterate_upper_bound`).
+- 계산: (1 − e^(−0.7))^7 = 0.0082 · 569 / 500 = 1.138 · 500 / 50 = 10. tombstone 모형의 수는 손으로 맞춰 보았다 — flush 만 한 상태에서 값 99,000 + tombstone 99,000 + 살아 있는 첫 키 1 = 198,001, 병합 뒤 tombstone 99,000 + 1 = 99,001.
+- 08번에서 옮긴 수(WAL 1.6배 · 건드린 버퍼 2.7배 · 잎 밀도 66%)는 08번 정리 글의 90 · 213 · 243줄과 같다.
+- 초안을 가리키는 다른 자리(「[Claude 추가]」 A · B · C)는 그 초안의 절과 맞는다.
+- 문장 다듬기: 없음(위의 이해 셋이 전부다).
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 3 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 39-hash-indexes
+
+본 것: `2-summary.md` 248줄 · `1-question.md` 17줄 · `3-answer.md` 75줄(340줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안) | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:115 | 질문정답 | "3000행에서 버킷이 10개(307 × 10 = 3070), 10만 행에서 326개(maxbucket 325)였다." → "빈 테이블에 만든 인덱스는 버킷 8개(`maxbucket = 7`)로 시작했다(처음 버킷 수는 인덱스를 만들 때 어림한 행 수로 잡는다 — hash.c `hashbuild`). 307 × 8 = 2456행을 넘기 전인 1000·2000행에서는 그대로 8개였고, 3000행에서 10개(307 × 10 = 3070), 10만 행에서 326개(maxbucket 325)였다." | 질문 4 가 1000 · 2000 · 3000행의 버킷 수를 묻는데 처음 버킷 수 8 은 정답 4 에만 있었다(정리 글만으로는 1000 · 2000행의 답이 나오지 않는다). 수는 정답 4 의 실험 기록 그대로다. 덧붙인 까닭은 REL_17_STABLE `hash.c` `hashbuild`: `estimate_rel_size(heap, NULL, &relpages, &reltuples, &allvisfrac);` → `num_buckets = _hash_init(index, reltuples, MAIN_FORKNUM);` 와 `hashpage.c` 의 `dnumbuckets = num_tuples / ffactor`. | 고침 |
+
+- 확인해서 맞은 것: PostgreSQL 17 64.6("support only single-column indexes and do not allow uniqueness checking" · "support only the = operator" · "stores just the 4-byte hash value … may be much smaller than B-trees … makes all hash index scans lossy" · "an unbalanced hash index might actually be worse than a B-tree" · "most suitable for unique, nearly unique data" · 부분 인덱스 · "no provision to shrink a hash index, other than by rebuilding it with REINDEX. There is no provision for reducing the number of buckets" · "exactly one existing bucket will need to be "split"" · "The expansion occurs in the foreground, which could increase execution time for user inserts" · 페이지 안 정렬과 "no assumption about the relative ordering of hash codes across different index pages") · 64.1.4.3 Deduplication · F.23 pageinspect · F.31 pgstattuple. 소스: `hashutil.c` 의 `bucket = hashkey & highmask; if (bucket > maxbucket) bucket = bucket & lowmask;` · `hashinsert.c` 의 `(double) metap->hashm_ffactor * (metap->hashm_maxbucket + 1)` · `hashpage.c` 의 `new_bucket = metap->hashm_maxbucket + 1; old_bucket = (new_bucket & metap->hashm_lowmask);` 와 주석 "if there is any pending scan, the split will give up which is not good, but harmless" · `hash.h` 의 `HASH_DEFAULT_FILLFACTOR 75` · README("we try to estimate the required index size"). 9.6 문서 11.2("Hash index operations are not presently WAL-logged … hash index use is presently discouraged") · 10 릴리스 노트("Add write-ahead logging support to hash indexes"). MySQL 8.4 10.3.9("used only for equality comparisons that use the = or <=> operators" · ORDER BY · 행 수 추정) · 17.5.3("built on demand" · "a source of contention under heavy workloads" · "consider running benchmarks with it enabled and disabled" · SEMAPHORES 와 `btr0sea.c`) · 17.14(`innodb_adaptive_hash_index` 기본 OFF · "Before MySQL 8.4, this option was enabled by default" · parts 기본 8) · 18.3("They use hash indexes by default"). CMU L7("Typically the new hash table is twice the size" · 확장 해싱의 "most significant bits" · 선형 해싱의 split pointer).
+- 계산: 그림의 확장 해싱을 손으로 다시 따라갔다(5 = 101 → 01 로 B 분할 · 12 = 1100 → 00 로 디렉터리 두 배 · 8 → 000 · 4 와 12 → 100). 13 & 15 = 13 > 9 → 13 & 7 = 5 · 10 & 7 = 2. `ffactor` 307 = 8192 × 75% ÷ 20바이트. 307 × 9 = 2763 < 3000 ≤ 3070 · 307 × 325 = 99,775 < 100,000 ≤ 100,082 — 10개와 326개가 맞는다. 20만 행 뒤에 만든 인덱스의 768 버킷은 200000 / 307 = 651 을 `_hash_spareindex` 의 다음 단계 경계로 올린 값이다.
+- 실험 기록(Note 3502 · `INDEX_TYPE = BTREE` · 24 MB 대 12 MB · `overflow_pages = 110` · 111 버퍼)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- Litwin 1980 · Fagin 1979 는 글이 이미 "원문 미열람 [?]"로 적어 두었다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 40-filters-and-specialized-indexes
+
+본 것: `2-summary.md` 285줄 · `1-question.md` 18줄 · `3-answer.md` 67줄(370줄). 고친 것 없음 — 본 것 · 문제 없음.
+
+- 확인해서 맞은 것: CMU L9("a Bloom filter guarantees that it will never has false negatives" · Counting Bloom filter "Deletion is possible" · Cuckoo filter · "PostgreSQL's Generalized Inverted Index uses a B+tree to build the term dictionary") · L12(프로브 단계의 Bloom Filter · sideways information passing). RocksDB 위키 Bloom Filter("9.9 bits per key (1% false positive rate)" · "15.5 bits per key (0.1% false positive rate)"). PostgreSQL 17 F.6("most useful when a table has many attributes and queries test arbitrary combinations of them. A traditional btree index is faster than a bloom index" · "only support equality queries" · "The default is 80 bits" · `col1 — col32`) · 64.4("stores a set of (key, posting list) pairs … Each key value is stored only once") · 64.4.4.1("When the table is vacuumed or autoanalyzed, or when gin_clean_pending_list function is called, or if the pending list becomes larger than gin_pending_list_limit" · "searches must scan the list of pending entries" · "an update that causes the pending list to become "too large" will incur an immediate cleanup cycle" · `fastupdate` 끄기) · 64.4.5 · 64.5.1.1("page ranges that are already summarized will cause the summary information to be updated" · "does not automatically acquire a summary tuple" · `autosummarize` "which it isn't by default" · `brin_summarize_new_values`) · 64.5.2(minmax · inclusion · bloom · minmax-multi) · `brin.c`("For page ranges with no indexed tuple, we must return the whole range") · F.33("the search string need not be left-anchored" · "a pattern with no extractable trigrams will degenerate to a full-index scan") · 11.2("if your database does not use the C locale you will need to create the index with a special operator class" · GiST 의 nearest-neighbor) · 11.10(`text_pattern_ops`) · 64.2("B-trees, R-trees and many other indexing schemes can be implemented in GiST") · 64.3(quad-trees · k-d trees · radix trees). MySQL 8.4 14.9.6(`innodb_ft_min_token_size`) · 14.9.8("converted to a union of ngram terms" · "converted to an ngram phrase search" · 최소 길이 설정은 ngram 에서 무시) · 17.14(`innodb_ft_min_token_size` 기본 3) · 13.4.10("SPATIAL INDEX creates an R-tree index" · `NOT NULL`) · 10.3.3(SRID 제한 칼럼) · 13.4.11(`MBRContains`).
+- 계산: 블룸 필터 그림의 켜진 비트(2 · 7 · 9 · 11 · 14)와 화살표 자리 · C 와 D 의 답을 손으로 맞춰 보았다. bloom 인덱스 393 페이지는 항목 16바이트(TID 6 + 서명 10) × 20만 ÷ 8KB 와 맞고, BRIN 의 `lossy=256` 은 128페이지 범위 둘이다. 17 MB ≈ 2240 블록.
+- 실험 기록(pg_trgm · GIN 적재 75 ms 대 2982 ms · BRIN · GiST · MySQL FULLTEXT)은 다시 돌리지 못해 읽어서 맞춰 보았다.
+- 문장 다듬기: 없음.
+- 갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### 묶음 08 의 합과 검사
+
+- 본 줄 수 1,751. 고침: 사실 2 · 질문정답 1 · 낡음 1 · 이해 5 · 문장 0. 제안 0 · 확인하지 못함 2(DDIA 3장의 절 이름 둘 — 책). 질문 글(`1-question.md`)은 고치지 않았다.
+- 불변식 1: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었고, 질문 수(9 · 8 · 9 · 8 · 9)와 정답 제목 수가 고치기 전과 같고, 파일 목록이 같다.
+- 검사: 검사기 테스트 335개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 873 PASS / 0 FAIL(시작할 때 잰 수와 같다) · `gen_area_readme.py --check` 통과.
+
+### 다음 묶음이 알아야 할 것 (묶음 08 뒤)
+
+- 36 ~ 40번도 문서 인용 · 기본값 · 절 번호 · 소스의 식은 모두 맞았다(RocksDB main 의 기본값과 ClickHouse 26.3 의 `async_insert` 도 오늘 그대로다). 결함은 (가) 근거로 든 문서보다 좁거나 다르게 옮긴 한 구절(CMU 의 "pointer to another document" · Cypher 의 "in a given MATCH result"), (나) 옮겨 간 외부 문서 주소(Neo4j), (다) 글 뒤쪽에서야 풀리는 가리킴말("초안")과 주어가 빠진 문장, (라) 질문이 묻는 수가 정답에만 있는 곳(39번의 처음 버킷 수)에서 나왔다.
+- 41번부터는 `systems/…` 의 옛 초안을 "초안" · "원본"이라 부르는 글이 더 나올 수 있다 — 처음 나온 자리에 무엇을 가리키는지 있는지 먼저 본다.
+- 받아 둔 것: PostgreSQL 17 의 색인 장(64.2 ~ 64.6)과 해시 소스 일곱 파일 · `brin.c`, RocksDB 위키 저장소 전체와 main 의 헤더 넷, MySQL 8.4 의 JSON · 해시 · FULLTEXT · SPATIAL 아홉 쪽, ClickHouse ALTER · UPDATE 문서, Vonng/ddia 1판 2장(`content/v1/zh/data-models.md` — 옛 `ch2.md` 자리는 404 다).
