@@ -19,7 +19,7 @@
 실무 예: 공개 API의 429, 로그인 시도 제한, nginx `limit_req`, Stripe의 사용자별 토큰 버킷.
 
 방향 정리: 06(재시도)은 **우리가 남을 때리는 속도**, 이 노트는 **남이 우리를 때리는 속도**를 다룬다.\
-기초(다섯 구현 직접 만들기, 정수 스케일, 시계 되감김 방어, 측정 표)는 원본 [ops-patterns/04-rate-limiter](../../ops-patterns/04-rate-limiter/2-summary.md) 「동작·원리」에 있다.\
+기초(다섯 구현 직접 만들기, 정수 스케일, 시계 되감김 방어, 측정 표)는 원본 [ops-patterns/04-rate-limiter](../../ops-patterns/04-rate-limiter/2-summary.md)의 「동작·원리」와 「적용」(측정 표)에 있다.\
 이 노트는 경계 2배와 버킷 상한을 다시 실험하고, 실제 제품(nginx·Resilience4j·Stripe·Redis)과 **분산 제한의 경합**을 더한다.
 
 ## 동작·원리
@@ -38,6 +38,7 @@
 - *몰림(burst)*: 짧은 순간에 요청이 한꺼번에 오는 것. 실제 트래픽의 기본 모양이다.
 - *토큰 버킷(token bucket)*: 용량 b의 통에 초당 r개씩 토큰이 찬다. 요청은 토큰 1개를 쓰고, 없으면 거절한다.
 - *리키 버킷(leaky bucket)*: 요청을 대기줄에 세우고 일정 속도로 내보낸다. 줄이 차면 거절한다.
+- 키마다 저장하는 것: 고정 창은 (창 번호, count), 슬라이딩 로그는 통과 시각 전부(최대 한도만큼), 슬라이딩 카운터는 count 2개, 토큰 버킷은 (토큰 수, 마지막 시각), 리키 버킷은 (줄 길이, 마지막 시각)이다.
 
 ### 실험 A: 경계 2ms 사이의 통과 수
 
@@ -173,7 +174,7 @@ Lua 토큰 버킷(용량100, 충전0): 통과 100
 1. **제한 키**: 인증된 요청은 사용자·API 키·테넌트, 미인증만 IP. 회사 NAT 뒤 수백 명이 IP 하나를 쓴다.
 2. **목적**: 남용 방지(보호용 스로틀) vs 요금제 쿼터(계약). 쿼터는 정확해야 하고(로그·중앙 카운터), 보호용은 근사로 충분하다.
 3. **알고리즘**: 몰림 허용이 필요하면 토큰 버킷, 뒷단을 고르게 하려면 리키 버킷, 단순·분산이면 고정 창(경계 2배를 감수).
-4. **응답 계약**: 429 + `Retry-After`(RFC 9110 §10.2.3: HTTP-date 또는 초). 남은 한도 헤더는 IETF 초안 `RateLimit-Policy`/`RateLimit`(draft-ietf-httpapi-ratelimit-headers-11, 2026-11-24 만료 예정의 초안 — 표준 아님).
+4. **응답 계약**: 429 + `Retry-After`(RFC 9110 §10.2.3: HTTP-date 또는 초). 남은 한도 헤더는 IETF 초안 `RateLimit-Policy`/`RateLimit`(draft-ietf-httpapi-ratelimit-headers-12, 2026-11-20 게시 · 2027-05-24 만료의 초안 — 표준 아님. 2026-12-23 확인).
 5. **분산**: 중앙 카운터면 원자 연산(INCR 반환값·Lua). 리미터 장애 시 fail open/closed를 정한다.
 6. **관측**: 키별 거절 수, 거절률, 리미터 지연.
 
@@ -332,7 +333,7 @@ server {
 - 표준·글·문서
   - RFC 6585 §4 "429 Too Many Requests"(Retry-After MAY, 사용자 식별·계수 방법은 정하지 않음) <https://www.rfc-editor.org/rfc/rfc6585>
   - RFC 9110 §10.2.3 Retry-After(HTTP-date 또는 초) <https://www.rfc-editor.org/rfc/rfc9110>
-  - IETF draft-ietf-httpapi-ratelimit-headers-11(초안) <https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/>
+  - IETF draft-ietf-httpapi-ratelimit-headers-12(초안, 2026-11-20 게시 · 2027-05-24 만료 — 2026-12-23 확인) <https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/>
   - Paul Tarjan, "Scaling your API with rate limiters", Stripe 블로그 2017-03-30 — 네 종류(요청 속도·동시 요청·전체 사용량 셰더·워커 사용률 셰더), 토큰 버킷 + Redis, fail open, 끄는 스위치 <https://stripe.com/blog/rate-limiters>
   - nginx `ngx_http_limit_req_module` — leaky bucket, burst 기본 0, nodelay, `limit_req_status` 기본 503 <https://nginx.org/en/docs/http/ngx_http_limit_req_module.html>
   - Resilience4j RateLimiter 문서(주기·AtomicRateLimiter·SemaphoreBasedRateLimiter) <https://resilience4j.readme.io/docs/ratelimiter>
