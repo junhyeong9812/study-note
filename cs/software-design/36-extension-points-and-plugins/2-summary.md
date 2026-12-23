@@ -23,7 +23,7 @@
 똑같은 구조다.\
 실무 예: JDBC 드라이버(`java.sql.Driver`), Spring Boot 스타터(jar를 넣으면 자동 설정이 켜진다), IDE·빌드 도구 플러그인, 어노테이션 처리기([35-annotation-and-metadata-programming](../35-annotation-and-metadata-programming/2-summary.md)의 `META-INF/services/javax.annotation.processing.Processor`).
 
-이 노트는 "찾는 방법" 네 가지를 다룬다. Java `ServiceLoader`, Spring Boot 자동 설정(조건부 빈), 이벤트 리스너, 그리고 그 바탕인 PoEAA의 Separated Interface·Plugin이다.
+이 노트는 "찾는 방법" 셋과 그 바탕을 다룬다. 찾는 방법은 Java `ServiceLoader`, Spring Boot 자동 설정(조건부 빈), 이벤트 리스너이고, 바탕은 PoEAA의 Separated Interface·Plugin이다.
 
 ## 동작·원리
 
@@ -103,7 +103,7 @@ Exception in thread "main" java.util.ServiceConfigurationError: pay.PaymentMetho
 - 관찰 2 — `stream()`의 `type()`은 생성자를 부르지 않았다. 생성자 출력은 반복할 때 나왔다(지연 생성).
 - 관찰 3 — 발견 순서가 클래스패스 순서를 따랐다(3과 4). 같은 타입 이름을 내는 구현이 둘이면 `putIfAbsent` 레지스트리에서는 **먼저 온 쪽이 이긴다**. 순서에 기대는 설계는 깨지기 쉽다.
 - 관찰 4 — 플러그인이 하나도 없으면 오류 없이 "기능 비활성"이다(1). 필수 플러그인이면 코어가 직접 검사해 실패시켜야 한다.
-- 관찰 5 — 계약을 지키지 않은 제공자는 순회 중 `ServiceConfigurationError`로 실패했다.
+- 관찰 5 — 계약을 지키지 않은 제공자는 `ServiceConfigurationError`로 실패했다. 출력에 "발견한 구현 클래스" 줄이 없으므로, `for` 반복까지 가기 전에 `stream()`이 제공자 클래스를 찾는 단계에서 던져졌다. JDK 21에서 클래스패스 제공자는 서비스 타입의 하위 타입인지를 생성 전에 검사받는다(`ServiceLoader.java`의 `not a subtype` 분기).
 
 ### 3. Spring Boot 자동 설정 — 조건부 빈
 
