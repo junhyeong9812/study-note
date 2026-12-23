@@ -110,3 +110,118 @@
 - **초안의 판**: IETF Idempotency-Key 초안을 -07 로 적은 글이 이 영역 밖에도 있다 — `cs/reliability/13-idempotency/2-summary.md`(:55 · :296) · `cs/distributed/03-partial-failure-and-timeouts/2-summary.md`(:294, "(Expired)"). `cs/ops-patterns/06-idempotency-store` 도 초안을 가리킨다. api-design 의 뒤 주제(09 · 13 · 14 · 22 ~ 27)에 같은 초안이나 다른 Internet-Draft(예: RateLimit 헤더)의 판이 적혀 있으면 datatracker 의 `doc.json` 으로 확인한다.
 - **주어와 서술어가 어긋난 문장**("X가 … 설명한 글이다" · "… 장치가 필요하다")이 절의 첫 문장과 번호 붙인 나열에 드물게 있다. 일괄 치환이 남긴 깨진 문장은 이 다섯에서 보지 못했다.
 - 실험 출력은 이 기계에서 다시 돌릴 수 없다(JDK 1.8 실행기뿐 · Docker 금지).
+
+## 묶음 02 (2026-12-23 · 기준 `156b8e8e` — 묶음 01 의 끝)
+
+공통: 이 다섯 주제에도 `4-study.md` 가 없다. 실험 출력(PostgreSQL 17 · JDK 21 · Jackson · protobuf-java · Avro)은 다시 돌리지 못했다. 이 기계에서 돌려 본 것은 셋이다 — JDK 1.8 의 `jjs` 로 `DateTimeFormatter.RFC_1123_DATE_TIME`(07) · Node 18 로 `JSON.parse` 의 큰 정수(08) · `openssl` 로 Standard Webhooks 의 시험 벡터(09). 받아 둔 원문은 저장소에 싣지 않았다.
+
+### 06-pagination
+
+본 것: `2-summary.md` 306줄 · `1-question.md` 19줄 · `3-answer.md` 84줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 3-answer.md:67 | 질문정답 | "첫 페이지 조회(0.1~0.3ms)의 수백~천 배다." → "첫 페이지 조회(실험 A의 깊이 0: 0.092~0.130ms)의 수백~천여 배다." | 정리 글의 표에서 깊이 0 은 0.092 ~ 0.130ms 다. 0.3ms 대는 keyset 의 깊이 10,000(0.323ms)이지 첫 페이지가 아니다. 62 ~ 139ms ÷ 0.092 ~ 0.130ms ≈ 477 ~ 1,511배 | 고침 |
+| 2-summary.md:126 | 이해 | "`page_size`는 바꿔도 되지만(존중해야 함), 다른 인자가 바뀌면 …" → "`page_size`는 바꿔도 되고 서버는 새 값을 따라야 한다(must). 다른 인자가 바뀌면 …" | "존중해야 함"의 주어(서버)와 강도가 없었다. AIP-158 "If the user changes the `page_size` in a request for subsequent pages, the service **must** honor the new page size." | 고침 |
+| 2-summary.md:163 | 이해 | "(20쪽 × 순증 2)" → "(쪽을 넘긴 20번 × 순증 2)" | 바로 위 출력은 "페이지 21개"다. 밀리는 것은 쪽 사이(21쪽이면 20번)이고 정답 3 도 "20번 × 2"로 적는다 | 고침 |
+| 2-summary.md:139~182 | 구조 | `### 실험 B` 안에 실험 둘(순회 중 쓰기 · 토큰 계약)이 있다. "토큰 계약 출력"을 `### 3. 페이지 토큰 계약` 바로 아래의 따로 된 실험 절로 나누는 안 | 절을 나누는 일 | 제안 |
+| 2-summary.md:64~88 · 157~178 | 사실 | 실험 A · B 의 출력 | 다시 돌리지 못함. 읽어서 대조한 것 — 관찰 줄의 범위(0.09 ~ 0.33ms · 380 ~ 450ms)가 표와 맞음 · 토큰 앞부분을 base64 로 풀면 `2026-01-01 01:39:00+00\|998\|status=open` · 서명 12바이트 = base64url 16자 | 확인하지 못함 |
+
+대조해 맞은 것: AIP-158(<https://google.aip.dev/158> — `page_size` 의 must not be required · 0 또는 생략은 기본값 · "coerce down" · 음수 `INVALID_ARGUMENT`(must) · "This is the _only_ way to communicate "end-of-collection"" · 끝이 아니어도 0개 포함 적게 줄 수 있음(may) · "must be opaque (but URL-safe) strings, and must not be user-parseable" · Base-64 경고 문장 · 권한 부여 금지 · 만료(may) · `total_size`(may) · `skip`) · Winand "Paging Through Results"("the pages drift" · "seek method" · "uses the values of the previous page as a delimiter" · "Paging requires a deterministic sort order" · "cannot fetch arbitrary pages" · "reverse all comparison and sort operations") · Stripe "Pagination"(`limit` 기본 10 · 1 ~ 100 · 객체 ID · `has_more` · 역시간순) · GitHub Docs(`link` 헤더의 네 rel · "For most endpoints, the maximum value of `per_page` is `100`" · 넘기면 오류 없이 줄임 · `page` · `before`/`after` · `since`) · Kubernetes "API Concepts"("a `continue` token will expire after a short amount of time (by default 5 minutes) and return a `410 Gone`" · 토큰이 `resourceVersion` 과 마지막 위치를 담음).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 07-versioning-and-compatibility
+
+본 것: `2-summary.md` 325줄 · `1-question.md` 18줄 · `3-answer.md` 79줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:152(새 줄) | 질문정답 | (없음) → "비용이 생기는 자리는 다르다. 경로 버전은 메이저 버전마다 코드 경로와 테스트가 겹치고, 날짜 버전은 변환 모듈이 계속 쌓여 그것을 유지해야 한다." | 질문 5 "각각 비용은 어디서 생기나"의 답(정답 5 의 표 "비용" 줄)이 정리 글에는 "유지·테스트할 조합이 는다" 한마디뿐이었다. 정답의 말을 그대로 옮김(새 사실 없음) | 고침 |
+| 2-summary.md:304 | 이해 | "`Sunset`(RFC 8594)은 응답하지 않게 될 시각이다." → "…은 그 뒤로 응답하지 않게 될 가능성이 높은 시각이다." | 같은 글 :173 은 "가능성이 높다", 그림은 "응답하지 않을 수 있음"이라 핵심 문장만 단정이었다. RFC 8594 "indicates that a URI is likely to become unresponsive at a specified point in the future" | 고침 |
+| 2-summary.md:89~121 | 사실 | Jackson 2.19.2 · 3.0.0 실험 출력 | 다시 돌리지 못함. 기대는 사실은 대조함 — jackson-databind 3.0.0 `DeserializationFeature`: `FAIL_ON_UNKNOWN_PROPERTIES(false)` "disabled by default as of Jackson 3.0 (in 2.x it was enabled)" · `FAIL_ON_NULL_FOR_PRIMITIVES(true)` · 3.0 릴리스 노트 #493 | 확인하지 못함 |
+| 2-summary.md:45~47 · 318 | 사실 | DDIA 4장의 backward · forward 호환 정의 | 책 본문을 열 수 없다(글도 "본문을 인용한 요약으로 확인"이라 적는다) | 확인하지 못함 |
+
+돌려 본 것: `DateTimeFormatter.RFC_1123_DATE_TIME` 으로 2027-04-01T00:00Z 를 찍으면 `Thu, 1 Apr 2027 00:00:00 GMT`(JDK 1.8 `jjs`) — 글의 "날짜를 한 자리로 냈다"와 같다. `@1688169599` = 2023-06-30 23:59:59 UTC.
+
+대조해 맞은 것: AIP-180(세 호환 · 추가 허용 목록 · "Changing string length" · "Changing value format or construction" · "Default values must not change" · 요청 전용 enum 은 자유롭게 · 응답 enum 의 경고) · AIP-185(<https://google.aip.dev/185> — "must not expose minor or patch version numbers" · "updated in place" · "must not depend on a previous major version" · 베타 "we recommend 180 days") · RFC 9745(2025-03 · Standards Track · `Deprecation: @1688169599` · "does not change any behavior of the resource" · `rel="deprecation"` · Sunset 은 Deprecation 보다 이르면 안 됨(MUST NOT) · "for historical reasons the Sunset HTTP header field uses a different data format for date") · RFC 8594(2019-05 · Informational · `Sunset: Sat, 31 Dec 2018 23:59:59 GMT`) · RFC 9110 §5.6.7("the sender MUST generate those timestamps in the IMF-fixdate format") · Stripe 블로그(2017-08-05 · Brandur Leach · "Fields that were present before should stay present, and fields should always preserve their same type and name" · 첫 요청 때 계정을 고정 · "version change module" · 거꾸로 적용) · Stripe "Upgrade your integration"(Java · Go · .NET 은 SDK 출시 때의 버전에 고정) · spring-framework v7.0.0 `Jackson2ObjectMapperBuilder`(`@Deprecated(since = "7.0", forRemoval = true)` · `FAIL_ON_UNKNOWN_PROPERTIES` is disabled).
+
+문장 다듬기: 2줄. (1) :45 "DDIA 4장의 정의(1판, 인용 요약 경유로 확인)" → "DDIA 4장의 정의(1판 — 책 본문이 아니라 본문을 인용한 요약으로 확인)" (2) :196 "…이 헤더를 지표로 올리는 것이 실무 포인트다." → "그래서 실무에서는 클라이언트 SDK·게이트웨이 로그가 이 헤더를 지표로 올리게 한다."
+
+갈래별 수: 사실 0 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 2 · 구조 제안 0 · 확인하지 못함 2.
+
+### 08-schema-and-serialization
+
+본 것: `2-summary.md` 344줄 · `1-question.md` 18줄 · `3-answer.md` 69줄.
+
+사실 · 질문과 정답 · 최신성에서 고칠 것 없음.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:24~25 | 구조 | "똑같은 구조다." 바로 뒤가 "실무 예"다. 다른 주제처럼 비유와 대상을 잇는 한 줄(칸 이름 = JSON 의 필드 이름 · 칸 번호 = Protobuf 의 필드 번호 · 쓴 사람의 양식 = Avro 의 writer 스키마)을 넣는 안 | 새 줄을 더하는 다리 — 글의 줄기에 닿아 제안으로 | 제안 |
+| 2-summary.md:34 · 117~124 · 148~150 · 168~170 · 177~179 · 210~214 · 82 | 사실 | protobuf-java · Avro · protoc 실험 출력, Node 22 의 `context.source` | 다시 돌리지 못함. 손으로 셈해 맞은 것 — JSON 22바이트 · `08 01 10 88 27`(5000 = `88 27`) · Avro `02 90 4e`(zigzag 10000 = `90 4e`) · 300 = `ac 02` · int32 −1 = 값 10바이트 + 태그 · 필드 16 의 태그 `80 01` · v1 바이트 12개. Node 18 로 돌려 맞은 것 — `…993` → `…992` · `1234567890123456789` → `1234567890123456800` · `=== ` 가 true · 다시 직렬화한 글. `context.source` 는 Node 18 에 없어 못 봄 | 확인하지 못함 |
+
+대조해 맞은 것: RFC 8259 §6 · proto3 가이드("field numbers in the range 1 through 15 take one byte to encode. Field numbers in the range 16 through 2047 take two bytes" · "Reusing a field number makes decoding wire-format messages ambiguous" · "A parse/merge error (best case scenario)" · "Leaked PII/SPII" · "Data corruption" · `reserved` 번호와 이름 · "Proto3 messages preserve unknown fields" · 잃는 두 경우 "Serialize a proto to JSON" · "Iterate over all of the fields in a message to populate a new message" · "`int32`, `uint32`, `int64`, `uint64`, and `bool` are all compatible") · Field Presence("at least v3.15, or v3.12 using `--experimental_allow_proto3_optional`") · ProtoJSON(int64 · fixed64 · uint64 는 "decimal string") · protobuf `CHANGES.txt`("2017-11-09 version 3.5.0" · "Unknown fields are now preserved in proto3 for most of the language implementations") · Avro 1.12.0 명세의 Schema Resolution(이름으로 짝지음 · writer 에만 있으면 무시 · reader 의 기본값 · 없으면 오류 · 승격 넷 · enum 기본값) · Node 22.23.2 가 실제 판인 것(nodejs.org 의 배포 목록).
+
+문장 다듬기: 1줄. :22 "대신 쓴 사람이 쓴 양식을 같이 받아야 읽는다." → "대신 쓴 사람이 사용한 양식을 함께 받아야 읽을 수 있다."
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 1.
+
+### 09-async-apis-and-webhooks
+
+본 것: `2-summary.md` 383줄 · `1-question.md` 18줄 · `3-answer.md` 84줄.
+
+근거(낡음 가운데 앞의 셋): Standard Webhooks 명세 파일의 커밋 내력(GitHub API) — `bece768d` 2025-02-16 · `ab684414` 2026-10-30(끝점 확인 확장) · `3d65b182` 2026-11-18 "Introduce a new HSM-friendly asymmetric signature scheme". 지금의 명세 <https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md>: "Symmetric signatures are prefixed with `v1` and asymmetric with `v2a`" · 서명 대상 "Asymmetric signatures: `endpoint_id.msg_id.timestamp.payload`" · "`ed25519` over the SHA-256 hash of the content" · 각주 "Earlier versions of this specification defined `v1a`, which signed the content itself (without an endpoint ID) and required a unique key pair per endpoint. It has been deprecated in favor of `v2a`".
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:102~106 | 낡음 | 그림의 "비대칭(v1a): ed25519 개인키로 서명, 받는 쪽은 공개키로 검증" → "비대칭(v2a): 엔드포인트 ID + "." + 서명 대상 → SHA-256 해시 → ed25519 개인키로 서명 / 받는 쪽은 공개키로 검증" + 그림 아래에 `v1a` 가 폐기된 것과 `v2a` 의 차이를 적은 줄 하나 | 위 | 고침 |
+| 2-summary.md:72 | 낡음 | "명세 파일 마지막 커밋 2025-02-16 확인" → "2026-12-23에 본 명세 파일의 마지막 커밋은 2026-11-18" | 위 | 고침 |
+| 2-summary.md:379 | 낡음 | 근거 줄 "(2026-10-04 열람, 명세 파일 마지막 커밋 2025-02-16) — … v1/v1a …" → "(2026-12-23 다시 열람, 명세 파일 마지막 커밋 2026-11-18 — 비대칭 서명이 v1a에서 v2a로 바뀐 판) — … v1/v2a …" | 위 | 고침 |
+| 2-summary.md:207 | 낡음 | "(Stripe는 최대 24시간 동안 옛 비밀을 유지할 수 있다)" → "(Stripe는 옛 비밀의 만료를 최대 7일까지 미룰 수 있다 — 2026-12-23 문서 확인)" | <https://docs.stripe.com/webhooks> "Roll endpoint signing secrets periodically": "You can choose to immediately expire the current secret or delay its expiration for up to 7 days" | 고침 |
+| 2-summary.md:381 | 낡음 | 근거 줄 "비밀 회전 최대 24시간" → "비밀 회전 때 옛 비밀의 만료를 최대 7일까지 미룸"(+ "비밀 회전 기간은 2026-12-23 다시 확인") | 위 | 고침 |
+| 2-summary.md:256~290 | 구조 | 실험 D · E 가 `## 적용` 의 `### 2. 받는 쪽 엔드포인트` 안에 라벨만 달고 들어 있다. 규칙 글의 꼴(`### 실험: …` 절)에 맞춰 따로 절로 빼는 안 | 절을 더하는 일 | 제안 |
+| 2-summary.md:150~161 · 279~283 | 사실 | 실험 B · C · D · E 의 출력 | 다시 돌리지 못함. A 의 시험 벡터는 다시 돌려 맞음 — 글의 `openssl` 줄에 `msg_p5jXN8AQM9LWM0D4loKWxJek` · `1614265330` · `{"test": 2432232314}` 를 넣어 `g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=` | 확인하지 못함 |
+
+바뀐 명세에서도 글의 말이 그대로 맞는 것: 헤더 셋 · 대칭 서명 대상 `msg_id.timestamp.payload` · `whsec_` · `whsk_` · `whpk_` · "Prefer asymmetric signature schemes over symmetric ones" · 상수 시간 비교 · "save the IDs in redis for 5 minutes" · 재전송 예시 일정(누적 75:35:05) · 2xx 만 성공 · 3xx · `410 Gone` · `429` · `502` · `504` · `retry-after` · 타임아웃 "between 15 and 30s" · "usually smaller than 20kb" · "This is a very common failure mode" · smokescreen · thin · full. 실험의 대칭 서명(v1)은 바뀌지 않았다.
+
+대조해 맞은 것: Standard Webhooks Java 라이브러리 `WebhookBase.java`(`TOLERANCE_IN_SECONDS = 5 * 60` · `now - TOLERANCE` 보다 이르거나 `now + TOLERANCE` 보다 늦으면 거부) · Stripe 문서(라이브 3일 · 지수 백오프 · 샌드박스 "three times over the course of a few hours" · 대시보드 15일 · CLI 30일 · "Snapshot events record `created` in seconds" · 이벤트 ID 로 중복 가리기 · "two separate Event objects" · `fetchRelatedObject()` · raw body · 기본 허용 오차 5분 · NTP · "Don't use a tolerance value of `0`" · IP allowlisting · 2xx 를 빨리 · 비동기 큐) · RFC 9110 §10.2.3.
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 5 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 10-notification-delivery-pipeline
+
+본 것: `2-summary.md` 328줄 · `1-question.md` 18줄 · `3-answer.md` 76줄.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary.md:175 | 이해 | "응답만 두 번 잃자 재시도 세 번이 그대로 세 통이 됐다." → "…시도 세 번이 그대로 세 통이 됐다." | 바로 위 출력은 "시도 3회, 도착 3통"이다. 응답을 두 번 잃었으니 재시도는 두 번이다 | 고침 |
+| 2-summary.md:155~170 | 사실 | 실험 A ~ E 의 출력 | 다시 돌리지 못함. 야간 창의 네 경우는 글의 규칙(21:00 이상 또는 08:00 미만이면 다음 08:00)으로 셈해 맞음 | 확인하지 못함 |
+
+그대로 둔 것: FCM 문서 둘의 "갱신판" 날짜(ErrorCode 2026-02-03 · 등록 관리 2026-10-01)는 글이 읽은 판의 기록이다. 2026-12-23 의 판(ErrorCode "Last updated 2026-11-09" · 등록 관리 "Last updated 2026-12-18")에서도 글이 옮긴 내용은 모두 그대로다.
+
+대조해 맞은 것: 정보통신망법 제50조 ② · ③ · ④(국가법령정보센터 — "[시행 2026. 10. 2.] [법률 제21988호, 2026. 9. 29., 일부개정]" · ③ 의 조문이 글의 인용과 글자까지 같음) · 시행령 제61조 ②("[대통령령 제36728호 …]" · "법 제50조 제3항 단서에서 “대통령령으로 정하는 매체”란 전자우편을 말한다.") · FCM ErrorCode(코드별 HTTP 상태 일곱 · "4096 bytes for most messages, or 2048 bytes in the case of messages to topics" · "remove this registration token from the app server and stop using it" · "Honor the Retry-After header" · "Senders that cause problems risk being denylisted" · "minimum initial delay of 1 minute" · invalid data key · invalid TTL) · FCM 등록 관리(한 달 · stale · "inactive for 270 days" · "once per month" · "no benefit to doing the refresh more frequently than weekly" · "it signals an invalid registration only if the payload is completely valid") · FCM collapsible("a message that may be replaced by a new message if it has yet to be delivered to the device") · APNs(410 "The device token is no longer active for the topic" · `Unregistered` · `ExpiredToken` · `timestamp` 는 밀리초).
+
+문장 다듬기: 0줄.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### 묶음 02 의 검사
+
+- `python3 -m unittest discover -s scripts/notes/tests` — 301 OK
+- `python3 -m unittest discover -s scripts/sync/tests` — 35 OK
+- `python3 scripts/notes/check_notes.py --all` — 869 PASS / 0 FAIL
+- `python3 scripts/notes/gen_area_readme.py --check` — 생성 문서 전부 같음
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다. 질문의 수(10 · 9 · 9 · 9 · 9) · 정답의 수 · 번호 · 파일 목록이 `origin/main` 과 같다. `1-question.md` 는 다섯 모두 손대지 않았다.
+- 묶음의 합: 사실 0 · 질문정답 2 · 낡음 5 · 이해 4 · 문장 3 · 구조 제안 3 · 확인하지 못함 6. 본 줄 수 2,169.
+
+### 다음 묶음이 알아둘 것
+
+- **커뮤니티 명세와 회사 문서의 날짜 달린 문장**: "마지막 커밋 ○○ 확인" · "○○ 열람"이 붙은 출처는 그 뒤 바뀌었을 수 있다. Standard Webhooks 명세는 2026-11-18 에 비대칭 서명이 `v1a` → `v2a` 로 바뀌었다 — `26-case-delivery-webhook` 과 뒤 주제가 `v1a` · 서명 대상을 적으면 같은 근거로 본다. GitHub 의 파일은 `gh api 'repos/<저장소>/commits?path=<파일>'` 로 마지막 커밋을 본다.
+- **Stripe 문서의 수치**는 조용히 바뀐다(비밀 회전 24시간 → 7일). 재시도 3일 · 수동 재전송 15일 · 30일 · 허용 오차 5분은 2026-12-23 에도 그대로다.
+- **실험 출력 아래 관찰 줄의 셈**(쪽 수와 넘긴 횟수 · 시도와 재시도)이 출력과 한 칸 어긋나는 꼴이 둘 나왔다.
+- 법령은 국가법령정보센터의 조문 화면이 본문을 따로 불러온다 — 화면의 `lsiSeq` 값으로 본문(`lsInfoR.do`)을 받아야 글자가 보인다.
