@@ -61,7 +61,7 @@ Rust(러너의 internal/submission/rust_rejection_test.go · rust_boundary_test.
   (`…--locked…`).
 - cargo 가 줍는 테스트 파일의 이름(`main.rs` 면 폴더의 이름)은 글자 · 숫자 · `_` · `-` 만이다. 아니면 오류 줄
   `practice/<실습>/tests/<경로>: …crate 이름…`. 줍지 않는 자리의 `.rs` 에 `#[test]` 가 있으면(주석 안은 빼고) 오류 줄
-  `practice/<실습>/tests/<경로>: …줍지 않는 자리…`.
+  `practice/<실습>/tests/<경로>: …직접 줍지 않는 자리…`.
 - `tests/` 의 루트의 `build.rs` · 어느 깊이든 `rust-toolchain` · `rust-toolchain.toml` 은 오류 줄 `practice/<실습>/tests/<경로>: …두지 않…`.
 - rust 의 테스트 파일 = `tests/tests/<이름>.rs` 와 `tests/tests/<이름>/main.rs`(cargo 가 줍는 자리 — 점으로 시작하는 이름과 더 깊은
   파일은 줍지 않는다). 없으면 오류 줄 `practice/<실습>/tests: …없음…` 에 `tests/tests/` 를 담는다.
@@ -1030,7 +1030,18 @@ class RustTestFolderTests(LanguageTestCase):
                 files = rust_practice_files()
                 files[f'tests/{path}'] = source
                 self.fresh_repository(files)
-                self.assert_rejected(f'{PRACTICE}/tests/{path}', '줍지 않는 자리')
+                self.assert_rejected(f'{PRACTICE}/tests/{path}', '직접 줍지 않는 자리')
+
+    def test_모듈로_부르는_자리의_시험도_틀림이고_까닭을_사실대로_말한다(self):
+        """`mod` 로 부르면 실제로는 돈다 — 부르는 줄을 빠뜨리면 조용히 빠지므로 막는다."""
+        cases = (({'tests/order/main.rs': 'mod extra;\n', 'tests/order/extra.rs': '#[test]\nfn deep() {}\n'}, 'tests/order/extra.rs'),
+                 ({'tests/order.rs': 'mod parts;\n', 'tests/parts/mod.rs': '#[test]\nfn deep() {}\n'}, 'tests/parts/mod.rs'))
+        for added, path in cases:
+            with self.subTest(path=path):
+                files = rust_practice_files()
+                files.update({f'tests/{name}': source for name, source in added.items()})
+                self.fresh_repository(files)
+                self.assert_rejected(f'{PRACTICE}/tests/{path}', '모듈로 부르면 돌지만', '직접 줍는 자리')
 
     def test_시험이_없는_도우미와_주석_속의_test_는_통과한다(self):
         for path, source in (('tests/common/mod.rs', 'pub fn helper() {}\n'),

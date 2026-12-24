@@ -19,7 +19,7 @@ error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불�
   tests/에 같은 경로가 없는 go.mod — 러너 go_rejection_test.go와 같은 경계).
   rust이면 더: starter/·solution/에 src/lib.rs · tests/에 Cargo.toml·Cargo.lock(루트에) · tests/Cargo.toml에 `build = false`가 있고
   의존성·autotests·[[test]] 없음 · Cargo.lock에 그 패키지의 name·version · tests/에 하위 폴더의 Cargo.toml·build.rs·rust-toolchain(.toml) 없음 · cargo가 줍는 테스트 파일
-  (tests/tests/<이름>.rs·tests/tests/<이름>/main.rs — 이름은 crate 이름이 되는 것만) · 줍지 않는 자리의 .rs에 #[test] 없음 · starter/·solution/에 러너가 Rust 제출에서 거절하는 경로 없음
+  (tests/tests/<이름>.rs·tests/tests/<이름>/main.rs — 이름은 crate 이름이 되는 것만) · 직접 줍지 않는 자리의 .rs에 #[test] 없음 · starter/·solution/에 러너가 Rust 제출에서 거절하는 경로 없음
   (첫 조각 tests · 루트의 build.rs · rust-toolchain(.toml) · tests/에 같은 경로가 없는 Cargo.toml·Cargo.lock —
   러너 rust_rejection_test.go와 같은 경계).
   실습 폴더의 오류 줄 = `<주제 폴더 기준 경로>: <까닭>`, 틀린 곳은 전부 낸다. 실습 폴더 안의 md는 글 규칙의 대상이 아니다.
@@ -383,7 +383,7 @@ def rejected_by_rust_runner(path, test_paths):
 
 def picked_by_cargo_test(path):
     """cargo 가 통합 테스트로 줍는 파일인가(path = 실습 폴더의 tests/ 기준) — `tests/<이름>.rs` 와 `tests/<이름>/main.rs` 만이다.
-    더 깊은 파일은 조용히 빠지고, 점으로 시작하는 이름은 cargo 가 건너뛴다."""
+    더 깊은 파일은 모듈로 부르지 않으면 조용히 빠지고, 점으로 시작하는 이름은 cargo 가 건너뛴다."""
     return re.fullmatch(r'tests/[^./][^/]*(\.rs|/main\.rs)', path) is not None
 
 def has_rust_test(text):
@@ -602,8 +602,9 @@ def practice_folder_errors(practice_folder, relative):
                     errors.append(f'{relative}/tests/{path}: crate 이름이 될 수 없는 이름 `{name}` — 글자 · 숫자 · `_` · `-` 만 쓴다'
                                   '(점이나 빈칸이 들면 빌드 실패다)')
             elif path.endswith('.rs') and has_rust_test(texts.get(f'tests/{path}', '')):
-                errors.append(f'{relative}/tests/{path}: cargo 가 줍지 않는 자리에 `#[test]` 가 있음 — 테스트는 '
-                              '`tests/tests/<이름>.rs` · `tests/tests/<이름>/main.rs` 에 둔다')
+                errors.append(f'{relative}/tests/{path}: cargo 가 직접 줍지 않는 자리에 `#[test]` 가 있음 — 모듈로 부르면 돌지만, 부르는 줄을 '
+                              '빠뜨리면 조용히 빠지므로 여기에는 두지 않는다. cargo 가 직접 줍는 자리(`tests/tests/<이름>.rs` · '
+                              '`tests/tests/<이름>/main.rs`)에 둔다')
         if not any(picked_by_cargo_test(path) for path in test_paths):
             errors.append(f'{relative}/tests: rust 테스트 파일(`tests/tests/<이름>.rs` · `tests/tests/<이름>/main.rs`)이 없음'
                           ' — cargo 는 더 깊은 파일을 테스트로 줍지 않는다')
