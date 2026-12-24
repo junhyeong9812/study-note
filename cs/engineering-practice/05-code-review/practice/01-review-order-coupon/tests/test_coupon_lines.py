@@ -2,6 +2,8 @@
 
 from datetime import datetime, timezone
 
+import pytest
+
 from checkout.apply_coupon import apply_coupon
 from checkout.models import FIXED, Coupon, OrderLine
 
@@ -35,6 +37,33 @@ def test_remaining_won_goes_to_the_earlier_line_when_amounts_are_equal():
     result = apply_coupon(lines, fixed_coupon(1_000), NOW)
     assert result.line_discounts == {"first": 334, "second": 333, "third": 333}, (
         f"요구사항 6(줄 나누기): 금액이 같으면 앞에 있는 줄이 먼저다 — 받은 값 {result.line_discounts}"
+    )
+
+
+def test_line_too_small_for_a_won_stays_with_zero():
+    lines = [OrderLine("bag", 10_000, 1), OrderLine("sticker", 10, 1)]
+    result = apply_coupon(lines, fixed_coupon(100), NOW)
+    # 비례로 나누면 99.9 · 0.09 → 버리면 99 · 0, 남은 1원은 bag 에
+    assert result.line_discounts == {"bag": 100, "sticker": 0}, (
+        f"요구사항 6(줄 나누기): 나눠 받을 것이 0원인 줄도 결과에 들어간다 — 받은 값 {result.line_discounts}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("line_amounts", "discount_amount", "expected_shares"),
+    [
+        ([3_690, 10_570, 7_750], 22_010, [3_690, 10_570, 7_750]),  # 주문 금액을 모두 깎는다
+        ([500, 5_500, 6_000], 4_200, [175, 1_925, 2_100]),  # 주문 금액의 35%
+    ],
+    ids=["whole_order", "part_of_order"],
+)
+def test_shares_without_a_fraction_are_exact(line_amounts, discount_amount, expected_shares):
+    lines = [OrderLine(f"line-{position}", amount, 1) for position, amount in enumerate(line_amounts)]
+    result = apply_coupon(lines, fixed_coupon(discount_amount), NOW)
+    shares = [result.line_discounts.get(line.line_id) for line in lines]
+    assert shares == expected_shares, (
+        f"요구사항 6(줄 나누기): 줄 금액 {line_amounts}에 {discount_amount:,}원을 비례로 나누면 "
+        f"나머지 없이 {expected_shares} 이다 — 받은 값 {shares}"
     )
 
 
