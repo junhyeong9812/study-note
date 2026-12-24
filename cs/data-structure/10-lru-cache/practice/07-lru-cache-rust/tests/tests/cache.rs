@@ -145,6 +145,11 @@ fn empty_looking_values_are_still_hits() {
     assert_eq!(cache.hits(), 1);
     assert_eq!(cache.remove(&Key(1)), Some(None));
     assert_eq!(cache.remove(&Key(1)), None);
+    let mut seen: Cache<u32, ()> = Cache::new(2);
+    seen.put(1, ());
+    assert_eq!(seen.get(&1), Some(&()));
+    assert_eq!(seen.get(&2), None);
+    assert_eq!((seen.hits(), seen.misses()), (1, 1), "값이 () 여도 넣은 것은 찾은 것이다");
 }
 
 // --- contains 는 보기만 한다 ----------------------------------------------------------------------
@@ -225,7 +230,7 @@ fn keys_are_compared_by_value() {
 #[test]
 fn evicting_and_removing_do_not_pile_up_memory() {
     let mut cache: Cache<u32, [u8; 1024]> = Cache::new(4);
-    require_steady_memory(|step| {
+    require_steady_memory(40_000, |step| {
         cache.put(step, [1; 1024]); // 꽉 차 있으면 하나를 버린다
         if step % 3 == 0 {
             cache.remove(&step);

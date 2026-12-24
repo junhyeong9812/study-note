@@ -150,10 +150,23 @@ fn matches_the_slow_model() {
 fn removed_slots_are_reused() {
     let mut list = SlotList::new();
     let kept = list.push_newest([0_u8; 1024]);
-    require_steady_memory(|step| {
+    require_steady_memory(40_000, |step| {
         let id = list.push_newest([step as u8; 1024]);
         assert_eq!(list.remove(id).map(|item| item[0]), Some(step as u8));
     });
     assert_eq!(list.iter().take(3).count(), 1, "처음에 넣은 것 하나만 남는다");
     assert!(list.get(kept).is_some());
+}
+
+#[test]
+fn every_removed_slot_is_reused() {
+    // 여럿을 뺀 뒤 여럿을 넣는다 — 빈 칸을 하나만 기억하면 나머지 아홉 칸이 바퀴마다 버려진다.
+    let mut list = SlotList::new();
+    require_steady_memory(4_000, |step| {
+        let ids: [SlotId; 10] = std::array::from_fn(|_| list.push_newest([step as u8; 1024]));
+        for id in ids {
+            assert_eq!(list.remove(id).map(|item| item[0]), Some(step as u8));
+        }
+    });
+    assert_eq!(list.iter().take(3).count(), 0, "넣은 것을 모두 뺐다");
 }

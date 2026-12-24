@@ -66,15 +66,15 @@ fn resident_kibibytes() -> Option<usize> {
 
 /// 넣고 빼기를 되풀이해도 메모리가 늘지 않는지 본다 — 뺀 칸을 다시 쓰지 않으면 칸이 되풀이한 만큼 쌓인다.
 ///
-/// `cycle` 은 1KiB 짜리 하나를 넣고 빼는 한 바퀴다. 4만 바퀴면 쌓이는 쪽은 약 40MiB 가 는다.
+/// `cycle` 은 1KiB 짜리를 넣고 빼는 한 바퀴이고 `cycles` 번 부른다. 모두 4만 개를 넣고 빼면 쌓이는 쪽은 약 40MiB 가 는다.
 /// 상한은 8MiB — 뺀 칸을 수천 개까지 모아 두었다가 한꺼번에 치우는 풀이도 지난다.
-pub fn require_steady_memory(mut cycle: impl FnMut(u32)) {
-    const CYCLES: u32 = 40_000;
+/// 프로세스 전체의 메모리를 재므로 테스트마다 프로세스가 다른 러너에서만 믿는다. 내 컴퓨터에서는 `-- --test-threads=1` 로 돌린다.
+pub fn require_steady_memory(cycles: u32, mut cycle: impl FnMut(u32)) {
     const ALLOWED_KIBIBYTES: usize = 8 * 1024;
     let Some(before) = resident_kibibytes() else { return };
-    for step in 0..CYCLES {
+    for step in 0..cycles {
         cycle(step);
-        if step % 1_000 == 0 || step == CYCLES - 1 {
+        if step % 100 == 0 || step == cycles - 1 {
             let grown = resident_kibibytes().unwrap_or(before).saturating_sub(before);
             assert!(
                 grown <= ALLOWED_KIBIBYTES,

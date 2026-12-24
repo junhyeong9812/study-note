@@ -68,6 +68,23 @@ fn list_operations_stay_constant_time() {
 }
 
 #[test]
+fn walking_the_whole_list_is_linear() {
+    let mut list = SlotList::new();
+    run_stage("빈 줄을 push_newest 로 채우기", CAPACITY, |item| {
+        list.push_newest(item);
+    });
+    let mut items = list.iter();
+    run_stage("긴 줄을 iter 로 끝까지 — 걸음마다 처음부터 다시 세면 여기서 걸린다", 4 * CAPACITY, |step| {
+        let expected = step % CAPACITY;
+        if expected == 0 {
+            items = list.iter(); // 네 번 훑는다
+        }
+        assert_eq!(items.next(), Some(&expected), "iter 가 준 차례가 다르다");
+    });
+    assert_eq!(items.next(), None, "넣은 것보다 많이 준다");
+}
+
+#[test]
 fn get_and_put_stay_constant_time() {
     let mut generator = Generator::new(2);
     let mut cache = filled_cache();
