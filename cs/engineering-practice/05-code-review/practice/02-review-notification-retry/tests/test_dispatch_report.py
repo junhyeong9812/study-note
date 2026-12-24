@@ -82,6 +82,23 @@ def test_user_without_contact_is_reported_and_not_sent():
     assert len(gateway.attempts) == 1, "요구사항 2(결과): 연락처가 없는 알림으로는 공급자를 부르지 않는다"
 
 
+def test_mixed_batch_is_reported_in_the_given_order():
+    report = dispatch(
+        [notification_for(number) for number in range(1, 8)],
+        FakeDirectory(contacts_for([1, 2, 3, 5, 6, 7])),
+        FakeGateway({"contact-2": permanent(), "contact-6": temporary(3)}),
+        RecordedWait(),
+    )
+    expected = (
+        ["notification-1", "notification-3", "notification-5", "notification-7"],
+        [("notification-2", "rejected"), ("notification-4", "no_contact"), ("notification-6", "retries_exhausted")],
+    )
+    assert summary(report) == expected, (
+        "요구사항 2(결과): 까닭이 서로 달라도 sent 와 failed 는 저마다 받은 차례대로다 — "
+        f"받은 (sent, failed) = {summary(report)}"
+    )
+
+
 @pytest.mark.parametrize("batch_size", [1, 2, 200])
 def test_contact_lookups_do_not_grow_with_the_batch(batch_size):
     numbers = range(batch_size)

@@ -12,6 +12,7 @@ from fake_ports import (
     temporary,
 )
 from notify.dispatch import dispatch
+from notify.models import Notification
 
 
 def dispatch_numbers(numbers, failures):
@@ -81,4 +82,19 @@ def test_different_notifications_use_different_keys():
     keys = [key for _, _, key in gateway.attempts]
     assert all(isinstance(key, str) and key for key in keys) and len(set(keys)) == 3, (
         f"요구사항 6(멱등 키): 알림이 다르면 키도 다른, 비어 있지 않은 글자여야 한다 — 받은 키 {keys}"
+    )
+
+
+def test_notifications_to_one_user_use_different_keys():
+    # 첫째와 셋째는 받는 사람과 글까지 같지만 다른 알림이다.
+    notifications = [
+        Notification("order-1-paid", "user-1", "결제됨"),
+        Notification("order-1-shipped", "user-1", "발송됨"),
+        Notification("order-2-paid", "user-1", "결제됨"),
+    ]
+    gateway = FakeGateway()
+    dispatch(notifications, FakeDirectory(contacts_for([1])), gateway, RecordedWait())
+    keys = gateway.keys_for("contact-1")
+    assert len(keys) == 3 and len(set(keys)) == 3, (
+        f"요구사항 6(멱등 키): 한 사람에게 가는 알림 셋은 받는 사람이나 글이 같아도 서로 다른 알림이다 — 받은 키 {keys}"
     )
