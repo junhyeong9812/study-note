@@ -17,6 +17,11 @@ error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불�
   go이면 더: tests/에 go.mod(루트에만)와 `go test ./...`가 줍는 *_test.go · tests/에 go.work·go.work.sum·폴더 vendor 없음 ·
   starter/·solution/에 러너가 Go 제출에서 거절하는 경로 없음(*_test.go · go.work · go.work.sum · 폴더 vendor 아래 ·
   tests/에 같은 경로가 없는 go.mod — 러너 go_rejection_test.go와 같은 경계).
+  rust이면 더: starter/·solution/에 src/lib.rs · tests/에 Cargo.toml·Cargo.lock(루트에) · tests/Cargo.toml에 `build = false`가 있고
+  의존성 없음 · tests/에 하위 폴더의 Cargo.toml·build.rs·rust-toolchain(.toml) 없음 · cargo가 줍는 테스트 파일
+  (tests/tests/<이름>.rs·tests/tests/<이름>/main.rs) · starter/·solution/에 러너가 Rust 제출에서 거절하는 경로 없음
+  (첫 조각 tests · 루트의 build.rs · rust-toolchain(.toml) · tests/에 같은 경로가 없는 Cargo.toml·Cargo.lock —
+  러너 rust_rejection_test.go와 같은 경계).
   실습 폴더의 오류 줄 = `<주제 폴더 기준 경로>: <까닭>`, 틀린 곳은 전부 낸다. 실습 폴더 안의 md는 글 규칙의 대상이 아니다.
   학습 콘텐츠 `4-study.md`(선택 — 있을 때만): 파일별 규칙(제목 끝 조각이 정확히 `학습` · 빈 절 · 빈 불릿 · 링크 · 언어 태그) ·
   제목과 첫 `##` 사이에는 빈 줄만 · 코드 울타리를 두지 않는다(판정은 backend `DocumentSections` 와 같게 — 이 검사만) · 질문 번호는 `## 질문` 절의 ASCII `N. ` ·
@@ -33,7 +38,7 @@ warning(출력만, exit code 불변): 장애 항목 3~6 · 핵심 문장 3~6 · 
   typescript 실습의 tests/tsconfig.json · java·kotlin 실습의 tests/ 아래 build.gradle(.kts)·settings.gradle(.kts)·pom.xml(쓰이지 않는다).
   metadata `형식 | 과제 이식`·`원고 이관` 노트는 글의 warning 제외(실습의 warning은 낸다).
 (2026-10-08 rules-checker: docs/plans/2026-09-30/network-writing/check_new.py에서 이동)"""
-import collections, datetime, json, os, re, stat, sys, unicodedata
+import collections, datetime, json, os, re, stat, sys, tomllib, unicodedata
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 
@@ -367,6 +372,39 @@ def picked_by_go_test(path):
     return (segments[-1].endswith('_test.go') and not any(segment.startswith(('_', '.')) for segment in segments)
             and not any(segment in ('testdata', 'vendor') for segment in segments[:-1]))
 
+def rejected_by_rust_runner(path, test_paths):
+    """러너가 Rust 제출에서 거절하는 경로인가 — 러너 internal/language/rust.go 의 rustRejectedPaths 와 같은 경계
+    (path = starter/·solution/ 기준, test_paths = tests/ 기준 파일 경로들, 대소문자 그대로). `Cargo.toml` · `Cargo.lock` 은 tests/ 에
+    같은 경로가 있으면 거절하지 않고 덮는다. `build.rs` 는 루트만이다 — `src/build.rs` 는 평범한 모듈이다."""
+    segments = path.split('/')
+    if segments[0] == 'tests' or path == 'build.rs' or segments[-1] in ('rust-toolchain', 'rust-toolchain.toml'):
+        return True
+    return segments[-1] in ('Cargo.toml', 'Cargo.lock') and path not in test_paths
+
+def picked_by_cargo_test(path):
+    """cargo 가 통합 테스트로 줍는 파일인가(path = 실습 폴더의 tests/ 기준) — `tests/<이름>.rs` 와 `tests/<이름>/main.rs` 만이다.
+    더 깊은 파일은 조용히 빠지고, 점으로 시작하는 이름은 cargo 가 건너뛴다."""
+    return re.fullmatch(r'tests/[^./][^/]*(\.rs|/main\.rs)', path) is not None
+
+def cargo_manifest_errors(text):
+    """`tests/Cargo.toml` 의 내용 가운데 틀린 것(까닭만). `build = false` 가 없으면 제출의 build.rs 를 막는 것이 러너의 거절
+    한 겹만 남고, 의존성은 네트워크가 없어 늘 빌드 실패다."""
+    try:
+        manifest = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        return [f'TOML 로 읽을 수 없음 ({error})']
+    reasons = []
+    package = manifest.get('package')
+    if not isinstance(package, dict) or package.get('build') is not False:
+        reasons.append('`[package]` 에 `build = false` 가 없음 — 빌드 단계에서 제출한 코드가 돌 수 있다')
+    platforms = manifest.get('target')
+    tables = [manifest, *(platforms.values() if isinstance(platforms, dict) else ())]
+    kinds = ('dependencies', 'dev-dependencies', 'build-dependencies')
+    if any(kind in table for table in tables if isinstance(table, dict) for kind in kinds):
+        reasons.append('의존성(`[dependencies]` · `[dev-dependencies]` · `[build-dependencies]`)을 적지 않는다'
+                       ' — 실행 때 네트워크가 없어 늘 빌드 실패다')
+    return reasons
+
 def practice_folder_errors(practice_folder, relative):
     """실습 폴더 하나(`practice/<번호-이름>/`)의 꼴 — (틀린 곳 전부, 경고 전부)를 돌려준다(줄 = 주제 폴더 기준 경로: 까닭)."""
     kinds, sizes, errors = practice_tree(practice_folder, relative)
@@ -505,6 +543,32 @@ def practice_folder_errors(practice_folder, relative):
         if not any(picked_by_go_test(path) for path in test_paths):
             errors.append(f'{relative}/tests: go 테스트 파일(`*_test.go`)이 없음 — `_` · `.` 으로 시작하는 이름과 '
                           '`testdata` · `vendor` 아래의 것은 Go 가 건너뛰어 세지 않는다')
+    if language == 'rust':
+        test_paths = trees['tests'][0] if 'tests' in trees else set()
+        for top in ('starter', 'solution'):
+            for path in sorted(trees[top][0]) if top in trees else ():
+                if rejected_by_rust_runner(path, test_paths):
+                    errors.append(f'{relative}/{top}/{path}: 러너가 Rust 제출에서 거절하는 이름 — 폴더 `tests` 아래 · 루트의 `build.rs` · '
+                                  '`rust-toolchain` · `rust-toolchain.toml` · tests/ 에 같은 경로가 없는 `Cargo.toml` · `Cargo.lock` 은 '
+                                  'starter/ · solution/ 에 두지 않는다')
+            if top in trees and 'src/lib.rs' not in trees[top][0]:
+                errors.append(f'{relative}/{top}/src/lib.rs: 없음 — 테스트가 가져다 쓰는 라이브러리의 뿌리다')
+    if language == 'rust' and 'tests' in trees:
+        for name in ('Cargo.toml', 'Cargo.lock'):
+            if name not in test_paths:
+                errors.append(f'{relative}/tests/{name}: 없음 — Rust 문제의 빌드 설정은 tests/ 의 루트에 둔다')
+        if 'tests/Cargo.toml' in texts:
+            errors += [f'{relative}/tests/Cargo.toml: {reason}' for reason in cargo_manifest_errors(texts['tests/Cargo.toml'])]
+        for path in sorted(test_paths):
+            last = path.rsplit('/', 1)[-1]
+            if last == 'Cargo.toml' and path != last:
+                errors.append(f'{relative}/tests/{path}: 하위 폴더의 Cargo.toml — 따로 된 패키지가 되어 그 아래의 테스트가 조용히 빠진다')
+            elif path == 'build.rs' or last in ('rust-toolchain', 'rust-toolchain.toml'):
+                errors.append(f'{relative}/tests/{path}: Rust 문제의 tests/ 에 루트의 `build.rs` · `rust-toolchain` · '
+                              '`rust-toolchain.toml` 은 두지 않는다')
+        if not any(picked_by_cargo_test(path) for path in test_paths):
+            errors.append(f'{relative}/tests: rust 테스트 파일(`tests/tests/<이름>.rs` · `tests/tests/<이름>/main.rs`)이 없음'
+                          ' — cargo 는 더 깊은 파일을 테스트로 줍지 않는다')
     return errors, warning_lines
 
 def practice_errors(folder):

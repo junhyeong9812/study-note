@@ -444,9 +444,10 @@ class PracticeJsonTests(PracticeTestCase):
         # javascript · typescript 는 그 언어의 테스트 파일이 있어야 한다(test_check_notes_practice_languages.py)
         # java · kotlin 은 런처가 줍는 이름의 테스트 파일이 있어야 한다(P7-2b — 같은 파일의 JVM 절)
         # go 는 `*_test.go` 와 tests/go.mod 가 있어야 한다(같은 파일의 Go 절)
+        # rust 는 src/lib.rs · tests/Cargo.toml · tests/Cargo.lock · tests/tests/<이름>.rs 가 있어야 한다(같은 파일의 Rust 절)
         language_test_files = {'javascript': 'tests/two_sum.test.mjs', 'typescript': 'tests/two_sum.test.ts',
                            'java': 'tests/TwoSumTest.java', 'kotlin': 'tests/TwoSumTest.kt',
-                           'go': 'tests/two_sum_test.go'}
+                           'go': 'tests/two_sum_test.go', 'rust': 'tests/tests/two_sum.rs'}
         for language in ('python', 'javascript', 'typescript', 'java', 'kotlin', 'go', 'rust'):
             with self.subTest(language=language):
                 shutil.rmtree(self.practice_path())
@@ -455,6 +456,10 @@ class PracticeJsonTests(PracticeTestCase):
                     files[language_test_files[language]] = files.pop('tests/test_two_sum.py')
                 if language == 'go':
                     files['tests/go.mod'] = 'module twosum\n\ngo 1.27\n'
+                if language == 'rust':
+                    files['starter/src/lib.rs'] = files['solution/src/lib.rs'] = '// 비었다\n'
+                    files['tests/Cargo.toml'] = '[package]\nname = "two_sum"\nedition = "2024"\nbuild = false\n'
+                    files['tests/Cargo.lock'] = 'version = 4\n'
                 self.repository.add_practice(files)
                 self.write_practice_json(self.base_json(language=language))
                 self.assert_passes()
@@ -589,9 +594,9 @@ class PythonTestFileTests(PracticeTestCase):
         self.assert_rejected(f'{PRACTICE}/tests', 'test_')
 
     def test_python_이_아니면_test_로_시작하는_py_가_없어도_통과한다(self):
-        files = code_practice_files('rust')
+        files = code_practice_files('java')
         del files['tests/test_two_sum.py']
-        files['tests/two_sum.rs'] = 'fn main() {}\n'
+        files['tests/TwoSumTest.java'] = 'class TwoSumTest {}\n'
         self.repository.add_practice(files)
         self.assert_passes()
 
