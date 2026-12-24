@@ -55,7 +55,13 @@ Rust(러너의 internal/submission/rust_rejection_test.go · rust_boundary_test.
 - `tests/Cargo.toml` · `tests/Cargo.lock` 이 있어야 한다. 없으면 오류 줄 `practice/<실습>/tests/<이름>: …없음…`. 하위 폴더의 `Cargo.toml` 은
   오류 줄 `practice/<실습>/tests/<경로>: …패키지…`(따로 된 패키지가 되어 그 아래의 테스트가 조용히 빠진다).
 - `tests/Cargo.toml` 은 TOML 로 읽히고(`…TOML…`), `[package]` 에 `build = false` 가 있고(`…build = false…`), 의존성의 표가 없다
-  (`…의존성…` — `[dependencies]` · `[dev-dependencies]` · `[build-dependencies]` 와 `[target.….dependencies]`).
+  (`…의존성…` — `[dependencies]` · `[dev-dependencies]` · `[build-dependencies]` 와 `[target.….dependencies]` · 빈 표도).
+  `autotests` 와 `[[test]]` 도 없다(`…autotests…` — 줍는 테스트가 달라져 일부가 기대 목록에도 없는 채로 빠진다).
+- `tests/Cargo.lock` 은 TOML 로 읽히고(`…TOML…`), `Cargo.toml` 의 패키지가 같은 name · version(적지 않으면 0.0.0)으로 들어 있다
+  (`…--locked…`).
+- cargo 가 줍는 테스트 파일의 이름(`main.rs` 면 폴더의 이름)은 글자 · 숫자 · `_` · `-` 만이다. 아니면 오류 줄
+  `practice/<실습>/tests/<경로>: …crate 이름…`. 줍지 않는 자리의 `.rs` 에 `#[test]` 가 있으면(주석 안은 빼고) 오류 줄
+  `practice/<실습>/tests/<경로>: …줍지 않는 자리…`.
 - `tests/` 의 루트의 `build.rs` · 어느 깊이든 `rust-toolchain` · `rust-toolchain.toml` 은 오류 줄 `practice/<실습>/tests/<경로>: …두지 않…`.
 - rust 의 테스트 파일 = `tests/tests/<이름>.rs` 와 `tests/tests/<이름>/main.rs`(cargo 가 줍는 자리 — 점으로 시작하는 이름과 더 깊은
   파일은 줍지 않는다). 없으면 오류 줄 `practice/<실습>/tests: …없음…` 에 `tests/tests/` 를 담는다.
@@ -458,7 +464,7 @@ class OtherLanguagesUnchangedTests(LanguageTestCase):
                                'kotlin': {'tests/TwoSumTest.kt': 'class TwoSumTest\n'},
                                'go': {'tests/two_sum_test.go': 'package twosum_test\n', 'tests/go.mod': 'module twosum\n\ngo 1.27\n'},
                                'rust': {'starter/src/lib.rs': '// 비었다\n', 'solution/src/lib.rs': '// 비었다\n',
-                                        'tests/Cargo.toml': RUST_MANIFEST, 'tests/Cargo.lock': 'version = 4\n',
+                                        'tests/Cargo.toml': RUST_MANIFEST, 'tests/Cargo.lock': RUST_LOCK,
                                         'tests/tests/two_sum.rs': '// 비었다\n'}}
         for language in ('java', 'kotlin', 'go', 'rust'):
             with self.subTest(language=language):
@@ -889,6 +895,7 @@ class GoSubmissionPathTests(LanguageTestCase):
 # ---------------------------------------------------------------- 12. Rust 의 tests 아래
 
 RUST_MANIFEST = '[package]\nname = "mathutil"\nversion = "0.0.0"\nedition = "2024"\nbuild = false\n'
+RUST_LOCK = 'version = 4\n\n[[package]]\nname = "mathutil"\nversion = "0.0.0"\n'
 
 
 def rust_practice_files():
@@ -900,7 +907,7 @@ def rust_practice_files():
         'starter/src/lib.rs': 'pub fn clamp(value: i32, low: i32, high: i32) -> i32 { todo!() }\n',
         'solution/src/lib.rs': 'pub fn clamp(value: i32, low: i32, high: i32) -> i32 { value.max(low).min(high) }\n',
         'tests/Cargo.toml': RUST_MANIFEST,
-        'tests/Cargo.lock': 'version = 4\n\n[[package]]\nname = "mathutil"\nversion = "0.0.0"\n',
+        'tests/Cargo.lock': RUST_LOCK,
         'tests/tests/mathutil.rs': 'use mathutil::clamp;\n\n#[test]\nfn inside() { assert_eq!(clamp(5, 0, 10), 5); }\n',
     }
 
@@ -978,6 +985,76 @@ class RustTestFolderTests(LanguageTestCase):
                 self.fresh_repository(files)
                 output = self.assert_rejected(f'{PRACTICE}/tests/Cargo.toml', '의존성')
                 self.assertNotIn('가 없음 — 빌드 단계', output)
+
+    def test_빈_의존성의_표도_틀림이고_빌드_실패라고_말하지_않는다(self):
+        files = rust_practice_files()
+        files['tests/Cargo.toml'] = RUST_MANIFEST + '\n[dependencies]\n'
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests/Cargo.toml', '의존성', '빈 표는 빌드되지만')
+
+    def test_Cargo_toml_이_줍는_테스트를_바꾸면_틀림(self):
+        for addition in ('autotests = false\n', 'autotests = true\n', '\n[[test]]\nname = "x"\npath = "tests/mathutil.rs"\n'):
+            with self.subTest(addition=addition):
+                files = rust_practice_files()
+                files['tests/Cargo.toml'] = RUST_MANIFEST + addition
+                self.fresh_repository(files)
+                self.assert_rejected(f'{PRACTICE}/tests/Cargo.toml', 'autotests')
+
+    def test_Cargo_lock_의_패키지가_Cargo_toml_과_다르면_틀림(self):
+        for lock in (RUST_LOCK.replace('mathutil', 'other'), RUST_LOCK.replace('0.0.0', '0.1.0'), 'version = 4\n', '',
+                     'package = 1\n', '[package]\nname = "mathutil"\nversion = "0.0.0"\n'):
+            with self.subTest(lock=lock):
+                files = rust_practice_files()
+                files['tests/Cargo.lock'] = lock
+                self.fresh_repository(files)
+                self.assert_rejected(f'{PRACTICE}/tests/Cargo.lock', '--locked')
+
+    def test_Cargo_lock_이_TOML_이_아니면_틀림(self):
+        files = rust_practice_files()
+        files['tests/Cargo.lock'] = '[[package\n'
+        self.repository.add_practice(files)
+        self.assert_rejected(f'{PRACTICE}/tests/Cargo.lock', 'TOML')
+
+    def test_version_을_적지_않은_Cargo_toml_은_0_0_0_으로_본다(self):
+        files = rust_practice_files()
+        files['tests/Cargo.toml'] = RUST_MANIFEST.replace('version = "0.0.0"\n', '')
+        self.repository.add_practice(files)
+        self.assert_passes()
+
+    def test_cargo_가_줍지_않는_자리에_시험이_있으면_틀림(self):
+        test = '#[test]\nfn lost() {}\n'
+        for path, source in (('tests/more/extra.rs', test), ('extra.rs', test), ('tests/common/mod.rs', test), ('src/extra.rs', test),
+                             ('tests/.x.rs', test), ('tests/more/extra.rs', '#[ignore] #[ test ] fn lost() {}\n'),
+                             ('tests/more/extra.rs', '// 설명\n/* 묶음 */ mod inner { #[test] fn lost() {} }\n')):
+            with self.subTest(path=path, source=source):
+                files = rust_practice_files()
+                files[f'tests/{path}'] = source
+                self.fresh_repository(files)
+                self.assert_rejected(f'{PRACTICE}/tests/{path}', '줍지 않는 자리')
+
+    def test_시험이_없는_도우미와_주석_속의_test_는_통과한다(self):
+        for path, source in (('tests/common/mod.rs', 'pub fn helper() {}\n'),
+                             ('tests/common/mod.rs', '//! `#[test]` 는 여기에 두지 않는다\n/* #[test]\nfn old() {} */\n#[cfg(test)]\nfn helper() {}\n'),
+                             ('tests/more/main.rs', '#[test]\nfn found() {}\n'), ('tests/data/note.txt', '#[test]\n')):
+            with self.subTest(path=path, source=source):
+                files = rust_practice_files()
+                files[f'tests/{path}'] = source
+                self.fresh_repository(files)
+                self.assert_passes()
+
+    def test_테스트_파일의_이름은_crate_이름이_되는_것만(self):
+        for path in ('tests/list.v2.rs', 'tests/a b.rs', 'tests/a+b.rs', 'tests/list.v2/main.rs'):
+            with self.subTest(path=path):
+                files = rust_practice_files()
+                files[f'tests/{path}'] = 'x\n'
+                self.fresh_repository(files)
+                self.assert_rejected(f'{PRACTICE}/tests/{path}', 'crate 이름')
+        for path in ('tests/list-v2.rs', 'tests/1list.rs', 'tests/main.rs', 'tests/list_v2/main.rs'):
+            with self.subTest(path=path):
+                files = rust_practice_files()
+                files[f'tests/{path}'] = 'x\n'
+                self.fresh_repository(files)
+                self.assert_passes()
 
     def test_Cargo_toml_이_TOML_이_아니면_틀림(self):
         files = rust_practice_files()

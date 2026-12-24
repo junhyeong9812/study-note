@@ -18,8 +18,8 @@ error(exit 1): 7절 골격 순서 · Q/A 번호 일치(6~10) · 빈 절/빈 불�
   starter/·solution/에 러너가 Go 제출에서 거절하는 경로 없음(*_test.go · go.work · go.work.sum · 폴더 vendor 아래 ·
   tests/에 같은 경로가 없는 go.mod — 러너 go_rejection_test.go와 같은 경계).
   rust이면 더: starter/·solution/에 src/lib.rs · tests/에 Cargo.toml·Cargo.lock(루트에) · tests/Cargo.toml에 `build = false`가 있고
-  의존성 없음 · tests/에 하위 폴더의 Cargo.toml·build.rs·rust-toolchain(.toml) 없음 · cargo가 줍는 테스트 파일
-  (tests/tests/<이름>.rs·tests/tests/<이름>/main.rs) · starter/·solution/에 러너가 Rust 제출에서 거절하는 경로 없음
+  의존성·autotests·[[test]] 없음 · Cargo.lock에 그 패키지의 name·version · tests/에 하위 폴더의 Cargo.toml·build.rs·rust-toolchain(.toml) 없음 · cargo가 줍는 테스트 파일
+  (tests/tests/<이름>.rs·tests/tests/<이름>/main.rs — 이름은 crate 이름이 되는 것만) · 줍지 않는 자리의 .rs에 #[test] 없음 · starter/·solution/에 러너가 Rust 제출에서 거절하는 경로 없음
   (첫 조각 tests · 루트의 build.rs · rust-toolchain(.toml) · tests/에 같은 경로가 없는 Cargo.toml·Cargo.lock —
   러너 rust_rejection_test.go와 같은 경계).
   실습 폴더의 오류 줄 = `<주제 폴더 기준 경로>: <까닭>`, 틀린 곳은 전부 낸다. 실습 폴더 안의 md는 글 규칙의 대상이 아니다.
@@ -386,9 +386,34 @@ def picked_by_cargo_test(path):
     더 깊은 파일은 조용히 빠지고, 점으로 시작하는 이름은 cargo 가 건너뛴다."""
     return re.fullmatch(r'tests/[^./][^/]*(\.rs|/main\.rs)', path) is not None
 
+def has_rust_test(text):
+    """Rust 소스에 `#[test]` 가 있는가 — 주석 안의 것은 세지 않는다.
+    단순화: 문법을 읽지 않고 `//` 뒤와 `/* … */` 를 지운 글에서 찾는다. 글자열 안의 `//` 도 주석으로 본다(같은 줄의 그 뒤에 있는
+    `#[test]` 만 놓친다)."""
+    return re.search(r'#\s*\[\s*test\s*\]', re.sub(r'//[^\n]*|/\*.*?\*/', '', text, flags=re.S)) is not None
+
+def cargo_lock_errors(manifest_text, lock_text):
+    """`tests/Cargo.lock` 의 내용 가운데 틀린 것(까닭만) — 문제의 패키지가 `Cargo.toml` 과 같은 name · version 으로 들어 있어야 한다."""
+    try:
+        packages = tomllib.loads(lock_text).get('package')
+    except tomllib.TOMLDecodeError as error:
+        return [f'TOML 로 읽을 수 없음 ({error})']
+    try:
+        package = tomllib.loads(manifest_text).get('package')
+    except tomllib.TOMLDecodeError:
+        return []   # Cargo.toml 의 오류 줄이 이미 난다
+    if not isinstance(package, dict):
+        return []   # 〃
+    expected = (package.get('name'), package.get('version', '0.0.0'))   # version 을 적지 않으면 cargo 는 0.0.0 으로 본다
+    if any(isinstance(entry, dict) and (entry.get('name'), entry.get('version')) == expected
+           for entry in (packages if isinstance(packages, list) else ())):
+        return []
+    return [f'`Cargo.toml` 의 패키지(name {expected[0]} · version {expected[1]})가 없음 — 러너는 잠근 채(`--locked`) 빌드해서 '
+            '둘이 다르면 늘 빌드 실패다']
+
 def cargo_manifest_errors(text):
     """`tests/Cargo.toml` 의 내용 가운데 틀린 것(까닭만). `build = false` 가 없으면 제출의 build.rs 를 막는 것이 러너의 거절
-    한 겹만 남고, 의존성은 네트워크가 없어 늘 빌드 실패다."""
+    한 겹만 남는다. `autotests` · `[[test]]` 는 cargo 가 줍는 테스트를 바꿔, 빠진 테스트가 기대 목록에도 없는 채로 굳는다."""
     try:
         manifest = tomllib.loads(text)
     except tomllib.TOMLDecodeError as error:
@@ -401,8 +426,10 @@ def cargo_manifest_errors(text):
     tables = [manifest, *(platforms.values() if isinstance(platforms, dict) else ())]
     kinds = ('dependencies', 'dev-dependencies', 'build-dependencies')
     if any(kind in table for table in tables if isinstance(table, dict) for kind in kinds):
-        reasons.append('의존성(`[dependencies]` · `[dev-dependencies]` · `[build-dependencies]`)을 적지 않는다'
-                       ' — 실행 때 네트워크가 없어 늘 빌드 실패다')
+        reasons.append('의존성의 표(`[dependencies]` · `[dev-dependencies]` · `[build-dependencies]`)를 두지 않는다 — 표준 라이브러리만 쓴다. '
+                       '빈 표는 빌드되지만, 바깥 크레이트를 하나라도 적으면 네트워크가 없어 늘 빌드 실패다')
+    if 'test' in manifest or (isinstance(package, dict) and 'autotests' in package):
+        reasons.append('`autotests` · `[[test]]` 를 두지 않는다 — cargo 가 저절로 줍는 테스트가 달라져 일부가 조용히 빠질 수 있다')
     return reasons
 
 def practice_folder_errors(practice_folder, relative):
@@ -559,6 +586,9 @@ def practice_folder_errors(practice_folder, relative):
                 errors.append(f'{relative}/tests/{name}: 없음 — Rust 문제의 빌드 설정은 tests/ 의 루트에 둔다')
         if 'tests/Cargo.toml' in texts:
             errors += [f'{relative}/tests/Cargo.toml: {reason}' for reason in cargo_manifest_errors(texts['tests/Cargo.toml'])]
+            if 'tests/Cargo.lock' in texts:
+                errors += [f'{relative}/tests/Cargo.lock: {reason}'
+                           for reason in cargo_lock_errors(texts['tests/Cargo.toml'], texts['tests/Cargo.lock'])]
         for path in sorted(test_paths):
             last = path.rsplit('/', 1)[-1]
             if last == 'Cargo.toml' and path != last:
@@ -566,6 +596,14 @@ def practice_folder_errors(practice_folder, relative):
             elif path == 'build.rs' or last in ('rust-toolchain', 'rust-toolchain.toml'):
                 errors.append(f'{relative}/tests/{path}: Rust 문제의 tests/ 에 루트의 `build.rs` · `rust-toolchain` · '
                               '`rust-toolchain.toml` 은 두지 않는다')
+            if picked_by_cargo_test(path):
+                name = path.split('/')[1] if last == 'main.rs' and path.count('/') == 2 else last.removesuffix('.rs')
+                if not re.fullmatch(r'[\w-]+', name):
+                    errors.append(f'{relative}/tests/{path}: crate 이름이 될 수 없는 이름 `{name}` — 글자 · 숫자 · `_` · `-` 만 쓴다'
+                                  '(점이나 빈칸이 들면 빌드 실패다)')
+            elif path.endswith('.rs') and has_rust_test(texts.get(f'tests/{path}', '')):
+                errors.append(f'{relative}/tests/{path}: cargo 가 줍지 않는 자리에 `#[test]` 가 있음 — 테스트는 '
+                              '`tests/tests/<이름>.rs` · `tests/tests/<이름>/main.rs` 에 둔다')
         if not any(picked_by_cargo_test(path) for path in test_paths):
             errors.append(f'{relative}/tests: rust 테스트 파일(`tests/tests/<이름>.rs` · `tests/tests/<이름>/main.rs`)이 없음'
                           ' — cargo 는 더 깊은 파일을 테스트로 줍지 않는다')

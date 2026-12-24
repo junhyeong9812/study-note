@@ -459,7 +459,7 @@ class PracticeJsonTests(PracticeTestCase):
                 if language == 'rust':
                     files['starter/src/lib.rs'] = files['solution/src/lib.rs'] = '// 비었다\n'
                     files['tests/Cargo.toml'] = '[package]\nname = "two_sum"\nedition = "2024"\nbuild = false\n'
-                    files['tests/Cargo.lock'] = 'version = 4\n'
+                    files['tests/Cargo.lock'] = 'version = 4\n\n[[package]]\nname = "two_sum"\nversion = "0.0.0"\n'
                 self.repository.add_practice(files)
                 self.write_practice_json(self.base_json(language=language))
                 self.assert_passes()
