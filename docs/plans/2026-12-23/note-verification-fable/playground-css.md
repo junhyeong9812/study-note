@@ -2262,3 +2262,115 @@
 - **"CSS 로는 할 수 없다" · "브라우저가 다룬다"는 초안에 새 속성이 생겼는지 본다** — 캐럿의 깜빡임(`caret-animation`) · 모양(`caret-shape`) · 글자 그림자의 퍼짐(Level 4)이 그랬다.
 - 원본 주석의 브라우저 동작 주장(16px 의 확대)은 엔진의 공개 저장소에서 코드의 줄로 확인되는 것이 있다.
 - 캐럿은 Chrome 만 화면 없이도 그린다(약 0.5초마다 깜빡여 여러 장을 찍어야 잡힌다). Firefox 는 계산값만 볼 수 있다. 두 브라우저 모두 `caret-color: auto` 의 계산값을 `auto` 가 아니라 글자색으로 돌려준다.
+
+## 묶음 18 (visual 12 · 14 · 16 · 17) — 기준 `03eaad19d`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 450 · sync 테스트 35 통과, 생성 문서 `--check` 통과.
+
+출처: CSS Scroll Snap 1(2026-12-02 편집자 초안) · CSS Overscroll Behavior 1(2026-06-30 편집자 초안) · MDN 호환 자료(`scroll-snap-stop` · `scroll-margin` · `scroll-margin-top` · `scroll-padding` · `overscroll-behavior` · `-x` · `-y` · `-block`) · Chromium 저장소의 `style_resolver.cc` 와 `runtime_enabled_features.json5`. 받아 둔 원문은 저장소에 싣지 않았다. 잰 값은 화면 없이 띄운 Chrome 159 · Firefox 162 에서 `<!DOCTYPE html>` 을 넣은 문서로 쟀다(스크롤 위치 · 계산값 · `getAnimations()`). 스크롤은 `scrollBy()` · `scrollTo()` 와 만들어 넣은 휠 입력으로 움직였다 — 손가락 스와이프 · 튕김 · 뒤로가기 제스처 · 당겨서 새로고침은 재지 못했다. **Firefox 162 는 만들어 넣은 휠 입력이 `overscroll-behavior` 를 아예 따르지 않아**(넘치는 상자의 평범한 `contain` 도 바깥 스크롤을 막지 못했다) 체이닝은 Chrome 에서만 쟀다.
+
+### visual/12-scroll-snap-stop
+
+본 것: `2-summary.md` 228줄 · `1-question.md` 110줄 · `3-answer.md` 182줄(520줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:112 ~ 113 · 170 ~ 172, `3-answer.md`:71 · 73 · 172 | 사실 | "`flex-shrink: 0` 과 `min-width` 는 하나만 있어도 줄지 않는다 · 둘 중 하나만 있어도 넘침은 생긴다" → 넘침을 만드는 것은 `min-width` 다. `flex-shrink: 0` 만 남기면 카드가 글자 폭에 머물러 넘치지 않는다. `flex-shrink: 0` 이 일을 하는 것은 폭을 `width` 로 줬을 때다 | 잰 값(두 브라우저 — 180px 컨테이너에 숫자 카드 셋. 둘 다 · `min-width` 만: 내용 너비 540px. `flex-shrink: 0` 만 · 둘 다 없음: 카드 폭 약 20px, 내용 너비 180px. `width: 180px` 만: 카드 60px. `width` 와 `flex-shrink: 0`: 540px) | 고침 |
+| `2-summary.md`:186 ~ 189 | 사실 | 보장 표의 "원본 재료 기준" · "(확인 필요)" → 명세의 값 정의와 속성 정의. `always` 가 듣는 스크롤의 줄을 더함 | CSS Scroll Snap 1 「scroll-snap-stop」 "normal — The scroll container may pass over a snap position defined by this element" · "always — The scroll container must not pass over a snap position defined by this element during the execution of a scrolling operation; it must instead snap to the first of this element's snap positions." · "This property has no effect on non-relative scrolling operations" · "Initial: normal · Inherited: no · Animation type: discrete" · 「6. Snapping Mechanics」 "The precise model algorithm to select a snap position to snap to is intentionally left mostly undefined" | 고침 |
+| `2-summary.md`:149 · 154 · 180 | 사실 | "애니메이션되지 않음" → 중간값 없음(명세의 분류는 `discrete`). 전환이 시작되지 않는다는 잰 값 | 위 "Animation type: discrete" · 잰 값(두 브라우저 — `transition: scroll-snap-stop 1s linear` 에서 값을 바꾸면 `getAnimations()` 0개 · 계산값이 곧바로 `always`. `allow-discrete` 를 붙이면 1개이고 25% 에서 `normal`, 75% 에서 `always`) | 고침 |
+| `2-summary.md`:228 | 사실 | `proximity` "가까이서 멈췄을 때만 맞춰진다 (확인 필요)" → 맞출지 말지는 브라우저의 재량. 엄격함을 적지 않으면 `proximity` | "proximity — … the scroll container may snap to a snap position at the termination of a scroll, at the discretion of the UA given the parameters of the scroll." · "If no strictness value is specified, proximity is assumed." | 고침 |
+| `2-summary.md`:229 | 사실 | `proximity` 와 `always` "브라우저마다 다를 수 있다 (확인 필요)" → 잰 값 | 잰 값(`x proximity` 컨테이너의 `always` 카드 다섯에 `scrollBy({left: 400})` — Chrome 360px · Firefox 400px) | 고침 |
+| `2-summary.md`:230 ~ 231 | 사실 | 키보드 · `scrollBy` 에도 적용되는지 "(확인 필요)" → 명세의 규칙과 잰 값, 휠에서 두 브라우저가 갈린다는 것 | 위 "no effect on non-relative scrolling operations" · 「6.1」 "relative scroll … programmatically scrolling via APIs such as scrollBy() · paging operations such as the PgUp/PgDn keys · pressing an arrow key" · "absolute scroll … programmatically scrolling via APIs such as scrollTo() · manipulating the scrollbar thumb explicitly · Home/End keys" · 잰 값(두 브라우저 — `always` 카드 다섯에 `scrollBy(700)` 180px · `scrollTo(700)` 720px. 휠 400px 한 번 — Firefox 180px · Chrome 360px) | 고침 |
+| `2-summary.md`:232 | 사실 | 아이템 일부에만 `always` "(확인 필요)" → 명세로는 그렇고, Firefox 는 바로 다음 카드일 때만 멈춘다 | 위 값 정의("defined by this element") · 잰 값(카드 다섯 가운데 셋째에만 — `scrollBy(700)` 이 Chrome 360px · Firefox 720px. 둘째에만 — 두 브라우저 180px) | 고침 |
+| `2-summary.md`:95, `3-answer.md`:12 · 22 · 36 · 48 · 56 | 사실 | 정답 1 · 2 · 3 · 5 · 6 의 "(코드에서 읽은 것 — 렌더 실측 아님)" 과 근거 없는 단정 → 잰 값 | 잰 값(두 브라우저 — 카드 셋 `always` 에 `scrollBy(400)` 180px · `normal` 360px · 값을 쓰지 않은 카드의 계산값 `normal` · 컨테이너에만 `always` 면 자식의 계산값 `normal` 이고 `scrollBy(700)` 720px · 스냅 설정 없이 `always` 만 걸면 400px 그대로) | 고침 |
+| `2-summary.md`:233 | 낡음 | 지원 범위 "(확인 필요)" → 지원 판 | 호환 자료 `scroll-snap-stop`(Chrome 75 · Firefox 103 · Safari 15) | 고침 |
+| `2-summary.md`:114 | 이해 | "그러면 넘침이 없어" — 앞 줄을 고치면서 가리킴말이 가리키는 것이 없어짐 → "카드가 컨테이너 안에 다 들어가면" | 논리 | 고침 |
+| — | — | 손가락 스와이프에서 `always` 가 한 장씩 멈추는지 · Chrome 의 휠이 `always` 를 지나친 것이 실제 휠에서도 그런지 | 터치 입력을 만들지 못했다(CDP 의 터치 스크롤 제스처는 화면 없는 실행에서 스크롤 위치가 0 그대로였다). 글에는 "화면 없이 띄운 브라우저에 휠 입력을 만들어 넣어 잰 것" 이라 적었다 | 확인하지 못함 |
+
+맞다고 확인한 것(고치지 않음): 문법 `normal | always` · 기본값 · 상속 안 됨 · 아이템에 단다 · 질문 4 · 7 의 답 · 화살표 키 한 번은 `always` · `normal` 모두 다음 카드(180px)에 멈춤.
+
+갈래별 수: 사실 8 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### visual/14-scroll-margin
+
+본 것: `2-summary.md` 244줄 · `1-question.md` 113줄 · `3-answer.md` 176줄(533줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:147 · 200 | 사실 | "음수 불가 — 원본 자료의 주장 … (확인 필요)" → 틀렸다. 명세의 값에 범위 제한이 없고 두 브라우저도 음수를 받는다 | CSS Scroll Snap 1 「scroll-margin」 "Value: <length>{1,4}" · 「scroll-padding」 "<length-percentage [0,∞]>" · 잰 값(두 브라우저 — `CSS.supports('scroll-margin', '-16px')` `true`, `0 -16px` 이면 카드 2 가 스크롤 위치 196px 에 멈춤) | 고침 |
+| `2-summary.md`:140 · 201 | 사실 | "애니메이션 가능 — 원본 자료의 주장 (확인 필요)" → 명세의 분류와 두 브라우저의 차이 | "Animation type: by computed value type" · 잰 값(`scroll-margin-top` 0px → 100px 의 1초 `linear` 전환 — Firefox 는 전환 1개이고 절반에서 50px. Chrome 은 전환 0개. 스크립트 애니메이션은 Chrome 이 25% 0px · 50% 100px, Firefox 가 50% 50px) | 고침 |
+| `2-summary.md`:198 | 사실 | 스냅 영역의 정의 "(확인 필요)" → 명세의 글 | "The scroll snap area is determined by taking the transformed border box, finding its rectangular bounding box (axis-aligned in the scroll container's coordinate space), then adding the specified outsets." | 고침 |
+| `2-summary.md`:199 | 사실 | `mandatory` "(확인 필요)" → 명세의 글 | "mandatory — … If a valid snap position exists then the scroll container must snap at the termination of a scroll" · "The precise model algorithm … is intentionally left mostly undefined" | 고침 |
+| `2-summary.md`:118 ~ 119 · 136, `3-answer.md`:11 · 23 · 34 · 42 · 169 | 사실 | 수치 · 데모 · 정답 1 ~ 4 · 풀이의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 명세의 규칙과 잰 값 | 「Unreachable Snap Positions」 "the used snap position for this snap area is the position resulting from scrolling as much as possible in each relevant axis toward the desired snap position" · 잰 값(두 브라우저 — 200px 컨테이너 · 180px 카드 셋 · `0 16px`: 멈추는 스크롤 위치 0 · 164 · 340, 카드 2 는 16px · 카드 3 은 20px 안쪽, 카드 사이 0px. `0 0 0 16px` 도 164, `0 16px 0 0` 은 180) | 고침 |
+| `2-summary.md`:243 | 사실 | `#id` 이동 · `scrollIntoView()` "알려져 있다 (확인 필요)" → 명세와 잰 값 · Safari 의 판 | "If a page is navigated to a fragment that defines a target element (one that would be matched by :target, or the target of scrollIntoView()), the UA should use the element's scroll snap area, rather than just its border box, … even when snapping is off" · 잰 값(두 브라우저 — 스냅 없는 스크롤 상자에서 `scroll-margin-top: 50px` 인 제목이 위 끝에서 50px, 없으면 0px) · 호환 자료의 Safari 주석 "Before version 14.1, scroll margin is not applied for scrolls to fragment target or scrollIntoView()" | 고침 |
+| `2-summary.md`:244 | 사실 | 개별 · 논리 속성 "(확인 필요)" → 명세의 이름과 잰 값 | 「Physical Longhands」 · 「Flow-relative Longhands」의 이름들 · 잰 값(두 브라우저 — `scroll-margin-inline-start: 16px` 이 164px) | 고침 |
+| `2-summary.md`:245 | 사실 | 퍼센트 "설명이 있다 (확인 필요)" → 받지 않는다 | "Percentages: n/a" · 잰 값(두 브라우저 — `CSS.supports('scroll-margin', '10%')` · `'auto'` 가 `false`, `0 10%` 면 180px) | 고침 |
+| `2-summary.md`:102, `3-answer.md`:167 | 사실 | "`flex-shrink: 0` 이라 카드가 줄어들지 않는다 · `flex-shrink: 0` 으로 카드 너비를 지킨다" → 너비를 지키는 것은 `min-width: 180px` 이다 | 12 의 첫 줄과 같은 잰 값(`flex-shrink: 0` 만으로는 카드가 글자 폭) | 고침 |
+| `2-summary.md`:246 | 낡음 | 지원 판을 한 줄 더함 | 호환 자료 `scroll-margin`(Chrome 69 · Firefox 90 · Safari 14.1) | 고침 |
+| — | — | `end` 정렬에서 Chrome 이 멈추는 자리 — `scroll-snap-align: end` · `0 16px` 에서 명세로 계산한 자리는 0 · 176 · 340 인데 Chrome 159 는 100 ~ 150px 에서 164px 에, 200px 에서 176px 에 멈췄다(Firefox 는 176px) | 까닭을 찾지 못했다 — 글은 "오른쪽 마진은 `end` 정렬일 때 멈출 자리를 바꾼다" 까지만 적고 있고 그것은 두 브라우저에서 맞다(왼쪽만 16px 이면 160px) | 확인하지 못함 |
+
+맞다고 확인한 것(고치지 않음): 문법 `<length>{1,4}` · 기본값 0 · 상속 안 됨(컨테이너에 달면 자식의 계산값 0px 이고 카드 2 가 180px) · 컨테이너의 `scroll-padding-left: 16px` 과 카드 하나의 `scroll-margin-left` 가 같은 자리(164px) · 스냅포트의 정의("its scrollport, as reduced by scroll-padding") · 질문 5 ~ 8 의 답.
+
+갈래별 수: 사실 9 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### visual/16-overscroll-behavior-x
+
+본 것: `2-summary.md` 251줄 · `1-question.md` 118줄 · `3-answer.md` 169줄(538줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:129 ~ 130 · 183 ~ 185, `3-answer.md`:47 | 사실 | "콘텐츠가 상자보다 좁으면 … 이 속성이 다룰 상황도 없다" → 스크롤 컨테이너가 아니면 값이 무시되고, 스크롤 컨테이너이면 넘치지 않아도 Chrome 144 · Firefox 150 부터 체이닝을 막는다 | CSS Overscroll Behavior 1 "An element that is not scroll container must accept but ignore the values of this property." · "If a scroll container has no potential to scroll, because it does not overflow in the direction of the scroll, the element is always considered to be at the scroll boundary." · 호환 자료(Chrome 63 ~ 144 · Firefox 59 ~ 150 · Safari 16 의 주석 "The property has no effect on scroll containers that have no scrollable overflow.") · 잰 값(Chrome 159 — 넘치지 않는 `overflow-x: auto` · `contain` 상자 위의 가로 휠 200px 에 바깥 0px, `contain` 을 빼면 200px) | 고침 |
+| `2-summary.md`:211 ~ 212 | 사실 | 보장 표의 "원본 값 설명 · 원본 재료" → 명세의 값 정의와 속성 정의 | "contain — … must not perform non-local boundary default actions such as scroll chaining or navigation. … This value must not modify the behavior of how local boundary default actions should behave, such as showing any overscroll affordances." · "none — This value implies the same behavior as contain and in addition this element must also not perform local boundary default actions" · "Initial: auto · Inherited: no · Animation type: discrete" | 고침 |
+| `2-summary.md`:178 ~ 179 · 213 · 255, `3-answer.md`:40 | 사실 | 뒤로가기 제스처 "브라우저마다 다를 수 있다 (확인 필요)" · "`none` 이 필요하다는 설명도 있다 (확인 필요)" → 명세는 `contain` 이 탐색도 막는다고 적는다. 기기에서 재지 못했다는 표시는 남김 | 위 `contain` 의 정의("or navigation") | 고침 |
+| `2-summary.md`:214 | 사실 | 바운스의 모양 "(확인 필요)" → 명세가 정하지 않는다 | "This specification does not mandate if and how scroll chaining or overscroll affordances be implemented. This specification only allows the content author to disable them if any are implemented." | 고침 |
+| `2-summary.md`:252 | 사실 | 단축 속성 "(확인 필요)" → 값의 차례와 잰 값 | "a shorthand property that sets the specified values of overscroll-behavior-x and overscroll-behavior-y in that order" · 잰 값(두 브라우저 — `contain none` 의 계산값 가로 `contain` · 세로 `none`) | 고침 |
+| `2-summary.md`:253 | 사실 | 논리 속성 "알려져 있다 (확인 필요)" → 명세의 이름과 잰 값 | 「4.4. Flow-relative Longhands」 "overscroll-behavior-inline, overscroll-behavior-block" · 잰 값(두 브라우저 — 가로쓰기에서 `-inline: none` 의 계산값이 가로 `none`) | 고침 |
+| `2-summary.md`:254 | 사실 | 루트 스크롤러 "어느 요소에 걸어야 하는지는 브라우저마다 … (확인 필요)" → 루트 요소 `html` | 명세의 예 "html { /* only disable pull-to-refresh but allow swipe navigations */ overscroll-behavior-y: contain; }" · Chromium `style_resolver.cc` "RuntimeEnabledFeatures::PropagateOverscrollBehaviorFromRootEnabled() ? document_element_style : overflow_style" · `runtime_enabled_features.json5` "name: \"PropagateOverscrollBehaviorFromRoot\", status: \"stable\"" · 잰 값(Chrome 159 — 끝까지 내린 `iframe` 위의 휠 200px 에 바깥 페이지가 값 없음 200px · `html` 에 `contain` 0px · `body` 에 `contain` 200px) | 고침 |
+| `2-summary.md`:133 · 168 · 205, `3-answer.md`:66 · 69 | 사실 | "애니메이션되지 않는다" → 중간값이 없다(명세의 분류는 `discrete`). 전환이 시작되지 않는다는 잰 값 | 위 "Animation type: discrete" · 잰 값(두 브라우저 — `transition: overscroll-behavior-x 1s linear` 에서 값을 바꾸면 전환 0개 · 계산값이 곧바로 `none`) | 고침 |
+| `2-summary.md`:154, `3-answer.md`:12 · 22 ~ 23 · 59 | 사실 | 데모 · 정답 1 · 2 · 7 의 "(코드에서 읽은 것 — 렌더 실측 아님)" 과 근거 없는 단정 → 잰 값 | 잰 값(두 브라우저 — 데모의 안쪽 너비 224px · 콘텐츠 466px. Chrome 159 — 끝에 닿은 `.strip` 위의 가로 휠 200px 에 `.page` 가 값 없음 200px · `contain` 0px · `none` 0px, `overscroll-behavior-x: none` 인 세로 스크롤 상자의 아래 끝에서 세로 휠 200px 에 페이지 200px) | 고침 |
+| `2-summary.md`:256 | 낡음 | 값이 셋이라는 글에 지금 초안의 넷째 값 `chain` 을 더함 | 2026-06-30 편집자 초안 "Value: contain \| none \| auto \| chain" · "chain — This value indicates that the element may perform non-local boundary default actions such as scroll chaining or navigation. However, the element must not perform local boundary default actions" · 호환 자료 `overscroll-behavior-x.chain`(Chrome 150 · Firefox 157 · Safari 없음) · 잰 값(두 브라우저 — `CSS.supports('overscroll-behavior-y', 'chain')` `true`) | 고침 |
+| `2-summary.md`:257 | 낡음 | 지원 판을 한 줄 더함 | 호환 자료 `overscroll-behavior-x`(Chrome 63 · Firefox 59 · Safari 16) | 고침 |
+| `3-answer.md`:161 | 이해 | "자식 `.content` 에 걸어도 상속 구조상 의미가 없다" → 스크롤 컨테이너가 아니라서 값이 무시된다(상속과는 관계없는 까닭이다) | 첫 줄의 "must accept but ignore" | 고침 |
+| `2-summary.md`:155 ~ 162 | 구조(제안) | 문법 줄 `auto \| contain \| none` 과 값 표에 `chain` 을 넣는 안 — Safari 가 받지 않고 원본 재료의 값이 셋이라 「더 들어가면」에만 적었다 | 위 `chain` 의 줄 | 제안 |
+| — | — | 뒤로가기 스와이프가 `contain` 으로 막히는지(기기) · `contain` 에서 튕김이 남는지 · Firefox 의 체이닝 | 제스처 · 튕김은 화면 없는 실행에서 볼 수 없었고, Firefox 는 만들어 넣은 휠이 이 속성을 따르지 않았다 — 글의 표시를 남겼다 | 확인하지 못함 |
+
+맞다고 확인한 것(고치지 않음): 기본값 `auto` · 상속 안 됨 · 가로만 다룸 · 질문 3 · 5 · 6 의 답.
+
+갈래별 수: 사실 9 · 질문정답 0 · 낡음 2 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 3.
+
+### visual/17-overscroll-behavior-y
+
+본 것: `2-summary.md` 275줄 · `1-question.md` 115줄 · `3-answer.md` 168줄(558줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `3-answer.md`:34 ~ 41 | 질문정답 | 정답 3 「생기지 않는다 — 상자 안에 스크롤 자체가 없다」의 본문 "휠은 처음부터 바깥 페이지를 움직인다고 보는 것이 자연스럽다 (추론)" → Chrome 144 · Firefox 150 부터는 `contain` 이 휠을 막아 페이지가 움직이지 않는다. 그 전의 판과 Safari 에서만 페이지가 움직인다. 질문의 글과 제목은 그대로다 | 16 의 첫 줄과 같은 명세의 두 대목 · 호환 자료 · 잰 값(Chrome 159 — 높이 제한 없는 `overflow-y: auto` · `contain` 상자 위의 휠 200px 에 페이지 0px, `contain` 을 빼면 200px, `overflow` 를 주지 않고 `contain` 만 걸면 200px) | 고침 |
+| `2-summary.md`:111 ~ 113 · 191 ~ 192 · 280 | 사실 | "스크롤 자체가 없는 상자에는 정할 「끝 너머」가 없다 · 상자 안에 스크롤이 없고 끝도 없다 · 브라우저마다 다를 수 있다 (확인 필요)" → 위와 같은 규칙으로 | 위와 같음 | 고침 |
+| `2-summary.md`:165 ~ 166 · 219 ~ 222 · 237 · 246 · 257, `3-answer.md`:77 | 사실 | 당겨서 새로고침을 막으려고 `body` 에 건다(원본 팁 · 예제 코드) "브라우저에 따라 … `html` 일 수 있어 (확인 필요)" → 루트 요소 `html` 에 건다. 지금의 Chrome 은 `body` 의 값을 뷰포트로 옮기지 않는다. 예제 코드의 선택자도 `html` 로 | 16 의 루트 요소 줄과 같은 출처와 잰 값 | 고침 |
+| `2-summary.md`:80 · 176, `3-answer.md`:48 | 사실 | `contain` 의 바운스 "막지는 않는 값으로 읽힌다 · 원본은 막는다고 하지 않는다" → 명세가 막지 않는다고 적는다 | 16 의 둘째 줄과 같은 `contain` 의 정의 | 고침 |
+| `2-summary.md`:234 ~ 236 · 238 | 사실 | 보장 표의 "원본 값 설명 · (확인 필요)" → 명세의 글 | 위 값 정의 · "does not mandate if and how scroll chaining or overscroll affordances be implemented" · 「5. Security Considerations」 "overscroll navigations (e.g., pull-to-refresh, swipe navigations)" · "Initial: auto · Inherited: no · Animation type: discrete" | 고침 |
+| `2-summary.md`:277 ~ 278 | 사실 | 짝 속성 · 축약 속성 · 값의 차례 "(확인 필요)" → 명세와 잰 값 | 16 의 단축 속성 줄 · "If only one value is specified, the second value defaults to the same value." · 잰 값(두 브라우저 — `contain` 하나면 두 방향 모두 `contain`) | 고침 |
+| `2-summary.md`:279 | 사실 | 논리 속성 "(확인 필요)" → 잰 값 | "The mapping depends on the element's writing-mode." · 잰 값(두 브라우저 — `writing-mode: vertical-rl` 에서 `-block: contain; -inline: none` 의 계산값이 가로 `contain` · 세로 `none`) | 고침 |
+| `2-summary.md`:281 | 사실 | 예전의 JavaScript 방법 "(확인 필요)" → 명세의 머리말 | 「1. Introduction」 "a content author will install event listeners without the passive flag set and will use preventDefault() when there is a risk that scroll chaining will occur. This is detrimental … The user agent may in the future introduce new input methods for scrolling that are not supported by the content author's event listeners. · A non passive event listener will delay scrolling" | 고침 |
+| `2-summary.md`:181 | 사실 | "애니메이션되지 않는다" → 중간값이 없다(`discrete`) 와 잰 값 | 16 의 같은 줄(세로 속성으로도 전환 0개. `allow-discrete` 를 붙이면 25% `auto` · 75% `none`) | 고침 |
+| `2-summary.md`:153, `3-answer.md`:12 · 23 · 64 · 70 · 164 | 사실 | 데모 · 정답 1 · 2 · 6 · 7 · 풀이의 "(코드에서 읽은 것 — 렌더 실측 아님)" · "(추론)" 과 근거 없는 단정 → 잰 값 | 잰 값(두 브라우저 — 데모의 상자 높이 100px · 내용 176px, 원본 예제만 든 문서의 높이가 600px 창에서 600px. Chrome 159 — 끝에 닿은 `.list` 위의 휠 200px 에 페이지가 `contain` 0px · `none` 0px · 값 없음 200px · `chain` 200px. 바깥 `div` 에만 `contain`: 안쪽 끝의 휠 150px 에 바깥 `div` 150px · 페이지 0px, 바깥 `div` 도 끝이면 페이지 0px. `overscroll-behavior-y: none` 인 가로 스크롤 상자의 오른쪽 끝에서 가로 휠 200px 에 바깥 상자 200px) | 고침 |
+| `2-summary.md`:182 · 282 | 낡음 | "값은 키워드 셋뿐이다" → 지금 초안은 `chain` 을 더해 넷 | 16 의 `chain` 줄 | 고침 |
+| `2-summary.md`:283 | 낡음 | 지원 판을 한 줄 더함 | 호환 자료 `overscroll-behavior-y`(Chrome 63 · Firefox 59 · Safari 16) | 고침 |
+| `3-answer.md`:30 | 구조(제안) | 정답 3 의 제목 「생기지 않는다 — 상자 안에 스크롤 자체가 없다」를 「판에 따라 다르다 — 지금의 Chrome · Firefox 는 `contain` 이 막는다」로 바꾸는 안(지금은 제목이 본문의 앞 절반만 말한다). 질문의 물음도 "바깥 페이지는 움직이나" 로 바꾸면 답이 또렷하다 | 첫 줄과 같음 | 제안 |
+| `2-summary.md`:171 ~ 177 | 구조(제안) | 문법 줄과 값 표에 `chain` 을 넣는 안 | 16 의 제안과 같음 | 제안 |
+| — | — | 휴대폰에서 당겨서 새로고침이 `html` 의 값으로 막히는지 · Firefox 의 체이닝 | 휴대폰을 재지 못했고(글에 그렇게 적었다) Firefox 는 만들어 넣은 휠이 이 속성을 따르지 않았다 | 확인하지 못함 |
+
+맞다고 확인한 것(고치지 않음): 기본값 `auto` · 상속 안 됨(자식의 계산값 `auto`) · 세로만 다룸 · 질문 4 · 5 · 8 의 답(8 의 "원본 팁은 `body` 에 걸라고 한다" 는 팁의 내용을 묻는 것이라 그대로 맞다 — 본문에 팁이 듣지 않는다는 것을 더했다).
+
+갈래별 수: 사실 9 · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 2.
+
+### 묶음 18 의 합계와 다음 묶음에 알릴 것
+
+네 주제 2,149줄. 고침 — 사실 35 · 질문정답 1 · 낡음 6 · 이해 2 · 문장 0. 구조 제안 3. 확인하지 못함 7(터치 · 제스처 · 튕김 · 휴대폰을 재지 못한 것 넷 · Firefox 의 체이닝 둘 · Chrome 의 `end` 정렬 자리 하나). 질문의 글은 고치지 않았다.
+
+- **"스크롤되지 않는 상자에는 효과가 없다"는 스크롤 컨테이너인지와 넘치는지를 가른다** — `overflow` 가 `visible` 이면 값이 무시되고, 스크롤 컨테이너이면 넘치지 않아도 지금의 Chrome · Firefox 는 `overscroll-behavior` 를 따른다(호환 자료에 판이 둘로 나뉘어 있다 — 배열의 첫 항목만 읽으면 놓친다).
+- **"`body` 에 건다"는 팁은 뷰포트로 옮겨지는 값인지 본다** — `overscroll-behavior` 는 루트 요소의 값만 옮겨진다. `iframe` 안 문서의 끝에서 바깥 페이지로 넘어가는지로 화면 없이도 잴 수 있다.
+- **flex 카드의 "줄지 않는다"는 폭을 무엇이 만드는지부터 본다** — `min-width` 로 준 폭은 `flex-shrink` 와 관계없이 지켜지고, `flex-shrink: 0` 만으로는 폭이 생기지 않는다.
+- **원본 재료의 "애니메이션: False"는 명세의 `discrete` 다** — "한 번에 바뀐다"는 맞지만 까닭은 "중간값이 없다"이다. 반대로 명세가 보간한다고 적어도 브라우저가 따르지 않는 속성이 있다(`scroll-margin` — Chrome 159).
+- **Chrome 은 `setContent` 로 문서를 갈아도 페이지의 스크롤 위치가 남는다** — 휠을 넣기 전에 `scrollTo(0, 0)` 을 하지 않으면 마우스가 화면 밖의 요소를 가리켜 모든 값이 "체이닝됨"으로 나온다(이 묶음에서 처음에 그렇게 잘못 쟀다가 다시 쟀다).
+- Firefox 는 화면 없는 실행에서 만들어 넣은 휠이 `overscroll-behavior` 를 따르지 않는다 — 체이닝은 Chrome 에서만 잴 수 있다. 스크롤 스냅은 두 브라우저 모두 `scrollBy()` · `scrollTo()` 로 잴 수 있다.
