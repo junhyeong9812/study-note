@@ -815,3 +815,164 @@
 - 오류를 일부러 낸 뒤의 FTP 연결은 명령 채널의 응답이 밀려 다음 호출이 엉뚱한 오류(`error_reply: 200 …`)를 낸다 — 오류 실험은 연결을 새로 열어 하나씩 한다.
 - 시스템 Python 3.12 에는 `paramiko` 가 깔려 있다 — 「없는 환경」을 확인할 때는 따로 받은 3.14 를 쓴다.
 - 다른 영역에 알릴 것: `smtplib` 의 `starttls()` · `SMTP_SSL` 이 `context` 없이 쓰이면 인증서를 확인하지 않는다는 것은 `cs/security` · `cs/network` 의 TLS 글과 닿는다(그 글들은 대조하지 않았다).
+
+## 묶음 07 (2026-12-24)
+
+기준 `origin/main` = `8f8ba0c5a` · 이 묶음을 시작한 자리 `7e2668cb6`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+`python-networking/` 의 넷(SSH 원격 실행 · DNS 조회 · 프로세스 관리 · 시스템 정보)과 `python-oop/` 의 하나(Pydantic 기초)다. 글에 `(확인 필요)` · `(원본에 근거 없음 — 추론)` 로 남아 있던 줄을 Python 문서 원문 · 라이브러리 저장소의 문서와 코드 · 리눅스 매뉴얼과 실행으로 확인했다.\
+실행 환경: 표준 라이브러리만 쓰는 것은 시스템의 Python 3.12.3(리눅스 x86-64)으로, 바깥 라이브러리는 저장소 밖에 지금 판을 받아 돌렸다 — paramiko 5.1.0 · sshtunnel 0.5.1 · dnspython 2.9.2 · psutil 7.2.2 · pydantic 2.14.4(Python 3.13.18). SSH 는 paramiko 로 만든 로컬 서버(명령 실행 요청을 받아 `subprocess` 로 돌리는 것)에 붙였다 — 바깥 SSH 서버에는 붙지 않았다. DNS 조회만 바깥 네트워크로 나갔다(공개 이름 둘과 문서용 주소 대역). Windows · macOS 에서의 동작은 돌리지 못해 문서로만 대조했고, 문서로도 못 가린 것은 표시를 그대로 두었다. 다섯 주제 모두 `1-question.md` 는 고친 곳이 없다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### python-networking/07-ssh-remote
+
+본 것: `2-summary.md` 363줄(고친 뒤 366) · `1-question.md` 196줄 · `3-answer.md` 342줄(셋 다 끝까지 읽음). 정답 코드가 글의 코드 블록과 글자까지 같음을 확인하고, `paramiko` 가 없는 Python 3.14.11 과 3.12.3 으로 돌렸다(둘 다 exit 0 · 104줄 — 1 ~ 4 구획은 설명 문자열만 찍고 5구획의 `subprocess` 만 실제로 돈다). `SSHManager` 는 로컬 SSH 서버에 붙여 따로 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:255 ~ 256 | 사실 | 「채널 3개」가 「의심스럽다 (확인 필요)」 → 세 객체가 한 채널의 세 흐름임을 돌린 결과로 | 실행: `exec_command` 가 돌려준 셋의 `stdin.channel is stdout.channel is stderr.channel` 이 참(타입은 `ChannelStdinFile` · `ChannelFile` · `ChannelStderrFile`) | 고침 |
+| 2-summary:262 ~ 265 | 사실 | 라이브러리가 `~` 를 풀어 주는지 「확실하지 않으니 (확인 필요)」 → paramiko 는 풀지 않고 sshtunnel 은 푼다 | 실행: `RSAKey.from_private_key_file('~/.ssh/id_rsa')` → `FileNotFoundError: [Errno 2] No such file or directory: '~/.ssh/id_rsa'`(`key_filename` 은 묶음 06 에서 같은 결과) · [sshtunnel `sshtunnel.py`](https://github.com/pahaz/sshtunnel/blob/master/sshtunnel.py): `ssh_pkey_expanded = os.path.expanduser(str(ssh_pkey))` · 없는 `~/…` 키 경로로 `SSHTunnelForwarder` 를 만들어도 그 자리에서 오류가 나지 않음 | 고침 |
+| 2-summary:276 ~ 277 · 3-answer:81 | 질문정답 | 연결이 실패하면 `SSHClient` 가 닫히지 않고 남는다 (추론) → 돌려 확인한 것으로 | 실행: 틀린 비밀번호 → `AuthenticationException: Authentication failed.` · `__exit__` 를 센 하위 클래스의 호출 수 0 · `client.get_transport().is_active()` 가 0.5초 뒤에도 참, `close()` 뒤 거짓 | 고침 |
+| 2-summary:288 | 사실 | 예외를 잡지 않으면 뒤 서버의 결과가 찍히지 않는다 (추론) → 돌린 결과 | 실행: 세 작업 가운데 둘째가 `ConnectionError` 를 내면 첫째 결과만 찍히고 `for` 가 그 예외로 끝남 · `with` 를 나온 뒤 셋째 `Future` 는 `done()` 이 참 | 고침 |
+| 2-summary:293 | 사실 | 이미 쓰이는 포트는 열 수 없다 (추론) → 실제 오류 | 실행: 다른 소켓이 듣고 있는 포트를 `local_bind_address` 로 주면 `HandlerSSHTunnelForwarderError: An error occurred while opening tunnels.` | 고침 |
+| 2-summary:359 | 사실 | `load_system_host_keys()` + `RejectPolicy()` (확인 필요) → 읽는 파일 · 기본 정책 · 돌린 결과 | [paramiko `client.py`](https://github.com/paramiko/paramiko/blob/main/paramiko/client.py) `load_system_host_keys`: "an attempt will be made to read keys from the user's local "known hosts" file, as used by OpenSSH" · `set_missing_host_key_policy`: "`RejectPolicy` (the default)" · 실행: 모르는 서버 → `SSHException: Server '[127.0.0.1]:…' not found in known_hosts`, 그 키를 known_hosts 에 적은 뒤 접속 성공 | 고침 |
+| 2-summary:360 | 사실 | `timeout` 이 「채널에서 데이터를 기다리는 시간 제한으로 동작한다고 알려져 있다 (확인 필요)」 → 문서의 말 · 잰 값 | 같은 `client.py` `exec_command`: "set command's channel timeout. See `.Channel.settimeout`" · [paramiko `channel.py`](https://github.com/paramiko/paramiko/blob/main/paramiko/channel.py) `settimeout`: "subsequent channel read/write operations will raise a timeout exception if the timeout period value has elapsed before the operation has completed" · 실행: `timeout=1` + `sleep 3` → 1.04초 뒤 `TimeoutError` · 0.7초마다 한 줄씩 네 번 찍는 명령은 2.82초 걸려 끝까지 읽힘 | 고침 |
+| 2-summary:361 | 사실 | `stderr` 가 많으면 서로 기다린다 (확인 필요) → 잰 경계와 푸는 길 | 실행: `stdout.read()` 를 먼저 부를 때 `stderr` 100,000 · 1,000,000바이트는 읽히고 2,097,152 · 2,200,000 · 5,000,000바이트는 4초 타임아웃(`paramiko.common.DEFAULT_WINDOW_SIZE` 가 2,097,152) · `set_combine_stderr(True)` 를 건 채널은 5,000,000바이트를 0.12초에 읽음 · `channel.py` `set_combine_stderr`: "Set whether stderr should be combined into stdout on this channel." · `recv_exit_status` 의 경고: "receiving remote output larger than the current `Transport` or session's `window_size` … will cause `recv_exit_status` to hang indefinitely" | 고침 |
+| 2-summary:361 | 사실 | `get_pty=True` 로도 풀린다 | 로컬 서버는 의사 터미널을 만들지 않아 재지 못했다 — 그 대목에만 `(확인 필요)` 를 남김 | 확인하지 못함 |
+| 2-summary:362 | 사실 | `ssh -R` 의 방향 (확인 필요) → 매뉴얼의 말 | [OpenSSH `ssh(1)`](https://man7.org/linux/man-pages/man1/ssh.1.html) `-R`: "Specifies that connections to the given TCP port or Unix socket on the remote (server) host are to be forwarded to the local side." | 고침 |
+| 2-summary:363 | 사실 | 포트 0 (확인 필요) → 돌린 결과 · 주지 않았을 때 | 실행: `local_bind_address=('127.0.0.1', 0)` → `local_bind_port` 에 그때 고른 번호 · [sshtunnel `README.rst`](https://github.com/pahaz/sshtunnel/blob/master/README.rst): "By default it will listen in all interfaces (0.0.0.0) and choose a random port." | 고침 |
+| 2-summary:364 | 사실 | `shlex.quote` (확인 필요) → 돌린 결과 · 문서의 한계 | 실행: `'echo ' + 'x; echo INJECTED'` 를 셸로 → 두 줄, `shlex.quote` 로 감싸면 `x; echo INJECTED` 한 줄 · [CPython `Doc/library/shlex.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/shlex.rst): "The `quote` function is not guaranteed to be correct on non-POSIX compliant shells or shells from other operating systems such as Windows." | 고침 |
+| 2-summary:366 | 사실 | 「Fabric · Ansible 같은 도구가 이 패턴을 감싸 준다 (확인 필요)」 → Fabric 은 paramiko 위, Ansible 은 기본이 OpenSSH | [Fabric `README.rst`](https://github.com/fabric/fabric/blob/main/README.rst): "It builds on top of Invoke … and Paramiko (SSH protocol implementation)" · [Ansible 문서 `connection_details.rst`](https://github.com/ansible/ansible-documentation/blob/devel/docs/docsite/rst/inventory_guide/connection_details.rst): "By default, Ansible uses native OpenSSH" | 고침 |
+| 3-answer:10 · 28 · 40 ~ 43 | 질문정답 | 정답 1 · 2 · 3 의 「예상」 → 돌려 확인한 것으로(정답 3 에는 실제 값을 더함) | 실행: `stdout: Hello from shell` · `exit_code: 0` · `connect` 가 받은 인자 `{'hostname': 'srv', 'port': 22, 'username': 'admin', 'key_filename': '/keys/id_rsa'}` · `execute('ls /no-such-dir')` → `{'stdout': '', 'stderr': "ls: cannot access '/no-such-dir': No such file or directory", 'exit_code': 2}`, 예외 없음 | 고침 |
+| 2-summary:302 · 365 | 사실 | Windows 의 셸에서 따옴표가 어떻게 되는가 | Windows 가 없어 돌리지 못했다 — 표시를 그대로 둠 | 확인하지 못함(둘) |
+| 2-summary:5 · 3-answer:327 · 340 | 구조 | 머리와 「실행 결과」의 「`paramiko` 가 있어야 도는 예제다 — 실행하지 않음」이 사실과 다르다(`paramiko` 없이 exit 0 이고, 같은 글의 「풀이 요점」도 그렇게 적는다). `metadata.md` 의 「실행」 칸과 `playground/README.md` 의 까닭별 수에 묶여 있어 고치지 않았다 — 셋을 함께 바꾸는 안 | 위 실행 | 제안 |
+| 2-summary (5) · (6) 절의 그림과 정답 코드의 문자열 | 구조 | `key_file='~/.ssh/deploy_key'` · `from_private_key_file('~/.ssh/id_rsa')` 가 그대로는 돌지 않는다(코드 블록은 고치지 않았다) — `os.path.expanduser(…)` 로 적는 안 | 위 실행 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 11 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 3.
+
+### python-networking/08-dns-lookup
+
+본 것: `2-summary.md` 367줄(고친 뒤 369) · `1-question.md` 200줄 · `3-answer.md` 350줄(셋 다 끝까지 읽음). 정답 코드를 Python 3.12.3 으로 돌렸다(exit 0 — 다섯 구역이 차례로 찍히고 5구역이 `[DNS 조회]` → `[캐시 히트]` → `[DNS 조회]` · 항목 2개. 주소와 호스트명은 기계마다 달라 싣지 않았다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:125 | 사실 | `proto` 를 안 주면 같은 IP 가 여러 번 나온다는 것에 돌린 결과를 더함 | 실행: `getaddrinfo('localhost', 80)` → `127.0.0.1` 이 `SOCK_STREAM` · `SOCK_DGRAM` · `SOCK_RAW` 세 줄 · `proto=IPPROTO_TCP` 면 한 줄 | 고침 |
+| 2-summary:257 ~ 258 | 사실 | `gethostbyname_ex` 의 목록이 IPv4 (확인 필요) → 문서의 말 · IPv6 글자를 넘겼을 때 | [CPython `Doc/library/socket.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/socket.rst) `gethostbyname_ex`: "*ipaddrlist* is a list of IPv4 addresses for the same interface on the same host … `gethostbyname_ex` does not support IPv6 name resolution" · 실행: `gethostbyname('::1')` · `gethostbyname_ex('::1')` → `gaierror(-9, 'Address family for hostname not supported')` | 고침 |
+| 2-summary:264 | 사실 | `gethostbyaddr` 가 `gaierror` 를 내는지 「원본에 없다 (확인 필요)」 → 낸다 | 실행: `gethostbyaddr('192.0.2.1')` → `herror(1, 'Unknown host')` · `gethostbyaddr('no-such-host.invalid')` → `gaierror(-2, 'Name or service not known')` · 두 예외의 바로 위 클래스가 `OSError` · 같은 문서: `herror` 와 `gaierror` 모두 "A subclass of `OSError`" | 고침 |
+| 2-summary:275 ~ 277 | 사실 | 「닫힘」의 세 갈래 (추론) · 시간 초과 때 값인지 예외인지 「원본에 없다 (확인 필요)」 → 잰 값 | 실행(`settimeout(0.5)`): 듣는 프로그램이 없는 포트 → `111`(`ECONNREFUSED`) 곧바로 · 응답 없는 주소 둘 → 0.5초 뒤 `11`(`EAGAIN`), 예외 없음 · `('::1', 80)` → `gaierror(-9, …)` 예외 · 풀리지 않는 이름 → `gaierror(-2, …)` 예외 · 같은 문서 `connect_ex`: "return an error indicator instead of raising an exception for errors returned by the C-level `connect()` call (other problems, such as "host not found," can still raise exceptions)" | 고침 |
+| 2-summary:284 | 사실 | 레코드가 바뀐 뒤에도 옛 IP 를 「줄 수 있다 (추론)」 → 돌린 결과 | 실행: 조회 함수가 두 번째부터 다른 IP 를 주게 바꾸고 시각을 옮겨 가며 — 59초 뒤 `[캐시 히트]` 옛 IP, 60초 뒤 `[캐시 만료]` → 새 IP | 고침 |
+| 2-summary:308 | 사실 | UDP `connect` 가 패킷 없이 주소만 정한다 (확인 필요) → 매뉴얼의 말 | [리눅스 `connect(2)`](https://man7.org/linux/man-pages/man2/connect.2.html): "If the socket *sockfd* is of type `SOCK_DGRAM`, then *addr* is the address to which datagrams are sent by default, and the only address from which datagrams are received. If the socket is of type `SOCK_STREAM` or `SOCK_SEQPACKET`, this call attempts to make a connection" | 고침 |
+| 2-summary:309 | 사실 | 오류 번호가 「운영체제마다 다르다 (확인 필요)」 → 두 OS 의 값 | 실행: 리눅스의 `errno.ECONNREFUSED` 111 · [XNU `bsd/sys/errno.h`](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/sys/errno.h): `#define ECONNREFUSED 61` | 고침 |
+| 2-summary:321 | 사실 | `gethostbyname(gethostname())` 을 피하라 (추론) → 돌린 결과 | 실행: 우분투에서 `127.0.1.1`(UDP `connect` + `getsockname` 은 사설 대역의 주소) | 고침 |
+| 2-summary:362 ~ 363 | 사실 | IPv6 `sockaddr` 네 칸 · `family=` (확인 필요) → 문서 · 돌린 결과 | 같은 `socket.rst` `getaddrinfo`: "a `(address, port)` 2-tuple for `AF_INET`, a `(address, port, flowinfo, scope_id)` 4-tuple for `AF_INET6`" · 실행: `getaddrinfo('localhost', 80, family=AF_INET6, proto=IPPROTO_TCP)[0][4]` → `('::1', 80, 0, 0)`, 결과의 family 가 모두 `AF_INET6` | 고침 |
+| 2-summary:364 | 사실 | 문서가 `getaddrinfo` 를 권한다 (확인 필요) → 문서의 말 | 같은 문서 `gethostbyname`: "`gethostbyname` does not support IPv6 name resolution, and `getaddrinfo` should be used instead for IPv4/v6 dual stack support." | 고침 |
+| 2-summary:365 | 사실 | `time.monotonic()` (확인 필요) → 문서의 말 | [CPython `Doc/library/time.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/time.rst) `monotonic`: "a clock that cannot go backwards. The clock is not affected by system clock updates. The reference point of the returned value is undefined, so that only the difference between the results of two calls is valid." | 고침 |
+| 2-summary:366 | 사실 | `dnspython` 으로 실제 TTL (확인 필요) → 돌린 결과 | 실행(dnspython 2.9.2): `dns.resolver.resolve('www.python.org', 'A')` 의 `rrset.ttl` 이 양의 정수 · `expiration` 이 지금보다 뒤의 시각 · [dnspython `dns/resolver.py`](https://github.com/rthalley/dnspython/blob/main/dns/resolver.py): `self.expiration = time.time() + self.chaining_result.minimum_ttl` | 고침 |
+| 2-summary:367 | 사실 | `create_connection` (확인 필요) → 문서의 말 | 같은 `socket.rst` `create_connection`: "it will try to resolve it for both `AF_INET` and `AF_INET6`, and then try to connect to all possible addresses in turn until a connection succeeds" | 고침 |
+| 3-answer:10 · 33 · 48 | 질문정답 | 정답 1 · 2 · 3 의 「예상」 → 돌려 확인한 것으로 | 실행: 정답 코드의 5구역 출력 · `DNSCache(ttl=60).resolve('no-such-host.invalid')` → 찍힌 줄 없음 · `None 0` · `time.time` 을 61초 뒤로 옮기면 `[DNS 조회]` → `[캐시 만료]` → `[DNS 조회]`, 항목 1개 | 고침 |
+| 3-answer:91 ~ 92 · 100 | 질문정답 | 정답 7 · 8 의 (추론) → 잰 값으로 | 위 `connect_ex` · 캐시 실행 | 고침 |
+| 2-summary:368 ~ 369 | 사실 | 포트 확인의 원칙 · 스레드나 `asyncio` 로 동시에 | 출처로 가릴 문장이 아니거나(원칙) 재지 않았다 — 표시를 그대로 둠 | 확인하지 못함(둘) |
+| 2-summary (2) 절 · 「문법」 표 | 구조 | 역방향 조회의 실패 예외를 `herror` 하나로만 적는다(그림 · 표 · 정답 9). 이름을 넘기면 `gaierror` 라는 것은 「어디서 틀리나 2」에만 있다 — (2) 절의 해설에 한 줄 옮기는 안 | 위 실행 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 14 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### python-networking/11-process-management
+
+본 것: `2-summary.md` 417줄(고친 뒤 418) · `1-question.md` 239줄 · `3-answer.md` 398줄(셋 다 끝까지 읽음). 정답 코드를 Python 3.12.3 으로 다시 돌려 글의 「실행 결과」와 글자까지 같음을 확인했다(exit 0).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:333 | 사실 | 부모가 파이프를 안 닫으면 앞 단계가 남는다는 것에 잰 결과를 더함 | 실행: `yes` → `head -1` 로 이어 — `p1.stdout.close()` 를 부르면 `p1.wait()` 가 `-13`(`SIGPIPE` 는 13), 안 부르면 2초 뒤에도 `p1` 이 돎 · [CPython `Doc/library/subprocess.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/subprocess.rst): "The `p1.stdout.close()` call after starting the p2 is important in order for p1 to receive a SIGPIPE if p2 exits before p1." · [리눅스 `pipe(7)`](https://man7.org/linux/man-pages/man7/pipe.7.html): "If all file descriptors referring to the read end of a pipe have been closed, then a `write(2)` will cause a `SIGPIPE` signal to be generated for the calling process." | 고침 |
+| 2-summary:353 | 사실 | `timeout` 초과 때의 `SIGKILL` (확인 필요) → 문서 · 코드 · 돌린 결과 | 같은 `subprocess.rst` `run`: "If the timeout expires, the child process will be killed and waited for." · `Popen.kill`: "On POSIX OSs the function sends SIGKILL to the child. On Windows `kill()` is an alias for `terminate()`." · CPython 3.14 `Lib/subprocess.py` 의 `run`: `except TimeoutExpired as exc: process.kill()` · 실행: `SIGTERM` 핸들러가 `got TERM` 을 찍게 한 자식을 `timeout=1` 로 — 붙잡힌 출력이 `ready` 한 줄뿐 | 고침 |
+| 2-summary:354 | 사실 | `false` 의 종료 코드 (확인 필요) → 규격의 말 | [POSIX `false`](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/false.html) EXIT STATUS: "The *false* utility shall always exit with a value other than zero." · 실행: GNU coreutils 의 `false` → 1 | 고침 |
+| 2-summary:355 | 사실 | `SIGUSR1` 의 번호가 OS 마다 「다를 수 있어 (확인 필요)」 → 매뉴얼의 표 | [리눅스 `signal(7)`](https://man7.org/linux/man-pages/man7/signal.7.html) 의 번호 표: `SIGUSR1` 이 x86/ARM 10 · Alpha 30 · MIPS 16 | 고침 |
+| 2-summary:358 | 사실 | `sort` 순서와 로케일 (확인 필요) → 매뉴얼의 말 | [GNU `sort(1)`](https://man7.org/linux/man-pages/man1/sort.1.html): "*** WARNING *** The locale specified by the environment affects sort order. Set LC_ALL=C to get the traditional sort order that uses native byte values." | 고침 |
+| 2-summary:411 | 사실 | `Popen` 의 `with` (확인 필요) → 문서 · 잰 값 | 같은 `subprocess.rst`: "Popen objects are supported as context managers via the `with` statement: on exit, standard file descriptors are closed, and the process is waited for." · 실행: `with Popen(['sleep', '1.5']) as p: pass` 가 1.5초 뒤 나옴 · `returncode` 0 | 고침 |
+| 2-summary:412 ~ 413 | 사실 | 저수준 핸들러 · 메인 스레드 (확인 필요) → 문서 · 돌린 결과 | [CPython `Doc/library/signal.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/signal.rst): "A Python signal handler does not get executed inside the low-level (C) signal handler. Instead, the low-level signal handler sets a flag which tells the virtual machine to execute the corresponding Python signal handler at a later point (for example, at the next bytecode instruction)." · 실행: 다른 스레드에서 `signal.signal(...)` → `ValueError: signal only works in main thread of the main interpreter` | 고침 |
+| 2-summary:414 | 사실 | 윈도우의 `terminate` 와 `kill` 「이라고 알려져 있다 (확인 필요)」 → 문서의 말 | 위 `Popen.kill` 의 문장 | 고침 |
+| 2-summary:415 | 사실 | 파이프에 이어진 출력의 버퍼링 (확인 필요) → 문서 · 잰 값 | [CPython `Doc/library/sys.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/sys.rst) `sys.stdout`: "When interactive, the `stdout` stream is line-buffered. Otherwise, it is block-buffered like regular text files." · 실행: 0.3초마다 한 줄씩 세 줄 — `flush` 없이 `[0.9, 0.9, 0.9]`초, `flush=True` 면 `[0.0, 0.3, 0.6]`초, `python3 -u` 도 `[0.0, 0.3, 0.6]`초 | 고침 |
+| 2-summary:416 | 사실 | `chr(10)` 을 쓴 까닭 (확인 필요) → 3.12 의 바뀐 점 · 원본의 뜻은 모른다고 적음 | [CPython `Doc/whatsnew/3.12.rst`](https://github.com/python/cpython/blob/3.14/Doc/whatsnew/3.12.rst): "Backslashes and unicode characters: before Python 3.12 f-string expressions couldn't contain any `\` character." | 고침 |
+| 2-summary:417 | 사실 | `wait()` 의 교착 (확인 필요) → 문서 · 잰 경계. 「`stdout=PIPE` 와 `stderr=PIPE` 를 함께」를 문서대로 「`stdout=PIPE` 나 `stderr=PIPE`」로 | 같은 `subprocess.rst` `Popen.wait`: "This will deadlock when using `stdout=PIPE` or `stderr=PIPE` and the child process generates enough output to a pipe such that it blocks waiting for the OS pipe buffer to accept more data. Use `Popen.communicate()` when using pipes to avoid that." · 실행: 자식이 60,000바이트를 쓰면 `wait(timeout=2)` 가 0 을 돌려주고 70,000 · 1,000,000바이트면 `TimeoutExpired`, 이어 부른 `communicate()` 가 전부 읽음 | 고침 |
+| 2-summary:418 | 사실 | `start_new_session` + `os.killpg` (확인 필요) → 문서 · 돌린 결과 | 같은 문서: "If *start_new_session* is true the `setsid()` system call will be made in the child process prior to the execution of the subprocess." · 실행: `sh -c 'sleep 30 & …; wait'` 를 `terminate()` 만 하면 손자 `sleep` 이 살아 있고, `start_new_session=True` + `os.killpg(p.pid, SIGTERM)` 이면 손자도 끝남 | 고침 |
+| 3-answer:23 | 질문정답 | `shell=True` 를 뺐을 때 (추론) → 실제 오류 | 실행: `FileNotFoundError: [Errno 2] No such file or directory: 'echo "Hello" \| tr a-z A-Z'` | 고침 |
+| 3-answer:38 | 질문정답 | 로케일에 따른 정렬 「차이가 나지 않을 것으로 본다 (추론)」 → 잰 두 로케일로 한정 | 실행: `hello` · `world` · `python` 을 `LC_ALL=C` 와 `LC_ALL=ko_KR.utf8` 로 정렬 — 둘 다 `hello python world`(이 기계에 깔린 로케일이 둘뿐이라 다른 로케일은 재지 못함) | 고침 |
+
+그대로 둔 것: 정답 10 의 「두 패턴을 견주는 대목은 원본에 근거 없음 — 추론」(사실이 아니라 견줌이라 가릴 출처가 없다) · 정답 1 ~ 3 의 「예상 (… 실행 결과의 같은 줄과 맞는다)」 꼬리표.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 12 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### python-networking/14-system-info
+
+본 것: `2-summary.md` 383줄 · `1-question.md` 185줄 · `3-answer.md` 351줄(셋 다 끝까지 읽음). 정답 코드를 Python 3.12.3 으로 돌렸다(exit 0 — 일곱 절이 차례로 찍히고 6절은 코드 글자가 중괄호째, 7절은 들여쓰기 2칸 JSON 에 `load_avg` 가 배열. 기계의 값이라 출력은 싣지 않았다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:318 | 사실 | 재귀 제한 1000 에 확인한 판을 더함 | 실행: CPython 3.12.3 · 3.13.18 · 3.14.11 의 `sys.getrecursionlimit()` 이 1000 | 고침 |
+| 2-summary:320 | 사실 | `ru_maxrss` 의 단위 (원본 주석) 에 두 OS 의 매뉴얼을 더함 | [리눅스 `getrusage(2)`](https://man7.org/linux/man-pages/man2/getrusage.2.html): "ru_maxrss (since Linux 2.6.32) This is the maximum resident set size used (in KiB)." · [XNU `bsd/man/man2/getrusage.2`](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/getrusage.2): "the maximum resident set size utilized (in bytes)." | 고침 |
+| 2-summary:322 | 사실 | `MemAvailable` 이 「커널 버전에 따라 없을 수 있다 (확인 필요)」 → 들어온 판 | [리눅스 `proc_meminfo(5)`](https://man7.org/linux/man-pages/man5/proc_meminfo.5.html): "MemAvailable %lu (since Linux 3.14) An estimate of how much memory is available for starting new applications, without swapping." | 고침 |
+| 2-summary:325 | 사실 | 기본 인코딩이 「Python 3 에서 언제나 그런지는 (확인 필요)」 → 언제나 `'utf-8'` | [CPython `Doc/library/sys.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/sys.rst) `getdefaultencoding`: "Return `'utf-8'`. This is the name of the default string encoding, used in methods like `str.encode()`." | 고침 |
+| 2-summary:377 | 사실 | `os.cpu_count()` 의 `None` (확인 필요) → 문서의 말 | [CPython `Doc/library/os.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/os.rst) `cpu_count`: "Return the number of logical CPUs in the **system**. Returns `None` if undetermined." | 고침 |
+| 2-summary:378 | 사실 | 친화도가 걸린 프로세스의 `cpu_count` (확인 필요) → 잰 값. 컨테이너는 재지 못해 그 대목만 표시를 남김 | 실행: 24코어 기계에서 `taskset -c 0,1 python3 …` → `os.cpu_count()` 24 · `len(os.sched_getaffinity(0))` 2 | 고침 |
+| 2-summary:379 | 사실 | `os.process_cpu_count()` 가 「추가되었다는 말이 있다 (확인 필요 — 버전 포함)」 → 3.13 | 같은 `os.rst` `process_cpu_count`: "Get the number of logical CPUs usable by the calling thread of the **current process**. … It can be less than `cpu_count()` depending on the CPU affinity." · `.. versionadded:: 3.13` · 실행: 3.13.18 에서 두 코어로 묶으면 2 · 3.12.3 의 `os` 에는 이 이름이 없음 | 고침 |
+| 2-summary:380 | 사실 | `platform.processor()` (확인 필요) → 문서 · 돌린 결과. 「Linux 에서」라는 한정은 문서에 없어 뺌 | [CPython `Doc/library/platform.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/platform.rst) `processor`: "An empty string is returned if the value cannot be determined. Note that many platforms do not provide this information or simply return the same value as for `machine()`." · 실행: 우분투에서 `processor()` 와 `machine()` 이 둘 다 `'x86_64'`(3.12.3 · 3.14.11) | 고침 |
+| 2-summary:381 | 사실 | `cpu_percent()` 의 첫 호출 (확인 필요) → 문서 · 돌린 결과 | [psutil `docs/api.rst`](https://github.com/giampaolo/psutil/blob/master/docs/api.rst) `cpu_percent`: "returns the utilization since the last call or module import, returning immediately. That means the first time this is called it will return a meaningless `0.0` value which you are supposed to ignore." · 실행(psutil 7.2.2): import 직후의 첫 호출 네 번 — `0.0` 셋 · `33.3` 하나 | 고침 |
+| 2-summary:383 | 사실 | `ru_maxrss` 는 줄지 않는다 · `VmRSS` (확인 필요) → 잰 값 | 실행: 200MB 를 잡았다 놓으면 `ru_maxrss` 12 → 212 → 212MB · `/proc/self/status` 의 `VmRSS` 212 → 12MB | 고침 |
+| 3-answer:10 · 31 · 62 | 질문정답 | 정답 1 · 2 · 4 의 「예상」 → 돌려 확인한 것으로 | 실행: `psutil` 이 없는 3.12.3 · 3.14.11 에서 빈 줄 · 코드 글자 한 줄 · 빈 줄 · `MemTotal 16384000 16000.0` · 글의 JSON 과 같은 출력, `default` 에 넣은 함수의 호출 수 0. 정답 8 도 돌려 봄(`MemAvailable` 없으면 `100.0%` · `MemTotal` 없으면 `ZeroDivisionError: float division by zero`) — 글과 같아 고치지 않음 | 고침 |
+| 2-summary:382 · 3-answer:51 · 58 | 사실 | Windows 에서 `shutil.disk_usage('/')` 가 가리키는 곳 · 정답 3 의 Windows 진행 | Windows 가 없어 돌리지 못했고 `shutil` 문서에도 이 경우의 말이 없다 — 표시와 「예상」을 그대로 둠 | 확인하지 못함 |
+| 2-summary:378 | 사실 | 컨테이너의 CPU 제한이 `os.cpu_count()` 에 어떻게 보이는가 | Docker 를 쓰지 않아 재지 못함 — 그 대목에 `(확인 필요)` 를 남김 | 확인하지 못함 |
+| 2-summary (6) 절 | 구조 | 「한 줄은 『키: 값 kB』 꼴」이라고 하지만 실제 파일에는 단위가 없는 줄도 있다(`HugePages_Total` 같은 개수 줄 — 원본의 파싱은 첫 토큰만 써서 깨지지 않는다). 그림 해설에 한 줄 덧붙이는 안 | 실행: 이 기계의 `/proc/meminfo` 에서 `kB` 로 끝나지 않는 줄 넷 | 제안 |
+
+그대로 둔 것: 정답 9 의 「`sys.platform` 이 조금 더 가볍다 (원본에 근거 없음 — 추론)」(견줌이라 가릴 출처가 없다).\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 10 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### python-oop/19-pydantic-basics
+
+본 것: `2-summary.md` 438줄(고친 뒤 440 — 줄 수는 2026-12-31 의 고침 뒤에도 같다) · `1-question.md` 241줄 · `3-answer.md` 530줄(셋 다 끝까지 읽음). 정답 코드를 pydantic 2.14.4(Python 3.13.18)로 돌렸다(exit 0 · 일곱 장면이 모두 찍힘 — `email-validator` 를 지운 뒤에도 출력이 같다). pydantic 이 없는 3.12.3 에서는 안내와 개념 설명 넉 줄을 찍고 exit 0 이다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:140 · 3-answer:34 | 질문정답 | 정답 2 의 「`quantity` 는 기본값 0 이 `ge=0` 을 만족하고」 → 기본값은 검증되지 않는다. 정리 글에도 한 줄 | [Pydantic `docs/concepts/fields.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/fields.md): "By default, Pydantic will *not* validate default values. The `validate_default` field parameter (or the `validate_default` configuration value) can be used to enable this behavior" · 실행: `Field(ge=0, default=-5)` 인 모델을 값 없이 만들면 `quantity=-5`, `validate_default=True` 면 `ValidationError`(`greater_than_equal`) | 고침 |
+| 2-summary:320 | 사실 | 「변환은 그 타입으로 읽을 수 있을 때만」에 돌린 경계를 더함 | 실행: `age=25.0` → 25 · `age=25.5` → `int_from_float` 오류 · `name=123` → `string_type` 오류 | 고침 |
+| 2-summary:328 ~ 329 | 사실 | `return v` 를 빠뜨리면 「`None` 이 들어가거나 검증이 실패한다 (추론)」 → `None` 이 들어간다. `self` 를 안 돌려줄 때도 돌린 결과로 | 실행: 값을 돌려주지 않는 `field_validator` → 필드가 `None`, 오류 없음 · `self` 를 돌려주지 않는 `model_validator(mode='after')` → `Model(...)` 은 객체를 만들고 `UserWarning` "A custom validator is returning a value other than `self`." 만 뜨며, `Model.model_validate(...)` · `model_validate_json(...)` 은 경고 없이 `None`(2026-12-31 에 다시 돌려 두 길을 갈라 적음 — 앞서는 한 문장에 섞여 있었다. 경고를 내는 자리는 `pydantic/main.py` 의 `__init__`) | 고침 |
+| 2-summary:340 · 3-answer:96 | 질문정답 | `= []` 를 복사해 준다는 「설명이 있어 … 없을 수 있다 (확인 필요)」 → 복사한다 | 같은 `fields.md` 「Mutable default values」: "In the event that the default value is not hashable, Pydantic will create a deep copy of the default value when creating each instance of the model" · 실행: `skills: list[str] = []` 인 모델 둘 — 한쪽에 `append` 해도 다른 쪽은 `[]`, 두 리스트가 다른 객체 | 고침 |
+| 2-summary:345 | 사실 | frozen 이 막는 것에 안 막는 것을 더함 | 실행: frozen 모델의 리스트 필드에 `append` 가 됨 · [Pydantic `docs/concepts/models.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/models.md) 의 frozen 예(`foobar.b['apple'] = 'grape'` 가 통과) | 고침 |
+| 2-summary:353 · 372 | 사실 | Rust 기반 (원본 팁) 에 문서의 말을 더함 | [Pydantic `docs/index.md`](https://github.com/pydantic/pydantic/blob/main/docs/index.md): "Pydantic's core validation logic is written in Rust." | 고침 |
+| 2-summary:359 | 사실 | FastAPI 가 요청 본문을 모델로 받는다 (추론) → 문서의 말 | [FastAPI `docs/en/docs/tutorial/body.md`](https://github.com/fastapi/fastapi/blob/master/docs/en/docs/tutorial/body.md): "To declare a **request** body, you use Pydantic models with all their power and benefits." | 고침 |
+| 2-summary:371 | 사실 | 자동 변환이 「설정에 따라 달라질 수 있다 — 확인 필요」 → 엄격 모드 | [Pydantic `docs/concepts/strict_mode.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/strict_mode.md): "When strict mode is enabled, Pydantic will be much less lenient when coercing data, and will instead error if the data is not of the correct type." · 실행: `ConfigDict(strict=True)` 에 `age='25'` → `int_type` 오류 | 고침 |
+| 2-summary:375 · 3-answer:81 | 질문정답 | frozen 예외의 「정확한 종류는 버전에 따라 확인 필요」 → `ValidationError` | 실행: `cfg.host = "remote"` → `ValidationError`, `errors()[0]['type']` 이 `frozen_instance`, 메시지 `Instance is frozen` · 정답 코드의 출력 `frozen 에러: ValidationError` | 고침 |
+| 2-summary:434 | 사실 | `mode='before'` (확인 필요) → 문서 · 돌린 결과 | [Pydantic `docs/concepts/validators.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/validators.md): "***Before* validators**: run before Pydantic's internal parsing and validation (e.g. coercion of a `str` to an `int`)." · 실행: `B(years='7')` 의 before 검증기가 `dict {'years': '7'}` 을 받고, `{'age': '7'}` 로 돌려주면 `age=7` | 고침 |
+| 2-summary:435 | 사실 | 엄격 모드 (확인 필요) → 돌린 결과 | 위 `strict_mode.md` · 실행: `User.model_validate({... 'age': '25' ...}, strict=True)` → `int_type` 오류 | 고침 |
+| 2-summary:436 | 사실 | `EmailStr` 과 `email-validator` 「라는 설명이 있다 (확인 필요)」 → 언제 오류가 나는가 | 실행: `email-validator` 없이 `from pydantic import EmailStr` 는 됨 · `email: EmailStr` 인 모델의 정의에서 `ImportError: email-validator is not installed, run ``pip install 'pydantic[email]'``` · 깐 뒤 `M(email='test')` → `ValidationError` · [Pydantic `pydantic/networks.py`](https://github.com/pydantic/pydantic/blob/main/pydantic/networks.py) `import_email_validator` | 고침 |
+| 2-summary:437 | 사실 | v1 의 데코레이터 이름 (확인 필요) → 옮겨 가기 안내 · `.dict()` 의 지금 | [Pydantic `docs/migration.md`](https://github.com/pydantic/pydantic/blob/main/docs/migration.md): "`@validator` has been deprecated, and should be replaced with `@field_validator`" · "`@root_validator` has been deprecated, and should be replaced with `@model_validator`" · 실행: `.dict()` → `PydanticDeprecatedSince20: The `dict` method is deprecated; use `model_dump` instead. Deprecated in Pydantic V2.0 to be removed in V3.0.` | 고침 |
+| 2-summary:438 | 사실 | `BaseSettings` (확인 필요) → 돌린 결과 | 같은 `migration.md`: "`BaseSettings` has moved to `pydantic-settings`" · 실행: `from pydantic import BaseSettings` → `PydanticImportError: `BaseSettings` has been moved to the `pydantic-settings` package.` | 고침 |
+| 2-summary:439 | 사실 | `model_json_schema()` 와 FastAPI (확인 필요) → 돌린 결과 · 문서의 말 | 실행: `User.model_json_schema()` 의 키가 `properties` · `required` · `title` · `type` · 위 FastAPI `body.md`: "The JSON Schemas of your models will be part of your OpenAPI generated schema, and will be shown in the interactive API docs" | 고침 |
+| 2-summary:440 | 사실 | `model_copy(update=…)` (확인 필요) → 돌린 결과 · 검증하지 않는다는 것 | 위 `models.md`: "The `model_copy()` method allows models to be duplicated (with optional updates that *aren't* validated), which is particularly useful when working with frozen models." · 실행: frozen 모델의 `model_copy(update={'host': 'remote'})` 가 새 객체 · 원본은 그대로 · `update={'port': 'not-int'}` 가 오류 없이 문자열을 넣음 | 고침 |
+| 3-answer:10 · 24 · 40 · 54 | 질문정답 | 정답 1 ~ 4 의 「예상」 → 돌려 확인한 것으로 | 실행: `타입 변환: age = 25 (int)` · `Field 검증: ValidationError`(`error_count()` 2 — `string_too_short` · `greater_than`) · `Account: username='alice123' password='securepass' email='alice@test.com'` · `1 validation error for User` / `age` / `int_parsing` | 고침 |
+| 2-summary:354 · 373 | 사실 | 「매우 빠르다」의 수치 | 재지 않았고 Pydantic 문서도 수치를 주지 않는다 — 표시를 그대로 둠 | 확인하지 못함 |
+| 1-question:80 · 3-answer:109 의 실습 제목 | 구조 | 제목은 「여덟 장면」인데 「만들 것」이 드는 장면 · 정답 코드의 제목 줄 · 「확인 방법」의 「장면 제목 일곱 개」는 모두 일곱이다. 제목 줄이라 고치지 않았다 — 「일곱 장면」으로 맞추는 안 | 실행: 정답 코드가 찍는 `=== … ===` 줄이 일곱 | 제안 |
+| 2-summary (3) 절의 그림 | 구조 | 「`quantity` 없음 → default 0 (ge=0 은 만족)」이 기본값도 검사되는 것처럼 읽힌다 — 「(기본값은 검증하지 않는다)」로 적는 안(그림은 손대지 않고 아래 해설에 한 줄을 더해 두었다) | 위 `fields.md` | 제안 |
+
+그대로 둔 것: 「언제 쓰고 언제 안 쓰나」의 「보통 클래스 · `dataclass` (원본에 근거 없음 — 추론)」(권고라 가릴 출처가 없다).\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 12 · 질문정답 5 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### 묶음 07 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험 387 · 동기화 시험 35 통과 · `gen_area_readme.py --check` 통과.
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(25 · 26 · 26 · 21 · 29)와 `3-answer.md` 의 `### N.` 수(10 · 9 · 10 · 10 · 10)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: 없다(`1-question.md` 다섯 모두 `origin/main` 과 같다).
+- 정리 글에서 바뀐 줄: 16 · 17 · 13 · 10 · 18 줄 — 모두 정리 글의 2할에 한참 못 미친다.
+- 커밋: 주제마다 하나씩.
+- 2026-12-31 에 이어서 확인한 것: 다섯 커밋의 바뀐 줄을 모두 읽고, 표준 라이브러리로 도는 실행(07 의 `shlex.quote` · 08 의 `getaddrinfo` · `gethostbyaddr` · `connect_ex` · 11 의 `SIGPIPE` · `timeout` · 버퍼링 · `wait` 의 경계 · 프로세스 그룹 · 14 의 친화도 · `ru_maxrss`)과 pydantic 2.14.4(Python 3.12.3)의 실행 열넷을 다시 돌렸다 — 19 의 한 줄(위 표의 `model_validator` 줄)만 달랐고 나머지는 기록과 같았다. 받아 둔 원문에서 따온 대목 스물둘도 다시 찾아 대조했다. paramiko · sshtunnel · dnspython · psutil 의 실행은 다시 돌리지 않았다.
+- 이어서 한 뒤의 검사(2026-12-31 · `origin/main` 을 합친 뒤): `check_notes.py --all` 901 PASS / 0 FAIL · `check_question_form.py --all` 은 위와 같은 수 · 검사기 시험 450 · 동기화 시험 35 통과 · `gen_area_readme.py --check` 통과. 제목 줄 · 질문의 번호와 수 · 파일 목록도 다시 재어 위와 같다.
+
+### 다음 묶음이 알아야 할 것
+
+- 「실행하지 않음 — 외부 라이브러리가 있어야 도는 예제다」라는 머리가 사실과 다른 주제가 있다(07 은 `paramiko` 없이 끝까지 돈다 — import 가 부르지 않는 함수 안에 있다). 머리는 `metadata.md` · `playground/README.md` 의 수와 묶여 있어 고치지 않고 제안으로 남겼다. 다음 주제도 먼저 돌려 본다.
+- 시스템 Python 3.12 에 깔린 것과 안 깔린 것을 먼저 본다 — `paramiko` 는 있고 `psutil` · `pydantic` 은 없다. 「없는 환경」은 따로 받은 3.14 로 확인한다.
+- 「기본값이 제약을 만족해서 통과한다」 꼴의 풀이는 의심한다 — Pydantic 은 기본값을 검증하지 않는다. 같은 꼴이 `python-oop` 의 다른 Pydantic · dataclass 주제에 있을 수 있다.
+- 문서의 말과 지금 판의 동작이 어긋나는 곳은 둘 다 적는다 — psutil 문서는 첫 `cpu_percent()` 가 `0.0` 이라 하지만 7.2.2 에서는 다른 값도 나왔다.
+- 운영체제마다 다른 값(오류 번호 · 시그널 번호 · `ru_maxrss` 의 단위)은 리눅스 매뉴얼과 XNU 저장소의 매뉴얼 · 헤더로 양쪽을 댈 수 있다. Windows 쪽은 돌릴 길이 없어 표시를 남긴다.
+- 다른 영역에 알릴 것: `shell=True` 와 셸 인젝션 · `shlex.quote` 가 POSIX 셸에서만 보장된다는 것은 `cs/security` 의 명령 주입 글과 닿는다. 「`SIGPIPE` 를 받으려면 부모가 파이프의 읽는 끝을 닫아야 한다」 · 파이프에 이어진 표준 출력의 덩어리 버퍼링은 `cs/os` 의 파이프 · 시그널 글과 닿는다(그 글들은 대조하지 않았다).
