@@ -1195,7 +1195,7 @@
 | 2-summary:128 | 사실 | (없음) → 만료의 조건 「발급 시각 + `ttl` < 지금」 | 같은 코드 `is_valid_at`: `!(ts + ttl < now \|\| now + skew < ts)` | 고침 |
 | 2-summary:224 | 사실 | `InvalidToken` 을 직접 잡는다 「(원본에 근거 없음 — 추론)」 → 들여오는 꼴 | 같은 문서의 `cryptography.fernet.InvalidToken` · 실행 | 고침 |
 | 2-summary:240 ~ 242 | 사실 | 44글자 「(추론)」 · 「32가 아닐 것이다」 → 돌린 값 44 | 실행: `len(key)` 44 · Base64 를 푼 바이트 32 · 정답 코드의 출력 `키 길이: 44 bytes` | 고침 |
-| 2-summary:300 | 사실 | 타임스탬프가 평문 (확인 필요) → 명세와 문서 | 명세: "Version ‖ Timestamp ‖ IV ‖ Ciphertext ‖ HMAC" · "Timestamp, 64 bits" · 문서: "The encrypted message contains the current time when it was generated in *plaintext*, the time a message was created will therefore be visible to a possible attacker." · 실행: 푼 토큰의 1 ~ 8번째 바이트 = `extract_timestamp` 의 값 | 고침 |
+| 2-summary:300 | 사실 | 타임스탬프가 평문 (확인 필요) → 명세와 문서 | 명세: "Version ‖ Timestamp ‖ IV ‖ Ciphertext ‖ HMAC" · "Timestamp, 64 bits" · 문서: "The encrypted message contains the current time when it was generated in *plaintext*, the time a message was created will therefore be visible to a possible attacker." · 실행: 푼 토큰의 첫 바이트 다음 8바이트 = `extract_timestamp` 의 값 | 고침 |
 | 2-summary:301 | 사실 | 곧바로 `ttl=0` 이면 「통과할 수도 있다 (확인 필요)」 → 2,000번 가운데 2,000번 통과 · 초가 넘어가는 순간은 예외라는 한정 | 실행 · 위 조건식 | 고침 |
 | 2-summary:302 | 사실 | (없음) → 60초 넘게 앞선 시각의 토큰도 거부 | 같은 코드: `const MAX_CLOCK_SKEW: i64 = 60;` · 실행: 120초 뒤 시각으로 만든 토큰이 `ttl=1000` 에서 `InvalidToken`, `ttl` 없이는 풀림 | 고침 |
 | 2-summary:303 | 사실 | `rotate` 가 타임스탬프를 이어받는다고 「알려져 있다 (확인 필요)」 → 문서 · 실행 | 문서 `rotate`: "This preserves the timestamp that was originally saved with the token." · 실행: 옛 시각의 토큰을 `rotate` 한 뒤 `extract_timestamp` 가 같은 값 · `ttl=60` 에서 `InvalidToken` | 고침 |
@@ -1242,7 +1242,7 @@
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | 2-summary:49 | 이해 | 「**언제 �르나**」(깨진 글자) → 「**언제 쓰나**」 | `origin/main` 의 그 줄에 U+FFFD 가 들어 있었다 · 같은 글의 다른 다섯 절이 「언제 쓰나」 | 고침 |
-| 2-summary:277 ~ 279 · 293 · 3-answer:10 ~ 12 | 사실 | 열거형이 f-string 에 찍히는 꼴 「버전에 따라 다르다 (확인 필요)」 → 3.12.3 에서 `프로토콜: 16` · `검증 모드: 2` · `최소 TLS 버전: -2` | 실행 · [3.11 의 바뀐 점](https://github.com/python/cpython/blob/3.14/Doc/whatsnew/3.11.rst): "Changed Enum.\_\_format\_\_() … to always produce the same result as Enum.\_\_str\_\_(): for enums inheriting from ReprEnum it will be the member's value" · 실행: 세 값의 클래스가 `IntEnum` · `repr` 은 `<VerifyMode.CERT_REQUIRED: 2>` | 고침 |
+| 2-summary:277 ~ 279 · 293 · 3-answer:10 ~ 12 | 사실 | 열거형이 f-string 에 찍히는 꼴 「버전에 따라 다르다 (확인 필요)」 → 3.12.3 에서 `프로토콜: 16` · `검증 모드: 2` · `최소 TLS 버전: -2` · 3.11 에서 바뀐 것은 `str()` 뿐 | 실행(3.12.3 · 3.10.16 — f-string 은 두 판 모두 `16` · `2`, `str()` 은 3.10.16 에서 `VerifyMode.CERT_REQUIRED`) · [`enum` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/enum.rst) `IntEnum`: "versionchanged:: 3.11 \_\_str\_\_() is now int.\_\_str\_\_() …" · "\_\_format\_\_() was already int.\_\_format\_\_() for that same reason." · 실행: 세 값의 클래스가 `IntEnum` · `repr` 은 `<VerifyMode.CERT_REQUIRED: 2>` | 고침 |
 | 2-summary:71 ~ 72 · 292 · 349 | 사실 | 최소 TLS 버전 「파이썬 · OpenSSL 버전에 따라 다르다 (확인 필요)」 · 「3.10 무렵부터 … 알려져 있다」 → 빌드 설정에 달렸다 · 우분투의 3.12.3 은 `MINIMUM_SUPPORTED` · 그래도 TLS 1.0 · 1.1 서버에는 못 붙는다 | [`ssl` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/ssl.rst) 3.10: "PROTOCOL_TLS, PROTOCOL_TLS_CLIENT, and PROTOCOL_TLS_SERVER use TLS 1.2 as minimum TLS version." · [빌드 옵션 문서](https://github.com/python/cpython/blob/3.14/Doc/using/configure.rst) `--with-ssl-default-suites`: "`openssl`: leave OpenSSL's defaults untouched" · "versionchanged:: 3.10 The settings `python` and *STRING* also set TLS 1.2 as minimum protocol version." · `Modules/_ssl.c`(v3.12.3): `PY_SSL_MIN_PROTOCOL` 이 그 두 설정에서만 정의됨 · 실행: 이 파이썬의 빌드 인자에 `--with-ssl-default-suites=openssl` · `ctx.minimum_version` 이 `TLSVersion.MINIMUM_SUPPORTED` · TLS 1.0 · 1.1 시험 서버에 `[SSL: UNSUPPORTED_PROTOCOL]`, TLS 1.2 서버에는 `TLSv1.2` | 고침 |
 | 2-summary:99 | 사실 | 「이 헤더가 없는 요청을 막기 때문」 → 헤더는 빠지지 않고 기본 값 `Python-urllib/3.12` 가 나간다 | [`urllib.request` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/urllib.request.rst): "urllib's default user agent string is "Python-urllib/2.6" (on Python 2.6)" · 실행: `build_opener().addheaders` 가 `[('User-agent', 'Python-urllib/3.12')]` | 고침 |
 | 2-summary:131 | 사실 | `subject` 의 꼴 「(원본에 근거 없음 — 코드에서 추론)」 → 문서 · 받은 값 | 같은 `ssl` 문서 `getpeercert`: "The subject and issuer fields are tuples containing the sequence of relative distinguished names (RDNs) …, and each RDN is a sequence of name-value pairs." · 실행: `((('commonName', 'www.google.com'),),)` | 고침 |
@@ -1256,9 +1256,9 @@
 | 2-summary:353 | 사실 | `CERT_NONE` 이면 빈 dict (확인 필요) → 문서 · 실행 | 같은 문서: "If the certificate was not validated, the dict is empty." · 실행: `{}` | 고침 |
 | 2-summary:354 | 사실 | `certifi` (확인 필요) → `requests` 문서 | [`requests` 문서](https://github.com/psf/requests/blob/main/docs/user/advanced.rst): "Requests uses certificates from the package certifi." · 실행: `requests.certs.where() == certifi.where()` | 고침 |
 | 3-answer:20 · 33 | 질문정답 | 정답 2 · 3 의 「예상」 → 돌려 확인한 「결과」 | 실행 | 고침 |
-| 2-summary 「동작 방식 (1)」의 그림 · 3-answer 의 정답 코드 | 구조 | 그림의 `minimum_version : (보통 TLS 1.2 이상)` 과 정답 코드 끝의 `# 출력:` 주석(`<_SSLMethod.PROTOCOL_TLS_CLIENT: 16>` · `VerifyMode.CERT_REQUIRED`)이 3.11 뒤의 출력과 다르다(코드 블록은 고치지 않았다) — `!r` 로 찍는 판과 3.12 의 출력을 나란히 싣는 안 | 위 실행 | 제안 |
+| 2-summary 「동작 방식 (1)」의 그림 · 3-answer 의 정답 코드 | 구조 | 그림의 `minimum_version : (보통 TLS 1.2 이상)` 과 정답 코드 끝의 `# 출력:` 주석(`<_SSLMethod.PROTOCOL_TLS_CLIENT: 16>` · `VerifyMode.CERT_REQUIRED`)이 실제 출력(`16` · `2`)과 다르다(코드 블록은 고치지 않았다) — `!r` 로 찍는 판과 3.12 의 출력을 나란히 싣는 안 | 위 실행 | 제안 |
 
-`requests` 가 기본으로 검증하고 `verify=False` 가 이름 불일치 · 만료를 모두 받아들인다는 것은 `requests` 문서와 맞다. 3.10 보다 앞선 파이썬에서 열거형이 어떻게 찍히는지는 돌릴 파이썬이 없어 글에 적지 않았다.\
+`requests` 가 기본으로 검증하고 `verify=False` 가 이름 불일치 · 만료를 모두 받아들인다는 것은 `requests` 문서와 맞다. 3.10 보다 앞선 파이썬에서 열거형이 어떻게 찍히는지는 돌려 보지 않아 글에 적지 않았다.\
 문장 다듬기: 없음.\
 갈래별 수 — 사실 17 · 질문정답 4 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
 
@@ -1298,10 +1298,17 @@ f-string 쿼리를 실제로 실행하면 두 행이 모두 나오는 것 · 값
 - 정리 글에서 바뀐 줄: 12 · 12 · 14 · 15 · 17 줄을 고치거나 지웠고 18 · 16 · 16 · 22 · 17 줄이 들어왔다 — 다듬기는 07 의 세 줄뿐이고 나머지는 사실을 확정한 줄이다.
 - 커밋: 주제마다 하나씩.
 
+### 묶음 09 의 출처 대조
+
+고친 것을 새로 받은 출처 원문과 실행으로 다시 견주었다(cryptography 51.0.1 · requests 2.34.2 · certifi 2026.11.20 을 따로 받아 돌렸고, 열거형은 Python 3.10.16 도 받아 돌렸다). 다음 자리를 바로잡았고, 위 표도 고친 뒤의 내용이다.
+
+- `08-ssl-tls` 2-summary:278 · 293 · 3-answer:12 — 「3.11 부터 `IntEnum` 은 f-string 에서 값을 낸다」는 틀렸다. `format()` 과 f-string 은 그 앞에도 값을 냈고, 3.11 에서 바뀐 것은 `str()` 이다.
+- `06-fernet-encryption` 2-summary:300 — 발급 시각의 자리 「1 ~ 8번째 바이트」는 0부터 센 수라 「첫 바이트가 버전」이라는 같은 글의 말과 어긋났다. 「첫 바이트(버전) 다음 8바이트」로 바꿨다.
+
 ### 다음 묶음이 알아야 할 것
 
 - 「~ 라고 알려져 있다 (확인 필요)」 가운데 이 묶음에서 틀렸거나 좁았던 것: 「웹 템플릿 엔진 다수는 자동 이스케이프를 켜 둔다」(Jinja 는 기본으로 꺼져 있다) · 「`is_relative_to` 로 경로 포함을 검사할 수 있다」(문자열만 본다) · 「`decrypt` 는 HMAC 부터 본다」(`ttl` 검사가 앞선다) · 「`compare_digest` 는 항상 일정한 시간」(길이는 드러날 수 있다).
-- 원본의 `# 출력:` 주석에 적힌 열거형의 꼴은 3.11 앞의 것이다 — 3.11 부터 `IntEnum` · `IntFlag` 는 f-string 에서 숫자로 찍힌다. `ssl` · `socket` · `signal` · `http.HTTPStatus` 의 값을 f-string 으로 찍는 예제가 다른 주제에 있으면 같은 어긋남이 있다.
+- 원본의 `# 출력:` 주석에 적힌 열거형의 꼴은 f-string 의 출력이 아니다 — `IntEnum` 은 3.10 에서도 3.12 에서도 f-string 에서 숫자로 찍힌다. 3.11 에서 바뀐 것은 `str()`(과 그것을 쓰는 `print`)이 이름 대신 값을 내는 것이다. `ssl` · `socket` · `signal` · `http.HTTPStatus` 의 값을 f-string 으로 찍는 예제가 다른 주제에 있으면 같은 어긋남이 있다.
 - 시스템 파이썬이 우분투의 것이라 `ssl` 의 기본값이 파이썬 문서와 다르게 보인다(`--with-ssl-default-suites=openssl` 빌드) — 문서의 말과 돌린 값이 다르면 빌드 인자(`sysconfig.get_config_var('CONFIG_ARGS')`)부터 본다.
 - `cryptography` 는 51.0.0 에서 Fernet 구현이 Rust 로 옮겨졌다 — 저장소의 `fernet.py` 에는 코드가 없고 `src/rust/src/fernet.rs` 를 읽어야 한다. 시스템에 깔린 41.0.7 과 지금 판의 동작이 같은지는 둘 다 돌려 본다.
 - 깨진 글자(U+FFFD)가 `origin/main` 의 글에 들어 있을 수 있다 — 주제를 열기 전에 `grep -rn $'\xef\xbf\xbd'` 로 한 번 본다(이 묶음에서는 08 의 한 줄).

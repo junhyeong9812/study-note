@@ -275,7 +275,7 @@ HTTPS 요청 절에서는 찍히는 이름까지 같다 — 없는 호스트 이
 왜 의심스러운가 → 코드는 「=== 인증서 정보 확인 ===」을 찍는데 주석은 「=== 인증서 정보 ===」이고, 「주체:」 뒤 공백 수도 다르다.
 또 `ctx.protocol` 을 f-string 에 넣으면 `format()` 꼴이 쓰이는데 주석의 `<_SSLMethod.PROTOCOL_TLS_CLIENT: 16>` 은 `repr()` 꼴이다.
 Python 3.12.3 에서 돌리면 세 줄은 `프로토콜: 16` · `검증 모드: 2` · `최소 TLS 버전: -2` 로 **숫자**가 찍힌다 — 주석의 `VerifyMode.CERT_REQUIRED` 가 아니다.
-세 값이 모두 `IntEnum` 이고, 3.11 부터 `IntEnum` 같은 열거형은 `str()` · `format()` · f-string 에서 이름이 아니라 값을 내기 때문이다(3.11 의 바뀐 점 문서). 이름을 보려면 `{ctx.verify_mode!r}` 나 `ctx.verify_mode.name` 을 쓴다.
+세 값이 모두 `IntEnum` 이고, `IntEnum` 은 `format()` · f-string 에서 이름이 아니라 값을 내기 때문이다. 3.11 에서 바뀐 것은 `str()` 이다 — 3.10 의 `str(ctx.verify_mode)` 는 `VerifyMode.CERT_REQUIRED` 이고 3.11 부터는 `2` 다. f-string 은 3.10.16 에서도 `16` · `2` 를 냈다(`enum` 문서 · 돌려 확인). 이름을 보려면 `{ctx.verify_mode!r}` 나 `ctx.verify_mode.name` 을 쓴다.
 주석은 대략의 모습으로만 읽는다.
 
 ### 8. 다른 라이브러리는 각자의 기본값을 갖는다
@@ -290,7 +290,7 @@ HTTPS 를 쓰는 사이트라면 HSTS 를 적용해 브라우저가 HTTPS 만 �
 |---|---|
 | `create_default_context()` 는 `CERT_REQUIRED` · `check_hostname=True` 로 시작한다 | 파이썬 표준 라이브러리 `ssl` 모듈의 문서화된 동작 (언어 문법이 아니라 라이브러리) |
 | 기본 컨텍스트의 최소 TLS 버전은 「보통 1.2 이상」 | 파이썬의 빌드 설정 — 3.10 부터 기본 빌드는 TLS 1.2 로 못 박고, OpenSSL 기본값을 쓰게 빌드한 것은 OpenSSL 설정에 맡긴다(「동작 방식 (1)」) |
-| `ctx.protocol` · `verify_mode` 가 찍히는 글자 꼴 | 파이썬 버전의 열거형 출력 방식 — 3.11 부터 `IntEnum` 은 f-string 에서 값(숫자)을 낸다. 3.12.3 에서 `16` · `2` 로 찍혔다 |
+| `ctx.protocol` · `verify_mode` 가 찍히는 글자 꼴 | 파이썬 `enum` 모듈의 출력 방식 — `IntEnum` 은 f-string 에서 값(숫자)을 낸다. 3.10.16 과 3.12.3 에서 모두 `16` · `2` 로 찍혔다. `str()` 의 꼴은 3.11 에서 이름에서 값으로 바뀌었다 |
 | `ssl.OPENSSL_VERSION` · `get_default_verify_paths()` 의 값 | 설치된 OpenSSL 과 운영체제 |
 | `version()` · `cipher()` 의 값 | 클라이언트와 서버가 그때그때 협상한 결과 |
 | `requests` 는 기본적으로 인증서를 검증한다 | `requests` 라이브러리 (표준 라이브러리 아님) |

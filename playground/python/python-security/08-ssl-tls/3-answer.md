@@ -9,7 +9,7 @@
 
 **결과** (Python 3.12.3 으로 돌려 확인했다)
 첫 줄에는 `CERT_REQUIRED` 를 뜻하는 값이, 둘째 줄에는 `True` 가 담긴다.
-3.12.3 에서 찍히는 글자는 `검증 모드: 2` 와 `호스트명 검증: True` 다 — `CERT_REQUIRED` 는 값이 2 인 `IntEnum` 이고, 3.11 부터 `IntEnum` 은 f-string 에서 이름이 아니라 값을 낸다. `{ctx.verify_mode!r}` 로 찍으면 `<VerifyMode.CERT_REQUIRED: 2>` 다.
+3.12.3 에서 찍히는 글자는 `검증 모드: 2` 와 `호스트명 검증: True` 다 — `CERT_REQUIRED` 는 값이 2 인 `IntEnum` 이고, `IntEnum` 은 f-string 에서 이름이 아니라 값을 낸다. `{ctx.verify_mode!r}` 로 찍으면 `<VerifyMode.CERT_REQUIRED: 2>` 다.
 
 **왜 그런가**
 `create_default_context()` 는 안전한 기본값 묶음으로, 인증서를 꼭 받아 검증하고 이름 대조도 켠 채로 시작한다.
