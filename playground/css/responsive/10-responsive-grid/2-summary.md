@@ -239,5 +239,5 @@ auto-fit  : [  1  ][  2  ][  3  ]     ← 빈 자리가 0 이 되어 셋이 나�
 ## 더 들어가면
 
 - `repeat(auto-fill, 1fr)` 이나 `repeat(auto-fill, auto)` 처럼 최소와 최대 어느 쪽에도 정해진 길이가 없으면 반복 횟수를 셀 수 없어 선언이 무효가 된다 — 자동 반복의 트랙은 최소나 최대 가운데 한쪽이 길이(또는 퍼센트)여야 한다.
-- 한 `grid-template-columns` 안에 `auto-fill`/`auto-fit` 반복은 하나만 쓸 수 있다. 그 곁에 함께 적는 트랙도 길이가 정해진 것이어야 해서 `1fr repeat(auto-fill, 100px)` 은 무효다.
+- 한 `grid-template-columns` 안에 `auto-fill`/`auto-fit` 반복은 하나만 쓸 수 있다. 그 곁에 함께 적는 트랙도 최소나 최대 가운데 한쪽이 정해진 길이여야 해서, `1fr repeat(auto-fill, 100px)` 은 무효이고 `minmax(100px, 1fr) repeat(auto-fill, 100px)` 은 유효하다.
 - 열 개수 말고 다른 스타일도 상자 크기에 따라 바꾸려면 「컨테이너 쿼리」(`@container`)를 쓴다(Chrome 105 · Firefox 110 · Safari 16 부터).
