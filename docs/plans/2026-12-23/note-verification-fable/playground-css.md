@@ -1410,3 +1410,137 @@
 - **`clamp()` · `vw` · 미디어 쿼리의 글은 창 폭을 바꿔 가며 계산값을 재면 한꺼번에 대조된다** — 경계의 바로 아래 · 위 1px 를 함께 잰다.
 - **모바일의 동작은 Chrome 의 모바일 흉내로 잴 수 있다**(메타 태그가 없을 때의 980px · `width=` 값) — 데스크톱 창은 viewport 메타 태그를 따르지 않으므로 흉내를 켜지 않으면 아무것도 달라지지 않는다.
 - **프레임워크의 기본값은 판에 따라 꼴이 바뀐다** — Tailwind 4 는 브레이크포인트를 `rem` 과 범위 표기(`width >= 48rem`)로 적는다. responsive 의 남은 주제에도 Tailwind 를 든 줄이 있으면 같은 문서로 대조한다.
+
+## 묶음 12 (responsive 10 · 11 · 12 · 13 · 14) — 기준 `2f2963844`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 450 · sync 테스트 35 · 생성 문서 `--check` 통과.
+
+글의 예제는 "실행하지 않음"이라 밝힌 것이라 글의 실행 기록(「예상」 머리의 "실행하지 않음" · 「실행 검증」 표)은 손대지 않았다. 고친 문장과 질문의 답을 확인하려고 작은 페이지와 정답 코드를 Chrome 159 에서 열어 쟀다 — 요소의 크기(`getBoundingClientRect`) · 계산값 · `CSS.supports` · 접근성 트리. 아래 표의 "Chrome 159 에서 잰 값"이 그것이다. 모바일의 주소창은 Chrome 의 모바일 흉내에 없어(흉내에서 `100vh` · `100svh` · `100dvh` 가 모두 같다) 13 의 주소창 동작은 재지 못하고 명세의 글로 대조했다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+다섯 주제에 공통인 출처: CSS Grid 2 <https://drafts.csswg.org/css-grid-2/> · CSS Flexbox 1 <https://drafts.csswg.org/css-flexbox-1/> · CSS Box Sizing 4 <https://drafts.csswg.org/css-sizing-4/> · CSS Values and Units 4 <https://drafts.csswg.org/css-values-4/> · MDN 호환 자료 `mdn/browser-compat-data`.
+
+### responsive/10-responsive-grid
+
+본 것: `2-summary.md` 243줄 · `1-question.md` 131줄 · `3-answer.md` 249줄(623줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:164 · 200, `3-answer.md`:59 | 사실 | "반복 횟수는 각 열을 최소값으로 쳐서 센다" · "CSS Grid 명세(원본에 근거 없음 — 추론)" → 최대값이 `1fr` 일 때의 규칙임을 적고 명세의 규칙을 옮김 | Grid 2 「Repeat-to-fill」 "the number of repetitions is the largest possible positive integer that does not cause the grid to overflow the content box of its grid container taking gap into account; if any number of repetitions would overflow, then 1 repetition." · "each track is treated as its max track sizing function if that is definite or else its min track sizing function if that is definite." · Chrome 159 에서 잰 값(400px · `gap` 8px — `minmax(80px, 1fr)` 4열, `minmax(80px, 200px)` 1열(200px), `minmax(80px, 120px)` 3열. 431px 는 4열, 432px 는 5열) | 고침 |
+| `2-summary.md`:109 | 사실 | 데모의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | Chrome 159 에서 잰 값(안쪽 너비 984px · 아이템 둘 — `auto-fill` 은 열 11개에 82.17px 쯤, `auto-fit` 은 488px 둘과 0px 아홉) | 고침 |
+| `2-summary.md`:201 | 사실 | `min()` 의 브라우저 범위 "원본에 없음 (확인 필요)" → 지원 판 | 호환 자료 `css/types/min.json`(Chrome 79 · Firefox 75 · Safari 11.1) · Chrome 159 `CSS.supports('grid-template-columns', 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))')` 참 | 고침 |
+| `2-summary.md`:241 | 사실 | `repeat(auto-fill, 1fr)` 가 무효 "라고 알려져 있다 (확인 필요)" → 문법의 규칙으로 적음(`auto` 만 적은 것도 무효) | Grid 2 `<auto-repeat> = repeat( [ auto-fill \| auto-fit ] , [ <line-names>? <fixed-size> ]+ <line-names>? )` · `<fixed-size> = <fixed-breadth> \| minmax( <fixed-breadth> , <track-breadth> ) \| minmax( <inflexible-breadth> , <fixed-breadth> )` · Chrome 159 `CSS.supports`(`repeat(auto-fill, 1fr)` · `repeat(auto-fill, auto)` · `repeat(auto-fill, minmax(1fr, 2fr))` 거짓, `minmax(auto, 100px)` · `minmax(100px, auto)` 참) | 고침 |
+| `2-summary.md`:242 | 사실 | 자동 반복은 하나만 "알려져 있다 (확인 필요)" → 확인 표시를 떼고 곁의 트랙도 길이가 정해져야 함을 덧붙임 | Grid 2 `<auto-track-list> = [ <line-names>? [ <fixed-size> \| <fixed-repeat> ] ]* <line-names>? <auto-repeat> [ <line-names>? [ <fixed-size> \| <fixed-repeat> ] ]* <line-names>?` · Chrome 159 `CSS.supports`(자동 반복 둘 거짓 · `1fr repeat(auto-fill, 100px)` 거짓 · `200px repeat(auto-fill, 100px) 50px` 참) | 고침 |
+| `2-summary.md`:243 | 이해 | "컨테이너 너비 대신 컨테이너 쿼리로"(이 방식도 컨테이너 너비를 본다 — 무엇의 대신인지 맞지 않음) → "열 개수 말고 다른 스타일도 상자 크기에 따라 바꾸려면" · 지원 판 | 호환 자료 `css/at-rules/container.json`(Chrome 105 · Firefox 110 · Safari 16) | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 질문 1(4열 · 94px) · 2(128px · 계산값 `128px 128px 128px 0px`) · 3(둘 다 94px 4열 세 줄) · 6(80px 열이 60px 상자를 20px 넘침 · `min(80px, 100%)` 는 60px) · 접힌 트랙의 틈(Grid 2 "A collapsed grid track is treated as having a fixed track sizing function of 0px, and the gutters on either side of it … collapse.") · 빈 트랙의 뜻("An empty track is one with no in-flow grid items placed into or spanning across it.") · 질문 4 · 5 · 7 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### responsive/11-responsive-flexbox
+
+본 것: `2-summary.md` 313줄 · `1-question.md` 170줄 · `3-answer.md` 283줄(766줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:64 | 사실 | 줄에 담는 기준이 basis 인 조건 "(`min-width` · `max-width` 가 없을 때)" → `padding` 이 없고 내용이 basis 보다 좁을 때까지 넣음 | Flexbox 1 「9.3 Main Size Determination」 "collect consecutive items one by one until the first time that the next collected item would not fit into the flex container’s inner main size … For this step, the size of a flex item is its outer hypothetical main size." · Chrome 159 에서 잰 값(아래 두 줄) | 고침 |
+| `2-summary.md`:309 | 사실 | `padding` 이 basis 밖에 더해진다는 줄의 (확인 필요) → 잰 값 | Flexbox 1 "flex-basis determines the size of the content box, unless otherwise specified such as by box-sizing" · Chrome 159 에서 잰 값(`padding: 16px` 인 150px · 250px 아이템 — 컨테이너 472px 에서 한 줄(182 · 282px), 471px 에서 두 줄. `box-sizing: border-box` 면 408px 에서 한 줄) | 고침 |
+| `2-summary.md`:310 | 사실 | 자동 최소 크기의 (확인 필요) → 잰 값 · 줄을 나눌 때도 쓰임을 덧붙임 | Flexbox 1 「4.5 Automatic Minimum Size of Flex Items」 "the used value of a main axis automatic minimum size on a flex item whose computed overflow value is non-scrollable is its content-based minimum size" · Chrome 159 에서 잰 값(120px 컨테이너 · 272px 한 단어 — 아이템 272px, `min-width: 0` 이면 120px. 300px 컨테이너에 그 아이템과 basis 100px 아이템을 넣으면 두 줄) | 고침 |
+| `2-summary.md`:311 | 사실 | `flex: 1` 의 basis 가 `0%` "(확인 필요)" → 명세의 값과 Chrome 의 계산값을 가름 · 비율이 그대로인 조건 | Flexbox 1 "When omitted from the flex shorthand, its specified value is 0." · Chrome 159 에서 잰 값(계산값 `1 1 0%`. 600px 에서 `flex: 1` · `flex: 2` 는 200 · 400px, 첫 아이템에 좌우 `padding` 30px 를 주면 240 · 360px) | 고침 |
+| `2-summary.md`:265 | 사실 | flex 의 `gap` "지원 시점이 달랐다 (확인 필요)" → 지원 판 | 호환 자료 `css/properties/gap.json` 의 `flex_context`(Chrome 84 · Firefox 63 · Safari 14.1) | 고침 |
+| `2-summary.md`:266 | 사실 | 소수 너비의 반올림 "(확인 필요)" → 잰 값 | Chrome 159 에서 잰 값(330px 의 카드 셋 — 104.65625 · 104.671875 · 104.671875px) | 고침 |
+| `2-summary.md`:182 | 사실 | 데모의 "창이 약 408px 보다 좁으면 … (렌더 실측 아님)" → 기준은 창이 아니라 컨테이너 · 잰 값 | Chrome 159 에서 잰 값(컨테이너 408px 한 줄 150 · 250px, 407px 두 줄 407px 씩) | 고침 |
+| `2-summary.md`:194 | 사실 | 카드 데모의 "(렌더 실측 아님)" → 잰 값 | Chrome 159 에서 잰 값(330px — 104.67px 쯤 셋 · 330px 하나) | 고침 |
+| `2-summary.md`:312 | 사실 | 외톨이를 피하려면 Grid "쓰는 경우가 많다 (확인 필요)" → 그리드에서는 마지막 줄도 같은 열 너비임을 적음 | Chrome 159 에서 잰 값(responsive 10 의 질문 3 — 아이템 10개의 마지막 줄 둘도 94px) | 고침 |
+| `2-summary.md`:313 | 사실 | `align-content` 의 (확인 필요) → 확인 표시를 떼고 한 줄 컨테이너에서는 효과가 없음을 덧붙임 | CSS Box Alignment 3 <https://drafts.csswg.org/css-align-3/> 「5.1.3 Flex Containers」 "For align-content, the flex lines. Note, this only has an effect on multi-line flex containers." · Chrome 159 에서 잰 값(높이 200px · `align-content: center` — `nowrap` 은 아이템이 맨 위, `wrap` 은 90px 아래) | 고침 |
+| `2-summary.md`:42 ~ 66 | 구조(제안) | 「동작 방식 (1)」에 "원본 데모의 아이템은 `padding: 16px` 라 경계가 408px 이 아니라 472px 이다"를 한 줄 넣는 안(질문은 "padding 없음"이라 밝혔지만 정리 글의 수는 모두 `padding` 없는 값이고, 정답 코드를 열어 재면 다르다) | 둘째 줄과 같음 | 제안 |
+
+문장 다듬기: 1줄 — `2-summary.md`:46 "줄이도록 하지 않고 다음 줄로" → "아이템을 줄이지 않고 다음 줄로".
+
+맞다고 확인한 것(고치지 않음): 질문 1(214 · 378px) · 2(두 줄 380px 씩) · 3(셋과 하나 · 330px) · 5(200px 컨테이너의 `flex: 2 1 250px` 는 200px, `flex-shrink: 0` 이나 `min-width: 250px` 면 250px 로 넘침) · 6(`nowrap` 380px — 139.5 · 232.5px) · `flex-grow: 0` 이면 넷 다 100px · `margin-right` 로 띄우면 316px 에 셋이 들어가지 않음(`gap` 은 들어감) · `flex: 1 1 0` 과 `2 1 0` 은 200 · 400px · 질문 4 · 7 · 8 의 답.
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### responsive/12-responsive--aspect-ratio
+
+본 것: `2-summary.md` 249줄 · `1-question.md` 136줄 · `3-answer.md` 264줄(649줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:94 ~ 96 · 162 ~ 163 · 193, `3-answer.md`:70 | 사실 | "제약이 높이를 자르면 폭은 그대로라 비율이 깨진다"를 모든 박스의 일처럼 적음 → 폭을 직접 정한 박스의 일이고, 폭이 `auto` 면 상한이 폭으로 옮겨져 비율이 지켜짐을 적음 | Box Sizing 4 「4.4 Min/Max Size Transfers」 "any definite maximum size is converted and transferred from the origin to destination. … Note: Thus, any definite sizes are completely unaffected by a transferred constraint" · Chrome 159 에서 잰 값(16 / 9 · `max-height: 150px` — `width: 400px` 400 × 150, `width: 100%` 600 × 150, `flex: 1` 800 × 150, 폭 `auto` 인 블록 266.66 × 150(부모 600px), 그리드 칸 266.66 × 150(칸 400px). `min-height: 400px` 에 폭 `auto` 면 711.11 × 400(부모 600px)) | 고침 |
+| `2-summary.md`:135 · 143 · 250 | 사실 | 데모의 "같은 폭의 두 칸 … (렌더 실측 아님)" — 적힌 코드로는 왼쪽 박스가 273.77 × 153.98px 로 늘어나 열을 넓힌다 → 예의 `.wrap` 에 `align-items: start` 를 넣고 잰 값을 적음 · 「더 들어가면」에 그 동작을 한 줄 | Chrome 159 에서 잰 값(320px · `1fr 1fr` · 16 / 9 와 1 — 고치기 전 273.77 × 153.98 과 154 × 154(계산값 `273.766px 154px`), `align-items: start` · `minmax(0, 1fr)` · `repeat(auto-fit, minmax(120px, 1fr))` · `overflow: hidden` 에서는 154 × 86.63 과 154 × 154). 원본 예제는 `minmax(120px, 1fr)` 과 `overflow: hidden` 이라 늘어나지 않는다 | 고침 |
+| `2-summary.md`:195 | 사실 | 지원 "구체 버전은 (확인 필요)" → 지원 판 | 호환 자료 `css/properties/aspect-ratio.json`(Chrome 88 · Firefox 89 · Safari 15) | 고침 |
+| `2-summary.md`:245 | 사실 | 내용이 크면 늘어난다 "(확인 필요)" → 규칙과 잰 값 · 원본 예제는 `overflow: hidden` 이라 해당 없음 | Box Sizing 4 「4.3 Automatic Content-based Minimum Sizes」 "the automatic minimum size in the ratio-dependent axis of a box with a preferred aspect ratio that is neither a replaced element, nor a scroll container in that axis, is its min-content size capped by its maximum size." · Chrome 159 에서 잰 값(100 × 250 · `overflow: hidden` 100 × 100 · `min-height: 0` 100 × 100) | 고침 |
+| `2-summary.md`:246 | 사실 | `auto 16 / 9` 의 (확인 필요) → 잰 값 | Box Sizing 4 "the preferred aspect ratio is the specified ratio of width / height unless it is a replaced element with a natural aspect ratio, in which case that aspect ratio is used instead." · Chrome 159 에서 잰 값(2:1 그림 · 폭 100px — `auto 16 / 9` 100 × 50, `16 / 9` 100 × 56.25) | 고침 |
+| `2-summary.md`:247 | 사실 | `img` 의 `width` · `height` 속성 "알려져 있다 (확인 필요)" → HTML 표준의 규칙 | HTML 표준 「15.4.3 Attributes for embedded content and images」 "the user agent is expected to use the parsed dimensions as a presentational hint for the 'aspect-ratio' property of the form auto w / h." · Chrome 159(계산값 `auto 400 / 300`, 그림이 없어도 폭 100px 에 높이 75px) | 고침 |
+| `2-summary.md`:248 | 사실 | 소수 px 의 반올림 "(확인 필요)" → Chrome 의 잰 값(다른 엔진은 재지 않았다고 적음) | Chrome 159 에서 잰 값(폭 100px — `7 / 3` 42.84375px, `3` 33.328125px) | 고침 |
+| `3-answer.md`:44 | 사실 | 퍼센트 패딩이 폭 기준 "(원본에 근거 없음 — 추론)" → 명세의 규칙 | CSS Box 4 <https://drafts.csswg.org/css-box-4/> `padding` "Percentages: refer to logical width of containing block" · Chrome 159 에서 잰 값(부모 320px — `padding-top: 56.25%` 180px, `75%` 240px. 자기 폭이 160px 여도 180px) | 고침 |
+| `3-answer.md`:51 | 사실 | 둘 다 정하면 비율이 영향 없음 "(원본에 근거 없음 — 추론)" → 잰 값 | Chrome 159 에서 잰 값(`width: 300px; height: 100px; aspect-ratio: 1` — 300 × 100) | 고침 |
+| `3-answer.md`:71 · 256 | 사실 | "(원본에 근거 없음 — 추론)" · "(렌더 실측 아님)" → 잰 값 | Chrome 159 에서 잰 값(`width: 400px; max-width: 200px` 16 / 9 — 200 × 112.5. 정답 코드 — 창 300 · 420 · 700 · 1000px 에서 네 박스의 폭 ÷ 높이 1.778 · 1.333 · 1 · 2.33) | 고침 |
+| `2-summary.md`:158 | 구조(제안) | 「어디서 틀리나 1」의 제목 "`max-height` · `min-height` 같은 제약을 함께 걸면 비율이 깨진다"를 "폭을 정한 박스에 … 걸면"으로 좁히는 안(본문은 고쳤고 제목은 그대로 두었다) | 첫 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 질문 1(180px) · 2(400 × 150 — 질문의 박스는 `width: 400px` 를 직접 정했다) · 3(높이만 정한 블록 `div` 의 폭 120px) · `aspect-ratio: 16:9` 는 버려짐(계산값 `auto`) · 숫자 하나는 `1 / 1`(Values 4 "The second <number> is optional, defaulting to 1.") · 안쪽 `height: 100%` 가 비율이 정한 높이를 따름(180px) · 질문 4 ~ 8 의 답.
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0(`1fr` 열에서 낮은 비율 박스가 늘어나는 것은 Chrome 159 에서만 쟀다 — 글에도 Chrome 의 값이라고 적었다).
+
+### responsive/13-viewport-units-fullscreen
+
+본 것: `2-summary.md` 268줄 · `1-question.md` 168줄 · `3-answer.md` 384줄(820줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:209, `3-answer.md`:75 | 사실 | "뱃지는 … 폰 모형 아래쪽에서 `overflow: hidden` 으로 잘린다" → 잘리는 것은 콘텐츠 상자의 아래 20px 이고 뱃지는 다 보인다 | Chrome 159 에서 잰 값(정답 코드 — 보이는 영역 32 ~ 172px, 콘텐츠 32 ~ 192px, 뱃지 106.5 ~ 140.5px, 주소창 모형 11 ~ 32px) | 고침 |
+| `2-summary.md`:217 · 263 | 사실 | `100vh` 가 주소창을 빼지 않는 것이 "브라우저 구현 … 다를 수 있다 (확인 필요)" · "`100lvh` 와 같다고 알려져 있다 (확인 필요)" → 명세가 `vh` 를 큰 뷰포트 기준으로 정함 | Values 4 「6.1.2.1」 "The large viewport-percentage units (lv*) and default viewport-percentage units (v*) are defined with respect to the large viewport size: the viewport sized assuming any UA interfaces that are dynamically expanded and retracted to be retracted." · Chrome 159 에서 잰 값(높이 700px 창 — `100vh` · `100svh` · `100lvh` · `100dvh` 모두 700px) | 고침 |
+| `2-summary.md`:218 · 230 | 사실 | 세 기준 "(확인 필요)" · `svh` 가 넘치지 않음 "정의에서 추론" → 명세의 글 | Values 4 "The small viewport-percentage units (sv*) are defined with respect to the small viewport size: … to be expanded." · "An element that is sized as height: 100svh, for example, will fill the screen perfectly, without any of its content being obscured, when all the dynamic UI elements of the UA are shown." · "The dynamic viewport-percentage units (dv*) are defined with respect to the dynamic viewport size" | 고침 |
+| `2-summary.md`:221 | 사실 | 구형 브라우저의 범위 "원본에 없다 (확인 필요)" → 지원 판 | 호환 자료 `css/types/length.json` 의 `viewport_percentage_units_dynamic` · `_small` · `_large`(Chrome 108 · Firefox 101 · Safari 15.4) | 고침 |
+| `2-summary.md`:264 | 사실 | `dvh` 의 흔들림 "(확인 필요)" → 명세의 글 | Values 4 "The sizes of the dynamic viewport-percentage units are not stable even while the viewport itself is unchanged. Using these units can cause content to resize e.g. while the user scrolls the page. Depending on usage, this can be disturbing to the user and/or costly in terms of performance." | 고침 |
+| `2-summary.md`:265 | 사실 | 화면 키보드 "브라우저마다 다를 수 있다 (확인 필요)" → 기본은 값을 바꾸지 않고 메타 태그의 값으로 바꿀 수 있음 | Values 4 "UAs may have some dynamically-shown interfaces that intentionally overlay content and do not cause any shifts in layout — and therefore have no effect on any of the viewport-percentage lengths. (Typically on-screen keyboards will fit into this category.)" · CSS Viewport 1 「3.4 interactive-widget」 "resizes-content — Interactive UI widgets MUST resize the initial viewport by the interactive widget." · "If no value, or an invalid value, is set for interactive-widget, the behavior implied by resizes-visual is used as the default." | 고침 |
+| `2-summary.md`:266 | 사실 | `@supports` 의 (확인 필요) → 잰 값 | Chrome 159 `CSS.supports('height', '100dvh')` 참 | 고침 |
+| `2-summary.md`:268 | 사실 | `svmin` · `dvmax` 의 (확인 필요) → 여섯 단위마다 세 짝이 있음 | Values 4 「6.1.2.2」의 단위 목록(`svw` `lvw` `dvw` · `svh` … · `svi` · `svb` · `svmin` · `svmax` …) · Chrome 159 `CSS.supports`(`1svmin` · `1dvmax` · `1dvi` · `1lvb` 참) | 고침 |
+| `2-summary.md`:210 ~ 211, `3-answer.md`:376 | 사실 | 되풀이 규칙 · 쓸모없는 `position: relative` 의 "(원본에 근거 없음 — 추론)" → 잰 값 | Chrome 159 에서 잰 값(두 선언을 지워도 폰 모형 · 보이는 영역 · 콘텐츠 · 뱃지의 자리와 크기가 같다. `.vu-viewport` 아래에 `position` 이 `static` 이 아닌 요소는 0개) | 고침 |
+| `2-summary.md`:71 ~ 88 | 구조(제안) | 「동작 방식 (2)」에 "`vh` 는 `lvh` 와 같은 기준이다"를 한 줄 넣는 안(지금은 「구현 세부사항 대 언어 보장」과 「더 들어가면」에만 있다 — 질문 3 · 4 를 잇는 다리가 된다) | 둘째 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 질문 1(나중 선언 — Chrome 159 에서 `height: 100dvh; height: 100vh` 의 `style.height` 는 `100vh`) · 2(모르는 단위의 선언은 버려짐 — `height: 100vh; height: 100xyz` 는 `100vh` 로 남고, `height: 100xyz` 만 적으면 높이가 지정되지 않은 것과 같다) · 3(Chrome 의 글 「The large, small, and dynamic viewport units」 "When the dynamic toolbars are retracted, the dynamic viewport is equal to the size of the large viewport.") · 캐스케이드의 차례(CSS Cascading 5 "The last declaration in document order wins.") · 질문 4 ~ 8 의 답.
+
+갈래별 수: 사실 9 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(새 단위 전에 JS 로 `window.innerHeight` 를 읽어 `--vh` 에 넣는 우회법을 "많이 썼다"는 줄 — 1차 출처를 찾지 못해 (확인 필요)를 그대로 두었다. 모바일 주소창이 있는 기기에서의 값도 재지 못했다).
+
+### responsive/14-responsive-table
+
+본 것: `2-summary.md` 365줄 · `1-question.md` 185줄 · `3-answer.md` 431줄(981줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:101 ~ 102 · 117 · 224 ~ 230 | 사실 | 힌트 층을 스크롤 래퍼 자신에 붙인 예(`.table-wrap { overflow-x: auto; position: relative; }` · `.table-wrap::after`) — 층이 내용과 함께 밀린다 → 스크롤하지 않는 바깥 상자(`.table-hint`)에 붙이는 꼴로 고치고 까닭을 한 줄 | Chrome 159 에서 잰 값(260px 래퍼 · 400px 표 — 래퍼에 붙인 층은 처음 236 ~ 260px, 100px 민 뒤 136 ~ 160px. 바깥 상자에 붙인 층은 민 뒤에도 236 ~ 260px) | 고침 |
+| `2-summary.md`:212 ~ 213 | 사실 | "한쪽만 숨기면 남은 쪽이 칸 하나를 덜 갖게 되어 헤더와 값이 한 칸씩 어긋난다"(덜 갖는 쪽이 뒤바뀌었고, 마지막 열이면 어긋나지 않는다) → 가운데 열과 마지막 열을 가름 | Chrome 159 에서 잰 값(다섯 열 — 다섯째 `th` 만 숨기면 앞 네 열의 헤더와 값은 왼쪽 자리가 같고(0 · 52 · 104 · 142px) 이메일 값만 헤더 없이 남는다. 셋째 `th` 만 숨기면 「입사일」 헤더가 「개발」 위(104px)로 온다) | 고침 |
+| `3-answer.md`:58 ~ 59 | 질문정답 | 질문 6 은 "다섯째 열"(이 표의 마지막 열)을 묻는데 정답은 "숨긴 열 뒤쪽의 값은 엉뚱한 헤더 아래에 놓이거나"로 가운데 열의 일을 답함 → 이 표에서 일어나는 일(앞 네 열은 맞고 이메일 값이 헤더 없이 남음)과 가운데 열일 때를 가름 | 둘째 줄과 같음 | 고침 |
+| `2-summary.md`:278 | 사실 | 「테이블에 `overflow-x` 를 준다」에 까닭이 없음 → 테이블의 `overflow: auto` 는 무시됨을 한 줄 | CSS Tables 3 <https://drafts.csswg.org/css-tables-3/> "The overflow property on the table-root and table-wrapper box, when its value is not either visible, clip or hidden, is ignored and treated as if its value was visible." · Chrome 159 에서 잰 값(`overflow-x: auto` 를 준 `table` 의 계산값 `visible`) | 고침 |
+| `2-summary.md`:312 | 사실 | 스크롤바가 늘 보이는지 "(확인 필요)" → 명세가 브라우저의 몫으로 둠 · 겹쳐 그리는 스크롤바의 풀이 | CSS Overflow 3 <https://drafts.csswg.org/css-overflow-3/> "Scrollbars which by default are placed over the content box and do not cause scrollbar gutters to be created are called overlay scrollbars. … Their appearance and size may vary based on whether and how the user is interacting with them." · "Whether classic scrollbars or overlay scrollbars are used … is UA defined." | 고침 |
+| `2-summary.md`:313 | 낡음 | `-webkit-overflow-scrolling` "최신 iOS 에서는 … 효과가 없다는 말이 있다 (확인 필요)" → iOS 13 의 Safari 부터 | Apple 「Safari 13 Release Notes」 "Added support for one-finger accelerated scrolling to all frames and overflow:scroll elements eliminating the need to set -webkit-overflow-scrolling: touch." | 고침 |
+| `2-summary.md`:315 | 사실 | `attr()` 의 빈 문자열 "(확인 필요)" → 명세의 규칙 | Values 5 <https://drafts.csswg.org/css-values-5/> "If the <attr-type> argument is omitted, the fallback defaults to the empty string if omitted" · Chrome 159 에서 잰 값(`data-label` 이 없는 `td` 의 `::before` 계산값 `""`) | 고침 |
+| `2-summary.md`:361 | 사실 | `display: block` 과 표의 의미 "(확인 필요)" → Chrome 의 잰 값을 덧붙임(다른 브라우저는 재지 못해 확인 표시를 남김) | Chrome 159 의 접근성 트리(`table, thead, tbody, th, td, tr { display: block }` 뒤에도 table · rowgroup · row · columnheader · cell) | 고침 |
+| `2-summary.md`:362 | 사실 | 「시각적 숨김」의 (확인 필요) → 잰 값 | Chrome 159 의 접근성 트리(`thead { display: none }` 이면 columnheader 가 없고, 1px 상자로 자르면 columnheader 「이름」 · 「직급」이 남는다) | 고침 |
+| `2-summary.md`:363 | 사실 | `background-attachment: local` 의 (확인 필요) → 값의 뜻을 덧붙이고 확인 표시를 뗌 | CSS Backgrounds 3 <https://drafts.csswg.org/css-backgrounds-3/> "this property specifies whether they are fixed with regard to the viewport (fixed) or scroll along with the box (scroll) or its contents (local)." | 고침 |
+| `2-summary.md`:364 · 365 | 사실 | 첫 열 고정 · 컨테이너 쿼리의 (확인 필요) → 잰 값 · 지원 판 | Chrome 159 에서 잰 값(200px 래퍼를 150px 밀어도 `position: sticky; left: 0` 인 첫 칸의 왼쪽은 0px) · 호환 자료 `css/at-rules/container.json` | 고침 |
+| `2-summary.md`:92 | 사실 | 데모의 "(렌더 실측 아님)" → 잰 값 | Chrome 159 에서 잰 값(상자 260px · 표 400px) | 고침 |
+| `3-answer.md`:55 | 구조(제안) | 정답 6 의 제목 "헤더와 값이 한 칸씩 어긋난다"를 "헤더 줄이 한 칸 모자라 이메일 값이 헤더 없이 남는다"로 바꾸는 안(제목은 그대로 두고 본문만 고쳤다) | 둘째 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 질문 1(표 400px · 래퍼 안에서만 넘침 — 문서의 `scrollWidth` 는 그대로) · 2(800px · 넘침 없음) · 3(375px 에서 첫 칸의 `::before` 는 굵은 「이름」, 둘째 칸은 빈 문자열. 1000px 에서는 규칙이 꺼짐) · 8(`th` 가 블록으로 위에서 아래로 쌓임) · 줄어들 수 있는 표는 래퍼에 맞춰 줄바꿈됨(두 열 표가 150px 로) · `pointer-events: none` 이면 층 아래의 링크가 눌림 · 질문 4 · 5 · 7 · 9 의 답.
+
+갈래별 수: 사실 10 · 질문정답 1 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(`display: block` 뒤 표의 의미가 Chrome 밖의 브라우저 · 스크린리더에서 어떻게 되는지).
+
+### 묶음 12 의 합계와 다음 묶음에 알릴 것
+
+다섯 주제 3,839줄. 고침 — 사실 44 · 질문정답 1 · 낡음 1 · 이해 1 · 문장 1. 구조 제안 4. 확인하지 못함 2. 퀴즈 질문의 글은 고치지 않았다.
+
+- **글이 직접 쓴 예(```` ```html demo ```` · "직접 쓴 것이다")는 돌려 본다** — 이 묶음의 큰 고침 둘이 여기서 나왔다. 12 의 `1fr 1fr` 데모는 적힌 대로면 16 / 9 박스가 줄 높이만큼 늘어났고, 14 의 힌트 층은 스크롤 래퍼에 붙어 내용과 함께 밀렸다. 원본 예제(정답 코드)는 둘 다 문제가 없었다.
+- **"늘 ~ 다"로 적힌 규칙은 폭이 `auto` 일 때와 직접 정했을 때를 나눠 잰다** — `aspect-ratio` 와 `max-height` 는 폭이 `auto` 면 비율이 지켜지고 폭이 바뀐다.
+- **질문의 "몇째 열" 같은 자리는 예제의 표에서 세어 본다** — 14 의 질문 6 은 마지막 열이라 정답의 "한 칸씩 어긋난다"가 일어나지 않았다.
+- **모바일 주소창의 동작은 이 PC 에서 잴 수 없다**(Chrome 의 모바일 흉내에는 접히는 주소창이 없다) — 명세의 글로 대조한다. responsive 15(print) 는 `page.emulateMedia({ media: 'print' })` 와 PDF 내보내기로 잴 수 있다.
+- headless Chrome 은 겹쳐 그리는 스크롤바를 써서 스크롤바의 폭이 0 으로 잡힌다 — 스크롤바가 자리를 차지하는 값은 이 설정으로는 재지 못한다.
