@@ -1379,7 +1379,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 > 브라우저라는 **실행 환경의 원리**(렌더링 파이프라인·이벤트 루프·출처 모델·저장소·캐시)에서 출발해 **성능 최적화**(로딩 순서·이미지·폰트·긴 태스크·가상화·재렌더·하이드레이션·성능 예산)와 **프론트엔드 설계**(컴포넌트·상태·Islands·마이크로 프론트엔드)까지 다룬다. 특정 프레임워크(React 등)는 원리의 예시로만 든다. DOM API 118파일 레퍼런스(`languages/web-api`)와 프레임워크 API 레퍼런스는 CS 밖(§19) — 여기서 실습 근거로 링크한다. SOP/CORS 본문은 security/21, HTTP 캐시 본문은 network/34, 전송 압축은 network/39.
 > 뼈대: WHATWG HTML 표준(Event loops 절·Rendering 절), WHATWG Fetch, web.dev "Rendering performance"·Core Web Vitals·learn/performance, W3C Service Workers, patterns.dev.
 
-**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 28 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → (25 · 26 · 27 권장) → 23 → 24
+**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 28 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 30 → 21 → 22 → (25 · 26 · 27 권장) → 23 → 24
 
 ### 16.1 원리
 
@@ -1411,6 +1411,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 18-ui-rerender-and-memoization | 선언형 UI의 재렌더 모델: 상태 변경 → 하위 트리 재렌더 → 재조정(diff). 참조 동일성, memo·useMemo·useCallback, 상태를 어디에 둘지 (React는 예시) | 04, language/06-values-references-passing | 최상위 상태 하나가 바뀌면 수천 개 자식이 재렌더 → 타이핑 지연(INP 악화). 렌더할 때마다 새 객체·함수를 prop으로 넘김 → memo가 무력화된다. memo를 남발하면 비교 비용과 메모리만 늘고 효과가 없다 | 트리 diff 휴리스틱 O(n)(일반 트리 편집 거리는 O(n³)) [?], 얕은 비교, 메모이제이션(algorithm/25-dp-basics) | react.dev "memo" · react.dev "useMemo" | 권장 | 신규 |
 | 19-hydration-cost-and-partial-hydration | 하이드레이션 비용(보이지만 반응하지 않는 구간), 점진·부분 하이드레이션, islands 아키텍처(설계 관점은 22), 서버 컴포넌트 | 10, 09, 16 | SSR로 LCP는 빨라졌는데 하이드레이션 전 클릭이 무시됨(TTI 격차). 페이지 전체를 한 번에 하이드레이션 → 긴 태스크, INP 악화. 직렬화한 초기 상태 JSON이 HTML에 중복 삽입 → 문서 비대 | DOM 트리와 컴포넌트 트리 매칭(트리 순회) | web.dev "Rendering on the Web" · patterns.dev "Islands Architecture" | 권장 | 신규 |
 | 20-performance-budgets-and-regression-gates | 성능 예산(번들 KB·LCP·요청 수), 랩 도구(Lighthouse), CI 회귀 게이트, 측정 노이즈 다루기 | 08, 09, engineering-practice/06-ci-cd-pipelines | 의존성 하나를 추가했는데 번들이 수백 KB 늘어난 것을 아무도 모름. Lighthouse 점수가 실행마다 흔들려 게이트가 오탐 → 결국 꺼 둠 [?] | 임계값 비교, 반복 측정의 중앙값(data-analysis/04-descriptive-statistics) | web.dev "Performance budgets 101" · web.dev "Incorporate performance budgets into your build process" · MDN "Performance budgets" | 권장 | 신규 |
+| 30-frontend-error-tracking-and-source-maps | 사용자 브라우저의 오류를 모으고 읽기 — 오류가 오는 세 길(`error`·`unhandledrejection`·자원 실패), 다른 출처 스크립트의 `Script error.`, 축소한 스택과 소스맵의 형식(`mappings`·VLQ), 맵을 올리고 숨기기(hidden·nosources), 릴리스와 묶기(릴리스 이름·내용 해시·Debug ID), 묶어서 줄여 보내기(읽는 자리: 20 뒤) | 08-web-performance-vitals, 09-js-modules-and-bundling | 대시보드가 `Script error.`로 가득(CDN 스크립트에 `crossorigin`·CORS 헤더 없음). 스택이 `app.min.js:1:…`뿐(맵을 배포 뒤에 올림). 다른 릴리스의 맵으로 되돌려 그럴듯한 틀린 줄. 맵이 웹서버에 공개돼 원본·주석 노출. 되풀이되는 오류 하나가 수집 서버를 덮음 | base64 VLQ와 차이 부호화, 생성 위치의 이진 탐색, 지문 → 보고(해시맵) | WHATWG HTML 표준 "Runtime script errors" · ECMA-426 Source map format · MDN `error`·`unhandledrejection` 이벤트 · webpack "Devtool" · Sentry "Source Maps" 문서 | 권장 | 신규 |
 
 ### 16.3 프론트엔드 설계 (2026-09-28 추가)
 

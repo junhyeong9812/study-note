@@ -64,3 +64,59 @@
 ### 출처 대조
 
 정리 글의 사실 문장과 실험 출력 약 110개(어림)를 출처 열여섯 곳을 새로 받아(모자란 근거 넷은 더 찾아) 대조하고, 실험 전부를 세 번 다시 돌렸다(포트 번호 말고는 같은 출력). 틀렸거나 출처보다 더 말한 열두 곳을 고쳤다. 큰 것은 다음과 같다. 「적용」 2의 코드는 `focus()`가 되돌린 스크롤을 맨 위로 튀게 했다(`preventScroll`을 넣고 돌려 확인). 가운데 버튼은 `click`을 내지 않는다. 포커스가 `body`로 떨어져도 Chrome의 다음 Tab은 문서 처음에서 시작하지 않는다. 표준이 내비게이션으로 보지 않는 것은 `pushState` 쪽이고 fragment 이동은 navigate 알고리즘을 거친다. Vue Router의 메모리 방식에 붙은 "뒤로 · 앞으로가 없다"는 지금 문서에 없어 지웠다. Navigation API의 스크롤 기본값에 "fragment가 없으면 맨 위"를 더했다. `no-store`에 관한 문장은 원문의 맥락(광고)에 맞춰 다시 썼다. 23번에 없는 증상과 19번에 없는 내용을 가리킨 문장을 고쳤다. 남은 약한 곳: 실험은 Chrome 159 하나뿐이고, 스크린리더가 새 제목을 읽는다는 문장은 실험도 직접 단 근거도 없으며, 뒤로 버튼의 동작은 문서로만 확인했다.
+
+## 30-frontend-error-tracking-and-source-maps — 프론트엔드 에러 추적과 소스맵
+
+### 범위
+
+- 브라우저의 오류가 오는 세 길(`error` · `unhandledrejection` · 버블하지 않는 자원 실패)과 삼킨 오류, 다른 출처 스크립트의 `Script error.`(muted errors · `crossorigin`과 CORS 헤더), 축소한 번들의 스택(`Error.prototype.stack`의 비표준 · 브라우저는 `error.stack`을 바꾸지 않음), 소스맵의 형식(ECMA-426의 필드 · `mappings` · base64 VLQ · 번들이 맵을 가리키는 두 방법), 맵을 올리고 숨기기(공개 · 숨김 · 내용 없음 · 접근 제한), 릴리스와 묶기(릴리스 이름 · 내용 해시 · Debug ID · 올리는 순서 · 보존), 묶어서 줄여 보내기(지문 · 상한 · 샘플링 · 거르기 · 개인정보).
+- 장애 여섯: `Script error.`로 가득한 대시보드 · 맵이 붙지 않는 스택 · 다른 릴리스의 맵으로 되돌린 틀린 줄 · 공개된 소스맵 · 되풀이되는 오류의 폭주 · 사용자는 봤는데 수집되지 않은 오류.
+- 파일: 정리 글(450줄) · 질문 10 · 정답 10 · 단계 학습(절 8 · 통합 1) · `metadata.md`.
+- 읽는 자리: 20(performance-budgets-and-regression-gates) 뒤. 커리큘럼 정본 16.2 표의 끝에 30번 줄을 더하고 "권장 학습 순서"의 20 뒤에 30을 넣었다. 영역 README는 생성기로 다시 만들었다. 16.2의 제목은 "성능"이라 이 주제와 꼭 맞지는 않는다(배포 뒤의 관측이라 20의 뒤에 두었다 — 표를 나누는 일은 하지 않았다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 사용자 브라우저에서 모아 보내는 법(RUM · `visibilitychange` · `sendBeacon`)은 `web-platform/08-web-performance-vitals` 「적용」 2와 `languages/web-api/34-send-beacon-and-keepalive`가 다룬다 — 가리키고, 오류 보고에만 있는 것(묶기 · 상한 · 릴리스 싣기)만 썼다.
+- 축소 · 내용 해시 파일 이름 · 배포 뒤 옛 탭은 `web-platform/09-js-modules-and-bundling`(3절 · 실험 C)에 있다 — 낱말은 가리키고, 맵과 만나는 자리만 썼다.
+- `error` · `unhandledrejection`을 모은다는 전제의 수집기와 "스크립트가 받는 예외에는 이유가 빠져 있다"는 `web-platform/23-web-symptom-index`에 있다 — 증상에서 원인 찾기는 그쪽에 두었다.
+- Promise 거부가 "잡히지 않았다"로 판정되는 때는 `languages/js/syntax/37-promise-state-model`, 이벤트의 단계는 `web-platform/04` · `languages/web-api/16`, CORS는 `security/21`, 오류 보고의 개인정보는 `security/27`, 가변 길이 정수는 `network/24` — 가리켰다.
+- 낱말 검색(소스맵 · source map · sourceMappingURL · Sentry · `window.onerror` · Script error): `cs/` · `languages/` · `playground/`에 소스맵을 설명한 글은 없었다(`opensource/` 아래의 흐름 기록에만 낱말이 나온다). Sentry는 `security/27`과 사건 글에 이름만 나온다.
+
+### 연 출처(원문을 받아 대조한 것 — 2027-01-01)
+
+- WHATWG HTML 표준 "Runtime script errors" · "Unhandled promise rejections" — report an exception의 단계, `ErrorEvent`, muted errors의 정의와 `"Script error."`로 바꾸는 단계. <https://html.spec.whatwg.org/multipage/webappapis.html>
+- MDN `Window: error event` · `Window: unhandledrejection event` · `HTMLElement: error event` · `Error.prototype.stack` · `SourceMap` 헤더 · `crossorigin` 속성.
+- ECMA-426 "Source map format specification"(2026-12-14 초안) — 들머리의 목표, 6절 base64 VLQ, 9절 필드, 9.2절 mappings와 주, 11.1절 연결하는 법. <https://tc39.es/ecma426/>
+- tc39/ecma426 저장소의 제안 `debug-id.md`(2단계) · `scopes.md`(3단계) — `gh api`로 받았다.
+- esbuild API 문서(Sourcemap · Sources content) · webpack "Devtool" · Vite "Build Options" · Node.js v18 `node:module`.
+- react.dev `createRoot` — `onCaughtError` · `onUncaughtError`.
+- Sentry 문서 아홉 쪽(Source Maps · Troubleshooting Source Maps · What are Debug IDs · Legacy Uploading Methods · Hosting Publicly · Releases & Health · Filtering · Sampling · Issue Grouping) — 에러 서비스 하나의 예로.
+- 받았으나 글에 쓰지 않은 것: Chrome DevTools의 소스맵 문서(2015년 글), web.dev "What are source maps?".
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다(Google Chrome 159.0.8154.58 headless · playwright-core 1.60.0 · esbuild 0.28.2 · Node v18.19.1 · 루프백의 정적 서버 둘): 오류 열한 가지가 어느 리스너로 오는가(세 번, 같은 출력) / 축소 전후의 스택 · 맵을 공개했을 때의 `error.stack`과 서버 요청 · `mappings` 손풀이와 Node `SourceMap`의 대조 · `sourcesContent` 유무 · 주석 없는 빌드의 맵 요청 · v2의 스택을 v1 · v2 맵으로(세 번, 같은 출력) / 수집기 뼈대로 같은 오류 300번을 보고 하나로.
+- 수집기 실험은 열네 번 가운데 열세 번이 글의 출력이고 한 번은 달랐다. 다른 출력은 남기지 못했다(파이프로 견주다 놓쳤다).
+- 정리 글의 실험 출력은 실행 출력에서 그대로 옮겼다(줄마다 대조). 실험 2의 블록에서는 출력 한 줄(`Uncaught TypeError…` 메시지 줄)과 Node `SourceMap` 대조 네 줄, 해시 파일 이름 세 줄을 싣지 않고 글로 적었다.
+- 돌리지 않았다: Firefox · Safari, 개발자 도구를 연 상태에서 브라우저가 맵을 받는지, 에러 서비스에 맵 올리기와 Debug ID 심기(계정과 도구가 필요하다), React의 오류 옵션, 「적용」 3의 `curl` 명령(예시 호스트).
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/web-platform/08-web-performance-vitals/2-summary.md` "관련 주제·근거"의 후속 — 성능 지표가 아닌 오류를 모으는 쪽은 30번.
+- `cs/web-platform/09-js-modules-and-bundling/2-summary.md` 3절(④ 축소, 파일명에 내용 해시)이나 "관련 주제·근거"의 후속 — 축소한 스택을 되돌리는 소스맵은 30번.
+- `cs/web-platform/20-performance-budgets-and-regression-gates/2-summary.md` "관련 주제·근거"의 후속 — 배포 뒤의 관측은 30번.
+- `cs/web-platform/23-web-symptom-index/2-summary.md` — "콘솔 메시지 원문" 줄과 "RUM에 남겨 둘 것" 절에 30번(수집기 · `Script error.` · 릴리스). 증상 표에 "`Script error.`뿐" · "스택이 축소한 위치뿐"의 줄을 더하면 leaf는 `30-1` · `30-2`.
+- `cs/security/27-pii-classification-masking-retention/2-summary.md`의 에러 트래커 그림 근처 — 스택의 프레임에 쿼리 문자열이 실리는 실험은 30번 7절.
+- `cs/security/21-same-origin-and-cors/2-summary.md` — `crossorigin` 없이 실은 다른 출처 스크립트의 오류가 가려지는 것은 30번 2절.
+- `languages/js/syntax/32-error-handling-and-error/2-summary.md` · `37-promise-state-model/2-summary.md`의 관련 글 — 브라우저에서 모으는 쪽은 `cs/web-platform/30`.
+
+### 확인하지 못한 것
+
+- 실험은 Chrome 159 하나뿐이다. `ErrorEvent`의 값은 표준이 구현에 맡기므로(메시지의 `Uncaught ` 머리말 · 열 번호) 다른 엔진에서는 다르다.
+- "브라우저는 개발자 도구를 열지 않으면 맵을 받지 않는다"는 일반 규칙은 출처에서 찾지 못했다. 글에는 이 실행에서 `.map` 요청이 없었다는 관찰만 적었다.
+- 모듈 스크립트(`type="module"`)에서는 오류가 가려지지 않는가는 쓰지 않았다(표준은 muted errors를 클래식 스크립트의 항목으로만 둔다는 데까지 확인했다).
+- 프레임워크가 잡은 오류가 전역 리스너로 오는지는 돌려 보지 않았다(React 문서의 옵션 설명만 옮겼다).
+- 감싼 함수의 이름을 에러 서비스가 실제로 어떻게 찾는지는 쓰지 않았다(글은 맵이 그 위치의 토큰 이름만 준다는 실험 결과와 scopes 제안의 단계만 적었다).
+- Sentry 문서의 수치(90일 보존 · SDK 판 표시 11.30.0)는 문서의 것을 옮겼다. 다른 에러 서비스의 동작은 확인하지 않았다.
+- ECMA-426은 초안(2026-12-14)을 봤다. 발행된 판과 조문 번호가 다를 수 있다.
+- 실험 출력의 날짜는 이 PC의 시계(2027-01-01)이고 `metadata.md`의 초안 날짜는 작업 지시대로 2026-12-31이다.
