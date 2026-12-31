@@ -22,7 +22,7 @@
 
 - *보안 설정 오류(security misconfiguration)*: 시스템 · 애플리케이션 · 클라우드 서비스가 보안의 관점에서 잘못 설정돼 취약점이 생긴 것(OWASP Top 10:2025 A02의 정의).
 - *하드닝(hardening)*: 호스트의 운영체제와 애플리케이션을 설정해 보안 약점을 줄이는 일(NIST SP 800-123 용어집: "Configuring a host's operating system and applications to reduce the host's security weaknesses").
-- *공격 면(attack surface)*: 공격자가 요청을 보내 볼 수 있는 입구 전체. 열린 포트 · 엔드포인트 · 계정이 하나씩 면을 넓힌다.
+- *공격 표면(attack surface)*: 외부에서 닿을 수 있는 입력 지점 전체([02](../02-threat-modeling/2-summary.md)의 정의). 열린 포트 · 엔드포인트 · 계정이 하나씩 표면을 넓힌다.
 - OWASP Top 10:2025에서 이 항목은 2021년의 5위에서 2위로 올랐다. A02 문서는 "100% of the applications tested were found to have some form of misconfiguration"이라고 적고, 평균 발생률 3.00% · 해당 CWE 발견 719,084건을 든다. 소개 글은 까닭을 애플리케이션의 동작 가운데 설정에 달린 몫이 늘고 있어서라고 설명한다.
 
 쉬운 예: 새 사무실에 이사했다.\
@@ -34,7 +34,7 @@
 
 실무 예:
 - 사내용으로 띄운 관리 도구가 모든 주소에서 듣고 있고 계정은 설치 문서에 적힌 값 그대로다(장애 1).
-- 모니터링을 붙이려고 Actuator 엔드포인트를 전부 열었더니 설정값이 인증 없이 읽힌다(장애 2).
+- 모니터링을 붙이려고 Actuator 엔드포인트를 전부 열고 값 가리기까지 풀었더니 설정값이 인증 없이 읽힌다(장애 2).
 - 프록시 설정에 한 줄을 더한 뒤 특정 경로에서만 보안 헤더가 빠진다(장애 3).
 
 ## 동작·원리
@@ -70,7 +70,7 @@ OWASP A02가 드는 조건을 네 자리로 묶으면 아래와 같다.
 | 인증이 없으면 로컬에서만 받는다 | 밖에서 인증 없이 쓰이지 않는다 | 원격에서 쓰려면 설정을 한 번 더 해야 한다 |
 
 - 둘째의 예: Spring Security를 넣고 사용자를 설정하지 않은 앱을 세 번 띄웠더니 로그의 `Using generated security password:` 줄에 매번 다른 값이 찍혔다(실험, Spring Boot 4.2.1 · Spring Security 7.2.1, 2026-12-31). 같은 로그가 "This generated password is for development use only"라고 덧붙인다.
-- 첫째에 가까운 예: Elasticsearch 8.0 릴리스 노트는 "Starting in Elasticsearch 8.0, security is enabled and configured by default when you start Elasticsearch for the first time"이라고 적는다. 그 전에는 인증 · 인가 · TLS를 운영자가 직접 켜야 했다. 셋째의 예는 3절의 Redis protected mode다.
+- 첫째와 둘째 사이의 예: Elasticsearch 8.0의 릴리스 하이라이트는 "Starting in Elasticsearch 8.0, security is enabled and configured by default when you start Elasticsearch for the first time"이라고 적는다. `elastic` 사용자의 비밀번호는 처음 띄울 때 한 번 만들어 터미널에 보여 준다(8.0 문서). 그 전에는 인증 · 인가 · TLS를 운영자가 직접 켜야 했다. 셋째의 예는 3절의 Redis protected mode다.
 - 환경마다 다른 값을 쓴다. A02의 예방 항목은 개발 · QA · 운영을 같은 방식으로 설정하되 "with different credentials used in each environment"라고 적는다. 개발 환경의 값이 새도 운영이 함께 열리지 않는다.
 
 ### 3. 열린 관리 포트 — 어느 주소에서 듣는가
@@ -83,6 +83,7 @@ OWASP A02가 드는 조건을 네 자리로 묶으면 아래와 같다.
    루프백만               127.0.0.1:포트          같은 호스트의 프로세스
    특정 인터페이스 하나     <그 주소>:포트          그 네트워크에 닿는 쪽
    전부(와일드카드)         *:포트 · 0.0.0.0:포트   호스트의 어느 인터페이스로든 닿는 쪽
+                          · [::]:포트(IPv6만)
 ```
 
 - 앱 포트는 밖에서 받아야 하지만 **관리용 포트**(DB · 캐시 · 메시지 브로커 · 관리 콘솔 · 컨테이너 데몬의 API)는 그럴 까닭이 없다. 이런 서비스 가운데에는 연결한 쪽을 믿도록 설계된 것이 있어 포트가 열린 것이 곧 권한이 된다.
@@ -104,7 +105,7 @@ Spring Boot Actuator(4.2.1 문서)는 이 위험을 세 층으로 나눠 기본�
 | 값 가리기(sanitization) | `management.endpoint.env.show-values` 등 | `never` — 값이 `******`로 바뀐다 |
 
 - 문서의 문장: "For security purposes, only the `/health` endpoint is exposed over HTTP by default." 그리고 `include`를 바꾸기 전에 노출할 엔드포인트가 민감한 정보를 담지 않는지, 방화벽 뒤에 있는지, Spring Security 같은 것으로 지켜지는지 확인하라고 적는다.
-- 세 층이 따로라서 한 줄로는 전부 열리지 않는다. 거꾸로 말하면 **셋을 차례로 푼 설정**은 누군가 뜻을 갖고 연 것이다(아래 실험).
+- 세 층이 따로라서 한 줄로는 전부 열리지 않는다. 설정값이 그대로 나가려면 **노출과 값 가리기 둘을**, 힙 덤프가 나가려면 **접근과 노출 둘을** 풀어야 한다(아래 실험).
 - 관리 포트를 따로 둘 수 있다. `management.server.port`로 포트를 나누고 `management.server.address`로 듣는 주소를 정한다. 주소는 포트가 앱 포트와 다를 때만 바꿀 수 있다(같은 문서).
 
 다른 스택도 같은 꼴이다.
@@ -113,7 +114,7 @@ Spring Boot Actuator(4.2.1 문서)는 이 위험을 세 층으로 나눠 기본�
 - Django의 `DEBUG`는 기본값이 `False`이고 문서는 "Never deploy a site into production with `DEBUG` turned on"이라고 적는다. 켜면 예외가 났을 때 소스 코드 일부 · 지역 변수 · 설정이 담긴 페이지가 나온다.
 - Spring Boot devtools는 `spring.web.error.include-stacktrace=always` 같은 개발용 기본값을 넣는다. 패키징한 앱(`java -jar`)에서는 저절로 꺼지고, 문서는 운영에서 강제로 켜는 것을 "security risk"라고 적는다.
 
-### 실험: Actuator의 기본값과 세 층을 푼 뒤
+### 실험: Actuator의 기본값과 층을 하나씩 푼 뒤
 
 (실험, Ubuntu 24.04.5 · JDK 21.0.5 temurin · Spring Boot 4.2.1(webmvc + actuator) · curl 8.5.0, 2026-12-31 — `application.properties`에 가짜 값 `app.payment.api-key=example-not-a-real-key`를 두고 같은 jar를 설정만 바꿔 띄웠다)
 
@@ -128,11 +129,13 @@ GET /actuator            -> 링크: beans, conditions, configprops, env, health,
                             mappings, metrics, sbom, scheduledtasks, threaddump (heapdump 없음)
 GET /actuator/env/app.payment.api-key   -> "value": "example-not-a-real-key"
 GET /actuator/heapdump   -> 404
+--- (4) 기본값에 exposure.include=heapdump · management.endpoint.heapdump.access=unrestricted 를 더함
+GET /actuator/heapdump   -> 200 (약 32MB)
 ```
 
 - 관찰 1: 기본값에서는 `health`만 닿았다. `env`는 접근이 허용돼 있어도 노출되지 않아 404였다.
 - 관찰 2: `*`로 노출을 풀어도 값은 가려져 있었다. 그래도 노출된 12개에 `mappings` · `beans` · `configprops`가 들어 있다 — 값이 없어도 앱의 구조를 그리는 데 쓰이는 정보다.
-- 관찰 3: 값 가리기까지 풀자 설정값이 인증 없이 그대로 나왔다. 운영에서 이 값은 DB 비밀번호나 API 키다. `heapdump`는 노출을 `*`로 풀어도 접근이 막혀 있어 404였다.
+- 관찰 3: 값 가리기까지 풀자 설정값이 인증 없이 그대로 나왔다. 운영에서 이 값은 DB 비밀번호나 API 키다. `heapdump`는 노출을 `*`로 풀어도 접근이 막혀 있어 404였고, 접근까지 푼 (4)에서는 인증 없이 내려받아졌다.
 - (2)는 `management.server.port=18081` · `management.server.address=127.0.0.1`을 함께 준 실행이다. 앱 포트의 `/actuator/env`는 404, 관리 포트는 200이었고 `ss -ltn`은 앱 포트를 `*:18080`, 관리 포트를 `[::ffff:127.0.0.1]:18081`로 보여 줬다.
 
 ### 실험: import 한 줄이 여는 `/debug/pprof`
@@ -181,7 +184,7 @@ LISTEN 0      4096            127.0.0.1:18070      0.0.0.0:*
 
 | 헤더 | 지시 | 빠지면 | 본문이 있는 곳 |
 |---|---|---|---|
-| `Strict-Transport-Security` | 이 호스트는 HTTPS로만 | 첫 요청이 HTTP로 나가 가로채일 수 있다 | [network/49](../../network/49-what-happens-when-url/2-summary.md) |
+| `Strict-Transport-Security` | 이 호스트는 HTTPS로만 | 다시 들를 때에도 첫 요청이 HTTP로 나가 가로채일 수 있다 | [network/49](../../network/49-what-happens-when-url/2-summary.md) |
 | `Content-Security-Policy: frame-ancestors` | 이 페이지를 담을 수 있는 출처 | 남의 페이지가 프레임에 담아 클릭을 가로챈다 | 이 절 |
 | `X-Content-Type-Options: nosniff` | `Content-Type`을 그대로 믿어라 | 스크립트가 아닌 응답이 스크립트로 실행될 수 있다 | 이 절 |
 | `Content-Security-Policy`의 나머지 | 스크립트 · 자원의 출처 | 주입된 스크립트가 제한 없이 돈다 | [19-xss-and-csp](../19-xss-and-csp/2-summary.md) |
@@ -192,7 +195,7 @@ LISTEN 0      4096            127.0.0.1:18070      0.0.0.0:*
 - `max-age`(필수)는 브라우저가 이 호스트를 HTTPS 전용으로 기억하는 초 수다. 받을 때마다 갱신된다(6.1.1 · 11.2절). `max-age=0`은 기억을 지우라는 뜻이다.
 - `includeSubDomains`는 정책을 하위 도메인 전부로 넓힌다(6.1.2절). HTTPS가 준비되지 않은 하위 도메인이 하나라도 있으면 그 브라우저에서 접속이 끊긴다(장애 4). 인증서도 같은 위험이다 — OWASP HTTP Headers Cheat Sheet는 `max-age`가 긴데 인증서가 만료되거나 폐기되면 정상 사용자가 기간이 끝날 때까지 접속하지 못할 수 있다고 적는다.
 - HTTP 응답에 실린 HSTS 헤더는 효력이 없다. 서버는 평문 응답에 이 헤더를 넣으면 안 되고(7.2절 "MUST NOT"), 브라우저는 평문으로 받은 것을 무시해야 한다(8.1절). 그래서 처음 한 번은 보호되지 않는다(14.6절 "Bootstrap MITM Vulnerability"). 이 틈을 메우는 것이 브라우저에 미리 넣어 두는 **preload 목록**이다(12.3절).
-- preload의 조건(hstspreload.org): 유효한 인증서, 같은 호스트에서 HTTP를 HTTPS로 리디렉션, 하위 도메인 전부를 HTTPS로 제공, 헤더에 `max-age` 31536000초(1년) 이상 · `includeSubDomains` · `preload`. 내부용 하위 도메인에도 적용되고, 새 항목이 안정 버전에 닿는 데 "several months"가 걸리며, 빼는 일은 "slow and painful"이라고 적혀 있다. 같은 글은 `max-age`를 조금씩 올리라고 권하고, HSTS를 켜 주는 도구가 `preload`를 기본값으로 넣지 말라고 요청한다.
+- preload의 조건(hstspreload.org): 유효한 인증서, 같은 호스트에서 HTTP를 HTTPS로 리디렉션(80번 포트를 열고 있다면), 하위 도메인 전부를 HTTPS로 제공, 헤더에 `max-age` 31536000초(1년) 이상 · `includeSubDomains` · `preload`. 내부용 하위 도메인에도 적용되고, 새 항목이 안정 버전에 닿는 데 "several months"가 걸리며, 빼는 일은 "slow and painful"이라고 적혀 있다. 같은 글은 `max-age`를 조금씩 올리라고 권하고, HSTS를 켜 주는 도구가 `preload`를 기본값으로 넣지 말라고 요청한다.
 
 **`frame-ancestors`(CSP Level 3, 2026-12-08 Working Draft 6.4.2절)** — 클릭재킹을 막는다.
 
@@ -201,7 +204,7 @@ LISTEN 0      4096            127.0.0.1:18070      0.0.0.0:*
 - 두 가지 함정이 명세에 적혀 있다. 이 지시어는 `default-src`로 넘어가지 않는다 — "a policy that declares `default-src 'none'` will still allow the resource to be embedded by anyone". 그리고 `<meta>` 요소로 준 정책에서는 무시된다. HTTP 헤더로 보내야 한다.
 - 옛 헤더 `X-Frame-Options`(RFC 7034, 2013-10, Informational)의 `DENY`는 `'none'`, `SAMEORIGIN`은 `'self'`와 대략 같다. 둘이 함께 오면 enforce 상태의 `frame-ancestors`가 이기고 `X-Frame-Options`는 무시된다(6.4.2.2절). 옛 브라우저를 위해 둘을 함께 보내되 뜻을 같게 맞춘다.
 
-**`X-Content-Type-Options: nosniff`(Fetch 표준 3.6절)** — 이 헤더가 있으면 브라우저는 스크립트로 쓰려는 응답의 MIME 타입이 JavaScript가 아닐 때, 스타일로 쓰려는 응답이 `text/css`가 아닐 때 응답을 막는다. 사용자가 올린 파일을 내려주는 서비스에서 텍스트나 이미지로 올린 파일이 스크립트로 실행되는 길을 닫는다.
+**`X-Content-Type-Options: nosniff`(Fetch 표준 3.6절)** — 이 헤더가 있으면 브라우저는 스크립트로 쓰려는 응답의 MIME 타입이 JavaScript가 아닐 때, 스타일로 쓰려는 응답이 `text/css`가 아닐 때 응답을 막는다. 사용자가 올린 파일을 내려주는 서비스에서 `text/plain`으로 내려가는 파일이 스크립트로 실행되는 길을 닫는다. `image/*` · `audio/*` · `video/*` · `text/csv`는 이 헤더가 없어도 스크립트로는 막힌다(같은 표준).
 
 ### 실험: Spring Security의 기본 헤더와 프록시 뒤의 HSTS
 
@@ -230,7 +233,7 @@ Strict-Transport-Security: max-age=31536000 ; includeSubDomains
 - *베이스라인(baseline)*: "이 종류의 서버는 이렇게 설정돼 있어야 한다"를 항목으로 적은 기준 문서. 실제 설정을 여기에 견주어 다른 곳을 찾는다.
 - 직접 다 쓰지 않는다. NIST SP 800-123 4.2절은 운영체제 하드닝의 뼈대를 셋으로 든다 — 필요 없는 서비스 · 애플리케이션 · 네트워크 프로토콜 제거, 사용자 인증 설정, 자원 제어 설정. 4.2.1절은 가능하면 최소 구성으로 설치한 뒤 필요한 것을 더하라고 권한다. 지우는 스크립트가 완전하지 않으므로 "it is better not to install unnecessary services"라는 것이 까닭이다.
 - *CIS Benchmarks*: 제품별 보안 설정 권고 모음. CIS의 설명으로는 전문가들의 합의 과정으로 만들고 PDF는 무료로 받을 수 있다. 권고마다 프로필이 붙는다.
-  - Level 1은 빠르게 적용할 수 있고 성능에 큰 영향을 주지 않게 설계된 기본 권고다. 쓸모를 해치지 않으면서 공격 면을 줄이는 것이 목적이다. Level 2는 보안이 가장 중요한 환경을 위한 심층 방어이고, 주의 없이 적용하면 조직에 나쁜 영향을 줄 수 있다고 CIS가 스스로 적는다.
+  - Level 1은 빠르게 적용할 수 있고 성능에 큰 영향을 주지 않게 설계된 기본 권고다. 쓸모를 해치지 않으면서 공격 표면을 줄이는 것이 목적이다. Level 2는 보안이 가장 중요한 환경을 위한 심층 방어이고, 주의 없이 적용하면 조직에 나쁜 영향을 줄 수 있다고 CIS가 스스로 적는다.
 - 베이스라인의 값은 **견주기를 자동으로 돌릴 때** 생긴다. A02의 예방 항목은 "An automated process to verify the effectiveness of the configurations and settings in all environments"를 들고, 자동이 아니면 적어도 해마다 손으로 확인하라고 적는다. 사람이 한 번 닫은 설정은 다음 변경에서 다시 열린다.
 - 프레임워크가 주는 점검 도구가 있으면 먼저 쓴다. Django는 `manage.py check --deploy`가 배포 점검표의 일부를 자동으로 본다. 설정을 코드로 두면 베이스라인과 실제를 같은 저장소에서 견줄 수 있다. 설정 변경을 안전하게 내보내는 절차는 [reliability/56-configuration-change-safety](../../reliability/56-configuration-change-safety/2-summary.md), 설정을 환경과 나누는 법은 [software-design/48](../../software-design/48-configuration-and-12factor/2-summary.md).
 
@@ -255,7 +258,7 @@ PASS  /debug/pprof/ 닫힘 (404)
 exit=0
 ```
 
-- 관찰: 스무 줄 남짓한 스크립트가 열린 엔드포인트와 빠진 헤더를 종료 코드로 알렸다. 파이프라인은 이 코드로 배포를 멈출 수 있다.
+- 관찰: 스무 줄쯤 되는 스크립트가 열린 엔드포인트와 빠진 헤더를 종료 코드로 알렸다. 파이프라인은 이 코드로 배포를 멈출 수 있다.
 - 한계 1: 스크립트는 적어 둔 항목만 본다. 목록에 없는 경로와 포트는 통과한다.
 - 한계 2: 이 실행은 같은 호스트에서 요청했다. 밖에서 닿는지는 밖에서 돌려야 알 수 있다(장애 6).
 - 한계 3: 둘째 앱의 `/actuator/env`가 닫혀 있던 것은 Actuator를 넣지 않았기 때문이다. "닫힘"은 지금의 상태일 뿐 다음 변경을 막아 주지 않으므로 변경마다 다시 돌린다.
@@ -271,7 +274,7 @@ exit=0
 
 ### 1. 순서 — 밖에서 보이는 것부터 센다
 
-1. **듣는 포트를 센다.** 호스트에서 `ss -ltn`으로 주소와 포트를 뽑고, 줄마다 "밖에서 받아야 하는가"를 적는다. 아니라고 적은 줄이 `*`나 `0.0.0.0`이면 고칠 것이다.
+1. **듣는 포트를 센다.** 호스트에서 `ss -ltn`으로 주소와 포트를 뽑고, 줄마다 "밖에서 받아야 하는가"를 적는다. 아니라고 적은 줄이 `*` · `0.0.0.0` · `[::]`이면 고칠 것이다.
 2. **밖에서 응답을 받아 본다.** 앱의 주소로 헤더와 알려진 디버그 경로를 요청한다(2절의 명령).
 3. **기본값을 닫는다.** 기본 계정 → 관리 포트의 주소 → 디버그 엔드포인트 → 에러 응답 → 헤더의 차례다. 앞의 것일수록 뚫렸을 때 피해가 크다.
 4. **닫은 상태를 베이스라인으로 적고 점검을 자동으로 돌린다**(5절).
@@ -280,7 +283,7 @@ exit=0
 ### 2. 듣는 주소와 응답을 읽는다
 
 ```bash
-ss -ltn                                   # Local Address:Port 칸이 * 또는 0.0.0.0 이면 전부에서 듣는다
+ss -ltn                                   # Local Address:Port 칸이 * · 0.0.0.0 · [::] 이면 전부에서 듣는다
 curl -s -D - -o /dev/null https://app.example/            # 응답 헤더만
 curl -s -o /dev/null -w '%{http_code}\n' https://app.example/actuator/env    # /debug/pprof/ 등 알려진 경로마다
 ```
@@ -309,12 +312,12 @@ spring:
       include-message: never
 ```
 
-- 기본값과 같은 줄(`never`)을 굳이 적는 까닭은 공용 설정 파일이나 환경 변수가 다른 값을 넣었을 때 운영 프로필이 이기게 하려는 것이다. 예외 응답은 `@RestControllerAdvice` 하나에서 고정 문구와 참조 번호로 바꾸고, 예외 자체는 로그에 남긴다(5절).
+- 기본값과 같은 줄(`never`)을 굳이 적는 까닭은 공용 설정 파일(`application.yml`)이 다른 값을 넣었을 때 운영 프로필이 이기게 하려는 것이다. 환경 변수와 명령줄 인자는 프로필 파일보다 우선하므로 이 줄로 막지 못한다 — `SPRING_WEB_ERROR_INCLUDEMESSAGE=always`를 주면 프로필에 `never`가 있어도 메시지가 나갔다(실험, 2026-12-31). 그래서 응답을 밖에서 보는 점검(5절)이 따로 필요하다. 예외 응답은 `@RestControllerAdvice` 하나에서 고정 문구와 참조 번호로 바꾸고, 예외 자체는 로그에 남긴다(5절).
 
 ### 4. 프록시에서 헤더를 붙일 때
 
 ```nginx
-# 예시 — 이 글에서는 돌리지 않았다. 지시어의 뜻은 nginx 문서 기준
+# 예시 — 443과 인증서는 돌리지 않았다. 상속 · always · merge 는 평문 포트에서 돌려 확인했다(장애 3)
 server {
     listen 443 ssl;
     server_tokens off;
@@ -374,15 +377,15 @@ exit $fail
 
 - **현상**: 밖의 누군가가 DB 접속 정보나 API 키를 알고 있다.
 - **보이는 형태**: 접근 로그에 `/actuator/env` · `/actuator/configprops` · `/actuator/heapdump`의 200 응답. 설정에 `exposure.include: "*"`와 `show-values: always`, 또는 `heapdump`의 접근을 푼 줄이 있다.
-- **원인**: 모니터링을 붙이면서 세 층을 차례로 풀었다. 엔드포인트가 앱 포트에 붙어 있어 앱과 함께 밖에 열렸다. 힙 덤프는 값 가리기와 상관없이 메모리의 값을 통째로 담는다.
+- **원인**: 모니터링을 붙이면서 노출을 전부 풀고 값 가리기나 `heapdump`의 접근까지 풀었다. 엔드포인트가 앱 포트에 붙어 있어 앱과 함께 밖에 열렸다. 힙 덤프는 값 가리기와 상관없이 메모리의 값을 통째로 담는다.
 - **대처**: 노출을 필요한 ID로 좁히고 값 가리기를 되돌린다. 관리 포트를 나눠 루프백이나 내부 주소에서만 듣게 한다. 나간 값은 새 값으로 바꾼다 — 닫는 것으로는 이미 읽힌 값이 돌아오지 않는다.
 
 ### 3. `location`에 `add_header` 한 줄을 더했더니 보안 헤더가 사라졌다
 
 - **현상**: 점검 도구가 `/api/` 아래에서만 HSTS와 `nosniff`가 없다고 알린다. 첫 화면은 정상이다.
 - **보이는 형태**: `curl -s -D -`로 `/`와 `/api/`를 받으면 헤더 목록이 다르다. 설정 변경 이력에는 `location /api/`에 캐시 헤더를 더한 줄뿐이다.
-- **원인**: nginx의 `add_header`는 현재 수준에 `add_header`가 하나도 없을 때에만 앞 수준의 것을 물려받는다. 한 줄을 더하는 순간 `server`의 헤더 전부가 그 `location`에서 빠진다. 이것과 따로, `always`가 없는 `add_header`는 200 · 301 · 304 같은 정해진 상태 코드에만 붙으므로 404 같은 오류 응답에서는 어느 수준에서든 빠진다.
-- **대처**: 보안 헤더를 파일 하나에 모아 `include`하거나 그 `location`에 다시 적는다. nginx 1.29.3부터는 `add_header_inherit merge;`로 앞 수준의 값을 이어 붙일 수 있다. 헤더 점검을 경로마다 돌린다.
+- **원인**: nginx의 `add_header`는 현재 수준에 `add_header`가 하나도 없을 때에만 앞 수준의 것을 물려받는다. 한 줄을 더하는 순간 `server`의 헤더 전부가 그 `location`에서 빠진다. 이것과 따로, `always`가 없는 `add_header`는 200 · 301 · 304 같은 정해진 상태 코드에만 붙으므로 404 같은 오류 응답에서는 어느 수준에서든 빠진다. nginx 1.28.3에서 이 꼴의 설정을 돌리니 `/`의 200에는 셋이 다 있고 `/`의 404와 `/api/`의 200에는 하나도 없었다(실험, 2026-12-31).
+- **대처**: 보안 헤더를 파일 하나에 모아 `include`하거나 그 `location`에 다시 적는다. nginx 1.29.3부터는 `add_header_inherit merge;`로 앞 수준의 값을 이어 붙일 수 있다(1.30.9에서 `always`와 함께 돌리니 `/api/`의 200과 404에 셋이 다 있었다). 헤더 점검을 경로마다 돌린다.
 
 ### 4. `includeSubDomains`를 켰더니 내부 하위 도메인이 열리지 않는다
 
@@ -437,13 +440,16 @@ exit $fail
   - CSP Level 3(W3C Working Draft 2026-12-08) 6.4.2절 `frame-ancestors` · 6.4.2.2절 <https://www.w3.org/TR/CSP3/> · RFC 7034 `X-Frame-Options` <https://www.rfc-editor.org/rfc/rfc7034> · Fetch 표준 3.6절 `X-Content-Type-Options` <https://fetch.spec.whatwg.org/#x-content-type-options-header>
 - Spring(Boot 4.2.1 태그의 문서와 소스)
   - Actuator Endpoints — 접근 · 노출 · 값 가리기의 기본값 <https://docs.spring.io/spring-boot/reference/actuator/endpoints.html> · 관리 포트와 주소 <https://docs.spring.io/spring-boot/reference/actuator/monitoring.html>
-  - `ErrorProperties`(기본값 `NEVER`) · devtools의 `spring-devtools.properties` <https://github.com/spring-projects/spring-boot/tree/v4.2.1> · "Running Behind a Front-end Proxy Server" <https://docs.spring.io/spring-boot/how-to/webserver.html> · Spring Security "Security HTTP Response Headers"(기본 헤더 · HSTS는 HTTPS 요청에만) <https://docs.spring.io/spring-security/reference/features/exploits/headers.html>
+  - `ErrorProperties`(기본값 `NEVER`) · devtools의 `spring-devtools.properties` <https://github.com/spring-projects/spring-boot/tree/v4.2.1> · "Running Behind a Front-end Proxy Server" <https://docs.spring.io/spring-boot/how-to/webserver.html> · 설정의 우선순위(환경 변수가 프로필 파일을 이긴다) <https://docs.spring.io/spring-boot/reference/features/external-config.html> · Spring Security "Security HTTP Response Headers"(기본 헤더 · HSTS는 HTTPS 요청에만) <https://docs.spring.io/spring-security/reference/features/exploits/headers.html>
 - 다른 제품의 문서
   - Redis security(protected mode, 3.2.0부터) <https://redis.io/docs/latest/operate/oss_and_stack/management/security/> · `redis.conf` <https://github.com/redis/redis/blob/unstable/redis.conf> · Docker "Configure remote access for Docker daemon" · "Protect the Docker daemon socket" <https://docs.docker.com/engine/daemon/remote-access/>
-  - Elasticsearch 8.0 release highlights <https://www.elastic.co/guide/en/elasticsearch/reference/8.0/release-highlights.html> · Go `net/http/pprof` 패키지 문서와 소스(go1.27.1) <https://pkg.go.dev/net/http/pprof>
+  - Elasticsearch 8.0 release highlights <https://www.elastic.co/guide/en/elasticsearch/reference/8.0/release-highlights.html> · 처음 띄울 때 만드는 비밀번호 <https://www.elastic.co/guide/en/elasticsearch/reference/8.0/configuring-stack-security.html> · Go `net/http/pprof` 패키지 문서와 소스(go1.27.1) <https://pkg.go.dev/net/http/pprof>
   - Django settings `DEBUG` · Deployment checklist(`check --deploy`) <https://docs.djangoproject.com/en/stable/howto/deployment/checklist/>
   - nginx `add_header` · `add_header_inherit`(1.29.3) <https://nginx.org/en/docs/http/ngx_http_headers_module.html> · `server_tokens` <https://nginx.org/en/docs/http/ngx_http_core_module.html#server_tokens>
 - 실험(로컬, Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · JDK 21.0.5 temurin · Go 1.27.1 · curl 8.5.0, 2026-12-31)
-  - Spring Boot 4.2.1 Actuator: 기본값 · `exposure.include=*` · `show-values=always`의 세 단계, 관리 포트를 루프백으로 나눈 실행. 같은 앱의 오류 응답: 기본값과 `include-message` · `include-stacktrace=always`
-  - Go `net/http/pprof`: import만으로 `/debug/pprof/cmdline`이 열림, 듣는 주소에 따른 `ss -ltn` 표시 Spring Security 7.2.1: 기본 헤더 여섯, HSTS가 평문 요청에 없음, 전달 헤더 설정 뒤 `X-Forwarded-Proto: https`에서 나타남, 생성된 비밀번호가 실행마다 다름
-  - 베이스라인 점검 스크립트를 두 앱에 돌린 결과 돌리지 않은 것: nginx 설정(문서의 뜻만 옮겼다) · Redis · Docker 데몬 · Django · 브라우저에서의 HSTS · 프레임 동작
+  - Spring Boot 4.2.1 Actuator: 기본값 · `exposure.include=*` · `show-values=always`의 세 단계, `heapdump`의 접근과 노출을 푼 실행, 관리 포트를 루프백으로 나눈 실행. 같은 앱의 오류 응답: 기본값과 `include-message` · `include-stacktrace=always`, 운영 프로필의 `never`를 환경 변수가 이기는 것
+  - Go `net/http/pprof`: import만으로 `/debug/pprof/cmdline`이 열림, 듣는 주소에 따른 `ss -ltn` 표시
+  - Spring Security 7.2.1: 기본 헤더 여섯, HSTS가 평문 요청에 없음, 전달 헤더 설정 뒤 `X-Forwarded-Proto: https`에서 나타남, 생성된 비밀번호가 실행마다 다름
+  - 베이스라인 점검 스크립트를 두 앱에 돌린 결과
+  - nginx 1.28.3 · 1.30.9(소스에서 빌드, 평문 포트): `add_header`의 상속 · `always` · `add_header_inherit merge`
+  - 돌리지 않은 것: nginx의 TLS 설정 · Redis · Docker 데몬 · Django · 브라우저에서의 HSTS · 프레임 동작
