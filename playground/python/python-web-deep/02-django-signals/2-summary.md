@@ -324,7 +324,7 @@ article_published.send(sender="Editor", article_id=7)
 ## 핵심 문장
 
 1. **시그널은 「알리는 쪽」과 「반응하는 쪽」을 떼어 놓는다** — `send` 하는 코드는 누가 듣는지 모른다.
-2. **`post_save` 는 `created` 로 생성과 수정을 가른다** — 판정은 pk 가 `None` 이었는지로 한다.
+2. **`post_save` 는 `created` 로 생성과 수정을 가른다** — 이 시뮬레이션의 판정은 pk 가 `None` 이었는지로 한다.
 3. **`sender` 로 거르지 않으면 모든 발신자의 시그널을 받는다.**
 4. **수신자는 `sender` 와 `**kwargs` 를 받아야 한다** — `send` 의 키워드가 모든 수신자에게 간다.
 5. **등록은 임포트 때 일어나므로 `ready()` 에서 `signals.py` 를 임포트한다; 실행은 동기라 느린 일은 Celery 로 넘긴다.**

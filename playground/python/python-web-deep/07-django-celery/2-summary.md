@@ -193,8 +193,8 @@ def send_webhook(self, url, data):
 - 그래서 `self.retry()` 를 부를 수 있고, `self.request.retries` 로 지금까지 재시도한 횟수를 읽을 수 있다.
 - 예제의 `countdown` 식은 재시도할수록 기다리는 시간을 늘린다.
 - 원본 코드의 `except MaxRetriesExceededError` 는 실제로는 그 예외를 잡지 못한다 — 까닭은 「어디서 틀리나 6」에 있다.
-- Celery 의 기본은 반대다 — 메시지를 실행하기 **직전에** 미리 ACK 한다. 이미 시작한 태스크가 다시 실행되지 않게 하려는 것이다(Celery 문서).
 - `acks_late=True` 는 작업 완료 후에야 ACK 를 보낸다 — 원본 주석은 이를 at-least-once(적어도 한 번) 보장이라 부른다.
+- Celery 의 기본은 반대다 — 메시지를 실행하기 **직전에** 미리 ACK 한다. 이미 시작한 태스크가 다시 실행되지 않게 하려는 것이다(Celery 문서).
 - 다만 「worker 가 죽으면 다시 실행」에는 조건이 있다 — 다시 전달되는 것은 정전처럼 worker 전체가 사라진 때다. 태스크를 돌리던 **자식 프로세스만** 죽으면(`sys.exit` · 시그널 · 메모리 부족으로 강제 종료) `acks_late` 여도 worker 가 그 메시지를 ACK 한다. 이때도 다시 받고 싶으면 `task_reject_on_worker_lost` 설정을 켠다(Celery 문서).
 - 「적어도 한 번」이므로 같은 태스크가 두 번 돌 수도 있다 — 두 번 돌아도 결과가 같도록 짜야 안전하다.
 
@@ -327,7 +327,7 @@ JSON 으로 바꿀 수 없는 값(예: Django 모델 객체)은 그대로 못 �
 - 원본의 주장: `self.retry(...)` 를 `try` 로 감싸고 `except MaxRetriesExceededError` 로 최대 재시도 초과를 잡는다.
 - 실제는: 잡지 못한다. `retry` 의 `exc` 는 「최대 횟수를 넘었을 때 `MaxRetriesExceededError` 대신 알릴 예외」다(Celery 소스의 `retry` 설명글). 그래서 `exc=` 를 넘기면 마지막에 원래 예외가 다시 던져지고 그 `except` 절을 지나친다.
 - 같은 구조의 태스크를 Celery 5.7.0 으로 돌려 보면(기다리는 시간만 줄였다) 네 번 실행된 뒤(처음 한 번 + 재시도 세 번) 태스크가 원래 예외로 `FAILURE` 가 되고, 「최대 재시도」 로그와 `{'status': 'failed', ...}` 반환에는 닿지 않는다. `exc=` 를 빼고 `self.retry(countdown=...)` 로 부르면 `MaxRetriesExceededError` 가 잡혀 그 딕셔너리가 돌아온다.
-- 또 `retry` 는 호출 자체가 `Retry` 예외를 던져 흐름을 끊는 방식이라, Celery 문서와 소스의 예는 `raise self.retry(...)` 라고 쓴다 — 그 아래 줄이 실행되지 않는다는 것을 읽는 사람에게 보이려는 것이다.
+- 또 `retry` 는 호출 자체가 `Retry` 예외를 던져 흐름을 끊는 방식이라, Celery 문서와 소스의 예는 대개 `raise self.retry(...)` 라고 쓴다 — 그 아래 줄이 실행되지 않는다는 것을 읽는 사람에게 보이려는 것이다.
 - 예제의 `countdown` 은 `default_retry_delay=60` 보다 우선하므로, 실제 대기 시간은 60 · 120 · 180초가 된다.
 
 ### 7. `acks_late` 태스크가 정확히 한 번 돈다고 생각한다
@@ -415,5 +415,5 @@ JSON 으로 바꿀 수 없는 값(예: Django 모델 객체)은 그대로 못 �
 - beat 를 두 개 이상 띄우면 같은 주기 태스크가 중복으로 들어간다 — 문서는 한 시간표에 스케줄러가 한 번에 하나만 돌게 하라고 적는다.
 - Redis 브로커에서는 ACK 되지 않은 메시지를 다른 worker 에게 다시 내주기까지의 시간 제한(visibility timeout, 기본 1시간)이 있다. `acks_late` 태스크가 이보다 오래 걸리거나, `countdown` · `eta` · 재시도로 미뤄 둔 시간이 이보다 길면 같은 태스크가 다시 전달되어 중복 실행된다.
 - 시뮬레이터처럼 스레드로 CPU 바운드 일을 돌리면 CPython 의 GIL(한 번에 한 스레드만 파이썬 바이트코드를 실행하게 하는 잠금) 때문에 병렬로 빨라지지 않는다 — Python 3.13 부터 GIL 을 끈 빌드를 만들 수 있지만 기본 빌드에는 GIL 이 있다. 진짜 Celery worker 의 기본 풀은 여러 프로세스를 쓰는 `prefork` 이고 프로세스 수의 기본값은 CPU 코어 수다.
-- 주기 태스크의 시간표는 기본으로 UTC 로 해석되고 `timezone` 설정으로 바꾼다 — `CELERY_TIMEZONE` 이 `'Asia/Seoul'` 이면 `crontab(hour=3)` 의 3시는 서울 시각이다.
+- 주기 태스크의 시간표는 Celery 만 쓰면 기본으로 UTC 로 해석되고 `timezone` 설정으로 바꾼다. 이 글처럼 Django 설정을 읽는 앱은 `CELERY_TIMEZONE` 이 없으면 Django 의 `TIME_ZONE` 을 따른다(Celery 문서 — Celery 5.7.0 · Django 6.1.4 로 돌려도 그랬다). `CELERY_TIMEZONE` 이 `'Asia/Seoul'` 이면 `crontab(hour=3)` 의 3시는 서울 시각이다.
 - 원본 5절의 `group(send_email.s(email) for email in email_list)` 는 1절의 `send_email(to, subject, body)` 와 인자 수가 맞지 않는다 — 그 시그니처로 돌리면 `apply_async()` 에서 `TypeError: send_email() missing 2 required positional arguments: 'subject' and 'body'` 로 멈춘다(Celery 5.7.0 으로 돌려 확인했다). `send_email.s(email, '제목', '본문')` 처럼 인자를 다 채워야 한다.

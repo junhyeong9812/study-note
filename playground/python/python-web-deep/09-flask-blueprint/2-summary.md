@@ -387,12 +387,12 @@ def create_app(config_name='development'):
 
 ## 더 들어가면
 
-아래는 Flask 3.1 문서와 소스로 확인했고, `flask` 명령을 뺀 나머지는 Flask 3.1.3 으로 돌려도 보았다.
+아래는 Flask 3.1 문서와 소스로 확인했고, Flask 3.1.3 으로 돌려도 보았다(`flask` 명령은 이름을 저절로 찾는 것만 돌렸다).
 
 - 실제 Flask 는 Blueprint 의 라우트를 바로 앱에 넣지 않고 「나중에 등록할 것」으로 적어 두었다가, 등록할 때 접두사를 적용해 넣는다 — 그래서 등록 시 `url_prefix` 재정의가 경로에 반영된다. `url_prefix='/auth'` 로 만든 Blueprint 를 `url_prefix='/v2/auth'` 로 등록하면 경로는 `/v2/auth/login` 이고 `/auth/login` 은 404 다.
 - 실제 Flask 는 이름이 같은 Blueprint 를 또 등록하면 `ValueError` 를 낸다 — 다른 Blueprint 면 `The name 'auth' is already registered for a different blueprint. Use 'name=' to provide a unique name.`, 같은 Blueprint 를 두 번 등록해도 같은 꼴의 오류다. 한 Blueprint 를 두 자리에 꽂으려면 `register_blueprint(bp, name='auth2', url_prefix=…)` 처럼 이름을 따로 준다.
 - 실제 Flask 에서 Blueprint 안의 엔드포인트 이름은 `'auth.login'` 처럼 Blueprint 이름이 앞에 붙고, `url_for('auth.login')` 으로 URL(`/auth/login`)을 만든다. Blueprint 의 이름은 URL 이 아니라 엔드포인트 이름만 바꾼다.
-- `flask` 명령은 `--app` 을 주지 않으면 `app` 이나 `wsgi` 를 import 해, 먼저 `app` · `application` 이라는 앱 객체를 찾고, 없으면 `create_app` 이나 `make_app` 이라는 이름의 팩토리를 찾아 부른다. 인자를 넘기려면 `--app 'hello:create_app("dev")'` 처럼 적는다.
+- `flask` 명령은 `--app` 을 주지 않으면 `app` 이나 `wsgi` 를 import 해, 먼저 `app` · `application` 이라는 앱 객체를 찾고, 없으면 이름이 다른 앱 객체라도 찾고, 그것도 없으면 `create_app` 이나 `make_app` 이라는 이름의 팩토리를 찾아 부른다. 인자를 넘기려면 `--app 'hello:create_app("dev")'` 처럼 적는다.
 - 팩토리 패턴에서는 전역 `app` 이 없으므로, 라우트 함수 안에서 현재 앱은 `current_app` 으로 꺼낸다 — 같은 Blueprint 를 꽂은 두 앱에 요청을 보내면 라우트 안의 `current_app.config` 가 앱마다 다른 값을 돌려준다.
 - `bp.before_request` 는 그 Blueprint 의 요청에만, `app.before_request` 는 모든 요청에 걸린다. Blueprint 에서 모든 요청에 걸려면 `bp.before_app_request` 를 쓴다.
 - Blueprint 에 붙인 `errorhandler(404)` 는 그 Blueprint 의 뷰 함수가 `abort(404)` 를 부르거나 예외를 던질 때만 불린다. 접두사 아래의 없는 주소(`/auth/nope`)로 온 요청에는 불리지 않는다 — 문서는 Blueprint 가 URL 공간을 「소유」하지 않아 어느 Blueprint 의 핸들러를 부를지 앱이 알 수 없기 때문이라고 적는다. 그런 404 · 405 는 앱 수준 핸들러에서 `request.path` 를 보고 가른다.
