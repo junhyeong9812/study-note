@@ -7,17 +7,17 @@
 
 ### 1. 붙이지 않는다 — 이 훅의 화이트리스트에 `localhost:3000` 이 없다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Flask 3.1.3 · flask-cors 6.1.0 에서 돌렸다)
 `origin` 은 `'http://localhost:3000'` 이 되고, `origin in allowed_origins` 는 `False` 라서 이 훅은 아무 헤더도 붙이지 않는다.
 
 **왜 그런가**
 훅의 `allowed_origins` 는 `'https://frontend.example.com'` 하나뿐이다.
 `localhost:3000` 은 flask-cors 의 `resources` 정책 쪽 목록에만 있다.
-그래서 `/api/*` 경로라면 flask-cors 가 따로 허용할 수 있다 — 두 방식의 목록이 어긋나는 것이 2-summary 「어디서 틀리나 3」이다.
+그래서 원본 파일 전체에서는 `/api/*` 경로의 응답에 flask-cors 가 `Access-Control-Allow-Origin: http://localhost:3000` 을 붙이고, 그 밖의 경로에는 아무 CORS 헤더도 붙지 않는다 — 두 방식의 목록이 어긋나는 것이 2-summary 「어디서 틀리나 3」이다.
 
 ### 2. `None` 이 들어가고 `if` 를 건너뛴다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Flask 3.1.3 에서 돌렸다)
 `request.headers.get('Origin')` 은 `None` 을 돌려준다.
 `None in ['https://frontend.example.com']` 은 `False` 라서 CORS 헤더 없이 `response` 를 그대로 돌려준다.
 
@@ -43,7 +43,8 @@ CSRF 토큰은 JS 가 읽어 `X-CSRFToken` 헤더로 다시 보내야 쓸모가 
 
 면제의 근거는 「`Authorization` 헤더의 JWT 는 브라우저가 자동으로 싣지 않는다」는 데 있다.
 JWT 를 쿠키에 담으면 브라우저가 공격 페이지의 요청에도 자동으로 실으므로 CSRF 의 전제(자동 전송)가 되살아나고 토큰 방어가 다시 필요하다.
-근거 — 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 5」 (원본 팁을 좁힌 것 — 원본에 근거 없음 — 추론).
+Flask-JWT-Extended 문서도 JWT 를 쿠키로 주고받을 때는 CSRF 를 막는 일을 따로 해야 한다고 적는다.
+근거 — 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 5」 (원본 팁을 좁힌 것).
 
 ### 6. 개발 환경과 공개 라우트 하나에는 되고, 프로덕션 전체에는 안 된다
 
@@ -54,9 +55,10 @@ JWT 를 쿠키에 담으면 브라우저가 공격 페이지의 요청에도 자
 
 ### 7. 바깥 스크립트도 인라인 스크립트도 실행되지 않는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (같은 꼴의 정책을 로컬 서버에 걸고 Chrome 159 로 열어 보았다)
 `https://other.example.net/x.js` 는 `script-src` 목록(`'self'` · CDN)에 없으므로 브라우저가 불러와 실행하지 않는다.
 `script-src` 에 `'unsafe-inline'` 이 없으므로 인라인 `<script>` 도 실행되지 않는다.
+자기 오리진과 목록에 든 CDN 의 스크립트는 실행되고, 인라인 `style` 은 적용된다 — 콘솔에는 `Executing inline script violates the following Content Security Policy directive 'script-src …'` 가 남는다.
 
 **왜 그런가**
 CSP 는 지시어마다 허용 출처만 적고, 목록에 없는 출처와 `'unsafe-inline'` 없는 인라인 코드는 막는다.
@@ -74,7 +76,7 @@ CSP 는 허용한 출처 밖의 스크립트와 인라인 스크립트의 실행
 
 `@app.after_request` 는 모든 응답을 가로채는 훅이고, Django `MIDDLEWARE` 는 요청 · 응답 처리 체인이다 — 둘 다 응답마다 헤더를 일괄로 붙이는 자리다.
 Django 체인은 순서가 중요하다.
-앞쪽 미들웨어가 응답을 먼저 만들어 돌려보내면 그보다 뒤에 있는 `CorsMiddleware` 는 그 응답에 CORS 헤더를 붙이지 못할 수 있으므로 최상단에 둔다(확인 필요).
+앞쪽 미들웨어가 응답을 먼저 만들어 돌려보내면 그보다 뒤에 있는 `CorsMiddleware` 는 그 응답에 CORS 헤더를 붙이지 못하므로 최상단에 둔다 — 맨 아래에 두고 돌리면 `CommonMiddleware` 의 301 리다이렉트에 CORS 헤더가 없다.
 근거 — 2-summary 「동작 방식 (2)」 · 「어디서 틀리나 9」.
 
 ## 실습 정답
@@ -514,6 +516,7 @@ print("프로덕션에서 CORS_ALLOW_ALL_ORIGINS는 절대 True 금지!")
 - CSRF 쿠키는 JS 가 읽어야 하므로 `HTTPONLY = False`, 세션 쿠키는 `True` 다.
 - 면제(`csrf_exempt` · `csrf.exempt`)는 쿠키 자동 전송이 없는 JWT 헤더 API 와 외부 webhook 에만 쓴다.
 - `get_csrf` 를 실제로 쓰려면 `from django.http import JsonResponse` 가 더 필요하다(정답 코드에 빠져 있다).
+- Flask 쪽 CSRF 는 `SECRET_KEY` 가 있어야 돈다 — 정답 코드에는 없어서, 그대로 띄우면 면제된 `/webhook` 을 뺀 POST 와 `/api/csrf-token` 이 500 이다.
 - 보안 헤더는 `after_request` 와 Django settings 로 응답마다 일괄 적용하고, 그중 `X-XSS-Protection` 은 구형 브라우저용이라 CSP 가 중심이다.
 
 ## 실행 검증
