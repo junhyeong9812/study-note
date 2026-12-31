@@ -144,7 +144,7 @@ CSS 가 `p` 에 준 스타일이 뒤쪽 글자에 안 먹고, 「**빈 상자가
 > **보이는 것** — 파란 상자 안에 「앞」, 그 아래 빨간 점선 상자 안에 「안」, 그 아래 **테두리 없는 맨 글자로 「뒤」**, 그리고 맨 아래에 **글자가 없는 파란 빈 상자**가 하나 더 있다. 문단 하나를 썼는데 **문단 상자가 둘**이고, 「뒤」는 **어느 상자에도 안 들어가 있다.**\
 > **바꿔 볼 것** — `<div>` → `<span>`(하나의 상자로 합쳐진다 — `span` 은 `p` 안에 올 수 있다) · `</p>` 를 지우기(빈 상자가 사라진다)
 
-*(Chrome 151 headless 실측 — 래퍼를 붙인 사본에서 `p` 요소가 **2개**, 첫 `p` 의 `textContent` 가 `"앞"`·높이 `36`, 둘째 `p` 의 `textContent` 가 `""`·높이 `28`, `body` 의 직계 자식이 `p, div, p, style, script` 였다. 검증 블록은 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.)*
+*(Chrome 151 headless 실측 — 래퍼를 붙인 사본에서 `p` 요소가 **2개**, 첫 `p` 의 `textContent` 가 `"앞"`·높이 `36`, 둘째 `p` 의 `textContent` 가 `""`·높이 `28`, `body` 의 직계 자식이 `p, div, p, style, script` 였다. 검증 블록은 `3-answer.md` 의 `## 실행 검증` 절에 있다.)*
 
 비용 — 없음(파서는 안 멈춘다). **그래서 비싸다.**
 
@@ -604,7 +604,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Parsing HTML documents」](https://html.spec.whatwg.org/multipage/parsing.html) — 「Tree construction」·「The rules for parsing tokens in HTML content」·[「adoption agency algorithm」](https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 으로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 으로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** Firefox 155.0.1 은 이 환경에서 headless 산출이 **조용히 실패**하고 WebKit 은 없다. 이 갈래는 **「이식성」을 주장하지 않는다** — 다만 **이 주제만은 명세가 알고리즘째 규정**하므로, 본문의 트리 모양은 **관찰이면서 동시에 명세 보장**이다(구현 정의 칸이 가장 작은 주제다).
 **버전** — HTML 에는 언어 버전이 없다. 파싱 알고리즘은 **HTML5 표준화(2008\~2014)에서 처음 글로 적혔고** 그 뒤 크게 바뀌지 않았다.
 **선행** — [02번 주제](../02-elements-and-attributes/2-summary.md). 거기는 **명세가 허용한 표기**까지, 여기는 **명세를 어겼을 때 파서가 만드는 트리**부터다.

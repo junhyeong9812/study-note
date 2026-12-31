@@ -771,7 +771,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Sections」](https://html.spec.whatwg.org/multipage/sections.html) 절과 [ARIA in HTML](https://www.w3.org/TR/html-aria/)(요소별 암묵 역할 표)·[WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 지원 상태는 **Baseline** 으로 읽는다. 구획 요소 일곱은 2010년대 초에, **`<search>` 는 2023년**에 들어왔다 — 이 목록에서 **가장 새 요소**다.
 

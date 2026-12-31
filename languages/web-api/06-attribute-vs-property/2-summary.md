@@ -818,7 +818,7 @@ getAttribute('data-x')      null                    el.dataset.x = undefined
 
 **이 갈래는 언어가 아니라 플랫폼이다.** 언어 문법은 [`../../`](../../) 에 있고, 여기는 **브라우저가 건네주는 객체와 그 계약**이다.\
 **기준 소스** — [WHATWG DOM Standard](https://dom.spec.whatwg.org/) 의 「Interface `Element`」·「Attr」 절과 [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes) 의 「Reflecting content attributes in IDL attributes」 절, 그리고 [`input` 요소](https://html.spec.whatwg.org/multipage/input.html#the-input-element)·[`a` 요소](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element) 절. 열어서 확인한 것만 적었다.\
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 그래서 이 문서는 **「이식성」을 주장하지 않는다.** 다만 **이 주제의 핵심은 구현 사정이 아니라 명세가 속성마다 못 박은 계약**이라 명세 문장을 근거로 드는 자리가 유난히 많다.\
 **버전** — 웹 플랫폼 API 에는 언어 버전이 없다. `getAttribute`/`setAttribute` 는 DOM Level 1(1998) 부터 있었고 「반영」이라는 말과 규칙 표는 HTML5 가 정리한 것이다.\
 **선행** — [01번 주제](../01-document-and-node-tree/2-summary.md)(문서와 노드 트리). 그리고 **속성이 트리에 어떤 글자로 담기는지**는 HTML 갈래 목록([`html/syntax/README.md`](../../html/syntax/README.md))의 **02번**([요소와 속성 문법](../../html/syntax/02-elements-and-attributes/2-summary.md))이 정본이다 — 소문자화·중복 버리기·따옴표 경계·불리언의 존재 판정은 거기서 이미 실측했다. **여기는 이미 담긴 그것을 두 API 표면으로 읽고 쓸 때 생기는 비대칭부터**다.
