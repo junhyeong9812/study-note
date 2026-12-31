@@ -221,3 +221,129 @@
 - 바깥 라이브러리를 쓰는 주제는 글에 적힌 판의 jar 를 받아 정답 코드를 그대로 돌려야 한다 — 읽어서는 보이지 않는 결함이 나왔다(공개가 아닌 Bean 클래스에서 OpenCSV 가 멈춤). 같은 파일에 `class X` 로 둔 Bean 을 리플렉션 라이브러리에 넘기는 예제가 이 갈래에 더 있을 수 있다.
 - 되풀이될 만한 결함의 꼴: ① 원본 주석이 설정의 뜻을 넓게 적음(`withIgnoreLeadingWhiteSpace` = "앞 공백 제거") ② 원본 주석의 예외 이름이 실제로 던져지는 타입의 부모 ③ 원본이 고른 판 뒤에 바뀐 동작(POI 5.3.0 의 `close()`) — 소스 jar 를 두 판 받아 견주면 바로 갈린다 ④ "getter" 라고만 적었지만 실제 조건은 getter/setter 쌍.
 - 소스 jar 는 Maven Central 의 `<아티팩트>-<판>-sources.jar` 로 받는다(문서 사이트의 판별 경로는 막혀 있었다).
+
+## 묶음 03 (2026-12-24) — design-patterns 25 · fundamentals 19 · jpa 02 · 11 · oop 09
+
+대조한 출처(모두 2026-12-24 에 받음 — 받은 원문은 저장소에 싣지 않았다):
+
+| 출처 | 받은 파일 | 대조한 것 |
+|---|---|---|
+| Jakarta Persistence API 소스 3.1.0 · 3.2.0 `EntityNotFoundException` <https://github.com/jakartaee/persistence/blob/3.2-3.2.0-RELEASE/api/src/main/java/jakarta/persistence/EntityNotFoundException.java> | `jpa-3.1-EntityNotFoundException.java` · `jpa-3.2-EntityNotFoundException.java` | 생성자 넷 — `()` · `(Exception cause)` · `(String message)` · `(String message, Exception cause)` (두 판 모두) |
+| 같은 저장소 `FetchType` <https://github.com/jakartaee/persistence/blob/3.2-3.2.0-RELEASE/api/src/main/java/jakarta/persistence/FetchType.java> | `jpa-3.2-FetchType.java` | "The EAGER strategy is a requirement on the persistence provider runtime that data must be eagerly fetched." · "The LAZY strategy is a hint … The implementation is permitted to eagerly fetch data for which the LAZY strategy hint has been specified." |
+| Hibernate ORM 6.6 사용자 안내서 원문 `associations.adoc` <https://github.com/hibernate/hibernate-orm/blob/6.6/documentation/src/main/asciidoc/userguide/chapters/domain/associations.adoc> | `hibernate-6.6-associations.adoc` | "Although you might annotate the parent-side association to be fetched lazily, Hibernate cannot honor this request since it cannot know whether the association is `null` or not." · "it's much more efficient to use unidirectional `@OneToOne` associations with the `@MapsId` annotation" · "you need to enable lazy state initialization bytecode enhancement" |
+| Spring Data JPA 소스(main) `EnableJpaAuditing` · `AuditingEntityListener` <https://github.com/spring-projects/spring-data-jpa/blob/main/spring-data-jpa/src/main/java/org/springframework/data/jpa/repository/config/EnableJpaAuditing.java> | `sdjpa-main-EnableJpaAuditing.java` · `sdjpa-main-AuditingEntityListener.java` | "Configures whether the entity shall be marked as modified on creation. Defaults to true." — `boolean modifyOnCreate() default true;` · 리스너의 `@PrePersist touchForCreate` · `@PreUpdate touchForUpdate` |
+| Spring Data Commons 소스(main) `AuditingHandlerSupport` · `AuditorAware` <https://github.com/spring-projects/spring-data-commons/blob/main/src/main/java/org/springframework/data/auditing/AuditingHandlerSupport.java> | `sdcommons-main-AuditingHandlerSupport.java` · `sdcommons-main-AuditorAware.java` | `if (isNew) { wrapper.setCreatedBy(…) }` · `if (!isNew \|\| modifyOnCreation) { wrapper.setLastModifiedBy(…) }` · 날짜도 같은 조건 · `Optional<T> getCurrentAuditor()` |
+| Spring Security 소스(main) `AnonymousAuthenticationToken` · `AnonymousAuthenticationFilter` <https://github.com/spring-projects/spring-security/blob/main/core/src/main/java/org/springframework/security/authentication/AnonymousAuthenticationToken.java> | `ss-main-AnonymousAuthenticationToken.java` · `ss-main-AnonymousAuthenticationFilter.java` | 생성자의 `setAuthenticated(true);` · 필터의 기본 주체 이름 `"anonymousUser"` |
+| JEP 360 · 397 · 409 Sealed Classes <https://openjdk.org/jeps/409> · JEP 12 <https://openjdk.org/jeps/12> · JEP 213 <https://openjdk.org/jeps/213> · JEP 441 <https://openjdk.org/jeps/441> | `jep360.html` · `jep397.html` · `jep409.html` · `jep12.html` · `jep213.html` · `jep441.html` | JEP 409 "Sealed Classes were proposed by JEP 360 and delivered in JDK 15 as a preview feature. They were proposed again, with refinements, by JEP 397 and delivered in JDK 16 as a preview feature. This JEP proposes to finalize Sealed Classes in JDK 17" · JEP 12 "The mechanism is a single command-line flag, --enable-preview." · JEP 213(Release 9) "interfaces be allowed to have private methods" · JEP 441(Release 21) |
+
+돌려 본 것(JDK 21.0.5 · 기본 설정): `event-sourcing-basics` · `enum-advanced` · `interface-evolution` 세 주제의 정답 코드 전부(뒤의 둘은 원본 조각도 — 주석판과 출력이 같다)와 정리 글의 최소 예제(`Counter` · `Shape`/`Unit` · `Greeter`/`Animal`) · 퀴즈의 발췌 코드 · 정리 글이 "컴파일 오류"라고 적은 변형들. JPA 두 주제는 Spring · DB 가 있어야 돌아 돌리지 못했다 — 읽어서 위 출처와 대조했다(퀴즈의 "예상"은 그대로 뒀다).
+
+### java-design-patterns/25-event-sourcing-basics
+
+본 것: `2-summary.md` 386줄 · `1-question.md` 291줄 · `3-answer.md` 479줄.
+
+돌려서 맞춰 본 것: 정답 코드의 출력 전부(시점별 잔액 100,000 → 600,000 → 550,000 → 750,000 → 720,000 · 비교 줄 `true` · 감사 로그 다섯 줄) · 퀴즈 1 · 2(`2 / 0`) · 3(`13000.0`) · 6(0 이면 빈 목록과 `id='null'` · `balance=0` 계좌, 100 이면 전부) · 7(`getEventsUntil(…).clear()` 와 `getEvents(…).clear()` 가 저장소를 지움 · 없는 ID 의 목록에 `add` 는 `UnsupportedOperationException`) · 최소 예제 `Counter` 의 컴파일.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:272 | 사실 | "재생한 뒤 잔액이 두 배로 늘어나는 식의 오류가 그다음 재생에서 드러난다" → "저장소에 같은 기록이 두 벌 남아 감사 로그의 줄이 겹치고, 「앞 N 개」로 세는 시간 여행의 자리가 밀린다" + "이 코드에서는 둘째 벌의 `AccountCreated` 가 잔액을 초기값으로 되돌려, 전부를 재생한 잔액은 그대로 나온다 — 잔액만 봐서는 드러나지 않는다" | `fromHistory` 가 `apply` 를 부르게 바꿔 돌렸다: 이벤트 셋을 저장 → 복원 → 입금 1,000 → 저장하면 저장소는 일곱 개(생성 · 입금 · 출금이 두 벌 + 새 입금)이고, 전부 재생한 잔액은 551,000 으로 맞다. 앞 N 개의 잔액은 100,000 · 600,000 · 550,000 · 100,000 · 600,000 · 550,000 · 551,000. `handleEvent` 의 `AccountCreated` 갈래가 `balance` 를 덮어쓰기 때문이다 | 고침 |
+| `3-answer.md`:55 | 사실 | "그러면 다음 재생에서 같은 입금이 두 번 반영되는 식으로 상태가 틀어진다" → 위와 같은 두 줄 | 위와 같음(정답 4 가 정리 글과 같은 말을 한다) | 고침 |
+| `2-summary.md`:328 | 이해 | "Java 언어 규칙(봉인되지 않은 타입이라 모든 경우를 덮어야 함)" → "Java 언어 규칙(패턴 `switch` 는 모든 경우를 덮어야 하는데, 봉인되지 않은 타입은 `case` 로 다 늘어놓을 수 없다)" | 앞 문장은 "봉인되지 않아서 덮어야 한다"로 읽힌다 — 덮어야 하는 것은 패턴 `switch` 의 규칙이고, 봉인되지 않은 것은 `default` 가 필요한 까닭이다(같은 글 260줄의 설명과 맞춤) | 고침 |
+| `3-answer.md`:47 | 이해 | "`double` 을 `println` 하면 소수점 한 자리가 붙은 꼴로 찍힌다" → "`double` 값 13000 을 `println` 하면 `.0` 이 붙어 `13000.0` 으로 찍힌다" | 모든 `double` 에 성립하는 말이 아니다(10,000,000 이상은 `1.0E7` 꼴) — 이 값에 한정 | 고침 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 · 풀이 요점의 "(코드를 읽어 추론한 값)" | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안 | 위 실행 | 제안 |
+
+문장 다듬기: 없음. 그 밖에는 문제 없음.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### java-fundamentals/19-enum-advanced
+
+본 것: `2-summary.md` 358줄 · `1-question.md` 199줄 · `3-answer.md` 491줄.
+
+돌려서 맞춰 본 것: 정답 코드와 원본 조각의 출력 전부(연산 네 줄 두 묶음 · `[GREEN] 활성` 등 세 줄 · `fromString("활성"): ACTIVE` · 평일 110,000원 · 주말 150,000원) · 퀴즈 2(`110000.0` · `150000.0`) · 3 · 5(본문 없는 `MODULO` 는 `Operation is abstract; cannot be instantiated`) · 7(`ArithmeticException: 0으로 나눌 수 없음` · `NaN`) · 8(`HOLIDAY` 를 넣어도 컴파일되고 110,000원) · `"활성 "` 은 `IllegalArgumentException: Unknown status: 활성 ` · `PLUS.getClass()` 는 `Main$Operation$1`, `getDeclaringClass()` 는 `Main$Operation` · 최소 예제 `Shape` · `Unit` 의 컴파일 · 세미콜론을 빼면 컴파일 오류.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:28 | 이해 | 갈래 그림의 윗줄 `┌──────┬──────┼──────┬───────┐` → `┌──────┬──────┼──────┐` | 상수는 넷인데 가지가 다섯으로 그려져 마지막 가지 아래에 상수가 없었다 | 고침 |
+| `3-answer.md`:71 | 이해 | "덧붙여 `toString` 의 `switch (this)` 에도 `MODULO` 의 `case` 가 없어 빠진 경우가 생긴다" → "덧붙여 `MODULO` 에 본문을 채워도, `default` 없는 `toString` 의 `switch (this)` 식에 `MODULO` 의 `case` 가 없어 빠진 경우가 생기므로 거기서 다시 컴파일 오류가 난다" | "빠진 경우가 생긴다"가 무슨 결과인지 적혀 있지 않았다. `MODULO` 에 `apply` 본문을 주고 `case` 는 넣지 않으면 `the switch expression does not cover all possible input values` 로 멈춘다(본문 없는 `MODULO` 일 때는 javac 가 앞의 오류 하나만 알린다) | 고침 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안 | 위 실행 | 제안 |
+
+"(확인 필요)" 가운데 확인된 것(글의 표기는 그대로 뒀다): 상수별 본문이 있는 상수의 `getClass()` 가 enum 타입과 다르다 · `switch` 식은 Java 14 에서 정식(JEP 361 — 묶음 01 에서 받은 원문).
+
+문장 다듬기: 없음. 그 밖에는 문제 없음.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### java-jpa/02-jpa-mapping-onetoone
+
+본 것: `2-summary.md` 406줄 · `1-question.md` 235줄 · `3-answer.md` 337줄.
+
+돌리지 못했다(Spring · DB 가 있어야 한다) — 읽어서 출처와 대조했다. 맞은 것: `LAZY` 는 힌트이고 `EAGER` 는 요구(`FetchType`) · `mappedBy` 쪽 일대일은 상대가 있는지 몰라 지연 로딩을 지키지 못하고 `@MapsId` 단방향이 권해진다 · 바이트코드 향상을 켜면 지연 로딩이 된다(Hibernate 안내서).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:333 | 사실 | "표준 `jakarta.persistence.EntityNotFoundException` 은 메시지 문자열 하나를 받는 꼴로 알려져 있어, 두 인자 생성자는 직접 만든 예외 클래스를 전제한 것으로 보인다 (확인 필요)" → "… 의 생성자는 인자 없음 · `(Exception)` · `(String)` · `(String, Exception)` 넷이라 문자열과 `Long` 을 받는 꼴이 없다 — 직접 만든 예외 클래스를 전제한 것으로 보인다" | Jakarta Persistence 3.1.0 · 3.2.0 소스 — 두 인자 생성자 `(String message, Exception cause)` 가 있다. "문자열 하나만"이 아니라 "`(String, Long)` 이 없다"가 맞는 까닭이다 | 고침 |
+| `2-summary.md`:401 · 402 | 구조 | "(확인 필요)" 둘(`LAZY` 는 힌트 · 바이트코드 향상)을 확인된 것으로 바꾸는 안 | 위 `FetchType` · Hibernate 안내서 | 제안 |
+| `3-answer.md` 퀴즈 1 ~ 3 의 "예상" · `2-summary.md`:405 · 406 | 확인하지 못함 | 프록시가 들어가는 시점 · `removeLocker()` 뒤 두 SQL 의 차례 · `optional = false` 일 때의 동작 | DB 실험을 돌리지 못했다 — 글도 "예상" · "(확인 필요)"로 적고 있어 그대로 뒀다 | 확인하지 못함 |
+
+문장 다듬기: 없음. 그 밖에는 문제 없음.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### java-jpa/11-jpa-auditing
+
+본 것: `2-summary.md` 309줄(고치기 전) · `1-question.md` 218줄 · `3-answer.md` 311줄.
+
+돌리지 못했다(Spring · DB 가 있어야 한다) — 읽어서 출처와 대조했다. 맞은 것: 리스너가 `@PrePersist` · `@PreUpdate` 에 걸려 있다 · 스위치가 없으면 리스너의 처리기가 비어 아무것도 채우지 않는다 · `AuditorAware` 가 `Optional<T>` 를 돌려준다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:15 | 사실 | (덧붙임) "다만 Spring Data 의 기본 설정(`modifyOnCreate = true`)에서는 처음 저장될 때 수정 시각과 수정자 칸에도 같은 값이 함께 들어간다" | `EnableJpaAuditing.modifyOnCreate` 의 기본값 `true` · `AuditingHandlerSupport` 의 `if (!isNew \|\| modifyOnCreation)` — 글은 처음 저장 때 생성 칸만 채워지는 것처럼 적었다 | 고침 |
+| `2-summary.md`:28 ~ 35 | 사실 | 한눈에 그림의 가운데 칸(저장 뒤)에 `updatedAt = 지금` · `updatedBy = 사용자` 를 더하고, 오른쪽 칸에 `createdBy 그대로` 를 더해 네 줄로 맞춤 + "(가운데 칸의 updatedAt · updatedBy 는 기본 설정 modifyOnCreate = true 일 때)" | 위와 같음 — 그림은 저장 뒤에도 수정 칸이 빈 것으로 그렸다 | 고침 |
+| `2-summary.md`:70 ~ 71 | 사실 | (2)의 표 "persist 직전 → @CreatedDate · @CreatedBy 칸 채움" 아래에 "(기본 설정에서는 @LastModifiedDate · @LastModifiedBy 칸도 함께)" | 위와 같음 | 고침 |
+| `2-summary.md`:274 | 사실 | 핵심 문장 2 "… 변경 감지로 UPDATE 가 날 때 채워진다" → "… UPDATE 가 날 때(기본 설정에서는 최초 persist 때도) 채워진다" | 위와 같음 | 고침 |
+| `2-summary.md`:308 | 사실 | "… 생성 값과 같이 채워진다고 알려져 있다. … 끌 수 있다 (확인 필요)" → "Spring Data 의 기본 설정(`modifyOnCreate = true`)에서는 … 채워진다. … 끌 수 있다" | 위와 같음 — 본문에 올린 사실과 표기를 맞춤 | 고침 |
+| `2-summary.md`:241 | 사실 | "익명 인증 객체가 들어가고, 그 객체의 `isAuthenticated()` 가 `true` 일 수 있다 — 그러면 … 익명 사용자 이름이 기록된다 (확인 필요)" → "익명 인증 객체(`AnonymousAuthenticationToken`)가 들어가고, 이 객체는 만들어질 때 `isAuthenticated()` 가 `true` 로 맞춰진다 — 그러면 … 익명 사용자 이름(필터의 기본값은 `anonymousUser`)이 기록된다" | `AnonymousAuthenticationToken` 생성자의 `setAuthenticated(true)` · `AnonymousAuthenticationFilter` 의 기본 주체 `"anonymousUser"` | 고침 |
+| `2-summary.md`:310 | 확인하지 못함 | 부모와 자식 양쪽에 같은 리스너를 붙였을 때 두 번 불리는가 | 돌리지 못했고 명세의 대목도 열지 않았다 — 글의 "(확인 필요)"를 그대로 뒀다 | 확인하지 못함 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상" 셋 | 구조 | 퀴즈 2 의 풀이에 "처음 저장 때 이미 `updatedAt` · `updatedBy` 에 값이 들어 있었고 수정 때 그것이 새 값으로 바뀐다"를 한 줄 더하는 안 | 정답은 틀리지 않지만(바뀌는 것은 수정 칸 둘) 고친 정리 글과 맞물리게 | 제안 |
+
+줄 번호는 고친 뒤의 것이다. 정리 글에서 바뀐 줄은 14줄(더한 것 9 · 뺀 것 5)로 2할에 못 미친다.
+
+문장 다듬기: 없음. 그 밖에는 문제 없음.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### java-oop/09-interface-evolution
+
+본 것: `2-summary.md` 395줄(고치기 전) · `1-question.md` 194줄 · `3-answer.md` 484줄.
+
+돌려서 맞춰 본 것: 정답 코드와 원본 조각의 출력 전부(둘이 같다 — 로그 세 줄 · `true` / `false` / `true` · 넓이 78.54 · 24.00 · 12.00 · 패턴 매칭 세 줄 · `A의 hello + B의 hello`) · 퀴즈 6(`types A and B are incompatible`) · 7(`class is not allowed to extend sealed class: Shape (as it is not listed in its 'permits' clause)` · `the switch expression does not cover all possible input values`) · 8(`RightTriangle` 은 `삼각형 밑변: 3.0`) · `logger.consoleLogger()` 는 `illegal static interface method call` · `sealed` 를 빼면 같은 `switch` 가 컴파일 오류 · 최소 예제 `Greeter`(`[안녕, 민수]`) · `Animal`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:129 | 사실 | 그림의 "바깥: validator.checkNotNull(..) → 컴파일 오류" → "다른 최상위 클래스에서: validator.checkNotNull(..) → 컴파일 오류" | 정답 코드의 `main` 에 `validator.checkNotNull("a");` 를 넣어 돌렸더니 컴파일되고 돌았다 — `Validator` 가 `Main` 안에 중첩되어 있어서다. 같은 인터페이스를 최상위로 떼어 내면 `checkNotNull(String) has private access in Validator` 로 멈춘다 | 고침 |
+| `2-summary.md`:134 | 사실 | (덧붙임) "다만 원본처럼 `Validator` 를 `Main` 안에 중첩해 두면, 같은 `Main` 안의 코드(`main` 등)에서는 `validator.checkNotNull(..)` 이 컴파일된다 — Java 의 `private` 은 가장 바깥 클래스의 본문 안에서는 서로 열려 있다. 위 그림의 오류는 `Validator` 가 따로 떨어진 최상위 인터페이스일 때다" | 위와 같음 | 고침 |
+| `2-summary.md`:304 | 사실 | "`checkNotNull` 은 `Validator` 안의 메서드만 부를 수 있다" 뒤에 "(중첩 인터페이스라면 같은 최상위 클래스 안의 코드까지 — 「동작 방식 (3)」)" | 위와 같음 | 고침 |
+| `2-summary.md`:281 | 사실 | 버전 표의 "(프리뷰 단계)" → "Java 15 · 16 (프리뷰)" | JEP 409 의 History 대목 | 고침 |
+| `2-summary.md`:322 ~ 324 | 사실 | "왜 의심스러운가 → sealed 는 Java 15 에서 처음 프리뷰로 나왔다고 알려져 있다 (확인 필요). … 프리뷰 기능은 보통 컴파일 · 실행 옵션으로 켠다 (확인 필요). … 「Java 17 정식」만 확실히 잡고 프리뷰 판은 따로 확인한다" → "왜 틀렸나 → sealed 는 Java 15 에서 처음 프리뷰로 나왔고(JEP 360), Java 16 에서 두 번째 프리뷰(JEP 397)를 거쳐 Java 17 에서 정식이 되었다(JEP 409). Java 14 에는 없었다. … 옵션 `--enable-preview` 로 켠다. 타임라인은 「Java 15 · 16 프리뷰 → Java 17 정식」으로 잡는다" | JEP 360(Release 15) · 397(Release 16) · 409(Release 17) · JEP 12 | 고침 |
+| `2-summary.md`:341 | 사실 | "원본의 주장 — 의심스럽다 (확인 필요)" → "원본의 주장 — 틀렸다. 첫 프리뷰는 Java 15(JEP 360)다" | 위와 같음 | 고침 |
+| `3-answer.md`:476 | 사실 | "… 사실 여부는 따로 확인할 거리다" → "… 사실과 다르다 — sealed 의 첫 프리뷰는 Java 15 다" | 위와 같음 | 고침 |
+| `2-summary.md`:275 | 이해 | "의심스러운 줄은 「어디서 틀리나 6」에서 다룬다" → "틀린 줄은 「어디서 틀리나 6」에서 다룬다" | 「어디서 틀리나 6」이 "왜 틀렸나"로 바뀌었는데 가리키는 문장만 "의심스러운"으로 남아 있었다 | 고침 |
+| `3-answer.md`:36 | 이해 | "빈 문자열이 공백뿐인 것으로 보아 `isBlank()` 가 `true` 이므로" → "빈 문자열에도 `isBlank()` 가 `true` 이므로(`isBlank()` 는 비었거나 공백뿐이면 `true`)" | 빈 문자열은 "공백뿐"이 아니라 "비었음"으로 `true` 다. 돌려 본 결과도 `false` | 고침 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 · 정답 코드와 시작 코드의 타임라인 줄 `Java 14: @Preview sealed interface` | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안 · 타임라인 줄은 원본을 옮긴 코드라 그대로 뒀다(글이 틀렸다고 밝힌다) | 위 실행 | 제안 |
+
+"(확인 필요)" 가운데 확인된 것(글의 표기는 그대로 뒀다): `permits` 의 생략과 같은 모듈 · 같은 패키지 제약(JEP 409) · private 인터페이스 메서드는 Java 9(JEP 213) · 패턴 매칭 `switch` 는 Java 21 정식(JEP 441).
+
+줄 번호는 고친 뒤의 것이다.
+
+문장 다듬기: 없음. 그 밖에는 문제 없음.
+
+갈래별 수: 사실 7 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 03 의 합과 다음 묶음에 알릴 것
+
+- 합: 본 줄 5,093 · 사실 16 · 질문정답 0 · 낡음 0 · 이해 6 · 문장 0 · 구조 제안 5 · 확인하지 못함 2.
+- 2026-12-31 에 이어서 한 것: 주제 다섯의 고침을 받아 둔 원문과 다시 맞춰 보고(생성자 넷 · `modifyOnCreate` 의 기본값과 `if (!isNew || modifyOnCreation)` · `setAuthenticated(true)` · JEP 360 · 397 · 409 의 판), 정답 코드와 변형 셋(재생에서 `apply` 를 부를 때의 기록 두 벌 · 중첩 인터페이스의 `private` · `case` 가 빠진 `switch` 식)을 JDK 21 로 다시 돌렸다. 세 파일을 다시 읽어 남은 가리킴말 하나(interface-evolution 275줄)를 더 고쳤다.
+- 되풀이될 만한 결함의 꼴: ① "이렇게 하면 이런 오류가 난다"는 서술이 이 코드에서는 성립하지 않는다(재생에서 `apply` 를 불러도 잔액은 그대로 · 중첩 인터페이스의 `private` 은 같은 최상위 클래스에서 닿는다) — 글이 말한 변형을 실제로 만들어 돌려 본다 ② 원본 팁이 기본 설정의 동작을 빠뜨린다(`modifyOnCreate = true`) — 어노테이션의 속성 기본값을 소스에서 본다 ③ "(확인 필요)"가 붙은 판 번호 · 생성자 꼴은 대개 소스 한 파일로 갈린다.
+- 이 갈래의 예제는 모두 `Main` 안에 타입을 중첩한다 — `private` · `static` 의 접근 서술은 "최상위로 떼어 냈을 때"와 "중첩된 그대로"를 갈라 돌려 본다.
+- JPA · Spring 주제는 돌리지 못한다. 프레임워크의 기본값과 생성자 꼴은 공식 저장소의 소스를 받아 대조한다(Jakarta Persistence 의 태그 이름은 `3.2-3.2.0-RELEASE` 꼴).
