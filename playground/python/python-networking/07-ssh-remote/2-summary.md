@@ -273,7 +273,7 @@ paramiko 는 풀어 주지 않는다 — `key_filename='~/.ssh/id_rsa'` 도 `RSA
 `with` 는 `__enter__` 가 끝까지 성공해야 블록에 들어가고, 그래야 나올 때 `__exit__` 를 부른다.
 `__enter__` 안의 `connect()` 가 예외를 던지면 `__exit__` 는 불리지 않는다.
 이때 `self.client` 에 만들어 둔 `SSHClient` 는 `close()` 없이 남는다.
-로컬 SSH 서버에 틀린 비밀번호로 붙어 보면 `AuthenticationException` 이 나고 `__exit__` 는 한 번도 불리지 않으며, `client` 의 전송 계층은 `close()` 를 직접 부를 때까지 서버와 이어진 채로 남는다(paramiko 5.1.0).
+로컬 SSH 서버에 틀린 비밀번호로 붙어 보면 `AuthenticationException` 이 나고 `__exit__` 는 한 번도 불리지 않으며, `client` 의 전송 계층은 서버와 이어진 채로 남는다 — `close()` 를 직접 부르거나, 로그인을 기다리던 서버가 먼저 끊어야 끝난다(paramiko 5.1.0).
 
 ### 7. `shell=True` 에 바깥 입력을 이어 붙인다
 
@@ -358,7 +358,7 @@ paramiko 는 풀어 주지 않는다 — `key_filename='~/.ssh/id_rsa'` 도 `RSA
 
 - known_hosts 를 쓰려면 `client.load_system_host_keys()` 로 사용자의 known_hosts(OpenSSH 가 쓰는 그 파일)를 읽는다. 호스트 키 정책은 따로 바꾸지 않아도 `RejectPolicy` 가 기본이다 — `AutoAddPolicy` 를 거는 줄을 빼기만 하면 된다. 로컬 SSH 서버에 붙어 보면 known_hosts 에 없는 서버는 `SSHException: Server '…' not found in known_hosts` 로 거절되고, 그 서버의 키를 known_hosts 에 적어 둔 뒤에는 같은 코드로 접속된다(paramiko 5.1.0).
 - `exec_command` 의 `timeout` 은 명령 전체의 제한 시간이 아니라 채널에서 읽기 · 쓰기 한 번을 기다리는 시간 제한이다(paramiko 문서: 「명령의 채널 타임아웃을 정한다 — `Channel.settimeout` 을 보라」). `timeout=1` 로 `sleep 3` 을 돌리면 `stdout.read()` 가 약 1초 뒤 `TimeoutError`(`socket.timeout`)로 끝나지만, 0.7초마다 한 줄씩 네 번 찍는 2.8초짜리 명령은 같은 `timeout=1` 로도 끝까지 읽힌다(paramiko 5.1.0).
-- `stdout` 을 끝까지 읽은 뒤에 `stderr` 를 읽는 방식은, 원격 명령이 `stderr` 로 아주 많이 쓰면 서로 기다리다 멈춘다. 로컬 SSH 서버로 재 보면 `stderr` 에 1,000,000바이트를 쓰는 명령은 문제없이 읽히지만, 채널의 기본 창 크기인 2,097,152바이트를 쓰는 명령부터는 `stdout.read()` 가 돌아오지 않는다 — 원격은 `stderr` 를 받아 줄 자리가 나기를 기다리고, 내 쪽은 `stdout` 이 닫히기를 기다린다. `exec_command` 를 부르기 전에 채널에 `set_combine_stderr(True)` 를 걸어 두 흐름을 합치면 5,000,000바이트도 한 번에 읽힌다(paramiko 5.1.0). `get_pty=True` 로도 풀린다는 말은 확인하지 못했다 (확인 필요).
+- `stdout` 을 끝까지 읽은 뒤에 `stderr` 를 읽는 방식은, 원격 명령이 `stderr` 로 아주 많이 쓰면 서로 기다리다 멈춘다. 로컬 SSH 서버로 재 보면 `stderr` 에 1,000,000바이트를 쓰는 명령은 문제없이 읽히지만, 채널의 기본 창 크기인 2,097,152바이트를 쓰는 명령부터는 `stdout.read()` 가 돌아오지 않는다 — 원격은 `stderr` 를 받아 줄 자리가 나기를 기다리고, 내 쪽은 `stdout` 이 닫히기를 기다린다. `exec_command` 를 부르기 전에 채널에 `set_combine_stderr(True)` 를 걸어 두 흐름을 합치면 5,000,000바이트도 한 번에 읽힌다(paramiko 5.1.0). `exec_command` 에 `get_pty=True` 를 주어도 풀린다 — 원격이 의사 터미널 하나에 두 흐름을 함께 쓰므로 `stderr` 의 글자가 `stdout` 으로 오고, 5,000,000바이트도 끝까지 읽힌다. 대신 줄바꿈이 `\r\n` 으로 바뀌어 온다(OpenSSH 9.6 서버).
 - 원격 포트 포워딩(`ssh -R`)은 방향이 반대다 — 원격 서버 쪽 포트로 들어온 연결을 내 PC 쪽으로 넘긴다(OpenSSH `ssh(1)`: 「원격 호스트의 TCP 포트로 온 연결을 로컬 쪽으로 넘긴다」).
 - `local_bind_address` 에 포트 0 을 주면 운영체제가 빈 포트를 골라 주고, 그 값을 `local_bind_port` 로 읽는 방식이 충돌을 피한다 — `('127.0.0.1', 0)` 으로 열면 `local_bind_port` 에 그때 고른 포트 번호가 들어 있다(sshtunnel 0.5.1). `local_bind_address` 를 아예 안 주면 모든 인터페이스(`0.0.0.0`)의 아무 포트에서 듣는다(sshtunnel README).
 - 명령에 바깥 값을 넣어야 하면 `shlex.quote` 로 감싸 셸 인젝션을 막는다 — `'echo ' + 'x; echo INJECTED'` 를 셸로 돌리면 두 줄(`x` · `INJECTED`)이 찍히고, `shlex.quote` 로 감싸면 `x; echo INJECTED` 한 줄이 글자 그대로 찍힌다(Python 3.12.3). POSIX 셸이 아닌 셸이나 Windows 의 셸에서는 `shlex.quote` 가 맞게 감싼다는 보장이 없다(Python 문서).

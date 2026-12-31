@@ -343,7 +343,7 @@ class Order(BaseModel):
 ### 7. frozen 모델을 고쳐 쓰려 하기
 `frozen=True` 모델에 `cfg.host = "remote"` 를 하면 예외가 난다.
 값을 바꾸고 싶으면 새 객체를 만든다.
-막히는 것은 속성에 대입하는 일뿐이다 — 필드가 리스트면 `cfg.tags.append(...)` 처럼 안의 값을 고치는 것은 막지 않는다(pydantic 2.14.4).
+막히는 것은 속성에 대입하거나 속성을 지우는(`del cfg.host`) 일이다 — 필드가 리스트면 `cfg.tags.append(...)` 처럼 안의 값을 고치는 것은 막지 않는다(pydantic 2.14.4).
 
 ### 8. v1 이름 쓰기
 v2 에서는 `.dict()` 대신 `.model_dump()` 다.
@@ -432,7 +432,7 @@ Pydantic 은 따로 설치해야 한다.
 ## 더 들어가면
 
 - `model_validator` 에는 `mode='before'` 도 있어, 타입 변환 전에 원본 입력(dict 등)을 받아 손볼 수 있다(Pydantic 문서: before 검증기는 「Pydantic 의 내부 파싱과 검증 — 이를테면 `str` 을 `int` 로 바꾸는 일 — 보다 먼저 돈다」). `B(years='7')` 로 부르면 before 검증기가 `{'years': '7'}` 이라는 dict 를 받고, 거기서 `{'age': '7'}` 로 고쳐 돌려주면 `age=7` 인 모델이 된다(pydantic 2.14.4). `mode='after'` 와 달리 `@classmethod` 를 함께 단다.
-- 자동 변환을 끄고 타입이 정확히 맞을 때만 받는 엄격(strict) 모드가 있다 — `model_config = ConfigDict(strict=True)` 인 모델이나 `모델.model_validate(데이터, strict=True)` 에서는 `age="25"` 가 `ValidationError`(오류 종류 `int_type`)다(pydantic 2.14.4).
+- 자동 변환을 거의 끄고 대개 타입이 맞을 때만 받는 엄격(strict) 모드가 있다 — `model_config = ConfigDict(strict=True)` 인 모델이나 `모델.model_validate(데이터, strict=True)` 에서는 `age="25"` 가 `ValidationError`(오류 종류 `int_type`)다(pydantic 2.14.4). 예외도 있다 — `float` 필드는 엄격 모드에서도 정수 `1` 을 `1.0` 으로 받는다.
 - `EmailStr` 은 쓰려면 `email-validator` 패키지가 추가로 필요하다 — 그 패키지가 없어도 원본처럼 import 만 하는 것은 되고, 필드 타입으로 쓴 모델을 정의하는 순간 `ImportError`(「email-validator is not installed」 — `pip install 'pydantic[email]'` 로 깔라고 알려 준다)가 난다(pydantic 2.14.4). 깔고 나면 `email: EmailStr` 필드는 `"test"` 를 `ValidationError` 로 막는다.
 - v1 의 `@validator` · `@root_validator` 는 v2 에서 `@field_validator` · `@model_validator` 로 바뀌었다(Pydantic 의 옮겨 가기 안내: 두 옛 데코레이터는 폐기 예정이고 새 것으로 바꿔 써야 한다). v1 의 `.dict()` 도 2.14.4 에서 아직 돌지만 「v3 에서 없어진다」는 폐기 경고를 낸다.
 - 환경 변수에서 설정을 읽는 `BaseSettings` 는 v2 에서 별도 패키지(`pydantic-settings`)로 나뉘었다 — `from pydantic import BaseSettings` 는 「`pydantic-settings` 패키지로 옮겨졌다」는 `PydanticImportError` 로 끝난다(pydantic 2.14.4).

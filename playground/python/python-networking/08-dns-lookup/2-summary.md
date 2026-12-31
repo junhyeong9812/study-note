@@ -363,7 +363,7 @@ IP 주소 · 별칭 · 결과 개수 · 차례는 네트워크 · 지역 · 시�
 - `getaddrinfo` 에 `family=socket.AF_INET6` 처럼 주소 체계를 지정하면 한쪽만 받을 수 있다 — 위 호출의 결과는 모두 `AF_INET6` 이다.
 - 파이썬 문서는 IPv4/IPv6 를 모두 다루려면 `gethostbyname` 계열 대신 `getaddrinfo` 를 쓰라고 권한다(`gethostbyname` 설명: 「IPv6 이름 풀이를 지원하지 않는다 — IPv4/v6 를 함께 다루려면 `getaddrinfo` 를 써야 한다」).
 - 만료 판단에는 시스템 시계 조정의 영향을 받는 `time.time()` 보다 `time.monotonic()` 이 안전하다(Python 문서: 「뒤로 갈 수 없는 시계 — 시스템 시계가 바뀌어도 영향을 받지 않는다」). 기준점이 정해져 있지 않아 두 번 잰 값의 차이만 뜻이 있다.
-- 레코드의 실제 TTL 을 존중하려면 `dnspython` 같은 서드파티 라이브러리로 DNS 응답을 직접 받아야 한다 — `dns.resolver.resolve('www.python.org', 'A')` 가 돌려준 응답의 `rrset.ttl` 이 그 레코드의 TTL(초, 정수)이고, `expiration` 이 그 TTL 로 셈한 만료 시각이다(dnspython 2.9.2).
+- 레코드의 실제 TTL 을 존중하려면 `dnspython` 같은 서드파티 라이브러리로 DNS 응답을 직접 받아야 한다 — `dns.resolver.resolve('www.python.org', 'A')` 가 돌려준 응답의 `rrset.ttl` 이 그 레코드의 TTL(초, 정수)이고, `expiration` 은 만료 시각이다(dnspython 2.9.2). 별칭(CNAME)을 거쳐 온 답이면 `expiration` 은 거쳐 온 별칭 레코드들의 TTL 까지 통틀어 가장 짧은 것으로 셈한다.
 - `socket.create_connection((host, port), timeout)` 은 `getaddrinfo` 결과를 차례로 시도해 접속하는 편의 함수다(Python 문서: 이름을 `AF_INET` · `AF_INET6` 양쪽으로 풀고 「접속이 될 때까지 가능한 모든 주소에 차례로 접속해 본다」).
 - 포트 확인은 자기가 관리하는 호스트에만 하는 것이 원칙이다 — 남의 시스템을 훑는 것은 문제가 될 수 있다(확인 필요).
 - 여러 포트를 빠르게 확인하려면 스레드나 `asyncio` 로 동시에 시도한다(확인 필요).
