@@ -334,7 +334,7 @@ CSS `width: 100%` 로 캔버스가 늘어나도 그리기 좌표는 여전히 40
 
 ## 더 들어가면
 
-- 캔버스를 한 변이 `CONNECT_DIST` 이상인 격자 칸으로 나눠 같은 칸과 이웃 칸(대각선 포함)의 점끼리만 비교하면, 이을 쌍을 빠뜨리지 않고 비교 수를 줄일 수 있다 — 점이 고르게 퍼져 있을 때의 이야기이고, 점이 한 칸에 몰리면 줄지 않는다.
+- 캔버스를 한 변이 `CONNECT_DIST` 이상인 격자 칸으로 나눠 같은 칸과 이웃 칸(대각선 포함)의 점끼리만 비교하면, 이을 쌍을 빠뜨리지 않고 비교 수를 줄일 수 있다 — 칸이 캔버스보다 충분히 작고 점이 고르게 퍼져 있을 때의 이야기이고, 칸이 캔버스만큼 크거나 점이 한 칸에 몰리면 줄지 않는다.
 - 대부분의 브라우저는 뒤로 가려진 탭이나 숨은 `<iframe>` 에서 `requestAnimationFrame` 호출을 멈춘다([MDN `requestAnimationFrame`](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)).
 - 고해상도 화면에서 선을 또렷하게 하려면 `window.devicePixelRatio` 만큼 그리기 해상도를 키우는 방법이 쓰인다([MDN `devicePixelRatio`](https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio) 의 캔버스 예).
 - `requestAnimationFrame` 콜백이 받는 시각 인자로 프레임 사이 시간을 재서 곱하면, 화면 갱신 빈도가 달라도 같은 빠르기로 움직이게 할 수 있다 — 그러지 않으면 주사율이 높은 화면에서 더 빨리 움직인다([MDN `requestAnimationFrame`](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)).
