@@ -884,7 +884,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The `link` element」](https://html.spec.whatwg.org/multipage/semantics.html#the-link-element)·[「Link types」](https://html.spec.whatwg.org/multipage/links.html#linkTypes)·[「Blocking attribute」](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#blocking-attributes) 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 지원 상태는 **Baseline** 으로 읽는다. `<link rel=stylesheet>` 는 1990년대부터, `preload`/`preconnect` 는 2016년 전후, `modulepreload` 는 2019년 전후에 자리 잡았다.
 

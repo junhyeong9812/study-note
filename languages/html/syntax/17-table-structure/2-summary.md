@@ -35,7 +35,7 @@ Google Chrome 151.0.7922.173
 | **⑥ `renderBlockingStatus`** | **해당 없음** | 렌더를 막는 자원이 없다 — **잴 것이 없다** |
 
 - ★★ **제5의 상태 — 「같은 질문을 다른 확인 방법으로 물었다」.** 「행의 순서는?」을 창 ① 에 물으면 **소스 순서**가, 창 ② 에 물으면 **화면 순서**가, `table.rows` 에 물으면 **IDL 이 정한 순서**가 나온다((4)). 셋 다 틀린 답이 아니다 — **창마다 다른 것을 잰다.** ★ 그리고 명세의 「표 처리 모델」이 매기는 순서는 **어느 창에도 직접 안 나온다** — 페이지 스크립트로 옮겨 계산했다. **그 계산 열도 확인 방법을 바꿔 물은 것**이다.
-- ★ **창 ⑦ 은 이 배치에서 둘로 늘었다.** CDP `Accessibility.getFullAXTree` 에 더해 **`chrome://accessibility` 의 「blink」 내부 덤프**를 같은 브라우저에서 받는다 — CDP 에는 없는 **`nameFrom`(이름의 출처)** 과 **표 좌표(`tableRowIndex`·`tableCell*`)** 가 거기 있다. 하네스는 [3-answer.md](3-answer.md) 에 있다.
+- ★ **창 ⑦ 은 이 배치에서 둘로 늘었다.** CDP `Accessibility.getFullAXTree` 에 더해 **`chrome://accessibility` 의 「blink」 내부 덤프**를 같은 브라우저에서 받는다 — CDP 에는 없는 **`nameFrom`(이름의 출처)** 과 **표 좌표(`tableRowIndex`·`tableCell*`)** 가 거기 있다. 하네스는 `3-answer.md` 에 있다.
 
 ## 한눈에 — 쉽게 말하면
 
@@ -701,9 +701,9 @@ $ python3 html17b-cdp.py page html17b-17-col.html
 ```
 
 > **보이는 것** — 표의 **맨 위 줄이 「thead — 소스의 맨 뒤」**, 가운데가 tbody, **맨 아래가 「tfoot — 소스의 맨 앞」** 이다. 소스에서는 순서가 정반대다.\
-> **바꿔 볼 것** — `<thead>` 를 `<tbody>` 로 바꾸면 그 줄이 **가운데**로 내려온다 — 두 `tbody` 는 소스 순서대로 서고, `tfoot` 은 여전히 맨 아래다(실측: 행의 top 이 11 · 41 · 71 로 「tbody · thead 글자의 줄 · tfoot」. [3-answer.md](3-answer.md) 의 `## 실행 검증`)
+> **바꿔 볼 것** — `<thead>` 를 `<tbody>` 로 바꾸면 그 줄이 **가운데**로 내려온다 — 두 `tbody` 는 소스 순서대로 서고, `tfoot` 은 여전히 맨 아래다(실측: 행의 top 이 11 · 41 · 71 로 「tbody · thead 글자의 줄 · tfoot」. `3-answer.md` 의 `## 실행 검증`)
 
-*(Chrome 151 headless 실측, 창 폭 1000: 행의 top 이 thead 11 · tbody 41 · tfoot 71. 검증 파일은 [3-answer.md](3-answer.md) 의 `## 실행 검증`, 출력은 아래)*
+*(Chrome 151 headless 실측, 창 폭 1000: 행의 top 이 thead 11 · tbody 41 · tfoot 71. 검증 파일은 `3-answer.md` 의 `## 실행 검증`, 출력은 아래)*
 
 ```text
 $ google-chrome --headless --disable-gpu --no-sandbox --window-size=1000,800 --dump-dom html17b-17-democheck.html 2>/dev/null | sed -n '/^--OUT$/,/^OUT--$/{//!p}'
@@ -845,7 +845,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [HTML 4.01 §11.2.1](https://www.w3.org/TR/html401/struct/tables.html)(옛 `tfoot` 위치 규칙 — 대조용) · [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Tabular data」](https://html.spec.whatwg.org/multipage/tables.html) 절(요소마다의 콘텐츠 모델 · `HTMLTableElement` 의 `rows`·`insertRow()` 단계 · 4.9.12 「표 처리 모델」)과 [파싱 절의 「in table」 삽입 모드](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-intable), [렌더링 절 15.3.8 Tables](https://html.spec.whatwg.org/multipage/rendering.html#tables-2), [HTML-AAM](https://w3c.github.io/html-aam/)(편집본 — `table`·`caption`·`tbody` 의 역할과 「table 요소의 접근 가능한 이름 계산」), [CSS 2.1 §17.3 Columns](https://www.w3.org/TR/CSS2/tables.html#columns)(열에 적용되는 속성 넷). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다(캡처 조립기). 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다(캡처 조립기). 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다** — 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — HTML 에는 언어 버전이 없다. `api.webstatus.dev` 조회로 **「Tables」(`table`) 는 Baseline widely**(newly 2015-07-29 → widely 2018-01-29), **`display: table` 도 widely** 다. 이 주제의 표면은 전부 오래된 것이다 — **바뀌는 것은 표면이 아니라 파서·트리가 그 표면으로 만드는 것**이다.
 **선행** — [03번 주제](../03-parser-and-error-recovery/2-summary.md)(파서 오류 복구 — 이 주제의 `tbody` 삽입과 foster parenting 은 **그쪽 (2)·(3) 의 결론 위에 선다**)와 [05번 주제](../05-content-categories-and-models/2-summary.md)(콘텐츠 모델).

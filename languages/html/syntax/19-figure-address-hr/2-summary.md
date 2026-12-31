@@ -455,7 +455,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [`figure`·`figcaption`](https://html.spec.whatwg.org/multipage/grouping-content.html#the-figure-element)(콘텐츠 모델 — 「`figcaption` 은 첫째 또는 마지막」)·[`hr`](https://html.spec.whatwg.org/multipage/grouping-content.html#the-hr-element)(「문단 수준의 주제 전환 — 또는 `select` 의 선택지 사이 구분선」)·[`address`](https://html.spec.whatwg.org/multipage/sections.html#the-address-element)(「가장 가까운 `article`·`body` 의 **연락처**」)와 [`select` 의 콘텐츠 모델](https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element), [파싱 절의 `hr` 시작 태그 줄](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody), 그리고 [HTML-AAM](https://w3c.github.io/html-aam/)(편집본 — `figure`·`figcaption`·`address`·`hr` 의 역할과 「figure 요소의 이름 계산」). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다(캡처 조립기). 하네스는 [17번 주제의 3-answer.md](../17-table-structure/3-answer.md) `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다(캡처 조립기). 하네스는 17번 주제의 `17-table-structure/3-answer.md` `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다** — 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — `api.webstatus.dev` 조회로 **`<figure>`·`<figcaption>`·`<address>`·`<hr>` 는 전부 Baseline widely**(2018-01-29). ★ **`select` 안의 `hr`** 은 명세가 최근에 콘텐츠 모델로 받아들인 자리다 — 관련 항목 **「Customizable `<select>`」 는 Baseline limited** 다(그 기능 전체가 limited 이지 `hr` 한 가지를 따로 잰 것은 아니다).
 **선행** — [11번 주제](../11-sectioning-and-landmarks/2-summary.md)(구획 요소와 랜드마크 — 창 ⑦ 을 연 편. `address` 가 「가장 가까운 `article`·`body`」를 보는 것이 그쪽 구획 개념 위에 선다).
