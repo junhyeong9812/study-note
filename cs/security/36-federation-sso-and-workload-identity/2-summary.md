@@ -69,7 +69,7 @@ SAML 2.0은 2005년 3월에 OASIS 표준이 됐다. 웹 브라우저 SSO 프로�
 
 - *바인딩(binding)*: SAML 메시지를 실어 나르는 방법. HTTP Redirect 바인딩은 메시지를 DEFLATE로 압축해 URL의 `SAMLRequest` 인자에 싣고, HTTP POST 바인딩은 base64로 form의 칸에 싣는다(Bindings §3.4 · §3.5). 프로파일은 응답에 HTTP Redirect 바인딩을 쓰면 안 된다고 적는다(MUST NOT, §4.1.2). 응답이 대개 브라우저가 받는 URL 길이를 넘기 때문이다. 그래서 응답은 POST(또는 Artifact)로 온다.
 - *ACS(assertion consumer service)*: SP가 응답을 받는 주소.
-- OIDC의 인가 코드 흐름과 다른 점: 응답이 **브라우저를 지나** SP에 닿는다. 14번의 코드는 브라우저를 지나도 그 뒤에 서버끼리의 교환이 한 번 더 있지만, POST 바인딩의 어서션은 그것 자체가 로그인 증서다. 그래서 프로파일은 POST 바인딩이면 어서션에 서명해야 한다(MUST)고 적는다(§4.1.4.5).
+- OIDC의 인가 코드 흐름과 다른 점: 응답이 **브라우저를 지나** SP에 닿는다. 14번의 코드는 브라우저를 지나도 그 뒤에 서버끼리의 교환이 한 번 더 있지만, POST 바인딩의 어서션은 그것 자체가 로그인 증서다. 그래서 프로파일은 POST 바인딩이면 어서션에 서명해야 한다(MUST)고 적는다(§4.1.4.5). 2012년의 승인된 정오표(Errata 05, E26)는 이 문장을 어서션마다 서명으로 보호해야 하고 어서션에 걸든 그것을 담은 `<Response>`에 걸든 된다고 고쳐 적었다.
 - 어서션의 뼈대(실험이 만든 것을 줄여 적었다 — 서명의 안쪽은 `…`로 줄이고 `ds:` 접두어를 붙였으며 속성의 차례를 읽기 쉽게 바꿨다):
 
 ```xml
@@ -97,7 +97,7 @@ SAML 2.0은 2005년 3월에 OASIS 표준이 됐다. 웹 브라우저 SSO 프로�
   - `InResponseTo`가 자기가 보낸 `AuthnRequest`의 ID와 같은지 본다.
   - POST 바인딩이면 쓴 어서션 ID를 기한 동안 기억해 같은 어서션을 두 번 받지 않는다.
 - `Audience`도 조건이다. IdP는 베어러 어서션에 SP의 식별자를 `<Audience>`로 넣어야 하고(§4.1.4.2), SP는 자기가 대상이 아닌 어서션을 받지 않는다. 14번의 `aud` 검사와 같은 일이다.
-- *IdP가 시작하는 SSO*: 사용자가 IdP의 포털에서 앱 아이콘을 누르면 IdP가 요청 없이 응답을 보낸다. 프로파일은 이것을 요청받지 않은 응답(unsolicited response)이라 부르고, 이때는 `InResponseTo`가 없어야 한다고 적는다(§4.1.5). SP가 "내가 시작한 흐름인가"를 확인할 수단이 하나 없어지는 것이다(해석 — 14번의 `state`가 없는 콜백과 같은 자리다).
+- *IdP가 시작하는 SSO*: 사용자가 IdP의 포털에서 앱 아이콘을 누르면 IdP가 요청 없이 응답을 보낸다. 프로파일은 이것을 요청받지 않은 응답(unsolicited response)이라 부르고, 이때는 `InResponseTo`가 없어야 한다고 적는다(§4.1.5). SP가 "내가 시작한 흐름인가"를 확인할 수단이 하나 없어지는 것이다. 정오표는 이 방식이 CSRF 취약점으로 이어질 수 있다고 적고, SP가 이런 응답을 받지 않게 끄는 수단을 갖추라고 한다(SHOULD). 14번의 `state`가 없는 콜백과 같은 자리다(해석).
 - 약한 곳은 **서명 형식**이다. XML 서명은 문서의 일부에만 걸 수 있고, 서명이 어느 요소를 덮는지는 서명 안의 `Reference URI="#_a1"`가 ID로 가리킨다(Core §5.4.2). "서명이 유효하다"와 "내가 읽은 요소가 서명된 그 요소다"는 다른 사실이다.
   - Somorovsky 등(USENIX Security 2012)은 SAML 프레임워크 14개 가운데 11개에서 이 틈을 쓰는 서명 포장(XML signature wrapping) 취약점을 찾았다. 논문은 원인을 둘로 든다. 서명과 서명된 내용의 위치가 바뀔 수 있다는 것, 그리고 서명을 검증하는 부분과 주장을 읽는 부분이 문서를 따로 보고 참 · 거짓만 주고받는다는 것.
   - 2025년의 ruby-saml 취약점(CVE-2025-25291 · 25292)도 같은 틈이다. GitHub Security Lab의 글은 서명 검증 경로에서 XML 파서 둘(REXML · Nokogiri)이 같은 문서를 다르게 읽어, 유효한 서명 하나를 가진 공격자가 아무 사용자로나 로그인할 수 있었다고 적는다. 1.18.0에서 고쳤다.
@@ -124,7 +124,7 @@ SAML 2.0은 2005년 3월에 OASIS 표준이 됐다. 웹 브라우저 SSO 프로�
 - 관찰 2: 넷째 줄처럼 서명된 요소를 직접 고치면 느슨한 SP도 거절한다. 그래서 "서명 검증을 한다"는 시험만으로는 둘째 · 셋째 줄이 드러나지 않는다.
 - 관찰 3: 셋째 줄은 "서명이 **있으면** 검증한다"의 결과다. 서명이 없는 것을 실패로 다루지 않으면 서명을 떼는 것만으로 통과한다.
 - 관찰 4: 다섯째 ~ 여덟째 줄의 응답은 전부 IdP가 정상으로 서명한 것이다. 서명만 보는 SP는 다른 SP에 준 것 · 기한이 지난 것 · 다른 요청의 것 · 이미 쓴 것을 가리지 못한다.
-- 한계: 엄격한 SP가 막은 것은 이 여덟 가지뿐이다. 서명 포장에는 변형이 많다(논문). 직접 짜지 말고 검증된 라이브러리를 쓰고 판을 올린다.
+- 한계: 엄격한 SP가 시험받은 것은 이 여덟 입력뿐이다. 어서션이 하나인 응답만 받는 것도 실험의 선택이다. 프로파일은 어서션이 여럿인 응답을 허용한다(§4.1.4.2). 서명 포장에는 변형이 많다(논문). 직접 짜지 말고 검증된 라이브러리를 쓰고 판을 올린다.
 
 ### 3. SAML과 OIDC — 같은 일을 하는 두 규약
 
@@ -140,7 +140,7 @@ SAML 2.0은 2005년 3월에 OASIS 표준이 됐다. 웹 브라우저 SSO 프로�
 | API 호출용 토큰 | 없다(로그인까지) | access token이 함께 온다 |
 
 - 서명이 덮는 범위가 다르다. JWS는 토큰 전체를 한 덩어리로 서명한다. XML 서명은 문서 안의 한 요소를 ID로 가리켜 서명한다. 2절의 서명 포장은 뒤의 방식에서만 생긴다. JWT의 위험은 다른 곳에 있다([12-tokens-and-jwt](../12-tokens-and-jwt/2-summary.md)의 `alg` 혼동).
-- 둘 다 RP가 주체를 다른 RP와 이어 보지 못하게 하는 식별자를 둔다. SP 800-63C-4는 쌍별 가명 식별자(pairwise pseudonymous identifier)를 쓸 때 IdP가 RP마다 다른 식별자를 만들어야 한다고 적는다. SAML의 persistent NameID(Core §8.3.7 — IdP와 SP의 쌍에만 통하는 불투명한 값)와 OIDC의 pairwise `sub`(OIDC Core §8)가 그것이다.
+- 둘 다 RP가 주체를 다른 RP와 이어 보지 못하게 하는 식별자를 둔다. SP 800-63C-4는 쌍별 가명 식별자(pairwise pseudonymous identifier)를 쓸 때 IdP가 RP마다(또는 정해 둔 RP 묶음마다) 다른 식별자를 만들어야 한다고 적는다. SAML의 persistent NameID(Core §8.3.7 — IdP와 SP의 쌍에만 통하는 불투명한 값)와 OIDC의 pairwise `sub`(OIDC Core §8)가 그것이다.
 
 ### 4. SSO 세션과 로그아웃 — 한 번 들어온 뒤가 더 길다
 
@@ -152,10 +152,10 @@ SAML 2.0은 2005년 3월에 OASIS 표준이 됐다. 웹 브라우저 SSO 프로�
                                                    SP-A 의 세션은 SP-A 가 끝내기 전까지 산다
 ```
 
-- 세션은 셋 이상이다. IdP의 세션 하나와 SP마다의 세션. 어서션과 ID 토큰은 로그인 순간의 사실이고, 그 뒤 SP의 세션이 얼마나 사는지는 SP가 정한다.
+- 세션은 하나가 아니다. IdP의 세션 하나와 SP마다의 세션이 있어, 위의 그림처럼 SP가 둘이면 셋이다. 어서션과 ID 토큰은 로그인 순간의 사실이고, 그 뒤 SP의 세션이 얼마나 사는지는 SP가 정한다.
 - IdP가 SP 세션의 끝을 알려 줄 수는 있다. SAML의 `AuthnStatement`에 `SessionNotOnOrAfter`가 있으면 SP는 그 시각에 세션을 버려야 한다(SHOULD, Profiles §4.1.4.3).
 - 한꺼번에 끝내는 규약이 따로 있다. SAML의 Single Logout 프로파일(§4.4)과 OIDC Back-Channel Logout 1.0이다. 뒤의 것은 OP가 RP의 주소로 로그아웃 토큰(JWT)을 직접 보낸다. 토큰에는 `events` 클레임이 있고 `sub`나 `sid` 가운데 하나 이상이 있어야 하며, ID 토큰으로 오인되지 않게 `nonce`는 금지다.
-  - 같은 명세가 적는 맞바꿈: 서버끼리 보내므로 사용자의 브라우저가 열려 있지 않아도 닿지만, RP는 `sid`로 자기 세션을 찾아 끝내는 수단을 직접 만들어야 한다.
+  - 같은 명세가 적는 맞바꿈: 서버끼리 보내므로 사용자의 브라우저가 열려 있지 않아도 닿지만, 브라우저의 쿠키나 로컬 저장소를 쓸 수 없으므로 RP는 토큰의 `sub`나 `sid`로 자기 세션을 찾아 끝내는 수단을 직접 만들어야 한다.
 - 로그아웃 규약이 없는 SP가 많다(해석). 그래서 계정을 막는 일과 세션을 끝내는 일을 나눠 본다. 민감한 SP는 세션을 짧게 두고 다시 IdP를 거치게 한다. 토큰 쪽의 폐기는 [17-refresh-token-rotation-and-revocation](../17-refresh-token-rotation-and-revocation/2-summary.md).
 
 ### 5. 워크로드 신원 — 사람이 아닌 호출자는 무엇으로 자기를 증명하나
@@ -164,13 +164,15 @@ SAML 2.0은 2005년 3월에 OASIS 표준이 됐다. 웹 브라우저 SSO 프로�
 
 | 방법 | 누가 만드나 | 기한 | 대상 | 새면 |
 |---|---|---|---|---|
-| 고정 API 키 · 서비스 계정 키 파일 | 사람이 만들어 넣어 준다 | 없거나 길다 | 없다(어디서든 통한다) | 바꿀 때까지 계속 쓰인다 |
+| 고정 API 키 · 서비스 계정 키 파일 | 사람이 만들어 넣어 준다 | 없거나 길다 | 키에 적혀 있지 않다(그 키를 받는 곳이면 어디서든 통한다) | 바꿀 때까지 계속 쓰인다 |
 | 플랫폼이 넣어 주는 짧은 토큰 | 플랫폼이 실행 중에 넣고 바꿔 준다 | 짧다(시간 단위) | `aud`로 정한다 | 기한까지만, 그 대상에만 |
 | X.509 인증서 + 개인키(mTLS) | 플랫폼이 발급하고 바꿔 준다 | 짧다 | 연결마다 개인키로 증명한다 | 인증서만으로는 못 쓴다(개인키가 필요하다) |
 
 - *서비스 계정(service account)*: 쿠버네티스 문서의 정의로, 클러스터 안에서 구별되는 신원을 주는 사람이 아닌 계정이다.
-- 쿠버네티스가 파드에 넣어 주는 토큰이 둘째 줄의 예다. kubelet이 TokenRequest API로 토큰을 받아 파일로 넣는다. 수명은 기본 1시간이고 파드가 지워지면 끝난다. kubelet은 토큰이 수명의 80%를 넘기면 새로 받는다. 문서는 이 방식이 **기한이 없던** 옛 Secret 방식을 대신했다고 적는다.
+- 쿠버네티스가 파드에 넣어 주는 토큰이 둘째 줄의 예다. kubelet이 TokenRequest API로 토큰을 받아 파일로 넣는다. 수명은 기본 1시간이고 파드가 지워지면 끝난다. kubelet은 토큰이 수명의 80%를 넘기거나 24시간을 넘기면 새로 받는다. 문서는 이 방식이 **기한이 없던** 옛 Secret 방식을 대신했다고 적는다.
   - 토큰은 JWT다. 문서의 예에서 `sub`는 `system:serviceaccount:my-namespace:my-serviceaccount`이고 `aud` · `exp` · `iss`와, 어느 파드에 준 것인지(`kubernetes.io` 아래의 `pod`)가 들어 있다.
+  - 파드가 지워지면 끝난다는 것은 API 서버에 물을 때의 이야기다. 문서는 공개키로 JWT만 검증하는 쪽은 파드가 없어진 것을 모르고 `exp`까지 유효하게 본다고 적으며, 그것까지 확인하려면 TokenReview API를 쓰라고 한다.
+  - 파드에 저절로 붙는 API 서버용 토큰은 예외가 있다. API 서버의 `--service-account-extend-token-expiration`(기본 켜짐)이 옛 방식에서 옮겨 오는 동안의 실패를 막으려고 이 토큰의 기한을 1년까지 늘린다. 다른 서비스에 낼 토큰은 `audience`를 적어 따로 받는다(적용 3).
   - 문서가 적는 책임: "The application is responsible for reloading the token when it rotates." 파일은 바뀌지만 프로세스가 처음 읽은 값을 들고 있으면 바뀐 것을 모른다.
 - **다른 플랫폼의 자원**에 갈 때가 연합이다. 워크로드가 자기 플랫폼이 서명한 토큰을 내면 상대 플랫폼이 그 발급자를 미리 등록해 두었다가 자기 쪽의 짧은 자격 증명으로 바꿔 준다.
 
@@ -209,7 +211,7 @@ SAML 2.0은 2005년 3월에 OASIS 표준이 됐다. 웹 브라우저 SSO 프로�
 
 ### 실험: SPIRE로 워크로드에 신원을 준다
 
-(실험, 같은 PC · SPIRE 1.17.0(2026-12-21 릴리스) 서버 하나 · 에이전트 하나, 2027-01-01 — 신뢰 도메인 `prod.example`, 에이전트는 조인 토큰으로 노드 증명, 워크로드 증명은 `unix` 플러그인의 `unix:path` 셀렉터. 같은 바이너리를 `billing-api` · `report-batch` · `unknown-tool` 세 경로에 복사해 놓고 앞의 둘만 등록했다. 셋 다 같은 사용자로 돌렸고 아무 비밀도 넘기지 않았다. 시각은 UTC)
+(실험, 같은 PC · SPIRE 1.17.0(2026-12-21 릴리스) 서버 하나 · 에이전트 하나, 2027-01-01 — 신뢰 도메인 `prod.example`, 에이전트는 조인 토큰으로 노드 증명, 워크로드 증명은 `unix` 플러그인의 `unix:path` 셀렉터(`discover_workload_path = true`로 켜야 쓸 수 있다 — 기본은 꺼짐). 같은 바이너리를 `billing-api` · `report-batch` · `unknown-tool` 세 경로에 복사해 놓고 앞의 둘만 등록했다. 셋 다 같은 사용자로 돌렸고 아무 비밀도 넘기지 않았다. 시각은 UTC)
 
 ```text
 $ wl/billing-api api fetch x509
@@ -242,8 +244,8 @@ t=60s  serial=…85E3F741  notAfter=Dec 31 16:36:25 2026 GMT
 - 관찰 1: 같은 소켓에 같은 명령을 보냈는데 부른 프로세스의 **실행 파일 경로**에 따라 다른 신원이 나왔고, 등록되지 않은 경로에는 `no identity issued`가 돌아왔다. 워크로드는 토큰도 비밀번호도 내지 않았다.
 - 관찰 2: X.509-SVID는 SAN에 URI 하나, `CA:FALSE`, `Digital Signature`다. network/32가 명세에서 인용한 꼴 그대로다. 수명은 등록한 1시간이다(위에서 줄인 `Valid After`는 16:33:53이었다).
 - 관찰 3: JWT-SVID의 수명은 300초(`exp - iat`)이고 클레임은 `sub` · `aud` · `exp` · `iat` 넷뿐이다. 같은 토큰이 `ledger`를 대상으로는 유효하고 `report`를 대상으로는 유효하지 않다.
-- 관찰 4: 수명 60초의 인증서가 30초쯤마다 새 일련번호로 바뀌었다. 워크로드가 한 일은 다시 받아 가는 것뿐이다. 짧은 수명이 운영 부담이 되지 않는 까닭이 이 자동 교체다.
-- 한계: `unix:path`는 같은 노드에서 그 경로의 파일을 실행할 수 있는 쪽이면 같은 신원을 받는다. 셀렉터가 얼마나 좁은지가 신원의 세기다. 에이전트의 `insecure_bootstrap`은 시험용 설정이다(SPIRE의 기본 설정 파일의 주석).
+- 관찰 4: 수명 60초의 인증서가 30초쯤마다 새 일련번호로 바뀌었다. SPIRE 에이전트 문서가 적는 기본 교체 시점(수명의 절반)과 맞는다. 워크로드가 한 일은 다시 받아 가는 것뿐이다. 짧은 수명이 운영 부담이 되지 않는 까닭이 이 자동 교체다.
+- 한계: `unix:path`는 같은 노드에서 그 경로의 파일을 실행할 수 있는 쪽이면 같은 신원을 받는다. 셀렉터가 얼마나 좁은지가 신원의 세기다. 이 실험은 에이전트를 `insecure_bootstrap`으로 띄웠다. 에이전트가 서버를 확인하지 않고 붙는 설정이라, SPIRE 에이전트 문서는 안전한 설정이 아니며 시험과 개발에 쓸모가 있어 둔다고 적는다.
 
 ### 실험: 신뢰 도메인마다의 번들과 대상
 
@@ -285,7 +287,7 @@ report 가 받은 토큰(aud=report,ledger)을 ledger 에 다시 냄  : 통과(p
   - 원칙 4: 접근은 동적 정책으로 정한다. 정책의 입력은 클라이언트의 신원(사용자 계정이나 **서비스의 신원**)과 요청한 자산의 상태 등이다.
   - 원칙 6: 인증과 인가는 동적이고 접근 전에 엄격히 집행한다.
 - 그래서 앞의 절들이 재료다. 원칙 4의 "신원"이 사람에게는 연합 SSO(1 ~ 4절), 워크로드에게는 서비스 계정 토큰과 SVID(5 ~ 6절)다. 신원이 없으면 정책이 판정에 쓸 것이 IP 주소밖에 남지 않는다.
-- 사례: Google의 BeyondCorp 글(2014)은 특권 있는 사내망을 없애고, 접근이 사용자의 네트워크 위치와 무관하게 기기와 사용자의 자격 증명에만 달려 있게 했다고 적는다.
+- 사례: Google의 BeyondCorp 글(2014)은 특권 있는 사내망을 없애고, 접근이 사용자의 네트워크 위치와 무관하게 기기와 사용자의 자격 증명에만 달려 있는 새 모형으로 옮겨 가는 중이라고 적는다.
 - 값을 치르는 곳: 판정이 요청 경로에 들어온다. SP 800-207 §5.2는 PE나 PA에 닿지 못하게 되면 운영 실수 하나로 조직 전체가 멈출 수 있다고 적는다. §5.3은 네트워크 위치를 믿지 않으므로 공격자가 발판을 얻으려면 기존 계정이나 기기를 탈취해야 하고, 그래서 노리는 자원에 접근할 수 있는 계정이 주된 표적이 된다고 적는다. 신원을 훔친 쪽은 그 신원에 허용된 만큼 한다.
 
 ### 실험: 한 곳이 뚫렸을 때 닿는 범위
@@ -384,8 +386,8 @@ if (k == null) return "거절(" + td + " 의 번들에 그 키가 없음)";
 
 - **현상**: 침해 조사에서 공격자가 MFA를 거치지 않고 여러 SaaS에 임원 계정으로 들어간 것이 나왔다.
 - **보이는 형태**: SP에는 유효한 서명의 로그인이 남는데 IdP에는 그 시각의 인증 기록이 없다. MITRE ATT&CK T1606.002는 이것을 탐지의 단서로 든다 — 서명은 유효한데 앞서 있어야 할 인증 이벤트가 없다.
-- **원인**: IdP의 토큰 서명 개인키가 유출됐다. 같은 문서는 유효한 서명 인증서를 가진 쪽이 어떤 권한 클레임과 수명으로든 SAML 토큰을 위조할 수 있다고 적는다. SP가 할 수 있는 검사는 전부 통과한다.
-- **대처**: 서명 키를 바꾼다. 같은 문서는 옛 인증서로 만든 토큰을 무효로 하려면 서명 인증서를 연달아 두 번 바꾸라고 적는다. 키를 파일로 두지 않고 꺼낼 수 없는 곳에 둔다([09-randomness-and-key-management](../09-randomness-and-key-management/2-summary.md)). 연합이 한 곳에 모은 것은 편의만이 아니라 위험이기도 하다(1절의 표).
+- **원인**: IdP의 토큰 서명 개인키가 유출됐다. 같은 문서는 유효한 서명 인증서를 가진 쪽이 어떤 권한 클레임과 수명으로든 SAML 토큰을 위조할 수 있다고 적는다. 2절의 검사로는 가려내지 못한다.
+- **대처**: 서명 키를 바꾼다. 같은 문서는 옛 인증서로 만든 토큰을 무효로 하려면 AD FS(마이크로소프트의 IdP)의 토큰 서명 인증서를 연달아 두 번 바꾸라고 적는다. 키를 파일로 두지 않고 꺼낼 수 없는 곳에 둔다([09-randomness-and-key-management](../09-randomness-and-key-management/2-summary.md)). 연합이 한 곳에 모은 것은 편의만이 아니라 위험이기도 하다(1절의 표).
 
 ### 4. 워크로드가 시작한 지 한 시간 뒤부터 401을 받는다
 
@@ -432,18 +434,18 @@ if (k == null) return "거절(" + td + " 의 번들에 그 키가 없음)";
   - [reliability/50-sidecar-ambassador-and-service-mesh](../../reliability/50-sidecar-ambassador-and-service-mesh/2-summary.md) — 메시의 사이드카 · [06-public-key-and-signatures](../06-public-key-and-signatures/2-summary.md) · [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md) · [25-supply-chain-security](../25-supply-chain-security/2-summary.md) · [26-security-logging-and-audit](../26-security-logging-and-audit/2-summary.md)
 - SAML · OIDC(2027-01-01에 받음)
   - OASIS SAML V2.0(2005-03-15) Profiles — §4.1 Web Browser SSO(§4.1.2 응답에 Redirect 금지 · §4.1.4.2 응답의 요건 · §4.1.4.3 SP의 처리 규칙 · §4.1.4.5 POST · §4.1.5 요청받지 않은 응답 · §4.1.6 메타데이터) · §4.4 Single Logout <https://docs.oasis-open.org/security/saml/v2.0/saml-profiles-2.0-os.pdf>
-  - Core — §5.4 XML 서명 프로파일(enveloped · `Reference`가 ID를 가리킴) · §8.3.7 persistent 식별자 <https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf> · Bindings — §3.4 HTTP Redirect(DEFLATE · `SAMLRequest`) · §3.5 HTTP POST <https://docs.oasis-open.org/security/saml/v2.0/saml-bindings-2.0-os.pdf> · Metadata — `validUntil` · `cacheDuration` <https://docs.oasis-open.org/security/saml/v2.0/saml-metadata-2.0-os.pdf>
+  - Core — §5.4 XML 서명 프로파일(enveloped · `Reference`가 ID를 가리킴) · §8.3.7 persistent 식별자 <https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf> · Bindings — §3.4 HTTP Redirect(DEFLATE · `SAMLRequest`) · §3.5 HTTP POST <https://docs.oasis-open.org/security/saml/v2.0/saml-bindings-2.0-os.pdf> · Metadata — `validUntil` · `cacheDuration` <https://docs.oasis-open.org/security/saml/v2.0/saml-metadata-2.0-os.pdf> · Errata 05(2012-05-01) — E26(POST 바인딩의 서명) · §4.1.5에 더한 글(요청받지 않은 응답과 CSRF) <https://docs.oasis-open.org/security/saml/v2.0/errata05/os/saml-v2.0-errata05-os.html>
   - J. Somorovsky 외 "On Breaking SAML: Be Whoever You Want to Be" USENIX Security 2012(초록 · 1절 · 7절) <https://www.usenix.org/system/files/conference/usenixsecurity12/sec12-final91.pdf>
   - GitHub Security Lab "Sign in as anyone: Bypassing SAML SSO authentication with parser differentials"(CVE-2025-25291 · 25292, ruby-saml 1.18.0) <https://github.blog/security/sign-in-as-anyone-bypassing-saml-sso-authentication-with-parser-differentials/>
   - OpenID Connect Back-Channel Logout 1.0(errata set 1, 2023-12-15) — 로그아웃 토큰의 클레임 · 맞바꿈 <https://openid.net/specs/openid-connect-backchannel-1_0.html> · OpenID Connect Core 1.0 §8(pairwise) <https://openid.net/specs/openid-connect-core-1_0.html>
   - NIST SP 800-63C-4(2025) — 연합의 정의 · 쌍별 가명 식별자 <https://pages.nist.gov/800-63-4/sp800-63c.html>
   - MITRE ATT&CK T1606.002 "Forge Web Credentials: SAML Tokens" <https://attack.mitre.org/techniques/T1606/002/>
 - 워크로드 신원
-  - Kubernetes 문서 "Service Accounts" · "Managing Service Accounts"(bound token · 기본 1시간 · 옛 Secret 방식) · "Configure Service Accounts for Pods"(80% · 다시 읽기의 책임 · issuer discovery) <https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/> · <https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/>
+  - Kubernetes 문서 "Service Accounts" · "Managing Service Accounts"(bound token · 기본 1시간 · 옛 Secret 방식) · "Configure Service Accounts for Pods"(80% · 다시 읽기의 책임 · issuer discovery) <https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/> · <https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/> · kube-apiserver 옵션(`--service-account-extend-token-expiration`) <https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/>
   - RFC 7523 JWT Profile for OAuth 2.0 Client Authentication and Authorization Grants — §2.1 · §2.2 · §3 <https://www.rfc-editor.org/rfc/rfc7523> · RFC 8693 OAuth 2.0 Token Exchange <https://www.rfc-editor.org/rfc/rfc8693>
   - Google Cloud "Workload Identity Federation"(서비스 계정 키 대신 · 토큰 교환 · 속성 조건) <https://cloud.google.com/iam/docs/workload-identity-federation> · AWS STS `AssumeRoleWithWebIdentity`(기본 1시간 · 최소 900초) <https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html> · GitHub 문서 "OpenID Connect"(오래 사는 비밀값 없이 · `sub` 조건) <https://docs.github.com/en/actions/concepts/security/openid-connect>
   - SPIFFE 명세(`spiffe/spiffe` 저장소 main, 2027-01-01) — SPIFFE.md · SPIFFE-ID.md §2 · X509-SVID.md · JWT-SVID.md §3 · §7 · SPIFFE_Workload_API.md(번들 고르기) · SPIFFE_Trust_Domain_and_Bundle.md · SPIFFE_Federation.md(번들을 합치지 않는다 · 새 키를 먼저 공개) <https://github.com/spiffe/spiffe/tree/main/standards>
-  - SPIRE Concepts(노드 증명 · 워크로드 증명 · 셀렉터) <https://spiffe.io/docs/latest/spire-about/spire-concepts/> · SPIRE 1.17.0 릴리스 <https://github.com/spiffe/spire/releases/tag/v1.17.0> · IETF Datatracker의 WIMSE 문서 목록 <https://datatracker.ietf.org/wg/wimse/documents/>
+  - SPIRE Concepts(노드 증명 · 워크로드 증명 · 셀렉터) <https://spiffe.io/docs/latest/spire-about/spire-concepts/> · SPIRE 1.17.0의 `spire_agent.md`(교체 시점 · `insecure_bootstrap`) · `plugin_agent_workloadattestor_unix.md`(`discover_workload_path`) <https://github.com/spiffe/spire/tree/v1.17.0/doc> · SPIRE 1.17.0 릴리스 <https://github.com/spiffe/spire/releases/tag/v1.17.0> · IETF Datatracker의 WIMSE 문서 목록 <https://datatracker.ietf.org/wg/wimse/documents/>
 - 제로 트러스트
   - NIST SP 800-207 Zero Trust Architecture(2020-08) — 초록 · §2 암묵적 신뢰 구역 · §2.1 원칙 · §3 PE · PA · PEP · §5.2 · §5.3 <https://doi.org/10.6028/NIST.SP.800-207>
   - R. Ward, B. Beyer "BeyondCorp: A New Approach to Enterprise Security" ;login: 2014-12 <https://www.usenix.org/system/files/login/articles/login_dec14_02_ward.pdf>
