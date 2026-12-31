@@ -448,3 +448,69 @@ metadata의 초안 날짜는 맡은 대로 2026-12-31로 적었다. 출처를 �
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 약 110개(명세의 요구 수준 · 절 번호 · 기본값 · 날짜와 판 번호 · 인용 · 실험 출력)를 SAML 2.0 문서 넷과 정오표, Somorovsky 외 논문, GitHub Security Lab의 글, OIDC Back-Channel Logout · Core, SP 800-63C-4 · 800-207, MITRE ATT&CK, 쿠버네티스 문서, RFC 7523 · 8693, Google Cloud · AWS · GitHub 문서, SPIFFE 명세와 SPIRE 문서, IETF Datatracker, BeyondCorp 글을 새로 받아 대조했다. 실험 넷을 모두 다시 돌렸다. JDK 모형 셋은 출력이 글자까지 같았고, SPIRE 1.17.0은 신원의 발급과 거절 · `aud` 검증 · JWT 수명 300초 · 30초쯤마다의 교체가 같았다(키 ID · 일련번호 · 시각만 다름). 고친 것 열셋: ① "세션은 셋 이상" — SP가 하나면 둘이다. ② BeyondCorp가 특권 사내망을 이미 없앤 것처럼 적은 것 — 2014년의 글은 옮겨 가는 중이라고 적는다. ③ `insecure_bootstrap`이 시험용이라는 근거를 설정 파일의 주석이라 한 것 — 그 말은 에이전트 문서에 있다. ④ 고정 API 키의 대상을 "없다(어디서든 통한다)"라 한 것 — 그 키를 받는 곳에서만 통한다(정리 글 · 정답 6 · 단계 학습). ⑤ Back-Channel Logout에서 세션을 `sid`로만 찾는 것처럼 적은 것 — `sub`로도 찾는다(정리 글 · 정답 5 · 단계 학습). ⑥ 쌍별 가명 식별자 — RP의 묶음에 하나를 주는 것도 허용된다. ⑦ POST 바인딩의 서명 — 정오표는 응답에 건 서명도 받는다(정리 글 · 정답 3). ⑧ 서명 인증서를 두 번 바꾸라는 것은 AD FS를 두고 한 말이다. ⑨ 서명 키가 샜을 때 "SP가 할 수 있는 검사는 전부 통과"라 한 것을 이 글이 든 검사로 줄임. ⑩ 쿠버네티스 토큰 — 24시간 조건, 공개키로만 검증하는 쪽은 파드가 지워진 것을 모른다는 것, 저절로 붙는 토큰의 기한이 1년까지 늘어나는 기본 설정을 더함. ⑪ 엄격한 SP가 "막은 것은 여덟 가지"라 한 것 — 여덟 입력 가운데 하나는 정상 응답이다. 어서션이 여럿인 응답도 프로파일은 허용한다는 것을 더함. ⑫ 정답 6의 "누가 복사해 갔는지 알 길이 없다"를 뺌. ⑬ 단계 학습 N1의 바꾼 질문에 `sub`의 꼴을 밝힘. 이 밖에 `unix:path`를 켜는 설정, SPIRE의 기본 교체 시점, 요청받지 않은 응답의 CSRF 위험을 출처와 함께 더했다. 남은 약한 곳: 장애 2 · 4 · 5 · 6은 실제 사고가 아니라 명세와 문서의 동작에서 끌어낸 상황이고, 서명 포장은 변형 하나만 모형으로 돌렸으며, 쿠버네티스 · 클라우드 연합 · 로그아웃 규약은 문서만 근거다.
+
+## 37-security-incident-response-and-forensics — 보안 사고 대응과 포렌식 (2026-12-31)
+
+### 범위
+
+침해를 알았을 때의 차례. 장애 대응과 달라지는 네 가지(반대편의 사람 · 증거 · 자격 증명 · 바깥의 기한)를 세우고 넷을 다뤘다: 격리(수단 넷의 맞바꿈 · 미룰 때와 바로 끊을 때 · 끄지 않고 떼기), 증거 보존(휘발성 순서 · 수집 먼저 · 그 시스템의 도구를 믿지 않기 · 접근 시각 · 사본과 해시 · 관리 연속성), 키 회전(뚫린 곳에서 닿는 것 전부 · 이미 내준 세션 · 공격자가 심은 것 · 끊고 없애고 바꾸는 차례), 알림 의무(통지의 뜻 · GDPR 33조 · 34조를 예로 한 기한과 기산점 · 나눠 내기 · 기록). 끝에 근절과 복구(다시 짓기 · 골든 이미지와 백업 · 증거의 보존 기간)를 한 절로 뒀다.
+
+파일: `1-question.md`(10문 — 질문이 쓰는 기록 · 표 · 명령은 질문마다 몸 안에 넣음) · `2-summary.md`(416줄) · `3-answer.md` · `4-study.md`(절 10 · 새 질문 1 · 통합 1) · `metadata.md`. 영역 목록은 커리큘럼 원본 8.5절에 한 줄을 더하고 생성기로 `cs/security/README.md`를 다시 만들었다. 커리큘럼의 "권장 학습 순서" 줄에는 `28 → 37 → 29`로 넣었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 사고 지휘 · 역할 · 사고 문서 · 인수인계 · 포스트모템 — `cs/reliability/26-incident-response-and-postmortem`에 있다. 다시 정의하지 않고 1절 들머리와 7절 끝에서 가리켰다. 그 글은 SRE 14장의 "preserve the evidence"를 한 줄로만 다루고(적용 2의 6번), 격리 · 관리 연속성 · 회전 · 통지는 다루지 않는다.
+- 유출된 키 하나를 바꾸는 순서 — `cs/security/09-randomness-and-key-management`의 적용 4에 다섯 줄로 있다. 5절 끝에서 가리키고, 이 글은 범위(닿는 것 전부)와 차례(발판 · 지속 수단 · 회전)를 썼다.
+- 키를 바꾸는 절차 자체와 이미 내준 토큰 · 세션의 폐기 — `13-jwks-and-key-rotation` · `17-refresh-token-rotation-and-revocation` · `11-sessions-and-cookie-security`. 5절에서 가리키기만 했다.
+- 한국 개인정보 보호법의 유출 통지 · 신고(72시간)와 2026-09-11 시행의 유출 가능성 통지 — `cs/engineering-practice/17-legal-standards`가 조문과 함께 다룬다. 6절은 GDPR을 예로 쓰고 한국 조문은 그 글을 가리켰다.
+- 감사 로그의 해시 체인과 고정점 — `26-security-logging-and-audit` · `reliability/18-logs-traces-audit-roles`. 해시 목록을 증거와 다른 곳에 두는 까닭을 그 글의 고정점에 이었다.
+- 사건 뒤의 다섯 걸음 요약 — `30-security-incidents`의 적용 3. 겹치는 것은 그 다섯 줄이고, 7절 끝에서 가리켰다.
+- 포렌식의 법 절차와 증거 규칙(증거 능력 · 압수 절차) — 주제의 줄(`notes`)대로 넣지 않았다. RFC 3227 §2.4의 다섯 요건도 옮기지 않고 "이 글의 범위가 아니다" 한 줄만 뒀다.
+- `languages/` · `playground/` · `history/`에서 포렌식 · 침해 대응 · chain of custody · 휘발성으로 찾은 결과: 해당하는 글이 없었다(`software-design/53-code-forensics-hotspots`는 코드 이력 분석으로 다른 주제다).
+
+### 연 출처(2027-01-01에 받음 — 한국 시각 02시쯤)
+
+- NIST SP 800-61r3 PDF(2025-04 — 2판을 대체한다는 표기 · §2.1 · 표 1 · 표 3의 RS.AN-07 · RS.AN-08 · RS.CO · RS.MI · RS.MI-01 · RS.MI-02 · RC)
+- NIST SP 800-61r2 PDF(2012-08 — §3.3.1 · §3.3.2 · §3.3.4 · §3.4.3)
+- NIST SP 800-86 PDF(2006-08 — §3 · §3.1.2 · §4.2 · §4.2.2 · §4.2.3 · §5.2.1 · §5.2.1.3 · §5.2.2 · 용어집)
+- RFC 3227(BCP 55, 2002-02) 전문
+- Building Secure and Reliable Systems 17장 · 18장(공개 사이트의 HTML) — OpSec의 정의와 실수 목록 · 포렌식의 정의 · "there’s a human on the other side" · 쫓아내는 때 · 다시 설치 · 골든 이미지와 백업 · 자격 증명 회전과 우선순위
+- GDPR 원문(EUR-Lex의 HTML — 4조 12호 · 33조 · 34조 · 전문 85항) · EDPB Guidelines 9/2022 2.0판 PDF(31 · 34 · 35항)
+- AWS IAM User Guide "Revoke IAM role temporary security credentials" · GitHub 문서 저장소의 `removing-sensitive-data-from-a-repository.md`
+- MITRE ATT&CK T1098 · T1070(둘 다 Last Modified 2026-05-12)
+- man7.org — `proc_pid_exe(5)` · `proc_pid_fd(5)` · `mount(8)`(`relatime`)
+- 열지 못한 것: CISA의 연방 사고 대응 플레이북 PDF(HTTP 403) — 글에 쓰지 않았다. 책의 판권 면(저자 이름 · 발행 연도)은 공개 사이트에서 찾지 못해 책 이름과 출판사만 적었다.
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · ext4(`rw,relatime`) · coreutils 9.4 · JDK 21.0.5 temurin, 권한 없는 사용자, 2027-01-01(한국 시각 02시 05분 ~ 15분).
+
+- 돌림(셸): `/bin/sleep`의 사본을 띄운 뒤 실행 파일과 열어 둔 파일을 지우고 `/proc/PID/exe` · `/proc/PID/fd/3`으로 읽기, 해시가 지우기 전과 같음, 프로세스를 죽인 뒤 길이 사라짐.
+- 돌림(셸): `dd iflag=noatime`과 `cat`의 접근 시각, `cp`와 `cp -p`의 수정 시각, 모은 직후의 `sha256sum` 목록으로 한 글자 바뀐 사본 찾기(크기와 수정 시각은 그대로).
+- 돌림(Java): 자산 여섯 · 자격 증명 여섯의 그래프에서 너비 우선으로 닿는 것 모으기, 대응 차례 여섯 가지에서 끝에 남는 접근. 모형이고 실제 시스템이 아니다 — 글에 그렇게 적었다.
+- 돌림(Java): `java.time`으로 세 시각에서 72시간 세기.
+- 돌림(바꾼 질문의 확인): 같은 폴더 안에서 이름을 바꾼 실행 파일의 `/proc/PID/exe`는 `(deleted)` 없이 새 이름을 가리킨다 · 접근 시각이 수정 시각보다 이른 파일은 `cat` 한 번에 접근 시각이 바뀐다.
+- 돌리지 못함: 메모리 전체 덤프(권한 필요) · 디스크 이미지와 쓰기 방지 장치 · 클라우드의 격리 · 스냅숏 · AWS의 세션 무효화 · 실제 악성 코드. 정리 글의 실험 목록에 "돌리지 않은 것"으로 적었다. 적용 2의 수집 명령 묶음(`ss` · `who` · `ps` …)은 한 묶음으로 실행해 보지 않은 예다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/reliability/26-incident-response-and-postmortem/2-summary.md` — `## 관련 주제·근거`의 연결 목록에 `[security/37-security-incident-response-and-forensics](../../security/37-security-incident-response-and-forensics/2-summary.md) — 원인이 고장이 아니라 침해일 때 달라지는 것(증거 · 자격 증명 · 통지)` 한 줄. 적용 2의 6번("preserve the evidence")을 읽은 독자가 넘어올 자리다.
+- `cs/security/26-security-logging-and-audit/2-summary.md` — `## 관련 주제·근거`의 후속에 `[37-security-incident-response-and-forensics](../37-security-incident-response-and-forensics/2-summary.md) — 남겨 둔 기록을 사고 때 쓰는 법` 한 줄.
+- `cs/security/09-randomness-and-key-management/2-summary.md` — 적용 4 "유출 대응 순서" 아래나 관련 주제에 한 줄(키 하나가 아니라 서버가 뚫렸을 때의 회전 범위와 차례는 37의 5절).
+- `cs/security/30-security-incidents/2-summary.md` — 적용 3 "사고가 났을 때 순서" 아래나 관련 주제에 한 줄.
+- `cs/security/13-jwks-and-key-rotation/2-summary.md` · `17-refresh-token-rotation-and-revocation/2-summary.md` — 관련 주제에 한 줄씩(계획된 회전이 아니라 침해 뒤의 회전).
+- `cs/engineering-practice/17-legal-standards/2-summary.md` — 장애 5(유출 가능성 통지 누락)나 관련 주제에 한 줄(기산점을 사건 기록에 남기는 법 · GDPR의 꼴).
+- `cs/security/27-pii-classification-masking-retention/2-summary.md` — 보존과 파기 절이나 관련 주제에 한 줄(증거로 둔 디스크 이미지의 보존 기한).
+- `cs/reliability/46-disaster-recovery/2-summary.md` — 관련 주제에 한 줄(침해 뒤의 복구에서는 백업이 침입보다 앞선 것인지부터 본다).
+- `cs/security/29-security-symptom-index/2-summary.md` — 역색인에 "키를 바꿨는데 같은 접근이 다시 보임" · "새로 지은 서버에 같은 계정이 있음"을 이 글의 장애 2 · 6으로 잇는 줄(표를 고치는 일이라 링크 한 줄보다 크다 — 그 영역의 검증 작업이 정한다).
+
+### 확인하지 못한 것
+
+- GDPR의 72시간을 세는 규칙의 세부(EDPB 지침의 각주가 가리키는 Regulation 1182/71 — 시간 단위 기간의 시작과 공휴일 처리)는 열지 않았다. 실험과 질문 9는 이어지는 72시간으로 셌고 글에 그렇게 적었다.
+- 한국의 정보통신망법에 따른 침해사고 신고(개인정보 유출과 별개의 신고)는 조문을 열지 못해 글에 쓰지 않았다. 한국 쪽은 `engineering-practice/17`이 다룬 개인정보 보호법만 가리켰다.
+- SP 800-86(2006)의 다이제스트 권고는 MD5 · SHA-1이다. "지금은 SHA-256을 쓴다"는 04번이 다룬 충돌에서 끌어낸 쓴 쪽의 풀이이고 최신 NIST 문서로 확인하지 않았다.
+- SP 800-61r2는 3판이 대체한 문서다. 네 단계의 이름 · §3.3.1의 격리 기준 · §3.4.3의 보존 기간은 2판에서 옮겼고, 3판에 같은 문장이 있는 것은 격리를 미루는 전략의 경고(RS.MI)와 복구의 일 목록(RC)까지만 확인했다.
+- Building Secure and Reliable Systems의 저자 이름과 발행 연도는 받은 HTML에서 확인하지 못했다.
+- AWS의 세션 무효화는 문서의 문장만 봤다. 질문 8의 "10:15에 발급된 세션에는 걸리지 않는다"는 문서의 "그 시각 뒤에 역할을 맡은 쪽에는 걸리지 않는다"에서 끌어낸 것이고 실행해 보지 않았다(문서는 정책이 누른 시각에서 약 30초 뒤까지를 덮는다고도 적는다 — 글에는 쓰지 않았다).
+- "(해석)" 표시가 붙은 것: 격리의 두 물음(지금 피해가 늘고 있는가 · 끊으려는 길이 전부인가), "끄지 않고 떼기"를 기본으로 고르는 것, SHA-256, 키가 함께 나갔으면 암호화 예외가 성립하지 않는다는 풀이. 표시 없이 쓴 쪽의 정리인 것: 장애와 침해를 견준 표 둘, 격리 수단 넷의 맞바꿈 표, "끊고 → 없애고 → 바꾼다"의 한 줄(근거는 책의 문장들과 모형 실험), 적용 1의 아홉 걸음.
+- 장애 4의 "사고를 선언하는 순간 자동 삭제를 멈춘다(보존 잠금)"와 장애 1의 "오토스케일링 그룹에서 떼어 내 살려 둔다"는 출처의 문장이 아니라 원리에서 끌어낸 대처다.
