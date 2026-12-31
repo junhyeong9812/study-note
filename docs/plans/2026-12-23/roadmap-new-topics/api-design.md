@@ -8,7 +8,7 @@
 
 PATCH 요청의 본문이 무엇을 뜻하는가(RFC 5789가 정한 것과 정하지 않은 것), 널리 쓰이는 세 꼴(JSON Merge Patch · JSON Patch · 필드 마스크)의 규칙과 한계, 부분 응답(보기 열거형 · 읽기용 마스크 · sparse fieldsets · `Prefer`), 일괄 메서드의 계약(원자적 · 부분 성공)과 부분 실패를 알리는 응답의 꼴(작업 자원의 실패 표 · 200 안의 항목별 상태 · 207)을 다뤘다.
 
-파일: `1-question.md`(10문 — 질문이 쓰는 자료는 질문의 몸 안에 넣었다) · `2-summary.md`(483줄 — 실험 출력 둘이 길어 정한 범위 450줄을 넘겼다) · `3-answer.md` · `4-study.md`(절 10 · 통합 1) · `metadata.md`. 영역 목록은 커리큘럼 원본 15.2절의 11 줄 뒤에 한 줄을 더하고 생성기로 `cs/api-design/curriculum.md`를 다시 만들었다. 커리큘럼의 "권장 학습 순서" 줄에는 `11 → 30 → 12`로 넣었다.
+파일: `1-question.md`(10문 — 질문이 쓰는 자료는 질문의 몸 안에 넣었다) · `2-summary.md`(490줄 — 실험 출력 둘이 길어 정한 범위 450줄을 넘겼다) · `3-answer.md` · `4-study.md`(절 10 · 통합 1) · `metadata.md`. 영역 목록은 커리큘럼 원본 15.2절의 11 줄 뒤에 한 줄을 더하고 생성기로 `cs/api-design/curriculum.md`를 다시 만들었다. 커리큘럼의 "권장 학습 순서" 줄에는 `11 → 30 → 12`로 넣었다.
 
 ### 이미 있어 뺀 것과 가리킨 글
 
@@ -28,7 +28,7 @@ PATCH 요청의 본문이 무엇을 뜻하는가(RFC 5789가 정한 것과 정�
 
 - rfc-editor.org의 원문 텍스트 — RFC 5789(§2 · §2.2 · §3.1) · RFC 7396(§1 ~ §3, 머리의 Obsoletes 7386) · RFC 6902(§3 ~ §5) · RFC 6901(§3 · §4) · RFC 9110(§14.5 Partial PUT) · RFC 4918(§11.1 · §13) · RFC 7240(§4.2)
 - aip-dev/google.aip.dev 저장소의 원문(`aip/general/0NNN.md`) — AIP-134 · 157 · 161 · 231 · 233 · 234 · 235 · 193("Partial errors"). 133 · 135 · 154 · 203도 받았으나 글에 인용하지 않았다. 정리 글의 링크는 `google.aip.dev/<번호>`로 적었는데 그 주소 자체는 열지 않았다(같은 글의 원본이 이 저장소다).
-- protocolbuffers/protobuf 저장소 `src/google/protobuf/field_mask.proto`의 주석(수정에서의 뜻 · 반복 필드는 덧붙임 · JSON 표기 · 빈 마스크와 `*`는 라이브러리마다 다름)
+- protocolbuffers/protobuf 저장소 `src/google/protobuf/field_mask.proto`의 주석(수정에서의 뜻 · 반복 필드는 덧붙임 · JSON 표기 · 빈 마스크와 `*`는 라이브러리마다 다름). 출처 대조 때 `FieldMaskUtil.java` · `field_mask_util.h`의 주석과 protobuf.dev "Field Presence"를 더 열었다.
 - Google Cloud "System parameters"(`$fields` · `X-Goog-FieldMask`의 줄) — HTML을 받아 글자를 뽑아 봤다.
 - jsonapi.org `format/`(v1.1 "Sparse Fieldsets")
 - kubernetes/website 저장소 `content/en/docs/reference/using-api/api-concepts.md`(PATCH의 네 가지 `Content-Type`). `update-api-object-kubectl-patch.md`도 받았으나 인용하지 않았다. 정리 글의 링크는 kubernetes.io 주소로 적었다.
@@ -58,9 +58,13 @@ PATCH 요청의 본문이 무엇을 뜻하는가(RFC 5789가 정한 것과 정�
 ### 확인하지 못한 것
 
 - Protocol Buffers 런타임이 `FieldMask`로 병합할 때의 실제 동작(반복 필드를 덧붙이는지 바꾸는지 · 빈 마스크 · `*`). `field_mask.proto`의 주석과 AIP의 문장만 근거다.
-- AIP-134가 마스크를 생략했을 때의 "채워진(populated) 필드"를 어떻게 세는지의 세부(0 · 빈 문자열 · 빈 메시지). 글은 "비어 있지 않은 값"이라는 AIP의 괄호 풀이(`have a non-empty value`)까지만 옮겼고, 실험의 축소판은 0 · 빈 문자열 · null을 채워지지 않은 값으로 셌다.
+- AIP-134가 마스크를 생략했을 때의 "채워진(populated) 필드"를 어떻게 세는지의 세부(빈 메시지 · `optional` 필드의 0). 글은 "비어 있지 않은 값"이라는 AIP의 괄호 풀이(`have a non-empty value`)와 protobuf.dev "Field Presence"의 0 이야기까지만 옮겼고, 실험의 축소판은 0 · 빈 문자열 · null을 채워지지 않은 값으로 셌다.
 - Microsoft Graph의 20건 한도와 Elasticsearch의 응답 꼴은 문서의 서술이다. 문서의 판 뒤에 바뀌었는지는 확인하지 않았다(Graph 문서의 날짜는 2025-02-21).
 - Kubernetes 문서가 Merge Patch의 출처로 RFC 7386을 가리킨다. 글에는 RFC 7396(7386을 대체)으로 적고 Kubernetes가 받는 미디어 타입만 옮겼다.
 - GitHub · Stripe처럼 `application/json` 본문의 PATCH나 POST로 부분 수정을 받는 공개 API의 규칙은 열어 보지 않아 쓰지 않았다.
 - OData `$batch`의 명세(변경 묶음의 원자성)는 열지 않았다. Microsoft Graph 문서가 가리킨다는 것만 봤다.
 - 적용 1절 · 2절의 차례(꼴을 고르는 기준 · 일괄이 필요한지 먼저 보라 · 상한이 없으면 긴 트랜잭션이 된다)는 출처의 문장이 아니라 앞 절의 규칙에서 끌어낸 쓴 쪽의 풀이다.
+
+### 출처 대조
+
+정리 글 · 정답 · 단계 학습의 사실 문장 약 95개(RFC 일곱 · AIP 여덟 · `field_mask.proto` 주석 · Google Cloud · JSON:API · Kubernetes · Microsoft Graph · Elasticsearch 문서의 서술과 날짜 · 실험 출력)를 출처를 새로 받아 대조했다. 실험 E1 ~ E6과 질문 3 · 4 · 6의 입력을 다시 돌려 출력이 같았다. 고친 것 열하나: ① 재시도를 막는 `test`로 "줄 수나 마지막 줄의 값"을 든 정답 10 — 마지막 줄을 보는 `test`는 두 번째 요청에서도 통과해 줄이 둘이 됐다(돌려 확인). 배열 전체를 보는 `test`로 바꾸고 정리 글 장애 5 · 단계 학습도 맞춤. ② "값으로서의 null을 저장할 수 없다" — 배열 안의 null은 저장된다(돌려 확인). 객체의 멤버 값으로 좁힘. ③ 이미 있는 동기 일괄 메서드에 부분 성공을 "요청의 선택 필드로 연다" — AIP-233 · 234 · 235는 동기 메서드면 `Operation`을 돌려주는 새 판을 만들게 하고, 선택 필드(`return_partial_success`)는 이미 `Operation`을 돌려주는 메서드의 길이다. 장애 4를 고치고 7절에 더함. ④ 마스크 없는 0이 "채워진 값이 아니다" — `optional` 없는 proto3 필드라는 조건을 정리 글 · 질문 6 · 정답 6에 더함. ⑤ "마스크에 있고 본문에 없으면 비운다" — 기본형 필드로 좁히고 하위 메시지는 병합이 기본임을 더함(`FieldMaskUtil.java` · `field_mask_util.h` 주석). ⑥ "어느 꼴이든 뒤에 쓴 쪽이 덮는다" — 실험 E3의 덧붙이기와 어긋나 값을 정하는 수정으로 좁힘. ⑦ 부분 응답이 기본이면 선언형 클라이언트의 효과가 "떨어진다" → "떨어질 수 있다", 목록의 기본 보기는 `BASIC`이 권고임을 더함. ⑧ 일괄 삭제의 필터 금지에 붙은 예외. ⑨ `*`를 "필드를 전부 안다고 확신할 때만"이라 AIP-134에 돌린 문장. ⑩ "Google API는 PATCH만" → "대체로". ⑪ 동기 응답의 항목별 결과를 "많다 · 셋쯤으로 모인다"고 한 문장과, RFC 9110 §14.5가 PATCH만 가리킨다고 읽히던 문장. 남은 약한 곳: Protocol Buffers 라이브러리는 돌리지 않고 주석만 봤다. 적용 1절 · 2절의 고르는 차례는 쓴 쪽의 풀이다.

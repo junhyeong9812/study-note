@@ -57,7 +57,7 @@
    운영자 B가 붙일 태그  "bob"     (나중에 도착)
    ```
 
-6. (예측) 필드 마스크를 받는 Update 메서드(Google AIP-134의 규칙)에 아래 네 요청을 따로따로 보낸다. 요청마다 수정 뒤의 `title`과 `rating`을 적어라.
+6. (예측) 필드 마스크를 받는 Update 메서드(Google AIP-134의 규칙)에 아래 네 요청을 따로따로 보낸다. `rating`은 proto3에서 `optional` 없이 선언한 `int32` 필드다. 요청마다 수정 뒤의 `title`과 `rating`을 적어라.
 
    ```text
    저장된 자원  {"name":"books/1","title":"Mary Poppins","author":"P.L. Travers","rating":5}
