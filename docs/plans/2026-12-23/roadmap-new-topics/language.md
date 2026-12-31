@@ -143,3 +143,68 @@ Linux 7.0 x86-64 · i7-13700HX(절전 설정) · glibc 2.39 · 일반 사용자,
 - 그 밖에 작은 말 셋: 예외가 던져지는 때(네이티브 메서드가 돌아간 뒤) · 종료 코드 134 · 139를 "네이티브 쪽"으로 단정한 것 · 재현되지 않는 스택 추적의 줄 수.
 
 남은 약한 곳: JNI의 동작과 HotSpot의 세이프포인트는 여전히 돌리지 않고 명세 · 소스 주석 · JEP에 기댔다. "C가 공용어인 까닭은 가장 적게 약속하기 때문"은 출처의 문장이 아니라 해석이다. cgo의 약 40배는 PC 한 대의 값이고, 시간이 어디에 드는지는 재지 않았다.
+
+## 31-webassembly-and-sandboxed-runtimes — WebAssembly와 격리 런타임 (2026-12-31)
+
+### 범위
+
+- 격리를 코드의 형식에 두는 방식(네이티브 플러그인 · 프로세스와의 비교), 모듈과 검증, 선형 메모리(주소 = 배열의 번호 · 경계 밖은 트랩, 안은 조용하다), 코드와 호출 스택이 메모리 밖에 있는 것과 표를 거치는 간접 호출, import와 호스트 함수(값은 숫자와 메모리의 복사 · Component Model은 한 문단), 능력 기반 권한(WASI 0.1의 preopen · 0.2 · 0.3은 판과 모양만), 호스트가 맡는 것(시간 · 메모리 · 런타임의 버그), 플러그인 경계를 정하는 차례.
+- 격리 실행의 런타임으로만 썼다. 브라우저에서 JS와 함께 쓰는 법, 툴체인(Emscripten · wasm-bindgen), WAT 문법, Wasm GC · 스레드 · SIMD는 쓰지 않았다.
+- 읽는 자리는 24 뒤, 25 앞이다. 커리큘럼 6.3b 소절의 25 뒤에 줄을 두고 요지 칸에 읽는 자리를 적었다. 등급은 심화(분석의 등급 B). 영역 README는 생성기로 다시 만들었다(초안 30 → 31).
+- 파일: `1-question.md`(10문항 — 자료는 질문의 몸 안에) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 11개 + 통합, 새 질문 없음) · `metadata.md`. 초안 날짜는 쓴 날(2026-12-31)이다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 WebAssembly · wasm · WASI를 찾았다. 걸린 것은 넷이고 모두 이름만 든다(`web-platform/16`의 한 줄 · `languages/web-api/README.md` · `languages/kotlin/syntax/README.md` · `playground/cse/16-plt`). 설명하는 글은 없었다.
+- `security/32`가 커널 쪽의 격리(user namespace · capability · seccomp · gVisor · microVM)와 "남의 코드를 돌릴 때"의 차례를 다룬다. 이 글은 그것을 다시 쓰지 않고 가리켰다(프로세스 격리와의 비교 · 바깥에 한 겹 더 두기).
+- 다시 정의하지 않고 가리킨 것: 스택 기계 · 실행 전 검증 · 믿을 수 없는 바이트코드(`language/29`) · 메모리 안전의 네 축(`language/20`) · 닫힌 세계(`language/24`) · 값 옮기기와 네이티브 호출(`language/30`) · 반환 주소 덮기와 완화책(`security/24`) · capability의 뜻(`security/15` 2절) · 리눅스 capability(`os/40` — 이름만 같다고 적음) · 주소 공간 · 페이지 폴트 · 파일 디스크립터 · IPC(`os/09` · `10` · `21` · `30`) · 플러그인의 의존 방향(`software-design/36`) · 혼동된 대리인(`ai-engineering/32`) · 나가는 요청의 허용 목록(`security/22`) · vtable(`language/17`).
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다(HTML은 글자만 뽑아).
+
+- WebAssembly Core Specification Release 3.0(2026-12-11) — Introduction(Design Goals · 주석 1 · 2 · Security Considerations) · Overview(Concepts · Semantic Phases) · Structure의 Modules(Memories · Imports) · Execution의 Runtime Structure(host function · 쪽 크기) · Appendix의 Implementation Limitations. Types · Instructions의 실행 규칙 · Embedding 부록도 받아 두었으나 글의 근거로 쓰지 않았다.
+- WebAssembly JavaScript Interface — 메모리 버퍼를 새로 고치는 절차 · "Error Condition Mappings to JavaScript".
+- webassembly.org "Security" · "Wasm 3.0 Completed"(2025-09-17).
+- wasi.dev — Introduction · Security · Roadmap. WASI 저장소 README와 `wasi-0.1` 가지의 `preview1/docs.md`(`path_open` · `fd_prestat_get`). `wasi-filesystem` README도 받아 두었으나 쓰지 않았다.
+- Wasmtime 문서 — Security · Interrupting Wasm Execution · Tuning Wasmtime for Fast Instantiation. Wasmtime README도 받아 두었으나 쓰지 않았다.
+- Component Model 문서 "Why the Component Model?".
+- Node.js 문서 WASI — v18 문서와 최신 문서(Security 절은 최신 문서에만 있다).
+- Go 블로그 "WASI support in Go" · Go 1.27.1 배포본의 `lib/wasm/go_wasip1_wasm_exec`.
+- Envoy 문서 "Wasm" · Proxy-Wasm 규격 README.
+- Lehmann · Kinder · Pradel(USENIX Security 2020) — **초록만**.
+- 받지 못한 것: Haas 외 "Bringing the Web up to Speed with WebAssembly"(PLDI 2017 — 출판사 쪽이 403). 글에 쓰지 않았다.
+
+### 돌린 실험과 돌리지 못한 것
+
+Linux 7.0 x86-64 · i7-13700HX · 일반 사용자, 2026-12-31. 코드는 저장소 밖 임시 자리에 두었다.
+
+- 이 PC에는 WAT를 바이너리로 바꾸는 도구도 Wasm 링커도 없다(`clang --target=wasm32`는 목적 파일까지만 만든다). 그래서 명령마다 바이트를 내는 작은 조립 함수를 Node 스크립트로 써서 모듈을 만들었다. 글의 `wat` 블록은 그 모듈을 사람이 읽는 꼴로 적은 것이고 도구로 대조하지는 않았다.
+- Node 18.19.1(V8 10.2): 검증이 거절하는 다섯 모듈 · 선형 메모리의 경계와 `grow` · 경계 안의 넘침(`is_admin`) · `call_indirect`의 형 검사 · import 없는 인스턴스화와 호스트 함수 · 끝없는 재귀 · 0으로 나누기 · Worker 안의 끝없는 반복(2회) · 본 스레드에서 부른 끝없는 반복(3초 뒤 밖에서 끝냄) · 인스턴스 1만 개와 `spawnSync('/bin/true')` 200번(3회) · 자란 메모리와 옛 뷰(번호로 쓰기와 `set`) · 적용 2의 `readGuestString` · 단계 학습의 바꾼 질문 둘(17바이트 · 2쪽 메모리).
+- Go 1.27.1 `GOOS=wasip1` + Node `node:wasi`: preopen과 환경 변수를 주지 않은 실행과 준 실행. 질문 7의 프로그램도 따로 빌드해 두 실행의 출력을 확인했다.
+- 돌리지 못한 것: Wasmtime(연료 · 에폭 · 가드 영역 · 풀링 할당기 — 문서 인용), Component Model과 WASI 0.2 · 0.3(문서 인용), Envoy의 Wasm 필터(문서 인용), C 컴파일러가 만든 모듈의 스택 넘침(손으로 쓴 `memory.copy`로 대신), 형이 같은 다른 함수로 바꿔 부르기(문서 인용).
+- 인스턴스와 프로세스의 시간 비교는 PC 한 대 · Node 한 판의 값이고, 프로세스 쪽에 Node가 자식을 띄우는 값이 섞여 있다. 글에도 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/language/24-aot-native-image-and-startup/2-summary.md` — "관련 주제·근거"의 후속에: `[31-webassembly-and-sandboxed-runtimes](../31-webassembly-and-sandboxed-runtimes/2-summary.md) — 읽는 차례의 다음: 닫힌 세계를 격리에 쓰는 런타임`.
+- `cs/language/29-interpreter-and-bytecode-vm/2-summary.md` — 장애 4(믿을 수 없는 바이트코드)의 대처 뒤나 "관련 주제·근거"에: `31 — 믿을 수 없는 코드를 받도록 설계한 바이트코드(검증 · 선형 메모리 · import)`.
+- `cs/language/20-undefined-behavior-and-memory-safety/2-summary.md` — "관련 주제·근거"의 후속에: `31 — 샌드박스가 지키는 것은 호스트이고 게스트 안의 넘침은 남는다`.
+- `cs/language/30-ffi-abi-and-language-interop/2-summary.md` — 적용 7("쓰지 않는 선택도 본다") 근처의 관련 주제에: `31 — 네이티브 의존성을 같은 프로세스 안에서 격리해 돌리는 길`.
+- `cs/security/32-container-and-sandbox-isolation/2-summary.md` — 7절(샌드박스 런타임)이나 적용 4(남의 코드를 돌릴 때)의 관련 주제에: `language/31 — 커널이 아니라 코드의 형식에 둔 격리(Wasm)와 그 한계`.
+- `cs/software-design/36-extension-points-and-plugins/2-summary.md` — "관련 주제·근거"에: `language/31 — 믿지 못하는 플러그인을 돌리는 경계`.
+- `cs/security/15-access-control-models/2-summary.md` — 2절 capability 줄 근처의 관련 주제에: `language/31 6절 — capability를 파일 디스크립터로 구현한 예(WASI)`.
+- `cs/web-platform/16-long-tasks-and-web-workers/2-summary.md` — WebAssembly를 든 줄 근처에: `language/31`(브라우저 밖의 쓰임이라는 점을 함께).
+
+### 확인하지 못한 것
+
+- Lehmann 외의 본문(공격 기법 · 표)은 읽지 않았다. 글에는 초록의 문장만 있다. "C의 스택 넘침이 옆의 자료를 덮는다"는 webassembly.org의 "user-addressable stack in linear memory"와 이 초록에 기댔고, C로 만든 모듈로 재현하지 않았다.
+- Wasmtime이 페이지 폴트로 경계를 잡는 구체적인 방법(가드 영역의 크기 · 예약하는 주소의 폭)은 Security 문서의 한 문장만 보았다. 글에도 확인하지 않았다고 적었다.
+- "게스트 언어의 패닉이 `unreachable` 트랩으로 끝나는 일이 많다"는 확인하지 못해 글에 `[?]`로 두었다.
+- 명세의 Design Goals 인용 "memory-safe, sandboxed environment"는 원문에서 `memory-safe` 뒤의 주석 번호를 뺀 것이다.
+- Node의 WASI가 빠져나갈 수 있다는 것은 Node 문서의 문장이고 빠져나가는 법을 돌려 보지 않았다. 실험의 `/data/../../etc/passwd`가 실패한 것이 Go 쪽의 경로 정리 때문인지 Node 쪽의 검사 때문인지도 가르지 않았다.
+- Go 프로그램의 `dial`이 `Connection refused`를 낸 까닭은 import 목록에 소켓 함수가 없다는 관찰까지만 적었다. Go 런타임이 그 오류를 만드는 코드는 보지 않았다.
+- 글의 WAT는 손으로 조립한 바이너리와 사람이 맞춘 것이다. `wat2wasm` 같은 도구로 대조하면 좋다.
+- WASI 0.3의 상태는 wasi.dev Roadmap을 받은 날의 표다(0.3.0 · 0.3.1은 "Shipped", 0.3.2 뒤는 "Planned"로 적혀 있었다 — 표가 날짜보다 늦게 고쳐졌을 수 있다).

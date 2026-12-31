@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §6에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 30 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 31 · 검수 완료 0
 
 > **언어 중립 원리**만 둔다(문법 레퍼런스는 CS 밖 — §19 판정). 코드가 실행되기까지(어휘→구문→의미→코드), 타입, 메모리 관리, 동시성 모델, 의존성.
 > 뼈대: Aho 외 『Compilers』(Dragon Book, 장 번호 `[?]`), Pierce 『TAPL』 [?], Jones 외 『The Garbage Collection Handbook』 [?], JSR-133(JMM), CS2023 FPL.
@@ -48,6 +48,7 @@
 | 23 | `jit-tiered-compilation-and-warmup` | 계층 컴파일(인터프리터 → C1 → C2), 프로파일 수집, 인라이닝, OSR, 역최적화(deopt), 코드 캐시, 워밍업 전략 | 권장 | 초안(Claude) | [23-jit-tiered-compilation-and-warmup](23-jit-tiered-compilation-and-warmup/) |
 | 24 | `aot-native-image-and-startup` | 닫힌 세계 가정의 AOT 네이티브 이미지(GraalVM), 리플렉션·프록시 설정, AOT 캐시(CDS·Leyden)로 시작 시간 줄이기, 최고 처리량과의 트레이드오프 | 권장 | 초안(Claude) | [24-aot-native-image-and-startup](24-aot-native-image-and-startup/) |
 | 25 | `lto-pgo-and-binary-size` | 링크 타임 최적화(LTO·ThinLTO), 프로파일 기반 최적화(PGO), 링크 단계 데드 코드 제거, 심볼 제거(strip), 정적·동적 링크별 바이너리 크기 | 심화 | 초안(Claude) | [25-lto-pgo-and-binary-size](25-lto-pgo-and-binary-size/) |
+| 31 | `webassembly-and-sandboxed-runtimes` | WebAssembly와 격리 런타임: 격리를 코드의 형식에 두기(검증 · 구조화된 제어 흐름), 선형 메모리(주소 = 배열의 번호 · 경계 밖은 트랩, 안은 조용하다), 코드와 호출 스택은 메모리 밖(표를 거치는 간접 호출의 형 검사), import와 호스트 함수(import 목록 = 권한의 목록 · 값은 숫자와 메모리의 복사), 능력 기반 권한(WASI · 미리 열어 준 디렉터리), 호스트가 맡는 시간 · 메모리 · 런타임의 버그(읽는 자리: 24 뒤 · 25 앞) | 심화 | 초안(Claude) | [31-webassembly-and-sandboxed-runtimes](31-webassembly-and-sandboxed-runtimes/) |
 
 ## 6.4 동시성 모델
 
