@@ -214,3 +214,70 @@ Linux 7.0 x86-64 · i7-13700HX · 일반 사용자, 2026-12-31. 코드는 저장
 고친 것은 일곱이다. ① 코어 모듈의 함수가 주고받는 형이 "정수와 실수뿐"이라는 것(128비트 벡터와 참조도 있다 — `externref`를 받아 돌려주는 모듈로 확인. 정리 글 5절 · 정답 6 · 단계 학습) ② 게스트가 할 수 있는 일을 닫힌 목록으로 적으며 전역 변수를 뺀 것 ③ 실험 D의 `Invalid argument`와 `Connection refused`가 어디에서 온 오류인지 적지 않은 것(앞은 Go가 맞는 preopen을 못 찾아 디스크립터 -1로 부른 결과, 뒤는 Go의 흉내 네트워크다. 디스크립터에 `../../etc/passwd`를 바로 주면 Node가 `notcapable`로 거절한다) ④ 질문 7의 코드에 `version`이 없어 Node 20 이상에서 돌지 않는 것 ⑤ 형이 같은 다른 함수로 바꿔 부르기를 인용으로만 둔 것(돌려 보니 777) ⑥ 정답 5의 "게스트가 쓸 수 있는 곳은 선형 메모리뿐" ⑦ 정답 10의 제목이 다섯을 넷으로 센 것.
 
 남은 약한 곳: Wasmtime · Component Model · Envoy는 여전히 문서 인용뿐이다. C로 만든 모듈의 스택 넘침은 재현하지 않았고, 게스트 언어의 패닉이 `unreachable`로 끝난다는 줄은 `[?]`로 남아 있다.
+
+## 32-static-analysis-and-dataflow — 정적 분석과 데이터 흐름 (2026-12-31)
+
+### 범위
+
+- 분석이 보는 표현의 층(글자 · AST · 스코프 · 타입 · 제어 흐름 · 데이터 흐름 · 호출 그래프와 별칭), 데이터 흐름 분석의 틀(추상 값 · 전달 함수 · 합류 · 고정점 · 끝나는 까닭), 앞 · 뒤와 may · must, 정밀도의 축(차례 · 경로 · 호출 문맥 · 별칭 · 부를 대상 · 테인트 추적), 도구마다 고른 틀리는 방향(최적화 · 검증기 · 확정 대입 · 결함 찾기 도구 · TypeScript · soundy), 경고와 "0건"을 읽는 법.
+- 분석이 무엇을 보는가만 썼다. 쓰는 쪽(게이트 · 베이스라인 · 억제 주석의 운용 · SAST 도입)은 쓰지 않고 `engineering-practice/14` · `15`를 가리켰다.
+- 읽는 자리는 04 뒤, 05 앞이다(29와 같은 자리). 커리큘럼 6.1 소절의 29 뒤에 줄을 두고 요지 칸에 읽는 자리를 적었다. 등급은 심화(분석의 등급 B). 영역 README는 생성기로 다시 만들었다(초안 31 → 32).
+- 파일: `1-question.md`(10문항 — 자료는 질문의 몸 안에) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합, 새 질문 없음) · `metadata.md`. 초안 날짜는 쓴 날(2026-12-31)이다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 데이터 흐름 분석 · 제어 흐름 그래프 · 기본 블록 · 라이스 · 건전 · 추상 해석을 찾아 걸린 글의 해당 절을 읽었다. 겹치는 곳이 넷이라 범위를 좁혔다.
+- `algorithm/41` 4 · 5절과 적용 2 — 라이스 정리, 오탐 · 미탐의 표와 건전 · 완전의 뜻, javac 확정 대입 실험(`n > 0` / `n <= 0`), 도구를 고르는 법. 이 글은 증명과 정의를 다시 쓰지 않고 가리켰다. javac는 표의 한 줄(같은 `flag`로 두 번 갈리는 꼴)로만 다시 돌렸다. 더미 초기화가 누락을 가린다는 것도 그 글을 가리켰다.
+- `language/22` 1 · 3절 — 기본 블록 · CFG의 정의, 데이터 흐름 분석의 한 문단(살아 있는 변수 · 상수 전파 · 작업 목록), SSA. 이 글은 정의를 가리키고 그 글에 없는 부품(격자 · 전달 함수 · 합류 · may와 must · 끝나는 까닭)과 정밀도의 축을 썼다.
+- `engineering-practice/14` · `15` — 정적 분석의 운용(게이트 · 베이스라인 · SAST의 소음). 쓰지 않았다.
+- 다시 정의하지 않고 가리킨 것: AST(`language/03`) · 심벌 테이블과 스코프(`language/04`) · 타입 검사와 추론(`language/05`) · 동적 디스패치(`language/17`) · 탈출 분석(`language/12`) · 검증기의 흐름 분석(`language/28` · `29`) · LTO(`language/25`) · 닫힌 세계와 리플렉션 설정(`language/24`) · ASan(`language/20`) · 부분 순서(`math/03`) · 큐 · 그래프 · 비트 집합(`data-structure/04` · `08` · `18`) · 강한 연결 요소(`algorithm/18`) · 커버리지(`testing/16`) · 순환 복잡도(`software-design/52`) · 형에 불변식 넣기(`software-design/24`) · 인젝션의 흐름(`security/18`) · CSP(`security/19`).
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다(HTML · PDF는 글자만 뽑아).
+
+- Møller · Schwartzbach, *Static Program Analysis*(2026-10-15 판 PDF) — 1.1 ~ 1.3절, 2.4 · 2.5절, 3.5절, 4.1절과 4.4절의 고정점 정리, 5.1 · 5.3 · 5.8 · 5.9절, 6.2절 들머리, 7장 들머리와 7.2절, 8.2절, 10.5절, 11장 들머리와 11.1절, 12장 들머리. 9장(IFDS · IDE)과 12장 본문은 읽지 않았다.
+- Livshits 외 "In Defense of Soundiness: A Manifesto" — 저자가 올린 원고 PDF와 soundiness.org 첫 쪽. CACM에 실린 판은 열지 않았다.
+- JLS SE 21 — 16장 들머리, 14.22절.
+- GCC 13.3 문서 — Warning Options의 `-Wuninitialized` · `-Wmaybe-uninitialized`, Static Analyzer Options의 `-fanalyzer`.
+- Clang 문서 "Clang Static Analyzer"(첫 문단) · clang-analyzer.llvm.org 첫 쪽(받아 두었으나 글에 쓰지 않음).
+- TypeScript Handbook "Narrowing"(Control flow analysis 절) · 위키 "TypeScript Design Goals" · 이슈 #9998 본문(GitHub API로).
+- ESLint 문서 Custom Rules · Code Path Analysis(최신 판).
+- CodeQL 문서 "About data flow analysis".
+- Go 1.27.1 배포본 `src/cmd/vet/doc.go` · Go 명세(받아 두었으나 글에 쓰지 않음).
+- 받지 못한 것: Distefano 외 "Scaling Static Analyses at Facebook"(CACM — 403). 글에 쓰지 않았다.
+
+### 돌린 실험과 돌리지 못한 것
+
+Linux 7.0 x86-64 · i7-13700HX · 일반 사용자, 2026-12-31. 코드는 저장소 밖 임시 자리에 두었다.
+
+- ESLint 6.4.0 + Node 18.19.1: 한 파일에 규칙 다섯(`eqeqeq` · `no-unused-vars` · `no-unreachable` · `no-eval` · `no-undef`) · 같은 파일의 `price`가 `NaN` · 질문 2의 파일과 단계 학습의 바꾼 질문(`var e = eval; var f = e;`)도 따로 돌렸다. 이 PC의 ESLint는 2019년 판이다 — 인용한 문서는 최신 판이라 글에 그렇게 적었다.
+- TypeScript 7.0.2(`tsc --strict`) + Node 18.19.1: `TS2454`(대입 전 사용) · 호출 뒤에도 남는 좁히기와 배열 번호 접근(오류 0개 → 실행 중 `TypeError` 둘) · `--noUncheckedIndexedAccess`의 `TS2532` · 전역 변수 비교의 `TS2367` · 지역 상수로 옮긴 `greet`.
+- 직접 쓴 `MiniFlow.java`(OpenJDK 21.0.5): 작업 목록의 계산 차례(노드 6개에 11번) · 합류 셋 × 프로그램 둘(여섯 줄). 단계 학습의 바꾼 질문 둘(두 번째 조건을 `!flag`로 · 첫 줄을 `conn = open()`으로)도 고쳐 돌렸다. 낙관적 합류는 일부러 틀리게 만든 것이다(격자의 합류가 아니다).
+- gcc 13.3.0 · clang 18.1.3: 초기화 경고 세 함수 × 최적화 수준 · `-Wconditional-uninitialized` · `-fanalyzer` · `clang --analyze` · `-Werror`의 오류 글. `javac` 21.0.5로 같은 꼴의 메서드.
+- gcc 13.3.0 `-fanalyzer`: 이중 해제를 같은 파일 · 다른 파일 · `-flto`로.
+- 돌리지 못한 것: CodeQL(문서 인용) · `go vet`(문서 인용) · 리플렉션으로 불리는 클래스에 대한 미사용 코드 검사(장애 4) · 문맥 민감 분석과 별칭 분석(책의 예를 인용) · 넓히기.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/language/04-semantic-analysis-and-scopes/2-summary.md` — "관련 주제·근거"의 후속에: `[32-static-analysis-and-dataflow](../32-static-analysis-and-dataflow/2-summary.md) — 읽는 차례의 다음(29와 나란히): 심벌 테이블 위에서 도는 분석이 무엇을 보고 어디서 틀리나`.
+- `cs/language/22-ir-and-optimization/2-summary.md` — 3절(데이터 흐름 분석)의 끝이나 "관련 주제·근거"에: `32 — 틀의 부품(추상 값 · 합류 · 고정점)과 may · must, 정밀도의 축`.
+- `cs/language/05-type-systems/2-summary.md` — "관련 주제·근거"에: `32 — 타입 검사에 실행의 차례를 들이는 것(좁히기)과 건전하지 않은 타입 검사`.
+- `cs/algorithm/41-computability-and-halting/2-summary.md` — 5절(건전성 vs 완전성)이나 적용 2의 끝에: `language/32 — 근사를 실제로 만드는 법(합류)과 도구마다 고른 방향`.
+- `cs/engineering-practice/14-quality-standards/2-summary.md` — 정적 분석을 정의한 줄 근처의 관련 주제에: `language/32 — 분석기가 보는 것과 헛경고가 생기는 자리`.
+- `cs/engineering-practice/15-security-standards/2-summary.md` — SAST의 "흔한 오해" 줄 근처에: `language/32 적용 3 — "0건"을 읽는 법`.
+- `cs/security/18-injection/2-summary.md` — 데이터 흐름 분석을 든 줄(104줄 근처)에: `language/32 4절 — 테인트 추적과 함수를 넘는 흐름`.
+- `cs/language/12-object-layout-and-allocation-reduction/2-summary.md` — 탈출 분석 줄의 "분석 일반은 22" 옆에: `· 32`.
+
+### 확인하지 못한 것
+
+- Kildall(1973) · Kam과 Ullman(1977) · Cousot 부부의 논문은 읽지 않았다. 책이 그렇게 적은 것을 옮겼고 글에도 직접 읽지 않았다고 적었다.
+- Livshits 외는 저자 원고로 읽었다. CACM에 실린 판과 글자가 같은지 대조하지 않았다. 원고의 표(언어마다의 무시하는 기능)는 글자를 뽑을 때 칸이 흩어져, "기능"의 목록만 쓰고 "결과" 칸의 짝은 쓰지 않았다.
+- "`-Wconditional-uninitialized`는 `-Wall`에 들지 않는다"는 실험에서 본 것이다(`-Wall`로는 안 나오고 따로 켜야 나왔다). Clang의 진단 문서로 확인하지 않았다.
+- "실험 A에서 `tsc`가 답한 물음이 forward · must의 꼴"은 판정의 뜻으로부터 내가 붙인 분류다. TypeScript가 그 판정을 어떻게 구현했는지는 확인하지 않았다.
+- clang의 경고가 최적화 수준과 무관한 까닭(어느 단계에서 판정하나)은 세 수준에서 같은 출력을 본 것에서 끌어낸 말이다. 구현을 확인하지 않았다.
+- 장애 4(리플렉션으로 불리는 코드를 지움)는 재현하지 않았다. 원인의 근거는 Livshits 외의 한 문장이다.
+- TypeScript 이슈 #9998은 2016년의 메모다. 지금의 `tsc`가 같은 쪽으로 움직이는 것은 7.0.2로 돌려 본 두 경우(속성의 좁히기가 호출 뒤에 남음 · `TS2367`)로만 확인했다.
+- ESLint의 문서 인용은 최신 판의 것이고 실험은 6.4.0이다. 6.4.0의 규칙 구현을 읽지는 않았다.
