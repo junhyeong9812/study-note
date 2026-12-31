@@ -1316,7 +1316,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 > 원리(계약·자원·의미론) → 신뢰성 계약(멱등·페이지·버전·스키마) → 스타일(REST·RPC·GraphQL·비동기) → 기존 사례 6편. **HTTP 프로토콜 본문은 network/33~35**, 여기선 설계 판단만.
 > 뼈대: Fielding 박사논문 5장(2000), RFC 9110·9457, Google AIP(aip.dev), Kleppmann DDIA 4장, Stripe API 문서.
 
-**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22~27(사례) → 28 → 29
+**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 30 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22~27(사례) → 28 → 29
 
 ### 15.1 원리
 
@@ -1338,6 +1338,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 08-schema-and-serialization | JSON·Protobuf·Avro, 스키마 진화 | 07 | 64비트 ID를 JSON 숫자로 → JS에서 2^53 초과 정밀도 손실; 필드 번호 재사용(Protobuf) → 조용한 오역 | 가변 길이 정수 인코딩(varint) | DDIA 4장 · RFC 8259 | 필수 | 신규 |
 | 09-async-apis-and-webhooks | 웹훅·콜백·재전송·서명 | 05, security/05-mac-and-hmac | 서명 검증 없음 → 위조 이벤트; 순서 역전·중복 전달 → 상태 역행 | 재시도 큐, 서명 | Standard Webhooks 명세 [?] | 필수 | 신규 (연결: `api-design/26-case-delivery-webhook` 사례) |
 | 11-concurrency-control-in-apis | ETag·`If-Match`·조건부 요청 | 07, database/17-occ-and-timestamp-ordering | 동시 편집 → **lost update**; `412 Precondition Failed` 처리 누락 | 버전 비교 | RFC 9110 13장 | 권장 | 신규 |
+| 30-partial-update-field-masks-and-batch-methods | 부분 수정: PATCH 본문의 뜻(JSON Merge Patch·JSON Patch·필드 마스크), 부분 응답, 일괄 메서드와 부분 실패 응답 — 읽는 자리는 11 뒤·12 앞 | 02, 11 | PUT 통째 교체 → 옛 클라이언트가 모르는 새 필드 소실; Merge Patch로 배열에 하나 더하다 남의 원소 삭제; 일괄 응답의 200만 보고 부분 실패를 성공으로 기록 | 트리의 재귀 병합·경로 집합·번호를 키로 둔 실패 표 | RFC 5789 · RFC 7396 · RFC 6902 · Google AIP-134 · 157 · 161 · 231 · 233 · 234 · 235 | 권장 | 신규 |
 | 13-long-running-operations | `202 Accepted` + 작업 자원·폴링 | 09 | 동기로 처리하다 LB 타임아웃 → 결과 불명 + 재시도 중복 | 작업 상태 기계 | Google AIP-151 | 권장 | 신규 |
 | 10-notification-delivery-pipeline | 이메일·SMS·푸시 발송 파이프라인: outbox → 큐 → 공급자, 멱등 발송 키, 재시도 vs 영구 실패 구분, 억제 목록(바운스·수신 거부), 사용자 선호·야간 발송 제한, 푸시 토큰 무효화 | 05-idempotency-keys, 09-async-apis-and-webhooks, distributed/18-consumer-failure-handling | 재시도로 같은 알림 3번 발송. 트랜잭션 롤백됐는데 "주문 완료" 메일은 발송됨. 하드 바운스 주소에 계속 발송 → 발송 평판 하락으로 전체 도달률 붕괴. 만료된 FCM/APNs 토큰 누적 → 발송 실패율 상승. 광고성 정보를 야간(21~08시)에 발송 → 정보통신망법 위반 [?] | 재시도 큐 + 지수 백오프, 억제 목록 해시 셋 | Standard Webhooks 명세 [?] · Firebase Cloud Messaging 문서 "Manage registration tokens" · 방송통신위원회 "불법 스팸 방지 안내서" [?] | 필수 | 신규 (연결: `api-design/26-case-delivery-webhook`, `network/51-email-delivery-and-authentication`) |
 | 14-rate-limit-and-quota-contracts | 제한 키 선택(사용자·API 키·IP·테넌트), 429와 `Retry-After`, `RateLimit` 헤더, 요금제 쿼터 vs 보호용 스로틀, 클라이언트 동작 계약 | 03-status-codes-for-apis, reliability/11-rate-limiter | IP 기준 제한 → 회사 NAT 뒤 수백 명이 한꺼번에 차단. `Retry-After` 없는 429 → 클라이언트가 즉시 재시도해 폭주. 로그인 엔드포인트를 전역 한도에 묶어 공격 중 정상 사용자 로그인 불가. 테넌트 하나가 공유 한도를 독점 | 토큰 버킷, 키별 카운터 해시 | RFC 6585 · RFC 9110 §10.2.3 (Retry-After) · IETF draft-ietf-httpapi-ratelimit-headers (-11, 2026-05, 초안) https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/ · Stripe "Scaling your API with rate limiters" 2017 | 권장 | 신규 |
