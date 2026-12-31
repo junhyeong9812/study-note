@@ -348,3 +348,122 @@
 - 되풀이될 만한 결함의 꼴: ① "이렇게 하면 이런 오류가 난다"는 서술이 이 코드에서는 성립하지 않는다(재생에서 `apply` 를 불러도 잔액은 그대로 · 중첩 인터페이스의 `private` 은 같은 최상위 클래스에서 닿는다) — 글이 말한 변형을 실제로 만들어 돌려 본다 ② 원본 팁이 기본 설정의 동작을 빠뜨린다(`modifyOnCreate = true`) — 어노테이션의 속성 기본값을 소스에서 본다 ③ "(확인 필요)"가 붙은 판 번호 · 생성자 꼴은 대개 소스 한 파일로 갈린다.
 - 이 갈래의 예제는 모두 `Main` 안에 타입을 중첩한다 — `private` · `static` 의 접근 서술은 "최상위로 떼어 냈을 때"와 "중첩된 그대로"를 갈라 돌려 본다.
 - JPA · Spring 주제는 돌리지 못한다. 프레임워크의 기본값과 생성자 꼴은 공식 저장소의 소스를 받아 대조한다(Jakarta Persistence 의 태그 이름은 `3.2-3.2.0-RELEASE` 꼴).
+
+## 묶음 04 (2026-12-31) — java-project-structures 02 · 12 · java-spring 07 · 15 · java-testing 04
+
+대조한 출처(모두 2026-12-31 에 받음 — 받은 원문은 저장소에 싣지 않았다):
+
+| 출처 | 받은 파일 | 대조한 것 |
+|---|---|---|
+| RFC 9457 <https://www.rfc-editor.org/rfc/rfc9457.txt> | `rfc9457.txt` | 머리의 "Obsoletes: 7807" · "July 2023" · 제목 "Problem Details for HTTP APIs" |
+| RFC 9110 <https://www.rfc-editor.org/rfc/rfc9110.txt> | `rfc9110.txt` | 15.5.2 "The 401 (Unauthorized) status code indicates that the request has not been applied because it lacks valid authentication credentials for the target resource" · 15.5.4 "The 403 (Forbidden) … If authentication credentials were provided in the request, the server considers them insufficient to grant access" · 5.1 "Field names are case-insensitive" |
+| JEP 394 <https://openjdk.org/jeps/394> | `jep394.html` | Release 16(`instanceof` 패턴 매칭 정식) |
+| Spring Framework 6.2.1 소스 <https://github.com/spring-projects/spring-framework/tree/v6.2.1> | `sf-6.2.1-*.java` | `RequestParam` — `boolean required() default true` · "Supplying a default value implicitly sets {@link #required} to {@code false}" · `Map<String, String>` / `MultiValueMap` 은 "populated with all request parameter names and values" / `AbstractNamedValueMethodArgumentResolver` — "Name for argument of type [%s] not specified, and parameter name information not available via reflection. Ensure that the compiler uses the '-parameters' flag." · `handleNullValue` 의 "Optional … parameter … cannot be translated into a null value due to being declared as a primitive type" / `ServletRequestBindingException` · `MethodArgumentNotValidException` 의 `getStatusCode()` 는 `HttpStatus.BAD_REQUEST` / `ProblemDetail` — "Representation for an RFC 9457 problem detail" · `@since 6.0` / `RestControllerAdvice` — `@since 4.3` / `MockitoBean` — `@since 6.2` |
+| Spring Framework 6.1 Release Notes(공식 저장소의 위키) <https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-6.1-Release-Notes> | `sf-wiki-6.1-release-notes.md` | "Parameter Name Retention — `LocalVariableTableParameterNameDiscoverer` has been removed in 6.1. … you should compile your Java sources with the common Java 8+ `-parameters` flag" |
+| Spring Boot 3.4.0 소스 <https://github.com/spring-projects/spring-boot/tree/v3.4.0> | `sb-3.4.0-MockBean.java` · `sb-3.4.0-DataJpaTest.java` · `sb-3.4.0-WebMvcTest.java` | `MockBean` — "@deprecated since 3.4.0 for removal in 3.6.0 in favor of {@link org.springframework.test.context.bean.override.mockito.MockitoBean}" / `DataJpaTest` — "By default, tests annotated with {@code @DataJpaTest} are transactional and roll back at the end of each test. They also use an embedded in-memory database" |
+| Spring Boot 4.0.0 소스 <https://github.com/spring-projects/spring-boot/tree/v4.0.0> | `sb-4.0.0-tree-paths.txt`(저장소 파일 목록에서 고른 줄) · `sb-4.0.0-TestRestTemplate.java` · `sb-4.0.0-AutoConfigureTestRestTemplate.java` · `sb-4.0.0-DataJpaTest.java` | 파일 목록에 `MockBean.java` 가 없다 · `WebMvcTest` 는 `org/springframework/boot/webmvc/test/autoconfigure/`, `DataJpaTest` 는 `org/springframework/boot/data/jpa/test/autoconfigure/`, `TestEntityManager` 는 `org/springframework/boot/jpa/test/autoconfigure/`, `TestRestTemplate` 은 `org/springframework/boot/resttestclient/` / `TestRestTemplate` — "a {@link TestRestTemplate} can be auto-configured by adding {@link AutoConfigureTestRestTemplate @AutoConfigureTestRestTemplate} to your test class" |
+| JUnit 5.11.4 사용자 안내서의 소스 <https://github.com/junit-team/junit5/blob/r5.11.4/documentation/src/docs/asciidoc/user-guide/writing-tests.adoc> | `junit-r5.11.4-writing-tests.adoc` | Nested Tests 의 NOTE — "_Only non-static nested classes_ (i.e. _inner classes_) can serve as `@Nested` test classes. … `@BeforeAll` and `@AfterAll` methods do not work _by default_. The reason is that Java does not allow `static` members in inner classes prior to Java 16. … If you are using Java 16 or higher, `@BeforeAll` and `@AfterAll` methods can be declared as `static` in `@Nested` test classes, and this restriction no longer applies." · "deterministic but intentionally nonobvious" · "Test classes, test methods, and lifecycle methods are not required to be `public`" |
+| JDK 21.0.5 의 `String.java`(JDK 에 든 `src.zip`) | — | `isBlank()` 의 `@since 11` |
+
+돌려 본 것(JDK 21.0.5 · JUnit 은 Maven Central 의 `junit-platform-console-standalone` 1.11.4): 02 · 12 · testing 04 의 정답 코드와 원본 조각(셋 다 둘의 출력이 같다) · 02 와 12 의 최소 예제(컴파일) · 아래 주제마다 적은 변형. Spring 주제 둘(07 · 15)은 Spring 이 있어야 해서 돌리지 못했다 — 소스와 읽어 대조했다.
+
+이 묶음에서 `1-question.md` 를 고친 곳이 하나 있다(java-spring/15 의 「확인 방법」 — 번호가 붙은 질문의 글이 아니다).
+
+### java-project-structures/02-rest-controller-full
+
+본 것: `2-summary.md` 375줄 · `1-question.md` 261줄 · `3-answer.md` 583줄.
+
+돌려서 맞춰 본 것: 정답 코드의 출력 열두 줄(상태 201 · 201 · 400 · 200 · 200 · 404 · 200 · 200 — 글의 표 · 「확인 방법」과 같다) · 퀴즈 1(`{success=false, status=400, message='상품명은 필수입니다', data=null}`) · 퀴즈 2(`id=1`) · 퀴즈 3(두 줄 그대로) · 퀴즈 6(`createProduct(null)` 은 `NullPointerException` 이 핸들러 밖으로 나간다). 목록은 이 실행에서 id 차례로 나왔다(글은 보장이 아니라고 적는다 — 맞다).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:191 | 이해 | "세 핸들러는 같은 꼴의 try-catch 를 되풀이한다" → "세 핸들러(엔드포인트 하나를 맡은 Controller 메서드)는 같은 꼴의 try-catch 를 되풀이한다" | 「핸들러」가 표의 머리(75줄)에서 풀이 없이 나와 「어디서 틀리나 2」 · 정답까지 쓰이는데 본문과 「용어 풀이」 어디에도 뜻이 없었다 | 고침 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸고 출력을 싣는 안 | 위 실행 — 글이 스스로 단 실행 기록이라 그대로 뒀다 | 제안 |
+
+"(확인 필요)" 가운데 확인된 것(글의 표기는 그대로 뒀다): `String.isBlank()` 는 Java 11 · `@RestControllerAdvice` 가 있다(Spring Framework 4.3 부터).
+
+문장 다듬기: 없음. 그 밖에는 문제 없음.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### java-project-structures/12-error-handling-global
+
+본 것: `2-summary.md` 364줄 · `1-question.md` 238줄 · `3-answer.md` 651줄.
+
+돌려서 맞춰 본 것: 정답 코드의 출력(표준 출력 열일곱 줄 · 오류 스트림의 `[UNEXPECTED] RuntimeException: NullPointerException at line 42`) — 퀴즈 1 · 3 · 4 의 예상과 글자까지 같다 · 퀴즈 2(`ErrorResponse{code='INTERNAL_ERROR', status=500, message='DB 연결 풀 고갈: pool=main'}` — 내부 메시지가 그대로 나간다) · 퀴즈 6(체크 예외를 던지는 메서드를 `Runnable` 람다에서 부르면 `unreported exception Exception; must be caught or declared to be thrown`) · `Map.of().put(..)` 은 `UnsupportedOperationException`.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:361 | 낡음 | "표준 에러 응답 꼴로 RFC 7807(Problem Details)이 있고, Spring 6 에는 `ProblemDetail` 클래스가 있다고 알려져 있다(확인 필요)" → "표준 에러 응답 꼴로 RFC 9457(Problem Details for HTTP APIs — 2023년에 RFC 7807 을 대체했다)이 있고, Spring Framework 6.0 부터는 이 꼴을 담는 `ProblemDetail` 클래스가 있다" | RFC 9457 의 머리 "Obsoletes: 7807 … July 2023" · `ProblemDetail` 의 "Representation for an RFC 9457 problem detail" · `@since 6.0` | 고침 |
+| `2-summary.md`:193 | 이해 | "성공이면 `null`, 실패면 `ErrorResponse` 를 돌려주지만 …" → "`safeExecute` 는 성공이면 `null`, 실패면 `ErrorResponse` 를 돌려주지만 …" | 앞의 세 줄이 람다 · 서비스 · 예외를 주어로 삼아, 주어 없는 이 줄이 무엇의 반환값인지 읽히지 않았다 | 고침 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 넷 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안 | 위 실행 | 제안 |
+| `2-summary.md`:264 · 282 · 313 · 358 · 359 · `3-answer.md`:93 · `1-question.md`:70 | 구조 | 확인된 자리의 "(확인 필요)" · "왜 의심스러운가"를 확인된 말로 바꾸는 안 — 「어디서 틀리나 2」는 돌려서 확인됐고(퀴즈 2), 401 · 403 의 뜻은 RFC 9110, 패턴 매칭 `instanceof` 는 Java 16(JEP 394), `Map.of()` 의 고칠 수 없음은 실행으로 확인됐다 | 위 출처 · 실행. 여러 절에 걸친 표기라 한꺼번에 바꾸는 일은 제안으로 뒀다 | 제안 |
+
+문장 다듬기: 없음. 그 밖에는 문제 없음.
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 0.
+
+### java-spring/07-spring-request-params
+
+본 것: `2-summary.md` 321줄 · `1-question.md` 200줄 · `3-answer.md` 267줄.
+
+돌리지 못했다(Spring 이 있어야 한다). 어노테이션의 기본값과 없을 때의 동작은 Spring Framework 6.2.1 의 소스로 대조했다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:317 | 낡음 | "… `-parameters` 에 기대며, 최근 Spring 버전에서는 이 설정이 없으면 실패한다(버전 범위 확인 필요)" → "… `-parameters` 에 기댄다. Spring Framework 6.1 부터는 이 설정이 없으면 이름을 알아내지 못해 실패한다 — 바이트코드에서 이름을 읽어 내던 `LocalVariableTableParameterNameDiscoverer` 가 6.1 에서 지워졌다" | 6.1 Release Notes 의 "Parameter Name Retention" · `AbstractNamedValueMethodArgumentResolver` 의 `IllegalArgumentException` 메시지 | 고침 |
+| `2-summary.md`:168 | 문장 | "「안 왔음 = `null`」을 담기 위해서로 읽힌다" → "「안 왔음 = `null`」을 담으려는 것으로 읽힌다" | 뜻은 그대로 | 고침 |
+| `2-summary.md`:313 ~ 316 · 321 · `3-answer.md`:38 | 구조 | 확인된 자리의 "(확인 필요)"를 지우는 안 — `defaultValue` 를 주면 `required` 가 `false` 로 된다 · 필수 값이 빠지면 400 · `Map<String, String>` 과 `MultiValueMap` · 기본형에 `null` 을 넣지 못해 `IllegalStateException` · `@Valid` 실패는 `MethodArgumentNotValidException` 과 400 · 헤더 이름은 대소문자를 가리지 않는다(RFC 9110) | 위 출처 | 제안 |
+| `2-summary.md`:258 ~ 259 · 318 ~ 319 | 확인하지 못함 | JSON 변환 라이브러리가 설정에 따른다 · Bean Validation 구현체가 클래스패스에 있어야 한다 · `@ModelAttribute` 의 생성자 바인딩과 생략 — 소스를 열어 대조하지 않았다(글도 "(확인 필요)"로 적는다) | — | 확인하지 못함 |
+
+문장 다듬기: 1줄(위 표의 것).
+
+갈래별 수: 사실 0 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 1.
+
+### java-spring/15-spring-test
+
+본 것: `2-summary.md` 338줄(고치기 전) · `1-question.md` 226줄 · `3-answer.md` 380줄.
+
+돌리지 못했다(Spring Boot 가 있어야 한다). 최소 예제의 이름 가림만 Spring 없이 같은 꼴로 만들어 돌렸다 — 다른 클래스의 `static String get(String, Object...)` 를 `import static …*` 로 들여온 클래스 안에 `void get()` 을 두고 그 안에서 `get("/items/{id}", 1L)` 을 부르면 `method get in class T cannot be applied to given types; required: no arguments; found: String,long` 으로 컴파일이 멈춘다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `1-question.md`:220 | 사실 | 「확인 방법」의 "네 클래스의 테스트 메서드 여덟 개" → "일곱 개" | 정답 코드의 `@Test` 는 `UserControllerTest` 셋 · `UserIntegrationTest` 하나 · `UserServiceTest` 둘 · `UserRepositoryTest` 하나로 일곱이다. 시작 코드도 일곱이다 | 고침 |
+| `2-summary.md`:211 | 사실 | 최소 예제의 `void get() throws Exception {` → `void getItem() throws Exception {` | 테스트 메서드 이름이 `get` 이면 클래스 안의 그 메서드가 정적 import 한 `MockMvcRequestBuilders.get` 을 가려, 본문의 `get("/items/{id}", 1L)` 이 컴파일되지 않는다(위 실행). 같은 절의 불릿이 `get(...)` 을 정적 import 한다고 적는다 | 고침 |
+| `2-summary.md`:333 ~ 334 | 낡음 | "Spring Boot 3.4 무렵부터 `@MockBean` 이 사용 중단(deprecated) 표시를 받고, Spring Framework 쪽의 `@MockitoBean` 이 대신하는 것으로 알려져 있다 (확인 필요)" → "`@MockBean` 은 Spring Boot 3.4.0 에서 사용 중단(deprecated) 표시를 받았고 4.0.0 에서 지워졌다. 대신 Spring Framework 6.2 의 `@MockitoBean`(…)을 쓴다" + 새 줄 "Spring Boot 4.0 에서는 테스트 지원 클래스의 패키지도 옮겨졌다 — `@WebMvcTest` 는 …, `@DataJpaTest` 는 …, `TestRestTemplate` 은 … 로 갔고, `TestRestTemplate` 을 주입받으려면 테스트 클래스에 `@AutoConfigureTestRestTemplate` 을 붙인다. 이 글의 예제와 import 는 Spring Boot 3.x 까지의 꼴이다" | Spring Boot 3.4.0 의 `MockBean`(`@Deprecated(since = "3.4.0", forRemoval = true)`) · 4.0.0 의 파일 목록(없음 · 옮겨진 경로) · 4.0.0 `TestRestTemplate` 의 Javadoc · `MockitoBean` 의 `@since 6.2` | 고침 |
+| `2-summary.md` 전체 · `3-answer.md` 의 정답 코드 | 구조 | 글과 정답 코드가 `@MockBean` 과 Spring Boot 3.x 의 import 로 쓰여 있다. Spring Boot 4 기준으로 옮기려면 절의 제목(「어디서 틀리나 3. 단위 테스트에 `@MockBean` 을 쓴다」)과 질문 2 · 8 의 글까지 바뀐다 — 지금은 「더 들어가면」에 판을 밝히는 데서 멈췄다 | 위 출처 | 제안 |
+| `2-summary.md`:260 ~ 261 · 337 | 확인하지 못함 | 쿼리 메서드가 1차 캐시가 있어도 SELECT 를 보내고, 같은 식별자의 엔티티가 캐시에 있으면 그 인스턴스를 돌려준다 — JPA 명세 · Hibernate 문서를 열지 않았고 돌리지도 못했다(글도 "(확인 필요)"로 적는다) | — | 확인하지 못함 |
+| `2-summary.md`:334 ~ 335(고친 뒤 335 ~ 336) | 확인하지 못함 | 컨텍스트 캐시 · `RANDOM_PORT` 테스트의 `@Transactional` 이 서버 쪽을 되돌리지 못한다 — 출처를 열지 않았다 | — | 확인하지 못함 |
+
+"(확인 필요)" 가운데 확인된 것(글의 표기는 그대로 뒀다): `@DataJpaTest` 의 트랜잭션 롤백과 내장 인메모리 DB · `@AutoConfigureTestDatabase` 로 바꾼다(3.4.0 · 4.0.0 의 Javadoc). 「어디서 틀리나 6」의 빠진 import 열 개와 쓰지 않는 import 둘은 정답 코드와 하나씩 맞춰 봤다 — 맞다.
+
+줄 번호는 고친 뒤의 것이다. 정리 글에서 바뀐 줄은 5줄(더한 것 3 · 뺀 것 2)이다.
+
+문장 다듬기: 없음.
+
+갈래별 수: 사실 2 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### java-testing/04-junit5-nested
+
+본 것: `2-summary.md` 310줄 · `1-question.md` 183줄 · `3-answer.md` 448줄.
+
+돌려서 맞춰 본 것(JUnit Jupiter 5.11.4): 정답 코드와 원본 조각 모두 테스트 9개 통과 · 결과 트리가 「CustomStack 테스트 → 요소가 있을 때(→ 스택이 가득 찼을 때) / 빈 스택일 때」로 묶인다(가지와 테스트의 차례는 소스에 적힌 차례와 달랐다 — 글의 "순서에 기대지 않아야 한다"와 맞다) · 퀴즈 1(`setUp` → `pushElement` → `fillStack` → 테스트 · 테스트마다 바깥 인스턴스가 새로 만들어진다) · 퀴즈 3(`third second first`, 그 뒤 빈다) · 퀴즈 6(`static class WhenNotEmpty` 는 `non-static variable stack cannot be referenced from a static context` 12곳) · 퀴즈 7(최대 크기 4 면 `Expected java.lang.IllegalStateException to be thrown, but nothing was thrown` 하나만 실패, 나머지 8개 통과) · `@AfterEach` 는 안쪽이 먼저 · `@Nested` 안의 `static` `@BeforeAll` 은 JDK 21 에서 돌고, 같은 소스를 `--release 15` 로 컴파일하면 `Illegal static declaration in inner class` · 바깥 필드를 쓰지 않는 `static` 중첩 클래스에 `@Nested` 를 붙이면 5.11.4 는 알리지 않고 건너뛴다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:305 | 사실 | "`@Nested` 클래스 안의 `@BeforeAll` · `@AfterAll` 은 `static` 메서드 제약 때문에 예전 JUnit 5 버전에서는 `@TestInstance(Lifecycle.PER_CLASS)` 없이 쓸 수 없었고, 최근 버전에서 완화되었다고 한다 (확인 필요)" → "`@BeforeAll` · `@AfterAll` 은 기본으로 `static` 메서드여야 한다. Java 15 까지는 내부 클래스에 `static` 멤버를 둘 수 없어서, `@Nested` 클래스 안에서는 `@TestInstance(Lifecycle.PER_CLASS)` 를 붙여야만 쓸 수 있었다. Java 16 부터는 내부 클래스에도 `static` 메서드를 둘 수 있어 이 제약이 없다 — JUnit 의 버전이 아니라 Java 의 버전에 달린 일이다" | JUnit 사용자 안내서 Nested Tests 의 NOTE · 위 실행(JDK 21 통과 · `--release 15` 컴파일 오류) | 고침 |
+| `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안 | 위 실행 | 제안 |
+| `2-summary.md`:307 | 확인하지 못함 | `static` 중첩 클래스의 `@Nested` 를 "조용히 건너뛰는지, 오류로 알리는지는 버전에 따라 다르다" — 5.11.4 에서 건너뛰는 것만 봤고 다른 판은 돌리지 않았다 | 위 실행 | 확인하지 못함 |
+
+"(확인 필요)" 가운데 확인된 것(글의 표기는 그대로 뒀다): `@AfterEach` 는 안쪽이 먼저 · 테스트마다 인스턴스를 새로 만든다 · `public` 이 아니어도 실행된다(사용자 안내서 · 정답 코드가 패키지 전용이다) · 같은 클래스 안 테스트의 차례는 "deterministic but intentionally nonobvious".
+
+문장 다듬기: 없음. 그 밖에는 문제 없음.
+
+갈래별 수: 사실 1 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 04 의 합과 다음 묶음에 알릴 것
+
+- 합: 본 줄 5,145 · 사실 3 · 질문정답 0 · 낡음 3 · 이해 2 · 문장 1 · 구조 제안 6 · 확인하지 못함 4.
+- 되풀이될 만한 결함의 꼴: ① 「확인 방법」의 테스트 · 줄의 수가 정답 코드와 어긋난다(여덟 ↔ 일곱) — `@Test` 를 세어 본다 ② 정리 글이 직접 쓴 최소 예제의 메서드 이름이 정적 import 한 이름과 겹친다(`get`) — 테스트 예제는 메서드 이름과 `import static` 을 맞춰 본다 ③ 「더 들어가면」의 "최근 버전에서 · ~ 무렵부터 · 알려져 있다"는 판 번호가 소스의 `@since` · `@deprecated` 한 줄이나 릴리스 노트 한 대목으로 갈린다 ④ "버전이 올라가며 풀렸다"는 서술이 라이브러리가 아니라 Java 의 판에 달린 일일 수 있다.
+- Spring 주제는 Spring Boot 4.0(2025-11)에서 테스트 지원 클래스의 패키지가 옮겨지고 `@MockBean` · `@SpyBean` 이 지워졌다 — 이 갈래의 다른 Spring 테스트 글도 3.x 의 import 로 쓰였을 수 있다. 옮겨진 자리는 공식 저장소의 태그 `v4.0.0` 파일 목록으로 본다.
+- JUnit 은 콘솔 러너 한 파일로 저장소 밖에서 돌릴 수 있다 — 테스트 주제의 정답 코드와 "깨지는 변형"은 돌려서 맞춘다.
