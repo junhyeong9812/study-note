@@ -451,7 +451,7 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 / 제안의 안 | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:305 | 사실 | "`@Nested` 클래스 안의 `@BeforeAll` · `@AfterAll` 은 `static` 메서드 제약 때문에 예전 JUnit 5 버전에서는 `@TestInstance(Lifecycle.PER_CLASS)` 없이 쓸 수 없었고, 최근 버전에서 완화되었다고 한다 (확인 필요)" → "`@BeforeAll` · `@AfterAll` 은 기본으로 `static` 메서드여야 한다. Java 15 까지는 내부 클래스에 `static` 멤버를 둘 수 없어서, `@Nested` 클래스 안에서는 `@TestInstance(Lifecycle.PER_CLASS)` 를 붙여야만 쓸 수 있었다. Java 16 부터는 내부 클래스에도 `static` 메서드를 둘 수 있어 이 제약이 없다 — JUnit 의 버전이 아니라 Java 의 버전에 달린 일이다" | JUnit 사용자 안내서 Nested Tests 의 NOTE · 위 실행(JDK 21 통과 · `--release 15` 컴파일 오류) | 고침 |
+| `2-summary.md`:305 | 사실 | "`@Nested` 클래스 안의 `@BeforeAll` · `@AfterAll` 은 `static` 메서드 제약 때문에 예전 JUnit 5 버전에서는 `@TestInstance(Lifecycle.PER_CLASS)` 없이 쓸 수 없었고, 최근 버전에서 완화되었다고 한다 (확인 필요)" → "`@BeforeAll` · `@AfterAll` 은 기본으로 `static` 메서드여야 한다. Java 15 까지는 내부 클래스에 `static` 메서드를 둘 수 없어서, `@Nested` 클래스 안에서는 `@TestInstance(Lifecycle.PER_CLASS)` 를 붙여야만 쓸 수 있었다. Java 16 부터는 내부 클래스에도 `static` 메서드를 둘 수 있어 이 제약이 없다 — JUnit 의 버전이 아니라 Java 의 버전에 달린 일이다" | JUnit 사용자 안내서 Nested Tests 의 NOTE · 위 실행(JDK 21 통과 · `--release 15` 컴파일 오류). 출처 대조에서 "`static` 멤버"를 "`static` 메서드"로 좁혔다 — 내부 클래스의 `static final int C = 1;` 은 `--release 15` 로도 컴파일된다. JUnit Jupiter 5.0.0 · 5.4.0 도 JDK 21 에서는 `@Nested` 안의 `static` `@BeforeAll` 을 돌려, JUnit 의 판에 달린 일이 아님을 확인했다 | 고침 |
 | `2-summary.md`:5 · `3-answer.md` 의 "예상 (실행하지 않음 …)" 셋 · "실행 결과" · "실행 검증" 표 | 구조 | "실행하지 않음" 표기를 돌려 확인한 것으로 바꾸는 안 | 위 실행 | 제안 |
 | `2-summary.md`:307 | 확인하지 못함 | `static` 중첩 클래스의 `@Nested` 를 "조용히 건너뛰는지, 오류로 알리는지는 버전에 따라 다르다" — 5.11.4 에서 건너뛰는 것만 봤고 다른 판은 돌리지 않았다 | 위 실행 | 확인하지 못함 |
 
