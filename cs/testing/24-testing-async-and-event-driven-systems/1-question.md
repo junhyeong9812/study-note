@@ -48,8 +48,10 @@ await().during(Duration.ofMillis(500)).atMost(Duration.ofMillis(1500))
        .pollInterval(Duration.ofMillis(20)).pollDelay(Duration.ofMillis(20))
        .until(() -> ledger.balance() == 100);
 
-// 방법 4 — handled 는 소비자가 메시지 하나를 처리할 때마다 1씩 올리는 수다
-await().atMost(Duration.ofSeconds(5)).until(() -> consumer.handled.get() == 2);
+// 방법 4 — handled 는 소비자가 메시지 하나를 처리할 때마다 1씩 올리는 수다. 5ms 마다 평가한다
+await().atMost(Duration.ofSeconds(5))
+       .pollInterval(Duration.ofMillis(5)).pollDelay(Duration.ofMillis(5))
+       .until(() -> consumer.handled.get() == 2);
 assertEquals(100, ledger.balance());
 ```
 
@@ -123,7 +125,7 @@ public void on(Event e) {
 전달 차례:  123    1231    132    1223
 ```
 
-9. (장애 진단) 실제 브로커를 띄우는 통합 테스트 하나가 CI 에서 가끔 실패한다. 아래가 테스트의 뼈대와 실패 기록이다. 소비자 애플리케이션의 로그에는 `e-2` 를 받은 흔적이 없고, 실패한 실행에서는 소비자가 파티션을 배정받았다는 로그가 테스트의 발행보다 0.4초 **뒤에** 찍혀 있다. 소비자의 설정은 손대지 않은 기본값이다. 원인은 무엇인가? "상한을 60초로 늘리자"는 제안에 무엇이라 답하겠는가? 고치는 방법 둘을 말하라.
+9. (장애 진단) 실제 브로커를 띄우는 통합 테스트 하나가 CI 에서 가끔 실패한다. 아래가 테스트의 뼈대와 실패 기록이다. 소비자 애플리케이션의 로그에는 `e-2` 를 받은 흔적이 없고, 실패한 실행에서는 소비자가 파티션을 배정받았다는 로그가 테스트의 발행보다 0.4초 **뒤에** 찍혀 있다. 소비자 그룹의 이름은 실행할 때마다 새로 만들고, 소비자의 나머지 설정은 손대지 않은 기본값이다. 원인은 무엇인가? "상한을 60초로 늘리자"는 제안에 무엇이라 답하겠는가? 고치는 방법 둘을 말하라.
 
 ```java
 startConsumerApplication();                       // 소비자를 띄운다(구독은 뒤에서 비동기로 끝난다)

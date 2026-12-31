@@ -68,7 +68,7 @@
 | Gomega(Go) | `Eventually(함수).Should(매처)` | 상한 1초, 간격 10ms |
 | testify(Go) | `assert.Eventually(t, 조건, waitFor, tick)` | 기본값 없음 — 둘 다 인자로 준다 |
 
-- 폴링은 **표본**이다. 조건을 평가한 순간의 값만 본다. Awaitility 문서도 폴링으로 확인하므로 정밀한 성능 측정에는 쓰지 말라고 적는다. 두 평가 사이에 지나간 상태(`처리 중` 같은 중간 상태)는 보지 못할 수 있다(해석). 그런 상태를 확인해야 하면 머무는 마지막 상태를 기다리거나, 소비자가 남긴 기록(상태의 이력)을 본다.
+- 폴링은 **표본**이다. 조건을 평가한 순간의 값만 본다. Awaitility 문서도 폴링으로 확인하므로 정밀한 성능 측정에 쓰는 것은 권하지 않는다고 적는다. 두 평가 사이에 지나간 상태(`처리 중` 같은 중간 상태)는 보지 못할 수 있다(해석). 그런 상태를 확인해야 하면 머무는 마지막 상태를 기다리거나, 소비자가 남긴 기록(상태의 이력)을 본다.
 - 실패 메시지에 그때의 상태를 싣는다. 이름 없는 타임아웃은 "5초 안에 참이 되지 않았다"만 말한다. Awaitility 는 await 에 이름(alias)을 붙일 수 있고, 4.4.0 부터 `timeoutMessage` 로 실패한 순간의 상태를 덧붙일 수 있다.
 
 ### 3. "일어나지 않았다"를 확인하기
@@ -107,8 +107,10 @@ await().atMost(Duration.ofMillis(1500)).until(() -> ledger.balance() == 100);
 await().during(Duration.ofMillis(500)).atMost(Duration.ofMillis(1500))
        .pollInterval(Duration.ofMillis(20)).pollDelay(Duration.ofMillis(20))
        .until(() -> ledger.balance() == 100);
-// 4 처리 신호 뒤 단언 — 소비자가 센 "처리한 수"가 2가 되기를 기다린다
-await().atMost(Duration.ofSeconds(5)).until(() -> consumer.handled.get() == 2);
+// 4 처리 신호 뒤 단언 — 소비자가 센 "처리한 수"가 2가 되기를 5ms 마다 본다
+await().atMost(Duration.ofSeconds(5))
+       .pollInterval(Duration.ofMillis(5)).pollDelay(Duration.ofMillis(5))
+       .until(() -> consumer.handled.get() == 2);
 assertEquals(100, ledger.balance());
 ```
 
@@ -133,7 +135,7 @@ assertEquals(100, ledger.balance());
 - 1은 결함을 한 번도 잡지 못했다. 소비자가 중복을 꺼내기 전에 단언이 끝난다. **바른 소비자에서도 결함 있는 소비자에서도 똑같이 초록**이다.
 - 2는 처리가 30ms 뒤일 때만 잡았다. 첫 평가가 100ms 에 있어서 그때 이미 200이었기 때문이다. 처리가 300ms 뒤면 첫 평가에서 100을 보고 통과한다. 이미 참인 조건을 "언젠가 참"으로 기다리면 첫 평가의 시각이 결과를 정한다.
 - 3은 지켜보는 500ms 안에 처리가 끝날 때만 잡았고, 통과할 때마다 0.5초를 썼다. 800ms 뒤의 처리는 놓쳤다.
-- 4는 세 조건 모두에서 잡았고, 통과에 든 시간은 처리가 끝날 때까지뿐이다. 기다리는 대상을 "잔액"이 아니라 "중복을 처리했다는 사실"로 바꿨기 때문이다.
+- 4는 세 조건 모두에서 잡았고, 통과에 든 시간은 처리가 끝날 때까지에 폴링 간격(5ms)쯤을 더한 것뿐이다. 간격을 기본값(100ms)으로 두면 30ms 뒤의 처리도 첫 평가인 100ms 에야 통과한다(다시 돌려 확인 — 100 · 301 · 802ms). 기다리는 대상을 "잔액"이 아니라 "중복을 처리했다는 사실"로 바꿨기 때문이다.
 
 ### 실험: 가짜 시간과 "모두 멈췄다"는 신호 — Go 의 `testing/synctest`
 
@@ -188,11 +190,12 @@ synctest.Test(t, func(t *testing.T) {
 
 - RabbitMQ 문서는 그래서 소비자가 재전달을 다룰 준비를 하고 멱등성을 염두에 두고 구현해야 한다고 적는다. CloudEvents 명세는 `source` + `id` 가 같은 이벤트를 소비자가 중복으로 보아도 된다고 정한다. 중복을 넣는 테스트가 "같은 ID 로 한 번 더"인 까닭이다.
 - **재전달은 그 자체로 순서를 바꾼다.** 다시 오는 메시지는 처음 온 자리가 아니라 그 뒤의 어딘가에 온다. e1 · e2 를 처리한 뒤 e1 이 다시 오면 소비자가 본 차례는 e1 → e2 → e1 이다.
+- 다시 오는 모양은 채널마다 다르다. Kafka 처럼 위치를 커밋하는 로그는 마지막 커밋부터 **이어서** 다시 읽으므로 e1 뒤에 e2 · e3 도 다시 온다. 온 대로 덮어쓰는 핸들러의 상태는 되돌아갔다가 다시 앞으로 가고, 더하는 값(포인트)은 틀린 채로 남는다. 메시지 하나만 따로 다시 오는 것은 메시지마다 확인하는 큐나, 발행하는 쪽이 같은 이벤트를 다시 발행했을 때다. 이때는 되돌아간 상태가 그대로 남는다.
 
 넣는 자리는 층마다 다르다.
 
 - ①에서: 핸들러를 같은 메시지로 두 번 부르고, 차례를 바꿔 부른다. 경우가 적으면 전부 넣고, 많으면 무작위로 뽑는다([14 속성 기반 테스트](../14-property-based-testing/2-summary.md)). 단언은 한 줄이다 — **어떤 차례로 넣어도 마지막 상태가 "한 번씩 차례대로" 넣은 것과 같다.**
-- ②에서: 가짜 큐가 전달 차례를 섞거나 같은 것을 두 번 내게 한다. `MockConsumer` 라면 같은 레코드를 다시 `addRecord` 한다.
+- ②에서: 가짜 큐가 전달 차례를 섞거나 같은 것을 두 번 내게 한다. `MockConsumer` 라면 같은 이벤트를 **다음 오프셋**의 레코드로 `addRecord` 하거나, `seek` 로 위치를 되돌린 뒤 같은 레코드를 다시 넣는다. 이미 읽은 오프셋의 레코드를 그대로 다시 넣으면 `poll` 이 건네주지 않아 중복이 들어가지 않는다(kafka-clients 4.1.2 에서 돌려 확인).
 - ③에서: 테스트는 브로커의 전달 차례를 정하지 못한다. 할 수 있는 것은 같은 ID 의 메시지를 두 번 발행하는 것과, 소비자를 처리 도중에 죽여 재전달을 일으키는 것 정도다([distributed/18](../../distributed/18-consumer-failure-handling/2-summary.md)의 실험).
 
 넣는 범위는 채널의 계약만큼으로 한다. 같은 키의 순서가 지켜지는 채널에서 임의의 순서 바뀜까지 넣으면, 일어날 수 없는 차례 때문에 테스트가 실패하고 그 실패를 막으려고 필요 없는 코드를 쓰게 된다. 반대로 순서가 지켜진다고 믿었는데 재시도 토픽이나 파티션 수 변경으로 깨지는 경우가 있다(17의 5절). 어느 쪽인지를 적어 두고 그만큼만 넣는다.
@@ -239,6 +242,7 @@ H3 ID + 순서 번호
 
 - "차례대로 한 번"은 세 핸들러를 구분하지 못한다. 셋 다 0이다. 흔한 테스트가 넣는 것이 이 한 줄이다.
 - H1 은 중복만 넣어도 36개 가운데 30개에서 틀렸다. 예 `1231` 은 배송까지 반영된 뒤 생성 이벤트가 다시 와서 상태가 `CREATED` 로 돌아간 것이다. 포인트는 맞는데 상태가 틀리다 — 중복의 결과가 "두 번 더해짐"만은 아니다.
+- 36개에는 이벤트 하나만 따로 다시 오는 차례가 들어 있다. 로그를 마지막 커밋부터 이어서 다시 읽는 차례만 따로 만들면(재시작 두 번까지, 32개) H1 의 마지막 상태는 모두 `SHIPPED` 였고 포인트만 26개에서 틀렸다.
 - H2 는 중복 36개를 모두 통과했고 순서 바뀜에서 틀렸다. H3 은 265개 전부를 통과했다. 어느 핸들러까지 필요한지는 채널이 순서를 지켜 주는지에 달려 있다.
 - 265개를 다 넣는 데 0.02초쯤이다. 브로커 없이 핸들러를 직접 부르기 때문에 가능한 수다. 같은 것을 ③에서 하려면 차례마다 발행하고 기다려야 하고, 차례를 테스트가 정할 수도 없다.
 
@@ -289,14 +293,14 @@ assertEquals(10, points.of("order-7"));                         // 그다음에 
 ```
 
 - 이 예는 꼴을 보이려는 것이고 실행하지 않았다. 같은 구조를 메모리 안의 큐로 돌린 것이 위의 첫 실험이다.
-- Spring for Apache Kafka 문서의 주의 둘. `KafkaTestUtils.consumerProps` 는 2.5 부터 `auto.offset.reset` 을 `earliest` 로 둔다. 소비자 설정의 기본값은 `latest` 라서, 소비자가 시작하기 전에 테스트가 보낸 메시지를 받지 못하기 때문이다. 그리고 테스트끼리 메시지가 섞이지 않게 테스트마다 다른 토픽을 쓰라고 권한다. 같은 문서의 예는 발행하기 전에 `ContainerTestUtils.waitForAssignment` 로 파티션이 배정되기를 기다린다.
+- Spring for Apache Kafka 문서의 주의 둘. `KafkaTestUtils.consumerProps` 는 2.5 부터 `auto.offset.reset` 을 `earliest` 로 둔다. 소비자 설정의 기본값은 `latest` 라서, 소비자가 시작하기 전에 테스트가 보낸 메시지를 받지 못하기 때문이다. 이 설정은 그룹에 커밋된 위치가 없을 때에만 쓰인다(Kafka 소비자 설정 문서). 커밋된 위치가 있으면 거기서부터 읽는다. 그리고 테스트끼리 메시지가 섞이지 않게 테스트마다 다른 토픽을 쓰라고 권한다. 같은 문서의 예는 발행하기 전에 `ContainerTestUtils.waitForAssignment` 로 파티션이 배정되기를 기다린다.
 
 ### 4. 상한과 간격
 
 | 정할 것 | 기준 |
 |---|---|
 | 상한 | 통과할 때의 시간이 아니라 실패할 때의 비용이다. CI 의 가장 느린 날에도 넘지 않을 만큼 넉넉히 두고, 한 곳에서 바꿀 수 있게 둔다(Fowler) |
-| 간격 | 조건을 평가하는 비용에 맞춘다. 메모리의 값이면 수 ms, DB 조회면 수십 ms 이상 |
+| 간격 | 조건을 평가하는 비용에 맞춘다. 메모리의 값이면 수 ms, DB 조회면 수십 ms 이상(어림) |
 | 지켜보는 길이 | 짧게 두고, 신호를 낼 수 있으면 신호로 바꾼다. 길이를 늘릴수록 통과할 때마다 그만큼 든다 |
 | 전부 타임아웃일 때 | 비동기 쪽이 아예 응답하지 않으면 테스트마다 상한을 다 쓴다. 먼저 응답하는지를 보는 테스트 하나를 두고, 실패하면 실행을 멈춘다(Fowler) |
 
@@ -313,7 +317,7 @@ assertEquals(10, points.of("order-7"));                         // 그다음에 
 
 - **현상**: 실제 브로커 테스트가 가끔 상한까지 기다리다 실패한다. 혼자 돌리면 통과한다.
 - **보이는 형태**: `ConditionTimeoutException`. 소비자의 로그에 그 메시지를 받은 흔적이 없다.
-- **원인**: 소비자가 구독을 마치기 전에 테스트가 발행했고, 소비자가 "가장 최근부터"(`latest`) 읽기 시작했다.
+- **원인**: 소비자가 구독을 마치기 전에 테스트가 발행했고, 커밋된 위치가 없는 그룹이라 소비자가 "가장 최근부터"(`latest`) 읽기 시작했다.
 - **대처**: 파티션 배정을 기다린 뒤 발행하거나 테스트의 소비자를 `earliest` 로 둔다(Spring for Apache Kafka 문서). 상한을 늘려서는 고쳐지지 않는다 — 메시지가 오지 않기 때문이다.
 
 ### 3. 앞 테스트의 메시지가 뒤 테스트에 들어온다
@@ -326,8 +330,8 @@ assertEquals(10, points.of("order-7"));                         // 그다음에 
 ### 4. 차례대로 한 번만 넣는 테스트 — 재전달로 상태가 되돌아간다
 
 - **현상**: 배송 완료였던 주문이 조회 화면에서 "결제됨"으로 보인다.
-- **보이는 형태**: 그 시각에 소비자 재시작이나 재분배가 있었다. 이벤트 로그에는 같은 ID 가 두 번 있다.
-- **원인**: 핸들러가 온 대로 상태를 덮어쓴다. 테스트는 한 번씩 차례대로만 넣었고, 그 한 줄은 실험의 세 핸들러를 구분하지 못했다.
+- **보이는 형태**: 소비자의 처리 로그에 같은 ID 가 두 번 있고, 마지막에 처리한 것이 배송이 아니라 결제다.
+- **원인**: 결제 이벤트 하나가 배송 뒤에 따로 다시 왔고(확인되지 않은 메시지의 재전달 · 발행하는 쪽의 재발행), 핸들러가 온 대로 상태를 덮어쓴다. 테스트는 한 번씩 차례대로만 넣었고, 그 한 줄은 실험의 세 핸들러를 구분하지 못했다.
 - **대처**: 채널의 계약만큼의 전달 차례를 핸들러 테스트에 넣는다. 핸들러는 ID 로 중복을 버리고, 순서가 지켜지지 않는 채널이면 순서 번호로 늦은 것을 버린다.
 
 ### 5. 한 번 실패하면 테스트 묶음 전체가 느려진다
@@ -368,7 +372,7 @@ assertEquals(10, points.of("order-7"));                         // 그다음에 
   - Gomega 문서 "Making Asynchronous Assertions" — `Eventually`(1초 · 10ms) · `Consistently`(100ms · 10ms)와 부정 단언에 대한 설명 <https://onsi.github.io/gomega/#making-asynchronous-assertions>
   - testify `assert/assertions.go` — `Eventually` · `EventuallyWithT` · `Never` 의 주석 <https://github.com/stretchr/testify>
   - Go 1.27.1 `go doc testing/synctest` — 버블, 가짜 시계, durably blocked 의 정의와 그에 들지 않는 멈춤, `Wait`
-  - Apache Kafka "Testing Kafka Streams"(`TopologyTestDriver` · `advanceWallClockTime`) <https://kafka.apache.org/documentation/streams/developer-guide/testing/> · `MockConsumer` javadoc(clients 4.1.2) <https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/MockConsumer.html>
+  - Apache Kafka "Testing Kafka Streams"(`TopologyTestDriver` · `advanceWallClockTime`) <https://kafka.apache.org/41/streams/developer-guide/testing/> · `MockConsumer` javadoc(clients 4.1.2) <https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/MockConsumer.html> · 소스 4.1.2(`poll` 이 현재 위치보다 앞선 오프셋의 레코드를 건너뛴다) <https://github.com/apache/kafka/blob/4.1.2/clients/src/main/java/org/apache/kafka/clients/consumer/MockConsumer.java> · 소비자 설정(`auto.offset.reset` — 커밋된 위치가 없을 때, 기본값 `latest`) <https://kafka.apache.org/41/generated/consumer_config.html>
   - Spring for Apache Kafka "Testing Applications" — `consumerProps` 의 `earliest`(2.5 부터), 테스트마다 다른 토픽, `ContainerTestUtils.waitForAssignment` <https://docs.spring.io/spring-kafka/reference/testing.html>
   - Amazon SQS 개발자 안내서 "Amazon SQS standard queues" — at-least-once, 사본이 둘 이상, 순서는 최선 노력 <https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html>
   - RabbitMQ "Consumer Acknowledgements and Publisher Confirms"(자동 재큐 · `redelivered` · 멱등성) · "Queues"(Message ordering) <https://www.rabbitmq.com/docs/confirms> · <https://www.rabbitmq.com/docs/queues>
@@ -377,5 +381,6 @@ assertEquals(10, points.of("order-7"));                         // 그다음에 
 - 실험 목록(리눅스 7.0 · Ubuntu 24.04 · 24코어, 2026-12-31. 실험 코드는 이 저장소에 싣지 않았다)
   - JDK 21.0.5 · Awaitility 4.3.0 — 메모리 안의 큐와 소비자 스레드 하나, 결함 있는 판과 바른 판, 중복 처리의 지연 30 · 300 · 800ms, 확인하는 법 넷, 조건마다 10번씩 세 번
   - Go 1.27.1 — 실패하면 1 · 2 · 4초를 쉬는 소비자를 실제 시간(3.00초)과 `synctest` 버블(0.00초)로
-  - JDK 21.0.5 — 이벤트 셋의 전달 차례 265개(차례대로 1 · 중복 36 · 순서 바뀜 6 · 둘 다 222)를 핸들러 셋에 넣기, 네 번
-  - 돌리지 않은 것: 실제 브로커(Kafka · RabbitMQ · SQS), `TopologyTestDriver` · `MockConsumer` · Spring 의 테스트 도구, Gomega · testify(문서와 소스의 설명을 옮겼다). 적용 2 · 3절의 코드는 꼴을 보이는 예다
+  - JDK 21.0.5 — 이벤트 셋의 전달 차례 265개(차례대로 1 · 중복 36 · 순서 바뀜 6 · 둘 다 222)를 핸들러 셋에 넣기, 네 번. 로그를 커밋 위치부터 이어서 다시 읽는 차례 32개는 따로 만들어 셌다
+  - kafka-clients 4.1.2 — `MockConsumer` 에 같은 오프셋의 레코드를 다시 넣기, 다음 오프셋으로 넣기, `seek` 뒤에 넣기(브로커 없이)
+  - 돌리지 않은 것: 실제 브로커(Kafka · RabbitMQ · SQS), `TopologyTestDriver` · Spring 의 테스트 도구, Gomega · testify(문서와 소스의 설명을 옮겼다). 적용 2 · 3절의 코드는 꼴을 보이는 예다
