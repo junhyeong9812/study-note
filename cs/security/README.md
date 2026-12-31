@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §8에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 33 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 34 · 검수 완료 0
 
 > 원리 → 암호 기초 → 인증·인가 → 웹/앱 공격 → 공급망·운영. **TLS/PKI 본문은 network/29~32에만** 둔다(단일 출처) — 여기선 암호 부품과 신뢰 모델까지.
 > 뼈대: OSTEP 53~57(Security 파트), K&R 8장, OWASP Top 10 2021·2025, Aumasson 『Serious Cryptography』 [?], RFC.
@@ -38,6 +38,7 @@
 | 15 | `access-control-models` | ACL·RBAC·ABAC·ReBAC, 객체 수준 인가 | 필수 | 초안(Claude) | [15-access-control-models](15-access-control-models/) |
 | 16 | `identifiers-and-enumeration` | 순차 ID vs 랜덤·불투명 식별자 | 권장 | 초안(Claude) | [16-identifiers-and-enumeration](16-identifiers-and-enumeration/) · [../foundations/security/identity-and-ids.md](../foundations/security/identity-and-ids.md) |
 | 17 | `refresh-token-rotation-and-revocation` | access·refresh 수명 설계, refresh 회전과 재사용 탐지, 동시 갱신 경합, 전체 로그아웃·강제 만료, 브라우저 저장 위치와 BFF | 필수 | 초안(Claude) | [17-refresh-token-rotation-and-revocation](17-refresh-token-rotation-and-revocation/) |
+| 34 | `property-level-authorization-and-mass-assignment` | 필드 수준 인가와 대량 할당 — 객체는 볼 수 있어도 필드는 따로 판정한다, 과다 노출(직렬화기가 가진 것을 전부 내보냄)과 대량 할당(바인더가 이름이 맞는 것을 전부 채움), 차단 목록과 허용 목록, 요청 모델·응답 모델 나누기, 필드마다의 읽기·쓰기 규칙(읽는 자리: 15 뒤) | 권장 | 초안(Claude) | [34-property-level-authorization-and-mass-assignment](34-property-level-authorization-and-mass-assignment/) |
 
 ## 8.4 웹·애플리케이션 공격
 

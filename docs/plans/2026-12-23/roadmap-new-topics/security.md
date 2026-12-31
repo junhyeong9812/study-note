@@ -224,3 +224,70 @@
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 약 100개(영문 인용 · 판 번호와 날짜 · 수치 · 기본값 · 실험 출력)를 CWE · OWASP · RFC · WHATWG · JDK · Go · Python · Spring · Apache · man7 · Snyk · ASP.NET의 원문을 새로 받아 대조했다. 인용은 원문과 글자가 같았다. 경로 · 압축 · 업로드 · 내용 추측 · 리다이렉트의 실험과 적용 2 ~ 5의 코드를 같은 환경에서 다시 만들어 돌렸고 판정이 모두 같았다(1GiB zip은 항목 이름의 길이가 달라 1,043,754바이트로 20바이트 작았고, 예제 GIF는 2바이트 작은 것을 썼다). 고친 것 일곱: ① 적용 4의 `store`는 바이트만 세어, 상한보다 작은 874,852바이트의 30000×30000 PNG가 디코드에서 힙 512MB를 넘겼다 — 픽셀 수의 상한이 빠졌다는 것과 넣는 법을 더함. ② `filter='data'`만 명시하면 된다고 읽히던 문장 — Cheat Sheet는 2025년 6월의 `tarfile` 수정 전 판에서 필터를 지나칠 수 있다고 적으므로 판의 조건을 더함. ③ 적용 5의 주석 "나머지 다섯 입력" — 표의 입력은 일곱이고 `/%2f%2f…`도 그대로 나오므로 바로잡음. ④ Cheat Sheet의 위협을 셋이라 한 문장 — 문서는 피싱 · 불법 콘텐츠도 들므로 다루는 범위의 것이라고 좁힘. ⑤ 기존 파일 덮어쓰기를 "자원을 채운다"에 넣은 것. ⑥ 질문 6의 `Content-Length: 412`가 보인 본문(183바이트)과 달랐던 것. ⑦ `playground/`에 설명이 없다는 기록 — Rust 14에 경로 조작 절이 있어 기록을 고치고 가리킴. 남은 약한 곳: 픽셀 수를 미리 읽는 코드는 싣지 않고 방법만 적었다. 브라우저의 동작은 Chrome 159로만 봤고, 웹 서버의 스크립트 실행 · `openat2`의 직접 호출 · Windows의 경로는 문서만 근거다. 네 자리의 분류와 방어의 네 차례는 출처가 아니라 글의 정리다.
+
+## 34-property-level-authorization-and-mass-assignment — 필드 수준 인가와 대량 할당 (2026-12-31)
+
+### 범위
+
+객체 수준 인가를 통과한 요청의 안쪽. 판정의 세 층(기능 · 객체 · 필드)을 세우고 필드 층의 두 실패를 다뤘다: 과다 노출(직렬화기가 객체가 가진 것을 전부 내보낸다 · 민감함은 보는 사람에 따라 달라진다), 대량 할당(바인더가 이름이 맞는 것을 전부 채운다 · 고쳐지면 안 되는 속성의 세 갈래 · GitHub 2012 · Rails strong parameters), 공통된 뿌리(경계를 넘는 필드를 객체의 모양이 정한다 · 차단 목록과 허용 목록), 요청 모델 · 응답 모델 나누기(Spring의 Model Design · 모델이 대신하지 못하는 객체 수준 인가와 값의 검증), 필드마다의 읽기 · 쓰기 규칙(모델을 따로 두기와 규칙표의 맞바꿈 · 무시와 거절 · JSON Schema `readOnly` · GraphQL · CVE-2022-22965와 22968).
+
+파일: `1-question.md`(10문 — 질문이 쓰는 코드 · 본문 · 로그는 질문마다 몸 안에 넣음) · `2-summary.md`(408줄) · `3-answer.md` · `4-study.md`(절 11 · 새 질문 1 · 통합 2) · `metadata.md`. 영역 목록은 커리큘럼 원본 8.3절(인증·인가)의 17 아래에 한 줄을 더하고 생성기로 `cs/security/README.md`를 다시 만들었다. 커리큘럼의 "권장 학습 순서" 줄에는 `15 → 34 → 16`으로 넣었다.
+
+metadata의 초안 날짜는 맡은 대로 2026-12-31로 적었다. 출처를 받고 실험을 돌린 때는 한국 시각으로 자정을 넘긴 2027-01-01 00시대라, 글의 실험 표시와 "받음" 날짜는 2027-01-01로 적었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 요청 · 도메인 · 영속 · 응답 모델의 정의, 엔티티를 그대로 직렬화했을 때의 지연 로딩 예외 · 무한 재귀 · 비밀번호 해시 노출 실험, 매핑 코드가 필드 추가 때 깨지는 문제 — `cs/software-design/43-data-across-boundaries`에 있다. 다시 정의하지 않고 2절 끝 · 5절 · 관련 주제에서 가리켰다. 이 글은 "보는 사람에 따라 달라지는 필드"와 쓰기 쪽(43에는 없다)을 썼다.
+- 기능 수준 · 객체 수준 인가, 권한 행렬, PEP · PDP, IDOR, 소유 조건을 조회에 넣기, 음성 테스트 — `cs/security/15-access-control-models`. BOLA · BFLA는 다시 정의하지 않았고 그림에서 15번으로 가리켰다.
+- 관대한 읽기(Tolerant Reader)와 Jackson의 모르는 필드 실험(클라이언트 쪽) — `cs/api-design/07-versioning-and-compatibility`. 6절에서 방향의 차이만 적고 가리켰다.
+- 민감한 정보의 분류 — `cs/security/27-pii-classification-masking-retention`. 적용 1에서 가리켰다.
+- GraphQL의 실행 모델 — `cs/api-design/17-graphql`(필드 수준 인가는 다루지 않는다). 6절에서 한 문단만 쓰고 가리켰다.
+- 허용 목록으로 정렬 · 필터 필드를 좁히기 — `cs/api-design/12-filtering-sorting-search`에 있다(SQL 식별자의 허용 목록). 같은 원칙이지만 대상이 달라 가리키지 않았다.
+- `cs/` · `languages/` · `playground/` · `history/`에서 mass assignment · 대량 할당 · 과다 노출 · BOPLA · over-posting · strong parameters · `setAllowedFields`로 찾은 결과: 정리 글 수준의 설명은 없었다.
+
+### 연 출처(2027-01-01에 받음)
+
+- OWASP API Security 저장소 원문 — 2023 API3(정의 · 평가 표 · 시나리오 셋 · 예방 · 참조 CWE) · 2023 릴리스 노트 · 2019 API3 · 2019 API6
+- OWASP Cheat Sheet Series 저장소 원문 — Mass Assignment(정의 · 다른 이름 · GitHub 사례 · 해법) · Authorization("Deny by Default")
+- CWE-915(Description · Alternate Terms · Potential Mitigations) · CWE-213(Description) · OWASP Top 10:2025 A01 · A08의 CWE 목록(A06은 받기만 함)
+- GitHub 블로그 "Public Key Security Vulnerability and Mitigation"(본문과 `datePublished`)
+- rails/rails `main` — `guides/source/action_controller_overview.md`("Securing Submitted Parameters") · `4_0_release_notes.md`
+- spring-projects/spring-framework `v7.1.1` — `web-data-binding-model-design.adoc` · `mvc-data-binding.adoc` · `DataBinder.java`(주석과 `isAllowed`) · `modelattrib-method-args.adoc` · `ann-methods/jackson.adoc`, `main`의 `core/validation/data-binding.adoc`
+- Spring 블로그 "Spring Framework RCE, Early Announcement"(2022-03-31) · NVD API — CVE-2022-22965(설명 · CVSS · CISA 등재일) · CVE-2022-22968(설명). spring.io의 두 CVE 페이지는 받았으나 본문이 스크립트로 그려져 읽지 못했다
+- FasterXML/jackson-databind `3.1` 가지의 `DeserializationFeature.java` · `MapperFeature.java`, `2.21` 가지의 `DeserializationFeature.java` · jackson-annotations `2.x`의 `JsonProperty.java` · `JsonView.java` · FasterXML/jackson의 `MIGRATING_TO_JACKSON_3.md`
+- spring-projects/spring-boot `v4.2.1` — `features/json.adoc`(Jackson 3이 기본) · how-to `spring-mvc.adoc`(받기만 함)
+- JSON Schema Validation 2020-12 9.4절 · OpenAPI Specification 3.1.1 원문 · RFC 7396 1절
+- graphql/graphql.github.io `source` 가지의 `src/content/learn/authorization.mdx` · dotnet/AspNetCore.Docs `first-web-api.md`("Prevent over-posting")
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · JDK 21.0.5 temurin · jackson-databind 3.1.9와 2.21.9 · jackson-annotations 2.21 · spring-context 7.1.1(로컬 Gradle 캐시의 jar), 2027-01-01.
+
+- 돌림: 계정 객체를 엔티티 그대로 · `@JsonView` 세 단계 · 보는 사람마다의 응답 모델로 내보냄. 표시 없는 필드가 Jackson 3.1.9에서는 빠지고 2.21.9에서는 `Public` 뷰에 실림.
+- 돌림: 같은 본문을 `readerForUpdating`으로 엔티티에 덮어씀 · 요청 모델(레코드)로 읽음 · `FAIL_ON_UNKNOWN_PROPERTIES`를 켬 · Jackson 2.21.9의 기본값. `@JsonProperty(access = READ_ONLY)`를 붙인 필드와 잊은 필드.
+- 돌림: Spring `DataBinder`를 직접 불러 기본 · `setDisallowedFields` · `setAllowedFields` · `setDeclarativeBinding` · 생성자 바인딩(`construct`).
+- 돌림: 적용 2의 필드 규칙표(읽기 셋 · 쓰기 다섯) · 적용 4의 응답 키 비교.
+- 돌림: 단계 학습의 바꾼 질문 Q2 · Q3 · Q4의 답(같은 환경에서 조건을 바꿔).
+- 돌리지 못함: Spring MVC 컨트롤러를 거친 바인딩(`@ModelAttribute` · `@RequestBody` · `@InitBinder`) — 웹 서버를 띄우지 않고 `DataBinder`와 매퍼만 직접 불렀다. 적용 3의 컨트롤러 코드와 적용 5의 `grep`은 "돌리지 않았다"고 글에 밝혔다. Rails · ASP.NET Core · GraphQL 서버 · CVE-2022-22965의 재현도 돌리지 않았다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/security/15-access-control-models/2-summary.md` — `### 6. 객체 수준 vs 기능 수준, 수평 vs 수직`의 끝이나 `## 관련 주제·근거`의 "선행·후속"에 `[34-property-level-authorization-and-mass-assignment](../34-property-level-authorization-and-mass-assignment/2-summary.md) — 객체를 통과한 뒤의 필드 수준 인가(API3)` 한 줄. 이 글이 이어받는 자리다.
+- `cs/software-design/43-data-across-boundaries/2-summary.md` — 장애 2 "민감 필드 노출"의 대처 끝이나 `## 관련 주제·근거`에 이 글로 가는 한 줄(응답 모델이 허용 목록이 되는 까닭 · 쓰기 쪽의 대량 할당).
+- `cs/api-design/07-versioning-and-compatibility/2-summary.md` — `### 3. 관대한 읽기`의 끝이나 관련 주제에 한 줄(서버가 받는 입력에서는 모르는 필드를 거절하는 선택 — 방향이 다르다).
+- `cs/security/27-pii-classification-masking-retention/2-summary.md` — 관련 주제에 한 줄(분류한 필드를 API 응답에서 보는 사람마다 거르기).
+- `cs/api-design/17-graphql/2-summary.md` — 보안 · 방어를 다루는 절이나 관련 주제에 한 줄(필드마다의 인가).
+- `cs/api-design/21-api-documentation-openapi/2-summary.md` — 관련 주제에 한 줄(`readOnly` · `writeOnly`는 주석이고 서버가 따로 집행한다).
+- `cs/security/29-security-symptom-index/2-summary.md` — 역색인에 "관리자 작업 기록 없이 역할이 바뀜" · "화면에 없는 필드가 응답에 있음" 두 증상을 이 글의 장애 1 · 2로 잇는 줄(표를 고치는 일이라 링크 한 줄보다 크다 — 그 영역의 검증 작업이 정한다).
+- `cs/security/16-identifiers-and-enumeration/2-summary.md` — 관련 주제에 한 줄(읽는 차례로 이 글이 바로 앞이다).
+
+### 확인하지 못한 것
+
+- Spring MVC가 웹 요청에서 실제로 내는 동작(깊이 5를 넘는 경로의 400 · `@InitBinder`의 적용 범위)은 문서 근거이고 돌리지 않았다. 실험은 `DataBinder`를 직접 부른 것이라, 웹 바인딩 전용 기본값(깊이 5)은 실험에 반영되지 않는다.
+- CVE-2022-22965에서 바인딩이 닿은 경로(`class.module.classLoader…`)는 공지에 적혀 있지 않아 글에 쓰지 않았다. 글은 공지가 임시 조치로 준 차단 패턴(`class.*` 등)까지만 적었다. spring.io의 CVE 페이지 본문은 읽지 못해 NVD의 설명을 썼다.
+- CWE-915의 사례 목록에 있는 CVE-2012-2055("Source version control product allows modification of trusted key using mass assignment")가 GitHub의 2012년 사건인지는 확인하지 않아 글에 쓰지 않았다.
+- GitHub 공지의 날짜는 페이지의 `datePublished`(2012-03-05T04:31Z)를 태평양 시각으로 읽어 2012-03-04로 적었다.
+- Rails의 지금 동작(`ForbiddenAttributesError`)은 `main` 가지의 가이드가 근거이고 실행해 보지 않았다. "Rails 4.0에서 기본을 뒤집었다"는 4.0 릴리스 노트의 두 줄(Rails 3의 보호는 폐기 · strong parameters)에서 읽은 것이다.
+- OpenAPI 3.0의 `readOnly` 동작은 3.1.1이 "다르다"고만 적어 글에 쓰지 않았다.
+- Spring Boot 4.2.1이 자동 구성한 `JsonMapper`에서 `FAIL_ON_UNKNOWN_PROPERTIES`가 꺼져 있는지는 직접 띄워 확인하지 않았다. "Jackson 3이 기본"(문서)과 "Jackson 3.0의 기본값은 꺼짐"(소스 주석 · 실험)을 이은 것이다.
+- "(해석)"에 해당하는 것: 판정의 세 층 그림, "주고받는 모양을 객체가 정한다"는 뿌리의 정리, 차단 목록 · 허용 목록이 틀리는 방향, 6절의 두 방법의 맞바꿈 표, 무시와 거절의 득실, "값이 같으면 받아 준다"는 절충, 적용의 순서와 규칙표 코드는 출처의 문장이 아니라 쓴 쪽의 정리다. API3:2023의 탐지 난이도 Easy를 "공격자 쪽 이야기"로 읽은 것도 2019 · 2023 두 문서를 견준 풀이다.
