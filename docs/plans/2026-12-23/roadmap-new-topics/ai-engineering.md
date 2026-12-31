@@ -474,7 +474,7 @@ JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `AgentBoundary.java`(표준 
 
 - 넷: 고정 경로의 꼴 다섯(이어 붙이기와 게이트 · 갈래 · 병렬의 나누기와 투표 · 오케스트레이터와 워커 · 평가자와 고치는 쪽)과 그것을 "다음 걸음을 누가 정하나"의 축에 놓기, 서브에이전트로 문맥 나누기(얻는 것 · 치르는 값 · 위임 글), 넘겨주기와 도구로 부르기(무엇이 따라가나), 에이전트끼리의 규약 A2A(에이전트 카드 · 작업과 상태 · 기다리는 법 · 멱등성). 여러 에이전트가 깨지는 자리(나뉜 문맥과 엇갈린 결정)를 한 절로 더했다.
 - 읽는 자리는 20 뒤다. 커리큘럼에는 새 소절 "22.13 에이전트 워크플로의 꼴과 여러 에이전트"를 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다.
-- 파일: `1-question.md`(10문항) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 12개 + 통합, 새 질문 N1) · `metadata.md`.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 13개 + 통합, 새 질문 N1) · `metadata.md`.
 
 ### 이미 있어 뺀 것과 가리킨 글
 
@@ -494,6 +494,7 @@ JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `AgentBoundary.java`(표준 
 - Anthropic "Building effective agents"(2024-12-19) — HTML에서 태그를 지워 읽음. 정의, 다섯 꼴의 절 전부, "Combining and customizing", "Summary", 머리의 고지. <https://www.anthropic.com/engineering/building-effective-agents>
 - Anthropic "How we built our multi-agent research system"(2025-06-13) — HTML에서 태그를 지워 본문과 부록을 읽음. <https://www.anthropic.com/engineering/multi-agent-research-system>
 - Walden Yan(Cognition) "Don't Build Multi-Agents"(2025-06-12) — HTML에서 태그를 지워 읽음. <https://cognition.ai/blog/dont-build-multi-agents>
+- Walden Yan(Cognition) "Multi-Agents: What's Actually Working"(2026-04-22) — 출처 대조 때 더함. HTML에서 태그를 지워 읽음. <https://cognition.ai/blog/multi-agents-working>
 - OpenAI Agents SDK 문서 — 저장소 `openai/openai-agents-python`의 `main`에서 `docs/handoffs.md` · `docs/multi_agent.md` 원문. <https://openai.github.io/openai-agents-python/handoffs/>
 - Claude Code 문서 "Create custom subagents"(`.md` 원문) — 머리, "Common patterns", "Choose between subagents and main conversation", "Let subagents spawn their own subagents", "What loads at startup". <https://code.claude.com/docs/en/sub-agents>
 - A2A — 저장소 `a2aproject/A2A`의 릴리스 목록(`gh api`), 태그 v1.0.1의 `docs/specification.md` · `specification/a2a.proto`(`TaskState`) · `docs/topics/a2a-and-mcp.md` · `README.md`. <https://a2a-protocol.org/latest/specification/>
@@ -529,8 +530,12 @@ JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `AgentPatterns.java`(표준 
 - A2A 명세 글의 머리는 "Latest Released Version 1.0.0"이라고 적고 저장소의 릴리스 태그는 v1.0.1까지 있다. 글은 태그 둘의 날짜를 적고 v1.0.1 태그의 글을 읽었다고 밝혔다. 태그 뒤 `main`에 쌓인 변경은 보지 않았다. `a2a-protocol.org`의 렌더링된 페이지가 어느 판을 보여 주는지는 대조하지 않았다.
 - A2A 명세의 표 일부는 proto에서 만들어지는 자리(`proto_to_table`)라 글에는 표가 없다. 작업 상태는 `a2a.proto`의 `TaskState`에서 읽었다. 글이 적은 상태 이름은 명세 본문이 쓰는 소문자 꼴(`input-required`)과 proto의 열거 이름(`TASK_STATE_INPUT_REQUIRED`)을 줄인 것이다.
 - Anthropic 글의 수치(90.2% · 80% · 95% · 4배 · 15배 · 90%)는 Anthropic 내부 평가와 자료의 값이고 재는 법은 원문에 없다. 글에 그렇게 적었다. 2025년 6월의 모델(Opus 4 · Sonnet 4) 기준이다.
-- Cognition 글은 2025년 6월의 주장이다. 그 뒤 같은 저자나 회사가 낸 후속 글이 있는지는 찾지 않았다.
-- 논문 2503.13657은 초록만 열었다. "프레임워크 일곱 · 기록 1,600여 · 유형 14 · 갈래 셋"은 초록의 문장이다.
+- Cognition 글은 2025년 6월의 주장이다. 같은 저자의 후속 글(2026-04-22)은 출처 대조 때 찾아 글에 더했다.
+- 논문 2503.13657은 초록만 열었다. "프레임워크 일곱 · 기록 1,600여 · 유형 14 · 갈래 셋"과 유형을 기록 150개의 분석에서 뽑았다는 것은 초록의 문장이다.
 - 해석으로 밝힌 곳: 오케스트레이터와 워커의 호출 수가 고정되지 않는다는 것, 분류 결과를 닫힌 값으로 받고 기본 갈래를 둔다는 것, 조정자와의 견줌, 평가자와 "함께 틀림"의 이어짐, 실험 C의 수와 "약 15배"의 관계, Anthropic과 Cognition의 조건이 겹친다는 읽기, 다시 보내기 전에 작업을 조회하라는 대처.
 - 실험 다섯은 모형이다. A의 "게이트가 틀린 출력의 90%를 알아본다", B의 "절반의 경우에 함께 틀린다", C의 "일이 고르게 독립으로 나뉜다", D의 "받는 쪽이 기본값으로 정한다", E의 에이전트 동작은 가정이고 글에 밝혔다.
 - 단계 학습(`4-study.md`)은 검사기만 통과시켰고 사이트의 읽기로는 확인하지 않았다.
+
+### 출처 대조
+
+다른 모델이 2026-12-31에 원문을 새로 받아 대조했다 — Anthropic 글 둘, Cognition 글 둘, OpenAI Agents SDK 문서 둘, Claude Code 문서, A2A 태그 v1.0.1의 명세 · proto · 문서 · README와 릴리스 목록, 논문의 초록. 정리 글의 사실 문장(어림으로 110개쯤)과 질문 · 정답 · 단계 학습을 보았다. 실험 다섯은 같은 소스를 JDK 21.0.5로 다시 돌려 출력이 앞선 출력과 같았다. 고친 내용은 열하나다. (1) 논문의 실패 유형 14개는 기록 1,600여 개가 아니라 150개의 분석에서 나왔고 1,600여 개는 표시를 단 자료의 크기다. (2) 응답을 받지 못한 첫 메시지는 서버가 만든 `contextId`도 모르므로 `contextId`로만 조회하라던 대처를 상태 · 시각으로 좁히는 길까지 고침. (3) `SendMessage`가 기본으로 작업이 끝나거나 멈출 때까지 기다린다는 것(3.2.2절)과, 바로 돌려준다는 3.1.1절 · 3.3.3절과 말이 엇갈린다는 것을 더함. (4) 서브에이전트가 깨끗한 창에서 시작한다는 말에 fork의 예외를 더함. (5) Cognition 글이 답만 하는 서브에이전트도 병렬로 돌리면 답이 엇갈릴 수 있다고 적은 대목을 더함. (6) 같은 저자의 후속 글(2026-04-22)을 찾아 쓰기를 한 줄로 두는 구조와 읽기 전용 서브에이전트를 더함. (7) 평가자가 같은 모델이면 함께 틀린다던 단정을 낮추고 후속 글의 반례를 더함. (8) 투표가 "따로 틀릴 때만" 듣는다는 말은 실험 B(함께 틀림 0.5에서도 70% → 80.1%)와 어긋나 "따로 틀리는 만큼만"으로 고침(실험 절의 제목 포함). (9) 끝난 뒤의 상태로 평가하라는 말의 범위를 원문(부록은 상태를 바꾸는 에이전트)에 맞춤. (10) 플래피 버드의 예가 원문에서는 두 번에 나뉜다는 것을 밝힘. (11) 릴리스 태그의 범위(1.x)와 BrowseComp의 "분산"을 바로잡음. 정답 넷(5 · 7 · 9 · 10)을 같은 내용으로 맞췄고, 단계 학습에는 빠져 있던 4절의 읽기 전 질문을 더했다. 남은 약한 곳: 제품 문서의 동작은 실행해 보지 않았고 판에 따라 바뀐다. 실험 다섯은 결과가 설정에서 거의 정해지는 모형이다. Anthropic의 수치는 2025년 6월의 내부 값이다.
