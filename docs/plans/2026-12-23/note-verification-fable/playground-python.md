@@ -986,3 +986,151 @@
 - 문서의 말과 지금 판의 동작이 어긋나는 곳은 둘 다 적는다 — psutil 문서는 첫 `cpu_percent()` 가 `0.0` 이라 하지만 7.2.2 에서는 다른 값도 나왔다.
 - 운영체제마다 다른 값(오류 번호 · 시그널 번호 · `ru_maxrss` 의 단위)은 리눅스 매뉴얼과 XNU 저장소의 매뉴얼 · 헤더로 양쪽을 댈 수 있다. Windows 쪽은 돌릴 길이 없어 표시를 남긴다.
 - 다른 영역에 알릴 것: `shell=True` 와 셸 인젝션 · `shlex.quote` 가 POSIX 셸에서만 보장된다는 것은 `cs/security` 의 명령 주입 글과 닿는다. 「`SIGPIPE` 를 받으려면 부모가 파이프의 읽는 끝을 닫아야 한다」 · 파이프에 이어진 표준 출력의 덩어리 버퍼링은 `cs/os` 의 파이프 · 시그널 글과 닿는다(그 글들은 대조하지 않았다).
+
+## 묶음 08 (2026-12-31)
+
+기준 `origin/main` = `b782cfc32` · 이 묶음을 시작한 자리 `b7486d64c`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+`python-patterns/` 의 셋(설정 관리 · 테스팅 패턴 · 데이터 검증)과 `python-project-structures/` 의 하나(FastAPI CRUD), `python-security/` 의 하나(hashlib)다. 글에 `(확인 필요)` · `(원본에 근거 없음 — 추론)` 로 남아 있던 쉰두 줄을 Python 문서 원문 · 라이브러리 저장소의 문서와 코드 · 규격 문서(RFC 9110 · NIST SP 800-132 · SP 800-63B-4 · OWASP 안내서 · 12-Factor 원문)와 실행으로 확인했다.\
+실행 환경: 시스템의 Python 3.12.3(리눅스 x86-64 · OpenSSL 3.0.13). 바깥 라이브러리는 저장소 밖에 지금 판을 받아 돌렸다 — pydantic 2.14.4 · pydantic-settings 2.16.4 · python-dotenv 1.2.5 · pytest 9.2.0 · FastAPI 0.170.8(Starlette 1.11.2 · httpx 0.29.0). FastAPI 는 서버를 띄우지 않고 테스트 클라이언트로 돌렸다. 다섯 주제 모두 `1-question.md` 는 고친 곳이 없고, 정답 코드와 원본 예제의 코드 블록도 고치지 않았다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### python-patterns/11-config-management
+
+본 것: `2-summary.md` 437줄(고친 뒤 450) · `1-question.md` 218줄 · `3-answer.md` 564줄(고친 뒤 565 — 셋 다 끝까지 읽음). 질문 1 · 4 의 발췌와 「어디서 틀리나 5」의 꼴을 Python 3.12.3 으로 돌렸고, 원본의 `Settings` 예(문자열로만 찍히는 코드)를 pydantic-settings 2.16.4 로 실제 클래스로 만들어 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:117 · 321 ~ 327 · 3-answer:64 ~ 66 | 사실 · 질문정답 | `database: DatabaseConfig = DatabaseConfig()` 로 두면 「모든 `AppConfig` 가 그 한 객체를 같이 쓴다」 → 3.11 부터는 정의할 때 `ValueError` 로 막히고, 같이 쓰이는 것은 3.10 까지와 보통 클래스의 인스턴스일 때라고 | 실행(3.12.3): `ValueError: mutable default <class '__main__.DatabaseConfig'> for field database is not allowed: use default_factory` · 보통 클래스의 인스턴스를 기본값으로 두면 한 인스턴스에서 고친 값이 다른 인스턴스에서 보임 · [CPython `Doc/library/dataclasses.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/dataclasses.rst): "versionchanged:: 3.11 Instead of looking for and disallowing objects of type `list`, `dict`, or `set`, unhashable objects are now not allowed as default values. Unhashability is used to approximate mutability." · 같은 문서: "This is a partial solution, but it does protect against many common errors." | 고침 |
+| 2-summary:362 ~ 363 · 380 · 436 | 낡음 | `class Config` 가 예전 방식이라 「알려져 있다 (확인 필요)」 → pydantic 1 의 꼴이고 지금은 경고와 함께 받는다 | 실행(pydantic-settings 2.16.4 · pydantic 2.14.4): 원본의 `Settings` 를 그대로 정의하면 ``PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0.`` · [pydantic 이행 안내서](https://github.com/pydantic/pydantic/blob/main/docs/migration.md): "to specify config on a model, you should set a class attribute called `model_config`" · [pydantic-settings 문서](https://github.com/pydantic/pydantic-settings/blob/main/docs/index.md)의 예가 모두 `model_config = SettingsConfigDict(...)` | 고침(셋) |
+| 2-summary:379 | 사실 | `load_dotenv` 의 덮어쓰기 「버전별 차이는 확인 필요」 → README 의 말과 돌린 결과 | [python-dotenv `README.md`](https://github.com/theskumar/python-dotenv/blob/main/README.md): "**Not override** existing environment variables (`override=False`). Pass `override=True` to override existing variables." · 실행(1.2.5): 셸 값이 있을 때 `load_dotenv('.env')` 뒤에도 셸 값, `load_dotenv('.env.local', override=True)` 뒤에는 파일 값 | 고침 |
+| 2-summary:437 ~ 438 | 사실 | 불린 변환이 넓다고 「알려져 있다」 → 받는 문자열의 목록과 그 밖의 값은 오류라는 것 | [pydantic `docs/api/standard_library_types.md`](https://github.com/pydantic/pydantic/blob/main/docs/api/standard_library_types.md) Booleans: "A string, which when converted to lowercase is one of `'0'`, `'off'`, `'f'`, `'false'`, `'n'`, `'no'`, `'1'`, `'on'`, `'t'`, `'true'`, `'y'`, `'yes'`." · 실행: `DEBUG=1 · yes · on · TRUE · t · y` → `True`, `0 · no · off` → `False`, `2 · enabled` → `bool_parsing` 오류 | 고침 |
+| 2-summary:439 | 사실 | 복합 타입이 JSON 으로 해석된다고 「알려져 있다」 → 문서 · 돌린 결과 | 같은 pydantic-settings 문서: "Complex types like `list`, `set`, `dict`, and sub-models are populated from the environment by treating the environment variable's value as a JSON-encoded string." · "an environment variable whose value is not valid JSON raises a `SettingsError`" · 실행: `ALLOWED_HOSTS='["a","b"]'` → `['a', 'b']`, `a,b` → `SettingsError` | 고침 |
+| 2-summary:440 | 사실 | `env_nested_delimiter` 「알려져 있다」 → 돌린 결과 | 실행: `SettingsConfigDict(env_prefix="DB_", env_nested_delimiter="__")` + `DB_SUB__A=3` → `sub=Sub(a=3)` | 고침 |
+| 2-summary:441 ~ 442 | 사실 | `SecretStr` 의 `repr` 「알려져 있다」 → 찍히는 글자와 꺼내는 메서드 | [pydantic `types.py`](https://github.com/pydantic/pydantic/blob/main/pydantic/types.py) `SecretStr`: "When the secret value is nonempty, it is displayed as `'**********'` instead of the underlying value in calls to `repr()` and `str()`." · 실행: `secret=SecretStr('**********')`, `.get_secret_value()` 가 원래 값 | 고침 |
+| 2-summary:443 ~ 444 | 사실 | 검증 실패의 예외 (확인 필요) → 예외의 부모와 오류 종류 | 실행: `ValidationError` 의 MRO 둘째가 `ValueError` · 환경변수 없이 `Settings()` → `database_url` · `secret_key` 가 `missing` · `PORT=abc` → `int_parsing` · 짧은 `SECRET_KEY` → `string_too_short` | 고침 |
+| 2-summary:445 ~ 446 | 사실 | `dataclass` 의 3.11 규칙 「알려져 있다」 → 문서의 변경 기록 | 위 `dataclasses.rst` | 고침 |
+| 2-summary:447 ~ 448 | 사실 | `os.environ` 을 고친 것이 보이는 범위 (확인 필요) → 돌린 결과 | 실행: `os.environ['ZZ_T']='1'` 뒤 `subprocess.run(['sh','-c','echo $ZZ_T'])` 가 `1` · [CPython `Doc/library/os.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/os.rst) `putenv`: "Such changes to the environment affect subprocesses started with `os.system`, `popen` or `fork` and `execv`." | 고침 |
+| 2-summary:449 ~ 450 | 사실 | (없던 줄) 「12-Factor 원칙」 다섯 가운데 환경별 묶음(원칙 4)과 `.env` · `.env.example` 은 12-Factor 원문에 없다는 것을 더함 — 한 줄 요약이 원문보다 넓었다 | [12-Factor 「III. Config」](https://github.com/heroku/12factor/blob/master/content/en/config.md): "In a twelve-factor app, env vars are granular controls, each fully orthogonal to other env vars. They are never grouped together as "environments", but instead are independently managed for each deploy." · 같은 글에 `.env` 라는 낱말이 없음 | 고침 |
+| 3-answer:10 · 50 | 질문정답 | 정답 1 · 4 의 「예상」 → 돌려 확인한 「결과」 | 실행: `true True` · `TRUE True` · `1 False` · `yes False` / `postgresql://old` | 고침 |
+| 3-answer 의 정답 코드와 2-summary (4) 의 그림 | 구조 | `class Config:` 꼴의 예가 그대로 남아 있다(코드 블록은 고치지 않았다) — `model_config = SettingsConfigDict(...)` 꼴을 나란히 싣는 안. 원본이 「중첩 설정」이라 부른 `DatabaseSettings` 를 `env_nested_delimiter` 의 예로 바꾸는 안 | 위 실행 | 제안 |
+
+문장 다듬기: 없음.\
+갈래별 수 — 사실 11 · 질문정답 3 · 낡음 3 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-patterns/13-testing-patterns
+
+본 것: `2-summary.md` 380줄(고친 뒤 390) · `1-question.md` 216줄 · `3-answer.md` 584줄(셋 다 끝까지 읽음). 정답 코드와 원본 예제를 pytest 9.2.0 이 있는 Python 3.12.3 으로 돌렸다(둘 다 exit 0 · `PASSED:` 네 줄 — 두 출력의 차이는 원본의 독스트링 줄 끝 공백 다섯 곳뿐). 문자열로만 찍히는 fixture · parametrize · 스코프 · 마커 예는 실제 테스트 파일로 옮겨 pytest 로 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:214 | 사실 | `0.1 + 0.2` 가 `0.3` 과 「같지 않을 수 있다」 → 같지 않다 | 실행: `0.1 + 0.2 != 0.3` 이 참, `0.1 + 0.2 == pytest.approx(0.3)` 이 참 | 고침 |
+| 2-summary:292 ~ 293 | 사실 | (없던 줄) `match` 가 정규식이라 생기는 일을 돌린 결과로 | 실행: `match="a.b@x.com"` 이 `"이메일 중복: aXb@xYcom"` 에 걸림 · `match="중복 (alice)"` 가 같은 글자의 메시지에 걸리지 않고 ``Did you mean to `re.escape()` the regex?`` 가 붙음 · [pytest `doc/en/how-to/assert.rst`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/assert.rst): "The `match` parameter is matched with the `re.search` function" | 고침 |
+| 2-summary:300 ~ 302 | 사실 | 이 파일을 `python` 으로 돌리는 데모로 읽는 편이 맞다 (확인 필요) → 돌린 결과 | 실행: `pytest testing-patterns.py -v` 와 이름을 `test_example.py` 로 바꾼 것 모두 `collected 0 items` · `no tests ran` · 종료 코드 5, `python testing-patterns.py` 는 종료 코드 0 | 고침 |
+| 2-summary:320 | 사실 | `dict` 의 순서 (3.7 이후, 확인 필요) → 문서의 말 | [CPython `Doc/library/stdtypes.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/stdtypes.rst): "versionchanged:: 3.7 Dictionary order is guaranteed to be insertion order. This behavior was an implementation detail of CPython from 3.6." | 고침 |
+| 2-summary:323 | 사실 | IEEE 754 를 「대부분의 구현이 쓴다 (확인 필요)」 → 튜토리얼의 말 | [CPython `Doc/tutorial/floatingpoint.rst`](https://github.com/python/cpython/blob/3.14/Doc/tutorial/floatingpoint.rst): "almost all machines use IEEE 754 binary floating-point arithmetic, and almost all platforms map Python floats to IEEE 754 binary64 "double precision" values" | 고침 |
+| 2-summary:376 ~ 377 | 사실 | `spec=` 이 시그니처를 확인하지 않는다 (확인 필요) → 돌린 결과 | 실행: `MagicMock(spec=UserRepository).find_by_email(1, 2, 3, x=4)` 가 오류 없이 지나감 · `create_autospec(UserRepository).find_by_email(1, 2, 3)` → `TypeError: too many positional arguments` | 고침 |
+| 2-summary:378 ~ 380 | 사실 | `patch` 의 경로 (확인 필요) → 문서의 말 · 돌린 결과 | [CPython `Doc/library/unittest.mock.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/unittest.mock.rst) 「Where to patch」: "The basic principle is that you patch where an object is *looked up*, which is not necessarily the same place as where it is defined." · 실행: `b.py` 가 `from a import f` 일 때 `patch('a.f')` 안에서 `b.g()` 가 `real`, `patch('b.f')` 안에서 `fake` | 고침 |
+| 2-summary:381 ~ 382 | 사실 | `conftest.py` 가 하위 디렉토리에도 보인다 (확인 필요) → 돌린 결과 · 문서 | 실행: 하위 디렉토리의 테스트가 위 `conftest.py` 의 `user_service` 를 받아 통과 · [pytest `doc/en/reference/fixtures.rst`](https://github.com/pytest-dev/pytest/blob/main/doc/en/reference/fixtures.rst): "each directory can have its own `conftest.py` with its own fixtures, adding on to the ones provided by the `conftest.py` files in parent directories" | 고침 |
+| 2-summary:383 | 사실 | `assert_called_once_with(User(...))` (확인 필요) → 돌린 결과 | 실행: 가짜 `add` 에 `assert_called_once_with(User(name="Zed", email="zed@x.com"))` 가 통과 | 고침 |
+| 2-summary:384 ~ 385 | 사실 | `-O` 에서 `assert` 가 사라진다 (확인 필요) → 문서의 말 · 돌린 결과. 「아무것도 검사하지 않게 된다」는 넓어서 「`assert` 로 하던 검사」로 한정했다 | [CPython `Doc/reference/simple_stmts.rst`](https://github.com/python/cpython/blob/3.14/Doc/reference/simple_stmts.rst): "The current code generator emits no code for an `assert` statement when optimization is requested at compile time." · 실행: `python -O testing-patterns.py` 도 `PASSED:` 네 줄 | 고침 |
+| 2-summary:386 | 사실 | pytest 가 `assert` 를 다시 쓴다 (확인 필요) → 문서 · 돌린 결과 | 같은 `assert.rst`: "Reporting details about a failing assertion is achieved by rewriting assert statements before they are run." · 실행: `assert [1, 2, 3] == [1, 2, 4]` 의 실패에 `At index 2 diff: 3 != 4` | 고침 |
+| 2-summary:387 | 사실 | `AsyncMock` (확인 필요) → 문서 · 돌린 결과 | 같은 `unittest.mock.rst`: "An asynchronous version of `MagicMock`. The `AsyncMock` object will behave so the object is recognized as an async function, and the result of a call is an awaitable." · 실행: `asyncio.run(AsyncMock(return_value=3)(1))` 이 `3`, `assert_awaited_once_with(1)` 통과 | 고침 |
+| 2-summary:388 | 사실 | 등록하지 않은 마커에 경고가 「날 수 있다 (확인 필요)」 → 난다 | [pytest `doc/en/how-to/mark.rst`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/mark.rst): "Unregistered marks applied with the `@pytest.mark.name_of_the_mark` decorator will always emit a warning" · 실행: `PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?`, `-m "not slow"` 는 1 deselected | 고침 |
+| 2-summary:389 ~ 390 | 사실 | 내장 fixture (확인 필요) → 돌린 결과 · 스코프 `package` 를 더함 | 실행: `tmp_path` · `monkeypatch` 를 받는 테스트 통과 · [pytest `doc/en/how-to/fixtures.rst`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/fixtures.rst): "Possible values for `scope` are: `function`, `class`, `module`, `package` or `session`." | 고침 |
+| 3-answer:10 · 21 · 32 · 75 | 질문정답 | 정답 1 · 2 · 3 · 8 의 「예상」 → 돌려 확인한 「결과」 | 실행: `ValueError('name과 email은 필수')` · `result.name == 'Test'` 와 `Expected: find_by_email('test@test.com')` / `Actual: find_by_email('zed@x.com')` · 호출 기록 `create · clear · clear · clear · drop` · 세 경우 가운데 둘째만 실패(`[Alice--WRONG]`) | 고침 |
+| 2-summary:5 · 3-answer:568 · 582 | 구조 | 「실행 결과」가 비어 있다 — `pytest` 가 깔린 환경에서 돌린 출력(116줄 · exit 0)을 싣는 안. 머리의 「실행」 칸은 `metadata.md` 와 `playground/README.md` 의 수에 묶여 있어 고치지 않았다 | 위 실행 | 제안 |
+
+정답 6 의 「독립 테스트에서는 예외가 안 난다」도 돌려 보았다(`Failed: DID NOT RAISE ValueError`, `sample_user` 를 함께 받으면 통과하고 `user_service.repo is user_repo` 가 참) — 글이 맞아 고치지 않았다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 14 · 질문정답 4 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-patterns/20-data-validation
+
+본 것: `2-summary.md` 394줄(고친 뒤 402) · `1-question.md` 236줄 · `3-answer.md` 501줄(고친 뒤 502 — 셋 다 끝까지 읽음). 정답 코드와 원본 예제를 pydantic 2.14.4 · Python 3.12.3 으로 돌렸다(둘 다 종료 코드 1 — `=== Validator ===` 뒤 `sku="prd-001"` 줄에서 `ValidationError`). 입력만 `"PRD-001"` 로 바꾼 사본은 종료 코드 0 으로 끝까지 돌았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:105 ~ 106 · 3-answer:50 ~ 52 | 사실 · 질문정답 | `default_factory=list` 가 「인스턴스끼리 한 리스트를 나눠 쓰지 않게 한다」 → Pydantic 은 `= []` 로 적어도 나눠 쓰지 않는다(깊은 복사). `default_factory` 가 꼭 있어야 하는 것은 `dataclass` · 함수 인자 쪽 | [pydantic `docs/concepts/fields.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/fields.md) 「Mutable default values」: "While the same thing can be done in Pydantic, it is not required. In the event that the default value is not hashable, Pydantic will create a deep copy of the default value when creating each instance of the model" · 실행: `tags: list[str] = []` 인 모델 둘 가운데 하나에 값을 넣어도 다른 쪽이 `[]` | 고침 |
+| 2-summary:179 | 사실 | frozen 대입의 오류에 종류와 문구를 더함 | 실행: `frozen_instance` · `Instance is frozen` | 고침 |
+| 2-summary:214 ~ 218 · 222 ~ 223 | 사실 | JSON Schema 의 꼴 「실제 키 구성은 확인 필요」 → 뽑은 것으로 | 실행: 맨 위 키 `['$defs', 'properties', 'required', 'title', 'type']` · `required` 가 `['name', 'email', 'age']` · `name` 이 `{'maxLength': 50, 'minLength': 2, 'title': 'Name', 'type': 'string'}` · `address` 가 `anyOf` 안의 `$ref` | 고침 |
+| 2-summary:301 ~ 303 · 3-answer:23 ~ 26 · 490 | 사실 · 질문정답 | 스크립트가 `Product` 줄에서 「멈춘다고 읽힌다」 · 「(원본에 근거 없음 — 추론)」 → 돌린 결과 | 실행: `pydantic_core._pydantic_core.ValidationError: 1 validation error for Product` · `Value error, SKU는 PRD-로 시작해야 합니다 [type=value_error, input_value='prd-001', input_type=str]` · 종료 코드 1 / 입력을 바꾼 사본은 `Product: Python Book, 30000.0, SKU: PRD-001` · `가격 검증 실패: Value error, 할인가는 정가보다 낮아야 합니다` · `Frozen: Instance is frozen` | 고침 |
+| 2-summary:341 | 사실 | 「5~50배」 (확인 필요) → 만든 쪽의 글이 적은 수 | [pydantic.dev 「Pydantic V2 Plan」](https://pydantic.dev/articles/pydantic-v2): "Looking at the pydantic-core benchmarks today, pydantic V2 is between 4x and 50x faster than pydantic V1." · "In general, pydantic V2 is about 17x faster than V1 when validating a model containing a range of common fields." | 고침 |
+| 2-summary:341 | 사실 | 「5배」라는 아래 끝의 출처 | pydantic 의 `HISTORY.md` · `README.md` · 문서의 첫 장과 `why.md` · pydantic-core 의 `README.md` 에서 찾지 못했다 — 글에 「찾지 못했다」고 적음 | 확인하지 못함 |
+| 2-summary:342 · 3-answer:10 ~ 13 | 사실 · 질문정답 | `msg` 문구 (확인 필요) · 정답 1 의 「예상」 → 실제 세 줄 | 실행: `('name',): String should have at least 2 characters` · `('email',): String should match pattern '^[\w.-]+@[\w.-]+\.\w+$'` · `('age',): Input should be greater than or equal to 0` | 고침 |
+| 2-summary:394 | 사실 | `Optional[int]` 이 필수 (확인 필요) → 문서 · 돌린 결과 | [pydantic 이행 안내서](https://github.com/pydantic/pydantic/blob/main/docs/migration.md): "A field annotated as `typing.Optional[T]` will be required, and will allow for a value of `None`." · 실행: `x: Optional[int]` 만 둔 모델을 인자 없이 만들면 `missing` | 고침 |
+| 2-summary:395 | 사실 | `field_validator` 의 기본 모드 (확인 필요) → 문서 · 돌린 결과 | [pydantic `docs/concepts/validators.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/validators.md): "`'after'` is the default mode for the decorator, and can be omitted." · 실행: `int` 칸에 `"5"` → 기본 모드 검증기가 `5`, `mode='before'` 검증기가 `'7'`(문자열)을 받음 | 고침 |
+| 2-summary:396 | 사실 | `"Value error, "` 머리말 「알려져 있다」 → 돌린 결과 · 모델 검증기 오류의 `loc` | 실행: 위 출력 · 모델 검증기가 낸 오류의 `loc` 이 `()` | 고침 |
+| 2-summary:397 | 사실 | 설정이 중첩 모델로 넘어가지 않는다 (확인 필요) → 문서 · 돌린 결과 | [pydantic `docs/concepts/config.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/config.md) 「Configuration propagation」: "For Pydantic models and dataclasses, configuration will *not* be propagated, each model has its own "configuration boundary"" · 실행: 바깥 모델에 두 설정을 걸어도 중첩 모델의 `street` 는 `'  x  '` 그대로, `''` 도 통과 | 고침 |
+| 2-summary:398 | 사실 | `EmailStr` 의 의존 패키지 (확인 필요) → 코드의 오류 문장 | [pydantic `networks.py`](https://github.com/pydantic/pydantic/blob/main/pydantic/networks.py) `import_email_validator`: ``raise ImportError("email-validator is not installed, run `pip install 'pydantic[email]'`")`` | 고침 |
+| 2-summary:399 ~ 400 | 사실 | 「`strict=True` 설정으로 이런 변환(정수 → `float`)을 막을 수 있다 (확인 필요)」 → 막지 않는다. 엄격 모드가 막는 것은 `int` 칸의 문자열 같은 변환 | 실행: `ConfigDict(strict=True)` 인 모델의 `price: float` 에 `30000` → `30000.0`, `n: int` 에 `"1"` → `int_type` · 같은 `standard_library_types.md` Floats: "In strict mode, only float values and inputs having a `__float__()` or `__index__()` method are valid." | 고침 |
+| 2-summary:401 | 사실 | `model_copy(update=...)` (확인 필요) → 돌린 결과 · 검증되지 않는다는 한정 | 실행: frozen 모델의 `model_copy(update={'host': 'other'})` 가 새 인스턴스, 원래 것은 그대로 · [pydantic `docs/concepts/models.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/models.md): "allows models to be duplicated (with optional updates that *aren't* validated), which is particularly useful when working with frozen models" | 고침 |
+| 2-summary:402 | 사실 | `model_dump(mode='json')` (확인 필요) → 돌린 결과 | 실행: 기본 `{'role': <R.USER: 'user'>, 'at': datetime.datetime(2026, 1, 2, 3, 4, 5), …}` / `mode='json'` 은 `{'role': 'user', 'at': '2026-01-02T03:04:05', …}` | 고침 |
+| 3-answer:36 | 질문정답 | 정답 3 의 「예상」 → 입력을 바꿔 끝까지 돌린 「결과」 | 실행: `model_dump` 의 키 여덟 · `exclude_none` 의 키 일곱(`id` 가 빠짐) | 고침 |
+| 정답 코드 · 원본 예제 · 2-summary:5 | 구조 | 정답 코드가 `sku="prd-001"` 줄에서 멈춰 3 ~ 5 단계가 돌지 않는다(원본 그대로라 고치지 않았다) — 입력을 `"PRD-001"` 로 바꾼 판의 출력을 「실행 결과」에 싣는 안. 머리의 「실행」 칸은 `metadata.md` 에 묶여 있다 | 위 실행 | 제안 |
+
+정답 7 · 8 도 돌려 보았다(`discount_price=0.0` · `None` 은 통과, `ImmutableConfig(host="other")` 는 만들어짐) — 글이 맞아 고치지 않았다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 15 · 질문정답 5 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-project-structures/01-crud-fastapi
+
+본 것: `2-summary.md` 339줄(고친 뒤 348) · `1-question.md` 176줄 · `3-answer.md` 294줄(셋 다 끝까지 읽음). 정답 코드를 모듈로 불러 FastAPI 0.170.8 의 테스트 클라이언트로 열 질문의 요청을 모두 보냈다(서버는 띄우지 않았다 — `uvicorn.run` 줄은 돌리지 않음).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:112 | 이해 | 「(1)처럼 함수 실행 전에 거절된다」 → 「(2)의 ① 처럼」 — 함수 실행 전의 검증을 적은 자리는 (1)이 아니라 (2)의 ① 이다(가리킴말이 어긋남) | 같은 글 (2)의 「① 본문 검증은 FastAPI 가 함수 실행 **전에** 한다」 | 고침 |
+| 2-summary:249 | 사실 | (없던 줄) `ErrorResponse` 가 문서에도 없다는 것을 돌린 결과로 | 실행: `app.openapi()['components']['schemas']` 의 키가 `HTTPValidationError` · `TodoCreate` · `TodoResponse` · `TodoUpdate` · `ValidationError` | 고침 |
+| 2-summary:265 | 사실 | 두 시각이 「조금 다를 수 있다」에 돌린 값을 더함 | 실행: 생성 응답의 `created_at` `…29.431741` · `updated_at` `…29.431764` | 고침 |
+| 2-summary:335 ~ 337 · 3-answer:68 | 사실 · 질문정답 | 검증 실패의 422 (확인 필요) → 실제 본문 · `loc` 의 첫 칸 · `detail` 의 두 꼴 | 실행: `GET /todos?limit=500` → 422 · `{"detail":[{"type":"less_than_equal","loc":["query","limit"],"msg":"Input should be less than or equal to 100","input":"500","ctx":{"le":100}}]}` · 빈 본문 `POST` → `["body","title"]` `missing` · `GET /todos/abc` → `["path","todo_id"]` `int_parsing` · 404 는 `{"detail":"Todo #7 not found"}` | 고침 |
+| 2-summary:338 ~ 339 | 사실 | `def` 라우트가 스레드풀에서 돈다 (확인 필요) → 문서의 말 | [FastAPI `docs/en/docs/async.md`](https://github.com/fastapi/fastapi/blob/master/docs/en/docs/async.md): "When you declare a *path operation function* with normal `def` instead of `async def`, it is run in an external threadpool that is then awaited, instead of being called directly (as it would block the server)." | 고침 |
+| 2-summary:339 | 사실 | 전역 `db` · `id_counter` 의 경쟁 조건 | 두 요청이 실제로 겹쳐 같은 id 를 받는 것까지는 재현하지 못했다 — 글에 「돌려 보지 못했다」고 적음 | 확인하지 못함 |
+| 2-summary:340 ~ 341 | 사실 | `exclude_unset=True` 가 「흔히 쓰인다 (확인 필요)」 → 문서가 권하는 방식 · 돌린 결과 | [FastAPI `docs/en/docs/tutorial/body-updates.md`](https://github.com/fastapi/fastapi/blob/master/docs/en/docs/tutorial/body-updates.md): "If you want to receive partial updates, it's very useful to use the parameter `exclude_unset` in Pydantic's model's `.model_dump()`." · 실행: `{}` → `{}`, `{"title": null}` → `{'title': None}`, `{"done": true}` → `{'done': True}` | 고침 |
+| 2-summary:342 | 사실 | `ErrorResponse` 를 잇는 방법 (확인 필요) → 돌린 결과 | 실행: `@app.exception_handler(HTTPException)` + `JSONResponse` 로 404 본문이 `{'detail': 'no', 'error_code': 'E404'}` · `responses={404: {'model': ErrorResponse}}` 를 준 라우트의 문서 404 응답이 `#/components/schemas/ErrorResponse` 를 가리킴 | 고침 |
+| 2-summary:343 ~ 345 | 사실 | 미뤄진 주석과 함수 안 스키마 「찾지 못할 수 있다 (확인 필요)」 → 돌린 결과 | 실행: `from __future__ import annotations` 가 있는 모듈에서 함수 안에 만든 스키마를 본문 타입으로 쓰면 요청이 422(`"loc":["query","body"]`), `app.openapi()` 가 `PydanticUserError`(「is not fully defined」) · 그 import 를 빼면 200 과 바른 `requestBody` | 고침 |
+| 2-summary:346 ~ 347 | 사실 | 204 에 본문이 없어야 한다 (확인 필요) → 규격의 말 · 돌린 결과 | [RFC 9110 §15.3.5](https://www.rfc-editor.org/rfc/rfc9110.txt): "A 204 response is terminated by the end of the header section; it cannot contain content or trailers." · 실행: `status_code=204` 인 라우트가 `{'x': 1}` 을 돌려줘도 응답 본문이 `''` | 고침 |
+| 2-summary:348 | 사실 | `Location` 헤더가 「REST 관례다 (확인 필요)」 → 규격의 말 | 같은 RFC 9110 §15.3.2: "The primary resource created by the request is identified by either a Location header field in the response or, if no Location header field is received, by the target URI." · 실행: 이 항목의 `POST /todos` 응답 헤더에 `Location` 없음 | 고침 |
+| 3-answer:10 · 21 · 31 · 41 | 질문정답 | 정답 1 · 2 · 3 · 4 의 「예상」 → 돌려 확인한 「결과」 | 실행: `done=true&skip=1&limit=1` → `[4]` · 둘째 `POST` 가 409 `{"detail":"Todo '장보기' already exists"}` · 셋째 `POST` 의 `id` 가 3 · `PATCH {"done": true}` 앞뒤로 `done` 과 `updated_at` 만 다름 | 고침 |
+| 2-summary:5 · 3-answer:278 · 292 | 구조 | 「실행 결과」가 비어 있다 — 테스트 클라이언트로 보낸 요청과 응답 몇 줄을 싣는 안. 머리의 「실행」 칸은 `metadata.md` 에 묶여 있어 고치지 않았다 | 위 실행 | 제안 |
+
+정답 9 의 「(Repository 의 구체 꼴은 원본에 근거 없음 — 추론)」은 원본에 없는 설계를 말하는 줄이라 표시를 그대로 두었다.\
+정답 8 · 10 도 돌려 보았다(다른 항목의 제목으로 `PATCH` 해도 200 · `{"title": null}` 과 `{}` 는 `updated_at` 만 바뀜 · `{"title": ""}` 는 422 · 404 본문에 `error_code` 없음) — 글이 맞아 고치지 않았다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 9 · 질문정답 5 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-security/01-hashlib-basics
+
+본 것: `2-summary.md` 378줄(고친 뒤 390) · `1-question.md` 220줄 · `3-answer.md` 304줄(셋 다 끝까지 읽음). 정답 코드를 Python 3.12.3 으로 두 번 돌렸다(exit 0 — 두 출력에서 다른 줄은 솔트 · 솔트 해시 · PBKDF2 솔트 · 키 넷뿐).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:312 ~ 317 · 331 | 사실 | 「60만 회 반복이 2024 NIST 가이드」라는 원본의 주장이 「출처 불분명 (확인 필요)」 → 600,000 은 OWASP 의 수이고 NIST 의 두 문서가 적은 것은 다르다 | [OWASP Password Storage Cheat Sheet](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Password_Storage_Cheat_Sheet.md): "PBKDF2-HMAC-SHA256: 600,000 iterations (recommended)" · [NIST SP 800-132](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-132.pdf) §5.2: "A minimum iteration count of 1,000 is recommended. For especially critical keys, or for very powerful systems or systems where user-perceived performance is not critical, an iteration count of 10,000,000 may be appropriate." · [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html): "The chosen cost factor SHOULD be as high as practical without negatively impacting verifier performance." — 이 문서에 600,000 이라는 수가 없음 | 고침 |
+| 2-summary:306 ~ 307 | 사실 | (없던 줄) 원본 끝 `# 출력:` 주석의 값이 맞는지 · 돌릴 때마다 달라지는 줄 | 실행: SHA-256 `dffd6021…986f` · MD5 `65a8e27d8879283831b664bd8b7f0ad4` 가 주석과 같음 · SHA-512 는 주석이 앞 64글자, 실제 출력은 앞 40글자와 `(128자)` | 고침 |
+| 2-summary:326 ~ 327 | 사실 | `algorithms_guaranteed` 의 보장을 「원본 주석이 적음」 · 그 밖의 알고리즘 (확인 필요) → 문서의 말 | [CPython `Doc/library/hashlib.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/hashlib.rst): "A set containing the names of the hash algorithms guaranteed to be supported by this module on all platforms." · "Additional algorithms may also be available if your Python distribution's `hashlib` was linked against a build of OpenSSL that provides others. Others *are not guaranteed available* on all installations and will only be accessible by name via `new`." | 고침 |
+| 2-summary:379 | 사실 | `hmac.compare_digest` 권고 (확인 필요) → 문서의 말 | [CPython `Doc/library/hmac.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/hmac.rst): "it is recommended to use the `compare_digest` function instead of the `==` operator to reduce the vulnerability to timing attacks" | 고침 |
+| 2-summary:381 ~ 382 | 사실 | `algorithms_available` (확인 필요) → 문서 · 돌린 결과 | 같은 `hashlib.rst`: "`algorithms_guaranteed` will always be a subset." · 실행(3.12.3 · OpenSSL 3.0.13): 14개와 19개 — 더 있는 것 `md5-sha1` · `ripemd160` · `sha512_224` · `sha512_256` · `sm3` · `hashlib.sm3` 은 `AttributeError`, `hashlib.new('sm3', …)` 는 됨 | 고침 |
+| 2-summary:383 | 사실 | `file_digest` 가 3.11 부터 (확인 필요) → 문서 · 돌린 결과 | 같은 문서 `file_digest`: "versionadded:: 3.11" · "*fileobj* must be a file-like object opened for reading in binary mode." · 실행: `file_digest(io.BytesIO(b"Hello, World!"), "sha256")` 의 값이 `sha256(b"Hello, World!")` 과 같음 | 고침 |
+| 2-summary:384 | 사실 | `usedforsecurity` 가 3.9 부터 (확인 필요) → 문서의 말 | 같은 문서: "versionchanged:: 3.9 All hashlib constructors take a keyword-only argument *usedforsecurity* with default value `True`. A false value allows the use of insecure and blocked hashing algorithms in restricted environments." | 고침 |
+| 2-summary:385 ~ 390 | 사실 | `scrypt` 가 빌드 환경에 따라 없을 수 있다 (확인 필요) → 코드의 꼴 · `pbkdf2_hmac` 도 OpenSSL 빌드에만 있다는 것 · 파이썬 문서의 반복 횟수 안내 · 잰 시간 · OWASP 가 먼저 권하는 것을 더함 | [CPython `Lib/hashlib.py`](https://github.com/python/cpython/blob/3.14/Lib/hashlib.py): `try: from _hashlib import scrypt … except ImportError: pass`(주석 "OpenSSL's scrypt requires OpenSSL 1.1+") · 같은 `hashlib.rst` `pbkdf2_hmac`: "As of 2022, hundreds of thousands of iterations of SHA-256 are suggested." · "versionchanged:: 3.12 Function now only available when Python is built with OpenSSL. The slow pure Python implementation has been removed." · 실행: PBKDF2-HMAC-SHA256 600,000회가 0.15 ~ 0.17초, 솔트 + SHA-256 한 번이 약 0.49마이크로초 · 같은 OWASP 안내서: "Use Argon2id …" · "If Argon2id is not available, use scrypt …" · "If FIPS-140 compliance is required, use PBKDF2 with a work factor of 600,000 or more" | 고침 |
+| 3-answer:10 · 20 · 33 · 39 | 질문정답 | 정답 1 · 2 · 3 의 「예상」 → 돌려 확인한 「결과」 · 솔트가 겹칠 가능성 「(원본에 근거 없음 — 추론)」 → 32바이트가 256비트라는 셈으로 | 실행: `True` / `64` · `128` · `64` / `False` · `True` | 고침 |
+| 3-answer 의 정답 코드 | 구조 | 정답 코드의 독스트링 「(NIST 권장)」과 주석 「60만 회 반복 (2024 NIST 가이드)」가 사실과 다르다(코드 블록은 고치지 않았다) — 주석을 「OWASP 안내서의 수」로 고친 판을 나란히 싣는 안 | 위 출처 | 제안 |
+
+정답 8 의 「반복 횟수가 다르면 키가 달라진다」도 돌려 보았다(1,000회와 1,001회의 키가 다름) — 글이 맞아 고치지 않았다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 11 · 질문정답 4 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 08 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험 450 · 동기화 시험 35 통과 · `gen_area_readme.py --check` 통과.
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(28 · 29 · 32 · 25 · 25)와 `3-answer.md` 의 `### N.` 수(10 · 10 · 10 · 10 · 9)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: 없다(`1-question.md` 다섯 모두 `origin/main` 과 같다).
+- 정리 글에서 바뀐 줄: 12 · 13 · 16 · 8 · 9 줄을 고치거나 지웠고 25 · 23 · 24 · 17 · 21 줄이 들어왔다 — 모두 사실을 확정한 줄이고 다듬기는 없다.
+- 커밋: 주제마다 하나씩.
+
+### 다음 묶음이 알아야 할 것
+
+- 「~ 라고 알려져 있다 (확인 필요)」 가운데 틀린 것이 섞여 있다 — 이 묶음에서는 `strict=True` 가 정수 → `float` 변환을 막는다는 줄, 60만 회가 NIST 의 수라는 원본 주석, 가변 기본값이 Pydantic 모델에서도 나눠 쓰인다는 풀이가 그랬다. 표시를 떼기 전에 반드시 돌려 본다.
+- 「기본값으로 객체 하나를 두면 인스턴스끼리 나눠 쓴다」 꼴의 풀이는 셋으로 갈린다 — 함수 인자와 보통 클래스 속성은 나눠 쓰고, `dataclass` 는 3.11 부터 정의할 때 `ValueError` 로 막고, Pydantic 모델은 깊은 복사를 한다. 같은 꼴이 `python-oop` 의 dataclass 주제에 있을 수 있다.
+- 원본이 「~ 원칙」 · 「~ 권장」으로 이름을 빌려 적은 목록은 그 원문을 연다 — 「12-Factor 원칙」 다섯 가운데 둘은 원문에 없고 하나는 원문과 반대였고, 「NIST 권장」의 수는 OWASP 의 것이었다.
+- 문자열로만 찍히는 예제 코드(pytest · pydantic-settings 의 예)는 실제 파일로 옮겨 돌려야 확인된다 — 정답 코드를 돌리는 것만으로는 그 문자열 안의 코드가 도는지 알 수 없다.
+- 시스템 Python 3.12 에 `pip` 가 없다 — `pip` 의 wheel 을 받아 `python3 pip.whl/pip install --target <자리>` 로 저장소 밖에 깔고 `PYTHONPATH` 로 잇는다.
+- 다른 영역에 알릴 것: PBKDF2 의 반복 횟수 600,000 을 NIST 의 수로 적은 글이 `cs/security` 의 비밀번호 저장 글이나 `playground/python/python-security` 의 다른 주제(`bcrypt-password` 계열)에 있을 수 있다 — OWASP 안내서의 수다. Pydantic 의 `class Config` · 엄격 모드 · 가변 기본값은 `python-oop/19-pydantic-basics`(묶음 07)와 같은 사실이라 두 글의 말이 어긋나지 않는지 대조 워커가 함께 본다.
