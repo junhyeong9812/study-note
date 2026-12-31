@@ -99,16 +99,16 @@ OWASP 5.1은 환경 변수를 다른 방법이 불가능할 때가 아니면 권
 
 ### 실험: 파일을 바꾸는 두 방법
 
-(실험, 같은 PC · ext4, 2027-01-01 — 16KB짜리 키 파일을 2,000번 바꾸는 동안 다른 스레드가 쉬지 않고 읽었다. 한쪽은 같은 파일에 덮어쓰고(`Files.writeString`의 기본 옵션은 길이를 0으로 줄인 뒤 쓴다), 다른 쪽은 옆에 새 파일을 쓰고 `ATOMIC_MOVE`로 이름을 바꿨다. 다섯 번 돌린 범위)
+(실험, 같은 PC · ext4, 2027-01-01 — 16KB짜리 키 파일을 2,000번 바꾸는 동안 다른 스레드가 쉬지 않고 읽었다. 한쪽은 같은 파일에 덮어쓰고(`Files.writeString`의 기본 옵션은 길이를 0으로 줄인 뒤 쓴다), 다른 쪽은 옆에 새 파일을 쓰고 `ATOMIC_MOVE`로 이름을 바꿨다. 열 번 돌린 범위)
 
 ```text
-제자리에 덮어쓰기   읽기 2,662 ~ 5,392번   온전함 286 ~ 811   빈 파일 1,988 ~ 4,154   잘림 314 ~ 500   섞임 2 ~ 10
-새로 쓰고 rename    읽기 2,008 ~ 4,791번   온전함 전부        빈 파일 0              잘림 0           섞임 0
+제자리에 덮어쓰기   읽기 2,662 ~ 6,706번   온전함 286 ~ 811   빈 파일 1,988 ~ 5,495   잘림 314 ~ 505   섞임 1 ~ 10
+새로 쓰고 rename    읽기 2,008 ~ 5,215번   온전함 전부        빈 파일 0              잘림 0           섞임 0
 ```
 
 - 관찰 1: 제자리에 덮어쓰면 읽는 쪽이 빈 파일 · 앞부분만 있는 파일 · 두 값이 섞인 파일을 본다. 이 실험에서는 읽기의 대부분이 온전하지 않았다. 읽는 쪽이 쉬지 않고 읽게 만든 조건이라 실제 빈도는 이보다 훨씬 낮겠지만 0은 아니다.
-- 관찰 2: 새로 쓰고 `rename`한 쪽은 다섯 번 모두 온전하지 않은 읽기가 0이었다. 읽는 쪽은 옛 파일 전체나 새 파일 전체를 본다. kubelet이 `..data` 링크를 `rename`하는 까닭이다.
-- 한계: 이것은 **파일 하나**의 원자성이다. 인증서와 개인 키처럼 짝이 맞아야 하는 두 파일을 따로 `rename`하면 읽는 쪽이 새 인증서와 옛 키를 볼 수 있다. kubelet은 폴더 전체를 링크 하나로 바꿔 이것까지 막는다. 크래시 뒤의 지속성은 [os/23-crash-consistency-and-journaling](../../os/23-crash-consistency-and-journaling/2-summary.md)이 다룬다.
+- 관찰 2: 새로 쓰고 `rename`한 쪽은 열 번 모두 온전하지 않은 읽기가 0이었다. 읽는 쪽은 옛 파일 전체나 새 파일 전체를 본다. kubelet이 `..data` 링크를 `rename`하는 까닭이다.
+- 한계: 이것은 **파일 하나**의 원자성이다. 인증서와 개인 키처럼 짝이 맞아야 하는 두 파일을 따로 `rename`하면 읽는 쪽이 새 인증서와 옛 키를 볼 수 있다. kubelet은 폴더 전체를 링크 하나로 바꾸므로 디스크에 놓인 짝은 늘 맞는다. 그래도 읽는 쪽이 두 파일을 차례로 여는 사이에 링크가 바뀌면 어긋난 짝을 읽을 수 있다. 같은 PC에서 재 보니, 두 파일을 따로 `rename`하면 읽기의 약 43%가 어긋났고, 링크 하나로 바꾸고 `..data/<이름>`으로 두 번 읽으면 약 5%가 어긋났으며, 링크가 가리키는 폴더를 먼저 확정하고(`toRealPath`) 그 안에서 둘을 읽으면 0이었다(5,000번 바꾸기를 다섯 번 · 쉬지 않고 읽은 조건). 마지막 방법은 읽는 도중 옛 폴더가 지워지면 "파일 없음"이 나므로 처음부터 다시 읽는다. 크래시 뒤의 지속성은 [os/23-crash-consistency-and-journaling](../../os/23-crash-consistency-and-journaling/2-summary.md)이 다룬다.
 
 ### 4. 비밀 저장소에서 받기 — 값 대신 신원을 건넨다
 
@@ -124,7 +124,7 @@ OWASP 5.1은 환경 변수를 다른 방법이 불가능할 때가 아니면 권
 - **첫 비밀값의 문제**: 저장소에 인증하려면 또 자격 증명이 필요하다. 그것을 환경 변수로 넣으면 문제를 한 칸 옮긴 것이다. 플랫폼이 내주는 짧은 수명의 신원(서비스 계정 토큰 · 클라우드의 역할)으로 인증하는 것이 답이고, 그 구조는 36번이 다룬다.
 - **동적 비밀값(dynamic secret)**: 저장소가 값을 보관하는 대신 요청을 받을 때 받는 쪽에 계정을 **새로 만들어** 준다. Vault의 database secrets engine 문서는 서비스마다 고유한 자격 증명으로 DB에 접근하므로, 의심스러운 접근을 SQL 사용자 이름으로 특정 인스턴스까지 좇을 수 있다고 적는다. 값마다 수명(lease)이 붙고, 수명이 끝나면 Vault가 폐기한다. 문서의 역할 설정 화면은 TTL의 기본을 1시간, 최대를 24시간으로 적는다.
   - *lease*: 값과 함께 오는 수명 정보. Vault 문서는 영원히 써도 되는 값이라도 lease를 붙여, 쓰는 쪽이 주기적으로 저장소에 들르게 만든다고 적는다.
-  - 동적 비밀값은 회전을 "하는 일"에서 "늘 일어나는 일"로 바꾼다. 유출된 값은 수명이 끝나면 죽는다.
+  - 동적 비밀값은 회전을 "하는 일"에서 "늘 일어나는 일"로 바꾼다. 유출된 값은 수명이 끝나면 죽는다. 다만 저장소의 수명만 끝나서는 안 되고, 받는 쪽이 유효 기간을 검사하거나 저장소가 받는 쪽의 자격 증명을 실제로 폐기해야 한다(OWASP 2.7).
   - 한계: OWASP 6.2는 동적 비밀값을 만들려면 대개 그것을 만드는 장기 정적 비밀값이 따로 필요하다고 적는다. 2.4는 클라이언트 프로세스를 재시작해도 받는 쪽이 내준 자격 증명은 폐기되지 않으므로 수명을 짧게 두고 명시적으로 폐기하라고 적는다.
 - **맞바꿈**: 저장소가 서비스의 기동 경로에 들어온다. OWASP 2.1은 비밀 저장소의 지연과 장애가 의존 서비스를 떨어뜨리고 기동을 늦추며, 사고 대응자가 비상 자격 증명을 꺼내는 일까지 막는다고 적는다. 2.9는 저장소가 죽었을 때 쓸 비상 자격 증명(break-glass)을 **다른** 저장 수단에 두라고 적는다.
 
@@ -133,7 +133,7 @@ OWASP 5.1은 환경 변수를 다른 방법이 불가능할 때가 아니면 권
 | 자식 프로세스로 번짐 | 기본으로 번진다 | 경로만 간다 | 앱이 넘기지 않으면 없다 |
 | 읽는 쪽을 좁히는 수단 | 없음(같은 환경을 보는 쪽 전부) | 파일 권한 · 마운트 격리 | 저장소의 정책 |
 | 재시작 없이 새 값 | 안 된다 | 다시 읽으면 된다 | 다시 물으면 된다 |
-| 누가 언제 읽었는지 기록 | 없다 | 없다(파일 읽기는 기록되지 않는다) | 저장소의 감사 로그 |
+| 누가 언제 읽었는지 기록 | 없다 | 기본으로는 없다(운영체제의 감사 기능을 따로 켜야 한다) | 저장소의 감사 로그 |
 | 더해지는 고장 지점 | 없다 | 볼륨 · 갱신 지연 | 저장소 자체 |
 
 ### 5. 끊김 없는 회전 — 새 값을 더하고, 옮기고, 옛 값을 뺀다
@@ -198,10 +198,11 @@ I 번갈아 쓰기, 한 대는 띄울 때 한 번만 읽음                  실
 CI 러너는 저장소의 코드와 그 코드가 끌어오는 의존성 · 액션을 실행한다. 거기에 건넨 비밀값은 그 코드 전부가 읽을 수 있다. GitHub Actions의 문서를 예로 든다.
 
 - **건넨 것만 간다**: 워크플로가 비밀값을 명시해 넣을 때만 Actions가 읽는다. 다만 문서는 저장소에 쓰기 권한이 있는 사용자는 그 저장소에 설정된 비밀값 전부를 읽을 수 있는 셈이라고 적는다(워크플로를 고쳐 찍을 수 있다). 그래서 워크플로의 자격 증명 자체를 최소 권한으로 둔다.
-- **포크에서 온 풀 리퀘스트**: `GITHUB_TOKEN`을 빼고는 비밀값이 러너에 건네지지 않고, 그 토큰도 읽기 전용이다. 바깥 사람의 코드가 도는 자리이기 때문이다.
-- **그 보호를 푸는 트리거**: `pull_request_target`은 풀 리퀘스트의 코드가 아니라 기본 브랜치의 맥락에서 돌고, 저장소 쓰기 권한과 비밀값을 가질 수 있다. 문서는 이 트리거에서 믿지 못할 풀 리퀘스트의 코드를 체크아웃하지 말라고 적는다. 체크아웃하면 바깥 코드가 비밀값이 있는 자리에서 돈다.
+- **포크에서 온 풀 리퀘스트**: `GITHUB_TOKEN`을 빼고는 비밀값이 러너에 건네지지 않고, 그 토큰도 읽기 전용이다. 바깥 사람의 코드가 도는 자리이기 때문이다. 비공개 저장소에는 포크의 풀 리퀘스트에 비밀값이나 쓰기 토큰을 보내도록 바꾸는 설정이 있다. 켜면 이 보호가 없어진다.
+- **그 보호를 푸는 트리거**: `pull_request_target`은 풀 리퀘스트의 코드가 아니라 기본 브랜치의 맥락에서 돌고, 저장소 쓰기 권한과 비밀값을 가질 수 있다. 문서는 이 트리거에서 믿지 못할 풀 리퀘스트의 코드를 체크아웃하지 말라고 적는다. 체크아웃한 코드를 빌드나 테스트로 실행하면 바깥 코드가 비밀값이 있는 자리에서 돈다.
+  - 2026년에 기본값이 바뀌었다. `actions/checkout`은 v7(6월 18일)부터 이 트리거에서 포크의 풀 리퀘스트 코드를 받아 오기를 거부하고, 같은 변경이 7월 20일 v2 ~ v6에도 들어갔다. `@v4`처럼 큰 판의 태그를 쓰면 저절로 받지만 SHA나 작은 판으로 고정한 워크플로는 올려야 받는다. 12월 2일부터 GitHub.com의 공개 저장소에서는 이벤트 정책으로 허용하지 않는 한 `pull_request_target` 자체가 막힌다. 비공개 저장소는 이 정책의 대상이 아니고, `git fetch`로 직접 받아 온 코드는 `actions/checkout`이 막지 못한다.
 - **남의 액션**: 문서는 워크플로 안의 액션 하나가 침해되면 그 액션이 저장소에 설정된 비밀값 전부에 닿을 수 있다고 적는다. 액션을 전체 길이의 커밋 SHA로 고정하는 것이 대응이다(공급망은 [25-supply-chain-security](../25-supply-chain-security/2-summary.md)).
-- **로그 마스킹은 보장이 아니다**: Actions는 로그에 찍힌 비밀값을 마스킹한다. 문서는 값이 변형되는 길이 여럿이라 "this redaction is not guaranteed"라고 적고, 마스킹이 값과 정확히 같은 글자를 찾는 데 기대므로 JSON 같은 구조화된 데이터를 비밀값으로 쓰지 말라고 적는다. base64나 URL 인코딩으로 바뀐 값, 비밀값에서 만들어 낸 값(서명한 JWT)은 따로 등록해야 마스킹된다(`::add-mask::`).
+- **로그 마스킹은 보장이 아니다**: Actions는 로그에 찍힌 비밀값을 마스킹한다. 문서는 값이 변형되는 길이 여럿이라 "this redaction is not guaranteed"라고 적고, 마스킹이 값과 정확히 같은 글자를 찾는 데 기대므로 JSON 같은 구조화된 데이터를 비밀값으로 쓰지 말라고 적는다. base64나 URL 인코딩으로 바뀐 값, 비밀값에서 만들어 낸 값은 따로 등록해야 마스킹된다(`::add-mask::`).
 - **환경 비밀값과 승인**: 환경(environment)에 둔 비밀값은 그 환경을 쓰는 작업이 시작할 때 읽히고, 필수 검토자를 걸면 승인 전에는 작업이 그 값에 닿지 못한다.
 - **오래 사는 키를 없앤다**: OIDC를 쓰면 클라우드 키를 Actions의 비밀값으로 복제해 둘 필요가 없다. 작업마다 GitHub가 서명한 토큰을 내고, 클라우드가 그 주장(어느 저장소의 어느 환경인가)을 검사해 그 작업 동안만 유효한 접근 토큰을 준다. 4절의 "값 대신 신원"을 파이프라인에 쓴 것이다.
 
@@ -280,7 +281,7 @@ OWASP는 한 걸음 더 나간다. 될 수 있으면 애플리케이션의 실�
 4. 쓰는 쪽이 새 값을 집어 가는 방법과 가장 긴 시간을 잰다(다시 읽는 주기 · 재시작 주기 · 연결의 최대 수명). 겹침 구간은 그보다 길게 잡는다.
 5. 회전을 평소에 돌린다. 09의 장애 2가 적은 대로 한 번도 해 보지 않은 회전은 비상시에도 못 한다.
 6. 파이프라인에는 오래 사는 키 대신 OIDC를 쓰고, 남는 비밀값은 환경과 승인으로 좁힌다.
-7. 커밋 전 훅(`gitleaks dir`) · 푸시 보호 · 이력 검사(`gitleaks git`)를 셋 다 건다. 찾으면 회전이 먼저다. baseline에 넣은 값마다 회전했는지를 따로 적는다 — 검사에서 뺀 것과 죽인 것은 다르다.
+7. 커밋 전 훅(스테이징한 변경만 보는 `gitleaks git --pre-commit --staged`) · 푸시 보호 · 이력 검사(`gitleaks git`)를 셋 다 건다. 찾으면 회전이 먼저다. baseline에 넣은 값마다 회전했는지를 따로 적는다 — 검사에서 뺀 것과 죽인 것은 다르다.
 
 ### 2. 파일에서 다시 읽는 자격 증명 (Java 21)
 
@@ -303,9 +304,10 @@ public final class ReloadingSecret {
 
     /** attempt 는 비밀값으로 인증을 해 보고 성공하면 true 를 돌려준다. */
     public boolean withSecret(Predicate<String> attempt) throws IOException {
-        if (attempt.test(cached)) return true;
+        String used = cached;                           // 이 요청이 쓴 값을 붙잡아 둔다
+        if (attempt.test(used)) return true;
         String fresh = read();                          // 실패했다 — 그사이 회전됐는지 본다
-        if (fresh.equals(cached)) return false;         // 값이 그대로면 회전 탓이 아니다. 다시 두드리지 않는다
+        if (fresh.equals(used)) return false;           // 값이 그대로면 회전 탓이 아니다. 다시 두드리지 않는다
         cached = fresh;
         return attempt.test(fresh);
     }
@@ -313,6 +315,7 @@ public final class ReloadingSecret {
 ```
 
 - 돌려 본 결과(같은 PC, 2027-01-01): 회전 뒤 첫 요청은 두 번째 시도에서 성공했고, 파일이 바뀌지 않은 실패는 한 번만 시도하고 끝났다.
+- 새로 읽은 값을 `cached`가 아니라 `used`와 견주는 까닭: 여러 스레드가 함께 쓰면, 이 요청이 옛 값으로 실패하는 사이에 다른 스레드가 `cached`를 새 값으로 바꿔 놓을 수 있다. 그때 `cached`와 견주면 "값이 그대로"로 잘못 보고 다시 해 보지 않는다.
 - 값이 그대로일 때 다시 두드리지 않는 까닭: 틀린 비밀번호로 되풀이하면 받는 쪽의 계정 잠금이나 속도 제한에 걸린다. 재시도의 일반 규칙은 [reliability/06-retry-backoff-jitter](../../reliability/06-retry-backoff-jitter/2-summary.md).
 - 연결 풀을 쓰면 `attempt`는 "새 연결 맺기"다. 풀의 연결에 최대 수명을 두면 옛 값으로 맺은 연결이 그 시간 안에 사라져, 옛 값의 마지막 사용 시각이 뜻을 갖는다.
 
@@ -375,14 +378,14 @@ jobs:
 - **현상**: 회전 스크립트가 도는 시각에 뜬 인스턴스만 기동에 실패한다. 다시 띄우면 된다.
 - **보이는 형태**: 기동 로그의 "비밀번호가 비어 있다" · 키 파일 파싱 오류. 재현되지 않는다.
 - **원인**: 스크립트가 비밀값 파일을 제자리에 덮어썼다. 길이를 0으로 줄인 뒤 쓰는 사이에 읽은 프로세스가 빈 파일이나 잘린 파일을 봤다(실험 2).
-- **대처**: 옆에 새 파일을 다 쓰고 `rename`한다. 짝이 맞아야 하는 파일들은 폴더째로 바꾼다. 읽는 쪽은 빈 값을 유효한 값으로 받지 않고 오류로 다룬다(적용 2의 `read`).
+- **대처**: 옆에 새 파일을 다 쓰고 `rename`한다. 짝이 맞아야 하는 파일들은 폴더째로 바꾸고, 읽는 쪽은 폴더를 먼저 확정한 뒤 그 안에서 읽는다. 읽는 쪽은 빈 값을 유효한 값으로 받지 않고 오류로 다룬다(적용 2의 `read`).
 
 ### 3. 포크의 풀 리퀘스트가 배포 키를 가져갔다
 
 - **현상**: 바깥 기여자의 풀 리퀘스트가 열린 직후 클라우드 감사 로그에 모르는 주소의 호출이 보인다.
 - **보이는 형태**: 워크플로 실행 기록에 풀 리퀘스트가 고친 빌드 스크립트가 돌았고, 그 작업의 환경에 배포 키가 있었다.
-- **원인**: 워크플로가 `pull_request_target`으로 돌면서 풀 리퀘스트의 코드를 체크아웃해 실행했다. 기본 브랜치의 권한과 비밀값이 있는 자리에서 바깥 코드가 돌았다(6절).
-- **대처**: 그 키를 바로 폐기하고 회전한다. 바깥 코드를 빌드하는 워크플로는 `pull_request`로 돌려 비밀값 없이 둔다. 배포 키는 OIDC로 바꾸고 환경과 필수 검토자 뒤에 둔다.
+- **원인**: 워크플로가 `pull_request_target`으로 돌면서 풀 리퀘스트의 코드를 체크아웃해 실행했다. 2026년에 바뀐 기본값(6절)이 닿지 않는 워크플로다 — 옛 판으로 고정한 `actions/checkout`, `git fetch`로 받은 코드, 정책으로 허용한 트리거. 기본 브랜치의 권한과 비밀값이 있는 자리에서 바깥 코드가 돌았다(6절).
+- **대처**: 그 키를 바로 폐기하고 회전한다. `actions/checkout`을 새 판의 SHA로 올린다. 바깥 코드를 빌드하는 워크플로는 `pull_request`로 돌려 비밀값 없이 둔다. 배포 키는 OIDC로 바꾸고 환경과 필수 검토자 뒤에 둔다.
 
 ### 4. 로그 마스킹을 지나 비밀값이 찍혔다
 
@@ -433,17 +436,18 @@ jobs:
   - Docker 문서 "Secrets in Compose"(`/run/secrets/<이름>` · 환경 변수의 위험) <https://docs.docker.com/compose/how-tos/use-secrets/>
   - proc_pid_environ(5) <https://man7.org/linux/man-pages/man5/proc_pid_environ.5.html> · rename(2) <https://man7.org/linux/man-pages/man2/rename.2.html>
 - 저장소와 회전
-  - OWASP Secrets Management Cheat Sheet — 2.1 · 2.3 · 2.4 · 2.4.1 · 2.7 · 2.9 · 2.11 · 3 · 5.1 · 5.2 · 6.2 · 8.1 <https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html>
+  - OWASP Secrets Management Cheat Sheet — 2.1 · 2.3 · 2.4 · 2.4.1 · 2.7(노출 경로 · 만료) · 2.9 · 2.11 · 3 · 5.1 · 5.2 · 6.2 · 8.1 <https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html>
   - AWS Secrets Manager User Guide "Lambda rotation functions"(걸음 넷) <https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_lambda-functions.html> · "Lambda function rotation strategies"(single user · alternating users) <https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html> · "What's in a Secrets Manager secret?"(버전의 표시 셋) <https://docs.aws.amazon.com/secretsmanager/latest/userguide/whats-in-a-secret.html>
   - HashiCorp Vault 문서(v2.x) "Database secrets engine"(동적 자격 증명 · 고유한 사용자 이름 · TTL의 기본값) <https://developer.hashicorp.com/vault/docs/secrets/databases> · "Lease, renew, and revoke" <https://developer.hashicorp.com/vault/docs/concepts/lease>
 - CI와 유출 검사
   - GitHub 문서 "Secrets"(명시해야 읽는다 · 환경 비밀값의 검토자 · 마스킹은 보장이 아니다) <https://docs.github.com/en/actions/concepts/security/secrets> · "Secrets reference"(읽는 때 · 자동으로 마스킹하는 것) <https://docs.github.com/en/actions/reference/security/secrets> · "Secure use reference"(쓰기 권한과 비밀값 · 구조화된 데이터 · `pull_request_target` · 남의 액션 · SHA 고정) <https://docs.github.com/en/actions/reference/security/secure-use>
-  - GitHub 문서 "Events that trigger workflows"(포크의 풀 리퀘스트 · `pull_request_target`) <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows> · "OpenID Connect" <https://docs.github.com/en/actions/concepts/security/openid-connect> · "Workflow commands"(`::add-mask::`) <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands>
+  - GitHub 문서 "Events that trigger workflows"(포크의 풀 리퀘스트 · `pull_request_target`) <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows> · "Securely using pull_request_target"(기본 정책 · `actions/checkout`의 보호) <https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target> · "Managing GitHub Actions settings for a repository"(비공개 저장소의 포크 설정) <https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository> · "OpenID Connect" <https://docs.github.com/en/actions/concepts/security/openid-connect> · "Workflow commands"(`::add-mask::`) <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands>
+  - GitHub Changelog(2026) — `actions/checkout`의 새 기본값 <https://github.blog/changelog/2026-06-18-safer-pull_request_target-defaults-for-github-actions-checkout/> · 공개 저장소의 `pull_request_target` 기본 차단 <https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/>
   - GitHub 문서 "Push protection" <https://docs.github.com/en/code-security/concepts/secret-security/push-protection> · "Secret scanning"(이력 전체 · 회전이 먼저) <https://docs.github.com/en/code-security/concepts/secret-security/secret-scanning>
   - gitleaks README와 v8.30.1의 기본 설정 `config/gitleaks.toml`(규칙 `aws-access-token` · `generic-api-key` · 허용 목록 · stopwords) <https://github.com/gitleaks/gitleaks> · <https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml>
   - OWASP CI/CD Security Cheat Sheet "Secrets Management" <https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html>
 - 실험(로컬, Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · ext4, 2027-01-01)
   - JDK 21.0.5 temurin · bash 5.2.21: 환경 변수와 파일로 건넨 값의 갱신 · 자식 프로세스로의 번짐 · `/proc/self/environ`
-  - JDK 21.0.5 temurin: 제자리 덮어쓰기와 `rename`을 읽는 쪽에서 세기(다섯 번) · 회전 모형 아홉 가지 · `ReloadingSecret`
+  - JDK 21.0.5 temurin: 제자리 덮어쓰기와 `rename`을 읽는 쪽에서 세기(열 번) · 짝이 맞아야 하는 두 파일을 바꾸는 방법 셋(다섯 번) · 회전 모형 아홉 가지 · `ReloadingSecret`
   - gitleaks 8.30.1 · git 2.43.0: 일회용 저장소의 작업 폴더 검사와 이력 검사 · 디코딩 · 허용 표시 · baseline
   - 돌리지 않은 것: 쿠버네티스의 Secret 볼륨과 갱신 지연 · systemd의 `LoadCredential=`(권한 필요) · Vault · AWS Secrets Manager · GitHub Actions의 워크플로와 푸시 보호 · 실제 DB의 비밀번호 회전(Docker를 쓰지 않는 조건). 이들은 문서의 문장으로만 적었다

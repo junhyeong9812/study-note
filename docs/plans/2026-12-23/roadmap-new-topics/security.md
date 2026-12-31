@@ -555,6 +555,7 @@ metadata의 초안 날짜는 맡은 대로 2026-12-31로 적었다. 출처를 �
 - AWS Secrets Manager User Guide — "Lambda rotation functions" · "Lambda function rotation strategies" · "What's in a Secrets Manager secret?"(HTML)
 - HashiCorp 문서 저장소의 Vault v2.x `secrets/databases/index.mdx` · `concepts/lease.mdx`(v1.21.x의 같은 글도 받아 인용한 대목이 같은 것을 봤다)
 - GitHub 문서 저장소 — Actions의 `concepts/security/secrets.md` · `reference/security/secrets.md` · `reference/security/secure-use.md` · `concepts/security/openid-connect.md` · `reference/workflows-and-actions/events-that-trigger-workflows.md` · `workflow-commands.md` · 재사용 조각 `forked-secrets.md` · `pull_request_forked_repos_link.md`, code-security의 `concepts/secret-security/push-protection.md` · `secret-scanning.md`
+- (대조 때 더함) GitHub 문서 `reference/security/securely-using-pull_request_target.md` · 재사용 조각 `private-repository-forks-options.md` · GitHub Changelog 2026-06-18 · 2026-11-02 · 2026-12-02, `actions/checkout`의 릴리스 목록과 `v4` 태그의 `unsafe-pr-checkout-helper.ts`
 - gitleaks 저장소의 README(`master`)와 `v8.30.1` 태그의 `config/gitleaks.toml`(규칙 222개 · `aws-access-token` · `generic-api-key`의 정규식 · 엔트로피 · 허용 목록 · stopwords), 릴리스 `v8.30.1`의 리눅스 실행 파일
 - PostgreSQL 소스 `src/backend/libpq/auth.c`(장애 1의 오류 글 `password authentication failed for user`)
 
@@ -563,7 +564,8 @@ metadata의 초안 날짜는 맡은 대로 2026-12-31로 적었다. 출처를 �
 환경: Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · ext4 · JDK 21.0.5 temurin · bash 5.2.21 · git 2.43.0 · gitleaks 8.30.1, 권한 없는 사용자, 2027-01-01(한국 시각 02시 ~ 03시).
 
 - 돌림(Java + 셸): 같은 값을 환경 변수와 `0400` 파일로 건넨 프로세스가, 바깥에서 값을 바꾼 뒤 각각 무엇을 보는가. 자식 · 손자의 환경에 번지는가.
-- 돌림(Java): 16KB 파일을 2,000번 바꾸는 동안 읽는 쪽이 보는 것 — 제자리 덮어쓰기와 `ATOMIC_MOVE`. 다섯 번 돌려 범위로 적었다.
+- 돌림(Java): 16KB 파일을 2,000번 바꾸는 동안 읽는 쪽이 보는 것 — 제자리 덮어쓰기와 `ATOMIC_MOVE`. 쓴 쪽 다섯 번과 대조 때 다섯 번, 열 번의 범위로 적었다.
+- 돌림(Java, 대조 때 더함): 짝이 맞아야 하는 두 파일을 5,000번 바꾸는 동안 읽는 쪽이 보는 짝 — 따로 `rename` · 링크 하나를 `rename`하고 이름으로 두 번 읽기 · 폴더를 먼저 확정하고 읽기. 다섯 번 돌렸다.
 - 돌림(Java): 회전 모형 아홉 가지(인스턴스 넷 · 5틱마다 다시 읽기 · 60틱). 모형이고 실제 DB가 아니다 — 글에 그렇게 적었다.
 - 돌림(gitleaks): 일회용 저장소의 작업 폴더 검사와 이력 검사, 디코딩 끔, 허용 표시 무시, baseline. 값은 고정한 글의 SHA-256에서 뽑은 가짜이고 출력은 `--redact`로 마스킹했다.
 - 돌림(적용 2의 `ReloadingSecret`): 회전 뒤 첫 요청이 두 번째 시도에서 성공하고, 파일이 그대로인 실패는 한 번만 시도한다.
@@ -595,3 +597,9 @@ metadata의 초안 날짜는 맡은 대로 2026-12-31로 적었다. 출처를 �
 - 장애 1의 MySQL 쪽 오류 글은 확인하지 못해 뺐다. PostgreSQL의 오류 글은 소스에서 봤고 실제 DB로 재현하지는 않았다.
 - "(해석)" 표시가 붙은 것: 환경 변수가 받아들일 만한 경우, 옛 값을 마지막 사용을 보고 뺀다는 것, 수명을 저장소의 복구 시간보다 넉넉히 잡는다는 것. 표시 없이 쓴 쪽의 정리인 것: 1절의 자리 표, 4절의 세 길 견줌 표, 5절의 그림, 7절의 "꼴 · 이름과 무작위성 · 빼는 목록" 세 갈래, 적용 3의 런북.
 - 장애 여섯은 실제 사고가 아니라 원리와 실험에서 끌어낸 상황이다. 16진수 값의 엔트로피 상한 4비트는 직접 계산이다.
+- `actions/checkout`의 거부와 공개 저장소의 `pull_request_target` 기본 차단은 문서 · 공지 · 소스에서 읽었고 워크플로를 돌려 보지는 않았다.
+- 서명한 JWT의 마스킹은 GitHub 문서 둘의 말이 다르다("Secure use reference"는 따로 등록하라고, "Secrets reference"의 자동 마스킹 목록에는 JWT가 있다). 글에서 JWT의 예를 뺐다.
+
+### 출처 대조
+
+정리 글 · 정답 · 단계 학습의 사실 문장 약 130개를 Twelve-Factor, systemd, Kubernetes 문서와 소스, Docker, man7.org, OWASP, AWS, Vault, GitHub, gitleaks 8.30.1, PostgreSQL 소스를 새로 받아 대조했다. 전달 · 회전 모형 · 스캐너 · `ReloadingSecret`의 실험은 다시 돌려 출력이 같았고, 파일 덮어쓰기 실험은 다섯 번 더 돌려 일부 수가 적힌 범위를 벗어나 열 번의 범위로 넓혔다. 고친 것 열둘: ① `pull_request_target`의 2026년 기본값이 빠졌던 것 — `actions/checkout`의 거부(v7은 6월 18일, v2 ~ v6은 7월 20일)와 공개 저장소의 기본 차단(12월 2일). 질문 8의 워크플로는 지금은 그대로 돌지 않아 2026년 5월의 일로 옮기고 정답에 참고를 붙였다. ② "폴더째 바꾸면 어긋난 짝까지 막는다"는 단정 — 읽는 쪽이 두 파일을 여는 사이에 링크가 바뀌면 어긋나는 것을 실험으로 보고 고쳤다(정리 글 · 정답 4 · 단계 학습). ③ `ReloadingSecret`이 여러 스레드에서 다른 스레드의 갱신을 "값이 그대로"로 잘못 보던 것. ④ 파일 덮어쓰기 실험의 범위. ⑤ 동적 비밀값의 수명 — 받는 쪽에서도 폐기돼야 한다는 OWASP 2.7의 조건. ⑥ 비공개 저장소는 포크에 비밀값을 보내도록 바꿀 수 있다는 예외. ⑦ 체크아웃만으로 코드가 도는 것처럼 적은 것. ⑧ 파일 읽기는 "기록되지 않는다"를 "기본으로는"으로. ⑨ 커밋 전 훅의 명령(`gitleaks dir` → 스테이징한 변경만 보는 `gitleaks git --pre-commit --staged`). ⑩ JWT의 마스킹 예를 뺌. ⑪ 질문 9의 엔트로피 조건을 "넘는다"로(소스의 비교와 같게). ⑫ 단계 학습의 조사 오타. 남은 약한 곳: 쿠버네티스 · Vault · AWS · GitHub Actions는 문서로만 봤고, 회전 실험은 모형이며, 장애 여섯은 실제 사고가 아니라 끌어낸 상황이다.
