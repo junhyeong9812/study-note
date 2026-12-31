@@ -224,5 +224,5 @@ a:hover { text-decoration: underline wavy; }   →  사이 모양 없이 바로 
 - 선의 두께는 `text-decoration-thickness`, 색은 `text-decoration-color` 로 따로 정한다 — 둘 다 CSS Text Decoration Level 4 초안에서 `text-decoration` 단축 속성의 하위 속성이다.
 - 밑줄과 글자 사이 거리는 `text-underline-offset` 으로 조정한다 — Chrome 87 · Firefox 70 · Safari 12.1 부터다(MDN 호환 자료). 이 속성은 `text-decoration` 단축 속성에 들지 않는다.
 - 브라우저가 맞춤법 검사로 그리는 빨간 물결선은 페이지의 `text-decoration` 이 아니라 브라우저가 따로 그린다 — CSS Text Decoration Level 4 초안은 그 선을 가리키는 값 `text-decoration-line: spelling-error` 를 두고, 모양은 브라우저가 정하며 흔히 빨간 물결 밑줄이라고 적는다. 페이지가 그 선을 바꾸려면 `::spelling-error` 의사 요소를 쓴다 — Chrome 121 · Safari 17.4 부터이고 Firefox 는 지원하지 않는다(MDN 호환 자료 · Chrome 159 와 Firefox 162 에서 `CSS.supports` 로 확인).
-- 명세의 표기로 이 속성의 animation type 은 `discrete` 다 — 사이 값이 없다는 뜻이다. `transition-behavior: allow-discrete`(Chrome 117 · Firefox 129 · Safari 17.4 부터)를 함께 주면 전환이 시작되고 전환 시간의 절반이 지날 때 모양이 한 번에 바뀐다(Chrome 159 · Firefox 162 에서 확인).
+- 명세의 표기로 이 속성의 animation type 은 `discrete` 다 — 사이 값이 없다는 뜻이다. `transition-behavior: allow-discrete`(Chrome 117 · Firefox 129 · Safari 17.4 부터)를 함께 주면 전환이 시작되고 진행이 절반에 이를 때 모양이 한 번에 바뀐다 — 1초 전환에서 `linear` 면 0.5초쯤, 기본 속도 곡선 `ease` 면 0.3초쯤이다(Chrome 159 · Firefox 162 에서 확인).
 - 브라우저의 기본 스타일도 점선 밑줄을 쓴다 — HTML 표준의 렌더링 절은 `title` 이 있는 `<abbr>` 에 `text-decoration: dotted underline` 을 준다.
