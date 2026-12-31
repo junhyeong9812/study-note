@@ -102,7 +102,8 @@ created_at: datetime = Field(default_factory=datetime.now)
 - `ge` · `le` 는 이상 · 이하, `gt` 는 초과다.
 - `pattern` 은 정규식으로 문자열 형식을 거른다.
 - `default_factory` 는 기본값을 **함수로** 준다 — 인스턴스를 만들 때마다 그 함수를 불러 새 값을 얻는다.
-- 그래서 리스트 같은 가변 기본값은 `default_factory=list` 로 준다 — 인스턴스끼리 한 리스트를 나눠 쓰지 않게 한다.
+- 그래서 리스트 같은 가변 기본값은 `default_factory=list` 로 준다 — 인스턴스마다 새 리스트를 받는다는 것이 코드에 드러난다.
+- Pydantic 에서는 `tags: list[str] = []` 로 적어도 인스턴스끼리 한 리스트를 나눠 쓰지 않는다 — 해시할 수 없는 기본값은 인스턴스를 만들 때마다 깊은 복사를 한다(문서에 적혀 있고, 한 인스턴스의 `tags` 에 값을 넣어도 다른 인스턴스의 `tags` 가 비어 있는 것을 돌려 확인했다). `default_factory` 가 꼭 있어야 하는 것은 `dataclass` 와 함수 인자 쪽이다.
 - `created_at` 도 같은 원리로, 클래스를 정의한 시각이 아니라 인스턴스를 만든 시각이 들어간다.
 
 > **default_factory** — 기본값 대신 「기본값을 만드는 함수」를 받는 `Field` 인자다.\
@@ -175,7 +176,7 @@ model_config = ConfigDict(frozen=True)
 - `str_strip_whitespace=True` 와 `str_min_length=1` 은 필드마다 적지 않아도 모델의 문자열 필드에 함께 걸린다.
 - `frozen=True` 는 만들어진 인스턴스의 필드에 다시 대입하는 것을 막는다.
 - 막히는 것은 **만든 뒤의 대입**이다 — 만들 때 값을 넘기는 것은 평소대로 된다.
-- 막힌 대입은 이 예에서 `ValidationError` 로 잡힌다.
+- 막힌 대입은 이 예에서 `ValidationError` 로 잡힌다 — 오류 종류는 `frozen_instance`, 문구는 `Instance is frozen` 이다(pydantic 2.14.4).
 
 > **불변(frozen) 모델** — 만든 뒤에 필드를 바꿀 수 없는 모델이다.\
 > 예: 설정 객체를 실수로 덮어쓰지 못하게 한다.
@@ -210,12 +211,16 @@ model_config = ConfigDict(frozen=True)
 ```text
 User.model_json_schema()
    ▼
-{ "title": "User", "type": "object",
-  "properties": { "name": {..., "minLength": 2, ...}, "age": {...}, ... },
-  "required": [...] , ... }      (꼴의 예 — 실제 키 구성은 확인 필요)
+{ "$defs": { "Address": {...} },
+  "properties": { "name": {"maxLength": 50, "minLength": 2, "title": "Name", "type": "string"},
+                  "age": {"maximum": 150, "minimum": 0, "title": "Age", "type": "integer"}, ... },
+  "required": ["name", "email", "age"],
+  "title": "User", "type": "object" }      (pydantic 2.14.4 로 뽑은 것 — 줄인 꼴)
 ```
 
 - `model_json_schema()` 는 필드 타입 · `Field` 제약 · 기본값을 JSON Schema 꼴의 dict 로 뽑는다.
+- 맨 위 키는 `$defs` · `properties` · `required` · `title` · `type` 다섯이다 — 중첩 모델 `Address` 는 `$defs` 에 따로 적히고 `address` 칸은 `$ref` 로 그것을 가리킨다.
+- `required` 에는 기본값이 없는 `name` · `email` · `age` 만 든다.
 - 검증 규칙을 한 곳(모델)에 적었으니 문서가 코드와 어긋나지 않는다.
 - 예제는 `json.dumps(schema, indent=2, ensure_ascii=False)` 로 찍는다 — `ensure_ascii=False` 는 한글을 `\uXXXX` 로 바꾸지 않고 그대로 둔다.
 
@@ -293,7 +298,9 @@ class Exam(BaseModel):
 원본의 `validate_sku` 는 `v.startswith('PRD-')` 를 먼저 보고, 통과한 뒤에야 `v.upper()` 를 한다.
 그런데 예제는 `sku="prd-001"` 로 `Product` 를 만든다.
 소문자 `"prd-001"` 은 `'PRD-'` 로 시작하지 않으므로 대문자로 바뀌기 전에 `ValueError` 가 난다.
-그 줄은 `try` 밖이라 `ValidationError` 가 잡히지 않고 스크립트가 거기서 멈춘다고 읽힌다.
+그 줄은 `try` 밖이라 `ValidationError` 가 잡히지 않고 스크립트가 거기서 멈춘다.
+돌려 보면 `=== Validator ===` 까지 찍힌 뒤 `ValidationError: 1 validation error for Product` · `Value error, SKU는 PRD-로 시작해야 합니다` 트레이스백을 내고 종료 코드 1 로 끝난다(pydantic 2.14.4 · Python 3.12.3).
+입력을 `"PRD-001"` 로 바꾸면 끝까지 돌아 종료 코드 0 이다.
 의도가 「소문자도 받아 대문자로 맞춘다」였다면 `v = v.upper()` 를 검사보다 먼저 두어야 한다.
 
 ### 2. 가변 기본값을 그냥 쓰지 않는다
@@ -331,8 +338,8 @@ class Exam(BaseModel):
 | 그 메타데이터의 `Field(...)` 를 검증 규칙으로 읽는다 | Pydantic 라이브러리 |
 | `default_factory` 함수를 인스턴스마다 부른다 | Pydantic 라이브러리 |
 | `pydantic-core` 가 Rust 로 쓰였다 | Pydantic v2 의 구현 |
-| v1 보다 5~50배 빠르다 | 원본의 주장 — 측정 조건 · 버전이 적혀 있지 않다 (확인 필요) |
-| `e.errors()` 의 `msg` 문구 | Pydantic 버전마다 다를 수 있다 (확인 필요) |
+| v1 보다 5~50배 빠르다 | 원본의 주장 — Pydantic 을 만든 쪽의 글(「Pydantic V2 Plan」)은 `pydantic-core` 벤치마크로 「4배에서 50배 사이」, 흔한 필드를 섞은 모델에서는 「약 17배」라고 적는다. 「5배」로 적은 출처는 찾지 못했다 |
+| `e.errors()` 의 `msg` 문구 | Pydantic 라이브러리 — 언어 보장이 아니다. 2.14.4 에서는 `String should have at least 2 characters` 같은 영어 문장이다(3-answer 1번) |
 | frozen 모델 대입이 `ValidationError` 로 난다 | Pydantic v2 의 동작(원본 코드가 이를 전제한다) |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -384,11 +391,12 @@ class Exam(BaseModel):
 
 ## 더 들어가면
 
-- Pydantic v2 에서 `Optional[int]` 는 「`None` 도 허용」일 뿐 기본값을 주지 않는다 — 기본값 `= None` 을 따로 적지 않으면 필수 필드가 된다 (확인 필요).
-- `field_validator` 의 기본 모드는 `'after'` 로, 타입 검증을 마친 값을 받는다. `mode='before'` 로 타입 변환 전의 날것을 받을 수도 있다 (확인 필요).
-- validator 안에서 던진 `ValueError` 는 `msg` 앞에 `"Value error, "` 같은 머리말이 붙어 나온다고 알려져 있다 (확인 필요).
-- `ConfigDict` 의 설정은 중첩 모델(`Address`)로 넘어가지 않고, 중첩 모델은 자기 설정을 따른다 (확인 필요).
-- `EmailStr` 를 실제 필드에 쓰려면 `email-validator` 패키지가 따로 필요하다 (확인 필요).
-- 숫자 칸은 기본(lax) 모드에서 `30000` 같은 정수를 `float` 칸에 받아 `30000.0` 으로 바꾼다. `strict=True` 설정으로 이런 변환을 막을 수 있다 (확인 필요).
-- frozen 모델에서 바뀐 값이 필요하면 `model_copy(update={...})` 로 새 인스턴스를 만든다 (확인 필요).
-- `model_dump(mode='json')` 은 `Enum` · `datetime` 을 JSON 친화 값으로 바꾼 dict 를 준다 (확인 필요).
+- Pydantic v2 에서 `Optional[int]` 는 「`None` 도 허용」일 뿐 기본값을 주지 않는다 — 기본값 `= None` 을 따로 적지 않으면 필수 필드가 된다(이행 안내서의 표: `f3: Optional[str]` 은 「Required, can be `None`」). `x: Optional[int]` 만 둔 모델을 인자 없이 만들면 `missing` 오류가 난다.
+- `field_validator` 의 기본 모드는 `'after'` 로, 타입 검증을 마친 값을 받는다. `mode='before'` 로 타입 변환 전의 날것을 받을 수도 있다 — `int` 칸에 `"5"` 를 넣으면 기본 모드의 검증기는 정수 `5` 를, `mode='before'` 검증기는 문자열 `'5'` 를 받는다(돌려 확인했다).
+- validator 안에서 던진 `ValueError` 는 `msg` 앞에 `"Value error, "` 머리말이 붙어 나온다 — 원본의 가격 검사는 `가격 검증 실패: Value error, 할인가는 정가보다 낮아야 합니다` 로 찍힌다. 모델 검증기가 낸 오류의 `loc` 은 빈 튜플 `()` 이다(pydantic 2.14.4).
+- `ConfigDict` 의 설정은 중첩 모델(`Address`)로 넘어가지 않고, 중첩 모델은 자기 설정을 따른다(문서의 「Configuration propagation」). 바깥 모델에 `str_strip_whitespace=True` · `str_min_length=1` 을 걸어도 중첩 모델의 `street="  x  "` 는 공백이 그대로 남고 `street=""` 도 통과한다(돌려 확인했다).
+- `EmailStr` 를 실제 필드에 쓰려면 `email-validator` 패키지가 따로 필요하다 — 없으면 pydantic 이 ``email-validator is not installed, run `pip install 'pydantic[email]'` `` 라는 `ImportError` 를 낸다(pydantic 의 `networks.py`). 원본처럼 import 만 하고 쓰지 않으면 그 패키지 없이도 돈다.
+- 숫자 칸은 기본(lax) 모드에서 `30000` 같은 정수를 `float` 칸에 받아 `30000.0` 으로 바꾼다 — 원본의 `product.price` 가 `30000.0` 으로 찍히는 까닭이다.
+- `strict=True` 설정은 이 변환을 막지 않는다 — 엄격 모드에서도 `float` 칸은 정수를 받아 `30000.0` 으로 바꾼다(문서: 엄격 모드의 `float` 는 `float` 값과 `__float__()` · `__index__()` 가 있는 입력을 받는다). 엄격 모드가 막는 것은 `int` 칸에 문자열 `"1"` 을 넣는 것 같은 변환이다 — `int_type` 오류가 난다(pydantic 2.14.4 로 돌려 확인했다).
+- frozen 모델에서 바뀐 값이 필요하면 `model_copy(update={...})` 로 새 인스턴스를 만든다 — 원래 인스턴스는 그대로다. 다만 문서는 `update` 로 넣는 값이 검증되지 않는다고 적는다.
+- `model_dump(mode='json')` 은 `Enum` · `datetime` 을 JSON 친화 값으로 바꾼 dict 를 준다 — 기본 `model_dump()` 가 `<UserRole.USER: 'user'>` · `datetime` 객체를 그대로 담는 자리에 `'user'` · `'2026-01-02T03:04:05'` 같은 문자열이 든다(돌려 확인했다).
