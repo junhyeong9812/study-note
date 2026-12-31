@@ -371,3 +371,76 @@ metadata의 초안 날짜는 맡은 대로 2026-12-31로 적었다. 출처를 �
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 약 100개(영문 인용 · 크기 · 날짜와 판 번호 · 기본값 · 실험 출력)를 FIPS 203 · 204 · 205, IR 8547, CSWP 39 upd1, NIST 보도 자료와 사업 페이지, RFC 7696 · 9794 · 9954 · 10024, IANA CSV, Go · OpenSSL · JEP 문서, tldr.fail, ePrint 초록을 새로 받아 대조했다. 영문 인용은 원문과 글자가 같았다. 실험 전부를 같은 환경에서 다시 돌렸고, 크기 · 협상된 그룹 · 통과와 거절이 글과 같았다. 고친 것 열넷: ① "CSWP 39 §5의 첫 활동이 목록 만들기" — 첫 활동은 거버넌스에 넣기이고 목록은 그다음이다. ② `setNamedGroups`를 2020 · 2021년에 박아 두었다고 한 것 — 이 메서드는 JDK 20(2023년 3월)부터 있어 2023년으로 바꿈(정리 글 · 질문 10 · 정답 10). ③ 2030 · 2035년 일정을 "연방 기관을 향한 일정"이라고만 한 것 — IR 8547은 가장 민감한 연방 시스템에 더 이른 기한(키 합의 2030년 말 · 서명 2031년 말)을 함께 적는다. ④ 보안 범주를 "적어도 그만큼 어렵다"로 맞추고 범주 2의 뜻을 더함. ⑤ KEM의 전방 비밀성에 키 쌍을 다시 쓰지 않을 때라는 조건을 더함(RFC 9954 §2). ⑥ SLH-DSA의 크기가 FIPS 205의 열두 묶음 기준임을 밝힘. ⑦ 이어 붙인 비밀의 실험을 "둘 다 알아야 풀린다는 확인"이라 한 것을 출력이 보인 만큼으로 줄임. ⑧ 검증 횟수 0을 끊어도 되는 증거처럼 적은 것 — 저장된 옛 서명은 따로 세야 한다(정리 글 · 정답 7). ⑨ 정답 10의 "480만 건이 한꺼번에 끊긴다" — 한 달의 합계이고, 막히는 것은 새 핸드셰이크다. ⑩ OpenSSL 3.5의 `s_client`는 `Server Temp Key` 대신 다른 줄을 찍는다는 것을 더함(소스만 읽음). ⑪ 핸드셰이크에서 받은 바이트의 흔들림을 "1 ~ 3바이트"라 한 것 — 다시 돌리니 4바이트까지 벌어졌다. ⑫ 핵심 문장에서 전방 비밀성이 장기 키의 "유출을 막는다"고 한 것, 양자 컴퓨터가 공개키 암호 전부를 푸는 것처럼 읽히던 것. ⑬ 06번의 표에서 "한 칸 내려가는 일"이라 한 것 — P-384의 줄은 그 표에 없다. ⑭ 크기 실험에서 이름만 바꿔 돌린 것은 서명 넷이다. 남은 약한 곳: JDK 27 · OpenSSL 3.5의 동작은 문서와 소스만 근거이고, 장애 2 ~ 5는 실제 사고가 아니라 실험에서 옮긴 상황이며, 부품을 넷으로 묶은 것과 전환의 차례는 글의 정리다. 크기 실험 출력의 RSA 모듈러스 256B와 이어 붙이기의 마지막 `같은가=true`는 프로그램이 잰 값이 아니라 적어 둔 글자다(두 키의 16진수가 같은 것은 출력에서 보인다).
+
+## 36-federation-sso-and-workload-identity — 연합 · SSO · 워크로드 신원 (2026-12-31)
+
+### 범위
+
+14번(앱 하나와 인가 서버 하나의 OIDC 흐름)과 `network/32`(클라이언트 인증서 · SAN의 신원) 사이의 빈자리 — 신원을 확인하는 곳과 쓰는 곳이 다른 조직 · 다른 시스템일 때. 연합의 세 걸음(미리 맞추기 · 서명한 주장 · 받는 쪽의 검사)을 틀로 두고 SAML 2.0(웹 브라우저 SSO 프로파일 · 바인딩 · SP의 처리 규칙 · 요청받지 않은 응답 · 서명 포장), SAML과 OIDC의 견줌, SP 세션과 로그아웃, 워크로드 신원(고정 키 · 플랫폼이 주는 짧은 토큰 · mTLS, 쿠버네티스의 서비스 계정 토큰, 다른 플랫폼과의 연합), SPIFFE(ID · SVID · Workload API · 번들 · 연합), 제로 트러스트(SP 800-207의 정의 · PDP/PEP · 암묵적 신뢰 구역 · 원칙 2 · 3 · 4 · 6)를 썼다.
+
+파일: `1-question.md`(10문 — 질문이 쓰는 코드 · 규칙 · 관찰 · 표는 질문마다 몸 안에 넣음) · `2-summary.md`(454줄) · `3-answer.md` · `4-study.md`(절 11 · 새 질문 2 · 통합 1) · `metadata.md`. 영역 목록은 커리큘럼 원본 8.3절(인증·인가)의 34 아래에 줄을 더하고 생성기로 `cs/security/README.md`를 다시 만들었다. 권장 학습 순서의 줄에는 14 뒤에 36을 넣었다.
+
+metadata의 초안 날짜는 맡은 대로 2026-12-31로 적었다. 출처를 받고 실험을 돌린 때는 한국 시각 2027-01-01 새벽이라, 글의 실험 표시와 "받음" 날짜는 2027-01-01로 적었다(SPIRE 출력의 시각은 UTC라 2026-12-31 16시대로 찍혀 있다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- OAuth 2.0의 역할 · 인가 코드 + PKCE · ID 토큰의 검증 규칙 · `(iss, sub)` · `state` — `cs/security/14-oauth2-and-oidc`. 다시 설명하지 않고 SAML과 견주는 자리에서 가리켰다.
+- CI 파이프라인의 OIDC 토큰, 클레임 검증 행렬, `sub` 문자열 대조의 함정, `jti` — `cs/foundations/security/oidc.md`(4 ~ 7절). 워크로드 연합의 "받는 쪽 조건"은 한 문단으로 쓰고 그 글을 가리켰다.
+- mTLS의 흐름, X.509-SVID의 꼴(SAN의 URI 하나 · `cA=false` · EKU), "그 CA면 누구든 통과"의 문제, 인증 뒤의 인가 — `cs/network/32-mtls-and-cert-operations`의 2절. SVID의 X.509 쪽은 한 줄로 가리키고 실험의 관찰에서 그 꼴과 같음을 적었다.
+- 토큰 교환(RFC 8693) · 위임과 대리 행사 · `act` 클레임 · RFC 8707 — `cs/ai-engineering/32-agent-sandboxing-permissions-and-identity`의 4절. RFC 8693은 이름과 하는 일 한 줄만 적고 가리켰다.
+- JWT의 검증과 `alg` 혼동 — `cs/security/12-tokens-and-jwt`. JWKS와 키 회전의 차례 — `cs/security/13-jwks-and-key-rotation`. 세션 쿠키 — `11`. 토큰의 폐기 — `17`.
+- XML의 DTD · 외부 엔티티(XXE) — `cs/security/23-deserialization-and-parser-attacks`(SAML을 XML 진입점의 예로 들고 있다). 한 줄로 가리켰다.
+- 서비스 메시(사이드카가 mTLS를 맺어 주는 것)의 구조 — `cs/reliability/50-sidecar-ambassador-and-service-mesh`. 메시 안의 신원 발급은 쓰지 않고 후속으로 가리켰다.
+- `cs/` · `languages/` · `playground/`에서 SAML · SPIFFE · 제로 트러스트 · zero trust · 워크로드 신원 · workload identity · federation · 연합 · 8693 · 서비스 계정으로 찾은 결과: 위의 글들 말고는 낱말 수준(`security/23`의 SAML 세 줄 · `ai-engineering/22`의 "제로 트러스트" 한 줄 · `os/40`의 운영체제 서비스 계정)이었다. `web-platform/22`와 `data-engineering/15`의 "federation"은 모듈 연합과 데이터 메시라 다른 뜻이다.
+
+### 연 출처(2027-01-01에 받음)
+
+- OASIS SAML V2.0 PDF 넷 — Profiles(§4.1 전체 · §4.4 목차) · Core(§5.4 · §8.3.7 · 조건과 진술의 목차) · Bindings(§3.4 · §3.5) · Metadata(`validUntil` · `cacheDuration`). Security Considerations와 Technical Overview(연합 신원의 설명)는 받아 읽었으나 글에 직접 쓰지 않았다
+- Somorovsky 외 USENIX Security 2012 논문 PDF(초록 · 1절 · 7절의 모형과 대책)
+- GitHub Security Lab의 ruby-saml 글(CVE 번호 · 두 파서 · 조건 · 고친 판)
+- OpenID Connect Back-Channel Logout 1.0(errata set 1) · OpenID Connect Core 1.0(§8의 pairwise) · RP-Initiated Logout 1.0(받기만 함)
+- NIST SP 800-63C-4(연합의 정의 · 쌍별 가명 식별자) · NIST SP 800-207 PDF(초록 · §2 · §2.1 · §3 · §5.2 · §5.3 · §5.7)
+- MITRE ATT&CK T1606.002(위조 SAML 토큰 — 설명 · 완화 · 탐지)
+- Kubernetes 문서의 원본 마크다운 넷(`service-accounts-admin` · `service-accounts` · `configure-service-account` · `projected-volumes`)
+- RFC 7523 · RFC 8693 원문. RFC 7521 · 7522 · 8705 · 9068은 받았으나 글에 쓰지 않았다
+- Google Cloud "Workload Identity Federation" · AWS STS `AssumeRoleWithWebIdentity` · AWS EKS의 IRSA 페이지(받기만 함) · GitHub 문서 `openid-connect.md`
+- SPIFFE 명세 아홉(`spiffe/spiffe` main의 SPIFFE · SPIFFE-ID · X509-SVID · JWT-SVID · WIT-SVID · Workload API · Workload Endpoint · Trust Domain and Bundle · Federation) · SPIRE Concepts 페이지 · SPIRE 1.17.0의 `spire_server.md` · `spire_agent.md` · `plugin_agent_workloadattestor_unix.md` · 릴리스 정보(`gh api`)
+- IETF Datatracker API로 본 WIMSE 작업반 문서 목록 · `draft-ietf-wimse-arch-09`
+- Ward · Beyer "BeyondCorp" ;login: 2014-12 PDF
+- 받지 못한 것: CISA AA21-008A(접근 거부) · NSA의 2020-12 권고 PDF(접근 거부) · CyberArk의 Golden SAML 글과 Microsoft의 2020-12 안내(본문이 내려오지 않음). 넷 다 글에 쓰지 않았고, 서명 키 유출의 근거는 MITRE ATT&CK으로 삼았다
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · JDK 21.0.5 temurin · SPIRE 1.17.0(linux-amd64-musl 릴리스 바이너리, 체크섬 대조) · OpenSSL 3.0.13, 2027-01-01.
+
+- 돌림(JDK 21.0.5 `javax.xml.crypto.dsig`): 어서션에 RSA-SHA256 enveloped 서명을 건 SAML 응답을 만들고, 정상 · 서명 포장 · 서명 제거 · 서명된 요소 변조 · 다른 SP용 · 기한 지남 · 다른 요청 · 재전송 여덟 입력을 느슨한 SP와 엄격한 SP에 넣기. 직접 짠 모형이다(실제 IdP · SAML 라이브러리가 아니다).
+- 돌림(SPIRE 1.17.0): 서버 하나 · 에이전트 하나(조인 토큰), 신뢰 도메인 `prod.example`, `unix:path` 셀렉터의 등록 항목 셋. 같은 바이너리의 세 복사본으로 X.509-SVID 받기와 거절, 인증서의 SAN · 키 용도, JWT-SVID 받기와 `aud` 둘로 검증, 수명 60초 인증서의 15초 간격 여섯 번 받기(글에는 0 · 30 · 60초의 줄만 실었다). 서버와 에이전트는 끝낸 뒤 내렸다.
+- 돌림(JDK 21.0.5): ES256 서명의 JWT 꼴 토큰을 직접 만들어, 번들을 신뢰 도메인마다 두는 검증자와 합친 검증자 견주기, 대상이 둘인 토큰의 재사용, 기한. 모형이다(토큰의 안쪽은 JSON이 아니라 `k=v` 꼴).
+- 돌림(JDK 21.0.5): 서비스 여섯과 호출 정책 다섯 줄에서 한 곳이 뚫렸을 때 닿는 자원 수의 셈. 정의에서 따라 나오는 값이고 글에 그렇게 밝혔다. 글에는 출력의 앞 네 줄만 실었다.
+- 돌리지 못함: 실제 IdP와 SAML 라이브러리(서명 포장이 실제 제품에서 통하는지는 논문과 GitHub의 글이 근거다) · 쿠버네티스의 토큰 교체와 401(문서가 근거다) · 클라우드의 연합 교환 · 두 SPIRE 서버 사이의 번들 연합 · X.509-SVID로 맺는 mTLS · 로그아웃 규약. Docker와 클러스터를 쓰지 않았다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/security/14-oauth2-and-oidc/2-summary.md` — `## 관련 주제·근거`의 "후속·연결"에 `[36-federation-sso-and-workload-identity](../36-federation-sso-and-workload-identity/2-summary.md) — IdP가 다른 조직일 때(SAML과 견주기 · SSO 세션) · 사람이 아닌 호출자의 신원` 한 줄. 이 글이 이어받는 자리다.
+- `cs/network/32-mtls-and-cert-operations/2-summary.md` — `### 2. 신원은 어디서 꺼내나`의 SPIFFE 줄 끝이나 관련 주제에 한 줄(SVID를 누가 어떻게 내주는가 · 신뢰 도메인과 번들).
+- `cs/foundations/security/oidc.md` — "관련 자료"에 한 줄(워크로드 연합의 전체 그림 · 다른 워크로드 신원과의 견줌). 원고 형식의 글이라 넣을 자리는 그 글의 검증 작업이 정한다.
+- `cs/ai-engineering/32-agent-sandboxing-permissions-and-identity/2-summary.md` — 4절 "누구의 권한으로"의 끝이나 관련 주제에 한 줄(에이전트 자신의 신원을 무엇으로 주는가 — 워크로드 신원).
+- `cs/security/13-jwks-and-key-rotation/2-summary.md` — 관련 주제에 한 줄(같은 차례가 SAML 메타데이터의 서명 인증서와 SPIFFE 번들에도 쓰인다).
+- `cs/security/23-deserialization-and-parser-attacks/2-summary.md` — SAML을 XML 진입점으로 드는 줄(해결하는 문제 · 장애 대처)의 끝에 한 줄(SAML에서는 파서 공격 말고 서명 포장도 본다).
+- `cs/security/15-access-control-models/2-summary.md` — 관련 주제에 한 줄(판정의 입력이 되는 신원이 어디서 오는가 · 제로 트러스트의 PDP/PEP).
+- `cs/reliability/50-sidecar-ambassador-and-service-mesh/2-summary.md` — `### 2. 서비스 메시`나 관련 주제에 한 줄(메시가 워크로드에 주는 신원의 꼴).
+- `cs/security/29-security-symptom-index/2-summary.md` — 역색인에 "SSO 로그인이 한꺼번에 서명 검증 실패" · "시작 1시간 뒤부터 401"을 이 글의 장애 2 · 4로 잇는 줄(표를 고치는 일이라 링크 한 줄보다 크다).
+
+### 확인하지 못한 것
+
+- SAML이 지금 얼마나 쓰이는지 · 어느 제품이 무엇을 지원하는지는 1차 출처로 확인하지 않아 글에 쓰지 않았다.
+- SAML V2.0의 정오표(errata)가 Profiles §4.1의 처리 규칙을 고쳤는지는 확인하지 않았다. 글의 절 번호와 MUST · SHOULD는 2005-03-15의 OS 판 기준이다.
+- 서명 포장의 변형 가운데 실험이 돌린 것은 하나(위조 어서션을 앞에 끼움)뿐이다. 엄격한 SP가 다른 변형을 전부 막는다고 볼 수 없고 글에도 그렇게 적었다.
+- ruby-saml 1.18.0 뒤의 판과 다른 SAML 라이브러리의 같은 종류 취약점은 찾아보지 않았다.
+- SPIRE가 X.509-SVID를 수명의 어느 시점에 바꾸는지는 문서에서 확인하지 않았다. 글에는 수명 60초의 인증서가 30초쯤마다 바뀌었다는 관찰만 적었다. JWT-SVID의 서명 알고리즘이 `ES384`로 나온 까닭(서버의 키 종류 기본값)도 문서에서 확인하지 않았다 — 출력만 실었다.
+- 쿠버네티스 문서는 `main` 가지의 원본을 읽었다. 어느 판부터 그 동작인지(바운드 토큰 볼륨이 기본이 된 판 · 옛 Secret 토큰의 정리가 시작된 판)는 글에 적지 않았다.
+- Google Cloud · AWS · GitHub의 문서는 2027-01-01에 받은 것이다. Google 문서의 "속성 조건"과 AWS의 기본 1시간 · 최소 900초 말고의 세부(역할 신뢰 정책의 문법 · IRSA의 구성)는 글에 쓰지 않았다. GitHub 문서는 2026-07-15 뒤에 만든 저장소의 `sub` 기본 형식이 바뀌었다고 적는데, 글과 단계 학습의 `repo:our-org/…` 예는 그 문서가 "previous format"이라 부르는 옛 형식이다.
+- SP 800-63C-4의 발행일은 문서 안의 참고 문헌 표기("2025")까지만 확인했다.
+- WIMSE 문서들은 Datatracker의 목록(이름 · 판 · 날짜 · 표준 단계 없음)과 `arch-09`를 받은 것까지다. 내용은 읽지 않았고 글에는 "인터넷 초안이고 RFC가 아니다"만 적었다. SPIFFE의 WIT-SVID 명세도 문서 유형의 이름만 적었다.
+- 장애 2(인증서 교체로 SSO 전면 실패) · 4(토큰을 한 번만 읽음) · 5(주체 조건 누락) · 6(SP 세션이 남음)은 명세와 문서의 동작에서 끌어낸 것이고 실제 사고의 출처는 없다. 장애 3은 MITRE ATT&CK의 기술 설명이 근거이고 개별 사건의 1차 보고서는 열지 못했다.
+- "(해석)"에 해당하는 것: 연합을 세 걸음으로 묶은 표, 요청받지 않은 응답을 14번의 `state` 없는 콜백에 견준 것, "로그아웃 규약이 없는 SP가 많다", 워크로드 자격 증명 셋의 견줌 표, X.509-SVID와 JWT-SVID의 맞바꿈 문장, "연합은 상대가 자기 이름에 대해 하는 말을 믿는 것"이라는 정리, 제로 트러스트의 원칙과 앞 절들을 잇는 문단, 적용 1의 순서는 출처의 문장이 아니라 쓴 쪽의 정리다.

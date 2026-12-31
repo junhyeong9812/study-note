@@ -707,7 +707,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 > 원리 → 암호 기초 → 인증·인가 → 웹/앱 공격 → 공급망·운영. **TLS/PKI 본문은 network/29~32에만** 둔다(단일 출처) — 여기선 암호 부품과 신뢰 모델까지.
 > 뼈대: OSTEP 53~57(Security 파트), K&R 8장, OWASP Top 10 2021·2025, Aumasson 『Serious Cryptography』 [?], RFC.
 
-**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 35 → 08 → 09 → (network/29~32) → 10 → 11 → 12 → 13 → 14 → 15 → 34 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 33 → 23 → 24 → 31 → 32 → 25 → 26 → 27 → 28 → 29 → 30
+**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 35 → 08 → 09 → (network/29~32) → 10 → 11 → 12 → 13 → 14 → 36 → 15 → 34 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 33 → 23 → 24 → 31 → 32 → 25 → 26 → 27 → 28 → 29 → 30
 
 ### 8.1 원리
 
@@ -742,6 +742,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 16-identifiers-and-enumeration | 순차 ID vs 랜덤·불투명 식별자 | 15, math/05-counting-and-birthday-bound | 순차 ID 열거로 대량 수집(Optus 2022 [?]); 짧은 랜덤 ID 충돌 | UUIDv4/v7, ULID | RFC 9562 | 권장 | `foundations/security/identity-and-ids.md` |
 | 17-refresh-token-rotation-and-revocation | access·refresh 수명 설계, refresh 회전과 재사용 탐지, 동시 갱신 경합, 전체 로그아웃·강제 만료, 브라우저 저장 위치와 BFF | 12-tokens-and-jwt, 11-sessions-and-cookie-security | 탭 여러 개가 동시에 refresh → 회전된 토큰 재사용으로 판정돼 **정상 사용자 전원 로그아웃**. 비밀번호 변경 후에도 기존 refresh 토큰 유효. 긴 수명 access 토큰 탈취 → 만료까지 무방비. localStorage 저장 → XSS 한 번에 탈취 | 토큰 패밀리(체인) 추적, 폐기 목록(TTL 해시) | RFC 9700 (OAuth 2.0 Security BCP, 2025) · RFC 6749 §6 · RFC 10017 "OAuth 2.0 for Browser-Based Applications"(BCP 212, 2026-08) | 필수 | 신규 (연결: `web-platform/06-browser-storage`) |
 | 34-property-level-authorization-and-mass-assignment | 필드 수준 인가와 대량 할당 — 객체는 볼 수 있어도 필드는 따로 판정한다, 과다 노출(직렬화기가 가진 것을 전부 내보냄)과 대량 할당(바인더가 이름이 맞는 것을 전부 채움), 차단 목록과 허용 목록, 요청 모델·응답 모델 나누기, 필드마다의 읽기·쓰기 규칙(읽는 자리: 15 뒤) | 15-access-control-models, software-design/43-data-across-boundaries | 프로필 수정 본문의 `role`로 일반 회원이 관리자가 됨; 화면에 없는 전화번호가 응답에 실려 나감; 엔티티에 더한 필드가 공개 응답에 나감; 차단 목록이 중첩 경로(`plan.tier`)를 놓침; 모르는 필드를 거절하자 옛 클라이언트가 400 | 필드를 키로 한 권한 표(해시 맵), 허용 집합과의 차집합, 속성 경로와 단순 패턴 매칭 | OWASP API Security Top 10 2023 API3 · 2019 API3 · API6 · Mass Assignment Cheat Sheet · CWE-915 · CWE-213 · Spring Framework "Model Design" · Jackson 3 옮겨 가기 안내 · JSON Schema Validation 9.4 · CVE-2022-22965 | 권장 | 신규 (연결: `software-design/43-data-across-boundaries`, `api-design/07-versioning-and-compatibility`) |
+| 36-federation-sso-and-workload-identity | 연합 · SSO · 워크로드 신원 — 신원을 확인한 곳과 쓰는 곳이 다를 때의 세 걸음(미리 맞추기·서명한 주장·받는 쪽의 검사), SAML 어서션과 서명 포장, SAML과 OIDC 견주기, SP 세션과 로그아웃, 서비스 계정 토큰과 워크로드 연합, SPIFFE(ID·SVID·Workload API·번들), 제로 트러스트(PDP·PEP)(읽는 자리: 14 뒤) | 14-oauth2-and-oidc, network/32-mtls-and-cert-operations | 서명은 유효한데 다른 어서션을 읽음 → 남의 계정으로 로그인; IdP 서명 인증서 교체 → SSO 전면 실패; 토큰 파일을 한 번만 읽음 → 1시간 뒤 401; 연합 조건에 주체가 빠짐 → 남의 작업이 역할을 받음; 계정을 막아도 SP 세션은 삶 | 신뢰 도메인 → 번들 맵, XML 서명의 ID 참조, 일회성 집합(TTL) | OASIS SAML 2.0 Profiles·Core · SPIFFE 명세 · NIST SP 800-207 · SP 800-63C-4 · RFC 7523 · RFC 8693 | 권장 | 신규 (연결: `network/32-mtls-and-cert-operations`, `ai-engineering/32-agent-sandboxing-permissions-and-identity`) |
 
 ### 8.4 웹·애플리케이션 공격
 
