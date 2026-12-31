@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §16에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 27 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 28 · 검수 완료 0
 
 > 브라우저라는 **실행 환경의 원리**(렌더링 파이프라인·이벤트 루프·출처 모델·저장소·캐시)에서 출발해 **성능 최적화**(로딩 순서·이미지·폰트·긴 태스크·가상화·재렌더·하이드레이션·성능 예산)와 **프론트엔드 설계**(컴포넌트·상태·Islands·마이크로 프론트엔드)까지 다룬다. 특정 프레임워크(React 등)는 원리의 예시로만 든다. DOM API 118파일 레퍼런스(`languages/web-api`)와 프레임워크 API 레퍼런스는 CS 밖(§19) — 여기서 실습 근거로 링크한다. SOP/CORS 본문은 security/21, HTTP 캐시 본문은 network/34, 전송 압축은 network/39.
 > 뼈대: WHATWG HTML 표준(Event loops 절·Rendering 절), WHATWG Fetch, web.dev "Rendering performance"·Core Web Vitals·learn/performance, W3C Service Workers, patterns.dev.
@@ -22,6 +22,7 @@
 | 10 | `rendering-strategies` | CSR·SSR·SSG·스트리밍·하이드레이션 | 권장 | 초안(Claude) | [10-rendering-strategies](10-rendering-strategies/) |
 | 11 | `accessibility-basics` | 시맨틱 마크업·접근성 트리·키보드·ARIA | 권장 | 초안(Claude) | [11-accessibility-basics](11-accessibility-basics/) |
 | 12 | `internationalization-and-localization` | 로캘 협상(`Accept-Language`·BCP 47), 메시지 카탈로그, 복수형 규칙, 숫자·통화·날짜 서식, RTL, 이름·주소 가정 | 권장 | 초안(Claude) | [12-internationalization-and-localization](12-internationalization-and-localization/) |
+| 28 | `client-side-routing-and-navigation` | 문서를 바꾸지 않는 화면 전환 — History API(`pushState`·`replaceState`·`popstate`), 라우터가 하는 일(가로채기·라우트 찾기·그리기), 서버 폴백, 스크롤 복원(`scrollRestoration`), 포커스와 알림, 라우트 단위 코드 분할, bfcache와 SPA, Navigation API(읽는 자리: 10 뒤) | 권장 | 초안(Claude) | [28-client-side-routing-and-navigation](28-client-side-routing-and-navigation/) |
 
 ## 16.2 성능 (2026-09-28 추가 — 측정은 08, 처방은 13~20)
 

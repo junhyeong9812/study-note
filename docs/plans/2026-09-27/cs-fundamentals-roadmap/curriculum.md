@@ -1379,7 +1379,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 > 브라우저라는 **실행 환경의 원리**(렌더링 파이프라인·이벤트 루프·출처 모델·저장소·캐시)에서 출발해 **성능 최적화**(로딩 순서·이미지·폰트·긴 태스크·가상화·재렌더·하이드레이션·성능 예산)와 **프론트엔드 설계**(컴포넌트·상태·Islands·마이크로 프론트엔드)까지 다룬다. 특정 프레임워크(React 등)는 원리의 예시로만 든다. DOM API 118파일 레퍼런스(`languages/web-api`)와 프레임워크 API 레퍼런스는 CS 밖(§19) — 여기서 실습 근거로 링크한다. SOP/CORS 본문은 security/21, HTTP 캐시 본문은 network/34, 전송 압축은 network/39.
 > 뼈대: WHATWG HTML 표준(Event loops 절·Rendering 절), WHATWG Fetch, web.dev "Rendering performance"·Core Web Vitals·learn/performance, W3C Service Workers, patterns.dev.
 
-**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → (25 · 26 · 27 권장) → 23 → 24
+**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 28 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → (25 · 26 · 27 권장) → 23 → 24
 
 ### 16.1 원리
 
@@ -1396,6 +1396,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 10-rendering-strategies | CSR·SSR·SSG·스트리밍·하이드레이션 | 02, 09 | 서버/클라이언트 렌더 결과 불일치 → hydration mismatch 경고·깜빡임; SSR에서 사용자별 데이터 캐시 → 교차 노출 | — | web.dev "Rendering on the Web" | 권장 | 신규 |
 | 11-accessibility-basics | 시맨틱 마크업·접근성 트리·키보드·ARIA | 04 | div 버튼 → 키보드·스크린리더 사용 불가; 잘못된 ARIA가 없는 것보다 나쁨 | 접근성 트리 | WCAG 2.2 · WAI-ARIA 1.2 | 권장 | 신규 |
 | 12-internationalization-and-localization | 로캘 협상(`Accept-Language`·BCP 47), 메시지 카탈로그, 복수형 규칙, 숫자·통화·날짜 서식, RTL, 이름·주소 가정 | 05-fetch-from-browser, architecture/04-character-encoding-unicode, network/33-http-semantics | 문자열 이어 붙이기로 번역 → 어순이 다른 언어에서 문장 붕괴. "1 items"류 복수형 오류. 서버 로캘 기본값으로 `1,234.5`와 `1.234,5`가 뒤바뀌어 금액 파싱 오류. 이름을 성·이름 2칸으로 강제 → 가입 불가 | CLDR 복수형 규칙(술어 평가), 로캘 폴백 체인 | Unicode CLDR https://cldr.unicode.org/ · ICU MessageFormat 문서 · RFC 5646 (BCP 47) · McKenzie "Falsehoods Programmers Believe About Names" 2010 | 권장 | 신규 |
+| 28-client-side-routing-and-navigation | 문서를 바꾸지 않는 화면 전환 — History API(`pushState`·`replaceState`·`popstate`), 라우터가 하는 일(가로채기·라우트 찾기·그리기), 서버 폴백, 스크롤 복원(`scrollRestoration`), 포커스와 알림, 라우트 단위 코드 분할, bfcache와 SPA, Navigation API(읽는 자리: 10 뒤) | 04-dom-and-event-model, 09-js-modules-and-bundling | 새로 고침·공유한 링크가 404(서버 폴백 없음). 뒤로 왔더니 목록이 맨 위. 전환 뒤 포커스가 `body`. 배포 뒤 주소만 바뀌고 화면은 그대로(`Failed to fetch dynamically imported module`). 리다이렉트를 `pushState`로 → 뒤로 가기가 먹지 않음 | 세션 히스토리(줄 + 현재 위치), 경로 조각 매칭(트라이), 항목 키 → 스크롤 위치(해시맵) | WHATWG HTML 표준 "Navigation and session history" · MDN History API · MDN Navigation API · web.dev "Back/forward cache" · Vue Router "Different History modes" | 권장 | 신규 (연결: `languages/web-api/24-document-lifecycle-events`) |
 
 ### 16.2 성능 (2026-09-28 추가 — 측정은 08, 처방은 13~20)
 
