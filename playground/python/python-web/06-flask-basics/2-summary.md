@@ -76,8 +76,8 @@ def user_profile(user_id): ...      ──▶   /user/42   → 변환기 int 통
 - 경로 속 `<name>` 은 URL 변수이고, 그 자리의 글자가 같은 이름의 함수 인자로 들어간다.
 - `<int:user_id>` 처럼 변환기를 붙이면 그 자리가 정수일 때만 규칙이 맞고, 인자는 `int` 로 바뀌어 들어온다.
 - 변환기는 `int` · `float` · `path` · `uuid` · `string`(기본)이 있다.
-- 변환에 실패한 경로는 그 규칙과 맞지 않으므로, 다른 규칙도 없으면 404 가 된다.
-- `methods` 를 주지 않으면 GET 만 받는다.
+- 변환에 실패한 경로는 그 규칙과 맞지 않으므로, 다른 규칙도 없으면 404 가 된다. `int` 는 양의 정수만 받아서 `/user/-1` 도 맞지 않는다.
+- `methods` 를 주지 않으면 GET 만 받는다(`HEAD` 와 `OPTIONS` 는 Flask 가 스스로 더한다). 받지 않는 메서드로 오면 405 다.
 - 한 함수가 GET 과 POST 를 함께 받으면 함수 안에서 `request.method` 로 갈라 처리한다.
 
 > **엔드포인트** — 라우트 하나에 붙는 이름. 따로 주지 않으면 뷰 함수의 이름이 된다.\
@@ -125,7 +125,7 @@ return redirect(url_for('posts'))                  → "posts 엔드포인트 �
 - `make_response` 는 응답 객체를 먼저 만들어 헤더 · 상태 코드를 고친 뒤 돌려주게 한다.
 - `/download` 는 `Content-Type: text/csv` 와 `Content-Disposition: attachment; filename=data.csv` 를 달아 브라우저가 파일로 내려받게 유도한다.
 - `redirect` 는 다른 주소로 다시 가라는 응답이고, `url_for(엔드포인트)` 는 엔드포인트 이름으로 그 주소를 만든다.
-- POST 처리 뒤 `redirect(url_for('posts'))` 로 GET 페이지로 돌려보내면, 사용자가 새로고침해도 POST 가 다시 보내지지 않는다(원본에 근거 없음 — 추론).
+- POST 처리 뒤 `redirect(url_for('posts'))` 로 GET 페이지로 돌려보내면, 사용자가 새로고침해도 POST 가 다시 보내지지 않는다 — 브라우저의 마지막 요청이 GET 이 되기 때문이다.
 
 > **Jinja2** — Flask 가 쓰는 템플릿 엔진. HTML 안의 자리에 파이썬 값을 채운다.\
 > 예: `render_template('posts.html', page=page)` 면 템플릿 안에서 `page` 를 쓸 수 있다.
@@ -192,13 +192,14 @@ GET /dashboard
 
 - 데코레이터는 아래에서 위로 적용된다.
 - 그래서 `login_required` 가 먼저 `dashboard` 를 감싸고, `route` 는 **감싼 함수**를 경로에 등록한다.
-- 순서를 뒤집으면 `route` 가 감싸기 전의 `dashboard` 를 등록하므로 로그인 검사가 빠진다(원본에 근거 없음 — 추론).
+- 순서를 뒤집으면 `route` 가 감싸기 전의 `dashboard` 를 등록하므로 로그인 검사가 빠진다 — 돌려 보면 로그인하지 않은 요청이 200 으로 화면을 받는다.
 - `@wraps(f)` 는 감싼 함수가 원본의 `__name__` 등 메타데이터를 이어받게 한다.
 - 엔드포인트 이름은 함수 이름에서 오므로, `@wraps` 가 없으면 감싼 함수가 모두 `decorated_function` 이라는 같은 이름이 되어 라우팅에 문제가 생긴다(원본 주석: 「Flask 라우팅에 필요」).
+  감싼 뷰가 하나뿐이면 `decorated_function` 이라는 엔드포인트로 조용히 등록되고, 둘째를 등록하는 순간 `AssertionError: View function mapping is overwriting an existing endpoint function: decorated_function` 으로 파일을 불러오다 멈춘다.
 - `url_for('login', next=request.url)` 의 `next` 는 로그인 뒤 원래 페이지로 돌아오기 위한 값이다.
 - `session` 은 클라이언트 쪽 쿠키에 담기는 세션이고, `secret_key` 로 **서명**된다.
 - 서명은 내용을 숨기는 것이 아니라, 키를 모르는 사람이 내용을 고치면 들통나게 하는 장치다.
-- 그래서 `secret_key` 가 새면 누구나 `user_id` 를 넣은 가짜 세션을 만들 수 있다(원본에 근거 없음 — 추론).
+- 그래서 `secret_key` 가 새면 누구나 `user_id` 를 넣은 가짜 세션을 만들 수 있다. 내용이 숨겨지지 않는다는 것도 눈으로 볼 수 있다 — `user_id` 가 1 인 세션 쿠키의 첫 토막 `eyJ1c2VyX2lkIjoxfQ` 는 `{"user_id":1}` 을 base64 로 적은 것이다.
 - `flash(메시지, 분류)` 는 다음 요청까지만 남는 일회성 메시지이고, 세션을 쓰므로 `secret_key` 가 필요하다.
 
 > **데코레이터** — 함수를 받아 다른 함수로 바꿔 돌려주는 함수. `@이름` 으로 붙인다.\
@@ -242,8 +243,8 @@ print(...)                                 → app.run 이 끝나야 닿는다
 ```
 
 - `from_object(클래스)` 는 클래스의 대문자 속성(상속받은 것 포함)을 설정으로 읽는다.
-- `app.secret_key` 는 `app.config['SECRET_KEY']` 와 같은 자리를 가리킨다(Flask 의 설계 — 확인 필요).
-- 그래서 나중에 `from_object(Config)` 가 실행되면 앞서 넣은 `secret_key` 는 `'dev-secret'` 으로 덮인다(원본에 근거 없음 — 추론).
+- `app.secret_key` 는 `app.config['SECRET_KEY']` 와 같은 자리를 가리킨다(Flask 소스가 `secret_key = ConfigAttribute("SECRET_KEY")` 로 정의한다).
+- 그래서 나중에 `from_object(Config)` 가 실행되면 앞서 넣은 `secret_key` 는 `'dev-secret'` 으로 덮인다.
 - 설정을 클래스로 두고 `ProductionConfig(Config)` 처럼 상속하면 환경별로 다른 값만 바꿀 수 있다.
 - 다만 원본은 `Config` 만 로드하므로 `ProductionConfig` 의 값은 쓰이지 않는다.
 - `app.run(debug=True)` 는 자동 리로드와 디버거를 켜고, `host='0.0.0.0'` 은 외부 접근을 허용한다.
@@ -290,15 +291,16 @@ DB 연결 · 폼 검증 같은 것은 기본으로 없다.
 
 `redirect('/posts')` 처럼 주소를 박아 두면 경로를 바꿀 때 모든 곳을 고쳐야 한다.
 `url_for('posts')` 는 엔드포인트 이름으로 주소를 만들어서, 경로가 바뀌어도 코드는 그대로다.
-`url_for('login', next=...)` 처럼 경로 변수에 없는 인자는 쿼리스트링으로 붙는다(원본에 근거 없음 — 추론).
+`url_for('login', next=...)` 처럼 경로 변수에 없는 인자는 쿼리스트링으로 붙는다 — `url_for('posts', page=2)` 는 `/posts?page=2` 다.
 
 ### 3. 없는 엔드포인트 · 없는 함수는 요청 때 터진다
 
 원본에는 `login` 이라는 엔드포인트가 없다.
-그래서 로그인하지 않고 `/dashboard` 에 가면 `url_for('login', ...)` 이 주소를 만들지 못해 에러가 난다.
+그래서 로그인하지 않고 `/dashboard` 에 가면 `url_for('login', ...)` 이 주소를 만들지 못해 `BuildError`(`Could not build url for endpoint 'login'`)가 난다.
 `find_item` 도 원본 어디에도 정의되지 않았다.
 `/item/1` 에 요청하면 `NameError` 가 나고, 잡히지 않은 예외라 500 으로 이어진다.
 둘 다 파일을 불러올 때는 멀쩡하고, 그 경로에 요청이 왔을 때에야 드러난다.
+돌려 보면 두 요청 모두 500 핸들러가 받아 `{"error": "서버 오류"}` 와 상태 500 으로 끝난다.
 
 ### 4. `g` 는 요청 하나 동안만 산다
 
@@ -321,17 +323,18 @@ DB 연결 · 폼 검증 같은 것은 기본으로 없다.
 
 `render_template('index.html', ...)` 은 `templates/` 폴더의 파일을 찾는다.
 원본에는 템플릿 파일이 없으므로 `/` · `/posts` (GET) · `/dashboard` · `/blog/...` 와 404 핸들러는 템플릿을 만들어 두어야 동작한다.
+404 핸들러의 템플릿이 없으면 모든 404 가 500 으로 바뀐다 — 핸들러 안에서 `TemplateNotFound` 가 나기 때문이다. 템플릿 없이 돌려 보면 `/user/abc` 와 없는 주소가 404 가 아니라 JSON 500 을 받는다.
 
 ### 8. `request.get_json()` 이 dict 를 준다고 믿지 않는다
 
 `api_data` 는 `data.get('name', ...)` 을 바로 부른다.
-본문이 JSON 이 아니면 `get_json()` 이 dict 를 주지 않으므로 이 줄에서 깨질 수 있다(어떻게 깨지는지는 Flask 버전마다 다르다 — 확인 필요).
+Flask 3.1.3(Werkzeug 3.1.9)에서 돌려 보면 깨지는 자리가 셋으로 갈린다. `Content-Type` 이 `application/json` 이 아니면 `get_json()` 이 415 로 끝내고, JSON 꼴이 깨졌으면 400 으로 끝낸다 — 둘 다 `data.get` 에 닿지 않는다. 본문이 `[1, 2]` 나 `null` 처럼 dict 가 아닌 JSON 이면 `data.get` 에서 `AttributeError` 가 나 500 이다.
 
 ### 9. 원본 주석의 주장: 「Flask 는 Django 와 달리 동기 처리」
 
 원본의 주장 → 「Flask: WSGI 앱 클래스 (Django와 달리 동기 처리, ASGI는 Quart 등 별도 프레임워크)」.
-왜 의심스러운가 → 이 문장은 Django 는 동기가 아니라는 뜻으로 읽히는데, Django 도 WSGI 로 동기 처리를 하며 ASGI 도 지원한다(확인 필요).
-또 Flask 도 2.0 이후 `async def` 뷰를 받는다고 알려져 있다(확인 필요).
+왜 의심스러운가 → 이 문장은 Django 는 동기가 아니라는 뜻으로 읽히는데, Django 도 WSGI 로 동기 처리를 하며 ASGI 는 3.0 부터, `async def` 뷰는 3.1 부터 지원한다.
+또 Flask 도 2.0.0 부터 `async def` 뷰를 받는다(바뀐 내용 기록: 「Support async views, error handlers, before and after request …」).
 「Flask 는 WSGI 앱이다」까지만 믿고, Django 와의 비교는 따로 확인한다.
 
 ## 구현 세부사항 대 언어 보장
@@ -343,10 +346,11 @@ DB 연결 · 폼 검증 같은 것은 기본으로 없다.
 | `@wraps` 가 `__name__` 등을 복사한다 | 파이썬 표준 라이브러리(`functools`) |
 | 엔드포인트 이름은 기본으로 함수 이름이다 | Flask |
 | 변환기 종류(`int` · `float` · `path` · `uuid` · `string`) · `methods` 기본값 GET | Flask (경로 매칭은 Flask 가 쓰는 Werkzeug) |
-| `session` 이 서명된 쿠키에 담긴다 | Flask 의 기본 세션 구현 (바꿔 끼울 수 있다 — 확인 필요) |
-| `app.secret_key` 와 `config['SECRET_KEY']` 가 같은 자리다 | Flask (확인 필요) |
-| `get_json()` 이 JSON 이 아닌 본문을 만났을 때의 동작 | Flask · Werkzeug 의 버전별 동작 (확인 필요) |
-| Flask 는 동기 · Django 와 다르다 | 원본의 주장 — 근거 의심 (확인 필요) |
+| `session` 이 서명된 쿠키에 담긴다 | Flask 의 기본 세션 구현 (`app.session_interface` 로 바꿔 끼울 수 있다) |
+| `g` 가 요청 하나 동안만 산다 | Flask — 문서로는 `g` 가 애플리케이션 컨텍스트에 속한다. 요청을 받을 때 그 컨텍스트가 요청 컨텍스트와 함께 만들어지고 끝날 때 함께 버려져서 결과가 같다 |
+| `app.secret_key` 와 `config['SECRET_KEY']` 가 같은 자리다 | Flask (`ConfigAttribute`) |
+| `get_json()` 이 JSON 이 아닌 본문을 만났을 때의 동작 | Werkzeug 의 버전별 동작 — 2.1.0 부터 400, 2.3.0 부터 415 |
+| Flask 는 동기 · Django 와 다르다 | 원본의 주장 — 맞지 않는다. 둘 다 WSGI 로 동기 처리를 하고 둘 다 `async def` 뷰를 받는다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -406,10 +410,10 @@ DB 연결 · 폼 검증 같은 것은 기본으로 없다.
 
 ## 더 들어가면
 
-- Blueprint 안의 엔드포인트 이름에는 Blueprint 이름이 앞에 붙는다 — `url_for('blog.blog_detail', post_id=7)` 꼴로 부른다(확인 필요).
-- `debug=True` 의 디버거는 브라우저에서 파이썬 코드를 실행할 수 있게 하므로, `host='0.0.0.0'` 과 함께 바깥에 열면 위험하다고 알려져 있다(확인 필요).
-- 디버그 모드에서는 잡히지 않은 예외가 500 핸들러 대신 디버거 화면으로 갈 수 있다(확인 필요).
-- `app.run` 은 개발용 서버이고, 운영에서는 별도의 WSGI 서버(gunicorn 등)로 띄우는 것이 보통이다(확인 필요).
-- 요즘은 `python 파일.py` 대신 `flask --app 파일 run` 으로 띄우는 방식도 쓴다 — 이때는 `__name__` 이 `'__main__'` 이 아니다(확인 필요).
-- 디버그 모드의 자동 리로드는 모듈을 한 번 더 불러올 수 있어서, 모듈 최상위의 `print` 가 두 번 찍힐 수 있다(확인 필요).
-- 최신 Werkzeug 에서는 JSON 이 아닌 본문에 `get_json()` 을 부르면 415 에러가 난다고 알려져 있다(확인 필요).
+- Blueprint 안의 엔드포인트 이름에는 Blueprint 이름이 앞에 붙는다 — `url_for('blog.blog_detail', post_id=7)` 꼴로 부른다(`/blog/7`). 앞을 떼고 `url_for('blog_detail', …)` 로 부르면 `BuildError` 다.
+- `debug=True` 의 디버거는 브라우저에서 파이썬 코드를 실행할 수 있게 하므로, `host='0.0.0.0'` 과 함께 바깥에 열면 위험하다. Flask 문서도 디버거가 PIN 으로 막혀 있어도 큰 보안 위험이라며 운영 환경에서 개발 서버나 디버거를 돌리지 말라고 적는다.
+- 디버그 모드에서는 잡히지 않은 예외가 500 핸들러로 가지 않고 디버거 화면으로 간다. 원본은 `debug=True` 로 띄우므로, 직접 실행했을 때 `/item/1` 은 「어디서 틀리나 3」의 JSON 500 이 아니라 디버거 화면을 받는다.
+- `app.run` 은 개발용 서버이고, 운영에서는 별도의 WSGI 서버(gunicorn 등)로 띄운다. 서버를 띄우면 스스로 `This is a development server. Do not use it in a production deployment.` 라고 경고한다.
+- 요즘은 `python 파일.py` 대신 `flask --app 파일 run` 으로 띄우는 방식도 쓴다 — 이때는 `__name__` 이 `'__main__'` 이 아니라 모듈 이름이다. 그래서 `app.run` 줄은 건너뛰고 맨 끝의 `print` 줄들이 서버가 뜨기 전에 찍힌다.
+- 디버그 모드의 자동 리로드는 모듈을 한 번 더 불러올 수 있어서, 모듈 최상위의 `print` 가 두 번 찍힌다(돌려 보면 「Restarting with stat」 앞뒤로 한 번씩).
+- Werkzeug 2.3.0 부터는 `Content-Type` 이 `application/json` 이 아닌 요청에 `get_json()` 을 부르면 415 에러가 난다(2.1.0 ~ 2.2 에서는 400 이었다). `get_json(silent=True)` 는 에러 대신 `None` 을 준다.
