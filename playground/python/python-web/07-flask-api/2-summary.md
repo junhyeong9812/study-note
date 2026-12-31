@@ -103,7 +103,7 @@ api.add_resource(PostResource, '/api/posts/<int:post_id>')
 - `required=True` 는 그 필드가 빠지면 검증 실패다.
 - `validate=validate.Length(min=…, max=…)` 는 길이 규칙, `fields.Email` 은 이메일 꼴 검사다.
 - `@validates('username')` 메서드는 그 필드에 규칙을 더 건다 — 여기서는 DB 를 조회해 같은 사용자명이 있으면 `ValidationError` 를 낸다.
-  이 메서드의 꼴 `(self, value)` 는 marshmallow 3 의 것이다. 4.0.0 부터는 `data_key` 라는 키워드 인자가 함께 넘어와, 원본 그대로는 가입 요청마다 `TypeError` 로 500 이 된다(「더 들어가면」).
+  이 메서드의 꼴 `(self, value)` 는 marshmallow 3 의 것이다. 4.0.0 부터는 `data_key` 라는 키워드 인자가 함께 넘어와, 원본 그대로는 `username` 이 길이 규칙을 통과한 가입 요청마다 `TypeError` 로 500 이 된다(「더 들어가면」).
 - `fields.Method('get_author_name')` 은 dump 할 때 그 메서드를 불러 값을 계산한다 — 글 객체의 `author.username` 을 넣고, 작성자가 없으면 `None` 이다.
 - `PostSchema(many=True)` 는 리스트 전체를 dump 하는 인스턴스다(`posts_schema`).
 
@@ -317,7 +317,7 @@ refresh 토큰을 오래 살려 두는 대신 그것으로는 글을 쓸 수 없
 `username` 은 `@validates` 로 DB 를 먼저 조회하므로 중복이면 400 과 오류 메시지가 나간다.
 `email` 도 모델에 `unique=True` 가 있지만 스키마에는 중복 검사가 없다.
 그래서 같은 이메일로 가입하면 검증은 통과하고, `db.session.commit()` 에서 DB 의 유일 제약에 걸려 예외가 난다.
-코드가 그 예외(`IntegrityError`)를 잡지 않으므로 400 이 아닌 서버 오류(500)가 된다 — 돌려 보면 응답은 `{"message": "Internal Server Error"}` 다.
+코드가 그 예외(`IntegrityError`)를 잡지 않으므로 400 이 아닌 서버 오류(500)가 된다 — `debug` 를 끄고 돌려 보면 응답은 `{"message": "Internal Server Error"}` 이고, 원본처럼 `debug=True` 면 상태는 같은 500 이지만 본문이 디버거 화면이다.
 
 ### 7. 비밀 키를 코드에 박아 둔다
 

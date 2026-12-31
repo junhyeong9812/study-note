@@ -317,7 +317,7 @@ urlpatterns = [
 
 ### 7. 클래스 속성에 `reverse` 쓰기
 `success_url = reverse('post-list')` 처럼 즉시 계산하면 URLconf 가 준비되기 전에 계산될 수 있다.
-이 글처럼 URLconf 가 뷰 모듈을 불러오는 구조에서는 서로를 기다리는 꼴이 되어, `ImproperlyConfigured`(「… does not appear to have any patterns in it … probably caused by a circular import」)로 서버가 뜨지 못한다.
+이 글처럼 URLconf 가 뷰 모듈을 불러오는 구조에서는 서로를 기다리는 꼴이 되어, `ImproperlyConfigured`(「… does not appear to have any patterns in it … probably caused by a circular import」)가 난다. `runserver` 와 `manage.py check` 는 시작 때의 점검에서 여기에 걸려 멈추고, 그 점검이 없는 WSGI 서버로 띄우면 앱은 올라오지만 요청이 500 으로 끝난다.
 클래스 속성에는 `reverse_lazy` 를 쓴다.
 
 ### 8. POST 뒤 바로 HTML 을 그리기

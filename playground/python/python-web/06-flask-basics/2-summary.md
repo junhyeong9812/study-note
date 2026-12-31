@@ -76,7 +76,7 @@ def user_profile(user_id): ...      ──▶   /user/42   → 변환기 int 통
 - 경로 속 `<name>` 은 URL 변수이고, 그 자리의 글자가 같은 이름의 함수 인자로 들어간다.
 - `<int:user_id>` 처럼 변환기를 붙이면 그 자리가 정수일 때만 규칙이 맞고, 인자는 `int` 로 바뀌어 들어온다.
 - 변환기는 `int` · `float` · `path` · `uuid` · `string`(기본)이 있다.
-- 변환에 실패한 경로는 그 규칙과 맞지 않으므로, 다른 규칙도 없으면 404 가 된다. `int` 는 양의 정수만 받아서 `/user/-1` 도 맞지 않는다.
+- 변환에 실패한 경로는 그 규칙과 맞지 않으므로, 다른 규칙도 없으면 404 가 된다. `int` 는 부호 없이 숫자로만 적은 정수를 받아서 `/user/0` 은 맞고 `/user/-1` 은 맞지 않는다.
 - `methods` 를 주지 않으면 GET 만 받는다(`HEAD` 와 `OPTIONS` 는 Flask 가 스스로 더한다). 받지 않는 메서드로 오면 405 다.
 - 한 함수가 GET 과 POST 를 함께 받으면 함수 안에서 `request.method` 로 갈라 처리한다.
 
@@ -328,7 +328,7 @@ DB 연결 · 폼 검증 같은 것은 기본으로 없다.
 ### 8. `request.get_json()` 이 dict 를 준다고 믿지 않는다
 
 `api_data` 는 `data.get('name', ...)` 을 바로 부른다.
-Flask 3.1.3(Werkzeug 3.1.9)에서 돌려 보면 깨지는 자리가 셋으로 갈린다. `Content-Type` 이 `application/json` 이 아니면 `get_json()` 이 415 로 끝내고, JSON 꼴이 깨졌으면 400 으로 끝낸다 — 둘 다 `data.get` 에 닿지 않는다. 본문이 `[1, 2]` 나 `null` 처럼 dict 가 아닌 JSON 이면 `data.get` 에서 `AttributeError` 가 나 500 이다.
+Flask 3.1.3(Werkzeug 3.1.9)에서 돌려 보면 깨지는 자리가 셋으로 갈린다. `Content-Type` 이 `application/json`(이나 `application/…+json`)이 아니면 `get_json()` 이 415 로 끝내고, JSON 꼴이 깨졌으면 400 으로 끝낸다 — 둘 다 `data.get` 에 닿지 않는다. 본문이 `[1, 2]` 나 `null` 처럼 dict 가 아닌 JSON 이면 `data.get` 에서 `AttributeError` 가 나 500 이다.
 
 ### 9. 원본 주석의 주장: 「Flask 는 Django 와 달리 동기 처리」
 
@@ -415,5 +415,5 @@ Flask 3.1.3(Werkzeug 3.1.9)에서 돌려 보면 깨지는 자리가 셋으로 �
 - 디버그 모드에서는 잡히지 않은 예외가 500 핸들러로 가지 않고 디버거 화면으로 간다. 원본은 `debug=True` 로 띄우므로, 직접 실행했을 때 `/item/1` 은 「어디서 틀리나 3」의 JSON 500 이 아니라 디버거 화면을 받는다.
 - `app.run` 은 개발용 서버이고, 운영에서는 별도의 WSGI 서버(gunicorn 등)로 띄운다. 서버를 띄우면 스스로 `This is a development server. Do not use it in a production deployment.` 라고 경고한다.
 - 요즘은 `python 파일.py` 대신 `flask --app 파일 run` 으로 띄우는 방식도 쓴다 — 이때는 `__name__` 이 `'__main__'` 이 아니라 모듈 이름이다. 그래서 `app.run` 줄은 건너뛰고 맨 끝의 `print` 줄들이 서버가 뜨기 전에 찍힌다.
-- 디버그 모드의 자동 리로드는 모듈을 한 번 더 불러올 수 있어서, 모듈 최상위의 `print` 가 두 번 찍힌다(돌려 보면 「Restarting with stat」 앞뒤로 한 번씩).
+- 디버그 모드의 자동 리로드는 프로세스를 하나 더 띄워 모듈을 다시 불러오므로, 모듈 최상위의 `print` 가 두 번 찍힌다(`flask --app 파일 run --debug` 로 돌려 보면 「Restarting with stat」 앞뒤로 한 번씩). 원본처럼 직접 실행하면 두 번 찍히는 것은 `app.run` 보다 앞에 있는 줄뿐이다 — 맨 끝의 `print` 줄들은 두 프로세스 모두 닿지 못한다.
 - Werkzeug 2.3.0 부터는 `Content-Type` 이 `application/json` 이 아닌 요청에 `get_json()` 을 부르면 415 에러가 난다(2.1.0 ~ 2.2 에서는 400 이었다). `get_json(silent=True)` 는 에러 대신 `None` 을 준다.

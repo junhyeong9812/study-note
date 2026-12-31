@@ -291,8 +291,8 @@ class SignupForm(forms.Form):
 
 검사만 하고 `return` 을 빠뜨리면 함수는 `None` 을 돌려주고, 그 칸의 `cleaned_data` 가 `None` 이 된다.
 오류는 나지 않으니 뷰에서 값이 사라진 뒤에야 알아챈다.
-`clean()` 은 사정이 다르다 — 아무것도 돌려주지 않으면 Django 는 있던 `cleaned_data` 를 그대로 둔다. 값이 사라지는 것은 `clean_<필드명>()` 쪽이다.
 원본 주석이 「반드시 return해야 cleaned_data에 반영됨」이라고 못 박는 까닭이다.
+`clean()` 은 사정이 다르다 — 아무것도 돌려주지 않으면 Django 는 있던 `cleaned_data` 를 그대로 둔다. 값이 사라지는 것은 `clean_<필드명>()` 쪽이다.
 
 ### 2. `clean()` 에서 대괄호로 꺼낸다
 

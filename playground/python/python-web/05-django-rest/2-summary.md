@@ -96,7 +96,7 @@ dict → JSON                         validated_data → save() → create()/upd
 - `write_only` 필드는 입력에만 쓰이고 응답에는 나오지 않는다.
 - `source` 는 시리얼라이저 필드 이름과 모델 속성 이름을 다르게 이어 준다.
 - `Meta.read_only_fields` 에 적은 `view_count` · `created_at` · `updated_at` 은 응답에만 나오고 입력하면 무시된다.
-- `source` 가 따라가는 길의 중간이 `None` 이면 오류가 나지 않고 그 키가 응답에서 통째로 빠진다 — 돌려 보면 카테고리가 없는 글의 응답에는 `category_name` 이 `null` 로도 없다.
+- `category_name` 처럼 `read_only` 이고 `default` 도 `allow_null` 도 주지 않은 필드는, `source` 가 따라가는 길의 중간이 `None` 이면 오류 없이 그 키가 응답에서 통째로 빠진다 — 돌려 보면 카테고리가 없는 글의 응답에는 `category_name` 이 `null` 로도 없다. `allow_null=True` 를 주면 `null` 로 나온다.
 
 `tags` 와 `tag_ids` 는 같은 모델 필드 `tags` 를 가리키지만 방향이 다르다.
 응답에서는 태그 이름까지 보여 주는 중첩 객체가 편하고, 입력에서는 PK 숫자 목록이 편하기 때문이다.
@@ -439,5 +439,5 @@ Django 앱의 `models.py` 에 이 모델과 관계가 있어야 이 코드가 �
 - 인증에 실패했을 때 401 과 403 중 무엇이 오는지는 첫 번째 인증 클래스가 `WWW-Authenticate` 헤더를 주는지에 따라 갈린다. 이 글의 설정은 `SessionAuthentication` 이 첫째라 비로그인 POST 가 403 을 받고, `TokenAuthentication` 을 앞에 두면 401 과 `WWW-Authenticate: Token` 을 받는다.
 - `CursorPagination` 은 정렬 필드를 기준으로 커서를 넘겨, 데이터가 계속 추가되는 목록에서도 같은 항목을 두 번 보지 않게 한다. 정렬 필드는 만든 뒤 바뀌지 않고 거의 겹치지 않는 값(만든 시각 같은)이어야 한다.
 - 쓰로틀 횟수는 Django 캐시에 기록된다. 기본 캐시(`LocMemCache`)는 프로세스마다 따로라서, 서버 프로세스가 여럿이면 공유 캐시를 써야 제한이 정확하다. 한도를 넘은 요청은 429 와 `Retry-After` 헤더를 받는다.
-- [django-models](../01-django-models/2-summary.md) 의 `Post` 처럼 `slug` 에 `unique_for_date='published_at'` 이 걸려 있으면 `ModelSerializer` 가 그 검사(`UniqueForDateValidator`)를 스스로 단다. DRF 3.18.3 에서 돌려 보면 `published_at` 이 빈 글을 만들거나 고치는 요청이 400 이 아니라 500(`'NoneType' object has no attribute 'day'`)으로 끝난다 — 그 모델의 초안은 이 시리얼라이저 그대로는 다루지 못한다.
+- [django-models](../01-django-models/2-summary.md) 의 `Post` 처럼 `slug` 에 `unique_for_date='published_at'` 이 걸려 있으면 `ModelSerializer` 가 그 검사(`UniqueForDateValidator`)를 스스로 단다. DRF 3.18.3 에서 돌려 보면 `published_at` 이 빈 글을 만들거나 고치는 요청이 400 이 아니라 500(`'NoneType' object has no attribute 'day'`)으로 끝난다 — 게시 시각이 빈 초안은 이 시리얼라이저 그대로는 만들지도 고치지도 못한다.
 - 생성 요청에서 `slug` 와 `tag_ids` 도 필수다(태그가 없으면 `"tag_ids": []`). `tag_ids` 를 빼도 되게 하려면 `required=False` 를 준다.
