@@ -68,3 +68,72 @@ PATCH 요청의 본문이 무엇을 뜻하는가(RFC 5789가 정한 것과 정�
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 약 95개(RFC 일곱 · AIP 여덟 · `field_mask.proto` 주석 · Google Cloud · JSON:API · Kubernetes · Microsoft Graph · Elasticsearch 문서의 서술과 날짜 · 실험 출력)를 출처를 새로 받아 대조했다. 실험 E1 ~ E6과 질문 3 · 4 · 6의 입력을 다시 돌려 출력이 같았다. 고친 것 열하나: ① 재시도를 막는 `test`로 "줄 수나 마지막 줄의 값"을 든 정답 10 — 마지막 줄을 보는 `test`는 두 번째 요청에서도 통과해 줄이 둘이 됐다(돌려 확인). 배열 전체를 보는 `test`로 바꾸고 정리 글 장애 5 · 단계 학습도 맞춤. ② "값으로서의 null을 저장할 수 없다" — 배열 안의 null은 저장된다(돌려 확인). 객체의 멤버 값으로 좁힘. ③ 이미 있는 동기 일괄 메서드에 부분 성공을 "요청의 선택 필드로 연다" — AIP-233 · 234 · 235는 동기 메서드면 `Operation`을 돌려주는 새 판을 만들게 하고, 선택 필드(`return_partial_success`)는 이미 `Operation`을 돌려주는 메서드의 길이다. 장애 4를 고치고 7절에 더함. ④ 마스크 없는 0이 "채워진 값이 아니다" — `optional` 없는 proto3 필드라는 조건을 정리 글 · 질문 6 · 정답 6에 더함. ⑤ "마스크에 있고 본문에 없으면 비운다" — 기본형 필드로 좁히고 하위 메시지는 병합이 기본임을 더함(`FieldMaskUtil.java` · `field_mask_util.h` 주석). ⑥ "어느 꼴이든 뒤에 쓴 쪽이 덮는다" — 실험 E3의 덧붙이기와 어긋나 값을 정하는 수정으로 좁힘. ⑦ 부분 응답이 기본이면 선언형 클라이언트의 효과가 "떨어진다" → "떨어질 수 있다", 목록의 기본 보기는 `BASIC`이 권고임을 더함. ⑧ 일괄 삭제의 필터 금지에 붙은 예외. ⑨ `*`를 "필드를 전부 안다고 확신할 때만"이라 AIP-134에 돌린 문장. ⑩ "Google API는 PATCH만" → "대체로". ⑪ 동기 응답의 항목별 결과를 "많다 · 셋쯤으로 모인다"고 한 문장과, RFC 9110 §14.5가 PATCH만 가리킨다고 읽히던 문장. 남은 약한 곳: Protocol Buffers 라이브러리는 돌리지 않고 주석만 봤다. 적용 1절 · 2절의 고르는 차례는 쓴 쪽의 풀이다.
+
+## 31-api-caller-authentication-schemes — API 호출자 인증 방식 (2026-12-31)
+
+### 범위
+
+사용자 없이 API를 부르는 프로그램을 확인하는 네 방식 — API 키(꼴 · 해시 저장 · 싣는 자리 · 범위 · 회전), 요청 서명(RFC 9421의 서명 범위와 파라미터 · `Content-Digest` · AWS SigV4의 정규 요청과 서명 키 유도 · 서명이 막지 못하는 것), OAuth 클라이언트 자격 증명(흐름 · 클라이언트 인증 방법 다섯 · 대칭과 비대칭), mTLS(RFC 8705의 클라이언트 인증 두 방법 · 인증서에 묶은 토큰 · DPoP는 한 문단) — 와 넷을 견주는 표, 실패 응답(401 · 403), 고르는 차례를 다뤘다.
+
+파일: `1-question.md`(10문 — 질문이 쓰는 자료는 질문의 몸 안에 넣었다) · `2-summary.md`(447줄) · `3-answer.md` · `4-study.md`(절 8 · 통합 1) · `metadata.md`. 영역 목록은 커리큘럼 원본 15.2절의 14 줄 뒤에 한 줄을 더하고 생성기로 `cs/api-design/curriculum.md`를 다시 만들었다. 커리큘럼의 "권장 학습 순서" 줄에는 `14 → 31 → 15`로 넣었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- TLS 1.3의 클라이언트 인증 흐름 · 인증서에서 신원 꺼내기 · TLS 종단과 신원 헤더의 위조 · 발급과 갱신 — `cs/network/32-mtls-and-cert-operations`에 깊게 있다. 다시 쓰지 않고 가리켰고, 여기서는 OAuth에서의 쓰임(RFC 8705)과 토큰 묶기만 썼다.
+- HMAC의 구조 · 상수 시간 비교 · 서명 원문의 바이트 — `cs/security/05-mac-and-hmac`에 있다. 가리켰다.
+- 웹훅의 서명 형식 · 재전송 창 · 허용 오차의 기본값 — `cs/api-design/09-async-apis-and-webhooks` 4절과 실험에 있다. "같은 원리의 반대 방향"으로 가리키고 호출자 쪽의 표준(RFC 9421)과 SigV4만 썼다.
+- JWT의 검증 차례 · 폐기 — `cs/security/12-tokens-and-jwt`, 공개키 배포 — `cs/security/13-jwks-and-key-rotation`. 가리켰다.
+- OAuth의 역할 넷 · 기밀/공개 클라이언트의 뜻 · 인가 코드 흐름 — `cs/security/14-oauth2-and-oidc`에 있다. 그 글에는 클라이언트 자격 증명 방식과 클라이언트 인증 방법의 설명이 없어서 그것을 여기서 썼다.
+- 토큰의 해시 저장 · sender-constrained 토큰이라는 낱말(refresh 토큰 쪽) — `cs/security/17-refresh-token-rotation-and-revocation`에 있다. 가리키고 access token을 인증서에 묶는 쪽을 썼다.
+- 시크릿을 코드 밖에 두기 · git 이력에 남는 키 · 유출 대응 — `cs/security/09-randomness-and-key-management` 6절. 가리켰다.
+- API 키를 제한 키로 쓰기 — `cs/api-design/14-rate-limit-and-quota-contracts` 1절. 게이트웨이의 키 검사 오프로딩 — `cs/api-design/19-api-gateway-and-bff`. 가리켰다.
+- 401 · 403 · 404의 선택 — `cs/api-design/03-status-codes-for-apis`. 인증 실패에 걸리는 둘만 다시 적고 가리켰다.
+- `playground/python`의 `python-security/04-secrets-module` · `python-web-deep/15-api-rate-limit` · `python-libraries/02-requests-advanced`에 API 키가 낱말로 나오지만 방식의 비교는 없다. `languages/` · `history/`에는 정리 글 수준의 설명이 없었다.
+
+### 연 출처
+
+받은 때는 시스템 시계로 2027-01-01 새벽(한국 시각)이다. 정리 글의 실험 날짜와 "받은 판"의 날짜는 이 날로 적었고, `metadata.md`의 초안 날짜는 작업 지시대로 2026-12-31로 적었다.
+
+- rfc-editor.org의 원문 텍스트 — RFC 9110(§11.1 ~ §11.5 · §15.5.2 · §15.5.4) · RFC 6749(§2.1 · §2.3.1 · §4.4 · §5.2의 `invalid_client`) · RFC 6750(§2 · §3.1 · §5.3) · RFC 7523(§2.2 · §3) · RFC 8705(§1 · §2 · §2.1 · §2.2 · §3 · §3.1) · RFC 9449(§1 · §4.2 · §6.1 · §7.1 · §11.1) · RFC 9700(§2.2.1 · §2.5 · §4.10.1) · RFC 9421(§1 · §2.3 · §2.5의 예 · §7.1.2 · §7.2.1 · §7.2.2 · §7.2.8 · §7.3.3) · RFC 9530(§2). RFC 7521 · 7235 · 8725 · 6819도 받았으나 글에 인용하지 않았다.
+- OpenID Connect Core 1.0(errata set 2)의 HTML — §9 Client Authentication(방법의 이름 · 기본값 `client_secret_basic` · JWT의 클레임).
+- OWASP/API-Security 저장소 `editions/2023/en/0xa2-broken-authentication.md`와 OWASP/CheatSheetSeries 저장소 `cheatsheets/REST_Security_Cheat_Sheet.md`의 원문. 정리 글의 링크는 owasp.org · cheatsheetseries.owasp.org 주소로 적었는데 그 주소 자체는 열지 않았다.
+- AWS IAM 사용 설명서 — "AWS Signature Version 4 for API requests" · "Elements of an AWS API request signature" · "Create a signed AWS API request". HTML을 받아 글자를 뽑아 봤다.
+- GitHub Blog "Behind GitHub's new authentication token formats"(2021-04-05, 2023-05-10 고침) — HTML을 받아 글자를 뽑아 봤다.
+- Stripe "API keys"(docs.stripe.com/keys) — HTML을 받아 글자를 뽑아 봤다.
+- Google Cloud "Manage API keys" · "Best practices for managing API keys"(둘 다 문서의 날짜 2026-12-29) — HTML을 받아 글자를 뽑아 봤다.
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: Node v18.19.1 · OpenSSL 3.0.13 · 리눅스 7.0.0 · x86_64, 표준 라이브러리만. 시계는 손으로 돌리는 변수다.
+
+- 돌림(E1): API 키의 발급(접두사 + 찾기용 ID + 무작위) · SHA-256 해시 저장 · 범위(403) · 저장된 해시를 키 자리에 넣기 · 회전의 유예 기간.
+- 돌림(E2): 가로챈 요청 하나 — API 키로 다른 요청 만들기, HMAC으로 서명한 요청의 본문 · 경로 변조, 창 안과 밖의 재전송, nonce를 기억하는 서버, 서명 범위에서 뺀 쿼리의 변조.
+- 돌림(E3): Ed25519 개인키로 서명한 단언을 토큰으로 바꾸는 축소판 인가 서버 — `jti` 재사용 · 다른 `aud` · 다른 키의 서명 · 토큰 만료 뒤 다시 받기.
+- 돌림(E4): `node:https` 서버(`requestCert`)와 `openssl`로 만든 사설 CA · 서버 인증서 · 클라이언트 인증서 둘(EC P-256), 루프백 — 인증서만으로 호출자 알아내기, 인증서에 묶은 토큰(`cnf.x5t#S256`)과 묶지 않은 토큰을 다른 인증서 · 인증서 없는 연결에서 쓰기.
+- 두 번 돌려 무작위 값(키의 ID와 해시) 말고는 출력이 같았다. 질문 4의 다섯 시도는 같은 규칙을 옮긴 짧은 코드에 넣어 확인했다.
+- 실험의 서명 원문은 RFC 9421의 꼴을 줄인 직접 짠 것이고(구조화 필드의 직렬화를 따르지 않는다), 인가 서버는 access token을 HS256으로 서명하는 축소판이다. 글에 그렇게 적었다.
+- 돌리지 못함: RFC 9421 · AWS SigV4의 구현 라이브러리(새 의존성) · 실제 인가 서버 제품 · DPoP · 적용 2절의 SQL · 4절의 `curl` 명령 · Stripe · Google Cloud · GitHub의 실제 키 발급과 회전. 글에 "돌리지 않았다"고 밝히고 문서의 서술만 옮겼다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/api-design/14-rate-limit-and-quota-contracts/2-summary.md` — `## 관련 주제·근거`의 후속 목록에 `[31-api-caller-authentication-schemes](../31-api-caller-authentication-schemes/2-summary.md) — 제한 키로 쓰는 API 키가 어떻게 발급되고 실려 오나, 호출자 인증 방식 넷` 한 줄. 본문 1절의 "API 키·앱" 줄을 읽은 독자가 넘어올 자리다.
+- `cs/api-design/19-api-gateway-and-bff/2-summary.md` — 관련 주제에 한 줄(게이트웨이가 대신 검사하는 호출자 인증의 내용).
+- `cs/api-design/09-async-apis-and-webhooks/2-summary.md` — 관련 주제에 한 줄(받는 쪽이 아니라 부르는 쪽의 요청 서명 — RFC 9421 · SigV4).
+- `cs/security/14-oauth2-and-oidc/2-summary.md` — 관련 주제에 한 줄(사용자 없는 클라이언트 자격 증명 방식과 클라이언트 인증 방법).
+- `cs/network/32-mtls-and-cert-operations/2-summary.md` — 관련 주제에 한 줄(OAuth에서의 mTLS — 클라이언트 인증과 인증서에 묶은 토큰).
+- `cs/security/05-mac-and-hmac/2-summary.md` — 관련 주제에 한 줄(HMAC으로 요청에 서명하는 호출자 인증).
+- `cs/security/17-refresh-token-rotation-and-revocation/2-summary.md` — 관련 주제에 한 줄(access token을 인증서에 묶는 실험).
+- `cs/api-design/28-api-symptom-index/2-summary.md` — 역색인에 증상 둘의 줄("키를 바꾼 뒤 일부 호출자만 401" · "서명은 맞는데 요청이 두 번 처리됨")을 더할 만하다. 표의 줄을 더하는 일이라 링크 한 줄의 범위를 넘는다 — 검증 작업에서 판단한다.
+
+### 확인하지 못한 것
+
+- API 키를 SHA-256 한 번으로 저장해도 된다(느린 KDF가 필요 없다)는 문장은 출처의 문장이 아니라 `cs/security/08`의 "낮은 엔트로피 입력"이라는 조건에서 끌어낸 쓴 쪽의 풀이다. 글에 풀이라고 적었다. Stripe · GitHub가 서버에서 키를 어떤 모습으로 저장하는지는 문서에 없어 쓰지 않았다(Stripe는 "다시 보여 주지 못한다"까지만 적는다).
+- 정답 3의 "원문을 한 번만 보여 주면 관리 화면이 뚫려도 발급된 키는 새지 않는다"도 쓴 쪽의 풀이다.
+- AWS SigV4의 5분은 문서가 "대부분의 경우(in most cases)"라고 적은 것이다. 서비스마다의 값은 확인하지 않았다.
+- Stripe의 회전 유예 "최대 7일" · `rk_` 접두사 · 한 번만 보여 주기와 Google Cloud의 제한 두 가지는 2027-01-01에 받은 문서의 서술이다. 대시보드나 콘솔의 실제 동작은 보지 않았다.
+- GitHub의 토큰 꼴(접두사 · CRC32 체크섬)은 2021년 글의 서술이다. 그 뒤에 나온 fine-grained 토큰(`github_pat_`)의 꼴은 열어 보지 않아 쓰지 않았다.
+- OpenID Connect Core §9의 클레임 목록이 `client_secret_jwt`와 `private_key_jwt`에 함께 걸린다는 것은 HTML에서 글자만 뽑아 읽은 것이라 절의 들여쓰기 구조까지는 확인하지 못했다.
+- RFC 9421의 서명 알고리즘 목록(§3.3)과 `Accept-Signature`(§5)는 읽지 않아 쓰지 않았다. RFC 9449는 §1 · §4.2 · §6.1 · §7.1 · §11.1만 읽었고 DPoP는 한 문단으로만 적었다.
+- 적용 1절의 고르는 차례와 6절의 견줌 표("가로챈 요청 하나로" · "치르는 값" 줄)는 출처의 문장이 아니라 앞 절의 규칙과 실험에서 끌어낸 쓴 쪽의 풀이다.
+- 장애 3 · 5의 지표의 모습(키 ID마다의 401 · 감사 로그의 호출자 칸)은 꾸민 예다. 질문 9의 수치도 꾸민 예다.
+- API 키를 싣는 헤더 이름의 표준이 있는지는 확인하지 않았다. 글에는 Stripe(`Authorization`)와 Google(`x-goog-api-key`)의 예만 적었다.

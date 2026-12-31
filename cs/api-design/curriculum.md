@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §15에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 30 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 31 · 검수 완료 0
 
 > 원리(계약·자원·의미론) → 신뢰성 계약(멱등·페이지·버전·스키마) → 스타일(REST·RPC·GraphQL·비동기) → 기존 사례 6편. **HTTP 프로토콜 본문은 network/33~35**, 여기선 설계 판단만.
 > 뼈대: Fielding 박사논문 5장(2000), RFC 9110·9457, Google AIP(aip.dev), Kleppmann DDIA 4장, Stripe API 문서.
@@ -31,6 +31,7 @@
 | 13 | `long-running-operations` | `202 Accepted` + 작업 자원·폴링 | 권장 | 초안(Claude) | [13-long-running-operations](13-long-running-operations/) |
 | 14 | `rate-limit-and-quota-contracts` | 제한 키 선택(사용자·API 키·IP·테넌트), 429와 `Retry-After`, `RateLimit` 헤더, 요금제 쿼터 vs 보호용 스로틀, 클라이언트 동작 계약 | 권장 | 초안(Claude) | [14-rate-limit-and-quota-contracts](14-rate-limit-and-quota-contracts/) |
 | 30 | `partial-update-field-masks-and-batch-methods` | 부분 수정: PATCH 본문의 뜻(JSON Merge Patch·JSON Patch·필드 마스크), 부분 응답, 일괄 메서드와 부분 실패 응답 — 읽는 자리는 11 뒤·12 앞 | 권장 | 초안(Claude) | [30-partial-update-field-masks-and-batch-methods](30-partial-update-field-masks-and-batch-methods/) |
+| 31 | `api-caller-authentication-schemes` | 호출자 인증: API 키(발급·범위·회전), 요청 서명(HTTP Message Signatures·SigV4), 클라이언트 자격 증명과 클라이언트 인증 방법, mTLS와 인증서에 묶은 토큰, 넷 가운데 고르기 — 읽는 자리는 14 뒤·15 앞 | 권장 | 초안(Claude) | [31-api-caller-authentication-schemes](31-api-caller-authentication-schemes/) |
 
 ## 15.3 스타일·문서
 
