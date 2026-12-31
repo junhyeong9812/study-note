@@ -96,6 +96,7 @@ dict → JSON                         validated_data → save() → create()/upd
 - `write_only` 필드는 입력에만 쓰이고 응답에는 나오지 않는다.
 - `source` 는 시리얼라이저 필드 이름과 모델 속성 이름을 다르게 이어 준다.
 - `Meta.read_only_fields` 에 적은 `view_count` · `created_at` · `updated_at` 은 응답에만 나오고 입력하면 무시된다.
+- `source` 가 따라가는 길의 중간이 `None` 이면 오류가 나지 않고 그 키가 응답에서 통째로 빠진다 — 돌려 보면 카테고리가 없는 글의 응답에는 `category_name` 이 `null` 로도 없다.
 
 `tags` 와 `tag_ids` 는 같은 모델 필드 `tags` 를 가리키지만 방향이 다르다.
 응답에서는 태그 이름까지 보여 주는 중첩 객체가 편하고, 입력에서는 PK 숫자 목록이 편하기 때문이다.
@@ -158,6 +159,7 @@ class PostViewSet(viewsets.ModelViewSet):
 - `perform_create(self, serializer)` 는 생성 직전에 불린다.
   여기서 `serializer.save(author=self.request.user.author_profile)` 로 작성자를 넣는 것이 흔한 패턴이다.
   작성자를 클라이언트가 보내게 하면 남의 이름으로 글을 쓸 수 있으니, 서버가 아는 로그인 사용자로 채운다.
+  다만 이 예제의 `Meta.fields` 에는 `author` 가 그대로 들어 있고 읽기 전용이 아니다. 돌려 보면 생성 요청에 `author` 를 빼면 400(`This field is required.`)이고, 넣은 값은 `perform_create` 가 덮어쓴다. 수정에는 그런 덮어쓰기가 없어서 `PATCH {"author": <남의 id>}` 로 작성자가 바뀐다. `read_only_fields` 에 `author` 를 더하면 생성에서 `author` 를 보내지 않아도 되고 수정에서 보낸 값은 무시된다.
 - `get_queryset()` 은 요청마다 불려 데이터 범위를 정한다.
   `super().get_queryset()` 으로 기본 쿼리셋을 받은 뒤, 로그인하지 않았으면 `status='PB'`(공개) 글만 남긴다.
 - `get_object()` 는 URL 의 pk 로 객체 하나를 꺼내며, 이때 객체 수준 권한 검사도 한다.
@@ -339,7 +341,7 @@ PATCH(부분 수정)로 `status` 만 `'PB'` 로 보내면, 그 글에 이미 카
 ### 5. `perform_create` 는 프로필이 있다고 가정한다
 
 `self.request.user.author_profile` 은 로그인 사용자에게 작성자 프로필이 연결되어 있어야 한다.
-프로필이 없는 사용자가 글을 만들면 이 줄에서 예외가 나 서버 오류가 된다 (원본에 근거 없음 — 추론).
+프로필이 없는 사용자가 글을 만들면 이 줄에서 `RelatedObjectDoesNotExist` 가 나 500 응답이 된다.
 권한(`IsAuthenticatedOrReadOnly`)이 비로그인 생성을 먼저 막아 주므로, 비로그인 사용자는 여기까지 오지 않는다.
 
 ### 6. `tags` 하나로 읽기 · 쓰기를 다 하려 한다
@@ -373,7 +375,7 @@ Django 앱의 `models.py` 에 이 모델과 관계가 있어야 이 코드가 �
 | `ModelSerializer` 가 필드를 자동 매핑하고 `create` · `update` 를 구현한다 | DRF 라이브러리 |
 | `ModelViewSet` 이 여섯 동작을 제공하고 라우터가 그 URL 을 만든다 | DRF 라이브러리 |
 | `SAFE_METHODS` 는 `GET` · `HEAD` · `OPTIONS` 다 | DRF 라이브러리의 정의 |
-| `select_related` 는 JOIN, `prefetch_related` 는 별도 쿼리로 가져온다 | Django ORM (실제 SQL 모양은 데이터베이스 백엔드에 따라 다를 수 있다 — 확인 필요) |
+| `select_related` 는 JOIN, `prefetch_related` 는 별도 쿼리로 가져온다 | Django ORM — SQLite 에서 돌려 보면 글 20개 한 페이지에 쿼리가 3번(개수 · JOIN 한 목록 · 태그)이고, 둘을 빼면 82번이다 |
 | `DjangoFilterBackend` | DRF 가 아니라 django-filter 패키지 |
 | JWT 인증 | DRF 가 아니라 `rest_framework_simplejwt` 패키지 |
 
@@ -430,10 +432,12 @@ Django 앱의 `models.py` 에 이 모델과 관계가 있어야 이 코드가 �
 
 ## 더 들어가면
 
-- `ModelViewSet` 은 `GenericViewSet` 에 `ListModelMixin` · `CreateModelMixin` 같은 믹스인을 합친 것이다 — 필요한 동작만 골라 조합할 수 있다 (확인 필요).
-- 읽기 전용 API 는 `ReadOnlyModelViewSet` 으로 `list` · `retrieve` 만 열 수 있다 (확인 필요).
-- 동작마다 다른 시리얼라이저를 쓰려면 `get_serializer_class()` 를 덮어쓴다 (확인 필요).
-- `TokenAuthentication` 을 쓰려면 `rest_framework.authtoken` 을 `INSTALLED_APPS` 에 넣고 마이그레이션해 토큰 테이블을 만들어야 한다 (확인 필요).
-- 인증에 실패했을 때 401 과 403 중 무엇이 오는지는 첫 번째 인증 클래스가 `WWW-Authenticate` 헤더를 주는지에 따라 갈린다 (확인 필요).
-- `CursorPagination` 은 정렬 필드를 기준으로 커서를 넘겨, 데이터가 계속 추가되는 목록에서도 항목이 겹치거나 빠지지 않게 한다 (확인 필요).
-- 쓰로틀 횟수는 Django 캐시에 기록되므로, 서버 프로세스가 여럿이면 공유 캐시를 써야 제한이 정확하다 (확인 필요).
+- `ModelViewSet` 은 `GenericViewSet` 에 `CreateModelMixin` · `RetrieveModelMixin` · `UpdateModelMixin` · `DestroyModelMixin` · `ListModelMixin` 다섯 믹스인을 합친 것이다 — 필요한 동작만 골라 조합할 수 있다.
+- 읽기 전용 API 는 `ReadOnlyModelViewSet` 으로 `list` · `retrieve` 만 열 수 있다.
+- 동작마다 다른 시리얼라이저를 쓰려면 `get_serializer_class()` 를 덮어쓴다.
+- `TokenAuthentication` 을 쓰려면 `rest_framework.authtoken` 을 `INSTALLED_APPS` 에 넣고 마이그레이션해 토큰 테이블을 만들어야 한다.
+- 인증에 실패했을 때 401 과 403 중 무엇이 오는지는 첫 번째 인증 클래스가 `WWW-Authenticate` 헤더를 주는지에 따라 갈린다. 이 글의 설정은 `SessionAuthentication` 이 첫째라 비로그인 POST 가 403 을 받고, `TokenAuthentication` 을 앞에 두면 401 과 `WWW-Authenticate: Token` 을 받는다.
+- `CursorPagination` 은 정렬 필드를 기준으로 커서를 넘겨, 데이터가 계속 추가되는 목록에서도 같은 항목을 두 번 보지 않게 한다. 정렬 필드는 만든 뒤 바뀌지 않고 거의 겹치지 않는 값(만든 시각 같은)이어야 한다.
+- 쓰로틀 횟수는 Django 캐시에 기록된다. 기본 캐시(`LocMemCache`)는 프로세스마다 따로라서, 서버 프로세스가 여럿이면 공유 캐시를 써야 제한이 정확하다. 한도를 넘은 요청은 429 와 `Retry-After` 헤더를 받는다.
+- [django-models](../01-django-models/2-summary.md) 의 `Post` 처럼 `slug` 에 `unique_for_date='published_at'` 이 걸려 있으면 `ModelSerializer` 가 그 검사(`UniqueForDateValidator`)를 스스로 단다. DRF 3.18.3 에서 돌려 보면 `published_at` 이 빈 글을 만들거나 고치는 요청이 400 이 아니라 500(`'NoneType' object has no attribute 'day'`)으로 끝난다 — 그 모델의 초안은 이 시리얼라이저 그대로는 다루지 못한다.
+- 생성 요청에서 `slug` 와 `tag_ids` 도 필수다(태그가 없으면 `"tag_ids": []`). `tag_ids` 를 빼도 되게 하려면 `required=False` 를 준다.
