@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §10에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 38 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 39 · 검수 완료 0
 
 > 모델(무엇이 실패하나) → 시간 → 복제·일관성 → 합의·조정 → 분산 트랜잭션·데이터 흐름. 기존 ops-patterns의 분산 패턴(논리 시계·CRDT·리더 선출·분산 락·Snowflake·outbox·saga·event sourcing)이 **이론 단원 안으로** 들어온다.
 > 뼈대: DDIA 1판 5·8·9·10·11장(확인), MIT 6.5840 Spring 2026 강의(이하 6.5840 L#, 확인), 원논문.
@@ -72,6 +72,7 @@
 | 19 | `message-types-channels-and-endpoints` | 메시지 종류(Command·Event·Document), Correlation ID·Return Address·Expiration, 채널(P2P·Pub-Sub·Datatype·Dead Letter·Invalid Message), 소비 쪽 확장(Competing Consumers·Queue-Based Load Leveling·Priority Queue·Sequential Convoy·Selective Consumer) | 필수 | 초안(Claude) | [19-message-types-channels-and-endpoints](19-message-types-channels-and-endpoints/) |
 | 20 | `data-ownership-and-cross-service-queries` | Database per Service vs Shared Database, API Composition·Command-side Replica·Materialized View·Index Table — 서비스 경계를 넘는 조회 | 필수 | 초안(Claude) | [20-data-ownership-and-cross-service-queries](20-data-ownership-and-cross-service-queries/) |
 | 34 | `message-routing-and-transformation` | Pipes-and-Filters, Content-based Router·Filter·Recipient List·Splitter/Aggregator·Resequencer·Scatter-Gather·Routing Slip, Translator·Enricher·Claim Check·Normalizer·Canonical Data Model, Wire Tap·Message Store | 권장 | 초안(Claude) | [34-message-routing-and-transformation](34-message-routing-and-transformation/) |
+| 39 | `verifying-distributed-systems` | 분산 시스템의 검증 — 설계를 전부 훑는 모델 검사(TLA+ · TLC, 상태 폭발), 진짜 코드를 가짜 세상에서 돌리는 결정적 시뮬레이션(시드 · 고장 주입), 이력으로 선형성 검사(Jepsen 방식 · 모르는 연산), 무엇을 어느 것으로 잡나(읽는 자리: 34 뒤, 35 앞) | 권장 | 초안(Claude) | [39-verifying-distributed-systems](39-verifying-distributed-systems/) |
 
 ## 10.6 영역 마감
 

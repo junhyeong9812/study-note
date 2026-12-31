@@ -140,3 +140,74 @@
 
 - 출처를 모두 새로 받아 정리 글 · 정답의 사실 문장 약 160개를 대조했고, 실험 소스를 두 번 다시 돌려 [A] · [B] · [B-2]의 출력이 글자까지 같음을 봤다([C] · [D]는 값이 달라지고 방향은 같았다. 조건 없는 PUT의 끝 값 2875 · 2563, 412 응답 49575 · 66164번). 고친 곳은 정리 글 14 · 정답 3곳이다. 출처보다 더 말한 것(S3 모든 저장 클래스가 가용 영역 셋 이상 → Standard, 평평한 키 공간 → 일반 버킷에 한한 이야기, GFS가 "처음 널리 알렸다"는 근거 없는 말을 뺌, S3 안쪽은 "공개 문서에 없다" → 확인하지 못했다), 가리킨 글의 뜻이 다른 것(`algorithm/28`의 체는 에라토스테네스의 체), 실험과 다른 말(붙인 행렬이 "작은 부호"에서만 통과했다 → RS(17,3)도 통과했다), 빠진 조건(소거 부호 파일의 `append`는 `NEW_BLOCK`이면 된다, 익스텐트는 사본 쪽 장애로도 봉인된다, Ceph Tentacle의 최적화가 작은 쓰기와 큰 k의 손해를 줄인다), 정리 글에 없어 정답을 받치지 못하던 LRC의 r + 1 규칙을 더한 것이 주된 것이다. 근거 없는 말 하나("처음 널리")를 지웠다.
 - 남은 약한 곳: 실제 S3 · HDFS · Ceph에서 돌린 것이 없다. Ceph의 수치와 권고는 릴리스가 아니라 main 가지의 문서다. 노드 장애 때의 p99와 랙 링크 증상은 구조에서 이끈 장면이지 잰 값이 아니다.
+
+## 39-verifying-distributed-systems — 분산 시스템의 검증
+
+### 범위
+
+- 검증의 대상 셋(설계 · 코드 · 돌아가는 시스템)과 도구 셋의 짝, 셋 모두 "무엇이 옳은가"를 먼저 적어야 한다는 것.
+- 모델 검사: TLA+의 상태 · 행동 · 불변식, TLC의 너비 우선 탐색과 가장 짧은 반례, 고장을 행동으로 적기, 상태 폭발, "모델은 코드가 아니다", 검사하지 않은 성질(활성)과 성능은 대상 밖.
+- 결정적 시뮬레이션: 비결정의 네 원천과 이음매, 한 스레드 · 시드 하나, 가상 시간, 고장 주입과 buggification, 단언과 검사기, 응용 수준과 하이퍼바이저 수준.
+- 이력 검사(Jepsen 방식): 제어 노드 · 프로세스 · 생성기 · 네메시스 · 검사기, 연산의 네 종류와 모르는 연산(`info`), 크래시한 프로세스, 탐색의 값(NP-완전 · 겹침에 지수적)과 줄이는 법, Wing–Gong 탐색과 본 상태의 기억, 트랜잭션 쪽의 Elle(한 문단).
+- 셋을 나란히 놓은 표와 그 사이를 메우는 가벼운 방법(S3 ShardStore의 참조 모델) 한 문단.
+- 장애 여섯: 모델은 통과했는데 리더 둘 · 고장률이 낮은 초록 · 재현되지 않는 시드 · 가짜 세상이 진짜보다 착함 · 타임아웃을 실패로 적은 거짓 경보 · 끝나지 않는 검사기.
+- 파일: 정리 글(444줄) · 질문 10 · 정답 10 · 단계 학습(절 11 · 새 질문 1 · 통합 1) · `metadata.md`.
+- 읽는 자리: 34 뒤, 35(증상 색인) 앞. 폴더 번호는 39이고 커리큘럼 정본 10.5b절 표의 끝(35가 시작되는 10.6절 바로 앞)에 줄을 더하면서 요지에 읽는 자리를 적었다. README는 생성기로 다시 만들었다.
+- 분석이 합쳐 둔 `math/23-formal-specification-and-model-checking`의 몫(형식 명세와 모델 검사)은 이 글의 2 ~ 4절이 맡는다. 시제 논리의 문법 · 정제(refinement) · 증명 보조기는 다루지 않았다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 히스토리와 선형화의 정의, 선형화와 순차 일관성의 차이, 연산 몇 개짜리 전수 판정기는 `distributed/07`이 이미 다룬다. 이 글은 다시 정의하지 않고 가리켰고, 07에 없는 것(모르는 연산의 다루기 · 본 상태를 기억하는 탐색 · 검사의 값 · Jepsen의 구조)만 썼다.
+- 가짜 시계와 결정적 스케줄러(가상 시간 위의 이산 사건 실행기)는 `testing/10` 4절에 있다. 이 글은 그것을 네트워크 · 디스크 · 여러 노드로 넓힌 쪽만 쓰고 스케줄러의 구현은 다시 싣지 않았다.
+- "영속 상태를 잃은 노드가 다시 투표"는 `distributed/11`의 장애 5다. 실험 A · B의 결함으로 그대로 가져와 세 도구가 어떻게 만나는지를 보였고, Raft의 규칙은 다시 설명하지 않았다.
+- 성질 · 생성기 · 축소 · 모델 기반 테스트는 `testing/14`, 운영 환경의 고장 주입과 게임 데이는 `reliability/45`, 안전성과 활성의 정의는 `distributed/02`, 작은 프로토콜의 전수 탐색은 `distributed/25` 실험 A, 격리 수준의 이상 현상은 `database/14` — 모두 가리키기만 했다.
+- 낱말 검색(TLA+ · Jepsen · Knossos · Porcupine · 모델 검사 · 결정적 시뮬레이션 · FoundationDB): `cs/`에서 걸린 것은 `distributed/07`(Jepsen의 일관성 모델 글을 정의의 출처로 인용) · `distributed/25`("모델 검사" 한 낱말) · `algorithm/41`(한 낱말) · `reliability/04`와 `ops-patterns/failure-modes`(Jepsen의 MySQL 분석 인용)뿐이었고 방법을 다룬 글은 없었다. `languages/` · `playground/`에는 이 범위의 글이 없었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-31)
+
+- Newcombe 외, "Use of Formal Methods at Amazon Web Services"(2014-09-29 판) — PDF 전문. TLA+를 고른 까닭 · TLC의 설명 · 시스템별 표 · DynamoDB의 35단계 · 안전성과 활성 · "we don't" · 형식 명세가 맞지 않는 곳. <https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf>
+- Lamport, "My TLA+ Home Page"(2025-10-13 고침) — TLA+의 한 문단 소개. <https://lamport.azurewebsites.net/tla/tla.html>
+- ongardie/raft.tla — 머리 주석과 `Restart`의 주석. <https://github.com/ongardie/raft.tla>
+- tlaplus/tlaplus 릴리스 API — v1.8.0(2026-12-31 게시)과 그 `tla2tools.jar`. <https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0>
+- Zhou 외, "FoundationDB: A Distributed Unbundled Transactional Key Value Store"(SIGMOD 2021) — 4절 · 6.2절 · 7절. <https://www.foundationdb.org/files/fdb-paper.pdf>
+- FoundationDB 8.0.1 문서 "Simulation and Testing". <https://apple.github.io/foundationdb/testing.html>
+- TigerBeetle `docs/internals/vopr.md` · `docs/internals/testing.md` · `docs/concepts/safety.md`(main 가지). <https://github.com/tigerbeetle/tigerbeetle/tree/main/docs>
+- Joshi, "Deterministic Simulation Testing"(2026-11-17) — "Sources of Nondeterminism" · "Correctness Checking" · "Trade-offs" · "Strict Coding Rules" · 하이퍼바이저 수준의 곁글. <https://martinfowler.com/articles/deterministic-simulation-testing.html>
+- Jepsen README "Design Overview" · 튜토리얼 `04-checker.md` · `05-nemesis.md` · `06-refining.md`. <https://github.com/jepsen-io/jepsen>
+- Knossos README(연산의 종류 · 크래시한 프로세스 · 답 셋 · 예 이력 · 명령). <https://github.com/jepsen-io/knossos>
+- Kingsbury, "Jepsen: etcd 3.4.3"(2020-01-30) — 요약 · 2절의 시험 설계 · 3.2절(잠금). <https://jepsen.io/analyses/etcd-3.4.3>
+- Athalye, "Testing Distributed Systems for Linearizability"(2017-06-04) — 전문. Porcupine README도 받았다(글에는 쓰지 않았다). <https://anishathalye.com/testing-distributed-systems-for-linearizability/>
+- Lowe, "Testing for Linearizability" — 1절(Gibbons–Korach) · 3절(Wing–Gong 탐색과 그래프 탐색). <https://www.cs.ox.ac.uk/people/gavin.lowe/LinearizabiltyTesting/paper.pdf>
+- Horn–Kroening arXiv:1504.00204 · Kingsbury–Alvaro arXiv:2003.10554 — 초록만. <https://arxiv.org/abs/1504.00204> · <https://arxiv.org/abs/2003.10554>
+- Bornholt 외, "Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3"(SOSP 2021) — 초록 · 1절. <https://www.amazon.science/publications/using-lightweight-formal-methods-to-validate-a-key-value-storage-node-in-amazon-s3>
+- MIT 6.5840 Spring 2026 일정(LEC 8 · LEC 15의 제목). <https://pdos.csail.mit.edu/6.824/schedule.html>
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — `VoteOnce.tla`를 TLC 2026.12.31(TLA+ 도구 v1.8.0의 `tla2tools.jar`, Java 21.0.5 Temurin, Linux 7.0)로. [A] 서버 3대 · 임기 2까지에서 투표 기록을 잃는 모델의 반례(여덟 상태), 고친 모델(701개 상태), 재시작 행동을 뺀 모델(282개 상태, `-deadlock`), 서버 3 · 4 · 5대와 임기 상한 1 · 2 · 3의 상태 수. 반례와 3대의 상태 수는 워커 1개로 두 번 돌려 같았다. 결함은 임기 상한 1에서도 같은 자취로 나왔다.
+- 돌렸다 — `VerifyDist.java` 한 파일(Java 21.0.5 Temurin · 한 스레드 · 시드 고정). [B] 3대 선거의 이산 사건 시뮬레이션에서 크래시 확률별로 위반을 찾은 시드 수와 같은 시드의 재현, [C-1] 손으로 만든 이력 셋, [C-2] 주 · 복제본 저장소의 이력 300개씩의 판정, [C-3] 검사기가 훑은 상태 수. 두 번 돌려 실행 시간 한 줄 말고는 글자까지 같았다. 정리 글 · 정답의 출력 블록과 코드 조각은 돌린 출력과 소스에서 옮겼고 스크립트로 줄마다 대조했다.
+- 7대 · 임기 2의 TLC 실행은 4분에 distinct 상태 2,602만 개를 넘기고 끝나지 않아 멈췄다. 이 실행은 명세에 `AllowRestart` 상수를 더하기 전의 판으로 돌렸다(상수가 참일 때 두 판의 행동은 같다).
+- 실험의 단순화: 모델은 선거만 남기고 메시지 왕복을 행동 하나로 줄였다(로그 · 메시지 유실 없음). 시뮬레이션의 선거도 로그가 없고, 리더가 가끔 스스로 물러나게 해 선거가 되풀이되게 했다. 저장소 모형은 레지스터 하나이고, 복제본은 주의 쓰기를 차례대로 늦게 적용한다. [C-3]은 가능한 길을 모두 훑게 하려고 이력 끝에 "읽을 수 없는 값"의 읽기를 붙였다 — 통과하는 이력의 검사 시간이 아니라 끝까지 훑는 경우의 값이다.
+- 돌리지 않았다 — Jepsen · Knossos · Porcupine · FoundationDB · TigerBeetle 자체(Docker를 쓰지 않고, 클러스터가 필요하다). Knossos의 명령은 README에서 옮겼고 글에 "돌려 보지 않았다"고 밝혔다. 적용 3절의 클라이언트 코드는 꼴을 보이는 뼈대이고 돌린 코드가 아니다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/distributed/07-consistency-models/2-summary.md` — "쓰이는 자료구조·알고리즘"의 "히스토리 + 선형화 검사(탐색)" 줄 끝이나 "관련 주제·근거"의 후속에 한 줄: 큰 이력의 검사와 타임아웃 난 연산의 다루기는 `[39-verifying-distributed-systems](../39-verifying-distributed-systems/2-summary.md)`.
+- `cs/distributed/11-consensus-raft/2-summary.md` — 장애 5("영속 상태를 잃은 노드가 다시 투표")의 대처 끝이나 "관련 주제·근거": 이 결함을 모델 검사와 시뮬레이션으로 찾는 실험.
+- `cs/distributed/25-impossibility-results/2-summary.md` — "쓰이는 자료구조·알고리즘"의 "(모델 검사, 실험 A의 축소판)" 옆에 한 줄.
+- `cs/distributed/12-coordination-and-fencing/2-summary.md` "관련 주제·근거" — etcd 잠금을 이력으로 시험한 Jepsen 분석.
+- `cs/testing/10-testing-time-and-concurrency/2-summary.md` — 4절(결정적 스케줄러) 끝이나 "관련 주제·근거"의 후속: 같은 생각을 네트워크 · 디스크 · 여러 노드로 넓힌 결정적 시뮬레이션.
+- `cs/testing/14-property-based-testing/2-summary.md` "관련 주제·근거"의 후속 — 성질을 분산 시스템의 불변식과 이력 검사로 넓힌 것.
+- `cs/reliability/45-chaos-and-resilience-testing/2-summary.md` "관련 주제·근거" — 운영 전 단계의 고장 주입(시뮬레이션 · 이력 검사).
+- `cs/algorithm/41-computability-and-halting/2-summary.md` — "모델 검사의 상한 없는 탐색" 낱말 옆에 한 줄.
+
+### 확인하지 못한 것
+
+- Newcombe 외의 글은 Lamport의 사이트에 있는 2014-09-29 판을 받았다. Communications of the ACM에 실린 판은 열지 못했고(ACM 쪽 주소가 자동 요청을 막았다) 두 판의 차이를 대조하지 않았다. 같은 까닭으로 AWS의 2025년 글("Systems Correctness Practices at AWS")도 열지 못해 쓰지 않았다.
+- Gibbons–Korach의 원논문과 Wing–Gong의 원논문은 열지 않았다. NP-완전이라는 결과와 탐색의 얼개는 Lowe의 논문과 Athalye의 글에 적힌 대로 옮겼다. Lowe의 논문은 받은 PDF에 발행 연도가 없어 연도를 적지 않았다.
+- "TLC가 너비 우선으로 훑는다"는 실행 로그의 한 줄(`Running breadth-first search Model-Checking`)과 반례의 길이로 확인했다. TLC의 문서에서 따로 확인하지는 않았다. 워커가 여럿일 때에도 처음 나온 반례가 가장 짧은지는 확인하지 않았다(본문의 반례는 워커 1개의 것이다).
+- 결정적 하이퍼바이저(Antithesis)는 Joshi의 글에 적힌 설명만 옮겼고 그 제품의 문서는 열지 않았다.
+- Horn–Kroening과 Elle은 초록만 읽었다. P-compositionality의 정의와 Elle의 알고리즘은 글에 적지 않았다.
+- FoundationDB 문서의 수치(밤마다 수만 번의 시뮬레이션 · 1조 CPU 시간에 맞먹는 양)는 문서의 자기 서술이라 글에 싣지 않았다. TigerBeetle의 "1,024코어에서 24시간"도 같은 까닭으로 싣지 않았다.
+- 실험 B의 수치는 이 모형과 이 설정(유실 5% · 지연 1 ~ 8틱 · 선거 타임아웃 30 ~ 60틱)에서의 값이다. 실제 시스템에서 고장률과 찾는 비율의 관계가 같은 모양이라는 근거는 아니다.
+- 실험 C-2에서 복제 지연 0 ~ 3틱의 이력 300개가 모두 통과한 까닭(왕복 시간 안에 숨는다)은 시뮬레이션의 사건 차례를 따져 낸 풀이다. 지연이 4 ~ 9틱인 경우의 경계는 재지 않았다.
