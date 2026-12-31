@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §10에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 39 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 40 · 검수 완료 0
 
 > 모델(무엇이 실패하나) → 시간 → 복제·일관성 → 합의·조정 → 분산 트랜잭션·데이터 흐름. 기존 ops-patterns의 분산 패턴(논리 시계·CRDT·리더 선출·분산 락·Snowflake·outbox·saga·event sourcing)이 **이론 단원 안으로** 들어온다.
 > 뼈대: DDIA 1판 5·8·9·10·11장(확인), MIT 6.5840 Spring 2026 강의(이하 6.5840 L#, 확인), 원논문.
@@ -64,6 +64,7 @@
 | 30 | `batch-and-stream-processing` | MapReduce·스트림·윈도·워터마크 | 권장 | 초안(Claude) | [30-batch-and-stream-processing](30-batch-and-stream-processing/) |
 | 31 | `byzantine-and-blockchain` | 비잔틴 장애·PBFT·블록체인 | 심화 | 초안(Claude) | [31-byzantine-and-blockchain](31-byzantine-and-blockchain/) · [../ops-patterns/18-blockchain](../ops-patterns/18-blockchain/) |
 | 32 | `distributed-cache-consistency` | 대규모 캐시 일관성·lease·무효화 | 심화 | 초안(Claude) | [32-distributed-cache-consistency](32-distributed-cache-consistency/) |
+| 40 | `durable-execution-and-workflow-engines` | 지속 실행과 워크플로 엔진 — 걸음 번호 대신 이력을 쌓고 코드를 재실행해 이어 가기, 액티비티의 at-least-once와 멱등 키, 결정적 재실행의 제약(시계 · 난수 · I/O), 판 다루기(패치 · 워커 고정), 이력 한도와 continue-as-new(읽는 자리: 23 뒤) | 심화 | 초안(Claude) | [40-durable-execution-and-workflow-engines](40-durable-execution-and-workflow-engines/) |
 
 ## 10.5b 통합·메시징 패턴 (2026-09-28 추가)
 

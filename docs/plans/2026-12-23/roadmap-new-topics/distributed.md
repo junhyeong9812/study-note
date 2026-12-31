@@ -217,3 +217,72 @@
 
 - 출처를 새로 받아(S3 ShardStore 논문의 PDF만 받아 둔 것을 썼다) 정리 글 · 정답의 사실 문장 약 150개를 대조했고, TLC와 `VerifyDist.java`를 다시 돌려 상태 수 · 반례 · [B] · [C]의 출력이 실행 시간 한 줄 말고는 같음을 봤다(7대의 실행도 4분 안에 끝나지 않았다). 고친 곳은 정리 글 21 · 정답 7 · 질문 4 · 단계 학습 7곳이다. 실제와 다른 말(TLC의 첫 반례는 늘 가장 짧다 → 워커가 하나일 때만이고, 워커 24개로 40번 가운데 7번은 더 길었다. 복제 지연이 "왕복보다 짧으면" 숨는다 → 왕복 2 ~ 8틱에서 지연 상한 4틱이면 이미 걸리고, 경계는 3틱이다. 실험 B는 "이산 사건 루프"다 → 1틱씩 세는 루프다. "검사하지 않은 성질은 지켜지지 않는다" → 지켜진다고 말할 수 없다), 출처보다 더 말한 것(선형성 판정은 NP-완전 → 일반적으로 그렇고 프로세스 수가 고정된 레지스터는 다항 시간, "한 자릿수 빠르다" → 10배 규모, 로그를 더해도 차례가 안 바뀐다 → 대체로, "많은 결함이 작은 범위에서 드러난다" → 드러날 수 있다)이 주된 것이다. 질문에는 빠진 조건(임기 상한, 리더가 스스로 물러남, 같은 틱의 겹침)을 더했다.
 - 남은 약한 곳: Jepsen · Knossos · FoundationDB · TigerBeetle은 돌리지 않고 문서로만 확인했다. 실험의 수치는 이 글을 위해 짠 작은 모형의 값이고, 장애 1 ~ 6의 장면은 실제 사고 기록이 아니라 구조에서 이끈 것이다.
+
+## 40-durable-execution-and-workflow-engines — 지속 실행과 워크플로 엔진
+
+### 범위
+
+- 손으로 짠 사가 표(걸음 번호를 저장)와 지속 실행(일어난 일을 이력에 쌓고 코드를 재실행)의 차이, 실행 상태를 통째로 저장하지 못하는 까닭.
+- 이력과 재실행의 얼개: 명령 · 사건 · 워크플로 태스크, 캐시와 전용 큐(sticky), 저장되는 타이머.
+- 액티비티의 at-least-once(완료 보고 전의 틈) · 이력에는 한 벌로 보인다는 것 · 멱등 키 · 기본 재시도 정책.
+- 결정적 재실행의 제약: 맞춰 보는 것(명령의 종류와 정체), 깨는 변경과 깨지 않는 변경, 워크플로 코드에서 하지 않는 것과 엔진이 주는 대체물.
+- 판 다루기 셋(패치 · 워커 버전 고정 · 새 실행으로 넘기기)과 재실행 테스트.
+- 이력의 한도와 continue-as-new, 이력의 길이에 따른 재실행 시간.
+- 엔진의 갈래 표(Temporal · Azure Durable Functions · AWS Lambda durable functions · DBOS · Step Functions) — 코드로 쓰는가 선언으로 쓰는가.
+- 장애 다섯: 배포 뒤 조용히 멈춤 · 결제 두 번 · 한도에서 종료 · 가끔만 나는 비결정 오류 · 끝없는 재시도.
+- 파일: 정리 글(438줄) · 질문 10 · 정답 10 · 단계 학습(절 10 · 새 질문 1 · 통합 1) · `metadata.md`.
+- 읽는 자리: 23 뒤. 폴더 번호는 40이고 커리큘럼 정본 10.5절 표의 23 줄 바로 아래에 줄을 더하면서 요지에 읽는 자리를 적었다. 등급은 작업 목록의 B를 `심화`로 옮겼다. README는 생성기로 다시 만들었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 사가의 보상 · 피벗 · 상태 기계는 `distributed/15`, "조정자는 영속 상태 기계다"와 손으로 짠 사가 표 · 재시작 복구는 `distributed/23`이 다룬다. 이 글은 다시 설명하지 않고 23의 표와 견주는 데서 시작했다. 두 글은 워크플로 엔진을 "상태 저장 · 재시도 · 타이머를 엔진이 맡는다"는 한 줄로만 적고 있어 엔진의 얼개(이력 · 재실행 · 결정성)는 겹치지 않는다.
+- 스케줄러의 이중화 · 중복 실행 방지 · 놓친 회차는 `reliability/30`, 배치의 청크 커밋과 체크포인트는 `reliability/31`이 다룬다. 고르는 표에서 가리키기만 했다.
+- 멱등성과 멱등 키의 설계는 `reliability/13` · `api-design/05`, 재시도 간격은 `reliability/06`, 이벤트 소싱의 접기와 스냅샷은 `distributed/22` — 모두 가리키기만 했다.
+- 작업 목록이 경계로 든 `data-engineering/18`(DAG 스케줄러)은 이 작업 트리에 아직 없다. 링크하지 않고 9절에 경계를 한 문장으로 적었다.
+- 낱말 검색(Temporal · durable execution · 지속 실행 · 워크플로 엔진 · Cadence · Step Functions · 결정적 재실행): `cs/`에서 걸린 것은 `distributed/15` · `distributed/23` · `ops-patterns/08-saga` · `systems/orchestration-choreography`의 한 줄 언급뿐이었다(Temporal · Camunda · Step Functions의 이름). 나머지 걸린 글은 "temporal"이 다른 뜻(시간 타입 · temporal table)이었다. `languages/` · `playground/`에는 이 범위의 글이 없었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-31)
+
+- Temporal 문서 저장소(temporalio/documentation main 가지, 2026-12-30 커밋 2e888d2)의 원문 `.mdx` — `durable-execution` · `workflow-definition`(Deterministic constraints · Changing Activity arguments and options · Intrinsic non-deterministic logic · Versioning) · `tasks` · `workflow-execution`(Replays · Commands) · `event`(Activity Events · Event History limits · Side Effect) · `limits` · `sticky-execution` · `timers-delays` · `activity-definition`(Idempotency) · `retry-policies`(기본값) · `continue-as-new` · `worker-versioning` · Java `basics`(Workflow logic requirements) · Java `versioning` · Java `side-effects`. <https://github.com/temporalio/documentation>
+- Burckhardt 외, "Durable Functions: Semantics for Stateful Serverless"(OOPSLA 2021) — PDF 전문을 받아 1절 · 2.3절 · 3.5절 · 6절을 읽었다. <https://www.microsoft.com/en-us/research/uploads/prod/2021/10/DF-Semantics-Final.pdf>
+- Microsoft Learn "Durable Orchestrations Overview" · "Durable orchestrator code constraints"(2026-10-12 판) · "Versioning in Durable Functions". <https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-orchestrations>
+- AWS Lambda 개발자 안내서 "Lambda durable functions" · "Best practices for Lambda durable functions". <https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html>
+- AWS Step Functions 개발자 안내서 "Choosing workflow type in Step Functions" · "Step Functions service quotas". <https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html>
+- DBOS 문서 "DBOS Architecture" · Java 워크플로 안내(Determinism 절). <https://docs.dbos.dev/architecture>
+- Restate 문서 "Key Concepts"(Durable Execution 대목). <https://docs.restate.dev/foundations/key-concepts>
+- GitHub 릴리스 API — temporalio/cli v1.11.0(2026-12-17) · temporalio/temporal v1.33.0(2026-12-17) · temporalio/sdk-java v1.42.0(2026-12-08). Maven Central의 `temporal-sdk` 메타데이터(최신 1.42.0).
+- arXiv:2103.00033(Burckhardt 외, "Netherite")의 초록도 받았으나 글에는 쓰지 않았다.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — Temporal CLI 1.11.0의 개발 서버(Server 1.33.0, 메모리 저장, Docker 없이 실행 파일 하나)와 Java SDK 1.42.0 · Java 21.0.5 Temurin · Linux 7.0. `Durable.java` 한 파일과 셸 스크립트 셋.
+- [A] 액티비티 도중 워커를 `Runtime.halt`로 죽임: 효과 전(A-1) · 효과 뒤 완료 보고 전(A-2) · 멱등 키를 보는 액티비티(A-3). 두 번 돌려 꼴이 같았고 본문은 둘째 실행의 출력이다.
+- [B] 타이머를 기다리는 동안 워커를 `kill -9` 하고 워크플로 정의를 바꿈: 비결정 오류로 워크플로 태스크가 실패하고 실행은 `Running`(B-2) · `getVersion`을 넣은 정의로 이어 감(B-3) · `WorkflowReplayer`로 받아 둔 이력을 재실행(B-4) · 난수 갈래의 재실행 200번(B-5 — 96번 실패, 다시 돌려 92번). B-1 ~ B-4는 세 번 돌려 같았다. 타이머만 바꾼 정의 · `ship`을 지운 정의 · 타이머 뒤 두 걸음을 맞바꾼 정의의 재실행은 같은 이력으로 따로 돌렸다.
+- [C] 액티비티를 N번 부르는 워크플로: N = 10 · 100 · 1,000 · 5,000의 사건 수(6N + 5)와 재실행 시간, 9,000번을 한 실행으로 돌려 51,201번째 사건에서 종료(427초), 1,000번마다 continue-as-new로 아홉 실행(451초). C-2 · C-3은 한 번씩 돌렸다.
+- 정리 글 · 정답의 출력 블록은 돌린 출력에서 옮겼고 스크립트로 줄마다 대조했다. 줄이거나 덧붙인 자리(`…` · `←` · 모은 표)는 블록 앞의 라벨에 적었다.
+- 실험의 단순화: 바깥의 효과는 "장부 파일에 한 줄"이다. A-3의 멱등 검사는 파일을 찾아보고 쓰는 것이라 동시에 두 시도가 도는 경우를 막지 못한다(본문에 밝혔다). 재실행 시간은 메모리에 올린 이력만 잰 값이고 서버에서 이력을 받는 시간은 들어 있지 않다.
+- 돌리지 않았다 — Azure Durable Functions · AWS Lambda durable functions · Step Functions · DBOS · Restate(문서로만). Temporal의 워커 버전 고정(Worker Versioning)과 운영용 저장소(PostgreSQL · Cassandra 등)도 돌리지 않았다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/distributed/23-orchestration-vs-choreography/2-summary.md` — 동작·원리 2절 "조정자는 영속 상태 기계다"의 마지막 줄("Temporal·Camunda 같은 워크플로 엔진은…") 끝이나 "관련 주제·근거"의 연결에 한 줄: 엔진이 상태를 어떻게 맡는지는 `[40-durable-execution-and-workflow-engines](../40-durable-execution-and-workflow-engines/2-summary.md)`.
+- `cs/distributed/15-saga/2-summary.md` — "Temporal·Camunda 같은 워크플로 엔진, AWS Step Functions…" 줄 끝이나 "관련 주제·근거".
+- `cs/distributed/22-event-sourcing/2-summary.md` "관련 주제·근거" — 이력을 재실행해 실행 상태를 되살리는 쓰임.
+- `cs/reliability/30-scheduler-and-cron-ha/2-summary.md` "관련 주제·근거"의 후속 — 시작한 실행을 끝까지 이어 가는 쪽.
+- `cs/reliability/31-batch-job-restart-and-checkpoint/2-summary.md` "관련 주제·근거" — 걸음 단위의 이어 가기와 그 한도.
+- `cs/reliability/13-idempotency/2-summary.md` · `cs/api-design/05-idempotency-keys/2-summary.md` "관련 주제·근거" — 워크플로 엔진의 액티비티 재시도와 멱등 키.
+- `cs/ops-patterns/08-saga/2-summary.md` — "실제 시스템" 줄 옆에 한 줄.
+
+### 확인하지 못한 것
+
+- 작업 목록이 "기준 출처를 열지 못하고 넣은 B"라고 적은 주제다. 교과서나 강의 계획서 같은 기준 문서는 찾지 못했고, 엔진의 공식 문서와 논문 하나를 근거로 삼았다.
+- 실험은 Temporal 하나로만 돌렸다. 9절 표의 다른 엔진은 문서의 서술만 옮겼고, 엔진마다 어긋남을 알아채는 정도와 오류의 꼴은 확인하지 않았다.
+- A-1의 이력 20 ~ 21번(`WorkflowTaskScheduled` 뒤의 `WorkflowTaskTimedOut`)을 "죽은 워커의 전용 큐로 간 태스크가 시간 초과된 자국"으로 읽은 것은 Sticky Execution 문서의 설명(기본 5초)과 사건의 시각 차(5초)를 맞춰 본 풀이다. 서버 소스에서 그 타임아웃의 종류를 확인하지는 않았다.
+- B-2에서 `fetchHistory`가 돌려준 목록에는 15번 뒤에 16 · 17번(`WorkflowTaskScheduled` · `Started`)이 더 있었고 `describe`의 이력 길이는 15였다. 다시 시도 중인 태스크가 임시로 보인 것으로 짐작했고 본문에는 15번까지만 실었다.
+- `getVersion`이 "이력에 표시가 없으면 기본 판을 돌려준다"는 것은 실험 B-3의 결과(`no-check`)와 Java 문서의 예로 확인했다. 표시를 남기는 정확한 시점과 여러 번 부를 때의 동작은 문서의 서술만 옮겼다.
+- Temporal의 이력 한도 가운데 사건 수(51,200)는 실험으로 봤다. 크기 한도(50 MB)와 경고(10 MB)는 문서의 값만 옮겼다. 실험에서 종료된 실행의 이력 크기는 `describe`가 6,569,903바이트로 보였다.
+- 종료된 실행의 이력(사건 51,201개)은 재실행 시간을 재지 못했다(재실행 명령이 결과를 내지 않고 끝났고 까닭을 캐지 않았다).
+- 워커 버전 고정의 값("옛 빌드의 워커를 실행이 끝날 때까지 띄워 둔다")은 문서의 "Pinned 워크플로는 한 배포 판에서 끝난다"에서 이끈 것이다.
+- Step Functions의 "exactly-once 모델"은 AWS 문서의 표현을 그대로 옮겼다. 그 보장의 안쪽(서비스가 태스크 호출을 어떻게 한 번으로 만드는지)은 열어 보지 않았다.
+- 장애 3의 "5분마다 한 걸음이면 30일에 51,840개"는 액티비티 쪽 사건 여섯 개만 센 직접 계산이다. 타이머의 사건까지 세면 더 빨리 닿는다.
+- 장애 1 ~ 5의 장면은 실제 사고 기록이 아니라 실험과 문서에서 이끈 것이다.
