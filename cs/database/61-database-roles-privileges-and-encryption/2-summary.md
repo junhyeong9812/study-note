@@ -78,11 +78,12 @@ DB는 "누구인가"를 **역할(role)**로, "무엇을 해도 되나"를 **권�
     └ 보통의 권한: SELECT · INSERT …                              <- 스스로 거둘 수도 있다
 
   그 밖의 역할
-    └ 소유자가 GRANT 한 권한만.  PUBLIC = "모든 역할"을 뜻하는 이름
+    └ GRANT 로 받은 권한만.  PUBLIC = "모든 역할"을 뜻하는 이름
 ```
 
 - *소유자*: 객체를 만든 문장을 실행한 역할. 처음에는 소유자(와 슈퍼유저)만 그 객체로 무엇이든 할 수 있다(5.9).
 - 객체를 고치거나 없앨 권리는 소유자에게 타고난 것이라 `GRANT`로 주거나 `REVOKE`로 거둘 수 없다(5.9). 그래서 **앱이 소유자로 접속하면 `DROP TABLE`을 막을 방법이 권한에는 없다.** 실험에서 소유자가 자기에게 `REVOKE ALL`을 한 뒤 `SELECT`는 `permission denied for table`이었지만, 자기에게 다시 `GRANT`하는 것과 `DROP TABLE`은 그대로 됐다. 소유자는 권한을 다시 줄 힘을 잃지 않는다(5.9).
+  - 이 힘이 다른 역할에 닿는 길은 따로 있다. 소유 역할의 **구성원**은 그 힘을 물려받고(5.9), 테이블은 **스키마의 소유자**도 없앨 수 있다(DROP TABLE 문서). 실험에서도 둘 다 됐다. 앱 역할을 소유 역할의 구성원으로 넣으면 나눈 뜻이 없어진다.
 - 권한의 종류는 객체마다 다르다(5.9, 표 5.1).
 
 | 객체 | 줄 수 있는 권한 | ACL의 글자 |
@@ -95,7 +96,7 @@ DB는 "누구인가"를 **역할(role)**로, "무엇을 해도 되나"를 **권�
 | 함수 · 프로시저 | `EXECUTE` | `X` |
 
 - *ACL*: access control list. 객체마다 붙는 "누가 무엇을 누구에게서 받았나"의 목록이다. `\dp`가 `받은 역할=권한 글자/준 역할` 꼴로 보인다. `shop_app=arwd/migrator`는 "shop_app이 넣기 · 읽기 · 고치기 · 지우기를 migrator에게서 받았다"이다. 받은 역할 자리가 비면 `PUBLIC`이다(5.9).
-- `PUBLIC`이 처음부터 갖는 권한이 있다. 데이터베이스의 `CONNECT`와 `TEMPORARY`, 함수의 `EXECUTE`, 언어와 타입의 `USAGE`다. 테이블 · 열 · 시퀀스 · 스키마에는 없다(5.9).
+- `PUBLIC`이 처음부터 갖는 권한이 있다. 데이터베이스의 `CONNECT`와 `TEMPORARY`, 함수의 `EXECUTE`, 언어와 타입의 `USAGE`다. 테이블 · 열 · 시퀀스와 새로 만든 스키마에는 없다(5.9). 처음부터 있는 `public` 스키마에는 `PUBLIC`의 `USAGE`가 있다(5.11.4).
 - `public` 스키마에 객체를 만드는 권한은 15판부터 `PUBLIC`에게 없다. 14판 이하에서 올린 데이터베이스에는 남아 있어 `REVOKE CREATE ON SCHEMA public FROM PUBLIC`으로 거둔다(5.11.4 · 5.11.6, 15.0 릴리스 노트).
 - `UPDATE` · `DELETE`가 `WHERE`에서 열을 읽으면 `SELECT` 권한도 필요하다(5.9).
 
@@ -197,10 +198,11 @@ ERROR:  permission denied for function order_total
 ```
 
 - *`pg_hba.conf`*: 접속 종류 · 주소 · 데이터베이스 · 역할의 조합마다 인증 방법을 적는 파일. hba는 host-based authentication이다.
-- 위에서부터 읽어 **처음 맞는 줄 하나**만 쓴다. 그 줄의 인증이 실패해도 다음 줄로 넘어가지 않는다. 맞는 줄이 없으면 거절이다(20.1). 파일은 서버가 뜰 때와 다시 읽으라는 신호를 받을 때 읽힌다 — 고친 뒤 `pg_ctl reload`나 `pg_reload_conf()`를 한다(20.1).
+- 위에서부터 읽어 **처음 맞는 줄 하나**만 쓴다. 그 줄의 인증이 실패해도 다음 줄로 넘어가지 않는다. 맞는 줄이 없으면 거절이다(20.1). 파일은 서버가 뜰 때와 다시 읽으라는 신호를 받을 때 읽힌다 — 고친 뒤 `pg_ctl reload`나 `pg_reload_conf()`를 한다. Windows에서는 고친 것이 다음 새 접속부터 바로 쓰인다(20.1).
 - `host`는 암호화 여부를 가리지 않는 TCP, `hostssl`은 TLS로 맺은 TCP만, `local`은 유닉스 소켓이다. 역할 칸의 `+이름`은 그 역할의 구성원 전부다(20.1).
 - `trust`는 붙을 수 있는 누구에게나 원하는 역할로의 로그인을 비밀번호 없이 허락한다(20.1). 원격 주소에 쓰면 인증이 없는 것과 같다.
 - *SCRAM*: Salted Challenge Response Authentication Mechanism(RFC 5802, SHA-256판은 RFC 7677). 비밀번호를 선에 싣지 않고 서로 가진 것을 증명하는 방식이다.
+  - 방법을 고르는 쪽은 서버다. libpq는 기본으로 서버가 요구하는 어떤 인증 방법이든 받아들인다(연결 매개변수 `require_auth`). 그래서 가짜 서버가 평문 비밀번호를 요구하면 클라이언트는 비밀번호를 그대로 보낸다(아래 7절의 실험). `require_auth=scram-sha-256`이면 접속이 실패한다.
   - 서버는 비밀번호가 아니라 `SCRAM-SHA-256$<반복 횟수>:<솔트>$<StoredKey>:<ServerKey>`를 `pg_authid`에 둔다(카탈로그 문서). 실험에서 `SCRAM-SHA-256$4096:`으로 시작했다. 4096은 `scram_iterations`의 기본값이다.
   - 솔트와 반복으로 키를 늘리는 원리는 [security/08번](../../security/08-password-storage-and-kdf/2-summary.md)이 다룬다. RFC 5802는 그 함수 `Hi()`가 "essentially, PBKDF2"라고 적는다.
   - `md5` 방식은 쓰지 않을 예정으로 표시돼 있고, 19판은 MD5 비밀번호로 인증에 성공하면 경고를 낸다(20.5, 19.0 릴리스 노트).
@@ -216,11 +218,12 @@ ERROR:  permission denied for function order_total
 |---|---|---|---|
 | `disable` | 아니오 | 아니오 | 암호화하지 않는다 |
 | `allow` · `prefer` | 그럴 수도 | 아니오 | 되면 암호화한다. `prefer`가 기본값이다 |
-| `require` | 예 | 아니오 | 암호화하되 서버의 인증서를 확인하지 않는다 |
+| `require` | 예 | 아니오 | 암호화하되 서버의 인증서를 확인하지 않는다. 다만 루트 CA 파일이 있으면 `verify-ca`처럼 확인한다 |
 | `verify-ca` | 예 | CA의 정책에 달림 | 인증서가 믿는 CA의 것인지 확인한다 |
 | `verify-full` | 예 | 예 | 거기에 더해 인증서의 이름이 접속한 호스트 이름과 같은지 확인한다 |
 
 - *중간자(MITM)*: 클라이언트와 서버 사이에서 서버인 척하며 바이트를 읽고 넘기는 제3자.
+- `require`의 그 예외는 옛 판과의 호환 때문에 있고, 문서는 기대지 말라고 적는다(32.19.1). 확인이 필요하면 `verify-ca`나 `verify-full`을 적는다. 아래에서 `require`라고 하면 루트 CA 파일이 없는 경우다.
 - 문서는 기본값 `prefer`가 "보안의 관점에서는 말이 되지 않는다"고 적는다. 옛 판과의 호환 때문에 남은 기본값이다(32.19.3).
 - 핸드셰이크와 인증서 사슬의 원리는 [network/29번](../../network/29-tls-handshake/2-summary.md), 인증서의 발급과 교체는 [network/32번](../../network/32-mtls-and-cert-operations/2-summary.md)이 다룬다.
 
@@ -244,8 +247,9 @@ sslmode=verify-full sslrootcert=ca.crt host=db.example.test hostaddr=127.0.0.1  
 sslmode=verify-ca  sslrootcert=(다른 CA)                     -> SSL error: certificate verify failed
 ```
 
-- 평문 연결에서는 역할 이름 · 쿼리 · 결과가 글자로 보였다. 비밀번호는 평문 연결에서도 보이지 않았다. SCRAM이 비밀번호를 싣지 않기 때문이다. 그래서 "비밀번호가 안전하다"와 "데이터가 안전하다"는 다른 말이다.
+- 평문 연결에서는 역할 이름 · 쿼리 · 결과가 글자로 보였다. 비밀번호는 평문 연결에서도 보이지 않았다. 서버가 SCRAM을 요구했고 SCRAM은 비밀번호를 싣지 않기 때문이다. 그래서 "비밀번호가 안전하다"와 "데이터가 안전하다"는 다른 말이다.
 - `require`는 인증서가 누구 것인지 묻지 않고 붙었다. 이름이 다른 서버를 걸러 낸 것은 `verify-full`뿐이었다.
+- 다른 CA의 인증서를 내밀고 평문 비밀번호를 요구하는 가짜 서버(Python)를 띄우면, `require`로 붙은 `psql`은 비밀번호 `app-pw-1`과 이어지는 `INSERT` 문장을 그대로 넘겼다. `verify-full`은 `certificate verify failed`로, `require_auth=scram-sha-256`은 `server requested a cleartext password`로 끊겼다.
 
 ### 8. 저장 암호화 — 어느 층에서 잠그면 누구를 막나
 
@@ -260,7 +264,7 @@ sslmode=verify-ca  sslrootcert=(다른 CA)                     -> SSL error: cer
 - 층은 서로를 대신하지 않는다. 선의 암호화는 디스크의 파일을 지키지 않고, 디스크의 암호화는 권한이 넘치는 계정의 조회를 막지 않는다.
 - ①은 파일시스템이 올라와 있는 동안의 공격을 막지 못한다. 올라와 있으면 OS가 평문으로 보여 주기 때문이다(18.8).
 - ②는 복호화하는 잠깐 동안 평문과 키가 서버에 있다. 서버를 완전히 쥔 사람은 그때 가로챌 수 있다(18.8). pgcrypto 문서는 함수가 서버 안에서 돌므로 데이터와 비밀번호가 클라이언트와의 사이를 평문으로 오간다고 적고, 로컬 접속이나 TLS와 관리자에 대한 신뢰를 조건으로 든다(F.26.8.3).
-- ③은 서버 관리자를 믿을 수 없을 때의 길이다(18.8). 대신 DB는 그 열로 걸러 내거나 정렬하거나 인덱스를 타지 못한다 — 서버가 보는 것은 뜻 모를 바이트이기 때문이다.
+- ③은 서버 관리자를 믿을 수 없을 때의 길이다(18.8). 대신 DB는 그 열을 원래 값의 뜻대로 걸러 내거나 정렬하거나 인덱스로 찾지 못한다 — 서버가 보는 것은 뜻 모를 바이트이기 때문이다. 암호화할 때마다 결과가 달라지는 방식이면 같은 값끼리의 비교도 안 된다(`pgp_sym_encrypt`로 같은 글자를 두 번 암호화해 견주면 거짓이었다).
 - 읽기 계정으로 새는 열은 암호화보다 먼저 열 권한으로 가린다(5절). 암호화는 권한을 지나친 뒤의 방어다.
 - 키를 어디에 두고 어떻게 바꾸는가는 [security/09번](../../security/09-randomness-and-key-management/2-summary.md)(봉투 암호화)이, 어느 열이 암호화의 대상인가는 [security/27번](../../security/27-pii-classification-masking-retention/2-summary.md)이 다룬다.
 
@@ -282,14 +286,15 @@ LOG:  statement: INSERT INTO shop.cards_enc VALUES (1, 'kim', public.pgp_sym_enc
 
 - 평문 열의 값은 데이터 파일뿐 아니라 WAL과 덤프에도 그대로 있었다. 디스크를 잠그더라도 백업 파일은 다른 곳에 놓이므로 따로 잠가야 한다. 백업은 [20번](../20-backup-and-pitr/2-summary.md), WAL은 [19번](../19-wal-and-logging/2-summary.md)이 다룬다.
 - 틀린 키로 복호화하면 `ERROR:  Wrong key or corrupt data`였다. 키 없이 그 열을 조회한 계정이 얻는 것은 뜻 모를 바이트뿐이다. 그리고 열을 암호화하자 원래 값이 세 곳에서 사라졌지만 **문장 로그에 평문과 키가 함께** 남았다. 문서도 문장 로그가 민감한 값을 드러낼 수 있다고 적는다(19.8, `log_statement`).
+- `log_statement`를 꺼도 길이 남는다. 에러로 끝난 문장은 기본으로 로그에 적힌다(`log_min_error_statement`의 기본값 `error`). `log_statement = 'none'`에서 기본 키가 겹치는 `INSERT`를 보내자 `STATEMENT:` 줄에 평문과 키가 남았고, 성공한 `INSERT`는 남지 않았다. 오래 걸린 문장을 적는 `log_min_duration_statement`도 문장의 글자를 남긴다(19.8).
 
 ### 9. 감사 — 누가 무엇을 했나
 
 - 서버가 기본으로 남길 수 있는 것은 접속(`log_connections`) · 끊김(`log_disconnections`) · 문장(`log_statement`: `none` · `ddl` · `mod` · `all`)이다. `log_statement`의 기본값은 `none`이다(19.8).
-- 문장 로그는 "사용자가 보낸 글"을 남긴다. 그 문장이 안에서 **무엇을 건드렸는지**는 남기지 않는다. pgAudit 확장은 문장의 종류(READ · WRITE · ROLE · DDL …)와 닿은 객체의 이름을 줄마다 적는다(pgAudit README).
+- 문장 로그는 "사용자가 보낸 글"을 남긴다. 그 문장이 안에서 **무엇을 건드렸는지**는 남기지 않는다. pgAudit 확장은 문장의 종류(READ · WRITE · ROLE · DDL …)를 가르고, 안에서 실행된 문장을 따로 적으며, DDL의 줄에는 객체의 이름도 적는다(pgAudit README). 세션 감사의 `SELECT` · DML 줄에는 기본으로 객체 이름이 비어 있고 `pgaudit.log_relation`을 켜야 테이블마다 줄이 생긴다.
   - *세션 감사*: 종류로 고른다(`pgaudit.log = 'role, ddl'`).
-  - *객체 감사*: 테이블로 고른다. 감사용 역할(`pgaudit.role`)에 권한을 준 테이블과 명령만 남는다. 권한 체계를 "무엇을 적을까"의 표로 다시 쓰는 셈이다.
-- 한계 둘을 README가 밝힌다. 설정은 슈퍼유저만 바꿀 수 있다 — 거꾸로 말해 슈퍼유저의 행동은 이 로그로 묶지 못한다. 그리고 기록은 트랜잭션과 묶이지 않아 커밋된 일의 줄이 없을 수도, 되돌려진 일의 줄이 있을 수도 있다(Caveats).
+  - *객체 감사*: 테이블로 고른다. 감사용 역할(`pgaudit.role`)에 권한을 준 테이블과 명령만 남는다. 대상은 `SELECT` · `INSERT` · `UPDATE` · `DELETE`뿐이고 `TRUNCATE`는 들지 않는다. 권한 체계를 "무엇을 적을까"의 표로 다시 쓰는 셈이다.
+- 한계 둘을 README가 밝힌다. 슈퍼유저는 pgAudit으로 믿을 만하게 감사할 수 없다 — 감사 설정을 바꿀 수 있는 역할이기 때문이다. (설정의 `SET` 권한을 `GRANT SET ON PARAMETER`로 받은 역할도 바꿀 수 있다. 앱 역할에 주지 않는다.) 그리고 기록은 트랜잭션과 묶이지 않아 커밋된 일의 줄이 없을 수도, 되돌려진 일의 줄이 있을 수도 있다(Caveats).
 - 업무 사건의 감사 기록(누가 환불을 승인했나)을 어디에 어떻게 남기는가는 [reliability/18번](../../reliability/18-logs-traces-audit-roles/2-summary.md)과 [security/26번](../../security/26-security-logging-and-audit/2-summary.md)이 다룬다. 여기는 DB 계정의 행동까지다.
 
 ### 실험: 문장 로그와 pgAudit
@@ -346,6 +351,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA shop GRANT SELECT ON TABLES    TO shop_read;
 
 - 기본 권한을 테이블보다 **먼저** 건다. 그러면 이관 스크립트마다 `GRANT`를 적지 않아도 된다. 이미 있는 테이블에는 `GRANT … ON ALL TABLES IN SCHEMA`를 한 번 더 한다.
 - 테이블을 만드는 일은 `migrator`로만 한다. 다른 역할이 만든 테이블에는 이 기본 권한이 붙지 않는다(실험).
+- 위 설정은 읽기 전용 그룹에 새 테이블의 **모든 열**을 연다. 가릴 열이 있는 테이블은 만들 때 `REVOKE SELECT ON … FROM shop_read`를 하고 `GRANT SELECT (열, …)`로 다시 준다(5절).
 - 앱 역할에는 `TRUNCATE` · `REFERENCES` · `TRIGGER`를 주지 않는다. 문서는 뒤의 둘을 줄 때 크게 조심하라고 적는다. 남이 만든 트리거와 외래 키가 다른 역할의 권한으로 함수를 돌리게 되기 때문이다(5.9).
 
 ### 2. 권한을 거꾸로 읽는다 — 진단 조회
@@ -359,17 +365,16 @@ SELECT rolname, rolsuper, rolcreaterole, rolbypassrls FROM pg_roles WHERE rolnam
 SELECT c.relname, pg_get_userbyid(c.relowner) AS owner
   FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
  WHERE n.nspname = 'shop' AND c.relkind = 'r';
--- 역할마다 테이블에 받은 권한
+-- 역할마다 테이블에 받은 권한(지금 역할이 주거나 받은 것만 보이므로 관리자로 돌린다. PUBLIC 은 빠진다)
 SELECT grantee, table_name, string_agg(privilege_type, ',' ORDER BY privilege_type)
   FROM information_schema.role_table_grants WHERE table_schema = 'shop' GROUP BY 1, 2;
--- 한 역할이 한 객체에 그 일을 할 수 있나(소속으로 받은 것까지 계산한다)
+-- 한 역할이 한 객체에 그 일을 할 수 있나(상속하는 소속으로 받은 것까지 계산한다)
 SELECT has_table_privilege('shop_app', 'shop.orders', 'TRUNCATE');
 ```
 
 - `psql`에서는 `\dp`(객체의 ACL) · `\ddp`(기본 권한) · `\du`(역할과 속성) · `\dn+`(스키마)가 같은 것을 보인다. 소속은 `pg_auth_members`에 있다.
 - 실험에서 둘째 조회가 슈퍼유저가 만든 `hotfix`의 소유자를 `postgres`로 보였다. 권한이 빠진 테이블은 소유자부터 본다.
 - 역할을 없앨 때는 `REASSIGN OWNED BY 옛역할 TO 새역할` → `DROP OWNED BY 옛역할` → `DROP ROLE`의 차례로, 앞의 둘은 데이터베이스마다 돌린다(21.4). 실험에서 권한이 남은 `shop_app`의 `DROP ROLE`은 `role "shop_app" cannot be dropped because some objects depend on it`과 남은 권한 여덟 줄을 보였고 `DROP OWNED BY` 뒤에 지워졌다. `DROP OWNED`는 그 역할이 가진 객체도 지우므로 넘기기가 먼저다.
-
 
 ## 장애 시나리오와 대처
 
@@ -396,7 +401,7 @@ SELECT has_table_privilege('shop_app', 'shop.orders', 'TRUNCATE');
 
 - **현상**: 보안 점검에서 DB 구간의 패킷에 쿼리가 글자로 보인다. 또는 주소가 바뀐 틈에 앱이 다른 서버에 붙어 데이터를 보냈다.
 - **보이는 형태**: 에러가 없다. `SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()`가 `f`다(실험의 평문 연결). 실험의 중계기에서 평문 연결은 역할 이름과 쿼리와 결과가 다 읽혔다.
-- **원인**: 서버의 `ssl = on`은 강제가 아니다. `host` 줄은 평문도 받고, 클라이언트의 기본값 `prefer`는 암호화가 안 되면 평문으로 붙는다. `require`는 인증서의 주인을 확인하지 않는다(libpq의 `sslmode` 설명 · 32.19.3).
+- **원인**: 서버의 `ssl = on`은 강제가 아니다. `host` 줄은 평문도 받고, 클라이언트의 기본값 `prefer`는 암호화가 안 되면 평문으로 붙는다. `require`는 루트 CA 파일이 없으면 인증서를 확인하지 않는다(libpq의 `sslmode` 설명 · 32.19.3).
 - **대처**
   - 서버: `host` 줄을 `hostssl`로 바꾼다. 평문은 `no pg_hba.conf entry … no encryption`으로 거절된다.
   - 클라이언트: `sslmode=verify-full`과 CA 인증서(`sslrootcert`)를 준다. 서버만 바꾸면 엿보기는 막아도 가짜 서버는 걸러지지 않는다 — 두 쪽이 한 벌이다. 이름이 다르면 `server certificate for … does not match host name`으로 막힌다.
@@ -408,7 +413,7 @@ SELECT has_table_privilege('shop_app', 'shop.orders', 'TRUNCATE');
 - **원인**: 서버에서 암호화하면 평문과 키가 문장의 글자로 서버에 온다. 문장 로그는 그 문장을 적는다(19.8).
 - **대처**
   - 긴급: 그 키를 바꾸고 로그의 보존 범위에서 해당 줄을 지우거나 접근을 막는다.
-  - 근본: 앱에서 암호화해 바이트로 넣는다. 서버에서 해야 하면 그 문장이 문장 로그와 감사 로그에 남지 않게 설정을 가른다. 로그에 비밀이 남는 문제 전반은 [security/26번](../../security/26-security-logging-and-audit/2-summary.md).
+  - 근본: 앱에서 암호화해 바이트로 넣는다. 서버에서 해야 하면 그 문장이 문장 로그와 감사 로그에 남지 않게 설정을 가른다. 에러로 끝난 문장이 적히는 길(`log_min_error_statement`)도 함께 본다. 로그에 비밀이 남는 문제 전반은 [security/26번](../../security/26-security-logging-and-audit/2-summary.md).
 
 ## 핵심 문장
 
@@ -435,10 +440,10 @@ SELECT has_table_privilege('shop_app', 'shop.orders', 'TRUNCATE');
   - 21장 Database Roles — 21.1(역할은 클러스터 전체) · 21.2(속성 · 슈퍼유저) · 21.3(소속 · `INHERIT` · `SET`) · 21.4(역할 없애기) · 21.5(미리 만든 역할) <https://www.postgresql.org/docs/19/user-manag.html>
   - 5.9 Privileges — 소유자의 타고난 권리, 권한의 종류와 표 5.1 · 5.2, `PUBLIC`의 기본 권한, `\dp` 읽는 법 <https://www.postgresql.org/docs/19/ddl-priv.html>
   - 5.10 Row Security Policies(소유자와 `BYPASSRLS`) <https://www.postgresql.org/docs/19/ddl-rowsecurity.html> · 5.11 Schemas(5.11.4 · 5.11.6 `public` 스키마) <https://www.postgresql.org/docs/19/ddl-schemas.html>
-  - GRANT(Notes: 열 권한 · 시퀀스) <https://www.postgresql.org/docs/19/sql-grant.html> · ALTER DEFAULT PRIVILEGES <https://www.postgresql.org/docs/19/sql-alterdefaultprivileges.html> · CREATE FUNCTION(`SECURITY DEFINER`) <https://www.postgresql.org/docs/19/sql-createfunction.html>
+  - GRANT(Notes: 열 권한 · 시퀀스) <https://www.postgresql.org/docs/19/sql-grant.html> · ALTER DEFAULT PRIVILEGES <https://www.postgresql.org/docs/19/sql-alterdefaultprivileges.html> · CREATE FUNCTION(`SECURITY DEFINER`) <https://www.postgresql.org/docs/19/sql-createfunction.html> · DROP TABLE(없앨 수 있는 역할) <https://www.postgresql.org/docs/19/sql-droptable.html> · `role_table_grants` <https://www.postgresql.org/docs/19/infoschema-role-table-grants.html>
   - 20.1 The pg_hba.conf File <https://www.postgresql.org/docs/19/auth-pg-hba-conf.html> · 20.5 Password Authentication <https://www.postgresql.org/docs/19/auth-password.html> · `pg_authid` <https://www.postgresql.org/docs/19/catalog-pg-authid.html>
-  - 18.8 Encryption Options <https://www.postgresql.org/docs/19/encryption-options.html> · 18.9 Secure TCP/IP Connections with SSL <https://www.postgresql.org/docs/19/ssl-tcp.html> · libpq 32.19 SSL Support(표 32.1) <https://www.postgresql.org/docs/19/libpq-ssl.html> · 연결 매개변수 `sslmode` <https://www.postgresql.org/docs/19/libpq-connect.html>
-  - 19.8 Error Reporting and Logging(`log_statement` · `log_connections`) <https://www.postgresql.org/docs/19/runtime-config-logging.html> · 19.3(`password_encryption` · `scram_iterations`) <https://www.postgresql.org/docs/19/runtime-config-connection.html> · F.26 pgcrypto(F.26.8.3) <https://www.postgresql.org/docs/19/pgcrypto.html>
+  - 18.8 Encryption Options <https://www.postgresql.org/docs/19/encryption-options.html> · 18.9 Secure TCP/IP Connections with SSL <https://www.postgresql.org/docs/19/ssl-tcp.html> · libpq 32.19 SSL Support(표 32.1) <https://www.postgresql.org/docs/19/libpq-ssl.html> · 연결 매개변수 `sslmode` · `require_auth` <https://www.postgresql.org/docs/19/libpq-connect.html>
+  - 19.8 Error Reporting and Logging(`log_statement` · `log_connections` · `log_min_error_statement`) <https://www.postgresql.org/docs/19/runtime-config-logging.html> · 19.3(`password_encryption` · `scram_iterations`) <https://www.postgresql.org/docs/19/runtime-config-connection.html> · F.26 pgcrypto(F.26.8.3) <https://www.postgresql.org/docs/19/pgcrypto.html>
   - 릴리스 노트 15.0(`public` 스키마의 `CREATE`를 `PUBLIC`에게서 뺌) <https://www.postgresql.org/docs/release/15.0/> · 19.0(MD5 인증 성공 때의 경고) <https://www.postgresql.org/docs/19/release-19.html>
 - 그 밖의 1차 출처(2026-12-31에 열어 확인)
   - pgAudit README(저장소 `pgaudit/pgaudit`의 기본 가지) — Why pgAudit · Settings · Object Audit Logging · Format · Caveats <https://github.com/pgaudit/pgaudit>
@@ -447,4 +452,5 @@ SELECT has_table_privilege('shop_app', 'shop.orders', 'TRUNCATE');
   - 권한: 권한 없는 역할이 스키마 → 테이블 → 시퀀스의 차례로 막히는 것, 앱 역할의 `TRUNCATE` · `DROP` · `CREATE` 거절, 기본 권한(설정 전 · 후에 만든 테이블과 다른 역할이 만든 테이블 · `\ddp`), 소유자가 자기 권한을 거둔 뒤 다시 주기, 그룹 역할과 `INHERIT FALSE`, 열 권한과 열 단위 `REVOKE`, 정의자 권한 함수와 `PUBLIC`의 `EXECUTE`, `CONNECT` 거두기, 카탈로그 조회, `DROP ROLE`과 `DROP OWNED`, 행 수준 보안이 걸린 테이블을 소유자와 앱 역할로 조회
   - 접속: `pg_hba.conf` 규칙의 차례, `hostssl`, 저장된 비밀번호의 머리 글자, `sslmode` 다섯 경우, TCP 중계기에 적힌 바이트
   - 저장과 감사: 평문 열과 pgcrypto 열의 값을 데이터 파일 · WAL · `pg_dump` · 서버 로그에서 찾기, `log_statement = 'ddl'`과 pgAudit의 세션 · 객체 감사
+  - 경계: 소유 역할의 구성원과 스키마 소유자의 `DROP TABLE`, `GRANT SET ON PARAMETER`를 받은 역할의 감사 설정 바꾸기, 가짜 서버가 받은 비밀번호와 문장, 루트 CA 파일을 준 `require`, 에러로 끝난 문장의 로그, 적용 1의 SQL 전체
   - 돌리지 않은 것: 디스크 · 파일시스템 암호화(관리자 권한이 필요하다), 클라이언트 인증서 인증, 다른 호스트 사이의 실제 중간자, 다른 DB 제품에서의 같은 실험
