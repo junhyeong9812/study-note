@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §14에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 22 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 23 · 검수 완료 0
 
 > 기존 보유 0 — **갭 최대**. 왜·무엇을 → 단위 테스트의 질 → 테스트 더블·학파 → TDD → 설계 기법 → 통합·계약 → 고급 기법 → 불안정성.
 > 뼈대: Google 『Software Engineering at Google』(이하 SWE@G — 11·12·13·14장), Khorikov 『Unit Testing Principles, Practices, and Patterns』, Beck 『TDD by Example』·"Canon TDD"(2023), Fowler "Mocks Aren't Stubs", Meszaros 『xUnit Test Patterns』, Feathers 『Working Effectively with Legacy Code』.
@@ -33,3 +33,4 @@
 | 20 | `test-symptom-index` | 역색인: CI 가끔 실패, 리팩터링마다 대량 실패, 초록인데 운영 장애, 테스트 느림, 커버리지 높은데 버그 | 필수 | 초안(Claude) | [20-test-symptom-index](20-test-symptom-index/) |
 | 21 | `test-incidents` | 실사건: Apple `goto fail`(2014, 중복 goto로 서명 검증 우회 — 음성 테스트 부재) · CrowdStrike(2024, 콘텐츠 검증기 결함과 단계적 배포 부재 — 운영 관점은 reliability/53) | 권장 | 초안(Claude) | [21-test-incidents](21-test-incidents/) |
 | 22 | `fuzzing-and-sanitizers` | 퍼징과 새니타이저(읽는 자리: 14 뒤, 15 앞). 타깃 · 엔진 · 오라클, 커버리지 유도(간선 · 횟수 구간), 시드 말뭉치와 두 가지 줄이기(말뭉치 · 입력 하나), 죽지 않는 잘못을 실패로 바꾸는 새니타이저, 속성 기반 테스트와의 차이(입력의 출처 · 기본 오라클), 퍼즈 타깃의 조건 | 권장 | 초안(Claude) | [22-fuzzing-and-sanitizers](22-fuzzing-and-sanitizers/) |
+| 23 | `ci-test-strategy-selection-and-parallelism` | CI 의 테스트 전략(읽는 자리: 09 뒤). presubmit 과 post-submit 에 무엇을 두나(빠르고 믿을 만한 것만 · 내준 커버리지와 롤백), 테스트 선택(의존 그래프 · 의존 거리 · 예측), 샤딩과 병렬 실행(개수 대 소요 시간 · 하한 · 준비 시간), 묶어서 돌리기와 범인 찾기, 격리 대기열 | 권장 | 초안(Claude) | [23-ci-test-strategy-selection-and-parallelism](23-ci-test-strategy-selection-and-parallelism/) |

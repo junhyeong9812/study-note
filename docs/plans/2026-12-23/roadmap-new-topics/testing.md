@@ -71,3 +71,67 @@
 ### 출처 대조
 
 출처 열여덟 곳을 새로 받아 정리 글의 사실 문장(어림으로 90개 남짓)과 견주고, C · Go 실험을 모두 다시 돌렸다. 시드를 고정한 libFuzzer 의 실행 횟수(시드 1 ~ 10, 체크섬 빌드 셋)와 말뭉치의 수(67 → 14 → 9)는 같게 나왔다. 열 곳을 고쳤다: 용어집이 드는 엔진의 예(AFL++ → AFL), UBSan 이 기본으로는 멈추지 않는다는 점과 명령의 `-fno-sanitize-recover=undefined`(적힌 명령대로면 보고하고도 종료 코드 0), Go 의 타임아웃(문서의 1초가 아니라 1.27.1 에서는 60초), AFL 의 탐욕 방식 문장과 피드백 없음 행의 "같은 실행 횟수"를 출처의 세기로, 말뭉치 67개에 겹친 내용이 든다는 점, 줄인 입력의 마지막 바이트가 실행마다 다르다는 점, 체크섬 로그의 시드, `fuzz` 이름의 유래, "도달하지 못한다"의 단정. 질문 · 정답 · 단계 학습에서 고칠 것은 없었다. 남은 약한 곳: `CMP-` 줄의 해석은 소스로 따라가지 않았고, Jazzer · ClusterFuzzLite 는 문서만 보았으며, Go 의 처리량은 기계의 부하에 따라 달라진다(다시 돌렸을 때 30초에 905만 회).
+
+## 23-ci-test-strategy-selection-and-parallelism — CI 의 테스트 전략 (2026-12-31)
+
+### 범위
+
+- 변경 수 × 테스트 수의 곱과 세 가지 조절(언제 · 무엇을 · 어떻게), presubmit 과 post-submit 에 무엇을 두는지의 기준과 맞바꿈, 테스트 선택(의존 그래프 · 의존 거리 · 예측 선택 · 결과 캐시), 샤딩과 병렬 실행(개수 대 소요 시간 · 하한 · 준비 시간 · 도구마다의 나누는 법), 묶어서 돌리기와 범인 찾기(불안정 테스트와의 관계), 격리 대기열이 CI 에서 놓이는 자리.
+- 읽는 자리는 09 뒤다. 폴더 번호는 23이라 커리큘럼 14절 표의 끝에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README 는 생성기로 다시 만들었다(초안 22 → 23).
+- 파일: `1-question.md`(9문항 — 자료는 질문마다 몸 안에 넣었다) · `2-summary.md`(438줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합, 새 질문 N1) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` 에서 presubmit · post-submit · 테스트 선택 · 샤드 · 격리(quarantine) · 병합 큐 · TAP 을 찾았다. 테스트 선택과 테스트 샤딩을 다룬 글은 없었다(샤드는 데이터베이스 쪽 글에만 나온다).
+- 일부가 이미 있어 **좁혔다**.
+  - presubmit · post-submit 의 뜻, "빠른 것 먼저"(커밋 단계 5 ~ 10분), 병합 큐와 mid-air collision, 파이프라인 DAG 와 임계 경로, 묶음의 이분 탐색 한 줄: `engineering-practice/06`. 이 글은 뜻을 다시 정의하지 않고 "각 단계에 무엇을 둘지의 기준과 내주는 것"만 썼다.
+  - 불안정 테스트의 원인 · 재시도가 가리는 것 · 격리의 조건(담당자 · 기한 · 상한, Fowler · Micco): `testing/09`. 이 글의 6절은 격리가 CI 의 어느 줄에 놓이고 재시도와 무엇이 다른지만 다루고 나머지는 가리켰다.
+  - 테스트의 크기와 범위: `testing/01`. 병렬 실행이 드러내는 공유 자원: `testing/09` 장애 5 · `testing/11`. 입력 해시와 캐시 · 영향 범위: `engineering-practice/07`.
+- 다시 정의하지 않고 가리킨 것: 탐욕법(`algorithm/23`), 이분 탐색(`algorithm/06`), 그래프 탐색(`algorithm/11` · `12`).
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다.
+
+- 『Software Engineering at Google』 23장 — presubmit 의 기준과 맞바꿈, 전부를 presubmit 에 두지 않는 까닭, 95%+, TAP(의존 그래프 · 묶음 · 범인 찾기 · 자동 롤백), 밀폐 테스트와 Assistant(14분의 1 · 하루 50건), Takeout(12분의 1 · 표시의 자동 정리), hotlist. <https://abseil.io/resources/swe-book/html/ch23.html>
+- Memon 외 "Taming Google-Scale Continuous Testing"(2017) — 자원의 곱, 초당 커밋 하나, 마일스톤 45분, 550만 가운데 6만 3천, 1.23%, 의존 거리 10, 모의 실행의 42%. <https://research.google.com/pubs/archive/45861.pdf>
+- Machalica 외 "Predictive Test Selection"(arXiv 1810.05286v2) — 의존으로 고르기의 보장과 10⁴ 개, 분류기, 3분의 1 미만 · 비용 절반 · 95% · 99.9%, 어림이라는 점, 불안정성, Stabilization. <https://arxiv.org/abs/1810.05286>
+- J. Micco(2016) — 전이의 84%. <https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html>
+- Bazel — Test encyclopedia(Test sharding), Common definitions(`shard_count` · `flaky`), Command-Line Reference(`--cache_test_results` · `--test_sharding_strategy` · `--flaky_test_attempts`), Query language(`rdeps`). <https://bazel.build/reference/test-encyclopedia>
+- Node.js `doc/api/cli.md`(`--test-shard`)와 v18.19.1 의 `lib/internal/test_runner/runner.js`(정렬한 목록의 `index % total`). Jest `docs/CLI.md`(`--shard`)와 `packages/jest-test-sequencer/src/index.ts`(경로의 SHA-1 로 정렬).
+- pytest-xdist `docs/distribution.rst`(`--dist` 의 방식), Gradle "Testing in Java & JVM projects"(`maxParallelForks` · `forkEvery` · 태그), CircleCI 의 테스트 분할 문서(소요 시간 · 기록이 없을 때).
+- GitHub Docs 저장소 — 매트릭스(`fail-fast` 기본값 · `max-parallel` · `continue-on-error`), "Skipping workflow runs"(건너뛴 워크플로의 Pending), 건너뛴 작업의 Success, 필수 워크플로와 경로 필터. <https://github.com/github/docs>
+- Go 1.27.1 의 `go help test` · `go help testflag` · `go help build` 출력과 `cmd/go/internal/test/test.go`(`modTimeCutoff` 2초).
+- 받아 두었으나 글의 근거로 쓰지 않은 것: SWE@G 11장, Fowler "Eradicating Non-Determinism in Tests"(09 가 이미 인용), GitHub "Managing a merge queue", Graham(1969)의 PDF(스캔본이라 글자를 읽지 못했다).
+
+### 돌린 실험과 돌리지 못한 것
+
+리눅스 7.0 · Ubuntu 24.04 · 24코어 · 일반 사용자, 2026-12-31.
+
+- Go 1.27.1: 패키지 넷(`api → order → money`, `report`)의 모듈에서 `go test ./...` 를 일곱 단계로 돌렸다 — 그대로(넷 다 cached) · 주석만 고침(넷 다 cached) · `money.Round` 의 동작을 고침(셋 재실행 · 실패, `report` cached) · 되돌림 · 모듈 안의 `testdata` 파일(`report` 만 재실행) · 모듈 밖 파일(넷 다 cached — 통과로 보고) · `-count=1`(실패). 단계 사이에 3초씩 쉬었다(처음 돌렸을 때는 쉬지 않아 2초 규칙 때문에 모듈 밖 파일의 단계에서도 재실행됐다).
+- Node v18.19.1: 테스트 파일 12개(100 ~ 4,000 ms 의 `setTimeout`)를 `--test-shard=i/3` 과 소요 시간으로 나눈 파일 목록으로, 샤드 셋을 동시에 띄워(`--test-concurrency=1`) 세 번씩. 8.0초 대 5.3초, 세 번 모두 0.1초 단위까지 같았다.
+- Python 3.12(계산, 시드 103): 로그정규 소요 시간 400개를 나누는 법 셋 · 샤드 수 1 ~ 64 로 계산. 변경 16개 묶음의 이분 탐색을 불안정 비율 0 · 1.5 · 5 · 20%, 확인 1 · 3회로 20만 번씩. 글에는 "계산"이라고 밝혔다.
+- 돌리지 못한 것: Bazel · Jest · pytest-xdist · Gradle 의 병렬 실행 · CircleCI · GitHub Actions(설치돼 있지 않거나 CI 가 필요하다). 글의 YAML 과 Gradle 설정은 문서의 예를 줄인 것이고 실행하지 않았다고 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/testing/09-flaky-tests/2-summary.md` — "관련 주제·근거"의 선행·연결에: `[23-ci-test-strategy-selection-and-parallelism](../23-ci-test-strategy-selection-and-parallelism/2-summary.md) — 격리한 테스트가 CI 의 어느 줄에 놓이나, 불안정 테스트가 고르기와 범인 찾기를 틀리게 하는 길`. 적용 4절 "격리(quarantine)는 기한을 두고 쓴다"의 끝에도 같은 링크.
+- `cs/engineering-practice/06-ci-cd-pipelines/2-summary.md` — 3절 "커밋 단계와 이후 단계"의 presubmit 불릿 아래와 장애 5 "느린 파이프라인"의 대처 줄(병렬화 · 테스트 분할)에: `testing/23 — 단계마다 무엇을 두나, 테스트 선택과 샤딩`.
+- `cs/testing/01-why-test-and-pyramid/2-summary.md` — 장애 1 "아이스크림 콘 CI"의 대처에: `23 — 느린 테스트를 어느 단계에 두고 어떻게 나눠 돌리나`.
+- `cs/testing/20-test-symptom-index/2-summary.md` — "테스트가 느리다" 갈래에: `23 — 준비 시간 · 가장 긴 테스트 · 샤드의 쏠림`.
+- `cs/engineering-practice/07-build-systems-and-reproducibility/2-summary.md` — 증분 빌드의 "영향 범위" 줄에: `testing/23 — 같은 계산으로 돌릴 테스트를 고르기, 빠진 입력이 내는 틀린 초록`.
+- `cs/testing/11-test-data-and-fixtures/2-summary.md` — 4절 "영속 픽스처의 격리"에: `23 — 샤딩과 병렬 실행`.
+- `languages/go/syntax/49-testing-table-driven-t-run-cleanup-and-parallel/2-summary.md` — `t.Parallel` 을 다루는 자리에: `cs/testing/23 — 패키지 캐시가 보는 입력과 보지 못하는 입력`.
+
+### 확인하지 못한 것
+
+- 분석이 까닭으로 든 CS2023 SE-Validation 의 문구("Pre-commit and post-commit testing")는 원문을 열지 않았다. 글에도 싣지 않았다.
+- "긴 것부터 가장 가벼운 곳에" 탐욕의 최악 비율(Graham 1969)은 원문이 스캔본이라 글자를 대조하지 못해 수치를 싣지 않았다. 하한(평균과 가장 긴 것 가운데 큰 쪽)은 산수로만 적었다.
+- Machalica 외가 실린 학회 이름은 받은 arXiv 판에서 확인하지 못해 arXiv 번호와 판의 날짜만 적었다.
+- Go 실험에서 주석만 고쳤을 때 넷 다 cached 인 까닭("컴파일 결과가 같아 같은 테스트 바이너리로 본다")은 해석이다. 캐시 키의 계산을 소스로 끝까지 따라가지 않았다.
+- Bazel · Jest · xdist · Gradle · CircleCI · GitHub Actions 의 동작은 문서와 소스의 설명이다. Jest 의 소스는 main 가지의 것이고 어느 릴리스부터 그 꼴인지는 확인하지 않았다.
+- GitHub 의 "건너뛴 작업은 Success"와 "경로 필터로 건너뛴 워크플로는 Pending"은 문서의 문장이다. 실제 저장소에서 재현하지 않았다.
+- 두 계산 실험(샤드 수 · 범인 찾기)은 가정한 분포와 확률 위의 값이다. 준비 90초와 불안정 비율은 예시다.
+- `4-study.md` 는 검사기의 꼴만 통과했다. 사이트의 읽기로는 확인하지 않았다.
