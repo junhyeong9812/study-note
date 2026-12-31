@@ -87,7 +87,7 @@ ML-KEM-768        1184                 1088                32        (단위: �
 ```
 
 ```java
-// 2021년에 더한 줄
+// 2023년에 더한 줄
 params.setNamedGroups(new String[] {"x25519", "secp256r1"});
 ```
 
