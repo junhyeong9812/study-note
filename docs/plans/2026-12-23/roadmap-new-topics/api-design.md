@@ -140,3 +140,67 @@ PATCH 요청의 본문이 무엇을 뜻하는가(RFC 5789가 정한 것과 정�
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 약 110개(RFC 열하나 · OpenID Connect Core · OWASP 둘 · AWS · GitHub · Stripe · Google Cloud 문서의 서술과 날짜 · 실험 출력)를 출처를 새로 받아 대조했다. 실험 E1 ~ E4와 질문 4의 다섯 시도를 다시 돌려 무작위 값 말고는 출력이 같았다. 고친 것 열넷: ① 클라이언트 인증 단언의 `aud` — 2026-11에 나온 RFC 10070이 RFC 7523을 고쳐 인가 서버의 발급자 식별자 하나만 허용하고 토큰 엔드포인트의 URL을 금지한다. 정리 글 4절 · 질문 7 · 정답 7을 새 규칙으로 바꾸고 E3을 `aud`가 발급자 식별자일 때만 받게 고쳐 다시 돌렸다(토큰 엔드포인트 URL의 단언이 거절되는 줄을 더함). ② 질문 5의 `Content-Digest`가 실린 본문의 값이 아니라 RFC 9421의 예(`{"hello": "world"}`)의 값이었다 — 본문의 SHA-256으로 바꿈. ③ 질문 7에 인가 서버가 `jti`를 기억한다는 조건을 더함(RFC 7523에서는 MAY라 답이 둘이었다). ④ 질문 8에 인증서 없는 연결도 맺는다는 것과 토큰이 만료 전이라는 조건을 더함(핸드셰이크에서 끊기는 서버면 (다)는 401이 아니다). ⑤ nonce를 "창의 폭만큼" 기억한다는 문장 — `created`에 창을 더한 시각까지로 고침(시계가 앞선 요청은 300초만 기억하면 다시 통과하는 것을 돌려 확인). ⑥ API 키 · 토큰으로 "어떤 요청이든" 만든다는 문장에 범위 조건을 더함. ⑦ 견줌 표의 요청 서명 칸에 서명하지 않은 부분의 변조를 더함. ⑧ 클라이언트 인증 표에서 비밀을 해시로 둘 수 있는 방법과 원문이 있어야 하는 `client_secret_jwt`를 구별함(RFC 6819 §5.1.4.1.3). ⑨ "키는 프로젝트나 앱을 가리킨다" — 서비스 계정에 묶은 Google Cloud의 키를 더함. ⑩ RFC 8705 §3이 흔할 것이라 한 구성 둘 가운데 빠진 하나(자원 전부에 mTLS)를 더함. ⑪ 인증서에 묶는 구성을 RFC 8705가 "권한다"고 한 문장 — 정하는 것은 RFC 8705, 권하는 것은 RFC 9700으로 나눔. ⑫ Stripe의 `pk_`에 권한이 없다고 읽히던 문장 — 한정된 조작이 된다. ⑬ 서명 키가 "호출자에게만 있다"(HMAC이면 서버에도 있다) · 행을 지운 옛 키는 "기다릴 수밖에 없다"는 정답의 두 문장. ⑭ 정규화 규칙의 서술과, 서비스마다 키를 내라는 권고를 Google Cloud에도 돌린 문장(그 문서는 팀원 · 앱마다의 키를 말한다). 남은 약한 곳: 고르는 차례와 견줌 표는 쓴 쪽의 풀이다. RFC 9421 · SigV4의 라이브러리와 실제 인가 서버 제품은 돌리지 않았고, 제품들이 RFC 10070을 따르는지는 확인하지 않았다.
+
+## 32-api-governance-and-inventory — API 거버넌스와 목록 관리 (2026-12-31)
+
+### 범위
+
+API가 여럿인 조직에서 쓰는 장치 셋과 그 바탕을 다뤘다 — 스타일 가이드(Google AIP · Zalando 가이드의 꼴, 기계가 볼 규칙과 사람이 볼 규칙, 예외를 적는 법)와 그것을 옮긴 lint(Spectral의 규칙 꼴 · 심각도 · 예외, Protobuf 쪽의 `buf lint` · api-linter), CI에서 두 판의 명세를 견주는 파괴적 변경 검사(oasdiff의 등급 · 폐기 표시와 삭제 · 무시 파일, `buf breaking`의 네 묶음, 도구가 보지 못하는 의미 변경), 살아 있는 API 목록(OWASP API9:2023의 사각지대와 예방책, 목록의 한 줄에 적을 것, 적어 둔 것과 관측한 트래픽의 견주기, RFC 9727의 `api-catalog`)과 들이는 차례.
+
+파일: `1-question.md`(10문 — 질문이 쓰는 자료는 질문의 몸 안에 넣었다) · `2-summary.md`(503줄 — 실험 넷의 출력이 길어 정한 범위 450줄을 넘겼다) · `3-answer.md` · `4-study.md`(절 11 · 통합 1) · `metadata.md`. 영역 목록은 커리큘럼 원본 15.3절의 21 줄 뒤에 한 줄을 더하고 생성기로 `cs/api-design/curriculum.md`를 다시 만들었다. 커리큘럼의 "권장 학습 순서" 줄에는 `21 → 32 → 22~27`로 넣었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 변경 분류표(무엇이 파괴적 변경인가) · `Deprecation`/`Sunset` 헤더 · 폐기의 차례 · 사용량 지표로 제거를 판단하기 — `cs/api-design/07-versioning-and-compatibility`에 깊게 있다. 다시 쓰지 않고 가리켰고, 여기서는 그 표를 도구가 PR마다 적용하는 것과 폐기 표시를 도구가 읽는 것만 썼다. 그 글의 `쓰이는 자료구조` 절에 "OpenAPI diff 도구가 이런 비교를 자동화한다"가 한 줄, 적용 3절에 계약 테스트와 diff가 짧게 있다.
+- 명세 우선과 코드 우선 · 명세와 구현의 대조(드리프트 검출) · 예제 검증 · "명세 diff에서 파괴적 변경을 탐지해 리뷰를 요구한다"는 한 줄 — `cs/api-design/21-api-documentation-openapi`에 있다. 명세와 구현의 대조는 다시 다루지 않는다고 적고 가리켰다. 그 글에는 lint 규칙을 쓰는 법과 diff 도구의 등급 · 폐기 처리가 없어서 그것을 여기서 썼다.
+- Protobuf의 와이어 호환 규칙과 "PR마다 `buf breaking` 같은 도구로 막는다"는 한 줄(돌리지 않았다고 적혀 있다) — `cs/api-design/08-schema-and-serialization`. 호환 규칙은 가리키고, 묶음을 고르는 기준과 실제 출력만 썼다.
+- 소비자 주도 계약 테스트 · "계약은 통과했는데 의미가 바뀌었다" — `cs/testing/13-contract-testing`. 가리켰다.
+- 이벤트 스키마의 레지스트리 호환성 검사 — `cs/data-engineering/09-data-contracts-and-schema-registry`. 관련 주제에만 적었다.
+- CI 파이프라인의 단계와 병합 게이트 — `cs/engineering-practice/06-ci-cd-pipelines`, 포매터 · 정적 분석 · 품질 게이트 — `cs/engineering-practice/14-quality-standards`. 가리켰다.
+- 게이트웨이의 경로 맞추기(접두사 · 트라이) — `cs/api-design/19-api-gateway-and-bff`. 가리켰다.
+- 속도 제한 — `cs/api-design/14-rate-limit-and-quota-contracts`. 장애 1에서 가리켰다.
+- `cs/` · `languages/` · `playground/`에서 `Spectral` · `oasdiff` · `API9` · `api-linter` · `섀도 API`는 한 건도 없었다. OWASP API9의 내용(API 목록)은 이 글이 처음이다.
+
+### 연 출처
+
+- OWASP API Security Top 10 2023, API9:2023 Improper Inventory Management — 공식 저장소의 원문(`editions/2023/en/0xa9-improper-inventory-management.md`) 전부. 사각지대 둘의 조건 · 시나리오 둘 · 예방책 여덟. 저장소의 판이 2019와 2023 둘뿐인 것도 확인했다.
+- RFC 9727(api-catalog) — §1 · §2 · §3 · §4 · §5.2 · §5.4 · §8 · 부록 A.1. RFC 8631 — §4(링크 관계 셋).
+- OpenAPI Specification 3.1.1 원문 — Operation · Parameter · Header Object의 `deprecated` 줄. 공식 저장소의 배포 목록으로 최신 판이 3.2.1(2026-09-10)인 것을 확인했다.
+- Google AIP-1 · AIP-180(앞부분 — 호환성 셋과 "Adding components") · AIP-200 — 공식 저장소의 원문.
+- Zalando RESTful API Guidelines — 한 페이지 판에서 1절 Introduction · 2절 API First 대목 · 3절 용어 · 규칙 "MUST follow API first principle" · "MUST provide API Specifications using OpenAPI" · "MUST contain API meta information" · "MUST provide API identifiers" · "MUST provide API audience" · 17절 Deprecation · "MUST publish OpenAPI specification for APIs".
+- Spectral — 공식 저장소 `docs/`의 "Create a Ruleset" · "Rulesets"(4) · "Rules"(4a) · "Extends"(4b) · "Overrides"(4d) · "Recommended or All"(4e) · CLI 안내(종료 코드 · `--fail-severity`). 배포 목록으로 최신 판 6.17.1(2026-11-06)과 npm 꾸러미의 Node 요구(22 이상)를 확인했다.
+- oasdiff — 공식 저장소 `docs/`의 BREAKING-CHANGES · WHAT-IS-BREAKING · DEPRECATION · STABILITY · IGNORING-CHANGES · GIT-REVISION · CHECKS(앞부분). 최신 판 1.47.0(2026-12-31).
+- Buf — `buf.build/docs/breaking/` · `buf.build/docs/lint/`의 개요 쪽과 규칙 목록 쪽(규칙 이름만 찾아봄). 최신 판 1.76.0(2026-12-03).
+- Google api-linter — 공식 저장소의 README(버저닝) · `docs/configuration.md`. 최신 판 2.4.1(2026-10-29).
+- Backstage — 공식 저장소 `docs/features/software-catalog/descriptor-format.md`의 "Kind: API" 절.
+
+### 돌린 실험과 돌리지 못한 것
+
+- E1(돌림): OpenAPI 3.1 문서 하나를 Spectral CLI 6.15.0(Node v18.19.1)으로 내장 묶음 · 조직 묶음 · 한 자리에 예외를 건 묶음 · `--fail-severity=warn`으로 lint. `x-audience`를 넣은 문서로 한 번 더. 질문 3의 문서와 규칙 묶음도 따로 돌려 정답의 출력으로 썼다.
+- E2(돌림): oasdiff 1.47.0(공식 배포 바이너리)으로 `breaking` · `changelog` — 변경 다섯이 든 판, 설명만 바꾼 판, 폐기 표시가 없는 것 · 지난 날짜 · 남은 날짜의 base 셋에서 삭제. git 참조를 인자로 주는 꼴은 임시 로컬 저장소에서 한 번 확인했다.
+- E3(돌림): buf 1.76.0(공식 배포 바이너리)으로 `.proto`의 이름 변경과 타입 변경을 `FILE` · `WIRE_JSON` · `WIRE`로.
+- E4(돌림): 목록과 접근 로그를 견주는 스크립트(Node 표준 라이브러리만). 정리 글의 표와 질문 8의 표를 각각 넣어 돌렸다. 목록과 로그의 값은 꾸민 예다.
+- 돌리지 못한 것: CI 서비스 위의 작업(GitHub Actions) · Zally · api-linter · Backstage · RFC 9727의 목록을 내놓는 서버. Spectral은 최신 판이 Node 22 이상을 요구해 이 PC의 Node 18에서 도는 6.15.0으로 돌렸다 — 최신 판에서 출력의 꼴이 같은지는 보지 않았다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/api-design/21-api-documentation-openapi/2-summary.md` — `## 관련 주제·근거`의 후속 목록에 `[32-api-governance-and-inventory](../32-api-governance-and-inventory/2-summary.md) — 명세가 여럿일 때: lint · 파괴적 변경 검사 · API 목록` 한 줄. 적용 1절의 "명세 diff에서 파괴적 변경을 탐지해 리뷰를 요구한다"를 읽은 독자가 넘어올 자리다.
+- `cs/api-design/07-versioning-and-compatibility/2-summary.md` — 관련 주제에 한 줄(변경 분류표를 도구가 PR마다 적용하기 · 폐기 표시와 삭제의 검사).
+- `cs/api-design/08-schema-and-serialization/2-summary.md` — 관련 주제에 한 줄(`buf breaking`의 묶음을 고르는 기준과 실제 출력).
+- `cs/testing/13-contract-testing/2-summary.md` — 관련 주제에 한 줄(명세 둘을 견주는 검사가 보지 못하는 것).
+- `cs/engineering-practice/14-quality-standards/2-summary.md` — 관련 주제에 한 줄(API 명세에 거는 lint와 규칙을 늘리는 차례).
+- `cs/api-design/28-api-symptom-index/2-summary.md` — 역색인에 증상 둘의 줄("목록에 없는 호스트가 답한다" · "검사는 통과했는데 클라이언트의 계산이 틀린다")을 더할 만하다. 표의 줄을 더하는 일이라 링크 한 줄의 범위를 넘는다 — 검증 작업에서 판단한다.
+- `cs/security/29-security-symptom-index/2-summary.md`에 OWASP API9로 가는 줄을 둘지는 그 글을 읽지 않아 정하지 않았다.
+
+### 확인하지 못한 것
+
+- "세 장치가 서는 자리"(명세 하나 · 명세 둘 · 명세 밖)와 적용 1절의 들이는 차례, 3절의 규칙을 늘리는 차례는 출처의 문장이 아니라 출처의 규칙과 실험에서 끌어낸 쓴 쪽의 풀이다. "파괴적 변경 검사를 lint보다 먼저 건다"도 풀이다.
+- 목록의 한 줄에 적을 것을 견준 표(OWASP · Zalando · Backstage)는 세 문서의 칸을 쓴 쪽이 맞춰 놓은 것이다. "해당 없음"은 그 문서에서 그 칸을 찾지 못했다는 뜻이다.
+- "적어 둔 것과 관측한 것을 견준다"는 방법은 OWASP 문서의 문장이 아니다. OWASP는 목록을 만들라고 하고 RFC 9727은 낡은 항목을 지우고 감사하라고 할 뿐이다. 견주는 스크립트는 쓴 쪽이 만든 예다.
+- Zalando의 lint 도구 이름 Zally는 가이드의 다른 규칙에 "API Linter (Zally)"로 한 번 나온 것을 옮겼다. Zally 자체의 문서는 열지 않았다.
+- AIP-180은 앞부분(호환성 셋 · 추가의 규칙)만 읽었다. 삭제와 변경의 규칙은 읽지 않아 쓰지 않았다.
+- oasdiff가 응답 enum의 값 추가를 오류로 보는 것 · 종료 코드 · 보고 문장은 1.47.0의 동작이다. 옛 판의 등급은 확인하지 않았다. `x-stability-level`과 `--deprecation-days-*`는 문서의 서술만 옮기고 정리 글의 실험에는 넣지 않았다.
+- `buf breaking`의 종료 코드 100은 실험에서 본 값이다. 문서에서 그 값의 뜻을 찾아 읽지는 않았다.
+- 장애 2 · 4 · 5의 모습과 질문 9 · 10의 수치는 꾸민 예다. 장애 1만 OWASP API9의 시나리오 1을 옮긴 것이다.
+- 장애 5가 가리킨 Equifax 2017의 서술은 `cs/security/30-security-incidents`의 글을 읽고 옮긴 것이고 원출처(GAO 보고서)는 열지 않았다.
+- 정답 6의 "모르면 엄격한 쪽에서 시작한다"는 Buf 문서의 문장이 아니라 "엄격한 묶음을 통과하면 느슨한 묶음도 통과한다"에서 끌어낸 풀이다.

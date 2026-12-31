@@ -1316,7 +1316,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 > 원리(계약·자원·의미론) → 신뢰성 계약(멱등·페이지·버전·스키마) → 스타일(REST·RPC·GraphQL·비동기) → 기존 사례 6편. **HTTP 프로토콜 본문은 network/33~35**, 여기선 설계 판단만.
 > 뼈대: Fielding 박사논문 5장(2000), RFC 9110·9457, Google AIP(aip.dev), Kleppmann DDIA 4장, Stripe API 문서.
 
-**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 30 → 12 → 13 → 14 → 31 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22~27(사례) → 28 → 29
+**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 30 → 12 → 13 → 14 → 31 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 32 → 22~27(사례) → 28 → 29
 
 ### 15.1 원리
 
@@ -1351,6 +1351,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 15-rpc-and-grpc | RPC 의미론·gRPC·데드라인·상태 코드 | 08, network/36-http2-multiplexing | 데드라인 미설정 → 하류 정지 시 무한 대기; L4 LB + 장수 HTTP/2 연결 → 부하 불균형 | — | gRPC 문서 (Deadlines·Status codes) | 권장 | 신규 |
 | 17-graphql | 스키마·리졸버·쿼리 복잡도 | 02 | 리졸버 N+1; 깊이·복잡도 제한 없음 → 쿼리 하나로 DoS | DataLoader(배치+캐시) | GraphQL 명세 · graphql/dataloader | 권장 | 신규 |
 | 21-api-documentation-openapi | 명세 우선·OpenAPI·예제 | 01 | 문서-구현 불일치 → 클라이언트 오구현 | — | OpenAPI 3.1 명세 | 권장 | 신규 |
+| 32-api-governance-and-inventory | API 거버넌스와 목록 관리: 스타일 가이드를 lint로, CI에서 파괴적 변경 잡기(두 판의 명세 비교), 살아 있는 API 목록(적어 둔 것과 관측한 트래픽 견주기) — 읽는 자리는 21 뒤 | 07, 21 | 목록에 없는 베타 호스트에 속도 제한이 빠져 계정 탈취; 규칙을 한꺼번에 오류로 켜 팀이 lint를 끔; 구조는 그대로인 뜻의 변경이 검사를 통과; 예외가 선례가 되어 퍼짐; 주인 없는 API | 명세 트리 순회·두 트리 비교, 집합의 차, 경로 템플릿 맞추기 | OWASP API Security Top 10 2023 API9 · RFC 9727 · RFC 8631 · Google AIP-1·180·200 · Zalando RESTful API Guidelines · Spectral·oasdiff·Buf 문서 · Backstage 카탈로그 문서 | 권장 | 신규 (연결: `testing/13-contract-testing`, `engineering-practice/06-ci-cd-pipelines`) |
 | 16-grpc-streaming-modes | 단항·서버·클라이언트·양방향 스트리밍, 흐름 제어·데드라인·취소 | 15 | 장수 스트림 → LB 재조정 불가·특정 서버 편중; 스트림 중간 에러 처리 누락 → 조용한 절단; 백프레셔 무시 → 메모리 누적 | HTTP/2 스트림 흐름 제어 윈도 | gRPC 공식 문서 "Core concepts" · RFC 9113 | 권장 | 신규 |
 | 18-api-style-selection | REST·gRPC·GraphQL·WebSocket/SSE·메시지 큐 중 선택 기준 | 02, 15, 17, network/38-websocket-sse-long-lived | 브라우저에서 gRPC 직접 호출 불가(gRPC-Web·프록시 필요); 공개 조회를 GraphQL POST로 → HTTP 캐시 무력화; 서버 푸시가 필요한데 폴링 → 부하·지연 | — | Fielding 5장 · gRPC·GraphQL 공식 문서 | 필수 | 신규 |
 | 20-messaging-protocols | AMQP·MQTT·Kafka 프로토콜, 브로커 vs RPC, QoS·ack 모델 | 09, 18, distributed/17-queues-logs-and-delivery-semantics | MQTT QoS 0으로 중요 메시지 → 조용한 유실; 처리 전 ack → 장애 시 유실, 처리 후 ack 실패 → 중복; 장수 연결 끊김 감지 늦음 | 큐·오프셋 로그 | AMQP 0-9-1 명세 · MQTT 5.0(OASIS) · Kafka 프로토콜 문서 | 권장 | 신규 (연결: `cs/systems/kafka-consumer-failure`) |

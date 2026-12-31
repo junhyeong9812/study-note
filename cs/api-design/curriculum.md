@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §15에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 31 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 32 · 검수 완료 0
 
 > 원리(계약·자원·의미론) → 신뢰성 계약(멱등·페이지·버전·스키마) → 스타일(REST·RPC·GraphQL·비동기) → 기존 사례 6편. **HTTP 프로토콜 본문은 network/33~35**, 여기선 설계 판단만.
 > 뼈대: Fielding 박사논문 5장(2000), RFC 9110·9457, Google AIP(aip.dev), Kleppmann DDIA 4장, Stripe API 문서.
@@ -44,6 +44,7 @@
 | 19 | `api-gateway-and-bff` | Gateway Routing·Aggregation·Offloading(인증·TLS·속도 제한)·Gatekeeper, BFF(클라이언트별 백엔드), Valet Key(직접 접근 위임) | 필수 | 초안(Claude) | [19-api-gateway-and-bff](19-api-gateway-and-bff/) |
 | 20 | `messaging-protocols` | AMQP·MQTT·Kafka 프로토콜, 브로커 vs RPC, QoS·ack 모델 | 권장 | 초안(Claude) | [20-messaging-protocols](20-messaging-protocols/) |
 | 21 | `api-documentation-openapi` | 명세 우선·OpenAPI·예제 | 권장 | 초안(Claude) | [21-api-documentation-openapi](21-api-documentation-openapi/) |
+| 32 | `api-governance-and-inventory` | API 거버넌스와 목록 관리: 스타일 가이드를 lint로, CI에서 파괴적 변경 잡기(두 판의 명세 비교), 살아 있는 API 목록(적어 둔 것과 관측한 트래픽 견주기) — 읽는 자리는 21 뒤 | 권장 | 초안(Claude) | [32-api-governance-and-inventory](32-api-governance-and-inventory/) |
 
 ## 15.4 사례 (기존 6편 — 번호만 이동)
 
