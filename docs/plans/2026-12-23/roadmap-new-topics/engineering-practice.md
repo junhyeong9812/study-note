@@ -136,3 +136,67 @@
 ### 출처 대조 — 22
 
 정리 글의 사실 문장 약 95개(Fowler 글 둘의 정의 · 날짜 · 실천 여섯 · OpenTofu 문서의 상태의 목적 셋 · 일대일 · 계획의 차례 · 선택지 넷 · 종료 코드 · 잠금 · 민감한 데이터 · `refresh` 의 경고 · lifecycle · `import` · 프로바이더의 `Read` · Ansible 용어집 · OpenGitOps 원칙 넷과 용어집 · Weaveworks 의 다섯 줄 · Argo CD 의 기본값과 확인 주기 · Flux 의 `interval` · `prune` · `suspend` · Compose 의 `up`)를 원문을 새로 받아 대조했고, 실험 둘(OpenTofu A ~ F · 밀어 넣기와 끌어다 맞추기 네 방식)을 다른 자리에서 다시 돌려 글의 출력과 글자까지 같은 값을 얻었다. 질문 3 의 설정 그대로의 세 경우, 지운 파일의 계획(종료 코드 2), 상태 없이 적용(같은 경로에 덮어씀), `prevent_destroy` 의 거절과 블록을 지웠을 때 막지 못하는 것도 따로 돌려 확인했다. 고친 것 여섯: 장애 6 의 "보이는 형태"(실제를 "없다"로 잘못 읽으면 계획은 삭제가 아니라 전부 다시 만들기로 나온다 — 돌려서 확인. 커리큘럼 줄도 맞춤) · Argo CD 의 `ignoreDifferences` 가 `ignore_changes` 와 "같은 일을 한다"고 한 것(기본으로는 견줌에만 쓰이고 동기화에서는 저장소의 값이 적용된다) · "에이전트가 도는 곳에서는" 손 수정이 되돌아간다고 넓게 말한 두 곳(되돌리는 설정이 켜진 때만) · 상태와 계획 파일이 평문이라는 말에 OpenTofu 의 암호화 설정이라는 조건 · 밀어 넣기의 정의에 지운 파일도 반영한다는 것(정리 글과 질문 9). 이때 OpenTofu 의 "State and Plan Encryption"(v1.13.14)과 Argo CD 의 "Sync Options"(v3.6.7)를 새로 열어 근거에 더했다. 남은 약한 곳: Argo CD · Flux · Compose · Terraform 은 문서로만 확인했고, 제자리에서 고치는 계획과 원격 백엔드의 잠금은 돌려 보지 못했다. Compose 의 `[?]` 한 곳도 그대로다.
+
+## 23-ai-assisted-development — AI 와 함께 개발하기
+
+### 범위
+
+- 쓰는 쪽만 다뤘다 — 코딩 에이전트에게 일을 맡기고 확인하는 사람의 자리.
+- 병목이 옮겨 간다: DORA 2024 · 2025 의 발표 수치, METR 2025 의 무작위 실험(예상 · 사후 어림 · 실제)과 2026-02 의 뒤이은 글, 대기열 모형.
+- 작은 단위: 잘 잘린 과제의 세 조건, 맡기지 않을 일, 구체적인 글, 명세 파일과 새 세션, 단위마다 커밋, 작업 트리.
+- 검증 루프: 끝난 것처럼 보일 때 멈춤, 돌려 볼 검사, 검사를 거는 단계, 부탁과 강제, 증거로 받는 보고, 검사가 과녁이 될 때(ImpossibleBench).
+- 리뷰 부담: 맡긴 사람이 첫 리뷰어, 믿음이 검증을 앞지름(Perry 외), 만든 쪽이 승인하지 못하게 하는 제품의 통제, 새 리뷰어와 다시 맡기기의 차이, 지어낸 패키지 이름, 읽는 차례.
+- 권한과 비밀값: 내 계정과 내 환경 변수로 돈다, 승인을 끄는 것은 가둔 곳에서만, 읽기 거부 규칙과 그 가장자리, 비밀값을 닿지 않는 곳에.
+- 지침 파일: `AGENTS.md` 의 목적과 우선순위, 무엇을 적고 적지 않나.
+- 장애 여섯: 검사 없이 "완료" · 초록인데 요구가 안 됨 · 큰 PR 이 쌓임 · 없는 패키지 · 비밀값이 대화와 커밋에 · 지침을 어김.
+- 파일: 정리 글(380줄) · 질문 10 · 정답 10 · 단계 학습(절 9 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 21(디버깅 방법) 뒤. 폴더 번호는 23 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 17절 표의 22 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다). 작업 목록의 자리는 "21 뒤"인데 선수에 06 이 들어 있다 — 21 의 읽는 자리가 06 앞이므로 둘이 어긋난다. 글은 06 을 선행으로 적었고 목록의 줄에는 "21 뒤"만 적었다. 읽는 차례는 경로 설정에서 06 뒤로 잡는 편이 맞아 보인다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 승인 규칙의 차례 · 권한 단계 · 격리가 승인을 대신하는 자리 · 자격 증명을 경계 밖에 두기는 `ai-engineering/32` 가 깊게 다룬다 — 다시 쓰지 않고 가리켰다. 이 글은 쓰는 사람이 기억할 셋(승인을 끄는 것은 가둔 곳에서만 · 읽기는 거부 규칙으로 · 규칙은 도구 호출에 맞춘다)과 실험 B 만 썼다.
+- 에이전트 루프 · 턴 예산 · 종료 조건은 `ai-engineering/20`, 간접 인젝션과 "보장은 모델 밖에서"는 `ai-engineering/22`, 문맥 예산 · 컴팩션 · 기억 파일은 `ai-engineering/29`, 채점기와 보여 주지 않은 과제는 `ai-engineering/30` — 한 줄로 가리켰다. 하네스와 문맥 창은 다시 길게 정의하지 않았다.
+- 변경의 크기에 대한 공개 수치와 큰 PR 의 형식적 승인은 `engineering-practice/05`, 필수 검사와 파이프라인은 `06`, WIP 상한과 리틀의 법칙은 `01`, 장수 브랜치는 `04`, 굿하트의 법칙은 `09` — 가리켰다.
+- TDD 의 사이클은 `testing/05`, 변이 테스트는 `testing/15`, 속성 기반 테스트는 `testing/14`, typosquatting 은 `security/25`, 최소 권한은 `security/01`, 시크릿 관리는 `security/09`, 환경 변수의 상속은 `os/41` — 가리켰다.
+- 하네스의 지침 · 스킬 · 훅을 꾸미는 법(만드는 쪽)은 쓰지 않았다. ai-engineering 영역에 들어올 주제의 몫이고 아직 없는 글이라 링크는 걸지 않았다.
+- 낱말 검색(코딩 에이전트 · Claude Code · Copilot · AI 보조 · 바이브 코딩): `cs/` 에서 걸린 글은 `ai-engineering/26` · `29` · `30` · `32` 와 `testing/14`(jqwik 의 조항 한 줄)이고, 쓰는 쪽의 실천을 주제로 다룬 글은 없었다. `languages/` · `playground/` 에는 걸린 글이 없었다.
+
+### 연 출처(원문을 받아 확인한 것 — 모두 2026-12-31)
+
+- MIT "The Missing Semester" 2026 "Agentic Coding" — 정의 · 인턴의 관리자 · 하네스가 하는 일 · Privacy · Use cases(피드백 루프 · 테스트 주도) · Parallel agents · AGENTS.md · What to watch out for · 연습 문제의 yolo mode. <https://missing.csail.mit.edu/2026/agentic-coding/>
+- Claude Code 문서 "Best practices for Claude Code"(마크다운 원문) — 결정적 · 비결정적 지시의 표, "Tell Claude what it can't see", "Give Claude a check to run", `Stop` 훅, 거부 규칙과 그 가장자리, "Steer the session", "Let Claude run without you"의 다섯 물음, "Run sessions in parallel", "What you can stop doing". 같은 문서의 "Security" · "Settings"도 받았으나 글에 쓰지 않았다. <https://code.claude.com/docs/en/best-practices>
+- GitHub 문서 "Best practices for using GitHub Copilot to work on tasks" — 잘 잘린 과제 · 맡기지 않을 일 · 지침 파일의 종류. "Risks and mitigations for GitHub Copilot cloud agent" — 사람의 리뷰와 병합 · 맡긴 사용자의 승인 금지 · 가지 하나 · 공동 저자 · 숨긴 글 거르기. <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations>
+- AGENTS.md 사이트 — 목적 · FAQ(필수 칸 · 충돌할 때) · 관리 주체. <https://agents.md/>
+- Google Cloud 블로그 "Announcing the 2024 DORA report"(2024-10-22) · "Announcing the 2025 DORA Report"(2025-09-23) — 수치와 풀이. dora.dev 의 2024 · 2025 보고서 쪽 · AI 쪽 · 2025 정오표 쪽(요약 문단만).
+- arXiv 초록 쪽 넷 — 2507.09089(METR 2025) · 2510.20270(ImpossibleBench) · 2211.03622(Perry 외 — 학회 표기 CCS '23 은 같은 쪽의 학술지 참조 줄에서) · 2406.10279(Spracklen 외).
+- METR, "We are Changing our Developer Productivity Experiment Design"(2026-02-24) — 뒤이은 실험의 한계와 19% 의 신뢰 구간. 2025-07-10 의 원래 글도 받았으나 수치는 arXiv 초록에서 옮겼다.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다(Python 3.12.3 `unittest` · git 2.43.0 · Linux) — A: 일회용 저장소에서 종료 코드가 0 인 변경 넷(고침 · 테스트 삭제 · 건너뛰기 · 입력만 맞춤)을 테스트 폴더의 diff · 돌린 수 · 건너뜀 수 · 저장소 밖의 검사로 가름. 두 번 돌려 출력이 같았다. 입력만 맞춘 변경에 250,000 을 넣으면 225,000 이 나오는 것, 기대값을 180000 으로 고친 변경이 통과하는 것(단계 학습의 바꾼 질문)도 따로 확인했다.
+- 돌렸다(bash 5.2 · git 2.43.0 · Linux) — B: 무시한 `.env` 가 `git ls-files` · `git grep` 에는 없고 `ls -A` · `grep -r` 에는 있음, 내보낸 환경 변수가 자식 셸에 보이고 `env -u` · `env -i` 로는 보이지 않음, `git worktree add` 로 만든 작업 트리에 `.env` 가 없음. 두 번 돌려 출력이 같았다. 질문 8 의 명령 묶음도 그대로 돌려 같은 결과를 봤다.
+- 돌렸다(Python 3.12.3) — C: 리뷰 여력 하루 400줄 · 만드는 양 300줄과 1,200줄 · 대기 상한 800줄 · 여력 두 배의 네 방식을 20일. 난수가 없는 모형이고 수치는 예시다. 바꾼 질문의 값(여력 600줄 — 병합 12,000 · 대기 12,000)은 손으로 계산했다.
+- 돌리지 않았다 — 코딩 에이전트 자체. 실험 A 의 변경 넷은 손으로 만든 것이다. `Stop` 훅 · 거부 규칙 · 샌드박스 · Copilot 의 통제는 문서로만 확인했다. 적용 2절의 맡기는 글은 예시다.
+- 실험의 날짜는 이 작업의 기준일(2026-12-31)로 적었다. 돌린 PC 의 시계는 그 이튿날이었다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/engineering-practice/05-code-review/2-summary.md` "관련 주제·근거"의 후속·연결 — 한 줄: 에이전트가 쓴 변경의 리뷰와 승인 규칙은 `[23-ai-assisted-development](../23-ai-assisted-development/2-summary.md)`.
+- `cs/engineering-practice/06-ci-cd-pipelines/2-summary.md` "관련 주제·근거"의 후속 — 필수 검사가 에이전트의 검증 루프를 지키는 자리.
+- `cs/engineering-practice/21-debugging-methodology/2-summary.md` "관련 주제·근거" — 읽는 자리의 다음 주제(새 주제끼리라 같은 묶음에서 넣을 수 있다).
+- `cs/engineering-practice/09-dora-metrics/2-summary.md` — 2025 보고서를 적은 줄 근처에 한 줄(AI 도입과 안정성의 관계는 23).
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` "관련 주제·근거" — 만든 에이전트를 쓰는 쪽의 실천.
+- `cs/ai-engineering/32-agent-sandboxing-permissions-and-identity/2-summary.md` "관련 주제·근거" — 쓰는 사람의 자리에서 본 권한과 비밀값(무시한 파일 · 환경 변수의 실험).
+- `cs/ai-engineering/30-agent-evaluation/2-summary.md` — "완료라고 말했는데 환경에는 없다" 장애 근처에 한 줄(작업 중의 검증 루프).
+- `cs/testing/05-tdd/2-summary.md` "관련 주제·근거" — 테스트를 먼저 쓰고 사람이 살핀 뒤 구현을 맡기기.
+- `cs/security/25-supply-chain-security/2-summary.md` — typosquatting 절 끝에 한 줄(모델이 지어낸 패키지 이름).
+
+### 확인하지 못한 것
+
+- DORA 2024 · 2025 보고서의 PDF 본문은 열지 못했다(내려받기가 양식 뒤에 있다). 수치는 DORA 를 운영하는 Google Cloud 의 발표 글 둘에서 옮겼고, dora.dev 의 보고서 쪽 요약 문단과 방향이 같음을 봤다. 일곱 능력(AI Capabilities Model)의 이름은 발표 글에서 목록이 빠져 보여 글에 쓰지 않았다.
+- 논문 넷은 arXiv 초록만 읽었다. ImpossibleBench 의 모델별 속임 비율, Spracklen 외의 "같은 이름이 되풀이해 나온다"는 결과, Perry 외의 과제별 수치는 본문에 있어 쓰지 않았다.
+- METR 의 2026-02 글은 머리말에서 "20% 느려짐"이라 적고 본문에서 "19% 더 걸림(신뢰 구간 +2% ~ +39%)"이라 적는다. 글은 arXiv 초록의 19% 를 따랐고 신뢰 구간은 쓰지 않았다.
+- Claude Code · Copilot 문서는 받은 날의 판이다(판 번호가 없는 문서). 제품의 이름과 기본값은 바뀐다 — 글에 "제품 문서라 판에 따라 바뀐다"고 적었다. Copilot 문서는 제품을 "cloud agent"라 부른다(예전 이름 coding agent).
+- `AGENTS.md` 를 어느 제품이 실제로 읽는지는 사이트의 목록과 Copilot 문서의 지침 파일 목록만 봤다. OpenAI Codex 문서는 열지 않았다.
+- `.gitignore` 를 따르는 검색 도구(ripgrep 의 기본 동작 등)는 문서를 열지 않아 글에 쓰지 않았다. 실험 B 는 `grep -r` 과 `ls` 로만 보였다.
+- roadmap.sh 와 분석 문서의 근거는 다시 열지 않았다.
