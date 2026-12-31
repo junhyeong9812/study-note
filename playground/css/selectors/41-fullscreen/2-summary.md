@@ -175,7 +175,7 @@
 ```
 
 - `:fullscreen` 은 요소 자신을, `::backdrop` 은 그 요소 뒤의 판을 고른다.
-- 그림은 겹친 차례를 보인 것이다 — 실제로는 전체 화면 요소가 화면을 가득 채우므로, 배경막은 요소의 배경이 투명한 자리에서만 비쳐 보인다(Chrome 159 · Firefox 162 에서 확인 — 배경이 없는 요소를 전체 화면으로 띄우고 `::backdrop` 을 빨강으로 두면 화면이 빨갛고, 배경이 있는 `.fs-demo` 는 배경막을 다 가린다).
+- 그림은 겹친 차례를 보인 것이다 — 실제로는 전체 화면 요소가 화면을 가득 채우므로, 배경막은 요소가 다 덮지 않은 자리에서만 보인다 — 배경이 투명한 자리, 둥근 모서리의 바깥, `opacity` 로 반투명해진 요소의 뒤가 그렇다(Chrome 159 · Firefox 162 에서 `::backdrop` 을 빨강으로 두고 확인. 불투명한 배경에 `border-radius: 0` 인 `.fs-demo:fullscreen` 은 배경막을 다 가린다).
 - 따로 꾸미지 않은 배경막은 검은색이다(Fullscreen 명세의 기본 스타일).
 - 둘은 「상태(:)」와 「가상의 부분(::)」이라는 다른 종류의 선택자다.
 
@@ -221,7 +221,7 @@
 
 요소 뒤에 깔린 판은 요소의 스타일이 닿는 자리가 아니다.
 그 부분은 `::backdrop` 으로 따로 꾸민다(원본 팁).
-전체 화면 요소가 화면을 가득 채우므로 이 판은 요소의 배경이 투명한 자리에서만 보인다.
+전체 화면 요소가 화면을 가득 채우므로 이 판은 요소가 다 덮지 않은 자리(투명한 배경 · 둥근 모서리의 바깥 등)에서만 보인다.
 
 ### 3. `::backdrop` 을 콜론 하나로 쓴다
 
@@ -285,7 +285,7 @@
 
 - 전체 화면 해제는 `document.exitFullscreen()` 으로 할 수 있다(Fullscreen 명세의 메서드 — Chrome 159 · Firefox 162 에서 부르면 `:fullscreen` 이 빠지고 평소 값으로 돌아온다).
 - 지금 전체 화면인 요소는 `document.fullscreenElement` 로 읽을 수 있다 — 전체 화면이 아니면 `null` 이다.
-- `requestFullscreen()` 은 클릭처럼 사용자 동작 직후에만 받아들여지고, 그렇지 않으면 거절된다 — Fullscreen 명세는 방금 사용자 동작이 있었던 상태(transient activation)이거나 화면 방향을 돌린 때가 아니면 요청을 실패로 처리한다.
+- `requestFullscreen()` 은 클릭처럼 사용자 동작 직후에만 받아들여지고, 그렇지 않으면 거절된다 — Fullscreen 명세는 방금 사용자 동작이 있었던 상태(transient activation)이거나 화면 방향을 돌린 때가 아니면 요청을 실패로 처리한다. 페이지가 열리자마자 스크립트가 스스로 부르면 Chrome 159 · Firefox 162 모두 `TypeError` 로 거절한다.
 - 브라우저 기본 스타일시트가 전체 화면 요소에 `position: fixed` · `inset: 0` · `width: 100%` · `height: 100%` 같은 값을 `!important` 로 주어, 작성자가 정한 `200px` 너비가 화면 크기로 바뀐다(Fullscreen 명세의 기본 스타일 — 800 × 600 창의 Chrome 159 에서 전체 화면 중인 `.fs-demo` 는 800 × 600 이고, `:fullscreen` 규칙에 `width: 300px` 를 적어도 그대로다).
 - 접두사 없는 `:fullscreen` 은 Chrome 71 · Firefox 64 · Safari 16.4 부터다(MDN 호환 자료). 그 앞의 판은 `:-webkit-full-screen`(Chrome 15 · Safari 6 부터) · `:-moz-full-screen`(Firefox 9 부터) 같은 접두사 붙은 이름을 썼고, Chrome 159 와 Firefox 162 는 지금도 제 접두사 이름을 받는다. iPhone 의 Safari 는 요소의 전체 화면을 지원하지 않는다(iPad 만).
-- 다른 출처의 문서를 담은 `iframe` 안의 요소를 전체 화면으로 띄우려면 `iframe` 에 `allowfullscreen`(또는 `allow="fullscreen"`) 속성이 필요하다 — Fullscreen 명세는 이 기능의 기본 허용 범위를 같은 출처(`'self'`)로 둔다. 같은 출처의 `iframe` 은 속성이 없어도 된다(Chrome 159 · Firefox 162 에서 `srcdoc` 으로 만든 `iframe` 안의 버튼이 속성 없이 전체 화면이 됐다).
+- 다른 출처의 문서를 담은 `iframe` 안의 요소를 전체 화면으로 띄우려면 `iframe` 에 `allowfullscreen`(또는 `allow="fullscreen"`) 속성이 필요하다 — Fullscreen 명세는 이 기능의 기본 허용 범위를 같은 출처(`'self'`)로 둔다. 같은 출처의 `iframe` 은 속성이 없어도 된다(Chrome 159 · Firefox 162 에서 `srcdoc` 으로 만든 `iframe` 안의 버튼이 속성 없이 전체 화면이 됐고, 다른 출처의 `iframe` 은 속성이 없으면 거절됐다).

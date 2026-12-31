@@ -181,7 +181,7 @@ li "직접 자식 1"   font-weight: bold (규칙이 직접 줌)
 정답 코드는 `.child-demo` 에만 `list-style: none` 과 `padding: 0` 을 준다.
 `list-style` 은 상속되는 속성이라 바깥 `ul` 에 준 `none` 이 그 자식 `li` 로 내려가 바깥 항목의 마커가 사라진다.
 그러나 안쪽 목록의 마커는 사라지지 않는다 — 브라우저 기본 스타일시트에 「목록 안의 `ul`」을 직접 고르는 규칙(`list-style-type: circle`)이 있어서다.
-상속은 그 요소에 걸린 선언이 하나도 없을 때에만 쓰이므로, 안쪽 `ul` 은 물려받은 `none` 이 아니라 기본 스타일시트의 `circle` 을 갖고, 손자 `li` 는 그것을 물려받아 빈 동그라미 마커를 그린다(Chrome 159 · Firefox 162 에서 확인).
+상속은 그 요소에 그 속성을 정한 선언이 하나도 없을 때에 쓰이므로, 안쪽 `ul` 은 물려받은 `none` 이 아니라 기본 스타일시트의 `circle` 을 갖고, 손자 `li` 는 그것을 물려받아 빈 동그라미 마커를 그린다(Chrome 159 · Firefox 162 에서 확인).
 안쪽 마커까지 없애려면 `.child-demo ul { list-style: none; }` 처럼 안쪽 `ul` 을 직접 골라야 한다.
 `padding` 은 상속되지 않아 안쪽 `ul` 은 브라우저 기본 들여쓰기를 그대로 가진다.
 
@@ -192,7 +192,7 @@ li "직접 자식 1"   font-weight: bold (규칙이 직접 줌)
 | `A > B` 는 `A` 의 직접 자식인 `B` 만 고른다 | CSS 선택자 명세 |
 | `font-weight` · `list-style` 은 상속되고 `background` · `padding` 은 상속되지 않는다 | CSS 명세(속성마다 정해짐) |
 | 안쪽 `ul` 이 기본으로 들여쓰기된다 | 브라우저 기본 스타일시트 — HTML 표준이 권하는 값은 `padding-inline-start: 40px` 이고 Chrome 159 · Firefox 162 가 이 값이다 |
-| 목록 안의 `ul` 은 마커가 빈 동그라미(`circle`)다 | 브라우저 기본 스타일시트 — HTML 표준이 권하는 규칙이고 Chromium · Firefox 의 기본 스타일시트에 있다 |
+| 목록 안의 `ul` 은 마커가 빈 동그라미(`circle`)다 — 목록 둘 이상에 싸인 `ul` 부터는 네모(`square`)다 | 브라우저 기본 스타일시트 — HTML 표준이 권하는 규칙이고 Chromium · Firefox · WebKit 의 기본 스타일시트에 있다 |
 
 ## 언제 쓰고 언제 안 쓰나
 

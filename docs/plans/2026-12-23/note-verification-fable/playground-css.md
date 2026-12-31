@@ -1804,12 +1804,25 @@
 
 갈래별 수: 사실 5 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
 
+### 묶음 14 를 출처와 다시 대조하며 바로잡은 것(2026-12-31)
+
+위 표의 출처(Fullscreen 표준 · Selectors 4 · Pseudo-Elements 4 · Positioned Layout 4 · Lists 3 · Selectors Level 3 권고안 · CSS 2 · HTML 표준 렌더링 절 · 호환 자료 셋 · MDN · A List Apart 의 글 · CSSWG 저장소의 변경 기록 둘 · Chromium · Firefox · WebKit 의 기본 스타일 시트)를 새로 받아 맞춰 봤고, 잰 값을 Chrome 159 와 Firefox 162 에서 새로 쟀다. 인용한 대목과 잰 값은 모두 맞았다. 아래는 넓거나 빠진 데가 있어 고쳤다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `41-fullscreen/2-summary.md`:178 · 224 · `3-answer.md`:59 | 사실 | 배경막은 "요소의 배경이 투명한 자리에서만" 보인다 → 요소가 다 덮지 않은 자리(투명한 배경 · 둥근 모서리의 바깥 · 반투명한 요소의 뒤) | 잰 값(두 브라우저 — 배경이 `#0f172a` 인 요소를 전체 화면으로 띄우고 `::backdrop` 을 빨강으로 두면, `border-radius: 80px` 일 때 구석이 `rgb(255, 0, 0)`, `opacity: .5` 일 때 화면이 두 색의 섞임 `rgb(134, 11, 21)`). 기본 스타일은 `border-radius` 와 `opacity` 를 되돌리지 않는다 | 고침 |
+| `41-fullscreen/2-summary.md`:288 · 291 | 사실 | 명세의 글로만 적은 두 거절에 잰 값을 덧붙임 | 잰 값(페이지의 타이머가 스스로 부른 `requestFullscreen()` — Chrome 159 "Permissions check failed", Firefox 162 "Fullscreen request denied", 둘 다 `TypeError`. 다른 출처의 `iframe` 안의 버튼 — 속성이 없으면 두 브라우저 모두 `TypeError`, `allow="fullscreen"` 이면 전체 화면이 됨) | 고침 |
+| `50-file-selector-button/2-summary.md`:75 · `3-answer.md`:48 | 사실 | 버튼 쪽 `font-size` 는 "다르게 하고 싶을 때에야 꼭 필요하다" → 데스크톱 브라우저로 좁히고, iPhone · iPad 의 Safari 는 버튼에 `11px` 을 직접 준다는 것을 더함 | WebKit 의 기본 스타일 시트 `Source/WebCore/css/html.css` — `input[type="file"]::file-selector-button { … font-size: inherit; }` 뒤에 iOS 갈래의 `font: 11px system-ui;` 가 같은 버튼에 걸린다(소스로만 봤고 재지 않았다) | 고침 |
+| `50-file-selector-button/2-summary.md`:211 | 사실 | `:disabled` 가 버려지는 것을 Selectors 4 만으로 풀이함 → Pseudo-Elements 4 초안은 문법으로 허용한다는 것과 브라우저가 아직 다르다는 것을 덧붙임 | Pseudo-Elements 4 「5」 "All pseudo-classes and pseudo-elements are syntactically allowed after an element-backed pseudo-element … but some are disallowed from matching: The structural pseudo-classes, …" | 고침 |
+| `56-combinator-child/2-summary.md`:184 | 이해 | "그 요소에 걸린 선언이 하나도 없을 때에만" → "그 속성을 정한 선언이"(안쪽 `ul` 에는 다른 속성의 선언이 여럿 걸려 있다) | 정답 코드의 `.child-demo > li > ul { margin-top: 8px; }` | 고침 |
+| `56-combinator-child/2-summary.md`:195 | 사실 | "목록 안의 `ul` 은 마커가 `circle`" → 목록 둘 이상에 싸이면 `square` | HTML 표준 렌더링 절 ":is(dir, menu, ol, ul) :is(dir, menu, ol, ul) :is(dir, menu, ul) { list-style-type: square; }" · 세 엔진의 기본 스타일 시트 · 잰 값(두 브라우저 — 세 겹째 `ul` 은 `square`) | 고침 |
+
 ### 묶음 14 의 합계와 다음 묶음에 알릴 것
 
-다섯 주제 2,594줄. 고침 — 사실 30 · 질문정답 1 · 낡음 4 · 이해 1 · 문장 1. 구조 제안 4. 확인하지 못함 4. 퀴즈 질문의 글은 한 곳(56 의 질문 8)을 고쳤다.
+다섯 주제 2,594줄. 고침 — 사실 30 · 질문정답 1 · 낡음 4 · 이해 1 · 문장 1. 구조 제안 4. 확인하지 못함 4(41 의 두 거절은 다시 대조하며 두 브라우저에서 확인했다). 퀴즈 질문의 글은 한 곳(56 의 질문 8)을 고쳤다.
 
 - **"상속되니 안쪽까지 닿는다"는 브라우저 기본 스타일을 따로 본다** — 56 의 `list-style: none` 은 상속되는 속성이 맞지만, 기본 스타일시트가 안쪽 `ul` 을 직접 골라 `circle` 을 주어 물려받은 값이 쓰이지 않았다. 상속으로 풀이한 자리는 HTML 표준 렌더링 절의 기본 규칙(목록 · 표 · 폼 컨트롤 · 제목)에 그 요소를 직접 고르는 줄이 있는지 본다.
 - **"규칙에 없는 속성은 평소 값 그대로"도 같다** — 41 의 전체 화면 요소는 기본 스타일의 `!important` 가 크기와 자리를 바꾼다. 맨 위 층에 오르는 것(`dialog` · 팝오버)의 글에서 같은 꼴이 나올 수 있다.
 - **「어디서 틀리나」가 말한 것이 화면에서 실제로 보이는지 잰다** — 41 의 배경막은 요소가 화면을 가득 채워, 글의 그림처럼 요소 둘레에 보이지 않았다.
-- 스크립트로 띄운 브라우저는 사용자 동작 없이도 `requestFullscreen()` 을 받는다 — 동작 조건은 잴 수 없어 명세의 글로 본다. Firefox 의 `getComputedStyle(요소, '::file-selector-button')` 은 버튼의 `:hover` 를 비추지 않는다 — 찍은 화면의 색으로 본다.
+- 밖에서 넣어 실행한 스크립트는 사용자 동작이 있는 것으로 쳐서 `requestFullscreen()` 을 받아 준다 — 동작 조건은 페이지에 적힌 스크립트(타이머)가 스스로 부르게 해서 잰다. Firefox 의 `getComputedStyle(요소, '::file-selector-button')` 은 버튼의 `:hover` 를 비추지 않는다 — 찍은 화면의 색으로 본다.
 - Selectors Level 3 의 지금 권고안(2018)은 결합자의 이름을 이미 Level 4 의 것(next-sibling · subsequent-sibling)으로 쓴다 — "새 판에서 이름이 바뀌었다"는 줄은 CSS 2 와 견준다.
