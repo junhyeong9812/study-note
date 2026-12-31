@@ -62,7 +62,7 @@
 - 화면에 그리지 않았다는 것은 통제가 아니다. 응답은 사용자의 기기에 도착했고, 브라우저의 개발자 도구나 프록시로 그대로 읽힌다. 같은 문서의 예방 첫 줄이 "Never rely on the client side to filter sensitive data"다.
 - 민감한지는 **보는 사람에 따라** 달라진다. 전화번호는 본인에게는 정상 응답이고 남에게는 유출이다. 그래서 "이 필드는 민감하다"는 표시 하나로는 모자라고, 필드마다 "누구부터 읽는가"가 있어야 한다.
 - CWE-213은 이 차이를 정책의 충돌로 정의한다. 개발자의 정책으로는 의도된 기능인데, 그 정보가 사용자나 관리자 같은 다른 이해관계자의 정책으로는 민감한 정보인 경우다.
-- 자동 도구로 잡기 어렵다. API3:2019는 정상 데이터와 내보내면 안 되는 데이터를 가르려면 애플리케이션을 깊이 알아야 해서 도구가 보통 이것을 찾지 못한다고 적는다. 2023년판이 탐지 난이도를 Easy로 적은 것은 공격자 쪽 이야기다 — 응답을 들여다보기만 하면 된다.
+- 자동 도구로 잡기 어렵다. API3:2019는 정상 데이터와 내보내면 안 되는 데이터를 가르려면 애플리케이션을 깊이 알아야 해서 도구가 보통 이것을 찾지 못한다고 적는다. 2023년판은 탐지 난이도를 Easy로 적고, 응답을 들여다보는 것만으로 민감한 정보를 알아볼 수 있다고 적는다. 두 말은 보는 쪽이 다르다 — 무엇이 민감한지 모르는 도구에게는 어렵고, 응답을 읽는 사람(공격자)에게는 쉽다.
 - 엔티티를 그대로 직렬화했을 때의 다른 문제(지연 로딩 예외 · 무한 재귀)와 비밀번호 해시가 나가는 실험은 [software-design/43](../../software-design/43-data-across-boundaries/2-summary.md)에 있다. 이 글은 "누가 보느냐에 따라 달라지는 필드"를 본다.
 
 ### 3. 대량 할당 — 바인더는 이름이 맞는 것을 전부 채운다
@@ -96,7 +96,7 @@
 
 - 뿌리는 일반 기능에 맡긴 것이다. API3:2023의 예방 항목은 `to_json()` · `to_string()` 같은 "generic methods"를 피하고 내보낼 속성을 골라 담으라고 적고, 입력을 내부 객체에 자동으로 바인딩하는 기능도 될 수 있으면 피하라고 적는다.
 - 고치는 방향은 둘이다. 넘어가면 안 되는 것을 적는 *차단 목록*(denylist · blocklist)과 넘어가도 되는 것을 적는 *허용 목록*(allowlist)이다.
-- 차단 목록은 **새 필드에 열려 있다**. 필드를 더한 사람이 목록도 고쳐야 하는데, 잊어도 컴파일과 테스트는 통과한다. Cheat Sheet는 "a new or overlooked sensitive field remains bindable"이라고 적고, CWE-915의 완화책은 "If possible, prefer allowlists over denylists"다.
+- 차단 목록은 **새 필드에 열려 있다**. 필드를 더한 사람이 목록도 고쳐야 하는데, 잊어도 컴파일은 되고 응답의 필드 전체를 견주는 테스트(적용 4)가 없으면 테스트도 통과한다. Cheat Sheet는 "a new or overlooked sensitive field remains bindable"이라고 적고, CWE-915의 완화책은 "If possible, prefer allowlists over denylists"다.
 - 허용 목록은 새 필드에 닫혀 있다. 잊으면 그 필드가 응답에 나오지 않거나 입력을 받지 않는다. 기능이 안 되는 쪽으로 틀리므로 곧 드러난다. [01-security-principles](../01-security-principles/2-summary.md)의 fail-safe 기본값을 필드에 적용한 것이다.
 - Spring Framework는 이 판단을 API에 반영했다. `DataBinder`의 `setDisallowedFields`는 7.1에서 폐기 예정이 됐고, 문서는 까닭을 "it is fragile and easy to get out of sync with the actual properties over time"이라고 적는다.
 - 프레임워크의 기본값도 믿을 근거가 못 된다. 기본값은 판이 바뀌면 달라진다(아래 실험의 Jackson 2와 3). OWASP Authorization Cheat Sheet는 프레임워크의 기본값에 기대기보다 명시적으로 설정하라고 권하고, 까닭으로 서드파티 코드의 기본값이 개발자가 모르는 사이에 바뀔 수 있다는 것을 든다.
@@ -145,7 +145,7 @@ UnrecognizedPropertyException: Unrecognized field "role" (class UpdateProfileReq
 - 관찰 1: 엔티티에 바로 덮어쓰면(`readerForUpdating`) 본문의 세 필드가 전부 들어갔다. 일반 사용자의 요청 한 번으로 역할과 잔액이 바뀌었다.
 - 관찰 2: 요청 모델은 자기가 가진 두 필드만 읽었다. `role`과 `creditBalance`가 들어갈 자리가 없다.
 - 관찰 3: Jackson 3.1.9의 기본값은 모르는 필드를 **조용히 버린다**. 공격 시도는 실패하지만 서버에는 흔적이 남지 않는다. `FAIL_ON_UNKNOWN_PROPERTIES`를 켜면 예외가 나고 메시지에 필드 이름이 실린다. 이 기능의 기본값도 2.x에서는 켜짐이고 3.0부터 꺼짐이다.
-- 같은 환경에서 엔티티의 필드에 `@JsonProperty(access = READ_ONLY)`를 붙여 덮어쓰는 것도 돌려 봤다. 표시를 붙인 `role`은 그대로였고 표시를 잊은 `creditBalance`는 99999가 됐다. 필드마다 붙이는 표시는 차단 목록이다.
+- 같은 환경에서 엔티티의 필드에 `@JsonProperty(access = READ_ONLY)`를 붙여 덮어쓰는 것도 돌려 봤다. 표시를 붙인 `role`은 그대로였고 표시를 잊은 `creditBalance`는 99999가 됐다. 막을 필드에만 붙이는 표시는 차단 목록이다.
 
 ### 실험: 폼 파라미터를 Spring `DataBinder`로 받는다
 
@@ -199,7 +199,7 @@ UnrecognizedPropertyException: Unrecognized field "role" (class UpdateProfileReq
   - JSON Schema는 둘 다 허용한다. `readOnly`가 붙은 속성을 고치려는 시도는 소유한 쪽에서 "expected to be ignored or rejected"다. OpenAPI 3.1.1은 `readOnly`와 `writeOnly`가 주석(annotation)이라고 적는다 — 스키마에 적었다고 서버가 막아 주지는 않는다.
   - 서버가 받는 요청에서 모르는 필드를 거절하는 것은 [api-design/07-versioning-and-compatibility](../../api-design/07-versioning-and-compatibility/2-summary.md)의 관대한 읽기와 어긋나 보이지만 방향이 다르다. 그쪽은 응답을 받는 클라이언트의 이야기이고, 여기는 믿지 못하는 입력을 받는 서버의 이야기다.
 - GraphQL에서는 클라이언트가 필드를 고르므로 이 층이 더 눈에 띈다. graphql.org의 Authorization 글은 인증이 끝난 뒤에도 요청에 든 필드마다 볼 수 있는 사용자인지 정해야 한다고 적고, 그 판정을 리졸버가 아니라 비즈니스 로직 계층에 두라고 권한다. 진입점마다 판정을 복사하면 어긋나기 때문이다. GraphQL의 실행 모델은 [api-design/17-graphql](../../api-design/17-graphql/2-summary.md).
-- 바인딩이 닿는 속성은 개발자가 "필드"라고 생각한 것보다 넓을 수 있다. CVE-2022-22965(Spring4Shell, 2022-03-31 공지)는 요청 파라미터를 객체에 채우는 데이터 바인딩을 거쳐 원격 코드 실행에 이른 취약점이다. NVD의 CVSS 3.1 점수는 9.8이고 CISA의 악용 확인 목록에 2022-04-04에 올랐다. 공지가 임시 조치로 준 것이 `class.*` 같은 패턴을 `disallowedFields`에 넣는 것이었는데, 약 두 주 뒤(2022-04-13) 그 차단 목록의 패턴이 대소문자를 가린다는 CVE-2022-22968이 이어서 나왔다. 차단 목록으로 막기가 얼마나 어려운지를 프레임워크가 스스로 보여 준 예다.
+- 바인딩이 닿는 속성은 개발자가 "필드"라고 생각한 것보다 넓을 수 있다. CVE-2022-22965(Spring4Shell, 2022-03-31 공지)는 요청 파라미터를 객체에 채우는 데이터 바인딩을 거쳐 원격 코드 실행에 이른 취약점이다. NVD의 CVSS 3.1 점수는 9.8이고 CISA의 악용 확인 목록에 2022-04-04에 올랐다. 공지가 준 임시 조치 가운데 하나가 `class.*` 같은 패턴을 `disallowedFields`에 넣는 것이었는데, 약 두 주 뒤(2022-04-13) 그 차단 목록의 패턴이 대소문자를 가린다는 CVE-2022-22968이 이어서 나왔다. 차단 목록으로 막기가 얼마나 어려운지를 프레임워크가 스스로 보여 준 예다.
 
 ## 쓰이는 자료구조·알고리즘
 
@@ -264,7 +264,7 @@ OWNER {"displayName":"al","isVip":true}                -> 403 고칠 수 없는 
 
 - 표에 없는 `passwordHash` · `internalNote`는 관리자에게도 나가지 않았다. 표가 허용 목록이기 때문이다.
 - `creditBalance`는 관리자도 못 고친다. 등급이 높다고 모든 필드를 쓰는 것이 아니다 — 잔액은 결제 흐름의 코드만 바꾼다.
-- `Who`를 정하는 것(이 요청자가 이 객체의 본인인가)은 이 코드 밖의 객체 수준 인가다. 등급을 요청의 헤더나 본문에서 읽으면 그 자체가 대량 할당이다.
+- `Who`를 정하는 것(이 요청자가 이 객체의 본인인가)은 이 코드 밖의 객체 수준 인가다. 등급을 요청의 헤더나 본문에서 읽으면 요청자가 자기 등급을 스스로 정하게 되어 이 표 전체가 쓸모없어진다.
 
 ### 3. Spring에서 받는 쪽을 좁힌다
 
@@ -315,7 +315,7 @@ assertEquals(expected, actual);
 ### 5. 진단 — 노출과 할당을 찾는 법
 
 ```sh
-# 컨트롤러가 엔티티를 그대로 받거나 돌려주는 자리(Spring · JPA 기준의 거친 검색)
+# 컨트롤러가 엔티티를 그대로 받는 자리(Spring · JPA 기준의 거친 검색 — 돌려주는 자리는 메서드의 반환 타입을 따로 본다)
 grep -rn --include='*.java' -E '@(RequestBody|ModelAttribute) +[A-Z][A-Za-z]*Entity' src/main
 # 차단 목록 방식이 남아 있는 자리
 grep -rn --include='*.java' -E 'setDisallowedFields|@JsonIgnore|Access\.READ_ONLY' src/main
@@ -323,7 +323,7 @@ grep -rn --include='*.java' -E 'setDisallowedFields|@JsonIgnore|Access\.READ_ONL
 
 - 위 명령은 이 글의 실험 폴더가 아닌 일반 프로젝트를 가정한 예이고 돌리지 않았다. 타입 이름의 관례가 다르면 무늬를 바꾼다.
 - 응답 쪽은 화면이 쓰는 필드와 응답에 실린 필드를 견준다. 브라우저의 네트워크 탭에서 응답 본문의 키를 뽑아, 화면에 그려지지 않는 키가 무엇인지 본다.
-- 쓰기 쪽은 읽기 응답에 나온 키를 수정 요청에 그대로 실어 보내 본다. 값이 바뀌는 키가 클라이언트가 고칠 수 있는 필드의 실제 목록이다.
+- 쓰기 쪽은 읽기 응답에 나온 키를 수정 요청에 그대로 실어 보내 본다. 값이 바뀌는 키는 클라이언트가 실제로 고칠 수 있는 필드다. 응답에 나오지 않는 속성은 이 방법으로 드러나지 않으므로 받는 타입의 속성도 함께 본다.
 - 운영에서는 거절하거나 버린 필드의 이름을 요청자와 함께 로그에 남긴다([26-security-logging-and-audit](../26-security-logging-and-audit/2-summary.md)). 한 주체가 `role` · `isAdmin` · `balance` 같은 이름을 바꿔 가며 보내면 탐색이다.
 
 ## 장애 시나리오와 대처
@@ -331,9 +331,9 @@ grep -rn --include='*.java' -E 'setDisallowedFields|@JsonIgnore|Access\.READ_ONL
 ### 1. 프로필 수정 요청으로 관리자가 됐다
 
 - **현상**: 일반 회원 계정이 관리자 메뉴를 쓰고 있다. 역할을 바꾼 관리자 작업 기록은 없다.
-- **보이는 형태**: 감사 로그에서 그 계정의 `role`이 바뀐 시각에 관리자 API 호출이 없고, 같은 시각에 `PATCH /users/me` 200이 있다. 요청 본문에 `"role":"ADMIN"`이 들어 있다.
+- **보이는 형태**: 감사 로그에서 그 계정의 `role`이 바뀐 시각에 관리자 API 호출이 없고, 같은 시각에 `PATCH /users/me` 200이 있다. 본문을 남겨 두었다면 거기에 `"role":"ADMIN"`이 들어 있다.
 - **원인**: 요청 본문을 회원 엔티티에 그대로 바인딩했다. 화면의 폼에 역할 칸이 없으니 들어올 수 없다고 여겼다.
-- **대처**: 요청 모델로 받도록 바꾼다(적용 3). 그 엔드포인트의 접근 로그에서 같은 필드를 실어 보낸 요청을 찾아 바뀐 계정을 되돌린다. 역할을 바꾸는 길을 관리자 기능 하나로 좁히고 감사 로그를 남긴다.
+- **대처**: 요청 모델로 받도록 바꾼다(적용 3). 감사 로그에서 관리자 API 호출 없이 역할이 바뀐 계정을 찾아 되돌린다 — 접근 로그에는 보통 본문이 없으므로 그 엔드포인트의 호출 시각과 맞춰 본다. 역할을 바꾸는 길을 관리자 기능 하나로 좁히고 감사 로그를 남긴다.
 
 ### 2. 화면에는 없는데 응답에는 있다
 
@@ -346,7 +346,7 @@ grep -rn --include='*.java' -E 'setDisallowedFields|@JsonIgnore|Access\.READ_ONL
 
 - **현상**: 내부용으로 더한 메모 칸이 공개 API 응답에 보인다. 그 API의 코드는 아무도 고치지 않았다.
 - **보이는 형태**: 배포 전후의 응답을 견주면 키가 하나 늘었다. 그 엔티티에는 `@JsonIgnore`나 뷰 표시가 붙은 필드가 여럿 있고 새 필드에만 없다.
-- **원인**: 숨길 필드에 표시를 붙이는 차단 목록 방식이었다. 새 필드에 표시를 붙이는 것을 잊었고, 잊어도 깨지는 것이 없었다. Jackson 2에서 `@JsonView`를 쓰면서 기본값(`DEFAULT_VIEW_INCLUSION` 켜짐)을 그대로 둔 경우도 같은 꼴이다.
+- **원인**: 숨길 필드에 표시를 붙이는 차단 목록 방식이었다. 새 필드에 표시를 붙이는 것을 잊었고, 잊어도 깨지는 것이 없었다. Jackson 2의 `ObjectMapper`를 직접 만들어 `@JsonView`를 쓰면서 기본값(`DEFAULT_VIEW_INCLUSION` 켜짐)을 그대로 둔 경우도 같은 꼴이다.
 - **대처**: 응답 모델로 바꿔 허용 목록으로 뒤집는다. 당장은 그 필드를 막고, 응답의 키를 같음으로 견주는 테스트를 넣어 다음 필드가 더해질 때 실패하게 한다.
 
 ### 4. 차단 목록에 적은 필드가 다른 길로 고쳐졌다
@@ -354,7 +354,7 @@ grep -rn --include='*.java' -E 'setDisallowedFields|@JsonIgnore|Access\.READ_ONL
 - **현상**: `role`을 막아 두었는데 요금제 등급이 무료에서 최상위로 바뀐 계정이 있다.
 - **보이는 형태**: 요청 파라미터에 `plan.tier=ENTERPRISE`가 있다. 바인더의 차단 목록에는 `role`만 있다.
 - **원인**: 차단 목록은 적은 이름만 막는다. 안쪽 객체로 들어가는 중첩 경로와 나중에 더해진 속성은 열려 있었다(`DataBinder` 실험의 (2)).
-- **대처**: 허용 목록이나 생성자 바인딩으로 바꾼다. Spring Framework 7.1부터 `setDisallowedFields`는 폐기 예정이다. 5.3.18 · 5.2.20 이하에서는 차단 목록의 패턴이 대소문자를 가려 한 번 더 뚫렸다(CVE-2022-22968).
+- **대처**: 허용 목록이나 생성자 바인딩으로 바꾼다. Spring Framework 7.1부터 `setDisallowedFields`는 폐기 예정이다. 5.3.18 · 5.2.20 이하에서는 차단 목록의 패턴이 대소문자를 가려, 첫 글자를 대문자와 소문자로 둘 다 적지 않은 필드는 제대로 막히지 않았다(CVE-2022-22968).
 
 ### 5. 모르는 필드를 거절하게 바꿨더니 옛 클라이언트가 400을 받는다
 

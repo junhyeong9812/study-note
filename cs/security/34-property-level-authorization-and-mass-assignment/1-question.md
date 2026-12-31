@@ -34,7 +34,7 @@ public class Account {
 }
 ```
 
-3. (예측) 일반 회원이 프로필 수정 요청에 아래 본문을 실어 보냈다. 서버가 이 본문을 세 가지로 받는다. 받은 뒤 회원 객체의 `displayName` · `role` · `creditBalance`는 각각 어떻게 되는가? ㉡과 ㉢은 회원 객체에 남는 결과가 같은데, 운영하는 쪽에서 보면 무엇이 다른가? 라이브러리는 Jackson 3.1.9다.
+3. (예측) 일반 회원이 프로필 수정 요청에 아래 본문을 실어 보냈다. 서버가 이 본문을 세 가지로 받는다. 받은 뒤 회원 객체의 `displayName` · `role` · `creditBalance`는 각각 어떻게 되는가? ㉡과 ㉢은 서버를 운영하는 쪽에서 보면 무엇이 다른가? 라이브러리는 Jackson 3.1.9다.
 
 ```text
 본문        {"displayName":"mallory","role":"ADMIN","creditBalance":99999}
@@ -87,7 +87,7 @@ public class Member {
 }
 ```
 
-6. (경계) 대량 할당 사고가 난 뒤 팀이 수정 API를 아래처럼 고쳤다. 리뷰에서 "요청 모델이 두 필드뿐이니 이제 이 API는 안전하다"는 말이 나왔다. 이 말이 놓친 것을 둘 들고 각각 어떻게 고치는지 적어라. 또 다른 팀원이 "관리자 화면의 회원 수정에서도 이 요청 모델을 같이 쓰게 `role` 필드를 하나만 더하자"고 한다. 무엇이 문제인가?
+6. (경계) 대량 할당 사고가 난 뒤 팀이 수정 API를 아래처럼 고쳤다. 리뷰에서 "요청 모델이 두 필드뿐이니 이제 이 API는 안전하다"는 말이 나왔다. 이 말이 놓친 것을 둘 들고 각각 어떻게 고치는지 적어라. 또 다른 팀원이 "관리자 화면의 주문 수정에서도 이 요청 모델을 같이 쓰게 `discountRate`(할인율) 필드를 하나만 더하자"고 한다. 무엇이 문제인가?
 
 ```java
 public record UpdateOrderRequest(String shippingAddress, String status) {}
@@ -179,3 +179,8 @@ assertTrue(author.has("displayName"));
 assertFalse(author.has("email"));
 assertFalse(author.has("phone"));
 ```
+
+## 복습 기록
+
+| 날짜 | 결과 | 틀린 질문 |
+|------|------|-----------|
