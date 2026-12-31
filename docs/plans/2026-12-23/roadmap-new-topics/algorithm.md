@@ -222,3 +222,83 @@ Linux 7.0 x86-64, 2026-12-24, 컨테이너 없이. Java 실험은 `taskset`으�
 ### 출처 대조
 
 (2026-12-24) 정리 글에서 출처나 실험을 이름으로 든 문장과 표 줄 약 95개를 새로 받은 원문(Blumofe · Leiserson 1999, MIT 6.172 강의 7 · 8, Brent 1974, Lea, Blelloch, Java SE 21 API 셋, jdk21u 소스 다섯)이나 다시 돌린 출력과 견줬다. 나머지는 설명과 유도라 논증과 반례로 따졌다. 자바 셋과 파이썬 셋을 모두 다시 돌렸다. 걸음 수와 누적합의 값, 틀린 칸의 수는 글과 같았고 시간은 같은 모양이었다. 크게 고친 것은 셋이다. 첫째, `Arrays.parallelSort`가 병합을 나눈다는 말은 객체 배열에만 맞다. 실험의 입력은 `int[]`이고 공용 풀의 병렬도가 7이라 병렬 퀵 정렬로 돌았다(`getDepth`는 병렬도 8부터 나눠 병합한다). 4.5배는 병합을 나눈 효과가 아니다. 둘째, `parallelPrefix`에 뺄셈을 넘긴 테스트의 조건을 "임계값보다 큰 입력"으로 적었으나 17 ~ 32개는 임계값 16을 넘고도 맞는다. 조각이 셋 이상으로 갈려야 틀린다. 셋째, 무거운 합에서 P = 4가 4.4배로 일의 법칙을 넘은 값에 설명이 없었다(다른 세 번은 3.9 ~ 4.1배). 그 밖에 재지 않은 풀이 둘을 뺐고, Blelloch의 글이 실린 책을 저자의 목록에서 찾아 적었으며, 답을 좁혀 주던 6번의 힌트를 고쳤다. 남은 약한 곳: 병합을 나눈 정렬의 시간은 재지 않아 모형으로만 보였고, 덧셈만 하는 합이 P = 8에서 멈춘 까닭(메모리)도 재지 않은 풀이다.
+
+## 35-similarity-hashing-minhash-simhash — 유사도 해시: MinHash · SimHash · LSH (2026-12-31)
+
+### 범위
+
+- 문서를 집합으로 바꾸는 슁글과 자카드 유사도 · 포함도, MinHash(무작위 차례의 최솟값이 같을 확률 = 자카드, 서명과 추정의 표준편차), 순열을 대신하는 해시 함수와 min-wise 독립(선형 순열의 치우침), LSH의 정의와 띠 · 버킷(`1 − (1 − s^r)^b`, 임계값, 일반 정리의 `n^ρ`), SimHash(무작위 초평면의 부호 · 해밍 거리 · 실무의 계산 절차), 가까운 지문을 블록으로 찾기(비둘기집), 적용 다섯, 장애 다섯.
+- 읽는 자리는 12-hash-functions 뒤다. 폴더 번호는 35다. 커리큘럼 정본의 3.2 소절에서 `12-hash-functions` 줄 아래에 두고 요지 칸에 읽는 자리를 적었다(31 · 32 · 37과 같은 방식). 영역 표(`cs/algorithm/curriculum.md`)는 생성기로 다시 만들었다(초안 46 → 47). 등급은 심화다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(418줄) · `3-answer.md` · `4-study.md`(절 11개 + 통합, 새 질문 없음) · `metadata.md`(초안 2026-12-31).
+- 낱말: shingle은 "슁글", signature는 "서명", fingerprint는 "지문", band는 "띠", bucket은 기존 글(`algorithm/12`)을 따라 "버킷", candidate pair는 "후보 쌍", hyperplane은 "초평면"으로 적고 처음 나오는 자리에 원어를 붙였다. min-wise independent는 옮기지 않고 "min-wise 독립"으로 적었다.
+- 선수로 적힌 `cs/algorithm/12-dfs`는 번호만 같은 다른 주제라 이 글에서 가리키지 않았다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 MinHash · SimHash · LSH · locality sensitive · 자카드 · Jaccard · shingle · 슁글 · 유사도 해시를 찾았다. 깊게 다룬 글은 없었다(범위를 좁히지 않았다).
+- `cs/security/04-hash-functions-and-digests`(정답 글): "비슷한 문서 찾기에는 암호 해시가 아니라 유사도 해시(SimHash 등)"라는 한 줄. 이 글의 들머리가 그 한 줄을 받는다.
+- `cs/data-structure/18-bitset`: 자카드 유사도의 정의와 비트 연산으로 정확히 구하는 실습. 이 글은 정의를 한 줄로 다시 쓰고(읽는 자리에서 필요) 정확한 계산은 그 글로 가리켰다.
+- `cs/data-structure/19-probabilistic-counting`(정답 글): "교집합이 필요하면 MinHash"라는 한 줄(그 글이 근거 없는 추론이라고 표시해 둔 줄). 이 글은 HyperLogLog를 다시 쓰지 않고 "확률적 요약의 한 갈래"로만 가리켰다.
+- `cs/data-structure/25-spatial-index` · `cs/math/13-linear-algebra-essentials`: "고차원에서는 LSH · HNSW로 간다"는 이름만. 코사인 · 내적의 정의는 `math/13`이 단일 출처라 다시 정의하지 않았다.
+- `cs/ai-engineering/16-vector-index-ann`: HNSW · IVFFlat과 재현율 · 지연의 맞바꿈. LSH는 다루지 않는다. 이 글은 벡터 인덱스의 설정을 쓰지 않고 "같은 문제를 그래프와 군집으로 푼다"로 가리켰다.
+- `cs/algorithm/12-hash-functions`: 유니버설 해싱의 정의와 CPython의 해시 랜덤화 실험. 다시 정의하지 않고 가리켰다(3절 · 장애 3).
+- `cs/math/05-counting-and-birthday-bound`(비둘기집) · `cs/math/08-expectation-variance-tails`(이항 분포의 흔들림) · `cs/algorithm/27-string-hashing`(롤링 해시) · `cs/algorithm/29-bit-manipulation`(1의 수 세기): 가리키기만 했다.
+- `cs/database/47-autocomplete-and-typeahead`: 검색 엔진의 shingle 하위 필드(낱말 묶음 토큰). 쓰임이 달라 가리키지 않았다.
+- 넣지 않은 것: b-bit minwise hashing, one-permutation hashing, 가중 MinHash, p-stable 분포의 유클리드 거리 LSH, multi-probe LSH, 데이터에 맞춰 배우는 해시, 벡터 양자화(PQ), 이미지의 지각 해시(pHash), ssdeep · TLSH 같은 파일 유사도 해시, HyperMinHash. 범위를 "MinHash · SimHash · LSH의 띠와 블록"으로 지켰다.
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다(PDF는 글자를 뽑아 읽음).
+
+- Broder, "On the resemblance and containment of documents" — 대학 강의 자료 사이트의 PDF(9쪽). 서론 · 2절 · 3절 · 4.1 · 4.2절. 실린 곳과 연도는 이 PDF에 없고 Broder 외의 참고 문헌 목록에서 확인했다. <https://www.cs.princeton.edu/courses/archive/spring13/cos598C/broder97resemblance.pdf>
+- Broder · Charikar · Frieze · Mitzenmacher, "Min-Wise Independent Permutations" — 같은 사이트의 PDF(36쪽짜리 전체판). 초록 · 서론(식 (1) ~ (7)) · Table 1 · 2절의 하한 · 4절(Theorem 10 · 11 · 12). <https://www.cs.princeton.edu/courses/archive/spr04/cos598B/bib/BroderCFM-minwise.pdf>
+- Charikar, "Similarity Estimation Techniques from Rounding Algorithms"(STOC 2002 — PDF 첫 쪽에 학회와 날짜) — 초록 · 1절 · 1.1절 · 2절(Lemma 1 · Dice와 Overlap의 반례) · 3절. <https://www.cs.princeton.edu/courses/archive/spr04/cos598B/bib/CharikarEstim.pdf>
+- Har-Peled · Indyk · Motwani, "Approximate Nearest Neighbor: Towards Removing the Curse of Dimensionality"(Theory of Computing 8권, 2012) — 초록 · 서론 · 3.2절(Definition 3.3 · Theorem 3.4와 증명). 1998년 STOC 판의 스캔 PDF도 받았으나 글자가 깨져 2012년 판으로 읽었다. <https://www.theoryofcomputing.org/articles/v008a014/v008a014.pdf>
+- Manku · Jain · Das Sarma, "Detecting Near-Duplicates for Web Crawling"(WWW 2007) — 초록 · 1절 · 2절 · 3절(3.1 · Example 3.1 · 3.1.2 · 3.2) · 4.1절. <https://www.wwwconference.org/www2007/papers/paper215.pdf>
+- Leskovec · Rajaraman · Ullman, Mining of Massive Datasets 3장의 강의 슬라이드(저자 사이트, 59쪽) — 슁글 · MinHash · 띠와 행 · S자 곡선의 표. 책의 3장 PDF(스탠퍼드 주소 셋)는 응답하지 않아 열지 못했다. <http://www.mmds.org/mmds/v2.1/ch03-lsh.pdf>
+- Elasticsearch Reference, "MinHash token filter" — 12-24에 받아 둔 사본과 12-31에 새로 받은 것의 본문이 같았다. <https://www.elastic.co/docs/reference/text-analysis/analysis-minhash-tokenfilter>
+
+### 돌린 실험과 돌리지 못한 것
+
+Linux 7.0 x86-64, 2026-12-31, 컨테이너 없이, 난수의 씨앗을 고정. Python 3.12.3(표준 라이브러리만)과 OpenJDK 21.0.5 Temurin.
+
+- `shingle_lab.py`: 배포판에 들어 있는 GPL 3판 · GPL 2판 · Apache 2.0 라이선스 전문으로 슁글의 크기(글자 1 ~ 9, 낱말 1 ~ 7)와 자카드 / 앞 10%와 전체의 자카드 · 포함도 · 서명의 추정값 / 씨앗이 다른 서명의 일치 칸.
+- `minhash_lab.py`: 합집합 300개, 자카드 0.10 ~ 0.90, 해시 함수 51,200개를 16 ~ 1,024칸으로 끊은 추정값의 평균 · 표준편차.
+- `linear_perm.py` · `linear_where.py` · `linear_mixed_check.py`: 선형 순열 `(a·x + b) mod p`에서 0이 최솟값이 되는 비율, 연속한 정수 집합의 추정값(0.2870), 최솟값이 나온 구간, 섞은 원소의 추정값(p 둘 · 원소 묶음 셋 · 순열 40,000개씩 — 0.3281 ~ 0.3332).
+- `LinearCell.java` · `LinearMixedCheck.java`: 질문 4의 코드를 그대로 돌림(p = 2³¹ − 1, 칸 200,000개 — 0.2831과 0.3336).
+- `lsh_bands.py`: 띠 셋의 식과 잰 비율 / 만든 문서 3,000개에서 후보 쌍의 수와 심은 쌍의 검출.
+- `simhash_lab.py`: 정규 분포 초평면 6,400개의 부호 일치 비율 / 라이선스 전문의 편집과 64비트 지문의 해밍 거리(씨앗 20개) / 짧은 글 / SHA-256.
+- `hamming_blocks.py`: 무작위 지문 100만 개, 16비트 블록 넷, 3비트 · 4비트를 뒤집은 질의 2,000개씩.
+- `SimilarityHash.java`: 본문의 `minHash`와 SimHash를 문장 셋에 돌림.
+- `builtin_hash.py`: 프로세스를 두 번 띄워 `hash()`와 서명의 앞 칸이 달라지는 것, `PYTHONHASHSEED=0`이면 같은 것.
+- `question_check.py`: 질문 1의 값(서명 60칸 10,000번)과 바꾼 질문의 수.
+- 실험을 고친 일. (1) 문서의 낱말을 바꿀 때 처음에는 지어낸 글자열을 넣었는데, 글자 슁글에서 사본의 자카드가 낱말 슁글보다 낮게 나오는 엉뚱한 결과가 됐다(지어낸 글자열이 새 글자 묶음을 많이 만든다). 다른 글에 실제로 나오는 낱말로 바꾸도록 고쳤다. (2) 후보 쌍 실험의 바탕 문서를 처음에는 서로 겹치지 않게 만들었더니 r = 2에서도 잘못 든 후보가 없었다. 낱말 400개짜리 사전에서 뽑아 바탕 쌍의 자카드가 0.14쯤 되게 고쳤다. (3) 짧은 글의 SimHash는 낱말 6개로 시작했으나 합이 0이 되는 비트가 많아(둘 다 0으로 처리) 낱말 7개로 바꿨다.
+- 돌리지 않은 것: Elasticsearch의 `min_hash` 필터(Docker를 쓰지 않음), 실제 웹 문서의 모음, 정규 분포 초평면과 ±1 초평면의 직접 비교, 지문 10억 개 크기의 표, Rabin 지문.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/algorithm/12-hash-functions/2-summary.md` — "관련 주제·근거"의 후속에: `[35-similarity-hashing-minhash-simhash](../35-similarity-hashing-minhash-simhash/2-summary.md) — 비슷한 입력이 같은 값을 갖게 하는 해시(MinHash · SimHash · LSH)`.
+- `cs/security/04-hash-functions-and-digests/3-answer.md` — "유사도 해시(SimHash 등)를 쓴다" 줄 끝에: `algorithm/35`. 같은 주제의 `2-summary.md` "관련 주제·근거"에도 한 줄.
+- `cs/math/05-counting-and-birthday-bound/2-summary.md` — "후속·연결"에: `algorithm/35 6절 — 비둘기집으로 "3비트 이하로 다른 지문"을 빠짐없이 찾기`.
+- `cs/ai-engineering/16-vector-index-ann/2-summary.md` — "관련 주제·근거"의 선행에: `algorithm/35 — 근사 최근접을 해시로 푸는 방법(LSH)`.
+- `cs/ai-engineering/05-embeddings-and-similarity/2-summary.md` — 코사인을 다루는 자리에: `algorithm/35 5절 — 각도를 비트로 줄이는 SimHash`.
+- `cs/data-structure/18-bitset/2-summary.md` — 자카드 유사도 실습 문제의 자리에: `algorithm/35 — 집합이 커서 통째로 견줄 수 없을 때의 추정(MinHash)`.
+- `cs/data-structure/19-probabilistic-counting/3-answer.md` — "교집합이 필요하면 MinHash" 줄(근거 없는 추론으로 표시된 줄)에: `algorithm/35 2절`. 그 줄의 표시를 어떻게 할지는 그 글의 검증에서 정한다.
+- `cs/data-structure/25-spatial-index/2-summary.md` · `cs/math/13-linear-algebra-essentials/2-summary.md` — "LSH · HNSW"라는 이름이 나오는 줄에: `algorithm/35 4절`.
+- `cs/algorithm/31-edit-distance-lcs-and-diff/2-summary.md` — "관련 주제"에: `35 — 두 글을 하나하나 견주기 전에 비슷한 쌍부터 고르기`.
+- `cs/algorithm/42-alg-symptom-index/2-summary.md` — 증상 표에 "중복 제거 배치가 끝나지 않음(후보 쌍 폭증)" · "배포 뒤 중복이 한 건도 안 잡힘" 줄을 넣을 때 35번으로.
+- 학습 경로 설정에서 이 주제의 읽는 자리는 12-hash-functions 뒤다(설정은 이 작업 밖).
+
+### 확인하지 못한 것
+
+- Mining of Massive Datasets 책의 3장은 열지 못했다. 띠와 S자 곡선은 저자의 강의 슬라이드와 Har-Peled · Indyk · Motwani의 정리, 직접 돌린 실험으로 썼다.
+- Broder(1997)가 실린 곳(Compression and Complexity of SEQUENCES 1997)과 Broder 외의 STOC 1998은 서로의 참고 문헌 목록("to appear")에서 읽은 것이다. 학회의 자료집을 직접 열지는 않았다. 받은 "Min-Wise Independent Permutations"는 36쪽짜리 전체판이고 어느 판(학회 · 학술지)인지는 PDF에 없다.
+- "Manku 외의 계산 절차는 ±1 무작위 방향의 초평면 부호와 같은 꼴"이라는 대응은 이 글의 풀이다. Manku 외는 Charikar의 SimHash라고만 적는다. ±1 방향에서도 `1 − θ/π`가 정확히 성립하는지는 출처로 확인하지 못했고, 실험 [2]에서 식의 값과 평균이 가깝다는 것만 봤다(낱말 5%를 바꾼 줄은 식 4.1에 평균 4.8로 조금 벗어난다).
+- Theorem 11의 식 `(3/π²)·ln k / k`는 극한의 꼴이다. k = 1,000에서 잰 값(0.00315)은 식(0.00210)의 1.5배였다. 글에는 "이 크기에서 값까지 맞지는 않는다"로 적었다. 수렴이 느린 것인지 실험의 다른 까닭이 있는지는 가리지 못했다.
+- 섞은 원소에 선형 순열을 쓴 추정값은 대부분 참값의 표준오차 두 배 안이었으나, `java.util.Random`으로 a · b를 뽑은 첫 실행(칸 20,000개)에서 0.3466(약 4배)이 한 번 나왔다. 같은 씨앗으로 칸을 200,000개까지 늘리면 0.3346이었고, 난수 생성기를 `SplittableRandom`으로 바꾸면 0.3336이었다. 그 한 번의 까닭은 가리지 못했다. 글의 수는 `SplittableRandom` 판과 Python 판의 것이다.
+- "선형 순열에서 구간의 끝이 유리해 교집합에서 최솟값이 덜 나온다"는 잰 값(교집합 구간 0.2866, 양 끝 20개에서 0.0316)에 기댄 설명이다. 논문은 `{0, …, k}`의 0과 `{−k/2, …, k/2}`의 0에 대한 극한만 준다.
+- SimHash 실험의 특징은 낱말 2개 묶음과 나온 횟수다. Manku 외가 쓴 특징과 가중치(검색 엔진의 것)는 논문에 자세히 없다. "3비트 이하"가 알맞다는 것은 그 논문의 자료에서의 결론이고 이 글의 실험으로 다시 보인 것이 아니다.
+- Elasticsearch의 `min_hash` 필터는 문서만 읽었다. 문서에 판 번호가 따로 적혀 있지 않아 "2026-12-31에 받은 문서"로만 적었다. 버킷이 비었을 때의 채우기(`with_rotation`)는 글에 쓰지 않았다.
+- 표준편차 `sqrt(J(1 − J)/k)`는 칸끼리 독립이라고 놓은 식이다. 실험에서 자카드 0.9 · k = 1,024의 잰 값(0.0077)은 식(0.0094)보다 작았는데 횟수가 50번뿐이라 차이의 뜻은 가리지 못했다.

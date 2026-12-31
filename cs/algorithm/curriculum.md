@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §3에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 46 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 47 · 검수 완료 0
 
 > **번호 = 권장 학습 순서**(2026-09-28 재번호). 기존 노트 폴더(`algorithm/01~30`)는 원래 번호 그대로 — 노트 링크 칸이 대응. 🔧 칸 = "쓰이는 곳".
 
@@ -32,6 +32,7 @@
 | 10 | `non-comparison-sort` | 계수·기수 정렬 | 권장 | 초안(Claude) | [05-non-comparison-sort](05-non-comparison-sort/) |
 | 11 | `external-sort-and-k-way-merge` | 메모리보다 큰 데이터 정렬, k-way 병합 | 권장 | 초안(Claude) | [11-external-sort-and-k-way-merge](11-external-sort-and-k-way-merge/) |
 | 12 | `hash-functions` | 좋은 해시의 조건·유니버설 해싱·SipHash, 암호/비암호 구분 | 권장 | 초안(Claude) | [12-hash-functions](12-hash-functions/) |
+| 35 | `similarity-hashing-minhash-simhash` | 유사도 해시: 슁글과 자카드, MinHash 서명(최솟값이 같을 확률 = 자카드)·min-wise 독립, LSH의 띠와 버킷 `1 − (1 − s^r)^b`, SimHash(무작위 초평면의 부호·해밍 거리), 블록으로 가까운 지문 찾기(읽는 자리: hash-functions 뒤) | 심화 | 초안(Claude) | [35-similarity-hashing-minhash-simhash](35-similarity-hashing-minhash-simhash/) |
 
 ## 3.3 기법
 

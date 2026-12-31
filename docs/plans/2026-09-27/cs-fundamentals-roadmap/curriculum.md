@@ -301,6 +301,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 10-non-comparison-sort | 계수·기수 정렬 | 09 | 키 범위 큼 → 메모리 폭발 | 정수 키 대량 정렬 | CLRS 8 | 권장 | `algorithm/05-non-comparison-sort` |
 | 11-external-sort-and-k-way-merge | 메모리보다 큰 데이터 정렬, k-way 병합 | 06, data-structure/10-heap | 정렬 메모리 초과 → DB 디스크 스필로 쿼리 수십 배 느림 | DB `ORDER BY`, LSM compaction, MapReduce shuffle | CMU 15-445 L11 | 권장 | 신규 |
 | 12-hash-functions | 좋은 해시의 조건·유니버설 해싱·SipHash, 암호/비암호 구분 | data-structure/07-hashmap | 예측 가능 해시 → HashDoS; 암호 해시를 해시맵에 → 느림, 비암호 해시를 무결성에 → 위조 | 해시맵, 샤딩, 체크섬 | CLRS 11.3 · Aumasson–Bernstein 2012 (SipHash) | 권장 | 신규 |
+| 35-similarity-hashing-minhash-simhash | 유사도 해시: 슁글과 자카드, MinHash 서명(최솟값이 같을 확률 = 자카드)·min-wise 독립, LSH의 띠와 버킷 `1 − (1 − s^r)^b`, SimHash(무작위 초평면의 부호·해밍 거리), 블록으로 가까운 지문 찾기(읽는 자리: hash-functions 뒤) | 12, math/05-counting-and-birthday-bound | 슁글이 작음·공통 머리말 → 후보 쌍 폭증; 임계값 근처의 쌍 → 조용히 놓침; 씨앗·해시가 바뀜(실행마다 다른 `hash()`) → 서명이 하나도 안 맞음; 짧은 글 → 낱말 하나에 지문이 크게 바뀜; 포함 관계 → 자카드가 낮게 나옴 | 크롤러의 거의 같은 문서 제거, 검색 결과 접기, Elasticsearch `min_hash`, 벡터의 근사 최근접 | Broder 1997 · Broder 외 "Min-Wise Independent Permutations" · Charikar 2002 · Har-Peled–Indyk–Motwani 2012 · Manku 외 2007 · MMDS 3장 슬라이드 | 심화 | 신규 |
 
 ### 3.3 기법
 
