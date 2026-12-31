@@ -40,7 +40,7 @@
 - 같은 글은 이것에 이름을 붙인다.
   - *백로그 결합(backlog coupling)*: 한 팀의 백로그 항목이 다른 팀의 백로그에 대응하는 항목을 올려야만 끝나는 상태. 백로그가 조직을 가로질러 사슬처럼 엮이고, 사슬마다 우선순위를 정하는 기준이 다르다.
   - 호주의 한 통신사에서 작업 수백 건을 따라가 본 결과, 다른 팀을 기다려야 한 작업은 한 팀이 혼자 끝낼 수 있는 작업보다 걸린 시간이 **10 ~ 12배** 길었다고 적는다.
-- 그래서 좋은 플랫폼의 성질로 맨 먼저 드는 것이 *셀프서비스(self-service)*다 — 요청표를 올리고 일이 배정되기를 기다리지 않고 쓸 수 있어야 한다. 발급 · 설정 · 운영을 모두 스스로 할 수 있어야 한다고 적는다.
+- 그래서 좋은 플랫폼을 규정하는 핵심 성질로 드는 것이 *셀프서비스(self-service)*다 — 요청표를 올리고 일이 배정되기를 기다리지 않고 쓸 수 있어야 한다. 발급 · 설정 · 운영을 모두 스스로 할 수 있어야 한다고 적는다.
 - Team Topologies 는 팀이 서로 일하는 방식을 셋으로 나눈다. **협업**(정해진 기간 동안 함께 일하며 새것을 찾는다) · **서비스로 제공**(X-as-a-Service — 한 팀이 내주고 한 팀이 쓴다) · **촉진**(한 팀이 다른 팀을 돕고 가르친다). 플랫폼을 셀프서비스로 쓰는 것은 둘째에 해당한다. 네 가지 팀 유형은 [engineering/agile-and-squad](../../engineering/agile-and-squad/2-summary.md)가 한 줄로 소개했고, 그 글의 "스트림 정렬 팀"이 여기서 말하는 제품 팀이다.
 
 줄이 왜 그렇게 길어지는지는 대기열로 설명된다. 이용률과 기다리는 시간의 관계는 [math/10 대기열](../../math/10-queueing-and-littles-law/2-summary.md)에 있다.
@@ -76,7 +76,7 @@ leadTimes.push(freeAt[who] - clock);          // 걸린 시간 = 기다린 시�
 ```
 
 - 손대는 시간은 내내 평균 0.25일이다. 달라진 것은 **기다리는 시간**뿐이다. 제품 팀이 8에서 9로 하나 늘 때 평균이 두 배가 됐다. 담당자가 바쁜 비율이 1에 가까워질수록 줄은 곧게 늘지 않고 휘어 오른다.
-- 담당자를 늘리면 풀린다. 그러나 제품 팀이 다시 두 배가 되면 같은 자리로 돌아온다. 사람으로 받는 한 **운영 인원은 제품 팀 수를 따라 늘어야 한다**.
+- 담당자를 늘리면 풀린다. 그러나 제품 팀이 다시 두 배가 되면 바쁜 비율이 0.90 으로 돌아오고 줄도 다시 길어진다(담당자가 둘이면 한 사람이 바빠도 다른 사람이 받을 수 있어 10.7배까지는 가지 않고 5.6배다). 사람으로 받는 한 **운영 인원은 제품 팀 수를 따라 늘어야 한다**.
 - 셀프서비스는 이 줄을 없앤다. 요청한 쪽이 자동화를 직접 부르면 걸린 시간은 자동화가 도는 시간이고 제품 팀 수와 무관하다(이 부분은 모형에 넣지 않았다 — 자동화 자체가 한 번에 한 건만 처리한다면 그것이 새 줄이 된다).
 - 모형의 10.7배는 위 글의 10 ~ 12배와 숫자가 비슷하지만, 그 조사가 이 모형의 조건이었다는 뜻은 아니다.
 
@@ -92,7 +92,7 @@ leadTimes.push(freeAt[who] - clock);          // 걸린 시간 = 기다린 시�
   제품 팀은 기다린다       제품 팀이 인프라를 다 안다   제품 팀은 필요한 만큼만 안다
 ```
 
-- 전부 넘긴 쪽의 비용도 같은 글에 있다. 한 기술 회사는 팀마다 인프라 스택의 모든 부분을 스스로 정하게 했다. 팀 사이의 의존은 거의 사라졌고 책임감도 올랐다. 대신 같은 인프라를 팀마다 겹쳐 유지했고, 팀마다 인프라의 온갖 선택을 조사하고 평가하는 일을 계속 떠안았으며, 스택이 달라 사람과 기술이 팀 사이를 옮겨 가기 어려워졌다. 글은 이것을 "끌림(drag)"이라고 부른다.
+- 전부 넘긴 쪽의 비용도 같은 글에 있다. 한 기술 회사는 팀마다 인프라 스택의 모든 부분을 스스로 정하게 했다. 팀 사이의 의존은 대부분 사라졌고 책임감도 올랐다. 대신 같은 인프라를 팀마다 겹쳐 유지했고, 팀마다 인프라의 온갖 선택을 조사하고 평가하는 일을 계속 떠안았으며, 스택이 달라 사람과 기술이 팀 사이를 옮겨 가기 어려워졌다. 글은 이것을 "끌림(drag)"이라고 부른다.
 - CNCF 백서도 같은 흐름을 적는다. 지난 20 ~ 30년의 개선이 제품 팀에 자율을 줬지만, 지원 서비스에 대한 책임도 점점 제품 팀으로 옮겨 가 인프라에 쓰는 시간과 **인지 부하**가 늘었다. 인지 부하의 뜻은 [software-design/01 복잡도](../../software-design/01-complexity/2-summary.md)에 있다 — 거기서는 코드 한 곳을 고치려고 알아야 하는 양이었고, 여기서는 서비스 하나를 내려고 팀이 알아야 하는 양이다.
 - 플랫폼의 정의는 두 출처가 겹친다.
   - Bottcher: 디지털 플랫폼은 셀프서비스 API · 도구 · 서비스 · 지식 · 지원의 바탕이고, 그것들이 **쓰고 싶은 내부 제품**으로 짜여 있다. 자율적인 전달 팀이 플랫폼을 써서 조율을 덜 하면서 더 빠르게 기능을 낸다.
@@ -108,7 +108,7 @@ leadTimes.push(freeAt[who] - clock);          // 걸린 시간 = 기다린 시�
 
 줄을 없애고 팀에 맡기면 팀마다 다르게 만든다. 표준 경로는 그 사이에 놓인다.
 
-- 이 말은 Spotify 에서 나왔다(2020년 글). 자율적인 팀 문화 속에서 개발 도구가 조각났고, 무언가를 하는 법을 알려면 **동료에게 물어보는 수밖에 없었다**. 글은 이것을 "소문 주도 개발(rumour-driven development)"이라고 부른다. 회사가 커지자 이 방식은 늘어나지 못했다.
+- Spotify 의 2020년 글은 사내에서 이 말을 쓰게 된 과정을 적는다. 자율적인 팀 문화 속에서 개발 도구가 조각났고, 무언가를 하는 법을 알려면 **동료에게 물어보는 수밖에 없었다**. 글은 이것을 "소문 주도 개발(rumour-driven development)"이라고 부른다. 회사가 커지자 이 방식은 늘어나지 못했다.
 - 그 글의 정의: 표준 경로는 무언가를 만드는(백엔드 서비스 · 웹사이트 · 데이터 파이프라인) **"의견이 들어 있고 지원받는(opinionated and supported)" 길**이다. 표준 경로 튜토리얼은 그 길을 한 걸음씩 따라가게 하는 글이다.
   - *의견이 들어 있다(opinionated)*: 고를 것을 미리 골라 뒀다. 팀은 결정할 것이 줄어든다.
   - *지원받는다(supported)*: 그 길에서 막히면 도와줄 곳이 정해져 있다.
@@ -126,7 +126,7 @@ leadTimes.push(freeAt[who] - clock);          // 걸린 시간 = 기다린 시�
   └─ 로깅 · 지표 계측                    ← 16 의 표준
 ```
 
-- 16 의 "검사보다 기본값"이 여기서 구체가 된다. 팀은 로그 형식을 **정하지 않는다**. 길 위에 이미 있다. SRE 책 32장은 같은 생각을 프레임워크로 적는다 — 운영에서 잘 되는 것을 코드로 옮겨 두면 서비스는 그 코드를 쓰기만 해도 "설계에서부터 운영 준비가 된" 상태가 된다. 그 전에는 서비스마다 다르게 만든 것을 SRE 가 출시 검토(PRR)에서 하나씩 손으로 봤다. PRR 은 [reliability/44](../../reliability/44-runbooks-and-operational-readiness/2-summary.md).
+- 16 의 "검사보다 기본값"이 여기서 구체가 된다. 팀은 로그 형식을 **정하지 않는다**. 길 위에 이미 있다. SRE 책 32장은 같은 생각을 프레임워크로 적는다 — 운영에서 잘 되는 것을 코드로 옮겨 두면 서비스는 그 코드를 쓰기만 해도 "설계에서부터 운영 준비가 된" 상태가 된다. 그 전에는 서비스마다 다르게 만든 것을 SRE 가 운영 준비도 점검(PRR)에서 하나씩 손으로 봤다. PRR 은 [reliability/44](../../reliability/44-runbooks-and-operational-readiness/2-summary.md).
 - 표준 경로가 우리가 되면 안 된다. CNCF 백서는 플랫폼의 성질로 **"선택할 수 있고 조립할 수 있다"**를 든다 — 플랫폼은 방해물이 되면 안 되고, 제품 팀이 일부만 골라 쓸 수 있어야 하며, 필요하면 플랫폼 밖에서 자기 능력을 직접 마련할 수 있어야 한다(플랫폼에 없는 그래프 데이터베이스가 필요하면 팀이 직접 띄운다). DORA 는 반대쪽을 "황금 우리(golden cage)"라고 부른다 — 한 가지 꼴을 모두에게 강요해 데이터 과학이나 모바일 같은 다른 필요를 담지 못하는 것이다.
 
 ### 4. 길을 주는 두 가지 꼴 — 복사하는 템플릿과 참조하는 기본값
@@ -137,11 +137,11 @@ leadTimes.push(freeAt[who] - clock);          // 걸린 시간 = 기다린 시�
   복사(템플릿)                              참조(공용 라이브러리 · 기반 설정 · 프레임워크)
   만드는 순간의 기본값을 저장소에 베낀다      "이 계열의 기본값을 쓴다"와 바꾼 것만 적는다
   그 뒤로는 팀의 파일이다                    기본값은 플랫폼 쪽에 있다
-  표준이 바뀌면 저장소마다 고친다            새 판을 내면 다음 빌드에 따라온다
+  표준이 바뀌면 저장소마다 고친다            새 판을 내면 다음 빌드에 따라온다(판을 고정하지 않았으면)
   팀이 자유롭게 고친다(고친 까닭은 안 남는다)  바꾼 것이 "바꾼 것"으로 보인다
 ```
 
-- 복사의 예는 Backstage 의 소프트웨어 템플릿이다. 문서는 이 기능이 코드의 뼈대를 불러와 변수를 채워 넣고 GitHub 이나 GitLab 같은 곳에 내보낸다고 적는다. 템플릿으로 만든 소프트웨어는 **카탈로그에 자동으로 등록된다**. 만든 뒤에 템플릿이 바뀌면 이미 만든 저장소가 따라 바뀐다는 설명은 이 두 문서에서 찾지 못했다(읽은 범위는 소개 글과 "Writing Templates"다 [?]).
+- 복사의 예는 Backstage 의 소프트웨어 템플릿이다. 문서는 이 기능이 코드의 뼈대를 불러와 변수를 채워 넣고 GitHub 이나 GitLab 같은 곳에 내보낸다고 적는다. 템플릿으로 만든 소프트웨어는 **카탈로그에 자동으로 등록된다**. 만든 뒤에 템플릿이 바뀌면 이미 만든 저장소가 따라 바뀐다는 설명은 이 두 문서에서 찾지 못했다(읽은 범위는 소개 글과 "Writing Templates"다 [?]). 이미 있는 저장소에 작업하는 템플릿을 쓸 수 있다는 대목은 있다.
   - *소프트웨어 카탈로그(software catalog)*: 조직의 모든 소프트웨어(서비스 · 웹사이트 · 라이브러리 · 데이터 파이프라인)의 **소유자와 메타데이터**를 따라가는 중앙 목록. Backstage 에서는 코드와 함께 저장소에 둔 메타데이터 YAML 파일이 정본이고, 구성 요소(Component)의 필수 칸은 종류(`spec.type`) · 생애 단계(`spec.lifecycle`) · 소유자(`spec.owner`)다.
 - 참조의 예는 SRE 책 32장의 프레임워크다. 프레임워크로 만든 서비스는 프레임워크 모듈이 나아질 때 **그 개선을 자동으로 얻는다**고 적는다. 서비스마다 다시 구현할 때는 한 서비스에서 얻은 교훈을 다른 서비스로 옮길 쉬운 길이 없었다.
 - Spotify 의 글은 길 위에 있는지를 재는 것에 이름을 붙였다. *황금 상태(Golden State)*는 시스템이 표준 경로를 따르고 있는지를 엔지니어가 알 수 있게 하는 **검사 목록**이다. 같은 것을 쓰는 사람이 많을수록 자동으로 올려 줄 수 있는 가능성도 커진다고 적는다.
@@ -157,7 +157,7 @@ leadTimes.push(freeAt[who] - clock);          // 걸린 시간 = 기다린 시�
 | `billing` | 복사 | 팀이 타임아웃을 30000ms 로 고쳤다. 까닭은 적지 않았다 |
 | `search` | 참조(`1.x`) | 바꾼 것 없음 |
 | `reports` | 참조(`1.x`) | 타임아웃 30000ms 로 바꾸고 까닭과 기한을 적었다 |
-| `legacy-mail` | 손으로 씀 | 로그가 글자 형식 · 지표 경로 없음 · TLS 최소 1.0 |
+| `legacy-mail` | 손으로 씀 | 로그가 글자 형식 · 로그 필수 필드 없음 · 지표 경로 없음 · 상태 경로가 다름 · TLS 최소 1.0 |
 | `ml-batch` | 손으로 씀 | 카탈로그에 "경로 밖"과 까닭을 적었다 |
 
 검사는 지금의 최신 기본값과 실제로 적용되는 설정을 견준다. 참조하는 서비스의 설정은 `(계열의 최신 기본값) + (바꾼 것)`이다.
@@ -240,11 +240,11 @@ search       reference 통과
 |---|---|---|
 | 사용자 만족과 생산성 | 활성 사용자와 유지 · 만족도 설문(NPS 등) | CNCF 백서 · DORA |
 | 조직의 효율 | 능력을 요청해 받기까지의 시간 · 새 서비스를 운영에 올리기까지의 시간 · 새 사람이 첫 변경을 내기까지의 시간 | CNCF 백서 |
-| 제품 전달 | 배포 빈도 · 변경 리드 타임 · 복구 시간 · 변경 실패율 | CNCF 백서 · DORA |
-| 채택과 일의 성공 | 새로 들어오는 팀의 비율과 계속 쓰는 비율 · 핵심 흐름을 끝까지 해낸 비율 | DORA |
+| 제품 전달 | 배포 빈도 · 변경 리드 타임 · 복구 시간 · 변경 실패율(DORA 의 역량 글은 배포 재작업률까지 다섯) | CNCF 백서 · DORA |
+| 채택과 일의 성공 | 새로 들어오는 팀의 비율과 계속 쓰는 비율 · 핵심 흐름을 얼마나 효율 있게, 제대로 해내는가 | DORA |
 
 - 재는 일도 가장 작은 품으로 시작하라고 한다(CNCF 백서). 처음에는 간단한 설문과 사용 행동의 분석이 가장 쓸모 있을 수 있다.
-- 좋아지기만 하지는 않는다. DORA 의 2024년 보고서 요약은 내부 개발자 플랫폼이 개인의 생산성 · 팀의 성과 · 조직의 성과를 높이지만 **변경 안정성과 처리량을 낮출 수 있다**고 적는다. 역량 글은 그래서 한 가지 지표가 아니라 여러 지표를 함께 보라고 하고, 플랫폼의 효과가 "J 곡선"을 그린다고 적는다 — 처음에 오르고, 복잡도가 늘며 내려갔다가, 플랫폼이 익으면서 더 높은 곳에서 자리 잡는다. 네 지표의 뜻은 [09](../09-dora-metrics/2-summary.md).
+- 좋아지기만 하지는 않는다. DORA 의 2024년 보고서 요약은 내부 개발자 플랫폼이 개인의 생산성 · 팀의 성과 · 조직의 성과를 높이지만 **변경 안정성과 처리량을 낮출 수 있다**고 적는다. 역량 글은 그래서 한 가지 지표가 아니라 여러 지표를 함께 보라고 하고, 플랫폼의 효과가 "J 곡선"을 그릴 때가 많다고 적는다 — 처음에 오르고, 복잡도가 늘며 내려갔다가, 플랫폼이 익으면서 더 높은 곳에서 자리 잡는다. 전달 지표의 뜻과 묶음은 [09](../09-dora-metrics/2-summary.md).
 - 얼마나 퍼졌나. DORA 의 역량 글은 2025년에 조직의 90% 가 내부 개발자 플랫폼을 쓴다고 답했고 76% 가 전담 플랫폼 팀을 뒀다고 적는다(dora.dev 의 "Platform engineering" 글에서 본 수치다. 보고서 PDF 본문은 열지 않았다). 같은 글은 플랫폼의 질이 높을 때 AI 채택이 조직 성과에 미치는 효과가 강하고, 낮을 때는 거의 없다고 적는다. 에이전트와 일하는 법은 [23](../23-ai-assisted-development/2-summary.md).
 - 같은 글이 2025년 자료에서 드는 것 하나: 좋은 사용자 경험과 가장 강하게 함께 가는 플랫폼의 능력은 "내 작업의 결과에 대한 분명한 피드백"이다. 실패했을 때 무엇이 왜 실패했는지를 스스로 볼 수 있어야 셀프서비스가 요청표로 되돌아가지 않는다.
 
@@ -326,7 +326,7 @@ spec:
 - **현상**: 어느 팀도 자기 저장소를 바꾸지 않았는데 여러 서비스의 빌드나 배포가 같은 날 실패한다.
 - **보이는 형태**: 실패한 서비스들이 모두 같은 공용 기본값(라이브러리 · 기반 이미지 · 파이프라인 템플릿)을 참조한다. 그 기본값에 그날 새 판이 나왔다.
 - **원인**: 참조는 좋은 변경도 나쁜 변경도 한꺼번에 퍼뜨린다. 플랫폼의 변경이 시험 없이 모든 사용자에게 바로 닿았다.
-- **대처**: 플랫폼도 제품처럼 낸다 — 버전을 붙이고, 호환을 깨는 변경은 메이저로 올리고, 일부 서비스에 먼저 낸다([25](../25-release-management-and-versioning/2-summary.md) · [reliability/23](../../reliability/23-deployment-strategies/2-summary.md)). 참조는 계열(`1.x`)로 하고, 쓰는 쪽은 락파일로 판을 고정해 올리는 때를 고를 수 있게 한다. 깨졌을 때 쓰는 팀이 "어느 판에서 무엇이 바뀌었나"를 스스로 볼 수 있어야 한다(6절의 분명한 피드백).
+- **대처**: 플랫폼도 제품처럼 낸다 — 버전을 붙이고, 호환을 깨는 변경은 메이저로 올리고, 일부 서비스에 먼저 낸다([25](../25-release-management-and-versioning/2-summary.md) · [reliability/23](../../reliability/23-deployment-strategies/2-summary.md)). 참조는 계열(`1.x`)로 하고, 쓰는 쪽은 락파일로 판을 고정해 올리는 때를 고를 수 있게 한다. 고정한 서비스는 새 표준도 그만큼 늦게 따라오므로, 아직 올리지 않은 곳은 검사와 카탈로그로 센다. 깨졌을 때 쓰는 팀이 "어느 판에서 무엇이 바뀌었나"를 스스로 볼 수 있어야 한다(6절의 분명한 피드백).
 
 ### 5. 길이 하나뿐이라 맞지 않는 팀이 몰래 나간다
 
@@ -341,7 +341,7 @@ spec:
 - 표준 경로는 "의견이 들어 있고 지원받는" 길이다 — 표준은 길 위에 기본값으로 들어 있고, 벗어날 수 있지만 벗어난 쪽이 비용을 진다.
 - 플랫폼은 필요한 만큼만 두껍게 만든다 — 위키 한 쪽으로 충분하면 그것이 플랫폼이다.
 - 복사로 준 기본값은 만든 날에 멈추고, 참조로 준 기본값은 따라오지만 한꺼번에 깨질 수 있다 — 바뀔 표준은 참조로 주고 버전을 붙인다.
-- 명령으로는 채택되지 않는다 — 플랫폼은 사용자가 고르는 제품이고, 그래서 사용자 조사 · 로드맵 · 측정이 든다.
+- 명령으로 채운 채택은 저항을 부른다 — 플랫폼은 사용자가 고르는 제품이어야 하고, 그래서 사용자 조사 · 로드맵 · 측정이 든다.
 - 길 밖으로 나간 팀이 보이게 한다 — 숨은 벗어남은 사고가 되고, 적힌 벗어남은 다음에 깔 길의 후보다.
 
 ## 관련 주제·근거
@@ -350,14 +350,14 @@ spec:
   - [16-operational-standards](../16-operational-standards/2-summary.md) — 운영 표준의 내용 · "검사보다 기본값"(4절). 읽는 자리는 이 주제의 바로 앞이다
 - 후속·연결
   - [06-ci-cd-pipelines](../06-ci-cd-pipelines/2-summary.md) · [22-infrastructure-as-code-and-gitops](../22-infrastructure-as-code-and-gitops/2-summary.md) — 길이 감싸는 파이프라인과 인프라 선언
-  - [09-dora-metrics](../09-dora-metrics/2-summary.md) — 플랫폼의 성과를 재는 네 지표
+  - [09-dora-metrics](../09-dora-metrics/2-summary.md) — 플랫폼의 성과를 재는 전달 지표
   - [13-build-vs-buy-and-adoption](../13-build-vs-buy-and-adoption/2-summary.md) — 플랫폼의 능력을 만들지 사 올지
   - [25-release-management-and-versioning](../25-release-management-and-versioning/2-summary.md) — 참조하는 기본값에 버전을 붙여 내는 법
   - [23-ai-assisted-development](../23-ai-assisted-development/2-summary.md) — 에이전트가 만든 코드가 지나갈 길
   - [engineering/agile-and-squad](../../engineering/agile-and-squad/2-summary.md) — 콘웨이의 법칙 · 스쿼드 · Team Topologies 의 소개
   - [software-design/01-complexity](../../software-design/01-complexity/2-summary.md) · [software-design/03-deep-modules-and-abstraction](../../software-design/03-deep-modules-and-abstraction/2-summary.md) — 인지 부하 · 좁은 인터페이스와 깊은 속
   - [math/10-queueing-and-littles-law](../../math/10-queueing-and-littles-law/2-summary.md) · [reliability/21-scaling-principles](../../reliability/21-scaling-principles/2-summary.md) — 이용률과 기다리는 시간
-  - [reliability/44-runbooks-and-operational-readiness](../../reliability/44-runbooks-and-operational-readiness/2-summary.md) — 출시 검토(PRR)
+  - [reliability/44-runbooks-and-operational-readiness](../../reliability/44-runbooks-and-operational-readiness/2-summary.md) — 운영 준비도 점검(PRR)
   - [data-engineering/15-data-mesh-and-data-products](../../data-engineering/15-data-mesh-and-data-products/2-summary.md) — 데이터 쪽의 셀프서비스 플랫폼
   - [software-design/48-configuration-and-12factor](../../software-design/48-configuration-and-12factor/2-summary.md) · [reliability/23-deployment-strategies](../../reliability/23-deployment-strategies/2-summary.md) — 설정의 층 · 일부에 먼저 내기
 - 문서(모두 2026-12-31 에 원문을 받아 확인)
@@ -370,7 +370,7 @@ spec:
   - DORA, "Capabilities: Platform engineering"(마지막 고침 2026-01-12) — 정의 · 90% 와 76% · 함정 다섯 · J 곡선 · 재는 것 <https://dora.dev/capabilities/platform-engineering/> · 2024년 보고서의 소개 쪽(핵심 결과 요약) <https://dora.dev/research/2024/dora-report/>
   - Google Cloud 블로그, "Light the way ahead: Platform Engineering, Golden Paths, and the power of self-service"(2023-09-12) — 표준 경로의 내용물 · 원칙 <https://cloud.google.com/blog/products/application-development/golden-paths-for-engineering-execution-consistency>
   - Backstage 문서(받은 날의 최신 릴리스는 v1.58.0 · 2026-12-15) — "Software Templates" · "Writing Templates" · "Software Catalog" · "Descriptor Format"(Component 의 필수 칸) <https://backstage.io/docs/features/software-templates/> · <https://backstage.io/docs/features/software-catalog/descriptor-format>
-  - Thoughtworks Technology Radar, "Platform engineering product teams"(2017-03 ~ 2021-04) — 이름만 바꾸기와 요청표 운영에 대한 경고 <https://www.thoughtworks.com/radar/techniques/platform-engineering-product-teams>
+  - Thoughtworks Technology Radar, "Platform engineering product teams"(2017-03 ~ 2021-10) — 이름만 바꾸기와 요청표 운영에 대한 경고 <https://www.thoughtworks.com/radar/techniques/platform-engineering-product-teams>
 - 실험 목록
   - Node.js 18.19.1 · Linux, 2026-12-31 — 요청표의 줄(모형): 제품 팀 2 ~ 9 · 담당자 1 ~ 3명 · 제품 팀 18 과 담당자 2명, 요청 20만 건씩
   - Node.js 18.19.1 · Linux, 2026-12-31 — 복사와 참조(모형): 서비스 여섯 · 기본값 1.0.0 → 1.1.0 · "길 위에 있는가" 검사 세 번

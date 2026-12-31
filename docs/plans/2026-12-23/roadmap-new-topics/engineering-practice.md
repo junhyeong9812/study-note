@@ -307,7 +307,7 @@
 - Team Topologies 의 네 팀 유형과 콘웨이의 법칙은 `engineering/agile-and-squad` 가 한 줄로 소개한다 — 팀 유형을 다시 풀지 않고 플랫폼 팀의 정의와 상호작용 방식 셋만 썼다. 그 글의 "스트림 정렬 팀"이라는 옮김을 따랐다.
 - 데이터 쪽의 셀프서비스 플랫폼은 `data-engineering/15` 의 원칙 셋째와 장애 4 — 가리켰다.
 - 이용률과 기다리는 시간의 관계(M/M/1)는 `math/10` · `reliability/21` — 공식을 쓰지 않고 실험으로만 보이고 가리켰다.
-- 파이프라인은 `06`, 코드형 인프라는 `22`, 네 지표는 `09`, 만들지 사 올지는 `13`, 내는 쪽의 버전 규칙은 `25`, 출시 검토(PRR)는 `reliability/44`, 일부에 먼저 내기는 `reliability/23`, 설정의 층은 `software-design/48` — 가리켰다.
+- 파이프라인은 `06`, 코드형 인프라는 `22`, 네 지표는 `09`, 만들지 사 올지는 `13`, 내는 쪽의 버전 규칙은 `25`, 운영 준비도 점검(PRR)은 `reliability/44`, 일부에 먼저 내기는 `reliability/23`, 설정의 층은 `software-design/48` — 가리켰다.
 - 낱말 검색(플랫폼 엔지니어링 · golden path · paved road · 내부 개발자 플랫폼 · Team Topologies · Backstage · 플랫폼 팀 · 인지 부하 · 표준 경로 · thinnest viable): `cs/` 에서 걸린 글은 위의 것들이고, 플랫폼을 제품으로 보기 · 복사와 참조 · 카탈로그 · 채택 단계를 다룬 글은 없었다. `languages/` · `history/` 에서 걸린 것은 "웹 플랫폼" 같은 다른 뜻이었고 `playground/` 에는 이 범위의 글이 없었다.
 
 ### 연 출처(원문을 받아 확인한 것 — 모두 2026-12-31)
@@ -321,7 +321,7 @@
 - DORA "Capabilities: Platform engineering"(마지막 고침 2026-01-12) — 전문. 2024 · 2025 보고서의 소개 쪽(2024 쪽의 핵심 결과 요약만 썼다). <https://dora.dev/capabilities/platform-engineering/>
 - Google Cloud 블로그 "Light the way ahead: Platform Engineering, Golden Paths, and the power of self-service"(2023-09-12) — What is a Golden Path · Golden Path Principles. <https://cloud.google.com/blog/products/application-development/golden-paths-for-engineering-execution-consistency>
 - Backstage 문서 — "Software Templates" 소개 · "Writing Templates"(머리 부분) · "Software Catalog" 소개 · "Descriptor Format"(Kind: Component 의 필수 칸). 받은 날의 최신 릴리스는 `v1.58.0`(2026-12-15 — GitHub API 로 확인). <https://backstage.io/docs/features/software-templates/>
-- Thoughtworks Technology Radar "Platform engineering product teams" — 2017-03 ~ 2021-04 의 다섯 글. <https://www.thoughtworks.com/radar/techniques/platform-engineering-product-teams>
+- Thoughtworks Technology Radar "Platform engineering product teams" — 2017-03 ~ 2021-10 의 다섯 글. <https://www.thoughtworks.com/radar/techniques/platform-engineering-product-teams>
 
 ### 돌린 실험과 돌리지 못한 것
 
@@ -352,3 +352,11 @@
 - "복사와 참조"라는 가름과 적용 1절의 차례 · 적용 3절의 물음 표는 출처의 낱말이 아니라 이 글의 정리다(SRE 책 32장의 "개선을 자동으로 얻는다"와 Spotify 의 "자동으로 올려 줄 수 있다"에 기댄다).
 - 실험은 둘 다 모형이다. 실제 조직의 요청 흐름이나 실제 도구의 동작을 잰 것이 아니다.
 - roadmap.sh 와 분석 문서의 근거는 다시 열지 않았다.
+
+### 출처 대조 — 26
+
+정리 글의 앞 여섯 절에 있는 설명 줄 약 90개를 훑어, 사실을 말하는 것은 원문을 새로 받아(CNCF 백서 · 성숙도 모델 · Bottcher · Spotify · Team Topologies 두 쪽 · SRE 책 32장 · DORA 역량 글과 2024 소개 쪽 · Google Cloud 블로그 · Backstage 문서 넷 · Thoughtworks 기술 레이더) 맞춰 봤다. 실험 둘은 다시 돌려 출력이 글과 글자까지 같았고, 대기열 모형은 씨앗 여덟을 더 바꿔 제품 팀 9 의 평균이 2.37 ~ 2.58일인 것을 봤다. 질문 10 · 정답 10 · 단계 학습의 답 셋도 정리 글과 맞춰 봤다.
+
+고친 것: ① 셀프서비스를 "맨 먼저 드는 · 첫째 성질"이라 한 것 — 원문은 "규정하는 핵심 성질"이고 차례를 매기지 않는다 ② "표준 경로"라는 말이 Spotify 에서 나왔다는 단정 — 원문은 사내에서 쓰게 된 과정만 적는다 ③ 담당자 2명 · 제품 팀 18 이 "같은 자리로 돌아온다"는 것 — 바쁜 비율은 0.90 으로 같지만 걸린 시간은 10.7배가 아니라 5.6배다 ④ 걸리는 시간이 기다리는 시간의 합이라는 말(처리 시간이 빠져 있었다) ⑤ 기술 레이더의 끝 날짜(2021-04 → 2021-10 — 이름만 바꾸기의 경고는 10월 글에 있다) ⑥ DORA 의 전달 지표는 재작업률까지 다섯 · "핵심 흐름을 해낸 비율"은 원문에 없는 말 · J 곡선은 "그럴 때가 많다" ⑦ "참조는 다음 빌드에 따라온다"와 "락파일로 고정한다"가 부딪치던 것에 조건을 붙임 ⑧ PRR 의 옮김을 `reliability/44` 의 "운영 준비도 점검"에 맞춤(이미 출시된 서비스에도 하므로 "출시 검토"는 맞지 않다) ⑨ `legacy-mail` 의 벗어남 다섯을 질문과 표의 설명으로는 셀 수 없던 것 ⑩ 질문 9 에서 40개 가운데 17개의 사정이 비어 있어 답과 어긋나던 것 ⑪ "의존이 거의 사라졌다"(원문은 대부분) · "명령으로는 채택되지 않는다"는 단정.
+
+남은 약한 곳: DORA 의 수치는 보고서 본문이 아니라 dora.dev 의 글에 기대고, "포장도로"는 Netflix 의 원문이 아니라 Bottcher 가 옮긴 말이다. 복사와 참조의 가름과 적용의 차례는 출처가 아니라 글의 정리이고, 실험 둘은 모형이다.
