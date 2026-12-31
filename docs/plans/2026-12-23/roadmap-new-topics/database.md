@@ -531,3 +531,103 @@ PostgreSQL 19.0(PGDG 꾸러미 `19.0-2.pgdg24.04+1` 을 풀기만 하고 사용�
 - 장애 1 의 "다시 시작됐다는 이벤트"를 문서대로 깨어나기의 시작과 끝을 알리는 이벤트로 고쳤다.
 
 남은 약한 곳: 두 서비스를 직접 돌려 본 것이 없다 · 구조의 수치는 2017년 논문의 것이다 · 논문 4.2.3절의 부등호 방향은 여전히 판단하지 못했다 · 타임아웃으로 끊긴 첫 시도 뒤에도 깨어나기가 이어진다는 것은 문서의 두 문장에서 이은 말이다.
+
+## 63-embedded-databases — 임베디드 DB (2026-12-31)
+
+### 범위
+
+프로세스 안에서 도는 DB를 SQLite로 본다. 서버가 없어 얻는 것과 잃는 것(두 뜻의 서버리스), 롤백 저널 모드의 파일 잠금 다섯 상태와 커밋의 순간 · hot journal, WAL 모드(변경을 덧붙임 · end mark와 스냅샷 · 공유 메모리의 wal-index · 같은 기계라는 제약), 체크포인트와 오래된 읽기, `synchronous` 와 sync 횟수, 쓰는 쪽 하나(`busy_timeout` · `BEGIN IMMEDIATE` · `SQLITE_BUSY_SNAPSHOT`), 언제 충분한가의 세 물음, 백업. 제안의 범위("잠금 · WAL 모드 · 언제 충분한가") 그대로다. DuckDB 는 "같은 꼴의 다른 엔진" 으로 세 문장만 적었다.
+
+파일: `1-question.md`(질문 10 — 자료는 질문마다 몸 안에) · `2-summary.md`(436줄) · `3-answer.md` · `4-study.md`(절 14 · 통합 Q10 · 새 질문 없음) · `metadata.md`. 영역 목록은 `curriculum.md` 9.1절의 36 · 59 · 60 아래(번호 차례)에 줄을 더하고 생성기로 `cs/database/README.md` 를 다시 만들었다(요지 끝에 "읽는 자리: 36 뒤"). 등급 칸은 36 과 같은 `권장` 으로 적었다(제안의 등급은 B).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+`cs/` · `languages/` · `playground/` · `history/` 에서 SQLite · 임베디드 · embedded · DuckDB · RocksDB · LMDB 를 찾았다. `cs/` 에서 SQLite 는 실험의 도구(`math/01` · `math/05` · `database/59`)이거나 낱말 하나(`os/22` · `web-platform/06` · `data-structure/15` · `data-structure/32`)였고, 잠금 · WAL 모드 · 맞는 자리를 다룬 글은 없었다. `playground/python` 의 글들은 SQLite 를 예제의 DB 로만 쓴다. `history/database/02-오픈소스-웹-시대` 가 SQLite 의 내력과 "서버가 없다" 는 꼴을, `history/database/05-특화-현대-DB` 가 DuckDB 의 자리를 몇 문단으로 적는다. 그 글들은 "언제 · 왜 나왔나" 이고 이 글은 "안에서 어떻게 도나" 라 겹침이 얕다고 보고 썼다.
+
+| 뺀 것 | 가리킨 글 |
+|---|---|
+| WAL 규칙 · steal / no-force 와 undo · redo · group commit · 체크포인트의 일반론 | `database/19` — 여기는 SQLite 의 WAL 이 페이지 사본을 덧붙인다는 차이만 |
+| 격리 수준의 정의 · 갱신 유실 | `database/14` |
+| 스냅샷과 가시성 · 긴 트랜잭션이 정리를 막는 것 | `database/16` — 같은 꼴이라는 한 줄만 |
+| 2PL 과 교착의 일반론 | `database/15` · `os/19` |
+| `fsync` 의 뜻과 저장장치의 거짓말 | `os/24` — sync 의 정의 한 줄만 다시 적었다 |
+| 파일 시스템의 저널링 | `os/23` — 링크만 |
+| `mmap` · 공유 메모리 | `os/14` · `os/30` |
+| 백업의 주기 · 보존 · 복원 연습 | `database/20` |
+| 트랜잭션 경계 | `database/24` |
+| SQLite 의 외래 키 검사가 연결마다 꺼져 있다는 것 | `database/59` |
+| 컬럼 저장과 벡터 실행 | `database/37` |
+| 클라우드의 서버리스 DB | `database/62` |
+| SQLite · DuckDB 가 나온 내력 | `history/database/02-오픈소스-웹-시대` · `history/database/05-특화-현대-DB` — 링크 없이 경로만 적었다 |
+
+RocksDB · LMDB 같은 키-값 라이브러리, SQLite 의 파일 형식과 B-트리 페이지, 스레드 모드, 공유 캐시, `ATTACH` 와 여러 파일에 걸친 커밋, 복제 도구(엔진 밖의 것), `BEGIN CONCURRENT` 같은 가지의 기능, 브라우저의 SQLite(WASM · OPFS)는 범위 밖이라 쓰지 않았다. 기준으로 제안된 DDIA 2판은 소개 글에서 "embedded databases" 라는 낱말이 있는 것만 확인했고 책은 열지 못해 근거로 쓰지 않았다.
+
+### 연 출처
+
+모두 2026-12-31 에 `curl` 로 받았다.
+
+| 출처 | 본 것 |
+|---|---|
+| sqlite.org 첫 쪽 · Release History | 최신 판 3.55.0(2026-12-07) · 실험에 쓴 3.45.1 의 날짜(2024-01-30) |
+| Appropriate Uses For SQLite(`whentouse.html`) | `fopen()` 과의 견줌 · 맞는 자리 열 남짓 · 안 맞는 자리 넷 · 점검표 셋 · 100K hits/day · 281TB · "terabyte range" · "application" 의 뜻(Nota Bene) |
+| SQLite Is Serverless(`serverless.html`) | classic / neo serverless 의 정의 · 서버가 없어 잃는 것 둘 |
+| File Locking And Concurrency In SQLite Version 3(`lockingv3.html`) | 3절(다섯 상태) · 4절(롤백 저널 · hot journal 과 되돌리는 차례) · 5절(쓰는 차례 · 저널 삭제가 커밋 · 5.1 writer starvation) |
+| Write-Ahead Logging(`wal.html`) | 1절(장단점 · 같은 호스트) · 2절(뒤집은 꼴 · 체크포인트 · end mark · wal-index · 쓰는 쪽 하나 · 성능) · 3절(자동 체크포인트 1000 · PASSIVE · 모드가 남음) · 4절(WAL 파일의 수명 · 떼어 놓으면 잃는다) · 6절(WAL 이 커지는 세 경우) · 7절(`-shm` 은 mmap 한 파일) · 9절 · 11절(WAL-reset 버그: 3.7.0 ~ 3.51.2, 3.51.3 에서 고침) |
+| WAL-mode File Format(`walformat.html`) | wal-index 의 해시 표(2.2절)만 |
+| Database File Format(`fileformat2.html`) | WAL 파일의 머리 32바이트 · 프레임 머리 24바이트(실험의 파일 크기 32 + 4,120 × 프레임 수와 맞는다) |
+| Transaction(`lang_transaction.html`) | 2.1절(읽기 · 쓰기 트랜잭션과 올리기) · 2.2절(DEFERRED · IMMEDIATE · EXCLUSIVE) |
+| Isolation In SQLite(`isolation.html`) | 직렬화 가능 · 저널 모드에서 읽는 쪽을 내보내는 것 · WAL 의 스냅샷 격리 · `SQLITE_BUSY_SNAPSHOT` 의 예("fork the history") |
+| Result and Error Codes(`rescode.html`) | `SQLITE_BUSY`(5) · `SQLITE_LOCKED`(6) · `SQLITE_BUSY_SNAPSHOT`(517) |
+| `sqlite3_busy_handler` · `sqlite3_busy_timeout` | 기본 처리기 NULL · 교착이 될 수 있으면 부르지 않는다는 문단 |
+| PRAGMA(`pragma.html`) | `journal_mode` · `synchronous`(네 값) · `busy_timeout` · `wal_autocheckpoint` · `wal_checkpoint`(방식과 반환값 셋) · `locking_mode` · `page_size`(기본 4096) · `foreign_keys` |
+| How To Corrupt An SQLite Database File(`howtocorrupt.html`) | 1.2절(안전한 백업 셋 · `sqlite3_rsync` 3.47.0) · 1.3 ~ 1.4절 · 2.1 ~ 2.3절 · 2.7절(fork) |
+| SQLite Over a Network(`useovernet.html`) · FAQ 5 · 6번 | 네트워크 파일 시스템의 잠금과 sync · "not frequent or repeatable" · NFS 의 `fcntl` 잠금 |
+| VACUUM(`lang_vacuum.html`) · SQLite Backup API(`backup.html`) | `VACUUM INTO` 가 한 시점의 사본을 만든다는 것 · 백업 API 의 개요 |
+| DuckDB "Why DuckDB" · 2.0 문서 "Concurrency" | 프로세스 안에서 도는 분석용 엔진 · 컬럼 벡터 실행 · 읽고 쓰는 프로세스 하나 / 여럿은 읽기 전용 |
+| Python 3.12 `sqlite3` 문서 | `connect` 의 `timeout=5.0` · `isolation_level` |
+| M. Kleppmann, DDIA 2판 소개 글(2026-03-24) | "embedded databases" 가 지형의 하나로 적힌 것만 |
+
+받아 두었지만 글에 쓰지 않은 것: `atomiccommit` · `appfileformat` · `mostdeployed` · `testing` · `tempfiles` · `threadsafe` · `limits` · `fasterthanfs` · `cli` · `sqlite3_wal_checkpoint_v2`.
+
+### 돌린 실험
+
+SQLite 3.45.1(Python 3.12.3 의 `sqlite3` 모듈) · Ubuntu 24.04 x86_64 · Linux 7.0 · ext4 · NVMe SSD · 24코어. 2026-12-31. `sqlite3` 명령줄 도구는 이 PC 에 없어 전부 Python 으로 돌렸다.
+
+1. 연결 셋(A · B · C)으로 같은 차례를 `journal_mode=DELETE` 와 `WAL` 에서(`busy_timeout=0`) — 저널 모드에서 B 의 커밋 실패와 그 뒤 C 의 새 읽기 거절, WAL 모드에서 커밋 성공과 A 의 `SQLITE_BUSY_SNAPSHOT`, 연 동안과 닫은 뒤의 파일 목록.
+2. 읽기 트랜잭션을 연 채 · 열지 않은 채 6,000건을 커밋 — `-wal` 4,120,032바이트에서 멈춤 / 10,308,272 → 20,608,272 → 30,916,512바이트, `wal_checkpoint(PASSIVE)` 가 `(0, 504, 504)` / `(0, 7504, 3)`, `TRUNCATE` 가 `(1, 7504, 3)` → 읽기를 끝낸 뒤 `(0, 0, 0)`.
+3. 1,000행을 넣으며 `strace -f -e trace=fsync,fdatasync` 로 센 호출 수(표시 사이만) — DELETE · FULL 4,000 / DELETE · EXTRA 5,000 / WAL · FULL 1,003 / WAL · NORMAL 3 / 한 트랜잭션으로 4 · 1 · 0. 시간은 `strace` 없이 세 번씩.
+4. 스레드 8개 × 500번의 "읽고 1 줄여 쓰기"(`busy_timeout` 5초) — `BEGIN` 은 790 ~ 838건 성공 · `SQLITE_BUSY` 1,524 ~ 1,597 · `SQLITE_BUSY_SNAPSHOT` 1,582 ~ 1,686(여섯 번), `BEGIN IMMEDIATE` 는 4,000건 성공 · 163 ~ 231ms. 프로세스 8개로 `BEGIN` 714 ~ 877건, `BEGIN IMMEDIATE` 4,000건(세 번씩). 어느 실행에서도 성공 수 + 남은 재고 = 4,000.
+5. 쓰기가 0.5초 걸리는 동안의 `BEGIN IMMEDIATE` — `busy_timeout` 0초면 0ms 에 `SQLITE_BUSY`, 3초면 529ms 뒤 성공. `BEGIN` 으로 읽은 뒤 다른 연결이 커밋하고 나서의 `UPDATE` 는 3초를 줘도 0ms 에 `SQLITE_BUSY_SNAPSHOT`.
+6. 연결을 연 채 300행을 넣고 DB 파일만 복사(0행 · `integrity_check` `ok`) · `-wal` 까지 복사(300행) · `VACUUM INTO`(300행) · `Connection.backup`(300행).
+7. 단계 학습의 바꾼 질문에 적은 답 — A 가 트랜잭션 없이 읽기만 했을 때의 B 의 커밋(성공), 2,000건 뒤 읽기를 끝냈을 때의 `-wal`(10,308,272 → 10,320,632 에서 멈춤), WAL · FULL 로 100건씩 열 번(sync 10), DELETE · EXTRA 한 트랜잭션(sync 5), `TRUNCATE` 체크포인트 뒤의 `cp`(300행).
+
+쓰지 않은 실험: 스레드 8개의 넣기만 하는 쓰기를 `busy_timeout` 0초와 5초로(0초면 4,000 가운데 158 ~ 178건만 성공) — 재고 실험과 겹쳐 뺐다.
+
+돌리지 못한 것: 전원 장애와 OS 크래시(`synchronous` 값에 따른 유실은 문서의 설명이다) · 네트워크 파일 시스템 위의 SQLite · 쓰다가 죽은 프로세스의 hot journal 복구 · DuckDB · 3.45.1 보다 새 판.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 그 영역의 검증 브랜치가 병합된 뒤 "관련 주제 · 근거"에 한 줄씩 넣으면 좋다.
+
+| 넣을 파일 | 자리 | 줄 |
+|---|---|---|
+| `cs/database/36-data-models-document-graph/2-summary.md` | "관련 주제·근거"의 후속 | `[63-embedded-databases](../63-embedded-databases/2-summary.md) — 엔진이 어디서 도는가(프로세스 안의 DB)` |
+| `cs/database/19-wal-and-logging/2-summary.md` | "관련 주제·근거"의 후속 | 같은 링크 — 서버 없이 파일 하나 위에서 하는 저널과 WAL, 커밋마다의 sync 횟수를 센 실험 |
+| `cs/database/15-two-phase-locking-and-deadlock/2-summary.md` | "관련 주제·근거"의 연결 | 같은 링크 — 파일 전체에 거는 다섯 상태의 잠금 |
+| `cs/database/16-mvcc/2-summary.md` | "관련 주제·근거"의 연결 | 같은 링크 — 페이지 사본과 end mark 로 하는 스냅샷, 오래된 읽기가 붙드는 WAL |
+| `cs/database/20-backup-and-pitr/2-summary.md` | "관련 주제·근거"의 연결 | 같은 링크 — 돌고 있는 SQLite 파일의 복사와 `VACUUM INTO` |
+| `cs/database/59-conceptual-modeling-and-er-to-schema/2-summary.md` | "관련 주제·근거"의 연결 | 같은 링크 — 실험에 쓴 SQLite 의 잠금과 연결 설정 |
+| `cs/os/24-fsync-and-durability/2-summary.md` | "관련 주제·근거"의 연결 | `[database/63-embedded-databases](../../database/63-embedded-databases/2-summary.md) — 커밋 1,000번의 sync 호출 수(저널 모드 4,000 · WAL 1,003 · NORMAL 3)` |
+| `cs/os/22-file-system-implementation/2-summary.md` | "단일 파일 DB(SQLite)" 를 적은 줄(적용 쪽) | 같은 링크 |
+| `cs/web-platform/06-browser-storage/2-summary.md` | "관련 주제·근거"의 연결 | 같은 링크 — IndexedDB 의 뒤에 있는 SQLite |
+
+### 확인하지 못한 것
+
+- 실험은 3.45.1 이다. 2026-12-31 의 최신 판(3.55.0)에서 같은 출력이 나오는지는 돌리지 못했다. 3.45.1 은 문서가 적는 WAL-reset 버그의 범위(3.7.0 ~ 3.51.2)에 든다 — 글에는 이 버그를 적지 않았다(드문 경합이고 범위 밖이라 보았다).
+- 저널 모드 · FULL 에서 커밋마다 sync 가 네 번인 것은 센 값이다. 네 번이 각각 무엇(저널 · DB 파일 · 폴더)인지는 `strace` 의 파일 번호까지만 보고 문서와 하나씩 맞추지 않았다. 글에는 "네 번" 과 문서가 말하는 차례(저널을 sync · DB 파일을 sync · 저널 삭제)만 적었다.
+- 읽다가 쓰기로 올릴 때 `busy_timeout` 을 줘도 바로 `SQLITE_BUSY` 가 오는 것은 실험의 관찰이고, 까닭은 `sqlite3_busy_handler` 문서의 "교착이 될 수 있으면 부르지 않는다" 로 이었다. 그 문서의 예는 저널 모드의 잠금이고, WAL 모드에서 같은 규칙이 어느 코드로 적용되는지는 소스로 확인하지 않았다.
+- 커밋에 실패한 연결이 PENDING 을 잡은 채 남는다는 것은 실험(그 뒤 새 읽기가 거절됨)과 문서의 다섯 상태에서 이은 것이다. 문서가 "실패한 뒤에도 PENDING 을 유지한다" 고 글자로 적지는 않는다.
+- 정답 8 의 "`integrity_check` 는 구조만 본다" 는 실험(0행인데 `ok`)에서 이은 말이다.
+- 장애 5 의 `database disk image is malformed` 는 일부러 깨뜨린 파일에서 본 `SQLITE_CORRUPT` 의 글이다. 네트워크 파일 시스템에서 재현한 것이 아니다.
+- DuckDB 는 문서만 읽었다.
+- 등급 `권장` 과 `curriculum.md` 끝의 영역별 주제 수 표는 앞 주제들과 같이 그대로 두었다.
