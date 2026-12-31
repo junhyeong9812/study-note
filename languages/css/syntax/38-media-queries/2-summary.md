@@ -551,6 +551,6 @@ document.styleSheets[0].cssRules[3].conditionText     // 같은 문자열
 ## 실행 환경
 
 **기준 소스** — [Media Queries Level 4](https://drafts.csswg.org/mediaqueries-4/) 의 「Media Query Syntax」·「Range Context」·「Evaluating Media Queries」 절과 [Media Queries Level 5](https://drafts.csswg.org/mediaqueries-5/) 의 사용자 선호 기능 목록. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 읽은 것이다. **뷰포트 폭은 `--window-size=W,H` 를 바꿔 가며 잰다** — 경계값은 **599 · 600 · 601 을 각각 따로 띄워** 찍었다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 읽은 것이다. **뷰포트 폭은 `--window-size=W,H` 를 바꿔 가며 잰다** — 경계값은 **599 · 600 · 601 을 각각 따로 띄워** 찍었다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — CSS 에 언어 버전은 없다. 미디어 쿼리 자체는 Baseline **widely**(2015-07-29 → 2018-01-29), **범위 구문**(`(400px <= width <= 700px)`)은 Baseline **widely**(newly 2023-03-27 → widely 2025-09-27) — `api.webstatus.dev` 조회 결과.

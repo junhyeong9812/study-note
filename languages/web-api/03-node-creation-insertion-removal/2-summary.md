@@ -788,6 +788,6 @@ const c = btn.cloneNode(true);           // 리스너는 안 온다
 
 **이 갈래는 언어가 아니라 플랫폼이다.** 언어 문법은 [`../../`](../../) 에 있고, 여기는 **브라우저가 건네주는 객체와 그 계약**이다.\
 **기준 소스** — [WHATWG DOM Standard](https://dom.spec.whatwg.org/) 의 「Mutation algorithms」(pre-insert·insert·remove)·「Interface `ParentNode`」·「Interface `ChildNode`」·「`cloneNode`」 절. 열어서 확인한 것만 적었다.\
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 `--dump-dom` 으로 실제로 받은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 그래서 이 문서는 **「이식성」을 주장하지 않는다.**\
 **버전** — 웹 플랫폼 API 에는 언어 버전이 없다. `append`·`prepend`·`before`·`after`·`replaceWith`·`remove` 는 DOM4 에서 들어온 것으로 오늘 모든 현행 엔진에 있다.

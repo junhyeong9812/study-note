@@ -127,7 +127,7 @@ go version go1.27.1 linux/amd64
 Python 3.12.3
 ```
 
-두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제의 probe(`js28b-28?-*.js`) 중 `DIFFERS` 는 `js28b-28d-slice-substring.js` 하나다. 전문은 [3-answer.md](3-answer.md) 의 「실행 검증」에 있다.
+두 node 버전 대조기의 집계 줄(이 배치의 모든 node probe) — 이 주제의 probe(`js28b-28?-*.js`) 중 `DIFFERS` 는 `js28b-28d-slice-substring.js` 하나다. 전문은 `3-answer.md` 의 「실행 검증」에 있다.
 
 `identical 19  ·  differs 6  ·  total 25`
 
