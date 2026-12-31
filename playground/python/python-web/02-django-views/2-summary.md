@@ -125,7 +125,7 @@ def post_create(request): …
 ```
 
 - `@login_required` 는 로그인하지 않은 사용자를 로그인 페이지로 보낸다.
-- `@require_http_methods(['GET', 'POST'])` 는 허용 메서드 화이트리스트다.
+- `@require_http_methods(['GET', 'POST'])` 는 허용 메서드 화이트리스트다. 그 밖의 메서드에는 405 응답을 돌려주고 `Allow: GET, POST` 헤더로 받는 메서드를 알린다.
 - `form.save(commit=False)` 는 모델 객체만 만들고 DB 에 쓰지 않는다 — 작성자처럼 폼에 없는 필드를 채울 틈을 준다.
 - `commit=False` 로 저장을 미뤘으면 다대다(태그) 관계는 `form.save_m2m()` 으로 따로 저장해야 한다.
 - 저장에 성공하면 HTML 을 바로 그리지 않고 `redirect` 로 상세 페이지로 보낸다 — 이것이 PRG(POST-Redirect-GET) 패턴이다.
@@ -185,9 +185,10 @@ class PostUpdateView(LoginRequiredMixin, UpdateView)
 
 - `LoginRequiredMixin` 은 CBV 에서 `@login_required` 를 대신한다.
 - 다중 상속에서 왼쪽 클래스가 먼저 적용되므로 Mixin 은 **맨 왼쪽**에 둔다.
-- `login_url` 은 미로그인일 때 보낼 주소다.
+- `login_url` 은 미로그인일 때 보낼 주소다. 주지 않으면 설정 `LOGIN_URL`(기본값 `/accounts/login/`)이 쓰이고, 보낼 때 원래 주소를 `?next=` 로 붙인다(`/accounts/login/?next=/posts/create/`).
 - `UpdateView` 는 주소의 `pk` 로 객체를 찾을 때 `get_queryset()` 안에서 찾는다.
 - 그래서 `get_queryset` 을 「내 글만」으로 좁히면, 남의 글 `pk` 는 찾지 못해 404 가 된다 — 이것이 객체 수준 권한이다.
+- 원본의 `PostDeleteView` 에는 이 좁히기가 없다. 로그인만 하면 남의 글도 지울 수 있다 — Django 6.1.4 에서 돌려 보면 A 가 B 의 글 삭제 주소를 열어 확인 화면(200)을 받고, POST 를 보내면 302 와 함께 그 글이 사라진다. 삭제에도 수정과 같은 `get_queryset` 이 있어야 한다.
 
 > **Mixin** — 단독으로 쓰지 않고 다른 클래스와 섞어 기능 하나를 보태는 클래스다.\
 > 예: `class PostCreateView(LoginRequiredMixin, CreateView)`.
@@ -216,7 +217,7 @@ handler404 = 'blog.views.custom_404'  ─▶ custom_404(request, exception) → 
 handler500 = 'blog.views.custom_500'  ─▶ custom_500(request)            → render(..., status=500)
 ```
 
-- `handler404` · `handler500` 은 urls.py 에 문자열 경로로 등록하는 전역 핸들러다.
+- `handler404` · `handler500` 은 urls.py 에 문자열 경로로 등록하는 전역 핸들러다. 프로젝트의 루트 URLconf 에 둬야 하고, 다른 URLconf 에 두면 아무 효과가 없다.
 - 404 핸들러는 `exception` 인자를 하나 더 받고, 500 핸들러는 `request` 만 받는다.
 - `render(..., status=404)` 처럼 상태 코드를 직접 적어야 한다 — 빼면 기본 상태 코드로 나간다.
 - `Http404` 는 뷰 안에서 404 를 명시적으로 일으킬 때 던지는 예외다(원본은 import 만 한다).
@@ -299,10 +300,12 @@ urlpatterns = [
 팁: `select_related` · `prefetch_related` 로 N+1 질의 문제를 막는다.
 목록 뷰에서 관련 객체(작성자 · 분류)를 템플릿이 하나씩 읽으면 질의가 항목 수만큼 늘어난다.
 원본은 FBV(`post_list`)와 CBV(`PostListView.get_queryset`) 양쪽에 `select_related('author', 'category')` 를 붙였다.
+다만 `select_related` 는 적어 준 관계까지만 가져온다. [django-models](../01-django-models/2-summary.md) 의 `Author` 처럼 이름이 `User` 쪽에 있으면(`__str__` 이 `self.user.get_full_name()` 을 부른다) 템플릿의 `{{ post.author }}` 가 글마다 사용자를 또 질의한다 — 그 모델로 돌려 보면 10개짜리 한 페이지에 질의가 12번(개수 1 · 목록 1 · 사용자 10)이고, `select_related('author__user', 'category')` 로 바꾸면 2번이다.
 
 ### 4. CBV 에 `@login_required` 를 그대로 붙이기
 팁: CBV 에서는 `@login_required` 대신 `LoginRequiredMixin` 을 쓴다.
-그리고 Mixin 은 맨 왼쪽에 둔다 — `class X(CreateView, LoginRequiredMixin)` 처럼 오른쪽에 두면 인증 검사가 먼저 돌지 않을 수 있다.
+그리고 Mixin 은 맨 왼쪽에 둔다 — `class X(CreateView, LoginRequiredMixin)` 처럼 오른쪽에 두면 인증 검사가 아예 돌지 않는다. 메서드를 찾는 차례에서 `View` 가 `LoginRequiredMixin` 보다 앞에 서는데, `View.dispatch` 는 `super()` 를 부르지 않아 Mixin 의 `dispatch` 까지 가지 않기 때문이다(돌려 보면 미로그인 요청이 200 으로 작성 폼을 받는다).
+클래스 위에 `@login_required` 를 그대로 붙이면 클래스가 함수로 바뀌어 `.as_view()` 에서 `AttributeError` 가 난다. 데코레이터를 꼭 써야 하면 `@method_decorator(login_required, name='dispatch')` 로 감싼다.
 
 ### 5. `commit=False` 뒤 `save_m2m()` 빠뜨리기
 `form.save(commit=False)` 로 저장을 미루면 다대다 관계(태그)는 저장되지 않은 채 남는다.
@@ -314,6 +317,7 @@ urlpatterns = [
 
 ### 7. 클래스 속성에 `reverse` 쓰기
 `success_url = reverse('post-list')` 처럼 즉시 계산하면 URLconf 가 준비되기 전에 계산될 수 있다.
+이 글처럼 URLconf 가 뷰 모듈을 불러오는 구조에서는 서로를 기다리는 꼴이 되어, `ImproperlyConfigured`(「… does not appear to have any patterns in it … probably caused by a circular import」)로 서버가 뜨지 못한다.
 클래스 속성에는 `reverse_lazy` 를 쓴다.
 
 ### 8. POST 뒤 바로 HTML 을 그리기
@@ -329,7 +333,7 @@ urlpatterns = [
 
 ### 10. 원본 주석 「Django는 WSGI 기반」
 원본의 주장 → Django 는 WSGI 기반이고, 뷰는 request 를 받아 HttpResponse 를 돌려주는 콜러블이다.
-왜 의심스러운가 → 뒷부분(뷰 = 콜러블)은 맞지만, 최근 Django 는 ASGI 로도 돌릴 수 있어 「WSGI 기반」으로만 말하기는 좁다 (확인 필요).
+왜 의심스러운가 → 뒷부분(뷰 = 콜러블)은 맞지만, Django 는 3.0 부터 ASGI 애플리케이션으로도 돌릴 수 있어 「WSGI 기반」으로만 말하기는 좁다. 배포 문서는 지원하는 인터페이스를 WSGI 와 ASGI 둘로 적는다.
 
 ### 11. 에러 핸들러의 시그니처
 404 핸들러는 `(request, exception)`, 500 핸들러는 `(request)` 다.
@@ -343,11 +347,11 @@ urlpatterns = [
 | 데코레이터는 아래부터 감싸고, 요청 때는 바깥(위)부터 실행된다 | 파이썬 언어 (데코레이터 문법) |
 | 다중 상속에서 왼쪽 클래스의 메서드가 먼저 찾아진다 | 파이썬 언어 (MRO) |
 | `get_object_or_404` 는 없으면 404 를 낸다 | Django API |
-| `redirect` 는 HTTP 302 를 보낸다 | Django API (원본 주석 기준) |
+| `redirect` 는 HTTP 302 를 보낸다 | Django API — 기본값이 302 이고 `permanent=True` 를 주면 301 이다 |
 | `ListView` 는 `object_list` 를 늘 넣고, `context_object_name` 이 없으면 `<모델 이름>_list` 도 넣는다 | Django API(`MultipleObjectMixin`) |
 | `JsonResponse` 는 `safe=False` 없이 리스트를 받지 않는다 | Django API |
 | `select_related` 는 JOIN 으로 가져온다 | Django ORM 구현 |
-| Django 는 WSGI 기반이다 | 원본 주석의 주장 — ASGI 도 있다 (확인 필요) |
+| Django 는 WSGI 기반이다 | 원본 주석의 주장 — 3.0 부터 ASGI 도 지원한다 |
 | `status='PB'` 가 「공개」를 뜻한다 | 이 프로젝트의 `Post` 모델 정의 (Django 와 무관) |
 | `request.user.author_profile` | 이 프로젝트가 만든 관계 이름 (Django 와 무관) |
 
@@ -406,12 +410,14 @@ urlpatterns = [
 
 ## 더 들어가면
 
-- `Paginator.get_page` 는 숫자가 아닌 번호에는 첫 페이지를, 범위를 넘는 번호에는 마지막 페이지를 돌려준다 (확인 필요).
-- `select_related` 는 외래키 · 일대일 관계에 쓰고, 다대다 · 역방향 관계에는 별도 질의를 날려 파이썬에서 합치는 `prefetch_related` 를 쓴다 (확인 필요).
-- `handler404` · `handler500` 은 루트 URLconf 에 둬야 효과가 있고, `DEBUG = True` 일 때는 Django 의 디버그 화면이 대신 나온다 (확인 필요).
-- `get_success_url` 은 요청을 처리하는 중에 불리므로 그 안에서는 `reverse` 를 써도 된다 — 원본처럼 `reverse_lazy` 를 써도 동작은 한다 (확인 필요).
-- `@require_http_methods` 에 걸린 요청은 405 응답을 받는다 (확인 필요).
-- `View` 를 상속한 CBV 에 정의하지 않은 메서드(예: `PUT`)로 요청하면 405 응답이 된다 (확인 필요).
-- `post.view_count += 1` 은 읽고 더하고 쓰는 세 단계라 동시 요청에서 증가가 빠질 수 있고, `F('view_count') + 1` 식이 이를 피한다 (확인 필요).
-- CBV 의 `post` 메서드로 JSON 을 받는 API 는 CSRF 검사에 걸릴 수 있다 (확인 필요).
+- `Paginator.get_page` 는 숫자가 아닌 번호(빈 문자열 `?page=` 도)에는 첫 페이지를, 음수이거나 페이지 수를 넘는 번호에는 마지막 페이지를 돌려준다. `0` 도 돌려 보면 마지막 페이지다.
+- `select_related` 는 외래키 · 일대일 관계에 쓰고, 다대다 · 역방향 관계에는 관계마다 별도 질의를 날려 파이썬에서 합치는 `prefetch_related` 를 쓴다.
+- `handler404` · `handler500` 은 루트 URLconf 에 둬야 효과가 있고, `DEBUG = True` 일 때는 Django 의 디버그 화면이 대신 나온다. 돌려 보면 `DEBUG = False` 에서만 `/posts/abc/` 와 없는 글 번호가 `custom_404` 의 화면을, 뷰 안의 예외가 `custom_500` 의 화면을 받는다.
+- `get_success_url` 은 요청을 처리하는 중에 불리므로 그 안에서는 `reverse` 를 써도 된다 — 원본처럼 `reverse_lazy` 를 써도 동작은 한다(돌려 보면 저장 뒤 `/posts/<번호>/` 로 302 다).
+- `@require_http_methods` 에 걸린 요청은 405 응답(`HttpResponseNotAllowed`)을 받는다.
+- `View` 를 상속한 CBV 에 정의하지 않은 메서드(예: `PUT`)로 요청하면 405 응답이 된다. `PostAPIView` 의 `Allow` 헤더는 `GET, POST, HEAD, OPTIONS` 다 — `get` 이 있으면 `HEAD` 가, 그리고 `OPTIONS` 가 늘 함께 받아진다.
+- `post.view_count += 1` 은 읽고 더하고 쓰는 세 단계라 동시 요청에서 증가가 빠질 수 있고, `F('view_count') + 1` 식이 이를 피한다. 같은 글을 둘이 읽은 뒤 차례로 저장하면 앞의 식은 1 만, `F` 식은 2 가 오른다.
+- CBV 의 `post` 메서드로 JSON 을 받는 API 는 CSRF 검사에 걸린다 — `CsrfViewMiddleware` 가 켜진 프로젝트에서 토큰 없이 `PostAPIView` 에 POST 를 보내면 201 이 아니라 403 이다. 토큰을 헤더로 보내거나 그 뷰를 `csrf_exempt` 로 검사에서 뺀다.
+- `request.user.author_profile` 은 작성자 프로필이 없는 사용자에게서 `RelatedObjectDoesNotExist` 를 낸다. 그런 사용자가 작성 폼을 보내거나 수정 주소를 열면 500 이다.
+- `HomeView` 의 `[:5]` 가 「최신 5개」가 되는 것은 `Post` 모델의 `Meta.ordering` 이 최신순일 때다. 뷰는 정렬을 정하지 않는다.
 - 원본은 `HttpResponse` · `Http404` 를 import 만 하고 쓰지 않는다.
