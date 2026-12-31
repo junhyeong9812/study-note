@@ -83,7 +83,7 @@ UPDATE 직전(변경 감지)  ─────▶    @LastModifiedDate · @LastMo
 
 ```text
 Post post = Post.create("제목","본문");   createdAt = null  (아직 저장 전)
-repository.save(post);                    → persist → createdAt = 지금
+repository.save(post);                    → persist → createdAt = 지금 (기본 설정에서는 updatedAt 도)
 ...트랜잭션 안에서...
 post.update("새 제목","새 본문");           필드만 바뀜
 커밋 → flush → 변경 감지 → UPDATE          → updatedAt = 지금
@@ -119,7 +119,7 @@ AuditorAware<String> 빈 (auditorProvider)
 
 - `AuditorAware<T>` 는 「현재 작업자」를 돌려주는 인터페이스다.
 - 원본은 이것을 `@Bean` 으로 등록하고 람다로 구현한다.
-- `@CreatedBy` 는 persist 때, `@LastModifiedBy` 는 수정 때 이 빈이 돌려준 값을 기록한다.
+- `@CreatedBy` 는 persist 때, `@LastModifiedBy` 는 수정 때(기본 설정에서는 persist 때도) 이 빈이 돌려준 값을 기록한다.
 - 원본 구현은 Spring Security 의 `SecurityContext` 에서 현재 요청 스레드의 인증 정보를 꺼낸다 — 팁이 말하듯 이것이 일반적인 방식이다.
 - 인증 정보가 없거나 인증되지 않은 요청(배치 · 스케줄러 등)은 `"SYSTEM"` 으로 기록한다.
 - `created_by` 도 `updatable = false` 로 한 번 기록한 뒤 바뀌지 않게 막는다.

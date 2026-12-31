@@ -131,7 +131,7 @@ validateLength("hello",3,10)┘
 
 - 두 `default` 메서드가 같은 `null` 검사를 `checkNotNull` 하나로 나눠 쓴다.
 - `checkNotNull` 은 `private` 이라 인터페이스 바깥(구현 클래스 · 호출자)에서 부를 수 없다.
-- 다만 원본처럼 `Validator` 를 `Main` 안에 중첩해 두면, 같은 `Main` 안의 코드(`main` 등)에서는 `validator.checkNotNull(..)` 이 컴파일된다 — Java 의 `private` 은 가장 바깥 클래스의 본문 안에서는 서로 열려 있다. 위 그림의 오류는 `Validator` 가 따로 떨어진 최상위 인터페이스일 때다.
+- 다만 원본처럼 `Validator` 를 `Main` 안에 중첩해 두면, 같은 `Main` 안의 코드(`main` 등)에서는 `validator.checkNotNull(..)` 이 컴파일된다 — Java 의 `private` 은 가장 바깥 클래스의 본문 안에서는 서로 열려 있다. 그때도 구현 클래스에 물려지지는 않아, 구현 클래스 타입의 변수로 부르면 컴파일 오류다. 위 그림의 오류는 `Validator` 가 따로 떨어진 최상위 인터페이스일 때다.
 - `private static` 메서드(원본의 `sanitize`)는 객체 없이 쓰는 도우미다. 원본에서는 선언만 있고 어디서도 부르지 않는다.
 - `private` 메서드는 본문이 반드시 있어야 하며 추상 메서드 셈에 들지 않는다. 그래서 `Validator` 는 여전히 람다로 만들 수 있다.
 
@@ -301,7 +301,7 @@ final class Cat implements Animal { }
 
 원본 팁: private 메서드는 default 메서드 간 코드 중복을 제거한다.
 「인터페이스를 구현했으니 private 도 쓸 수 있겠지」는 틀린 생각이다.
-`checkNotNull` 은 `Validator` 안의 메서드만 부를 수 있다(중첩 인터페이스라면 같은 최상위 클래스 안의 코드까지 — 「동작 방식 (3)」).
+`checkNotNull` 은 `Validator` 안의 메서드만 부를 수 있다(중첩 인터페이스라면 같은 최상위 클래스 안의 코드도 `Validator` 타입의 변수로는 부를 수 있다 — 「동작 방식 (3)」).
 공개하고 싶으면 `default` 로 둬야 하고, 그러면 계약의 일부가 된다.
 
 ### 4. 인터페이스의 `static` 메서드는 물려지지 않는다
