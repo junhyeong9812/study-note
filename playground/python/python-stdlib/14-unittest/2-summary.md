@@ -317,10 +317,11 @@ if __name__ == '__main__':
 ### 3. patch 경로를 정의된 곳으로 적는다
 
 `patch` 는 「쓰이는 위치」의 이름을 바꾼다.
-`a.py` 에서 `b` 모듈을 쓰면 `'b.…'` 가 아니라 `'a.b'` 로 patch 한다.
+원본은 「`a.py` 에서 `b` 모듈을 쓰면 `'a.b'` 로 patch 한다」고 적는다.
 `unittest.mock` 문서의 「Where to patch」는 이것을 「이름을 **찾는** 곳을 고친다」로 적고 두 경우로 가른다.
 `a.py` 가 `from b import f` 로 가져와 `f()` 로 부르면 `a` 모듈에 `f` 라는 이름이 생기므로 `'a.f'` 를 고친다.
-`a.py` 가 `import b` 로 가져와 `b.f()` 로 부르면 부를 때마다 `b` 모듈에서 `f` 를 찾으므로 `'b.f'` 를 고쳐야 한다 — 이때는 정의된 곳이 곧 찾는 곳이다.
+`a.py` 가 `import b` 로 가져와 `b.f()` 로 부르면 부를 때마다 `b` 모듈에서 `f` 를 찾으므로 `'b.f'` 를 고치면 된다 — 이때는 정의된 곳이 곧 찾는 곳이다.
+원본의 `'a.b'` 도 이 경우에 먹힌다 — `a` 모듈의 `b` 라는 이름, 곧 모듈 전체가 Mock 으로 바뀌어 `b.f()` 도 가짜가 된다(돌려 확인했다).
 원본의 `'__main__.get_user_data'` 는 파일을 스크립트로 돌릴 때만 맞다 — 다른 모듈에서 import 해 돌리면 모듈 이름이 달라 경로를 고쳐야 한다.
 같은 파일을 `test_calc.py` 로 저장해 `pytest` 로 돌리면 `test_process_user` 만 `AttributeError: <module 'pytest.__main__' …> does not have the attribute 'get_user_data'` 로 실패한다(pytest 9.2.0) — 그때의 `__main__` 은 pytest 의 시작 모듈이기 때문이다.
 
@@ -433,7 +434,7 @@ subTest 없이 반복문 안에서 assert 하면 첫 실패에서 메서드가 �
 - `self.addCleanup(함수)` 로 정리 동작을 등록하면 `setUp` 도중 실패해도 정리가 돈다(`unittest` 문서) — 실패하기 전에 등록해 둔 것만 돈다. 정리 함수는 `tearDown` 뒤에, 등록한 차례의 거꾸로 불린다.
 - `patch` 는 데코레이터 말고 `with patch('…') as m:` 컨텍스트로도 쓸 수 있다 — 블록 안에서만 가짜이고 블록을 나오면 원래대로 돌아온다(돌려 확인했다).
 - `patch(..., autospec=True)` 나 `create_autospec` 을 쓰면 진짜 함수의 인자 꼴을 따르는 Mock 이 되어 엉뚱한 인자로 부른 실수를 잡는다 — 인자 둘을 받는 함수의 `create_autospec` 을 인자 하나로 부르면 `TypeError: missing a required argument: 'b'` 다(돌려 확인했다).
-- Mock 은 `assert` · `assret` · `asert` · `aseert` · `assrt` 로 시작하는 이름에 접근하면 자동 생성 대신 `AttributeError` 를 낸다(`unittest.mock` 문서 — 3.5 부터다. 그 앞에는 `assret_called` 같은 오타가 조용히 통과했다). `Mock(unsafe=True)` 로 만들면 이 검사가 꺼진다.
+- Mock 은 `assert` · `assret` · `asert` · `aseert` · `assrt` 로 시작하는 이름에 접근하면 자동 생성 대신 `AttributeError` 를 낸다(`unittest.mock` 문서). `assert` · `assret` 는 3.5 부터, 나머지 셋은 3.10 부터 막는다(CPython 소스의 판마다 견주었다) — 3.5 앞에는 `assret_called` 같은 오타가 조용히 통과했다. `Mock(unsafe=True)` 로 만들면 이 검사가 꺼진다.
 - 명령줄에서 `python -m unittest` 로 돌리면 `test*.py` 파일을 찾아 돌리는 자동 탐색을 쓴다(`unittest` 문서: `python -m unittest` 는 `python -m unittest discover` 와 같고, 파일 이름 패턴의 기본값이 `test*.py` 다).
 - `pytest` 는 맨 `assert` 문을 고쳐 써서 실패 때도 양쪽 값을 보여 주고, `unittest` 로 쓴 테스트도 대체로 그대로 돌린다 — 정답 코드를 `test_calc.py` 로 저장해 `pytest` 로 돌리면 `1 failed, 13 passed, 2 skipped, 4 subtests passed` 다(pytest 9.2.0). 실패한 하나는 「어디서 틀리나 3」의 `'__main__.…'` 경로다.
 - `TextTestRunner` 의 기본 출력 대상은 표준 오류(`stderr`)다(`unittest` 문서: `stream` 이 `None` 이면 `sys.stderr` 를 쓴다).

@@ -339,7 +339,7 @@ def test_mode(mode):
 
 ## 더 들어가면
 
-- `ids` 를 주지 않으면 pytest 가 값으로 이름을 자동으로 만든다 — 숫자 · 문자열 · 불린 · `None` 은 값을 `-` 로 이어 붙이고(`test_square[2-4]`), 예외 클래스는 클래스 이름을 쓰며(`test_division_errors[1-0-ZeroDivisionError]`), 딕셔너리 · 리스트 같은 객체는 「매개변수 이름 + 케이스 번호」 꼴을 쓴다(매개변수 `d` 의 첫 케이스가 딕셔너리면 `d0` — pytest 9.2.0 으로 돌려 확인했다).
+- `ids` 를 주지 않으면 pytest 가 값으로 이름을 자동으로 만든다 — 숫자 · 문자열 · 불린 · `None` 은 값을 `-` 로 이어 붙이고(`test_square[2-4]`), 예외 클래스는 클래스 이름을 쓰며(`test_division_errors[1-0-ZeroDivisionError]`), 딕셔너리 · 리스트 같은 객체와 100자를 넘는 문자열은 「매개변수 이름 + 케이스 번호」 꼴을 쓴다(매개변수 `d` 의 첫 케이스가 딕셔너리면 `d0` — pytest 9.2.0 으로 돌려 확인했다. 긴 문자열을 이렇게 줄이는 것은 9.1 에 들어온 기본 설정이다).
 - `ids` 에는 목록 대신 함수를 넘겨, 값에서 이름을 계산하게 할 수 있다 — `ids=lambda v: f"val_{v}"` 면 `test_idfn[val_1]` · `[val_x]` 가 된다(돌려 확인했다).
 - `indirect` 에 `True` 대신 이름 목록을 주면, 일부 매개변수만 fixture 로 보내고 나머지는 직접 넣을 수 있다 — `parametrize("a, b", [(1, 2)], indirect=["a"])` 에서 `a` 만 fixture 를 거친다(돌려 확인했다).
 - 파라미터화되지 않은 상태에서 fixture 가 `request.param` 을 읽으면 속성이 없다는 오류가 난다 — 그 테스트는 준비 단계의 오류(`ERROR`)로 세어지고 문구는 `AttributeError: 'SubRequest' object has no attribute 'param'` 이다(pytest 9.2.0).

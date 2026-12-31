@@ -361,6 +361,6 @@ def test_mini():
 - `assert_has_calls` 는 앞뒤에 다른 호출이 더 있어도 지정한 호출들이 그 차례로 붙어 있으면 통과한다 — `0`, `1`, `2`, `3` 으로 네 번 부른 뒤 `[call(1), call(2)]` 는 통과하고, 사이가 뜬 `[call(1), call(3)]` 과 차례가 뒤집힌 `[call(2), call(1)]` 은 실패한다. `any_order=True` 를 주면 차례와 붙어 있음을 보지 않고 모두 들어 있는지만 본다(`unittest.mock` 문서 · 돌려 확인했다).
 - `@patch` 를 여러 개 겹치면 아래(함수에 가까운) 데코레이터의 mock 이 첫 인자로 들어온다(`unittest.mock` 문서: 데코레이터는 아래에서 위로 적용된다 · 돌려 확인했다).
 - `MagicMock` 은 없는 메서드 이름도 받아 주므로 오타가 테스트를 통과시킬 수 있다; `create_autospec` 이나 `patch(..., autospec=True)` 로 진짜 시그니처에 맞추게 할 수 있다 — `create_autospec(클래스)` 로 만든 대역은 없는 이름에 `AttributeError`, 인자가 모자란 호출에 `TypeError` 를 낸다(돌려 확인했다).
-- `assert` · `assret` · `asert` · `aseert` · `assrt` 로 시작하는 이름(예: `assret_called`)에 접근하면 `AttributeError` 가 난다 — Python 3.5 부터다(`unittest.mock` 문서: 그 앞에는 이런 오타가 든 테스트가 조용히 통과했다). `unsafe=True` 로 만든 mock 은 이 검사를 하지 않는다.
+- `assert` · `assret` · `asert` · `aseert` · `assrt` 로 시작하는 이름(예: `assret_called`)에 접근하면 `AttributeError` 가 난다 — `assert` · `assret` 는 Python 3.5 부터, 나머지 셋은 3.10 부터다(CPython 소스의 판마다 견주었다 · `unittest.mock` 문서: 3.5 앞에는 이런 오타가 든 테스트가 조용히 통과했다). `unsafe=True` 로 만든 mock 은 이 검사를 하지 않는다.
 - spy 는 `MagicMock(wraps=진짜객체)` 처럼 진짜를 감싸 만들 수 있다 — 호출은 진짜로 넘어가 진짜의 반환값이 돌아오고, 호출 기록도 남는다. pytest-mock 플러그인의 `mocker.spy(객체, '메서드')` 도 같은 목적이고 반환값을 `spy_return` 에 남긴다(pytest-mock 3.17.0 으로 돌려 확인했다).
 - 이 항목의 id 는 `pytest-mock` 이지만 예제는 pytest-mock 플러그인(`mocker` 픽스처)이 아니라 표준 `unittest.mock` 을 pytest 에서 쓰는 꼴이다.
