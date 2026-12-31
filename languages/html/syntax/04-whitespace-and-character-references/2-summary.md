@@ -180,7 +180,7 @@ d1 노드 목록   = #text"\n  " | SPAN | #text"\n  " | SPAN | #text"\n"
 > **보이는 것** — 위 상자는 **한 줄**로 「가 나 다   라」가 나온다. 소스의 다섯 칸과 줄바꿈이 **각각 한 칸**으로 합쳐지고, `&nbsp;` 세 개는 **합쳐지지 않아 넓은 틈**이 남는다. 아래 `<pre>` 상자는 **두 줄**이고 다섯 칸이 **그대로** 보인다.\
 > **바꿔 볼 것** — `.src` 에 `white-space: pre` 를 더하기(위 상자가 아래와 똑같아진다) · `&nbsp;` 를 보통 공백으로 바꾸기(넓은 틈이 한 칸으로 줄어든다)
 
-*(Chrome 151 headless 실측 — 창 폭 780 에서, 래퍼를 붙인 사본의 `p` 는 `textContent` 길이 **13** · `innerText` 코드포인트 `U+AC00 U+0020 U+B098 U+0020 U+B2E4 U+00A0 U+00A0 U+00A0 U+B77C` · 높이 **34**, `pre` 는 `textContent` 길이 **9** · `innerText` 에 공백 다섯과 줄바꿈이 그대로 · 높이 **58** 이었다. 높이 픽셀은 「실행마다 달라지는 항목」이므로 **두 상자의 높이가 달라진다는 사실**만 근거로 쓴다. 검증 블록은 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.)*
+*(Chrome 151 headless 실측 — 창 폭 780 에서, 래퍼를 붙인 사본의 `p` 는 `textContent` 길이 **13** · `innerText` 코드포인트 `U+AC00 U+0020 U+B098 U+0020 U+B2E4 U+00A0 U+00A0 U+00A0 U+B77C` · 높이 **34**, `pre` 는 `textContent` 길이 **9** · `innerText` 에 공백 다섯과 줄바꿈이 그대로 · 높이 **58** 이었다. 높이 픽셀은 「실행마다 달라지는 항목」이므로 **두 상자의 높이가 달라진다는 사실**만 근거로 쓴다. 검증 블록은 `3-answer.md` 의 `## 실행 검증` 절에 있다.)*
 
 비용 — 없음.
 
@@ -639,7 +639,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Character references」](https://html.spec.whatwg.org/multipage/syntax.html#character-references)·[「Tokenizing character references」](https://html.spec.whatwg.org/multipage/parsing.html#tokenizing-character-references)·[「The pre element」](https://html.spec.whatwg.org/multipage/grouping-content.html#the-pre-element), 그리고 **공백 축약은 CSS 쪽**([CSS Text Level 3 의 `white-space` 처리 모델](https://drafts.csswg.org/css-text-3/#white-space-processing)). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** Firefox 155.0.1 은 이 환경에서 headless 산출이 **조용히 실패**하고 WebKit 은 없다. 이 갈래는 **「이식성」을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 문자 참조의 이름 목록과 파싱 규칙은 **HTML5 이후 고정**돼 있다.
 **선행** — [03번 주제](../03-parser-and-error-recovery/2-summary.md). 파서가 트리를 만드는 규칙 위에서 **텍스트 노드가 어떤 모양이 되는가**를 본다.
