@@ -305,3 +305,104 @@ PostgreSQL 19.0(PGDG 꾸러미 `19.0-2.pgdg24.04+1` 을 내려받아 풀기만 �
 - `pg_hba.conf` 를 고친 뒤의 다시 읽기에 Windows 의 예외를 적었다.
 
 남은 약한 곳: PostgreSQL 19 한정이고 다른 제품은 다루지 않는다 · 디스크 암호화와 14판 이하에서 올린 데이터베이스는 문서로만 확인했다 · 같은 값이 같은 암호문이 되는 암호화 방식(같음 비교는 된다)은 다루지 않는다 · 정리 글이 456줄로 길다.
+
+## 60-stored-procedures-and-triggers — 저장 프로시저와 트리거 (2026-12-31)
+
+### 범위
+
+로직을 DB 안에 둘 때 얻는 것과 치르는 것이다. 로직을 둘 수 있는 자리(앱 · 저장 루틴 · 트리거 · 선언 제약)의 맞바꿈, 함수와 프로시저의 차이(`CALL` · 출력 매개변수 · 트랜잭션 제어), 왕복 수와 지연, 프로시저 안의 `COMMIT`이 되는 조건과 예외 블록, 트리거의 시점(`BEFORE` · `AFTER`)과 수준(행 · 문장) · 반환값 · 이름 차례, 문장과 같은 트랜잭션 · 실행하는 역할, `WHEN` · `UPDATE OF` · 전이 테이블과 비용, 트리거가 실행되지 않는 길(`TRUNCATE` · `session_replication_role` · `DISABLE TRIGGER`), 연쇄 트리거, 루틴의 몸 안의 의존이 추적되지 않는 것과 늦게 드러나는 오류, 자리를 고르는 차례, 진단 조회. 기준 판은 PostgreSQL 19.0(`versions.json` 으로 현재 판임을 확인)이다.
+
+제안의 범위는 "뷰 · 구체화 뷰 · 저장 프로시저 · 트리거"였고 종합에서 저장 프로시저와 트리거로 좁혀졌다. 그 좁힌 범위대로 썼다.
+
+파일: `1-question.md`(질문 10 — 자료는 질문마다 몸 안에) · `2-summary.md`(448줄) · `3-answer.md` · `4-study.md`(절 11 · 통합 Q10 · 새 질문 없음) · `metadata.md`. 영역 목록은 `curriculum.md` 9.1절의 표에서 59 의 줄 뒤에 줄을 더하고 생성기로 `cs/database/README.md` 를 다시 만들었다(요지 끝에 "읽는 자리: 05 뒤"). 등급 칸은 05 와 같은 `권장` 으로 적었다(제안의 등급은 B).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+`cs/` · `languages/` · `playground/` · `history/` 에서 `CREATE TRIGGER` · `CREATE PROCEDURE` · `plpgsql` · 저장 프로시저 · 트리거 함수를 찾았다. 트리거와 프로시저가 무엇인지 설명하는 글은 없었다. 쓰기만 하는 글이 넷 있다(`database/50` 의 이력 트리거 · `domain-modeling/24` 의 제약 트리거 · `reliability/18` 의 덧붙이기만 되는 테이블 · `reliability/48` 의 Busy Database 한 줄). `languages/sql/syntax/README.md` 는 저장 프로시저 · 트리거 · 커서를 목록에서 뺐다고 적는다.
+
+| 뺀 것 | 가리킨 글 |
+|---|---|
+| 뷰 · 구체화 뷰 · 새로 고침 | `languages/sql/syntax/48` — 관련 주제에 "범위 밖"으로 한 줄 |
+| 선언 제약(`CHECK` · 외래 키 · `UNIQUE`)의 정의와 검사 방식 | `database/02` — 여기는 "트리거보다 먼저 볼 자리"로만 |
+| 미룬 제약 트리거(`CREATE CONSTRAINT TRIGGER … DEFERRABLE`)의 쓰임과 `search_path` 를 빠뜨린 사고 | `domain-modeling/24` — 여기는 "미뤘으면 커밋 직전"만 |
+| 이력 행을 만드는 트리거의 설계 | `database/50` |
+| 정의자 권한 함수에서 챙길 것(`EXECUTE` 거두기 · `search_path`) · 소유자와 앱 역할 | `database/61` — 여기는 트리거 함수가 누구의 권한으로 실행되는가의 실험만 |
+| 왕복을 줄이는 일반적인 방법(배치 · 파이프라인) | `reliability/40` |
+| Busy Database 안티패턴의 자리와 다른 안티패턴 | `reliability/48` — 여기는 원문의 두 대목만 |
+| 잠금 방식 · 교착 탐지 · 잠금 대기의 상한 | `database/15` · `database/22` — 여기는 트리거가 만든 숨은 잠금의 실험만 |
+| 커밋 뒤에 바깥으로 보내는 구조(outbox) | `distributed/16` |
+| 논리 복제 · 복제의 구조 | `database/32` — 여기는 구독자에서 트리거가 실행되지 않는다는 것만 |
+| 큰 작업을 나누는 법 · 파일 적재 | `database/34` · `database/35` |
+| 준비된 문장과 캐시된 계획의 함정 | `database/12` |
+| 데이터를 고치는 CTE | `languages/sql/syntax/54` |
+
+커서 · 동적 SQL(`EXECUTE`)과 SQL 주입 · 이벤트 트리거 · 뷰의 `INSTEAD OF` 트리거 · 규칙(rule) · PL/pgSQL 의 문법 전반 · `MERGE` 와 `ON CONFLICT` 에서의 트리거 차례 · 파티션 테이블의 트리거 · 다른 절차 언어(PL/Python 등)는 범위 밖이라 쓰지 않았다. MySQL 등 다른 제품의 저장 프로그램은 문서를 열지 못해(아래) 쓰지 않았다.
+
+### 연 출처
+
+모두 2026-12-31 에 `curl` 로 원문을 받았다.
+
+| 출처 | 본 것 |
+|---|---|
+| PostgreSQL 19 문서 37.1 Overview of Trigger Behavior <https://www.postgresql.org/docs/19/trigger-definition.html> · 37.2 Visibility of Data Changes | 행 · 문장 수준 · 0행 문장 · 시점 · 같은 트랜잭션 · 실행하는 역할 · 반환값 · 이름 차례 · `WHEN` · `BEFORE` 와 `AFTER` 의 쓰임 · 연쇄 · 전이 테이블 |
+| CREATE TRIGGER <https://www.postgresql.org/docs/19/sql-createtrigger.html> | 기본 수준 · 제약 트리거 · `REFERENCING` 의 조건 · Notes(권한 · `UPDATE OF`) · Compatibility(이름 차례) |
+| 41.10 Trigger Functions · `pg_trigger` 카탈로그 | `NEW` · `OLD` · `TG_*` · 전이 테이블의 예 · `tgenabled` 의 네 값 |
+| 36.4 User-Defined Procedures · CREATE PROCEDURE · CALL | 함수와의 차이 · `SECURITY DEFINER` 와 `SET` 절의 제한 · 트랜잭션 블록 안의 `CALL` |
+| 41.1 Overview(41.1.1) · 41.8 Transaction Management · 41.6.8 Trapping Errors · 41.11.2 Plan Caching | 줄어드는 것 셋 · 중간 커밋의 조건 · 예외 블록과 서브트랜잭션 · SQL 이 처음 실행될 때 분석됨 |
+| 5.5.1 Check Constraints · 5.16 Dependency Tracking | 다른 행을 보는 `CHECK` 와 트리거 · 몸이 문자열인 루틴의 의존 |
+| 19.11.1(`session_replication_role`) · ALTER TABLE(`DISABLE/ENABLE [REPLICA \| ALWAYS] TRIGGER`) · 29.10 Architecture · TRUNCATE · COPY | 복제 적용에서 트리거가 실행되지 않는 까닭 · `TRUNCATE` 와 `COPY` 의 트리거 |
+| 14.1.2 EXPLAIN ANALYZE · 9.28 System Information Functions · 19.9(`track_functions`) · 27.2.27 `pg_stat_user_functions` | 트리거 시간의 표시 · `pg_trigger_depth` · `current_user` 와 `session_user` · 함수 통계 |
+| Microsoft Learn "Busy Database antipattern"(갱신 2026-05-07) <https://learn.microsoft.com/en-us/azure/architecture/antipatterns/busy-database/> | Problem description · Considerations |
+
+받아 두었지만 글에 쓰지 않은 것: PostgreSQL 19 의 이벤트 트리거 · 함수의 휘발성 · SPI 트랜잭션 · NOTIFY · PL/pgSQL 포팅 · 규칙과 트리거의 비교 · SET CONSTRAINTS · 명시적 잠금 쪽, pgbench 문서.
+
+열지 못한 것: MySQL 8.4 참조 매뉴얼의 트리거 쪽(`curl` 에 403) · MariaDB 문서(다른 주소로 넘겨져 받지 않았다). 요약 도구로 돌려 받지 않고 다른 제품의 내용을 글에서 뺐다. SQL 표준(SQL/PSM)의 본문도 열지 않았다 — 표준과의 차이는 PostgreSQL 문서의 Compatibility 절이 적은 것만 옮겼다.
+
+### 돌린 실험
+
+PostgreSQL 19.0(PGDG 꾸러미 `19.0-2.pgdg24.04+1` 을 풀기만 하고 사용자 권한으로 띄운 임시 클러스터 · Docker 와 sudo 없이) · pgbench 19.0 · Python 3.12 · Ubuntu 24.04 x86_64. 유닉스 소켓과 루프백으로만 접속했다. 2026-12-31.
+
+1. 왕복 — 이체를 문장 여섯과 `CALL` 하나로(pgbench 클라이언트 1 · 8초 · 3회씩): 기본 · `synchronous_commit = off` · 바이트를 늦게 넘기는 TCP 중계기.
+2. 프로시저 — 3행마다 `COMMIT` 하다 8번 행에서 예외 · 트랜잭션 블록 안의 `CALL` · 함수 · `SECURITY DEFINER` · `SET` 절 프로시저의 `COMMIT` · 예외 블록이 되돌리는 범위.
+3. 트리거의 차례 — 네 종류의 실행 차례 · 0행 문장 · 이름 차례(220 과 210) · `BEFORE` 의 `RETURN NULL` · `RETURN` 없음 · `RETURN NEW` · `AFTER` 의 `RETURN NULL`.
+4. 같은 트랜잭션 — 롤백 뒤의 감사 줄 · 문장의 제약 위반 · 트리거의 제약 위반 · `UPDATE OF` 와 `WHEN` · `WHEN` 없는 `UPDATE OF` 에 `SET price = price`.
+5. 권한 — 감사 테이블 권한이 없는 역할 · `SECURITY DEFINER` 로 바꾼 뒤 · 그 안의 `current_user` 와 `session_user`(실제 로그인으로) · `TRIGGER` 권한 없는 역할의 `CREATE TRIGGER`.
+6. 비용 — 20만 행 `UPDATE` 를 트리거 없이 · 행 수준 · 문장 수준과 전이 테이블로 3회씩 · `EXPLAIN ANALYZE` 의 트리거 줄 · `pg_stat_user_functions`.
+7. 실행되지 않는 길 — `COPY` · `TRUNCATE` · `session_replication_role = replica` · `DISABLE TRIGGER` · 앱 역할의 거절.
+8. 연쇄 — 자신을 다시 부르는 트리거의 `stack depth limit exceeded` · `pg_trigger_depth()` 조건.
+9. 숨은 잠금 — 집계 트리거가 붙은 두 세션의 잠금 대기(`lock_timeout`) · 다른 글은 바로 들어감 · 트리거를 끈 경우 · 반대 차례의 두 트랜잭션의 교착 · 끈 동안 틀려진 집계 값.
+10. 늦게 드러나는 오류 — 없는 테이블을 쓰는 함수의 생성과 호출 · 열 이름 바꾸기 · 트리거가 쓰는 테이블 지우기 · 트리거가 쓰는 함수의 `DROP`.
+11. 진단 조회 셋과 `\d`, 단계 학습의 바꾼 질문 다섯(`mark_done(5)` · null 을 돌려주는 `BEFORE UPDATE` · `WHEN` 이 거짓일 때 실패하는 함수 · 프로시저가 쓰는 열의 `DROP COLUMN` · 함수 안에서 부른 프로시저의 `COMMIT`).
+
+글의 출력 블록은 원출력에서 줄을 골라 실었고 `--` 뒤의 풀이(줄 수 · 실행한 역할)는 글에서 붙였다. 시간은 3회의 범위다. 중계기는 0.5 ms 를 쉬게 했지만 실제로 더해진 왕복 지연은 약 2.6 ms 였다(두 방법 각각의 늘어난 시간을 왕복 수로 나눠 계산 — 글에는 이 계산값을 적었다).
+
+돌리지 못한 것: 실제 논리 복제(발행과 구독)의 구독자 — 세션의 `session_replication_role` 로만 확인했다 · 다른 기기 사이의 실제 네트워크 지연 · MySQL 등 다른 제품.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 그 영역의 검증 브랜치가 병합된 뒤 "관련 주제·근거" 에 한 줄씩 넣으면 좋다.
+
+| 넣을 파일 | 자리 | 줄 |
+|---|---|---|
+| `cs/database/05-window-functions-and-cte/2-summary.md` | "관련 주제·근거" 의 후속 | `[60-stored-procedures-and-triggers](../60-stored-procedures-and-triggers/2-summary.md) — 문장 하나로 안 되는 절차를 DB 안에 둘 때의 값과 비용` |
+| `cs/database/02-keys-and-constraints/2-summary.md` | "관련 주제·근거" 의 후속 | 같은 링크 — 제약으로 못 적는 규칙을 트리거로 지킬 때 |
+| `cs/database/50-temporal-and-bitemporal-tables/2-summary.md` | "관련 주제·근거" 의 선행 | 같은 링크 — 트리거의 시점 · 반환값 · 실행되지 않는 길 |
+| `cs/database/61-database-roles-privileges-and-encryption/2-summary.md` | "관련 주제·근거" 의 연결 | 같은 링크 — 트리거 함수는 누구의 권한으로 실행되나 |
+| `cs/database/26-schema-migration/2-summary.md` | "관련 주제·근거" 의 연결 | 같은 링크 — 루틴의 몸 안의 의존은 추적되지 않는다 |
+| `cs/database/34-large-backfill-and-batch-dml/2-summary.md` | "관련 주제·근거" 의 연결 | 같은 링크 — 행 트리거가 붙은 테이블의 대량 작업 |
+| `cs/domain-modeling/24-double-entry-ledger/2-summary.md` | "관련 주제·근거" 의 선행 | `[database/60](../../database/60-stored-procedures-and-triggers/2-summary.md) — 트리거가 문장과 같은 트랜잭션에서 실행된다는 것` |
+| `cs/reliability/48-performance-and-stability-antipatterns-in-code/2-summary.md` | "관련 주제·근거" 의 연결 | 같은 링크 — Busy Database: 로직을 DB 에 둘 때의 값과 비용 |
+| `cs/reliability/40-batching-and-round-trips/2-summary.md` | "관련 주제·근거" 의 연결 | 같은 링크 — 여러 문장을 호출 하나로(왕복 수와 지연의 실험) |
+| `languages/sql/syntax/README.md` | 저장 프로시저 · 트리거를 뺐다고 적은 줄 | `cs/database/60-stored-procedures-and-triggers` 를 가리키는 한마디 |
+
+학습 경로에서는 05 뒤에 놓는다(경로 설정은 이 작업 밖).
+
+### 확인하지 못한 것
+
+- 다른 제품(MySQL 등)의 저장 프로그램과 트리거는 문서를 열지 못해 쓰지 않았다. 글은 PostgreSQL 19 한정이라고 들머리에 적었다.
+- 왕복 실험의 수치는 이 기기 한 대의 것이다. 커밋 flush 약 2.8 ms 와 왕복 약 0.02 ms 는 측정값의 차에서 계산했다. 중계기는 실제 네트워크가 아니다.
+- 20만 행 `UPDATE` 의 세 경우는 같은 테이블에 이어서 돌려 테이블이 불어난 영향이 섞여 있다(차례: 트리거 없음 → 행 수준 → 문장 수준).
+- "드라이버나 프레임워크가 트랜잭션을 자동으로 여는 설정이면 중간 커밋이 실패한다"는 `CALL` 문서의 조건에서 이끈 풀이다. 드라이버로 돌려 보지 않았다.
+- 적용 1 의 "고르는 차례" 다섯은 문서의 문장이 아니라 이 글의 정리다(근거는 5.5.1 · 41.1.1 · 37.1 · Busy Database 글).
+- 구독자에서 트리거가 실행되지 않는 것은 문서(29.10 · ALTER TABLE)와 세션 설정의 실험으로만 확인했다.
+- `AFTER` 트리거의 사건이 "큐"에 쌓인다는 표현은 문서의 "queued" · "saved until end of statement" 를 옮긴 것이고 소스의 자료구조를 확인한 것은 아니다.
