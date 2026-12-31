@@ -74,6 +74,7 @@ SQLite의 기본 모드다(`journal_mode=DELETE`). 잠금의 단위는 행도 �
 - 쓰는 차례("File Locking And Concurrency" 5절)
   - SHARED를 잡고, RESERVED를 잡는다. RESERVED는 한 번에 하나다. 이 동안 다른 프로세스는 계속 읽는다.
   - 고칠 페이지의 원래 내용을 저널에 쓴다. 변경은 먼저 메모리에만 둔다.
+  - 변경이 캐시(기본 약 2MB)를 넘치면 커밋 전이라도 아래의 차례로 EXCLUSIVE를 잡고 DB 파일에 쓰기 시작한다(cache spill). 그때부터 커밋할 때까지 다른 프로세스는 읽지 못한다.
   - 커밋할 때 저널을 디스크에 sync하고(OS의 캐시를 지나 장치에 닿게 한다 — 5절), PENDING을 거쳐 EXCLUSIVE를 잡는다. 읽는 쪽의 SHARED가 다 풀릴 때까지 기다린다.
   - 메모리의 변경을 DB 파일에 쓰고 디스크에 sync한 뒤 저널을 지운다. **저널을 지우는 순간이 커밋이다.**
 - PENDING이 있는 까닭: 읽는 쪽이 끊이지 않으면 쓰는 쪽이 영영 EXCLUSIVE를 못 잡는다(writer starvation). PENDING은 이미 읽던 쪽은 두고 **새로 읽으려는 쪽만** 막아 읽는 쪽이 빠지게 한다.
@@ -123,10 +124,11 @@ C  SELECT count(*)                           -> 2
 - 커밋이 DB 파일을 건드리지 않는다. 그래서 읽는 쪽은 원래의 DB 파일을 계속 읽고, 쓰는 쪽은 그동안 WAL에 덧붙인다.
 - *end mark*: 읽기 트랜잭션이 시작할 때 기억한 WAL 안의 자리. 트랜잭션 동안 바뀌지 않으므로 한 시점의 DB만 본다. 문서는 WAL 모드의 격리를 스냅샷 격리라 적는다. 스냅샷의 뜻은 [16번](../16-mvcc/2-summary.md) 2절에 있다 — 거기는 행의 버전이고 여기는 페이지의 사본이다.
 - *wal-index*: WAL 안에서 페이지의 자리를 빨리 찾게 하는 색인. 공유 메모리에 두고, 그 메모리는 DB와 같은 폴더의 `-shm` 파일을 `mmap`한 것이다. 그래서 **WAL 모드의 프로세스들은 같은 기계에 있어야 하고, 네트워크 파일 시스템에서는 동작하지 않는다**(문서 "Write-Ahead Logging" 1절 · 2.2절).
-- 19번의 WAL과 다른 점: PostgreSQL의 WAL은 "무엇이 어떻게 바뀌었나"를 적은 레코드의 줄이고 페이지는 따로 쓴다. SQLite의 WAL에는 바뀐 **페이지의 새 사본**이 통째로 들어간다. 실험에서 WAL 파일의 크기는 32 + 4,120 × 프레임 수였다 — 프레임 하나가 페이지 4,096바이트에 머리 24바이트다.
+- 19번의 WAL과 다른 점: PostgreSQL의 WAL은 "무엇이 어떻게 바뀌었나"를 적은 레코드의 줄이고 페이지는 따로 쓴다(체크포인트 뒤 처음 고치는 페이지만 이미지를 함께 싣는다 — 19번 5절). SQLite의 WAL에는 바뀐 **페이지의 새 사본**이 통째로 들어간다. 실험에서 WAL 파일의 크기는 32 + 4,120 × 프레임 수였다 — 프레임 하나가 페이지 4,096바이트에 머리 24바이트다.
 - 쓰는 쪽은 여전히 하나다. WAL 파일이 하나이기 때문이다(2.2절).
   - 흔한 오해: WAL 모드로 바꾸면 쓰기도 동시에 된다 — 아니다. 바뀌는 것은 읽기와 쓰기 사이다.
 - WAL 모드는 파일에 남는다. 한 번 바꾸면 닫았다 열어도, 다른 연결에서도 WAL이다. 파일이 셋(`app.db` · `app.db-wal` · `app.db-shm`)이 되고, 마지막 연결이 정상으로 닫히면 뒤의 둘은 지워진다.
+- 판도 본다. 3.7.0 ~ 3.51.2에는 연결 둘 이상이 같은 순간에 쓰거나 체크포인트를 돌 때 아주 드물게 파일이 깨질 수 있는 버그가 있다(문서의 이름은 "WAL-reset bug"). 3.51.3에서 고쳤고 3.44.6 · 3.50.7에도 고친 것이 들어갔다. 문서는 급하지는 않지만 올리라고 적는다. 이 글의 실험에 쓴 3.45.1도 이 범위에 든다.
 
 ### 실험: 같은 차례를 WAL 모드로
 
@@ -219,9 +221,9 @@ reader holds a read transaction: True
   WAL    · FULL                1 × 1,000          1          9  –  11 ms
 ```
 
-- 저널 모드는 커밋마다 네 번, WAL 모드는 한 번이다. WAL · `NORMAL`의 3은 중간에 한 번 돈 체크포인트의 것이다.
+- 저널 모드는 커밋마다 네 번, WAL 모드는 한 번이다. 저널 모드의 넷은 저널의 내용 · 저널을 만든 폴더 · 저널의 머리(페이지 수) · DB 파일이다(`strace`가 보인 파일의 차례). WAL · `NORMAL`의 3은 중간에 한 번 돈 체크포인트의 것이다.
 - 비용을 정하는 것은 행 수가 아니라 **커밋 수**다. 같은 1,000행을 한 트랜잭션으로 묶으면 13.5초가 20ms 남짓이 된다. 19번 3절의 group commit과 같은 생각을 애플리케이션이 한다.
-- 시간은 이 디스크의 값이다(sync 한 번에 수 ms). 다른 장치에서는 다르고, 횟수는 같다.
+- 시간은 이 디스크의 값이다(sync 한 번에 수 ms). 다른 장치에서는 다르다. 횟수는 모드와 설정이 정하지만, 파일 시스템의 성질에 따라 SQLite가 저널의 sync 하나를 줄이기도 한다(문서 "Atomic Commit In SQLite" 7.5절).
 
 ### 6. 쓰는 쪽은 한 번에 하나 — 기다리게 하거나 바로 실패하거나
 
@@ -245,7 +247,7 @@ reader holds a read transaction: True
   BEGIN IMMEDIATE   4,000        0                                            4,000
 ```
 
-- `BEGIN`으로 열면 5초를 기다리게 해 두었는데도 넷 가운데 셋이 실패한다. 읽은 뒤에 쓰기로 올리는 자리에서는 기다리지 않고 바로 오류가 온다.
+- `BEGIN`으로 열면 5초를 기다리게 해 두었는데도 다섯 가운데 넷이 실패한다. 읽은 뒤에 쓰기로 올리는 자리에서는 기다리지 않고 바로 오류가 온다.
 - `BEGIN IMMEDIATE`로 열면 시작하는 자리에서 차례를 기다리므로 전부 성공한다. 기다림은 짧다 — 4,000건이 다 끝나는 데 163 ~ 231ms였다.
 - 어느 쪽도 재고를 잘못 세지는 않았다(남은 재고 + 성공 = 4,000). 실패한 쪽은 쓰지 못했을 뿐이다. 갱신 유실([14번](../14-isolation-levels-and-anomalies/2-summary.md))을 오류로 바꿔 준 것이다.
 - 스레드 대신 프로세스 8개로 돌려도 같았다. `BEGIN`은 714 ~ 877건만 성공했고 `BEGIN IMMEDIATE`는 4,000건이 다 성공했다(세 번씩).
@@ -315,7 +317,7 @@ def take_one(conn, item_id):
         raise
 ```
 
-- 6절 실험의 `BEGIN IMMEDIATE` 줄이 이 함수다. `"BEGIN IMMEDIATE"`를 `"BEGIN"`으로만 바꾼 것이 실패가 넷 가운데 셋이던 줄이다.
+- 6절 실험의 `BEGIN IMMEDIATE` 줄이 이 함수다. `"BEGIN IMMEDIATE"`를 `"BEGIN"`으로만 바꾼 것이 실패가 다섯 가운데 넷이던 줄이다.
 - 쓰기 트랜잭션 안에서 느린 일(바깥 API 호출 · 큰 계산)을 하지 않는다. 그 동안 다른 쓰기가 전부 줄을 선다. 트랜잭션의 경계는 [24번](../24-transaction-boundaries-in-app-code/2-summary.md)과 같다.
 - 읽기만 하는 트랜잭션은 `BEGIN`으로 열고 **빨리 닫는다**(4절).
 
@@ -333,7 +335,8 @@ VACUUM INTO       : (300, 'ok')
 Connection.backup : (300, 'ok')
 ```
 
-- DB 파일만 복사하면 0행이다. 300행은 아직 WAL에만 있다. `PRAGMA integrity_check`는 `ok`라 깨졌다는 신호도 없다.
+- DB 파일만 복사하면 0행이다. 300행은 아직 WAL에만 있다. `PRAGMA integrity_check`는 `ok`라 깨졌다는 신호도 없다. 이 검사는 파일 안의 구조와 `UNIQUE` · `CHECK` · `NOT NULL` 제약을 볼 뿐 빠진 행이 있는지는 모른다.
+- 늘 온전한 옛 DB가 복사되는 것도 아니다. 문서는 DB 파일을 WAL과 떼어 놓으면 커밋을 잃거나 **파일이 깨질 수 있다**고 적는다("Write-Ahead Logging" 4절). 인덱스가 있는 테이블에서 열린 읽기가 체크포인트를 반쯤에서 멈추게 한 뒤 쓰기 없이 DB 파일만 복사했더니, `integrity_check`가 `row 301 missing from index`를 줄줄이 냈다. `-wal`까지 함께 복사한 것은 `ok`였다(실험, 같은 환경).
 - `-wal`을 함께 복사한 것은 이 실험에서 쓰는 쪽이 멈춰 있었기 때문에 맞았다. 복사하는 동안 쓰기가 있으면 옛 내용과 새 내용이 섞일 수 있다("How To Corrupt An SQLite Database File" 1.2절).
 - 주기 · 보존 · 복원 연습은 [20번](../20-backup-and-pitr/2-summary.md)의 것이 그대로 적용된다.
 
@@ -379,7 +382,7 @@ PRAGMA integrity_check;              -- ok 가 아니면 파일이 깨졌다
 
 - **현상**: 밤마다 `cp`나 파일 동기화 도구로 뜬 백업을 복원했더니 최근 주문이 없다. 드물게 `database disk image is malformed`.
 - **보이는 형태**: 행 수가 모자라는데 오류는 없다(적용 4의 실험: 0행 · `integrity_check`는 `ok`).
-- **원인**: DB 파일만 복사했다. 커밋된 내용의 일부가 `-wal`에 있었다. 또는 복사 도중에 쓰기가 있어 옛 페이지와 새 페이지가 섞였다.
+- **원인**: DB 파일만 복사했다. 커밋된 내용의 일부가 `-wal`에 있었다. 또는 체크포인트가 반쯤만 끝난 DB 파일을 WAL 없이 복사했거나, 복사 도중에 쓰기가 있어 옛 페이지와 새 페이지가 섞였다.
 - **대처**: `VACUUM INTO`나 백업 API로 뜬다. 복원한 파일을 열어 행 수와 `PRAGMA integrity_check`를 확인하는 일을 백업 절차에 넣는다. 파일을 옮길 때는 연결을 모두 닫은 뒤 옮긴다.
 
 ### 5. 여러 서버가 공유 폴더의 DB 파일 하나를 함께 연다
@@ -395,7 +398,7 @@ PRAGMA integrity_check;              -- ok 가 아니면 파일이 깨졌다
 - SQLite의 잠금 단위는 DB 파일 전체이고 쓰는 쪽은 한 번에 하나다. 저널 모드에서는 커밋하는 동안 읽기도 막히고, 열린 읽기가 커밋을 막는다.
 - WAL 모드는 변경을 따로 된 파일에 덧붙여 읽기와 쓰기가 서로를 막지 않게 한다. 대가는 체크포인트라는 셋째 연산, 같은 기계여야 한다는 제약, 오래 열린 읽기가 WAL을 키운다는 것이다.
 - 쓰기의 비용은 커밋마다의 sync다. 묶어서 커밋하면 줄고, `synchronous`로 전원 장애 때 잃어도 되는 양과 맞바꾼다.
-- 읽고 고치는 트랜잭션은 `BEGIN IMMEDIATE`로 열어 시작할 때 줄을 선다. 읽다가 쓰기로 올리면 기다리는 시간을 줘도 바로 실패한다.
+- 읽고 고치는 트랜잭션은 `BEGIN IMMEDIATE`로 열어 시작할 때 줄을 선다. 읽다가 쓰기로 올리면, 그 사이 다른 연결이 커밋했거나 쓰는 중일 때 기다리는 시간을 줘도 바로 실패한다.
 - 충분한가는 셋으로 판단한다 — 코드와 데이터가 같은 기계에 있나, 쓰기가 줄을 설 수 있나, 파일 하나로 다룰 크기인가.
 
 ## 관련 주제·근거
@@ -412,7 +415,8 @@ PRAGMA integrity_check;              -- ok 가 아니면 파일이 깨졌다
   - Appropriate Uses For SQLite — `fopen()`과의 견줌 · 맞는 자리와 안 맞는 자리 · 점검표 · 하루 10만 번 · 281TB <https://www.sqlite.org/whentouse.html>
   - SQLite Is Serverless — 두 뜻의 서버리스 · 서버가 없어 잃는 것 <https://www.sqlite.org/serverless.html>
   - File Locking And Concurrency In SQLite Version 3 — 3절(다섯 상태) · 4절(hot journal) · 5절(쓰는 차례 · 커밋의 순간 · writer starvation) <https://www.sqlite.org/lockingv3.html>
-  - Write-Ahead Logging — 1절(장단점) · 2절(동작 · end mark · wal-index · 체크포인트) · 3절(자동 체크포인트 1,000페이지 · 방식 · 모드가 파일에 남음) · 4절(WAL 파일) · 6절(WAL이 커지는 경우) <https://www.sqlite.org/wal.html>
+  - Write-Ahead Logging — 1절(장단점) · 2절(동작 · end mark · wal-index · 체크포인트) · 3절(자동 체크포인트 1,000페이지 · 방식 · 모드가 파일에 남음) · 4절(WAL 파일 · 떼어 놓으면 잃거나 깨짐) · 6절(WAL이 커지는 경우) · 7절(`-shm`은 `mmap`한 파일) · 11절(WAL-reset 버그) <https://www.sqlite.org/wal.html>
+  - Atomic Commit In SQLite — 3.7절 · 6.2절(저널을 두 번 sync) · 6.3절(cache spill) · 7.5절(sync 하나를 줄이는 파일 시스템) <https://www.sqlite.org/atomiccommit.html>
   - WAL-mode File Format — wal-index의 해시 표 <https://www.sqlite.org/walformat.html>
   - Database File Format — WAL 파일의 머리 32바이트 · 프레임 머리 24바이트 <https://www.sqlite.org/fileformat2.html>
   - Transaction — 2.1절(읽기 · 쓰기 트랜잭션과 올리기) · 2.2절(`DEFERRED` · `IMMEDIATE` · `EXCLUSIVE`) <https://www.sqlite.org/lang_transaction.html>
@@ -431,6 +435,6 @@ PRAGMA integrity_check;              -- ok 가 아니면 파일이 깨졌다
   - 읽기 트랜잭션을 연 채 · 열지 않은 채 6,000건을 커밋하며 `-wal`의 크기와 `wal_checkpoint`의 반환값
   - 모드와 `synchronous`의 조합 여섯에서 1,000행을 넣으며 `strace -f -e trace=fsync,fdatasync`로 센 호출 수와 걸린 시간
   - 스레드 8개 × 500번의 "읽고 1 줄여 쓰기"를 `BEGIN`과 `BEGIN IMMEDIATE`로(여섯 번씩), 같은 것을 프로세스 8개로(세 번씩), 쓰기가 0.5초 걸리는 동안의 `BEGIN IMMEDIATE`를 `busy_timeout` 0초와 3초로
-  - 연결을 연 채 DB 파일만 복사 · `-wal`까지 복사 · `VACUUM INTO` · `Connection.backup`의 행 수와 `integrity_check`
+  - 연결을 연 채 DB 파일만 복사 · `-wal`까지 복사 · `VACUUM INTO` · `Connection.backup`의 행 수와 `integrity_check`, 체크포인트가 반쯤 끝난 DB 파일만 복사한 것의 `integrity_check`
   - 5절과 6절의 두 표는 여러 번 돌린 출력에서 값을 옮겨 적은 것이다
   - 돌리지 않은 것: 전원 장애와 OS 크래시(`synchronous` 값에 따른 유실은 문서의 설명이다) · 네트워크 파일 시스템 위의 SQLite · 잠금 상태를 보인 두 실험의 연결 셋은 한 프로세스 안의 것이다(프로세스를 나눠 돌린 것은 재고 실험뿐) · DuckDB · 3.45.1보다 새 판의 동작

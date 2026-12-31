@@ -19,7 +19,7 @@
 | 36 | `data-models-document-graph` | 관계 vs 문서 vs 그래프, 스키마 온 리드 | 권장 | 초안(Claude) | [36-data-models-document-graph](36-data-models-document-graph/) |
 | 59 | `conceptual-modeling-and-er-to-schema` | 개념 모델링과 ER에서 스키마로: 개체·속성·관계, 카디널리티(최대)와 참여(최소), 1:1·1:n·n:m을 테이블로 옮기는 규칙(관계의 키가 자리를 정한다), 연결 테이블의 복합 키, 약한 개체와 식별 관계, 삼항 관계, 선언으로 지켜지지 않는 최소 1 — 읽는 자리: 02 뒤, 03 앞 | 필수 | 초안(Claude) | [59-conceptual-modeling-and-er-to-schema](59-conceptual-modeling-and-er-to-schema/) |
 | 60 | `stored-procedures-and-triggers` | 저장 프로시저와 트리거: 함수와 프로시저의 차이(`CALL`·중간 `COMMIT`의 조건), 왕복 수와 지연, 트리거의 시점(`BEFORE`·`AFTER`)과 수준(행·문장)·반환값·이름 차례, 문장과 같은 트랜잭션·실행하는 역할, `WHEN`과 전이 테이블, 트리거가 실행되지 않는 길(`TRUNCATE`·복제 적용·`DISABLE`), 몸 안의 의존과 늦게 드러나는 오류, 로직을 둘 자리 고르기(제약 → 문장 하나 → 트리거 → 프로시저 → 앱) — 읽는 자리: 05 뒤 | 권장 | 초안(Claude) | [60-stored-procedures-and-triggers](60-stored-procedures-and-triggers/) |
-| 63 | `embedded-databases` | 임베디드 DB: 프로세스 안에서 도는 엔진(서버가 없어 얻는 것과 잃는 것 · 두 뜻의 서버리스), 롤백 저널 모드의 파일 잠금 다섯 상태(SHARED · RESERVED · PENDING · EXCLUSIVE)와 커밋의 순간, WAL 모드(변경을 덧붙임 · end mark와 스냅샷 · 공유 메모리의 wal-index · 같은 기계), 체크포인트와 오래된 읽기, `synchronous`와 굳히기 횟수, 쓰는 쪽 하나(`busy_timeout` · `BEGIN IMMEDIATE` · `SQLITE_BUSY_SNAPSHOT`), 언제 충분한가의 세 물음 — 읽는 자리: 36 뒤 | 권장 | 초안(Claude) | [63-embedded-databases](63-embedded-databases/) |
+| 63 | `embedded-databases` | 임베디드 DB: 프로세스 안에서 도는 엔진(서버가 없어 얻는 것과 잃는 것 · 두 뜻의 서버리스), 롤백 저널 모드의 파일 잠금 다섯 상태(SHARED · RESERVED · PENDING · EXCLUSIVE)와 커밋의 순간, WAL 모드(변경을 덧붙임 · end mark와 스냅샷 · 공유 메모리의 wal-index · 같은 기계), 체크포인트와 오래된 읽기, `synchronous`와 sync 횟수, 쓰는 쪽 하나(`busy_timeout` · `BEGIN IMMEDIATE` · `SQLITE_BUSY_SNAPSHOT`), 언제 충분한가의 세 물음 — 읽는 자리: 36 뒤 | 권장 | 초안(Claude) | [63-embedded-databases](63-embedded-databases/) |
 
 ## 9.2 스토리지
 
