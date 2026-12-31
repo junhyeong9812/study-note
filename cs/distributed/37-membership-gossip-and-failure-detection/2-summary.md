@@ -10,7 +10,7 @@
 쉬운 예: 동아리 회원 300명이 "지금 활동 중인 사람" 명단을 각자 수첩에 적어 둔다.
 - 총무 한 명에게 모두가 매일 출석 문자를 보내면 총무가 바쁘고, 총무가 아프면 명단이 멈춘다.
 - 모두가 모두에게 매일 문자를 보내면 하루 문자가 300 × 299통이다(예시).
-- 각자 하루에 한 명에게만 안부를 묻고, 그때 "누구는 요즘 안 보이더라"는 소식을 함께 전하면 문자는 하루 수백 통이고 소식은 며칠 안에 다 돈다. 대신 수첩마다 내용이 잠깐씩 다르다.
+- 각자 하루에 한 명에게만 안부를 묻고, 그때 "누구는 요즘 안 보이더라"는 소식을 함께 전하면 문자는 하루 수백 통이고 소식은 한두 주면 다 돈다(아래 4절 · 7절 실험에서 비슷한 크기의 무리가 6 ~ 18라운드였다). 대신 수첩마다 내용이 잠깐씩 다르다.
 
 똑같은 구조다. 누가 누구를 확인하는가(감지), 확인한 결과를 어떻게 나머지에게 알리는가(전파), 수첩끼리 내용이 달라도 되는가(일치의 정도) — 세 가지를 정해야 한다.
 
@@ -57,7 +57,7 @@
 
 - 모두에게 보내면 주기당 메시지가 n(n−1)통이다. 100대면 9,900통, 1,000대면 999,000통이다(직접 계산). SWIM 논문은 이 방식의 네트워크 부하가 무리 크기의 제곱으로 는다고 적는다.
 - 중앙 서버 한 대로 모으면 그 서버에 부하가 몰린다. 링을 따라 옆 노드만 확인하면 여러 대가 함께 죽었을 때 감지 시간을 예측할 수 없다(SWIM 1절).
-- 원인은 감지와 전파를 한데 묶은 데 있다. 고장은 드문데, "아무 일 없다"는 소식을 매 주기 모두에게 보내고 있다. 둘을 떼면 고장이 생겼을 때만 전파하면 된다(SWIM 1절).
+- 원인은 감지와 전파를 한데 묶은 데 있다. 고장은 드문데, "아무 일 없다"는 소식을 매 주기 모두에게 보내고 있다. 둘을 떼면 멤버십이 바뀌었을 때(가입·떠남·고장)만 전파하면 된다(SWIM 1절).
 
 Redis Cluster는 이 비용을 문서에 그대로 적어 둔다. 노드는 평소 초마다 무작위 몇 대에만 ping을 보내지만, `NODE_TIMEOUT`의 절반 동안 소식이 없던 노드에는 따로 ping을 보낸다. 100대에 `NODE_TIMEOUT` 60초면 노드 하나가 30초마다 99통, 클러스터 전체로 초당 330통이다(Redis Cluster 명세 "Heartbeat and gossip messages").
 
@@ -74,7 +74,7 @@ Xerox의 Clearinghouse 팀은 복제 데이터베이스의 갱신을 퍼뜨리�
 | rumor mongering | 새 갱신을 받은 곳이 한동안 무작위 상대에게 그 갱신만 넘긴다 | 싸서 자주 돌 수 있지만, 모든 곳에 닿지 못할 확률이 조금 남는다 |
 
 - anti-entropy에는 미는 쪽(push), 당기는 쪽(pull), 둘 다(push-pull)가 있다. 한 곳에서 시작한 갱신이 모두에게 닿는 데 걸리는 기대 주기 수는 무리 크기의 로그에 비례하고, push의 경우 큰 n에서 log₂(n) + ln(n) + O(1)이다(Demers 외 1.3절).
-- 실제 시스템은 싼 방법을 주로 쓰고 확실한 방법을 뒤에 받쳐 둔다. 정족수 저장소의 anti-entropy는 [09번](../09-quorums/2-summary.md)에서 다뤘다.
+- 논문은 rumor mongering을 anti-entropy로 받쳐야 모든 곳에 닿는 것이 보장된다고 적는다(Demers 외 3절). 싼 방법으로 퍼뜨리고 확실한 방법으로 빠진 곳을 메우는 짜임이다. 정족수 저장소의 anti-entropy는 [09번](../09-quorums/2-summary.md)에서 다뤘다.
 
 가십으로 하트비트를 나르는 감지기가 먼저 나왔다(van Renesse 외 1998).
 
@@ -129,7 +129,7 @@ SWIM(Scalable Weakly-consistent Infection-style Process Group Membership, Das �
 
 - *probe*: 상대가 살아 있는지 알아보려고 보내는 확인 메시지. 여기서는 ping이다.
 - *간접 probe*: 내가 못 닿은 상대를 다른 멤버가 대신 찔러 보는 것. Mi와 Mj 사이의 길만 막힌 경우를 걸러 낸다(SWIM 3.1절).
-- 멤버 하나가 주기마다 보내는 것은 ping 하나와 (받은 ping에 대한) ack뿐이다. 자기가 대상으로 뽑히는 것도 기대값으로 주기에 한 번이다. 메시지 크기도 무리 크기와 무관하다. 그래서 멤버당 부하가 무리 크기에 따라 변하지 않는다(SWIM 3.1절). 논문의 실험에서 55대까지 멤버당 주기당 메시지는 평균 2.0 근처였다(SWIM 5.1절).
+- ping이 제때 답을 받는 동안 멤버 하나가 주기마다 보내는 것은 ping 하나와 (받은 ping에 대한) ack뿐이다. 자기가 대상으로 뽑히는 것도 기대값으로 주기에 한 번이다. 메시지 크기도 무리 크기와 무관하다. 그래서 멤버당 부하가 무리 크기에 따라 변하지 않는다(SWIM 3.1절). 논문의 실험에서 55대까지 멤버당 주기당 메시지는 평균 2.0 근처였다(SWIM 5.1절).
 - 어떤 멤버가 죽은 뒤 **누군가 처음** 알아챌 때까지의 기대 시간도 무리 크기와 무관하다. 멤버가 늘면 뽑는 쪽도 같이 늘어서, 한 멤버가 한 주기에 누군가의 대상으로 뽑힐 확률은 n이 커져도 1 − e^(−q_f)로 수렴한다(q_f는 살아 있는 비율). 그래서 기대 시간은 T′ · 1/(1 − e^(−q_f)) 이하이고(SWIM 3.1절), 거의 다 살아 있으면 e/(e−1) ≈ 1.58주기다(SWIM 그림 3(a)의 해석선).
 - 주기 T′는 왕복 시간 추정의 세 배 이상이어야 한다(SWIM 3.1절). ack를 기다리는 타임아웃은 왕복 시간의 평균이나 99퍼센타일 같은 추정으로 정한다.
 
@@ -160,7 +160,8 @@ SWIM(Scalable Weakly-consistent Infection-style Process Group Membership, Das �
 | Suspect, inc = i | Suspect inc = j (i > j) · Alive inc = j (i ≥ j) |
 | Confirm | 어떤 inc의 Alive · Suspect든 |
 
-- 같은 번호에서는 Suspect가 Alive를 덮는다. 그래서 다른 멤버가 "내가 보니 살아 있더라"고 해도 의심이 풀리지 않고, 당사자가 번호를 올려야 풀린다. 당사자가 살아서 소식을 듣고 있다는 증거가 필요하다는 뜻이다.
+- 같은 번호에서는 Suspect가 Alive를 덮는다. 그래서 다른 멤버가 "내가 보니 살아 있더라"고 해도 의심이 풀리지 않고, 당사자가 번호를 올려야 풀린다. 번호가 같으면 그 Alive가 의심보다 먼저 나온 옛 소식인지 뒤에 나온 새 소식인지 받는 쪽이 가릴 수 없다. 번호는 당사자가 의심 소식을 들은 뒤에만 오르므로, 번호가 오른 Alive는 그 의심보다 뒤에 나온 소식이다.
+- SWIM 4.2절의 앞쪽에는 의심받는 멤버에게 ping이 닿은 다른 멤버도 Alive를 퍼뜨려 의심을 푼다는 설명이 있다. 그러나 그 멤버는 번호를 올릴 수 없어서 위 표대로면 그 Alive는 의심을 덮지 못한다. Lifeguard 논문도 실제로는 당사자가 Alive를 내야 반박이 된다고 적는다(Lifeguard 논문 III절). 이 글은 표를 따른다.
 - 의심 시간은 맞바꿈이다. 길면 반박이 닿을 시간이 생겨 오탐이 줄고, 진짜 고장을 확정하는 시간이 그만큼 늦어진다. 오탐을 줄일 뿐 없애지는 못한다(SWIM 4.2절).
 
 ### 7. 실험: 간접 probe · 의심 시간과 거짓 확정
@@ -203,7 +204,7 @@ SWIM(Scalable Weakly-consistent Infection-style Process Group Membership, Das �
 - 직접 probe만 쓰면 유실 1%에서도 100대가 모두 서로를 지웠다. ping과 ack 둘 중 하나만 잃어도 실패라서 probe 한 번의 실패 확률이 약 2%이고(1 − 0.99², 직접 계산), 600주기 동안 누구나 한 번은 걸린다.
 - 간접 probe를 더하면 유실 1%에서 거짓 확정이 0이 됐다. 유실 5%에서는 36대가 지워졌다. 간접 경로는 메시지 넷이 모두 닿아야 해서, 유실이 커지면 세 경로가 함께 실패하는 일이 생긴다.
 - 의심 3주기는 의심이 없는 것과 차이가 없었다(42대). 살아 있는 노드에 대한 의심 시계가 만료된 442번 가운데 434번은, 당사자가 이미 번호를 올렸는데 그 Alive가 의심한 노드에 닿기 전에 시계가 끝난 경우였다. 의심 시간은 소식이 당사자에게 갔다가 반박이 돌아오는 시간보다 길어야 한다.
-- 의심 9주기부터는 유실 5%에서 거짓 확정이 0이다. 유실 10%에서는 18주기로도 98대가 지워졌다. 의심이 주기마다 새로 생기는데 소식을 얹을 자리와 횟수는 정해져 있어서, 반박이 제때 닿지 못한 것이 대부분이다(만료 215번 대 19번). 이 조건의 결과이고, 값을 바꾸면 달라진다.
+- 의심 9주기부터는 유실 5%에서 거짓 확정이 0이다. 0이 보장되는 것은 아니다. 시드를 넷 더 바꿔 돌리면 의심 9주기에서 0 · 0 · 1 · 1대였다(간접 probe만은 25 ~ 43대, 의심 3주기는 24 ~ 40대). 유실 10%에서는 18주기로도 98대가 지워졌다. 의심이 주기마다 새로 생기는데 소식을 얹을 자리와 횟수는 정해져 있어서, 반박이 제때 닿지 못한 것이 대부분이다(만료 215번 대 19번). 이 조건의 결과이고, 값을 바꾸면 달라진다.
 - 메시지는 어느 줄에서도 노드당 주기당 4통 아래였다. 모두에게 하트비트를 보내면 99통이다.
 
 다음은 한 대를 실제로 죽이고 감지와 전파에 걸린 시간을 쟀다.
@@ -228,7 +229,7 @@ SWIM(Scalable Weakly-consistent Infection-style Process Group Membership, Das �
 고정된 값은 두 방향으로 틀린다. 평소 지연이 들쭉날쭉한 상대에게는 너무 짧고, 조용한 망에서는 쓸데없이 길다. 두 가지 적응이 쓰인다.
 
 - **상대의 분포에 맞춘다**: φ accrual 감지기는 하트비트 도착 간격의 분포로 의심 정도를 연속값으로 낸다. 정의와 고정 타임아웃과의 비교 실험은 [02번](../02-system-and-failure-models/2-summary.md)에 있다. Cassandra는 이 값이 `phi_convict_threshold`(주석의 기본값 8)를 넘으면 그 노드를 DOWN으로 본다(`conf/cassandra.yaml`).
-- **나 자신의 상태에 맞춘다**: SWIM은 probe를 보내는 쪽이 멀쩡하다고 가정한다. 보내는 쪽이 CPU나 네트워크에 쫓겨 ack를 늦게 처리하면, 멀쩡한 상대를 의심하게 된다. 의심 단계가 있어도 반박을 제때 처리하지 못하면 소용이 없다(Lifeguard 논문 IV절).
+- **나 자신의 상태에 맞춘다**: SWIM은 probe를 보내는 쪽이 패킷을 제때 처리할 만큼 멀쩡하다고 가정한다(Serf 문서 "Lifeguard Enhancements"). 보내는 쪽이 CPU나 네트워크에 쫓겨 ack를 늦게 처리하면, 멀쩡한 상대를 의심하게 된다. 의심 단계가 있어도 반박을 제때 처리하지 못하면 소용이 없다(Lifeguard 논문 IV절).
 
 HashiCorp의 Lifeguard(Dadgar 외 2018)는 SWIM에 세 가지를 더했다. memberlist 라이브러리에 들어 있고, 그 위의 Consul · Nomad가 쓴다(Lifeguard 논문 I절). Serf는 0.8에서 넣었다(Serf 문서 "Lifeguard Enhancements").
 
@@ -238,7 +239,7 @@ HashiCorp의 Lifeguard(Dadgar 외 2018)는 SWIM에 세 가지를 더했다. memb
 | Local Health Aware Suspicion | 의심 시간을 긴 값(Max)에서 시작해, 다른 멤버들의 독립된 의심이 들어올수록 짧은 값(Min)으로 줄인다 |
 | Buddy System | 의심받는 당사자에게 가는 메시지에 그 의심 소식을 먼저 얹는다. 반박이 빨리 시작된다 |
 
-- *nack*: ping-req를 받은 멤버가 대상에게서 ack를 못 받았을 때 요청한 쪽에 돌려주는 "나는 받았고 대신 찔러 봤다"는 답. nack도 오지 않으면 문제는 대상이 아니라 내 쪽일 가능성이 크다. 타임아웃의 80% 시점까지 ack를 못 받으면 보낸다(Lifeguard 논문 IV절 각주 5).
+- *nack*: ping-req를 받은 멤버가 대상에게서 ack를 못 받았을 때 요청한 쪽에 돌려주는 "나는 받았고 대신 찔러 봤다"는 답. 대상이 죽었어도 nack는 와야 하므로, nack까지 오지 않으면 내 쪽이 느린 것일 수 있다. 타임아웃의 80% 시점까지 ack를 못 받으면 보낸다(Lifeguard 논문 IV절 각주 5).
 - 논문의 측정에서 Lifeguard를 모두 켜면 멀쩡한 노드에서 생긴 오탐이 SWIM의 2% 아래로 줄었다(50배 넘게). 중앙값 감지 시간은 그대로였다(Lifeguard 논문 V-F절, α = 5 · β = 6일 때).
 
 ### 9. 약한 멤버십과 강한 멤버십
@@ -259,7 +260,7 @@ HashiCorp의 Lifeguard(Dadgar 외 2018)는 SWIM에 세 가지를 더했다. memb
 
 ## 쓰이는 자료구조·알고리즘
 
-- **전염 모델** — 감염자 수 x가 dx/dt = β·x·(n − x)를 따른다고 보면 x = n / (1 + (n−1)·e^(−βnt))로, 앞에서는 지수로 늘고 끝에서 느려진다(SWIM 4.1절이 Bailey 1975를 인용). 실험 A의 log₂(n) + ln(n)이 이 모양이다.
+- **전염 모델** — 감염자 수 x가 dx/dt = β·x·(n − x)를 따른다고 보면 x = n / (1 + (n−1)·e^(−βnt))로, 앞에서는 지수로 늘고 끝에서 느려진다(SWIM 4.1절이 Bailey 1975를 인용). 실험 A의 전파도 앞에서 빠르고 끝에서 느려지는 같은 꼴이다.
 - **incarnation 번호 = 멤버마다의 논리 시계** — 당사자만 올리는 단조 증가 번호로 옛 소식과 새 소식을 가린다. Cassandra의 (generation, version)도 같은 구실이다. [05-logical-clocks](../05-logical-clocks/2-summary.md)
 - **max 병합** — 가십 하트비트는 멤버마다 더 큰 카운터를 고른다. 순서를 바꿔 합쳐도 결과가 같은 병합이다. [24-conflict-resolution-and-crdt](../24-conflict-resolution-and-crdt/2-summary.md)
 - **섞은 목록의 라운드로빈** — probe 대상을 차례로 돌아 최악 감지 시간에 상한을 둔다(SWIM 4.3절).
@@ -292,11 +293,11 @@ memberlist v0.7.0의 기본값이다(`config.go`의 `DefaultLANConfig` · `Defau
 | `RetransmitMult` | 4 | 4 | 소식을 얹는 횟수의 배수 |
 | `GossipInterval` / `GossipNodes` | 200ms / 3 | 500ms / 4 | probe에 얹지 못한 소식을 따로 보내는 주기와 상대 수 |
 | `PushPullInterval` | 30초 | 60초 | TCP로 전체 상태를 맞추는 주기(anti-entropy) |
-| `AwarenessMaxMultiplier` | 8 | 8 | 자기 건강 점수의 상한(S) |
+| `AwarenessMaxMultiplier` | 8 | 8 | 자기 건강 점수가 probe 간격 · 타임아웃을 늘리는 배수의 상한. 코드에서 점수는 0 ~ 7이고 배수는 점수 + 1이다(`awareness.go`) |
 
 - 의심 시간의 하한은 `SuspicionMult × max(1, log10(n)) × ProbeInterval`이고 상한은 그 `SuspicionMaxTimeoutMult`배다(`util.go`의 `suspicionTimeout`, `state.go`).
 - 100대 LAN이면 하한 4 × 2 × 1초 = 8초, 상한 48초다(직접 계산). 죽은 노드가 목록에서 빠지기까지는 "probe에 뽑힐 때까지 + 의심 시간 + 전파"이므로 어림으로 10초 안팎에서 수십 초다.
-- 같은 식으로 10,000대는 하한 16초 · 상한 96초다(직접 계산). `config.go`의 주석은 10,000대에서 상한이 120초라고 적는데, 주석의 식은 `log(N+1)`이고 코드는 올림 없는 `log10(n)`이라 값이 다르다. 여기서는 코드를 기준으로 삼았다.
+- 같은 식으로 10,000대는 하한 16초 · 상한 96초다(직접 계산). `config.go`의 주석은 10,000대에서 상한이 120초라고 적어 코드와 다르다. log10(10,001)을 5로 올림하면 4 × 5 × 6 = 120초가 되지만(직접 계산), 지금 코드는 올림하지 않는다. 여기서는 코드를 기준으로 삼았다.
 - SWIM과 다른 점 셋: 주기적인 전체 상태 맞춤(TCP), probe와 따로 도는 가십 층, 죽은 노드의 상태를 한동안 보관(Serf 문서 "SWIM Modifications").
 
 Redis Cluster는 값 하나로 정한다. `cluster-node-timeout`의 기본값은 15000ms이고(`redis.conf` 8.12.2), 노드가 그 시간 동안 닿지 않으면 `PFAIL`이 된다. 문서는 이 값이 망의 왕복 시간보다 충분히 커야 한다고 적는다.
@@ -337,7 +338,7 @@ redis-cli cluster nodes
 
 ### 2. 잘못된 소식 하나가 전체로 퍼진다
 
-- **현상**: 서버 대부분이 가십에 시간을 다 쓰고 요청을 처리하지 못한다.
+- **현상**: 많은 서버가 가십에 시간을 거의 다 쓰고 요청을 처리하지 못한다.
 - **보이는 형태**: 전 지역에서 오류율이 급등한다. 부하를 줄여도 회복되지 않는다.
 - **원인**: 2008년 7월 20일 Amazon S3 장애다. 한 비트가 뒤집힌 메시지 몇 개가 여전히 읽을 수는 있지만 내용이 틀린 상태로 들어왔다. 객체 데이터에는 MD5 체크섬을 쓰고 있었지만 이 내부 상태 정보에는 같은 보호가 없어서, 걸러지지 않은 채 가십으로 전체에 퍼졌다. 복구하려고 서버 사이 통신을 모두 끊고 상태를 지운 뒤 다시 켰다(AWS "Amazon S3 Availability Event: July 20, 2008").
 - **대처**: AWS가 적은 조치는 넷이다. 전체 상태 복구 시간 단축, 고장 난 서버에 대한 가십의 양 줄이기, 가십 비율과 실패의 모니터링 · 경보, 상태 메시지에 체크섬. 가십은 좋은 소식과 틀린 소식을 같은 속도로 퍼뜨리므로 받는 쪽에서 검증한다.
@@ -354,7 +355,7 @@ redis-cli cluster nodes
 - **현상**: 네트워크가 회복됐는데 양쪽이 서로를 failed로 본다.
 - **보이는 형태**: 어느 노드에서 보느냐에 따라 멤버 수가 다르다.
 - **원인**: 분할 동안 양쪽이 상대편을 모두 고장으로 확정했다. 고장으로 확정한 노드에는 probe도 가십도 보내지 않으면 다시 만날 길이 없다.
-- **대처**: 죽었다고 본 노드에도 다시 연락하는 길을 둔다. memberlist는 죽은 지 `GossipToTheDeadTime`(LAN 30초) 안의 노드에는 가십을 계속 보낸다. Serf는 failed 노드에 `reconnect_interval`(기본 30초)마다 다시 붙기를 시도하고 `reconnect_timeout`(기본 24시간)이 지나면 지운다(Serf 설정 문서). Cassandra는 주기마다 씨앗 노드와 가십해 갈라진 무리가 다시 만나게 한다(`Gossiper.java` 주석).
+- **대처**: 죽었다고 본 노드에도 다시 연락하는 길을 둔다. memberlist는 죽은 지 `GossipToTheDeadTime`(LAN 30초) 안의 노드에는 가십을 계속 보낸다. Serf는 failed 노드에 `reconnect_interval`(기본 30초)마다 다시 붙기를 시도하고 `reconnect_timeout`(기본 24시간)이 지나면 지운다(Serf 설정 문서). Cassandra는 그 주기의 가십이 씨앗 노드에 닿지 않았으면 일정한 확률로 씨앗 노드에도 가십해 갈라진 무리가 다시 만나게 한다(`Gossiper.java`의 `maybeGossipToSeed`).
 
 ### 5. 약한 멤버십으로 주인을 정해 주인이 둘이 된다
 
@@ -368,12 +369,12 @@ redis-cli cluster nodes
 - **현상**: 패킷 유실이 늘자 멤버 수가 계속 준다.
 - **보이는 형태**: 목록이 노드마다 다르고 점점 작아진다. 빠진 노드의 프로세스는 살아 있다.
 - **원인**: 의심 소식이 당사자에게 닿고 반박이 돌아오는 데 걸리는 시간보다 의심 시간이 짧다. 실험 B에서 유실 5% · 의심 3주기일 때 의심 시계 만료 442번 중 434번이 이 경우였다.
-- **대처**: 의심 시간을 전파 시간(log n에 비례)에 맞춰 늘린다. memberlist의 식이 log10(n)을 곱하는 까닭이다. 가십 주기를 probe 주기보다 짧게 둬 전파를 빠르게 한다. 유실 자체를 고친다 — 실험 B의 유실 10%에서는 어떤 값으로도 버티지 못했다.
+- **대처**: 의심 시간을 전파 시간(log n에 비례)에 맞춰 늘린다. memberlist의 식이 log10(n)을 곱하는 까닭이다. 가십 주기를 probe 주기보다 짧게 둬 전파를 빠르게 한다. 유실 자체를 고친다 — 실험 B의 유실 10%에서는 의심 18주기로도 98대가 지워졌다. 더 늘려 돌리면 120주기에서 20대, 300주기에서 2대로 줄지만, 진짜 고장의 확정도 그만큼 늦어진다.
 
 ## 핵심 문장
 
-- 멤버십 프로토콜은 감지와 전파 두 일을 한다. 둘을 한 메시지(모두에게 하트비트)로 하면 부하가 n²으로 늘고, 떼면 고장이 났을 때만 전파하면 된다.
-- 가십은 소식을 무작위 상대에게 넘겨 log n 라운드에 모두에게 닿게 한다. 노드당 부하는 무리 크기와 무관하고, 대가는 노드마다 목록이 잠깐 다르다는 것이다.
+- 멤버십 프로토콜은 감지와 전파 두 일을 한다. 둘을 한 메시지(모두에게 하트비트)로 하면 부하가 n²으로 늘고, 떼면 멤버십이 바뀌었을 때만 전파하면 된다.
+- 가십은 소식을 무작위 상대에게 넘겨 log n 라운드에 모두에게 닿게 한다. 주기마다 고르는 상대 수와 메시지 크기를 묶어 두면 노드당 부하는 무리 크기와 무관하고, 대가는 노드마다 목록이 잠깐 다르다는 것이다.
 - SWIM은 하트비트를 기다리지 않고 probe로 묻는다. 직접 실패하면 다른 멤버 k명에게 대신 묻게 해서, 내 쪽 길만 막힌 경우를 걸러 낸다.
 - 의심 단계와 incarnation 번호는 틀린 판정을 당사자가 되돌릴 시간을 준다. 의심 시간은 오탐과 확정 지연의 맞바꿈이고, 전파 시간보다 짧으면 쓸모가 없다.
 - 감지기는 상대뿐 아니라 자기 자신도 의심해야 한다. 바쁜 노드가 낸 판정이 오탐의 큰 몫이다.
@@ -394,9 +395,9 @@ redis-cli cluster nodes
   - Das, Gupta, Motivala, "SWIM: Scalable Weakly-consistent Infection-style Process Group Membership Protocol", 2002(받은 PDF의 작성 연도. 실린 학회는 확인하지 않았다) — 1절(두 기능의 분리), 2절(네 성질 · 하트비트의 부하), 3.1절(probe · 기대 감지 시간), 4.1절(감염 방식 전파 · λ log n), 4.2절(의심 · incarnation · 덮는 규칙), 4.3절(라운드로빈 · 2n−1), 5절(K = 1 · 주기 2초 · 3⌈log(N+1)⌉ · 메시지 2.0 · 유실 10% 실험) <https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf>
   - Demers 외, "Epidemic Algorithms for Replicated Database Maintenance", PODC 1987(Xerox PARC CSL-89-1로 재간행한 판을 읽었다) — direct mail · anti-entropy · rumor mongering, push의 log₂(n) + ln(n) + O(1) <https://bitsavers.org/pdf/xerox/parc/techReports/CSL-89-1_Epidemic_Algorithms_for_Replicated_Database_Maintenance.pdf>
   - van Renesse, Minsky, Hayden, "A Gossip-Style Failure Detection Service", 1998 — 하트비트 카운터 표 · T_fail · T_cleanup = 2 × T_fail · 감지 시간 O(n log n) <https://www.cs.cornell.edu/home/rvr/papers/GossipFD.pdf>
-  - Dadgar, Phillips, Currey, "Lifeguard: Local Health Awareness for More Accurate Failure Detection", arXiv:1707.00788v2, 2018 — II절(과부하 노드와 오탐), IV절(LHM · nack · 의심 시간 · Buddy System), V절(오탐 50배 넘게 감소) <https://arxiv.org/abs/1707.00788>
+  - Dadgar, Phillips, Currey, "Lifeguard: Local Health Awareness for More Accurate Failure Detection", arXiv:1707.00788v2, 2018 — II절(과부하 노드와 오탐), III절(반박은 당사자의 Alive로), IV절(LHM · nack · 의심 시간 · Buddy System), V절(오탐 50배 넘게 감소) <https://arxiv.org/abs/1707.00788>
 - 제품 문서·소스(2026-12-31에 받아 확인)
-  - hashicorp/memberlist v0.7.0(2026-09-16) — `config.go`(기본값), `util.go`(`suspicionTimeout` · `retransmitLimit`), `state.go`, README <https://github.com/hashicorp/memberlist/tree/v0.7.0>
+  - hashicorp/memberlist v0.7.0(2026-09-16) — `config.go`(기본값), `util.go`(`suspicionTimeout` · `retransmitLimit`), `state.go`, `awareness.go`, README <https://github.com/hashicorp/memberlist/tree/v0.7.0>
   - Serf 문서 "Gossip Protocol"(SWIM과 다른 점 · Lifeguard · leave intent), 설정 문서(`reconnect_interval` · `reconnect_timeout` · `tombstone_timeout`) <https://github.com/hashicorp/serf/tree/master/docs>
   - Consul 문서 "Gossip"(LAN · WAN 풀), "consul members" <https://developer.hashicorp.com/consul/docs/concept/gossip>
   - Apache Cassandra 문서 "Dynamo" 절의 "Cluster Membership and Failure Detection" <https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html> · 소스 trunk의 `gms/Gossiper.java`(`intervalInMillis = 1000` · 씨앗 가십 주석), `gms/FailureDetector.java`(`SAMPLE_SIZE = 1000`), `conf/cassandra.yaml`(`phi_convict_threshold: 8` 주석) · nodetool `gossipinfo` · `status`
@@ -404,4 +405,5 @@ redis-cli cluster nodes
   - AWS, "Amazon S3 Availability Event: July 20, 2008" — 원래 주소 `status.aws.amazon.com/s3-20080720.html`은 지금 404라서 Internet Archive의 보존본으로 읽었다 <https://web.archive.org/web/2020/http://status.aws.amazon.com/s3-20080720.html>
 - 실험 목록
   - `Membership.java`(Java 21.0.5 Temurin, 한 파일, 시드 고정, 두 번 돌려 출력이 같음을 확인): [A] push 가십의 전파 라운드 수(n = 100 ~ 100,000, 200회 평균), [B] 죽은 노드 없는 100대 · 600주기에서 유실 1 · 5 · 10%와 다섯 방식의 거짓 확정, [C] 한 대 크래시 뒤 첫 감지와 모두 확정까지의 주기(n = 50 · 200 · 800, 100회 평균)
+  - 덧붙여 돌린 것(같은 코드): [B]의 유실 5 · 10%를 시드 넷으로 더, 의심 시간을 300주기까지 늘려서
   - 돌리지 않은 것: Consul · Cassandra · Redis Cluster 실제 클러스터와 적용 3절의 진단 명령(문서에서 옮겼다)
