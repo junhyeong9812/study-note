@@ -49,7 +49,7 @@ Rust 의 `unsafe` 감사도 똑같은 구조다.
 
 ### (1) 안전한 추상화 — 내부는 배열, 바깥은 검사된 API
 
-**언언 쓰나** — 고정 크기 저장소처럼 내부 표현을 직접 다루지만, 쓰는 쪽에는 잘못 쓸 길을 주고 싶지 않을 때.
+**언제 쓰나** — 고정 크기 저장소처럼 내부 표현을 직접 다루지만, 쓰는 쪽에는 잘못 쓸 길을 주고 싶지 않을 때.
 
 ```text
 입력 코드                        무엇이 일어나나                       결과
@@ -197,7 +197,7 @@ cargo install cargo-deny / cargo deny check 라이선스 + 보안 검사
 
 - Miri 는 내 코드(와 테스트)가 실제로 UB 를 일으키는지 본다.
 - `cargo audit` 은 내가 가져다 쓰는 크레이트에 알려진 취약점이 있는지 본다.
-- `cargo deny check` 는 거기에 라이선스 검사까지 더한다.
+- `cargo deny check` 는 거기에 라이선스 검사까지 더한다 — README 가 드는 검사는 `licenses` · `bans`(특정 크레이트 금지 · 중복 버전) · `advisories`(권고 데이터베이스) · `sources`(믿는 출처) 넷이다.
 - 셋은 보는 대상이 다르므로 서로를 대신하지 않는다.
 
 > **Miri** — Rust 프로그램을 해석하며 실행해 정의되지 않은 동작을 감지하는 nightly 도구다.\
@@ -250,7 +250,7 @@ fn first(b: &Bytes) -> Option<u8> {
 원본 팁: 「모든 unsafe 블록에 `// SAFETY:` 주석을 달아 불변량을 명시한다」.
 주석이 없으면 감사하는 사람이 조건을 거꾸로 추리해야 한다.
 원본 예제에서는 `get_unchecked` 정의 위에도 `// SAFETY: caller는 …` 를 달았다.
-**원본의 주장 → 왜 의심스러운가**: 정의 쪽 조건은 「호출자가 지킬 계약」이라 `raw_utils` 처럼 `/// # Safety` 문서 절로 적는 편이 문서에 드러나고 일관된다. `// SAFETY:` 는 보통 「이 블록에서 왜 지켜졌나」를 적는 자리로 쓴다 (원본에 근거 없음 — 추론).
+**원본의 주장 → 왜 의심스러운가**: 정의 쪽 조건은 「호출자가 지킬 계약」이라 `raw_utils` 처럼 `/// # Safety` 문서 절로 적는 편이 문서에 드러나고 일관된다. `// SAFETY:` 는 보통 「이 블록에서 왜 지켜졌나」를 적는 자리로 쓴다. Clippy 의 두 린트가 이 나눔을 그대로 따른다 — `missing_safety_doc` 은 공개된 `unsafe fn` 의 문서에 `# Safety` 절이 없으면 알리고, `undocumented_unsafe_blocks` 는 `unsafe` 블록 바로 앞에 `// SAFETY:` 주석이 없으면 알린다(이쪽은 `restriction` 묶음이라 켜야 움직인다).
 
 ### 4. debug_assert! 를 안전망으로 믿는다
 원본 규칙 3 은 「debug_assert! 로 불변량 검증」이다.
@@ -262,11 +262,12 @@ fn first(b: &Bytes) -> Option<u8> {
 `get_unchecked` 의 조건은 `index < self.len` 이다.
 메모리 안전만 보면 배열 길이는 256 이고 전부 0 으로 초기화돼 있어 `len` 이상 256 미만을 읽어도 메모리가 깨지지는 않는다.
 그 구간을 읽는 것은 「아직 넣지 않은 값」을 읽는 논리 오류이고, 256 이상을 읽는 것이 UB 다.
-계약을 더 엄격하게 잡는 것은 괜찮지만, 감사할 때는 「어긴 결과가 UB 인가, 논리 오류인가」를 구분해 적는 것이 좋다 (원본에 근거 없음 — 추론).
+계약을 더 엄격하게 잡는 것은 괜찮지만, 감사할 때는 「어긴 결과가 UB 인가, 논리 오류인가」를 구분해 적는 것이 좋다.
+돌려 보면 차이가 보인다 — 하나만 넣은 버퍼에 `get_unchecked(5)` 를 부르면 디버그 빌드는 `debug_assert!` 가 「인덱스 범위 초과: 5 >= 1」로 패닉하고, `rustc -O` 로 지은 것은 패닉 없이 0 을 읽는다(rustc 1.92).
 
 ### 6. 타입이 이미 보장하는 조건을 계약에 다시 적는다
 원본 `copy_nonoverlapping` 의 `# Safety` 는 「src 와 dst 는 겹치지 않아야」 · 「두 포인터 모두 유효해야」를 요구한다.
-**원본의 주장 → 왜 의심스러운가**: 인자가 `&[u8]` 과 `&mut [u8]` 이므로 빌림 규칙이 이미 「둘은 유효하고 겹치지 않는다」를 보장한다. 호출자가 실제로 지켜야 할 것은 `count` 가 두 길이를 넘지 않는다는 조건 하나다. 그렇다면 길이를 검사하는 안전한 함수로 만들 수도 있다 (원본에 근거 없음 — 추론).
+**원본의 주장 → 왜 의심스러운가**: 인자가 `&[u8]` 과 `&mut [u8]` 이므로 빌림 규칙이 이미 「둘은 유효하고 겹치지 않는다」를 보장한다. 호출자가 실제로 지켜야 할 것은 `count` 가 두 길이를 넘지 않는다는 조건 하나다. 그렇다면 길이를 검사하는 안전한 함수로 만들 수도 있다(「더 들어가면」의 `copy_from_slice` 꼴).
 
 ### 7. 바운드 없는 unsafe impl Send/Sync
 `unsafe impl<T> Send for SafeWrapper<T> {}` 는 원본이 「이렇게 하면 안 됨」으로 표시한 꼴이다.
@@ -288,6 +289,8 @@ Miri 는 의존성의 알려진 취약점 목록을 보지 않고, `cargo audit`
 | 내부 가변성 | `Cell`, `RefCell`, `Mutex` |
 | 원시 포인터 | 참조, `Box`, `Rc`, `Arc` |
 | `transmute` | `From`/`Into`, `as` 캐스트 |
+
+표의 `OnceCell` 은 조심해서 읽는다. 표준 라이브러리의 `std::cell::OnceCell` 은 `Sync` 가 아니라 `static` 에 둘 수 없다(E0277 — rustc 1.92 로 확인). 전역 상태에는 스레드 안전한 `std::sync::OnceLock`(Rust 1.70)이나 `LazyLock`(1.80)을 쓴다. 원본이 어느 `OnceCell` 을 가리키는지는 적혀 있지 않다.
 
 ## 구현 세부사항 대 언어 보장
 
@@ -352,10 +355,10 @@ Miri 는 의존성의 알려진 취약점 목록을 보지 않고, `cargo audit`
 
 ## 더 들어가면
 
-- Rust 2024 에디션에서는 `unsafe fn` 몸통 안에서도 unsafe 연산을 `unsafe { }` 블록으로 감싸라는 경고(`unsafe_op_in_unsafe_fn`)가 기본으로 켜진다고 알려져 있다. 이전 에디션에서는 몸통 전체가 암묵적으로 unsafe 였다 (확인 필요).
-- Miri 는 실제로 실행된 경로만 검사한다. 테스트가 지나가지 않은 분기의 UB 는 잡지 못한다 (확인 필요).
-- `cargo audit` 이 참고하는 취약점 목록은 RustSec 권고 데이터베이스로 알려져 있다 (확인 필요).
-- `LazyLock` 은 비교적 최근 안정화된 표준 타입이라 오래된 툴체인에는 없을 수 있다 (확인 필요).
-- 예제에서 `raw_utils` 함수와 `SafeWrapper` 는 쓰이지 않으므로 컴파일할 때 `dead_code` 경고가 날 수 있다 (확인 필요).
-- 원본 `copy_nonoverlapping` 은 `dst[..count].copy_from_slice(&src[..count])` 같은 안전한 코드로 바꿀 수 있어 보인다. 이 경우 길이가 맞지 않으면 패닉이 난다 (확인 필요).
-- 표준 라이브러리 문서에서 많은 `_unchecked` 함수가 짝이 되는 검사 버전과 나란히 있는 것도 같은 설계 철학으로 볼 수 있다 (확인 필요).
+- Rust 2024 에디션에서는 `unsafe fn` 몸통 안에서도 unsafe 연산을 `unsafe { }` 블록으로 감싸라는 경고(`unsafe_op_in_unsafe_fn`)가 기본으로 켜진다(에디션 안내서 「The `unsafe_op_in_unsafe_fn` lint now warns by default」). 이전 에디션에서는 몸통 전체가 암묵적으로 unsafe 였다. 정답 코드를 `--edition 2024` 로 컴파일하면 `get_unchecked` · `from_utf8_unchecked` · `ptr::copy_nonoverlapping` 을 부르는 세 줄에 이 경고(E0133)가 하나씩 나오고, 2021 까지는 나오지 않는다(rustc 1.92). 「문법」 절의 `at_unchecked` 도 2024 에서는 `unsafe { *self.data.get_unchecked(i) }` 로 감싸야 경고가 없다.
+- Miri 는 실제로 실행된 경로만 검사한다. 테스트가 지나가지 않은 분기의 UB 는 잡지 못한다 — Miri 의 README 는 「Miri 는 프로그램의 가능한 실행 가운데 하나를 시험하므로, 다른 실행에서만 나는 버그는 놓친다」고 적고, UB 를 못 찾았다고 코드가 건전하다는 뜻은 아니라고 적는다.
+- `cargo audit` 이 참고하는 취약점 목록은 RustSec 권고 데이터베이스(RustSec Advisory Database)다(`cargo-audit` 의 README).
+- `LazyLock` 은 Rust 1.80(2024-07-25)에서 안정화된 표준 타입이라 그보다 오래된 툴체인에는 없다. `std::cell::OnceCell` 과 `std::sync::OnceLock` 은 1.70(2023-06-01)에서 안정화됐다(릴리스 노트).
+- 예제에서 `raw_utils` 의 두 함수와 `SafeWrapper` 는 쓰이지 않으므로 컴파일할 때 `dead_code` 경고가 셋 난다(rustc 1.92 — 「function `bytes_to_str_unchecked` is never used」 꼴).
+- 원본 `copy_nonoverlapping` 은 `dst[..count].copy_from_slice(&src[..count])` 같은 안전한 코드로 바꿀 수 있다. 이 경우 `count` 가 어느 한쪽 길이를 넘으면 슬라이스를 자르는 자리에서 패닉이 난다(길이 4 인 `dst` 에 `count` 5 를 주면 `range end index 5 out of range for slice of length 4` — rustc 1.92 로 확인).
+- 표준 라이브러리의 `_unchecked` 함수는 짝이 되는 검사 버전과 나란히 있다 — 이 예제가 쓰는 `get` / `get_unchecked`, `from_utf8` / `from_utf8_unchecked` 가 그렇다. 같은 설계 철학으로 볼 수 있다.
