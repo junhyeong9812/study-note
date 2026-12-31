@@ -21,7 +21,7 @@
  money_test order_test api_test   report_test
 ```
 
-4. (예측) Go 모듈에 패키지가 넷 있다. `api` 는 `order` 를, `order` 는 `money` 를 import 하고 `report` 는 셋과 무관하다. `go test ./...` 를 한 번 돌려 넷 다 통과한 상태에서, 아래 ⓐ ⓑ ⓒ 를 하나씩 한 뒤(앞의 것은 되돌리고) 다시 `go test ./...` 를 돌린다. 경우마다 패키지 넷 가운데 어느 것이 다시 실행되고 어느 것이 지난 결과를 그대로 쓰겠는가? ⓒ 에서 `TestOutside` 는 어떻게 보고되나? 그 결과가 CI 에 뜻하는 바를 말하라.
+4. (예측) Go 모듈에 패키지가 넷 있다. `api` 는 `order` 를, `order` 는 `money` 를 import 하고 `report` 는 셋과 무관하다. `go test ./...` 를 한 번 돌려 넷 다 통과한 상태에서, 아래 ⓐ ⓑ ⓒ 를 하나씩 한 뒤 다시 `go test ./...` 를 돌린다. 다음 것으로 넘어가기 전에는 앞의 것을 되돌리고 `go test ./...` 로 넷 다 통과시켜 둔다(파일을 고친 뒤에는 늘 몇 초 쉬고 돌린다). 경우마다 패키지 넷 가운데 어느 것이 다시 실행되고 어느 것이 지난 결과를 그대로 쓰겠는가? ⓒ 에서 `TestOutside` 는 어떻게 보고되나? 그 결과가 CI 에 뜻하는 바를 말하라.
 
 ```go
 // report/report_test.go — report 패키지의 테스트 둘

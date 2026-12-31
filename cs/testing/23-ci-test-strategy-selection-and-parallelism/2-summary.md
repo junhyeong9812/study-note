@@ -90,7 +90,7 @@ SWE@G 23장의 기준은 한 줄이다. presubmit 에는 "only fast, reliable on
 | 의존 거리로 자르기(Memon 외 2017) | 바뀐 코드에서 의존 간선으로 10 넘게 떨어진 테스트는 건너뛴다 | 모의 실행에서 자원 42% 절약, 그 자료에서는 놓친 깨짐 0건 |
 | 예측 선택(Machalica 외 2019) | 지난 결과로 학습한 분류기(그래디언트 부스팅 결정 트리)가 실패 확률을 낸다 | 의존으로 고른 것의 3분의 1 미만을 돌리고 인프라 비용 절반, 개별 테스트 실패의 95% 이상 · 결함 있는 변경의 99.9% 이상을 잡음 |
 
-- 근거가 된 관측: Memon 외는 한 기간에 영향받은 테스트 550만 개 가운데 한 번이라도 실패한 것이 6만 3천 개뿐이었고, 실행 가운데 실제 깨짐(또는 고침)을 찾은 것은 1.23%였다고 적는다.
+- 근거가 된 관측: Memon 외는 한 기간에 영향받은 테스트 550만 개 가운데 한 번이라도 실패한 것이 6만 3천 개뿐이었다고 적는다. 테스트마다의 이력을 보면 91.3%는 통과만 하고 한 번도 실패하지 않았고, 불안정한 것을 걸러 낸 뒤 실제 깨짐(또는 고침)을 찾은 테스트는 1.23%였다.
 - 예측 선택은 **어림**이다. Machalica 외는 이 방법이 회귀를 잡았을 테스트를 고르지 못할 수 있다고 스스로 적는다. 그래서 몇 시간마다 main 에서 테스트 전부를 돌리는 단계를 따로 둔다(논문의 "Stabilization").
 - 불안정 테스트는 학습 자료를 망친다. 같은 논문은 불안정한 결과로 학습하면 예측이 매우 나빠진다고 적는다. 고르기도 09 의 문제 위에 서 있다.
 - 결과를 재사용하는 것도 고르기의 한 꼴이다. Bazel 의 `--cache_test_results` 는 기본값(auto)에서 테스트나 그 의존이 바뀐 경우처럼 정해진 몇 가지 때에만 다시 돌린다. 입력 해시로 결과를 찾는 원리는 [engineering-practice/07](../../engineering-practice/07-build-systems-and-reproducibility/2-summary.md)의 빌드 캐시와 같다.
@@ -108,7 +108,7 @@ import "shop/money"
 func Total(price float64, qty int) int { return money.Round(price * float64(qty)) }
 ```
 
-(실험, Go 1.27.1 linux/amd64, 2026-12-31) 단계마다 `go test ./...` 를 돌렸고 아래는 그 출력의 발췌다(1 · 3 · 5단계와 `exit` 줄을 뺐다). 단계 사이에 3초씩 쉬었다 — 고친 지 2초가 안 된 파일을 읽은 결과는 Go 가 캐시에 넣지 않는다(`cmd/go/internal/test/test.go` 의 `modTimeCutoff`).
+(실험, Go 1.27.1 linux/amd64, 2026-12-31) 단계마다 `go test ./...` 를 돌렸고 아래는 그 출력의 발췌다(1 · 3 · 5단계, 6단계를 한 번 더 돌린 것, `FAIL` 만 있는 줄, `exit` 줄을 뺐다). 단계 사이에 3초씩 쉬었다 — 고친 지 2초가 안 된 파일을 읽은 결과는 Go 가 캐시에 넣지 않는다(`cmd/go/internal/test/test.go` 의 `modTimeCutoff`).
 
 ```text
 $ go test ./...   # 2 아무것도 안 바꿈
@@ -144,7 +144,7 @@ FAIL	shop/report	0.003s
 ```
 
 - 4단계: `money` 를 고치자 그것에 의존하는 `order` · `api` 까지 다시 돌았고 `report` 는 건너뛰었다. 화살표를 거꾸로 따라간 집합 그대로다.
-- 6단계: 코드는 그대로인데 테스트가 연 모듈 안의 파일이 바뀌자 `report` 만 다시 돌았다. 테스트가 읽은 파일도 입력으로 친 것이다.
+- 6단계: 코드는 그대로인데 테스트가 연 모듈 안의 파일이 바뀌자 `report` 만 다시 돌았다. 테스트가 읽은 파일도 입력으로 친 것이다. 다만 Go 는 그 파일의 내용이 아니라 크기와 고친 시각을 견준다(같은 `test.go` 의 `hashOpen`). 내용은 그대로 두고 `touch` 만 해도 `report` 는 다시 돌았다. 그래서 CI 가 저장소를 새로 받아 파일의 시각이 달라지면 이런 테스트는 캐시에 맞지 않을 수 있다(해석).
 - 7단계: 모듈 밖의 파일이 바뀌었는데 `report` 는 `(cached)` 로 통과했다. 캐시를 끄고(`-count=1`) 돌리면 실패한다. **도구가 입력으로 알지 못하는 것이 바뀌면, 고르기는 실패할 테스트를 건너뛰고 초록을 낸다.**
 - `money.go` 의 주석만 고친 단계(3)에서는 넷 다 `(cached)` 였다. 주석이 컴파일 결과를 바꾸지 않아 같은 테스트 바이너리로 본 것으로 읽힌다(해석).
 
@@ -235,7 +235,7 @@ FAIL	shop/report	0.003s
 - 개수로 나누면 가장 느린 샤드가 하한의 1.5배(240.6초)였고, 소요 시간으로 나누면 하한에 붙었다.
 - "낡은 소요 시간"은 지금 가장 긴 다섯 개가 느려지기 전의 값(8분의 1)으로 적혀 있는 경우다. 기록이 실제와 달라지면 시간으로 나눠도 다시 한쪽으로 쏠린다.
 - 샤드 16개부터 기다리는 시간이 176초에서 멈춘다. 176 = 준비 90 + 가장 긴 테스트 86 이다. 그 뒤로 늘리는 샤드는 기계 시간만 쓴다(32개면 한 줄의 3배).
-- 준비 시간은 샤드 수만큼 곱해진다. 샤드를 늘리기 전에 준비 시간과 가장 긴 테스트를 먼저 줄이는 쪽이 값이 싸다.
+- 준비 시간은 샤드 수만큼 곱해진다. 기다리는 시간이 하한(준비 + 가장 긴 테스트)에 가까워졌으면 샤드를 늘릴 것이 아니라 그 둘을 줄여야 한다.
 
 ### 5. 묶어서 돌리기와 범인 찾기
 
@@ -266,7 +266,7 @@ post-submit 에서도 변경마다 따로 돌릴 수 없으면 여러 변경을 
 
 - 실패율 1.5%인 테스트 하나로도 서른 번에 한 번은 엉뚱한 변경을 지목한다. 탐색의 걸음마다 틀릴 기회가 있어서다.
 - 실패를 다시 확인하면 잘못 지목하는 일은 줄지만 실행이 두 배로 든다. 묶어서 아낀 실행을 불안정 테스트가 도로 가져간다.
-- 자동 롤백은 지목이 맞을 때만 이득이다. SWE@G 가 "확신이 높을 때"라는 조건을 붙인 까닭이 여기에 있다.
+- 자동 롤백은 지목이 맞을 때만 이득이다. SWE@G 23장도 불안정 테스트가 흔해 실패가 진짜라고 확신하기 쉽지 않다고 적고, 자동 롤백에는 "확신이 높을 때"라는 조건을 붙인다.
 
 ### 6. 격리 대기열 — 병합을 막는 줄에서 빼되 계속 돌린다
 
@@ -283,13 +283,14 @@ post-submit 에서도 변경마다 따로 돌릴 수 없으면 여러 변경을 
 
 - *격리 대기열*: 병합을 막는 검사에서는 뺐지만 삭제하지 않고 따로 계속 돌리는 테스트의 목록. 줄(대기열)이라고 부르는 까닭은 들어온 것이 고쳐져 나가야 하기 때문이다.
 - SWE@G 23장은 불안정성을 조사하고 고치는 동안 그런 테스트를 presubmit 에서 잠시 빼 주는 도구를 쓰는 팀이 있다고 적는다. 비활성화한 테스트는 버그 목록(hotlist)으로 추적하고, 이 목록이 "꺼진 낡은 테스트가 쌓여 가는 더미"가 되지 않게 하라고 한다.
-- 나가는 문도 자동으로 둘 수 있다. Takeout 팀은 실패로 표시해 둔 테스트가 정해 둔 시간보다 오래 통과하면 표시를 지우라고 알리게 했다(같은 장).
+- 나가는 조건은 원래의 실패율에 견줘 정한다. 가끔 실패하는 테스트는 고치지 않아도 대개 통과하기 때문이다. 실패율이 1.5%면 아무것도 고치지 않아도 열 번 연속 통과할 확률이 86%이고, 200번이면 5%다(실행끼리 독립이라고 본 산수).
+- Takeout 팀은 실패로 표시해 둔 테스트가 정해 둔 시간보다 오래 통과하면 표시를 지우라고 알리게 했다. 하지만 불안정하다고 표시한 테스트는 통과해도 이 알림을 내지 않게 예외로 두었다(같은 장).
 - 재시도는 격리와 다르다. Bazel 의 `flaky = True` 는 테스트를 세 번까지 돌려 세 번 다 실패해야 실패로 치는데, 문서는 이 속성을 쓰지 말라고 권한다. 재시도는 병합을 막는 줄에 남긴 채 신호를 흐리고, 격리는 줄에서 빼고 신호를 따로 모은다. 재시도가 가리는 것은 09 의 5절.
 
 ## 쓰이는 자료구조·알고리즘
 
 - **의존 그래프의 역방향 도달** — 바뀐 노드에서 간선을 거꾸로 따라가 닿는 테스트의 집합. 그래프 탐색이다([algorithm/11](../../algorithm/11-bfs/2-summary.md) · [algorithm/12](../../algorithm/12-dfs/2-summary.md)). 증분 빌드의 "영향 범위"와 같은 계산이다([engineering-practice/07](../../engineering-practice/07-build-systems-and-reproducibility/2-summary.md)).
-- **입력 해시로 결과 찾기** — 테스트 바이너리와 읽은 파일의 해시가 같으면 지난 결과를 쓴다. 키에서 빠진 입력이 있으면 틀린 결과를 조용히 꺼낸다(07 의 캐시 오염과 같은 꼴).
+- **입력 해시로 결과 찾기** — 입력에서 만든 키가 같으면 지난 결과를 쓴다. Go 의 키는 테스트 바이너리, 읽은 환경 변수, 모듈 안에서 연 파일의 크기와 고친 시각으로 만든다. 키에서 빠진 입력이 있으면 틀린 결과를 조용히 꺼낸다(07 의 캐시 오염과 같은 꼴).
 - **여러 기계에 일 나누기** — 가장 느린 기계의 끝 시각을 줄이는 문제다. 가장 좋은 나눔을 찾는 대신 "긴 것부터 가장 가벼운 곳에"라는 탐욕으로 어림한다([algorithm/23](../../algorithm/23-greedy/2-summary.md)).
 - **이분 탐색** — 묶음 안의 범인 찾기([algorithm/06](../../algorithm/06-binary-search/2-summary.md)). 답이 단조(범인 뒤로는 늘 실패)라는 전제가 필요하다.
 - **이진 분류기** — 예측 선택은 (변경, 테스트) 짝마다 실패 확률을 내는 분류기이고, 잘라 내는 값이 "덜 돌림"과 "놓침"을 맞바꾼다.
@@ -321,7 +322,7 @@ jobs:
 ```
 
 - `fail-fast` 의 기본값은 `true` 다. 매트릭스의 작업 하나가 실패하면 진행 중이거나 기다리는 나머지 작업을 취소한다(GitHub 문서). 샤드로 나눈 테스트에서는 다른 샤드의 실패 목록을 보지 못하게 되므로 끈다.
-- 격리 대기열을 작업으로 만들 때는 `continue-on-error: true` 를 그 작업에만 건다. 같은 문서에 따르면 이 작업이 실패해도 다른 작업에 영향을 주지 않는다.
+- 격리 대기열을 작업으로 만들 때는 `continue-on-error: true` 를 그 작업에만 건다. 같은 문서에 따르면 이 작업이 실패해도 매트릭스의 다른 작업은 계속 돌고 워크플로 실행은 통과할 수 있다.
 
 ```kotlin
 // Gradle(Kotlin DSL) — presubmit 은 빠른 것만, 한 기계 안에서 프로세스 넷
@@ -340,7 +341,7 @@ tasks.test {
 | 테스트의 입력이 도구에 보이는가 — 설정 파일, 환경 변수, 저장소 밖의 파일, 바깥 서비스 | 보이지 않는 입력이 바뀌면 건너뛴다(실험의 7단계) |
 | 전부 돌리는 주기 실행이 있는가 | 고르기가 틀린 것을 잡을 마지막 자리다 |
 | 주기 실행이 잡은 실패를 "고르기가 놓친 것"으로 따로 세는가 | 놓친 비율을 모르면 고르기를 믿을지 정할 수 없다 |
-| 공용 파일(빌드 설정 · 잠금 파일 · CI 설정)이 바뀌면 전부 돌리는가 | 의존이 선언되지 않은 가장 흔한 자리다 |
+| 공용 파일(빌드 설정 · 잠금 파일 · CI 설정)이 바뀌면 전부 돌리는가 | 의존으로 선언되지 않기 쉬운 자리다 |
 
 ### 4. 건강을 보는 숫자
 
@@ -418,7 +419,7 @@ tasks.test {
   - [engineering-practice/09-dora-metrics](../../engineering-practice/09-dora-metrics/2-summary.md) — 변경 리드 타임
   - [algorithm/23-greedy](../../algorithm/23-greedy/2-summary.md) · [algorithm/06-binary-search](../../algorithm/06-binary-search/2-summary.md) · [algorithm/11-bfs](../../algorithm/11-bfs/2-summary.md) · [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md)
 - 책·논문·원저자의 글
-  - T. Winters · T. Manshreck · H. Wright 편, 『Software Engineering at Google』(2020) 23장 "Continuous Integration"(R. Tannenbaum) — "only fast, reliable ones", presubmit 의 커버리지와 롤백, 95%+, mid-air collision, TAP 의 의존 그래프 · 묶음 · 범인 찾기 · 자동 롤백, 밀폐 테스트(14분의 1), Takeout(12분의 1 · 표시의 자동 정리), hotlist <https://abseil.io/resources/swe-book/html/ch23.html>
+  - T. Winters · T. Manshreck · H. Wright 편, 『Software Engineering at Google』(2020) 23장 "Continuous Integration"(R. Tannenbaum) — "only fast, reliable ones", presubmit 의 커버리지와 롤백, 95%+, mid-air collision, TAP 의 의존 그래프 · 묶음 · 범인 찾기 · 자동 롤백, 밀폐 테스트(14분의 1), Takeout(12분의 1 · 표시의 자동 정리와 불안정 테스트의 예외), hotlist <https://abseil.io/resources/swe-book/html/ch23.html>
   - A. Memon 외, "Taming Google-Scale Continuous Testing", ICSE-SEIP 2017 — 자원의 곱, 마일스톤(45분), 550만 가운데 6만 3천, 1.23%, 의존 거리 10, 42% <https://research.google.com/pubs/archive/45861.pdf>
   - M. Machalica 외, "Predictive Test Selection"(arXiv 1810.05286v2, 2019-05-29) — 의존으로 고른 10⁴ 개, 3분의 1 미만 · 비용 절반 · 95% · 99.9%, 어림이라는 점, 불안정성과 학습, Stabilization <https://arxiv.org/abs/1810.05286>
   - J. Micco, "Flaky Tests at Google and How We Mitigate Them"(2016-05-27) — 통과에서 실패로의 전이의 84% <https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html>
@@ -428,9 +429,9 @@ tasks.test {
   - Jest CLI `--shard` 와 `packages/jest-test-sequencer/src/index.ts` <https://jestjs.io/docs/cli#--shard>
   - pytest-xdist "Running tests across multiple CPUs"(`--dist` 의 방식들) <https://pytest-xdist.readthedocs.io/en/stable/distribution.html>
   - Gradle User Manual "Testing in Java & JVM projects"(`maxParallelForks` · `forkEvery` · `includeTags`) <https://docs.gradle.org/current/userguide/java_testing.html>
-  - Go `go help test`(테스트 캐시의 규칙) · `go help testflag`(`-parallel` · `-shuffle`) · `go help build`(`-p`) — Go 1.27.1 의 출력
+  - Go `go help test`(테스트 캐시의 규칙)과 `cmd/go/internal/test/test.go`(`hashOpen` · `modTimeCutoff`) · `go help testflag`(`-parallel` · `-shuffle`) · `go help build`(`-p`) — Go 1.27.1 의 출력
   - CircleCI "Use the CircleCI CLI to split tests"(소요 시간으로 나누기, 기록이 없을 때) <https://circleci.com/docs/guides/optimize/use-the-circleci-cli-to-split-tests/>
-  - GitHub Docs — 매트릭스의 `fail-fast` · `max-parallel` · `continue-on-error`, "Skipping workflow runs"(건너뛴 워크플로의 Pending), 건너뛴 작업의 Success <https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations> · <https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs>
+  - GitHub Docs — 매트릭스의 `fail-fast` · `max-parallel` · `continue-on-error`, "Skipping workflow runs"(건너뛴 워크플로의 Pending), 건너뛴 작업의 Success <https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations> · <https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs> · <https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions>. 건너뛸 수 있는 워크플로를 필수로 두지 말라는 권고는 "Troubleshooting required status checks"
 - 실험 목록(리눅스 7.0 · Ubuntu 24.04 · 24코어, 2026-12-31. 실험 코드는 이 저장소에 싣지 않았다)
   - Go 1.27.1 — 패키지 넷(`api → order → money`, `report`)에서 `go test ./...` 를 일곱 단계로: 그대로 · 주석만 고침 · 동작을 고침 · 되돌림 · 모듈 안 파일 · 모듈 밖 파일, 마지막에 `-count=1`
   - Node v18.19.1 — 테스트 파일 12개(100 ~ 4,000 ms)를 `--test-shard=i/3` 과 소요 시간으로 나눈 목록으로 각각 세 번(8.0초 대 5.3초)
