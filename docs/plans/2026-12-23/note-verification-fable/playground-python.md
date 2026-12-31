@@ -1571,3 +1571,131 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 - hypothesis 가 보고하는 반례는 돌릴 때마다 다를 수 있다(나눗셈 테스트) — 글에 반례를 적을 때는 「같은」을 붙이고 판을 적는다.
 - 원본 설정 예의 `"\.\.\."` 처럼 TOML 로는 읽히지 않는 조각이 있다 — 설정 파일의 예는 `tomllib` 로 한 번 읽혀 본다.
 - 다른 영역에 알릴 것: pytest 9 에서 `xfail_strict` 의 문서 이름이 `strict_xfail` 로 바뀐 것 · `-k` 가 마커 이름에도 맞는 것 · coverage.py 의 `exclude_lines` 가 기본 패턴을 지우는 것(`exclude_also` 는 7.2.0 부터) · hypothesis 의 `whitelist_categories` 가 `categories` 의 옛 이름인 것은 `languages/python` 의 테스트 글과 `python-patterns/13-testing-patterns` 에 같은 사실이 있을 수 있다. Meszaros 의 Test Spy 정의(진짜 구현의 실행을 요구하지 않는다)는 다른 언어의 테스트 더블 글(Mockito 의 `spy`)과 견줄 자리다.
+
+## 묶음 12 (2026-12-31)
+
+기준 `origin/main` = `b782cfc32` · 이 묶음을 시작한 자리 `3d2127674`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+`python-web-deep/` 의 다섯(Django 시그널 · Django Admin · Django 테스팅 · Django + Celery · Flask Blueprint)이다. 글에 `(확인 필요)` · `(원본에 근거 없음 — 추론)` 로 남아 있던 예순 자리 남짓을 Django 저장소의 문서와 소스(`stable/6.1.x` 가지) · Django REST framework 문서 · pytest-django 문서 · factory_boy 문서와 변경 기록 · Celery 5.7.0 의 문서와 소스 · Flask 3.1.3 의 문서와 소스 · Python 문서(용어집 · 내장 자료형)와 실행으로 확인했다. 다섯 주제에 그 표시는 남지 않았다.\
+실행 환경: 시스템의 Python 3.12.3(우분투 · 리눅스 x86-64). 바깥 라이브러리는 저장소 밖에 받아 돌렸다 — Django 6.1.4 · Django REST framework 3.18.3 · pytest 9.2.0 · pytest-django 4.14.0 · factory_boy 3.3.3 · Celery 5.7.0 · Flask 3.1.3 · Flask-SQLAlchemy 3.1.1 · Flask-Migrate 4.1.0 · Flask-Cors 6.1.0(받은 날 PyPI 의 최신판). DB 는 SQLite 뿐이고, Celery 는 브로커와 결과 저장소를 메모리에 두고 같은 프로세스의 worker 로 돌렸다 — Redis · RabbitMQ 와 여러 프로세스의 worker 는 돌리지 못했고 그 부분은 문서로만 대조했다. 다섯 주제의 정답 코드와 원본 예제를 처음부터 끝까지 돌려 출력이 서로 같고 글에 실린 출력과도 같은 것을 보았다(02 는 `id` 값만 다르다). 원본이 문자열로만 찍는 진짜 Django · Celery · Flask 코드는 모델과 뷰를 만들어 실제 프레임워크에 옮겨 돌렸다. 글 머리의 실행 기록 줄과 「실행 검증」 표는 그때의 기록이고 `metadata.md` 와 짝이라 고치지 않았다. 정답 코드와 원본 예제의 코드 블록은 고치지 않았다. 다섯 주제에 `4-study.md` 는 없다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### python-web-deep/02-django-signals
+
+본 것: `2-summary.md` 364줄 · `1-question.md` 306줄 · `3-answer.md` 601줄(셋 다 끝까지 읽음). 정답 코드와 원본 조각을 돌려 출력이 같은 것을 보고(`id` 값 빼고), 질문 6 · 7 · 8 의 바꾼 꼴을 돌렸다. 실제 Django 6.1.4 에 모델 셋(`Order` · 그것을 상속한 모델 · 프록시 모델)을 만들어 시그널의 동작 열여섯 가지를 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 7」 · 「구현 세부사항」 표 | 사실 | `providing_args` 가 「4.0+ 에서 deprecated」인지 「불분명하다 (확인 필요)」 → 폐기 예고는 3.1, 제거는 4.0 — 4.0 부터는 쓸 수 없는 인자다(6.1.4 에서 `TypeError`) | [Django 3.1 릴리스 노트](https://github.com/django/django/blob/stable/6.1.x/docs/releases/3.1.txt): "The purely documentational ``providing_args`` argument for :class:`~django.dispatch.Signal` is deprecated." · [4.0 릴리스 노트](https://github.com/django/django/blob/stable/6.1.x/docs/releases/4.0.txt): "The ``providing_args`` argument for ``django.dispatch.Signal`` is removed." · 실행: `Signal.__init__() got an unexpected keyword argument 'providing_args'` | 고침 |
+| 2-summary 「구현 세부사항」 표(수신자 순서) | 사실 | 실제 Django 가 순서를 약속하는지 `(확인 필요)` → 문서가 약속한다. 비동기 수신자가 섞이면 동기 · 비동기끼리 묶여 차례가 달라질 수 있다 | [Django 문서 `topics/signals`](https://github.com/django/django/blob/stable/6.1.x/docs/topics/signals.txt): "All of the signal's receiver functions are called one at a time, in the order they were registered." · "an asynchronous receiver registered before a synchronous receiver may be executed after the synchronous receiver" · 실행 | 고침 |
+| 2-summary 「구현 세부사항」 표(`sender` 비교) | 사실 | 실제 Django 의 비교 방식 `(확인 필요)` → `id(sender)` 를 열쇠로 찾는다 — 글자가 같아도 다른 객체인 문자열 발신자에는 반응하지 않는다 | Django 6.1.4 `django/dispatch/dispatcher.py`: `lookup_key = (_make_id(receiver), _make_id(sender))` · 실행: 리터럴로 건 수신자가 `''.join([...])` 로 만든 같은 글자의 문자열에 불리지 않았다 | 고침 |
+| 2-summary 「구현 세부사항」 표(새 줄) | 사실 | (보탬) 실제 Django 의 `created` 는 pk 가 `None` 이었는지가 아니라 새 레코드를 만들었는지로 정해진다 | 실행: DB 에 없는 pk 를 직접 넣어 저장한 객체가 `created=True` 로 왔다 | 고침 |
+| 2-summary 「동작 방식 (3)」 · 「언제 쓰고 언제 안 쓰나」 표 | 사실 | `post_delete` 는 「이미 pk 가 지워진 뒤」 → 시뮬레이션에서만 그렇다. 실제 Django 는 `post_delete` 수신자가 불릴 때까지 pk 를 남겨 두고 `delete()` 가 돌아온 뒤 `None` 으로 바꾼다 | Django 6.1.4 `django/db/models/deletion.py`: 맨 끝의 `setattr(instance, model._meta.pk.attname, None)` · 실행: `pre_delete` · `post_delete` 수신자 모두 `pk=1` 을 보았고 돌아온 뒤 `None` | 고침 |
+| 2-summary 「어디서 틀리나 3」 | 사실 | (보탬) `DEBUG` 가 켜져 있으면 `connect` 가 `**kwargs` 없는 수신자를 `ValueError` 로 거절한다 | 같은 `dispatcher.py`: "Signal receivers must accept keyword arguments (**kwargs)." · 실행 | 고침 |
+| 2-summary 「어디서 틀리나 4」 · 3-answer 정답 7 | 사실 | 실제 Django 의 동작은 「별개다(확인 필요)」 → 같다 — 상속한 모델과 프록시 모델의 저장은 `sender=Order` 수신자에 닿지 않는다 | Django 6.1.4 `django/db/models/base.py`: `cls = origin = self.__class__` · `pre_save.send(sender=origin, ...)` · 실행 | 고침 |
+| 2-summary 「어디서 틀리나 5」 | 사실 | 수신자가 끝없이 자기를 부른다는 것 「(원본에 근거 없음 — 코드를 읽어 추론)」 → `RecursionError` 로 멈춘다 | 실행(Django 6.1.4) | 고침 |
+| 2-summary 「더 들어가면」 여섯 줄 | 사실 | `(확인 필요)` 여섯 → 약한 참조와 `weak=False` · 같은 함수는 한 번만 등록되는 것과 `dispatch_uid` 의 쓸모 · `send` 와 `send_robust` · `disconnect` 의 반환값 · `update()` 와 `bulk_create()` · `transaction.on_commit` | 같은 `topics/signals`: "Django stores signal receivers as weak references by default." · "Django identifies each receiver using its Python object identity and registers it only once." · "``send()`` does *not* catch any exceptions raised by receivers" · "The method returns ``True`` if a receiver was disconnected and ``False`` if not." · [`ref/models/querysets`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/models/querysets.txt): "the ``pre_save`` and ``post_save`` signals will not be sent" · [`topics/db/transactions`](https://github.com/django/django/blob/stable/6.1.x/docs/topics/db/transactions.txt): "the callback will be discarded, and never called" · 실행 | 고침 |
+| 2-summary 「더 들어가면」 | 낡음 | 비동기 수신자와 `asend` 가 「최근 Django 에 들어왔다 — 버전은 (확인 필요)」 → 5.0 · 6.1 부터는 `asyncio.TaskGroup` 으로 함께 돌린다 | [Django 5.0 릴리스 노트](https://github.com/django/django/blob/stable/6.1.x/docs/releases/5.0.txt): "The new :meth:`.Signal.asend` and :meth:`.Signal.asend_robust` methods allow asynchronous signal dispatch." · `topics/signals` 의 "versionchanged:: 6.1" | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 6 | 질문정답 | 「예상」 → 「결과」 · 정답 6 의 「(원본에 근거 없음 — 추론)」 → 영수증 · 재고 두 줄 뒤 `TypeError: notify_seller() got an unexpected keyword argument 'amount'` | 실행(Python 3.12.3) | 고침 |
+| 2-summary 「동작 방식」 전체 | 구조 | 시뮬레이션과 실제 Django 가 갈리는 다섯 자리(`sender` 비교 · `created` 의 판정 · `post_delete` 때의 pk · 같은 함수의 겹친 등록 · `providing_args`)가 표와 「더 들어가면」에 흩어져 있다 — 「시뮬레이션과 실제 Django 의 차이」 표 하나로 모으는 안 | 위 실행 | 제안 |
+
+질문 8(지운 객체를 다시 저장하면 `created=True`) · 질문 7 의 `sender` 를 비운 수신자 · `send` 가 돌려주는 쌍의 리스트도 돌려 보았다 — 글이 맞다. 질문 8 은 실제 Django 에서도 `created=True` 다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 16 · 질문정답 5 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-web-deep/03-django-admin
+
+본 것: `2-summary.md` 354줄 · `1-question.md` 199줄 · `3-answer.md` 775줄(셋 다 끝까지 읽음). 정답 코드와 원본 조각을 돌려 글에 실린 출력과 같은 것을 보았다. 원본이 문자열로 찍는 여섯 섹션의 Admin 코드를 Django 6.1.4 프로젝트(모델 여섯)에 옮겨 시스템 검사를 돌리고, 테스트 클라이언트로 목록 · 검색 · 필터 · 정렬 · 액션 넷을 불렀다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 4」 · 3-answer 「풀이 요점」 | 사실 | `return queryset` 이 빠지면 아무것도 안 고른 상태를 「처리하지 못한다」 → 실제 Django 는 `None` 을 거르지 않은 것으로 다뤄 깨지지 않는다. 적어 두는 것은 읽기 쉬움 때문이다 | Django 6.1.4 `django/contrib/admin/views/main.py`: `new_qs = filter_spec.queryset(request, qs)` · `if new_qs is not None: qs = new_qs` · [Django 문서 `ref/contrib/admin/filters`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/contrib/admin/filters.txt) 의 예제도 마지막 `return` 이 없다 · 실행: 그 줄을 뺀 필터로 목록에 상품 넷이 모두 나왔다 | 고침 |
+| 2-summary 「구현 세부사항」 표(액션과 트랜잭션) | 사실 | 「트랜잭션 단위」가 「의심스럽다(확인 필요)」 → Django 는 액션을 트랜잭션으로 감싸지 않는다 | Django 6.1.4 `django/contrib/admin/options.py`: `transaction.atomic` 은 `changeform_view` · `delete_view` · `_save_formset` 에만 있다 · 실행: `update()` 뒤 예외를 던진 액션이 500 을 내고도 다섯 주문의 상태가 바뀐 채 남았다 | 고침 |
+| 2-summary 「어디서 틀리나 8」 | 사실 | (보탬) 여섯 섹션을 실제 `admin.py` 에 옮기면 그대로는 돌지 않는 곳 셋 — 겹친 등록(`AlreadyRegistered`) · 섹션 5 의 `admin.E040` · 섹션 4 의 `admin.E039` | [Django 문서 `ref/checks`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/checks.txt): "**admin.E040**: ``<modeladmin>`` must define ``search_fields``, because it's referenced by ``<other_modeladmin>.autocomplete_fields``." · 실행: `The model Product is already registered in app 'shop'.` · `CustomerAdmin must define "search_fields", because it's referenced by CustomerAdmin.autocomplete_fields.` | 고침 |
+| 2-summary 「구현 세부사항」 표(`search_fields`) | 사실 | 대소문자 무시가 백엔드에 「따를 수 있다(확인 필요)」 → 문서의 기본 조회는 `icontains` · SQLite 에서는 ASCII 밖의 글자가 든 문자열의 `iexact` 가 대소문자를 가린다 | [Django 문서 `ref/contrib/admin/index`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/contrib/admin/index.txt): "By default, the :lookup:`icontains` lookup is used for text fields." · [`ref/databases`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/databases.txt): "For strings containing characters outside the ASCII range, all exact string matches are performed case-sensitively" · 실행: `q=django` 가 「Django 마스터」를 찾았다 | 고침 |
+| 2-summary 「동작 방식 (6)」 · 3-answer 정답 8 | 사실 | `collapse` 는 「접을 수 있게 한다」 → 처음에 접힌 채로 보이고 눌러 펼친다 | 같은 `admin/index`: "Fieldsets with a name and the ``collapse`` style will be initially collapsed, using an expandable widget with a toggle for switching their visibility." | 고침 |
+| 2-summary 「더 들어가면」 다섯 줄 | 사실 | `(확인 필요)` 다섯 → `list_editable` 의 두 조건(`admin.E122` ~ `E124`) · `autocomplete_fields` 의 조건 · 액션의 반환값(`None` 이면 302) · `update()` 와 시그널 · 검색 접두 기호 `^` `=` | `ref/checks` 의 E122 ~ E124 · [`ref/contrib/admin/actions`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/contrib/admin/actions.txt): "To provide an intermediary page, return an :class:`~django.http.HttpResponse` (or subclass) from your action." · `admin/index` 의 접두 표(`^` → `istartswith` · `=` → `iexact`) · 실행 | 고침 |
+| 2-summary 「더 들어가면」 | 낡음 | `@admin.display` · `@admin.action` 이 3.2 에 들어왔다는 것 `(확인 필요)` → 확정 · 함수 속성 방식도 지금 듣는다 | [Django 3.2 릴리스 노트](https://github.com/django/django/blob/stable/6.1.x/docs/releases/3.2.txt): "The new :func:`~django.contrib.admin.display` decorator allows for easily adding options to custom display functions" · `admin/index`: "This is equivalent to setting some attributes (with the original, longer names) on the function directly" | 고침 |
+| 3-answer 정답 3 · 9 | 질문정답 | 「예상」 → 「결과」(메시지 `2개 주문이 취소됨`) · 인라인의 외래 키가 「코드에서 읽은 추론」 → Django 가 요구한다(`admin.E202`) | 실행(Django 6.1.4) · `ref/checks`: "**admin.E202**: ``<model>`` has no ``ForeignKey`` to ``<parent model>``." | 고침 |
+| 3-answer 의 원본 코드 섹션 5 | 구조 | `CustomerAdmin` 에 `search_fields` 를 넣고 등록을 모델마다 하나로 모은, 그대로 도는 `admin.py` 를 원본 옆에 나란히 싣는 안 | 실행: 섹션 2 와 4 를 함께 두면 검사를 통과한다 | 제안 |
+
+계산 컬럼에 `ordering` 을 준 것만 머리글이 정렬 가능해지는 것(`sortable` 클래스) · `stock_range=low` 가 「Django 마스터」만 남기는 것 · CSV 액션의 `Content-Disposition` 도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 10 · 질문정답 4 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-web-deep/06-django-testing
+
+본 것: `2-summary.md` 332줄 · `1-question.md` 169줄 · `3-answer.md` 840줄(셋 다 끝까지 읽음). 정답 코드와 원본 조각을 돌려 글에 실린 출력과 같은 것을 보았다. 원본이 문자열로 찍는 네 섹션(`TestCase` · `Client` · factory_boy · pytest-django)을 Django 6.1.4 + Django REST framework 프로젝트에 옮겨 `pytest` 로 돌렸다 — 열넷 가운데 셋이 실패한다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 2」 · 「구현 세부사항」 표 | 사실 | 세션 인증에서는 `403` 이 「나올 수 있다 (확인 필요)」 → Django REST framework 는 첫 번째 인증 클래스로 정하고 세션 인증은 `403` 이다 — 원본 테스트는 `403 != 401` 로 실패한다 | [DRF 문서 `api-guide/authentication`](https://github.com/encode/django-rest-framework/blob/main/docs/api-guide/authentication.md): "**The first authentication class set on the view is used when determining the type of response**." · "Unauthenticated responses that are denied permission will result in an `HTTP 403 Forbidden` response." · 실행(DRF 3.18.3 기본 설정) | 고침 |
+| 2-summary 「어디서 틀리나 1」 · 3-answer 정답 8 | 사실 | 둘 중 하나는 실패한다 「(원본에 근거 없음 — 추론)」 → 생성에 `201` 을 돌려주는 API 에서 유효 가격 두 행이 `assert 201 == 200` 으로 실패한다 | 실행 | 고침 |
+| 2-summary 「어디서 틀리나 3」 · 3-answer 정답 7 | 사실 | `spec` 이 인자 수를 막지 않는다고 「알려져 있다 (확인 필요)」 → 막지 않는다 · `create_autospec(..., instance=True)` 는 `TypeError: too many positional arguments` | 실행(Python 3.12.3) | 고침 |
+| 2-summary 「어디서 틀리나 5」 | 사실 | 격리의 근거 「(원본에 근거 없음 — 추론)」 → `atomic()` 두 겹(클래스에 하나 · 테스트마다 하나) | [Django 문서 `topics/testing/tools`](https://github.com/django/django/blob/stable/6.1.x/docs/topics/testing/tools.txt): "Wraps the tests within two nested :func:`~django.db.transaction.atomic` blocks: one for the whole class and one for each test." | 고침 |
+| 2-summary 「구현 세부사항」 표(`TestCase`) | 사실 | 트랜잭션을 지원하는 DB 가 전제 `(확인 필요)` → 지원하지 않는 DB 에서는 데이터를 모두 지우는 방식으로 되돌린다 | 같은 문서: "``TestCase`` running on a database that does not support rollback (e.g. MySQL with the MyISAM storage engine) ... will roll back at the end of the test by deleting all data from the test database." | 고침 |
+| 2-summary 「더 들어가면」 아홉 줄 | 사실 | `(확인 필요)` 아홉 → `db` · `client` fixture · `--reuse-db` 와 `--create-db` · `-x` `-v` · `on_commit` 과 `captureOnCommitCallbacks` · `Client` 의 JSON 변환 · `setUpTestData` · `patch` · `build()` | [pytest-django 문서 `helpers`](https://github.com/pytest-dev/pytest-django/blob/main/docs/helpers.rst): "This fixture will ensure the Django database is set up. Only required for fixtures that want to use the database themselves." · "An instance of a :class:`django.test.Client`." · [`database`](https://github.com/pytest-dev/pytest-django/blob/main/docs/database.rst): "after the test run, the test database will not be removed" · Django `testing/tools`: "the ``data`` is serialized using :func:`json.dumps` if it's a dict, list, or tuple" · "Returns a context manager that captures :func:`transaction.on_commit()` callbacks" · factory_boy 문서 `reference`: "Provides a new object, using the 'build' strategy." · Python 문서 `unittest.mock`: "When the function/with statement exits the patch is undone." · 실행 | 고침 |
+| 2-summary 「어디서 틀리나 6」 | 사실 | Faker 값으로 흔들린다는 것 「(원본에 근거 없음 — 추론)」 → 값 101가지 가운데 하나가 `0` 이라는 데서 나온다고 근거를 적음 | 논리(`random_int(min=0, max=100)`) | 고침 |
+| 2-summary 「더 들어가면」(새 줄) | 낡음 | (보탬) 원본 `UserFactory` 의 `PostGenerationMethodCall('set_password', ...)` 는 factory_boy 가 생성 뒤 한 번 더 저장해 주는 데 기대는데, 그 저장은 없어질 예정이다 — 끄면 `client.login` 이 `False` | [factory_boy 변경 기록](https://github.com/FactoryBoy/factory_boy/blob/master/docs/changelog.rst) 3.3.0: ":class:`~factory.django.DjangoModelFactory` will stop issuing a second call to :meth:`~django.db.models.Model.save` on the created instance when :ref:`post-generation-hooks` return a value." · 실행(3.3.3): `DeprecationWarning` · `skip_postgeneration_save = True` 에서 DB 의 사용자가 `testpass` 로 확인되지 않는다 | 고침 |
+| 2-summary 「동작 방식 (4)」 그림 | 질문정답 | `client` 아래의 딱지 「pytest 내장」 → 「pytest-django」 — 정답 9 와 「더 들어가면」은 pytest-django 가 준다고 적는다 | 같은 `helpers` · 실행: `django.test.client.Client` | 고침 |
+| 3-answer 정답 3 · 4 | 질문정답 | 「예상」 → 「결과」(`admin@example.com` · 네 테스트 통과, `unittest` 는 메서드를 이름순으로 돌려 `test_out_of_stock` 이 먼저 돈다) | 실행 | 고침 |
+| 2-summary 「어디서 틀리나」 | 구조 | factory_boy 의 두 번째 저장 이야기는 「더 들어가면」의 한 줄보다 「어디서 틀리나」의 한 절이 맞다(원본 fixture 의 로그인이 깨지는 길이다) — 절을 새로 두는 안. `set_password` 를 `_create` 나 저장하는 생성 후 처리로 옮긴 `UserFactory` 를 함께 싣는다 | 위 실행 | 제안 |
+
+`UserFactory()` 의 첫 이름이 `user_0` 인 것 · `create_batch(10)` · `OrderFactory(items=[...])` 가 상품 둘을 붙이는 것 · `db` 없이 DB 를 건드리면 `RuntimeError` 인 것 · `TestCase` 안의 `on_commit` 함수가 불리지 않는 것도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 16 · 질문정답 5 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-web-deep/07-django-celery
+
+본 것: `2-summary.md` 412줄 · `1-question.md` 209줄 · `3-answer.md` 771줄(셋 다 끝까지 읽음). 정답 코드와 원본 조각을 다섯 번 돌려 출력이 서로 같고 글에 실린 출력과도 같은 것을 보았다. 질문 2 · 3 의 조각을 300번씩 돌렸다. 원본이 문자열로 찍는 재시도 · Canvas 코드를 Celery 5.7.0(메모리 브로커 · 같은 프로세스의 worker)에 옮겨 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 6」 · 「동작 방식 (7)」 | 사실 | `exc=` 를 넘기면 원래 예외를 다시 던진다고 「알려져 있다 (확인 필요)」 → 그렇다 — 원본의 `except MaxRetriesExceededError` 는 잡지 못하고 태스크는 네 번 실행된 뒤 원래 예외로 `FAILURE` 가 된다. `exc=` 를 빼면 잡힌다 | Celery 5.7.0 `celery/app/task.py` 의 `retry` 설명글: "exc (Exception): Custom exception to report when the max retry limit has been exceeded (default: :exc:`~@MaxRetriesExceededError`)." · "we use `raise` in front of the retry to convey that the rest of the block won't be executed" · 실행: `calls [0, 1, 2, 3]` 뒤 `FAILURE` / `exc=` 없이 `{'status': 'failed', 'error': 'down'}` | 고침 |
+| 2-summary 「동작 방식 (7)」 · 「어디서 틀리나 7」 · 「구현 세부사항」 표 · 3-answer 정답 7 | 사실 | `acks_late` 면 worker 가 죽을 때 다시 실행된다(조건 없이) · 「브로커 · 설정에 따라 다를 수 있음 — 확인 필요」 → 자식 프로세스만 죽으면 `acks_late` 여도 ACK 한다 · 다시 받으려면 `task_reject_on_worker_lost` · 기본은 실행 직전에 ACK | [Celery 문서 `userguide/tasks`](https://github.com/celery/celery/blob/v5.7.0/docs/userguide/tasks.rst): "the default behavior is to acknowledge the message in advance, just before it's executed" · "Note that the worker will acknowledge the message if the child process executing the task is terminated (either by the task calling :func:`sys.exit`, or by signal) even when :attr:`~Task.acks_late` is enabled." · "consider enabling the :setting:`task_reject_on_worker_lost` setting" (돌리지 못함 — 문서로만) | 고침 |
+| 2-summary 「문법」 | 사실 | 그냥 부르면 그 자리에서 실행된다는 것이 진짜 Celery 도 「같다고 알려져 있다 — 확인 필요」 → 같다 | [Celery 문서 `userguide/calling`](https://github.com/celery/celery/blob/v5.7.0/docs/userguide/calling.rst): "the task will not be executed by a worker, but in the current process instead (a message won't be sent)" · 실행 | 고침 |
+| 2-summary 「문법」 설정 표 · 「동작 방식 (3)」 용어 상자 · 「더 들어가면」 | 사실 | `CELERY_TASK_TRACK_STARTED` `(확인 필요)` → 기본은 꺼져 있고, 끄면 `PENDING` → `SUCCESS`, 켜면 `STARTED` 가 사이에 보인다 | [Celery 문서 `userguide/configuration`](https://github.com/celery/celery/blob/v5.7.0/docs/userguide/configuration.rst) `task_track_started`: "Default: Disabled." · 실행: `['PENDING', 'SUCCESS']` / `['PENDING', 'STARTED', 'SUCCESS']` | 고침 |
+| 2-summary 「더 들어가면」 여섯 줄 | 사실 | `(확인 필요)` 여섯 → `chain` 의 첫 인자 · `apply_async` 의 옵션 · 모르는 id 의 `PENDING` · beat 는 하나만 · visibility timeout(기본 1시간) · 시간대(기본 UTC) | [`userguide/canvas`](https://github.com/celery/celery/blob/v5.7.0/docs/userguide/canvas.rst): "The linked task will be applied with the result of its parent task as the first argument." · `calling`: "Shortcut to send a task message, but doesn't support execution options." · `tasks`: "Any task id that's not known is implied to be in the pending state." · [`userguide/periodic-tasks`](https://github.com/celery/celery/blob/v5.7.0/docs/userguide/periodic-tasks.rst): "You have to ensure only a single scheduler is running for a schedule at a time, otherwise you'd end up with duplicate tasks." · "The periodic task schedules uses the UTC time zone by default" · [`backends-and-brokers/redis`](https://github.com/celery/celery/blob/v5.7.0/docs/getting-started/backends-and-brokers/redis.rst): "The default visibility timeout for Redis is 1 hour." · 실행(앞의 셋) | 고침 |
+| 2-summary 「더 들어가면」(GIL 과 worker) | 사실 | worker 가 기본으로 여러 프로세스를 쓴다 `(확인 필요)` → 기본 풀은 `prefork`, 프로세스 수의 기본값은 CPU 코어 수 | `configuration` 의 `worker_pool`: "Default: ``"prefork"``" · `worker_concurrency`: "Default: Number of CPU cores." | 고침 |
+| 2-summary 「더 들어가면」(GIL) | 낡음 | 「CPython 의 GIL 때문에」 → 3.13 부터 GIL 을 끈 빌드를 만들 수 있지만 기본 빌드에는 있다고 한정 · GIL 을 한 번 풀어 씀 | [Python 문서 용어집](https://github.com/python/cpython/blob/3.14/Doc/glossary.rst) `global interpreter lock`: "As of Python 3.13, the GIL can be disabled using the :option:`--disable-gil` build configuration." | 고침 |
+| 2-summary 「더 들어가면」(새 줄) | 사실 | (보탬) 원본 5절의 `group(send_email.s(email) ...)` 는 1절의 `send_email(to, subject, body)` 와 인자 수가 맞지 않아 `apply_async()` 에서 `TypeError` | 실행(Celery 5.7.0): `send_email() missing 2 required positional arguments: 'subject' and 'body'` | 고침 |
+| 3-answer 정답 2 · 3 | 질문정답 | 「예상」 → 「결과」 — 정답 2 는 300번 모두 `STARTED None`(「`PENDING None` 도 가능」은 남기고 까닭을 적음) · 정답 3 은 300번 모두 `FAILURE | 잘못된 값` · 「충분히 끝나 있을 것이다」 → 「대개 끝나 있다(보장은 아니다)」 | 실행(Python 3.12.3) | 고침 |
+| 3-answer 의 원본 코드 4 · 5절 | 구조 | 재시도 예를 `raise self.retry(exc=exc, countdown=...)` 한 줄로 고친 판(마지막 실패는 `on_failure` 나 호출한 쪽에서 다룬다)과, 인자를 다 채운 `group` 예를 원본 옆에 싣는 안. 질문 7 의 「worker 가 죽었을 때」도 자식 프로세스와 worker 전체를 가르는 문장으로 다듬을 만하다(질문의 글이라 손대지 않았다) | 위 실행 · 문서 | 제안 |
+
+`crontab(hour=9, minute=0, day_of_week='mon-fri')` 와 `day_of_week='sunday'` 가 읽히는 것 · JSON 으로 못 바꾸는 객체를 넘기면 `kombu.exceptions.EncodeError` 인 것 · `chord` 의 콜백이 결과 리스트를 받는 것 · `delay.__name__` 이 `send_email` 인 것도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 17 · 질문정답 5 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-web-deep/09-flask-blueprint
+
+본 것: `2-summary.md` 392줄 · `1-question.md` 288줄 · `3-answer.md` 707줄(셋 다 끝까지 읽음). 정답 코드와 원본 조각을 돌려 글에 실린 출력과 같은 것을 보고, 질문 3 · 4 · 8 · 10 의 조각을 시뮬레이션 클래스로 돌렸다. 같은 꼴의 Blueprint 둘과 팩토리를 Flask 3.1.3 에 만들어 테스트 클라이언트로 불렀고, 순환 임포트는 파일 셋짜리 패키지 세 벌로 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「더 들어가면」 여섯 줄 · 「구현 세부사항」 표 두 줄 | 사실 | `(확인 필요)` 여섯 → 등록할 때 붙는 접두사(`/v2/auth/login`) · 같은 이름에 나는 `ValueError` 와 `name=` · `'auth.login'` 과 `url_for` · `flask` 명령이 찾는 이름(`app` · `application` → `create_app` · `make_app`) · `current_app` · `before_request` 와 `before_app_request` | [Flask 문서 `blueprints`](https://github.com/pallets/flask/blob/3.1.3/docs/blueprints.rst): "the blueprint will record the intention of registering the function ``show`` on the application when it's later registered" · "The blueprint's name does not modify the URL, only the endpoint." · [`cli`](https://github.com/pallets/flask/blob/3.1.3/docs/cli.rst): "the command looks for a factory function named ``create_app`` or ``make_app`` that returns an instance" · [`patterns/appfactories`](https://github.com/pallets/flask/blob/3.1.3/docs/patterns/appfactories.rst) 의 `current_app` 예 · Flask 3.1.3 `sansio/blueprints.py` 의 `before_app_request`: "Like :meth:`before_request`, but before every request, not only those handled by the blueprint." · 실행: `The name 'auth' is already registered for a different blueprint. Use 'name=' to provide a unique name.` | 고침 |
+| 2-summary 「동작 방식 (5)」 · 「어디서 틀리나 6」 · 3-answer 정답 6 · 7 | 사실 | 순환 임포트가 실패하는 과정 「(원본에 근거 없음 — 추론)」 → 줄의 차례에 달려 있다: `db = …` 가 모델 import 보다 위면 되고 아래면 `ImportError` | 실행(Python 3.12.3): `cannot import name 'db' from partially initialized module 'app' (most likely due to a circular import)` · `extensions.py` 를 둔 꼴은 차례와 상관없이 된다 | 고침 |
+| 2-summary 「구현 세부사항」 표(dict 순서) | 사실 | 「3.7 이후 — 확인 필요」 → 3.7 부터 언어가 보장한다 | [Python 문서 「Built-in Types」](https://docs.python.org/3/library/stdtypes.html)(지금은 `builtins/stdtypes.html` 로 옮겨 준다): "Changed in version 3.7: Dictionary order is guaranteed to be insertion order. This behavior was an implementation detail of CPython from 3.6." | 고침 |
+| 2-summary 「더 들어가면」(새 줄 셋) | 사실 | (보탬) Blueprint 의 `errorhandler(404)` 는 없는 주소에는 불리지 않는다 · `<int:id>` 는 정수로 바꿔 넘기고 끝 `/` 없는 요청은 308 · 확장 객체 하나를 여러 앱에 묶을 수 있다 | `blueprints`: "they are not invoked by, e.g., an invalid URL access. This is because the blueprint does not "own" a certain URL space" · `appfactories`: "no application-specific state is stored on the extension object, so one extension object can be used for multiple apps" · 실행: `/auth/nope` 는 핸들러 없이 404 · `/api/products` → 308 · 같은 `db` 가 두 앱의 `extensions` 에 든다 | 고침 |
+| 3-answer 정답 3 · 4 · 8 | 질문정답 | 「예상」 → 「결과」 · 정답 3 · 8 에 실제 Flask 의 결과(`/v2/auth/login` · `ValueError`)를 한 줄씩 | 실행 | 고침 |
+| 2-summary 「동작 방식 (1)」 ~ 「(3)」 | 구조 | 시뮬레이션이 실제 Flask 와 갈리는 자리(경로가 굳는 때 · 같은 이름의 등록 · 훅이 불리는가 · `<int:id>`)를 「시뮬레이션과 실제 Flask」 표 하나로 맞대는 안 — 지금은 「어디서 틀리나」 · 표 · 「더 들어가면」 세 곳을 오가야 한다 | 위 실행 | 제안 |
+
+`create_app('staging')` 의 `app.config` 가 `{}` 인 것 · 같은 이름의 Blueprint 둘을 시뮬레이션에 넘기면 나중 것만 남는 것 · 데코레이터를 붙인 `login()` 이 원래 dict 를 돌려주는 것 · `'development'.capitalize()` 가 `Development` 인 것도 돌려 보았다 — 글이 맞다. `flask` 명령이 팩토리를 찾는 것은 돌리지 않고 문서로만 대조했다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 14 · 질문정답 7 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 12 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험(450) · 동기화 시험(35) 통과 · `gen_area_readme.py --check` 통과.
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다. `06-django-testing` 에서는 「어디서 틀리나」에 절 하나를 새로 넣었다가 이 확인에 걸려 「더 들어가면」의 한 줄로 옮기고, 절로 두는 것은 제안으로 남겼다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(29 · 22 · 20 · 26 · 25)와 `3-answer.md` 의 `### N.` 수(다섯 모두 10)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: 없다(`1-question.md` 다섯은 한 줄도 바뀌지 않았다).
+- 정리 글에서 바뀐 줄: 14 · 10 · 18 · 15 · 9 줄을 고치거나 지웠고 20 · 18 · 21 · 22 · 17 줄이 들어왔다 — 모두 사실을 확정하거나 보탠 줄이고 다듬기만 한 줄은 없다.
+- 커밋: 주제마다 하나씩.
+
+### 다음 묶음이 알아야 할 것
+
+- 이 폴더의 글은 「프레임워크를 흉내 낸 순수 파이썬」과 「문자열로만 찍는 진짜 코드」 두 겹이다. 글이 시뮬레이션의 동작을 진짜 프레임워크의 동작처럼 적은 자리가 주제마다 있었다 — `post_delete` 때의 pk(02) · 필터가 `None` 을 돌려줄 때(03) · `acks_late` 의 재실행(07) · 같은 이름의 Blueprint(09). 진짜 프레임워크를 받아 같은 코드를 돌려 가른다.
+- 문자열로만 찍는 진짜 코드는 한 번도 돌지 않은 코드다 — 모델과 뷰를 만들어 옮기면 그대로는 돌지 않는 곳이 나온다: `search_fields` 없는 `autocomplete_fields`(03) · `201` 과 어긋나는 parametrize 와 `401`(06) · `exc=` 를 넘겨 잡히지 않는 `MaxRetriesExceededError` 와 인자 수가 안 맞는 `group`(07).
+- 시스템 검사(`django.core.checks.run_checks()`)가 원본 코드의 틀린 곳을 문구째 알려 준다 — Admin · 모델 코드는 먼저 검사부터 돌린다.
+- Celery 는 `memory://` 브로커 · `cache+memory://` 결과 저장소 · `celery.contrib.testing.worker.start_worker` 로 Redis 없이 돌릴 수 있다. 메모리 브로커는 worker 가 메시지를 잡기까지 1초쯤 걸리므로 상태를 한 번만 읽지 말고 바뀌는 차례를 모은다(`task_track_started` 는 앱을 만들 때 넣어야 듣는다). worker 프로세스가 죽는 경우와 Redis 의 visibility timeout 은 이 길로는 돌리지 못한다.
+- 절을 새로 넣으면 제목 줄 확인에 걸린다 — 보탤 이야기는 있는 절의 줄로 넣고, 절로 둘 만한 것은 제안으로 적는다.
+- Python 문서의 「Built-in Types」 는 주소가 `library/stdtypes.html` 에서 `builtins/stdtypes.html` 로 옮겨졌고, CPython 저장소의 `Doc/library/stdtypes.rst` 는 3.13 · 3.14 가지에서 받아지지 않았다 — 웹 문서를 받아 대조했다.
+- 다른 영역에 알릴 것: Django 시그널의 `providing_args`(3.1 예고 · 4.0 제거)와 `asend`(5.0) · `TestCase` 의 두 겹 `atomic` 과 `captureOnCommitCallbacks` · Django REST framework 의 `401` / `403` 규칙 · Celery 의 `acks_late` 와 `task_reject_on_worker_lost` · `retry(exc=...)` 뒤에 `MaxRetriesExceededError` 가 오지 않는 것 · Flask 의 같은 이름 Blueprint 와 Blueprint 의 404 핸들러는 `cs/` 의 메시지 큐 · 테스트 · 웹 글과 `languages/python` 에 같은 사실이 있을 수 있다. `spec` 과 `create_autospec` 의 차이는 묶음 10 · 11 의 `python-testing-deep` 글과 같은 결론이다.
