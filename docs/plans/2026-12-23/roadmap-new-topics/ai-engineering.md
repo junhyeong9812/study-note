@@ -467,3 +467,70 @@ JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `AgentBoundary.java`(표준 
 ### 출처 대조
 
 다른 모델이 2026-12-23에 원문을 새로 받아 대조했다 — OWASP PDF, MCP 문서 넷, RFC 8693 · 8707 · 10092, RFC 색인과 Datatracker, Anthropic 글 하나, Claude Code 문서 셋, Codex 문서, Agent Skills 문서, Willison과 Invariant Labs의 글, 논문 둘의 초록. 정리 글의 사실 문장 약 120개와 질문 · 정답 · 단계 학습을 보았다. 실험 넷은 같은 소스를 JDK 21.0.5로 다시 돌려 출력이 앞선 출력과 같았다. 정리 글에서 고친 내용은 열이다. (1) ASI03의 예 1(권한을 통째로 넘김)을 혼동된 대리인과 "같은 구조"라고 한 것을 바로잡음 — 문서가 그 이름을 붙인 것은 예 3이고, 가까운 것은 시나리오 7 "Identity Sharing"이다. 22편이 같은 말을 쓴 쪽과의 차이도 적었다. (2) `default`가 늘 시작 단계는 아니라는 것(v2.1.283부터 대화형 세션은 `auto`)을 더함. (3) 셸 규칙이 명령의 글자와 대조해 `sh -c`나 전체 경로로 부른 것을 막지 못한다는 문서의 한계를 더하고, 규칙이 "무엇을 제안하든" 걸린다던 정답 2를 고침. (4) `default` · `auto` 줄의 세부를 문서에 맞춤. (5) 셸 격리가 처음에는 꺼져 있다는 것과, 나가는 호스트는 프록시가 거른다는 것을 더함. (6) "에이전트의 위임을 위한 RFC가 없다"를 색인의 제목에서 찾지 못했다는 말로 낮추고 살아 있는 초안이 여럿임을 더함. (7) 실험 C의 `aud`를 보지 않는 칸에서 통과하는 것은 alice뿐임을 밝힘. (8) 실험 C가 행위자를 에이전트 하나로 줄였다는 한계를 더함. (9) ASI02와 ASI04의 경계가 겹친다는 것을 더함. (10) 외부 URL을 쓰는 스킬이 위험한 까닭을 문서대로 고침. 단계 학습은 첫 칸에서 답을 흘리던 힌트 둘(Q2 · Q10)과 (1)에 기대던 바꾼 질문 하나(Q6)를 고쳤다. 남은 약한 곳: 제품의 권한 단계와 격리는 문서의 말이고 실행해 보지 않았으며 판에 따라 바뀐다. 실험 넷은 결과가 설정에서 거의 정해지는 모형이다.
+
+## 31-agent-workflow-patterns-and-multi-agent — 에이전트 워크플로의 꼴과 여러 에이전트 (2026-12-31)
+
+### 범위
+
+- 넷: 고정 경로의 꼴 다섯(이어 붙이기와 게이트 · 갈래 · 병렬의 나누기와 투표 · 오케스트레이터와 워커 · 평가자와 고치는 쪽)과 그것을 "다음 걸음을 누가 정하나"의 축에 놓기, 서브에이전트로 문맥 나누기(얻는 것 · 치르는 값 · 위임 글), 넘겨주기와 도구로 부르기(무엇이 따라가나), 에이전트끼리의 규약 A2A(에이전트 카드 · 작업과 상태 · 기다리는 법 · 멱등성). 여러 에이전트가 깨지는 자리(나뉜 문맥과 엇갈린 결정)를 한 절로 더했다.
+- 읽는 자리는 20 뒤다. 커리큘럼에는 새 소절 "22.13 에이전트 워크플로의 꼴과 여러 에이전트"를 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 12개 + 통합, 새 질문 N1) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 서브에이전트 · subagent · 오케스트레이터 · A2A · Agent2Agent · handoff · 넘겨주기 · multi-agent · 여러 에이전트 · prompt chaining · evaluator-optimizer를 찾았다. 걸린 글 가운데 에이전트 쪽은 `ai-engineering/20` · `21` · `29` · `32`와 `distributed/23`뿐이고(나머지는 컨테이너 오케스트레이터 · 프로세스 종료 등 다른 뜻), 이 범위를 깊게 다룬 글은 없어 주제를 썼다.
+- 일부가 다뤄져 있어 짧게 쓰고 가리킨 것.
+  - `ai-engineering/20` 들머리 · 6절 — 워크플로와 에이전트의 정의, "쓸지 말지"의 표, 가장 단순한 해법에서 시작하라는 권고. 정의는 다시 하지 않고 가리켰다.
+  - `ai-engineering/29` 3절 — 서브에이전트를 "따로 떼기"로 한 줄(요약 1,000~2,000토큰). 이 글 6절이 그 한 줄을 풀었다. 컴팩션 · context rot은 29편을 가리켰다.
+  - `ai-engineering/13` — 모델을 고르는 라우팅과 폴백. 갈래 절에서 한 줄로 가리켰다.
+  - `distributed/23` — 오케스트레이션과 코레오그래피, 조정자의 상태 기계. 오케스트레이터와 워커 절에서 닮은 점과 다른 점만 적었다.
+- 다시 정의하지 않고 가리킨 것: 루프의 예산과 멱등 키(`ai-engineering/20`) · 판정자의 편향(`19`) · 구조화 출력의 검증(`14`) · MCP(`21`) · 끝난 뒤의 상태로 채점하기(`30`) · 권한과 격리(`32`) · 멱등성(`reliability/13`) · 느린 조각이 정하는 지연(`reliability/34`).
+- 쓰지 않은 것: 특정 프레임워크의 사용법(커리큘럼의 "다루지 않는 것"), 에이전트 사이 통신의 보안(OWASP ASI07 — 32편도 범위 밖으로 둔 것), A2A의 푸시 알림 설정 · 확장 · 카드 서명의 세부, 비동기로 서로 말하는 에이전트 팀.
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다.
+
+- Anthropic "Building effective agents"(2024-12-19) — HTML에서 태그를 지워 읽음. 정의, 다섯 꼴의 절 전부, "Combining and customizing", "Summary", 머리의 고지. <https://www.anthropic.com/engineering/building-effective-agents>
+- Anthropic "How we built our multi-agent research system"(2025-06-13) — HTML에서 태그를 지워 본문과 부록을 읽음. <https://www.anthropic.com/engineering/multi-agent-research-system>
+- Walden Yan(Cognition) "Don't Build Multi-Agents"(2025-06-12) — HTML에서 태그를 지워 읽음. <https://cognition.ai/blog/dont-build-multi-agents>
+- OpenAI Agents SDK 문서 — 저장소 `openai/openai-agents-python`의 `main`에서 `docs/handoffs.md` · `docs/multi_agent.md` 원문. <https://openai.github.io/openai-agents-python/handoffs/>
+- Claude Code 문서 "Create custom subagents"(`.md` 원문) — 머리, "Common patterns", "Choose between subagents and main conversation", "Let subagents spawn their own subagents", "What loads at startup". <https://code.claude.com/docs/en/sub-agents>
+- A2A — 저장소 `a2aproject/A2A`의 릴리스 목록(`gh api`), 태그 v1.0.1의 `docs/specification.md` · `specification/a2a.proto`(`TaskState`) · `docs/topics/a2a-and-mcp.md` · `README.md`. <https://a2a-protocol.org/latest/specification/>
+- arXiv 2503.13657 v3 "Why Do Multi-Agent LLM Systems Fail?" — 초록 페이지만. <https://arxiv.org/abs/2503.13657>
+
+### 돌린 실험과 돌리지 못한 것
+
+JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `AgentPatterns.java`(표준 라이브러리만) · 2026-12-31. 두 번 돌려 출력이 같았다. 다섯 모두 실제 LLM을 부르지 않는 모형이다.
+
+- A. 걸음별 성공률 0.90인 이어 붙이기 1 · 3 · 5 · 8걸음의 끝까지 성공률 — 게이트 없음과 게이트(틀린 출력의 90%를 알아봄) + 한 번 다시. 계산값과 모의(반복 200000, seed 31), 평균 호출 수.
+- B. 다수결 — 한 번의 정답률 0.70 · 0.40, 표 1 · 3 · 5 · 9개, 독립으로 틀림(계산 · 모의)과 절반의 경우에 함께 틀림(모의), 반복 200000, seed 32.
+- C. 도구 턴 4 · 12 · 60번을 한 문맥과 서브에이전트 2 · 4개로 돌릴 때의 누적 입력 토큰 · 가장 큰 문맥 · 주 에이전트의 마지막 문맥 · 호출 수(난수 없음, 토큰 크기는 예시).
+- D. 손으로 만든 대화 일곱 항목을 세 방식(이력 전체 · 도구 항목을 걸러냄 · 위임 글만)으로 넘길 때 받는 쪽이 보는 것.
+- E. A2A 작업의 상태 모형(명세의 상태 · 오류 이름)과 같은 `messageId`의 재전송 — 겹침을 보지 않을 때와 볼 때.
+- 돌리지 못한 것: 실제 모델로 돈 워크플로와 서브에이전트, OpenAI Agents SDK의 넘겨주기, Claude Code의 서브에이전트, A2A 서버와 SDK(패키지를 새로 받지 않았다). 이 대목은 문서와 글을 인용했고 글의 실험 목록에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` — "6. 에이전트를 쓸지 — 고정 경로와의 선택"의 끝이나 "관련 주제·근거"의 후속 목록에 `[31편](../31-agent-workflow-patterns-and-multi-agent/2-summary.md) — 고정 경로의 꼴 다섯, 서브에이전트, 넘겨주기, A2A`.
+- `cs/ai-engineering/29-context-engineering-and-agent-memory/2-summary.md` — "3. 덜어내는 자리는 넷이다"의 "④는 이 글에서 한 줄만 다룬다" 줄 끝에 `[31편] 6절 — 서브에이전트로 문맥 나누기`.
+- `cs/ai-engineering/30-agent-evaluation/2-summary.md` — "관련 주제·근거"의 "후속·연결"에 `[31편] — 여러 에이전트의 길은 돌릴 때마다 다르다: 끝난 뒤의 상태로 채점`.
+- `cs/ai-engineering/21-mcp-protocol/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[31편] 9절 — 에이전트끼리의 규약 A2A와 MCP의 나눔`.
+- `cs/ai-engineering/32-agent-sandboxing-permissions-and-identity/2-summary.md` — "관련 주제·근거"에 `[31편] — 일을 맡긴 서브에이전트 · 다른 에이전트의 문맥 경계`.
+- `cs/ai-engineering/13-model-routing-and-fallback/2-summary.md` — "2. 라우팅 방식 셋"이나 "관련 주제·근거"에 `[31편] 3절 — 프롬프트와 도구를 가르는 갈래`.
+- `cs/ai-engineering/25-ai-symptom-index/2-summary.md` — 에이전트 반복 · 비용 급증의 줄에 31편(단순한 요청에 호출 수십 번 · 맡긴 일이 두 번 됨). 증상 지도의 칸을 고치는 일이라 검증 작업의 몫이다.
+- `cs/distributed/23-orchestration-vs-choreography/2-summary.md` — "관련 주제·근거"의 후속 목록에 `ai-engineering/31 — 조정자가 모델일 때: 오케스트레이터와 워커`.
+
+### 확인하지 못한 것
+
+- 제품 문서(Claude Code의 서브에이전트 · OpenAI Agents SDK)는 2026-12-31의 문서를 옮긴 것이고 실행해 확인하지 않았다. OpenAI 쪽은 릴리스 태그가 아니라 저장소 `main`의 문서다. 판에 따라 바뀌는 대목(겹쳐 띄우는 깊이의 기본값 · 필터 이름)에는 글에 확인 날짜를 적었다.
+- A2A 명세 글의 머리는 "Latest Released Version 1.0.0"이라고 적고 저장소의 릴리스 태그는 v1.0.1까지 있다. 글은 태그 둘의 날짜를 적고 v1.0.1 태그의 글을 읽었다고 밝혔다. 태그 뒤 `main`에 쌓인 변경은 보지 않았다. `a2a-protocol.org`의 렌더링된 페이지가 어느 판을 보여 주는지는 대조하지 않았다.
+- A2A 명세의 표 일부는 proto에서 만들어지는 자리(`proto_to_table`)라 글에는 표가 없다. 작업 상태는 `a2a.proto`의 `TaskState`에서 읽었다. 글이 적은 상태 이름은 명세 본문이 쓰는 소문자 꼴(`input-required`)과 proto의 열거 이름(`TASK_STATE_INPUT_REQUIRED`)을 줄인 것이다.
+- Anthropic 글의 수치(90.2% · 80% · 95% · 4배 · 15배 · 90%)는 Anthropic 내부 평가와 자료의 값이고 재는 법은 원문에 없다. 글에 그렇게 적었다. 2025년 6월의 모델(Opus 4 · Sonnet 4) 기준이다.
+- Cognition 글은 2025년 6월의 주장이다. 그 뒤 같은 저자나 회사가 낸 후속 글이 있는지는 찾지 않았다.
+- 논문 2503.13657은 초록만 열었다. "프레임워크 일곱 · 기록 1,600여 · 유형 14 · 갈래 셋"은 초록의 문장이다.
+- 해석으로 밝힌 곳: 오케스트레이터와 워커의 호출 수가 고정되지 않는다는 것, 분류 결과를 닫힌 값으로 받고 기본 갈래를 둔다는 것, 조정자와의 견줌, 평가자와 "함께 틀림"의 이어짐, 실험 C의 수와 "약 15배"의 관계, Anthropic과 Cognition의 조건이 겹친다는 읽기, 다시 보내기 전에 작업을 조회하라는 대처.
+- 실험 다섯은 모형이다. A의 "게이트가 틀린 출력의 90%를 알아본다", B의 "절반의 경우에 함께 틀린다", C의 "일이 고르게 독립으로 나뉜다", D의 "받는 쪽이 기본값으로 정한다", E의 에이전트 동작은 가정이고 글에 밝혔다.
+- 단계 학습(`4-study.md`)은 검사기만 통과시켰고 사이트의 읽기로는 확인하지 않았다.
