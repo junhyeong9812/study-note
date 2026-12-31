@@ -80,7 +80,7 @@
 - `UniqueConstraint(fields=['slug', 'published_at'])` 는 두 칸 값의 조합이 겹치는지 본다.
 - `published_at` 은 날짜와 시각을 함께 담으므로 오전 9시와 오후 3시는 다른 값이다.
 - 그래서 조합이 달라 DB 는 두 글을 모두 받는다 — 제약 이름 `unique_slug_per_date` 와 실제 범위가 어긋난다(돌려 보면 둘 다 저장되고, 시각까지 같은 글만 막힌다).
-- 날짜 단위 검사를 하는 `unique_for_date` 는 Django 검증 단계의 규칙이라 DB 가 지키는 것이 아니다 — `full_clean()` 을 불러야 걸린다.
+- 날짜 단위 검사를 하는 `unique_for_date` 는 Django 검증 단계의 규칙이라 DB 가 지키는 것이 아니다 — 폼 검증이나 `full_clean()` 을 거쳐야 걸린다.
 - 근거: 2-summary 「어디서 틀리나 6」 · 「구현 세부사항 대 언어 보장」.
 
 ### 9. `ForeignKey` 는 「다」 쪽 테이블의 칸에, `ManyToManyField` 는 따로 생긴 중간 테이블에

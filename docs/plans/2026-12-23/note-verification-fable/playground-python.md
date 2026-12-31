@@ -1774,12 +1774,12 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 | 2-summary 「구현 세부사항」 표 세 줄 | 사실 | 404 「같다고 보장하지 않음」 → 진짜 Flask 는 메서드가 없으면 405 · SAVEPOINT 지원 `(확인 필요)` → 설명글이 요구 · `environ_base` `(확인 필요)` → 돌려 확인 | 실행(Flask 3.1.3): `delete('/p')` 가 405 · `environ_base['HTTP_AUTHORIZATION']` 이 다음 요청의 헤더로 왔다 · 같은 `session.py` 의 `begin_nested` 설명글: "The target database(s) and associated drivers must support SQL SAVEPOINT for this method to function correctly." | 고침 |
 | 2-summary 「더 들어가면」 일곱 줄 + 새 줄 | 사실 | `(확인 필요)` 일곱 → 기본 scope · scope 다섯 · `TestClient` 의 수집 경고 · 「Where to patch」 · 기본이 `MagicMock`(비동기면 `AsyncMock`) · `--cov` 는 pytest-cov · `TESTING` · (보탬) `Product.create` 는 Flask-SQLAlchemy 의 메서드가 아니다 | [pytest 문서 `how-to/fixtures`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/fixtures.rst): "Possible values for ``scope`` are: ``function``, ``class``, ``module``, ``package`` or ``session``." · [Python 문서 `unittest.mock`](https://github.com/python/cpython/blob/3.14/Doc/library/unittest.mock.rst): "The basic principle is that you patch where an object is *looked up*" · "If *new* is omitted, then the target is replaced with an :class:`AsyncMock` if the patched object is an async function or a :class:`MagicMock` otherwise." · [Flask 문서 `config`](https://github.com/pallets/flask/blob/3.1.3/docs/config.rst): "Exceptions are propagated rather than handled by the the app's error handlers. ... You should enable this in your own tests." · 실행: `PytestCollectionWarning: cannot collect test class 'TestClient' because it has a __init__ constructor` · `unrecognized arguments: --cov=app` | 고침 |
 | 3-answer 정답 4 · 8 · 10 | 질문정답 | 「예상」 → 「결과」 · 「코드를 읽어 추론한 것」 → 「돌려 확인했다」 · 정답 10 끝의 「(원본에 근거 없음 — 추론)」을 지움(준비물을 본문 밖으로 꺼낸다는 풀이는 fixture 의 정의 그대로다) | 실행 | 고침 |
-| 2-summary 「어디서 틀리나 4」 | 확인하지 못함 | `commit()` 을 부르는 코드까지 되돌리는 방법으로 SQLAlchemy 문서의 「Joining a Session into an External Transaction」 절을 가리키기만 했다. 그 방법으로 고친 `db` fixture 를 SQLite 에서 돌려 보았으나 같은 `IntegrityError` 로 실패했다(메모리 SQLite 와 드라이버의 SAVEPOINT 처리 탓인지 가르지 못했다) — 도는 fixture 는 글에 싣지 않았다 | [SQLAlchemy 문서 `orm/session_transaction`](https://github.com/sqlalchemy/sqlalchemy/blob/rel_2_1_10/doc/build/orm/session_transaction.rst) | 확인하지 못함 |
+| 2-summary 「어디서 틀리나 4」 | 사실 | (보탬) `commit()` 을 부르는 코드까지 되돌리는 방법으로 SQLAlchemy 문서의 「Joining a Session into an External Transaction」 절을 가리킴 · SQLite 에서는 드라이버의 옛 트랜잭션 방식 때문에 그대로는 듣지 않고, `isolation_level = None` 과 직접 보내는 `BEGIN` 이 필요하다 | [SQLAlchemy 문서 `orm/session_transaction`](https://github.com/sqlalchemy/sqlalchemy/blob/rel_2_1_10/doc/build/orm/session_transaction.rst) · [`dialects/sqlite/base.py` 의 설명글](https://github.com/sqlalchemy/sqlalchemy/blob/rel_2_1_10/lib/sqlalchemy/dialects/sqlite/base.py): "a new SAVEPOINT emitted before a BEGIN will function on its own but fails to participate in the enclosing transaction" · 실행: 그대로는 둘째 바퀴에서 `IntegrityError`, 두 설정을 넣으면 남은 행 0 | 고침 |
 | 3-answer 의 원본 코드 섹션 2 · 3 | 구조 | 원본 `conftest.py` 는 그대로는 격리가 서지 않는다 — `commit()` 까지 되돌리는 `db` fixture 를 PostgreSQL 같은 DB 에서 돌려 확인한 뒤 원본 옆에 싣고 `(1000, 200)` 을 `(1000, 201)` 로 고친 판을 나란히 두는 안 | 위 실행 | 제안 |
 
 글이 맞았던 것: 빈 JSON 의 400 과 남는 count · `id` 가 「개수 + 1」 · `call(50000, 'tok_test')` · `items_db.clear()` 를 뺀 둘째 실행의 `AssertionError` · 패치 밖의 `RuntimeError`.\
 문장 다듬기: 없음.\
-갈래별 수 — 사실 15 · 질문정답 5 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+갈래별 수 — 사실 16 · 질문정답 5 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
 
 ### python-web-deep/15-api-rate-limit
 
@@ -1788,7 +1788,7 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
 | 2-summary 「어디서 틀리나 1」 · 「구현 세부사항」 표 | 사실 | 「429 에는 반드시 `Retry-After`」(원본 팁)에 명세의 말을 붙임 → RFC 6585 는 MAY · 429 는 RFC 6585, `Retry-After` 는 RFC 9110(초는 0 이상의 정수) · 도구의 기본값: `flask-limiter` 의 429 에는 두 헤더가 없고 DRF 에는 `Retry-After` 만 있다 | [RFC 6585 4](https://www.rfc-editor.org/rfc/rfc6585.txt): "The response representations SHOULD include details explaining the condition, and MAY include a Retry-After header" · [RFC 9110 10.2.3](https://www.rfc-editor.org/rfc/rfc9110.txt): "delay-seconds = 1*DIGIT" · [flask-limiter 문서 `configuration`](https://github.com/alisaifee/flask-limiter/blob/master/doc/source/configuration.rst): "Enables returning :ref:`ratelimit-headers`. Defaults to ``False``" · 실행(flask-limiter 4.1.1 · DRF 3.18.3) | 고침 |
-| 2-summary 「어디서 틀리나 2」 · 3-answer 정답 8 | 사실 | 올림을 쓰면 「이런 일이 없다(원본에 근거 없음 — 추론)」 → 0.1초 이상일 때만 그렇다. `retry_after` 가 먼저 소수 첫째 자리로 반올림되어, 남은 시간이 0.05초 미만이면 올림을 써도 0 | 실행(가짜 시계): 남은 0.03초 → `retry_after 0.0` → `math.ceil` 0 | 고침 |
+| 2-summary 「어디서 틀리나 2」 · 3-answer 정답 8 | 사실 | 올림을 쓰면 「이런 일이 없다(원본에 근거 없음 — 추론)」 → 늘 그렇지는 않다. `retry_after` 가 먼저 소수 첫째 자리로 반올림되어, 남은 시간이 0.05초 미만이면 올림을 써도 0 (1.04초가 남으면 `1.0` 이 되어 올림을 써도 조금 이르다) — 반올림하기 전의 값을 올려야 한다 | 실행(가짜 시계): 남은 0.03초 → `retry_after 0.0` → `math.ceil` 0 · 남은 1.04초 → `1.0` → 1초 뒤의 재시도가 거부 | 고침 |
 | 2-summary 「구현 세부사항」 표(`time.sleep(1)`) | 사실 | 「정확히 1초라는 보장은 … (확인 필요)」 → 1초 이상 1.5초 미만이라는 데 기댄다 — 1.5초를 넘으면 남은 토큰이 2 | [Python 문서 `time`](https://github.com/python/cpython/blob/3.14/Doc/library/time.rst): "The suspension time may be longer than requested by an arbitrary amount" · "The function now sleeps at least *seconds*" · 실행(가짜 시계): 0.99 → 0 · 1.0 ~ 1.49 → 1 · 1.5 → 2 | 고침 |
 | 2-summary 「동작 방식 (4)」 | 사실 | (보탬) 뒤 단계가 거부한 요청이 앞 단계를 채우는 실제 모습 — 1초에 9번씩 보내면 101번째가 「분당」으로 거부되며 초당 목록이 10 이 되고 그다음부터 사유가 「초당」으로 바뀐다 | 실행(가짜 시계) | 고침 |
 | 2-summary 「문법」 두 줄 | 사실 | (보탬) `capacity` 보다 큰 `consume(n)` 은 영영 거부인데 `retry_after` 는 유한 · 원본 주석의 「추가 제한」과 달리 라우트의 제한은 기본 제한을 대신한다 | 실행: `consume(6)` → `retry_after: 0.5` · flask-limiter 4.1.1 의 `limit` 설명글: "whether the decorated limit overrides the default limits (Default: ``True``)" · 실행: `100 per minute` 를 붙인 라우트는 60번을 모두 통과했고, 제한을 붙이지 않은 라우트는 기본 제한 `50 per hour` 로 51번째에 걸렸다 | 고침 |
@@ -1823,6 +1823,17 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 문장 다듬기: 없음.\
 갈래별 수 — 사실 24 · 질문정답 6 · 낡음 4 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
 
+### 묶음 13 의 출처 대조
+
+- 다섯 주제의 고친 자리를 출처(SQLAlchemy 2.1.10 · Alembic · Flask 3.1.3 · Flask-JWT-Extended · Werkzeug 3.1.9 · `limits` · Django REST framework · Django `stable/6.1.x` · Python 3.14 문서 · RFC 6585 · 8725 · 9110 · 9700 · IETF 초안 12판 · PostgreSQL · SQLite · MySQL 소스 · Redis · nginx · OWASP)를 새로 받아 견주고, 정답 코드와 원본의 Flask · pytest · Django 코드를 같은 판의 라이브러리로 처음부터 다시 돌렸다.
+- 바로잡은 것 넷(사실):
+  - `15-api-rate-limit` 의 단조 시계 「프로세스가 다르면 값을 견줄 수 없다」 → 한 컴퓨터 안에서는 모든 프로세스가 같은 시계를 본다(Python 문서 `time.monotonic`: "the clock is now the same for all processes"). 견줄 수 없는 것은 컴퓨터가 다를 때다.
+  - 같은 글 「어디서 틀리나 2」 · 정답 8 의 「빈틈없이 막으려면 `max(1, math.ceil(...))`」 → 1.04초가 남으면 `retry_after` 가 `1.0` 이 되어 1초 뒤의 재시도가 거부된다. 반올림하기 전의 값을 올려야 한다. 「0.1초 이상 남았을 때는 `'1'`」도 1초가 넘으면 맞지 않아 `0.5` 의 예로 좁혔다.
+  - `10-flask-sqlalchemy` 표의 「PostgreSQL 에서만 맞는 말」 → 견준 제품은 셋뿐이라 「모든 제품에 맞는 말이 아니다」로 좁혔다.
+  - 같은 글의 「부를 때마다 `LegacyAPIWarning`」 → 파이썬의 기본 거르개는 같은 자리의 경고를 되풀이해 보이지 않는다(실행: 세 번 불러 한 번). 「낸다」로 고쳤다.
+- 말을 좁히거나 보탠 것 여섯: `10` 의 `synchronize_session=False` 에 옛 값이 남는 기한(만료되어 다시 읽을 때까지) · `12` 의 「따로 돌리면 통과」에서 `(1000, 200)` 묶음을 뺌 · `12` 의 바깥 트랜잭션 방법이 SQLite 에서 듣는 조건(확인하지 못함이던 것을 돌려 확정) · `15` 의 다단계 예에 「같은 1초 안에 몰아서」(초당 9번을 고르게 이으면 사유가 「초당」으로 바뀌지 않는다) · `15` 의 flask-limiter 창은 첫 요청부터 잰다(`limits` 문서 `strategies`) · `01` 정답 8 의 `unique_for_date` 에 폼 검증을 더함.
+- 돌리지 못한 것: PostgreSQL · MySQL · Redis · nginx 의 동작 — 문서와 소스의 글자로만 대조했다.
+
 ### 묶음 13 의 검사
 
 - `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험(450) · 동기화 시험(35) 통과 · `gen_area_readme.py --check` 통과.
@@ -1830,7 +1841,7 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 - 질문의 번호와 수: `1-question.md` 의 번호 줄 수(18 · 21 · 28 · 30 · 34)와 `3-answer.md` 의 `### N.` 수(10 · 10 · 10 · 10 · 9)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
 - 질문의 글을 고친 곳: 없다(`1-question.md` 다섯은 한 줄도 바뀌지 않았다).
 - 정리 글에서 바뀐 줄: 21 · 14 · 17 · 16 · 27 줄을 고치거나 지웠고 27 · 23 · 21 · 19 · 32 줄이 들어왔다 — 모두 사실을 확정하거나 보탠 줄이고 다듬기만 한 줄은 없다.
-- 갈래별 수는 고친 자리로 센 것이다(표의 한 줄이 여러 자리를 묶는다). 다섯 주제를 더하면 사실 82 · 질문정답 19 · 낡음 10 · 구조 제안 5 · 확인하지 못함 1 이다.
+- 갈래별 수는 고친 자리로 센 것이다(표의 한 줄이 여러 자리를 묶는다). 다섯 주제를 더하면 사실 83 · 질문정답 19 · 낡음 10 · 구조 제안 5 · 확인하지 못함 0 이다.
 - 커밋: 주제마다 하나씩.
 
 ### 다음 묶음이 알아야 할 것

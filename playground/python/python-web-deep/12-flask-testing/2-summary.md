@@ -274,8 +274,8 @@ pytest 실행 명령(원본의 모음):
 왜 틀렸나: `user` fixture 는 그 안에서 `db.session.commit()` 을 부른다.
 SQLAlchemy 2.x 의 `Session.commit()` 은 SAVEPOINT 만 닫지 않는다 — 문서의 말로 「가장 바깥 트랜잭션을 조건 없이 확정하고, 걸려 있던 SAVEPOINT 를 모두 푼다」. 확정된 뒤의 `rollback()` 은 되돌릴 것이 없다.
 그래서 `user` 가 다음 테스트에 남는다 — 원본의 `conftest.py` 와 `test_products.py` 를 실제 Flask 앱(SQLite)에 옮겨 돌리면, `username` 이 UNIQUE 일 때 `user` 를 쓰는 둘째 테스트부터 `IntegrityError: UNIQUE constraint failed` 로 준비 단계에서 멈춘다(일곱 가운데 둘 통과 · 다섯 오류).
-UNIQUE 를 떼어도 앞 테스트가 만든 상품 셋이 남아 `test_create_product` 의 `Product.query.count() == 1` 이 `assert 4 == 1` 로 실패한다. 테스트를 하나씩 따로 돌리면 통과하므로 순서에 묶인 실패다.
-`commit()` 을 부르는 코드까지 되돌리려면 세션을 「바깥에서 미리 연 트랜잭션」에 묶는 방법을 쓴다 — SQLAlchemy 문서의 「Joining a Session into an External Transaction (such as for test suites)」 절이 그 방법이다.
+UNIQUE 를 떼어도 앞 테스트가 만든 상품 셋이 남아 `test_create_product` 의 `Product.query.count() == 1` 이 `assert 4 == 1` 로 실패한다. 이 테스트들은 하나씩 따로 돌리면 통과하므로 순서에 묶인 실패다(위 3번의 `(1000, 200)` 묶음만은 따로 돌려도 실패한다).
+`commit()` 을 부르는 코드까지 되돌리려면 세션을 「바깥에서 미리 연 트랜잭션」에 묶는 방법을 쓴다 — SQLAlchemy 문서의 「Joining a Session into an External Transaction (such as for test suites)」 절이 그 방법이다. SQLite 에서는 파이썬 드라이버(`sqlite3`)가 SAVEPOINT 앞에 `BEGIN` 을 보내지 않아 그대로는 같은 `IntegrityError` 가 나고, 연결할 때 `isolation_level = None` 으로 두고 트랜잭션을 열 때 `BEGIN` 을 직접 보내면 `commit()` 한 행까지 되돌려진다(돌려 확인).
 
 ### 5. 패치하지 않으면 진짜를 부른다
 

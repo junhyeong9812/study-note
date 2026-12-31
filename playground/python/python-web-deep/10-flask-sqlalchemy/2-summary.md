@@ -320,7 +320,7 @@ SQLAlchemy 는 엔진이나 연결에 격리 수준을 정해 줄 수 있을 뿐
 |---|---|
 | `db.Model` · `Model.query` · `first_or_404` | Flask-SQLAlchemy 확장(파이썬 언어가 아님) |
 | `relationship` · `secondary` · `remote_side` · `lazy='dynamic'` | SQLAlchemy 라이브러리 — 권장 API 는 버전마다 바뀐다. 2.0 부터 `Query` 와 `lazy='dynamic'` 은 「옛 방식(legacy)」으로 분류된다(「더 들어가면」) |
-| 「트랜잭션 격리 기본 READ COMMITTED」(원본 주석) | 데이터베이스 제품 · 설정 — PostgreSQL 에서만 맞는 말이다(MySQL 은 REPEATABLE READ · SQLite 는 SERIALIZABLE) |
+| 「트랜잭션 격리 기본 READ COMMITTED」(원본 주석) | 데이터베이스 제품 · 설정 — 모든 제품에 맞는 말이 아니다(PostgreSQL 은 READ COMMITTED 가 맞지만 MySQL 은 REPEATABLE READ · SQLite 는 SERIALIZABLE) |
 | `unique=True` → UNIQUE 제약 | SQLAlchemy 가 `CREATE TABLE` 에 UNIQUE 제약을 적는다. 그 제약을 지키는 유일 인덱스는 데이터베이스가 만든다 — PostgreSQL 과 SQLite 의 문서가 그렇게 적는다. `index=True` 를 함께 주면 제약 대신 `CREATE UNIQUE INDEX` 가 나간다 |
 | `flask db migrate` 가 변경을 알아챈다 | Alembic 의 자동 비교 기능 — 테이블 이름 · 컬럼 이름을 바꾼 것과 이름 없는 제약은 알아채지 못한다고 문서가 적는다. 컬럼 이름을 바꾸면 「새 컬럼 추가 + 옛 컬럼 삭제」로 나와, 그대로 적용하면 그 컬럼의 값이 사라진다 |
 | 데모 출력의 사전 키 순서(`id` 가 먼저) | 파이썬 언어 명세의 「사전은 삽입 순서를 지킨다」 — 3.7 부터 언어가 보장한다(3.6 에서는 CPython 의 구현 세부였다) |
@@ -374,9 +374,9 @@ SQLAlchemy 는 엔진이나 연결에 격리 수준을 정해 줄 수 있을 뿐
 ## 더 들어가면
 
 - 원본의 `order_items` 에는 `quantity` 컬럼이 있지만, `secondary` 관계는 두 외래 키만 채운다 — `order.products = [p1, p2]` 로 넣으면 `quantity` 는 두 행 모두 컬럼 기본값 1 이다. 수량을 다루려면 `secondary` 를 쓰지 않고 중간 테이블을 모델 클래스로 만드는 「연관 객체(association object)」 방식을 쓴다.
-- `Model.query.get(pk)` 는 SQLAlchemy 2.0 부터 옛 방식이다 — 돌아가기는 하지만 부를 때마다 `LegacyAPIWarning` 이 나오고, `db.session.get(Model, pk)` 를 쓰라고 알린다. Flask-SQLAlchemy 문서도 `Model.query` 전체를 옛 방식으로 분류하고 `db.session.execute(db.select(...))` 를 권한다.
+- `Model.query.get(pk)` 는 SQLAlchemy 2.0 부터 옛 방식이다 — 돌아가기는 하지만 `Session.get()` 으로 옮기라는 `LegacyAPIWarning` 을 낸다. 지금 방식은 `db.session.get(Model, pk)` 다. Flask-SQLAlchemy 문서도 `Model.query` 전체를 옛 방식으로 분류하고 `db.session.execute(db.select(...))` 를 권한다.
 - `lazy='dynamic'` 도 SQLAlchemy 2.0 부터 옛 방식이다 — 문서는 `lazy='write_only'` 를 그 뒤를 잇는 방식으로 적는다. `write_only` 관계는 쿼리 객체 대신 `select()` 문을 만들어 주는 컬렉션을 돌려준다.
 - `datetime.utcnow` 는 파이썬 3.12 부터 폐기 예정이다 — 부르면 `DeprecationWarning` 이 나오고, 문서는 `datetime.now(UTC)` 를 쓰라고 적는다. 모델의 기본값이라면 `default=lambda: datetime.now(timezone.utc)` 처럼 함수로 감싸 넘긴다.
-- `Query.update()` · `delete()` 의 일괄 처리는 세션이 이미 들고 있는 객체와 어긋날 수 있어 `synchronize_session` 옵션이 있다. 기본값 `'auto'` 는 세션의 객체도 맞춰 고치고, `synchronize_session=False` 를 주면 DB 의 행만 바뀌고 이미 불러온 객체에는 옛 값이 남는다. 일괄 수정에도 `onupdate` 는 듣는다 — 원본의 일괄 업데이트는 `SET is_active=?, updated_at=?` 로 나간다.
+- `Query.update()` · `delete()` 의 일괄 처리는 세션이 이미 들고 있는 객체와 어긋날 수 있어 `synchronize_session` 옵션이 있다. 기본값 `'auto'` 는 세션의 객체도 맞춰 고치고, `synchronize_session=False` 를 주면 DB 의 행만 바뀌고 이미 불러온 객체에는 `commit()` 등으로 만료되어 다시 읽을 때까지 옛 값이 남는다. 일괄 수정에도 `onupdate` 는 듣는다 — 원본의 일괄 업데이트는 `SET is_active=?, updated_at=?` 로 나간다.
 - `User.is_active == True` 가 참 · 거짓이 아니라 SQL 조건 객체(`BinaryExpression` — 글자로 바꾸면 `users.is_active = true`)가 되는 것은 SQLAlchemy 가 컬럼 속성의 비교 연산자를 다시 정의했기 때문이다.
 - `default=True` 같은 컬럼 기본값은 객체를 만들 때가 아니라 INSERT 가 나갈 때 들어간다 — `User(...)` 를 만든 직후의 `is_active` 는 `None` 이고 `commit()` 뒤에 `True` 가 된다.
