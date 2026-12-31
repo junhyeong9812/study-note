@@ -10,7 +10,7 @@ DB 서버 한 대는 쿼리를 실행하는 일과 데이터를 보관하는 일
   │ SQL · 트랜잭션 · 버퍼 캐시   │   인스턴스가 죽는다       -> 디스크가 그 안에 있으면 데이터도 못 쓴다
   │ WAL · 데이터 파일 · 복구    │   CPU만 더 필요하다       -> 디스크까지 든 큰 서버로 옮긴다
   └───────────────────────────┘   읽기 복제본을 하나 더    -> 데이터 전체를 한 벌 더 복사한다
-                                  밤에는 아무도 안 쓴다    -> 꺼 두면 다시 켤 때 복구부터 한다
+                                  밤에는 아무도 안 쓴다    -> 따로 끄고 켜야 하고, 꺼진 동안의 연결은 실패한다
 ```
 
 - 그래서 디스크를 인스턴스 밖의 네트워크 저장소로 뺀다. 그런데 DB는 변경 하나에 여러 가지를 쓴다. 로그도 쓰고, 고친 페이지도 쓰고, 찢어진 페이지에 대비한 사본도 쓴다([19번](../19-wal-and-logging/2-summary.md) 5절). 저장소가 네트워크 건너에 있고 여러 벌로 복제되면 이 쓰기가 전부 네트워크를 건넌다. 병목이 디스크에서 네트워크로 옮겨 간다(Aurora 2017 논문 1절).
@@ -76,7 +76,7 @@ DB 인스턴스(가게)는 쿼리만 실행하고, 데이터는 따로 떨어진
 
 ### 실험: 같은 변경을 로그 레코드로 쓸 때와 페이지째 쓸 때
 
-"무엇을 쓰느냐"의 크기를 PostgreSQL에서 쟀다. 20만 행(힙 8,696페이지)의 테이블에서 서로 다른 페이지에 있는 2,000행을 한 문장으로 고치고, 그 문장이 만든 WAL을 `EXPLAIN (ANALYZE, WAL)`로 봤다. 문장 앞에는 매번 `CHECKPOINT`를 했다.
+"무엇을 쓰느냐"의 크기를 PostgreSQL에서 쟀다. 20만 행(힙 8,696페이지, `fillfactor = 70`이라 새 행 버전이 같은 페이지에 들어간다)의 테이블에서 서로 다른 페이지에 있는 2,000행을 한 문장으로 고치고, 그 문장이 만든 WAL을 `EXPLAIN (ANALYZE, WAL)`로 봤다. 문장 앞에는 매번 `CHECKPOINT`를 했다.
 
 (실험, PostgreSQL 19.0 PGDG 꾸러미 · Ubuntu 24.04 x86_64 · 유닉스 소켓, 2026-12-31 — 원출력에서 줄을 골라 실었다)
 
@@ -113,9 +113,9 @@ full_page_writes = off  WAL: records=2000 bytes=158000
 - 백그라운드 일의 양은 앞쪽 부하와 반대로 움직이게 한다. 저장 노드가 쓰기를 받느라 바쁘면 옛 판 지우기를 미룬다. 전통적인 DB에서는 쓰기가 몰릴수록 체크포인트와 페이지 쓰기도 함께 는다(3.3절).
 - Neon의 구조도 같은 꼴이고 일을 셋으로 더 나눴다(Neon 문서 "The lakebase architecture").
   - *safekeeper*: WAL을 여러 대에 복제해 받아 두는 서비스. 트랜잭션은 safekeeper의 쿼럼이 WAL을 받았다고 답하면 커밋된 것이다(Paxos).
-  - *pageserver*: WAL을 페이지로 바꾸는 서비스. 컴퓨트 노드가 "이 LSN 때의 이 페이지"를 달라고 하면, 만들어 둔 것이 있으면 주고 없으면 기준 페이지에 WAL을 그 LSN까지 적용해 만든다.
+  - *pageserver*: WAL을 페이지로 바꾸는 서비스. 컴퓨트 노드가 "이 LSN 때의 이 페이지"를 달라고 하면, 만들어 둔 것이 있으면 주고 없으면 기준 페이지에 WAL을 그 LSN까지 적용해 만든다. 컴퓨트 노드는 메모리와 로컬 NVMe 캐시를 먼저 보고, 둘 다 없을 때만 요청한다.
   - 객체 저장소: 오래된 내역을 고칠 수 없는 파일로 보관한다. 쿼리의 경로에는 없고 pageserver만 읽는다.
-- Neon의 pageserver는 받은 WAL을 페이지별로 모아 *레이어 파일*에 적는다. 파일은 두 가지다. 어느 LSN 때의 키 범위를 통째로 담은 이미지 파일과, 어느 LSN 범위의 WAL 레코드를 담은 델타 파일이다. 파일은 만든 뒤에 고치지 않는다(저장소 `neondatabase/neon`의 `docs/pageserver-storage.md` · `docs/glossary.md`).
+- Neon의 pageserver는 받은 WAL을 페이지별로 모아 *레이어 파일*에 적는다. 파일은 두 가지다. 어느 LSN 때의 키 범위를 통째로 담은 이미지 파일과, 어느 LSN 범위의 WAL 레코드(나 페이지 이미지)를 담은 델타 파일이다. 파일은 만든 뒤에 고치지 않는다(저장소 `neondatabase/neon`의 `docs/pageserver-storage.md` · `docs/glossary.md`).
 
 ### 실험: 레코드만 받는 저장 노드의 모형
 
@@ -192,7 +192,9 @@ AZ마다 2개씩 6벌: V=6 Vw=4 Vr=3
             커밋 LSN ≤ VDL 인 트랜잭션에만 "커밋됐다"고 답한다
 ```
 
-- *VDL(Volume Durable LSN)*: 그 지점까지의 로그가 빠짐없이 굳었다고 볼 수 있는 가장 큰 LSN. DB는 레코드 묶음마다 쓰기 쿼럼의 응답을 받으며 이 값을 앞으로 민다(4.1절 · 4.2.1절). LSN의 정의는 [42번](../42-recovery-aries-checkpoints/2-summary.md) 1절에 있다.
+- *VDL(Volume Durable LSN)*: 굳었다고 치는 지점. 로그가 빠짐없이 모인 구간 안에서, 미니 트랜잭션이 끝나는 가장 큰 LSN이다. 1007까지 다 모였어도 끝나는 지점이 900 · 1000 · 1100이면 VDL은 1000이다(4.1절의 예).
+  - *미니 트랜잭션*: 한 덩어리로 적용해야 하는 이어진 로그 레코드의 묶음. 트랜잭션 하나가 여러 미니 트랜잭션으로 나뉜다.
+- DB는 레코드 묶음마다 쓰기 쿼럼의 응답을 받으며 이 값을 앞으로 민다(4.1절 · 4.2.1절). LSN의 정의는 [42번](../42-recovery-aries-checkpoints/2-summary.md) 1절에 있다.
 - **커밋**: 커밋을 맡은 스레드는 트랜잭션의 커밋 LSN을 대기 목록에 적어 두고 다른 일을 한다. VDL이 그 커밋 LSN 이상이 되면 따로 있는 스레드가 클라이언트에 응답한다. WAL 규칙(19번)과 같은 약속인데, "로컬 디스크에 닿았다"가 "쓰기 쿼럼에 닿았다"로 바뀌었다(4.2.2절).
 - **읽기**: 페이지는 버퍼 캐시에서 준다. 캐시에 없을 때만 저장소에 요청한다. 이때 읽기 쿼럼을 모으지 않는다. DB는 자기가 보낸 레코드와 받은 응답을 알고 있어, 요청 시점의 VDL(read-point)까지 다 받은 세그먼트 하나를 골라 그 시점의 페이지를 달라고 한다(4.2.3절).
 - **캐시에서 쫓아내기**: 전통적인 DB는 고친 페이지를 쫓아내기 전에 디스크에 쓴다([07번](../07-buffer-pool/2-summary.md) 3절). Aurora는 쓰지 않고 버린다. 대신 쫓아낼 수 있는 페이지를 페이지 LSN과 VDL의 비교로 제한한다. 지키려는 것은 둘이다. 그 페이지의 변경이 모두 로그에 굳었을 것, 그리고 캐시에 없을 때 지금의 VDL 시점으로 요청하면 굳은 최신 판이 올 것(4.2.3절).
@@ -217,7 +219,7 @@ AZ마다 2개씩 6벌: V=6 Vw=4 Vr=3
 ```text
   부하    ▁▂▅▇▅▂▁▁▁▁▁▁▁▁▁▁▁▂▅
   컴퓨트  ▁▂▅▇▅▂▁▁____________▁▂▅       ____ = 0 (정지). 저장 계층은 그대로 있다
-                  │← 정해진 시간 동안 연결 없음 →│← 첫 연결이 깨운다
+                  │← 정해진 시간 동안 쓰이지 않음 →│← 첫 연결이 깨운다
 ```
 
 - 컴퓨트 노드에 내구성 있는 상태가 없으니 크기를 바꾸거나 꺼도 데이터는 안전하다. 서버리스 DB는 이 성질 위에 선다. 줄고 느는 것은 컴퓨트이고, 저장 요금은 꺼져 있는 동안에도 나온다(AWS 문서 "How Aurora serverless works" · 자동 일시 정지 문서).
@@ -227,14 +229,16 @@ AZ마다 2개씩 6벌: V=6 Vw=4 Vr=3
 |---|---|---|
 | 크기의 단위 | ACU — 메모리 약 2GiB와 그에 맞는 CPU · 네트워크 | CU — 문서의 예는 2 CU가 RAM 8GB |
 | 범위 | 0–384 ACU(엔진과 플랫폼 판에 따라 다르다) | 자동 조절의 폭은 최대와 최소의 차 8 CU까지 |
-| 0으로 가는 조건 | 최소를 0 ACU로 두고, 사용자 연결이 없는 채 기본 300초(5분, 최대 86,400초) | 활동이 없는 채 5분(무료 요금제는 고정, 16 CU 이하만) |
+| 0으로 가는 조건 | 최소를 0 ACU로 두고, 사용자 연결이 없는 채 기본 300초(5분, 최대 86,400초) | 돌고 있는 쿼리가 없는 채 5분(무료 요금제는 고정, 16 CU 이하만) |
 | 깨어나는 시간 | 대략 15초, 24시간 넘게 멈춰 있었으면 30초 이상일 수 있다 | 몇백 밀리초, 7일 넘게 쉬었으면 조금 더 |
 
 - 깨어난 뒤에도 대가가 남는다.
   - 버퍼 캐시가 비어 있다. Neon 문서는 깨어난 뒤 메모리 버퍼가 식어 있어 처음 쿼리가 더 걸릴 수 있다고 적는다. AWS 문서는 최소 용량을 "일하는 데이터가 버퍼 풀에 들어가는 크기"로 두라고 권한다. 그래야 한가할 때 버퍼 풀의 내용이 버려지지 않는다.
   - Aurora serverless 인스턴스는 깨어날 때 **작은 용량에서 시작해** 늘어난다. 멈추기 직전의 용량이 컸어도 그렇다(자동 일시 정지 문서).
-  - 세션에 붙은 것이 사라진다. 세션 매개변수 · 임시 테이블 · prepared statement · advisory lock · `LISTEN`이다(Neon 문서 "Compute lifecycle").
-- 0으로 가지 못하게 막는 것: 열려 있는 사용자 연결 하나면 된다. 쿼리를 돌리지 않는 연결도 그렇다. Aurora에서는 RDS Proxy가 붙은 클러스터, 논리 복제나 binlog 복제를 켠 클러스터의 쓰기 인스턴스도 멈추지 않는다(자동 일시 정지 문서). Neon은 논리 복제의 구독자가 붙어 있으면 멈추지 않는다.
+  - Neon에서는 세션에 붙은 것이 사라진다. 멈출 때 놀고 있는 연결을 닫기 때문이다. 세션 매개변수 · 임시 테이블 · prepared statement · advisory lock · `LISTEN`이다(Neon 문서 "Compute lifecycle").
+- 0으로 가지 못하게 막는 것은 서비스마다 다르다.
+  - Aurora serverless: 열려 있는 사용자 연결 하나면 된다. 쿼리를 돌리지 않는 연결도 그렇다. RDS Proxy가 붙은 클러스터, 논리 복제나 binlog 복제를 켠 클러스터의 쓰기 인스턴스도 멈추지 않는다(자동 일시 정지 문서).
+  - Neon: 돌고 있는 쿼리다. 놀고 있기만 한 연결은 막지 못하고 닫힌다. 트랜잭션을 연 채 놀고 있는 연결(idle in transaction)은 쓰이는 것으로 친다. 논리 복제의 구독자가 붙어 있어도 멈추지 않는다(문서 "Compute lifecycle" · "Scale to Zero").
 - 줄이고 늘릴 때 연결을 끊지 않으려 한다. AWS 문서는 대부분의 조절이 인스턴스를 같은 호스트에 둔 채 일어난다고 적는다. Neon은 Postgres를 VM 안에서 돌리고 그 VM의 CPU와 메모리를 조절한다. 노드가 차면 VM을 다른 기계로 옮긴다(문서 "Autoscaling architecture"). 조절의 제어 루프 일반은 [reliability/41번](../../reliability/41-autoscaling/2-summary.md)이다.
 
 ### 실험: 다시 띄운 직후의 버퍼 캐시
@@ -262,7 +266,7 @@ AZ마다 2개씩 6벌: V=6 Vw=4 Vr=3
 - **로그 재생으로 페이지 만들기** — 기준 이미지 + 그 뒤의 레코드 = 어느 시점의 페이지. 크래시 복구의 redo와 같은 연산을 읽기 경로와 백그라운드에서 돌린다.
 - **고치지 않는 파일의 층과 병합** — Neon의 pageserver는 WAL을 L0 델타 파일로 쌓고 모이면 L1으로 합쳐 다시 나눈다. LSM 트리의 병합과 같은 꼴이다([38-lsm-storage-engine](../38-lsm-storage-engine/2-summary.md)).
 - **copy-on-write와 구조 공유** — 가지와 clone이 부모의 페이지를 가리키다가 바뀐 것만 따로 갖는다([data-structure/26-persistent](../../data-structure/26-persistent/2-summary.md)).
-- **버퍼 캐시** — 컴퓨트 노드에 남은 유일한 큰 상태다. 그래서 컴퓨트를 끄는 일의 대가가 캐시로 나타난다([07-buffer-pool](../07-buffer-pool/2-summary.md)).
+- **버퍼 캐시** — 컴퓨트 노드에 남은 큰 상태다. 잃어도 데이터는 안전하지만 다시 채우는 데 시간이 든다. 그래서 컴퓨트를 끄는 일의 대가가 캐시로 나타난다([07-buffer-pool](../07-buffer-pool/2-summary.md)).
 
 ## 적용 — 풀어나가는 법
 
@@ -292,7 +296,8 @@ static Connection connectWithResume(DataSource ds, Duration budget)
     for (int attempt = 1; ; attempt++) {
         try {
             return ds.getConnection();
-        } catch (SQLTransientConnectionException | SQLNonTransientConnectionException e) {
+        } catch (SQLException e) {
+            if (!connectionFailed(e)) throw e;                    // 인증 실패 같은 것은 바로 올린다
             long backoffMs = Math.min(200L << Math.min(attempt, 4), 3_000)
                     + ThreadLocalRandom.current().nextLong(100);
             if (System.nanoTime() + backoffMs * 1_000_000 > deadline) throw e;  // 한도를 넘기면 그만둔다
@@ -300,18 +305,40 @@ static Connection connectWithResume(DataSource ds, Duration budget)
         }
     }
 }
+
+// SQLSTATE 08 = 연결 예외. 드라이버마다 예외의 클래스가 달라 클래스로 가르지 않는다
+static boolean connectionFailed(SQLException e) {
+    String state = e.getSQLState();
+    if (state == null) return e instanceof SQLTransientConnectionException;  // 풀이 기다리다 포기
+    return state.startsWith("08");
+}
 ```
 
-(실험, JDK 21.0.5 temurin, 2026-12-31 — 처음 몇 번을 `SQLTransientConnectionException`으로 실패하게 만든 가짜 `DataSource`로 돌렸다. 대기 시간에는 무작위 값이 들어 있다)
+(실험, JDK 21.0.5 temurin, 2026-12-31 — 처음 몇 번을 SQLSTATE `08001`로 실패하게 만든 가짜 `DataSource`로 돌렸다. 대기 시간에는 무작위 값이 들어 있다)
 
 ```text
-세 번 실패한 뒤 열리는 경우 · 한도 20초:  시도 4 에 연결 · 3.1 초
-끝내 열리지 않는 경우 · 한도 5초:        포기: 시도 4 번 · 3.0 초 · connect timed out
+세 번 실패한 뒤 열리는 경우 · 한도 20초:  시도 4 에 연결 · 3.0 초
+끝내 열리지 않는 경우 · 한도 5초:        포기: 시도 4 번 · 2.9 초 · connect timed out
 ```
 
-- AWS 문서의 권고는 이렇다. 연결 타임아웃을 15초보다 길게(하루 넘게 쉬는 DB면 30초 이상) 두고, 첫 시도가 일시적인 까닭으로 실패하면 다시 연결한다. 인증 실패는 다시 시도하지 않는다. 위 코드는 연결 계열의 예외만 다시 시도하므로 인증 실패는 바로 올라간다.
+예외의 클래스가 아니라 SQLSTATE로 가르는 까닭은 실제 드라이버로 봤다.
+
+(실험, JDK 21.0.5 temurin · pgjdbc 42.7.3 · HikariCP 7.0.2 · MySQL Connector/J 9.4.0 · PostgreSQL 19.0, 2026-12-31)
+
+```text
+pgjdbc · 닫힌 포트               PSQLException                     08001   다시 시도
+pgjdbc · 답이 없는 포트(타임아웃)   PSQLException                     08001   다시 시도
+pgjdbc · 틀린 비밀번호            PSQLException                     28P01   바로 올림
+HikariCP 뒤의 pgjdbc · 닫힌 포트   SQLTransientConnectionException   08001   다시 시도
+HikariCP 뒤의 pgjdbc · 틀린 비밀번호 SQLTransientConnectionException   28P01   바로 올림
+Connector/J · 닫힌 포트          CommunicationsException           08S01   다시 시도
+```
+
+- `SQLTransientConnectionException`만 잡았다면 pgjdbc와 Connector/J의 연결 실패는 다시 시도하지 않고, HikariCP 뒤의 인증 실패는 다시 시도했을 것이다.
+
+- AWS 문서의 권고는 이렇다. 연결 타임아웃을 15초보다 길게(하루 넘게 쉬는 DB면 30초 이상) 두고, 첫 시도가 일시적인 까닭으로 실패하면 다시 연결한다. 인증 실패는 다시 시도하지 않는다. 위 코드는 SQLSTATE `08`만 다시 시도하므로 인증 실패(`28`)는 바로 올라간다.
 - 한도 없는 재시도는 두지 않는다. 깨어나지 못하는 DB 앞에서 요청이 쌓인다([reliability/06번](../../reliability/06-retry-backoff-jitter/2-summary.md)).
-- 0으로 줄이고 싶으면 커넥션 풀의 놀고 있는 연결도 본다. 풀이 연결을 하나라도 열어 두면 DB는 멈추지 않는다([21번](../21-connection-pooling/2-summary.md)).
+- Aurora serverless를 0으로 줄이고 싶으면 커넥션 풀의 놀고 있는 연결도 본다. 풀이 연결을 하나라도 열어 두면 멈추지 않는다([21번](../21-connection-pooling/2-summary.md)).
 
 ### 3. 깨어난 직후의 느린 쿼리를 본다
 
@@ -337,7 +364,7 @@ SELECT pg_prewarm('acct'), pg_prewarm('acct_pkey');
 ### 1. 멈춰 있던 DB의 첫 연결이 타임아웃난다
 
 - **현상**: 한동안 요청이 없던 뒤의 첫 요청만 실패하고, 잠시 뒤에 다시 하면 된다.
-- **보이는 형태**: 앱 로그에 연결 타임아웃(JDBC라면 `connect timed out` 류의 `SQLException`). DB 쪽에는 그 시각에 인스턴스가 다시 시작됐다는 이벤트가 있다.
+- **보이는 형태**: 앱 로그에 연결 타임아웃(JDBC라면 `connect timed out` 류의 `SQLException`). Aurora라면 그 시각에 인스턴스가 깨어나기 시작하고 마쳤다는 이벤트가 있다.
 - **원인**: 자동 일시 정지한 컴퓨트를 첫 연결이 깨운다. Aurora serverless는 그 시간이 대략 15초이고 하루 넘게 멈췄으면 30초 이상일 수 있다. 클라이언트의 연결 타임아웃이 그보다 짧다.
 - **대처**
   - 긴급: 연결 타임아웃을 깨어나는 시간보다 길게 올리고 연결을 한도 안에서 다시 시도한다(적용 2).
@@ -345,9 +372,9 @@ SELECT pg_prewarm('acct'), pg_prewarm('acct_pkey');
 
 ### 2. 0으로 줄지 않아 요금이 그대로다
 
-- **현상**: 최소 용량을 0으로 두었는데 밤새 컴퓨트 요금이 나온다.
+- **현상**: Aurora serverless의 최소 용량을 0으로 두었는데 밤새 컴퓨트 요금이 나온다.
 - **보이는 형태**: 용량 지표가 0으로 내려가지 않는다. 쿼리는 거의 없다.
-- **원인**: 멈춤의 조건은 "쿼리가 없다"가 아니라 "사용자 연결이 없다"이다. 커넥션 풀의 놀고 있는 연결, 모니터링 도구, 닫지 않은 개발 도구의 창이 막는다. Aurora에서는 RDS Proxy · 논리 복제 · binlog 복제도 막는다(자동 일시 정지 문서).
+- **원인**: 멈춤의 조건은 "쿼리가 없다"가 아니라 "사용자 연결이 없다"이다. 커넥션 풀의 놀고 있는 연결, 모니터링 도구, 닫지 않은 개발 도구의 창이 막는다. RDS Proxy · 논리 복제 · binlog 복제도 막는다(자동 일시 정지 문서). Neon은 놀고 있는 연결을 닫고 멈추므로 같은 풀이라도 결과가 다르다(7절).
 - **대처**: DB에서 열린 연결의 출처를 조회해 하나씩 닫는다(`pg_stat_activity`). 풀의 최소 연결 수를 0으로 두고 놀고 있는 연결의 수명을 짧게 한다. 막는 기능을 꼭 써야 하면 그 DB는 0이 되지 않는 것으로 예산을 잡는다.
 
 ### 3. 깨어난 직후와 용량이 줄어든 뒤에 지연이 급증한다
@@ -366,7 +393,7 @@ SELECT pg_prewarm('acct'), pg_prewarm('acct_pkey');
 
 ### 5. 정지를 지난 세션 상태가 사라져 앱이 깨진다
 
-- **현상**: 쉬었다 돌아온 뒤 `prepared statement … does not exist` 류의 에러가 나거나, 알림을 기다리던 워커가 조용히 아무것도 받지 못한다.
+- **현상**: Neon처럼 놀고 있는 연결을 닫고 멈추는 서비스에서, 쉬었다 돌아온 뒤 `prepared statement … does not exist` 류의 에러가 나거나, 알림을 기다리던 워커가 조용히 아무것도 받지 못한다.
 - **보이는 형태**: 연결이 끊겼다 다시 맺어진 흔적. 잡아 두었던 advisory lock이 풀려 같은 작업이 두 번 돈다.
 - **원인**: 컴퓨트가 멈추면 연결이 닫히고 세션에만 있던 것(세션 매개변수 · 임시 테이블 · prepared statement · advisory lock · `LISTEN`)이 사라진다(Neon 문서 "Compute lifecycle").
 - **대처**: 다시 연결할 때 세션 설정과 `LISTEN`을 다시 건다. 오래 잡는 락과 알림에 기대는 워커가 붙는 DB는 0으로 줄이지 않는다. 락을 잃어도 두 번 돌지 않게 작업을 멱등하게 만든다.
@@ -378,7 +405,7 @@ SELECT pg_prewarm('acct'), pg_prewarm('acct_pkey');
 - 커밋은 "로그가 쓰기 쿼럼에 굳은 지점이 내 커밋 LSN을 지났다"이다. 쓰는 노드가 하나라 이 지점 하나만 앞으로 밀면 되고, 재시작 때 redo를 다시 적용할 일이 없다.
 - 페이지가 "어느 LSN 때의 판"으로 불리므로 복제본 · 가지 · 과거 시점의 복원이 데이터의 복사가 아니라 내역의 한 지점을 가리키는 일이 된다.
 - 여섯 벌 · 쓰기 4 · 읽기 3은 AZ 하나의 고장에 쓰기를, AZ 하나와 노드 하나의 고장에 데이터를 지키려는 수다.
-- 서버리스는 상태 없는 컴퓨트를 0까지 줄이는 것이고, 대가는 깨어나는 시간 · 식은 버퍼 캐시 · 사라지는 세션 상태다. 멈춤을 막는 것은 쿼리가 아니라 열린 연결이다.
+- 서버리스는 상태 없는 컴퓨트를 0까지 줄이는 것이고, 대가는 깨어나는 시간 · 식은 버퍼 캐시 · 사라지는 세션 상태다. 멈추는 조건은 서비스마다 다르다. Aurora serverless는 놀고 있는 연결 하나로도 멈추지 않고, Neon은 놀고 있는 연결을 닫고 멈춘다.
 
 ## 관련 주제·근거
 
@@ -412,5 +439,5 @@ SELECT pg_prewarm('acct'), pg_prewarm('acct_pkey');
 - 실험(2026-12-31, Ubuntu 24.04 x86_64 · Linux 7.0 · 24코어)
   - PostgreSQL 19.0(PGDG 꾸러미 `19.0-2.pgdg24.04+1`, 사용자 권한으로 띄운 임시 클러스터 · 유닉스 소켓): `full_page_writes`를 켜고 끈 채 같은 `UPDATE`가 만든 WAL의 크기와 체크포인트가 쓴 페이지 수, 다시 띄운 직후 · 그다음 · `pg_prewarm` 뒤의 `Buffers`와 실행 시간
   - Python 3.12.3: 레코드만 받는 저장 노드의 모형(어느 LSN 때의 페이지 · 접기 · 가지), 두 쿼럼 구성의 고장 조합 세기
-  - JDK 21.0.5: 가짜 `DataSource`로 연결 재시도 코드의 두 경우
+  - JDK 21.0.5: 가짜 `DataSource`로 연결 재시도 코드의 두 경우, 실제 드라이버(pgjdbc 42.7.3 · Connector/J 9.4.0)와 HikariCP 7.0.2가 연결 실패와 인증 실패에 던지는 예외와 SQLSTATE
   - 돌리지 않은 것: Aurora와 Neon 그 자체(계정이 필요하다) — 두 서비스의 수치는 모두 논문과 문서의 값이다. 네트워크 건너의 저장소에서 캐시 미스 한 번이 걸리는 시간, 여러 대에 걸친 쿼럼 쓰기, 실제 자동 일시 정지와 깨어나기
