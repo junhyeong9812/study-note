@@ -1284,3 +1284,119 @@
 - **원본의 「구문」 줄에 든 값이 브라우저에서 올바른 값이 아닐 수 있다** — `CSS.supports` 로 값마다 재고, Firefox 는 저장소의 값 열거형으로 대조한다(`break-*` 의 `always` · `column` · `avoid-region` 이 그랬다).
 - **「코드에서 읽은」 데모가 그 속성 줄 없이도 같은 모습일 수 있다** — 속성 줄을 뺀 것과 나란히 재서, 같으면 가리는 법(글을 얼마나 늘리면 달라지는지)을 잰 값으로 적는다.
 - 인쇄의 동작은 `--print-to-pdf` 로 뽑아 쪽 수와 쪽마다의 글로 잴 수 있다(`@page :left` 의 머리글로 왼쪽 · 오른쪽 쪽도 가려진다).
+
+## 묶음 11 (responsive 01 · 05 · 06 · 08 · 09) — 기준 `728cff29e`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 · sync 테스트 · 생성 문서 `--check` 통과.
+
+글의 예제는 "실행하지 않음"이라 밝힌 것이라 글의 실행 기록은 손대지 않았다. 고친 문장과 질문의 답을 확인하려고 작은 페이지를 Chrome 159 에서 열어 쟀다 — 계산값(`getComputedStyle`) · `innerWidth` · `matchMedia` · 요소의 자리 · 요청의 우선순위. 모바일의 것은 Chrome 의 모바일 흉내(화면 390px)로 쟀고 실제 기기에서는 재지 않았다. 아래 표의 "Chrome 159 에서 잰 값"이 그것이다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+다섯 주제에 공통인 출처: CSS Values and Units 4 편집자 초안 <https://drafts.csswg.org/css-values-4/> · Media Queries 4 편집자 초안 <https://drafts.csswg.org/mediaqueries-4/> · MDN 호환 자료 `mdn/browser-compat-data`.
+
+### responsive/01-viewport-meta
+
+본 것: `2-summary.md` 297줄 · `1-question.md` 152줄 · `3-answer.md` 322줄(771줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:248 · 297, `3-answer.md`:54 | 사실 | 980px 가 구현 관례라는 줄의 (확인 필요) → 출처를 적음(초안은 「대개 980 ~ 1024px」 · 980 은 iOS Safari 의 기본값) | CSS Viewport Module 1 편집자 초안 <https://drafts.csswg.org/css-viewport/> "mobile browsers generally use a fixed initial containing block width that mimics common desktop browser window size (typically 980-1024px). The resulting layout is then scaled down to fit in the available screen space." · Apple 「Configuring the Viewport」 "The default width is 980 pixels." · Chrome 159 에서 잰 값(모바일 흉내 390px · 메타 태그 없음 — `innerWidth` 980, 배율 0.398) | 고침 |
+| `2-summary.md`:149, `3-answer.md`:69 | 사실 | 메타 태그가 없으면 작은 화면용 규칙이 맞지 않는다는 줄의 "(원본에 근거 없음 — 추론)" → 잰 값으로 적음 | MDN `meta name="viewport"` "if the virtual viewport is 980px for example, media queries that kick in at 640px or 480px or less will never be used" · Chrome 159 에서 잰 값(모바일 흉내 390px — 태그 없음: `(max-width: 600px)` 거짓 · `width=device-width, initial-scale=1`: `innerWidth` 390, 참) | 고침 |
+| `2-summary.md`:249 | 사실 | 데스크톱 브라우저에서의 효과는 "다를 수 있다 (확인 필요)" → 데스크톱 Chrome 은 태그를 따르지 않는다 | Chrome 159 에서 잰 값(모바일 흉내를 끈 창 390px · 1200px — 태그 없음 · `width=device-width` · `width=400` 모두 `innerWidth` 가 창 너비 그대로. 모바일 흉내에서는 `width=400` 이 400 이 된다) | 고침 |
+| `2-summary.md`:293 ~ 294 | 사실 | 레이아웃 뷰포트 · 비주얼 뷰포트 · `minimum-scale` 의 (확인 필요) → 확인 표시를 뗌 | CSS Viewport 1 "layout viewport — This is the viewport you get after processing the viewport `<meta>` tag." · "visual viewport — This is the portion of the layout viewport that is currently visible … does not cause reflow of the page’s contents" · 「Properties」 목록의 `minimum-scale` | 고침 |
+| `2-summary.md`:295 | 사실 | "일부 브라우저는 … 무시한다고 알려져 있다 (확인 필요)" → iOS Safari 는 10 판부터 무시 | Apple 「What's New in Safari 10.0」 "The viewport setting for user-scalable is ignored." · MDN "Browser settings can ignore this rule, and iOS10+ ignores it by default." | 고침 |
+| `2-summary.md`:296 | 사실 | `initial-scale=1` 과 가로 방향의 (확인 필요) → Apple 의 옛 문서가 적는 범위로 좁힘 | Apple 「Configuring the Viewport」 "if you set the scale to 1.0, Safari assumes the width is device-width in portrait and device-height in landscape orientation." · Chrome 159 에서 잰 값(모바일 흉내 — `initial-scale=1` 만 적어도 `innerWidth` 390) | 고침 |
+| `2-summary.md`:113 ~ 131 | 구조(제안) | 「(4) 확대를 막는 값」에 "iOS Safari 는 이 값을 무시한다"를 한 줄 넣는 안(지금은 「더 들어가면」에만 있다 — "핀치줌 자체를 끈다"가 모든 브라우저의 동작처럼 읽힌다) | 다섯째 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 질문 2 의 20px · 15px(`transform` 은 자리 크기를 바꾸지 않음) · `width=device-width` · `initial-scale` · `maximum-scale` · `user-scalable` 의 뜻(초안의 속성 목록 · MDN) · 확대를 막으면 안 되는 까닭(WCAG 2.2 1.4.4 "text can be resized without assistive technology up to 200 percent") · 질문 1 · 3 ~ 7 의 답.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(지금의 iOS 기기에서 `initial-scale=1` 이 가로 방향의 너비를 바꾸는지 — 기기가 없어 재지 못했다).
+
+### responsive/05-fluid-typography
+
+본 것: `2-summary.md` 285줄 · `1-question.md` 128줄 · `3-answer.md` 230줄(643줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:223 | 낡음 | "나눗셈의 오른쪽이 단위 없는 수여야 오래된 규칙에서도 통한다(확인 필요)" → 앞선 판의 제한이고 Values 4 가 풀었다 | CSS Values 3 <https://www.w3.org/TR/css-values-3/> "At /, check that the right side is `<number>`." · Values 4 "In previous versions of this specification, multiplication and division were limited in what arguments they could take … This version now relaxes those restrictions." · Chrome 159 에서 잰 값(`calc(16px + 24px * (100vw - 400px) / 1200px)` 과 수로 나눈 식이 모든 폭에서 같은 값) | 고침 |
+| `2-summary.md`:242 | 사실 | `clamp()` 의 지원 범위 "원본에 없음 (확인 필요)" → Chrome 79 · Firefox 75 · Safari 13.1 | 호환 자료 `css/types/clamp.json` | 고침 |
+| `2-summary.md`:281 | 사실 | `clamp()` 의 정의 "알려져 있다 … (확인 필요)" → 명세의 정의 | Values 4 "favoring the min calculation if it conflicts with the max. (That is, given clamp(MIN, VAL, MAX), it represents exactly the same value as max(MIN, min(VAL, MAX)))." · Chrome 159(`clamp(30px, 20px, 10px)` → 30px) | 고침 |
+| `2-summary.md`:282 | 사실 | 확대와 `vw` 의 "지적이 있다 (확인 필요)" → WCAG 의 실패 사례 F94 | <https://www.w3.org/WAI/WCAG22/Techniques/failures/F94> "viewport units applied to text (generally via font-size in CSS) prevent most available methods. Attempts to use browser controls to zoom or adjust text-size will not work." · "Some uses of viewport units may not prevent text-size adjustments, but if they are used as the primary method for defining text-size, they are likely to cause a failure of Success Criterion 1.4.4" | 고침 |
+| `2-summary.md`:283 | 사실 | `100vw` 와 스크롤바 "브라우저와 운영체제에 따라 다를 수 있다 (확인 필요)" → 명세의 규칙과 잰 값 | Values 4 "if the value of overflow or scrollbar-gutter on the root element in either axis would cause scrollbars to appear (or space to be reserved for them) unconditionally (for example, overflow: scroll, but not overflow: auto), the computed values of the viewport-percentage lengths in that axis are reduced … Otherwise, and always in the case of media queries, the viewport-percentage lengths are sized assuming that scrollbars do not exist" · Chrome 159 에서 잰 값(창 1000px · 자리를 차지하는 스크롤바 — `overflow` 기본값: `100vw` 1000px · `100%` 985px. `overflow-y: scroll` · `scrollbar-gutter: stable`: `100vw` 985px) | 고침 |
+| `2-summary.md`:284 ~ 285 | 사실 | 간격의 유동 값 · `cqi` 의 (확인 필요) → 확인 표시를 뗌 | CSS Conditional 5 <https://drafts.csswg.org/css-conditional-5/> "cqi — 1% of a query container’s inline size" · 같은 영역의 「Fluid Spacing」 | 고침 |
+| `2-summary.md`:203 ~ 205 | 구조(제안) | 「어디서 틀리나 1」에 "최소 · 최대는 `rem` 이라 양 끝은 따라 커진다"를 넣는 안(잰 값 — 루트 20px 에서 `clamp(1rem, 3vw, 2.5rem)` 은 800px 에서 24px 그대로, 200px 에서는 20px) | Chrome 159 에서 잰 값 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 세 글자 단계의 구간(잰 값 — 제목 200 · 1200px, 본문 400 · 1200px, 캡션 533 ~ 534 · 1333 ~ 1334px 에서 멈춤) · 질문 1(22px) · 2(14px · 18px) · 3(`0.8rem + 1vw` — 320px 에서 16px, 1120px 에서 24px) · (3)의 `0.5rem + 2vw`(400px 16px · 1600px 40px) · 루트 20px 일 때 25px ~ 50px · 고정 12px 은 그대로 · 질문 4 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(브라우저 확대에서 CSS 기준 뷰포트 너비가 줄어드는 것 — 자동으로 확대를 걸 수 없어 재지 못했고 F94 의 글로 대조했다).
+
+### responsive/06-fluid-spacing
+
+본 것: `2-summary.md` 309줄 · `1-question.md` 166줄 · `3-answer.md` 246줄(721줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:177 | 이해 | 카드가 "120px 아래로 줄어야 할 상황"에 줄을 바꾼다 — 카드에 `padding` 이 있어 바깥 폭의 하한은 120px 이 아니다 → 한 줄 덧붙임(`min-width` 는 내용 폭의 하한 · 잰 줄 수) | Chrome 159 에서 잰 값(정답 코드 — 창 400 ~ 470px 에서 카드 2개 + 1개, 320px 이하에서 한 줄에 하나, 1000px 에서 한 줄. 470px 에서 내용 폭 419px 인데 120 × 3 + 간격 30px = 390px 보다 넓어도 줄이 바뀐다 — 카드의 좌우 `padding` 25px 씩이 더해진다) | 고침 |
+| `2-summary.md`:149 | 이해 | 그림의 "(중간 지점이 없다)" → "(뛰는 지점이 없다)" — 아래 풀이의 말과 맞춤 | 같은 절의 "`clamp()` 는 모든 폭에서 값이 조금씩 바뀌므로 뛰는 지점이 없다" | 고침 |
+| `2-summary.md`:272 · 308 | 사실 | 상자 자신의 폭에 맞출 때 "(확인 필요 — 이 항목의 범위 밖)" → 컨테이너 쿼리 단위 | CSS Conditional 5 "cqi — 1% of a query container’s inline size" | 고침 |
+| `2-summary.md`:307 | 사실 | `100vw` 와 스크롤바의 (확인 필요) → 명세의 규칙과 잰 값 | 05 의 다섯째 줄과 같음 | 고침 |
+| `2-summary.md`:309 | 사실 | 확대와 `vw` — "접근성 지침에서는 `rem` 을 섞으라고 권하는 글이 많다 (확인 필요)" → WCAG 의 F94 는 글자 크기의 것이고 여백은 그 기준의 대상이 아니다 | F94 의 제목 "Failure of Success Criterion 1.4.4 due to incorrect use of viewport units to resize text" | 고침 |
+| `2-summary.md`:306 · 310 | 사실 | fluid typography · `clamp()` 의 지원 범위의 (확인 필요) → 확인 표시를 뗌 · 지원 판을 적음 | 호환 자료 `css/types/clamp.json`(Chrome 79 · Firefox 75 · Safari 13.1) | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 여백 넷의 범위와 닿는 폭(잰 값 — `gap` 266 ~ 268px 에서 12px 를 벗어남, 나머지 셋 400 ~ 401px, 넷 다 1600px 에서 최대) · 스케일 셋이 320px 에서 최솟값(잰 값 — 321px 에서 8.01 · 16.015 · 24.025px) · 질문 1(12px) · 2(32px) · 3(26.2px) · `+` 양옆의 공백(`0.5rem+1.5vw` 를 넣은 선언은 버려진다 — 잰 값) · `var()` 로 꺼낸 자리에서 계산됨 · 질문 4 ~ 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 0 · 이해 2 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### responsive/08-mobile-first-vs-desktop-first
+
+본 것: `2-summary.md` 285줄 · `1-question.md` 150줄 · `3-answer.md` 303줄(738줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:281 | 사실 | 우아한 성능 저하가 "desktop-first 의 반대말 격" → 점진적 향상의 반대 방향이고 desktop-first 가 이쪽에 가깝다 | MDN 용어집 「Graceful degradation」 "build a modern website/application that will work in the newest browsers, but falls back to an experience that while not as good still delivers essential content and functionality in older browsers" · "Progressive enhancement is related but different — often seen as going in the opposite direction to graceful degradation." | 고침 |
+| `2-summary.md`:282 | 낡음 | Tailwind 의 `md:` 가 "`min-width` 쿼리로 감싸진다고 알려져 있다 (확인 필요)" → 지금의 문서는 범위 표기로 적는다 | Tailwind 문서 저장소 `responsive-design.mdx` "unprefixed utilities (like `uppercase`) take effect on all screen sizes, while prefixed utilities (like `md:uppercase`) only take effect at the specified breakpoint _and above_." · 표의 `md` 48rem (768px) `@media (width >= 48rem) { ... }` | 고침 |
+| `2-summary.md`:283 | 사실 | 소수 너비의 틈 "지적이 있다 (확인 필요)" → 명세가 적는 문제 | Media Queries 4 "it does not take into account the possibility of fractional viewport sizes which can occur as a result of non-integer pixel densities (e.g. on high-dpi displays or as a result of zooming/scaling). Any viewport widths that fall between 320px and 321px will result in none of the styles being applied." | 고침 |
+| `2-summary.md`:284 | 사실 | 범위 표기의 (확인 필요 — 지원 범위도) → 지원 판을 적음 | Media Queries 4 "range context queries (which are not limited to “>=” and “<=” comparisons) offer a more appropriate solution" · 호환 자료 `css/at-rules/media.json` 의 `range_syntax`(Chrome 104 · Firefox 102[63 ~ 101 은 일부] · Safari 16.4) | 고침 |
+| `2-summary.md`:285 | 사실 | `<link media>` 의 "알려져 있다 … 한다 (확인 필요)" → 잰 값 | Chrome 159 에서 잰 값(조건이 참인 파일 `VeryHigh`, `(min-width: 5000px)` · `print` 는 `VeryLow` 로 요청됨. 거짓인 파일을 1.5초 늦게 보내도 첫 그리기는 44ms) | 고침 |
+| `2-summary.md`:225 · 234 | 낡음 | 모바일 트래픽 "50% 이상"의 (확인 필요) → 한 출처의 지금 수치를 적음 | StatCounter 「Desktop vs Mobile vs Tablet Market Share Worldwide - November 2026」 Mobile 60.92% · Desktop 37.5% · Tablet 1.58% <https://gs.statcounter.com/platform-market-share/desktop-mobile-tablet> | 고침 |
+| `1-question.md`:43 | 구조(제안) | 질문 7 의 "`max-width: 768px` 대신 `max-width: 767px` 을 쓰지 않았다면"은 부정이 겹쳐 읽기 어렵다 — "`max-width: 767px` 대신 `max-width: 768px` 을 썼다면"으로 바꾸는 안(뜻은 같아 고치지 않았다) | 불변식 2 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 두 예의 구간별 결과(잰 값 — 767px: `column`/간격 없음 · `column`/12px, 768px: `row` · `row`/12px, 1023px 같음, 1024px: `row`/24px 둘 다) · 경계값을 포함함(768px 에서 `(max-width: 768px)` 과 `(min-width: 768px)` 이 함께 참) · 순서를 뒤집으면 작은 기준의 값이 이김(잰 값 — 1024px 에서 8px) · `gap` 을 적지 않으면 `normal` · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(소수 너비의 틈을 Chrome 에서 — 767.5px 폭의 `iframe` 은 `innerWidth` 가 768 로 잡혀 틈을 만들지 못했다. 명세의 글로만 대조했다).
+
+### responsive/09-breakpoint-strategy
+
+본 것: `2-summary.md` 249줄 · `1-question.md` 165줄 · `3-answer.md` 321줄(735줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:209 · 252 | 사실 | `@custom-media` 를 브라우저가 "그대로 읽는다고 기대하지 않는다(확인 필요)" · "지원은 아직 넓지 않아(확인 필요)" → 지원 상태를 적음 | Media Queries 5 <https://drafts.csswg.org/mediaqueries-5/> "A custom media query is defined with the @custom-media rule" · 호환 자료 `css/at-rules/custom-media.json`(chrome false · safari false · firefox 148 은 `layout.css.custom-media.enabled`) · Chrome 159 에서 잰 값(`@custom-media --md (min-width: 768px); @media (--md) { … }` — 창 900px 에서 안의 규칙이 적용되지 않음) | 고침 |
+| `2-summary.md`:208 | 낡음 | Tailwind 기본값 "버전에 따라 다를 수 있다(확인 필요)" → 지금의 문서는 `rem` 으로 적는다 | Tailwind 문서 저장소 `responsive-design.mdx` 의 표 — `sm` 40rem (640px) · `md` 48rem (768px) · `lg` 64rem (1024px) · `xl` 80rem · `2xl` 96rem | 고침 |
+| `2-summary.md`:254 | 사실 | `em` 브레이크포인트 "주장이 있다(확인 필요)" → 명세의 규칙과 잰 값 | Media Queries 4 "Relative length units in media queries are based on the initial value, which means that units are never based on results of declarations. For example, in HTML, the em unit is relative to the initial value of font-size, defined by the user agent or the user’s preferences, not any styling on the page." · Chrome 159 에서 잰 값(`html { font-size: 32px }` · 창 900px — `(min-width: 48em)` 참) | 고침 |
+| `2-summary.md`:253 · 255 | 사실 | 컨테이너 쿼리 · `clamp()` 의 (확인 필요) → 확인 표시를 뗌 · 지원 판 | 호환 자료 `css/at-rules/container.json`(Chrome 105 · Firefox 110 · Safari 16) · CSS Conditional 5 | 고침 |
+| `2-summary.md`:165 ~ 170 | 이해 | "값을 모아 두는 두 꼴"이라 적고 PostCSS 꼴 하나만 보임 → Sass 꼴을 더함(「동작 방식 (3)」의 `@media (min-width: $bp-md)` 와 같은 꼴) | 같은 글의 「동작 방식 (3)」 · 정답 코드의 `$bp-sm: 640px;` | 고침 |
+| `2-summary.md`:198, `3-answer.md`:35 · 311 | 사실 | 마커와 구간 경계가 어긋난다는 줄의 "(코드에서 읽은 것 — 렌더 실측 아님)" · "(원본에 근거 없음 — 추론)" → 잰 값 | Chrome 159 에서 잰 값(정답 코드 — 구간 27.27 · 18.18 × 4 %, 마커의 가운데 0 · 24 · 40 · 56 · 72 · 88 %) | 고침 |
+| `2-summary.md`:146 ~ 155 | 구조(제안) | Tailwind 표의 값 칸에 `rem` 값을 함께 적는 안(지금은 「구현 세부사항 대 언어 보장」에만 적었다 — 사용자가 기본 글꼴을 키우면 px 값이 달라진다) | 둘째 · 셋째 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 질문 1 의 200px(잰 값 — `translateX(-50%)` 가 있으면 가운데, 없으면 왼쪽 끝이 200px) · 미디어 쿼리 조건에 `var()` 를 쓸 수 없음(CSS Values 5 "arbitrary substitution functions can be used in place of any part of any property’s value …; and are not valid in any other context." · 잰 값 — `@media (min-width: var(--bp))` 안의 규칙이 적용되지 않음) · `min-width` 가 경계값을 포함함 · 질문 2 ~ 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1("창을 줄여 가며 깨지는 지점을 잡으라"가 Ethan Marcotte 의 말인지 — 그의 2010년 글 「Responsive Web Design」에는 이 문장이 없고 "thinking content-out instead of canvas-in"이라는 말만 있다. 책은 열지 못했다).
+
+### 묶음 11 의 합계와 다음 묶음에 알릴 것
+
+다섯 주제 3,608줄. 고침 — 사실 23 · 질문정답 0 · 낡음 4 · 이해 3 · 문장 0. 구조 제안 4. 확인하지 못함 4. 퀴즈 질문의 글은 고치지 않았다.
+
+- **이 묶음의 글은 계산과 질문의 답이 모두 맞았다** — 틀린 곳은 거의 「더 들어가면」과 「구현 세부사항 대 언어 보장」의 (확인 필요) 줄이었다. 그 줄은 "알려져 있다 · 지적이 있다"로 흐려 적혀 있어, 출처를 열면 명세의 규칙이거나 지금의 판 번호로 바뀐다.
+- **`clamp()` · `vw` · 미디어 쿼리의 글은 창 폭을 바꿔 가며 계산값을 재면 한꺼번에 대조된다** — 경계의 바로 아래 · 위 1px 를 함께 잰다.
+- **모바일의 동작은 Chrome 의 모바일 흉내로 잴 수 있다**(메타 태그가 없을 때의 980px · `width=` 값) — 데스크톱 창은 viewport 메타 태그를 따르지 않으므로 흉내를 켜지 않으면 아무것도 달라지지 않는다.
+- **프레임워크의 기본값은 판에 따라 꼴이 바뀐다** — Tailwind 4 는 브레이크포인트를 `rem` 과 범위 표기(`width >= 48rem`)로 적는다. responsive 의 남은 주제에도 Tailwind 를 든 줄이 있으면 같은 문서로 대조한다.
