@@ -496,6 +496,6 @@ html { filter: invert(1); }
 ## 실행 환경
 
 **기준 소스** — [Media Queries Level 5](https://drafts.csswg.org/mediaqueries-5/) 의 「User Preference Media Features」 절 · [CSS Color Adjustment Module Level 1](https://drafts.csswg.org/css-color-adjust-1/) 의 「`color-scheme`」·「System Colors 의 사용」 · [CSS Color Level 5](https://drafts.csswg.org/css-color-5/) 의 `light-dark()`. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle`·`matchMedia` 로 읽거나, **스크린샷을 찍어 픽셀을 표본한 것**이다. **선호를 바꾸는 플래그는 여러 개를 던져 보고 되는 것만 썼다** — 본문 「환경 확인」이 그 기록이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle`·`matchMedia` 로 읽거나, **스크린샷을 찍어 픽셀을 표본한 것**이다. **선호를 바꾸는 플래그는 여러 개를 던져 보고 되는 것만 썼다** — 본문 「환경 확인」이 그 기록이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — CSS 에 언어 버전은 없다. `prefers-color-scheme` 은 Baseline **widely**(2020-01-15 → 2022-07-15) · `color-scheme` 은 **widely**(2022-02-03 → 2024-08-03) · `light-dark()` 는 **newly**(2024-05-13, 아직 widely 아님) — `api.webstatus.dev` 조회 결과.

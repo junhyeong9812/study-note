@@ -13,7 +13,7 @@ Google Chrome 151.0.7922.173
 | | 칸 | 왜 |
 |---|---|---|
 | **실행마다 달라진다** | Chrome 판 번호 · CDP 포트·프로필 경로·서버 포트 | 버전이 오르면 · 출력에는 안 들어간다 |
-| **달라지지 않는다** | 서버가 받은 파일 · `currentSrc` · 상자 크기 · `naturalWidth` · 콘솔 문구 · 「갈린 칸 N / M」 | 칸마다 새 탭 · 캐시 끔 · 캡처 세 번이 한 글자도 같았다([33번 정답](../33-output-progress-meter/3-answer.md)의 재대조) |
+| **달라지지 않는다** | 서버가 받은 파일 · `currentSrc` · 상자 크기 · `naturalWidth` · 콘솔 문구 · 「갈린 칸 N / M」 | 칸마다 새 탭 · 캐시 끔 · 캡처 세 번이 한 글자도 같았다(33번 정답(`33-output-progress-meter/3-answer.md`)의 재대조) |
 | ★ **달라지지 않는다(이 판)** | 창을 줄인 뒤 **다시 안 받는다** · 늘린 뒤 **다시 받는다**((4)) | 세 판이 같았다 — ★ 그래도 **구현의 선택**이다(보장이 아니다) |
 
 ### 이 주제가 쓰는 확인 방법 / 해당 없는 확인 방법
@@ -563,7 +563,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 관련 자료
 
 - [34번 주제](../34-img-alt-size-and-loading/2-summary.md) — `width`/`height` 의 자리 예약 · `loading=lazy` 의 요청 시점.
-- [33번 주제](../33-output-progress-meter/3-answer.md) — 이 묶음의 실행기 전문(뷰포트·DPR 을 거는 자리).
+- 33번 주제(`33-output-progress-meter/3-answer.md`) — 이 묶음의 실행기 전문(뷰포트·DPR 을 거는 자리).
 - [CSS 31번](../../../css/syntax/31-intrinsic-sizing-and-aspect-ratio/2-summary.md) — 내재적 크기 · `contain-intrinsic-size` 와 같은 집안의 「원래 크기」 이야기.
 - [36번 주제](../36-picture-art-direction-and-format/2-summary.md)(`picture` — 다른 자르기·다른 포맷) · 목록의 **37번 주제**(`video` 의 `source`).
 
@@ -586,7 +586,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Images」 절](https://html.spec.whatwg.org/multipage/images.html)(`srcset` 파싱 · `sizes` 파싱 · 소스 선택) — ★★★ **이 배치의 명세 사본에 이 절이 없다.** 네트워크를 쓰지 않는 배치라 새로 받지도 못했다. 그래서 **후보를 고르는 규칙의 명세층은 전부 「사본에 절이 없어 판정 보류」다**. 이 편에서 「명세」로 적는 것은 사본에 있는 **렌더링 절의 `sizes=auto` 규칙 한 줄**뿐이다 — [Rendering 「Images」](https://html.spec.whatwg.org/multipage/rendering.html#images-3)의 `img:is([sizes="auto" i], [sizes^="auto," i]) { contain: size !important; contain-intrinsic-size: 300px 150px; }`.\
 ★★ **그래서 이 편은 「명세 ↔ Chrome 이탈」을 한 건도 세지 않는다** — 후보 선택은 흔히 **「UA 재량」이 크다**고 설명되지만, 그것도 이 배치가 **문장으로 확인하지 못한** 말이다. 표의 「비교 열」은 **명세가 아니라** 흔히 쓰는 설명(「밀도가 DPR 이상인 가장 작은 후보」)을 옮긴 **기준선**이다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 뷰포트 폭과 DPR 은 **CDP `Emulation.setDeviceMetricsOverride`** 로 칸마다 걸었고, 칸마다 **새 탭 · 캐시 끔**이다. 하네스는 [33번 주제](../33-output-progress-meter/3-answer.md)의 `## 실행 검증` 에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 뷰포트 폭과 DPR 은 **CDP `Emulation.setDeviceMetricsOverride`** 로 칸마다 걸었고, 칸마다 **새 탭 · 캐시 끔**이다. 하네스는 33번 주제(`33-output-progress-meter/3-answer.md`)의 `## 실행 검증` 에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 이 배치는 지원 표를 따로 조회하지 않았다.
 **선행** — [34번 주제](../34-img-alt-size-and-loading/2-summary.md)(★ `width`/`height` 가 로드 전 자리를 잡는다 · `loading=lazy`).

@@ -575,7 +575,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Constructing the entry list」](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#constructing-the-form-data-set)(무엇을 **건너뛰나**), [「The input element」](https://html.spec.whatwg.org/multipage/input.html) 의 Checkbox·Radio Button(★ **라디오 단추 그룹** 정의)·File Upload·Color(「색 칸의 색 갱신」)·Hidden(`_charset_`)·Image Button 상태, [「The form element」](https://html.spec.whatwg.org/multipage/forms.html#the-form-element)(`elements`), 그리고 [HTML-AAM](https://w3c.github.io/html-aam/). **명세 본문은 2026-09-26 에 받아 해당 절을 직접 읽었다.**
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 단추·그림 단추·라디오는 **CDP 의 진짜 마우스**로 눌렀다. 하네스는 [21번 주제](../21-form-submission-model/3-answer.md)의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 단추·그림 단추·라디오는 **CDP 의 진짜 마우스**로 눌렀다. 하네스는 21번 주제(`21-form-submission-model/3-answer.md`)의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. ★ **`color` 칸이 CSS 색 이름(`red`)을 받는 것은 명세의 현재 판**이다(「CSS 색을 파싱한다」 — `alpha`·`colorspace` 속성과 함께 들어온 규칙). 언제 바뀌었는지는 이 문서가 확인하지 않았다.
 **선행** — [22번 주제](../22-input-types-text/2-summary.md) · [21번 주제](../21-form-submission-model/2-summary.md)(무엇이 서버에 실리나).
