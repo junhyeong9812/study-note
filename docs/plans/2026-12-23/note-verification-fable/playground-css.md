@@ -1690,3 +1690,126 @@
 - **미디어 상태 의사 클래스는 2026년에 세 엔진이 다 받게 됐다**(Chrome 158 · Firefox 150) — "지원이 제한적"이라 적힌 자리는 호환 자료로 다시 본다.
 - **자동완성은 Chrome 의 개발자 도구 프로토콜 `Autofill.trigger` 로 화면 없이 일으킬 수 있다**(카드 정보 칸 · `localhost` 로 연 쪽). 인쇄는 인쇄 매체 흉내와 PDF 내보내기(쪽마다 글자를 뽑아 대조)로 잰다 — Firefox 도 PDF 는 내보낼 수 있다.
 - 소스가 빈 미디어에서 `play()` 가 돌려주는 약속은 끝나지 않는다 — 재는 스크립트가 그것을 기다리면 멈춘다.
+
+## 묶음 14 (selectors 41 · 50 · 55 · 56 · 57) — 기준 `7dc988e10`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 450 · sync 테스트 35 통과, 생성 문서 `--check` 통과.
+
+어떻게: 명세(Fullscreen 표준 · CSSWG 편집자 초안 — Selectors 4, Pseudo-Elements 4, Positioned Layout 4, Lists 3 · W3C 의 Selectors Level 3 권고안과 CSS 2 의 선택자 장 · HTML 표준의 렌더링 절)와 MDN 호환 자료, Chromium · Firefox 의 기본 스타일 시트 소스, CSSWG 저장소의 변경 기록 둘을 받아 대조했다. 받아 둔 원문은 저장소에 싣지 않았다. 잰 값은 Chrome 159 와 Firefox 162 에서 쟀다(화면 없이 띄워 계산값 · 선택자로 찾은 요소 · 찍은 화면의 색을 봤다). Safari 는 재지 못했다. 스크립트로 띄운 브라우저는 사용자 동작이 없어도 `requestFullscreen()` 을 받아 줘서, "사용자 동작 직후에만"은 명세의 글로만 확인했다.
+
+### selectors/41-fullscreen
+
+본 것: `2-summary.md` 287줄 · `1-question.md` 111줄 · `3-answer.md` 162줄(560줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:113 · 120 · `3-answer.md`:154 | 사실 | "배경·모서리만 바뀌고 나머지는 평소 값이 그대로 남는다" → 작성자가 쓴 선언 가운데서만 그렇고, 크기와 자리는 브라우저 기본 스타일이 바꾼다는 한 줄 | Fullscreen 표준 <https://fullscreen.spec.whatwg.org/> 「5.2 User-agent level style sheet defaults」 "*\|*:not(:root):fullscreen { position:fixed !important; inset:0 !important; … width:100% !important; height:100% !important; …" · 잰 값(800 × 600 창의 Chrome 159 — 평소 200 × 120 · `position: static` 인 `.fs-demo` 가 전체 화면 중에는 800 × 600 · `fixed`. `:fullscreen` 규칙에 `width: 300px` 를 적어도 800 × 600. Firefox 162 도 화면 크기) | 고침 |
+| `2-summary.md`:178 ~ 179 · 222 ~ 224 · `3-answer.md`:59 | 사실 | (6)의 그림과 「어디서 틀리나 2」가 요소 바깥에 배경막이 둘러 보이는 것처럼 적음 → 요소가 화면을 가득 채우므로 배경막은 투명한 자리에서만 보임 · 기본은 검은색 | 위의 기본 스타일 · 같은 절 "*\|*:not(:root):fullscreen::backdrop { background:black; }" · 잰 값(두 브라우저 — 배경이 없는 요소를 전체 화면으로 띄우고 `::backdrop` 을 빨강으로 두면 찍은 화면의 가운데와 구석이 `rgb(255, 0, 0)`. `.fs-demo` 의 `::backdrop` 계산값은 `rgb(0, 0, 0)`) | 고침 |
+| `2-summary.md`:197 · `3-answer.md`:17 · 28 · 52 | 사실 | 데모와 정답 1 · 2 · 5 의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | 두 브라우저에서 잰 값(글에 적은 그대로 — 누르기 전 · 누른 뒤 · `exitFullscreen()` 뒤의 계산값, `#a` 가 전체 화면인 동안 `#b` 는 `:fullscreen` 에 맞지 않음) | 고침 |
+| `2-summary.md`:247 | 사실 | `::backdrop` 의 보장 "웹 표준(확인 필요 — 원본은 팁으로만 언급)" → Positioned Layout 4 초안의 정의 | CSS Positioned Layout 4 <https://drafts.csswg.org/css-position-4/> 「3.2 The ::backdrop Pseudo-Element」 "Each element rendered in the top layer has a ::backdrop pseudo-element … rendered as a separate item in the top layer, below their originating element." · Fullscreen 표준 "This specification previously hosted the definitions of ::backdrop and the concept of the document’s top layer." | 고침 |
+| `2-summary.md`:286 ~ 287 | 사실 | `exitFullscreen()` · `fullscreenElement` 의 (확인 필요) → 명세의 글 · 잰 값 | Fullscreen 표준 "document . exitFullscreen() — Stops document’s fullscreen element from being displayed fullscreen" · "document . fullscreenElement — Returns document’s fullscreen element." · 잰 값(전체 화면 중 `fullscreenElement.id` 는 `a`, 나온 뒤 `null`) | 고침 |
+| `2-summary.md`:288 | 사실 | 사용자 동작 직후에만 "(확인 필요)" → 명세의 조건 | Fullscreen 표준 `requestFullscreen()` 의 단계 "This’s relevant global object has transient activation or the algorithm is triggered by a user generated orientation change." | 고침 |
+| `2-summary.md`:289 | 사실 | 기본 스타일시트의 `width: 100%` "(확인 필요)" → `!important` 로 주는 값들 · 잰 값 | 첫 줄과 같음 | 고침 |
+| `2-summary.md`:290 | 낡음 | "예전 브라우저에는 `:-webkit-full-screen` 같은 접두사 붙은 이름이 있었다 (확인 필요)" → 접두사 없는 이름의 지원 판 · 지금도 받는 접두사 이름 · iPhone | 호환 자료 `css/selectors/fullscreen.json`(Chrome 71 · 접두사 이름 15, Firefox 64 · `:-moz-full-screen` 9, Safari 16.4 · 접두사 이름 6, iOS Safari "Only available on iPad, not on iPhone.") · 잰 값(전체 화면 중 Chrome 159 는 `:-webkit-full-screen` 에, Firefox 162 는 `:-moz-full-screen` 에 맞는다) | 고침 |
+| `2-summary.md`:291 | 사실 | "`iframe` 안의 요소를 … 허용 속성이 필요하다 (확인 필요)" → 다른 출처일 때로 좁힘 | Fullscreen 표준 「7. Permissions Policy Integration」 "Its default allowlist is 'self'." · "setting allowfullscreen on an iframe is equivalent to <iframe allow="fullscreen *">" · 잰 값(두 브라우저 — 속성 없는 `srcdoc` `iframe` 안의 버튼이 전체 화면이 됨) | 고침 |
+| `2-summary.md`:160 ~ 180 | 구조(제안) | (6)의 그림을 「요소가 화면을 가득 채우고 배경막은 그 아래 층」으로 다시 그리는 안(옆에서 본 층 그림) — 지금은 그림 아래에 한 줄을 달았다 | 위의 기본 스타일 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `:fullscreen` 의 뜻(Fullscreen 표준 "The :fullscreen pseudo-class must match any element element for which … element’s fullscreen flag is set.") · CSS 규칙만으로는 전체 화면이 되지 않음(누르면 아무 일도 하지 않는 상자는 `:fullscreen` 에 맞지 않는다) · 명시도(Selectors 4 — 클래스와 의사 클래스를 같은 자리에 센다) · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 8 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2(사용자 동작 없이 부른 `requestFullscreen()` 의 거절 — 스크립트로 띄운 브라우저가 받아 줘서 명세의 글로만 봤다 · 다른 출처의 `iframe` 에서 속성이 없을 때의 거절 — 같은 출처만 쟀다).
+
+### selectors/50-file-selector-button
+
+본 것: `2-summary.md` 211줄 · `1-question.md` 111줄 · `3-answer.md` 151줄(473줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:75 · `3-answer.md`:48 ~ 49 | 사실 | `font-size` 를 두 군데 쓰는 까닭을 "두 규칙이 맡는 부분이 다르기 때문"으로만 적음 → 버튼은 입력 요소의 글자 크기를 물려받아, 같은 값을 적은 이 예제에서는 버튼 쪽 줄을 지워도 같다는 덧말 | Chromium 의 기본 스타일 시트 `html.css` "input[type="file" i]::-webkit-file-upload-button { … font-size: inherit; }" · CSS Pseudo-Elements 4 <https://drafts.csswg.org/css-pseudo-4/> 「5. Element-backed Pseudo-Elements」 "Unless otherwise specified, they are fully styleable and inherit from their originating element" · 잰 값(두 브라우저 — 버튼 규칙 없이 입력 요소에만 `font-size: 24px` 를 주면 버튼의 계산값도 `24px` 이고 찍은 화면에서도 버튼 글자가 커진다) | 고침 |
+| `2-summary.md`:109 · `3-answer.md`:12 · 21 · 31 · 53 · 58 | 사실 | 데모와 정답 1 · 2 · 3 의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 · 정답 6 · 7 에 잰 값 | 잰 값(글에 적은 그대로. Firefox 162 는 `getComputedStyle` 이 버튼의 `:hover` 를 비추지 않아 찍은 화면의 색으로 봤다 — 올린 뒤 버튼 자리 `rgb(29, 78, 216)`) | 고침 |
+| `2-summary.md`:174 | 사실 | 문구의 글귀 "(확인 필요)" → 잰 값 | 한국어로 띄운 Chrome 159 의 화면 「파일 선택」 · 「선택된 파일 없음」, 영어로 띄운 Firefox 162 의 화면 「Browse…」 · 「No file selected.」 | 고침 |
+| `2-summary.md`:209 | 낡음 | "예전 WebKit 계열 브라우저는 … 접두사 이름으로 불렀다 (확인 필요)" → 표준 이름의 지원 판 · 지금도 받는 브라우저 | 호환 자료 `css/selectors/file-selector-button.json`(Chrome 89 · `::-webkit-file-upload-button` 1, Firefox 82, Safari 14.1 · 접두사 이름 3) · 잰 값(`CSS.supports('selector(::-webkit-file-upload-button)')` — Chrome 159 참 · Firefox 162 거짓) | 고침 |
+| `2-summary.md`:210 | 사실 | 콜론 하나 "쓰는 것이 안전하다 (확인 필요)" → 콜론 둘로만 쓸 수 있다 | Selectors 4 <https://drafts.csswg.org/selectors-4/> "user agents must also accept the previous one-colon notation for the Level 1 & 2 pseudo-elements (::before, ::after, ::first-line, and ::first-letter). This compatibility notation is not allowed for any other pseudo-elements." · 잰 값(두 브라우저에서 `#one:file-selector-button { … }` 는 `cssRules` 에 없다) | 고침 |
+| `2-summary.md`:211 | 사실 | 뒤에 붙는 의사 클래스 "사용자 동작 계열로 한정된다 (확인 필요)" → 사용자 동작 계열과 논리 조합 계열 · 잰 값 | Selectors 4 "This specification allows any pseudo-element to be followed by any combination of the logical combination pseudo-classes and the user action pseudo-classes." · 잰 값(두 브라우저 — `:hover` · `:focus` 는 받고 `:disabled` · `:first-child` · `:checked` 는 규칙째 버린다) | 고침 |
+| `2-summary.md`:212 | 사실 | `<label>` 로 대신하는 방법 "널리 쓰인다 (확인 필요)" → MDN 의 예제 · 숨기는 법 | MDN `<input type="file">` 원문 "it is better to visually hide the input and style the label like a button" · "opacity is used to hide the file input instead of visibility: hidden or display: none, because assistive technology interprets the latter two styles to mean the file input isn't interactive." | 고침 |
+| `3-answer.md`:66 | 사실 | 정답 8 에 두 브라우저의 기본 버튼이 어떻게 다른지 잰 값을 덧붙임 | 잰 값(기본 버튼 — Chrome 159 `2px outset` · `rgb(239, 239, 239)` · 좌우 `6px` · 오른쪽 여백 `4px`, Firefox 162 `2px outset` · `rgb(233, 233, 237)` · `4px` · `5px`) | 고침 |
+| `2-summary.md`:211 | 구조(제안) | Pseudo-Elements 4 초안은 요소 기반 의사 요소 뒤에 모든 의사 클래스를 문법으로 허용한다고 적는데("All pseudo-classes and pseudo-elements are syntactically allowed after an element-backed pseudo-element") 두 브라우저는 `:disabled` 를 버린다 — 초안이 굳으면 「더 들어가면」의 이 줄을 다시 보는 안 | 위의 대목 · 잰 값 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `::file-selector-button` 의 뜻(Pseudo-Elements 4 "targets the <button> inside an <input> element with type=file, if the UA renders such a button") · 입력 요소의 `background` 는 버튼이 아니라 입력 상자를 칠함(잰 값) · `border: none` 을 빼면 기본 테두리 `2px outset` 이 남음(잰 값) · 질문 1 ~ 4 · 6 ~ 8 의 답.
+
+갈래별 수: 사실 7 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(Safari 에서 버튼이 글자 크기를 물려받는지).
+
+### selectors/55-combinator-descendant
+
+본 것: `2-summary.md` 237줄 · `1-question.md` 115줄 · `3-answer.md` 160줄(512줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:99 · `3-answer.md`:11 · 21 · 32 · 50 | 사실 | 데모와 정답 1 · 2 의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 · 정답 3 · 5 에 잰 값 | 두 브라우저에서 잰 값(글에 적은 그대로) | 고침 |
+| `2-summary.md`:193 | 사실 | 줄바꿈·여러 칸 "(확인 필요)" → 명세의 정의 | Selectors 4 「14.1 Descendant combinator」 "A descendant combinator is whitespace that separates two compound selectors." · 잰 값(두 브라우저 — 여러 칸, 줄바꿈과 탭으로 가른 선택자가 같은 세 `p` 를 고른다) | 고침 |
+| `2-summary.md`:195 | 사실 | 오른쪽부터 맞춰 보는 것은 "명세가 정한 것 아님 (확인 필요)" → 명세도 절차를 오른쪽부터 적음(엔진의 속 계산은 구현) | Selectors 4 「17.3 Match a Selector Against an Element」 "To match a complex selector against an element, process it compound selector at a time, in right-to-left order." | 고침 |
+| `2-summary.md`:234 | 사실 | 명시도 "올리지 않는다고 알려져 있다 … (확인 필요)" → 명세의 계산 | Selectors 4 「15. Calculating a selector’s specificity」 "count the number of ID selectors … class selectors, attributes selectors, and pseudo-classes … type selectors and pseudo-elements … ignore the universal selector" | 고침 |
+| `2-summary.md`:236 | 낡음 | "`>>` 로도 적을 수 있게 하자는 논의가 있었으나 브라우저 지원은 불분명하다 (확인 필요)" → 2014년 12월에 초안에 들어갔다가 2018년 1월에 빠짐 · 두 브라우저는 받지 않음 | CSSWG 저장소의 변경 `969aa5ad81`(2014-12-17 "[selectors] Add >> form of descendant combinator per WG resolution") · `f96f613207`(2018-01-04 "[selectors] Single form for descendant combinator — CSS Selectors 4 previously allowed >> as an alternative for whitespace. This has been removed.") · 잰 값(`querySelectorAll('.parent-d >> p')` 가 `SyntaxError`, `CSS.supports('selector(a >> b)')` 거짓) | 고침 |
+| `2-summary.md`:237 | 사실 | `:has()` 의 (확인 필요) → 예 · 지원 판 | 호환 자료 `css/selectors/has.json`(Chrome 105 · Firefox 121 · Safari 15.4) · 잰 값(`div:has(p)` 가 안에 `p` 를 가진 `div` 들을 고른다) | 고침 |
+| `2-summary.md`:235 | 확인하지 못함 | 맨 오른쪽이 `*` 인 긴 자손 선택자의 비용 — 재 보지 않아 표시를 남겼다 | — | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `A B` 의 뜻(Selectors 4 "represents an element B that is an arbitrary descendant of some ancestor element A") · `.parent-d.p` 와 `p .parent-d` 는 질문의 HTML 에서 0개 · `color` 는 상속되고 `padding` · `background` 는 아님 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 1.
+
+### selectors/56-combinator-child
+
+본 것: `2-summary.md` 243줄 · `1-question.md` 131줄 · `3-answer.md` 169줄(543줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:182 ~ 185 · `3-answer.md`:66 ~ 69 · 163 | 사실 | "`list-style` 은 상속되는 속성이라 안쪽 목록의 마커도 사라진다" → 바깥 `li` 의 마커만 사라지고, 안쪽 `ul` 에는 브라우저 기본 스타일의 `circle` 이 직접 걸려 손자의 마커(빈 동그라미)는 남는다 · 없애는 법 | HTML 표준 렌더링 절 <https://html.spec.whatwg.org/multipage/rendering.html> ":is(dir, menu, ol, ul) :is(dir, menu, ul) { list-style-type: circle; }" · Chromium `html.css` ":is(dir, menu, ol, ul) ul { list-style-type: circle }" · Firefox `html.css` 의 같은 규칙 · 잰 값(두 브라우저 — 정답 코드에서 바깥 `li` 는 `none`, 안쪽 `ul` 과 손자 `li` 는 `circle` 이고 찍은 화면에 빈 동그라미가 보인다. `.child-demo ul { list-style: none }` 을 더하면 둘 다 `none`) | 고침 |
+| `1-question.md`:64 | 질문정답 | 질문 8 "… 은 안쪽 `ul` 에도 효과가 있나?" → "… 가운데 상속으로 아래 요소에 닿는 것은 어느 쪽이며, 그 값은 안쪽 목록의 마커까지 없애나?" — 앞의 물음대로면 바른 답이 "둘 다 없다"가 되어 정답의 제목("`list-style` 은 닿고 `padding` 은 닿지 않는다" — 바꾸지 못하는 자리)이 틀린 답이 된다. 질문의 제목 줄 · 번호는 그대로 | 첫 줄과 같음 | 고침 |
+| `1-question.md`:125 | 사실 | 실습의 확인 방법 "목록 마커가 하나도 없어야 한다" → 바깥 항목에는 없어야 하고 손자 앞의 빈 동그라미는 남는다 | 첫 줄과 같음(정답 코드를 그대로 띄운 화면) | 고침 |
+| `2-summary.md`:138 · `3-answer.md`:12 · 17 · 24 | 사실 | 데모와 정답 1 · 2 의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 · 데모의 「보이는 것」에 남는 마커를 적음 | 두 브라우저에서 잰 값(글에 적은 그대로) | 고침 |
+| `2-summary.md`:194 ~ 195 | 사실 | 안쪽 `ul` 의 들여쓰기 "브라우저마다 값이 다를 수 있다 (확인 필요)" → 표준이 권하는 값과 두 브라우저의 값 · 마커의 줄을 표에 더함 | HTML 표준 렌더링 절 "dir, menu, ol, ul { padding-inline-start: 40px; }" · 잰 값(두 브라우저 — 안쪽 `ul` 의 왼쪽 안쪽 여백 `40px`) | 고침 |
+| `2-summary.md`:244 ~ 245 · 247 | 사실 | 명시도 · 오른쪽에서 왼쪽 · `:has(> img)` 의 (확인 필요) → 명세의 글 · 지원 판 | 55 의 표와 같은 대목(Selectors 4 「15」 · 「17.3」) · 호환 자료 `css/selectors/has.json` · 잰 값(`CSS.supports('selector(:has(> img))')` 참) | 고침 |
+| `3-answer.md`:85 | 이해 | "네 선택자 모두 `>` 로만 이어짐" → "결합자가 든 세 선택자 모두"(`.child-demo` 에는 결합자가 없다) | 정답 코드의 네 규칙 | 고침 |
+| `3-answer.md`:64 · `2-summary.md`:179 | 구조(제안) | 정답 8 의 제목 "`list-style` 은 닿고 `padding` 은 닿지 않는다"와 「어디서 틀리나 5」의 제목은 안쪽 마커가 사라진다는 옛 풀이에 맞춘 말이다 — 제목은 고치지 못해 본문에서 풀었다. 제목을 "`list-style` 은 바깥 항목까지만 닿는다" 쪽으로 바꾸고, 정답 코드에 `.child-demo ul { list-style: none }` 을 더할지 정하는 안 | 첫 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `>` 의 뜻(Selectors 4 「14.2」) · `A>B` 와 `A > B` 가 같음("the optional white space around the ">" combinator") · `font-weight` 는 상속되어 손자가 굵고 `background` 는 투명이라 부모의 연녹색이 비침(잰 값) · `list-style-type` 은 상속되는 속성(CSS Lists 3 "Inherited: yes") · 질문 1 ~ 7 의 답.
+
+갈래별 수: 사실 5 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### selectors/57-combinator-adjacent-sibling
+
+본 것: `2-summary.md` 222줄 · `1-question.md` 123줄 · `3-answer.md` 161줄(506줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:81 · 182 | 사실 | 줄바꿈 · 주석만 적혀 있던 자리에 태그 없는 글자도 칸을 차지하지 않음을 더하고, 보장의 칸에 명세의 글 | Selectors 4 「14.3 Next-sibling combinator」 "Non-element nodes (e.g. text between elements) are ignored when considering the adjacency of elements." · 잰 값(두 브라우저 — `<h3>` 와 `<p>` 사이에 글자만 있을 때, 줄바꿈과 주석만 있을 때 모두 `h3 + p` 가 그 `p` 를 고른다) | 고침 |
+| `2-summary.md`:134 · 183 · `3-answer.md`:11 · 21 · 32 | 사실 | 데모 · 보장의 칸 · 정답 1 · 2 · 3 의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | 두 브라우저에서 잰 값(글에 적은 그대로) | 고침 |
+| `2-summary.md`:219 | 사실 | 명시도의 (확인 필요) → 명세의 계산 | Selectors 4 「15」(55 의 표와 같은 대목) | 고침 |
+| `2-summary.md`:220 | 사실 | `A:has(+ B)` 의 지원 범위 "(확인 필요)" → 지원 판 | 호환 자료 `css/selectors/has.json` · 잰 값(`h3:has(+ p)` 가 바로 뒤에 `p` 가 오는 `h3` 를 고른다) | 고침 |
+| `2-summary.md`:221 | 사실 | `* + *` 기법 "널리 쓰인다 (확인 필요)" → 소개한 글 · 고르는 것 | A List Apart 「Axiomatic CSS and Lobotomized Owls」(2014-10-21) 의 `* + * { margin-top: 1.5em; }` · 잰 값(형제 셋에서 둘째 · 셋째) | 고침 |
+| `2-summary.md`:222 | 낡음 | "명세의 새 판에서는 … 「next-sibling combinator」라고도 부른다 (확인 필요)" → Level 3 권고안(2018)부터 그 이름이고 「인접 형제」는 CSS 2 의 이름 | W3C Selectors Level 3(2018-11-06 권고안) 「8.3.1 Next-sibling combinator」(절의 주소는 `#adjacent-sibling-combinators`) · CSS 2 「5.7 Adjacent sibling selectors」 · Selectors 4 「14.3」 · 「14.4 Subsequent-sibling combinator」 | 고침 |
+| `2-summary.md`:96 | 문장 | 아래 「문장 다듬기」 | — | 고침 |
+| 주제의 제목 · 용어 풀이 | 구조(제안) | 주제의 이름 「인접 형제 결합자」는 CSS 2 의 말이다 — 용어 풀이에 "지금의 명세는 next-sibling(바로 다음 형제) 결합자라 부른다"를 올리는 안(제목은 바꾸지 못하는 자리라 「더 들어가면」에만 적었다) | 위의 이름 대목 | 제안 |
+
+문장 다듬기: 1줄 — "「바로 앞 형제」를 고르는 뜻이 없다" → "「바로 앞 형제」를 고르는 쓰임은 없다".
+
+맞다고 확인한 것(고치지 않음): `+` 의 뜻(Selectors 4 "share the same parent in the document tree and the element represented by the first compound selector immediately precedes the element represented by the second one") · `<label>` 안의 `input` 은 `label + input` 에 맞지 않고 `label > input` 에 맞음 · `h3 ~ p` 는 두 단락 모두 · `h3+p` 와 `h3 + p` 가 같음 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 1 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 14 의 합계와 다음 묶음에 알릴 것
+
+다섯 주제 2,594줄. 고침 — 사실 30 · 질문정답 1 · 낡음 4 · 이해 1 · 문장 1. 구조 제안 4. 확인하지 못함 4. 퀴즈 질문의 글은 한 곳(56 의 질문 8)을 고쳤다.
+
+- **"상속되니 안쪽까지 닿는다"는 브라우저 기본 스타일을 따로 본다** — 56 의 `list-style: none` 은 상속되는 속성이 맞지만, 기본 스타일시트가 안쪽 `ul` 을 직접 골라 `circle` 을 주어 물려받은 값이 쓰이지 않았다. 상속으로 풀이한 자리는 HTML 표준 렌더링 절의 기본 규칙(목록 · 표 · 폼 컨트롤 · 제목)에 그 요소를 직접 고르는 줄이 있는지 본다.
+- **"규칙에 없는 속성은 평소 값 그대로"도 같다** — 41 의 전체 화면 요소는 기본 스타일의 `!important` 가 크기와 자리를 바꾼다. 맨 위 층에 오르는 것(`dialog` · 팝오버)의 글에서 같은 꼴이 나올 수 있다.
+- **「어디서 틀리나」가 말한 것이 화면에서 실제로 보이는지 잰다** — 41 의 배경막은 요소가 화면을 가득 채워, 글의 그림처럼 요소 둘레에 보이지 않았다.
+- 스크립트로 띄운 브라우저는 사용자 동작 없이도 `requestFullscreen()` 을 받는다 — 동작 조건은 잴 수 없어 명세의 글로 본다. Firefox 의 `getComputedStyle(요소, '::file-selector-button')` 은 버튼의 `:hover` 를 비추지 않는다 — 찍은 화면의 색으로 본다.
+- Selectors Level 3 의 지금 권고안(2018)은 결합자의 이름을 이미 Level 4 의 것(next-sibling · subsequent-sibling)으로 쓴다 — "새 판에서 이름이 바뀌었다"는 줄은 CSS 2 와 견준다.
