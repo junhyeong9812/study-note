@@ -69,3 +69,73 @@
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 약 70개(영문 인용 24개 · 판 번호와 날짜 · 수치 · 기본값 · CVE 설명과 수정판 · 실험 출력)를 출처를 새로 받아 대조했다(man7.org · 커널 문서 · moby · moby/profiles `default.json`(조건 없이 허용 359 · `CAP_SYS_ADMIN` 조건 26 · `CAP_SYS_MODULE` 조건 3을 다시 셈) · docker/docs · docker/cli · kubernetes/website · `dl.k8s.io` · gVisor · Kata · Firecracker · bubblewrap · Trivy · OCI runtime-spec · NVD API · runc 보안 권고(GitHub API) · NIST SP 800-190 PDF · Ubuntu 릴리스 노트와 블로그). 실험 셋(user namespace · `setpriv --no-new-privs` · C seccomp 필터)은 같은 환경에서 다시 돌려 출력이 같았다. 고친 것 셋: ① 1024 아래 포트를 capability 없이 여는 `bind`는 `EPERM`이 아니라 `EACCES`(Permission denied)를 낸다(bind(2) · 이 PC에서 확인) — 장애 4의 오류 분류 · 정답 10 · 바꾼 질문 Q10을 바로잡고 bind(2)를 근거에 더함. ② `--device`를 "Docker CLI 문서의 권고"로 묶은 문장 — 문서의 경고가 권하는 것은 `--cap-add`뿐이라 둘을 갈라 적음. ③ `date -s` 실험 출력에서 빠졌던 마지막 줄(실패 뒤에도 찍는 시각)을 채우고 뜻을 한 줄 덧붙임. 남은 약한 곳: "`AF_ALG`는 CVE-2026-31431 때문에 더해졌다"는 Docker 문서 표의 서술(막는 까닭)에서 "더해졌다"를 읽어 낸 것이다. Docker가 컨테이너의 network namespace에서 낮은 포트 제한(`net.ipv4.ip_unprivileged_port_start`)을 바꾸는지는 확인하지 않았다 — 바꾼다면 컨테이너 안에서는 포트 오류가 나지 않을 수 있다.
+
+## 31-security-misconfiguration-and-hardening — 보안 설정 오류와 하드닝 (2026-12-31)
+
+### 범위
+
+코드가 아니라 설정이 연 길. 설정 오류가 생기는 네 자리(바뀌지 않은 기본값 · 남아 있는 기능 · 새는 정보 · 빠진 지시)를 세우고 자리마다 다뤘다: 기본 계정과 기본 비밀번호(없애는 세 방법의 맞바꿈), 열린 관리 포트(듣는 주소 · Redis protected mode · Docker 데몬의 TCP 소켓), 디버그 엔드포인트(Spring Boot Actuator의 접근 · 노출 · 값 가리기 세 층 · Go `net/http/pprof` · Django `DEBUG` · devtools), 자세한 에러(응답과 로그의 나눔 · 버전 배너), 보안 헤더(HSTS의 운영 결정과 preload · `frame-ancestors`와 `X-Frame-Options` · `nosniff`), 하드닝 베이스라인(NIST SP 800-123 · CIS Benchmarks의 Level 1 · 2 · 자동 점검).
+
+파일: `1-question.md`(10문 — 질문이 쓰는 코드 · 설정 · 출력은 질문마다 몸 안에 넣음) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 12 · 새 질문 1 · 통합 1) · `metadata.md`. 영역 목록은 커리큘럼 원본 8.5절에 한 줄을 더하고 생성기로 `cs/security/README.md`를 다시 만들었다. 커리큘럼의 "권장 학습 순서" 줄에는 `24 → 31 → 32 → 25`로 넣었다(31과 32가 둘 다 "25 앞"이라, 일반 편인 31을 컨테이너 편인 32 앞에 뒀다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- HSTS의 정의와 브라우저 동작(스킴 교체 · 오류 때 연결 종료 · 우회 없음) — `cs/network/49-what-happens-when-url`에 있다. 다시 정의하지 않고 표와 6절 들머리에서 가리켰다. 이 글은 설정을 정할 때의 결정(`max-age` · `includeSubDomains` · preload · 평문 응답에서의 무효)만 썼다.
+- CSP의 스크립트 · 자원 지시어 — `cs/security/19-xss-and-csp`. 이 글은 `frame-ancestors`만 썼다(cs 아래에서 `frame-ancestors` · 클릭재킹으로 찾은 결과 0건).
+- 쿠키 속성(`Secure` · `HttpOnly` · `SameSite`)과 CORS 설정 — `cs/security/11` · `20` · `21`. A02의 CWE 목록에 들어 있지만 표에서 가리키기만 했다.
+- SSH 서버 설정 굳히기 — `cs/network/54-ssh-protocol-and-tunnels`의 적용 3절. 3절 끝에서 가리켰다.
+- 컨테이너의 실행 설정 · Docker 소켓이 호스트 root와 같은 까닭 — `cs/security/32-container-and-sandbox-isolation`. Docker 데몬의 TCP 포트는 "열린 관리 포트"의 예로만 쓰고 까닭은 32로 넘겼다.
+- OWASP Top 10의 목록과 A02의 요약 — `cs/engineering-practice/15-security-standards`(목록)와 `cs/engineering/development-standards/security-standards`(A02 한 절의 점검 질문)에 있다. 겹치는 것은 정의 한 줄과 시나리오 인용이고, 그 글들은 원리 · 실험 · 헤더 · 베이스라인을 다루지 않아 그대로 썼다.
+- 설정 변경을 안전하게 내보내기 · 설정과 환경의 나눔 — `cs/reliability/56-configuration-change-safety` · `cs/software-design/48-configuration-and-12factor`. 7절 끝에서 가리켰다.
+- `playground/python/python-web/13-cors-csrf`가 보안 헤더를 Django · Flask 설정으로 한 절 다룬다(이름과 한 줄 뜻). 정리 글 수준의 겹침은 아니어서 그대로 썼고 가리키지는 않았다(cs에서 playground로 가는 링크의 관례가 이 영역에 없다).
+- 로그에 남기는 쪽의 규칙 — `cs/security/26-security-logging-and-audit`. 5절에서 가리켰다.
+
+### 연 출처(2026-12-31에 받음)
+
+- OWASP — Top 10:2025 A02 페이지(정의 · 조건 · 예방 · 시나리오 넷 · 수치 표 · CWE 16개) · 2025 소개 글(5위에서 2위로) · API Security Top 10 2023 API8(저장소 원문) · Cheat Sheet Series 저장소의 HTTP Headers · Error Handling 원문
+- CWE — CWE-1392 · CWE-489 · CWE-209의 Description
+- NIST SP 800-123 PDF(2008-07) — 4.2 · 4.2.1 · 4.2.2절 · 용어집의 Hardening
+- CIS Benchmarks FAQ(합의 과정 · Level 1 · Level 2 · 무료 PDF)
+- RFC 6797(6.1.1 · 6.1.2 · 7.1 · 7.2 · 8.1 · 11.2 · 12.3 · 14.4 · 14.6절) · hstspreload.org(제출 조건 · 계속 지킬 조건 · opt-in 권고) · RFC 7034 · CSP Level 3(W3C Working Draft 2026-12-08, 6.4.2 · 6.4.2.2절) · Fetch 표준 3.6절
+- spring-projects/spring-boot `v4.2.1` 태그 — `actuator/endpoints.adoc` · `actuator/monitoring.adoc` · how-to `actuator.adoc` · `webserver.adoc` · `web/servlet.adoc` · `using/devtools.adoc` · `ErrorProperties.java` · autoconfigure의 `spring-devtools.properties`. 릴리스 목록은 GitHub API로 확인(2026-12-18의 v4.2.1이 가장 새 것)
+- spring-projects/spring-security `main` — `features/exploits/headers.adoc` · `servlet/exploits/headers.adoc`
+- Redis 문서 저장소의 security 글 · redis 저장소 `redis.conf`(unstable) · docker/docs의 `daemon/remote-access.md` · `security/protect-access.md` · Elasticsearch 8.0 release highlights
+- golang/go `go1.27.1` — `net/http/pprof/pprof.go` · `net/http/server.go`
+- django/django `main` — `docs/ref/settings.txt`(`DEBUG`) · `docs/howto/deployment/checklist.txt`
+- nginx.org — `ngx_http_headers_module`(`add_header` · `add_header_inherit`) · `ngx_http_core_module`(`server_tokens`) · `ngx_http_autoindex_module`(받기만 함) · 내려받기 페이지(1.28 계열이 있는지)
+- 열지 못한 것: CISA의 기본 비밀번호 권고와 Mirai 경보(HTTP 403) — 글에 쓰지 않았다.
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · JDK 21.0.5 temurin · Gradle 9.9.4 · Go 1.27.1 · curl 8.5.0, 권한 없는 사용자, 2026-12-31(한국 시각 23시 55분 ~ 58분).
+
+- 돌림: Spring Boot 4.2.1(webmvc + actuator) 앱 — 기본값(`health`만 · `/actuator/env` 404 · 오류 응답에 메시지와 트레이스 없음), `exposure.include=*`(값 `******`), `show-values=always`(가짜 값이 그대로 · `heapdump` 404), `spring.web.error.include-message` · `include-stacktrace=always`(메시지와 48줄 트레이스), 관리 포트를 `127.0.0.1`로 나눈 실행의 `ss -ltn`.
+- 돌림: Spring Boot 4.2.1 + Spring Security 7.2.1 앱 — 평문 요청의 기본 헤더 여섯, HSTS 없음, `X-Forwarded-Proto: https`만으로는 없음, `server.request.header.forwarded.strategy=web-server`(옛 이름 `server.forward-headers-strategy=native`로도 같은 결과) 뒤에는 있음. 생성된 비밀번호가 세 번의 실행에서 서로 달랐다(값은 적지 않았다).
+- 돌림: Go `net/http/pprof` — import만으로 `/debug/pprof/cmdline`에서 실행 인자가 읽힘, 듣는 주소에 따른 `ss -ltn` 표시.
+- 돌림: 베이스라인 점검 셸 스크립트를 두 앱에 돌린 결과와 종료 코드.
+- 실험 출력의 순서: 정리 글의 Actuator 블록에서 (2)의 값(`******`)은 관리 포트를 나눈 실행에서, 링크 목록과 `heapdump` 404는 (3)의 실행에서 본 것이다. 글에 그렇게 적었다.
+- 돌리지 못함: nginx(깔려 있지 않다) — `add_header` 상속 · `always` · `add_header_inherit`는 문서의 문장만 옮기고 설정 예에 "돌리지 않았다"고 적었다. Redis · Docker 데몬 · Django · Elasticsearch도 문서만 봤다. 브라우저에서의 HSTS 기억 · 프레임 차단 · `nosniff` 차단은 돌리지 않았다(표준의 문장이 근거다).
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/security/01-security-principles/2-summary.md` — `## 관련 주제·근거`의 후속 목록에 `[31-security-misconfiguration-and-hardening](../31-security-misconfiguration-and-hardening/2-summary.md) — fail-safe 기본값을 배포된 서버의 설정에 적용` 한 줄.
+- `cs/security/02-threat-modeling/2-summary.md` — 관련 주제에 한 줄(밖에 드러난 포트 · 엔드포인트를 세는 운영 편).
+- `cs/security/25-supply-chain-security/2-summary.md` — "후속·연결"에 한 줄(버전이 드러나면 알려진 취약점과 맞춰 본다 — 5절).
+- `cs/security/32-container-and-sandbox-isolation/2-summary.md` — 관련 주제의 "연결"에 이 글로 오는 한 줄(32의 기록이 미리 적어 둔 자리).
+- `cs/security/19-xss-and-csp/2-summary.md` — CSP 지시어를 다루는 절이나 관련 주제에 `frame-ancestors`는 31의 6절이라는 한 줄.
+- `cs/network/49-what-happens-when-url/2-summary.md` — HSTS 용어 풀이 아래나 관련 주제에 한 줄(`includeSubDomains` · preload를 켤 때의 결정은 31의 6절).
+- `cs/network/54-ssh-protocol-and-tunnels/2-summary.md` — "서버 설정 굳히기" 절이나 관련 주제에 한 줄(SSH 밖의 관리 포트와 베이스라인).
+- `cs/engineering-practice/15-security-standards/2-summary.md` — Top 10:2025 목록의 A02 자리나 관련 주제에 한 줄.
+- `cs/reliability/56-configuration-change-safety/2-summary.md` — 관련 주제에 한 줄(설정의 보안 베이스라인 점검).
+- `cs/security/29-security-symptom-index/2-summary.md` — 역색인에 "보안 헤더가 일부 경로에서만 빠짐" · "프록시 뒤에서 HSTS 없음" 두 증상을 이 글의 장애 3 · 5로 잇는 줄(역색인의 표를 고치는 일이라 링크 한 줄보다 크다 — 그 영역의 검증 작업이 정한다).
+
+### 확인하지 못한 것
+
+- nginx의 동작(상속 · `always` · 두 벌의 헤더)은 nginx 문서와 OWASP Cheat Sheet의 문장이 근거이고 실행해 보지 않았다. 질문 8의 "nginx 1.28"은 `add_header_inherit`(1.29.3)가 없는 버전이라는 뜻으로 골랐다(내려받기 페이지에 1.28 계열이 있는 것만 확인).
+- `server.forward-headers-strategy`가 4.2.1에서 옛 이름으로 남아 있는지(폐기 예정인지)는 문서에서 찾지 않았다. 글에는 문서에 있는 이름 `server.request.header.forwarded.strategy`만 적었다.
+- 전달 헤더를 믿는 프록시의 기본 범위(`server.tomcat.remoteip.internal-proxies`의 기본값)는 문서의 부록을 열지 않았다. 실험에서는 루프백에서 보낸 `X-Forwarded-Proto`가 받아들여졌다는 것까지만 봤다.
+- "값이 가려져도 `mappings` · `beans` · `configprops`가 읽힌다"는 로그의 `Exposing 12 endpoints`와 (3)의 링크 목록에서 읽은 것이다. (2)의 실행에서 그 세 경로를 직접 요청하지는 않았다.
+- Redis 문서의 "기본 설정(모든 인터페이스에서 듣는다)"과 `redis.conf`의 `bind 127.0.0.1 -::1`은 서로 다른 것을 가리킨다(설정 파일 없이 띄운 경우와 예시 설정 파일). 글에는 둘을 갈라 적었고 Redis를 직접 띄워 보지는 않았다.
+- CIS Benchmarks의 개별 권고 항목은 열지 않았다(FAQ의 프로필 설명만). NIST SP 800-123은 2008-07 판이고 그 뒤의 개정 여부는 확인하지 않았다.
+- OWASP A02의 수치(100% · 3.00% · 719,084건)는 2026-12-31에 받은 페이지의 값이다.
+- "(해석)"에 해당하는 것: 네 자리로 묶은 분류, "안전한 상태를 골라서 켜야 하는 구조가 뿌리"라는 문장, 기본 자격 증명을 없애는 세 방법의 표, 적용 1의 닫는 차례는 출처의 문장이 아니라 쓴 쪽의 정리다.
