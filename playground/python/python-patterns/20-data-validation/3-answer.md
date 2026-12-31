@@ -36,7 +36,7 @@
 **결과** (입력을 `sku="PRD-001"` 로 바꿔 끝까지 돌려 확인했다 — pydantic 2.14.4)
 `model_dump()` 의 키는 `id` · `name` · `email` · `age` · `role` · `tags` · `address` · `created_at` 여덟 개다.
 `exclude_none=True` 에서는 `id` 만 빠진 일곱 개가 남는다.
-(다만 2번 문항대로 스크립트가 `Product` 줄에서 멈춘다면 이 줄은 실제로는 실행되지 않는다.)
+(다만 2번 문항대로 정답 코드는 `Product` 줄에서 멈추므로, 입력을 바꾸지 않으면 이 줄은 실행되지 않는다.)
 
 **왜 그런가**
 - `user` 를 만들 때 `id` 는 넘기지 않아 기본값 `None` 이다.

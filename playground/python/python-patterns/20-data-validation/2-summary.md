@@ -103,7 +103,7 @@ created_at: datetime = Field(default_factory=datetime.now)
 - `pattern` 은 정규식으로 문자열 형식을 거른다.
 - `default_factory` 는 기본값을 **함수로** 준다 — 인스턴스를 만들 때마다 그 함수를 불러 새 값을 얻는다.
 - 그래서 리스트 같은 가변 기본값은 `default_factory=list` 로 준다 — 인스턴스마다 새 리스트를 받는다는 것이 코드에 드러난다.
-- Pydantic 에서는 `tags: list[str] = []` 로 적어도 인스턴스끼리 한 리스트를 나눠 쓰지 않는다 — 해시할 수 없는 기본값은 인스턴스를 만들 때마다 깊은 복사를 한다(문서에 적혀 있고, 한 인스턴스의 `tags` 에 값을 넣어도 다른 인스턴스의 `tags` 가 비어 있는 것을 돌려 확인했다). `default_factory` 가 꼭 있어야 하는 것은 `dataclass` 와 함수 인자 쪽이다.
+- Pydantic 에서는 `tags: list[str] = []` 로 적어도 인스턴스끼리 한 리스트를 나눠 쓰지 않는다 — 해시할 수 없는 기본값은 인스턴스를 만들 때마다 깊은 복사를 한다(문서에 적혀 있고, 한 인스턴스의 `tags` 에 값을 넣어도 다른 인스턴스의 `tags` 가 비어 있는 것을 돌려 확인했다). `dataclass` 는 다르다 — `= []` 를 오류로 막으므로 `default_factory` 로 적어야 한다.
 - `created_at` 도 같은 원리로, 클래스를 정의한 시각이 아니라 인스턴스를 만든 시각이 들어간다.
 
 > **default_factory** — 기본값 대신 「기본값을 만드는 함수」를 받는 `Field` 인자다.\
@@ -338,7 +338,7 @@ class Exam(BaseModel):
 | 그 메타데이터의 `Field(...)` 를 검증 규칙으로 읽는다 | Pydantic 라이브러리 |
 | `default_factory` 함수를 인스턴스마다 부른다 | Pydantic 라이브러리 |
 | `pydantic-core` 가 Rust 로 쓰였다 | Pydantic v2 의 구현 |
-| v1 보다 5~50배 빠르다 | 원본의 주장 — Pydantic 을 만든 쪽의 글(「Pydantic V2 Plan」)은 `pydantic-core` 벤치마크로 「4배에서 50배 사이」, 흔한 필드를 섞은 모델에서는 「약 17배」라고 적는다. 「5배」로 적은 출처는 찾지 못했다 |
+| v1 보다 5~50배 빠르다 | 원본의 주장 — Pydantic 을 만든 쪽의 글(「Pydantic V2 Plan」)은 `pydantic-core` 벤치마크로 「4배에서 50배 사이」, 흔한 필드를 섞은 모델에서는 「약 17배」라고 적는다. 「5~50배」는 같은 곳의 v2 시험판 발표 글(「Pydantic v2 Pre Release」)의 소개 문구에 나온다 |
 | `e.errors()` 의 `msg` 문구 | Pydantic 라이브러리 — 언어 보장이 아니다. 2.14.4 에서는 `String should have at least 2 characters` 같은 영어 문장이다(3-answer 1번) |
 | frozen 모델 대입이 `ValidationError` 로 난다 | Pydantic v2 의 동작(원본 코드가 이를 전제한다) |
 

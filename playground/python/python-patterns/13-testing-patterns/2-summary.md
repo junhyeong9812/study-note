@@ -308,7 +308,7 @@ def test_with_fake_repo():
 
 ### 9. 부동소수점을 `==` 로 비교한다
 
-`0.1 + 0.2 == 0.3` 처럼 직접 비교하면 오차 때문에 실패할 수 있다.
+`0.1 + 0.2 == 0.3` 처럼 직접 비교하면 오차 때문에 실패한다.
 `pytest.approx` 로 비교한다.
 
 ## 구현 세부사항 대 언어 보장
@@ -379,12 +379,12 @@ def test_with_fake_repo():
 - 돌려 보면 `patch("a.f")` 안에서 `b` 의 함수는 여전히 진짜 `f` 를 부르고, `patch("b.f")` 안에서만 가짜를 부른다.
 - 모듈 `b` 가 `import a` 로 가져와 `a.f()` 로 부른다면 거꾸로 `"a.f"` 를 고쳐야 한다(같은 문서).
 - `conftest.py` 의 fixture 는 그 디렉토리 아래 하위 디렉토리의 테스트에도 보인다 — 하위 디렉토리의 테스트가 위 디렉토리 `conftest.py` 의 `user_service` 를 받아 통과한다(pytest 9.2.0).
-- 하위 디렉토리에 `conftest.py` 를 또 두면 그 fixture 는 위 디렉토리의 것에 더해진다(pytest 문서).
+- 하위 디렉토리에 `conftest.py` 를 또 두면 그 fixture 는 위 디렉토리의 것에 더해진다(pytest 문서). 이름이 같으면 테스트에 더 가까운 아래쪽 것이 쓰인다(pytest 9.2.0 으로 돌려 확인했다).
 - `@dataclass` 는 필드를 비교하는 `__eq__` 를 만들어 주므로 `mock_repo.add.assert_called_once_with(User(name="Test", email="test@test.com"))` 처럼 `add` 에 넘긴 객체까지 검증할 수 있다 — 가짜 `add` 는 `id` 를 붙이지 않으므로 `id` 가 `None` 인 `User` 와 비교해 통과한다(돌려 확인했다).
 - 파이썬을 `-O` 옵션으로 실행하면 `assert` 문이 제거되어, 원본 같은 맨 `assert` 시뮬레이션은 `assert` 로 하던 검사를 하지 않게 된다 — 언어 문서는 최적화를 켜면 `assert` 문에 대한 코드를 만들지 않는다고 적는다.
 - `python -O testing-patterns.py` 로 돌려도 `PASSED:` 네 줄은 그대로 찍힌다 — 통과를 찍는 `print` 는 남고 그 앞의 `assert` 만 사라진다. `mock_repo` 의 `assert_called_once_with(...)` 는 `assert` 문이 아니라 메서드 호출이라 `-O` 에서도 검사한다.
 - pytest 는 테스트 모듈의 `assert` 문을 실행 전에 다시 써서 실패할 때 양쪽 값을 자세히 보여 준다 — `assert [1, 2, 3] == [1, 2, 4]` 가 실패하면 `At index 2 diff: 3 != 4` 가 함께 찍힌다(pytest 9.2.0).
 - `AsyncMock` 은 `async def` 함수를 흉내 내며, 부른 결과를 `await` 할 수 있다 — `await AsyncMock(return_value=3)(1)` 이 `3` 이고, 호출은 `assert_awaited_once_with(1)` 로 검증한다(돌려 확인했다).
-- `@pytest.mark.slow` 같은 직접 만든 마커는 `pytest.ini` · `pyproject.toml` 에 등록하지 않으면 경고가 난다 — `PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?`(pytest 9.2.0). 경고가 나도 `-m "not slow"` 는 그 테스트를 뺀다.
+- `@pytest.mark.slow` 같은 직접 만든 마커는 `pytest.ini` · `pyproject.toml` 에 등록하지 않으면 경고가 난다 — `PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?`(pytest 9.2.0). 경고가 나도 `-m "not slow"` 는 그 테스트를 뺀다. `--strict-markers` 를 켜면 경고가 아니라 오류가 된다.
 - pytest 는 `tmp_path`(임시 디렉토리) · `monkeypatch`(속성 · 환경 변수 바꾸기) 같은 내장 fixture 도 준다 — 둘을 매개변수로 받아 `monkeypatch.setenv(...)` 와 `tmp_path.is_dir()` 을 쓰는 테스트가 통과한다(pytest 9.2.0).
 - 스코프에는 본문의 넷 말고 `"package"` 도 있다(pytest 문서) — 원본 예제는 넷만 적는다.

@@ -1025,7 +1025,7 @@
 | 2-summary:214 | 사실 | `0.1 + 0.2` 가 `0.3` 과 「같지 않을 수 있다」 → 같지 않다 | 실행: `0.1 + 0.2 != 0.3` 이 참, `0.1 + 0.2 == pytest.approx(0.3)` 이 참 | 고침 |
 | 2-summary:292 ~ 293 | 사실 | (없던 줄) `match` 가 정규식이라 생기는 일을 돌린 결과로 | 실행: `match="a.b@x.com"` 이 `"이메일 중복: aXb@xYcom"` 에 걸림 · `match="중복 (alice)"` 가 같은 글자의 메시지에 걸리지 않고 ``Did you mean to `re.escape()` the regex?`` 가 붙음 · [pytest `doc/en/how-to/assert.rst`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/assert.rst): "The `match` parameter is matched with the `re.search` function" | 고침 |
 | 2-summary:300 ~ 302 | 사실 | 이 파일을 `python` 으로 돌리는 데모로 읽는 편이 맞다 (확인 필요) → 돌린 결과 | 실행: `pytest testing-patterns.py -v` 와 이름을 `test_example.py` 로 바꾼 것 모두 `collected 0 items` · `no tests ran` · 종료 코드 5, `python testing-patterns.py` 는 종료 코드 0 | 고침 |
-| 2-summary:320 | 사실 | `dict` 의 순서 (3.7 이후, 확인 필요) → 문서의 말 | [CPython `Doc/library/stdtypes.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/stdtypes.rst): "versionchanged:: 3.7 Dictionary order is guaranteed to be insertion order. This behavior was an implementation detail of CPython from 3.6." | 고침 |
+| 2-summary:320 | 사실 | `dict` 의 순서 (3.7 이후, 확인 필요) → 문서의 말 | [CPython `Doc/builtins/stdtypes.rst`](https://github.com/python/cpython/blob/3.14/Doc/builtins/stdtypes.rst): "versionchanged:: 3.7 Dictionary order is guaranteed to be insertion order. This behavior was an implementation detail of CPython from 3.6." | 고침 |
 | 2-summary:323 | 사실 | IEEE 754 를 「대부분의 구현이 쓴다 (확인 필요)」 → 튜토리얼의 말 | [CPython `Doc/tutorial/floatingpoint.rst`](https://github.com/python/cpython/blob/3.14/Doc/tutorial/floatingpoint.rst): "almost all machines use IEEE 754 binary floating-point arithmetic, and almost all platforms map Python floats to IEEE 754 binary64 "double precision" values" | 고침 |
 | 2-summary:376 ~ 377 | 사실 | `spec=` 이 시그니처를 확인하지 않는다 (확인 필요) → 돌린 결과 | 실행: `MagicMock(spec=UserRepository).find_by_email(1, 2, 3, x=4)` 가 오류 없이 지나감 · `create_autospec(UserRepository).find_by_email(1, 2, 3)` → `TypeError: too many positional arguments` | 고침 |
 | 2-summary:378 ~ 380 | 사실 | `patch` 의 경로 (확인 필요) → 문서의 말 · 돌린 결과 | [CPython `Doc/library/unittest.mock.rst`](https://github.com/python/cpython/blob/3.14/Doc/library/unittest.mock.rst) 「Where to patch」: "The basic principle is that you patch where an object is *looked up*, which is not necessarily the same place as where it is defined." · 실행: `b.py` 가 `from a import f` 일 때 `patch('a.f')` 안에서 `b.g()` 가 `real`, `patch('b.f')` 안에서 `fake` | 고침 |
@@ -1049,12 +1049,12 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary:105 ~ 106 · 3-answer:50 ~ 52 | 사실 · 질문정답 | `default_factory=list` 가 「인스턴스끼리 한 리스트를 나눠 쓰지 않게 한다」 → Pydantic 은 `= []` 로 적어도 나눠 쓰지 않는다(깊은 복사). `default_factory` 가 꼭 있어야 하는 것은 `dataclass` · 함수 인자 쪽 | [pydantic `docs/concepts/fields.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/fields.md) 「Mutable default values」: "While the same thing can be done in Pydantic, it is not required. In the event that the default value is not hashable, Pydantic will create a deep copy of the default value when creating each instance of the model" · 실행: `tags: list[str] = []` 인 모델 둘 가운데 하나에 값을 넣어도 다른 쪽이 `[]` | 고침 |
+| 2-summary:105 ~ 106 · 3-answer:50 ~ 52 | 사실 · 질문정답 | `default_factory=list` 가 「인스턴스끼리 한 리스트를 나눠 쓰지 않게 한다」 → Pydantic 은 `= []` 로 적어도 나눠 쓰지 않는다(깊은 복사). `= []` 를 오류로 막는 것은 `dataclass` 쪽 | [pydantic `docs/concepts/fields.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/fields.md) 「Mutable default values」: "While the same thing can be done in Pydantic, it is not required. In the event that the default value is not hashable, Pydantic will create a deep copy of the default value when creating each instance of the model" · 실행: `tags: list[str] = []` 인 모델 둘 가운데 하나에 값을 넣어도 다른 쪽이 `[]` | 고침 |
 | 2-summary:179 | 사실 | frozen 대입의 오류에 종류와 문구를 더함 | 실행: `frozen_instance` · `Instance is frozen` | 고침 |
 | 2-summary:214 ~ 218 · 222 ~ 223 | 사실 | JSON Schema 의 꼴 「실제 키 구성은 확인 필요」 → 뽑은 것으로 | 실행: 맨 위 키 `['$defs', 'properties', 'required', 'title', 'type']` · `required` 가 `['name', 'email', 'age']` · `name` 이 `{'maxLength': 50, 'minLength': 2, 'title': 'Name', 'type': 'string'}` · `address` 가 `anyOf` 안의 `$ref` | 고침 |
 | 2-summary:301 ~ 303 · 3-answer:23 ~ 26 · 490 | 사실 · 질문정답 | 스크립트가 `Product` 줄에서 「멈춘다고 읽힌다」 · 「(원본에 근거 없음 — 추론)」 → 돌린 결과 | 실행: `pydantic_core._pydantic_core.ValidationError: 1 validation error for Product` · `Value error, SKU는 PRD-로 시작해야 합니다 [type=value_error, input_value='prd-001', input_type=str]` · 종료 코드 1 / 입력을 바꾼 사본은 `Product: Python Book, 30000.0, SKU: PRD-001` · `가격 검증 실패: Value error, 할인가는 정가보다 낮아야 합니다` · `Frozen: Instance is frozen` | 고침 |
 | 2-summary:341 | 사실 | 「5~50배」 (확인 필요) → 만든 쪽의 글이 적은 수 | [pydantic.dev 「Pydantic V2 Plan」](https://pydantic.dev/articles/pydantic-v2): "Looking at the pydantic-core benchmarks today, pydantic V2 is between 4x and 50x faster than pydantic V1." · "In general, pydantic V2 is about 17x faster than V1 when validating a model containing a range of common fields." | 고침 |
-| 2-summary:341 | 사실 | 「5배」라는 아래 끝의 출처 | pydantic 의 `HISTORY.md` · `README.md` · 문서의 첫 장과 `why.md` · pydantic-core 의 `README.md` 에서 찾지 못했다 — 글에 「찾지 못했다」고 적음 | 확인하지 못함 |
+| 2-summary:341 | 사실 | 「5배」라는 아래 끝의 출처 | [pydantic.dev 「Pydantic v2 Pre Release」](https://pydantic.dev/articles/pydantic-v2-alpha)의 소개 문구(페이지의 `description`): "What’s new in Pydantic v2: 5-50x faster than Pydantic v1 and with substantial architecture improvements" | 고침 |
 | 2-summary:342 · 3-answer:10 ~ 13 | 사실 · 질문정답 | `msg` 문구 (확인 필요) · 정답 1 의 「예상」 → 실제 세 줄 | 실행: `('name',): String should have at least 2 characters` · `('email',): String should match pattern '^[\w.-]+@[\w.-]+\.\w+$'` · `('age',): Input should be greater than or equal to 0` | 고침 |
 | 2-summary:394 | 사실 | `Optional[int]` 이 필수 (확인 필요) → 문서 · 돌린 결과 | [pydantic 이행 안내서](https://github.com/pydantic/pydantic/blob/main/docs/migration.md): "A field annotated as `typing.Optional[T]` will be required, and will allow for a value of `None`." · 실행: `x: Optional[int]` 만 둔 모델을 인자 없이 만들면 `missing` | 고침 |
 | 2-summary:395 | 사실 | `field_validator` 의 기본 모드 (확인 필요) → 문서 · 돌린 결과 | [pydantic `docs/concepts/validators.md`](https://github.com/pydantic/pydantic/blob/main/docs/concepts/validators.md): "`'after'` is the default mode for the decorator, and can be omitted." · 실행: `int` 칸에 `"5"` → 기본 모드 검증기가 `5`, `mode='before'` 검증기가 `'7'`(문자열)을 받음 | 고침 |
@@ -1069,11 +1069,11 @@
 
 정답 7 · 8 도 돌려 보았다(`discount_price=0.0` · `None` 은 통과, `ImmutableConfig(host="other")` 는 만들어짐) — 글이 맞아 고치지 않았다.\
 문장 다듬기: 없음.\
-갈래별 수 — 사실 15 · 질문정답 5 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+갈래별 수 — 사실 16 · 질문정답 5 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
 
 ### python-project-structures/01-crud-fastapi
 
-본 것: `2-summary.md` 339줄(고친 뒤 348) · `1-question.md` 176줄 · `3-answer.md` 294줄(셋 다 끝까지 읽음). 정답 코드를 모듈로 불러 FastAPI 0.170.8 의 테스트 클라이언트로 열 질문의 요청을 모두 보냈다(서버는 띄우지 않았다 — `uvicorn.run` 줄은 돌리지 않음).
+본 것: `2-summary.md` 339줄(고친 뒤 349) · `1-question.md` 176줄 · `3-answer.md` 294줄(셋 다 끝까지 읽음). 정답 코드를 모듈로 불러 FastAPI 0.170.8 의 테스트 클라이언트로 열 질문의 요청을 모두 보냈다(서버는 띄우지 않았다 — `uvicorn.run` 줄은 돌리지 않음).
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
@@ -1082,19 +1082,19 @@
 | 2-summary:265 | 사실 | 두 시각이 「조금 다를 수 있다」에 돌린 값을 더함 | 실행: 생성 응답의 `created_at` `…29.431741` · `updated_at` `…29.431764` | 고침 |
 | 2-summary:335 ~ 337 · 3-answer:68 | 사실 · 질문정답 | 검증 실패의 422 (확인 필요) → 실제 본문 · `loc` 의 첫 칸 · `detail` 의 두 꼴 | 실행: `GET /todos?limit=500` → 422 · `{"detail":[{"type":"less_than_equal","loc":["query","limit"],"msg":"Input should be less than or equal to 100","input":"500","ctx":{"le":100}}]}` · 빈 본문 `POST` → `["body","title"]` `missing` · `GET /todos/abc` → `["path","todo_id"]` `int_parsing` · 404 는 `{"detail":"Todo #7 not found"}` | 고침 |
 | 2-summary:338 ~ 339 | 사실 | `def` 라우트가 스레드풀에서 돈다 (확인 필요) → 문서의 말 | [FastAPI `docs/en/docs/async.md`](https://github.com/fastapi/fastapi/blob/master/docs/en/docs/async.md): "When you declare a *path operation function* with normal `def` instead of `async def`, it is run in an external threadpool that is then awaited, instead of being called directly (as it would block the server)." | 고침 |
-| 2-summary:339 | 사실 | 전역 `db` · `id_counter` 의 경쟁 조건 | 두 요청이 실제로 겹쳐 같은 id 를 받는 것까지는 재현하지 못했다 — 글에 「돌려 보지 못했다」고 적음 | 확인하지 못함 |
-| 2-summary:340 ~ 341 | 사실 | `exclude_unset=True` 가 「흔히 쓰인다 (확인 필요)」 → 문서가 권하는 방식 · 돌린 결과 | [FastAPI `docs/en/docs/tutorial/body-updates.md`](https://github.com/fastapi/fastapi/blob/master/docs/en/docs/tutorial/body-updates.md): "If you want to receive partial updates, it's very useful to use the parameter `exclude_unset` in Pydantic's model's `.model_dump()`." · 실행: `{}` → `{}`, `{"title": null}` → `{'title': None}`, `{"done": true}` → `{'done': True}` | 고침 |
-| 2-summary:342 | 사실 | `ErrorResponse` 를 잇는 방법 (확인 필요) → 돌린 결과 | 실행: `@app.exception_handler(HTTPException)` + `JSONResponse` 로 404 본문이 `{'detail': 'no', 'error_code': 'E404'}` · `responses={404: {'model': ErrorResponse}}` 를 준 라우트의 문서 404 응답이 `#/components/schemas/ErrorResponse` 를 가리킴 | 고침 |
-| 2-summary:343 ~ 345 | 사실 | 미뤄진 주석과 함수 안 스키마 「찾지 못할 수 있다 (확인 필요)」 → 돌린 결과 | 실행: `from __future__ import annotations` 가 있는 모듈에서 함수 안에 만든 스키마를 본문 타입으로 쓰면 요청이 422(`"loc":["query","body"]`), `app.openapi()` 가 `PydanticUserError`(「is not fully defined」) · 그 import 를 빼면 200 과 바른 `requestBody` | 고침 |
-| 2-summary:346 ~ 347 | 사실 | 204 에 본문이 없어야 한다 (확인 필요) → 규격의 말 · 돌린 결과 | [RFC 9110 §15.3.5](https://www.rfc-editor.org/rfc/rfc9110.txt): "A 204 response is terminated by the end of the header section; it cannot contain content or trailers." · 실행: `status_code=204` 인 라우트가 `{'x': 1}` 을 돌려줘도 응답 본문이 `''` | 고침 |
-| 2-summary:348 | 사실 | `Location` 헤더가 「REST 관례다 (확인 필요)」 → 규격의 말 | 같은 RFC 9110 §15.3.2: "The primary resource created by the request is identified by either a Location header field in the response or, if no Location header field is received, by the target URI." · 실행: 이 항목의 `POST /todos` 응답 헤더에 `Location` 없음 | 고침 |
+| 2-summary:339 ~ 340 | 사실 | 전역 `db` · `id_counter` 의 경쟁 조건 | 실행(httpx 의 ASGI 전송으로 같은 제목의 `POST` 여덟을 한꺼번에, 서른 번): 항목 20만 개 · 기본 전환 간격에서 240 요청 가운데 63 이 `RuntimeError: dictionary changed size during iteration` · 전환 간격 10마이크로초(항목 20개)에서 같은 제목의 201 이 둘 이상인 회가 셋. 같은 id 가 두 번 나오는 것은 보지 못했다 | 고침 |
+| 2-summary:341 ~ 342 | 사실 | `exclude_unset=True` 가 「흔히 쓰인다 (확인 필요)」 → 문서가 권하는 방식 · 돌린 결과 | [FastAPI `docs/en/docs/tutorial/body-updates.md`](https://github.com/fastapi/fastapi/blob/master/docs/en/docs/tutorial/body-updates.md): "If you want to receive partial updates, it's very useful to use the parameter `exclude_unset` in Pydantic's model's `.model_dump()`." · 실행: `{}` → `{}`, `{"title": null}` → `{'title': None}`, `{"done": true}` → `{'done': True}` | 고침 |
+| 2-summary:343 | 사실 | `ErrorResponse` 를 잇는 방법 (확인 필요) → 돌린 결과 | 실행: `@app.exception_handler(HTTPException)` + `JSONResponse` 로 404 본문이 `{'detail': 'no', 'error_code': 'E404'}` · `responses={404: {'model': ErrorResponse}}` 를 준 라우트의 문서 404 응답이 `#/components/schemas/ErrorResponse` 를 가리킴 | 고침 |
+| 2-summary:344 ~ 346 | 사실 | 미뤄진 주석과 함수 안 스키마 「찾지 못할 수 있다 (확인 필요)」 → 돌린 결과 | 실행: `from __future__ import annotations` 가 있는 모듈에서 함수 안에 만든 스키마를 본문 타입으로 쓰면 요청이 422(`"loc":["query","body"]`), `app.openapi()` 가 `PydanticUserError`(「is not fully defined」) · 그 import 를 빼면 200 과 바른 `requestBody` | 고침 |
+| 2-summary:347 ~ 348 | 사실 | 204 에 본문이 없어야 한다 (확인 필요) → 규격의 말 · 돌린 결과 | [RFC 9110 §15.3.5](https://www.rfc-editor.org/rfc/rfc9110.txt): "A 204 response is terminated by the end of the header section; it cannot contain content or trailers." · 실행: `status_code=204` 인 라우트가 `{'x': 1}` 을 돌려줘도 응답 본문이 `''` | 고침 |
+| 2-summary:349 | 사실 | `Location` 헤더가 「REST 관례다 (확인 필요)」 → 규격의 말 | 같은 RFC 9110 §15.3.2: "The primary resource created by the request is identified by either a Location header field in the response or, if no Location header field is received, by the target URI." · 실행: 이 항목의 `POST /todos` 응답 헤더에 `Location` 없음 | 고침 |
 | 3-answer:10 · 21 · 31 · 41 | 질문정답 | 정답 1 · 2 · 3 · 4 의 「예상」 → 돌려 확인한 「결과」 | 실행: `done=true&skip=1&limit=1` → `[4]` · 둘째 `POST` 가 409 `{"detail":"Todo '장보기' already exists"}` · 셋째 `POST` 의 `id` 가 3 · `PATCH {"done": true}` 앞뒤로 `done` 과 `updated_at` 만 다름 | 고침 |
 | 2-summary:5 · 3-answer:278 · 292 | 구조 | 「실행 결과」가 비어 있다 — 테스트 클라이언트로 보낸 요청과 응답 몇 줄을 싣는 안. 머리의 「실행」 칸은 `metadata.md` 에 묶여 있어 고치지 않았다 | 위 실행 | 제안 |
 
 정답 9 의 「(Repository 의 구체 꼴은 원본에 근거 없음 — 추론)」은 원본에 없는 설계를 말하는 줄이라 표시를 그대로 두었다.\
 정답 8 · 10 도 돌려 보았다(다른 항목의 제목으로 `PATCH` 해도 200 · `{"title": null}` 과 `{}` 는 `updated_at` 만 바뀜 · `{"title": ""}` 는 422 · 404 본문에 `error_code` 없음) — 글이 맞아 고치지 않았다.\
 문장 다듬기: 없음.\
-갈래별 수 — 사실 9 · 질문정답 5 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+갈래별 수 — 사실 10 · 질문정답 5 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
 
 ### python-security/01-hashlib-basics
 
@@ -1125,6 +1125,21 @@
 - 질문의 글을 고친 곳: 없다(`1-question.md` 다섯 모두 `origin/main` 과 같다).
 - 정리 글에서 바뀐 줄: 12 · 13 · 16 · 8 · 9 줄을 고치거나 지웠고 25 · 23 · 24 · 17 · 21 줄이 들어왔다 — 모두 사실을 확정한 줄이고 다듬기는 없다.
 - 커밋: 주제마다 하나씩.
+
+### 묶음 08 의 출처 대조
+
+고친 것을 새로 받은 출처 원문과 실행으로 다시 견주었다(위와 같은 판의 라이브러리를 따로 받아 돌렸다). 다음 자리를 바로잡았고, 위 표도 고친 뒤의 내용이다.
+
+- `11-config-management` 2-summary:117 — 「`default_factory` 말고 다른 길이 없다」는 지나쳤다. `DatabaseConfig` 를 `frozen=True` 로 두거나 `__post_init__` 에서 만들어도 돈다.
+- `11-config-management` 2-summary:450 — 12-Factor 원문이 말하는 것이 「~ 까지다」는 좁았다. 원문은 저장소에 넣지 않는 설정 파일도 다룬다("This is a huge improvement over using constants which are checked into the code repo, but still has weaknesses").
+- `13-testing-patterns` 2-summary:311 · 3-answer:92 — `0.1 + 0.2` 가 `0.3` 과 「같지 않을 수 있다」가 두 자리에 남아 고친 2-summary:214 와 어긋났다.
+- `13-testing-patterns` 2-summary:382 · 388 — 이름이 같은 fixture 는 더해지지 않고 아래쪽 것이 쓰인다는 것, `--strict-markers` 에서는 경고가 아니라 오류라는 것을 더했다.
+- `20-data-validation` 2-summary:106 — 함수 인자에는 `default_factory` 가 없다. `dataclass` 만 남겼다.
+- `20-data-validation` 2-summary:341 — 「5배」의 출처가 있었다(위 표).
+- `20-data-validation` 3-answer:39 — 「멈춘다면」을 돌려 확인한 결과에 맞췄다.
+- `01-crud-fastapi` 2-summary:336 ~ 337 — 본문이 아예 없으면 `loc` 이 `["body"]` 다. `title` 의 경우로 한정했다. `HTTPException` 의 `detail` 이 문자열인 것도 이 코드의 경우로 한정했다.
+- `01-crud-fastapi` 2-summary:339 ~ 340 — 확인하지 못했다고 남긴 경쟁 조건을 돌려 확인했다(위 표).
+- `01-hashlib-basics` 2-summary:331 · 387 — 「NIST 문서에는 그 수가 없다」를 열어 본 두 문서로, `pbkdf2_hmac` 이 OpenSSL 빌드에만 있다는 것을 3.12 부터로 한정했다.
 
 ### 다음 묶음이 알아야 할 것
 

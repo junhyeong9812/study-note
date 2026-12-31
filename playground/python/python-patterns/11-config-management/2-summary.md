@@ -114,7 +114,7 @@ AppConfig(name=..., debug=..., ..., database=DatabaseConfig(...))
 - `database` 의 기본값은 `field(default_factory=DatabaseConfig)` 로 준다.
 - `default_factory` 는 인스턴스를 만들 때마다 그 함수를 새로 불러 기본값을 만든다.
 - 기본값으로 객체 하나를 직접 두면 모든 인스턴스가 그 한 객체를 함께 쓰게 되므로, 가변 기본값은 이렇게 따로 만든다.
-- Python 3.11 부터는 `database: DatabaseConfig = DatabaseConfig()` 로 적으면 클래스를 정의할 때 `ValueError` 가 나서, 이 예제에서는 `default_factory` 말고 다른 길이 없다(「어디서 틀리나 5」).
+- Python 3.11 부터는 `database: DatabaseConfig = DatabaseConfig()` 로 적으면 클래스를 정의할 때 `ValueError` 가 난다(「어디서 틀리나 5」).
 - `from_env` 는 `@classmethod` 라서 `cls(...)` 로 자기 클래스의 인스턴스를 만들어 돌려준다.
 - 이렇게 「`__init__` 말고 다른 경로로 객체를 만드는 클래스 메서드」를 대안 생성자 패턴이라 한다.
 - `from_env` 안의 변환(`int` · `.lower()=="true"`)은 (1)과 같다.
@@ -447,4 +447,4 @@ Python 3.11 부터는 `dataclass` 가 이 실수를 정의할 때 막는다 — 
 - `os.environ` 을 고치면 현재 프로세스와 그 뒤에 만든 자식 프로세스에 보인다 — `os.environ["K"] = "1"` 뒤에 `subprocess` 로 띄운 셸의 `echo $K` 가 `1` 을 찍는다.
 - 부모 셸에는 영향이 없다 — 환경은 프로세스마다 따로 가진 복사본이라, 스크립트가 끝난 뒤 그 셸에서 `echo $K` 를 해도 값이 없다.
 - 12-Factor 의 원문은 설정을 `development` · `production` 같은 이름 붙은 묶음(「환경」)으로 모으지 말고 환경변수 하나하나를 배포마다 따로 다루라고 적는다 — (5)의 환경별 설정 클래스와 원본의 「원칙 4」는 그 원문의 말이 아니라 원본 예제가 고른 방식이다.
-- `.env` 와 `.env.example` 도 12-Factor 의 원문에는 나오지 않는다 — 원문이 말하는 것은 「설정을 코드와 엄격하게 나누고 환경변수에 둔다」까지다.
+- `.env` 와 `.env.example` 도 12-Factor 의 원문에는 나오지 않는다 — 원문은 저장소에 넣지 않는 설정 파일을 코드 속 상수보다는 훨씬 낫지만 실수로 커밋되기 쉬운 방식으로 적고, 설정을 환경변수에 두라고 한다.

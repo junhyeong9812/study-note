@@ -333,10 +333,11 @@ def one(nid: int, upper: bool = Query(False)):           # 경로 + 쿼리
 ## 더 들어가면
 
 - FastAPI 의 요청 검증 실패 기본 응답은 상태 코드 422 와 오류 위치 목록이다 — `GET /todos?limit=500` 의 응답은 422 이고 본문은 `{"detail":[{"type":"less_than_equal","loc":["query","limit"],"msg":"Input should be less than or equal to 100","input":"500","ctx":{"le":100}}]}` 다(FastAPI 0.170.8 · pydantic 2.14.4 로 돌려 확인했다).
-- 본문이 틀리면 `loc` 이 `["body","title"]`, 경로의 `todo_id` 가 정수가 아니면 `["path","todo_id"]` 로 온다 — 어느 자리의 값이 틀렸는지가 `loc` 의 첫 칸에 적힌다.
-- `HTTPException` 의 `detail` 은 문자열인데 검증 실패의 `detail` 은 목록이다 — 같은 `detail` 키라도 꼴이 다르다.
+- 본문의 `title` 이 빠지거나 틀리면 `loc` 이 `["body","title"]`, 경로의 `todo_id` 가 정수가 아니면 `["path","todo_id"]` 로 온다 — 어느 자리의 값이 틀렸는지가 `loc` 의 첫 칸에 적힌다.
+- 이 코드의 `HTTPException` 이 내는 `detail` 은 문자열인데 검증 실패의 `detail` 은 목록이다 — 같은 `detail` 키라도 꼴이 다르다.
 - `def`(동기) 라우트 함수는 스레드풀에서 돈다 — FastAPI 문서는 `async def` 가 아닌 보통 `def` 로 선언한 함수를 「바깥 스레드풀에서 돌린 뒤 기다린다」고 적는다.
-- 그래서 여러 요청이 동시에 전역 `db` · `id_counter` 를 건드릴 수 있다 — 잠금이 없어 경쟁 조건 여지가 있다(실제로 겹치는 것까지는 돌려 보지 못했다 — 문서로 본 구조에서 나온 말이다).
+- 그래서 여러 요청이 동시에 전역 `db` · `id_counter` 를 건드릴 수 있다 — 잠금이 없어 경쟁 조건이 생긴다.
+- 항목 20만 개를 넣어 두고 같은 제목의 `POST` 여덟 개를 한꺼번에 보내면, 중복 검사가 `db` 를 훑는 사이 다른 요청이 항목을 넣어 `RuntimeError: dictionary changed size during iteration` 으로 끝나는 요청이 나왔다. 스레드 전환 간격을 10마이크로초로 줄이면 같은 제목이 두 번 만들어지기도 했다(Python 3.12.3 · FastAPI 0.170.8).
 - 「보내지 않음」과 「`null`」을 구별하려면 Pydantic v2 의 `model_dump(exclude_unset=True)` 로 실제로 보낸 필드만 꺼낸다 — FastAPI 문서가 부분 수정에 권하는 방식이다.
 - `TodoUpdate` 로 돌려 보면 본문 `{}` 는 `{}`, `{"title": null}` 은 `{'title': None}`, `{"done": true}` 는 `{'done': True}` 가 나온다 — 앞의 둘이 갈린다.
 - `ErrorResponse` 를 실제 오류 본문으로 쓰려면 `@app.exception_handler(HTTPException)` 처리기에서 `JSONResponse` 로 `detail` · `error_code` 를 내보내고, 라우트의 `responses=` 인자로 문서에 적는 방법이 있다 — 그렇게 등록하고 돌리면 404 본문이 `{'detail': …, 'error_code': …}` 로 바뀌고, `responses={404: {'model': ErrorResponse}}` 를 준 라우트의 문서에 그 스키마가 404 응답으로 적힌다(FastAPI 0.170.8).
