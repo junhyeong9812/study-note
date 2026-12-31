@@ -456,6 +456,6 @@ file:// 로 연 문서            http://127.0.0.1 로 연 같은 문서
 ## 실행 환경
 
 **기준 소스** — [CSS Cascading and Inheritance Level 5](https://drafts.csswg.org/css-cascade-5/) 의 「Cascade Layers」·「Cascade Sorting Order」 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 색은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle` 로 읽은 것이다. `@import` 를 쓴 실험만 **로컬 HTTP 서버**로 띄웠다(이유는 「어디서 틀리나」 7). 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 색은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle` 로 읽은 것이다. `@import` 를 쓴 실험만 **로컬 HTTP 서버**로 띄웠다(이유는 「어디서 틀리나」 7). 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — CSS 에는 언어 버전이 없다. `@layer` 는 Baseline **widely available**(newly 2022-03-14 · widely 2024-09-14 — [목록 README](../README.md) 의 지원 표).

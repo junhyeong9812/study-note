@@ -439,6 +439,6 @@ el.offsetWidth / 3                              // 이미 반올림된 정수를
 ## 실행 환경
 
 **기준 소스** — [CSS Cascading and Inheritance Level 5](https://drafts.csswg.org/css-cascade-5/) 의 「Value Processing」(specified / computed / used / actual value) 절과 [CSSOM](https://drafts.csswg.org/cssom/) 의 「resolved values」 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle`·`getBoundingClientRect`·`offsetWidth` 로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `getComputedStyle`·`getBoundingClientRect`·`offsetWidth` 로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — CSS 에는 언어 버전이 없다. 네 단계 구분은 CSS2 부터 있었고, `getComputedStyle` 이 「해석값」을 돌려준다는 규정은 CSSOM 의 것이다. 1/64px 격자 같은 수치는 **Chrome 151 의 구현 세부**이며 그 자리에 표시해 두었다.
