@@ -420,7 +420,7 @@ RootWebArea    이름=''
 (exit 0)
 ```
 
-「바꿔 볼 것」을 바꾼 판(둘째 목록에 `reversed`)이다 — 소스는 [3-answer.md](3-answer.md) 의 `## 실행 검증`.
+「바꿔 볼 것」을 바꾼 판(둘째 목록에 `reversed`)이다 — 소스는 `3-answer.md` 의 `## 실행 검증`.
 
 ```text
 $ python3 html13b-cdp.py ax html13b-15-democheck.html
@@ -578,7 +578,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The `ol` element」](https://html.spec.whatwg.org/multipage/grouping-content.html#the-ol-element)·[「The `li` element」](https://html.spec.whatwg.org/multipage/grouping-content.html#the-li-element)(서수 값 알고리즘)·[「The `dl` element」](https://html.spec.whatwg.org/multipage/grouping-content.html#the-dl-element) 절, [렌더링 절 「Lists」](https://html.spec.whatwg.org/multipage/rendering.html#lists), 그리고 [HTML-AAM](https://w3c.github.io/html-aam/). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 [13번 주제의 3-answer.md](../13-phrasing-semantics/3-answer.md) `## 실행 검증` 절에 있다(이 배치가 공유한다).\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 13번 주제의 `13-phrasing-semantics/3-answer.md` `## 실행 검증` 절에 있다(이 배치가 공유한다).\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.** ★ 특히 **「`list-style: none` 이 목록 역할을 지운다」는 WebKit(Safari)의 동작으로 알려져 있는데 WebKit 이 이 머신에 없다 — 「미실행」이다.**
 **버전** — HTML 에는 언어 버전이 없다. `ol`·`ul`·`li`·`dl` 은 오래된 표면이다. `reversed` 와 `dl` 안의 `div` 묶음도 **이 버전에서 동작한다**(본문 실측) — 들어온 시기는 이 문서가 확인하지 않았다.
 **선행** — [05번 주제](../05-content-categories-and-models/2-summary.md)(`ul` 의 콘텐츠 모델 — 「`li` 와 스크립트 지원 요소만」).

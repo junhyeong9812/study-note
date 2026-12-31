@@ -513,7 +513,7 @@ $ python3 html13b-cdp.py page html13b-13-more.html | sed -n '23,25p'
 > **보이는 것** — 세 줄 모두 **가운뎃점 양쪽이 똑같이 생겼다.** 첫 줄의 두 「굵은 글씨」, 둘째 줄의 두 「기울인 글씨」, 셋째 줄의 세 `Ctrl+C` 가 **굵기·기울기·글꼴·크기·상자 크기까지** 같다. 어느 쪽이 `<strong>` 이고 어느 쪽이 `<b>` 인지 **화면으로는 알 방법이 없다.**\
 > **바꿔 볼 것** — `<strong>` 에 `style="font-weight: normal"` 을 주면 첫 줄 오른쪽만 얇아진다 — 그래도 역할은 `strong` 으로 남는다((5) 의 실측)
 
-*(Chrome 151 headless 실측, 창 폭 1000: `b`·`strong` 상자 63.38 × 24.00 · `i`·`em` 78.09 × 24.00 · `kbd`·`samp`·`code` 39.00 × 19.00 — 짝끼리 소수 둘째 자리까지 같다. 검증 파일은 [3-answer.md](3-answer.md) 의 `## 실행 검증`, 출력은 아래)*
+*(Chrome 151 headless 실측, 창 폭 1000: `b`·`strong` 상자 63.38 × 24.00 · `i`·`em` 78.09 × 24.00 · `kbd`·`samp`·`code` 39.00 × 19.00 — 짝끼리 소수 둘째 자리까지 같다. 검증 파일은 `3-answer.md` 의 `## 실행 검증`, 출력은 아래)*
 
 ```text
 $ google-chrome --headless --disable-gpu --no-sandbox --window-size=1000,800 --dump-dom html13b-13-democheck.html 2>/dev/null | sed -n '/^--OUT$/,/^OUT--$/{//!p}'
@@ -677,7 +677,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Text-level semantics」](https://html.spec.whatwg.org/multipage/text-level-semantics.html) 절(요소마다 「represents」 문장)과 [「Rendering — Phrasing content」](https://html.spec.whatwg.org/multipage/rendering.html#phrasing-content-3) 의 UA 스타일시트, 그리고 [HTML-AAM](https://w3c.github.io/html-aam/)(HTML Accessibility API Mappings — 요소가 **어느 역할에 대응하나**를 정한 명세). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다(캡처 조립기). 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다(캡처 조립기). 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다** — 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — HTML 에는 언어 버전이 없다. 열 요소 전부 **20년 넘게 안정된 표면**이다. ★ 다만 그 요소들이 **접근성 역할에 대응하게 된 것은 최근**이다 — `strong`·`emphasis`·`code`·`generic` 역할은 **WAI-ARIA 1.2 본문에는 있고 1.1 본문에는 없다**(두 버전의 역할 앵커를 직접 대조했다). **`mark` 역할은 1.2 에도 없다** — HTML-AAM 편집본이 대응시키는 역할이다.
 **선행** — [05번 주제](../05-content-categories-and-models/2-summary.md)(구절 콘텐츠라는 카테고리)와 [11번 주제](../11-sectioning-and-landmarks/2-summary.md)(창 ⑦ — 접근성 트리를 여는 법).

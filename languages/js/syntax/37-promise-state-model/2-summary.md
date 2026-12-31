@@ -44,7 +44,7 @@ Google Chrome 151.0.7922.173
 Python 3.12.3
 ```
 
-두 node 버전 · Chrome 대조기의 집계 줄 — 전문은 [3-answer.md](3-answer.md) 의 「실행 검증」에 있다.
+두 node 버전 · Chrome 대조기의 집계 줄 — 전문은 `3-answer.md` 의 「실행 검증」에 있다.
 
 `node18 vs node20: identical 13 · differs 0   ·   node20 vs Chrome 151: identical 12 · differs 0 · node only 1`
 
