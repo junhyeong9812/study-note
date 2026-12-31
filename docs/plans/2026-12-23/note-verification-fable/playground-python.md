@@ -1990,3 +1990,152 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 - 테스트 클라이언트는 기본으로 CSRF 검사를 건너뛴다 — 403 을 보려면 `enforce_csrf_checks=True` 로 만든다. `r.context` 는 `setup_test_environment()` 를 부른 뒤에만 채워진다.
 - 개발 서버를 띄워 볼 때는 `timeout` 으로 몇 초만 돌리고 출력을 파일로 받는다(인터럽트 신호를 보내면 셸까지 끊긴다).
 - 다른 영역에 알릴 것: Werkzeug 2.3.0 부터 JSON 이 아닌 요청의 `get_json()` 이 415 라는 것 · marshmallow 4.0.0 의 `@validates` 인자 · Flask-RESTful 과 Flask-JWT-Extended 를 함께 쓸 때의 `PROPAGATE_EXCEPTIONS` · Django 5.0 의 `<div>` 기본 렌더와 4.1 의 `as_div` · DRF 에서 첫 인증 클래스가 401 과 403 을 가른다는 것은 `cs/` 의 네트워크 · 보안 글과 `languages/python` · 이 폴더의 나머지(`python-web` 08 부터 · `python-web-deep`)에 같은 사실이 있을 수 있다.
+
+## 묶음 15 (2026-12-31)
+
+기준 `origin/main` = `b7b9fd2e1` · 이 묶음을 시작한 자리 `7abee41b7`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+`python-web/` 의 여섯(Selenium · Scrapy · Jinja2 · CORS & CSRF · OAuth2 & JWT · GraphQL)이다. 글에 `(확인 필요)` · `(원본에 근거 없음 — 추론)` 로 남아 있던 예순일곱 자리를 Selenium 문서와 4.55.0 소스 · WebDriver 명세 · Chrome 의 헤드리스 안내 · Scrapy 2.20 문서와 소스 · Jinja 3.1.6 문서와 소스 · Flask 3.1.3 문서 · Django `stable/6.1.x` 문서 · django-cors-headers 안내문 · Flask-WTF 문서 · Fetch 표준 · CSP 3 · RFC 6797 · RFC 6749 · RFC 7519 · RFC 9700 · 구글의 OAuth 문서 · python-jose 3.5.0 소스 · PyPI 의 판 기록 · GraphQL 명세(2021-10 판과 2025-09 판) · Strawberry 문서 · Relay 의 Connection 규약과 실행으로 확인했다. 여섯 주제에 그 표시는 남지 않았다.\
+실행 환경: 시스템의 Python 3.12.3(우분투 · 리눅스 x86-64) · Chrome 159(헤드리스). 바깥 라이브러리는 저장소 밖에 받아 돌렸다 — selenium 4.55.0 · webdriver-manager 4.1.2 · Scrapy 2.20.0 · itemloaders 1.5.0 · Jinja2 3.1.6 · MarkupSafe 3.0.4 · Flask 3.1.3 · flask-cors 6.1.0 · Flask-WTF 1.3.0 · Django 6.1.4 · django-cors-headers 4.9.0 · python-jose 3.5.0 · cryptography 51.0.1 · strawberry-graphql 0.350.5 · graphql-core 3.3.3 · FastAPI 0.170.8 · graphene 3.4.3. 여섯 주제의 원본 예제를 모두 파일 그대로 돌렸고(Jinja2 는 `Markup` 의 import 한 줄을 고친 판도), 브라우저가 필요한 것(Selenium 의 질문들 · CSP)은 로컬에 만든 페이지를 헤드리스 Chrome 으로 열어 보았다. Scrapy 는 로컬 HTTP 서버에 원본 스파이더와 Pipeline 을 그대로 돌렸다. 구글의 OAuth 흐름은 자격 증명이 없어 돌리지 못했다 — URL 을 만드는 데까지만 돌리고 나머지는 구글 문서로 읽었다.\
+정답 코드 블록과 「원본 예제의 조각」 블록은 주석을 뗀 토큰 단위로 견주어 여섯 주제 모두 같음을 확인했다(코드 블록은 고치지 않았다).
+
+### python-web/09-selenium
+
+본 것: `2-summary.md` 414줄 · `1-question.md` 205줄 · `3-answer.md` 622줄(셋 다 끝까지 읽음). 질문 1 · 2 · 3 · 5 · 7 · 9 를 로컬 페이지로 돌렸고(질문 2 는 가정대로 맨 아래에서 네 항목이 한 번 붙는 페이지를 만들었다), 원본 예제를 그대로도 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 6」 | 사실 | `class` 속성이 없으면 `get_attribute` 가 `None` 을 줄 수 있고 `TypeError`(확인 필요) → 빈 문자열 `''` 이 와서 `False` 이고 대기는 `TimeoutException`. `None` 은 프로퍼티도 속성도 없는 이름이나 `get_dom_attribute` 쪽 | selenium 4.55.0 `webelement.py` 의 `get_attribute` 설명글: "This method will first try to return the value of a property with the given name. If a property with that name doesn't exist, it returns the value of the attribute with the same name." · 실행: `get_attribute('class')` → `''` · `get_dom_attribute('class')` → `None` · `get_attribute('nope')` → `None` | 고침 |
+| 2-summary 「동작 방식 (7)」 · 「더 들어가면」 | 사실 | `save_screenshot` 이 「브라우저 화면」 · 「보통 뷰포트만 찍는다는 설명이 많다(확인 필요)」 → 뷰포트만 찍는다. 원본 주석의 「전체 페이지」는 맞지 않는다 | [WebDriver 명세](https://www.w3.org/TR/webdriver2/): "WebDriver provides the Take Screenshot command to capture the top-level browsing context's visual viewport" · 실행: 높이 1898 인 페이지를 1920×1080 창에서 찍은 PNG 가 1920×937 | 고침 |
+| 2-summary 「어디서 틀리나 1」 | 사실 | 「정확한 합산 방식은 확인 필요」 → 문서의 경고와 잰 값(암시적 3초에 명시적 2 · 5 · 7초 → 3.0 · 6.5 · 10.1초) | [Selenium 문서 waits](https://github.com/SeleniumHQ/seleniumhq.github.io/blob/trunk/website_and_docs/content/documentation/webdriver/waits.en.md): "Do not mix implicit and explicit waits. Doing so can cause unpredictable wait times. For example, setting an implicit wait of 10 seconds and an explicit wait of 15 seconds could cause a timeout to occur after 20 seconds." · 실행 | 고침 |
+| 2-summary 「어디서 틀리나 8」 | 사실 | `CSS_SELECTOR` 가 빠르다는 말의 `(확인 필요)` → Python 바인딩이 `By.ID` · `By.NAME` · `By.CLASS_NAME` 을 CSS 선택자로 바꿔 보낸다 | selenium 4.55.0 `remote/locator_converter.py`: `if by == By.ID: return By.CSS_SELECTOR, f'[id="{value}"]'` · 실행: 원본의 오류 문구가 `{"method":"css selector","selector":"[id="username"]"}` | 고침 |
+| 2-summary 「어디서 틀리나 2」 · 「어디서 틀리나 8」 · 3-answer 풀이 요점 | 사실 | (보탬) 크기를 주지 않은 헤드리스 창은 이 환경에서 780×580(안쪽 780×437) · 원본을 그대로 돌리면 두 줄을 찍고 10초 뒤 `find_element(By.ID, 'username')` 에서 멈춘다 | 실행(Chrome 159): `window.innerWidth/innerHeight` · `현재 URL: https://example.com/` · `페이지 제목: Example Domain` · `NoSuchElementException` | 고침 |
+| 2-summary 「더 들어가면」 넷 + 새 한 줄 | 사실 | `(확인 필요)` 넷 → 4.6 부터의 Selenium Manager(드라이버를 주지 않았을 때만) · `NoSuchElementException` 하나만 무시하고 0.5초마다 · 복수형 찾기에도 걸리는 암시적 대기 · `StaleElementReferenceException` · (보탬) 알림창이 뜬 채 다른 명령을 보내면 `UnexpectedAlertPresentException` | [Selenium Manager 문서](https://github.com/SeleniumHQ/seleniumhq.github.io/blob/trunk/website_and_docs/content/documentation/selenium_manager.en.md): "shipped out of the box with each Selenium release as of version 4.6" · "Selenium Manager only operates as a fallback: if no driver is provided" · selenium 4.55.0 `support/wait.py`: `POLL_FREQUENCY: float = 0.5` · `IGNORED_EXCEPTIONS … = (NoSuchElementException,)` · WebDriver 명세: "stale element reference … A command failed because the referenced element is no longer attached to the DOM." · "Defaults to "dismiss and notify"" · 실행 | 고침 |
+| 2-summary 「더 들어가면」 · 「구현 세부사항」 표 | 낡음 | 「최근 Chrome 은 `--headless=new` … 다르다고 한다(확인 필요)」 → 109 부터 `--headless=new`, 132 부터 옛 모드는 `chrome-headless-shell` 로 떨어져 `--headless` 가 새 모드 | [Chrome 의 헤드리스 안내](https://developer.chrome.com/docs/chromium/headless): "Since Chrome 132.0.6793.0 the old Headless mode is only available as a standalone binary named chrome-headless-shell" · [Selenium 블로그](https://github.com/SeleniumHQ/seleniumhq.github.io/blob/trunk/website_and_docs/content/blog/2023/headless-is-going-away.md): "`--headless=chrome`, after version 109 `--headless=new`" | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 7 · 9 | 질문정답 | 「예상」 넷 → 「결과」 · 정답 1 에 복수형도 기다린 뒤 빈 리스트라는 것 · 정답 2 에 돌린 차례 · 정답 3 의 `(추론)` → 실행 · 정답 7 의 「찾기가 실패한다」 → `NoSuchElementException` | 실행: 길이 0(3.0초 뒤) · 두 바퀴에 8개 · `None` 과 4 · `perform()` 전에는 hover 가 일어나지 않음 | 고침 |
+| 2-summary 「어디서 틀리나 6」 | 구조 | 이 절은 「틀리는 자리」가 아니게 되었다(`class` 는 빈 문자열이 온다) — 제목을 「`get_attribute` 가 `None` 을 주는 이름」 쪽으로 바꾸거나 「더 들어가면」으로 옮기는 안(제목은 고치지 않았다) | 위 실행 | 제안 |
+| 여섯 주제의 머리말 · 「실행 검증」 표 | 구조 | 「실행 — 실행하지 않음」 줄과 표가 그대로다 — 이번에 여섯 주제를 모두 돌렸으니 앞선 묶음들과 함께 한 번에 고쳐 쓰는 안(앞선 묶음들의 관례대로 손대지 않았다) | 읽기 | 제안 |
+| 2-summary 「어디서 틀리나 7」 | 확인하지 못함 | `--no-sandbox` 가 Docker · CI 에서 필요한지, `--disable-gpu` 가 지금도 뜻이 있는지 | Docker 를 쓰지 못해 돌리지 못함 | 확인하지 못함 |
+
+글이 맞았던 것: 두 바퀴에 8개인 무한 스크롤 · `return` 없는 스크립트의 `None` · 숨은 버튼에 `presence` 만 참 · 새 탭을 열어도 옛 탭을 보는 드라이버 · `quit()` 과 `close()`.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 12 · 질문정답 9 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 1.
+
+### python-web/10-scrapy-basics
+
+본 것: `2-summary.md` 351줄 · `1-question.md` 214줄 · `3-answer.md` 528줄(셋 다 끝까지 읽음). 질문 1 · 3 · 7 · 8 을 `HtmlResponse` 로, 질문 2 · 6 을 로컬 서버에 원본 스파이더를 돌려 확인했다. 링크 없는 카드를 섞은 목록 · `kill -9` · SIGINT · `FEEDS` 와 겹친 저장도 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 2」 | 사실 | 「요청을 만들지 못하고 오류가 난다(추론)」 → `ValueError: url can't be None` 이고, `parse` 가 그 자리에서 멈춰 뒤의 카드와 다음 페이지 요청까지 사라진다 | 실행: 카드 넷 가운데 셋째에 링크가 없는 목록 — 앞의 두 상세만 요청되고 넷째 카드와 `?page=2` 는 요청되지 않음, 로그 `Spider error processing` | 고침 |
+| 2-summary 「어디서 틀리나 8」 | 사실 | 「비정상으로 끝나 … 잃을 수 있다(추론)」 → `kill -9` 면 0바이트, SIGINT 한 번이나 콜백의 예외로는 저장된다 · `-o output.json` 과 겹치면 배열 둘이 붙은 파일 | 실행: SIGKILL 뒤 0바이트 · SIGINT 뒤 두 건 저장 · `FEEDS` 와 함께 돌린 파일이 `Extra data` 로 읽히지 않음 | 고침 |
+| 2-summary 「동작 방식 (6)」 ② · 「구현 세부사항」 표 | 사실 | 「요청 사이에 1초」 · 「정확히 1초인지 확인 필요」 → 같은 도메인의 요청 사이, 기본으로 ±50% | [Scrapy 2.20 settings](https://github.com/scrapy/scrapy/blob/2.20/docs/topics/settings.rst): "Minimum seconds to wait between 2 consecutive requests to the same domain." · "This setting is also affected by the DOWNLOAD_DELAY_JITTER setting, which randomizes delays by ±50% by default." · 실행: 잰 간격 0.89 ~ 1.27초 | 고침 |
+| 2-summary 「더 들어가면」 | 낡음 | 「`RANDOMIZE_DOWNLOAD_DELAY` 에 의해 … 흔들린다(확인 필요)」 → 2.19 부터 `DOWNLOAD_DELAY_JITTER`, 옛 설정은 폐기 예고 | [Scrapy news](https://github.com/scrapy/scrapy/blob/2.20/docs/news.rst) 2.19.0: "The `RANDOMIZE_DOWNLOAD_DELAY` setting is deprecated. Use the new `DOWNLOAD_DELAY_JITTER` setting instead." · settings: ".. versionadded:: 2.19.0 … Default: `0.5`" | 고침 |
+| 2-summary 「더 들어가면」(새 줄) | 낡음 | (보탬) Pipeline 메서드의 `spider` 인자는 폐기 예고되었다 — 2.20 문서는 `process_item(self, item)` | [Scrapy 2.20 item-pipeline](https://github.com/scrapy/scrapy/blob/2.20/docs/topics/item-pipeline.rst): ".. method:: process_item(self, item)" · 실행: `ScrapyDeprecationWarning: JsonWriterPipeline.open_spider() requires a spider argument, this is deprecated and the argument will not be passed in future Scrapy versions.` | 고침 |
+| 2-summary 「더 들어가면」 여섯 줄 + 새 한 줄 | 사실 | `(확인 필요)` 여섯 → `cb_kwargs` 가 권장 · `Identity()` · `None` 과 빈 문자열만 건너뛰는 `TakeFirst`(0 은 남고, 값이 없는 필드는 Item 에 없다) · 틀에는 `True` 이고 기본값은 `False` 인 `ROBOTSTXT_OBEY` · 다운로더 미들웨어 · `FEEDS` 와 `-o` · `-O` · (보탬) `articles_v2` 의 `url` 은 상대 주소로 남는다 | [request-response](https://github.com/scrapy/scrapy/blob/2.20/docs/topics/request-response.rst): "`Request.cb_kwargs` is the recommended way to pass your own data to a callback. Use `Request.meta` only for data aimed at components" · itemloaders 1.5.0 `processors.py`: "Returns the first non-null/non-empty value from the values received" · settings: "While the default value is `False` for historical reasons, this option is enabled by default in settings.py file generated by `scrapy startproject` command." · item-pipeline: "If you really want to store all scraped items in a JSON file, you should use the Feed exports." · [commands](https://github.com/scrapy/scrapy/blob/2.20/docs/topics/commands.rst): "`--overwrite-output FILE` or `-O FILE`: dump scraped items into FILE, overwriting any existing file." · 실행: `TakeFirst()([None, '', 0, 'x'])` → `0` · `item['author']` 가 `KeyError` · `url` 이 `/a/4` | 고침 |
+| 2-summary 「구현 세부사항」 표 | 사실 | (보탬) `custom_settings` 보다 명령줄 `-s` 가 위 | settings: "1. Command-line settings (highest precedence) 2. Spider settings 3. Project settings" | 고침 |
+| 2-summary 「어디서 틀리나 7」 | 이해 | 「`'0'` 같은 문자열 외의 거짓 값을 「없음」과 섞어 판단한다」 — 뜻이 통하지 않던 문장 → 정수 0 · `None` · 빈 문자열은 건너뛰고 `'0'` 은 0 으로 바뀌며, `.views` 가 없으면 `None` 이 그대로 저장된다 | 실행: `'1234'` → 1234 · `'0'` → 0 · `0` → 0 · `None` → `None` · `re_first` 가 맞는 것이 없으면 `None` | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 8 | 질문정답 | 「예상」 셋 → 「결과」 · 정답 2 에 로그의 `Dropped:` 줄 · 정답 8 에 오류 없이 빈 본문이 저장된다는 것 | 실행: `'첫 글'` · `'/a/1'` · `''` · `None` / 딕셔너리에 300 · 100 · 200 차례로 적어도 Validation 만 불림 / `'첫 글'` · `'가\n나'` | 고침 |
+| 2-summary 「어디서 틀리나 8」 | 구조 | 한 절에 다른 두 일(저장이 끝에서야 일어난다 · `-o` 와 파일 이름이 겹친다)이 들어 있다 — 뒤의 것을 따로 떼거나 「더 들어가면」의 `FEEDS` 줄 옆으로 옮기는 안 | 읽기 | 제안 |
+| 2-summary 「문법」 표의 `scrapy shell` · `scrapy view` | 확인하지 못함 | 두 명령의 동작 | 대화형 셸과 브라우저가 열리는 명령이라 돌리지 않음(문서의 명령 목록에 있는 것만 봄) | 확인하지 못함 |
+
+글이 맞았던 것: 숫자가 작은 Pipeline 이 먼저 · `DropItem` 뒤로는 가지 않는 Item · `custom_settings` 의 8 과 다른 스파이더의 16 · `allowed_domains` 밖의 링크는 요청되지 않는 것 · `//` 와 `.//` · `@class` 의 문자열 전체 일치 · robots.txt 가 막은 주소를 요청하지 않는 것.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 12 · 질문정답 5 · 낡음 2 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-web/12-jinja2
+
+본 것: `2-summary.md` 420줄 · `1-question.md` 258줄 · `3-answer.md` 571줄(셋 다 끝까지 읽음). 질문 1 · 2 · 3 과 「문법」 절의 예를 돌렸고, 원본을 그대로(첫 줄에서 `ImportError`)와 `Markup` 의 import 를 고친 판으로 한 번씩 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「더 들어가면」 · 「동작 방식 (5)」 표 · 3-answer 풀이 요점 | 사실 | 「`truncate(20)` 이 실제로 자르는지 버전에 따라 다를 수 있다(확인 필요)」 → `long_text` 는 25자이고 기본 여유 폭이 5 라 잘리지 않는다 | [Jinja 3.1.6 api](https://github.com/pallets/jinja/blob/3.1.6/docs/api.rst): "`truncate.leeway`: Configures the leeway default for the `truncate` filter. Leeway as introduced in 2.9 … The default is `5`." · `filters.py`: `if len(s) <= length + leeway: return s` · 실행: 고친 원본의 「자르기」 줄이 「…잘려야 합니다.」까지 통째로 · `truncate(19)` → `이것은 매우 긴...` | 고침 |
+| 2-summary 「어디서 틀리나 9」 · 「어디서 틀리나 7」 · 3-answer 정답 7 | 사실 | (보탬) 로더 없는 `extends` 는 `render()` 에서 `TypeError: no loader for this environment specified` · 없는 필터는 템플릿을 만드는 줄에서 `TemplateAssertionError: No filter named 'currency'.` | 실행(Jinja2 3.1.6) | 고침 |
+| 2-summary 「어디서 틀리나 10」 | 사실 | (보탬) 미래 시각은 `days=-1` 이 되어 「23시간 전」, 1분 안은 「0분 전」 | 실행: `datetime.now() - (지금 + 60초)` → `-1 day, 23:59:00` → `23시간 전` | 고침 |
+| 2-summary 「동작 방식 (8)」 · 「구현 세부사항」 표 둘 · 3-answer 정답 3 | 사실 | 따옴표 엔티티의 `확인 필요` 둘 → `"` 는 `&#34;`, `'` 는 `&#39;` · `Template` 의 자동 이스케이프 기본값 「버전마다 확인 필요」 → 3.1.6 에서도 꺼짐, 문서는 기본값에 기대지 말라고 적는다 | [MarkupSafe `_native.py`](https://github.com/pallets/markupsafe/blob/3.0.3/src/markupsafe/_native.py): `.replace("'", "&#39;").replace('"', "&#34;")` · api: "In future versions of Jinja we might enable autoescaping by default for security reasons. As such you are encouraged to explicitly configure autoescaping now instead of relying on the default." · 실행 | 고침 |
+| 2-summary 「더 들어가면」 넷 + 새 한 줄 | 사실 | `(확인 필요)` 넷 → `StrictUndefined` 의 `UndefinedError` · `from_string` 에도 켜지는 `select_autoescape` · Flask 가 켜는 확장자 다섯과 `render_template_string` · `{% import %}` 와 보이지 않는 컨텍스트 · (보탬) `:,.0f` 의 반올림과 문자열의 `ValueError` | [Flask 3.1.3 templating](https://github.com/pallets/flask/blob/3.1.3/docs/templating.rst): "autoescaping is enabled for all templates ending in `.html`, `.htm`, `.xml`, `.xhtml`, as well as `.svg` when using `render_template()`" · [Jinja templates](https://github.com/pallets/jinja/blob/3.1.6/docs/templates.rst): "imported templates don't have access to the current template variables, just the globals by default" · 실행: `select_autoescape` 의 `default_for_string=True` · `1.5` 와 `2.5` 가 둘 다 `₩2` | 고침 |
+| 1-question 질문 2 의 첫 줄 | 질문정답 | 「변수 표현식 다섯 줄을 렌더하면」 → 「네 줄」 — 발췌와 그 아래 물음(「네 줄의 콜론 뒤에는」) · 정답이 모두 넷이다 | 읽기 · 실행(네 줄이 찍힘) | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 풀이 요점 | 질문정답 | 「예상」 셋 → 「결과」 · 정답 1 의 「꼴은 … 다를 수 있다」 → 맨 앞에 빈 줄 하나, 나머지는 같다 · 풀이 요점에 한 줄만 고치면 3.1.6 에서 끝까지 돈다는 것 | 실행: `'\n  1. 노트북 - 1200000원 (첫 번째!)\n  2. 마우스 - 35000원\n  3. 키보드 - 89000원 (마지막!)\n총 3개 상품'` | 고침 |
+| 2-summary 「어디서 틀리나 6」 | 구조 | 제목 「… 원본의 주장 → 왜 의심스러운가」는 3.1.2 · 3.1.6 에서 확정된 사실에 맞지 않는다 — 「Jinja2 3.1 부터 `jinja2.Markup` 은 없다」 쪽으로 바꾸는 안(제목은 고치지 않았다) | 실행: `ImportError: cannot import name 'Markup' from 'jinja2'` | 제안 |
+
+글이 맞았던 것: 3.1.0 에서 빠진 `jinja2.Markup` · 번호와 첫 · 마지막 표시 · `reverse` · `unique` 가 목록이 아닌 것 · 비어 있는 부모 블록의 `super()` · `trim_blocks` 와 `lstrip_blocks` · 소문자 `true` · `false`.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 12 · 질문정답 9 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-web/13-cors-csrf
+
+본 것: `2-summary.md` 374줄 · `1-question.md` 196줄 · `3-answer.md` 525줄(셋 다 끝까지 읽음). 원본 파일을 그대로 불러와 Flask 의 테스트 클라이언트로 질문 1 · 2 와 preflight · CSRF 를 보냈고, Django 쪽 설정은 같은 값으로 작은 프로젝트를 꾸려 미들웨어의 차례를 바꿔 가며 돌렸다. 질문 7 의 CSP 는 같은 꼴의 정책을 로컬 서버에 걸고 헤드리스 Chrome 으로 열었다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 3」 | 사실 | (보탬) 두 방식이 겹치는 `frontend.example.com` 에서는 수동 훅이 이겨 `Access-Control-Expose-Headers` 와 `Vary: Origin` 이 빠진다 | Flask 3.1.3 `app.py`: "the functions registered for after request execution are called in reverse order of registration" · flask-cors 6.1.0 `extension.py`: `if resp.headers is not None and resp.headers.get(ACL_ORIGIN): LOG.debug("CORS have been already evaluated, skipping")` · 실행: `localhost:3000` 의 응답에는 둘 다 있고 `frontend.example.com` 의 응답에는 없음 | 고침 |
+| 2-summary 「동작 방식 (3)」 Flask 쪽 · 3-answer 풀이 요점 | 사실 | 「모든 POST/PUT/DELETE」 → PATCH 도 · 유효 시간의 기본값도 3600 · (보탬) `SECRET_KEY` 가 없는 원본은 면제된 `/webhook` 만 200 이고 나머지 POST 와 `/api/csrf-token` 이 500 | [Flask-WTF config](https://github.com/pallets-eco/flask-wtf/blob/main/docs/config.rst): "`WTF_CSRF_METHODS` … Default is `{'POST', 'PUT', 'PATCH', 'DELETE'}`" · "`WTF_CSRF_TIME_LIMIT` … Default is `3600`" · 실행: `RuntimeError: A secret key is required to use CSRF.` · 키를 넣으면 400 `The CSRF token is missing.` · `The CSRF token is invalid.` | 고침 |
+| 2-summary 「동작 방식 (2)」 · 3-answer 정답 9 | 사실 | 미들웨어 차례의 `(확인 필요)` 둘 → 안내문의 문장과 잰 결과 | [django-cors-headers README](https://github.com/adamchainz/django-cors-headers/blob/main/README.rst): "`CorsMiddleware` should be placed as high as possible, especially before any middleware that can generate responses such as Django's `CommonMiddleware` … If it is not before, it will not be able to add the CORS headers to these responses." · 실행: 맨 아래에 두면 `CommonMiddleware` 의 301 에 CORS 헤더가 없고 맨 위에 두면 있음 | 고침 |
+| 2-summary 「동작 방식 (3)」 `CSRF_TRUSTED_ORIGINS` | 사실 | (보탬) `Origin` 헤더가 호스트와 다르면 토큰이 맞아도 403, 목록에 넣으면 통과 | [Django settings](https://github.com/django/django/blob/stable/6.1.x/docs/ref/settings.txt): "For requests that include the `Origin` header, Django's CSRF protection requires that header match the origin present in the `Host` header." · 실행: 목록 없이 403, 있으면 200 | 고침 |
+| 2-summary 「동작 방식 (4)」 표 · 「어디서 틀리나 7」 · 「구현 세부사항」 표 | 낡음 | `SECURE_BROWSER_XSS_FILTER` 가 「`X-XSS-Protection` 헤더」 · 「빠졌다는 말이 있다(확인 필요)」 → 4.0 에서 없어졌고 6.1 에서 켜도 헤더가 붙지 않는다 | [Django 4.0 릴리스 노트](https://github.com/django/django/blob/stable/6.1.x/docs/releases/4.0.txt): "The `SecurityMiddleware` no longer sets the `X-XSS-Protection` header if the `SECURE_BROWSER_XSS_FILTER` setting is `True`. The setting is removed. Most modern browsers don't honor the `X-XSS-Protection` HTTP header." · 실행: Django 6.1.4 의 응답에 그 헤더가 없음 | 고침 |
+| 2-summary 「어디서 틀리나 6」 | 사실 | SameSite 풀이의 `(확인 필요)` → Django 문서의 풀이 | settings `SESSION_COOKIE_SAMESITE`: "the session cookie would be allowed when following a regular link from an external website and be blocked in CSRF-prone request methods (e.g. `POST`)" | 고침 |
+| 2-summary 「어디서 틀리나 4」 | 사실 | (보탬) `api_endpoint` 도 불리면 `ValueError`(응답을 돌려주지 않는다) · 파일 자체는 끝까지 돈다 | 실행: `The view … didn't return an HttpResponse object. It returned None instead.` · `NameError: name 'JsonResponse' is not defined` · 정리 문장 여덟 줄이 찍힘 | 고침 |
+| 2-summary 「더 들어가면」 일곱 줄 + 새 두 줄 | 사실 | `(확인 필요)` 일곱 → `*` 과 자격 증명 · preflight 없는 요청 · `after_request` 의 역순 · 브라우저마다 다른 Max-Age 상한 · 문서와 거꾸로인 `@csrf.exempt` 의 자리(글은 「문서가 위에 둔 꼴을 보인다」고 적었으나 문서는 아래에 둔다) · Report-Only · `includeSubDomains` · (보탬) 글꼴 파일은 `fonts.gstatic.com` · 인라인 이벤트 핸들러도 막힌다 | [Fetch 표준](https://fetch.spec.whatwg.org/)의 CORS check: "If request's credentials mode is not "include" and origin is `*`, then return success." · "A CORS-safelisted method is a method that is `GET`, `HEAD`, or `POST`." · Chromium `preflight_result.cc`: `kMaxTimeout = base::Hours(2)` · Firefox `nsCORSListenerProxy.cpp`: `age = std::min(age, 86400U)` · WebKit `CrossOriginPreflightResultCache.cpp`: `maxPreflightCacheTimeout = 600_s` · [Flask-WTF csrf](https://github.com/pallets-eco/flask-wtf/blob/main/docs/csrf.rst): `@app.route('/foo', methods=('GET', 'POST'))` 아래 `@csrf.exempt` · [CSP 3](https://www.w3.org/TR/CSP3/): "allows web developers to experiment with policies by monitoring (but not enforcing) their effects" · [RFC 6797](https://www.rfc-editor.org/rfc/rfc6797) 6.1.2 · 11.4 · 실행: 구글 폰트의 스타일시트가 가리키는 주소가 `fonts.gstatic.com` · `CORS_ALLOW_ALL_ORIGINS` 와 자격 증명을 함께 켠 응답이 요청의 오리진을 되돌려 줌 | 고침 |
+| 3-answer 정답 1 · 2 · 5 · 7 | 질문정답 | 「예상」 셋 → 「결과」 · 정답 1 의 「따로 허용할 수 있다」 → `/api/*` 에는 flask-cors 가 붙이고 그 밖에는 없다 · 정답 5 의 `(추론)` → Flask-JWT-Extended 문서 · 정답 7 에 콘솔 문구와 실행되는 쪽 | 실행(Chrome 159): 인라인 스크립트와 목록 밖 스크립트는 실행되지 않고, 자기 오리진 · 목록의 출처 · 인라인 `style` 은 됨 · [Flask-JWT-Extended token_locations](https://github.com/vimalloc/flask-jwt-extended/blob/main/docs/token_locations.rst): "when using cookies you also need to do some additional work to prevent Cross Site Request Forgery (CSRF) attacks" | 고침 |
+| 2-summary 「어디서 틀리나 9」 | 구조 | 두 줄뿐이고 「동작 방식 (2)」의 설명과 겹친다 — (2) 로 합치거나, 잰 결과(301 에 헤더가 붙지 않음)를 이 절로 옮겨 채우는 안 | 읽기 | 제안 |
+| 2-summary 「더 들어가면」 Max-Age · 「어디서 틀리나 6」 | 확인하지 못함 | Safari 가 실제로 10분에서 끊는지 · 브라우저가 Lax 쿠키를 실제로 어떻게 싣는지 | 소스의 상수와 Django 문서로만 봄 — Safari 가 없고, 사이트를 가르는 실험은 로컬 주소로 꾸리지 못함 | 확인하지 못함 |
+
+글이 맞았던 것: 목록에 없는 오리진과 `Origin` 이 없는 요청에 헤더를 붙이지 않는 훅 · preflight 의 `Access-Control-Max-Age: 3600` · 면제된 `/webhook` · `JsonResponse` 가 빠진 `get_csrf` 의 `NameError` · 일곱 보안 헤더의 값 · HttpOnly 가 꺼진 CSRF 쿠키와 `Lax`.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 14 · 질문정답 8 · 낡음 3 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-web/14-oauth-jwt
+
+본 것: `2-summary.md` 311줄 · `1-question.md` 208줄 · `3-answer.md` 631줄(셋 다 끝까지 읽음). 원본을 그대로 돌렸고(끝까지 돈다), 질문 1 · 2 · 3 과 고친 리프레시 토큰 · 바꿔치기한 payload · `exp` 없는 토큰 · 여유 시간을 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 6」 · 「구현 세부사항」 표 · 3-answer 정답 2 | 사실 | `iss` 가 없을 때의 `(확인 필요)` 셋과 `(추론)` → `Invalid issuer` 로 실패하고, 예제의 리프레시 토큰은 `verify_token` 을 한 번도 통과하지 못한다 | python-jose 3.5.0 `jwt.py` 의 `_validate_iss`: `if claims.get("iss") not in issuer: raise JWTClaimsError("Invalid issuer")` · 실행: (가) · (나) 모두 `ValueError: 유효하지 않은 토큰: Invalid issuer` · `iss` 를 넣으면 (가) 는 `잘못된 토큰 타입: refresh`, (나) 는 통과 | 고침 |
+| 2-summary 「동작 방식 (3)」 options | 사실 | (보탬) `verify_exp` · `verify_iss` 는 기본이 켜짐, `require_exp` 는 꺼짐 — 켜지 않으면 `exp` 없는 토큰이 통과한다 | 같은 `jwt.py` 의 기본 옵션(`'require_exp': False`) · 실행: `exp` 없는 토큰이 기본 옵션으로는 디코딩되고 `verify_token` 에서는 `missing required key "exp" among claims` | 고침 |
+| 2-summary 「구현 세부사항」 표 · 「더 들어가면」(새 두 줄) | 사실 | `datetime` 을 숫자로 바꾸는 것의 `(확인 필요)` → 소스 · (보탬) 시간대 없는 지역 시각은 UTC 로 읽혀 UTC+9 에서 9시간 어긋난다 · `timedelta(0)` 은 거짓이라 1시간이 된다 | `jwt.py`: `claims[time_claim] = timegm(claims[time_claim].utctimetuple())` · 실행(KST): `datetime.now() + 5분` 의 `exp` 가 지금보다 32,700초 뒤, `datetime.now(timezone.utc)` 면 300초 뒤 · `timedelta(0) or timedelta(hours=1)` → `1:00:00` | 고침 |
+| 2-summary 「동작 방식 (5)」 · 「구현 세부사항」 표 | 사실 | `access_type='offline'` 의 「(코드 주석 기준)」 → 구글 문서 · `state` 줄에 RFC 6749 의 문장 | [구글 OAuth 문서](https://developers.google.com/identity/protocols/oauth2/web-server): "Valid parameter values are `online`, which is the default value, and `offline`. … This value instructs the Google authorization server to return a refresh token and an access token the first time that your application exchanges an authorization code for tokens." · [RFC 6749](https://www.rfc-editor.org/rfc/rfc6749) 4.1.1: "state RECOMMENDED. … The parameter SHOULD be used for preventing cross-site request forgery" | 고침 |
+| 2-summary 「더 들어가면」 PKCE · 회전 · `id_token` · leeway | 사실 | `(확인 필요)` 넷 → RFC 9700 의 요구 · 회전이 유출을 드러내는 까닭 · 구글이 서명한 JWT · RFC 7519 의 여유 시간과 `options={'leeway': 10}` | [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) 2.1.1: "Public clients MUST use PKCE … For confidential clients, the use of PKCE is RECOMMENDED" · 4.14: "one of them will present an invalidated refresh token, which will inform the authorization server of the breach" · [구글 OpenID Connect 문서](https://developers.google.com/identity/openid-connect/openid-connect): "A JWT that contains identity information about the user that is digitally signed by Google." · [RFC 7519](https://www.rfc-editor.org/rfc/rfc7519) 4.1.4: "Implementers MAY provide for some small leeway, usually no more than a few minutes, to account for clock skew." · 실행: 5초 전에 만료된 토큰이 `leeway` 10 으로 통과 | 고침 |
+| 2-summary 「더 들어가면」 `utcnow` · python-jose | 낡음 | 「폐기 예정 경고가 붙었다고 알려져 있다」 → 3.12 부터 폐기 예고, 원본에서 다섯 번 뜬다 · 「유지보수가 뜸하다는 평」 → 판의 날짜(3.3.0 2021-06 · 3.4.0 2025-02 · 3.5.0 2025-05, 그 뒤 없음) | 실행(Python 3.12.3): `DeprecationWarning: datetime.datetime.utcnow() is deprecated` 다섯 건 · [PyPI 의 python-jose 판 기록](https://pypi.org/project/python-jose/#history) | 고침 |
+| 3-answer 정답 1 · 3 | 질문정답 | 「예상」 둘 → 「결과」 · 정답 3 의 「문구는 확인 필요」 → `Signature has expired.` | 실행: `ValueError: 유효하지 않은 토큰: Signature has expired.` · 원본의 차례로는 `토큰이 만료되었습니다.` | 고침 |
+| 3-answer 정답 2 의 제목 | 구조 | 「… 발급자 검사에서 걸릴 것으로 읽힌다」 — 돌려서 확정되었으니 「걸린다」로 바꾸는 안(제목 줄이라 고치지 않았다). 2-summary 「어디서 틀리나 6」의 제목 「통과하기 어렵다」도 같다 | 위 실행 | 제안 |
+| 2-summary 「동작 방식 (5)」 | 확인하지 못함 | 구글의 인가 · 토큰 · 사용자 정보 엔드포인트의 실제 응답(`id_token` 이 오는지 · `prompt=consent` 의 화면) | 자격 증명이 없어 돌리지 못함 — 인가 URL 을 만드는 데까지만 돌리고 구글 문서로 읽음 | 확인하지 못함 |
+
+글이 맞았던 것: 바뀌지 않는 `user_data` · `JWTError` 의 하위 클래스인 `ExpiredSignatureError` · payload 를 바꾸면 `Signature verification failed.` · `HS256` 만 허용하면 RS256 토큰이 `The specified alg value is not allowed` 로 막히는 것 · 32글자인 `token_hex(16)` · 액세스 토큰에 없는 `jti`.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 11 · 질문정답 4 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-web/15-graphql-python
+
+본 것: `2-summary.md` 358줄 · `1-question.md` 253줄 · `3-answer.md` 735줄(셋 다 끝까지 읽음). 원본을 그대로 돌렸고, 질문 1 · 2 · 3 · 7 · 8 · 9 의 쿼리와 세 mutation 을 `execute_sync` 로, HTTP 쪽은 FastAPI 의 테스트 클라이언트와 잠깐 띄운 uvicorn 으로 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 1」 · 「구현 세부사항」 표 · 3-answer 정답 7 | 사실 | null 이 「번질 수 있다(전파 세부는 확인 필요)」 셋 → null 이 될 수 있는 가장 가까운 부모에서 멈춘다 — 글 하나면 `post` 가 통째로 null, 목록이면 멈출 자리가 없어 `data` 전체가 null | [GraphQL 명세](https://spec.graphql.org/September2025/): "If the parent field may be null then it resolves to null, otherwise if it is a Non-Null type, the field error is further propagated to its parent field." · "If every response position from the root of the request to the source of the execution error has a Non-Null type, then the "data" entry in the execution result should be null." · 실행: `{'post': None}` + `Cannot return null for non-nullable field Post.author.` · 목록은 `data` 가 `None` | 고침 |
+| 2-summary 「어디서 틀리나 9」 uvicorn | 사실 | 「`-` 가 든 이름은 모듈로 불러올 수 없다」 → `import` 문으로는 못 불러오지만 `uvicorn graphql-python:fastapi_app` 은 그대로 뜬다 | 실행: 파일을 `graphql-python.py` 로 두고 띄워 `/graphql` 에 POST → 200 | 고침 |
+| 2-summary 「어디서 틀리나 9」 · 「동작 방식 (6)」 · 「구현 세부사항」 표 | 낡음 | 「Playground … 판에 따라 다를 수 있다(확인 필요)」 둘 → 0.350 의 기본은 GraphiQL, `graphql_ide` 로 고른다 | [Strawberry 문서 fastapi](https://github.com/strawberry-graphql/strawberry/blob/main/docs/integrations/fastapi.md): "`graphql_ide`: optional, defaults to `"graphiql"`, allows to choose the GraphQL IDE interface (one of `graphiql`, `apollo-sandbox` or `pathfinder`) or to disable it by passing `None`." · 실행: 브라우저 요청에 `<title>Strawberry GraphiQL</title>` | 고침 |
+| 2-summary 「구현 세부사항」 표 | 사실 | 「바꿀 설정이 있는지 확인 필요」 → `StrawberryConfig(auto_camel_case=False)` | [Strawberry 문서 schema-configurations](https://github.com/strawberry-graphql/strawberry/blob/main/docs/types/schema-configurations.md): "By default Strawberry will convert the field names to camel case" · 실행: 끄면 `posts(author_id: 2) { total_count }` 가 됨 | 고침 |
+| 2-summary 「더 들어가면」 다섯 줄 + 새 한 줄 | 사실 | `(확인 필요)` 다섯 → 차례로 도는 Mutation 의 맨 위 필드 · 통째로는 실행되지 않는 `queries` · 비동기로만 쓰는 DataLoader 와 키 `[1, 2]` 로 한 번인 조회 · `edges` 와 `pageInfo` · Graphene 의 선언과 `resolve_` · (보탬) HTTP 는 오류에도 200 이고 GET 의 mutation 은 400 | 명세 6.2.2: "This selection set should be executed serially." · 6.3.4: "Normally the executor can execute the entries in a collected fields map in whatever order it chooses (normally in parallel)." · [Strawberry 문서 dataloaders](https://github.com/strawberry-graphql/strawberry/blob/main/docs/guides/dataloaders.md): "DataLoaders provide an async API, so they only work in async context" · [Relay Connection 규약](https://github.com/facebook/relay/blob/main/website/spec/Connections.md): "Connection types must have fields named `edges` and `pageInfo`." · 실행: `This anonymous operation must be the only defined operation.` 세 건 · 같은 글을 두 번 지우는 mutation 의 `삭제 완료` 와 `게시글을 찾을 수 없습니다.` · graphene 3.4.3 의 `{'hello': 'Hello a', 'postCount': 3}` | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 풀이 요점 | 질문정답 | 「예상」 셋 → 「결과」 · 정답 2 의 키 차례 `(추론)` → 명세 · 풀이 요점의 파일 이름 | 명세 7.2.2: "the serialized Map of results should preserve this order by writing the map entries in the same order as those fields were requested" · 실행: `{'post': {'title': 'GraphQL 입문', 'status': 'PUBLISHED'}}` · `{'posts': {'totalCount': 2, 'hasNextPage': True, 'items': [{'id': 1}]}}` · `{'post': {'summary': '작성 중....'}}` | 고침 |
+| 2-summary 「동작 방식 (5)」 | 구조 | N+1 을 푸는 DataLoader 가 말로만 나온다 — 「더 들어가면」에 적은 돌린 결과(키 `[1, 2]` 로 한 번)와 짧은 코드를 이 절로 옮기는 안 | 읽기 | 제안 |
+| (글에 넣지 않음) | 확인하지 못함 | 이름 붙은 operation 둘을 담고 이름을 주지 않은 문서에 `execute_sync` 가 첫 operation 의 결과를 돌려주었다 — 명세가 이때 오류를 요구하는지와 Strawberry 의 뜻한 동작인지 | 한 번 돌려 본 것뿐이라 글에는 적지 않음 | 확인하지 못함 |
+
+글이 맞았던 것: 세 질문의 출력 · `authorId: 0` 이 필터 없음과 같은 것(3건) · 빈 문자열로 바뀌는 제목 · `global` 이 필요한 자리 · 값이 아니라 이름으로 쓰는 enum(`Value 'published' does not exist in 'PostStatus' enum.`) · 글 셋에 세 번 도는 `author` 리졸버 · Query 에서는 못 부르는 `createPost`.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 10 · 질문정답 6 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 15 의 불변식 1 확인과 검사
+
+- 여섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다(제목 줄이 바뀌지 않음).
+- 질문의 수: 10 · 10 · 9 · 9 · 9 · 10 — 고치기 전과 같다. 정답의 `### 번호.` 줄도 같은 수다. 파일은 더해지거나 빠지지 않았고 `metadata.md` 는 건드리지 않았다.
+- 질문의 글을 고친 곳은 하나다 — Jinja2 질문 2 의 첫 줄 「다섯 줄」 → 「네 줄」.
+- 정리 글에서 바뀐 줄: 18 · 20 · 13 · 25 · 15 · 15(주제마다 350 ~ 420줄 가운데 — 문장 다듬기는 없고 모두 사실 · 낡음 · 이해의 고침이다).
+- 검사: 검사기 테스트 450개 OK · 동기화 스크립트 테스트 35개 OK · `check_notes.py --all` 901 PASS / 0 FAIL(고치기 전과 같음) · `check_question_form.py --all` 은 네 갈래 모두 0 FAIL · `gen_area_readme.py --check` 통과.
+- 커밋: 주제마다 하나씩.
+
+### 다음 묶음이 알아야 할 것
+
+- 「~ 할 수 있다 (확인 필요)」 가운데 틀린 것이 넷 나왔다 — `class` 속성이 없을 때의 `None`(빈 문자열이 온다) · 하이픈이 든 파일 이름과 uvicorn(뜬다) · Flask-WTF 문서의 `@csrf.exempt` 자리(문서는 아래에 둔다) · `truncate(20)`(25자는 잘리지 않는다). 표시를 떼기 전에 반드시 돌려 본다.
+- 원본 예제에 빠진 설정이 실행에서야 드러난다 — `SECRET_KEY` 없는 Flask CSRF 는 전부 500 · `iss` 없는 리프레시 토큰은 검증 함수를 통과하지 못함 · `JsonResponse` 와 응답이 빠진 Django 뷰. 「정의만 하고 부르지 않는」 함수는 한 번씩 불러 본다.
+- 한 앱에 같은 일을 하는 장치가 둘이면 어느 쪽이 이기는지 잰다 — Flask 의 `after_request` 는 등록의 역순이라 나중에 등록한 수동 CORS 훅이 flask-cors 를 이겼다.
+- 브라우저의 동작을 적은 문장은 헤드리스 Chrome 으로 볼 수 있다(이 기계에 Chrome 과 드라이버가 있다) — 로컬 서버에 헤더를 걸고 `goog:loggingPrefs` 로 콘솔 문구까지 받는다.
+- 시각을 다루는 예는 이 기계의 시간대(UTC+9)에서 돌리면 UTC 를 가정한 코드의 어긋남이 그대로 보인다(`datetime.now()` 로 만든 `exp` 가 9시간 뒤).
+- 다른 영역에 알릴 것: Chrome 132 부터 `--headless` 가 새 모드라는 것 · Selenium 4.6 의 Selenium Manager · Scrapy 2.19 의 `DOWNLOAD_DELAY_JITTER` 와 Pipeline 의 `spider` 인자 폐기 예고 · Jinja 의 `truncate` 여유 폭 5 · Django 4.0 에서 없어진 `SECURE_BROWSER_XSS_FILTER` · preflight 캐시의 브라우저별 상한(Chromium 2시간 · Firefox 24시간 · WebKit 600초) · python-jose 의 `iss` 누락 처리와 판 기록 · RFC 9700 의 PKCE 요구 · non-null 필드의 null 이 `data` 전체로 번지는 것은 `cs/` 의 네트워크 · 보안 글, `languages/python`, 이 폴더의 `python-web-deep` 에 같은 사실이 있을 수 있다.
