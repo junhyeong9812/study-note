@@ -59,7 +59,7 @@
    ```text
    POST /v1/payouts HTTP/1.1
    Host: api.example.com
-   Content-Digest: sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:
+   Content-Digest: sha-256=:Ix3/ynW3TnvRL8H8aYar0cFcOEyV12x76s3upaidC9M=:
    Signature-Input: sig1=("@method" "@authority" "@path" "content-digest");created=1800000000;keyid="partner-3"
    Signature: sig1=:mV2x...=:
 
@@ -74,16 +74,16 @@
    호출자 ── GET /reports   Authorization: Bearer <access_token> ──────────> API
    ```
 
-7. (예측) 인가 서버가 클라이언트 `reporting-svc`의 공개키를 등록해 두고, 토큰 엔드포인트 `https://as.example.com/token`에서 개인키로 서명한 JWT(`private_key_jwt`)로 클라이언트를 인증한다. 지금 시각은 `5000`이다. 아래 네 단언이 차례로 도착한다. 각각 받아들여지는지 적고 까닭을 붙여라. 이 방식에서 인가 서버의 저장소가 통째로 샜을 때 공격자가 `reporting-svc` 행세를 할 수 있는지도 말하라.
+7. (예측) 인가 서버가 클라이언트 `reporting-svc`의 공개키를 등록해 두고, 토큰 엔드포인트에서 개인키로 서명한 JWT(`private_key_jwt`)로 클라이언트를 인증한다. 인가 서버의 발급자 식별자는 `https://as.example.com`이고, 인가 서버는 받아들인 단언의 `jti`를 `exp`까지 기억한다. 지금 시각은 `5000`이다. 아래 네 단언이 차례로 도착한다. 각각 받아들여지는지 적고 까닭을 붙여라. 이 방식에서 인가 서버의 저장소가 통째로 샜을 때 공격자가 `reporting-svc` 행세를 할 수 있는지도 말하라.
 
    ```text
-   (가) iss=sub=reporting-svc  aud=https://as.example.com/token     exp=5060  jti=a1   서명: 등록된 키의 짝인 개인키
+   (가) iss=sub=reporting-svc  aud=https://as.example.com     exp=5060  jti=a1   서명: 등록된 키의 짝인 개인키
    (나) (가)와 글자까지 같은 JWT 를 한 번 더
-   (다) iss=sub=reporting-svc  aud=https://other.example.net/token  exp=5060  jti=a2   서명: 등록된 키의 짝인 개인키
-   (라) iss=sub=reporting-svc  aud=https://as.example.com/token     exp=5060  jti=a3   서명: 공격자가 새로 만든 개인키
+   (다) iss=sub=reporting-svc  aud=https://other.example.net  exp=5060  jti=a2   서명: 등록된 키의 짝인 개인키
+   (라) iss=sub=reporting-svc  aud=https://as.example.com     exp=5060  jti=a3   서명: 공격자가 새로 만든 개인키
    ```
 
-8. (예측) API가 mTLS 연결을 요구하고, access token의 `cnf` 클레임을 연결의 클라이언트 인증서와 대조한다. 아래 토큰을 공격자가 훔쳤다. 세 연결에서 이 토큰을 냈을 때의 결과를 각각 적어라. `cnf`가 없는 토큰이었다면 (나)의 결과는 어떻게 달라지는가? API 서버가 "토큰을 읽어 본 뒤에 인증서를 요구할지 정한다"고 할 수 없는 까닭도 말하라.
+8. (예측) API가 mTLS를 쓰고, access token의 `cnf` 클레임을 연결의 클라이언트 인증서와 대조한다. 이 서버는 핸드셰이크에서 인증서를 요청하되, 클라이언트가 내지 않아도 연결은 맺고 판단은 API가 한다. 아래 토큰은 아직 만료 전이고, 공격자가 이것을 훔쳤다. 세 연결에서 이 토큰을 냈을 때의 결과를 각각 적어라. `cnf`가 없는 토큰이었다면 (나)의 결과는 어떻게 달라지는가? API 서버가 "토큰을 읽어 본 뒤에 인증서를 요구할지 정한다"고 할 수 없는 까닭도 말하라.
 
    ```text
    access token 의 payload

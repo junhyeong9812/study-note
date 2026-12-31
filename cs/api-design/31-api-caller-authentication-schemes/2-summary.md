@@ -48,7 +48,7 @@ RFC 9110은 인증 스킴을 스스로 정하지 않고, 이 틀 밖의 방법(�
                         Authorization: Bearer ...
 ```
 
-- 왼쪽 칸은 **가로챈 문자열이 곧 호출 권한**이다. 그 문자열로 어떤 요청이든 새로 만들 수 있다.
+- 왼쪽 칸은 **가로챈 문자열이 곧 호출 권한**이다. 그 문자열의 범위 안에서는 어떤 요청이든 새로 만들 수 있다.
 - 오른쪽 칸은 가로챈 것이 증명일 뿐이다. 증명은 그 요청이나 그 연결에만 맞는다.
 - 아래 줄은 새더라도 쓸 수 있는 시간이 짧다.
 
@@ -65,8 +65,8 @@ API 키는 서버가 만들어 호출자에게 건네는 긴 무작위 문자열
  회전   새 키 발급 → 둘 다 받는 겹침 기간 → 옛 키의 호출이 0이 되면 옛 키 만료
 ```
 
-**키가 가리키는 것.** 키는 사람이 아니라 프로젝트나 앱을 가리킨다.
-Google Cloud 문서는 표준 API 키가 요청을 과금과 쿼터를 위해 프로젝트에 잇는 수단이고, 주체(principal)를 식별하지 않는다고 적는다. 주체가 없으니 IAM으로 권한을 확인할 수 없다.
+**키가 가리키는 것.** 키가 무엇을 가리키는지는 내주는 쪽이 정한다. 프로젝트일 수도 있고 서비스의 계정일 수도 있다.
+Google Cloud 문서는 표준 API 키가 요청을 과금과 쿼터를 위해 프로젝트에 잇는 수단이고, 주체(principal)를 식별하지 않는다고 적는다. 주체가 없으니 IAM으로 권한을 확인할 수 없다. 서비스 계정에 묶은 키(authorization key)는 따로 있고, 그 키는 그 서비스 계정으로 인증된다.
 
 **만드는 법.** 키의 꼴에 정보를 넣어 두면 새는 것을 찾기 쉽다.
 
@@ -93,7 +93,7 @@ Google Cloud 문서는 표준 API 키가 요청을 과금과 쿼터를 위해 �
 - Google Cloud 문서는 주기적으로 새 키를 만들고 앱을 옮긴 뒤 옛 키를 지우라고 한다.
 - 비밀을 코드 밖에 두는 법과 유출 뒤의 차례는 [security/09-randomness-and-key-management](../../security/09-randomness-and-key-management/2-summary.md) 6절에 있다.
 
-API 키의 한계는 bearer라는 데서 나온다. 키는 요청의 내용과 아무 관계가 없어서, 키 하나를 본 사람은 어떤 요청이든 만든다.
+API 키의 한계는 bearer라는 데서 나온다. 키는 요청의 내용과 아무 관계가 없어서, 키 하나를 본 사람은 그 키의 범위 안에서 어떤 요청이든 만든다.
 OWASP REST Security Cheat Sheet는 민감하거나 값진 자원을 API 키에만 기대어 지키지 말라고 적는다.
 
 ### 3. 요청 서명 — 비밀을 보내지 않고 요청마다 증명한다
@@ -112,7 +112,7 @@ OWASP REST Security Cheat Sheet는 민감하거나 값진 자원을 API 키에�
 ```
 
 - *서명 원문(signature base)*: 서명의 입력이 되는 글자들이다. 요청의 어느 부분을 어떤 차례와 꼴로 이어 붙일지를 정한 것이다.
-- *정규화(canonicalization)*: 두 쪽이 같은 요청에서 글자 하나까지 같은 서명 원문을 만들게 하는 규칙이다. 헤더 이름의 대소문자 · 공백 · 쿼리의 차례가 다르면 서명이 맞지 않는다.
+- *정규화(canonicalization)*: 두 쪽이 같은 요청에서 글자 하나까지 같은 서명 원문을 만들게 하는 규칙이다. 헤더 이름의 대소문자 · 공백 · 쿼리의 차례를 두 쪽이 다르게 다루면 서명이 맞지 않는다.
 
 표준과 널리 쓰이는 회사 규칙이 하나씩 있다.
 
@@ -163,14 +163,16 @@ OAuth 2.0의 클라이언트 자격 증명 방식(client credentials grant)은 �
 
 | 방법 | 토큰 엔드포인트에 내놓는 것 | 인가 서버가 저장하는 것 |
 |---|---|---|
-| `client_secret_basic`(기본값) | HTTP Basic에 실은 `client_secret` | 공유 비밀 |
-| `client_secret_post` | 본문에 실은 `client_secret` | 공유 비밀 |
-| `client_secret_jwt` | 공유 비밀로 HMAC한 JWT | 공유 비밀 |
+| `client_secret_basic`(기본값) | HTTP Basic에 실은 `client_secret` | 공유 비밀(해시로 둘 수 있다) |
+| `client_secret_post` | 본문에 실은 `client_secret` | 공유 비밀(해시로 둘 수 있다) |
+| `client_secret_jwt` | 공유 비밀로 HMAC한 JWT | 공유 비밀의 원문(HMAC을 다시 계산해야 한다) |
 | `private_key_jwt` | 개인키로 서명한 JWT | 공개키 |
 | `tls_client_auth`(RFC 8705) | TLS 핸드셰이크의 클라이언트 인증서 | 기대하는 인증서의 이름 |
 
+- 인가 서버는 자격 증명을 평문으로 두지 말고 해시로 두거나 암호화하라는 것이 RFC 6819 §5.1.4.1.3의 권고다. 비밀의 원문이 있어야 하는 방식은 해시만으로는 되지 않는다고 같은 절이 적는다.
 - 본문에 `client_secret`을 싣는 방법은 권하지 않는다(RFC 6749 §2.3.1, NOT RECOMMENDED). 비밀번호 방식이므로 토큰 엔드포인트를 무차별 대입에서 지켜야 한다(MUST).
-- `private_key_jwt`의 JWT는 `iss`와 `sub`가 `client_id`이고, `aud`가 인가 서버를 가리키며, `exp`와 `jti`가 있어야 한다. 이 JWT는 다시 써도 된다고 따로 합의하지 않았으면 한 번만 써야 한다(OpenID Connect Core §9). 인가 서버는 `aud`에 자기가 없는 JWT와 서명이 틀린 JWT를 거절해야 하고(MUST), `exp`까지 쓴 `jti`를 기억해 재사용을 막을 수 있다(MAY)(RFC 7523 §3).
+- `private_key_jwt`의 JWT는 `iss`와 `sub`가 `client_id`이고, `aud`가 인가 서버를 가리키며, `exp`와 `jti`가 있어야 한다. 이 JWT는 다시 써도 된다고 따로 합의하지 않았으면 한 번만 써야 한다(OpenID Connect Core §9). 인가 서버는 서명이 틀린 JWT를 거절해야 하고(MUST), `exp`까지 쓴 `jti`를 기억해 재사용을 막을 수 있다(MAY)(RFC 7523 §3).
+- `aud`에 적는 값은 2026-11에 바뀌었다. RFC 7523은 토큰 엔드포인트의 URL을 써도 된다고 했고 OpenID Connect Core §9는 그것을 권했다(SHOULD). RFC 7523을 고친 RFC 10070 §4는 클라이언트 인증의 `aud`가 **인가 서버의 발급자 식별자(issuer) 하나뿐**이어야 하고 토큰 엔드포인트의 URL을 쓰면 안 된다고 정한다(MUST NOT). 인가 서버는 그렇지 않은 JWT를 거절해야 한다(MUST). `aud`의 값이 모호한 틈을 타는 공격이 발견됐기 때문이다(§1).
 - RFC 9700 §2.5는 클라이언트 인증에 비대칭 암호(mTLS나 `private_key_jwt`)를 권한다(RECOMMENDED). 인가 서버가 민감한 대칭 키를 저장하지 않아도 돼서 키 유출에 더 강하다는 것이 까닭이다.
 
 받은 access token은 여전히 bearer다. 짧게 살 뿐이고, 사는 동안에는 훔친 쪽이 쓸 수 있다. 이것을 막는 것이 다음 절의 "묶기"다.
@@ -189,7 +191,7 @@ RFC 8705(2020-02)가 OAuth에서의 쓰임 둘을 정한다.
 
 - **클라이언트 인증.** 방법이 둘이다. PKI 방식은 인증서 체인을 검증하고 인증서의 이름(DN이나 SAN 하나)이 그 클라이언트에 등록된 것과 같은지 본다. 같은 이름으로 새 인증서를 받으면 인가 서버의 설정을 바꾸지 않고 인증서를 회전할 수 있다(§2.1). 자체 서명 방식은 체인을 검증하지 않고, 낸 인증서가 미리 등록한 인증서 가운데 하나인지 본다. PKI를 운영하지 않아도 된다(§2.2).
 - **인증서에 묶은 access token.** 인가 서버가 토큰의 `cnf` 클레임에 인증서의 SHA-256 해시(`x5t#S256`)를 넣는다(§3.1). API는 TLS 층에서 클라이언트 인증서를 꺼내 토큰의 것과 대조해야 하고, 다르면 `401`과 `invalid_token`으로 거절해야 한다(§3, MUST).
-- API 서버는 mTLS가 쓰일 것을 미리 알고 있어야 한다. 토큰은 핸드셰이크가 끝난 뒤에 오는 데이터라서, 토큰을 보고 인증서를 요구할지를 정할 수 없다. 그래서 mTLS를 쓰는 자원과 보통 자원을 다른 호스트 이름이나 포트에 두는 구성이 흔할 것이라고 명세가 적는다(§3).
+- API 서버는 mTLS가 쓰일 것을 미리 알고 있어야 한다. 토큰은 핸드셰이크가 끝난 뒤에 오는 데이터라서, 토큰을 보고 인증서를 요구할지를 정할 수 없다. 그래서 한 서버의 자원 전부에 mTLS를 요구하거나, mTLS를 쓰는 자원과 보통 자원을 다른 호스트 이름 · 포트에 두는 구성이 흔할 것이라고 명세가 적는다(§3).
 
 - *sender-constrained 토큰*: 특정 보낸 쪽만 쓸 수 있게 묶은 토큰이다. 보낸 쪽은 어떤 비밀을 안다는 것을 보여야 토큰이 받아들여진다(RFC 9700 §2.2.1). 같은 절은 훔친 토큰의 오용을 막기 위해 mTLS나 DPoP 같은 묶기를 쓰라고 권한다(SHOULD).
 - *DPoP*: TLS 층을 쓸 수 없을 때의 애플리케이션 층 묶기다(RFC 9449, 2023-09). 클라이언트가 요청마다 개인키로 서명한 JWT를 `DPoP` 헤더에 싣고, 토큰은 그 공개키의 해시(`cnf.jkt`)에 묶인다. DPoP는 토큰을 묶는 장치이고 클라이언트 인증에 쓰는 것이 아니라고 명세가 적는다(§1).
@@ -217,7 +219,7 @@ function verifySigned(request, seenNonces) {
 }
 ```
 
-(실험, Node v18.19.1 · OpenSSL 3.0.13 · Linux 7.0.0 · 루프백, 2027-01-01 — 두 번 돌려 무작위 값(키 · 해시) 말고는 같은 출력)
+(실험, Node v18.19.1 · OpenSSL 3.0.13 · Linux 7.0.0 · 루프백, 2027-01-01 — 두 번 돌려 무작위 값(키 · 해시) 말고는 같은 출력. E3의 인가 서버는 RFC 10070대로 `aud`가 발급자 식별자 `https://as.example.com`일 때만 받는다)
 
 ```text
 [E1] API 키 — 해시로 저장 · 범위 · 회전의 겹침 기간
@@ -241,6 +243,7 @@ function verifySigned(request, seenNonces) {
   새 단언(exp = 60초 뒤) → 토큰 발급(expires_in 300)
   같은 단언을 한 번 더 → invalid_client(jti reused)
   aud 가 다른 서버인 단언 → invalid_client(aud mismatch)
+  aud 가 이 서버의 토큰 엔드포인트 URL 인 단언 → invalid_client(aud mismatch)
   등록된 공개키만 아는 공격자가 다른 키로 서명한 단언 → invalid_client(bad signature)
   받은 토큰으로 API 호출 → 200
   301초 뒤 같은 토큰 → 401(invalid_token(expired)) | 새 단언으로 다시 받음 → 토큰 발급(expires_in 300)
@@ -257,7 +260,7 @@ function verifySigned(request, seenNonces) {
 - 관찰 2 (E2 첫 줄) — API 키를 실은 요청 하나를 본 공격자는 그 키로 **전혀 다른 요청**을 만들어 200을 받았다. 키는 요청의 내용에 묶여 있지 않다.
 - 관찰 3 (E2) — 서명한 요청은 본문이나 경로를 바꾸면 401이다. 그대로 다시 보낸 것은 창(300초) 안에서 200이었고, nonce를 기억하는 서버만 두 번째를 막았다. 창이 지나면 nonce 기억이 없어도 401이다.
 - 관찰 4 (E2 마지막 줄) — 쿼리를 서명 범위에서 뺀 요청은 `dry=1`을 `dry=0`으로 바꿔도 200이었다. 서명이 맞다는 것은 서명에 넣은 부분이 그대로라는 뜻일 뿐이다.
-- 관찰 5 (E3) — 인가 서버에는 공개키만 있다. 공개키를 아는 것만으로는 단언을 만들지 못했다. 같은 단언의 재사용(`jti`)과 다른 서버를 겨냥한 단언(`aud`)도 거절됐다. 토큰은 300초 뒤 401이 됐고 호출자는 새 단언으로 다시 받았다.
+- 관찰 5 (E3) — 인가 서버에는 공개키만 있다. 공개키를 아는 것만으로는 단언을 만들지 못했다. 같은 단언의 재사용(`jti`)과 다른 서버를 겨냥한 단언(`aud`)도 거절됐다. 이 서버의 것이어도 토큰 엔드포인트의 URL을 `aud`로 적은 단언은 거절됐다. 토큰은 300초 뒤 401이 됐고 호출자는 새 단언으로 다시 받았다.
 - 관찰 6 (E4) — 묶지 않은 토큰은 훔친 쪽이 인증서 없이 써도 200이었다. 인증서 A에 묶은 토큰은 인증서 B의 연결에서도, 인증서 없는 연결에서도 401이었다.
 
 실험의 서명 원문은 RFC 9421의 꼴을 줄인 직접 짠 것이고, 인가 서버는 access token을 HS256으로 서명하는 축소판이다. RFC 9421 · SigV4의 라이브러리나 실제 인가 서버 제품을 돌려 본 것은 아니다.
@@ -270,11 +273,11 @@ function verifySigned(request, seenNonces) {
 |---|---|---|---|---|
 | 요청에 실리는 것 | 비밀 그 자체 | 요청마다의 서명 | 짧게 사는 토큰 | 실리는 것 없음(연결이 증명) |
 | 서버가 저장하는 것 | 키의 해시 | 공유 비밀이나 공개키 | 공유 비밀이나 공개키(인가 서버만) | 믿는 CA와 기대하는 이름 |
-| 가로챈 요청 하나로 | 어떤 요청이든 만든다 | 창 안의 재전송까지 | 토큰이 끝날 때까지 어떤 요청이든 | 다시 쓸 것이 없다 |
+| 가로챈 요청 하나로 | 키의 범위 안에서 어떤 요청이든 | 창 안의 재전송, 서명에 넣지 않은 부분의 변조 | 토큰이 끝날 때까지 토큰의 범위 안에서 어떤 요청이든 | 다시 쓸 것이 없다 |
 | 회전 | 두 키의 겹침 기간 | 키 ID로 두 키를 함께 받는다 | 토큰은 저절로, 클라이언트 비밀은 따로 | 인증서의 발급과 갱신 |
 | 치르는 값 | 거의 없다 | 정규화 · 시계 · nonce 저장 | 인가 서버를 운영한다 | 인증서 운영 · TLS를 끝내는 자리 |
 
-- 방식은 섞어 쓴다. 클라이언트 자격 증명의 클라이언트 인증을 mTLS나 `private_key_jwt`로 하고, 받은 토큰을 인증서에 묶는 구성이 RFC 8705와 RFC 9700이 권하는 꼴이다.
+- 방식은 섞어 쓴다. 클라이언트 자격 증명의 클라이언트 인증을 mTLS나 `private_key_jwt`로 하고, 받은 토큰을 인증서에 묶을 수 있다. 묶는 법은 RFC 8705가 정하고, 비대칭 클라이언트 인증과 토큰 묶기는 RFC 9700이 권한다(§2.2.1 · §2.5).
 - 어느 방식이든 인증은 "누구인가"까지만 답한다. "무엇을 해도 되나"는 범위와 정책을 따로 본다([security/15-access-control-models](../../security/15-access-control-models/2-summary.md)).
 
 실패했을 때의 응답도 계약이다.
@@ -288,7 +291,7 @@ function verifySigned(request, seenNonces) {
 - **해시 표 — 키 ID로 행을 찾는다.** 키의 앞부분에 찾는 데 쓰는 ID를 넣어 두면 서버는 그 ID로 한 행을 찾고 해시 하나만 견준다. 구조는 [data-structure/05-hashmap](../../data-structure/05-hashmap/2-summary.md)에 있다.
 - **암호학적 해시** — 키의 원문 대신 저장하는 값, 본문의 다이제스트, 인증서의 지문(`x5t#S256`)이 모두 SHA-256이다([security/04-hash-functions-and-digests](../../security/04-hash-functions-and-digests/2-summary.md)).
 - **HMAC과 전자서명** — 요청 서명과 단언의 서명이다. 대칭은 [security/05-mac-and-hmac](../../security/05-mac-and-hmac/2-summary.md), 비대칭은 [security/06-public-key-and-signatures](../../security/06-public-key-and-signatures/2-summary.md)에 있다.
-- **TTL이 있는 집합** — 본 `nonce`와 `jti`를 허용 창 동안만 기억한다. 창이 지난 값은 시각 검사가 걸러 내므로 지워도 된다. 중복을 걸러 내는 같은 구조가 [reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md)에 있다.
+- **TTL이 있는 집합** — 본 `nonce`는 `created`에 허용 창을 더한 시각까지, `jti`는 `exp`까지 기억한다. 그 시각이 지난 값은 시각 검사가 걸러 내므로 지워도 된다. 중복을 걸러 내는 같은 구조가 [reliability/13-idempotency](../../reliability/13-idempotency/2-summary.md)에 있다.
 - **키 유도 사슬** — SigV4는 비밀 키에서 날짜 · 리전 · 서비스를 차례로 HMAC해 좁은 범위의 서명 키를 만든다. 앞 단계의 출력이 다음 단계의 키가 된다.
 
 ## 적용 — 풀어나가는 법
@@ -296,7 +299,7 @@ function verifySigned(request, seenNonces) {
 ### 1. 방식을 고르는 차례
 
 1. **호출자가 사람인지 프로그램인지 먼저 구별한다.** 사람이 로그인해 쓰는 것이면 이 주제가 아니라 세션이나 OAuth의 인가 코드 흐름이다([security/14](../../security/14-oauth2-and-oidc/2-summary.md)). API 키로 사용자를 인증하지 않는다.
-2. **호출자가 비밀을 지킬 수 있는 곳에서 도는지 본다.** 브라우저나 모바일 앱에 넣은 키는 비밀이 아니다. 그런 키는 공개해도 되는 식별자로만 쓰고(Stripe의 `pk_`처럼) 권한을 주지 않는다.
+2. **호출자가 비밀을 지킬 수 있는 곳에서 도는지 본다.** 브라우저나 모바일 앱에 넣은 키는 비밀이 아니다. 그런 키는 공개해도 되는 식별자로만 쓰고, 드러나도 괜찮은 일만 허용한다(Stripe의 `pk_`는 한정된 API 조작만 된다).
 3. **요청 하나가 샜을 때의 피해를 적어 본다.** 읽기 전용이고 한도만 세면 되는 공개 API면 범위를 줄인 API 키로 충분하다. 돈이 움직이거나 되돌릴 수 없는 일이면 비밀이 요청에 실리지 않는 쪽으로 간다.
 4. **호출자와 API 사이에 무엇이 있는지 본다.** TLS를 끝내는 중간 장비가 여럿이고 요청의 내용까지 지켜야 하면 요청 서명이다. 양쪽이 한 조직이고 인증서를 자동으로 내주는 기반이 있으면 mTLS다.
 5. **호출자가 많고 API가 여럿이면 클라이언트 자격 증명을 쓴다.** 긴 비밀을 아는 곳이 인가 서버 하나로 줄고, API들은 토큰만 검증한다.
@@ -329,7 +332,7 @@ CREATE TABLE api_keys (
 
 - 서명에 **꼭 들어 있어야 하는 부분의 목록**을 서버가 정하고, 빠진 요청은 서명이 맞아도 거절한다. 메서드 · 호스트 · 경로 · 쿼리 · 본문의 다이제스트 · 만든 시각이 기본이다. 실험의 `verifySigned`는 요청이 적어 온 범위를 그대로 믿어서 E2의 마지막 줄이 통과했다.
 - 본문은 받은 바이트 그대로로 다이제스트를 계산한다. 파싱한 뒤 다시 직렬화한 것으로 계산하면 공백 하나로 값이 달라진다([security/05](../../security/05-mac-and-hmac/2-summary.md) 3절).
-- 허용 창과 nonce의 보관 기간을 함께 정한다. 창이 ±300초면 nonce는 그 폭 전체만큼 기억해야 한다.
+- 허용 창과 nonce의 보관 기간을 함께 정한다. nonce는 그 요청의 `created`에 창을 더한 시각까지 기억해야 한다. 창이 ±300초이고 호출자의 시계가 300초 앞서 있으면 받은 때부터 600초다.
 - 키 ID로 키를 찾고, 회전 때는 한 호출자에 키 둘을 함께 둔다.
 - 서버가 여러 대면 nonce 집합을 함께 써야 한다. 함께 쓰는 상태가 없으면 한 번만 받기를 엄격히 지키기 어렵다는 것을 RFC 9449 §11.1이 DPoP의 `jti`에 대해 적는다.
 
@@ -384,7 +387,7 @@ curl -si https://api.example.com/v1/reports --cert client.crt --key client.key -
 - **현상**: 이상한 호출이 있는데 어느 서비스가 보냈는지 알 수 없다. 키를 바꾸려니 그 키를 쓰는 곳을 다 알지 못한다.
 - **보이는 형태**: 감사 로그의 호출자 칸이 모두 같은 키 ID다. 한 서비스의 폭주가 같은 키를 쓰는 다른 서비스의 한도까지 먹는다([14](../14-rate-limit-and-quota-contracts/2-summary.md) 1절).
 - **원인**: 발급이 번거로워 키 하나를 돌려 썼다. 키가 가리키는 것이 호출자 하나가 아니게 됐다.
-- **대처**: 서비스나 쓰임마다 키를 따로 내고 필요한 범위만 준다(Stripe · Google Cloud 문서). 발급과 회전을 API로 열어 번거로움을 없앤다.
+- **대처**: 서비스나 쓰임마다 키를 따로 내고 필요한 범위만 준다(Stripe 문서). 발급과 회전을 API로 열어 번거로움을 없앤다.
 
 ### 6. 훔친 access token이 다른 곳에서 쓰인다
 
@@ -396,7 +399,7 @@ curl -si https://api.example.com/v1/reports --cert client.crt --key client.key -
 ## 핵심 문장
 
 - 호출자 인증의 네 방식은 "요청에 비밀이 실리나, 증명만 실리나"와 "오래 쓰나, 짧게 쓰나"로 나뉜다.
-- API 키는 bearer다. 본 사람은 어떤 요청이든 만든다. 그래서 헤더에만 싣고, 해시로 저장하고, 범위를 줄이고, 두 키가 함께 통하는 기간을 두어 회전한다.
+- API 키는 bearer다. 본 사람은 키의 범위 안에서 어떤 요청이든 만든다. 그래서 헤더에만 싣고, 해시로 저장하고, 범위를 줄이고, 두 키가 함께 통하는 기간을 두어 회전한다.
 - 요청 서명은 비밀을 보내지 않고 요청의 내용에 묶인 증명을 보낸다. 서명에 넣지 않은 부분과 창 안의 재전송은 서명만으로는 막지 못한다.
 - 클라이언트 자격 증명은 긴 비밀을 인가 서버에만 보이고 API에는 짧은 토큰만 보낸다. 받은 토큰은 여전히 bearer다.
 - mTLS는 연결에서 개인키의 소유를 증명한다. 토큰을 인증서에 묶으면 훔친 토큰만으로는 호출하지 못한다. 값은 인증서 운영과 TLS를 끝내는 자리에서 치른다.
@@ -427,6 +430,8 @@ curl -si https://api.example.com/v1/reports --cert client.crt --key client.key -
   - RFC 6749 "The OAuth 2.0 Authorization Framework" §2.1(클라이언트 종류) · §2.3.1(클라이언트 비밀) · §4.4(클라이언트 자격 증명) <https://www.rfc-editor.org/rfc/rfc6749#section-4.4>
   - RFC 6750 "Bearer Token Usage" §2(싣는 자리 셋) · §3.1(오류 코드) · §5.3(권고 요약) <https://www.rfc-editor.org/rfc/rfc6750>
   - RFC 7523 "JWT Profile for OAuth 2.0 Client Authentication and Authorization Grants" §2.2 · §3 <https://www.rfc-editor.org/rfc/rfc7523>
+  - RFC 10070 "Updates to OAuth 2.0 JSON Web Token (JWT) Client Authentication and Assertion-Based Authorization Grants"(2026-11, RFC 7523을 고침) §1 · §4 <https://www.rfc-editor.org/rfc/rfc10070>
+  - RFC 6819 "OAuth 2.0 Threat Model and Security Considerations" §5.1.4.1.3(자격 증명을 평문으로 두지 않기) <https://www.rfc-editor.org/rfc/rfc6819#section-5.1.4.1.3>
   - OpenID Connect Core 1.0(errata set 2) §9 Client Authentication — 방법의 이름 · 기본값 · `private_key_jwt`의 클레임 <https://openid.net/specs/openid-connect-core-1_0.html#ClientAuthentication>
   - RFC 8705 "OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens" §2 · §2.1 · §2.2 · §3 · §3.1 <https://www.rfc-editor.org/rfc/rfc8705>
   - RFC 9449 "OAuth 2.0 Demonstrating Proof of Possession (DPoP)" §1 · §4.2 · §6.1 · §7.1 · §11.1 <https://www.rfc-editor.org/rfc/rfc9449>
@@ -442,6 +447,6 @@ curl -si https://api.example.com/v1/reports --cert client.crt --key client.key -
   - Stripe "API keys" — `pk_` · `sk_` · `rk_`, 한 번만 보여 줌, 서비스마다 키, 회전의 7일 <https://docs.stripe.com/keys>
   - Google Cloud "Manage API keys"(표준 API 키는 주체를 식별하지 않는다 · 제한 둘. 문서의 날짜 2026-12-29) <https://cloud.google.com/docs/authentication/api-keys> · "Best practices for managing API keys" <https://cloud.google.com/docs/authentication/api-keys-best-practices>
 - 실험 목록
-  - E1\~E3: API 키(해시 저장 · 범위 · 회전의 유예) / 가로챈 요청 하나(키만 실은 요청과 HMAC으로 서명한 요청 — 변조 · 재전송 · 창 · 서명 범위) / 개인키로 서명한 단언을 토큰으로 바꾸는 축소판 인가 서버(`jti` · `aud` · 다른 키 · 토큰 만료) — `auth31.mjs`, Node v18.19.1, Linux 7.0.0, 표준 라이브러리만, 손으로 돌리는 시계, 2회 돌려 무작위 값 말고 같은 출력(2027-01-01).
+  - E1\~E3: API 키(해시 저장 · 범위 · 회전의 유예) / 가로챈 요청 하나(키만 실은 요청과 HMAC으로 서명한 요청 — 변조 · 재전송 · 창 · 서명 범위) / 개인키로 서명한 단언을 토큰으로 바꾸는 축소판 인가 서버(`jti` · `aud` 둘 · 다른 키 · 토큰 만료) — `auth31.mjs`, Node v18.19.1, Linux 7.0.0, 표준 라이브러리만, 손으로 돌리는 시계, 2회 돌려 무작위 값 말고 같은 출력(2027-01-01).
   - E4: `node:https` 서버(`requestCert`)와 `openssl` 3.0.13으로 만든 사설 CA · 클라이언트 인증서 둘, 루프백 — mTLS만으로 호출자 알아내기, 인증서에 묶은 토큰과 묶지 않은 토큰을 훔쳐 쓰기(2027-01-01).
   - 돌리지 않은 것: RFC 9421 · AWS SigV4의 구현 라이브러리, 실제 인가 서버 제품, DPoP, 적용 2절의 SQL과 4절의 `curl` 명령, Stripe · Google Cloud · GitHub의 실제 키 발급과 회전. 문서의 서술만 옮겼다.
