@@ -2224,10 +2224,10 @@
 
 | 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
 |---|---|---|---|---|
-| `2-summary.md`:241 · 197 | 낡음 | "깜빡임 주기를 CSS 로 조절할 수 있는 것은 아니다 … (확인 필요)" → `caret-color` 만으로는 못 하지만 `caret-animation: manual` 로 브라우저의 깜빡임을 끄고 직접 만들 수 있다(Chrome · Edge 140 부터) | CSS UI 4 「caret-animation」 "manual — The UA must not animate the caret." · "It is recommended for authors to stop the caret from blinking or fading using caret-animation: manual when applying custom animations" · 호환 자료 `caret-animation`(Chrome 140 · Firefox · Safari 없음) · 잰 값(`CSS.supports('caret-animation', 'manual')` — Chrome 159 `true`, Firefox 162 `false`) | 고침 |
+| `2-summary.md`:241 · 196 | 낡음 | "깜빡임 주기를 CSS 로 조절할 수 있는 것은 아니다 … (확인 필요)" → `caret-color` 만으로는 못 하지만 `caret-animation: manual` 로 브라우저의 깜빡임을 끄고 직접 만들 수 있다(Chrome · Edge 140 부터) | CSS UI 4 「caret-animation」 "manual — The UA must not animate the caret." · "It is recommended for authors to stop the caret from blinking or fading using caret-animation: manual when applying custom animations" · 호환 자료 `caret-animation`(Chrome 140 · Firefox · Safari 없음) · 잰 값(`CSS.supports('caret-animation', 'manual')` — Chrome 159 `true`, Firefox 162 `false`) | 고침 |
 | `2-summary.md`:238 · 239 | 낡음 | `caret-shape` · `caret` "제안되어 있다는 이야기가 있다 (확인 필요)" → 초안의 값과 지원 판. `caret-color` 의 둘째 값도 한 줄 | CSS UI 4(2026-12-29 편집자 초안) `caret-shape` "Value: auto \| bar \| block \| underscore" · `caret-color` "Value: auto \| <color> [auto \| <color>]?" · 목차 「5.2.4 Insertion caret shorthand: caret」 · 호환 자료(`caret-shape` Chrome 144) · 잰 값(Chrome 159 — `caret-shape: block` 은 받고 `caret: red` · `caret-color: black yellow` 는 받지 않음. Firefox 162 는 셋 다 받지 않음) | 고침 |
-| `2-summary.md`:186 · 198 | 사실 | 16px 의 확대 "특정 모바일 브라우저의 동작에 대한 주장 … 원본 주석의 주장일 뿐이다 (확인 필요)" → iOS 의 WebKit 코드에 있는 동작(명세가 아니라는 말은 그대로) | WebKit 저장소 `Source/WebKit/UIProcess/API/ios/WKWebViewIOS.mm` 의 `_zoomToFocusRect` "const double webViewStandardFontSize = 16; scale = clampTo<double>(webViewStandardFontSize / fontSize, minimumScale, maximumScale);" · "Don't bother zooming if the change would be too subtle … const double minimumRelativeScaleChangeToRevealFocusedElement = 0.1;" | 고침 |
-| `2-summary.md`:60 · 196 · `3-answer.md`:67 | 사실 | `auto` 의 색 "정확한 색은 브라우저가 고른다 (확인 필요)" → 명세의 글 | CSS UI 4 「caret-color」 "auto — User agents should use currentColor. User agents may automatically adjust the color of caret to ensure good visibility and contrast with the surrounding content" | 고침 |
+| `2-summary.md`:186 · 197 | 사실 | 16px 의 확대 "특정 모바일 브라우저의 동작에 대한 주장 … 원본 주석의 주장일 뿐이다 (확인 필요)" → iOS 의 WebKit 코드에 있는 동작(명세가 아니라는 말은 그대로) | WebKit 저장소 `Source/WebKit/UIProcess/API/ios/WKWebViewIOS.mm` 의 `_zoomToFocusRect` "const double webViewStandardFontSize = 16; scale = clampTo<double>(webViewStandardFontSize / fontSize, minimumScale, maximumScale);" · "Don't bother zooming if the change would be too subtle … const double minimumRelativeScaleChangeToRevealFocusedElement = 0.1;" | 고침 |
+| `2-summary.md`:60 · 195 · `3-answer.md`:67 | 사실 | `auto` 의 색 "정확한 색은 브라우저가 고른다 (확인 필요)" → 명세의 글 | CSS UI 4 「caret-color」 "auto — User agents should use currentColor. User agents may automatically adjust the color of caret to ensure good visibility and contrast with the surrounding content" | 고침 |
 | `2-summary.md`:240 | 사실 | 대비 "따로 따져 볼 만하다 (확인 필요)" → 예제 두 색의 대비 | WCAG 2.2 「1.4.11」 "contrast ratio of at least 3:1 against adjacent color(s)" 와 상대 휘도의 식으로 계산(흰 배경 — `#f43f5e` 3.67 · `#0ea5e9` 2.77) | 고침 |
 | `2-summary.md`:242 | 사실 | `transparent` "쓰인다고 알려져 있다 (확인 필요)" → 잰 값 | 호환 자료 `caret-color.transparent`(Chrome 57 · Firefox 53 · Safari 11.1) · 잰 값(Chrome 159 — 포커스를 준 칸을 찍은 화면에 캐럿의 픽셀이 없음) | 고침 |
 | `2-summary.md`:137 | 사실 | 애니메이션에 잰 값을 붙이고, `auto` 에서 색으로는 전환이 시작되지 않는다는 것을 더함 | CSS UI 4 "Animation type: by computed value" · "The computed value for auto is auto." · 잰 값(두 브라우저 — `red` → `blue` 의 `linear` 전환 절반에서 `rgb(128, 0, 128)`, 값을 주지 않은 칸을 `rgb(255, 0, 0)` 으로 바꾸면 전환 0개) | 고침 |
@@ -2238,6 +2238,18 @@
 맞다고 확인한 것(고치지 않음): 초기값 `auto` · 상속됨("Inherited: yes") · 질문 4 ~ 6 · 8 의 답 · 비밀번호 · 숫자 입력 칸의 캐럿도 지정한 색(Chrome 159 의 찍은 화면).
 
 갈래별 수: 사실 6 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 17 을 출처와 다시 대조하며 바로잡은 것(2026-12-31)
+
+위 표의 출처(명세 · Quirks Mode · Compatibility 표준 · WCAG 2.2 · MDN 호환 자료 · WebKit 의 안내 글과 코드)를 새로 받아 맞춰 봤고, 잰 값을 Chrome 159 와 Firefox 162 에서 새로 쟀다. 인용한 대목은 모두 있었고, 이름 색상 148개 · 139개와 대비의 수도 새로 계산해 같았다. 아래 셋은 잰 값이 어긋났거나 문장이 넓어 고쳤다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `visual/02-visual--text-shadow/2-summary.md`:228 | 사실 | 획의 폭 14px · 오프셋 8px 에 "2px 폭의 틈" → 획의 폭 15px 쯤 · 오프셋 12px 에 바탕색이 8px 폭으로 드러남 | 잰 값(두 브라우저 — 획은 흰 픽셀 14개에 양쪽의 반투명한 픽셀이 더해져 15px 쯤이다. 오프셋 8px 에서는 가운데 두 픽셀이 파랑과 바탕색의 섞인 색일 뿐 바탕색은 드러나지 않고, 9px 에서 2px · 12px 에서 8px 이 바탕색이다. 7px 에서는 없다). "획이 오프셋의 두 배보다 가늘 때" 라는 조건은 200px 글자(획 36px 남짓 — 8px 은 틈 없음 · 20px 은 틈)로도 맞았다 | 고침 |
+| `units-values/18-named-colors/2-summary.md`:84 | 사실 | 스타일시트 쪽 선언에 `!important` 가 붙으면 그쪽이 이긴다 → 스타일시트 쪽 선언에"만" 붙으면 | 잰 값(두 브라우저 — 인라인에도 `!important` 를 붙인 `coral` 은 `rgb(255, 127, 80)` 으로 인라인이 이긴다) | 고침 |
+| `visual/04-visual--caret-color/2-summary.md`:186 · 197 | 사실 | iOS 라면 늘 확대되는 것처럼 적힘 → 화면이 작은 기기(iPhone)이고 확대를 막지 않은 페이지일 때. "16px 이면 1배라 확대가 없다" 는 1배로 보이던 페이지의 이야기임을 적음 | WebKit 저장소 `Source/WebKit/UIProcess/ios/WKContentViewInteraction.mm` "allowScaling:_focusedElementInformation.allowsUserScalingIgnoringAlwaysScalable && self._allowScalingToRevealFocusedElement" · 그 함수의 첫 줄 "if (!PAL::currentUserInterfaceIdiomIsSmallScreen()) return NO;" · `_zoomToFocusRect` 는 지금 배율과 견준다("std::abs(scale / currentScale - 1)") | 고침 |
+
+질문의 글은 바뀐 곳이 없다.
 
 ### 묶음 17 의 합계와 다음 묶음에 알릴 것
 
