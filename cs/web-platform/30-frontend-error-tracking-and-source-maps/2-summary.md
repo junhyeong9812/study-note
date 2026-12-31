@@ -10,7 +10,7 @@
   서버에서 난 오류                          브라우저에서 난 오류
   내 기계에서 난다 → 로그에 남는다            남의 기계에서 난다 → 그 사람의 콘솔에 찍히고 끝   ① 모으기
   스택이 소스의 줄 그대로다                  축소한 한 줄짜리 파일의 1:32 다                  ② 되돌리기
-  지금 도는 판이 하나(많아야 둘)다            닫지 않은 탭마다 옛 판이 돈다                    ③ 릴리스와 묶기
+  지금 도는 판이 하나다(배포 중에는 둘쯤)     닫지 않은 탭마다 옛 판이 돈다                    ③ 릴리스와 묶기
   소스는 서버 밖으로 안 나간다               되돌리는 표(소스맵)에 원본이 통째로 들어 있다      ④ 숨기기
 ```
 
@@ -93,14 +93,14 @@
 - report an exception 단계는 이 값이 참이면 `message`를 `"Script error."`로, `filename`을 빈 문자열로, `lineno` · `colno`를 0으로, `error`를 null로 바꾼다. 실험 (사)의 값과 글자까지 같다.
 - Promise 거부는 더 조용하다. MDN은 다른 출처 스크립트에서 난 거부는 `unhandledrejection`을 내지 않는다고 적는다. 실험 (차)에서 수집기는 아무것도 받지 못했다.
 - 푸는 법은 양쪽을 함께 바꾸는 것이다. `<script>`에 `crossorigin="anonymous"`를 달고, 스크립트를 주는 서버가 `Access-Control-Allow-Origin`을 붙인다. 실험 (아) · (카)에서 메시지 · 파일 · 줄 · 스택이 다 왔다. CORS의 규칙은 [security/21](../../security/21-same-origin-and-cors/2-summary.md)에 있다.
-- 한쪽만 바꾸면 더 나빠진다. 실험 (자)처럼 속성만 달고 서버가 헤더를 주지 않으면 스크립트가 아예 실리지 않는다. 오류가 가려지는 대신 기능이 사라진다.
+- 한쪽만 바꾸면 풀리지 않는다. 서버가 헤더만 붙이고 속성을 달지 않으면 여전히 `Script error.`다(따로 돌려 확인했다). 속성만 달면 더 나빠진다. 실험 (자)처럼 서버가 헤더를 주지 않으면 스크립트가 아예 실리지 않아, 오류가 가려지는 대신 기능이 사라진다.
 
 ### 3. 축소한 번들의 스택은 왜 읽을 수 없나
 
 오류의 스택은 `error.stack`이라는 문자열로 온다.
 
 - `Error.prototype.stack`은 표준이 아니다. MDN은 주요 엔진이 모두 구현하지만 문자열의 정확한 내용에 기댈 수 없다고 적는다. 형식도 다르다. V8은 `at 함수 (파일:줄:열)`, SpiderMonkey와 JavaScriptCore는 `함수@파일:줄:열`이다. 받는 쪽은 형식마다 따로 읽어야 한다.
-- 스택의 위치는 **브라우저가 실행한 파일**의 위치다. 축소한 번들은 한 줄이므로 줄은 늘 1이고 열만 다르다. 함수 이름도 `n` · `c`로 바뀌어 있다(아래 실험 나).
+- 스택의 위치는 **브라우저가 실행한 파일**의 위치다. 아래 실험의 축소한 번들은 코드가 한 줄에 다 있어 줄은 모두 1이고 열만 다르다. 함수 이름도 `n` · `c`로 바뀌어 있다(아래 실험 나).
 - 맵을 공개해 두어도 달라지지 않는다. esbuild 문서: "the browser only uses the source maps to alter the display of stack traces when they are logged to the console. The stack traces themselves are not modified so inspecting error.stack in your code will still give the unmapped stack trace". 개발자 도구의 화면만 바뀌고, 스크립트가 읽는 문자열은 그대로다.
 
 그래서 되돌리는 일은 오류를 **받은 쪽**이 한다. 소스맵 표준(ECMA-426)의 들머리도 목표 가운데 하나로 "Support server-side stack trace deobfuscation"을 든다.
@@ -142,7 +142,7 @@
 
 - 차이로 적는 까닭은 크기다. 표준의 주: VLQ 부호화는 앞선 판(Revision 2)보다 소스맵을 50% 줄였다(Google Calendar로 한 시험).
 - 칸이 1개인 조각은 원본이 없는 생성 코드(컴파일러가 만든 코드), 4개는 이름이 없는 대응, 5개는 이름까지 있는 대응이다(표준 9.2절의 주).
-- **찾기**: 스택의 (줄, 열)이 주어지면 그 줄의 조각 가운데 생성 열이 그 열보다 크지 않은 마지막 것을 고른다. 조각이 열 순서로 놓여 있으므로 이진 탐색이 된다.
+- **찾기**: 스택의 (줄, 열)이 주어지면 생성 위치가 그보다 크지 않은 마지막 조각을 고른다(표준 12.1절). 그 줄에 조각이 있으면 생성 열이 그 열보다 크지 않은 마지막 것이다. 표준은 푼 조각을 생성 위치 순으로 정렬해 두므로(9.2.3절) 이진 탐색으로 찾을 수 있다.
 - **번들이 맵을 가리키는 법**은 둘이다(표준 11.1절). 파일 끝의 주석 `//# sourceMappingURL=app.min.js.map`과 HTTP 응답 헤더 `SourceMap: <url>`이다. 둘 다 있으면 헤더가 이긴다. 둘 다 없어도 맵은 쓸 수 있다. 맵을 가진 쪽이 어느 파일의 것인지 알기만 하면 된다(5절 · 6절).
 
 ### 실험: 축소한 스택을 손으로 되돌린다
@@ -230,7 +230,7 @@ GET /v1-external/no-such.js.map → 404
 
 ### 6. 릴리스와 묶기 — 어느 맵이 이 스택의 것인가
 
-맵은 **그 번들 한 판**에만 맞는다. 코드가 한 줄 바뀌면 열이 전부 밀린다. 그런데 브라우저에는 여러 판이 함께 돈다. 탭을 닫지 않은 사용자는 어제의 번들로 오늘 오류를 낸다([09번](../09-js-modules-and-bundling/2-summary.md) 실험 C의 옛 탭과 같은 사정이다).
+맵은 **그 번들 한 판**에만 맞는다. 코드가 한 줄 바뀌면 그 뒤의 열이 밀린다. 그런데 브라우저에는 여러 판이 함께 돈다. 탭을 닫지 않은 사용자는 어제의 번들로 오늘 오류를 낸다([09번](../09-js-modules-and-bundling/2-summary.md) 실험 C의 옛 탭과 같은 사정이다).
 
 `(실험, 위와 같은 환경, 2027-01-01)` `price.js`에 함수 하나를 더한 v2를 같은 파일 이름으로 배포했다.
 
@@ -260,7 +260,7 @@ HTMLButtonElement.<anonymous> @ 1:332  →  app2/src/main.js:5:48  이름 checko
 | 내용 해시가 든 파일 이름 | 내용이 바뀌면 이름이 바뀐다([09번](../09-js-modules-and-bundling/2-summary.md)). 같은 실험에서 esbuild의 `[hash]` 이름은 v1이 `app-SCQYPJYU.js`, v2가 `app-7MWLU6MR.js`였다 | 해시가 없는 파일(진입 파일을 고정 이름으로 둔 경우)에는 못 쓴다 |
 | Debug ID | 번들 끝에 `//# debugId=<UUID>`, 맵에 같은 값의 `debugId`를 넣는다. 보고는 그 ID를 싣는다 | 표준의 일부가 아니라 제안(2단계)이다. 빌드나 올리는 도구가 심어 줘야 한다 |
 
-- Sentry 문서는 파일 이름에 기댄 옛 방식이 믿기 어려웠다고 적는다. 자산을 내주는 경로를 바꾸면 이름이 맞지 않아 맵을 찾지 못했다. 지금의 기본은 Debug ID이고, 릴리스 이름으로 묶는 방식은 옛 도구를 위한 길로 남아 있다.
+- Sentry 문서는 파일 이름에 기댄 옛 방식이 믿기 어려웠다고 적는다. 자산을 내주는 경로를 바꾸면 이름이 맞지 않아 맵을 찾지 못했다. 지금 권하는 방식은 Debug ID이고, 릴리스 이름으로 묶는 방식은 옛 도구를 위한 길로 남아 있다.
 - Debug ID는 번들과 맵이 **스스로 누구인지 말하게** 한다. 제안의 글: "making build artifacts self-identifying". 같은 경로 · 같은 릴리스 이름을 실수로 다시 써도 섞이지 않는다.
 - **순서**: 맵을 올린 **뒤에** 배포한다. Sentry 문서: 맵은 그 릴리스에서 오류가 나기 전에 올라와 있어야 하고, 나중에 올려도 이미 받은 오류에는 거슬러 붙이지 않는다.
 - **보존**: 옛 탭이 옛 판의 오류를 보내므로 지난 릴리스의 맵을 지우지 않는다. Sentry는 Debug ID가 붙은 산출물을 마지막으로 쓰인 뒤 90일 동안 둔다고 적는다.
@@ -271,7 +271,7 @@ HTMLButtonElement.<anonymous> @ 1:332  →  app2/src/main.js:5:48  이름 checko
 오류는 몰려서 난다. 렌더 루프 안의 오류 하나는 한 탭에서 초당 수십 번 난다.
 
 - **보내기**: 페이지가 닫히는 중에도 나가야 한다. `visibilitychange`(hidden)에서 `navigator.sendBeacon`으로 보낸다. 까닭과 제한은 [08번](../08-web-performance-vitals/2-summary.md) 「적용」 2와 [web-api/34](../../../languages/web-api/34-send-beacon-and-keepalive/2-summary.md)에 있다.
-- **묶기**: 같은 오류를 하나로 센다. 묶는 열쇠를 지문(fingerprint)이라 부른다. Sentry 문서는 스택이 있으면 묶음이 사실상 스택으로 정해진다고 적고, 이렇게 덧붙인다: "Minimized JavaScript source code will destroy the grouping in detrimental ways." 축소한 스택은 배포마다 열이 달라져 같은 오류가 다른 묶음이 된다. 맵은 읽기뿐 아니라 묶기에도 필요하다.
+- **묶기**: 같은 오류를 하나로 센다. 묶는 열쇠를 지문(fingerprint)이라 부른다. Sentry 문서는 스택이 있으면 묶음이 사실상 스택으로 정해진다고 적고, 이렇게 덧붙인다: "Minimized JavaScript source code will destroy the grouping in detrimental ways." 코드가 바뀐 배포에서는 축소한 스택의 열과 이름이 달라져, 같은 오류가 다른 묶음이 되기 쉽다. 맵은 읽기뿐 아니라 묶기에도 필요하다.
 - **줄이기**: 브라우저에서 먼저 줄인다. 같은 지문은 횟수만 올리고, 종류의 수에 상한을 두고, 필요하면 일부만 보낸다(Sentry의 `sampleRate`는 0과 1 사이의 고정 비율이다).
 - **거르기**: 내 코드가 아닌 오류가 섞인다. 브라우저 확장, 서드파티 위젯, 2절의 `Script error.`가 그렇다. Sentry 문서는 서버에서 거르는 것보다 브라우저에서 거르기를 권한다. 보내는 비용까지 없어지기 때문이다.
 - **개인정보**: 오류 메시지 · 주소 · 스택에 사용자의 값이 실린다. 무엇을 가리고 얼마나 둘지는 [security/27](../../security/27-pii-classification-masking-retention/2-summary.md)의 일이다. 아래 실험에서 그 한 가지를 본다.
@@ -280,7 +280,7 @@ HTMLButtonElement.<anonymous> @ 1:332  →  app2/src/main.js:5:48  이름 checko
 
 「적용」 2의 수집기를 실은 페이지 `/shop/cart?token=abc`에서 같은 오류를 300번, Promise 거부를 한 번 내고 없는 이미지를 하나 넣었다. 6초 뒤 서버가 받은 것을 찍었다.
 
-`(실험, headless Chrome 159.0.8154.58, 2027-01-01)` 열네 번 돌려 열세 번이 아래 출력이다. 한 번은 달랐는데 그 출력을 남기지 못했다.
+`(실험, headless Chrome 159.0.8154.58, 2027-01-01)` 마흔 번(넷씩 함께) 돌려 스물여섯 번이 아래 출력이다. 나머지 열네 번은 세 줄의 차례만 달랐다(이미지의 실패가 언제 도착하느냐에 따라 `resource` 줄의 자리가 바뀐다). 요청의 수와 `count`는 마흔 번 모두 같다.
 
 ```text
 서버가 받은 보고 요청: 1 번
@@ -351,6 +351,8 @@ setInterval(flush, 5000);
 - 이 스크립트는 다른 스크립트보다 **먼저** 실려야 한다. 뒤에 실리면 그 앞에서 난 오류를 놓친다.
 - 프레임워크가 잡은 오류는 프레임워크가 주는 자리(React의 `onCaughtError` 등)에서 `capture`를 직접 부른다(React로는 돌려 보지 않았다).
 - 단순화: 지문은 메시지와 맨 위 프레임만 본다. 메시지에 사용자마다 다른 값이 들면 묶이지 않는다. 종류가 20을 넘으면 넘는 것은 세지 않고 버린다.
+- 단순화: 맨 위 프레임을 `stack`의 둘째 줄로 잡는 것은 V8의 꼴에만 맞는다. SpiderMonkey · JavaScriptCore의 스택은 첫 줄부터 프레임이라(3절) 둘째 프레임을 보게 된다.
+- 단순화: `sendBeacon`의 반환값을 보지 않는다. 본문이 한도(64KiB)를 넘어 `false`가 와도 `queue`를 비우므로 그 보고는 사라진다([web-api/34](../../../languages/web-api/34-send-beacon-and-keepalive/2-summary.md)).
 
 ### 3. 진단
 
@@ -358,13 +360,14 @@ setInterval(flush, 5000);
 # 번들이 맵을 가리키는가 — 파일 끝의 주석과 응답 헤더
 curl -s https://app.example/assets/app.min.js | tail -c 120
 curl -sI https://app.example/assets/app.min.js | grep -i '^sourcemap'
-# 맵이 밖에서 받아지는가 — 200 이면 원본이 공개돼 있다
-curl -s -o /dev/null -w '%{http_code}\n' https://app.example/assets/app.min.js.map
-# 다른 출처의 스크립트가 CORS 헤더를 주는가 — 없으면 Script error. 가 된다
-curl -sI https://cdn.example/widget.js | grep -i '^access-control-allow-origin'
+# 맵이 밖에서 받아지는가 — 200 이고 application/json 같은 맵의 응답이면 공개돼 있다
+# (SPA 폴백이 있는 서버는 없는 주소에도 200 과 text/html 을 줄 수 있다)
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://app.example/assets/app.min.js.map
+# 다른 출처의 스크립트가 CORS 헤더를 주는가 — 요청에 Origin 이 있을 때만 붙이는 서버가 있어 함께 보낸다
+curl -sI -H 'Origin: https://app.example' https://cdn.example/widget.js | grep -i '^access-control-allow-origin'
 ```
 
-맵이 맞는지는 프레임 하나를 손으로 되돌려 본다. Node라면 `node:module`의 `new SourceMap(맵 JSON).findEntry(줄 - 1, 열 - 1)`이 원본의 파일 · 줄 · 열을 준다(실험에서 쓴 것. 줄과 열을 0부터로 바꿔 넣는다).
+맵이 맞는지는 프레임 하나를 손으로 되돌려 본다. Node라면 `node:module`의 `new SourceMap(맵 JSON).findEntry(줄 - 1, 열 - 1)`이 원본의 파일 · 줄 · 열을 준다(실험에서 쓴 것. 넣는 값도 돌려주는 `originalLine` · `originalColumn`도 0부터 센다).
 
 - 나온 줄의 코드가 오류 메시지와 맞는지 본다. 메시지는 `reading 'code'`인데 되돌린 줄에 `.code`가 없으면 다른 판의 맵이다(6절).
 
@@ -415,11 +418,11 @@ curl -sI https://cdn.example/widget.js | grep -i '^access-control-allow-origin'
 ## 핵심 문장
 
 - 브라우저의 오류는 세 길로 온다. 동기 예외는 `error`, Promise 거부는 `unhandledrejection`, 자원 실패는 캡처 단계에서만 받는 `error`다. 삼킨 오류는 어디로도 오지 않는다.
-- 다른 출처의 스크립트에서 난 오류는 `Script error.`로 가려진다. `crossorigin` 속성과 서버의 CORS 헤더를 함께 넣어야 풀리고, 한쪽만 넣으면 스크립트가 실리지 않는다.
+- 다른 출처의 스크립트에서 난 오류는 `Script error.`로 가려진다. `crossorigin` 속성과 서버의 CORS 헤더를 함께 넣어야 풀리고, 속성만 넣으면 스크립트가 실리지 않는다.
 - 브라우저는 `error.stack`을 소스맵으로 바꿔 주지 않는다. 축소한 위치를 받은 쪽이 맵으로 되돌린다.
 - 소스맵은 생성 위치를 원본 위치로 잇는 표이고, `sourcesContent`가 있으면 원본 전체를 담는다. 되돌리는 쪽에만 주고 웹서버에는 두지 않는 것이 숨김 방식이다.
 - 맵은 번들 한 판에만 맞고, 틀린 맵은 오류 없이 그럴듯한 틀린 줄을 낸다. 보고에 릴리스를 싣고, 맵은 배포보다 먼저 올리고, 지난 판의 맵을 남긴다.
-- 수집기는 같은 오류를 묶고 상한을 둔다. 축소한 스택은 배포마다 달라지므로 맵은 읽기뿐 아니라 묶기에도 필요하다.
+- 수집기는 같은 오류를 묶고 상한을 둔다. 축소한 스택은 코드가 바뀐 배포마다 달라지기 쉬우므로 맵은 읽기뿐 아니라 묶기에도 필요하다.
 
 ## 관련 주제·근거
 
@@ -438,13 +441,13 @@ curl -sI https://cdn.example/widget.js | grep -i '^access-control-allow-origin'
   - WHATWG HTML 표준 §8.1.4.6 "Runtime script errors" · §8.1.4.7 "Unhandled promise rejections" — report an exception, `ErrorEvent`, muted errors와 `"Script error."` <https://html.spec.whatwg.org/multipage/webappapis.html>
   - MDN `Window: error event`(동기 오류에만) · `Window: unhandledrejection event`(다른 출처 스크립트의 거부는 내지 않는다) · `HTMLElement: error event`(버블하지 않는다) <https://developer.mozilla.org/en-US/docs/Web/API/Window/error_event> · <https://developer.mozilla.org/en-US/docs/Web/API/Window/unhandledrejection_event> · <https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/error_event>
   - MDN `Error.prototype.stack`(비표준, 엔진마다의 형식) · `SourceMap` 헤더(주석보다 헤더가 우선) <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/stack> · <https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/SourceMap>
-  - ECMA-426 "Source map format specification"(2026-12-14 초안) — 들머리의 목표, 6절 base64 VLQ, 9절 필드, 9.2절 mappings, 11.1절 연결하는 법 <https://tc39.es/ecma426/>. 같은 저장소의 제안 "Debug ID"(2단계) · "Scopes"(3단계) <https://github.com/tc39/ecma426/blob/main/proposals/debug-id.md> · <https://github.com/tc39/ecma426/blob/main/proposals/scopes.md>
+  - ECMA-426 "Source map format specification"(2026-12-14 초안) — 들머리의 목표, 6절 base64 VLQ, 9절 필드, 9.2절 mappings, 11.1절 연결하는 법, 12.1절 위치 찾기 <https://tc39.es/ecma426/>. 같은 저장소의 제안 "Debug ID"(2단계) · "Scopes"(3단계) <https://github.com/tc39/ecma426/blob/main/proposals/debug-id.md> · <https://github.com/tc39/ecma426/blob/main/proposals/scopes.md>
   - esbuild API "Sourcemap" · "Sources content" — 네 방식, 브라우저는 `error.stack`을 바꾸지 않는다 <https://esbuild.github.io/api/#sourcemap>
   - webpack "Devtool" — `hidden-source-map` · `nosources-source-map`의 설명과 경고 <https://webpack.js.org/configuration/devtool/> · Vite "Build Options — build.sourcemap" <https://vite.dev/config/build-options#build-sourcemap> · Node.js v18 `node:module`의 `SourceMap` <https://nodejs.org/docs/latest-v18.x/api/module.html> · react.dev `createRoot` — `onCaughtError` · `onUncaughtError` <https://react.dev/reference/react-dom/client/createRoot>
   - Sentry 문서(에러 서비스 하나의 예로 봤다. 문서의 SDK 판 표시 11.30.0) — "Source Maps" · "Troubleshooting Source Maps"(올리는 때) · "What are Debug IDs"(파일 이름 방식의 약점 · 90일) · "Legacy Uploading Methods"(릴리스로 묶기) · "Hosting Publicly" · "Releases & Health" · "Filtering" · "Sampling" · "Issue Grouping" <https://docs.sentry.io/platforms/javascript/sourcemaps/> · <https://docs.sentry.io/platforms/javascript/sourcemaps/troubleshooting_js/debug-ids/> · <https://docs.sentry.io/concepts/data-management/event-grouping/>
-- 실험 목록(Google Chrome 159.0.8154.58 headless · playwright-core 1.60.0 · esbuild 0.28.2 · Node v18.19.1 · 루프백의 정적 서버 둘 · 2027-01-01 · 각각 세 번 돌려 포트 번호 말고는 같은 출력)
-  - 오류 열한 가지: 동기 throw · Promise 거부 · `async`의 throw · 삼킨 오류 · 없는 이미지 · 없는 스크립트 · 다른 출처 스크립트(`crossorigin`과 CORS 헤더의 네 조합) · 다른 출처 스크립트의 Promise 거부(두 조합).
+- 실험 목록(Google Chrome 159.0.8154.58 headless · playwright-core 1.60.0 · esbuild 0.28.2 · Node v18.19.1 · 루프백의 정적 서버 둘 · 2027-01-01 · 수집기 말고는 각각 세 번 돌려 포트 번호 말고는 같은 출력)
+  - 오류 열한 가지: 동기 throw · Promise 거부 · `async`의 throw · 삼킨 오류 · 없는 이미지 · 없는 스크립트 · 다른 출처 스크립트(`crossorigin`과 CORS 헤더의 세 조합. 헤더만 있는 넷째 조합은 따로 돌렸다) · 다른 출처 스크립트의 Promise 거부(두 조합).
   - 소스맵: 축소 전후의 스택, 맵을 공개했을 때의 `error.stack`과 서버 요청, `mappings`의 손풀이와 Node `SourceMap`의 대조, `sourcesContent` 유무의 크기와 내용, 주석 없는 빌드의 맵 요청.
   - 릴리스: v2의 스택을 v1 맵 · v2 맵으로 되돌리기, 내용 해시가 든 파일 이름(v1 · v2).
-  - 수집기: 같은 오류 300번 · 거부 1번 · 없는 이미지 1개를 보고 하나로(열네 번 가운데 한 번은 다른 출력이었고 남기지 못했다).
+  - 수집기: 같은 오류 300번 · 거부 1번 · 없는 이미지 1개를 요청 하나로(마흔 번 · 줄의 차례만 세 가지).
   - 돌리지 않은 것: Firefox · Safari, 개발자 도구를 연 상태의 맵 요청, 에러 서비스(Sentry 등)에 맵 올리기와 Debug ID 심기, React의 오류 옵션.
