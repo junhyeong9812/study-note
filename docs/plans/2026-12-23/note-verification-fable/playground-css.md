@@ -2364,6 +2364,19 @@
 
 갈래별 수: 사실 9 · 질문정답 1 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 2 · 확인하지 못함 2.
 
+### 묶음 18 을 출처와 다시 대조하며 바로잡은 것(2026-12-31)
+
+위 표의 출처(CSS Scroll Snap 1 · CSS Overscroll Behavior 1 · MDN 호환 자료 · Chromium 코드)를 새로 받아 맞춰 봤고, 잰 값을 Chrome 159 와 Firefox 162 에서 새로 쟀다. 인용한 대목은 모두 있었고 다시 잰 값도 같았다. 뷰포트의 값을 루트 요소에서 읽는 것은 WebKit 코드도 같다(`LocalFrameView.cpp` 의 `verticalOverscrollBehavior()` 가 `documentElement()` 의 값을 돌려준다). 아래는 문장이 넓거나 앞뒤가 어긋나 고친 것이다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `visual/16-overscroll-behavior-x/2-summary.md`:129 | 사실 | 스크롤 컨테이너는 "`overflow` 가 `visible` 이 아닌 상자" → `visible` 도 `clip` 도 아닌 상자 | 잰 값(Chrome 159 — `overflow-x: clip` · `contain` 상자 위의 가로 휠 200px 에 바깥 상자 200px. 세로도 `overflow: clip` 이면 페이지 200px, `overflow: hidden` 이면 0px) | 고침 |
+| `visual/16-overscroll-behavior-x/2-summary.md`:183, `visual/17-overscroll-behavior-y/2-summary.md`:191 | 사실 | "`overflow-x`(`overflow-y`)가 없으면 스크롤 컨테이너가 아니다" → `overflow` 를 어느 방향으로도 주지 않으면 | 잰 값(두 브라우저 — `overflow-x: auto` 만 준 상자의 `overflow-y` 계산값이 `auto`. Chrome 159 — 그 상자에 `overscroll-behavior-y: contain` 을 걸면 세로 휠 200px 에 페이지 0px) | 고침 |
+| `visual/17-overscroll-behavior-y/3-answer.md`:35 ~ 36 | 질문정답 | 정답 3 의 본문이 제목 「생기지 않는다」를 "여기까지다"로 감싸면서 바로 아래에서는 "처음부터 끝 너머의 스크롤"이라 적어 어긋남 → 제목이 그대로 맞는 것은 예전 판과 Safari 이고, 명세로는 끝 너머의 스크롤로 친다고 밝힘. 제목은 그대로 두었다(위 제안이 남는다) | "the element is always considered to be at the scroll boundary" · 호환 자료의 판 | 고침 |
+| `visual/17-overscroll-behavior-y/2-summary.md`:226 | 이해 | "애니메이션 가능하지 않은 속성이다" 가 남아 같은 글의 181줄("중간값이 없다")과 말이 다름 → "중간값이 없는 속성이다(명세의 분류는 `discrete`)" | "Animation type: discrete" | 고침 |
+
+질문의 글은 바뀐 곳이 없다.
+
 ### 묶음 18 의 합계와 다음 묶음에 알릴 것
 
 네 주제 2,149줄. 고침 — 사실 35 · 질문정답 1 · 낡음 6 · 이해 2 · 문장 0. 구조 제안 3. 확인하지 못함 7(터치 · 제스처 · 튕김 · 휴대폰을 재지 못한 것 넷 · Firefox 의 체이닝 둘 · Chrome 의 `end` 정렬 자리 하나). 질문의 글은 고치지 않았다.
