@@ -285,3 +285,70 @@
 고친 것: ① 거둬들이기 세 가지를 모두 "새로 받지 못하게 하기"로 묶은 것 — npm 의 `deprecate` 는 경고만 하고 `retract` 된 버전도 받을 수 있다(핵심 문장 · 장애 4 · 정답 10 · 단계 학습도) ② npm 에서 72시간 뒤에도 조건을 채우면 내릴 수 있다는 것이 빠진 것 ③ 먼저 거둬들이면 빌드가 선다는 말을 후보에서 빼는 저장소로 좁힘 ④ 문자열 정렬이 옛 판을 "고른다"는 단정 — 글의 목록에서도 `2.0.0` 은 맞게 뽑힌다 ⑤ Conventional Commits 의 그 밖의 타입에 붙는 조건(호환을 깬다는 표시가 없을 때) ⑥ 달력 버전이 지원의 끝을 말한다는 것의 조건 ⑦ 소스에서 다시 빌드한 브랜치의 예로 맞지 않는 `NoSuchMethodError` ⑧ 글의 차례와 어긋난 실험 번호(1 · 2) ⑨ 질문 7 에 초안을 만드는 규칙이 없어 혼자 풀리지 않던 것 ⑩ "큰 프로젝트"의 범위 · `versionsort.suffix` 의 결과 · 이름표가 빠른 까닭의 말투. Twelve-Factor V 의 릴리스 정의는 `software-design/48` 의 1절에도 있어 가리키는 링크를 더했다.
 
 남은 약한 곳: 저장소 넷(컨테이너 · npm · Cargo · Go)의 동작은 문서에만 기대고, 승격과 되돌리기의 실험은 모형이다. 이름 고르기(SemVer · CalVer · 빌드 식별자)와 적용 1절의 차례는 출처가 아니라 글의 정리다.
+
+## 26-platform-engineering-and-golden-paths — 플랫폼 엔지니어링과 표준 경로
+
+### 범위
+
+- 요청표의 줄과 셀프서비스: 분야별 운영 팀 · 백로그 결합(Bottcher) · 다른 팀을 기다린 작업이 10 ~ 12배 느렸다는 조사 · Team Topologies 의 세 상호작용 방식.
+- 플랫폼의 정의와 두께: 전부 중앙 · 전부 팀 · 플랫폼의 견줌, 자율의 "끌림", CNCF 백서와 Bottcher · Team Topologies 의 정의, 플랫폼 팀이 하지 않는 일, 가장 얇은 쓸 만한 플랫폼(위키 한 쪽), 이름만 바꾼 플랫폼.
+- 표준 경로: Spotify 의 정의(의견이 들어 있고 지원받는 길)와 유래(소문 주도 개발), 벗어날 수 있음과 그 비용(포장도로), 길 하나의 내용물, SRE 책 32장의 프레임워크, "선택할 수 있고 조립할 수 있다"와 "황금 우리".
+- 길을 주는 두 꼴: 복사하는 템플릿(Backstage 소프트웨어 템플릿)과 참조하는 기본값(프레임워크), 소프트웨어 카탈로그, 황금 상태(검사 목록).
+- 플랫폼을 제품으로: 성질과 플랫폼 팀의 일(CNCF 백서), 의무로 채택시키기의 결과, 독점과 경쟁(Bottcher), 성숙도 모델의 채택 네 단계, 처음 만들 것, DORA 의 함정 다섯.
+- 재는 것: 네 갈래(만족 · 효율 · 전달 · 채택), DORA 2024 요약의 맞바꿈(안정성 · 처리량), J 곡선, 2025년의 채택 수치.
+- 장애 다섯: 요청표를 처리하는 팀이 됨 · 만들었는데 쓰지 않음 · 표준을 바꿨는데 따라오지 않음 · 기본값의 새 판이 한꺼번에 깸 · 길이 하나뿐이라 몰래 나감.
+- 파일: 정리 글(377줄) · 질문 10 · 정답 10 · 단계 학습(절 8 · 새 질문 1 · 통합 2) · `metadata.md`.
+- 읽는 자리: 16(운영 표준) 뒤. 폴더 번호는 26 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 17절 표의 25 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- "검사보다 기본값"의 그림과 골든 패스의 한 줄 정의, 로그 스키마 · 지표 규칙 같은 표준의 내용은 `engineering-practice/16` 의 4절과 적용 — 다시 쓰지 않고 가리켰다. 이 글은 그 기본값을 누가 어떤 꼴로 주는가를 썼다. 16 은 "골든 패스"로, 이 글은 "표준 경로"로 적고 첫 자리에서 둘이 같은 말임을 밝혔다.
+- 인지 부하의 정의는 `software-design/01`, 좁은 인터페이스와 깊은 속은 `software-design/03` — 가리켰다.
+- Team Topologies 의 네 팀 유형과 콘웨이의 법칙은 `engineering/agile-and-squad` 가 한 줄로 소개한다 — 팀 유형을 다시 풀지 않고 플랫폼 팀의 정의와 상호작용 방식 셋만 썼다. 그 글의 "스트림 정렬 팀"이라는 옮김을 따랐다.
+- 데이터 쪽의 셀프서비스 플랫폼은 `data-engineering/15` 의 원칙 셋째와 장애 4 — 가리켰다.
+- 이용률과 기다리는 시간의 관계(M/M/1)는 `math/10` · `reliability/21` — 공식을 쓰지 않고 실험으로만 보이고 가리켰다.
+- 파이프라인은 `06`, 코드형 인프라는 `22`, 네 지표는 `09`, 만들지 사 올지는 `13`, 내는 쪽의 버전 규칙은 `25`, 출시 검토(PRR)는 `reliability/44`, 일부에 먼저 내기는 `reliability/23`, 설정의 층은 `software-design/48` — 가리켰다.
+- 낱말 검색(플랫폼 엔지니어링 · golden path · paved road · 내부 개발자 플랫폼 · Team Topologies · Backstage · 플랫폼 팀 · 인지 부하 · 표준 경로 · thinnest viable): `cs/` 에서 걸린 글은 위의 것들이고, 플랫폼을 제품으로 보기 · 복사와 참조 · 카탈로그 · 채택 단계를 다룬 글은 없었다. `languages/` · `history/` 에서 걸린 것은 "웹 플랫폼" 같은 다른 뜻이었고 `playground/` 에는 이 범위의 글이 없었다.
+
+### 연 출처(원문을 받아 확인한 것 — 모두 2026-12-31)
+
+- CNCF TAG App Delivery "CNCF Platforms White Paper"(PDF 이름으로 본 판은 v1.0) — Why platforms · What is a platform · Platform maturity · Attributes of platforms(일곱) · Attributes of platform teams · Challenges · Enabling platform teams · How to measure · Capabilities. <https://tag-app-delivery.cncf.io/whitepapers/platforms/>
+- CNCF TAG App Delivery "Platform Engineering Maturity Model" — What is platform engineering · How to use this model · 표 · Adoption 의 네 단계. 나머지 네 측면(Investment · Interfaces · Operations · Measurement)은 표와 일부 단계만 읽고 글에 쓰지 않았다. <https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/>
+- Evan Bottcher "What I Talk About When I Talk About Platforms"(martinfowler.com, 2018-03-05) — 전문. <https://martinfowler.com/articles/talk-about-platforms.html>
+- Gary Niemen "How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem"(Spotify Engineering, 2020-08-17) — 전문. <https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem>
+- Team Topologies "Key Concepts"(네 팀 유형 · 세 상호작용 방식의 한 줄 정의) · "What is a Thinnest Viable Platform (TVP)?"(저자들의 대담을 옮긴 글 — 위키 한 쪽). <https://teamtopologies.com/key-concepts>
+- 『Site Reliability Engineering』 32장 "The Evolving SRE Engagement Model" — "Evolving Services Development: Frameworks and SRE Platform" 절(Lessons Learned · Toward a Structural Solution · New Service and Management Benefits). <https://sre.google/sre-book/evolving-sre-engagement-model/>
+- DORA "Capabilities: Platform engineering"(마지막 고침 2026-01-12) — 전문. 2024 · 2025 보고서의 소개 쪽(2024 쪽의 핵심 결과 요약만 썼다). <https://dora.dev/capabilities/platform-engineering/>
+- Google Cloud 블로그 "Light the way ahead: Platform Engineering, Golden Paths, and the power of self-service"(2023-09-12) — What is a Golden Path · Golden Path Principles. <https://cloud.google.com/blog/products/application-development/golden-paths-for-engineering-execution-consistency>
+- Backstage 문서 — "Software Templates" 소개 · "Writing Templates"(머리 부분) · "Software Catalog" 소개 · "Descriptor Format"(Kind: Component 의 필수 칸). 받은 날의 최신 릴리스는 `v1.58.0`(2026-12-15 — GitHub API 로 확인). <https://backstage.io/docs/features/software-templates/>
+- Thoughtworks Technology Radar "Platform engineering product teams" — 2017-03 ~ 2021-04 의 다섯 글. <https://www.thoughtworks.com/radar/techniques/platform-engineering-product-teams>
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다(Node.js 18.19.1) — 실험 1: 요청표의 줄 모형. 씨앗을 고정한 난수로 요청 20만 건씩, 제품 팀 2 ~ 9 와 담당자 1 ~ 3명 · 제품 팀 18 과 담당자 2명. 두 번 돌려 출력이 같았고, 씨앗을 셋 더 바꿔 제품 팀 9 줄의 평균이 2.4 ~ 2.7일인 것을 봤다. 요청의 빈도와 처리 시간은 모형에 넣은 가정이다.
+- 돌렸다(Node.js 18.19.1) — 실험 2: 임시 폴더에 기본값 파일과 서비스 여섯의 설정 · 카탈로그 파일을 만들고 "길 위에 있는가" 검사를 세 번 돌린 모형. 두 번 돌려 출력이 같았다.
+- 돌리지 않았다 — Backstage(템플릿 실행 · 카탈로그 등록). 문서의 설명을 옮겼다. 적용 2절의 YAML 은 꼴의 예시이고 주석(annotation) 두 줄은 이 글이 지은 이름이다.
+- 단계 학습의 바꾼 질문 답 셋(제품 팀 5 의 바쁜 비율 0.50 · 팀 27 과 담당자 3명의 0.90 · 기본값 `1.2.0` 뒤의 타임아웃)은 실험의 규칙에서 손으로 따졌다.
+- 실험의 날짜는 이 작업의 기준일(2026-12-31)로 적었다. 돌린 PC 의 시계는 그 이튿날이었다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/engineering-practice/16-operational-standards/2-summary.md` 4절 "표준을 어떻게 지키게 하나 — 검사보다 기본값"의 골든 패스 풀이 줄 끝 — 한 줄: 그 기본값을 누가 어떤 꼴로 주고 어떻게 재는가는 `[26-platform-engineering-and-golden-paths](../26-platform-engineering-and-golden-paths/2-summary.md)`. "관련 주제·근거"의 후속에도.
+- `cs/engineering/agile-and-squad/2-summary.md` 의 Team Topologies 를 소개하는 줄 끝 — 플랫폼 팀이 무엇을 내고 어떻게 채택되는가는 26.
+- `cs/engineering-practice/13-build-vs-buy-and-adoption/2-summary.md` "관련 주제·근거" — 내부 플랫폼의 능력을 만들지 사 올지.
+- `cs/engineering-practice/09-dora-metrics/2-summary.md` "관련 주제·근거" — 플랫폼의 성과를 재는 데 네 지표를 쓰는 자리.
+- `cs/engineering-practice/22-infrastructure-as-code-and-gitops/2-summary.md` "관련 주제·근거" — 인프라 선언을 표준 경로의 템플릿으로 주기.
+- `cs/data-engineering/15-data-mesh-and-data-products/2-summary.md` 셋째 원칙(셀프서비스 플랫폼) 줄 끝 — 플랫폼을 제품으로 보기와 얇게 시작하기.
+- `cs/software-design/01-complexity/2-summary.md` 인지 부하 풀이 줄 근처 — 팀 단위의 인지 부하와 플랫폼.
+
+### 확인하지 못한 것
+
+- 분석 문서가 "검색 요약으로만 확인"이라고 적은 DORA 2025 의 수치(조직의 90% 채택)는 DORA 의 역량 글(dora.dev)에서 글자로 확인했다 — 90% 와 함께 전담 팀 76% 도 그 글의 수치다. **보고서 PDF 의 본문은 열지 않았다.** 표본과 물음의 글귀는 모른다. 2024년 보고서도 소개 쪽의 요약만 봤다(안정성 · 처리량이 얼마나 내려가는지의 수치는 쓰지 않았다).
+- Netflix 기술 블로그의 "Full Cycle Developers at Netflix"는 요청이 403 으로 막혀 받지 못했다. "포장도로"의 설명은 Bottcher 의 글이 옮긴 한 문장에 기댄다.
+- 『Team Topologies』 책은 열지 못했다. 팀 유형과 상호작용 방식은 웹 사이트의 한 줄 정의만 썼다. "플랫폼 팀과 쓰는 팀 사이의 기본 방식이 X-as-a-Service 다"는 책의 주장으로 알려져 있으나 확인하지 못해 "셀프서비스로 쓰는 것은 둘째에 해당한다"로만 적었다.
+- Bottcher 의 글이 옮긴 "10 ~ 12배"는 그 글의 동료들이 한 조사라고만 적혀 있고 조사 자체는 공개된 것을 찾지 않았다.
+- Backstage 의 템플릿이 만든 뒤의 저장소를 따라 고치지 않는다는 것은 문서에서 "그런 설명을 찾지 못했다"이다(읽은 범위는 소개 글과 "Writing Templates" — 정리 글 4절에 `[?]`). 저장소마다 PR 을 자동으로 여는 도구도 확인하지 않았다(장애 3 에 `[?]`).
+- CNCF 백서와 성숙도 모델은 판 번호가 쪽에 글자로 적혀 있지 않다. v1.0 은 백서의 PDF 파일 이름에서 읽었다. 성숙도 모델의 판은 적지 않았다.
+- "복사와 참조"라는 가름과 적용 1절의 차례 · 적용 3절의 물음 표는 출처의 낱말이 아니라 이 글의 정리다(SRE 책 32장의 "개선을 자동으로 얻는다"와 Spotify 의 "자동으로 올려 줄 수 있다"에 기댄다).
+- 실험은 둘 다 모형이다. 실제 조직의 요청 흐름이나 실제 도구의 동작을 잰 것이 아니다.
+- roadmap.sh 와 분석 문서의 근거는 다시 열지 않았다.
