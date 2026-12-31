@@ -124,7 +124,7 @@ def test_product_list(auth_client, products):
                          │            │
           auth_client(client, user)   products(db)
                   │          │              │
-          pytest 내장   user(db) → UserFactory()   ProductFactory.create_batch(5)
+       pytest-django   user(db) → UserFactory()   ProductFactory.create_batch(5)
                   ▼
      client.login(username=user.username, password='testpass')
 ```
@@ -215,20 +215,20 @@ m.send.assert_called_once_with('a@b.c')
 
 원본의 `test_product_create` 는 성공 생성에 `201` 을 기대한다.
 그런데 `test_product_price_validation` 의 parametrize 표는 유효한 가격(`1000` · `999999`)의 생성 요청에 `200` 을 기대한다.
-같은 엔드포인트 · 같은 POST 이므로 둘 중 하나는 실패한다(원본에 근거 없음 — 추론).
+같은 엔드포인트 · 같은 POST 이므로 둘 중 하나는 실패한다(원본에는 없는 이야기다). 생성에 `201` 을 돌려주는 API 를 만들어 원본 테스트를 그대로 돌리면 parametrize 의 유효 가격 두 행이 `assert 201 == 200` 으로 실패한다(Django 6.1.4 · Django REST framework 3.18.3 · pytest-django 4.14.0 으로 돌려 확인했다).
 경계값 표를 만들 때는 「성공」 행의 기대값이 다른 테스트와 맞는지 확인한다.
 
 ### 2. 로그인 안 한 요청이 `401` 이라는 가정
 
 원본의 `test_unauthenticated_access` 는 로그아웃 뒤 조회에 `401` 을 기대한다.
 원본의 주장 → 로그아웃 뒤 응답이 `401` 이다.
-왜 의심스러운가 → 어떤 상태 코드가 나올지는 프로젝트의 인증 설정이 정하며, 세션 인증에서는 `403` 이 나올 수 있다 (확인 필요).
+왜 의심스러운가 → 어떤 상태 코드가 나올지는 프로젝트의 인증 설정이 정한다. 응답의 `results` 키로 보아 이 API 는 Django REST framework 로 만든 것인데, 그 문서는 뷰에 건 **첫 번째** 인증 클래스가 `401` 과 `403` 가운데 무엇을 낼지 정하고, 세션 인증은 인증되지 않은 요청에 `403` 을 낸다고 적는다. 기본 설정(세션 인증이 첫 번째)에 「로그인한 사용자만」 권한을 걸고 원본 테스트를 돌리면 `AssertionError: 403 != 401` 로 실패한다(Django REST framework 3.18.3 으로 돌려 확인했다).
 
 ### 3. `spec` 이 시그니처까지 잡아 준다는 주석
 
 원본 주석은 `spec=PaymentService` 가 「오타/시그니처 변경 감지」를 한다고 적는다.
 원본의 주장 → 시그니처 변경도 잡는다.
-왜 의심스러운가 → `spec` 은 **속성 이름**이 있는지만 따지고, `charge` 를 인자 개수가 틀리게 불러도 막지 않는 것으로 알려져 있다 — 인자까지 따지려면 `create_autospec` 류를 쓴다 (확인 필요).
+실제는 → `spec` 은 **속성 이름**이 있는지만 따지고, `charge` 를 인자 개수가 틀리게 불러도 막지 않는다 — `MagicMock(spec=PaymentService).charge(1, 2, 3)` 은 오류 없이 돌아온다. 인자까지 따지려면 `create_autospec(PaymentService, instance=True)` 를 쓴다 — 같은 호출이 `TypeError: too many positional arguments` 로 멈춘다(Python 3.12.3 으로 돌려 확인했다).
 오타(`chrage`)는 `AttributeError` 로 잡힌다.
 
 ### 4. 바깥 서비스를 Mock 하지 않음
@@ -241,13 +241,13 @@ m.send.assert_called_once_with('a@b.c')
 
 원본 주석은 테스트 간 격리가 「트랜잭션 격리 수준 레벨에서 보장」된다고 적는다.
 원본의 주장 → 격리 수준이 테스트를 격리한다.
-왜 의심스러운가 → 테스트 사이 격리는 「각 테스트를 트랜잭션으로 감싸고 끝에 ROLLBACK 한다」는 데서 온다 — 격리 수준은 동시에 도는 트랜잭션끼리의 문제다 (원본에 근거 없음 — 추론).
-또 rollback 은 DB 만 되돌린다 — 파일 · 캐시처럼 DB 밖에 남긴 흔적은 남는다 (원본에 근거 없음 — 추론).
+실제는 → 테스트 사이 격리는 「각 테스트를 트랜잭션으로 감싸고 끝에 ROLLBACK 한다」는 데서 온다 — Django 문서는 `TestCase` 가 테스트를 `atomic()` 블록 두 겹(클래스 전체에 하나, 테스트마다 하나)으로 감싼다고 적는다. 격리 수준은 동시에 도는 트랜잭션끼리 서로의 변경을 어디까지 보느냐의 문제라 이것과 다른 이야기다.
+또 rollback 은 DB 만 되돌린다 — 파일 · 캐시처럼 DB 밖에 남긴 흔적은 남는다(원본에는 없는 이야기다 — 트랜잭션이 DB 안의 변경만 묶는다는 데서 나온다).
 
 ### 6. Faker 값은 매번 다르다
 
 `ProductFactory` 의 `stock` 은 `0`~`100` 무작위다.
-재고에 따라 `is_available` 이 바뀌는 모델이면, 같은 테스트가 어떤 날은 통과하고 어떤 날은 실패할 수 있다(원본에 근거 없음 — 추론).
+재고에 따라 `is_available` 이 바뀌는 모델이면, 같은 테스트가 어떤 날은 통과하고 어떤 날은 실패할 수 있다(원본에는 없는 이야기다 — 값 101가지 가운데 하나가 `0` 이라는 데서 나온다).
 결과에 영향을 주는 필드는 `ProductFactory(stock=10)` 처럼 테스트에서 직접 정한다.
 
 ### 7. 쓰지 않는 import
@@ -259,9 +259,9 @@ m.send.assert_called_once_with('a@b.c')
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| `TestCase` 는 테스트마다 트랜잭션을 열고 ROLLBACK 한다 | Django 프레임워크(파이썬 언어가 아니다). 트랜잭션을 지원하는 DB 가 전제다 (확인 필요) |
+| `TestCase` 는 테스트마다 트랜잭션을 열고 ROLLBACK 한다 | Django 프레임워크(파이썬 언어가 아니다). 트랜잭션을 지원하는 DB 가 전제다 — Django 문서는 rollback 을 지원하지 않는 DB(예: MyISAM 엔진의 MySQL)에서는 `TestCase` 가 테스트 끝에 테스트 DB 의 데이터를 모두 지우는 방식으로 되돌린다고 적는다 |
 | `Client` 요청은 실제 네트워크를 거치지 않는다 | Django 테스트 도구의 설계 |
-| 로그아웃 뒤 응답이 `401` 이다 | 프로젝트의 인증 설정 (확인 필요) |
+| 로그아웃 뒤 응답이 `401` 이다 | 프로젝트의 인증 설정이다. Django REST framework 는 첫 번째 인증 클래스로 정하고, 세션 인증이면 `403` 이다(「어디서 틀리나 2」) |
 | fixture 를 인자 이름으로 주입한다 · parametrize 가 행마다 반복한다 | pytest(와 pytest-django) 라이브러리 |
 | `Sequence` · `LazyAttribute` · `SubFactory` 의 동작 | `factory_boy` 라이브러리 |
 | `spec` 이 없는 속성 접근을 막는다 · `call_args` 가 `call(50000, 'tok_test')` 꼴로 찍힌다 | 표준 라이브러리 `unittest.mock` 의 동작 · `repr` 형식 |
@@ -321,12 +321,15 @@ m.send.assert_called_once_with('a@b.c')
 
 ## 더 들어가면
 
-- 원본 fixture 의 `db` 인자는 pytest-django 가 주는 fixture 로, 이것을 요구한 테스트만 DB 를 쓸 수 있게 한다 (확인 필요).
-- `client` 도 pytest-django 가 주는 fixture 로 `django.test.Client` 객체를 넘긴다 (확인 필요).
-- `--reuse-db` 는 테스트 DB 를 실행 사이에 지우지 않고 다시 써서 시작을 빠르게 한다 (확인 필요).
-- `-x` 는 첫 실패에서 멈추고, `-v` 는 테스트 이름을 하나씩 자세히 보여 준다 (확인 필요).
-- 테스트 안에서 커밋 후 동작(`on_commit` 등)이나 실제 트랜잭션 경계를 검사하려면 rollback 방식이 아닌 `TransactionTestCase` 를 쓴다 (확인 필요).
-- Django `Client` 는 `content_type='application/json'` 일 때 사전 `data` 를 JSON 으로 바꿔 보낸다 — 그래서 pytest 절처럼 `json.dumps` 없이도 된다 (확인 필요).
-- 클래스 수준에서 한 번만 데이터를 만들고 테스트마다 공유하려면 `setUpTestData` 를 쓴다 (확인 필요).
-- `unittest.mock.patch` 는 모듈 안의 이름을 테스트 동안만 Mock 으로 바꿔치기한다 — 의존성 주입을 할 수 없는 코드에서 쓴다 (확인 필요).
-- `factory_boy` 에서 `Factory.build()` 는 DB 에 저장하지 않은 객체를 만든다 (확인 필요).
+아래는 각 도구의 문서로 확인했고, `--reuse-db` · `setUpTestData` · `patch` 를 뺀 나머지는 돌려도 보았다(Django 6.1.4 · pytest 9.2.0 · pytest-django 4.14.0 · factory_boy 3.3.3).
+
+- 원본 fixture 의 `db` 인자는 pytest-django 가 주는 fixture 로, 이것을 요구한 fixture · 테스트가 DB 를 쓸 수 있게 한다. 없이 DB 를 건드리면 `RuntimeError: Database access not allowed, use the "django_db" mark, or the "db" or "transactional_db" fixtures to enable it.` 로 멈춘다. 문서는 `db` 를 DB 를 쓰는 fixture 에 쓰고, 테스트 함수에는 보통 `@pytest.mark.django_db` 표시를 쓰라고 한다.
+- `client` 도 pytest-django 가 주는 fixture 로 `django.test.Client` 객체를 넘긴다.
+- `--reuse-db` 는 테스트 DB 를 실행이 끝나도 지우지 않고 다음 실행에 다시 써서 시작을 빠르게 한다. 그 사이 바뀐 스키마는 따라오지 않으므로 모델을 고쳤으면 `--reuse-db --create-db` 로 다시 만든다.
+- `-x` 는 첫 실패에서 멈추고, `-v` 는 테스트 이름을 하나씩 자세히 보여 준다 — 생성에 `201` 을 돌려주는 API 에서 원본 명령으로 pytest 절을 돌리면 parametrize 의 첫 행에서 멈춰 `1 failed, 2 passed` 가 된다(「어디서 틀리나 1」).
+- `TestCase` 안에서는 바깥 트랜잭션이 커밋되지 않으므로 `transaction.on_commit` 에 건 함수가 불리지 않는다. 그 함수만 검사하려면 `TestCase.captureOnCommitCallbacks(execute=True)` 로 붙잡아 실행하고, 실제 트랜잭션 경계 자체를 검사하려면 rollback 방식이 아닌 `TransactionTestCase` 를 쓴다.
+- Django `Client` 는 `content_type='application/json'` 일 때 사전 · 리스트 · 튜플인 `data` 를 `json.dumps` 로 바꿔 보낸다 — 그래서 pytest 절처럼 `json.dumps` 없이도 된다.
+- 클래스 수준에서 한 번만 데이터를 만들고 테스트마다 공유하려면 `setUpTestData` 를 쓴다 — 클래스 전체를 감싼 트랜잭션 안에서 한 번 만들어 `setUp` 보다 빠르다.
+- `unittest.mock.patch` 는 모듈 안의 이름을 테스트 동안만 Mock 으로 바꿔치기한다 — 의존성 주입을 할 수 없는 코드에서 쓴다.
+- `factory_boy` 에서 `Factory.build()` 는 DB 에 저장하지 않은 객체를 만든다 — `UserFactory.build()` 로 만든 사용자는 `pk` 가 `None` 이다.
+- 원본의 `UserFactory` 는 `factory_boy` 의 다음 큰 버전에서 `auth_client` 의 로그인을 깨뜨릴 수 있다. `PostGenerationMethodCall('set_password', 'testpass')` 는 객체를 DB 에 저장한 **뒤에** `set_password` 를 부르므로, 바뀐 비밀번호가 DB 에 들어가려면 한 번 더 저장해야 한다. 3.3 은 `DjangoModelFactory` 가 그 두 번째 저장을 알아서 해 주지만, 3.3.0 변경 기록은 이 저장을 없앨 예정이라고 적었고 지금은 만들 때마다 `DeprecationWarning` 이 난다. 두 번째 저장을 끈 설정(`skip_postgeneration_save = True`)으로 돌려 보면 DB 의 사용자는 `testpass` 로 확인되지 않고 `client.login(...)` 이 `False` 를 돌려준다. 변경 기록은 객체를 고치는 생성 후 처리 안에서 직접 저장하라고 권한다.
