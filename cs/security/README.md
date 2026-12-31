@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §8에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 37 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 38 · 검수 완료 0
 
 > 원리 → 암호 기초 → 인증·인가 → 웹/앱 공격 → 공급망·운영. **TLS/PKI 본문은 network/29~32에만** 둔다(단일 출처) — 여기선 암호 부품과 신뢰 모델까지.
 > 뼈대: OSTEP 53~57(Security 파트), K&R 8장, OWASP Top 10 2021·2025, Aumasson 『Serious Cryptography』 [?], RFC.
@@ -66,6 +66,7 @@
 | 31 | `security-misconfiguration-and-hardening` | 보안 설정 오류와 하드닝 — 기본 계정·기본 비밀번호, 열린 관리 포트(듣는 주소), 디버그 엔드포인트(Actuator·pprof), 자세한 에러 노출, 보안 헤더(HSTS·frame-ancestors·nosniff), 하드닝 베이스라인과 자동 점검(읽는 자리: 25 앞) | 권장 | 초안(Claude) | [31-security-misconfiguration-and-hardening](31-security-misconfiguration-and-hardening/) |
 | 32 | `container-and-sandbox-isolation` | 컨테이너는 보안 경계인가 — user namespace·rootless, capability 줄이기, no_new_privs, seccomp 프로필, 읽기 전용 루트, 샌드박스 런타임(gVisor·경량 VM), 이미지 검사, 탈출의 꼴(읽는 자리: 25 앞) | 권장 | 초안(Claude) | [32-container-and-sandbox-isolation](32-container-and-sandbox-isolation/) |
 | 37 | `security-incident-response-and-forensics` | 보안 사고 대응과 포렌식 — 침해를 알았을 때의 차례: 격리(끄지 않고 떼기와 그 맞바꿈), 증거 보존(휘발성 순서·해시·사본·관리 연속성), 키 회전(뚫린 곳에서 닿는 것 전부·끊고 없애고 바꾼다), 알림 의무(알게 된 때부터 세는 기한), 깨끗한 재료로 다시 짓기(읽는 자리: 28 뒤) | 권장 | 초안(Claude) | [37-security-incident-response-and-forensics](37-security-incident-response-and-forensics/) |
+| 38 | `secrets-delivery-and-rotation` | 비밀값의 전달과 회전 — 실행 환경에 넣는 세 길(환경 변수는 띄울 때 굳고 자식에게 번진다·파일은 권한이 걸리고 다시 읽힌다·비밀 저장소는 값 대신 신원을 건넨다), 끊김 없는 회전(새 값을 더하고·옮기고·옛 값을 뺀다, 겹침 구간과 마지막 사용), CI의 비밀값(포크·마스킹의 한계·OIDC), 유출 검사(커밋 전·푸시·이력, 꼴·이름·엔트로피)(읽는 자리: 09 뒤) | 권장 | 초안(Claude) | [38-secrets-delivery-and-rotation](38-secrets-delivery-and-rotation/) |
 
 ## 8.6 영역 마감
 

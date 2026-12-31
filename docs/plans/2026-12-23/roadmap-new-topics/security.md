@@ -518,3 +518,80 @@ metadata의 초안 날짜는 맡은 대로 2026-12-31로 적었다. 출처를 �
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 약 100개(절 번호 · 날짜 · 권고의 세기 · 인용 · 조문 · 실험 출력)를 NIST SP 800-61r3 · 800-61r2 · 800-86, RFC 3227, Building Secure and Reliable Systems 17장 · 18장, GDPR 33조 · 34조, EDPB Guidelines 9/2022, AWS · GitHub 문서, MITRE ATT&CK, man7.org를 새로 받아 대조했다. 실험 넷과 바꾼 질문의 확인을 다시 돌렸고, 접근 · 복사 시각만 다르고 출력이 같았다. 적용 2의 수집 명령 묶음도 권한 없는 사용자로 한 번 돌려 오류 없이 끝나는 것을 봤다. 고친 것 열: ① 3판의 "정식 증거 수집을 하지 않을 수도 있다"를 "하지는 않는다"로 적은 것. ② 복구에 몇 주나 몇 달이 걸린다는 말에 원문의 "흔히"를 더함. ③ T1098의 예에 계정을 새로 만드는 일을 넣은 것 — 이 기법은 이미 손에 넣은 계정을 고치는 것이다. ④ RFC 3227의 인용 글자("deadman switches"). ⑤ 격리를 미루는 일에서 2판의 더 센 말(샌드박스가 아닌 지켜보기는 쓰지 말 것 · 책임)이 빠졌던 것(정리 글 · 정답 2). ⑥ "두 문서가 서로 다른 말을 하는 것은 아니다"를 뺌 — 무게가 다르다. ⑦ 떼면 연결 목록을 잃을 수 있다는 4절의 말과 "떼고 나서 모은다"가 부딪치던 것 — 바로 끊을 때가 아니면 연결과 세션의 목록을 먼저 뜬다고 밝힘(3절의 표와 글 · 적용 1). ⑧ 회전 모형의 한계 — 공격자가 `orders-db`를 읽지 않게 두어 A와 B의 남은 접근이 적게 잡힌다. ⑨ GDPR 표의 기준일과, 기한을 96시간으로 바꾸자는 Digital Omnibus 제안이 아직 법이 아니라는 것. ⑩ 장애 4가 가리킨 "자동 삭제를 멈춘다"가 적용 1의 순서에 없던 것. 이 밖에 `open(2)`를 근거에 더했다. 남은 약한 곳: 장애 여섯은 실제 사고가 아니라 원리에서 끌어낸 상황이고, 회전의 차례는 모형 하나와 책의 문장이 근거이며, 72시간을 세는 세부 규칙과 클라우드의 세션 무효화는 확인하거나 돌리지 않았다.
+
+## 38-secrets-delivery-and-rotation — 비밀값의 전달과 회전 (2026-12-31)
+
+초안 2026-12-31 · `cs/security/38-secrets-delivery-and-rotation/` · 읽는 자리: 09 뒤(목록의 자리는 8.5 공급망·운영)
+
+### 범위
+
+- 비밀값이 지나는 자리와 자리마다 읽을 수 있는 쪽(표)
+- 전달의 세 길: 환경 변수(자식에게 번짐 · 프로세스 밖에서 읽힘 · 통째로 찍힘 · 띄울 때 굳음), 파일(쿠버네티스 Secret 볼륨과 그 경고 셋 · kubelet의 원자적 교체 · systemd 자격 증명 · Compose secrets), 비밀 저장소(받는 꼴 셋 · 첫 비밀값의 문제 · 동적 비밀값과 lease · 저장소가 기동 경로에 들어오는 맞바꿈)
+- 끊김 없는 회전: 더하고 → 옮기고 → 뺀다, 두 값을 겹치는 회전과 값 하나만 받는 곳의 회전(OWASP 2.4.1), AWS Secrets Manager의 걸음 넷 · 표시 셋 · 전략 둘, 옛 값의 마지막 사용
+- CI의 비밀값: GitHub Actions를 예로 — 포크의 풀 리퀘스트, `pull_request_target`, 남의 액션, 로그 마스킹의 한계, 환경과 승인, OIDC
+- 유출 검사: 커밋 전 · 푸시 때 · 이력 전체, 꼴 · 이름과 엔트로피 · 빼는 목록, 놓치는 쪽과 잘못 잡는 쪽
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 비밀값을 코드 밖에 두는 원칙, git 이력에 남는 키(실험), 유출 대응 순서 다섯 줄, 회전 절차가 없을 때의 장애 — `cs/security/09-randomness-and-key-management`의 6절 · 적용 3 · 적용 4 · 장애 1 · 2. 다시 쓰지 않고 들머리 · 1절의 표 · 7절 끝 · 적용 1에서 가리켰다. 이 글은 그 뒤의 "어떤 길로 건네나 · 어떻게 끊김 없이 바꾸나"만 썼다.
+- 이미지 레이어에 남는 비밀값과 `docker inspect`로 보이는 환경 변수(실험 B), 12-factor의 설정 분리 — `cs/software-design/48-configuration-and-12factor`의 2절 · 4절. 1절의 표와 2절에서 가리켰다. 12-factor는 환경 변수를 고르는 까닭 한 문단만 옮겼다.
+- 환경이 `execve`로 넘어가는 사본이라는 것, `/proc/<pid>/environ`이 처음 환경이라는 것(실험) — `cs/os/41-shell-pipes-and-process-environment`. 정의는 다시 하지 않고 2절에서 가리켰다. 이 글의 실험 1은 같은 성질을 "회전된 값을 누가 보는가"로 다시 쟀다(겹치는 것은 `/proc/self/environ` 한 줄).
+- 침해 뒤의 회전 범위(닿는 것 전부)와 차례(끊고 → 없애고 → 바꾼다) — `cs/security/37-security-incident-response-and-forensics`의 5절. 적용 3의 런북에서 "침해가 의심될 때는 기다림이 없다" 한 줄로 가리켰다.
+- 워크로드 신원(서비스 계정 토큰 · 워크로드 연합 · SPIFFE) — `cs/security/36-federation-sso-and-workload-identity`. 4절의 "첫 비밀값의 문제"와 6절의 OIDC에서 가리키기만 했다.
+- 서명 키의 겹치는 회전(JWKS) · refresh 토큰 회전 — `13-jwks-and-key-rotation` · `17-refresh-token-rotation-and-revocation`. 5절에서 같은 구조라고 한 줄.
+- 액션의 SHA 고정 · 의존성 — `25-supply-chain-security`. 시크릿 스캔이 자동 검사의 한 칸이라는 것 — `engineering-practice/15-security-standards`. 파이프라인의 단계 — `engineering-practice/06-ci-cd-pipelines`(비밀값은 다루지 않는다).
+- 원자적 이름 바꾸기와 크래시 일관성 — `os/21` · `os/23`. 실험 2는 읽는 쪽이 보는 중간 상태만 쟀다.
+- `languages/` · `playground/`에서 secret · 시크릿 · 비밀값 · gitleaks로 찾은 결과: `playground/python/python-security/04-secrets-module`은 파이썬의 `secrets` 모듈(난수)이고, `playground/python/python-patterns/11-config-management`는 설정 객체의 꼴이다. 전달 · 회전 · CI · 유출 검사를 다룬 글은 없었다.
+
+### 연 출처(2027-01-01에 받음 — 한국 시각 02시쯤)
+
+- The Twelve-Factor App III. Config(공식 저장소의 `content/en/config.md`)
+- systemd 저장소의 `docs/CREDENTIALS.md`(환경 변수의 문제 · 특징 1 ~ 9 · 유닛 설정 다섯 · `$CREDENTIALS_DIRECTORY`)
+- Kubernetes 웹사이트 저장소의 `concepts/configuration/secret.md` · `concepts/security/secrets-good-practices.md` · `tasks/inject-data-application/distribute-credentials-secure.md` · `concepts/configuration/configmap.md`(마지막 것은 글에 쓰지 않았다)
+- Kubernetes 소스 `pkg/volume/util/atomic_writer.go`(`master` — `Write`의 주석과 상수 `..data` · `..data_tmp`)
+- Docker 문서 저장소의 `compose/how-tos/use-secrets.md`
+- man7.org — `proc_pid_environ(5)`(man-pages 6.20) · `rename(2)`
+- OWASP Cheat Sheet Series 저장소의 `Secrets_Management_Cheat_Sheet.md` · `CI_CD_Security_Cheat_Sheet.md`
+- AWS Secrets Manager User Guide — "Lambda rotation functions" · "Lambda function rotation strategies" · "What's in a Secrets Manager secret?"(HTML)
+- HashiCorp 문서 저장소의 Vault v2.x `secrets/databases/index.mdx` · `concepts/lease.mdx`(v1.21.x의 같은 글도 받아 인용한 대목이 같은 것을 봤다)
+- GitHub 문서 저장소 — Actions의 `concepts/security/secrets.md` · `reference/security/secrets.md` · `reference/security/secure-use.md` · `concepts/security/openid-connect.md` · `reference/workflows-and-actions/events-that-trigger-workflows.md` · `workflow-commands.md` · 재사용 조각 `forked-secrets.md` · `pull_request_forked_repos_link.md`, code-security의 `concepts/secret-security/push-protection.md` · `secret-scanning.md`
+- gitleaks 저장소의 README(`master`)와 `v8.30.1` 태그의 `config/gitleaks.toml`(규칙 222개 · `aws-access-token` · `generic-api-key`의 정규식 · 엔트로피 · 허용 목록 · stopwords), 릴리스 `v8.30.1`의 리눅스 실행 파일
+- PostgreSQL 소스 `src/backend/libpq/auth.c`(장애 1의 오류 글 `password authentication failed for user`)
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · ext4 · JDK 21.0.5 temurin · bash 5.2.21 · git 2.43.0 · gitleaks 8.30.1, 권한 없는 사용자, 2027-01-01(한국 시각 02시 ~ 03시).
+
+- 돌림(Java + 셸): 같은 값을 환경 변수와 `0400` 파일로 건넨 프로세스가, 바깥에서 값을 바꾼 뒤 각각 무엇을 보는가. 자식 · 손자의 환경에 번지는가.
+- 돌림(Java): 16KB 파일을 2,000번 바꾸는 동안 읽는 쪽이 보는 것 — 제자리 덮어쓰기와 `ATOMIC_MOVE`. 다섯 번 돌려 범위로 적었다.
+- 돌림(Java): 회전 모형 아홉 가지(인스턴스 넷 · 5틱마다 다시 읽기 · 60틱). 모형이고 실제 DB가 아니다 — 글에 그렇게 적었다.
+- 돌림(gitleaks): 일회용 저장소의 작업 폴더 검사와 이력 검사, 디코딩 끔, 허용 표시 무시, baseline. 값은 고정한 글의 SHA-256에서 뽑은 가짜이고 출력은 `--redact`로 마스킹했다.
+- 돌림(적용 2의 `ReloadingSecret`): 회전 뒤 첫 요청이 두 번째 시도에서 성공하고, 파일이 그대로인 실패는 한 번만 시도한다.
+- 돌림(풀이와 바꾼 질문의 확인): `backup`의 한 글자를 바꾼 값과 이름을 `build.key`로 바꾼 값은 스캐너가 찾는다(④가 stopwords에, ⑤가 키워드에 걸린 것의 확인). 겹침 3틱(23틱에 옛 값을 뺌)은 실패 0. 한 번에 바꾸는 방법에서 한 번만 읽는 인스턴스는 40번 실패.
+- 돌리지 못함: 쿠버네티스의 Secret 볼륨과 갱신 지연 · `subPath` · systemd의 `LoadCredential=`(권한 필요) · Vault · AWS Secrets Manager의 회전 함수 · GitHub Actions의 워크플로(포크 · `pull_request_target` · 마스킹 · OIDC)와 푸시 보호 · 실제 DB의 비밀번호 회전과 연결 풀. 정리 글의 실험 목록에 "돌리지 않은 것"으로 적었고, 적용 4의 워크플로에도 "돌리지 않음"을 적었다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/security/09-randomness-and-key-management/2-summary.md` — 6절 끝이나 적용 3 "시크릿 주입" 아래에 `[38-secrets-delivery-and-rotation](../38-secrets-delivery-and-rotation/2-summary.md) — 어떤 길로 건네고 어떻게 끊김 없이 바꾸는가` 한 줄. 장애 2(회전 절차 부재)의 대처에서도 넘어올 수 있다.
+- `cs/software-design/48-configuration-and-12factor/2-summary.md` — 실험 B의 관찰 3("환경 변수도 만능은 아니다") 아래나 `## 관련 주제·근거`에 한 줄(환경 변수 · 파일 · 비밀 저장소의 견줌은 security/38).
+- `cs/security/37-security-incident-response-and-forensics/2-summary.md` — 5절 끝이나 관련 주제에 한 줄(평소의 겹치는 회전은 38의 5절).
+- `cs/security/36-federation-sso-and-workload-identity/2-summary.md` — "키를 파일이나 환경 변수에 넣어 준다"를 적은 워크로드 신원 절 들머리나 관련 주제에 한 줄.
+- `cs/os/41-shell-pipes-and-process-environment/2-summary.md` — "환경은 숨겨지는 자리가 아니다" 줄 뒤나 관련 주제에 한 줄.
+- `cs/os/45-linux-service-management/2-summary.md` — 관련 주제에 한 줄(서비스에 비밀값을 건네는 `LoadCredential=`).
+- `cs/engineering-practice/06-ci-cd-pipelines/2-summary.md` · `cs/engineering-practice/15-security-standards/2-summary.md` — 관련 주제에 한 줄씩(파이프라인의 비밀값 · 시크릿 스캔이 찾는 것과 놓치는 것).
+- `cs/security/25-supply-chain-security/2-summary.md` — 관련 주제에 한 줄(침해된 액션이 닿는 비밀값).
+- `cs/security/13-jwks-and-key-rotation/2-summary.md` — 관련 주제에 한 줄(서명 키가 아닌 공유 비밀값의 겹치는 회전).
+- `cs/database/21-connection-pooling/2-summary.md` — 관련 주제에 한 줄(비밀번호 회전과 연결의 최대 수명).
+- `cs/security/29-security-symptom-index/2-summary.md` — 역색인에 "회전 뒤 일부 인스턴스만 인증 실패" · "CI 로그에 비밀값"을 이 글의 장애 1 · 4로 잇는 줄(표를 고치는 일이라 링크 한 줄보다 크다 — 그 영역의 검증 작업이 정한다).
+
+### 확인하지 못한 것
+
+- Docker 문서의 인용("can also be printed in logs …")은 저장소의 마크다운에서 옮겼다. 같은 쪽이 끼워 넣는 조각 `compose/secrets.md`는 열지 않았다.
+- gitleaks의 `--max-decode-depth` 기본값이 README(`master`)는 0, 8.30.1 실행 파일의 도움말은 5로 서로 다르다. 글에는 둘을 함께 적었고 어느 판에서 바뀌었는지는 확인하지 않았다.
+- GitHub 문서는 `main` 브랜치의 마크다운이라 Liquid 조건(`ifversion`)이 섞여 있다. `pull_request_target`이 도는 맥락은 GitHub.com 쪽 문장("default branch of the base repository")을 옮겼다. GHES 3.20 미만은 "base of the pull request"라고 적혀 있고 글에는 쓰지 않았다. 작업 흐름 잠금 파일(workflow lockfile)이 SHA 고정보다 앞선다는 새 문장도 조건부라 쓰지 않았다.
+- 쿠버네티스의 `subPath` 볼륨이 컨테이너 재시작 뒤 새 값을 받는지는 문서에서 찾지 못해 쓰지 않았다(바꾼 질문에서도 뺐다).
+- Vault의 "TTL 기본 1시간 · 최대 24시간"은 문서의 역할 설정 화면 설명에서 옮겼고 Vault를 돌려 보지 않았다.
+- AWS의 alternating users에서 "옛 계정의 겹침 구간이 다음 회전까지"는 문서의 "회전 뒤에 두 계정의 자격 증명이 모두 유효하다"와 회전 차례의 예에서 끌어낸 풀이다. 실험의 H · I와 질문 7은 그 풀이 위의 모형이다.
+- 장애 1의 MySQL 쪽 오류 글은 확인하지 못해 뺐다. PostgreSQL의 오류 글은 소스에서 봤고 실제 DB로 재현하지는 않았다.
+- "(해석)" 표시가 붙은 것: 환경 변수가 받아들일 만한 경우, 옛 값을 마지막 사용을 보고 뺀다는 것, 수명을 저장소의 복구 시간보다 넉넉히 잡는다는 것. 표시 없이 쓴 쪽의 정리인 것: 1절의 자리 표, 4절의 세 길 견줌 표, 5절의 그림, 7절의 "꼴 · 이름과 무작위성 · 빼는 목록" 세 갈래, 적용 3의 런북.
+- 장애 여섯은 실제 사고가 아니라 원리와 실험에서 끌어낸 상황이다. 16진수 값의 엔트로피 상한 4비트는 직접 계산이다.
