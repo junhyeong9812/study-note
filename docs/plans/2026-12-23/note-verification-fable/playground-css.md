@@ -2119,3 +2119,134 @@
 - 한 브라우저만 받는 속성(`initial-letter` — Firefox 는 받지 않는다)은 잰 값에 브라우저 이름을 하나만 적는다. `::first-letter` 에는 `transition` · `animation` 이 걸리지 않아, 그 의사 요소에만 쓰이는 속성의 전환은 시작되지 않는다(Chrome 159).
 - 호환 자료의 `is_animatable` 같은 낱칸은 낡았을 수 있다 — `tab-size` 는 Chrome `false` 로 적혀 있지만 Chrome 159 에서 중간값을 거쳤다.
 - 이 묶음 밖에서 본 것(고치지 않음): `visual/02-visual--text-shadow/2-summary.md`:195 · `3-answer.md`:54 의 "`spread-radius` 는 없다"는 Level 3 으로는 맞고, Level 4 초안은 `text-shadow` 에 spread 와 `inset` 을 더했다(두 브라우저는 받지 않는다) — 그 주제를 볼 때 한 줄 덧붙일 만하다.
+
+## 묶음 17 (units-values 04 · 18 · 26 · visual 02 · 04) — 기준 `769b248be`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 450 · sync 테스트 35 통과, 생성 문서 `--check` 통과.
+
+어떻게: 명세(CSSWG 편집자 초안 — Environment Variables 1(2026-11-03) · UI 4(2026-12-29) · Color 4(2026-12-26) · Text Decoration 3 · 4(2026-08-17) · Backgrounds 3 · Sizing 3(2026-12-29) · Box 4(2026-08-06) · Writing Modes 4 · Flexbox 1 · Transforms 1, W3C 의 CSS 2 「Visual formatting model details」 · 「Box model」, WHATWG 의 Quirks Mode · Compatibility 표준, WCAG 2.2)와 MDN 호환 자료, WebKit 의 안내 글 「Designing Websites for iPhone X」 <https://webkit.org/blog/7929/designing-websites-for-iphone-x/>, WebKit 저장소의 `Source/WebKit/UIProcess/API/ios/WKWebViewIOS.mm` 을 받아 대조했다. 받아 둔 원문은 저장소에 싣지 않았다. 잰 값은 Chrome 159 와 Firefox 162 에서 쟀다(화면 없이 띄워 계산값 · `CSS.supports` · 상자의 크기 · 찍은 화면의 픽셀을 봤다 — 화면 배율 1 · 글꼴 DejaVu Sans). 재는 문서에는 `<!DOCTYPE html>` 을 넣었다 — 빼면 쿼크 모드가 되어 높이의 `%` 가 다르게 계산된다(04 의 표). 캐럿은 Chrome 만 화면 없이도 그려서 찍은 화면의 픽셀로 색을 봤고, Firefox 는 계산값만 봤다. Safari 와 노치가 있는 실제 기기는 재지 못했다. 대비는 WCAG 2.2 의 식을 작은 스크립트로 옮겨 계산했다. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 봤다.
+
+### units-values/04-percent
+
+본 것: `2-summary.md` 260줄 · `1-question.md` 137줄 · `3-answer.md` 204줄(601줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:253 | 사실 | 절대 위치 요소는 부모 높이가 `auto` 여도 `height: %` 가 "계산될 수 있다 (확인 필요)" → 계산된다 · 잰 값 | CSS 2 「10.5」 "If the height of the containing block is not specified explicitly (i.e., it depends on content height), and this element is not absolutely positioned, the value computes to 'auto'" · 잰 값(두 브라우저 — 내용 80px + 위아래 padding 10px 인 `position: relative` 부모 안의 절대 위치 자식 `height: 50%` 가 50px, 같은 자리의 보통 흐름 자식은 글자 한 줄 24px) | 고침 |
+| `2-summary.md`:254 | 사실 | 세로쓰기의 "(확인 필요)" → 명세의 글과 잰 값. 따르는 것이 포함 블록의 글 방향이라는 줄을 더함 | CSS Writing Modes 4 "percentages on the margin and padding properties, which are always calculated with respect to the containing block width in CSS2.1, are calculated with respect to the inline size of the containing block in CSS3" · 잰 값(두 브라우저 — `vertical-rl` · 400×200px 부모 안의 `padding-top: 10%` 는 20px, 가로쓰기 400px 부모 안에서 자식에만 세로쓰기를 주면 40px) | 고침 |
+| `2-summary.md`:255 | 사실 | `line-height` 의 `%` "(확인 필요)" → 명세와 잰 값. 계산된 길이가 상속된다는 것도 | CSS 2 `line-height` 의 표 "Percentages: refer to the font size of the element itself" · 잰 값(두 브라우저 — 20px 에 `150%` 는 30px, 글자 40px 인 자식의 줄 높이도 30px. `1.5` 면 자식은 60px) | 고침 |
+| `2-summary.md`:256 | 사실 | `translate` 의 `%` "(확인 필요)" → 명세와 잰 값 | CSS Transforms 1 "A percentage for horizontal translations is relative to the width of the reference box." · 잰 값(두 브라우저 — 너비 120px · 높이 40px 요소의 `translate(50%, 50%)` 가 `matrix(1, 0, 0, 1, 60, 20)`) | 고침 |
+| `2-summary.md`:257 | 사실 | 음수 `%` "(확인 필요)" → 명세와 잰 값 | CSS 2 "Negative values for margin properties are allowed" · "Negative values for 'width' are illegal." · CSS Box 4 "Negative values for padding properties are invalid." · 잰 값(두 브라우저의 `CSS.supports` — `margin-left: -10%` 만 `true`, `width` · `padding-left` 의 `-10%` 는 `false`) | 고침 |
+| `2-summary.md`:258 | 낡음 | `aspect-ratio` "요즘은 … (확인 필요)" → 지원 판과 잰 값 | 호환 자료 `aspect-ratio`(Chrome 88 · Firefox 89 · Safari 15) · 잰 값(두 브라우저 — 너비 320px 에서 `padding-top: 56.25%` 와 `aspect-ratio: 16 / 9` 가 모두 높이 180px) | 고침 |
+| `2-summary.md`:259 | 사실 | flex · grid "명시적인 것으로 볼 때가 있어 … 다르게 보일 수 있다 (확인 필요)" → 늘어난 아이템의 자식은 `%` 가 계산되고, 늘어나지 않게 하면 다시 `auto` 다 | CSS Flexbox 1 「9.8 Definite and Indefinite Sizes」 "Once the cross size of a flex line has been determined, the cross sizes of items in auto-sized flex containers are also considered definite for the purpose of layout" · CSS Sizing 3 "Note: Grid items in both axes, flex items in the main axis, and children of flex items in both axes do allow percentages to resolve in this case." · 잰 값(두 브라우저 — 옆 아이템이 100px 인 가로 flex 의 늘어난 아이템의 자식 `height: 100%` 가 100px, `align-items: flex-start` 면 24px, grid 아이템의 자식도 100px) | 고침 |
+| `2-summary.md`:260(새 줄) · `3-answer.md`:27 | 사실 | DOCTYPE 이 없는 문서에서는 질문 2 의 답이 달라진다는 줄을 더함(정답 2 의 "(렌더 실측 아님)" 도 잰 값으로) | Quirks Mode 표준 「3.5 The percentage height calculation quirk」 "Let element be the nearest ancestor containing block of element, if there is one. Otherwise, return the initial containing block. … If element has a computed value of the height property that is not auto, then return element." · 잰 값(두 브라우저 — DOCTYPE 이 있으면 `.box` 24px, 없으면 높이 800px 화면에서 800px) | 고침 |
+| `2-summary.md`:212 | 사실 | 소수 픽셀 "브라우저 구현 (확인 필요)" → 두 브라우저가 다르게 계산한 값 | 잰 값(100px 의 `33.333%` — Chrome 159 는 33.328125px(2133/64), Firefox 162 는 33.3167px(1999/60)) | 고침 |
+| `2-summary.md`:178 | 사실 | `min-height` 만 준 부모는 높이를 정한 것이 아니라는 줄을 더함 | 위 CSS 2 의 대목 · 잰 값(두 브라우저 — `min-height: 200px` 부모 안의 `height: 100%` 가 24px) | 고침 |
+| `2-summary.md`:93 · `3-answer.md`:54 | 이해 | "블록의 높이는 … 내용 높이에 `padding` 이 들어가므로" — 누구의 높이에 누구의 여백이 드는지 없어 고리가 읽히지 않는다 → "부모의 높이 … 자식의 `padding`" | 논리(자식의 여백이 부모의 내용 높이에 들고, 그 부모 높이가 다시 여백의 기준이 된다) | 고침 |
+| `2-summary.md`:112 · 152 · `3-answer.md`:43 · 194 | 사실 | 데모 · 정답 3 · 풀이의 "(코드에서 읽은 것 — 렌더 실측 아님)" 과 근거 없는 수 → 잰 값 | 잰 값(두 브라우저 — 데모의 두 막대 100 · 200px · 글자 19.2px, 세 막대 174 · 249 · 324px, `.parent` 의 오른쪽 끝 324px · `.child-100` 336px, `box-sizing: border-box` 면 300px) | 고침 |
+| `1-question.md`:37 | 구조(제안) | 질문 3 의 코드 주석 "질문용 발척" 은 "발췌" 의 오타다 — 답에는 영향이 없어 질문의 글은 두었다 | 다른 질문의 주석은 모두 "질문용 발췌" | 제안 |
+| `2-summary.md`:91 | — | 위아래 여백의 `%` 가 너비를 따르는 까닭 둘(글은 "원본에 근거 없음 — 추론" 이라 밝힌다) — 명세는 규칙만 적고 까닭을 적지 않는다 | CSS 2 · Box 4 · Writing Modes 4 에서 찾지 못함 — 글의 표시를 그대로 두었다 | 확인하지 못함 |
+
+맞다고 확인한 것(고치지 않음): 질문 1(100px · 40px · `margin-bottom: 5%` 는 20px) · 질문 6(30px · 45px) · `50 %` 는 무효(`CSS.supports` 가 `false`) · 부모의 `padding` 은 기준에 들지 않음.
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### units-values/18-named-colors
+
+본 것: `2-summary.md` 252줄 · `1-question.md` 146줄 · `3-answer.md` 207줄(605줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:105 · 176 ~ 178 · `3-answer.md`:44 | 사실 | "진한 배경(`tomato` · `slateblue` 등)에는 흰 글자가 잘 보인다" · "나머지 다섯 색은 진해서 흰 글자가 잘 보인다" → 흰 글자와의 대비가 넉넉한 것은 `slateblue` 뿐이다. 여섯 색의 대비를 적음 | WCAG 2.2 「1.4.3」 "contrast ratio of at least 4.5:1" 과 상대 휘도의 식으로 계산(흰 글자 — `papayawhip` 1.13 · `coral` 2.50 · `mediumseagreen` 2.67 · `tomato` 2.95 · `cornflowerblue` 2.97 · `slateblue` 5.31. `#1e293b` — 12.93 · 5.85 · 5.49 · 4.97 · 4.92 · 2.76) | 고침 |
+| `2-summary.md`:153 · 199 · 248 | 사실 | 148개 "원본의 주장 … 세는 방식에 따라 다르게 적히기도 한다 (확인 필요)" → 명세의 표가 148개, 서로 다른 색은 139개(같은 색 아홉 쌍) | CSS Color 4 「6.1 Named Colors」의 표를 센 값(이름 148 · 색 139 — `gray` · `grey` 꼴 일곱 쌍과 `aqua` · `cyan`, `fuchsia` · `magenta`) · 잰 값(두 브라우저가 148개를 모두 표의 값으로 받음) | 고침 |
+| `2-summary.md`:245 | 사실 | 16진수 값 "대략 이렇다 … (확인 필요)" → 표의 값 | 같은 표(`tomato` `#ff6347` · `cornflowerblue` `#6495ed` · `mediumseagreen` `#3cb371` · `slateblue` `#6a5acd` · `coral` `#ff7f50` · `papayawhip` `#ffefd5`) | 고침 |
+| `2-summary.md`:246 · 247 · `3-answer.md`:58 | 사실 | 대소문자 · 목록에 없는 이름의 "(확인 필요)" → 명세와 잰 값 | CSS Color 4 "As usual for CSS-defined <ident>s, all of these keywords are ASCII case-insensitive." · 잰 값(두 브라우저 — `Tomato` · `TOMATO` 가 `rgb(255, 99, 71)`, `background-color: gray; background-color: banana;` 는 `rgb(128, 128, 128)`, `CSS.supports('color', 'banana')` 는 `false`) | 고침 |
+| `2-summary.md`:249 · 250 | 사실 | `transparent` · `currentColor` · `rebeccapurple` 의 "(확인 필요)" → 명세의 문법과 변경 기록 | CSS Color 4 "<color> = <color-base> \| currentColor \| <system-color>" · "<color-base> = <hex-color> \| <color-function> \| <named-color> \| transparent" · 「Changes from Colors 3」 "Addition of named color rebeccapurple." | 고침 |
+| `2-summary.md`:152 | 사실 | 문법의 이름 `<color-name>` 은 원본의 표기이고 명세는 `<named-color>` 라고 부른다는 것을 덧붙임 | 위 문법 | 고침 |
+| `2-summary.md`:84 | 사실 | "인라인 스타일은 클래스 선택자 규칙보다 우선한다" — `!important` 의 예외가 없다 → 한 구절 더함 | 잰 값(두 브라우저 — `.imp { background: gray !important }` 에 인라인 `coral` 을 주면 `rgb(128, 128, 128)`) | 고침 |
+| `2-summary.md`:188 | 사실 | 「이름 하나로 미세한 색」에 이름을 재료로 섞는 `color-mix()` 를 한 줄 더함 | 잰 값(두 브라우저 — `color-mix(in srgb, coral, black 10%)` 의 계산값 `color(srgb 0.9 0.448235 0.282353)`) | 고침 |
+| `2-summary.md`:251 · 252(새 줄) · `3-answer.md`:23 | 사실 | 명세가 이 이름들을 권하지 않는다는 것 · `flex: 1` 인 칸도 좁은 줄에서는 너비가 달라진다는 것을 더함 | CSS Color 4 "these color names are standardized here, not because they are good, but because their use and implementation has been widespread for decades … (darkgray is lighter than gray …) … Thus, their use is not encouraged." · 잰 값(두 브라우저 — 정답 코드의 첫 줄이 568px 이면 184px 씩, 298px 이면 69 · 126 · 143px) | 고침 |
+| `2-summary.md`:137 · `3-answer.md`:12 · 34 | 사실 | 데모 · 정답 1 · 3 의 "(렌더 실측 아님)" 과 근거 없는 단정 → 잰 값 | 잰 값(두 브라우저 — 데모의 두 칸 196px 씩 · `papayawhip` 칸의 계산값 `rgb(30, 41, 59)` · `none` · `600` · 질문 3 의 배경 `rgb(255, 127, 80)`) | 고침 |
+| `1-question.md`:43 · `3-answer.md`:42 | 구조(제안) | 질문 4 "다른 다섯 칸은 흰 글자인데 왜 `papayawhip` 칸만" 은 다섯 칸의 흰 글자가 알맞다는 것을 깔고 있다 — 대비로 보면 넷은 어두운 글자가 더 낫다. 질문을 "여섯 칸 가운데 흰 글자가 가장 안 읽히는 칸은"으로 바꾸는 안(답은 그대로 `papayawhip` 이라 질문은 두었다) | 위 대비의 수 | 제안 |
+
+맞다고 확인한 것(고치지 않음): 질문 2 · 5 ~ 8 의 답 · `.row:last-child` 의 아래 여백 0 · `var(--color-accent)` 의 배경 · `class="dark"` 만으로는 `.swatch.dark` 에 걸리지 않음.
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### units-values/26-env
+
+본 것: `2-summary.md` 237줄 · `1-question.md` 125줄 · `3-answer.md` 175줄(537줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:93 · 156 · `3-answer.md`:33 ~ 35 | 사실 | "`env()` 는 이 meta 태그와 함께 써야 동작한다 … (원본에 근거 없음 — 추론)" → 함수는 meta 태그 없이도 값을 돌려주고, 기본값 `auto` 에서는 브라우저가 페이지를 스스로 들여 놓아 밀어 줄 것이 없다 | WebKit 의 안내 글 "The default value of viewport-fit is auto, which results in the automatic insetting behavior seen above." · 잰 값(두 브라우저의 데스크톱 화면 — meta 태그와 무관하게 `env(safe-area-inset-top, 44px)` 가 `0px`) | 고침 |
+| `2-summary.md`:167 · 168 · 190 · `3-answer.md`:11 · 165 | 사실 | 사각형 화면의 0 "설명이 있다(확인 필요)" · "0일 수 있다" → 명세의 규칙과 잰 값 | CSS Environment Variables 1 「2.1」 "For rectangular displays, these must all be zero" · 잰 값(두 브라우저 — 정답 코드의 네 padding 이 모두 `0px`, 데모는 `0px 16px 12px 16px`) | 고침 |
+| `2-summary.md`:175 ~ 177 · `3-answer.md`:49 | 낡음 | 옛 브라우저의 대비 "(확인 필요)" → 출처와 잰 값 · 지원 판 | WebKit 의 안내 글 "For browsers that do not support env(), the style rule that includes it will be ignored; for this reason, it is important to continue to separately specify fallback rules for any declarations using env()." · 잰 값(두 브라우저 — `padding-top: 10px; padding-top: foo(1px);` 는 `10px`) · 호환 자료 `env`(Chrome 69 · Firefox 65 · Safari 11.1) | 고침 |
+| `2-summary.md`:234 | 사실 | fallback 없는 `env()` "`unset` 처럼 처리된다(확인 필요)" → 명세와 잰 값. 이때는 앞 선언이 살아나지 않는다는 것을 더함 | 같은 명세 「3」 "Otherwise, the property or descriptor containing the env() function is invalid at computed-value time." · 잰 값(두 브라우저 — `padding-top: 10px; padding-top: env(없는 이름);` 은 `0px`, `color` 는 부모의 색) | 고침 |
+| `2-summary.md`:231 | 낡음 | 다른 환경 변수 "제안 · 추가돼 왔다(확인 필요)" → 지금 초안의 변수와 지원 | 같은 명세의 목차(2.1 ~ 2.4) · 호환 자료 `env`(`keyboard-inset-*` Chrome 94 · `titlebar-area-*` Chrome 93 · `viewport-segment-*` · `preferred-text-scale` Chrome 138, Firefox · Safari 없음) · 잰 값(Firefox 162 는 `safe-area-inset-*` 만 정의, Chrome 159 는 `safe-area-max-inset-top` · `keyboard-inset-height` · `preferred-text-scale` 도 정의) | 고침 |
+| `2-summary.md`:232 | 사실 | 전역 "(확인 필요)" → 명세의 글 | 같은 명세 「1」 "an environment variable is \"global\" to a particular document — its value is the same everywhere" | 고침 |
+| `2-summary.md`:233 | 낡음 | 미디어 쿼리 "지원은 제한적일 수 있다(확인 필요)" → 초안의 숙제이고 두 브라우저는 받지 않는다 | 같은 명세 "they can be used in places where there is no obvious element to draw from, such as in @media rules" · 숙제 "Define the full set of places env() can be used. Should be able to replace any subset of MQ syntax, for example." · 잰 값(두 브라우저 — `@media (min-width: env(safe-area-inset-left, 100px))` 안의 규칙이 1000px 화면에서 적용되지 않음) | 고침 |
+| `2-summary.md`:235 | 사실 | `constant()` "(확인 필요)" → 판 | WebKit 의 안내 글 "The env() function shipped in iOS 11 with the name constant(). Beginning with Safari Technology Preview 41 and the iOS 11.2 beta, constant() has been removed and replaced with env()." | 고침 |
+| `2-summary.md`:236 · 237(새 줄) · `3-answer.md`:54 | 낡음 | 이름이 대소문자를 가린다는 것 · 지금 초안이 작성자 정의 환경 변수의 자리를 마련했다는 것(만드는 길은 링크 매개변수뿐)을 더함. 정답 6 에 잰 값 | 같은 명세 「2.6 Author-Defined Variables」 "authors can define custom environment variables. The name of a custom environment variable must conform to the <custom-property-name> grammar. Currently, the only way to create a custom environment variable is via CSS link parameters" · 잰 값(두 브라우저 — `env(SAFE-AREA-INSET-TOP, 44px)` 는 `44px`, `--notch-gap: 30px` 을 정의해도 `env(--notch-gap, 7px)` 는 `7px`) | 고침 |
+| `2-summary.md`:134 | 사실 | 데모의 "(렌더 실측 아님)" → 잰 값 | 위 데모의 계산값 | 고침 |
+| `2-summary.md`:216 | 이해 | 「용어 풀이」 제목 앞에 빈 줄이 없어 앞 목록에 붙어 있다 → 빈 줄 | 다른 절은 모두 제목 앞에 빈 줄이 있다 | 고침 |
+| `2-summary.md`:146 | 구조(제안) | "변수 이름은 브라우저가 정한다 — 작성자가 새 이름을 만들어 쓰는 함수가 아니다" 는 지금의 브라우저로는 맞지만 초안의 「2.6」과는 어긋나기 시작했다 — "지금의 브라우저에서는"을 넣어 다시 쓰는 안(질문 6 · 7 의 답이 걸려 있어 「더 들어가면」에만 적었다) | 위 「2.6」의 대목 | 제안 |
+| `2-summary.md`:93 | — | `viewport-fit=cover` 가 없는 실제 노치 기기에서 `env(safe-area-inset-*)` 가 0 을 돌려주는지, 0 이 아닌 값을 돌려주는지 | 노치가 있는 기기와 Safari 를 재지 못함. Chrome 159 의 기기 흉내(안전 영역 값을 덮어쓰는 개발자 도구 기능)는 meta 태그와 무관하게 준 값을 돌려줘 근거로 쓰지 않았다 — 글은 WebKit 의 안내 글이 적은 데까지만 적었다 | 확인하지 못함 |
+
+맞다고 확인한 것(고치지 않음): 질문 1 · 2 · 4 · 5 · 7 의 답 · `max(16px, env(safe-area-inset-left))` 는 16px · `calc(env(safe-area-inset-bottom, 0px) + 12px)` 는 12px · 문법 `env( <custom-ident> <integer [0,∞]>*, <declaration-value>? )`.
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 4 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### visual/02-visual--text-shadow
+
+본 것: `2-summary.md` 288줄 · `1-question.md` 130줄 · `3-answer.md` 188줄(606줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:195 · 237 · 288(새 줄) · `3-answer.md`:55 | 낡음 | "`spread-radius` 는 없다" 에 Level 3 의 문법임을 밝히고, Level 4 초안이 퍼짐 값과 `inset` 을 더했으나 두 브라우저는 받지 않는다는 것을 더함 | CSS Text Decoration 3 "(But note that spread values and the inset keyword are not allowed.)" · Level 4 편집자 초안(2026-08-17) "Value: none \| <shadow>#" 와 변경 기록 "Added spread distance and inset to text-shadow." · 잰 값(두 브라우저 — `2px 2px 2px 2px red` · `inset 2px 2px red` 는 `CSS.supports` 가 `false`) | 고침 |
+| `2-summary.md`:227 · 228 | 사실 | 오프셋을 키운 외곽선의 틈 "(원본에 근거 없음 — 추론)" → 틈이 생기는 조건(획이 오프셋의 두 배보다 가늘 때)과 잰 값 | 잰 값(두 브라우저 — 획의 폭 14px 인 80px 굵은 `I` 에 대각선 8px 오프셋 넷을 주면 획 위 4px 자리의 줄에 파란 픽셀 14 · 틈 2 · 파란 픽셀 14, 1px 오프셋에서는 위쪽 가운데도 파랑) · 논리(네 복사본의 가로 범위는 `[-d, W-d]` 와 `[d, W+d]` 라 `W < 2d` 이면 사이가 빈다) | 고침 |
+| `2-summary.md`:238 | 사실 | 흐림의 모양 "브라우저의 그리기 방식에 따른다 (확인 필요)" → 명세가 정한 범위 | CSS Backgrounds 3 "The exact algorithm is not defined; however the resulting shadow must approximate (with each pixel being within 5% of its expected value) the image that would be generated by applying to the shadow a Gaussian blur with a standard deviation equal to half the blur radius." | 고침 |
+| `2-summary.md`:282 ~ 284 · 287 | 사실 | 쌓이는 차례 · 빠진 색 · 색의 자리 · 음수 흐림의 "알려져 있다 (확인 필요)" → 명세와 잰 값 | CSS Text Decoration 3 "the first shadow is on top" · "Value: none \| [ <color>? && [ <length>{2} <length [0,∞]>? ] ]#" · CSS Backgrounds 3 "omitted colors default to currentColor" · "Negative values are invalid." · 잰 값(두 브라우저 — `6px 6px red, 6px 6px blue` 의 그림자만 있는 자리가 `rgb(255, 0, 0)` · 글자색 `green` 에 `20px 0` 의 계산값 `rgb(0, 128, 0) 20px 0px 0px` · `black 2px 2px 4px` 는 받고 `2px black 2px` · `2px 2px -1px red` 는 받지 않음) | 고침 |
+| `2-summary.md`:285 | 낡음 | `-webkit-text-stroke` "지원 범위와 표준화 상태는 (확인 필요)" → 표준의 이름과 지원 판 | Compatibility 표준 "The -webkit-text-stroke property is a shorthand property for the -webkit-text-stroke-width and -webkit-text-stroke-color properties" · 호환 자료(Chrome 4 · Edge 15 · Firefox 49 · Safari 3) · 잰 값(두 브라우저 — `-webkit-text-stroke: 1px red` 는 받고 `text-stroke` 는 받지 않음) | 고침 |
+| `2-summary.md`:286 | 사실 | 그리기 비용 "실제 성능 차이는 (확인 필요)" → Firefox 의 흐림 상한. 재지 않았다고 적음 | 호환 자료 `text-shadow` 의 주석 "From Firefox 4, the blur radius is capped at 300 for performance reasons." | 고침 |
+| `2-summary.md`:235 · 236 | 사실 | 표의 "CSS 사양" 에 명세의 이름을 붙임 | CSS Text Decoration 3 「text-shadow」 "Initial: none · Inherited: yes" | 고침 |
+| `2-summary.md`:136 · 152 · 194 · `3-answer.md`:12 · 22 · 32 · 61 | 사실 | 데모 · 정답 1 · 2 · 3 · 7 의 "(코드에서 읽은 것 — 렌더 실측 아님)" 과 근거 없는 단정 → 잰 값 | 잰 값(Chrome 159 — 80px 굵은 `I` 의 오른쪽 2px 자리가 세 겹 `rgb(175, 8, 182)` · 60px 한 겹 `rgb(56, 22, 73)`, 60px 자리는 둘 다 `rgb(28, 25, 48)`. Firefox 162 는 채널 값 2 안에서 같음 · 두 브라우저 — 1px 외곽선은 가장자리 밖 1px 이 `rgb(55, 119, 225)` 안팎이고 그 밖은 바탕색 · 「첫째」 `rgb(128, 128, 128) 2px 2px 0px` · 「둘째」 `none` · 흐림 0 → 20px 의 `linear` 전환 절반에서 `0px 0px 10px` · 데모의 구역에 핑크빛 픽셀 1,297개 · 파란 픽셀 132개(Chrome)) | 고침 |
+| `2-summary.md`:222 | — | 엠보스가 솟아 보이는지 파여 보이는지(글의 "(확인 필요)") | 보는 사람의 지각에 달린 것이라 출처도 잰 값도 댈 수 없다 — 글의 표시를 그대로 두었다 | 확인하지 못함 |
+| `2-summary.md`:283 | — | 색을 뺀 그림자가 Safari 에서도 글자색인지 — 호환 자료의 Safari 주석 "any shadows that do not explicitly specify a color are transparent" 는 판 번호가 없다 | Safari 를 재지 못함 — 글에 그렇게 적었다 | 확인하지 못함 |
+
+맞다고 확인한 것(고치지 않음): 초기값 `none` · 상속됨 · 질문 4 · 5 · 8 의 답 · 그림자는 글자 위를 덮지 않음("they never overlay the text itself").
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 2.
+
+### visual/04-visual--caret-color
+
+본 것: `2-summary.md` 242줄 · `1-question.md` 110줄 · `3-answer.md` 164줄(516줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:241 · 197 | 낡음 | "깜빡임 주기를 CSS 로 조절할 수 있는 것은 아니다 … (확인 필요)" → `caret-color` 만으로는 못 하지만 `caret-animation: manual` 로 브라우저의 깜빡임을 끄고 직접 만들 수 있다(Chrome · Edge 140 부터) | CSS UI 4 「caret-animation」 "manual — The UA must not animate the caret." · "It is recommended for authors to stop the caret from blinking or fading using caret-animation: manual when applying custom animations" · 호환 자료 `caret-animation`(Chrome 140 · Firefox · Safari 없음) · 잰 값(`CSS.supports('caret-animation', 'manual')` — Chrome 159 `true`, Firefox 162 `false`) | 고침 |
+| `2-summary.md`:238 · 239 | 낡음 | `caret-shape` · `caret` "제안되어 있다는 이야기가 있다 (확인 필요)" → 초안의 값과 지원 판. `caret-color` 의 둘째 값도 한 줄 | CSS UI 4(2026-12-29 편집자 초안) `caret-shape` "Value: auto \| bar \| block \| underscore" · `caret-color` "Value: auto \| <color> [auto \| <color>]?" · 목차 「5.2.4 Insertion caret shorthand: caret」 · 호환 자료(`caret-shape` Chrome 144) · 잰 값(Chrome 159 — `caret-shape: block` 은 받고 `caret: red` · `caret-color: black yellow` 는 받지 않음. Firefox 162 는 셋 다 받지 않음) | 고침 |
+| `2-summary.md`:186 · 198 | 사실 | 16px 의 확대 "특정 모바일 브라우저의 동작에 대한 주장 … 원본 주석의 주장일 뿐이다 (확인 필요)" → iOS 의 WebKit 코드에 있는 동작(명세가 아니라는 말은 그대로) | WebKit 저장소 `Source/WebKit/UIProcess/API/ios/WKWebViewIOS.mm` 의 `_zoomToFocusRect` "const double webViewStandardFontSize = 16; scale = clampTo<double>(webViewStandardFontSize / fontSize, minimumScale, maximumScale);" · "Don't bother zooming if the change would be too subtle … const double minimumRelativeScaleChangeToRevealFocusedElement = 0.1;" | 고침 |
+| `2-summary.md`:60 · 196 · `3-answer.md`:67 | 사실 | `auto` 의 색 "정확한 색은 브라우저가 고른다 (확인 필요)" → 명세의 글 | CSS UI 4 「caret-color」 "auto — User agents should use currentColor. User agents may automatically adjust the color of caret to ensure good visibility and contrast with the surrounding content" | 고침 |
+| `2-summary.md`:240 | 사실 | 대비 "따로 따져 볼 만하다 (확인 필요)" → 예제 두 색의 대비 | WCAG 2.2 「1.4.11」 "contrast ratio of at least 3:1 against adjacent color(s)" 와 상대 휘도의 식으로 계산(흰 배경 — `#f43f5e` 3.67 · `#0ea5e9` 2.77) | 고침 |
+| `2-summary.md`:242 | 사실 | `transparent` "쓰인다고 알려져 있다 (확인 필요)" → 잰 값 | 호환 자료 `caret-color.transparent`(Chrome 57 · Firefox 53 · Safari 11.1) · 잰 값(Chrome 159 — 포커스를 준 칸을 찍은 화면에 캐럿의 픽셀이 없음) | 고침 |
+| `2-summary.md`:137 | 사실 | 애니메이션에 잰 값을 붙이고, `auto` 에서 색으로는 전환이 시작되지 않는다는 것을 더함 | CSS UI 4 "Animation type: by computed value" · "The computed value for auto is auto." · 잰 값(두 브라우저 — `red` → `blue` 의 `linear` 전환 절반에서 `rgb(128, 0, 128)`, 값을 주지 않은 칸을 `rgb(255, 0, 0)` 으로 바꾸면 전환 0개) | 고침 |
+| `2-summary.md`:59 · 79 · 127 · 138 · `3-answer.md`:11 · 23 · 35 · 156 | 사실 | 데모 · 정답 1 · 2 · 3 · 풀이의 "(코드에서 읽은 것 — 렌더 실측 아님)" 과 근거 없는 단정 → 잰 값 | 잰 값(Chrome 159 의 찍은 화면 — 캐럿의 색이 `auto` 면 글자색(`rgb(51, 65, 85)` · `rgb(0, 0, 255)` · 검은 바탕의 흰색), `.form` 안은 `rgb(0, 128, 128)`, 데모 둘째 · 셋째는 `rgb(244, 63, 94)` · `rgb(14, 165, 233)`, `contenteditable` 은 캐럿 `rgb(244, 63, 94)` · 글자 `rgb(17, 17, 17)`, 안내 문구는 `rgb(117, 117, 117)` 그대로 · 두 브라우저 — 포커스 뒤 테두리의 계산값 `rgb(244, 63, 94)`) | 고침 |
+| `2-summary.md`:133 | 구조(제안) | 문법 줄 `caret-color: auto \| <color>` 를 지금 초안의 꼴(둘째 값 포함)로 바꾸는 안 — 두 브라우저가 둘째 값을 받지 않아 「더 들어가면」에만 적었다 | 위 `caret-color` 의 문법 | 제안 |
+| — | — | iOS Safari 에서 16px 보다 작은 입력 칸이 실제로 확대되는지 · Safari 의 캐럿 색 | 기기를 재지 못함 — 코드의 줄만 옮겼다 | 확인하지 못함 |
+
+맞다고 확인한 것(고치지 않음): 초기값 `auto` · 상속됨("Inherited: yes") · 질문 4 ~ 6 · 8 의 답 · 비밀번호 · 숫자 입력 칸의 캐럿도 지정한 색(Chrome 159 의 찍은 화면).
+
+갈래별 수: 사실 6 · 질문정답 0 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 17 의 합계와 다음 묶음에 알릴 것
+
+다섯 주제 2,865줄. 고침 — 사실 38 · 질문정답 0 · 낡음 9 · 이해 2 · 문장 0. 구조 제안 4. 확인하지 못함 5(Safari · 실제 기기를 재지 못한 것 셋 · 명세에 까닭이 없는 것 하나 · 지각의 문제 하나). 질문의 글은 고치지 않았다.
+
+- **"잘 보인다" · "읽기 어렵다"는 대비를 계산해 본다** — 18 의 글은 흰 글자가 다섯 색 위에서 잘 보인다고 적었지만, WCAG 의 식으로는 넷이 4.5 에 못 미쳤다. 색의 16진수 값이 있으면 식 하나로 확인된다.
+- **재는 문서에 `<!DOCTYPE html>` 을 넣는다** — 빼면 쿼크 모드가 되어 `height: %` 가 화면 기준으로 계산된다(04 의 질문 2 가 800px 로 나왔다). 앞 묶음들의 재는 문서 가운데 DOCTYPE 이 없는 것이 있다(묶음 16 의 글자 그림자 · 강조 마크) — 높이의 `%` 와 줄 높이를 잰 값이 있으면 대조할 때 DOCTYPE 을 넣고 다시 잰다.
+- **"함께 써야 동작한다"는 함수가 값을 못 돌려준다는 뜻인지, 효과가 안 보인다는 뜻인지 가른다** — `env()` 는 meta 태그 없이도 값을 돌려준다.
+- **fallback 이 구해 주는 경우를 나눠 적는다** — 모르는 함수는 선언이 버려져 앞 선언이 남고, 아는 함수의 없는 변수는 계산 시점에 무효가 되어 앞 선언도 살아나지 않는다.
+- **"CSS 로는 할 수 없다" · "브라우저가 다룬다"는 초안에 새 속성이 생겼는지 본다** — 캐럿의 깜빡임(`caret-animation`) · 모양(`caret-shape`) · 글자 그림자의 퍼짐(Level 4)이 그랬다.
+- 원본 주석의 브라우저 동작 주장(16px 의 확대)은 엔진의 공개 저장소에서 코드의 줄로 확인되는 것이 있다.
+- 캐럿은 Chrome 만 화면 없이도 그린다(약 0.5초마다 깜빡여 여러 장을 찍어야 잡힌다). Firefox 는 계산값만 볼 수 있다. 두 브라우저 모두 `caret-color: auto` 의 계산값을 `auto` 가 아니라 글자색으로 돌려준다.
