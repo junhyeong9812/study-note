@@ -2,7 +2,7 @@
 
 ## 해결하는 문제
 
-이 글이 메우는 자리부터 적는다. [10번](../10-rendering-strategies/2-summary.md)은 HTML을 누가 언제 만드는지를 다뤘고, [09번](../09-js-modules-and-bundling/2-summary.md)은 코드를 조각(chunk)으로 나눠 필요할 때 받는 법을 다뤘다. 그런데 "화면을 바꿀 때 문서를 새로 받지 않는 앱"이 주소 · 뒤로 가기 · 스크롤 · 포커스를 어떻게 다루는지는 어느 글도 설명하지 않았다. [19번](../19-hydration-cost-and-partial-hydration/2-summary.md)의 화면 전환과 [23번](../23-web-symptom-index/2-summary.md)의 증상(`ChunkLoadError` · "새로 고침하면 404")은 이 내용을 안다고 놓고 쓴다. 이 글은 그 사이를 잇는다.
+이 글이 메우는 자리부터 적는다. [10번](../10-rendering-strategies/2-summary.md)은 HTML을 누가 언제 만드는지를 다뤘고, [09번](../09-js-modules-and-bundling/2-summary.md)은 코드를 조각(chunk)으로 나눠 필요할 때 받는 법을 다뤘다. 그런데 "화면을 바꿀 때 문서를 새로 받지 않는 앱"이 주소 · 뒤로 가기 · 스크롤 · 포커스를 어떻게 다루는지를 한자리에서 설명한 글은 이 영역에 없었다(포커스만 [11번](../11-accessibility-basics/2-summary.md) 장애 4에 요지가 있다). [23번](../23-web-symptom-index/2-summary.md)의 증상(`ChunkLoadError` · "SPA 화면 전환 뒤 스크린리더 침묵")은 이 내용을 안다고 놓고 쓴다. 이 글은 그 사이를 잇는다.
 
 링크를 누르면 브라우저는 새 문서를 받아 온다. 이때 브라우저가 말없이 해 주는 일이 여럿 있다.
 
@@ -45,7 +45,7 @@
 ```
 
 - HTML 표준은 "A single Document can represent many session history entries over time"이라고 적는다. 여러 항목이 문서 하나를 가리킬 수 있다.
-- 문서 안의 이동은 표준의 말로 내비게이션(navigate 알고리즘)이 아니다. 표준 §7.4.2: "The URL and history update steps are often used during so-called 'single-page app navigations' … but they do not trigger the navigate algorithm."
+- `pushState`로 하는 문서 안의 이동은 표준의 말로 내비게이션(navigate 알고리즘)이 아니다. 문서 안의 이동 가운데 `#…`만 바꾸는 fragment 이동은 예외로, navigate 알고리즘을 거친다. 표준 §7.4.2: "The URL and history update steps are often used during so-called 'single-page app navigations' … but they do not trigger the navigate algorithm."
 - 그래서 브라우저가 내비게이션에 묶어 둔 일들(요청 · `load` · 포커스 초기화 · bfcache)이 일어나지 않는다. 이 글의 나머지는 그 빈자리를 하나씩 본다.
 
 ### 2. History API — 항목을 더하고 고치고 옮겨 다닌다
@@ -103,7 +103,7 @@ location.hash 바꿈 → ["popstate state=null path=/list#sec"]
 ```
 
 - **가로채기**: 문서 하나에 `click` 리스너를 하나 두고 링크에서 올라온 이벤트를 받는다([04번](../04-dom-and-event-model/2-summary.md)의 위임). `preventDefault()`로 브라우저의 이동을 막는다.
-  - 가로채면 안 되는 클릭이 있다. 새 탭으로 여는 클릭(Ctrl · Meta · Shift · 가운데 버튼), `target="_blank"`, `download`, 다른 출처의 주소는 브라우저에 맡긴다. 이것을 빠뜨리면 "새 탭에서 열기"가 같은 탭에서 열린다.
+  - 가로채면 안 되는 클릭이 있다. 새 탭 · 새 창으로 여는 클릭(Ctrl · Meta · Shift), `target="_blank"`, `download`, 다른 출처의 주소는 브라우저에 맡긴다. 이것을 빠뜨리면 Ctrl을 누른 클릭이 새 탭이 아니라 같은 탭에서 열린다. 가운데 버튼은 `click`이 아니라 `auxclick`을 내므로(MDN) `click` 리스너에는 오지 않는다.
   - MDN Navigation API: 이 방식은 모든 이동을 다루지 못하고 사용자가 누른 링크만 잡는다(9절).
 - **주소를 적는 세 방식**(Vue Router 문서 "Different History modes"):
 
@@ -111,7 +111,7 @@ location.hash 바꿈 → ["popstate state=null path=/list#sec"]
 |---|---|---|---|
 | HTML5(History API) | `/user/42` | 필요하다(4절) | 기본. 문서가 권하는 방식 |
 | 해시 | `/#/user/42` | 필요 없다 — `#` 뒤는 서버로 가지 않는다 | `file://`로 여는 앱 등. SEO에 나쁘다고 문서가 적는다 |
-| 메모리 | 주소를 바꾸지 않는다 | — | Node · SSR. 브라우저에서 쓰면 뒤로 · 앞으로가 없다 |
+| 메모리 | 주소를 바꾸지 않는다 | — | Node · SSR, 주소가 `about:`인 문서(`srcdoc` iframe 등) |
 
 ### 4. 서버의 몫 — 깊은 주소로 들어오는 첫 요청
 
@@ -176,7 +176,7 @@ GET /routes/no-such.js → 404 text/plain; charset=utf-8 · 본문 9B
 ### 6. 포커스와 알림 — 문서가 안 바뀌면 아무도 알려 주지 않는다
 
 - 문서를 바꾸는 이동에서는 포커스가 새 문서의 처음으로 돌아가고 스크린리더가 새 제목을 읽는다. 문서 안의 이동에는 둘 다 없다.
-- 눌린 링크가 새 화면에서 사라지면 포커스는 `body`로 떨어진다. 키보드 사용자는 Tab을 처음부터 다시 누른다.
+- 눌린 링크가 새 화면에서 사라지면 포커스는 `body`로 떨어진다. 키보드 사용자는 지금 어디에 있는지를 잃는다.
 
 `(실험, headless Chrome 159, 2026-12-31)` 링크에 포커스를 두고 Enter를 눌렀다.
 
@@ -185,8 +185,10 @@ focus=none: 누르기 전 A 상세 → 전환 뒤 BODY
 focus=h1: 누르기 전 A 상세 → 전환 뒤 H1 상세
 ```
 
+- `body`로 떨어졌다고 다음 Tab이 꼭 문서의 처음에서 시작하지는 않는다. 바뀌는 영역 앞에 머리말 링크를 하나 두고 같은 전환 뒤 Tab을 한 번 누르자, 머리말이 아니라 새 화면의 첫 링크로 갔다(같은 환경, 세 번 같은 결과). HTML 표준은 포커스와 따로 "sequential focus navigation starting point"를 두고, 그것을 옮길지를 브라우저에 맡긴다. 그래서 다른 브라우저에서는 다를 수 있다.
+
 - Marcy Sutton의 사용자 조사(Gatsby 블로그, 2019-07-11 — 보조 기술 사용자 5명): 포커스를 **제목(heading)** 으로 옮긴 것이 스크린리더 사용자에게 가장 좋았다. 앱의 맨 위로 되돌리는 것은 큰 앱에서 부담이 컸다. 화면을 크게 확대해 쓰는 사용자에게는 넓은 요소에 생긴 포커스 테두리가 화면을 가려, 작은 크기의 건너뛰기 링크를 포커스 대상으로 두는 안이 권고로 나왔다.
-- 최소한의 처리: 새 화면의 `<h1 tabindex="-1">`에 `focus()`, `document.title` 갱신. 역할 · 이름 · `aria-live`의 설명은 [11번](../11-accessibility-basics/2-summary.md) 장애 4에 있다.
+- 최소한의 처리: 새 화면의 `<h1 tabindex="-1">`에 `focus()`, `document.title` 갱신. `focus()`는 그 요소가 보이게 스크롤하므로, 자리를 되돌린 화면에서는 `focus({ preventScroll: true })`로 부른다(「적용」 2). 역할 · 이름 · `aria-live`의 설명은 [11번](../11-accessibility-basics/2-summary.md) 장애 4에 있다.
 
 ### 7. 라우트마다 나눈 코드 — 화면 전환이 곧 내려받기다
 
@@ -239,7 +241,7 @@ SPA 안에서 `/` → `/list` → `/detail`로 간 뒤(장바구니에 '사과'�
 
 - MDN: Navigation API는 History API와 `window.location`의 뒤를 잇는 API이고 SPA의 필요에 맞춰 만들어졌다. MDN의 표시는 "Baseline 2026 — Newly available, since January 2026"이다(2026-12-31에 확인). 오래된 브라우저에는 없을 수 있다.
 - `navigate` 이벤트 하나가 모든 종류의 이동에서 난다. `event.intercept({ handler })`를 부르면 그 이동이 문서 안의 이동으로 바뀐다.
-- 스크롤과 포커스의 기본 동작이 들어 있다. MDN `intercept()`: `focusReset`의 기본값 `after-transition`은 핸들러의 프라미스가 끝나면 `autofocus`가 있는 첫 요소, 없으면 `<body>`에 포커스를 준다. `scroll`의 기본값은 fragment로 스크롤하거나, 다시 찾은 항목이면 지난 위치를 되돌린다.
+- 스크롤과 포커스의 기본 동작이 들어 있다. MDN `intercept()`: `focusReset`의 기본값 `after-transition`은 핸들러의 프라미스가 끝나면 `autofocus`가 있는 첫 요소, 없으면 `<body>`에 포커스를 준다. `scroll`의 기본값은 새 이동이면 fragment로(없으면 맨 위로) 스크롤하고, 다시 찾은 항목이면 핸들러의 프라미스가 끝난 뒤에 지난 위치를 되돌린다.
 - MDN이 적은 한계: 첫 로드에서는 `navigate`가 나지 않는다. traverse(뒤로 · 앞으로)의 취소는 아직 구현되지 않았다.
 
 `(실험, headless Chrome 159, 2026-12-31)` 보통의 `<a href>`에 리스너 하나만 두었다.
@@ -295,13 +297,13 @@ async function show(path, { push }) {
   view.innerHTML = html;                         // ④ 그린다
   scrollTo(0, push ? 0 : positions.get(currentKey) ?? 0);                // ⑤ 새 화면은 위, 돌아온 화면은 적어 둔 자리
   document.title = view.querySelector('h1').textContent;                 // ⑥ 제목과 포커스
-  view.querySelector('h1').focus();              //    <h1 tabindex="-1">
+  view.querySelector('h1').focus({ preventScroll: true });   // <h1 tabindex="-1"> — 옵션이 없으면 ⑤가 되돌린 자리가 맨 위로 튄다
 }
 
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a[href]');
   if (!link || event.defaultPrevented || event.button !== 0) return;
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;   // 새 탭 · 새 창
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;   // 새 탭 · 새 창 등
   if (link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
   event.preventDefault();
   show(link.pathname + link.search, { push: true });
@@ -310,8 +312,9 @@ window.addEventListener('popstate', () => show(location.pathname + location.sear
 window.addEventListener('pageshow', (event) => { if (event.persisted) refreshStaleData(); });   // bfcache 에서 되살아남
 ```
 
-- ①~⑥의 순서는 이 글의 실험에서 나왔다. ②와 ③을 바꾸면 7절의 push-first가 되고, ⑤를 ④ 앞에 두면 5절의 (다)가 된다.
-- `loadRoute` · `showToast` · `errorScreen` · `refreshStaleData`는 앱이 채우는 자리다. 이 조각은 뼈대를 보이려는 것이고 위 실험의 코드(`app.js`)를 줄여 고친 것이다(이 꼴 그대로는 돌리지 않았다).
+- ①~⑥의 순서는 이 글의 실험에서 나왔다. ②와 ③을 바꾸면 7절의 push-first가 된다. ⑤를 ④ 앞에 두면 떠나는 화면의 길이에 잘린다. 짧은 화면에서 뒤로 왔을 때 1500이 아니라 0에 머물렀다.
+- `loadRoute` · `showToast` · `errorScreen` · `refreshStaleData`는 앱이 채우는 자리다. 이 넷을 간단히 채워 같은 Chrome에서 돌렸다. 1500까지 내린 목록에서 상세로 가면 0, 뒤로 오면 1500이고 포커스는 새 화면의 `h1`이었다. `preventScroll`을 빼면 뒤로 왔을 때 0이 됐다.
+- 뼈대가 다루지 않는 것: `#…`이 붙은 링크(fragment를 버린다), 앞 전환이 끝나기 전에 온 다음 전환(늦게 끝난 쪽이 화면을 덮는다).
 
 ### 3. 진단
 
@@ -332,7 +335,7 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://app.example.com
 
 - **현상**: 앱 안에서는 잘 열리던 화면이 새로 고침 · 북마크 · 메신저로 받은 링크에서 안 열린다.
 - **보이는 형태**: 문서 요청이 `404 Not Found`. 서버 로그에 `GET /orders/42 404`. 뒤로 가기에서도 난다(8절 (가)).
-- **원인**: 그 주소는 `pushState`가 만든 것이고 서버에는 그 경로의 파일이 없다. 개발 서버에는 폴백이 켜져 있어 운영에 올린 뒤에야 드러난다.
+- **원인**: 그 주소는 `pushState`가 만든 것이고 서버에는 그 경로의 파일이 없다. 개발 서버에 폴백이 켜져 있으면(Vite는 `appType`의 기본값 `'spa'`가 그렇다) 운영에 올린 뒤에야 드러난다.
 - **대처**: 정적 자원과 맞지 않는 경로에 `index.html`을 주는 폴백을 둔다(nginx `try_files $uri $uri/ /index.html;`). 확장자가 있는 자원 경로는 폴백에서 빼 404를 그대로 낸다. 라우터에 "없는 화면"을 둔다.
 
 ### 2. 뒤로 왔더니 목록이 맨 위 · 새 화면이 중간에서 시작
@@ -344,7 +347,7 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://app.example.com
 
 ### 3. 화면이 바뀌어도 포커스는 사라진 링크에 — 키보드 · 스크린리더 사용자가 길을 잃는다
 
-- **현상**: 화면이 바뀌었는데 스크린리더가 아무것도 읽지 않는다. Tab을 누르면 문서 처음부터 시작한다.
+- **현상**: 화면이 바뀌었는데 스크린리더가 아무것도 읽지 않는다. 키보드 사용자는 포커스가 어디에 있는지 알 수 없다.
 - **보이는 형태**: 전환 직후 `document.activeElement`가 `body`(6절 실험). 탭 제목이 앞 화면의 것 그대로다.
 - **원인**: 문서 안의 이동에는 브라우저의 포커스 초기화와 새 문서 알림이 없다.
 - **대처**: 전환이 끝난 뒤 새 화면의 제목(`tabindex="-1"`)이나 건너뛰기 링크에 포커스를 주고 `document.title`을 바꾼다. Navigation API의 기본 동작(`<body>`나 `autofocus` 요소)에 맡기는 길도 있다.
@@ -361,7 +364,7 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://app.example.com
 - **현상**: 결제 화면으로 갔다가 장바구니를 고치고 뒤로 왔더니 고치기 전의 내용이 보인다. 로그아웃한 뒤 뒤로 가면 로그인된 화면이 보인다.
 - **보이는 형태**: 문서 요청이 없다. `pageshow`의 `persisted`가 `true`. `load`에 걸어 둔 초기화 코드가 돌지 않았다(8절 (다)).
 - **원인**: bfcache가 JS 힙까지 그대로 되살렸다. SPA는 상태를 메모리에 오래 들고 있어 낡은 값이 그대로 보인다.
-- **대처**: web.dev의 권고대로 `pageshow`에서 `event.persisted`가 `true`이면 민감하거나 낡았을 수 있는 데이터를 다시 받거나 지운다. bfcache를 막으려고 `Cache-Control: no-store`를 쓰는 것은 성능을 버리는 길이라고 같은 글이 적는다.
+- **대처**: web.dev의 권고대로 `pageshow`에서 `event.persisted`가 `true`이면 민감하거나 낡았을 수 있는 데이터를 다시 받거나 지운다. bfcache를 막는 용도로 `Cache-Control: no-store`에 기대지 않는다. 같은 글은 민감한 정보가 있어 어떤 캐시도 안 되는 페이지에만 쓰라고 하고, Chrome에서는 `no-store`가 bfcache를 막는 동작을 바꾸는 중이라고 적는다([web-api/24](../../../languages/web-api/24-document-lifecycle-events/2-summary.md)의 실험에서는 `no-store` 문서도 되살아났다).
 
 ### 6. 뒤로 가기가 먹지 않는다 — 리다이렉트를 pushState로 했다
 
@@ -376,11 +379,12 @@ push: /list → /old 로 감: 주소 /new · length 5 · 뒤로 1: /new · 뒤�
 replace: /list → /old 로 감: 주소 /new · length 4 · 뒤로 1: /list · 뒤로 2: /
 ```
 
+- 위 결과는 스크립트의 `history.back()`이다. 브라우저의 뒤로 **버튼**은 다를 수 있다. Chromium 문서에 따르면 버튼은 사용자 활성화 없이 항목을 더한 문서의 항목들을 건너뛰고, `history.back()`은 건너뛰지 않는다. 버튼에서는 `/new`에 갇히는 대신 앱 밖으로 나가 버릴 수 있다(버튼으로는 돌리지 않았다).
 - **대처**: 리다이렉트 · 주소 정규화 · 입력 중인 검색어처럼 "한 걸음"이 아닌 변경은 `replaceState`로 한다.
 
 ## 핵심 문장
 
-- 문서 안의 이동은 브라우저에게 내비게이션이 아니다. 요청 · `load` · 스크롤 초기화 · 포커스 초기화 · 새 문서 알림이 일어나지 않으므로 앱이 하나씩 다시 만든다.
+- `pushState`로 하는 문서 안의 이동은 표준의 내비게이션이 아니다. 요청 · `load` · 스크롤 초기화 · 포커스 초기화 · 새 문서 알림이 일어나지 않으므로 앱이 하나씩 다시 만든다.
 - `pushState`는 주소와 기록만 바꾼다. 요청도 `popstate`도 만들지 않는다. `popstate`는 기록 위에서 옮겨 갈 때 나므로 라우터는 두 길을 따로 듣는다.
 - `pushState`로 만든 주소는 새로 고침 · 공유 · bfcache가 안 쓰인 뒤로 가기에서 서버로 간다. 서버의 폴백이 없으면 404이고, 폴백이 있으면 없는 화면에도 200이 간다.
 - 스크롤은 새 화면에서 올리고 돌아온 화면에서 되돌린다. 브라우저의 복원은 `popstate` 직후에 일어나므로, 내용이 늦게 오는 화면은 `manual`로 직접 되돌린다.
@@ -395,11 +399,12 @@ replace: /list → /old 로 감: 주소 /new · length 4 · 뒤로 1: /list · �
   - [10-rendering-strategies](../10-rendering-strategies/2-summary.md) — CSR · SSR(읽는 자리: 10번 뒤)
 - 후속·연결
   - [11-accessibility-basics](../11-accessibility-basics/2-summary.md) — 화면 전환 뒤의 포커스와 알림(장애 4)
-  - [19-hydration-cost-and-partial-hydration](../19-hydration-cost-and-partial-hydration/2-summary.md) · [21-component-and-state-patterns](../21-component-and-state-patterns/2-summary.md) — URL 상태
+  - [19-hydration-cost-and-partial-hydration](../19-hydration-cost-and-partial-hydration/2-summary.md) — 첫 화면을 서버가 그렸을 때 앱이 뜨는 비용
+  - [21-component-and-state-patterns](../21-component-and-state-patterns/2-summary.md) — URL 상태
   - [23-web-symptom-index](../23-web-symptom-index/2-summary.md) — 증상에서 거꾸로 찾기
   - [07-service-workers-and-offline](../07-service-workers-and-offline/2-summary.md) · [08-web-performance-vitals](../08-web-performance-vitals/2-summary.md) — 옛 HTML 고착 · SPA 전환의 지표
   - [languages/web-api/24-document-lifecycle-events](../../../languages/web-api/24-document-lifecycle-events/2-summary.md) — `pagehide` · `pageshow` · bfcache의 이벤트 순서와 막는 조건
-  - [languages/web-api/11-scroll-control](../../../languages/web-api/11-scroll-control/2-summary.md) — `scrollTo` · `scrollIntoView`
+  - [languages/web-api/11-scroll-control](../../../languages/web-api/11-scroll-control/2-summary.md) — `scrollTo` · `scrollIntoView` · `history.scrollRestoration`의 값
   - [network/34-http-caching](../../network/34-http-caching/2-summary.md) — `no-store` · `no-cache`
 - 문서(2026-12-31에 원문을 받아 대조)
   - WHATWG HTML 표준 §7.4 "Navigation and session history" — 항목의 구성, "URL and history update steps", `popstate`와 "Restore persisted state"의 순서, scroll restoration mode <https://html.spec.whatwg.org/multipage/browsing-the-web.html>
@@ -408,6 +413,9 @@ replace: /list → /old 로 감: 주소 /new · length 4 · 뒤로 1: /list · �
   - MDN `popstate` 이벤트 — `pushState`로는 나지 않는다 · 상호작용이 없으면 안 날 수 있다 <https://developer.mozilla.org/en-US/docs/Web/API/Window/popstate_event>
   - MDN `History.scrollRestoration` <https://developer.mozilla.org/en-US/docs/Web/API/History/scrollRestoration>
   - MDN "Navigation API" · `NavigateEvent.intercept()` — Baseline 2026 표시, `focusReset` · `scroll`의 기본값, 한계 <https://developer.mozilla.org/en-US/docs/Web/API/Navigation_API> · <https://developer.mozilla.org/en-US/docs/Web/API/NavigateEvent/intercept>
+  - WHATWG HTML 표준 "User interaction" — sequential focus navigation starting point <https://html.spec.whatwg.org/multipage/interaction.html>
+  - MDN `auxclick` 이벤트 — 주 버튼이 아닌 버튼의 클릭 <https://developer.mozilla.org/en-US/docs/Web/API/Element/auxclick_event>
+  - Chromium "History manipulation intervention" — 뒤로 버튼이 건너뛰는 항목, `history.back()`은 해당 없음 <https://chromium.googlesource.com/chromium/src/+/main/docs/history_manipulation_intervention.md>
   - Chrome for Developers "Modern client-side routing: the Navigation API" — 스크롤 · 포커스 처리의 설명 <https://developer.chrome.com/docs/web-platform/navigation-api>
   - web.dev "Back/forward cache"(2026-10-16 갱신) — JS 힙까지의 스냅샷, SPA의 soft navigation에는 쓰이지 않음, 복원 뒤 낡은 데이터 갱신, `no-store` <https://web.dev/articles/bfcache>
   - Vue Router "Different History modes" — 세 방식, 서버 폴백과 설정 예 <https://router.vuejs.org/guide/essentials/history-mode.html>
@@ -415,12 +423,14 @@ replace: /list → /old 로 감: 주소 /new · length 4 · 뒤로 1: /list · �
   - React Router `<ScrollRestoration>`(문서의 판 표시 8.5.5) <https://reactrouter.com/api/components/ScrollRestoration>
   - react.dev `lazy` <https://react.dev/reference/react/lazy>
   - Vite "Building for Production — Load Error Handling" <https://vite.dev/guide/build#load-error-handling>
+  - Vite "Shared Options — appType" — 기본값 `'spa'`의 폴백 <https://vite.dev/config/shared-options#apptype>
   - Marcy Sutton "What we learned from user testing of accessible client-side routing techniques with Fable Tech Labs"(Gatsby 블로그, 2019-07-11) <https://www.gatsbyjs.com/blog/2019-07-11-user-testing-accessible-client-routing/>
 - 실험 목록(Google Chrome 159.0.8154.58 headless · playwright-core 1.60.0 · Node v18.19.1 · 루프백의 정적 서버 · 2026-12-31 · 전체를 세 번 돌려 포트 번호 말고는 같은 출력)
   - `pushState` · `replaceState` · 다른 출처 · `history.back()` · `location.hash`에서의 `popstate`와 서버 요청.
   - 깊은 주소의 새로 고침: 폴백 없음 · 있음. 폴백을 켠 서버에 없는 화면 · 없는 JS를 직접 요청.
   - 스크롤 네 가지: 처리 없음 · 맨 위로 · 늦게 그림(`auto`) · `manual`과 직접 복원.
-  - 포커스: 처리 없음 · 제목으로 옮김.
+  - 포커스: 처리 없음 · 제목으로 옮김. 처리 없음 뒤의 Tab 한 번.
+  - 「적용」 2의 뼈대: 상세 · 짧은 화면에서 뒤로 온 자리, `preventScroll`을 뺀 꼴, ④와 ⑤를 바꾼 꼴(한 번).
   - 라우트의 chunk: 처음 · 두 번째 · 지운 뒤(push-first · load-first).
   - 다른 문서로 나갔다가 뒤로: bfcache 끔(폴백 없음 · 있음) · 켬.
   - Navigation API의 `navigate`: 링크 · `history.pushState` · `history.back` · 가로채지 않은 주소.
