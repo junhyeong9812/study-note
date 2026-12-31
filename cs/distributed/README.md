@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §10에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 37 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 38 · 검수 완료 0
 
 > 모델(무엇이 실패하나) → 시간 → 복제·일관성 → 합의·조정 → 분산 트랜잭션·데이터 흐름. 기존 ops-patterns의 분산 패턴(논리 시계·CRDT·리더 선출·분산 락·Snowflake·outbox·saga·event sourcing)이 **이론 단원 안으로** 들어온다.
 > 뼈대: DDIA 1판 5·8·9·10·11장(확인), MIT 6.5840 Spring 2026 강의(이하 6.5840 L#, 확인), 원논문.
@@ -35,6 +35,7 @@
 | 24 | `conflict-resolution-and-crdt` | LWW·버전 벡터·CRDT | 권장 | 초안(Claude) | [24-conflict-resolution-and-crdt](24-conflict-resolution-and-crdt/) · [../ops-patterns/15-crdt](../ops-patterns/15-crdt/) |
 | 27 | `chain-replication-and-striping` | 체인 복제·앙상블/쓰기 정족수·스트라이핑 | 심화 | 초안(Claude) | [27-chain-replication-and-striping](27-chain-replication-and-striping/) · [../systems/striping](../systems/striping/) |
 | 33 | `collaborative-editing-ot-and-sequence-crdt` | 실시간 공동 편집: OT(변환 함수·중앙 서버) vs 시퀀스 CRDT(RGA·Yjs), 오프라인 병합, 프레즌스·커서 | 심화 | 초안(Claude) | [33-collaborative-editing-ot-and-sequence-crdt](33-collaborative-editing-ot-and-sequence-crdt/) |
+| 38 | `object-storage-and-erasure-coding` | 객체 저장소와 소거 부호 — 키 하나에 통째로 쓰는 모델(강한 쓰고-바로-읽기·조건부 쓰기), 메타데이터와 데이터 나누기, 복제 대신 소거 부호(리드-솔로몬·LRC), 복구 때 읽는 양, 봉인 뒤 부호화(읽는 자리: 27 뒤) | 권장 | 초안(Claude) | [38-object-storage-and-erasure-coding](38-object-storage-and-erasure-coding/) |
 
 ## 10.4 합의·조정
 

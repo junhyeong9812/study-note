@@ -931,6 +931,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 24-conflict-resolution-and-crdt | LWW·버전 벡터·CRDT | 05, 06 | LWW → 동시 쓰기 조용한 유실; 시계 어긋남 → 최신 쓰기가 짐 | G-Counter·OR-Set(반격자) | Shapiro 외 2011 | 권장 | `ops-patterns/15-crdt` |
 | 33-collaborative-editing-ot-and-sequence-crdt | 실시간 공동 편집: OT(변환 함수·중앙 서버) vs 시퀀스 CRDT(RGA·Yjs), 오프라인 병합, 프레즌스·커서 | 24-conflict-resolution-and-crdt, data-structure/41-rope | 두 사용자 동시 입력 후 문서가 사용자마다 다르게 수렴(변환 함수 버그). 오프라인 병합 시 문단이 섞여 끼워짐(interleaving). tombstone 누적 → 문서 크기·메모리 증가 | 변환 함수, 위치 식별자 트리, 벡터 시계 | Ellis–Gibbs SIGMOD 1989 · Figma "How Figma's multiplayer technology works" 2019 · Kleppmann 외 "Local-first software" Onward! 2019 | 심화 | 신규 |
 | 27-chain-replication-and-striping | 체인 복제·앙상블/쓰기 정족수·스트라이핑 | 09 | 체인 중간 노드 느림 → 전체 쓰기 지연; 스트라이프 배치 편중 | 체인, 라운드로빈 배치 | van Renesse–Schneider OSDI 2004 · 6.5840 L13 · BookKeeper 문서 | 심화 | `systems/striping` |
+| 38-object-storage-and-erasure-coding | 객체 저장소와 소거 부호 — 키 하나에 통째로 쓰는 모델(강한 쓰고-바로-읽기·조건부 쓰기), 메타데이터와 데이터 나누기, 복제 대신 소거 부호(리드-솔로몬·LRC), 복구 때 읽는 양, 봉인 뒤 부호화(읽는 자리: 27 뒤) | 06, 09 | 조건 없는 PUT이 남의 갱신을 조용히 덮어씀; 메타데이터 층이 멈추면 멀쩡한 데이터도 못 읽음(S3 2017); 노드 하나의 복구가 k배를 읽어 읽기 지연·네트워크 포화; 장애 도메인보다 조각이 많아 랙 하나에 여유를 다 씀; 지웠는데 용량이 안 줆(버전·삭제 표시) | 갈루아 체 GF(2⁸), 방데르몽드 행렬·가우스 소거, XOR 패리티, 조건부 쓰기(CAS) | Ghemawat 외 SOSP 2003(GFS) · Huang 외 ATC 2012(LRC) · Plank–Ding 2003 · S3 User Guide · Hadoop "HDFS Erasure Coding" · Ceph 문서 | 권장 | 신규 |
 
 ### 10.4 합의·조정
 
