@@ -36,7 +36,7 @@
 
 ### 3. `admin@example.com` — `LazyAttribute` 가 덮어쓴 이름을 읽는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (factory_boy 3.3.3 · Django 6.1.4 로 돌려 확인했다)
 
 `admin.email` 은 `'admin@example.com'` 이다.
 
@@ -48,7 +48,7 @@
 
 ### 4. 재고는 다시 50 이다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Django 6.1.4 에 `Product` 모델을 만들어 원본의 `ProductTestCase` 를 돌려 확인했다 — 네 테스트가 모두 통과한다. `unittest` 는 메서드를 이름순으로 돌리므로 `test_out_of_stock` 이 실제로 `test_product_creation` 보다 먼저 돈다)
 
 `self.product.stock` 은 `50` 이고, `test_product_creation` 의 검사는 그대로 통과한다.
 
@@ -75,14 +75,14 @@
 ### 7. 이름 오타는 막지만 인자 개수는 `spec` 만으로 막지 못한다
 
 `PaymentService` 에 없는 이름 `chrage` 를 부르면 `AttributeError` 가 난다.
-`spec` 은 속성 이름만 따지므로 `charge` 를 인자 개수가 틀리게 불러도 막지 않는다 — 원본 주석의 「시그니처 변경 감지」는 의심스러운 주장이다 (확인 필요).
+`spec` 은 속성 이름만 따지므로 `charge` 를 인자 개수가 틀리게 불러도 막지 않는다 — `mock_payment.charge(1, 2, 3)` 이 오류 없이 돌아온다. 원본 주석의 「시그니처 변경 감지」는 `spec` 이 아니라 `create_autospec` 이 하는 일이다(Python 3.12.3 으로 돌려 확인했다).
 근거: 2-summary 「동작 방식 (5)」 · 「어디서 틀리나 3」.
 
 ### 8. 네 번 돌고, 성공 기대값이 `201` 과 어긋난다
 
 표가 4행이므로 같은 함수가 `price` · `expected_status` 를 바꿔 4번 돈다.
 `-1` 과 `0` 은 무효 쪽, `1000` 과 `999999` 는 유효 쪽 경계를 찍는다.
-그런데 같은 엔드포인트에 같은 POST 를 하는 `test_product_create` 는 성공에 `201` 을 기대하므로, 유효 가격 행의 `200` 과 둘 중 하나는 실패한다 (원본에 근거 없음 — 추론).
+그런데 같은 엔드포인트에 같은 POST 를 하는 `test_product_create` 는 성공에 `201` 을 기대하므로, 유효 가격 행의 `200` 과 둘 중 하나는 실패한다(원본에는 없는 이야기다 — 생성에 `201` 을 돌려주는 API 로 돌리면 유효 가격 두 행이 `assert 201 == 200` 으로 실패한다).
 근거: 2-summary 「동작 방식 (4)」 · 「어디서 틀리나 1」.
 
 ### 9. `auth_client` 가 `client` 와 `user` 를, `user` 가 Factory 를 부른다
