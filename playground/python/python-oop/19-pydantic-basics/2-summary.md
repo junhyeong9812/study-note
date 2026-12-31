@@ -326,7 +326,7 @@ class Order(BaseModel):
 ### 4. 검증기에서 값을 돌려주지 않기
 `field_validator` 가 돌려준 값이 필드에 들어간다.
 `return v` 를 빠뜨리면 오류 없이 원래 값이 아닌 `None` 이 들어간다 — `username: str` 필드인데도 그 값이 `None` 이 된다(pydantic 2.14.4).
-`model_validator(mode='after')` 도 `self` 를 돌려줘야 한다 — 빠뜨리면 「검증기가 `self` 가 아닌 값을 돌려준다」는 경고가 뜨고, `모델.model_validate(...)` 는 인스턴스 대신 `None` 을 돌려준다(pydantic 2.14.4).
+`model_validator(mode='after')` 도 `self` 를 돌려줘야 한다 — 빠뜨렸을 때 벌어지는 일은 모델을 만드는 길에 따라 다르다. `모델(...)` 로 만들면 객체는 만들어지고 「검증기가 `self` 가 아닌 값을 돌려준다」는 경고(`UserWarning`)만 뜬다. `모델.model_validate(...)` 로 만들면 경고도 없이 인스턴스 대신 `None` 이 돌아온다(pydantic 2.14.4).
 
 ### 5. 필드 둘을 비교하는 규칙을 `field_validator` 에 넣기
 `field_validator` 는 값 하나만 받는다.
