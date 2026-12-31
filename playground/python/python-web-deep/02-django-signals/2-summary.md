@@ -119,6 +119,7 @@ obj.delete()
 
 - `pre_delete` 수신자는 지워지기 전의 객체를 본다 — 그래서 「삭제 예정」 기록에 알맞다.
 - 삭제 뒤 `pk` 가 `None` 이 되므로, 같은 객체를 다시 `save()` 하면 (2)의 ① 판정에서 새 객체로 취급된다.
+- 실제 Django 는 ③ 의 차례가 다르다 — `post_delete` 수신자가 불릴 때는 pk 가 아직 남아 있고, `delete()` 가 돌아온 뒤에야 `None` 이 된다(Django 6.1.4 로 돌려 확인했다 — 두 수신자 모두 `pk=1` 을 보았다).
 
 ### (4) `sender` 거르기
 
@@ -267,17 +268,19 @@ article_published.send(sender="Editor", article_id=7)
 `send` 는 넘긴 키워드를 모든 수신자에게 보낸다.
 `notify_seller(sender, order_id)` 처럼 `**kwargs` 를 빼면 `amount=50000` 을 받을 자리가 없어 `TypeError` 가 난다.
 매개변수 이름이 `send` 의 키워드와 다를 때도 같은 오류가 난다.
+실제 Django 는 `DEBUG` 가 켜져 있으면 더 일찍 막는다 — `connect` 가 `**kwargs` 없는 수신자를 `ValueError`(`Signal receivers must accept keyword arguments (**kwargs).`)로 거절한다(`django/dispatch/dispatcher.py`). `DEBUG` 가 꺼져 있으면 등록은 되고 `send` 때 `TypeError` 가 난다.
 
 ### 4. `sender` 를 잘못 걸러 엉뚱한 저장에 반응하거나 반응하지 않는다
 
 `sender` 를 비우면 모든 모델의 저장에 반응한다.
 이 시뮬레이션은 클래스를 `==` 로 비교하므로, 하위 클래스의 저장은 상위 클래스로 건 수신자에 오지 않는다.
+실제 Django 도 같다 — `Order` 를 상속한 모델과 `Order` 의 프록시 모델을 저장했을 때 `sender=Order` 로 건 수신자는 불리지 않았다(Django 6.1.4 로 돌려 확인했다).
 
 ### 5. 수신자 안에서 저장하면 시그널이 또 나간다
 
 `create_profile` 안의 `profile.save()` 도 `post_save` 를 보낸다(`sender=Profile`).
 이번에는 `sender` 거르기 덕에 `create_profile` 이 다시 불리지 않는다.
-`post_save` 수신자가 `sender` 도 `created` 도 거르지 않고 같은 객체를 다시 저장하면 수신자가 끝없이 자기를 부르게 된다(원본에 근거 없음 — 코드를 읽어 추론).
+`post_save` 수신자가 `sender` 도 `created` 도 거르지 않고 같은 객체를 다시 저장하면 수신자가 끝없이 자기를 부르다가 `RecursionError` 로 멈춘다(원본에는 없는 이야기다 — Django 6.1.4 에서 수신자 안에 `instance.save()` 만 두고 돌려 확인했다).
 
 ### 6. 시그널은 동기다 — 느린 일이 저장을 붙잡는다
 
@@ -288,8 +291,8 @@ article_published.send(sender="Editor", article_id=7)
 ### 7. 원본 주석 `providing_args deprecated in 4.0+`
 
 원본의 주장 → `Signal()` 의 `providing_args` 인자가 4.0 이후로 폐기 예정이라는 것이다.
-왜 의심스러운가 → 폐기 예고와 실제 제거가 다른 버전에서 일어났을 수 있어, 「4.0+ 에서 deprecated」라는 표현이 정확한지 불분명하다(확인 필요).
-이 시뮬레이션의 `Signal.__init__` 도 `providing_args` 를 받기만 하고 쓰지 않는다.
+실제는 한 단계씩 이르다 → 폐기 예고는 Django 3.1 에서 나왔고(릴리스 노트: 문서 구실만 하던 인자라 주석이나 독스트링으로 옮기라고 한다), 4.0 에서는 아예 제거됐다. 그래서 4.0 부터는 「deprecated」가 아니라 쓸 수 없는 인자다 — Django 6.1.4 에서 `Signal(providing_args=['x'])` 는 `TypeError: Signal.__init__() got an unexpected keyword argument 'providing_args'` 로 멈춘다(돌려 확인했다).
+이 시뮬레이션의 `Signal.__init__` 은 `providing_args` 를 받기만 하고 쓰지 않는다 — 실제 Django 와 다른 점이다.
 
 ### 8. 타입 힌트와 실제 내용이 어긋난다
 
@@ -301,18 +304,19 @@ article_published.send(sender="Editor", article_id=7)
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `id(self)` 를 pk 로 쓰면 객체마다 다른 값이 나온다 | 파이썬 언어는 「살아 있는 동안 객체마다 고유한 정수」만 보장한다. 그 값이 메모리 주소라는 것은 CPython 구현의 동작이다. 실행할 때마다 값이 달라 미리 알 수 없다 |
-| 수신자는 등록한 순서대로 불린다 | 이 시뮬레이션의 코드(리스트 끝에 붙이고 앞에서부터 순회)가 보장한다. 실제 Django 가 순서를 약속하는지는 (확인 필요) |
+| 수신자는 등록한 순서대로 불린다 | 이 시뮬레이션의 코드(리스트 끝에 붙이고 앞에서부터 순회)가 보장한다. 실제 Django 도 문서로 약속한다 — 수신자는 한 번에 하나씩, 등록한 순서대로 불린다. 다만 비동기 수신자가 섞이면 동기 · 비동기끼리 묶어 부르므로 먼저 등록한 비동기 수신자가 동기 수신자보다 뒤에 돌 수 있다(Django 문서 `topics/signals`) |
 | 시그널은 동기로 실행된다 | 이 시뮬레이션의 `send` 코드가 보장하고, 원본이 Django 의 성질로 적는다 |
-| `sender` 는 클래스를 `==` 로 비교한다 | 이 시뮬레이션의 코드다. 실제 Django 의 비교 방식은 (확인 필요) |
+| `sender` 는 클래스를 `==` 로 비교한다 | 이 시뮬레이션의 코드다. 실제 Django 는 `id(sender)` 를 열쇠로 수신자를 찾는다(`django/dispatch/dispatcher.py` 의 `_make_id`) — 값이 같아도 다른 객체면 맞지 않는다. 클래스는 하나뿐인 객체라 결과가 같지만, 문자열 발신자는 다르다: 리터럴 `'PaymentService'` 로 건 수신자가 실행 중에 이어 붙여 만든 같은 글자의 문자열에는 반응하지 않았다(Django 6.1.4 로 돌려 확인했다) |
+| `created` 는 pk 가 `None` 이었는지로 정한다 | 이 시뮬레이션의 코드다. 실제 Django 는 이번 저장이 새 레코드를 만들었는지로 정한다 — DB 에 없는 pk 를 직접 넣어 저장한 객체도 `created=True` 로 왔다(Django 6.1.4 로 돌려 확인했다) |
 | `ready()` 에서 `signals.py` 를 임포트한다 | 파이썬 언어가 아니라 Django 프레임워크의 관례다(원본 팁) |
-| `providing_args` 가 4.0+ 에서 폐기 | 원본 주석의 주장일 뿐이다(확인 필요) |
+| `providing_args` 가 4.0+ 에서 폐기 | 원본 주석의 주장이고 정확하지 않다 — Django 릴리스 노트로는 3.1 에서 폐기 예고, 4.0 에서 제거다(「어디서 틀리나 7」) |
 
 ## 언제 쓰고 언제 안 쓰나
 
 | 상황 | 쓸 것 | 쓰지 말 것 |
 |---|---|---|
 | 사용자를 만들 때 프로필을 자동으로 함께 만들기 | `post_save` + `sender=User` + `if created:` | `User.save()` 안에 프로필 코드를 직접 넣기 |
-| 삭제 전에 기록 남기기 | `pre_delete` | `post_delete`(이미 pk 가 지워진 뒤) |
+| 삭제 전에 기록 남기기 | `pre_delete` | `post_delete`(이 시뮬레이션에서는 이미 pk 가 지워진 뒤다 — 실제 Django 에서는 pk 는 남아 있지만 레코드가 DB 에서 이미 사라졌다) |
 | 결제 완료에 여러 기능이 반응 | 커스텀 시그널 하나 + 수신자 여럿 | 결제 코드가 영수증 · 재고 · 알림 함수를 차례로 직접 부르기 |
 | 메일처럼 오래 걸리는 후처리 | 원본이 권하는 Celery 같은 비동기 처리 | 수신자 안에서 바로 처리하기(저장이 그만큼 느려진다) |
 | 저장과 반드시 한 흐름으로 읽혀야 하는 핵심 업무 규칙 | 그 코드 안에 직접 쓰기(원본에 근거 없음 — 추론) | 시그널로 숨기기 — 어디서 불리는지 코드에 안 보인다 |
@@ -355,10 +359,12 @@ article_published.send(sender="Editor", article_id=7)
 
 ## 더 들어가면
 
-- 실제 Django 의 `connect` 는 기본으로 수신자를 약한 참조로 들고 있어, 지역 함수나 람다를 등록하면 사라질 수 있다고 알려져 있다 — `weak=False` 로 막는다(확인 필요).
-- 같은 수신자가 두 번 등록되는 것을 막으려고 `dispatch_uid` 인자를 쓴다(확인 필요).
-- 실제 Django 의 `send` 는 수신자가 예외를 던지면 그대로 전파하고, `send_robust` 는 예외를 잡아 결과 리스트에 담는다(확인 필요).
-- 실제 Django 의 `disconnect` 는 제거했는지를 참/거짓으로 돌려준다(확인 필요).
-- `QuerySet.update()` 나 `bulk_create()` 처럼 모델의 `save()` 를 거치지 않는 경로에서는 `pre_save` · `post_save` 가 오지 않는다고 알려져 있다(확인 필요).
-- 최근 Django 에는 비동기 수신자와 `asend` 가 들어왔다는 설명이 있다 — 버전은 (확인 필요).
-- 트랜잭션이 커밋된 뒤에 일을 하려면 `transaction.on_commit` 을 함께 쓰는 패턴이 있다(확인 필요).
+아래 일곱은 Django 6.1 문서로 확인했고, 앞의 다섯은 Django 6.1.4 로 돌려도 보았다.
+
+- 실제 Django 의 `connect` 는 기본으로 수신자를 약한 참조(그 객체를 붙잡아 두지 않는 참조)로 들고 있어, 지역 함수나 람다를 등록하면 수거되어 사라진다 — 함수 안에서 정의해 등록한 수신자와 람다는 `send` 때 불리지 않았고, `weak=False` 로 등록한 것은 불렸다.
+- 실제 Django 는 같은 함수를 같은 `sender` 로 두 번 `connect` 해도 한 번만 등록한다(이 시뮬레이션은 두 번 붙인다). `dispatch_uid` 는 객체마다 정체가 달라지는 바운드 메서드처럼 이 방법으로 겹침을 못 막는 수신자에 쓴다 — 같은 `dispatch_uid` 로는 한 번만 묶인다.
+- 실제 Django 의 `send` 는 수신자가 예외를 던지면 그대로 전파해 뒤 수신자가 불리지 않고, `send_robust` 는 `Exception` 을 잡아 그 수신자의 결과 자리에 예외 객체를 담고 끝까지 돈다.
+- 실제 Django 의 `disconnect` 는 제거했으면 `True`, 뺄 것이 없었으면 `False` 를 돌려준다.
+- `QuerySet.update()` 나 `bulk_create()` 처럼 모델의 `save()` 를 거치지 않는 경로에서는 `pre_save` · `post_save` 가 오지 않는다.
+- 비동기 수신자와 `asend` · `asend_robust` 는 Django 5.0 에 들어왔다. 6.1 부터는 비동기 수신자들을 `asyncio.TaskGroup` 으로 함께 돌린다.
+- 트랜잭션이 커밋된 뒤에 일을 하려면 `transaction.on_commit(함수)` 를 쓴다 — 수신자 안에서 메일 같은 후처리를 바로 하지 않고 여기에 걸어 두면 롤백된 저장에 대해서는 실행되지 않는다.
