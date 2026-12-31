@@ -261,4 +261,4 @@ Chrome 과 Firefox 는 브라우저의 기본 스타일 시트에서 자동완�
 - 글자색도 마찬가지다 — Chrome 의 기본 스타일 시트는 자동완성된 칸에 `color: FieldText !important` 를 두어 작성자의 `color` 가 먹지 않는다. 글자색을 바꾸려면 `-webkit-text-fill-color` 를 쓴다(Chrome 159 에서 확인 — `color: red` 를 준 칸의 글자는 검정 그대로이고, `-webkit-text-fill-color: red` 를 준 칸의 글자는 빨갛다).
 - 배경 전환에 아주 긴 `transition` 시간이나 지연을 줘서 기본 배경색이 사실상 나타나지 않게 하는 우회로도 있다 — 전환 중인 값은 캐스케이드에서 브라우저의 `!important` 보다도 앞선다(CSS Cascading 5. Chrome 159 에서 `transition: background-color 600000s` 를 준 칸은 자동완성 뒤에도 배경이 흰색 그대로다).
 - 자동완성된 값을 사용자가 고쳐 쓰면 `:autofill` 상태가 풀린다 — HTML 표준이 그렇게 정한다(Chrome 159 에서 확인 — 채워진 칸에 글자를 하나 더 치면 평소 모양으로 돌아간다).
-- HTML 표준과 Selectors Level 4 초안은 `input` 요소만 말하지만, Chrome 과 Firefox 의 기본 스타일 시트에는 자동완성된 `select` · `textarea` 를 위한 규칙도 들어 있다(두 브라우저의 소스). 실제로 `select` · `textarea` 에 `:autofill` 이 붙는지는 재지 못했다 (확인 필요).
+- HTML 표준과 Selectors Level 4 초안은 `input` 요소만 말하지만, Chrome 과 Firefox 의 기본 스타일 시트에는 자동완성된 `select` · `textarea` 를 위한 규칙도 들어 있다(두 브라우저의 소스). Chrome 159 에서는 실제로 `select` 와 `textarea` 에도 `:autofill` 이 붙는다(카드 만료 월 · 연도와 주소 칸을 자동완성으로 채워 확인). Firefox 에서는 재지 못했다.

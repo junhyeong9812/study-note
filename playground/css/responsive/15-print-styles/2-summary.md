@@ -261,7 +261,7 @@ table, figure {                     → 요소 안쪽에서 쪽이 나뉘는 것
 | `<link media="print">` 스타일시트는 인쇄 때만 적용된다 | HTML · CSS 명세 |
 | `a[href]` 는 `href` 가 있는 `a` 만 고른다 · `attr(href)` 가 속성 값을 `content` 에 넣는다 | CSS 명세(선택자 · 생성 콘텐츠) |
 | `!important` 작성자 선언이 일반 선언과 중요 표시 없는 인라인 스타일을 이긴다 | CSS 명세(캐스케이드) |
-| `break-*: avoid` 가 실제로 얼마나 지켜지나 | 브라우저 구현 — 명세(CSS Fragmentation)는 「피한다」고만 정하고, 나눌 자리가 모자라면 먼저 `orphans` · `widows` 를, 그래도 모자라면 `avoid` 를 접게 한다. `break-after: avoid` 는 Chrome 50 부터 지켜지고 Firefox · Safari 에서는 효과가 없다(MDN 호환 자료) |
+| `break-*: avoid` 가 실제로 얼마나 지켜지나 | 브라우저 구현 — 명세(CSS Fragmentation)는 「피한다」고만 정하고, 나눌 자리가 모자라면 먼저 `orphans` · `widows` 를, 그래도 모자라면 `avoid` 를 접게 한다. `break-after: avoid` 는 Chrome 이 인쇄에서 108 부터 지키고(Chrome 108 베타 발표 글 — 값을 받기만 한 것은 50 부터다) Firefox · Safari 에서는 효과가 없다(MDN 호환 자료) |
 | `orphans` / `widows` 지원 범위 | 브라우저 구현 — Chrome 25 · Safari 1.3 부터이고 Firefox 는 지원하지 않는다(MDN 호환 자료. Firefox 162 의 `CSS.supports('orphans: 3')` 는 거짓이다) |
 | `!important` 를 「적극 사용해도 괜찮은 유일한 상황」 | 원본의 권고(관례) — 언어 보장 아님 |
 | Ctrl+P 로 인쇄 미리보기가 열린다 | 브라우저 · 운영체제의 단축키 관례 — CSS 와 무관 |

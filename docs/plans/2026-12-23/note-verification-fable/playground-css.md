@@ -1669,12 +1669,24 @@
 
 갈래별 수: 사실 7 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 2(`select` · `textarea` 에 `:autofill` 이 붙는지 — 채워지게 만들지 못했다 · 사용자 이름 칸의 자동완성 — 카드 정보 칸으로 쟀고 저장된 아이디로는 재지 못했다. Firefox 에서도 재지 못했다).
 
+### 묶음 13 을 출처와 다시 대조하며 바로잡은 것(2026-12-31)
+
+위 표의 출처(명세 일곱 · W3C 에 실린 Selectors 4 의 2013 · 2018 · 2022 · 2026년 판 · HTML 표준 · 호환 자료 · 두 브라우저의 기본 스타일 시트)를 새로 받아 맞춰 봤고, 잰 값을 Chrome 159 와 Firefox 162 에서 새로 쟀다. 인용한 대목은 모두 있었다. 아래 다섯 곳은 넓거나 사실과 달라 고쳤다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `15-print-styles/2-summary.md`:264 | 사실 | `break-after: avoid` 는 "Chrome 50 부터 지켜지고" → 인쇄에서 지키는 것은 108 부터, 50 은 값을 받기만 한 판 | Chrome 108 베타 발표 글 <https://developer.chrome.com/blog/chrome-108-beta> "Support for the avoid value of the CSS fragmentation properties break-before, break-after, and break-inside when printing." · Chrome Platform Status 의 같은 기능 "without LayoutNG, Blink didn't support the 'avoid' value on the break-before and break-after properties"(108). 호환 자료의 `avoid` 는 50 이라고만 적는다 | 고침 |
+| `35-local-link/2-summary.md`:151 · 169 | 사실 | "초안의 글이 한 번 뒤집혔고" → 두 번(떼고 비교 → 함께 비교 → 다시 떼고 비교) · "구현은 없다" → 찾지 못했다(Safari 는 재지 못했다) | Selectors 4 의 2013-05-02 판 "Any fragment identifiers are stripped before matching the document’s URL against the link’s URL" · 2018-11-21 판과 2022-11-11 판 "the fragment URL of the current URL must also match" | 고침 |
+| `36-playing/2-summary.md`:130 · 178 ~ 182 · 221 · `3-answer.md`:36 | 사실 | 빈 소스에서 `:playing` 이 걸리는 길이 `play()` 뿐인 것처럼 적힘 · "사용자는 `:playing` 상태를 만들 수 없다" → 마우스로 누를 때로 좁히고, Firefox 의 스페이스 키와 `<video src="">` 의 다른 결과를 덧붙임 | 잰 값(글의 데모 — 마우스로 누르면 두 브라우저 모두 `paused` 참. Tab 으로 초점을 옮겨 스페이스 키를 누르면 Firefox 162 는 `paused` 거짓 · 테두리 `rgb(34, 197, 94)`, Chrome 159 는 참. `<video src="">` 의 `play()` 는 두 브라우저 모두 `NotSupportedError` 이고 `paused` 참) | 고침 |
+| `37-paused/2-summary.md`:201 | 사실 | "재생 막대를 눌러도 멈춤 상태 그대로다" → 마우스로 누를 때로 좁히고, Firefox 에서 풀리는 두 경우를 덧붙임 | 잰 값(Firefox 162 — 정답 코드에서 스페이스 키, 소스가 없는 데모에서 재생 버튼을 누르면 `paused` 거짓. Chrome 159 는 둘 다 참) | 고침 |
+| `38-autofill/2-summary.md`:264 | 사실 | `select` · `textarea` 에 붙는지 "재지 못했다 (확인 필요)" → Chrome 159 에서는 붙음 | 잰 값(Chrome 159 의 `Autofill.trigger` — 카드 정보로 채운 만료 월 · 연도의 `select`, 주소로 채운 `textarea` 와 `select` 가 `:autofill` 에 맞고 배경 `rgb(232, 240, 254)`) | 고침 |
+
 ### 묶음 13 의 합계와 다음 묶음에 알릴 것
 
-다섯 주제 2,700줄. 고침 — 사실 29 · 낡음 6 · 이해 3. 구조 제안 5. 확인하지 못함 5. 퀴즈 질문의 글은 고치지 않았다(35 의 실습 「확인 방법」 한 줄의 "지원 여부는 확인 필요"만 잰 값으로 바꿨다).
+다섯 주제 2,700줄. 고침 — 사실 29 · 낡음 6 · 이해 3. 구조 제안 5. 확인하지 못함 5(38 의 `select` · `textarea` 는 다시 대조하며 Chrome 에서 확인했다). 퀴즈 질문의 글은 고치지 않았다(35 의 실습 「확인 방법」 한 줄의 "지원 여부는 확인 필요"만 잰 값으로 바꿨다).
 
 - **초안의 단계가 바뀐 선택자가 있다** — `:local-link` 는 Level 4 에서 Level 5 로 미뤄졌고 규칙(프래그먼트 비교)도 뒤집혔다. 글이 "Level 4 초안은 … 적는 것으로 보인다"라고 적은 자리는 지금의 편집자 초안과 W3C 에 실린 옛 판을 둘 다 받아 본다. Level 4 의 「바뀐 점」 목록에 "Deferred … to Level 5"로 적힌 것이 여럿이다(`:blank` · 격자 열 선택자 · 시간 차원 의사 클래스 · `:interest-source`).
-- **"영영 ~ 않는다" · "~ 방법이 없다"는 스크립트의 길을 따로 본다** — 36 의 "소스가 비면 영영 걸리지 않는다"는 재생 막대로는 맞고 `play()` 로는 틀렸다. 의사 클래스가 보는 것이 화면의 일이 아니라 요소의 값(`paused`)이기 때문이다.
+- **"영영 ~ 않는다" · "~ 방법이 없다"는 스크립트의 길을 따로 본다** — 36 의 "소스가 비면 영영 걸리지 않는다"는 재생 막대를 마우스로 누를 때는 맞고 `play()` 와 Firefox 의 스페이스 키로는 틀렸다. 의사 클래스가 보는 것이 화면의 일이 아니라 요소의 값(`paused`)이기 때문이다.
 - **미디어 상태 의사 클래스는 2026년에 세 엔진이 다 받게 됐다**(Chrome 158 · Firefox 150) — "지원이 제한적"이라 적힌 자리는 호환 자료로 다시 본다.
 - **자동완성은 Chrome 의 개발자 도구 프로토콜 `Autofill.trigger` 로 화면 없이 일으킬 수 있다**(카드 정보 칸 · `localhost` 로 연 쪽). 인쇄는 인쇄 매체 흉내와 PDF 내보내기(쪽마다 글자를 뽑아 대조)로 잰다 — Firefox 도 PDF 는 내보낼 수 있다.
 - 소스가 빈 미디어에서 `play()` 가 돌려주는 약속은 끝나지 않는다 — 재는 스크립트가 그것을 기다리면 멈춘다.
