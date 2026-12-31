@@ -936,6 +936,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 
 | slug | 요지 | 선행 | ⚠ 깨지면 | 🔧 | 📚 | 등급 | 기존 |
 |---|---|---|---|---|---|---|---|
+| 37-membership-gossip-and-failure-detection | 멤버십·가십·장애 감지 — 감지와 전파의 분리, 가십(anti-entropy·rumor), SWIM(probe·간접 probe·의심·incarnation), 적응형 감지(Lifeguard), 약한 멤버십과 강한 멤버십(읽는 자리: 09 뒤 · 10 앞) | 02, 03 | 바쁜 노드 하나가 멀쩡한 노드들을 failed로 퍼뜨림(flapping); 손상된 가십 한 비트가 전체로 퍼짐(S3 2008); 가십 목록으로 주인을 정해 **주인이 둘**; 의심 시간이 전파보다 짧아 멀쩡한 노드가 줄줄이 빠짐 | 전염 모델(log n 전파), incarnation 번호, 섞은 목록 라운드로빈, 전송 횟수 버퍼 | Das 외 2002(SWIM) · Demers 외 PODC 1987 · van Renesse 외 1998 · Dadgar 외 2018(Lifeguard) · memberlist 소스 · Redis Cluster 명세 | 권장 | 신규 |
 | 10-leader-election | 리더 선출·리스·임기 | 02, 04 | 네트워크 분할 → **리더 둘**(split-brain); 리스 시계 의존 | 임기 번호(에포크) | DDIA 9장 | 필수 | `ops-patterns/12-leader-election` |
 | 28-consensus-paxos | Paxos 기본형 | 10 | — (이해 난도 — Raft로 대체 학습) | 제안 번호·정족수 교집합 | Lamport 2001 "Paxos Made Simple" · 6.5840 L4 | 권장 | 신규 |
 | 11-consensus-raft | 리더 선출·로그 복제·안전성·멤버십 변경 | 10 | 과반 없는 쪽 쓰기 거부(가용성 저하); 선거 타임아웃 튜닝 실패 → 선거 폭풍 | **복제 로그**, 무작위 타임아웃 | Ongaro–Ousterhout 2014 · 6.5840 L6–L7 | 필수 | 신규 |

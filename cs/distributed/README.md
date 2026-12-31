@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §10에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 36 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 37 · 검수 완료 0
 
 > 모델(무엇이 실패하나) → 시간 → 복제·일관성 → 합의·조정 → 분산 트랜잭션·데이터 흐름. 기존 ops-patterns의 분산 패턴(논리 시계·CRDT·리더 선출·분산 락·Snowflake·outbox·saga·event sourcing)이 **이론 단원 안으로** 들어온다.
 > 뼈대: DDIA 1판 5·8·9·10·11장(확인), MIT 6.5840 Spring 2026 강의(이하 6.5840 L#, 확인), 원논문.
@@ -45,6 +45,7 @@
 | 12 | `coordination-and-fencing` | ZooKeeper·etcd·분산 락·**fencing token** | 필수 | 초안(Claude) | [12-coordination-and-fencing](12-coordination-and-fencing/) · [../ops-patterns/11-distributed-lock](../ops-patterns/11-distributed-lock/) |
 | 13 | `distributed-id-generation` | Snowflake·UUIDv7·시퀀스 블록 | 권장 | 초안(Claude) | [13-distributed-id-generation](13-distributed-id-generation/) · [../ops-patterns/13-snowflake](../ops-patterns/13-snowflake/) |
 | 28 | `consensus-paxos` | Paxos 기본형 | 권장 | 초안(Claude) | [28-consensus-paxos](28-consensus-paxos/) |
+| 37 | `membership-gossip-and-failure-detection` | 멤버십·가십·장애 감지 — 감지와 전파의 분리, 가십(anti-entropy·rumor), SWIM(probe·간접 probe·의심·incarnation), 적응형 감지(Lifeguard), 약한 멤버십과 강한 멤버십(읽는 자리: 09 뒤 · 10 앞) | 권장 | 초안(Claude) | [37-membership-gossip-and-failure-detection](37-membership-gossip-and-failure-detection/) |
 
 ## 10.5 분산 트랜잭션·데이터 흐름
 
