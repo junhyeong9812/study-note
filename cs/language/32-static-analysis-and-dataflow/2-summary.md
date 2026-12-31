@@ -6,7 +6,7 @@
 04 뒤에 읽고 [05](../05-type-systems/2-summary.md)로 넘어간다. 완벽한 분석기가 없다는 증명과 건전 · 완전의 뜻은 [algorithm/41](../../algorithm/41-computability-and-halting/2-summary.md)이 다뤘고, 도구를 팀에 들이는 법(게이트 · 베이스라인)은 [engineering-practice/14](../../engineering-practice/14-quality-standards/2-summary.md) · [15](../../engineering-practice/15-security-standards/2-summary.md)가 다룬다. 여기서는 그 사이, 분석기의 안쪽만 본다.
 
 - *정적 분석(static analysis)*: 프로그램을 실행하지 않고 코드를 읽어 실행 때의 성질을 알아내는 일. 컴파일러의 최적화([22](../22-ir-and-optimization/2-summary.md))도, 오류 찾기도, IDE의 "이 함수를 부르는 곳"도 같은 기술을 쓴다(Møller · Schwartzbach, *Static Program Analysis* 1.1절).
-- *오탐 · 미탐*: 없는 결함을 있다고 하는 것, 있는 결함을 놓치는 것. 표와 건전(sound) · 완전(complete)의 뜻은 algorithm/41의 5절에 있다. 테스트는 입력 몇 개를 실제로 돌려 돌린 길만 안다. 정적 분석은 가능한 길을 모두 따지는 대신 답에 "모른다"를 섞는다.
+- *오탐 · 미탐*: 없는 결함을 있다고 하는 것, 있는 결함을 놓치는 것. 표와 건전(sound) · 완전(complete)의 뜻은 algorithm/41의 5절에 있다. 테스트는 입력 몇 개를 실제로 돌려 돌린 길만 안다. 가능한 길을 모두 따지려는 정적 분석은 대신 답에 "모른다"를 섞는다.
 
 쉬운 예: 건물의 소방 점검을 불을 내지 않고 한다.
 - 창고의 물건 딱지에서 "인화성"이라는 글자를 찾는다. 빠르지만 딱지를 떼면 못 찾는다.
@@ -68,7 +68,7 @@ function run(code) {
 }
 ```
 
-(실험, ESLint 6.4.0 · Node 18.19.1, 2026-12-31 · 설정 파일 없이 규칙 `eqeqeq` · `no-unused-vars` · `no-unreachable` · `no-eval` · `no-undef`만 켬)
+(실험, ESLint 6.4.0 · Node 18.19.1, 2026-12-31 · 설정 파일 없이 규칙 `eqeqeq` · `no-unused-vars` · `no-unreachable` · `no-eval` · `no-undef`만 켬 · 파일 끝의 `module.exports` 줄은 싣지 않음)
 
 ```text
    2:7   warning  'unused' is assigned a value but never used  no-unused-vars
@@ -85,7 +85,7 @@ function run(code) {
 
 ### 2. 데이터 흐름 분석의 틀 — 추상 값 · 전달 함수 · 합류 · 고정점
 
-[22](../22-ir-and-optimization/2-summary.md) 3절은 데이터 흐름 분석을 "CFG 위에서 사실을 퍼뜨려 더 안 바뀔 때까지 반복하는 방법"이라고 적었다. 여기서는 그 부품 넷을 본다.
+[22](../22-ir-and-optimization/2-summary.md) 3절은 데이터 흐름 분석을 CFG의 간선을 따라 사실을 퍼뜨려 더 안 바뀔 때까지 반복하는 방법이라고 적었다. 여기서는 그 부품 넷을 본다.
 
 - *추상 값(abstract value)*: 실제 값을 몇 개의 묶음으로 줄인 것. "null인가"만 궁금하면 참조 하나의 값은 넷이면 된다.
 
@@ -97,8 +97,8 @@ function run(code) {
           UNREACHED        ← 아직 이 지점에 닿은 길이 없다
 ```
 
-- 책의 부호 분석이 같은 꼴이다. 값을 양 · 음 · 0으로 묶고, 모를 때를 위해 "a special abstract value (⊤) representing “don’t know”"를 둔다(4.1절). 위로 갈수록 덜 아는 것이고, 이렇게 차례가 매겨진 값의 집합을 *격자(lattice)*라고 부른다([math/03](../../math/03-sets-relations-orders/2-summary.md)의 부분 순서).
-- *전달 함수(transfer function)*: 문장 하나가 추상 값을 어떻게 바꾸는가. `conn = null`은 들어온 값이 무엇이든 `NULL`을 내고, `conn = open()`은 `NONNULL`을 내고, 대입이 아닌 문장은 들어온 값을 그대로 낸다.
+- 책의 부호 분석이 같은 꼴이다. 값을 양 · 음 · 0으로 묶고, 모를 때를 위해 "a special abstract value (⊤) representing “don’t know”"를 둔다(4.1절). 위로 갈수록 덜 아는 것이고, 이렇게 순서가 있고([math/03](../../math/03-sets-relations-orders/2-summary.md)의 부분 순서) 어느 값들이든 "모두보다 위인 가장 낮은 값"과 "모두보다 아래인 가장 높은 값"이 정해지는 집합을 *격자(lattice)*라고 부른다.
+- *전달 함수(transfer function)*: 문장 하나가 추상 값을 어떻게 바꾸는가. `conn = null`은 들어온 값이 무엇이든 `NULL`을 내고, `conn = open()`은 `NONNULL`을 내고, 대입이 아닌 문장은 들어온 값을 그대로 낸다. 아직 닿은 길이 없는 문장은 대입이라도 `UNREACHED`로 둔다(시작 문장은 닿은 것으로 친다).
 - *합류(join)*: 길 둘이 만나는 지점에서 두 값을 하나로 합치는 연산. `NULL`과 `NONNULL`이 만나면 `MAYBE`다. 분석이 정밀도를 잃는 첫째 자리가 여기다.
 - *고정점(fixed point)*: 모든 노드에서 "들어온 값을 합류하고 전달 함수를 적용한 결과"가 지금 값과 같아진 상태. 반복문이 있으면 뒤의 값이 앞으로 돌아오므로 한 번 지나가서는 닿지 않는다.
 
@@ -125,7 +125,7 @@ static Nullness joinConservative(Nullness left, Nullness right) {
     return left == right ? left : Nullness.MAYBE;
 }
 
-// 작업 목록: 값이 바뀐 노드의 다음 노드만 다시 계산한다 (실험 B · C의 코드에서 조건 간선을 거르는 줄만 뺐다)
+// 작업 목록: 값이 바뀐 노드의 다음 노드만 다시 계산한다 (실험 B · C의 코드에서 조건 간선을 거르는 줄과 횟수 · 출력 줄을 뺐다)
 while (!worklist.isEmpty()) {
     int current = worklist.poll();
     Nullness in = Nullness.UNREACHED;
@@ -141,7 +141,7 @@ while (!worklist.isEmpty()) {
 }
 ```
 
-- **끝나는 까닭.** 값은 격자에서 위로만 움직이고 격자의 높이가 유한하다. 위 격자에서 한 노드의 값은 많아야 두 번 오른다. 책의 고정점 정리도 "finite height"를 조건으로 둔다(4.4절). 구간처럼 높이가 끝없는 격자를 쓰면 반복이 끝나지 않을 수 있어, 값을 일부러 크게 건너뛰는 *넓히기(widening)*를 쓴다(6.2절).
+- **끝나는 까닭.** 들어오는 값이 위로 가면 합류와 전달 함수의 결과도 위로 가거나 그대로다(*단조*, monotone). 그래서 값은 격자에서 위로만 움직이고, 격자의 높이는 유한하다. 위 격자에서 한 노드의 값은 많아야 두 번 오른다. 책의 고정점 정리도 이 둘(monotone · "finite height")을 조건으로 둔다(4.4절). 구간처럼 높이가 끝없는 격자를 쓰면 반복이 끝나지 않을 수 있어, 값을 일부러 크게 건너뛰는 *넓히기(widening)*를 쓴다(6.2절).
 - 격자와 프로그램 분석을 이은 것은 Kildall(1973), Kam과 Ullman(1977)의 연구다(책 4장 들머리). 분석이 건전하다는 것의 뜻을 언어의 의미와 이어 따지는 이론이 Cousot 부부가 1970년대에 낸 *추상 해석(abstract interpretation)*이다(12장 들머리). 이 논문들은 이 글에서 직접 읽지 않았다.
 
 ### 실험 B: 작업 목록이 고정점에 닿기까지
@@ -170,7 +170,7 @@ while (!worklist.isEmpty()) {
 
 ### 3. 방향과 합치는 법 — 앞 · 뒤, may · must
 
-데이터 흐름 분석은 두 가지를 고르면 종류가 정해진다(책 5.8절).
+"사실의 집합"을 퍼뜨리는 데이터 흐름 분석은 방향과 합치는 법으로 네 종류로 나뉜다(책 5.8절).
 
 ```text
                  앞으로(지나온 일을 안다)           뒤로(앞으로 일어날 일을 안다)
@@ -209,7 +209,7 @@ flagged / split by flag     : use(conn) sees NONNULL  -> silent (transfers=12)
 
 ### 4. 정밀도의 축 — 차례 · 경로 · 호출 문맥 · 별칭
 
-분석이 헛경고를 내는 까닭은 대개 아래 넷 가운데 하나를 뭉갰기 때문이다. 하나를 살릴 때마다 계산이 는다.
+분석이 헛경고를 내는 까닭은 대개 아래 넷 가운데 하나를 뭉갰기 때문이다. 하나를 살리면 대개 계산이 는다.
 
 - **차례(흐름 민감, flow-sensitive).** 문장의 차례를 보는가. 책 3.5절의 예에서 `x = alloc 17; x = 42; return x + 87;`은 실행하면 문제가 없는데 차례를 보지 않는 타입 분석은 거절한다 — "the order of execution of the program instructions is abstracted away". TypeScript의 좁히기(narrowing)는 타입 검사에 차례를 들인 것이다. 문서는 이것을 "control flow analysis"라 부르고, 변수가 "can be observed to have a different type at each point"라고 적는다(Handbook, Narrowing).
 - **경로(경로 민감, path-sensitive).** 합류에서 잃는 짝을 지키는가. 책 7장: 경로 민감과 관계 분석은 "preserving correlations that would otherwise be lost by joins"에 관한 것이다. 실험 C의 셋째 분석기가 이것의 가장 작은 꼴이다.
@@ -256,8 +256,8 @@ int always(void) {                    /* (다) 어느 길에도 대입이 없다
 ```
 
 - **`gcc -O0`은 진짜 결함 (나)를 놓쳤다.** GCC 문서: `-Wmaybe-uninitialized`는 "only possible in optimizing compilation, because otherwise GCC does not keep track of the state of variables". 이 경고의 분석은 최적화 단계 안에 있다. 문서는 그래서 경고가 나는 변수가 "depend on the precise optimization options and version of GCC used"라고 적는다.
-- **clang은 최적화 수준과 상관없이 같았다.** 최적화 단계에 기대지 않는 자리에서 판정한다는 뜻이다. (나)의 경고는 `-Wsometimes-uninitialized`이고 글은 "is used uninitialized whenever 'if' condition is false"였다. `-Wall`로는 나오지 않던 `-Wconditional-uninitialized`를 따로 켜자 (가)에도 "may be uninitialized when used here"가 났다 — 실험 C의 보수적 합류와 같은 답이다.
-- **javac는 (가)를 컴파일하지 않는다.** `error: variable conn might not have been initialized`. 명세가 조건식의 값을 보지 않기로 정했기 때문이다(algorithm/41의 실험과 같은 규칙 — "the values of expressions are not taken into account in the flow analysis", JLS 16장). 헛경고를 오류로 만든 대신 이 판정은 어느 Java 컴파일러에서나 같다.
+- **clang은 최적화 수준과 상관없이 같았다.** 코드를 만들지 않고 앞단만 돌리는 `-fsyntax-only`로도 같은 경고가 나왔다. 최적화 단계에 기대지 않고 판정한다는 뜻이다. (나)의 경고는 `-Wsometimes-uninitialized`이고 글은 "is used uninitialized whenever 'if' condition is false"였다. `-Wall`로는 나오지 않던 `-Wconditional-uninitialized`를 따로 켜자 (가)에도 "may be uninitialized when used here"가 났다 — 실험 C의 보수적 합류와 같은 답이다.
+- **javac는 (가)를 컴파일하지 않는다.** `error: variable conn might not have been initialized`. 명세가 조건식의 값을 보지 않기로 정했기 때문이다(algorithm/41의 실험과 같은 규칙 — "the values of expressions are not taken into account in the flow analysis", JLS 16장. `true` 같은 상수식과 `&&` · `||` · `? :`는 따로 다룬다). 헛경고를 오류로 만든 대신 이 판정은 어느 Java 컴파일러에서나 같다.
 - **경로를 따라가는 두 분석기는 (가)에 조용하고 (나)를 잡았다.** GCC 문서는 `-fanalyzer`를 "coverage-guided symbolic execution"이라 하고 Clang 문서는 Static Analyzer를 "path-sensitive, inter-procedural analysis based on symbolic execution technique"이라고 적는다.
 
 같은 분석기의 **보는 범위**도 돌렸다. 구조체의 버퍼를 `release()`가 해제하고 부른 쪽이 한 번 더 해제한다. `release()`를 같은 파일에 둔 것과 다른 파일에 둔 것 둘이다.
@@ -271,7 +271,8 @@ gcc -fanalyzer -flto own.c caller.c elsewhere.c  caller.c:8:5: warning: double-�
 ```
 
 - 같은 결함인데 `release()`의 몸이 다른 파일에 있으면 조용했다. 컴파일러는 파일 하나씩 보고, 그 파일에 없는 함수가 무엇을 하는지 모른다. 링크 때 전체를 보게 하자(`-flto` — [25](../25-lto-pgo-and-binary-size/2-summary.md)) 경고가 나왔다.
-- 모르는 함수를 만났을 때 "아무 일도 안 한다"고 치면 놓치고, "무슨 일이든 한다"고 치면 헛경고가 는다. 이 선택이 5절이다.
+- 모르는 함수를 무엇으로 쳤는지도 돌려 볼 수 있다. `malloc`한 버퍼를 해제하지 않고 돌아오는 함수에는 누수 경고가 났는데, 돌아오기 전에 몸을 모르는 `release_elsewhere(&b)`를 부르게 하자 조용해졌다(`gcc -fanalyzer`와 `clang --analyze`가 같았다). "아무 일도 안 한다"고 쳤다면 여전히 누수다. 두 도구는 넘겨준 칸에 무슨 일이든 있었을 수 있다고 보고, 그 칸에 대해 알던 것을 버렸다.
+- 알던 것을 버린 뒤가 갈린다. 확실할 때만 말하는 도구는 조용해져서 놓치고, "모르면 경고"하는 도구는 헛경고가 는다. 이 선택이 5절이다.
 
 ### 5. 건전함과 놓침 — 누가 무엇을 고르나
 
@@ -291,7 +292,7 @@ gcc -fanalyzer -flto own.c caller.c elsewhere.c  caller.c:8:5: warning: double-�
 - GCC 문서의 `-fanalyzer`: "It is neither sound nor complete: it can have false positives and false negatives. It is a bug-finding tool, rather than a tool for proving program correctness."
 - `go vet`의 문서: "Vet uses heuristics that do not guarantee all reports are genuine problems"이고, 모든 문제를 검사하지도 않으므로 "guidance only"로 쓰라고 적는다(Go 1.27.1 `cmd/vet/doc.go`).
 - TypeScript 설계 목표의 "하지 않을 것" 셋째: "Apply a sound or "provably correct" type system. Instead, strike a balance between correctness and productivity."(TypeScript 위키 Design Goals)
-- **리플렉션 · `eval` · 네이티브 코드.** Livshits 외(CACM 2015)는 실제로 쓰이는 전체 프로그램 분석 도구 가운데 일부러 건전하지 않은 선택을 하지 않은 것을 하나도 알지 못한다고 적는다. 흔한 꼴은 이렇다 — 대부분의 기능은 가능한 동작을 모두 넣어 넉넉하게 잡고, 몇 기능은 일어나지 않는 셈 친다. "A practical analysis, therefore, may pretend that eval does nothing, unless it can precisely resolve its string argument at compile time." 논문은 이런 분석에 *soundy*라는 이름을 붙이고, 무엇을 뺐는지 밝히라고 요구한다. 표로 든 것은 C/C++의 `setjmp`/`longjmp`와 포인터 연산, Java의 리플렉션과 JNI, JavaScript의 `eval`과 동적 코드 로딩이다. 건전하게만 잡지 않는 까닭도 같은 글에 있다. 모든 기능을 건전하게 넣으면 "destroys the precision of the analysis"이고, 정밀도를 잃으면 결과가 커져 규모도 감당하지 못한다.
+- **리플렉션 · `eval` · 네이티브 코드.** Livshits 외(CACM 2015)는 실제로 쓰이는 전체 프로그램 분석 도구 가운데 일부러 건전하지 않은 선택을 하지 않은 것을 하나도 알지 못한다고 적는다. 흔한 꼴은 이렇다 — 대부분의 기능은 가능한 동작을 모두 넣어 넉넉하게 잡고, 몇 기능은 일어나지 않는 셈 친다. "A practical analysis, therefore, may pretend that eval does nothing, unless it can precisely resolve its string argument at compile time." 논문은 이런 분석에 *soundy*라는 이름을 붙이고, 무엇을 뺐는지 밝히라고 요구한다. 표로 든 것에는 C/C++의 `setjmp`/`longjmp`와 포인터 연산, Java · C#의 리플렉션과 JNI, JavaScript의 `eval`과 동적 코드 로딩이 있다. 건전하게만 잡지 않는 까닭도 같은 글에 있다. 모든 기능을 건전하게 넣으면 "destroys the precision of the analysis"이고, 정밀도를 잃으면 결과가 커져 규모도 감당하지 못한다.
 
 ### 실험 E: 타입 검사기가 고른 낙관
 
@@ -389,7 +390,7 @@ greet(current) -> KIM
 
 - **현상**: 분석기를 통과한 코드에서 이중 해제 · null 역참조가 난다.
 - **보이는 형태**: 결함의 두 끝이 서로 다른 파일(모듈 · 서비스)에 있다. 한 파일로 합치면 분석기가 잡는다.
-- **원인**: 분석이 번역 단위 하나만 봤다(실험 D의 둘째). 모르는 함수는 아무 일도 하지 않는다고 쳤다.
+- **원인**: 분석이 번역 단위 하나만 봤다(실험 D의 둘째). 몸을 모르는 함수에 넘긴 칸은 해제됐는지 알 수 없어, 분석기가 아무 말도 하지 않았다.
 - **대처**: 전체를 보게 돌린다(`-flto`, 전체 프로그램 분석). 그럴 수 없으면 경계에 계약을 적는다 — 소유권을 형이나 주석(속성)으로 드러내 분석이 함수 몸 없이도 알게 한다. C에서는 런타임 검사([20](../20-undefined-behavior-and-memory-safety/2-summary.md)의 ASan)로 겹쳐 막는다.
 
 ### 3. 타입 검사는 통과했는데 `TypeError`
@@ -401,7 +402,7 @@ greet(current) -> KIM
 
 ### 4. "쓰이지 않는 코드"라는 보고를 믿고 지웠더니 운영에서 불린다
 
-- **현상**: 미사용 코드 검사가 표시한 클래스 · 메서드를 지운 뒤 배포하자 `ClassNotFoundException` · `NoSuchMethodError`가 난다.
+- **현상**: 미사용 코드 검사가 표시한 클래스 · 메서드를 지운 뒤 배포하자 `ClassNotFoundException` · `NoSuchMethodException`이 난다.
 - **보이는 형태**: 지운 것을 부르는 곳이 소스 검색에는 없다. 설정 파일 · 애너테이션 · 문자열로 된 이름으로 불린다.
 - **원인**: 분석의 호출 그래프에 리플렉션 · 의존성 주입 · 직렬화로 가는 간선이 없다. Livshits 외는 리플렉션을 이해하지 못한 채 큰 Java 프로그램을 분석하면 "most of the program will likely be omitted from analysis"라고 적는다. 여기서는 "못 봤다"가 "없다"로 읽혔다.
 - **대처**: 지우기 전에 이름을 문자열로 찾고, 프레임워크의 진입점(애너테이션 · 설정)을 도구에 알려 준다. 지운 뒤에는 통합 테스트로 띄워 본다. 같은 문제가 닫힌 세계를 가정하는 빌드에도 있다([24](../24-aot-native-image-and-startup/2-summary.md)의 리플렉션 설정).
@@ -418,7 +419,7 @@ greet(current) -> KIM
 - 분석기는 표현의 한 층(글자 · AST · 스코프 · 타입 · 흐름 · 호출 그래프)을 본다. 그 층에 없는 것은 그 규칙이 알 수 없다.
 - 데이터 흐름 분석은 추상 값 · 전달 함수 · 합류로 정해지고, 값이 더 바뀌지 않을 때까지 되풀이한다. 격자의 높이가 유한하면 끝난다.
 - 합류가 정밀도를 잃는 자리다. 합집합으로 합치면 "그럴 수 있다"(may), 교집합으로 합치면 "어느 길로도 그렇다"(must)가 된다.
-- 정밀도는 차례 · 경로 · 호출 문맥 · 별칭을 살릴수록 오르고, 살릴 때마다 계산이 는다.
+- 정밀도는 차례 · 경로 · 호출 문맥 · 별칭을 살릴수록 오르고, 그만큼 대개 계산이 는다.
 - 어느 쪽으로 틀릴지는 결과를 쓰는 쪽이 정한다. 최적화와 검증기는 틀린 사실을 말하지 않는 쪽을, 결함 찾기 도구와 TypeScript는 쓸모를 위해 일부를 놓치는 쪽을 골랐다.
 - "0건"은 그 도구가 본 범위와 뺀 기능 안에서의 답이다. 범위 · 뺀 기능 · 설정 · 모델을 확인하고 읽는다.
 
@@ -445,6 +446,6 @@ greet(current) -> KIM
 - 실험 목록(2026-12-31, Linux 7.0 x86-64 · i7-13700HX · 일반 사용자)
   - ESLint 6.4.0 + Node 18.19.1: 한 파일에 규칙 다섯(실험 A) · 같은 함수의 `NaN` · TypeScript 7.0.2의 `TS2454`
   - 직접 쓴 `MiniFlow.java`(OpenJDK 21.0.5): 작업 목록의 계산 차례(실험 B) · 합류 셋 × 프로그램 둘(실험 C)
-  - gcc 13.3.0 · clang 18.1.3 · `javac` 21.0.5: 초기화 경고의 도구 · 최적화 수준별 차이, `-fanalyzer`의 파일 경계와 `-flto`(실험 D)
+  - gcc 13.3.0 · clang 18.1.3 · `javac` 21.0.5: 초기화 경고의 도구 · 최적화 수준별 차이, `-fsyntax-only`의 경고, `-fanalyzer`의 파일 경계와 `-flto`, 모르는 함수를 부른 뒤의 누수 경고(실험 D)
   - TypeScript 7.0.2 + Node 18.19.1: 호출 뒤에도 남는 좁히기 · 배열 번호 접근 · `TS2367`(실험 E) · 지역 상수로 옮긴 것(적용 2)
   - 돌리지 않음: CodeQL(문서 인용) · `go vet`(문서 인용) · 리플렉션을 쓰는 프로그램에 대한 미사용 코드 검사(장애 4는 논문의 문장에 기댐) · 문맥 민감 · 별칭 분석(책의 예를 인용)
