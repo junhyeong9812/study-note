@@ -137,7 +137,7 @@ color: #c4b5fd;
 
 - `text-shadow` 는 상속되는 속성이라 부모에 걸면 안쪽 글자 모두에 적용된다.
 - 자식에서 `none` 을 주면 그 자식부터 그림자를 끈다.
-- 애니메이션 가능한 속성이라 `transition` · `@keyframes` 로 값을 바꾸며 움직일 수 있다 (Chrome 159 · Firefox 162 에서 확인 — `none` 에서 `4px 8px 12px red` 로 가는 전환의 절반 지점에서 계산값이 `rgba(255, 0, 0, 0.5) 2px 4px 6px` 다).
+- 애니메이션 가능한 속성이라 `transition` · `@keyframes` 로 값을 바꾸며 움직일 수 있다 (Chrome 159 · Firefox 162 에서 확인 — `none` 에서 `4px 8px 12px red` 로 가는 전환에서 진행이 절반일 때(`linear` 면 시간의 절반) 계산값이 `rgba(255, 0, 0, 0.5) 2px 4px 6px` 다).
 
 > **상속(inheritance)** — 부모에 지정한 값을 자식이 따로 지정하지 않아도 물려받는 성질.\
 > 예: `body` 에 건 `text-shadow` 가 그 안의 모든 문단에 나타난다.
@@ -257,5 +257,5 @@ h3   { text-shadow: -1px -1px #fff; }              /* 음수 → 왼쪽 위 */
 - `box-shadow` 와 달리 `text-shadow` 에는 퍼짐(spread) 값과 `inset` 이 없다 — CSS Text Decoration Level 3 이 둘을 받지 않는다고 적는다. Level 4 초안(2026-08-17 편집자 초안)은 둘을 `text-shadow` 에 더했지만, Chrome 159 · Firefox 162 는 길이 넷(`2px 2px 2px 2px red`)도 `inset` 도 받지 않는다.
 - 흐림 반경에 음수는 쓸 수 없다 — 명세가 무효라고 적고, `2px 2px -1px red` 는 Chrome 159 · Firefox 162 에서 `CSS.supports` 가 `false` 다(오프셋의 음수는 된다).
 - 명세는 흐림을 가우스 흐림에 가깝게, 표준편차를 흐림 반경의 절반으로 그리라고 적는다(CSS Backgrounds Level 3) — 곧은 가장자리에서는 색이 바뀌는 띠가 가장자리를 가운데 두고 흐림 반경의 두 배쯤 폭으로 생긴다.
-- 그림자 목록끼리 애니메이션할 때 개수가 다르면 짧은 쪽을 투명한 그림자로 채워 보간한다(CSS Backgrounds Level 3 의 「그림자 목록」 규칙) — 한 장에서 두 장(`…, 10px 20px 8px blue`)으로 가는 전환의 절반 지점에서 둘째 장의 계산값이 `rgba(0, 0, 255, 0.5) 5px 10px 4px` 다(Chrome 159 · Firefox 162 에서 확인).
+- 그림자 목록끼리 애니메이션할 때 개수가 다르면 짧은 쪽을 투명한 그림자로 채워 보간한다(CSS Backgrounds Level 3 의 「그림자 목록」 규칙) — 한 장에서 두 장(`…, 10px 20px 8px blue`)으로 가는 전환에서 진행이 절반일 때 둘째 장의 계산값이 `rgba(0, 0, 255, 0.5) 5px 10px 4px` 다(Chrome 159 · Firefox 162 에서 확인).
 - 그림자가 많고 흐림이 크면 그리는 비용이 커져 애니메이션이 버벅일 수 있다 — Firefox 는 성능을 이유로 흐림 반경을 300 에서 막는다(MDN 호환 자료의 주석). Chrome 159 · Firefox 162 에서 흐림 `300px` 과 `600px` 을 찍은 화면이 픽셀까지 같다. 버벅이는 정도는 재지 않았다.

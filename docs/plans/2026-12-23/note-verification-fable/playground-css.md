@@ -2088,6 +2088,25 @@
 
 갈래별 수: 사실 9 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
 
+### 묶음 16 을 출처와 다시 대조하며 바로잡은 것(2026-12-31)
+
+위 표의 출처(명세 · HTML 표준 · MDN 호환 자료 · 세 스타일 글)를 새로 받아 맞춰 봤고, 잰 값을 Chrome 159 와 Firefox 162 에서 새로 쟀다. 인용한 대목은 모두 있었다. 아래는 넓거나, 잰 조건이 빠졌거나, 같은 글 안에서 어긋나 고쳤다. 받아 둔 원문은 저장소에 싣지 않았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| `36-text-emphasis-style/2-summary.md`:253 | 사실 | 마크가 붙은 둘째 줄의 위쪽 사이"만" 30px 로 벌어진다 → Firefox 는 둘째 줄과 셋째 줄 사이도 25px 로 벌어진다 | 잰 값(`line-height: 1` · 20px — Chrome 의 줄 사이 30 · 20px, Firefox 30 · 25px. 문단 높이도 130px 와 135px) | 고침 |
+| `36-text-emphasis-style/2-summary.md`:254 | 사실 | `allow-discrete` 는 진행이 "절반을 넘는 때" → 절반에 이를 때. `ease` 면 1초 가운데 0.3초쯤임을 덧붙임(18 · 32 의 글과 맞춤) | 잰 값(두 브라우저 — `linear` 1초의 490ms 에 `dot`, 500ms 에 `circle`) | 고침 |
+| `37-text-emphasis-color/2-summary.md`:123 | 사실 | "전환의 4분의 1 · 절반 지점"의 색 → 시작하고 0.075초 · 0.15초 뒤의 색 | 글의 코드는 속도 곡선을 적지 않아 `ease` 다. 적힌 값은 시간의 4분의 1 · 절반에서 잰 것이고, 진행의 절반이면 두 색의 가운데여야 한다 | 고침 |
+| `39-tab-size/2-summary.md`:143 · `43-text-shadow/2-summary.md`:140 · 260 | 사실 | "전환의 절반 지점" → 진행이 절반일 때(`linear` 면 시간의 절반) | 잰 값(두 브라우저 — `2` → `8` 은 시간의 절반에서 `linear` 면 `5`, `ease` 면 `6.81`. 그림자도 `ease` 면 `3.2px 6.4px 9.6px`) | 고침 |
+| `39-tab-size/2-summary.md`:57 · 175 | 사실 | 앞에 글자가 있는 탭은 N칸보다 "좁다" → 좁을 수 있다 | 같은 줄의 예 `abcd` 뒤의 탭이 4칸을 다 차지한다 | 고침 |
+| `45-initial-letter/2-summary.md`:95 · 105 | 사실 | 그림의 "「3줄 높이」 = 그 줄 높이 3개"가 ④ 와 어긋남 → "그 줄 3개에 맞춘 높이". ④ 의 식은 서양 문자의 것이라고 좁힘 | CSS Inline Layout 3 "For an N-line drop initial in a Western script, …" · 같은 명세의 기본 스타일은 한국어 · 일본어 · 중국어에 `initial-letter-align: ideographic` 을 준다 | 고침 |
+| `45-initial-letter/2-summary.md`:104 · 105 · 115 · `3-answer.md`:51 | 사실 | 글꼴을 적지 않은 45 · 61 · 58 · 86px → 본문 글꼴이 DejaVu Sans 일 때의 값임을 적음 | 잰 값(Chrome 159 — 데모의 들어간 폭이 DejaVu Sans 45px · Noto Sans CJK KR 40px · Liberation Serif 58px, 굵은 `L` 의 높이가 61 · 64 · 61px) | 고침 |
+| `45-initial-letter/2-summary.md`:141 · 158 · `3-answer.md`:57 | 사실 | 애니메이션 불가의 근거가 `::first-letter` 에 건 전환뿐 → 단락에 직접 걸어 잰 값을 더함 | 잰 값(`::first-letter` 에는 `color` 의 전환도 시작되지 않아 근거가 되지 못한다. 단락에 `color` 와 함께 걸면 `color` 만 전환이 시작된다. `@keyframes` 로 단락에 걸면 진행의 절반에서 `1` 이 `3` 으로 한 번에 바뀐다) | 고침 |
+| `45-initial-letter/2-summary.md`:213 | 문장 | `drop` 은 "크기와 같은 싱크" → 소수면 내림한 싱크(앞 줄의 풀이와 맞춤) | "floored to the nearest positive whole number" | 고침 |
+| `36-text-emphasis-style/1-question.md`:96 · `3-answer.md`:126 | 구조(제안) | 실습 코드의 단락 글 `Filled dot ●` 의 글자를 `•` 로 바꾸는 안 — 마크가 아니라 견본의 글이라 그대로 두었다 | `filled dot` 은 U+2022 | 제안 |
+
+질문 글이 바뀐 곳은 둘이다. 37 의 질문 6 은 고치기 전 글로는 모양을 주는 방법(단축 속성 · `text-emphasis-style`)에 따라 답이 둘이어서 고칠 까닭이 있다(두 브라우저에서 단축 속성은 글자색, `text-emphasis-style` 은 부모의 파랑). 36 의 실습 확인 방법은 마크의 글자가 틀려 고칠 까닭이 있다.
+
 ### 묶음 16 의 합계와 다음 묶음에 알릴 것
 
 다섯 주제 2,587줄. 고침 — 사실 39 · 질문정답 1 · 낡음 5 · 이해 2 · 문장 0. 구조 제안 4. 확인하지 못함 4(Safari 를 재지 못한 것 셋 · 버벅임 하나). 퀴즈 질문의 글은 한 곳(37 의 질문 6)을 고쳤고, 36 의 실습 확인 방법에서 마크의 글자 하나(`●` → `•`)를 고쳤다.
