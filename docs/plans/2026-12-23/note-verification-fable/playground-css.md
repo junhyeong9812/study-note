@@ -1979,3 +1979,124 @@
 - **명세의 단축 속성과 브라우저의 단축 속성이 다를 수 있다** — 명세의 `text-align` 은 `text-align-last` 를 되돌리지만 두 브라우저는 되돌리지 않고, `text-decoration` 은 명세대로 두께를 `auto` 로 되돌린다. "단축 속성이 되돌린다 · 되돌리지 않는다"는 줄은 계산값으로 잰다.
 - 길이의 계산값과 화면에 그려진 픽셀은 다르다 — 밑줄의 소수 두께를 Chrome 은 반올림에 가깝게, Firefox 는 내림에 가깝게 그렸다(잰 몇 값에서). 선의 두께 · 모양은 공백 문자만 든 줄을 찍어 픽셀 줄 수를 세면 글자의 획과 섞이지 않는다. 브라우저 사이를 견줄 때는 글꼴 파일을 페이지에 넣어 같은 글꼴로 맞춘다(기본 글꼴이 서로 달랐다).
 - Selectors 4 초안에서 Level 5 로 옮겨진 것이 더 있다 — 열 결합자와 `:nth-col()` 말고도 `:blank` · 시간 차원 의사 클래스(`:current` · `:past` · `:future`) · `:local-link`. "Level 4 초안에 있다"는 줄은 두 초안의 변경 기록과 견준다.
+
+## 묶음 16 (typography 36 · 37 · 39 · 43 · 45) — 기준 `a7337ca9d`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 450 통과, sync 테스트 35 는 첫 번에 한 건이 떨어지고 이어서 세 번 돌려 모두 통과(글과 무관한 시간 재는 시험). 생성 문서 `--check` 통과.
+
+어떻게: 명세(CSSWG 편집자 초안 — Text Decoration 3(2025-12-16) · 4(2026-08-17) · Text 3(2026-12-29) · Inline Layout 3(2026-12-18) · Backgrounds 3(2026-12-30) · HTML 표준의 렌더링 절)와 MDN 호환 자료, PEP 8 · Google JavaScript 스타일 가이드 · Effective Go 를 받아 대조했다. 받아 둔 원문은 저장소에 싣지 않았다. 잰 값은 Chrome 159 와 Firefox 162 에서 쟀다(화면 없이 띄워 계산값 · `CSS.supports` · 글자마다의 자리 · 찍은 화면의 픽셀을 봤다 — 화면 배율 1). 강조 마크와 그림자는 같은 글을 값만 바꿔 나란히 찍고 마크 · 그림자가 있는 자리의 픽셀을 견줬다. `initial-letter` 는 Firefox 가 받지 않아 Chrome 에서만 쟀다. Safari 는 재지 못했다. 다섯 주제 모두 `4-study.md` 가 없어 세 파일씩 봤다.
+
+### typography/36-text-emphasis-style
+
+본 것: `2-summary.md` 254줄 · `1-question.md` 109줄 · `3-answer.md` 159줄(522줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:24 · 74 · 143 · 165 · `1-question.md`:103 | 사실 | 채워진 점(`filled dot`)의 마크를 `●` 로 그림 → `•`(작은 점). `●` 는 `circle` 이다. 문법 절에 두 모양의 차이를 한 줄 덧붙임. 실습의 확인 방법도 `•(작은 점)` 으로 | CSS Text Decoration 3 「text-emphasis-style」 "The filled dot is U+2022 '•' … The filled circle is U+25CF '●'" · 잰 값(두 브라우저 — 20px 글자에서 `dot` 의 폭 3px 안팎, `filled circle` 9px 안팎) | 고침 |
+| `2-summary.md`:253 | 사실 | "마크가 위쪽에 붙으면 줄 간격이 좁을 때 윗줄과 겹쳐 보일 수 있어 (확인 필요)" → 마크가 붙은 줄이 높아진다(겹치지 않고 줄 간격이 들쭉날쭉해진다) | 같은 명세 "The effect of emphasis marks on the line height is the same as for ruby text" · 잰 값(두 브라우저 — `line-height: 1` · 20px, 둘째 줄의 두 글자에만 마크 → 첫 줄과 둘째 줄 사이 20px → 30px. `line-height: 2` 는 그대로) | 고침 |
+| `2-summary.md`:92 · 93 · 206 · `3-answer.md`:21 · 26 | 사실 | "문자열은 첫 문자만 쓰인다 — 명세가 「잘라야 한다」인지 확인 필요" → 명세는 잘라 쓰거나 무시해도 된다고만 적고, 두 브라우저는 첫 글자만 쓴다 | 같은 절 "Authors should not specify more than one character in <string>. The UA may truncate or ignore strings consisting of more than one grapheme cluster." · 잰 값(두 브라우저 — `'★☆'` 와 `'★'` 의 마크가 픽셀까지 같음 · Firefox 는 계산값도 `"★"`) | 고침 |
+| `2-summary.md`:130 ~ 132 · 207 · 254 · `3-answer.md`:41 · 43 | 사실 | "애니메이션 가능 여부가 `False`" → 명세의 `discrete` 를 덧붙이고, `transition: all 1s` 에서 전환이 시작되지 않음을 잰 값으로. `allow-discrete` · `@keyframes` 에서는 진행의 절반에서 한 번에 바뀐다는 줄을 「더 들어가면」에 더함 | 같은 절 "Animation type: discrete" · 잰 값(두 브라우저 — 전환 0개 · 계산값 곧바로 `circle`. `allow-discrete` 는 전환 1개, `@keyframes` 는 490ms 에 `dot` · 510ms 에 `circle`) · 호환 자료 `transition-behavior`(Chrome 117 · Firefox 129 · Safari 17.4) | 고침 |
+| `2-summary.md`:249 | 사실 | 채움만 적으면 "가로쓰기에서는 `circle` … 알려져 있다 (확인 필요)" → 명세와 Firefox 는 그렇고 Chrome 은 가로쓰기에서 `open dot` | 같은 절 "If only filled or open is specified, the shape keyword computes to circle in horizontal typographic modes and sesame in vertical typographic modes" · 잰 값(Firefox `open` → `open circle`, Chrome `open` → `open dot` 이고 찍은 마크도 `open dot` 과 같음. 세로쓰기는 둘 다 `open sesame`) | 고침 |
+| `2-summary.md`:200 · 218 | 사실 | "다른 속성(예: 색이나 투명도 쪽)으로 꾸며야 한다 (원본에 근거 없음 — 추론)" → `text-emphasis-color` 를 `transparent` 에서 색으로 | CSS Text Decoration 3 「text-emphasis-color」 "Animation type: by computed value type" · 잰 값(두 브라우저 — 1초 전환의 250 · 500ms 에서 `rgba(255, 0, 0, 0.25)` · `rgba(255, 0, 0, 0.5)`) | 고침 |
+| `2-summary.md`:205 · 208 | 사실 | 표의 "CSS 명세의 규칙으로 보인다 (확인 필요)" · "렌더 실측 아님" → 명세의 글과 잰 크기 | 같은 절 "If a shape keyword is specified but neither of filled nor open is specified, filled is assumed" · "The marks should be drawn using the element's font settings … and the size scaled down 50%. … the UA may opt to use a font known to be good for emphasis marks, or the marks may instead be synthesized by the UA" | 고침 |
+| `2-summary.md`:250 | 사실 | 단축 속성 "(확인 필요)" → 위치는 단축 속성에 들지 않음 | 「text-emphasis」 "Note that text-emphasis-position is not reset in this shorthand" · 잰 값(두 브라우저 — `text-emphasis-position: under right` 뒤에 `text-emphasis: dot` 을 써도 위치의 계산값이 `under` 그대로) | 고침 |
+| `2-summary.md`:251 | 사실 | 공백 · 문장부호 "(확인 필요)" → 명세의 규칙과 잰 값 | 같은 절 "emphasis marks are not drawn for: Word separators … Punctuation — specifically, any characters that belong to the Unicode P* general category and do not NFKD normalize to any of the following symbols: # % … & @ …" · 잰 값(두 브라우저 — `가 나,다.라!마#바` 에서 마크 일곱 개 — 한글 여섯 자와 `#`) | 고침 |
+| `2-summary.md`:252 | 낡음 | 접두어 "필요했던 때가 있다 (확인 필요)" → 판 번호 | 호환 자료 `text-emphasis-style`(Chrome 25 `-webkit-` · 99 접두어 없이, Firefox 46, Safari 7) | 고침 |
+| `2-summary.md`:78 · `3-answer.md`:11 · 32 · 49 · 56 | 사실 | 「동작 방식 (2)」 · 정답 1 · 3 · 5 · 6 의 "(코드에서 읽은 것 — 렌더 실측 아님)" 과 근거 없는 단정 → 잰 값 | 잰 값(두 브라우저 — `dot` · `filled dot` 의 계산값 모두 `dot` 이고 마크가 픽셀까지 같음 · `span` 의 계산값 `open circle` · `open '★'` · `filled open dot` · `dot circle` 은 `CSS.supports` 가 `false` · `circle open` 의 계산값 `open circle`) | 고침 |
+| `2-summary.md`:21 | 이해 | 비유 표 "위 문단에서 찍은 도장이 아래 줄에도 이어짐 = 상속" → "문단에 찍기로 한 도장이 그 안의 낱말에도 이어짐" — 상속은 다음 줄 · 다음 문단이 아니라 안쪽 요소로 간다 | 글의 「동작 방식 (4)」와 맞춤 | 고침 |
+| `2-summary.md`:118 | 구조(제안) | 「(5) 애니메이션 불가 — 모양은 한순간에 바뀐다」의 제목을 "중간 모양이 없다"는 뜻으로 바꾸는 안 — `@keyframes` · `allow-discrete` 로는 (끊겨서) 바뀌므로 "불가"가 넓다 | 위 `discrete` 의 대목 | 제안 |
+| — | — | Safari 가 여러 글자 문자열을 자르는지 · 채움만 적었을 때 무슨 모양인지 | Safari 를 재지 못함 — 글에는 Chrome · Firefox 로 좁혀 적었다 | 확인하지 못함 |
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### typography/37-text-emphasis-color
+
+본 것: `2-summary.md` 255줄 · `1-question.md` 110줄 · `3-answer.md` 154줄(519줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:93 · 103 · 105 · 106 · `1-question.md`:50 · `3-answer.md`:55 | 질문정답 | 「동작 방식 (3)」의 예가 안쪽 `span` 에 단축 속성 `text-emphasis: filled circle` 로 모양을 주고 "부모의 파랑을 물려받는다"고 적음 → `text-emphasis-style: filled circle` 로 바꾸고, 단축 속성으로 주면 색이 `currentcolor` 로 되돌려져 물려받지 못함을 덧붙임. 질문 6 의 "모양만 주면"도 "`text-emphasis-style` 로 모양만 주면"으로 — 앞의 글대로면 답이 주는 방법에 따라 둘로 갈리고, 글의 「어디서 틀리나 2」와도 어긋난다 | CSS Text Decoration 3 「text-emphasis」 "Omitted values are set to their initial values" · 잰 값(두 브라우저 — 부모 `text-emphasis-color: #3b82f6`, `span` 에 `text-emphasis: filled circle` → 계산값 `rgb(17, 24, 39)`(글자색) 이고 찍은 화면에 파랑 없음 · `text-emphasis-style: filled circle` → `rgb(59, 130, 246)` 이고 파란 마크) | 고침 |
+| `2-summary.md`:159 · 172 · `3-answer.md`:36 · 71 | 이해 | 모양은 "`text-emphasis` 로 줘야" · "반드시 `text-emphasis` 와 짝으로" → `text-emphasis-style` 로도 된다는 것을 덧붙임(36 의 글 · 위 고침과 맞춤) | 잰 값(위와 같음) | 고침 |
+| `2-summary.md`:254 | 사실 | `currentcolor` 의 상속 "…따른다고 알려져 있다 (확인 필요)" → 명세의 글과 잰 값 | 「text-emphasis-color」 "currentcolor keyword computes to itself and is resolved to the value of color after inheritance is performed" · 잰 값(두 브라우저 — 빨간 글자의 부모에 마크, 안쪽 `span` 의 글자색만 파랑 → `span` 의 계산값 `rgb(0, 0, 255)` 이고 찍은 마크도 파랑) | 고침 |
+| `2-summary.md`:253 · 255 | 사실 | 위치 · 한중일 관습의 "(확인 필요)" → 명세의 글 | 「text-emphasis-position」 "Initial: over right" · 「Emphasis Marks」 "East Asian documents traditionally use small symbols next to each glyph to emphasize a run of text" · 관습의 표(일본어 · 한국어 over, 중국어 under) | 고침 |
+| `2-summary.md`:210 ~ 213 | 사실 | 표의 "(원본 재료 기준)" · "(확인 필요)" → 명세의 속성 정의 표와 글 | 「text-emphasis-color」 "Initial: currentcolor · Inherited: yes · Animation type: by computed value type" | 고침 |
+| `2-summary.md`:252 | 낡음 | 접두사 "먼저 지원되었다 (확인 필요)" → 판 번호 | 호환 자료 `text-emphasis-color`(Chrome 25 `-webkit-` · 99, Firefox 46, Safari 7) | 고침 |
+| `2-summary.md`:123 · 137 · 185 · `3-answer.md`:11 · 21 · 32 · 62 | 사실 | 데모 · 정답 1 · 2 · 3 · 7 의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | 잰 값(두 브라우저 — 데모 둘째 줄의 마크 `rgb(59, 130, 246)` · 색 뒤의 단축 속성 → 계산값이 글자색 · 색만 준 줄은 모양 `none` · 0.3초 전환의 75 · 150ms 에서 `rgb(190, 124, 131)` · `rgb(223, 87, 89)`) | 고침 |
+
+갈래별 수: 사실 4 · 질문정답 1 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### typography/39-tab-size
+
+본 것: `2-summary.md` 240줄 · `1-question.md` 109줄 · `3-answer.md` 169줄(518줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:57 · 174 · 175 · 192 · 235 | 사실 | 탭 위치 "…건너뛴다는 설명이 흔하다 (확인 필요)" → 명세의 규칙과 잰 값. 「동작 방식 (1)」에 "줄 맨 앞의 탭 이야기"라는 다리를 한 줄 더함 | CSS Text 3 「White Space Processing」 "each preserved tab is rendered as a horizontal shift that lines up the start edge of the next glyph with the next tab stop. If this distance is less than 0.5ch, then the subsequent tab stop is used instead. Tab stops occur at points that are multiples of the tab size from the starting content edge of the preserved tab's nearest block container ancestor" · 잰 값(두 브라우저 — `tab-size: 4` 에서 `ab` · `abc` 뒤 글자는 공백 4개 자리, `abcd` · `abcde` 뒤는 8개 자리 · `padding-left: 10px` 이면 10px 만큼 밀림 · `tab-size: 20px` · 글자 10px 에서 18px 자리의 탭 뒤 글자는 40px 자리) | 고침 |
+| `2-summary.md`:141 · 190 | 사실 | 값을 `<integer>` 로만 적음 → 지금의 명세는 `<number>`(소수도 받음) · 음수 무효를 한 줄 더함 | 「tab-size」 "Value: <number [0,∞]> \| <length [0,∞]>" · 잰 값(두 브라우저 — `2.5` 의 계산값 `2.5`, 탭이 공백 2.5개 너비) | 고침 |
+| `2-summary.md`:238 | 사실 | `letter-spacing` · `word-spacing` "명세 세부를 봐야 한다 (확인 필요)" → 더해진다 | 같은 절 "as a multiple of the advance width of the space character (U+0020) … including its associated letter-spacing and word-spacing" · 잰 값(두 브라우저 — `tab-size: 4` 에 `letter-spacing: 3px` → +12px, `word-spacing: 5px` → +20px) | 고침 |
+| `2-summary.md`:182 | 사실 | "언어마다 관례가 다르다 (확인 필요)" → 세 언어의 글 | PEP 8 "Use 4 spaces per indentation level" · Google JavaScript Style Guide "+2 spaces" · Effective Go "We use tabs for indentation and gofmt emits them by default" | 고침 |
+| `2-summary.md`:188 · 189 · 191 | 사실 | 표의 "(원본 재료)" · "(확인 필요)" → 명세의 표와 HTML 표준 | 「tab-size」 "Initial: 8 · Inherited: yes · Animation type: by computed value type" · HTML 표준 렌더링 절 "listing, plaintext, pre, xmp { font-family: monospace; white-space: pre; }" | 고침 |
+| `2-summary.md`:236 | 사실 | 음수 "(확인 필요)" → 무효 | 같은 절 "Negative values are not allowed" · 잰 값(두 브라우저 — `-1` · `-4px` · `50%` 는 `CSS.supports` 가 `false`) | 고침 |
+| `2-summary.md`:237 | 낡음 | `-moz-tab-size` "이야기가 있다 (확인 필요)" → 판 번호 | 호환 자료 `tab-size`(Firefox 4 `-moz-` · 91 접두사 없이, Chrome 21, Safari 7 · 길이 값 Chrome 42 · Firefox 53 · Safari 13.1) · 잰 값(Firefox 162 는 `-moz-tab-size` 도 받음) | 고침 |
+| `2-summary.md`:239 · 240 | 사실 | `pre-line` · `<textarea>` 의 "(확인 필요)" → 잰 값 | CSS Text 3 의 `white-space` 표(`pre-line` 은 공백과 탭 Collapse) · HTML 표준 "textarea { white-space: pre-wrap; }" · 잰 값(두 브라우저 — `pre-line` · `nowrap` 은 탭이 접힘, `pre-wrap` · `break-spaces` 는 남음 · 입력 칸의 내용 폭이 `tab-size` 2 · 4 · 8 에 20 · 33 · 59px) | 고침 |
+| `2-summary.md`:71 · 90 · 108 · 129 · 143 · `3-answer.md`:11 · 21 · 31 | 사실 | 데모 · 정답 1 · 2 · 3 의 "(코드에서 읽은 것 — 렌더 실측 아님)" 과 근거 없는 단정 → 잰 값 | 잰 값(두 브라우저 — 데모의 줄이 공백 2 · 4개 자리와 32 · 64px 자리에서 시작 · 정답 1 의 `b` 는 공백 8개 자리 · `<div>` 의 `x	y` 는 `x y` 와 같은 자리 · `tab-size: 4` 는 14px → 28px 에서 28px → 56px, `56px` 은 그대로 · `2` → `8` 전환의 절반에서 계산값 `5`) | 고침 |
+| `3-answer.md`:159 · 161 | 사실 | 풀이 요점의 "(원본에 근거 없음 — 추론)" 둘 → 잰 값. `<pre>` 안의 주석은 "공백 처리가 엉킬 수 있다" → 주석 줄의 앞뒤 줄바꿈이 남아 빈 줄이 하나 생긴다 | 잰 값(두 브라우저 — 값을 주지 않은 `<pre>` 의 계산값 `8` · 두 줄짜리 `<pre>` 의 가운데에 주석 한 줄을 넣으면 세 줄 높이) | 고침 |
+| `2-summary.md`:131 | 구조(제안) | 문법 블록의 `<integer> \| <length>` 를 명세의 `<number> \| <length>` 로 바꾸고 「(1) 정수 값」의 제목을 "수 값"으로 바꾸는 안 — 질문과 정답이 "정수"로 묻고 있어 본문은 한 줄만 덧붙였다 | 위 `<number>` 의 대목 | 제안 |
+
+갈래별 수: 사실 9 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+호환 자료와 다르게 잰 곳: 호환 자료의 `tab-size.is_animatable` 은 Chrome 을 `false` 로 적지만, Chrome 159 에서 `tab-size` 의 전환은 중간값(`3.5` · `5` · `6.5`)을 거쳤다 — 글의 "애니메이션 가능"은 그대로 두었다.
+
+### typography/43-text-shadow
+
+본 것: `2-summary.md` 261줄 · `1-question.md` 123줄 · `3-answer.md` 182줄(566줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:116 · 185 ~ 187 · `3-answer.md`:63 · 64 | 사실 | 오프셋 0 에 흐림 없는 그림자가 "완전히 숨는다" · "아무것도 보이지 않는다" → 그림자로 보이는 것은 없지만 글자 가장자리의 반투명한 픽셀에 색이 옅게 비친다 | 잰 값(두 브라우저 — 100px 굵은 `I` 에 `text-shadow: 0 0 red` 를 준 것과 안 준 것을 견주면 Chrome 146 · Firefox 163 픽셀이 다르고 색 차이는 채널 값 44 · 50 까지) | 고침 |
+| `2-summary.md`:257 | 낡음 | "`text-shadow` 에는 spread 와 `inset` 이 없다 (확인 필요)" → Level 3 은 없고 Level 4 초안은 둘을 더했으며 두 브라우저는 받지 않는다 | CSS Text Decoration 3 "(But note that spread values and the inset keyword are not allowed.)" · Level 4 편집자 초안(2026-08-17) "Value: none \| <shadow>#" 와 변경 기록 "Added spread distance and inset to text-shadow" · 잰 값(두 브라우저 — `2px 2px 2px 2px red` · `inset 2px 2px red` 는 `CSS.supports` 가 `false`) | 고침 |
+| `2-summary.md`:215 · 259 | 사실 | 흐림 "명세는 근사만 정하고 … (확인 필요)" · "표준편차를 흐림 반경의 절반쯤 (확인 필요)" → 명세의 글과 잰 범위 | CSS Backgrounds 3 「Blurring Shadow Edges」 "The exact algorithm is not defined; however the resulting shadow must approximate (with each pixel being within 5% of its expected value) the image that would be generated by applying to the shadow a Gaussian blur with a standard deviation equal to half the blur radius" · 잰 값(두 브라우저가 같음 — 100px 굵은 `I` 의 그림자 가장자리 밖으로 색이 남는 범위가 흐림 `10px` 에 11px, `20px` 에 24px) | 고침 |
+| `2-summary.md`:256 · 258 | 사실 | 색의 자리 · 음수 흐림의 "(확인 필요)" → 명세와 잰 값 | CSS Text Decoration 3 "Value: none \| [ <color>? && [ <length>{2} <length [0,∞]>? ] ]#" · CSS Backgrounds 3 "Specifies the blur radius. Negative values are invalid." · 잰 값(두 브라우저 — `#000 2px 2px` 는 받고 `2px #000 2px` · `2px 2px -1px red` 는 받지 않음) | 고침 |
+| `2-summary.md`:260 | 사실 | 개수가 다른 목록의 보간 "(확인 필요)" → 명세의 규칙과 잰 값 | CSS Backgrounds 3 "treating none as a zero-item list and appending blank shadows (transparent 0 0 0 0) … to match the longer list" · 잰 값(두 브라우저 — `none` → `4px 8px 12px red` 의 절반에서 `rgba(255, 0, 0, 0.5) 2px 4px 6px` · 한 장 → 두 장의 절반에서 둘째 장 `rgba(0, 0, 255, 0.5) 5px 10px 4px`) | 고침 |
+| `2-summary.md`:261 | 사실 | 그리는 비용 "(확인 필요)" → Firefox 의 흐림 상한과 잰 값. 버벅임은 재지 않았다고 적음 | 호환 자료 `text-shadow` 의 주석 "From Firefox 4, the blur radius is capped at 300 for performance reasons." · 잰 값(두 브라우저 — 흐림 `300px` 과 `600px` 을 찍은 화면이 픽셀까지 같음) | 고침 |
+| `2-summary.md`:98 · 206 · 207 · 212 ~ 214 · `3-answer.md`:32 · 71 | 사실 | "CSS 명세의 규칙 — 원본에는 없는 서술" · "CSS 명세 기준" 으로만 적은 곳에 명세의 이름과 글 · 잰 값을 붙임 | CSS Text Decoration 3 「text-shadow」 "The shadow effects are applied front-to-back: the first shadow is on top. … they never overlay the text itself" · "Like box-shadow, text shadows do not influence layout, and do not trigger scrolling" · "Note: The painting order of shadows defined here is the opposite of that defined in the 1998 CSS2 Recommendation" · CSS Backgrounds 3 "omitted colors default to currentColor" · 잰 값(두 브라우저 — 그림자를 줘도 요소의 폭 · 높이가 같음 · 60px 박스 밖 100px 자리에 그림자가 그려지고 `overflow: hidden` 이면 그려지지 않음) | 고침 |
+| `2-summary.md`:99 · 125 · 140 · 179 · `3-answer.md`:13 · 26 · 38 | 사실 | 데모 · 정답 1 · 2 · 3 의 "(코드에서 읽은 것 — 렌더 실측 아님)" 과 근거 없는 단정 → 잰 값 | 잰 값(두 브라우저 — `3px 3px` 의 계산값 `rgb(0, 0, 128) 3px 3px 0px` · 세 색 그림자는 `I` 의 오른쪽 옆 세 픽셀이 빨강 · 파랑 · 초록(오프셋 10 · 20 · 30px 이면 10px 띠 셋) · 두 `p` 는 `rgb(128, 128, 128) 1px 1px 0px`, `span` 은 `none` · 쉼표 없는 목록은 `CSS.supports` 가 `false`) | 고침 |
+| `3-answer.md`:60 | 구조(제안) | 정답 6 의 제목 「아무것도 보이지 않는다」를 "그림자로 보이는 것이 없다"로 바꾸는 안 — 본문에는 가장자리에 옅게 비친다는 줄을 더했다 | 위 첫 줄의 잰 값 | 제안 |
+| `2-summary.md`:164 | — | 색을 뺀 그림자가 Safari 에서도 글자색인지 — 호환 자료의 Safari 주석 "any shadows that do not explicitly specify a color are transparent" 는 판 번호가 없다 | Safari 를 재지 못함 — 글은 그대로 두었다 | 확인하지 못함 |
+| `2-summary.md`:261 | — | 그림자가 많을 때 애니메이션이 버벅이는 정도 | 재지 않음 — 글에 그렇게 적었다 | 확인하지 못함 |
+
+갈래별 수: 사실 7 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 2.
+
+### typography/45-initial-letter
+
+본 것: `2-summary.md` 216줄 · `1-question.md` 98줄 · `3-answer.md` 148줄(462줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:104 · 105 · `3-answer.md`:51 | 사실 | "「3줄 높이」 = 그 줄 높이 3개" 로만 읽히던 크기 → 글자의 위 끝은 첫 줄 대문자의 위 끝, 아래 끝은 셋째 줄의 기준선이고, 줄 셋보다 작다는 줄을 더함. 첫 글자에 `font-size` 를 줘도 거의 그대로라는 것도 | CSS Inline Layout 3 「Font Sizing of Initial Letters」 "For an N-line drop initial in a Western script, the cap-height of the letter needs to be (N – 1) times the line-height, plus the cap-height of the surrounding text" · 잰 값(Chrome 159 — 16px · `line-height: 1.6`(25.6px) 에서 3줄 `L` 의 높이 61px(본문 `L` 은 12px), `line-height: 2.4` 에서 86px, 2줄은 36px · `::first-letter` 에 `font-size: 40px` → 61px, `10px` → 58px) | 고침 |
+| `2-summary.md`:115 · 162 · 164 · 177 · 212 · `3-answer.md`:12 · 63 | 낡음 | 지원 "브라우저 지원 확인 필요" · "엔진마다 다름 (확인 필요)" · 접두사 "시기가 있다 (확인 필요)" → Chrome · Edge 110 부터, Firefox 는 지원하지 않음, Safari 는 9 부터 지금까지 `-webkit-` 로만 | 호환 자료 `initial-letter`(Chrome 110 · Firefox `false` · Safari 9 `-webkit-`, 주석 "See bug 229090 for the unprefixed property") · 잰 값(Firefox 162 — `CSS.supports('initial-letter', '3')` 이 `false`, 정답 코드의 첫 글자는 굵고 여백만 있는 보통 크기 · Chrome 159 는 `-webkit-initial-letter` 를 받지 않음) | 고침 |
+| `2-summary.md`:141 · 158 · 176 · `3-answer.md`:57 | 사실 | "애니메이션할 수 없다" → 원본 데이터의 값임을 밝히고, 명세 초안의 표는 다르게 적으며 Chrome 에서는 `::first-letter` 에 건 전환이 시작되지 않음을 덧붙임 | 「initial-letter」 "Animation type: by computed value type" · 잰 값(Chrome 159 — `::first-letter` 에 `transition: initial-letter 1s` 를 걸고 `1` → `3` 으로 바꾸면 전환 0개 · 계산값 곧바로 `3`) | 고침 |
+| `2-summary.md`:81 · `3-answer.md`:23 · 27 | 사실 | `3 2` 의 "…올라간다고 읽을 수 있다(원본에 근거 없음 — 추론)" → 명세의 글과 잰 값 | 같은 절 "initial-letter: 3 2 — Represents a sunken initial 3 lines high, 2 lines deep" · 잰 값(Chrome 159 — 본문 첫 줄 위에 한 줄 자리가 생기고, 본문 2줄만 글자 옆으로 밀림) | 고침 |
+| `2-summary.md`:138 | 사실 | 값의 범위가 없던 것 → 두 숫자 모두 1 이상 · 싱크는 정수만 | 같은 절 "Value: normal \| <number [1,∞]> <integer [1,∞]> \| <number [1,∞]> && [ drop \| raise ]?" · 잰 값(Chrome 159 — `0.5` · `3 0` · `3 2.5` 는 `false`, `2.5` 는 `true`) | 고침 |
+| `2-summary.md`:168 | 사실 | 짧은 단락 "모양이 어색해진다(원본에 근거 없음 — 추론)" → 다음 블록의 글줄이 글자를 비켜 흐른다 | 「Short paragraphs with initial letters」 "the initial letter's top alignment is still honored, and its exclusion area continues into any subsequent blocks" · 잰 값(Chrome 159 — 한 줄짜리 단락 뒤 단락의 첫 두 줄이 글자 폭만큼 들어간 자리에서 시작) | 고침 |
+| `2-summary.md`:210 · 211 | 사실 | 싱크의 생략 · `drop` · `raise` 의 "(확인 필요)" → 명세의 글과 잰 값 | 같은 절 "If the initial letter sink value is omitted, drop is assumed" · "drop: Computes to an initial letter sink equal to the initial letter size floored to the nearest positive whole number" · "raise: Computes to an initial letter sink of 1" · 잰 값(Chrome 159 — `2.5` 는 본문 2줄이 밀림 · `3 drop` · `3 raise` · `drop 3` 모두 받음) | 고침 |
+| `2-summary.md`:213 | 사실 | `@supports` "(확인 필요)" → Firefox 는 건너뜀 · Safari 까지 넣는 조건 | 잰 값(Firefox 162 — 조건이 거짓) · 호환 자료의 Safari 접두사 | 고침 |
+| `2-summary.md`:214 | 사실 | 첫 인라인 자식 "(확인 필요)" → 명세에는 있고 Chrome 은 그리지 않음 | 「Applicability」 "the initial-letter property applies not just to the CSS-defined ::first-letter pseudo-element, but also to inside-positioned ::marker pseudo-elements and to inline-level boxes that are placed at the start of the first line" · 잰 값(Chrome 159 — 단락 맨 앞 `<span>` 에 `initial-letter: 3` 을 줘도 글줄이 밀리지 않음) | 고침 |
+| `2-summary.md`:174 · 175 · `3-answer.md`:33 | 사실 | 표의 "CSS 명세" 에 명세의 이름과 초안임을 붙이고, 정답 3 의 "(렌더 실측 아님)" → 잰 값 | CSS Inline Layout 3(2026-12-18 편집자 초안) "Initial: normal · Inherited: no" · 잰 값(Chrome 159 — 단락에 적으면 단락의 계산값은 `3`, `::first-letter` 는 `normal`) | 고침 |
+| `2-summary.md`:136 | 구조(제안) | 문법 줄 `normal \| <number> [<integer>]` 를 지금 초안의 꼴(`drop` · `raise` 포함)로 바꾸고, 「문법」 절의 "애니메이션할 수 없다"를 초안의 표에 맞춰 다시 쓰는 안 — 초안이 아직 바뀌는 중이라 본문은 덧붙이는 데 그쳤다 | 위 값의 대목 | 제안 |
+| — | — | Safari 의 `-webkit-initial-letter` 가 소수 크기 · `drop` · `raise` 를 받는지 | Safari 를 재지 못함 — 호환 자료의 판 번호만 옮겼다 | 확인하지 못함 |
+
+갈래별 수: 사실 9 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 16 의 합계와 다음 묶음에 알릴 것
+
+다섯 주제 2,587줄. 고침 — 사실 39 · 질문정답 1 · 낡음 5 · 이해 2 · 문장 0. 구조 제안 4. 확인하지 못함 4(Safari 를 재지 못한 것 셋 · 버벅임 하나). 퀴즈 질문의 글은 한 곳(37 의 질문 6)을 고쳤고, 36 의 실습 확인 방법에서 마크의 글자 하나(`●` → `•`)를 고쳤다.
+
+- **"부모의 값을 물려받는다"는 예는 자식에 단축 속성이 있는지 본다** — 37 의 예는 자식에 `text-emphasis`(단축 속성)로 모양을 줘서, 물려받는다던 색이 그 자리에서 기본값으로 되돌려졌다. 상속을 보이는 예의 자식에는 개별 속성만 쓴다.
+- **"N줄 높이" · "N칸 너비"는 꽉 채운다는 뜻이 아닐 수 있다** — 3줄 드롭캡의 글자는 줄 높이 둘에 대문자 높이를 더한 만큼이고, 줄 중간의 탭은 다음 탭 위치까지만 간다. 크기를 말하는 줄은 줄 맨 앞 · 첫 글자 같은 가장 단순한 경우만 맞는지 본다.
+- **"완전히 가려진다" · "픽셀까지 같다"는 찍은 화면을 견줘 본다** — 글자 가장자리는 반투명하게 그려져 뒤의 색이 비친다(오프셋 0 · 흐림 0 의 그림자).
+- **마크 · 도형을 글자로 옮겨 적은 것(`●` · `○`)은 명세가 정한 문자와 견준다** — `dot` 은 `•` · `◦`, `circle` 이 `●` · `○` 다.
+- **"겹쳐 보일 수 있다"는 줄 높이의 추측은 잰다** — 강조 마크는 루비처럼 줄을 키워 겹치지 않는다. 그 대신 줄 간격이 고르지 않게 된다.
+- 한 브라우저만 받는 속성(`initial-letter` — Firefox 는 받지 않는다)은 잰 값에 브라우저 이름을 하나만 적는다. `::first-letter` 에는 `transition` · `animation` 이 걸리지 않아, 그 의사 요소에만 쓰이는 속성의 전환은 시작되지 않는다(Chrome 159).
+- 호환 자료의 `is_animatable` 같은 낱칸은 낡았을 수 있다 — `tab-size` 는 Chrome `false` 로 적혀 있지만 Chrome 159 에서 중간값을 거쳤다.
+- 이 묶음 밖에서 본 것(고치지 않음): `visual/02-visual--text-shadow/2-summary.md`:195 · `3-answer.md`:54 의 "`spread-radius` 는 없다"는 Level 3 으로는 맞고, Level 4 초안은 `text-shadow` 에 spread 와 `inset` 을 더했다(두 브라우저는 받지 않는다) — 그 주제를 볼 때 한 줄 덧붙일 만하다.
