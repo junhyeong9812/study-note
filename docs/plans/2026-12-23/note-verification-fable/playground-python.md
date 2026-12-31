@@ -1149,3 +1149,161 @@
 - 문자열로만 찍히는 예제 코드(pytest · pydantic-settings 의 예)는 실제 파일로 옮겨 돌려야 확인된다 — 정답 코드를 돌리는 것만으로는 그 문자열 안의 코드가 도는지 알 수 없다.
 - 시스템 Python 3.12 에 `pip` 가 없다 — `pip` 의 wheel 을 받아 `python3 pip.whl/pip install --target <자리>` 로 저장소 밖에 깔고 `PYTHONPATH` 로 잇는다.
 - 다른 영역에 알릴 것: PBKDF2 의 반복 횟수 600,000 을 NIST 의 수로 적은 글이 `cs/security` 의 비밀번호 저장 글이나 `playground/python/python-security` 의 다른 주제(`bcrypt-password` 계열)에 있을 수 있다 — OWASP 안내서의 수다. Pydantic 의 `class Config` · 엄격 모드 · 가변 기본값은 `python-oop/19-pydantic-basics`(묶음 07)와 같은 사실이라 두 글의 말이 어긋나지 않는지 대조 워커가 함께 본다.
+
+## 묶음 09 (2026-12-31)
+
+기준 `origin/main` = `b782cfc32` · 이 묶음을 시작한 자리 `eb45e46d9`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+`python-security/` 의 다섯(secrets · Fernet · RSA · SSL/TLS · 입력 검증)이다. 글에 `(확인 필요)` · `(원본에 근거 없음 — 추론)` 로 남아 있던 쉰일곱 자리를 Python 문서와 코드(3.14 가지) · `cryptography` 저장소의 문서와 코드 · Fernet 명세 · RFC 8017 · RFC 8996 · RFC 8446 · NIST SP 800-57 Part 1 Rev. 5 · FIPS 186-5 · OWASP 안내서 · SQLite 문서 · 드라이버와 템플릿 엔진의 저장소와 실행으로 확인했다. 다섯 주제에 그 표시는 남지 않았다.\
+실행 환경: 시스템의 Python 3.12.3(우분투 · 리눅스 x86-64 · OpenSSL 3.0.13 · SQLite 3.45.1). 바깥 라이브러리는 저장소 밖에 지금 판을 받아 돌렸다 — cryptography 51.0.1 · requests 2.34.2 · certifi 2026.11.20. 08 의 TLS 연결은 실제 서버(`www.google.com` · `httpbin.org` · badssl.com 의 시험 서버)에 붙어 확인했다. 04 · 06 · 07 · 08 의 정답 코드는 처음부터 끝까지 돌려 `exit 0` 을 보았다(글의 「실행하지 않음」 기록 줄은 그때의 기록이라 고치지 않았다). 다섯 주제 모두 `1-question.md` 는 고친 곳이 없고, 정답 코드와 원본 예제의 코드 블록도 고치지 않았다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### python-security/04-secrets-module
+
+본 것: `2-summary.md` 295줄(고친 뒤 301) · `1-question.md` 190줄 · `3-answer.md` 288줄(셋 다 끝까지 읽음). 질문 1 · 2 · 3 의 발췌와 정답 코드 전체를 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:89 | 사실 | (없음) → `randbelow` 가 치우치지 않는 까닭: 필요한 비트 수만큼 뽑아 n 이상이면 버리고 다시 뽑는다 | [CPython `Lib/random.py`](https://github.com/python/cpython/blob/3.14/Lib/random.py) `_randbelow_with_getrandbits`: `k = n.bit_length()` · `r = self.getrandbits(k)` · `while r >= n: r = self.getrandbits(k)` · [`Lib/secrets.py`](https://github.com/python/cpython/blob/3.14/Lib/secrets.py): `return _sysrand._randbelow(exclusive_upper_bound)` | 고침 |
+| 2-summary:110 · 3-answer:69 | 사실 | 끼워 넣어 고치면 무늬가 생긴다 「(원본에 근거 없음 — 추론)」 → 셈: 숫자가 없을 확률 (84/94)¹⁶ ≈ 0.165, 첫 자리를 숫자로 고치면 그 자리가 숫자일 확률 0.106 → 약 0.27 | 셈(10/94 + (84/94)¹⁶ = 0.2717) | 고침 |
+| 2-summary:149 · 3-answer:53 | 사실 | 「출력 624개」 → 32비트 출력을 잇달아 본 경우의 수라는 한정 · 일부 비트만 드러나면 더 든다 | 실행: `getrandbits(32)` 624개에서 상태를 되살려 만든 생성기가 다음 다섯 값을 그대로 냄 | 고침 |
+| 2-summary:150 | 사실 | (없음) → 파이썬 문서의 경고 | [`random` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/random.rst): "The pseudo-random generators of this module should not be used for security purposes. For security or cryptographic uses, see the secrets module." | 고침 |
+| 2-summary:211 | 사실 | (없음) → 128비트가 곧 뚫린다는 뜻은 아니다 — OWASP 의 수 | [OWASP 세션 관리 안내서](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Session_Management_Cheat_Sheet.md): "Session identifiers must have at least `64 bits` of entropy" · "use a … CSPRNG with a size of at least 128 bits" | 고침 |
+| 2-summary:243 | 사실 | 난수원 (확인 필요) → 문서의 차례 | [`os` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/os.rst) `urandom`: "random bytes from an OS-specific randomness source" · "On Linux, if the `getrandom()` syscall is available, it is used in blocking mode" · "If none of these functions can be used, random bytes are read from the `/dev/urandom` device" · "On Windows, it will use `BCryptGenRandom()`." | 고침 |
+| 2-summary:246 · 3-answer:63 | 사실 | 길이가 다를 때 「단정할 수 없다 (확인 필요)」 → 문서의 주의: 타입과 길이는 드러날 수 있고 값은 아니다 | [`hmac` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/hmac.rst) `compare_digest`: "designed to prevent timing analysis by avoiding content-based short circuiting behaviour" · "If *a* and *b* are of different lengths, or if an error occurs, a timing attack could theoretically reveal information about the types and lengths of *a* and *b*—but not their values." | 고침 |
+| 2-summary:248 | 사실 | (없음) → 32바이트 권장의 문서 근거 | [`secrets` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/secrets.rst): "As of 2015, it is believed that 32 bytes (256 bits) of randomness is sufficient for the typical use-case expected for the secrets module." | 고침 |
+| 2-summary:255 | 이해 | 「`token_hex` 를 URL 인코딩 없이 쓸 이유도 없지만, `+` `/` 가 섞이는 일반 Base64」(뜻이 통하지 않는 칸) → 「`+` `/` 가 섞이는 일반 Base64 (`token_hex` 는 16진수 글자뿐이라 URL 에 그대로 넣어도 된다)」 | 「쓰지 말 것」 칸의 글이 깨져 있었다 | 고침 |
+| 2-summary:235 · 276 | 이해 | 목록 바로 뒤에 붙은 문단 · 제목 앞의 빈 줄 없음 → 빈 줄 | 목록의 마지막 항목에 다음 문단이 이어 붙어 그려진다 | 고침 |
+| 2-summary:295 | 낡음 | 기본값은 「버전에 따라 바뀔 수 있다 (확인 필요)」 → 지금 32 · 문서: 유지보수 릴리스에서도 바뀔 수 있다 | 같은 `secrets` 문서 `DEFAULT_ENTROPY`: "The exact value is subject to change at any time, including during maintenance releases." · `secrets.py`: `DEFAULT_ENTROPY = 32` · 실행: 인자 없는 세 함수가 32바이트 · 64자 · 43자 | 고침 |
+| 2-summary:296 | 사실 | `SystemRandom` 위 (확인 필요) → 코드의 꼴 | `secrets.py`: `_sysrand = SystemRandom()` · `choice = _sysrand.choice` · `return _sysrand.randbytes(nbytes)` · `random` 문서: `SystemRandom` 은 "uses the system function os.urandom()" | 고침 |
+| 2-summary:297 | 사실 | ASCII 아닌 `str` 은 「거부될 수 있다 (확인 필요)」 → `TypeError` | 같은 `hmac` 문서: "must both be of the same type: either str (ASCII only …), or a bytes-like object" · 실행: `compare_digest("é", "é")` → `TypeError: comparing strings with non-ASCII characters is not supported` · `str` 과 `bytes` 를 섞어도 `TypeError` | 고침 |
+| 2-summary:298 | 사실 | 빈 시퀀스에 예외 (확인 필요) → `IndexError` | `random.py` `choice`: `raise IndexError('Cannot choose from an empty sequence')` · 실행 | 고침 |
+| 2-summary:299 | 사실 | 「길이 16 에서는 대개 몇 번 안에 (확인 필요)」 → 셈과 잰 값 | 포함 · 배제로 셈한 통과 확률 0.823(16) · 0.461(8) · 0.067(4) · 2만 번씩 돌린 평균 1.22 · 2.18 · 14.84 번 | 고침 |
+| 2-summary:300 ~ 301 | 사실 | 다시 내보낸 것 (확인 필요) → 코드 · `token_urlsafe` 의 글자 수 | `secrets.py`: `from hmac import compare_digest` · `base64.urlsafe_b64encode(tok).rstrip(b'=')` · 문서: "On average each byte results in approximately 1.3 characters." · 실행: 16 → 22 · 31 → 42 · 32 → 43 · 33 → 44 · 48 → 64 | 고침 |
+| 3-answer:10 · 24 · 39 | 질문정답 | 정답 1 · 2 · 3 의 「예상」 → 돌려 확인한 「결과」 | 실행: `32 64 32` / `43 64`(`+` `/` `=` 는 토큰 2만 개에서 한 번도 안 나옴) / `000042 6` | 고침 |
+
+`0~255 % 10` 의 치우침(0 ~ 5 가 26번, 6 ~ 9 가 25번)도 세어 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 11 · 질문정답 6 · 낡음 1 · 이해 3 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### python-security/06-fernet-encryption
+
+본 것: `2-summary.md` 302줄(고친 뒤 306) · `1-question.md` 212줄 · `3-answer.md` 313줄(셋 다 끝까지 읽음). 질문 1 · 2 · 3 의 발췌와 정답 코드 전체를 cryptography 51.0.1 로 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:107 · 268 · 3-answer:34 · 55 | 사실 | 「`decrypt` 는 먼저 HMAC 을 검사한다」 · 「HMAC 부터 본다」 → 「풀기 전에 HMAC 을 검사한다」 + 명세의 일곱 단계(HMAC 앞에 Base64 · 버전 · `ttl` 검사) | [Fernet 명세](https://github.com/fernet/spec/blob/master/Spec.md) Verifying: "1. base64url decode the token. 2. Ensure the first byte of the token is 0x80. 3. If the user has specified a maximum age … ensure the recorded timestamp is not too far in the past. 4. Recompute the HMAC … 5. Ensure the recomputed HMAC matches … 6. Decrypt … 7. Unpad" · [라이브러리 코드](https://github.com/pyca/cryptography/blob/main/src/rust/src/fernet.rs) `decrypt_data`: `is_valid_at` 검사가 `verify_signature` 앞 · 실행: 토큰이 아닌 바이트 · 한 바이트 바꾼 토큰 모두 `InvalidToken` | 고침 |
+| 2-summary:82 | 사실 | (없음) → `str` 을 넘기면 `TypeError` | 실행 · [문서](https://github.com/pyca/cryptography/blob/main/docs/fernet.rst): "raises TypeError: … if `data` is not bytes-like" | 고침 |
+| 2-summary:128 | 사실 | (없음) → 만료의 조건 「발급 시각 + `ttl` < 지금」 | 같은 코드 `is_valid_at`: `!(ts + ttl < now \|\| now + skew < ts)` | 고침 |
+| 2-summary:224 | 사실 | `InvalidToken` 을 직접 잡는다 「(원본에 근거 없음 — 추론)」 → 들여오는 꼴 | 같은 문서의 `cryptography.fernet.InvalidToken` · 실행 | 고침 |
+| 2-summary:240 ~ 242 | 사실 | 44글자 「(추론)」 · 「32가 아닐 것이다」 → 돌린 값 44 | 실행: `len(key)` 44 · Base64 를 푼 바이트 32 · 정답 코드의 출력 `키 길이: 44 bytes` | 고침 |
+| 2-summary:300 | 사실 | 타임스탬프가 평문 (확인 필요) → 명세와 문서 | 명세: "Version ‖ Timestamp ‖ IV ‖ Ciphertext ‖ HMAC" · "Timestamp, 64 bits" · 문서: "The encrypted message contains the current time when it was generated in *plaintext*, the time a message was created will therefore be visible to a possible attacker." · 실행: 푼 토큰의 1 ~ 8번째 바이트 = `extract_timestamp` 의 값 | 고침 |
+| 2-summary:301 | 사실 | 곧바로 `ttl=0` 이면 「통과할 수도 있다 (확인 필요)」 → 2,000번 가운데 2,000번 통과 · 초가 넘어가는 순간은 예외라는 한정 | 실행 · 위 조건식 | 고침 |
+| 2-summary:302 | 사실 | (없음) → 60초 넘게 앞선 시각의 토큰도 거부 | 같은 코드: `const MAX_CLOCK_SKEW: i64 = 60;` · 실행: 120초 뒤 시각으로 만든 토큰이 `ttl=1000` 에서 `InvalidToken`, `ttl` 없이는 풀림 | 고침 |
+| 2-summary:303 | 사실 | `rotate` 가 타임스탬프를 이어받는다고 「알려져 있다 (확인 필요)」 → 문서 · 실행 | 문서 `rotate`: "This preserves the timestamp that was originally saved with the token." · 실행: 옛 시각의 토큰을 `rotate` 한 뒤 `extract_timestamp` 가 같은 값 · `ttl=60` 에서 `InvalidToken` | 고침 |
+| 2-summary:304 | 낡음 | `os.urandom` 으로 만든다 (확인 필요) → 50.x 까지는 `os.urandom(32)`, 51.0.0 부터 OpenSSL 의 난수 함수 | 시스템에 깔린 41.0.7 의 `fernet.py`: `return base64.urlsafe_b64encode(os.urandom(32))` · 저장소의 `src/rust/src/fernet.rs`(태그 51.0.0 부터 있고 50.0.0 에는 없다): `cryptography_openssl::rand::rand_bytes(&mut key)?` | 고침 |
+| 2-summary:305 | 사실 | 큰 파일에 맞지 않는다 (확인 필요) → 문서의 「한계」 절 | 문서 Limitations: "Fernet is ideal for encrypting data that easily fits in memory. As a design feature it does not expose unauthenticated bytes. This means that the complete message contents must be available in memory, making Fernet generally unsuitable for very large files at this time." | 고침 |
+| 2-summary:306 | 사실 | 앞 16바이트가 서명 키 (확인 필요) → 명세 · 실행 | 명세: "Signing-key ‖ Encryption-key" · 코드: `let (signing_key, encryption_key) = key.split_at(KEY_LEN / 2);` · 실행: 키 앞 16바이트로 계산한 HMAC-SHA256 이 토큰 끝 32바이트와 같고 뒤 16바이트로는 다름 | 고침 |
+| 3-answer:10 · 26 · 41 | 질문정답 | 정답 1 · 2 · 3 의 「예상」 → 돌려 확인한 「결과」 | 실행: `False` · `True` / `InvalidToken` / 마지막 줄에서 `InvalidToken` | 고침 |
+| 3-answer:20 | 질문정답 | (없음) → 같은 초에 만들어 타임스탬프가 같아도 IV 가 다르다 | 정답이 든 두 까닭(IV · 타임스탬프) 가운데 타임스탬프는 같은 초면 같다 | 고침 |
+| 2-summary 「동작 방식 (3)」의 제목 | 구조 | 제목 「복호화 — HMAC 검사부터」는 `ttl` 을 준 경우의 차례와 어긋난다 — 「복호화 — 풀기 전에 검사부터」 쯤으로 바꾸는 안 | 위 명세의 차례 | 제안 |
+
+정답 코드의 주석 「토큰 = 0x80(버전) + 8바이트 타임스탬프 + 16바이트 IV + 암호문 + 32바이트 HMAC」은 명세와 맞다. 본보기 평문(46바이트)의 토큰이 140바이트인 것도 돌려 보았다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 12 · 질문정답 6 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-security/07-rsa-encryption
+
+본 것: `2-summary.md` 346줄(고친 뒤 348) · `1-question.md` 196줄 · `3-answer.md` 324줄(셋 다 끝까지 읽음). 질문 1 · 2 · 3 의 발췌와 정답 코드 전체를 cryptography 51.0.1 로 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:266 · 281 | 사실 | 「2048비트: NIST 최소 권장 (~2030년까지)」 (확인 필요 · 두 자리) → SP 800-57 Part 1 Rev. 5 의 표 2 · 표 4 | [NIST SP 800-57 Part 1 Rev. 5](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf) 표 2: 보안 강도 112 ↔ `k = 2048`, 128 ↔ `k = 3072` · 표 4 "Security strength time frames": 112 는 "Through 2030" Acceptable, "2031 and Beyond" 는 Applying protection Disallowed · Processing Legacy use | 고침 |
+| 2-summary:267 | 사실 | 「성능 저하 ~5배」 (확인 필요) → 연산마다 잰 값 | 실행(이 기계): 서명 0.558 → 3.994밀리초 · 복호화 0.582 → 4.094밀리초(약 7배) · 검증 0.0242 → 0.0721밀리초 · 암호화 0.0231 → 0.0699밀리초(약 3배) · 키 만들기 0.04 → 0.39초 | 고침 |
+| 2-summary:276 | 사실 | `BestAvailableEncryption` 의 방식 (확인 필요) → 문서의 말 · 열어 본 값 | [문서](https://github.com/pyca/cryptography/blob/main/docs/hazmat/primitives/asymmetric/serialization.rst): "This is a curated encryption choice and the algorithm may change over time. The encryption algorithm may vary based on which version of OpenSSL the library is compiled against." · 실행: 만든 PEM 을 `openssl asn1parse` 로 보면 PBES2 · PBKDF2 · hmacWithSHA256 · aes-256-cbc | 고침 |
+| 2-summary:280 | 사실 | 65537 「수학이 다른 값을 막지는 않는다」 → 이 라이브러리는 막는다는 것을 더함 | [코드](https://github.com/pyca/cryptography/blob/main/src/cryptography/hazmat/primitives/asymmetric/rsa.py) `_verify_rsa_parameters`: "public_exponent must be either 3 (for legacy compatibility) or 65537" · "key_size must be at least 1024-bits." · 실행: 17 → `ValueError`, 512비트 → `ValueError` | 고침 |
+| 2-summary:239 | 사실 | (없음) → RFC 8017 이 새 응용에 OAEP · PSS 를 요구한다 | [RFC 8017](https://www.rfc-editor.org/rfc/rfc8017.txt): "RSAES-OAEP is REQUIRED to be supported for new applications; RSAES-PKCS1-v1_5 is included only for compatibility with existing applications." · "RSASSA-PSS is REQUIRED in new applications." | 고침 |
+| 2-summary:342 | 사실 | 190바이트 「로 계산된다 (확인 필요)」 → 규격의 조건 | RFC 8017 7.1.1: "mLen <= k - 2hLen - 2" · 실행: 190바이트는 암호화됨 | 고침 |
+| 2-summary:343 | 사실 | 한도를 넘으면 예외 「종류는 확인이 필요 (확인 필요)」 → `ValueError` | 실행: 191바이트 → `ValueError: Encryption failed` · [문서](https://github.com/pyca/cryptography/blob/main/docs/hazmat/primitives/asymmetric/rsa.rst) `encrypt`: "raises ValueError: The data could not be encrypted." | 고침 |
+| 2-summary:344 · 3-answer:56 · 57 | 사실 | `TypeError` · `ValueError` 가 「나는 것으로 알려져 있다 (확인 필요)」 → 돌린 결과 · 정답 6 에 예외 이름 | 실행: `password=None` → `TypeError: Password was not given but private key is encrypted` · 틀린 비밀번호 → `ValueError: Incorrect password, could not decrypt key` · 잠기지 않은 PEM 에 비밀번호 → `TypeError` · 문서 `load_pem_private_key` 의 `raises` 두 줄 | 고침 |
+| 2-summary:345 | 사실 | (없음) → 패딩이 어긋날 때의 예외 | 실행: SHA-1 OAEP 로 복호화 → `ValueError: Decryption failed` · `DIGEST_LENGTH` 솔트로 검증 → `InvalidSignature` | 고침 |
+| 2-summary:346 | 사실 | `DIGEST_LENGTH` 를 권하는 표준이 「있다 (확인 필요)」 → FIPS 186-5 · RFC 8017 · 문서 | [FIPS 186-5](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf) 5.4 (g): "the length (in bytes) of the salt (sLen) shall satisfy 0 ≤ sLen ≤ hLen" · RFC 8017 9.1 주 4: "Typical salt lengths in octets are hLen … and 0." · 문서 `PSS`: "It is recommended that this be set to `PSS.DIGEST_LENGTH` or `PSS.MAX_LENGTH`." · `DIGEST_LENGTH`: "versionadded:: 37.0.0" | 고침 |
+| 2-summary:347 | 사실 | `Prehashed` 의 쓰임 (확인 필요) → 문서 · 실행 | 문서: "If your data is too large to be passed in a single call, you can hash it separately and pass that value using Prehashed." · 실행: SHA-256 다이제스트에 `Prehashed` 로 한 서명이 원래 데이터의 보통 `verify` 를 통과 | 고침 |
+| 2-summary:348 | 사실 | 공개키의 주인은 인증서로 (확인 필요) → `verify` 가 보는 것으로 풀고 08 로 잇는 링크 | 논리(`verify` 의 인자는 서명 · 데이터 · 패딩 · 해시뿐이다) | 고침 |
+| 3-answer:10 · 20 · 30 | 질문정답 | 정답 1 · 2 · 3 의 「예상」 → 돌려 확인한 「결과」 | 실행: `False` · `True` / `256 256` / 변조 감지 문구(`InvalidSignature`) | 고침 |
+| 3-answer 의 정답 코드 | 구조 | 주석 「성능 저하 ~5배」 · 「2048: 2030년까지 안전」과 출력 문구 「4096비트: 장기 보안 권장」에 3072비트가 없다(코드 블록은 고치지 않았다) — 2031년부터의 하한(3072비트)을 적은 판을 나란히 싣는 안 | 위 NIST 의 두 표 | 제안 |
+
+`verify` 가 성공하면 `None` 을 돌려주는 것 · 같은 데이터의 두 서명이 다른 것 · PEM 의 세 머리 줄도 돌려 보았다 — 글이 맞다. 라이브러리 문서는 `key_size` 가 「512 보다 작으면 안 된다」고 적는데 코드와 실행은 1024 미만을 막는다 — 글에는 실행한 값을 적었다.\
+문장 다듬기: 4줄 · 대표 셋 — 「열린다; 원본 주석대로」 → 「열린다. 원본 주석대로」 · 「넘겨야 한다; 다르면」 → 「넘겨야 한다. 다르면」 · 「넣지 않는다; 키는 2048비트 이상이다」 → 「넣지 않는다. 키는 2048비트 이상이다」(쌍반점으로 이은 문장을 둘로).\
+갈래별 수 — 사실 13 · 질문정답 5 · 낡음 0 · 이해 0 · 문장 4 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-security/08-ssl-tls
+
+본 것: `2-summary.md` 347줄(고친 뒤 354) · `1-question.md` 183줄 · `3-answer.md` 279줄(셋 다 끝까지 읽음). 질문 1 · 2 · 3 의 발췌와 정답 코드 전체를 돌렸다(바깥 연결 포함 · 2026-12-31).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:49 | 이해 | 「**언제 �르나**」(깨진 글자) → 「**언제 쓰나**」 | `origin/main` 의 그 줄에 U+FFFD 가 들어 있었다 · 같은 글의 다른 다섯 절이 「언제 쓰나」 | 고침 |
+| 2-summary:277 ~ 279 · 293 · 3-answer:10 ~ 12 | 사실 | 열거형이 f-string 에 찍히는 꼴 「버전에 따라 다르다 (확인 필요)」 → 3.12.3 에서 `프로토콜: 16` · `검증 모드: 2` · `최소 TLS 버전: -2` | 실행 · [3.11 의 바뀐 점](https://github.com/python/cpython/blob/3.14/Doc/whatsnew/3.11.rst): "Changed Enum.\_\_format\_\_() … to always produce the same result as Enum.\_\_str\_\_(): for enums inheriting from ReprEnum it will be the member's value" · 실행: 세 값의 클래스가 `IntEnum` · `repr` 은 `<VerifyMode.CERT_REQUIRED: 2>` | 고침 |
+| 2-summary:71 ~ 72 · 292 · 349 | 사실 | 최소 TLS 버전 「파이썬 · OpenSSL 버전에 따라 다르다 (확인 필요)」 · 「3.10 무렵부터 … 알려져 있다」 → 빌드 설정에 달렸다 · 우분투의 3.12.3 은 `MINIMUM_SUPPORTED` · 그래도 TLS 1.0 · 1.1 서버에는 못 붙는다 | [`ssl` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/ssl.rst) 3.10: "PROTOCOL_TLS, PROTOCOL_TLS_CLIENT, and PROTOCOL_TLS_SERVER use TLS 1.2 as minimum TLS version." · [빌드 옵션 문서](https://github.com/python/cpython/blob/3.14/Doc/using/configure.rst) `--with-ssl-default-suites`: "`openssl`: leave OpenSSL's defaults untouched" · "versionchanged:: 3.10 The settings `python` and *STRING* also set TLS 1.2 as minimum protocol version." · `Modules/_ssl.c`(v3.12.3): `PY_SSL_MIN_PROTOCOL` 이 그 두 설정에서만 정의됨 · 실행: 이 파이썬의 빌드 인자에 `--with-ssl-default-suites=openssl` · `ctx.minimum_version` 이 `TLSVersion.MINIMUM_SUPPORTED` · TLS 1.0 · 1.1 시험 서버에 `[SSL: UNSUPPORTED_PROTOCOL]`, TLS 1.2 서버에는 `TLSv1.2` | 고침 |
+| 2-summary:99 | 사실 | 「이 헤더가 없는 요청을 막기 때문」 → 헤더는 빠지지 않고 기본 값 `Python-urllib/3.12` 가 나간다 | [`urllib.request` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/urllib.request.rst): "urllib's default user agent string is "Python-urllib/2.6" (on Python 2.6)" · 실행: `build_opener().addheaders` 가 `[('User-agent', 'Python-urllib/3.12')]` | 고침 |
+| 2-summary:131 | 사실 | `subject` 의 꼴 「(원본에 근거 없음 — 코드에서 추론)」 → 문서 · 받은 값 | 같은 `ssl` 문서 `getpeercert`: "The subject and issuer fields are tuples containing the sequence of relative distinguished names (RDNs) …, and each RDN is a sequence of name-value pairs." · 실행: `((('commonName', 'www.google.com'),),)` | 고침 |
+| 2-summary:158 | 사실 | (없음) → 갓 만든 컨텍스트의 CA 수 0 · 검증과 이름 대조는 이미 켜져 있다 | 실행: `cert_store_stats()` 가 `{'x509': 0, 'crl': 0, 'x509_ca': 0}` · `verify_mode` 2 · `check_hostname` `True` | 고침 |
+| 2-summary:159 · 348 | 사실 | `set_ciphers` 와 TLS 1.3 (확인 필요) → 문서 · 실행 | 같은 문서 `set_ciphers`: "TLS 1.3 cipher suites cannot be disabled with set_ciphers()." · 실행: `set_ciphers('ECDHE+AESGCM')` 뒤 `get_ciphers()` 에 `TLS_AES_256_GCM_SHA384` · `TLS_CHACHA20_POLY1305_SHA256` · `TLS_AES_128_GCM_SHA256` 이 남음 · 그 컨텍스트로 붙으면 `TLSv1.3` · [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.txt) B.4: "A symmetric cipher suite defines the pair of the AEAD algorithm and hash algorithm to be used with HKDF." | 고침 |
+| 2-summary:263 ~ 265 · 3-answer:24 | 사실 | 예외 이름이 「실패 원인에 달렸다 (원본에 근거 없음 — 추론)」 → HTTPS 요청 절에서는 이름까지 같다(`URLError`) | 실행: 없는 호스트 → `URLError`(`reason` 이 `gaierror`) · 만료된 인증서 · 이름이 다른 인증서의 시험 서버 → `URLError`(`reason` 이 `SSLCertVerificationError`) · 소켓으로 직접 감싸면 `SSLCertVerificationError`("Hostname mismatch …" · "certificate has expired" · "self-signed certificate") | 고침 |
+| 2-summary:347 | 사실 | `ValueError` (확인 필요) → 돌린 글 · 거꾸로 차례의 동작 | 실행: `ValueError: Cannot set verify_mode to CERT_NONE when check_hostname is enabled.` · 같은 문서 `check_hostname`: "Enabling hostname checking automatically sets verify_mode from CERT_NONE to CERT_REQUIRED. It cannot be set back to CERT_NONE as long as hostname checking is enabled." · "versionchanged:: 3.7" | 고침 |
+| 2-summary:350 | 사실 | (없음) → TLS 1.0 · 1.1 이 폐기된 문서와 까닭 | [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996.txt): "This document formally deprecates Transport Layer Security (TLS) versions 1.0 (RFC 2246) and 1.1 (RFC 4346)." · "Technical reasons for deprecating these versions include: …" | 고침 |
+| 2-summary:351 | 낡음 | (없음) → 3.13 부터 기본 컨텍스트가 더 켜는 두 검증 플래그 | 같은 `ssl` 문서 `create_default_context`: "versionchanged:: 3.13 The context now uses VERIFY_X509_PARTIAL_CHAIN and VERIFY_X509_STRICT in its default verify flags." · "may reject pre-RFC 5280 or malformed certificates" | 고침 |
+| 2-summary:352 | 사실 | `timeout` 을 빠뜨리면 (확인 필요) → 두 문서 | `urllib.request` 문서: "if not specified, the global default timeout setting will be used" · [`socket` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/socket.rst) `getdefaulttimeout`: "A value of None indicates that new socket objects have no timeout. When the socket module is first imported, the default is None." | 고침 |
+| 2-summary:353 | 사실 | `CERT_NONE` 이면 빈 dict (확인 필요) → 문서 · 실행 | 같은 문서: "If the certificate was not validated, the dict is empty." · 실행: `{}` | 고침 |
+| 2-summary:354 | 사실 | `certifi` (확인 필요) → `requests` 문서 | [`requests` 문서](https://github.com/psf/requests/blob/main/docs/user/advanced.rst): "Requests uses certificates from the package certifi." · 실행: `requests.certs.where() == certifi.where()` | 고침 |
+| 3-answer:20 · 33 | 질문정답 | 정답 2 · 3 의 「예상」 → 돌려 확인한 「결과」 | 실행 | 고침 |
+| 2-summary 「동작 방식 (1)」의 그림 · 3-answer 의 정답 코드 | 구조 | 그림의 `minimum_version : (보통 TLS 1.2 이상)` 과 정답 코드 끝의 `# 출력:` 주석(`<_SSLMethod.PROTOCOL_TLS_CLIENT: 16>` · `VerifyMode.CERT_REQUIRED`)이 3.11 뒤의 출력과 다르다(코드 블록은 고치지 않았다) — `!r` 로 찍는 판과 3.12 의 출력을 나란히 싣는 안 | 위 실행 | 제안 |
+
+`requests` 가 기본으로 검증하고 `verify=False` 가 이름 불일치 · 만료를 모두 받아들인다는 것은 `requests` 문서와 맞다. 3.10 보다 앞선 파이썬에서 열거형이 어떻게 찍히는지는 돌릴 파이썬이 없어 글에 적지 않았다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 17 · 질문정답 4 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-security/09-input-validation
+
+본 것: `2-summary.md` 343줄 · `1-question.md` 225줄 · `3-answer.md` 572줄(셋 다 끝까지 읽음). 글의 「실행 결과」(2026-12-02 의 기록)는 그대로 두고, 질문 1 · 3 의 발췌와 아래 표의 경우들을 따로 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary:134 · 338 | 사실 | 「`$` 는 끝을 뜻해」 · 「줄바꿈 하나 앞에서도 맞는다고 알려져 있다 (확인 필요)」 → 문서 · `validate_username("alice\n")` 이 `True` | [`re` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/re.rst) `$`: "Matches the end of the string or just before the newline at the end of the string" · 실행: `^…$` 는 `True`, `re.fullmatch` 와 `\Z` 는 `False`, 줄바꿈 둘이면 `^…$` 도 `False` | 고침 |
+| 2-summary:339 | 사실 | `int()` 가 공백 · `_` 를 받는다고 「알려져 있다 (확인 필요)」 → 문서 · 돌린 값 · 문자열 아닌 값 | [내장 함수 문서 `int`](https://docs.python.org/3.14/library/functions.html#int): "the string can be preceded by + or - (with no space in between), have leading zeros, be surrounded by whitespace, and have single underscores interspersed between digits" · "The values 0–9 can be represented by any Unicode decimal digit." · 실행: `" 42 "` · `"4_2"` · `"+42"` · `"42\n"` · `"４２"` → 42, `42.9` → 42, `True` → 1 | 고침 |
+| 2-summary:107 · 3-answer:42 | 사실 | 기본값이 따옴표를 바꾸는 쪽 「(원본 주석의 예상 결과가 이를 보인다)」 → 문서의 함수 꼴 | [`html` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/html.rst): "escape(s, quote=True)" · "If the optional flag *quote* is true (the default), the characters (") and (') are also translated" | 고침 |
+| 2-summary:249 · 3-answer:51 | 사실 | `javascript:` 는 스킴을 따로 검사 「(원본에 근거 없음 — 추론)」 → 실행 · OWASP | 실행: `html.escape('javascript:alert(1)')` 이 넣은 글자 그대로 · [OWASP XSS 방지 안내서](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.md): "Attributes containing URLs, CSS, HTML, or JavaScript need controls for those additional contexts." · "This does not validate URLs or encode JavaScript, CSS, or HTML contained in an attribute." | 고침 |
+| 2-summary:255 · 286 | 사실 | 드라이버마다 「다를 수 있다 (확인 필요)」 → 두 드라이버의 실제 | [PyMySQL `cursors.py`](https://github.com/PyMySQL/PyMySQL/blob/main/pymysql/cursors.py) `_mogrify`: `args = tuple(map(escape, args))` · `return query % args` · [psycopg 3 문서](https://github.com/psycopg/psycopg/blob/master/docs/basic/from_pg2.rst): "Psycopg 3 sends the query and the parameters to the server separately, instead of merging them on the client side." | 고침 |
+| 2-summary:265 | 사실 | 「표기를 바꾼 입력(링크 · 다른 구분자)에 뚫릴 수 있다」 → `..` 가 없는 두 입력(절대 경로 · 안쪽의 심볼릭 링크) | [`os.path` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/os.path.rst) `join`: "If a segment is an absolute path …, then all previous segments are ignored" · 실행: `/etc/passwd` 와 `link/passwd`(바깥을 가리키는 링크) 모두 `'..' in` 검사는 지나가고 `safe_file_path` 는 막음 | 고침 |
+| 2-summary:272 ~ 273 | 사실 | `..\windows\system32` 「해석될 수 있다 (추론)」 · Windows 에서는 「(확인 필요)」 → 글의 실행 결과 · `ntpath` 의 계산 | 글의 「실행 결과」 마지막 줄 · 실행: `ntpath.normpath(ntpath.join("C:\\app\\uploads", "..\\windows\\system32"))` → `C:\app\windows\system32`(리눅스에서 문자열 계산만 — Windows 에서 예제를 돌리지는 않았고 글에도 그렇게 적었다) | 고침 |
+| 2-summary:278 | 사실 | 엔티티가 잘린다 「(원본에 근거 없음 — 추론)」 → 46자 · `&#x2` | 실행: 이스케이프 결과의 길이 46 · 글의 「실행 결과」 520번째 줄 | 고침 |
+| 2-summary:288 | 사실 | `shlex.quote` 와 Windows (확인 필요) → 문서의 경고 | [`shlex` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/shlex.rst): "The shlex module is **only designed for Unix shells**. The quote() function is not guaranteed to be correct on non-POSIX compliant shells or shells from other operating systems such as Windows." | 고침 |
+| 2-summary:290 | 사실 | 큰따옴표 문자열 (확인 필요) → SQLite 문서 | [SQLite 「Quirks」 문서](https://sqlite.org/quirks.html): "The SQL standard requires double-quotes around identifiers and single-quotes around string literals." · "SQLite will also interpret a double-quotes string as string literal if it does not match any valid identifier. This misfeature means …" · "can be disabled at run-time" · 실행(SQLite 3.45.1): `SELECT "usernamee" FROM users` 가 오류 없이 문자열을 돌려줌 | 고침 |
+| 2-summary:340 | 사실 | 「웹 템플릿 엔진 다수는 자동 이스케이프를 켜 둔다 (확인 필요)」 → 엔진마다 다르다(Jinja 는 기본으로 꺼져 있다) | [Django 문서](https://github.com/django/django/blob/main/docs/ref/templates/language.txt): "By default in Django, every template automatically escapes the output of every variable tag." · [Jinja 문서](https://github.com/pallets/jinja/blob/main/docs/api.rst): "autoescaping is not yet enabled by default though this will most likely change in the future" · [Flask 문서](https://github.com/pallets/flask/blob/main/docs/templating.rst): "autoescaping is enabled for all templates ending in `.html`, `.htm`, `.xml`, `.xhtml`, as well as `.svg` when using render_template" | 고침 |
+| 2-summary:341 | 사실 | CSP (확인 필요) → W3C 문서 · OWASP 의 자리매김 | [W3C CSP Level 3](https://www.w3.org/TR/CSP3/): 개발자가 통제하는 것으로 "The execution of inline script" · 「Does a source list allow all inline behavior」: `'unsafe-inline'` 이 없거나 nonce · 해시가 있으면 "Does Not Allow" · 같은 OWASP 안내서: "it should not be your primary defense mechanism. Use a CSP as an additional layer of defense" | 고침 |
+| 2-summary:342 | 사실 | `is_relative_to` 로 「검사할 수 있다 (확인 필요)」 → 문자열만 본다는 한정 | [`pathlib` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/pathlib.rst): "This method is string-based; it neither accesses the filesystem nor treats ".." segments specially." · "versionadded:: 3.9" · 실행: `PurePosixPath("/app/uploads/../../etc/passwd").is_relative_to("/app/uploads")` 가 `True`, `/app/uploads_evil/x` 는 `False`, 링크를 지나는 경로는 `resolve()` 뒤에야 `False` | 고침 |
+| 2-summary:343 | 사실 | 경쟁 조건 (확인 필요) → 코드의 꼴에서 따진 풀이(돌려 재현하지 않았다고 글에 적음) | 논리: `safe_file_path` 는 경로 문자열을 돌려주고 여는 것은 그 뒤의 다른 호출이다 | 고침 |
+| 3-answer:10 · 33 · 62 | 질문정답 | 정답 1 · 3 · 6 의 「예상」 → 돌려 확인한 「결과」(6 은 글의 실행 결과와 맞춤) | 실행: 정답 1 의 SQL 문자열 · 정답 3 의 두 줄 · 글의 「실행 결과」의 `[O]` · `[X]` | 고침 |
+| 3-answer 의 정답 코드 · 풀이 요점 | 구조 | `validate_username` · `validate_email` 이 `re.match` + `^…$` 라 끝의 줄바꿈 하나를 받아들인다(코드 블록은 고치지 않았다) — `re.fullmatch` 로 바꾼 판을 나란히 싣고 풀이 요점의 「정규식은 `^ … $` 로 전체를 묶는다」를 그에 맞추는 안 | 위 `re` 문서와 실행 | 제안 |
+
+f-string 쿼리를 실제로 실행하면 두 행이 모두 나오는 것 · 값을 튜플로 싸지 않으면 `ProgrammingError`(글자 수만큼의 값으로 읽힘) · `shlex.quote` 로 감싼 값이 셸에서 한 인자로 읽히는 것 · `/app/uploads_evil` 이 `startswith("/app/uploads")` 에 참인 것도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 16 · 질문정답 5 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 09 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험과 동기화 시험 통과 · `gen_area_readme.py --check` 통과.
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(22 · 20 · 25 · 20 · 24)와 `3-answer.md` 의 `### N.` 수(다섯 모두 9)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: 없다(`1-question.md` 다섯 모두 `origin/main` 과 같다).
+- 정리 글에서 바뀐 줄: 12 · 12 · 14 · 15 · 17 줄을 고치거나 지웠고 18 · 16 · 16 · 22 · 17 줄이 들어왔다 — 다듬기는 07 의 세 줄뿐이고 나머지는 사실을 확정한 줄이다.
+- 커밋: 주제마다 하나씩.
+
+### 다음 묶음이 알아야 할 것
+
+- 「~ 라고 알려져 있다 (확인 필요)」 가운데 이 묶음에서 틀렸거나 좁았던 것: 「웹 템플릿 엔진 다수는 자동 이스케이프를 켜 둔다」(Jinja 는 기본으로 꺼져 있다) · 「`is_relative_to` 로 경로 포함을 검사할 수 있다」(문자열만 본다) · 「`decrypt` 는 HMAC 부터 본다」(`ttl` 검사가 앞선다) · 「`compare_digest` 는 항상 일정한 시간」(길이는 드러날 수 있다).
+- 원본의 `# 출력:` 주석에 적힌 열거형의 꼴은 3.11 앞의 것이다 — 3.11 부터 `IntEnum` · `IntFlag` 는 f-string 에서 숫자로 찍힌다. `ssl` · `socket` · `signal` · `http.HTTPStatus` 의 값을 f-string 으로 찍는 예제가 다른 주제에 있으면 같은 어긋남이 있다.
+- 시스템 파이썬이 우분투의 것이라 `ssl` 의 기본값이 파이썬 문서와 다르게 보인다(`--with-ssl-default-suites=openssl` 빌드) — 문서의 말과 돌린 값이 다르면 빌드 인자(`sysconfig.get_config_var('CONFIG_ARGS')`)부터 본다.
+- `cryptography` 는 51.0.0 에서 Fernet 구현이 Rust 로 옮겨졌다 — 저장소의 `fernet.py` 에는 코드가 없고 `src/rust/src/fernet.rs` 를 읽어야 한다. 시스템에 깔린 41.0.7 과 지금 판의 동작이 같은지는 둘 다 돌려 본다.
+- 깨진 글자(U+FFFD)가 `origin/main` 의 글에 들어 있을 수 있다 — 주제를 열기 전에 `grep -rn $'\xef\xbf\xbd'` 로 한 번 본다(이 묶음에서는 08 의 한 줄).
+- `raw.githubusercontent.com` 에서 `Doc/library/functions.rst` 가 404 다(가지를 바꿔도 같다) — 내장 함수의 설명은 docs.python.org 의 페이지를 받아 읽었다.
+- 다른 영역에 알릴 것: 「2048비트 RSA 는 2030년까지」와 3072비트 하한은 `cs/security` 의 공개키 암호 글과 같은 사실이다(NIST SP 800-57 Part 1 Rev. 5 의 표 2 · 표 4). TLS 1.0 · 1.1 의 폐기(RFC 8996)와 TLS 1.3 의 스위트가 키 교환을 이름에 적지 않는다는 것은 `cs/network` 의 TLS 글과 같은 사실이다. `re` 의 `$` 가 끝의 줄바꿈을 봐주는 것은 `playground/python` 의 정규식 주제와 `languages/python` 의 정규식 글에 같은 예제가 있을 수 있다.
