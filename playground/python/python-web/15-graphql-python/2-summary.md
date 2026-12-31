@@ -353,7 +353,7 @@ enum 은 값(`'published'`)이 아니라 이름(`PUBLISHED`)으로 쓴다.
 
 ## 더 들어가면
 
-- GraphQL 명세는 Mutation 의 맨 위 필드들을 적힌 차례대로 하나씩 실행하게 하고(부작용이 서로 엇갈리지 않게), 그 밖의 필드는 실행기가 고른 차례로 — 보통 병렬로 — 실행해도 된다고 적는다. 한 mutation 에 `a: deletePost(id: 4)` 와 `b: deletePost(id: 4)` 를 나란히 적으면 `a` 는 `삭제 완료`, `b` 는 `게시글을 찾을 수 없습니다.` 가 된다.
+- GraphQL 명세는 Mutation 의 맨 위 필드들을 적힌 차례대로 하나씩 실행하게 하고(부작용이 서로 엇갈리지 않게), 그 밖의 필드는 실행기가 고른 차례로 — 보통 병렬로 — 실행해도 된다고 적는다. 한 mutation 에 `a: deletePost(id: 3)` 와 `b: deletePost(id: 3)` 를 나란히 적으면 `a` 는 `삭제 완료`, `b` 는 `게시글을 찾을 수 없습니다.` 가 된다.
 - 이름 없는 operation 은 문서에 그것 하나뿐일 때만 쓸 수 있다 — 원본 `queries` 문자열을 통째로 보내면 실행되지 않고 `This anonymous operation must be the only defined operation.` 오류가 operation 수만큼 돌아온다. 한 문서에 여럿을 담으려면 `query A { … }` 처럼 이름을 붙이고 실행할 이름을 함께 보낸다.
 - Strawberry 는 `async def` 리졸버를 지원하고, DataLoader 는 비동기로만 쓴다(`strawberry.dataloader.DataLoader` — 문서가 「async 문맥에서만 동작한다」고 적는다). `author` 리졸버를 `await loader.load(self.author_id)` 로 바꿔 글 셋을 물으면 저자 조회는 키 `[1, 2]` 로 한 번만 나간다. 비동기 리졸버가 든 스키마는 `execute_sync` 가 아니라 `await schema.execute(...)` 로 실행한다.
 - 목록 페이지네이션에는 offset 대신 커서 기반(Relay Connection) 방식도 널리 쓰인다 — 그 규약의 Connection 타입은 `edges` 와 `pageInfo` 필드를 가져야 한다. 예제의 `PostConnection` 은 `items` · `total_count` · `has_next_page` 뿐이라 이름만 빌린 단순형이다.

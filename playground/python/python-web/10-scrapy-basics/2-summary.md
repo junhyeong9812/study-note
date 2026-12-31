@@ -282,7 +282,8 @@ CSS 의 `.article-body` 는 클래스 하나만 들어 있어도 맞으므로 �
 `JsonWriterPipeline` 은 Item 을 메모리 리스트에 모았다가 `close_spider` 에서 한꺼번에 쓴다.
 프로세스가 `kill -9` 로 죽으면 `close_spider` 가 불리지 않아 0바이트 파일만 남는다.
 `Ctrl+C` 한 번(SIGINT)이나 콜백 안의 예외로는 그렇게 되지 않는다 — Scrapy 가 하던 일을 마무리하며 `close_spider` 를 불러, 그때까지 모은 것이 저장된다.
-또 `-o output.json` 과 함께 쓰면 같은 이름의 파일을 두 경로가 쓴다 — 돌려 보면 한 파일에 JSON 배열 둘이 이어 붙어 JSON 으로 읽을 수 없는 파일이 되니 이름을 가른다.
+또 `-o output.json` 과 함께 쓰면 같은 이름의 파일을 두 경로가 쓴다 — 결과는 `FEED_MODE` 설정에 달렸다.
+이 설정이 없으면 한 파일에 JSON 배열 둘이 이어 붙어 JSON 으로 읽을 수 없게 되고, Scrapy 2.20 의 `startproject` 가 만든 프로젝트(`FEED_MODE = "create"`)에서는 Pipeline 이 쓴 것만 남고 `-o` 쪽은 `Not writing output.json because it already exists` 오류를 남기며 버려진다. 어느 쪽이든 이름을 가른다.
 
 ### 9. 「빠르니까」 마음껏 긁는다
 Twisted 기반 비동기라 빠른 만큼 상대 서버에 부담을 주기 쉽다.
@@ -350,8 +351,8 @@ Twisted 기반 비동기라 빠른 만큼 상대 서버에 부담을 주기 쉽�
 - `tags_out` 처럼 리스트를 그대로 두는 출력 프로세서는 `itemloaders.processors.Identity()` 가 이미 있다 — 받은 값을 바꾸지 않고 돌려주는 프로세서다.
 - `TakeFirst()` 는 `None` 과 빈 문자열을 건너뛰고 첫 「쓸 만한」 값을 고른다 — `['', 'one', 'two']` 에서 `'one'`. 건너뛰는 것은 그 둘뿐이라 `0` 은 값으로 남는다(`add_value('view_count', 0)` 이 `0` 으로 나온다). 남는 값이 하나도 없는 필드는 Item 에 아예 들어가지 않는다 — `articles_v2` 에서 `.author` 가 없는 카드의 Item 에는 `author` 키가 없고, `item['author']` 는 `KeyError` 다.
 - `DOWNLOAD_DELAY` 를 흔드는 설정은 Scrapy 2.19 부터 `DOWNLOAD_DELAY_JITTER`(기본 0.5 — 지정 값의 50% ~ 150%, `0` 이면 끔)다. 그 전의 `RANDOMIZE_DOWNLOAD_DELAY` 는 2.19 에서 폐기 예고되었다.
-- `scrapy startproject` 가 만드는 `settings.py` 에는 `ROBOTSTXT_OBEY = True` 가 들어 있다(2.20 의 틀에는 `DOWNLOAD_DELAY = 1` 과 `CONCURRENT_REQUESTS_PER_DOMAIN = 1` 도 있다). Scrapy 자체의 기본값은 `False` 라, 프로젝트 없이 스파이더만 돌리거나 그 줄을 지우면 robots.txt 를 보지 않는다.
+- `scrapy startproject` 가 만드는 `settings.py` 에는 `ROBOTSTXT_OBEY = True` 가 들어 있다(2.20 의 틀에는 `DOWNLOAD_DELAY = 1` · `CONCURRENT_REQUESTS_PER_DOMAIN = 1` · `FEED_MODE = "create"` 도 있다). Scrapy 자체의 기본값은 `False` 라, 프로젝트 없이 스파이더만 돌리거나 그 줄을 지우면 robots.txt 를 보지 않는다.
 - 요청을 가로채 헤더를 바꾸거나 재시도하는 일은 다운로더 미들웨어(`DOWNLOADER_MIDDLEWARES`)가 맡는다.
-- 저장은 Pipeline 대신 `FEEDS` 설정(명령줄의 `-o` · `-O`)으로도 할 수 있다 — Scrapy 문서도 JSON 파일에 모두 저장하려는 것이면 Pipeline 을 짜지 말고 이쪽을 쓰라고 적는다. `-O 파일` 은 이미 있는 파일을 덮어쓰고, `-o 파일` 은 `FEED_MODE` 설정에 따라 다룬다(설정이 없으면 뒤에 덧붙인다 — JSON 은 덧붙이면 읽을 수 없는 파일이 된다).
+- 저장은 Pipeline 대신 `FEEDS` 설정(명령줄의 `-o` · `-O`)으로도 할 수 있다 — Scrapy 문서도 JSON 파일에 모두 저장하려는 것이면 Pipeline 을 짜지 말고 이쪽을 쓰라고 적는다. `-O 파일` 은 이미 있는 파일을 덮어쓰고, `-o 파일` 은 2.20 에 들어온 `FEED_MODE` 설정에 따라 다룬다. 설정이 없으면 로컬 파일에는 뒤에 덧붙인다(JSON 은 덧붙이면 읽을 수 없는 파일이 된다). 2.20 의 틀이 넣는 `"create"` 면 이미 있는 파일을 그대로 두고 새로 모은 Item 을 버리므로, 같은 이름으로 다시 돌릴 때는 `-O` 를 쓴다.
 - Scrapy 2.20 의 문서는 Pipeline 의 메서드를 `process_item(self, item)` · `open_spider(self)` · `close_spider(self)` 처럼 `spider` 인자 없이 적는다. 원본처럼 `spider` 를 받으면 아직 돌지만 「`spider` 인자는 폐기 예고되었고 앞으로 넘기지 않는다」는 경고가 뜬다 — 스파이더가 필요하면 `from_crawler` 로 받은 `crawler` 를 간직해 `crawler.spider` 로 꺼낸다.
 - `articles_v2` 의 `add_css('url', 'a::attr(href)')` 는 `href` 를 그대로 담는다 — `response.follow` 를 거치지 않으므로 Item 의 `url` 은 `/a/4` 같은 상대 주소로 남는다. 절대 주소가 필요하면 `response.urljoin` 을 입력 프로세서로 끼운다.

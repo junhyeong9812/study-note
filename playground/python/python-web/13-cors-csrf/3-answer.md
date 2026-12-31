@@ -516,7 +516,7 @@ print("프로덕션에서 CORS_ALLOW_ALL_ORIGINS는 절대 True 금지!")
 - CSRF 쿠키는 JS 가 읽어야 하므로 `HTTPONLY = False`, 세션 쿠키는 `True` 다.
 - 면제(`csrf_exempt` · `csrf.exempt`)는 쿠키 자동 전송이 없는 JWT 헤더 API 와 외부 webhook 에만 쓴다.
 - `get_csrf` 를 실제로 쓰려면 `from django.http import JsonResponse` 가 더 필요하다(정답 코드에 빠져 있다).
-- Flask 쪽 CSRF 는 `SECRET_KEY` 가 있어야 돈다 — 정답 코드에는 없어서, 그대로 띄우면 면제된 `/webhook` 을 뺀 POST 와 `/api/csrf-token` 이 500 이다.
+- Flask 쪽 CSRF 는 `SECRET_KEY` 가 있어야 돈다 — 정답 코드에는 없어서, 그대로 띄우면 `/api/csrf-token` 이 500 이고, 면제하지 않은 POST 라우트를 더해도 500 이다(면제된 `/webhook` 은 200).
 - 보안 헤더는 `after_request` 와 Django settings 로 응답마다 일괄 적용하고, 그중 `X-XSS-Protection` 은 구형 브라우저용이라 CSP 가 중심이다.
 
 ## 실행 검증

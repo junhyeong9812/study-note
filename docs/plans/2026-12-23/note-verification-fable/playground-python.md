@@ -2122,6 +2122,18 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 문장 다듬기: 없음.\
 갈래별 수 — 사실 10 · 질문정답 6 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
 
+### 묶음 15 의 출처 대조
+
+- 여섯 주제의 고친 자리를 출처(위에 적은 문서 · 소스 · 표준 · RFC · 명세)를 새로 받아 견주고, 여섯 정답 코드와 질문을 같은 판의 라이브러리와 Chrome 159 로 처음부터 다시 돌렸다. 받아 둔 원문은 저장소에 싣지 않았다. 기록에 옮긴 인용문은 핵심 대목을 원문에서 찾아 확인했다.
+- 바로잡은 것 넷(사실):
+  - `10-scrapy-basics` 의 「`-o output.json` 과 겹치면 배열 둘이 이어 붙는다」 → `FEED_MODE` 가 없을 때의 이야기다. 2.20 의 `startproject` 는 `FEED_MODE = "create"` 를 넣으므로 그 프로젝트에서는 Pipeline 의 것만 남고 `-o` 쪽은 버려진다(실행: `Not writing output.json because it already exists and the feed mode is 'create'; its items are lost.` · [feed-exports](https://github.com/scrapy/scrapy/blob/2.20/docs/topics/feed-exports.rst): "Default: `"create"` (fallback: `None`)"). 「더 들어가면」의 두 줄에도 더했다.
+  - `13-cors-csrf` 의 「원본의 `/api/*` 에 `https://evil.example` 로 보내면 CORS 헤더만 없는 200」 → 원본에서 200 인 `/api/public` 은 `@cross_origin(origins='*')` 이라 헤더가 붙는다. `SECRET_KEY` 를 넣은 `/api/csrf-token` 의 결과로 고쳤다(실행).
+  - 같은 글의 「다른 POST · PUT 은 500」 → 원본에 있는 POST 라우트는 면제된 `/webhook` 하나뿐이다. 라우트를 더했을 때의 이야기로 고쳤다(3-answer 풀이 요점도 — 실행: 더한 라우트는 500, `/api/public` 에 POST 하면 405).
+  - `15-graphql-python` 의 `deletePost(id: 4)` 두 번 → `id: 3`. 원본 자료의 id 는 1 ~ 3 이라 4 는 둘 다 `게시글을 찾을 수 없습니다.` 다(실행).
+- 말을 좁히거나 보탠 것 둘(`13-cors-csrf`): `Expose-Headers` 와 `Vary` 가 빠지는 것은 보통의 `/api/*` 응답이고 `/api/public` 은 예외이며, preflight 의 `Access-Control-Max-Age` 도 빠진다(실행) · 「아무 사이트나 쿠키를 실어」 → 쿠키가 `SameSite` 에 걸리지 않고 실릴 때.
+- 질문의 글을 고친 한 곳(`12-jinja2` 질문 2 의 「다섯 줄」 → 「네 줄」)은 발췌가 네 줄이라 틀린 것을 고친 것이 맞다.
+- 돌리지 못한 것: 구글의 OAuth 응답 · Firefox 와 Safari 의 preflight 캐시 · 브라우저의 SameSite 동작 — 문서와 소스의 글자로만 대조했다.
+
 ### 묶음 15 의 불변식 1 확인과 검사
 
 - 여섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다(제목 줄이 바뀌지 않음).

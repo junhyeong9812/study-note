@@ -163,7 +163,7 @@ app.config['WTF_CSRF_TIME_LIMIT'] = 3600 → 토큰 유효 시간(초) — 기�
 ```
 
 - 외부 서비스가 부르는 webhook 은 브라우저 세션이 아니어서 토큰을 낼 수 없다 — 그래서 면제한다.
-- 토큰은 `SECRET_KEY`(또는 `WTF_CSRF_SECRET_KEY`)로 서명한다. 원본은 이 키를 정하지 않아, 그대로 돌리면 면제된 `/webhook` 만 200 이고 다른 POST · PUT 과 `/api/csrf-token` 은 `RuntimeError: A secret key is required to use CSRF.` 로 500 이다.
+- 토큰은 `SECRET_KEY`(또는 `WTF_CSRF_SECRET_KEY`)로 서명한다. 원본은 이 키를 정하지 않아, 그대로 돌리면 면제된 `/webhook` 은 200 이지만 `/api/csrf-token` 은 `RuntimeError: A secret key is required to use CSRF.` 로 500 이다. 원본에는 없지만 면제하지 않은 POST · PUT 라우트를 더해 불러도 같은 오류로 500 이다.
 - 키를 넣으면 토큰 없는 POST 는 400 `The CSRF token is missing.`, 틀린 토큰은 400 `The CSRF token is invalid.` 이고, `/api/csrf-token` 에서 받은 값을 `X-CSRFToken` 헤더에 실으면 통과한다.
 
 ### (4) 보안 헤더 — 응답마다 붙이는 브라우저 규칙
@@ -264,7 +264,8 @@ API 를 지키는 것은 인증 · 권한 검사다.
 원본은 flask-cors 의 `CORS(app, ...)` 와 수동 `add_cors_headers` 훅을 한 앱에 모두 건다.
 두 방식은 허용 목록이 다르다 — `localhost:3000` 은 flask-cors 목록에만 있다.
 둘이 겹치는 `frontend.example.com` 에서는 수동 훅이 이긴다 — Flask 는 `after_request` 함수를 등록의 역순으로 부르므로 나중에 등록한 수동 훅이 먼저 헤더를 쓰고, flask-cors 는 `Access-Control-Allow-Origin` 이 이미 있는 응답을 건드리지 않는다.
-그 결과 `/api/*` 응답에서 `Access-Control-Expose-Headers: X-Total-Count` 와 `Vary: Origin` 이 빠진다(`localhost:3000` 의 응답에는 둘 다 붙는다).
+그 결과 `/api/csrf-token` 같은 보통의 `/api/*` 응답에서 `Access-Control-Expose-Headers: X-Total-Count` 와 `Vary: Origin` 이 빠지고, preflight 응답에서는 `Access-Control-Max-Age: 3600` 도 빠진다(`localhost:3000` 의 응답에는 모두 붙는다).
+`@cross_origin` 을 따로 단 `/api/public` 은 예외다 — 데코레이터가 훅보다 먼저 자기 정책(`origins='*'`)으로 헤더를 쓴다.
 실제 앱에서는 한 방식만 고른다 — 원본은 방식을 나란히 보이는 모음이다.
 
 ### 4. 한 파일에 Flask 와 Django 가 섞여 있다
@@ -373,8 +374,8 @@ AJAX 가 토큰을 읽어야 하는 구성에서 `CSRF_COOKIE_HTTPONLY = True` �
 
 ## 더 들어가면
 
-- 브라우저는 `Access-Control-Allow-Origin: *` 과 자격 증명 허용을 함께 받아들이지 않는다 — Fetch 표준의 검사에서 `*` 은 자격 증명을 싣지 않는 요청에만 통과이고, 쿠키를 실은 요청은 오리진이 글자 그대로 같고 `Access-Control-Allow-Credentials: true` 여야 통과다. 그래서 django-cors-headers 는 `CORS_ALLOW_ALL_ORIGINS = True` 와 `CORS_ALLOW_CREDENTIALS = True` 를 함께 켜면 `*` 대신 요청의 오리진을 그대로 되돌려 준다 — 아무 사이트나 쿠키를 실어 응답을 읽게 되므로 프로덕션에서 금지인 것이다.
-- 메서드가 `GET` · `HEAD` · `POST` 이고 헤더도 표준이 정한 안전한 것뿐인 요청(흔히 「단순 요청」이라 부른다)은 preflight 없이 바로 서버에 닿는다 — 이때 CORS 는 요청을 막지 않고 응답을 읽는 것만 막는다. 서버에서는 허용하지 않은 오리진의 요청도 뷰가 끝까지 돈다(원본의 `/api/*` 에 `https://evil.example` 로 보내면 CORS 헤더만 없는 200 이 나온다).
+- 브라우저는 `Access-Control-Allow-Origin: *` 과 자격 증명 허용을 함께 받아들이지 않는다 — Fetch 표준의 검사에서 `*` 은 자격 증명을 싣지 않는 요청에만 통과이고, 쿠키를 실은 요청은 오리진이 글자 그대로 같고 `Access-Control-Allow-Credentials: true` 여야 통과다. 그래서 django-cors-headers 는 `CORS_ALLOW_ALL_ORIGINS = True` 와 `CORS_ALLOW_CREDENTIALS = True` 를 함께 켜면 `*` 대신 요청의 오리진을 그대로 되돌려 준다 — 쿠키가 `SameSite` 에 걸리지 않고 실리기만 하면 아무 사이트나 그 응답을 읽을 수 있으므로 프로덕션에서 금지인 것이다.
+- 메서드가 `GET` · `HEAD` · `POST` 이고 헤더도 표준이 정한 안전한 것뿐인 요청(흔히 「단순 요청」이라 부른다)은 preflight 없이 바로 서버에 닿는다 — 이때 CORS 는 요청을 막지 않고 응답을 읽는 것만 막는다. 서버에서는 허용하지 않은 오리진의 요청도 뷰가 끝까지 돈다(`SECRET_KEY` 를 넣은 원본의 `/api/csrf-token` 에 `Origin: https://evil.example` 로 보내면 CORS 헤더만 없는 200 이 나온다).
 - Flask 는 `after_request` 함수를 등록의 역순으로 부른다(0.5 부터). 원본에서는 `set_security_headers` → `add_cors_headers` → flask-cors 의 차례다.
 - `Access-Control-Max-Age` 는 브라우저마다 상한이 있다 — 소스의 값으로 Chromium 은 2시간, Firefox 는 24시간, WebKit(Safari)은 600초다. 그래서 3600초는 Chrome 과 Firefox 에서는 다 쓰이고 Safari 에서는 10분으로 깎인다. 헤더가 없을 때의 기본은 5초다.
 - Flask-WTF 문서는 `@app.route` 를 위에, `@csrf.exempt` 를 그 아래에 둔 꼴을 보인다 — 원본은 거꾸로 `@csrf.exempt` 가 위다. 원본의 차례로도 `/webhook` 은 면제된다(`@app.route` 가 함수를 바꾸지 않고 그대로 돌려주기 때문이다).
