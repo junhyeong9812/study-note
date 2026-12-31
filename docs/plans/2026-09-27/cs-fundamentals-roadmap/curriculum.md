@@ -707,7 +707,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 > 원리 → 암호 기초 → 인증·인가 → 웹/앱 공격 → 공급망·운영. **TLS/PKI 본문은 network/29~32에만** 둔다(단일 출처) — 여기선 암호 부품과 신뢰 모델까지.
 > 뼈대: OSTEP 53~57(Security 파트), K&R 8장, OWASP Top 10 2021·2025, Aumasson 『Serious Cryptography』 [?], RFC.
 
-**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → (network/29~32) → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 23 → 24 → 31 → 32 → 25 → 26 → 27 → 28 → 29 → 30
+**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → (network/29~32) → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 33 → 23 → 24 → 31 → 32 → 25 → 26 → 27 → 28 → 29 → 30
 
 ### 8.1 원리
 
@@ -752,6 +752,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 22-ssrf | 서버가 대신 요청하게 만들기 | 21, network/07-ip-addressing-cidr | 클라우드 메타데이터 `169.254.169.254` 로 자격 증명 유출(Capital One 2019); DNS rebinding으로 허용 목록 우회 | IP 대역 판정(CIDR) | OWASP A10 | 필수 | 신규 |
 | 23-deserialization-and-parser-attacks | 안전하지 않은 역직렬화·XXE·문자열 lookup 기능 | 18 | 역직렬화 가젯 → RCE; 로그 문자열 `${jndi:...}` → RCE(Log4Shell) | — | OWASP A08 · CVE-2021-44228 | 권장 | 신규 |
 | 24-memory-safety-exploits | 버퍼 오버플로·UAF·ROP·완화책(ASLR·NX·카나리) | language/20-undefined-behavior-and-memory-safety | 경계 밖 읽기 → 개인키·세션 누출(Heartbleed) | — | CS:APP 3.10.3–3.10.4 | 권장 | 신규 |
+| 33-file-path-and-upload-attacks | 파일 경로와 업로드 공격 — 경로 조작(`..`·절대 경로·심볼릭 링크와 검사 뒤의 틈), zip slip과 압축 폭탄, 업로드 검증(이름·형식·크기·저장 위치), 내용 추측(sniffing)과 내려줄 때의 헤더, 오픈 리다이렉트(읽는 자리: 22 뒤) | 18-injection | `name=../../config`로 설정 파일 유출; 압축 파일의 `../` 항목이 푸는 폴더 밖의 스크립트를 덮어씀; 올린 "사진"이 `text/html`로 내려가 저장형 XSS; 금지 목록·웹 루트 저장으로 올린 파일이 서버에서 실행; `next=//evil.example`로 로그인 링크가 피싱에 쓰임; 작은 zip이 디스크를 채움 | 스택으로 하는 경로 정규화, 조각 단위 접두 판정, 허용 목록(집합·맵), 패턴·마스크 시그니처 판정 | CWE-22 · CWE-59 · CWE-434 · CWE-601 · OWASP Path Traversal Prevention · File Upload · Unvalidated Redirects Cheat Sheet · Snyk Zip Slip · WHATWG MIME Sniffing · URL · RFC 3986 · RFC 9110 · openat2(2) · Go os.Root | 권장 | 신규 (연결: `network/42-large-file-upload-patterns`, `22-ssrf`) |
 
 ### 8.5 공급망·운영
 

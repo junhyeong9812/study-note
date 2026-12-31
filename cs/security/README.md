@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §8에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 32 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 33 · 검수 완료 0
 
 > 원리 → 암호 기초 → 인증·인가 → 웹/앱 공격 → 공급망·운영. **TLS/PKI 본문은 network/29~32에만** 둔다(단일 출처) — 여기선 암호 부품과 신뢰 모델까지.
 > 뼈대: OSTEP 53~57(Security 파트), K&R 8장, OWASP Top 10 2021·2025, Aumasson 『Serious Cryptography』 [?], RFC.
@@ -50,6 +50,7 @@
 | 22 | `ssrf` | 서버가 대신 요청하게 만들기 | 필수 | 초안(Claude) | [22-ssrf](22-ssrf/) |
 | 23 | `deserialization-and-parser-attacks` | 안전하지 않은 역직렬화·XXE·문자열 lookup 기능 | 권장 | 초안(Claude) | [23-deserialization-and-parser-attacks](23-deserialization-and-parser-attacks/) |
 | 24 | `memory-safety-exploits` | 버퍼 오버플로·UAF·ROP·완화책(ASLR·NX·카나리) | 권장 | 초안(Claude) | [24-memory-safety-exploits](24-memory-safety-exploits/) |
+| 33 | `file-path-and-upload-attacks` | 파일 경로와 업로드 공격 — 경로 조작(`..`·절대 경로·심볼릭 링크와 검사 뒤의 틈), zip slip과 압축 폭탄, 업로드 검증(이름·형식·크기·저장 위치), 내용 추측(sniffing)과 내려줄 때의 헤더, 오픈 리다이렉트(읽는 자리: 22 뒤) | 권장 | 초안(Claude) | [33-file-path-and-upload-attacks](33-file-path-and-upload-attacks/) |
 
 ## 8.5 공급망·운영
 

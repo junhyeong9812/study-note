@@ -144,3 +144,79 @@
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 약 95개(영문 인용 27개 · 수치 · 기본값 · 판 번호 · 실험 출력)를 출처를 새로 받아 대조했다. Spring Boot 두 앱 · Go `pprof` · 점검 스크립트의 실험은 같은 환경에서 다시 빌드해 돌려 출력이 같았고, nginx는 1.28.3 · 1.30.9를 소스에서 빌드해 상속 · `always` · `merge`를 확인했다. 고친 것 열하나: ① "환경 변수가 다른 값을 넣어도 운영 프로필이 이긴다"는 틀렸다 — 환경 변수가 프로필 파일보다 우선한다(Spring Boot 문서 · 실험). ② "세 층을 차례로 풀었다"는 실험과 달랐다 — 설정값은 노출과 값 가리기, 힙 덤프는 접근과 노출의 두 층이다(절 제목 · 장애 2 · 실무 예도 고치고 힙 덤프가 열리는 실행을 더함). ③ 이미지로 올린 파일이 스크립트로 실행되는 것을 `nosniff`가 막는다는 말 — Fetch 표준은 `image/*` 등을 이 헤더 없이도 스크립트로는 막는다. ④ Elasticsearch 8.0을 "값을 정하게 강제"의 예로 든 것 — 비밀번호를 만들어 보여 주는 쪽이다. ⑤ 전부에서 듣는 표시에 `[::]`가 빠져 있었다(정리 글 · N1의 요소). ⑥ preload의 리디렉션 조건에 "80번 포트를 열고 있다면"이 빠져 있었다. ⑦ HSTS가 없을 때의 위험을 "첫 요청"이라고만 적어 처음 한 번은 HSTS로도 보호되지 않는다는 말과 어긋났다. ⑧ 02가 정의한 "공격 표면"을 "공격 면"으로 달리 부른 것. ⑨ 열아홉 줄 스크립트를 "스무 줄 남짓"이라 한 것. ⑩ 실험 목록에서 줄바꿈이 사라져 붙은 문장 둘. ⑪ nginx를 돌리지 않았다는 말을 확인한 범위에 맞춤. 남은 약한 곳: 브라우저의 동작(HSTS 기억 · 프레임 차단 · `nosniff`)과 Redis · Docker 데몬 · Django · Elasticsearch는 문서만 봤고, 네 자리의 분류 · 세 방법의 맞바꿈 표 · 닫는 차례 · Level 2를 한꺼번에 켜지 않는 까닭의 뒷부분(무엇이 깨뜨렸는지 가르기 어렵다)은 출처가 아니라 글의 정리다.
+
+## 33-file-path-and-upload-attacks — 파일 경로와 업로드 공격 (2026-12-31)
+
+### 범위
+
+사용자가 준 이름(파일 경로 · 압축 파일 안의 항목 이름 · 파일의 형식 · 돌아갈 주소)을 파일 시스템이나 브라우저가 위치와 동작으로 해석하는 네 자리. 자리마다 다뤘다: 경로 조작(상대 · 절대 경로, 지우는 필터가 안 되는 까닭, 합치고 정규화한 결과를 조각 단위로 검사), 심볼릭 링크와 검사 뒤의 틈(`toRealPath` · TOCTOU · `openat2`의 `RESOLVE_BENEATH` · Go `os.Root`), zip slip(라이브러리마다의 기본값 · 링크 항목 · 압축 폭탄과 푼 뒤의 크기), 업로드 검증(파일 이름 · 확장자 허용 목록 · 부분의 `Content-Type` · 시그니처와 디코드 · 다시 인코드 · 크기 · 저장 위치), 내용 추측(MIME Sniffing 표준의 차례 · `nosniff` · `Content-Disposition: attachment` · 다른 출처), 오픈 리다이렉트(브라우저의 URL 해석과 문자열 검사의 차이 · 사이트 안의 경로만 받는 검사 · 키로 바꾸기).
+
+파일: `1-question.md`(10문 — 질문이 쓰는 코드 · 폴더 구조 · 요청은 질문마다 몸 안에 넣음) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 11 · 새 질문 1 · 통합 1) · `metadata.md`. 영역 목록은 커리큘럼 원본 8.4절(웹/앱 공격)의 24 아래에 한 줄을 더하고 생성기로 `cs/security/README.md`를 다시 만들었다. 커리큘럼의 "권장 학습 순서" 줄에는 `22 → 33 → 23`으로 넣었다(읽는 자리: 22 뒤).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- multipart의 꼴 · 흘려 받기 · 프록시의 본문 한도와 413 · presigned URL — `cs/network/42-large-file-upload-patterns`에 있다. 다시 쓰지 않고 들머리 · 5절 · 관련 주제에서 가리켰다. 이 글은 받은 파일을 믿어도 되는지만 다뤘다.
+- `X-Content-Type-Options: nosniff`가 스크립트 · 스타일 응답을 막는 규칙(Fetch 3.6절) — `cs/security/31-security-misconfiguration-and-hardening`의 6절에 있다. 한 줄로 쓰고 가리켰다. 이 글은 문서로 열 때의 추측(MIME Sniffing 표준의 차례)과 내려줄 때 서버가 할 일을 썼다.
+- `redirect_uri`의 정확 일치와 열린 리다이렉터를 거친 코드 탈취 — `cs/security/14-oauth2-and-oidc`(장애 1). 서버가 따라가는 리다이렉트 — `cs/security/22-ssrf`(4절). 둘 다 7절에서 가리키기만 했다.
+- 압축 폭탄 — `cs/security/28-dos-and-abuse`가 "작은 zip이 풀면 수 GB" 한 줄로 든다. 겹치는 설명이 없어 4절에서 상한을 세는 법까지 쓰고 그 글을 가리켰다.
+- 심볼릭 링크 · 하드 링크의 정의 — `cs/os/21-files-and-descriptors`. 검사와 사용 사이의 경쟁 일반 — `cs/os/15-race-conditions`. 다시 정의하지 않고 가리켰다.
+- 경로 정규화의 구현(조각을 쌓고 `..`에서 꺼낸다) — `cs/data-structure/33-filesystem`. 그 글이 "업로드 경로 검사의 첫 방어선"이라고 한 줄 적어 둔 것을 이 글이 이어받았다.
+- 브라우저 쪽의 `accept` 속성과 부분의 `Content-Type`을 믿지 말라는 것 — `languages/html/syntax/31-file-upload`("어디서 틀리나" 1 · 2). 5절에서 가리켰다.
+- XXE · 이미지 처리기에 넣는 입력 — `cs/security/23-deserialization-and-parser-attacks`. 위협 목록에서 가리키기만 했다.
+- `cs/security/13-jwks-and-key-rotation`은 `kid`를 파일 경로로 쓰면 경로 조작의 통로가 된다고 낱말로만 적는다. 겹침이 아니다.
+- `playground/` · `history/`에서 zip slip · path traversal · open redirect · sniffing으로 찾은 결과: 정리 글 수준의 설명은 없었다.
+
+### 연 출처(2026-12-31에 받음)
+
+- CWE — CWE-22 · CWE-59 · CWE-434 · CWE-601 · CWE-409(Description · Extended Description · Potential Mitigations의 해당 문장)
+- OWASP — Top 10:2025 A01 · A06 페이지의 CWE 목록 · Cheat Sheet Series 저장소의 Path Traversal Prevention · File Upload · Unvalidated Redirects and Forwards 원문 · 커뮤니티 글 Path Traversal · Unrestricted File Upload(받기만 함)
+- Snyk `zip-slip-vulnerability` 저장소의 README(공개일 · 형식 목록 · 취약한 코드의 꼴)
+- RFC 3986(4.2 · 5.2.4 · 6.2.2.3절) · RFC 9110(8.3 · 10.2.2절) · RFC 7578(4.2절) · RFC 6266(4.2 · 4.3절)
+- WHATWG MIME Sniffing(Last Updated 2026-12-21 — 1 · 5 · 7 · 7.1절) · Fetch(3.6절) · URL(Last Updated 2026-12-08 — 4.4절의 relative state · relative slash state · special authority ignore slashes state, 탭과 줄바꿈 제거)
+- man7.org openat2(2) — `RESOLVE_BENEATH` · `RESOLVE_IN_ROOT` · `EXDEV` · `EAGAIN` · HISTORY
+- Go — pkg.go.dev의 `os`(`Root`) · `path/filepath`(`IsLocal`) · `archive/zip`(`ErrInsecurePath`) · 블로그 "Traversal-resistant file APIs"
+- Python 문서 3.12의 `zipfile`(`extract`의 주의 · Decompression pitfalls) · `tarfile`(추출 필터 · `data` 필터) · 3.14의 `tarfile`(기본값이 `data`)
+- JDK 21 API 문서 `java.nio.file.Path`(`resolve` · `normalize` · `startsWith` · `toRealPath`) · `java.util.zip.ZipEntry`
+- Spring Framework javadoc `MultipartFile` · spring-projects/spring-boot `v4.2.1`의 `MultipartProperties.java`
+- Apache HTTP Server 2.4 취약점 목록(CVE-2021-41773 · CVE-2021-42013)
+- dotnet/AspNetCore.Docs의 `preventing-open-redirects.md`
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · JDK 21.0.5 temurin · Go 1.27.1 · Python 3.12.3 · Node.js 18.19.1 · Google Chrome 159.0.8154.58(headless) · UnZip 6.00, 권한 없는 사용자, 2026-12-31.
+
+- 돌림(경로): 검사 없는 `base.resolve(name)` 읽기(`../`와 링크로 밖의 파일이 읽힘), 문자열 · `Path.startsWith` · `toRealPath` 세 검사에 입력 여섯, Go `os.OpenRoot`와 `filepath.IsLocal`에 입력 다섯, 적용 2의 `resolveInside`.
+- 돌림(압축): `readme.txt` · `../../evil.txt`를 담은 zip · tar를 Java(검사 없음 · 있음) · Python `zipfile.extractall` · `tarfile.extractall`(필터 없음 · `filter='data'`) · `unzip` · Go `zip.OpenReader`(기본값 · `GODEBUG=zipinsecurepath=0`)로 처리. 0으로 채운 1GiB 항목의 zip 크기와 10MiB 상한에서 멈추는 읽기. 적용 3의 `unzip`(정상 · 벗어나는 항목 · 64MiB 항목 · 항목 150개).
+- 돌림(업로드): `.gif` 파일 넷에 `Files.probeContentType` · `URLConnection.guessContentTypeFromStream` · `ImageIO.read` · PNG로 다시 쓰기. 적용 4의 `store`에 같은 파일과 `../../` 이름 · `.gif.html` · 3MiB 입력.
+- 돌림(내용 추측): Python `http.server`로 같은 바이트를 헤더 일곱 가지로 내려주고 headless Chrome의 `--dump-dom`으로 스크립트가 제목을 바꿨는지 확인.
+- 돌림(리다이렉트): Node의 WHATWG `URL`과 `java.net.URI`로 입력을 풀어 봄. `next`가 `/`로 시작하면 그대로 `Location`에 싣는 로컬 서버와 엄격한 검사를 넣은 서버를 Chrome으로 열어 도착한 서버를 확인. 적용 5의 `safeNext`.
+- 정리 글의 출력 블록 가운데 압축 · 내용 추측 · 리다이렉트는 실행 결과를 줄이거나 표로 옮긴 것이고 글에 그렇게 적었다. 작업 폴더의 경로는 `<W>`로 바꿨다.
+- 돌리지 못함: `openat2`를 직접 부르는 코드, Apache httpd의 CVE 재현, PHP 같은 웹 서버의 스크립트 실행과 `.htaccess`, Windows의 경로(`\` 구분자 · 드라이브 · 예약 이름), Spring의 multipart 한도, ASP.NET의 `LocalRedirect`, Python 3.14의 `tarfile` 기본값(문서만 봤다).
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/security/18-injection/2-summary.md` — `## 관련 주제·근거`의 후속에 `[33-file-path-and-upload-attacks](../33-file-path-and-upload-attacks/2-summary.md) — 입력이 파일 경로 · 주소로 해석되는 자리` 한 줄.
+- `cs/security/22-ssrf/2-summary.md` — "4. 리다이렉트" 절이나 관련 주제에 한 줄(브라우저를 다른 호스트로 보내는 오픈 리다이렉트는 33의 7절).
+- `cs/security/14-oauth2-and-oidc/2-summary.md` — 장애 1("등록 경로 아래의 열린 리다이렉터")이나 관련 주제에 한 줄.
+- `cs/security/23-deserialization-and-parser-attacks/2-summary.md` — 장애 3(XML 업로드)이나 관련 주제에 한 줄(올라온 파일의 검증 · 저장 위치는 33의 5절).
+- `cs/security/28-dos-and-abuse/2-summary.md` — "압축 폭탄" 줄 옆이나 관련 주제에 한 줄(푼 뒤의 크기를 세는 법은 33의 4절).
+- `cs/security/31-security-misconfiguration-and-hardening/2-summary.md` — `nosniff` 문단이나 관련 주제에 한 줄(문서로 열 때의 추측과 사용자 파일을 내려줄 때의 헤더는 33의 6절).
+- `cs/security/19-xss-and-csp/2-summary.md` — 저장형 XSS를 다루는 자리나 관련 주제에 한 줄(올린 파일이 HTML로 내려가는 길).
+- `cs/network/42-large-file-upload-patterns/2-summary.md` — 관련 주제에 한 줄(받은 파일의 검증 · 저장 위치 · 내려줄 때의 헤더).
+- `cs/data-structure/33-filesystem/2-summary.md` — "웹 서버의 정적 파일 서빙·업로드 경로 검사" 줄에 이 글로 가는 링크.
+- `cs/os/21-files-and-descriptors/2-summary.md` — 심볼릭 링크 절이나 관련 주제에 한 줄(링크를 따라가 기준 폴더를 벗어나는 공격과 `openat2` · `os.Root`).
+- `languages/html/syntax/31-file-upload/2-summary.md` — "어디서 틀리나" 2번이나 관련 자료에 한 줄(서버 쪽 검증).
+- `cs/security/29-security-symptom-index/2-summary.md` — 역색인에 "`?name=..%2f`의 200 응답" · "`next=//…`의 302" 같은 증상을 이 글의 장애 1 · 5로 잇는 줄(표를 고치는 일이라 링크 한 줄보다 크다 — 그 영역의 검증 작업이 정한다).
+
+### 확인하지 못한 것
+
+- `X-Content-Type-Options: nosniff`가 문서로 여는 응답의 추측을 끄는 것은 Chrome 159의 실행으로만 봤다. MIME Sniffing 표준은 no-sniff 플래그를 언제 세울지를 브라우저에 맡기고, 이 헤더와 그 플래그를 잇는 HTML 표준의 문장은 열지 않았다. 다른 브라우저는 돌리지 않았다.
+- `os.path.join` · `Path.Combine` · `path.resolve`가 절대 경로에서 기준 폴더를 버린다는 것은 OWASP Cheat Sheet의 문장이 근거이고 각 문서를 따로 열지 않았다(Java의 `Path.resolve`만 JDK 문서와 실험으로 확인).
+- 웹 서버가 올라온 파일을 스크립트로 실행하는 것(`.php` · 이중 확장자 · `.htaccess`)은 CWE-434와 OWASP Cheat Sheet의 문장이 근거이고 실행해 보지 않았다. 질문 7의 `shell.pHp`가 실제로 실행되는지는 웹 서버의 설정에 달려 있다 — 정답은 "금지 목록을 통과한다"까지만 단정한다.
+- Windows의 경로 규칙(`\` 구분자 · 드라이브 문자 · 예약 이름 · NTFS 스트림)은 Cheat Sheet에 있지만 글에는 `\` 구분자만 한 줄로 썼다.
+- Spring Boot의 multipart 기본값(1MB · 10MB)은 `v4.2.1` 태그의 소스에서 읽은 값이고 앱을 띄워 413을 보지는 않았다.
+- pkg.go.dev의 `archive/zip` 문서가 어느 판의 것인지는 따로 확인하지 않았다. 기본값에서 오류가 없다는 것은 go1.27.1의 실행으로 봤다.
+- Python 3.12 문서는 `data` 필터의 동작이 3.12.11 · 3.12.15 등에서 바뀌었다고 적는다. 실험의 3.12.3은 그 앞의 판이다. 글의 실험은 `../../` 이름의 거절만 쓰고 그 뒤의 변경에 기대지 않는다.
+- Apache의 두 CVE는 공지의 문장만 옮겼다(정규화 변경의 결함 · 불완전한 수정 · 판 번호와 날짜).
+- 적용 5의 `safeNext` 규칙(`/`로 시작 · `//`로 시작하지 않음 · `\`와 제어 문자 없음)은 URL 표준의 문장과 실험의 입력 여섯에서 세운 것이다. 브라우저가 다른 호스트로 읽는 꼴을 전부 막는다는 증명은 아니다 — 글은 프레임워크의 도우미가 있으면 그것을 쓰라고 함께 적었다.
+- "(해석)"에 해당하는 것: 네 자리로 묶은 분류와 "검사는 글자를 보고 해석하는 쪽은 결과로 움직인다"는 뿌리, 방어의 네 차례, 업로드 위협을 처리하는 쪽으로 나눈 셋, "위험한 응답 둘"이라는 정리는 출처의 문장이 아니라 쓴 쪽의 정리다.
