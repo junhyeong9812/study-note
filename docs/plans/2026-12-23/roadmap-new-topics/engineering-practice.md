@@ -208,3 +208,72 @@
 고친 것: ① 하네스가 기본으로 확인을 묻는다는 말에 제품마다 기본값이 다름을 더함(Claude Code 의 대화형 세션은 자동 단계에서 시작) ② "같은 일을 다시 맡기는 것은 도움이 되지 않는다"를 문서가 말한 만큼(하위 에이전트에 넘기기)으로 좁힘 — Missing Semester 는 여러 번 돌려 고르기를 권할 만한 방법으로 적는다(질문 7 · 정답 · 단계 학습도) ③ 검사의 세기 차례에서 새 리뷰어를 가장 센 쪽에 둔 것 ④ `Stop` 훅의 한도 ⑤ 실험 C 의 상한 규칙이 돌린 코드와 다르게 적힌 것과 표의 뜻이 헷갈리는 칸 이름(소수 둘째 자리까지 다시 출력) ⑥ 조사와 측정이 병목의 이동을 "같은 쪽으로 가리킨다"고 넓게 말한 것 ⑦ "제품들은" 규칙으로 둔다고 넓게 말한 것(확인한 것은 Copilot 하나) ⑧ CI 는 에이전트가 고칠 수 없는 곳이라는 단정 — PR 이 워크플로 파일을 고칠 수 있음을 더함 ⑨ 빠져나갈 길에 대한 단정을 ImpossibleBench 5.3절의 측정으로 바꿈 ⑩ 샌드박스 밖 재시도 · 환경 변수를 걸러 내는 하네스 · `AGENTS.md` 를 읽는 조건 · 지침에 적을 것의 범위 · 사람이 직접 할 일의 말투 · 멈추는 것이 "가장 싸다"는 말. DORA 보고서 본문에서 "25% 늘 때마다"와 변경의 크기에 대한 가설을 확인해 근거에 더했다.
 
 새로 연 출처: DORA 2024 · 2025 보고서 PDF, ImpossibleBench 5.3절, Claude Code 문서 "How Claude remembers your project", GitHub 문서 "Events that trigger workflows". 남은 약한 곳: 에이전트를 실제로 돌린 실험이 없고, 하네스의 동작은 Claude Code 와 Copilot 두 제품의 문서에만 기댄다. 둘 다 자주 바뀌는 문서다. 읽는 차례 · 단위의 기준 표 · 적용 4절은 출처가 아니라 글의 정리다.
+
+## 25-release-management-and-versioning — 릴리스 관리와 버전
+
+### 범위
+
+- 내는 쪽의 버전 규칙: SemVer 2.0.0 의 공개 API 선언 · 낸 판은 고치지 않기 · 폐기는 MINOR · 시험판과 빌드 메타데이터 · 우선순위(11항), 실수했을 때의 FAQ. 달력 버전(CalVer)과 빌드 식별자, 세 이름이 답하는 물음.
+- 이름을 커밋에 묶기: 주석 태그와 가벼운 태그, `git describe`, 나간 태그를 다시 붙이는 문제("On Re-tagging" · 2.20 부터의 fetch 거절).
+- 변경 기록: Keep a Changelog 1.1.0 의 정의 · 지침 · 종류 · `Unreleased` · 커밋 로그를 붙이는 것의 문제 · `[YANKED]`, Conventional Commits 1.0.0 과 SemVer 의 대응, 릴리스에 든 변경의 보고서(SRE 8장).
+- 릴리스 브랜치: 자르는 까닭과 자르는 점, 뒤늦게 만들기, 체리픽 뒤 다시 시험, 옮길 수 있는 변경의 종류와 차례 · 지원 기간(쿠버네티스), 지우기 전의 태그, `cherry-pick -x`.
+- 산출물 승격: 태그와 다이제스트, 움직이는 이름과 고정된 이름, 패키지 라벨(SRE 8장), 밀폐 빌드와 옛 릴리스의 재빌드.
+- 되돌리는 단위: 릴리스 = 빌드 + 설정 · 유일한 ID · 덧붙이기만 하는 장부(Twelve-Factor V), 설정을 묶는 네 방식(SRE 8장), 밖에 낸 라이브러리의 거둬들이기(npm · Cargo · Go).
+- 장애 다섯: 같은 버전인데 내용이 다름 · 움직이는 태그로 배포 · 트렁크에서 초록이던 수정이 릴리스 브랜치에서 깨짐 · 마이너 판인데 쓰는 쪽이 깨짐 · 되돌렸는데 낫지 않음.
+- 파일: 정리 글(430줄) · 질문 10 · 정답 10 · 단계 학습(절 10 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 06(CI/CD) 뒤. 폴더 번호는 25 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 17절 표의 23 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다). 번호 24 는 이 작업 트리에 아직 없다 — 건드리지 않았다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- SemVer 세 자리의 뜻 · 범위 표기(`^` · `~`) · 해석기 · 락파일은 `language/19` 가 받는 쪽에서 다룬다 — 세 자리의 뜻은 다시 정의하지 않고 가리켰다. 이 글은 내는 쪽의 항(1 · 3 · 7 · 9 · 10 · 11항과 FAQ)만 썼다.
+- 릴리스 브랜치에서 고치는 방향(트렁크에서 고치고 체리픽) · `git cherry` · 제품 성격으로 브랜치 방식을 고르기는 `engineering-practice/04` 의 3절 · 적용 1절 · 장애 3 — 가리켰다. 이 글은 자르는 점 · 다시 시험 · 옮길 것의 종류와 차례 · 지원 기간 · 닫기를 썼다.
+- "한 번 빌드, 같은 방식으로 배포"와 환경마다 다시 빌드하는 장애는 `engineering-practice/06` 의 4절 · 장애 4, 재현 가능 빌드는 `07`, 이미지 다이제스트는 `08` — 가리켰다. 이 글은 한 번 만든 것에 이름이 붙는 방식(승격)만 썼다.
+- 롤백이 되는 변경과 안 되는 변경 · 배포 전략은 `reliability/23`, 설정 변경의 안전은 `reliability/56`, 플래그는 `reliability/24`, 스키마는 `database/26`, HTTP API 의 폐기 절차와 호환의 분류는 `api-design/07`, 서명과 출처는 `security/25`, 릴리스 단계에서 설정을 붙이기 한 줄은 `software-design/48` — 가리켰다.
+- 태그 객체와 참조의 구조는 `engineering-practice/03` — 가리켰다.
+- 낱말 검색(SemVer · 유의적 버전 · changelog · 변경 기록 · 릴리스 노트 · Conventional Commits · CalVer · 릴리스 브랜치 · 체리픽 · 승격 · 릴리스 엔지니어링 · yank · retract): `cs/` 에서 걸린 글은 위의 것들이고, 변경 기록 · Conventional Commits · CalVer · 승격 · 거둬들이기를 다룬 글은 없었다. `languages/` 의 changelog 는 언어 판의 릴리스 노트를 가리키는 줄이고 `playground/` 에는 이 범위의 글이 없었다.
+
+### 연 출처(원문을 받아 확인한 것 — 모두 2026-12-31)
+
+- Semantic Versioning 2.0.0 — 저장소 `semver/semver` 의 태그 `v2.0.0` 의 `semver.md`. 명세 1 ~ 11항과 FAQ(0.y.z · 실수로 낸 비호환 · 폐기). 항 번호는 이 글의 차례다(웹 사이트 판은 11항을 하위 항으로 나눠 적는다). <https://semver.org/spec/v2.0.0.html>
+- calver.org — 꼴의 표기(`YY.0M` · `YYYY.0M.0D`), Ubuntu · yt-dlp 의 예, "When to use CalVer?", "What about breaking changes?". <https://calver.org/>
+- Keep a Changelog 1.1.0 — 정의 · Guiding Principles · Types of changes · Unreleased · "Commit log diffs" · "Ignoring Deprecations" · yanked releases. <https://keepachangelog.com/en/1.1.0/>
+- Conventional Commits 1.0.0 — Summary 와 Specification(타입 · scope · `!` · `BREAKING CHANGE` 꼬리말 · 그 밖의 타입은 SemVer 에 효과 없음). <https://www.conventionalcommits.org/en/v1.0.0/>
+- 『Site Reliability Engineering』 8장 "Release Engineering" — 머리말 · High Velocity · Hermetic Builds · Enforcement(변경 보고서) · Building(빌드 식별 플래그) · Branching · Testing · Packaging(MPM 라벨) · Configuration Management(네 방식). <https://sre.google/sre-book/release-engineering/>
+- git v2.43.0 의 `Documentation/` — `git-tag.txt`(주석 · 가벼운 태그, "On Re-tagging") · `git-describe.txt`(설명 · 예 · `--dirty` · `--contains`) · `git-cherry-pick.txt`(`-x`) · `pull-fetch-param.txt`(2.20 부터 태그 갱신 거절) · `config/versionsort.txt` · `fetch-options.txt`(받기만 하고 글에는 쓰지 않았다).
+- trunkbaseddevelopment.com "Branch for release" — Late creation of release branches · Branching from before HEAD · CD teams do not do release branches · Fix production bugs on Trunk · Release branch deletion. <https://trunkbaseddevelopment.com/branch-for-release/>
+- Kubernetes 웹 사이트 저장소 `main` 의 `releases/patch-releases.md`(Support Period) · 커뮤니티 저장소의 `contributors/devel/sig-release/cherry-picks.md`(옮길 수 있는 종류 · 전부에 · 최신부터).
+- OCI Distribution Specification v1.1.1 `spec.md` — Tag 의 정의 · `<reference>`. Docker 문서 저장소 `main` 의 "Building best practices" — "Pin base image versions".
+- The Twelve-Factor App "V. Build, release, run". <https://12factor.net/build-release-run>
+- npm "Unpublish Policy" · Cargo 책 `cargo yank` · Go Modules Reference 의 `retract` 절(저장소 `golang/website` 의 `_content/ref/mod.md`).
+- Martin Fowler "DeploymentPipeline" — 받았으나 글에 쓰지 않았다.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다(Node.js 18.19.1) — 실험 2: 명세 11항을 옮긴 비교 함수로 열한 버전을 정렬하고 문자열 정렬과 견줌. 빌드 메타데이터 · 시험판의 견줌 넷. 정리 글에는 문자열 정렬의 줄을 줄여(`…`) 옮겼다.
+- 돌렸다(git 2.43.0 · bash) — 실험 1: A `describe` 와 두 가지 태그 · B 태그에서 릴리스 브랜치를 만들어 `cherry-pick -x` · C 받은 뒤에 태그를 `-f` 로 다시 붙임(`fetch --tags` 거절 · 두 사본의 커밋이 다름) · D 태그의 버전 정렬과 `versionsort.suffix`. 두 번 돌려 출력이 같았다. 메시지는 `LC_ALL=C.UTF-8` 로 받았다.
+- 돌렸다(Node.js 18.19.1 · git 2.43.0) — 실험 3: 빈 커밋으로 만든 저장소에서 마지막 태그 뒤의 커밋 메시지를 읽어 다음 버전과 변경 기록 초안을 냄(세 경우). 정리 글에는 (나)의 되풀이되는 줄을 빼고 옮겼다.
+- 돌렸다(Python 3.12.3) — 실험 4: 폴더를 저장소로 쓴 모형(다이제스트 · 태그 · 다시 빌드와 승격 · 릴리스 장부 · 움직이는 태그). 두 번 돌려 출력이 같았다.
+- 돌리지 않았다 — 컨테이너 레지스트리(Docker 금지) · npm · Cargo · Go 모듈의 발행과 거둬들이기 · 원격 저장소로의 push · `git describe --dirty` 와 `--contains`. 문서의 설명을 옮겼다. 단계 학습의 바꾼 질문 답(`2.0.0-rc.*` 의 차례 · `git describe --tags` 에서 가벼운 태그가 없을 때 · `fix` 에 `BREAKING CHANGE` 꼬리말)은 규칙에서 손으로 따졌다.
+- 실험의 날짜는 이 작업의 기준일(2026-12-31)로 적었다. 돌린 PC 의 시계는 그 이튿날이었다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/engineering-practice/06-ci-cd-pipelines/2-summary.md` "관련 주제·근거"의 후속 — 한 줄: 나간 것에 이름을 붙이고 승격하고 되돌리는 단위는 `[25-release-management-and-versioning](../25-release-management-and-versioning/2-summary.md)`. 4절 "한 번 빌드" 줄 끝에도 넣을 수 있다.
+- `cs/engineering-practice/04-branching-strategies/2-summary.md` 3절 "릴리스 브랜치 — 고치는 방향" 끝 — 자르는 점 · 다시 시험 · 지원 기간은 25.
+- `cs/language/19-modules-and-dependency-resolution/2-summary.md` 2절 "semver" 끝 — 내는 쪽의 규칙(공개 API · 우선순위 · 거둬들이기)은 25.
+- `cs/api-design/07-versioning-and-compatibility/2-summary.md` "관련 주제·근거" — 라이브러리와 산출물의 버전 · 변경 기록.
+- `cs/reliability/23-deployment-strategies/2-summary.md` 5절 "롤백이 되는 변경과 안 되는 변경" 끝 — 되돌리는 대상(산출물과 설정의 묶음 · 릴리스 장부)은 25.
+- `cs/engineering-practice/08-container-image-optimization/2-summary.md` "관련 주제·근거" — 태그와 다이제스트로 승격하기.
+- `cs/engineering-practice/03-version-control-and-git-internals/2-summary.md` 태그 객체 줄 근처 — 릴리스 태그와 `git describe`.
+- `cs/security/25-supply-chain-security/2-summary.md` "관련 주제·근거" — 나간 버전의 거둬들이기(yank · deprecate · retract).
+
+### 확인하지 못한 것
+
+- 저장소 제품(Docker Hub · Harbor · GHCR 등)에 태그를 다시 붙이지 못하게 하는 설정이 있는지는 열지 않았다. OCI 명세에서 그런 규칙을 찾지 못했다는 것은 낱말 검색으로 본 것이다 — 정리 글 5절에 `[?]` 로 적었다.
+- SRE 책 8장은 구글 안쪽 도구(Rapid · MPM · Sisyphus)의 설명이다. 밖의 도구에 그대로 맞는지는 글이 따로 확인하지 않았다. 책의 발행 연도는 글에 적지 않았다.
+- Humble · Farley 『Continuous Delivery』는 열지 못했다. 승격의 정의는 책의 인용이 아니라 이 글의 풀이다.
+- 쿠버네티스 문서는 받은 날의 `main` 이다. 지원 기간(약 14개월)과 체리픽의 규칙은 바뀔 수 있다. Go 프로젝트의 백포트 규칙은 trunkbaseddevelopment.com 이 옮긴 것만 봤고 글에 쓰지 않았다.
+- npm 정책 문서는 판 번호가 없는 문서다. 72시간을 넘긴 패키지의 조건(내려받기 수 등)은 글에 쓰지 않았다.
+- GitHub Releases 의 기능(고칠 수 없는 릴리스 등) · 서명된 태그의 검증 · 릴리스 자동화 도구(semantic-release · release-please 등)는 열지 않아 쓰지 않았다.
+- 장애 3 의 `NoSuchMethodError` 는 드러나는 꼴의 한 예로 적은 것이고 재현하지 않았다.
+- roadmap.sh 와 분석 문서의 근거(CS2023 SE-Tools)는 다시 열지 않았다.

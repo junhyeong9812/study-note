@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §17에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 23 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 24 · 검수 완료 0
 
 > SWEBOK v4의 Requirements·Configuration Management·Process·Management·Professional Practice·Economics KA를 개발자 시점으로 압축. 기존 agile-and-squad·development-standards(4축)·three-virtues가 들어온다.
 > 뼈대: SWEBOK v4, SWE@G 9·16·18·23·24장(16·18 `[?]`), DORA, Google eng-practices, ISO/IEC/IEEE 29148.
@@ -34,3 +34,4 @@
 | 21 | `debugging-methodology` | 디버깅 방법(읽는 자리: 05 뒤, 06 앞). 결함·감염·실패의 사슬, 재현 → 가설과 예측 → 시험, 둘로 나눠 좁히기(`git bisect`·건너뛰기·가끔만 실패하는 재현), 입력 줄이기(ddmin·1-minimal), 진단의 두 조건과 회귀 테스트, 디버거·로그·추적 가운데 고르기 | 권장 | 초안(Claude) | [21-debugging-methodology](21-debugging-methodology/) |
 | 22 | `infrastructure-as-code-and-gitops` | 코드형 인프라와 GitOps(읽는 자리: 08 뒤, 09 앞). 명령과 선언, 설정·상태·실제의 견줌, 상태 파일(묶음·잠금·비밀값)과 드리프트, plan → apply 검토(추측 계획·저장한 계획·replace), 저장소를 정본으로 두고 끌어다 맞추기(OpenGitOps 네 원칙·밀어 넣기와 끌어오기·selfHeal·prune) | 권장 | 초안(Claude) | [22-infrastructure-as-code-and-gitops](22-infrastructure-as-code-and-gitops/) |
 | 23 | `ai-assisted-development` | AI 와 함께 개발하기(읽는 자리: 21 뒤). 코딩 에이전트에게 일을 맡기고 확인하는 법 — 병목이 확인하는 쪽으로 옮겨 감(DORA 2024·2025·METR), 작은 단위(설명·인수 조건·고칠 곳), 검증 루프(돌려 볼 검사·증거로 받는 보고·부탁과 강제), 리뷰 부담(만든 쪽이 승인하지 못함·새 의존성), 권한과 비밀값(무시한 파일·환경 변수·작업 트리), 지침 파일 | 권장 | 초안(Claude) | [23-ai-assisted-development](23-ai-assisted-development/) |
+| 25 | `release-management-and-versioning` | 릴리스 관리와 버전(읽는 자리: 06 뒤). 내는 쪽의 버전 규칙(SemVer 의 공개 API·낸 판은 고치지 않기·우선순위, CalVer, 빌드 식별자), 태그와 `git describe`, 변경 기록(Keep a Changelog·Conventional Commits), 릴리스 브랜치(자르는 점·체리픽 뒤 다시 시험·지원 기간), 산출물 승격(다이제스트와 움직이는 태그), 되돌리는 단위(릴리스 = 산출물 + 설정, yank·deprecate·retract) | 권장 | 초안(Claude) | [25-release-management-and-versioning](25-release-management-and-versioning/) |
