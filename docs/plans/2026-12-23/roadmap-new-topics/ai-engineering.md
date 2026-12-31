@@ -539,3 +539,73 @@ JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `AgentPatterns.java`(표준 
 ### 출처 대조
 
 다른 모델이 2026-12-31에 원문을 새로 받아 대조했다 — Anthropic 글 둘, Cognition 글 둘, OpenAI Agents SDK 문서 둘, Claude Code 문서, A2A 태그 v1.0.1의 명세 · proto · 문서 · README와 릴리스 목록, 논문의 초록. 정리 글의 사실 문장(어림으로 110개쯤)과 질문 · 정답 · 단계 학습을 보았다. 실험 다섯은 같은 소스를 JDK 21.0.5로 다시 돌려 출력이 앞선 출력과 같았다. 고친 내용은 열하나다. (1) 논문의 실패 유형 14개는 기록 1,600여 개가 아니라 150개의 분석에서 나왔고 1,600여 개는 표시를 단 자료의 크기다. (2) 응답을 받지 못한 첫 메시지는 서버가 만든 `contextId`도 모르므로 `contextId`로만 조회하라던 대처를 상태 · 시각으로 좁히는 길까지 고침. (3) `SendMessage`가 기본으로 작업이 끝나거나 멈출 때까지 기다린다는 것(3.2.2절)과, 바로 돌려준다는 3.1.1절 · 3.3.3절과 말이 엇갈린다는 것을 더함. (4) 서브에이전트가 깨끗한 창에서 시작한다는 말에 fork의 예외를 더함. (5) Cognition 글이 답만 하는 서브에이전트도 병렬로 돌리면 답이 엇갈릴 수 있다고 적은 대목을 더함. (6) 같은 저자의 후속 글(2026-04-22)을 찾아 쓰기를 한 줄로 두는 구조와 읽기 전용 서브에이전트를 더함. (7) 평가자가 같은 모델이면 함께 틀린다던 단정을 낮추고 후속 글의 반례를 더함. (8) 투표가 "따로 틀릴 때만" 듣는다는 말은 실험 B(함께 틀림 0.5에서도 70% → 80.1%)와 어긋나 "따로 틀리는 만큼만"으로 고침(실험 절의 제목 포함). (9) 끝난 뒤의 상태로 평가하라는 말의 범위를 원문(부록은 상태를 바꾸는 에이전트)에 맞춤. (10) 플래피 버드의 예가 원문에서는 두 번에 나뉜다는 것을 밝힘. (11) 릴리스 태그의 범위(1.x)와 BrowseComp의 "분산"을 바로잡음. 정답 넷(5 · 7 · 9 · 10)을 같은 내용으로 맞췄고, 단계 학습에는 빠져 있던 4절의 읽기 전 질문을 더했다. 남은 약한 곳: 제품 문서의 동작은 실행해 보지 않았고 판에 따라 바뀐다. 실험 다섯은 결과가 설정에서 거의 정해지는 모형이다. Anthropic의 수치는 2025년 6월의 내부 값이다.
+
+## 33-rag-evaluation — RAG 평가 (2026-12-31)
+
+### 범위
+
+- 넷: 검색 지표(hit@k · recall@k · MRR · nDCG)가 각각 보는 것과 못 보는 것, 생성 지표(충실도 · 답 관련성 · 정답 일치)와 출처 지표(출처 재현율 · 정밀도)를 나눠 재기, 평가셋의 문항에 적을 것, 틀린 답을 처음 끊긴 단계에 귀속하기. 조사하다 범위에 더한 것은 둘이다 — 판정 표의 구멍(판정하지 않은 문서가 무관으로 세지는 것)과 판정자로 낸 지표의 한계.
+- 읽는 자리는 19 뒤다. 커리큘럼에는 새 소절 "22.14 RAG 평가"를 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다.
+- 파일: `1-question.md`(10문항 — 자료를 쓰는 질문 셋은 자료를 질문의 몸 안에 넣음) · `2-summary.md`(442줄) · `3-answer.md` · `4-study.md`(절 10개 + 통합, 새 질문 N1) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 nDCG · RAGAS · faithfulness · groundedness · 충실도 · recall@ · MRR · qrels를 찾았다. 평가 지표로 다룬 글은 `ai-engineering/15` · `16` · `17` · `19`뿐이고(`testing/` 쪽의 "충실도"는 테스트 대역의 뜻), nDCG · 충실도 · 출처 지표 · 단계 귀속의 집계를 다룬 글은 없어 주제를 썼다.
+- 일부가 다뤄져 있어 짧게 쓰고 가리킨 것.
+  - `ai-engineering/15` 적용 1절 — "답이 틀렸을 때 — 어느 단계인가"의 물음 넷과 남길 로그. 이 글은 그 물음을 문항마다 세는 규칙과 집계로 이었다. 점수 임계값과 거절 경로(3절), 출처의 형식 검증(실험 2)은 가리키기만 했다.
+  - `ai-engineering/17` 실험 1 · 2 — recall@10 · MRR · hit@N의 뜻과 쓰임. 뜻은 다시 풀지 않고 넷이 구별하지 못하는 것만 실험으로 보였다.
+  - `ai-engineering/19` — 골든셋 · 회귀셋 · 보류셋, 표준오차와 짝지은 비교, 판정자의 편향, 군집, 게이트. 전부 가리켰고 RAG에서 더 붙는 것(정답 청크 ID · 말뭉치의 판 · 답 없는 질문)만 썼다.
+  - `ai-engineering/16` 적용 2절 — 근사 탐색의 recall(정확 탐색과 견준 값). 기준이 다르다는 한 줄로 가리켰다.
+- 다시 정의하지 않고 가리킨 것: 색인의 신선도(`18`) · 질의 로그와 운영 신호(`23`) · 정밀도와 재현율의 일반 정의(`data-analysis/32`) · 임베딩 코사인(`05`).
+- 쓰지 않은 것: 특정 평가 도구의 사용법(커리큘럼의 "다루지 않는 것"), MAP · bpref 같은 다른 검색 지표, 잡음 문서에 대한 견딤(Ragas의 Noise Sensitivity · RGB의 나머지 능력), 여러 턴 대화의 평가.
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다.
+
+- Es 외 "RAGAS: Automated Evaluation of Retrieval Augmented Generation"(arXiv 2309.15217 v1) — HTML 판에서 태그를 지워 초록 · 3절 · 4절 · 5절과 표 1을 읽음. <https://arxiv.org/abs/2309.15217>
+- Ragas 문서 — 저장소 `explodinggradients/ragas`의 릴리스 목록(`gh api`, 최신 v0.4.4 · 2026-11-14)과 태그 v0.4.4의 `docs/concepts/metrics/available_metrics/`(`faithfulness.md` · `answer_relevance.md` · `context_precision.md` · `context_recall.md` · `index.md`) · `docs/concepts/test_data_generation/rag.md`. <https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/>
+- `trec_eval` — 저장소 `usnistgov/trec_eval`의 `main`에서 `m_ndcg.c` · `m_ndcg_cut.c` · `m_recip_rank.c` · `m_recall.c` · `m_success.c` · `form_res_rels.c`(지표의 설명 글과 계산 코드). <https://github.com/usnistgov/trec_eval>
+- Thakur 외 "BEIR"(arXiv 2104.08663 v4) — HTML 판에서 3.3절과 6절 · 표 4. <https://arxiv.org/abs/2104.08663>
+- Liu 외 "Evaluating Verifiability in Generative Search Engines"(arXiv 2304.09848 v2) — 초록, 본문에서는 평가한 제품 넷의 이름만 확인. <https://arxiv.org/abs/2304.09848>
+- Gao 외 "Enabling Large Language Models to Generate Text with Citations"(ALCE, arXiv 2305.14627 v2) — HTML 판에서 3.3절. <https://arxiv.org/abs/2305.14627>
+- Barnett 외 "Seven Failure Points When Engineering a Retrieval Augmented Generation System"(arXiv 2401.05856 v1) — 초록과 HTML 판의 5절. <https://arxiv.org/abs/2401.05856>
+- TruLens 문서 "The RAG Triad". <https://www.trulens.org/getting_started/core_concepts/rag_triad/>
+- 초록 페이지만: arXiv 2309.01431 v2(RGB) · 2311.09476 v2(ARES) · 2305.14251 v2(FActScore).
+
+### 돌린 실험과 돌리지 못한 것
+
+JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `RagEval.java`(표준 라이브러리만) · 2026-12-31. 두 번 돌려 출력이 같았다. 다섯 모두 실제 검색기와 LLM을 부르지 않는 모형이거나 손으로 만든 자료다.
+
+- A. 판정 표(d1 = 2 · d2 = 1 · d3 = 1)와 순위 목록 여섯 개의 hit@5 · recall@5 · RR · nDCG@5(`trec_eval`과 같은 이득 · 할인).
+- B. 판정 표를 만드는 법 셋(참값 · 한 검색기의 상위 10만 · 두 검색기를 모아)에 따른 두 검색기 모형의 recall@10과 판정되지 않은 문서의 비율(질문 2000, seed 33).
+- C. 단계마다의 확률을 예시로 둔 파이프라인 모형의 끝 정답률 · 단계별 통과 수 · 한 단계만 고친 값(질문 1000, seed 34).
+- D. 손으로 레이블한 답 일곱 개의 충실도 · 출처 재현율 · 출처 정밀도.
+- E. 손으로 만든 질의 로그 여덟 줄을 단계에 귀속하는 함수.
+- 돌리지 못한 것: 실제 검색기와 LLM, Ragas · TruLens · `trec_eval`의 실행, LLM 판정자와 NLI 모델(패키지를 새로 받지 않았다). 이 대목은 논문과 문서를 인용했고 글의 실험 목록에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/15-rag-pipeline/2-summary.md` — "적용 — 풀어나가는 법"의 "1. 답이 틀렸을 때 — 어느 단계인가" 끝에 `[33편](../33-rag-evaluation/2-summary.md) — 이 물음 넷을 문항마다 세어 단계에 귀속하기`.
+- `cs/ai-engineering/19-llm-evaluation/2-summary.md` — "2. 평가 체계를 처음 만들 때"의 "RAG 시스템이면 검색 단계와 생성 단계를 나눠 채점한다" 줄 끝에 `[33편] — 검색 지표와 생성 지표, 판정 표의 구멍`. "관련 주제·근거"의 후속 목록에도 한 줄.
+- `cs/ai-engineering/17-hybrid-search-and-reranking/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[33편] 2 · 3절 — 검색 지표가 구별하지 못하는 것, 판정하지 않은 문서`.
+- `cs/ai-engineering/16-vector-index-ann/2-summary.md` — "2. recall을 운영에서 재기"에 `[33편] — 정답 청크 기준의 recall(정확 탐색 기준과 다른 것)`.
+- `cs/ai-engineering/18-index-freshness-and-reembedding/2-summary.md` — "관련 주제·근거"에 `[33편] 4절 — 낡은 문서를 충실하게 옮긴 답은 충실도로 잡히지 않는다`.
+- `cs/ai-engineering/23-llm-observability-and-cost/2-summary.md` — "5. 품질 신호"에 `[33편] 6절 — 기준 답 없이 재는 지표를 운영 표본에`.
+- `cs/ai-engineering/25-ai-symptom-index/2-summary.md` — "검색이 엉뚱함" · "평가 점수 흔들림"의 줄에 33편. 증상 지도의 칸을 고치는 일이라 검증 작업의 몫이다.
+- `cs/ai-engineering/30-agent-evaluation/2-summary.md` — "관련 주제·근거"의 연결 목록에 `[33편] — 검색이 낀 시스템의 단계별 평가`.
+
+### 확인하지 못한 것
+
+- Järvelin · Kekäläinen(2002)의 nDCG 논문은 열지 못했다. nDCG의 식(이득 = 등급, 할인 = log2(순위 + 1))은 `trec_eval`의 소스에서 읽었고 글에 그렇게 적었다. 이득을 `2^등급 − 1`로 두는 변형은 출처 없이 계산으로만 견주었다("구현마다 다를 수 있다"의 근거는 `trec_eval`이 이득을 명령줄에서 바꿀 수 있게 한 것).
+- 스탠퍼드의 정보 검색 교재(온라인 판)는 서버가 응답하지 않아 열지 못했다. 풀링의 설명은 BEIR 6절과 `trec_eval`의 주석에 기댔다. MRR의 기원(TREC의 질의응답 트랙)은 보고서 PDF에서 글자를 뽑지 못해 글에 쓰지 않았다.
+- `trec_eval`은 릴리스 태그가 아니라 저장소 `main`의 소스를 읽었고 실행하지 않았다. 판정 표에 없는 문서가 지표마다 무관으로 계산되는 경로는 `m_recip_rank.c`의 비교와 `form_res_rels.c`의 주석까지만 읽었다.
+- RAGAs 논문의 일치율(0.95 · 0.78 · 0.70)은 2023년의 모델(gpt-3.5-turbo-16k)과 위키백과 50쪽의 값이다. Liu 외의 51.5% · 74.5%도 2023년의 제품의 값이다. 글에 그렇게 적었다.
+- Ragas 문서는 태그 v0.4.4의 문서를 읽었고 실행하지 않았다. 문서의 Context Recall 예는 기준 답 "에펠탑은 파리에 있다"와 검색된 문맥 "파리는 프랑스의 수도다"에 1.0을 출력으로 싣는데, 이 값이 정의와 맞는지는 확인하지 못해 글에 쓰지 않았다.
+- RGB · ARES · FActScore는 초록만 열었다.
+- 해석으로 밝힌 곳: TruLens의 근거성과 충실도가 같은 것을 가리킨다는 읽기, recall의 평균이 잘 되지 않는 까닭, 상위 k를 다 넣는 RAG에서 recall이 먼저라는 것, 합성 질문이 어휘 검색에 유리하다는 것, 판정자 지표는 차이로 본다는 것, 검색 설정을 고를 때 검색 지표만 다시 돌린다는 것.
+- 실험 다섯은 모형이거나 손으로 만든 자료다. B의 "두 검색기가 독립으로 찾는다" · "무관 문서가 0.7의 확률로 겹친다", C의 단계별 확률은 가정이고 글에 밝혔다. C의 출력 가운데 설정을 되풀이한 두 줄은 글에서 줄였다고 적었다. D와 E의 레이블은 손으로 적은 것이다.
+- 문항 수 "50~100개"는 시작하는 크기의 예시로 적었고 출처가 없다.
+- 단계 학습(`4-study.md`)은 검사기만 통과시켰고 사이트의 읽기로는 확인하지 않았다.
