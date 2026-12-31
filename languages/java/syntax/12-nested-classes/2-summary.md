@@ -598,7 +598,7 @@ public class Ex {
 }
 ```
 
-(`javap -p` 출력에서 생성자·`main` 줄을 뺀 것이다. 전문은 [3-answer.md](3-answer.md) 10번에 있다.)
+(`javap -p` 출력에서 생성자·`main` 줄을 뺀 것이다. 전문은 `3-answer.md` 10번에 있다.)
 
 ```text
 release 21 (nestmate)                  release 8 (합성 브리지)
@@ -630,7 +630,7 @@ NestMembers:
 
 - **이름 없는 익명 클래스까지 명단에 들어 있다.** 둥지는 소스의 중첩 구조 그대로 만들어진다.
 - 같은 `javap -v` 의 `InnerClasses` 속성은 종류까지 구분해 적는다 — `Nested` 줄에만 `static` 이 붙고,\
-  익명·지역 클래스 줄에는 바깥 클래스 이름(`of class Ex`)이 없다(출력 전문은 [3-answer.md](3-answer.md) 10번).\
+  익명·지역 클래스 줄에는 바깥 클래스 이름(`of class Ex`)이 없다(출력 전문은 `3-answer.md` 10번).\
   이 속성들이 `getEnclosingClass()`·`isAnonymousClass()` 같은 리플렉션 API 의 근거가 된다.
 
 비용 — `--release 8` 에서는 합성 메서드가 쌍마다 하나씩 늘고, **`private` 이 package-private 표면으로 새어 나간다**(같은 패키지의 다른 클래스가 `access$000` 을 호출할 수 있다).

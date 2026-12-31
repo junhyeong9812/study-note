@@ -33,7 +33,7 @@ gc():
   Chrome --js-flags=--expose-gc typeof gc: function
 ```
 
-세 판 대조기의 집계 줄 — 전문은 [3-answer.md](3-answer.md) 의 「실행 검증」에 있다.
+세 판 대조기의 집계 줄 — 전문은 `3-answer.md` 의 「실행 검증」에 있다.
 
 `node18 vs node20: identical 7 · differs 2   ·   node20 vs Chrome 151: identical 8 · differs 0 · node only 1`
 
