@@ -139,3 +139,68 @@
 ### 출처 대조
 
 출처 스물한 곳을 새로 받아 정리 글의 사실 문장(어림으로 100개 남짓)과 견주고, Go · Node 실험과 두 계산을 모두 다시 돌렸다. 계산은 글자까지 같았고, Node 는 8.0초 대 5.3초, Go 는 단계마다의 cached · 재실행 · 실패가 같았다. 열 곳을 고쳤다: 질문 4의 조건(되돌린 뒤 한 번 돌려 두지 않으면 ⓑ 에서 되돌린 파일의 시각이 달라져 ⓒ 에서 `report` 가 다시 돌고 실패한다 — 실행으로 확인), Go 의 캐시가 파일의 내용이 아니라 크기와 고친 시각을 본다는 점(두 곳), Takeout 의 표시 자동 정리에서 불안정 테스트는 예외라는 점과 격리에서 나가는 조건, Memon 외의 1.23%가 실행이 아니라 테스트의 비율이라는 점(논문의 머리말은 실행이라 적지만 본문 표 II 의 설명은 테스트마다의 이력이다), 자동 롤백 조건의 까닭을 출처의 말로, `continue-on-error` 의 범위, 준비 시간을 먼저 줄이라는 일반 단정, "가장 흔한 자리"라는 단정, 실험 출력에서 뺀 줄의 설명, 건너뛴 작업의 근거 링크. 이에 맞춰 정답 4 · 8과 단계 학습 Q8의 요소도 고쳤다. 남은 약한 곳: Bazel · Jest · pytest-xdist · Gradle · CircleCI · GitHub Actions 는 문서와 소스만 보았고, CI 가 저장소를 새로 받을 때 Go 의 캐시가 맞지 않는다는 것은 `touch` 실험에서 미룬 해석이며, 격리에서 나가는 횟수의 산수는 실행끼리 독립이라고 본 값이다.
+
+## 24-testing-async-and-event-driven-systems — 비동기 · 이벤트 구동 시스템의 테스트 (2026-12-31)
+
+### 범위
+
+- 메시지를 받아 처리하는 코드(소비자)의 테스트. 소비자를 자르는 세 층(핸들러 직접 호출 · 메모리 안의 대역 · 실제 브로커)과 층마다 테스트가 정할 수 있는 것, "언젠가 참"을 기다리는 폴링과 상한(상한은 실패할 때의 비용 · 폴링은 표본), "일어나지 않았다"를 확인하는 세 방법(한동안 지켜보기 · 처리 신호 뒤에 단언 · 가짜 시간 위에서 모두 멈춘 것을 런타임이 알려 줌), 채널의 계약만큼 중복과 순서 바뀜을 넣기(재전달은 중복이면서 순서 바뀜).
+- 읽는 자리는 10 뒤다. 폴더 번호는 24라 커리큘럼 14절 표의 끝에 줄을 두고 요지 칸에 읽는 자리를 적었다. 영역 README 는 생성기로 다시 만들었다(초안 23 → 24).
+- 파일: `1-question.md`(10문항 — 자료는 질문마다 몸 안에 넣었다) · `2-summary.md`(381줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` 에서 Awaitility · eventually · 멱등 소비 · 재전달 · `MockConsumer` · `TopologyTestDriver` · `synctest` 를 찾았다. 소비자 테스트의 층, 부정 단언, 전달 차례를 넣는 테스트를 다룬 글은 없었다.
+- 분석이 남긴 물음("testing/10 이 얼마나 덮는지")의 답: 10은 시계 주입 · 수동 스케줄러 · 한 프로세스 안의 스레드 순서(출발선 · 강제 끼어들기)를 다루고, 메시지 소비자는 다루지 않는다. 비동기 결과를 기다리는 법은 적용 4절의 한 불릿(신호 대기 · Awaitility 의 기본값)뿐이다.
+- 일부가 이미 있어 **좁혔다**.
+  - 고정 sleep 이 느리고 불안정한 까닭, sleep 대 신호 대기의 실험, Luo 외의 분류(비동기 대기 45%): `testing/09`. 이 글은 다시 쓰지 않고 가리켰고, 09가 다루지 않은 것 — 상한의 뜻, 폴링이 표본이라는 점, 이미 참인 조건(부정 단언) — 만 썼다.
+  - 전달 보장의 뜻, 멱등 소비(인박스), 파티션 안의 순서와 그것이 깨지는 경우: `distributed/17`. 재시도 토픽 · 재분배: `distributed/18`. 이 글은 정의하지 않고 "테스트에 무엇을 넣나"만 썼다.
+  - 실제 브로커를 띄우는 법(Testcontainers): `testing/08`. 가짜가 실제와 달라지는 위험: `testing/03`. 가짜 시계 · 수동 스케줄러: `testing/10`. 메시지의 꼴에 대한 계약: `testing/13`(13은 HTTP 계약만 다룬다 — 메시지 계약은 Pact 문서의 한 대목만 인용했다).
+  - `testing/synctest` 의 버블과 누수 탐지: `languages/go/syntax/31-goroutine-leaks`. 이 글은 가짜 시간과 `Wait` 를 재시도 소비자 하나에 쓴 실험만 싣고 가리켰다.
+- 다시 정의하지 않고 가리킨 것: 큐(`data-structure/04`), 되추적(`algorithm/13`), 멱등성(`reliability/13`), 속성 기반 테스트(`testing/14`), 변이 테스트(`testing/15`).
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다.
+
+- M. Fowler "Eradicating Non-Determinism in Tests"(2011-04-14) — Asynchronous Behavior 절: 콜백 또는 폴링, 간격과 상한, 시간 값을 한곳에서, 응답 없는 명령이 가장 까다롭다는 것과 끝남을 알리는 수단, 먼저 응답하는지 보는 테스트, Humble Object. <https://martinfowler.com/articles/nonDeterminism.html>
+- Awaitility 문서 — Defaults(10초 · 100ms · 100ms), Timeouts(`atMost` · alias · `timeoutMessage` · `during` 과 상한의 관계 · "Make sure something does not happen"), Polling(성능 측정에 쓰지 말 것 · 간격의 종류), Fail-fast. <https://www.awaitility.org/docs/usage/>
+- Gomega `docs/index.md` — "Making Asynchronous Assertions": `Eventually`(1초 · 10ms) · `Consistently`(100ms · 10ms)와 "basically like putting a time.Sleep()" 대목. <https://github.com/onsi/gomega>
+- testify `assert/assertions.go`(master) — `Eventually` · `EventuallyWithT` · `Never` 의 주석과 시그니처. <https://github.com/stretchr/testify>
+- Go 1.27.1 의 `go doc -all testing/synctest` 출력 — 버블, 가짜 시계, durably blocked 의 정의와 목록, `Wait`. D. Neil "Testing Time (and other asynchronicities)"(The Go Blog, 2025-08-26). <https://go.dev/blog/testing-time>
+- Apache Kafka 저장소의 `docs/streams/developer-guide/testing.md`(trunk) — `TopologyTestDriver` · `TestInputTopic` · `advanceWallClockTime`. `MockConsumer` javadoc(clients 4.1.2). <https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/MockConsumer.html>
+- Spring for Apache Kafka "Testing Applications" — `consumerProps` 의 `earliest`(2.5 부터)와 기본값 `latest`, 테스트마다 다른 토픽, `ContainerTestUtils.waitForAssignment`. <https://docs.spring.io/spring-kafka/reference/testing.html>
+- Amazon SQS 개발자 안내서 "Amazon SQS standard queues". RabbitMQ "Consumer Acknowledgements and Publisher Confirms" · "Queues"(Message ordering). CloudEvents `spec.md`(main — `id` 속성). Pact "How Pact works"(Non-HTTP testing).
+
+### 돌린 실험과 돌리지 못한 것
+
+리눅스 7.0 · Ubuntu 24.04 · 24코어 · 일반 사용자, 2026-12-31.
+
+- JDK 21.0.5 · Awaitility 4.3.0(hamcrest 2.2): 메모리 안의 큐와 소비자 스레드 하나. 첫 메시지가 반영된 뒤 같은 메시지를 한 번 더 넣고 네 방법(곧바로 단언 · 언젠가 100 · 500ms 동안 100 · 처리 신호 뒤 단언)으로 확인. 결함 있는 소비자와 바른 소비자, 중복 처리의 지연 30 · 300 · 800ms, 조건마다 10번. 전체를 세 번 돌려 잡은 횟수가 같았다.
+- Go 1.27.1: 실패하면 1 · 2 · 4초를 쉬는 소비자를 실제 시간(3.00초)과 `synctest` 버블(0.00초 · 부른 시각 0 · 1 · 3초)로.
+- JDK 21.0.5: 이벤트 셋의 전달 차례 265개(차례대로 1 · 중복 36 · 순서 바뀜 6 · 둘 다 222)를 핸들러 셋에 넣어 마지막 상태를 견줌. 네 번.
+- 돌리지 못한 것: 실제 브로커(Kafka · RabbitMQ · SQS — Docker 를 쓰지 않았다), `TopologyTestDriver` · `MockConsumer` · Spring 의 테스트 도구, Gomega · testify. 글의 적용 2 · 3절 코드는 꼴을 보이는 예이고 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/testing/10-testing-time-and-concurrency/2-summary.md` — "관련 주제·근거"의 선행·연결에: `[24-testing-async-and-event-driven-systems](../24-testing-async-and-event-driven-systems/2-summary.md) — 메시지 소비자의 테스트: 끝난 시점을 기다리기, 중복과 순서 바뀜 넣기`. 적용 4절 "기다림은 신호로, 시간 흐름은 가상 시간으로"의 첫 불릿 끝에도 같은 링크.
+- `cs/testing/09-flaky-tests/2-summary.md` — 적용 3절 표의 "비동기 대기" 줄에: `24 — 상한의 뜻, 이미 참인 조건을 기다리는 테스트`.
+- `cs/testing/08-integration-tests-real-dependencies/2-summary.md` — 적용 1절 "어떤 테스트를 실제 의존으로 올리나"에: `24 — 브로커가 낀 테스트에 남길 것과 핸들러 테스트로 옮길 것`.
+- `cs/distributed/17-queues-logs-and-delivery-semantics/2-summary.md` — 적용 3절 "멱등 소비 — 인박스"의 끝에: `testing/24 — 멱등 소비를 테스트하는 법(같은 ID 로 한 번 더 · 처리 신호 뒤 단언)`.
+- `cs/distributed/18-consumer-failure-handling/2-summary.md` — "관련 주제·근거"에: `testing/24 — 재전달과 순서 바뀜을 핸들러 테스트에 넣기`.
+- `cs/testing/13-contract-testing/2-summary.md` — "관련 주제·근거"에: `24 — 메시지를 받는 쪽의 테스트(핸들러와 어댑터를 나누기)`.
+- `cs/testing/20-test-symptom-index/2-summary.md` — "CI 가 가끔 실패한다" 갈래에: `24 — 구독 전에 발행한 메시지, 테스트끼리 섞인 토픽`.
+- `languages/go/syntax/31-goroutine-leaks/2-summary.md` — `testing/synctest` 절의 끝에: `cs/testing/24 — 가짜 시간과 Wait 로 재시도 소비자를 테스트하기`.
+
+### 확인하지 못한 것
+
+- 분석이 까닭으로 든 CS2023 SE-Validation 의 문구는 원문을 열지 않았다. 글에도 싣지 않았다.
+- "폴링은 두 평가 사이의 상태를 보지 못할 수 있다"는 폴링의 구조에서 미룬 해석이고 실험으로 재지 않았다(Awaitility 문서는 정밀한 성능 측정에 쓰지 말라는 것과 `during` 이 평가마다라는 것만 적는다).
+- 채널의 표에서 Kafka 의 행은 `distributed/17` · `18` 을 가리켰고 Kafka 문서를 이번에 다시 열지 않았다. SQS · RabbitMQ 의 행은 문서의 문장이고 실제 브로커에서 재현하지 않았다.
+- `TopologyTestDriver` 가 넣는 즉시 동기로 처리한다는 것은 문서의 예(넣은 다음 줄에서 출력을 읽는다)에서 읽은 것이고 실행하지 않았다. Kafka 의 문서는 trunk 의 것이다.
+- Awaitility 문서는 4.4.0 의 기능(`timeoutMessage` · `during` 과 기본 상한의 합)까지 적는다. 실험은 4.3.0 으로 돌렸고 그 기능은 쓰지 않았다.
+- `synctest` 실험의 소비자는 채널과 `time.Sleep` 만 쓴다. 뮤텍스나 I/O 가 낀 소비자에서 버블이 어떻게 되는지는 문서의 설명만 옮겼다.
+- 첫 실험의 큐와 소비자는 손으로 짠 것이다(메시지마다 정한 지연 뒤에 처리). 실제 브로커의 지연 분포를 흉내 낸 것은 아니다.
+- `4-study.md` 는 검사기의 꼴만 통과했다. 사이트의 읽기로는 확인하지 않았다.
