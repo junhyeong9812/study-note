@@ -109,7 +109,7 @@ GET /todos?done=true&skip=1&limit=2
 
 - 함수 인자 중 경로에 없는 것(`done` · `skip` · `limit`)은 쿼리 파라미터가 된다.
 - `Query(0, ge=0)` 은 「기본값 0, 0 이상」, `Query(20, ge=1, le=100)` 은 「기본값 20, 1 이상 100 이하」다.
-- 제약을 어긴 쿼리는 (1)처럼 함수 실행 전에 거절된다.
+- 제약을 어긴 쿼리는 (2)의 ① 처럼 함수 실행 전에 거절된다.
 - 필터를 **먼저** 하고 슬라이스를 **나중에** 한다 — `skip` 은 「거른 결과」에서 건너뛸 개수다.
 - `done` 을 주지 않으면 `None` 이라 필터가 걸리지 않고 전부 대상이 된다.
 
@@ -246,6 +246,7 @@ def one(nid: int, upper: bool = Query(False)):           # 경로 + 쿼리
 팁대로 커스텀 예외 클래스는 도메인 오류를 한 꼴로 표현해 처리를 일관되게 한다.
 원본 주석은 `ErrorResponse` 를 「일관된 에러 형식 정의」라 한다.
 → 의심: 이 스키마는 어느 라우트의 `response_model` 에도, 어느 예외 처리기에도 쓰이지 않는다.
+돌려 보면 앱이 만든 OpenAPI 문서의 스키마 목록에도 `ErrorResponse` 는 없다 — `TodoCreate` · `TodoUpdate` · `TodoResponse` 와 FastAPI 가 넣는 `HTTPValidationError` · `ValidationError` 뿐이다(FastAPI 0.170.8).
 실제 오류 본문은 `HTTPException` 기본 꼴인 `{"detail": ...}` 이고 `error_code` 는 들어가지 않는다.
 `error_code` 까지 내보내려면 예외 처리기를 따로 등록해야 한다.
 
@@ -261,6 +262,7 @@ def one(nid: int, upper: bool = Query(False)):           # 경로 + 쿼리
 ### 10. `created_at` 과 `updated_at` 이 처음에 똑같다고 단정한다
 생성자에서 `datetime.now()` 를 두 번 따로 부른다.
 두 호출 사이에 시간이 흐르면 값이 조금 다를 수 있다.
+돌려 본 생성 응답에서도 두 값은 `…29.431741` 과 `…29.431764` 처럼 마이크로초 자리에서 달랐다(Python 3.12.3 · 리눅스).
 
 ### 11. `host="0.0.0.0"` 과 출력 주소
 출력문은 `http://localhost:8000/docs` 를 알리지만 서버는 `0.0.0.0`, 곧 모든 네트워크 인터페이스에서 받는다.
@@ -330,10 +332,17 @@ def one(nid: int, upper: bool = Query(False)):           # 경로 + 쿼리
 
 ## 더 들어가면
 
-- FastAPI 의 요청 검증 실패 기본 응답은 상태 코드 422 와 오류 위치 목록이다 (확인 필요).
-- `def`(동기) 라우트 함수는 스레드풀에서 돌아 여러 요청이 동시에 전역 `db` · `id_counter` 를 건드릴 수 있다 — 잠금이 없어 경쟁 조건 여지가 있다 (확인 필요).
-- 「보내지 않음」과 「`null`」을 구별하려면 Pydantic v2 의 `model_dump(exclude_unset=True)` 로 실제로 보낸 필드만 꺼내는 방식이 흔히 쓰인다 (확인 필요).
-- `ErrorResponse` 를 실제 오류 본문으로 쓰려면 `@app.exception_handler(HTTPException)` 처리기에서 `JSONResponse` 로 `detail` · `error_code` 를 내보내고, 라우트의 `responses=` 인자로 문서에 적는 방법이 있다 (확인 필요).
-- `from __future__ import annotations` 를 쓰면 FastAPI 는 문자열이 된 주석을 모듈 전역에서 다시 풀어 읽는다 — 함수 안에서 정의한 스키마는 찾지 못할 수 있다 (확인 필요).
-- 204 응답에는 본문이 없어야 하므로 삭제 함수가 값을 돌려주지 않는 편이 맞다 (확인 필요).
-- 생성 응답에 `Location` 헤더로 새 자원 주소를 붙이는 것도 REST 관례다 (확인 필요).
+- FastAPI 의 요청 검증 실패 기본 응답은 상태 코드 422 와 오류 위치 목록이다 — `GET /todos?limit=500` 의 응답은 422 이고 본문은 `{"detail":[{"type":"less_than_equal","loc":["query","limit"],"msg":"Input should be less than or equal to 100","input":"500","ctx":{"le":100}}]}` 다(FastAPI 0.170.8 · pydantic 2.14.4 로 돌려 확인했다).
+- 본문이 틀리면 `loc` 이 `["body","title"]`, 경로의 `todo_id` 가 정수가 아니면 `["path","todo_id"]` 로 온다 — 어느 자리의 값이 틀렸는지가 `loc` 의 첫 칸에 적힌다.
+- `HTTPException` 의 `detail` 은 문자열인데 검증 실패의 `detail` 은 목록이다 — 같은 `detail` 키라도 꼴이 다르다.
+- `def`(동기) 라우트 함수는 스레드풀에서 돈다 — FastAPI 문서는 `async def` 가 아닌 보통 `def` 로 선언한 함수를 「바깥 스레드풀에서 돌린 뒤 기다린다」고 적는다.
+- 그래서 여러 요청이 동시에 전역 `db` · `id_counter` 를 건드릴 수 있다 — 잠금이 없어 경쟁 조건 여지가 있다(실제로 겹치는 것까지는 돌려 보지 못했다 — 문서로 본 구조에서 나온 말이다).
+- 「보내지 않음」과 「`null`」을 구별하려면 Pydantic v2 의 `model_dump(exclude_unset=True)` 로 실제로 보낸 필드만 꺼낸다 — FastAPI 문서가 부분 수정에 권하는 방식이다.
+- `TodoUpdate` 로 돌려 보면 본문 `{}` 는 `{}`, `{"title": null}` 은 `{'title': None}`, `{"done": true}` 는 `{'done': True}` 가 나온다 — 앞의 둘이 갈린다.
+- `ErrorResponse` 를 실제 오류 본문으로 쓰려면 `@app.exception_handler(HTTPException)` 처리기에서 `JSONResponse` 로 `detail` · `error_code` 를 내보내고, 라우트의 `responses=` 인자로 문서에 적는 방법이 있다 — 그렇게 등록하고 돌리면 404 본문이 `{'detail': …, 'error_code': …}` 로 바뀌고, `responses={404: {'model': ErrorResponse}}` 를 준 라우트의 문서에 그 스키마가 404 응답으로 적힌다(FastAPI 0.170.8).
+- `from __future__ import annotations` 를 쓰면 FastAPI 는 문자열이 된 주석을 모듈 전역에서 다시 풀어 읽는다 — 함수 안에서 정의한 스키마는 찾지 못한다.
+- 돌려 보면 함수 안에서 만든 스키마를 본문 타입으로 쓴 라우트는 본문을 쿼리 파라미터로 잘못 읽어 422(`"loc":["query","body"]`)를 내고, OpenAPI 문서를 만들 때는 `PydanticUserError`(「is not fully defined」)가 난다. 그 import 를 빼면 같은 코드가 200 으로 돈다(FastAPI 0.170.8).
+- 이 항목의 스키마는 모두 모듈 맨 바깥에 있어 문제가 없다.
+- 204 응답에는 본문이 없어야 하므로 삭제 함수가 값을 돌려주지 않는 편이 맞다 — HTTP 규격(RFC 9110)은 204 응답이 헤더에서 끝나고 내용을 담을 수 없다고 적는다.
+- `status_code=204` 인 라우트가 `dict` 를 돌려주게 바꿔 돌려 봐도 응답 본문은 비어 있다(FastAPI 0.170.8) — FastAPI 가 본문을 빼 준다.
+- 생성 응답에 `Location` 헤더로 새 자원 주소를 붙이는 것도 관례다 — RFC 9110 은 201 응답으로 만든 자원을 `Location` 헤더가 가리키고, 그 헤더가 없으면 요청한 주소가 가리킨다고 적는다. 이 항목의 `POST /todos` 응답에는 `Location` 이 없다.
