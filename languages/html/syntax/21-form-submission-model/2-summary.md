@@ -915,7 +915,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Form submission」](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#form-submission-2) 절 — 「Implicit submission」·「Form submission algorithm」·「Constructing the entry list」·「Plain text form data」, 그리고 [「Form submission attributes」](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#form-submission-attributes)(`method`·`formmethod`·`enctype` 의 기본값), [「The button element」](https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element)(`type` 의 기본 상태), [HTML-AAM](https://w3c.github.io/html-aam/)(`form` 의 역할). **명세 본문은 2026-09-26 에 받아 해당 절을 직접 읽었다** — 본문 인용은 전부 그 판의 문장이다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 제출은 **CDP 의 실제 마우스·키 입력**으로 일으켰고(스크립트의 `click()` 이 아니다), 요청은 **하네스 프로세스 안에 띄운 서버**가 받아 적었다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다(22\~24번이 같은 하네스를 쓴다).\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 제출은 **CDP 의 실제 마우스·키 입력**으로 일으켰고(스크립트의 `click()` 이 아니다), 요청은 **하네스 프로세스 안에 띄운 서버**가 받아 적었다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다(22\~24번이 같은 하네스를 쓴다).\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 폼 제출은 가장 오래된 표면이라 Baseline 조회 대상이 아니다. 다만 ★ **`requestSubmit()`·`SubmitEvent.submitter` 는 뒤에 들어온 것**이다(명세의 브라우저 지원 표 — SubmitEvent Chrome 81+). 이 문서는 **그 시점을 따로 재지 않았다.**
 **선행** — [05번 주제](../05-content-categories-and-models/2-summary.md)(`form` 안의 `form` 을 파서가 버린다) · [17번 주제](../17-table-structure/2-summary.md)(표 안의 `form` 이 빈 채로 남는다).

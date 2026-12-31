@@ -133,7 +133,7 @@ Google Chrome 151.0.7922.173
 > **보이는 것** — 빨간 실선 상자 **안에** 파란 점선 상자가 들어가 있다. `<div … />` 로 닫았다고 생각한 상자가 안 닫혀서, 뒤에 쓴 문단이 그 안으로 들어간 것이다.\
 > **바꿔 볼 것** — `<div class="a"/>` → `<div class="a"></div>`(두 상자가 나란히 선다) · `/` 를 지워 `<div class="a">`(결과가 같다 — 슬래시가 아무 일도 안 한다는 증거다)
 
-*(Chrome 151 headless 실측 — 래퍼를 붙인 사본에서 `.a` 의 자식 요소가 `p, style, script`, `p.closest(".a") !== null` 이 `true`, `body` 의 직계 자식이 `div` 하나뿐이었다. 검증 블록은 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.)*
+*(Chrome 151 headless 실측 — 래퍼를 붙인 사본에서 `.a` 의 자식 요소가 `p, style, script`, `p.closest(".a") !== null` 이 `true`, `body` 의 직계 자식이 `div` 하나뿐이었다. 검증 블록은 `3-answer.md` 의 `## 실행 검증` 절에 있다.)*
 
 비용 — 없음(파서는 안 멈춘다). **그래서 비싸다.**
 
@@ -619,7 +619,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The HTML syntax」](https://html.spec.whatwg.org/multipage/syntax.html) 절 — 「Elements」·「Attributes」·「Optional tags」, 그리고 [「Tokenization」](https://html.spec.whatwg.org/multipage/parsing.html#tokenization). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** Firefox 155.0.1 은 이 환경에서 headless 산출이 **조용히 실패**하고 WebKit 은 없다. 이 갈래는 **「이식성」을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 이 주제의 규칙은 **전부 HTML Living Standard 의 파싱 알고리즘**에 있고 20년 넘게 안정돼 있다.
 **선행** — [01번 주제](../01-document-skeleton/2-summary.md)(문서의 뼈대). 거기서 세운 **창 넷**을 그대로 쓴다.
