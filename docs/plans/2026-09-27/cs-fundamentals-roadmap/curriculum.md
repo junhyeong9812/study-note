@@ -136,6 +136,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 01-propositional-logic | 명제·술어 논리, 드모르간, 조건문의 부정 | — | `!(a && b)` 를 `!a && !b` 로 바꿔 경계 조건 누락 → 권한 검사 우회; 단락 평가 순서에 기댄 null 검사 붕괴 | 불리언 대수·진리표·SAT | MCS 1부 Proofs [?] | 필수 | 신규 |
 | 02-induction-and-invariants | 수학적 귀납과 루프 불변식 — 코드 정확성 논증의 기본 도구 | 01 | off-by-one(마지막 원소 누락); 종료 조건 불변식 부재 → 무한 루프·CPU 100% | 루프 불변식(이진 탐색 정확성), 재귀 정당성 | CLRS 3판 2.1 · MCS 귀납 장 [?] | 필수 | 신규 |
 | 03-sets-relations-orders | 집합·함수·동치관계·부분/전순서 | 01 | `equals` 비대칭 → `HashSet` 중복 원소; 비교자 추이성 위반 → `IllegalArgumentException: Comparison method violates its general contract!` | 동치류=union-find, 부분순서=위상정렬, 전순서=정렬 | MCS 관계 장 [?] | 필수 | 신규 |
+| 18-proof-techniques | 직접 증명·대우·귀류·반례와 경우 나누기·대각선 논법(읽는 자리: 01 뒤 · 02 앞) | 01 | 표본 통과를 증명으로 읽음 → `Math.abs(MIN_VALUE)`의 음수 샤드 번호; 역을 증명된 것처럼 씀 → 응답 없는 노드를 죽었다고 판정해 중복 실행; `default`가 새 상태를 받아 경우 누락 | 진리표 전수(경우 나누기), 환원(대우), 정지 문제(대각선) | MCS 1장 · 2.1–2.2 · 8.1–8.2 · JEP 441 | 권장 | 신규 |
 
 ### 1.2 이산 구조·세기
 
@@ -166,6 +167,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 14-information-theory-basics | 엔트로피·부호화·압축 한계·오류 검출/정정 부호 | 07 | 이미 압축·암호화된 데이터 재압축 → 오히려 커짐; 압축 폭탄(zip bomb) OOM | 허프만 부호, CRC, 해밍 코드 | Shannon 1948 · MCS [?] | 권장 | 신규 |
 | 15-numerical-stability | 부동소수 오차 누적·파국적 상쇄·Kahan 합 | architecture/03-floating-point-ieee754 | 큰 수+작은 수 반복 합산 손실 → 집계 합계가 원장과 불일치; 병렬 합산 순서마다 다른 결과 | Kahan summation, pairwise sum | Goldberg 1991 · Higham 『Accuracy and Stability of Numerical Algorithms』 [?] | 권장 | 신규 |
 | 10-queueing-and-littles-law | L=λW, M/M/1, 이용률과 대기시간의 비선형 관계 | 09 | 이용률 80% 넘자 지연 급등(대기 ∝ ρ/(1−ρ)); 스레드풀·커넥션풀 크기 오산정 | 큐, 포아송 도착, 서비스 시간 분포 | Little 1961 · Harchol-Balter 『Performance Modeling and Design of Computer Systems』 [?] | 필수 | `systems/server-design/01-scaling-principles.md` (분할 — Little's Law 절) |
+| 22-markov-chains-and-steady-state | 전이 행렬·정상 분포·수렴의 조건(기약·비주기)·흡수 연쇄·출생·사망 연쇄에서 M/M/1(읽는 자리: 10 뒤) | 07, 09, 13 | 줄의 합이 1인 행렬을 열벡터에 곱함 → 정상 분포가 균등하게 나옴; 주기가 있는 연쇄를 거듭 곱함 → 반복이 멈추지 않고 횟수마다 다른 값; 나가는 길이 없는 상태가 확률을 다 가져감; 덜 섞인 짧은 실행의 평균을 장기 평균으로 읽음; 횟수 제한이 있는 재시도를 상태 하나로 그려 기댓값이 틀림 | 거듭제곱 반복, 가우스 소거, 기본 행렬 `(I−Q)⁻¹`, 강연결 판정, PageRank | Grinstead·Snell 『Introduction to Probability』 11장 · MCS 21.2 · Levin·Peres·Wilmer 『Markov Chains and Mixing Times』 1 · 2.5 · 4장 · Bertsekas·Gallager 『Data Networks』 3.3 | 심화 | 신규 |
 
 ### 1.5 영역 마감
 
