@@ -789,6 +789,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 04-sql-joins-and-aggregation | 논리 처리 순서·조인·집계·NULL 3치 논리 | 01 | 조인 팬아웃 → `SUM` 부풀림; `NOT IN (… NULL …)` → 빈 결과; `WHERE` vs `ON` 외부 조인 차이 | — | L2 | 필수 | 신규 (연결: `languages/sql/syntax/01·04·13~25`) |
 | 05-window-functions-and-cte | 윈도 함수·프레임·CTE·재귀 CTE | 04 | `RANGE` 기본 프레임 → 동률 행이 같은 누계; 재귀 CTE 종료 조건 누락 → 무한 | — | L2 | 권장 | 신규 (연결: `languages/sql/syntax/26~33`) |
 | 36-data-models-document-graph | 관계 vs 문서 vs 그래프, 스키마 온 리드 | 01 | 문서 모델에 다대다 → 조인을 앱에서 → 불일치; 스키마 없는 쓰기 → 읽기 시 파싱 실패 | 트리(문서)·그래프 | DDIA 2장 | 권장 | 신규 |
+| 59-conceptual-modeling-and-er-to-schema | 개념 모델링과 ER에서 스키마로: 개체·속성·관계, 카디널리티(최대)와 참여(최소), 1:1·1:n·n:m을 테이블로 옮기는 규칙(관계의 키가 자리를 정한다), 연결 테이블의 복합 키, 약한 개체와 식별 관계, 삼항 관계, 선언으로 지켜지지 않는 최소 1 — 읽는 자리: 02 뒤, 03 앞 | 01, 02 | 다대다를 외래 키 열 하나로 시작 → 열 추가·쉼표 목록. 연결 테이블에 같은 쌍이 두 번 → 합계 부풀림. 외래 키만 둔 1:1에 행이 둘. 자식 없는 부모(줄 없는 주문). 삼항 관계를 이항 셋으로 쪼개 없는 사실이 조회됨 | 관계 = 곱집합의 부분집합(함수), 이분 그래프의 간선 목록, 복합 키의 유일 B-tree | Chen 1976 · Silberschatz 『Database System Concepts』 7판 6장 · PostgreSQL 19 5.5.5 · SQLite Foreign Key Support · Mermaid erDiagram | 필수 | 신규 (연결: `languages/sql/syntax/44`, `database/51-object-relational-structural-mapping`) |
 
 ### 9.2 스토리지
 

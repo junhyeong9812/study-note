@@ -92,3 +92,87 @@ Redis 8.12.2 를 소스에서 빌드해(gcc 13.3 · Linux 7.0 x86_64 · 24코어
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 약 95개(수치 · 기본값 · 판 번호 · 날짜 · 인용 · 명령의 동작 · 실험 출력)를 출처를 새로 받아 대조했다(redis.io 문서 14쪽 · `redis/redis` 태그 `8.12.2` 의 `redis.conf` · `src/ae.c` · `src/expire.c` · `src/t_zset.c` · `00-RELEASENOTES` · `gh api` 의 릴리스 목록). 실험은 같은 판의 빌드로 아홉 가지를 모두 다시 돌렸고 값이 크기에서 맞았다(`KEYS *` 동안 `PING` 818 ~ 907ms · `GET`+`SET` 499 · `INCR` 2400 · `kill -9` 뒤 0 / 500 · 저장 중 덮어쓴 복사분 약 201MB · 만료 20만 개 약 1.5초 · `noeviction` 591건 거절 · 복제본 `Flushing old data` · `CROSSSLOT`, 클러스터에서 `MULTI` 와 스크립트도 슬롯이 다르면 `CROSSSLOT`). 고친 것은 둘이다 — "해결하는 문제"의 첫 문장이 읽기도 WAL 을 거친다고 적은 것을 "쓰기라면 WAL까지"로, 적용 3의 적중률 문장이 문서에 없는 "한도가 작거나"를 덧붙인 것을 문서의 말(정책이 지우지 말아야 할 키를 자주 지움)로 바꿨다. 남은 약한 곳: "한 스레드인데 빠른 까닭"에서 문서는 막히지 않는 시스템 호출을 주된 까닭으로 들지만 글은 두 까닭을 나란히 적는다 · `maxmemory-samples` 의 설명은 3.0 부터의 후보 풀을 빼고 줄였다 · 클러스터에서 `MULTI` · 스크립트가 같은 슬롯을 요구한다는 문장은 명세가 아니라 실험으로 뒷받침된다.
+
+## 59-conceptual-modeling-and-er-to-schema — 개념 모델링과 ER에서 스키마로 (2026-12-31)
+
+### 범위
+
+테이블을 만들기 전의 단계다. 설계의 세 단계(개념 · 논리 · 물리), ER 모델의 낱말(개체 · 속성 · 관계 · 차수 · 역할), 대응 카디널리티(최대)와 참여(최소), 까마귀발 표기를 읽는 법, 관계를 테이블로 옮기는 규칙(관계 집합의 키가 자리를 정한다 — 1:n 은 "여럿" 쪽의 외래 키, n:m 은 연결 테이블, 1:1 은 유일 제약이 붙은 외래 키), 선언으로 지켜지는 최소와 지켜지지 않는 최소, 서로를 가리키는 두 테이블과 미룬 검사, 약한 개체와 식별 관계, 삼항 관계, 있는 스키마에서 관계를 거꾸로 읽기.
+
+파일: `1-question.md`(질문 10 — 자료는 질문마다 몸 안에) · `2-summary.md`(444줄) · `3-answer.md` · `4-study.md`(절 12 · 통합 Q10 · 새 질문 없음) · `metadata.md`. 영역 목록은 `curriculum.md` 9.1절의 표에 번호 차례로(36 뒤) 줄을 더하고 생성기로 `cs/database/README.md` 를 다시 만들었다(요지 끝에 "읽는 자리: 02 뒤, 03 앞"). 등급 칸은 01 ~ 03 과 같은 `필수` 로 적었다(제안의 등급은 A).
+
+정리 글의 본문은 2026-12-24 에 쓰다가 끊긴 것을 이어받았다. 2026-12-31 에 사실 문장을 받아 둔 원문과 하나씩 다시 대조하고, 실험 스크립트 둘을 다시 돌려 출력이 글자까지 같은 것을 확인한 뒤 날짜를 2026-12-31 로 맞췄다. 질문 · 정답 · 단계 학습 · `metadata.md` 는 2026-12-31 에 새로 썼다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+`cs/` · `languages/` · `playground/` · `history/` 에서 ER · 개체 · 카디널리티 · 약한 개체 · 연결 테이블 · 까마귀발을 찾았다. 개념 모델과 ER 을 다룬 글은 없었다(`playground/cse/15-database` 는 낱말 표에 "ER" 과 "개념 스키마" 한 줄씩뿐이다).
+
+| 뺀 것 | 가리킨 글 |
+|---|---|
+| 릴레이션 · 튜플 · "릴레이션의 카디널리티" 의 정의 | `database/01` — 낱말이 다른 뜻임을 한 줄로만 |
+| 후보 키 · 외래 키 · `UNIQUE` · `NOT NULL` · `CHECK` 의 정의와 검사 방식, MySQL InnoDB 가 검사를 미루지 못함, PostgreSQL · MySQL 의 진단 명령 | `database/02` |
+| `ON DELETE` 동작과 `DEFERRABLE` 의 문법, `NO ACTION` 과 `RESTRICT` 의 차이 | `languages/sql/syntax/44` — 여기는 "부품이면 `CASCADE`" 의 기준과 서로를 가리키는 두 테이블의 실험만 |
+| 함수 종속 · 정규형 · 무손실 분해의 조건 · 쉼표 목록 열(1NF 위반) | `database/03` — 삼항 관계의 실험은 "쪼개면 없는 행이 생긴다" 까지만 보이고 조건은 03 으로 넘겼다 |
+| 대리 키와 자연 키를 고르는 기준 | `database/28` |
+| 상속 매핑 3종의 비교, JPA 의 연관 매핑 | `database/51` — 교재의 두 방법만 두 줄로 |
+| 조인 팬아웃과 합계가 부푸는 원리 | `database/04` · `languages/sql/syntax/25` — 여기는 연결 테이블의 중복 쌍이 그 원인이 되는 한 경우만 |
+| 문서 모델에서의 다대다 | `database/36` |
+| 관계의 꼴을 바꾸는 이관의 차례 | `database/26` |
+| ORM 의 관계 선언(`relationship` · `secondary`) | `playground/python/python-libraries/06-sqlalchemy-relationships` — 가리키지 않았다(라이브러리의 쓰임이라 층이 다르다) |
+
+UML 클래스 그림 · IDEF1X · 확장 ER 의 집합(aggregation) · 스타 스키마 같은 분석용 모델링은 범위 밖이라 쓰지 않았다.
+
+### 연 출처
+
+2026-12-24 에 받았고, 2026-12-31 에 PostgreSQL 두 쪽 · SQLite · Mermaid 문서를 다시 받아 글이 같은 것을(태그를 뗀 글 기준), 교재 슬라이드와 CS2023 PDF 는 크기가 같은 것을 확인했다. PostgreSQL 의 `current` 가 19 임도 확인했다.
+
+| 출처 | 본 것 |
+|---|---|
+| Peter Pin-Shan Chen, "The Entity-Relationship Model — Toward a Unified View of Data"(ACM TODS 1권 1호, 1976) — MIT 슬론 작업 논문(CISR No. 30, 1977)으로 다시 찍은 판의 스캔과 그 OCR 글 <https://archive.org/details/entityrelationshx00chen> | 2.1절 네 층 · 2.2절 개체와 관계의 정의와 결혼의 각주 · 2.3.2절과 그림 9 의 weak entity relation · 3.1절 (1) 세 개체 집합 위의 관계 (4) 1:n · m:n · 1:1 (5) 존재 의존 · 3.2절 설계의 네 걸음. OCR 글은 글자가 많이 깨져 있어 인용한 두 문장은 스캔 그림과 맞춰 읽었다 |
+| Silberschatz · Korth · Sudarshan 『Database System Concepts』 7판 6장 슬라이드 <https://www.db-book.com/slides-dir/PDF-dir/ch6.pdf> | Design Phases · Design Alternatives · Design Approaches · Relationship Sets · Roles · Degree · Complex Attributes · Mapping Cardinality Constraints · Total and Partial Participation · `l..h` 표기 · Choice of Primary key for Binary Relationship · Weak Entity Sets · Redundant Attributes · Representing Entity Sets / Relationship Sets · Redundancy of Schemas · Representing Specialization via Schemas · Entities vs. Attributes / Relationship sets · Binary Vs. Non-Binary · Converting Non-Binary Relationships to Binary Form |
+| ACM · IEEE-CS · AAAI 『CS2023』 Data Management 지식 영역 <https://csed.acm.org/wp-content/uploads/2023/09/DM-Version-Gamma.pdf> | DM-Modeling 의 "Conceptual models" · DM-Relational 의 "Mapping conceptual schema to a relational schema" 와 학습 성과 "1:1, 1:n, and n:m" — 범위를 잡는 데만 썼다 |
+| PostgreSQL 19 문서 5.5 Constraints(5.5.5 Foreign Keys) <https://www.postgresql.org/docs/19/ddl-constraints.html> | 다대다의 `order_items` 예와 `PRIMARY KEY (product_no, order_id)` · `CASCADE` 와 `RESTRICT` / `NO ACTION` 을 고르는 기준 · 참조 열을 `NOT NULL` 로 선언하라는 문장 |
+| PostgreSQL 19 문서 CREATE TABLE <https://www.postgresql.org/docs/19/sql-createtable.html> | `DEFERRABLE` 을 받는 제약의 종류 · `INITIALLY DEFERRED` |
+| SQLite "Foreign Key Support" <https://www.sqlite.org/foreignkeys.html> | 2절(기본으로 꺼짐 · 연결마다 켠다) · 4.2절(미룬 외래 키는 커밋할 때 확인) |
+| Mermaid 문서 "Entity Relationship Diagrams"(저장소 `mermaid-js/mermaid` 의 `develop` 가지) <https://github.com/mermaid-js/mermaid/blob/develop/packages/docs/syntax/entityRelationshipDiagram.md> | 까마귀발 표기의 글자와 뜻의 표 · 식별(`--`)과 비식별(`..`) · "entity type 을 그냥 entity 라 부른다" |
+
+받아 두었지만 글에 쓰지 않은 것: PostgreSQL 19 의 SET CONSTRAINTS 쪽.
+
+### 돌린 실험
+
+SQLite 3.45.1 · Python 3.12.3 의 `sqlite3` 모듈 · 메모리 DB · 연결마다 `PRAGMA foreign_keys = ON`. 2026-12-24 에 돌린 것을 2026-12-31 에 다시 돌려 출력이 같았다.
+
+1. 다대다 — 학생 테이블의 과목 열(두 번째 과목 거절) · 복합 기본 키의 연결 테이블(같은 쌍 · 없는 학생 거절, 학점 합 6 · 3) · 대리 키만 둔 연결 테이블(같은 쌍이 두 번, 학점 합 9, 뒤늦은 유일 인덱스 실패 → 중복을 지운 뒤 성공하고 합 6).
+2. 1:1 — 외래 키만(두 행) · 외래 키 + `UNIQUE` · 공유 기본 키(둘 다 거절) · 프로필 없는 회원은 셋 다 못 막음.
+3. 참여 — NULL 을 받는 외래 키 · `NOT NULL` 외래 키 · 사원 없는 부서가 남음.
+4. 약한 개체 — 복합 기본 키 · 없는 주문의 줄 거절 · `ON DELETE CASCADE`.
+5. 서로를 가리키는 두 `NOT NULL` 외래 키 — 즉시 검사(둘 다 실패) · 미룬 검사(성공, 짝 없는 팀은 커밋에서 실패).
+6. 삼항 관계를 이항 테이블 셋으로 나눠 다시 조인 — 3행이 4행.
+7. 도서관 DDL 전체 · 같은 실물의 두 번째 대출 · 진단 조회 셋 · 외래 키를 끈 연결.
+8. 질문 9 · 10 의 스키마(정리 글에는 싣지 않았다) — 제안된 기본 키의 `loan` 이 같은 회원 · 같은 실물의 두 번째 행을 유일 위반으로 거절하는 것, 질문 10 의 DDL 이 만들어지고 저자 없는 도서가 `LEFT JOIN` 조회에 잡히는 것.
+
+글의 출력 블록은 원출력에서 줄을 골라 실었다(실험 목록에 그렇게 적었다).
+
+돌리지 못한 것: PostgreSQL · MySQL 에서의 같은 실험(Docker 를 쓰지 않았다 — 제품 문서의 설명만 적었다) · Mermaid 블록의 그리기(문법은 문서의 표와 예를 따랐다).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 그 영역의 검증 브랜치가 병합된 뒤 "관련 주제·근거" 에 한 줄씩 넣으면 좋다.
+
+| 넣을 파일 | 자리 | 줄 |
+|---|---|---|
+| `cs/database/02-keys-and-constraints/2-summary.md` | "관련 주제·근거" 의 후속 | `[59-conceptual-modeling-and-er-to-schema](../59-conceptual-modeling-and-er-to-schema/2-summary.md) — 관계의 수(1:1 · 1:n · n:m)를 어떤 키와 제약으로 옮기나` |
+| `cs/database/03-normalization/2-summary.md` | "관련 주제·근거" 의 선행 | 같은 링크 — 정규화로 검사할 테이블이 어디서 나오나(개념 모델 → 테이블) |
+| `cs/database/51-object-relational-structural-mapping/2-summary.md` | "관련 주제·근거" 의 선행 | 같은 링크 — 1:n 은 외래 키, n:m 은 연결 테이블이 되는 까닭 |
+| `cs/database/28-key-strategy-surrogate-natural-public-id/2-summary.md` | "관련 주제·근거" 의 연결 | 같은 링크 — 연결 테이블 · 약한 개체에 대리 키를 줄 때 따로 걸 유일 제약 |
+| `cs/database/36-data-models-document-graph/2-summary.md` | "관련 주제·근거" 의 연결 | 같은 링크 — 다대다를 관계 모델로 옮기는 규칙 |
+| `languages/sql/syntax/44-foreign-key-referential-actions/2-summary.md` | 관련 글을 적는 자리 | `[database/59](../../../../cs/database/59-conceptual-modeling-and-er-to-schema/2-summary.md) — 약한 개체에는 CASCADE, 서로를 가리키는 두 테이블에는 미룬 검사` |
+
+학습 경로에서는 02 뒤 · 03 앞에 놓는다(경로 설정은 이 작업 밖).
+
+### 확인하지 못한 것
+
+- Chen 논문은 ACM 판이 아니라 MIT 작업 논문으로 다시 찍은 판의 스캔으로 읽었다. 절 번호와 인용 문장은 그 판의 것이다(작업 논문 판의 쪽 머리에 "ACM Transactions on Database Systems, Vol. 1, No. 1, March 1976" 이 찍혀 있다).
+- Silberschatz 는 교재 본문이 아니라 저자가 공개한 슬라이드를 읽었다. 근거 표기는 슬라이드의 제목이다.
+- 까마귀발 표기의 `최소..최대` 칸은 Mermaid 문서의 뜻 풀이("Zero or one" 등)를 이 글이 숫자로 옮긴 것이다. Silberschatz 의 `l..h` 는 선이 붙은 개체가 관계에 몇 번 끼는가를 적는 표기라 까마귀발과는 수를 적는 끝이 반대다 — 정리 글 3절에 그 차이를 한 줄로 적었다(슬라이드의 그림은 글로 뽑히지 않아 슬라이드의 글과 예문으로만 확인했다).
+- PostgreSQL · MySQL 에서의 동작은 돌려 보지 않았다.

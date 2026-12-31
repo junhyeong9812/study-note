@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §9에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 58 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 59 · 검수 완료 0
 
 > 모델·SQL → 스토리지 → 인덱스 → 쿼리 처리 → 트랜잭션·동시성 제어 → 로깅·복구 → 복제·분할 → 애플리케이션과 DB. 기존 보유(LSM·파티셔닝·clickhouse·RLS·시계열)는 대부분 스토리지·분할 쪽이므로 **트랜잭션·격리 수준·MVCC·WAL**이 신규의 중심.
 > 뼈대: CMU 15-445 Fall 2024 강의 번호(이하 L#, 확인), DDIA 1판 2~7장(확인), Berenson 외 1995, PostgreSQL·MySQL 문서.
@@ -17,6 +17,7 @@
 | 04 | `sql-joins-and-aggregation` | 논리 처리 순서·조인·집계·NULL 3치 논리 | 필수 | 초안(Claude) | [04-sql-joins-and-aggregation](04-sql-joins-and-aggregation/) |
 | 05 | `window-functions-and-cte` | 윈도 함수·프레임·CTE·재귀 CTE | 권장 | 초안(Claude) | [05-window-functions-and-cte](05-window-functions-and-cte/) |
 | 36 | `data-models-document-graph` | 관계 vs 문서 vs 그래프, 스키마 온 리드 | 권장 | 초안(Claude) | [36-data-models-document-graph](36-data-models-document-graph/) |
+| 59 | `conceptual-modeling-and-er-to-schema` | 개념 모델링과 ER에서 스키마로: 개체·속성·관계, 카디널리티(최대)와 참여(최소), 1:1·1:n·n:m을 테이블로 옮기는 규칙(관계의 키가 자리를 정한다), 연결 테이블의 복합 키, 약한 개체와 식별 관계, 삼항 관계, 선언으로 지켜지지 않는 최소 1 — 읽는 자리: 02 뒤, 03 앞 | 필수 | 초안(Claude) | [59-conceptual-modeling-and-er-to-schema](59-conceptual-modeling-and-er-to-schema/) |
 
 ## 9.2 스토리지
 
