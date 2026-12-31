@@ -1314,3 +1314,126 @@ f-string 쿼리를 실제로 실행하면 두 행이 모두 나오는 것 · 값
 - 깨진 글자(U+FFFD)가 `origin/main` 의 글에 들어 있을 수 있다 — 주제를 열기 전에 `grep -rn $'\xef\xbf\xbd'` 로 한 번 본다(이 묶음에서는 08 의 한 줄).
 - `raw.githubusercontent.com` 에서 `Doc/library/functions.rst` 가 404 다(가지를 바꿔도 같다) — 내장 함수의 설명은 docs.python.org 의 페이지를 받아 읽었다.
 - 다른 영역에 알릴 것: 「2048비트 RSA 는 2030년까지」와 3072비트 하한은 `cs/security` 의 공개키 암호 글과 같은 사실이다(NIST SP 800-57 Part 1 Rev. 5 의 표 2 · 표 4). TLS 1.0 · 1.1 의 폐기(RFC 8996)와 TLS 1.3 의 스위트가 키 교환을 이름에 적지 않는다는 것은 `cs/network` 의 TLS 글과 같은 사실이다. `re` 의 `$` 가 끝의 줄바꿈을 봐주는 것은 `playground/python` 의 정규식 주제와 `languages/python` 의 정규식 글에 같은 예제가 있을 수 있다.
+
+## 묶음 10 (2026-12-31)
+
+기준 `origin/main` = `b782cfc32` · 이 묶음을 시작한 자리 `049f33307`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+`python-stdlib/` 의 셋(unittest · pytest 기초 · struct)과 `python-testing-deep/` 의 둘(pytest 파라미터화 · Mock과 Patch)이다. 글에 `(확인 필요)` · `(원본에 근거 없음 — 추론)` 로 남아 있던 쉰아홉 자리를 Python 문서(3.14 가지의 `unittest` · `unittest.mock` · `struct` · 튜토리얼) · pytest 저장소의 문서와 코드(`main` 가지) · pytest-mock 저장소의 문서와 실행으로 확인했다. 다섯 주제에 그 표시는 남지 않았다.\
+실행 환경: 시스템의 Python 3.12.3(우분투 · 리눅스 x86-64 · 리틀 엔디안). 바깥 라이브러리는 저장소 밖에 받아 돌렸다 — pytest 9.2.0 · pytest-mock 3.17.0. 다섯 주제의 정답 코드는 처음부터 끝까지 돌렸다(14 는 `python` 과 `pytest` 로, 15 · 02 · 03 은 `pytest -v` 와 `python` 으로, 20 은 원본 예제와 주석판을 돌려 글의 「실행 결과」와 글자까지 같은 것을 보았다). 글 머리의 「실행하지 않음」 기록 줄은 그때의 기록이고 `metadata.md` 와 짝이라 고치지 않았다. 다섯 주제 모두 `1-question.md` 는 고친 곳이 없고, 정답 코드와 원본 예제의 코드 블록도 고치지 않았다. 다섯 주제에 `4-study.md` 는 없다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### python-stdlib/14-unittest
+
+본 것: `2-summary.md` 432줄 · `1-question.md` 232줄 · `3-answer.md` 570줄(셋 다 끝까지 읽음). 정답 코드를 `python` 으로 돌리고, `unittest.py` 로 이름을 바꿔 돌리고, `test_calc.py` 로 저장해 pytest 로도 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 8」 | 사실 | 「왜 의심스러운가」(16개 · 이름순 「확인 필요」 · 줄의 꼴 「확인 필요」) → 돌린 결과(`Ran 16 tests` · 이름순으로 도는 `TestCalculator` 의 여섯 · `test_add (__main__.TestCalculator.test_add) ... ok` 꼴 · `skipped '조건부 스킵'` · 표준 출력과 표준 오류로 갈리는 줄) | 실행(Python 3.12.3) · [`unittest` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/unittest.rst): "The order in which the various tests will be run is determined by sorting the test method names with respect to the built-in ordering for strings." | 고침 |
+| 2-summary 「어디서 틀리나 9」 · 3-answer 풀이 요점 | 사실 | 「`unittest.TestCase` 를 찾지 못할 수 있다 (추론)」 → 둘째 import 줄에서 `ModuleNotFoundError: No module named 'unittest.mock'; 'unittest' is not a package` | 실행: 정답 코드를 `unittest.py` 로 저장해 돌림 | 고침 |
+| 2-summary 「동작 방식 (4)」 · 「어디서 틀리나 3」 | 사실 | 「`a.py` 가 `b` 모듈을 쓰면 `'a.b'`」 한 줄 → 문서의 두 갈림(`from b import f` 면 `'a.f'` · `import b` 뒤 `b.f()` 면 `'b.f'`)을 보탬 | [`unittest.mock` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/unittest.mock.rst) 「Where to patch」: "you patch where an object is *looked up*, which is not necessarily the same place as where it is defined" · "module b does ``import a`` and ``some_function`` uses ``a.SomeClass`` … In this case … we have to patch ``a.SomeClass`` instead" | 고침 |
+| 2-summary 「어디서 틀리나 3」 | 사실 | `'__main__.…'` 경로가 스크립트로 돌릴 때만 맞다는 말에 돌린 결과를 보탬 — pytest 로 돌리면 `test_process_user` 만 `AttributeError: <module 'pytest.__main__' …> does not have the attribute 'get_user_data'` | 실행(pytest 9.2.0): `1 failed, 13 passed, 2 skipped, 4 subtests passed` | 고침 |
+| 2-summary 「동작 방식 (3)」 | 사실 | `assert_has_calls` 의 풀이에 「붙어서 이 차례로」와 반례를 보탬 | 같은 `unittest.mock` 문서: "If *any_order* is false then the calls must be sequential. There can be extra calls before or after the specified calls." · 실행: `1`, `2`, `3` 뒤 `[call(1), call(3)]` 은 실패 | 고침 |
+| 2-summary:177 · 3-answer 정답 8 | 사실 | `len(Mock())` 이 `TypeError` 「(추론)」 → `TypeError: object of type 'Mock' has no len()` | 실행 | 고침 |
+| 2-summary 「구현 세부사항」 표 두 줄 | 사실 | 이름순 「바꿀 수 있다(확인 필요)」 → `sortTestMethodsUsing` · 한 줄의 꼴 「버전마다 다르다(확인 필요)」 → 문서가 꼴을 정하지 않았고 3.12.3 의 꼴만 적음 | 같은 `unittest` 문서 `sortTestMethodsUsing`: "Function to be used to compare method names when sorting them in getTestCaseNames() and all the loadTestsFrom* methods." | 고침 |
+| 2-summary 「더 들어가면」 여덟 줄 | 사실 | `(확인 필요)` 여덟 → 문서와 실행 | `unittest` 문서 `tearDown`: "This method will only be called if the setUp() succeeds" · `addCleanup`: "If setUp() fails, meaning that tearDown() is not called, then any cleanup functions added will still be called." · "``python -m unittest`` is the equivalent of ``python -m unittest discover``" · "Pattern to match test files (``test*.py`` default)" · `TextTestRunner`: "If *stream* is ``None``, the default, sys.stderr is used" · `unittest.mock` 문서 `unsafe`: "accessing any attribute whose name starts with *assert*, *assret*, *asert*, *aseert* or *assrt* will raise an AttributeError" · "Before 3.5, tests with a typo in the word assert would silently pass" · 실행: `setUp` 이 실패한 테스트의 기록이 `setUp` · `cleanup` 뿐 · `create_autospec` 의 `TypeError: missing a required argument: 'b'` | 고침 |
+| 3-answer:10 · 22 · 32 | 질문정답 | 정답 1 · 2 · 3 의 「예상」 → 돌려 확인한 「결과」 | 실행: 정답 코드의 `test_process_user` 통과 · 네 번째 호출의 `StopIteration` · 호출 기록 `C s s s` | 고침 |
+| 3-answer 풀이 요점 | 질문정답 | 「목록 차례 · 빠진 줄도 의심스럽다」 → 「돌려 보면 `Ran 16 tests` 에 차례 · 줄의 꼴도 다르다」 | 위 실행 | 고침 |
+| 3-answer 의 정답 코드 끝 | 구조 | `# 출력:` 주석(「Ran 15 tests」 · 정의한 차례 · `test_add ... ok` 꼴 · 열한 줄)이 실제 출력과 다르다(코드 블록은 고치지 않았다) — 3.12.3 의 실제 출력을 「실행 결과」로 싣고 머리의 「실행하지 않음」을 실행 기록으로 바꾸는 안 | 위 실행 | 제안 |
+| 2-summary 「구현 세부사항」 표 | 사실 | 3.12 가 아닌 판의 `verbosity=2` 출력 꼴은 돌려 보지 않았다 — 글에 그렇게 적음 | — | 확인하지 못함 |
+
+subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추는 것(정답 7) · `skipIf(True)` 가 `skipped` 로만 세어지는 것(정답 10) · `places=4` 에서 `0.0003` 이 남는 것(정답 6) · 맨 `assert` 문의 실패에 양쪽 값이 실리지 않는 것(정답 9) · `@classmethod` 를 뺀 `setUpClass` 가 `TypeError` 로 끝나는 것도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 20 · 질문정답 4 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-stdlib/15-pytest-basics
+
+본 것: `2-summary.md` 421줄 · `1-question.md` 236줄 · `3-answer.md` 609줄(셋 다 끝까지 읽음). 정답 코드와 원본 예제를 pytest 9.2.0 으로 돌리고, pytest 가 없는 시스템 파이썬으로도 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 4」 · 「구현 세부사항」 표 | 사실 | 「assert 문을 다시 쓰는 방식으로 알려져 있다(확인 필요)」 → 문서의 말 · 다시 쓰는 대상이 직접 모은 테스트 모듈이라는 것 | [pytest 문서 `how-to/assert`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/assert.rst): "Reporting details about a failing assertion is achieved by rewriting assert statements before they are run." · "``pytest`` only rewrites test modules directly discovered by its test collection process, so **asserts in supporting modules which are not themselves test modules will not be rewritten**." | 고침 |
+| 2-summary 「어디서 틀리나 9」 | 사실 | 「성공하는 경우의 표시는 별도이며 설정에 따라 다르다(확인 필요)」 → `XPASS` 로 따로 세고 기본으로는 실패가 아니며 `strict=True` 면 `FAILED … [XPASS(strict)]` | [pytest 문서 `how-to/skipping`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/skipping.rst): "Both ``XFAIL`` and ``XPASS`` don't fail the test suite by default." · "This will make ``XPASS`` ("unexpectedly passing") results from this test to fail the test suite." · 실행: `1 xpassed` · `FAILED … [XPASS(strict)] r` | 고침 |
+| 2-summary 「어디서 틀리나 2」 | 사실 | pytest 없이 돌린 결과를 보탬 — `=== pytest 기본 ===` 한 줄 뒤 `ModuleNotFoundError`(원본의 `import pytest` 는 첫 `print` 와 `test_addition` 다음 줄에 있다) | 실행: pytest 가 없는 Python 3.12.3 | 고침 |
+| 2-summary 「어디서 틀리나 3」 | 사실 | pytest 로 돌린 수(23개 · `20 passed, 2 skipped, 1 xfailed`)와 `# 출력:` 주석의 괄호 줄이 실제로 찍히는 줄이 아니라는 것을 보탬 | 실행(pytest 9.2.0 · `python` 직접 실행) | 고침 |
+| 2-summary 「문법」 | 사실 | `scope` 가 넷 「중 하나다」 → 원본이 보인 넷이고 `'package'` 도 있다 | [pytest 문서 `how-to/fixtures`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/fixtures.rst): "Possible values for ``scope`` are: ``function``, ``class``, ``module``, ``package`` or ``session``." | 고침 |
+| 2-summary 「구현 세부사항」 표 | 사실 | IEEE 754 「(확인 필요)」 → 튜토리얼의 말 | [파이썬 튜토리얼](https://github.com/python/cpython/blob/3.14/Doc/tutorial/floatingpoint.rst): "almost all platforms map Python floats to IEEE 754 binary64 "double precision" values" | 고침 |
+| 2-summary 「더 들어가면」 일곱 줄 | 사실 | `(확인 필요)` 일곱 → 문서와 실행. `approx` 는 「둘 중 큰 쪽」이 아니라 「기본은 상대 `1e-6` 과 절대 `1e-12` · `abs` 만 주면 상대 오차를 보지 않음 · 둘 다 주면 하나만 맞아도 같다」로 고침 | [pytest 문서 `explanation/goodpractices`](https://github.com/pytest-dev/pytest/blob/main/doc/en/explanation/goodpractices.rst): "search for ``test_*.py`` or ``*_test.py`` files" · "``test`` prefixed test functions or methods inside ``Test`` prefixed test classes (without an ``__init__`` method)" · [`approx` 의 설명(`src/_pytest/approx.py`)](https://github.com/pytest-dev/pytest/blob/main/src/_pytest/approx.py): "If you specify ``abs`` but not ``rel``, the comparison will not consider the relative tolerance at all." · "If you specify both ``abs`` and ``rel``, the numbers will be considered equal if either tolerance is met" · `reference` 의 `strict_xfail`: "Renamed from ``xfail_strict`` to ``strict_xfail``." · [`how-to/capture-stdout-stderr`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/capture-stdout-stderr.rst): "capture at the file descriptor level you can use the capfd fixture … allows to also capture output from libraries or subprocesses" · 실행: `PytestUnknownMarkWarning` 한 건 · `-m 'not slow'` 의 `1 deselected` · `-s` 에서만 보이는 맨 위 `print` · 실패한 테스트 뒤에도 도는 teardown · `os.system("echo sub")` 이 `capfd` 에만 잡힘 | 고침 |
+| 3-answer:10 · 23 · 36 | 질문정답 | 정답 1 · 2 · 3 의 「예상」 → 돌려 확인한 「결과」 | 실행: 두 테스트가 서로 다른 `Database` 를 받고 앞의 것은 닫혀 있음 · `-v` 의 `test_is_positive[1-True]` … `test_string_length[korean] PASSED` · `assert 3.3333333333333335 == 3.333` | 고침 |
+| 3-answer 정답 5 · 6 | 질문정답 | 돌린 요약 줄(`20 passed, 2 skipped, 1 xfailed`)과 실패 문구(`Failed: DID NOT RAISE ValueError`)를 보탬 | 실행 | 고침 |
+| 3-answer 의 정답 코드 주석 | 구조 | 주석 「어셈블리 분석으로 상세한 diff」 · 「실패해도 통과로 처리」 · 「pytest 미설치 환경에서도 일부 동작 확인용」이 틀리거나 좁다(코드 블록은 고치지 않았다 — 정리 글의 「어디서 틀리나 2 · 4 · 9」가 바로잡는다) — 주석판의 세 주석을 고쳐 싣는 안 | 위 문서와 실행 | 제안 |
+
+`match="Cannot"` 으로도 통과하는 것(정답 6) · `module` scope 의 리스트가 다음 테스트에 넘어가는 것(정답 7) · `monkeypatch` 가 테스트 뒤에 `os.path.exists` 와 환경 변수를 되돌리는 것 · `readouterr()` 를 잇달아 부르면 둘째가 빈 문자열인 것(정답 10) · `rel=1e-3` 의 허용 폭이 `3.333 ± 0.003333` 으로 찍히는 것(정답 3)도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 14 · 질문정답 5 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-stdlib/20-struct-pack
+
+본 것: `2-summary.md` 343줄 · `1-question.md` 221줄 · `3-answer.md` 546줄(셋 다 끝까지 읽음). 원본 예제와 주석판을 다시 돌려 글의 「실행 결과」(2026-11-28 의 기록)와 글자까지 같은 것을 보았다 — 그 기록은 고치지 않았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「문법」 | 사실 | 「대문자는 unsigned, 소문자는 signed」 → 정수 칸에 한정(`f` · `d` · `s` · `?` 는 상관없다) | [`struct` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/struct.rst)의 포맷 문자 표(`f` float · `d` double · `s` char[] · `?` _Bool) | 고침 |
+| 2-summary 「구현 세부사항」 표 다섯 줄 | 사실 | `(확인 필요)` 다섯 → 문서와 실행 | 같은 문서의 접두사 표(`=` · `<` · `>` · `!` 의 Size 가 standard, Alignment 가 none) · "No padding is added when using non-native size and alignment, e.g. with '<', '>', '=', and '!'." · "the packed representation uses the IEEE 754 binary32, binary64 or binary16 format (for 'f', 'd' or 'e' respectively), regardless of the floating-point format used by the platform" · `iter_unpack` 의 "versionadded:: 3.4" · `Struct`: "Creating a ``Struct`` object once and calling its methods is more efficient than calling module-level functions with the same format since the format string is only compiled once." · 실행: `calcsize('@l')` 8 · `calcsize('=l')` 4 · 백만 번 pack 을 세 번 잰 값(모듈 함수 0.136 ~ 0.145초 · `Struct` 0.085 ~ 0.100초) | 고침 |
+| 2-summary 「더 들어가면」 | 사실 | `(확인 필요)` 일곱 → 문서와 실행 · 두 줄을 보탬(차례에 따라 달라지는 `@` 의 크기 · `unpack_from` 도 모자라면 실패) | 같은 문서: "The buffer's size in bytes must be a multiple of the size required by the format" · "Padding is only automatically added between successive structure members. No padding is added at the beginning or the end of the encoded struct." · "it is better to use a zero-repeat format like ``'0l'``" · "The compiled versions of the most recent format strings passed to the module-level functions are cached, so programs that use only a few format strings needn't worry about reusing a single Struct instance." · 실행: `unpack requires a buffer of 3 bytes` · `'B' format requires 0 <= number <= 255` · `argument for 's' must be a bytes object` · `iterative unpacking requires a buffer of a multiple of 4 bytes` · `pack('>BxH', 1, 2)` 가 `01000002` · `e` 로 담은 `3.14` 가 `3.140625` · `calcsize('llh')` 18 · `calcsize('llh0l')` 24 · `calcsize('@hi')` 8 · `calcsize('@ih')` 6 · `memoryview` 와 `mmap` 에 `pack_into` · `bytes` 에 `pack_into` 하면 `TypeError` | 고침 |
+| 3-answer 정답 10 | 질문정답 | 「(두 흐름을 견준 것은 원본에 근거 없음 — 추론)」 → 두 흐름이 같은 목록을 내는 것을 돌려 확인 | 실행: `Struct('>ff').iter_unpack(buf)` 와 `i * size` 마다의 `unpack_from` 이 같다 | 고침 |
+| 2-summary:315 | 이해 | 「관련 자료」 목록과 `## 용어 풀이` 제목 사이에 빈 줄이 없었다 → 빈 줄 하나(제목 줄은 그대로) | 다른 주제의 꼴 | 고침 |
+| 2-summary 「문법」의 포맷 문자 표 | 구조 | 표의 「크기」가 표준 크기라는 것이 표 아래 「구현 세부사항」에만 있다 — 표에 네이티브 크기 열(`l` 의 4 와 8 같은 차이)을 더하거나 표 머리에서 밝히는 안 | 위 문서와 실행 | 제안 |
+| 3-answer 정답 8 | 사실 | 빅 엔디안 플랫폼에서 `=` 가 `>` 와 같다는 것은 문서의 표로만 확인했다(빅 엔디안 기계에서 돌리지 못했다) | 같은 문서의 접두사 표(`=` 는 native byte order) | 확인하지 못함 |
+
+`'10s'` 에 긴 바이트를 넣으면 조용히 잘리는 것(`pack('4s', b'Hello!!')` 이 `b'Hell'`) · 길이가 긴 바이트도 `unpack` 이 받지 않는 것(정답 6) · 포맷 가운데의 접두사가 `bad char in struct format` 인 것 · 공백이 든 `'> H 4s f'` 가 그대로 도는 것 · `f` 로 담은 `3.14` 가 `==` 로 같지 않고 `d` 는 같은 것도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 15 · 질문정답 1 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-testing-deep/02-pytest-parametrize
+
+본 것: `2-summary.md` 343줄 · `1-question.md` 191줄 · `3-answer.md` 274줄(셋 다 끝까지 읽음). 정답 코드를 `pytest -v` 로 돌려 36개가 통과하는 것(질문 글의 「6 + 8 + 5 + 2 + 3 + 2 + 10 = 36」)과 `python` 직접 실행의 요약 문장을 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 8」 · 「구현 세부사항」 표 | 사실 | 「`\uXXXX` 꼴로 보여 줄 수 있다 (확인 필요)」 → 문서의 기본 동작 · 돌린 줄 · 끄는 설정과 문서의 경고 | [pytest 문서 `reference`](https://github.com/pytest-dev/pytest/blob/main/doc/en/reference/reference.rst) `disable_test_id_escaping_and_forfeit_all_rights_to_community_support`: "pytest by default escapes any non-ascii characters used in unicode strings for the parametrization because it has several downsides." · "versionadded:: 4.4" · "this might cause unwanted side effects and even bugs depending on the OS used and plugins currently installed, so use it at your own risk" · 실행: `test_email_validation[\uc815\uc0c1_\uc774\uba54\uc77c]` · 설정 뒤 `test_email_validation[정상_이메일]` | 고침 |
+| 2-summary 「동작 방식 (2)」 | 사실 | 그림의 조합 목록이 도는 차례처럼 읽힌다 → 실제 차례와 이름(`test_power[0-2]` · `[0-10]` · `[1-2]` …)을 보탬 | 실행(pytest 9.2.0) · [pytest 문서 `how-to/parametrize`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/parametrize.rst): "exhausting parameters in the order of the decorators" | 고침 |
+| 2-summary 「어디서 틀리나 1」 · 3-answer 정답 4 | 사실 | `ids` 가 케이스와 어긋난다는 말에 한정을 보탬 — 길이가 다르면 모으는 단계의 오류, 조용히 어긋나는 것은 길이가 같을 때 | 실행: `2 parameter sets specified, with different number of ids: 1` | 고침 |
+| 2-summary 「더 들어가면」 여섯 줄 | 사실 | `(확인 필요)` 여섯 → 실행(자동 이름의 꼴 `d0` · 예외 클래스의 이름 · `ids` 함수 · `indirect=["a"]` · `'SubRequest' object has no attribute 'param'` · 케이스 하나의 `XFAIL` · `params` 를 준 fixture 의 네 케이스) | 실행(pytest 9.2.0) | 고침 |
+| 2-summary 「동작 방식 (3)」 | 이해 | `"user@.com"` 이 맞지 않는 까닭의 문장이 뜻이 통하지 않았다(「점 앞에 와야 할 글자 하나 이상을 채울 다른 점이 없어」) → 두 경우로 갈라 풀고, 점이 둘인 `"user@..com"` 은 맞는다는 것을 보탬 | 실행: `re.match` 가 `user@.com` 에 `None`, `user@..com` 에 일치 | 고침 |
+| 3-answer:10 · 21 · 33 | 질문정답 | 정답 1 · 2 · 3 의 「예상」 → 돌려 확인한 「결과」 | 실행: 여섯 줄(`test_pair[a-1]` … `[b-3]`) · `assert 1 in (10, 20)` · 열 케이스 통과와 `(2, "infant")` 만의 실패 | 고침 |
+| 3-answer 정답 6 · 8 | 질문정답 | 실패 문구(`Failed: DID NOT RAISE ZeroDivisionError`)를 보태고, 「(첫 `assert` 실패에서 멈춘다는 점은 추론)」 → 돌려 확인 | 실행 | 고침 |
+| 3-answer 의 정답 코드 | 구조 | `test_age_category` 의 목록에 `(2, "infant")` · `(3, "child")` 가 빠져 있다는 것을 정리 글과 정답 3 이 짚지만 정답 코드는 그대로다 — 두 줄을 넣은 판을 나란히 싣는 안 | 실행: 두 줄을 넣으면 바꾼 `categorize` 가 드러난다 | 제안 |
+
+`"a" / 1` 에 `ValueError` 를 기대하면 `TypeError` 가 퍼져 실패하는 것(정답 6) · `indirect` 를 뺀 케이스가 fixture 를 거치지 않는 것(정답 2)도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 10 · 질문정답 6 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-testing-deep/03-pytest-mock
+
+본 것: `2-summary.md` 365줄 · `1-question.md` 250줄 · `3-answer.md` 521줄(셋 다 끝까지 읽음). 정답 코드와 원본 예제를 `pytest -v` 로 돌려 여덟 개가 통과하는 것을 보았고, 질문 3 의 `mymodule.py` 를 만들어 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「동작 방식 (7)」 · 3-answer 정답 5 | 사실 | `PropertyMock` 이 읽기를 호출처럼 다룬다 「(추론)」 → 문서의 말 · 읽은 뒤 `assert_called_once_with()` 가 통과 | [`unittest.mock` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/unittest.mock.rst) `PropertyMock`: "A mock intended to be used as a property, or other descriptor, on a class." · "Fetching a PropertyMock instance from an object calls the mock, with no args." · 실행 | 고침 |
+| 2-summary 「어디서 틀리나 5」 | 사실 | 인스턴스에 걸었을 때와 `new_callable` 을 뺐을 때의 실제 결과를 보탬 | 실행(Python 3.12.3): `AttributeError: property 'debug_mode' of '…Config' object has no deleter` · 읽은 값이 `MagicMock` 객체 | 고침 |
+| 2-summary 「동작 방식 (3)」 | 사실 | `assert_has_calls` 「차례대로 불렸는지」 → 붙어서 이 차례로 · 앞뒤의 다른 호출은 괜찮다 | 같은 문서: "If *any_order* is false then the calls must be sequential. There can be extra calls before or after the specified calls." | 고침 |
+| 2-summary 「더 들어가면」 여덟 줄 | 사실 | `(확인 필요)` 여덟 → 문서와 실행. 「최근 버전은 … 어느 버전부터인지는 (확인 필요)」 → 3.5 부터 | 같은 문서: `side_effect` "until the iterable is exhausted and a StopIteration is raised" · "If the function returns DEFAULT then the mock will return its normal value (from the return_value)." · "If *any_order* is true then the calls can be in any order, but they must all appear in mock_calls." · "the decorators are applied from the bottom upwards" · `unsafe` 의 "versionadded:: 3.5" · `wraps`: "calling the Mock will pass the call through to the wrapped object (returning the real result)" · [pytest-mock 문서](https://github.com/pytest-dev/pytest-mock/blob/main/docs/usage.rst): "The ``mocker.spy`` object acts exactly like the original method in all cases, except the spy also tracks function/method calls, return values and exceptions raised." · 실행: `return_value` 를 빠뜨린 `register` 의 `ValueError` · `[call(1), call(3)]` 과 `[call(2), call(1)]` 의 실패 · 겹친 `@patch` 의 인자 차례 · `create_autospec` 의 `AttributeError` 와 `TypeError` · `spy_return`(pytest-mock 3.17.0) | 고침 |
+| 3-answer:10 · 22 · 36 | 질문정답 | 정답 1 · 2 · 3 의 「예상」 → 돌려 확인한 「결과」 | 실행: `(10, 20, 11, 2)` · `create_user.call_count == 0` · `patch('os.path.exists')` 안에서 `mymodule.has_config()` 뒤 mock 의 호출 0번(`import os.path` 로 쓰는 모듈은 1번) | 고침 |
+| 2-summary 전체 | 구조 | 주제의 이름이 `pytest-mock` 인데 플러그인의 `mocker` 가 「더 들어가면」 한 줄뿐이다 — `mocker.patch` · `mocker.spy` 를 보이는 절을 더하는 안. 「동작 방식 (6)」의 경로 규칙은 `python-stdlib/14-unittest` 「어디서 틀리나 3」 · `python-patterns/13-testing-patterns` 와 겹친다 — 서로 가리키게 하는 안 | 읽어서 대조 | 제안 |
+
+`ANY` 가 `timestamp` 자리만 봐주고 `name` 이 다르면 실패하는 것 · 마지막 호출만 보는 `assert_called_with`(정답 7) · `return_value` 에 리스트를 주면 매번 리스트 전체가 돌아오는 것(정답 6) · 두 번 불린 mock 의 `assert_called_once_with` 가 `Expected 'f' to be called once. Called 2 times.` 로 실패하는 것도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 12 · 질문정답 4 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 10 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험(450)과 동기화 시험(35) 통과 · `gen_area_readme.py --check` 통과.
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(29 · 30 · 21 · 17 · 27)와 `3-answer.md` 의 `### N.` 수(10 · 10 · 10 · 9 · 9)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: 없다(`1-question.md` 다섯 모두 `origin/main` 과 같다).
+- 정리 글에서 바뀐 줄: 17 · 12 · 13 · 9 · 11 줄을 고치거나 지웠고 24 · 17 · 16 · 13 · 12 줄이 들어왔다 — 모두 사실을 확정하거나 보탠 줄이고 다듬기만 한 줄은 없다.
+- 커밋: 주제마다 하나씩.
+
+### 다음 묶음이 알아야 할 것
+
+- 「~ 라고 알려져 있다 (확인 필요)」 가운데 이 묶음에서 틀렸거나 좁았던 것: 「`approx` 는 상대 · 절대 가운데 큰 쪽을 쓴다」(`abs` 만 주면 상대 오차를 보지 않는다) · 「`scope` 는 넷 중 하나」(`package` 가 있다) · 「대문자는 unsigned」(정수 칸에서만) · 「`unittest.py` 로 저장하면 `TestCase` 를 못 찾는다」(둘째 import 에서 `ModuleNotFoundError`) · 「`ids` 가 조용히 어긋난다」(길이가 다르면 pytest 가 오류로 알린다).
+- 원본의 `# 출력:` 주석은 실제 출력이 아닌 경우가 많다 — 14 는 수(15 대 16) · 차례 · 줄의 꼴이 모두 달랐고, 15 는 괄호 안의 설명 줄이었다. pytest · unittest 로 도는 예제는 「실행하지 않음」이라 적혀 있어도 저장소 밖의 pytest 로 돌려 볼 수 있다.
+- `'__main__.이름'` 을 `patch` 하는 예제는 pytest 로 돌리면 그 테스트만 실패한다(그때의 `__main__` 은 pytest 의 시작 모듈이다) — 같은 꼴의 예제가 다른 주제에 있으면 같은 한정이 필요하다.
+- `assert_has_calls` 를 「차례대로 불렸는지」로만 푼 글이 여럿이다 — 문서의 말은 「붙어서(sequential)」이고 사이에 다른 호출이 끼면 실패한다. `python-testing-deep/07-test-doubles` · `08-test-patterns` 에 같은 문장이 있는지 본다.
+- pytest 9 는 `unittest` 의 `subTest` 를 따로 세어 요약에 `4 subtests passed` 처럼 적고, `xfail_strict` 설정의 이름이 `strict_xfail` 로 바뀌었다(옛 이름도 받는다) — 옛 이름을 적은 글은 틀린 것이 아니다.
+- pytest 문서의 `approx` 설명은 `doc/` 이 아니라 `src/_pytest/approx.py` 의 문서 문자열에 있다(`python_api.py` 는 지금 `main` 에 없다).
+- 다른 영역에 알릴 것: `patch` 의 경로 규칙(「찾는 곳을 고친다」와 `import a` 일 때의 반대 경우) · `assert` 오타가 3.5 부터 막힌 것 · pytest 가 ASCII 아닌 `ids` 를 이스케이프하는 것은 `languages/python` 의 테스트 글에 같은 사실이 있을 수 있다. `struct` 의 표준 크기와 네이티브 정렬 · 네트워크 바이트 순서는 `cs/network` · `cs/os` 의 바이트 순서 글과 같은 사실이다.
