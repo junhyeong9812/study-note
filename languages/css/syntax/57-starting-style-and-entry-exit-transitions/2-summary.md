@@ -457,6 +457,6 @@ overlay: auto;            /* 저자 스타일에서는 무시된다 */
 ## 실행 환경
 
 **기준 소스** — [CSS Transitions Level 2](https://drafts.csswg.org/css-transitions-2/) (`@starting-style`·`transition-behavior`·discrete 전환) · [CSS Position Level 4](https://drafts.csswg.org/css-position-4/) (`overlay`·최상위 레이어). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 띄우고 **CDP 로 `Input.dispatchMouseEvent` 를 던져 실제 마우스를 움직인 뒤**, `requestAnimationFrame` 마다 `getComputedStyle` 과 **`element.getAnimations()`** 를 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 값은 **Google Chrome 151.0.7922.173** headless 에 띄우고 **CDP 로 `Input.dispatchMouseEvent` 를 던져 실제 마우스를 움직인 뒤**, `requestAnimationFrame` 마다 `getComputedStyle` 과 **`element.getAnimations()`** 를 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 **엔진은 Chrome 하나다** — Firefox 155.0.1 은 이 환경에서 headless 산출이 조용히 실패하고 WebKit 은 없다. 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — CSS 에 언어 버전은 없다. `@starting-style` 과 `transition-behavior` 는 Baseline **newly**(둘 다 2024-08-06, 아직 widely 아님). **`overlay` 는 Baseline `limited`** — Chromium 계열(Chrome/Edge 2023-09)뿐이고 Firefox·Safari 에 없다. `api.webstatus.dev` 를 **2026-09-23 에 직접 조회**한 값이다.

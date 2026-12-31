@@ -869,7 +869,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The `template` element」](https://html.spec.whatwg.org/multipage/scripting.html#the-template-element)·[「The `slot` element」](https://html.spec.whatwg.org/multipage/scripting.html#the-slot-element)·[「Custom elements」](https://html.spec.whatwg.org/multipage/custom-elements.html) 절과 [WHATWG DOM Standard](https://dom.spec.whatwg.org/) 의 [「Shadow tree」](https://dom.spec.whatwg.org/#shadow-trees) 절. 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 지원 상태는 **Baseline** 으로 읽는다. `<template>`·`<slot>`·커스텀 요소는 2018년 전후, **선언적 Shadow DOM(`shadowrootmode`)은 2023\~2024년**에 자리 잡았다 — 이 묶음에서 **가장 새 표면**이다.
 

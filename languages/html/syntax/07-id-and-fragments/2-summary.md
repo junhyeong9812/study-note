@@ -385,7 +385,7 @@ querySelector("#\\33 a")        -> "숫자로 시작하는 id"
 >
 > *(Chrome 151 headless 실측, 창 폭 780: 켜진 칸의 배경이 `rgb(253, 230, 138)` · 꺼진 칸은 `rgba(0, 0, 0, 0)` · 「없는 곳」 뒤 `location.hash` 는 `"#없다"`)*
 
-★ 「보이는 것」과 「바꿔 볼 것」의 단언을 **한 블록에서 네 단계로 이어 던져** 확인했다 — [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.
+★ 「보이는 것」과 「바꿔 볼 것」의 단언을 **한 블록에서 네 단계로 이어 던져** 확인했다 — `3-answer.md` 의 `## 실행 검증` 절에 있다.
 
 ## 문법 — 형태와 규칙
 
@@ -509,7 +509,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「Navigating to a fragment」](https://html.spec.whatwg.org/multipage/browsing-the-web.html#scrolling-to-a-fragment)·[「The `id` attribute」](https://html.spec.whatwg.org/multipage/dom.html#the-id-attribute) 절과 [WHATWG URL Standard](https://url.spec.whatwg.org/#concept-url-fragment). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 [3-answer.md](3-answer.md) 의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에 실제로 띄워 `--dump-dom` 과 DOM 프로브로 읽은 것이다. 하네스는 `3-answer.md` 의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **「이식성」을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 지원 상태는 **Baseline** 으로 읽는다. 이 주제가 다루는 것은 전부 **20년 넘게 안정된 표면**이다.
 
