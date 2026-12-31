@@ -192,3 +192,96 @@ SQLite 3.45.1 · Python 3.12.3 의 `sqlite3` 모듈 · 메모리 DB · 연결마
 - 장애 1 의 `OR` 까지 인덱스를 타지 못한다는 문장을 앞이 `%` 인 `LIKE` 로 좁혔다.
 
 남은 약한 곳: 교재는 본문이 아니라 슬라이드로 대조했다 · PostgreSQL · MySQL 에서 돌려 본 것은 없다 · Mermaid 블록은 그려 보지 않았다 · 거꾸로 읽는 규칙은 흔한 꼴의 규칙이라 다른 제약이 함께 걸린 스키마에서는 어긋날 수 있다.
+
+## 61-database-roles-privileges-and-encryption — DB의 역할 · 권한 · 암호화 (2026-12-31)
+
+### 범위
+
+DB 계정이 무엇까지 할 수 있는가다. 접속이 지나는 문의 차례(`pg_hba.conf` → 인증 → `CONNECT` → 스키마 `USAGE` → 객체 권한), 역할(로그인 · 그룹 · 소속의 상속과 `SET ROLE` · 속성), 소유자의 타고난 힘과 `GRANT`로 주는 권한의 구분, `PUBLIC`의 기본 권한, 시퀀스 · 열 권한, 기본 권한(`ALTER DEFAULT PRIVILEGES`), 정의자 권한 함수, `pg_hba.conf`의 처음 맞는 줄과 SCRAM, 접속 암호화(`sslmode` 여섯 값), 저장 암호화의 세 층(디스크 · 열 · 앱), DB 감사(문장 로그와 pgAudit). 기준 판은 PostgreSQL 19.0(2026-11-19 릴리스 — `versions.json` 으로 현재 판임을 확인)이다.
+
+파일: `1-question.md`(질문 10 — 자료는 질문마다 몸 안에) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 12 · 통합 Q5 · 새 질문 없음) · `metadata.md`. 영역 목록은 `curriculum.md` 의 database 표에서 43 의 줄 앞에 줄을 더하고 생성기로 `cs/database/README.md` 를 다시 만들었다(요지 끝에 "읽는 자리: 43 앞"). 등급 칸은 43 과 같은 `권장` 으로 적었다(제안의 등급은 A).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+`cs/` · `languages/` · `playground/` 에서 `GRANT` · `REVOKE` · `CREATE ROLE` · `DEFAULT PRIVILEGES` · `pg_hba` · `sslmode` · `pgaudit` · 저장 암호화 · `SECURITY DEFINER` · `BYPASSRLS` · `scram` 을 찾았다. 역할과 `GRANT` 를 설명하는 글은 없었다(`database/43` 과 `reliability/18` 이 `GRANT` 한 줄씩을 쓰기만 한다. `languages/sql/syntax/48` 은 뷰의 `SECURITY DEFINER` 를 낱말로만 쓴다).
+
+| 뺀 것 | 가리킨 글 |
+|---|---|
+| 최소 권한 · fail-safe 기본값의 원칙 | `security/01` — 여기는 DB 의 문법으로 옮기는 데까지 |
+| 행 수준 보안의 정책 · `FORCE` · `BYPASSRLS` · 뷰의 `security_invoker` | `database/43` · `systems/postgres-rls` — 여기는 "소유자는 정책을 받지 않는다"를 실험 한 번과 장애 하나로만 |
+| 접근 제어 모델(ACL · RBAC)의 정의 | `security/15` |
+| 솔트와 반복으로 키를 늘리는 원리 · HMAC | `security/08` · `security/05` — SCRAM 은 저장 꼴과 "비밀번호를 싣지 않는다"만 |
+| TLS 핸드셰이크 · 인증서 사슬 · 발급과 교체 | `network/29` · `network/32` — 여기는 `sslmode` 값마다 무엇을 확인하는가만 |
+| 봉투 암호화 · 키의 교체 · 시크릿 관리 | `security/09` |
+| 어느 열이 암호화 · 가림의 대상인가 | `security/27` |
+| 업무 감사 기록의 설계 · 로그에 남기면 안 되는 것 · 변조 탐지 | `reliability/18` · `security/26` — 여기는 DB 계정의 행동을 남기는 데까지 |
+| WAL · 백업의 구조 | `database/19` · `database/20` — 평문이 거기에도 남는다는 실험만 |
+| 이관을 돌리는 차례 | `database/26` |
+
+클라이언트 인증서 인증 · GSSAPI · LDAP · 미리 만든 역할(`pg_read_all_data` 등)의 낱낱 · `CREATEROLE` 의 16판 변화 · 보안 레이블 · 서버가 데이터 파일을 스스로 암호화하는 기능(제품마다 다르다)은 범위 밖이라 쓰지 않았다. MySQL 등 다른 제품의 역할 · 암호화는 문서를 열지 못해(아래) 쓰지 않았다.
+
+### 연 출처
+
+모두 2026-12-31 에 `curl` 로 원문을 받았다(GitHub 는 `gh api`).
+
+| 출처 | 본 것 |
+|---|---|
+| PostgreSQL 19 문서 21장 Database Roles(21.1 ~ 21.5) <https://www.postgresql.org/docs/19/user-manag.html> | 역할은 클러스터 전체 · `CREATE USER` 와 `LOGIN` · 슈퍼유저 · 속성 · 소속의 `INHERIT` 와 `SET` · 속성은 상속되지 않음 · 역할 없애기의 차례 · 미리 만든 역할 |
+| 5.9 Privileges <https://www.postgresql.org/docs/19/ddl-priv.html> | 소유자의 타고난 권리 · 권한의 종류 · `PUBLIC` 의 기본 권한 · 표 5.1 · 5.2 · `aclitem` 의 꼴 · `(none)` |
+| 5.10 Row Security Policies · 5.11 Schemas | 소유자와 `BYPASSRLS` 문장 · 5.11.4 · 5.11.6(`public` 스키마의 `CREATE`) |
+| GRANT · REVOKE · ALTER DEFAULT PRIVILEGES · CREATE ROLE · ALTER ROLE · SET ROLE · CREATE FUNCTION · REASSIGN OWNED · DROP OWNED | GRANT 의 Notes(열 권한 · 시퀀스) · 기본 권한이 현재 역할의 것만 적용됨 · 스키마 단위 설정은 더해지기만 함 · `SECURITY DEFINER` 와 `search_path` |
+| 20.1 The pg_hba.conf File · 20.4 Trust · 20.5 Password Authentication · `pg_authid` | 처음 맞는 줄 · 줄의 종류 · `+` · `trust` · SCRAM 과 md5 · 저장 꼴 |
+| 18.8 Encryption Options · 18.9 Secure TCP/IP Connections with SSL · libpq 32.19 SSL Support · libpq 연결 매개변수 | 암호화의 층 여섯 · `ssl = on` 은 클라이언트의 선택 · 표 32.1 · `sslmode` 여섯 값의 뜻 · 기본값 `prefer` |
+| 19.3 Connections and Authentication · 19.8 Error Reporting and Logging · F.26 pgcrypto | `password_encryption` · `scram_iterations` 기본값 · `log_statement` · `log_connections` 의 값 · F.26.8.3 Security Limitations |
+| 릴리스 노트 15.0 · 16.0 · 17.0 · 19.0 | `public` 스키마의 `CREATE` · MD5 인증 성공 때의 경고(16 · 17 은 받았지만 글에 쓰지 않았다) |
+| pgAudit README(저장소 `pgaudit/pgaudit` 의 `main`) | Why pgAudit 의 `DO` 예 · Settings · `pgaudit.log` 의 종류 · Object Audit Logging · Format · Caveats |
+| RFC 5802 · RFC 7677 <https://www.rfc-editor.org/rfc/rfc5802> | 1절의 성질 · 2.2절의 `Hi()` · 3절의 `SaltedPassword` · `StoredKey` |
+| PGDG apt 저장소의 `Packages` 목록 | 실험에 쓴 꾸러미의 판과 SHA-256 |
+
+열지 못한 것: MySQL 8.4 참조 매뉴얼(역할 · InnoDB 저장 암호화 · 암호화 연결 등 여섯 쪽 — `curl` 에 403). 요약 도구로 돌려 받지 않고 MySQL 의 내용을 글에서 뺐다.
+
+### 돌린 실험
+
+PostgreSQL 19.0(PGDG 꾸러미 `19.0-2.pgdg24.04+1` 을 내려받아 풀기만 하고 사용자 권한으로 띄운 임시 클러스터 · Docker 와 sudo 없이) · pgAudit 19.0 · pgcrypto 1.4 · OpenSSL 3.0.13 · Ubuntu 24.04 x86_64. 유닉스 소켓과 루프백으로만 접속했다. 2026-12-31.
+
+1. 권한 없는 역할이 스키마 → 테이블 → 시퀀스의 차례로 막히는 것 · identity 열은 시퀀스 권한 없이 들어감 · 앱 역할의 `TRUNCATE` · `DROP` · `ALTER` · `CREATE`(`shop` · `public`) 거절 · 임시 테이블은 됨.
+2. 기본 권한 — 설정 전에 만든 테이블 · 설정 뒤 · 슈퍼유저가 만든 테이블 · `\ddp` · `\dp`.
+3. 소유자가 자기에게 `REVOKE ALL` → `SELECT` 거절 · `(none)` · 다시 `GRANT` · `DROP`.
+4. 그룹 역할 — 상속하는 구성원과 `INHERIT FALSE` 구성원 · `SET ROLE` · 열 권한(`WHERE` 에 쓴 열의 거절) · 테이블 권한 뒤 열 단위 `REVOKE` 가 듣지 않음.
+5. 정의자 권한 함수 — 테이블 권한 없는 역할의 호출 · `PUBLIC` 에게서 `EXECUTE` 를 거둔 뒤의 거절.
+6. `REVOKE CONNECT … FROM PUBLIC` 뒤의 접속 거절 · 카탈로그 조회 다섯 · 권한이 남은 역할의 `DROP ROLE` 과 `DROP OWNED`.
+7. 행 수준 보안이 걸린 테이블 — 소유자 4행 · 앱 역할 0행 · 설정 뒤 1행.
+8. 저장된 비밀번호의 머리 글자 · 틀린 비밀번호 · 비밀번호 없는 역할(클라이언트의 에러 글은 같고 서버 로그의 `DETAIL` 이 다름).
+9. `pg_hba.conf` — `reject` 줄의 차례 둘 · `hostssl` 만 둔 뒤의 `sslmode` 다섯 경우(`disable` · `prefer` · `require` · `verify-full` 의 이름 불일치와 일치 · 다른 CA 의 `verify-ca`) · `+shop_read` 의 구성원 · 다른 데이터베이스.
+10. TCP 중계기(Python 3.12)에 적힌 바이트 — `sslmode=disable` 과 `require` 에서 낱말이 든 줄 수.
+11. 평문 열과 `pgp_sym_encrypt` 열의 값을 데이터 파일 · WAL · `pg_dump` · 서버 로그(`log_statement = 'mod'`)에서 찾기 · 틀린 키의 복호화.
+12. `log_connections` · `log_statement = 'ddl'` · pgAudit 의 세션 감사(`role, ddl`)와 객체 감사 · 앱 역할의 `SET pgaudit.log` 거절.
+
+글의 출력 블록은 원출력에서 줄을 골라 실었고, 줄 끝의 `--` 주석(그 줄을 실행한 역할)은 글에서 붙인 것이다. 9 · 10 의 클라이언트 쪽 출력은 화면에서 옮겼다(서버 쪽 줄은 서버 로그에 남아 있다). 에러 글에 든 임시 자리의 경로는 싣지 않았다.
+
+돌리지 못한 것: 디스크 · 파일시스템 암호화(관리자 권한이 필요하다) · 클라이언트 인증서 인증 · 다른 호스트 사이의 실제 중간자(루프백의 중계기로 "보이는 바이트"만 확인했다) · 가짜 서버에 `sslmode=require` 로 붙는 것(인증서를 확인하지 않고 붙는 것만 확인했다) · 14판 이하에서 올린 데이터베이스의 `public` 스키마 · MySQL 등 다른 제품.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 그 영역의 검증 브랜치가 병합된 뒤 "관련 주제·근거" 에 한 줄씩 넣으면 좋다.
+
+| 넣을 파일 | 자리 | 줄 |
+|---|---|---|
+| `cs/database/43-row-level-security/2-summary.md` | "관련 주제·근거" 의 선행 | `[61-database-roles-privileges-and-encryption](../61-database-roles-privileges-and-encryption/2-summary.md) — 역할 · 소유자 · GRANT: "소유자가 아닌 런타임 롤"을 만드는 법` |
+| `cs/database/02-keys-and-constraints/2-summary.md` | "관련 주제·근거" 의 후속 | 같은 링크 — 만든 테이블에 누가 무엇을 할 수 있나 |
+| `cs/database/26-schema-migration/2-summary.md` | "관련 주제·근거" 의 연결 | 같은 링크 — 이관을 돌리는 역할과 기본 권한 |
+| `cs/database/20-backup-and-pitr/2-summary.md` | "관련 주제·근거" 의 연결 | 같은 링크 — 덤프와 WAL 에 평문이 남는다(저장 암호화의 층) |
+| `cs/security/01-security-principles/2-summary.md` | "관련 주제·근거" 의 후속 | `[database/61](../../database/61-database-roles-privileges-and-encryption/2-summary.md) — 최소 권한을 DB 계정으로: 소유자 · 앱 · 읽기 전용` |
+| `cs/security/15-access-control-models/2-summary.md` | "관련 주제·근거" 의 연결 | 같은 링크 — DB 의 ACL 과 역할 소속 |
+| `cs/reliability/18-logs-traces-audit-roles/2-summary.md` | "관련 주제·근거" 의 연결 | `[database/61](../../database/61-database-roles-privileges-and-encryption/2-summary.md) — DB 계정의 행동을 남기는 문장 로그와 pgAudit` |
+
+학습 경로에서는 43 앞에 놓는다(경로 설정은 이 작업 밖).
+
+### 확인하지 못한 것
+
+- 다른 제품(MySQL 등)의 역할 · 암호화 · 감사는 문서를 열지 못해 쓰지 않았다. 글은 PostgreSQL 19 한정이라고 들머리에 적었다.
+- 질문 8 의 (라)에서 "열을 암호화하면 읽기 계정이 바이트만 얻는다"는 틀린 키의 복호화가 실패하는 것과 저장된 값이 바이트인 것으로 확인했고, 읽기 계정으로 그 열을 조회하는 실험은 따로 돌리지 않았다.
+- 정답 4 의 "권한 없는 열로 거를 수 있으면 조건을 바꿔 가며 값을 알아낼 수 있다"는 문서의 문장이 아니라 이 글의 풀이다(문서는 `WHERE` 에서 열을 읽으려면 `SELECT` 가 필요하다고만 적는다).
+- 정리 글의 표 "줄 수 있는 권한"은 문서의 표 5.1 · 5.2 에서 여섯 종류만 옮겼다.
+- SCRAM 의 저장값만으로 클라이언트인 척할 수 없다는 것은 RFC 5802 1절의 문장이고 실험하지 않았다.
+- `pg_stat_ssl` 의 `ssl = f` 는 루프백의 평문 연결에서만 확인했다.
