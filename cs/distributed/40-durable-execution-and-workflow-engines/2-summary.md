@@ -108,12 +108,12 @@ ship order=order-e1 key=order-e1/78b4cbe7-dd63-3c1c-b7f8-7577ef627da9 by=워커2
 
 - 워커2는 워크플로 코드를 **첫 줄부터** 다시 돌렸다(`재실행 중=true` 세 줄). 그런데 장부에는 `reserve`와 `charge`가 한 줄씩뿐이다. 재실행에서 두 호출은 액티비티를 다시 돌리지 않고 이력의 결과를 돌려받았다.
 - 죽은 `ship`은 시작-종료 타임아웃(3초로 뒀다) 뒤에 엔진이 다시 시도했고 워커2가 받았다(`시도 2`).
-- 이 실행의 이력은 사건 25개다. 걸음마다 `ActivityTaskScheduled` · `Started` · `Completed`와 워크플로 태스크의 `Scheduled` · `Started` · `Completed`가 붙는다. 20 ~ 21번은 `WorkflowTaskScheduled` 뒤의 `WorkflowTaskTimedOut`이었다. 죽은 워커1의 전용 큐로 간 태스크를 아무도 받지 않은 자국으로 읽힌다(2절의 sticky queue).
+- 이 실행의 이력은 사건 25개다. 걸음마다 `ActivityTaskScheduled` · `Started` · `Completed`와 워크플로 태스크의 `Scheduled` · `Started` · `Completed`가 붙는다. 20 ~ 21번은 `WorkflowTaskScheduled` 뒤의 `WorkflowTaskTimedOut`이었고, 이력에 적힌 시간 초과의 종류는 `SCHEDULE_TO_START`(받아 가기까지의 시한)다. 죽은 워커1의 전용 큐로 간 태스크를 아무도 받지 않은 자국으로 읽힌다(2절의 sticky queue).
 - 워크플로 코드에는 "죽었다 살아나면"을 다루는 줄이 없다. 23번에서 손으로 짠 `resumeInFlightSagas()`와 `step` 칸이 하던 일을 재실행이 한다.
 
 ### 4. 액티비티는 한 번 넘게 돌 수 있다 — 이력에 남기 전의 틈
 
-"끝난 걸음은 다시 돌지 않는다"는 **이력에 끝났다고 적힌** 걸음의 이야기다. 액티비티는 돌아오거나 오류를 낼 때까지 이력에 남지 않는다(Temporal 문서 "Activity Definition" — Idempotency).
+"끝난 걸음은 다시 돌지 않는다"는 **이력에 끝났다고 적힌** 걸음의 이야기다. 액티비티의 결과는 액티비티가 돌아오거나 오류를 낼 때까지 이력에 남지 않는다(Temporal 문서 "Activity Definition" — Idempotency).
 
 (실험, 3절과 같은 환경, 2026-12-31. 워크플로 코드의 출력과 이력의 나머지 줄은 뺐다)
 
@@ -143,16 +143,17 @@ ship order=order-e3 key=order-e3/b9ed81ab-daa0-3836-b794-a91ad6f3804b by=워커2
 
 - A-2에서 결제가 **두 번** 장부에 올랐다. 워커1은 효과를 냈지만 "끝났다"를 엔진에 알리지 못했다. 엔진이 보기에는 끝나지 않은 액티비티이므로 다시 시도했다. Temporal 문서가 드는 경우 그대로다. 액티비티가 성공했는데 워커가 알리기 직전에 죽으면 이력에 완료가 없으므로 다시 시도되고, 멱등하지 않으면 결제가 두 번 된다.
 - 그런데 이력에는 `Charge`가 한 번뿐이다. 시도가 거듭되는 동안 이력에 있는 것은 `ActivityTaskScheduled` 하나이고, `Started`는 마지막 사건과 함께 적힌다(Temporal 문서 "Events and Event History"). 이력만 보고 "한 번 돌았다"고 읽으면 틀린다. `attempt=2`가 단서다.
-- 두 시도의 키가 같다(`…/eafcf1f3-…`). 실행과 액티비티 ID로 만든 키는 재시도 사이에 같고 실행 사이에 다르므로 멱등 키로 쓸 수 있다. 같은 문서는 Run ID와 Activity ID의 조합을 든다. 실험은 보기 쉽게 워크플로 ID와 액티비티 ID를 이었다. A-3은 그 키가 장부에 있으면 효과를 건너뛰게 했다.
+- 두 시도의 키가 같다(`…/eafcf1f3-…`). 실행과 액티비티 ID로 만든 키는 재시도 사이에 같고 실행 사이에 다르므로 멱등 키로 쓸 수 있다. 같은 문서는 Run ID(실행마다 다른 ID)와 Activity ID의 조합을 든다. 실험은 보기 쉽게 워크플로 ID와 액티비티 ID를 이었다. Java SDK 1.42.0은 액티비티 ID를 Run ID에서 끌어내므로 이래도 실행 사이에 겹치지 않지만, Go SDK의 기본 액티비티 ID는 실행 안의 차례 번호다. 그런 SDK에서 워크플로 ID를 쓰면 continue-as-new로 이어진 실행들(워크플로 ID가 같다, 8절)의 키가 겹쳐 해야 할 결제를 건너뛸 수 있다. 문서대로 Run ID를 쓴다. A-3은 그 키가 장부에 있으면 효과를 건너뛰게 했다.
 - 키로 중복을 가르는 일은 액티비티가 부르는 **상대 서비스**가 해야 한다(같은 문서). 실험의 "장부에서 찾아보고 쓴다"는 한 프로세스씩만 돌아서 통한 단순화다. 동시에 두 시도가 돌 수 있는 곳에서는 조회와 쓰기를 원자적으로 해야 한다([reliability/13](../../reliability/13-idempotency/2-summary.md)).
-- 엔진의 기본 재시도는 끝이 없다. Temporal의 기본 정책은 첫 간격 1초, 배수 2.0, 최대 간격은 첫 간격의 100배, 최대 시도 횟수 무한이다(Temporal 문서 "Retry Policies").
-- 정리하면, 워크플로 코드의 진행은 이력 덕에 "한 번 한 것처럼" 보이고, 액티비티의 효과는 at-least-once다. Azure 문서도 같은 말을 한다. 바깥의 변경은 성공했는데 완료 기록이 실패하면 그 작업은 다시 실행된다.
+- Temporal의 기본 재시도는 끝이 없다. 기본 정책은 첫 간격 1초, 배수 2.0, 최대 간격은 첫 간격의 100배, 최대 시도 횟수 무한이다(Temporal 문서 "Retry Policies"). 엔진마다 다르다. Burckhardt 외 2021의 Durable Functions는 액티비티 코드가 던진 예외를 저절로 다시 시도하지 않고 오케스트레이션에 다시 던진다(3.1절).
+- 정리하면, 워크플로 코드의 진행은 이력 덕에 "한 번 한 것처럼" 보이고, 액티비티의 효과는 at-least-once다. Azure 문서도 같은 말을 한다. 바깥의 변경은 성공했는데 완료 기록이 실패하면 그 작업은 다시 실행된다. 최대 시도 횟수를 1로 두면 다시 돌지는 않지만(Temporal 문서 "Retry Policies"), 효과가 났는지 모르는 채 실패를 받게 된다.
 
 ### 5. 결정적 재실행의 제약 — 워크플로 코드가 해서는 안 되는 것
 
 재실행이 맞아떨어지려면 워크플로 코드는 **같은 입력에 같은 명령을 같은 차례로** 내야 한다(Temporal 문서 "Workflow Definition"). 이것이 이 방식이 치르는 값이다.
 
 - 맞춰 보는 것은 명령의 종류와 정체다. 액티비티는 타입(이름)과 ID로 맞추고, 인자 · 결과 · 타임아웃 · 재시도 정책은 견주지 않는다(같은 문서 "Changing Activity arguments and options"). 그래서 액티비티에 넘기는 값을 바꾸는 것은 돌던 실행을 깨지 않는다. 타이머의 길이를 바꾸는 것도 그렇다(0으로나 0에서 바꾸는 것은 SDK에 따라 예외다). 걸음을 더하거나 빼거나 차례를 바꾸는 것이 깬다.
+- 무엇까지 견주는지는 엔진마다 다르다. 위는 Temporal의 기준이다. Azure Durable Functions의 문서는 액티비티의 이름 · 입력 형 · 출력 형을 바꾸는 것도 깨는 변경으로 든다(Microsoft Learn "Versioning in Durable Functions").
 - 어긋나는 까닭은 둘이다(같은 문서).
   - 돌고 있는 실행이 쓰는 워크플로 코드를 고쳤다.
   - 코드 안에 본래 비결정인 갈래가 있다. 시계나 난수로 갈리는 `if`가 대표다.
@@ -228,11 +229,11 @@ reserve order=order-d1 key=order-d1/52affcaa-8e60-3f39-91e4-d5d204b41f20 by=워�
 재실행 coin-good × 200번 (사건 17개): 통과 200, 실패 0, …
 ```
 
-- **실행은 실패하지 않고 멈췄다**(B-2). 타이머가 울리자 새 워커가 이력을 재실행했고, 첫 명령이 `CheckFraud` 예약인데 이력의 5번은 `Reserve` 예약이었다. 워크플로 태스크가 실패했고 실행은 `Running`으로 남았다. 결제도 배송도 일어나지 않았다. 워커의 로그에는 같은 태스크의 2번째 · 3번째 시도가 찍혔다. 워크플로 태스크의 실패는 엔진이 백오프를 두고 다시 시도하고, 실행은 고칠 때까지 열려 있다(Temporal 문서 "Tasks").
+- **실행은 실패하지 않고 멈췄다**(B-2). 타이머가 울리자 새 워커가 이력을 재실행했고, 첫 명령이 `CheckFraud` 예약인데 이력의 5번은 `Reserve` 예약이었다. 워크플로 태스크가 실패했고 실행은 `Running`으로 남았다. 결제도 배송도 일어나지 않았다. 워커의 로그에는 같은 태스크의 2번째 · 3번째 시도가 찍혔다. 워크플로 태스크의 실패는 엔진이 백오프를 두고 다시 시도하고, 실행은 태스크가 성공하거나 사람이 종료하거나 실행 타임아웃(기본은 없음)에 닿을 때까지 열려 있다(Temporal 문서 "Tasks" · "Retry Policies").
 - **멈춘 실행은 잃은 것이 아니다**(B-3). 판 표시를 넣은 정의로 워커를 바꾸자 같은 실행이 이어져 끝났다. `getVersion`은 재실행 중인 이력에 표시가 없으면 기본 판을 돌려줘 옛 길로 가고, 새 실행에서는 이력에 `MarkerRecorded`를 남기고 새 길로 간다.
 - **배포 전에 알 수 있다**(B-4). 운영에서 받아 둔 이력을 새 코드에 먹여 보는 재실행 테스트는 서버도 워커도 없이 같은 오류를 냈다.
 - **어긋남은 이력에 이미 적힌 자리에서만 난다**(B-4). 타이머의 길이만 바꾼 정의는 두 이력 모두 통과했다. 타이머 뒤의 `ship`을 지운 정의는 타이머를 기다리던 이력은 통과하고, `ship`을 이미 예약한 끝난 이력에서는 실패했다. 같은 변경이 어떤 실행은 깨고 어떤 실행은 그냥 지나간다.
-- **본래 비결정인 코드는 가끔만 걸린다**(B-5). 워크플로 코드에서 `ThreadLocalRandom`으로 갈래를 고른 정의는 실제 실행에서 문제없이 끝났다. 그 이력을 200번 재실행하자 96번이 어긋났다(다시 돌린 200번에서는 92번). 엔진이 준 난수(`Workflow.newRandom()`)로 바꾼 정의는 200번 모두 맞았다. 캐시 덕에 재실행 없이 끝나는 실행이 많으므로 이런 결함은 워커가 재시작한 날에야 드러난다.
+- **본래 비결정인 코드는 가끔만 걸린다**(B-5). 워크플로 코드에서 `ThreadLocalRandom`으로 갈래를 고른 정의는 실제 실행에서 문제없이 끝났다. 그 이력을 200번 재실행하자 96번이 어긋났다(다시 돌린 200번씩에서는 92번과 106번). 엔진이 준 난수(`Workflow.newRandom()`)로 바꾼 정의는 200번 모두 맞았다. 캐시 덕에 재실행 없이 끝나는 실행이 많으므로 이런 결함은 워커가 재시작하거나 실행이 캐시에서 밀려난 뒤에야 드러난다.
 
 ### 7. 판을 다루는 법 — 패치, 워커 고정, 새 실행으로 넘기기
 
@@ -246,7 +247,7 @@ reserve order=order-d1 key=order-d1/52affcaa-8e60-3f39-91e4-d5d204b41f20 by=워�
 
 - Temporal 문서는 워커 버전 고정을 권한다. 워크플로 타입마다 한 빌드에서 끝나게 하는 *Pinned*와 새 빌드로 옮겨 가는 *Auto-Upgrade*를 고르고, 뒤의 것은 패치로 재실행 안전을 직접 지켜야 한다(Temporal 문서 "Worker Versioning").
 - Azure Durable Functions도 같은 문제를 비슷한 길로 푼다. 문서는 오케스트레이션 버전 관리, 나란히 배포(side-by-side), 돌던 인스턴스를 모두 멈추기 셋을 견준다(Microsoft Learn "Versioning in Durable Functions").
-- 오래 도는 워크플로는 배포 주기에 맞춰 주기적으로 continue-as-new를 하면 살아 있는 판의 수가 줄어든다(Temporal 문서 "Continue-As-New").
+- 오래 도는 워크플로는 배포 주기에 맞춰 주기적으로 continue-as-new를 하면 살아 있는 판의 수가 줄어든다(Temporal 문서 "Continue-As-New"). 다만 Pinned로 고정한 워크플로는 기본으로 continue-as-new 사슬에서도 판을 물려받으므로, 새 실행도 옛 빌드에서 돈다(Temporal 문서 "Worker Versioning").
 
 ### 8. 이력은 끝없이 자랄 수 없다 — 한도와 continue-as-new
 
@@ -289,8 +290,8 @@ loop-9000c-r1: 사건 6005개
 | DBOS | 일반 언어의 코드(라이브러리) | 애플리케이션의 PostgreSQL | 필요 |
 | AWS Step Functions | JSON 상태 기계(Amazon States Language) | 서비스의 실행 이력 | 해당 없음(코드를 재실행하지 않는다) |
 
-- 선언형은 흐름이 데이터라서 재실행할 코드가 없다. 결정성 제약이 없는 대신 흐름을 일반 언어로 쓰지 못한다. Step Functions의 Standard 워크플로는 1년까지 돌고, 재시도를 따로 적지 않는 한 태스크와 상태를 한 번 넘게 돌리지 않는 exactly-once 모델이다. Express는 5분까지이고 at-least-once 모델이다. 문서는 멱등하지 않은 일(결제 등)의 조율에는 앞의 것이, 멱등한 일에는 뒤의 것이 맞다고 적는다(AWS 문서 "Choosing workflow type in Step Functions").
-- AWS 문서는 Lambda durable functions가 재실행 기반의 실행 모델이라 걸음의 이름이나 동작을 재실행을 깨는 쪽으로 바꾸면, 돌던 실행이 이어 가지 못하거나 틀린 결과를 낼 수 있다고 적는다("Best practices for Lambda durable functions"). Restate도 함수가 죽으면 저널을 재실행해 끝난 걸음을 건너뛴다고 적는다(Restate 문서 "Key concepts").
+- 선언형은 흐름이 데이터라서 재실행할 코드가 없다. 결정성 제약이 없는 대신 흐름을 일반 언어로 쓰지 못한다. Step Functions의 Standard 워크플로는 1년까지 돌고, 재시도를 따로 적지 않는 한 태스크와 상태를 한 번 넘게 돌리지 않는 exactly-once 모델이다. Express는 5분까지이고 at-least-once 모델이다. 같은 문서의 표는 Express를 다시 갈라 비동기는 at-least-once, 결과를 기다리는 동기는 at-most-once로 적는다. 문서는 멱등하지 않은 일(결제 등)의 조율에는 앞의 것이, 멱등한 일에는 뒤의 것이 맞다고 적는다(AWS 문서 "Choosing workflow type in Step Functions").
+- AWS 문서는 Lambda durable functions가 재실행 기반의 실행 모델이라 걸음의 이름이나 동작을 재실행을 깨는 쪽으로 바꾸면, 돌던 실행이 이어 가지 못하거나 틀린 결과를 낼 수 있다고 적는다("Best practices for Lambda durable functions"). 걸음 밖의 코드가 결정적이어야 한다는 요구는 SDK 안내서에 있다("Determinism during replay"). Restate도 함수가 죽으면 저널을 재실행해 끝난 걸음을 건너뛴다고 적는다(Restate 문서 "Key concepts").
 - 표의 "필요"는 문서가 그렇게 요구한다는 뜻이다. 엔진마다 어긋남을 알아채는 정도와 오류의 꼴은 다르다. 이 글에서 돌려 본 것은 Temporal뿐이다.
 - 워크플로 엔진이라는 이름을 함께 쓰는 데이터 파이프라인의 DAG 스케줄러는 다른 물음을 푼다. 그쪽은 "어느 데이터 구간을 언제 돌리나"가 중심이고, 이쪽은 "실행 하나가 죽어도 이력으로 이어 가나"가 중심이다.
 
@@ -331,7 +332,7 @@ loop-9000c-r1: 사건 6005개
             String key = info.getWorkflowId() + "/" + info.getActivityId();
 ```
 
-- 이 키를 상대 서비스의 멱등 키로 넘긴다. 같은 액티비티의 재시도는 같은 키를 쓴다.
+- 이 키를 상대 서비스의 멱등 키로 넘긴다. 같은 액티비티의 재시도는 같은 키를 쓴다. 실무에서는 워크플로 ID 자리에 Run ID를 넣는다(까닭은 동작·원리 4절).
 - 재시도 정책에 끝을 둔다. 최대 시도 횟수나 전체 시한을 넘긴 실패는 워크플로 코드에 액티비티 실패로 올라오고, 거기서 보상으로 넘어간다(Temporal 문서 "What is Durable Execution?").
 
 ### 4. 코드를 바꾸기 전에 — 재실행 테스트
@@ -378,11 +379,11 @@ temporal workflow show --workflow-id order-d1      # 이력의 사건을 차례�
 - **원인**: 액티비티가 효과를 낸 뒤 완료를 알리기 전에 죽었다. 엔진은 완료를 모르므로 다시 시도했고, 액티비티가 멱등하지 않았다.
 - **대처**: 실행 ID와 액티비티 ID로 만든 멱등 키를 상대 서비스에 넘긴다(적용 3). 느린 상대를 부르는 액티비티의 타임아웃이 짧으면 "아직 도는 중인데 다시 시도"가 생기므로 타임아웃을 상대의 응답 시간에 맞춘다([reliability/05](../../reliability/05-timeouts-and-deadline-propagation/2-summary.md)).
 
-### 3. 몇 달 돌던 워크플로가 갑자기 종료됐다
+### 3. 오래 돌던 워크플로가 갑자기 종료됐다
 
-- **현상**: 기기마다 워크플로 하나를 두고 5분마다 상태를 확인하는 루프를 돌렸다. 한 달쯤 지나자 오래된 기기부터 차례로 `Terminated`가 된다.
+- **현상**: 기기마다 워크플로 하나를 두고 5분마다 상태를 확인하는 루프를 돌렸다. 보름 남짓 지나자 오래된 기기부터 차례로 `Terminated`가 된다.
 - **보이는 형태**: 기다리던 클라이언트에는 `Workflow history count exceeds limit.`이 돌아오고, 이력의 마지막 사건이 `WorkflowExecutionTerminated`다(실험 C-2). 서버 로그에는 그보다 한참 전부터 `history count exceeds warn limit.`이 찍혀 있었다.
-- **원인**: 한 실행의 이력에는 한도가 있다(8절 — 사건 51,200개). 끝나지 않는 루프가 한 실행 안에서 걸음을 쌓았다. 5분마다 액티비티 하나면 액티비티 쪽 사건만 세도 하루 288 × 6 = 1,728개이고, 30일이면 51,840개다.
+- **원인**: 한 실행의 이력에는 한도가 있다(8절 — 사건 51,200개). 끝나지 않는 루프가 한 실행 안에서 걸음을 쌓았다. 한 바퀴에 액티비티 하나와 타이머 하나면 액티비티 쪽 사건 여섯(8절)과 타이머 쪽 사건 다섯(시작 · 울림과 워크플로 태스크의 셋)이 붙는다. 5분마다 한 바퀴면 하루 288 × 11 = 3,168개이고, 16일쯤에 51,200개를 넘는다.
 - **대처**: 루프의 정해진 자리에서 continue-as-new로 넘긴다. 엔진이 "넘길 때가 됐다"고 알려 주는 값을 본다(Temporal 문서 "Continue-As-New"). 걸음이 많은 부분은 자식 워크플로로 나눈다. 이력의 길이를 지표로 걸어 경고 선에서 알람을 받는다.
 
 ### 4. 가끔만 나는 비결정 오류
@@ -396,7 +397,7 @@ temporal workflow show --workflow-id order-d1      # 이력의 사건을 차례�
 
 - **현상**: 잘못된 입력을 받은 액티비티가 며칠째 다시 시도되고 있다. 상대 서비스에는 같은 실패 요청이 쌓인다.
 - **보이는 형태**: 실행은 `Running`, 대기 중인 액티비티의 시도 횟수가 수천이다. 워크플로 코드에는 오류가 올라오지 않아 보상도 돌지 않는다.
-- **원인**: 기본 재시도 정책의 최대 시도 횟수가 무한이다(4절). 다시 해도 낫지 않는 실패를 일시적인 실패처럼 다뤘다. Temporal 문서는 실패를 셋으로 가른다. 다시 하면 낫는 것, 무엇인가 바뀌어야 낫는 것, 실패가 아니라 업무의 부정적 결과인 것이다("What is Durable Execution?").
+- **원인**: Temporal의 기본 재시도 정책은 최대 시도 횟수가 무한이다(4절). 다시 해도 낫지 않는 실패를 일시적인 실패처럼 다뤘다. Temporal 문서는 실패를 셋으로 가른다. 다시 하면 낫는 것, 무엇인가 바뀌어야 낫는 것, 실패가 아니라 업무의 부정적 결과인 것이다("What is Durable Execution?").
 - **대처**: 다시 해도 소용없는 오류는 재시도하지 않는 오류로 던진다. 최대 시도 횟수나 전체 시한을 둔다. 간격을 벌려 이미 힘든 상대에 부하를 더하지 않는다([reliability/06](../../reliability/06-retry-backoff-jitter/2-summary.md)).
 
 ## 핵심 문장
@@ -420,16 +421,17 @@ temporal workflow show --workflow-id order-d1      # 이력의 사건을 차례�
   - [reliability/31-batch-job-restart-and-checkpoint](../../reliability/31-batch-job-restart-and-checkpoint/2-summary.md) — 배치의 체크포인트와 재시작
   - [39-verifying-distributed-systems](../39-verifying-distributed-systems/2-summary.md) — 결정적 시뮬레이션(같은 입력에 같은 실행) · [testing/10-testing-time-and-concurrency](../../testing/10-testing-time-and-concurrency/2-summary.md)
 - 논문
-  - Burckhardt, Gillum, Justo, Kallas, McMahon, Meiklejohn, "Durable Functions: Semantics for Stateful Serverless", Proc. ACM Program. Lang. 5(OOPSLA), Article 133, 2021 — 1절 C1 · 2.3절(워크플로를 짜는 네 길) · 3.5절(바른 쓰기) · 6절(재실행 모델과 증명) <https://www.microsoft.com/en-us/research/uploads/prod/2021/10/DF-Semantics-Final.pdf>
+  - Burckhardt, Gillum, Justo, Kallas, McMahon, Meiklejohn, "Durable Functions: Semantics for Stateful Serverless", Proc. ACM Program. Lang. 5(OOPSLA), Article 133, 2021 — 1절 C1 · 2.3절(워크플로를 짜는 네 길) · 3.1절(액티비티의 재시도) · 3.5절(바른 쓰기) · 6절(재실행 모델과 증명) <https://www.microsoft.com/en-us/research/uploads/prod/2021/10/DF-Semantics-Final.pdf>
 - 공식 문서(2026-12-31에 받아 확인)
   - Temporal 문서(temporalio/documentation main 가지, 2026-12-30 커밋 2e888d2) — "What is Durable Execution?" · "Workflow Definition"(Deterministic constraints · Versioning) · "Tasks" · "Events and Event History" · "Workflow Execution limits" · "Sticky Execution" · "Timers and Start Delays" · "Activity Definition"(Idempotency) · "Retry Policies" · "Continue-As-New" · "Worker Versioning" · Java "Workflow logic requirements" · Java "Versioning" <https://docs.temporal.io/durable-execution> · <https://docs.temporal.io/workflow-definition>
-  - Microsoft Learn "Durable Orchestrations Overview" · "Durable orchestrator code constraints"(2026-10-12 판) · "Versioning in Durable Functions" <https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-orchestrations> · <https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-code-constraints>
+  - Microsoft Learn "Durable Orchestrations Overview" · "Durable orchestrator code constraints"(2026-10-12 판) · "Versioning in Durable Functions" <https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-orchestrations> · <https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-code-constraints> · <https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-versioning>
   - AWS Lambda 개발자 안내서 "Lambda durable functions" <https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html>
-  - AWS Step Functions 개발자 안내서 "Choosing workflow type in Step Functions" · "Step Functions service quotas" <https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html>
-  - AWS Lambda 개발자 안내서 "Best practices for Lambda durable functions" <https://docs.aws.amazon.com/lambda/latest/dg/durable-best-practices.html>
+  - AWS Step Functions 개발자 안내서 "Choosing workflow type in Step Functions" · "Step Functions service quotas" <https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html> · <https://docs.aws.amazon.com/step-functions/latest/dg/service-quotas.html>
+  - AWS Lambda 개발자 안내서 "Best practices for Lambda durable functions" <https://docs.aws.amazon.com/lambda/latest/dg/durable-best-practices.html> · AWS Durable Execution SDK 개발자 안내서 "Determinism during replay" <https://docs.aws.amazon.com/durable-execution/patterns/best-practices/determinism/>
   - DBOS 문서 "DBOS Architecture" · Java 워크플로 안내의 Determinism 절 <https://docs.dbos.dev/architecture> · <https://docs.dbos.dev/java/tutorials/workflow-tutorial>
   - Restate 문서 "Key concepts"(Durable Execution) <https://docs.restate.dev/foundations/key-concepts>
   - 판: Temporal CLI v1.11.0(2026-12-17 게시, Server 1.33.0 포함) · Temporal Java SDK 1.42.0(2026-12-08 게시) — GitHub 릴리스 API로 확인 <https://github.com/temporalio/cli/releases/tag/v1.11.0>
+  - 액티비티 ID를 만드는 법: temporalio/sdk-java v1.42.0 `WorkflowStateMachines.java`의 `randomUUID()`(Run ID와 차례 번호에서) · temporalio/sdk-go `internal/internal_event_handlers.go`(차례 번호) <https://github.com/temporalio/sdk-java/blob/v1.42.0/temporal-sdk/src/main/java/io/temporal/internal/statemachines/WorkflowStateMachines.java> · <https://github.com/temporalio/sdk-go/blob/main/internal/internal_event_handlers.go>
 - 실험 목록
   - `Durable.java` 한 파일 + 셸 스크립트 셋(Temporal CLI 1.11.0의 개발 서버 · Java SDK 1.42.0 · Java 21.0.5 Temurin · Linux 7.0, 2026-12-31)
   - [A] 액티비티 도중 워커를 `Runtime.halt`로 죽임: 효과 전(A-1) · 효과 뒤 완료 보고 전(A-2) · 멱등 키(A-3). 두 번 돌려 장부와 이력의 꼴이 같았다(본문은 둘째 실행)
