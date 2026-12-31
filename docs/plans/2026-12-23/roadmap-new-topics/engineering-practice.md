@@ -69,3 +69,66 @@
 ### 출처 대조
 
 정리 글의 사실 문장 약 70개(낱말 넷의 정의 · 인용 7개 · SRE 12장의 각 대목 · git-bisect 문서의 `skip` · `run` 종료 코드 · `--first-parent` · `old`/`new` · `replay` · 저장소 밖 스크립트 · Couder 글의 시험 지점 계산과 저자 · 날짜 · 논문의 1-minimal 정의 · 명제 12 · 13 · 896줄 · 57번 · Stack Overflow 의 세 조건 · Missing Semester 의 도구 구분 · rr 의 제약)를 원문을 새로 받아 대조했고, 실험 A · B(후보 11개 · 종료 코드 2 · 1 로 답하면 `c131`) · D ~ F(12 · 92 · 10번, 한 줄씩 256번) · 회귀 테스트(1 실패 → 2 통과)는 따로 만든 저장소와 스크립트로 다시 돌려 같은 값을 얻었다. 실험 C 는 두 묶음을 다시 돌려 커밋마다 1번일 때 정답 3 · 6회, 10번일 때 20 · 20회였고 앞쪽 커밋을 짚은 일은 없었다 — 무작위라 글의 범위(4 ~ 7회)와 한 번 어긋났으나 관찰의 뜻은 같다. 고친 것 둘: "Problem Report"를 『The Debugging Book』 쪽으로 읽힐 수 있게 "같은 장"이라 적은 것을 "SRE 12장"으로, 시험 지점 계산의 식을 Couder 글대로(조상 수에 1 을 더한 값 a 의 min(a, N − a)) 바로잡았다. 질문 · 정답 · 단계 학습(절 이름 일치 · 힌트)과 기존 글(19 의 종료 코드 규칙 · software-design/13 · testing/09 · 20)과의 어긋남은 찾지 못했다. 남은 약한 곳: 실험 C 의 횟수는 돌릴 때마다 달라진다. rr · strace · 디버거는 돌리지 않고 문서의 설명만 옮겼다.
+
+## 22-infrastructure-as-code-and-gitops — 코드형 인프라와 GitOps
+
+### 범위
+
+- 명령과 선언: 절차(셸 스크립트) · 자원마다의 원하는 값(Ansible 의 Resource Model) · 전체의 원하는 상태(OpenTofu · Terraform).
+- 설정 · 상태 · 실제 셋의 견줌: 상태가 있는 까닭 셋(대응 · 메타데이터 · 성능), 일대일 묶음, 어느 쪽이 다르면 어떤 계획이 나오나.
+- plan → apply: 추측 계획과 저장한 계획, 낡은 계획의 거절, `-refresh-only` · `-refresh=false` · `-target` · `-detailed-exitcode`, 지운 뒤 만들기(replace)와 `prevent_destroy` · `create_before_destroy`.
+- 상태 파일을 여럿이 쓰기: 원격 상태 · 잠금 · `force-unlock` · 상태와 계획 파일의 비밀값.
+- GitOps: Weaveworks 2017 의 다섯 줄, OpenGitOps 원칙 넷과 용어집, 밀어 넣기와 끌어다 맞추기, Argo CD(자동 동기화 · `prune` · `selfHeal` · 확인 주기) · Flux(`interval` · `prune` · `suspend`)의 기본 동작.
+- 적용: 있는 것을 `import` 로 들여오기, PR 에서 plan · 병합 뒤 apply, 정해진 시각의 plan 으로 드리프트 찾기, 쿠버네티스 없는 서버에서의 작은 끌어오기(Docker Compose), 손으로 고친 뒤의 뒤처리.
+- 장애 여섯: 손으로 고친 값이 사라짐 · 상태를 잃음 · 읽지 않은 replace · 검토한 계획과 다른 적용 · 남은 잠금 · "전부 없어졌다"로 읽고 지움.
+- 파일: 정리 글(450줄) · 질문 10 · 정답 10 · 단계 학습(절 8 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 08(컨테이너 이미지) 뒤, 09 앞. 폴더 번호는 22 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 17절 표의 21 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 명령형 · 선언형 · 원하는 상태 · 조정 루프 · 레벨 방식의 정의와 실험은 `reliability/54` 에 있다 — 다시 정의하지 않고 가리켰다. "한 필드에 주인은 하나"(자동 확장기와 선언 파일이 `replicas` 를 번갈아 씀)도 54 의 적용 3절 · 장애 2 를 가리키고, 이 글은 `ignore_changes` · `ignoreDifferences` 한 줄만 썼다.
+- 환경 사이 설정 드리프트의 정의와 견주는 스크립트는 `software-design/48`, DR 리전의 드리프트는 `reliability/46`, 설정 변경을 단계로 나눠 반영하고 되돌리기는 `reliability/56` — 가리켰다.
+- 수동 배포 누락과 산출물 해시로 확인하기는 `engineering-practice/06` · `19` 에 있다(이 글은 쓰지 않았다). 멱등은 `reliability/13`, 시크릿 관리는 `security/09`, 낙관적 잠금은 `database/52`, 분산 잠금은 `distributed/12`, 타이머는 `os/45` — 한 줄로 가리켰다.
+- Terraform 의 라이선스 변경과 OpenTofu 의 출범은 `engineering-practice/13` 의 연표에 있다 — 가리켰다.
+- 낱말 검색(GitOps · Terraform · OpenTofu · 코드형 인프라 · Ansible · Argo CD · Flux · 드리프트 · 선언적): `cs/` 에서 걸린 글은 위의 것들과 다른 뜻의 것(Flux 아키텍처 — `software-design/42` · `web-platform/21`, 시계 드리프트 — `distributed`)이었다. `languages/` · `playground/` 에는 이 범위의 글이 없었다(`playground/python` 의 SSH 원격 실행 글에 Ansible 이 낱말로만 나온다).
+
+### 연 출처(원문을 받아 확인한 것 — 모두 2026-12-31)
+
+- Martin Fowler, "InfrastructureAsCode"(2016-03-01) — 정의 · 실천 여섯 · 이점. "SnowflakeServer"(2012-07-10) — 다시 만들기 · 바꾸기 어려움. <https://martinfowler.com/bliki/InfrastructureAsCode.html>
+- OpenTofu 문서(저장소 `opentofu/opentofu` 태그 v1.13.14 의 `website/docs`) — `intro/index` · `language/state/index` · `purpose` · `remote` · `locking` · `sensitive-data` · `cli/state/recover` · `cli/commands/plan` · `apply` · `refresh` · `state/rm` · `language/resources/behavior` · `language/import/index` · `language/settings/backends/local`. 릴리스 날짜는 GitHub 릴리스에서(v1.13.14 — 2026-12-28).
+- Terraform 문서(저장소 `hashicorp/web-unified-docs` 의 `content/terraform/v1.14.x` · `v1.17.x`) — "Purpose of Terraform State"를 OpenTofu 것과 줄 단위로 견줬다(도구 이름과 몇 문장만 다름). `cli/commands/plan`(v1.14)은 추측 계획 · `-refresh-only` · `-detailed-exitcode` 가 있는 것만 봤다.
+- `hashicorp/terraform-provider-local` v2.9.1 — `docs/resources/file.md` 와 `internal/provider/resource_local_file.go` 의 `Read`(파일이 없거나 내용의 SHA-1 이 상태의 ID 와 다르면 상태에서 뺀다).
+- Ansible 문서(저장소 `ansible/ansible-documentation` 의 `devel`) — 용어집 "Idempotency" · "Resource Model". check mode 문서도 받았으나 글에 쓰지 않았다.
+- OpenGitOps `PRINCIPLES.md` · `GLOSSARY.md` · `README.md`(태그 v1.0.0 — 릴리스 2021-10-08). <https://github.com/open-gitops/documents>
+- Weaveworks, "GitOps - Operations by Pull Request"(2017-08-07) — 원래 주소가 닫혀 웹 아카이브의 2018년 사본으로 읽었다.
+- Argo CD 문서(저장소 `argoproj/argo-cd` 태그 v3.6.7 의 `docs`) — `user-guide/auto_sync` · `core_concepts` · `operator-manual/architecture` · `user-guide/diffing` · `faq`(확인 주기).
+- Flux 문서 — `fluxcd/website` 의 `content/en/flux/concepts.md` 와 `fluxcd/kustomize-controller` 의 `docs/spec/v1/kustomizations.md`. 둘 다 받은 날의 `main` 이다(태그로 고정하지 않았다).
+- Docker Compose 문서(저장소 `docker/compose` 의 `main` — `docs/reference/compose_up.md`).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다(OpenTofu 1.13.14 · hashicorp/local 2.9.1 · Linux) — 파일 둘을 관리하는 설정으로 A: 빈 상태에서 만들기와 "No changes"(종료 코드 0) · B: 실제 파일을 손으로 고침(종료 코드 2 · `-refresh-only` · 적용 뒤 설정의 값으로 돌아감) · C: 상태 파일을 치움("2 to add")과 되찾음 · D: 블록을 지움("1 to destroy") · E: 저장한 계획을 만든 뒤 다른 적용이 끼어듦("Saved plan is stale", 종료 코드 1) · F: 동시에 두 `apply`(둘째가 잠금 오류). 두 번 돌려 출력이 같았다. 실제 파일을 지운 뒤의 계획("1 to add", 종료 코드 2)도 한 번 돌려 봤다(단계 학습의 바꾼 질문에 쓴 값).
+- 돌렸다(Python 3.12.3 · git 2.43.0 · Linux) — 실제 git 저장소를 정본으로 둔 모형. 밀어 넣기 · 끌어다 맞추기(되돌리기와 지우기 꺼짐 / 되돌리기만 켬 / 둘 다 켬)를 여덟 틱 동안. 저장소와 실제가 달랐던 틱이 6 · 4 · 1 · 0. 두 번 돌려 출력이 같았다.
+- 돌리지 않았다 — Terraform · Argo CD · Flux · Ansible · Docker Compose(Docker 는 쓰지 않기로 돼 있다 · 쿠버네티스 클러스터 없음). 클라우드 자원 · 원격 백엔드 · `import` · `force-unlock` · `prevent_destroy` · `create_before_destroy` 는 문서로만 확인했다. 적용 2 · 3절의 명령 묶음은 예시다.
+- 실험의 날짜는 이 작업의 기준일(2026-12-31)로 적었다. 돌린 PC 의 시계는 그 이튿날 새벽이었다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/engineering-practice/06-ci-cd-pipelines/2-summary.md` — 적용 4절 "배포에서 사람 손을 뺀다" 끝이나 "관련 주제·근거"의 후속에 한 줄: 배포할 자리(인프라)를 코드로 적고 드리프트를 찾는 법은 `[22-infrastructure-as-code-and-gitops](../22-infrastructure-as-code-and-gitops/2-summary.md)`.
+- `cs/engineering-practice/08-container-image-optimization/2-summary.md` "관련 주제·근거"의 후속 — 읽는 자리의 다음 주제.
+- `cs/software-design/48-configuration-and-12factor/2-summary.md` — 적용 3절 "진단 — 환경 사이 드리프트" 끝이나 장애 1 의 대처에 한 줄(인프라 쪽의 드리프트와 `plan`).
+- `cs/reliability/54-container-orchestration-and-reconciliation/2-summary.md` — 장애 2 의 원인 줄("저장소의 선언을 주기적으로 적용하는 도구")이나 "관련 주제·근거"에 한 줄(GitOps 에이전트의 `selfHeal` · `prune`).
+- `cs/reliability/56-configuration-change-safety/2-summary.md` "관련 주제·근거"의 선행 — 변경을 코드로 적고 계획을 검토하기.
+- `cs/reliability/46-disaster-recovery/2-summary.md` — "드리프트를 관리한다" 줄 근처에 한 줄.
+- `cs/engineering-practice/13-build-vs-buy-and-adoption/2-summary.md` — OpenTofu 연표 줄에 한 줄(도구의 동작은 22).
+- `cs/engineering-practice/19-practice-symptom-index/2-summary.md` — "한 서버만 다른 동작" 줄의 가리킴에 22 를 더할 수 있다.
+
+### 확인하지 못한 것
+
+- 클라우드 자원에서 밖에서 바뀐 속성이 계획에 "제자리에서 고침"으로 나오는 모습은 돌려 보지 못했다. 실험의 `local_file` 은 내용이 달라지면 없어진 것으로 읽는 자원이라 "만든다"로 나왔다(글에 그렇게 적었다).
+- 저장한 계획이 낡았는지를 도구가 무엇으로 판정하는지(상태의 일련번호 등)는 문서에서 찾지 못해 글에 쓰지 않았다. 오류 문구와 동작만 실험으로 봤다.
+- Docker Compose 의 `up` 이 설정이 바뀌지 않은 컨테이너에 손으로 가한 변경까지 되돌리는지는 확인하지 못했다(정리 글의 `[?]` 한 곳).
+- Flux 문서 둘과 Compose 문서는 태그가 아니라 `main` 을 받았다. Flux 의 "5분마다"(개념 문서)와 "`interval` 은 꼭 적는 칸"(명세)은 서로 다른 문서의 말이라 글에는 "`.spec.interval` 마다"로만 적었다.
+- Weaveworks 글은 웹 아카이브 사본이다. 원래 주소는 열리지 않았다.
+- Terraform 자체는 설치하지 않았다. Terraform 의 동작은 OpenTofu 의 실험과 두 문서가 같다는 것에 기댔다.
+- roadmap.sh 와 CS2023 의 해당 대목은 다시 열지 않았다(분석 문서의 근거를 그대로 받았다).
