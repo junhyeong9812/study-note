@@ -1826,3 +1826,142 @@
 - **「어디서 틀리나」가 말한 것이 화면에서 실제로 보이는지 잰다** — 41 의 배경막은 요소가 화면을 가득 채워, 글의 그림처럼 요소 둘레에 보이지 않았다.
 - 밖에서 넣어 실행한 스크립트는 사용자 동작이 있는 것으로 쳐서 `requestFullscreen()` 을 받아 준다 — 동작 조건은 페이지에 적힌 스크립트(타이머)가 스스로 부르게 해서 잰다. Firefox 의 `getComputedStyle(요소, '::file-selector-button')` 은 버튼의 `:hover` 를 비추지 않는다 — 찍은 화면의 색으로 본다.
 - Selectors Level 3 의 지금 권고안(2018)은 결합자의 이름을 이미 Level 4 의 것(next-sibling · subsequent-sibling)으로 쓴다 — "새 판에서 이름이 바뀌었다"는 줄은 CSS 2 와 견준다.
+
+## 묶음 15 (selectors 58 · 59 · typography 18 · 32 · 33) — 기준 `28978b233`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 450 · sync 테스트 35 통과, 생성 문서 `--check` 통과.
+
+어떻게: 명세(CSSWG 편집자 초안 — Selectors 4 · Selectors 5(2026-12-22) · Text 3(2026-12-29) · Text Decoration 3 · 4(2026-08-17) · Pseudo-Elements 4 · Transitions 2 · W3C 의 CSS 2 표 장 · Selectors Level 3 의 2011년 · 2018년 권고안 · Backgrounds 3 · HTML 표준의 렌더링 절과 `details` 절 · HTML-AAM)와 MDN 호환 자료를 받아 대조했다. 받아 둔 원문은 저장소에 싣지 않았다. 잰 값은 Chrome 159 와 Firefox 162 에서 쟀다(화면 없이 띄워 계산값 · 선택자로 찾은 요소 · 글자마다의 자리 · 찍은 화면의 픽셀을 봤다 — 화면 배율 1). 밑줄의 두께와 모양은 공백 문자만 든 줄에 선을 긋고 찍은 화면에서 선이 차지한 픽셀 줄 수를 셌다. 브라우저 사이의 두께 비교는 같은 글꼴 파일(DejaVu Sans)을 페이지에 넣어 쟀다. Safari 는 재지 못했다.
+
+### selectors/58-combinator-general-sibling
+
+본 것: `2-summary.md` 245줄 · `1-question.md` 131줄 · `3-answer.md` 170줄(546줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `1-question.md`:59 | 질문정답 | 질문 5 "원본 예제의 두 규칙이 같은 `p` 에 걸릴 때 `.gen-demo h3 ~ p` 의 `color` 가 적용되는 까닭" → "원본 예제의 `.gen-demo p` 에 `color` 를 적어 넣어도 … 적용된다. 그 까닭은" — 원본 예제의 `.gen-demo p` 는 `margin` · `padding` · `border-radius` 만 정해 `color` 를 다투지 않는다. 앞의 물음대로면 바른 답은 "다른 규칙이 `color` 를 정하지 않아서"이고 정답의 제목("명시도가 더 높기 때문이다")이 틀린 답이 된다. 질문의 제목 줄 · 번호는 그대로 | 정답 코드의 네 규칙 · 잰 값(두 브라우저 — `.gen-demo p { color: red }` 를 앞에 넣든 뒤에 넣든 두 단락의 색은 `rgb(91, 33, 182)`) | 고침 |
+| `2-summary.md`:141 · `3-answer.md`:49 · 53 · 162 | 질문정답 | 정리 글 「동작 방식 (4)」 · 정답 5 · 풀이 요점이 원본 예제에 `color` 다툼이 있는 듯 적음("`color` 다툼에서 이긴다") → 원본은 다투지 않고, `color` 를 적어 넣으면 명시도로 이긴다 | 위와 같음 | 고침 |
+| `2-summary.md`:123 · `3-answer.md`:11 · 22 · 32 | 사실 | 데모와 정답 1 · 2 · 3 의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | 잰 값(두 브라우저 — 체크하면 `.panel` 이 `none` → `block`, 정답 코드에서 두 `p` 의 배경 `rgb(237, 233, 254)`, `h3 ~ p` 로 찾은 요소가 글에 적은 그대로) | 고침 |
+| `2-summary.md`:243 | 사실 | `:has()` "지원 범위 확인 필요" → 지원 판 | 호환 자료 `css/selectors/has.json`(Chrome 105 · Firefox 121 · Safari 15.4) · 잰 값(`h3:has(~ p)` 가 뒤에 `p` 형제가 있는 `h3` 을 고른다) | 고침 |
+| `2-summary.md`:244 | 사실 | 오른쪽부터 맞춰 보는 것은 "엔진 구현의 이야기이고 명세가 정한 순서가 아니다(확인 필요)" → 명세도 맞춰 보는 절차를 오른쪽에서 왼쪽으로 적는다(55 의 표와 같은 말로) | Selectors 4 「17.3 Match a Selector Against an Element」 "To match a complex selector against an element, process it compound selector at a time, in right-to-left order." | 고침 |
+| `2-summary.md`:245 | 사실 | 체크박스 트릭은 "키보드 접근성 · 스크린 리더 안내가 부족해질 수 있어 (확인 필요)" → 체크박스는 보조 기술에 체크 상태로 전해지고, 펼침 위젯에는 `<details>` 가 있고, 키보드로는 열린다 | HTML-AAM 「input (type attribute in the Checkbox state)」 "checkbox role, with the aria-checked state set to …" · HTML 표준 「The details element」 "represents a disclosure widget" · 잰 값(두 브라우저 — 체크박스에 초점을 두고 스페이스를 누르면 `.panel` 이 `block`) | 고침 |
+| `2-summary.md`:246 | 사실 | "둘 다 Selectors Level 3 에 들어 있다(확인 필요)" → `+` 는 CSS 2 에도 있고 `~` 는 없다 · 2011년 권고안의 이름은 general sibling, 지금은 subsequent-sibling | CSS 2 선택자 장(「5.7 Adjacent sibling selectors」뿐) · Selectors Level 3 2011-09-29 권고안 「8.3.2 General sibling combinator」 · 2018 권고안과 Selectors 4 「14.4 Subsequent-sibling combinator」 | 고침 |
+| 주제의 제목 · 용어 풀이 | 구조(제안) | 주제의 이름 「일반 형제 결합자」는 2011년 권고안의 말이다 — 용어 풀이에 "지금의 명세는 subsequent-sibling(뒤따르는 형제) 결합자라 부른다"를 올리는 안(57 의 제안과 짝) | 위의 이름 대목 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `~` 의 뜻(Selectors 4 "share the same parent in the document tree and the element represented by the first compound selector precedes (not necessarily immediately) the element represented by the second one") · 앞쪽 형제 · 형제의 자식 · 다른 부모의 `p` 는 고르지 않음(잰 값) · `h3 + p` 는 원본 예제에서 0개 · 체크박스가 패널 뒤에 있거나 다른 `div` 에 싸이면 열리지 않음(잰 값) · 명시도 (0,1,1) 과 (0,1,2) · 질문 1 ~ 4 · 6 ~ 8 의 답.
+
+갈래별 수: 사실 5 · 질문정답 2 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### selectors/59-combinator-column
+
+본 것: `2-summary.md` 240줄 · `1-question.md` 107줄 · `3-answer.md` 157줄(504줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:202 · 241 | 낡음 | "열 결합자는 CSS Selectors Level 4 초안에 들어 있다 (확인 필요)" → Level 4 에서 Level 5 초안으로 옮겨졌다 · 보장의 칸도 Level 5 로 | Selectors 4 편집자 초안의 변경 기록 "Deferred the grid-structural (column) selectors to Level 5." · "Moved the column combinator to Selectors 5" · Selectors 5 편집자 초안(2026-12-22) 「9. Grid-Structural Selectors」 「9.1 Column combinator (\|\|)」 | 고침 |
+| `2-summary.md`:85 · 203 | 사실 | 지원 "범위는 (확인 필요)" → 두 브라우저는 받지 않는다 | 잰 값(두 브라우저 — `CSS.supports('selector(col \|\| td)')` 가 `false`, `querySelectorAll('col \|\| td')` 는 `SyntaxError`) | 고침 |
+| `2-summary.md`:118 · 135 · `3-answer.md`:12 · 38 | 사실 | 데모 · 정답 1 의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 · 「동작 방식 (4)」와 정답 4 에 잰 값을 덧붙임 | 잰 값(두 브라우저 — 정답 코드에서 A1 · A2 자리의 화면 색 `rgb(219, 234, 254)`, B1 · B2 는 흰색, `td` 의 배경 계산값은 투명. `col.x \|\| td, .note { … }` 는 규칙 목록에 남지 않고 `.note` 의 색이 그대로) | 고침 |
+| `2-summary.md`:194 ~ 196 · 205 | 사실 | 「어디서 틀리나 6」 "위에 그려진다고 알려져 있다" · 보장의 칸 "(확인 필요)" → CSS 2 의 층 규칙과 잰 값 | CSS 2 「17.5.1 Table layers and transparency」 "The background set on an element in one of the layers will only be visible if the layers above it have a transparent background." · 「17.3」 "The background properties set the background for cells in the column, but only if both the cell and row have transparent backgrounds." · 잰 값(두 브라우저 — 열에 노랑, 그 열의 셀 하나에 초록을 주면 그 셀만 초록) | 고침 |
+| `2-summary.md`:242 | 사실 | `colspan` 셀 "(확인 필요)" → 명세의 글 | Selectors 5 「9.1」 "If a cell element belongs to more than one column, it is represented by a selector indicating membership in any of those columns." | 고침 |
+| `2-summary.md`:243 | 사실 | `<col>` 에 적용되는 속성 "정도로 제한된다 (확인 필요)" → 넷 · `border` 와 `visibility` 의 조건 | CSS 2 「17.3 Columns」 "The following properties apply to column and column-group elements: 'border' … only if 'border-collapse' is set to 'collapse' … 'background' … 'width' … 'visibility' … Other values for 'visibility' have no effect." | 고침 |
+| `2-summary.md`:244 | 사실 | `:nth-col()` · `:nth-last-col()` "(확인 필요)" → 초안의 자리 · 두 브라우저는 받지 않음 | Selectors 5 「9.2」 · 「9.3」 · 잰 값(`CSS.supports('selector(:nth-col(1))')` 가 `false`) | 고침 |
+| `2-summary.md`:245 | 사실 | 「하나가 무효면 목록 전체가 무효」에 `:is()` · `:where()` 안의 예외를 덧붙임(한 줄) | Selectors 4 「16.1」 "Note: Style rules still use the normal, unforgiving selector list behavior. `<forgiving-selector-list>` is used in :is() and :where() only." · 잰 값(두 브라우저 — `:is(col.x \|\| td, .note) { color: red }` 가 `.note` 를 빨갛게) | 고침 |
+| `2-summary.md`:103 | 이해 | "`.col-demo .highlight-col` 은 자손 결합자다" → "자손 결합자(공백)를 쓴 선택자다"(선택자와 결합자를 가름) | 글의 용어 풀이 | 고침 |
+| `2-summary.md`:158 | 이해 | "(4절)" → "(「동작 방식 (4)」)" — 「문법」 절에는 4절이 없다 | 글의 절 이름 | 고침 |
+| `2-summary.md`:192 | 구조(제안) | 「어디서 틀리나 6」의 제목에 "(확인 필요)"가 남아 있다 — 본문은 출처와 잰 값으로 풀었고 제목은 바꾸지 못하는 자리다. 제목에서 표시를 떼는 안 | 위의 층 규칙 | 제안 |
+| `2-summary.md`:85 | 사실 | Safari 가 `\|\|` 를 받는지 | 재지 못했다 · MDN 호환 자료에는 열 결합자의 항목이 없다(`css/selectors/column.json` 은 다단의 `::column` 의사 요소다) — 글에는 "Safari 는 재지 못했다"고 적었다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `col.highlight-col td` 는 0개 · `.col-demo .highlight-col` 이 고르는 것은 `COL` · `<col>` 에 `color: red` 를 줘도 셀의 글자색은 검정(잰 값) · `colspan="2"` 뒤의 `td:nth-child(2)` 는 셋째 열의 셀(잰 값) · 무효인 선택자가 든 목록은 무효(Selectors 4 「3.9」 "a selector list containing an invalid selector is invalid") · 질문 1 ~ 7 의 답.
+
+갈래별 수: 사실 7 · 질문정답 0 · 낡음 1 · 이해 2 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### typography/18-text-align-last
+
+본 것: `2-summary.md` 247줄 · `1-question.md` 102줄 · `3-answer.md` 141줄(490줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:185 ~ 186 | 사실 | 「어디서 틀리나 4」 "마지막 줄이 몇 글자뿐이면 그 몇 글자가 상자 폭 전체로 벌어져 (원본에 근거 없음 — 추론)" → 낱말 사이가 벌어지고, 띄어쓰기 없는 낱말 하나뿐이면 벌어지지 않는다 | 잰 값(두 브라우저 — 폭 `300px`, `text-align-last: justify` 에서 「끝 줄」은 띄어쓰기 자리가 `270.6px`, 「끝이다」 · `end` 는 왼쪽에 붙고 오른쪽 빈자리 `255.8px` · `271.5px`) | 고침 |
+| `3-answer.md`:54 ~ 56 | 질문정답 | 정답 6 의 본문 "짧은 마지막 줄의 글자 사이가 크게 벌어질 수 있다 (추론)" → 위와 같은 잰 값으로(제목은 그대로 — 질문은 "어떤 모양이 될 수 있나"라 띄어쓰기가 든 끝줄에서는 맞다) | 위와 같음 | 고침 |
+| `2-summary.md`:60 · 206 · 238 | 사실 | 양쪽 정렬의 풀이 "글자 사이 간격을 늘려" · 보장의 칸 "(확인 필요)" → 줄 안의 간격 · 두 브라우저는 한국어 줄에서 띄어쓰기 자리만 벌림 | CSS Text 3 「text-justify」 "auto: The UA determines the justification algorithm to follow" · "inter-word … This behavior is typical for languages that separate words using spaces, like English or Korean." · 잰 값(두 브라우저 — 같은 문단을 왼쪽 정렬과 양쪽 정렬로 띄우면 음절의 폭은 `14.7px` 그대로, 띄어쓰기는 `4.5px` → `5.1px`. `text-justify: inter-character` 면 음절이 `14.9px`) | 고침 |
+| `2-summary.md`:58 · `3-answer.md`:11 · 22 · 32 · 63 · 69 | 사실 | 데모와 정답 1 · 2 · 3 · 8 의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 · 정답 7 에 계산값 | 잰 값(두 브라우저 — 줄마다 첫 글자와 끝 글자의 자리. 데모의 끝줄은 양쪽 빈자리 `26.2px`, `justify` 만 준 문단의 끝줄은 왼쪽 `0`, `<br>` 앞 줄과 끝줄은 오른쪽 `0`, 한 줄 문단은 양쪽 `175.7px`, 물려받은 `<p>` 의 계산값 `center`) | 고침 |
+| `2-summary.md`:158 · 197 · 203 | 사실 | "애니메이션 안 됨"의 근거 "(원본 재료)" → 명세의 표기(`discrete`)와 잰 값 | CSS Text 3 「text-align-last」 "Initial: auto · Inherited: yes · Animation type: discrete" · 잰 값(두 브라우저 — `transition: all .3s` 를 건 문단에 마우스를 올리면 전환이 생기지 않고 끝줄이 곧바로 가운데) | 고침 |
+| `2-summary.md`:207 | 사실 | 지원 "(확인 필요)" → 지원 판 | 호환 자료 `css/properties/text-align-last.json`(Chrome 47 · Firefox 49 · Safari 16) | 고침 |
+| `2-summary.md`:246 | 사실 | `direction` · `dir` "(확인 필요)" → 잰 값 | 잰 값(두 브라우저 — `dir="rtl"` · `direction: rtl` 의 문단에서 `start` 는 오른쪽, `left` 는 왼쪽) | 고침 |
+| `2-summary.md`:247 | 사실 | `text-justify` "명세가 있다 (확인 필요)" → 값 넷 · 지원 판 | CSS Text 3 「text-justify」 "Value: auto \| none \| inter-word \| inter-character" · 호환 자료 `css/properties/text-justify.json`(Firefox 55 · Chrome 145 · Safari 없음) | 고침 |
+| `2-summary.md`:248 | 사실 | 세로쓰기 "(확인 필요)" → 잰 값 | 잰 값(두 브라우저 — `writing-mode: vertical-rl` 에서 `start` 는 위, `end` 는 아래) | 고침 |
+| `2-summary.md`:249 | 사실 | 접두사 "기록이 있다 (확인 필요)" → Firefox 의 판 · Internet Explorer 의 제한 | 호환 자료(Firefox `-moz-` 12 ~ 53 · 접두사 없이 49 · IE "only supports `text-align-last` when `text-align` is set to `justify`") | 고침 |
+| `2-summary.md`:250 | 사실 | 명세의 여덟째 값 `match-parent` 를 덧붙임 | CSS Text 3 "Value: auto \| start \| end \| left \| right \| center \| justify \| match-parent" · 호환 자료(Safari 16 뿐) · 잰 값(두 브라우저 — `CSS.supports('text-align-last', 'match-parent')` 가 `false`) | 고침 |
+| `2-summary.md`:251 | 사실 | 명세의 `text-align` 은 단축 속성이고 브라우저는 그렇게 하지 않는다는 것을 덧붙임 | CSS Text 3 「text-align」 "This shorthand property sets the text-align-all and text-align-last properties … Values other than justify-all or match-parent are assigned to text-align-all and reset text-align-last to auto." · 잰 값(두 브라우저 — `text-align-last: center; text-align: justify` 의 계산값이 `center`, `text-align-all` 은 받지 않음) | 고침 |
+| `2-summary.md`:252 | 사실 | `allow-discrete` 와 `@keyframes` 에서의 동작을 덧붙임 | CSS Transitions 2 "When values with a discrete animation type are transitioned, they flip at 50% progress." · 호환 자료 `transition-behavior`(Chrome 117 · Firefox 129 · Safari 17.4) · 잰 값(두 브라우저 — 1초 전환의 0.3초에는 앞 값, 0.6초에는 뒤 값. 애니메이션의 40% 와 60% 도 같다) | 고침 |
+| `2-summary.md`:36 · 142 | 구조(제안) | 「이 주제가 답하려는 질문 4」와 문법 블록은 값을 일곱으로 적는다 — 명세의 여덟째 값 `match-parent` 는 「더 들어가면」에만 적었다. 두 브라우저가 받지 않는 값이라 본문에 올릴지는 정하는 안 | 위의 문법 대목 | 제안 |
+| `2-summary.md`:60 · 250 | 사실 | Safari 의 한국어 양쪽 정렬 방식 · `match-parent` 의 동작 | Safari 는 재지 못했다 — 글에는 두 브라우저의 이름을 적어 범위를 좁혔다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 끝줄과 강제 줄바꿈 직전 줄이 대상(CSS Text 3 "how the last line of a block or a line right before a forced line break is aligned") · `auto` 는 `justify` 일 때 `start`("unless text-align-all is set to justify, in which case it is start-aligned") · 한 줄 문단은 `text-align-last` 를 따름(잰 값) · 상속(Inherited: yes) · 질문 1 ~ 5 · 7 · 8 의 답.
+
+갈래별 수: 사실 12 · 질문정답 1 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### typography/32-text-decoration-style
+
+본 것: `2-summary.md` 226줄 · `1-question.md` 117줄 · `3-answer.md` 172줄(515줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:126 · `3-answer.md`:11 · 21 · 31 · 50 | 사실 | 데모와 정답 1 · 2 · 3 의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 · 정답 5 에 잰 값 | 잰 값(두 브라우저 — 다섯 모양의 찍은 화면 · 모양만 준 단락은 `text-decoration-line: none` 에 선 없음 · 질문 2 · 3 의 계산값 `solid` · `transition: all .3s` 에 전환이 생기지 않고 곧바로 `wavy`) | 고침 |
+| `2-summary.md`:180 ~ 181 | 사실 | 보장의 칸 "CSS 명세" 둘에 명세의 이름과 글을 적음 | CSS Text Decoration 3 · 4 "Value: solid \| double \| dotted \| dashed \| wavy · Initial: solid" · 「text-decoration」 "Omitted values are set to their initial values." | 고침 |
+| `2-summary.md`:182 | 사실 | 세부 모양 "명세가 정하지 않는다 (확인 필요)" → 명세의 글과 잰 값 | CSS Text Decoration 4 "Values have the same meaning as for the border-style properties. wavy indicates a wavy line." · Backgrounds 3 "Note: There is no control over the spacing of the dots and dashes, nor over the length of the dashes." · 잰 값(18px 글자 — 점선은 Chrome 2px 점 · 2px 틈, Firefox 1px 점 · 1px 틈. 물결선의 높이는 7px 과 3px) | 고침 |
+| `2-summary.md`:183 · `3-answer.md`:45 | 사실 | `wavy` 가 오류 표시의 관례라는 줄에 명세의 글을 덧붙임(정답 4 의 "추론" 표시는 「한눈에 구별된다」는 풀이에 그대로 둠) | CSS Text Decoration 4 「spelling-error」 "It is often rendered as a red wavy underline." | 고침 |
+| `2-summary.md`:222 | 사실 | 부모의 선 "자식이 지우지는 못한다 (확인 필요)" → 잰 값 · 전해지지 않는 상자 | CSS Text Decoration 4 "text decorations are not propagated to any out-of-flow descendants, nor to the contents of atomic inline-level descendants such as inline blocks and inline tables." · 「text-decoration-style」 "affects all decorations originating from this element even if descendant boxes specify a different style." · 잰 값(두 브라우저 — 안쪽 `<span>` 에 `text-decoration: none` 이나 `solid` 를 줘도 물결선이 남고, `inline-block` 이면 선이 없다) | 고침 |
+| `2-summary.md`:223 | 사실 | 선 여럿에 모양 하나 "(확인 필요)" → 잰 값 | 잰 값(두 브라우저 — `underline overline wavy` 의 찍은 화면에 물결선 둘) | 고침 |
+| `2-summary.md`:224 ~ 225 | 사실 | 두께 · 색 · 밑줄의 거리 "(확인 필요)" → 명세의 자리와 지원 판 | CSS Text Decoration 4 「text-decoration」 "Value: `<'text-decoration-line'>` \|\| `<'text-decoration-thickness'>` \|\| `<'text-decoration-style'>` \|\| `<'text-decoration-color'>`" · 「text-underline-offset」 "which is not a sub-property of the text-decoration shorthand" · 호환 자료 `text-underline-offset`(Chrome 87 · Firefox 70 · Safari 12.1) | 고침 |
+| `2-summary.md`:226 | 낡음 | 맞춤법 선은 "페이지의 CSS 가 아니라 브라우저가 따로 그린다 (확인 필요)" → 기본은 그렇고, 지금은 `::spelling-error` 로 페이지가 바꿀 수 있다 | CSS Text Decoration 4 「spelling-error」 "Its appearance is UA-defined, and may be platform-dependent." · Pseudo-Elements 4 "The ::spelling-error pseudo-element represents a portion of text that has been flagged by the user agent as misspelled." · 호환 자료 `css/selectors/spelling-error.json`(Chrome 121 · Safari 17.4 · Firefox 없음) · 잰 값(`CSS.supports('selector(::spelling-error)')` 가 Chrome 참 · Firefox 거짓) | 고침 |
+| `2-summary.md`:227 | 사실 | 명세의 표기(`discrete`)와 `allow-discrete` 를 덧붙임 | CSS Text Decoration 4 "Animation type: discrete" · CSS Transitions 2(18 의 표와 같은 대목) · 잰 값(두 브라우저 — 1초 전환의 0.3초에는 `solid`, 0.6초에는 `wavy`) | 고침 |
+| `2-summary.md`:228 | 사실 | 기본 스타일의 점선 밑줄을 덧붙임(「문법」 표의 "약어 · 용어 풀이"의 근거) | HTML 표준 렌더링 절 "abbr[title], acronym[title] { text-decoration: dotted underline; }" | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 상속되지 않음(Inherited: no) · 모양만으로는 선이 없음 · 뒤에 온 단축 속성이 모양을 `solid` 로 되돌림 · 부모의 모양은 자식의 값이 되지 않음(잰 값) · 질문 1 ~ 7 의 답.
+
+갈래별 수: 사실 9 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### typography/33-text-decoration-thickness
+
+본 것: `2-summary.md` 252줄 · `1-question.md` 112줄 · `3-answer.md` 169줄(533줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:105 · 207 · `3-answer.md`:23 | 사실 | 소수 두께 "반올림 방식은 구현마다 다를 수 있다 (확인 필요)" → 명세의 권고와 잰 값 · 「동작 방식 (3)」과 정답 1 에 "1.8px · 3.6px 은 계산한 값이고 화면에는 정수 픽셀"을 덧붙임 | CSS Text Decoration 4 「text-decoration-thickness」 "The UA should round the actual value to the nearest integer device pixel, and ensure it is at least one device pixel." · 잰 값(배율 1 — Chrome: `1.4px` → 1, `1.5px` · `1.8px` → 2, `3.6px` → 4. Firefox: `1.5px` · `1.8px` → 1, `3.6px` → 3. `0.4px` 은 둘 다 1) | 고침 |
+| `2-summary.md`:205 | 사실 | `auto` 의 두께 "브라우저마다 다를 수 있다 (확인 필요)" → 명세의 글과 잰 값 | 같은 절 "auto: The UA chooses an appropriate thickness for text decoration lines" · 잰 값(같은 글꼴 DejaVu Sans, 18 · 36 · 72px — Chrome 1 · 3 · 7px, Firefox 1 · 1 · 3px) | 고침 |
+| `2-summary.md`:206 | 사실 | `from-font` 에 값이 없을 때 "브라우저에 달렸다 (확인 필요)" → `auto` 처럼 동작 | 같은 절 "from-font: If the first available font has metrics indicating a preferred underline width, use that width, otherwise behaves as auto." · 잰 값(DejaVu Sans 72px — 두 브라우저 모두 3px) | 고침 |
+| `2-summary.md`:61 · 68 · 124 · 138 · `3-answer.md`:29 · 39 · 162 | 사실 | 데모 둘 · 정답 2 · 3 · 풀이 요점의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | 잰 값(두 브라우저 — 두께만 준 줄은 선 없음 · 1 · 3 · 5px 의 찍은 화면 높이 · 호버 뒤 80ms 마다의 계산값이 Chrome `1px` · `1.833px` · `2.666px` · `3.499px` · `4px`, Firefox `1px` · `1.788px` · `2.615px` · `3.622px` · `4px`, 떼면 거꾸로) | 고침 |
+| `2-summary.md`:249 | 사실 | 장식 전파의 두께 "(확인 필요)" → 명세의 글과 잰 값 · `em` · `%` 도 부모의 글자 크기로 | 같은 절 "affects all decorations originating from this element even if descendant boxes specify a different thickness" · 잰 값(두 브라우저 — 부모 5px, 안쪽 `<span>` 1px 이어도 그 아래 5px. 부모 20px 글자에 `0.1em` · `10%`, 안쪽 40px 글자 아래 2px) | 고침 |
+| `2-summary.md`:250 | 사실 | 단축 속성이 두께를 포함 "한다고 알려져 있다 … 되돌아갈 수 있다 (확인 필요)" → 포함한다 · 되돌아간다 · 지원 판 | CSS Text Decoration 4 「text-decoration」(32 의 표와 같은 대목) · 호환 자료 `text-decoration` 의 `includes_thickness`(Chrome 87 · Firefox 70 · Safari 26.2) · 잰 값(두 브라우저 — `text-decoration-thickness: 5px; text-decoration: underline` 의 계산값 `auto`, `text-decoration: underline 3px` 은 3px) | 고침 |
+| `2-summary.md`:251 | 사실 | 키워드와 길이 사이의 전환 "한 번에 바뀔 수 있다 (확인 필요)" → 잰 값 | 같은 절 "Animation type: by computed value" · 잰 값(두 브라우저 — `auto` 에서 `4px` 로는 전환이 생기지 않고 곧바로 `4px`) | 고침 |
+| `2-summary.md`:252 | 사실 | 위치 · 색 · 모양의 속성 "(확인 필요)" → 명세의 자리 | CSS Text Decoration 4 의 세 속성 정의 | 고침 |
+| `2-summary.md`:253 | 사실 | `text-decoration-skip-ink` "(확인 필요)" → 기본값의 뜻과 지원 판 | CSS Text Decoration 4 「text-decoration-skip-ink」 "Initial: auto" · "auto: UAs may interrupt underlines and overlines where the line would cross glyph ink" · 호환 자료(Chrome 64 · Firefox 70 · Safari 15.4) | 고침 |
+| `2-summary.md`:254 | 사실 | 지원 판을 덧붙임 | 호환 자료 `css/properties/text-decoration-thickness.json`(Chrome 89 — 87 · 88 은 "has no effect unless `text-underline-offset`, `text-decoration-color`, or `text-decoration-style` are set to a non-initial value" · Firefox 70 · Safari 12.1 · `%` 는 Firefox 74 · Safari 17.4) | 고침 |
+| `2-summary.md`:172 ~ 196 | 구조(제안) | 「어디서 틀리나」에 "두께를 먼저 쓰고 `text-decoration` 단축 속성을 뒤에 쓰면 두께가 `auto` 로 되돌아간다"를 올리는 안 — 32 의 「어디서 틀리나 2」(모양이 `solid` 로 돌아감)와 같은 꼴의 실수인데 여기서는 「더 들어가면」에만 있다 | 위의 단축 속성 대목과 잰 값 | 제안 |
+| `2-summary.md`:152 | 사실 | 명세의 문법에 새로 든 `<line-width>`(thin · medium · thick) 값 — 글에는 적지 않았다 | CSS Text Decoration 4 "Value: auto \| from-font \| `<length-percentage>` \| `<line-width>`" · 잰 값(두 브라우저 — `CSS.supports('text-decoration-thickness', 'thin')` 가 `false`). 초안에만 있고 받는 브라우저를 찾지 못해 글은 그대로 두었다 | 확인하지 못함 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 기본값 `auto` · 상속되지 않음 · `%` 는 `font-size` 기준("as a percentage of the used font-size") · `2px` · `0.1em` · `10%` 의 계산(18px 과 36px 에서 계산값 `2px` · `1.8px` / `3.6px` · `10%`) · 길이 사이의 전환은 사이 값을 거침 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 10 · 질문정답 0 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### 묶음 15 의 합계와 다음 묶음에 알릴 것
+
+다섯 주제 2,588줄. 고침 — 사실 43 · 질문정답 3 · 낡음 2 · 이해 2 · 문장 0. 구조 제안 4. 확인하지 못함 3(모두 Safari 나 초안에만 있는 값이라 글에는 범위를 좁혀 적었다). 퀴즈 질문의 글은 한 곳(58 의 질문 5)을 고쳤다.
+
+- **"원본 예제의 두 규칙이 다툰다"는 풀이는 두 규칙이 같은 속성을 정하는지 본다** — 58 의 `.gen-demo p` 는 `color` 를 정하지 않아 명시도로 이길 다툼이 없었다. 결합자 · 선택자 글의 "명시도로 이긴다"는 질문은 정답 코드의 선언을 나란히 놓고 본다.
+- **"몇 글자가 폭 전체로 벌어진다"는 양쪽 정렬의 풀이는 띄어쓰기가 있는지에 달렸다** — Chrome · Firefox 는 한국어 줄에서 띄어쓰기 자리만 벌려, 낱말 하나뿐인 줄은 `justify` 여도 벌어지지 않는다. `text-align` · `text-justify` · `letter-spacing` 의 글에서 같은 풀이가 나올 수 있다.
+- **"애니메이션 가능: False"는 명세의 `discrete` 다** — 전환은 기본으로는 시작되지 않고, `transition-behavior: allow-discrete` 나 `@keyframes` 에서는 절반 지점에서 한 번에 바뀐다. 원본 데이터의 `False` 를 "어떤 방법으로도 움직이지 않는다"로 넓혀 쓴 줄이 있는지 본다.
+- **명세의 단축 속성과 브라우저의 단축 속성이 다를 수 있다** — 명세의 `text-align` 은 `text-align-last` 를 되돌리지만 두 브라우저는 되돌리지 않고, `text-decoration` 은 명세대로 두께를 `auto` 로 되돌린다. "단축 속성이 되돌린다 · 되돌리지 않는다"는 줄은 계산값으로 잰다.
+- 길이의 계산값과 화면에 그려진 픽셀은 다르다 — 밑줄의 소수 두께를 Chrome 은 반올림에 가깝게, Firefox 는 내림에 가깝게 그렸다(잰 몇 값에서). 선의 두께 · 모양은 공백 문자만 든 줄을 찍어 픽셀 줄 수를 세면 글자의 획과 섞이지 않는다. 브라우저 사이를 견줄 때는 글꼴 파일을 페이지에 넣어 같은 글꼴로 맞춘다(기본 글꼴이 서로 달랐다).
+- Selectors 4 초안에서 Level 5 로 옮겨진 것이 더 있다 — 열 결합자와 `:nth-col()` 말고도 `:blank` · 시간 차원 의사 클래스(`:current` · `:past` · `:future`) · `:local-link`. "Level 4 초안에 있다"는 줄은 두 초안의 변경 기록과 견준다.
