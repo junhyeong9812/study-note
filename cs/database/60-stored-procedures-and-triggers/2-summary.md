@@ -38,7 +38,7 @@
   앱 코드           앱                       다른 프로그램은 안 지남   보인다
   저장 루틴         앱이 CALL · SELECT 로     부르지 않으면 안 돈다     호출은 보이고 몸은 DB 에 있다
   트리거            DB 가 스스로             못 건너뛴다(예외는 7절)   문장에 흔적이 없다
-  선언 제약         DB 가 스스로             못 건너뛴다              스키마에 적혀 있다
+  선언 제약         DB 가 스스로             못 건너뛴다(외래 키는 7절)  스키마에 적혀 있다
 ```
 
 - *루틴(routine)*: 함수와 프로시저를 함께 부르는 말이다(36.4).
@@ -67,6 +67,7 @@ $$;
 CALL transfer(1, 2, 10);
 ```
 
+- 이 예는 짧게 하려고 검사를 줄였다. 실제로 쓰려면 계좌가 있는지와 금액이 0보다 큰지도 봐야 한다. 없는 계좌에서 보내면 `v_balance`가 null이라 `IF`가 참이 되지 않고, 받는 쪽의 잔액만 늘어난다(실험에서 확인).
 - *프로시저*: 함수와 비슷한 객체다. 문서(36.4)가 드는 차이는 셋이다.
   - 함수는 쿼리의 일부로 불린다(`SELECT f(x)`). 프로시저는 `CALL`로 따로 불린다.
   - 프로시저는 함수값을 돌려주지 않는다. 대신 출력 매개변수로 값을 내보낼 수 있다.
@@ -89,7 +90,7 @@ CALL transfer(1, 2, 10);
 ```
 
 - 첫 줄에서 둘은 거의 같다. 이 기기에서는 커밋의 디스크 flush가 약 2.8 ms(둘째 줄과의 차)여서 왕복 다섯 번을 아낀 0.1 ms가 묻혔다.
-- 둘째 줄처럼 flush를 빼면 (나)가 3배쯤 빠르다. 왕복 하나가 약 0.02 ms(두 값의 차를 줄어든 왕복 다섯으로 나눈 값)인 같은 기기 안에서도 차이가 난다.
+- 둘째 줄처럼 flush를 빼면 (나)가 3배쯤 빠르다. 줄어든 왕복 하나에 약 0.02 ms씩이다(두 값의 차를 다섯으로 나눈 값). 이 값이 모두 왕복은 아니다. `pgbench -M prepared`로 준비된 문장을 쓰게 하자 (가)가 0.109 ~ 0.115 ms로 줄어, 차이의 절반쯤은 문장마다의 파싱과 계획이었다.
 - 셋째 줄은 루프백 TCP 사이에 바이트를 늦게 넘기는 중계기(Python 3.12)를 두었다. 왕복 하나에 약 2.6 ms가 더해졌고((가)와 (나) 각각의 늘어난 시간을 왕복 수로 나눈 값), 지연은 왕복 수를 따라 늘었다. (가)가 3.4배쯤 느리다.
 - 그래서 프로시저의 값은 "왕복 지연 × 줄어든 왕복 수"가 나머지 비용에 견주어 클 때 크다. 앱과 DB가 같은 기기에 있거나 문장이 하나뿐이면 얻는 것이 적다.
 
@@ -173,7 +174,7 @@ INSERT 0 1                                              -- 함수의 끝이 RETU
 
 ### 5. 트리거는 문장과 같은 트랜잭션에서, 문장을 보낸 역할로 실행된다
 
-- 트리거는 자신을 일으킨 문장과 같은 트랜잭션의 일부로 실행된다. 문장이나 트리거 가운데 하나가 오류를 내면 둘의 효과가 함께 되돌려진다(37.1). 이것이 트리거의 값이다. "잔액이 바뀌었는데 원장 줄이 없다"가 생길 수 없다.
+- 트리거는 자신을 일으킨 문장과 같은 트랜잭션의 일부로 실행된다. 문장이나 트리거 가운데 하나가 오류를 내면 둘의 효과가 함께 되돌려진다(37.1). 이것이 트리거의 값이다. 트리거가 실행되는 한(7절) "잔액이 바뀌었는데 원장 줄이 없다"가 생기지 않는다.
 - 같은 까닭으로 트리거가 느리면 문장이 느리고, 트리거가 잡은 잠금은 그 트랜잭션이 끝날 때까지 간다. 잠금은 [15번](../15-two-phase-locking-and-deadlock/2-summary.md).
 - 트리거 함수는 그 사건을 일으킨 역할의 권한으로 실행된다. 함수가 `SECURITY DEFINER`이면 함수 소유자의 권한이다(37.1). 정의자 권한 함수에서 챙길 것은 [61번](../61-database-roles-privileges-and-encryption/2-summary.md) 5절.
 - 테이블에 트리거를 만들려면 그 테이블의 `TRIGGER` 권한과 함수의 `EXECUTE` 권한이 있어야 한다(CREATE TRIGGER의 Notes).
@@ -207,14 +208,15 @@ ERROR:  permission denied for table price_audit
 - 행 트리거는 바뀐 행 수만큼 함수를 부른다. `AFTER` 행 트리거는 행마다 사건을 문장의 끝까지 쌓아 둔다. 문서는 까닭이 없으면 `BEFORE` 쪽이 그 정보를 문장의 끝까지 간직하지 않아 더 효율적이라고 적는다(37.1).
 - *`WHEN` 조건*: 트리거를 실행할지 정하는 식. `AFTER` 트리거에서는 조건이 거짓이면 사건을 쌓지도 않는다. 많은 행을 고치는데 일부에만 트리거가 필요하면 크게 빨라질 수 있다(37.1).
 - `UPDATE OF 열`은 그 열이 `SET`에 **적혀 있으면** 실행된다. `SET x = x`처럼 값이 그대로여도 실행된다(CREATE TRIGGER의 Notes). 값이 바뀐 때만 고르려면 `WHEN (OLD.x IS DISTINCT FROM NEW.x)`를 붙인다(5절의 실험).
+  - 거꾸로 값이 바뀌었는데 실행되지 않을 수도 있다. `BEFORE UPDATE` 트리거가 바꾼 열은 `SET`에 적힌 것으로 치지 않는다(CREATE TRIGGER의 Notes). 실험에서 `BEFORE` 트리거가 할인 열로 가격을 계산하는 테이블에 `SET discount = 30`을 보내자 가격은 100에서 70이 됐는데 `AFTER UPDATE OF price` 감사는 0줄이었다. `OF price`를 빼고 `WHEN`만 두자 남았다.
 - *전이 테이블(transition table)*: 문장이 바꾼 행 전체를 읽기 전용 임시 테이블처럼 보여 주는 것. `REFERENCING OLD TABLE AS … NEW TABLE AS …`로 이름을 준다. `AFTER` 트리거에만 쓸 수 있다(CREATE TRIGGER). 문장 수준 트리거가 "무엇이 바뀌었나"를 한 번의 집합 연산으로 처리하게 해 준다.
 
-(실험, 위와 같은 환경, 2026-12-31 — `stock` 20만 행 전체를 `UPDATE`. 감사 트리거는 바뀐 행마다 `stock_audit`에 한 줄을 넣는다. 조건마다 3회의 범위)
+(실험, 위와 같은 환경, 2026-12-31 — `stock` 20만 행 전체를 `UPDATE`. 감사 트리거는 바뀐 행마다 `stock_audit`에 한 줄을 넣는다. 잴 때마다 테이블을 새로 만들었다. 조건마다 3회의 범위)
 
 ```text
-트리거 없음                                   0.54 ~ 0.71 s
-AFTER … FOR EACH ROW (행마다 INSERT)          1.23 ~ 1.48 s      함수 호출 3회 합 600000 번
-AFTER … FOR EACH STATEMENT + 전이 테이블       1.04 ~ 1.09 s      함수 호출 3회 합 3 번
+트리거 없음                                   0.55 s
+AFTER … FOR EACH ROW (행마다 INSERT)          1.10 ~ 1.15 s      함수 호출 3회 합 600000 번
+AFTER … FOR EACH STATEMENT + 전이 테이블       0.78 ~ 0.80 s      함수 호출 3회 합 3 번
 
 EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF) UPDATE stock SET qty = qty + 1 WHERE id <= 50000;   -- 행 트리거를 붙인 채
  Update on stock (actual time=129.621..129.622 rows=0.00 loops=1)
@@ -222,7 +224,7 @@ EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF) UPDATE stock SET qty = qty + 1 WHERE i
  Execution Time: 274.797 ms
 ```
 
-- 감사 줄 20만 개를 쓰는 일 자체가 있어서 어느 쪽이든 두 배쯤 걸렸다. 문장 수준이 조금 덜 걸렸다. 함수 호출 수는 20만 대 1이다.
+- 행 트리거는 두 배쯤, 문장 수준은 1.4배쯤 걸렸다. 감사 줄 20만 개를 쓰는 일 자체는 둘 다에 있다. 함수 호출 수는 문장마다 20만 대 1이다.
 - `EXPLAIN ANALYZE`는 트리거마다 걸린 시간과 호출 수를 따로 적는다. `AFTER` 트리거의 시간은 `Update` 노드의 시간에 들지 않는다(14.1.2). 위에서도 노드는 130 ms인데 실행 시간은 275 ms였다. 실행 계획은 [12번](../12-query-optimizer-and-explain/2-summary.md).
 
 ### 7. 트리거가 실행되지 않는 길
@@ -230,7 +232,7 @@ EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF) UPDATE stock SET qty = qty + 1 WHERE i
 "못 건너뛴다"에는 예외가 있다.
 
 - `TRUNCATE`는 `DELETE` 트리거를 일으키지 않는다. `TRUNCATE` 트리거만 일으킨다(TRUNCATE 문서).
-- *`session_replication_role`*: 세션의 설정값. 기본은 `origin`이다. `replica`이면 보통의 트리거가 실행되지 않는다(19.11.1). 논리 복제의 적용 프로세스는 이 값이 `replica`여서 **구독자 쪽에서는 트리거가 기본으로 실행되지 않는다**(29.10). 원본에서 트리거가 만든 변화도 복제되므로 구독자에서 한 번 더 실행되면 두 번이 되기 때문이다(ALTER TABLE). 구독자에서도 실행해야 하면 `ALTER TABLE … ENABLE ALWAYS TRIGGER`로 바꾼다. 복제는 [32번](../32-replication-leader-follower/2-summary.md).
+- *`session_replication_role`*: 세션의 설정값. 기본은 `origin`이다. `replica`이면 보통의 트리거가 실행되지 않는다. 외래 키도 트리거로 구현되어 있어 **외래 키 검사까지 꺼진다**(19.11.1). 실험에서 부모가 없는 자식 행이 들어갔고, `CHECK`와 기본 키는 그대로 막았다. 논리 복제의 적용 프로세스는 이 값이 `replica`여서 **구독자 쪽에서는 트리거가 기본으로 실행되지 않는다**(29.10). 원본에서 트리거가 만든 변화도 복제되므로 구독자에서 한 번 더 실행되면 두 번이 되기 때문이다(ALTER TABLE). 구독자에서도 실행해야 하면 `ALTER TABLE … ENABLE ALWAYS TRIGGER`로 바꾼다. 그래도 적용 프로세스는 행 트리거만 실행하고 문장 트리거는 실행하지 않는다. 처음의 테이블 복사는 `COPY`처럼 다뤄져 둘 다 실행한다(29.10. 두 클러스터 사이의 실제 발행 · 구독으로 확인). 복제는 [32번](../32-replication-leader-follower/2-summary.md).
 - `ALTER TABLE … DISABLE TRIGGER`로 끈 동안에는 실행되지 않는다. 테이블의 소유자가 할 수 있다.
 - `COPY FROM`은 대상 테이블의 트리거와 제약 검사를 실행한다(COPY 문서).
 
@@ -250,13 +252,13 @@ ALTER TABLE post DISABLE TRIGGER post_log_t;  -- app_rw
 ERROR:  must be owner of table post
 ```
 
-- 건너뛰는 길은 소유자와 슈퍼유저에게 열려 있고 앱 역할에는 닫혀 있다. 앱이 소유자로 접속하면 이 구분이 없어진다([61번](../61-database-roles-privileges-and-encryption/2-summary.md)).
+- 끄는 두 길은 소유자와 슈퍼유저에게 열려 있고 보통의 앱 역할에는 닫혀 있다. 앱이 소유자로 접속하거나, 앱 역할이 그 설정의 `SET` 권한(19.11.1)이나 테이블의 `TRUNCATE` 권한을 받으면 이 구분이 없어진다([61번](../61-database-roles-privileges-and-encryption/2-summary.md)).
 
 ### 8. 연쇄와 늦게 드러나는 오류
 
-- *연쇄 트리거(cascading trigger)*: 트리거 함수가 실행한 문장이 다시 트리거를 일으키는 것. 단계 수에 직접적인 제한이 없고, 같은 트리거가 자신을 다시 부르는 무한 재귀를 피하는 것은 작성자의 책임이다(37.1). 실험에서 "행이 고쳐지면 그 행을 다시 고치는" 트리거는 `ERROR:  stack depth limit exceeded`로 끝났고, `WHEN (pg_trigger_depth() = 0)`을 붙이자 한 번만 실행됐다. `pg_trigger_depth()`는 지금 트리거가 몇 겹 안인지를 돌려준다(9.28).
+- *연쇄 트리거(cascading trigger)*: 트리거 함수가 실행한 문장이 다시 트리거를 일으키는 것. 단계 수에 직접적인 제한이 없고, 같은 트리거가 자신을 다시 부르는 무한 재귀를 피하는 것은 작성자의 책임이다(37.1). 실험에서 "행이 고쳐지면 그 행을 다시 고치는" 트리거는 `ERROR:  stack depth limit exceeded`로 끝났고, `WHEN (pg_trigger_depth() = 0)`을 붙이자 한 번만 실행됐다. `pg_trigger_depth()`는 지금 트리거가 몇 겹 안인지를 돌려준다(9.28). 이 조건은 재귀만 막지 않는다. **다른** 트리거가 그 테이블을 고칠 때에도 실행되지 않는다(실험에서 확인).
 - PL/pgSQL은 루틴 안의 SQL을 **그 줄이 처음 실행될 때** 분석한다. 문서는 이것의 단점으로 "그 부분에 실행이 닿기 전에는 오류를 찾지 못한다"를 든다. 사소한 문법 오류만 처음에 잡힌다(41.11.2).
-- 몸을 문자열로 준 루틴에 대해 DB는 인자와 반환 타입의 의존만 추적하고, 몸 안에서 쓰는 테이블과 열은 추적하지 않는다(5.16). 그래서 루틴이 쓰는 열의 이름을 바꾸거나 테이블을 지워도 DDL은 막히지 않는다.
+- 몸을 문자열로 준 루틴에 대해 DB는 인자와 반환 타입의 의존만 추적하고, 몸 안에서 쓰는 테이블과 열은 추적하지 않는다(5.16). 그래서 루틴이 쓰는 열의 이름을 바꾸거나 테이블을 지워도 DDL은 막히지 않는다. SQL 언어의 함수를 표준 꼴(`BEGIN ATOMIC … END`)로 쓰면 몸 안의 의존도 추적한다(5.16).
 
 (실험, 위와 같은 환경, 2026-12-31 — `discount`는 할인율이 50 이상일 때만 없는 테이블 `big_discount_log`에 `INSERT`하는 함수다. 원출력에서 줄을 골라 실었다)
 
@@ -278,7 +280,7 @@ ERROR:  relation "price_audit" does not exist
 
 ## 쓰이는 자료구조·알고리즘
 
-- **`AFTER` 트리거의 사건 = 문장 끝까지 쌓아 두는 큐** — 행이 바뀔 때 넣고 문장의 끝(미룬 제약 트리거는 커밋 직전)에 차례로 꺼내 실행한다. 행 수만큼 메모리를 쓴다. [data-structure/04번](../../data-structure/04-queue-deque/2-summary.md).
+- **`AFTER` 트리거의 사건 = 문장 끝까지 쌓아 두는 큐** — 행이 바뀔 때 넣고 문장의 끝(미룬 제약 트리거는 커밋 직전)에 차례로 꺼내 실행한다. 행이 아주 많으면 이 큐가 메모리를 넘칠 수 있다(14.4.4). [data-structure/04번](../../data-structure/04-queue-deque/2-summary.md).
 - **연쇄 트리거 = 호출 스택** — 트리거가 문장을, 문장이 트리거를 부르며 깊어진다. 끝나는 조건이 없으면 스택 한도에서 멈춘다. [data-structure/03번](../../data-structure/03-stack/2-summary.md).
 - **예외 블록 = 서브트랜잭션(세이브포인트)** — 블록에 들어갈 때 표시를 하고 오류가 나면 그 표시까지만 되돌린다. [13번](../13-transactions-acid/2-summary.md).
 - **전이 테이블 = 바뀐 행의 집합에 대한 조인** — 옛 행 집합과 새 행 집합을 키로 맞춰 한 문장으로 처리한다. [04번](../04-sql-joins-and-aggregation/2-summary.md).
@@ -292,7 +294,7 @@ ERROR:  relation "price_audit" does not exist
 
 같은 구조로, 규칙 하나를 놓고 위에서부터 묻는다.
 
-1. **선언 제약으로 되나.** 한 행 안의 조건은 `CHECK`, 다른 행 · 다른 테이블과의 관계는 `UNIQUE` · `EXCLUDE` · 외래 키다. 문서는 다른 행을 보는 `CHECK`를 지원하지 않는다고 적고, 행을 넣을 때 한 번만 다른 행과 견주는 검사라면 트리거를 쓸 수 있다고 적는다(5.5.1).
+1. **선언 제약으로 되나.** 한 행 안의 조건은 `CHECK`, 다른 행 · 다른 테이블과의 관계는 `UNIQUE` · `EXCLUDE` · 외래 키다. 문서는 다른 행을 보는 `CHECK`를 지원하지 않는다고 적고, 행을 넣을 때 한 번만 다른 행과 견주는 검사라면 트리거를 쓸 수 있다고 적는다(5.5.1). 다만 그런 트리거는 동시에 쓰는 다른 트랜잭션의 아직 커밋되지 않은 행을 보지 못한다. 실험에서 "방마다 한 사람"을 세어 막는 트리거가 붙은 테이블에 두 세션이 겹쳐 넣자 둘 다 들어갔다. 잠금이나 격리 수준을 함께 정해야 한다([14번](../14-isolation-levels-and-anomalies/2-summary.md)).
 2. **문장 하나로 되나.** 여러 문장을 하나로 합칠 수 있으면 저장 로직 없이 왕복이 준다([05번](../05-window-functions-and-cte/2-summary.md)의 CTE, [languages/sql 54번](../../../languages/sql/syntax/54-returning-and-data-modifying-cte/2-summary.md)의 데이터를 고치는 CTE).
 3. **쓰는 프로그램이 여럿이고 누구도 빠뜨리면 안 되는 규칙인가.** 그러면 트리거다. 감사 줄, 이력 행, 덧붙이기만 되는 테이블 지키기가 여기에 든다.
 4. **여러 문장 사이에 조건 · 반복이 있고 왕복이 비용의 큰 몫인가.** 그러면 프로시저다(2절의 실험).
@@ -325,7 +327,7 @@ CREATE TRIGGER product_audit AFTER UPDATE OF price ON product
   EXECUTE FUNCTION audit_price();
 ```
 
-- 다른 테이블에 쓰는 일이므로 `AFTER`다. 값이 실제로 바뀐 행만 `WHEN`으로 고른다.
+- 다른 테이블에 쓰는 일이므로 `AFTER`다. 값이 실제로 바뀐 행만 `WHEN`으로 고른다. `BEFORE` 트리거가 가격을 계산해 넣는 테이블이면 `OF price`를 뺀다(6절).
 - 앱 역할에 감사 테이블의 권한을 주지 않으려고 `SECURITY DEFINER`로 하고 `search_path`를 고정했다. 같은 까닭으로 [domain-modeling/24번](../../domain-modeling/24-double-entry-ledger/2-summary.md)은 `search_path`를 빠뜨린 트리거 함수가 다른 세션의 커밋을 실패시킨 일을 싣는다.
 - 지킬 것을 모으면 넷이다. `BEFORE` 행 트리거는 끝에서 `NEW`(삭제면 `OLD`)를 돌려준다. 트리거 안에서 다른 테이블의 **같은 행 하나**를 여러 세션이 고치게 만들지 않는다(장애 2). 이름의 차례에 기대는 트리거 둘을 한 사건에 붙이지 않는다. 대량 작업 때 어떻게 할지를 미리 정해 둔다(장애 3).
 
@@ -373,7 +375,7 @@ SELECT funcname, calls, round(total_time::numeric) AS total_ms
 ### 3. 대량 작업이 트리거 때문에 느리고, 끄면 값이 틀려진다
 
 - **현상**: 백필이나 파일 적재가 예상보다 몇 배 걸린다. 트리거를 끄고 넣었더니 그 뒤로 집계 열이 실제와 다르다.
-- **보이는 형태**: 실험에서 20만 행 `UPDATE`가 행 트리거 하나로 0.54 ~ 0.71초에서 1.23 ~ 1.48초가 됐다. 트리거를 끈 채 댓글 둘을 넣자 댓글은 3개인데 `comment_count`는 1이었다. 에러는 없다.
+- **보이는 형태**: 실험에서 20만 행 `UPDATE`가 행 트리거 하나로 0.55초에서 1.10 ~ 1.15초가 됐다. 트리거를 끈 채 댓글 둘을 넣자 댓글은 3개인데 `comment_count`는 1이었다. 에러는 없다.
 - **원인**: 행 트리거는 행 수만큼 실행된다. 끄는 동안 들어온 변화는 트리거가 만들던 파생 값에 반영되지 않고, 다시 켜도 거슬러 채워지지 않는다.
 - **대처**
   - 끄기 전에 "그 트리거가 하던 일을 누가 대신하나"를 정한다. 끈 구간이 끝나면 파생 값을 원본에서 다시 계산해 맞춘다.
@@ -385,7 +387,7 @@ SELECT funcname, calls, round(total_time::numeric) AS total_ms
 - **보이는 형태**: 에러가 없다. 실험에서 `session_replication_role = replica`인 세션의 `INSERT`도, 보통 세션의 `TRUNCATE`도 로그 테이블에 한 줄도 남기지 않았다.
 - **원인**: 복제 적용은 `replica` 역할로 실행되어 보통의 트리거를 건너뛴다(29.10). `TRUNCATE`는 `DELETE` 트리거를 일으키지 않는다.
 - **대처**
-  - 구독자: 트리거가 만든 테이블도 복제 대상에 넣었는지 확인한다(그러면 실행되지 않는 것이 맞다). 구독자에서만 필요한 트리거는 `ENABLE ALWAYS`나 `ENABLE REPLICA`로 바꾼다.
+  - 구독자: 트리거가 만든 테이블도 복제 대상에 넣었는지 확인한다(그러면 실행되지 않는 것이 맞다). 구독자에서만 필요한 트리거는 `ENABLE ALWAYS`나 `ENABLE REPLICA`로 바꾼다. 행 트리거여야 한다. 문장 트리거는 복제 적용에서 실행되지 않는다(29.10).
   - `TRUNCATE`: 지킬 테이블에는 `BEFORE TRUNCATE` 문장 트리거를 따로 붙이거나 앱 역할에 `TRUNCATE` 권한을 주지 않는다.
 
 ### 5. 열 이름을 바꾼 뒤 드문 경로에서만 실패한다
@@ -411,7 +413,7 @@ SELECT funcname, calls, round(total_time::numeric) AS total_ms
 - `BEFORE` 행 트리거는 반환값으로 행을 고치거나 버린다. `NULL`은 오류 없이 그 행을 건너뛴다.
 - 행 트리거의 비용은 행 수에 비례한다. `WHEN`으로 고르고, 많은 행은 문장 수준과 전이 테이블로 처리한다.
 - 트리거는 `TRUNCATE` · 복제 적용 · `DISABLE TRIGGER`에서 실행되지 않는다. "못 건너뛴다"는 앱 역할에 한한 말이다.
-- 루틴의 몸은 실행될 때 분석되고 DB는 그 안의 의존을 추적하지 않는다. 저장 로직은 문장에 보이지 않는 코드이므로 찾는 법과 테스트를 함께 둔다.
+- PL/pgSQL 루틴의 몸은 실행될 때 분석되고 DB는 그 안의 의존을 추적하지 않는다. 저장 로직은 문장에 보이지 않는 코드이므로 찾는 법과 테스트를 함께 둔다.
 
 ## 관련 주제·근거
 
@@ -434,15 +436,15 @@ SELECT funcname, calls, round(total_time::numeric) AS total_ms
   - 41.1 PL/pgSQL Overview(41.1.1 Advantages) <https://www.postgresql.org/docs/19/plpgsql-overview.html> · 41.8 Transaction Management <https://www.postgresql.org/docs/19/plpgsql-transactions.html> · 41.6.8 Trapping Errors <https://www.postgresql.org/docs/19/plpgsql-control-structures.html> · 41.11.2 Plan Caching <https://www.postgresql.org/docs/19/plpgsql-implementation.html>
   - 5.5.1 Check Constraints(다른 행을 보는 검사와 트리거) <https://www.postgresql.org/docs/19/ddl-constraints.html> · 5.16 Dependency Tracking <https://www.postgresql.org/docs/19/ddl-depend.html>
   - 19.11.1(`session_replication_role`) <https://www.postgresql.org/docs/19/runtime-config-client.html> · ALTER TABLE(`DISABLE` · `ENABLE REPLICA` · `ALWAYS TRIGGER`) <https://www.postgresql.org/docs/19/sql-altertable.html> · 29.10 논리 복제의 Architecture <https://www.postgresql.org/docs/19/logical-replication-architecture.html> · TRUNCATE <https://www.postgresql.org/docs/19/sql-truncate.html> · COPY <https://www.postgresql.org/docs/19/sql-copy.html>
-  - 14.1.2 EXPLAIN ANALYZE(트리거 시간) <https://www.postgresql.org/docs/19/using-explain.html> · 9.28(`pg_trigger_depth` · `current_user` · `session_user`) <https://www.postgresql.org/docs/19/functions-info.html> · 19.9(`track_functions`) <https://www.postgresql.org/docs/19/runtime-config-statistics.html> · 27.2.27 `pg_stat_user_functions` <https://www.postgresql.org/docs/19/monitoring-stats.html>
+  - 14.1.2 EXPLAIN ANALYZE(트리거 시간) <https://www.postgresql.org/docs/19/using-explain.html> · 14.4.4(트리거 사건의 큐와 메모리) <https://www.postgresql.org/docs/19/populate.html> · 9.28(`pg_trigger_depth` · `current_user` · `session_user`) <https://www.postgresql.org/docs/19/functions-info.html> · 19.9(`track_functions`) <https://www.postgresql.org/docs/19/runtime-config-statistics.html> · 27.2.27 `pg_stat_user_functions` <https://www.postgresql.org/docs/19/monitoring-stats.html>
 - 그 밖의 1차 출처(2026-12-31에 열어 확인)
   - Microsoft Learn, Azure Architecture Center "Busy Database antipattern"(페이지 갱신 2026-05-07) — Problem description · Considerations <https://learn.microsoft.com/en-us/azure/architecture/antipatterns/busy-database/>
 - 실험(PostgreSQL 19.0 PGDG 꾸러미 `19.0-2.pgdg24.04+1` · pgbench 19.0 · Python 3.12 · Ubuntu 24.04 x86_64 · 사용자 권한으로 띄운 임시 클러스터 · 유닉스 소켓과 루프백, 2026-12-31. 출력 블록은 원출력에서 줄을 골라 실었고 `--` 뒤의 풀이는 글에서 붙였다)
-  - 왕복: 이체를 문장 여섯과 `CALL` 하나로, 세 조건(기본 · `synchronous_commit = off` · 지연 중계기)에서 3회씩
+  - 왕복: 이체를 문장 여섯과 `CALL` 하나로, 세 조건(기본 · `synchronous_commit = off` · 지연 중계기)에서 3회씩. `synchronous_commit = off`는 준비된 문장(`-M prepared`)으로도. 없는 계좌로 부른 `transfer`
   - 프로시저: 중간 커밋 뒤의 오류, 트랜잭션 블록 안의 `CALL`, 함수 · `SECURITY DEFINER` · `SET` 절 프로시저의 `COMMIT`, 예외 블록이 되돌리는 범위
   - 트리거의 차례: 네 종류의 실행 차례, 0행 문장, 이름 차례, `BEFORE`의 `RETURN NULL` · `RETURN` 없음 · `RETURN NEW`, `AFTER`의 `RETURN NULL`
   - 트랜잭션과 권한: 롤백 · 문장의 실패 · 트리거의 실패, 감사 테이블 권한이 없는 역할, `SECURITY DEFINER` 안의 `current_user`와 `session_user`, `TRIGGER` 권한 없는 역할의 `CREATE TRIGGER`
-  - 비용과 진단: 20만 행 `UPDATE`의 세 경우, `EXPLAIN ANALYZE`의 트리거 줄, `pg_stat_user_functions`, `pg_trigger`, `prosrc` 검색
-  - 실행되지 않는 길: `COPY` · `TRUNCATE` · `session_replication_role = replica` · `DISABLE TRIGGER` · 앱 역할의 거절
-  - 연쇄와 잠금: 자신을 다시 부르는 트리거와 `pg_trigger_depth()`, 집계 트리거의 잠금 대기 · 교착 · 트리거를 끈 경우, 없는 테이블을 쓰는 함수 · 열 이름 바꾸기 · 트리거가 쓰는 테이블 지우기
-  - 돌리지 않은 것: 실제 논리 복제(발행 · 구독)에서의 구독자 — 세션의 `session_replication_role`로만 확인했다. 다른 기기 사이의 실제 네트워크 지연(루프백의 중계기로 대신했다). 다른 DB 제품
+  - 비용과 진단: 20만 행 `UPDATE`의 세 경우, `BEFORE` 트리거가 바꾼 열과 `UPDATE OF`, `EXPLAIN ANALYZE`의 트리거 줄, `pg_stat_user_functions`, `pg_trigger`, `prosrc` 검색
+  - 실행되지 않는 길: `COPY` · `TRUNCATE` · `session_replication_role = replica` · `DISABLE TRIGGER` · 앱 역할의 거절 · `replica`에서의 외래 키 · 임시 클러스터 둘 사이의 논리 복제에서 구독자의 행 · 문장 트리거(기본과 `ENABLE ALWAYS`)
+  - 연쇄와 잠금: 자신을 다시 부르는 트리거와 `pg_trigger_depth()`, 세어서 막는 트리거의 동시 삽입, 집계 트리거의 잠금 대기 · 교착 · 트리거를 끈 경우, 없는 테이블을 쓰는 함수 · 열 이름 바꾸기 · 트리거가 쓰는 테이블 지우기
+  - 돌리지 않은 것: 다른 기기 사이의 실제 네트워크 지연(루프백의 중계기로 대신했다). 다른 DB 제품
