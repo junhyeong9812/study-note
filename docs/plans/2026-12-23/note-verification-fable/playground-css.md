@@ -1554,3 +1554,127 @@
 - **질문의 "몇째 열" 같은 자리는 예제의 표에서 세어 본다** — 14 의 질문 6 은 마지막 열이라 정답의 "한 칸씩 어긋난다"가 일어나지 않았다.
 - **모바일 주소창의 동작은 이 PC 에서 잴 수 없다**(Chrome 의 모바일 흉내에는 접히는 주소창이 없다) — 명세의 글로 대조한다. responsive 15(print) 는 `page.emulateMedia({ media: 'print' })` 와 PDF 내보내기로 잴 수 있다.
 - headless Chrome 은 겹쳐 그리는 스크롤바를 써서 스크롤바의 폭이 0 으로 잡힌다 — 스크롤바가 자리를 차지하는 값은 이 설정으로는 재지 못한다.
+
+## 묶음 13 (responsive 15 · selectors 35 · 36 · 37 · 38) — 기준 `d2788ddb1`
+
+검사: `check_notes.py --all` 은 시작 전 901 PASS / 0 FAIL, 끝난 뒤 901 PASS / 0 FAIL(WARN 290 그대로). `check_question_form.py --all` 통과(playground 243 PASS). 검사기 테스트 450 · sync 테스트 35 통과, 생성 문서 `--check` 통과.
+
+어떻게: 명세(CSSWG 편집자 초안 — Selectors 4 · 5, Fragmentation 4, Paged Media 3, Color Adjustment 1, Cascading 5, Backgrounds 3, Conditional 4, Media Queries 4 · W3C 에 실린 Selectors 4 의 2022-11-11 판과 2026-01-22 판 · HTML 표준의 미디어 요소와 의사 클래스 절)와 MDN 호환 자료, Chromium · Firefox 의 기본 스타일 시트 소스를 받아 대조했다. 받아 둔 원문은 저장소에 싣지 않았다. 잰 값은 Chrome 159 와 Firefox 162 에서 쟀다 — 인쇄는 Chrome 의 인쇄 매체 흉내와 두 브라우저의 PDF 내보내기(쪽마다의 글자를 뽑아 대조)로, 미디어는 20초짜리 소리 파일을 만들어 재생 · 멈춤을 오가며, 자동완성은 Chrome 의 개발자 도구 프로토콜(`Autofill.trigger`)로 카드 정보 칸을 채워 쟀다. Firefox 의 자동완성과 Safari 는 재지 못했다.
+
+### responsive/15-print-styles
+
+본 것: `2-summary.md` 322줄 · `1-question.md` 149줄 · `3-answer.md` 307줄(778줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:131 · 134 | 사실 | "화면 규칙이 아무리 구체적이어도 `!important` 가 붙은 인쇄 규칙이 이긴다" → 화면 규칙에 `!important` 가 없을 때로 좁히고, 화면 규칙 · 인라인 스타일에도 `!important` 가 있으면 통하지 않음을 한 줄 | CSS Cascading 5 <https://drafts.csswg.org/css-cascade-5/> "An important declaration takes precedence over a normal declaration." · "Separately for normal and important declarations, declarations that are attached directly to an element (such as the contents of a style attribute) … take precedence over declarations the same importance that are mapped via style rule." · Chrome 159 에서 잰 값(인쇄 매체에서 `div { background: none !important }` 는 `style="background: yellow"` 를 이기고, `style="background: yellow !important"` 와 더 구체적인 선택자의 `!important` 에는 진다) | 고침 |
+| `2-summary.md`:137 · 263 | 사실 | `!important` 가 "인라인 스타일을 이긴다" → "중요 표시가 없는 인라인 스타일" | 첫 줄과 같음 | 고침 |
+| `2-summary.md`:210 | 이해 | "쪽 나눔 속성(`break-*`)은 강제가 아니라 요청이다" → "`avoid` 값은"(같은 속성의 `page` 값은 강제다 — 「더 들어가면」과 어긋났다) | CSS Fragmentation 4 <https://drafts.csswg.org/css-break-4/> "avoid — Avoid a break before/after the principal box." · "page — Always force a page break before/after the principal box." | 고침 |
+| `2-summary.md`:244 · 264 · `3-answer.md`:48 | 사실 | `avoid` 가 얼마나 지켜지나 "(확인 필요)" → Chrome 은 지키고 Firefox · Safari 는 `break-after: avoid` 를 받기만 함 · 명세가 접는 차례 | 호환 자료 `css/properties/break-after.json` 의 `avoid`(Chrome 50 · Firefox 와 Safari 는 "The value is recognized, but has no effect.") · Fragmentation 4 「4.4 Unforced Breaks」 "then rule 3 is dropped to provide more break points. If that still does not lead to sufficient break points, then rules 1, 2 and 4 are dropped" · 잰 값(쪽 끝에 `h2` 한 줄만 들어가고 뒤의 표가 넘칠 때 — Chrome 159 는 `h2` 가 표와 함께 둘째 쪽으로, Firefox 162 는 `h2` 가 첫 쪽에 남는다. `break-inside: avoid` 는 둘 다 지킨다) | 고침 |
+| `2-summary.md`:265 | 사실 | `orphans` / `widows` 지원 "(확인 필요)" → Chrome 25 · Safari 1.3 · Firefox 는 지원하지 않음 | 호환 자료 `css/properties/orphans.json` · `widows.json` · Firefox 162 의 `CSS.supports('orphans: 3')` 거짓 · 잰 값(Chrome 159 는 `orphans: 3` 에서 문단을 통째로 넘기고 Firefox 162 는 한 줄을 남긴다) | 고침 |
+| `2-summary.md`:192 · 219 · `3-answer.md`:70 | 사실 | 데모와 정답 코드의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | Chrome 159 의 인쇄 매체 흉내(글의 데모 — `nav` 의 `display` 가 `none`, 링크의 `::after` 가 `" (https://example.com)"` · 12.8px. 정답 코드 — `.no-print` 두 요소의 `display` 는 `block`, 스타일시트의 `@media` 규칙 0개) | 고침 |
+| `2-summary.md`:317 ~ 318 | 사실 | 배경을 기본으로 찍지 않음 · `print-color-adjust: exact` 의 (확인 필요) → 명세의 글 · 지원 판 · 잰 값 | CSS Color Adjustment 1 <https://drafts.csswg.org/css-color-adjust-1/> "economy — … if the document is being printed, a user agent might ignore any backgrounds and adjust text color to be sufficiently dark, to minimize ink usage." · 호환 자료 `css/properties/print-color-adjust.json`(Chrome 136 · Firefox 97 · Safari 15.4, `-webkit-` 는 Chrome 17 · Safari 6) · 잰 값(PDF 의 배경 자리 — 기본 흰색, `exact` 면 `#1e293b`. Firefox 162 는 `-webkit-print-color-adjust` 를 받지 않는다) | 고침 |
+| `2-summary.md`:319 ~ 320 | 사실 | `break-before: page` · `page-break-*` 의 (확인 필요) → 강제 나눔 · 별칭 | Fragmentation 4 "page — Always force a page break" · 「3.4 Page Break Aliases」 "UAs that conform to [CSS2] must alias the page-break-before, page-break-after, and page-break-inside properties to break-before, break-after, and break-inside … always → page" · Chrome 159 에서 `page-break-before: always` 의 `style.breakBefore` 는 `page` | 고침 |
+| `2-summary.md`:321 | 사실 | 개발자 도구의 인쇄 매체 흉내 "(확인 필요)" → 자리 | Chrome DevTools 문서 「Emulate CSS media type (Enable print preview)」 "Open the Rendering tab and under Emulate CSS media type select print." | 고침 |
+| `2-summary.md`:322 | 사실 | `a[href^="#"]` 의 (확인 필요) → `attr(href)` 는 적힌 글자 그대로 | Chrome 159 에서 잰 값(`href="#top"` 의 `::after` 는 `" (#top)"`, `href="/about"` 은 `" (/about)"`) | 고침 |
+| `2-summary.md`:323 | 사실 | 한 쪽보다 긴 요소의 (확인 필요) → 잰 값 | Fragmentation 4 "rules 1, 2 and 4 are dropped in order to find additional breakpoints" · 잰 값(80줄짜리 `break-inside: avoid` 상자 — 두 브라우저 모두 다음 쪽 맨 위로 넘긴 뒤 쪽마다 나눈다) | 고침 |
+| `2-summary.md`:324 | 사실 | `@page` 를 `@media print` 안에 두는 것 "(확인 필요)" → 명세의 예 · 잰 값 | CSS Paged Media 3 <https://drafts.csswg.org/css-page-3/> "@media print and (width: 21cm) and (height: 29.7cm) { @page { margin: 3cm; } }" · 잰 값(PDF 의 첫 글자 자리 — 안에 둔 것과 밖에 둔 것이 Chrome 159 에서 57pt, Firefox 162 에서 56.7pt 로 같다) | 고침 |
+| `1-question.md`:89 | 구조(제안) | 실습의 코드 상자(요구 7)는 숨길 목록에 `button` 이 없고 정리 글 「동작 방식 (2)」와 규칙 목록에는 있다 — 요구 7 의 목록에 `button` 을 넣거나 까닭을 한 줄 적는 안(원본 예제가 그렇게 되어 있어 그대로 두었다) | 정답 코드의 `<code>` 와 `.print-rule` 첫 줄 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 질문 1(화면 `color` 빨강 · 인쇄 매체에서 `display: none`, 「본문」이 위로 올라옴) · 2(첫 링크만 `::after` 가 붙음) · 3(Chrome 159 의 PDF — `h2` 와 표가 둘째 쪽) · 6 · 7(인쇄 매체에서 배경의 계산값 `rgba(0, 0, 0, 0)`) · 인쇄 매체의 뜻(Media Queries 4 "print — Matches printers, and devices intended to reproduce a printed display, such as a web browser showing a document in “Print Preview”.") · `orphans` / `widows` 의 뜻(Fragmentation 4) · 질문 4 · 5 · 8 의 답.
+
+갈래별 수: 사실 11 · 질문정답 0 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(Safari 에서 `@page` 를 `@media print` 안에 둔 결과와 `break-after: avoid` 의 동작 — 호환 자료로만 봤다).
+
+### selectors/35-local-link
+
+본 것: `2-summary.md` 206줄 · `1-question.md` 112줄 · `3-answer.md` 152줄(470줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:147 ~ 151 · `3-answer.md`:15 ~ 16 · 49 ~ 51 · 146 | 낡음 | "Selectors Level 4 초안은 … 프래그먼트까지 같아야 한다고 적는 것으로 보인다 (확인 필요)" → 그것은 예전 Level 4 초안(2022-11-11 판)의 글이고, 지금은 Level 5 초안으로 옮겨져 프래그먼트를 떼고 비교한다고 적는다 | W3C 의 Selectors 4 2022-11-11 판 "If the hyperlink’s target includes a fragment URL, then the fragment URL of the current URL must also match; if it does not, then the fragment URL portion of the current URL is not taken into account in the comparison." · 2026-01-22 판의 바뀐 점 "Deferred the :local-link pseudo-class to Level 5." · Selectors 5 편집자 초안(2026-12-22) <https://drafts.csswg.org/selectors-5/> "Any fragment identifiers are stripped before matching the document’s URL against the link’s URL; otherwise all portions of the URL are considered." | 고침 |
+| `2-summary.md`:167 ~ 169 | 낡음 | 보장의 표 — "Level 4 초안의 정의 (… 확인 필요)" · 지원 "범위는 확인 필요" · 프래그먼트 "확인 필요" → Level 5 초안 · 잰 값 · 두 초안의 글 | 위와 같음 · 아래 줄 | 고침 |
+| `2-summary.md`:123 · 134 ~ 135 · `3-answer.md`:11 · `1-question.md`:106 | 사실 | 지원 범위 "(확인 필요)" → 확인한 범위에서는 지원하는 브라우저가 없음 | Chrome 159 · Firefox 162 의 `CSS.supports('selector(:local-link)')` 거짓, `document.querySelector(':local-link')` 는 `SyntaxError`, 두 링크의 배경 모두 `rgb(243, 244, 246)` · 호환 자료 `css/selectors/` 에 `local-link.json` 이 없음(404) | 고침 |
+| `3-answer.md`:22 | 사실 | 쉼표로 묶은 규칙의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | Selectors 4 <https://drafts.csswg.org/selectors-4/> "a selector list containing an invalid selector is invalid." · 잰 값(두 브라우저에서 `.ll-link:hover, .ll-link:local-link { … }` 는 `cssRules` 에 없고 호버한 링크의 `font-weight` 는 400) | 고침 |
+| `2-summary.md`:206 | 낡음 | 함수형이 "있었다가 빠진 것으로 알려져 있다 (확인 필요)" → Level 4 에서 빠졌다가 Level 5 초안에 다시 실림 | Selectors 4 의 바뀐 점 "Removed the functional form of the :local-link() pseudo-class and reference combinator for lack of interest." · Selectors 5 "As a functional pseudo-class, :local-link() can also accept a non-negative integer as its sole argument" · ":local-link(0) represents a link element whose target is in the same origin as the document’s URL" | 고침 |
+| `2-summary.md`:207 ~ 209 | 사실 | `:is()` 의 관대한 목록 · `@supports selector()` · `:any-link` 의 (확인 필요) → 명세의 글 · 잰 값 | Selectors 4 "Any items in a <forgiving-selector-list> that are invalid …" · "<forgiving-selector-list> is used in :is() and :where() only." · "The :any-link pseudo-class represents an element that acts as the source anchor of a hyperlink." · CSS Conditional 4 <https://drafts.csswg.org/css-conditional-4/> "<supports-selector-fn> = selector( <complex-selector> )" · 잰 값(두 브라우저에서 `.ll-link:is(:hover, :local-link)` 규칙은 남고, `@supports not selector(:local-link)` 쪽이 걸린다) | 고침 |
+| `2-summary.md`:193 | 이해 | 「용어 풀이」 제목 앞에 빈 줄이 없어 앞 목록에 붙어 있음 → 빈 줄 | 다른 주제의 꼴 | 고침 |
+| `3-answer.md`:47 | 구조(제안) | 정답 6 의 제목 "초안이 프래그먼트까지 같아야 한다고 적는 것으로 보이기 때문이다"를 "예전 Level 4 초안이 프래그먼트까지 같아야 한다고 적었기 때문이다"로 바꾸는 안(제목은 두고 본문만 고쳤다) | 첫 줄과 같음 | 제안 |
+| `1-question.md`:47 | 구조(제안) | 질문 6("원본의 주장은 어디서 의심을 받는가")은 지금의 초안에서는 원본의 주장이 맞으므로, "예전 초안과 지금 초안은 이 링크를 어떻게 다르게 다루는가"로 바꾸는 안(답이 틀리지는 않아 질문은 그대로 두었다) | 첫 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): `href` 없는 `a` 는 링크가 아님(두 브라우저에서 `:any-link` 에 맞지 않는다) · `:target` 의 뜻 · 질문 2 ~ 5 · 7 · 8 의 답.
+
+갈래별 수: 사실 3 · 질문정답 0 · 낡음 3 · 이해 1 · 문장 0 · 구조 제안 2 · 확인하지 못함 1(Safari 의 지원 — 재지 못했고 호환 자료에 항목이 없다).
+
+### selectors/36-playing
+
+본 것: `2-summary.md` 238줄 · `1-question.md` 105줄 · `3-answer.md` 148줄(491줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:178 ~ 180 · 219 · `3-answer.md`:35 ~ 36 | 사실 | "소스가 비어 있으면 영영 걸리지 않는다" · "`:playing` 은 실제 재생 상태를 따른다" → `:playing` 이 보는 것은 `paused` 값이고, 빈 소스에도 스크립트가 `play()` 를 부르면 걸림(재생 막대로는 걸리지 않음) | HTML 표준 <https://html.spec.whatwg.org/multipage/semantics-other.html> "The :playing pseudo-class must match all media elements whose paused attribute is false." · 잰 값(두 브라우저 — `<source src="">` 인 비디오의 재생 막대를 눌러도 `paused` 참 · 회색. `play()` 를 부르면 약속은 끝나지 않은 채 `paused` 거짓 · `:playing` 참 · 테두리 `rgb(34, 197, 94)`, `readyState` 0) | 고침 |
+| `2-summary.md`:186 ~ 187 · `3-answer.md`:61 · 139 | 사실 | "`controls` 를 빼면 … 재생을 시작할 방법이 없으면" 에 다른 길이 빠짐 → `autoplay` · `play()` · 브라우저가 따로 두는 수단 | HTML 표준 <https://html.spec.whatwg.org/multipage/media.html> "Even when the attribute is absent, however, user agents may provide controls to affect playback of the media resource … For example, such features could be exposed in the media element's context menu, platform media keys, or a remote control." · 잰 값(두 브라우저 — `controls` 없는 비디오는 눌러도 `paused` 참, `autoplay muted` 는 열자마자 `:playing`) | 고침 |
+| `2-summary.md`:130 | 사실 | 데모의 "(코드에서 읽은 것 — 렌더 실측 아님)" → 잰 값 | 첫 줄과 같음 | 고침 |
+| `2-summary.md`:199 ~ 200 · 244 | 낡음 | 지원 "브라우저마다 다르다 — 확인 필요" · "비교적 최근에 … 지원이 고르지 않다 (확인 필요)" → Safari 15.4 · Firefox 150 · Chrome 158 | 호환 자료 `css/selectors/playing.json`(Chrome 158 · Firefox 150 · Safari 15.4) · 두 브라우저의 `CSS.supports('selector(:playing)')` 참 | 고침 |
+| `2-summary.md`:241 ~ 243 | 사실 | 「리소스 상태」 묶음 · 같은 묶음의 다섯 · 버퍼링 중의 `:playing` 의 (확인 필요) → 명세의 글 | Selectors 4 「10. Resource State Pseudo-classes」 · "Note that the element is still considered to be “playing” when it is “buffering”. Whenever :buffering matches an element, :playing also matches the element." · 두 브라우저의 `CSS.supports`(`:seeking` · `:buffering` · `:stalled` · `:muted` · `:volume-locked` 참) | 고침 |
+| `1-question.md`:48 | 구조(제안) | 질문 7("`controls` 를 빼면 사용자가 `:playing` 상태를 만들어 낼 수 있는가")에 "페이지가 `autoplay` 도 스크립트도 쓰지 않는다면"을 넣는 안(답이 틀리지는 않아 질문은 그대로 두고 정답에 예외를 적었다) | 둘째 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 질문 1 · 2(재생하면 녹색, 멈추면 회색 — 두 브라우저) · 4(재생을 시작한 뒤 50ms — 테두리 색 네 변만 전환 중이고 `box-shadow` 는 이미 끝 값) · 5(두께 3px · 모서리 12px 유지) · 6(`div` 는 `:playing` 에도 `:paused` 에도 맞지 않는다) · 끝까지 재생하면 `paused` 가 참으로 돌아가 `:playing` 이 풀림 · 질문 3 · 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1(`controls` 없는 비디오의 문맥 메뉴에 재생 항목이 있는지 — 화면 없는 실행으로는 메뉴를 열지 못했다).
+
+### selectors/37-paused
+
+본 것: `2-summary.md` 201줄 · `1-question.md` 98줄 · `3-answer.md` 144줄(443줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:163 | 사실 | 재생한 적 없는 영상의 멈춤 "초기 상태에 기댄 추론 (확인 필요)" → 표준의 글 · 잰 값 | HTML 표준 "The paused attribute represents whether the media element is paused or not. The attribute must initially be true." · "The :paused pseudo-class must match all media elements whose paused attribute is true." · Selectors 4 "This includes both an explicit “paused” state, and other non-playing states like “loaded, hasn’t been activated yet”, etc." · 잰 값(두 브라우저 — 소스 없는 `video` 가 열자마자 `:paused`, `opacity` 0.7) | 고침 |
+| `2-summary.md`:105 | 사실 | 데모의 "멈춤 상태로 인식되면 … (렌더 실측 아님)" → 소스가 없어 처음부터 멈춤 상태임을 밝힘 · 잰 값 | 첫 줄과 같음(테두리 `rgb(245, 158, 11)`) | 고침 |
+| `2-summary.md`:160 · 200 | 낡음 | 지원 "확인 필요 — 브라우저마다 다를 수 있다" · "무시될 것이다 (확인 필요)" → Safari 15.4 · Firefox 150 · Chrome 158 | 호환 자료 `css/selectors/paused.json` · 두 브라우저의 `CSS.supports('selector(:paused)')` 참 | 고침 |
+| `2-summary.md`:199 | 사실 | 같은 무리의 의사 클래스 "(확인 필요)" → 이름 다섯 | Selectors 4 「10. Resource State Pseudo-classes」 | 고침 |
+| `2-summary.md`:145 · 201 · `3-answer.md`:62 | 사실 | 전이를 상태 규칙에만 둔 때 · 빈 경로 · `border` 를 통째로 다시 적은 때의 추론 → 잰 값 | 잰 값(두 브라우저 — `transition` 을 `:paused` 규칙에만 두면 재생을 시작한 뒤 60ms 에 `opacity` 가 이미 1 이고 전환이 없다. 멈출 때는 `opacity` 전환이 돈다 · 빈 경로는 재생 막대를 눌러도 `paused` 참 · `border: orange` 만 적으면 선 모양 `none`, 두께 0px) | 고침 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 명시도(클래스 하나와 의사 클래스 하나) · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 4 · 질문정답 0 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 0 · 확인하지 못함 0.
+
+### selectors/38-autofill
+
+본 것: `2-summary.md` 262줄 · `1-question.md` 103줄 · `3-answer.md` 153줄(518줄).
+
+| 파일:줄 | 갈래 | 앞 → 뒤 (또는 제안의 안) | 근거 | 판정 |
+|---|---|---|---|---|
+| `2-summary.md`:82 · 189 · 213 ~ 214 · 260 · `3-answer.md`:33 · 144 | 사실 | 원본 예제의 `background: #fef3c7 !important` 가 "보이지 않을 수 있다 (확인 필요)" · 까닭 "으로 짐작된다 (확인 필요)" → Chrome 159 에서 보이지 않음 · 브라우저의 `!important` 가 작성자의 `!important` 보다 앞섬 | Chromium 의 기본 스타일 시트 `html.css`(`input:-internal-autofill-selected, … { background-image:none !important; background-color: light-dark(#E8F0FE, rgba(70,90,126,0.4)) !important; color: FieldText !important; }`) · Firefox 의 `forms.css`(`input:autofill, select:autofill, textarea:autofill { background-color: -moz-autofill-background !important; … }`) · CSS Cascading 5 의 차례 "Transition declarations · Important user agent declarations · Important user declarations · Important author declarations · …" · 잰 값(Chrome 159 — 정답 코드의 규칙을 준 칸의 배경 계산값 `rgb(232, 240, 254)`, 화면의 색도 같다. 테두리 `rgb(245, 158, 11)` · 고리 1px) | 고침 |
+| `2-summary.md`:140 | 이해 | `!important` 의 풀이 "일반 선언끼리의 싸움에서는 거의 언제나 이긴다" → "중요 표시가 없는 선언과의 싸움에서는"(중요 선언이 다투는 상대가 일반 선언이라는 뜻이 앞 문장으로는 읽히지 않았다) | Cascading 5 "An important declaration takes precedence over a normal declaration." | 고침 |
+| `2-summary.md`:65 · 97 · 127 · 161 · `3-answer.md`:11 · 21 · 72 | 사실 | "(코드에서 읽은 것 — 렌더 실측 아님)" · 두 상태가 함께 걸린다는 "추론" → 잰 값 | 잰 값(Chrome 159 — 「kim」 을 친 칸은 `:autofill` 에 맞지 않고 회색. 채운 직후 50ms 에 `background-color` · 테두리 색 · `box-shadow` 가 전환 중. `inset 0 0 0 1000px #eff6ff` 를 준 칸의 안쪽 화면 색 `rgb(239, 246, 255)` · 채운 칸은 `:focus:autofill` 에 맞는다) · CSS Backgrounds 3 "the inner shadows of an element are drawn immediately above the background of that element (below the borders and border image, if any)." | 고침 |
+| `2-summary.md`:212 | 사실 | 보장의 표 "선택자의 정의(원본 설명)" → 명세 | Selectors 4 "The :autofill pseudo-class represents input elements that have been automatically filled by the user agent, and have not been subsequently altered by the user." · HTML 표준 "The :autofill and :-webkit-autofill pseudo-classes must match input elements which have been autofilled by user agent." | 고침 |
+| `2-summary.md`:258 ~ 259 | 낡음 | `:-webkit-autofill` "오래된 … 계열에서는 … (확인 필요)" → 접두사 없는 이름의 지원 판 · 옛 별칭 · Firefox 는 아이디 · 비밀번호 칸만 | 호환 자료 `css/selectors/autofill.json`(Chrome 110 · Firefox 86 · Safari 15, `-webkit-` 는 Chrome 1 · Safari 3. Firefox 의 주 "matches autofilled username and password fields, but not other autocompleted fields") · Selectors 4 ":-webkit-autofill must be treated as a legacy selector alias of :autofill." | 고침 |
+| `2-summary.md`:261 | 사실 | `-webkit-text-fill-color` 의 (확인 필요) → 브라우저가 `color` 도 `!important` 로 둠 · 잰 값 | Chromium `html.css` 의 `color: FieldText !important` · 잰 값(Chrome 159 — `:autofill` 에 `color: red` 를 준 칸의 글자에 빨간 화소 0개, `-webkit-text-fill-color: red` 를 준 칸은 690개) | 고침 |
+| `2-summary.md`:262 | 사실 | 긴 `transition` 지연 "알려져 있다 (확인 필요)" → 전환 중인 값이 브라우저의 `!important` 보다 앞섬 · 잰 값 | Cascading 5 의 차례(맨 앞이 "Transition declarations") · 잰 값(Chrome 159 — `transition: background-color 600000s` 를 준 칸의 배경 `rgb(255, 255, 255)`) | 고침 |
+| `2-summary.md`:263 | 사실 | 고쳐 쓰면 풀림 "일반적인 동작이다 (확인 필요)" → 표준 · 잰 값 | HTML 표준 "These pseudo-classes must stop matching if the user edits the autofilled field." · 잰 값(Chrome 159 — 채운 칸에 한 글자를 더 치면 `:autofill` 이 풀리고 테두리가 회색으로) | 고침 |
+| `2-summary.md`:264 | 사실 | `select` · `textarea` "브라우저마다 다를 수 있다 (확인 필요)" → 표준은 `input` 만 · 두 브라우저의 기본 스타일 시트에는 규칙이 있음 · 실제로 붙는지는 재지 못함(확인 표시를 남김) | 위의 두 스타일 시트 · HTML 표준 | 고침 |
+| `1-question.md`:56 · 62 | 구조(제안) | 실습의 「만들 것」과 요구 4 가 "배경"이 바뀐다고 적는데 Chrome 159 에서는 배경이 바뀌지 않는다 — "배경"을 빼거나 "브라우저가 막으면 보이지 않는다"를 넣는 안(확인 방법은 테두리 색만 보게 되어 있어 그대로 두었다) | 첫 줄과 같음 | 제안 |
+
+문장 다듬기: 0줄.
+
+맞다고 확인한 것(고치지 않음): 바깥 그림자는 배경에 닿지 않음(Backgrounds 3 "the outer box-shadows of an element are drawn immediately below the background of that element") · 명시도 · 질문 1 ~ 8 의 답.
+
+갈래별 수: 사실 7 · 질문정답 0 · 낡음 1 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 2(`select` · `textarea` 에 `:autofill` 이 붙는지 — 채워지게 만들지 못했다 · 사용자 이름 칸의 자동완성 — 카드 정보 칸으로 쟀고 저장된 아이디로는 재지 못했다. Firefox 에서도 재지 못했다).
+
+### 묶음 13 의 합계와 다음 묶음에 알릴 것
+
+다섯 주제 2,700줄. 고침 — 사실 29 · 낡음 6 · 이해 3. 구조 제안 5. 확인하지 못함 5. 퀴즈 질문의 글은 고치지 않았다(35 의 실습 「확인 방법」 한 줄의 "지원 여부는 확인 필요"만 잰 값으로 바꿨다).
+
+- **초안의 단계가 바뀐 선택자가 있다** — `:local-link` 는 Level 4 에서 Level 5 로 미뤄졌고 규칙(프래그먼트 비교)도 뒤집혔다. 글이 "Level 4 초안은 … 적는 것으로 보인다"라고 적은 자리는 지금의 편집자 초안과 W3C 에 실린 옛 판을 둘 다 받아 본다. Level 4 의 「바뀐 점」 목록에 "Deferred … to Level 5"로 적힌 것이 여럿이다(`:blank` · 격자 열 선택자 · 시간 차원 의사 클래스 · `:interest-source`).
+- **"영영 ~ 않는다" · "~ 방법이 없다"는 스크립트의 길을 따로 본다** — 36 의 "소스가 비면 영영 걸리지 않는다"는 재생 막대로는 맞고 `play()` 로는 틀렸다. 의사 클래스가 보는 것이 화면의 일이 아니라 요소의 값(`paused`)이기 때문이다.
+- **미디어 상태 의사 클래스는 2026년에 세 엔진이 다 받게 됐다**(Chrome 158 · Firefox 150) — "지원이 제한적"이라 적힌 자리는 호환 자료로 다시 본다.
+- **자동완성은 Chrome 의 개발자 도구 프로토콜 `Autofill.trigger` 로 화면 없이 일으킬 수 있다**(카드 정보 칸 · `localhost` 로 연 쪽). 인쇄는 인쇄 매체 흉내와 PDF 내보내기(쪽마다 글자를 뽑아 대조)로 잰다 — Firefox 도 PDF 는 내보낼 수 있다.
+- 소스가 빈 미디어에서 `play()` 가 돌려주는 약속은 끝나지 않는다 — 재는 스크립트가 그것을 기다리면 멈춘다.
