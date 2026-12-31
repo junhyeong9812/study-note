@@ -1535,18 +1535,24 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 
 | 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
 |---|---|---|---|---|
-| 2-summary 「어디서 틀리나 4」 · 3-answer 정답 6 | 사실 | 「`a` 가 큰 정수면 실수로 바꾸는 순간 아래 자리가 잘리고」 → 오차는 몫과 곱의 반올림에서 오고 값의 크기에 비례한다 — `a` 가 실수로 정확히 옮겨지는 여섯 자리 수에서 이미 `1e-10` 을 넘는다(`a=548875, b=67` · hypothesis 가 보고한 `a=705991, b=85`). 「반례를 찾아낼 가능성이 높다」 → 원본 그대로 돌리면 실패한다 | 실행(Python 3.12.3 · hypothesis 6.179.0): `assert 1.1641532182693481e-10 < 1e-10` · 세 번 모두 실패, 반례는 매번 다름 · 45만 아래에서 무작위 300만 쌍은 모두 통과 | 고침 |
+| 2-summary 「어디서 틀리나 4」 · 3-answer 정답 6 | 사실 | 「`a` 가 큰 정수면 실수로 바꾸는 순간 아래 자리가 잘리고」 → 오차는 몫과 곱의 반올림에서 오고 값의 크기에 비례한다 — `a` 가 실수로 정확히 옮겨지는 여섯 자리 수에서 이미 `1e-10` 을 넘는다(`a=548875, b=67` · hypothesis 가 보고한 `a=705991, b=85`). 「반례를 찾아낼 가능성이 높다」 → 원본 그대로 돌리면 대개 실패한다(100번 가운데 88번) | 실행(Python 3.12.3 · hypothesis 6.179.0): `assert 1.1641532182693481e-10 < 1e-10` · 저장된 반례 없이 100번 돌려 88번 실패 · 12번 통과, 반례는 매번 다르고 `a` 는 여섯~열일곱 자리 · 45만 아래에서 무작위 300만 쌍은 모두 통과 | 고침 |
 | 2-summary 「어디서 틀리나 4」 | 사실 | `OverflowError` 「를 낼 수 있다 (확인 필요)」 → Python 은 낸다(`10**400 / 3`) · 다만 `st.integers()` 로 뽑은 2000개 가운데 가장 큰 값이 127비트라 이 예외는 보지 못했다고 한정 | 실행: `OverflowError: integer division result too large for a float` | 고침 |
 | 2-summary 「어디서 틀리나 5」 · 3-answer 정답 7 | 사실 | `assume` 에 걸린 `@example` 을 「조용히 넘기는지 오류로 다루는지는 버전에 따라 (확인 필요)」 → 6.179.0 은 조용히 넘긴다 · 「건강 검사로 경고하거나 실패로 다룰 수 있다 (확인 필요)」 → 원본 테스트는 `FailedHealthCheck` 로 실패한다 | hypothesis 6.179.0 `core.py` 의 주석: "Odd though it seems, we deliberately support explicit examples that are then rejected by a call to `assume()`." · `_settings.py` 의 `filter_too_much`: "Check for when the test is filtering out too many test cases, either through use of assume or .filter" · 실행: `0 inputs were generated successfully, while 50 inputs were filtered out` · `st.integers(min_value=0)` 2000개 가운데 30 이하 1% | 고침 |
 | 2-summary 「구현 세부사항」 표 | 사실 | 기본 100회 `(확인 필요)` → `settings().max_examples == 100` · `deadline` 200밀리초 | 실행(hypothesis 6.179.0) · `_settings.py`: "Since Hypothesis generates 100 (by default) inputs per test execution" | 고침 |
 | 2-summary 「더 들어가면」 여섯 줄 | 사실 | `(확인 필요)` 여섯 → `.hypothesis/examples` · 서로게이트를 빼는 `st.text()` · `isclose` 와 `Fraction` 으로 다시 쓴 속성이 통과하는 것 · `stateful` · `st.data()` · `st.builds` | hypothesis 6.179.0 `strategies/_internal/core.py` 의 `text` 설명글: "The default alphabet strategy can generate the full unicode range but excludes surrogate characters because they are invalid in the UTF-8 encoding." · `data` 설명글: "Provides an object ``data`` with a ``data.draw`` function" · `configuration.py`: `Path.cwd() / ".hypothesis"` · 실행 | 고침 |
 | 2-summary 「더 들어가면」 | 낡음 | (보탬) 원본의 `whitelist_categories` 는 옛 이름이고 지금 이름은 `categories` 다 — 6.179.0 은 옛 이름도 경고 없이 받는다 | 같은 `core.py` 의 `characters`: "these arguments are deprecated aliases for backwards compatibility" · 실행: 두 이름 모두 돈다 | 고침 |
-| 3-answer 정답 1 · 2 · 3 · 8 · 「풀이 요점」 | 질문정답 | 「예상」 → 「결과」(`lst=[]` 와 `ValueError: max() iterable argument is empty`) · 「테스트가 실패하면」 → `2 failed, 7 passed` 이고 실패하는 둘이 나눗셈과 피보나치 · 정답 8 의 `(추론)` 표시를 「원본에는 없는 이야기」로 | 실행(pytest 9.2.0 · hypothesis 6.179.0) | 고침 |
-| 3-answer 의 정답 코드 · 2-summary 「어디서 틀리나 4 · 5」 | 구조 | 원본의 두 테스트가 그대로는 실패한다 — 상한을 둔 strategy(`st.integers(min_value=0, max_value=30)`)와 상대 오차로 고친 판을 정답 코드 옆에 나란히 싣는 안. `whitelist_categories` 를 `categories` 로 바꾼 판도 함께 | 실행: 고친 꼴 셋이 통과 | 제안 |
+| 3-answer 정답 1 · 2 · 3 · 8 · 「풀이 요점」 | 질문정답 | 「예상」 → 「결과」(`lst=[]` 와 `ValueError: max() iterable argument is empty`) · 「테스트가 실패하면」 → 대개 `2 failed, 7 passed` 이고 실패하는 둘이 나눗셈과 피보나치(나눗셈이 통과해 `1 failed, 8 passed` 인 때가 100번 가운데 12번) · 정답 8 의 `(추론)` 표시를 「원본에는 없는 이야기」로 | 실행(pytest 9.2.0 · hypothesis 6.179.0) | 고침 |
+| 3-answer 의 정답 코드 · 2-summary 「어디서 틀리나 4 · 5」 | 구조 | 원본의 두 테스트가 그대로는 실패한다(나눗셈은 대개) — 상한을 둔 strategy(`st.integers(min_value=0, max_value=30)`)와 상대 오차로 고친 판을 정답 코드 옆에 나란히 싣는 안. `whitelist_categories` 를 `categories` 로 바꾼 판도 함께 | 실행: 고친 꼴 셋이 통과 | 제안 |
 
 `@given` 에 `assert add(a, b) == 5` 를 쓰면 `a=0, b=0` 으로 줄어 실패하는 것 · `'L'` 분류가 `Ll` · `Lm` · `Lo` · `Lu` 의 글자를 만드는 것 · 「문법」의 `clamp` 예가 통과하는 것 · `fib(0) == 0` 도 돌려 보았다 — 글이 맞다.\
 문장 다듬기: 없음.\
 갈래별 수 — 사실 12 · 질문정답 7 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 11 의 출처 대조
+
+- 다섯 주제의 고친 자리를 출처(pytest · CPython · coverage.py · pytest-cov · pytest-randomly · mutmut 저장소의 문서, xUnit Patterns 웹판, Fowler 의 글)를 새로 받아 견주고, 정답 코드와 작은 테스트를 같은 판의 라이브러리로 처음부터 다시 돌렸다.
+- 바로잡은 것 하나: `11-property-testing` 의 나눗셈 테스트를 「원본 그대로 돌리면 실패한다 · 반례는 여섯~여덟 자리」로 단정한 자리 셋(2-summary 「어디서 틀리나 4」 · 3-answer 정답 6 · 「풀이 요점」) → 대개 실패한다(100번 가운데 88번)로. 반례의 `a` 는 열일곱 자리까지 나왔다. 위 표도 맞추어 고쳤다.
+- `08-test-patterns` 질문 글의 13개 → 12개는 다시 돌려 `12 passed` 를 보았다 — 맞다.
 
 ### 묶음 11 의 검사
 
@@ -1559,8 +1565,9 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 
 ### 다음 묶음이 알아야 할 것
 
-- 「실행하지 않음」이라 적힌 정답 코드가 실제로는 실패하는 주제가 둘이었다 — `10-coverage`(`1 failed, 10 passed`)와 `11-property-testing`(`2 failed, 7 passed`). 글이 「실패할 것으로 읽힌다」고 적은 자리는 돌려서 수까지 확정한다.
+- 「실행하지 않음」이라 적힌 정답 코드가 실제로는 실패하는 주제가 둘이었다 — `10-coverage`(`1 failed, 10 passed`)와 `11-property-testing`(대개 `2 failed, 7 passed`). 글이 「실패할 것으로 읽힌다」고 적은 자리는 돌려서 수까지 확정한다.
 - 내가 새로 쓴 일반화가 한 번 틀렸다 — 나눗셈 속성의 「가장 작은 반례」를 `b` 여섯 값으로만 찾고 적었다가, `b` 를 넓히자 더 작은 쌍이 나왔다. 「가장 작은」 같은 말은 찾은 범위를 함께 적거나 쓰지 않는다.
+- 무작위 입력을 쓰는 테스트는 서너 번 돌린 결과로 「실패한다」고 적지 않는다 — 나눗셈 테스트를 세 번 돌려 세 번 실패한 것을 보고 그렇게 적었다가, 100번 돌리니 12번은 통과했다. 저장된 반례(`.hypothesis`)를 지우고 여러 번 돌려 비율을 센다.
 - hypothesis 가 보고하는 반례는 돌릴 때마다 다를 수 있다(나눗셈 테스트) — 글에 반례를 적을 때는 「같은」을 붙이고 판을 적는다.
 - 원본 설정 예의 `"\.\.\."` 처럼 TOML 로는 읽히지 않는 조각이 있다 — 설정 파일의 예는 `tomllib` 로 한 번 읽혀 본다.
 - 다른 영역에 알릴 것: pytest 9 에서 `xfail_strict` 의 문서 이름이 `strict_xfail` 로 바뀐 것 · `-k` 가 마커 이름에도 맞는 것 · coverage.py 의 `exclude_lines` 가 기본 패턴을 지우는 것(`exclude_also` 는 7.2.0 부터) · hypothesis 의 `whitelist_categories` 가 `categories` 의 옛 이름인 것은 `languages/python` 의 테스트 글과 `python-patterns/13-testing-patterns` 에 같은 사실이 있을 수 있다. Meszaros 의 Test Spy 정의(진짜 구현의 실행을 요구하지 않는다)는 다른 언어의 테스트 더블 글(Mockito 의 `spy`)과 견줄 자리다.
