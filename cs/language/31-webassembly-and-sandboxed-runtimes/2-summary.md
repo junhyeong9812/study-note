@@ -47,7 +47,7 @@
 ```
 
 - 명세의 Security Considerations: "WebAssembly provides no ambient access to the computing environment in which code is executed." 환경과의 상호작용은 호스트가 주고 모듈이 import한 함수를 부르는 것으로만 일어난다(같은 절).
-- Wasm 명령 집합에는 시스템 콜 명령도, 임의의 주소로 뛰는 명령도, 주소 공간의 아무 곳이나 읽는 명령도 없다. 할 수 있는 일은 크게 넷이다 — 자기 스택의 값 계산, 자기 선형 메모리 읽고 쓰기(3절), 번호로 고른 함수 부르기(4절), import한 함수 부르기(5절).
+- Wasm 명령 집합에는 시스템 콜 명령도, 임의의 주소로 뛰는 명령도, 주소 공간의 아무 곳이나 읽는 명령도 없다. 할 수 있는 일은 크게 넷이다 — 자기 스택의 값 계산, 자기 선형 메모리와 전역 변수 읽고 쓰기(3절), 번호로 고른 함수 부르기(4절), import한 함수 부르기(5절).
 
 맞바꿈은 이렇다. 프로세스 격리는 어떤 언어 · 어떤 바이너리든 그대로 돌린다. 대신 경계를 넘을 때마다 커널을 거친다([os/30](../../os/30-ipc/2-summary.md)). Wasm은 경계를 함수 호출로 넘는다. 대신 코드를 Wasm으로 다시 컴파일해야 하고, 호스트가 내준 함수 밖의 일(스레드 · 소켓 · 파일)은 호스트가 그 함수를 만들어 줘야 쓸 수 있다.
 
@@ -187,7 +187,7 @@ set_name(len = 70000)    -> RuntimeError: memory access out of bounds
   call(slot 7, 21) -> RuntimeError: table index is out of bounds
   ```
 
-- **남는 것.** 형이 같은 **다른 함수**의 번호로 바꿔 부르는 것은 막히지 않는다(위에서 `$secret`의 형이 같았다면 불렸을 것이다). 같은 문서는 이것을 "code reuse attacks against indirect calls"라고 부르고, 보호가 함수 단위의 굵기라고 적는다.
+- **남는 것.** 형이 같은 **다른 함수**의 번호로 바꿔 부르는 것은 막히지 않는다(위에서 `$secret`의 형만 `$unary`로 바꿔 돌리니 `call(slot 1, 21)`이 777을 냈다). 같은 문서는 이것을 "code reuse attacks against indirect calls"라고 부르고, 보호가 함수 단위의 굵기라고 적는다.
 - **C의 지역 변수.** 주소를 취한 지역 변수는 호출 스택이 아니라 선형 메모리 안의 따로 된 스택에 놓인다(같은 문서 — "a separate user-addressable stack in linear memory"). 그래서 C로 쓴 게스트의 스택 넘침은 반환 주소 대신 **옆의 자료**를 덮는다. Lehmann 외(USENIX Security 2020)는 초록에서 네이티브에서는 완화책 때문에 통하지 않게 된 고전적인 취약점이 Wasm 바이너리에서는 "completely exposed"라고 적는다. webassembly.org의 문서는 스택 보호(SSP)를 Wasm 프로그램에 "not needed"라고 하고, 메모리 무작위화(ASLR과 비슷한 것)를 앞으로 더할 수 있는 보호로 든다. 반환 주소와 코드는 구조로 지켜지지만, 선형 메모리 안의 자료를 지키는 장치는 따로 주어지지 않는다는 뜻이다.
 
 ### 5. import와 호스트 함수 — 받은 것만 할 수 있다
@@ -198,7 +198,7 @@ set_name(len = 70000)    -> RuntimeError: memory access out of bounds
 - 그래서 **import 목록이 권한의 목록**이 된다. 명세의 Security Considerations: "An embedder can establish security policies suitable for a respective environment by controlling or limiting which functional capabilities it makes available for import." 목록은 모듈 파일을 읽으면 돌리기 전에 알 수 있다.
 - 거꾸로 말하면 샌드박스의 세기는 **호스트 함수의 폭**을 넘지 못한다. 호스트가 `read_file(경로)`를 검사 없이 내주면 게스트는 호스트가 읽을 수 있는 파일 전부를 읽는다. 권한 있는 쪽이 남의 부탁을 자기 권한으로 들어주는 꼴이다([ai-engineering/32](../../ai-engineering/32-agent-sandboxing-permissions-and-identity/2-summary.md)의 혼동된 대리인).
 
-**값은 숫자로만 넘는다.** 코어 모듈의 함수가 주고받는 것은 정수와 실수(`i32` · `i64` · `f32` · `f64`)다. 문자열 · 목록 · 구조체는 선형 메모리에 써 두고 번호와 길이를 넘긴다.
+**문자열이라는 형은 없다.** 코어 모듈의 함수가 주고받는 기본 형은 정수와 실수(`i32` · `i64` · `f32` · `f64`)다. 128비트 벡터와 참조(reference)도 있지만(Overview, Values), 참조는 게스트가 비트를 들여다볼 수 없는 값이다. 선형 메모리를 쓰는 게스트는 문자열 · 목록 · 구조체를 메모리에 써 두고 번호와 길이를 넘긴다.
 
 ```text
   게스트                                    호스트
@@ -281,7 +281,9 @@ getenv GREETING              -> "hi"
 
 - 호스트 프로세스(Node)는 `/etc/passwd`를 읽을 수 있고 `HOME`도 갖고 있다. 게스트에게는 둘 다 없다. 게스트가 가진 것은 호스트가 건넨 디렉터리 하나와 변수 하나다.
 - 바이너리는 같다. 권한은 모듈 안이 아니라 **호스트가 인스턴스를 만드는 자리**에서 정해졌다.
-- 연결이 안 된 것은 막아서가 아니다. 소켓을 여는 함수가 import 목록에 없다.
+- 연결이 안 된 것은 호스트가 막아서가 아니다. 소켓을 여는 함수가 import 목록에 없다. `Connection refused`는 Go 표준 라이브러리가 게스트 안에서 흉내 낸 네트워크의 오류다(Go 소스 `net/net_fake.go`).
+- 파일 쪽의 `Invalid argument`도 읽는 법이 있다. Go 표준 라이브러리는 경로를 먼저 정리한 뒤 이름이 맞는 preopen을 찾고, 없으면 디스크립터 자리에 -1을 넣어 `path_open`을 부른다(Go 소스 `syscall/fs_wasip1.go`). 그래서 `/data/../../etc/passwd`는 `/etc/passwd`와 같은 꼴로 실패했다. Go를 거치지 않고 `/data`의 디스크립터에 `../../etc/passwd`를 바로 주면 Node 쪽이 `notcapable`(76)로 거절했다(같은 Node에서 `path_open`을 직접 불러 봄).
+- Node 20부터는 `new WASI`에 `version: 'preview1'`을 꼭 적어야 한다(Node 문서 — 위 실험의 18.19.1에서는 적지 않아도 된다).
 - 이 실험이 보인 것은 능력 모형의 **모양**이다. Node 문서는 자기 WASI 구현을 보안 경계로 쓰지 말라고 적는다 — "While the capability features are supported, they do not form a security model in Node.js. For example, the file system sandboxing can be escaped with various techniques."(Node.js 문서 WASI, Security) 믿을 수 없는 코드에는 그 보장을 내건 런타임을 쓴다.
 
 ### 7. 호스트가 맡는 것 — 시간 · 메모리 · 런타임의 버그
@@ -411,7 +413,7 @@ fresh view : view.length = 131072  guest peek(100) = 9
 
 ## 핵심 문장
 
-- Wasm의 격리는 커널이 아니라 코드의 형식에서 나온다. 검증을 지난 모듈은 자기 스택 · 자기 선형 메모리 · 번호로 고른 함수 · import한 함수밖에 건드리지 못한다.
+- Wasm의 격리는 커널이 아니라 코드의 형식에서 나온다. 검증을 지난 모듈은 자기 스택 · 자기 선형 메모리와 전역 변수 · 번호로 고른 함수 · import한 함수밖에 건드리지 못한다.
 - 선형 메모리는 바이트 배열이고 게스트의 포인터는 그 번호다. 배열 밖은 트랩이고 배열 안의 넘침은 조용하다 — 지켜지는 것은 호스트이지 게스트의 자료가 아니다.
 - 반환 주소와 코드는 선형 메모리 밖에 있고 함수 포인터는 형을 대조하는 표의 번호다. 그래서 넘침이 코드를 바꾸지는 못하지만 자료와 "형이 같은 다른 함수"는 바꾼다.
 - import 목록이 권한의 목록이다. 샌드박스의 세기는 호스트가 내준 함수의 폭을 넘지 못한다.
@@ -441,10 +443,10 @@ fresh view : view.length = 131072  guest peek(100) = 9
   - Wasmtime 문서 — Security <https://docs.wasmtime.dev/security.html> · Interrupting Wasm Execution <https://docs.wasmtime.dev/examples-interrupting-wasm.html> · Tuning Wasmtime for Fast Instantiation <https://docs.wasmtime.dev/examples-fast-instantiation.html>
   - Component Model 문서 "Why the Component Model?" <https://component-model.bytecodealliance.org/design/why-component-model.html>
   - Node.js 문서 — WASI(Security 절은 최신 문서, 예제는 v18 문서) <https://nodejs.org/api/wasi.html> · <https://nodejs.org/docs/latest-v18.x/api/wasi.html>
-  - Go 블로그 "WASI support in Go"(2023-09-13) <https://go.dev/blog/wasi> · Go 1.27.1 배포본의 `lib/wasm/go_wasip1_wasm_exec`
+  - Go 블로그 "WASI support in Go"(2023-09-13) <https://go.dev/blog/wasi> · Go 1.27.1 배포본의 `lib/wasm/go_wasip1_wasm_exec` · `src/syscall/fs_wasip1.go`(`preparePath`) · `src/net/net_fake.go`
   - Envoy 문서 "Wasm"(확장 지점 · 실행 모형 · 런타임) <https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/advanced/wasm> · Proxy-Wasm 규격 README <https://github.com/proxy-wasm/spec>
   - Lehmann · Kinder · Pradel, "Everything Old is New Again: Binary Security of WebAssembly", USENIX Security 2020 — **초록만** 읽음 <https://www.usenix.org/conference/usenixsecurity20/presentation/lehmann>
 - 실험 목록(2026-12-31, Linux 7.0 x86-64 · i7-13700HX · 일반 사용자)
-  - Node 18.19.1(V8 10.2) + 손으로 조립한 모듈: 검증이 거절하는 다섯(실험 A) · 선형 메모리의 경계와 `grow` · 경계 안의 넘침(실험 B) · `call_indirect`의 형 검사(4절) · import 없는 인스턴스화와 호스트 함수(실험 C) · 끝없는 재귀 · 0으로 나누기 · Worker 안의 끝없는 반복(실험 E, 2회) · 인스턴스 1만 개와 프로세스 200개(3회) · 자란 메모리와 옛 뷰
-  - Go 1.27.1 `GOOS=wasip1` + Node `node:wasi`: preopen과 환경 변수를 주지 않은 실행과 준 실행(실험 D)
-  - 돌리지 않음: Wasmtime(연료 · 에폭 · 가드 영역 · 풀링 할당기 — 문서 인용), Component Model과 WASI 0.2 · 0.3(문서 인용), Envoy의 Wasm 필터(문서 인용), C 컴파일러가 만든 모듈의 스택 넘침(이 PC에 Wasm 링커가 없다 — 손으로 쓴 모듈의 `memory.copy`로 대신했다), 형이 같은 다른 함수로 바꿔 부르기(문서 인용)
+  - Node 18.19.1(V8 10.2) + 손으로 조립한 모듈: 검증이 거절하는 다섯(실험 A) · 선형 메모리의 경계와 `grow` · 경계 안의 넘침(실험 B) · `call_indirect`의 형 검사와 형이 같은 다른 함수 부르기(4절) · import 없는 인스턴스화와 호스트 함수(실험 C) · 끝없는 재귀 · 0으로 나누기 · Worker 안의 끝없는 반복(실험 E, 2회) · 인스턴스 1만 개와 프로세스 200개(3회) · 자란 메모리와 옛 뷰
+  - Go 1.27.1 `GOOS=wasip1` + Node `node:wasi`: preopen과 환경 변수를 주지 않은 실행과 준 실행 · `path_open`을 직접 불러 본 것(실험 D)
+  - 돌리지 않음: Wasmtime(연료 · 에폭 · 가드 영역 · 풀링 할당기 — 문서 인용), Component Model과 WASI 0.2 · 0.3(문서 인용), Envoy의 Wasm 필터(문서 인용), C 컴파일러가 만든 모듈의 스택 넘침(이 PC에 Wasm 링커가 없다 — 손으로 쓴 모듈의 `memory.copy`로 대신했다)

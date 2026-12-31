@@ -80,9 +80,9 @@
 
    ```javascript
    // 실행 (가)
-   new WASI({ args: ['guest'], env: {}, preopens: {} });
+   new WASI({ version: 'preview1', args: ['guest'], env: {}, preopens: {} });
    // 실행 (나) — notes 디렉터리 안에 note.txt가 있다
-   new WASI({ args: ['guest'], env: { GREETING: 'hi' }, preopens: { '/data': notesDirectory } });
+   new WASI({ version: 'preview1', args: ['guest'], env: { GREETING: 'hi' }, preopens: { '/data': notesDirectory } });
    ```
 
 8. (경계) 아래 모듈의 `spin()`을 호스트의 본 스레드에서 부르면 어떻게 되는가? Worker 스레드 안에서 부르고 본 스레드가 500 ms 뒤에 그 Worker를 끝내면 어떻게 되는가? `down(0)`은 어떻게 끝나는가? 검증을 지난 모듈인데도 이런 일이 생기는 까닭은 무엇이고, 그래서 호스트가 따로 정해야 하는 것은 무엇무엇인가? Wasmtime의 연료(fuel)와 에폭(epoch)은 무엇을 맞바꾸는가?
