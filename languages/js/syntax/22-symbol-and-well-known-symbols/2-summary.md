@@ -1282,7 +1282,7 @@ node20 에서 **`TypeError`** 다. 약한 키가 될 수 있는 심볼은 **장�
 
 ## 더 들어가면
 
-**이 버전의 잘 알려진 심볼 목록 — 세 버전이 같다**(블록은 [3-answer.md](3-answer.md) 11번 — node20 · node18 · Chrome 151 이 **15개 한 글자도 같다**).
+**이 버전의 잘 알려진 심볼 목록 — 세 버전이 같다**(블록은 `3-answer.md` 11번 — node20 · node18 · Chrome 151 이 **15개 한 글자도 같다**).
 
 - ★★ **15개 중 `dispose`·`asyncDispose` 둘은 ES2026 명세 본문에 없다** — 내려받은 ES2026 본문에서 `dispose` 가 **한 번도** 안 나오고, finished proposals 표는 Explicit Resource Management 를 **2027** 로 적는다.
   그런데 **세 버전 다 그 심볼을 갖고 있다.** ★★★ **「심볼이 있다」와 「문법이 있다」는 다른 질문이다** — `using` 선언은 **node 두 버전에서 `SyntaxError`** 이고 **Chrome 151 만 컴파일한다.**
@@ -1290,7 +1290,7 @@ node20 에서 **`TypeError`** 다. 약한 키가 될 수 있는 심볼은 **장�
 - ★ **`using` 의 문구가 두 버전에서 달라진다**(`Unexpected identifier` / `Unexpected identifier 'r'`) — 이 주제에서 **문구만** 달라진 블록이다.
 - ★ `Symbol.iterator` 자신은 `Symbol` 에 **`writable: false` · `configurable: false`** 로 붙어 있다 — 잘 알려진 심볼은 **바꿀 수 없는 상수**다. 바꿀 수 있는 것은 **각 객체의 그 키에 무엇을 두느냐**다.
 
-**두 판 대조기** — 이 배치의 node probe가 두 판에서 갈렸나를 스크립트가 센다(전문은 [3-answer.md](3-answer.md) 의 실행 검증). 이 주제의 것은 `22f`·`22g`·`22h`·`22i` 넷이고, 배치 전체의 집계 줄은 다음과 같다.
+**두 판 대조기** — 이 배치의 node probe가 두 판에서 갈렸나를 스크립트가 센다(전문은 `3-answer.md` 의 실행 검증). 이 주제의 것은 `22f`·`22g`·`22h`·`22i` 넷이고, 배치 전체의 집계 줄은 다음과 같다.
 
 `identical 18  ·  differs 6  ·  total 24`
 

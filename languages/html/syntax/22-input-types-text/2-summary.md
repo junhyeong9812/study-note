@@ -496,7 +496,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The input element」](https://html.spec.whatwg.org/multipage/input.html) 절 — Text·Search·Telephone·URL·Email·Password 상태의 **값 정화(value sanitization) 알고리즘**과 **제약 검증** 줄, 「valid email address」 정의, 그리고 [HTML-AAM](https://w3c.github.io/html-aam/)(타입별 역할). **명세 본문은 2026-09-26 에 받아 해당 절을 직접 읽었다.**
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 [21번 주제](../21-form-submission-model/3-answer.md)의 `## 실행 검증` 절에 있다(같은 하네스다).\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 21번 주제(`21-form-submission-model/3-answer.md`)의 `## 실행 검증` 절에 있다(같은 하네스다).\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — HTML 에는 언어 버전이 없다. 여섯 타입은 전부 오래된 표면이라 Baseline 조회 대상으로 따로 세지 않았다.
 **선행** — [21번 주제](../21-form-submission-model/2-summary.md)(무엇이 서버에 실리나).
