@@ -10,7 +10,7 @@
 **예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
 
 에러 메시지는 `나이 파싱 실패: ` 뒤에 `ParseIntError` 의 메시지가 붙은 한 줄이다.
-`ParseIntError` 의 메시지는 `invalid digit found in string` 으로 안다(확인 필요).
+숫자가 아닌 글자를 만난 `ParseIntError` 의 메시지는 `invalid digit found in string` 이다(Rust 1.92 — 문구는 표준 라이브러리 구현의 것이라 약속은 아니다).
 두 `ensure!` 는 실행되지 않는다.
 
 **왜 그런가**
@@ -46,7 +46,7 @@
 하지만 `?` 를 붙이지 않고 `_not_found` 에 받기만 하므로 함수가 끝나지 않는다.
 그다음 `Ok(())` 가 반환되어 `match` 의 `Ok(())` 갈래가 실행된다.
 근거: 2-summary 「어디서 틀리나 6」 · 「동작 방식 (8)」.
-(단, 이 흐름은 「어디서 틀리나 4」의 컴파일 문제가 없다는 전제 위에 있다.)
+(단, 원본 코드 그대로는 컴파일되지 않는다 — 이 흐름은 「어디서 틀리나 4」의 두 곳을 고친 뒤의 것이다.)
 
 ### 4. 성공할 때 설명 문자열을 만드는 비용
 
@@ -351,7 +351,7 @@ fn main() {
 - `with_context` 의 클로저는 에러일 때만 불린다.
 - `bail!` 은 펼치면 `return Err(…)` 이고, `ensure!` 는 그 앞에 `if !조건` 을 둔 것이다.
 - `_not_found` 처럼 `?` 없이 받은 `Err` 는 흐름을 멈추지 않는다.
-- 주의: `parse_age(…)` 의 에러 타입은 이미 `Box<dyn Error>` 인데, 이것이 `E: Error` 조건을 만족하지 않으면 `create_user` 의 `with_context` 줄은 컴파일되지 않는다(확인 필요) — 그럴 때는 그 줄을 `map_err(|e| format!("'{}' 사용자 생성 중: {}", name, e))?` 로 바꾸면 같은 메시지를 얻는다(원본에 근거 없음 — 추론).
+- 주의: 위 정답 코드는 원본 그대로이고, rustc 1.92 로는 두 곳에서 컴파일되지 않는다. ① `parse_age(…)` 의 에러 타입은 이미 `Box<dyn Error>` 인데 이것은 `E: Error` 조건을 만족하지 않아 `create_user` 의 `with_context` 줄이 막힌다(E0599) — 그 줄을 `map_err(|e| format!("'{}' 사용자 생성 중: {}", name, e))?` 로 바꾸면 같은 메시지를 얻는다. ② `find_user` 는 참조 인자가 둘이라 돌려주는 `&User` 의 수명을 적어야 한다(E0106) — `fn find_user<'a>(users: &'a [User], name: &str) -> Result<&'a User>`. 이 둘을 고치면 컴파일되고, 네 경우는 차례로 `성공: Alice(30세)` · `실패: 이름이 비어있습니다` · `실패: 'Alice' 사용자 생성 중: 나이가 비현실적입니다: 300` · `실패: 'Bob' 사용자 생성 중: 나이 파싱 실패: invalid digit found in string` 을, `items.get(5)` 는 `Err("인덱스 범위 초과")` 를, `process_users` 는 `완료` 를 찍는다.
 
 ## 실행 검증
 

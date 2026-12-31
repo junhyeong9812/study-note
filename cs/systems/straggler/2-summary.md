@@ -137,7 +137,7 @@ MapReduce/Spark 방식. 태스크가 유독 느리면 같은 태스크를 다른
 
 ### 관련 자료
 
-- 따라 친 원본 노트(직접 작성): `/home/jun/project/db-engine-lab/docs/study/Straggler.md`
+- 따라 친 원본 노트(직접 작성): `db-engine-lab/docs/study/Straggler.md`
 - Jeff Dean, Luiz André Barroso, "The Tail at Scale", CACM 2013 *(공저자·게재지는 Claude 보강)*
 - 연결: [striping](../striping/) (Qa) · [nand-flash](../nand-flash/) (SSD GC 스파이크) · [kafka-why-fast](../kafka-why-fast/) (페이지 캐시, acks=all)
 
@@ -171,8 +171,8 @@ MapReduce/Spark 방식. 태스크가 유독 느리면 같은 태스크를 다른
 #### E. 내장 기능으로 있는 것들
 
 - **gRPC**: 서비스 설정(service config)에 hedging policy(`hedgingDelay`, `maxAttempts`)와 retry policy를 선언할 수 있다. 멱등성은 사용자가 보장해야 한다.
-- **Envoy**: request hedging(`hedge_on_per_try_timeout`)과 outlier detection — 연속 5xx·지연 이상치를 보이는 호스트를 일시적으로 로드밸런싱 풀에서 빼낸다. straggler를 "기다리지 않기"가 아니라 "안 보내기"로 다루는 방식.
-- **Hadoop MapReduce / Spark speculative execution**: 같은 스테이지의 다른 태스크들 진행률 중앙값과 비교해 일정 비율 이상 느린 태스크(Spark 기본 `spark.speculation.multiplier` 1.5배, 최소 실행 시간 조건 포함 — 세부 기본값은 확인 필요)를 다른 노드에서 복제 실행하고 먼저 끝난 결과를 채택, 나머지는 kill한다. 출력이 멱등(원자적 커밋)이어야 하므로 태스크 출력은 임시 경로에 쓰고 성공 시 rename하는 커밋 프로토콜을 쓴다.
+- **Envoy**: request hedging(`hedge_on_per_try_timeout`)과 outlier detection — 연속 5xx를 내거나 성공률이 다른 호스트보다 뚜렷이 낮은 호스트를 일시적으로 로드밸런싱 풀에서 빼낸다(느린 응답은 타임아웃으로 실패가 되어야 잡힌다 — 지연 시간 자체를 재는 감지기는 없다). straggler를 "기다리지 않기"가 아니라 "안 보내기"로 다루는 방식.
+- **Hadoop MapReduce / Spark speculative execution**: 같은 스테이지의 다른 태스크들 진행률 중앙값과 비교해 일정 비율 이상 느린 태스크(Spark의 `spark.speculation.multiplier` 기본값은 3.x까지 1.5배였고 4.0부터 3배다 — 태스크의 몇 할이 끝난 뒤부터 볼지 정하는 `spark.speculation.quantile`도 0.75에서 0.9로 올라 덜 공격적이 됐다. 최소 실행 시간 조건 `spark.speculation.minTaskRuntime`은 100ms)를 다른 노드에서 복제 실행하고 먼저 끝난 결과를 채택, 나머지는 kill한다. 출력이 멱등(원자적 커밋)이어야 하므로 태스크 출력은 임시 경로에 쓰고 성공 시 rename하는 커밋 프로토콜을 쓴다.
 
 ### 출처
 

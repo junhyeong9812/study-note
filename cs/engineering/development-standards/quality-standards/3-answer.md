@@ -8,7 +8,7 @@
 
 ### 2. (왜 — 개정 의도)
 
-"쓰기 편함(usability)"을 넘어 상호작용 전반 — 누구나(포용), 별도 설명 없이도(자기 설명) 쓸 수 있는가 — 를 담기 위해서다. 하위 어휘 재편: 2011의 accessibility는 **inclusivity**(다양한 배경·능력의 사용자가 쓸 수 있는가 — 접근성·언어·연령)로 이어졌고, **user assistance**(도움이 필요한 순간 제품이 도움을 주는가)와 **self-descriptiveness**(제품이 스스로 상태와 사용법을 설명하는가 — 화면만 보고 지금 무슨 상태인지 알 수 있는가)가 신규 추가됐다. user interface aesthetics는 **user engagement**로 바뀌었다.
+"쓰기 편함(usability)"을 넘어 상호작용 전반 — 누구나(포용), 별도 설명 없이도(자기 설명) 쓸 수 있는가 — 를 담기 위해서다. 하위 어휘 재편: 2011의 accessibility는 **inclusivity**(다양한 배경·능력의 사용자가 쓸 수 있는가 — 접근성·언어·연령)와 **user assistance**(도움이 필요한 순간 제품이 도움을 주는가) 둘로 나뉘었고, **self-descriptiveness**(제품이 스스로 상태와 사용법을 설명하는가 — 화면만 보고 지금 무슨 상태인지 알 수 있는가)가 새로 들어왔다. user interface aesthetics는 **user engagement**로 바뀌었다.
 
 ### 3. (경계)
 
