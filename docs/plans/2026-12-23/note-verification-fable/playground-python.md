@@ -1446,3 +1446,121 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 - pytest 9 는 `unittest` 의 `subTest` 를 따로 세어 요약에 `4 subtests passed` 처럼 적고, `xfail_strict` 설정의 이름이 `strict_xfail` 로 바뀌었다(옛 이름도 받는다) — 옛 이름을 적은 글은 틀린 것이 아니다.
 - pytest 문서의 `approx` 설명은 `doc/` 이 아니라 `src/_pytest/approx.py` 의 문서 문자열에 있다(`python_api.py` 는 지금 `main` 에 없다).
 - 다른 영역에 알릴 것: `patch` 의 경로 규칙(「찾는 곳을 고친다」와 `import a` 일 때의 반대 경우) · `assert` · `assret` 오타가 3.5 부터(나머지 셋은 3.10 부터) 막힌 것 · pytest 가 ASCII 아닌 `ids` 를 이스케이프하는 것은 `languages/python` 의 테스트 글에 같은 사실이 있을 수 있다. `struct` 의 표준 크기와 네이티브 정렬 · 네트워크 바이트 순서는 `cs/network` · `cs/os` 의 바이트 순서 글과 같은 사실이다.
+
+## 묶음 11 (2026-12-31)
+
+기준 `origin/main` = `b782cfc32` · 이 묶음을 시작한 자리 `b06f1add8`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+`python-testing-deep/` 의 다섯(pytest 마커 · 테스트 더블 · 테스트 패턴 · 코드 커버리지 · Property 기반 테스트)이다. 글에 `(확인 필요)` · `(원본에 근거 없음 — 추론)` 로 남아 있던 예순 자리 남짓을 pytest 저장소의 문서(`main` 가지) · Python 문서(3.14 가지의 `unittest.mock` · `sys`) · coverage.py 저장소의 문서와 변경 기록 · pytest-cov 저장소의 문서 · hypothesis 6.179.0 의 소스 · xUnit Patterns 웹판과 실행으로 확인했다. 다섯 주제에 그 표시는 남지 않았다.\
+실행 환경: 시스템의 Python 3.12.3(우분투 · 리눅스 x86-64). 바깥 라이브러리는 저장소 밖에 받아 돌렸다 — pytest 9.2.0 · pytest-cov 7.1.0 · coverage 7.18.1 · hypothesis 6.179.0(받은 날 PyPI 의 최신판). 다섯 주제의 정답 코드는 `python` 과 `pytest` 로 처음부터 끝까지 돌렸고, 원본 예제의 조각을 따로 싣는 세 주제(07 · 08 · 11)는 그 조각도 돌려 정답 코드와 출력 · 테스트 결과가 같은 것을 보았다. 글 머리의 「실행하지 않음」 기록 줄과 「실행 검증」 표는 그때의 기록이고 `metadata.md` 와 짝이라 고치지 않았다. 정답 코드와 원본 예제의 코드 블록은 고치지 않았다. 다섯 주제에 `4-study.md` 는 없다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### python-testing-deep/06-pytest-markers
+
+본 것: `2-summary.md` 420줄 · `1-question.md` 217줄 · `3-answer.md` 279줄(셋 다 끝까지 읽음). 정답 코드를 `python` 과 `pytest -v -rsxX` 로 돌리고, `-m` 식 다섯과 「더 들어가면」의 옵션들을 작은 테스트 파일로 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 1」 · 「구현 세부사항」 표 · 3-answer 「풀이 요점」 | 사실 | 미등록 마커에 「경고가 날 것이다 (추론)」 · 「경고의 정확한 이름은 (확인 필요)」 → `PytestUnknownMarkWarning` 이 데코레이터 줄마다 네 줄(`slow` 둘 · `integration` 둘)이고 판정과 종료 코드는 그대로 | 실행(pytest 9.2.0): `PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?` · [pytest 문서 `how-to/mark.rst`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/mark.rst): "Unregistered marks applied with the ``@pytest.mark.name_of_the_mark`` decorator will always emit a warning in order to avoid silently doing something surprising due to mistyped names." | 고침 |
+| 2-summary 「어디서 틀리나 3」 · 3-answer 정답 1 · 「풀이 요점」 | 사실 · 질문정답 | `(-1, 1)` 케이스가 「XPASS 가 된다 (추론)」 · 정답 1 의 「예상」 → 돌린 결과(`[1-1] PASSED` · `[0-0] SKIPPED` · `[-1-1] XPASS` · `[2-4] PASSED` · 종료 코드 0 · 요약 `8 passed, 4 skipped, 2 xfailed, 1 xpassed, 4 warnings`) | 실행 | 고침 |
+| 2-summary 「구현 세부사항」 표 | 사실 | `sys.platform` 의 값 `(확인 필요)` → 문서의 표 | [`sys` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/sys.rst)의 `sys.platform` 표: macOS ``'darwin'`` · Windows ``'win32'`` | 고침 |
+| 2-summary 「더 들어가면」 `-k` | 사실 | 「테스트 이름(함수 · 클래스 이름 등)의 부분 문자열」 → 키워드(자신의 이름 · 파일과 클래스의 이름 · 마커의 이름)에 맞춘다 — `-k slow` 는 `slow` 마커가 붙은 테스트도 고른다 | [pytest 문서 `example/markers.rst`](https://github.com/pytest-dev/pytest/blob/main/doc/en/example/markers.rst): "A test's own name is only one of its keywords. The others are: the names of the test's parents, usually the file and class it is in … the names of the markers applied to it or to its parents" · 실행: `-k slow` 가 `test_heavy_computation` · `test_full_workflow` 를 고른다 | 고침 |
+| 2-summary 「더 들어가면」 `xfail_strict` | 낡음 | `xfail_strict = true` `(확인 필요)` → pytest 9 의 문서는 `strict_xfail` 이라는 이름으로 싣고 9.2.0 은 두 이름을 다 받는다 | [pytest 문서 `how-to/skipping.rst`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/skipping.rst): "You can change the default value of the ``strict`` parameter using the ``strict_xfail`` ini option" · 실행: 두 이름 모두 XPASS 를 `[XPASS(strict)]` 실패로 바꾼다 | 고침 |
+| 2-summary 「더 들어가면」 나머지 여섯 줄 | 사실 | `(확인 필요)` 여섯 → `--strict-markers` 의 오류 문구와 `strict_markers` 설정 · `--runxfail` · `raises` · `run=False` 의 `[NOTRUN]` · `--markers` 가 내장 · 플러그인 마커까지 보이는 것 · 파일 경로를 직접 주면 모이고 폴더만 주면 모이지 않는 것 | 같은 `skipping.rst`: "Then the test will be reported as a regular failure if it fails with an exception not mentioned in ``raises``." · "If a test should be marked as xfail and reported as such but should not even be executed, use the ``run`` parameter as ``False``" · "you can force the running and reporting of an ``xfail`` marked test as if it weren't marked at all" · `reference.rst`: "Show all available markers (builtin, plugin, and per-project markers defined in configuration)." · 실행(pytest 9.2.0) | 고침 |
+| 3-answer 정답 2 · 3 · 9 | 질문정답 | 「예상」 → 「결과」(정답 3 의 `-m` 식 셋, 정답 9 의 출력) | 실행 | 고침 |
+| 3-answer 정답 2 의 macOS 쪽 | 질문정답 | 조건부 xfail 이 macOS 에서 XPASS 인 것은 돌리지 못했다 — 조건 없는 xfail 을 붙인 `assert True` 가 `XPASS` 인 것으로 대신 확인했다고 정답에 적었다 | macOS 기계 없음 | 확인하지 못함 |
+| 2-summary 「동작 방식」 | 구조 | 정답 코드를 실제로 돌린 요약(`8 passed, 4 skipped, 2 xfailed, 1 xpassed`)과 `-rsxX` 의 이유 줄을 보이는 실행 결과 절을 더하는 안 — 지금은 판정 기호만 있고 실제 보고의 꼴이 없다 | 실행 | 제안 |
+
+`strict=True` 인 xfail 이 통과하면 `[XPASS(strict)]` 로 실패하는 것 · `importorskip` 이 `minversion` 보다 낮은 판을 건너뛰는 것(`module 'fakenp' has __version__ '1.19', required is: '1.20'`) · `pytest.skip()` 뒤의 줄이 돌지 않는 것도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 12 · 질문정답 7 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 1.
+
+### python-testing-deep/07-test-doubles
+
+본 것: `2-summary.md` 392줄 · `1-question.md` 244줄 · `3-answer.md` 538줄(셋 다 끝까지 읽음 — 정답의 원본 예제 조각은 돌려서 정답 코드와 견주었다). 정답 코드와 원본 조각을 `python` 과 `pytest` 로 돌려 다섯씩 통과하는 것을 보고, 질문 1 · 2 · 3 · 4 · 7 · 9 를 테스트로 옮겨 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「동작 방식 (5)」 | 이해 | 「감싸지 않은 메서드(`multiply`)」 → 「예제가 부르지 않은 메서드(`multiply`)」 — `wraps` 는 객체를 통째로 감싸므로 감싸지 않은 메서드는 없다 | [`unittest.mock` 문서](https://github.com/python/cpython/blob/3.14/Doc/library/unittest.mock.rst): "*wraps*: Item for the mock object to wrap. … Attribute access on the mock will return a Mock object that wraps the corresponding attribute of the wrapped object" · 실행(질문 4) | 고침 |
+| 2-summary 「어디서 틀리나 2 · 5 · 6」 · 3-answer 정답 5 | 사실 | `(추론)` 넷 → 두 번 불린 Mock 의 실패 문구 · `reduce_stock("P1", 99)` 뒤 재고 `-89` · 문서가 적는 `wraps` 의 동작 | 실행(Python 3.12.3): `Expected 'check_stock' to be called once. Called 2 times.` · 같은 문서: "calling the Mock will pass the call through to the wrapped object (returning the real result)" | 고침 |
+| 2-summary 「구현 세부사항」 표 | 사실 | `unittest.mock` 이 들어온 버전 `(확인 필요)` → 3.3 | 같은 문서 머리의 "versionadded:: 3.3" | 고침 |
+| 2-summary 「더 들어가면」 Meszaros | 사실 | 「널리 퍼진 분류로 알려져 있다 (확인 필요)」 → 책의 분류이고 「Test Double」도 그 책의 이름 · 그 책의 Test Spy 에는 진짜 구현을 실행한다는 조건이 없다 · Dummy 는 엄밀히는 테스트 더블이 아니라고 적는다 | [xUnit Patterns 웹판 「Test Double」](http://xunitpatterns.com/Test%20Double.html): "a Dummy Object isn't really a Test Double per se" · "which may be as simple as a null object reference" · [「Test Spy」](http://xunitpatterns.com/Test%20Spy.html): "The Test Spy is designed to act as an observation point by recording the method calls made to it by the SUT as it is exercised." · [Fowler 「Mocks Aren't Stubs」](https://martinfowler.com/articles/mocksArentStubs.html): "Meszaros uses the term Test Double as the generic term for any kind of pretend object used in place of a real object for testing purposes." | 고침 |
+| 2-summary 「더 들어가면」 나머지 다섯 줄 | 사실 | `(확인 필요)` 다섯 → `spec` 과 `create_autospec` 이 막는 것의 차이 · 막는 머리말 다섯과 들어온 판 · `__bool__` 의 기본값 · `patch` 가 되돌리는 때 · `-s` 없이는 모듈 최상위 `print` 도 보이지 않는 것 | 같은 문서: "Accessing any attribute not in this list will raise an AttributeError." · "accessing any attribute whose name starts with *assert*, *assret*, *asert*, *aseert* or *assrt* will raise an AttributeError" · "``__bool__``: ``True``" · "the patch is undone" · 실행: `Mock object has no attribute 'sned'` · `TypeError: missing a required argument: 'b'` · `MagicMock(spec=…)` 이 인자 하나짜리 호출을 받는 것 · `pytest` 와 `pytest -s` 의 출력 | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 4 · 10 | 질문정답 | 「예상」 → 「결과」(정답 4 에 실패 문구 `Expected 'add' to be called once. Called 2 times.`) | 실행 | 고침 |
+| 2-summary 「동작 방식 (5)」 · 「용어 풀이」 | 구조 | 이 글의 Spy(진짜를 실행하며 기록)가 Meszaros 의 Test Spy 보다 좁다는 것을 지금은 「더 들어가면」에만 적었다 — (5) 절의 정의 상자에 한 줄로 올리는 안. `assert_called_once_with` 로 뒤에 검증하는 이 글의 Mock 은 그 책의 말로는 Test Spy 에 가깝다는 것도 함께 | 위 웹판 | 제안 |
+
+`MagicMock(return_value="PAY")` 의 `charge(...)` 가 `MagicMock` 객체를 돌려주는 것(정답 9) · 없는 상품의 `check_stock` · `get_price` · `place_order`(정답 7) · 빈 클래스와 `None` 의 `AttributeError`(「어디서 틀리나 4」) · 비교표의 세로줄이 한글 때문에 어긋나는 것도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 10 · 질문정답 6 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-testing-deep/08-test-patterns
+
+본 것: `2-summary.md` 330줄 · `1-question.md` 219줄 · `3-answer.md` 515줄(셋 다 끝까지 읽음 — 정답의 원본 예제 조각은 돌려서 정답 코드와 견주었다). 정답 코드와 원본 조각을 `python` 과 `pytest -v` 로 돌리고, 질문 1 · 2 · 3 을 테스트로 옮겨 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 1-question 실습 1 「확인 방법」 | 질문정답 | 「테스트 13개가 모두 통과하는지」 → 12개 | 실행(pytest 9.2.0): `12 passed` — `TestAAAPattern` 3 · `TestGivenWhenThen` 3 · `TestIsolation` 2 · `TestOneConcept` 4. 시작 코드의 테스트 메서드도 열둘이다 | 고침 |
+| 2-summary 「어디서 틀리나 6」 · 「구현 세부사항」 표 · 3-answer 「풀이 요점」 | 사실 | 「이 값에서는 맞아떨어진다고 추론하지만 (확인 필요)」 → `900000.0` 으로 맞아떨어지고, 같은 식의 1000원 · 7% 는 `929.9999999999999` 라 `== 930` 이 거짓 | 실행(Python 3.12.3) | 고침 |
+| 2-summary 「더 들어가면」 `pytest-randomly` | 이해 | 「`pytest -p no:randomly` 같은 플러그인 이름이나 `pytest-randomly` 는 테스트 순서를 섞어」 — 섞는 것은 플러그인이고 `-p no:randomly` 는 그것을 끄는 명령이라 뜻이 거꾸로 읽혔다 → 둘을 갈라 적음 | [pytest-randomly README](https://github.com/pytest-dev/pytest-randomly/blob/main/README.rst): "Randomly shuffles the order of test items. This is done first at the level of modules, then at the level of test classes (if you have them), then at the order of functions." · "To disable it altogether, you can use the ``-p`` argument, for example: pytest -p no:randomly" | 고침 |
+| 2-summary 「더 들어가면」 나머지 넷 | 사실 | `(확인 필요)` 넷 → `approx` 가 위의 어긋난 값을 받는 것 · fixture 범위에 `package` 를 보탬(문서의 다섯 값) · 나머지 둘은 같은 폴더의 글로 이음 | [pytest 문서 `how-to/fixtures.rst`](https://github.com/pytest-dev/pytest/blob/main/doc/en/how-to/fixtures.rst): "Possible values for ``scope`` are: ``function``, ``class``, ``module``, ``package`` or ``session``." · 실행: `929.9999999999999 == pytest.approx(930)` 이 참 | 고침 |
+| 3-answer 정답 1 · 2 · 3 | 질문정답 | 「예상」 → 「결과」(`5 49000` · `49000.0` 과 `0.0` · `assert 1 == 0`) | 실행 | 고침 |
+| 2-summary 「동작 방식 (7)」 | 구조 | 한 절에 FIRST · 테스트 피라미드 · 좋은 테스트의 조건 · 두 가지 실행 넷이 들어 있다 — 실행 방식(`pytest` 대 `python`)을 따로 떼는 안. FIRST 와 피라미드의 출처(책)를 다는 안은 책을 열지 못해 적지 않았다 | 읽어서 대조 | 제안 |
+
+`with pytest.raises` 밖에서 부른 `apply_discount(150)` 이 테스트를 깨는 것 · 같은 이름 둘이 `remove_item` 한 번에 다 사라지는 것 · `TestOneConcept.__doc__` 이 첫 문자열 하나뿐인 것 · `match` 가 `re.search` 로 견주는 것(pytest 소스의 문서 문자열)도 확인했다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 6 · 질문정답 6 · 낡음 0 · 이해 1 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-testing-deep/10-coverage
+
+본 것: `2-summary.md` 395줄 · `1-question.md` 204줄 · `3-answer.md` 317줄(셋 다 끝까지 읽음). 정답 코드를 `test_calculator.py` 로 저장해 `pytest --cov=. --cov-branch --cov-report=term-missing` 으로 돌리고, 질문 2 · 3 · 4 와 제외 패턴 · 설정 파일의 여러 꼴을 작은 모듈로 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 3」 · 3-answer 정답 8 | 사실 | `"pass"` 패턴이 다른 줄까지 「빠질 수 있다 (확인 필요)」 → 빠진다 — 매개변수에 `password` 가 든 `def` 줄이 걸리면 함수가 통째로 빠져, 작은 모듈에서 실행 가능한 줄 12줄 · 50% 가 3줄 · 100% 가 된다. 줄을 고정한 `^\s*pass\s*$` 는 `pass` 만 있는 줄만 뺀다 | [coverage.py 문서 `config.rst`](https://github.com/coveragepy/coveragepy/blob/main/doc/config.rst) `[report] exclude_lines`: "A list of regular expressions. Any line of your source code containing a match for one of these regexes is excluded from being reported as missing." · 실행(coverage 7.18.1) | 고침 |
+| 2-summary 「동작 방식 (5)」 | 사실 | (보탬) `exclude_lines` 를 쓰면 기본 패턴이 통째로 바뀌어, 목록에 `"pragma: no cover"` 를 다시 적지 않으면 그 주석이 듣지 않는다 | 같은 절: "If you use this option, you are replacing all the exclude regexes, so you'll need to also supply the "pragma: no cover" regex if you still want to use it." · 실행: 그 줄을 뺀 설정에서 `# pragma: no cover` 를 단 함수의 줄이 `Missing` 에 나온다 | 고침 |
+| 2-summary 「어디서 틀리나 5」 | 사실 | `.coveragerc` 의 절 이름 `(확인 필요)` · TOML 의 `"\.\.\."` 를 「써야 할 수 있다 (확인 필요)」 → `.coveragerc` 에 `[tool.coverage.report]` 를 적으면 오류 없이 무시된다 · 큰따옴표 그대로면 `Unescaped '\' in a string` 으로 멈춘다 | 같은 `config.rst`: "Configuration must be within the ``[tool.coverage]`` section"(TOML 쪽) · 실행(coverage 7.18.1 · Python 3.12.3 의 `tomllib`) | 고침 |
+| 2-summary 「어디서 틀리나 5」 | 낡음 | (보탬) coverage.py 7.10 부터 `...` 만 있는 줄은 기본으로 빠진다 | [coverage.py 문서 `excluding.rst`](https://github.com/coveragepy/coveragepy/blob/main/doc/excluding.rst): "Any line with only ``...`` in the code, for excluding placeholder function bodies." · "version-added:: 7.10 the ``...`` and ``TYPE_CHECKING`` defaults." | 고침 |
+| 2-summary 「구현 세부사항」 표 | 사실 | 블록 제외 `(확인 필요)` → 문서화된 동작 | 같은 `excluding.rst`: "If that line introduces a clause, for example, an ``if`` clause, or a function or class definition, then the entire clause is also excluded." | 고침 |
+| 2-summary 「더 들어가면」 갈래 세기 | 사실 | 「arc 단위로 센다고 알려져 있다 … 5개와 다르게 셀 수 있다 (확인 필요)」 → `grade` 는 8 · `divide` 는 2 · 빠진 갈래의 표기 `2->4` | [coverage.py 문서 `branch.rst`](https://github.com/coveragepy/coveragepy/blob/main/doc/branch.rst): "Where a line in your program could jump to more than one next line, coverage.py tracks which of those destinations are actually visited" · 실행: JSON 리포트의 `num_branches` | 고침 |
+| 2-summary 「더 들어가면」 함수 단위 표 · `exclude_also` | 낡음 | 「최근 버전의 HTML 리포트에 추가됐다는 이야기가 있다」 · 「최근 버전에 있다」 → 7.5.0(2024-04-23) · 7.2.0(2023-02-22) | [coverage.py 변경 기록](https://github.com/coveragepy/coveragepy/blob/main/CHANGES.rst) 7.5.0: "Added initial support for function and class reporting in the HTML report." · 7.2.0: "Added a new setting ``[report] exclude_also`` to let you add more exclusions" · `config.rst`: "This setting is preferred, because it will preserve the default exclude patterns" | 고침 |
+| 2-summary 「더 들어가면」 나머지 셋 | 사실 | `(확인 필요)` 셋 → `pytest-cov` 와 `coverage.py` 의 관계 · 여러 프로세스의 결과를 합치는 두 길 · `mutmut` | [pytest-cov README](https://github.com/pytest-dev/pytest-cov/blob/master/README.rst): "All features offered by the coverage package should work" · [pytest-cov 문서 `xdist.rst`](https://github.com/pytest-dev/pytest-cov/blob/master/docs/xdist.rst): "Distributed testing with dist mode set to "load" will report on the combined coverage of all workers." · coverage.py `subprocess.rst`: "the :ref:`coverage combine <cmd_combine>` command to combine them together before reporting" · [mutmut README](https://github.com/boxed/mutmut): "Mutmut is a mutation testing system for Python" | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 4 · 「풀이 요점」 둘 | 질문정답 | 「예상」 → 「결과」 · 「실패할 것으로 읽힌다 (추론)」 → `1 failed, 10 passed` · 비율 61%(`Missing` 은 메인 가드의 줄들) · `coverage.py` 라는 파일 이름이 「꼬일 수 있다 (확인 필요)」 → `pytest --cov` 로 돌리면 `'coverage' is not a package` 로 멈춘다 | 실행(pytest 9.2.0 · pytest-cov 7.1.0 · coverage 7.18.1) | 고침 |
+| 2-summary 「어디서 틀리나 4」 · 「문법」 | 구조 | 정답 코드를 그대로 재면 61% 라 원본이 권하는 `--cov-fail-under=80` 에 걸린다(메인 가드 안의 42문장이 분모에 든다) — 실제 리포트 표를 싣고 `"if __name__"` 제외와 잇는 절을 두는 안. 원본의 「함수 커버리지」는 `pytest-cov` 의 터미널 표에 칸이 없다는 것도 「문법」의 종류 표에 한 줄로 | 실행 | 제안 |
+
+`--cov-fail-under=80` 이 테스트가 모두 통과해도 실패로 끝내는 것(`FAIL Required test coverage of 80% not reached. Total coverage: 66.67%` · 종료 코드 1) · `assert` 없이 부르기만 한 테스트가 줄을 채우는 것 · 브랜치를 켜면 `Branch` · `BrPart` 칸이 더해지는 것도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 10 · 질문정답 7 · 낡음 3 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-testing-deep/11-property-testing
+
+본 것: `2-summary.md` 366줄 · `1-question.md` 232줄 · `3-answer.md` 452줄(셋 다 끝까지 읽음 — 정답의 원본 예제 조각은 돌려서 정답 코드와 견주었다). 정답 코드를 `python` 과 `pytest` 로 세 번 돌리고, 질문 2 · 3 과 「문법」의 예 · 「더 들어가면」의 여섯을 테스트로 옮겨 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 4」 · 3-answer 정답 6 | 사실 | 「`a` 가 큰 정수면 실수로 바꾸는 순간 아래 자리가 잘리고」 → 오차는 몫과 곱의 반올림에서 오고 값의 크기에 비례한다 — `a` 가 실수로 정확히 옮겨지는 여섯 자리 수에서 이미 `1e-10` 을 넘는다(`a=548875, b=67` · hypothesis 가 보고한 `a=705991, b=85`). 「반례를 찾아낼 가능성이 높다」 → 원본 그대로 돌리면 실패한다 | 실행(Python 3.12.3 · hypothesis 6.179.0): `assert 1.1641532182693481e-10 < 1e-10` · 세 번 모두 실패, 반례는 매번 다름 · 45만 아래에서 무작위 300만 쌍은 모두 통과 | 고침 |
+| 2-summary 「어디서 틀리나 4」 | 사실 | `OverflowError` 「를 낼 수 있다 (확인 필요)」 → Python 은 낸다(`10**400 / 3`) · 다만 `st.integers()` 로 뽑은 2000개 가운데 가장 큰 값이 127비트라 이 예외는 보지 못했다고 한정 | 실행: `OverflowError: integer division result too large for a float` | 고침 |
+| 2-summary 「어디서 틀리나 5」 · 3-answer 정답 7 | 사실 | `assume` 에 걸린 `@example` 을 「조용히 넘기는지 오류로 다루는지는 버전에 따라 (확인 필요)」 → 6.179.0 은 조용히 넘긴다 · 「건강 검사로 경고하거나 실패로 다룰 수 있다 (확인 필요)」 → 원본 테스트는 `FailedHealthCheck` 로 실패한다 | hypothesis 6.179.0 `core.py` 의 주석: "Odd though it seems, we deliberately support explicit examples that are then rejected by a call to `assume()`." · `_settings.py` 의 `filter_too_much`: "Check for when the test is filtering out too many test cases, either through use of assume or .filter" · 실행: `0 inputs were generated successfully, while 50 inputs were filtered out` · `st.integers(min_value=0)` 2000개 가운데 30 이하 1% | 고침 |
+| 2-summary 「구현 세부사항」 표 | 사실 | 기본 100회 `(확인 필요)` → `settings().max_examples == 100` · `deadline` 200밀리초 | 실행(hypothesis 6.179.0) · `_settings.py`: "Since Hypothesis generates 100 (by default) inputs per test execution" | 고침 |
+| 2-summary 「더 들어가면」 여섯 줄 | 사실 | `(확인 필요)` 여섯 → `.hypothesis/examples` · 서로게이트를 빼는 `st.text()` · `isclose` 와 `Fraction` 으로 다시 쓴 속성이 통과하는 것 · `stateful` · `st.data()` · `st.builds` | hypothesis 6.179.0 `strategies/_internal/core.py` 의 `text` 설명글: "The default alphabet strategy can generate the full unicode range but excludes surrogate characters because they are invalid in the UTF-8 encoding." · `data` 설명글: "Provides an object ``data`` with a ``data.draw`` function" · `configuration.py`: `Path.cwd() / ".hypothesis"` · 실행 | 고침 |
+| 2-summary 「더 들어가면」 | 낡음 | (보탬) 원본의 `whitelist_categories` 는 옛 이름이고 지금 이름은 `categories` 다 — 6.179.0 은 옛 이름도 경고 없이 받는다 | 같은 `core.py` 의 `characters`: "these arguments are deprecated aliases for backwards compatibility" · 실행: 두 이름 모두 돈다 | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 8 · 「풀이 요점」 | 질문정답 | 「예상」 → 「결과」(`lst=[]` 와 `ValueError: max() iterable argument is empty`) · 「테스트가 실패하면」 → `2 failed, 7 passed` 이고 실패하는 둘이 나눗셈과 피보나치 · 정답 8 의 `(추론)` 표시를 「원본에는 없는 이야기」로 | 실행(pytest 9.2.0 · hypothesis 6.179.0) | 고침 |
+| 3-answer 의 정답 코드 · 2-summary 「어디서 틀리나 4 · 5」 | 구조 | 원본의 두 테스트가 그대로는 실패한다 — 상한을 둔 strategy(`st.integers(min_value=0, max_value=30)`)와 상대 오차로 고친 판을 정답 코드 옆에 나란히 싣는 안. `whitelist_categories` 를 `categories` 로 바꾼 판도 함께 | 실행: 고친 꼴 셋이 통과 | 제안 |
+
+`@given` 에 `assert add(a, b) == 5` 를 쓰면 `a=0, b=0` 으로 줄어 실패하는 것 · `'L'` 분류가 `Ll` · `Lm` · `Lo` · `Lu` 의 글자를 만드는 것 · 「문법」의 `clamp` 예가 통과하는 것 · `fib(0) == 0` 도 돌려 보았다 — 글이 맞다.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 12 · 질문정답 7 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 11 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험(450) 통과 · `gen_area_readme.py --check` 통과. 동기화 시험(35)은 첫 번에 한 건이 떨어졌고 이어서 세 번 다시 돌려 세 번 다 통과했다(시간을 재는 시험 — 글과 무관하다).
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(23 · 24 · 27 · 25 · 23)와 `3-answer.md` 의 `### N.` 수(9 · 10 · 10 · 10 · 9)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: `08-test-patterns/1-question.md` 의 실습 1 「확인 방법」 한 줄(13개 → 12개 — 틀린 수). 번호 붙은 질문의 글은 다섯 주제 모두 그대로다.
+- 정리 글에서 바뀐 줄: 13 · 11 · 7 · 11 · 12 줄을 고치거나 지웠고 13 · 11 · 7 · 14 · 14 줄이 들어왔다 — 모두 사실을 확정하거나 보탠 줄이고 다듬기만 한 줄은 없다.
+- 커밋: 주제마다 하나씩.
+
+### 다음 묶음이 알아야 할 것
+
+- 「실행하지 않음」이라 적힌 정답 코드가 실제로는 실패하는 주제가 둘이었다 — `10-coverage`(`1 failed, 10 passed`)와 `11-property-testing`(`2 failed, 7 passed`). 글이 「실패할 것으로 읽힌다」고 적은 자리는 돌려서 수까지 확정한다.
+- 내가 새로 쓴 일반화가 한 번 틀렸다 — 나눗셈 속성의 「가장 작은 반례」를 `b` 여섯 값으로만 찾고 적었다가, `b` 를 넓히자 더 작은 쌍이 나왔다. 「가장 작은」 같은 말은 찾은 범위를 함께 적거나 쓰지 않는다.
+- hypothesis 가 보고하는 반례는 돌릴 때마다 다를 수 있다(나눗셈 테스트) — 글에 반례를 적을 때는 「같은」을 붙이고 판을 적는다.
+- 원본 설정 예의 `"\.\.\."` 처럼 TOML 로는 읽히지 않는 조각이 있다 — 설정 파일의 예는 `tomllib` 로 한 번 읽혀 본다.
+- 다른 영역에 알릴 것: pytest 9 에서 `xfail_strict` 의 문서 이름이 `strict_xfail` 로 바뀐 것 · `-k` 가 마커 이름에도 맞는 것 · coverage.py 의 `exclude_lines` 가 기본 패턴을 지우는 것(`exclude_also` 는 7.2.0 부터) · hypothesis 의 `whitelist_categories` 가 `categories` 의 옛 이름인 것은 `languages/python` 의 테스트 글과 `python-patterns/13-testing-patterns` 에 같은 사실이 있을 수 있다. Meszaros 의 Test Spy 정의(진짜 구현의 실행을 요구하지 않는다)는 다른 언어의 테스트 더블 글(Mockito 의 `spy`)과 견줄 자리다.
