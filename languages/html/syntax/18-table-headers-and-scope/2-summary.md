@@ -872,7 +872,7 @@ Chrome 의 트리는 그래도 `columnheader`·`rowheader` 를 줘서 **화면�
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [4.9.12 「표 처리 모델」](https://html.spec.whatwg.org/multipage/tables.html#table-processing-model)(4.9.12.1 「표 만들기」 · 4.9.12.2 「데이터 칸과 머리 칸의 관계 맺기」 — 열 머리·행 머리의 정의와 머리 칸 배정 알고리즘)과 [`th` 요소](https://html.spec.whatwg.org/multipage/tables.html#the-th-element)(`scope` 의 네 상태 · `abbr`), 그리고 [HTML-AAM](https://w3c.github.io/html-aam/)(편집본 — `th` 의 네 줄 대응 · `headers`·`scope`·`abbr` 속성 대응). 열어서 확인한 것만 적었다.
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다(캡처 조립기). 하네스는 [17번 주제의 3-answer.md](../17-table-structure/3-answer.md) `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 블록마다 던진 명령이 배너로 실려 있고 사람이 옮겨 적지 않았다(캡처 조립기). 하네스는 17번 주제의 `17-table-structure/3-answer.md` `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다** — 「두 엔진에서 확인했다」고 적지 않는다.
 **버전** — HTML 에는 언어 버전이 없다. `api.webstatus.dev` 조회로 **「Tables」 는 Baseline widely**(2018-01-29). `scope`·`headers`·`rowspan`·`colspan` 은 그 안의 오래된 속성이다. ★ `rowspan="0"` 은 따로 잡힌 기능 항목이 없어 **Baseline 으로 접지하지 못했다.**
 **선행** — [17번 주제](../17-table-structure/2-summary.md)(표 구조 — 이 주제가 쓰는 **표 처리 모델의 칸 좌표**가 거기서 나왔다).

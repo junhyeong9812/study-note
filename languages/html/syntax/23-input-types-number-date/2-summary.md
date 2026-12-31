@@ -657,7 +657,7 @@ HTML 은 문법 표면이 단순하므로 이 절은 「**형태 — 어디서 �
 ## 실행 환경
 
 **기준 소스** — [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/) 의 [「The input element」](https://html.spec.whatwg.org/multipage/input.html) 절 — Date·Month·Week·Time·Local Date and Time·Number·Range 상태의 **값 정화 알고리즘**·「문자열을 수로 바꾸는 알고리즘」·`valueAsNumber`/`valueAsDate`, 「Implementation notes regarding localization of form controls」(비규범), 제약 검증의 step mismatch 줄, 그리고 [HTML-AAM](https://w3c.github.io/html-aam/). **명세 본문은 2026-09-26 에 받아 해당 절을 직접 읽었다.**
-**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 [21번 주제](../21-form-submission-model/3-answer.md)의 `## 실행 검증` 절에 있다.\
+**실행 검증** — 이 문서의 모든 출력은 **Google Chrome 151.0.7922.173** headless 에서 실제로 받은 것이다. 하네스는 21번 주제(`21-form-submission-model/3-answer.md`)의 `## 실행 검증` 절에 있다.\
 ★ **엔진은 Chrome 하나다.** 이 갈래는 **이식성을 주장하지 않는다.**
 **버전** — Baseline(목록 README 의 2026-09-21 조회): **날짜·시간 `<input>` 타입 widely**(newly 2021-10-05 → widely 2024-04-05). `number`·`range` 는 따로 조회하지 않았다.
 **선행** — [22번 주제](../22-input-types-text/2-summary.md)(값 정화 · `validity` 깃발).
