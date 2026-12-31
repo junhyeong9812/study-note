@@ -55,9 +55,9 @@ text-align-last: center;    →  마지막 줄만 이 규칙으로 놓음       
 <p style="text-align: justify; text-align-last: center; max-width: 300px; background: #e2e8f0; padding: 12px;">이것은 양쪽 정렬된 긴 문단 텍스트입니다. 마지막 줄의 정렬 방식을 별도로 지정할 수 있습니다. 충분히 긴 텍스트가 필요합니다.</p>
 ```
 
-> **보이는 것** — 위쪽 줄들은 양 끝이 상자 가장자리에 맞고, 마지막 줄만 가운데에 놓인다. (코드에서 읽은 것 — 렌더 실측 아님)
+> **보이는 것** — 위쪽 줄들은 양 끝이 상자 가장자리에 맞고, 마지막 줄만 가운데에 놓인다. (Chrome 159 · Firefox 162 에서 확인 — 세 줄로 나뉘어 위 두 줄은 양 끝에 빈자리가 없고, 마지막 줄은 양쪽에 같은 빈자리가 남는다)
 
-> **양쪽 정렬(justify)** — 줄의 글자 사이 간격을 늘려 줄의 왼쪽 끝과 오른쪽 끝을 모두 상자 가장자리에 맞추는 정렬.\
+> **양쪽 정렬(justify)** — 줄 안의 간격을 늘려 줄의 왼쪽 끝과 오른쪽 끝을 모두 상자 가장자리에 맞추는 정렬. 한국어 줄에서 Chrome 159 · Firefox 162 는 띄어쓰기 자리만 늘린다.\
 > 예: 신문 기사 단의 양 끝이 반듯한 것.
 
 ### (2) `auto` 는 `text-align` 을 따른다 — 단, `justify` 면 `start`
@@ -155,7 +155,7 @@ text-align-last: auto | start | end | left | right | center | justify
 - 블록 요소에 준다.
 - 기본값은 `auto` 다.
 - **상속된다** — 부모에 주면 그 안의 문단들이 물려받는다.
-- **애니메이션되지 않는다** — 값이 바뀌어도 사이 단계가 없이 한 번에 바뀐다.
+- **애니메이션되지 않는다** — 값과 값 사이에 중간 단계가 없어, 바뀔 때는 한 번에 바뀐다(명세의 표기로는 animation type 이 `discrete`).
 - 여러 줄이 생겨야 차이가 보인다 — 예제가 `max-width` 로 폭을 좁히는 까닭이다.
 
 > **상속** — 부모 요소에 준 값을 자식 요소가 따로 지정하지 않으면 그대로 물려받는 것.\
@@ -182,7 +182,8 @@ text-align-last: auto | start | end | left | right | center | justify
 ### 4. 짧은 마지막 줄에 `justify` 를 준다
 
 `text-align-last: justify` 는 마지막 줄도 양 끝에 맞춘다.
-마지막 줄이 몇 글자뿐이면 그 몇 글자가 상자 폭 전체로 벌어져 간격이 크게 벌어진다. (원본에 근거 없음 — 추론)
+마지막 줄이 짧은 낱말 두셋뿐이면 그 낱말들이 양 끝으로 갈라져 사이가 크게 벌어진다 — 폭 `300px` 문단의 마지막 줄이 「끝 줄」이면 띄어쓰기 자리 하나가 `270px` 로 벌어진다(Chrome 159 · Firefox 162 에서 확인).
+마지막 줄이 띄어쓰기 없는 낱말 하나(「끝이다」)면 두 브라우저에서는 벌어지지 않고 시작 쪽에 붙는다 — 한국어 줄에서는 띄어쓰기 자리만 벌리는데 벌릴 자리가 없기 때문이다.
 
 ### 5. 폭이 넓어 한 줄로 끝나는 예제로 시험한다
 
@@ -193,16 +194,17 @@ text-align-last: auto | start | end | left | right | center | justify
 
 이 속성은 애니메이션되지 않는다.
 값을 바꾸면 줄이 새 자리로 한 번에 옮겨진다.
+Chrome 159 · Firefox 162 에서 `transition` 을 건 문단에 마우스를 올리면 전환이 시작되지 않고 마지막 줄이 곧바로 새 자리에 놓인다.
 
 ## 구현 세부사항 대 언어 보장
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| 기본값 `auto`, 상속됨, 애니메이션 안 됨 | CSS 속성 정의 (원본 재료) |
+| 기본값 `auto`, 상속됨, 애니메이션 안 됨 | CSS Text Level 3 초안의 속성 정의 — Initial `auto` · Inherited yes · Animation type `discrete`(사이 값이 없다) |
 | `auto` 는 `text-align` 을 따르고 `justify` 면 `start` | CSS 속성 정의 (원본 재료) |
 | 강제 줄바꿈 직전 줄도 대상 | CSS 속성 정의 (원본 재료) |
-| 양쪽 정렬 때 글자 사이 간격을 어떻게 나누나(한글 음절 사이를 벌리나, 띄어쓰기만 벌리나) | 브라우저 구현 (확인 필요) |
-| 어느 브라우저가 이 속성을 지원하나 | 브라우저 구현 (확인 필요) |
+| 양쪽 정렬 때 글자 사이 간격을 어떻게 나누나(한글 음절 사이를 벌리나, 띄어쓰기만 벌리나) | 브라우저 구현 — CSS Text Level 3 초안은 `text-justify: auto` 일 때의 방식을 브라우저에 맡긴다. Chrome 159 · Firefox 162 는 한국어 줄에서 띄어쓰기 자리만 벌린다(잰 문단에서 음절의 폭은 `14.7px` 그대로, 띄어쓰기는 `4.5px` 에서 `5.1px` 로) |
+| 어느 브라우저가 이 속성을 지원하나 | 브라우저 구현 — Chrome 47 · Firefox 49 · Safari 16 부터(MDN 호환 자료) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -233,7 +235,7 @@ text-align-last: auto | start | end | left | right | center | justify
 - **블록 요소** — 한 줄을 통째로 차지하며 위아래로 쌓이는 상자. 예: `<p>`.
 - **마지막 줄** — 블록 안 글의 맨 끝 줄. 줄이 하나면 그 줄.
 - **강제 줄바꿈** — 폭이 남아도 그 자리에서 줄을 끊는 지시. 예: `<br>`.
-- **양쪽 정렬(justify)** — 글자 사이 간격을 늘려 줄의 양 끝을 상자 가장자리에 맞추는 정렬.
+- **양쪽 정렬(justify)** — 줄 안의 간격을 늘려 줄의 양 끝을 상자 가장자리에 맞추는 정렬.
 - **쓰기 방향** — 한 줄 안에서 글자가 나아가는 방향.
 - **`start` / `end`** — 쓰기 방향의 시작 쪽 / 끝 쪽.
 - **상속** — 자식이 따로 지정하지 않으면 부모의 값을 물려받는 것.
@@ -241,7 +243,10 @@ text-align-last: auto | start | end | left | right | center | justify
 
 ## 더 들어가면
 
-- 쓰기 방향은 `direction` 속성(`ltr` · `rtl`)이나 HTML 의 `dir` 속성으로 정한다. (확인 필요)
-- 양쪽 정렬에서 간격을 어디에 나누는지는 `text-justify` 속성으로 조절한다는 명세가 있다. (확인 필요)
-- 세로쓰기(`writing-mode`)에서는 `start` · `end` 가 위·아래 쪽이 된다. (확인 필요)
-- 옛 브라우저 일부는 접두사가 붙은 이름으로만 지원했다는 기록이 있다. (확인 필요)
+- 쓰기 방향은 `direction` 속성(`ltr` · `rtl`)이나 HTML 의 `dir` 속성으로 정한다 — `dir="rtl"` 을 준 문단과 `direction: rtl` 을 준 문단 모두 `text-align-last: start` 인 줄이 오른쪽에 놓이고, `left` 인 줄은 왼쪽에 놓인다(Chrome 159 · Firefox 162 에서 확인).
+- 양쪽 정렬에서 간격을 어디에 나누는지는 `text-justify` 속성(`auto` · `none` · `inter-word` · `inter-character`)으로 조절한다 — CSS Text Level 3 초안에 있고, Firefox 55 · Chrome 145 부터 지원하며 Safari 는 지원하지 않는다(MDN 호환 자료). `inter-character` 를 주면 Chrome 159 · Firefox 162 는 한글 음절 사이도 벌린다.
+- 세로쓰기(`writing-mode: vertical-rl`)에서는 `start` 가 위쪽, `end` 가 아래쪽이 된다(Chrome 159 · Firefox 162 에서 확인).
+- Firefox 는 12 부터 48 까지 접두사가 붙은 `-moz-text-align-last` 로만 지원했고, 49 에서 접두사 없는 이름을 받았다(접두사 이름은 53 에서 뺐다). Internet Explorer 는 `text-align` 이 `justify` 일 때에만 이 속성이 동작했다(MDN 호환 자료).
+- 명세(CSS Text Level 3 초안)의 문법에는 여덟째 값 `match-parent` 도 있다 — Safari 16 부터만 받고, Chrome 159 · Firefox 162 는 받지 않는다(MDN 호환 자료 · `CSS.supports` 로 확인).
+- 같은 초안은 `text-align` 을 단축 속성으로 정하고, `text-align` 을 적으면 `text-align-last` 가 `auto` 로 되돌아간다고 적는다. Chrome 159 · Firefox 162 는 그렇게 하지 않는다 — `text-align-last: center` 뒤에 `text-align: justify` 를 적어도 `text-align-last` 의 계산값은 `center` 로 남는다. 순서에 기대지 않으려면 `text-align` 을 먼저, `text-align-last` 를 뒤에 적는다.
+- `transition-behavior: allow-discrete`(Chrome 117 · Firefox 129 · Safari 17.4 부터)를 함께 주면 전환이 시작되고, 전환 시간의 절반이 지날 때 값이 한 번에 바뀐다. `@keyframes` 애니메이션에서도 절반 지점에서 한 번에 바뀐다(Chrome 159 · Firefox 162 에서 확인).
