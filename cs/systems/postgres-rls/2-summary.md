@@ -37,7 +37,7 @@
 
 ```text
 1. 왜 필요한가    "코드로만 격리하면 무엇이 잘못되나?"
-2. 어떻게 거나     "USING / WITH CHECK — 둘 중 하나만 걸면 어디가 뚫리나?"
+2. 어떻게 거나     "USING / WITH CHECK — 각각 어느 행을 검사하고, 어디서 구멍이 나나?"
 3. 무엇이 위험한가  "커넥션 풀에서 세션 변수가 왜 유출을 만드나?"
 4. 성능은 어떤가   "정책이 모든 쿼리에 붙으면 무엇을 조심하나?"
 ```
@@ -67,7 +67,7 @@
   → 주의력에 의존              → 구조가 막는다 (단, 함정 둘 아래)
 ```
 
-**비용** — RLS는 공짜가 아니다. 모든 쿼리에 정책 조건이 붙고(§4), 커넥션 풀에서 세션 변수를 잘못 다루면 오히려 유출을 만든다(§3).
+**비용** — RLS는 공짜가 아니다. 모든 쿼리에 정책 조건이 붙고(「함정 ② 정책 평가 비용」), 커넥션 풀에서 세션 변수를 잘못 다루면 오히려 유출을 만든다(「함정 ① 커넥션 풀에서의 세션 변수 관리」).
 
 ---
 
@@ -120,7 +120,8 @@ USING         SELECT · UPDATE · DELETE의 읽는 행   "이 행이 보이는�
 WITH CHECK    INSERT · UPDATE의 쓰는 결과 행       "이 행을 써도 되는가"
 ```
 
-> **둘 중 하나만 걸면 구멍이 난다**: `USING`만 있으면 남의 테넌트 ID로 INSERT가 가능하고, UPDATE로 `tenant_id`를 남의 값으로 바꿔 데이터를 넘겨줄 수도 있다.
+> **쓰기 검사가 느슨하면 구멍이 난다**: `WITH CHECK`를 `USING`보다 느슨하게 적으면(예: `WITH CHECK (true)`) 남의 테넌트 ID로 INSERT가 가능하다. UPDATE로 `tenant_id`를 남의 값으로 바꾸는 것은 문장이 열을 읽지 않을 때(`WHERE`·`RETURNING` 없이 전체를 바꿀 때)만 통과한다 — `WHERE id = 1`처럼 열을 읽으면 읽기 쪽 정책(`SELECT`·`ALL`)의 `USING`이 바뀐 행에도 적용되어 거절된다.\
+> 다만 `WITH CHECK`를 아예 생략한 경우는 다르다 — 위처럼 명령을 가리지 않는 정책(`FOR ALL`, 기본)과 `FOR UPDATE` 정책에서는 PostgreSQL이 `USING` 식을 쓰는 행의 검사에도 그대로 쓴다([CREATE POLICY](https://www.postgresql.org/docs/current/sql-createpolicy.html)). 그래도 둘 다 적어 두면 쓰기 검사가 무엇인지 정책만 보고 알 수 있다. *(Claude 보강 — 원고는 "`USING`만 있으면 뚫린다"고 적었는데 공식 문서와 달라 바로잡았다)*
 
 #### 요청마다 세션 변수 주입
 
@@ -131,7 +132,7 @@ SET LOCAL app.tenant_id = '42';   -- 트랜잭션 범위
 > **deny by default** — RLS를 켜기만 하고 정책을 안 만들면 아무 행도 안 보이는 기본값.\
 > 예: `ENABLE`만 하고 `CREATE POLICY`를 안 하면 그 테이블은 통째로 비어 보인다. 안전하지만 실수하면 서비스가 멈춘다.
 
-**비용** — 두 절을 다 걸어야 읽기·쓰기 양쪽이 막힌다. 하나만 걸면 나머지 방향이 뚫린다.
+**비용** — 읽는 행과 쓰는 행을 따로 검사하므로 두 식을 모두 맞게 적어야 읽기·쓰기 양쪽이 막힌다. 쓰기 쪽 식이 느슨하면 그 방향이 뚫린다.
 
 ---
 
@@ -147,7 +148,7 @@ SET LOCAL app.tenant_id = '42';   -- 트랜잭션 범위
 
 - **정책 표현식은 단순하게.**\
   정책 안에 서브쿼리(`tenant_id IN (SELECT ...)`)를 쓰면 행마다 평가되며 성능이 급락할 수 있다. 세션 변수 비교가 가장 싸다.
-- **`current_setting()`은 STABLE 함수**라 쿼리당 한 번 평가된다.\
+- **`current_setting()`은 STABLE 함수**라 인덱스 스캔의 비교값으로 쓸 수 있고, 그때는 행마다가 아니라 한 번만 평가된다.\
   타입 캐스팅(`::bigint`)을 명시해야 인덱스를 제대로 탄다 — text와 bigint 비교로 남으면 인덱스를 못 쓸 수 있다.
 - **인덱스 설계**: `tenant_id`가 사실상 모든 쿼리의 필수 조건이 되므로, **복합 인덱스의 선두 컬럼**에 `tenant_id`를 넣는다(`(tenant_id, created_at)` 등).
 - **leakproof 문제**: RLS 테이블에서는 보안상 정책 조건이 다른 조건보다 먼저 평가되도록 플래너가 제약된다.\
@@ -197,7 +198,7 @@ session.enableFilter("tenantFilter").setParameter("tenantId", ctx.tenantId());
 ```
 
 > **`@Filter`의 한계 (반드시 알아둘 것)**
-> - **`session.get()` / `findById()`에는 적용되지 않는다** (1차 캐시 조회는 필터를 안 탄다).
+> - **`session.get()` / `findById()`에는 기본으로 적용되지 않는다** (기본 키로 바로 찾는 조회는 필터를 타지 않는다 — `@FilterDef`의 `applyToLoadByKey`를 켜면 걸 수 있지만 기본값은 `false`이고 아직 시험 단계 기능이다).
 > - 네이티브 쿼리에도 적용되지 않는다.
 > - → 그래서 **RLS가 최종 방어선으로 여전히 필요하다.**
 
@@ -288,7 +289,7 @@ set_config('app.tenant_id', v, true)  세 번째 인자 true = local     권장
 ## 핵심 문장
 
 - **RLS는 격리를 "코드의 주의력"에서 "DB의 강제"로 옮긴다 — WHERE를 빼먹어도 막는다.**
-- **USING(읽는 행)과 WITH CHECK(쓰는 행)는 둘 다 걸어야 한다 — 하나만 걸면 반대 방향이 뚫린다.**
+- **USING(읽는 행)과 WITH CHECK(쓰는 행)는 따로 검사된다 — 둘 다 맞게 적고, 쓰기 쪽 식이 느슨하면 그 방향이 뚫린다.**
 - **최대 함정은 커넥션 풀이다 — `SET LOCAL`(트랜잭션 범위)이 아니면 이전 테넌트 값이 남아 샌다.**
 - **`current_setting(..., true)`는 미설정 시 NULL → 아무 행도 안 보임(fail-closed)이 안전한 기본값이다.**
 - **RLS는 최종 방어선일 뿐 — ORM 필터가 `findById`에 안 걸리는 구멍을 메우려 둘을 겹친다.**
@@ -300,7 +301,8 @@ set_config('app.tenant_id', v, true)  세 번째 인자 true = local     권장
 ### 관련 자료
 
 - 같은 폴더의 형제 주제: [`../multi-tenancy/`](../multi-tenancy/) — RLS는 그 문서의 "권한 누수(L1~L8)를 막는 강한 수단"에 해당한다. 격리 모델 전체 그림은 그쪽에서 본다.
-- 형제 주제 `clickhouse-mergetree`(이 배치에서 함께 이관) — `tenant_id`를 정렬·파티션 키로 두면 격리와 프루닝을 한 번에 얻는 구조가 반복된다. *(지금은 텍스트 참조)*
+- 같은 주제를 실험으로 다시 쓴 글: [`../../database/43-row-level-security/`](../../database/43-row-level-security/) — 이 글의 두 대목을 PostgreSQL 17에서 돌려 본 기록이 있다. 캐스팅(`::bigint`)을 빼면 계획이 나빠지는 것이 아니라 정책 생성이 `operator does not exist: bigint = text`로 실패했고, `SET LOCAL`을 한 번 거친 세션에서는 변수가 NULL이 아니라 빈 문자열로 남아 `''::bigint`가 오류를 냈다(그래도 닫히는 쪽이다). 「함정 ①」·「함정 ②」의 해당 문장은 그 기록과 함께 읽는다.
+- 형제 주제 [`../clickhouse-mergetree/`](../clickhouse-mergetree/) — `tenant_id`를 정렬·파티션 키로 두면 격리와 프루닝을 한 번에 얻는 구조가 반복된다.
 
 ---
 
@@ -310,12 +312,12 @@ set_config('app.tenant_id', v, true)  세 번째 인자 true = local     권장
 - **정책(policy)** — RLS에서 "어떤 행이 보이고 써도 되는가"를 정하는 규칙. `CREATE POLICY`로 만든다.
 - **USING / WITH CHECK** — 각각 "읽는 행이 보이는가" / "쓰는 행을 써도 되는가"를 정하는 정책 절.
 - **deny by default** — RLS를 켜고 정책이 없으면 아무 행도 안 보이는 기본값.
-- **SET LOCAL** — 트랜잭션 범위로만 유효한 세션 변수 설정. 커넥션 반납 시 자동 복원.
+- **SET LOCAL** — 트랜잭션 범위로만 유효한 세션 변수 설정. 트랜잭션이 끝나면 자동 복원된다.
 - **트랜잭션 풀링 / 세션 풀링** — 커넥션 풀러가 커넥션을 트랜잭션 단위 / 세션 단위로 재사용하는 방식.
 - **fail-closed / fail-open** — 오류·미설정 시 각각 "다 막힘" / "다 열림"으로 떨어지는 것.
 - **BYPASSRLS** — RLS를 무시하는 롤 속성. 슈퍼유저·이 속성 롤·(FORCE 없으면)소유자가 우회 주체.
 - **qual(조건절)** — 플래너가 행을 거르는 조건식. RLS는 모든 쿼리에 정책 qual을 붙인다.
-- **STABLE 함수** — 한 쿼리 안에서 값이 안 변해 쿼리당 한 번만 평가되는 함수(`current_setting` 등).
+- **STABLE 함수** — 한 문장 안에서는 같은 인자에 같은 결과를 돌려준다고 보장된 함수(`current_setting` 등). 그래서 옵티마이저가 여러 번의 호출을 한 번으로 줄일 수 있다.
 - **LEAKPROOF** — 조건 평가가 값을 새어 나가게 하지 않음이 보장된 함수. RLS의 조건 평가 순서에 영향.
 - **`@TenantId` / `@Filter`** — Hibernate에서 테넌트 조건을 자동으로 붙이는 두 방식. 후자는 `findById`에 안 걸린다.
 
@@ -327,7 +329,7 @@ set_config('app.tenant_id', v, true)  세 번째 인자 true = local     권장
 
 - **RLS는 정책이 여러 개면 OR로 합쳐진다(기본 PERMISSIVE).** 같은 명령에 대해 PERMISSIVE 정책이 둘이면 둘 중 하나만 통과해도 보인다. AND로 좁히려면 `RESTRICTIVE` 정책을 써야 한다 — 정책을 여러 개 얹을 때 "왜 다 보이지"의 흔한 원인이다.
 - **`current_setting`의 커스텀 변수는 반드시 점(.)이 있어야 한다.** `app.tenant_id`처럼 `<네임스페이스>.<이름>` 꼴이어야 Postgres가 사용자 정의 파라미터로 받는다. 점 없는 이름은 예약 파라미터로 취급돼 거부된다.
-- **RLS는 뷰·함수 경계에서 새기 쉽다.** `SECURITY DEFINER` 함수 안에서 테이블을 읽으면 함수 소유자 권한으로 돌아 정책이 우회될 수 있다. 뷰도 뷰 소유자 기준으로 평가될 수 있어, RLS를 건 테이블 위에 뷰·함수를 올릴 때는 그 소유자와 `security_barrier` 설정을 함께 봐야 한다.
+- **RLS는 뷰·함수 경계에서 새기 쉽다.** `SECURITY DEFINER` 함수 안에서 테이블을 읽으면 함수 소유자 권한으로 돌아 정책이 우회될 수 있다. 뷰는 기본으로 뷰 소유자의 정책이 적용되고, 뷰에 `security_invoker`를 켜면 뷰를 부른 사용자의 정책과 권한으로 평가된다. 그래서 RLS를 건 테이블 위에 뷰·함수를 올릴 때는 그 소유자와 `security_invoker`·`security_barrier` 설정을 함께 봐야 한다.
 - **애플리케이션 계정 분리는 RLS만의 문제가 아니다.** "런타임 계정은 소유자·슈퍼유저가 아니어야 한다"는 최소권한 원칙 그 자체다. RLS는 이 원칙을 안 지키면 통째로 무력화되므로, 계정 분리가 RLS의 전제 조건이 된다.
 
 ### 출처

@@ -1,7 +1,7 @@
 # cse/18-nlp — Ch.18 — 자연어 처리 (NLP) — 정리 (힌트)
 
 > 출처 — study-site 항목 `cse/cse-nlp`(항목 데이터 `data/cse/applications.json`) · 장 원본 `cse-fundamentals/18-nlp/README.md`\
-> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다).
+> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다). 그 뒤 2026-12-24 에 사실이 틀리거나 가리킴이 어긋난 줄만 고쳤다 — 고친 줄은 `docs/plans/2026-12-23/note-verification-fable/playground-cse.md` 에 있다.
 
 ---
 
@@ -130,7 +130,8 @@
     왜 이것이 최선인가:
       자주 나오는 단어: 통째로 하나의 토큰 ("the", "is")
       드문 단어: 서브워드로 분해 ("un" + "friend" + "ly")
-      → OOV 문제 해결 + 어휘 크기 적당 (보통 30K~50K)
+      → OOV 문제 해결 + 어휘 크기 적당 (보통 30K~50K — BERT 30K, GPT-2 50K 기준.
+        그 뒤의 GPT 토크나이저 cl100k_base · o200k_base 는 이름대로 10만 · 20만 단위)
       → 형태론적 정보도 포착 ("un-" = 부정, "-ly" = 부사)
 
   BPE (Byte Pair Encoding)의 원리:
@@ -139,7 +140,7 @@
     (3) 원하는 어휘 크기가 될 때까지 반복
     
     → 데이터에서 빈도 기반으로 자동으로 서브워드를 학습!
-    → GPT, BERT 등 대부분의 LLM이 BPE 변형을 사용.
+    → GPT 계열은 BPE를, BERT는 비슷한 서브워드 방식인 WordPiece를 사용.
 ```
 
 ---
