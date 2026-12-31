@@ -195,9 +195,9 @@ Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
 - 상태가 작업 폴더의 파일이면 혼자 쓸 때는 괜찮다. 팀에서는 사람마다 최신 상태를 갖고 있어야 하고 동시에 실행하지 않아야 하므로 복잡해진다. *원격 상태(remote state)*는 상태를 원격 저장소에 두어 팀이 같은 상태를 쓰게 한다(문서 "Remote State").
 - *상태 잠금(state locking)*: 백엔드가 지원하면, 상태를 쓸 수 있는 연산마다 도구가 자동으로 상태를 잠근다. 잠금을 얻지 못하면 진행하지 않는다. 잠금을 지원하지 않는 백엔드도 있다(문서 "State Locking"). 실험 F 의 로컬 백엔드는 운영체제의 API 로 상태를 잠근다(문서 "Backend Type: local").
 - `force-unlock` 은 잠금 풀기가 실패했을 때 손으로 푸는 명령이다. 다른 사람이 잠금을 가진 채로 풀면 쓰는 쪽이 둘이 될 수 있다. 문서는 자동으로 풀리지 않은 **자기** 잠금에만 쓰라고 적는다. 실수를 막으려고 잠금 ID 를 요구한다(장애 5).
-- 상태에는 자원의 ID 와 **모든 속성**이 들어간다. 데이터베이스 같은 자원이면 초기 비밀번호가 들어갈 수 있다. 로컬 상태는 평문 JSON 파일이다(문서 "Sensitive Data in State").
+- 상태에는 자원의 ID 와 **모든 속성**이 들어간다. 데이터베이스 같은 자원이면 초기 비밀번호가 들어갈 수 있다. 로컬 상태는 평문 JSON 파일이다(문서 "Sensitive Data in State"). OpenTofu 에는 상태와 계획 파일을 암호화하는 설정이 따로 있고, 켜야 적용된다(문서 "State and Plan Encryption").
   - 문서의 권고: 민감한 데이터를 이 도구로 관리한다면 **상태 자체를 민감한 데이터로 다룬다.** 원격 상태를 쓰면 로컬 디스크에 상태를 남기지 않고, 백엔드에 따라 저장 시 암호화를 켤 수 있다.
-  - 저장한 계획 파일도 같다. 설정 전체와 계획한 값이 들어 있고, 터미널 출력에서 가려진 민감한 값도 평문으로 저장될 수 있다(문서 "Command: plan"의 `-out`).
+  - 저장한 계획 파일도 같다. 설정 전체와 계획한 값이 들어 있고, 터미널 출력에서 가려진 민감한 값도 계획 암호화를 켜지 않으면 평문으로 저장될 수 있다(문서 "Command: plan"의 `-out`).
   - 그래서 설정 파일은 저장소에 올리고 상태 파일과 계획 파일은 올리지 않는다. 비밀값을 코드 밖에 두는 법은 [security/09](../../security/09-randomness-and-key-management/2-summary.md)의 시크릿 관리 절에 있다.
 
 ### 5. GitOps — 저장소를 정본으로 두고 끌어다 맞춘다
@@ -236,7 +236,7 @@ Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
 
 구성: 실제 git 저장소를 정본으로 둔다. 원하는 상태는 저장소의 `desired/` 아래 파일, 실제 상태는 `live/` 폴더의 파일이다. 여덟 틱 동안 같은 일이 일어난다 — 커밋 `c1`, 서버에서 손으로 고침(틱 3), 커밋 `c2`, `c2` 를 되돌리는 커밋, 파일을 지우는 커밋. 네 방식으로 돌린다.
 
-- push: 커밋이 있을 때만 실행되고, 그 커밋이 바꾼 파일만 서버에 놓는다. 실제를 읽지 않는다.
+- push: 커밋이 있을 때만 실행되고, 그 커밋이 바꾼 파일만 서버에 반영한다(커밋이 지운 파일은 서버에서도 지운다). 실제를 읽지 않는다.
 - pull: 틱마다 저장소를 `fetch` 하고 아래 함수로 견준다. `self_heal` 과 `prune` 은 Argo CD 의 같은 이름 설정을 본뜬 것이다.
 
 ```python
@@ -353,7 +353,7 @@ esac
 ```
 
 - 차이가 나오면 둘 가운데 하나를 고른다. 실제가 틀렸으면 `apply` 로 되돌린다. 실제가 맞으면(급히 바꾼 것이 옳았다) 설정을 그 값으로 고친다. 고르지 않고 두면 다음 `apply` 가 되돌린다.
-- 일부러 다른 주인에게 맡긴 속성은 견줌에서 뺀다. `ignore_changes` 는 다른 프로세스가 고치는 속성을 계획에서 무시하게 한다(문서 "Resource Behavior"). Argo CD 의 `ignoreDifferences` 가 같은 일을 한다 — 문서의 예가 Deployment 의 `/spec/replicas` 다. 한 필드에 주인을 하나로 두는 까닭과 실험은 [reliability/54](../../reliability/54-container-orchestration-and-reconciliation/2-summary.md)의 적용 3절에 있다.
+- 일부러 다른 주인에게 맡긴 속성은 견줌에서 뺀다. `ignore_changes` 는 다른 프로세스가 고치는 속성을 계획에서 무시하게 한다(문서 "Resource Behavior"). Argo CD 의 `ignoreDifferences` 도 견줌에서 필드를 뺀다 — 문서의 예가 Deployment 의 `/spec/replicas` 다. 다만 기본으로는 `OutOfSync` 인지 가리는 데에만 쓰이고, 동기화할 때는 저장소의 값이 그대로 적용된다. 동기화에서도 빼려면 `RespectIgnoreDifferences=true` 를 켠다(문서 "Sync Options"). 한 필드에 주인을 하나로 두는 까닭과 실험은 [reliability/54](../../reliability/54-container-orchestration-and-reconciliation/2-summary.md)의 적용 3절에 있다.
 
 ### 4. 쿠버네티스 없는 서버에서 — 작게 끌어다 맞추기
 
@@ -365,14 +365,14 @@ esac
 ### 5. 급할 때 손으로 고쳤다면 — 뒤처리
 
 - 사고 중에는 손으로 고치는 것이 맞을 때가 있다([reliability/26](../../reliability/26-incident-response-and-postmortem/2-summary.md)의 완화 먼저). 문서도 그 경우를 적는다 — `-refresh-only` 는 "사고에 대응하는 동안" 평소 흐름 밖에서 일부러 바꾼 것에 기록을 맞출 때 쓸모가 있다.
-- 에이전트가 도는 곳에서는 먼저 조정을 멈춘다(Flux 의 `suspend`). 멈추지 않으면 고친 것이 곧 되돌려진다. 끝나면 같은 변경을 코드에 옮기고, `plan` 이 "No changes"인지 확인한 뒤 조정을 다시 켠다. 옮기지 않은 손 수정은 다음 반영 때 사라진다(장애 1).
+- 손으로 바꾼 것을 되돌리는 에이전트가 도는 곳에서는 먼저 조정을 멈춘다(Flux 의 `suspend`). 멈추지 않으면 고친 것이 곧 되돌려진다. 끝나면 같은 변경을 코드에 옮기고, `plan` 이 "No changes"인지 확인한 뒤 조정을 다시 켠다. 옮기지 않은 손 수정은 다음 반영 때 사라진다(장애 1).
 
 ## 장애 시나리오와 대처
 
 ### 1. 손으로 고친 값이 다음 반영에 사라진다
 
 - **현상**: 장애 중에 서버에서 직접 고친 설정이 며칠 뒤 원래 값으로 돌아가 같은 장애가 다시 난다.
-- **보이는 형태**: 다른 변경을 `apply` 했는데 관계없는 자원에도 변경이 실행됐다. 실험 B3 — `4096` 으로 고친 파일이 `1024` 로 돌아갔다. 에이전트가 도는 곳에서는 몇 분 안에 돌아간다(실험의 `selfHeal=True` 틱 3).
+- **보이는 형태**: 다른 변경을 `apply` 했는데 관계없는 자원에도 변경이 실행됐다. 실험 B3 — `4096` 으로 고친 파일이 `1024` 로 돌아갔다. 손으로 바꾼 것을 되돌리는 에이전트가 도는 곳에서는 다음 커밋을 기다리지 않고 돌아간다(실험의 `selfHeal=True` 틱 3).
 - **원인**: 고친 곳이 실제 상태이고 원하는 상태(설정 파일 · 저장소)는 그대로다. 도구는 설정대로 되돌린 것이다.
 - **대처**: 손으로 고친 뒤에는 코드에 옮긴다(적용 5). 다른 변경을 올릴 때 계획에 내가 고치지 않은 자원이 보이면 멈추고 그 차이의 주인을 찾는다.
 
@@ -404,10 +404,10 @@ esac
 - **원인**: `apply` 하던 프로세스가 잠금을 풀기 전에 죽었다. 문서의 예는 실행하던 VM 이 통째로 사라진 경우다.
 - **대처**: 잠금을 건 프로세스가 정말 끝났는지 먼저 확인한다. 문서: 그 프로세스에 무슨 일이 있었는지 완전히 확신하기 전에는 `force-unlock` 을 실행하지 말라. 살아 있는 실행의 잠금을 풀면 둘이 동시에 상태를 써서 상태가 깨질 수 있다. 푼 뒤에는 `plan` 으로 상태와 실제를 견준다.
 
-### 6. "전부 없어졌다"로 읽고 전부 지운다
+### 6. "전부 없어졌다"로 읽고 전부 지우거나 잊는다
 
 - **현상**: 자격 증명이나 출처가 잘못됐을 뿐인데 도구가 관리하던 것을 한꺼번에 지우거나 상태에서 뺀다.
-- **보이는 형태**: 계획에 관리하던 자원 전부가 삭제로 나온다. 에이전트 쪽에서는 저장소 경로를 잘못 가리키자 자원이 사라지기 시작한다.
+- **보이는 형태**: 실제를 "없다"로 잘못 읽으면 `-refresh-only` 계획에 관리하던 자원 전부가 `has been deleted` 로 나오고, 보통 계획은 전부 다시 만든다고 한다(실험 B1 · B2 와 같은 꼴). 설정이 비어 보이면 거꾸로 전부 삭제로 나온다(실험 D 와 같은 꼴). 에이전트 쪽에서는 저장소 경로를 잘못 가리키자 자원이 사라지기 시작한다.
 - **원인**: "읽지 못했다"와 "없다"를 구분하지 못했다. `tofu refresh` 가 더는 권장되지 않는 까닭이 이것이다 — 프로바이더의 자격 증명이 잘못 설정되면 관리하던 객체가 모두 지워졌다고 오해해, 확인 없이 상태에서 전부 빼 버릴 수 있다(문서 "Command: refresh").
 - **대처**: 상태를 고치는 일도 계획을 보고 한다(`apply -refresh-only` 는 확인을 묻는다). Argo CD 는 같은 실수를 막는 장치를 기본으로 켜 둔다 — 자동 `prune` 은 목표 자원이 하나도 없을 때 애플리케이션이 비게 되는 것을 막고, 풀려면 `allowEmpty` 를 따로 켜야 한다. 삭제가 한꺼번에 많이 나오는 계획은 사람이 멈추게 한다.
 
@@ -435,13 +435,13 @@ esac
   - [database/52-offline-concurrency-patterns](../../database/52-offline-concurrency-patterns/2-summary.md) · [distributed/12-coordination-and-fencing](../../distributed/12-coordination-and-fencing/2-summary.md) — 낙관적 잠금 · 잠금을 가진 쪽이 죽을 때
 - 문서(모두 2026-12-31 에 원문을 받아 확인)
   - Martin Fowler, "InfrastructureAsCode"(2016-03-01) — 정의와 실천 여섯 <https://martinfowler.com/bliki/InfrastructureAsCode.html> · "SnowflakeServer"(2012-07-10) <https://martinfowler.com/bliki/SnowflakeServer.html>
-  - OpenTofu 문서 v1.13.14(저장소 `opentofu/opentofu` 의 `website/docs`) — "What is OpenTofu?" · "State" · "Purpose of OpenTofu State" · "Remote State" · "State Locking" · "Sensitive Data in State" · "Recovering from State Disasters" · "Command: plan" · "Command: apply" · "Command: refresh" · "Resource Behavior"(lifecycle) · "Import" · "Backend Type: local" <https://opentofu.org/docs/>
+  - OpenTofu 문서 v1.13.14(저장소 `opentofu/opentofu` 의 `website/docs`) — "What is OpenTofu?" · "State" · "Purpose of OpenTofu State" · "Remote State" · "State Locking" · "Sensitive Data in State" · "State and Plan Encryption" · "Recovering from State Disasters" · "Command: plan" · "Command: apply" · "Command: refresh" · "Resource Behavior"(lifecycle) · "Import" · "Backend Type: local" <https://opentofu.org/docs/>
   - Terraform 문서 "Purpose of Terraform State"(v1.14 · v1.17) — OpenTofu 문서와 줄 단위로 견줌. "Command: plan"(v1.14)은 추측 계획 · `-refresh-only` · `-detailed-exitcode` 가 있는 것만 봤다 <https://developer.hashicorp.com/terraform/language/state/purpose>
   - `terraform-provider-local` v2.9.1 `internal/provider/resource_local_file.go` — 내용의 SHA-1 이 다르면 상태에서 뺀다 <https://github.com/hashicorp/terraform-provider-local>
   - Ansible 문서 용어집 "Idempotency" · "Resource Model" <https://docs.ansible.com/ansible/latest/reference_appendices/glossary.html>
   - OpenGitOps "GitOps Principles" · "Glossary" v1.0.0(2021-10-08) <https://github.com/open-gitops/documents/releases/tag/v1.0.0>
   - Weaveworks, "GitOps - Operations by Pull Request"(2017-08-07) — 원래 주소가 닫혀 웹 아카이브의 사본으로 읽었다 <https://web.archive.org/web/2018/https://www.weave.works/blog/gitops-operations-by-pull-request>
-  - Argo CD 문서 v3.6.7 — "Automated Sync Policy" · "Core Concepts" · "Architectural Overview" · "Diffing Customization" · FAQ(저장소 확인 주기) <https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/>
+  - Argo CD 문서 v3.6.7 — "Automated Sync Policy" · "Core Concepts" · "Architectural Overview" · "Diffing Customization" · "Sync Options" · FAQ(저장소 확인 주기) <https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/>
   - Flux 문서 "Core Concepts"(2026-12-31 의 `main`) · kustomize-controller "Kustomization" 명세 <https://fluxcd.io/flux/concepts/>
   - Docker Compose 문서 "docker compose up"(저장소 `docker/compose` 의 `docs/reference`) <https://docs.docker.com/reference/cli/docker/compose/up/>
 - 실험 목록
