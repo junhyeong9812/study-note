@@ -46,7 +46,7 @@ Delete:
 
 ### 3. `u1` 에도 고친 이메일이 보이고, 지운 2번의 `update` 는 `None`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 에서 돌렸다)
 
 ```text
 {'id': 1, 'name': 'Alice', 'email': 'alice_new@ex.com', 'active': True}
@@ -83,7 +83,7 @@ None
 
 `relationship` 의 `'Profile'` · `'Tag'` 와 `secondary='product_tags'` 는 이름으로만 가리키고, 그 이름은 나중에 찾는다.
 발췌 코드에는 `Profile` · `Tag` 클래스도, `product_tags` 테이블도 정의되어 있지 않다.
-그래서 관계를 설정하는 단계에서 이름을 찾지 못해 실패한다(정확한 시점과 메시지는 확인 필요).
+클래스 정의와 `db.create_all()` 은 지나가고, 모델을 처음 쓰는 자리에서 이름을 찾지 못해 `InvalidRequestError` 로 실패한다.
 근거: 2-summary 「동작 방식 (2)」 · 「어디서 틀리나 4」.
 
 ### 8. `filter_by` 와 같은 의미다 — SQL 생성과 세션 · `commit` 단계가 없다
@@ -102,7 +102,7 @@ None
 ### 10. 데이터베이스 제품과 그 설정이 정한다
 
 원본 주석은 「기본 READ COMMITTED」라고 단정하지만, 격리 수준의 기본값은 SQLAlchemy 가 아니라 데이터베이스 쪽이 정한다.
-제품마다 기본값이 다를 수 있으므로 그 주석을 일반 규칙으로 믿으면 안 된다(제품별 값은 확인 필요).
+제품마다 기본값이 다르므로(PostgreSQL 은 READ COMMITTED · MySQL 은 REPEATABLE READ · SQLite 는 SERIALIZABLE) 그 주석을 일반 규칙으로 믿으면 안 된다.
 근거: 2-summary 「어디서 틀리나 7」 · 「구현 세부사항 대 언어 보장」.
 
 ## 실습 정답
