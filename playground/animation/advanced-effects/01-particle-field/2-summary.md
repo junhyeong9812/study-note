@@ -151,7 +151,7 @@ mousemove 이벤트
 - 거기에 0.3 을 곱해 매 프레임 속도에 더한다.
 - 반경 안이면 거리와 상관없이 같은 세기(0.3)로 민다 — 반경 밖은 0 이다.
 - `dist > 0` 은 0 으로 나누기를 막는다.
-- 마우스와 점이 정확히 겹치면 `dx / dist` 가 `0 / 0` 이 되어 `NaN` 이 되고, 그 점의 위치가 망가진다.
+- 이 조건이 없으면, 마우스와 점이 정확히 겹칠 때 `dx / dist` 가 `0 / 0` 곧 `NaN` 이 되고, 그 점의 위치가 망가진다.
 
 > **단위 벡터** — 방향만 남기고 길이를 1 로 맞춘 벡터다.\
 > 예: `(dx / dist, dy / dist)`.
@@ -175,6 +175,7 @@ for i = 0 .. n-1
 - 그래서 쌍마다 한 번씩, 모두 n(n−1)/2 번 거리를 잰다.
 - 80개면 80×79÷2 = 3160 번, 200개면 200×199÷2 = 19900 번이다.
 - 점 수가 2.5 배가 되면 비교 수는 약 6.3 배가 된다 — 이것이 원본 팁의 O(n²) 이다.
+- 여기서 투명도는 `rgba()` 의 넷째 값(알파)이다 — 0 이면 완전히 투명하고, 클수록 선이 진하다.
 - 가까울수록 선이 진하고, 80 에 다가갈수록 흐려지다 사라진다.
 
 그리는 차례는 「선 → 점」이다.
@@ -266,7 +267,9 @@ CSS `width: 100%` 로 캔버스가 늘어나도 그리기 좌표는 여전히 40
 ### 6. `dist > 0` 을 뺀다
 
 마우스가 점과 정확히 겹치면 `0 / 0 = NaN` 이 속도에 들어간다.
-`NaN` 은 이후 모든 계산을 `NaN` 으로 만들어 그 점이 사라진 것처럼 된다.
+한 번 `NaN` 이 된 속도와 위치는 뒤의 프레임에서도 계속 `NaN` 이다.
+좌표가 `NaN` 이면 거리 비교가 모두 거짓이라 선이 이어지지 않고, 캔버스는 `NaN` 좌표의 원을 그리지 않는다.
+그래서 그 점은 화면에서 사라진다.
 
 ### 7. 반사만 하고 위치를 가두지 않는다
 
@@ -286,7 +289,7 @@ CSS `width: 100%` 로 캔버스가 늘어나도 그리기 좌표는 여전히 40
 | `Math.random()` 은 0 이상 1 미만을 돌려준다 | ECMAScript 언어 명세 |
 | `Math.random()` 의 생성 알고리즘과 분포의 품질 | JS 엔진 구현 |
 | `requestAnimationFrame` 이 다음 화면 그리기 전에 콜백을 한 번 부른다 | 브라우저 API(HTML 표준) — JS 언어 자체가 아니다 |
-| 초당 몇 번 불리는가 | 보장 없음 — 브라우저와 화면에 달렸다 (확인 필요) |
+| 초당 몇 번 불리는가 | 보장 없음 — 대개 화면의 주사율(초당 화면을 새로 그리는 횟수)을 따른다([MDN `requestAnimationFrame`](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)) |
 | 0.98⁶⁰ ≈ 0.30 이 몇 초에 해당하나 | 보장 없음 — 프레임 빈도에 달렸다 |
 | 선과 원의 픽셀 모양(가장자리를 부드럽게 다듬는 방식) | 브라우저 구현 |
 | 「200개 이하 권장」 | 원본 팁 — 측정치가 아니다 (확인 필요) |
@@ -331,8 +334,8 @@ CSS `width: 100%` 로 캔버스가 늘어나도 그리기 좌표는 여전히 40
 
 ## 더 들어가면
 
-- 캔버스를 격자 칸으로 나눠 같은 칸과 이웃 칸의 점끼리만 비교하면 모든 쌍 비교를 줄일 수 있다 (확인 필요).
-- 많은 브라우저가 보이지 않는 탭에서는 `requestAnimationFrame` 호출을 멈추거나 늦춘다 (확인 필요).
-- 고해상도 화면에서 선을 또렷하게 하려면 `window.devicePixelRatio` 만큼 그리기 해상도를 키우는 방법이 쓰인다 (확인 필요).
-- `requestAnimationFrame` 콜백이 받는 시각 인자로 프레임 사이 시간을 재서 곱하면, 화면 갱신 빈도가 달라도 같은 빠르기로 움직이게 할 수 있다 (확인 필요).
-- `mousemove` 대신 `pointermove` 를 쓰면 터치 입력도 함께 받을 수 있다 (확인 필요).
+- 캔버스를 한 변이 `CONNECT_DIST` 이상인 격자 칸으로 나눠 같은 칸과 이웃 칸(대각선 포함)의 점끼리만 비교하면, 이을 쌍을 빠뜨리지 않고 비교 수를 줄일 수 있다 — 점이 고르게 퍼져 있을 때의 이야기이고, 점이 한 칸에 몰리면 줄지 않는다.
+- 대부분의 브라우저는 뒤로 가려진 탭이나 숨은 `<iframe>` 에서 `requestAnimationFrame` 호출을 멈춘다([MDN `requestAnimationFrame`](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)).
+- 고해상도 화면에서 선을 또렷하게 하려면 `window.devicePixelRatio` 만큼 그리기 해상도를 키우는 방법이 쓰인다([MDN `devicePixelRatio`](https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio) 의 캔버스 예).
+- `requestAnimationFrame` 콜백이 받는 시각 인자로 프레임 사이 시간을 재서 곱하면, 화면 갱신 빈도가 달라도 같은 빠르기로 움직이게 할 수 있다 — 그러지 않으면 주사율이 높은 화면에서 더 빨리 움직인다([MDN `requestAnimationFrame`](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)).
+- `mousemove` 대신 `pointermove` 를 쓰면 마우스뿐 아니라 펜과 터치 입력도 함께 받을 수 있다([MDN Pointer events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events)).
