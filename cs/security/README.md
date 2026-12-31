@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §8에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 34 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 35 · 검수 완료 0
 
 > 원리 → 암호 기초 → 인증·인가 → 웹/앱 공격 → 공급망·운영. **TLS/PKI 본문은 network/29~32에만** 둔다(단일 출처) — 여기선 암호 부품과 신뢰 모델까지.
 > 뼈대: OSTEP 53~57(Security 파트), K&R 8장, OWASP Top 10 2021·2025, Aumasson 『Serious Cryptography』 [?], RFC.
@@ -25,6 +25,7 @@
 | 07 | `key-exchange-forward-secrecy` | DH·ECDHE·전방 비밀성 | 권장 | 초안(Claude) | [07-key-exchange-forward-secrecy](07-key-exchange-forward-secrecy/) |
 | 08 | `password-storage-and-kdf` | salt·느린 KDF(bcrypt·scrypt·Argon2)·pepper | 필수 | 초안(Claude) | [08-password-storage-and-kdf](08-password-storage-and-kdf/) |
 | 09 | `randomness-and-key-management` | CSPRNG·키 수명·회전·KMS·시크릿 관리 | 필수 | 초안(Claude) | [09-randomness-and-key-management](09-randomness-and-key-management/) |
+| 35 | `post-quantum-and-crypto-agility` | 양자 내성 암호와 암호 민첩성 — 양자 컴퓨터가 깨는 것(공개키)과 남는 것(대칭), 지금 모으고 나중에 푸는 공격, ML-KEM·ML-DSA·SLH-DSA(FIPS 203~205), KEM의 꼴, 혼합 키 교환(X25519MLKEM768), 알고리즘을 갈아 끼울 수 있게 두기(식별자·협상·구현의 분리·측정)(읽는 자리: 07 뒤) | 권장 | 초안(Claude) | [35-post-quantum-and-crypto-agility](35-post-quantum-and-crypto-agility/) |
 
 ## 8.3 인증·인가
 

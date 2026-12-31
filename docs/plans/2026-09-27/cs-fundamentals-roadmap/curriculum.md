@@ -707,7 +707,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 > 원리 → 암호 기초 → 인증·인가 → 웹/앱 공격 → 공급망·운영. **TLS/PKI 본문은 network/29~32에만** 둔다(단일 출처) — 여기선 암호 부품과 신뢰 모델까지.
 > 뼈대: OSTEP 53~57(Security 파트), K&R 8장, OWASP Top 10 2021·2025, Aumasson 『Serious Cryptography』 [?], RFC.
 
-**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → (network/29~32) → 10 → 11 → 12 → 13 → 14 → 15 → 34 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 33 → 23 → 24 → 31 → 32 → 25 → 26 → 27 → 28 → 29 → 30
+**권장 학습 순서**: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 35 → 08 → 09 → (network/29~32) → 10 → 11 → 12 → 13 → 14 → 15 → 34 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 33 → 23 → 24 → 31 → 32 → 25 → 26 → 27 → 28 → 29 → 30
 
 ### 8.1 원리
 
@@ -727,6 +727,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 07-key-exchange-forward-secrecy | DH·ECDHE·전방 비밀성 | 06 | 정적 RSA 키 교환 → 키 유출 시 과거 트래픽 전부 복호화 | 이산 로그 | RFC 7748 · RFC 8446 부록 [?] | 권장 | 신규 |
 | 08-password-storage-and-kdf | salt·느린 KDF(bcrypt·scrypt·Argon2)·pepper | 04 | 평문·단일 SHA-256 저장 → 유출 시 GPU로 대량 크래킹; bcrypt 72바이트 초과 절단 | 메모리 하드 함수 | RFC 9106 · OWASP Password Storage Cheat Sheet | 필수 | 신규 |
 | 09-randomness-and-key-management | CSPRNG·키 수명·회전·KMS·시크릿 관리 | 03, math/12-randomness-and-prng | 하드코딩 시크릿 git 유출; 회전 절차 부재 → 유출 후 대응 불가 | 봉투 암호화(키 계층 트리) | NIST SP 800-57 [?] | 필수 | 신규 |
+| 35-post-quantum-and-crypto-agility | 양자 내성 암호와 암호 민첩성 — 양자 컴퓨터가 깨는 것(공개키)과 남는 것(대칭), 지금 모으고 나중에 푸는 공격, ML-KEM·ML-DSA·SLH-DSA(FIPS 203~205), KEM의 꼴, 혼합 키 교환(X25519MLKEM768), 알고리즘을 갈아 끼울 수 있게 두기(식별자·협상·구현의 분리·측정)(읽는 자리: 07 뒤) | 06-public-key-and-signatures, 07-key-exchange-forward-secrecy | 커진 ClientHello를 한 번에 읽는 서버 → 판 올린 클라이언트만 핸드셰이크 타임아웃; 박아 둔 그룹 목록 → 오류 없이 옛 그룹으로 협상; 옛 알고리즘을 받는 목록에서 빼지 않음 → 위조 통과; 64바이트에 맞춘 칸에 3309바이트 서명 | KEM(KeyGen·Encaps·Decaps), 공유 비밀 이어 붙이기 + HKDF, 식별자 → 구현 등록부 | FIPS 203 · 204 · 205 · NIST IR 8547 · NIST CSWP 39 · RFC 7696 (BCP 201) · RFC 9954 · RFC 10024 | 권장 | 신규 (연결: `network/29-tls-handshake`, `network/54-ssh-protocol-and-tunnels`) |
 
 ### 8.3 인증·인가
 

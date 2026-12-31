@@ -295,3 +295,75 @@ metadata의 초안 날짜는 맡은 대로 2026-12-31로 적었다. 출처를 �
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 약 90개(영문 인용 · 판 번호와 날짜 · 기본값 · CVE 설명과 점수 · 실험 출력)를 OWASP · CWE · GitHub 블로그 · Rails · Spring Framework · Spring Boot · Jackson · ASP.NET Core · graphql.org · JSON Schema · OpenAPI · RFC 7396 · NVD의 원문을 새로 받아 대조했다. 인용은 원문과 글자가 같았고, 실험 전부를 같은 환경에서 다시 빌드해 돌린 출력도 같았다. 고친 것 열셋: ① 등급을 요청 헤더에서 읽는 것을 "그 자체가 대량 할당"이라 한 것 — 글이 든 CWE-915의 정의와 다르다. 요청자가 등급을 스스로 정하게 되는 것으로 바로잡음(정리 글 · 정답 8 · Q8의 요소). ② 질문 3이 "㉡과 ㉢은 남는 결과가 같다"고 했으나 정답과 실험에서는 `displayName`이 다르다. ③ 질문 6이 주문의 요청 모델을 회원 수정에 함께 쓰자고 해 앞뒤가 맞지 않던 것 — 주문의 할인율로 바꾸고 정답 · 요소 · 힌트를 맞춤. ④ "필드마다 붙이는 표시는 차단 목록이다" — Jackson 3의 `@JsonView`는 표시가 허용 목록이 되므로(같은 글의 관찰 3) "막을 필드에만 붙이는 표시"로 좁힘. ⑤ "잊어도 테스트는 통과한다" — 적용 4의 테스트는 실패하므로 조건을 더함. ⑥ 응답의 키를 되돌려 보내 본 결과를 고칠 수 있는 필드의 "실제 목록"이라 한 것 — 응답에 나오지 않는 속성은 빠진다. ⑦ 본문이 없는 접근 로그에서 필드를 실어 보낸 요청을 찾으라 한 것 — 감사 로그와 시각을 맞춰 보는 것으로 바꿈(장애 1 · 정답 9 · Q9의 요소). ⑧ CVE-2022-22968로 "한 번 더 뚫렸다"고 한 것을 NVD의 설명(첫 글자의 대소문자를 둘 다 적어야 막힌다)에 맞춤. ⑨ `disallowedFields`를 공지의 유일한 임시 조치처럼 적은 것 — Tomcat 올리기 · Java 8로 내리기도 있다. ⑩ API3:2023의 탐지 난이도를 "공격자 쪽 이야기"라고 단정한 것을 문서가 적은 말과 풀이로 가름. ⑪ 장애 3의 Jackson 2 기본값을 `ObjectMapper`를 직접 만든 경우로 좁힘 — Spring Boot는 `DEFAULT_VIEW_INCLUSION`을 끈다(4.2.1의 Jackson 2 호환 설정). ⑫ 진단의 `grep`은 받는 자리만 찾는데 주석이 "돌려주는 자리"까지 적은 것. ⑬ 질문 글에 "복습 기록" 절이 빠져 있던 것. 더 확인한 것: Spring Boot 4.2.1의 `JacksonAutoConfiguration` 소스에는 `FAIL_ON_UNKNOWN_PROPERTIES`를 켜는 자리가 없다(띄워 보지는 않음). GitHub 공지의 날짜는 페이지에도 2012년 3월 4일로 적혀 있다. OpenAPI 3.1.1은 값이 바뀌지 않은 `readOnly` 필드를 PUT에서 무시하는 것이 이로운 예를 들어, 6절과 장애 5의 절충을 일부 뒷받침한다. 남은 약한 곳: Spring MVC를 거친 바인딩 · Rails · ASP.NET Core · GraphQL은 문서만 근거이고, 세 층의 그림 · 두 방법의 맞바꿈 표 · 무시와 거절의 득실은 출처가 아니라 글의 정리다.
+
+## 35-post-quantum-and-crypto-agility — 양자 내성 암호와 암호 민첩성 (2026-12-31)
+
+### 범위
+
+07번(전방 비밀성) 다음 물음 — 키가 새는 것이 아니라 공개키 암호가 기대는 문제가 풀리는 경우. 무엇이 깨지고(공개키 키 합의 · 서명) 무엇이 남는지(대칭 암호 · 해시), "지금 모으고 나중에 푼다"와 X + Y > Z, 키 합의가 서명보다 급한 까닭, 표준이 된 알고리즘(ML-KEM · ML-DSA · SLH-DSA, 예비로 고른 HQC), KEM의 세 동작과 DH와의 차이, 혼합 키 교환(`X25519MLKEM768` — 이어 붙이기 · 크기 · 왜 둘을 함께 쓰나 · 값), 암호 민첩성의 부품 넷(식별자 · 무결성 있는 협상 · 구현의 분리 · 측정과 정책)과 그 값, 전환의 차례(넓히기 → 바꾸기 → 세기 → 끊기).
+
+작업 목록의 비고대로 `network/58-tls-post-quantum-and-ech` 제안을 이 한 편에 합쳤다. TLS에서 혼합 그룹이 협상되는 모습과 ClientHello가 커져 생기는 일은 이 글의 5절 · 핸드셰이크 실험 · 장애 1에 썼다. ECH는 쓰지 않았다(이 글의 범위 밖 — `network/29`에 절로 더하는 안은 기존 글의 수정이라 이 작업이 아니다).
+
+파일: `1-question.md`(10문 — 질문이 쓰는 표 · 설정 · 관찰은 질문마다 몸 안에 넣음) · `2-summary.md`(441줄) · `3-answer.md` · `4-study.md`(절 9 · 새 질문 1 · 통합 2) · `metadata.md`. 영역 목록은 커리큘럼 원본 8.2절(암호 기초)의 09 아래에 줄을 더하고 생성기로 `cs/security/README.md`를 다시 만들었다. 권장 학습 순서의 줄에는 07 뒤에 35를 넣었다.
+
+metadata의 초안 날짜는 맡은 대로 2026-12-31로 적었다. 출처를 받고 실험을 돌린 때는 한국 시각 2027-01-01 새벽이라, 글의 실험 표시와 "받음" 날짜는 2027-01-01로 적었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 공개키 암호가 기대는 세 문제(소인수분해 · 이산 로그 · 타원곡선 이산 로그)와 보안 강도 표 — `cs/security/06-public-key-and-signatures`의 2절. 다시 정의하지 않고 가리켰다.
+- DH · ECDHE · 전방 비밀성 · 정적 RSA 키 전송 · "record now, decrypt later" — `cs/security/07-key-exchange-forward-secrecy`. 이 글은 "전방 비밀성이 막지 못하는 것"에서 시작한다.
+- TLS 1.3의 `key_share` · `HelloRetryRequest` · 키 스케줄 — `cs/network/29-tls-handshake`. 그림을 다시 그리지 않고 실험의 관찰에서 가리켰다.
+- OpenSSH의 `mlkem768x25519-sha256` 기본값 — `cs/network/54-ssh-protocol-and-tunnels`에 이미 있다(판 번호와 근거 포함). 표의 한 줄에서 가리키기만 했다.
+- 메시지가 알고리즘을 고르게 둔 사고(`alg: none` · HS256/RS256 혼동) — `cs/security/12-tokens-and-jwt`의 4절 · `06`의 적용 2. 6절에서 한 문단으로 가리켰다.
+- 받는 쪽 먼저 넓히는 회전의 차례 — `cs/security/13-jwks-and-key-rotation`. 키 수명과 봉투 암호화 — `cs/security/09-randomness-and-key-management`. 읽기 한 번은 메시지 하나가 아니다 — `cs/network/24-application-protocol-framing`.
+- RFC 10024 · RFC 10073이 나왔다는 사실의 기록 — `history/network/99-그-뒤`의 4절 · 10절(변천사 글). 그쪽은 "무엇이 언제 나왔나"이고 이 글은 원리와 운영이라 겹치는 것은 RFC 10024의 이름과 "혼합"의 뜻 한 줄이다. 변천사 글은 가리키지 않았다(cs 글에서 history로 가는 링크의 관례가 없다).
+- `cs/` · `languages/` · `playground/` · `history/`에서 양자 · post-quantum · ML-KEM · Kyber · mlkem · FIPS 203 · 민첩 · agility로 찾은 결과: 위의 둘(`network/54` · `history/network/99`) 말고는 정리 글 수준의 설명이 없었다.
+
+### 연 출처(2027-01-01에 받음)
+
+- NIST FIPS 203 · 204 · 205 PDF(표지의 날짜 · 초록 · 매개변수와 크기의 표 · FIPS 203 §3의 KEM 설명 · FIPS 204의 보안 범주)
+- NIST 보도 자료 둘(2024-08-13 세 표준 · 2025-03-11 HQC) · 사업 페이지 "Post-Quantum Cryptography"
+- NIST IR 8547 확정판(2026-10-27 — PDF 전문에서 §1 · §2.1 · §3 · §3.2 · §4 · 표 1 · 표 5 · §4.1.3)과 2024년 초안(받기만 함) · 발행 페이지 둘
+- NIST CSWP 39(2025-12-19판은 철회 표지가 붙어 있어 2026-06-29에 고친 `upd1`을 받아 정의 · §2.1 · §4 · §5 · 부록 C를 읽음)
+- RFC 7696 · RFC 9794 · RFC 9954 · RFC 10024 · RFC 9846(§2 · §4.1.1의 `HelloRetryRequest` 문장) 원문. RFC 10073 · RFC 9881 · RFC 8446은 받았으나 글에 쓰지 않았다
+- IANA "TLS Supported Groups" CSV(4588 `X25519MLKEM768`의 Recommended 칸 · 513 `MLKEM768`의 근거 문서)
+- Go 1.24 · 1.27 릴리스 노트 · 이 PC의 Go 1.27.1 소스(`crypto/tls`의 `defaults.go` · `handshake_client.go` · `common.go`의 문서 주석 · `api/go1.24.txt` · `go1.25.txt` · `go1.26.txt`)
+- openssl/openssl `openssl-3.5` 가지의 `NEWS.md` · `CHANGES.md`
+- JEP 496 · 497 · 510 · 527
+- tldr.fail · ePrint 2022/975(초록) · ePrint 2015/1075(초록) · OpenSSH 릴리스 노트(받기만 함 — 글은 `network/54`를 가리킨다)
+- 받지 못한 것: NSA CNSA 2.0 문서(403) · FIPS 206 초안 페이지(404). 둘 다 글에 쓰지 않았다
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · JDK 25.0.1 temurin · Go 1.27.1 · OpenSSL 3.0.13, 2027-01-01.
+
+- 돌림(JDK 25.0.1): X25519 · ML-KEM-512/768/1024의 공개값 · 암호문 · 공유 비밀의 크기와 캡슐화 · 역캡슐화의 일치, Ed25519 · ML-DSA-44/65/87 · RSA-2048의 공개키와 서명의 크기. 표준의 표와 같았다. ML-KEM-768과 X25519의 공유 비밀을 이어 붙여 HKDF-SHA256에 넣기(16진수는 돌릴 때마다 다르다).
+- 돌림(Go 1.27.1 `crypto/tls`, 루프백 · 자체 서명): 그룹 설정 여섯 조합의 ClientHello 크기 · 협상된 그룹 · `HelloRetryRequest`. 세 번 돌려 ClientHello 크기와 그룹은 같았고 "받은 것"만 1 ~ 3바이트 달랐다(ECDSA 서명의 길이).
+- 돌림(같은 프로그램): ClientHello를 1460바이트씩 나눠 쓰게 하고 `read()`를 한 번만 부르는 서버를 직접 짜서 붙인 흉내. 실제 네트워크에서 세그먼트가 나뉘는 것을 본 것이 아니다 — 글에 "흉내"라고 밝혔다.
+- 돌림(JDK 25.0.1): 식별자와 정책으로 Ed25519에서 ML-DSA-65로 옮기는 네 단계, 옛 식별자의 개인키를 가진 쪽의 위조(그 키로 직접 서명해 흉내), 모르는 식별자.
+- 돌림: Go 1.27.1 기본 서버에 OpenSSL 3.0.13 `s_client`와 Go 기본 클라이언트를 붙여 그룹 견주기. OpenSSL 3.0.13의 `list -kem-algorithms`와 `-groups X25519MLKEM768`의 거절.
+- 돌림: 단계 학습의 바꾼 질문 Q5의 답(서버가 `X25519MLKEM768` 만일 때의 두 경우).
+- 돌리지 못함: JDK 27의 TLS 혼합 그룹(이 PC에 JDK 27이 없다 — 적용 4의 코드는 JEP 527의 설명을 따른 예이고 글에 "돌리지 않았다"고 밝혔다) · OpenSSL 3.5 · SLH-DSA(JDK 25에 없다) · ML-DSA 인증서로 하는 TLS · 실제 제품의 큰 ClientHello 버그 · 양자 알고리즘.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/security/07-key-exchange-forward-secrecy/2-summary.md` — `## 관련 주제·근거`의 "후속·연결"에 `[35-post-quantum-and-crypto-agility](../35-post-quantum-and-crypto-agility/2-summary.md) — 전방 비밀성이 막지 못하는 것(문제 자체가 풀리는 경우) · 혼합 키 교환` 한 줄. 이 글이 이어받는 자리다. 해결하는 문제의 "record now, decrypt later" 줄 끝에 넣어도 된다.
+- `cs/security/06-public-key-and-signatures/2-summary.md` — `### 2. 어려운 문제`의 끝이나 관련 주제에 한 줄(세 문제가 한꺼번에 풀리는 경우와 격자 · 해시에 기댄 서명).
+- `cs/network/29-tls-handshake/2-summary.md` — "추측이 틀리면 — HelloRetryRequest" 대목의 끝이나 관련 주제에 한 줄(혼합 그룹의 key share · 커진 ClientHello). 작업 목록의 비고가 말한 "29에 절로 더한다"는 안은 링크 한 줄보다 크다 — 그 영역의 검증 작업이 정한다.
+- `cs/network/54-ssh-protocol-and-tunnels/2-summary.md` — `mlkem768x25519-sha256`을 설명하는 줄(2절 "OpenSSH의 기본값")의 끝에 한 줄(왜 둘을 함께 쓰나).
+- `cs/security/09-randomness-and-key-management/2-summary.md` — 관련 주제에 한 줄(키의 회전과 알고리즘의 전환은 같은 차례를 따른다 · 암호문에 알고리즘 식별자).
+- `cs/security/12-tokens-and-jwt/2-summary.md` — `### 4. 알고리즘 혼동`의 끝이나 관련 주제에 한 줄(식별자를 싣는 것과 그대로 믿는 것의 차이).
+- `cs/security/13-jwks-and-key-rotation/2-summary.md` — 관련 주제에 한 줄(받는 쪽 먼저 넓히는 차례가 알고리즘 전환에도 쓰인다).
+- `cs/network/24-application-protocol-framing/2-summary.md` — 관련 주제에 한 줄(큰 ClientHello를 읽기 한 번으로 받으려던 서버의 예).
+- `cs/security/29-security-symptom-index/2-summary.md` — 역색인에 "런타임을 올린 뒤 특정 상대에만 TLS 핸드셰이크 타임아웃"을 이 글의 장애 1로 잇는 줄(표를 고치는 일이라 링크 한 줄보다 크다).
+
+### 확인하지 못한 것
+
+- FALCON을 바탕으로 한 FIPS 206(FN-DSA)의 초안이 나왔는지 · 어느 단계인지. NIST 사업 페이지의 "표준화가 진행 중"까지만 글에 적었다. HQC 초안 표준의 상태도 2025-03 보도 자료의 계획("2027년 확정 예정")만 적었다.
+- 브라우저와 공개 인증 기관의 실제 보급 상태(어느 브라우저가 혼합 그룹을 기본으로 내놓는지 · ML-DSA 인증서가 발급되는지)는 1차 출처로 확인하지 않아 글에 쓰지 않았다. tldr.fail의 보급 표는 글자만 뽑아서는 칸을 가를 수 없어 쓰지 않았다.
+- TLS에서 혼합이 아닌 ML-KEM만의 그룹(`MLKEM768` 등 — IANA 등록부에 `RFC-ietf-tls-mlkem-10`이 근거로 적혀 있다)이 RFC로 나왔는지는 확인하지 않아 글에 쓰지 않았다.
+- IR 8547 확정판이 근거로 드는 미국의 행정 명령과 OMB 각서의 번호 · 기한은 그 문서에 적힌 것만 읽었고 원문을 열지 않았다. 글에는 "2030년 뒤 폐기 예정 · 2035년 뒤 금지"만 적었다.
+- 큰 ClientHello가 실제로 패킷 둘로 나뉘는지는 경로의 MTU와 다른 확장의 크기에 달려 있다. 실험은 Go 1.27.1의 ClientHello가 1485바이트라는 것과, 1460바이트에서 끊어 썼을 때 읽기 한 번에 다 오지 않는다는 것까지다. 실제 서버 제품의 버그는 tldr.fail의 설명이 근거다.
+- 장애 5(커진 서명이 칼럼 · 헤더 · 버퍼에 들어가지 않는다)는 잰 크기에서 끌어낸 것이고 실제 사고의 출처는 없다. 장애 2 · 3 · 4도 실험의 결과를 운영 상황으로 옮긴 것이다.
+- OpenSSL 3.5의 기본 key share와 JDK 27의 기본 그룹 목록은 문서(NEWS · CHANGES · JEP 527)가 근거이고 돌려 보지 않았다.
+- "(해석)"에 해당하는 것: MLWE를 "오차를 섞은 연립 일차방정식"으로 푼 설명, KEM과 정적 RSA 키 전송의 견줌, 민첩성의 부품을 넷으로 묶은 것과 맞바꿈 표, "받는 동안에는 가장 약한 알고리즘이 전체의 보안 수준"이라는 정리, 전환의 차례(넓히기 → 바꾸기 → 세기 → 끊기)와 적용 1의 순서는 출처의 문장이 아니라 쓴 쪽의 정리다. RFC 7696과 CSWP 39가 각 부품의 근거다.
