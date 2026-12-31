@@ -1854,3 +1854,128 @@ subTest 가 있으면 뒤 케이스도 돌고 없으면 첫 실패에서 멈추�
 - pytest 를 저장소 밖 라이브러리 폴더로 돌릴 때 함께 깔린 플러그인(pytest-django · faker)이 끼어든다 — `-p no:django -p no:faker` 로 끈다.
 - MySQL 설명서(`dev.mysql.com`)는 403 으로 받아지지 않았다 — 서버 소스(`sql/sys_vars.cc`)로 기본값을 대조했다.
 - 다른 영역에 알릴 것: SQLAlchemy 2.x 의 `commit()` 이 SAVEPOINT 가 아니라 바깥 트랜잭션까지 확정한다는 것 · `Query` 와 `lazy='dynamic'` 이 옛 방식이라는 것 · 격리 수준의 제품별 기본값 · Flask 의 기본 세션이 서명된 쿠키라는 것 · PyJWT 2.10 부터 `sub` 가 문자열이어야 한다는 것 · pbkdf2 의 600,000회 · 429 의 `Retry-After` 가 MAY 라는 것과 `RateLimit` 헤더 초안이 12판이라는 것 · Django 6.0 의 `BigAutoField` 와 6.1 의 `DB_CASCADE` 는 `cs/` 의 DB · 보안 · 네트워크 글과 `languages/python` · 이 폴더의 Django 글(`python-web` 의 나머지)에 같은 사실이 있을 수 있다.
+
+## 묶음 14 (2026-12-31)
+
+기준 `origin/main` = `b782cfc32` · 이 묶음을 시작한 자리 `d63275a84`. 고치기 전 `check_notes.py --all` 901 PASS / 0 FAIL.\
+`python-web/` 의 다섯(Django Views · Django Forms · Django REST Framework · Flask 기초 · Flask RESTful API)이다. 글에 `(확인 필요)` · `(원본에 근거 없음 — 추론)` 로 남아 있던 여든 자리 남짓을 Django `stable/6.1.x` 문서와 6.1.4 소스 · Django REST framework 문서와 3.18.3 소스 · Flask 3.1.3 문서와 소스 · Werkzeug 3.1.9 의 바뀐 내용 기록 · marshmallow 의 바뀐 내용 기록과 올리기 안내 · Flask-RESTful 0.3.10 소스 · Flask-JWT-Extended 문서와 4.7.4 소스 · Flask-SQLAlchemy 문서 · PyPI 의 판 기록과 실행으로 확인했다. 다섯 주제에 그 표시는 남지 않았다.\
+실행 환경: 시스템의 Python 3.12.3(우분투 · 리눅스 x86-64). 바깥 라이브러리는 저장소 밖에 받아 돌렸다 — Django 6.1.4 · Django REST framework 3.18.3 · django-filter 26.2 · Flask 3.1.3 · Werkzeug 3.1.9 · Flask-RESTful 0.3.10 · marshmallow 4.4.0 과 3.26.2 · Flask-JWT-Extended 4.7.4 · PyJWT 2.15.1 · Flask-SQLAlchemy 3.1.1 · SQLAlchemy 2.1.10. DB 는 SQLite 뿐이다 — PostgreSQL 의 `ILIKE` 는 SQLAlchemy 가 만든 SQL 글자로만 보았다. 다섯 주제의 정답 코드는 모두 프로젝트 안에서만 도는 조각이라, Django 셋은 [01 의 모델](../../../../playground/python/python-web/01-django-models/2-summary.md)과 템플릿 · URL 설정을 붙인 프로젝트로, Flask 둘은 파일 그대로 불러와 테스트 클라이언트로 요청을 보내 돌렸다. 개발 서버는 리로더가 모듈을 몇 번 읽는지 볼 때만 로컬 포트에 4초씩 띄웠다. 글 머리의 실행 기록 줄과 「실행 검증」 표는 그때의 기록이고 `metadata.md` 와 짝이라 고치지 않았다. 정답 코드와 원본 예제의 코드 블록 · `1-question.md` 는 고치지 않았다. 다섯 주제에 `4-study.md` 는 없다. 받아 둔 출처 원문은 저장소에 싣지 않았다.
+
+### python-web/02-django-views
+
+본 것: `2-summary.md` 417줄 · `1-question.md` 250줄 · `3-answer.md` 575줄(셋 다 끝까지 읽음). 정답 코드를 `blog/views.py` 로 옮기고 `PostForm` · 템플릿 · 루트 URLconf 를 붙여, 질문 1 · 2 · 3 · 4 · 7 · 8 · 10 의 요청을 테스트 클라이언트로 보냈다. `DEBUG` 를 켠 채와 끈 채로 한 번씩 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「동작 방식 (5)」 · 3-answer 풀이 요점 | 사실 | (보탬) 원본의 `PostDeleteView` 는 `get_queryset` 을 좁히지 않아 로그인만 하면 남의 글을 지운다 | 실행: A 가 B 의 글 삭제 주소를 열어 200, POST 뒤 302 이고 그 글이 없어짐 · 같은 글의 수정 주소는 404 | 고침 |
+| 2-summary 「어디서 틀리나 4」 | 사실 | Mixin 을 오른쪽에 두면 인증 검사가 「먼저 돌지 않을 수 있다」 → 아예 돌지 않는다(`View.dispatch` 가 `super()` 를 부르지 않는다) · (보탬) 클래스에 `@login_required` 를 붙이면 `AttributeError`, 데코레이터는 `method_decorator` 로 | [Django 문서 `topics/auth/default`](https://github.com/django/django/blob/stable/6.1.x/docs/topics/auth/default.txt): "This mixin should be at the leftmost position in the inheritance list." · [`topics/class-based-views/intro`](https://github.com/django/django/blob/stable/6.1.x/docs/topics/class-based-views/intro.txt): "@method_decorator(login_required, name="dispatch")" · 실행: MRO 가 `… View, LoginRequiredMixin, AccessMixin` 이고 미로그인 요청이 200 · `'function' object has no attribute 'as_view'` | 고침 |
+| 2-summary 「어디서 틀리나 3」 · 3-answer 정답 10 | 사실 | (보탬) `select_related('author', 'category')` 로는 01 의 `Author.__str__`(이름이 `User` 에 있다)이 내는 질의가 남는다 · 정답의 「1 + 10」에 `Paginator` 의 개수 질의를 밝힘 | 실행: 10개 한 페이지에 질의 22번(관계를 안 가져올 때) · 12번(`author`, `category`) · 2번(`author__user`, `category`) | 고침 |
+| 2-summary 「어디서 틀리나 7」 | 사실 | 「준비되기 전에 계산될 수 있다」에 실제로 나는 오류를 보탬 | 실행: `success_url = reverse('post-list')` 를 둔 뷰 모듈을 URLconf 가 불러오면 `ImproperlyConfigured: … does not appear to have any patterns in it … probably caused by a circular import.` · [`ref/urlresolvers`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/urlresolvers.txt): "It is useful for when you need to use a URL reversal before your project's URLConf is loaded." | 고침 |
+| 2-summary 「동작 방식 (3) · (5) · (7)」 · 「구현 세부사항」 표 | 사실 | (보탬) 405 와 `Allow` 헤더 · `LOGIN_URL` 의 기본값과 `?next=` · 핸들러는 루트 URLconf 에만 · `redirect` 의 「(원본 주석 기준)」 → 기본 302, `permanent=True` 면 301 | [`topics/http/decorators`](https://github.com/django/django/blob/stable/6.1.x/docs/topics/http/decorators.txt): "These decorators will return a :class:`django.http.HttpResponseNotAllowed` if the conditions are not met." · [`topics/http/urls`](https://github.com/django/django/blob/stable/6.1.x/docs/topics/http/urls.txt): "Such values can be set in your root URLconf. Setting these variables in any other URLconf will have no effect." · [`topics/http/shortcuts`](https://github.com/django/django/blob/stable/6.1.x/docs/topics/http/shortcuts.txt): "By default, a temporary redirect is issued with a 302 status code. If ``permanent=True``, a permanent redirect is issued with a 301 status code." · 실행: `Allow: GET, POST` · `/accounts/login/?next=/posts/create/` · 끼워 넣은 URLconf 에만 둔 핸들러는 불리지 않음 | 고침 |
+| 2-summary 「더 들어가면」 여덟 줄 + 새 두 줄 | 사실 | `(확인 필요)` 여덟 → `get_page`(숫자가 아니면 첫 페이지 · 음수 · 0 · 넘는 번호는 마지막) · `select_related` 와 `prefetch_related` · `DEBUG` 가 꺼져야 불리는 핸들러 · `get_success_url` · 405 둘 · `F()` · CSRF 의 403 · (보탬) 프로필 없는 사용자의 500 · `[:5]` 의 「최신」은 모델의 정렬에서 온다 | [`ref/paginator`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/paginator.txt): "If the page isn't a number, it returns the first page. If the page number is negative or greater than the number of pages, it returns the last page." · [`ref/models/querysets`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/models/querysets.txt): "``prefetch_related``, on the other hand, does a separate lookup for each relationship, and does the 'joining' in Python." · [`ref/models/expressions`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/models/expressions.txt): "avoids a *race condition*" · 실행: `PostAPIView` 의 `Allow: GET, POST, HEAD, OPTIONS` · 토큰 없는 POST 가 403 · 같은 글을 둘이 읽고 저장하면 1 → 2, `F` 식은 2 → 4 · `DEBUG=False` 에서만 `C404` · `C500` 화면 | 고침 |
+| 2-summary 「어디서 틀리나 10」 · 「구현 세부사항」 표 | 낡음 | 「최근 Django 는 ASGI 로도 … (확인 필요)」 둘 → 3.0 부터 ASGI | [Django 3.0 릴리스 노트](https://github.com/django/django/blob/stable/6.1.x/docs/releases/3.0.txt)의 "ASGI support" 절 · [`howto/deployment`](https://github.com/django/django/blob/stable/6.1.x/docs/howto/deployment/index.txt): "Django currently supports two interfaces: WSGI and ASGI." | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 4 · 7 · 8 | 질문정답 | 「예상」 넷 → 「결과」 · 정답 4 에 로그인한 뒤의 405 를 보탬 · 정답 7 의 `(추론)` → 돌린 결과(A 의 글 200, B 의 글 404) · 정답 8 의 `custom_404` 에 `DEBUG = False` 라는 조건 | 실행: 미로그인 `PUT` 302 → 로그인 뒤 405 · `DEBUG=True` 의 `/posts/abc/` 는 Django 의 디버그 화면 | 고침 |
+| 2-summary 「동작 방식 (8)」 | 구조 | N+1 의 풀이와 `select_related` 가 「URL 이름과 reverse_lazy」 절 끝에 붙어 있다 — 「질의의 시점」을 따로 떼어 (2) 의 목록 뷰 옆에 두는 안. 정답 10 의 근거도 「(8) 아래」로 가리켜 찾기 어렵다 | 읽기 | 제안 |
+
+글이 맞았던 것: 비공개 글의 404 와 그대로인 조회수 · 검증 실패 때 오류가 담긴 폼 · `object_list` 와 `post_list` · `commit=False` 뒤 `save_m2m()` · `safe=False` 없는 리스트의 `TypeError` · `/posts/create/` 가 `<int:pk>` 에 맞지 않는 것.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 16 · 질문정답 10 · 낡음 2 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-web/04-django-forms
+
+본 것: `2-summary.md` 424줄 · `1-question.md` 237줄 · `3-answer.md` 373줄(셋 다 끝까지 읽음). 정답 코드에 모델과 `django.shortcuts` 의 import 를 붙여 질문 1 · 2 · 3 · 4 · 7 · 8 을 돌렸다. 원본 파일을 그대로도 돌려 어디서 멈추는지 보았다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 5」 · 「구현 세부사항」 표 | 사실 | `' 123 '` 이 「통과하고 … `'123'` 이 저장될 수 있다 · 기본으로 벗긴다면 닫힌다(확인 필요)」 → `CharField` 의 기본값이 `strip=True` 라 틈은 닫혀 있고 끝의 `name.strip()` 은 하는 일이 없다. 열리는 것은 `strip=False` 일 때 | [Django 문서 `ref/forms/fields`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/forms/fields.txt): "If ``True`` (default), the value will be stripped of leading and trailing whitespace." · 실행: `' 123 '` 이 `이름에 숫자만 사용할 수 없습니다.` 로 막힘 · `' 홍 '` 은 `Ensure this value has at least 2 characters (it has 1).` · `strip=False` 면 통과하고 `'123'` | 고침 |
+| 2-summary 「어디서 틀리나 1」 | 사실 | (보탬) `clean()` 은 아무것도 돌려주지 않아도 `cleaned_data` 가 남는다 — 값이 사라지는 것은 `clean_<필드명>()` 쪽 | Django 6.1.4 `django/forms/forms.py` 의 `_clean_form`: `if cleaned_data is not None: self.cleaned_data = cleaned_data` · 실행: `return` 없는 `clean()` 뒤에도 두 칸이 남음 · `return` 없는 `clean_name` 은 `None` | 고침 |
+| 2-summary 「어디서 틀리나 8」 | 사실 | 이름 오류의 `(추론)` → `NameError: name 'Post' is not defined` 이고 끝의 `print` 는 찍히지 않는다 | 실행: 원본 파일을 그대로 돌림 | 고침 |
+| 2-summary 「동작 방식 (5)」 | 사실 | (보탬) 수정만 하는 원본에서는 `form.save()` 로 되지만 같은 폼으로 새 글을 저장하면 `author` 가 비어 멈춘다 | 실행: `IntegrityError: NOT NULL constraint failed: blog_post.author_id` | 고침 |
+| 2-summary 「구현 세부사항」 표 두 줄 · 3-answer 정답 1 | 사실 | `clean_<필드명>()` 이 불리는 조건의 `(확인 필요 — 공식 문서 문구)` → 소스의 한 `try` · 기본 문구의 `(확인 필요)` → 6.1.4 의 영어와 한국어 문구 | 같은 `forms.py` 의 `_clean_fields`(필드 검사와 `clean_%s` 가 한 `try` 안) · 실행: `clean_name` 이 `'007'` 에서만 불림 · `값이 최소 2자 이상이어야 합니다 (현재 1자).` | 고침 |
+| 2-summary 「더 들어가면」 일곱 줄 | 사실 | `(확인 필요)` 일곱 → 폼셋의 관리 폼 · `add_error` · 부모의 `clean()` 을 불러야 남는 유일성 검사 · 두 단계의 검사 · 폼으로만 막는 중복 · CBV · CSRF 의 403 | [`topics/forms/modelforms`](https://github.com/django/django/blob/stable/6.1.x/docs/topics/forms/modelforms.txt): "There are two main steps involved in validating a ``ModelForm``" · "If you would like to override the ``clean()`` method and maintain this validation, you must call the parent class's ``clean()`` method." · [`ref/forms/api`](https://github.com/django/django/blob/stable/6.1.x/docs/ref/forms/api.txt): "This method allows adding errors to specific fields from within the ``Form.clean()`` method" · 실행: 관리 폼 없이 보내면 `ManagementForm data is missing or has been tampered with.` · 같은 제목의 폼 둘이 모두 통과하고 글이 둘 저장됨 · 토큰 없는 POST 가 403 | 고침 |
+| 2-summary 「더 들어가면」 렌더 방식 | 낡음 | 「최근 버전에는 `as_div` 도 있다고 알려져 있다」 → 4.1 에 들어왔고 5.0 부터 `{{ form }}` 의 기본 | [Django 4.1 릴리스 노트](https://github.com/django/django/blob/stable/6.1.x/docs/releases/4.1.txt): ":attr:`.Form.template_name_div` attribute, and matching :meth:`.Form.as_div`" · [5.0 릴리스 노트](https://github.com/django/django/blob/stable/6.1.x/docs/releases/5.0.txt): "The default form and formset rendering style is changed to the div-based." · 실행: `str(form)` 이 `<div>` 로 시작 | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 4 | 질문정답 | 「예상」 넷 → 「결과」 | 실행: `{'__all__': ['버그 리포트는 최소 30자 이상 상세히 작성해주세요.']}` · `부적절한 단어가 포함되어 있습니다: spam` · `scam` · `None` · 실패한 POST 가 200 과 입력이 남은 폼 | 고침 |
+| 2-summary 「어디서 틀리나 5」 | 구조 | 이 절의 제목 「`isdigit()` 검사 뒤에 `strip()` 한다」는 기본 설정에서는 틀리는 자리가 아니다 — 제목을 「`strip=False` 일 때만 열리는 틈」 쪽으로 바꾸거나 「더 들어가면」으로 옮기는 안(제목은 고치지 않았다) | 위 실행 | 제안 |
+
+글이 맞았던 것: 검사의 차례 · `clean()` 의 오류가 폼 전체에 붙는 것 · 실패한 칸이 `cleaned_data` 에서 빠져 대괄호가 `KeyError` 인 것 · 자기 자신을 빼지 않으면 제목을 그대로 둔 수정이 막히는 것 · 저장 전 객체에 태그를 붙이지 못하는 것(`ValueError`) · `isdigit()` 이 `'１２３'` · `'²³'` 에도 참인 것.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 14 · 질문정답 5 · 낡음 1 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-web/05-django-rest
+
+본 것: `2-summary.md` 439줄 · `1-question.md` 277줄 · `3-answer.md` 573줄(셋 다 끝까지 읽음). 정답 코드에서 `REST_FRAMEWORK` 만 설정 파일로 옮기고 나머지를 `blog/api.py` 로 두어, 질문 1 · 2 · 3 · 6 · 7 · 8 · 9 의 요청을 `APIClient` 로 보냈다. 커스텀 페이지네이션과 권한은 뷰에 붙여 한 번 더 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「동작 방식 (3)」 · 3-answer 정답 5 | 사실 | (보탬) `author` 가 `Meta.fields` 에 쓰기 가능한 채 남아 있다 — 생성에서는 빼면 400 이고 넣은 값은 덮어써지지만, 수정에서는 `PATCH {"author": …}` 로 작성자가 바뀐다. `read_only_fields` 에 넣으면 둘 다 풀린다 | 실행: `{"slug": ["This field is required."], "author": […], "tag_ids": […]}` · `author=A` 로 보낸 글의 작성자가 B · PATCH 뒤 작성자가 B 로 바뀜 · `read_only_fields` 에 더한 뒤에는 201 이고 PATCH 의 `author` 가 무시됨 | 고침 |
+| 2-summary 「동작 방식 (1)」 | 사실 | (보탬) `source` 의 길 중간이 `None` 이면 그 키가 응답에서 빠진다 | 실행: 카테고리 없는 글의 응답 키에 `category_name` 이 없음(있는 글은 `"c1"`) | 고침 |
+| 2-summary 「어디서 틀리나 5」 | 사실 | 「예외가 나 서버 오류가 된다 `(추론)`」 → `RelatedObjectDoesNotExist` 와 500 | 실행 | 고침 |
+| 2-summary 「구현 세부사항」 표 | 사실 | SQL 모양의 `(확인 필요)` → SQLite 에서 잰 질의 수 | 실행: 20개 한 페이지에 3번(개수 · JOIN 한 목록 · 태그) · `select_related` · `prefetch_related` 를 빼면 82번 | 고침 |
+| 2-summary 「더 들어가면」 일곱 줄 + 새 두 줄 | 사실 | `(확인 필요)` 일곱 → 다섯 믹스인 · `ReadOnlyModelViewSet` · `get_serializer_class` · `authtoken` · 첫 인증 클래스가 가르는 401 과 403 · `CursorPagination` · 프로세스마다 따로인 쓰로틀 캐시와 429 · (보탬) `unique_for_date` 검사가 빈 날짜에서 내는 500 · 필수인 `slug` 와 `tag_ids` | [DRF 문서 `viewsets`](https://github.com/encode/django-rest-framework/blob/master/docs/api-guide/viewsets.md): "The actions provided by the `ModelViewSet` class are `.list()`, `.retrieve()`, `.create()`, `.update()`, `.partial_update()`, and `.destroy()`." · [`authentication`](https://github.com/encode/django-rest-framework/blob/master/docs/api-guide/authentication.md): "The first authentication class set on the view is used when determining the type of response" · [`pagination`](https://github.com/encode/django-rest-framework/blob/master/docs/api-guide/pagination.md): "ensures that the client will never see the same item twice when paging through records" · [`throttling`](https://github.com/encode/django-rest-framework/blob/master/docs/api-guide/throttling.md): "The throttle classes provided by REST framework use Django's cache backend." · [Django 문서 `topics/cache`](https://github.com/django/django/blob/stable/6.1.x/docs/topics/cache.txt): "each process will have its own private cache instance" · 실행: 세션 인증이 첫째면 403, 토큰 인증이 첫째면 401 과 `WWW-Authenticate: Token` · 한도 3 에서 넷째 요청이 429 와 `Retry-After: 3600` · `published_at` 이 빈 글의 생성과 수정이 `'NoneType' object has no attribute 'day'` 로 500(`rest_framework/validators.py` 의 `UniqueForDateValidator.filter_queryset`) | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 7 · 요구 조건 20 | 질문정답 | 「예상」 셋 → 「결과」 · 정답 2 의 거절에 403 과 문구 · 정답 7 에 돌린 결과(붙이기 전 200 · 204, 붙인 뒤 403) · 표의 「`print(...)` 일곱 줄」 → 여덟 줄 | 실행: `summary` 203자와 200자 · 공개글 25개 가운데 20개와 `next` · `GET …/publish/` 405(`Allow: POST, OPTIONS`) · 정답 코드와 시작 코드의 `print` 가 여덟 줄 | 고침 |
+| 1-question 질문 5 · 2-summary 「동작 방식 (3)」 | 구조 | 질문 5 는 「글쓴이를 요청 본문에서 받지 않고」를 전제로 묻는데 정답 코드는 `author` 를 본문에서 필수로 받는다 — 정답 코드의 `read_only_fields` 에 `author` 를 넣거나(코드 블록은 고치지 않았다) 질문의 전제를 「서버가 덮어쓴다」로 바꾸는 안 | 위 실행 | 제안 |
+
+글이 맞았던 것: 부분 수정에서 헛걸리는 `validate()`(카테고리가 있는 글의 `status` 만 보내면 400) · 목록과 `popular` 에서 불리지 않는 `has_object_permission` · `popular` 가 `search` 를 무시하고 리스트만 주는 것 · `SAFE_METHODS` · 붙이지 않아 쓰이지 않는 `CustomPagination`(`?page_size=3` 을 보내도 20개).\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 11 · 질문정답 7 · 낡음 0 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-web/06-flask-basics
+
+본 것: `2-summary.md` 415줄 · `1-question.md` 288줄 · `3-answer.md` 383줄(셋 다 끝까지 읽음). 정답 코드를 그대로 불러와 템플릿이 없는 채와 만든 채로 한 번씩 테스트 클라이언트로 돌리고, 데코레이터의 차례 · `@wraps` · 디버그 모드 · 리로더는 작은 앱으로 따로 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「어디서 틀리나 7」 · 3-answer 정답 1 | 사실 | (보탬) 404 핸들러의 템플릿이 없으면 모든 404 가 500 으로 바뀐다 | 실행: 템플릿 없이 `/user/abc` · 없는 주소가 `{"error": "서버 오류"}` 와 500, `errors/404.html` 을 만든 뒤에는 404 | 고침 |
+| 2-summary 「동작 방식 (6)」 · 3-answer 정답 5 · 6 | 사실 | 순서를 뒤집었을 때의 `(추론)` → 돌린 결과 · 「라우팅에 문제가 생긴다」에 실제 오류를 보탬 | 실행: 뒤집은 뷰가 로그인 없이 200 · 감싼 뷰 하나는 `decorated_function` 엔드포인트로 등록, 둘째에서 `AssertionError: View function mapping is overwriting an existing endpoint function: decorated_function` | 고침 |
+| 2-summary 「어디서 틀리나 8」 · 「구현 세부사항」 표 · 「더 들어가면」 | 사실 · 낡음 | `get_json()` 이 깨지는 꼴의 `(확인 필요)` 셋 → 415 · 400 · 500 의 세 갈래와 판(2.1.0 부터 400, 2.3.0 부터 415) · (보탬) `silent=True` 는 `None` | [Werkzeug 바뀐 내용 기록](https://github.com/pallets/werkzeug/blob/3.1.9/CHANGES.rst) 2.3.0: "``Request.get_json()`` will raise a ``415 Unsupported Media Type`` error if the ``Content-Type`` header is not ``application/json``, instead of a generic 400." · 2.1.0: "will raise a 400 ``BadRequest`` error" · 실행: 폼 본문 · `text/plain` 415 · 깨진 JSON 400 · `[1, 2]` 와 `null` 은 `AttributeError` 로 500 | 고침 |
+| 2-summary 「동작 방식 (1)」 | 사실 | 「`methods` 를 주지 않으면 GET 만」에 스스로 더해지는 `HEAD` · `OPTIONS` 와 405 를 보탬 · `int` 는 양의 정수만 | [Flask 문서 `quickstart`](https://github.com/pallets/flask/blob/3.1.3/docs/quickstart.rst): "``int``    accepts positive integers" · 실행: 규칙의 메서드가 `GET, HEAD, OPTIONS` · `POST /hello/x` 405 · `/user/-1` 이 맞지 않음 | 고침 |
+| 2-summary 「동작 방식 (3) · (6) · (8)」 · 「어디서 틀리나 2 · 3」 · 표 두 줄 · 3-answer 정답 3 · 7 · 9 | 사실 | `(추론)` · `(확인 필요)` 여덟 → PRG · 쿠키에서 읽히는 세션 내용 · `ConfigAttribute` 인 `secret_key` 와 덮이는 값 · 쿼리스트링으로 붙는 인자 · `BuildError` 와 두 요청의 500 · `session_interface` | Flask 3.1.3 `src/flask/sansio/app.py`: `secret_key = ConfigAttribute[…]("SECRET_KEY")` · 실행: 설정 뒤 `secret_key` 가 `dev-secret` · 세션 쿠키의 첫 토막 `eyJ1c2VyX2lkIjoxfQ` · `url_for('posts', next=…, page=2)` 가 `/posts?next=…&page=2` · `Could not build url for endpoint 'login'` · `NameError: name 'find_item' is not defined` | 고침 |
+| 2-summary 「구현 세부사항」 표 | 사실 | (보탬) `g` 는 문서로는 애플리케이션 컨텍스트에 속한다 — 요청마다 함께 만들어지고 버려져 결과가 같다 | [Flask 문서 `appcontext`](https://github.com/pallets/flask/blob/3.1.3/docs/appcontext.rst): "When a Flask application begins handling a request, it pushes an application context and a :doc:`request context </reqcontext>`. When the request ends it pops the request context then the application context." · 실행: 앞 요청에서 넣은 `g.v` 가 다음 요청에 없음 | 고침 |
+| 2-summary 「더 들어가면」 여섯 줄 | 사실 | `(확인 필요)` 여섯 → Blueprint 의 엔드포인트 이름 · 디버거의 위험 · 디버그 모드에서 불리지 않는 500 핸들러 · 개발 서버의 경고 · `flask --app … run` 의 `__name__` · 두 번 찍히는 최상위 `print` | `quickstart`: "The debugger allows executing arbitrary Python code from the browser. It is protected by a pin, but still represents a major security risk." · [`errorhandling`](https://github.com/pallets/flask/blob/3.1.3/docs/errorhandling.rst): "In debug mode, a handler for "500 Internal Server Error" will not be used." · 실행: `url_for('blog.blog_detail', post_id=7)` 이 `/blog/7` · 디버그를 켜면 `ZeroDivisionError` 가 핸들러로 가지 않음 · `flask --app … run` 에서 `__name__` 이 모듈 이름이고 끝의 줄이 찍힘 · 「Restarting with stat」 앞뒤로 한 번씩 | 고침 |
+| 2-summary 「어디서 틀리나 9」 · 표 | 낡음 | Django 의 ASGI 와 Flask 의 `async def` 뷰가 「알려져 있다 (확인 필요)」 → Django 3.0 · 3.1, Flask 2.0.0 | [Flask 바뀐 내용 기록](https://github.com/pallets/flask/blob/3.1.3/CHANGES.rst) 2.0.0: "Support async views, error handlers, before and after request, and teardown functions." · [Django 3.1 릴리스 노트](https://github.com/django/django/blob/stable/6.1.x/docs/releases/3.1.txt)의 "Asynchronous views and middleware support" 절 | 고침 |
+| 3-answer 정답 1 · 2 · 3 · 4 | 질문정답 | 「예상」 넷 → 「결과」 | 실행: `User ID: 42` · `/blog/7` · 직접 실행한 서버가 도는 4초 동안 끝의 줄이 찍히지 않음, import 하면 아홉 줄이 바로 찍힘 | 고침 |
+| 2-summary 「어디서 틀리나 3 · 7」 | 구조 | 원본 그대로는 실패하는 경로가 두 절에 나뉘어 있고 결과(500)가 겹친다 — 「주소 · 무엇이 없어서 · 받는 응답」 표 하나로 모으는 안 | 위 실행 | 제안 |
+
+글이 맞았던 것: 변환기의 타입과 맞지 않는 주소 · 등록해야 살아나는 Blueprint · 서버가 도는 동안 닿지 않는 끝의 `print` · `after_request` 가 응답을 돌려줘야 하는 것(돌려주지 않으면 `TypeError`) · 한 번만 보이는 `flash` · 비밀 키 없는 `flash` 의 `RuntimeError`.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 20 · 질문정답 10 · 낡음 3 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### python-web/07-flask-api
+
+본 것: `2-summary.md` 429줄 · `1-question.md` 266줄 · `3-answer.md` 428줄(셋 다 끝까지 읽음). 정답 코드를 그대로 불러와 가입 → 로그인 → 글 쓰기 · 고치기 · 지우기 → 갱신을 테스트 클라이언트로 돌렸다. marshmallow 4.4.0 과 3.26.2 로, `debug` 를 끈 채와 켠 채로 한 번씩 돌렸다.
+
+| 파일:줄 | 갈래 | 앞 → 뒤 | 근거 | 판정 |
+|---|---|---|---|---|
+| 2-summary 「동작 방식 (2)」 · 「더 들어가면」 · 3-answer 정답 1 | 낡음 | 「marshmallow 4 에서는 … 바뀌었다는 변경이 있다 (확인 필요)」 → 4.0.0 부터 `@validates` 메서드가 `data_key` 를 받아야 하고, 원본 그대로는 가입마다 500 이다 | [marshmallow 바뀐 내용 기록](https://github.com/marshmallow-code/marshmallow/blob/dev/CHANGELOG.rst) 4.0.0 (2025-04-16): "*Backwards-incompatible*: Decorated methods now receive ``data_key`` as a keyword argument." · 실행: 4.4.0 에서 `TypeError: UserSchema.validate_username() got an unexpected keyword argument 'data_key'` 와 500, 인자를 받게 고치면 통과 · 3.26.2 에서 201 | 고침 |
+| 2-summary 「구현 세부사항」 표 · 「더 들어가면」 · 3-answer 정답 3 | 사실 | 토큰 거절의 상태 코드 `(확인 필요)` 셋 → 401 과 422 · (보탬) `debug` 가 꺼진 앱에서는 Flask-RESTful 이 그 거절을 500 으로 바꾼다 | Flask-JWT-Extended 4.7.4 `default_callbacks.py`(없는 토큰 `HTTPStatus.UNAUTHORIZED`, 맞지 않는 토큰 `HTTPStatus.UNPROCESSABLE_ENTITY`) · Flask-RESTful 0.3.10 `__init__.py` 의 `_handle_flask_propagate_exceptions_config`(`if not isinstance(e, HTTPException) and propagate_exceptions: raise`) · 실행: 디버그를 켜면 `Missing Authorization Header` 401 · `Only non-refresh tokens are allowed` 422 · `Only refresh tokens are allowed` 422, 끄면 셋 다 `{"message": "Internal Server Error"}` 500, `PROPAGATE_EXCEPTIONS = True` 면 다시 401 | 고침 |
+| 2-summary 「동작 방식 (4)」 · 「더 들어가면」 두 줄 | 사실 | 「요청으로 정할 수 없다」에 400 을 보탬 · `unknown` 과 `fields.Method` 의 `(확인 필요)` 둘 | [marshmallow 올리기 안내](https://github.com/marshmallow-code/marshmallow/blob/dev/docs/upgrading.rst): "Schemas raise ``ValidationError`` when deserializing data with unknown keys" · 실행: `{"errors": {"author_id": ["Unknown field."]}}` · `id` · `author_name` 도 같은 400 | 고침 |
+| 2-summary 「어디서 틀리나 6 · 7 · 8 · 9」 · 3-answer 정답 8 | 사실 · 낡음 | 500 의 `(추론)` 둘 → `IntegrityError` 와 500 · (보탬) 16바이트 키의 경고 · JSON 이 아닌 로그인의 `(확인 필요)` → 415 · 리로더의 `(확인 필요)` → 두 번 도는 것은 `app.run` 앞의 줄 | 실행: 같은 이메일 500 · 같은 사용자명 400 · `InsecureKeyLengthWarning: The HMAC key is 16 bytes long, which is below the minimum recommended length of 32 bytes for SHA256.` · 폼 본문의 로그인 415 · Werkzeug 바뀐 내용 기록(묶음의 06 과 같은 대목) | 고침 |
+| 2-summary 「구현 세부사항」 표 두 줄 | 사실 | 해시 형식의 `(확인 필요)` → scrypt · `ilike` 에 DB 마다의 SQL | 실행: 저장된 값이 `scrypt:32768:8:1$…` · SQLAlchemy 2.1.10 이 만든 SQL — SQLite `lower(post.title) LIKE lower(?)`, PostgreSQL `post.title ILIKE …`(PostgreSQL 은 돌리지 않았다) | 고침 |
+| 2-summary 「더 들어가면」 나머지 다섯 줄 · 「동작 방식 (6)」 | 사실 · 낡음 | `(확인 필요)` 다섯 → `LegacyAPIWarning` 을 내는 `Query.get_or_404` · 정수 identity 의 422 · 404 를 내는 쪽 번호와 없는 `max_per_page` · Flask-RESTful 의 마지막 판 · 차단 목록 콜백의 이름 · (보탬) `?page=abc` 는 기본값 | [Flask-SQLAlchemy 문서 `queries`](https://github.com/pallets-eco/flask-sqlalchemy/blob/main/docs/queries.rst): "user = db.get_or_404(User, id)" · PyPI 의 판 기록(0.3.10 이 2023-05-21) · [Flask-JWT-Extended 문서 `blocklist_and_token_revoking`](https://github.com/vimalloc/flask-jwt-extended/blob/main/docs/blocklist_and_token_revoking.rst): "token_in_blocklist_loader" · 실행: `The Query.get() method is considered legacy` · `Subject must be a string` 422 · `?page=9` · `?page=0` · `?per_page=0` 404 · 글 30개에 `?per_page=10000` 이 한 쪽에 30개 | 고침 |
+| 3-answer 정답 1 · 2 · 3 | 질문정답 | 「예상」 셋 → 「결과」(돌린 판을 적음) | 실행: `{"id": 1, "username": "kim", "email": "kim@ex.com"}` 201 · 제목만 보낸 PUT 이 200 과 원래 본문 · 남의 글 403 · 없는 글 404 | 고침 |
+| 1-question 준비물 · 2-summary 「어디서 틀리나」 | 구조 | 준비물의 `pip install … marshmallow` 가 지금은 4.x 를 깔아 정답 코드가 가입에서 멈춘다 — 준비물에 `marshmallow<4` 를 적거나 정답 코드의 `validate_username` 에 `**kwargs` 를 받게 하고, 「어디서 틀리나」에 한 절로 올리는 안(질문 글과 코드 블록은 고치지 않았다) | 위 실행 | 제안 |
+
+글이 맞았던 것: 응답에서 빠지는 `password` · `partial=True` 와 그대로인 본문 · 남의 글의 403 · identity 를 `int` 로 바꿔 견주는 까닭 · 같은 메시지의 401 둘 · import 하면 뜨지 않는 서버와 바로 찍히는 여덟 줄.\
+문장 다듬기: 없음.\
+갈래별 수 — 사실 13 · 질문정답 6 · 낡음 6 · 이해 0 · 문장 0 · 구조 제안 1 · 확인하지 못함 0.
+
+### 묶음 14 의 검사
+
+- `check_notes.py --all`: 901 PASS / 0 FAIL(고치기 전과 같다) · `check_question_form.py --all`: cs 814 · playground 243 · languages 722 · history 87 PASS / 0 FAIL · 검사기 시험(450) · 동기화 시험(35) 통과 · `gen_area_readme.py --check` 통과.
+- 제목 줄: 다섯 주제 모두 `git diff origin/main -- <주제> | grep -E '^[-+]#{1,6} '` 가 비었다.
+- 질문의 번호와 수: `1-question.md` 의 번호 줄 수(31 · 25 · 30 · 35 · 33)와 `3-answer.md` 의 `### N.` 수(10 · 9 · 10 · 10 · 10)가 고치기 전과 같다. 파일 목록도 같다(주제마다 넷).
+- 질문의 글을 고친 곳: 없다(`1-question.md` 다섯은 한 줄도 바뀌지 않았다).
+- 정리 글에서 바뀐 줄: 15 · 15 · 9 · 23 · 18 줄을 고치거나 지웠고 21 · 17 · 13 · 27 · 21 줄이 들어왔다 — 모두 사실을 확정하거나 보탠 줄이고 다듬기만 한 줄은 없다.
+- 갈래별 수는 고친 자리로 센 것이다(표의 한 줄이 여러 자리를 묶는다). 다섯 주제를 더하면 사실 74 · 질문정답 38 · 낡음 12 · 구조 제안 5 · 확인하지 못함 0 이다.
+- 커밋: 주제마다 하나씩.
+
+### 다음 묶음이 알아야 할 것
+
+- 이 폴더의 정답 코드는 프로젝트의 한 조각이다 — 모델 · 템플릿 · 설정을 붙여 실제로 요청을 보내면 「정의만 하고 붙이지 않은 것」과 「한쪽만 막은 것」이 나온다. 이번에 나온 것: 수정만 좁히고 삭제는 좁히지 않은 뷰(02) · `perform_create` 로 덮어쓰지만 수정에서는 열려 있는 `author`(05) · 템플릿이 없어 404 를 500 으로 바꾸는 핸들러(06).
+- 「그대로 깔면 최신판」인 준비물은 판을 본다 — marshmallow 4 는 `@validates` 의 인자 꼴을 바꿔 07 의 정답 코드가 가입에서 멈춘다. 주판(major)이 오른 라이브러리는 옛 판과 새 판으로 한 번씩 돌린다.
+- 라이브러리 둘이 만나는 자리의 오류 응답은 한쪽 문서로 알 수 없다 — Flask-RESTful 은 `debug` 가 꺼져 있으면 Flask-JWT-Extended 의 401 · 422 를 500 으로 바꾼다. 디버그를 끈 채와 켠 채로 한 번씩 돌린다.
+- 01 의 모델에 다른 주제의 코드를 붙이면 그 모델의 성질이 따라온다 — `unique_for_date` 가 DRF 의 검사로 옮겨 가 빈 날짜에서 500 이 되고, `Author.__str__` 이 `User` 를 읽어 `select_related('author')` 로는 N+1 이 남는다.
+- 「~ 할 수 있다 (확인 필요)」는 기본값을 먼저 본다 — `CharField` 의 `strip=True` 가 04 의 「틈」을 처음부터 닫고 있었다.
+- 테스트 클라이언트는 기본으로 CSRF 검사를 건너뛴다 — 403 을 보려면 `enforce_csrf_checks=True` 로 만든다. `r.context` 는 `setup_test_environment()` 를 부른 뒤에만 채워진다.
+- 개발 서버를 띄워 볼 때는 `timeout` 으로 몇 초만 돌리고 출력을 파일로 받는다(인터럽트 신호를 보내면 셸까지 끊긴다).
+- 다른 영역에 알릴 것: Werkzeug 2.3.0 부터 JSON 이 아닌 요청의 `get_json()` 이 415 라는 것 · marshmallow 4.0.0 의 `@validates` 인자 · Flask-RESTful 과 Flask-JWT-Extended 를 함께 쓸 때의 `PROPAGATE_EXCEPTIONS` · Django 5.0 의 `<div>` 기본 렌더와 4.1 의 `as_div` · DRF 에서 첫 인증 클래스가 401 과 403 을 가른다는 것은 `cs/` 의 네트워크 · 보안 글과 `languages/python` · 이 폴더의 나머지(`python-web` 08 부터 · `python-web-deep`)에 같은 사실이 있을 수 있다.
