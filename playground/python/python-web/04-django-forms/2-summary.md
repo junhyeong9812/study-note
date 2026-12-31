@@ -219,6 +219,7 @@ Django 의 `Form` 과 `ModelForm` 도 똑같은 구조다.
 - 다대다 관계는 양쪽 행이 DB 에 있어야 연결 행을 쓸 수 있다.
   그래서 `commit=False` 로 아직 저장되지 않은 객체에는 `tags` 를 붙일 수 없고, 객체를 저장한 뒤 `save_m2m()` 으로 따로 붙인다.
 - 원본 예제 코드의 `post_edit_view` 는 `form.save()` 만 쓴다 — `commit=False` 흐름은 팁에만 있고 예제에는 없다.
+  수정에서는 `author` 가 이미 채워져 있어 그래도 된다. 같은 `PostForm` 으로 새 글을 `form.save()` 하면 [django-models](../01-django-models/2-summary.md) 의 `Post` 에서는 `author` 가 비어 `IntegrityError`(`NOT NULL constraint failed: blog_post.author_id`)로 멈춘다.
 
 > **ManyToMany 필드** — 한 행이 상대 모델의 행 여럿과, 상대도 이쪽 여럿과 이어지는 관계 필드다.\
 > 예: 글 하나에 태그 여럿, 태그 하나에 글 여럿.
@@ -290,6 +291,7 @@ class SignupForm(forms.Form):
 
 검사만 하고 `return` 을 빠뜨리면 함수는 `None` 을 돌려주고, 그 칸의 `cleaned_data` 가 `None` 이 된다.
 오류는 나지 않으니 뷰에서 값이 사라진 뒤에야 알아챈다.
+`clean()` 은 사정이 다르다 — 아무것도 돌려주지 않으면 Django 는 있던 `cleaned_data` 를 그대로 둔다. 값이 사라지는 것은 `clean_<필드명>()` 쪽이다.
 원본 주석이 「반드시 return해야 cleaned_data에 반영됨」이라고 못 박는 까닭이다.
 
 ### 2. `clean()` 에서 대괄호로 꺼낸다
@@ -313,9 +315,9 @@ class SignupForm(forms.Form):
 ### 5. `isdigit()` 검사 뒤에 `strip()` 한다
 
 원본 `clean_name` 은 `name.isdigit()` 을 본 뒤 `name.strip()` 을 돌려준다.
-앞뒤에 공백이 붙은 `' 123 '` 은 공백 때문에 `isdigit()` 이 거짓이라 통과하고, 그다음 공백이 벗겨져 `'123'` 이 저장될 수 있다.
-다만 `CharField` 가 기본으로 앞뒤 공백을 먼저 벗긴다면 이 틈은 닫힌다(확인 필요 — 2-summary 「구현 세부사항 대 언어 보장」).
-순서를 「벗기기 → 검사」로 두면 이 걱정이 없다.
+이 메서드만 보면 앞뒤에 공백이 붙은 `' 123 '` 은 공백 때문에 `isdigit()` 이 거짓이라 통과하고, 그다음 공백이 벗겨져 `'123'` 이 남을 것처럼 보인다.
+그런데 `CharField` 는 기본값(`strip=True`)으로 앞뒤 공백을 먼저 벗긴 값을 넘긴다. Django 6.1.4 에서 돌려 보면 `' 123 '` 은 `clean_name` 에 `'123'` 으로 닿아 막히고, `' 홍 '` 은 벗긴 뒤 한 글자라 `min_length=2` 에서 먼저 걸린다. 그래서 원본에서 끝의 `name.strip()` 은 하는 일이 없다.
+틈이 열리는 것은 필드에 `strip=False` 를 줬을 때다 — 그때는 `' 123 '` 이 통과해 `'123'` 이 남는다. 순서를 「벗기기 → 검사」로 두면 어느 쪽이든 걱정이 없다.
 
 ### 6. 수정 폼의 중복 검사에서 자기 자신을 빼지 않는다
 
@@ -334,7 +336,7 @@ class SignupForm(forms.Form):
 - 원본 팁의 `commit=False` · `save_m2m()` 은 예제 코드에 없다.
 - `RegexValidator` 는 import 만 하고 쓰지 않는다.
 - `Post` 모델과 `redirect` · `render` · `get_object_or_404` 는 정의나 import 가 없다.
-  `class Meta:` 의 `model = Post` 는 클래스를 정의하는 순간 평가되므로, 이 파일만 따로 불러오면 `Post` 가 없다는 이름 오류에서 멈춘다(원본에 근거 없음 — 추론).
+  `class Meta:` 의 `model = Post` 는 클래스를 정의하는 순간 평가되므로, 이 파일만 따로 돌리면 `NameError: name 'Post' is not defined` 에서 멈춘다 — 그 위의 `ContactForm` 까지만 정의되고 끝의 `print` 는 찍히지 않는다.
   실제 프로젝트에서는 `from .models import Post` · `from django.shortcuts import redirect, render, get_object_or_404` 같은 줄이 있어야 한다.
 
 ### 9. 실패한 POST 에서 새 폼을 만든다
@@ -347,10 +349,10 @@ class SignupForm(forms.Form):
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `is_valid()` 가 필드 검사 → `clean_<필드명>()` → `clean()` 을 자동으로 부른다 | Django 프레임워크(문서화된 동작) — 파이썬 언어와는 무관 |
-| `clean_<필드명>()` 은 그 칸의 기본 검사 · validators 가 통과했을 때만 불린다 | Django 프레임워크의 동작 (확인 필요 — 공식 문서 문구) |
+| `clean_<필드명>()` 은 그 칸의 기본 검사 · validators 가 통과했을 때만 불린다 | Django 프레임워크의 동작 — 필드의 검사와 `clean_<필드명>()` 이 한 `try` 안에 차례로 있어, 앞에서 `ValidationError` 가 나면 뒤는 불리지 않는다(`django/forms/forms.py` 의 `_clean_fields`) |
 | `clean()` 에서 던진 오류는 폼 전체 오류(`non_field_errors`)가 된다 | Django 프레임워크 |
-| `min_length` 실패 등의 기본 오류 문구 | Django 버전 · 언어 설정에 따라 다르다 (확인 필요) |
-| `CharField` 가 기본으로 앞뒤 공백을 벗긴다 | Django 의 기본값 (확인 필요) |
+| `min_length` 실패 등의 기본 오류 문구 | Django 버전 · 언어 설정에 따라 다르다 — 6.1.4 에서 영어는 `Ensure this value has at least 2 characters (it has 1).`, 한국어는 `값이 최소 2자 이상이어야 합니다 (현재 1자).` |
+| `CharField` 가 기본으로 앞뒤 공백을 벗긴다 | Django 의 기본값(`strip=True`) |
 | 함수가 `return` 없이 끝나면 `None` 을 돌려준다 | 파이썬 언어 |
 | `str.isdigit()` · `str.lower()` · `in` 의 부분 문자열 검사 | 파이썬 언어(내장 `str` 명세) — `isdigit()` 은 아라비아 숫자 말고 다른 유니코드 숫자 문자에도 참이다 |
 | `Meta.model = Post` 가 클래스 정의 때 평가된다 | 파이썬 언어(클래스 본문은 정의 시점에 실행된다) |
@@ -414,11 +416,11 @@ class SignupForm(forms.Form):
 
 ## 더 들어가면
 
-- **폼셋** — `forms.formset_factory(폼클래스, extra=…)` 로 같은 폼을 여러 벌 만들고, 모델용으로 `modelformset_factory` · `inlineformset_factory` 가 있다. 템플릿에는 `{{ formset.management_form }}` 이 함께 있어야 한다 (확인 필요).
-- **`add_error()`** — `clean()` 안에서 `self.add_error('message', '…')` 를 쓰면 폼 전체가 아니라 특정 칸에 오류를 붙일 수 있다 (확인 필요).
-- **ModelForm 의 `clean()` 재정의** — ModelForm 에서 `clean()` 을 재정의할 때 `super().clean()` 을 부르지 않으면 모델 쪽 unique 검사가 빠질 수 있다 (확인 필요).
-- **모델 검사 단계** — ModelForm 은 폼 검사 뒤 입력을 `instance` 에 옮기고 모델 필드 검사와 unique 검사를 한 번 더 돈다고 알려져 있다 (확인 필요).
-- **unique 제약** — 제목 중복을 폼에서만 막으면 두 요청이 거의 동시에 들어올 때 둘 다 통과할 수 있다. DB 의 `unique=True` 제약을 함께 두는 편이 안전하다 (확인 필요).
-- **CBV** — `FormView` · `CreateView` · `UpdateView` 같은 클래스형 뷰가 원본 FBV 틀(GET/POST 분기 · 검사 · redirect)을 대신 해 준다 (확인 필요).
-- **CSRF** — POST 폼 템플릿에는 `{% csrf_token %}` 이 있어야 기본 설정에서 요청이 거절되지 않는다 (확인 필요).
-- **템플릿 렌더 방식** — `{{ form.as_p }}` 말고 `as_table` · `as_ul` 이 있고, 최근 버전에는 `as_div` 도 있다고 알려져 있다 (확인 필요).
+- **폼셋** — `forms.formset_factory(폼클래스, extra=…)` 로 같은 폼을 여러 벌 만들고, 모델용으로 `modelformset_factory` · `inlineformset_factory` 가 있다. 템플릿에는 `{{ formset.management_form }}` 이 함께 있어야 한다 — 폼의 수를 담은 숨은 칸들이고, 빠진 채 보내면 검사가 `ManagementForm data is missing or has been tampered with.` 로 실패한다.
+- **`add_error()`** — `clean()` 안에서 `self.add_error('message', '…')` 를 쓰면 폼 전체가 아니라 특정 칸에 오류를 붙일 수 있다. 그 칸은 `cleaned_data` 에서도 빠진다.
+- **ModelForm 의 `clean()` 재정의** — ModelForm 에서 `clean()` 을 재정의할 때 `super().clean()` 을 부르지 않으면 모델 쪽 유일성 검사(`unique` · `unique_together` · `unique_for_date` 와 제약)가 빠진다. 문서는 이 검사를 지키려면 부모의 `clean()` 을 불러야 한다고 적는다.
+- **모델 검사 단계** — ModelForm 의 검사는 두 단계다. 폼 검사를 하고, 폼의 `clean()` 이 불린 바로 뒤에 입력을 `instance` 에 옮겨 모델 필드 검사와 유일성 검사를 한 번 더 돈다.
+- **unique 제약** — 제목 중복을 폼에서만 막으면 두 요청이 거의 동시에 들어올 때 둘 다 통과할 수 있다. DB 의 `unique=True` 제약을 함께 두는 편이 안전하다. 같은 제목의 폼 둘을 먼저 검사하고(둘 다 통과) 차례로 저장해 보면 같은 제목의 글이 둘 생긴다 — 01 의 `Post.title` 에는 유일 제약이 없다.
+- **CBV** — `FormView` · `CreateView` · `UpdateView` 같은 클래스형 뷰가 원본 FBV 틀(GET/POST 분기 · 검사 · redirect)을 대신 해 준다 — [django-views](../02-django-views/2-summary.md) 의 `CreateView` · `UpdateView` 가 그 예다.
+- **CSRF** — POST 폼 템플릿에는 `{% csrf_token %}` 이 있어야 한다. `CsrfViewMiddleware` 가 켜진 프로젝트에서 토큰 없이 `contact_view` 에 POST 를 보내면 폼 검사에 닿기도 전에 403 을 받는다.
+- **템플릿 렌더 방식** — `{{ form.as_p }}` 말고 `as_table` · `as_ul` 이 있고, 4.1 에 `as_div` 가 들어왔다. 5.0 부터는 `{{ form }}` 만 써도 `<div>` 로 그려진다.
