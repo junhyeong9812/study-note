@@ -846,6 +846,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 32-replication-leader-follower | 동기/비동기 복제·복제 지연·읽기 보장 | 19 | 복제 지연 → **방금 쓴 글이 안 보임**(read-your-writes 위반); 비동기 페일오버 → 확인된 쓰기 유실 | 복제 로그(WAL 스트림) | DDIA 5장 | 필수 | `systems/server-design/03-data-layer.md` (분할 — 복제·복제 지연 절) |
 | 33-partitioning-and-sharding | 키 범위·해시 분할·보조 인덱스·재조정 | 32 | 핫 파티션; 크로스 샤드 쿼리 폭증; 리샤딩 중 이중 쓰기 불일치 | 해시, **일관 해싱** | DDIA 6장 | 필수 | `systems/partitioning-vs-sharding` · `systems/server-design/03-data-layer.md` (분할 — 샤딩·리샤딩 절) |
 | 55-distributed-databases | 분산 OLTP·OLAP 개관, NewSQL | 33, distributed/14-two-phase-commit | — (분산 트랜잭션 지연, 시계 의존) | — | L22 · L23 · L24 | 심화 | 신규 |
+| 62-cloud-native-database-architecture | 클라우드 네이티브 DB의 구조: 저장과 컴퓨트 나누기(인스턴스의 수명과 데이터의 수명), 네트워크가 병목이라 페이지 대신 로그 레코드만 보내기, 로그가 곧 DB(저장 계층이 로그로 페이지를 만든다·어느 LSN 때의 페이지), 6벌·쓰기 4·읽기 3 쿼럼과 AZ+1, 굳은 지점(VDL)으로 하는 커밋·쿼럼 없는 읽기·redo 재적용 없는 복구, 볼륨을 함께 보는 복제본과 copy-on-write 가지, 서버리스(0까지 줄이기·깨어나는 시간·식은 캐시) — 읽는 자리: 55 뒤 | 19, 32 | 멈춰 있던 DB의 첫 연결 타임아웃. 열린 연결 때문에 0으로 줄지 않음. 깨어난 직후 식은 버퍼 캐시로 지연 급증. 멈춘 동안 autovacuum·예약 작업이 돌지 않음. 세션 상태(prepared statement·advisory lock·`LISTEN`) 소실 | LSN으로 줄 세운 로그, 쿼럼(V·Vw·Vr), 로그 재생으로 페이지 만들기, 고치지 않는 파일의 층과 병합, copy-on-write | Aurora SIGMOD 2017 논문 · AWS Aurora 사용자 안내서 · Neon 문서 · PostgreSQL 19 문서 19.5 | 심화 | 신규 (연결: `database/55-distributed-databases`, `reliability/42-cold-start-and-scale-from-zero`) |
 
 ### 9.8 애플리케이션과 DB
 

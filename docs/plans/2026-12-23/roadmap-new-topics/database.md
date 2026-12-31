@@ -426,3 +426,90 @@ PostgreSQL 19.0(PGDG 꾸러미 `19.0-2.pgdg24.04+1` 을 풀기만 하고 사용�
 - 실제 논리 복제를 돌리지 않았다는 줄을 지웠다.
 
 남은 약한 곳: PostgreSQL 19 한정이고 다른 제품은 다루지 않는다 · 왕복의 수치는 기기 한 대와 중계기의 것이다 · 드라이버로 트랜잭션을 자동으로 연 채 `CALL` 한 경우는 돌려 보지 않았다 · 적용 1 의 고르는 차례는 문서의 문장이 아니라 이 글의 정리다.
+
+## 62-cloud-native-database-architecture — 클라우드 네이티브 DB의 구조 (2026-12-31)
+
+### 범위
+
+저장과 컴퓨트를 나눈 DB의 안쪽이다. 인스턴스의 수명과 데이터의 수명을 떼는 까닭, 나누면 네트워크가 병목이 되어 페이지 대신 로그 레코드만 보내는 것, "로그가 곧 DB"(저장 계층이 로그로 페이지를 만들고 어느 LSN 때의 페이지든 내준다), 여섯 벌 · 쓰기 4 · 읽기 3 쿼럼과 AZ+1 · 10GB 세그먼트, 굳은 지점(VDL)으로 하는 커밋 · 쿼럼 없는 읽기 · redo 재적용 없는 복구, 볼륨을 함께 보는 읽기 복제본, copy-on-write 가지와 내역의 보존 기간, 서버리스(0까지 줄이기 · 깨어나는 시간 · 식은 버퍼 캐시 · 사라지는 세션 상태 · 멈춤을 막는 연결). 구조의 설명은 Aurora의 2017년 논문과 AWS · Neon의 문서를 따랐다.
+
+파일: `1-question.md`(질문 10 — 자료는 질문마다 몸 안에) · `2-summary.md`(416줄) · `3-answer.md` · `4-study.md`(절 11 · 통합 Q7 · 새 질문 없음) · `metadata.md`. 영역 목록은 `curriculum.md` 9.7절의 55 바로 아래에 줄을 더하고 생성기로 `cs/database/README.md` 를 다시 만들었다(요지 끝에 "읽는 자리: 55 뒤"). 등급 칸은 55 와 같은 `심화` 로 적었다(제안의 등급은 B).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+`cs/` · `languages/` · `playground/` · `history/` 에서 Aurora · Neon · disaggregat · 서버리스 · shared-disk · 컴퓨트를 찾았다. `cs/` 에서 구조를 다룬 글은 없었고(`database/55` 의 shared-disk 그림 한 장과 한 줄), `history/database/05-특화-현대-DB` 가 제품의 차례와 요지를 몇 문단으로 적고 있다. 그 글은 "무엇이 언제 나왔나"이고 이 글은 "안에서 어떻게 도나"라 겹침이 얕다고 보고 썼다.
+
+| 뺀 것 | 가리킨 글 |
+|---|---|
+| WAL 규칙 · 찢어진 페이지의 정의 · `full_page_writes` 와 doublewrite 의 설명 · 체크포인트 | `database/19` — 여기는 그 쓰기의 크기를 재는 실험만 |
+| LSN 의 정의 · ARIES 의 redo / undo · 체크포인트 간격과 복구 시간 | `database/42` |
+| 리더-팔로워 복제 · 복제 지연 · read-your-writes 의 구현 | `database/32` — 여기는 "볼륨을 함께 보는 복제본" 과의 차이만 |
+| shared-nothing 과 shared-disk 의 분류 · 분산 트랜잭션 · NewSQL | `database/55` |
+| 쿼럼의 두 규칙의 풀이 · sloppy quorum · 읽기 복구 | `distributed/09` — 여기는 6벌 · 4 · 3 이라는 수의 까닭만 |
+| Paxos 의 동작 | `distributed/28` — safekeeper 가 Paxos 를 쓴다는 한 줄만 |
+| 버퍼 풀의 교체 정책 · 고친 페이지를 쓰는 때 | `database/07` |
+| 콜드 스타트의 구간 · 예열 · 오토스케일의 제어 루프 | `reliability/42` · `reliability/41` |
+| 재시도와 백오프 · 타임아웃 사슬 | `reliability/06` · `reliability/07` |
+| 커넥션 풀의 설정 | `database/21` |
+| copy-on-write 의 정의 · 구조 공유 | `os/05` · `data-structure/26` |
+| 연속 아카이브와 PITR | `database/20` — 가리키기만 했다 |
+| 제품이 나온 차례(Aurora 2014 · Snowflake · BigQuery · Neon · PlanetScale) | `history/database/05-특화-현대-DB` — 링크 없이 경로만 적었다 |
+
+분석용 클라우드 DB(Snowflake · BigQuery)의 구조 · 레이크하우스 · Aurora 의 여러 리전 구성과 쓰기 노드 여럿인 제품(Aurora DSQL 류) · Socrates · PolarDB · AlloyDB 는 범위 밖이라 쓰지 않았다. 기준으로 제안된 DDIA 2판 1장은 열지 못해 쓰지 않았다.
+
+### 연 출처
+
+모두 2026-12-31 에 받았다.
+
+| 출처 | 본 것 |
+|---|---|
+| A. Verbitski 외, "Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases"(SIGMOD 2017) — 스탠퍼드 CS245 읽기 자료의 PDF 를 받아 `pdftotext` 로 읽었다. 서지는 <https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases> | 초록 · 1절(병목이 네트워크로 · 넘긴 것과 남긴 것 · "lower quarter") · 2.1절(쿼럼의 두 규칙 · AZ 의 정의 · 2/3 이 모자란 까닭 · AZ+1 · 6벌 4/6 3/6) · 2.2절(10GB 세그먼트 · Protection Group · 10초 · 64TB) · 3.1절(그림 2 의 쓰기와 차례) · 3.2절(로그 레코드만 · 표 1 · "the log is the database" · 체크포인트와의 차이 · 시작할 때 할 일 없음) · 3.3절(그림 4 의 여덟 단계 · 백그라운드와 앞쪽 부하의 반대 상관) · 4.1절(VCL · VDL · CPL · 2PC 를 쓰지 않는 까닭) · 4.2.1 ~ 4.2.4절(LAL 1,000만 · 커밋 · 읽기와 read-point · PGMRPL · 복제본 15개 · 20ms) · 4.3절(복구 · 10초 · undo 는 문을 연 뒤) |
+| 같은 저자들, "Amazon Aurora: On Avoiding Distributed Consensus for I/Os, Commits, and Membership Changes"(SIGMOD 2018) — 위스콘신 CS839 읽기 자료의 PDF | 초록과 1절의 첫 문단만. 글에는 "초록과 1절만 봤다" 고 적었다 |
+| AWS Aurora 사용자 안내서 — Amazon Aurora storage · Amazon Aurora reliability · Replication with Amazon Aurora · How Aurora serverless works · 자동 일시 정지(`aurora-serverless-v2-auto-pause`) · Cloning a volume | 세 AZ 의 클러스터 볼륨과 인스턴스와 무관한 데이터 · 복제본 15개와 "much less than 100 milliseconds" 와 승격 중의 실패 · ACU(약 2GiB) 와 0–384 의 표 · 최소 용량의 권고 · 고른 부하에는 미리 정한 용량 · 자동 일시 정지의 기본 300초와 최대 86,400초 · 깨어나는 시간 15초와 24시간 뒤 30초 이상 · 멈춤을 막는 조건(사용자 연결 · RDS Proxy · 논리 복제 · binlog 복제) · 내부 작업의 취소와 스스로 깨어나지 않음 · 작은 용량에서 시작 · 연결 재시도의 권고 · copy-on-write clone |
+| Neon 문서(저장소 `neondatabase/website` 의 `content/docs/introduction/` 원문 마크다운, `gh api`) — architecture-overview · scale-to-zero · compute-lifecycle · autoscaling · autoscaling-architecture · branching | 컴퓨트 · safekeeper(Paxos 쿼럼) · pageserver(LSN 을 준 페이지 요청) · 객체 저장소 · 쓰기와 읽기의 경로 · 5분과 몇백 밀리초 · 16 CU 이하 · 7일 넘게 쉰 경우 · 식은 버퍼 · 세션 상태 · CU 와 자동 조절의 폭 8 CU · VM 의 자원 조절과 옮기기 · 가지의 정의와 시퀀스의 복사 · history window(무료 6시간 · 유료 기본 1일) |
+| 저장소 `neondatabase/neon` 의 `docs/pageserver-storage.md` · `docs/glossary.md` · `docs/walservice.md` · `docs/pageserver-walredo.md`(`main`, `gh api`) | 레이어 파일(이미지 · 델타) · 고치지 않는 파일 · L0 과 L1 · safekeeper 의 과반 · GetPage@LSN 이라는 이름 |
+| PostgreSQL 19 문서 19.5(`full_page_writes`) · 28.1 Reliability · EXPLAIN(`WAL` 선택지) · F.31 pg_prewarm | 페이지 전체를 넣는 때와 까닭 · 끄면 생기는 위험 · `fpi` 의 뜻 · `pg_prewarm` 의 쓰임. `current` 가 19 임도 확인했다 |
+
+받아 두었지만 글에 쓰지 않은 것: AWS 의 Backups · FaultTolerance · Overview 쪽, Neon 의 read-replicas · high-availability · serverless 쪽과 저장소의 README · `pageserver-services.md`.
+
+Neon 의 문서는 2026-12 에 제품을 "Lakebase Postgres" 라고도 부른다(구조 글의 제목이 "The lakebase architecture"). 글에서는 서비스 이름 Neon 으로만 적었다. AWS 의 문서는 "Aurora Serverless v2" 가 아니라 "Aurora serverless" 로 적고 있어 그 표기를 따랐다(URL 에는 `serverless-v2` 가 남아 있다).
+
+### 돌린 실험
+
+PostgreSQL 19.0(PGDG 꾸러미 `19.0-2.pgdg24.04+1` 을 풀기만 하고 사용자 권한으로 띄운 임시 클러스터 · Docker 와 sudo 없이 · `shared_buffers = 256MB` · `autovacuum = off`) · Python 3.12.3 · JDK 21.0.5 · Ubuntu 24.04 x86_64 · Linux 7.0 · 24코어. 유닉스 소켓으로만 접속했다. 2026-12-31.
+
+1. 20만 행(힙 8,696페이지 · fillfactor 70)의 테이블에서 서로 다른 페이지의 2,000행을 고치는 `UPDATE` 한 문장의 WAL — `full_page_writes = on` · 체크포인트 직후 `records=2000 fpi=2001 bytes=11912245 fpi bytes=11766240`, 이어진 체크포인트가 쓴 페이지 2,002(`pg_stat_checkpointer.buffers_written` 의 차), `off` · 새로 만든 같은 테이블 · 체크포인트 직후 `records=2000 bytes=158000`.
+2. 무작위 키 5,000개를 기본 키 인덱스로 찾는 조회(중첩 루프로 고정) — 켜 둔 채 세 번 `hit=20032` · 10.1 ~ 15.3ms, 다시 띄운 직후 세 번 모두 `hit=15666 read=4366` · I/O 21.83 ~ 21.87ms · 31.9 ~ 32.1ms, 그다음 실행 `hit=20032` · 8.9 ~ 15.6ms, 다시 띄운 뒤 `pg_prewarm` 두 번(8,696 + 551블록) 뒤 `hit=20000 read=32` · 12.0ms.
+3. 직접 쓴 저장 노드의 모형(Python 40줄쯤) — 레코드 10개, 어느 LSN 때의 페이지, LSN 8까지 접은 뒤의 적용 수(10 → 2)와 앞 시점의 거절, 가지.
+4. 직접 쓴 쿼럼 계산(Python) — 3벌 2/2 와 6벌 4/3 에서 노드 k개 고장의 모든 조합과 AZ 단위의 고장 둘.
+5. 연결 재시도 코드(Java) — 가짜 `DataSource` 로 "세 번 실패 뒤 연결"(3.1초)과 "한도 5초 안에 못 붙어 포기"(3.0초).
+
+실험 1 은 처음에 같은 테이블에서 문장을 되풀이했다가, 뒤의 실행에 가지치기 레코드가 섞여 수가 흐려져(같은 문장이 `records=3999`) 경우마다 테이블을 새로 만드는 꼴로 바꿨다. 글에 실은 것은 바꾼 뒤의 값이다. 실험 2 도 처음의 계획(병렬 순차 스캔 + 해시 조인)이 캐시에 남지 않는 읽기 방식을 써서, 인덱스로 찾는 계획으로 고정해 다시 돌렸다.
+
+돌리지 못한 것: Aurora 와 Neon 그 자체(계정이 필요하다) — 두 서비스의 수치는 모두 논문과 문서의 값이고 글의 표와 문장에 그렇게 적었다. 네트워크 건너의 저장소에서 캐시 미스 한 번의 시간(글의 0.5ms 는 "(예시)" 로 적은 계산용 값이다) · 여러 대에 걸친 쿼럼 쓰기와 복구 · 실제 자동 일시 정지와 깨어나기 · 가지 만들기.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 그 영역의 검증 브랜치가 병합된 뒤 "관련 주제 · 근거"에 한 줄씩 넣으면 좋다.
+
+| 넣을 파일 | 자리 | 줄 |
+|---|---|---|
+| `cs/database/55-distributed-databases/2-summary.md` | "동작·원리" 1절의 shared-disk 설명 아래나 "관련 주제·근거"의 연결 | `[62-cloud-native-database-architecture](../62-cloud-native-database-architecture/2-summary.md) — 계산과 저장을 나눈 구조의 안쪽(로그를 저장소로 · 서버리스)` |
+| `cs/database/19-wal-and-logging/2-summary.md` | "관련 주제·근거"의 후속 | 같은 링크 — 로그만 저장소로 보내는 구조, `full_page_writes` 의 크기를 잰 실험 |
+| `cs/database/32-replication-leader-follower/2-summary.md` | "관련 주제·근거"의 후속 | 같은 링크 — 볼륨을 함께 보는 복제본 |
+| `cs/database/42-recovery-aries-checkpoints/2-summary.md` | "관련 주제·근거"의 연결 | 같은 링크 — redo 적용을 저장 계층이 늘 하는 구조 |
+| `cs/database/21-connection-pooling/2-summary.md` | "관련 주제·근거"의 연결 | 같은 링크 — 유휴 연결이 서버리스 DB 의 정지를 막는다 |
+| `cs/distributed/09-quorums/2-summary.md` | "관련 주제·근거"의 연결 | `[database/62-cloud-native-database-architecture](../../database/62-cloud-native-database-architecture/2-summary.md) — 6벌 · 쓰기 4 · 읽기 3 과 AZ+1` |
+| `cs/reliability/42-cold-start-and-scale-from-zero/2-summary.md` | "관련 주제·근거"의 연결 | 같은 링크 — DB 의 0까지 줄이기와 식은 버퍼 캐시 |
+
+### 확인하지 못한 것
+
+- 논문 4.2.3절은 캐시에서 쫓아낼 수 있는 페이지를 "page LSN … greater than or equal to the VDL" 로 적는다. 바로 뒤에 든 두 목적(변경이 모두 로그에 굳었다 · 지금의 VDL 로 요청하면 최신의 굳은 판이 온다)과 부등호의 방향이 맞는지 판단하지 못해, 글에는 방향을 적지 않고 "페이지 LSN 과 VDL 의 비교로 제한한다" 와 두 목적만 적었다.
+- 논문은 2017년의 Aurora MySQL 이다. 지금의 Aurora 가 같은 수(10GB 세그먼트 · LAL 1,000만 · 10초 복구)인지, Aurora PostgreSQL 이 같은 방식으로 페이지 전체 이미지를 보내지 않는지는 확인하지 않았다. 글은 수마다 "논문" 을 붙였다.
+- 2018년 논문은 초록과 1절만 읽었다. 쿼럼 구성원 바꾸기(에포크)는 쓰지 않았다.
+- Neon 의 safekeeper 가 몇 대이고 쿼럼이 몇인지는 받은 문서에 수가 없어 적지 않았다. pageserver 가 요청 때 WAL 을 적용한다는 것과 레이어 파일의 꼴은 저장소의 `docs/` 에서 읽은 것이고 소스로 확인하지는 않았다. 그 `docs/` 가 지금의 구현과 맞는지도 보지 않았다(저장소의 마지막 push 는 2026-08-31 이다).
+- 서비스가 `pg_prewarm` 을 받는지는 확인하지 않았고 글에 그렇게 적었다.
+- 정답 8 의 "실패한 첫 시도가 깨우기를 시작했다" 는 AWS 문서의 두 문장(연결 시도가 깨운다 · 연결은 다 깨어난 뒤에 맺어진다)에서 이은 것이다. 타임아웃으로 끊긴 시도 뒤에도 깨어나기가 이어지는지를 문서가 글자로 말하지는 않는다.
+- 장애 5 의 에러 글(`prepared statement … does not exist`)과 "같은 작업이 두 번 돈다" 는 Neon 문서의 "세션에 있던 것이 사라진다" 에서 이은 일반적인 결과다. 서비스에서 재현하지 않았다.
+- 실험 2 의 읽기 시간은 OS 의 페이지 캐시에서 온 것이다(한 번에 약 5µs). 네트워크 저장소에서의 값이 아니다.
+- 등급 `심화` 와 `curriculum.md` 끝의 영역별 주제 수 표는 앞 주제들과 같이 그대로 두었다.

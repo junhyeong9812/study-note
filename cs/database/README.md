@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §9에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 61 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 62 · 검수 완료 0
 
 > 모델·SQL → 스토리지 → 인덱스 → 쿼리 처리 → 트랜잭션·동시성 제어 → 로깅·복구 → 복제·분할 → 애플리케이션과 DB. 기존 보유(LSM·파티셔닝·clickhouse·RLS·시계열)는 대부분 스토리지·분할 쪽이므로 **트랜잭션·격리 수준·MVCC·WAL**이 신규의 중심.
 > 뼈대: CMU 15-445 Fall 2024 강의 번호(이하 L#, 확인), DDIA 1판 2~7장(확인), Berenson 외 1995, PostgreSQL·MySQL 문서.
@@ -74,6 +74,7 @@
 | 32 | `replication-leader-follower` | 동기/비동기 복제·복제 지연·읽기 보장 | 필수 | 초안(Claude) | [32-replication-leader-follower](32-replication-leader-follower/) · [../systems/server-design/03-data-layer.md](../systems/server-design/03-data-layer.md) |
 | 33 | `partitioning-and-sharding` | 키 범위·해시 분할·보조 인덱스·재조정 | 필수 | 초안(Claude) | [33-partitioning-and-sharding](33-partitioning-and-sharding/) · [../systems/partitioning-vs-sharding](../systems/partitioning-vs-sharding/) · [../systems/server-design/03-data-layer.md](../systems/server-design/03-data-layer.md) |
 | 55 | `distributed-databases` | 분산 OLTP·OLAP 개관, NewSQL | 심화 | 초안(Claude) | [55-distributed-databases](55-distributed-databases/) |
+| 62 | `cloud-native-database-architecture` | 클라우드 네이티브 DB의 구조: 저장과 컴퓨트 나누기(인스턴스의 수명과 데이터의 수명), 네트워크가 병목이라 페이지 대신 로그 레코드만 보내기, 로그가 곧 DB(저장 계층이 로그로 페이지를 만든다·어느 LSN 때의 페이지), 6벌·쓰기 4·읽기 3 쿼럼과 AZ+1, 굳은 지점(VDL)으로 하는 커밋·쿼럼 없는 읽기·redo 재적용 없는 복구, 볼륨을 함께 보는 복제본과 copy-on-write 가지, 서버리스(0까지 줄이기·깨어나는 시간·식은 캐시) — 읽는 자리: 55 뒤 | 심화 | 초안(Claude) | [62-cloud-native-database-architecture](62-cloud-native-database-architecture/) |
 
 ## 9.8 애플리케이션과 DB
 
