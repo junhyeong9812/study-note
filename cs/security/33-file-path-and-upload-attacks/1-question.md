@@ -69,7 +69,7 @@ Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
 ```text
 POST /profile/photo HTTP/1.1
 Content-Type: multipart/form-data; boundary=x
-Content-Length: 412
+Content-Length: 183
 
 --x
 Content-Disposition: form-data; name="photo"; filename="../../avatar.gif.php"

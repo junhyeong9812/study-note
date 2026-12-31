@@ -146,7 +146,7 @@ app/uploads/job1/readme.txt
 ### 5. 업로드 검증 — 이름 · 형식 · 크기 · 저장 위치
 
 - CWE-434의 정의는 "The product allows the upload or transfer of dangerous file types that are automatically processed within its environment"다. 위험은 올라온 것 자체보다 **그 뒤에 누가 그것을 자동으로 처리하는가**에 있다.
-- OWASP File Upload Cheat Sheet가 드는 위협을 처리하는 쪽으로 나누면 셋이다. 서버가 실행하거나 파서에 넣는다(웹 서버가 스크립트로 실행 · 이미지 처리기의 취약점 · [23](../23-deserialization-and-parser-attacks/2-summary.md)의 XXE). 서버의 자원을 채운다(압축 폭탄 · 큰 파일 · 기존 파일 덮어쓰기). 다른 사용자의 브라우저가 실행한다(6절).
+- OWASP File Upload Cheat Sheet가 드는 위협 가운데 이 글이 다루는 것을 처리하는 쪽으로 나누면 셋이다(문서는 피싱에 쓰는 파일과 불법 콘텐츠도 든다). 서버가 실행하거나 파서에 넣는다(웹 서버가 스크립트로 실행 · 이미지 처리기의 취약점 · [23](../23-deserialization-and-parser-attacks/2-summary.md)의 XXE). 서버의 저장 공간을 망가뜨린다(압축 폭탄과 큰 파일로 채우기 · 기존 파일 덮어쓰기). 다른 사용자의 브라우저가 실행한다(6절).
 - 검증할 것은 요청에 실려 온 네 가지이고, **넷 다 보내는 쪽이 정한 값**이다.
 
 | 요청에 실려 온 것 | 믿을 수 없는 까닭 | 서버가 하는 일 |
@@ -311,7 +311,7 @@ static void unzip(InputStream zip, Path dest, long maxTotalBytes, int maxEntries
 ```
 
 - `dest`는 요청마다 새로 만든 빈 임시 폴더로 둔다. 도중에 실패하면 폴더째 지우고, 끝까지 성공한 뒤에만 쓸 자리로 옮긴다. 이 함수도 예외가 나기 전까지 쓴 것은 남긴다 — 상한을 넘은 실행 뒤 폴더에 약 10MiB가 남아 있었다.
-- 링크 항목을 만들어 주는 라이브러리나 형식(tar)을 쓰면 링크 항목을 거절한다. Python이면 `extractall(dest, filter='data')`를 명시한다.
+- 링크 항목을 만들어 주는 라이브러리나 형식(tar)을 쓰면 링크 항목을 거절한다. Python이면 `extractall(dest, filter='data')`를 명시하고, 2025년 6월의 `tarfile` 보안 수정이 든 판을 쓴다 — 그 전의 판은 꾸민 압축 파일이 필터를 지나칠 수 있다(OWASP Path Traversal Prevention Cheat Sheet).
 
 ### 4. 업로드 받기 — 저장 이름과 형식을 서버가 정한다
 
@@ -335,6 +335,7 @@ static Stored store(Path uploadDir, InputStream body, String clientName) throws 
 }
 ```
 
+- 이 코드는 바이트만 세고 **픽셀 수는 세지 않는다.** 30000×30000 한 색 PNG는 874,852바이트라 2MB 상한을 통과했지만, 디코드하자 힙 512MB의 JVM에서 `OutOfMemoryError`가 났다(실험). 디코드하기 전에 헤더의 가로 · 세로를 읽어 상한과 견준다(`ImageReader.getWidth` · `getHeight`).
 - `uploadDir`는 웹 서버가 정적 파일로 내주지 않는 곳이다. 내려줄 때에는 ID로 찾은 `Stored`의 형식으로 아래 헤더를 붙인다.
 
 ```text
@@ -348,7 +349,7 @@ Content-Disposition: attachment; filename="…"  (화면에 보여 줄 필요가
 ### 5. 돌아갈 주소 — 사이트 안의 경로만 받는다
 
 ```java
-// 실험에서 돌린 코드: /orders/42 만 그대로 나오고 나머지 다섯 입력은 "/" 가 됐다
+// 실험에서 돌린 코드: 7절 실험의 입력 가운데 다른 호스트로 가는 다섯은 "/" 가 됐고, 사이트 안에 남는 둘은 그대로 나왔다
 static String safeNext(String next) {
     if (next == null || !next.startsWith("/") || next.startsWith("//")) return "/";
     for (int i = 0; i < next.length(); i++) {
@@ -426,6 +427,7 @@ static String safeNext(String next) {
   - [16-identifiers-and-enumeration](../16-identifiers-and-enumeration/2-summary.md) — 이름을 ID로 바꾼 뒤의 권한 검사
   - [network/42-large-file-upload-patterns](../../network/42-large-file-upload-patterns/2-summary.md) — multipart · 크기 한도 · presigned URL · [html/syntax/31-file-upload](../../../languages/html/syntax/31-file-upload/2-summary.md) — 브라우저 쪽의 `accept`와 부분의 `Content-Type`
   - [os/21-files-and-descriptors](../../os/21-files-and-descriptors/2-summary.md) — 심볼릭 링크 · [os/15-race-conditions](../../os/15-race-conditions/2-summary.md) — 검사와 사용 사이의 경쟁 · [os/40-users-permissions-and-capabilities](../../os/40-users-permissions-and-capabilities/2-summary.md) — 프로세스의 파일 권한
+  - [rust-testing-security/14-input-sanitization](../../../playground/rust/rust-testing-security/14-input-sanitization/2-summary.md) — 금지 패턴과 문자열 접두 비교로 하는 경로 검사의 Rust 예제(정규화하지 않는다 — 2절의 검사와 견줘 본다)
   - [data-structure/33-filesystem](../../data-structure/33-filesystem/2-summary.md) — 경로 정규화의 구현 · [algorithm/33-lossless-compression-lz77-huffman](../../algorithm/33-lossless-compression-lz77-huffman/2-summary.md) — 압축률
 - CWE · OWASP(2026-12-31에 받음)
   - CWE-22 Path Traversal <https://cwe.mitre.org/data/definitions/22.html> · CWE-59 Link Following <https://cwe.mitre.org/data/definitions/59.html> · CWE-434 <https://cwe.mitre.org/data/definitions/434.html> · CWE-601 Open Redirect <https://cwe.mitre.org/data/definitions/601.html> · CWE-409 <https://cwe.mitre.org/data/definitions/409.html> · OWASP Top 10:2025 A01의 CWE 목록 <https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/> · A06의 CWE 목록 <https://owasp.org/Top10/2025/A06_2025-Insecure_Design/>
@@ -445,6 +447,6 @@ static String safeNext(String next) {
 - 실험(로컬, Ubuntu 24.04.5 · 리눅스 7.0.0 · x86_64 · JDK 21.0.5 temurin · Go 1.27.1 · Python 3.12.3 · Node.js 18.19.1 · Google Chrome 159.0.8154.58 headless, 2026-12-31)
   - 경로: 검사 없는 읽기, 문자열 · `Path.startsWith` · `toRealPath` 세 검사, Go `os.Root` · `filepath.IsLocal`, 적용 2의 `resolveInside`(같은 입력 여섯에 안의 둘만 통과)
   - 압축: `../../evil.txt` 항목을 Java(검사 없음 · 있음) · Python `zipfile` · `tarfile`(필터 없음 · `data`) · `unzip` · Go `archive/zip`으로 처리, 1GiB를 담은 zip의 크기와 상한을 둔 읽기, 적용 3의 `unzip`(정상 · 벗어나는 항목 · 64MiB 항목 · 항목 150개)
-  - 업로드: `.gif` 파일 넷의 확장자 · 첫 바이트 · 디코드 · 다시 인코드 결과, 적용 4의 `store`에 같은 파일과 `../../` 이름 · `.gif.html` · 3MiB 입력을 넣은 결과 · 내용 추측: 같은 바이트를 응답 헤더 일곱 가지로 내려주고 headless Chrome으로 연 결과
+  - 업로드: `.gif` 파일 넷의 확장자 · 첫 바이트 · 디코드 · 다시 인코드 결과, 적용 4의 `store`에 같은 파일과 `../../` 이름 · `.gif.html` · 3MiB 입력 · 30000×30000 PNG를 넣은 결과 · 내용 추측: 같은 바이트를 응답 헤더 일곱 가지로 내려주고 headless Chrome으로 연 결과
   - 리다이렉트: WHATWG `URL`과 `java.net.URI`의 해석, 로컬 서버의 302를 Chrome이 따라간 곳, 적용 5의 `safeNext`
   - 돌리지 않은 것: `openat2`를 직접 부르는 코드 · Apache httpd의 CVE 재현 · PHP 같은 웹 서버의 스크립트 실행과 `.htaccess` · Windows의 경로 · Spring의 multipart 한도 · ASP.NET

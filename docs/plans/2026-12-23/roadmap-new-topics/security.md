@@ -151,7 +151,7 @@
 
 사용자가 준 이름(파일 경로 · 압축 파일 안의 항목 이름 · 파일의 형식 · 돌아갈 주소)을 파일 시스템이나 브라우저가 위치와 동작으로 해석하는 네 자리. 자리마다 다뤘다: 경로 조작(상대 · 절대 경로, 지우는 필터가 안 되는 까닭, 합치고 정규화한 결과를 조각 단위로 검사), 심볼릭 링크와 검사 뒤의 틈(`toRealPath` · TOCTOU · `openat2`의 `RESOLVE_BENEATH` · Go `os.Root`), zip slip(라이브러리마다의 기본값 · 링크 항목 · 압축 폭탄과 푼 뒤의 크기), 업로드 검증(파일 이름 · 확장자 허용 목록 · 부분의 `Content-Type` · 시그니처와 디코드 · 다시 인코드 · 크기 · 저장 위치), 내용 추측(MIME Sniffing 표준의 차례 · `nosniff` · `Content-Disposition: attachment` · 다른 출처), 오픈 리다이렉트(브라우저의 URL 해석과 문자열 검사의 차이 · 사이트 안의 경로만 받는 검사 · 키로 바꾸기).
 
-파일: `1-question.md`(10문 — 질문이 쓰는 코드 · 폴더 구조 · 요청은 질문마다 몸 안에 넣음) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 11 · 새 질문 1 · 통합 1) · `metadata.md`. 영역 목록은 커리큘럼 원본 8.4절(웹/앱 공격)의 24 아래에 한 줄을 더하고 생성기로 `cs/security/README.md`를 다시 만들었다. 커리큘럼의 "권장 학습 순서" 줄에는 `22 → 33 → 23`으로 넣었다(읽는 자리: 22 뒤).
+파일: `1-question.md`(10문 — 질문이 쓰는 코드 · 폴더 구조 · 요청은 질문마다 몸 안에 넣음) · `2-summary.md`(452줄) · `3-answer.md` · `4-study.md`(절 11 · 새 질문 1 · 통합 1) · `metadata.md`. 영역 목록은 커리큘럼 원본 8.4절(웹/앱 공격)의 24 아래에 한 줄을 더하고 생성기로 `cs/security/README.md`를 다시 만들었다. 커리큘럼의 "권장 학습 순서" 줄에는 `22 → 33 → 23`으로 넣었다(읽는 자리: 22 뒤).
 
 ### 이미 있어 뺀 것과 가리킨 글
 
@@ -164,7 +164,7 @@
 - 브라우저 쪽의 `accept` 속성과 부분의 `Content-Type`을 믿지 말라는 것 — `languages/html/syntax/31-file-upload`("어디서 틀리나" 1 · 2). 5절에서 가리켰다.
 - XXE · 이미지 처리기에 넣는 입력 — `cs/security/23-deserialization-and-parser-attacks`. 위협 목록에서 가리키기만 했다.
 - `cs/security/13-jwks-and-key-rotation`은 `kid`를 파일 경로로 쓰면 경로 조작의 통로가 된다고 낱말로만 적는다. 겹침이 아니다.
-- `playground/` · `history/`에서 zip slip · path traversal · open redirect · sniffing으로 찾은 결과: 정리 글 수준의 설명은 없었다.
+- 경로 조작의 Rust 예제 — `playground/rust/rust-testing-security/14-input-sanitization`의 (4)절. 금지 패턴(`..` · 절대 경로 · 널 바이트)을 거절하고 문자열 접두로 견주며 정규화하지 않는다. 이 글은 합치고 정규화한 결과를 조각 단위로 견주는 까닭을 다루므로 겹침은 정의 한 줄뿐이다. 관련 주제에서 가리켰다. 그 밖에 `playground/` · `history/`에 zip slip · 오픈 리다이렉트 · 내용 추측의 설명은 찾지 못했다.
 
 ### 연 출처(2026-12-31에 받음)
 
@@ -187,7 +187,7 @@
 
 - 돌림(경로): 검사 없는 `base.resolve(name)` 읽기(`../`와 링크로 밖의 파일이 읽힘), 문자열 · `Path.startsWith` · `toRealPath` 세 검사에 입력 여섯, Go `os.OpenRoot`와 `filepath.IsLocal`에 입력 다섯, 적용 2의 `resolveInside`.
 - 돌림(압축): `readme.txt` · `../../evil.txt`를 담은 zip · tar를 Java(검사 없음 · 있음) · Python `zipfile.extractall` · `tarfile.extractall`(필터 없음 · `filter='data'`) · `unzip` · Go `zip.OpenReader`(기본값 · `GODEBUG=zipinsecurepath=0`)로 처리. 0으로 채운 1GiB 항목의 zip 크기와 10MiB 상한에서 멈추는 읽기. 적용 3의 `unzip`(정상 · 벗어나는 항목 · 64MiB 항목 · 항목 150개).
-- 돌림(업로드): `.gif` 파일 넷에 `Files.probeContentType` · `URLConnection.guessContentTypeFromStream` · `ImageIO.read` · PNG로 다시 쓰기. 적용 4의 `store`에 같은 파일과 `../../` 이름 · `.gif.html` · 3MiB 입력.
+- 돌림(업로드): `.gif` 파일 넷에 `Files.probeContentType` · `URLConnection.guessContentTypeFromStream` · `ImageIO.read` · PNG로 다시 쓰기. 적용 4의 `store`에 같은 파일과 `../../` 이름 · `.gif.html` · 3MiB 입력 · 30000×30000 PNG(874,852바이트, 힙 512MB).
 - 돌림(내용 추측): Python `http.server`로 같은 바이트를 헤더 일곱 가지로 내려주고 headless Chrome의 `--dump-dom`으로 스크립트가 제목을 바꿨는지 확인.
 - 돌림(리다이렉트): Node의 WHATWG `URL`과 `java.net.URI`로 입력을 풀어 봄. `next`가 `/`로 시작하면 그대로 `Location`에 싣는 로컬 서버와 엄격한 검사를 넣은 서버를 Chrome으로 열어 도착한 서버를 확인. 적용 5의 `safeNext`.
 - 정리 글의 출력 블록 가운데 압축 · 내용 추측 · 리다이렉트는 실행 결과를 줄이거나 표로 옮긴 것이고 글에 그렇게 적었다. 작업 폴더의 경로는 `<W>`로 바꿨다.
@@ -220,3 +220,7 @@
 - Apache의 두 CVE는 공지의 문장만 옮겼다(정규화 변경의 결함 · 불완전한 수정 · 판 번호와 날짜).
 - 적용 5의 `safeNext` 규칙(`/`로 시작 · `//`로 시작하지 않음 · `\`와 제어 문자 없음)은 URL 표준의 문장과 실험의 입력 여섯에서 세운 것이다. 브라우저가 다른 호스트로 읽는 꼴을 전부 막는다는 증명은 아니다 — 글은 프레임워크의 도우미가 있으면 그것을 쓰라고 함께 적었다.
 - "(해석)"에 해당하는 것: 네 자리로 묶은 분류와 "검사는 글자를 보고 해석하는 쪽은 결과로 움직인다"는 뿌리, 방어의 네 차례, 업로드 위협을 처리하는 쪽으로 나눈 셋, "위험한 응답 둘"이라는 정리는 출처의 문장이 아니라 쓴 쪽의 정리다.
+
+### 출처 대조
+
+정리 글 · 정답 · 단계 학습의 사실 문장 약 100개(영문 인용 · 판 번호와 날짜 · 수치 · 기본값 · 실험 출력)를 CWE · OWASP · RFC · WHATWG · JDK · Go · Python · Spring · Apache · man7 · Snyk · ASP.NET의 원문을 새로 받아 대조했다. 인용은 원문과 글자가 같았다. 경로 · 압축 · 업로드 · 내용 추측 · 리다이렉트의 실험과 적용 2 ~ 5의 코드를 같은 환경에서 다시 만들어 돌렸고 판정이 모두 같았다(1GiB zip은 항목 이름의 길이가 달라 1,043,754바이트로 20바이트 작았고, 예제 GIF는 2바이트 작은 것을 썼다). 고친 것 일곱: ① 적용 4의 `store`는 바이트만 세어, 상한보다 작은 874,852바이트의 30000×30000 PNG가 디코드에서 힙 512MB를 넘겼다 — 픽셀 수의 상한이 빠졌다는 것과 넣는 법을 더함. ② `filter='data'`만 명시하면 된다고 읽히던 문장 — Cheat Sheet는 2025년 6월의 `tarfile` 수정 전 판에서 필터를 지나칠 수 있다고 적으므로 판의 조건을 더함. ③ 적용 5의 주석 "나머지 다섯 입력" — 표의 입력은 일곱이고 `/%2f%2f…`도 그대로 나오므로 바로잡음. ④ Cheat Sheet의 위협을 셋이라 한 문장 — 문서는 피싱 · 불법 콘텐츠도 들므로 다루는 범위의 것이라고 좁힘. ⑤ 기존 파일 덮어쓰기를 "자원을 채운다"에 넣은 것. ⑥ 질문 6의 `Content-Length: 412`가 보인 본문(183바이트)과 달랐던 것. ⑦ `playground/`에 설명이 없다는 기록 — Rust 14에 경로 조작 절이 있어 기록을 고치고 가리킴. 남은 약한 곳: 픽셀 수를 미리 읽는 코드는 싣지 않고 방법만 적었다. 브라우저의 동작은 Chrome 159로만 봤고, 웹 서버의 스크립트 실행 · `openat2`의 직접 호출 · Windows의 경로는 문서만 근거다. 네 자리의 분류와 방어의 네 차례는 출처가 아니라 글의 정리다.
