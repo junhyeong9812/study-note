@@ -46,7 +46,7 @@
 
 ### (1) 기본 컨텍스트 — `create_default_context()` 가 켜 두는 것
 
-**언제 �르나** — TLS 연결을 만들 때 언제나 출발점으로 쓴다.
+**언제 쓰나** — TLS 연결을 만들 때 언제나 출발점으로 쓴다.
 따로 고칠 이유가 없으면 이것만 쓴다.
 
 ```text
@@ -68,7 +68,8 @@ ctx = ssl.create_default_context()
 - `create_default_context()` 는 안전한 기본값 묶음을 담은 `SSLContext` 를 돌려준다.
 - `verify_mode` 가 `CERT_REQUIRED` 라서 서버가 인증서를 내지 않거나 검증에 실패하면 연결이 끊긴다.
 - `check_hostname` 이 켜져 있어서 인증서에 적힌 이름(SAN/CN)과 내가 접속한 호스트명이 다르면 연결이 끊긴다.
-- 최소 TLS 버전은 원본 주석이 「보통 TLS 1.2 이상」이라고만 적는다 — 정확한 값은 파이썬 · OpenSSL 버전에 따라 다르다(확인 필요).
+- 최소 TLS 버전은 원본 주석이 「보통 TLS 1.2 이상」이라고만 적는다 — 정확한 값은 파이썬을 어떻게 빌드했느냐에 따라 다르다. `ssl` 문서는 3.10 부터 `PROTOCOL_TLS_CLIENT` 가 TLS 1.2 를 최소 버전으로 쓴다고 적는데, 이것은 파이썬이 고른 암호 스위트 묶음으로 빌드했을 때(기본값)의 일이다. OpenSSL 의 기본값을 그대로 쓰게 빌드한 파이썬(우분투의 Python 3.12.3 이 그렇다)에서는 `ctx.minimum_version` 이 `TLSVersion.MINIMUM_SUPPORTED` 로 나오고, 실제 하한은 OpenSSL 설정이 정한다.
+- 그 우분투의 Python 3.12.3(OpenSSL 3.0.13)에서도 TLS 1.0 · 1.1 만 받는 시험 서버에는 기본 컨텍스트로 붙지 못했다(`UNSUPPORTED_PROTOCOL`) — 값이 `MINIMUM_SUPPORTED` 라고 낡은 버전이 열려 있다는 뜻은 아니다. 그래도 하한을 코드로 못 박고 싶으면 (4)처럼 `minimum_version` 을 직접 적는다.
 
 > **SSLContext** — TLS 연결에 쓸 설정(검증 방식 · 신뢰할 CA · 허용 버전 · 암호 스위트)을 한데 담은 객체.\
 > 예: `ctx = ssl.create_default_context()` 로 만든 뒤 여러 연결에 같이 쓴다.
@@ -95,7 +96,7 @@ response.status · response.headers · response.read()
 json.loads(... .decode())  →  파이썬 dict
 ```
 
-- `Request` 에 `User-Agent` 를 적는 것은 일부 서버가 이 헤더가 없는 요청을 막기 때문이다.
+- `Request` 에 `User-Agent` 를 적는 것은 일부 서버가 `urllib` 의 기본 값을 막기 때문이다 — 따로 적지 않아도 헤더가 빠지는 것은 아니고 `Python-urllib/3.12` 같은 기본 값이 나간다(문서 · Python 3.12.3 에서 확인).
 - `context=ctx` 로 규칙서를 직접 넘긴다 — 원본 주석대로 이는 기본 동작(검증 켬)을 명시적으로 강제하는 것이다.
 - `timeout=5` 는 5초 안에 응답이 없으면 예외를 내게 한다.
 - 응답 몸통은 바이트라서 `.decode()` 로 문자열을 만든 뒤 `json.loads` 로 푼다.
@@ -127,7 +128,7 @@ ssock.cipher()       →  협상된 암호 스위트
 - `wrap_socket` 이 그 위에서 TLS 핸드셰이크를 하고, 암호화된 소켓 `ssock` 을 돌려준다.
 - `server_hostname` 은 두 군데에 쓰인다 — 서버에게 「이 이름의 인증서를 달라」고 알리는 SNI, 그리고 받은 인증서와 이름을 대조하는 호스트명 검증이다.
 - `getpeercert()` 는 **검증을 통과한** 상대 인증서의 정보를 돌려준다.
-- `subject` 와 `issuer` 는 겹겹의 튜플이라서 원본은 `dict(x[0] for x in cert['subject'])` 로 각 묶음의 첫 (키, 값) 쌍만 뽑아 dict 로 만든다(원본에 근거 없음 — 코드에서 추론).
+- `subject` 와 `issuer` 는 겹겹의 튜플이라서 원본은 `dict(x[0] for x in cert['subject'])` 로 각 묶음의 첫 (키, 값) 쌍만 뽑아 dict 로 만든다 — 문서: 두 칸은 RDN(이름 조각의 묶음)들의 튜플이고 RDN 하나는 (이름, 값) 쌍들의 묶음이다. 실제로 받아 보면 `www.google.com` 의 `subject` 는 `((('commonName', 'www.google.com'),),)` 이고, 뽑으면 `{'commonName': 'www.google.com'}` 이 된다(2026-12-31 · Python 3.12.3).
 - `version()` 과 `cipher()` 는 인증서가 아니라 **이번 연결에서 합의된** 값이다.
 - `with` 두 겹이 끝나면 TLS 소켓과 TCP 소켓이 차례로 닫힌다.
 
@@ -154,7 +155,8 @@ strict_ctx  (기본 컨텍스트보다 좁은 정책)
 
 - `minimum_version` 을 `TLSv1_2` 로 두면 그보다 낮은 TLS 1.0 · 1.1 은 협상되지 않는다 — 원본 주석대로 둘 다 취약점이 많다.
 - `ECDHE` 는 전방향 비밀성(Forward Secrecy)을, `AESGCM` 은 인증 암호화를 준다.
-- `load_default_certs()` 를 부르지 않으면 신뢰할 CA 가 없는 규칙서가 된다.
+- `load_default_certs()` 를 부르지 않으면 신뢰할 CA 가 없는 규칙서가 된다 — 돌려 보면 갓 만든 `SSLContext(PROTOCOL_TLS_CLIENT)` 의 CA 수는 0 이고(`cert_store_stats()`), 검증 모드와 이름 대조는 이미 켜져 있다(`CERT_REQUIRED` · `True`).
+- `set_ciphers('ECDHE+AESGCM')` 는 TLS 1.2 까지의 스위트만 좁힌다 — 문서: TLS 1.3 의 스위트는 `set_ciphers()` 로 끌 수 없다. 이 `strict_ctx` 로 `www.google.com` 에 붙으면 TLS 1.3 의 `TLS_AES_256_GCM_SHA384` 가 합의된다(그 이름에는 `ECDHE` 가 없지만 TLS 1.3 은 키 교환을 스위트 이름에 적지 않는다).
 - 원본에서 이 절의 `print` 두 줄(「최소 TLS: TLSv1.2」 · 「암호: ECDHE+AESGCM」)은 **고정 문자열**이다 — `strict_ctx` 에서 값을 읽어 오지 않는다.
 
 > **전방향 비밀성** — 서버의 장기 비밀키가 나중에 새어도 과거 대화를 풀 수 없게 하는 성질.\
@@ -258,6 +260,8 @@ TLS 1.0 · 1.1 은 취약점이 많다.
 
 원본은 네트워크가 없는 환경을 대비해 HTTPS 요청과 인증서 조회를 `except Exception` 으로 감싸고 클래스 이름만 찍는다.
 그 탓에 「네트워크 없음」과 「인증서 검증 실패」가 같은 꼴로 지나간다.
+HTTPS 요청 절에서는 찍히는 이름까지 같다 — 없는 호스트 이름으로도, 만료된 인증서 · 이름이 다른 인증서를 내는 시험 서버로도 `urlopen` 은 `URLError` 를 냈다(Python 3.12.3). 원인은 그 예외의 `reason` 에 들어 있다(앞의 것은 `gaierror`, 뒤의 둘은 `SSLCertVerificationError`).
+소켓을 직접 감싸는 인증서 조회 절에서는 검증 실패가 `SSLCertVerificationError` 로 바로 나온다.
 학습용으로는 편하지만 실무에서는 검증 실패를 따로 다뤄야 한다.
 
 ### 6. 인증서 만료를 보지 않는다
@@ -269,8 +273,9 @@ TLS 1.0 · 1.1 은 취약점이 많다.
 
 원본의 주장 → 코드 맨 끝 주석 블록이 이 코드가 찍는 줄이라고 적는다.
 왜 의심스러운가 → 코드는 「=== 인증서 정보 확인 ===」을 찍는데 주석은 「=== 인증서 정보 ===」이고, 「주체:」 뒤 공백 수도 다르다.
-또 `ctx.protocol` 을 f-string 에 넣으면 보통 `str()` 꼴이 쓰이는데 주석의 `<_SSLMethod.PROTOCOL_TLS_CLIENT: 16>` 은 `repr()` 꼴이다.
-열거형이 f-string 에서 어떤 글자로 찍히는지는 파이썬 버전에 따라 다르다(확인 필요).
+또 `ctx.protocol` 을 f-string 에 넣으면 `format()` 꼴이 쓰이는데 주석의 `<_SSLMethod.PROTOCOL_TLS_CLIENT: 16>` 은 `repr()` 꼴이다.
+Python 3.12.3 에서 돌리면 세 줄은 `프로토콜: 16` · `검증 모드: 2` · `최소 TLS 버전: -2` 로 **숫자**가 찍힌다 — 주석의 `VerifyMode.CERT_REQUIRED` 가 아니다.
+세 값이 모두 `IntEnum` 이고, 3.11 부터 `IntEnum` 같은 열거형은 `str()` · `format()` · f-string 에서 이름이 아니라 값을 내기 때문이다(3.11 의 바뀐 점 문서). 이름을 보려면 `{ctx.verify_mode!r}` 나 `ctx.verify_mode.name` 을 쓴다.
 주석은 대략의 모습으로만 읽는다.
 
 ### 8. 다른 라이브러리는 각자의 기본값을 갖는다
@@ -284,8 +289,8 @@ HTTPS 를 쓰는 사이트라면 HSTS 를 적용해 브라우저가 HTTPS 만 �
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `create_default_context()` 는 `CERT_REQUIRED` · `check_hostname=True` 로 시작한다 | 파이썬 표준 라이브러리 `ssl` 모듈의 문서화된 동작 (언어 문법이 아니라 라이브러리) |
-| 기본 컨텍스트의 최소 TLS 버전은 「보통 1.2 이상」 | 파이썬 버전 · OpenSSL 빌드 설정에 따라 다름(확인 필요) |
-| `ctx.protocol` · `verify_mode` 가 찍히는 글자 꼴 | 파이썬 버전의 열거형 출력 방식에 따라 다름(확인 필요) |
+| 기본 컨텍스트의 최소 TLS 버전은 「보통 1.2 이상」 | 파이썬의 빌드 설정 — 3.10 부터 기본 빌드는 TLS 1.2 로 못 박고, OpenSSL 기본값을 쓰게 빌드한 것은 OpenSSL 설정에 맡긴다(「동작 방식 (1)」) |
+| `ctx.protocol` · `verify_mode` 가 찍히는 글자 꼴 | 파이썬 버전의 열거형 출력 방식 — 3.11 부터 `IntEnum` 은 f-string 에서 값(숫자)을 낸다. 3.12.3 에서 `16` · `2` 로 찍혔다 |
 | `ssl.OPENSSL_VERSION` · `get_default_verify_paths()` 의 값 | 설치된 OpenSSL 과 운영체제 |
 | `version()` · `cipher()` 의 값 | 클라이언트와 서버가 그때그때 협상한 결과 |
 | `requests` 는 기본적으로 인증서를 검증한다 | `requests` 라이브러리 (표준 라이브러리 아님) |
@@ -339,9 +344,11 @@ HTTPS 를 쓰는 사이트라면 HSTS 를 적용해 브라우저가 HTTPS 만 �
 
 ## 더 들어가면
 
-- `check_hostname` 이 켜진 채로 `verify_mode = CERT_NONE` 을 주면 `ValueError` 가 난다 — 그래서 원본처럼 이름 대조를 먼저 끈다(확인 필요).
-- `set_ciphers()` 는 TLS 1.2 이하의 암호 스위트를 고른다. TLS 1.3 의 스위트는 따로 정해져 이 호출로는 바뀌지 않는다(확인 필요).
-- 파이썬 3.10 무렵부터 `PROTOCOL_TLS_CLIENT` 의 기본 최소 버전이 TLS 1.2 로 올라갔다고 알려져 있다(확인 필요).
-- 기본 소켓 타임아웃이 없는 상태에서 `timeout` 을 빠뜨리면 응답 없는 서버 앞에서 오래 멈출 수 있다(확인 필요).
-- `getpeercert()` 는 검증 모드가 `CERT_NONE` 이면 빈 dict 를 돌려준다(확인 필요).
-- 운영체제마다 CA 저장소가 달라서, 일부 환경에서는 `certifi` 같은 별도 CA 묶음을 쓰기도 한다(확인 필요).
+- `check_hostname` 이 켜진 채로 `verify_mode = CERT_NONE` 을 주면 `ValueError` 가 난다 — 그래서 원본처럼 이름 대조를 먼저 끈다. Python 3.12.3 의 글: `Cannot set verify_mode to CERT_NONE when check_hostname is enabled.` 거꾸로 `CERT_NONE` 인 컨텍스트에서 `check_hostname = True` 를 주면 `verify_mode` 가 저절로 `CERT_REQUIRED` 로 바뀐다(문서: 3.7 부터 · 돌려 확인).
+- `set_ciphers()` 는 TLS 1.2 이하의 암호 스위트를 고른다. TLS 1.3 의 스위트는 따로 정해져 이 호출로는 바뀌지 않는다 — 문서: 「TLS 1.3 의 스위트는 `set_ciphers()` 로 끌 수 없다」. `set_ciphers('ECDHE+AESGCM')` 뒤에 `get_ciphers()` 를 보면 `TLS_` 로 시작하는 TLS 1.3 스위트 셋이 그대로 남아 있다(Python 3.12.3 · OpenSSL 3.0.13).
+- 파이썬 3.10 부터 `PROTOCOL_TLS_CLIENT` 의 기본 최소 버전이 TLS 1.2 다 — `ssl` 문서의 3.10 바뀐 점에 적혀 있고, 빌드 옵션 문서는 이것이 암호 스위트 묶음을 파이썬 것(기본값)이나 직접 준 문자열로 빌드했을 때의 일이라고 적는다(「동작 방식 (1)」).
+- TLS 1.0 · 1.1 은 RFC 8996(2021)으로 공식 폐기됐다 — 까닭으로 든 것은 낡은 암호 스위트를 꼭 구현해야 하는 점, 인증 암호화(AEAD) 스위트가 없는 점, 핸드셰이크의 무결성과 상대 인증이 SHA-1 에 기대는 점이다.
+- 3.13 부터 `create_default_context()` 는 검증 플래그에 `VERIFY_X509_PARTIAL_CHAIN` 과 `VERIFY_X509_STRICT` 를 더 켠다 — 문서: 옛 꼴의 인증서나 규격에 맞지 않는 인증서가 거부될 수 있다.
+- 기본 소켓 타임아웃이 없는 상태에서 `timeout` 을 빠뜨리면 응답 없는 서버 앞에서 오래 멈출 수 있다 — `urlopen` 문서: `timeout` 을 주지 않으면 전역 기본 타임아웃을 쓴다. `socket` 문서: 그 기본값은 `None`, 곧 시간 제한 없음이다(`socket.getdefaulttimeout()` 이 `None` 인 것을 확인했다).
+- `getpeercert()` 는 검증 모드가 `CERT_NONE` 이면 빈 dict 를 돌려준다 — 문서: 「인증서를 검증하지 않았으면 dict 가 비어 있다」. 검증을 끈 컨텍스트로 `www.google.com` 에 붙어 부르니 `{}` 였다. 그래서 「언제 쓰고 언제 안 쓰나」의 표대로 만료일 점검은 검증을 켠 컨텍스트로 한다.
+- 운영체제마다 CA 저장소가 달라서, 일부 환경에서는 `certifi` 같은 별도 CA 묶음을 쓰기도 한다 — `requests` 문서: 「Requests 는 `certifi` 패키지의 인증서를 쓴다」. 곧 `requests` 의 신뢰 목록은 `ssl.create_default_context()` 가 읽는 시스템 CA 와 다른 파일이다(requests 2.34.2 가 쓰는 CA 파일의 경로가 `certifi.where()` 와 같은 것을 확인).
