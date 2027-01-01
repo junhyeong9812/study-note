@@ -1168,3 +1168,71 @@ Python 3.12.3 · JDK 21.0.5 · Linux x86_64, 표준 라이브러리만, 2026-12-
 ### 출처 대조
 
 글이 단 출처 열넷(논문 여덟 · Anthropic 글 하나 · Claude 문서 하나 · OpenAI 문서 둘 · BIG-bench 문서 · scikit-learn 문서)을 새로 받아 사실 문장 약 110개(어림으로 센 수)를 대조하고 실험 다섯을 모두 다시 돌렸다. 실험의 출력은 글에 실은 것과 글자까지 같았고, 영문 인용과 논문의 수치도 원문과 맞았다. 고친 것은 열다섯 가지다(같은 문제를 여러 자리에서 고친 것은 하나로 셈). 틀리거나 어긋난 것: "변형은 새 정보가 아니다"(EDA의 저자들은 새 낱말이 들어오는 것을 효과의 까닭으로 든다 — 3절의 제목과 설명) · 실험 B의 끼워 넣기가 EDA와 다른데 "EDA의 연산"이라 적은 것 · 실험 D에서 버릇을 따라 한 모델 나의 실제 정답률이 86%가 아니라 82.8% · 78.3%인 것이 빠짐 · "나눈 뒤에 고치는 길은 없다"(적용 3절의 학습 쪽에서 빼기와 어긋남) · 임계값 0.1에서 걸린 437쌍이 모두 같은 양식이라 적은 것(435쌍) · 외우는 모델의 점수가 부푼다는 문장의 근거가 Lewis 외로 되어 있던 것(Lee 외 5.3절로). 출처보다 더 말하거나 조건이 빠진 것: 사람끼리의 일치를 모델의 "상한"으로 단정한 것 · Lee 외가 실제 자카드 0.8도 함께 본 것 · 10%를 남겨도 성능이 떨어지기는 한 것 · Self-Instruct의 확인자가 저자 한 명인 것 · MinHash의 오차가 "식대로" 준다고 한 것 · 학습 자료도 쏠린 레이블 오류는 배우는 것. 나머지 셋은 가리키는 말 하나와 정답의 셈 · 표현이다. 남은 약한 곳: 논문 셋은 초록으로만 대조했다. 실험은 낱말을 무작위로 뽑은 장난감 자료여서 수치는 방향으로만 읽어야 한다. 시간으로 나누기와 합성 평가셋을 만든 모델로 재는 일의 위험은 출처 없이 해석으로 남아 있다.
+
+## 44-document-ingestion-and-parsing-for-retrieval — 검색을 위한 문서 수집과 파싱 (2026-12-31)
+
+### 범위
+
+- 원천이 DB의 행이 아니라 **문서**(웹 쪽 · 위키 · 공유 폴더의 파일)일 때의 수집을 썼다. 수집의 다섯 자리(받기 · 뽑기 · 싣기 · 바뀐 것 가르기 · 지우기), HTML에서 본문 뽑기(`main` · 본문 추출 · 숨긴 요소 · 표 · 인코딩), 마크다운의 제목(ATX · Setext · 울타리 코드 블록 · 앞머리), 뒤 단계로 넘기는 공통 꼴(블록 · 제목 경로 · 메타데이터 · 문서 ID의 정규화), 권한 싣기(ACL · 거부의 우선 · 그룹을 펼칠 것인가), 바뀐 문서 찾기(변경 목록 · 조건부 요청 · sitemap · 전체와 증분 수집), 무엇의 해시로 가르나(바이트 · 본문 · 본문 + 메타데이터 · 파서의 판 · 청크의 경계), 삭제(원천의 삭제 표시와 목록 대조 · 안전장치).
+- 읽는 자리는 15 앞이다. 폴더 번호는 44라 커리큘럼에 새 소절 "22.23 검색을 위한 문서 수집과 파싱"을 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 선행 칸은 작업 목록대로 data-engineering/05 · 08 · 15다(15는 읽는 차례로는 뒤인데 목록이 선행으로 적어 그대로 두었다). 등급 칸은 같은 영역의 새 주제들과 같이 "권장"으로 두었다(분석의 등급은 B). 커리큘럼의 "권장 학습 순서" 줄은 고치지 않았다.
+- 파일: `1-question.md`(10문항 — 모두 자료를 질문의 몸 안에 넣음) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 12개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 파싱 · 파서 · 보일러플레이트 · Readability · front matter · sitemap · ETag · 조건부 요청 · ACL · 권한 필터 · 내용 해시 · 재색인 · 삭제 전파를 찾았다. 문서에서 글과 구조를 뽑는 일과 문서 원천의 변경을 가려내는 일을 통으로 다룬 글은 없었다.
+- 범위를 좁힌 것: 작업 목록의 범위에는 PDF가 있지만 PDF에서 글을 뽑는 일(글 층 · 읽는 차례 · 스캔본 · `pdftotext`의 세 방식 · RAG로 넘기는 세 길)은 `ai-engineering/36` 4절 · 6절이 이미 실험과 함께 다룬다. 이 글은 PDF를 4절에서 두 줄로 가리키기만 하고 HTML과 마크다운을 중심으로 썼다.
+- 일부가 다뤄져 짧게 쓰고 가리킨 것: 원천이 DB일 때의 전파(outbox · CDC)와 문서 단위 통째 교체 · 청크 해시로 건너뛰기 · 임베딩 모델 교체(`18` 3절 · 적용 3절 — 이 글은 청크의 경계가 건너뛴 몫을 정한다는 것만 실험했다), 검색 단계의 권한 필터(`15` 적용 3절 — 이 글은 그 칸을 채우는 쪽만), 조건부 요청과 304(`network/34` 5절 — 이 글은 수집기의 쓰임과 약한 검증자만), 대체 문자와 정규화(`architecture/04`), 검색된 글 속의 지시(`22`), 지운 뒤에 남는 사본(`18` 적용 4절 · `data-engineering/12`), 접근 제어의 모델(`security/15`), 멱등 재실행(`data-engineering/08`), 변경 스트림(`data-engineering/05`), 검색 인덱스의 불일치 감지(`database/48` 6절).
+- 다시 정의하지 않은 것: 청크 · 임베딩 · top-k(`15`), 파생 데이터 · 신선도(`18` · `data-engineering/01`), BM25(`database/46`), 멱등(`reliability/13`).
+- 쓰지 않은 것: 자바스크립트로 그려지는 쪽의 렌더링, 크롤링의 예절(요청 간격 · robots.txt의 문법), 워드 · 스프레드시트 · 이메일 같은 다른 형식의 파서, OCR, 언어 감지, 수집기의 병렬 처리와 재시도(`reliability`의 글들이 다룬다), 특정 벡터 저장소의 필터 문법.
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다.
+
+- RFC 9110 "HTTP Semantics"(8.8 검증자 · 8.8.1 · 8.8.2 · 8.8.2.2 · 8.8.3 · 13.1.2 · 13.1.3 · 15.4.5 · 15.5.11). <https://www.rfc-editor.org/rfc/rfc9110>
+- RFC 3986(6.2.2 문법 기반 정규화와 그 하위 절). <https://www.rfc-editor.org/rfc/rfc3986> · RFC 9309(1절 · 3절). <https://www.rfc-editor.org/rfc/rfc9309>
+- WHATWG HTML Living Standard(받은 판의 머리에 "Last Updated 1 January 2027" — 4.4.14 `main` · 6.1 `hidden`). <https://html.spec.whatwg.org/multipage/grouping-content.html> · <https://html.spec.whatwg.org/multipage/interaction.html>
+- CommonMark Spec 0.31.2(4.2 · 4.3 · 4.5 — "front matter" · "YAML"이라는 말이 전문에 없는 것도 확인). <https://spec.commonmark.org/0.31.2/>
+- sitemaps.org "Sitemaps XML format"(`<lastmod>`의 설명). <https://www.sitemaps.org/protocol.html>
+- Microsoft Graph "Use delta query to track changes in Microsoft Graph data"(쪽의 끝에 2025-04-30 고침 — 호출의 차례 · 상태 토큰 · `@removed` · 차례와 중복의 주의). <https://learn.microsoft.com/en-us/graph/delta-query-overview>
+- Microsoft Graph "Create, update, and delete items in a Microsoft Graph connection"(2024-11-07 고침 — 세 성분 · `deny`의 우선 · 그룹을 펼치지 말 것 · 전체와 증분 수집). <https://learn.microsoft.com/en-us/graph/connecting-external-content-manage-items>
+- Azure AI Search "Security filters for trimming results in Foundry IQ (Azure AI Search)"(2026-11-23 고침 — 보안 필터 패턴 · 주체는 문자열일 뿐 · 모든 질의에 필터 · `mergeOrUpload`로 권한 칸만 고치기). <https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search>
+- Google Drive API "Retrieve changes"(2026-11-07 고침 — 시작 토큰 · 변경 모음의 차례 · `includeRemoved`). <https://developers.google.com/workspace/drive/api/guides/manage-changes>
+- OWASP LLM08:2025 Vector and Embedding Weaknesses(위험의 보기 · 완화책 · 시나리오 1 · 2). <https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/>
+- Mozilla Readability.js README(GitHub API로 원문 · main `ab4027a8` · `package.json`의 판 0.6.0). <https://github.com/mozilla/readability>
+- Unstructured "Document elements and metadata"(요소의 보기 · 종류의 표 · 메타데이터 칸의 표) · "Partitioning"(파일 형식을 알아내 형식별 함수로 보내는 대목 — 글에는 쓰지 않았다). <https://docs.unstructured.io/open-source/concepts/document-elements>
+- LangChain `libs/core/langchain_core/indexing/api.py`(GitHub API로 원문 · 이 파일의 마지막 커밋 `42c80e00`, 2026-12-21 — `index()`의 설명과 해시를 셈하는 함수). <https://github.com/langchain-ai/langchain/blob/master/libs/core/langchain_core/indexing/api.py>
+- LangChain의 문서 쪽 "indexing" 안내는 주소가 개요 쪽으로 넘어가 열지 못했다. 소스의 설명으로 대신했다.
+
+### 돌린 실험과 돌리지 못한 것
+
+Python 3.12.3(표준 라이브러리 + 이미 깔려 있던 markdown-it-py 3.0.0) · JDK 21.0.5 · Linux x86_64, 2026-12-31. 모두 넣은 값으로 돌렸고 임베딩 · 모델 호출은 없다. 시드 115.
+
+- A. `a_html.py`(`corpus.py` · `extract.py`와 함께) — 안내 쪽 40장을 태그만 지우기 · 글자 노드 전부 · `main`의 구조로 뽑아 본문 밖의 글의 몫, 120자 청크의 중복, BM25 검색(모델 질문 40 · 주제 질문 8), 표의 꼴, 숨긴 문단, EUC-KR 바이트를 UTF-8로 읽은 결과. 두 번 돌려 출력이 같음.
+- B. `b_markdown.py` — 31행 글에서 정규식과 CommonMark 파서가 찾은 제목, 정규식의 경계로 자른 청크의 울타리. 질문 2의 글(물결표 울타리)도 같은 파서로 확인했다.
+- C. `c_incremental.py` — 500장의 2회차에서 해시의 대상마다 다시 처리하는 수와 놓친 권한, 메타데이터만 고친 문서, 청크 해시 재사용(절 단위와 120자), 끊긴 목록에서의 목록 대조 삭제와 상한, 파서의 판.
+- D. `d_conditional.py` — localhost에 서버를 띄워 ETag와 `If-None-Match`, `Last-Modified`와 `If-Modified-Since`(같은 초 안의 변경).
+- E. `IngestPlanner.java` — 문서마다 할 일(건너뜀 · 메타데이터만 · 다시 처리 · 지움)과 목록 대조 삭제의 멈춤.
+- 돌리지 못한 것: 실제 사이트 · 위키 · 공유 폴더의 수집, Readability.js · Unstructured의 실행, Graph 델타 질의와 Drive 변경 API의 호출, 임베딩, 스타일 시트로 숨긴 글의 판정. 문서를 인용했다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/15-rag-pipeline/2-summary.md` — 1절 "파이프라인 전체"의 그림 아래 첫 줄("오프라인 단계는 문서가 바뀔 때 다시 돈다") 끝에 `수집과 정제는 [44편](../44-document-ingestion-and-parsing-for-retrieval/2-summary.md)`. "관련 주제·근거"의 선행 목록에도 한 줄.
+- `cs/ai-engineering/18-index-freshness-and-reembedding/2-summary.md` — 3절 "변경·삭제를 전파하는 길"의 첫 줄(이중 쓰기 · outbox · CDC의 단일 출처를 가리키는 줄) 뒤에 `원천이 DB가 아니라 문서(웹 쪽 · 공유 폴더)일 때는 [44편] 6 – 8절`.
+- `cs/ai-engineering/36-multimodal-inputs-and-document-understanding/2-summary.md` — 6절 마지막 줄(청크에 쪽 번호와 문서 ID를 싣는다) 끝에 `HTML · 마크다운의 구조와 권한을 싣는 일은 [44편] 2 – 5절`.
+- `cs/data-engineering/05-change-data-capture/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[ai-engineering/44](../../ai-engineering/44-document-ingestion-and-parsing-for-retrieval/2-summary.md) — 로그가 없는 원천(문서)의 변경 가려내기`.
+- `cs/data-engineering/08-idempotent-pipelines-and-backfill/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[ai-engineering/44] — 비정형 문서 수집의 멱등과 목록 대조 삭제`.
+- `cs/ai-engineering/22-prompt-injection-and-llm-security/2-summary.md` — 장애 1(검색 문서 속 지시)의 대처 줄 끝에 `숨긴 글을 수집에서 빼는 일은 [44편] 2절`.
+
+### 확인하지 못한 것
+
+- Readability.js가 "본문 후보에 점수를 매긴다"는 것은 README의 옵션 설명(`nbTopCandidates` — 후보들 사이의 경쟁)에서 읽은 것이다. 알고리즘의 소스는 열지 않았다.
+- "`main`이 없는 쪽은 짐작해야 하므로 뽑힌 글자 수를 센다" · "404 한 번으로 지우면 잠깐의 장애에 색인이 깎인다" · "증분과 전체 수집을 함께 돌리는 것이 보통이다" · "수집기의 계정이 읽을 수 있었다는 사실이 사용자의 권한을 말해 주지 않는다"는 해석으로 표시했다. 출처로 확인한 문장이 아니다.
+- 실험 A의 추출기는 `hidden`과 `aria-hidden="true"`만 본다. 스타일로 숨긴 글을 얼마나 잡을 수 있는지는 재지 않았다. `aria-hidden`을 색인에서 빼는 것이 맞는지는 출처로 확인하지 않았다(바꾼 질문으로만 물었다).
+- 실험 A의 BM25는 이 글이 쓴 작은 구현이고 한국어 형태소 분석이 없다(글자 묶음을 빈칸으로 나눈다). 수치는 방향으로만 읽어야 한다. 쪽의 꼴도 장난감이어서 실제 사이트의 보일러플레이트 비율과 다르다.
+- 실험 C의 "목록이 300건에서 끊김"은 넣은 값이다. 실제 커넥터가 끊긴 목록을 오류 없이 돌려주는 빈도는 확인하지 않았다. 지울 몫의 상한 5%와 Java 보기의 50%는 예시다.
+- Graph 델타 질의 · Drive 변경 API는 문서만 읽었다. 토큰의 유효 기간과 토큰을 잃었을 때의 동작은 자원마다 다를 수 있어 글에 쓰지 않았다.
+- LangChain 소스는 main의 것이다. 배포된 판(`langchain-core` 1.9.8, 2026-12-29)에 같은 글이 들어 있는지는 대조하지 않았다.
+- Azure 문서의 제품 이름은 받은 날 기준 "Foundry IQ (Azure AI Search)"다. 글의 본문에서는 "Azure AI Search"로 적었다.
