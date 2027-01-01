@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §18a에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 17 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 18 · 검수 완료 0
 
 > **번호 메모**: 기존 §18(data-analysis)과 §19~§21 번호를 유지하려고 18a로 끼웠다. 읽는 순서는 **18a → 18**이다 — 만든 데이터를 옮기고 관리한 뒤 판단한다.
 > 흐름: 원천과 파생 → 분석 저장소와 모델 → 옮기기(CDC·배치·스트림) → 안전하게 다시 돌리기 → 계약·품질·계보 → 보존·삭제 → 조직. 이 영역의 "깨지면"은 크래시로 보이지 않는다. **파이프라인은 초록인데 숫자가 틀린** 모양으로 보인다 — ⚠ 칸에는 가능한 한 "어느 숫자가 어떻게 어긋나 보이나"를 적었다. 엔진 기능에 가까운 temporal 테이블(database/50)과 DB 서버 타임아웃(database/22)은 database에 둔다.
@@ -32,6 +32,7 @@
 | 06 | `event-data-modeling` | 이벤트 스키마 설계: 이벤트 시각 vs 수집 시각 vs 처리 시각, 봉투(envelope: id·type·version·source·subject), 상태 스냅샷 vs 변경 이벤트 | 필수 | 초안(Claude) | [06-event-data-modeling](06-event-data-modeling/) |
 | 07 | `batch-stream-architectures` | Lambda(배치 + 속도 계층) vs Kappa(재생 가능한 로그 하나로 스트림 재처리), 재처리 전략 | 권장 | 초안(Claude) | [07-batch-stream-architectures](07-batch-stream-architectures/) |
 | 08 | `idempotent-pipelines-and-backfill` | 파티션 단위 **덮어쓰기**로 멱등하게 만들기, 순수한 태스크, 백필 = 파티션 재선택, 늦게 온 데이터의 재계산, 시점별 규칙 적용 | 필수 | 초안(Claude) | [08-idempotent-pipelines-and-backfill](08-idempotent-pipelines-and-backfill/) |
+| 18 | `workflow-orchestration-and-dag-scheduling` | 워크플로 오케스트레이션과 DAG 스케줄링: 작업 의존 그래프와 태스크 상태, **데이터 구간과 실행 시각의 구분**(논리 날짜·시간표), 센서와 재시도, 놓친 구간의 캐치업과 백필, 스케줄러가 죽었을 때(읽는 자리: 07 뒤 · 08 앞) | 필수 | 초안(Claude) | [18-workflow-orchestration-and-dag-scheduling](18-workflow-orchestration-and-dag-scheduling/) |
 
 ## 18a.4 계약·품질·계보·보존
 
