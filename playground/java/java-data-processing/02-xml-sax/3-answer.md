@@ -68,8 +68,9 @@
 ### 5. `</bookstore>` 에서 `NullPointerException` 이 난다
 
 `</book>` 을 처리한 뒤 `currentBook` 은 `null` 이 된다.
-그다음 `</bookstore>` 가 오면, 이 검사가 없을 때 `switch` 에는 걸리지 않더라도 책 바깥 종료 태그의 처리에서 `currentBook` 을 건드릴 위험이 있다 — 예컨대 책 바깥에 `<title>` 같은 요소가 있으면 `currentBook.title = …` 에서 예외가 난다.
-이 줄은 「지금 책 안이 아니면 아무것도 하지 않는다」를 보장한다.
+이 검사가 없으면, 책 바깥에서 `switch` 가 다루는 이름(`title` · `author` · `price` · `year`)의 종료 태그가 올 때 `currentBook.title = …` 같은 줄이 `null` 을 건드려 `NullPointerException` 이 난다.
+다만 이 예제의 XML 에서는 책 바깥의 종료 태그가 `</bookstore>` 하나뿐이고, 이 이름은 `switch` 의 어느 갈래에도 걸리지 않는다 — 그래서 예제 그대로라면 검사를 지워도 예외는 나지 않는다(위 제목은 「책 바깥에 `<title>` 같은 요소가 있는 XML 이라면」으로 좁혀 읽는다).
+이 줄은 XML 의 모양이 어떻든 「지금 책 안이 아니면 아무것도 하지 않는다」를 보장한다.
 근거 — 2-summary 「동작 방식 (4)」, 「어디서 틀리나 4」.
 
 ### 6. 아니다 — 파서는 작지만 `books` 목록은 커진다
@@ -362,7 +363,7 @@ public class XmlSaxDemo {
 }
 ```
 
-원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드가 원본의 줄 · 주석을 고쳐 써서 원본의 줄 가운데 글에 없는 것이 있다. 원본 그대로 싣는다:
+원본 예제의 조각(study-site 항목 데이터) — 위 정답 코드는 원본의 줄 · 주석을 고쳐 쓴 것이라, 원본의 줄 가운데 이 글에 없는 것이 있다. 그래서 원본도 그대로 싣는다:
 
 ```java
 // === XML SAX Parser: 이벤트 기반 대용량 XML 처리 ===

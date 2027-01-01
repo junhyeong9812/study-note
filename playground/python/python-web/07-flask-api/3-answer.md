@@ -7,9 +7,10 @@
 
 ### 1. `id` · `username` · `email` 이 들어가고 `password` 는 빠진다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Flask 3.1.3 · Flask-RESTful 0.3.10 · marshmallow 3.26.2 · Flask-JWT-Extended 4.7.4 · SQLite 에서 돌렸다)
 `user` 는 `{'id': (새 번호), 'username': 'kim', 'email': 'kim@ex.com'}` 꼴이고, 상태 코드는 201 이다.
 `password` 키는 없다.
+marshmallow 4 에서는 이 응답까지 가지 못한다 — `validate_username` 이 `data_key` 인자를 받지 못해 500 이 된다(2-summary 「더 들어가면」).
 
 **왜 그런가**
 `dump()` 는 응답을 만드는 쪽이다.
@@ -20,7 +21,7 @@
 
 ### 2. 제목은 바뀌고 본문은 그대로, 상태는 200
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Flask 3.1.3 · Flask-RESTful 0.3.10 · marshmallow 3.26.2 · Flask-JWT-Extended 4.7.4 · SQLite 에서 돌렸다)
 `title` 은 `'새 제목'`, `content` 는 `'본문'`, 상태 코드는 200 이다.
 
 **왜 그런가**
@@ -32,9 +33,9 @@
 
 ### 3. 만들어지지 않는다 — refresh 토큰은 그 문을 통과하지 못한다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Flask 3.1.3 · Flask-RESTful 0.3.10 · marshmallow 3.26.2 · Flask-JWT-Extended 4.7.4 · SQLite 에서 돌렸다)
 `@jwt_required()` 가 요청을 거절해 `post` 메서드 본문이 실행되지 않고, 글은 만들어지지 않는다.
-거절 때의 상태 코드는 라이브러리 기본 처리가 정한다. (확인 필요)
+원본처럼 `debug=True` 로 띄운 앱에서는 422 와 `{"msg": "Only non-refresh tokens are allowed"}` 가 돌아온다. `debug` 를 끄면 Flask-RESTful 이 같은 거절을 500 으로 바꿔 내보낸다(2-summary 「더 들어가면」).
 
 **왜 그런가**
 `@jwt_required()` 는 access 토큰을 요구하고, `@jwt_required(refresh=True)` 는 refresh 토큰만 받는다.
@@ -76,7 +77,7 @@ refresh 토큰은 새 access 를 받는 데만 쓰도록 문이 나뉘어 있다
 `UserSchema` 의 `@validates` 는 `username` 만 DB 에서 중복을 조회한다.
 `email` 은 꼴만 검사하므로 중복이어도 `load()` 를 통과한다.
 `User` 모델의 `email` 열은 `unique=True` 라 `db.session.commit()` 에서 DB 가 거절하며 예외가 난다.
-`RegisterResource` 는 그 예외를 잡지 않으므로 400 같은 친절한 응답이 아니라 서버 오류(500)가 된다. (원본에 근거 없음 — 추론)
+`RegisterResource` 는 그 예외(`IntegrityError`)를 잡지 않으므로 400 같은 친절한 응답이 아니라 서버 오류(500)가 된다. 같은 사용자명으로 다시 가입하면 400 과 `이미 사용 중인 사용자명입니다.` 가 오는 것과 갈린다.
 근거: 2-summary 「어디서 틀리나 6」.
 
 ### 9. 서버는 뜨지 않고, `print` 줄들은 import 하는 순간 찍힌다

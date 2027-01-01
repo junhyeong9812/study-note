@@ -39,19 +39,19 @@ def write_audit_log(user_id: int, action: str):
 
 ### 3. 가장 나중에 등록한 `log_requests`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (FastAPI 0.168.4 로 세 미들웨어를 같은 차례로 붙여 돌려 확인했다)
 요청이 들어오면 `log_requests` 가 먼저 `[메서드] URL` 을 찍고, 다음으로 `add_process_time_header` 가 시작 시각을 재고, 그다음 `CORSMiddleware`, 마지막으로 경로 함수가 실행된다.
 응답은 거꾸로 지나가므로 `log_requests` 의 `Status: …` 가 가장 나중에 찍힌다.
 
 **왜 그런가**
-원본 주석은 미들웨어가 등록 역순으로 실행된다고 적는다.
+원본 주석은 미들웨어가 등록 역순으로 실행된다고 적는다(FastAPI 문서도 같다 — 마지막에 더한 것이 가장 바깥이다).
 나중에 등록한 것일수록 바깥 껍질이 되어 요청을 먼저 받고 응답을 나중에 받는다.
 근거: 2-summary 「동작 방식 (4)」 · 「어디서 틀리나 4」.
 
 ### 4. 403, `"Admin only"`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
-상태 코드 403, `detail` 은 `"Admin only"` 다.
+**결과** (`decode_token` 을 가짜로 채워 FastAPI 0.168.4 로 돌려 확인했다)
+상태 코드 403, `detail` 은 `"Admin only"` 다(응답 본문 `{"detail":"Admin only"}`).
 
 **왜 그런가**
 `delete_user` 는 `get_admin_user` 에, `get_admin_user` 는 `get_current_user` 에 기댄다.
@@ -78,7 +78,8 @@ def write_audit_log(user_id: int, action: str):
 
 원본 주석은 `allow_origins` 에 `"*"` 를 쓰면서 `allow_credentials=True` 를 함께 두면 충돌하는 함정이 있다고 적는다.
 인증 정보(쿠키 · 인증 헤더)를 함께 보내는 요청을 아무 출처에나 열어 줄 수는 없기 때문에, 예제처럼 허용할 출처를 `http://localhost:3000` 같이 구체적으로 적어야 한다.
-근거: 2-summary 「어디서 틀리나 3」. 「아무 출처에나 열어 줄 수 없다」는 까닭 풀이는 (원본에 근거 없음 — 추론).
+서버가 오류를 내 주는 것은 아니다 — Starlette 1.11.2 는 이 조합에서 `*` 대신 요청의 `Origin` 을 그대로 돌려주므로, 설정한 사람이 모르는 새 모든 출처에 인증 정보가 열린다.
+근거: 2-summary 「어디서 틀리나 3」. 「아무 출처에나 열어 줄 수 없다」는 FastAPI 문서의 말이다(`allow_credentials` 가 `True` 면 `allow_origins` 를 `['*']` 로 둘 수 없다).
 
 ### 8. 연결 목록이 워커마다 따로 있어서
 

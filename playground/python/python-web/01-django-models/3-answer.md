@@ -7,7 +7,7 @@
 
 ### 1. `'PB'` 가 되고, `published_at` 과 `updated_at` 이 바뀐다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Django 6.1.4 · SQLite 에서 돌렸다)
 - `status` 칸에는 `'PB'` 가 들어 있다.
 - `published_at` 은 `None` 에서 `publish()` 를 부른 시각으로 바뀐다.
 - `updated_at` 도 그 시각 무렵으로 바뀐다.
@@ -22,7 +22,7 @@
 
 ### 2. `django` → `web` → `python`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Django 6.1.4 · SQLite 에서 돌렸다)
 
 ```text
 ['django', 'web', 'python']
@@ -36,8 +36,8 @@
 
 ### 3. 저장값은 `'DF'`, `label` 은 `'초안'`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
-- `status` 를 주지 않았으므로 기본값 `Status.DRAFT` 가 쓰이고, DB 칸에 들어갈 글자는 `'DF'` 다.
+**결과** (Django 6.1.4 · SQLite 에서 돌렸다)
+- `status` 를 주지 않았으므로 기본값 `Status.DRAFT` 가 쓰이고, DB 칸에 들어갈 글자는 `'DF'` 다. 저장 전의 `a` 는 멤버 `Post.Status.DRAFT` 그대로인데, 이 멤버는 `'DF'` 와 같다(`a == 'DF'` 가 참). DB 에서 다시 읽으면 맨 문자열 `'DF'` 다.
 - `b` 는 `'초안'` 이다.
 
 **왜 그런가**
@@ -58,7 +58,7 @@
 
 - `related_name` 은 관계 필드가 없는 쪽(작성자)에서 자기를 가리키는 줄을 찾을 때 쓰는 역참조 이름이다.
 - `related_name='posts'` 덕에 `author.posts.all()` 로 그 작성자의 글 전부를 읽는다.
-- 적지 않으면 `post_set` 꼴의 이름이 되어 원본 팁의 「역참조가 직관적이다」에서 멀어진다 (원본에 근거 없음 — 추론).
+- 적지 않으면 `post_set` 꼴의 이름이 되어 원본 팁의 「역참조가 직관적이다」에서 멀어진다.
 - 근거: 2-summary 「동작 방식 (4)」 · 「어디서 틀리나 4」.
 
 ### 6. 폼에서 비우는 것은 되고, DB 의 NULL 은 허용되지 않는다
@@ -79,8 +79,8 @@
 
 - `UniqueConstraint(fields=['slug', 'published_at'])` 는 두 칸 값의 조합이 겹치는지 본다.
 - `published_at` 은 날짜와 시각을 함께 담으므로 오전 9시와 오후 3시는 다른 값이다.
-- 그래서 조합이 달라 DB 는 두 글을 모두 받는다 — 제약 이름 `unique_slug_per_date` 와 실제 범위가 어긋난다 (원본에 근거 없음 — 추론).
-- 날짜 단위 검사를 하는 `unique_for_date` 는 Django 검증 단계의 규칙이라 DB 가 지키는 것이 아니다 (확인 필요).
+- 그래서 조합이 달라 DB 는 두 글을 모두 받는다 — 제약 이름 `unique_slug_per_date` 와 실제 범위가 어긋난다(돌려 보면 둘 다 저장되고, 시각까지 같은 글만 막힌다).
+- 날짜 단위 검사를 하는 `unique_for_date` 는 Django 검증 단계의 규칙이라 DB 가 지키는 것이 아니다 — 폼 검증이나 `full_clean()` 을 거쳐야 걸린다.
 - 근거: 2-summary 「어디서 틀리나 6」 · 「구현 세부사항 대 언어 보장」.
 
 ### 9. `ForeignKey` 는 「다」 쪽 테이블의 칸에, `ManyToManyField` 는 따로 생긴 중간 테이블에
@@ -88,7 +88,8 @@
 - `ForeignKey` 는 다대일이라 글 테이블의 `author` 칸 하나가 작성자 한 줄을 가리킨다 — 연결은 「다」 쪽(글)에 적힌다.
 - `OneToOneField` 도 필드를 적은 쪽(`Author`)에 상대를 가리키는 칸이 생기고, 상대 하나에 하나만 붙는다.
 - `ManyToManyField` 는 한 칸으로 여럿을 담을 수 없으므로 Django 가 중간 테이블을 자동으로 만들어 (글 id, 태그 id) 쌍을 줄마다 적는다.
-- 근거: 2-summary 「동작 방식 (4)」 (칸 위치 설명은 원본에 근거 없음 — 추론).
+- 만들어진 테이블로 확인된다 — `blog_post` 에 `author_id` · `category_id` 칸이, `blog_author` 에 UNIQUE 가 붙은 `user_id` 칸이 생기고, 다대다는 `blog_post_tags` 테이블이 따로 생긴다.
+- 근거: 2-summary 「동작 방식 (4)」.
 
 ## 실습 정답
 

@@ -21,7 +21,7 @@
 
 7. **(경계) ★** 상속 기반 패턴이 여럿인데(Template Method 등), **합성 우선(composition over inheritance)** 원칙과 충돌하지 않는가?
 
-8. **(연결) ★** Java 17+ 의 sealed interface + 패턴 매칭 switch는 어떤 GoF 패턴을 대체하는가? 그 대체가 왜 더 나은가?
+8. **(연결) ★** Java 21+ 의 sealed interface + 패턴 매칭 switch는 어떤 GoF 패턴을 대체하는가? 그 대체가 왜 더 나은가?
 
 ### C. 혼동쌍 — 구조는 같고 의도가 다른 것들
 

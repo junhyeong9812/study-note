@@ -96,7 +96,7 @@ print(len(parts), parts[0], len(parts[1]), len(parts[2]))
 10. bcrypt 의 솔트 생성(`gensalt(rounds=12)`) · 해싱(`hashpw`) · 검증(`checkpw`) 코드를 주석으로 남기고, 세 함수의 역할과 `rounds=12` 설명을 네 줄로 출력한다.
 
 6단계 — HMAC
-11. 비밀키 `b'my-secret-key-for-hmac'` 과 메시지 `b'중요한 메시지'` 로 HMAC-SHA256 을 계산해 출력하고, 같은 키로 재계산한 값과 `hmac.compare_digest` 로 비교한 결과를 출력한다.
+11. 비밀키 `b'my-secret-key-for-hmac'` 과 메시지 `'중요한 메시지'.encode('utf-8')` 로 HMAC-SHA256 을 계산해 출력하고, 같은 키로 재계산한 값과 `hmac.compare_digest` 로 비교한 결과를 출력한다.
 12. `verify_webhook_signature(payload, signature, secret)` 는 문자열 인자를 바이트로 바꿔 HMAC-SHA256 16진 값을 구하고, `sha256=` 머리를 붙인 값과 받은 서명을 `compare_digest` 로 비교해 돌려준다.
 
 7단계 — 보안 토큰과 정리
@@ -197,7 +197,7 @@ print("rounds=12는 약 0.25초 소요 (brute-force 방지)")
 # === 6. HMAC (메시지 인증 코드) ===
 print("\n=== HMAC ===")
 secret_key = b'my-secret-key-for-hmac'
-message = b'중요한 메시지'
+message = '중요한 메시지'.encode('utf-8')  # 원본의 b'중요한 메시지' 는 문법 오류다(bytes 리터럴은 ASCII 만)
 
 mac = None  # TODO: HMAC-SHA256
 print(f"HMAC: {mac.hexdigest()}")

@@ -186,7 +186,8 @@ Rust 테스트도 똑같은 구조다.
 - `mockall` · `proptest` 처럼 테스트에서만 쓰는 크레이트는 `[dev-dependencies]` 에 넣어 배포 빌드와 분리한다.
 - `cargo test` 뒤의 이름은 걸러 내기용이다 — 이름에 그 문자열이 들어간 테스트만 돈다.
 - `--` 뒤의 옵션은 cargo 가 아니라 테스트 바이너리에 넘어간다.
-- 테스트 안의 `println!` 은 기본으로 감춰지고, `--nocapture` 를 주면 보인다.
+- 통과한 테스트 안의 `println!` 은 기본으로 감춰지고(실패한 테스트의 출력은 보여 준다), `--nocapture` 를 주면 모두 보인다.
+- 지금 rustc 문서가 적는 이름은 `--no-capture` 이고, `--nocapture` 는 그 옛 이름(deprecated alias)이다 — 1.92 에서는 둘 다 통한다.
 - `--test-threads=1` 은 테스트를 하나씩 차례로 돌린다 — 기본은 여러 스레드에서 함께 돈다.
 - 예제의 `main` 은 `cargo test` 없이도 동작을 눈으로 보도록 같은 호출을 `println!` 으로 찍는 시뮬레이션이다.
 
@@ -232,7 +233,7 @@ mod tests {
 ### 1. `#[cfg(test)]` 를 빼먹는다
 
 `#[cfg(test)]` 없이 `mod tests` 만 두면 테스트 도우미(`MockPriceRepo` 등)가 배포 빌드에도 컴파일된다.
-`#[test]` 함수 자체는 테스트 빌드가 아니면 실행되지 않지만, 모듈 안의 다른 항목은 실린다.
+`#[test]` 함수 자체는 테스트 빌드가 아니면 컴파일되지 않지만, 모듈 안의 다른 항목은 컴파일된다.
 그래서 「테스트 코드를 컴파일 시 분리한다」는 팁대로 모듈째 `#[cfg(test)]` 로 감싼다.
 반대로 `cfg(test)` 안의 `MockPriceRepo` 는 `main` 에서 쓸 수 없다 — 예제의 `main` 이 `TestRepo` 를 따로 정의한 까닭이다.
 
@@ -264,8 +265,8 @@ mod tests {
 
 ### 6. 테스트 안의 `println!` 이 안 보인다고 당황한다
 
-`cargo test` 는 기본으로 테스트의 표준 출력을 가둔다.
-보려면 `cargo test -- --nocapture` 를 쓴다.
+`cargo test` 는 기본으로 테스트의 표준 출력을 가두고, 실패한 테스트의 것만 보여 준다.
+통과한 테스트의 출력까지 보려면 `cargo test -- --nocapture`(지금 문서의 이름은 `--no-capture`)를 쓴다.
 
 ### 7. 테스트끼리 상태를 나눠 쓴다
 
@@ -276,7 +277,7 @@ mod tests {
 ### 8. 테스트되지 않은 메서드가 남는다
 
 예제의 `is_positive` 는 어떤 테스트도 부르지 않는다.
-`main` 에서도 안 쓰이므로 컴파일러가 「쓰이지 않는 코드」 경고를 낼 수 있다(확인 필요).
+`main` 에서도 안 쓰이므로 컴파일러가 「쓰이지 않는 코드」 경고(`method is_positive is never used`)를 낸다(rustc 1.92 로 확인).
 테스트 목록을 볼 때 공개 동작마다 테스트가 있는지 짚어 본다.
 
 ### 9. 합계가 KRW 로 고정돼 있다
@@ -294,8 +295,8 @@ Mock 데이터를 만들 때 서비스가 가정하는 통화를 맞춘다.
 | 테스트가 기본으로 여러 스레드에서 돈다 · `--test-threads` · `--nocapture` · 이름 필터 | 표준 테스트 하니스의 동작 (언어 보장 아님) |
 | `tests/` 의 각 파일이 독립 바이너리가 된다 · `[dev-dependencies]` | Cargo 의 디렉토리 관례 |
 | 통합 테스트는 `pub` API 만 쓸 수 있다 | 언어의 가시성 규칙 — `tests/` 가 바깥 크레이트로 컴파일되기 때문 |
-| `#[automock]` · 랜덤 입력 생성 | 외부 크레이트 `mockall` · `proptest` (지원 범위는 버전에 따라 다름, 확인 필요) |
-| `i64` 넘침 때 패닉하거나 값이 감긴다 | 언어가 정의한 동작이지만 어느 쪽인지는 빌드 설정(넘침 검사 켜짐 여부)에 따른다 (확인 필요) |
+| `#[automock]` · 랜덤 입력 생성 | 외부 크레이트 `mockall` · `proptest` (지원 범위는 버전에 따라 다르다) |
+| `i64` 넘침 때 패닉하거나 값이 감긴다 | 언어가 정의한 동작이지만 어느 쪽인지는 빌드 설정(넘침 검사 켜짐 여부)에 따른다 — `i64::MAX / 2` 에 3 을 곱하는 테스트는 `cargo test` 에서 `attempt to multiply with overflow` 로 패닉하고, `cargo test --release` 에서는 패닉 없이 통과한다(rustc 1.92 로 확인) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -345,14 +346,14 @@ Mock 데이터를 만들 때 서비스가 가정하는 통화를 맞춘다.
 - **`rstest`** — `#[rstest]` 로 매개변수화 테스트를 쓰는 크레이트.
 - **`test-case`** — 테이블 기반 테스트 크레이트.
 - **`[dev-dependencies]`** — 테스트 · 예제 · 벤치에서만 쓰는 의존성 목록.
-- **`--nocapture`** — 테스트의 표준 출력을 감추지 않게 하는 옵션.
+- **`--nocapture`** — 테스트의 표준 출력을 감추지 않게 하는 옵션. 지금 문서의 이름은 `--no-capture` 다.
 - **`--test-threads=1`** — 테스트를 한 스레드에서 차례로 돌리게 하는 옵션.
 
 ## 더 들어가면
 
-- 테스트 함수는 `Result<(), E>` 를 돌려줄 수도 있어, 본문에서 `?` 를 쓸 수 있다 — 이 경우 `#[should_panic]` 과 함께 쓸 수 없다 (확인 필요).
-- `#[ignore]` 를 붙인 테스트는 기본 실행에서 빠지고 `cargo test -- --ignored` 로 따로 돌린다 (확인 필요).
-- 문서 주석 안의 코드 블록도 `cargo test` 가 문서 테스트로 실행한다 (확인 필요).
-- `ok_or(format!(…))` 는 성공일 때도 문자열을 먼저 만든다; `ok_or_else(|| format!(…))` 는 실패일 때만 만든다 (확인 필요).
-- `proptest` 는 실패한 입력을 더 작은 입력으로 줄여(축소, shrinking) 보여 준다 (확인 필요).
-- `unwrap()` 의 패닉 메시지는 `Err` 값을 `{:?}` 로 찍어 포함하므로, `expected` 부분 문자열 비교가 그 안에서 이뤄진다 (확인 필요).
+- 테스트 함수는 `Result<(), E>` 를 돌려줄 수도 있어, 본문에서 `?` 를 쓸 수 있다 — 이 경우 `#[should_panic]` 과 함께 쓸 수 없다(The Rust Programming Language 11.1).
+- `#[ignore]` 를 붙인 테스트는 기본 실행에서 빠지고 `cargo test -- --ignored` 로 따로 돌린다(The Rust Programming Language 11.2 · rustc 1.92 로 확인).
+- 라이브러리 크레이트라면 문서 주석 안의 코드 블록도 `cargo test` 가 문서 테스트로 실행한다(Cargo 문서 「Documentation tests are also run by default」).
+- `ok_or(format!(…))` 는 성공일 때도 문자열을 먼저 만든다; `ok_or_else(|| format!(…))` 는 실패일 때만 만든다(표준 문서 「Arguments passed to `ok_or` are eagerly evaluated」).
+- `proptest` 는 실패한 입력을 더 작은 입력으로 줄여(축소, shrinking) 보여 준다(`proptest` README 「the input is automatically reduced to a minimal test case」).
+- `unwrap()` 의 패닉 메시지는 `Err` 값을 `{:?}` 로 찍어 포함하므로, `expected` 부분 문자열 비교가 그 안에서 이뤄진다 — 이 예제의 패닉 메시지는 ``called `Result::unwrap()` on an `Err` value: "통화 불일치: KRW vs USD"`` 다(rustc 1.92 로 확인).
