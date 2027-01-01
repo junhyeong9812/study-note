@@ -121,7 +121,7 @@ run()
 - 세 태스크는 일꾼 넷짜리 풀에서 **동시에** 돌므로, 누가 먼저 끝날지는 스레드가 언제 돌아가느냐에 달려 있다.
 
 > **`AsyncResult`** — 진짜 Celery 에서 `.delay()` 가 돌려주는 「아직 안 끝났을 수 있는 결과」의 손잡이 객체. 시뮬레이터의 `TaskResult` 가 이것에 대응한다.\
-> 예: `result.status` 가 `'PENDING'` → `'STARTED'` → `'SUCCESS'` 로 바뀐다.
+> 예: `result.status` 가 `'PENDING'` → `'STARTED'` → `'SUCCESS'` 로 바뀐다(진짜 Celery 에서 `'STARTED'` 는 `task_track_started` 설정을 켰을 때만 보인다).
 
 ### (4) 결과를 기다리기
 
@@ -192,7 +192,10 @@ def send_webhook(self, url, data):
 - `bind=True` 면 태스크 함수의 첫 인자로 `self`(태스크 인스턴스)가 들어온다.
 - 그래서 `self.retry()` 를 부를 수 있고, `self.request.retries` 로 지금까지 재시도한 횟수를 읽을 수 있다.
 - 예제의 `countdown` 식은 재시도할수록 기다리는 시간을 늘린다.
+- 원본 코드의 `except MaxRetriesExceededError` 는 실제로는 그 예외를 잡지 못한다 — 까닭은 「어디서 틀리나 6」에 있다.
 - `acks_late=True` 는 작업 완료 후에야 ACK 를 보낸다 — 원본 주석은 이를 at-least-once(적어도 한 번) 보장이라 부른다.
+- Celery 의 기본은 반대다 — 메시지를 실행하기 **직전에** 미리 ACK 한다. 이미 시작한 태스크가 다시 실행되지 않게 하려는 것이다(Celery 문서).
+- 다만 「worker 가 죽으면 다시 실행」에는 조건이 있다 — 다시 전달되는 것은 정전처럼 worker 전체가 사라진 때다. 태스크를 돌리던 **자식 프로세스만** 죽으면(`sys.exit` · 시그널 · 메모리 부족으로 강제 종료) `acks_late` 여도 worker 가 그 메시지를 ACK 한다. 이때도 다시 받고 싶으면 `task_reject_on_worker_lost` 설정을 켠다(Celery 문서).
 - 「적어도 한 번」이므로 같은 태스크가 두 번 돌 수도 있다 — 두 번 돌아도 결과가 같도록 짜야 안전하다.
 
 > **ACK** — 「이 메시지 처리했다」고 브로커에 알리는 확인 신호. ACK 를 받은 메시지는 큐에서 지워진다.\
@@ -251,7 +254,7 @@ def place_order(request):
 ```
 
 - `.delay(*args, **kwargs)` — 태스크를 큐에 넣고 `AsyncResult` 를 즉시 돌려준다.
-- 태스크 함수를 그냥 부르면(`send_email(...)`) 큐를 거치지 않고 그 자리에서 실행된다(시뮬레이터 기준. 진짜 Celery 도 같다고 알려져 있다 — 확인 필요).
+- 태스크 함수를 그냥 부르면(`send_email(...)`) 큐를 거치지 않고 그 자리에서 실행된다. 진짜 Celery 도 같다 — 문서는 이렇게 부르면 worker 가 아니라 지금 프로세스에서 실행되고 메시지를 보내지 않는다고 적는다(Celery 5.7.0 으로 돌려도 그랬다).
 - `bind=True` 면 첫 매개변수가 `self` 다.
 
 **beat 시간표 (`app.conf.beat_schedule`)**
@@ -276,7 +279,7 @@ def place_order(request):
 | `CELERY_TASK_SERIALIZER` | `'json'` | 태스크 인자를 직렬화할 형식 |
 | `CELERY_RESULT_SERIALIZER` | `'json'` | 결과를 직렬화할 형식 |
 | `CELERY_TIMEZONE` | `'Asia/Seoul'` | 시간대 |
-| `CELERY_TASK_TRACK_STARTED` | `True` | 시작(`STARTED`) 상태도 기록 (확인 필요) |
+| `CELERY_TASK_TRACK_STARTED` | `True` | 시작(`STARTED`) 상태도 기록 — 기본은 꺼져 있다 |
 | `CELERY_TASK_TIME_LIMIT` | `300` | 태스크 실행 시간 제한(5분) |
 
 **실행 명령**
@@ -322,13 +325,14 @@ JSON 으로 바꿀 수 없는 값(예: Django 모델 객체)은 그대로 못 �
 ### 6. 재시도 예제를 그대로 믿는다
 
 - 원본의 주장: `self.retry(...)` 를 `try` 로 감싸고 `except MaxRetriesExceededError` 로 최대 재시도 초과를 잡는다.
-- 왜 의심스러운가: `retry` 에 `exc=` 를 넘기면, 최대 횟수를 넘었을 때 `MaxRetriesExceededError` 대신 넘긴 원래 예외를 다시 던진다고 알려져 있다 — 그러면 그 `except` 절이 잡지 못한다 (확인 필요).
-- 또 `retry` 는 호출 자체가 예외를 던져 흐름을 끊는 방식이라, 관례로 `raise self.retry(...)` 라고 쓴다 (확인 필요).
+- 실제는: 잡지 못한다. `retry` 의 `exc` 는 「최대 횟수를 넘었을 때 `MaxRetriesExceededError` 대신 알릴 예외」다(Celery 소스의 `retry` 설명글). 그래서 `exc=` 를 넘기면 마지막에 원래 예외가 다시 던져지고 그 `except` 절을 지나친다.
+- 같은 구조의 태스크를 Celery 5.7.0 으로 돌려 보면(기다리는 시간만 줄였다) 네 번 실행된 뒤(처음 한 번 + 재시도 세 번) 태스크가 원래 예외로 `FAILURE` 가 되고, 「최대 재시도」 로그와 `{'status': 'failed', ...}` 반환에는 닿지 않는다. `exc=` 를 빼고 `self.retry(countdown=...)` 로 부르면 `MaxRetriesExceededError` 가 잡혀 그 딕셔너리가 돌아온다.
+- 또 `retry` 는 호출 자체가 `Retry` 예외를 던져 흐름을 끊는 방식이라, Celery 문서와 소스의 예는 대개 `raise self.retry(...)` 라고 쓴다 — 그 아래 줄이 실행되지 않는다는 것을 읽는 사람에게 보이려는 것이다.
 - 예제의 `countdown` 은 `default_retry_delay=60` 보다 우선하므로, 실제 대기 시간은 60 · 120 · 180초가 된다.
 
 ### 7. `acks_late` 태스크가 정확히 한 번 돈다고 생각한다
 
-완료 후 ACK 이므로, 일은 끝냈는데 ACK 직전에 worker 가 죽으면 같은 태스크가 다시 돈다.
+완료 후 ACK 이므로, 일은 끝냈는데 ACK 직전에 worker 전체가 사라지면 같은 태스크가 다시 돈다.
 「적어도 한 번」이지 「정확히 한 번」이 아니다.
 두 번 돌아도 해가 없게(예: 이미 처리했으면 건너뛰게) 짠다.
 
@@ -347,7 +351,7 @@ JSON 으로 바꿀 수 없는 값(예: Django 모델 객체)은 그대로 못 �
 | `@wraps` 가 원래 함수 이름을 옮긴다 | Python 표준 라이브러리 `functools` 가 보장 |
 | 세 태스크가 메일 → 이미지 → 리포트 순으로 끝난다 | 아무도 보장하지 않음 — 그때의 스레드 스케줄링 결과 |
 | `sleep(0.3)` 이면 모두 끝나 있다 | 아무도 보장하지 않음 — 시뮬레이션의 가정 |
-| `acks_late=True` 면 worker 중단 시 재실행된다 | Celery 설정과 브로커의 메시지 재전달 동작(브로커 · 설정에 따라 다를 수 있음 — 확인 필요) |
+| `acks_late=True` 면 worker 중단 시 재실행된다 | Celery 설정과 브로커의 메시지 재전달 동작이 함께 정한다. 자식 프로세스만 죽은 때는 `task_reject_on_worker_lost` 를 켜야 다시 전달되고, Redis 브로커는 ACK 없는 메시지를 visibility timeout(기본 1시간)이 지나야 다른 worker 에게 다시 내준다(Celery 문서) |
 | 인자는 JSON 으로 바꿀 수 있어야 한다 | 이 예제의 설정(`CELERY_TASK_SERIALIZER='json'`)이 정한 것 |
 | Redis 가 가장 흔한 브로커다 | 관행 · 원본의 판단. 라이브러리 보장 아님 |
 
@@ -402,11 +406,14 @@ JSON 으로 바꿀 수 없는 값(예: Django 모델 객체)은 그대로 못 �
 
 ## 더 들어가면
 
-- `chain` 에서 앞 태스크의 반환값은 다음 시그니처의 첫 인자로 넘어간다고 알려져 있다 — 그래서 `process_data.s()` 가 인자 없이 쓰인다 (확인 필요).
-- `apply_async` 는 `delay` 와 달리 `countdown` · `eta` · `queue` 같은 실행 옵션을 받을 수 있다 (확인 필요).
-- `CELERY_TASK_TRACK_STARTED` 를 켜지 않으면 진짜 Celery 는 `STARTED` 상태를 기록하지 않고 `PENDING` 에서 곧바로 `SUCCESS` 로 보인다고 알려져 있다 (확인 필요).
-- 결과 저장소에 없는 아무 id 의 상태를 물어도 `PENDING` 이 나온다고 알려져 있다 — 「모름」과 「대기 중」이 구별되지 않는다 (확인 필요).
-- beat 를 두 개 이상 띄우면 같은 주기 태스크가 중복으로 들어갈 수 있으므로 보통 하나만 띄운다 (확인 필요).
-- Redis 브로커와 `acks_late` 를 함께 쓸 때는 ACK 되지 않은 메시지를 다시 내주기까지의 시간 제한(visibility timeout)이 오래 걸리는 태스크보다 짧으면 중복 실행이 생길 수 있다 (확인 필요).
-- 시뮬레이터처럼 스레드로 CPU 바운드 일을 돌리면 CPython 의 GIL 때문에 병렬로 빨라지지 않는다 — 진짜 Celery worker 는 기본적으로 여러 프로세스를 쓴다 (확인 필요).
-- `CELERY_TIMEZONE` 이 `'Asia/Seoul'` 이면 `crontab(hour=3)` 의 3시는 서울 시각으로 해석된다 (확인 필요).
+아래는 Celery 5.7 문서로 확인했고, 앞의 넷은 브로커와 결과 저장소를 메모리에 둔 Celery 5.7.0 으로 돌려도 보았다.
+
+- `chain` 에서 앞 태스크의 반환값은 다음 시그니처의 첫 인자로 넘어간다 — 그래서 `process_data.s()` 가 인자 없이 쓰인다. `chain(add.s(2, 3), double.s(), double.s())` 의 결과는 `20` 이다.
+- `apply_async` 는 `delay` 와 달리 `countdown` · `eta` · `expires` · `queue` 같은 실행 옵션을 받을 수 있다. `delay(*args, **kwargs)` 는 `apply_async(args, kwargs)` 를 부르는 줄임이다.
+- `CELERY_TASK_TRACK_STARTED` 를 켜지 않으면 진짜 Celery 는 `STARTED` 상태를 기록하지 않는다 — 1초 걸리는 태스크의 상태를 계속 물으면 끈 때는 `PENDING` → `SUCCESS`, 켠 때는 `PENDING` → `STARTED` → `SUCCESS` 가 보인다.
+- 결과 저장소에 없는 아무 id 의 상태를 물어도 `PENDING` 이 나온다 — 「모름」과 「대기 중」이 구별되지 않는다. 문서도 `PENDING` 을 「실행을 기다리거나 알 수 없는 태스크」라고 적는다.
+- beat 를 두 개 이상 띄우면 같은 주기 태스크가 중복으로 들어간다 — 문서는 한 시간표에 스케줄러가 한 번에 하나만 돌게 하라고 적는다.
+- Redis 브로커에서는 ACK 되지 않은 메시지를 다른 worker 에게 다시 내주기까지의 시간 제한(visibility timeout, 기본 1시간)이 있다. `acks_late` 태스크가 이보다 오래 걸리거나, `countdown` · `eta` · 재시도로 미뤄 둔 시간이 이보다 길면 같은 태스크가 다시 전달되어 중복 실행된다.
+- 시뮬레이터처럼 스레드로 CPU 바운드 일을 돌리면 CPython 의 GIL(한 번에 한 스레드만 파이썬 바이트코드를 실행하게 하는 잠금) 때문에 병렬로 빨라지지 않는다 — Python 3.13 부터 GIL 을 끈 빌드를 만들 수 있지만 기본 빌드에는 GIL 이 있다. 진짜 Celery worker 의 기본 풀은 여러 프로세스를 쓰는 `prefork` 이고 프로세스 수의 기본값은 CPU 코어 수다.
+- 주기 태스크의 시간표는 Celery 만 쓰면 기본으로 UTC 로 해석되고 `timezone` 설정으로 바꾼다. 이 글처럼 Django 설정을 읽는 앱은 `CELERY_TIMEZONE` 이 없으면 Django 의 `TIME_ZONE` 을 따른다(Celery 문서 — Celery 5.7.0 · Django 6.1.4 로 돌려도 그랬다). `CELERY_TIMEZONE` 이 `'Asia/Seoul'` 이면 `crontab(hour=3)` 의 3시는 서울 시각이다.
+- 원본 5절의 `group(send_email.s(email) for email in email_list)` 는 1절의 `send_email(to, subject, body)` 와 인자 수가 맞지 않는다 — 그 시그니처로 돌리면 `apply_async()` 에서 `TypeError: send_email() missing 2 required positional arguments: 'subject' and 'body'` 로 멈춘다(Celery 5.7.0 으로 돌려 확인했다). `send_email.s(email, '제목', '본문')` 처럼 인자를 다 채워야 한다.

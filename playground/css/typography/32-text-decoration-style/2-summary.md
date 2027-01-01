@@ -123,7 +123,7 @@ a:hover { text-decoration: underline wavy; }   →  사이 모양 없이 바로 
 <p style="text-decoration-line: line-through; text-decoration-style: wavy;">따로 쓴 wavy 가운데 줄</p>
 ```
 
-> **보이는 것** — 다섯 단락에 각각 실선 · 이중선 · 점선 · 파선 · 물결선 밑줄이, 마지막 단락에 물결 모양 가운데 줄이 그어진다 (코드에서 읽은 것 — 렌더 실측 아님)
+> **보이는 것** — 다섯 단락에 각각 실선 · 이중선 · 점선 · 파선 · 물결선 밑줄이, 마지막 단락에 물결 모양 가운데 줄이 그어진다 (Chrome 159 · Firefox 162 에서 확인 — 같은 규칙을 준 줄을 찍은 화면에서 실선은 한 줄, 이중선은 두 줄, 점선은 끊긴 점, 파선은 끊긴 선분, 물결선은 여러 줄 높이로 오르내리는 선이고, `line-through` 는 밑줄보다 위쪽에 그려진다)
 
 - 꼴: `text-decoration-style: solid | double | dotted | dashed | wavy`
 - 값은 다섯 키워드 중 하나만 쓴다.
@@ -177,10 +177,10 @@ a:hover { text-decoration: underline wavy; }   →  사이 모양 없이 바로 
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| 값은 `solid` · `double` · `dotted` · `dashed` · `wavy`, 기본값은 `solid` | CSS 명세 (원본 데이터와 일치) |
-| 단축 속성은 적지 않은 하위 값을 기본값으로 되돌린다 | CSS 명세의 단축 속성 규칙 |
-| 점의 간격 · 선분 길이 · 물결의 높이와 주기 | 브라우저 구현 — 명세가 세부 모양을 정하지 않는다 (확인 필요) |
-| `wavy` 가 맞춤법 오류 표시에 자주 쓰인다 | 관례 — 언어 보장이 아니다 |
+| 값은 `solid` · `double` · `dotted` · `dashed` · `wavy`, 기본값은 `solid` | CSS 명세 — CSS Text Decoration Level 3 · Level 4 초안 (원본 데이터와 일치) |
+| 단축 속성은 적지 않은 하위 값을 기본값으로 되돌린다 | CSS 명세의 단축 속성 규칙 — `text-decoration` 의 정의에 「Omitted values are set to their initial values」 |
+| 점의 간격 · 선분 길이 · 물결의 높이와 주기 | 브라우저 구현 — 명세는 값의 뜻이 `border-style` 과 같다고 하고 `wavy` 는 「물결선」이라고만 적는다. 테두리 명세(Backgrounds Level 3)는 점과 선분의 간격 · 선분의 길이를 조절할 수 없다고 적는다. 18px 글자의 같은 줄을 Chrome 159 는 2px 점과 2px 틈으로, Firefox 162 는 1px 점과 1px 틈으로 그렸고, 물결선이 차지한 높이는 7px 과 3px 였다 |
+| `wavy` 가 맞춤법 오류 표시에 자주 쓰인다 | 관례 — 언어 보장이 아니다. CSS Text Decoration Level 4 초안도 브라우저의 맞춤법 오류 표시가 흔히 빨간 물결 밑줄로 그려진다고 적는다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -219,8 +219,10 @@ a:hover { text-decoration: underline wavy; }   →  사이 모양 없이 바로 
 
 ## 더 들어가면
 
-- 상속은 되지 않지만, 부모에 그은 장식선은 그 안의 글자 위로 그대로 이어져 그려진다 — 자식이 부모의 선을 지우지는 못한다 (확인 필요).
-- 하나의 요소에 `underline overline` 처럼 선을 여럿 그으면, 모양 값 하나가 그 선 모두에 적용된다 (확인 필요).
-- 선의 두께는 `text-decoration-thickness`, 색은 `text-decoration-color` 로 따로 정한다 (확인 필요).
-- 밑줄과 글자 사이 거리는 `text-underline-offset` 으로 조정한다 (확인 필요).
-- 브라우저가 맞춤법 검사로 그리는 빨간 물결선은 페이지의 CSS 가 아니라 브라우저가 따로 그린다 (확인 필요).
+- 상속은 되지 않지만, 부모에 그은 장식선은 그 안의 글자 위로 그대로 이어져 그려진다 — 자식이 부모의 선을 지우지는 못한다. 부모에 `underline wavy` 를 주고 안쪽 `<span>` 에 `text-decoration: none` 이나 `text-decoration-style: solid` 를 줘도 그 `<span>` 아래에는 부모의 물결선이 그대로 그려진다(Chrome 159 · Firefox 162 에서 확인). 명세는 이 선이 흐름 밖 요소와 `inline-block` 같은 상자의 안쪽으로는 전해지지 않는다고 적는다 — `<span>` 을 `display: inline-block` 으로 바꾸면 그 아래의 선이 사라진다(두 브라우저에서 확인).
+- 하나의 요소에 `underline overline` 처럼 선을 여럿 그으면, 모양 값 하나가 그 선 모두에 적용된다 — `text-decoration: underline overline wavy` 는 위아래 두 선을 모두 물결로 그린다(Chrome 159 · Firefox 162 에서 확인).
+- 선의 두께는 `text-decoration-thickness`, 색은 `text-decoration-color` 로 따로 정한다 — 둘 다 CSS Text Decoration Level 4 초안에서 `text-decoration` 단축 속성의 하위 속성이다.
+- 밑줄과 글자 사이 거리는 `text-underline-offset` 으로 조정한다 — Chrome 87 · Firefox 70 · Safari 12.1 부터다(MDN 호환 자료). 이 속성은 `text-decoration` 단축 속성에 들지 않는다.
+- 브라우저가 맞춤법 검사로 그리는 빨간 물결선은 페이지의 `text-decoration` 이 아니라 브라우저가 따로 그린다 — CSS Text Decoration Level 4 초안은 그 선을 가리키는 값 `text-decoration-line: spelling-error` 를 두고, 모양은 브라우저가 정하며 흔히 빨간 물결 밑줄이라고 적는다. 페이지가 그 선을 바꾸려면 `::spelling-error` 의사 요소를 쓴다 — Chrome 121 · Safari 17.4 부터이고 Firefox 는 지원하지 않는다(MDN 호환 자료 · Chrome 159 와 Firefox 162 에서 `CSS.supports` 로 확인).
+- 명세의 표기로 이 속성의 animation type 은 `discrete` 다 — 사이 값이 없다는 뜻이다. `transition-behavior: allow-discrete`(Chrome 117 · Firefox 129 · Safari 17.4 부터)를 함께 주면 전환이 시작되고 진행이 절반에 이를 때 모양이 한 번에 바뀐다 — 1초 전환에서 `linear` 면 0.5초쯤, 기본 속도 곡선 `ease` 면 0.3초쯤이다(Chrome 159 · Firefox 162 에서 확인).
+- 브라우저의 기본 스타일도 점선 밑줄을 쓴다 — HTML 표준의 렌더링 절은 `title` 이 있는 `<abbr>` 에 `text-decoration: dotted underline` 을 준다.

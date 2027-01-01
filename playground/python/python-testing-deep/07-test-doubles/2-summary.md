@@ -176,7 +176,7 @@ spy_calc.add.call_count == 1
 - `MagicMock(wraps=obj)` 는 호출을 기록한 뒤 진짜 `obj` 의 같은 이름 메서드로 넘긴다.
 - 돌아오는 값은 가짜가 아니라 진짜 계산 결과다.
 - 호출 기록은 일반 Mock 처럼 `assert_called_once_with` · `call_count` 로 본다.
-- 감싸지 않은 메서드(`multiply`)도 같은 방식으로 진짜에 넘어가고, 메서드마다 따로 기록된다.
+- 예제가 부르지 않은 메서드(`multiply`)도 부르면 같은 방식으로 진짜에 넘어가고, 메서드마다 따로 기록된다 — `wraps` 는 메서드 하나가 아니라 객체를 통째로 감싼다.
 - 원본 팁: 「`MagicMock(wraps=obj)` 로 Spy 를 쉽게 만들 수 있다.」
 
 > **Spy** — 진짜 구현을 실행하면서 호출을 기록하는 대역이다.\
@@ -276,7 +276,7 @@ class FakeStore:                          # Fake: 같은 메서드 이름 + 단�
 
 원본 팁은 「가능하면 상태 검증(Stub)을 선호하고, 부작용(이메일 발송 등)을 확인할 때만 행동 검증(Mock)을 사용하라」고 한다.
 행동 검증 테스트는 「무엇을 몇 번, 어떤 인자로 부르나」라는 내부 절차를 그대로 받아 적는다.
-그래서 결과는 같은데 내부 호출만 바꾼 리팩터링(예: 재고 확인을 두 번 부르게 바꿈)에도 `assert_called_once_with` 가 깨진다(원본에 근거 없음 — 추론).
+그래서 결과는 같은데 내부 호출만 바꾼 리팩터링(예: 재고 확인을 두 번 부르게 바꿈)에도 `assert_called_once_with` 가 깨진다 — `check_stock("P1", 3)` 을 두 번 부른 Mock 에 이 검사를 걸면 `Expected 'check_stock' to be called once. Called 2 times.` 로 실패한다(Python 3.12.3 으로 돌려 확인했다).
 결과만 보는 테스트는 결과가 같으면 계속 통과한다.
 
 ### 3. `MagicMock(return_value=...)` 와 `.메서드.return_value` 를 헷갈린다
@@ -301,12 +301,12 @@ Dummy 는 불리지 않는다는 전제에서만 쓸 수 있다.
 `check_stock` 은 없는 상품에 `False` 를 돌려주지만, `get_price` 는 없는 상품에 `KeyError` 를 낸다.
 `place_order` 는 재고 확인을 먼저 하므로 없는 상품은 `ValueError` 로 끝나지만, `get_price` 를 바로 부르면 `KeyError` 다.
 테스트가 `fake_inventory._products` 라는 비공개 속성을 직접 읽는 것은 Fake 의 내부 구조에 테스트를 묶는다.
-Fake 가 진짜 DB 와 다르게 동작하면(예: 재고가 음수가 되는 것을 막지 않음) 그 차이는 테스트로 드러나지 않는다(원본에 근거 없음 — 추론).
+Fake 가 진짜 DB 와 다르게 동작하면(예: 재고가 음수가 되는 것을 막지 않음) 그 차이는 테스트로 드러나지 않는다 — 이 Fake 의 `reduce_stock("P1", 99)` 를 바로 부르면 재고가 `-89` 가 된다(돌려 확인했다).
 
 ### 6. Spy 는 진짜를 실행한다
 
 Spy 는 결과가 진짜인 대신, 부수 효과도 진짜로 일어난다.
-진짜 메일을 보내는 객체를 `wraps` 로 감싸면 메일이 진짜로 나간다(원본에 근거 없음 — 추론).
+진짜 메일을 보내는 객체를 `wraps` 로 감싸면 메일이 진짜로 나간다 — `unittest.mock` 문서의 말로 `wraps` 는 호출을 감싼 객체로 그대로 넘기고 진짜 결과를 돌려준다.
 부수 효과를 막아야 하면 Spy 가 아니라 Mock 을 쓴다.
 
 ### 7. `assert_called_once_with` 는 「마지막 호출」이 아니라 「정확히 한 번」이다
@@ -332,7 +332,7 @@ Spy 는 결과가 진짜인 대신, 부수 효과도 진짜로 일어난다.
 | 모듈 최상위 `print` 는 불러올 때 실행, `def` 안은 불릴 때만 | 파이썬 언어 |
 | `__main__` 블록은 직접 실행할 때만 돈다 | 파이썬 언어(`__name__` 규칙) |
 | `{name:6s}` 의 폭은 글자 수로 센다 | 파이썬 언어(형식 명세) — 화면에서 몇 칸으로 보이나는 터미널과 글꼴 몫 |
-| `unittest.mock` 이 표준 라이브러리에 들어 있다 | 파이썬 표준 라이브러리 — 들어온 버전은 (확인 필요) |
+| `unittest.mock` 이 표준 라이브러리에 들어 있다 | 파이썬 표준 라이브러리 — 3.3 에 들어왔다(`unittest.mock` 문서) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -384,9 +384,9 @@ Spy 는 결과가 진짜인 대신, 부수 효과도 진짜로 일어난다.
 
 ## 더 들어가면
 
-- 다섯 가지 이름은 Gerard Meszaros 의 책 『xUnit Test Patterns』에서 널리 퍼진 분류로 알려져 있다 (확인 필요).
-- `MagicMock(spec=진짜클래스)` 나 `create_autospec` 을 쓰면 진짜에 없는 메서드를 부를 때 오류가 나게 할 수 있다 — 아무 이름이나 받아 주는 `MagicMock` 의 약점을 줄인다 (확인 필요).
-- `MagicMock` 은 `assert` 로 시작하는 오타 이름(`assret_called` 등)을 부르면 오류를 내 검사가 조용히 빠지는 것을 막는다 — 막는 이름의 범위는 버전마다 다르다 (확인 필요).
-- `MagicMock` 인스턴스는 기본적으로 참으로 평가된다 — 그래서 `return_value` 를 깜빡한 Stub 의 `check_stock(...)` 도 `if not ...` 을 통과할 수 있다 (확인 필요).
-- 생성자로 받지 않고 모듈 안에서 직접 만드는 협력자는 `patch` 로 그 이름을 잠시 바꿔치기한다 (확인 필요).
-- pytest 는 기본으로 테스트 중 `print` 출력을 붙잡아 두고, `-s` 를 주면 그대로 보여 준다 (확인 필요).
+- 다섯 가지 이름은 Gerard Meszaros 의 책 『xUnit Test Patterns』의 분류다 — 「Test Double」이라는 통칭도 그 책이 지었다(책의 웹판과 Martin Fowler 의 글 「Mocks Aren't Stubs」). 다만 그 책의 Test Spy 는 「테스트 대상이 자기에게 한 호출을 적어 두었다가 검증 단계에서 견주게 하는 대역」이고 진짜 구현을 실행한다는 조건은 없다 — 이 글의 Spy(진짜를 실행하며 기록)는 `wraps` 로 만드는 한 꼴이다. 또 그 책은 Dummy 를 엄밀히는 테스트 더블이 아니라고 적고, 가장 단순한 Dummy 로 null 참조를 든다.
+- `MagicMock(spec=진짜클래스)` 나 `create_autospec` 을 쓰면 진짜에 없는 메서드를 부를 때 오류가 나게 할 수 있다 — 아무 이름이나 받아 주는 `MagicMock` 의 약점을 줄인다. `spec` 은 없는 이름을 꺼낼 때 `AttributeError` 를 내고(`Mock object has no attribute 'sned'`), 인자의 수까지 보는 것은 `create_autospec` 이다 — `send(self, a, b)` 를 `send(1)` 로 부르면 `TypeError: missing a required argument: 'b'` 가 나고, `MagicMock(spec=…)` 은 같은 호출을 그대로 받는다(Python 3.12.3 으로 돌려 확인했다).
+- `MagicMock` 은 `assert` 로 시작하는 오타 이름(`assret_called` 등)을 부르면 오류를 내 검사가 조용히 빠지는 것을 막는다 — 막는 이름의 범위는 버전마다 다르다. 문서가 적는 머리말은 `assert` · `assret` · `asert` · `aseert` · `assrt` 다섯이고, 앞의 둘은 3.5 부터, 나머지 셋은 3.10 부터 막힌다([pytest-mock](../03-pytest-mock/2-summary.md) 「더 들어가면」).
+- `MagicMock` 인스턴스는 기본적으로 참으로 평가된다 — 그래서 `return_value` 를 깜빡한 Stub 의 `check_stock(...)` 도 `if not ...` 을 통과한다 — 문서가 적는 `__bool__` 의 기본값이 `True` 이고, 정하지 않은 메서드가 돌려주는 것도 `MagicMock` 이다(돌려 확인했다).
+- 생성자로 받지 않고 모듈 안에서 직접 만드는 협력자는 `patch` 로 그 이름을 잠시 바꿔치기한다 — 문서의 말로 `patch` 는 이름이 가리키는 객체를 잠시 다른 것으로 바꾸고, 함수나 `with` 블록이 끝나면 되돌린다.
+- pytest 는 기본으로 `print` 출력을 붙잡아 두고, `-s` 를 주면 그대로 보여 준다 — 이 예제의 모듈 최상위 `print` 다섯 묶음도 `pytest` 로 돌리면 보이지 않고 `pytest -s` 로 돌려야 보인다(pytest 9.2.0 으로 돌려 확인했다).

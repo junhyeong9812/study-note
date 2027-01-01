@@ -40,7 +40,7 @@ SOLID는 로버트 마틴(Robert C. Martin)이 정리한 객체지향 설계 5�
 
 "클래스가 변경된다"는 말은 추상적인 표현이 아니라 **누군가 그 파일을 열어서 고친다**는 뜻이다. SRP는 그 "열어서 고치는 일"이 얼마나 자주, 서로 무관한 이유로 벌어지는지를 본다.
 
-그리고 **액터(actor)** 라는 말이 계속 나온다. 액터는 코드 안에 없다. 코드 바깥에서 그 코드의 변경을 요구하는 사람이나 팀이다. 그래서 SRP는 코드만 읽어서는 판정할 수 없고, "이 메서드를 고쳐달라고 하는 사람이 누구인가"를 알아야 판정할 수 있다. 이 점이 응집도와 갈라지는 지점인데, 자세한 건 이 폴더의 1-question.md 1번 질문에서 다룬다.
+그리고 **액터(actor)** 라는 말이 계속 나온다. 액터는 코드 안에 없다. 코드 바깥에서 그 코드의 변경을 요구하는 사람이나 팀이다. 그래서 SRP는 코드만 읽어서는 판정할 수 없고, "이 메서드를 고쳐달라고 하는 사람이 누구인가"를 알아야 판정할 수 있다. 이 점이 응집도와 갈라지는 지점인데, 자세한 건 이 폴더의 1-question.md 3번 질문에서 다룬다.
 
 #### 정의
 
@@ -133,7 +133,7 @@ public class PaymentReportFormatter {
 }
 ```
 
-이렇게 하면 회계 리포트를 바꿔도 도메인 파일에서의 변경이 일어나지 않는다.
+이렇게 하면 회계 리포트를 바꿔도 도메인 파일은 바뀌지 않는다.
 
 #### 위반 신호
 
@@ -447,7 +447,7 @@ void process(Transaction tx) {
 
 이 코드는 `Transaction` 구현체가 3개든 30개든 그대로이다. 호출부는 새 타입에 대해 닫혀 있다.
 
-이제 `SettledTransaction`이 예외를 던지기 시작하면, 호출자는 저 한 줄을 더 이상 믿을 수 없다. 그래서 자기 방어를 하게 된다면,
+이제 `SettledTransaction`이 예외를 던지기 시작하면, 호출자는 저 한 줄을 더 이상 믿을 수 없다. 그래서 호출자는 이렇게 자기 방어를 하게 된다.
 
 ```java
 void process(Transaction tx) {
@@ -794,7 +794,7 @@ public class CardRepositoryAdapter implements CardRepository {
 
 #### 위반 신호
 
-- 도메인·애플리케이션 패키지에서 `javax.persistence`, `org.springframework.jdbc`, `feign` 같은 걸 import 한다.
+- 도메인·애플리케이션 패키지에서 `jakarta.persistence`(Spring Boot 2까지는 `javax.persistence`), `org.springframework.jdbc`, `feign` 같은 걸 import 한다.
 - 인터페이스가 인프라 패키지 안에 있다.
 - 인터페이스 메서드 시그니처에 엔티티, DTO 같은 인프라 타입이 등장한다.
 

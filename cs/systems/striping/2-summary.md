@@ -135,7 +135,7 @@ BookKeeper가 기술적으로 더 정교하지만 Kafka가 여전히 지배적�
 
 ### 관련 자료
 
-- 따라 친 원본 노트(직접 작성): `/home/jun/project/db-engine-lab/docs/study/Striping.md`
+- 따라 친 원본 노트(직접 작성): `db-engine-lab/docs/study/Striping.md`
 - 연결: [kafka-why-fast](../kafka-why-fast/) §5 · [straggler](../straggler/) (Qa가 곧 quorum 대응)
 
 ---
@@ -153,8 +153,8 @@ BookKeeper가 기술적으로 더 정교하지만 Kafka가 여전히 지배적�
 #### B. E / Qw / Qa 조합의 트레이드오프, 그리고 Qa < Qw일 때 fencing·recovery가 필요한 이유
 
 - Qw를 올리면 내구성과 쓰기 증폭(디스크 부하)이 같이 오르고, Qa를 내리면 지연 꼬리는 짧아지지만 "ack된 순간 실제로 Qa벌만 안전하다"는 뜻이 된다. E > Qw면 striping 효과가, E = Qw면 단순 복제에 가까워진다(원고 §2 Kafka 방식 그림이 사실상 E = Qw = 3인 경우).
-- Qa < Qw이면 writer가 죽은 시점에 "어떤 entry는 Qa벌, 어떤 entry는 Qw벌, 어떤 entry는 0~1벌"처럼 복제 상태가 들쭉날쭉하게 남는다. 그래서 ledger를 닫는 쪽(recovery)이 먼저 모든 Bookie에 **fencing**(이 ledger에 더 이상 쓰기를 받지 말라)을 걸어 옛 writer의 늦은 쓰기를 차단하고, Bookie들을 읽어 "Qa 정족수에 도달한 마지막 entry"까지를 확정 지점으로 닫는다. 단일 writer 규칙(§4)이 장애 시에도 유지되게 만드는 장치다.
-- 읽기 쪽에서는 **LAC(Last Add Confirmed)** — writer가 ack 받은 마지막 entry ID — 까지만 읽도록 해서, 아직 정족수에 못 미친 entry를 독자가 보지 못하게 한다. Qa가 Qw의 과반이어야 하는지 등 정족수 간 교집합 조건은 버전별 기본값이 달라 (확인 필요).
+- Qa < Qw이면 writer가 죽은 시점에 "어떤 entry는 Qa벌, 어떤 entry는 Qw벌, 어떤 entry는 0~1벌"처럼 복제 상태가 들쭉날쭉하게 남는다. 그래서 ledger를 닫는 쪽(recovery)이 먼저 모든 Bookie에 **fencing**(이 ledger에 더 이상 쓰기를 받지 말라)을 걸어 옛 writer의 늦은 쓰기를 차단하고, Bookie들이 본 가장 큰 LAC부터 앞으로 한 entry씩 읽어 가며 읽히는 entry를 그 write quorum 전체에 다시 복제하고, 더 읽히지 않는 자리에서 ledger를 닫는다(그래서 옛 writer가 ack를 받지 못한 entry도 어느 Bookie에 남아 있었다면 닫힌 ledger에 들어갈 수 있다). 단일 writer 규칙(§4)이 장애 시에도 유지되게 만드는 장치다.
+- 읽기 쪽에서는 **LAC(Last Add Confirmed)** — writer가 ack 받은 마지막 entry ID — 까지만 읽도록 해서, 아직 정족수에 못 미친 entry를 독자가 보지 못하게 한다. 프로토콜 문서가 요구하는 조건은 E ≥ Qw ≥ Qa뿐이라 Qa가 Qw의 과반일 필요는 없다 — 대신 fencing과 recovery가 write quorum마다 (Qw − Qa) + 1대의 응답을 기다려, 어떤 ack quorum과도 한 대는 겹치게 만든다.
 
 #### C. ensemble change — "그 자리만 교체"가 실제로 어떻게 기록되나
 
@@ -169,9 +169,9 @@ BookKeeper가 기술적으로 더 정교하지만 Kafka가 여전히 지배적�
 
 #### E. Kafka의 대응 — Tiered Storage(KIP-405), 그리고 무엇은 해결되지 않나
 
-- KIP-405 Tiered Storage는 오래된 세그먼트를 object storage로 내려보내 broker 로컬 디스크에는 최근 데이터만 남긴다. 원고 §6의 "확장 = 수 TB 물리 이동" 고통을 줄이는 쪽의 대응이다(옮길 로컬 데이터가 작아진다). 정식 도입 버전은 (확인 필요).
+- KIP-405 Tiered Storage는 오래된 세그먼트를 object storage로 내려보내 broker 로컬 디스크에는 최근 데이터만 남긴다. 원고 §6의 "확장 = 수 TB 물리 이동" 고통을 줄이는 쪽의 대응이다(옮길 로컬 데이터가 작아진다). Kafka 3.6에 early access(운영이 아닌 환경에서 시험하는 용도)로 들어왔고 3.9에서 production-ready가 됐다.
 - 그러나 "한 파티션의 쓰기 상한 = 리더 디스크 1대"라는 원고 §1의 제약은 그대로다 — 쓰기는 여전히 리더 한 대가 받는다. 즉 Tiered Storage는 저장·확장 문제의 답이지 striping의 대체물이 아니다.
-- 더 나아가 KRaft(ZooKeeper 제거)로 운영 복잡도를 줄이고, 최근에는 object storage에 직접 쓰는 "diskless" 계열 제안(KIP-1150 등, 확인 필요)도 논의된다 — 방향이 "리더 디스크를 없앤다"는 점에서 BookKeeper와 다른 길로 같은 제약을 푸는 시도다.
+- 더 나아가 KRaft(ZooKeeper 제거)로 운영 복잡도를 줄이고, object storage에 직접 쓰는 "diskless" 계열 제안(KIP-1150 Diskless Topics)도 채택(Accepted)됐다(구현의 세부는 따로 표결하는 하위 KIP-1163·1164에서 다룬다) — 방향이 "리더 디스크를 없앤다"는 점에서 BookKeeper와 다른 길로 같은 제약을 푸는 시도다.
 
 ### 출처
 
