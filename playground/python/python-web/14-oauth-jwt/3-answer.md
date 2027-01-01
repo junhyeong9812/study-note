@@ -7,7 +7,7 @@
 
 ### 1. 검증 결과는 원래 클레임 그대로, `user_data` 는 바뀌지 않는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (python-jose 3.5.0 · Python 3.12 에서 돌렸다)
 
 ```text
 검증 결과: user=user123, role=admin
@@ -22,21 +22,21 @@
 
 ### 2. 둘 다 예외 — 타입 검사에 닿기 전에 발급자 검사에서 걸릴 것으로 읽힌다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
-(가) · (나) 모두 `ValueError('유효하지 않은 토큰: …')` 를 던진다.
-`…` 자리는 발급자(`iss`)가 맞지 않는다는 python-jose 의 메시지일 것이다(정확한 문구는 확인 필요).
+**결과** (python-jose 3.5.0 에서 돌렸다)
+(가) · (나) 모두 `ValueError('유효하지 않은 토큰: Invalid issuer')` 를 던진다.
 
 **왜 그런가**
 `create_refresh_token` 은 `iss` 를 넣지 않는다.
 `verify_token` 은 `issuer='myapp.com'` 으로 디코딩하므로, `iss` 가 없는 토큰은 `jwt.decode` 단계에서 실패한다.
 `type` 검사는 디코딩이 통과한 뒤에야 하므로, (가) 에서 「잘못된 토큰 타입: refresh」 메시지는 나오지 않는다.
 (나) 처럼 `'refresh'` 를 넘겨도 같은 이유로 막힌다.
-근거: 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 6」. (python-jose 의 `iss` 누락 처리는 원본에 근거 없음 — 추론)
+리프레시 토큰에 `'iss': 'myapp.com'` 을 넣어 다시 돌리면 (가) 는 `유효하지 않은 토큰: 잘못된 토큰 타입: refresh` 로 막히고 (나) 는 payload 를 돌려준다.
+근거: 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 6」.
 
 ### 3. 「유효하지 않은 토큰: …」 쪽이 난다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
-`ValueError('유효하지 않은 토큰: …')` 가 나고, `…` 에는 만료를 알리는 python-jose 메시지가 들어간다(문구는 확인 필요).
+**결과** (python-jose 3.5.0 에서 돌렸다)
+`ValueError('유효하지 않은 토큰: Signature has expired.')` 가 난다 — 원본의 차례대로면 `토큰이 만료되었습니다.` 다.
 
 **왜 그런가**
 `expires_delta=timedelta(seconds=-1)` 이라 `exp` 가 이미 지났으므로 `jwt.decode` 는 `ExpiredSignatureError` 를 던진다.

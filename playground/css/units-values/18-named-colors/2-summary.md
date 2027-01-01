@@ -81,7 +81,7 @@ CSS 도 똑같은 구조다.
 
 - `class` 는 여러 요소가 같이 쓰는 규칙을 고른다.
 - `style` 속성(인라인 스타일)은 그 요소 하나에만 붙는다.
-- 인라인 스타일은 클래스 선택자 규칙보다 우선한다.
+- 인라인 스타일은 클래스 선택자 규칙보다 우선한다(스타일시트 쪽 선언에만 `!important` 가 붙으면 그쪽이 이긴다).
 - 그래서 `.swatch` 에 배경을 따로 적어도 인라인 `background` 가 이긴다.
 
 > **인라인 스타일** — HTML 요소의 `style` 속성에 직접 적은 CSS 선언.\
@@ -102,7 +102,7 @@ CSS 도 똑같은 구조다.
 결과:  papayawhip 칸만 어두운 글자 · 그림자 없음, 나머지는 흰 글자 · 그림자
 ```
 
-- 진한 배경(`tomato` · `slateblue` 등)에는 흰 글자가 잘 보인다.
+- 진한 배경(`slateblue` 등)에는 흰 글자가 잘 보인다. `tomato` · `coral` 같은 중간 밝기의 색은 흰 글자가 읽히기는 해도 대비가 넉넉하지 않다(「어디서 틀리나 2」의 수치).
 - `papayawhip` 은 매우 옅은 색이라 흰 글자를 얹으면 읽기 어렵다.
 - 그래서 그 칸에만 `dark` 클래스를 붙여 어두운 글자로 바꾼다.
 - 선택자가 더 구체적인 규칙이 같은 속성을 덮어쓴다.
@@ -134,7 +134,7 @@ CSS 도 똑같은 구조다.
 </div>
 ```
 
-> **보이는 것** — 같은 너비의 두 칸이 나란히 놓이고, 왼쪽은 빨강 계열 바탕에 흰 글자, 오른쪽은 매우 옅은 바탕에 어두운 글자다 (코드에서 읽은 것 — 렌더 실측 아님).
+> **보이는 것** — 같은 너비의 두 칸이 나란히 놓이고, 왼쪽은 빨강 계열 바탕에 흰 글자, 오른쪽은 매우 옅은 바탕에 어두운 글자다 (Chrome 159 · Firefox 162 에서 확인 — 너비 400px 인 상자에서 두 칸이 196px 씩이다).
 
 ## 문법 — 형태와 규칙
 
@@ -149,8 +149,8 @@ CSS 도 똑같은 구조다.
 .button { background: var(--color-accent); }
 ```
 
-- 문법은 `<color-name>` — 따옴표 없이 이름 키워드 하나를 쓴다.
-- CSS 에는 148개의 미리 정의된 이름이 있다(원본 설명).
+- 문법은 `<color-name>` — 따옴표 없이 이름 키워드 하나를 쓴다(원본의 표기다. CSS Color Level 4 는 이 자리를 `<named-color>` 라고 부른다).
+- CSS 에는 148개의 미리 정의된 이름이 있다(원본 설명 — CSS Color Level 4 의 이름 표를 세어도 148개이고, Chrome 159 · Firefox 162 가 148개를 모두 표의 값대로 받는다).
 - 예: `red` · `blue` · `tomato` · `cornflowerblue` · `mediumseagreen` · `slateblue` · `coral` · `papayawhip`.
 - 이름 하나는 고정된 색 하나다 — 이름으로 「조금 더 밝게」를 줄 수는 없다.
 - 목록에 없는 단어는 색 값이 아니다.
@@ -173,6 +173,8 @@ CSS 도 똑같은 구조다.
 `papayawhip` 처럼 매우 옅은 색에 흰 글자를 쓰면 글자가 배경에 묻힌다.
 예제는 그 칸에만 `.dark` 를 붙여 어두운 글자로 바꾸고 그림자를 없앤다.
 이름만 보고는 밝기를 짐작하기 어렵다 — 실제로 칠해 보고 글자 대비를 확인해야 한다.
+WCAG 의 식으로 흰 글자와의 대비를 계산하면 `papayawhip` 1.13, `coral` 2.50, `mediumseagreen` 2.67, `tomato` 2.95, `cornflowerblue` 2.97, `slateblue` 5.31 이다 — WCAG 가 보통 크기의 글자에 요구하는 4.5 를 넘는 것은 `slateblue` 뿐이다.
+예제의 어두운 글자색 `#1e293b` 로 계산하면 반대로 `slateblue`(2.76)만 4.5 에 못 미친다 — 예제의 다섯 칸이 흰 글자인 것은 대비의 기준을 맞춘 결과가 아니다.
 
 ### 3. 목록에 없는 이름을 지어낸다
 
@@ -183,6 +185,7 @@ CSS 도 똑같은 구조다.
 
 이름 하나는 고정된 색 하나다.
 「`coral` 보다 살짝 어둡게」가 필요하면 다른 이름을 찾거나 다른 색 표기로 바꿔야 한다.
+이름을 재료로 섞는 `color-mix(in srgb, coral, black 10%)` 도 그런 표기의 하나다(Chrome 159 · Firefox 162 에서 계산값이 `color(srgb 0.9 0.448235 0.282353)` — `coral` 의 세 값에 0.9 를 곱한 색이다).
 
 ### 5. `.dark` 를 `.swatch` 없이 쓴다
 
@@ -193,7 +196,7 @@ CSS 도 똑같은 구조다.
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| 미리 정의된 이름은 148개다 | 원본의 주장이다. 이름 목록은 CSS 명세가 정하지만, 개수는 세는 방식(같은 색의 다른 철자를 따로 세는지 등)에 따라 다르게 적히기도 한다 (확인 필요) |
+| 미리 정의된 이름은 148개다 | CSS 명세 — CSS Color Level 4 의 이름 표에 148개가 있다. 같은 색을 가리키는 이름 아홉 쌍(철자만 다른 `gray` · `grey` 꼴 일곱 쌍과 `aqua` · `cyan`, `fuchsia` · `magenta`)을 하나로 세면 서로 다른 색은 139개다 |
 | 이름 하나는 정해진 색 하나에 대응한다 | CSS 명세(색 관련 모듈)가 정한다 |
 | 인라인 스타일과 더 구체적인 선택자가 이긴다 | CSS 명세의 캐스케이드 규칙이 정한다 |
 | `papayawhip` 은 매우 옅게 보인다 | 색 값 자체는 명세가 정하지만, 눈에 보이는 밝기는 화면 · 색 설정에 따라 다를 수 있다 |
@@ -239,9 +242,11 @@ CSS 도 똑같은 구조다.
 
 ## 더 들어가면
 
-- 예제에 나온 이름의 16진수 값은 대략 이렇다: `tomato` = `#ff6347`, `cornflowerblue` = `#6495ed`, `mediumseagreen` = `#3cb371`, `slateblue` = `#6a5acd`, `coral` = `#ff7f50`, `papayawhip` = `#ffefd5` (확인 필요).
-- 이름 색상은 대소문자를 가리지 않는다 — `Tomato` 와 `tomato` 는 같은 색이다 (확인 필요).
-- 목록에 없는 이름을 쓰면 브라우저는 그 선언을 무효로 보고 버린다 — 앞서 적용된 값이 그대로 남는다 (확인 필요).
-- `gray` 와 `grey` 처럼 철자만 다른 같은 색이 여럿 있어서, 이름 수를 세는 방식에 따라 개수가 다르게 적힌다 (확인 필요).
-- `transparent` · `currentColor` 도 색 키워드지만, 보통 148개 이름 목록과는 따로 다룬다 (확인 필요).
-- `rebeccapurple` 은 나중에 목록에 추가된 이름이다 (확인 필요).
+- 예제에 나온 이름의 16진수 값은 이렇다: `tomato` = `#ff6347`, `cornflowerblue` = `#6495ed`, `mediumseagreen` = `#3cb371`, `slateblue` = `#6a5acd`, `coral` = `#ff7f50`, `papayawhip` = `#ffefd5` (CSS Color Level 4 의 이름 표 — Chrome 159 · Firefox 162 의 계산값도 같다).
+- 이름 색상은 대소문자를 가리지 않는다 — `Tomato` 와 `tomato` 는 같은 색이다 (CSS Color Level 4 가 이 키워드들이 ASCII 대소문자를 가리지 않는다고 적는다 — Chrome 159 · Firefox 162 에서 `Tomato` · `TOMATO` 의 계산값이 모두 `rgb(255, 99, 71)` 이다).
+- 목록에 없는 이름을 쓰면 브라우저는 그 선언을 무효로 보고 버린다 — 앞서 적용된 값이 그대로 남는다 (Chrome 159 · Firefox 162 에서 확인 — `background-color: gray; background-color: banana;` 의 계산값이 `gray` 의 `rgb(128, 128, 128)` 이다. 따옴표를 두른 `"tomato"` 도 색이 아니다).
+- `gray` 와 `grey` 처럼 철자만 다른 같은 색이 일곱 쌍(`gray` · `darkgray` · `dimgray` · `lightgray` · `slategray` · `darkslategray` · `lightslategray` 와 그 `grey` 꼴) 있고, `aqua` 와 `cyan`, `fuchsia` 와 `magenta` 도 같은 색이다. 그래서 이름은 148개, 서로 다른 색은 139개다(CSS Color Level 4 의 이름 표를 센 값).
+- `transparent` · `currentColor` 도 색 키워드지만 148개 이름 목록에는 들지 않는다 — CSS Color Level 4 의 문법이 `<named-color>` 와 나란히 `transparent` · `currentColor` 를 따로 적는다.
+- `rebeccapurple`(`#663399`)은 나중에 목록에 추가된 이름이다 — CSS Color Level 4 가 Level 3 에서 바뀐 것으로 「이름 색상 rebeccapurple 의 추가」를 든다.
+- CSS Color Level 4 는 이 이름들을 좋아서가 아니라 수십 년 널리 쓰여 왔기 때문에 표준에 둔다고 적는다. 이름끼리도 맞지 않아(`darkgray` `#a9a9a9` 가 `gray` `#808080` 보다 밝다) 쓰기를 권하지 않는다고 한다.
+- `flex: 1` 인 칸도 안의 낱말보다 좁아지지는 못한다. 견본판이 좁아지면 `mediumseagreen` 처럼 이름이 긴 칸이 더 넓게 남아 한 줄의 칸 너비가 달라진다(Chrome 159 · Firefox 162 — 정답 코드의 첫 줄이 너비 568px 일 때는 세 칸이 184px 씩, 298px 일 때는 69 · 126 · 143px 로 줄 밖으로 넘친다. 글꼴은 DejaVu Sans).

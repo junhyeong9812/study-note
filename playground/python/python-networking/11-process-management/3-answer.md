@@ -20,7 +20,7 @@
 셸이 문자열을 해석해 `echo "Hello"` 의 출력 `Hello` 를 `tr a-z A-Z` 에 흘린다.
 `tr` 은 소문자를 대문자로 바꾸므로 `HELLO` 가 되고, `.strip()` 이 끝의 줄바꿈을 걷어 낸다.
 파이프 같은 셸 문법은 셸이 있어야 해석된다 — 2-summary 「동작 방식 (2)」.
-`shell=True` 없는 문자열이 프로그램 이름 하나로 다뤄진다는 대목은 (원본에 근거 없음 — 추론).
+`shell=True` 를 빼고 돌리면 `FileNotFoundError: [Errno 2] No such file or directory: 'echo "Hello" | tr a-z A-Z'` 가 난다(리눅스 · Python 3.12.3) — 문자열 전체가 프로그램 이름 하나로 다뤄진 것이다.
 
 ### 2. `['hello', 'python', 'world']` — 단어로 쪼개진 뒤 정렬된다
 
@@ -35,7 +35,7 @@
 `tr ' ' '\n'` 이 공백을 줄바꿈으로 바꿔 `hello` · `world` · `python` 세 줄을 만든다.
 `sort` 가 줄을 정렬해 `hello` · `python` · `world` 순서가 된다.
 `communicate()[0]` 이 그 출력을 받고, `.strip().split(chr(10))` 이 줄마다 나눈 리스트를 만든다 — 2-summary 「동작 방식 (5)」.
-정렬 순서는 로케일에 따라 달라질 수 있지만, 이 경우는 소문자 영단어뿐이라 차이가 나지 않을 것으로 본다 (원본에 근거 없음 — 추론).
+정렬 순서는 로케일에 따라 달라질 수 있다(GNU `sort(1)`). 이 세 단어는 `LC_ALL=C` 와 `LC_ALL=ko_KR.utf8` 에서 순서가 같았다 — 다른 로케일은 재 보지 않았다.
 
 ### 3. `terminate()` 는 불리지 않고, 종료 코드는 0
 

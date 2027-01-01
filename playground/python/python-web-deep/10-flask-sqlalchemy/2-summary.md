@@ -65,7 +65,7 @@ class User(db.Model):                          테이블 users
 - `db.Model` 은 선언형 베이스다 — 상속한 클래스를 테이블에 대응시킨다.
 - `__tablename__` 으로 테이블 이름을 직접 정한다.
 - `primary_key=True` 는 그 컬럼을 기본 키로 삼는다.
-- `nullable=False` 는 NOT NULL 제약이고, `unique=True` 는 UNIQUE 인덱스다.
+- `nullable=False` 는 NOT NULL 제약이고, `unique=True` 는 UNIQUE 제약이다 — SQLAlchemy 는 `CREATE TABLE` 에 `UNIQUE (username)` 을 적어 보낸다(원본 주석은 「UNIQUE 인덱스」라 적는데, 인덱스는 그 제약을 지키려고 데이터베이스가 만드는 것이다).
 - `default` 는 행을 만들 때 넣을 값이고, `onupdate` 는 행을 고칠 때마다 다시 넣을 값이다.
 - `default=datetime.utcnow` 에는 괄호가 없다 — 함수 자체를 넘겨 두면 행을 넣을 때마다 그 함수를 불러 그때의 시각을 쓴다.
 
@@ -98,7 +98,7 @@ class User(db.Model):                          테이블 users
 - `backref='customer'` 는 반대쪽에도 속성을 만든다 — `order.customer` 로 사용자를 꺼낸다.
 - `lazy='dynamic'` 이면 `user.orders` 가 리스트가 아니라 **쿼리 객체**다 — `user.orders.filter(...)` 처럼 조건을 더 붙인 뒤 실행할 수 있다.
 - `uselist=False` 는 「결과가 하나뿐」이라는 뜻이다 — `user.profile` 이 리스트가 아닌 객체 하나가 되어 1:1 이 된다.
-- `'Order'` · `'Profile'` 처럼 대상을 문자열로 적으면 그 이름은 나중에 찾는다 — 아래쪽에 정의할 클래스도 가리킬 수 있지만, 끝까지 정의되지 않으면 관계를 설정하는 단계에서 오류가 난다(정확한 시점과 메시지는 확인 필요).
+- `'Order'` · `'Profile'` 처럼 대상을 문자열로 적으면 그 이름은 나중에 찾는다 — 아래쪽에 정의할 클래스도 가리킬 수 있다. 끝까지 정의되지 않으면 클래스를 읽을 때가 아니라 모델을 처음 쓸 때(객체를 만들거나 쿼리를 부를 때) `InvalidRequestError` 가 난다.
 
 > **외래 키** — 다른 테이블의 기본 키 값을 담아 그 행을 가리키는 컬럼이다.\
 > 예: `orders.user_id = 1` 은 `users.id = 1` 인 행을 가리킨다.
@@ -134,7 +134,7 @@ class User(db.Model):                          테이블 users
 ```
 
 - 자기참조는 외래 키가 자기 테이블을 가리킨다.
-- 두 끝이 같은 테이블이라 어느 쪽이 부모인지 저절로 정해지지 않는다.
+- 두 끝이 같은 테이블이라 외래 키만 보아서는 어느 쪽이 부모인지 알 수 없다 — SQLAlchemy 는 따로 적지 않으면 「하나 → 여럿」(`children` 방향)으로 본다.
 - `remote_side=[id]` 는 「`parent` 쪽에서 상대(부모)의 `id` 를 본다」고 못박아 방향을 정한다.
 
 ### (4) 세션과 쿼리 — CRUD
@@ -191,7 +191,8 @@ class User(db.Model):                          테이블 users
         │
  flask db upgrade                 → DB 에 적용
  flask db downgrade               → 한 단계 되돌림(롤백)
- flask db history                 → 적용 이력 보기
+ flask db history                 → 마이그레이션 파일의 목록 보기(아직 적용하지 않은 것도 나온다)
+ flask db current                 → 지금 DB 에 적용된 자리 보기
 ```
 
 - Flask-Migrate 는 Alembic 을 Flask 명령으로 감싼 것이다.
@@ -248,7 +249,7 @@ recent = Author.query.filter_by(name='kim').first().books.filter(Book.id > 10).a
 |---|---|
 | `primary_key=True` | 기본 키 |
 | `nullable=False` | NOT NULL 제약 |
-| `unique=True` | UNIQUE 인덱스 |
+| `unique=True` | UNIQUE 제약 |
 | `default=값 또는 함수` | 행을 만들 때 넣을 값 |
 | `onupdate=값 또는 함수` | 행을 고칠 때마다 넣을 값 |
 | `db.ForeignKey('t.c')` | 외래 키(`t` 테이블의 `c` 를 가리킴) |
@@ -281,24 +282,28 @@ recent = Author.query.filter_by(name='kim').first().books.filter(Book.id > 10).a
 함수 자체(`datetime.utcnow`)를 넘겨야 행마다 새로 불린다.
 
 ### 3. `lazy='dynamic'` 관계를 리스트처럼 다룬다
-`user.orders` 는 쿼리 객체라서 결과를 얻으려면 `.all()` 같은 실행 메서드를 불러야 한다.
+`user.orders` 는 쿼리 객체라서 결과를 얻으려면 `.all()` 같은 실행 메서드를 부르거나 `for` 로 돌아야 한다 — `len(user.orders)` 는 `TypeError` 다(개수는 `.count()`).
 대신 `.filter(...)` · `.order_by(...)` 를 더 붙일 수 있다는 것이 장점이다.
 
 ### 4. 문자열로 가리킨 대상이 정의되어 있지 않다
 원본 발췌의 `Profile` · `Tag` 클래스와 `product_tags` 테이블은 발췌 어디에도 정의되어 있지 않다.
-그대로 앱에 넣으면 관계를 설정하는 단계에서 이름을 찾지 못해 실패한다(정확한 시점과 메시지는 확인 필요).
+그대로 앱에 넣으면 클래스 정의와 `db.create_all()` 까지는 지나가고, 모델을 처음 쓰는 자리(`User(...)` 나 `User.query`)에서 `InvalidRequestError` 로 멈춘다 — 문구는 `expression 'Profile' failed to locate a name ('Profile')` 이다.
+한 모델의 관계가 이렇게 깨지면 멀쩡한 `Category` 같은 다른 모델도 같은 예외로 쓸 수 없다(`One or more mappers failed to initialize`).
 쓰려면 그 클래스와 중간 테이블을 함께 정의해야 한다.
 
 ### 5. `add` 만 하고 `commit` 을 빼먹는다
 세션에 적힌 변경은 `commit()` 해야 확정된다.
 
 ### 6. 자기참조에서 `remote_side` 를 빼먹는다
-두 끝이 같은 테이블이라 부모 방향이 정해지지 않는다.
+두 끝이 같은 테이블이라 SQLAlchemy 는 따로 적지 않은 관계를 「하나 → 여럿」으로 본다.
+원본의 `backref` 에서 `remote_side=[id]` 를 빼면 `children` 과 `parent` 가 둘 다 「하나 → 여럿」이 되어, 모델을 처음 쓸 때 `ArgumentError`(`both of the same direction`)로 멈춘다.
+`parent` 관계만 따로 두고 `remote_side` 를 빼면 오류 없이 `parent` 가 리스트가 된다 — 부모가 아니라 자식들이 나온다.
 
 ### 7. 트랜잭션 격리 수준을 「기본 READ COMMITTED」로 단정한다
 원본 주석의 주장: 「트랜잭션 격리: 기본 READ COMMITTED」.
-왜 의심스러운가: 격리 수준의 기본값은 SQLAlchemy 가 아니라 데이터베이스 제품과 그 설정이 정한다.
-제품마다 기본값이 다를 수 있다(제품별 값은 확인 필요).
+왜 틀렸나: 격리 수준의 기본값은 SQLAlchemy 가 아니라 데이터베이스 제품과 그 설정이 정한다.
+제품마다 기본값이 다르다 — PostgreSQL 은 READ COMMITTED 이고, MySQL(InnoDB)은 REPEATABLE READ 이고, SQLite 는 SERIALIZABLE 이다.
+SQLAlchemy 는 엔진이나 연결에 격리 수준을 정해 줄 수 있을 뿐, 따로 적지 않으면 데이터베이스의 기본값을 그대로 쓴다.
 
 ### 8. 시뮬레이션이 돌려준 사전을 고치면 저장소도 바뀐다
 `InMemoryDB.create` · `update` 는 리스트 안의 사전을 그대로 돌려준다.
@@ -314,11 +319,11 @@ recent = Author.query.filter_by(name='kim').first().books.filter(Book.id > 10).a
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `db.Model` · `Model.query` · `first_or_404` | Flask-SQLAlchemy 확장(파이썬 언어가 아님) |
-| `relationship` · `secondary` · `remote_side` · `lazy='dynamic'` | SQLAlchemy 라이브러리 — 권장 API 는 버전마다 바뀔 수 있다(확인 필요) |
-| 「트랜잭션 격리 기본 READ COMMITTED」(원본 주석) | 데이터베이스 제품 · 설정 — 원본의 단정은 의심스럽다 |
-| `unique=True` → UNIQUE 인덱스 | 실제로 만드는 것은 데이터베이스다 — 제약 · 인덱스의 정확한 형태는 제품마다 다를 수 있다(확인 필요) |
-| `flask db migrate` 가 변경을 알아챈다 | Alembic 의 자동 비교 기능 — 모든 변경을 잡는다는 보장이 없어 리뷰가 필요하다 |
-| 데모 출력의 사전 키 순서(`id` 가 먼저) | 파이썬 언어 명세의 「사전은 삽입 순서를 지킨다」(도입 버전은 확인 필요) |
+| `relationship` · `secondary` · `remote_side` · `lazy='dynamic'` | SQLAlchemy 라이브러리 — 권장 API 는 버전마다 바뀐다. 2.0 부터 `Query` 와 `lazy='dynamic'` 은 「옛 방식(legacy)」으로 분류된다(「더 들어가면」) |
+| 「트랜잭션 격리 기본 READ COMMITTED」(원본 주석) | 데이터베이스 제품 · 설정 — 모든 제품에 맞는 말이 아니다(PostgreSQL 은 READ COMMITTED 가 맞지만 MySQL 은 REPEATABLE READ · SQLite 는 SERIALIZABLE) |
+| `unique=True` → UNIQUE 제약 | SQLAlchemy 가 `CREATE TABLE` 에 UNIQUE 제약을 적는다. 그 제약을 지키는 유일 인덱스는 데이터베이스가 만든다 — PostgreSQL 과 SQLite 의 문서가 그렇게 적는다. `index=True` 를 함께 주면 제약 대신 `CREATE UNIQUE INDEX` 가 나간다 |
+| `flask db migrate` 가 변경을 알아챈다 | Alembic 의 자동 비교 기능 — 테이블 이름 · 컬럼 이름을 바꾼 것과 이름 없는 제약은 알아채지 못한다고 문서가 적는다. 컬럼 이름을 바꾸면 「새 컬럼 추가 + 옛 컬럼 삭제」로 나와, 그대로 적용하면 그 컬럼의 값이 사라진다 |
+| 데모 출력의 사전 키 순서(`id` 가 먼저) | 파이썬 언어 명세의 「사전은 삽입 순서를 지킨다」 — 3.7 부터 언어가 보장한다(3.6 에서는 CPython 의 구현 세부였다) |
 | `{'id': ..., **data}` 의 펼치기 | 파이썬 언어 문법 |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -368,9 +373,10 @@ recent = Author.query.filter_by(name='kim').first().books.filter(Book.id > 10).a
 
 ## 더 들어가면
 
-- 원본의 `order_items` 에는 `quantity` 컬럼이 있지만, `secondary` 관계는 두 외래 키만 채운다 — 수량을 다루려면 중간 테이블을 모델 클래스로 만드는 「연관 객체」 방식이 필요하다(확인 필요).
-- `Model.query.get(pk)` 는 SQLAlchemy 2.0 계열에서 낡은 방식으로 분류되고 `db.session.get(Model, pk)` 가 권장된다고 알려져 있다(확인 필요).
-- `lazy='dynamic'` 도 SQLAlchemy 2.0 계열에서는 `lazy='write_only'` 등으로 대체가 권장된다(확인 필요).
-- `datetime.utcnow` 는 최근 파이썬 버전에서 폐기 예정 경고가 붙었고, `datetime.now(timezone.utc)` 가 권장된다(확인 필요).
-- `Query.update()` · `delete()` 의 일괄 처리는 세션이 이미 들고 있는 객체와 어긋날 수 있어 `synchronize_session` 옵션이 있다(확인 필요).
-- `User.is_active == True` 가 참 · 거짓이 아니라 SQL 조건 객체가 되는 것은 SQLAlchemy 가 컬럼 속성의 비교 연산자를 다시 정의했기 때문이다(확인 필요).
+- 원본의 `order_items` 에는 `quantity` 컬럼이 있지만, `secondary` 관계는 두 외래 키만 채운다 — `order.products = [p1, p2]` 로 넣으면 `quantity` 는 두 행 모두 컬럼 기본값 1 이다. 수량을 다루려면 `secondary` 를 쓰지 않고 중간 테이블을 모델 클래스로 만드는 「연관 객체(association object)」 방식을 쓴다.
+- `Model.query.get(pk)` 는 SQLAlchemy 2.0 부터 옛 방식이다 — 돌아가기는 하지만 `Session.get()` 으로 옮기라는 `LegacyAPIWarning` 을 낸다. 지금 방식은 `db.session.get(Model, pk)` 다. Flask-SQLAlchemy 문서도 `Model.query` 전체를 옛 방식으로 분류하고 `db.session.execute(db.select(...))` 를 권한다.
+- `lazy='dynamic'` 도 SQLAlchemy 2.0 부터 옛 방식이다 — 문서는 `lazy='write_only'` 를 그 뒤를 잇는 방식으로 적는다. `write_only` 관계는 쿼리 객체 대신 `select()` 문을 만들어 주는 컬렉션을 돌려준다.
+- `datetime.utcnow` 는 파이썬 3.12 부터 폐기 예정이다 — 부르면 `DeprecationWarning` 이 나오고, 문서는 `datetime.now(UTC)` 를 쓰라고 적는다. 모델의 기본값이라면 `default=lambda: datetime.now(timezone.utc)` 처럼 함수로 감싸 넘긴다.
+- `Query.update()` · `delete()` 의 일괄 처리는 세션이 이미 들고 있는 객체와 어긋날 수 있어 `synchronize_session` 옵션이 있다. 기본값 `'auto'` 는 세션의 객체도 맞춰 고치고, `synchronize_session=False` 를 주면 DB 의 행만 바뀌고 이미 불러온 객체에는 `commit()` 등으로 만료되어 다시 읽을 때까지 옛 값이 남는다. 일괄 수정에도 `onupdate` 는 듣는다 — 원본의 일괄 업데이트는 `SET is_active=?, updated_at=?` 로 나간다.
+- `User.is_active == True` 가 참 · 거짓이 아니라 SQL 조건 객체(`BinaryExpression` — 글자로 바꾸면 `users.is_active = true`)가 되는 것은 SQLAlchemy 가 컬럼 속성의 비교 연산자를 다시 정의했기 때문이다.
+- `default=True` 같은 컬럼 기본값은 객체를 만들 때가 아니라 INSERT 가 나갈 때 들어간다 — `User(...)` 를 만든 직후의 `is_active` 는 `None` 이고 `commit()` 뒤에 `True` 가 된다.

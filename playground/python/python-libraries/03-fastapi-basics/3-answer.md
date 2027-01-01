@@ -28,7 +28,7 @@ uvicorn main:app --reload --port 8000
 
 ### 2. 걸러진 세 개 — `total` 은 3
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (FastAPI 0.168.4 로 이 핸들러를 띄워 확인했다 — 실제 응답은 공백 없이 한 줄로 온다)
 
 ```text
 {"items": [{"id": 1, "name": "Item 1"}, {"id": 10, "name": "Item 10"}, {"id": 11, "name": "Item 11"}], "total": 3}
@@ -45,10 +45,10 @@ uvicorn main:app --reload --port 8000
 
 ### 3. 빠진 선택 칸은 기본값으로, `price=0` 은 검사에서 막힌다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (FastAPI 0.168.4 · Pydantic 2.14.4 로 돌려 확인했다)
 
 - 첫 본문: `item.description` 은 `None`, `item.tags` 는 빈 리스트 `[]` 다.
-- 둘째 본문: `price` 가 `gt=0`(0 보다 큼)을 어기므로 검사에서 거부되고, `create_item` 은 불리지 않는다.
+- 둘째 본문: `price` 가 `gt=0`(0 보다 큼)을 어기므로 검사에서 거부되고(422 · `"Input should be greater than 0"`), `create_item` 은 불리지 않는다.
 
 **왜 그런가**
 `Field(None)` 은 선택이라 빠지면 `None` 이 들어가고, `Field(default_factory=list)` 는 빠지면 새 빈 리스트를 넣는다.
@@ -414,8 +414,8 @@ uvicorn main:app --reload --port 8000
 - 값이 어디서 오는지는 인자 모양이 정한다 — `{item_id}` 는 Path, `skip` · `limit` · `q` 는 Query, `item: ItemCreate` 는 본문.
 - 필수와 선택은 `...` 과 기본값으로 가른다 — `Path(...)` · `Field(...)` 는 필수, `Field(None)` · `Query(default=None)` 은 선택.
 - `response_model` 은 응답을 걸러 직렬화하고, `status_code` 는 생성 201 · 삭제 204 로 뜻을 맞춘다.
-- `class Config` 를 v2 방식이라 적은 원본 주석은 의심스럽다 — 2-summary 「어디서 틀리나 7」 참고.
-- `import json` 과 `dataclass` · `field` 는 import 만 되고 쓰이지 않는다 (원본에 근거 없음 — 추론).
+- `class Config` 는 v2 에서 물러난 꼴이다(동작은 하지만 경고가 나온다) — 2-summary 「어디서 틀리나 7」 참고.
+- `import json` 과 `dataclass` · `field` 는 import 만 되고 쓰이지 않는다(정답 코드에서 세 이름이 import 줄 말고는 나오지 않는다).
 
 ## 실행 검증
 

@@ -1,7 +1,7 @@
 # cse/13-networks — Ch.13 — 네트워크 (Networks) — 정리 (힌트)
 
 > 출처 — study-site 항목 `cse/cse-networks`(항목 데이터 `data/cse/systems.json`) · 장 원본 `cse-fundamentals/13-networks/README.md`\
-> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다).
+> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다). 그 뒤 2026-12-24 에 사실이 틀리거나 가리킴이 어긋난 줄만 고쳤다 — 고친 줄은 `docs/plans/2026-12-23/note-verification-fable/playground-cse.md` 에 있다.
 
 ---
 
@@ -51,7 +51,8 @@
 │ OSPF         │ "오에스피에프"            │ Open Shortest Path First          │
 │ SYN/ACK/FIN  │ "신/액/핀"               │ TCP 제어 플래그                    │
 │ CDN          │ "씨디엔"                 │ Content Delivery Network          │
-│ QUIC         │ "퀵"                    │ Quick UDP Internet Connections    │
+│ QUIC         │ "퀵"                    │ UDP 위의 전송 프로토콜. 표준(RFC   │
+│              │                         │ 9000)은 줄임말이 아닌 이름이라 적는다│
 └──────────────┴──────────────────────────┴──────────────────────────────────┘
 ```
 
@@ -143,7 +144,8 @@ MAC 주소: 48비트 하드웨어 주소 (예: AA:BB:CC:DD:EE:FF)
   
   IP 주소와의 차이:
     MAC: 물리적, 변경 불가(원칙), 같은 네트워크 내에서만 의미
-    IP: 논리적, 변경 가능, 전 세계적으로 유일한 주소
+    IP: 논리적, 변경 가능, 공인 IP는 전 세계적으로 유일한 주소
+        (사설 IP는 그 네트워크 안에서만 유일하다 — §3.2 NAT)
 
 이더넷 (IEEE 802.3):
   유선 LAN의 사실상 표준.
@@ -286,15 +288,15 @@ ARP (Address Resolution Protocol):
   → 더 심한 혼잡 → 붕괴! (Congestion Collapse)
 
   단계:
-  (1) Slow Start: cwnd = 1에서 시작, ACK마다 2배 (지수 증가)
+  (1) Slow Start: cwnd = 1에서 시작, ACK 하나마다 +1 → RTT마다 2배 (지수 증가)
       왜 1에서 시작: 네트워크 상태를 모르므로 조심스럽게 시작.
       왜 지수 증가: 빠르게 적절한 속도를 찾기 위해.
 
-  (2) Congestion Avoidance: ssthresh 도달 후 선형 증가 (+1씩)
+  (2) Congestion Avoidance: ssthresh 도달 후 선형 증가 (RTT마다 +1씩)
       왜 선형: 혼잡에 가까우므로 조심스럽게 증가.
 
   (3) 손실 감지 시:
-      타임아웃 → cwnd = 1, ssthresh = cwnd/2 (처음부터 다시)
+      타임아웃 → ssthresh = cwnd/2, 그다음 cwnd = 1 (처음부터 다시)
       3중복 ACK → cwnd = cwnd/2 (Fast Recovery, 절반으로 줄이고 계속)
 
   시각화 (cwnd 변화):
