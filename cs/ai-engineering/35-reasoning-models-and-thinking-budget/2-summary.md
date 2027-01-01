@@ -66,7 +66,7 @@ enable_thinking false 의 프롬프트 끝: 'd|>\n<|im_start|>assistant\n<think>
 ```
 
 - 모델이 낸 것은 `<think>`로 시작하는 글 한 줄기다. 나눠 담는 것은 서버다. 파서가 꺼져 있거나 모델과 맞지 않으면 생각이 답에 섞여 나온다(장애 6).
-- `573 + 182 = 755`이고 출력은 760토큰이다. 남는 5토큰은 어느 칸에도 보이지 않는 표시 토큰과 줄바꿈이다. 보이는 두 칸을 더해도 청구되는 수와 같지 않다.
+- `573 + 182 = 755`이고 출력은 760토큰이다. 남는 5토큰은 어느 칸에도 보이지 않는 표시 토큰과 줄바꿈, 그리고 끝 토큰이다. 보이는 두 칸을 더해도 청구되는 수와 같지 않다.
 - 이 모델에서 "생각 끄기"는 템플릿이 **빈 생각 구획을 미리 써 넣는** 것이다([28편](../28-local-model-serving-operations/2-summary.md) 7절의 채팅 템플릿). 끄는 스위치가 모델이 아니라 프롬프트에 있다.
 
 ### 2. 한 주머니에서 나간다 — 출력 상한 · 문맥 창 · 요금
@@ -89,12 +89,12 @@ enable_thinking false 의 프롬프트 끝: 'd|>\n<|im_start|>assistant\n<think>
 |---|---|---|
 | Anthropic Messages | `usage.output_tokens_details.thinking_tokens` | 예(`output_tokens` 안) |
 | OpenAI Responses | `usage.output_tokens_details.reasoning_tokens` | 예(`output_tokens` 안) |
-| Gemini Interactions | `total_thought_tokens` | 문서는 요금을 "출력 토큰 + 생각 토큰의 합"이라 적는다 |
+| Gemini Interactions | `total_thought_tokens` | 아니오 — 문서의 응답 예에서 전체 530 = 입력 62 + 출력 171 + 생각 297이다. 요금은 출력과 생각의 합으로 매긴다 |
 | OpenTelemetry GenAI(Development) | 지표 `gen_ai.client.inference.usage.reasoning.output_tokens` | 예("a subset of" 출력 토큰) |
 | llama.cpp 서버(실험) | 없음 — `completion_tokens` 하나 | 나누려면 `reasoning_content`를 직접 센다 |
 
 - Anthropic 문서의 셈 예: 프롬프트 2,000토큰 · 생각 3,000토큰 · 답 500토큰, 입력 100만 토큰당 4달러 · 출력 20달러라면 프롬프트 0.008달러 · 생각 0.06달러 · 답 0.01달러다. 생각이 청구서에서 가장 크다. 다음 차례에는 그 3,000토큰이 입력으로 다시 온다("Thinking pricing"의 Worked example).
-- 스트림에서는 Anthropic의 `output_tokens_details`가 마지막 `message_delta` 이벤트에만 온다. 도중에 끊긴 스트림에서는 생각 토큰 수를 알 수 없다.
+- 스트림에서는 Anthropic의 `output_tokens_details`가 마지막 `message_delta` 이벤트에만 온다. 도중에 끊긴 스트림에서는 이 칸을 받지 못한다.
 
 ### 실험: 출력 상한만 바꾼 같은 질문
 
@@ -122,10 +122,11 @@ usage 의 칸: ['completion_tokens', 'prompt_tokens', 'prompt_tokens_details', '
  적응형         thinking = adaptive             생각할지 말지도 모델이 요청마다 정한다
  끄기           disabled · none · 템플릿 옵션     받지 않는 모델이 있다
  ────────────────────────────────────────────────────────────────────────────
- 딱딱한 한도는 어느 경우에도 출력 상한(max_tokens) 하나다
+ 호스팅 API에서 딱딱한 한도는 출력 상한(max_tokens) 하나다
+ 직접 띄운 서버는 생각만 따로 끊을 수도 있다
 ```
 
-- **고정 예산.** Anthropic의 옛 방식(`thinking.type: "enabled"` + `budget_tokens`)은 최소 1,024토큰이고 `max_tokens`보다 작아야 한다. 예산은 "a target and not a cap"이다. 모델은 예산에 한참 못 미쳐 멈출 수 있고, 딱딱한 한도는 `max_tokens`뿐이다. 이 방식은 폐기 예정이고 Claude 4.7 이후 모델은 400으로 거절한다("Extended thinking" · 그 참조 문서).
+- **고정 예산.** Anthropic의 옛 방식(`thinking.type: "enabled"` + `budget_tokens`)은 최소 1,024토큰이고 `max_tokens`보다 작아야 한다. 예산은 "a target and not a cap"이다. 강제되지 않으므로 예산에 한참 못 미쳐 멈출 수도, 예산을 넘을 수도 있고, 딱딱한 한도는 `max_tokens`뿐이다. 이 방식은 폐기 예정이고 Claude 4.7 이후 모델은 400으로 거절한다("Extended thinking" · 그 참조 문서).
 - **서버가 끊는 예산.** 직접 띄운 서버는 토큰을 세다가 생각을 강제로 닫을 수 있다. vLLM의 `thinking_token_budget`은 수가 차면 생각을 닫는 문자열을 모델에게 쓰게 하고, llama.cpp 서버에는 `--reasoning-budget N`과 닫기 직전에 끼워 넣는 `--reasoning-budget-message`가 있다.
 - **노력 수준.** 지금의 호스팅 API는 토큰 수 대신 단계를 받는다.
   - Anthropic `output_config.effort`: `low` · `medium` · `high` · `xhigh` · `max`. "a behavioral signal, not a strict token budget"이고 생각만이 아니라 글과 도구 호출까지 응답 전체의 토큰에 걸린다("Effort").
@@ -133,11 +134,11 @@ usage 의 칸: ['completion_tokens', 'prompt_tokens', 'prompt_tokens_details', '
   - Gemini `thinking_level`: 모델마다 지원하는 단계와 기본값의 표가 따로 있다.
 - **적응형.** Anthropic의 `thinking: {"type": "adaptive"}`에서는 모델이 요청마다 생각할지를 정한다. 문서의 한 시험에서 수도를 묻는 질문은 생각 0–6토큰, 두 안을 견주는 가격 문제는 90–163토큰이었다. 어느 노력 수준도 생각 블록을 보장하지 않는다. 그래서 코드는 생각 블록이 있는 응답과 없는 응답을 둘 다 받아야 한다("Adaptive thinking").
 - **끄기는 모델마다 다르다.** Anthropic의 모델별 표에서 Opus 5.6 · Sonnet 5.6 · Fable 5.2 등은 `"disabled"`에 400을 돌려주고, Opus 4.5 · Haiku 4.5는 `"adaptive"`에 400을 돌려준다. OpenAI도 `none`을 400으로 거절하는 모델을 문서에 적는다. vLLM 문서는 Qwen3은 생각이 기본으로 켜져 있고 Granite 3.2는 기본으로 꺼져 있다고 적는다. Ollama는 `think: false`를 받았는데 끌 수 없는 모델이면 가장 낮은 단계를 쓴다.
-- **함께 바뀌는 칸.** 생각이 켜지면 다른 요청 칸의 규칙이 달라진다(Anthropic "Thinking configuration" 기준).
-  - 샘플링 파라미터: API 판 `2026-10-21`에서는 `temperature` · `top_p` · `top_k`를 받지 않는다([07편](../07-decoding-and-nondeterminism/2-summary.md) 장애 4와 같은 갈래).
-  - 강제 도구 호출(`tool_choice`가 `any` · 특정 도구): 응답이 호출로 시작하고 생각 블록이 없다.
+- **함께 보는 칸.** 생각하는 모델에서는 다른 요청 칸의 규칙도 확인한다(Anthropic "Thinking configuration" · "Thinking with tool use" · "Thinking context and caching" 기준).
+  - 샘플링 파라미터: API 판 `2026-10-21`에서는 생각을 켰는지와 상관없이 어느 모델도 `temperature` · `top_p` · `top_k`를 받지 않는다(400. [07편](../07-decoding-and-nondeterminism/2-summary.md) 3절 · 장애 4). 앞 판 `2023-06-01`에서는 Opus 4.6 등 네 모델이 생각을 켰을 때만 범위가 좁아진다(`temperature`는 1만).
+  - 강제 도구 호출(`tool_choice`가 `any` · 특정 도구): 적응형에서는 응답이 호출로 시작하고 생각 블록이 없다. 강제 호출을 아예 거절하는 모델도 있고, 옛 고정 예산 방식에서는 400이다.
   - `stop_sequences`: 생각 밖에서만 맞춘다. 생각 안에 그 글자가 나와도 응답이 끝나지 않는다.
-  - 프롬프트 캐시: 생각의 종류 · 예산 · 최상위 노력 수준을 요청 사이에 바꾸면 캐시된 메시지가 빗나간다. 문서는 셋 가운데 어느 것을 바꿔도 캐시 전체가 무효가 된다고 보고 계획하라고 적는다([12편](../12-prompt-and-semantic-caching/2-summary.md) 2절의 접두 일치).
+  - 프롬프트 캐시: 생각의 종류나 예산을 요청 사이에 바꾸면 캐시된 메시지가 빗나가고, 최상위 노력 수준을 바꾸면 빗나갈 수 있다. 문서는 셋 가운데 어느 것을 바꿔도 캐시 전체가 무효가 된다고 보고 계획하라고 적는다([12편](../12-prompt-and-semantic-caching/2-summary.md) 2절의 접두 일치).
 
 ### 실험: 손잡이 다섯과 시간
 
@@ -171,7 +172,7 @@ enable_thinking false          209     0  208   0.14–0.16     0.14–0.16    5
 ```
 
 - [10편](../10-inference-latency-metrics/2-summary.md)의 TTFT는 "첫 출력 토큰까지"다. 생각 토큰도 출력 토큰이므로 서버 지표의 TTFT는 짧게 나오고, 화면의 첫 글자는 생각이 끝난 뒤에 나온다. 두 시각을 따로 남긴다(적용 2).
-- 생각의 길이만큼 **전체 시간**이 는다. 실험 B에서 같은 답 182토큰을 받는 데 생각을 켜면 23.9초, 끄면(답은 208토큰) 5.8초다.
+- 생각의 길이만큼 **전체 시간**이 는다. 실험 B에서 생각을 켜면 답 182토큰까지 다 받는 데 약 23.9초, 끄면 답 208토큰을 받는 데 약 5.8초다.
 - 생각을 숨긴 스트림은 조용하다. Anthropic 문서는 생각하는 동안 API가 글이 없는 이벤트(빈 `thinking_delta` 등)로 스트림을 열어 둔다고 적고, 글을 기다리다 타임아웃 나는 클라이언트 · 프록시는 **모든 이벤트에서 타이머를 되돌리거나** 타임아웃을 늘리라고 적는다. 같은 문서는 LiteLLM 게이트웨이의 OpenAI 형식 경로가 빈 이벤트를 버려 긴 생각에서 타임아웃이 날 수 있다고 이름을 들어 적는다("Thinking blocks").
 - 요약도 실시간이 아닐 수 있다. 같은 문서에 따르면 Opus 5.6 · Sonnet 5.6에서는 블록마다 요약이 그 블록의 추론이 끝난 뒤에 온다. 글 없는 멈춤 뒤에 요약이 한꺼번에 온다.
 - 긴 생각은 연결의 한도에 닿는다. Anthropic 문서는 생각이 약 32,000토큰을 넘는 요청은 타임아웃과 연결 한도에 걸릴 수 있으니 배치 처리를 쓰라고 적는다. Python · TypeScript 등의 SDK는 스트림 없이 `max_tokens`가 21,333을 넘는 요청을 보내기 전에 거절한다("Thinking configuration"의 Long requests).
@@ -212,11 +213,11 @@ enable_thinking false          209     0  208   0.14–0.16     0.14–0.16    5
 
 ### 6. 이어 쓰기 — 다음 요청에서 생각은 어디로 가나
 
-- **앞 차례의 생각을 간직하는가는 모델이 정한다.** Anthropic의 표에서 Opus 4.5 이후 대부분의 모델은 앞의 모든 차례의 생각을 간직하고, Haiku 4.5 등은 진행 중인 차례의 것만 간직한다. 간직된 블록은 글이 비어 보여도 **생각 전체의 길이로** 입력에 세진다. 문서의 예: 첫 요청이 입력 64 · 출력 505(그 가운데 숨은 생각 163)토큰이었고, 이어진 요청의 입력은 583토큰이었다.
+- **앞 차례의 생각을 간직하는가의 기본값은 모델이 정한다.** Anthropic의 표에서 Opus 4.5 이후 대부분의 모델은 앞의 모든 차례의 생각을 간직하고, Haiku 4.5 등은 진행 중인 차례의 것만 간직한다. 간직된 블록은 글이 비어 보여도 **생각 전체의 길이로** 입력에 세진다. 문서의 예: 첫 요청이 입력 64 · 출력 505(그 가운데 숨은 생각 163)토큰이었고, 이어진 요청의 입력은 583토큰이었다.
 - OpenAI는 이것을 `reasoning.context`로 고르게 한다. `current_turn`은 진행 중인 차례의 추론만, `all_turns`는 앞 차례의 것도 다음 표본에 넣는다. 기본값은 모델 계열마다 다르다.
-- **기록을 고치면 생각이 버려질 수 있다.** OpenAI 문서는 모델 계열을 바꾸거나, 추론 항목 앞의 기록을 고치면(`prefix_mismatch`) API가 그 추론 항목을 뺀다고 적고, 응답의 `input_transformations`로 까닭을 볼 수 있다고 적는다. Anthropic도 시스템 프롬프트 · 도구 · 앞 메시지를 고치면 뒤의 생각 블록이 무효가 될 수 있다고 적는다.
+- **기록을 고치면 생각이 버려질 수 있다.** OpenAI 문서는 모델 계열을 바꾸거나, 추론 항목 앞의 기록을 고치면(`prefix_mismatch` — GPT-6.2부터) API가 그 추론 항목을 뺀다고 적고, 응답의 `input_transformations`로 까닭을 볼 수 있다고 적는다. Anthropic도 시스템 프롬프트 · 도구 · 앞 메시지를 고치면 뒤의 생각 블록이 무효가 될 수 있다고 적는다.
 - **생각하다 끊긴 응답.** 출력 상한에서 잘린 생각 블록은 이어 붙일 글이 없다. 요청이 생각 블록으로 끝나면 400이므로, 잘린 메시지를 빼고 상한을 올려 다시 보내거나 그 뒤에 `user` 메시지를 붙인다(Anthropic 문제 해결 문서). 다시 보내면 생각부터 다시 만든다.
-- Anthropic의 Resumable Messages(베타)는 이 경우를 위한 것이다. 상한이나 서버 타임아웃에서 멈춘 차례가 재개 토큰을 돌려주고, 끝나지 않은 생각 블록은 `content`에서 빠진 채 토큰만이 그것을 잇는다. 이어 가는 요청마다 따로 과금된다. 일반적인 끊긴 스트림의 다시 하기는 [11편](../11-llm-api-client-contract/2-summary.md) 6절이 단일 출처다.
+- Anthropic의 Resumable Messages(베타)는 이런 차례를 잇는 길이다. 상한이나 서버 타임아웃에서 멈춘 차례가 재개 토큰을 돌려줄 수 있고(짧은 응답에는 없을 수 있다), 끝나지 않은 생각 블록은 `content`에서 빠진 채 토큰만이 그것을 잇는다. 이어 가는 요청마다 앞에서 나온 출력이 입력으로 세진다. 일반적인 끊긴 스트림의 다시 하기는 [11편](../11-llm-api-client-contract/2-summary.md) 6절이 단일 출처다.
 
 ### 실험: 앞 차례의 생각이 다음 프롬프트에 들어가나
 
@@ -296,7 +297,7 @@ stop   out=760 thinking=573 -> OK (생각의 몫 75%)
 ```
 
 - 판정의 열쇠는 글이 비었는가가 아니라 **중단 사유**다. 잘린 응답은 글이 있어도 성공이 아니다.
-- `EMPTY_AFTER_THINKING`은 같은 상한으로 다시 보내도 같은 결과다. 다시 보내기 전에 상한을 올리거나 노력 수준을 내린다.
+- `EMPTY_AFTER_THINKING`은 같은 상한으로 다시 보내면 같은 자리에서 또 막히기 쉽다. 다시 보내기 전에 상한을 올리거나 노력 수준을 내린다.
 - 비용은 보이는 글자 수가 아니라 사용량의 출력 토큰으로 센다. 생각의 몫을 따로 남겨야 모델이나 노력 수준을 바꿨을 때 무엇이 늘었는지 보인다([23편](../23-llm-observability-and-cost/2-summary.md) 2절).
 
 ### 3. 상한과 타임아웃을 다시 잡는다
@@ -309,20 +310,21 @@ stop   out=760 thinking=573 -> OK (생각의 몫 75%)
 
 ### 실험: 같은 문제 20개, 설정 셋 — 정답과 토큰의 맞바꿈
 
-"개수 × 단가 − 할인"의 두 걸음 셈 문제 20개(시드 35로 생성)를 같은 모델에 세 설정으로 풀렸다. 답의 마지막 줄 `ANSWER: <수>`를 정답과 견줬다.
+"개수 × 단가 − 할인"의 두 걸음 셈 문제 20개(시드 35로 생성)를 같은 모델에 세 설정으로 풀렸다. 프롬프트는 답의 마지막 줄을 `ANSWER: <number>`로 끝내라고 시켰다. 채점은 두 가지로 했다 — `ANSWER:` 뒤에 바로 온 수, 그리고 답 글에 나온 마지막 수.
 
-(실험, 1절 실험과 같은 환경, 2026-12-31 — `max_tokens 1024` · `temperature 0`, 한 번 돌림)
+(실험, 1절 실험과 같은 환경, 2026-12-31 — `max_tokens 1024` · `temperature 0`. 토큰 수와 `ANSWER` 줄 채점은 두 번 돌려 같고, 시간은 한 번의 값)
 
 ```text
-설정      정답  답 없음(length)  completion_tokens 합  중앙값  최대   걸린 시간 합(s)
-생각 끔       6/20               0                  1398      68    87          40
-예산 128    13/20               0                  9288     503  1024         282
-생각 켬      12/20               1                 10403     510  1024         318
+설정      ANSWER 줄  마지막 수  답 없음  잘린 답  completion_tokens 합  중앙값  최대  걸린 시간 합(s)
+생각 끔        6/20      16/20        0        0                  1398      68    87                48
+예산 128      13/20      17/20        0        1                  9288     503  1024               355
+생각 켬       12/20      17/20        1        0                 10403     510  1024               393
 ```
 
-- 생각을 켜자 정답이 6 → 12개가 됐고, 출력 토큰은 7.4배(1,398 → 10,403), 시간은 8배(40 → 318초)가 됐다. 맞바꿈의 값이 이렇게 숫자로 나온다.
-- 생각을 켠 쪽에는 상한 1,024를 다 쓰고 **답 없이 끝난 문항**이 하나 있다. 꺼진 쪽에는 없다. 정답률을 잴 때 "틀림"과 "답 없음"을 따로 센다.
-- 예산 128은 정답이 비슷하지만(13 대 12 — 20문항에서 한 문항 차이는 우연과 가를 수 없다) 토큰도 거의 줄지 않았다. 실험 B와 같은 까닭이다.
+- `ANSWER` 줄만 보면 생각이 정답을 6 → 12개로 늘린 듯하다. 답 글을 열어 보면 아니다. 생각을 끈 쪽은 셈을 맞게 해 놓고 마지막 줄에 `ANSWER: <number>`를 글자 그대로 베낀 것이 9문항, `<2558>`처럼 괄호째 쓴 것이 1문항이었다. 마지막 수로 채점하면 16 대 17이고, 20문항에서 한 문항 차이는 우연과 가를 수 없다.
+- 그러니 이 문제에서 생각은 셈의 정답을 눈에 띄게 늘리지 못했는데, 출력 토큰은 7.4배(1,398 → 10,403), 시간은 약 8배(48 → 393초)가 됐다. **채점 방식이 결론을 뒤집었다** — 정답률을 견주기 전에 틀린 답의 글을 열어 본다.
+- 생각을 켠 쪽에는 상한 1,024를 다 쓰고 **답 없이 끝난 문항**이 하나, 예산 128 쪽에는 답이 도중에 **잘린 문항**이 하나 있다. 꺼진 쪽에는 없다. "틀림" · "답 없음" · "잘린 답"을 따로 센다.
+- 예산 128은 토큰도 거의 줄이지 않았다. 실험 B와 같은 까닭이다.
 - 노력 수준을 고르는 법은 이 표를 자기 과제로 만드는 것이다. 제공자 문서도 같은 요청을 여러 수준으로 돌려 품질 · 지연 · 비용을 견주라고 적는다(Anthropic "Adaptive thinking"의 Best practices · OpenAI "Advice on prompting"). 표본 크기와 비교의 함정은 [19편](../19-llm-evaluation/2-summary.md)이 다룬다.
 
 ## 장애 시나리오와 대처
@@ -352,7 +354,7 @@ stop   out=760 thinking=573 -> OK (생각의 몫 75%)
 
 - 현상: "쉬운 질문은 낮게, 어려운 질문은 높게"를 넣은 뒤 입력 비용이 오른다.
 - 보이는 형태: 캐시에서 읽은 토큰 수가 0에 가깝고 캐시에 쓴 토큰 수가 요청마다 찍힌다.
-- 원인: 생각의 종류 · 예산 · 최상위 노력 수준은 캐시되는 프롬프트의 일부다. 바꾸면 메시지 캐시가 빗나간다(3절).
+- 원인: 생각의 종류 · 예산 · 최상위 노력 수준은 캐시되는 프롬프트의 일부다. 바꾸면 메시지 캐시가 빗나갈 수 있다(3절).
 - 대처: 대화 하나에서는 설정을 고정한다. 차례마다 다르게 해야 하면 마지막 사용자 메시지에 붙이는 지시나 메시지별 노력 설정처럼 접두를 건드리지 않는 방법을 쓴다. 분류기로 쉬운 요청을 다른 모델에 보내는 길은 [13편](../13-model-routing-and-fallback/2-summary.md).
 
 ### 5. 보이는 글자 수로 비용을 어림해 예산이 어긋난다
@@ -373,7 +375,7 @@ stop   out=760 thinking=573 -> OK (생각의 몫 75%)
 
 - 생각은 답 앞에 나오는 출력 토큰이다. 보이지 않아도 출력 상한에 세지고, 문맥 창을 차지하고, 출력 요율로 과금된다.
 - 출력 상한은 생각과 답을 합친 딱딱한 한도다. 생각이 상한을 다 쓰면 200 응답에 답이 비어 오고, 알려 주는 것은 중단 사유뿐이다.
-- 예산과 노력 수준은 목표이지 한도가 아니다. 줄이면 생각 칸은 줄어도 출력 합계가 줄지 않을 수 있으므로 합계와 정답률을 함께 잰다.
+- 호스팅 API의 예산과 노력 수준은 목표이지 한도가 아니다. 예산을 줄이면 생각 칸은 줄어도 출력 합계가 줄지 않을 수 있으므로 합계와 정답률을 함께 잰다.
 - 첫 토큰과 첫 답 글자는 다른 시각이다. 타임아웃은 글이 아니라 이벤트로 재고, 생각 구간의 빈 이벤트를 생존 신호로 센다.
 - 생각 블록은 받은 그대로 돌려보낸다. 도구 고리에서는 필수이고, 빼거나 고치면 400이거나 오류 없이 추론을 잃는다.
 - 앞 차례의 생각을 간직할지는 모델과 템플릿이 정하고, 간직된 생각은 다음 요청의 입력으로 세진다.
@@ -393,7 +395,7 @@ stop   out=760 thinking=573 -> OK (생각의 몫 75%)
   - [28-local-model-serving-operations](../28-local-model-serving-operations/2-summary.md) — 채팅 템플릿 · 로컬 서버의 손잡이
   - [19-llm-evaluation](../19-llm-evaluation/2-summary.md) — 설정을 견줄 때의 표본과 함정
 - 문서(2026-12-31 열람)
-  - Anthropic — "Thinking"(연습장 비유 · 블록은 요약 또는 빈 글 · `max_tokens`) <https://platform.claude.com/docs/en/build-with-claude/thinking> · "Adaptive thinking"(0–6 · 90–163토큰 · 노력 수준 표) <https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive> · "Thinking pricing"(출력 과금 · 사용량 칸 · 셈 예) <https://platform.claude.com/docs/en/build-with-claude/thinking/pricing> · "Thinking configuration"(모델별 표 · `display` · 긴 요청 · 샘플링 · `stop_sequences`) <https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration> · "Thinking blocks"(서명 · 돌려보내기 · 스트림 · 타임아웃) <https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks> · "Thinking with tool use" <https://platform.claude.com/docs/en/build-with-claude/thinking/reference/tool-use> · "Thinking context and caching"(2절의 표 · 64/505/583 예 · 캐시 무효) <https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching> · "Thinking troubleshooting" · FAQ · "Extended thinking"과 그 참조(예산 1,024 · 폐기 예정) <https://platform.claude.com/docs/en/build-with-claude/extended-thinking> · "Effort" <https://platform.claude.com/docs/en/build-with-claude/effort> · "Resumable Messages"(베타) <https://platform.claude.com/docs/en/build-with-claude/resumption>
+  - Anthropic — "Thinking"(연습장 비유 · 블록은 요약 또는 빈 글 · `max_tokens`) <https://platform.claude.com/docs/en/build-with-claude/thinking> · "Adaptive thinking"(0–6 · 90–163토큰 · 노력 수준 표) <https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive> · "Thinking pricing"(출력 과금 · 사용량 칸 · 셈 예) <https://platform.claude.com/docs/en/build-with-claude/thinking/pricing> · "Thinking configuration"(모델별 표 · `display` · 긴 요청 · 샘플링 · `stop_sequences`) <https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration> · "Thinking blocks"(서명 · 돌려보내기 · 스트림 · 타임아웃) <https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks> · "Thinking with tool use" <https://platform.claude.com/docs/en/build-with-claude/thinking/reference/tool-use> · "Thinking context and caching"(2절의 표 · 64/505/583 예 · 캐시 무효) <https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching> · "Thinking troubleshooting" <https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting> · FAQ <https://platform.claude.com/docs/en/build-with-claude/thinking/faq> · "Extended thinking"(폐기 예정)과 그 참조(예산 1,024 · 예산은 강제되지 않음) <https://platform.claude.com/docs/en/build-with-claude/extended-thinking/reference> · "Effort" <https://platform.claude.com/docs/en/build-with-claude/effort> · "Resumable Messages"(베타) <https://platform.claude.com/docs/en/build-with-claude/resumption>
   - OpenAI — "Reasoning models"(생각 토큰 · `reasoning.effort` · `max_output_tokens` · 25,000토큰 권고 · `reasoning.context` · 추론 항목이 빠지는 까닭 · 요약) <https://developers.openai.com/api/docs/guides/reasoning>
   - Google — "Gemini thinking"(`thinking_level` · `max_output_tokens`와 생각 토큰 · 서명 · 요금) <https://ai.google.dev/gemini-api/docs/thinking>
   - vLLM `docs/features/reasoning_outputs.md`(`main` `3a5cc38a`) — `reasoning` 칸과 이름 바뀜의 경고 · `--reasoning-parser` · 모델별 기본 · `thinking_token_budget` <https://docs.vllm.ai/en/latest/features/reasoning_outputs/>
@@ -409,6 +411,6 @@ stop   out=760 thinking=573 -> OK (생각의 몫 75%)
   - B. 손잡이 다섯(기본 · 예산 128 · 예산 128 + 알림 문구 · 예산 0 · 템플릿으로 끔)의 토큰 수와 스트림의 시각(세 번 돌린 범위)
   - C. `reasoning_format: "none"`의 원문과 기본 설정의 두 칸, 생각을 끈 프롬프트의 끝
   - D. 생각을 넣은 기록과 뺀 기록의 프롬프트 토큰 수(`/apply-template` — 생성 없음)
-  - E. 두 걸음 셈 문제 20개를 설정 셋으로(한 번 돌림)
+  - E. 두 걸음 셈 문제 20개를 설정 셋으로, 채점 두 가지로
   - F. 응답을 가르는 Java 코드(JDK 21.0.5)
   - 돌리지 않은 것: Anthropic · OpenAI · Gemini API의 호출(생각 블록의 스트림 · 서명 · 400 오류 · 캐시 무효 · Resumable Messages), vLLM · Ollama의 실행. 문서를 인용했다
