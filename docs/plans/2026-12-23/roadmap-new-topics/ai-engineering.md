@@ -1036,3 +1036,65 @@ Python 3.12.3 · JDK 21.0.5 temurin · Linux x86_64 · 실험 날짜는 2026-12-
 ### 출처 대조
 
 출처 스물일곱(MCP 명세 · 확장 문서 · `ext-tasks` 저장소 · SEP-2663 · RFC 여섯 · Datatracker 둘 · Claude API 문서 · Anthropic 글 셋)을 새로 받아 사실 문장 약 130개(어림으로 센 수)를 대조하고 실험 넷을 모두 다시 돌렸다. 파이썬 실험 셋의 출력은 앞서 받은 것과 글자까지 같았고, 판 번호 · 날짜 · 오류 코드 · 도구 수와 토큰의 수치도 원문과 맞았다. 고친 것은 열다섯 가지다(같은 문제를 여러 자리에서 고친 것은 하나로 셈). 틀린 것: `ai-engineering/32`의 절 번호 넷(하류 호출 · 대상 검증 · 범위 최소화는 5절이 아니라 4절, 로컬 서버는 6절이 아니라 5절) · 적용 2절의 `decide`가 401에서는 앞서 받은 범위를 버려 이 글이 경고하는 잘못을 그대로 하던 것(합집합으로 고치고 만료된 401의 경우를 더해 다시 돌림 · 5절에도 그 규칙을 더함). 출처보다 더 말하거나 조건이 빠진 것: CIMD를 쓰면 인가 서버를 옮겨도 문제가 없다(새 인가 서버도 지원할 때만) · 72K → 3.5K 토큰을 내부 시험의 결과로 적은 것(시험은 정확도만) · 이미 가진 범위의 403은 사용자의 권한 문제라는 단정 · 로컬 서버가 사용자의 환경을 그대로 본다 · 403이 오류 로그에 남지 않는다 · 잘 알려진 경로로 받은 PRM의 검증 · 수명이 지난 작업은 `failed`로 표시될 수도 있음 · 문서 받아 오기의 SHOULD · 취소 실험의 일꾼이 취소를 보지 않게 만든 것임. 질문과 정답: 질문 7의 "네 번까지"가 첫 요청을 포함하는지 · 질문 6의 401이 첫 요청인지 · 정답 10의 제안 3에 받아들일 부분이 없던 것 · 답을 다 말하던 힌트 Q4. 남은 약한 곳: 실험은 모두 모형이고 실제 인가 서버 · SDK · 모델로 확인한 것이 없다. Tasks 실험 1절의 "받은 결과 0"은 계산한 값이 아니라 출력문에 적어 둔 값이다(30초에 끊기는 요청에 95초짜리 일이라 결론은 같다). CIMD와 OAuth 2.1 초안의 본문은 이번에도 읽지 않았고, 도구 수와 정확도의 수치는 한 제공자의 것뿐이다.
+
+## 40-agent-harness-skills-and-hooks — 에이전트 하네스: 스킬과 훅 (2026-12-31)
+
+### 범위
+
+- 모델을 에이전트로 만드는 바깥 틀을 **만드는 쪽**에서 썼다. 하네스의 정의와 조각의 두 갈래(문맥에 싣는 것 · 모델 밖에서 도는 것), 지시가 실리는 자리(시스템 프롬프트의 기본값, 지시 파일이 실리는 차례와 때, 압축 뒤에 남는 것, 크기 상한), 스킬(폴더 꼴 · 머리말의 제약 · 세 단계의 공개 · 설명이 방아쇠 · 목록의 예산 · 불린 본문의 생애), 훅(사건 · 처리기 · 종료 코드 · 열린 실패와 `onFailure` · 결정의 차례 · 권한 규칙과의 차례 · 신뢰), 작업 목록(상태의 생애 · 완료 훅 · 기본으로 켜진 모델), 오래 도는 작업(두 실패 꼴 · 세션 사이에 남기는 파일 · 압축과 문맥 재시작 · 스스로 채점 · 멈춤 훅과 연속 상한).
+- 읽는 자리는 20 뒤다. 폴더 번호는 40이라 커리큘럼에 새 소절 "22.21 에이전트 하네스 — 스킬과 훅"을 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 선행 칸은 작업 목록대로 20 · 29다. 등급 칸은 같은 묶음의 새 주제들과 같이 "권장"으로 두었다(분석의 등급은 B).
+- 파일: `1-question.md`(9문항 — 모두 자료를 질문의 몸 안에 넣음) · `2-summary.md`(439줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 스킬 · `SKILL.md` · 하네스 · 훅 · `CLAUDE.md` · `AGENTS.md` · 작업 목록 · 압축을 찾았다. 스킬의 구조와 훅의 동작을 다룬 글은 없었다(하네스라는 낱말은 `ai-engineering/30 · 32`에, 스킬은 `ai-engineering/31 · 32`에 한두 줄씩). 그래서 썼다.
+- 쓰는 쪽과의 경계(분석 종합 2절 마): `engineering-practice/23-ai-assisted-development`는 main에 있고 6절이 지침 파일(`AGENTS.md`의 형식 · 무엇을 적나 · 가까운 파일이 이김)을 다룬다. 이 글은 그것을 다시 쓰지 않고 하네스가 그 파일을 **어떻게 싣는가**(차례 · 때 · 압축 · 상한)만 썼다. 이 브랜치에는 그 폴더가 없어 링크 대신 코드 조각 글자로 가리켰다.
+- 일부가 다뤄져 짧게 쓰고 가리킨 것: 루프 · 예산 · 종료 조건(`ai-engineering/20`), 압축 자체와 문맥 밖 노트 · 필요할 때 불러오기(`29` 4 · 6 · 7절), 서브에이전트와 평가자 꼴(`31` 5 · 6절), 권한 규칙의 차례 · 권한 단계 · 격리가 훅을 덮지 않는 것 · 스킬의 공급망(`32` 2 · 3 · 5절), 시스템 프롬프트의 구획과 역할(`42`), 하네스와 모델을 함께 평가(`30`), 도구 정의를 늦게 싣기(`39` 8절), 닫힌 실패와 열린 실패(`37`).
+- 쓰지 않은 것: 플러그인과 마켓플레이스, 서브에이전트 정의 파일, 출력 스타일, 자동 기억(auto memory), 예약 작업과 백그라운드 명령의 상세, Claude Code의 훅 사건 하나하나의 입력 스키마, 프롬프트 훅 · 에이전트 훅의 응답 스키마, Agent SDK의 콜백 훅, 관리형 설정, Codex의 훅 사건 목록과 설정 문법, 스킬 평가 도구.
+
+### 연 출처
+
+모두 원문을 받아 읽었다(확인일 2026-12-31로 적음). Claude Code · Claude Platform · agentskills.io 문서는 마크다운 원문(`.md`)을, Anthropic의 글과 Codex 문서 · agents.md는 HTML을 받아 글만 뽑아 읽었다.
+
+- Anthropic "Demystifying evals for AI agents"(2026-01-09) — 평가 하네스와 에이전트 하네스의 정의 두 문장. <https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents>
+- Claude Code 문서 "How Claude Code works"(루프의 세 국면 · 하네스라는 말) · "Extend Claude Code"(조각마다의 문맥 값 표 · 훅과 스킬의 비교 표) · "Explore the context window"(압축 뒤에 남는 것의 표). <https://code.claude.com/docs/en/how-claude-code-works>
+- Claude Code 문서 "How Claude remembers your project" — 실리는 차례와 때, 사용자 메시지로 전달, 200줄, 가져오기, `AGENTS.md`를 읽는 조건과 판, 강제가 아님, 압축 뒤. <https://code.claude.com/docs/en/memory>
+- Claude Agent SDK 문서 "Modifying system prompts"(최소 기본 프롬프트 · 프리셋 · `append`) · "Track todos"(생애 · 기본으로 켜진 모델과 판). <https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts>
+- Agent Skills 명세 "Specification" — 폴더 구조, 머리말의 칸과 제약, 단계적 공개의 수, 500줄, 한 단계 참조. <https://agentskills.io/specification>
+- Anthropic 문서 "Agent Skills" — 세 단계의 글과 표, 스크립트의 출력만, Security considerations. <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>
+- Anthropic "Equipping agents for the real world with Agent Skills"(2025-10-16, 2025-12-18 덧붙임). <https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills>
+- Claude Code 문서 "Extend Claude with skills" — 머리말 표(1,536자 · `disable-model-invocation`), 부르는 쪽의 표, Skill content lifecycle, Skill descriptions are cut short. <https://code.claude.com/docs/en/skills>
+- Claude Code 문서 "Hooks reference"(첫머리 · Exit code output · Timeouts · Block the action when a hook fails · Exit code 2 behavior per event · PreToolUse decision control · Stop · TaskCompleted · Security considerations) · "Automate actions with hooks"(첫머리) · "Configure permissions"(Precedence among rules, hooks, and mods). <https://code.claude.com/docs/en/hooks>
+- OpenAI Codex 문서 "Custom instructions with AGENTS.md"(찾는 차례 · 이어 붙이기 · 32 KiB) · "Build skills"(단계적 공개 · 0.176.0의 변경 · 목록 예산) · "Hooks"(나란히 실행 · 오류와 시간 초과는 실행하게 둘 수 있음). `developers.openai.com/codex/…` 주소가 `learn.chatgpt.com/docs/…`로 넘어간다. <https://learn.chatgpt.com/docs/hooks>
+- agents.md 사이트 — 가까운 파일이 이긴다는 문답(글에는 `engineering-practice/23`을 가리키는 데만 썼다). <https://agents.md/>
+- Anthropic "Effective harnesses for long-running agents"(2025-11-26) · "Harness design for long-running application development"(2026-03-24) · "Building agents with the Claude Agent SDK"(루프의 세 국면이 같은 것만 확인 — 글에는 인용하지 않음).
+
+### 돌린 실험과 돌리지 못한 것
+
+JDK 21.0.5 temurin · bash · Linux x86_64 · 실험 날짜는 2026-12-31로 적음. 단일 파일 `HarnessModel.java`와 셸 스크립트 셋. 두 번 돌려 출력이 같았다. 셋 모두 모형이고 모델 호출 · 실제 제품이 없다.
+
+- A. 스킬 N개(5 · 20 · 50 · 100)를 한 파일에 전부 넣을 때와 단계로 실을 때 요청에 실리는 글자 수, 목록 예산 8,000자에서 설명이 빠진 스킬을 찾는 과제의 수.
+- B. 모형 하네스가 실제 셸 스크립트 셋(막는 훅 · 죽는 훅 · 늦는 훅)과 없는 파일을 프로세스로 띄워 종료 코드와 시간 초과를 문서의 규칙대로 해석. 여러 결정의 합치기.
+- C. 손으로 만든 모형 에이전트로 멈춤 훅 유무, 채워질 수 없는 조건에서의 상한 · `stop_hook_active`, 진행 파일 유무에 따른 호출 수.
+- 돌리지 못한 것: 실제 Claude Code · Codex의 스킬 목록 예산과 설명 빼기, 실제 훅의 열린 실패, 압축 뒤 스킬 본문의 다시 붙이기, 실제 모델이 스킬을 고르는 비율, 실제 장시간 작업. 문서를 인용했고 글의 실험 목록에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[40-agent-harness-skills-and-hooks](../40-agent-harness-skills-and-hooks/2-summary.md) — 루프 둘레의 틀(지시 파일 · 스킬 · 훅 · 오래 도는 작업)`.
+- `cs/ai-engineering/29-context-engineering-and-agent-memory/2-summary.md` — 4절 "필요할 때 불러오기"의 끝이나 "관련 주제·근거"에 `[40편] 3절 — 스킬의 단계적 공개`, 7절 끝에 `[40편] 5 · 6절 — 작업 목록과 세션 사이에 남기는 파일`.
+- `cs/ai-engineering/30-agent-evaluation/2-summary.md` — 에이전트 하네스를 풀이한 줄의 끝에 `[40편] 1절`.
+- `cs/ai-engineering/32-agent-sandboxing-permissions-and-identity/2-summary.md` — 2절 "규칙은 모델이 아니라 하네스가 집행한다" 줄의 끝이나 "관련 주제·근거"에 `[40편] 4절 — 훅의 열린 실패와 권한 규칙과의 차례`.
+- `cs/ai-engineering/31-agent-workflow-patterns-and-multi-agent/2-summary.md` — 5절(평가자와 고치는 쪽)의 끝에 `[40편] 6절 — 오래 도는 작업에서의 평가자`.
+- `cs/engineering-practice/23-ai-assisted-development/2-summary.md` — 6절 "저장소에 적어 두는 것"의 끝이나 "관련 주제·근거"에 `[ai-engineering/40](../../ai-engineering/40-agent-harness-skills-and-hooks/2-summary.md) — 하네스가 지침 파일을 싣는 법과 훅 · 스킬(만드는 쪽)`. 이 글에서 그쪽으로 가는 링크도 두 브랜치가 합쳐진 뒤에 넣는다(지금은 코드 조각 글자).
+
+### 확인하지 못한 것
+
+- 실험은 모두 모형이다. 실험 A의 글자 수는 토큰 수가 아니고, 예산 8,000자와 "덜 쓴 것부터 뺀다"는 모형의 설정이다(Claude Code 문서는 예산이 문맥 창의 1%에 맞춰 커진다고만 적고 글자 수를 적지 않는다). 스킬을 찾는 조건을 낱말 일치로 놓은 것도 모형이다. 실험 C의 에이전트는 규칙대로 움직이고, C3의 "확인에 기능마다 1번"은 가정이다.
+- Codex의 `project_doc_max_bytes`에 닿았을 때 마지막 파일이 통째로 빠지는지 잘리는지는 문서가 적지 않는다. 글은 "더 붙이지 않는다"는 문장과, 가까운 파일이 잘린다는 것을 풀이로 적었다. 3번 정답의 "실패로 드러나지 않는다"도 풀이다.
+- Claude Code의 지시 파일에서 "시작한 폴더가 저장소 뿌리가 아닐 때 압축 뒤에 다시 읽는 파일이 어디까지인가"는 확인하지 않았다. 질문 2는 뿌리에서 시작한 경우만 묻는다.
+- 판 번호(v2.1.277 · v2.1.268 · v2.1.295 · Codex CLI 0.176.0)와 수(1,536자 · 5,000 · 25,000토큰 · 600초 · 연속 8번 · 32 KiB · 2% · 8,000자)는 문서에 적힌 그대로 옮겼고 제품으로 확인하지 않았다. 판에 따라 바뀌는 값이라고 글에 적었다.
+- Agent Skills를 열린 표준으로 낸 날짜(2025-12-18)는 Anthropic 글의 덧붙임 표시에서 읽었다. agentskills.io의 관리 주체는 확인하지 않아 글에 적지 않았다.
+- "같은 사건의 훅이 나란히 도므로 차례에 기대는 검사는 한 훅 안에 쓴다", "목록이 끝의 정의로 남으려면 고칠 수 있는 것이 좁아야 한다", "멈춤 훅과 예산은 반대쪽을 본다", 설명을 고르는 쪽이 모델이라 39편의 도구 검색과 같은 모양이라는 것은 출처의 문장이 아니라 풀이다(글에 해석으로 표시).
+- Anthropic의 장시간 작업 글 둘의 관찰(두 실패 꼴 · JSON이 덜 덮어쓰인다 · 문맥 불안 · 스스로 채점의 후함)은 한 제공자의 내부 실험이다. 글에 그 글의 말로 적었다.
