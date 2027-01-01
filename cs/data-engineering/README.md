@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §18a에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 19 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 20 · 검수 완료 0
 
 > **번호 메모**: 기존 §18(data-analysis)과 §19~§21 번호를 유지하려고 18a로 끼웠다. 읽는 순서는 **18a → 18**이다 — 만든 데이터를 옮기고 관리한 뒤 판단한다.
 > 흐름: 원천과 파생 → 분석 저장소와 모델 → 옮기기(CDC·배치·스트림) → 안전하게 다시 돌리기 → 계약·품질·계보 → 보존·삭제 → 조직. 이 영역의 "깨지면"은 크래시로 보이지 않는다. **파이프라인은 초록인데 숫자가 틀린** 모양으로 보인다 — ⚠ 칸에는 가능한 한 "어느 숫자가 어떻게 어긋나 보이나"를 적었다. 엔진 기능에 가까운 temporal 테이블(database/50)과 DB 서버 타임아웃(database/22)은 database에 둔다.
@@ -15,6 +15,7 @@
 | 01 | `system-of-record-and-derived-data` | 기록 시스템(원천)과 파생 데이터(캐시·검색 인덱스·집계·읽기 모델)의 구분. 비정규화는 "파생본을 하나 더 두는 결정"이다. 원천이 있어야 파생본을 재구축할 수 있다 | 필수 | 초안(Claude) | [01-system-of-record-and-derived-data](01-system-of-record-and-derived-data/) |
 | 02 | `oltp-olap-and-warehouse` | 운영 DB와 분석 저장소를 나누는 이유, 웨어하우스·마트, ETL vs ELT(원본을 먼저 적재한 뒤 변환) | 필수 | 초안(Claude) | [02-oltp-olap-and-warehouse](02-oltp-olap-and-warehouse/) |
 | 14 | `lakehouse-table-formats` | 객체 저장소 위의 테이블 포맷(Iceberg·Delta·Hudi): 메타데이터 트리, 스냅샷 격리, time travel, 스냅샷 만료·compaction | 권장 | 초안(Claude) | [14-lakehouse-table-formats](14-lakehouse-table-formats/) |
+| 20 | `query-engines-on-object-storage-and-pruning` | 객체 저장소 위의 질의 엔진과 걸러내기: 파일 위에서 바로 질의하기(파일 끝의 메타데이터와 범위 요청), **파티션·통계·블룸 필터로 읽지 않을 것 정하기**, 정렬과 군집, Hive 방식과 숨은 파티션, 작은 파일 문제, 한 대에서 도는 분석 엔진(읽는 자리: 14 뒤) | 권장 | 초안(Claude) | [20-query-engines-on-object-storage-and-pruning](20-query-engines-on-object-storage-and-pruning/) |
 
 ## 18a.2 분석 모델링
 

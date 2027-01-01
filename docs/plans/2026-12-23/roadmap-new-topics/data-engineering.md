@@ -162,3 +162,82 @@ dbt 문서는 저장소 `dbt-labs/docs.getdbt.com`의 `current` 브랜치(받은
 ### 출처 대조
 
 정리 글의 문장(코드 밖 약 220개 — 예시와 풀이 · 표의 줄 포함)을 읽으며 그 가운데 사실 문장을 dbt 문서의 `current` 브랜치 · Databricks 문서 · MetricFlow와 Ossie 저장소 · PyPI에서 새로 받은 원문과 견주고, 실험 1 ~ 4를 새 가상 환경에서 다시 돌려 같은 결과를 얻었다. 고친 것: 정제 층에서 조인을 하지 않는 까닭(문서는 겹치는 계산과 하류로 번지는 관계를 든다. grain을 잃는다는 것은 집계의 까닭이다)과 `base` 모델이라는 예외 · 단위 테스트를 운영에서 돌리지 않는 까닭(문서의 말은 계산 자원이다) · 시맨틱 모델이 아무것도 저장하지 않는다는 말은 기본 동작에 한함(캐시와 내보내기가 따로 있다) · 시맨틱 레이어를 쓰면 마트를 정규화해 두라는 문서의 권고가 빠져 있던 것 · 정답 6의 새 상태 값은 이 프로젝트에서 `accepted_values`가 아니라 `not_null`이 잡음(돌려서 확인). 질문 1은 층 이야기가 나오는 2절의 퀴즈로 옮겼다. 남은 약한 곳: 캐시 · 내보내기와 dbt v2, 플랫폼 쪽 동작은 문서의 인용이고, 메달리온의 칸 대응은 두 문서를 나란히 놓고 읽은 해석이다.
+
+## 20-query-engines-on-object-storage-and-pruning — 객체 저장소 위의 질의 엔진과 걸러내기 (2026-12-31)
+
+### 범위
+
+질의 하나가 들어왔을 때 엔진이 파일 묶음 가운데 무엇을 읽지 않고 넘어가는가다. 파일 위에서 바로 질의하는 방식(파일 끝의 메타데이터 · 범위 요청 · 나열도 요청), 걸러내기의 단계(열 고르기 · Hive 파티션 · 행 그룹 통계 · 페이지 인덱스 · 블룸 필터), 통계가 쓸모 있으려면 정렬돼 있어야 한다는 것과 정렬이 하나뿐이라는 것(파티션 + 정렬 · Z-order · liquid clustering), 파티션 값을 누가 만드나(Hive 방식과 Iceberg의 숨은 파티션 · 포함 투영), 작은 파일 문제(파일 수와 시간 · 나열 비용 · 크기 권고), 한 대에서 도는 분석 엔진(DuckDB의 자리 · 디스크로 넘기기 · 한계 · 분산 엔진과의 경계).
+
+파일: `1-question.md`(질문 10) · `2-summary.md` · `3-answer.md` · `4-study.md`(절 7 · 새 질문 없음 · 통합 Q8 · Q10) · `metadata.md`. 영역 목록은 `curriculum.md` 18a.1절의 14 아래에 줄을 더하고 생성기로 `cs/data-engineering/README.md` 를 다시 만들었다(줄의 요지 끝에 "읽는 자리: 14 뒤").
+
+### 이미 있어 뺀 것과 가리킨 글
+
+`duckdb` · `pruning` · `프루닝` · `row group` · `zone map` · `pushdown` · `hive partition` · `bloom` 을 `cs/` · `languages/` · `playground/` 의 정리 글에서 찾았다. 이 주제를 깊게 다룬 글은 없었고(DuckDB는 19번의 실험 환경으로만 나온다), 일부가 겹치는 글은 짧게 쓰고 가리켰다.
+
+| 겹치는 것 | 가리킨 글 |
+|---|---|
+| 컬럼 저장 · 행 그룹(PAX) · 열 조각 · 압축과 정렬 | `database/37` |
+| 벡터화 실행 · 차단 연산자 | `database/54` |
+| 매니페스트의 통계 · 작은 파일과 계획 시간 · compaction과 그 기본값 | `data-engineering/14` |
+| 블록 범위 요약(BRIN) · 존 맵이라는 이름 | `database/40` · `database/45` |
+| DB 안의 파티션 가지치기(키가 조건에 있어야 한다) | `database/33` |
+| 블룸 필터의 구조 | `data-structure/11` |
+| HTTP 범위 요청 | `network/41` |
+
+쓰지 않은 것: Parquet의 인코딩과 페이지의 안쪽, ORC, 동적 필터(조인 쪽에서 만든 조건을 스캔으로 내리는 것), 조인 순서와 통계(카디널리티 추정), 캐시(결과 · 메타데이터 · 원격 파일), 객체 저장소의 요금과 요청 한도, Spark · ClickHouse의 파일 질의, DataFusion · Polars 같은 다른 한 대 엔진, DuckLake · Quack의 세부, Z-order · 힐베르트 곡선의 계산 방법.
+
+### 연 출처
+
+GitHub 저장소의 원문은 `raw.githubusercontent.com` 에서 받았다. 받은 PC의 시계는 2027-01-01이다.
+
+| 출처 | 본 것 |
+|---|---|
+| `apache/parquet-format`(master) `README.md` · `PageIndex.md` · `BloomFilter.md` · `src/main/thrift/parquet.thrift` | Glossary(row group · column chunk · page) · File format(메타데이터가 데이터 뒤, single pass writing, 읽는 쪽은 메타데이터부터) · 페이지 인덱스의 문제와 접근(ColumnIndex · OffsetIndex, 정렬된 열의 이진 탐색, 잘라 적은 경계값) · 블룸 필터의 문제와 대답의 꼴, 256비트 블록 · `Statistics` 구조체(`min_value` · `max_value` · `null_count` · 경계값이 실제 값이 아니어도 됨) |
+| `duckdb/duckdb-web`(main) `docs/2.0/` — `data/partitioning/hive_partitioning.md` · `partitioned_writes.md` · `data/parquet/overview.md` · `tips.md` · `metadata.md` · `guides/performance/file_formats.md` · `how_to_tune_workloads.md` · `sql/statements/copy.md` · `connect/concurrency.md` · `core_extensions/httpfs/https.md` · `s3api.md`, 그리고 `why_duckdb.md` | Hive 파티셔닝과 필터 내려보내기 · `PARTITION_BY` 는 식을 받지 않음 · 파티션당 100 MB 권고 · 2.0의 `ORDER_BY` · 부분 읽기와 존 맵 · 2.0의 페이지 인덱스 · `ROW_GROUP_SIZE` 기본 122,880과 정렬 권고 · 블룸 필터와 `parquet_bloom_probe` · 파일 100 MB ~ 10 GB · 행 그룹 10만 ~ 100만 · 행 그룹 크기 측정 표 · Parquet과 DuckDB 형식의 TPC-H 비교 · out-of-core와 한계 · "작은 질의 여럿"은 설계 목표가 아님 · `WRITE_BLOOM_FILTER` 기본값 · 프로세스와 쓰기 · Quack과 DuckLake · 범위 요청 · ListObjectsV2 · 서버 없이 프로세스 안에서 |
+| `apache/iceberg`(main) `docs/docs/partitioning.md` · `performance.md` · `spark-procedures.md` · `format/spec.md` | Hive 방식의 문제(값을 쓰는 쪽이 만든다 · 조용히 틀린 결과 · 필터를 빠뜨리면 전체를 읽는다) · 숨은 파티션 · 계획이 노드 하나에서 끝난다 · 매니페스트의 파티션 값과 열의 상 · 하한으로 파일 빼기 · `rewrite_data_files` 의 `strategy` 와 `sort_order`(`zorder` · `hilbert`) · Partition Transforms 표 · Sorting(기본 정렬과 스트리밍 쓰기의 예외) · Scan Planning의 포함 투영 |
+| `delta-io/delta`(master) `docs/src/content/docs/optimizations-oss/index.mdx` · `delta-clustering.mdx` | Data skipping(최솟값 · 최댓값, 배치에 달린 효과) · Z-Ordering(같은 파일 묶음에 모으기 · 열을 더하면 효과가 떨어짐) · liquid clustering(3.1 이상 · 파티셔닝 · `ZORDER` 와 함께 못 씀 · `OPTIMIZE` 로 점진적으로) |
+| `trinodb/trino`(master) `docs/src/main/sphinx/overview/concepts.md` | 코디네이터 · 워커 · 커넥터 · 스플릿의 정의 |
+| AWS 문서 "Best practices design patterns: optimizing Amazon S3 performance"(HTML) | 작은 객체의 지연 대략 100–200밀리초 |
+| Raasveldt · Mühleisen, "DuckDB: an Embeddable Analytical Database", SIGMOD 2019 demo(PDF) | 초록과 1절 — 프로세스 안에서 도는 분석용 시스템의 빈자리 |
+| PyPI JSON(duckdb) | 2.0.1의 올라온 날(2026-11-20) |
+
+받아 두었지만 글에 쓰지 않은 것: Raasveldt · Mühleisen CIDR 2020 논문 · "Presto: SQL on Everything" 논문 · Trino의 Hive 커넥터와 동적 필터 문서 · DuckDB의 `environment.md` · `limits.md` · `multiple_files/overview.md`.
+
+### 돌린 실험
+
+저장소 밖 임시 자리에서 PyPI의 duckdb 2.0.1 휠을 풀어 Python 3.12.3으로 돌렸다(이 PC에는 pip과 venv가 없어 휠을 직접 받아 풀었다. Docker는 쓰지 않았다). 데이터는 DuckDB의 `hash()` 로 만든 합성 접근 로그 300만 행이라 다시 만들어도 같다.
+
+1. `gen.py` + `exp1.py` — 다섯 배치(섞인 파일 1 · `ts` 순 1 · 날짜 폴더 30 · `client_id` 순 1 · 날짜 폴더 + `client_id` 순)에 질의 19개. `EXPLAIN ANALYZE` 의 파일 수 · 행 그룹 수 · `Data Read`, `parquet_metadata()` 의 통계 겹침, `parquet_bloom_probe()`. 두 번 돌렸고 파일 · 행 그룹 수는 같았다(`Data Read` 는 세 칸이 조금 달랐다).
+2. `exp2.py` + `exp2b.py` — 같은 300만 행을 파일 1 · 30 · 720 · 43,200개로 쓰고 전체 집계와 한 시간 질의, 나열 시간. 질의는 두 번, 나열은 한 번.
+3. `exp3.py` — 메모리 한도 100 MB에서 `group by` 와 `string_agg`, 임시 디렉터리 유무. 두 번.
+4. `exp4.py` — 질문 5 · 10에 쓴 자료(`path` 열의 통계가 25개 모두 같은 것, 43,200개 배치에 하루치 질의의 계획). 한 번.
+
+### 돌리지 못한 것
+
+- 객체 저장소(S3 등) 위의 원격 질의와 요청 수 · Trino · Spark · Iceberg의 숨은 파티션과 `rewrite_data_files` · Delta Lake의 `ZORDER BY` 와 liquid clustering · DuckDB의 Quack과 DuckLake. 문서의 인용으로 적었다.
+
+### 넣을 링크
+
+| 기존 글 | 자리 | 넣을 한 줄 |
+|---|---|---|
+| `cs/data-engineering/14-lakehouse-table-formats/2-summary.md` | "쓰이는 자료구조·알고리즘"의 "min/max 통계로 가지치기(zone map)" 불릿 또는 "관련 주제·근거"의 연결 목록 | 20 — 파일과 행 그룹 단위의 걸러내기, 통계가 쓸모 있으려면 필요한 정렬 |
+| `cs/data-engineering/14-lakehouse-table-formats/2-summary.md` | "장애 1. 작은 파일 폭증"의 원인 | 20 — 테이블 포맷 없이 잰 파일 수와 시간(나열 · 열기의 비용) |
+| `cs/database/37-row-vs-column-storage/2-summary.md` | "4. 실행도 칼럼 단위로" 끝 또는 "관련 주제·근거" | 20 — 컬럼 파일 위에서 엔진이 열 · 행 그룹을 골라 읽는 법 |
+| `cs/database/54-query-execution-models/2-summary.md` | "4. 행 단위 CPU가 한계면 모델을 바꾼다" | 20 — 벡터화 엔진을 한 프로세스 안에서 파일에 바로 쓰는 경우 |
+| `cs/database/40-filters-and-specialized-indexes/2-summary.md` | "쓰이는 자료구조·알고리즘"의 존 맵 불릿 | 20 — Parquet 행 그룹 통계와 블룸 필터로 하는 같은 일 |
+| `cs/database/33-partitioning-and-sharding/2-summary.md` | "3. 파티션 가지치기(pruning)" 끝 | 20 — 파일 위의 Hive 파티션과 숨은 파티션 |
+| `cs/data-engineering/08-idempotent-pipelines-and-backfill/2-summary.md` | "관련 주제·근거"의 연결 목록 | 20 — 덮어쓰기의 단위인 파티션을 얼마나 잘게 나눌까 |
+| `cs/network/41-range-requests-and-resume/2-summary.md` | "관련 주제·근거"의 연결 목록 | 20 — 범위 요청으로 컬럼 파일의 일부만 읽는 질의 엔진 |
+
+### 확인하지 못한 것
+
+- 날짜: 초안 날짜는 묶음의 기준일(2026-12-31)로 적었다. 출처를 받고 실험을 돌린 PC의 시계는 2027-01-01이어서 글의 실험 라벨과 열람 날짜는 2027-01-01이다.
+- 기준 문헌으로 제안된 DDIA 2판은 열지 못했다. 글의 근거에 넣지 않았다.
+- 실험은 모두 로컬 디스크(ext4)다. 객체 저장소에서 요청 수가 시간을 얼마나 키우는지는 재지 않았다. 글의 "원격이면 요청이 든다"는 DuckDB · AWS 문서의 문장에서 이은 것이다.
+- `Data Read` 는 DuckDB가 보고한 값이다. 파일을 여는 비용과 나열 비용을 나눠 재지는 못했다(나열만 `glob()` 으로 따로 쟀다). 43,200개 배치에서 파티션 조건 질의의 약 2.4초 가운데 나열(약 0.95초) 밖의 몫이 무엇인지는 가르지 않았다.
+- 43,200개 배치에서 `Data Read` 가 합계 크기와 비슷한 까닭("파일이 작아 메타데이터를 읽으면 거의 다 읽는다")은 해석이다. 글에도 해석으로 적었다.
+- 파티션 열을 함수로 감싼 조건(`strftime(day, …)`)이 걸러지는 것은 DuckDB 2.0.1에서 본 것이다. 다른 엔진은 확인하지 않았다.
+- 페이지 인덱스가 실제로 페이지를 건너뛰는지는 실험으로 보지 못했다(`EXPLAIN ANALYZE` 가 행 그룹 수까지만 보여 준다). 문서의 문장으로 적었다.
+- `4-study.md` 의 바꾼 질문 가운데 Q2(`status` 순 파일)와 Q5(`client_id` 의 블룸 필터)의 답은 돌려 보지 않고 실험의 분포에서 이끈 것이다.
+- Trino는 개념 문서의 정의만 옮겼다. 분산 엔진과 한 대 엔진의 성능을 견주지 않았다.
