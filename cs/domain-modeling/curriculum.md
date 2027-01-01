@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §13에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 28 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 29 · 검수 완료 0
 
 > 기초(도메인 vs 애플리케이션) → 전술 설계 → 전략 설계 → 연습 트랙. 기존 basic 30·advanced 30 연습 문제는 **컬렉션 그대로 유지**하고 leaf 15·26가 가리킨다.
 > 뼈대: Evans 『Domain-Driven Design』(2부 Building Blocks, 4부 Strategic Design), Evans 『DDD Reference』 2015, Vernon 『Implementing DDD』, Vernon "Effective Aggregate Design" 2011.
@@ -30,6 +30,7 @@
 | 12 | `time-money-and-units` | 금액(정밀 소수·반올림)·통화·시간대·기간·단위 — 개관(시간 심화는 13, 금액 심화는 14) | 필수 | 초안(Claude) | [12-time-money-and-units](12-time-money-and-units/) |
 | 13 | `instant-vs-local-time-and-tz-rules` | Instant·LocalDateTime·LocalDate 구분, 미래 일정은 "현지 시각 + tz ID"로 저장, DST 공백·중복, tzdata 갱신, 기간(Period)과 지속시간(Duration) | 필수 | 초안(Claude) | [13-instant-vs-local-time-and-tz-rules](13-instant-vs-local-time-and-tz-rules/) |
 | 14 | `money-arithmetic-rounding-allocation` | 정밀 소수·통화별 소수 자릿수(ISO 4217), 반올림 모드와 **반올림 위치**, 배분(1원 나머지 처리), 세금·할인 계산 순서, 직렬화 | 필수 | 초안(Claude) | [14-money-arithmetic-rounding-allocation](14-money-arithmetic-rounding-allocation/) |
+| 29 | `validation-layers-and-specification` | 검증의 층과 Specification(읽는 자리: 08 뒤). 검사를 "판단에 무엇이 필요한가"로 넷(형식 · 불변식 · 상태 규칙 · 정책)으로 나누고 자리를 정한다. 오류를 모아 돌려주기(Notification)와 층 사이의 의존, 유효함은 동작에 묶인다(`isValid` 대신 "이 동작을 할 수 있는가"), 명세 패턴 — `isSatisfiedBy`, 쓰임 셋(검증 · 선택 · 주문 제작), 구현 셋(Hard Coded · Parameterized · Composite), 포섭과 부분 충족 | 권장 | 초안(Claude) | [29-validation-layers-and-specification](29-validation-layers-and-specification/) |
 
 ## 13.3 전략 설계
 
