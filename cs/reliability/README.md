@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §11에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 57 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 58 · 검수 완료 0
 
 > "여러 대가 돌 때 어떻게 버티고, 어떻게 보고, 어떻게 바꾸나". 기존 ops-patterns(복원력 패턴)·server-design(컬렉션)·failure 노트가 주력이다. 신규는 **성능 측정·관측성·사고 대응**.
 > 뼈대: Google 『Site Reliability Engineering』(이하 SRE — 장 번호 3·4·6·21·22 외 `[?]`), Nygard 『Release It!』 [?], Gregg 『Systems Performance』 [?], Dean–Barroso 2013.
@@ -36,6 +36,7 @@
 | 48 | `performance-and-stability-antipatterns-in-code` | 코드 수준 안티패턴 — Chatty I/O·Extraneous Fetching·Improper Instantiation(요청마다 HTTP 클라이언트·커넥션 생성)·Synchronous I/O·Busy Database·Busy Front End·Monolithic Persistence, Nygard의 Integration Points·Blocked Threads·Unbounded Result Sets·Self-Denial·Dogpile | 필수 | 초안(Claude) | [48-performance-and-stability-antipatterns-in-code](48-performance-and-stability-antipatterns-in-code/) |
 | 49 | `steady-state-fail-fast-and-supervision` | Steady State(무한 증가 자원 정리 — 로그·세션·캐시·테이블), Fail Fast(입구 검증), Let It Crash + 감독 트리, Handshaking, Governor(자동화 속도 제한), Test Harness | 권장 | 초안(Claude) | [49-steady-state-fail-fast-and-supervision](49-steady-state-fail-fast-and-supervision/) |
 | 50 | `sidecar-ambassador-and-service-mesh` | Sidecar·Ambassador, 서비스 메시(데이터·컨트롤 플레인, mTLS·재시도·관측 위임), Microservice Chassis(라이브러리) vs 메시, 서비스 디스커버리(클라이언트·서버 측, 레지스트리, 자기·제3자 등록) | 권장 | 초안(Claude) | [50-sidecar-ambassador-and-service-mesh](50-sidecar-ambassador-and-service-mesh/) |
+| 57 | `dependencies-and-graceful-degradation` | 의존과 단계적 저하(읽는 자리: 12 뒤, 13 앞). 꼭 필요한 의존과 없어도 되는 의존(가르는 것은 부르는 코드), 가용성의 곱에서 항을 빼기, 느린 의존과 기다리는 상한, 단계적 저하(줄일 것·방아쇠·두는 층), 폴백의 함정(다른 장치로 같은 결과 — 장애 때 일을 늘린다), 정적 안정성(제어 플레인·데이터 플레인, 두 모드 동작, 미리 둔 용량) | 권장 | 초안(Claude) | [57-dependencies-and-graceful-degradation](57-dependencies-and-graceful-degradation/) |
 
 ## 11.2b 시간 예산 설계 (2026-09-28 추가)
 

@@ -264,3 +264,59 @@
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 130개쯤(수치 · 기본값 · 판 번호 · 인용 · 코드 예 · 실험 출력)을 출처를 새로 받아 대조했다(2026-12-23 — Kubernetes 문서는 main, 소스는 v1.38.0 태그). 기본값과 문서에서 옮긴 수치는 모두 같았고, 롤링 교체의 실험은 다시 돌려 출력이 글자까지 같았다. 고친 것은 열이다. ① 스케줄러 모형이 틀렸다. "요청이 0이면 점수도 전부 같아 무작위로 6 · 6 · 2 로 몰린다"고 했으나, 스케줄러는 점수를 셈할 때 요청이 없는 컨테이너를 CPU 100m · 메모리 200Mi 로 친다(`pkg/scheduler/util/pod_resources.go`). 모형을 고쳐 다시 돌렸고(5 · 5 · 4 · 메모리 122%), 6절 · 적용 2절의 코드와 출력 · 정답 6 · 힌트 · 핵심 문장을 바로잡았다. "요청이 0이면 거르기가 막지 못한다"는 결론은 그대로다. ② 메모리 한도를 넘으면 프로세스 하나가 죽는다고 했으나, cgroup v2 노드의 기본은 컨테이너의 프로세스를 모두 함께 죽이는 것이다(`memory.oom.group`). ③ shares 의 128분의 1이 cgroup v2 의 `cpu.weight` 에서는 그대로 남지 않음을 적었다. ④ 9절의 제목 "유일한 판정"은 컨테이너가 뜨지 못하는 판이 반례라 고쳤다(단계 학습의 절 이름도). ⑤ 8절에 옛 파드 가운데 가용하지 않은 것을 먼저 치우는 걸음을 더했다. ⑥ 새 파드는 "이름이 다르다"고 했으나 StatefulSet 이면 이름이 같다 — 다른 것은 UID 다. ⑦ StatefulSet 의 차례와 PVC 가 남는 것은 기본 설정일 때임을 밝혔다. ⑧ EndpointSlice 조건의 예외 둘(`publishNotReadyAddresses` · 모두 `terminating` 일 때)을 더했다. ⑨ 파드 수준 자원이 QoS 클래스를 정하는 경우와, 축출의 차례 셋이 메모리가 모자랄 때의 것임을 적었다. ⑩ 선점의 대상을 우선순위 큐로 고른다는 말은 근거가 없어 지웠다. 남은 약한 곳: 실험 둘은 정한 값의 모형이고, 장애 5 의 사슬은 두 출처를 이은 추론이며, 매니페스트와 `kubectl` 명령은 클러스터에서 돌려 보지 않았다.
+
+## 57-dependencies-and-graceful-degradation — 의존과 단계적 저하
+
+### 범위
+
+- 의존의 두 종류(꼭 필요한 의존 · 없어도 되는 의존)와 가르는 물음, 가용성의 곱에서 항을 빼는 산수.
+- 느린 의존이 없어도 되는 의존을 다시 필수로 만드는 길과 기다리는 상한을 정하는 부등식.
+- 단계적 저하(저하된 응답의 보기 · 셰딩과의 차이 · 정할 것 셋 · 평소에 쓰이지 않는 경로의 위험), 폴백의 함정(전략 넷 · 문제 넷 · Amazon 의 2001년쯤 사례 · 폴백과 저하의 차이), 정적 안정성(제어 플레인과 데이터 플레인 · 미리 둔 용량 · 두 모드 동작 · 값 둘).
+- 장애 여섯: 느린 의존 하나로 전체가 멈춤 · 폴백이 장애를 키움 · 저하 경로가 장애 때 처음 돎 · 조용한 저하 · 갱신 실패에 비우기와 낡은 값 · 회복 조작이 같은 장애에 걸림.
+- 파일: 정리 글 · 질문 10 · 정답 10 · 단계 학습(절 10 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 12(역압과 셰딩) 뒤, 13 앞. 폴더 번호는 57 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 11.2 절의 12 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다). 분석의 등급은 B 이고 커리큘럼의 등급 칸은 `권장`으로 적었다(칸의 값이 필수 · 권장 · 심화 셋뿐이다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 서킷 브레이커의 상태 기계 · 열렸을 때의 폴백 · `FORCED_OPEN` 은 `reliability/10`, 셰딩과 요청의 중요도 네 단계는 `reliability/12` — 다시 정의하지 않고 절 번호로 가리켰다. 폴백이라는 낱말의 정의도 10 의 것을 쓰고, 여기서는 AWS 글의 좁은 정의(다른 장치로 같은 결과)만 더했다.
+- 직렬 · 병렬의 가용성 계산(신뢰도 블록 다이어그램)은 `reliability/01` — 곱의 까닭은 가리키고 "항을 빼는 법"만 썼다.
+- 정적 안정성은 `reliability/51`(셀 라우터) 5절에 석 줄로 나온다 — 그 글은 셀 라우터의 보기만 들므로 겹치지 않는다. 여기서 정의 · 제어 플레인과 데이터 플레인 · 두 모드 동작 · 미리 둔 용량을 다뤘다.
+- 타임아웃의 층과 전파는 `reliability/05`, 폴백에 쓸 시간의 예약은 `reliability/08`, 취소는 `reliability/09`, 벌크헤드는 `reliability/28`, 지연 캐시와 용량 캐시 · N + 2 는 `reliability/22`, 이중화 모델과 (N−1)/N 은 `reliability/25`, 직전 정상본과 참조의 통째 교체는 `reliability/56`, `stale-if-error` 는 `network/34`, fail-closed 는 `security/01` — 한 줄로 가리켰다.
+- LLM 제공자 · 모델의 폴백은 `ai-engineering/13` 이 깊게 다룬다 — 연결로만 걸었다.
+- 낱말 검색(단계적 저하 · graceful degradation · 정적 안정성 · static stability · 폴백 · hard/soft dependency · bimodal · constant work): `cs/` 에서 걸린 글은 위에 든 것뿐이었다. `languages/` · `playground/` 에서 걸린 것은 CSS 의 fallback 값 · 언어 문법의 기본값 같은 다른 뜻이었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-31)
+
+- AWS Well-Architected 신뢰성 기둥 "Availability" — 꼭 필요한 의존과 없어도 되는 의존의 정의, 99.99% 셋의 곱 99.97%, 목표가 높을수록 고를 의존이 준다는 대목. <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html>
+- 같은 기둥 REL05-BP01 — 바라는 결과 · 안티패턴 다섯 · 사업 논의라는 대목 · 보기(쇼핑몰 첫 화면 · 설정 저장소의 기본값 · 감시 의존) · "significantly simpler than the primary pathway" · 폴백을 피하라는 줄. <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_graceful_degradation.html>
+- 같은 기둥 REL11-BP05(두 모드 동작 · 일정한 주기의 갱신과 캐시한 값 · 캐시를 건너뛰는 보기 · 영역을 늘리면 여분이 준다) · REL11-BP04(회복 때 제어 플레인 조작을 줄이기 · Route 53 의 두 플레인 · 남은 용량에 한도 걸기). <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html> · <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_avoid_control_plane.html>
+- AWS Builders' Library, Jacob Gabrielson, "Avoiding fallback in distributed systems"(쪽의 표기: Published Dec 5, 2019) — 전략 넷의 정의 · 폴백의 문제 · 2001년쯤의 배송 속도 사례 · 대안 · IAM 역할 자격 증명 · 폴백을 계속 돌리면 페일오버라는 대목. <https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/>
+- AWS Builders' Library, "Static stability using Availability Zones"(Published Dec 5, 2019) — 정의 · 제어 플레인과 데이터 플레인 · EC2 의 보기 · 나누는 까닭 셋 · 50% 와 66% · 새 인스턴스의 의존. <https://aws.amazon.com/builders-library/static-stability-using-availability-zones/>
+- Google SRE 책 21장 "Handling Overload"(저하된 응답의 정의와 보기 둘) · 22장 "Addressing Cascading Failures"(Load Shedding and Graceful Degradation · 나가는 데드라인의 상한 · Test Noncritical Backends · 부하 시험의 물음 · Enter Degraded Modes · 예시 서비스의 사진과 지도). <https://sre.google/sre-book/handling-overload/> · <https://sre.google/sre-book/addressing-cascading-failures/>
+- 받았지만 글에 쓰지 않은 것: Builders' Library "Dependency isolation", SRE Workbook 12장(비추상 대규모 시스템 설계).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 의존 넷인 쪽(요청 200만 건 · 난수 씨앗 셋 · Python 3.12.3 · Linux 7.0). 출력은 씨앗이 정해져 있어 다시 돌려도 같다.
+- 돌렸다 — 응답하지 않는 추천 서비스(스레드 20개 · 가상 시간). 세 번 돌려 출력이 글자까지 같았다. 단계 학습의 바꾼 질문(스레드 40개)의 답도 값을 바꿔 돌려 확인했다(실패 2763건).
+- 돌렸다 — 캐시가 죽으면 DB 로 가는 폴백 · 존 하나를 잃었을 때. 둘 다 난수가 없는 계산이다. 수치(서버 50대 · 적중률 95% · 한도 초당 1000건 · 준비 180초)는 이 글이 정한 값이고 글에 그렇게 밝혔다.
+- 돌렸다 — 쪽 그리기(Java, JDK 21.0.5 temurin · 가상 스레드). 세 번 돌려 출력이 같았다(걸린 시간은 구간으로만 찍는다). 정리 글의 코드는 돌린 소스에서 보조 함수와 `main` 을 뺀 것이다. `orTimeout` 뒤에도 작업이 끝까지 도는 것을 따로 돌려 확인했다.
+- 돌리지 않았다 — 적용 5절의 지표 질의와 `jcmd`, AWS 의 서비스 자체(Docker 를 쓰지 않는다). 동작과 수치는 문서에서 옮겼다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/reliability/10-circuit-breaker/2-summary.md` — 적용 1절의 5번 "열림 시 무엇을 줄지(폴백)" 줄 끝이나 장애 2 의 대처 줄, 또는 "관련 주제·근거"의 후속에 한 줄: 대신 줄 값을 고르는 법과 폴백의 함정은 `[57-dependencies-and-graceful-degradation](../57-dependencies-and-graceful-degradation/2-summary.md)`.
+- `cs/reliability/12-backpressure-and-load-shedding/2-summary.md` "관련 주제·근거"의 후속 — 버리는 대신 할 일을 줄이는 단계적 저하.
+- `cs/reliability/51-cells-stamps-and-blast-radius/2-summary.md` 동작·원리 5절의 "정적 안정성(static stability)" 줄 — 정의와 값은 57 의 6절.
+- `cs/reliability/28-bulkhead/2-summary.md` · `cs/reliability/08-time-budget-allocation/2-summary.md` 장애 5 의 대처 줄 — 폴백으로 무엇을 줄지.
+- `cs/reliability/25-high-availability-topology/2-summary.md` 장애 5 "대기 노드·여분 용량이 실제로는 없다"의 대처 줄 — 미리 둔 용량과 제어 플레인에 기대지 않는 회복.
+- `cs/reliability/22-capacity-and-load-testing/2-summary.md` 의 용량 캐시 풀이 줄 — 용량 캐시가 죽었을 때 DB 로 가는 폴백의 실험.
+
+### 확인하지 못한 것
+
+- Treynor 외 "The Calculus of Service Availability"(ACM Queue, 2017)는 열지 못했다(받으려던 주소가 403 · 404 를 돌려줬다). 글에 쓰지 않았다. 꼭 필요한 의존의 가용성 계산은 AWS 문서의 것만 썼다.
+- AWS Well-Architected 의 네 쪽은 신뢰성 기둥 백서의 주소에서 받았다. 쪽마다 "이 백서는 참고용으로만 남아 있고 갱신되는 안내는 Well-Architected Framework 백서에 있다"는 알림이 붙어 있다. Framework 쪽의 같은 이름 주소는 404 였고, 지금의 Framework 글과 글자가 같은지는 대조하지 못했다(정리 글에 알림을 적었다).
+- Builders' Library 의 두 글은 2019년의 것이다. 50% · 66% 와 IAM 자격 증명의 "여러 시간"은 그때 글의 표기이고 지금의 값은 알 수 없다. "Static stability" 글의 글쓴이 이름은 받은 쪽에서 가려내지 못해 적지 않았다.
+- 동작·원리 4절의 사다리와 5절의 "폴백과 단계적 저하" 표는 두 문서를 이은 이 글의 풀이다(글에 그렇게 적었다). 문서에 그 표는 없다. 존이 넷이면 약 33% 라는 값도 같은 셈법으로 계산한 것이다.
+- 실험 넷 가운데 셋은 모형이다. 실제 서버 · DB · 클라우드의 수치가 아니다.
+- 적용 5절의 지표 이름(`app_degraded_responses_total` 등)은 예시다.
