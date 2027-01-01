@@ -211,3 +211,74 @@
 ### 출처 대조
 
 정리 글의 목록 줄 약 130개와 실험 출력 블록 여섯, 정답 · 단계 학습의 숫자를 새로 받은 원문과 대조했다(여덟 프로그램을 다시 돌려 출력이 같음). 고친 곳은 정리 글 17곳, 정답 4곳, 단계 학습 4곳이다. 틀린 것은 여섯이다: 적용의 SQL이 PostgreSQL에서도 같은 꼴일 것이라는 말(`round(double precision, integer)`가 문서에 없다), 유효 트래픽 배수 1.0 ~ 1.05의 예로 커버리지 20%의 실험을 든 것(그 실험의 배수는 1.4 안팎이다), 줄일 수 있는 것이 실험 전 값이 있는 사용자의 몫뿐이라는 말(따로 돌려 보니 "보였나" 표시만으로도 5 ~ 10% 준다), 실험을 오래 돌리면 감소율이 내리기만 하는 것처럼 적은 것(논문은 쌓이는 지표의 상관이 함께 올라 약 2주까지 오르다가 내린다고 적는다), θ = 1이 상관만으로 정해지는 것처럼 적은 것(분산이 다르면 경계가 달라진다 — r 0.45에서도 그대로 빼기가 분산을 줄이는 예를 돌려 확인), 10 · 15 · 16을 따옴표로 옮긴 글자가 원래 글과 다른 것. 나머지는 출처보다 넓게 말한 문장을 좁힌 것이다(드문 구매의 상관이 낮다는 말은 근거가 없어 지웠다). 남은 약한 곳은 실제 서비스 자료로 돌려 보지 않은 것, 실험의 숫자가 모두 로그 정규 합성 자료 한 가지에서 나온 것, "CUPED가 Lin의 추정량과 같다"를 직접 맞춰 보지 않은 것이다.
+
+## 30-sequential-testing — 순차 검정 (2026-12-31)
+
+### 범위
+
+- 여러 번 볼 때 1종 오류가 부푸는 까닭(날마다의 통계량 사이의 상관 · 수치 적분으로 낸 값), 알파 소비 방식의 그룹 순차 검정(정보 비율 · 소비 함수 · 분석마다의 몫 · O'Brien-Fleming 꼴과 Pocock 꼴과 거듭제곱 꼴의 경계 · 경계를 푸는 적분), 늘 유효한 p값과 신뢰 수열의 정의, mSPRT(혼합 가능도비 · 1/α 기준의 까닭 · 정규 자료의 닫힌 식 · 혼합 분산), 여덟 규칙의 1종 오류 · 검정력 · 멈춘 때 · 멈춘 때의 추정값, 어느 쪽을 쓰나(최대 표본을 아는가 · 자료가 배치인가 스트리밍인가), 계획한 표본이 틀렸을 때 두 방법이 잃는 것.
+- 읽는 자리는 15 뒤다. 폴더 번호는 30이라 커리큘럼의 18.5 소절에서 15 다음 줄에 넣고 요지 칸에 읽는 자리(15 뒤 · 29 앞)를 적었다(생성기는 소절 안에서 번호 차례로 놓아 README 표에서는 29 다음 줄에 나온다). 영역 README는 생성기로 다시 만들었다(초안 31 → 32).
+- 범위 밖이라 쓰지 않은 것: 무용성(효과가 없어 보여 멈추는) 경계와 베타 소비, 조건부 검정력, 멈춘 뒤의 편향을 고친 추정량과 구간, 서브 가우스 · 경험적 Bernstein 꼴의 신뢰 수열(Howard 외의 본문), 베이즈 방식의 멈춤 규칙, 다중 지표와 순차 검정을 함께 다루는 절차, 밴딧 배정.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 11개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 순차 검정 · 알파 소비 · always-valid · mSPRT · SPRT · O'Brien · Pocock · group sequential을 찾았다. 원리를 다룬 글은 없었다.
+- `cs/data-analysis/15`: 엿보기의 정의와 A/A 모의실험(20일 · 23 ~ 24%) · Bonferroni로 낮춘 경우를 다룬다. 순차 검정은 이름만 두 줄이다. 이 주제는 엿보기를 다시 정의하지 않고 그 숫자에서 시작했다.
+- `cs/data-analysis/11`: 독립인 검정 m개에서 하나라도 유의할 확률의 식과 Bonferroni. 다시 유도하지 않고 가리켰다.
+- `cs/data-analysis/09`(p값 · 1종 오류) · `10`(검정력 모의실험 · 유의한 결과만 모으면 부푸는 것) · `16`(가드레일) · `26`(사전 분포) · `29`(분산 줄이기): 가리키기만 했다.
+- `cs/data-analysis/27`(증상 색인)의 "순차 검정이 아니면 결과 보류" 줄은 그대로 두었다.
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다.
+
+- Mårten Schultzberg · Sebastian Ankargren, "Choosing a Sequential Testing Framework — Comparisons and Discussions", Spotify Engineering, 2023-03-21(<https://engineering.atspotify.com/2023/03/choosing-sequential-testing-framework-comparisons-and-discussions>) — 본문 전체(방법 다섯의 장단점 · 모의실험의 설정 · 표 1 ~ 3 · 권고 · 분산 줄이기에 관한 주).
+- Ramesh Johari · Leo Pekelis · David Walsh, "Always Valid Inference: Bringing Sequential Analysis to A/B Testing", arXiv 1512.04922v3(<https://arxiv.org/abs/1512.04922>) — 초록 · 1장 · 2.1절 · 3장의 정의 · 4장(정의 1 · 정리 1 · 정의 2 · 명제 1) · 5.2절 · 5.4절 식 12 · 6장과 6.1절 · 부록 B의 들머리. 5.3 ~ 5.6절의 효율 정리와 증명은 따라가지 않았다.
+- Steven Howard · Aaditya Ramdas · Jon McAuliffe · Jasjeet Sekhon, "Time-uniform, nonparametric, nonasymptotic confidence sequences", arXiv 1810.08240(<https://arxiv.org/abs/1810.08240>) — 초록 · 1장의 앞 세 쪽(신뢰 수열의 정의 · 혼합 방법), Ville의 부등식이 나오는 자리를 낱말로 찾아 확인. 나머지 본문은 읽지 않았다.
+- R 패키지 ldbounds 2.0.2(<https://cran.r-project.org/web/packages/ldbounds/index.html>) — 설명서 PDF, 꾸러미 안의 설명 글(2 · 3장), 소스 `R/alphas.R` · `R/landem.R`.
+- ICH E9 "Statistical Principles for Clinical Trials"(<https://database.ich.org/sites/default/files/E9_Guideline.pdf>) — 3.4절 · 4.5절.
+- Sebastian Ankargren · Mattias Frånberg · Mårten Schultzberg, "Bringing Sequential Testing to Experiments with Longitudinal Data (Part 1): The Peeking Problem 2.0", Spotify Engineering, 2023-07-18 — 본문 전체(수식은 글자 추출에서 빠져 글로 풀어 쓴 대목만 옮겼다).
+- Statsig 문서 "Frequentist Sequential Testing"(<https://docs.statsig.com/experiments-plus/sequential-testing>) — 구현이 mSPRT라는 것 · 결정과 효과 크기를 나누라는 권고 · 경계 z의 식(이 노트의 닫힌 식과 같은 꼴인지 확인. 그 문서는 양측에서 α/2를 쓴다).
+- R 패키지 gsDesign의 설명서와 "Spending function overview" 글도 받았으나 글의 근거로 쓰지 않았다.
+- 열지 못한 것: Lan · DeMets(1983, 학술지 사이트 403) · Wald(1945, 받은 파일이 논문이 아니었다) · Armitage 외(1969) · Robbins(1970) · Jennison · Turnbull의 책 · FDA의 적응 설계 지침(404) · Optimizely의 기술 문서(404) · Kohavi · Tang · Xu(2020). 글에는 이들을 위 출처가 옮긴 만큼만 적었다.
+
+### 돌린 실험과 돌리지 못한 것
+
+리눅스 7.0 x86-64, Python 3.12.3 표준 라이브러리, 2026-12-31. 합성 자료다(두 군 모두 분산 1인 정규 · 분산은 아는 값).
+
+- `common.py`: 소비 함수 셋, 격자 적분으로 그룹 순차 경계를 푸는 함수(ldbounds의 방법을 옮김 · 격자 간격은 증분 표준편차의 0.02배), mSPRT의 로그 가능도비와 경계 z.
+- `a_trace.py`: A/A 하나를 날마다 본 기록(보통 p · O'Brien-Fleming 꼴 경계 · 늘 유효한 p), 표본 크기와 혼합 분산에 따른 mSPRT 경계 z의 표(글에는 값 셋만 옮겼다).
+- `b_boundaries.py`: 1.96으로 K번 볼 때의 1종 오류, 분석 5번 · 20번의 경계, 분석을 건너뛸 때의 마지막 경계.
+- `c_compare.py`: 군당 2,000명 × 10,000번에서 여덟 규칙의 기각 비율 · 평균 표본 · 기각한 때의 추정값(효과 0 · 0.0886 · 0.1772).
+- `d_misspec.py`: 계획대로 · 유입 절반 · 1.5배 · 세 배까지 돌린 경우의 그룹 순차 셋과 mSPRT 셋(20,000번씩).
+- `f_apply_snippet.py`: 적용 2절의 함수 둘이 실험 A · B와 같은 값을 내는지.
+- `g_inflation.py`: 검정력 80%를 위한 최대 표본의 배수와 그때의 평균 표본(적분에 효과를 넣어 계산). 모의실험의 검정력과 셋째 자리에서 맞았다(0.7818 대 0.7785 · 0.7814).
+- `h_hourly.py`: 바꾼 질문의 검산(480번 볼 때 0.4869).
+- `e_binary.py`: 전환율 10%의 0/1 자료에 분산을 추정해 넣은 mSPRT의 A/A 기각 비율. 관측 첫 줄부터 보아도 2.4 ~ 2.9%로 α 아래였다. Johari 외 6.1절의 "α가 작지 않으면 통제되지 않을 수 있다"를 이 설정에서는 재현하지 못해 글에 싣지 않았다.
+- 글에 실은 출력 블록의 125줄을 출력 파일과 기계로 대조해 글자까지 같음을 확인했다. `a` · `b` · `c` · `d`는 두 번 돌려 출력이 같았다.
+- 돌리지 않은 것: R의 ldbounds · gsDesign(작성 환경에 R이 없다 — 경계는 직접 구현의 값이다), 분산을 추정해 넣는 정규 자료와 치우친 분포, 분산 줄이기와의 조합, 사용자당 값이 갱신되는 지표(Spotify 2023-07의 모의실험), Howard 외의 신뢰 수열, 실제 서비스 자료.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 한 줄씩 넣으면 좋다.
+
+- `cs/data-analysis/15-ab-pitfalls-srm-peeking/2-summary.md` — 3절 실험의 관찰 4 끝("그 세부는 이 노트 범위 밖이다")과 장애 2의 대처 줄에: `[30 sequential-testing](../30-sequential-testing/2-summary.md) — 알파 소비와 늘 유효한 p값의 원리 · 어느 쪽을 쓰나`. "쓰이는 자료구조·알고리즘" 표의 "Bonferroni·순차 검정" 줄의 이어지는 노트 칸에도 30을 더한다.
+- `cs/data-analysis/11-multiple-comparisons/2-summary.md` — 3절(Bonferroni)의 끝이나 "관련 주제·근거"에: `30 — 시간에 따라 여러 번 볼 때(검정끼리 상관이 높은 경우)의 오류 통제`.
+- `cs/data-analysis/10-power-and-sample-size/2-summary.md` — 6절(유의한 결과의 부풀림) 아래에: `30 6절 — 일찍 멈춘 실험의 추정값도 같은 까닭으로 부푼다`. "관련 주제·근거"의 후속 줄에도.
+- `cs/data-analysis/16-metrics-design/2-summary.md` — 가드레일을 정의한 줄 아래에: `30 — 가드레일을 실험 도중에 감시할 때의 기준`.
+- `cs/data-analysis/29-variance-reduction-cuped/2-summary.md` — 적용 3절의 "매일 보고 멈추면 보정한 p값도 부풀고" 줄에: `30 — 중간에 보려면 순차 검정`.
+- `cs/data-analysis/09-hypothesis-testing/2-summary.md` — "관련 주제·근거"의 후속에: `30 — 표본을 미리 정하지 않고 보는 검정`.
+- `cs/data-analysis/27-da-symptom-index/2-summary.md` — "종료 시점이 계획 표본인가 · 순차 검정이 아니면 결과 보류" 줄의 이어지는 노트에 30을 더하고, 증상 표에 "순차 검정인데 A/A 기각이 많다 · 순차 검정을 켠 뒤 아무것도 유의하지 않다" 줄을 넣을 때 30번으로.
+
+### 확인하지 못한 것
+
+- 그룹 순차 경계는 ldbounds의 소스를 읽고 표준 라이브러리로 옮긴 직접 구현의 값이다. R 패키지의 출력과 맞춰 보지 않았다. 검산은 모의실험의 A/A 기각 비율(4.6 ~ 5.1%)과, 경계에 효과를 넣어 계산한 검정력이 모의실험과 맞는 것뿐이다.
+- `p_n = min(p_{n−1}, 1/Λ_n)`과 정규 자료의 닫힌 식은 Johari 외의 정리 1과 식 7에서 직접 끌어낸 것이다. 같은 논문의 학회 판(KDD 2017)에 같은 식이 있는지는 열어 보지 않았다. 닫힌 식의 경계 z는 Statsig 문서의 식과 같은 꼴이다(그 문서는 양측에서 α/2를 쓴다).
+- "귀무 아래에서 혼합 가능도비가 마팅게일이고 Ville의 부등식으로 1/α 기준이 나온다"는 Howard 외 1장의 한 문장과 부록의 낱말 검색으로 이은 설명이다. Johari 외는 "표준적인 마팅게일 기법"이라고만 적는다. 증명을 따라가지 않았다.
+- 실험은 모두 분산을 아는 정규 자료다. 분산을 추정하는 경우 · 치우친 분포 · 0/1 자료에서 숫자가 어떻게 달라지는지는 보지 않았다(Spotify의 글도 같은 한계를 적는다).
+- "τ²를 모르면 작게보다 크게 잡는 쪽이 덜 잃었다"는 이 노트의 설정 하나(τ² = δ²의 16배와 16분의 1)에서 본 것이다. Spotify의 모의실험은 τ를 0.1 ~ 0.3 범위에서만 바꿨고 그 범위에서는 검정력이 비슷했다.
+- 넘겨 돌린 그룹 순차 검정의 숫자는 "넘긴 날에 마지막 경계를 그대로 쓴다"는 규칙에서 나온 것이다. Spotify는 경계를 고치는 방법(Wassmer · Brannath)을 적용하고도 0.07 ~ 0.08이었다고 적는다. 그 방법은 구현하지 않았다.
+- 장애 시나리오 1 ~ 4는 실험의 숫자로 꾸민 설명용 상황이다(글에도 그렇게 적었다). 5는 Spotify 2023-07의 보고이고 돌리지 않았다.
+- Statsig의 구현이 바뀐 때는 확인하지 않았다(2023년 글의 서술과 2026-12-31 문서의 서술이 다르다는 것만 적었다). Optimizely · Uber · Netflix · Amplitude가 mSPRT를 쓴다는 것은 Spotify 글의 서술을 옮긴 것이다.
+- 읽는 차례("15 뒤 · 29 앞")는 학습 경로의 설정에서 따로 잡아야 한다 — 폴더 이름순으로는 29 뒤에 놓인다.

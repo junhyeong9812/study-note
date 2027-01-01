@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §18에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 31 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 32 · 검수 완료 0
 
 > 데이터가 어디서 왔나 → 요약 → 추론 → 관계·모델 → 실험 → 실무(SQL·정제·시각화). 확률·분포 기초는 **math/07~09이 단일 출처**(여기서 반복하지 않음).
 > 뼈대: OpenIntro Statistics 4판(장·절 확인), Kohavi·Tang·Xu 『Trustworthy Online Controlled Experiments』(2020, 장 번호 `[?]`), Wilke 『Fundamentals of Data Visualization』, Downey 『Think Stats』 2판, Tukey 『Exploratory Data Analysis』.
@@ -55,6 +55,7 @@
 | 15 | `ab-pitfalls-srm-peeking` | **SRM**(표본 비율 불일치)·엿보기·간섭 | 필수 | 초안(Claude) | [15-ab-pitfalls-srm-peeking](15-ab-pitfalls-srm-peeking/) |
 | 16 | `metrics-design` | 목표·가드레일·대리 지표 | 권장 | 초안(Claude) | [16-metrics-design](16-metrics-design/) |
 | 29 | `variance-reduction-cuped` | 실험 전 데이터로 지표의 분산 줄이기(CUPED)·줄어드는 몫 = 설명된 분산(R²)·같은 표본으로 더 작은 효과·공변량의 조건(읽는 자리: 15 뒤 · 16 앞) | 권장 | 초안(Claude) | [29-variance-reduction-cuped](29-variance-reduction-cuped/) |
+| 30 | `sequential-testing` | 중간에 봐도 오류율이 지켜지는 검정·그룹 순차(알파 소비)와 늘 유효한 추론(mSPRT)·검정력과 유연함의 맞바꿈·언제 어느 쪽을 쓰나(읽는 자리: 15 뒤 · 29 앞) | 권장 | 초안(Claude) | [30-sequential-testing](30-sequential-testing/) |
 
 ## 18.6 실무
 
