@@ -10,7 +10,10 @@
 
 ```text
 (가) GreeterTest.kt:1:20: error: unresolved reference 'Test'.
-(나) GreeterTest.kt:5:6: error: cannot access class 'org.junit.jupiter.api.Test'. Check your module classpath for missing or conflicting dependencies.
+     GreeterTest.kt:5:6: error: unresolved reference 'Test'.
+(나) GreeterTest.kt:1:20: error: unresolved reference 'Test'.
+     GreeterTest.kt:5:6: error: cannot access class 'org.junit.jupiter.api.Test'. Check your module classpath for missing or conflicting dependencies.
+     GreeterTest.kt:5:6: error: illegal annotation class 'Test'.
 (다) (exit 0)
 ```
 
@@ -93,6 +96,7 @@ Types.kt:7:11: error: (같은 글)
 |   +-- c_list() [OK]
 |   +-- d_array() [X] expected: [I@1fdfafd2<[1, 2, 3]> but was: [I@14c01636<[1, 2, 3]>
 |   +-- e_arrayContent() [X] Array elements differ at index 2. Expected element <3>, actual element <4>.
+|   |     Expected <[1, 2, 3]>, actual <[1, 2, 4]>.
 |   +-- f_double() [X] expected: <0.3> but was: <0.30000000000000004>
 |   +-- g_doubleTolerance() [OK]
 ```
@@ -127,7 +131,8 @@ Types.kt:7:11: error: (같은 글)
 - ★ **`second` 는 실패하고 `fifth` 는 돌지 않는다.** 블록은 같지만 `fifth` 는 식 본문이라 함수의 반환 타입이 `assertFailsWith` 가 돌려주는 `IllegalStateException` 이 된다. Jupiter 는 값을 돌려주는 `@Test` 메서드를 실행하지 않고 경고만 낸다. `withdrawUnchecked` 가 아무것도 던지지 않는다는 같은 버그를 `second` 는 알리고 `fifth` 는 알리지 못한다.
 - **`third` 의 메시지는 직접 준 글 · 기대한 타입 · 실제로 던져진 예외의 차례다.** 잔액보다 큰 출금은 `check` 가 막으므로 `IllegalStateException` 이 나온다. 기대한 타입이 틀린 테스트다.
 - **`first` 는 확인했다.** 돌려받은 예외의 메시지까지 견줘, `withdraw(0)` 의 `require` 가 던진 것임을 본다.
-- ★ **`fourth` 와 `sixth` 는 통과했지만 약하다.** `fourth` 는 `RuntimeException` 을 기대해 어떤 하위 타입이 나와도 통과한다. `sixth` 는 준비 줄 `Account(-100)` 이 `IllegalArgumentException` 을 던져 통과했고 `withdraw(0)` 은 불리지도 않았다 — `withdraw` 의 `require` 를 지워도 통과한다.
+- **`fourth` 는 막힌다는 것까지만 확인했다.** `withdraw(500)` 에 닿았고 그것이 던졌으니 `check` 를 지우면 실패한다. 그러나 `RuntimeException` 을 기대해 어떤 하위 타입이 나와도 통과하므로, 잔액 때문에 막혔는지는 말해 주지 않는다.
+- ★ **`sixth` 는 통과했지만 확인하지 못했다.** 준비 줄 `Account(-100)` 이 `IllegalArgumentException` 을 던져 통과했고 `withdraw(0)` 은 불리지도 않았다 — `withdraw` 의 `require` 를 지워도 통과한다.
 
 ### 6. `b` 와 `e` 가 컴파일되지 않는다 — 스마트 캐스트를 만드는 것은 kotlin-test 단언의 계약이다
 
@@ -184,7 +189,7 @@ after  counter=2 items=[a, b]
 **왜 그런가**
 
 - **도는 것은 `basic` 과 `large` 다.** 나머지 다섯은 실패하지 않고 수에서 빠진다.
-- ★ **경고가 나오는 것은 엔진이 「테스트로 표시됐지만 규칙을 어겼다」고 알아본 것뿐이다.** `shortForm` 은 `Int` 를 돌려주고, `Small` 은 `inner` 가 없어 정적 중첩 클래스다(그 안의 `small` 이 함께 빠진다).
+- ★ **경고가 나오는 것은 엔진이 「테스트로 표시됐지만 규칙을 어겼다」고 알아본 것뿐이다.** `shortForm` 은 `Int` 를 돌려주고, `Small` 은 `inner` 가 없어 정적 중첩 클래스다(그 안의 `small` 이 함께 빠진다 — 이름이 `SmallTest` 였다면 경고는 그대로이고 따로 선 테스트 클래스로 찾아져 돌았을 것이다).
 - ★ **아무 말 없이 빠지는 셋은 엔진이 보지도 못한 것이다.** `helperCheck` 에는 표시가 없다. `spec` 은 클래스 이름 `PriceSpec` 이 런처의 기본 무늬(`Test` 로 시작하거나 `Test` · `Tests` 로 끝남)에 맞지 않아 클래스가 열리지 않는다. `standalone` 은 `PriceTestKt` 클래스의 정적 메서드가 되는데 그 이름도 무늬에 맞지 않는다(직접 골라 돌려도 정적 메서드라 경고와 함께 빠진다).
 - **`inner` 는 중첩 클래스가 바깥 객체를 갖게 한다.** JUnit 은 `inner` 클래스만 `@Nested` 묶음으로 받는다.
 
@@ -242,5 +247,5 @@ after  counter=2 items=[a, b]
 ## 실행 환경
 
 이 파일의 출력은 모두 **kotlinc 2.4.20 · Temurin JDK 21.0.5 · JUnit 6.1.3** 의 콘솔 런처(`--disable-ansi-colors --details-theme=ascii`)에서 질문 글의 소스를 그대로 돌려 받은 것이다.
-출력에서는 엔진 셋의 줄 · `MethodSource […]` 줄 · 경고의 시각 줄과 `Source:` 줄 · 실패 목록의 일부 · 컨테이너의 수와 요약의 일부 줄 · 걸린 시간 · 컴파일 오류의 소스 인용 줄을 뺐다. 객체의 해시와 테스트가 찍히는 차례는 **관찰이지 보장이 아니다**.
+출력에서는 엔진 셋의 줄 · `MethodSource […]` 줄 · 경고의 시각 줄과 `Source:` 줄 · 실패 목록의 일부 · 컨테이너의 수와 요약의 일부 줄 · 걸린 시간 · 컴파일 오류의 소스 인용 줄을 뺐고, 4번의 일곱 줄은 이름 차례로 다시 늘어놓았다. 객체의 해시와 테스트가 찍히는 차례는 **관찰이지 보장이 아니다**.
 10번의 「고친 뒤 찾은 4 · 통과 1 · 실패 3」도 고친 파일을 돌려 확인했다.

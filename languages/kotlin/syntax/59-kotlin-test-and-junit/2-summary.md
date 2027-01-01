@@ -8,7 +8,7 @@
 
 - **`kotlin.test.Test` 는 JUnit 의 `@Test` 에 붙인 다른 이름이다.** → 컴파일하면 클래스 파일에는 JUnit 의 애너테이션이 남는다
 - **단언 함수는 실패를 알리는 일을 `Asserter` 에게 맡긴다.** → 같은 `assertEquals` 가 클래스패스에 따라 다른 글과 다른 예외 클래스로 실패한다
-- **단언 함수가 Kotlin 의 타입을 쓴다.** → 타입이 다른 두 값의 비교는 컴파일에서 막히고, `assertNotNull` 뒤에는 스마트 캐스트가 된다
+- **단언 함수가 Kotlin 의 타입을 쓴다.** → `Long` 과 `Int` 처럼 서로 무관한 타입의 비교는 컴파일에서 막히고, `assertNotNull` 뒤에는 스마트 캐스트가 된다
 - **JUnit 은 값을 돌려주는 메서드를 테스트로 돌리지 않는다.** → `fun 이름() = assertFailsWith…` 처럼 쓴 테스트는 실패하지 않고 **빠진다**
 
 ```text
@@ -54,8 +54,8 @@ GreeterTest.kt:5:6: error: cannot access class 'org.junit.jupiter.api.Test'. Che
 (exit 0)
 ```
 
-- **`kotlin-test.jar` 에는 단언 함수만 있고 `Test` 가 없다.** `assertEquals` 의 import 는 통과했고 `Test` 만 찾지 못했다. JVM 에서 `Test` 를 정의하는 것은 어댑터이고, 어댑터만 있고 JUnit 이 없으면 별칭이 가리키는 클래스를 찾지 못한다(둘째 실행).
-- **클래스 파일에 남는 것은 JUnit 의 애너테이션이다.** 컴파일한 클래스에 `javap -v` 를 돌리면 `greets` 메서드의 `RuntimeVisibleAnnotations` 에 `org.junit.jupiter.api.Test` 가 찍히고 `kotlin.test` 라는 글자는 없다. Jupiter 엔진에게 이 클래스는 Java 로 쓴 테스트 클래스와 다르지 않다.
+- **`kotlin-test.jar` 에는 단언 함수만 있고 `Test` 가 없다.** `assertEquals` 의 import 는 통과했고 `Test` 만 찾지 못했다(실행마다 `Test` 에 걸린 오류가 둘 · 셋 나왔고, 위에는 하나씩만 옮겼다). JVM 에서 `Test` 를 정의하는 것은 어댑터이고, 어댑터만 있고 JUnit 이 없으면 별칭이 가리키는 클래스를 찾지 못한다(둘째 실행).
+- **클래스 파일에 남는 것은 JUnit 의 애너테이션이다.** 컴파일한 클래스에 `javap -v` 를 돌리면 `greets` 메서드의 `RuntimeVisibleAnnotations` 에 `org.junit.jupiter.api.Test` 가 찍히고 `kotlin.test.Test` 라는 이름은 남지 않는다. Jupiter 엔진에게 이 클래스는 Java 로 쓴 테스트 클래스와 다르지 않다.
 - 빌드 도구를 쓰면 이 조각 맞추기를 도구가 한다. Kotlin 문서는 Gradle 에서 `kotlin("test")` 하나만 적으면 기본으로 JUnit 4 용 어댑터(`kotlin-test-junit`)가 골라지고, 테스트 작업에서 `useJUnitPlatform()` 을 부르면 JUnit 5 용이 골라진다고 적는다. 이 글은 Gradle 로 돌리지 않았다.
 
 ### (2) 실패 출력 읽기 — 상태 표시와 스택의 맨 아래 줄
@@ -111,13 +111,13 @@ Failures (2):
 
 - **표시는 셋이 나왔다 — `[OK]` 통과 · `[X]` 실패 · `[S]` 건너뜀.** `@Ignore` 는 JUnit 의 `@Disabled` 라서 출력도 `is @Disabled` 라고 말한다. 건너뛴 테스트는 실패로 세지 않는다.
 - **실패는 두 종류다.** `total of two items` 는 단언이 던진 `AssertionFailedError` 이고, `average of empty cart` 는 검사 대상이 던진 `ArithmeticException` 이다. 엔진에게는 둘 다 「테스트에서 예외가 올라왔다」이다.
-- **스택은 위에서 아래로 「던진 곳 → 부른 곳」이고, 내 테스트의 줄은 맨 아래다.** 단언의 실패에서는 위 네 줄이 JUnit 과 kotlin-test 의 프레임이고 다섯째 줄 `CartTest.kt:10` 이 그 단언을 적은 줄이다. 검사 대상이 던졌으면 맨 위가 검사 대상의 줄(`Cart.kt:5`)이고 그 아래가 테스트의 줄이다.
+- **스택은 위에서 아래로 「던진 곳 → 부른 곳」이고, 내 테스트의 줄은 맨 아래다.** 단언의 실패에서는 위 네 줄이 JUnit 과 kotlin-test 의 프레임이고 다섯째 줄 `CartTest.kt:10` 이 그 단언을 적은 줄이다. 검사 대상이 던졌으면 맨 위가 검사 대상의 줄(`Cart.kt:5`)이고 그 아래가 테스트의 줄이다. 다만 런처의 실패 목록은 스택을 예외마다 열 줄까지만 찍고 나머지를 `[...]` 로 줄인다 — 단언의 프레임이 열 줄을 채우면 내 줄이 잘려 보이지 않는다((4)의 `assertContentEquals` 실패가 그랬다).
 - **그 아래에 있던 리플렉션과 엔진의 프레임은 런처가 지운다.** User Guide 의 Stack Trace Pruning 절은 `org.junit` 등의 호출을 스택에서 지우되 `org.junit.jupiter.api.Assertions` 의 호출은 남긴다고 적는다. `kotlin.test` 의 프레임은 지우는 목록에 없어서 남는다.
 - **백틱 이름은 그대로 메서드 이름이 된다.** 출력의 `sums prices()` 가 그것이다. Kotlin 의 코딩 규약은 빈칸이 든 이름을 「In tests (and only in tests)」 쓸 수 있다고 적는다. 요약의 줄들(위에는 넷만 옮겼다)과 종료 코드(실패가 있으면 1)는 콘솔 런처의 것이다. Java 갈래의 61번 주제(`languages/java/syntax/61-junit-jupiter-tests-and-assertions`)가 상태와 요약을 자세히 다룬다.
 
 ### (3) 메시지를 만드는 것은 `Asserter` 다 — 같은 단언, 두 가지 글
 
-단언 함수는 비교와 실패 알림을 직접 하지 않고 `asserter` 에게 넘긴다. 소스에서 `assertEquals` 의 몸은 `asserter.assertEquals(message, expected, actual)` 한 줄이다. JVM 에서 `asserter` 는 `ServiceLoader` 로 어댑터가 내놓은 것을 찾고, 없으면 `DefaultAsserter` 를 쓴다. 아래 두 줄을 `main` 에서 돌리되 실행 클래스패스만 바꿨다(`show` 는 블록을 돌려 `AssertionError` 를 잡고 그 클래스 이름과 메시지를 찍는 도우미다).
+단언 함수는 실패 알림을 직접 하지 않고 `asserter` 에게 넘긴다. 소스에서 `assertEquals` 의 몸은 `asserter.assertEquals(message, expected, actual)` 한 줄이라 비교까지 맡긴다(`assertFailsWith` 처럼 판정은 스스로 하고 실패만 넘기는 것도 있다). JVM 에서 `asserter` 는 `ServiceLoader` 로 어댑터가 내놓은 것을 찾고, 없으면 `DefaultAsserter` 를 쓴다. 아래 두 줄을 `main` 에서 돌리되 실행 클래스패스만 바꿨다(`show` 는 블록을 돌려 `AssertionError` 를 잡고 그 클래스 이름과 메시지를 찍는 도우미다).
 
 ```kotlin
 show("equals+message") { assertEquals(3000, 2000, "두 물건의 합") }
@@ -142,7 +142,7 @@ notNull -> org.opentest4j.AssertionFailedError: actual value is null ==> expecte
 
 ### (4) `assertEquals` 의 타입 검사와 같음의 종류
 
-`assertEquals` 의 선언은 `fun <@OnlyInputTypes T> assertEquals(expected: T, actual: T, message: String? = null)` 이다. `T` 는 두 인자의 타입 가운데 하나로 정해져야 하고, 둘을 함께 덮는 `Any` 로 넓혀지지 않는다.
+`assertEquals` 의 선언은 `fun <@OnlyInputTypes T> assertEquals(expected: T, actual: T, message: String? = null)` 이다. `T` 는 두 인자의 타입 가운데 하나로 정해져야 하고, 둘을 함께 덮는 `Any` 로 넓혀지지 않는다. 한쪽이 다른 쪽의 상위 타입이면(`Int?` 와 `Int`, `List` 와 `MutableList`) 상위 타입이 `T` 가 되어 컴파일된다.
 
 ```kotlin
 import kotlin.test.assertEquals
@@ -164,7 +164,7 @@ Types.kt:7:11: error: (같은 글)
 ```
 
 - **`Long` 과 `Int`, `String` 과 `Int` 의 비교는 컴파일에서 막혔다**(`b` · `c`). `a` 는 통과했다 — 정수 리터럴 `1` 은 `Long` 으로 읽힐 수 있어서다(돌려 보면 단언도 통과한다).
-- **`assertEquals<Any>` 로 타입을 직접 적으면 컴파일되고 실행에서 실패한다.** 메시지는 `expected: java.lang.Long@556d0826<1> but was: java.lang.Integer@66ce957f<1>` 였다. 두 값의 글자가 같으면 JUnit 이 클래스 이름과 해시를 붙인다(해시는 실행마다 다르다). JUnit 의 `Assertions.assertEquals(100L, account.balance)` 를 Kotlin 에서 직접 부르면 컴파일되고 같은 꼴로 실패했다 — 컴파일에서 막아 주는 것은 kotlin-test 의 선언이다.
+- **`assertEquals<Any>` 로 타입을 직접 적으면 컴파일되고 실행에서 실패한다.** 메시지는 `expected: java.lang.Long@556d0826<1> but was: java.lang.Integer@66ce957f<1>` 였다. 두 값의 글자가 같으면 JUnit 이 클래스 이름과 해시를 붙인다(해시는 실행마다 다를 수 있다). JUnit 의 `Assertions.assertEquals(100L, account.balance)` 를 Kotlin 에서 직접 부르면 컴파일되고 같은 꼴로 실패했다 — 컴파일에서 막아 주는 것은 kotlin-test 의 선언이다.
 
 같음을 정하는 것은 `==`, 곧 `equals` 다. 아래 일곱 줄을 돌렸다(`Point` 는 보통 클래스, `Money` 는 `data class`).
 
@@ -232,7 +232,7 @@ class AccountTest {
 ```
 
 - **돌려받은 예외로 단언을 잇는다**(`a`). 타입만 보면 다른 줄이 던진 같은 타입의 예외와 구별되지 않으므로 메시지까지 본다.
-- **아무것도 던지지 않으면 `but was completed successfully.`, 다른 타입이면 `but was <그 예외>` 다**(`b` · `c`). 다른 타입일 때는 그 예외가 원인(`Caused by`)으로 붙어 스택에 검사 대상의 줄이 함께 나온다.
+- **아무것도 던지지 않으면 `but was completed successfully.`(블록의 마지막 식이 값을 내면 뒤에 `with the result: <값>.` 이 붙는다), 다른 타입이면 `but was <그 예외>` 다**(`b` · `c`). 다른 타입일 때는 그 예외가 원인(`Caused by`)으로 붙어 스택에 검사 대상의 줄이 함께 나온다.
 - **넓게 기대하면 넓게 통과한다**(`d`). `RuntimeException` 을 기대하면 `IllegalStateException` 도 `IllegalArgumentException` 도 통과한다.
 - **블록 안의 어느 줄이 던졌는지는 가리지 않는다**(`g`). 준비 줄 `Account(-100)` 이 같은 타입을 던져서, 검사하려던 `withdraw(0)` 은 불리지도 않은 채 통과했다. 준비는 블록 밖에 둔다.
 - **`e` 는 돌지 않았다.** 식 본문으로 쓰면 함수의 반환 타입이 `assertFailsWith` 가 돌려주는 예외 타입이 된다. Jupiter 는 값을 돌려주는 `@Test` 메서드를 실행하지 않고 경고만 낸다. `@Test` 는 여섯인데 찾은 테스트는 5 다. 같은 블록을 가진 `b` 가 실패했으니 `e` 도 돌았다면 실패했을 테스트다.
@@ -333,8 +333,8 @@ class PriceSpec {
 [         2 tests failed          ]
 ```
 
-- **테스트로 적은 함수 일곱 가운데 둘만 돌았다.** 나머지 다섯은 실패로 보고되지 않고 수에서 빠졌다. 경고가 나온 것은 둘이다 — 값을 돌려주는 함수와 `inner` 가 없는 `@Nested` 클래스. Kotlin 의 중첩 클래스는 `inner` 를 붙이지 않으면 바깥 객체를 갖지 않는 정적 클래스이고([27번 주제](../27-nested-and-inner-classes/)), User Guide 는 「Only non-static nested classes (i.e. inner classes) can serve as `@Nested` test classes」라고 적는다.
-- **아무 말 없이 빠진 것은 셋이다** — 표시가 없는 `noAnnotation`, 최상위 함수 `topLevel`, 클래스 `PriceSpec` 의 테스트. 런처는 클래스패스를 뒤질 때 이름이 기본 무늬 `^(Test.*|.+[.$]Test.*|.*Tests?)$` 에 맞는 클래스만 연다. 최상위 함수는 `PriceTestKt` 라는 클래스의 정적 메서드가 되므로 이름도 맞지 않고, 그 클래스를 직접 골라 돌려도 「must not be static」 경고와 함께 빠졌다(찾은 테스트 0 · 종료 코드 0).
+- **테스트로 적은 함수 일곱 가운데 둘만 돌았다.** 나머지 다섯은 실패로 보고되지 않고 수에서 빠졌다. 경고가 나온 것은 둘이다 — 값을 돌려주는 함수와 `inner` 가 없는 `@Nested` 클래스. Kotlin 의 중첩 클래스는 `inner` 를 붙이지 않으면 바깥 객체를 갖지 않는 정적 클래스이고([27번 주제](../27-nested-and-inner-classes/)), User Guide 는 「Only non-static nested classes (i.e. inner classes) can serve as `@Nested` test classes」라고 적는다. 다만 그 클래스의 이름이 아래의 무늬에 맞으면(`SmallTest` 처럼) 경고는 그대로 나오고, 묶음이 아니라 따로 선 테스트 클래스로 찾아져 돈다(돌려 봤다).
+- **아무 말 없이 빠진 것은 셋이다** — 표시가 없는 `noAnnotation`, 최상위 함수 `topLevel`, 클래스 `PriceSpec` 의 테스트. 런처는 클래스패스를 뒤질 때 이름이 기본 무늬 `^(Test.*|.+[.$]Test.*|.*Tests?)$` 에 맞는 클래스만 연다. 최상위 함수는 `PriceTestKt` 라는 클래스의 정적 메서드가 되므로 이름도 맞지 않고, 그 클래스를 직접 골라 돌려도 「must not be static」 경고와 함께 빠졌다(찾은 테스트 0 · 종료 코드 0). 파일 이름이 `TestTop.kt` 처럼 `Test` 로 시작하면 클래스가 열려 `--scan-classpath` 에서도 이 경고가 나온다.
 - 찾은 테스트가 하나도 없어도 종료 코드는 0 이다. `--fail-if-no-tests` 를 주면 2 가 된다(돌려 봤다). `private` 을 붙인 테스트 함수는 「must not be private」 경고와 함께 빠졌고, `object` 안의 테스트는 이 판에서 돌았다 — 문서가 하지 말라고 한 자리이므로 기대지 않는다(둘 다 따로 돌려 봤다).
 
 ### (9) 실습의 테스트 파일 읽기 — `@Nested inner class`·백틱 이름·매개변수 테스트
@@ -381,7 +381,7 @@ class ShippingTest {
 
 ## 문법 — 형태와 규칙
 
-**형태** — (9)의 `ShippingTest` 가 실습의 테스트 파일이 쓰는 꼴이다. 테스트는 클래스의 멤버 함수이고 인자가 없으며 `Unit` 을 돌려준다(매개변수 테스트만 인자를 받는다).
+**형태** — (9)의 `ShippingTest` 가 실습의 테스트 파일이 쓰는 꼴이다. 테스트는 클래스의 멤버 함수이고 인자가 없으며 `Unit` 을 돌려준다(이 글에서 인자를 받는 것은 매개변수 테스트뿐이다).
 
 **주의할 꼴** — 컴파일은 되지만 뜻이 다른 꼴이 다섯 있고 모두 위에서 돌렸다: 식 본문으로 쓴 `@Test fun f() = assertFailsWith<E> { … }`((5)) · `inner` 없는 `@Nested class`((8)) · 파일의 최상위에 둔 `@Test fun`((8)) · 준비와 호출을 함께 넣은 `assertFailsWith<RuntimeException> { … }`((5)) · `assertEquals(배열, 배열)`((4)).
 
@@ -389,8 +389,8 @@ class ShippingTest {
 
 1. **식 본문으로 쓴 예외 테스트가 통과한 줄 안다.** 돌지 않은 것이다. 경고 한 줄과 찾은 테스트의 수로만 드러난다((5)).
 2. **`expected` 와 `but was` 를 거꾸로 읽는다.** 앞이 테스트가 바란 값이고 뒤가 코드가 낸 값이다. 인자를 바꿔 적은 테스트에서는 메시지가 거꾸로다((3)).
-3. **스택의 맨 위 줄을 고칠 줄로 본다.** 단언이 던졌으면 맨 위는 JUnit 의 줄이고 내 줄은 맨 아래다((2)).
-4. **「실패 0」을 통과로 읽는다.** 이름이 무늬에 맞지 않는 클래스와 최상위 함수의 테스트는 경고도 없이 빠진다((8)).
+3. **스택의 맨 위 줄을 고칠 줄로 본다.** 단언이 던졌으면 맨 위는 JUnit 의 줄이고 내 줄은 맨 아래다. 맨 아래가 `[...]` 이면 내 줄은 잘린 것이다((2)).
+4. **「실패 0」을 통과로 읽는다.** 이름이 무늬에 맞지 않는 클래스의 테스트는 경고도 없이 빠진다 — `PriceTest.kt` 의 최상위 함수도 `PriceTestKt` 에 들어가 그렇게 된다((8)).
 5. **`lateinit … has not been initialized` 를 검사 대상의 버그로 읽는다.** 테스트의 준비 함수가 돌지 않았다는 뜻이다((7)).
 6. **타입 오류를 `assertEquals<Any>` 로 넘긴다.** 컴파일은 되지만 `Long` 과 `Int` 는 `equals` 가 거짓이라 실행에서 실패한다((4)).
 
@@ -418,10 +418,10 @@ class ShippingTest {
 ## 핵심 문장
 
 1. **kotlin-test 는 단언 함수와 별칭이고, 테스트를 찾아 부르는 것은 JUnit 이다** — 클래스 파일에는 JUnit 의 애너테이션이 남는다.
-2. 실패 메시지는 **기대가 앞, 실제가 뒤**이고, 스택에서 **내 테스트의 줄은 맨 아래**다.
-3. `assertEquals` 는 **타입이 다른 비교를 컴파일에서 막고**, 같음은 `equals` 가 정한다 — 배열은 `assertContentEquals`.
+2. 실패 메시지는 **기대가 앞, 실제가 뒤**이고, 스택에서 **내 테스트의 줄은 맨 아래**다(열 줄에서 잘리지 않았을 때).
+3. `assertEquals` 는 **`Long` 과 `Int` 처럼 무관한 타입의 비교를 컴파일에서 막고**, 같음은 `equals` 가 정한다 — 배열은 `assertContentEquals`.
 4. `assertFailsWith` 는 **예외를 돌려주고 하위 타입도 받으며 블록의 어느 줄이 던졌는지 가리지 않는다.**
-5. **값을 돌려주는 테스트 함수 · 최상위 함수 · `inner` 없는 `@Nested` · 이름이 무늬에 맞지 않는 클래스의 테스트는 실패하지 않고 빠진다.**
+5. **값을 돌려주는 테스트 함수 · 최상위 함수 · `inner` 없는 `@Nested` · 이름이 무늬에 맞지 않는 클래스의 테스트는 실패하지 않고 빠진다**(`inner` 없는 `@Nested` 는 이름이 무늬에 맞으면 따로 돈다).
 
 ## 관련 자료
 
@@ -445,6 +445,6 @@ class ShippingTest {
 
 **기준 소스** — kotlinc 2.4.20 배포본에 든 `kotlin-test-sources.jar` · `kotlin-test-junit5-sources.jar` 를 풀어 읽었고, 같은 파일이 저장소 `JetBrains/kotlin` 의 태그 `v2.4.20` 아래 `libraries/kotlin.test/` 에 있는 것을 확인했다. JUnit 은 User Guide 6.1.3 의 쪽들(Test Classes and Methods · Nested Tests · Test Instance Lifecycle · Test Execution Order · Console Launcher · Stack Trace Pruning · Discovery Issues)을 받아 읽었다.
 **실행 검증** — 이 글의 출력 · 오류 · 경고는 모두 **kotlinc 2.4.20**(`kotlinc -version` 이 `kotlinc-jvm 2.4.20 (JRE 21.0.5+11-LTS)`) **· Temurin JDK 21.0.5 · junit-platform-console-standalone 6.1.3**(리눅스 x86-64)에서 실제로 얻었다. `kotlin-test.jar` 와 `kotlin-test-junit5.jar` 는 kotlinc 배포본의 `lib/` 에 든 것이고 JUnit 은 Maven Central 에서 받았다. 런처는 `execute --disable-ansi-colors --disable-banner --details-theme=ascii --scan-classpath out` 으로 돌렸다.
-**출력에서 뺀 것** — 엔진의 줄(`JUnit Platform Suite` · `JUnit Jupiter` · `JUnit Vintage`) · `MethodSource […]` 줄 · 경고의 시각 줄과 `Source:` 줄 · 실패 목록의 일부 · 컨테이너의 수와 요약의 일부 줄 · 걸린 시간 · 컴파일 오류의 소스 인용 줄. 소스는 import 와 검사 대상을 줄여 보인 곳이 있다((2)는 파일 전체라 스택의 줄 번호와 맞는다). 객체의 해시(`@16ecee1` 등)는 실행마다 다르다.
+**출력에서 뺀 것** — 엔진의 줄(`JUnit Platform Suite` · `JUnit Jupiter` · `JUnit Vintage`) · `MethodSource […]` 줄 · 경고의 시각 줄과 `Source:` 줄 · 실패 목록의 일부 · 컨테이너의 수와 요약의 일부 줄 · 걸린 시간 · 컴파일 오류의 소스 인용 줄과 (1)에서 같은 이름에 걸린 나머지 오류. (4)의 일곱 줄은 이름 차례로 다시 늘어놓았다(런처가 찍은 차례는 다르다). 소스는 import 와 검사 대상을 줄여 보인 곳이 있다((2)는 파일 전체라 스택의 줄 번호와 맞는다). 객체의 해시(`@16ecee1` 등)는 실행마다 다를 수 있다.
 **버전** — 2026-12-31 기준 Kotlin 의 최신 정식 판은 2.5.0(2026-12-02)이고 JUnit 의 최신 정식 판은 6.1.3 이다. 이 갈래의 기준 판인 2.4.20 으로 돌렸고 2.5.0 에서는 돌리지 않았다. 사이트의 실습 러너가 쓰는 판은 확인하지 못했다 — 판이 다르면 메시지의 글자와 경고 문구가 다를 수 있다.
 **경계** — 테스트 설계 · 테스트 대역 · 픽스처 전략은 `cs/testing` 이, 콘솔 런처의 상태와 요약 · `assertThrows` · `assertAll` · 매개변수 테스트의 공급원은 Java 갈래의 61번 주제가 맡는다. 멀티플랫폼(JS · Native)에서의 kotlin-test 와 JUnit 4 · TestNG 어댑터는 다루지 않았다.
