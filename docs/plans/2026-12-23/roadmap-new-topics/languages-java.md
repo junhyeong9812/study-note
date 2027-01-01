@@ -118,3 +118,62 @@
 ### 출처 대조
 
 정리 글의 문장과 표 줄 약 270개(기계로 센 수 — 안내 문장도 들어 있다)를 읽으며 사실을 적은 것을 User Manual 9.9.4 의 쪽들과 `services.gradle.org` 의 현재 버전을 새로 받아 대조했다. 영문 인용은 받은 쪽과 글자가 모두 같았다. 정리 글의 실험 여덟 묶음과 질문 열 개의 소스, 단계 학습의 바꾼 질문을 Gradle 9.9.4 · JDK 21.0.5 로 다시 돌렸고 걸린 시간을 빼고 작업 줄과 결과가 같았다. 정리 글에서 바로잡은 것 — `doLast` 밖의 코드가 어떤 작업을 부르든 돈다고 한 두 곳(작업의 구성 블록은 그 작업이 필요할 때만 돈다) · 실행 단계가 `doLast` 안뿐이라고 한 것(`doFirst` 도 그렇다) · `dependsOn` 만 무엇이 도는지를 바꾼다고 한 것(`finalizedBy` 도 작업을 넣는다) · `DefaultTask` 를 묶음 작업의 표시라고 한 것 · 테스트 소스가 다시 컴파일되는 때를 공개된 모양의 변화로만 적은 것(패키지 안에 보이는 메서드를 더해도 다시 돌았다) · 지문은 시각을 보지 않는다고만 한 것(수정 시각과 크기가 둘 다 그대로면 지난번 지문을 다시 쓴다 — 문서의 말이고 돌려 보니 내용을 고쳐도 `UP-TO-DATE` 였다) · 빌드 캐시가 나누는 것(지문이 아니라 출력) · JUnit 이 「jar 쪽에」 들어가지 않는다고 한 것(클래스패스) · 제약의 뜻(보통 「이 버전 이상」) · 앞 주제의 글자와 다른 인용. 공개 메서드의 반환 타입이 쓰는 쪽의 컴파일에 필요하다는 것을 (7)에 더했다(질문 7의 답이 기대는 사실이다). 질문 6에는 빠져 있던 `Main` 을 넣었고, 정답 10의 출력에서 뺀 작업 줄을 실행 환경에 밝혔고, 답을 먼저 말하던 힌트 여덟을 고쳤다. 주석 한 줄이 `.class` 를 바꾸는 까닭은 두 클래스를 `javap` 로 견줘 줄 번호 표만 달라진 것을 확인했고, `-x` 로 뺀 `test` 가 목록에 나타나지 않는 것과 JUnit Platform 에서 이름으로 거르지 않는 것은 문서의 테스트 쪽에서 해당 문장을 찾아, 셋을 「확인하지 못한 것」에서 뺐다. 남은 약한 곳은 위 「확인하지 못한 것」의 나머지와, 돌리지 않고 문서로만 적은 것(빌드 캐시 · `platform` · 래퍼 · 24시간 캐시)이다.
+
+## 63-jdbc-statements-and-transactions — JDBC 문장과 트랜잭션 (2026-12-31)
+
+### 범위
+
+- `java.sql` 의 타입과 메서드가 무엇을 돌려주고 언제 던지는가: 연결 얻기(`DriverManager` 가 드라이버를 찾는 법 · `No suitable driver` · `DataSource`) · 실행 메서드 셋의 반환값 · `PreparedStatement` 의 자리표(1 부터 · 값의 자리에만 · 남는 값) · `ResultSet` 의 커서와 `NULL`(`getInt` 의 0 · `wasNull` · `getObject`) · 닫히는 차례(문장을 닫거나 다시 실행하면 결과가 닫힌다) · 자동 커밋과 `setAutoCommit(false)` · `commit` / `rollback` 의 관용구와 세이브포인트 · `SQLException` 의 `SQLState` 와 하위 클래스 · 생성된 키와 묶어 보내기.
+- API 의 계약까지만 맡았다. 원자성과 격리 수준 · 연결 풀 · `@Transactional` · 인젝션의 방어 · 묶음의 성능은 `cs/` 의 글을 가리켰다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합) · `metadata.md`. 영역 목록(`languages/java/syntax/README.md`)에 63번 줄 · 주제 수 · 겹침 표 한 줄 · 「더한 주제」에 한 마디를 더했다.
+
+### 꼴에서 정한 것
+
+- 절의 골격 · 문항 수(10) · 질문의 꼴은 앞의 두 편(61 · 62번)을 따랐다. 분류는 `표준 API`(JDK 의 `java.sql` 모듈이다 — 실험에 쓴 드라이버만 JDK 밖이다), 우선은 분석의 등급대로 B, 선행은 작업 목록대로 26 이다.
+- 「구현 세부사항 대 언어 보장」의 층은 「Java 언어 / JDBC 의 문서와 명세가 약속한 것 / 문서가 구현에 맡긴 것 / 이 드라이버와 DB 의 관찰」로 두었다. 실험의 DB 가 하나뿐이라 드라이버에 달린 결과를 이 표와 본문의 괄호로 갈라 적었다.
+- 낱말: connection 은 「연결」(`cs/database` 의 글은 「커넥션」으로 적는다), statement 는 「문장」, placeholder 는 「자리표」, batch 는 「묶음」 · 「묶어 보내기」, auto-commit 은 「자동 커밋」, savepoint 는 「세이브포인트」로 적었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `languages/` · `cs/` · `playground/` 에서 `jdbc` · `PreparedStatement` 를 찾았다(예순 곳 남짓). JDBC 의 타입과 메서드 자체를 맡은 글은 없었다.
+- `cs/database/13-transactions-acid` 가 자동 커밋이 기본이라는 것과 「롤백했는데 남았다」의 사고, 실패한 트랜잭션을 PostgreSQL 과 MySQL 이 달리 다루는 것을 다룬다(JDBC 는 적용 절의 코드 한 토막). 이 글은 원자성의 까닭과 DB 별 차이를 다시 설명하지 않고 가리켰다.
+- `cs/database/21-connection-pooling`(풀) · `24-transaction-boundaries-in-app-code`(`@Transactional`) · `14-isolation-levels-and-anomalies`(격리 수준) · `22-database-side-timeouts`(시간 제한)는 한 줄씩 가리키기만 했다. 풀은 `DataSource` 를 소개하는 불릿 하나, 격리 수준은 상수의 이름 하나까지다.
+- `cs/security/18-injection` 이 이어 붙임 대 `PreparedStatement` 를 PostgreSQL 의 서버 로그로 보이고 자리표가 안 되는 곳과 허용 목록을 다룬다. 이 글은 같은 대비를 결과의 행 수로 짧게 보이고(자리의 번호 · 남는 값 같은 API 의 규칙이 본론이다) 까닭과 방어는 가리켰다.
+- `cs/reliability/40-batching-and-round-trips` 가 `addBatch` / `executeBatch` 의 성능과 부분 실패를 pgjdbc 로 다룬다. 이 글은 반환 배열과 `BatchUpdateException` 의 읽는 법만 다루고 가리켰다. 두 글의 관찰이 다르다(pgjdbc 는 자동 커밋에서도 묶음 전체가 실패, H2 는 나머지를 계속) — 글에 그 차이를 적었다.
+- `languages/java/syntax/26-try-with-resources` 가 닫히는 차례와 눌린 예외를 정의한다. 다시 정의하지 않고 가리켰다.
+
+### 연 출처
+
+모두 원문을 받아 읽었다(요약 도구를 쓰지 않았다).
+
+- Java SE 21 API 문서 — `java.sql` 의 `DriverManager`(드라이버를 올리는 두 길 · `DataSource` 가 권하는 길이라는 말 · URL 의 꼴) · `Driver` · `Connection`(자동 커밋이 기본 · `setAutoCommit` 이 커밋하는 때 · `commit` / `rollback` 의 `Throws` · `close` 와 끝내지 않은 트랜잭션 · `setSavepoint` · `rollback(Savepoint)` · `setTransactionIsolation`) · `Statement`(열린 결과는 하나 · 실행 메서드 셋의 반환과 `Throws` · `close` 가 결과를 닫는다 · `setQueryTimeout` · `getGeneratedKeys` · `executeBatch`) · `PreparedStatement`(정의 · 자리의 번호 · `clearParameters`) · `ResultSet`(커서의 처음 자리 · 앞으로만 · 열 번호와 이름 · `getInt` 의 `NULL` · `wasNull` · 저절로 닫히는 때) · `SQLException` 과 하위 클래스 여섯 · `BatchUpdateException` · `Savepoint` · `javax.sql.DataSource`. <https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/package-summary.html> 아래의 쪽들.
+- JDBC 4.3 명세(2017-07 · 유지 보수 판) — 8.5절(`SQLState` 의 앞 두 글자와 하위 클래스의 표 둘) · 9.4절(`Class.forName` 으로 올리던 코드는 그대로 돈다) · 9.6절(`DataSource`) · 9.6.4.1절(연결을 닫으면 문장이 닫힌다) · 10.1절(트랜잭션을 여는 API 는 없다 · 자동 커밋이 커밋하는 때) · 13.1.4절 · 15.2.5절(결과가 닫히는 때). <https://download.oracle.com/otn-pub/jcp/jdbc-4_3-mrel3-spec/jdbc4.3-fr-spec.pdf>
+- H2 — Features(메모리 DB 는 마지막 연결이 닫히면 사라진다 · `DB_CLOSE_DELAY=-1`) · Tutorial(들어 있는 연결 풀) · 첫 쪽(버전과 날짜). <https://www.h2database.com/html/features.html>
+- 버전의 확인 — Maven Central 의 `com/h2database/h2/maven-metadata.xml`: 최신 2.6.260. jar 의 SHA-1 을 같은 곳의 `.sha1` 과 맞춰 봤다.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: Temurin JDK 21.0.5 · H2 2.6.260(메모리 DB · jar 하나) · 리눅스 x86-64 · `java -cp h2-2.6.260.jar 파일.java`.
+- 돌린 것: 연결과 드라이버 없는 실행(`E1`) · 실행 메서드 셋(`E2`) · 자리표의 규칙과 이어 붙임(`E3`) · `ResultSet` 의 커서 · `NULL` · 열 이름 · 다시 실행(`E4`) · 닫히는 차례와 `isClosed`(`E5`) · 연결 둘로 본 자동 커밋 일곱 가지(`E6`) · 이체 관용구 · 끝내지 않고 닫기 · 잡고 커밋 · 세이브포인트(`E7`) · 오류 아홉 가지의 `SQLState` 와 클래스 · 사슬 · 시간 제한(`E8`) · 생성된 키와 묶음 넷(`E9`) · H2 의 `JdbcDataSource` 와 `JdbcConnectionPool`(`E10`) · 질문 글의 소스 그대로(`q1` ~ `q10` — 질문 글에서 다시 뽑아 돌려 출력이 같은 것을 확인했다) · 정답과 단계 학습의 「고친 코드」 · 「바꾼 질문」(`alt`).
+- 출력에서 뺀 것: 긴 메시지의 뒤쪽(`SQL statement:` 다음과 `[코드-260]`) · 행마다 찍은 값 가운데 일부. 여러 줄을 옆으로 나란히 놓거나 표로 옮긴 곳이 있다.
+- 돌리지 않은 것: PostgreSQL · MySQL 과 그 드라이버(Docker 를 쓰지 않았다) · `CallableStatement` · 스크롤과 갱신이 되는 `ResultSet` · `setFetchSize` · `java.time` 타입의 대응 · `BLOB` · `CLOB` · 격리 수준 넷의 비교 · HikariCP · JDK 17 · 25 에서의 실행.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/java/syntax/26-try-with-resources/2-summary.md` 에서 `Connection` → `PreparedStatement` → `ResultSet` 을 예로 든 줄 곁이나 「관련 자료」 — "그 세 타입의 계약과 `rollback` 을 적는 자리: `../63-jdbc-statements-and-transactions/` (5) · (7)".
+- `cs/database/13-transactions-acid/2-summary.md` 의 「적용」 1절(경계를 코드에서 명시한다 — JDBC) 끝이나 「관련 주제·근거」 — "`setAutoCommit` · `commit` · `rollback` 의 계약과 잡고 넘어간 예외가 남기는 것: `languages/java/syntax/63-jdbc-statements-and-transactions` (6) · (7)".
+- `cs/database/24-transaction-boundaries-in-app-code/2-summary.md` 의 「관련 주제·근거」 — "프록시가 대신 부르는 JDBC 호출 자체: `languages/java/syntax/63-jdbc-statements-and-transactions`".
+- `cs/security/18-injection/2-summary.md` 의 「적용」 1절(SQL — 연결 → 바인딩) 곁이나 「관련 주제·근거」 — "`PreparedStatement` 의 자리 번호 · 남는 값 같은 API 의 규칙: `languages/java/syntax/63-jdbc-statements-and-transactions` (3)".
+- `cs/reliability/40-batching-and-round-trips/2-summary.md` 의 「배치의 부분 실패」 절 곁 — "`executeBatch` 의 반환 배열과 `BatchUpdateException.getUpdateCounts` 읽기, 드라이버에 따라 갈리는 결과: `languages/java/syntax/63-jdbc-statements-and-transactions` (9)".
+- `cs/database/21-connection-pooling/2-summary.md` 의 「관련 주제·근거」 — "`DataSource` 와 `Connection.close()` 의 계약: `languages/java/syntax/63-jdbc-statements-and-transactions` (1) · (5)".
+
+### 확인하지 못한 것
+
+- 실험의 DB 가 H2 하나다. 글이 「이 드라이버의 관찰」로 적은 것 — 자동 커밋에서 `commit()` · `rollback()` 이 던지지 않은 것, 실패한 문장 뒤에도 트랜잭션이 열려 있던 것, 끝내지 않고 닫은 트랜잭션이 되돌려진 것, `executeQuery` 에 준 `UPDATE` 가 적용되지 않은 것, 묶음이 실패 뒤에도 계속된 것, 닫힌 연결의 문장이 `isClosed()` 에 `false` 를 답한 것, `AS` 를 붙인 열을 원래 이름으로 읽은 것, 풀이 돌려받으며 되돌린 것 — 이 PostgreSQL · MySQL 의 드라이버에서 어떤지는 돌리지 않았다. PostgreSQL 과 MySQL 이 실패한 트랜잭션을 달리 다룬다는 것은 `cs/database/13` 의 실험에 기댔다.
+- `SQLState` 가 다섯 글자이고 앞 두 글자가 갈래라는 것은 명세 8.5절의 표(「SQL State Class」)와 실행에서 본 값까지다. SQL 표준의 본문은 열지 않았다.
+- `for (Throwable t : e)` 가 도는 차례(예외 하나마다 원인을 지난 뒤 다음 예외)는 돌려서 본 것이다. `SQLException.iterator` 의 문서 문장과 대조하지 않았다.
+- `setString(자리, null)` 이 `NULL` 을 넣는 것과 H2 가 자리표 문장의 문법을 `prepareStatement` 에서 확인하는 것은 이 드라이버의 실행 결과다.
+- 질문 7의 (가)는 다른 메서드와 한 클래스에 두면 그 클래스 전체가 컴파일되지 않으므로 (가)만 든 파일로 컴파일 오류를 확인했다. 질문 글에는 다섯 메서드를 한 클래스의 꼴로 실었다.
+- `languages/` 는 `check_notes.py --all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 절 이름 아홉이 정리 글의 제목과 같은 것 · 상대 링크의 실재 · 울타리의 짝은 따로 대조했다. `check_question_form.py` 는 이 폴더에서 PASS 다.
