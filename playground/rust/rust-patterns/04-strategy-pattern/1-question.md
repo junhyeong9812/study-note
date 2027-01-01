@@ -66,7 +66,7 @@ validate_input(&pattern_check, "invalid");
 - `usize` 인 `n` 이 0 일 때 이 정렬은 패닉하는가?
 
 8. `impl Fn` 을 반환하는 함수 하나에서 조건에 따라 다른 클로저 두 개 (경계)
-- `if` 의 두 갈래에서 서로 다른 클로저를 돌려주는 `fn pick(vip: bool) -> impl Fn(f64) -> f64` 는 만들 수 있는가?
+- `if` 의 두 갈래에서 값을 붙잡은 서로 다른 클로저를 돌려주는 `fn pick(vip: bool) -> impl Fn(f64) -> f64` 는 만들 수 있는가?
 
 9. 제네릭 `validate_input` 과 여러 검증기를 한 목록에 담기 (연결)
 - 길이 검증기와 패턴 검증기를 한 목록에 넣고 차례로 돌리려면 목록의 타입을 무엇으로 해야 하는가?

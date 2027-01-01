@@ -80,6 +80,7 @@ def test_power(base, exp): ...
 - `@pytest.mark.parametrize` 를 여러 개 겹치면 모든 조합의 곱집합이 생성된다.
 - 케이스 수는 각 목록 길이의 곱이다 — 2 × 4 = 8.
 - 한 데코레이터 안에 튜플로 나열하는 것(1)은 「적어 둔 조합만」 돌리고, 겹치기(2)는 「모든 조합」을 돌린다.
+- 위 그림은 조합 8개를 `(base, exp)` 로 적은 것이고, 실제로 도는 차례와 이름은 다르다 — pytest 9.2.0 으로 돌리면 `test_power[0-2]` · `[0-10]` · `[1-2]` · `[1-10]` … `[3-10]` 차례다. 함수에 가까운 아래쪽 데코레이터(`exp`)의 값이 이름의 앞에 오고, 그 값 하나마다 위쪽 데코레이터(`base`)의 값이 돈다.
 
 > **곱집합** — 여러 집합에서 원소를 하나씩 골라 만든 모든 짝의 집합.\
 > 예: `{2, 10}` 과 `{0, 1, 2, 3}` 의 곱집합은 짝 8개다.
@@ -112,7 +113,8 @@ pytest.param({"name": "Bob", "age": 17, ...}, False, id="underage_user")
 그래서 Alice(30) 는 참, Bob(17) 은 나이 때문에 거짓, 이름이 `""` 인 사용자는 이름 때문에 거짓이다.
 
 원본 `test_email_validation` 의 패턴 `^[^@]+@[^@]+\.[^@]+$` 은 「`@` 아닌 글자 하나 이상 → `@` → `@` 아닌 글자 하나 이상 → 점 → `@` 아닌 글자 하나 이상」이다.
-`"user@.com"` 은 `@` 바로 뒤가 점이라, 점 앞에 와야 할 「글자 하나 이상」을 채울 다른 점이 없어 맞지 않는다.
+`"user@.com"` 은 `@` 바로 뒤가 점이라 맞지 않는다 — 그 점을 「`@` 아닌 글자 하나 이상」으로 쓰면 그 뒤에 와야 할 점이 남지 않고, 그 점을 패턴의 점으로 쓰면 점 앞의 「글자 하나 이상」이 빈다.
+그래서 점이 둘인 `"user@..com"` 은 이 패턴에 맞는다(돌려 확인했다) — 이 패턴은 이메일 형식을 느슨하게만 거른다.
 
 ### (4) `indirect=True` — 값을 fixture 에 먼저 보낸다
 
@@ -231,6 +233,7 @@ def test_mode(mode):
 케이스가 수십 개면 실패 보고만 보고 어느 입력이 문제인지 알기 어렵다.
 `ids` 나 `pytest.param(…, id=…)` 로 이름을 붙이면 실패한 케이스를 즉시 알 수 있다.
 `ids` 목록은 케이스 목록과 순서로 짝지어지므로, 케이스를 추가 · 삭제할 때 `ids` 도 함께 고쳐야 한다.
+두 목록의 길이가 달라지면 pytest 가 테스트를 모으는 단계에서 오류로 알려 준다(`2 parameter sets specified, with different number of ids: 1` — pytest 9.2.0). 조용히 어긋나는 것은 길이가 같은 채로 차례가 바뀌거나, 하나를 넣고 다른 하나를 뺐을 때다.
 이름표가 값 바로 옆에 붙는 `pytest.param` 은 이 어긋남이 생기기 어렵다.
 
 ### 2. 데코레이터를 겹치면 케이스 수가 곱으로 불어난다
@@ -274,7 +277,8 @@ def test_mode(mode):
 ### 8. `ids` 에 한국어를 쓰면
 
 원본의 주장 → 「ids 는 한국어 가능」.
-왜 의심스러운가 → 이름표로 쓸 수는 있지만, pytest 는 기본 설정에서 ASCII 아닌 글자를 이스케이프해 `-v` 보고에 `\uXXXX` 꼴로 보여 줄 수 있다 (확인 필요).
+돌려 보면 → 이름표로 쓸 수는 있지만, pytest 는 기본 설정에서 ASCII 아닌 글자를 이스케이프한다(pytest 문서). 원본을 `-v` 로 돌리면 첫 케이스가 `test_email_validation[\uc815\uc0c1_\uc774\uba54\uc77c]` 로 찍힌다(pytest 9.2.0).
+설정 파일에 `disable_test_id_escaping_and_forfeit_all_rights_to_community_support = true` 를 두면 `test_email_validation[정상_이메일]` 로 찍힌다 — 문서는 이 설정이 OS 와 플러그인에 따라 부작용을 낼 수 있으니 위험을 감수하고 쓰라고 적는다.
 읽기 쉬운 이름이 목적이면 이 점을 염두에 둔다.
 
 ## 구현 세부사항 대 언어 보장
@@ -284,7 +288,7 @@ def test_mode(mode):
 | 튜플 하나마다 별도 테스트가 생긴다 | pytest 라이브러리의 동작 (Python 언어가 아니다) |
 | 데코레이터를 겹치면 곱집합 | pytest 라이브러리의 동작 |
 | `indirect=True` 면 값이 fixture 의 `request.param` 으로 간다 | pytest 라이브러리의 동작 |
-| `ids` 의 ASCII 아닌 글자를 이스케이프한다 | pytest 의 기본 설정 · 버전에 따라 다를 수 있음 (확인 필요) |
+| `ids` 의 ASCII 아닌 글자를 이스케이프한다 | pytest 의 기본 설정(문서화된 동작) — 끄는 설정은 pytest 4.4 에 들어왔다 |
 | `1 / 0` 은 `ZeroDivisionError`, `"a" / 1` 은 `TypeError` | Python 언어 |
 | `bool("")` 은 `False` | Python 언어 |
 | `re.match` 는 문자열 처음부터 맞춰 본다 | Python 표준 라이브러리 `re` |
@@ -335,9 +339,9 @@ def test_mode(mode):
 
 ## 더 들어가면
 
-- `ids` 를 주지 않으면 pytest 가 값으로 이름을 자동으로 만든다 — 숫자 · 문자열은 값을 `-` 로 이어 붙이고, 딕셔너리 같은 객체는 「매개변수 이름 + 번호」 꼴을 쓴다 (확인 필요).
-- `ids` 에는 목록 대신 함수를 넘겨, 값에서 이름을 계산하게 할 수 있다 (확인 필요).
-- `indirect` 에 `True` 대신 이름 목록을 주면, 일부 매개변수만 fixture 로 보내고 나머지는 직접 넣을 수 있다 (확인 필요).
-- 파라미터화되지 않은 상태에서 fixture 가 `request.param` 을 읽으면 속성이 없다는 오류가 난다 (확인 필요).
-- `pytest.param(…, marks=pytest.mark.xfail)` 처럼 케이스 하나에만 「실패 예상」 같은 마커를 붙일 수 있다 (확인 필요).
-- fixture 자체에 `@pytest.fixture(params=[…])` 를 주면, 그 fixture 를 쓰는 모든 테스트가 자동으로 파라미터화된다 (확인 필요).
+- `ids` 를 주지 않으면 pytest 가 값으로 이름을 자동으로 만든다 — 숫자 · 문자열 · 불린 · `None` 은 값을 `-` 로 이어 붙이고(`test_square[2-4]`), 예외 클래스는 클래스 이름을 쓰며(`test_division_errors[1-0-ZeroDivisionError]`), 딕셔너리 · 리스트 같은 객체와 100자를 넘는 문자열은 「매개변수 이름 + 케이스 번호」 꼴을 쓴다(매개변수 `d` 의 첫 케이스가 딕셔너리면 `d0` — pytest 9.2.0 으로 돌려 확인했다. 긴 문자열을 이렇게 줄이는 것은 9.1 에 들어온 기본 설정이다).
+- `ids` 에는 목록 대신 함수를 넘겨, 값에서 이름을 계산하게 할 수 있다 — `ids=lambda v: f"val_{v}"` 면 `test_idfn[val_1]` · `[val_x]` 가 된다(돌려 확인했다).
+- `indirect` 에 `True` 대신 이름 목록을 주면, 일부 매개변수만 fixture 로 보내고 나머지는 직접 넣을 수 있다 — `parametrize("a, b", [(1, 2)], indirect=["a"])` 에서 `a` 만 fixture 를 거친다(돌려 확인했다).
+- 파라미터화되지 않은 상태에서 fixture 가 `request.param` 을 읽으면 속성이 없다는 오류가 난다 — 그 테스트는 준비 단계의 오류(`ERROR`)로 세어지고 문구는 `AttributeError: 'SubRequest' object has no attribute 'param'` 이다(pytest 9.2.0).
+- `pytest.param(…, marks=pytest.mark.xfail)` 처럼 케이스 하나에만 「실패 예상」 같은 마커를 붙일 수 있다 — 그 케이스만 `XFAIL` 로 찍히고 나머지는 평소대로 판정된다(돌려 확인했다).
+- fixture 자체에 `@pytest.fixture(params=[…])` 를 주면, 그 fixture 를 쓰는 모든 테스트가 자동으로 파라미터화된다 — 값 둘을 준 fixture 를 받는 테스트 둘이 네 케이스가 된다(돌려 확인했다).

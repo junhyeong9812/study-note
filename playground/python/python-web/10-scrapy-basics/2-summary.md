@@ -185,7 +185,7 @@ ArticleSpider.custom_settings  'CONCURRENT_REQUESTS': 8
 ```
 
 ① `custom_settings` 는 그 스파이더에만 적용되고 `settings.py` 의 값보다 우선한다.
-② `DOWNLOAD_DELAY = 1` 은 요청 사이에 1초를 기다리게 한다.
+② `DOWNLOAD_DELAY = 1` 은 같은 도메인으로 가는 요청 사이에 1초쯤을 기다리게 한다 — 기본으로는 정확히 1초가 아니라 그 값의 ±50%(0.5 ~ 1.5초) 안에서 흔들린다.
 ③ `CONCURRENT_REQUESTS` 는 동시에 진행할 요청 수다.
 ④ `AUTOTHROTTLE_ENABLED = True` 는 서버 상태에 맞춰 속도를 자동으로 조절하게 한다 — `DOWNLOAD_DELAY` 와 함께 서버 부하를 막는 장치다.
 ⑤ `ROBOTSTXT_OBEY = True` 는 사이트의 robots.txt 규칙을 지키게 한다 — 반드시 켜 둔다.
@@ -249,7 +249,8 @@ class QuoteSpider(scrapy.Spider):
 
 ### 2. `.get()` 이 `None` 일 수 있다는 것을 잊는다
 `link = article.css('a::attr(href)').get()` 은 링크가 없는 카드에서 `None` 이다.
-예제는 그대로 `response.follow(link, ...)` 를 부르므로, 그런 카드가 섞이면 요청을 만들지 못하고 오류가 난다 (원본에 근거 없음 — 추론).
+예제는 그대로 `response.follow(link, ...)` 를 부르므로, 그런 카드가 섞이면 `ValueError: url can't be None` 이 난다.
+오류는 그 카드 하나로 끝나지 않는다 — `parse` 는 제너레이터라 예외가 난 자리에서 멈추므로, 같은 목록의 뒤쪽 카드와 다음 페이지 요청까지 함께 사라진다(Scrapy 는 `Spider error processing` 로그만 남기고 이미 내보낸 요청은 마저 처리한다).
 기본값을 주거나 `if link:` 로 걸러야 안전하다.
 
 ### 3. 카드 안에서 `//` 로 시작하는 XPath 를 쓴다
@@ -273,12 +274,16 @@ CSS 의 `.article-body` 는 클래스 하나만 들어 있어도 맞으므로 �
 
 ### 7. `view_count` 의 0 과 「없음」을 가리지 못한다
 `CleaningPipeline` 은 `if item.get('view_count'):` 로 검사한다.
-값이 `0` 이면 거짓으로 취급되어 변환을 건너뛴다 — 이미 정수라 문제는 없지만, `'0'` 같은 문자열 외의 거짓 값을 「없음」과 섞어 판단한다는 점은 알아 둔다.
+이 검사는 「값이 없다」와 「값이 거짓이다」를 가리지 않는다 — 정수 `0` · `None` · 빈 문자열이 모두 변환을 건너뛴다.
+정수 `0` 은 이미 정수라 문제가 없고, 문자열 `'0'` 은 비어 있지 않아 참이므로 `0` 으로 바뀐다.
+남는 것은 `None` 이다 — `.views` 가 없는 페이지에서는 `re_first` 가 `None` 을 주고, 그 값이 그대로 파일에 `null` 로 들어간다.
 
 ### 8. 파일 저장이 끝에서야 일어난다
 `JsonWriterPipeline` 은 Item 을 메모리 리스트에 모았다가 `close_spider` 에서 한꺼번에 쓴다.
-크롤링이 비정상으로 끝나 `close_spider` 가 불리지 않으면 모은 것을 잃을 수 있다 (원본에 근거 없음 — 추론).
-또 `-o output.json` 과 함께 쓰면 같은 이름의 파일을 두 경로가 쓰게 되니 이름을 가른다.
+프로세스가 `kill -9` 로 죽으면 `close_spider` 가 불리지 않아 0바이트 파일만 남는다.
+`Ctrl+C` 한 번(SIGINT)이나 콜백 안의 예외로는 그렇게 되지 않는다 — Scrapy 가 하던 일을 마무리하며 `close_spider` 를 불러, 그때까지 모은 것이 저장된다.
+또 `-o output.json` 과 함께 쓰면 같은 이름의 파일을 두 경로가 쓴다 — 결과는 `FEED_MODE` 설정에 달렸다.
+이 설정이 없으면 한 파일에 JSON 배열 둘이 이어 붙어 JSON 으로 읽을 수 없게 되고, Scrapy 2.20 의 `startproject` 가 만든 프로젝트(`FEED_MODE = "create"`)에서는 Pipeline 이 쓴 것만 남고 `-o` 쪽은 `Not writing output.json because it already exists` 오류를 남기며 버려진다. 어느 쪽이든 이름을 가른다.
 
 ### 9. 「빠르니까」 마음껏 긁는다
 Twisted 기반 비동기라 빠른 만큼 상대 서버에 부담을 주기 쉽다.
@@ -290,8 +295,8 @@ Twisted 기반 비동기라 빠른 만큼 상대 서버에 부담을 주기 쉽�
 |---|---|
 | Scrapy 는 Twisted 기반 비동기로 빠르다 | Scrapy 의 구현 선택이다 — 파이썬 언어와 무관하며 속도 수치는 원본에 없다 |
 | Pipeline 숫자가 작을수록 먼저 실행된다 | Scrapy 의 설정 규칙이다 |
-| `custom_settings` 가 `settings.py` 보다 우선한다 | Scrapy 의 설정 우선순위 규칙이다 |
-| `DOWNLOAD_DELAY = 1` 이면 요청 간 1초 대기 | Scrapy 의 설정이다 — 정확히 1초로 고정되는지는 다른 설정에 달렸을 수 있다 (확인 필요) |
+| `custom_settings` 가 `settings.py` 보다 우선한다 | Scrapy 의 설정 우선순위 규칙이다 — 명령줄의 `-s 이름=값` 은 그보다도 위다 |
+| `DOWNLOAD_DELAY = 1` 이면 요청 간 1초 대기 | Scrapy 의 설정이다 — 정확히 1초로 고정되지 않는다. `DOWNLOAD_DELAY_JITTER`(기본 0.5)가 ±50% 로 흔든다. 원본을 로컬 서버에 돌려 잰 간격은 0.89 ~ 1.27초였다 |
 | robots.txt 를 지킨다 | `ROBOTSTXT_OBEY` 를 켰을 때 Scrapy 가 지킨다 — robots.txt 자체는 법적 강제가 아니라 사이트의 요청이다 |
 | `parse` 가 `yield` 로 값을 여러 개 낸다 | 파이썬 언어(제너레이터)가 보장한다 |
 | `dict(item)` 으로 Item 을 딕셔너리로 바꾼다 | Scrapy `Item` 이 dict 와 같은 인터페이스를 주기 때문이다 |
@@ -342,10 +347,12 @@ Twisted 기반 비동기라 빠른 만큼 상대 서버에 부담을 주기 쉽�
 
 ## 더 들어가면
 
-- 최신 Scrapy 에서는 콜백에 데이터를 넘길 때 `meta` 대신 `cb_kwargs` 를 권하는 흐름이 있다 (확인 필요).
-- `tags_out` 처럼 리스트를 그대로 두는 출력 프로세서는 보통 `itemloaders.processors.Identity()` 로 쓴다 (확인 필요).
-- `TakeFirst()` 는 `None` 과 빈 문자열을 건너뛰고 첫 「쓸 만한」 값을 고른다 (확인 필요).
-- `DOWNLOAD_DELAY` 는 기본적으로 `RANDOMIZE_DOWNLOAD_DELAY` 에 의해 지정 값 근처에서 무작위로 흔들린다 (확인 필요).
-- `scrapy startproject` 가 만드는 `settings.py` 에는 `ROBOTSTXT_OBEY = True` 가 들어 있다 (확인 필요).
-- 요청을 가로채 헤더를 바꾸거나 재시도하는 일은 다운로더 미들웨어(`DOWNLOADER_MIDDLEWARES`)가 맡는다 (확인 필요).
-- 저장은 Pipeline 대신 `FEEDS` 설정으로도 할 수 있다 (확인 필요).
+- Scrapy 문서는 콜백에 내 데이터를 넘길 때 `meta` 가 아니라 `cb_kwargs` 를 쓰라고 권한다 — `response.follow(link, callback=self.parse_detail, cb_kwargs={'title': title})` 로 넘기면 `parse_detail(self, response, title)` 처럼 인자로 받는다. `meta` 는 미들웨어 같은 구성 요소에 줄 데이터에 쓰라고 한다.
+- `tags_out` 처럼 리스트를 그대로 두는 출력 프로세서는 `itemloaders.processors.Identity()` 가 이미 있다 — 받은 값을 바꾸지 않고 돌려주는 프로세서다.
+- `TakeFirst()` 는 `None` 과 빈 문자열을 건너뛰고 첫 「쓸 만한」 값을 고른다 — `['', 'one', 'two']` 에서 `'one'`. 건너뛰는 것은 그 둘뿐이라 `0` 은 값으로 남는다(`add_value('view_count', 0)` 이 `0` 으로 나온다). 남는 값이 하나도 없는 필드는 Item 에 아예 들어가지 않는다 — `articles_v2` 에서 `.author` 가 없는 카드의 Item 에는 `author` 키가 없고, `item['author']` 는 `KeyError` 다.
+- `DOWNLOAD_DELAY` 를 흔드는 설정은 Scrapy 2.19 부터 `DOWNLOAD_DELAY_JITTER`(기본 0.5 — 지정 값의 50% ~ 150%, `0` 이면 끔)다. 그 전의 `RANDOMIZE_DOWNLOAD_DELAY` 는 2.19 에서 폐기 예고되었다.
+- `scrapy startproject` 가 만드는 `settings.py` 에는 `ROBOTSTXT_OBEY = True` 가 들어 있다(2.20 의 틀에는 `DOWNLOAD_DELAY = 1` · `CONCURRENT_REQUESTS_PER_DOMAIN = 1` · `FEED_MODE = "create"` 도 있다). Scrapy 자체의 기본값은 `False` 라, 프로젝트 없이 스파이더만 돌리거나 그 줄을 지우면 robots.txt 를 보지 않는다.
+- 요청을 가로채 헤더를 바꾸거나 재시도하는 일은 다운로더 미들웨어(`DOWNLOADER_MIDDLEWARES`)가 맡는다.
+- 저장은 Pipeline 대신 `FEEDS` 설정(명령줄의 `-o` · `-O`)으로도 할 수 있다 — Scrapy 문서도 JSON 파일에 모두 저장하려는 것이면 Pipeline 을 짜지 말고 이쪽을 쓰라고 적는다. `-O 파일` 은 이미 있는 파일을 덮어쓰고, `-o 파일` 은 2.20 에 들어온 `FEED_MODE` 설정에 따라 다룬다. 설정이 없으면 로컬 파일에는 뒤에 덧붙인다(JSON 은 덧붙이면 읽을 수 없는 파일이 된다). 2.20 의 틀이 넣는 `"create"` 면 이미 있는 파일을 그대로 두고 새로 모은 Item 을 버리므로, 같은 이름으로 다시 돌릴 때는 `-O` 를 쓴다.
+- Scrapy 2.20 의 문서는 Pipeline 의 메서드를 `process_item(self, item)` · `open_spider(self)` · `close_spider(self)` 처럼 `spider` 인자 없이 적는다. 원본처럼 `spider` 를 받으면 아직 돌지만 「`spider` 인자는 폐기 예고되었고 앞으로 넘기지 않는다」는 경고가 뜬다 — 스파이더가 필요하면 `from_crawler` 로 받은 `crawler` 를 간직해 `crawler.spider` 로 꺼낸다.
+- `articles_v2` 의 `add_css('url', 'a::attr(href)')` 는 `href` 를 그대로 담는다 — `response.follow` 를 거치지 않으므로 Item 의 `url` 은 `/a/4` 같은 상대 주소로 남는다. 절대 주소가 필요하면 `response.urljoin` 을 입력 프로세서로 끼운다.

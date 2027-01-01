@@ -100,8 +100,8 @@
 
 - `jwt.decode` 는 서명이 맞는지 보고, 맞으면 payload dict 를 돌려준다.
 - `algorithms=[ALGORITHM]` 은 받아들일 알고리즘을 서버가 못 박는 목록이다.
-- `options` 의 `verify_exp` · `verify_iss` · `require_exp` 는 만료 검증 · 발급자 검증 · `exp` 필수를 켠다.
-- `issuer='myapp.com'` 을 넘기면 payload 의 `iss` 가 이 값과 같아야 통과한다. `iss` 가 아예 없어도 실패로 본다(python-jose 동작 — 확인 필요).
+- `options` 의 `verify_exp` · `verify_iss` · `require_exp` 는 만료 검증 · 발급자 검증 · `exp` 필수를 켠다. 앞의 둘은 기본으로 켜져 있고, `require_exp` 는 기본이 꺼짐이다 — 이것을 켜지 않으면 `exp` 가 아예 없는 토큰이 만료 검사 없이 통과한다.
+- `issuer='myapp.com'` 을 넘기면 payload 의 `iss` 가 이 값과 같아야 통과한다. `iss` 가 아예 없어도 실패로 본다 — python-jose 는 `claims.get('iss')` 가 기대한 값들 안에 없으면 `Invalid issuer` 를 던지므로, 없는 것과 다른 것을 가리지 않는다.
 - 서명 · 만료 · 발급자 검사를 다 통과해야 그다음 `type` 검사에 닿는다.
 - `type` 검사에서 직접 던진 `JWTError` 도 같은 `try` 안이라 아래 `except JWTError` 가 받아 `ValueError` 로 바꾼다.
 - `ExpiredSignatureError` 는 `JWTError` 의 하위 클래스다. 그래서 만료를 먼저 잡는 `except` 가 위에 와야 「만료」 메시지가 따로 나간다.
@@ -149,7 +149,7 @@
 - 2단계에서 **서버가** `client_secret` 을 붙여 토큰 엔드포인트에 POST 해야 토큰으로 바뀐다. 그래서 토큰과 비밀은 브라우저를 지나지 않는다.
 - 응답이 실패면 `raise_for_status()` 가 예외를 던지고, 성공이면 `response.json()` 을 돌려준다.
 - 3단계는 액세스 토큰을 `Bearer` 스키마의 `Authorization` 헤더에 실어 사용자 정보를 받는다.
-- `access_type='offline'` 은 refresh_token 을 받기 위한 값이다(코드 주석 기준).
+- `access_type='offline'` 은 refresh_token 을 받기 위한 값이다 — 구글 문서로는 기본값이 `online` 이고, `offline` 일 때 인가 코드를 처음 토큰으로 바꾸는 응답에 refresh token 이 함께 온다. `prompt='consent'` 는 이미 동의한 사용자에게도 동의 화면을 다시 띄우게 한다.
 
 > **CSRF** — 공격자가 피해자의 브라우저로 피해자가 의도하지 않은 요청을 보내게 하는 공격이다.\
 > 예: 공격자가 자기 계정의 `code` 가 든 콜백 주소를 피해자에게 열게 해, 피해자를 공격자 계정으로 로그인시킨다.
@@ -225,7 +225,7 @@ payload 는 인코딩일 뿐 암호화가 아니다.
 
 ### 6. 예제의 리프레시 토큰은 `verify_token` 을 통과하기 어렵다
 `create_refresh_token` 은 `iss` 를 넣지 않는데, `verify_token` 은 `issuer='myapp.com'` 으로 발급자를 검사한다.
-그래서 `verify_token(refresh_token, 'refresh')` 도 `type` 검사에 닿기 전에 발급자 검사에서 실패할 것으로 읽힌다(확인 필요).
+그래서 `verify_token(refresh_token, 'refresh')` 도 `type` 검사에 닿기 전에 발급자 검사에서 실패한다 — 돌려 보면 `ValueError: 유효하지 않은 토큰: Invalid issuer` 다. 예제의 리프레시 토큰은 이 함수를 한 번도 통과하지 못한다.
 리프레시 토큰에도 `iss` 를 넣어야 짝이 맞는다.
 
 ### 7. 액세스 토큰은 블랙리스트로 끊을 수 없다
@@ -246,11 +246,11 @@ payload 는 인코딩일 뿐 암호화가 아니다.
 |---|---|
 | `exp` · `iat` · `iss` · `sub` · `jti` 의 이름과 뜻 | JWT 표준 |
 | `type` 클레임으로 액세스 · 리프레시를 가른다 | 이 예제가 정한 약속 — 표준 아님 |
-| `jwt.encode` 가 `datetime` 인 `exp` · `iat` 를 숫자 타임스탬프로 바꿔 넣는다 | python-jose 구현 (확인 필요) |
+| `jwt.encode` 가 `datetime` 인 `exp` · `iat` 를 숫자 타임스탬프로 바꿔 넣는다 | python-jose 구현 — `exp` · `iat` · `nbf` 가 `datetime` 이면 `timegm(값.utctimetuple())` 로 바꾼다. 시간대 없는 `datetime` 은 UTC 로 읽는다 |
 | `ExpiredSignatureError` 가 `JWTError` 의 하위 클래스다 | python-jose 구현 |
-| `issuer=` 를 주면 `iss` 가 없는 토큰도 실패한다 | python-jose 구현 (확인 필요) |
+| `issuer=` 를 주면 `iss` 가 없는 토큰도 실패한다 | python-jose 구현(3.5.0 의 `_validate_iss`) |
 | `access_type='offline'` · `prompt='consent'` | 구글 인가 서버의 파라미터 — OAuth2 공통 아님 |
-| `state` 를 콜백에서 비교한다 | OAuth2 가 권하는 장치, 비교는 클라이언트 코드의 책임 |
+| `state` 를 콜백에서 비교한다 | OAuth2 가 권하는 장치(RFC 6749 는 `state` 를 RECOMMENDED 로 두고 CSRF 를 막는 데 쓰라고 적는다), 비교는 클라이언트 코드의 책임 |
 | `secrets` 는 암호학적으로 안전한 난수를 만든다 | Python 표준 라이브러리 문서의 약속 |
 | 블랙리스트가 프로세스 메모리(`set`)에 있다 | 이 예제의 흉내 — 실서비스는 Redis 등 |
 
@@ -303,9 +303,11 @@ payload 는 인코딩일 뿐 암호화가 아니다.
 
 ## 더 들어가면
 
-- `datetime.utcnow()` 는 Python 3.12 에서 폐기 예정 경고가 붙었다고 알려져 있다. `datetime.now(timezone.utc)` 로 바꿔 쓴다 (확인 필요).
-- python-jose 의 유지보수가 뜸하다는 평이 있어 PyJWT 를 대신 고르는 경우가 많다 (확인 필요).
-- 공개 클라이언트(모바일 · SPA)에서는 `client_secret` 을 숨길 수 없어 PKCE 를 덧붙인다 (확인 필요).
-- 리프레시 토큰을 쓸 때마다 새것으로 바꾸고 옛것을 폐기하는 「회전(rotation)」을 하면 탈취된 토큰을 알아채기 쉽다 (확인 필요).
-- 구글이 주는 `id_token` 자체가 구글이 서명한 JWT 라서, 구글의 공개 키로 검증해 사용자 정보를 얻을 수도 있다 (확인 필요).
-- 서버 사이 시계가 조금 어긋나면 막 발급된 토큰이 만료로 보일 수 있어 검증에 여유 시간(leeway)을 두기도 한다 (확인 필요).
+- `datetime.utcnow()` 는 Python 3.12 부터 폐기 예고되어, 원본을 3.12 에서 경고를 켜고 돌리면 다섯 군데에서 `DeprecationWarning` 이 뜬다. `datetime.now(timezone.utc)` 로 바꿔 쓴다.
+- 그렇다고 `datetime.now()`(시간대 없는 지역 시각)로 바꾸면 안 된다 — python-jose 는 시간대 없는 값을 UTC 로 읽으므로, 한국 시간대(UTC+9)의 컴퓨터에서 「5분 뒤」로 만든 `exp` 가 실제로는 9시간 5분 뒤가 된다.
+- `expires_delta or timedelta(hours=1)` 은 `timedelta(0)` 도 「없음」으로 본다(`timedelta(0)` 은 거짓이다) — 0초짜리 토큰을 달라고 하면 1시간짜리가 나온다.
+- python-jose 는 릴리스가 뜸하다 — PyPI 기록으로 3.3.0(2021-06) 다음 판 3.4.0 이 2025-02 에 나왔고, 3.5.0(2025-05) 뒤로는 새 판이 없다(2026-12 기준). 그래서 PyJWT 를 대신 고르는 경우가 많다.
+- 공개 클라이언트(모바일 · SPA)에서는 `client_secret` 을 숨길 수 없어 PKCE 를 덧붙인다. OAuth 2.0 보안 권고(RFC 9700, 2025-01)는 공개 클라이언트에 PKCE 를 반드시 쓰라고 하고, 이 예제처럼 비밀을 가진 서버 쪽 클라이언트에도 권장한다.
+- 리프레시 토큰을 쓸 때마다 새것으로 바꾸고 옛것을 폐기하는 「회전(rotation)」을 하면 탈취된 토큰을 알아챌 수 있다 — 공격자와 진짜 사용자 가운데 한쪽이 이미 폐기된 토큰을 내게 되어 서버가 유출을 안다(RFC 9700 4.14 절).
+- 구글이 주는 `id_token` 자체가 구글이 서명한 JWT 라서, 구글의 공개 키로 검증해 사용자 정보(`sub` · `email` 등)를 얻을 수도 있다.
+- 서버 사이 시계가 조금 어긋나면 만료 판정이 서버마다 달라질 수 있어 검증에 여유 시간(leeway)을 두기도 한다 — JWT 표준(RFC 7519)이 「보통 몇 분을 넘지 않는」 여유를 허용한다. python-jose 에서는 `options={'leeway': 10}` 으로 주며, 5초 전에 만료된 토큰이 이 옵션으로 통과한다.

@@ -7,7 +7,7 @@
 
 ### 1. `HTTPError` 절이 잡아 `HTTP 에러: 404 Not Found` 를 찍는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (정답 코드를 requests 2.31.0 · Python 3.12.3 으로 돌려 확인했다 — 아래와 같았다)
 
 ```text
 HTTP 에러: 404 Not Found
@@ -21,7 +21,7 @@ HTTP 에러: 404 Not Found
 
 ### 2. 세 줄 모두 `{'user': 'admin'}` — 가짜 응답이 하나뿐이라서
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (정답 코드를 requests 2.31.0 · Python 3.12.3 으로 돌려 확인했다 — 아래와 같았다)
 
 ```text
 Basic Auth: {'user': 'admin'}
@@ -37,7 +37,7 @@ API Key: {'user': 'admin'}
 
 ### 3. `Timeout` 절 — `Timeout 발생! 재시도 또는 fallback 처리`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**예상** (정답 코드를 requests 2.31.0 · Python 3.12.3 으로 돌려 확인했다 — 아래와 같았다)
 
 ```text
 Timeout 발생! 재시도 또는 fallback 처리
