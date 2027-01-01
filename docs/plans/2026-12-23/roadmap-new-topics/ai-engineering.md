@@ -970,3 +970,65 @@ Python 3.12.3 · JDK 21.0.5 temurin · Linux x86_64 · 실험 날짜는 2026-12-
 ### 출처 대조
 
 출처 열다섯을 새로 받아 사실 문장 약 100개(어림으로 센 수 — 바깥 출처에 기댄 것 55개쯤과 실험의 출력 · 풀이 45개쯤)를 대조하고, 실험 다섯을 모두 다시 돌렸다. 실험의 출력은 글에 실린 것과 글자까지 같았고, 영문 인용과 논문의 수치도 원문과 맞았다. 고친 자리는 스물다섯이다(같은 문제를 여러 파일에서 고친 것을 따로 셈). 출처와 어긋나거나 조건이 빠진 것: Langfuse의 점수는 `id`만 같아서는 바뀌지 않고 이름과 날짜까지 같아야 한다 · Evidently의 글 열 임계값 0.55는 기준이 1,000건을 넘을 때의 것이고 값이 둘뿐인 범주 열은 Z 검정을 쓴다 · Chen 외가 견준 것은 3월 판과 6월 판이다 · SageMaker 문서가 드는 쓰임은 하나가 아니다. 셈과 풀이가 틀린 것: 지표 다섯을 보면 "하나쯤은 우연히 유의해진다"(실제 확률은 독립일 때 약 23%) · "어려운 요청일수록 자주 갈린다"(0.5에 가까울수록 갈린다) · 실험 C의 22.1%가 25.3%와 "구분되지 않는다"(오히려 낮다) · 판정자의 식에 두 판에서 정확도가 같다는 조건이 없었다. 나머지는 답을 미리 말하던 힌트 셋, 질문 5에 필요한 엿보기의 풀이, 선수 주제(`data-analysis/14`)와 달랐던 낱말("판정 지표" → "판단 지표") 같은 것이다. 남은 약한 곳: PSI의 카이제곱 근사는 Yurdakul · Naranjo의 원 논문이 아니라 그것을 옮긴 논문에 기댄다. 3절의 배정 · 판의 정의와 4절의 도구 막기는 선수 주제에서 끌어낸 것이라 바깥 출처가 없다. 실험은 모두 넣은 값의 모의실험이라 실제 제품에서의 크기는 말하지 못한다.
+
+## 39-mcp-authorization-and-remote-servers — MCP 인가와 원격 서버 (2026-12-31)
+
+### 범위
+
+- 원격 MCP 서버에서 새로 생기는 셋을 썼다. 인가(인가 서버를 찾는 길 — 401의 도전 · 보호 자원 메타데이터 · 인가 서버 메타데이터와 그 검증 셋, 클라이언트 등록 세 방식, `resource` · `iss` · 요청마다의 헤더, 범위를 단계로 올리기), 오래 걸리는 작업(Tasks 확장 — 협상 · `resultType: "task"` · 다섯 상태 · `ttlMs`와 `pollIntervalMs` · 협조적 취소 · 핸들의 보안), 도구가 너무 많을 때(정의의 토큰 값과 고르는 정확도, 대처 네 갈래 — 줄이기 · 서버 이름 붙이기 · 검색으로 늦게 싣기 · 코드로 부르기). 6절에 사람이 없는 클라이언트와 회사 IdP를 위한 인가 확장 둘을 이름과 쓰임만 적었다.
+- 읽는 자리는 21 뒤다. 폴더 번호는 39라 커리큘럼에 새 소절 "22.20 MCP 인가와 원격 서버"를 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 선행 칸은 작업 목록대로 21 · `security/14`다. 등급 칸은 같은 묶음의 새 주제들과 같이 "권장"으로 두었다(분석의 등급은 B).
+- 파일: `1-question.md`(10문항 — 모두 자료를 질문의 몸 안에 넣음) · `2-summary.md`(448줄) · `3-answer.md` · `4-study.md`(절 11개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 MCP · Protected Resource Metadata · RFC 9728 · RFC 8707 · Dynamic Client Registration · Client ID Metadata · 도구 검색 · `defer_loading` · 도구 수를 찾았다. MCP가 나오는 글은 `ai-engineering/20 · 21 · 22 · 25 · 26 · 31 · 32`와 `network/24` · `api-design/07`이었다. 인가 서버 찾기 · 클라이언트 등록 · 범위 올리기 · Tasks · 도구 수의 문제를 다룬 글은 없었다.
+- 일부가 다뤄져 짧게 쓰고 가리킨 것: 받은 토큰을 하류로 그대로 넘기기 · 대상(`aud`) 검증이 없을 때의 실험 · 서버 계정과 혼동된 대리인 · 토큰 교환 · 범위 최소화 · 로컬 서버의 위험은 `ai-engineering/32` 5 · 6절이 다뤘다. 이 글은 `resource` 인자와 대상 검증을 규칙 두 줄로만 적고 32편을 가리켰다. 작업 자원과 폴링의 일반 설계 · LB 타임아웃 뒤 재시도의 실험은 `api-design/13`이 다뤘다. 이 글은 MCP의 확장이 정한 것만 쓰고 실험 1절은 한 줄로 두었다.
+- 다시 정의하지 않고 가리킨 것: 네 역할 · 인가 코드 + PKCE · `state`(`security/14`) · 갱신 토큰의 회전(`security/17`) · SSRF(`security/22`) · 식별자 열거(`security/16`) · 해시(`security/04`) · JSON-RPC · `_meta` · `resultType` · 무상태화 · 끊긴 스트림 · `isError`와 프로토콜 오류 · `tools/list`의 캐시와 인가(`ai-engineering/21`) · 도구 정의와 스키마(`ai-engineering/14`) · 캐시 접두(`ai-engineering/12`) · BM25(`ai-engineering/17`) · 필요할 때 불러오기(`ai-engineering/29`) · 멱등 키(`api-design/05`).
+- 쓰지 않은 것: 인가 서버의 구현, OAuth 2.1 초안의 조항 하나하나, DPoP 같은 보낸 쪽 제약 토큰, 인가 확장 둘의 흐름 상세(ID-JAG의 교환 절차 · JWT 단언의 클레임), MCP 프록시의 혼동된 대리인(동의 쿠키) 시나리오, Tasks의 `notifications/tasks` 구독 절차 상세, 2025-11-25판의 실험 tasks와의 호환 표, Skills · Apps · Events 확장, 프로그래밍 방식 도구 호출의 상세, 도구 설명을 쓰는 법 일반(`ai-engineering/42`의 몫).
+
+### 연 출처
+
+모두 원문을 받아 읽었다(확인일 2026-12-31로 적음). MCP 문서는 마크다운 원문(`.md`)을, RFC는 `rfc-editor.org`의 텍스트를 받았다.
+
+- MCP 명세 2026-07-28 "Authorization" — Protocol Requirements, Roles, Overview, Scope Selection Strategy, Authorization Response Validation의 표, Resource Parameter Implementation, Access Token Usage, Refresh Tokens, Error Handling의 표, Scope Challenge Handling, Step-Up Authorization Flow. <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization>
+- 같은 판 "Authorization Server Discovery"(PRM의 두 길과 차례 · 인가 서버 메타데이터의 시도 차례 · `issuer` 검증) · "Client Registration"(세 방식과 차례 · CIMD의 요구 · DCR 폐기 예정의 경고문 · Authorization Server Binding) · "Authorization Security Considerations"(PKCE와 메타데이터 · 토큰 도난 · 혼동 공격 · CIMD의 보안).
+- 같은 판 "Key Changes"(주요 변경 6과 인가 쪽 항목들) · "Versioning and Compatibility"(용어) · "Tools"(이름의 유일 범위 · 모으는 쪽의 구분 · 결정적 차례).
+- MCP 확장 문서 — "Tasks" 개요, "Extensions Overview"(식별자 · 단계 · 협상), "Authorization Extensions" 개요, "OAuth Client Credentials", "Enterprise-Managed Authorization". <https://modelcontextprotocol.io/extensions/tasks/overview>
+- `modelcontextprotocol/ext-tasks` 저장소의 커밋 `09781e83` — `README.md`(스키마 표의 Stable)와 `specification/2026-07-28/tasks.md`(능력 협상 · 지원 메서드 · `Task` · 상태 · 생성 · 폴링 · 갱신 · 취소 · 알림 · 라우팅 헤더 · 오류 · 보안).
+- SEP-2663 "Tasks Extension"(Final) — Motivation, Specification, Rationale, Backward Compatibility, Security Implications. 규칙 문장은 위 확장 명세와 같은 것을 확인했다. <https://modelcontextprotocol.io/seps/2663-tasks-extension>
+- RFC 9728(3.3절과 머리의 날짜) · RFC 8414(3.3절) · RFC 9207(1절) · RFC 6750(3.1절의 `insufficient_scope`) · RFC 7591(머리의 날짜만).
+- IETF Datatracker — `draft-ietf-oauth-client-id-metadata-document`의 최신 판 번호(03)와 날짜, `draft-ietf-oauth-v2-1`의 최신 판 번호(18). 초안의 본문은 읽지 않았다.
+- Claude API 문서 "Tool search tool"(마크다운 원문) — 머리의 두 문제 · 동작의 일곱 단계 · 한계 · 쓰는 때 · 최적화 조언 · 캐시. <https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool>
+- Anthropic "Advanced tool use"(2025-11-24) — 서버 다섯 개의 도구 수와 토큰, 도구 검색의 수치와 내부 시험 결과, 캐시 주석. "Code execution with MCP"(2025-11-04) — 두 문제와 150,000 → 2,000 토큰의 예, 격리 환경의 필요. "Writing effective tools for agents"(2025-09-11) — 도구를 적게 · 합치기 · 이름 붙이기. 셋 다 HTML을 받아 글만 뽑아 읽었다.
+
+### 돌린 실험과 돌리지 못한 것
+
+Python 3.12.3 · JDK 21.0.5 temurin · Linux x86_64 · 실험 날짜는 2026-12-31로 적음. 넷 모두 모형이고 네트워크 · 실제 인가 서버 · MCP SDK · 모델 호출이 없다.
+
+- A. `a_auth.py` — 함수 호출로 흉내 낸 HTTP 교환. 401의 도전과 PRM, 범위를 합치는 클라이언트와 바꿔치우는 클라이언트의 상태 차례와 인가 횟수, 발견 단계의 검증 셋, 다른 서버용 토큰.
+- B. `b_tasks.py` — 가상 시계의 Tasks 모형. 막고 기다리기와 핸들로 묻기, 확장을 알리지 않은 클라이언트, `input_required`, 다시 뜬 뒤 이어 묻기와 만료, 도구 오류, 취소, 남의 핸들.
+- C. `c_tools.py` — 틀로 만든 도구 115개의 정의 크기(글자 수) · 이름 충돌 · 낱말 겹침 검색.
+- D. `StepUp.java` — 도전 헤더를 읽어 다음 행동을 정하는 함수. 출력 네 줄 전부를 실었다.
+- 돌리지 못한 것: 실제 OAuth 인가 서버와 브라우저 흐름, CIMD 문서를 받아 가는 인가 서버, 공식 MCP SDK의 Tasks, Claude API의 도구 검색과 실제 토큰 수, 인가 확장 둘. 문서를 인용했고 글의 실험 목록에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/21-mcp-protocol/2-summary.md` — 장애 3의 "아주 긴 작업은 tasks 확장 같은 비동기 패턴을 검토한다(… 이 노트에서는 다루지 않음)" 줄 끝이나 "관련 주제·근거"의 후속 목록에 `[39-mcp-authorization-and-remote-servers](../39-mcp-authorization-and-remote-servers/2-summary.md) — 원격 서버의 인가 · Tasks 확장 · 도구가 많을 때`.
+- `cs/ai-engineering/32-agent-sandboxing-permissions-and-identity/2-summary.md` — 5절 ①(받은 토큰을 그대로 넘기지 않는다)의 끝이나 "관련 주제·근거"에 `[39편] 2 ~ 5절 — 클라이언트가 그 서버의 토큰을 얻는 길`.
+- `cs/security/14-oauth2-and-oidc/2-summary.md` — "관련 주제·근거"에 `[ai-engineering/39](../../ai-engineering/39-mcp-authorization-and-remote-servers/2-summary.md) — 인가 서버를 미리 모를 때(보호 자원 메타데이터 · 클라이언트 등록 · 범위 올리기)`.
+- `cs/api-design/13-long-running-operations/2-summary.md` — "관련 주제·근거"에 `[ai-engineering/39] 7절 — 같은 설계를 MCP의 도구 호출에 넣은 Tasks 확장`.
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` — "관련 주제·근거"에 `[39편] 8절 — 도구가 많을 때`.
+- `cs/ai-engineering/29-context-engineering-and-agent-memory/2-summary.md` — 필요할 때 불러오기를 다루는 절의 끝에 `[39편] 8절 — 도구 정의를 검색으로 늦게 싣기`.
+
+### 확인하지 못한 것
+
+- 실험은 모두 모형이다. 인가 서버는 요청한 범위를 그대로 주고 사용자는 늘 동의한다. 실험 B의 "30초에 끊는다"와 "네 번까지 다시 보낸다"는 설명을 위해 정한 값이고 글에 (예시)로 적었다. 실험 C의 크기는 글자 수이지 토큰 수가 아니고, 검색은 낱말 겹침 점수라 실제 BM25나 정규식 검색보다 못하다.
+- CIMD 초안과 OAuth 2.1 초안은 본문을 읽지 않았다. 글에 적은 CIMD의 요구는 MCP 명세가 옮겨 적은 것이다. 명세가 가리키는 판(00 · 13)과 최신 판(03 · 18)의 차이는 확인하지 않았다.
+- RFC 8707은 이번에 다시 받지 않았다(`ai-engineering/32`가 1 · 2절을 확인했다). `resource` 인자의 규칙은 MCP 명세의 문장으로 적었다.
+- Tasks 확장의 단계를 "Stable"로 적은 근거는 `ext-tasks` README의 스키마 표다. "Extension Support Matrix"(어느 클라이언트가 지원하는가)는 열지 않았고 글에 지원 현황을 적지 않았다.
+- 도구 수와 정확도의 수치(30 – 50개 · 49% → 74% · 79.5% → 88.1% · 55K · 134K · 150,000 → 2,000)는 모두 한 제공자의 문서와 글에 적힌 것이고 내부 시험이다. 글에 그렇게 적었다. 다른 제공자의 도구 검색 기능은 열지 않았다.
+- 장애 2의 "새 인가 서버가 그 `client_id`를 모른다는 오류"는 오류 코드를 적지 않았다. OAuth의 오류 코드(RFC 6749)를 이번에 열지 않았다.
+- 4절의 "MCP 클라이언트는 서버마다 인가 서버가 다를 수 있어 혼동 공격의 조건에 든다", 1번 정답의 "서버가 물을 상대가 따로 없다", 10번 정답의 "이름을 아는 클라이언트는 목록에 없는 도구도 부를 수 있다"는 출처의 문장이 아니라 명세의 규칙에서 끌어낸 풀이다.
+- 적용 2절의 재시도 상한 2는 이 글이 정한 예시다. 명세는 "몇 번까지만"이라고 적는다.
