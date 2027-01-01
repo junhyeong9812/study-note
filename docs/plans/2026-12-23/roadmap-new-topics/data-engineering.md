@@ -132,6 +132,7 @@ dbt 문서는 저장소 `dbt-labs/docs.getdbt.com`의 `current` 브랜치(받은
 2. 마트의 규칙을 틀리게 고치고 `dbt build --select orders` — 단위 테스트 FAIL, 모델과 데이터 테스트 SKIP, 마트의 매출 합은 그대로 185,000. 같은 상태에서 `--exclude-resource-type unit_test` — 데이터 테스트 넷 PASS, 매출 333,000.
 3. `mf query`로 단순 지표 둘과 비율 지표를 월 · 전체 · 지역으로 자름, `--explain`으로 만들어진 SQL, fan-out 방향 질의의 거절, `mf validate-configs`(오류 0). 두 달 비율의 평균 25,625는 같은 마트에 SQL로 계산.
 4. 글의 그림과 명령 절에 쓴 것: `dbt compile --select orders`(컴파일된 이름) · `dbt ls --select "+orders"` · `dbt test --select "test_type:unit"`.
+5. (출처 대조에서 더함) 원본에 같은 주문을 한 번 더 넣고 `dbt build` — 단위 테스트 PASS, `unique` FAIL 1, 마트는 이미 만들어져 매출 235,000. 새 상태 값 `hold` 한 행 — `accepted_values` PASS, `not_null` FAIL 1(정제 모델의 `case`가 NULL로 바꾼다).
 
 ### 돌리지 못한 것
 
@@ -156,4 +157,8 @@ dbt 문서는 저장소 `dbt-labs/docs.getdbt.com`의 `current` 브랜치(받은
 - MetricFlow가 fan-out을 거절하는 것은 `primary → foreign` 한 경우만 돌렸다. 문서 표의 나머지 칸과 여러 팩트 사이의 full outer join은 돌리지 않았다.
 - dbt Semantic Layer의 독점 · 요금제 경계는 FAQ의 문장을 옮긴 것이고 플랫폼에서 확인하지 않았다.
 - 메달리온 표의 "gold는 다른 층보다 데이터셋이 적다"는 문서의 예에 나온 문장이다(일반 규칙으로 적혀 있지는 않다).
-- 질문 9의 YAML은 질문에 필요한 선언만 남겨 줄인 것이라 그대로는 돌려 보지 않았다(실험의 파일에는 시간 차원과 `agg_time_dimension`이 있다).
+- 질문 9의 YAML은 질문에 필요한 선언만 남겨 줄인 것이라 그대로는 돌려 보지 않았다(실험의 파일에는 시간 차원과 `agg_time_dimension`이 있다). 출처 대조에서 `revenue`의 식을 질문처럼 `amount`로 바꾸고 시간 차원은 남긴 채 돌려 (가)는 결과가 나오고 (나)는 거절되는 것을 봤다.
+
+### 출처 대조
+
+정리 글의 문장(코드 밖 약 220개 — 예시와 풀이 · 표의 줄 포함)을 읽으며 그 가운데 사실 문장을 dbt 문서의 `current` 브랜치 · Databricks 문서 · MetricFlow와 Ossie 저장소 · PyPI에서 새로 받은 원문과 견주고, 실험 1 ~ 4를 새 가상 환경에서 다시 돌려 같은 결과를 얻었다. 고친 것: 정제 층에서 조인을 하지 않는 까닭(문서는 겹치는 계산과 하류로 번지는 관계를 든다. grain을 잃는다는 것은 집계의 까닭이다)과 `base` 모델이라는 예외 · 단위 테스트를 운영에서 돌리지 않는 까닭(문서의 말은 계산 자원이다) · 시맨틱 모델이 아무것도 저장하지 않는다는 말은 기본 동작에 한함(캐시와 내보내기가 따로 있다) · 시맨틱 레이어를 쓰면 마트를 정규화해 두라는 문서의 권고가 빠져 있던 것 · 정답 6의 새 상태 값은 이 프로젝트에서 `accepted_values`가 아니라 `not_null`이 잡음(돌려서 확인). 질문 1은 층 이야기가 나오는 2절의 퀴즈로 옮겼다. 남은 약한 곳: 캐시 · 내보내기와 dbt v2, 플랫폼 쪽 동작은 문서의 인용이고, 메달리온의 칸 대응은 두 문서를 나란히 놓고 읽은 해석이다.
