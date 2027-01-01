@@ -109,7 +109,7 @@ iris (꽃 150송이, 특성 4개, 품종 3개)
         │ 질문: "petal length <= 2.45 ?"
    ┌────┴────┐
   예         아니오
- 품종 A     │ 질문: "petal width <= 1.75 ?"
+ 품종 A     │ 질문: "petal length <= 4.75 ?"
          ┌───┴───┐
         …       …          ← max_depth=3 이면 질문은 최대 3층까지
 ```
@@ -123,6 +123,7 @@ iris (꽃 150송이, 특성 4개, 품종 3개)
 - 학습 후 `get_depth()` 는 실제 깊이, `get_n_leaves()` 는 리프 수를 알려 준다.
 - `feature_importances_` 는 특성마다 「분할에 얼마나 기여했나」를 숫자로 준다.
 - `export_text(tree, feature_names=..., max_depth=2)` 는 트리의 질문들을 위 2층까지 글자로 펼쳐 보인다.
+- 위 그림의 두 질문은 원본 조각을 scikit-learn 1.10.0 에서 돌려 `export_text` 로 찍은 트리의 첫 두 층이다(셋째 층에서 `petal width <= 1.55` 와 `petal width <= 1.75` 를 묻는다).
 - 출력이 숫자인 문제에는 같은 원리의 `DecisionTreeRegressor` 를 쓴다.
 
 > **리프 노드** — 더 나누지 않고 답을 내는 트리의 끝마디.\
@@ -266,13 +267,14 @@ print(rf.feature_importances_)      # 특성 중요도
 
 ### 2. 조각 하나만 떼어 돌리면 깨진다
 「모델 비교」 조각은 `DecisionTreeClassifier` 를 사전에 넣지만 그 조각 안에서 `import` 하지 않는다 — 혼자 돌리면 `NameError` 가 난다.
+같은 조각의 `AdaBoostClassifier(n_estimators=100, algorithm='SAMME')` 는 새 버전에서 돌지 않는다 — `algorithm` 인자는 1.6 에서 「1.8 에서 없앤다」고 예고됐고, 1.10.0 에서는 `TypeError` 가 난다. 새 버전에서는 `algorithm='SAMME'` 를 빼야 한다.
 「하이퍼파라미터 튜닝」 조각은 `X`, `y` 를 만들지 않고 `grid.fit(X, y)` 를 부른다 — 앞 조각의 변수에 기댄다.
 「선형 회귀」 조각은 `r2_score` 를 가져오지만 쓰지 않는다(`score` 가 대신 R² 를 낸다).
 「결정 트리」 조각의 `DecisionTreeRegressor` 는 만들기만 하고 `fit` 줄은 주석 처리돼 있다.
 
 ### 3. 선형 회귀 결과가 실행마다 같다고 믿는다
 선형 회귀 조각의 `train_test_split` 에는 `random_state` 가 없다.
-다만 바로 앞에서 `np.random.seed(42)` 로 전역 난수를 고정했으므로, 같은 환경이면 분할도 같게 나올 가능성이 높다(확인 필요).
+다만 바로 앞에서 `np.random.seed(42)` 로 전역 난수를 고정했다. `random_state` 를 주지 않으면 scikit-learn 은 NumPy 의 전역 난수 생성기를 쓰므로(scikit-learn 용어집), 조각을 처음부터 다시 돌리면 분할도 같게 나온다 — 두 번 돌려 계수 `[ 3.0149  1.9597 -0.971 ]` 가 같은 것을 확인했다. 같은 프로세스에서 `train_test_split` 만 다시 부르면 분할이 달라진다.
 재현이 중요하면 `random_state` 를 명시하는 편이 안전하다.
 
 ### 4. 「RandomForest 는 단일 DecisionTree 보다 거의 항상 성능이 좋다」
@@ -308,7 +310,7 @@ print(rf.feature_importances_)      # 특성 중요도
 | `coef_` 가 `[3, 2, -1]` 근처로 나온다 | 아무도 보장하지 않는다 — 데이터와 잡음 크기에서 나오는 기대 |
 | `random_state` 를 고정하면 같은 결과가 나온다 | scikit-learn — 같은 버전 · 같은 환경 안에서 (버전이 다르면 숫자가 달라질 수 있다, 확인 필요) |
 | `n_jobs=-1` 은 모든 코어를 쓴다 | scikit-learn 과 그 병렬 실행 백엔드 |
-| `AdaBoostClassifier(..., algorithm='SAMME')` 가 받아들여진다 | scikit-learn 버전에 따라 다르다 (확인 필요) |
+| `AdaBoostClassifier(..., algorithm='SAMME')` 가 받아들여진다 | scikit-learn 버전에 따라 다르다 — 1.6 에서 `algorithm` 인자가 폐기 예고됐고 1.10.0 에서는 `TypeError` 가 난다 |
 | RandomForest 가 단일 트리보다 낫다 | 아무도 보장하지 않는다 — 경험적 경향 |
 | 삼중 따옴표 문자열 안 코드는 실행되지 않는다 | Python 언어 |
 
@@ -362,9 +364,9 @@ print(rf.feature_importances_)      # 특성 중요도
 
 ## 더 들어가면
 
-- 트리의 `feature_importances_` 는 분할로 줄어든 불순도를 특성별로 모아 정규화한 값이라 합이 1 이 된다(확인 필요).
-- `RandomForestClassifier` 는 단순 다수결이 아니라 트리들의 예측 확률을 평균해 가장 큰 클래스를 고른다(확인 필요).
-- 불순도 기반 중요도는 값의 종류가 많은 특성을 과대평가하는 경향이 있어, 순열 중요도(`permutation_importance`)를 함께 보기도 한다(확인 필요).
-- `GridSearchCV` 는 기본 설정에서 탐색이 끝난 뒤 최적 조합으로 전체 데이터에 한 번 더 학습해 `best_estimator_` 를 만든다(확인 필요).
-- `oob_score=True` 는 부트스트랩을 쓸 때(`bootstrap=True`, 기본값)만 의미가 있다(확인 필요).
-- 회귀 모델의 `score` 가 내는 R² 는 음수가 될 수도 있다 — 평균값으로 찍는 것보다 못한 예측일 때다(확인 필요).
+- 트리의 `feature_importances_` 는 분할로 줄어든 불순도를 특성별로 모아 정규화한 값이라 합이 1 이 된다(한 번도 나누지 못해 뿌리만 있는 트리면 모두 0 이다).
+- `RandomForestClassifier` 는 단순 다수결이 아니라 트리들의 예측 확률을 평균해 가장 큰 클래스를 고른다 — 사용자 안내서가 「원 논문과 달리 분류기마다 한 표씩 던지게 하지 않고 확률 예측을 평균한다」고 적는다.
+- 불순도 기반 중요도는 값의 종류가 많은 특성을 과대평가하는 경향이 있어, 순열 중요도(`permutation_importance`)를 함께 보기도 한다 — `feature_importances_` 의 문서가 이 경고와 대안을 함께 적는다.
+- `GridSearchCV` 는 기본 설정에서 탐색이 끝난 뒤 최적 조합으로 전체 데이터에 한 번 더 학습해 `best_estimator_` 를 만든다(`refit=True` 가 기본값).
+- `oob_score=True` 는 부트스트랩을 쓸 때(`bootstrap=True`, 기본값)만 쓸 수 있다 — `bootstrap=False` 와 함께 주면 `fit` 에서 `ValueError` 가 난다.
+- 회귀 모델의 `score` 가 내는 R² 는 음수가 될 수도 있다 — 평균값으로 찍는 것보다 못한 예측일 때다(문서: 최고 점수는 1.0 이고 음수가 될 수 있다).
