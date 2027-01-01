@@ -2,7 +2,7 @@
 
 ## 해결하는 문제
 
-[10-circuit-breaker](../10-circuit-breaker/2-summary.md)는 아픈 하류로 가는 호출을 끊는 법을 다루고 "열렸을 때 무엇을 줄지(폴백)는 따로 정해야 한다"로 맺는다. [12-backpressure-and-load-shedding](../12-backpressure-and-load-shedding/2-summary.md)는 넘치는 요청을 버리는 법을 다룬다.\
+[10-circuit-breaker](../10-circuit-breaker/2-summary.md)는 아픈 하류로 가는 호출을 끊는 법을 다루고 "대신 줄 것(폴백)은 따로 정해야 한다"로 맺는다. [12-backpressure-and-load-shedding](../12-backpressure-and-load-shedding/2-summary.md)는 넘치는 요청을 버리는 법을 다룬다.\
 이 노트는 그 두 노트가 남긴 물음을 맡는다. 의존 하나가 죽었을 때 내 서비스는 무엇을 돌려주나. 어떤 의존은 죽으면 같이 죽을 수밖에 없고 어떤 의존은 없어도 되는데, 그 둘을 어떻게 가르고 코드에 어떻게 새기나. "대신 다른 길로 간다"는 폴백은 왜 자주 장애를 키우나. 여기서 정한 의존의 구분은 [25-high-availability-topology](../25-high-availability-topology/2-summary.md)의 여분 용량, [51-cells-stamps-and-blast-radius](../51-cells-stamps-and-blast-radius/2-summary.md)의 셀 라우터(정적 안정성이 한 번 나온다), [45-chaos-and-resilience-testing](../45-chaos-and-resilience-testing/2-summary.md)의 실험 대상으로 이어진다.
 
 ```text
@@ -45,7 +45,7 @@
 
 ### 2. 가용성의 산수 — 꼭 필요한 의존은 곱해진다
 
-꼭 필요한 의존이 있으면 부르는 쪽의 가용성은 의존들의 가용성의 곱이다(AWS "Availability"). 문서의 예: 99.99%로 설계한 시스템이 99.99%짜리 독립된 두 시스템에 꼭 필요한 의존을 두면 이론상 99.97%다.
+꼭 필요한 의존이 있으면 전체의 가용성은 부르는 쪽 자신의 가용성에 의존들의 가용성을 모두 곱한 값이다(AWS "Availability" — 서로 독립으로 고장 난다고 볼 때). 문서의 예: 99.99%로 설계한 시스템이 99.99%짜리 독립된 두 시스템에 꼭 필요한 의존을 두면 이론상 99.97%다.
 
 ```text
  99.99% × 99.99% × 99.99% = 99.97%          꼭 필요한 의존이 늘수록 내려간다
@@ -92,7 +92,7 @@ seed 3 | 상품만 필수     | 온전 99.598% | 줄여서 응답 0.299% | 실�
 
 ### 실험: 응답하지 않는 추천 서비스
 
-작업 스레드 20개인 서버 모형을 Python으로 돌렸다. 시간은 가상 시간(1틱 = 1ms)이다. 초당 100건이 오고 요청마다 상품 조회 50ms 뒤 추천을 부른다(평소 20ms). 10초부터 40초까지 추천이 응답하지 않는다. 호출자는 1000ms를 넘기면 포기한다.
+작업 스레드 20개인 서버 모형을 Python으로 돌렸다. 시간은 가상 시간(1틱 = 1ms)이다. 초당 100건이 오고 요청마다 상품 조회 50ms 뒤 추천을 부른다(평소 20ms). 10초부터 40초까지 추천이 응답하지 않는다. 호출자는 1000ms를 넘기면 포기한다. 모형에서는 호출자가 포기하는 순간 스레드도 풀려난다. 실제로 타임아웃도 취소 전파도 없으면 스레드는 그 뒤로도 잡혀 있어 더 나쁘다.
 
 (실험, Python 3.12.3 · Linux 7.0, 2026-12-31 — 세 번 돌려 출력이 같았다)
 
@@ -107,7 +107,7 @@ seed 3 | 상품만 필수     | 온전 99.598% | 줄여서 응답 0.299% | 실�
 
 - 타임아웃 없음: 추천이 멈춘 30초 동안의 요청이 거의 다 실패했다(2920건). "없어도 되는" 추천 하나가 쪽 전체를 죽였다.
 - 타임아웃 500ms: 대신 줄 값(빈 추천)이 있는데도 실패가 거의 줄지 않았다(2904건). 스레드 하나가 요청 하나에 50 + 500 = 550ms를 쓰므로 스레드 20개가 낼 수 있는 것은 초당 약 36건이다. 초당 100건이 오니 줄이 자라고, 줄에서 기다린 시간까지 더하면 데드라인을 넘는다.
-- 타임아웃 100ms: 실패 0. 20 ÷ 0.15초 ≈ 초당 133건으로 오는 양보다 크다. 조건은 `스레드 수 ÷ (본래 일 + 타임아웃) > 도착률`이다. 타임아웃은 "넉넉히"가 아니라 이 부등식이 서는 값으로 정한다.
+- 타임아웃 100ms: 실패 0. 20 ÷ 0.15초 ≈ 초당 133건으로 오는 양보다 크다. 조건은 `스레드 수 ÷ (본래 일 + 타임아웃) > 도착률`이다. 타임아웃은 "넉넉히"가 아니라 이 부등식이 서는 값으로 정한다. 아래쪽 한계도 있다. 추천의 평소 지연(여기서는 20ms)보다 짧으면 부등식은 서도 멀쩡한 추천까지 버린다.
 - 타임아웃 500ms + 서킷 브레이커(연속 5번 타임아웃이면 5초 동안 부르지 않는다): 실패 0. 브레이커가 기다림 자체를 없앤다. 대신 추천이 돌아온 뒤에도 브레이커가 닫힐 때까지 추천 없는 응답이 이어져 온전한 응답이 2676건으로 줄었다([10](../10-circuit-breaker/2-summary.md) 5절의 회복 지연).
 
 ### 4. 단계적 저하 — 무엇을 줄이고 무엇을 남기나
@@ -124,7 +124,7 @@ REL05-BP01은 의존이 없을 때 줄 수 있는 것을 셋으로 적는다. �
    ▼ 빠른 오류           꼭 필요한 의존이 죽었을 때 — 503을 곧바로
 ```
 
-- 위 사다리는 두 문서의 보기를 이 노트가 차례로 늘어놓은 것이다. 아래로 갈수록 결과가 줄고 하는 일도 준다.
+- 위 사다리는 두 문서의 갈래와 보기에 이 노트가 보기를 더해("어제의 인기 순위"·"기능을 끈다" 줄 등) 차례로 늘어놓은 것이다. 아래로 갈수록 결과가 줄고, 하는 일도 대체로 준다.
 - 셰딩과의 차이: [12](../12-backpressure-and-load-shedding/2-summary.md)의 셰딩은 요청의 일부를 **버린다**. 단계적 저하는 SRE 22장의 말로 셰딩에서 "한 걸음 더 나아가" 요청마다 **할 일을 줄인다**. 보기: 디스크의 전체 DB 대신 메모리 캐시의 일부만 검색하거나, 덜 정확하지만 빠른 순위 알고리즘을 쓴다.
 - 쓰는 때가 둘이다. 의존이 죽었을 때(이 노트의 중심)와 과부하일 때(12). 줄이는 수단은 같고 방아쇠가 다르다.
 - SRE 22장이 정하라고 하는 것 셋:
@@ -139,7 +139,7 @@ REL05-BP01은 의존이 없을 때 줄 수 있는 것을 셋으로 적는다. �
 
 ### 5. 폴백의 함정 — 평소에 돌지 않는 길
 
-"실패하면 다른 길로 같은 결과를 낸다"는 가장 먼저 떠오르는 대처다. AWS Builders' Library의 "Avoiding fallback in distributed systems"(Jacob Gabrielson, 2019-12-05)는 Amazon이 이것을 "거의 쓰지 않는다"고 적는다. 글은 치명적 실패를 다루는 전략을 넷으로 나눈다.
+"실패하면 다른 길로 같은 결과를 낸다"는 먼저 떠오르기 쉬운 대처다. AWS Builders' Library의 "Avoiding fallback in distributed systems"(Jacob Gabrielson, 2019-12-05)는 Amazon이 이것을 "거의 쓰지 않는다"고 적는다. 글은 치명적 실패를 다루는 전략을 넷으로 나눈다.
 
 | 전략 | 뜻(글의 정의) |
 |---|---|
@@ -148,7 +148,7 @@ REL05-BP01은 의존이 없을 때 줄 수 있는 것을 셋으로 적는다. �
 | 페일오버(failover) | 같은 것의 다른 사본에 다시 한다 |
 | 폴백(fallback) | **다른 장치로** 같은 결과를 낸다 |
 
-글이 드는 폴백의 문제는 넷이다.
+글이 드는 폴백의 문제를 넷으로 묶으면 이렇다(글의 목록은 다섯이고, 셋째 줄이 "장애를 더 나쁘게 한다"와 "위험을 질 값이 없다"를 묶은 것이다).
 
 - 시험하기 어렵다. 폴백을 부르는 상황(과부하, 여러 대의 동시 실패)을 시험에서 만들기 어렵다.
 - 폴백도 실패할 수 있다. 완전한 실패의 가능성을 줄일 뿐 없애지 못한다. 글은 드물게 쓰이는 폴백보다 본래 경로를 더 믿을 만하게 만드는 데 품을 쓰는 것이 대개 낫다고 적는다.
@@ -157,7 +157,7 @@ REL05-BP01은 의존이 없을 때 줄 수 있는 것을 셋으로 적는다. �
 
 글의 사례(2001년쯤의 Amazon 쇼핑 사이트): 상품마다 배송 속도를 보여 주는 기능이 공급망 DB를 직접 읽었고, DB가 요청량을 따라가지 못해 웹 서버마다 캐시 프로세스를 두었다. 캐시가 죽으면 DB를 직접 읽게 했다. 몇 달 뒤 캐시가 비슷한 때에 모두 죽자 전 웹 서버가 DB로 몰렸고 DB가 잠겼다. 웹 서버 프로세스가 모두 DB에서 막혀 사이트 전체가 내려갔고, 그 DB를 쓰던 전 세계 물류 센터도 멈췄다. 글은 폴백이 "부분 장애(배송 속도를 못 보여 줌)를 전체 장애로 바꿨다"고 적는다.
 
-폴백과 단계적 저하는 다르다(아래는 두 문서를 이은 이 노트의 풀이다).
+폴백과 단계적 저하는 다르다(아래는 두 문서를 이은 이 노트의 풀이다). [10](../10-circuit-breaker/2-summary.md)의 폴백은 "대신 돌려주는 값이나 경로"를 모두 뜻하는 넓은 말이라, 추천 칸을 비우는 것도 폴백이라 부른다. 이 절의 폴백은 AWS 글의 좁은 뜻이고, 칸을 비우는 것은 단계적 저하 쪽에 든다.
 
 | | 폴백 | 단계적 저하 |
 |---|---|---|
@@ -190,7 +190,8 @@ DB 로 폴백 | 죽은 캐시 50대 | DB 로 가는 질의 초당  5300건 (5.30
 칸을 비운다 | 죽은 캐시 50대 | DB 로 가는 질의 초당   300건 (0.30배) | 배송 예상일 없는 쪽 100% | 실패한 쪽  0.0% | 물류 질의 실패  0.0%
 ```
 
-- 캐시 한두 대가 죽는 것으로 시험하면 폴백은 잘 돈다. 5대까지는 DB가 거의 버틴다(1.03배). 문제는 여러 대가 함께 죽을 때만 보인다. 글이 "캐시 실패를 흉내 냈더라도 문제를 찾지 못했을 것"이라고 적은 까닭이다.
+- 괄호 안의 배수는 평소가 아니라 DB **한도**(초당 1000건)에 견준 것이다.
+- 캐시 한두 대가 죽는 것으로 시험하면 폴백은 잘 돈다. 5대까지는 DB가 거의 버틴다(한도의 1.03배). 문제는 여러 대가 함께 죽을 때만 보인다. 글이 "캐시 실패를 흉내 냈더라도 문제를 찾지 못했을 것"이라고 적은 까닭이다.
 - 캐시가 죽은 서버는 DB 질의를 20배로 늘린다(초당 5건 → 100건). 캐시는 빠르게 하려고 둔 것이 아니라 DB가 버티려고 둔 것이었다. 비면 예상 부하를 감당하지 못하는 캐시(용량 캐시)의 구분은 [22-capacity-and-load-testing](../22-capacity-and-load-testing/2-summary.md).
 - 폴백은 피해를 옮긴다. 50대가 다 죽으면 배송 예상일과 상관없는 물류 질의의 81.1%가 실패한다. 칸을 비우면 DB 부하는 오히려 준다(550 → 300건).
 
@@ -210,13 +211,13 @@ AWS Builders' Library의 "Static stability using Availability Zones"(2019-12-05)
 - *데이터 플레인(data plane)*: 그 자원들이 날마다 하는 일. 글의 예에서 EC2의 제어 플레인은 새 인스턴스를 띄울 때 일어나는 일 전부이고, 데이터 플레인은 이미 도는 인스턴스가 계속 도는 것이다.
 - 글이 드는 나누는 까닭: 데이터 플레인의 가용성이 고객에게 대개 더 중요하다. 데이터 플레인의 요청량이 훨씬 많다(흔히 자릿수가 다르다). 제어 플레인은 움직이는 부품이 더 많아 그만큼 손상되기 쉽다.
 - EC2의 보기: 인스턴스가 도는 물리 서버는 VPC 안팎으로 패킷을 보내는 데 필요한 정보를 모두 제 곁에 갖고 있다. 제어 플레인이 손상된 동안 새 인스턴스나 새 보안 그룹 규칙은 보지 못하지만, 그 전에 주고받던 트래픽은 계속 흐른다.
-- 핵심은 "손상에 반응하지 않고 미리 준비돼 있다"이다. 글은 덜 좋은 방식으로, 여러 가용 영역에 배포해 두고 한 영역이 손상되면 다른 영역에서 늘려 회복하는 것을 든다. 이 방식은 손상이 일어난 **뒤에** 제어 플레인에 기댄다. 새 인스턴스가 쓸모 있는 일을 하기까지의 의존(런타임 설정 받기, 디스커버리 등록, 자격 증명 받기)도 모두 회복의 길에 놓인다.
-- 글의 수치: 가용 영역 셋을 쓸 때 50%를 더 둔다. 영역 하나가 부하 시험한 수준의 66%로만 돈다. 영역 하나가 통째로 손상돼도 남은 둘이 부하를 받는다.
+- 핵심은 손상이 일어난 뒤에 반응하는 것이 아니라 일어나기 전에 준비돼 있는 것이다. 글은 덜 좋은 방식으로, 여러 가용 영역에 배포해 두고 한 영역이 손상되면 다른 영역에서 늘려 회복하는 것을 든다. 이 방식은 손상이 일어난 **뒤에** 제어 플레인에 기댄다. 새 인스턴스가 쓸모 있는 일을 하기까지의 의존(런타임 설정 받기, 디스커버리 등록, 자격 증명 받기)도 모두 회복의 길에 놓인다.
+- 글의 수치: 가용 영역 셋을 쓸 때 50%를 더 둔다. 영역마다 부하 시험한 수준의 66%로만 돈다. 영역 하나가 통째로 손상돼도 남은 둘이 부하를 받는다.
 - 데이터를 미리 밀어 두는 것도 같은 꼴이다. "Avoiding fallback" 글의 보기: EC2 인스턴스의 IAM 역할 자격 증명은 인스턴스마다 미리 밀어 넣어지고 여러 시간 유효하다. 미는 장치가 잠깐 멈춰도 그 자격 증명을 쓰는 요청은 계속된다.
-- *두 모드 동작(bimodal behavior)*: 평소와 장애 때의 동작이 다른 것. REL11-BP05는 워크로드가 평소의 한 모드로만 돌게 하라고 적고 보기를 둘 든다.
+- *두 모드 동작(bimodal behavior)*: 평소와 장애 때의 동작이 다른 것. REL11-BP05는 워크로드가 평소의 한 모드로만 돌게 하라고 적는다. 영역 장애 때 다른 영역에 새 인스턴스를 띄우는 것이 첫 보기이고, 그 밖에 둘을 더 든다.
   - 네트워크 타임아웃이 나자 시스템 전체의 설정 상태를 다시 받으려 든다. 다른 부품에 예상 밖의 부하가 얹히고 그것이 실패를 부른다. 정적으로 안정한 설계는 **정해진 주기로 늘 같은 일**을 하고(constant work), 호출이 실패하면 전에 캐시한 값을 쓰고 경보를 낸다.
   - 실패가 나면 클라이언트가 캐시를 건너뛰게 한다. 부하의 꼴이 크게 바뀌어 실패로 이어지기 쉽다(5절의 폴백이 이것이다).
-- 값은 둘이다. 하나는 돈이다. REL11-BP05는 덜 두고 장애 때 띄우는 쪽이 싸지만 큰 장애(영역·리전의 손상)에서는 덜 효과적이라고 적고, 영역을 늘리면 더 둬야 하는 양이 준다고 적는다(셋이면 50%, 넷이면 약 33% — 뒤의 값은 같은 셈법으로 계산한 것이다). 또 하나는 낡음이다. 마지막 상태로 도는 동안 지워진 것·막힌 것이 반영되지 않는다(장애 5).
+- 값은 둘이다. 하나는 돈이다. REL11-BP05는 덜 두고 장애 때 띄우는 쪽이 싸지만 큰 장애(영역·리전의 손상)에서는 덜 효과적이라고 적고, 영역을 늘리면 더 둬야 하는 양이 준다고 적는다(셋이면 50%는 위 글의 값이고, 넷이면 약 33%는 같은 셈법으로 계산한 것이다). 또 하나는 낡음이다. 마지막 상태로 도는 동안 지워진 것·막힌 것이 반영되지 않는다(장애 5).
 - 회복 절차도 같은 눈으로 본다. REL11-BP04는 회복할 때 제어 플레인의 조작을 되도록 적게 쓰라고 적는다. 보기: Route 53은 DNS 질의에 답하고 헬스 체크를 하는 데이터 플레인과, 레코드를 만들고 고치는 제어 플레인이 따로다. 레코드를 고쳐 트래픽을 옮기는 절차는 제어 플레인에 기댄다.
 
 ### 실험: 존 하나를 잃었을 때
@@ -242,7 +243,7 @@ AWS Builders' Library의 "Static stability using Availability Zones"(2019-12-05)
 - **마지막 값 캐시(last-known-good)** — 갱신이 실패하면 전 값을 그대로 쓴다. 참조 하나를 통째로 바꾸는 법과 직전 정상본은 [56-configuration-change-safety](../56-configuration-change-safety/2-summary.md) 5절, HTTP에서 오류 때 옛 응답을 주는 `stale-if-error`는 [network/34-http-caching](../../network/34-http-caching/2-summary.md).
 - **상태 기계(닫힘·열림·반열림)** — 느린 의존을 부르지 않게 하는 서킷 브레이커. [10-circuit-breaker](../10-circuit-breaker/2-summary.md).
 - **큐가 자라지 않을 조건** — 스레드 수 ÷ 요청당 쥐는 시간이 도착률보다 커야 줄이 자라지 않는다. [math/10-queueing-and-littles-law](../../math/10-queueing-and-littles-law/2-summary.md).
-- **의존 그래프** — 서비스를 꼭짓점, "부른다"를 변으로 놓은 방향 그래프. 꼭 필요한 의존의 변만 따라가면 한 서비스가 죽을 때 함께 죽는 집합이 나온다. [data-structure/08-graph](../../data-structure/08-graph/2-summary.md).
+- **의존 그래프** — 서비스를 꼭짓점, "부른다"를 변으로 놓은 방향 그래프. 꼭 필요한 의존의 변만 거꾸로(불리는 쪽에서 부르는 쪽으로) 따라가면 한 서비스가 죽을 때 함께 죽는 집합이 나온다. [data-structure/08-graph](../../data-structure/08-graph/2-summary.md).
 
 ## 적용 — 풀어나가는 법
 
@@ -303,7 +304,7 @@ static Page render(Supplier<String> product, Supplier<List<String>> recommendati
 - 추천이 30초 동안 답하지 않아도 쪽은 80~160ms 구간에 나갔다. 기다림의 상한이 100ms이기 때문이다.
 - 응답에 "줄인 칸"이 남는다. 이 값이 없으면 200 응답만 보는 쪽은 추천이 죽은 것을 알 수 없다(장애 4).
 - `orTimeout`은 기다리는 쪽만 풀어 준다. 부른 작업은 멈추지 않는다. 500ms 잠드는 작업에 100ms `orTimeout`을 걸어 따로 돌려 보니, 호출자는 `TimeoutException`을 받았고 작업은 끝까지 돌았다(JDK 21.0.5). 스레드 풀을 쓰면 그 스레드는 계속 잡혀 있으므로, 부른 쪽의 호출 자체에도 타임아웃을 걸고 취소를 전한다([09-cancellation-propagation](../09-cancellation-propagation/2-summary.md)).
-- 꼭 필요한 의존(상품)에는 대신 줄 값을 두지 않았다. 실패를 곧바로 503으로 올린다.
+- 꼭 필요한 의존(상품)에는 대신 줄 값을 두지 않았다. 실패를 곧바로 503으로 올린다. 다만 이 코드는 상품 호출에 기다리는 상한을 걸지 않았다. 상품이 응답하지 않으면 쪽도 함께 멈추므로 실제로는 꼭 필요한 의존에도 타임아웃을 둔다(3절의 표).
 
 ### 3. 의존 표 쓰기
 
@@ -317,7 +318,7 @@ static Page render(Supplier<String> product, Supplier<List<String>> recommendati
 | 지표 수집 | 없어도 됨 | 비동기 | 버린다(유계 큐) | 버린 수 |
 
 - 설정 저장소 줄은 REL05-BP01의 보기다. 컨테이너 이미지에 기본 설정 한 벌을 넣어 두고 저장소가 안 될 때 그것을 쓴다. 문서는 이 기본값을 최신으로 유지하고 시험에 넣어야 한다고 덧붙인다.
-- "뜰 때만 꼭 필요"가 가장 놓치기 쉽다. 도는 인스턴스는 멀쩡한데 새로 뜨는 인스턴스만 못 뜬다. 장애 때 인스턴스가 다시 뜨면 그때 드러난다(6절).
+- "뜰 때만 꼭 필요"는 놓치기 쉽다. 도는 인스턴스는 멀쩡한데 새로 뜨는 인스턴스만 못 뜬다. 장애 때 인스턴스가 다시 뜨면 그때 드러난다(6절).
 - 표는 [44-runbooks-and-operational-readiness](../44-runbooks-and-operational-readiness/2-summary.md)의 준비 점검에 넣고, 의존마다의 타임아웃 값은 [35-timeout-design-worksheet](../35-timeout-design-worksheet/2-summary.md)의 표와 맞춘다.
 
 ### 4. 저하 모드를 평소에 돌려 보기
@@ -331,7 +332,7 @@ static Page render(Supplier<String> product, Supplier<List<String>> recommendati
 
 ```bash
 # 의존마다 줄인 응답의 비율 (지표 이름은 예시)
-#   sum by (dependency) (rate(app_degraded_responses_total[5m])) / sum(rate(app_responses_total[5m]))
+#   sum by (dependency) (rate(app_degraded_responses_total[5m])) / ignoring (dependency) group_left sum(rate(app_responses_total[5m]))
 # 마지막으로 갱신에 성공한 뒤 흐른 시간 — 마지막 값으로 얼마나 오래 돌고 있나
 #   time() - app_dependency_last_refresh_success_timestamp_seconds
 # 의존마다의 호출 지연 분포 — 타임아웃 값 언저리에 쌓이면 그 의존이 응답하지 않는 것이다
@@ -340,7 +341,7 @@ static Page render(Supplier<String> product, Supplier<List<String>> recommendati
 jcmd <pid> Thread.print | grep -A 12 '"http-'
 ```
 
-- 위 질의와 명령은 돌려 보지 않았다(지표를 내는 서비스를 띄우지 않았다).
+- 위 질의와 명령은 돌려 보지 않았다(지표를 내는 서비스를 띄우지 않았다). 첫 질의의 `ignoring … group_left`는 왼쪽에만 `dependency` 라벨이 있어 넣는다. 빼면 라벨이 맞지 않아 결과가 빈다(Prometheus 문서 "Operators"의 Vector matching).
 - 장애 때 먼저 가를 것: 전부 실패하나, 일부 칸만 빠지나. 전부 실패하는데 꼭 필요한 의존이 모두 멀쩡하면, 없어도 되는 의존 하나가 자원을 쥐고 있는 것이다(장애 1).
 
 ## 장애 시나리오와 대처
@@ -355,7 +356,7 @@ jcmd <pid> Thread.print | grep -A 12 '"http-'
 ### 2. 폴백이 장애를 키운다
 
 - 현상: 캐시 계층에 장애가 났다. 캐시와 상관없는 기능까지 함께 내려간다.
-- 보이는 형태: DB의 질의 수가 평소의 몇 배다. 실험 "캐시가 죽으면 DB로 가는 폴백" — 캐시 50대가 죽자 DB로 가는 질의가 5.30배, 물류 질의의 81.1%가 실패. Amazon의 2001년쯤 사례에서는 사이트 전체와 물류 센터가 멈췄다.
+- 보이는 형태: DB의 질의 수가 평소의 몇 배다. 실험 "캐시가 죽으면 DB로 가는 폴백" — 캐시 50대가 죽자 DB로 가는 질의가 한도의 5.30배(평소의 약 9.6배), 물류 질의의 81.1%가 실패. Amazon의 2001년쯤 사례에서는 사이트 전체와 물류 센터가 멈췄다.
 - 원인: 폴백이 평소에 그 부하를 받지 않던 곳으로 부하를 옮겼다. 몇 대가 죽는 시험에서는 보이지 않았다.
 - 대처: 폴백을 없애고 그 칸을 비운다. 캐시가 없으면 버티지 못하는 구조라면 캐시를 꼭 필요한 의존으로 보고 그만큼 지킨다. 폴백을 남기려면 폴백으로 가는 양에 한도를 두고([11-rate-limiter](../11-rate-limiter/2-summary.md)), 전부가 폴백으로 넘어간 부하로 시험한다.
 
@@ -393,7 +394,7 @@ jcmd <pid> Thread.print | grep -A 12 '"http-'
 - 의존이 꼭 필요한지 없어도 되는지는 의존의 성질이 아니라 부르는 코드가 정한다. 꼭 필요한 의존의 가용성은 내 가용성에 곱해진다.
 - 없어도 되는 의존의 조건은 둘이다. 대신 줄 값이 있고, 기다리는 상한이 짧다. 실험에서 타임아웃 500ms는 대신 줄 값이 있는데도 2904건이 실패했고 100ms는 0건이었다.
 - 단계적 저하는 요청마다 할 일을 줄여 핵심 기능을 남긴다. 무엇을 줄일지는 미리 설계돼 있어야 하고, 평소에 돌려 보지 않은 저하 경로는 장애 때 동작하지 않기 쉽다.
-- 폴백은 다른 장치로 같은 결과를 내려 하고, 그래서 장애 때 일을 늘린다. 실험에서 캐시 50대가 죽자 DB로 가는 질의가 5.30배가 됐고, 칸을 비우는 쪽은 0.30배로 줄었다.
+- 폴백은 다른 장치로 같은 결과를 내려 하고, 그래서 장애 때 일을 늘린다. 실험에서 캐시 50대가 죽자 DB로 가는 질의가 초당 550건에서 5300건(한도의 5.30배)으로 늘었고, 칸을 비우는 쪽은 300건으로 줄었다.
 - 정적 안정성은 의존이 손상돼도 하던 일이 계속되는 것이다. 장애 때 새로 해야 하는 일(띄우기·다시 받기)을 없애고, 그 값으로 평소의 여분과 낡은 상태를 낸다.
 - 줄인 응답은 지표로 내보내지 않으면 조용한 실패가 된다.
 
@@ -408,6 +409,7 @@ jcmd <pid> Thread.print | grep -A 12 '"http-'
   - [28-bulkhead](../28-bulkhead/2-summary.md) — 의존마다 자원 나누기
   - [22-capacity-and-load-testing](../22-capacity-and-load-testing/2-summary.md) — 지연 캐시와 용량 캐시, N + 2
   - [25-high-availability-topology](../25-high-availability-topology/2-summary.md) — 이중화 모델과 여분 용량 · [51-cells-stamps-and-blast-radius](../51-cells-stamps-and-blast-radius/2-summary.md) — 셀 라우터의 정적 안정성
+  - [46-disaster-recovery](../46-disaster-recovery/2-summary.md) — 페일오버 절차에 데이터 플레인 작업만 쓰라는 권고 · [50-sidecar-ambassador-and-service-mesh](../50-sidecar-ambassador-and-service-mesh/2-summary.md) — 서비스 메시의 데이터·컨트롤 플레인(같은 구분을 프록시에 쓴 것)
   - [45-chaos-and-resilience-testing](../45-chaos-and-resilience-testing/2-summary.md) — 의존을 끊어 보는 실험
   - [56-configuration-change-safety](../56-configuration-change-safety/2-summary.md) — 직전 정상본으로 계속 도는 받는 쪽
   - [distributed/08-cap-and-pacelc](../../distributed/08-cap-and-pacelc/2-summary.md) — 낡은 값으로 가용할 것인가, 맞는 값만 줄 것인가
@@ -418,8 +420,9 @@ jcmd <pid> Thread.print | grep -A 12 '"http-'
   - AWS Well-Architected REL11-BP05 "Use static stability to prevent bimodal behavior" <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html> · REL11-BP04 "Rely on the data plane and not the control plane during recovery" <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_avoid_control_plane.html>
   - 위 세 쪽과 "Availability" 쪽의 머리에는 이 백서가 참고용으로만 남아 있고 갱신되는 안내는 Well-Architected Framework 백서에 있다는 알림이 붙어 있다. 글은 신뢰성 기둥 쪽의 원문에서 옮겼다.
   - AWS Builders' Library, Jacob Gabrielson, "Avoiding fallback in distributed systems"(2019-12-05) <https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/>
-  - AWS Builders' Library, "Static stability using Availability Zones"(2019-12-05) <https://aws.amazon.com/builders-library/static-stability-using-availability-zones/>
+  - AWS Builders' Library, Mike Furr(지금 쪽의 표기), "Static stability using Availability Zones"(2019-12-05) <https://aws.amazon.com/builders-library/static-stability-using-availability-zones/>
   - Google SRE 책 21장 "Handling Overload"(저하된 응답) <https://sre.google/sre-book/handling-overload/> · 22장 "Addressing Cascading Failures"(Load Shedding and Graceful Degradation · Test Noncritical Backends · Enter Degraded Modes) <https://sre.google/sre-book/addressing-cascading-failures/>
+  - Prometheus 문서 "Operators"(Vector matching) <https://prometheus.io/docs/prometheus/latest/querying/operators/>
 - 실험 목록
   - 의존 넷인 쪽(동작·원리): 요청 200만 건, 의존마다 가용성 99.9%, 난수 씨앗 셋. Python 3.12.3, Linux 7.0.
   - 응답하지 않는 추천 서비스(동작·원리): 스레드 20개·초당 100건·30초의 무응답 × 타임아웃 없음/500ms/100ms/500ms + 서킷 브레이커. 가상 시간. Python 3.12.3.
