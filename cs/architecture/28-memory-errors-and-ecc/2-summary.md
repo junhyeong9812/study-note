@@ -2,7 +2,7 @@
 
 ## 해결하는 문제
 
-[11편](../11-memory-hierarchy-and-locality/2-summary.md)과 [12편](../12-cache-organization/2-summary.md)은 DRAM이 느리다는 것만 다뤘다. DRAM에서 읽은 값이 쓴 값과 같다는 것은 묻지 않고 믿었다. [math/14](../../math/14-information-theory-basics/2-summary.md)는 비트 오류를 고치는 부호(해밍 · SECDED)를 수학으로 정의하고 "서버 메모리가 이 계열을 쓴다"는 한 줄로 넘겼다. 이 편은 그 사이를 메운다. DRAM의 비트가 왜 바뀌는지, 부호가 하드웨어의 어디에 놓이는지, 고친 뒤와 못 고친 뒤에 운영체제가 무엇을 하는지, 그리고 그 모든 것을 지나쳐 틀린 값이 디스크까지 가는 길이다. 뒤로는 디스크 쪽의 같은 문제를 다루는 [os/33](../../os/33-data-integrity-checksums/2-summary.md)과, 이런 손상을 고장 모델의 어디에 둘지를 다루는 [distributed/02](../../distributed/02-system-and-failure-models/2-summary.md)로 넘어간다. 읽는 자리는 12편 뒤다.
+[11편](../11-memory-hierarchy-and-locality/2-summary.md)과 [12편](../12-cache-organization/2-summary.md)은 DRAM이 느리다는 것만 다뤘다. DRAM에서 읽은 값이 쓴 값과 같다는 것은 묻지 않고 믿었다. [math/14](../../math/14-information-theory-basics/2-summary.md)는 비트 오류를 고치는 부호(해밍 · SECDED)를 수학으로 정의하고, 하드웨어 쪽은 "서버 ECC 메모리가 쓰는 계열이다" 같은 몇 줄로 넘겼다. 이 편은 그 사이를 메운다. DRAM의 비트가 왜 바뀌는지, 부호가 하드웨어의 어디에 놓이는지, 고친 뒤와 못 고친 뒤에 운영체제가 무엇을 하는지, 그리고 그 모든 것을 지나쳐 틀린 값이 디스크까지 가는 길이다. 뒤로는 디스크 쪽의 같은 문제를 다루는 [os/33](../../os/33-data-integrity-checksums/2-summary.md)과, 이런 손상을 고장 모델의 어디에 둘지를 다루는 [distributed/02](../../distributed/02-system-and-failure-models/2-summary.md)로 넘어간다. 읽는 자리는 12편 뒤다.
 
 ```text
   쓴 값  0100 0001          읽은 값  0100 1001        비트 하나가 달라졌다
@@ -66,13 +66,13 @@
 | 한 해에 CE를 한 번 이상 겪은 DIMM | 8.2% | 3.2절 |
 | 한 해에 UE를 겪은 기계 · DIMM | 1.3% · 0.22% | 3.1절 · 결론 1 |
 | 오류가 난 DIMM의 상위 20%가 낸 오류 | 전체의 94% 넘게 | 3.2절 |
-| CE가 난 달에 UE가 날 확률 | CE가 없던 달의 27–400배(플랫폼에 따라) | 4.2절 |
+| CE가 난 달에 UE가 날 확률 | CE가 없던 달의 27배에서 400배 넘게(플랫폼에 따라) | 4.2절 |
 | 같은 달에 CE가 먼저 있었던 UE | 65–80% | 4.2절 |
 
 - 읽는 법은 셋이다.
   - 드문 일이 아니다. 기계 셋 가운데 하나가 한 해에 한 번은 겪었다.
   - 고르게 퍼져 있지 않다. 대부분의 DIMM은 오류가 없고, 오류가 난 것 가운데 소수가 거의 전부를 낸다.
-  - CE는 UE의 앞선 신호다. 다만 CE가 난 뒤에도 UE가 날 확률 자체는 낮았다(두 플랫폼의 예로 1.7–2.3%). 그래서 "CE가 보이면 바로 바꾼다"는 정책은 멀쩡한 것도 많이 바꾸게 된다(같은 절).
+  - CE는 UE의 앞선 신호다. 다만 CE가 난 뒤에도 UE가 날 확률 자체는 낮았다(두 플랫폼의 예로 1.7–2.3%. 결론 2는 한 달에 0.1–2.3%라고 적는다). 그래서 "CE가 보이면 바로 바꾼다"는 정책은 멀쩡한 것도 많이 바꾸게 된다(같은 절).
 - 논문의 결론 7은 오류의 다수가 소프트 오류는 아닐 것이라는 것이다. 하드 오류나 데이터 경로에서 생긴 오류가 큰 몫이라고 본다. 근거는 둘이다. 스크러버(5절)가 있는 기계에서도 오류 수가 사용률과 함께 올랐고, 한 DIMM 안에서 오류가 서로 강하게 상관돼 있었다. 우주선 같은 원인이라면 시간에 걸쳐 무작위로 일어나야 한다.
 - 온도는 실험실에서 오류를 늘리는 수단으로 쓰이지만, 현장의 온도 범위(첫째와 아홉째 십분위 사이 약 20 °C) 안에서는 다른 요인을 고정하면 영향이 작았다(결론 5).
 - 한계: 2006–2008년의 한 회사 장비다. 지금의 DDR4 · DDR5에 수치를 그대로 옮기지는 못한다. 방향(드물지 않다 · 몰려 있다 · CE가 앞선다)만 가져간다.
@@ -121,8 +121,9 @@ text   example.com  one bit in the second byte -> eyample.com
   - *CE(Correctable Error · Corrected Error)*: 검출했고 고친 오류. 데이터는 손상되지 않았다.
   - *UE(Uncorrected Error · Uncorrectable Error)*: 오류의 수가 부호가 고칠 수 있는 한도를 넘어 고치지 못한 오류.
   - 같은 절은 데이터 폭의 단어가 "오류가 났을 때에도" CPU로 보내진다고 적는다. 못 고친 값이 그대로 쓰이지 않게 막는 것은 UE를 알리는 쪽의 일이다(4절).
-- 값은 용량이다. 64비트마다 8비트를 더하므로 12.5%다. Kim 외(2014)는 ECC 모듈이 칩을 더 달아 12.5%의 용량을 더 쓰고, 값이 비싸 소비자용 기계에는 거의 쓰이지 않는다고 적는다(8.1절).
+- 값은 용량이다. 이 폭(72 대 64)에서는 64비트마다 8비트를 더하므로 12.5%다. Kim 외(2014)는 ECC 모듈이 칩을 더 달아 12.5%의 용량을 더 쓰고, 값이 비싸 소비자용 기계에는 거의 쓰이지 않는다고 적는다(8.1절).
 - 어떤 부호인가. Schroeder 외(2009)는 범용 서버의 부호가 대개 SECDED 계열이라고 적는다(2.1절). 한 단어 안의 1비트 오류는 고치고 2비트 오류는 검출만 한다. 부호의 뜻과 최소 거리는 [math/14](../../math/14-information-theory-basics/2-summary.md) 4절이 정의한다. 여기서는 다시 정의하지 않는다.
+  - 모듈의 폭으로 가르는 것은 컨트롤러가 확인하는 ECC다. DDR5 규격에는 DRAM이 칩 안에서 스스로 읽어 1비트 오류를 고치고 다시 쓰는 기능(ECS, Error Check Scrub)도 있다(커널 문서 "Scrub Control"). 이 편은 컨트롤러 쪽만 다룬다.
   - 더 센 부호도 있다. 같은 절은 chipkill이라 부르는 계열이 이웃한 4비트까지 고쳐, 4비트 폭 DRAM 칩 하나가 통째로 망가져도 버틴다고 적는다.
 - 오류의 기록은 메모리 컨트롤러의 레지스터에 남는다. BIOS나 리눅스의 EDAC 드라이버가 읽고, x86-64에서는 MCA(Machine Check Architecture)로도 받을 수 있다(RAS 문서).
 
@@ -164,7 +165,7 @@ code: 64 data bits + 8 check bits = 72, overhead 12.5%
 
 - 관찰 1: 1비트는 전부 고치고 2비트는 전부 "못 고친다"고 알린다. 이름 그대로다(Single Error Correction, Double Error Detection).
 - 관찰 2: 3비트 오류의 76%는 "고쳤다(CE)"는 보고와 함께 **틀린 값**이 나간다. 해독기는 홀수 개의 오류를 하나로 보고 신드롬이 가리키는 엉뚱한 자리를 뒤집는다. 바뀐 자리가 넷이 돼 다른 올바른 부호어가 된다. 로그에는 "정정함" 한 줄만 남는다.
-- 관찰 3: 4비트 오류의 약 1.1%는 아무 보고도 없이 지나간다. 바뀐 네 자리가 마침 다른 부호어와 같은 모양일 때다. 최소 거리가 4인 부호가 보장하는 것은 3비트까지의 검출이고 그것도 "정정을 하지 않을 때"의 이야기다.
+- 관찰 3: 4비트 오류의 약 1.1%는 아무 보고도 없이 지나간다. 바뀐 네 자리가 마침 단어를 다른 올바른 부호어로 바꿀 때다. 최소 거리가 4인 부호가 보장하는 것은 3비트까지의 검출이고 그것도 "정정을 하지 않을 때"의 이야기다.
 - 이 부호는 실험용으로 짠 것이다. 실제 컨트롤러의 부호 행렬은 제품마다 다르고 RAS 문서도 "해밍 부호나 다른 오류 정정 부호"라고만 적는다. 비율은 부호마다 다르다. 옮겨 갈 것은 모양이다. 한도 안의 오류는 약속대로 다루고, 한도를 넘는 오류는 알릴 수도, 잘못 고칠 수도, 놓칠 수도 있다.
 
 ### 4. 고친 뒤와 못 고친 뒤 — CE · UE와 운영체제
@@ -190,7 +191,7 @@ code: 64 data bits + 8 check bits = 72, overhead 12.5%
   - `vm.memory_failure_recovery`를 0으로 두면 회복을 시도하지 않고 메모리 오류마다 패닉한다.
   - 한계도 문서에 적혀 있다. 커널 내부 객체 대부분은 회복하지 못한다.
 - 커널이 손상됐다고 본 메모리의 양은 `/proc/meminfo`의 `HardwareCorrupted`에 나온다(커널 문서 "The /proc Filesystem").
-- UE까지 가기 전에 손쓰는 길도 있다. `/sys/devices/system/memory/soft_offline_page`에 물리 주소를 쓰면 커널이 그 페이지의 내용을 다른 곳으로 옮기거나 버리고 그 페이지를 다시 쓰지 않는다. 아무것도 죽이지 않는다(커널 ABI 문서 `sysfs-memory-page-offline`). CE가 되풀이되는 페이지를 미리 빼는 데 쓴다.
+- UE까지 가기 전에 손쓰는 길도 있다. `/sys/devices/system/memory/soft_offline_page`에 물리 주소를 쓰면 커널이 그 페이지의 내용을 다른 곳으로 옮기거나 버리고 그 페이지를 다시 쓰지 않는다. 아무것도 죽이지 않는다(커널 ABI 문서 `sysfs-memory-page-offline`). 아직 손상되지 않았지만 정정된 오류가 여러 번 난 페이지를 미리 빼는 데 쓴다(`mm/memory-failure.c`의 주석).
 
 #### 실험 3: 이 PC가 보고하는 것 (`readpc.sh`)
 
@@ -207,7 +208,7 @@ vm.memory_failure_recovery = 1
 vm.memory_failure_early_kill = 0
 ```
 
-- 관찰 1: `/sys/devices/system/edac/mc/` 아래에 `mc0` 같은 항목이 없다. 이 커널에 오류 수를 세어 주는 메모리 컨트롤러 드라이버가 붙지 않았다는 뜻이다. ECC 메모리가 아닌 기계에서 보이는 모습이다. 다만 모듈의 폭을 알려 주는 `dmidecode`는 root가 필요해 돌리지 않았다. 이 PC의 메모리가 ECC가 아니라는 것은 이 출력만으로는 확정하지 못한다.
+- 관찰 1: `/sys/devices/system/edac/mc/` 아래에 `mc0` 같은 항목이 없다. 이 커널에 오류 수를 세어 주는 메모리 컨트롤러 드라이버가 붙지 않았다는 뜻이다. ECC 메모리가 아닌 기계에서 보이는 모습이지만, ECC가 있어도 드라이버가 올라오지 않으면 같은 모습이다. 그리고 모듈의 폭을 알려 주는 `dmidecode`는 root가 필요해 돌리지 않았다. 이 PC의 메모리가 ECC가 아니라는 것은 이 출력만으로는 확정하지 못한다.
 - 관찰 2: `HardwareCorrupted`가 0이다. 읽는 법에 주의가 필요하다. 이 값은 "커널이 손상됐다고 **알게 된**" 양이다. 검출하는 하드웨어가 없으면 비트가 바뀌어도 0으로 남는다. 0은 "오류가 없었다"가 아니라 "보고된 것이 없다"다.
 - 관찰 3: 회복은 켜져 있고(`memory_failure_recovery = 1`) 죽이는 때는 기본값인 late kill이다(`memory_failure_early_kill = 0`).
 
@@ -338,7 +339,7 @@ B flip before checksum  stored={"account":"A-1001","amount":1080}  crc=d7df2c9f 
 같은 구조를 실무로 옮기면 이렇다. 증상은 "설명되지 않는 손상이나 재시작"이고, 원리는 오류가 CE · UE · 보고 없음 셋 가운데 하나로 나온다는 것이고, 확인은 그 셋의 흔적을 차례로 읽는 것이다.
 
 ```bash
-sudo dmidecode -t memory | grep -E 'Total Width|Data Width|Locator'   # 72 대 64 면 ECC
+sudo dmidecode -t memory | grep -E 'Total Width|Data Width|Locator'   # 전체 폭이 더 크면 ECC(예: 72 대 64)
 ls /sys/devices/system/edac/mc/                                       # mc0 … 이 있나
 grep . /sys/devices/system/edac/mc/mc*/ce_count                       # 고친 오류의 수
 grep . /sys/devices/system/edac/mc/mc*/ue_count                       # 못 고친 오류의 수
@@ -349,13 +350,13 @@ journalctl -k | grep -i -E 'edac|machine check|hardware memory corruption'
 
 - `ce_count`는 그 컨트롤러에서 난 고친 오류의 합이다. 커널 ABI 문서는 이 값이 DIMM이 나빠지기 시작했다는 이른 신호이고 0이 아닌 값을 감시해 관리자에게 알려야 한다고 적는다. `seconds_since_reset`과 함께 읽으면 시간당 비율이 나온다.
 - `dimm_label`은 오류 메시지에 기판의 슬롯 이름이 찍히게 한다. RAS 문서는 어느 모듈을 바꿀지 짚는 일이 메모리에서 특히 어렵다고 적는다. BIOS의 이름이 기판에 인쇄된 이름과 다를 수 있다.
-- `mc0`가 없으면 보고해 줄 장치가 없는 것이다. 그때 `HardwareCorrupted: 0`은 아무것도 말해 주지 않는다(실험 3).
+- `mc0`가 없으면 오류를 세어 줄 EDAC 드라이버가 붙지 않은 것이다. ECC가 없어서인지 드라이버만 없는 것인지는 모듈의 폭으로 가른다. ECC가 없는 기계라면 `HardwareCorrupted: 0`은 오류가 없었다는 근거가 되지 못한다(실험 3).
 - 이 명령들은 ECC가 있는 서버에서 쓰는 것이다. 이 PC에는 `mc0`가 없어 `ce_count` 아래는 돌리지 못했다.
 
 ### 2. CE가 보이면
 
 - 한두 번의 CE는 설계대로 돈 것이다. 데이터는 맞다. 볼 것은 **늘어나는가**와 **한 DIMM에 몰리는가**다.
-- 같은 DIMM에서 CE가 되풀이되면 바꿀 후보로 올린다. Schroeder 외(2009)에서 UE의 65–80%가 같은 달의 CE 뒤에 왔다. 반대쪽 숫자도 함께 본다. CE가 난 뒤에도 UE가 날 확률 자체는 낮았으므로, 첫 CE에 바꾸는 정책은 부품을 많이 쓴다. 횟수나 비율의 문턱을 두는 쪽이 보통의 절충이다.
+- 같은 DIMM에서 CE가 되풀이되면 바꿀 후보로 올린다. Schroeder 외(2009)에서 UE의 65–80%가 같은 달의 CE 뒤에 왔다. RAS 문서도 CE를 보이는 모듈을 미리 바꾸면 UE를 줄일 수 있다고 적되, CE가 반드시 UE의 예고인 것은 아니라고 덧붙인다. 반대쪽 숫자도 함께 본다. CE가 난 뒤에도 UE가 날 확률 자체는 낮았으므로, 첫 CE에 바꾸는 정책은 부품을 많이 쓴다. 횟수나 비율의 문턱을 두는 것이 그 사이의 절충이다.
 - 바꾸기 전까지는 스크러빙을 켜 두고(5절), 되풀이되는 페이지는 `soft_offline_page`로 뺄 수 있다(4절). 둘 다 root의 일이다.
 - 감시에 올린다. `ce_count`가 늘면 알림, `ue_count`가 0이 아니면 바로 확인이다. 알림의 설계는 [reliability/43](../../reliability/43-alerting-and-on-call/2-summary.md).
 
@@ -376,7 +377,7 @@ journalctl -k | grep -i -E 'edac|machine check|hardware memory corruption'
 | 기계가 machine check로 재시작했다 | 그 전의 CE 기록, 같은 DIMM인가 | 4절 |
 | 검사합은 맞는데 값이 틀리다 | 검사합을 어디서 계산하나, 그 기계에 ECC가 있나 | 7절 |
 | 서로 무관한 프로그램이 무작위로 죽는다 | 메모리 검사, 다른 기계에서도 그런가 | 장애 5 |
-| 저장소의 스크러빙이 여러 디스크에서 오류를 낸다 | 디스크가 아니라 그 기계의 메모리 | 장애 1 |
+| 저장소의 스크러빙이 여러 디스크에서 오류를 낸다 | 디스크 하나하나보다 그 기계가 함께 쓰는 것. 메모리도 후보다 | 장애 1 |
 
 ## 장애 시나리오와 대처
 
@@ -412,7 +413,7 @@ journalctl -k | grep -i -E 'edac|machine check|hardware memory corruption'
 
 - **현상**: 한 기계에서만 컴파일러가 내부 오류로 죽고, 압축 해제가 실패하고, 다른 날은 브라우저가 죽는다. 같은 일을 다시 하면 되기도 한다.
 - **보이는 형태**: 죽는 자리가 매번 다른 세그멘테이션 폴트, 검사합 불일치, 같은 입력의 해시가 회마다 다름.
-- **원인**: 검출 장치 없는 메모리의 오류다. OpenZFS 문서는 비트 뒤집힘의 결과를 넷으로 나눈다. 쓰지 않는 메모리면 아무 일도 없고, 프로그램의 코드가 바뀌면 실행 실패가 나고(커널이면 기계가 죽는다), 쓰는 중인 데이터면 손상이 된다.
+- **원인**: 검출 장치 없는 메모리의 오류다. OpenZFS 문서는 비트 뒤집힘의 결과를 넷으로 나눈다. 쓰지 않는 메모리면 아무 일도 없고, 프로그램의 코드가 바뀌면 실행 실패가 나고(커널이면 기계가 죽기 쉽다), 디스크에 쓰는 중인 데이터면 데이터가, 파일 시스템의 구조면 메타데이터가 손상된다.
 - **대처**: 소프트웨어를 의심하기 전에 "다른 기계에서도 같은가"를 본다. 그 기계에서만이면 메모리를 검사하고 모듈을 하나씩 빼 가며 가른다. 그 기계가 그동안 쓴 데이터는 의심한다(장애 1).
 
 ## 핵심 문장
@@ -446,7 +447,7 @@ journalctl -k | grep -i -E 'edac|machine check|hardware memory corruption'
   - Linux 커널 문서 "hwpoison" — 독이 든 페이지, early kill과 late kill, `PR_MCE_KILL`, 한계 <https://github.com/torvalds/linux/blob/master/Documentation/mm/hwpoison.rst> · 소스 `mm/memory-failure.c`(로그의 글) <https://github.com/torvalds/linux/blob/master/mm/memory-failure.c>
   - Linux 커널 문서 "Documentation for /proc/sys/vm/" — `memory_failure_early_kill` · `memory_failure_recovery` <https://github.com/torvalds/linux/blob/master/Documentation/admin-guide/sysctl/vm.rst>
   - Linux 커널 문서 "Configurable sysfs parameters for the x86-64 machine check code" — machine check가 보고하는 것 <https://github.com/torvalds/linux/blob/master/Documentation/arch/x86/x86_64/machinecheck.rst>
-  - Linux 커널 문서 "Scrub Control" — 스크러빙의 뜻 · 두 종류 · 이득 <https://github.com/torvalds/linux/blob/master/Documentation/edac/scrub.rst>
+  - Linux 커널 문서 "Scrub Control" — 스크러빙의 뜻 · 두 종류 · 이득 · DDR5의 ECS <https://github.com/torvalds/linux/blob/master/Documentation/edac/scrub.rst>
   - Linux 커널 ABI 문서 `sysfs-memory-page-offline` — `soft_offline_page` · `hard_offline_page` <https://github.com/torvalds/linux/blob/master/Documentation/ABI/testing/sysfs-memory-page-offline> · 커널 문서 "The /proc Filesystem"(`HardwareCorrupted` · `EarlyMemtestBad`) <https://github.com/torvalds/linux/blob/master/Documentation/filesystems/proc.rst>
   - sigaction(2) — `BUS_MCEERR_AR` · `BUS_MCEERR_AO` · madvise(2) — `MADV_HWPOISON`(이 PC의 매뉴얼 페이지)
   - OpenZFS 문서 "Hardware"의 "ECC Memory" 절 — 비트 뒤집힘의 네 결과, 검사합 계산의 앞과 뒤 <https://github.com/openzfs/openzfs-docs/blob/master/docs/Performance%20and%20Tuning/Hardware.rst>
