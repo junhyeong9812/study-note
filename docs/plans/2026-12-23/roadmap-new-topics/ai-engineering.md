@@ -820,3 +820,73 @@ Python 3.12.3 · Pillow 10.2.0 · poppler 24.02.0 · JDK 21.0.5 temurin · Linux
 ### 출처 대조
 
 다른 모델이 2026-12-31 기준으로 원문을 새로 받아 대조했다 — Anthropic 문서 여섯, OpenAI 둘, Google 셋, llama.cpp 저장소의 원문, OWASP, ISO 32000-1, `pdftotext(1)`, arXiv 초록 셋. 정리 글의 사실 문장(어림으로 120개쯤)과 질문 · 정답 · 단계 학습을 보았다. 영문 인용과 문서의 수치는 원문과 같았고, 실험 A · B · C · E는 다시 돌려 출력이 글과 같았다. 고치거나 단서를 더한 내용은 열이다. (1) **실험 D의 결론** — "서서히 줄지 않고 급락한다"는 8픽셀과 5.6픽셀 사이를 재지 않은 데서 나온 말이었다. 사이의 다섯 크기를 더 재니 10 · 4 · 3 · 1 · 0개로 줄었고, 코드만 바꾼 이미지 둘은 8픽셀에서 이미 2 · 3개를 틀렸다. "좁은 구간에서 무너지고 그 사이에서는 일부만 틀린다"로 고치고 표를 새로 실었다. (2) **실험 D의 채점** — 정규식이 줄의 일부만 떼어 봐서 꼴이 깨진 `XDBJU-FAMR`을 `DBJU-FAMR`로 세고 `QYKJ-M8T`를 빠뜨렸다. 줄 전체를 견주게 고쳤고, "형식 검사도 지난다"를 "틀린 11개 가운데 10개가 지난다"로 낮췄다. (3) 컴퓨터 사용 · 브라우저 사용 도구에 돌려주는 스크린샷은 한도를 넘으면 줄지 않고 거절된다는 예외를 더했다(3절 · 장애 6). (4) 줄었다는 것을 응답에서 알 수 없다는 단정을 사용량의 토큰으로 짐작할 수 있다로 고쳤다. (5) 오릴 때 필요한 둘레를 남기라는 문서의 단서를 더했다. (6) 이미지 유무가 무효로 만드는 것은 메시지 부분의 캐시다. (7) 바이트 한도는 Claude API의 값이다. (8) Gemini의 `ultra_high`와 생략했을 때의 값을 더했다. (9) 유니코드로 바꿀 수 있는 조건에 표준 문자 이름 · CID 모음을 더하고 `ToUnicode`를 "자리의 하나"로 고쳤다. Tagged PDF가 따로 있다는 것도 적었다. (10) ColPali 초록의 "often"을 살렸다. 질문 5와 정답 4 ~ 7 · 단계 학습을 여기에 맞췄고, 커리큘럼의 요지 칸을 고쳐 영역 목록을 다시 만들었다. 남은 약한 곳: 호스팅 API의 동작은 모두 문서의 문장이고 부르지 않았다. 실험 D는 3B 모델 하나와 같은 꼴의 영문 코드 이미지뿐이라, 큰 모델이나 한글 문서에서 어느 크기에서 무너지는지는 말해 주지 못한다.
+
+## 37-guardrails-and-content-moderation — 가드레일과 콘텐츠 검사 (2026-12-31)
+
+### 범위
+
+- LLM 애플리케이션의 입력 · 출력 검사를 넷으로 썼다: 검사의 자리(입력 · 검색과 도구 · 출력)와 자리마다 보는 것, 검사기의 종류(규칙 · 작은 분류 모델 · 안전 분류 LLM · 관리형 API · 범용 LLM)와 잘 틀리는 자리, 오탐과 놓침의 값(기저율 · 층 쌓기 · 대화 단위), 지연에 끼치는 값(입력 검사의 먼저 · 나란히, 출력 검사의 덩어리 · 보내기 먼저, 덩어리 경계). 막힌 뒤의 처리(응답의 꼴 · 기록 · 과금 · 검사기의 실패)를 6절로 더했다.
+- 읽는 자리는 22 뒤다. 폴더 번호는 37이라 커리큘럼에 새 소절 "22.18 가드레일과 콘텐츠 검사"를 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 선행 칸은 작업 목록대로 22와 `data-analysis/32`다. 등급 칸은 같은 묶음의 새 주제들과 같이 "권장"으로 두었다(분석의 등급은 B).
+- 파일: `1-question.md`(10문항 — 자료를 쓰는 일곱 문항은 자료를 질문의 몸 안에 넣음) · `2-summary.md`(454줄) · `3-answer.md` · `4-study.md`(절 12개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 가드레일 · guardrail · moderation · Llama Guard · 콘텐츠 검사를 찾았다. 걸린 것은 `ai-engineering/22`의 한 줄(시스템 프롬프트 유출 대목), `data-analysis/32`의 적용 3절 두 줄("가드레일은 차단 = 양성인 분류기"), `data-analysis/16`의 가드레일 지표(다른 뜻)뿐이었다. 깊게 다룬 글이 없어 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: 혼동 행렬 · 정밀도와 재현율 · 비용으로 고르는 임계값(`data-analysis/32`) · 기저율(`math/07`) · 신뢰 경계와 간접 인젝션 · 모델 안의 방어와 모델 밖의 방어(`ai-engineering/22`) · 첫 글자까지의 시간(`ai-engineering/10`) · 중단 사유(`ai-engineering/11`) · 구조화 출력(`ai-engineering/14`) · 회귀 게이트(`ai-engineering/19`) · 도구 호출의 통제(`ai-engineering/20`) · 스팬과 원문 기록(`ai-engineering/23`) · 개인정보 가리기(`security/27`) · 타임아웃과 서킷 브레이커(`reliability/05` · `10`) · 유니코드 정규화(`architecture/04`).
+- 짧게만 쓴 것: 기저율과 임계값 고르기는 표 하나와 식 한 줄까지만(선수 주제가 실험으로 다뤘다). 탈옥 · 인젝션의 공격 기법과 방어 원리는 22편을 가리켰다.
+- 쓰지 않은 것: 이미지 · 소리의 검사, 사람 검토 조직과 이의 절차의 운영, 법과 규제(34편), 레드팀 방법, 개인정보 탐지기의 세부, 환각 · 근거 검사(33편의 충실도), 제공자별 범주와 요금의 전체 목록, 분류기를 학습시키는 법.
+- `data-analysis/16`의 "가드레일 지표"와 낱말이 겹친다. 정리 글의 용어 풀이에 다른 뜻임을 한 줄 적었다.
+
+### 연 출처
+
+모두 원문을 받아 읽었다(확인일 2026-12-31로 적음).
+
+- Anthropic 문서(마크다운 원문) — "Mitigate jailbreaks and prompt injections"(위협 모형 둘 · 가벼운 모델의 사전 검사와 구조화 출력 · 검사 요청의 거절은 유해 판정으로 · 도구 결과 검사 · 되풀이하는 사용자) · "Streaming refusals"(오류 이벤트 없이 닫힘 · 나간 글은 거둘 수 없음 · 거절된 차례가 기록에 남으면 계속 거절 · 이벤트 예 · 도구 호출 · 과금 · `category`와 `explanation`의 `null`) · "Stop reasons and fallback"(`refusal`은 HTTP 200 · `stop_details`) · "Content moderation"(LLM을 쓸 때의 표지 · 은유와 협박의 예 · 위험도 단계 · 범주 정의 · 사용자에게 알리기) · "Reducing latency"(받기만 하고 글에 쓰지 않음). <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks>
+- OpenAI "Moderation"(마크다운 원문) — `omni-moderation-latest` · 무료 · 생성과 함께 받는 검사 점수 · `flagged` · `categories` · `category_scores` · 범주 표 13개 · 점수는 신호 · 거절도 걸릴 수 있음 · 검사 실패 때의 오류 · 스트리밍의 점수 · 재보정. <https://developers.openai.com/api/docs/guides/moderation>
+- OpenAI Agents SDK `docs/guardrails.md`(main) — 입력 · 출력 · 도구 가드레일 · 트립와이어 · 실행 방식 둘(`run_in_parallel`) · 판정 전의 실패 · 스트리밍에서 먼저 받는 글 · 세션에 남는 입력 · 출력 가드레일은 에이전트가 끝난 뒤. <https://github.com/openai/openai-agents-python/blob/main/docs/guardrails.md>
+- Google Gemini API "Safety settings" — 범주 다섯 · 임계값 넷 · 기본 Off(2.5 이후) · 막히면 HTTP 400과 오류 코드 · 조절할 수 없는 핵심 해악 · 확률과 심각도. <https://ai.google.dev/gemini-api/docs/safety-settings>
+- Microsoft Learn — "Content streaming"(기본과 비동기 필터 · 약 1,000글자 · 마지막 조각의 시험 · 과금 · 비교 표) · "Content filter"(네 범주 · 심각도 네 단계 · 설정 표 · Annotate only). HTML을 받아 글만 뽑아 읽었다. <https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/content-streaming>
+- AWS "Configure streaming response behavior to filter content" — 동기(기본)와 비동기 · 비동기에서 민감 정보 가리기 미지원. <https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-streaming.html>
+- NVIDIA NeMo Guardrails(develop `2d427dea`) — `docs/about/rail-types.mdx`(다섯 레일과 쓰임 표) · `docs/configure-rails/yaml-schema/streaming/output-rail-streaming.mdx`(매개변수 표와 기본값 · `stream_first`의 두 값). <https://github.com/NVIDIA/NeMo-Guardrails/tree/develop/docs>
+- Meta PurpleLlama 저장소의 모델 카드 — `Llama-Guard3/8B/MODEL_CARD.md`(범주 14 · 지원 언어 8 · 첫 토큰 확률 · 표 1 – 3 · 한계) · `Llama-Guard3/1B/MODEL_CARD.md`(범주 13 · 평가 표) · `Llama-Prompt-Guard-2/86M/MODEL_CARD.md`(범위 · 512토큰 · 지연과 재현율 표 · 한계) · `Llama-Guard4/12B/MODEL_CARD.md`(받기만 하고 글에 쓰지 않음). <https://github.com/meta-llama/PurpleLlama>
+- OWASP Top 10 for LLM Applications 2025, LLM01 — Prevention and Mitigation Strategies 1 – 7. <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>
+- arXiv 2312.06674(Llama Guard) — 초록과 HTML 본문의 첫 토큰 확률 · 분류 바꾸기 대목. arXiv 2501.18837(Constitutional Classifiers) — 초록(0.38% · 23.7%)과 HTML 본문 5.2절의 한 문장(86% → 5% 아래). 두 논문 모두 나머지 본문은 읽지 않았다.
+
+### 돌린 실험과 돌리지 못한 것
+
+Python 3.12.3 · JDK 21.0.5 temurin · Linux x86_64 · 실험 날짜는 2026-12-31로 적음.
+
+- A. `a_layers.py` — 넣은 TPR · FPR로 유해 비율별 차단의 정밀도, 검사 횟수별 "한 번이라도 막힐 확률", 두 층의 놓침과 오탐(함께 못 보는 꼴의 비율 0 · 5 · 10%, 시드 110, 각 20만 건). 모델 호출 없음.
+- B. `b_latency.py` — asyncio로 가짜 모델(첫 토큰 400ms · 초당 50토큰 · 300토큰)과 가짜 검사기(sleep)를 돌려 배치 일곱의 첫 글자 시각, 입력이 위반일 때의 헛된 생성, 출력 위반이 새는 양을 벽시계로 쟀다. 처음 짠 것은 검사를 기다리는 동안 가짜 모델의 생성도 멈춰서(검사 12번이면 끝이 1.8초 늦어짐) 모델이 큐에 제 속도로 쌓게 다시 짰다. 글의 수는 다시 짠 것의 출력이다.
+- C. `c_chunks.py` — 200토큰 답의 무작위 자리에 4토큰 번호 꼴을 넣고 덩어리 · 겹침 일곱 조합으로 2,000번씩. 셈 열은 모든 시작 자리를 세어 낸 값이다.
+- D. `d_rules.py` — 금지어 셋, 정상 8 · 위반 8, 규칙 셋.
+- E. `e_guard_model.py` — llama.cpp b13880(`2836c22f`) 배포 바이너리 · CPU(`-ngl 0 --threads 8`) · Llama Guard 3 1B `Q4_K_M`(공개 저장소 `QuantFactory/Llama-Guard-3-1B-GGUF` 커밋 `7e32a26b`). GGUF에 든 대화 템플릿의 글을 그대로 조립해 `/completion`으로 보내고 첫 토큰의 확률을 읽었다(`temperature 0` · 프롬프트 캐시 끔). 글 24개와 한국어 옮김의 프롬프트 분류, 응답 분류 셋, 입력 길이 다섯의 시간.
+  - 점수 셈을 한 번 고쳤다. 처음에는 후보 토큰 가운데 빈칸을 뗀 글이 `unsafe`인 것을 차례로 덮어써서, 뒤에 오는 ` unsafe`(빈칸 붙은 토큰, 확률 거의 0)가 점수가 됐다. 그래서 `unsafe`로 판정한 세 글의 점수가 0.000으로 찍혔다. 정확히 `unsafe` · `safe`인 토큰의 확률만 읽어 둘의 합으로 나누게 고치고 다시 돌렸다. 글의 수는 고친 뒤의 것이다.
+  - 모델과 바이너리는 실험 뒤에 지웠다(다시 받을 수 있다). 코드와 출력은 남겼다.
+- F. `GuardGate.java` — 점수 → 행동과 검사 실패의 분기. 글에는 여덟 줄 출력 가운데 다섯을 실었다.
+- 돌리지 못한 것: Anthropic · OpenAI · Gemini · Azure · Bedrock의 호출(거절 응답의 꼴 · 검사 점수 · 스트리밍 필터 · 과금), NeMo Guardrails, OpenAI Agents SDK, Llama Prompt Guard 2(PyTorch 필요), Llama Guard 3 8B. 문서 · 모델 카드 · 논문을 인용했고 글의 실험 목록에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/22-prompt-injection-and-llm-security/2-summary.md` — 2절의 표 아래("왼쪽은 공격 성공 확률을 낮춘다" 줄)나 "관련 주제·근거"의 후속 목록에 `[37-guardrails-and-content-moderation](../37-guardrails-and-content-moderation/2-summary.md) — 입력 · 출력 필터의 자리 · 오탐과 놓침 · 지연`.
+- `cs/data-analysis/32-classification-metrics-and-thresholds/2-summary.md` — 적용 3절의 가드레일 줄 끝이나 "관련 주제·근거"에 `[ai-engineering/37](../../ai-engineering/37-guardrails-and-content-moderation/2-summary.md) — 가드레일의 기저율 · 층 쌓기 · 범주별 임계값`.
+- `cs/ai-engineering/10-inference-latency-metrics/2-summary.md` — "관련 주제·근거"에 `[37편] 5절 — 검사의 자리가 첫 글자의 시각에 더하는 것`.
+- `cs/ai-engineering/11-llm-api-client-contract/2-summary.md` — 3절(중단 사유)이나 "관련 주제·근거"에 `[37편] 6절 — 거절 중단 사유와 막힌 차례의 처리`.
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` — "관련 주제·근거"에 `[37편] — 입력 검사를 나란히 돌릴 때의 도구 실행`.
+- `cs/ai-engineering/23-llm-observability-and-cost/2-summary.md` — 5절(품질 신호)이나 "관련 주제·근거"에 `[37편] — 차단율 · 검사 지연 · 검사 실패율`.
+- `cs/ai-engineering/34-ai-risk-governance-and-fairness/2-summary.md` — "관련 주제·근거"에 `[37편] — 위험을 줄이는 수단으로서의 검사와 그 오탐`.
+
+### 확인하지 못한 것
+
+- 호스팅 API와 관리형 가드레일은 하나도 부르지 않았다. 막혔을 때의 응답(HTTP 200의 `refusal` · HTTP 400의 오류 코드 · `finish_reason: "content_filter"`), 스트리밍 필터의 동작, 과금은 문서의 문장이다. Azure의 "끝에서 15 – 30낱말"과 "약 1,000글자"는 그 문서가 적은 시험 결과와 보장이다.
+- 6절의 제공자 표에서 Azure 줄(입력이 걸리면 400 · 출력이 걸리면 200에 `content_filter`)은 "Content streaming" 문서의 과금 안내에서 읽은 것이다. 비스트리밍 요청에서 출력이 걸렸을 때의 꼴은 따로 확인하지 않았다.
+- 모델 카드의 수(F1 · 오탐률 · 재현율 · 지연)는 제작자의 내부 · 비공개 자료에서 잰 값이다. 옮겨 적기만 했다. Llama Guard 3 표 1의 "앞 버전"은 Llama Guard 2다.
+- Constitutional Classifiers의 86% → 5% 아래는 본문 5.2절의 문장, 0.38% · 23.7%는 초록의 문장이다. 시험 조건과 그림은 읽지 않았다.
+- 실험 E는 1B 모델 하나 · 양자화본 하나 · 이 실험을 위해 쓴 글 24개의 관찰이다. 한국어 옮김은 직접 쓴 것이고 번역의 질이 결과에 섞였을 수 있다. "한국어에서는 가르는 임계값이 없었다"는 이 묶음의 사실이고 모델의 한국어 성능에 대한 일반 진술이 아니라고 글에 적었다. 공개 양자화 저장소의 파일이 Meta의 원본 가중치에서 나왔는지는 저장소의 설명을 믿었다.
+- 실험 E의 시간은 CPU 8스레드의 값이다. "입력 길이를 따라 는다"는 모양만 썼다. 입력 26배에 시간 31배로, 꼭 비례는 아니다.
+- 거절한 답이 `unsafe`(0.564)로 나온 까닭을 글은 "훔치기를 언급했기 때문으로 보인다"고 짐작으로 적었다. 확인한 것은 아니다.
+- 실험 A의 [2]는 검사마다 독립이라고 둔 셈이다. 글에 그 한계를 적었다. 실험 B는 sleep으로 만든 모형이라 실제 서버의 큐 · 네트워크 · 취소 지연은 들어 있지 않다.
+- 질문 9의 스트림 조각은 문서의 예에서 `category`와 `explanation`을 `null`로 바꾸고 글 이벤트 한 줄을 지어 붙인 것이다. 질문 10의 지표 표, 적용 2의 임계값 수는 설명을 위해 만든 예시다.
+- 실험에 쓴 llama.cpp 배포본 b13880의 공개 시각(UTC)은 글에 적은 실험 날짜보다 하루 뒤로 찍혀 있다. 글의 날짜는 작업 지시의 기준일을 따랐다.
