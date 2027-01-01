@@ -750,3 +750,69 @@ llama.cpp b13876(`6ea86e841`) 배포 바이너리 · CPU(`-ngl 0 --threads 8`) �
 ### 출처 대조
 
 다른 모델이 2026-12-31 기준으로 원문을 새로 받아 대조했다 — Anthropic 문서 열셋, OpenAI · Gemini · Ollama 문서, vLLM · llama.cpp · OpenTelemetry 저장소의 원문, arXiv 초록 셋. 정리 글의 사실 문장(어림으로 130개쯤)과 질문 · 정답 · 단계 학습을 보았다. 영문 인용과 수치는 원문과 같았다. 실험 A ~ E는 같은 바이너리 · 모델 커밋으로, F는 JDK 21.0.5로 다시 돌려 시간을 뺀 모든 값이 글과 같았다(시간은 그때의 부하로 2할쯤 길었다). 고치거나 단서를 더한 내용은 열넷이다. (1) **실험 E의 결론** — "생각을 켜자 정답이 6 → 12개"는 채점 방식이 만든 차이였다. 생각을 끈 쪽은 셈을 맞게 하고도 `ANSWER: <number>`를 그대로 베낀 것이 9문항이었고, 답 글의 마지막 수로 채점하면 16 대 17이다. 표와 해석을 다시 썼다. (2) `2026-10-21` 판이 샘플링 파라미터를 받지 않는 것은 생각과 상관없이 모든 모델의 일이다(07편 3절과도 어긋나 있었다). (3) 고정 예산은 넘을 수도 있다. (4) 딱딱한 한도가 출력 상한 하나라는 말은 호스팅 API의 것이다 — 직접 띄운 서버는 생각을 따로 끊는다. (5) 강제 도구 호출은 적응형의 동작이고, 거절하는 모델과 400인 옛 방식이 있다. (6) 최상위 노력 수준의 변경은 캐시가 "빗나갈 수 있다"이다. (7) Gemini의 생각 토큰은 출력 합계와 따로 온다. (8) 재개 토큰은 늘 오는 것이 아니고, 이어 가는 요청은 앞의 출력을 입력으로 센다. (9) `prefix_mismatch`는 GPT-6.2부터다. (10) 같은 상한의 재시도가 "같은 결과"라는 단정을 "또 막히기 쉽다"로 낮췄다. (11) 끊긴 스트림에서는 사용량 칸을 받지 못한다는 데까지만 적었다. (12) 간직하는가는 모델의 기본값이다. (13) 남는 5토큰에 끝 토큰이 든다. (14) 켰을 때와 끈 때의 시간 견줌에서 "같은 답"이라는 말을 뺐다. 질문 4 · 5 · 9 · 10과 그 정답 · 단계 학습도 여기에 맞췄고, 커리큘럼의 요지 칸을 고쳐 영역 목록을 다시 만들었다. 남은 약한 곳: 호스팅 API의 동작은 모두 문서의 문장이고 부르지 않았다. 실험은 0.6B 모델 하나이고 E의 문제는 쉬워서, 생각이 정답을 늘리는 경우를 이 글의 실험은 보여 주지 못한다.
+
+## 36-multimodal-inputs-and-document-understanding — 멀티모달 입력과 문서 이해 (2026-12-31)
+
+### 범위
+
+- 이미지와 PDF를 입력으로 줄 때 부르는 쪽에서 알아야 하는 것 셋: 시각 토큰이 세지는 법(픽셀 · 모델의 규칙 · 한도), 해상도와 읽기 정확도(서버의 줄이기 · 오리기와 나누기), PDF에서 글과 표를 뽑을 때 깨지는 자리(읽는 차례 · 빈 칸 · 스캔본)와 RAG로 넘기는 세 길.
+- 영역의 README가 비전 · 음성 · 이미지 생성을 범위 밖에 두므로 **입력으로서의 이미지 · 문서**까지만 썼다. 비전 모델의 구조는 패치 → 토큰이라는 한 그림과 논문 두 편의 초록 한 줄씩까지만이다.
+- 읽는 자리는 14 뒤다. 폴더 번호는 36이라 커리큘럼에 새 소절 "22.17 멀티모달 입력과 문서 이해"를 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 선행 칸은 글의 들머리와 같이 04 · 14로 적었다(작업 목록의 선수는 04 · 15인데, 15는 이 글이 넘겨주는 뒤 주제라 후속으로 두었다). 등급 칸은 같은 묶음의 새 주제들과 같이 "권장"으로 두었다(분석의 등급은 B).
+- 파일: `1-question.md`(10문항 — 자료를 쓰는 아홉 문항은 자료를 질문의 몸 안에 넣음) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 11개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 멀티모달 · multimodal · 이미지 입력 · `image_url` · 비전 모델 · vision · OCR · PDF를 찾았다. `ai-engineering` 안에는 이 주제를 다룬 글이 없었다(걸린 것은 논문 PDF의 주소와 다른 뜻의 vision뿐). 깊게 다뤄진 글이 없어 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: 토큰이 비용 · 문맥 한도의 단위라는 것(`ai-engineering/04`) · 접두 일치 캐시(`ai-engineering/12`) · 구조화 출력과 검증(`ai-engineering/14`) · 청킹 · 출처 · 표의 행 단위 청크(`ai-engineering/15`) · 벡터 색인(`ai-engineering/16`) · 재색인(`ai-engineering/18`) · 신뢰 경계와 간접 인젝션(`ai-engineering/22`) · 토큰 종류별 집계(`ai-engineering/23`) · 기록에서 덜어 내기(`ai-engineering/29`) · 단계 귀속(`ai-engineering/33`) · 수집의 품질 검사(`data-engineering/10`).
+- 짧게만 쓴 것: 문서에서 글과 구조를 뽑는 파이프라인의 세부(HTML · 마크다운 · 메타데이터와 권한 · 바뀐 문서만 다시 처리). 작업 목록에 이것을 맡는 주제(`44-document-ingestion-and-parsing-for-retrieval`)가 따로 있어, 여기서는 PDF 글 뽑기가 깨지는 세 자리와 세 길의 맞바꿈까지만 썼다. 그 주제가 쓰이면 이 글의 4 · 6절에서 가리키면 된다.
+- 쓰지 않은 것: 비전 인코더의 학습과 구조의 세부, 이미지 생성, 소리 · 영상 입력, 좌표 · 바운딩 박스 작업의 세부, 컴퓨터 사용 도구, OCR 엔진의 비교, 제공자별 요금표와 모델별 규칙의 전체 목록.
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다.
+
+- Anthropic 문서(마크다운 원문) — "Vision"(보내는 길 셋 · 이미지를 글 앞에 · Request limits · 28픽셀 패치 · 해상도 등급 표와 크기별 표 · 셈 예 · 품질 안내 · 한계 · FAQ의 메타데이터) · "Coordinates and bounding boxes"(줄이는 규칙 둘 · 참조 구현 · 1920×1080 → 1456×819 · A4 130 DPI의 예 · `transformations`) · "PDF support"(요건 표 · 쪽 이미지 + 글 · 쪽마다 1,500 – 3,000토큰과 최대 1,568 · 성능 안내 · 캐시) · "Citations"(이미지와 스캔 PDF는 인용하지 못함) · "Prompt caching"(이미지 유무와 무효) · "Token counting"(이미지 · PDF는 base64로) · "Files API"(파일 ID). <https://platform.claude.com/docs/en/build-with-claude/vision>
+- OpenAI "Images and vision" — 입력 요건, `detail`의 네 값과 기본, 패치식(32픽셀 · 곱수 표 · 30,000패치 · 예 셋)과 타일식(기본 · 타일 토큰 표 · 줄이는 차례), 한계. "File inputs" — PDF는 글 + 쪽 이미지, PDF의 `detail`과 `auto`, 50MB. <https://developers.openai.com/api/docs/guides/images-vision>
+- Google "Media resolution"(단계별 토큰 표 · 권장 설정의 PDF 줄) · "Document understanding"(2메가픽셀 · 288 DPI · 쪽마다의 토큰 · `content_layers` · 50MB · 1,000쪽 · Best practices) · "Image understanding"(Token calculation — 258토큰 · 768 타일 · 960×540의 예). <https://ai.google.dev/gemini-api/docs/media-resolution>
+- llama.cpp `docs/multimodal.md`(master `2836c22f`) — `libmtmd` · `--mmproj`. <https://github.com/ggml-org/llama.cpp/blob/master/docs/multimodal.md>
+- OWASP Top 10 for LLM Applications 2025, LLM01 — Scenario #7 Multimodal Injection. <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>
+- ISO 32000-1:2008(Adobe 공개본 `PDF32000_2008.pdf`) — 9.10.1 · 9.10.2 · 9.10.3의 예 · 14.8.2.3.1. PDF를 받아 `pdftotext`로 글로 바꿔 읽었다. <https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf>
+- `pdftotext(1)` 매뉴얼 페이지(poppler 24.02.0, 이 PC에 깔린 것) — 기본 · `-layout` · `-raw`.
+- arXiv 초록 셋(본문은 열지 않았다) — 2010.11929(ViT) · 2304.08485(LLaVA) · 2407.01449(ColPali).
+
+### 돌린 실험과 돌리지 못한 것
+
+Python 3.12.3 · Pillow 10.2.0 · poppler 24.02.0 · JDK 21.0.5 temurin · Linux x86_64 · 2026-12-31.
+
+- A. `image_tokens.py` — 세 제공자 문서의 규칙을 코드로 옮겨 이미지 크기 일곱 가지와 A4 스캔 해상도 여섯 가지의 토큰을 셌다. 모델 호출은 없다. Anthropic의 줄이는 규칙은 문서의 참조 구현을 그대로 옮겼고, 먼저 문서의 예 일곱(Anthropic 셋 · OpenAI 패치식 셋 · Gemini 타일 수 하나)과 같은 값이 나오는지 확인했다.
+- B. `bytes_vs_pixels.py` — 글이 찬 A4 쪽(1654×2339)을 PNG · JPEG q90 · JPEG q20 · 미리 줄인 PNG · 미리 줄인 JPEG로 저장해 파일 바이트와 토큰을 견줬다.
+- C. `make_pdf.py` · `run_c.sh` — 손으로 쓴 PDF 셋(두 단을 줄마다 번갈아 그린 쪽 · 빈 칸이 둘인 표 · 첫 파일을 150 DPI 이미지로 만든 스캔본)을 `pdftotext`의 기본 · `-raw` · `-layout`으로 뽑았다. 정리 글의 출력 블록에서는 두 단 쪽의 기본 방식 출력과 빈 줄을 뺐다(글에 그렇게 적음).
+- D. `vision_lab.py` — llama.cpp b13876(`6ea86e84`) 배포 바이너리 · CPU(`-ngl 0 --threads 8`) · Qwen2.5-VL 3B `Q4_K_M` + mmproj `Q8_0`(공개 저장소 `ggml-org/Qwen2.5-VL-3B-Instruct-GGUF` 커밋 `5037fcf1`). 무작위 코드 12개(시드 36)의 이미지를 다섯 크기로 줄인 것과 열만 오린 것을 `temperature 0`으로 읽혔다. 세 번 돌려 토큰 수와 맞고 틀린 수는 같았다. 틀리게 쓴 코드의 글자는 서버를 띄운 뒤 첫 실행에서만 한 글자 달랐다(`F29N` / `F29H`) — 글에는 둘째 · 셋째 실행의 출력을 실었다.
+- E. `ImageBudget.java` — 크기 · 값 · 쪽의 길을 세는 코드. `resized`는 A와 같은 값을 낸다.
+- 채점을 한 번 고쳤다. 처음에는 모델이 `XDBU - FAMR`처럼 하이픈 둘레에 빈칸을 넣어 쓴 것을 틀림으로 세어 896×1288이 0/12로 나왔다. 빈칸을 지우고 견주게 고친 뒤의 값이 글의 값이다.
+- 돌리지 못한 것: Anthropic · OpenAI · Gemini API의 호출(실제 청구 토큰 · 서버의 줄이기 · 이미지가 많은 요청의 400 · PDF 처리 · 인용 · 캐시), OCR 도구, 쪽 이미지 임베딩 검색(ColPali 류), `ToUnicode`가 없는 글꼴의 PDF 만들기. 문서 · 표준 · 논문을 인용했고 글의 실험 목록에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/04-tokenization-and-token-cost/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[36-multimodal-inputs-and-document-understanding](../36-multimodal-inputs-and-document-understanding/2-summary.md) — 이미지 · PDF 입력의 토큰: 픽셀이 정한다`. 4절(토큰이 정하는 세 가지)의 문맥 창 그림 아래도 맞는 자리다.
+- `cs/ai-engineering/14-structured-output-and-tool-calling/2-summary.md` — "관련 주제·근거"에 `[36편] — 이미지에서 읽은 값의 내용 검사`.
+- `cs/ai-engineering/15-rag-pipeline/2-summary.md` — 1절 파이프라인 그림의 "수집 → 정제" 설명이나 장애 1(표 · 문단이 잘린다) 끝에 `[36편] 4 · 6절 — PDF에서 글 · 표를 뽑을 때 깨지는 자리`, "관련 주제·근거"의 선행 쪽에도 한 줄.
+- `cs/ai-engineering/12-prompt-and-semantic-caching/2-summary.md` — "관련 주제·근거"에 `[36편] — 이미지 유무가 바뀌면 캐시가 무효 · 같은 PDF에 되풀이해 묻기`.
+- `cs/ai-engineering/22-prompt-injection-and-llm-security/2-summary.md` — 간접 인젝션 대목이나 "관련 주제·근거"에 `[36편] — 이미지 · 문서 속 글도 외부 데이터`.
+- `cs/ai-engineering/23-llm-observability-and-cost/2-summary.md` — "관련 주제·근거"에 `[36편] — 이미지 토큰의 집계와 모델 교체 뒤의 비용`.
+- `cs/ai-engineering/29-context-engineering-and-agent-memory/2-summary.md` — 도구 결과 덜어 내기 대목에 `[36편] 장애 6 — 기록에 쌓인 스크린샷`.
+
+### 확인하지 못한 것
+
+- 호스팅 API 셋은 부르지 않았다. 토큰 수 · 한도 · 줄이는 규칙 · 400이 나는 조건은 문서의 문장과 문서의 규칙을 옮긴 셈이다. 실제 청구 토큰과 한 토큰쯤 다를 수 있다(OpenAI 문서가 그렇게 적는다). 문서에 나오는 모델 이름 · 등급 · 곱수는 받은 날의 것이다.
+- OpenAI 패치식의 표 값(패치 예산 2,500 · 곱수 1.2)은 문서의 한 모델 · `detail: high`의 예를 쓴 것이고, 타일식의 85 · 170도 표의 한 줄이다. 다른 모델에는 다른 수가 걸린다.
+- Gemini는 "Image understanding"의 타일 규칙(258토큰)과 "Media resolution"의 단계 표가 함께 있다. 글의 표에는 3 · 4 계열의 단계 표만 실었고, 타일 규칙이 어느 모델에 걸리는지는 그 절에 적혀 있지 않아 옮기지 않았다.
+- "파일 ID로 가리켜도 이미지는 요청마다 문맥에 들어간다"는 문서의 문장이 아니라 풀이다. 문서는 파일 ID가 요청의 페이로드를 작게 한다고만 적는다.
+- "100쪽 PDF는 이미지 최대 156,800토큰 + 글 15만 – 30만 토큰"과 질문 10의 값은 문서의 쪽당 수를 곱한 것이다.
+- `ToUnicode`가 없으면 뽑은 글을 쓸 수 없다는 것은 표준의 문장(9.10.1과 9.10.3 예의 설명)이고 실험으로 보이지 않았다.
+- 실험 D는 3B 모델 하나와 이미지 하나의 관찰이다. 급락하는 크기(8픽셀과 5.6픽셀 사이)는 다른 모델 · 글꼴 · 언어로 옮길 수 없다고 글에 적었다. 이 모델이 28픽셀 네모 하나를 토큰 하나로 센다는 것은 `prompt_tokens`와 `가로 × 세로 ÷ 784`가 거의 같다는 데서 읽은 것이고 모델의 문서로 확인하지 않았다.
+- 실험 C의 PDF는 손으로 쓴 것이다. 두 단을 줄마다 번갈아 그리는 것은 깨지는 경우를 보이려고 고른 그리기 차례다. 실제 문서가 그렇게 그려지는 비율은 모른다.
+- 질문 9의 수집 기록과 질문 10의 상황(100쪽 · 하루 50개), 적용 2의 쪽 네 줄은 설명을 위해 만든 예시다.
+- 논문 셋은 초록만 열었다.
