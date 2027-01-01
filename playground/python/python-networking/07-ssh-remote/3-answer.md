@@ -7,7 +7,7 @@
 
 ### 1. 따옴표 없이 `Hello from shell`, 종료 코드 0
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 · 리눅스의 `/bin/sh` 로 돌려 확인했다)
 
 ```text
 stdout: Hello from shell
@@ -25,7 +25,7 @@ exit_code: 0
 
 ### 2. `hostname` · `port`(22) · `username` · `key_filename` — `password` 는 없다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (paramiko 5.1.0 의 `SSHClient.connect` 가 받은 키워드 인자를 찍어 확인했다)
 
 `connect_kwargs` 는 `{'hostname': 'srv', 'port': 22, 'username': 'admin', 'key_filename': '/keys/id_rsa'}` 가 된다.
 
@@ -37,10 +37,10 @@ exit_code: 0
 
 ### 3. `stdout` 은 빈 문자열, `stderr` 에 에러 문장, `exit_code` 는 0 이 아닌 정수 — 예외는 없다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (paramiko 5.1.0 으로 로컬 SSH 서버에 붙어 확인했다)
 
 `result` 는 `{'stdout': '', 'stderr': '(ls 의 "그런 파일이나 디렉터리가 없다"는 문장)', 'exit_code': (0 이 아닌 정수)}` 꼴이다.
-정확한 문장과 종료 코드 값은 원격의 `ls` 구현에 따라 다르다.
+정확한 문장과 종료 코드 값은 원격의 `ls` 구현에 따라 다르다 — GNU `ls` 가 깔린 리눅스에서는 `{'stdout': '', 'stderr': "ls: cannot access '/no-such-dir': No such file or directory", 'exit_code': 2}` 였다.
 `execute` 줄에서 파이썬 예외는 나지 않는다.
 
 **왜 그런가**
@@ -78,7 +78,7 @@ exit_code: 0
 
 `with` 는 `__enter__` 가 성공해야 블록에 들어가고 `__exit__` 를 약속한다.
 `__enter__` 안의 `connect()` 가 예외를 던지면 `__exit__` 는 불리지 않는다.
-`self.client` 에 이미 만든 `SSHClient` 는 `close()` 를 받지 못한다 (원본에 근거 없음 — 추론).
+`self.client` 에 이미 만든 `SSHClient` 는 `close()` 를 받지 못한다 — 틀린 비밀번호로 붙어 보면 `AuthenticationException` 이 나고 `__exit__` 가 불린 횟수는 0 이며, 전송 계층은 서버와 이어진 채로 남는다(paramiko 5.1.0).
 근거: 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 6」.
 
 ### 9. 내 PC 의 입구 → 암호화된 SSH 연결 → SSH 서버가 대신 DB 에 접속

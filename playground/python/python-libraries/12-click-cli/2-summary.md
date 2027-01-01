@@ -267,7 +267,7 @@ if __name__ == '__main__':
     app()
 ```
 
-- `@click.command()` · `@click.group()` 은 괄호까지 붙여 쓴다.
+- `@click.command()` · `@click.group()` 은 괄호까지 붙여 쓴다(Click 8.1.0 부터는 괄호 없이 `@click.command` 로 써도 된다 — 변경 기록).
 - 옵션 · 인자 데코레이터는 명령 데코레이터 아래, 함수 바로 위에 쌓는다.
 - 옵션: `@click.option('--긴이름', '-짧은이름', type=…, default=…, required=…, help=…)`.
 - 옵션 선언에 `--` 없는 이름을 하나 더 주면 그것이 매개변수 이름이 된다(`'--all', 'show_all'`).
@@ -275,7 +275,7 @@ if __name__ == '__main__':
 - 인자: `@click.argument('이름', type=…)` — 이름표 없이 차례로 받는다.
 - 하위 명령: `@그룹함수.command()`.
 - 상태 공유: `@click.pass_context` 로 `ctx` 를 받고, `ctx.ensure_object(dict)` 후 `ctx.obj[...]` 에 넣고 읽는다.
-- 원본 조각에는 마지막 호출 줄(`app()` 같은 것)이 없다 — 위 최소 예제처럼 진입점을 불러야 돈다(원본에 근거 없음 — 추론).
+- 원본 조각에는 마지막 호출 줄(`app()` 같은 것)이 없다 — 위 최소 예제처럼 진입점을 불러야 돈다(조각 여섯 어디에도 `greet()` · `cli()` 를 부르는 줄이 없다. 원본이 설명하지는 않는다).
 - 테스트는 `click.testing.CliRunner` 로 한다(팁).
 
 ## 어디서 틀리나
@@ -305,7 +305,9 @@ if __name__ == '__main__':
 ### 5. `prompt` 와 `required` 를 함께 쓴다
 
 원본 주석의 주장: 「`prompt` 와 `required` 를 함께 쓰면 의도와 다르게 동작할 수 있다」.
-왜 의심스러운가: 어떤 상황에서 어떻게 다르게 동작하는지 원본은 밝히지 않는다(확인 필요).
+어떤 상황에서 어떻게 다르게 동작하는지 원본은 밝히지 않는다.
+돌려 보면 이렇다(Click 8.5.1): `prompt=True` 인 옵션은 `required=True` 를 함께 줘도 빠졌을 때 「Missing option」 오류를 내지 않고 값을 묻는다 — 「안 주면 오류」를 바라고 `required` 를 붙였다면 뜻대로 되지 않는다.
+Click 문서도 (`prompt_required=False` 를 설명하는 자리에서) `required=True` 면 옵션을 주지 않았을 때 「여전히 묻는다」고 적는다.
 안전한 길은 둘 중 하나만 써서 「안 주면 묻는다」와 「안 주면 오류」 중 하나로 정하는 것이다.
 
 ### 6. `print()` 로 찍는다
@@ -316,7 +318,7 @@ CLI 출력은 다른 프로그램으로 파이프될 때가 많으니 `echo` · 
 ### 7. 함수 이름 그대로 부른다
 
 `list_projects` 함수는 원본에서 `list-projects` 로 불린다.
-`python cli.py list_projects` 로 치면 그런 명령이 없다고 나온다(확인 필요 — 이름 변환 규칙은 「구현 세부사항 대 언어 보장」).
+`python cli.py list_projects` 로 치면 그런 명령이 없다고 나온다 — Click 8.5.1 의 문구는 `Error: No such command 'list_projects'. Did you mean 'list-projects'?` 이고 종료 코드는 2 다(이름 변환 규칙은 「구현 세부사항 대 언어 보장」).
 
 ### 8. 검사를 함수 본문에서 다시 짠다
 
@@ -340,10 +342,10 @@ CLI 출력은 다른 프로그램으로 파이프될 때가 많으니 `echo` · 
 | 데코레이터를 함수 위에 쌓을 수 있다, docstring 이 `__doc__` 이 된다 | 파이썬 언어 |
 | docstring 이 `--help` 에 나온다, 옵션 검사가 본문 전에 일어난다 | Click 라이브러리 |
 | `multiple=True` 값이 튜플이다 | Click 라이브러리 |
-| `list_projects` → `list-projects` 이름 변환 | Click 라이브러리 — 버전에 따라 다를 수 있다(확인 필요) |
-| `echo` 가 `print` 보다 유니코드 · 파이프에 안전하다 | Click 구현의 주장 — 플랫폼 · 터미널에 따라 차이(확인 필요) |
+| `list_projects` → `list-projects` 이름 변환 | Click 라이브러리 — 7.0 부터 함수 이름의 밑줄을 하이픈으로 바꾼다. 8.2.0 부터는 이름 끝의 `_command` · `_cmd` · `_group` · `_grp` 도 뗀다(`sync_cmd` 함수는 `sync` 명령이 된다 — 변경 기록 · 8.5.1 로 확인) |
+| `echo` 가 `print` 보다 유니코드 · 파이프에 안전하다 | Click 문서의 설명 — 「여러 터미널 환경에서 똑같이 동작한다」 · 윈도우 콘솔에 유니코드를 낼 수 있다 · 스트림이 터미널에 이어져 있지 않으면 ANSI 색 코드를 뗀다. 글자와 바이트를 둘 다 받는다 |
 | `secho` 색이 보인다 | 터미널이 색을 지원하는지에 달림 |
-| `click.edit` 가 여는 편집기 | 사용자 환경 변수 `$EDITOR` |
+| `click.edit` 가 여는 편집기 | 사용자 환경 변수 — `$VISUAL` 을 먼저 보고 없으면 `$EDITOR` 를 본다(8.5.1 의 코드) |
 | `[project.scripts]` 로 `mytool` 명령이 생긴다 | 패키징 표준(`pyproject.toml`)과 설치 도구(`pip`) |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -392,9 +394,9 @@ CLI 출력은 다른 프로그램으로 파이프될 때가 많으니 `echo` · 
 
 ## 더 들어가면
 
-- `click.echo` 는 출력이 터미널이 아닐 때(파이프 · 파일) 색 코드를 떼어 낸다고 알려져 있다(확인 필요).
-- `@click.confirmation_option` 은 확인을 건너뛰는 `--yes` 옵션을 함께 만든다고 알려져 있다(확인 필요).
-- `CliRunner().invoke(cli, ['create', 'x'])` 꼴로 부르고, 돌아온 결과의 `output` · `exit_code` 를 검사한다(확인 필요).
-- `multiple=True` 옵션을 한 번도 안 주면 빈 튜플이 들어온다(확인 필요).
-- `IntRange` 의 양 끝 값이 포함되는지, 범위 밖을 막는 대신 끝값으로 자르는 설정이 있는지는 문서를 볼 것(확인 필요).
-- 검사에 걸리면 Click 은 사용법 안내와 오류 문구를 찍고 0 이 아닌 종료 코드로 끝난다(확인 필요).
+- `click.echo` 는 출력이 터미널이 아닐 때(파이프 · 파일) 색 코드를 떼어 낸다(문서: 「스트림이 터미널에 이어져 있지 않으면 ANSI 색 코드를 저절로 뗀다」). `click.secho('성공!', fg='green', file=io.StringIO())` 에 담긴 글자는 색 코드 없는 `'성공!\n'` 이다.
+- `@click.confirmation_option` 은 `--yes` 옵션을 만든다 — 이것이 확인 자체다. `--yes` 를 주면 묻지 않고 바로 돌고, 안 주면 `정말 삭제하시겠습니까? [y/N]:` 을 묻는다. `n` 이면 `Aborted!` 를 찍고 종료 코드 1 로 끝난다(8.5.1 로 확인).
+- `CliRunner().invoke(cli, ['create', 'x'])` 꼴로 부르고, 돌아온 결과의 `output` · `exit_code` 를 검사한다(Click 문서의 테스트 쪽 예가 이 두 속성을 `assert` 한다). 묻는 명령에는 `input='y\n'` 으로 답을 넣어 준다.
+- `multiple=True` 옵션을 한 번도 안 주면 빈 튜플 `()` 이 들어온다(`serve` 를 `--tags` 없이 부르면 `Tags: ()` 가 찍힌다).
+- `IntRange` 는 양 끝 값을 포함한다 — `--port 1024` 와 `--port 65535` 는 통과하고 `--port 80` 은 `80 is not in the range 1024<=x<=65535.` 로 막힌다. `min_open=True` · `max_open=True`(8.0 부터)로 끝값을 뺄 수 있고, `clamp=True` 를 주면 범위 밖 값을 막는 대신 가까운 끝값으로 자른다(`--port 80` → 1024).
+- 검사에 걸리면 Click 은 사용법 안내와 오류 문구를 찍고 종료 코드 2 로 끝난다 — 예: `Usage: greet [OPTIONS]` · `Try 'greet --help' for help.` · `Error: Missing option '--name' / '-n'.`(8.5.1).

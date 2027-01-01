@@ -58,14 +58,14 @@ CSS 의 장식 선도 똑같은 구조다.
 
 - 이 속성의 설명은 「텍스트 장식 선의 두께를 설정」이다 — 두께는 선이 있어야 의미가 있다.
 - 원본 예제의 세 클래스는 모두 `text-decoration: underline` 과 두께를 **짝으로** 쓴다.
-- `.b` 처럼 선 없이 두께만 주면 그릴 대상이 없으니 화면에는 아무 장식도 나타나지 않는다 (코드에서 읽은 것 — 렌더 실측 아님).
+- `.b` 처럼 선 없이 두께만 주면 그릴 대상이 없으니 화면에는 아무 장식도 나타나지 않는다 (Chrome 159 · Firefox 162 에서 확인 — `text-decoration-line` 의 계산값이 `none` 이고 찍은 화면에 선이 없다).
 
 ```html demo
 <p style="text-decoration: underline; text-decoration-thickness: 3px; font-size: 18px;">밑줄 3px</p>
 <p style="text-decoration-thickness: 3px; font-size: 18px;">두께만 3px</p>
 ```
 
-> **보이는 것** — 첫 줄에는 굵은 밑줄이 있고, 둘째 줄에는 밑줄이 없다 (코드에서 읽은 것 — 렌더 실측 아님).
+> **보이는 것** — 첫 줄에는 굵은 밑줄이 있고, 둘째 줄에는 밑줄이 없다 (Chrome 159 · Firefox 162 에서 확인 — 같은 규칙을 준 줄을 찍은 화면에서 첫 줄의 밑줄은 3px 높이, 둘째 줄에는 선이 없다).
 
 ### (2) 네 가지 값
 
@@ -102,6 +102,7 @@ thickness: 10%                 →   1.8px              →   3.6px    (글자 �
 - `em` 은 그 요소의 `font-size` 의 배수라서 글자가 커지면 같이 굵어진다 — 0.1em × 18px = 1.8px.
 - `%` 도 `font-size` 기준이라 10% × 18px = 1.8px, 36px 이면 3.6px 이 된다.
 - 원본 팁 그대로 — em 이나 % 를 쓰면 `font-size` 에 비례해 자동 조절된다.
+- 1.8px · 3.6px 은 계산한 값이고, 화면에는 정수 픽셀로 그려진다 — 명세는 가장 가까운 정수 기기 픽셀로 맞추고 적어도 1 기기 픽셀이 되게 하라고 권한다. 배율 1 인 화면에서 Chrome 159 는 2px · 4px 로, Firefox 162 는 1px · 3px 로 그렸다.
 
 > **em** — 그 요소의 글자 크기를 1 로 보는 길이 단위.\
 > 예: `font-size: 20px` 인 요소에서 `0.1em` 은 2px.
@@ -120,7 +121,7 @@ a:hover { text-decoration-thickness: 4px; }
 
 - 이 속성은 「애니메이션 가능」으로 표시된 속성이다.
 - 그래서 `transition` 에 이 속성을 걸면 두 길이 사이를 중간값으로 이어 준다.
-- 마우스를 떼면 같은 시간에 걸쳐 1px 로 돌아온다 (코드에서 읽은 것 — 렌더 실측 아님).
+- 마우스를 떼면 같은 시간에 걸쳐 1px 로 돌아온다 (Chrome 159 · Firefox 162 에서 확인 — 0.3초의 4분의 1마다 본 계산값이 올릴 때 `1px` → `2.2px` → `3.4px` → `3.9px` → `4px`, 뗄 때 `4px` → `2.8px` → `1.6px` → `1.1px` → `1px` 이다. 기본 속도 곡선 `ease` 라 앞쪽에서 빨리 바뀐다).
 
 > **transition** — 속성 값이 바뀔 때 정한 시간 동안 중간값을 이어 그려 주는 CSS 기능.\
 > 예: `transition: color .3s` 는 색을 0.3초에 걸쳐 바꾼다.
@@ -134,7 +135,7 @@ a:hover { text-decoration-thickness: 4px; }
 <a class="link" href="#">마우스를 올려 보세요</a>
 ```
 
-> **보이는 것** — 평소에는 가는 밑줄이고, 마우스를 올리면 0.3초 동안 밑줄이 굵어진다 (코드에서 읽은 것 — 렌더 실측 아님).
+> **보이는 것** — 평소에는 가는 밑줄이고, 마우스를 올리면 0.3초 동안 밑줄이 굵어진다 (Chrome 159 · Firefox 162 에서 확인 — 같은 규칙의 링크에서 계산값이 `1px` 과 `4px` 사이의 값을 거친다).
 
 ## 문법 — 형태와 규칙
 
@@ -201,9 +202,9 @@ a:hover { text-decoration-thickness: 4px; }
 |---|---|
 | 기본값은 `auto` 이고 상속되지 않는다 | CSS 명세(속성 정의) |
 | `%` 는 `font-size` 기준이다 · `em` 은 글자 크기에 비례한다 | CSS 명세(값 정의) |
-| `auto` 일 때 실제 몇 px 로 그려지나 | 브라우저 구현 — 브라우저마다 다를 수 있다 (확인 필요) |
-| `from-font` 의 실제 두께 | 글꼴 파일 — 글꼴이 값을 지정해 두지 않았을 때의 처리는 브라우저에 달렸다 (확인 필요) |
-| 1.8px 같은 소수 두께가 화면에서 어떻게 보이나 | 브라우저 · 화면 해상도 — 반올림 방식은 구현마다 다를 수 있다 (확인 필요) |
+| `auto` 일 때 실제 몇 px 로 그려지나 | 브라우저 구현 — 명세는 브라우저가 알맞은 두께를 고른다고만 적는다. 같은 글꼴(DejaVu Sans)의 18px · 36px · 72px 글자에서 Chrome 159 는 1px · 3px · 7px, Firefox 162 는 1px · 1px · 3px 로 그렸다 |
+| `from-font` 의 실제 두께 | 글꼴 파일 — 명세는 글꼴에 밑줄 두께 값이 없으면 `auto` 처럼 동작한다고 적는다. DejaVu Sans 72px 글자에서 Chrome 159 · Firefox 162 모두 3px 로 그렸다 |
+| 1.8px 같은 소수 두께가 화면에서 어떻게 보이나 | 브라우저 · 화면 해상도 — 명세는 가장 가까운 정수 기기 픽셀로 맞추라고 권하지만(should) 구현마다 다르다. 배율 1 인 화면에서 잰 값으로 Chrome 159 는 `1.4px` 을 1px, `1.5px` · `1.8px` 을 2px, `3.6px` 을 4px 로 그렸고, Firefox 162 는 `1.5px` · `1.8px` 을 1px, `3.6px` 을 3px 로 그렸다. `0.4px` 은 두 브라우저 모두 1px 로 그렸다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -245,8 +246,9 @@ a:hover { text-decoration-thickness: 4px; }
 
 ## 더 들어가면
 
-- 상속은 안 되지만, 부모에 그린 장식 선은 자식 글자 위로도 이어 그려진다 — 이때 선의 두께는 부모의 값을 따른다(「장식 전파」) (확인 필요).
-- 최신 명세에서 `text-decoration` 단축 속성은 두께도 포함한다고 알려져 있다 — 그러면 두께를 먼저 쓰고 `text-decoration: underline` 을 뒤에 쓰면 두께가 `auto` 로 되돌아갈 수 있다 (확인 필요).
-- `auto` 나 `from-font` 같은 키워드와 길이 사이의 전환은 부드럽게 이어지지 않고 한 번에 바뀔 수 있다 (확인 필요).
-- 밑줄의 위치는 `text-underline-offset` 으로, 색은 `text-decoration-color` 로, 모양은 `text-decoration-style` 로 따로 정한다 (확인 필요).
-- 아주 큰 두께는 아래쪽 글자(g, y 의 꼬리)와 겹칠 수 있고, 브라우저는 이런 부분을 건너뛰어 그리기도 한다(`text-decoration-skip-ink`) (확인 필요).
+- 상속은 안 되지만, 부모에 그린 장식 선은 자식 글자 위로도 이어 그려진다 — 이때 선의 두께는 부모의 값을 따른다(「장식 전파」). 명세는 이 속성이 그 요소에서 비롯한 장식 모두에 미치고 자손이 다른 두께를 정해도 그렇다고 적는다. 부모에 5px 밑줄을 긋고 안쪽 `<span>` 에 `text-decoration-thickness: 1px` 을 줘도 그 아래의 선은 5px 로 그려진다(Chrome 159 · Firefox 162 에서 확인). 부모가 `0.1em` 이나 `10%` 로 정한 두께도 부모의 글자 크기로 셈한 값 그대로다 — 글자 20px 인 부모 안의 40px 짜리 `<span>` 아래에도 2px 로 그려진다(두 브라우저에서 확인).
+- CSS Text Decoration Level 4 초안에서 `text-decoration` 단축 속성은 두께도 포함한다 — 그래서 두께를 먼저 쓰고 `text-decoration: underline` 을 뒤에 쓰면 두께가 `auto` 로 되돌아간다. `text-decoration-thickness: 5px; text-decoration: underline;` 의 두께 계산값은 Chrome 159 · Firefox 162 에서 `auto` 다. 단축 속성이 두께를 포함한 것은 Chrome 87 · Firefox 70 · Safari 26.2 부터다(MDN 호환 자료). `text-decoration: underline 3px` 처럼 단축 속성 안에 두께를 적을 수도 있다.
+- `auto` 나 `from-font` 같은 키워드와 길이 사이의 전환은 부드럽게 이어지지 않고 한 번에 바뀐다 — 두께를 정하지 않은(`auto`) 링크에 `transition` 을 걸고 호버에서 `4px` 을 주면, Chrome 159 · Firefox 162 에서 전환이 시작되지 않고 계산값이 곧바로 `4px` 이 된다.
+- 밑줄의 위치는 `text-underline-offset` 으로, 색은 `text-decoration-color` 로, 모양은 `text-decoration-style` 로 따로 정한다 — 셋 모두 CSS Text Decoration Level 4 초안에 있다.
+- 아주 큰 두께는 아래쪽 글자(g, y 의 꼬리)와 겹칠 수 있고, 브라우저는 이런 부분을 건너뛰어 그리기도 한다(`text-decoration-skip-ink`) — 이 속성의 기본값 `auto` 는 밑줄과 윗줄이 글자의 획과 만나는 자리를 브라우저가 끊어 그려도 된다는 뜻이다. Chrome 64 · Firefox 70 · Safari 15.4 부터다(MDN 호환 자료).
+- 이 속성은 Firefox 70 · Safari 12.1 · Chrome 89 부터다 — Chrome 87 · 88 에서는 `text-underline-offset` · `text-decoration-color` · `text-decoration-style` 가운데 하나를 기본값이 아닌 값으로 함께 줘야 효과가 있었다. `%` 값은 Firefox 74 · Safari 17.4 부터다(MDN 호환 자료).

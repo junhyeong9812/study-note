@@ -190,7 +190,7 @@ System.out.println("  응답: " + error)
 - 람다는 「서비스 결과를 `"  응답: "` 뒤에 붙여 찍기」 한 일만 한다.
 - 문자열 이어 붙이기가 `println` 보다 먼저 계산되므로, 서비스가 예외를 던지면 람다는 아무것도 찍지 않는다.
 - 예외는 `catch (Exception e)` 에 걸려 핸들러로 가고, 바뀐 `ErrorResponse` 가 `"  응답: "` 뒤에 찍힌다.
-- 성공이면 `null`, 실패면 `ErrorResponse` 를 돌려주지만, 부르는 쪽은 그 값을 쓰지 않는다.
+- `safeExecute` 는 성공이면 `null`, 실패면 `ErrorResponse` 를 돌려주지만, 부르는 쪽은 그 값을 쓰지 않는다.
 - 서비스(`MemberService`)에는 `try-catch` 가 하나도 없다 — 예외를 던지기만 하고, 처리는 글로벌 핸들러 책임이다.
 - `catch (Exception e)` 는 `Error` 를 잡지 못한다 — (1)의 나무에서 `Error` 는 `Exception` 의 바깥이다.
 
@@ -358,7 +358,7 @@ class Handler {
 - `instanceof` 패턴 매칭은 Java 16 에서 정식 기능이 됐다고 알려져 있다(확인 필요).
 - `Map.of()` 는 Java 9 에 들어온 불변 맵 팩토리이며, 돌려준 맵을 고치려 하면 `UnsupportedOperationException` 이 난다(확인 필요).
 - 실무 Spring 에서는 핸들러 메서드가 `ResponseEntity<ErrorResponse>` 를 돌려줘 HTTP 상태와 본문을 함께 정하는 꼴이 흔하다(확인 필요).
-- 표준 에러 응답 꼴로 RFC 7807(Problem Details)이 있고, Spring 6 에는 `ProblemDetail` 클래스가 있다고 알려져 있다(확인 필요).
+- 표준 에러 응답 꼴로 RFC 9457(Problem Details for HTTP APIs — 2023년에 RFC 7807 을 대체했다)이 있고, Spring Framework 6.0 부터는 이 꼴을 담는 `ProblemDetail` 클래스가 있다.
 - 에러 코드 · 상태 · 기본 메시지를 `enum ErrorCode` 하나에 모아 예외가 그 enum 을 들고 다니게 하는 설계도 흔하다(확인 필요).
 - 500 갈래에서는 메시지만이 아니라 스택 트레이스를 로거로 남겨야 원인을 찾기 쉽다(확인 필요).
 - `HashMap.containsValue` 는 모든 값을 훑으므로 회원이 많아지면 느려진다 — 실제로는 이메일을 키로 하는 색인이나 DB 유니크 제약을 쓴다(확인 필요).

@@ -7,7 +7,7 @@
 
 ### 1. `"true"` 계열만 `True`, `"1"` · `"yes"` 는 `False`
 
-**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 으로 돌려 확인했다)
 
 ```text
 true True
@@ -47,7 +47,7 @@ development · production 은 각자 `DEBUG` 와 `LOG_LEVEL` 을 덮어쓴다.
 
 ### 4. 정의할 때의 값 `postgresql://old`
 
-**예상** (질문용 발췌는 실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 으로 돌려 확인했다)
 
 ```text
 postgresql://old
@@ -61,8 +61,9 @@ postgresql://old
 
 ### 5. 모든 인스턴스가 한 객체를 함께 쓰지 않게
 
-`DatabaseConfig()` 를 기본값으로 직접 두면 그 객체 하나가 기본값으로 쓰여, 기본값을 쓰는 모든 `AppConfig` 가 같은 `DatabaseConfig` 를 함께 가진다.
+`DatabaseConfig()` 를 기본값으로 직접 두면 그 객체 하나가 기본값으로 쓰여, 기본값을 쓰는 모든 `AppConfig` 가 같은 `DatabaseConfig` 를 함께 가지게 된다.
 한 인스턴스에서 `database.pool_size` 를 고치면 다른 인스턴스도 바뀐 것처럼 보인다.
+Python 3.11 부터는 그렇게 적는 것부터 막힌다 — 기본 설정의 `dataclass` 인스턴스는 해시할 수 없어서, 클래스를 정의할 때 `ValueError`(`mutable default … is not allowed: use default_factory`)가 난다.
 `default_factory` 는 인스턴스를 만들 때마다 `DatabaseConfig` 를 새로 불러 각자 자기 것을 갖게 한다.
 근거: 2-summary 「동작 방식 (2)」 · 「어디서 틀리나 5」.
 

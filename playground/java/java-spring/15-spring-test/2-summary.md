@@ -208,7 +208,7 @@ class ItemControllerTest {
     @MockBean ItemService itemService;
 
     @Test
-    void get() throws Exception {
+    void getItem() throws Exception {
         given(itemService.find(1L)).willReturn(new ItemResponse(1L, "pen"));
         mockMvc.perform(get("/items/{id}", 1L))
             .andExpect(status().isOk())
@@ -330,7 +330,8 @@ class ItemControllerTest {
 
 ## 더 들어가면
 
-- Spring Boot 3.4 무렵부터 `@MockBean` 이 사용 중단(deprecated) 표시를 받고, Spring Framework 쪽의 `@MockitoBean` 이 대신하는 것으로 알려져 있다 (확인 필요).
+- `@MockBean` 은 Spring Boot 3.4.0 에서 사용 중단(deprecated) 표시를 받았고 4.0.0 에서 지워졌다. 대신 Spring Framework 6.2 의 `@MockitoBean`(`org.springframework.test.context.bean.override.mockito`)을 쓴다.
+- Spring Boot 4.0 에서는 테스트 지원 클래스의 패키지도 옮겨졌다 — `@WebMvcTest` 는 `org.springframework.boot.webmvc.test.autoconfigure`, `@DataJpaTest` 는 `org.springframework.boot.data.jpa.test.autoconfigure`, `TestRestTemplate` 은 `org.springframework.boot.resttestclient` 로 갔고, `TestRestTemplate` 을 주입받으려면 테스트 클래스에 `@AutoConfigureTestRestTemplate` 을 붙인다. 이 글의 예제와 import 는 Spring Boot 3.x 까지의 꼴이다.
 - Spring 테스트는 설정이 같은 테스트 클래스끼리 컨텍스트를 캐시해 다시 쓴다고 알려져 있다 — `@MockBean` 조합이 클래스마다 다르면 컨텍스트를 새로 띄워 느려질 수 있다 (확인 필요).
 - `RANDOM_PORT` 통합 테스트에 `@Transactional` 을 붙여도 서버 쪽 요청 처리는 다른 스레드의 트랜잭션이라 롤백되지 않는다고 알려져 있다 (확인 필요).
 - `@DataJpaTest` 에서 인메모리 DB 대신 설정한 실제 DB 를 쓰려면 `@AutoConfigureTestDatabase(replace = NONE)` 같은 설정이 필요하다고 알려져 있다 (확인 필요).

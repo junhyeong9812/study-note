@@ -107,7 +107,7 @@ for i in range(3):                      tasks = [client.get(u) for u in urls]
 - 원본 팁은 「동시 요청이 많으면 `asyncio.gather` + `AsyncClient` 조합이 매우 효과적」이라고 한다.
 - 반면 원본의 `demo_async` 는 `for` 안에서 `await asyncio.sleep(0.01)` 를 하나씩 기다린다 — 직렬이다.
 - 원본 주석도 「직렬 await 로 흉내(실제로는 gather 로 병렬 가능)」라고 밝힌다.
-- 직렬이면 걸리는 시간이 대기 시간의 합에 가깝고, `gather` 면 가장 긴 대기에 가깝다(원본에 근거 없음 — 추론).
+- 직렬이면 걸리는 시간이 대기 시간의 합에 가깝고, `gather` 면 가장 긴 대기에 가깝다 — 0.01초 대기 셋을 재 보면 직렬은 약 0.031초, `gather` 는 약 0.011초다(Python 3.13 · 리눅스에서 다섯 번).
 - `demo_async` 는 결과 dict 셋을 모아 `동시에 3개 요청 완료: [...]` 를 찍고 리스트를 돌려준다.
 - `asyncio.run(demo_async())` 이 이벤트 루프를 만들어 이 코루틴을 끝까지 돌린다.
 
@@ -154,7 +154,7 @@ response.http_version      → 실제로 쓴 버전 문자열 (원본 주석: 'H
 ```
 
 - `http2=True` 옵션을 쓰려면 `httpx[http2]` 를 설치해야 한다.
-- 원본 주석에 따르면 이 extras 가 `h2` 패키지를 깐다.
+- 이 extras 가 `h2` 패키지를 깐다(httpx 의 `pyproject.toml` 에 `http2 = ["h2>=3,<5"]` 로 적혀 있다).
 - 원본은 `response.http_version` 이 `'HTTP/2'` 라고 주석을 달았다 — 이 주장의 한계는 「어디서 틀리나」에 적었다.
 
 > **extras** — 패키지 이름 뒤 `[...]` 로 고르는 선택 의존성 묶음이다.\
@@ -176,10 +176,10 @@ AsyncClient(timeout=…, limits=…, base_url=…, headers={…}, follow_redirec
 
 - `Timeout` 은 connect · read · write · pool 네 칸으로 따로 정할 수 있다(단위는 초).
 - `Limits` 는 동시 커넥션 수(`max_connections`)와 keepalive 커넥션 수(`max_keepalive_connections`)를 제어한다.
-- 연결이 `max_connections` 까지 다 쓰이면 새 요청은 풀에서 자리가 나길 기다리고, 그 기다림의 한도가 `pool` 타임아웃이다(원본에 근거 없음 — 추론).
+- 연결이 `max_connections` 까지 다 쓰이면 새 요청은 풀에서 자리가 나길 기다리고, 그 기다림의 한도가 `pool` 타임아웃이다(httpx 문서: 「pool 타임아웃은 커넥션 풀에서 연결을 얻으려고 기다리는 최대 시간이다」). 한도를 넘기면 `PoolTimeout` 예외가 난다.
 - `headers` 에 준 값(예: `Authorization`)은 그 클라이언트의 모든 요청에 붙는다.
 - `follow_redirects=True` 면 리다이렉트 응답을 따라간다.
-- 원본 주석은 「기본 timeout 은 5초이므로 느린 API 는 명시적 조정이 필요하다」고 경고한다.
+- 원본 주석은 「기본 timeout 은 5초이므로 느린 API 는 명시적 조정이 필요하다」고 경고한다. httpx 문서의 말로는 「네트워크에 5초 동안 아무 움직임이 없으면 `TimeoutException` 을 낸다」이다 — 요청 전체에 5초가 아니라 연결 · 읽기 · 쓰기 · 풀 대기 한 번마다 5초다.
 
 > **keepalive** — 응답을 받은 뒤에도 연결을 끊지 않고 다음 요청을 위해 살려 두는 것이다.\
 > 예: `max_keepalive_connections=20` 이면 쉬는 연결을 20개까지 보관한다.
@@ -244,6 +244,7 @@ API 꼴이 비슷해 옮기기 쉽지만, 비동기 쪽은 `AsyncClient` · `awa
 ### 3. `AsyncClient` 를 `async with` 없이 쓰기
 원본 팁은 「반드시 `async with` 로」라고 한다.
 그냥 만들어 쓰면 닫는 것을 잊기 쉽다.
+`async with` 를 쓰기 어려운 자리라면 `await client.aclose()` 로 직접 닫는다(httpx 문서가 드는 다른 길이다).
 원본의 「HTTP/2」·「고급 설정」 조각은 `client = httpx.AsyncClient(...)` 로 만들고 닫지 않는다 — 설정을 보이려는 조각일 뿐 팁대로 쓴 꼴이 아니다.
 
 ### 4. `await` 를 하나씩 걸고 「동시」라고 부르기
@@ -260,14 +261,14 @@ API 꼴이 비슷해 옮기기 쉽지만, 비동기 쪽은 `AsyncClient` · `awa
 
 ### 7. `http_version` 이 늘 `'HTTP/2'` 라고 믿기
 원본 조각의 주석은 `# 'HTTP/2'` 다.
-원본의 주장 → 의심스러운 까닭: 버전은 클라이언트만 정하는 것이 아니라 상대 서버도 HTTP/2 를 지원해야 한다(원본에 근거 없음 — 추론).
+원본의 주장 → 의심스러운 까닭: 버전은 클라이언트만 정하는 것이 아니라 상대 서버도 HTTP/2 를 지원해야 한다. httpx 문서는 이 속성의 값을 `"HTTP/1.0"` · `"HTTP/1.1"` · `"HTTP/2"` 셋 가운데 하나라고 적는다.
 
 ### 8. 큰 응답을 통째로 읽기
 대용량 파일이나 끝없는 이벤트 흐름을 일반 요청으로 받으면 본문 전체를 메모리에 올린다.
 `client.stream` + `aiter_bytes` · `aiter_lines` 로 조각 단위로 받는다.
 
 ### 9. 기본 타임아웃을 잊기
-원본 주석에 따르면 기본 timeout 은 5초다.
+기본 timeout 은 5초다(원본 주석 · httpx 문서).
 느린 API 는 `Timeout` 으로 칸별로 늘려야 한다.
 
 ### 10. 모듈 최상위에서 `await` 쓰기
@@ -286,10 +287,10 @@ API 꼴이 비슷해 옮기기 쉽지만, 비동기 쪽은 `AsyncClient` · `awa
 | `asyncio.gather` 가 결과를 넣은 차례대로 돌려준다 | 표준 라이브러리 `asyncio` |
 | `asyncio.run` 이 루프를 만들어 코루틴을 끝까지 돌린다 | 표준 라이브러리 `asyncio` |
 | `MagicMock` · `return_value` 의 동작 | 표준 라이브러리 `unittest.mock` |
-| 함수형 API 가 호출마다 클라이언트를 새로 만든다 | httpx 라이브러리의 구현 (버전에 따라 다를 수 있음 — 확인 필요) |
-| 기본 timeout 이 5초다 | httpx 라이브러리의 기본값 (원본 주석의 주장 · 버전에 따라 다를 수 있음 — 확인 필요) |
+| 함수형 API 가 호출마다 클라이언트를 새로 만든다 | httpx 라이브러리의 구현 (`httpx/_api.py` 의 `request` 가 `with Client(...) as client:` 안에서 요청을 보낸다 · 문서도 「요청마다 연결을 새로 맺는다」고 적는다) |
+| 기본 timeout 이 5초다 | httpx 라이브러리의 기본값 (httpx 문서 · 0.29.0 에서 `httpx.Client().timeout` 이 `Timeout(timeout=5.0)`) |
 | `http2=True` 에 `httpx[http2]`(`h2`)가 필요하다 | httpx 의 패키징 |
-| `http_version` 이 `'HTTP/2'` 가 된다 | 클라이언트와 서버의 협상 결과 (원본에 근거 없음 — 추론) |
+| `http_version` 이 `'HTTP/2'` 가 된다 | 클라이언트와 서버의 협상 결과 (httpx 문서: 「클라이언트에서 HTTP/2 를 켰다고 꼭 HTTP/2 로 오가는 것은 아니다 — 클라이언트와 서버가 둘 다 지원해야 한다」) |
 | `gather` 로 묶으면 빨라진다 | 보장 아님 — 기다림이 I/O 일 때 겹칠 수 있다는 것뿐, 실제 속도는 서버 · 네트워크에 달림 |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -298,7 +299,7 @@ API 꼴이 비슷해 옮기기 쉽지만, 비동기 쪽은 `AsyncClient` · `awa
 |---|---|---|
 | 동기 스크립트에서 요청 한두 번 | `httpx.get` 또는 requests | 굳이 `AsyncClient` |
 | 같은 서버에 요청 여러 번 | `httpx.Client` + `base_url` | 반복문 속 `httpx.get` |
-| async 코드 안에서 요청 | `async with httpx.AsyncClient()` | 동기 requests(루프를 막는다 — 원본에 근거 없음 — 추론) |
+| async 코드 안에서 요청 | `async with httpx.AsyncClient()` | 동기 requests(루프를 막는다 — Python 문서: 막는 코드를 이벤트 루프 스레드에서 바로 부르면 그동안 다른 태스크와 I/O 가 모두 밀린다) |
 | 서로 독립인 요청 여러 개 | `asyncio.gather(*tasks)` | `for` 안의 직렬 `await` |
 | 대용량 다운로드 · SSE | `client.stream` + `aiter_bytes` · `aiter_lines` | 본문을 통째로 읽기 |
 | HTTP/2 서버 | `httpx[http2]` + `http2=True` | 패키지 없이 `http2=True` |
@@ -349,10 +350,10 @@ API 꼴이 비슷해 옮기기 쉽지만, 비동기 쪽은 `AsyncClient` · `awa
 
 ## 더 들어가면
 
-- HTTP/2 는 한 연결 위에 여러 요청을 겹쳐 보내는 다중화를 지원한다 — 동시 요청이 많을 때 연결 수를 줄일 수 있다(확인 필요).
-- 서버가 HTTP/2 를 지원하지 않으면 httpx 는 HTTP/1.1 로 통신하고 `http_version` 도 그에 맞게 나온다(확인 필요).
-- `Timeout(10.0)` 처럼 숫자 하나만 주면 네 칸 모두에 같은 값이 걸린다(확인 필요).
-- 동시 요청이 수백 개면 `asyncio.Semaphore` 로 한 번에 도는 수를 묶는 경우가 많다(확인 필요).
-- 응답이 실패 상태 코드일 때 예외로 바꾸려면 `response.raise_for_status()` 를 쓴다(확인 필요).
-- 텍스트 조각이 필요하면 `aiter_text()` 도 있다(확인 필요).
-- 동기 `Client` 의 스트리밍은 `with client.stream(...)` 과 `iter_bytes()` · `iter_lines()` 꼴이다(확인 필요).
+- HTTP/2 는 한 연결 위에 여러 요청을 겹쳐 보내는 다중화를 지원한다 — 동시 요청이 많을 때 연결 수를 줄일 수 있다(httpx 문서: 「HTTP/1.1 은 동시 요청마다 TCP 연결이 하나씩 필요하지만 HTTP/2 는 연결 하나로 여러 동시 요청을 다룬다」).
+- 서버가 HTTP/2 를 지원하지 않으면 httpx 는 HTTP/1.1 로 통신하고 `http_version` 도 그에 맞게 나온다 — HTTP/1.1 만 하는 로컬 서버에 `AsyncClient(http2=True)` 로 요청하면 `'HTTP/1.1'` 이 나온다(0.29.0).
+- `Timeout(10.0)` 처럼 숫자 하나만 주면 네 칸 모두에 같은 값이 걸린다. `Timeout(10.0, connect=60.0)` 처럼 기본값에 한 칸만 따로 줄 수도 있다. 기본값 없이 칸을 일부만 주면(`Timeout(connect=5.0)`) `ValueError` 다 — 넷을 다 적거나 기본값을 준다(0.29.0).
+- 동시 요청이 풀의 연결 수보다 훨씬 많으면 `asyncio.Semaphore` 로 한 번에 도는 수를 묶는다 — 묶지 않으면 밀린 요청의 기다림이 풀 대기 한도를 넘을 때 `PoolTimeout` 으로 끝난다(앞 요청이 한도 안에 끝나 자리가 나면 나지 않는다). `max_connections=1` · `pool=0.3` 에 1초짜리 요청 셋을 `gather` 하면 하나만 200 이고 둘은 `PoolTimeout` 이었고, `Semaphore(1)` 로 감싸면 셋 다 200 이었다(0.29.0).
+- 응답이 실패 상태 코드일 때 예외로 바꾸려면 `response.raise_for_status()` 를 쓴다 — 404 응답은 `is_success` 가 거짓이고 `raise_for_status()` 가 `HTTPStatusError` 를 낸다. 부르지 않으면 4xx · 5xx 도 예외 없이 응답으로 돌아온다(0.29.0).
+- 텍스트 조각이 필요하면 `aiter_text()` 도 있다(httpx 문서가 `aiter_bytes` · `aiter_text` · `aiter_lines` 를 나란히 든다).
+- 동기 `Client` 의 스트리밍은 `with client.stream(...)` 과 `iter_bytes()` · `iter_lines()` 꼴이다(0.29.0 으로 돌려 확인).

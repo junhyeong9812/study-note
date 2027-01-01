@@ -1,7 +1,7 @@
 # cse/15-database — Ch.15 — 데이터베이스 (Database) — 정리 (힌트)
 
 > 출처 — study-site 항목 `cse/cse-database`(항목 데이터 `data/cse/systems.json`) · 장 원본 `cse-fundamentals/15-database/README.md`\
-> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다).
+> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다). 그 뒤 2026-12-24 에 사실이 틀리거나 가리킴이 어긋난 줄만 고쳤다 — 고친 줄은 `docs/plans/2026-12-23/note-verification-fable/playground-cse.md` 에 있다.
 
 ---
 
@@ -332,7 +332,8 @@ DBMS는 이 모든 문제를 체계적으로 해결한다:
 ### 4.3 정규형 — 왜 이 순서인가
 
 ```text
-🔴 [정의] 각 정규형은 이전 것을 포함한다: 1NF ⊂ 2NF ⊂ 3NF ⊂ BCNF
+🔴 [정의] 각 정규형은 이전 것의 조건을 포함한다: BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF
+  (BCNF인 테이블은 모두 3NF이고, 3NF인 테이블은 모두 2NF다 — 뒤로 갈수록 조건이 늘어 해당하는 테이블은 줄어든다)
 
 1NF (제1 정규형):
   모든 속성값이 원자적(atomic)이다. 하나의 칸에 하나의 값만.
@@ -464,6 +465,8 @@ BCNF (보이스-코드 정규형):
 
   🔵 MySQL InnoDB 기본: Repeatable Read
      PostgreSQL 기본: Read Committed
+     (위 표는 SQL 표준이 정한 최소한이다. 실제 DB는 더 막기도 한다 —
+      PostgreSQL의 Repeatable Read는 Phantom Read도 막는다)
 ```
 
 ### 5.4 동시성 제어 — 어떻게 격리를 구현하는가
@@ -580,6 +583,8 @@ BCNF (보이스-코드 정규형):
     
     왜: B+ 트리가 A → B → C 순으로 정렬되므로,
     A 없이 B를 찾으려면 전체 스캔해야 한다.
+    (예외: 앞 열을 건너뛰며 찾는 skip scan을 하는 DB도 있다 — PostgreSQL은 18부터.
+     그래도 인덱스를 짤 때의 원칙은 그대로다)
     
     비유: 전화번호부가 "성 → 이름 → 도시" 순으로 정렬되어 있을 때,
     "성"을 모르면 "이름"으로는 찾을 수 없다.
