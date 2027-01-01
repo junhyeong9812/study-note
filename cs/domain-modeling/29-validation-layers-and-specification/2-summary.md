@@ -23,7 +23,7 @@
 
 쉬운 예: 공항의 출국 절차.
 - 체크인 창구는 여권이 여권처럼 생겼는지, 이름 철자가 예약과 같은지 본다(형식).
-- 여권 자체의 규칙 — 만료일이 지나지 않았다 — 은 여권만 보면 안다(불변식).
+- 여권 자체의 규칙 — 발급일이 만료일보다 앞이다 — 은 여권만 보면 안다(불변식).
 - 출국 심사는 전산을 조회해 출국 금지 여부를 본다(상태에 기대는 규칙).
 - 입국할 나라가 요구하는 조건(여권의 남은 유효 기간 같은)은 나라마다 다르고 바뀐다(정책). 조건표 한 장을 들고 승객마다 대 보는 것이 명세다.
 
@@ -64,7 +64,7 @@
 - 실패를 알리는 법은 둘이다.
   - **첫 오류에서 예외**: 검사 하나가 실패하면 던진다. 쓰기 쉽지만 호출자는 오류를 하나씩만 안다.
   - **모아서 돌려주기(Notification)**: 오류를 객체에 쌓고 끝에서 한꺼번에 돌려준다.
-- *Notification*: 검증하는 동안 생긴 오류를 모으는 객체. Fowler "Notification"(2004-08-09)은 "도메인 계층의 오류 정보를 모아 프레젠테이션에 전하는 객체"로 적고, 가장 단순한 꼴은 오류 문자열의 모음이라고 한다.
+- *Notification*: 검증하는 동안 생긴 오류를 모으는 객체. Fowler "Notification"(2004-08-09)은 "도메인 계층의 오류 정보와 그 밖의 정보를 모아 프레젠테이션에 전하는 객체"로 적고, 가장 단순한 꼴은 오류 문자열의 모음이라고 한다.
 - Fowler "Replacing Throwing Exceptions with Notification in Validations"(2014-12-09)가 예외 방식에 드는 문제는 둘이다.
   - 바깥 입력을 검사하는 것은 일부가 실패하리라고 **기대하기** 때문이다. 실패가 기대된 동작이면 예외로 알릴 일이 아니다.
   - 처음 만난 오류에서 멈춘다. 보통은 오류 전부를 알려 주는 편이 낫다 — 사용자가 컴퓨터와 두더지 잡기를 하는 느낌을 받지 않게.
@@ -86,7 +86,7 @@ static Notification checkCollect(Raw r) {
     try { n = Integer.parseInt(r.seats()); } catch (NumberFormatException e) { note.add("[형식] seats: 정수가 아니다"); }
     if (!r.email().contains("@")) note.add("[형식] email: @ 가 없다");
     if (n != null && (n < 1 || n > MAX_PER_BOOKING)) note.add("[불변식] seats: 1 ~ 8 이어야 한다");   // 형식을 지난 칸만
-    if (d != null && d.isBefore(TODAY)) note.add("[불변식] date: 지난 날짜다");
+    if (d != null && d.isBefore(TODAY)) note.add("[시각] date: 지난 날짜다");
     if (note.hasErrors()) return note;                       // 상태 검사는 값이 다 갖춰진 뒤에만 뜻이 있다
     Integer left = REMAINING.get(d);
     if (left == null) note.add("[상태] date: 그날 공연이 없다");
@@ -116,12 +116,13 @@ static Notification checkCollect(Raw r) {
 - 관찰: 예외 방식은 오류 넷을 네 번에 나눠 알렸다(요청 5번). 모으는 방식은 형식 둘과 불변식 하나를 한 번에 알렸지만 상태 오류는 다음 번에야 알렸다(요청 3번).
 - 해석: 모으기가 줄여 주는 것은 **서로 기대지 않는 검사**의 왕복이다. `seats`는 형식을 지났으므로 `date`가 깨져 있어도 범위를 볼 수 있었다. 남은 좌석은 날짜가 있어야 조회하므로 같은 번에 알릴 수 없다. 2번이 아니라 3번인 까닭이 층 사이의 의존이다.
 - 횟수는 이 입력의 값이다. 오류가 하나뿐인 요청이면 두 방식의 횟수는 같다.
+- "지난 날짜인가"는 네 층에 딱 맞지 않는다. 날짜 값 말고도 오늘이 며칠인지를 알아야 하고, 이미 만든 예매의 날짜는 시간이 가면 지난 날짜가 되므로 늘 참이어야 하는 불변식이 아니다. 예매를 **받을 때**의 조건이다. 저장된 상태를 조회하지 않아도 되어 이 실험에서는 앞의 검사들과 함께 모았다.
 
 ### 3. 유효함은 동작에 묶인다
 
 - Fowler "ContextualValidation"(2005-12-07): 사람들이 자주 걸려 넘어지는 곳은 `isValid` 같은 메서드가 뜻하는, **맥락과 무관한** 객체의 유효함을 생각할 때다. 검증은 맥락 — 보통은 하려는 동작 — 에 묶인 것으로 보는 편이 쓸모 있다. "이 주문은 이행하기에 유효한가", "이 고객은 호텔에 체크인하기에 유효한가". 그래서 `isValid` 대신 `isValidForCheckIn` 같은 메서드를 둔다.
   - 같은 글: DB에 저장하는 것도 하나의 동작이다. 맥락 없는 유효함을 말할 때 사람들은 흔히 "저장해도 되는가"를 뜻한다. 그 검사 하나하나에 "이 검사가 실패하면 저장을 막아야 하나"를 물어야 한다.
-- Jimmy Bogard "Validation in a DDD world"(2009-02-15): "이 객체는 유효한가"에 답하려 하지 말고 **"이 동작을 할 수 있는가"**에 답하라. 엔티티에 `IsValid` 속성이나 `Validate` 메서드를 두는 것을 최악의 경우로 꼽는다 — 엔티티가 무효 상태가 되도록 두면 어떤 동작을 하던 중이었는지를 잃는다.
+- Jimmy Bogard "Validation in a DDD world"(2009-02-15): "이 객체는 유효한가"에 답하려 하지 말고 **"이 동작을 할 수 있는가"**에 답하라. 엔티티에 `IsValid` 속성이나 `Validate` 메서드를 두는 것을 최악의 경우로 꼽는다 — 엔티티가 무효 상태가 되도록 두면 어떤 동작을 하던 중이었는지를 잃었기 쉽다.
   - 같은 글이 든 검증의 자리 셋: 메시지 · 커맨드 객체 · (제어할 수 없는 데이터를 적재할 때의) 엔티티.
 - ②의 불변식은 이 말과 부딪치지 않는다. 불변식은 **어느 동작에서든** 깨지면 안 되는 조건이라 생성자와 메서드가 지킨다. 동작마다 달라지는 조건("접수하려면 연락처가 있어야 한다")이 맥락에 묶인 검증이고, ③ · ④에 든다.
 - Jakarta Validation은 같은 생각을 그룹으로 표현한다. 5.4절: 그룹은 제약의 부분집합을 정의하고, 객체 그래프의 제약 전부가 아니라 대상으로 삼은 그룹의 것만 검증한다. 그룹을 적지 않은 제약은 `Default` 그룹에 든다.
@@ -163,7 +164,7 @@ static Notification checkCollect(Raw r) {
   - *주문 제작(construction-to-order)*: 만들 것이 채워야 할 요구를 적는다. 예: 고객의 경로 명세를 채우는 경로를 경로 찾기가 만든다.
 - 논문이 적는 결과 둘: 요구 · 이행 · 검증의 설계가 서로 떨어진다. 시스템의 정의가 명료하고 선언적이 된다. 같은 제약을 여러 곳에서 비슷하게 다시 짜는 일을 피한다는 설명이 붙는다.
 - 같은 내용이 Evans 『DDD』(2003) 9장의 SPECIFICATION 절이고, 10장에 "Extending SPECIFICATIONS in a Declarative Style" 절이 있다(InformIT 목차로 절 이름 확인, 본문 미열람).
-- 쓰지 말 때도 논문에 있다. 가장 흔한 과용은 속성을 자유롭게 붙이는 객체를 만드는 데 쓰는 것이다. 초기화 밖의 프로토콜을 덧붙이고 있거나, `isSatisfiedBy`를 쓰지 않거나, 그 객체가 다른 것에 제약을 거는 것이 아니라 도메인의 실제 엔티티를 나타내고 있으면 패턴을 다시 생각하라고 한다. 경로(Route)와 경로 명세(RouteSpecification)는 속성이 비슷해도 다른 것이다.
+- 쓰지 말 때도 논문에 있다. 가장 흔한 과용은 속성을 자유롭게 붙이는 객체를 만드는 데 쓰는 것이다. 초기화 밖의 프로토콜을 덧붙이고 있거나, `isSatisfiedBy`나 `isGeneralizationOf`(5절의 포섭)를 쓰지 않거나, 그 객체가 다른 것에 제약을 거는 것이 아니라 도메인의 실제 엔티티를 나타내고 있으면 패턴을 다시 생각하라고 한다. 경로(Route)와 경로 명세(RouteSpecification)는 속성이 비슷해도 다른 것이다.
 
 ### 5. 구현 셋과 조합
 
@@ -245,6 +246,7 @@ record MaxTemp(int celsius) implements Spec<Container> {
 - 관찰: 같은 객체 `meat`가 배정 전 검사(1)와 목록 거르기(2)에 쓰였다. 잎으로 쪼갠 명세는 컨테이너마다 못 채운 조건의 이름을 돌려줬고, 람다 하나로 쓴 같은 규칙은 `false`만 돌려줬다(3). 컨테이너를 하나도 보지 않고 "냉동식품 명세를 채우면 냉장육 명세도 채운다"를 답했다(4).
 - 해석: 검증과 선택이 한 객체를 쓰므로 "실을 수 있는 컨테이너 목록"과 "실을 때의 검사"가 어긋날 자리가 없다. 규칙이 두 벌이면 한쪽만 바뀐다([10](../10-repositories-and-factories/2-summary.md) 실험 A가 엔티티 메서드와 SQL이 갈라진 모양을 보인다).
 - 한계: 포섭은 잎마다 견주는 법을 따로 짜야 한다. 이 실험은 `MaxTemp`끼리만 크기로 견주고 나머지 잎은 같은 것끼리만 참이다. 논문도 잎마다 이중 디스패치를 써서 구현하며, 조합 명세의 대가로 "복잡한 틀에 투자"를 적는다.
+- 한계: 못 채운 잎을 모으는 `remainderUnsatisfiedBy`는 잎을 `and`로만 엮었을 때 맞다. `or` 노드를 더해 "위생 통과 또는 봉인됨"을 C2(위생 통과 · 봉인 안 됨)에 대 보니, 명세는 `true`인데 이 메서드는 `[봉인됨]`을 못 채운 것으로 돌려줬다. `or` · `not`을 쓰면 노드마다 설명을 만드는 법을 따로 짜야 한다.
 
 ### 6. 명세 · 정책 · 엔티티 메서드 — 무엇을 어디에
 
@@ -264,7 +266,7 @@ record MaxTemp(int celsius) implements Spec<Container> {
 
 - **트리(식 트리)**: 조합 명세는 `and` · `or` · `not`이 안쪽 노드이고 잎 명세가 잎인 트리다. `isSatisfiedBy`는 이 트리를 한 번 훑는 평가다. 패턴으로는 Composite와 Interpreter — [software-design/27](../../software-design/27-design-patterns-gof/2-summary.md).
 - **불리언 대수와 함의**: 포섭은 "A를 채우면 B도 채운다"(A → B)를 묻는다. `and`는 좁히고 `or`는 넓힌다 — [math/01](../../math/01-propositional-logic/2-summary.md).
-- **단락 평가**: `and`는 거짓인 부품을 만나면 멈춘다. 설명(부분 충족)을 만들 때는 멈추지 않고 잎 전부를 평가해야 한다. 실험 C의 `remainderUnsatisfiedBy`가 `leaves()`를 다 도는 까닭이다.
+- **단락 평가**: `and`는 거짓인 부품을 만나면 멈춘다. `and`로 엮은 명세의 설명(부분 충족)을 만들 때는 멈추지 않고 잎 전부를 평가해야 한다. 실험 C의 `remainderUnsatisfiedBy`가 `leaves()`를 다 도는 까닭이다.
 - **오류 목록(리스트 · 집합)**: Notification은 오류의 모음이다. 칸 이름과 규칙 이름을 함께 담으면 응답의 `errors[]`로 그대로 옮길 수 있다.
 
 ## 적용 — 풀어나가는 법
@@ -284,7 +286,9 @@ record MaxTemp(int celsius) implements Spec<Container> {
 
 ```java
 // ① 형식 — 경계의 요청 객체. 그룹을 적지 않았으므로 Default 그룹이다
-public record BookingRequest(@NotNull String date, @NotNull @Min(1) Integer seats, @NotBlank @Email String email) {}
+// @Min · @Max 는 ②의 범위를 미리 봐서 오류를 함께 모으려는 것이고, 지키는 것은 아래 SeatCount 다
+// date 가 날짜 꼴인지는 @NotNull 이 보지 않는다 — LocalDate.parse 로 바꾸면서 본다(실험 A)
+public record BookingRequest(@NotNull String date, @NotNull @Min(1) @Max(8) Integer seats, @NotBlank @Email String email) {}
 
 // ② 불변식 — 값 객체. 앞에서 걸러졌어야 하는 값이 왔다면 프로그래밍 오류이므로 던진다
 public record SeatCount(int value) {
@@ -298,7 +302,7 @@ public Result book(BookingCommand c) {
     Booking candidate = Booking.of(c);                         // ②는 여기서 이미 지켜졌다
     List<Spec<Booking>> rest = bookable.remainderUnsatisfiedBy(candidate);
     if (!rest.isEmpty()) return Result.rejected(rest.stream().map(Spec::name).toList());
-    show.reserve(candidate.seats());                           // 마지막 방어선: 남은 좌석을 넘으면 메서드가 던진다
+    shows.of(candidate).reserve(candidate.seats());            // 마지막 방어선: 남은 좌석을 넘으면 메서드가 던진다
     return Result.ok();
 }
 ```
@@ -364,7 +368,7 @@ assertEquals(sample.stream().filter(spec::isSatisfiedBy).map(Order::id).collect(
 
 - **현상**: if 한 줄이던 조건마다 `XxxSpecification` 클래스가 생기고, 명세에 저장 · 계산 메서드가 붙는다.
 - **보이는 형태**: 한 곳에서만 쓰이는 명세 클래스가 다수다. `isSatisfiedBy`를 부르는 곳이 없는 명세가 있다.
-- **원인**: 조합 · 재사용 · 설명 가운데 어느 것도 필요 없는 자리에 패턴을 썼다. 논문이 "쓰지 말 때"로 적은 신호다.
+- **원인**: 조합 · 재사용 · 설명 가운데 어느 것도 필요 없는 자리에 패턴을 썼다(해석). 이 가운데 `isSatisfiedBy`를 쓰지 않는 명세와 엔티티 노릇을 하는 명세는 논문이 패턴을 다시 생각하라고 한 신호다.
 - **대처**: 두 곳 이상(검증과 선택)에서 쓰이거나 못 채운 까닭을 보여 줘야 할 때 꺼낸다. 명세의 책임은 판정과 조합까지다. 나머지는 엔티티 · 정책으로 돌려보낸다.
 
 ## 핵심 문장
@@ -373,7 +377,7 @@ assertEquals(sample.stream().filter(spec::isSatisfiedBy).map(Order::id).collect(
 - 서로 기대지 않는 검사의 오류는 모아서 돌려주고, 앞 층에 기대는 검사는 앞 층이 통과한 뒤에만 돌린다(실험: 요청 5번 vs 3번 — 2번이 아닌 까닭이 층 사이의 의존).
 - "이 객체는 유효한가"가 아니라 "이 동작을 할 수 있는가"를 묻는다. 어느 동작에서든 깨지면 안 되는 것만 불변식이다.
 - 명세는 후보가 조건을 채우는지 답하는 규칙을 후보에서 떼어 낸 객체다. 한 명세를 검증 · 선택 · 주문 제작에 같이 쓰는 것이 이득이다.
-- 조합 명세는 잎을 `and` · `or` · `not`으로 엮어 못 채운 까닭과 명세끼리의 포함 관계까지 답하지만 틀을 짓는 비용이 든다. 한 곳에서만 쓰는 조건은 if로 둔다.
+- 조합 명세는 잎을 `and` · `or` · `not`으로 엮는다. 구조가 보이므로 못 채운 까닭과 명세끼리의 포함 관계까지 답하게 만들 수 있지만 틀을 짓는 비용이 든다. 한 곳에서만 쓰는 조건은 if로 둔다.
 - 명세 · 서비스의 상태 검사는 안내이고, 동시 요청 앞에서 규칙을 지키는 것은 애그리거트 메서드와 DB 제약이다.
 
 ## 관련 주제·근거
@@ -400,5 +404,5 @@ assertEquals(sample.stream().filter(spec::isSatisfiedBy).map(Order::id).collect(
 - 실험 목록 (JDK 21.0.5 temurin · Linux 7.0 · 단일 파일 실행 `java <파일>.java`, 2026-12-31, 각 3회 같은 출력)
   - A 첫 오류에서 예외 vs 층마다 모으기 — `Layers.java`: 요청 5번 vs 3번
   - B 같은 주문을 세 동작에 — `Context.java`: `isValid()` 하나는 false, 임시 저장은 통과 · 접수와 출고는 서로 다른 까닭으로 거절
-  - C 조합 명세 — `Specs.java`: 검증 · 선택 · 못 채운 잎 · 명세끼리의 포섭(true / false)
+  - C 조합 명세 — `Specs.java`: 검증 · 선택 · 못 채운 잎 · 명세끼리의 포섭(true / false) · `or`로 엮으면 못 채운 잎의 목록이 틀리는 것
   - 돌리지 않음: 「적용」 2절의 Jakarta Validation · Spring Data JPA 코드(의존성을 받지 않았다)
