@@ -1103,3 +1103,64 @@ JDK 21.0.5 temurin · bash · Linux x86_64 · 실험 날짜는 2026-12-31로 적
 ### 출처 대조
 
 글이 단 출처 열아홉(Claude Code 문서 여덟 · Agent SDK 문서 둘 · Anthropic 문서 하나 · Agent Skills 명세 · Codex 문서 셋 · Anthropic 글 넷)을 새로 받아 사실 문장 약 120개(어림으로 센 수)를 대조하고 실험 셋을 다시 돌렸다. 실험의 출력은 앞서 받은 것과 글자까지 같았고, 날짜 · 판 번호 · 한도의 수치 · 종료 코드의 표 · 결정의 차례도 원문과 맞았다. 고친 것은 열한 가지다(같은 문제를 여러 자리에서 고친 것은 하나로 셈). 출처보다 더 말하거나 조건이 빠진 것: "훅이 막는 것은 종료 코드 2뿐"(JSON의 거부로도 막으므로 "막는 종료 코드는 2뿐"으로 — 정리 글 · 정답 · 영역 목록) · `onFailure`가 `Stop` · `TaskCompleted` 훅에는 듣지 않는 것이 빠짐 · `stop_hook_active`를 보고 물러나라는 대처(이 값만 보면 남은 일이 있어도 물러난다. 모형을 바꿔 돌려 4/12에서 끝나는 것을 봄) · 제한 시간 600초에 예외 사건이 있음 · 그 밖의 종료 코드라도 유효한 JSON이 있으면 JSON이 정함 · 스킬 설명을 압축 뒤에 다시 싣는 것은 v2.1.304부터. 실험: C3의 호출 19번에 기록 3번이 들어 있다는 설명과 A의 이름 길이 · 전부 넣기의 셈 범위가 빠져 있던 것 · 없는 스크립트라도 해석기에 따라 종료 코드가 2가 되고 `Stop`에서는 그것이 막기로 다뤄지지 않는 것을 더함. 질문: 6번의 "파일이 없음"이 시작 실패인지 · 8번 설정 Y의 "없는 파일"이 실제 제품의 예외와 부딪치던 것을 고침. 단계 학습: 답을 다 말하던 힌트 셋(Q2 · Q3 · Q4). 남은 약한 곳: 실험은 모두 모형이고 실제 하네스로 확인한 것이 없다. Claude Code의 문서에 기댄 곳이 많아 판이 바뀌면 수치가 낡는다. 단계 학습에 실험 B · C의 절은 따로 없다.
+
+## 41-dataset-engineering-and-synthetic-data — 데이터셋 만들기와 합성 데이터 (2026-12-31)
+
+### 범위
+
+- 평가셋과 파인튜닝 학습 자료를 **만드는 쪽**을 썼다. 두 쓰임의 요구 차이와 만드는 차례(나누기가 불리기 · 합성보다 앞), 고르기(실제 실패에서 시작 · 조각마다 뽑기와 운영 몫의 가중 · 양쪽을 다 넣기 · 레이블의 일치와 카파 · 평가셋의 레이블 오류), 불리기(EDA의 네 연산 · 변형은 원본과 한 묶음), 합성(Self-Instruct의 흐름과 거르기 · 합성 자료의 품질 · 쏠림과 output-first · 모델 붕괴), 중복 걸러내기(정규화와 해시 · shingle과 자카드 · MinHash와 띠 나누기), 누설 걸러내기(공개 데이터셋의 겹침 · 막는 검사 넷 · 카나리아 문자열 · 합성 평가셋과 만든 모델), 판과 기록(Datasheets · 예마다 적을 것 · JSONL).
+- 읽는 자리는 24 뒤다. 폴더 번호는 41이라 커리큘럼에 새 소절 "22.22 데이터셋 만들기와 합성 데이터"를 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 선행 칸은 작업 목록대로 01 · 19 · 24다. 등급 칸은 같은 영역의 새 주제들과 같이 "권장"으로 두었다(분석의 등급은 B). 커리큘럼의 "권장 학습 순서" 줄은 고치지 않았다.
+- 파일: `1-question.md`(10문항 — 모두 자료를 질문의 몸 안에 넣음) · `2-summary.md`(429줄) · `3-answer.md` · `4-study.md`(절 11개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 합성 데이터 · 합성 질문 · synthetic · MinHash · 근사 중복 · 증강 · augmentation · contamination · Self-Instruct · model collapse · JSONL · 카파 · 자카드 · ROUGE를 찾았다. 데이터셋을 만드는 일을 통으로 다룬 글은 없었다. MinHash · 카파 · ROUGE-L을 정의한 글도 없어 이 글에서 정의했다.
+- 일부가 다뤄져 짧게 쓰고 가리킨 것: 누설의 정의와 네 경로 · 그룹 키 분할(`ai-engineering/01` 4절 · 적용 2절 — 이 글은 "같은 고객" 자리에 "같은 원본"을 넣은 경우만 실험했다), 골든셋 · 회귀셋 · 보류셋과 평가셋 과적합 · 군집(`19` 1 · 7절), RAG 문항에 적는 것과 합성 질문의 치우침(`33` 7절 · 장애 5), 운영 사례를 평가셋으로 되돌리기와 모은 날짜(`38` 6절), 프롬프트의 예시와 판(`42` 4 · 6절), 층화 추출과 가중(`data-analysis/02`), 중복의 기준(`data-analysis/18` 4절), 임계값의 맞바꿈(`data-analysis/32` 5절), 윌슨 구간(`data-analysis/08`), 학습 자료의 개인정보(`24` 장애 5 · `security/27`).
+- 다시 정의하지 않은 것: 파인튜닝 · LoRA(`24`), 표준오차와 문항 수(`19` 2절), 임베딩의 코사인 유사도(`05`), 해시(`data-structure/05`).
+- 쓰지 않은 것: 학습률 · 에폭 같은 파인튜닝의 설정, 강화 파인튜닝과 선호 자료, 이미지 · 음성 자료의 불리기, 능동 학습, 레이블 오류를 자동으로 찾는 알고리즘(confident learning)의 세부.
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다.
+
+- Wang 외 "Self-Instruct"(arXiv 2212.10560 v2 — PDF를 글자로 바꿔 2.2절 · 3.1 – 3.3절 · 표 1 · 표 2). <https://arxiv.org/abs/2212.10560>
+- Shumailov 외 "The Curse of Recursion"(arXiv 2305.17493 v3 — 정의 3.1 · 3.1절 · 4.1절 · 5.2절 · 6절). <https://arxiv.org/abs/2305.17493>
+- Lee 외 "Deduplicating Training Data Makes Language Models Better"(arXiv 2107.06499 v2 — 초록 · 4.2절 · 5.1절 · 5.3절 · 부록 A). <https://arxiv.org/abs/2107.06499>
+- Broder "On the resemblance and containment of documents"(1997 — 2절의 정의 · 3절의 정리 1과 증명). <https://www.cs.princeton.edu/courses/archive/spring13/cos598C/broder97resemblance.pdf>
+- arXiv 초록 다섯(본문은 열지 않았다) — Lewis 외 2008.02637 · Northcutt 외 2103.14749 · Wei · Zou 1901.11196 · Gebru 외 1803.09010 · Elangovan 외 2102.01818(글에는 쓰지 않았다).
+- Anthropic "Demystifying evals for AI agents"(과제를 만드는 0 – 3단계). <https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents> · Claude 문서 "Define success criteria and build evaluations"(평가 설계 원칙 · 시험 사례를 더 만들기). <https://platform.claude.com/docs/en/test-and-evaluate/develop-tests>
+- OpenAI "Supervised fine-tuning" · "Fine-tuning best practices" — 두 글 모두 머리에 셀프서비스 파인튜닝 API와 대시보드가 2026-12-15에 종료됐다고 적고, 절차와 권고를 보관된 글로 남겨 두었다. <https://developers.openai.com/api/docs/guides/supervised-fine-tuning> · <https://developers.openai.com/api/docs/guides/fine-tuning-best-practices>
+- BIG-bench `docs/doc.md`(GitHub API로 원문 · main `092b196c` · 저장소는 보관 상태). <https://github.com/google/BIG-bench/blob/main/docs/doc.md>
+- scikit-learn 1.10.0 — `cohen_kappa_score` API 문서 · 사용자 안내 "Cohen's kappa". <https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html>
+- Hugging Face Hub "Dataset Cards"는 받아 읽었지만 글에 쓰지 않았다.
+
+### 돌린 실험과 돌리지 못한 것
+
+Python 3.12.3 · JDK 21.0.5 · Linux x86_64, 표준 라이브러리만, 2026-12-31. 모두 넣은 값으로 돌린 모의실험이고 모델 호출은 없다. 시드 114.
+
+- A. `a_dedup.py` — 문서 1,950건에서 글자 비교 · 정규화 해시 · shingle 자카드(임계값 다섯) · MinHash(k 16 · 64 · 256의 오차) · 띠 나누기(후보 쌍과 놓친 쌍). 두 번 돌려 출력이 같음.
+- B. `b_leak.py` — 원본 1,500건 × 변형 4개를 불린 뒤 나눔 · 먼저 나눔 · 불리지 않음으로 1-NN과 나이브 베이즈의 시험 점수와 참값, 불리기의 이득(원본 40 – 1,200건). 약 1분.
+- C. `c_synth.py` — 쏠린 생성기의 주제 분포, ROUGE-L 0.7 거르기, 세대를 거친 되먹임(실제 자료 10% 섞기 포함). 두 번 돌려 출력이 같음.
+- D. `d_evalset.py` — 무작위 200문항과 조각마다 40문항, 틀린 레이블(무작위 · 같은 버릇)에서의 두 모델 점수, 일치율과 카파(scikit-learn 문서의 예로 셈을 확인).
+- E. `LeakGate.java` — 평가 문항과 학습 자료의 겹침 검사.
+- 돌리지 못한 것: 실제 모델로 자료를 합성하는 일, 파인튜닝, 임베딩으로 뜻이 같은 글 찾기, Lee 외의 설정(서명 9,000)으로 큰 말뭉치를 거르는 일. 논문과 문서의 값을 인용했다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/24-fine-tuning-vs-rag-decision/2-summary.md` — "관련 주제·근거"의 "연결" 목록에 `[41편](../41-dataset-engineering-and-synthetic-data/2-summary.md) — 평가셋과 학습 자료를 만드는 법`. 본문 장애 2의 대처 "학습 전에 평가셋을 만든다" 줄과 판단 순서 4의 "학습 데이터(수백~수천 예시)" 줄이 이 주제와 닿는다.
+- `cs/ai-engineering/19-llm-evaluation/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[41편] — 평가셋을 고르고 누설을 걸러내는 법`. 본문 적용 2절 "평가 체계를 처음 만들 때"와 닿는다.
+- `cs/ai-engineering/01-ml-in-one-page/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[41편] — 변형 · 합성 자료에서의 누설과 겹침 검사`. 본문 4절의 경로 ① · ④와 닿는다.
+- `cs/ai-engineering/33-rag-evaluation/2-summary.md` — 7절의 "문서에서 LLM으로 만든다(합성)" 줄 끝에 `합성 자료의 쏠림과 확인은 [41편] 4절`.
+- `cs/ai-engineering/38-online-evaluation-and-feedback-loops/2-summary.md` — 6절 "왜곡 1"(좋아요가 달린 답을 미세 조정 자료로 다시 넣는 일) 줄 끝에 `만든 자료로 되풀이해 학습할 때의 일은 [41편] 4절`.
+
+### 확인하지 못한 것
+
+- Lewis 외 · Northcutt 외 · Wei · Zou · Gebru 외는 초록만 열었다. 초록에 있는 수만 썼다.
+- Self-Instruct의 본문은 ROUGE-L을 어떤 꼴(정밀도 · 재현율 · F)로 셈했는지 읽은 대목에 적지 않는다. 실험 C는 LCS의 정밀도와 재현율의 조화평균으로 셈했고 글에 그렇게 밝혔다.
+- MinHash 추정의 오차 `√(J(1−J)/k)`는 출처의 식이 아니라 비율의 표준오차로 이 글이 셈한 것이다(실험 A [3]의 평균 절대 오차가 그 0.7 – 0.85배로 나와 맞는다).
+- "파라미터가 많은 모델은 외우는 쪽에 가깝다" · "평가셋을 뒤의 기간에서 뽑으면 겹침이 준다" · "합성 평가셋을 만든 모델로 평가받으면 자기가 쓸 법한 답을 맞힌다"는 해석으로 표시했다. 출처로 확인한 문장이 아니다.
+- OpenAI의 안내는 종료된 서비스의 보관된 글이다. "최소 10개 · 50 – 100개"는 그 서비스의 수였고 다른 제공자나 직접 학습에 그대로 맞는다는 근거는 없다.
+- BIG-bench의 카나리아 문자열을 학습 말뭉치를 만드는 쪽이 실제로 거르는지는 확인하지 않았다. GUID는 글에 옮기지 않았다(옮기면 이 글이 걸러질 대상이 된다).
+- 실험은 모두 장난감 자료다. 낱말을 무작위로 뽑아 만든 문의여서 실제 글의 근사 중복(인용 · 서명 · 양식)보다 가르기 쉽다.
