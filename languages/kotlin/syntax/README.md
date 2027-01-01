@@ -70,10 +70,11 @@ Kotlin 공식 레퍼런스는 **타입 → 클래스·객체 → 함수·람다 
 | 56 | `Channel`·`Mutex` — 공유 가변 상태 다루기 | 표준 API | 코루틴에서 `synchronized` 를 쓰면 안 되는 이유를 설명할 수 있다 | 54 | [`../언어-특성/README.md`](../언어-특성/README.md) §6 | B |
 | 57 | Java 코드를 Kotlin 답게 — 식으로서의 `if`/`when`·엘비스 조기 반환 | 관용구 | 같은 로직을 Java 스타일로 쓴 것과 Kotlin 관용구로 쓴 것의 차이를 판단할 수 있다 | 06, 34 | [`../언어-특성/README.md`](../언어-특성/README.md) | A |
 | 58 | null 처리 관용구 — `?.let`·`requireNotNull`·엘비스 + `return` | 관용구 | 어디서 막고 어디서 통과시킬지 계층별로 판단할 수 있다 | 03, 51 | — | A |
+| 59 | [kotlin-test 와 JUnit — 단언 함수·어댑터·실패 출력 읽기](59-kotlin-test-and-junit/) | 도구 | 테스트의 실패 메시지에서 코드가 낸 값과 고칠 줄을 찾고, 실패하지 않고 빠진 테스트(식 본문·최상위 함수·`inner` 없는 `@Nested`)를 찾아낼 수 있다 | 34, 51 | [`../../../cs/testing/`](../../../cs/testing/) | A |
 
-**58주제** (문법 39 · 표준 API 17 · 관용구 2 / 우선 A 40 · B 15 · C 3)
+**59주제** (문법 39 · 표준 API 17 · 관용구 2 · 도구 1 / 우선 A 41 · B 15 · C 3)
 
-- **분류** — `문법` / `표준 API` / `관용구` 중 하나
+- **분류** — `문법` / `표준 API` / `관용구` / `도구`(stdlib 밖의 테스트 라이브러리 — 59) 중 하나
 - **무엇을 인출하게 되나** — 한 줄. 「~를 안다」가 아니라 **「~를 설명·예측·판단할 수 있다」**
 - **선행** — 먼저 봐야 하는 주제 번호(없으면 `—`). 모든 선행은 자기보다 작은 번호라 순환이 없다
 - **기존 주제** — `cs/**` 나 `history/**` 에 이미 있으면 그 경로
@@ -115,6 +116,7 @@ Kotlin 공식 레퍼런스는 **타입 → 클래스·객체 → 함수·람다 
 | 53 구조적 동시성 | [`cs/ops-patterns/19-graceful-shutdown/`](../../../cs/ops-patterns/19-graceful-shutdown/) | 운영 패턴은 거기. 여기는 **`Job` 트리에서 취소·예외가 전파되는 규칙** |
 | 52 코루틴 기초 | [`cs/foundations/process-thread/`](../../../cs/foundations/process-thread/) | 스레드·프로세스 개념은 거기. 여기는 **`suspend` 함수 호출 규칙** |
 | 45 `windowed`/`chunked` · 48 `Regex` | [`cs/algorithm/09-sliding-window/`](../../../cs/algorithm/09-sliding-window/) · [`25-string-matching/`](../../../cs/algorithm/25-string-matching/) | 알고리즘은 거기. 여기는 **stdlib 가 그 패턴을 이미 함수로 갖고 있다는 것과 그 경계 동작** |
+| 59 kotlin-test | [`cs/testing/`](../../../cs/testing/) — **무엇을 어떻게 검사할 것인가**(좋은 단위 테스트·픽스처·테스트 스멜) · [`playground/java/java-testing/04`](../../../playground/java/java-testing/04-junit5-nested/) — `@Nested` | 테스트 설계는 거기. 여기는 **kotlin-test 의 단언과 JUnit 어댑터, 런처가 찍은 실패 출력을 읽는 법** |
 
 > Kotlin 은 `history/` 에 언어 역사 갈래가 **없다**(Java·JS·Python·Rust·Spring 만 있다). 그래서 Java 목록과 달리 "버전 도입 역사는 저기" 하고 넘길 곳이 없어, **버전 표기를 주제 이름과 아래 버전표에 직접 단다.**
 

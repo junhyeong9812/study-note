@@ -1,0 +1,63 @@
+# 로드맵의 새 주제 — languages/kotlin 기록
+
+새 주제를 쓸 때마다 절을 하나씩 덧붙인다. 기존 글은 고치지 않고, 넣을 링크는 여기에만 적는다.
+
+## 59-kotlin-test-and-junit — kotlin-test 와 JUnit (2026-12-31)
+
+### 범위
+
+- 테스트를 쓰고 실패 출력을 읽는 법: kotlin-test 와 JUnit 의 일 나눔(어댑터의 typealias · 클래스패스의 세 조각) · 콘솔 런처의 출력과 스택에서 내 줄 찾기 · `Asserter` 가 정하는 메시지와 예외 클래스 · `assertEquals` 의 타입 검사(`@OnlyInputTypes`)와 같음의 종류(`data class` · 배열과 `assertContentEquals` · 실수의 오차) · `assertFailsWith` 가 돌려주는 것과 놓치는 통과 · 단언 뒤의 스마트 캐스트(`assertNotNull` · `assertIs` · `assertTrue` 의 계약) · 테스트마다 새 객체와 `@BeforeTest` · `lateinit` · 돌지 않는 테스트(값을 돌려주는 함수 · 최상위 함수 · `inner` 없는 `@Nested` · 클래스 이름) · 실습의 테스트 파일이 쓰는 꼴(`@Nested inner class` · 백틱 이름 · 매개변수 테스트).
+- 도구의 문법과 출력까지만 맡았다. 무엇을 검사할 것인가 · 테스트 대역 · 픽스처 전략은 `cs/testing` 을 가리켰다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합) · `metadata.md`. 영역 목록(`languages/kotlin/syntax/README.md`)에 59번 줄 · 주제 수 · 분류 설명 · 겹침 표 한 줄을 더했다.
+
+### 꼴에서 정한 것
+
+- 정리 글의 절 골격은 Kotlin 갈래의 기존 주제(51 · 58번)를 따랐다(한눈에 · 답하려는 질문 · 동작 방식 `(N)` · 문법 · 어디서 틀리나 · 구현 세부사항 대 언어 보장 · 언제 쓰고 언제 안 쓰나 · 핵심 문장 · 관련 자료 · 용어 풀이 · 더 들어가면 · 실행 환경). 분량을 이 작업의 기준(300 ~ 450줄)에 맞추느라 기존 주제가 앞에 두는 「세 층」 · 「이 판」 절은 「구현 세부사항 대 언어 보장」과 「실행 환경」에 합쳤고, 소스는 import 와 검사 대상을 줄여 보인 곳이 있다(그렇게 적었다).
+- 질문 글은 질문이 쓰는 소스를 질문마다 그 몸 안에 넣었다. 문항 수는 10(기존 Kotlin 주제는 11 안팎)으로 두어 단계 학습의 절 아홉과 통합 하나에 하나씩 맞췄다. 테스트 이름이 답을 말하지 않도록 질문 글의 소스는 정리 글의 것과 이름을 다르게 둔 곳이 있다(5번 · 8번).
+- 분류 칸에 `도구`를 새로 썼다. 기존 분류(`문법` · `표준 API` · `관용구`) 어디에도 stdlib 밖의 테스트 라이브러리가 들지 않아서다. 목록의 26번 뒤 줄들은 링크가 없는 꼴이지만 새 줄은 01 ~ 25번처럼 폴더 링크를 달았다.
+- 이 갈래의 기존 글은 별표(★)로 무게를 나타낸다. 새 글은 정리 글에서는 쓰지 않고 질문 글과 정답 글에서만 핵심 문항 · 핵심 까닭에 하나씩 썼다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `languages/` · `cs/` · `playground/` 에서 `kotlin.test` · `kotlin-test` · `assertFailsWith` · `assertEquals` · `junit` 을 찾았다. kotlin-test 의 문법과 출력 읽기를 맡은 글은 없었다(`languages/kotlin/syntax/34` 가 `kotlin.test.fail` 을 `Nothing` 의 예로 한 번 쓴다).
+- Java 갈래의 61번 주제(JUnit Jupiter 테스트와 단언 — 이 브랜치에는 아직 없고 다른 브랜치에 있다)가 콘솔 런처의 네 상태와 요약 · `assertThrows` · `assertAll` · 매개변수 테스트의 공급원 · 런처의 클래스 이름 무늬를 깊게 다룬다. 이 글은 그 가운데 Kotlin 에서 달라지는 것(어댑터 · 타입 검사 · 계약 · 식 본문과 최상위 함수 · `inner`)에 무게를 두고, 공통인 것은 짧게 쓰고 경로를 글자로 가리켰다(폴더가 이 브랜치에 없어 링크로 만들지 않았다).
+- `cs/testing/11-test-data-and-fixtures`(픽스처) · `cs/testing/12-test-smells-and-xunit-patterns`(단언 스타일) · `playground/java/java-testing/04-junit5-nested`(`@Nested` 의 준비가 쌓이는 차례)는 다시 쓰지 않고 가리켰다.
+- `languages/kotlin/syntax/04`(스마트 캐스트의 조건) · `16`(`lateinit`) · `22`(`data class` 의 `equals`) · `27`(`inner`) · `51`(계약 · `require` 와 `check`)이 정의한 것은 다시 설명하지 않고 가리켰다.
+
+### 연 출처
+
+모두 원문을 받아 읽었다(요약 도구를 쓰지 않았다).
+
+- kotlin-test 의 소스 — kotlinc 2.4.20 배포본의 `kotlin-test-sources.jar` · `kotlin-test-junit5-sources.jar` 를 풀어 읽었다: `Annotations.kt`(네 typealias · `Test` 의 KDoc) · `JUnitSupport.kt`(`JUnit5Contributor` · `JUnit5Asserter`) · `AsserterLookup.kt`(`ServiceLoader` · `DefaultAsserter`) · `Assertions.kt`(시그니처 · 계약 · `@OnlyInputTypes` · `lazyMessage` 오버로드의 `@SinceKotlin("2.4")` · `assertFailsWith` · `Asserter` 의 기본 구현과 메시지) · `AssertionsImpl.kt`(`checkResultIsFailure` 의 `isInstance` 와 메시지) · `Utils.kt`(`messagePrefix` · 실수 비교) · `AssertContentEqualsImpl.kt`. 같은 파일이 저장소의 태그 `v2.4.20` 아래에 있는 것을 목록으로 확인했다. <https://github.com/JetBrains/kotlin/tree/v2.4.20/libraries/kotlin.test>
+- kotlin-test 의 모듈 문서(`Module.md`, 태그 `v2.4.20`) — 「independently of the test framework being used」와 모듈의 목록.
+- Kotlin 문서 — Gradle 설정의 「Set dependencies on test libraries」(기본은 JUnit 4 용 · `useJUnitPlatform()`) · 「Test Java code using Kotlin and JUnit」 · 코딩 규약의 「Names for test methods」. <https://kotlinlang.org/docs/gradle-configure-project.html> · <https://kotlinlang.org/docs/coding-conventions.html>
+- JUnit User Guide 6.1.3 — Test Classes and Methods(값을 돌려주지 않는다 · `private` 금지 · Kotlin 의 `suspend` 와 `runTest`) · Nested Tests(「Only non-static nested classes …」) · Test Instance Lifecycle(per-method · Kotlin 에서의 per-class) · Test Execution Order(「deterministic but intentionally nonobvious」) · Console Launcher(클래스 이름의 기본 무늬 · 종료 코드 · `--fail-if-no-tests`) · Stack Trace Pruning · Discovery Issues · Assertions(Kotlin Assertion Support). <https://docs.junit.org/6.1.3/overview.html> 아래의 쪽들.
+- 판의 확인 — Maven Central 의 `junit-platform-console-standalone` · `kotlin-test-junit5` 메타데이터(JUnit 정식 판 6.1.3 · 6.2.0-M1, Kotlin 2.5.0 · 2.5.20-Beta1)와 저장소의 릴리스 목록(v2.4.20 2026-09-07 · v2.5.0 2026-12-02).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: kotlinc 2.4.20 · Temurin JDK 21.0.5 · `junit-platform-console-standalone-6.1.3.jar` · 리눅스 x86-64. `kotlinc` 로 컴파일하고 콘솔 런처의 `execute --disable-ansi-colors --disable-banner --details-theme=ascii --scan-classpath` 로 돌렸다.
+- 돌린 것: 클래스패스 셋으로의 컴파일과 `javap`(`q1`) · 상태 셋과 스택(`e1` · `s2`) · 두 `Asserter` 의 메시지(`e2` · `q3`) · 메시지의 평가 횟수와 `lazyMessage` 의 옵트인 오류(`e9`) · 타입 검사의 컴파일 오류(`e3c` · `s4`) · 같음의 종류 열 가지(`e3` · `q4`) · `assertFailsWith` 여덟 가지(`e4` · `s5` · `q5`) · 스마트 캐스트(`e5` · `s6`) · 생명 주기와 `lateinit`(`e6` · `s7` · `q7`) · 돌지 않는 테스트 아홉 가지와 `--select-class` · `--fail-if-no-tests`(`e7` · `s8` · `s8b` · `q8`) · `@Nested` 와 매개변수 테스트(`e8` · `s9`) · 통합 문항과 고친 파일(`q10` · `v10`) · 단계 학습의 바꾼 질문(`v1` · `v2` · `v5` · `v8` · `v9` · `w1` · `w4` · `w4b` · `w5` · `w10`).
+- 질문 글의 소스 블록 열여섯 개는 돌린 파일과 글자까지 같은 것을 기계로 대조했다.
+- 출력에서 뺀 것: 엔진 셋의 줄 · `MethodSource […]` 줄 · 경고의 시각 줄과 `Source:` 줄 · 실패 목록의 일부 · 컨테이너의 수와 요약의 일부 줄 · 걸린 시간 · 컴파일 오류의 소스 인용 줄.
+- 돌리지 않은 것: Gradle · Maven 에서의 실행 · Kotlin 2.5.0 · JUnit 5.x · JUnit 4 와 TestNG 어댑터 · `@BeforeAll` 과 per-class 생명 주기 · `assertAll` 등 JUnit 의 Kotlin 용 단언 · `suspend` 테스트와 `runTest` · 멀티플랫폼(JS · Native).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/kotlin/syntax/34-exceptions-nothing-and-try-expression/2-summary.md` 의 「관련 자료」 — "예외가 나와야 하는 경우를 테스트로 쓰는 법(`assertFailsWith`): `../59-kotlin-test-and-junit/`".
+- `languages/kotlin/syntax/51-preconditions-require-check-error-todo/2-summary.md` 의 「관련 자료」 — "`require` · `check` 를 테스트로 확인하는 법과 단언의 계약: `../59-kotlin-test-and-junit/`".
+- `languages/kotlin/syntax/27-nested-and-inner-classes/2-summary.md` 의 「관련 자료」 — "`inner` 가 없으면 JUnit 의 `@Nested` 묶음이 돌지 않는 예: `../59-kotlin-test-and-junit/`".
+- `cs/testing/12-test-smells-and-xunit-patterns/2-summary.md` 의 「관련 주제·근거」 — "kotlin-test 의 단언 문법과 실패 메시지 읽기: `languages/kotlin/syntax/59-kotlin-test-and-junit`".
+- `cs/README.md` 8절의 「Java · Kotlin의 기본」 줄 — "kotlin-test 로 쓴 테스트를 읽는 법: `languages/kotlin/syntax/59-kotlin-test-and-junit`".
+- Java 갈래의 61번 주제가 병합되면 — 이 글의 (2) · (9) · 「실행 환경」에서 경로를 글자로 적은 세 곳을 링크로 바꾸고, 목록의 「Java 와 짝으로 볼 때」 표에 "59 kotlin-test | 61 JUnit Jupiter" 줄을 더한다.
+
+### 확인하지 못한 것
+
+- 사이트의 실습 러너가 쓰는 Kotlin · JUnit 의 판과 런처의 옵션. 글에는 `cs/README.md` 8절이 적은 것(쓸 수 있는 라이브러리 · 클래스 이름으로 줍는다)만 옮겼다. 러너의 판이 다르면 메시지의 글자와 경고 문구가 다를 수 있다.
+- Kotlin 2.5.0 의 kotlin-test 가 2.4.20 과 같은지. 소스도 실행도 2.4.20 만 봤다.
+- 값을 돌려주는 `@Test` 와 `inner` 없는 `@Nested` 가 「경고와 함께 빠진다」는 JUnit 6.1.3 의 실행 결과다(규칙 자체는 User Guide 에 있다). JUnit 5.x 에서 경고가 같은 꼴인지는 보지 않았다.
+- `object` 안의 테스트가 돈 것 · 스택에 `kotlin.test` 의 프레임이 남는 것 · 테스트가 도는 차례는 이 판의 실행 결과다. 글에 관찰로 적었다.
+- `assertEquals(1L, 1)` 이 컴파일되는 까닭을 「리터럴이 `Long` 으로 읽힐 수 있어서」라고 적은 것은 실행 결과(컴파일되고 통과한다)에 붙인 설명이다. 언어 명세의 해당 문장과 대조하지 않았다.
+- `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 절 이름 아홉이 정리 글의 제목과 같은 것 · 상대 링크의 실재 · 울타리의 짝 · 정답 글로 가는 링크가 없는 것은 따로 대조했다. `check_notes.py` 를 이 폴더에 직접 걸면 `cs/` 전용 규칙(7절 골격 · 제목의 경로)에서만 걸린다 — 같은 꼴의 기존 주제(`languages/shell/syntax/03`)와 같다. `check_question_form.py` 는 이 폴더에서 PASS 다.
