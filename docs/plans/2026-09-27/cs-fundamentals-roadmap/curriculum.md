@@ -1175,6 +1175,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 49-multi-tenancy | 테넌트 격리 모델(사일로·풀·브리지)·noisy neighbor | 45 | 테넌트 ID 필터 누락 → 교차 테넌트 노출; 대형 테넌트가 공유 자원 독점 | 테넌트 키 파티셔닝 | 기존 노트 원고 · AWS SaaS Lens [?] | 권장 | `systems/multi-tenancy` (연결: `database/43-row-level-security`) |
 | 46-quality-attributes-and-tradeoffs | 품질 속성(가용성·성능·확장성·유지보수성·동시성·UX)과 트레이드오프 | 37 | 속성 간 충돌을 명시 안 함 → 한 속성 최적화가 다른 속성 붕괴 | 유틸리티 트리(ATAM) | ISO/IEC 25010:2023 · Bass 외 『Software Architecture in Practice』 [?] | 필수 | `engineering/engineering-axes` (README + 7축 병합) |
 | 47-architecture-decision-records | ADR — 결정·맥락·결과 기록 | 46 | 결정 근거 소실 → 같은 논쟁 반복, 반대 결정으로 회귀 | — | Nygard 2011 "Documenting Architecture Decisions" | 권장 | 신규 |
+| 57-architecture-views-and-diagrams | 아키텍처 뷰와 그림(읽는 자리: 47 뒤, 48 앞). 누구에게 어느 수준을 보이나 — 이해관계자·관심사·뷰포인트·뷰(ISO/IEC/IEEE 42010), 4+1 뷰, C4의 추상화 넷(소프트웨어 시스템·컨테이너·컴포넌트·코드)과 그림 넷의 범위·독자·권장 여부, 구조 그림과 동작 그림(동적·시퀀스)·배포 그림, 표기 규칙, 그림 그리기와 모델 쓰기(모델 하나에서 뷰 여러 장) | 37, 47 | 수준이 섞인 한 장이라 상자가 서버인지 클래스인지 모름; C4 컨테이너를 Docker 컨테이너로 읽어 인스턴스 수를 컨테이너 그림에 넣음; 구조 그림만 있어 장애 때 호출 순서를 코드에서 다시 찾음; 그림이 코드와 달라 그림대로 좇다 헛짚음; 그림마다 같은 요소의 이름이 다름; 라벨 없는 양쪽 화살표 | 포함 트리, 방향 그래프와 부분 그래프(뷰), 간선 끌어올리기(암시된 관계), 집합의 차(그림·코드 대조) | c4model.com(Abstractions·Diagrams·Notation·FAQ) · Kruchten "4+1 View Model"(IEEE Software 1995) · ISO/IEC/IEEE 42010 공개 해설(iso-architecture.org) · UML 2.5.1 부록 A · arc42 문서 3·5·6·7절 · Structurizr DSL 문서 | 권장 | 신규 |
 | 48-configuration-and-12factor | 설정·환경 분리·12-factor | 38 | 환경별 설정 드리프트 → 스테이징 통과·운영 장애; 시크릿 이미지 포함 | — | 12factor.net | 권장 | 신규 |
 
 ### 12.5b 경계와 표현 (2026-09-28 추가)

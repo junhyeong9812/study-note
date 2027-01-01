@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §12에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 56 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 57 · 검수 완료 0
 
 > 복잡도 → 모듈 → 코드 수준 → OOP → 패턴 → 아키텍처 → 품질 속성. 소프트웨어 설계에서 "깨지면"은 크래시가 아니라 **변경 비용 폭증·조용한 결합**으로 보인다 — ⚠ 칸은 스멜과 변경 시 증상으로 적는다. 2026-09-28 병합으로 **설계를 코드로 옮기는 층**(12.2b)·**패턴 확장과 프레임워크 합성**(12.4b·12.4c)·**경계와 표현**(12.5b)·**유지보수성 판단**(12.1b·12.2a·12.5c — "언제·얼마나·어떤 순서로 바꾸나")을 더했다.
 > 뼈대: Ousterhout 『A Philosophy of Software Design』 2판(이하 APOSD), Fowler 『Refactoring』 2판, Martin 『Clean Architecture』, GoF, Parnas 1972, ISO/IEC 25010:2023, SWEBOK v4 Design·Architecture KA.
@@ -97,6 +97,7 @@
 | 47 | `architecture-decision-records` | ADR — 결정·맥락·결과 기록 | 권장 | 초안(Claude) | [47-architecture-decision-records](47-architecture-decision-records/) |
 | 48 | `configuration-and-12factor` | 설정·환경 분리·12-factor | 권장 | 초안(Claude) | [48-configuration-and-12factor](48-configuration-and-12factor/) |
 | 49 | `multi-tenancy` | 테넌트 격리 모델(사일로·풀·브리지)·noisy neighbor | 권장 | 초안(Claude) | [49-multi-tenancy](49-multi-tenancy/) · [../systems/multi-tenancy](../systems/multi-tenancy/) |
+| 57 | `architecture-views-and-diagrams` | 아키텍처 뷰와 그림(읽는 자리: 47 뒤, 48 앞). 누구에게 어느 수준을 보이나 — 이해관계자·관심사·뷰포인트·뷰(ISO/IEC/IEEE 42010), 4+1 뷰, C4의 추상화 넷(소프트웨어 시스템·컨테이너·컴포넌트·코드)과 그림 넷의 범위·독자·권장 여부, 구조 그림과 동작 그림(동적·시퀀스)·배포 그림, 표기 규칙, 그림 그리기와 모델 쓰기(모델 하나에서 뷰 여러 장) | 권장 | 초안(Claude) | [57-architecture-views-and-diagrams](57-architecture-views-and-diagrams/) |
 
 ## 12.5b 경계와 표현 (2026-09-28 추가)
 
