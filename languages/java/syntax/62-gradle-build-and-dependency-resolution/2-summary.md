@@ -1,6 +1,6 @@
 # java/syntax/62 — Gradle 빌드와 의존성 해소: 작업 그래프·`UP-TO-DATE`·의존성 구성·버전의 충돌 — 정리 (힌트)
 
-이 주제는 [61번](../61-junit-jupiter-tests-and-assertions/)이 「Gradle · Maven 에서 돌리기는 다루지 않았다」고 남긴 자리를 메운다. 앞의 주제들은 `javac` 와 `java` 를 손으로 불렀고 61번은 테스트를 콘솔 런처로 돌렸다. 실제 Java 프로젝트는 그 일을 빌드 도구에 맡기는데, 이 목록에는 `build.gradle.kts` 를 읽고 「왜 이 작업은 돌지 않았나」 · 「왜 이 버전의 jar 가 올라왔나」에 답하는 주제가 없었다. 빌드가 의존 그래프라는 **원리**는 [`cs/engineering-practice/07`](../../../../cs/engineering-practice/07-build-systems-and-reproducibility/)이, 버전을 고르는 규칙이 생태계마다 다르다는 **비교**는 [`cs/language/19`](../../../../cs/language/19-modules-and-dependency-resolution/)가 정본이다. 여기는 그 둘이 **Gradle 이라는 도구에서 어떤 출력으로 보이는가**까지다. 이 글을 읽고 나면 프레임워크를 쓰는 프로젝트의 빌드 파일에서 작업과 의존성의 줄을 가려 읽을 수 있다.
+이 주제는 [61번](../61-junit-jupiter-tests-and-assertions/)이 「Gradle · Maven 에서 돌리기」로 적어 두고 다루지 않은 자리를 메운다. 앞의 주제들은 `javac` 와 `java` 를 손으로 불렀고 61번은 테스트를 콘솔 런처로 돌렸다. 실제 Java 프로젝트는 그 일을 빌드 도구에 맡기는데, 이 목록에는 `build.gradle.kts` 를 읽고 「왜 이 작업은 돌지 않았나」 · 「왜 이 버전의 jar 가 올라왔나」에 답하는 주제가 없었다. 빌드가 의존 그래프라는 **원리**는 [`cs/engineering-practice/07`](../../../../cs/engineering-practice/07-build-systems-and-reproducibility/)이, 버전을 고르는 규칙이 생태계마다 다르다는 **비교**는 [`cs/language/19`](../../../../cs/language/19-modules-and-dependency-resolution/)가 정본이다. 여기는 그 둘이 **Gradle 이라는 도구에서 어떤 출력으로 보이는가**까지다. 이 글을 읽고 나면 프레임워크를 쓰는 프로젝트의 빌드 파일에서 작업과 의존성의 줄을 가려 읽을 수 있다.
 
 ## 한눈에 — 쉽게 말하면
 
@@ -40,6 +40,8 @@ settings 를 읽는다    build 파일을 읽어 작업 그래프를 만든다  
 
 **언제 쓰나** — 빌드 파일에 적은 코드가 「언제」 도는지 헷갈릴 때. 아무 작업이나 불러도 찍히는 줄이 있을 때.
 
+`settings.gradle.kts` 에도 `println("settings: 초기화 단계")` 한 줄을 두었다.
+
 ```kotlin
 println("build.gradle.kts 의 맨 위: 구성 단계")
 
@@ -68,7 +70,7 @@ hello 의 doLast: 실행 단계
 
 - **단계는 셋이다.** User Manual 은 빌드가 초기화(Initialization) · 구성(Configuration) · 실행(Execution)을 차례로 거친다고 적는다. 초기화는 `settings.gradle.kts` 를 읽어 어떤 프로젝트가 있는지 정하고, 구성은 빌드 파일을 읽어 작업 그래프를 만들고, 실행은 고른 작업을 돌린다.
 - ★ **그래프가 먼저다.** 문서의 말로 「Gradle builds the task graph before executing any task(s)」다. 빌드 파일을 위에서 아래로 읽는 동안에는 어떤 작업도 돌지 않는다.
-- ★ **`doLast` 안만 실행 단계다.** 빌드 파일의 맨 위와 작업의 구성 블록은 구성 단계에 돈다. `gradle help` 를 불러도 맨 위의 `println` 이 찍혔다 — 맨 위에 파일을 지우거나 네트워크를 부르는 코드를 두면 어떤 작업을 부르든 매번 돈다.
+- ★ **`doFirst` · `doLast` 안이 실행 단계다.** 빌드 파일의 맨 위와 작업의 구성 블록은 구성 단계에 돈다. `gradle help` 를 불러도 맨 위의 `println` 이 찍혔다 — 맨 위에 파일을 지우거나 네트워크를 부르는 코드를 두면 어떤 작업을 부르든 매번 돈다.
 - **`register` 한 작업은 필요할 때만 구성된다.** `unused` 의 구성 블록은 두 실행 어디에도 찍히지 않았다. 문서는 「Gradle only configures requested tasks and their prerequisites」라고 적는다.
 - **작업 그래프는 방향 있는 비순환 그래프(DAG)다.** 순환이 있으면 차례를 정할 수 없다는 까닭은 [`cs/engineering-practice/07`](../../../../cs/engineering-practice/07-build-systems-and-reproducibility/) 1절이 정본이다.
 
@@ -111,7 +113,7 @@ $ gradle build --dry-run          $ gradle build --task-graph
 ```
 
 - **작업은 플러그인이 놓는다.** 위 빌드 파일에는 작업을 만드는 줄이 없다. `java` 플러그인이 `compileJava` · `jar` · `test` 같은 작업과 그 사이의 의존을 더한다. 소스는 `src/main/java`, 테스트는 `src/test/java` 에 두는 것이 이 플러그인의 약속이다.
-- ★ **`build` · `check` · `assemble` · `classes` 는 하는 일이 없는 묶음 작업이다.** 문서는 `classes` 를 「an aggregate task that just depends on other tasks」라고 적고, `build` 는 `check` 와 `assemble` 에, `check` 는 `test` 에, `assemble` 은 `jar` 에 기댄다고 적는다. 그래프의 `DefaultTask` 가 그 표시다.
+- ★ **`build` · `check` · `assemble` · `classes` 는 하는 일이 없는 묶음 작업이다.** 문서는 `classes` 를 「an aggregate task that just depends on other tasks」라고 적고, `build` 는 `check` 와 `assemble` 에, `check` 는 `test` 에, `assemble` 은 `jar` 에 기댄다고 적는다. 그래프에서 이것들의 타입은 `DefaultTask` 다 — 타입을 주지 않고 `register` 한 작업도 같은 타입이라, 타입만 보고 묶음이라고 읽지는 않는다.
 - **부른 작업에 필요한 것만 돈다.** `gradle jar` 는 `compileJava` · `processResources` · `classes` · `jar` 넷만 돌렸고 테스트 쪽은 건드리지 않았다. `gradle test` 는 `jar` 를 돌리지 않았다.
 - ★ **`build` 가 실패해도 jar 는 이미 만들어져 있었다.** `Cart.total()` 을 틀리게 고치고 `gradle build` 를 돌리자 `jar` → `assemble` 이 먼저 돌고 그 뒤에 `test FAILED` 가 났다. `build/libs/` 에는 틀린 코드의 jar 가 남았다(이 버전의 관찰). 「빌드 실패」가 「산출물 없음」은 아니다.
 - **`--dry-run` 은 돌릴 작업의 차례를, `--task-graph` 는 의존을 나무로 찍는다.** 앞쪽의 `SKIPPED` 는 「동작을 끄고 이름만 찍었다」는 뜻이다. `--task-graph` 는 문서가 9.1.0 부터라고 적는다.
@@ -136,7 +138,7 @@ $ gradle pack verify     verify → prepare → pack → cleanup
 $ gradle verify pack     verify → prepare → pack → cleanup
 ```
 
-- ★ **`dependsOn` 만 「무엇이 도는가」를 바꾼다.** `pack` 을 부르면 `prepare` 가 그래프에 들어온다.
+- ★ **`dependsOn` 은 「무엇이 도는가」를 바꾼다.** `pack` 을 부르면 `prepare` 가 그래프에 들어온다.
 - ★ **`mustRunAfter` 는 차례만 정한다.** 문서의 말로 차례 규칙은 「does not influence which tasks will be executed, only the order in which they will be executed」다. `pack` 만 부르면 `verify` 는 돌지 않았고, 둘을 함께 부르면 명령줄에 적은 차례와 상관없이 `verify` 가 먼저였다.
 - **`finalizedBy` 는 뒤에 붙는 작업을 그래프에 넣는다.** 문서는 끝맺음 작업이 「automatically added to the task graph when the finalized task is scheduled to run」이라고 적고, 빌드가 실패하든 성공하든 치워야 하는 자원에 쓴다고 한다.
 - ★ **한 작업의 출력을 다른 작업의 입력으로 주면 의존이 저절로 생긴다.** `Copy` 작업에 `from(upper)` 만 적고 `dependsOn` 은 적지 않았는데 `gradle publishText` 는 `upper` 를 먼저 돌렸다. 문서가 「Inferred task dependencies」라고 부르는 것이다. `compileJava` 의 출력이 `jar` 의 입력인 것도 같은 방식이다.
@@ -157,13 +159,13 @@ return 줄의 끝에 주석           돌았다        UP-TO-DATE   UP-TO-DATE  
 메서드의 몸을 틀리게            돌았다        돌았다        UP-TO-DATE        FAILED
 ```
 
-- ★ **견주는 것은 시각이 아니라 내용의 지문이다.** 문서는 작업을 돌리기 전에 입력의 지문을 뜨고 그것이 「the paths of input files and a hash of the contents of each file」을 담는다고 적는다. 새 지문이 지난번과 같으면 작업을 건너뛴다. `touch` 로 수정 시각만 바꾼 파일은 다시 컴파일되지 않았다 — 시각을 견주는 `make` 와 다른 점이다([`cs/engineering-practice/07`](../../../../cs/engineering-practice/07-build-systems-and-reproducibility/) 2절).
+- ★ **견주는 것은 시각이 아니라 내용의 지문이다.** 문서는 작업을 돌리기 전에 입력의 지문을 뜨고 그것이 「the paths of input files and a hash of the contents of each file」을 담는다고 적는다. 새 지문이 지난번과 같으면 작업을 건너뛴다. `touch` 로 수정 시각만 바꾼 파일은 다시 컴파일되지 않았다 — 시각을 견주는 `make` 와 다른 점이다([`cs/engineering-practice/07`](../../../../cs/engineering-practice/07-build-systems-and-reproducibility/) 2절). 다만 수정 시각과 크기가 **둘 다** 그대로면 Gradle 은 내용을 다시 읽지 않고 지난번 지문을 쓴다고 문서가 적는다 — 내용을 같은 크기로 고치고 시각을 되돌려 놓자 `UP-TO-DATE` 였다.
 - ★ **앞 작업이 돌아도 출력이 같으면 뒤 작업은 멈춘다.** 같은 줄의 끝에 주석을 붙이자 `compileJava` 는 돌았지만 만들어진 `.class` 가 전과 같아 `jar` 와 `test` 는 `UP-TO-DATE` 였다. 줄을 하나 더하는 주석은 `.class` 를 바꿔(줄 번호가 밀린다) `jar` 와 `test` 가 다시 돌았다.
-- **테스트 소스의 컴파일은 공개된 모양이 바뀔 때만 다시 돈다.** 몸을 고쳐도 `compileTestJava` 는 `UP-TO-DATE` 였다. 문서의 「Compilation avoidance」 — 기대는 쪽이 ABI 에 맞게만 바뀌면(메서드의 몸 · 주석 · `private` 멤버) 다시 컴파일하지 않는다.
+- **본 코드를 고쳤을 때 테스트 소스의 컴파일은 바깥에서 보이는 모양(ABI)이 바뀌어야 다시 돈다.** 몸을 고쳐도 `compileTestJava` 는 `UP-TO-DATE` 였다. `private` 메서드를 더해도 같았고, 접근 제어자 없는(패키지 안에 보이는) 메서드를 더하자 다시 돌았다. 문서의 「Compilation avoidance」 — 기대는 쪽이 ABI 에 맞게만 바뀌면(메서드의 몸 · 주석 · `private` 멤버) 다시 컴파일하지 않는다.
 - **꼬리표는 다섯이다.** 없음(돌았다) · `UP-TO-DATE`(입력과 출력이 그대로) · `FROM-CACHE`(빌드 캐시에서 출력을 꺼냄) · `SKIPPED`(동작을 돌리지 않음 — `onlyIf` 가 거짓일 때 등) · `NO-SOURCE`(입력 파일이 없음 — `src/main/resources` 가 없는 `processResources`). `-x test` 로 뺀 `test` 는 이 버전에서 줄이 아예 찍히지 않았다.
 - **묶음 작업의 꼬리표는 기대는 작업을 따른다.** 문서는 동작 없는 작업이 기대는 작업이 모두 `UP-TO-DATE` 면 자기도 `UP-TO-DATE` 가 된다고 적는다. 마지막 줄 `4 actionable tasks: 3 executed, 1 up-to-date` 의 4 는 이 프로젝트에서 `compileJava` · `jar` · `compileTestJava` · `test` 였다 — 묶음 작업과 `NO-SOURCE` 는 들어가지 않았다(이 버전의 관찰).
 - ★ **입력과 출력을 적지 않은 작업은 매번 돈다.** `doLast` 에서 파일을 읽고 쓰기만 한 작업은 두 번째에도 돌았다. `inputs.file(…)` 과 `outputs.file(…)` 을 적자 두 번째는 `UP-TO-DATE`, 입력을 바꾸면 다시 돌았다. 출력 파일을 손으로 고쳐도 다시 돌아 출력을 되돌렸다.
-- 출력의 지문을 다른 빌드와 나누는 빌드 캐시(`FROM-CACHE`)는 켜지 않았다. 캐시 키의 원리는 [`cs/engineering-practice/07`](../../../../cs/engineering-practice/07-build-systems-and-reproducibility/)이 다룬다.
+- 작업의 출력을 저장해 두고 다른 빌드에서 꺼내 쓰는 빌드 캐시(`FROM-CACHE`)는 켜지 않았다. 캐시 키의 원리는 [`cs/engineering-practice/07`](../../../../cs/engineering-practice/07-build-systems-and-reproducibility/)이 다룬다.
 
 ### (5) `test` 작업 — 찾는 법 · 찍는 것 · 돌지 않은 테스트
 
@@ -175,7 +177,7 @@ useJUnitPlatform() 이 있다                   > Task :test                    
 useJUnitPlatform() 을 지웠다                  > Task :test FAILED — … did not discover any tests to execute
 클래스 이름을 CartCheck 로 바꿨다              > Task :test   (결과 XML: tests="1")   BUILD SUCCESSFUL
 @Test 를 지웠다                               > Task :test FAILED — … did not discover any tests to execute
-gradle test --tests 'NoSuch*'                > Task :test FAILED — No tests found for given includes: [NoSuch*]
+gradle test --tests 'NoSuch*'                > Task :test FAILED — No tests found for given includes: [NoSuch*]…
 바꾼 것 없이 gradle test 를 한 번 더            > Task :test UP-TO-DATE            BUILD SUCCESSFUL
 ```
 
@@ -209,7 +211,7 @@ CartTest > sumsPrices() FAILED
 - ★ **선언하는 통과 해소되는 통이 따로 있다.** `implementation` 같은 통에는 의존성을 적기만 한다. 실제로 버전을 고르고 jar 를 모으는 것은 `compileClasspath` · `runtimeClasspath` 같은 통이다 — 문서의 표는 `compileClasspath` 가 `compileOnly` 와 `implementation` 을, `runtimeClasspath` 가 `runtimeOnly` 와 `implementation` 을 잇는다고 적는다.
 - ★ **통마다 따로 해소한다.** `lib-a`(→ `money:1.0`)를 `implementation` 에, `lib-b`(→ `money:2.0`)를 `runtimeOnly` 에 적자 `compileClasspath` 의 `money` 는 1.0, `runtimeClasspath` 의 `money` 는 `1.0 -> 2.0` 이었다. 컴파일할 때 본 버전과 실행할 때 올라오는 버전이 다를 수 있다. `compileOnly` 로 적은 클래스를 실행에서 쓰면 `NoClassDefFoundError`, `runtimeOnly` 로 적은 클래스를 소스에서 쓰면 `package … does not exist` 였다.
 - **작업은 해소되는 통을 쓴다.** `compileJava` 는 `compileClasspath`, `test` 는 `testRuntimeClasspath` 를 쓴다. 그래서 `gradle dependencies --configuration runtimeClasspath` 처럼 통의 이름을 줘서 나무를 본다.
-- **`testImplementation` 은 `implementation` 을 잇는다.** 본 코드의 의존성은 테스트에도 보이고, 테스트의 의존성(JUnit)은 본 코드의 jar 쪽에 들어가지 않는다.
+- **`testImplementation` 은 `implementation` 을 잇는다.** 본 코드의 의존성은 테스트에도 보이고, 테스트의 의존성(JUnit)은 본 코드의 클래스패스에 올라가지 않는다.
 - **의존성은 `묶음:이름:버전` 으로 적고 `repositories { }` 에 적은 곳에서 찾는다.** `mavenCentral()` 이 Maven Central 이고, `maven { url = uri("…") }` 로 다른 저장소나 폴더를 적는다((8)의 실험이 폴더를 썼다).
 
 ### (7) `api` 와 `implementation` — 내 의존성이 나를 쓰는 쪽의 컴파일에 보이는가
@@ -231,7 +233,7 @@ error: package money does not exist               total = 3000 · direct = 500
 ```
 
 - ★ **`implementation` 으로 적은 의존성은 나를 쓰는 쪽의 컴파일에 보이지 않는다.** 실행 클래스패스에는 올라간다 — 없으면 `lib` 이 돌 수 없다. 문서는 이런 의존성이 「not be exposed to consumers」라고 적는다.
-- **`api` 는 `java-library` 플러그인이 더하는 통이다.** `api` 로 적은 것은 쓰는 쪽의 컴파일 클래스패스에도 올라간다. 문서는 상위 클래스와 인터페이스 · 공개 메서드의 매개변수 · 공개 필드에 나오는 타입의 라이브러리를 여기에 적으라고 한다([10번](../10-access-modifiers/)의 공개 범위).
+- **`api` 는 `java-library` 플러그인이 더하는 통이다.** `api` 로 적은 것은 쓰는 쪽의 컴파일 클래스패스에도 올라간다. 문서는 상위 클래스와 인터페이스 · 공개 메서드의 매개변수 · 공개 필드에 나오는 타입의 라이브러리를 여기에 적으라고 하고, 목록이 이것뿐은 아니라고 덧붙인다([10번](../10-access-modifiers/)의 공개 범위). 공개 메서드의 반환 타입도 그렇다 — 쓰는 쪽이 그 타입의 이름을 적지 않고 메서드만 이어 불러도 컴파일러가 그 클래스 파일을 찾는다.
 - ★ **기본은 `implementation` 이다.** 문서의 첫 규칙이 「Prefer the `implementation` configuration over `api` when possible」이다. 쓰는 쪽이 우연히 내 의존성에 기대는 일을 컴파일러가 막아 주고, 내가 그 의존성을 바꿔도 쓰는 쪽을 다시 컴파일하지 않아도 된다.
 - **프로젝트 사이에도 작업 그래프가 이어진다.** `gradle :app:run --dry-run` 은 `:lib:compileJava` 를 `:app:compileJava` 앞에 놓았다. `lib` 의 메서드 몸만 바꾸자 `:app:compileJava` 는 `UP-TO-DATE` 였고, 공개 메서드를 하나 더하자 다시 돌았다((4)의 컴파일 피하기).
 - **저장소에서 받은 jar 는 다르게 보일 수 있다.** Maven 으로 올린 라이브러리의 POM 은 대개 모든 의존성을 `compile` 범위에 적어, 그것에 기대면 그 의존성들이 내 컴파일 클래스패스에 함께 올라온다고 문서가 적는다.
@@ -318,7 +320,7 @@ gradle dependencies --update-locks demo:rates     gradle.lockfile 이 1.1 로 �
 
 ### 1. ★ 빌드 파일의 맨 위나 구성 블록에 「할 일」을 적는다
 
-`doLast` 밖의 코드는 구성 단계에 돈다. `gradle help` 에도, 다른 작업을 부를 때도 돈다((1)).
+둘 다 구성 단계에 돈다. 맨 위의 코드는 `gradle help` 에도, 다른 작업을 부를 때도 돌고, 구성 블록의 코드는 그 작업이 필요해지면 `doLast` 보다 먼저 — 작업이 `UP-TO-DATE` 로 건너뛰어질 때도 — 돈다((1)).
 
 ### 2. ★ `UP-TO-DATE` 를 「통과」로 읽는다
 
@@ -368,7 +370,7 @@ gradle dependencies --update-locks demo:rates     gradle.lockfile 이 1.1 로 �
 
 ## 핵심 문장
 
-1. ★ **빌드 파일은 작업 그래프를 만들고, 작업은 그 뒤에 돈다. `doLast` 밖의 코드는 어떤 작업을 부르든 돈다.**
+1. ★ **빌드 파일은 작업 그래프를 만들고, 작업은 그 뒤에 돈다. 빌드 파일 맨 위의 코드는 어떤 작업을 부르든 돈다.**
 2. **`build` · `check` · `assemble` 은 묶음일 뿐이다. 부른 작업이 기대는 것만 그래프에 들어온다.**
 3. **`dependsOn` 은 무엇이 도는지를, `mustRunAfter` 는 차례만 바꾼다. 출력을 입력으로 이으면 의존은 저절로 생긴다.**
 4. ★ **작업은 입력과 출력의 지문이 지난번과 같으면 건너뛴다. `UP-TO-DATE` 는 「다시 돌리지 않았다」다.**
@@ -394,7 +396,7 @@ gradle dependencies --update-locks demo:rates     gradle.lockfile 이 1.1 로 �
 
 > **전이 의존성(transitive dependency)** — 내가 적은 의존성이 다시 기대는 의존성. `lib-a` 가 끌어온 `money` 가 그 예다.
 
-> **제약(dependency constraint)** — 「이 모듈이 그래프에 들어온다면 이 버전 이상」이라는 선언. 모듈을 그래프에 넣지는 않는다.
+> **제약(dependency constraint)** — 모듈의 버전에 거는 조건. 보통 「이 모듈이 그래프에 들어온다면 이 버전 이상」이라는 뜻이다. 모듈을 그래프에 넣지는 않는다.
 
 > **BOM(bill of materials)** — 함께 쓰도록 맞춘 버전의 목록만 담은 POM 파일.
 

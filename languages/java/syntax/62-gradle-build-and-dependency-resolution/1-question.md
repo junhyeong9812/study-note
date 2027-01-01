@@ -271,7 +271,18 @@ demo:money        1.0 · 2.0 · 2.1 이 있다
 ```
 
 ```java
-// (ㄱ) Main 의 main 안에 이 줄을 더한다
+// src/main/java/app/Main.java
+package app;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("price = " + liba.LibA.price());
+    }
+}
+```
+
+```java
+// (ㄱ) main 의 마지막에 이 줄을 더한다
 System.out.println(rates.Rates.version());
 
 // (ㄴ) 또는 이 줄을 더한다

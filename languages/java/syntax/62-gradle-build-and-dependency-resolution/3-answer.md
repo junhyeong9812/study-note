@@ -273,6 +273,6 @@ $ ls build/reports   →  그런 파일이나 디렉터리가 없습니다
 ## 실행 환경
 
 이 파일의 출력은 모두 **Gradle 9.9.4**(Kotlin DSL) · Temurin **JDK 21.0.5** · JUnit 6.1.3 으로 질문 글의 빌드 파일과 소스를 그대로 돌려 받은 것이다(`gradle --console=plain`).
-출력에서는 빈 줄 · 걸린 시간 · `actionable tasks` 줄 · 구성 캐시 안내 줄 · `dependencyInsight` 의 속성 표 · 오류 뒤의 `* Try:` 안내 · 폴더의 절대 경로를 뺐고, 여러 명령의 출력을 옆으로 나란히 놓았다. JUnit 의 나무는 첫 줄만 남겼다.
+출력에서는 빈 줄 · 걸린 시간 · `actionable tasks` 줄 · 10번의 작업 줄 가운데 `processResources` · `classes` · `startScripts` · `distTar` · `distZip` · 구성 캐시 안내 줄 · `dependencyInsight` 의 속성 표 · 오류 뒤의 `* Try:` 안내 · 폴더의 절대 경로를 뺐고, 여러 명령의 출력을 옆으로 나란히 놓았다. JUnit 의 나무는 첫 줄만 남겼다.
 작업이 찍히는 차례 가운데 서로 기대지 않는 작업 사이의 차례(2번의 `assemble` 과 `test`)와 오류 문구의 글자는 **이 버전의 관찰**이다.
 10번에서 `build -x test` 가 만든 jar 가 서버와 같은 `NoSuchMethodError` 를 내는 것은, 그 jar 와 `lib-b` · `money` 1.0 을 `java -cp` 에 올려 돌려 확인했다.
