@@ -158,3 +158,81 @@ CPU 시간의 식(명령어 수 × CPI × 사이클 시간)과 IPC, CPI를 기�
 ### 출처 대조 (2026-12-31)
 
 정리 글의 사실 문장 약 120개를 새로 받은 원문(perf_event_open(2) · perf-stat(1) · perf 위키 두 쪽 · 커널 소스 여섯 파일 · Gregg 2017)과 이 PC에서 다시 돌린 실험 넷으로 대조했다. 정리 글 9곳, 질문 2곳, 정답 1곳, 단계 학습 1곳을 고쳤다. 가장 큰 것은 카운터의 상한이다. CPUID가 알려 주는 범용 6 · 고정 3을 이 PC의 상한으로 적었지만, 커널의 부팅 로그에서는 P 코어가 범용 8 · 고정 4, E 코어가 범용 6 · 고정 3이고 NMI 감시가 하나를 쓴다. 그다음은 `dd` 출력의 `cpu_atom` 줄에 붙은 6.97%다. 하이브리드 CPU에서는 그 종류의 코어에서 돈 시간의 몫이 퍼센트에 들어가므로 다중화만의 표시로 읽을 수 없다. 7번 질문은 그 줄 대신 Gregg의 75.01% 줄을 쓰게 바꿨다. 그 밖에 `ref-cycles`의 sysfs 값이 커널의 표와 맞는다는 말, `perf stat`이 시작과 끝의 값을 뺀다는 말(근거가 없어 `-I`의 설명으로 바꿈), 4번 질문에서 `idx`가 8 KiB 배열을 넘어가게 읽히던 조건을 바로잡았다. 명령어 수(5,000,007 · 6,500,371)와 CPUID · sysfs의 값 · 비율 계산은 그대로 나왔다. 시간은 `seq-small`이 더 빨라 배수가 글의 19–24배보다 큰 28–30배였고, 그 폭을 글에 적었다. 한 걸음 실행은 넷을 함께 돌려 명령어 하나에 약 9.8–10.3 µs였다. 남은 약한 곳: `perf stat`으로 직접 센 값이 없고, 실험 3에서 느려진 까닭이 캐시인지 TLB인지는 가르지 못했다. P&H는 열지 못해 `[?]`로 남아 있다.
+
+## 27-power-frequency-and-thermal — 전력 · 주파수 · 열 (2026-12-31)
+
+### 범위
+
+전력의 식(동적 전력 C · f · V²와 정적 전력), 전압 · 주파수 조절(DVFS)과 P-state, 리눅스 `CPUFreq`의 세 층과 거버너, `intel_pstate`의 능동 모드 · HWP · EPP, 터보 P-state의 세 성질, 유휴 상태(C-state)의 목표 체류 시간과 빠져나오는 지연 · 유휴 거버너 · PM QoS, 쉬다가 오는 일이 느리게 도는 까닭, thermal zone · trip point · 열 스로틀링의 흔적 · RAPL의 제약, 천천히 하기와 빨리 끝내고 쉬기의 에너지 셈, 벤치마크를 재기 전에 읽고 고정할 것. 읽는 자리는 20편 뒤다.
+
+파일: `1-question.md`(질문 10) · `2-summary.md`(459줄) · `3-answer.md` · `4-study.md`(절 8 · 통합 Q9 · Q10 · 새 질문 없음) · `metadata.md`. 영역 목록은 `curriculum.md` 4.4절의 26 뒤에 줄을 더하고 생성기로 `cs/architecture/README.md`를 다시 만들었다.
+
+초안 칸의 날짜는 이 작업의 기준일(2026-12-31)로 적었다. 실험을 돌리고 출처를 연 날은 PC의 시계로 2027-01-02라 글의 실험 라벨과 "열어 확인"에는 그 날짜를 적었다(26편과 같은 처리).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 클록 · 주기 · 셋업 시간, 이 PC의 클록이 800 MHz–5 GHz를 오간다는 관찰 — `cs/architecture/08-sequential-logic-clock`(동작·원리의 클록 절 · 적용 3절)이 몇 줄로 다룬다. 다시 정의하지 않고 "그 관찰의 까닭"에서 시작했다. P-state가 주파수와 전압의 짝이라는 한 줄도 거기 있다.
+- CPU 시간의 세 항, `cycles`와 `ref-cycles`의 차이 — `cs/architecture/26-performance-counters-and-cpi`. 이 편은 셋째 항만 다루고 카운터로 가르는 법은 가리켰다.
+- SMT 형제가 나눠 쓰는 것, P 코어와 E 코어 — `cs/architecture/20-multicore-and-numa`. 실험 2의 24 스레드 줄에서 가리켰다.
+- 워밍업 · 포크 · 통계 처리(JMH) — `cs/reliability/38-microbenchmarking`. 되풀이와 분포로 견주기 — `cs/reliability/19-performance-measurement`. 이 편은 하드웨어 쪽의 흔들림만 다뤘다.
+- 꼬리 지연 — `cs/reliability/34-tail-latency-and-stragglers`. 스케줄러의 사용률(PELT의 내용) — `cs/os/08-cpu-scheduling`. 이름만 적고 가리켰다.
+- `playground/` · `languages/`에는 DVFS · 거버너 · C-state를 다룬 글이 없었다(낱말 검색).
+
+범위 밖이라 쓰지 않은 것: AVX 명령어에 따른 주파수 내림, ARM의 big.LITTLE와 에너지 인지 스케줄링(EAS), AMD의 `amd-pstate`, 데이터센터의 전력 상한 운영, 메모리 · 디스크 · GPU의 전력 관리, 시스템 절전(S-state).
+
+### 연 출처
+
+받은 원문은 작업 자리의 `nt-src/new-075/`에 있다. 커널 문서와 소스는 GitHub raw의 `master`다.
+
+- Linux 커널 `Documentation/admin-guide/pm/cpufreq.rst` — P-state의 뜻과 맞바꿈, 세 층, 정책 속성(`scaling_cur_freq` · `cpuinfo_*`), 일반 거버너(`performance` · `powersave` · `schedutil`의 식 · `ondemand`), "Frequency Boost Support"(하드웨어가 정한다 · 스위치를 두는 까닭 넷).
+- `Documentation/admin-guide/pm/intel_pstate.rst` — 능동 · 수동 모드, HWP와 두 알고리즘, EPP, "Turbo P-states Support" 전체, `no_turbo` · `base_frequency`, 능동 모드의 `scaling_cur_freq`.
+- `Documentation/admin-guide/pm/cpuidle.rst` — 유휴 상태 · 논리 CPU의 계층 · 유휴 루프 · 두 매개변수 · 거버너가 아는 것 · 거버너 넷 · sysfs 속성(`above` · `time`의 한계) · PM QoS.
+- `Documentation/admin-guide/pm/intel_idle.rst` — `MWAIT` 힌트와 C-state라는 이름.
+- `Documentation/driver-api/thermal/sysfs-api.rst` · `Documentation/ABI/testing/sysfs-class-thermal` — thermal zone과 cooling device, trip point의 종류, `temp`의 단위, "Critical Events".
+- `Documentation/driver-api/thermal/cpu-idle-cooling.rst` — 전력의 식, 정적 누설, idle injection.
+- `drivers/thermal/intel/therm_throt.c` — 로그의 글, `_thermal_state`의 주석(`count` · `max_time_ms` · `total_time_ms`), sysfs 속성 이름.
+- `Documentation/power/powercap/powercap.rst` · `drivers/powercap/powercap_sys.c` — RAPL의 구역과 제약, `energy_uj`의 권한.
+- `tools/power/x86/turbostat/turbostat.8` — 칸의 뜻.
+- Le Sueur · Heiser, HotPower 2010(USENIX PDF, `pdftotext`) — 식 (1), 표 1, 4 · 5 · 6절.
+- LLVM "Benchmarking tips"(llvm.org) · Google Benchmark `docs/reducing_variance.md`(GitHub raw).
+
+받아 두었지만 글에 쓰지 않은 것: `Documentation/scheduler/schedutil.rst` · `intel_epb.rst` · `intel-speed-select.rst` · `cpu-cooling-api.rst` · `x86_pkg_temperature_thermal.rst` · `Documentation/ABI/testing/sysfs-devices-system-cpu`(`thermal_throttle` 횟수 칸의 설명을 찾지 못해 소스의 주석을 썼다). ACPI 명세 6.5의 8 · 11장은 403으로 열지 못했다. P-state · C-state · trip point의 뜻은 커널 문서로 대신했다.
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: i7-13700HX 노트북 · Linux 7.0.0-44 · gcc 13.3 · Node 18.19.1, 전원 연결, load average 3–7(실험 5 직후에는 더 높았다). 코드와 출력은 작업 자리의 `nt-tmp/new-075/`에 있다.
+
+1. sysfs 읽기 — `cpufreq/*`(CPU 0 · 16) · `intel_pstate/*` · `cpuidle/state*` · thermal zone · `thermal_throttle/*` · `powercap/*`.
+2. `cores.c` — 스레드 1 · 2 · 4 · 8 · 16 · 24개를 10초씩, 3회(`cores.out`). 되풀이당 시간이 회마다 거의 같았다(1.833–1.839 ns 등). 셋째 회의 24 스레드 줄만 CPU 4가 3.238 ns로 튀었다.
+3. `idle.sh` — CPU 14, 3회(`idle.out`). 부팅 뒤 쌓인 `usage` · `above`.
+4. `ramp.c` — 요약 10회(`ramp10.out`) · 단위마다 찍은 3회(`ramp.out`). `burst.c` — 3회(`burst.out`).
+5. `cores.c` — 24 스레드 100초, 1회(`sustained.out`).
+6. `dvfs_energy.js` — 결정적 계산(`dvfs_energy.out`).
+
+돌리지 못한 것: 거버너 · EPP · `no_turbo` · 유휴 지연 상한(`/dev/cpu_dma_latency`)을 바꿔 가며 견주기(모두 root), 패키지 전력 · 에너지(`energy_uj` · `turbostat` — root), 하드웨어의 유휴 체류 카운터, 열 스로틀링을 일부러 일으키기. 글의 실험 목록에 밝혔다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋다.
+
+| 넣을 파일 | 자리 | 줄 |
+|---|---|---|
+| `cs/architecture/08-sequential-logic-clock/2-summary.md` | "적용" 3절 "클록을 관찰한다"의 끝(주파수 변화를 먼저 의심한다는 줄 아래) · "관련 주제·근거"의 후속 | `[27-power-frequency-and-thermal](../27-power-frequency-and-thermal/2-summary.md) — 주파수를 누가 무엇을 보고 정하나, 터보 · 유휴 상태 · 스로틀링` |
+| `cs/architecture/18-pipelining-and-branch-prediction/2-summary.md` | 실험의 "측정 조건: CPU 주파수 관리자 `powersave` …" 줄 · "관련 주제·근거" | 같은 링크 — `intel_pstate`의 `powersave`가 뜻하는 것 |
+| `cs/architecture/20-multicore-and-numa/2-summary.md` | "적용" 2절 "스레드 수를 정한다" · "관련 주제·근거"의 후속 | 같은 링크 — 코어를 다 쓰면 스레드 하나가 느려지는 또 하나의 까닭(터보) |
+| `cs/architecture/26-performance-counters-and-cpi/2-summary.md` | "적용" 2절의 표 "둘 다 그대로인데 시간이 늘어남" 줄 · "관련 주제·근거"의 연결 | 같은 링크 — 사이클 시간이 움직이는 까닭 |
+| `cs/architecture/22-arch-symptom-index/2-summary.md` | 증상 줄 | 증상 "벤치마크 값이 회마다 다르다" · "한참 돌리면 느려진다" · "한가할 때 요청 하나가 느리다" → 27편 |
+| `cs/reliability/38-microbenchmarking/2-summary.md` · `19-performance-measurement/2-summary.md` | "관련 주제·근거"의 선행 | `[architecture/27-power-frequency-and-thermal](../../architecture/27-power-frequency-and-thermal/2-summary.md) — 하드웨어 쪽의 흔들림(주파수 · 터보 · 열)` |
+| `cs/reliability/34-tail-latency-and-stragglers/2-summary.md` | 변동의 원인 목록 아래 | 같은 링크 — 유휴에서 깨어나는 지연과 낮은 동작점 |
+| `cs/os/08-cpu-scheduling/2-summary.md` | "관련 주제·근거"의 연결 | 같은 링크(경로는 `../../architecture/…`) — 스케줄러의 사용률이 주파수 선택에 쓰인다 |
+
+### 확인하지 못한 것
+
+- 이 PC에서 스레드 하나가 `cpuinfo_max_freq`(4.8 GHz)에 가지 않은 까닭, 24 스레드가 2–2.8 GHz에 머문 까닭. 전력 상한으로 보인다고 해석으로 적었다. MSR과 `energy_uj`를 읽을 권한이 없었다.
+- RAPL의 `long_term` 상한이 두 인터페이스에서 다르게 읽혔다(`intel-rapl:0` 200 W · `intel-rapl-mmio:0` 55 W). 어느 쪽이 걸리는지 모른다.
+- 실험 4에서 느려진 몫이 동작점인지 다른 것(같은 코어의 SMT 형제 · 다른 작업)인지는 가르지 못했다. 쉬는 시간만 바꿨다는 것과 커널 문서의 기제에 기댄 해석이다.
+- 실험 3의 유휴 시간은 커널이 잰 값이다. 하드웨어가 실제로 든 상태는 모른다.
+- `thermal_throttle`의 횟수가 무엇을 한 번으로 세는지(인터럽트마다인지)는 소스의 주석 "running count for thermal or power threshold interrupts"까지만 확인했다.
+- "창이 긴 낮은 상한과 창이 짧은 높은 상한이 함께 있으면 잠깐은 높게, 오래는 낮게"는 powercap 문서의 제약 설명에 기댄 해석이다. Intel 설명서(SDM)는 열지 않았다.
+- 실험 6의 정적 전력 몫은 예시다. 정적 전력이 전압과 무관하다고 둔 모델이다.
+- 다른 CPU · 데스크톱 · 서버에서의 값. 수치는 모두 이 노트북 한 대, 다른 작업이 함께 돌던 때의 것이다.
