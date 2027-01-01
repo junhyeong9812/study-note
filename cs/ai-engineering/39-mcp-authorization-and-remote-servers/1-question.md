@@ -62,7 +62,7 @@ write_file    files:write
 6. (경계) 원격 MCP 서버가 아래 세 응답을 돌려줬다. 응답마다 클라이언트가 다음에 할 일을 적어라. 나에서 다시 인가를 받아 보는 것이 소용없는 까닭은 무엇인가? 다에서 서버가 고쳐야 할 것은 무엇이고, 고치지 않으면 사용자는 무엇을 겪는가? 처음 인가를 받을 때 401의 도전에 `scope`가 없었다면 클라이언트는 어느 범위를 요청하는가?
 
 ```text
-가  HTTP 401
+가  HTTP 401   (토큰 없이 보낸 첫 요청)
     WWW-Authenticate: Bearer resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource",
                              scope="files:read"
 
@@ -81,7 +81,7 @@ write_file    files:write
 ```text
 방식 가  tools/call 한 요청으로 결과를 기다린다.
          클라이언트와 서버 사이의 장비가 30초 동안 응답이 없는 요청을 끊는다.
-         끊기면 클라이언트는 같은 인자로 새 요청을 보낸다(네 번까지).
+         끊기면 클라이언트는 같은 인자로 새 요청을 보낸다(첫 요청까지 합쳐 네 번).
          서버는 새 요청을 받을 때마다 일을 처음부터 시작한다.
 
 방식 나  클라이언트가 Tasks 확장을 알리고 tools/call 을 보낸다.

@@ -2,7 +2,7 @@
 
 ## 해결하는 문제
 
-이 글은 [21편](../21-mcp-protocol/2-summary.md) 뒤에 읽는다. 21편은 MCP의 메시지 · 판 협상 · 오류 코드 · 전송을 다뤘다. 인가는 캐시 범위(`cacheScope`)를 말할 때 "같은 접근 토큰"으로만 나왔고, 긴 작업은 "tasks 확장을 검토한다"는 한 줄로 남겼다. [security 14편](../../security/14-oauth2-and-oidc/2-summary.md)은 인가 코드 + PKCE 흐름을 다뤘지만 클라이언트가 인가 서버를 미리 알고 등록해 둔 경우였다. [32편](../32-agent-sandboxing-permissions-and-identity/2-summary.md) 5절은 MCP 서버가 받은 토큰으로 **하류 API**를 부를 때의 문제(받은 토큰 그대로 넘기기 · 서버 계정 · 토큰 교환)를 다뤘다. 여기서는 그 사이의 빈 자리 셋을 본다. 서버가 내 PC 밖에 있을 때 클라이언트가 그 서버의 토큰을 얻는 길, 한 번의 HTTP 요청보다 오래 걸리는 도구 호출, 서버를 여럿 붙여 도구가 수십 · 수백 개가 됐을 때다. 이 뒤로는 에이전트 쪽 주제([20편](../20-agent-loop-and-tool-safety/2-summary.md) · [29편](../29-context-engineering-and-agent-memory/2-summary.md))로 이어진다.
+이 글은 [21편](../21-mcp-protocol/2-summary.md) 뒤에 읽는다. 21편은 MCP의 메시지 · 판 협상 · 오류 코드 · 전송을 다뤘다. 인가는 캐시 범위(`cacheScope`)를 말할 때 "같은 접근 토큰"으로만 나왔고, 긴 작업은 "tasks 확장을 검토한다"는 한 줄로 남겼다. [security 14편](../../security/14-oauth2-and-oidc/2-summary.md)은 인가 코드 + PKCE 흐름을 다뤘지만 클라이언트가 인가 서버를 미리 알고 등록해 둔 경우였다. [32편](../32-agent-sandboxing-permissions-and-identity/2-summary.md) 4절은 MCP 서버가 받은 토큰으로 **하류 API**를 부를 때의 문제(받은 토큰 그대로 넘기기 · 서버 계정 · 토큰 교환)를 다뤘다. 여기서는 그 사이의 빈 자리 셋을 본다. 서버가 내 PC 밖에 있을 때 클라이언트가 그 서버의 토큰을 얻는 길, 한 번의 HTTP 요청보다 오래 걸리는 도구 호출, 서버를 여럿 붙여 도구가 수십 · 수백 개가 됐을 때다. 이 뒤로는 에이전트 쪽 주제([20편](../20-agent-loop-and-tool-safety/2-summary.md) · [29편](../29-context-engineering-and-agent-memory/2-summary.md))로 이어진다.
 
 사내 에이전트에 원격 MCP 서버 다섯 개를 붙였다. 세 가지 일이 생긴다.
 
@@ -38,7 +38,7 @@
 ```
 
 - MCP 명세 2026-07-28 "Authorization"의 Protocol Requirements: 인가는 MCP 구현에서 선택(OPTIONAL)이다. 지원한다면 HTTP 기반 전송은 이 명세를 따르는 것이 권장이고(SHOULD), stdio 전송은 이 명세를 따르지 말고 환경에서 자격 증명을 얻으라고 한다(SHOULD NOT).
-- 그래서 이 글의 인가는 원격 서버의 이야기다. 로컬 서버가 쓰는 자격 증명의 위험(격리 밖에서 사용자 권한으로 돈다)은 32편 3 · 6절이 다뤘다.
+- 그래서 이 글의 인가는 원격 서버의 이야기다. 로컬 서버가 쓰는 자격 증명의 위험(격리 밖에서 사용자 권한으로 돈다)은 32편 3 · 5절이 다뤘다.
 - 21편 2절의 무상태화가 여기서 뜻을 가진다. 서버는 앞 요청에 기대지 않으므로 토큰은 **매 요청**에 실리고(MUST, "Access Token Usage"), 요청 사이에 이어지는 것은 클라이언트가 넘기는 명시적 식별자뿐이다. 7절의 `taskId`가 그 식별자의 한 예다.
 
 ### 2. 인가 서버를 찾는 길 — 401에서 메타데이터 두 장까지
@@ -65,7 +65,7 @@ security 14편의 네 역할을 그대로 쓴다. MCP 서버는 자원 서버, M
 - PRM의 위치를 알리는 길은 둘이고 서버는 하나 이상을 구현한다(MUST): 401의 `WWW-Authenticate`에 `resource_metadata`를 싣거나, 잘 알려진 경로에 둔다. 경로는 MCP 끝점의 경로를 붙인 것(`/.well-known/oauth-protected-resource/public/mcp`)이 먼저, 뿌리(`/.well-known/oauth-protected-resource`)가 다음이다. 클라이언트는 둘 다 지원하고, 헤더에 URL이 있으면 그것을 쓰고 없으면 이 차례로 경로를 만들어 요청한다(MUST).
 - 인가 서버 메타데이터는 인가 서버가 RFC 8414나 OpenID Connect Discovery 1.0 가운데 하나 이상으로 내놓고(MUST), 클라이언트는 둘 다 지원한다(MUST). 발급자 URL에 경로가 있으면(`https://auth.example.com/tenant1`) 세 주소를 이 차례로 시도한다: `/.well-known/oauth-authorization-server/tenant1` → `/.well-known/openid-configuration/tenant1` → `/tenant1/.well-known/openid-configuration`.
 - **받은 문서를 그대로 믿지 않는다.** 검증이 셋이다.
-  - PRM의 `resource`: `WWW-Authenticate`가 알려 준 URL에서 받은 PRM이면 그 `resource` 값이 클라이언트가 자원 서버에 요청할 때 쓴 URL과 같아야 하고, 다르면 그 문서를 쓰면 안 된다(MUST NOT, RFC 9728 3.3절).
+  - PRM의 `resource`: `WWW-Authenticate`가 알려 준 URL에서 받은 PRM이면 그 `resource` 값이 클라이언트가 자원 서버에 요청할 때 쓴 URL과 같아야 하고, 다르면 그 문서를 쓰면 안 된다(MUST NOT, RFC 9728 3.3절). 헤더 없이 잘 알려진 경로를 만들어 받았다면 그 경로를 끼워 넣기 전의 자원 식별자와 같아야 한다(같은 절).
   - 메타데이터의 `issuer`: 잘 알려진 URL을 만들 때 쓴 발급자 식별자와 글자까지 같아야 하고, 다르면 쓰면 안 된다(MUST NOT, RFC 8414 3.3절 · MCP 명세). 명세의 예: `https://attacker.example/...`에서 받은 문서가 `"issuer": "https://honest.example"`이라고 적었으면 거부한다.
   - PKCE 지원: 메타데이터에 `code_challenge_methods_supported`가 없으면 클라이언트는 진행을 거부한다(MUST, "Authorization Security Considerations"). OAuth 2.1과 PKCE 명세에는 지원 여부를 알아내는 장치가 없어 메타데이터에 기대는 것이다.
 - 인가 서버가 여럿 적혀 있으면 고르는 것은 클라이언트의 몫이고, 자격 증명과 토큰은 인가 서버마다 따로 둔다(MUST).
@@ -81,7 +81,7 @@ security 14편의 클라이언트는 인가 서버에 미리 등록돼 `client_i
 | 동적 클라이언트 등록(DCR, RFC 7591) | 인가 서버의 등록 끝점에 POST해 받는다 | CIMD를 지원하지 않는 인가 서버와의 호환 | 옛 값을 쓰면 안 되고 다시 등록한다(MUST) |
 
 - 고르는 차례(SHOULD, "Client Registration"): 사전 등록한 정보가 있으면 그것 → 인가 서버 메타데이터에 `client_id_metadata_document_supported`가 있으면 CIMD → `registration_endpoint`가 있으면 DCR → 없으면 사용자에게 입력을 청한다.
-- CIMD의 요구: `client_id` URL은 `https`이고 경로가 있어야 한다. 문서에는 `client_id` · `client_name` · `redirect_uris`가 있어야 하고 `client_id` 값은 문서의 URL과 글자까지 같아야 한다(MUST). 인가 서버는 URL 꼴의 `client_id`를 보면 문서를 받아 오고, 문서의 `client_id`가 URL과 같은지와 요청의 리디렉션 URI가 문서의 목록에 있는지를 검증한다(MUST).
+- CIMD의 요구: `client_id` URL은 `https`이고 경로가 있어야 한다. 문서에는 `client_id` · `client_name` · `redirect_uris`가 있어야 하고 `client_id` 값은 문서의 URL과 글자까지 같아야 한다(MUST). 인가 서버는 URL 꼴의 `client_id`를 보면 문서를 받아 오고(SHOULD), 문서의 `client_id`가 URL과 같은지와 요청의 리디렉션 URI가 문서의 목록에 있는지를 검증한다(MUST).
 - **DCR은 2026-07-28판에서 폐기 예정(deprecated)이 됐다.** 그 판이 나온 뒤 적어도 12개월은 명세에 남고, 새 구현은 CIMD를 쓰라고 적는다("Client Registration"의 경고문 · Key Changes).
 - CIMD가 새로 만드는 위험 둘(명세 "Client ID Metadata Document Security").
   - 인가 서버가 남이 준 URL로 요청을 보낸다. 내부망 주소로 요청하게 만드는 공격([security 22편](../../security/22-ssrf/2-summary.md))을 고려하라고 한다(SHOULD).
@@ -94,7 +94,7 @@ security 14편의 클라이언트는 인가 서버에 미리 등록돼 `client_i
 
 - **PKCE는 필수**다. 클라이언트는 PKCE를 구현하고(MUST) 기술적으로 가능하면 `S256`을 쓴다(MUST).
 - **`resource` 인자로 토큰의 대상을 밝힌다.** 인가 요청과 토큰 요청 **둘 다**에 MCP 서버의 정식 URI를 넣는다(MUST, RFC 8707). 인가 서버가 이 인자를 지원하는지와 상관없이 보낸다(MUST). 정식 URI는 스킴이 있고 조각(`#...`)이 없다 — `https://mcp.example.com/mcp`는 되고 `mcp.example.com`은 안 된다.
-- MCP 서버는 토큰이 자기를 대상으로 발급된 것인지 검증하고(MUST) 그 밖의 토큰을 받거나 넘기지 않는다(MUST NOT). 이것이 없을 때 벌어지는 일은 32편 5절이 실험으로 보였다.
+- MCP 서버는 토큰이 자기를 대상으로 발급된 것인지 검증하고(MUST) 그 밖의 토큰을 받거나 넘기지 않는다(MUST NOT). 이것이 없을 때 벌어지는 일은 32편 4절이 실험으로 보였다.
 - **`iss`로 인가 응답의 발급자를 확인한다**(RFC 9207, 2022-03).
   - *혼동(mix-up) 공격*: 클라이언트가 인가 서버 여럿을 상대할 때, 공격자가 통제하는 인가 서버가 정직한 인가 서버의 인가 코드를 자기에게 보내게 만드는 공격(RFC 9207 1절). 붙이는 MCP 서버마다 인가 서버가 다를 수 있는 MCP 클라이언트는 이 조건에 든다.
   - 클라이언트는 브라우저를 보내기 전에 검증한 메타데이터의 `issuer`를 PKCE 검증값과 같은 기록에 적어 둔다(MUST). 돌아온 응답에 `iss`가 있으면 적어 둔 값과 글자 그대로 견준다. 메타데이터가 `authorization_response_iss_parameter_supported: true`인데 `iss`가 없으면 거부한다. 표시도 없고 `iss`도 없으면 진행한다("Authorization Response Validation"의 표).
@@ -104,7 +104,7 @@ security 14편의 클라이언트는 인가 서버에 미리 등록돼 `client_i
 
 ### 5. 범위를 단계로 올리기 — 401과 403의 도전
 
-처음부터 모든 범위를 요청하면 토큰 하나가 새었을 때 열리는 것이 많다(32편 5절의 범위 최소화). 명세는 처음에는 적게 받고 필요할 때 올리는 길을 정한다.
+처음부터 모든 범위를 요청하면 토큰 하나가 새었을 때 열리는 것이 많다(32편 4절의 범위 최소화). 명세는 처음에는 적게 받고 필요할 때 올리는 길을 정한다.
 
 ```text
   401 (토큰 없음 · 무효)          403 (토큰은 유효, 범위가 모자람)
@@ -120,7 +120,7 @@ security 14편의 클라이언트는 인가 서버에 미리 등록돼 `client_i
 - 처음 고르는 차례(SHOULD, "Scope Selection Strategy"): 401 도전의 `scope`가 있으면 그것, 없으면 PRM의 `scopes_supported` 전부, 그것도 없으면 `scope` 인자를 뺀다. `scopes_supported`는 기본 기능에 필요한 최소 집합을 뜻하도록 의도됐다.
 - 도전의 범위와 `scopes_supported`의 포함 관계를 가정하면 안 된다(MUST NOT). 도전의 범위가 **지금 하려는 일**의 기준이다(MUST).
 - 범위가 모자라면 서버는 403과 `error="insufficient_scope"`로 답하는 것이 권장이다(SHOULD, RFC 6750 3.1절). 서버는 그 일에 필요한 범위를 **한 도전에 모두** 적는다(SHOULD). 하나씩 알려 주면 일 하나에 인가가 여러 번 돈다. 서버는 클라이언트가 전에 받은 범위를 도전에 넣을 의무가 없다.
-- 그래서 **범위를 쌓는 것은 클라이언트의 책임**이다. 다시 인가할 때 요청할 집합은 앞서 요청한 범위와 이번 도전의 범위의 합집합이다("Step-Up Authorization Flow" 2단계). 도전의 범위로 바꿔치우면 앞의 권한을 잃는다.
+- 그래서 **범위를 쌓는 것은 클라이언트의 책임**이다. 다시 인가할 때 요청할 집합은 앞서 요청한 범위와 이번 도전의 범위의 합집합이다("Step-Up Authorization Flow" 2단계). 도전의 범위로 바꿔치우면 앞의 권한을 잃는다. 토큰이 만료돼 401을 받고 다시 인가할 때도 같다 — 다시 인가할 때는 도전의 범위를 앞서 받은 범위와 함께 요청하라고 한다(SHOULD, "Scope Selection Strategy").
 - 원래 요청의 재시도는 몇 번까지만 하고, 그래도 실패하면 영구적인 인가 실패로 본다. 같은 자원 · 같은 일에 대한 범위 올리기 시도를 기록하라고 한다(SHOULD).
 - 서버는 넓은 범위가 좁은 범위를 품는 계층을 고려해 토큰이 충분한지 판정한다(MUST).
 - HTTP 상태는 셋이다: 401 = 인가가 필요하거나 토큰이 무효, 403 = 범위가 틀리거나 권한이 모자람, 400 = 인가 요청의 꼴이 틀림("Error Handling").
@@ -150,7 +150,7 @@ security 14편의 클라이언트는 인가 서버에 미리 등록돼 `client_i
 ```
 
 - 2절: 합치는 클라이언트는 인가가 두 번이다(처음 401, 첫 쓰기의 403). 그 뒤 세 번의 호출은 같은 토큰으로 200이다.
-- 3절: 바꿔치우는 클라이언트는 쓰기 토큰을 받으면서 읽기 범위를 잃는다. 도구를 바꿀 때마다 403이 오고 호출 다섯 번에 인가가 다섯 번이다. 요청 하나하나는 "403 → 다시 인가 → 200"으로 성공하므로 오류 로그에는 남지 않고 사용자만 동의 화면을 계속 본다.
+- 3절: 바꿔치우는 클라이언트는 쓰기 토큰을 받으면서 읽기 범위를 잃는다. 도구를 바꿀 때마다 403이 오고 호출 다섯 번에 인가가 다섯 번이다. 요청 하나하나는 "403 → 다시 인가 → 200"으로 성공하므로 실패한 호출로는 드러나지 않고 사용자만 동의 화면을 계속 본다.
 - 4절: 세 검증은 모두 인가 서버에 사용자를 보내기 **전에** 멈췄다. 5절: 서명이 맞고 범위도 충분한 토큰이지만 `aud`가 다른 서버라 401이다.
 - 한계: 이 모형의 인가 서버는 요청한 범위를 그대로 준다. 실제 인가 서버는 사용자가 일부만 동의하거나 정책으로 줄일 수 있다.
 
@@ -194,7 +194,7 @@ security 14편의 클라이언트는 인가 서버에 미리 등록돼 `client_i
 
 - 21편 5절의 두 경로가 그대로 이어진다. 도구 실행 오류는 `completed` + `result.isError`, 프로토콜 오류는 `failed` + `error`다. `failed`를 JSON-RPC 오류가 아닌 것에 쓰면 안 된다(MUST NOT).
 - **만들어진 뒤에 돌려준다.** 서버는 `tasks/get`이 그 `taskId`를 찾을 수 있게 된 뒤에만 `CreateTaskResult`를 돌려준다(MUST NOT 그 전에). 그래서 클라이언트는 "아직 안 만들어졌나"를 추측해 다시 물을 필요가 없다. 처음 돌려주는 상태는 보통 `working`이지만 어느 상태든 될 수 있다(이미 `completed`일 수도 있다).
-- **묻는 간격과 수명**: 클라이언트는 `pollIntervalMs`를 지키고(SHOULD) 끝 상태가 될 때까지 묻는다. `ttlMs`는 만든 때부터의 수명(밀리초, `null`이면 무제한)이고 서버는 그 뒤에 작업을 버릴 수 있다. 버린 작업의 `tasks/get`에는 `-32602`가 온다. 클라이언트는 다시 떴을 때 이어 물을 수 있게 `taskId`를 지워지지 않는 곳에 적어 둔다(SHOULD).
+- **묻는 간격과 수명**: 클라이언트는 `pollIntervalMs`를 지키고(SHOULD) 끝 상태가 될 때까지 묻는다. `ttlMs`는 만든 때부터의 수명(밀리초, `null`이면 무제한)이고 서버는 그 뒤에 작업을 `failed`로 표시하거나 버릴 수 있다. 버린 작업의 `tasks/get`에는 `-32602`가 온다. 클라이언트는 다시 떴을 때 이어 물을 수 있게 `taskId`를 지워지지 않는 곳에 적어 둔다(SHOULD).
 - **입력**: `input_required`이면 `inputRequests`의 요청에 `tasks/update`의 `inputResponses`로 답한다. 확인은 빈 결과이고, 답이 반영됐는지는 다음 `tasks/get`으로 본다. 읽기(`tasks/get`)와 쓰기(`tasks/update`)를 나눈 까닭은 읽기를 다시 보내도 안전하게(멱등) 두기 위해서다(SEP-2663 Rationale).
 - **취소는 협조적이다.** `tasks/cancel`에 서버는 빈 결과로 확인만 한다(MUST). 일을 실제로 멈출 의무는 없고, 취소보다 먼저 일이 끝나면 `completed`로 끝날 수 있다. 21편의 `notifications/cancelled`는 작업 취소에 쓰면 안 된다(MUST NOT).
 - **밀어 보내기**: 서버는 `notifications/tasks`로 상태를 보낼 수도 있다(MAY). 클라이언트가 `subscriptions/listen`으로 청한 `taskId`에만 오고, 묻기(폴링)가 기본이다.
@@ -231,7 +231,7 @@ security 14편의 클라이언트는 인가 서버에 미리 등록돼 `client_i
 - 1 · 3절: 막고 기다리는 쪽은 네 번을 보내도(이 모형은 네 번에서 멈춘다) 결과를 받지 못했고 서버는 같은 일을 네 번 시작했다. 핸들 쪽은 일이 한 번 시작됐고 짧은 요청 19번으로 결과를 받았다(95초 ÷ 5초).
 - 4절: `input_required`를 다루지 않는 클라이언트는 끝나지 않는 작업을 계속 묻는다. 상태가 `working`이 아니라는 것을 보고 `tasks/update`로 답해야 나아간다.
 - 5절: 적어 둔 `taskId`로 다시 물으면 일은 다시 시작되지 않는다. `ttlMs`가 지나면 같은 핸들이 `-32602`가 된다 — 결과를 가져가는 데도 기한이 있다.
-- 6절: 도구 오류는 `completed`다. `status`만 보고 성공으로 넘기면 21편 실험 3절과 같은 실수가 된다. 취소는 확인을 받았지만 일은 끝까지 갔다. 다른 사용자의 요청에는 작업이 있는지조차 알려 주지 않았다(없는 작업과 같은 오류).
+- 6절: 도구 오류는 `completed`다. `status`만 보고 성공으로 넘기면 21편 실험 3절과 같은 실수가 된다. 취소는 확인을 받았지만 일은 끝까지 갔다(이 모형의 일꾼은 취소를 보지 않게 만들었다 — 명세가 허용하는 경우다). 다른 사용자의 요청에는 작업이 있는지조차 알려 주지 않았다(없는 작업과 같은 오류).
 
 ### 8. 도구가 너무 많을 때 — 정의의 값과 고르는 정확도
 
@@ -254,7 +254,7 @@ security 14편의 클라이언트는 인가 서버에 미리 등록돼 `client_i
 - ③ **늦게 싣는다.** 문맥 밖에 두고 필요할 때 가져오는 29편의 방법을 도구 정의에 쓴 것이다. Claude API의 도구 검색이 한 구현이다(문서 확인 2026-12-31).
   - 도구 정의는 전부 요청에 넣되 `defer_loading: true`를 붙인 도구는 처음 문맥에 싣지 않는다. 모델이 검색 도구를 부르면 API가 이름 · 설명 · 인자 이름 · 인자 설명에서 찾아 기본 5개까지를 돌려주고 그 정의를 문맥에 편다. 검색은 정규식과 BM25([17편](../17-hybrid-search-and-reranking/2-summary.md)) 두 가지다.
   - 문서는 도구가 10개 이상이거나 정의가 10K 토큰을 넘을 때 쓰라고 하고, 가장 자주 쓰는 3 – 5개는 검색을 거치지 않고 바로 부를 수 있게 늦게 싣지 않고 두라고 권한다.
-  - "Advanced tool use"는 내부 시험에서 도구 정의 약 72K 토큰이 검색 도구 약 500 토큰 + 찾은 도구 약 3K 토큰으로 줄었고, 도구가 많은 MCP 평가의 정확도가 Opus 4는 49% → 74%, Opus 4.5는 79.5% → 88.1%로 올랐다고 적는다(한 회사의 내부 시험).
+  - "Advanced tool use"는 도구 50여 개의 정의 약 72K 토큰이 검색 도구 약 500 토큰 + 찾은 도구 약 3K 토큰으로 준다고 견주고, 내부 시험에서 도구가 많은 MCP 평가의 정확도가 Opus 4는 49% → 74%, Opus 4.5는 79.5% → 88.1%로 올랐다고 적는다(한 회사의 내부 시험).
   - 늦게 싣는 도구는 처음 프롬프트에 없으므로 앞쪽의 캐시 접두([12편](../12-prompt-and-semantic-caching/2-summary.md))가 유지된다.
   - 맞바꿈: 부르기 전에 검색 한 단계가 더 든다. 그리고 **검색에 걸리지 않는 도구는 없는 도구다** — 사용자의 낱말이 이름과 설명에 없으면 찾지 못한다.
 - ④ **코드로 부른다.** "Code execution with MCP"(2025-11-04): 도구를 파일 트리의 코드로 두고 에이전트가 필요한 파일만 읽어 코드를 쓰게 하면, 글의 예에서 150,000 토큰이 2,000 토큰으로 줄었다고 적는다. 중간 결과도 모델을 거치지 않고 코드 안에서 흐른다. 대신 모델이 쓴 코드를 돌릴 격리 환경이 필요하다(32편).
@@ -315,23 +315,23 @@ security 14편의 클라이언트는 인가 서버에 미리 등록돼 `client_i
 
 ### 2. 도전 헤더를 읽고 다음 행동 정하기 (Java 21)
 
-401과 403을 같은 "인가 오류"로 묶어 다시 로그인시키면 5절의 잘못이 나온다. 도전을 읽어 셋으로 나눈다.
+401과 403을 같은 "인가 오류"로 묶어 도전의 범위로만 다시 로그인시키면 5절의 잘못이 나온다. 도전을 읽어 셋으로 나눈다.
 
 ```java
 record Challenge(String error, Set<String> scope, String resourceMetadata) {}
 
 sealed interface Next permits Authorize, Reauthorize, GiveUp {}
-record Authorize(Set<String> scope) implements Next {}          // 첫 인가
+record Authorize(Set<String> scope) implements Next {}          // 첫 인가, 또는 토큰이 무효가 된 뒤의 인가
 record Reauthorize(Set<String> scope) implements Next {}        // 범위를 올려 다시 인가
 record GiveUp(String why) implements Next {}
 
 static Next decide(int status, String header, Set<String> granted, int stepUpsForThisCall) {
     Challenge c = parse(header);                                // Bearer k="v", k="v" 를 맵으로
-    if (status == 401) return new Authorize(c.scope());
+    Set<String> union = new TreeSet<>(granted);
+    union.addAll(c.scope());                                    // 바꿔치우지 않고 합친다
+    if (status == 401) return new Authorize(union);             // 비어 있으면 PRM의 scopes_supported를 쓴다(5절)
     if (status == 403 && "insufficient_scope".equals(c.error())) {
         if (stepUpsForThisCall >= 2) return new GiveUp("같은 호출에서 범위 올리기를 2번 했다");
-        Set<String> union = new TreeSet<>(granted);
-        union.addAll(c.scope());                                // 바꿔치우지 않고 합친다
         if (union.equals(granted)) return new GiveUp("요구한 범위를 이미 갖고 있다 — 범위 문제가 아니다");
         return new Reauthorize(union);
     }
@@ -339,17 +339,19 @@ static Next decide(int status, String header, Set<String> granted, int stepUpsFo
 }
 ```
 
-(실험, JDK 21.0.5 temurin, 2026-12-31 — 네 경우를 차례로 넣음: 401 · 첫 403 · 이미 가진 범위의 403 · 세 번째 403)
+(실험, JDK 21.0.5 temurin, 2026-12-31 — 다섯 경우를 차례로 넣음: 첫 401 · 첫 403 · 이미 가진 범위의 403 · 세 번째 403 · 두 범위를 가진 토큰이 만료된 401)
 
 ```text
 Authorize[scope=[files:read]]
 Reauthorize[scope=[files:read, files:write]]
 GiveUp[why=요구한 범위를 이미 갖고 있다 — 범위 문제가 아니다]
 GiveUp[why=같은 호출에서 범위 올리기를 2번 했다]
+Authorize[scope=[files:read, files:write]]
 ```
 
-- 셋째 줄: 요구한 범위를 이미 가진 토큰에 403이 오면 범위가 아니라 사용자의 권한이 모자란 것이다. 다시 인가해도 풀리지 않으므로 멈춘다.
+- 셋째 줄: 요구한 범위를 이미 가진 토큰에 403이 오면 범위가 아닌 까닭(흔히 사용자의 권한)으로 막힌 것으로 본다. 다시 인가해도 같은 범위의 토큰이므로 멈춘다.
 - 넷째 줄: 상한 2는 이 예에서 정한 값(예시)이다. 명세는 "몇 번까지만"이라고만 적는다.
+- 다섯째 줄: 도전에는 `files:read`만 있었지만 앞서 받은 `files:write`를 함께 요청한다.
 - `parse`는 값 안의 쉼표와 이스케이프를 다루지 않는 모형이다. 실제 헤더 파싱은 쓰는 HTTP 라이브러리의 것을 쓴다.
 
 ### 3. 원격 서버를 붙이기 전 점검표
@@ -381,7 +383,7 @@ GiveUp[why=같은 호출에서 범위 올리기를 2번 했다]
 - 현상: MCP 서버가 인가 서버를 새 것으로 바꾼 날부터 기존 사용자 전원이 인가에 실패한다.
 - 보이는 형태: 새 인가 서버가 그 `client_id`를 모른다는 오류를 낸다. 새로 설치한 클라이언트는 된다.
 - 원인: 동적 등록으로 받은 `client_id`를 인가 서버와 묶지 않고 저장했다. PRM은 새 인가 서버를 가리키는데 옛 인가 서버가 준 값을 보냈다.
-- 대처: 자격 증명을 발급자(`issuer`)를 키로 저장하고, PRM의 인가 서버가 바뀌면 다시 등록한다(MUST). 사전 등록 값이면 조용히 쓰지 말고 오류로 알린다. CIMD를 쓰면 `client_id`가 자기 URL이라 이 문제가 없다.
+- 대처: 자격 증명을 발급자(`issuer`)를 키로 저장하고, PRM의 인가 서버가 바뀌면 다시 등록한다(MUST). 사전 등록 값이면 조용히 쓰지 말고 오류로 알린다. 새 인가 서버도 CIMD를 지원하면 `client_id`가 자기 URL이라 이 문제가 없다.
 
 ### 3. 긴 도구 호출이 끊기고 같은 일이 여러 번 실행됐다
 
