@@ -4,7 +4,7 @@
 
 ### 1. 세 칸과 약속한 곳
 
-- ① C++ 표준은 구조의 이름을 말하지 않는다. 복잡도와 무효화 규칙만 정한다 — `std::map`의 찾기는 "Logarithmic". 그 규칙을 지키려고 libstdc++가 고른 구조가 레드-블랙 트리다(`_Rb_tree`).
+- ① C++ 표준은 `std::map`이 어느 트리인지 말하지 않는다. 복잡도와 무효화 규칙만 정한다 — 찾기는 "Logarithmic". 그 규칙을 지키려고 libstdc++가 고른 구조가 레드-블랙 트리다(`_Rb_tree`).
 - ② Java와 Rust는 클래스 문서가 구조와 비용을 함께 적는다. `TreeMap`은 "A Red-Black tree based `NavigableMap` implementation", `BTreeMap`은 "An ordered map based on a B-Tree".
 - ③ ECMAScript 명세는 `Map`이 해시 표이거나, 평균으로 원소 수에 대해 부분 선형인 접근 시간을 주는 다른 장치여야 한다고만 한다. 구조는 엔진이 정한다.
 - 달라지는 것: 믿을 수 있는 폭이다.
@@ -49,7 +49,7 @@ CopyOnWriteArrayList | 본 것: 1 2 3 4 5 6 | 남은 것: [1, 3, 5]
 - `CopyOnWriteArrayList`: 예외가 없다. 반복자가 만들어진 때의 배열을 그대로 보는 "snapshot" 방식이라 여섯을 다 보고, 컬렉션에는 `[1, 3, 5]`가 남는다.
 - "예외가 났으니 컬렉션은 그대로다"가 틀린 까닭
   - 예외는 되돌리기가 아니다. `ArrayList`도 2는 이미 지워진 뒤다.
-  - 확인의 시점이 컬렉션마다 다르다. `ArrayDeque`는 수정을 전부 끝낸 뒤에야 알렸다.
+  - 확인의 시점이 컬렉션마다 다르다. `ArrayDeque`는 고친 횟수를 세지 않고, 처음 크기만큼 돌다가 빈 칸을 읽을 때에야 던진다. 그래서 수정을 전부 끝낸 뒤에야 알렸다.
   - Javadoc이 이 확인을 "best-effort"라고 하고, 이 예외에 기대어 정확성을 지키는 프로그램은 틀렸다고 적는다.
 
 ### 5. Python `list` — 이웃한 짝수
@@ -103,9 +103,9 @@ CopyOnWriteArrayList | 본 것: 1 2 3 4 5 6 | 남은 것: [1, 3, 5]
 ### 9. 우선순위 큐의 방향
 
 - 나오는 값
-  - 1(가장 작은 것): Java `PriorityQueue`("The head of this queue is the least element"), Python `heapq`(min heap), Go `container/heap`(각 노드가 자기 아래에서 가장 작은 값).
+  - 1(가장 작은 것): Java `PriorityQueue`("The head of this queue is the least element"), Python `heapq`(min heap), Go `container/heap`(각 노드가 자기 아래에서 가장 작은 값 — `Less`를 `<`로 쓴 경우).
   - 6(가장 큰 것): Rust `BinaryHeap`("This will be a max-heap."), C++ `std::priority_queue`(기본 비교 `less`, `top()`은 속 컨테이너의 `front()`).
-  - 실험: Python `heappop` → 1, Java `poll` → 1, Rust `pop` → 6, C++ `top` → 6. Go는 돌리지 않았고 문서의 문장에 따른 답이다.
+  - 실험: Python `heappop` → 1, Java `poll` → 1, Go `heap.Pop` → 1(작은 쪽을 앞세운 `Less`), Rust `pop` → 6, C++ `top` → 6.
 - 갈리는 것: 구조는 모두 이진 힙이다. 갈리는 것은 "비교에서 앞서는 쪽"을 뿌리에 두느냐 "뒤서는 쪽"을 두느냐 — 먼저 나오는 방향뿐이다.
 - "컬렉션 타입이 아니다"
   - Python `heapq`는 보통의 `list`에 힙 규칙을 지키게 하는 함수 모음이다. 힙은 그냥 `list`다.

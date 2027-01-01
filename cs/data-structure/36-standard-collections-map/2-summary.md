@@ -54,7 +54,7 @@
 
 - ①에서 ②로 가는 화살표가 이 주제의 표다. 구조를 알면 비용은 그 구조의 leaf에서 따라 나온다(동적 배열이면 끝에 넣기가 분할상환 상수 — [01-dynamic-array](../01-dynamic-array/2-summary.md)).
 - ③이 언어마다 다르다. 약속한 곳이 **표준 · 명세**인지 **구현의 문서**인지에 따라 믿을 수 있는 폭이 다르다.
-  - C++ 표준은 구조의 이름을 말하지 않고 복잡도와 무효화 규칙만 정한다(`std::map`의 찾기는 "Logarithmic" — 작업 초안 [associative.reqmts]). 그 규칙을 지키려고 libstdc++가 고른 구조가 레드-블랙 트리다(GCC 13 `bits/stl_map.h`의 `_Rb_tree`).
+  - C++ 표준은 `std::map`이 어느 트리인지 말하지 않고 복잡도와 무효화 규칙만 정한다(찾기는 "Logarithmic" — 작업 초안 [associative.reqmts]). 구조가 얼마간 드러나는 컨테이너도 있다 — `std::unordered_map`은 원소를 버킷에 나눠 담는다고 적는다(3절). `std::map`의 규칙을 지키려고 libstdc++가 고른 구조가 레드-블랙 트리다(GCC 13 `bits/stl_map.h`의 `_Rb_tree`).
   - Java와 Rust는 클래스 문서가 구조와 비용을 함께 적는다(`TreeMap` Javadoc "A Red-Black tree based `NavigableMap` implementation", Rust `BTreeMap` 문서 "An ordered map based on a B-Tree").
   - ECMAScript 명세는 `Map`에 대해 "must be implemented using either hash tables or other mechanisms that, on average, provide access times that are sublinear on the number of elements in the collection"이라고만 한다(24.1 Map Objects). 구조는 엔진의 몫이다.
 - 비용 보장의 세 갈래(최악 · 분할상환 · 가정이 붙은 기대값)는 [02-adt-and-cost-contracts](../02-adt-and-cost-contracts/2-summary.md) 2절이 정의했다. 여기서는 다시 정의하지 않고 표의 칸에 어느 갈래인지만 적는다.
@@ -67,7 +67,7 @@
 | 덱 | `ArrayDeque` | `std::deque` | `collections.deque` | 없음 | `VecDeque` | 없음 |
 | 이중 연결 리스트 | `LinkedList` | `std::list` | 없음 | `container/list` | `LinkedList` | 없음 |
 
-- **동적 배열** — 여섯 언어가 모두 갖고 있고, 대개 그 언어의 "기본 목록"이다.
+- **동적 배열** — 여섯 언어에 모두 이 자리의 목록이 있다. JavaScript의 `Array`만은 구조를 명세가 정하지 않는다.
   - Java `ArrayList` Javadoc: `get` · `set` 등은 "run in constant time", `add`는 "amortized constant time".
   - C++ [vector.overview]: "(amortized) constant time insert and erase operations at the end; insert and erase in the middle take linear time."
   - Python의 `list`는 이름과 달리 연결 리스트가 아니다. 공식 FAQ: "CPython's lists are really variable-length arrays, not Lisp-style linked lists."
@@ -77,9 +77,9 @@
   - Java `ArrayDeque`: "Resizable-array implementation of the `Deque` interface." 대부분의 연산이 "amortized constant time". `List`가 아니라서 인덱스로 읽는 메서드가 없다.
   - Rust `VecDeque`: "A double-ended queue implemented with a growable ring buffer." 비용 표에서 `get(i)`는 O(1).
   - C++ `std::deque`: 표준은 "supports random access iterators"와 양 끝의 상수 시간 넣기 · 지우기를 요구한다([deque.overview]). libstdc++는 이를 원소 배열인 덩이 여러 개와, 그 덩이들을 가리키는 포인터의 배열로 채운다(GCC 13 `bits/stl_deque.h` 주석 "%map is an array of map_size pointers-to-nodes", 덩이는 "a simple array-of-Tp").
-  - Python `collections.deque`: "Indexed access is O(1) at both ends but slows to O(n) in the middle. For fast random access, use lists instead."
-  - Go와 JavaScript의 표준에는 덱이 없다. 슬라이스나 배열의 앞에서 빼면 뒤 원소를 옮기는 비용을 스스로 따져야 한다(덱의 구조는 [04-queue-deque](../04-queue-deque/2-summary.md) · [25-ring-buffer](../25-ring-buffer/2-summary.md)).
-- **이중 연결 리스트** — 있는 언어도 문서가 쓰지 말라고 한다.
+  - Python `collections.deque`: "Indexed access is O(1) at both ends but slows to O(n) in the middle. For fast random access, use lists instead." 구조는 덩이를 잇는 이중 연결 리스트다(CPython 3.12.3 `Modules/_collectionsmodule.c` 주석 "Data for deque objects is stored in a doubly-linked list of fixed length blocks"). 그래서 가운데 칸은 덩이를 차례로 건너가야 닿는다.
+  - Go와 JavaScript의 표준에는 덱이 없다. 배열로 큐를 흉내 내면 앞에서 빼는 비용을 스스로 따져야 한다. JavaScript 명세의 `Array.prototype.shift`는 뒤 원소를 하나씩 앞 번호로 옮긴다. Go에서 `s[1:]`로 자르면 원소는 옮기지 않지만 밑의 배열을 그대로 함께 쓴다(덱의 구조는 [04-queue-deque](../04-queue-deque/2-summary.md) · [25-ring-buffer](../25-ring-buffer/2-summary.md)).
+- **이중 연결 리스트** — 있다고 해서 먼저 고를 것은 아니다.
   - Rust `LinkedList` 문서: "It is almost always better to use `Vec` or `VecDeque` because array-based containers are generally faster, more memory efficient, and make better use of CPU cache."
   - 연결 리스트가 이기는 경우(반복자가 이미 자리를 잡은 삽입)는 [02-adt-and-cost-contracts](../02-adt-and-cost-contracts/2-summary.md)의 실험에 있다.
 
@@ -138,7 +138,7 @@ n= 800000 list[mid]    0.45ms  deque[mid]   200.05ms  deque[끝]    0.70ms  (2�
   - 가장 작은 것이 먼저: Java `PriorityQueue`("The head of this queue is the least element"), Python `heapq`("called a “min heap” in textbooks"), Go `container/heap`("each node is the minimum-valued node in its subtree").
   - 가장 큰 것이 먼저: Rust `BinaryHeap`("This will be a max-heap."), C++ `std::priority_queue`(기본 비교가 `less`이고 `top()`은 속 컨테이너의 `front()` — [priority.queue]).
   - Python과 Go는 컬렉션 타입이 아니다. Python은 보통의 `list`에 힙 규칙을 지키게 하는 함수들이고, Go는 사용자의 타입이 `heap.Interface`를 구현해야 한다.
-  - 같은 수 여섯(`5 1 4 2 6 3`)을 넣고 하나를 꺼내 봤다: Python `heappop`과 Java `poll`은 1, Rust `pop`과 C++ `top`은 6이다(실험 목록의 `pq.*` · `IterMod.java`). Go는 돌리지 않았다.
+  - 같은 수 여섯(`5 1 4 2 6 3`)을 넣고 하나를 꺼내 봤다: Python `heappop`과 Java `poll`은 1, Go `heap.Pop`(정수의 작은 쪽을 앞세운 `Less`)도 1, Rust `pop`과 C++ `top`은 6이다(실험 목록의 `pq.*` · `heap.go` · `IterMod.java`).
   - 힙을 **도는** 차례는 정렬된 차례가 아니다. Java의 예는 [java/syntax/39](../../../languages/java/syntax/39-collections-framework-map/2-summary.md)에 있다.
 
 ### 4. 순회 중 수정 — 같은 실수에 다섯 갈래의 결과
@@ -163,7 +163,7 @@ n= 800000 list[mid]    0.45ms  deque[mid]   200.05ms  deque[끝]    0.70ms  (2�
   - Python의 `dict`도 약속의 폭이 같다: "Iterating views while adding or deleting entries in the dictionary may raise a `RuntimeError` or fail to iterate over all entries."
 - ③ **정해진 동작** — 명세나 문서가 "돌면서 고치면 이렇게 된다"를 적어 둔 경우다.
   - Go 명세(`for` 문의 range 절): "If a map entry that has not yet been reached is removed during iteration, the corresponding iteration value will not be produced. If a map entry is created during iteration, that entry may be produced during the iteration or may be skipped."
-  - ECMAScript 명세(`Map.prototype.forEach`의 주): "New keys added after the call to forEach begins are visited." 아직 닿지 않은 채 지워진 키는 찾아가지 않는다.
+  - ECMAScript 명세(`Map.prototype.forEach`의 주): "New keys added after the call to forEach begins are visited." 아직 닿지 않은 채 지워진 키는, 끝나기 전에 다시 넣지 않는 한 찾아가지 않는다.
   - Java의 동시성 컬렉션: `CopyOnWriteArrayList`의 반복자는 만들어진 때의 배열을 그대로 보는 "snapshot" 방식이고, `java.util.concurrent`의 대부분은 "weakly consistent" 순회다 — "they will never throw `ConcurrentModificationException`"(패키지 문서). 동시성 쪽 이야기는 [29-concurrent-data-structures](../29-concurrent-data-structures/2-summary.md).
 - ④ **조용한 건너뜀** — 반복자가 "다음에 읽을 번호"만 쥐고 있는 배열 계열이다. 지우면 뒤 원소가 한 칸 당겨지고, 반복자는 번호를 하나 올리므로 당겨진 원소를 보지 못한다. 예외는 없다.
   - Python 튜토리얼은 이 자리에서 "Code that modifies a collection while iterating over that same collection can be tricky to get right"라고만 하고, 사본을 돌거나 새 컬렉션을 만들라고 권한다.
@@ -240,7 +240,7 @@ error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immuta
 - **Go** — 슬라이스는 처음 길이 6만큼 돌려고 하다가, 줄어든 슬라이스의 범위를 벗어나 다섯째 걸음에서 패닉했다. 다섯째에 본 6은 이미 지운 값이 배열에 남은 것이다. 맵은 명세대로다. 맨 처음 닿은 키가 이 실행에서는 6이었고(차례는 실행마다 다르다), 그 뒤 닿지 않은 짝수 키는 나오지 않았다.
 - **Go의 "넣기"** — 맵에 돌면서 새 키 100개를 넣고 그 가운데 몇 개가 같은 순회에 나오는지 1000번 셌다. 자리를 넉넉히 잡아 둔 맵(`make(map[int]bool, 1024)`)에서는 최소 36 ~ 50, 최대 100이었고(세 번 실행) 서로 다른 값이 49 ~ 53가지였다. 자리를 잡지 않은 맵에서는 네 번 실행 모두 0이었다. 명세의 "may be produced … or may be skipped" 그대로다.
 - **Rust** — 실행 파일이 만들어지지 않았다. 같은 일을 하는 `v.retain(|x| x % 2 != 0)`은 `[1, 3, 5]`를 냈다.
-- **C++** — 보통 빌드는 6을 세 번 보고 하나만 남겼다. 세 번 돌려 세 번 같은 출력이었지만, 정의되지 않은 동작이므로 이 출력에 뜻은 없다. libstdc++의 디버그 모드로 빌드하면 반복자를 올리는 자리에서 멈춘다.
+- **C++** — 보통 빌드는 6을 세 번 보고 하나만 남겼다. 다섯 번 돌려 다섯 번 같은 출력이었지만, 정의되지 않은 동작이므로 이 출력에 뜻은 없다. libstdc++의 디버그 모드로 빌드하면 반복자를 올리는 자리에서 멈춘다.
 
 ### 5. C++의 무효화 규칙은 구조에서 나온다
 
@@ -275,14 +275,16 @@ list: 셋째 원소의 주소가 그대로인가 = 예
   - 이진 탐색 트리 [06-binary-search-tree](../06-binary-search-tree/2-summary.md) · 레드-블랙 트리 [16-red-black-tree](../16-red-black-tree/2-summary.md) · B-트리 [15-b-tree](../15-b-tree/2-summary.md)
   - 힙 [07-heap](../07-heap/2-summary.md)
 - 구조를 둘 합친 표준 컬렉션: Java `LinkedHashMap`은 해시 표에 이중 연결 리스트를 함께 둔다. 접근 차례 모드는 [10-lru-cache](../10-lru-cache/2-summary.md)의 조합 그대로다.
-- 표에 없는 구조: 그래프([08-graph](../08-graph/2-summary.md)) · 트라이([09-trie](../09-trie/2-summary.md))는 이 주제가 연 컬렉션 문서(Rust `std::collections` · Go `container/*` · Python `collections`)의 목록에 없다. 나머지 세 언어의 표준 전체는 훑지 않았다 [?]. 없으면 맵과 목록을 엮어 직접 만든다.
-- fail-fast 확인에 쓰이는 것은 "고친 횟수"를 세는 수 하나다. 반복자가 만들어질 때의 수와 지금의 수를 견준다(구현은 [java/syntax/43](../../../languages/java/syntax/43-iterator-and-fail-fast/2-summary.md)).
+- 표에 없는 구조: 그래프([08-graph](../08-graph/2-summary.md)) · 트라이([09-trie](../09-trie/2-summary.md))는 이 주제가 연 여섯 언어의 컬렉션 문서(`java.util` · C++ [containers] · Python `collections` · Go `container/*` · Rust `std::collections` · ECMAScript의 컬렉션 두 장)에 없다. 표준 라이브러리의 나머지 전체는 훑지 않았다. 필요하면 맵과 목록을 엮어 직접 만든다.
+- fail-fast 확인에 쓰이는 것은 컬렉션마다 다르다.
+  - Java `ArrayList` · `HashMap` · `TreeMap`은 "고친 횟수"를 센다. 반복자가 만들어질 때의 수와 지금의 수를 견준다(구현은 [java/syntax/43](../../../languages/java/syntax/43-iterator-and-fail-fast/2-summary.md)).
+  - Java `ArrayDeque`에는 이 수가 없다. 반복자는 처음 크기만큼 돌려고 하다가 빈 칸을 읽으면 던진다(OpenJDK 21.0.5 `ArrayDeque.java`의 `nonNullElementAt`). 위 실험에서 마지막 원소를 지나서야 던진 까닭이다.
 
 ## 적용 — 풀어나가는 법
 
 ### 1. 낯선 언어의 컬렉션을 만났을 때 — 세 가지를 찾는다
 
-1. **구조** — 문서의 첫 문장을 읽는다. 대개 거기 있다("Resizable-array implementation", "based on a B-Tree", "implemented with a growable ring buffer"). 없으면 표준이 구조를 정하지 않은 것이다(C++ · JavaScript). 그때는 복잡도 문장과 쓰는 구현의 문서를 본다.
+1. **구조** — 문서의 첫 문장을 읽는다. 대개 거기 있다("Resizable-array implementation", "based on a B-Tree", "implemented with a growable ring buffer"). 없으면 그 문서가 구조를 약속하지 않은 것이다(C++ `std::map` · JavaScript · Python `deque`). 그때는 복잡도 문장과 쓰는 구현의 문서를 본다.
 2. **도는 차례** — 넣은 차례인가, 정렬된 차례인가, 약속이 없는가. 약속이 없는 맵을 돈 결과를 화면 · 테스트 · 직렬화에 그대로 쓰지 않는다.
 3. **돌면서 고치면** — 4절의 다섯 갈래 가운데 어디인가. ④와 ⑤에 속하면 도구가 알려 주지 않는다는 뜻이다.
 
@@ -327,7 +329,7 @@ g++ -std=c++20 -O0 -D_GLIBCXX_DEBUG -o app_dbg app.cpp && ./app_dbg
 
 ### 1. 다른 언어의 습관으로 덱의 가운데를 인덱스로 읽는다
 
-- 현상: 슬라이딩 윈도 · 이진 탐색 코드를 Python으로 옮겼더니 데이터가 두 배일 때 시간이 네 배다.
+- 현상: 덱의 가운데를 번호로 읽는 루프를 Python으로 옮겼더니 데이터가 두 배일 때 시간이 네 배다.
 - 보이는 형태: 예외 없음. CPU 한 코어 100%. 프로파일에서 `deque`의 인덱스 읽기 줄이 대부분을 차지한다.
 - 원인: `collections.deque`의 가운데 읽기는 O(n)이다(문서 · 위 실험). C++ `std::deque`나 Rust `VecDeque`의 O(1)을 이름만 보고 옮겼다.
 - 대처: 가운데를 읽어야 하면 `list`를 쓴다(문서가 그렇게 권한다). 양 끝만 쓰는 자리에만 `deque`를 둔다. 옮기기 전에 그 언어의 문서 첫 문장과 비용 문장을 읽는다.
@@ -363,7 +365,7 @@ g++ -std=c++20 -O0 -D_GLIBCXX_DEBUG -o app_dbg app.cpp && ./app_dbg
 ## 핵심 문장
 
 - 표준 컬렉션의 이름은 구조를 약속하지 않는다. 같은 "deque"가 Python에서는 가운데 읽기 O(n), C++ · Rust에서는 O(1)이다.
-- 비용의 약속이 어디 적혀 있는지가 언어마다 다르다. Java · Rust는 클래스 문서가 구조를 말하고, C++ 표준은 복잡도와 무효화 규칙만 정하고, ECMAScript 명세는 "평균 부분 선형"만 요구한다.
+- 비용의 약속이 어디 적혀 있는지가 언어마다 다르다. Java · Rust는 클래스 문서가 구조를 말하고, C++ 표준은 `std::map`에 복잡도와 무효화 규칙만 정하고, ECMAScript 명세는 "평균 부분 선형"만 요구한다.
 - 돌면서 고치는 같은 실수가 다섯 갈래로 끝난다 — 컴파일 오류, 예외, 정해진 동작, 조용한 건너뜀, 정의되지 않은 동작. 뒤로 갈수록 늦게, 조용히 틀린다.
 - 예외는 최선 노력이다. Java `ArrayDeque`는 다 지운 뒤에 던졌고, Python `list`는 던지지 않는다. 예외가 없다는 것은 맞게 돌았다는 증거가 아니다.
 - C++의 무효화 규칙은 구조에서 나온다. 한 덩어리 배열이면 옮길 때 전부, 노드면 지운 것만, 표 + 노드면 반복자만 죽고 주소는 산다.
@@ -383,11 +385,12 @@ g++ -std=c++20 -O0 -D_GLIBCXX_DEBUG -o app_dbg app.cpp && ./app_dbg
 - 근거 문서(2026-12-31에 받은 판)
   - Java SE 21 API 문서 — `ArrayList` · `LinkedList` · `ArrayDeque` · `HashMap` · `LinkedHashMap` · `TreeMap` · `PriorityQueue` · `ConcurrentModificationException` · `CopyOnWriteArrayList` · 패키지 `java.util.concurrent` <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html>
   - C++ 작업 초안 — [vector.overview] · [vector.modifiers] · [deque.overview] · [deque.modifiers] · [list.modifiers] · [associative.reqmts.general] · [unord.req.general] · [priority.queue] <https://eel.is/c++draft/containers> · [iterator.requirements.general] <https://eel.is/c++draft/iterator.requirements.general>
+  - OpenJDK 21.0.5 소스 `java/util/ArrayDeque.java`(JDK에 딸린 `src.zip`) · CPython 3.12.3 소스 <https://github.com/python/cpython/blob/v3.12.3/Modules/_collectionsmodule.c>
   - GCC 13.3.0 libstdc++ 헤더 — `bits/stl_map.h`(`_Rb_tree`) · `bits/stl_tree.h`("Red-black tree class") · `bits/stl_deque.h` · `debug/safe_iterator.h` · libstdc++ 매뉴얼 「Using the Debug Mode」 <https://gcc.gnu.org/onlinedocs/libstdc++/manual/debug_mode_using.html>
   - Python 3.12 문서 — `collections.deque` <https://docs.python.org/3.12/library/collections.html> · 사전 뷰와 넣은 차례 <https://docs.python.org/3.12/library/stdtypes.html> · `heapq` <https://docs.python.org/3.12/library/heapq.html> · 설계 FAQ(목록 · 사전의 구현) <https://docs.python.org/3.12/faq/design.html> · 튜토리얼 「for Statements」 <https://docs.python.org/3.12/tutorial/controlflow.html> · 「Using Lists as Queues」 <https://docs.python.org/3.12/tutorial/datastructures.html>
   - Go 언어 명세 — 슬라이스 타입 · 맵 타입 · `for` 문의 range 절 <https://go.dev/ref/spec> · `container/list` · `container/heap` <https://pkg.go.dev/container/heap> · Go 1.24 릴리스 노트(맵의 새 구현) <https://go.dev/doc/go1.24> · `go doc slices.DeleteFunc`(go1.27.1)
   - Rust 표준 라이브러리 문서 — `std::collections`(고르는 법 · 비용 표) <https://doc.rust-lang.org/std/collections/index.html> · `HashMap` · `VecDeque` · `BTreeMap` · `BinaryHeap` · `LinkedList` · 오류 E0502 <https://doc.rust-lang.org/error_codes/E0502.html>
-  - ECMAScript 명세(초안) — 24.1 Map Objects · `Map.prototype.forEach` · 24.2 Set Objects <https://tc39.es/ecma262/multipage/keyed-collections.html> · `%ArrayIteratorPrototype%.next` <https://tc39.es/ecma262/multipage/indexed-collections.html>
+  - ECMAScript 명세(초안) — 24.1 Map Objects · `Map.prototype.forEach` · 24.2 Set Objects <https://tc39.es/ecma262/multipage/keyed-collections.html> · `%ArrayIteratorPrototype%.next` · `Array.prototype.shift` <https://tc39.es/ecma262/multipage/indexed-collections.html>
 - 실험 목록(2026-12-31, Linux x86-64, 모두 한 PC에서)
   - `itermod.py`(CPython 3.12.3) — 가운데 칸 읽기 `list` · `deque` n = 10만 ~ 80만, 돌면서 짝수 지우기 `list` · `deque` · `set` · `dict`
   - `IterMod.java`(OpenJDK 21.0.5 Temurin) — 돌면서 짝수 지우기, 일반 컬렉션 다섯과 동시성 컬렉션 셋, `PriorityQueue`에 수 여섯을 넣고 `poll`
@@ -395,5 +398,5 @@ g++ -std=c++20 -O0 -D_GLIBCXX_DEBUG -o app_dbg app.cpp && ./app_dbg
   - `main.go`(go1.27.1) — 슬라이스 지우기, 맵 지우기, 맵에 넣기 1000번 × 세 번 실행(자리를 잡은 맵 · 잡지 않은 맵)
   - `itermod.rs` · `retain.rs`(rustc 1.92.0) — 돌면서 `retain`(컴파일 오류 E0502), `retain`만
   - `itermod.cpp`(g++ 13.3.0 `-std=c++20 -O0`, 보통 빌드와 `-D_GLIBCXX_DEBUG`) — `vector` 돌면서 지우기, `map`의 옳은 꼴, `push_back` 전후 저장소, `list` 원소 주소
-  - `pq.cpp` · `pq.rs` · `heapq` 한 줄 — 같은 수 여섯을 넣고 하나 꺼내기
+  - `pq.cpp` · `pq.rs` · `heap.go` · `heapq` 한 줄 — 같은 수 여섯을 넣고 하나 꺼내기
   - 돌리지 않은 것: 다른 컴파일러 · 다른 표준 라이브러리(libc++ · MSVC)의 `std::deque` · `std::map` 구현, 다른 JavaScript 엔진. 표의 "libstdc++" 칸은 이 PC의 헤더에서만 확인했다.
