@@ -303,6 +303,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 10-non-comparison-sort | 계수·기수 정렬 | 09 | 키 범위 큼 → 메모리 폭발 | 정수 키 대량 정렬 | CLRS 8 | 권장 | `algorithm/05-non-comparison-sort` |
 | 11-external-sort-and-k-way-merge | 메모리보다 큰 데이터 정렬, k-way 병합 | 06, data-structure/10-heap | 정렬 메모리 초과 → DB 디스크 스필로 쿼리 수십 배 느림 | DB `ORDER BY`, LSM compaction, MapReduce shuffle | CMU 15-445 L11 | 권장 | 신규 |
 | 12-hash-functions | 좋은 해시의 조건·유니버설 해싱·SipHash, 암호/비암호 구분 | data-structure/07-hashmap | 예측 가능 해시 → HashDoS; 암호 해시를 해시맵에 → 느림, 비암호 해시를 무결성에 → 위조 | 해시맵, 샤딩, 체크섬 | CLRS 11.3 · Aumasson–Bernstein 2012 (SipHash) | 권장 | 신규 |
+| 35-similarity-hashing-minhash-simhash | 유사도 해시: 슁글과 자카드, MinHash 서명(최솟값이 같을 확률 = 자카드)·min-wise 독립, LSH의 띠와 버킷 `1 − (1 − s^r)^b`, SimHash(무작위 초평면의 부호·해밍 거리), 블록으로 가까운 지문 찾기(읽는 자리: hash-functions 뒤) | 12, math/05-counting-and-birthday-bound | 슁글이 작음·공통 머리말 → 후보 쌍 폭증; 임계값 근처의 쌍 → 조용히 놓침; 씨앗·해시가 바뀜(실행마다 다른 `hash()`) → 서명이 하나도 안 맞음; 짧은 글 → 낱말 하나에 지문이 크게 바뀜; 포함 관계 → 자카드가 낮게 나옴 | 크롤러의 거의 같은 문서 제거, 검색 결과 접기, Elasticsearch `min_hash`, 벡터의 근사 최근접 | Broder 1997 · Broder 외 "Min-Wise Independent Permutations" · Charikar 2002 · Har-Peled–Indyk–Motwani 2012 · Manku 외 2007 · MMDS 3장 슬라이드 | 심화 | 신규 |
 
 ### 3.3 기법
 
@@ -314,7 +315,9 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 16-parametric-search | 최적화 → 결정 문제 + 이진 탐색 | 04 | 단조성 가정 위반 → 오답 | 용량 산정 역산 | — | 권장 | `algorithm/07-parametric-search` |
 | 23-greedy | 국소 최적 선택과 교환 논증 | 02 | 증명 없는 탐욕 → 반례에서 오답 | 허프만, 스케줄링, MST | CLRS 16 | 필수 | `algorithm/23-greedy` |
 | 24-divide-conquer | 분할정복·마스터 정리 | 03 | 균형 안 맞는 분할 → 최악 복잡도 | 병합 정렬, 분산 집계 | CLRS 4 | 필수 | `algorithm/24-divide-conquer` |
+| 32-parallel-algorithms-fork-join | 병렬 알고리즘: 계산 DAG의 일(work)·스팬(span)·병렬도, 탐욕 스케줄러의 한계 `T1/P + T∞`, 작업 훔치기, 잎의 크기, 병렬 병합 정렬·병렬 누적합(읽는 자리: divide-conquer 뒤) | 24, language/14-concurrency-models | 잎이 너무 작음 → 한 스레드보다 20배 느림; `fork()` 바로 뒤 `join()` → 한 줄로만 풀림; 병합을 차례대로 → 코어를 늘려도 속도 향상이 멈춤; `parallelPrefix`에 결합 법칙이 서지 않는 연산 → 에러 없이 틀린 값 | `Arrays.parallelSort`·`parallelPrefix`, 병렬 스트림, `ForkJoinPool` | Blumofe–Leiserson 1999 · MIT 6.172 강의 7·8 · Brent 1974 · Blelloch "Prefix Sums" · Lea "A Java Fork/Join Framework" · JDK 21 소스 | 심화 | 신규 |
 | 25-dp-basics | 최적 부분 구조 + 중복 부분 문제 | 03 | 메모이제이션 없는 재귀 → 지수 시간 | diff(LCS), 편집 거리 | CLRS 15 | 필수 | `algorithm/21-dp-basics` |
+| 31-edit-distance-lcs-and-diff | 최장 공통 부분수열(LCS)·편집 거리·diff의 최단 편집 스크립트(Myers O(ND))·patience(읽는 자리: dp-basics 뒤 · dp-advanced 앞) | 25 | 전체 표를 잡음 → 큰 파일에서 `OutOfMemoryError`; 기본 `git diff`를 최단으로 가정 → 변경량 지표 과대; `difflib` autojunk → 200줄부터 유사도 급락; UTF-16 코드 유닛으로 센 거리 → 이모지·조합형 한글에서 임계값 어긋남 | `git diff`·병합의 줄 비교, 오타 보정(fuzziness), 승인 테스트의 비교 | Myers 1986 · Hirschberg 1975 · Jurafsky–Martin SLP3 2.9 · git `xdiff/` 소스 | 심화 | 신규 |
 | 26-dp-advanced | 비트마스크·구간·트리 DP | 25 | 상태 공간 폭발 → OOM | 최적 스케줄, 쿼리 조인 순서 최적화(System R) | CLRS 15 · Selinger 외 1979 | 심화 | `algorithm/22-dp-advanced` |
 | 27-backtracking | 가지치기 전수 탐색 | 03 | 지수 시간 → **정규식 백트래킹(ReDoS)** 로 이어짐 | 제약 만족, 정규식 엔진 | — | 권장 | `algorithm/13-backtracking` |
 | 32-bit-manipulation | 비트 트릭·마스크 | 02 | 부호 있는 오른쪽 시프트 부호 확장; 1<<31 음수 | 플래그, 비트맵, 해시 | Warren 『Hacker's Delight』 | 권장 | `algorithm/29-bit-manipulation` |
@@ -347,6 +350,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 
 | slug | 요지 | 선행 | ⚠ 깨지면 | 🔧 쓰이는 곳 | 📚 | 등급 | 기존 |
 |---|---|---|---|---|---|---|---|
+| 37-automata-and-chomsky-hierarchy | 유한 오토마타 ⊂ 푸시다운 ⊂ 튜링 기계, 문법의 네 유형, 정규식으로 못 하는 것의 까닭(읽는 자리: 39 뒤 · 40 앞) | language/02-lexing-and-regular-languages, language/03-parsing-grammars-ast, math/03-sets-relations-orders | 중첩 JSON을 정규식으로 뽑음 → 깊이가 생긴 줄에서만 잘린 조각; 역참조 패턴을 선형 엔진으로 옮김 → `invalid escape sequence`; 규칙을 스크립트로 받음 → 규칙끼리 같은지 확인 불가 | 렉서·파서의 분업, 입력 검증 형식 선택, 제약 디코딩 | Sipser 18.404 강의 3–5·7·10 · Chomsky 1956 · W3C TAG "Rule of Least Power" | 권장 | 신규 |
 | 39-randomized-algorithms | 라스베이거스·몬테카를로, 기대 복잡도 | math/08-expectation-variance-tails | 결정적 시드 → 적대적 입력에 최악 재현 | 랜덤 피벗, 스킵 리스트, 샘플링 | CLRS 5 · 7.3 | 심화 | 신규 |
 | 40-complexity-p-np | P·NP·NP완전·환원·근사 | 02 | NP-hard 문제에 정확해 고집 → 무한 대기; 근사·휴리스틱 선택 기준 부재 | 스케줄링·빈 패킹·SAT 솔버 | CLRS 34 · Sipser 3부 [?] | 권장 | 신규 |
 | 41-computability-and-halting | 정지 문제·라이스 정리 | 40 | "모든 버그를 잡는 정적 분석기" 기대 → 오탐/미탐 불가피성 오해 | 정적 분석·타입 검사의 한계 | Sipser 4·5장 [?] | 심화 | 신규 |
