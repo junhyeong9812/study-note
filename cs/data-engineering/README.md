@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §18a에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 18 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 19 · 검수 완료 0
 
 > **번호 메모**: 기존 §18(data-analysis)과 §19~§21 번호를 유지하려고 18a로 끼웠다. 읽는 순서는 **18a → 18**이다 — 만든 데이터를 옮기고 관리한 뒤 판단한다.
 > 흐름: 원천과 파생 → 분석 저장소와 모델 → 옮기기(CDC·배치·스트림) → 안전하게 다시 돌리기 → 계약·품질·계보 → 보존·삭제 → 조직. 이 영역의 "깨지면"은 크래시로 보이지 않는다. **파이프라인은 초록인데 숫자가 틀린** 모양으로 보인다 — ⚠ 칸에는 가능한 한 "어느 숫자가 어떻게 어긋나 보이나"를 적었다. 엔진 기능에 가까운 temporal 테이블(database/50)과 DB 서버 타임아웃(database/22)은 database에 둔다.
@@ -23,6 +23,7 @@
 | 03 | `dimensional-modeling` | 팩트·차원·**grain(한 행의 뜻) 선언**, 스타 vs 스노우플레이크, 가산·반가산·비가산 지표, 공통 차원(conformed) | 필수 | 초안(Claude) | [03-dimensional-modeling](03-dimensional-modeling/) |
 | 04 | `slowly-changing-dimensions` | SCD Type 0~3(+4·6·7), 대리 키와 내구 키, 유효 기간 컬럼 | 필수 | 초안(Claude) | [04-slowly-changing-dimensions](04-slowly-changing-dimensions/) |
 | 13 | `data-vault` | Hub(비즈니스 키)·Link(관계)·Satellite(시점별 속성), 적재 이력 보존형 통합 모델 | 심화 | 초안(Claude) | [13-data-vault](13-data-vault/) |
+| 19 | `transformation-layers-and-semantic-layer` | 변환의 층과 시맨틱 레이어: 원본 → 정제 → 마트로 쌓는 변환, SQL 변환을 모델로 나누고 `ref`로 잇기, **단위 테스트와 데이터 테스트의 차이**, 지표의 정의를 한 곳에 두기(엔티티·차원·지표, 비율 지표의 재계산)(읽는 자리: 04 뒤) | 권장 | 초안(Claude) | [19-transformation-layers-and-semantic-layer](19-transformation-layers-and-semantic-layer/) |
 
 ## 18a.3 옮기기와 다시 돌리기
 
