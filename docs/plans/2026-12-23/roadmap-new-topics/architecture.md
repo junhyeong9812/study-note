@@ -241,3 +241,80 @@ CPU 시간의 식(명령어 수 × CPI × 사이클 시간)과 IPC, CPI를 기�
 ### 출처 대조 (2026-12-31)
 
 정리 글의 사실 문장 약 130개를 새로 받은 원문(커널 문서 여섯 · ABI 문서 · 커널 소스 둘 · turbostat 매뉴얼 · Le Sueur · Heiser 2010 · LLVM · Google Benchmark 문서)과 이 PC의 sysfs, 다시 돌린 실험으로 대조했다. 정리 글 25곳(덧붙인 조건 포함), 질문 2곳, 정답 6곳, 단계 학습 4곳을 고쳤다. 가장 큰 것은 둘이다. 첫째, 열 스로틀링이 커널 로그에 남는다고 적었지만 `therm_throt.c`는 뜨거운 상태가 이어지고 평균 온도가 더 오를 때만 찍는다. 이 PC도 횟수는 61,080번인데 같은 부팅의 로그에는 그 글이 없었다. 둘째, 논문의 "2009년 플랫폼에서는 DVFS가 에너지를 늘린다"는 유휴 전력을 0으로 둔 셈이고, 유휴 에너지를 더하면 가장 낮은 주파수가 가장 적게 쓴다고 뒤집히는데 정답 글이 이것을 빼고 근거로 들었다. 그 밖에 터보가 올리는 코어("한둘"이 아니라 하나 이상), `peak_power`에는 시간 창이 없다는 것, EPP가 깊은 유휴를 막는다는 말, 실험 2의 셋째 회에서 튄 24 스레드 값과 load average, 실험 4의 배수(2.3–3.9배), 다른 질문을 가리키던 6번 질문을 바로잡았다. 실험 2(스레드 1 · 2 · 4 · 8개, 8초씩 2회)와 실험 3 · 6은 글과 같은 값이 나왔다. 실험 4는 느리게 시작한 것이 열 번 가운데 세 번(글은 여섯 번), 100 ms 간격의 배수가 약 2.5배(글은 2.6–3.1배)라 글에 덧붙였다. 24 스레드 100초(실험 5)는 다시 돌리지 않고 남은 출력과 대조했다. 남은 약한 곳: 주파수를 붙잡은 것이 전력 상한인지는 확인하지 못했고, 수치는 다른 작업이 함께 돌던 노트북 한 대의 것이다.
+
+## 28-memory-errors-and-ecc — 메모리 오류와 ECC (2026-12-31)
+
+### 범위
+
+DRAM 셀과 리프레시, 메모리 오류의 원인(소프트 오류 · 하드 오류)과 현장 조사의 빈도, ECC 메모리의 자리(데이터 64비트 + 검사 8비트 · 메모리 컨트롤러)와 CE · UE, 운영체제의 처리(machine check · hwpoison · `SIGBUS` · 페이지 빼기), 스크러빙, rowhammer(원인 · 권한 상승 · ECC와 TRR의 한계), 메모리 오류가 조용한 손상이 되는 네 길과 검사합을 계산하는 자리. 읽는 자리는 12편 뒤다.
+
+파일: `1-question.md`(질문 10) · `2-summary.md`(459줄) · `3-answer.md` · `4-study.md`(절 8 · 통합 Q10 · 새 질문 없음) · `metadata.md`. 영역 목록은 `curriculum.md` 4.4절의 27 뒤에 줄을 더하고 생성기로 `cs/architecture/README.md`를 다시 만들었다.
+
+초안 칸의 날짜는 이 작업의 기준일(2026-12-31)로 적었다. 실험을 돌리고 출처를 연 날은 PC의 시계로 2027-01-02라 글의 실험 라벨과 "열어 확인"에는 그 날짜를 적었다(26 · 27편과 같은 처리).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 해밍 거리 · 최소 거리 · 해밍(7,4) · SECDED의 정의와 (8,4) 부호의 1 · 2비트 전수 실험 — `cs/math/14-information-theory-basics` 4절이 깊게 다룬다. 부호를 다시 정의하지 않고 가리켰다. 이 편의 부호 실험은 메모리의 폭(72,64)으로 3 · 4비트 오류의 결과만 더했다(그 글이 다루지 않은 부분).
+- 디스크 쪽의 조용한 손상 · 검사합을 두는 자리 · 디스크 스크러빙 · "그 층 아래의 손상만 잡는다" — `cs/os/33-data-integrity-checksums`. 이 편은 메모리 쪽(검사합 계산의 앞과 뒤)만 다루고 가리켰다.
+- rowhammer 때문에 pagemap의 물리 페이지 번호를 가린다는 한 줄 — `cs/os/10-paging-and-tlb`. 가리켰다.
+- crash 모델 밖의 손상(비트 뒤집힘)을 고장 모델의 어디에 두나 — `cs/distributed/02-system-and-failure-models`. 후속으로 가리켰다.
+- 파일 끝 너머의 mmap 접근이 내는 `SIGBUS` — `cs/os/14-mmap-and-page-cache`. 장애 3에서 가르는 법으로 가리켰다.
+- `languages/` · `playground/`에는 ECC · rowhammer · EDAC를 다룬 글이 없었다(낱말 검색. `languages/ts`에서 걸린 것은 다른 낱말의 일부였다).
+
+범위 밖이라 쓰지 않은 것: CPU 캐시 · 레지스터의 오류와 CPU 자체의 조용한 계산 오류, DDR5의 칩 안 ECC와 오류 검사 · 스크럽(ECS), chipkill의 부호 구조, 메모리 미러링 · 예비(sparing) · PPR, GPU 메모리의 ECC, 저장 장치 안의 ECC(os/33이 한 줄), rowhammer의 공격 기법 세부(Half-Double · 브라우저 · 원격), Hsiao 부호.
+
+### 연 출처
+
+받은 원문은 작업 자리의 `nt-src/new-076/`에 있다. 커널 문서와 소스는 GitHub raw의 `master`다.
+
+- Kim 외, ISCA 2014(PDF, `pdftotext`) — 초록, 1절(129개 가운데 110개 · 2012 · 2013년 모듈 전부), 2.1–2.4절(칩 · 랭크 · 모듈, 셀 = 커패시터 + 접근 트랜지스터, wordline · bitline, 64 ms · 8,192번 · 7.8 µs), 3–4절(원인, 코드 1a · 1b), 6.3절과 표 5, 8.1절(ECC의 12.5% · 리프레시 1.4–4.5% → 11.0–35.0%), 8.2절(PARA). 처음 받으려던 주소는 시간 초과라 공저자의 ETH 쪽 사본을 받았다.
+- Schroeder · Pinheiro · Weber, SIGMETRICS 2009(PDF, `pdftotext`) — 초록, 1절(정의 · 소프트와 하드), 2.1절(SECDED · chipkill · 스크러버 · 45분에 1 GB), 2.2절(기간과 메모리 종류), 3.1 · 3.2절, 4.2절, 7절의 결론 1 · 5 · 7.
+- Seaborn · Dullien, Project Zero 블로그 2015(HTML에서 글만 뽑음) — 개요, 코드의 설명(같은 뱅크 · 다른 행), double-sided, 실험 결과(ECC 없는 노트북), TRR · MAC의 언급, BIOS 갱신 전후(5분 안쪽 → 약 40분).
+- Frigo 외, IEEE S&P 2020 TRRespass(PDF, `pdftotext`) — 초록과 1절만.
+- Linux 커널 `Documentation/admin-guide/RAS/main.rst` — RAS의 뜻, 오류의 네 갈래, `dmidecode`의 두 예, "ECC memory" 절과 각주, EDAC의 목적.
+- `Documentation/ABI/testing/sysfs-devices-edac` — `ce_count` · `ue_count` · `seconds_since_reset` · `reset_counters` · `sdram_scrub_rate` · `dimm_ce_count` · `dimm_label`.
+- `Documentation/mm/hwpoison.rst` · `mm/memory-failure.c`(로그의 글 · `action_name` · `pr_fmt`) · `Documentation/admin-guide/sysctl/vm.rst`(`memory_failure_early_kill` · `memory_failure_recovery`).
+- `Documentation/arch/x86/x86_64/machinecheck.rst` · `Documentation/edac/scrub.rst`(들머리) · `Documentation/ABI/testing/sysfs-memory-page-offline` · `Documentation/filesystems/proc.rst`(`HardwareCorrupted` · `EarlyMemtestBad`).
+- 이 PC의 매뉴얼 페이지 sigaction(2)(`BUS_MCEERR_AR` · `BUS_MCEERR_AO`) · madvise(2)(`MADV_HWPOISON`).
+- OpenZFS 문서 `docs/Performance and Tuning/Hardware.rst`의 "ECC Memory" 절(GitHub raw).
+
+받아 두었지만 글에 쓰지 않은 것: `Documentation/driver-api/edac.rst` · `Documentation/edac/memory_repair.rst`. 열지 못한 것: rasdaemon의 README(404 — 글에서 이 도구를 말하지 않았다), Sridharan 외 ASPLOS 2015(403 — 쓰지 않았다), JEDEC 규격(열지 않음).
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: i7-13700HX 노트북 · Linux 7.0.0-44 · OpenJDK 21.0.5 Temurin. 코드와 출력은 작업 자리의 `nt-tmp/new-076/`에 있다.
+
+1. `FlipEffect.java` — `long` · `double` · 문자열 · 주소 값의 한 비트 뒤집기(글에는 앞의 셋만). 결정적.
+2. `Secded72.java` — 확장 해밍 (72,64)에 1 · 2 · 3 · 4비트 오류의 모든 자리 조합. 3비트의 76.0%가 잘못된 정정, 4비트의 약 1.1%가 보고 없음. 결정적. 이 부호는 실험용으로 짠 것이고 실제 컨트롤러의 부호와 비율이 다를 수 있다고 글에 적었다.
+3. `readpc.sh` — `edac/mc` 항목 0개 · `HardwareCorrupted` 0 kB · `memory_failure_recovery` 1 · `memory_failure_early_kill` 0.
+4. `Scrub.java` — 단어 2^27개 · 오류 200,000개 · 주기 다섯 가지 · 씨앗 다섯. 오류의 빈도는 예시다. 지우지 않을 때의 평균 148.4는 n² ÷ 2m ≈ 149와 맞는다.
+5. `ChecksumOrder.java` — CRC-32 계산의 앞과 뒤. 결정적.
+
+돌리지 못한 것: rowhammer 시험(하드웨어를 일부러 오동작시키고 이 PC의 데이터를 망가뜨릴 수 있다), `MADV_HWPOISON` · `dmidecode` · 페이지 빼기(root), EDAC 횟수 읽기(이 PC에 `mc0`가 없다), 진짜 메모리 오류의 관찰. 글의 실험 목록에 밝혔다. 실험 1 · 2 · 4 · 5는 하드웨어의 동작을 프로그램으로 흉내 낸 것이다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋다.
+
+| 넣을 파일 | 자리 | 줄 |
+|---|---|---|
+| `cs/architecture/12-cache-organization/2-summary.md` | "관련 주제·근거"의 후속 | `[28-memory-errors-and-ecc](../28-memory-errors-and-ecc/2-summary.md) — DRAM에서 읽은 값이 쓴 값과 다를 때(ECC · CE와 UE · rowhammer)` |
+| `cs/architecture/11-memory-hierarchy-and-locality/2-summary.md` | "관련 주제·근거"의 후속 | 같은 링크 — DRAM 셀과 리프레시 |
+| `cs/math/14-information-theory-basics/2-summary.md` | 4절의 "서버 ECC 메모리가 쓰는 계열이다" 줄 · "쓰이는 자료구조·알고리즘"의 해밍 부호 줄 · "관련 주제·근거"의 후속 | `[architecture/28-memory-errors-and-ecc](../../architecture/28-memory-errors-and-ecc/2-summary.md) — 부호가 하드웨어의 어디에 놓이나, (72,64)에서 3 · 4비트 오류의 결과` |
+| `cs/math/16-math-symptom-index/2-summary.md` | "정정 부호가 있는데 값이 조용히 틀림" 줄 | 같은 링크(경로는 `../../architecture/…`) |
+| `cs/os/33-data-integrity-checksums/2-summary.md` | "끝에서 끝까지" 절의 "메모리 · 네트워크 · 앱 버그로 이미 틀린 값을 쓰면" 줄 · "관련 주제·근거"의 선행 | 같은 링크 — 검사합 계산 앞의 메모리 손상 |
+| `cs/os/10-paging-and-tlb/2-summary.md` | pagemap의 PFN을 가린다는 줄(Rowhammer) | 같은 링크 — rowhammer의 원인과 막는 길 |
+| `cs/distributed/02-system-and-failure-models/2-summary.md` | 장애 시나리오의 "비트 뒤집힘 · 펌웨어 버그는 crash 모델 바깥이다" 줄 | 같은 링크 — 비트 뒤집힘이 어디서 오나 |
+| `cs/architecture/22-arch-symptom-index/2-summary.md` | 증상 줄 | 증상 "검사합은 맞는데 값이 틀리다" · "프로세스가 `SIGBUS`(hardware memory corruption)" · "한 기계에서만 무작위로 죽는다" → 28편 |
+| `cs/security/32-container-and-sandbox-isolation/2-summary.md` | "관련 주제·근거"의 연결 | 같은 링크 — 같은 물리 기계를 나눠 쓸 때의 rowhammer |
+
+### 확인하지 못한 것
+
+- 이 PC의 메모리가 ECC가 아닌지. `edac/mc`에 항목이 없다는 것까지만 봤다(`dmidecode`는 root). 글에도 확정하지 못한다고 적었다.
+- 실제 메모리 컨트롤러가 쓰는 부호 행렬과, 그 부호에서 3 · 4비트 오류가 잘못 고쳐지는 비율. 실험 2의 비율은 내가 짠 확장 해밍 부호의 것이다.
+- Schroeder 외의 "1.7–2.3%"가 어느 기간의 확률인지는 그림 4 왼쪽을 가리키는 본문 문장까지만 읽었다(그림의 축은 글로 뽑히지 않았다). 글에는 "두 플랫폼의 예로"라고만 적었다.
+- DDR4 · DDR5 세대의 현장 오류율. 글의 빈도는 2006–2008년 장비의 것이다.
+- TRR의 동작 세부와 DDR5의 보호 장치. TRRespass는 초록과 1절만 읽었다. JEDEC 규격은 열지 않았다.
+- "ECC가 있으면 rowhammer 때 CE가 몰려서 날 수 있다"는 해석이다(글에 해석으로 표시).
+- 64 ms · 8,192번의 리프레시는 Kim 외가 DDR3 규격을 인용한 것을 옮겼다. 규격 자체는 보지 않았다.
+- hwpoison 문서의 머리말은 2009년에 쓴 글이다. 로그의 글과 `action_name`은 `master`의 소스로 확인했지만, 이 PC(Linux 7.0)에서 실제 UE가 났을 때의 로그는 보지 못했다. 질문 6의 로그는 소스의 꼴로 지은 예다.
