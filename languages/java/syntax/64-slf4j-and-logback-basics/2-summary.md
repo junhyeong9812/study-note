@@ -196,7 +196,7 @@ ERROR 16) 예외 java.lang.NumberFormatException: For input string: "12a" 가 �
 - ★ **예외를 글자로 만들면 한 줄만 남는다.** 15 는 `e.toString()` 을 이어 붙였고 16 은 예외가 마지막 자리가 아니다. 문서는 뒤의 경우를 「it will be treated as a plain object and its stack trace will NOT be printed」라고 적는다. `e.getMessage()` 를 넘긴 것도 같다 — 어느 줄에서 났는지와 원인(`Caused by`)이 로그에 남지 않는다.
 - **마지막의 예외는 자리가 남아 있어도 예외로 빠진다.** 14 에서 둘째 `{}` 는 글자 그대로 남고 스택 트레이스가 찍혔다. 예외를 글자로도 찍고 싶다고 자리를 하나 더 두면 `{}` 가 보인다.
 - **예외만 넘기는 메서드도 있다.** `log.error("수가 아님", e)` — `error(String, Throwable)` 이다.
-- **스택 트레이스를 몇 줄 찍을지는 패턴이 정한다.** 위 출력은 패턴에 `%ex{2}` 를 적어 두 줄로 줄인 것이다((8)).
+- **스택 트레이스를 몇 줄 찍을지는 패턴이 정한다.** 위 출력은 패턴에 `%ex{2}` 를 적어 예외의 줄 아래의 프레임을 둘로 줄인 것이다((8)).
 - 로그만 남기고 예외를 삼키는 것 · 층마다 잡아서 찍고 다시 던지는 것이 왜 나쁜가는 [25번](../25-exceptions/)과 [`cs/software-design/17`](../../../../cs/software-design/17-error-messages-and-log-level-policy/) 장애 2 가 다룬다.
 
 ### (6) 설정 파일 찾기 — `logback-test.xml` · `logback.xml` · 없으면 콘솔에 DEBUG
@@ -225,12 +225,12 @@ logback.xml 과 logback-test.xml 둘 다  [test] INFO  Pay - info 줄
 ```
 
 - **파일의 뼈대는 셋이다.** 매뉴얼은 `<configuration>` 안에 `<appender>` 가 0개 이상, `<logger>` 가 0개 이상, `<root>` 가 하나까지 온다고 적는다. `<appender>` 는 `name` 과 `class` 가 꼭 있어야 하고, `<logger>` 는 `name` 이 꼭 있고 `level` 과 `additivity` 를 고를 수 있다. `<root>` 는 `level` 만 받는다.
-- ★ **찾는 차례가 정해져 있다.** 매뉴얼의 차례 — 시스템 속성 `logback.configurationFile` 이 가리키는 파일, 클래스패스의 `logback-test.xml`, 클래스패스의 `logback.xml`, 아무것도 없으면 `BasicConfigurator`. 셋을 함께 두자 위의 것이 쓰였다.
+- ★ **찾는 차례가 정해져 있다.** 매뉴얼의 차례 — 시스템 속성 `logback.configurationFile` 이 가리키는 파일, 클래스패스의 `logback-test.xml`, 클래스패스의 `logback.xml`, 아무것도 없으면 `BasicConfigurator`. 셋을 함께 두자 위의 것이 쓰였다. 이 차례보다 앞에 하나가 더 있다 — `Configurator` 인터페이스를 직접 구현해 `META-INF/services` 에 등록해 두면 매뉴얼의 말로 그것이 Logback 자신의 것보다 먼저다. 등록해 돌리자 시스템 속성이 가리킨 파일도 쓰이지 않았다. 이 글의 나머지는 그런 것이 없는 경우다.
 - ★ **`logback-test.xml` 이 `logback.xml` 을 덮는다.** 테스트의 클래스패스에만 오르는 자리(`src/test/resources`)에 두면 테스트에서만 다른 설정이 된다. 매뉴얼이 이 쓰임을 적는다. 거꾸로, 이 파일이 실행 jar 에 섞여 들어가면 운영의 `logback.xml` 이 조용히 무시된다.
 - ★ **파일이 없으면 콘솔에 DEBUG 부터 다 찍힌다.** 매뉴얼은 `BasicConfigurator` 가 루트에 `ConsoleAppender` 를 달고 패턴을 `%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} -%kvp- %msg%n` 으로 둔다고 적는다. 루트의 레벨은 DEBUG 다((3)). 설정 파일을 빠뜨리면 조용해지는 것이 아니라 시끄러워진다. 라이브러리들의 `debug` 줄이 쏟아지면 설정 파일이 읽혔는지부터 본다.
-- ★ **틀린 설정은 「설정 없음」으로 돌아가지 않는다.** `<appender-ref ref="CONSOLE" />` 로 없는 이름을 가리키자 로그가 한 줄도 찍히지 않았다. 루트에 어펜더가 하나도 없게 됐기 때문이다. 닫는 태그를 빠뜨린 파일도 같았다 — `BasicConfigurator` 가 대신 돌지 않았다. 프로그램은 예외 없이 끝까지 돌았고 `isErrorEnabled()` 는 `true` 였다.
+- ★ **틀린 설정은 「설정 없음」으로 돌아가지 않는다.** `<appender-ref ref="CONSOLE" />` 로 없는 이름을 가리키자 로그가 한 줄도 찍히지 않았다. 루트에 어펜더가 하나도 없게 됐기 때문이다. 닫는 태그를 빠뜨린 파일도 같았다 — `BasicConfigurator` 가 대신 돌지 않았다. 둘째 파일에서는 `JoranException` 의 스택 트레이스가 콘솔에 찍혔지만 프로그램으로 던져지지는 않았다. 두 실행 모두 프로그램은 끝까지 돌았고 `isErrorEnabled()` 는 `true` 였다.
 - ★ **그때 남는 단서가 상태 메시지다.** 매뉴얼 — 「If warnings or errors occur during the parsing of the configuration file, logback will automatically print its internal status data on the console」. 위 실행에서는 `|-WARN in … - Appender named [CONSOLE] could not be found. Skipping attachment to Logger[ROOT].` 줄이 시작할 때 찍혔다. 경고가 없을 때도 보려면 `<configuration debug="true">` 로 켠다. 어느 파일을 읽었는지(`Found resource [logback.xml] at […]`)가 거기에 나온다.
-- **시스템 속성이 가리킨 파일이 없자 다음 차례로 넘어갔다.** `-Dlogback.configurationFile=nope.xml` 은 경고 없이 클래스패스의 `logback.xml` 로 돌았다(이 판의 관찰). 경로를 잘못 적어도 로그는 나오므로 눈에 띄지 않는다.
+- **시스템 속성이 가리킨 파일이 없자 다음 차례로 넘어갔다.** 매뉴얼의 차례도 그 파일을 찾지 못하면 클래스패스로 넘어간다고 적는다. `-Dlogback.configurationFile=nope.xml` 은 경고 없이 클래스패스의 `logback.xml` 로 돌았다(경고가 없는 것은 이 판의 관찰). 경로를 잘못 적어도 로그는 나오므로 눈에 띄지 않는다.
 - **태그 이름의 대소문자** — `<logger>` · `<root>` 같은 정해진 태그는 가리지 않고, 부품의 속성을 적는 태그(`<pattern>` · `<file>`)는 첫 글자 말고는 가린다고 매뉴얼이 적는다. 매뉴얼의 권고는 낙타 표기(camelCase)를 따르는 것이다.
 
 ### (7) 어펜더는 쌓인다 — 줄은 자기와 조상의 어펜더 모두로 간다
@@ -260,7 +260,7 @@ audit.log: DEBUG shop.order.Pay - 결제 시작
            INFO  shop.order.Pay - 결제 끝
 ```
 
-- **어펜더는 로거에 단다.** `<appender-ref ref="이름" />` 이 `<appender name="이름">` 을 그 로거에 붙인다. 어펜더 하나에 인코더 하나가 들어 있고, 인코더가 줄의 모양을 만든다((8)).
+- **어펜더는 로거에 단다.** `<appender-ref ref="이름" />` 이 `<appender name="이름">` 을 그 로거에 붙인다. 콘솔 · 파일 어펜더는 저마다 자기 인코더를 갖고, 인코더가 줄의 모양을 만든다((8)).
 - ★ **줄은 자기와 조상의 어펜더 모두로 간다.** 매뉴얼의 규칙 — 「The output of a log statement of logger L will go to all the appenders in L and its ancestors」. 루트에만 달아도 모든 로거의 줄이 나오는 까닭이다.
 - ★ **그래서 같은 어펜더를 두 군데 달면 두 번 찍힌다.** [1]에서 `shop.order.Pay` 의 줄은 `shop.order` 의 `STDOUT` 으로 한 번, 루트의 `STDOUT` 으로 한 번 갔다. 매뉴얼이 이 꼴을 「Duplicate appender」라는 예로 싣는다. 레벨만 바꾸려던 `<logger>` 에 `<appender-ref>` 까지 적으면 이렇게 된다 — 레벨만 바꿀 때는 어펜더를 적지 않는다.
 - ★ **위의 어펜더를 막는 것은 레벨이 아니라 `additivity` 다.** `shop.order.Pay` 의 `debug` 줄은 레벨이 INFO 인 루트의 어펜더로도 갔다. 레벨은 줄을 낸 로거의 유효 레벨로 **한 번** 본다((3)). 조상의 레벨은 어펜더로 올라가는 길에서 다시 보지 않는다.
@@ -293,7 +293,7 @@ java.lang.IllegalStateException: 한도 초과
 | `%logger` · `%logger{36}` · `%logger{0}` | 로거의 이름. 수는 줄여서 맞출 길이, 0 은 마지막 조각만 |
 | `%msg` | `{}` 를 채운 메시지 |
 | `%n` | 줄바꿈 |
-| `%ex` · `%ex{short}` · `%ex{3}` · `%nopex` | 스택 트레이스 전부 · 첫 줄 · 세 줄 · 찍지 않음 |
+| `%ex` · `%ex{short}` · `%ex{3}` · `%nopex` | 스택 트레이스 전부 · 예외의 줄과 프레임 하나 · 예외의 줄과 프레임 셋 · 찍지 않음 |
 | `%X{키}` · `%X{키:-기본값}` | MDC 에 넣어 둔 값 |
 | `%kvp` | 흐름식 API 의 `addKeyValue` 로 붙인 키와 값 |
 
@@ -322,8 +322,8 @@ java.lang.IllegalStateException: 한도 초과
 | `<root level="…">` · `<appender-ref ref="…" />` | 루트 로거의 레벨 · 어펜더를 로거에 단다 | (6) · (7) |
 | `ConsoleAppender` · `FileAppender`(`<file>` · `<append>`) | 표준 출력 · 파일 | (7) |
 
-- **찾는 차례** — `-Dlogback.configurationFile` → 클래스패스의 `logback-test.xml` → `logback.xml` → `BasicConfigurator`(콘솔 · DEBUG).
-- **레벨의 차례** — `TRACE < DEBUG < INFO < WARN < ERROR`. 설정 파일에서는 `ALL` · `OFF` · `INHERITED` 도 적는다. 값은 대소문자를 가리지 않는다.
+- **찾는 차례** — `-Dlogback.configurationFile` → 클래스패스의 `logback-test.xml` → `logback.xml` → `BasicConfigurator`(콘솔 · DEBUG). 직접 등록한 `Configurator` 가 있으면 그것이 맨 앞이다.
+- **레벨의 차례** — `TRACE < DEBUG < INFO < WARN < ERROR`. 설정 파일에서는 `ALL` · `OFF` 도 적고, `INHERITED` 는 `<logger>` 에만 적는다(`<root>` 에는 안 된다). 값은 대소문자를 가리지 않는다.
 - **import 는 `org.slf4j` 에서만** — 애플리케이션의 코드에 `ch.qos.logback` 이 나오면 제공자를 바꿀 수 없게 된다.
 
 ## 어디서 틀리나
@@ -358,11 +358,11 @@ java.lang.IllegalStateException: 한도 초과
 
 | 층 | 이 주제에서 | 근거 |
 |---|---|---|
-| **Java 언어와 JDK** | 인자 자리의 식은 메서드를 부르기 전에 계산된다 · 문자열의 `+` 는 그 자리에서 `toString()` 을 부른다 · `META-INF/services` 의 등록 파일로 구현을 찾는 `ServiceLoader` | (4)의 실험 · [`cs/software-design/36`](../../../../cs/software-design/36-extension-points-and-plugins/) 2절 |
+| **Java 언어와 JDK** | 인자 자리의 식은 메서드를 부르기 전에 계산된다 · 문자열의 `+` 는 그 자리에서 `toString()` 을 부른다 · `META-INF/services` 의 등록 파일로 구현을 찾는 `ServiceLoader` | [JLS 21 §15.12.4](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.4) · §15.18.1 · (4)의 실험 · [`cs/software-design/36`](../../../../cs/software-design/36-extension-points-and-plugins/) 2절 |
 | ★ **SLF4J 가 약속한 것** | 제공자는 실행할 때 찾는다 · 없으면 경고와 NOP · `{}` 는 차례로 채운다 · `\{` 로 막는다 · 마지막 인자가 예외면 예외로 다룬다 · 그 밖의 자리의 예외는 글자로만 찍는다 | SLF4J 의 매뉴얼 · FAQ · 경고 문서 |
 | ★ **Logback 이 약속한 것** | 같은 이름이면 같은 로거 · 이름의 점으로 조상이 정해진다 · 유효 레벨은 가장 가까운 조상의 것 · 루트의 기본은 DEBUG · `p >= q` 면 찍는다 · 어펜더는 쌓이고 `additivity="false"` 가 끊는다 · 설정 파일을 찾는 차례 · 파일이 없으면 콘솔 · 패턴에 없어도 스택 트레이스를 붙인다 · `FileAppender` 는 이어 쓴다 | Logback 의 매뉴얼 |
 | **문서가 「정해지지 않았다」고 적은 것** | 제공자가 둘일 때 어느 것이 뽑히는가 | SLF4J 의 경고 문서 |
-| **이 판의 관찰** | 제공자 둘 가운데 클래스패스의 앞의 것이 뽑힌 것 · 경고의 머리가 `SLF4J(W):` 인 것 · 틀린 설정 파일이 `BasicConfigurator` 로 돌아가지 않은 것 · 시스템 속성이 가리킨 파일이 없자 경고 없이 다음 차례로 넘어간 것 · 자리가 남아도 마지막의 예외가 빠진 것 · `%ex{short}` 가 두 줄인 것 · 상태 메시지의 글자 | SLF4J 2.0.20 · Logback 1.6.10 |
+| **이 판의 관찰** | 제공자 둘 가운데 클래스패스의 앞의 것이 뽑힌 것 · 경고의 머리가 `SLF4J(W):` 인 것 · 틀린 설정 파일이 `BasicConfigurator` 로 돌아가지 않은 것 · 시스템 속성이 가리킨 파일이 없는데도 경고가 없던 것 · 자리가 남아도 마지막의 예외가 빠진 것 · `%ex{short}` 가 두 줄인 것 · 상태 메시지의 글자 | SLF4J 2.0.20 · Logback 1.6.10 |
 
 다른 제공자(`slf4j-simple` · Log4j 2 의 것)를 쓰면 위 표의 Logback 줄은 그 제공자의 규칙으로 바뀐다. 코드가 기대도 되는 것은 SLF4J 줄까지다.
 
@@ -420,12 +420,12 @@ java.lang.IllegalStateException: 한도 초과
 - **필터 · 마커 · 설정의 변수와 조건** — 줄을 어펜더마다 거르는 `<filter>`, 줄에 붙이는 `Marker`, `${변수}` 와 `<condition>` 이다. 다루지 않았다.
 - **설정 파일을 다시 읽기(`scan="true"`)** — 매뉴얼은 기본 주기가 1분이라고 적는다. 돌리지 않았다.
 - **다른 로깅 API 를 SLF4J 로 모으기** — 라이브러리가 Commons Logging 이나 옛 Log4j 를 직접 부를 때 그 API 를 SLF4J 로 돌려 주는 `jcl-over-slf4j` · `log4j-over-slf4j` 같은 jar 다([SLF4J 의 legacy 쪽](https://www.slf4j.org/legacy.html)). 돌리지 않았다.
-- **Spring Boot 에서의 설정** — Spring Boot 는 자기 설정 위에 Logback 을 얹어 쓴다. 이 글은 Logback 만 다뤘고 Spring Boot 의 문서는 열지 않았다([`cs/reliability/15`](../../../../cs/reliability/15-logging/) 2절이 Spring Boot 의 기본 로깅 설정을 말한다).
+- **Spring Boot 에서의 설정** — Spring Boot 의 스타터를 쓰면 Logback 이 기본이고, 설정 파일은 `logback.xml` 보다 `logback-spring.xml` 을 권한다([Spring Boot 의 로깅 문서](https://docs.spring.io/spring-boot/reference/features/logging.html)). 돌리지 않았다.
 
 ## 실행 환경
 
 **기준 소스** — SLF4J 의 [매뉴얼](https://www.slf4j.org/manual.html) · [FAQ](https://www.slf4j.org/faq.html)(2.0 에서 바뀐 것 · `{}` 와 예외 · 빠르게 찍는 법) · [경고 문서](https://www.slf4j.org/codes.html) · [`Logger` 의 API 문서](https://www.slf4j.org/api/org/slf4j/Logger.html), Logback 매뉴얼의 [Architecture](https://logback.qos.ch/manual/architecture.html)(이름의 나무 · 유효 레벨 · 어펜더의 쌓임 · `{}`) · [Configuration](https://logback.qos.ch/manual/configuration.html)(찾는 차례 · `BasicConfigurator` · 상태 메시지) · [XML syntax](https://logback.qos.ch/manual/configuration-xml.html)(`<logger>` · `<root>` · `<appender>` · 겹쳐 찍히는 예) · [Layouts](https://logback.qos.ch/manual/layouts.html)(변환 낱말) · [Console and File](https://logback.qos.ch/manual/appenders-console-file.html), Logback 의 [소식 쪽](https://logback.qos.ch/news.html)(1.6.x 의 SLF4J · JDK 버전)을 받아 읽었다.
-**실행 검증** — 이 글의 출력은 Temurin **JDK 21.0.5** · **SLF4J 2.0.20** · **Logback 1.6.10**(Maven Central 의 `slf4j-api` · `logback-classic` · `logback-core` jar 셋, (1)의 셋째 실행에만 `slf4j-simple` 2.0.20) · 리눅스 x86-64 에서 `java -cp "jar들:설정 폴더" 파일.java` 로 실제로 돌려 받은 것이다. (1)은 찍힌 줄의 일부만 실었고, (3)의 표와 (6)의 왼쪽 칸은 출력을 옮겨 적은 것이고, (4)는 찍힌 줄 가운데 일부와 호출 수를 한 줄로 모았고, (5)는 둘째 스택 트레이스를 줄였고, (6)은 실행마다의 줄 일부만, (7)은 세 실행을 옆으로 나란히 놓았고, (8)은 다섯 어펜더 가운데 하나의 줄과 스택 트레이스의 앞부분만 실었다. 시각은 실행한 때의 것이다.
+**실행 검증** — 이 글의 출력은 Temurin **JDK 21.0.5** · **SLF4J 2.0.20** · **Logback 1.6.10**(Maven Central 의 `slf4j-api` · `logback-classic` · `logback-core` jar 셋, (1)의 셋째 실행에만 `slf4j-simple` 2.0.20) · 리눅스 x86-64 에서 `java -cp "jar들:설정 폴더" 파일.java` 로 실제로 돌려 받은 것이다. (1)은 찍힌 줄의 일부만 실었고, (3)의 표와 (6)의 왼쪽 칸은 출력을 옮겨 적은 것이고, (4)는 찍힌 줄 가운데 일부와 호출 수를 한 줄로 모았고, (5)는 둘째 스택 트레이스를 줄였고, (6)은 실행마다의 줄 일부만, (7)은 세 실행을 옆으로 나란히 놓았고, (8)은 `승인 지연` 의 줄을 빼고 스택 트레이스의 앞부분만 실었다. 시각은 실행한 때의 것이다.
 **버전** — 2026-12-31 에 Maven Central 의 `maven-metadata.xml` 로 확인한 최신은 Logback 1.6.10(2026-12-17), SLF4J 는 안정판 2.0.20(2026-09-22)과 그 위의 2.1.0-alpha1 이다. 안정판을 썼다. Logback 1.6.10 의 POM 은 SLF4J 2.0.19 를 적고 있고, 2.0.20 과 함께 돌렸다.
 **경계** — 무엇을 어느 레벨로 남길지 · 구조화 로그 · MDC 의 전파 · 비동기 어펜더 · 로그에 남기면 안 되는 것은 위 「관련 자료」의 글들이 정본이다. 여기는 **줄 하나가 어느 로거에서 나와 어떻게 걸러지고 어느 어펜더로 가는가**만 다룬다. 실험의 제공자가 Logback 하나라서 Log4j 2 · `slf4j-simple` 에서 달라지는 것은 돌려 보지 않았다.
 선행 — [25번](../25-exceptions/).

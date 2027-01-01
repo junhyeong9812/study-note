@@ -119,7 +119,7 @@ public class Main {
 - `shop.order.audit.Trail` 의 `error` 줄은 찍히는가?
 - 마지막 줄의 `isDebugEnabled = ` 뒤에는 무엇이 찍히는가?
 
-4. ★ `{}` 와 인자의 수가 다른 줄은 어떻게 찍히고, 꺼진 `debug` 넷 뒤에 `calls` 는 각각 몇인가 (예측)
+4. ★ `{}` 와 인자의 수가 다른 줄은 어떻게 찍히고, (마) ~ (아)의 호출마다 그 뒤의 `calls` 는 몇인가 (예측)
 
 ```xml
 <configuration>

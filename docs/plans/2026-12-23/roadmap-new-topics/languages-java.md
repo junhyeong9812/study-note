@@ -213,7 +213,7 @@
 - SLF4J — 매뉴얼(제공자 없는 실행의 경고 · 제공자의 목록 · 2.0 의 `ServiceLoader` · 「Basic rule」 · 흐름식 API 의 예) <https://www.slf4j.org/manual.html> · FAQ(2.0 에서 바뀐 것 · `{}` 와 막기 · 예외가 마지막 인자일 때와 아닐 때 · 꺼진 줄의 비용) <https://www.slf4j.org/faq.html> · 경고 문서(제공자 없음 · 여럿 · 1.7 의 바인딩만 있을 때) <https://www.slf4j.org/codes.html> · `Logger` · `LoggerFactory` · `MessageFormatter` · `LoggingEventBuilder` 의 API 문서 · legacy 쪽(다른 API 를 SLF4J 로 돌리는 jar) · 소식 쪽(판의 날짜).
 - Logback 매뉴얼 — Architecture(이름의 나무 · 유효 레벨 · 고르는 규칙 · 같은 이름이면 같은 객체 · 어펜더의 쌓임 · `{}`) <https://logback.qos.ch/manual/architecture.html> · Configuration(찾는 차례 · `BasicConfigurator` 와 기본 패턴 · `logback-test.xml` 의 쓰임 · 상태 메시지와 `debug="true"` · `scan`) · XML syntax(`<configuration>` 의 뼈대 · `<logger>` · `<root>` · `<appender>` 의 속성 · 태그의 대소문자 · 겹쳐 찍히는 예) <https://logback.qos.ch/manual/configuration-xml.html> · Layouts(변환 낱말 · 이름 줄이기 · 저절로 붙는 스택 트레이스 · `%nopex`) · Appenders 와 Console and File(`target` · `append`) · 소식 쪽(1.6.x 가 쓰는 SLF4J 와 JDK).
 - 버전의 확인 — Maven Central 의 `maven-metadata.xml`: `logback-classic` · `logback-core` 최신 1.6.10, `slf4j-api` 최신 2.1.0-alpha1 과 안정판 2.0.20. `logback-parent` 1.6.10 의 POM(`slf4j.version` 2.0.19 · `jdk.version` 11). jar 넷의 SHA-1 을 같은 곳의 `.sha1` 과 맞춰 봤다. `logback-classic` jar 안의 `META-INF/services/org.slf4j.spi.SLF4JServiceProvider` 를 꺼내 읽었다.
-- 받았지만 글이 나오지 않은 것 — Spring Boot 의 로깅 문서(스크립트로 그리는 쪽이라 받은 파일에 본문이 없었다). 그래서 Spring Boot 에 대해서는 「다루지 않았다」 한 줄만 두었다.
+- 「더 들어가면」의 한 줄에만 쓴 것 — Spring Boot 의 로깅 문서(스타터의 기본이 Logback 인 것 · `logback-spring.xml` 의 권고) <https://docs.spring.io/spring-boot/reference/features/logging.html>. Java 언어 명세 21 의 §15.12.4(인자의 식이 계산되는 때) · §15.18.1(문자열의 `+`).
 
 ### 돌린 실험과 돌리지 못한 것
 
@@ -235,9 +235,11 @@
 
 ### 확인하지 못한 것
 
-- 실험의 제공자가 Logback 하나(와 제공자 둘의 실험에 쓴 `slf4j-simple`)다. 글이 「이 판의 관찰」로 적은 것 — 제공자 둘 가운데 클래스패스의 앞의 것이 뽑힌 것, 틀린 설정 파일이 기본 설정으로 넘어가지 않은 것, 시스템 속성이 가리킨 파일이 없자 경고 없이 다음 차례로 넘어간 것, 자리가 남아도 마지막 인자의 예외가 빠진 것, `%ex{short}` 가 두 줄인 것, 상태 메시지와 경고의 글자 — 이 다른 판이나 다른 제공자에서 어떤지는 돌리지 않았다.
-- 「인자 자리의 식은 메서드를 부르기 전에 계산된다」는 Java 언어 명세를 열지 않고 실험(호출 수)으로만 보였다.
-- 「Spring Boot 는 자기 설정 위에 Logback 을 얹어 쓴다」는 `cs/reliability/15` 의 글에 기댄 한 줄이다. Spring Boot 의 문서를 읽지 못했다.
+- 실험의 제공자가 Logback 하나(와 제공자 둘의 실험에 쓴 `slf4j-simple`)다. 글이 「이 판의 관찰」로 적은 것 — 제공자 둘 가운데 클래스패스의 앞의 것이 뽑힌 것, 틀린 설정 파일이 기본 설정으로 넘어가지 않은 것, 시스템 속성이 가리킨 파일이 없는데도 경고가 없던 것, 자리가 남아도 마지막 인자의 예외가 빠진 것, `%ex{short}` 가 두 줄인 것, 상태 메시지와 경고의 글자 — 이 다른 판이나 다른 제공자에서 어떤지는 돌리지 않았다.
 - `ServiceLoader` 로 찾는다는 것은 SLF4J 의 문서와 jar 안의 등록 파일로 확인했다. SLF4J 의 소스는 열지 않았다.
 - Logback 1.6.10 의 POM 은 SLF4J 2.0.19 를 적는다. 글의 실험은 2.0.20 과 함께 돌렸다(소식 쪽은 1.6.x 가 2.0.x 를 쓴다고 적는다).
 - `languages/` 는 `check_notes.py --all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 절 이름 여덟이 정리 글의 제목과 같은 것 · 힌트 · 정답의 요소 · 바꾼 질문이 Q1 ~ Q10 의 차례인 것 · 상대 링크의 실재 · 울타리의 짝 · 영문 인용 스물여덟이 받은 원문에 글자 그대로 있는 것은 따로 대조했다. `check_question_form.py` 는 이 폴더와 `--all` 에서 PASS 다.
+
+### 출처 대조
+
+정리 글의 문장과 표 줄 약 300개(기계로 센 수 — 안내 문장도 들어 있다)를 읽으며 사실을 적은 것을 SLF4J 의 매뉴얼 · FAQ · 경고 문서 · API 문서, Logback 매뉴얼의 여섯 쪽과 소식 쪽, Maven Central 을 새로 받아 대조했다. 영문 인용 스물여덟은 받은 쪽과 글자가 모두 같았다. 정리 글의 실험 대부분과 질문 열 개의 소스 · 설정, 정답 10의 고친 소스, 단계 학습의 바꾼 질문 대부분을 JDK 21.0.5 · SLF4J 2.0.20 · Logback 1.6.10 으로 다시 돌렸고 글에 실린 출력과 같았다. 정리 글에서 바로잡은 것 — 설정을 찾는 차례의 맨 앞(직접 등록한 `Configurator`)이 빠져 있던 것(등록해 돌려 시스템 속성보다 먼저인 것을 확인했다) · `%ex{2}` 와 `%ex{3}` 을 「두 줄」 · 「세 줄」이라 적은 것(예외의 줄 아래의 프레임 수다) · `%ex{short}` 를 「첫 줄」이라 적은 것 · `INHERITED` 가 `<root>` 에는 안 되는 것 · 없는 파일을 가리킨 시스템 속성이 다음 차례로 넘어가는 것을 관찰로만 적은 것(매뉴얼의 차례에 있다) · 닫는 태그가 빠진 실행에서 콘솔에 찍히는 `JoranException` 을 적지 않은 것 · 어펜더마다 인코더가 하나라고 한 것 · (8)의 출력에서 뺀 줄의 설명 · Spring Boot 의 한 줄(문서를 받아 근거를 바꿨다). 인자의 식이 계산되는 때는 Java 언어 명세에서 찾아 근거로 달았고, 이 둘은 「확인하지 못한 것」에서 뺐다. 질문 4의 제목이 꺼진 `debug` 를 넷이라 적은 것(셋이고, 꺼졌다는 것이 답을 먼저 말했다)을 고쳤다. 정답 7에 `JoranException` 이 프로그램으로 던져지지 않는다는 것을 더했다. 단계 학습은 답을 흘리던 힌트 둘(Q8 · Q10)을 고쳤다. 남은 약한 곳은 실험의 제공자가 사실상 Logback 하나라는 것과, 「이 판의 관찰」로 적은 것을 다른 판에서 돌리지 않은 것이다.
