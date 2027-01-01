@@ -89,3 +89,69 @@ GPU의 하드웨어 쪽이다. 칩의 면적을 어디에 쓰나(CPU와의 설�
 ### 출처 대조 (2026-12-23)
 
 정리 글의 사실 문장 약 130개를 새로 받은 원문(CUDA 가이드 다섯 쪽 · `nvidia-smi` 매뉴얼 · 블로그 · Kwon 외 PDF · 커널 `pci.h`)과 이 PC에서 다시 돌린 실험으로 대조했다. 사실이나 표현 19곳을 고치고 근거 없는 문장 1개를 지웠으며, 정답 3곳과 단계 학습 2곳을 맞춰 고쳤다. 가장 큰 것은 "복사만 하는 동안 `utilization.gpu`는 4–7%"다. 그 표본은 복사가 아니라 버퍼를 준비하던 구간의 것이었고, 복사 구간만 재면 고정 메모리에서 100%였다. 그 밖에 GPU가 호스트 메모리에 접근하는 예외(매핑 메모리 · HMM)를 더했고, 이 글의 셈으로 올라가지 않는 7.95 GiB 예시를 6 GiB로 바꿨다. 다시 돌린 GPU 실험은 비슷한 값이었다(첫 회의 B=1만 8.03 ms로 튀었다). CPU 곱은 부하가 더 높아(load average 20–35) 24스레드에서 약 91 ms로 글의 40 ms보다 느렸다. 남은 약한 곳: 시간 값이 다른 작업과 겹친 PC 한 대의 것이라 CPU와 GPU의 "약 10배"는 부하에 따라 달라지고, 디코드의 상한은 실제 모델로 재지 않은 해석이다.
+
+## 26-performance-counters-and-cpi — 성능 카운터와 CPI (2026-12-31)
+
+### 범위
+
+CPU 시간의 식(명령어 수 × CPI × 사이클 시간)과 IPC, CPI를 기본 값과 사건마다의 벌점으로 다시 쪼개는 어림(MPKI), 세는 장치(PMU · 고정 카운터와 범용 카운터 · CPUID 0AH 잎 · sysfs의 이벤트 값), 일곱 가지 기본 이벤트가 세는 것과 세지 않는 것(`cycles`와 `ref-cycles`, 은퇴한 명령어, LLC 미스), 다중화의 어림과 괄호의 퍼센트, Top-down의 네 갈래, `perf stat` 한 장을 읽는 차례와 병목을 가르는 차례. 읽는 자리는 20편 뒤, 21편 앞이다.
+
+초안 칸의 날짜는 이 작업의 기준일(2026-12-31)로 적었다. 실험을 돌리고 출처를 연 날은 PC의 시계로 2027-01-02라 글의 실험 라벨과 "열어 확인"에는 그 날짜를 적었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- `perf_event_paranoid` 값의 뜻과 배포판의 차이, `perf`가 표본을 받는 길 — `cs/os/31-os-observability-tools`(2절)이 다룬다. 이 편은 이 PC에서 거부되는 것만 적고 가리켰다.
+- 표본 추출(`perf record`)로 함수를 찾는 법, 컨테이너의 seccomp — `cs/reliability/36-profiling`. 이 편은 "세기"만 다루고 표본 추출은 뜻과 skid 한 줄만 두었다.
+- 측정과 비교의 방법(되풀이 · 분포) — `cs/reliability/19-performance-measurement` · `20-performance-method-and-amdahl`. `-r`을 쓰라는 데서 가리켰다.
+- AMAT — `cs/architecture/13-latency-numbers` 4절. CPI를 쪼개는 식이 같은 모양이라는 것만 적었다.
+- 은퇴 · μop의 정의 — `cs/architecture/19-out-of-order-and-speculation`. 다시 정의하지 않았다.
+- 분기 예측 실패의 값(정렬 대 무작위 실험) — `cs/architecture/18-pipelining-and-branch-prediction`. 이 편의 실험은 "명령어 수가 같다"는 것을 세어 확인하는 데 무게를 두었다.
+- 작업 집합 크기에 따른 지연의 계단 · 프리페처 — `cs/architecture/11-memory-hierarchy-and-locality`. 그 실험의 값(포인터 추적 220–233 ns)을 견줌으로만 썼다.
+- `playground/cse/11-computer-architecture`의 용어 표에 CPI · IPC가 한 줄씩 있다. 다른 갈래의 글이라 가리키지 않았다.
+
+### 연 출처
+
+받은 원문은 작업 자리의 `nt-src/new-074/`에 있다.
+
+- perf_event_open(2), man7.org — `PERF_COUNT_HW_*` 이벤트 설명 일곱 줄, `perf_event_paranoid`의 값, `/sys/bus/event_source/devices/`.
+- perf-stat(1), man7.org — `-e` · `-d` · `-r` · `-p` · `-M` · `--topdown`(네 갈래의 뜻과 조건), 하이브리드 절의 퍼센트 설명.
+- perf-list(1), man7.org — 이벤트 수정자의 자리만 확인했다(글에는 위키의 표를 썼다).
+- perf 위키 튜토리얼 <https://perfwiki.github.io/main/tutorial/> — 세기와 표본 추출, `dd` 출력 예(글의 블록은 이 출력에서 `cpu_atom`의 TopdownL1 네 줄을 줄이고 칸을 다시 맞춘 것 — 줄마다 글자 대조), 수정자 `u` · `k`, 다중화의 식, `<not counted>`의 예, skid, `cycles`와 쉼.
+- perf 위키 "Top-down analysis" <https://perfwiki.github.io/main/top-down-analysis/> — 1단계 네 갈래, `-M TopdownL1`, `_group`.
+- Linux 커널 소스(master, GitHub raw) — `tools/perf/Documentation/topdown.txt`, `tools/perf/Documentation/intel-hybrid.txt`, `tools/perf/util/stat-shadow.c`(글에 쓰지 않음), `arch/x86/include/asm/perf_event.h`(`cpuid10_*`), `arch/x86/events/intel/core.c`(`intel_perfmon_event_map` · `intel_arch_events_map`), `tools/perf/pmu-events/arch/x86/alderlake/adl-metrics.json`(지표의 식과 설명), `Documentation/ABI/testing/sysfs-bus-event_source-devices-events`, `Documentation/admin-guide/perf-security.rst`(글에 쓰지 않음).
+- Gregg, "CPU Utilization is Wrong"(2017-05-09) — 사용률의 뜻, 출력 예의 수, 4-wide와 19.5%, IPC 1.0의 어림과 유래, 가상 환경, 코어를 늘려 온 것과 메모리. `perf Examples` 쪽도 받았지만 글에 쓰지 않았다.
+
+### 돌린 실험과 돌리지 못한 것
+
+환경: i7-13700HX · Linux 7.0.0-44 · gcc 13.3 · Node 18.19.1, load average 3.3–3.8. 코드는 작업 자리의 `nt-tmp/new-074/`에 있다.
+
+1. `pmuinfo.c` — CPUID 0AH 잎을 CPU 0과 CPU 16에 고정해 읽음(판 5 · 범용 6 · 고정 3 · 폭 48비트 · 일곱 이벤트 모두 있음). sysfs의 `cpu_core` · `cpu_atom` 이벤트 값과 `cpus` · `type` · `format`.
+2. `icount.c` — `ptrace`로 함수 입구에 중단점을 두고 한 걸음씩 실행시켜 명령어 수를 셈. `gather` 5,000,007개(두 데이터), `cond` 6,500,371개(두 데이터), n = 1,000,000. 걸음 하나에 약 8.5–8.7 µs.
+3. `work.c` — 여섯 가지 일을 n = 16,777,216으로 세 번씩 3회(`taskset -c 4`). 출력은 `timing.txt`에 남겼다(줄 끝의 `khz_after=`는 셸이 덧붙인 것이라 글의 블록에서는 뺐다).
+4. `perfstat_calc.js` — 인용한 출력의 수로 IPC · CPI · 미스율 · MPKI 계산.
+5. `perf stat -e instructions,cycles true` — `perf_event_paranoid` 4에서 거부되는 것을 확인.
+
+돌리지 못한 것: `perf stat`으로 센 값 전부(IPC · 미스 수 · Top-down). 권한 설정을 바꾸려면 sudo가 필요해 하지 않았고 위키와 Gregg의 출력 예로 대신했다. 실험 3의 코어 사이클은 읽을 수 없어 TSC 틱으로 적었다. 실행 직후에 읽은 `scaling_cur_freq`는 실행마다 0.8–3.4 GHz로 흩어져 코어 사이클의 어림에 쓰지 않았다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋다.
+
+| 넣을 파일 | 자리 | 줄 |
+|---|---|---|
+| `cs/architecture/18-pipelining-and-branch-prediction/2-summary.md` | "적용" 2절의 5번(`perf stat -e branches,branch-misses` … `[?]`) | `[26-performance-counters-and-cpi](../26-performance-counters-and-cpi/2-summary.md) — 카운터가 세는 것과 읽는 차례`(그 `[?]`의 근거가 된다 — 설명을 고치는 일은 검증 작업의 몫) |
+| 같은 파일 · `cs/architecture/12-cache-organization/2-summary.md` · `19-out-of-order-and-speculation/2-summary.md` · `20-multicore-and-numa/2-summary.md` · `11-memory-hierarchy-and-locality/2-summary.md` | "관련 주제·근거"의 후속 | 같은 링크 — 시간으로 해석한 것을 카운터로 확인하는 법 |
+| `cs/architecture/13-latency-numbers/2-summary.md` | 4절 AMAT 아래나 "관련 주제·근거" | 같은 링크 — CPI를 쪼개는 같은 모양의 식 |
+| `cs/architecture/22-arch-symptom-index/2-summary.md` | 증상 줄 | 증상 "CPU 사용률은 100%인데 처리량이 낮다" · "CPU 시간이 늘었는데 코드가 더 도는지 느려진 것인지 모른다" → 26편 |
+| `cs/os/31-os-observability-tools/2-summary.md` · `cs/os/10-paging-and-tlb/2-summary.md` | "관련 주제·근거"의 연결 | `[architecture/26-performance-counters-and-cpi](../../architecture/26-performance-counters-and-cpi/2-summary.md) — 하드웨어 이벤트와 IPC` |
+| `cs/reliability/36-profiling/2-summary.md` · `20-performance-method-and-amdahl/2-summary.md` | "관련 주제·근거"의 선행 | 같은 링크(경로는 `../../architecture/…`) — 표본을 뜨기 전에 어느 이벤트인지 정한다 |
+
+### 확인하지 못한 것
+
+- P&H의 장 번호. 책을 열지 못해 글에 `[?]`로 두었다. 식은 단위의 항등식으로 적었다.
+- Top-down의 원 논문(Yasin 2014)과 Intel 최적화 설명서의 부록은 열지 않았다. 갈래의 뜻은 커널 소스의 지표 설명과 perf-stat(1)에서 옮겼다.
+- 이 PC의 P 코어와 E 코어가 실제로 갖는 카운터 수. CPUID 0AH 잎은 두 코어에서 같은 값(범용 6 · 고정 3)을 냈고, 커널이 하이브리드 PMU마다 잡는 수는 읽지 못했다(권한). 글에는 "CPUID가 알려 주는" 값이라고 적었다.
+- `rand-big`이 느린 까닭의 내역(캐시 미스와 TLB 미스의 몫), `br-random`의 예측 실패율. 카운터 없이는 가를 수 없어 글에 한계로 적었다.
+- "독립인 미스는 겹쳐 기다린다"는 11편의 값(다른 날 · 다른 클록 상태)과 견준 해석이다. "Top-down은 겹친 미스를 두 번 세지 않는다"도 해석으로 표시했다.
+- `<not supported>` · `<not counted>`의 정확한 조건. 출처에는 출력 예만 있어 "그 줄의 수를 얻지 못했다는 표시"까지만 적었다.
+- 가상 머신에서 카운터가 어떻게 보이는지는 Gregg의 한 문단에만 기댔다.

@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §4에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 24 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 25 · 검수 완료 0
 
 > 비트 → 게이트 → CPU → 메모리 계층 → 저장장치. 백엔드가 여기서 만나는 장애: 정수 오버플로, 부동소수 오차, 인코딩 깨짐, 아키텍처 불일치 바이너리, false sharing, SSD 지연 스파이크.
 > 뼈대: CS:APP 3판(2·3·4·5·6장), OSTEP 36·37·44, Patterson&Hennessy 『Computer Organization and Design』(이하 P&H — 장 번호 `[?]`).
@@ -48,6 +48,7 @@
 | 20 | `multicore-and-numa` | 멀티코어·SMT·NUMA 원격 메모리 | 심화 | 초안(Claude) | [20-multicore-and-numa](20-multicore-and-numa/) |
 | 21 | `simd-and-gpu` | 데이터 병렬(SIMD·GPU)의 모양 | 심화 | 초안(Claude) | [21-simd-and-gpu](21-simd-and-gpu/) |
 | 24 | `gpu-architecture-and-memory` | GPU의 구조와 메모리: SM · 장치 메모리(VRAM) · 메모리 대역폭, 호스트와 장치 사이의 복사(PCIe · 고정 메모리), 추론 속도의 상한이 메모리에서 정해지는 까닭 — 읽는 자리: 21 뒤, 22 앞 | 심화 | 초안(Claude) | [24-gpu-architecture-and-memory](24-gpu-architecture-and-memory/) |
+| 26 | `performance-counters-and-cpi` | 성능 카운터와 CPI: CPU 시간 = 명령어 수 × CPI × 사이클 시간, 하드웨어 이벤트(명령어 · 사이클 · 캐시 미스 · 분기 미스)와 PMU, 다중화의 어림, Top-down 네 갈래, 카운터로 병목을 가르는 차례 — 읽는 자리: 20 뒤, 21 앞 | 심화 | 초안(Claude) | [26-performance-counters-and-cpi](26-performance-counters-and-cpi/) |
 
 ## 4.5 영역 마감
 

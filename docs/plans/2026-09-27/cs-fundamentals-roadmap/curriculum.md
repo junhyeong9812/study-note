@@ -413,6 +413,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 | 20-multicore-and-numa | 멀티코어·SMT·NUMA 원격 메모리 | 14 | NUMA 원격 접근 → 같은 코드인데 지연 편차; 코어 수 이상 스레드 → 경합 | 스레드 배치(affinity) | CS:APP 12.6 [?] · Drepper 2007 | 심화 | 신규 |
 | 21-simd-and-gpu | 데이터 병렬(SIMD·GPU)의 모양 | 20 | 분기 많은 코드를 GPU로 → 워프 분기로 느림 | 벡터화 루프 | P&H 6장 [?] | 심화 | 신규 |
 | 24-gpu-architecture-and-memory | GPU의 구조와 메모리: SM · 장치 메모리(VRAM) · 메모리 대역폭, 호스트와 장치 사이의 복사(PCIe · 고정 메모리), 추론 속도의 상한이 메모리에서 정해지는 까닭 — 읽는 자리: 21 뒤, 22 앞 | 11, 15, 21 | 시스템 메모리는 넉넉한데 GPU에 올리면 `out of memory`. GPU 사용률 100%인데 요청을 하나씩 처리해 처리량이 낮음. 배치마다 호스트↔장치 복사 → GPU가 쉼. 넘친 몫이 호스트 메모리에 남아 오류 없이 수 배 느림 | 행렬-벡터 곱 vs 행렬-행렬 곱, 배칭(읽기 비용 나누기), 스테이징 버퍼 | NVIDIA CUDA Programming Guide v13.5 §1.1 · §1.2 · §2.6 · `nvidia-smi` 매뉴얼 · Kwon 외 SOSP 2023 §2.2–2.3 | 심화 | 신규 (연결: `ai-engineering/08-kv-cache-and-inference-memory`, `ai-engineering/09-inference-serving-and-batching`) |
+| 26-performance-counters-and-cpi | 성능 카운터와 CPI: CPU 시간 = 명령어 수 × CPI × 사이클 시간, 하드웨어 이벤트(명령어 · 사이클 · 캐시 미스 · 분기 미스)와 PMU, 다중화의 어림, Top-down 네 갈래, 카운터로 병목을 가르는 차례 — 읽는 자리: 20 뒤, 21 앞 | 12, 18 | CPU 사용률 100%인데 처리량이 낮음(IPC가 낮다). 배포 뒤 CPU 시간이 늘었는데 명령어 수가 는 것인지 CPI가 오른 것인지 가르지 못함. 이벤트를 카운터보다 많이 걸어 값이 어림으로 흔들림. `cache-misses`는 낮은데 L1 · TLB 쪽에서 느림 | 가중 평균(기본 값 + 빈도 × 벌점), 라운드 로빈 다중화와 비율 보정, 갈래를 골라 내려가는 트리 | perf_event_open(2) · perf-stat(1) · perf 위키 튜토리얼 · 커널 `tools/perf/Documentation/topdown.txt` · Gregg 2017 "CPU Utilization is Wrong" · P&H 1장 [?] | 심화 | 신규 (연결: `os/31-os-observability-tools`, `reliability/36-profiling`) |
 
 ### 4.5 영역 마감
 
