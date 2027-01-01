@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §18a에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 20 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 21 · 검수 완료 0
 
 > **번호 메모**: 기존 §18(data-analysis)과 §19~§21 번호를 유지하려고 18a로 끼웠다. 읽는 순서는 **18a → 18**이다 — 만든 데이터를 옮기고 관리한 뒤 판단한다.
 > 흐름: 원천과 파생 → 분석 저장소와 모델 → 옮기기(CDC·배치·스트림) → 안전하게 다시 돌리기 → 계약·품질·계보 → 보존·삭제 → 조직. 이 영역의 "깨지면"은 크래시로 보이지 않는다. **파이프라인은 초록인데 숫자가 틀린** 모양으로 보인다 — ⚠ 칸에는 가능한 한 "어느 숫자가 어떻게 어긋나 보이나"를 적었다. 엔진 기능에 가까운 temporal 테이블(database/50)과 DB 서버 타임아웃(database/22)은 database에 둔다.
@@ -44,6 +44,7 @@
 | 10 | `data-quality-and-data-observability` | 파이프라인 안의 품질 검사(스키마·유일성·참조·허용값)와 관측 5축(신선도·볼륨·스키마·분포·계보), 차단 vs 경고 | 필수 | 초안(Claude) | [10-data-quality-and-data-observability](10-data-quality-and-data-observability/) |
 | 11 | `data-lineage` | 데이터셋·잡·실행 단위의 계보, 테이블 수준 vs 컬럼 수준, 정적(SQL 파싱) vs 런타임 수집, 영향 분석 | 필수 | 초안(Claude) | [11-data-lineage](11-data-lineage/) |
 | 12 | `data-retention-and-erasure` | 보존 기한 설계, 삭제 전파(백업·로그·파생 복제본·검색 인덱스), 불변 로그와 삭제권의 충돌, **crypto-shredding**(주체별 키 폐기), 가명화 | 필수 | 초안(Claude) | [12-data-retention-and-erasure](12-data-retention-and-erasure/) |
+| 21 | `pipeline-testing-and-dataops` | 파이프라인 테스트와 DataOps: 배포 전에 코드의 변화 보기(적어 둔 행·표본·빈 실행), 모델 계약으로 모양 막기, 개발·CI·운영 환경을 스키마로 나누고 상류는 빌려 읽기(defer·복제), **운영과 키로 맞춘 차이 견주기**, 검증한 뒤 공개(write-audit-publish)(읽는 자리: 10 뒤) | 권장 | 초안(Claude) | [21-pipeline-testing-and-dataops](21-pipeline-testing-and-dataops/) |
 
 ## 18a.5 조직
 

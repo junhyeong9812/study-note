@@ -246,3 +246,89 @@ GitHub 저장소의 원문은 `raw.githubusercontent.com` 에서 받았다. 받�
 ### 출처 대조
 
 정리 글의 사실 문장 약 150개를 Parquet 형식 저장소 · DuckDB 2.0 문서 · Iceberg 문서와 명세 · Delta Lake · Trino · AWS 문서 · SIGMOD 2019 논문 · PyPI의 원문과 견주었다(논문은 받아 둔 사본으로, 나머지는 새로 받은 원문이나 그것과 같음을 확인한 사본으로 보았다). 실험 1 ~ 4는 새로 받은 DuckDB 2.0.1 휠로 다시 돌렸다. 파일 수와 행 그룹 수는 모두 같았고, 43,200개 배치의 시간은 글의 범위보다 몇 % 길게 나온 것이 있다(전체 집계 3.5 ~ 3.7초, 파티션 조건 2.6 ~ 2.7초). 고친 것: DuckDB가 블룸 필터를 딕셔너리 인코딩한 열 조각에만 쓴다는 단서가 빠져 있던 것(`client_id` 에는 필터가 없었다) · 통계가 상관있을 때"만" 거른다는 단정(섞인 파일도 범위 가장자리의 조건은 5 / 25로 걸렀다) · 형식이 섞인 파티션 이름이 늘 조용히 지나간다는 서술(날짜 타입으로 견주면 변환 오류가 났다) · Iceberg 문서의 형식 예를 거꾸로 옮긴 것 · 전체 집계 시간의 배수(350 ~ 415배) · 걸러내기가 정해진 순서로 일어난다는 말 · DuckDB를 저장하지 않는 엔진의 예로 든 것 · 바꾼 질문 Q2의 조건(`ts` 순 파일을 `status` 로 정렬하면 `ts` 질의가 11 / 25로 걸러져 답과 어긋났다)과 Q8의 크기 근거. 남은 약한 곳: 원격 저장소와 Trino · Iceberg · Delta 쪽은 문서의 인용이고, 43,200개 배치에서 나열 밖의 시간이 어디에 드는지는 가르지 않았다.
+
+## 21-pipeline-testing-and-dataops — 파이프라인 테스트와 DataOps (2026-12-31)
+
+### 범위
+
+변환 SQL을 고친 PR을 병합하기 전에 무엇을 볼 수 있고 어디에서 돌려 보나다. 코드의 변화와 데이터의 변화를 나눠 보기(DataOps 선언문의 원칙 넷), 작은 입력으로 로직 보기(적어 둔 행 · 빈 실행 · 표본과 표본을 뽑는 법), 모델 계약으로 컬럼 이름과 타입을 배포 전에 막기, 환경을 스키마로 나누고 상류를 빌려 읽기(defer · 복사 없는 복제 · 브랜치 · 데이터 줄이기), 상태 비교로 바뀐 모델과 하류만 만들기, 운영의 같은 테이블과 키로 맞춰 차이 견주기, 검증한 뒤 공개하기(write-audit-publish)까지다.
+
+파일: `1-question.md`(질문 10) · `2-summary.md` · `3-answer.md` · `4-study.md`(절 8 · 새 질문 없음 · 통합 Q10 · 4절은 퀴즈 없이 예측과 대조만) · `metadata.md`. 영역 목록은 `curriculum.md` 18a.4절의 10 아래에 줄을 더하고 생성기로 `cs/data-engineering/README.md` 를 다시 만들었다(줄의 요지 끝에 "읽는 자리: 10 뒤").
+
+### 이미 있어 뺀 것과 가리킨 글
+
+`DataOps` · `write-audit-publish` · `state:modified` · `--defer` · `zero-copy` · `blue/green` · `data diff` · `골든` · `스냅샷 테스트` 를 `cs/` · `languages/` · `playground/` 에서 찾았다. 이 주제를 다룬 글은 없었다(걸린 것은 OS의 zero-copy, 배포 전략의 블루그린 같은 다른 뜻이다). 분석 문서가 절 제목만 보고 "없다"고 한 판정은 낱말 검색으로도 맞았다. 다만 이웃 글과 일부가 겹쳐 그 부분은 짧게 쓰고 가리켰다.
+
+| 겹치는 것 | 가리킨 글 |
+|---|---|
+| 단위 테스트와 데이터 테스트의 정의와 차이 · `dbt build` 의 차례 · 모델과 `ref` | `data-engineering/19` §3 |
+| 데이터 테스트의 내장 검사 · 차단과 경고 · "dbt의 테스트는 만든 뒤에 돈다" | `data-engineering/10` §2 · §3 |
+| 계약에 담기는 것 · 호환성 모드 · 강제 지점 | `data-engineering/09` |
+| 멱등한 태스크 · 덮어쓰는 동안 읽는 쪽이 보는 것 | `data-engineering/08` |
+| 픽스처 · 골든 마스터 · 소비자 주도 계약 테스트 | `testing/11` · `testing/17` · `testing/13` |
+| 블루그린 배포 · CI 파이프라인 | `reliability/23` · `engineering-practice/06` |
+| 스냅샷과 브랜치의 바탕(메타데이터 트리) · MVCC | `data-engineering/14` · `database/16` |
+
+쓰지 않은 것: 파이썬 변환 코드(pandas · Spark)의 단위 테스트 작성법, Great Expectations · Soda 같은 검사 도구의 비교, SQLMesh의 가상 환경, lakeFS · Nessie 같은 저장소 수준의 브랜치, Delta Lake의 얕은 복제, 스키마 마이그레이션 도구, 스트리밍 파이프라인의 테스트, 합성 데이터 만들기와 개인 정보 가리기, 운영 데이터 복사의 권한 문제, DataOps의 조직 · 지표 쪽(주기 시간 등 — `engineering-practice/09` 의 자리).
+
+### 연 출처
+
+GitHub 저장소의 원문은 `raw.githubusercontent.com` 과 GitHub API로, 나머지는 HTML로 받았다. 받은 PC의 시계는 2027-01-01이다.
+
+| 출처 | 본 것 |
+|---|---|
+| `dbt-labs/docs.getdbt.com`(`current`) `docs/mesh/govern/model-contracts.md` · `reference/resource-configs/contract.md` · `snippets/_versions-contracts.md` | 사전 점검과 DDL · 계약과 데이터 테스트의 차이 · "Most platforms only enforce `not_null`" · 크기 · 정밀도 · 스케일은 견주지 않음 · 깨는 변경의 목록 · 버전 있는 모델은 오류, 없는 모델은 경고 |
+| 같은 저장소 `docs/environments-in-dbt.md` · `docs/local/dbt-environments.md` · `docs/build/custom-schemas.md` | 타깃으로 환경 나누기 · 한 데이터베이스의 다른 스키마를 권함 · `dbt_<username>` · `<target_schema>_<custom_schema>` 와 그 까닭 |
+| 같은 저장소 `reference/node-selection/state-selection.md` · `methods.md`(state) · `defer.md` · `state-comparison-caveats.md` · `faqs/State/state-modified-difference.md` · `reference/commands/clone.md` | 상태와 manifest · `state:modified` 와 하위 선택자 · defer의 두 조건과 `--favor-state` · 주의(환경마다 다른 제한, 여러 부모의 테스트) · 상태 비교가 보지 못하는 것 · 복제가 되는 플랫폼과 뷰로 대신하는 경우 · 쓸모(블루그린 등) |
+| 같은 저장소 `docs/build/empty-flag.md` · `sample-flag.md` · `best-practices/best-practice-workflows.md` | 0행 입력으로 DDL · DML 확인 · 시간 기준 표본과 `event_time` 이 없을 때 경고 없이 전체를 읽는 것 · slim CI의 명령 · `target.name == 'dev'` 로 데이터 줄이기 |
+| 같은 저장소 `docs/deploy/continuous-integration.md` · `advanced-ci.md` | PR마다의 임시 스키마 이름과 지우는 때 · 동시 실행 · compare changes(기본 키 · 행 · 컬럼, PR 댓글, Enterprise) · 겹치는 구간만 견주기 |
+| `dbt-labs/dbt-audit-helper` README(0.14.0, 2026-05-19) | `compare_and_classify_query_results` 의 출력 열 · `compare_all_columns` 의 출력 열 · `quick_are_queries_identical`(Snowflake · BigQuery) · 기본 키가 유일하고 NULL이 아니어야 한다는 조건 |
+| `apache/iceberg`(main) `docs/docs/branching.md` · `configuration.md` · `spark-procedures.md` | Audit Branch의 여섯 단계 · 스키마는 모든 브랜치에 걸쳐 유효 · `write.wap.enabled` 기본 `false` · `fast_forward` 와 `publish_changes` |
+| Snowflake 문서 "Data storage considerations"(HTML) · "CREATE … CLONE"(HTML) | 복제본이 만든 순간 마이크로 파티션을 함께 쓰고 저장 공간을 쓰지 않음 · 고치면 그쪽만의 새 파티션 |
+| The DataOps Manifesto(HTML, 영어판) | 원칙 18개의 이름과 글 — 9 · 11 · 12 · 15 |
+| `apache/airflow`(main) `airflow-core/docs/best-practices.rst` | "Testing a Dag" — 로더 테스트 · DAG 단위 테스트 · 오퍼레이터의 `execute()` 직접 호출 · 자체 검사 · 스테이징 환경 |
+| PyPI(설치 때의 판) | dbt-core 1.12.8 · dbt-duckdb 1.12.0 · duckdb 2.0.1 |
+
+받아 두었지만 글에 쓰지 않은 것: `docs/build/unit-tests.md`(19번이 이미 인용) · `best-practices/clone-incremental-models.md` · `reference/commands/build.md` · Snowflake "Cloning considerations".
+
+### 돌린 실험
+
+저장소 밖 임시 자리에서 Python 3.12.3 가상 환경을 만들고(pip은 `get-pip.py` 로 그 안에만 넣었다) PyPI의 dbt-core 1.12.8 · dbt-duckdb 1.12.0 · duckdb 2.0.1을 설치해 돌렸다. Docker는 쓰지 않았다. 데이터는 DuckDB의 `hash()` 로 만든 합성 원본(고객 2,000 · 주문 200,000)이라 다시 만들어도 같다. `run_all.sh` 하나로 처음부터 다시 돌릴 수 있고, 두 번 돌려 같은 숫자를 봤다.
+
+1. `gen.py` + `exp1_sample.py` — 테이블마다 따로 뽑은 표본과 고객 키로 뽑은 표본(5% · 1% · 0.1%)에서 고객이 붙는 주문의 비율, 드문 값의 수.
+2. `dbt ls` · `dbt build` — `state:modified` 와 `state:modified+` 가 고르는 노드, `--defer` 가 없을 때의 실패와 있을 때 실행된 SQL, CI 스키마에 남은 테이블이 있을 때(`--favor-state` 유무), 주석만 더한 모델.
+3. `diff.py` — 세 변경(날짜를 한국 시각으로 · `left join` 을 `join` 으로 · CI에서만 최근 7일)을 운영과 키로 견주기. 셋째에서는 단위 테스트가 실패하는 것도 봤다. 적용 3절의 질의도 같은 상태에서 돌렸다.
+4. 계약 — 타입이 바뀌는 변경의 빌드 실패와 그 뒤의 운영 테이블, 계약을 끈 빌드, 컬럼을 지운 뒤 이전 상태와의 비교(경고).
+5. `dbt build --empty` — 0행 빌드, 컬럼 이름 오타.
+6. `exp6_publish.py` — 바로 덮어쓰고 검사하기와 따로 쓰고 검사한 뒤 뷰를 바꿔 공개하기, 공개 전에 시작한 읽기 트랜잭션.
+
+처음 만든 합성 데이터는 `hash(i, '글자')` 꼴로 열을 만들어 열끼리 상관이 생겼다(5% 표본에 환불 주문이 0건). `hash(concat(i, '-글자'))` 로 바꿔 다시 만들고 실험을 전부 다시 돌렸다. 글의 숫자는 모두 고친 뒤의 것이다.
+
+### 돌리지 못한 것
+
+- Snowflake · BigQuery · Databricks의 복제와 `dbt clone` · Iceberg의 브랜치와 `fast_forward`(Spark가 필요하다) · dbt 플랫폼의 CI와 Advanced CI · dbt-audit-helper의 매크로 · `--sample` · dbt v2 엔진 · Airflow의 DAG 테스트. 문서의 인용으로 적었고 글에 "돌려 보지 않았다"고 밝혔다.
+
+### 넣을 링크
+
+| 기존 글 | 자리 | 넣을 한 줄 |
+|---|---|---|
+| `cs/data-engineering/10-data-quality-and-data-observability/2-summary.md` | "3. 차단 vs 경고 — 어디에 두나"의 "검증용 테이블에서 검사한 뒤 게시하는 단계를 따로 둔다" 불릿, 또는 "관련 주제·근거" | 21 — 검증한 뒤 공개하는 절차의 모양과, 병합 전에 코드의 변화를 보는 검사들 |
+| `cs/data-engineering/19-transformation-layers-and-semantic-layer/2-summary.md` | "3. 변환을 테스트한다 — 단위 테스트와 데이터 테스트" 끝, 또는 "관련 주제·근거"의 후속 목록 | 21 — 두 테스트가 모두 통과한 변경을 운영과 견줘 보는 법, 모델 계약 |
+| `cs/data-engineering/09-data-contracts-and-schema-registry/2-summary.md` | "4. 강제 지점 — 어디서 막나" | 21 — 변환 도구가 빌드 전에 컬럼 이름과 타입을 막는 모델 계약 |
+| `cs/data-engineering/08-idempotent-pipelines-and-backfill/2-summary.md` | "관련 주제·근거"의 연결 목록 | 21 — 멱등성이 전제인 상태 비교와 차이 견주기 |
+| `cs/data-engineering/16-de-symptom-index/2-summary.md` | 증상 지도의 "합계가 조금 적다"(3절)와 "과거 리포트가 바뀜"(4절)의 갈래 | 21 — 병합 전에 차이 견주기로 미리 보는 법 |
+| `cs/testing/17-characterization-tests-legacy/2-summary.md` | "관련 주제·근거"의 연결 목록 | data-engineering/21 — 운영 테이블을 골든 마스터로 삼는 차이 견주기 |
+| `cs/engineering-practice/06-ci-cd-pipelines/2-summary.md` | "관련 주제·근거"의 연결 목록 | data-engineering/21 — 데이터 파이프라인의 CI(바뀐 모델만 빌드, 환경 나누기) |
+| `cs/reliability/23-deployment-strategies/2-summary.md` | 블루그린 설명 뒤 또는 "관련 주제·근거" | data-engineering/21 — 테이블의 블루그린(검증한 뒤 이름이 가리키는 곳 바꾸기) |
+
+### 확인하지 못한 것
+
+- 날짜: 초안 날짜는 묶음의 기준일(2026-12-31)로 적었다. 출처를 받은 날은 PC의 시계로 2027-01-01, 실험의 마지막 실행은 2027-01-02 0시 무렵이어서 글의 실험 라벨은 2027-01-02, 문서를 받은 날은 2027-01-01로 적었다.
+- 분석 문서가 근거로 든 Reis · Housley 『Fundamentals of Data Engineering』(밑흐름으로서의 DataOps)은 열지 못했다. 글의 근거에 넣지 않았고 DataOps의 정의는 선언문의 원칙으로 대신했다. roadmap.sh의 Data Engineer 로드맵도 열지 않았다.
+- 실험은 DuckDB 파일 하나가 웨어하우스다. 스키마로 환경을 나누는 것 · defer · 계약의 사전 점검은 어댑터와 무관한 dbt의 동작으로 읽었지만 다른 웨어하우스에서 돌려 보지는 않았다. 계약 오류의 타입 이름(`HUGEINT` · `DOUBLE`)은 DuckDB의 것이다.
+- 깨는 변경은 버전이 없는 모델에서 경고가 나는 것만 봤다. 버전이 있는 모델의 오류는 문서의 문장이다.
+- "따로 뽑은 표본에 참조 무결성 검사를 걸면 9,611건이 실패한다"는 표본의 수에서 계산한 것이다. dbt의 `relationships` 테스트를 표본 위에서 돌리지는 않았다.
+- 실험 4의 공개는 DuckDB의 한 프로세스 안 두 연결로 봤다. 다른 프로세스의 읽기나 다른 엔진의 뷰 교체가 같은지는 보지 않았다. 뷰가 가리키는 옛 스키마를 언제 지울지도 다루지 않았다.
+- `state:modified` 가 `var` · `env_var` 의 값 변화와 1 MiB 넘는 seed의 내용을 잡지 못한다는 것은 문서의 문장이다. 주석만 바꾼 모델이 잡히는 것은 돌려서 봤다.
+- dbt 플랫폼의 CI 스키마 이름과 Advanced CI의 요금제 조건은 받은 날의 문서 기준이다.
+- `4-study.md` 의 바꾼 질문 가운데 Q3(빈 테이블의 참조 무결성 테스트)과 Q9(하루치의 4분의 1만 실린 날)의 답은 돌리지 않고 글의 원리에서 이은 것이다. Q6 · Q7의 답은 돌려서 확인했다.
