@@ -144,7 +144,7 @@ for (const [name, run] of Object.entries(checks)) {
 
 5. 예외를 기대하는 테스트 여섯 (예측)
 
-아래 파일을 `node --test` 로 돌린다. `a` ~ `f` 의 상태와 요약의 `pass` · `fail` 을 적어라. 통과한 테스트마다 「`withdraw` 가 던져야 할 예외를 던졌기 때문에 통과했는가」 를 따져, 그렇다고 할 수 있는 것과 없는 것으로 나눠라. 「잔액보다 많이 꺼내면 막는다」 를 확인하려 한 테스트는 `a` · `c` · `d` · `e` 넷이다 — 그 가운데 구현에 그 규칙이 있는지 없는지를 옳게 알린 것은 어느 것인가?
+아래 파일을 `node --test` 로 돌린다. `a` ~ `f` 의 상태와 요약의 `pass` · `fail` 을 적어라. 통과한 테스트마다 「`withdraw` 가 던져야 할 예외를 던졌기 때문에 통과했는가」 를 따져, 그렇다고 할 수 있는 것과 없는 것으로 나눠라. 「잔액보다 많이 꺼내면 막는다」 를 확인하려 한 테스트는 `a` · `c` · `d` · `e` 넷이다 — 그 가운데 규칙이 없다는 것을 실패로 알린 것을 모두 골라라. 구현이 잔액을 넘는 요청에 엉뚱하게 `TypeError` 를 던지도록 바뀌어도 여전히 실패할 것은 그 넷 가운데 어느 것인가?
 
 ```js
 import test from "node:test";
@@ -354,7 +354,7 @@ describe("push and pop", () => {
 // Rules: (1) rate is a number from 0 to 100  (2) price must not be negative
 //        (3) the result is rounded down  (4) the result is a number
 export const discount = (price, rate) => {
-  if (typeof rate !== "number" || rate < 0 || rate > 100) throw new RangeError("rate must be 0..100");
+  if (typeof rate !== "number" || !(rate >= 0 && rate <= 100)) throw new RangeError("rate must be 0..100");
   return String(Math.round(price * (100 - rate) / 100));
 };
 ```

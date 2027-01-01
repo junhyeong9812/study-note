@@ -9,7 +9,7 @@
 - **예외가 올라오면 실패, 돌아오면 통과** — 단언이 하나도 없는 테스트도 통과한다(동작 (1)).
 - **실패 블록에서 먼저 볼 것은 `expected` · `actual` 과 스택의 첫 줄** — `actual` 은 단언의 첫 인자 자리다(동작 (2)).
 - **`node:assert` 와 `node:assert/strict` 는 같은 이름 `equal` 로 다른 비교를 한다** — 앞은 `==`, 뒤는 `Object.is`(동작 (3)).
-- **돌려주지 않은 프라미스는 기다리지 않는다** — 테스트는 통과로 적히고, 나중에 난 실패는 파일의 실패로 따로 적힌다(동작 (6)).
+- **돌려주지 않은 프라미스는 기다리지 않는다** — 테스트는 통과로 적히고, 나중에 난 실패는 그 테스트의 결과가 아니라 진단 줄(`# Error: …`)에 적힌다(동작 (6)).
 - **돌지 않은 테스트는 실패로 세지 않는다** — 이름 무늬에 안 맞는 파일 · `skip` · `todo` 는 `fail 0` 인 채 지나간다(동작 (8)).
 
 ```text
@@ -100,9 +100,9 @@ not ok 3 - average of empty cart
     TestContext.<anonymous> (file://<dir>/e1/cart.test.mjs:12:52)
 ```
 
-읽는 차례는 이렇다. `location` 은 그 테스트가 등록된 줄이다. `name` 과 `code` 는 실패의 종류를 가른다. `AssertionError` · `ERR_ASSERTION` 이면 단언이 값을 견줘 어긋났다는 뜻이고(문서: assert — Class: assert.AssertionError 「`code` … Value is always `ERR_ASSERTION`」), 다른 이름이면 단언에 닿기 전에 코드가 스스로 던졌다는 뜻이다. `actual` 은 단언의 첫 인자, `expected` 는 둘째 인자의 값이다(같은 절 「`actual` … Set to the `actual` argument」). 그래서 `assert.equal(코드가 낸 값, 기대값)` 차례로 적어야 `actual: 2500` 이 「코드가 낸 값」 으로 읽힌다. 인자를 거꾸로 적어도 통과와 실패는 같지만 출력의 두 자리가 바뀐다.
+읽는 차례는 이렇다. `location` 은 그 테스트가 등록된 줄이다. `name` 과 `code` 는 실패의 종류를 가른다. `AssertionError` · `ERR_ASSERTION` 이면 단언이 어긋났다는 뜻이고(문서: assert — Class: assert.AssertionError 「`code` … Value is always `ERR_ASSERTION`」), 다른 이름이면 대개 단언이 아니라 코드가 스스로 던졌다는 뜻이다(앞의 단언이 통과한 뒤에 던졌을 수도 있다. 단언의 메시지 자리에 `Error` 객체를 주면 `AssertionError` 대신 그 객체가 던져지는 예외도 있다 — 문서: assert — `assert.strictEqual()`). `actual` 은 단언의 첫 인자, `expected` 는 둘째 인자의 값이다(같은 절 「`actual` … Set to the `actual` argument」). 그래서 `assert.equal(코드가 낸 값, 기대값)` 차례로 적어야 `actual: 2500` 이 「코드가 낸 값」 으로 읽힌다. 인자를 거꾸로 적어도 통과와 실패는 같지만 출력의 두 자리가 바뀐다.
 
-`stack` 의 첫 줄은 예외를 던진 자리다. 단언이 던졌으면 첫 줄이 테스트 파일의 단언 줄(11:45)이고, 검사 대상이 던졌으면 첫 줄이 검사 대상의 줄(6:34)이며 그 아래에 그것을 부른 테스트의 줄이 온다.
+`stack` 의 첫 줄은, Node 내부의 줄을 빼면, 예외를 던진 자리다. 단언이 던졌으면 첫 줄이 테스트 파일의 단언 줄(11:45)이고, 검사 대상이 던졌으면 첫 줄이 검사 대상의 줄(6:34)이며 그 아래에 그것을 부른 테스트의 줄이 온다. 내 파일의 줄이 첫 줄이 아닐 때도 있다. `JSON.parse("{")` 가 던진 `SyntaxError` 는 첫 줄이 `JSON.parse (<anonymous>)` 이고 둘째 줄이 테스트의 줄이었다. `return assert.rejects(…)` 로 돌려준 단언이 실패했을 때는 스택에 Node 내부의 줄만 있었다 — 그때는 `location` 으로 테스트를 찾는다.
 
 리포터(reporter — 러너의 결과를 글자로 바꾸는 부분)를 `--test-reporter=spec` 으로 바꾸면 사람이 읽기 좋은 꼴이 된다(`✖ total of three items` 아래에 같은 내용이 온다). 이 판에서는 표준 출력이 터미널이면 `spec`, 아니면 `tap` 이 기본이다(문서: test v20.19.6 — Test reporters). Node 23.0.0 부터는 터미널이 아니어도 `spec` 이 기본이다(문서: test v26.15.1 — Test reporters 의 변경 기록). 문서는 리포터의 출력 글자가 판마다 달라질 수 있으니 프로그램으로 기대지 말라고 적는다(「subject to change between versions」).
 
@@ -173,7 +173,7 @@ diff 의 둘째 줄 `+ actual - expected` 가 범례다. `+` 줄은 첫 인자(�
 
 ### (5) 예외를 기대한다 — `assert.throws` 의 둘째 인자
 
-`assert.throws(fn, error, message)` 는 `fn` 을 불러 예외가 나오는지 본다. 둘째 인자는 클래스 · 정규식 · 검증 함수 · 객체(프로퍼티마다 견준다)일 수 있고, 문자열은 될 수 없다. 문자열을 주면 둘째 인자가 빠진 것으로 보고 그 문자열을 메시지로 쓴다(문서: assert — `assert.throws()` 「`error` cannot be a string」).
+`assert.throws(fn, error, message)` 는 `fn` 을 불러 예외가 나오는지 본다. 둘째 인자는 클래스 · 정규식 · 검증 함수 · 객체(프로퍼티마다 견준다)일 수 있고, 문자열은 될 수 없다. 문자열을 주면 둘째 인자가 빠진 것으로 보고 그 문자열을 메시지로 쓴다(문서: assert — `assert.throws()` 「`error` cannot be a string」). 그 문자열이 던져진 예외의 글과 똑같을 때만 `ERR_AMBIGUOUS_ARGUMENT` 로 막는다(같은 절).
 
 ```js
 const withdraw = (balance, amount) => {
@@ -231,9 +231,9 @@ ok 7 - g rejects ok
 # Error: Test "d rejects not awaited" at async.test.mjs:13:1 generated asynchronous activity after the test ended. … "Missing expected rejection (RangeError)." …
 ```
 
-(진단의 둘째 줄은 가운데를 줄였다.) `b` 와 `d` 는 `a` · `e` 와 같은 것을 확인하려 했는데 통과로 적혔다. 테스트 함수가 돌아온 뒤에 단언이 실패했기 때문이다. 러너는 이런 「테스트가 끝난 뒤의 활동」 을 테스트의 결과에 넣지 않고 진단 줄(`# Error: …`)로 따로 알린다(문서: test — Extraneous asynchronous activity). `f` 는 async 함수에 `assert.throws` 를 썼다. async 함수는 던지지 않고 거부된 프라미스를 돌려주므로 「예외가 없다」 로 실패한다.
+(진단의 둘째 줄은 가운데를 줄였고, `f` 가 만든 프라미스의 거부를 알리는 셋째 진단 줄은 뺐다.) `b` 와 `d` 는 `a` · `e` 와 같은 것을 확인하려 했는데 통과로 적혔다. 테스트 함수가 돌아온 뒤에 단언이 실패했기 때문이다. 러너는 이런 「테스트가 끝난 뒤의 활동」 을 테스트의 결과에 넣지 않고 진단 줄(`# Error: …`)로 따로 알린다(문서: test — Extraneous asynchronous activity). `f` 는 async 함수에 `assert.throws` 를 썼다. async 함수는 던지지 않고 거부된 프라미스를 돌려주므로 「예외가 없다」 로 실패한다.
 
-이 진단이 종료 코드까지 닿는지도 봤다. `d` 와 같은 꼴의 테스트 하나만 든 파일을 돌리면 테스트 줄은 `ok 1 - rejects not awaited` 인데 그 아래에 파일의 이름으로 `not ok 1 - <dir>/e9/false-green.test.mjs`(`exitCode: 1`) 가 하나 더 적히고 요약은 `pass 1` · `fail 1`, 종료 코드는 1 이었다. 처리되지 않은 거부가 자식 프로세스를 0 아닌 코드로 끝냈기 때문이다. 다만 어느 테스트가 틀렸는지는 진단 줄의 이름에서만 알 수 있다.
+이 진단이 종료 코드까지 닿는지도 봤다. `d` 와 같은 꼴의 테스트 하나만 든 파일을 돌리면 테스트 줄은 `ok 1 - rejects not awaited` 인데 그 아래에 파일의 이름으로 `not ok 1 - <dir>/e9/false-green.test.mjs`(`exitCode: 1`) 가 하나 더 적히고 요약은 `pass 1` · `fail 1`, 종료 코드는 1 이었다. 끝난 테스트에서 처리되지 않은 거부가 올라오면 러너가 진단 줄을 적고 자식 프로세스의 종료 코드를 1 로 두기 때문이다(소스: `lib/internal/test_runner/harness.js` v20.19.6 의 `createProcessEventHandler`). 다만 어느 테스트가 틀렸는지는 진단 줄의 이름에서만 알 수 있다.
 
 ### (7) 묶음과 훅 — `describe` 는 등록이고 `beforeEach` 가 테스트마다 다시 돈다
 
@@ -269,7 +269,7 @@ console.log("file: bottom");
 # before > beforeEach > first:1 > afterEach > beforeEach > second:1 > afterEach > beforeEach > nested beforeEach > third:0 > afterEach > after
 ```
 
-`file: bottom` 이 어느 테스트보다 먼저 찍혔다. 파일이 끝까지 실행돼 등록이 끝난 뒤에야 테스트가 돈다. `second` 는 `items.length` 가 2 이리라 기대했지만 `beforeEach` 가 `items` 를 새 배열로 바꿔 1 이었고 실패했다. 테스트는 앞 테스트가 남긴 것에 기대면 안 되고, `beforeEach` 가 그 기댐을 끊어 준다. 안쪽 묶음의 테스트에는 바깥의 `beforeEach` 가 먼저, 안쪽의 것이 다음에 돈다. 묶음은 안의 테스트가 하나라도 실패하면 `not ok … failureType: 'subtestsFailed'` 로 적히지만 요약의 `tests` 에는 세지 않는다(이 실행은 `tests 3` · `suites 2` · `fail 1`).
+`file: bottom` 이 어느 테스트보다 먼저 찍혔다. 이 파일처럼 맨 위에 `await` 가 없으면 파일이 끝까지 실행돼 등록이 끝난 뒤에 테스트가 돈다(맨 위에서 타이머를 `await` 한 파일에서는 그 사이에 먼저 등록한 묶음의 테스트가 돌았다). `second` 는 `items.length` 가 2 이리라 기대했지만 `beforeEach` 가 `items` 를 새 배열로 바꿔 1 이었고 실패했다. 테스트는 앞 테스트가 남긴 것에 기대면 안 되고, `beforeEach` 가 그 기댐을 끊어 준다. 안쪽 묶음의 테스트에는 바깥의 `beforeEach` 가 먼저, 안쪽의 것이 다음에 돈다. 묶음은 안의 테스트가 하나라도 실패하면 `not ok … failureType: 'subtestsFailed'` 로 적히지만 요약의 `tests` 에는 세지 않는다(이 실행은 `tests 3` · `suites 2` · `fail 1`).
 
 테스트 안에서 `t.test(…)` 로 만드는 하위 테스트는 묶음과 달리 부모가 기다려 주지 않는다. `await` 없이 만들면 부모가 먼저 끝나 하위 테스트가 `failureType: 'cancelledByParent'` · `error: 'test did not finish before its parent and was cancelled'` 로 적혔다(문서: test — Subtests 「Any subtests that are still outstanding when their parent finishes are cancelled and treated as failures」).
 
@@ -309,7 +309,7 @@ ok 6 - f only
 # tests 6 · pass 3 · fail 0 · skipped 1 · todo 2 · exit=0   (요약의 줄을 한 줄로 모았다)
 ```
 
-`c` 는 `not ok` 로 찍혔는데 `fail` 은 0 이다. 몸이 없는 `test("e no body")` 는 통과다. `only` 는 `--test-only` 를 줘야 뜻이 있고, 주면 `only` 가 없는 테스트는 모두 `# SKIP 'only' option not set` 으로 건너뛴다.
+`c` 는 `not ok` 로 찍혔는데 `fail` 은 0 이다. 몸이 없는 `test("e no body")` 는 통과다. `only` 는 `--test-only` 를 줘야 뜻이 있고, 주면 맨 위의 테스트 가운데 `only` 가 없는 것은 `# SKIP 'only' option not set` 으로 건너뛴다(`only` 를 단 테스트의 하위 테스트는 표시가 없어도 돈다 — 문서: test — `only` tests).
 
 파일이 테스트에 닿기 전에 깨지면 테스트 이름이 하나도 나오지 않는다. 검사 대상이 내보내지 않는 이름을 import 한 파일은 파일 경로를 이름으로 한 실패 하나로 적혔다.
 
@@ -388,7 +388,7 @@ describe("eviction", () => {
 6. **`assert.rejects` 나 `.then` 안의 단언을 `await` 하지도 돌려주지도 않는다** — 테스트는 `ok` 로 적힌다(동작 (6)).
 7. **테스트 파일 이름을 `*.spec.mjs` · `Sum.Test.mjs` 로 짓는다** — 찾지 못하고 아무 말도 없다(동작 (8)).
 8. **`todo` 를 붙여 둔 실패를 잊는다** — `fail 0` · 종료 코드 0 으로 지나간다(동작 (8)).
-9. **`assert.ok(list.length === 3)` 으로 값을 견준다** — 실패해도 `actual: false` · `expected: true` 만 나오고 길이가 몇이었는지는 없다. 값을 견줄 때는 `equal` 을 쓴다(실행 `e8/ok.mjs`).
+9. **`assert.ok(list.length === 3)` 으로 값을 견준다** — 실패해도 `actual: false` · `expected: true` 만 나오고 길이가 몇이었는지는 없다. 값을 견줄 때는 `equal` 을 쓴다.
 
 ## 구현 세부사항 대 언어 보장
 
@@ -396,7 +396,7 @@ describe("eviction", () => {
 
 - **문서가 적은 것** — 통과와 실패의 세 규칙 · 실패가 있으면 종료 코드 1 · `skip` 과 `todo` 의 뜻 · 파일을 찾는 무늬 · 파일마다 자식 프로세스 · `AssertionError` 의 `actual` · `expected` · `operator` · `code` 프로퍼티 · 엄격 모드와 레거시 모드의 비교 방식 · `assert.throws` 의 둘째 인자.
 - **판에 매인 것(이 글의 관찰)** — 리포터가 찍는 글자와 줄의 차례 · 기본 리포터(20 은 터미널이 아니면 `tap`, 23.0.0 부터 `spec`) · 메시지를 준 단언의 글에 값이 붙는지(18 은 안 붙고 20 은 붙는다) · `assert.ok` 의 기본 글(18 은 `false == true`, 20 은 단언의 식을 보여 준다) · 진단 줄의 머리(18 은 `# Warning:`, 20 은 `# Error:`) · `location` 의 꼴.
-- **문서에 없는데 본 것** — 테스트는 모두 통과했는데 처리되지 않은 거부로 자식이 1 로 끝나면 파일 이름의 `not ok` 줄이 하나 더 나온다 · `t.skip()` 뒤에 예외가 올라온 테스트는 `not ok … # SKIP` 으로 찍히고 `fail 0` 인데 종료 코드가 1 이었다. 문서는 `t.skip()` 뒤에 `return` 하라고만 적는다.
+- **문서에 없는데 본 것** — 테스트는 모두 통과했는데 끝난 테스트의 처리되지 않은 거부로 자식이 1 로 끝나면 파일 이름의 `not ok` 줄이 하나 더 나온다 · `t.skip()` 뒤에 예외가 올라온 테스트는 `not ok … # SKIP` 으로 찍히고 `fail 0` 인데 종료 코드가 1 이었다. 문서는 `t.skip()` 뒤에 `return` 하라고만 적는다.
 - **안정성** — 테스트 러너는 18 에서 실험적이었고 20.0.0 에서 안정이 됐다(문서: test — 머리의 변경 기록 「The test runner is now stable」).
 
 ## 언제 쓰고 언제 안 쓰나
@@ -415,7 +415,7 @@ describe("eviction", () => {
 
 ## 관련 자료
 
-- [Node.js 문서 — Test runner(v20.19.6)](https://nodejs.org/docs/latest-v20.x/api/test.html) · [Assert(v20.19.6)](https://nodejs.org/docs/latest-v20.x/api/assert.html) · [최신 판의 Test runner](https://nodejs.org/api/test.html)
+- [Node.js 문서 — Test runner(v20.19.6)](https://nodejs.org/docs/v20.19.6/api/test.html) · [Assert(v20.19.6)](https://nodejs.org/docs/v20.19.6/api/assert.html) · [최신 판의 Test runner](https://nodejs.org/api/test.html)
 - [32 — 오류 처리와 `Error`](../32-error-handling-and-error/2-summary.md) — `throw` 와 `Error` 의 하위 클래스. 여기는 그 예외를 러너가 어떻게 적는지.
 - [37 — Promise 상태 모델](../37-promise-state-model/2-summary.md) · [39 — `async`/`await`](../39-async-await/2-summary.md) — 처리되지 않은 거부 · async 함수가 던지지 않고 거부를 돌려준다는 것.
 - [33 — 동등성 세 종류](../33-equality-three-kinds/2-summary.md) — `==` · `===` · `Object.is`.
@@ -433,17 +433,17 @@ describe("eviction", () => {
 ## 더 들어가면
 
 - **mock 과 타이머** — `mock.fn` · `mock.method` · `mock.timers`. 문서의 Mocking 절. 이 글은 돌리지 않았다.
-- **`t.plan(n)`** — 단언의 수를 미리 적어 「단언이 없는 통과」 를 막는 장치. 문서의 `test()` 옵션 `plan` 에 있고 이 글은 돌리지 않았다.
+- **`t.plan(n)`** — 단언의 수를 미리 적어 「단언이 없는 통과」 를 막는 장치. `t.assert` 로 부른 단언만 센다(문서: test — `context.plan()` 「`t.assert` must be used instead of `assert` directly」). 20.19.6 에서 `t.plan(1)` 뒤에 `assert.equal(1, 1)` 만 부른 테스트는 `plan expected 1 assertions but received 0` 으로 실패했다.
 - **프로세스 격리** — 최신 판(26.15.1)의 문서는 격리를 끄면 모든 파일이 한 프로세스에서 돌아 전역 상태가 섞일 수 있다고 적는다. 20.19.6 에는 그 선택지의 설명이 없다.
 
 ## 실행 환경
 
 **기준 소스** — 열어서 읽은 것만. Node 저장소의 태그 아래 문서 원문(`doc/api/*.md`)을 받았다.
 - `test.md`(v20.19.6) — 들머리의 세 규칙과 종료 코드 · Subtests · Skipping tests · TODO tests · `describe()` and `it()` aliases · `only` tests · Extraneous asynchronous activity · Test runner execution model · Test reporters · `test()` 의 옵션 · `before()` 등 훅 넷.
-- `assert.md`(v20.19.6) — Strict assertion mode · Legacy assertion mode · Class: assert.AssertionError · `deepStrictEqual()` 의 Comparison details · `equal()` · `ok()` · `rejects()` · `strictEqual()` · `throws()`. `errors.md` · `cli.md`(v20.19.6) — `ERR_ASSERTION` · `ERR_TEST_FAILURE` · `--test` · `--test-only`.
+- `assert.md`(v20.19.6) — Strict assertion mode · Legacy assertion mode · Class: assert.AssertionError · `deepStrictEqual()` 의 Comparison details · `equal()` · `ok()` · `rejects()` · `strictEqual()` · `throws()`. `errors.md` · `cli.md`(v20.19.6) — `ERR_ASSERTION` · `ERR_TEST_FAILURE` · `--test` · `--test-only`. 소스 `lib/internal/test_runner/harness.js`(v20.19.6) — 끝난 테스트에서 온 거부의 처리.
 - `test.md`(v18.19.1 · v26.15.1) — 안정성 표시 · 기본 리포터의 변경(v23.0.0) · 파일 무늬의 글롭 표기 · 프로세스 격리.
 - Node 의 배포 목록(`dist/index.json`) — 2026-12-31 에 26.15.1 · 24.24.0 · 22.24.0 이 LTS 줄의 최신이고 20 줄의 마지막은 20.20.2, 18 줄의 마지막은 18.20.8 이다.
 
-**실행 검증** — 이 글의 출력은 모두 리눅스 x86-64 에서 실제로 돌려 받았다(2026-12-31). Node 20.19.6 의 출력을 싣고 18.19.1 로 같은 파일을 다시 돌려 견줬다. 두 판이 달랐던 곳은 「구현 세부사항 대 언어 보장」 의 「판에 매인 것」 에 적은 다섯 가지이고, `ok` / `not ok` 의 판정과 요약의 수는 모든 파일에서 같았다. Node 22 이상은 이 머신에 없어 돌리지 않았다 — 최신 판의 것은 문서로만 적었다.
+**실행 검증** — 이 글의 출력은 모두 리눅스 x86-64 에서 실제로 돌려 받았다(2026-12-31). Node 20.19.6 의 출력을 싣고 18.19.1 로 같은 파일을 다시 돌려 견줬다. 두 판이 달랐던 곳은 「구현 세부사항 대 언어 보장」 의 「판에 매인 것」 에 적은 것 가운데 기본 리포터를 뺀 다섯 가지이고, `ok` / `not ok` 의 판정과 요약의 수는 모든 파일에서 같았다. Node 22 이상은 이 머신에 없어 돌리지 않았다 — 최신 판의 것은 문서로만 적었다.
 
-**사이트의 실습 러너** — `node --test` 로 돈다는 것과 표준 라이브러리만 쓴다는 것은 [cs/README.md](../../../../cs/README.md) 8절이 적은 것이다. 러너의 Node 판과 리포터는 확인하지 못했다. 판이 다르면 출력의 글자가 이 글과 다를 수 있다.
+**사이트의 실습 러너** — `node:test` · `node:assert` 와 표준 라이브러리만 쓴다는 것은 [cs/README.md](../../../../cs/README.md) 8절이, `node --test` 로 돈다는 것은 [JavaScript 실습의 문제 글](../../../../cs/data-structure/10-lru-cache/practice/02-lru-cache-javascript/problem.md)이 적은 것이다. 러너의 Node 판과 리포터는 확인하지 못했다. 판이 다르면 출력의 글자가 이 글과 다를 수 있다.
