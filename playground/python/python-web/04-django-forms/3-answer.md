@@ -7,10 +7,10 @@
 
 ### 1. `'007'` 은 `clean_name()` 에서, `'a'` 는 기본 길이 검사에서 걸린다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Django 6.1.4 · SQLite 에서 돌렸다)
 
 - `f1`(`'007'`): 길이 3이라 `min_length=2` · `max_length=100` 기본 검사를 통과한다. 이어 불린 `clean_name()` 에서 `'007'.isdigit()` 이 참이라 `name` 칸에 `이름에 숫자만 사용할 수 없습니다.` 가 붙는다.
-- `f2`(`'a'`): 길이 1이라 기본 검사의 `min_length=2` 에서 실패한다. `name` 칸에 Django 의 기본 최소 길이 문구가 붙는다(문구는 버전 · 언어 설정에 따라 다르다 — 확인 필요).
+- `f2`(`'a'`): 길이 1이라 기본 검사의 `min_length=2` 에서 실패한다. `name` 칸에 Django 의 기본 최소 길이 문구가 붙는다 — 영어 설정에서 `Ensure this value has at least 2 characters (it has 1).`, 한국어 설정에서 `값이 최소 2자 이상이어야 합니다 (현재 1자).`.
 - `clean_name()` 은 `f1` 에서만 불리고 `f2` 에서는 불리지 않는다.
 - 두 폼 모두 `is_valid()` 는 `False` 다.
 
@@ -22,7 +22,7 @@
 
 ### 2. `False` — 오류는 폼 전체에 붙는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Django 6.1.4 · SQLite 에서 돌렸다)
 
 - `ok` 는 `False` 다.
 - 오류 문구는 `버그 리포트는 최소 30자 이상 상세히 작성해주세요.` 이고, 어느 칸도 아닌 폼 전체 오류(`non_field_errors`)로 붙는다.
@@ -37,7 +37,7 @@
 
 ### 3. 앞의 둘은 막히고 마지막은 조용히 끝난다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Django 6.1.4 · SQLite 에서 돌렸다)
 
 - `'Buy SPAM now'` → `ValidationError('부적절한 단어가 포함되어 있습니다: spam')` 이 난다.
 - `'scampi pasta'` → `ValidationError('부적절한 단어가 포함되어 있습니다: scam')` 이 난다.
@@ -53,7 +53,7 @@
 
 ### 4. redirect 없이 `contact.html` 을 그리고, 폼에는 입력값과 오류가 남아 있다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Django 6.1.4 · SQLite 에서 돌렸다)
 
 `request.method == 'POST'` 라 `form = ContactForm(request.POST)` 가 만들어지고, `is_valid()` 가 `False` 라 `if` 안의 `redirect` 에 닿지 않는다.
 `if/else` 를 빠져나와 맨 아래 `render(request, 'contact.html', {'form': form})` 가 실행된다.

@@ -67,7 +67,8 @@ enum Level { Trace=0, Debug=1, Info=2, Warn=3, Error=4 }   + derive(PartialOrd, 
 - `SimpleLogger::log` 는 `event.level >= self.min_level` 일 때만 찍는다.
 - `main` 은 `min_level` 을 `Debug` 로 두므로 `Trace` 만 걸러지고 나머지는 모두 찍힌다.
 - 따라서 이 필터가 맞게 돌려면 **선언 차례가 곧 등급 차례**여야 한다.
-  차례를 바꾸면 비교 결과도 함께 바뀌고, 컴파일러는 아무 말도 하지 않는다.
+  derive 한 비교가 실제로 따르는 것은 판별값이다(판별값을 적지 않으면 선언 차례가 곧 판별값이다).
+  변형의 차례와 판별값을 함께 뒤집으면 비교 결과도 뒤집히고, 컴파일러는 아무 말도 하지 않는다.
 
 > **derive** — `#[derive(...)]` 로 트레이트 구현을 컴파일러가 자동으로 만들게 하는 것.\
 > 예: `#[derive(PartialOrd, Ord)]` 를 달면 `Level::Info >= Level::Debug` 를 쓸 수 있다.
@@ -214,6 +215,7 @@ Display 로 한 줄 형식 결정             fmt() ... .json() 같은 출력 �
 - 로깅 초기화는 `main.rs` 나 `lib.rs` 의 `init_tracing()` 같은 도우미에서 **한 번만** 한다.
 - feature flag 로 개발용 · 운영용 출력 형식을 나눌 수 있다.
 - 예제의 `Cargo.toml` 은 `tracing = "0.1"` 과 `tracing-subscriber` `0.3`(`env-filter` 기능)을 적는다.
+  그런데 `.json()` 은 `json` 기능을 켜야 생기는 메서드다 — 예제의 초기화 코드를 그대로 컴파일하려면 `features = ["env-filter", "json"]` 로 적어야 한다(0.3.24 로 확인 — `env-filter` 만으로는 「`json` 이라는 메서드가 없다」는 오류가 난다).
 
 > **subscriber** — 만들어진 로그 이벤트와 Span 을 받아 거르고 형식을 입혀 내보내는 쪽.\
 > 예: `tracing_subscriber::fmt().json().init()`.
@@ -278,8 +280,8 @@ fn main() {
 
 ### 3. `Level` 의 변형 차례를 바꾼다
 
-derive 한 비교는 변형의 차례(이 코드에서는 판별값 0~4 와 같다)를 따른다.
-`Error` 를 맨 앞에 두면 `Error` 가 가장 작은 등급이 되고, `>= min_level` 필터가 거꾸로 걸러 낸다.
+derive 한 비교는 변형의 판별값을 따른다(이 코드에서는 선언 차례와 판별값 0~4 가 같다).
+`Error` 를 맨 앞에 두고 판별값도 0 부터 다시 매기면 `Error` 가 가장 작은 등급이 되고, `>= min_level` 필터가 거꾸로 걸러 낸다.
 컴파일 오류가 나지 않으므로 알아채기 어렵다.
 
 ### 4. 값을 메시지 문장에 섞는다
@@ -317,7 +319,7 @@ derive 한 비교는 변형의 차례(이 코드에서는 판별값 0~4 와 같�
 ### 10. 필드 없는 Span
 
 `Drop` 의 형식은 `"  SPAN [{}] {} elapsed=.."` 이다.
-필드가 비면 가운데 `{}` 가 빈 문자열이 되어 `]` 와 `elapsed` 사이에 공백이 두 칸 생긴다(코드에서 읽은 것).
+필드가 비면 가운데 `{}` 가 빈 문자열이 되어 `]` 와 `elapsed` 사이에 공백이 두 칸 생긴다(rustc 1.92 로 확인 — `  SPAN [outer]  elapsed=…`).
 
 ## 구현 세부사항 대 언어 보장
 
@@ -326,10 +328,10 @@ derive 한 비교는 변형의 차례(이 코드에서는 판별값 0~4 와 같�
 | 이름 붙은 지역 변수는 스코프 끝에서 버려지고, 한 스코프 안에서는 나중에 선언한 것부터 버려진다 | Rust 언어 |
 | `let _ = 식;` 의 값은 그 문장 끝에서 버려진다 | Rust 언어 |
 | `drop(x)` 를 부르면 그 자리에서 `Drop` 이 돈다 | Rust 언어 · 표준 라이브러리 |
-| derive 한 `PartialOrd` · `Ord` 가 enum 변형을 차례대로 비교한다 | 표준 라이브러리의 derive 규칙 (선언 차례와 판별값이 다를 때 어느 쪽을 따르는지는 확인 필요) |
-| `thread::sleep(10ms)` 는 적어도 10ms 를 잔다 | 표준 라이브러리 문서 (확인 필요) |
+| derive 한 `PartialOrd` · `Ord` 가 enum 변형을 차례대로 비교한다 | 표준 라이브러리의 derive 규칙 — 표준 문서는 「변형은 먼저 판별값으로 차례가 정해진다」고 적는다. 선언 차례와 판별값이 다르면 판별값을 따른다(`A = 5, B = 1` 이면 `A < B` 는 거짓 — rustc 1.92 로 확인) |
+| `thread::sleep(10ms)` 는 적어도 10ms 를 잔다 | 표준 라이브러리 문서 — 「더 오래 잘 수는 있어도 덜 자지는 않는다」 |
 | `elapsed` 의 실제 값 | 보장 없음 — 운영체제 · 하드웨어 · 부하에 달림 |
-| `{:.3?}` 가 `Duration` 을 `10.123ms` 같은 꼴로 찍는다 | 표준 라이브러리의 `Debug` 구현 (정확한 꼴은 확인 필요) |
+| `{:.3?}` 가 `Duration` 을 `10.123ms` 같은 꼴로 찍는다 | 표준 라이브러리의 `Debug` 구현 — rustc 1.92 에서 `10.168ms` · `1.500µs` · `2.000s` 꼴로 찍힌다. 표준 문서는 표준 라이브러리 타입의 `Debug` 꼴이 뒤의 버전에서 바뀔 수 있다고 적는다 |
 | `tracing` 은 `log` 의 상위 호환이다 | 크레이트 생태계의 설계 주장 (원본 팁) |
 | `target` 기본값이 `module_path!()` 이다 | `tracing` 크레이트 (원본 주석) |
 | `RUST_LOG` 로 모듈별 레벨을 정한다 | `tracing-subscriber` 의 `EnvFilter` — 언어가 아니다 |
@@ -384,9 +386,10 @@ derive 한 비교는 변형의 차례(이 코드에서는 판별값 0~4 와 같�
 
 ## 더 들어가면
 
-- `#[instrument(skip(db))]` 의 `skip(db)` 는 `db` 인자를 Span 의 필드로 기록하지 말라는 뜻이다 — 인자는 기본으로 필드가 되는데, `Debug` 를 구현하지 않았거나 너무 큰 값은 빼야 한다(확인 필요).
-- `info!(name = %user.name, ..)` 의 `%` 는 그 값을 `Display` 로, `?` 를 앞에 붙이면 `Debug` 로 기록한다(확인 필요).
-- `tracing_subscriber::fmt().init()` 은 전역 subscriber 가 이미 설치돼 있으면 패닉하고, `try_init()` 은 오류를 돌려준다(확인 필요).
-- `std::process::exit` 로 끝내거나 `std::mem::forget` 으로 잊은 값은 `Drop` 이 돌지 않는다 — RAII Span 의 끝 줄이 찍히지 않을 수 있다(확인 필요).
-- `async fn` 에서는 `.await` 를 지나는 동안 손으로 만든 RAII 가드가 다른 작업과 섞일 수 있어, `tracing` 은 `Instrument` 트레이트(`.instrument(span)`)로 future 에 Span 을 붙이는 방법을 따로 둔다(확인 필요).
-- `Instant` 는 단조 증가 시계라서 시스템 시각이 바뀌어도 `elapsed` 가 거꾸로 가지 않는다(확인 필요).
+- `#[instrument(skip(db))]` 의 `skip(db)` 는 `db` 인자를 Span 의 필드로 기록하지 말라는 뜻이다 — 인자는 기본으로 필드가 되는데, `Debug` 를 구현하지 않았거나 너무 큰 값은 빼야 한다(`skip` 에 적은 인자는 `Debug` 가 없어도 된다).
+- `info!(name = %user.name, ..)` 의 `%` 는 그 값을 `Display` 로, `?` 를 앞에 붙이면 `Debug` 로 기록한다.
+- `tracing_subscriber::fmt().init()` 은 전역 subscriber 가 이미 설치돼 있으면 패닉하고, `try_init()` 은 오류를 돌려준다(0.3.24 로 확인).
+- `std::process::exit` 로 끝내거나 `std::mem::forget` 으로 잊은 값은 `Drop` 이 돌지 않는다 — RAII Span 의 끝 줄이 찍히지 않는다.
+- `async fn` 에서는 `.await` 를 지나는 동안 손으로 만든 RAII 가드가 다른 작업과 섞일 수 있어, `tracing` 은 `Instrument` 트레이트(`.instrument(span)`)로 future 에 Span 을 붙이는 방법을 따로 둔다 — 그렇게 붙인 Span 은 future 가 poll 될 때마다 들어가고 멈출 때 나온다. `tracing` 문서는 `span.enter()` 의 가드를 `.await` 너머까지 쥐면 기록이 틀어진다고 경고한다.
+- `Instant` 는 단조 증가 시계라서 시스템 시각이 바뀌어도 `elapsed` 가 거꾸로 가지 않는다(표준 문서의 말로는 「단조 비감소 시계」).
+- `EnvFilter::from_default_env()` 는 `RUST_LOG` 가 없으면 `ERROR` 레벨만 통과시킨다 — 환경 변수를 주지 않고 돌리면 `info!` 줄이 하나도 찍히지 않는다(0.3.24 로 확인).

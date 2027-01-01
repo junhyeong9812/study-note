@@ -7,10 +7,10 @@
 
 ### 1. `ordered` 는 Charlie → Alice, `result` 는 Alice 하나
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (SQLAlchemy 2.1.10 · 인메모리 SQLite 로 정답 코드를 돌려 확인했다)
 - `ordered` 는 `[User(id=3, name='Charlie', ...), User(id=1, name='Alice', ...)]` 꼴이다.
 - `result` 는 `[User(id=1, name='Alice', ...)]` 꼴이다.
-- id 숫자는 넣은 차례대로 1 · 2 · 3 이 붙는다고 가정한 것이다.
+- id 숫자는 넣은 차례대로 1 · 2 · 3 이 붙었다.
 
 **왜 그런가**
 - `order_by(User.age.desc())` 는 나이 큰 차례 — 35(Charlie) · 30(Alice) · 25(Bob) — 이고 `limit(2)` 가 앞의 둘만 남긴다.
@@ -19,7 +19,7 @@
 
 ### 2. Alice 와 Bob 이 남고, Bob 은 30
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (SQLAlchemy 2.1.10 으로 돌려 확인했다 — 벌크 update 가 바꾼 행은 하나였다)
 - `remaining` 은 Alice · Bob 두 사람이다.
 - Bob 의 `age` 는 30 이다.
 
@@ -31,7 +31,7 @@
 
 ### 3. 아직 비어 있다 — `None`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (SQLAlchemy 2.1.10 으로 돌려 확인했다)
 - `None` 이 보인다.
 
 **왜 그런가**
@@ -41,7 +41,7 @@
 
 ### 4. `sessionmaker` 는 세션이 아니라 세션을 찍어 내는 클래스를 준다
 
-`sessionmaker(bind=engine)` 은 엔진에 묶인 Session **클래스(팩토리)** 를 돌려준다.
+`sessionmaker(bind=engine)` 은 엔진에 묶인 Session **팩토리** 를 돌려준다 — 제목은 「클래스」라고 했지만 정확히는 부를 수 있는 `sessionmaker` 객체이고, 클래스처럼 괄호를 붙여 부른다.
 호출해야 비로소 작업 단위 하나(트랜잭션 단위)인 세션 인스턴스가 생긴다.
 그래서 CRUD 마다 `SessionLocal()` 을 불러 새 세션을 따로 만들 수 있다.
 근거: 2-summary 「동작 방식 (4)」 · 「어디서 틀리나 1」.

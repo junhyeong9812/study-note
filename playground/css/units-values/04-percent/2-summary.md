@@ -90,7 +90,7 @@ padding-top = 40px, margin-bottom = 20px
 
 까닭은 두 가지로 풀 수 있다 (원본에 근거 없음 — 추론).
 첫째, 네 방향이 같은 기준을 쓰면 `padding: 5%` 한 줄로 사방이 똑같은 여백이 된다.
-둘째, 블록의 높이는 보통 내용으로 정해지는데, 내용 높이에 `padding` 이 들어가므로 세로 여백을 높이 기준으로 잡으면 「높이가 여백을 정하고 여백이 높이를 정하는」 고리가 생긴다.
+둘째, 부모의 높이는 보통 내용으로 정해지는데, 그 내용 높이에 자식의 `padding` 이 들어가므로 세로 여백을 부모 높이 기준으로 잡으면 「높이가 여백을 정하고 여백이 높이를 정하는」 고리가 생긴다.
 
 ### (3) `height` 의 `%` — 부모 높이가 명시돼 있어야 한다
 
@@ -109,7 +109,7 @@ padding-top = 40px, margin-bottom = 20px
 - 경우 ②에서 부모 높이는 「자식이 얼마나 큰가」로 정해진다.
 - 자식은 「부모 높이의 100%」를 원하고, 부모는 「자식 높이」를 원하니 서로 기다리게 된다.
 - 브라우저는 이 고리를 끊으려고 자식의 `height: 100%` 를 `auto` 처럼 다룬다.
-- 그래서 자식은 자기 내용만큼의 높이를 갖는다.
+- 그래서 자식은 자기 내용만큼의 높이를 갖는다 (Chrome 159 · Firefox 162 에서 확인 — 글자 한 줄이 든 자식의 높이가 줄 높이와 같은 24px 이다).
 
 > **명시적 높이** — 내용과 상관없이 정해진 높이. `200px` 처럼 고정 값이거나, 그 자신도 높이가 정해진 부모를 기준으로 한 `%` 다.\
 > 예: `height: 200px` 은 명시적이고, `height` 를 안 쓴 `auto` 는 명시적이 아니다.
@@ -149,7 +149,7 @@ grand = 30 × 1.5 = 45px      (부모인 child 의 30px 이 기준)
 </style>
 ```
 
-> **보이는 것** — 회색 상자 안에 파란 막대(100px)와 그 아래 빨간 막대(200px)가 쌓이고, 빨간 막대의 글자가 조금 더 크다 (코드에서 읽은 것 — 렌더 실측 아님)
+> **보이는 것** — 회색 상자 안에 파란 막대(100px)와 그 아래 빨간 막대(200px)가 쌓이고, 빨간 막대의 글자가 조금 더 크다 (Chrome 159 · Firefox 162 에서 확인 — 두 막대의 너비가 100px · 200px 이고 빨간 막대의 글자 크기는 16px 의 120% 인 19.2px 이다)
 
 - 꼴은 `<number>%` — 숫자 바로 뒤에 `%` 를 붙인다.
 - 숫자와 `%` 사이를 띄우지 않는다(`50 %` 는 잘못된 값이다).
@@ -175,6 +175,7 @@ grand = 30 × 1.5 = 45px      (부모인 child 의 30px 이 기준)
 
 부모에 명시적 높이가 없으면 `height: 100%` 는 `auto` 처럼 동작한다.
 부모(필요하면 그 위 조상까지)에 높이를 정해 줘야 한다.
+`min-height` 만 준 부모는 높이를 정한 것으로 치지 않는다 — `min-height: 200px` 인 부모 안의 `height: 100%` 는 글자 한 줄 높이(24px)였다(Chrome 159 · Firefox 162 에서 확인).
 페이지 전체를 채우려 할 때 `html` · `body` 에 높이가 없어 막히는 경우가 흔하다.
 
 ### 3. `width: 100%` 에 `padding` 을 더하면 부모 밖으로 넘친다
@@ -208,7 +209,7 @@ grand = 30 × 1.5 = 45px      (부모인 child 의 30px 이 기준)
 | `padding` · `margin` 의 `%` 는 포함 블록의 `inline-size` 가 기준이다 | CSS 명세 |
 | 부모 높이가 명시적이지 않으면 `height` 의 `%` 는 `auto` 로 계산된다 | CSS 명세 (절대 위치 요소 같은 예외는 「더 들어가면」) |
 | `font-size` 의 `%` 는 부모의 계산된 `font-size` 가 기준이다 | CSS 명세 |
-| 33.333% 처럼 소수 픽셀이 나올 때 화면 픽셀에 어떻게 맞추나 | 브라우저 구현 (확인 필요) |
+| 33.333% 처럼 소수 픽셀이 나올 때 화면 픽셀에 어떻게 맞추나 | 브라우저 구현 — 100px 의 33.333% 가 Chrome 159 에서는 33.3281px(64분의 1px 단위), Firefox 162 에서는 33.3167px(60분의 1px 단위)로 계산됐다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -249,10 +250,11 @@ grand = 30 × 1.5 = 45px      (부모인 child 의 30px 이 기준)
 
 ## 더 들어가면
 
-- `position: absolute` 인 요소의 포함 블록은 가장 가까운 「위치가 지정된」 조상의 `padding` 영역이다. 그래서 이때는 부모 높이가 `auto` 여도 `height: %` 가 계산될 수 있다 (확인 필요).
-- 세로쓰기(`writing-mode: vertical-rl` 등)에서는 `inline-size` 가 세로 길이가 되므로 `padding` · `margin` 의 `%` 기준도 그쪽으로 바뀐다 (확인 필요).
-- `line-height` 의 `%` 는 부모가 아니라 요소 자신의 `font-size` 기준이다 (확인 필요).
-- `transform: translate(50%)` 의 `%` 는 부모가 아니라 요소 자신의 박스 크기 기준이다 (확인 필요).
-- `margin` 은 음수 `%` 를 쓸 수 있지만 `width` · `padding` 의 음수는 잘못된 값으로 버려진다 (확인 필요).
-- 부모 너비 기준인 `padding-top: 56.25%` 로 16:9 비율 상자를 만드는 옛 기법이 있다. 요즘은 `aspect-ratio` 속성으로 같은 일을 한다 (확인 필요).
-- flex · grid 아이템의 높이 `%` 는 부모가 늘어난(stretch) 높이를 명시적인 것으로 볼 때가 있어 블록 흐름과 다르게 보일 수 있다 (확인 필요).
+- `position: absolute` 인 요소의 포함 블록은 가장 가까운 「위치가 지정된」 조상의 `padding` 영역이다. 그래서 이때는 부모 높이가 `auto` 여도 `height: %` 가 계산된다 — CSS 2 가 `auto` 로 바뀌는 조건에서 절대 위치 요소를 빼 둔다. 높이를 적지 않은 부모(내용 80px + 위아래 `padding` 10px 씩 = 100px)에 `position: relative` 를 주면, 그 안의 절대 위치 자식의 `height: 50%` 는 50px 이다(Chrome 159 · Firefox 162 에서 확인).
+- 세로쓰기(`writing-mode: vertical-rl` 등)에서는 `inline-size` 가 세로 길이가 되므로 `padding` · `margin` 의 `%` 기준도 그쪽으로 바뀐다 — CSS Writing Modes 가 「포함 블록의 inline size 기준」이라고 적는다. `writing-mode: vertical-rl` 에 가로 400px · 세로 200px 인 부모 안에서 `padding-top: 10%` 는 20px 이다. 따르는 것은 포함 블록(부모)의 글 방향이다 — 가로쓰기 부모 안의 자식에만 세로쓰기를 주면 그대로 부모 너비 기준인 40px 이다(Chrome 159 · Firefox 162 에서 확인).
+- `line-height` 의 `%` 는 부모가 아니라 요소 자신의 `font-size` 기준이다(CSS 2 의 `line-height` 표). `font-size: 20px; line-height: 150%` 는 30px 이고, 계산된 30px 이 그대로 상속돼 글자가 40px 인 자식의 줄 높이도 30px 이다 — 단위 없는 `1.5` 였다면 자식은 60px 이다(Chrome 159 · Firefox 162 에서 확인).
+- `transform: translate(50%)` 의 `%` 는 부모가 아니라 요소 자신의 박스 크기 기준이다(CSS Transforms 는 「기준 상자의 크기」라고 적는다). 너비 120px 인 요소의 `translate(50%)` 는 60px 이다(Chrome 159 · Firefox 162 에서 확인).
+- `margin` 은 음수 `%` 를 쓸 수 있지만 `width` · `padding` 의 음수는 잘못된 값으로 버려진다(CSS 2 가 `margin` 의 음수는 허용하고 `width` · `padding` 의 음수는 무효라고 적는다 — Chrome 159 · Firefox 162 의 `CSS.supports` 도 `margin-left: -10%` 만 `true` 다).
+- 부모 너비 기준인 `padding-top: 56.25%` 로 16:9 비율 상자를 만드는 옛 기법이 있다. 요즘은 `aspect-ratio` 속성으로 같은 일을 한다(Chrome 88 · Firefox 89 · Safari 15 부터 — MDN 호환 자료). 너비 320px 인 부모 안에서 `padding-top: 56.25%` 와 `aspect-ratio: 16 / 9` 는 둘 다 높이 180px 이다(Chrome 159 · Firefox 162 에서 확인).
+- flex · grid 아이템 안의 높이 `%` 는 블록 흐름과 다르게 계산된다 — 아이템이 늘어난(stretch) 높이를 정해진 높이로 본다(CSS Flexbox 「Definite and Indefinite Sizes」). 높이를 적지 않은 가로 flex 컨테이너에서 옆 아이템(100px)에 맞춰 늘어난 아이템의 자식은 `height: 100%` 가 100px 이고, `align-items: flex-start` 로 늘어나지 않게 하면 다시 글자 한 줄 높이다. grid 아이템의 자식도 100px 이었다(Chrome 159 · Firefox 162 에서 확인).
+- `<!DOCTYPE html>` 이 없는 문서(쿼크 모드)에서는 `height: %` 의 기준이 달라진다 — 높이가 `auto` 인 부모를 건너뛰어 높이가 정해진 조상을 찾고, 없으면 화면을 기준으로 삼는다(WHATWG Quirks Mode 표준의 「percentage height calculation quirk」). 「동작 방식 (3)」 경우 ②의 코드를 DOCTYPE 없이 열면 자식이 화면 높이만큼 커진다(Chrome 159 · Firefox 162 에서 확인 — 높이 800px 화면에서 800px).

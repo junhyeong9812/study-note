@@ -211,7 +211,7 @@ pytest -k "test_create"   이름에 test_create 가 든 것만
 pytest --tb=short -q      실패 추적은 짧게, 전체 출력은 조용히
 ```
 
-- `0.1 + 0.2` 는 이진 부동소수점 오차 때문에 `0.3` 과 `==` 로 같지 않을 수 있다 — 그래서 `pytest.approx` 로 비교한다.
+- `0.1 + 0.2` 는 이진 부동소수점 오차 때문에 `0.3` 과 `==` 로 같지 않다(`0.1 + 0.2 == 0.3` 은 `False`) — 그래서 `pytest.approx` 로 비교한다.
 - 마커는 테스트에 이름표를 붙이고, `-m` 이 그 이름표로 테스트를 고른다.
 
 ## 문법 — 형태와 규칙
@@ -289,13 +289,17 @@ def test_with_fake_repo():
 
 `match` 의 문자열은 정규식으로 해석된다.
 메시지에 든 `.` · `(` · `)` 같은 글자는 정규식에서 특별한 뜻이 있어서, 이메일 주소나 괄호가 든 문구를 그대로 넣으면 기대와 다르게 걸리거나 안 걸릴 수 있다.
+돌려 보면 `match="a.b@x.com"` 은 `"이메일 중복: aXb@xYcom"` 에도 걸리고(`.` 이 아무 글자나 받는다), `match="중복 (alice)"` 는 글자까지 같은 메시지 `"중복 (alice)"` 에 걸리지 않는다(괄호가 묶음 표시로 읽힌다).
+뒤의 경우 pytest 는 실패 메시지에 ``Did you mean to `re.escape()` the regex?`` 를 붙여 준다 — 글자 그대로 찾으려면 `match=re.escape(문구)` 로 넘긴다(pytest 9.2.0).
 
 ### 7. 원본 머리 주석의 실행 방법
 
 원본의 주장 → 「실행: `pytest test_example.py -v`」.
 왜 의심스러운가 → 이 파일의 `test_` 함수들은 모두 `print("""…""")` 문자열 안에만 있고, 실제로 도는 것은 모듈 맨 바깥의 시뮬레이션 코드다.
 파일 이름도 `testing-patterns.py` 라 `test_example.py` 가 아니다.
-그래서 이 파일은 `python` 으로 실행해 시뮬레이션을 보는 데모로 읽는 편이 맞다 (확인 필요).
+그래서 이 파일은 `python` 으로 실행해 시뮬레이션을 보는 데모로 읽는 편이 맞다.
+돌려 보면 `pytest testing-patterns.py -v` 도, 이름을 `test_example.py` 로 바꾼 것도 `collected 0 items` · `no tests ran` 으로 끝난다(종료 코드 5 · pytest 9.2.0).
+`python testing-patterns.py` 는 종료 코드 0 으로 `PASSED:` 네 줄을 찍는다(Python 3.12.3).
 
 ### 8. 문자열 속 예제는 그대로 붙여 쓸 수 없다
 
@@ -304,7 +308,7 @@ def test_with_fake_repo():
 
 ### 9. 부동소수점을 `==` 로 비교한다
 
-`0.1 + 0.2 == 0.3` 처럼 직접 비교하면 오차 때문에 실패할 수 있다.
+`0.1 + 0.2 == 0.3` 처럼 직접 비교하면 오차 때문에 실패한다.
 `pytest.approx` 로 비교한다.
 
 ## 구현 세부사항 대 언어 보장
@@ -313,10 +317,10 @@ def test_with_fake_repo():
 |---|---|
 | `assert` 가 거짓이면 `AssertionError` 를 던진다 | 파이썬 언어 |
 | `next(제너레이터, None)` 이 일치가 없을 때 `None` 을 돌려준다 | 파이썬 언어 (내장 함수) |
-| `find_by_email` 이 「첫 일치」를 고르는 차례 — `dict.values()` 의 순회 순서 | 파이썬 언어 — 삽입 순서 유지 (3.7 이후, 확인 필요) |
+| `find_by_email` 이 「첫 일치」를 고르는 차례 — `dict.values()` 의 순회 순서 | 파이썬 언어 — 삽입 순서 유지(문서: 3.7 부터 보장하고, CPython 3.6 에서는 구현 세부였다) |
 | fixture 주입 · 스코프 · `conftest.py` 공유 · `parametrize` · `raises` · `approx` · 마커 · `-m`/`-k` 옵션 | pytest 라이브러리 (언어가 아니다) |
 | `MagicMock`, `spec`, `return_value`, `assert_called_…`, `patch` | 표준 라이브러리 `unittest.mock` |
-| `0.1 + 0.2` 가 `0.3` 과 정확히 같지 않다 | 이진 부동소수점(IEEE 754 배정밀도)을 쓰는 구현 — 대부분의 구현이 그렇다 (확인 필요) |
+| `0.1 + 0.2` 가 `0.3` 과 정확히 같지 않다 | 이진 부동소수점(IEEE 754 배정밀도)을 쓰는 구현 — 파이썬 튜토리얼은 거의 모든 플랫폼이 `float` 를 IEEE 754 binary64 로 담는다고 적는다 |
 | `conftest.py` 를 프로젝트 루트에 둔다 | 관례 (원본의 선택) |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -369,12 +373,18 @@ def test_with_fake_repo():
 
 ## 더 들어가면
 
-- `spec=` 은 이름이 있는지만 막고 인자 개수 · 이름(시그니처)은 확인하지 않는다 — 시그니처까지 맞추려면 `create_autospec` 이나 `patch(..., autospec=True)` 를 쓴다 (확인 필요).
-- `patch` 의 경로는 「정의된 곳」이 아니라 「대상이 그 이름을 찾아 쓰는 곳」을 적어야 한다 — `from a import f` 로 가져다 쓴 모듈 `b` 를 시험하면 `"b.f"` 를 고친다 (확인 필요).
-- `conftest.py` 의 fixture 는 그 디렉토리 아래 하위 디렉토리의 테스트에도 보인다 (확인 필요).
-- `@dataclass` 는 필드를 비교하는 `__eq__` 를 만들어 주므로 `mock_repo.add.assert_called_once_with(User(name="Test", email="test@test.com"))` 처럼 `add` 에 넘긴 객체까지 검증할 수 있다 (확인 필요).
-- 파이썬을 `-O` 옵션으로 실행하면 `assert` 문이 제거되어, 원본 같은 맨 `assert` 시뮬레이션은 아무것도 검사하지 않게 된다 (확인 필요).
-- pytest 는 `assert` 문을 다시 써서 실패할 때 양쪽 값을 자세히 보여 준다 (확인 필요).
-- `AsyncMock` 은 `async def` 메서드를 흉내 내며, 부른 결과를 `await` 할 수 있다 (확인 필요).
-- `@pytest.mark.slow` 같은 직접 만든 마커는 `pytest.ini` · `pyproject.toml` 에 등록하지 않으면 경고가 날 수 있다 (확인 필요).
-- pytest 는 `tmp_path`(임시 디렉토리) · `monkeypatch`(속성 · 환경 변수 바꾸기) 같은 내장 fixture 도 준다 (확인 필요).
+- `MagicMock(spec=클래스)` 는 없는 이름만 막고, 있는 메서드를 틀린 인자로 부르는 것은 막지 않는다 — `MagicMock(spec=UserRepository).find_by_email(1, 2, 3, x=4)` 가 오류 없이 지나간다.
+- 인자까지 맞추려면 `create_autospec` 이나 `patch(..., autospec=True)` 를 쓴다 — `create_autospec(UserRepository).find_by_email(1, 2, 3)` 은 `TypeError: too many positional arguments` 다(Python 3.12.3 으로 돌려 확인했다).
+- `patch` 의 경로는 「정의된 곳」이 아니라 「대상이 그 이름을 찾아 쓰는 곳」을 적어야 한다 — `from a import f` 로 가져다 쓴 모듈 `b` 를 시험하면 `"b.f"` 를 고친다(`unittest.mock` 문서의 「Where to patch」).
+- 돌려 보면 `patch("a.f")` 안에서 `b` 의 함수는 여전히 진짜 `f` 를 부르고, `patch("b.f")` 안에서만 가짜를 부른다.
+- 모듈 `b` 가 `import a` 로 가져와 `a.f()` 로 부른다면 거꾸로 `"a.f"` 를 고쳐야 한다(같은 문서).
+- `conftest.py` 의 fixture 는 그 디렉토리 아래 하위 디렉토리의 테스트에도 보인다 — 하위 디렉토리의 테스트가 위 디렉토리 `conftest.py` 의 `user_service` 를 받아 통과한다(pytest 9.2.0).
+- 하위 디렉토리에 `conftest.py` 를 또 두면 그 fixture 는 위 디렉토리의 것에 더해진다(pytest 문서). 이름이 같으면 테스트에 더 가까운 아래쪽 것이 쓰인다(pytest 9.2.0 으로 돌려 확인했다).
+- `@dataclass` 는 필드를 비교하는 `__eq__` 를 만들어 주므로 `mock_repo.add.assert_called_once_with(User(name="Test", email="test@test.com"))` 처럼 `add` 에 넘긴 객체까지 검증할 수 있다 — 가짜 `add` 는 `id` 를 붙이지 않으므로 `id` 가 `None` 인 `User` 와 비교해 통과한다(돌려 확인했다).
+- 파이썬을 `-O` 옵션으로 실행하면 `assert` 문이 제거되어, 원본 같은 맨 `assert` 시뮬레이션은 `assert` 로 하던 검사를 하지 않게 된다 — 언어 문서는 최적화를 켜면 `assert` 문에 대한 코드를 만들지 않는다고 적는다.
+- `python -O testing-patterns.py` 로 돌려도 `PASSED:` 네 줄은 그대로 찍힌다 — 통과를 찍는 `print` 는 남고 그 앞의 `assert` 만 사라진다. `mock_repo` 의 `assert_called_once_with(...)` 는 `assert` 문이 아니라 메서드 호출이라 `-O` 에서도 검사한다.
+- pytest 는 테스트 모듈의 `assert` 문을 실행 전에 다시 써서 실패할 때 양쪽 값을 자세히 보여 준다 — `assert [1, 2, 3] == [1, 2, 4]` 가 실패하면 `At index 2 diff: 3 != 4` 가 함께 찍힌다(pytest 9.2.0).
+- `AsyncMock` 은 `async def` 함수를 흉내 내며, 부른 결과를 `await` 할 수 있다 — `await AsyncMock(return_value=3)(1)` 이 `3` 이고, 호출은 `assert_awaited_once_with(1)` 로 검증한다(돌려 확인했다).
+- `@pytest.mark.slow` 같은 직접 만든 마커는 `pytest.ini` · `pyproject.toml` 에 등록하지 않으면 경고가 난다 — `PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?`(pytest 9.2.0). 경고가 나도 `-m "not slow"` 는 그 테스트를 뺀다. `--strict-markers` 를 켜면 경고가 아니라 오류가 된다.
+- pytest 는 `tmp_path`(임시 디렉토리) · `monkeypatch`(속성 · 환경 변수 바꾸기) 같은 내장 fixture 도 준다 — 둘을 매개변수로 받아 `monkeypatch.setenv(...)` 와 `tmp_path.is_dir()` 을 쓰는 테스트가 통과한다(pytest 9.2.0).
+- 스코프에는 본문의 넷 말고 `"package"` 도 있다(pytest 문서) — 원본 예제는 넷만 적는다.
