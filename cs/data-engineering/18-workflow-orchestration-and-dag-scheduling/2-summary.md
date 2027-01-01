@@ -30,10 +30,10 @@ cron 세 줄로 시작해 보자.
 
 실무 예:
 - 집계 잡이 추출 잡보다 먼저 끝나 어제 매출이 절반으로 찍혔다.
-- 사흘 멈췄던 스케줄러를 켰더니 잡은 초록인데 그 사흘의 파티션이 비어 있다.
+- 사흘 멈췄던 스케줄러를 켰더니 잡은 초록인데 가장 최근 하루만 차고 앞의 이틀은 파티션이 비어 있다.
 - 다시 돌린 과거 실행이 전부 같은 날(돌린 날의 어제)의 데이터를 계산했다.
 
-이 글의 수치와 이름은 Apache Airflow 3.4.1(2026-12-14 릴리스) 문서와 소스를 기준으로 한다. 스케줄러 프로세스의 이중화와 회차 선점은 [reliability/30](../../reliability/30-scheduler-and-cron-ha/2-summary.md), 잡 하나를 중간부터 다시 시작하는 법은 [reliability/31](../../reliability/31-batch-job-restart-and-checkpoint/2-summary.md)의 주제라 여기서는 가리키기만 한다.
+이 글의 수치와 이름은 Apache Airflow 3.4.1(2026-12-11 릴리스) 문서와 소스를 기준으로 한다. 스케줄러 프로세스의 이중화와 회차 선점은 [reliability/30](../../reliability/30-scheduler-and-cron-ha/2-summary.md), 잡 하나를 중간부터 다시 시작하는 법은 [reliability/31](../../reliability/31-batch-job-restart-and-checkpoint/2-summary.md)의 주제라 여기서는 가리키기만 한다.
 
 ## 동작·원리
 
@@ -73,7 +73,7 @@ cron 세 줄로 시작해 보자.
 ```
 
 - *데이터 구간(data interval)*: 실행 하나가 맡은 시간 범위 `[data_interval_start, data_interval_end)`. 그 실행은 이 범위의 데이터만 읽고 쓴다.
-- *논리 날짜(logical date)*: 실행을 가리키는 날짜. Airflow에서는 `data_interval_start`와 같다(문서 "Data Interval"). 2.2 이전의 이름은 `execution_date`였다.
+- *논리 날짜(logical date)*: 실행을 가리키는 날짜. Airflow의 스케줄된 실행에서는 `data_interval_start`와 같다(문서 "Data Interval"). 손으로 띄운 실행에서는 다를 수 있다(이 절 끝). 2.2 이전의 이름은 `execution_date`였다.
   - 흔한 오해: "execution date = 실행한 날"이 아니다. 문서 FAQ가 이 이름을 "historical name"이라 부르고, `data_interval_start`·`data_interval_end`가 뜻이 더 정확하니 그쪽을 쓰라고 적는다.
 - *실행 시각*: 실행이 실제로 시작할 수 있는 시각. Airflow 3에서는 `run_after`라는 이름으로 실행마다 기록된다.
 
@@ -148,7 +148,7 @@ Airflow에는 같은 cron 표현을 읽는 시간표(timetable)가 두 가지 �
        logical_date=12-03 00:00  data_interval=[12-03 00:00, 12-04 00:00)  run_after=12-04 00:00
 ```
 
-- `catchup=False`에서는 두 시간표 모두 실행을 하나만 만들었다. 데이터 구간 시간표 기준으로 `[12-01, 12-02)`와 `[12-02, 12-03)`은 어떤 실행도 맡지 않는다. 오류도 경고도 없다.
+- `catchup=False`에서는 두 시간표 모두 실행을 하나만 만들었다. 데이터 구간 시간표 기준으로 `[12-01, 12-02)`와 `[12-02, 12-03)`은 어떤 실행도 맡지 않는다. 건너뛰었다는 오류도 경고도 나오지 않았다.
 - 캐치업으로 만든 실행은 벽시계로는 12-04에 돌지만 **각자 자기 구간을 받는다.** 태스크가 구간만 보고 일하면 결과가 제때 돈 것과 같다. 문서도 태스크가 구간이 아니라 "Now"에 맞춰 쓰였다면 캐치업을 끄라고 적는다.
 
 *백필*은 캐치업과 달리 사람이 날짜 범위를 주어 과거 실행을 만드는 일이다(문서 "Backfill"). 백필의 뜻과 파티션 덮어쓰기는 [08번](../08-idempotent-pipelines-and-backfill/2-summary.md)에서 다룬다. 스케줄러 쪽에서 알아 둘 것은 셋이다.
@@ -193,7 +193,9 @@ Runs to be attempted:
 | `retry_delay` | 300초 (`default_task_retry_delay`) | 재시도 사이의 간격 |
 | 간격의 상한 | 86400초 (`max_task_retry_delay`) | 전역 설정. 태스크에서 덮어쓸 수 없다 |
 
-- 센서에는 시간 설정이 셋 겹친다(문서 "Timeouts"의 `SFTPSensor` 예). `execution_timeout`은 확인 **한 번**의 상한이고 넘으면 `AirflowTaskTimeout`이 나며 재시도할 수 있다. `timeout`은 첫 실행부터 성공까지의 **전체** 상한이고 넘으면 `AirflowSensorTimeout`이 나며 재시도 없이 실패한다. 네트워크 장애 같은 다른 실패는 `retries`만큼 다시 하지만, 다시 해도 `timeout`은 처음부터 다시 세지 않는다.
+- 센서에는 시간 설정이 셋 겹친다(문서 "Timeouts"의 `SFTPSensor` 예 — `reschedule` 방식이다). `execution_timeout`은 확인 **한 번**의 상한이고 넘으면 `AirflowTaskTimeout`이 나며 재시도할 수 있다. `timeout`은 확인 사이에 기다린 시간까지 더한 **전체** 상한이고 넘으면 `AirflowSensorTimeout`이 나며 재시도 없이 실패한다. 네트워크 장애 같은 다른 실패는 `retries`만큼 다시 한다.
+  - `poke` 방식에서는 한 시도가 확인을 여러 번 하므로 `execution_timeout`도 확인 한 번이 아니라 그 시도 전체를 잰다(소스 `sdk/bases/sensor.py`의 설명).
+  - **문서와 동작이 어긋나는 곳**: 문서는 재시도해도 `timeout`을 처음부터 다시 세지 않는다고 적는다. 3.4.1에서 돌려 보니 `poke`와 `reschedule` 모두 재시도마다 처음부터 다시 셌다(실험 4). 공식 저장소에도 이 어긋남이 이슈 #77255로 열려 있다. 그래서 3.4.1에서 센서가 기다리는 시간은 `timeout`보다 길어질 수 있다.
 - 재시도가 있다는 것은 태스크가 여러 번 돈다는 뜻이다. 문서 "Best Practices"는 태스크를 DB 트랜잭션처럼 다루라고 적는다. 재실행에 `INSERT`를 쓰지 말고, "최신 데이터"가 아니라 정해진 파티션을 읽고 쓰며(`data_interval_start`를 파티션으로), 태스크 안에서 `now()`로 핵심 계산을 하지 말라고 한다. 08번의 "순수한 태스크"와 같은 말이다.
 - 재시도 간격과 백오프의 원리는 [reliability/06](../../reliability/06-retry-backoff-jitter/2-summary.md), 잡과 태스크의 타임아웃 계층은 [reliability/32](../../reliability/32-batch-and-job-time-bounds/2-summary.md)에 있다.
 
@@ -231,6 +233,25 @@ task_instance (시도마다 한 줄)
 - `daily_fee_broken`의 실행은 `failed`다. 잎 둘 가운데 `load_b`가 `upstream_failed`이기 때문이다. `load_b`가 없었다면 잎은 `report_b` 하나이고 실행은 `success`였을 것이다(1절의 함정).
 - `extract`가 찍은 줄: 구간은 12-01인데 "벽시계의 어제"는 12-31이다. 어제를 `now() - 1일`로 구하는 태스크는 이 실행에서 12-31을 계산한다.
 
+#### 실험 4: 센서가 재시도하면 `timeout`은 어디서부터 세나
+
+`PythonSensor` 하나를 `poke`와 `reschedule`로 한 번씩 돌렸다(`airflow dags test`). `timeout=8`초, 확인 간격 2초, `retries=1`, 재시도 간격 1초다. 조건은 계속 거짓이고, 세 번째 확인에서 한 번 예외를 낸다.
+
+(실험, Airflow 3.4.1 · SQLite 메타데이터 DB, 2027-01-01 — 확인한 시각과 끝의 오류만 추림)
+
+```text
+== poke
+첫 시도   22:52:55  22:52:57  22:52:59(예외)
+재시도    22:53:00  22:53:02  22:53:04  22:53:06  22:53:08
+AirflowSensorTimeout: Sensor has timed out; run duration of 8.004332146956585 seconds exceeds the specified timeout of 8.0.
+== reschedule
+첫 시도   22:53:18  22:53:20  22:53:22(예외)
+재시도    22:53:23  22:53:25  22:53:28  22:53:30  22:53:32
+AirflowSensorTimeout: Sensor has timed out; run duration of 8.787586 seconds exceeds the specified timeout of 8.0.
+```
+
+- 두 방식 모두 첫 확인부터 재면 약 13~14초 만에 끝났다. 오류가 적은 시간은 8초 남짓이다. 재시도가 시작된 때부터 다시 센 것이다.
+
 ### 5. 스케줄러가 죽었을 때 — 상태는 DB에 있다
 
 ```text
@@ -244,13 +265,13 @@ task_instance (시도마다 한 줄)
 - 스케줄러는 무엇을 돌렸는지를 자기 메모리에 두지 않는다. 실행과 태스크 인스턴스의 상태가 메타데이터 DB에 있으므로, 스케줄러가 죽어도 **끝난 태스크는 끝난 채로 남는다.** 다시 뜬 스케줄러는 DB를 읽고 이어 간다.
 - 스케줄러 루프는 세 단계다(문서 "Scheduler"). 새 DAG 실행이 필요한 DAG를 찾아 실행을 만든다. 실행들을 살펴 돌릴 수 있는 태스크 인스턴스를 찾거나 실행을 끝낸다. 돌릴 태스크를 풀(pool)과 동시 실행 한도 안에서 실행기에 넘긴다.
 - 스케줄러를 여럿 띄울 수 있다(2.0부터). 합의 알고리즘이나 ZooKeeper를 쓰지 않고 **메타데이터 DB의 행 락**으로 조정한다. 문서는 그 까닭을 운영 표면을 작게 두려는 것이라고 적는다.
-  - 태스크를 `scheduled`에서 실행기로 넘기는 구간은 한 번에 스케줄러 하나만 들어간다. 풀 테이블의 행마다 쓰기 락을 잡는다(`SELECT … FOR UPDATE NOWAIT`에 가까운 질의). 그 밖의 곳은 `SKIP LOCKED`로 다른 스케줄러가 잡은 행을 건너뛴다. 행 락의 원리는 [database/15](../../database/15-two-phase-locking-and-deadlock/2-summary.md).
+  - 태스크를 `scheduled`에서 실행기로 넘기는 구간은 한 번에 스케줄러 하나만 들어간다. 풀 테이블의 행마다 쓰기 락을 잡는다(`SELECT … FOR UPDATE NOWAIT`에 가까운 질의). 소스를 보면 살펴볼 실행과 고아 태스크의 행을 집을 때는 `SKIP LOCKED`로 다른 스케줄러가 잡은 행을 건너뛴다. 행 락의 원리는 [database/15](../../database/15-two-phase-locking-and-deadlock/2-summary.md).
   - 그래서 DB가 이 두 절을 지원해야 한다. 문서가 드는 것은 PostgreSQL 12+와 MySQL 8.0+다.
-- 죽은 스케줄러는 심장 박동으로 알아낸다. 마지막 박동이 `scheduler_health_check_threshold`(기본 30초)보다 오래되면 죽은 것으로 보고, `orphaned_tasks_check_interval`(기본 300초)마다 그 스케줄러가 넘긴 `queued`·`running` 태스크를 다른 스케줄러가 맡는다. 문서는 그동안에도 **태스크는 계속 돈다**고 적는다. 워커가 따로 있기 때문이다.
+- 죽은 스케줄러는 심장 박동으로 알아낸다. 마지막 박동이 `scheduler_health_check_threshold`(기본 30초)보다 오래되면 죽은 것으로 보고, `orphaned_tasks_check_interval`(기본 300초)마다 그 스케줄러가 넘긴 `queued`·`running` 태스크를 다른 스케줄러가 맡는다. 문서는 그동안에도 **태스크는 계속 돈다**고 적는다. 워커가 스케줄러와 따로 있는 구성에서 그렇다(해석 — 문서 "Architecture Overview"는 기본 설치에서 워커가 스케줄러의 일부일 수 있다고 적는다).
   - 소스(`scheduler_job_runner.py`의 `adopt_or_reset_orphaned_tasks`)는 실행기가 맡지 못한 태스크 인스턴스의 상태를 비워 다음 시도로 넘긴다. 즉 이어받지 못하면 **다시 돈다**.
 - 워커가 죽는 경우는 태스크 인스턴스의 심장 박동으로 잡는다. `task_instance_heartbeat_timeout`(기본 300초) 동안 박동이 없으면 스케줄러가 그 태스크를 실패로 처리하거나, 재시도가 남았으면 다시 돌린다(문서 "Task Instance Heartbeat Timeout" — 예전 이름은 좀비 태스크).
 
-두 경우 모두 복구 수단은 "다시 돌리기"다. 어디까지 했는지를 태스크 안쪽까지 기억하지는 않는다. 실행 이력을 재생해 함수의 중간부터 이어 가는 엔진(durable execution)은 다른 종류의 도구이고 이 글의 범위 밖이다. Airflow는 3.3부터 "Resumable Tasks"로 태스크 하나가 바깥 잡의 ID를 남겼다가 재시도 때 다시 붙는 기능을 따로 둔다.
+이어받지 못한 태스크와 워커를 잃은 태스크의 복구 수단은 "다시 돌리기"다. 어디까지 했는지를 태스크 안쪽까지 기억하지는 않는다. 실행 이력을 재생해 함수의 중간부터 이어 가는 엔진은 다른 종류의 도구이고 이 글의 범위 밖이다. Airflow는 3.3부터 "Resumable Tasks"로 태스크 하나가 바깥 잡의 ID를 남겼다가 재시도 때 다시 붙는 기능을 따로 둔다.
 
 #### 실험 3: 도중에 죽은 스케줄러를 다른 스케줄러가 잇는다 (모형)
 
@@ -285,7 +306,7 @@ Airflow가 아니라 같은 구조를 Python과 SQLite로 만든 모형이다. �
 
 - **DAG와 위상 정렬** — "상류가 모두 끝난 태스크부터"는 진입 차수가 0인 점부터 꺼내는 칸(Kahn) 알고리즘과 같다. 순환이 있으면 순서를 만들 수 없다. [data-structure/34-dependency-resolver](../../data-structure/34-dependency-resolver/2-summary.md) · DFS로 구하는 법은 [algorithm/12-dfs](../../algorithm/12-dfs/2-summary.md)
 - **상태 기계** — 태스크 인스턴스는 정해진 상태 사이만 옮겨 간다(1절 그림). 잡 실행 이력을 상태 기계로 보는 것은 [reliability/31 §3](../../reliability/31-batch-job-restart-and-checkpoint/2-summary.md)과 같다.
-- **반열린 구간** — 데이터 구간 `[start, end)`는 끝을 포함하지 않는다. 데이터 구간 시간표에서는 이웃한 구간이 겹치지도 비지도 않아서, 스케줄 범위 안의 시각마다 그것을 맡는 실행이 하나로 정해진다.
+- **반열린 구간** — 데이터 구간 `[start, end)`는 끝을 포함하지 않는다. 데이터 구간 시간표에서는 이웃한 구간이 겹치지도 비지도 않아서, 스케줄 범위 안의 시각마다 그것을 담는 구간이 하나로 정해진다.
 - **유일 키로 회차 선점** — `(dag_id, logical_date)` 유일 제약이 같은 회차의 실행을 하나로 만든다. [reliability/30-scheduler-and-cron-ha](../../reliability/30-scheduler-and-cron-ha/2-summary.md)
 - **행 락과 `SKIP LOCKED`** — 여러 스케줄러가 같은 행을 두 번 집지 않게 한다. [database/15-two-phase-locking-and-deadlock](../../database/15-two-phase-locking-and-deadlock/2-summary.md)
 - **심장 박동과 제한 시간** — 죽은 스케줄러와 죽은 워커를 "한동안 소식이 없다"로 판정한다. 느린 것과 죽은 것을 구분할 수 없다는 한계도 같다.
@@ -354,14 +375,14 @@ airflow jobs check --job-type SchedulerJob
 
 ### 1. 멈췄다 켠 DAG가 놓친 날을 건너뛴다 → 파티션이 빈다
 
-- **현상**: 스케줄러 장애나 DAG 일시 정지 뒤, 그 기간의 일별 지표가 0이거나 빈칸이다.
+- **현상**: 스케줄러 장애나 DAG 일시 정지 뒤, 가장 최근 하루를 뺀 나머지 날의 일별 지표가 0이거나 빈칸이다.
 - **보이는 형태**: 실행 목록에 그 날짜의 실행이 없다. 실패한 실행도 없어 경보가 울리지 않는다. 실험 1: `catchup=False`에서 실행 하나만 생겼다.
-- **원인**: Airflow 3의 기본은 캐치업을 하지 않는 것이다. 2에서 올라온 DAG는 같은 코드로 동작이 바뀐다.
+- **원인**: Airflow 3의 기본은 캐치업을 하지 않는 것이다. `catchup`을 적지 않은 DAG는 2에서 올라오면 같은 코드로 동작이 바뀐다.
 - **대처**: 빈 날이 결함인 잡은 `catchup=True`를 명시한다. 이미 빈 날은 그 범위를 백필한다. "마지막으로 성공한 구간의 끝"이 기준보다 오래되면 울리는 경보를 둔다.
 
 ### 2. 다시 돈 과거 실행이 전부 같은 날을 계산한다
 
-- **현상**: 사흘 치를 따라잡았더니 어제 파티션만 여러 번 덮이고 그 사흘은 그대로 비어 있다. append 잡이면 어제 숫자가 몇 배가 된다.
+- **현상**: 사흘 치를 따라잡았더니 어제 파티션만 세 번 덮이고 앞의 이틀은 그대로 비어 있다. append 잡이면 어제 숫자가 몇 배가 된다.
 - **보이는 형태**: 실행은 날짜별로 다 있고 전부 `success`다. 실험 2: 구간은 12-01인데 벽시계의 어제는 12-31이었다.
 - **원인**: 태스크가 구간이 아니라 `now()`·`CURRENT_DATE`로 날짜를 구한다. 제때 돌 때만 우연히 맞았다.
 - **대처**: 읽고 쓸 범위를 `data_interval_start`·`data_interval_end`에서만 구한다. 고치기 전까지는 캐치업을 끄고 과거를 돌리지 않는다.
@@ -375,7 +396,7 @@ airflow jobs check --job-type SchedulerJob
 
 ### 4. 센서가 워커 자리를 다 차지해 아무것도 돌지 않는다
 
-- **현상**: 상류 파일이 늦은 날, 관계없는 DAG의 태스크까지 `queued`에서 움직이지 않는다. 워커의 CPU는 거의 쓰이지 않는다.
+- **현상**: 상류 파일이 늦은 날, 관계없는 DAG의 태스크까지 `scheduled`나 `queued`에서 움직이지 않는다. 워커의 CPU는 거의 쓰이지 않는다.
 - **보이는 형태**: `running` 태스크의 대부분이 센서다. `queued`가 오래되면 `task_queued_timeout`(기본 600초)에 걸려 재시도되거나 실패한다.
 - **원인**: `poke` 방식 센서는 기다리는 내내 워커 자리를 쥔다.
 - **대처**: 확인 간격이 긴 센서는 `reschedule`이나 지연 가능한 방식으로 바꾼다. 센서에 `timeout`을 두고, 센서 전용 풀로 자리 수를 가둔다.
@@ -384,7 +405,7 @@ airflow jobs check --job-type SchedulerJob
 
 - **현상**: 노드 교체가 있던 날의 지표가 정확히 2배다.
 - **보이는 형태**: 그 태스크의 시도가 2 이상이다. 같은 파티션에 행이 겹친다. 실험 3: append에서 2행·200건.
-- **원인**: 심장 박동이 끊긴 태스크를 스케줄러가 다시 돌렸다. 첫 시도는 결과를 이미 쓴 뒤였다.
+- **원인**: 심장 박동이 끊긴 태스크를 스케줄러가 다시 돌렸다(워커가 죽은 경우에는 재시도가 남아 있을 때). 첫 시도는 결과를 이미 쓴 뒤였다.
 - **대처**: 출력을 구간 단위 덮어쓰기로 바꾼다([08번](../08-idempotent-pipelines-and-backfill/2-summary.md)). 바깥 시스템에 잡을 던지는 태스크는 같은 잡이 두 번 제출되지 않게 잡 ID를 구간에서 만든다.
 
 ## 핵심 문장
@@ -419,10 +440,12 @@ airflow jobs check --job-type SchedulerJob
   - `core-concepts/overview.rst` — 구성 요소 · `faq.rst` "What does `execution_date` mean?" · `best-practices.rst` "Creating a task" · `templates-ref.rst`(`ds`) · `core-concepts/resumable-tasks.rst`(3.3.0)
   - `installation/upgrading_to_airflow3.rst` — 3.0에서 바뀐 기본값 둘(`catchup_by_default`·`create_cron_data_intervals`)
   - `config_templates/config.yml` — 이 글의 기본값(`default_task_retries` 0 · `default_task_retry_delay` 300 · `max_task_retry_delay` 86400 · `max_active_runs_per_dag` 16 · `scheduler_health_check_threshold` 30 · `orphaned_tasks_check_interval` 300 · `task_instance_heartbeat_timeout` 300 · `task_queued_timeout` 600)
-  - 소스 `models/dagrun.py`(유일 제약 둘) · `jobs/scheduler_job_runner.py`(`adopt_or_reset_orphaned_tasks`, `skip_locked=True`) · `utils/state.py`(`adoptable_states`)
+  - 이슈 [apache/airflow#77255](https://github.com/apache/airflow/issues/77255) — 재시도 때 센서의 `timeout`이 다시 시작된다(2026-11-18 등록, 2027-01-01에 열려 있음)
+  - 소스 `models/dagrun.py`(유일 제약 둘) · `jobs/scheduler_job_runner.py`(`adopt_or_reset_orphaned_tasks`, `skip_locked=True`) · `utils/state.py`(`adoptable_states`) · Task SDK `sdk/bases/sensor.py`(`timeout`·`execution_timeout`의 설명)
 - 실험 목록(저장소 밖 임시 자리, 리눅스 x86_64, 2027-01-01)
   - 1 `exp1_timetable.py` — Airflow 3.4.1을 가상 환경에 설치(PyPI, 공식 constraints 파일)해 두 시간표의 `next_dagrun_info`를 부름. "지금"은 `utcnow`를 바꿔 끼워 고정
   - 2 `dags/daily_fee.py` + `airflow dags test` — 재시도·`upstream_failed`·`all_done`·수동 실행의 구간. 상태는 SQLite 메타데이터 DB를 읽음. 스케줄러·워커 프로세스는 띄우지 않았다(`dags test`는 한 프로세스에서 돈다)
   - `airflow backfill create … --dry-run` — 기본값과 `--reprocess-behavior completed`
   - 3 `exp3_scheduler_death.py` — Python 3.12.3 + SQLite 모형. Airflow의 스케줄러를 죽인 실험이 아니다
+  - 4 `dags/sensor_modes.py` + `airflow dags test` — `PythonSensor`를 `poke`·`reschedule`로 돌려 재시도 뒤의 `timeout`을 봄
 - 돌리지 않은 것: 스케줄러 둘을 띄워 하나를 죽이는 실험, 센서의 세 방식에서 워커 자리 수를 재는 실험, 백필을 끝까지 돌리는 실험. 이 부분은 문서와 소스의 인용이다.
