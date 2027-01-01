@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §2에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 44 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 45 · 검수 완료 0
 
 > **번호 = 권장 학습 순서**(2026-09-28 재번호). 기존 노트 폴더(`data-structure/01~35`)는 원래 번호 그대로이며 영역 표의 노트 링크 칸이 대응을 맡는다. 🔧 칸 = **"쓰이는 곳"** — 다른 영역 leaf로 역링크된다.
 > 근거: CLRS 3판(이하 CLRS), Sedgewick 『Algorithms』 4판, 각 자료구조 원논문.
@@ -88,5 +88,6 @@
 
 | # | 주제 | 요지 | 등급 | 상태 | 노트 |
 |---|---|---|---|---|---|
+| 36 | `standard-collections-map` | 표준 컬렉션 지도: 여섯 언어의 표준 컬렉션이 어느 구조인가(비용 계약이 적힌 곳) · 순회 중 수정의 다섯 갈래 · C++ 반복자 무효화 규칙(읽는 자리: 42 뒤 · 43 앞 — 번호 36은 폴더 번호) | 권장 | 초안(Claude) | [36-standard-collections-map](36-standard-collections-map/) |
 | 43 | `ds-symptom-index` | 역색인: `ConcurrentModificationException`, 해시 성능 절벽, `StackOverflowError`, 무한 큐 OOM, resize 스파이크, 캐시 적중률 절벽 | 필수 | 초안(Claude) | [43-ds-symptom-index](43-ds-symptom-index/) |
 | 44 | `ds-incidents` | 실사건: HashDoS(28C3, 2011) → Java 8 HashMap 트리화·Python 해시 랜덤화 · JDK7 HashMap 동시 resize 무한 루프 | 권장 | 초안(Claude) | [44-ds-incidents](44-ds-incidents/) |

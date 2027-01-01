@@ -264,6 +264,7 @@ Part 7  AI를 의존성으로 쓰는 법  ai-engineering
 
 | slug | 요지 | 선행 | ⚠ 깨지면 | 🔧 | 📚 | 등급 | 기존 |
 |---|---|---|---|---|---|---|---|
+| 36-standard-collections-map | 표준 컬렉션 지도: 여섯 언어의 표준 컬렉션이 어느 구조인가(비용 계약이 적힌 곳) · 순회 중 수정의 다섯 갈래 · C++ 반복자 무효화 규칙(읽는 자리: 42 뒤 · 43 앞 — 번호 36은 폴더 번호) | 02, 03, 04, 05, 06, 07, 09, 10, 11, 12, 14 | Python `deque` 가운데를 인덱스로 읽어 O(n²); 돌면서 지웠는데 예외 없이 일부가 남음(`list` · `Array`); `push_back` 뒤 옛 포인터로 가끔 크래시; 맵을 돈 차례에 기댄 테스트가 가끔 실패; 우선순위 큐에서 반대쪽이 먼저 나옴 | 날마다 쓰는 표준 라이브러리 전부 | Java SE 21 API · C++ 작업 초안 [containers] · Python 3.12 문서 · Go 명세 · Rust `std::collections` · ECMA-262 24장 | 권장 | 신규 |
 | 43-ds-symptom-index | 역색인: `ConcurrentModificationException`, 해시 성능 절벽, `StackOverflowError`, 무한 큐 OOM, resize 스파이크, 캐시 적중률 절벽 | 전체 | — | — | 이 영역 leaf | 필수 | 신규 |
 | 44-ds-incidents | 실사건: HashDoS(28C3, 2011) → Java 8 HashMap 트리화·Python 해시 랜덤화 · JDK7 HashMap 동시 resize 무한 루프 | 43 | — | — | Klink–Wälde 28C3 2011 · JEP 180 | 권장 | 신규 |
 
