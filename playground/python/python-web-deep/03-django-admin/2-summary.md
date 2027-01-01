@@ -158,7 +158,7 @@ fieldsets = [ ('기본 정보', {'fields': (...)}),
 ```
 
 - 목록의 원소 하나가 `(구역 제목, 옵션 사전)` 하나다.
-- `'fields'` 는 그 구역에 놓을 필드, `'classes': ('collapse',)` 는 접을 수 있게 한다.
+- `'fields'` 는 그 구역에 놓을 필드, `'classes': ('collapse',)` 는 접을 수 있게 한다 — 이름이 있는 구역에 `collapse` 를 주면 처음에 접힌 채로 보이고 눌러서 펼친다(Django 문서).
 - 원본은 `created_at` · `updated_at` 을 `readonly_fields` 에도 넣어 보기만 하게 한다.
 - `autocomplete_fields = ['referred_by']` 로 추천인을 자동완성 검색으로 고른다.
 
@@ -258,7 +258,8 @@ class ProductAdmin(admin.ModelAdmin):
 ### 4. `queryset()` 에서 받은 queryset 을 돌려주지 않으면
 
 원본의 `queryset` 메서드는 세 값 어디에도 안 맞을 때 마지막 줄에서 `return queryset` 을 한다.
-이 줄이 빠지면 아무 필터도 안 고른 상태(`self.value()` 가 비었을 때)를 처리하지 못한다.
+이 줄이 빠지면 메서드가 `None` 을 돌려준다. 실제 Django 는 그래도 깨지지 않는다 — 목록 화면이 필터의 결과가 `None` 이면 거르지 않은 queryset 을 그대로 쓰기 때문이다(`django/contrib/admin/views/main.py` 의 `if new_qs is not None: qs = new_qs`). 마지막 줄을 뺀 필터로 돌려도 아무것도 안 고른 목록에 상품 넷이 모두 나왔고, Django 문서의 예제도 마지막 `return` 없이 쓴다(Django 6.1.4 로 돌려 확인했다).
+그래도 적어 두는 편이 읽기 쉽다 — 「아무것도 안 골랐으면 그대로」가 코드에 보인다. 이 메서드를 다른 코드에서 직접 부른다면 `None` 을 받게 되니 그때는 꼭 필요하다.
 
 ### 5. 시뮬레이션의 「비활성화」는 아무것도 바꾸지 않는다
 
@@ -282,13 +283,18 @@ class ProductAdmin(admin.ModelAdmin):
 원본의 섹션 1~6 은 Django 코드를 `print("""...""")` 로 찍을 뿐 실행하지 않는다.
 `OrderItem` · `OrderNote` · `Customer` 모델도 정의되어 있지 않다.
 실제로 쓰려면 Django 프로젝트의 `admin.py` 에 옮겨야 한다.
+모델을 만들어 Django 6.1.4 에 옮겨 보면 그대로는 돌지 않는 곳이 셋 있다(돌려 확인했다).
+
+- 여섯 섹션을 한 파일에 이어 붙이면 `AlreadyRegistered` 로 멈춘다 — `Product` 를 섹션 1 · 2 · 6 이, `Order` 를 섹션 3 · 4 가 저마다 등록한다. 한 모델은 한 번만 등록할 수 있으므로 옵션을 한 클래스로 모아야 한다. 섹션 1 안의 두 등록 방식도 「또는」이라 둘 가운데 하나만 쓴다.
+- 섹션 5 는 시스템 검사 `admin.E040` 에 걸린다 — `autocomplete_fields = ['referred_by']` 가 가리키는 모델(고객 자신)의 `CustomerAdmin` 에 `search_fields` 가 없다.
+- 섹션 4 의 `autocomplete_fields = ['product']` 도 `Product` 의 `ModelAdmin` 이 등록되어 있고 거기에 `search_fields` 가 있어야 한다(없으면 `admin.E039` · `admin.E040`) — 섹션 2 의 `ProductAdmin` 과 함께 두면 통과한다.
 
 ## 구현 세부사항 대 언어 보장
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| `search_fields` 는 `icontains` 로 찾는다 | Django 프레임워크(원본 주석). 대소문자 무시가 실제로 어떻게 되는지는 데이터베이스 백엔드에 따를 수 있다(확인 필요) |
-| 액션은 「트랜잭션 단위」다 | 원본 정답 코드 주석의 주장이다 → Django 가 액션을 자동으로 트랜잭션으로 감싼다는 근거가 원본에 없어 의심스럽다(확인 필요) |
+| `search_fields` 는 `icontains` 로 찾는다 | Django 프레임워크 — 문서가 텍스트 필드의 기본 조회를 `icontains` 라고 적는다. SQLite 로 돌리면 검색어 `django` 가 「Django 마스터」를 찾는다(Django 6.1.4). 대소문자를 어디까지 무시하는지는 데이터베이스 백엔드에 따른다 — Django 문서는 SQLite 에서 ASCII 밖의 글자가 든 문자열은 `iexact` 도 대소문자를 가린다고 적는다 |
+| 액션은 「트랜잭션 단위」다 | 원본 정답 코드 주석의 주장이고 맞지 않다 → Django 는 액션을 트랜잭션으로 감싸지 않는다. 액션 안에서 `queryset.update(...)` 를 한 뒤 예외를 던지게 하면 응답은 500 인데 다섯 주문의 상태는 바뀐 채 남았다(Django 6.1.4 · 기본 설정으로 돌려 확인했다). admin 소스(`options.py`)가 `transaction.atomic` 으로 감싸는 것은 추가 · 수정 화면, 삭제 화면, 목록에서 바로 고친 것의 저장뿐이다. `update()` 한 번은 SQL 문 하나라 그것만으로는 반쯤 바뀌지 않지만, 한 액션에서 여러 번 고친다면 직접 `transaction.atomic()` 으로 묶어야 한다 |
 | `@admin.register` 방식을 권장한다 | 원본의 권장 · 관례. 언어나 프레임워크가 강제하지 않는다 |
 | `queryset.update()` 는 바뀐 행 수를 돌려준다 | Django ORM |
 | `f"{x:<16}"` 의 폭은 글자 수로 센다 | 파이썬 언어(서식 명세). 화면의 칸 수는 터미널 · 글꼴이 정한다 |
@@ -346,9 +352,11 @@ class ProductAdmin(admin.ModelAdmin):
 
 ## 더 들어가면
 
-- `@admin.display` · `@admin.action` 데코레이터는 Django 3.2 에서 들어왔고, 그 전에는 `short_description` 같은 함수 속성을 썼다(확인 필요).
-- `list_editable` 의 필드는 `list_display` 에도 있어야 하고, 행의 링크가 걸리는 컬럼(기본은 첫 컬럼)일 수 없다(확인 필요).
-- `autocomplete_fields` 를 쓰려면 관련 모델의 `ModelAdmin` 에 `search_fields` 가 있어야 한다(확인 필요).
-- 액션 메서드가 `None` 을 돌려주면 목록 페이지로 돌아오고, `HttpResponse` 를 돌려주면 그 응답이 그대로 나간다(확인 필요).
-- `queryset.update()` 는 모델의 `save()` 와 저장 시그널을 거치지 않는다(확인 필요).
-- `search_fields` 의 앞에 `^` · `=` 를 붙이면 「시작 일치」 · 「정확히 일치」로 바꿀 수 있다(확인 필요).
+아래 여섯은 Django 6.1 문서와 릴리스 노트로 확인했다.
+
+- `@admin.display` · `@admin.action` 데코레이터는 Django 3.2 에서 들어왔고, 그 전에는 `short_description` 같은 함수 속성을 썼다(3.2 릴리스 노트). 함수 속성 방식도 지금 그대로 듣는다.
+- `list_editable` 의 필드는 `list_display` 에도 있어야 하고, 행의 링크가 걸리는 컬럼(기본은 첫 컬럼)일 수 없다 — 어기면 시스템 검사 `admin.E122` · `admin.E123` · `admin.E124` 에 걸린다.
+- `autocomplete_fields` 를 쓰려면 관련 모델의 `ModelAdmin` 이 등록되어 있고 거기에 `search_fields` 가 있어야 한다(`admin.E039` · `admin.E040` — 「어디서 틀리나 8」).
+- 액션 메서드가 `None` 을 돌려주면 목록 페이지로 돌아오고(돌려 보면 같은 목록 주소로 가는 302 응답이다), `HttpResponse` 를 돌려주면 그 응답이 그대로 나간다. 문서는 내보내기처럼 일이 커지면 액션에서 바로 응답을 만들기보다 따로 만든 뷰로 넘기는 쪽을 권한다.
+- `queryset.update()` 는 모델의 `save()` 를 부르지 않고 `pre_save` · `post_save` 시그널도 보내지 않는다.
+- `search_fields` 의 앞에 `^` · `=` 를 붙이면 「시작 일치」(`istartswith`) · 「정확히 일치」(`iexact`)로 바꿀 수 있다. 문서는 이것을 오래된 줄임 표기라 하고 `name__exact` 처럼 조회 이름을 붙이는 꼴을 먼저 든다.

@@ -48,7 +48,7 @@ button { background: #3b82f6; color: white; }
 
 7. `preserve-parent-color` 가 지키는 범위 (경계)
 
-- `preserve-parent-color` 를 적은 요소에서 강제 색상 모드의 조정을 받지 않는 색은 어디까지인가?
+- `preserve-parent-color` 를 적은 요소에서 `none` 을 적었을 때와 다르게 다뤄지는 색은 어디까지인가?
 
 8. `color` 의 상속과 견주기 (연결)
 

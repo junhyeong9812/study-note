@@ -95,8 +95,10 @@ shape-outside: circle(50%);  +  shape-margin: 16px;
 > 예: 너비 80px 에 `margin-right: 8px` 면 margin box 의 가로는 88px 이다.
 
 ```text
-너비 80px 원 + shape-margin 16px  →  넓어진 원의 오른쪽 끝은 96px 지점
 margin box 오른쪽 끝(80 + margin-right 8)  →  88px 지점
+circle(50%) 는 상자 키워드가 없으면 margin box(88 × 80)를 기준으로 원을 잡는다
+  →  중심 44px 지점 · 반지름 약 42px  →  원의 오른쪽 끝은 약 86px 지점
+shape-margin 16px  →  넓어진 원의 오른쪽 끝은 약 102px 지점
         │
         ▼
 넓어진 경계가 margin box 를 넘는 부분은 잘린다
@@ -107,7 +109,8 @@ margin box 오른쪽 끝(80 + margin-right 8)  →  88px 지점
 
 - 원본 팁은 「margin-box보다 클 수 없음」이라고 말한다.
 - 따라서 넓어진 경계 중 margin box 밖으로 나간 부분은 글 흐름에 쓰이지 않는다.
-- 예제에서 원 가장자리는 80px 지점이고 margin box 끝은 88px 지점이라, 원 가운데 높이의 틈은 16px 가 아니라 약 8px 가 된다(코드에서 읽은 것 — 렌더 실측 아님).
+- 예제에서 눈에 보이는 원(`clip-path` 가 80px 상자에 맞춰 자른 원)의 오른쪽 끝은 80px 지점이고 margin box 끝은 88px 지점이라, 원 가운데 높이에서 보이는 원과 글 사이의 틈은 16px 가 아니라 8px 가 된다(Chrome 159 에서 잰 값 — 글줄이 88px 지점에서 시작한다).
+- 이 예제에서는 넓어진 원이 margin box 를 거의 다 덮는다 — 그래서 상자 옆의 줄이 모두 88px 지점에서 곧게 시작하고, 줄의 시작 위치는 `shape-outside` 를 주지 않은 네모 float 과 같다(Chrome 159 에서 잰 값). `shape-margin` 을 `0` 으로 줄이면 줄의 시작이 약 82 · 86 · 86 · 76px 로 휜다(원본 예제의 글 크기 14px · 줄 간격 1.6 에서).
 - 위아래로도 margin 이 없으므로 넓어진 원의 위 · 아래 끝 역시 박스 높이에서 잘린다.
 
 ### (4) 흐름 모양과 보이는 모양은 따로다
@@ -137,11 +140,11 @@ clip-path:     circle(50%)   → 그리기만 바꾼다   (글 흐름에는 관�
               shape-outside:circle(50%); shape-margin:16px;
               clip-path:circle(50%); background:#8b5cf6;
               margin-right:8px;"></div>
-  <p>글이 보라색 원을 따라 휘어 흐르고, 원과 글 사이에 여유가 생긴다. 줄이 바뀔 때마다 시작 위치가 원의 곡선에 맞춰 달라진다.</p>
+  <p>글이 보라색 원 옆으로 흐르고, 원과 글 사이에 여유가 생긴다. 이 값에서는 넓어진 경계가 margin box 에서 잘려, 원 옆의 줄이 모두 같은 자리에서 시작한다.</p>
 </div>
 ```
 
-> **보이는 것** — 왼쪽에 보라색 원이 있고, 글줄의 왼쪽 끝이 원의 곡선을 따라 휘며 원과 글 사이에 틈이 있다. (코드에서 읽은 것 — 렌더 실측 아님)
+> **보이는 것** — 왼쪽에 보라색 원이 있고, 원 옆의 글줄은 모두 상자 왼쪽 끝에서 88px 떨어진 자리에서 곧게 시작한다. 원 가운데 높이에서 원과 글 사이의 틈은 8px 다. (Chrome 159 에서 같은 값으로 잰 것 — 곡선이 보이지 않는 까닭은 「동작 방식 (3)」)
 
 ```css
 shape-margin: <length-percentage>;
@@ -174,8 +177,9 @@ shape-margin: <length-percentage>;
 ### 3. 틈이 기대보다 좁다 — margin box 한계
 
 원본 팁처럼 `shape-margin` 은 margin box 보다 클 수 없다.
-예제처럼 `margin-right: 8px` 에 `shape-margin: 16px` 를 주면, 원 가운데 높이에서는 margin box 끝(88px 지점)이 먼저 막아 틈이 약 8px 로 줄어든다(코드에서 읽은 것 — 렌더 실측 아님).
+예제처럼 `margin-right: 8px` 에 `shape-margin: 16px` 를 주면, 원 가운데 높이에서는 margin box 끝(88px 지점)이 먼저 막아 보이는 원과 글 사이의 틈이 8px 로 줄어든다(Chrome 159 에서 잰 값).
 `shape-margin` 만큼 틈을 확보하려면 margin 도 그만큼 넉넉히 줘야 한다.
+다만 `circle(50%)` 는 margin box 를 기준으로 원을 잡으므로 margin 을 키우면 원도 함께 커진다 — `margin-right: 16px` 로 바꿔도 줄은 모두 96px 지점에서 곧게 시작한다. 곡선까지 살리려면 `shape-outside: circle(50%) border-box` 처럼 기준 상자를 적는다(그때 줄의 시작은 약 93 · 96 · 96 · 89px — Chrome 159 에서 잰 값).
 
 ### 4. 도형이 네모로 보인다
 
@@ -192,11 +196,12 @@ shape-margin: <length-percentage>;
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| 기본값 `0` · 상속 안 됨 · 애니메이션 가능 | CSS 명세의 속성 정의 (원본 데이터 근거) |
-| `shape-outside` 는 float 요소에만 적용된다 | CSS Shapes 명세 (원본 주석 근거, 확인 필요) |
-| 넓어진 경계가 margin box 를 넘지 못한다 | CSS Shapes 명세의 float 영역 규칙 (원본 팁 근거, 확인 필요) |
+| 기본값 `0` · 상속 안 됨 · 애니메이션 가능 | CSS Shapes 명세의 속성 정의(초기값 `0` · 상속 안 됨 · 계산값으로 보간) |
+| `shape-outside` 는 float 요소에만 적용된다 | CSS Shapes 명세의 적용 대상 — float 과 첫 글자 상자(`initial-letter`) |
+| 넓어진 경계가 margin box 를 넘지 못한다 | CSS Shapes 명세 — 도형은 float 의 margin box 에서 잘리고, `shape-margin` 을 더해도 그 밖으로 나가지 못한다 |
+| `circle(50%)` 의 기준 상자 | CSS Shapes 명세 — 상자 키워드를 적지 않으면 margin box |
 | `shape-outside` 는 그리기에 영향이 없다 | CSS Shapes 명세 (원본 주석 근거) |
-| 브라우저별 지원 범위 | 원본에 없음 — 확인 필요 |
+| 브라우저별 지원 범위 | Chrome 37 · Firefox 62 · Safari 10.1 부터(MDN 호환 자료) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -235,7 +240,9 @@ shape-margin: <length-percentage>;
 
 ## 더 들어가면
 
-- `<percentage>` 값은 컨테이닝 블록의 인라인 방향 크기를 기준으로 계산된다고 알려져 있다 (확인 필요).
-- `shape-outside` 에는 `circle()` 외에 `ellipse()` · `inset()` · `polygon()` · 이미지도 줄 수 있고, `shape-margin` 은 어느 모양에든 띠를 두른다 (확인 필요).
-- 이미지를 도형으로 쓸 때는 `shape-image-threshold` 로 어느 투명도부터 도형으로 볼지 정한다 (확인 필요).
-- `shape-outside: margin-box` 처럼 상자 키워드를 쓰면 도형 자체가 margin box 와 같아져 `shape-margin` 이 뻗을 자리가 없다 (확인 필요).
+- `<percentage>` 값은 컨테이닝 블록(요소를 담은 상자)의 인라인 방향 크기 — 가로쓰기에서는 너비 — 를 기준으로 계산된다. 너비 400px 인 상자 안에서 `shape-margin: 10%` 는 40px 다.
+- 음수는 받지 않는다.
+- `shape-outside` 에는 `circle()` 외에 `ellipse()` · `inset()` · `polygon()` · 이미지도 줄 수 있고, `shape-margin` 은 어느 모양에든 띠를 두른다.
+- 이미지를 도형으로 쓸 때는 `shape-image-threshold` 로 어느 투명도부터 도형으로 볼지 정한다.
+- `shape-outside: margin-box` 처럼 상자 키워드만 쓰면 도형 자체가 margin box 와 같아져 `shape-margin` 이 뻗을 자리가 없다.
+- `circle()` 같은 도형 함수 뒤에 상자 키워드를 적지 않으면 기준 상자는 margin box 다. margin 이 있는 float 에서 `shape-outside: circle(50%)` 와 `clip-path: circle(50%)`(기준 상자가 border box)는 크기와 중심이 조금 다른 원이 된다 — 둘을 맞추려면 `shape-outside: circle(50%) border-box` 로 적는다.

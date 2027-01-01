@@ -187,7 +187,8 @@ fn main() {
 }
 ```
 
-**확인 방법** — `rustc password-hashing.rs && ./password-hashing` 로 돌려, 두 해시가 서로 다르고 검증 결과가 올바른 비밀번호에만 `true` 인지, 해시 문자열 길이가 형식에서 계산한 값과 맞는지 본다.
+**확인 방법** — `rustc password-hashing.rs && ./password-hashing` 로 돌려, 두 해시가 서로 다른지, 올바른 비밀번호의 검증 결과가 `true` 인지, 해시 문자열 길이가 형식에서 계산한 값과 맞는지 본다.
+`"wrong"` 의 검증 결과는 3-answer 퀴즈 2 의 실행 결과와 견준다.
 
 ## 복습 기록
 
