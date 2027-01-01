@@ -181,3 +181,63 @@
 ### 출처 대조
 
 정리 글의 문장과 표 줄 약 300개(기계로 센 수 — 안내 문장도 들어 있다)를 읽으며 사실을 적은 것을 Java SE 21 API 문서 · JDBC 4.3 명세 · H2 의 문서와 Maven Central 을 새로 받아 대조했다. 출처의 영문 인용은 받은 쪽과 글자가 모두 같았다. 정리 글의 실험 열 묶음, 질문 열 개의 소스, 정답 10의 고친 메서드, 단계 학습의 바꾼 질문을 JDK 21.0.5 · H2 2.6.260 으로 다시 돌렸고 글에 실린 출력과 같았다. 정리 글에서 바로잡은 것 — 26번의 글자와 다른 인용 · `SQLException` 에 담긴 것의 수(넷이라 적고 다섯을 꼽았다) · 하위 클래스가 드라이버를 넘어 같다고 한 것(명세는 그렇게 요구하지만 pgjdbc 42.7.15 의 소스는 `PSQLException` 하나로 던진다 — 불릿을 더하고 표 둘과 핵심 문장을 맞췄다) · 키를 달라고 하지 않은 `getGeneratedKeys()` 의 빈 결과를 드라이버의 관찰로 옮긴 것(Connector/J 는 던진다) · 출력의 일부만 실은 절을 실행 환경에 다 적지 않은 것. 질문 7의 답이 기대는 사실(PostgreSQL 은 실패한 트랜잭션의 `COMMIT` 을 되돌림으로 끝낸다)을 (7)에 더했다. 질문 1의 조건에서 답을 먼저 말하던 문장을 뺐다. 정답은 8 · 9를 위의 것에 맞추고, 10의 고친 메서드가 커밋하기 전에 「주문 완료」를 찍던 차례를 바꿨다. 단계 학습은 답을 흘리던 힌트 넷, 그대로는 컴파일되지 않던 바꾼 질문 하나(Q1 의 `Class.forName`), 위의 것에 맞춘 둘을 고쳤다. 예외의 사슬이 도는 차례는 `SQLException.iterator` 의 문서에서 해당 문장을 찾아 「확인하지 못한 것」에서 뺐다. 남은 약한 곳은 실험의 DB 가 H2 하나라는 것과, 다른 두 드라이버의 동작을 소스로만 본 것이다.
+
+## 64-slf4j-and-logback-basics — SLF4J 와 Logback 기초 (2026-12-31)
+
+### 범위
+
+- 로그 호출 한 줄이 어느 로거에서 나와 어떻게 걸러지고 어느 어펜더로 가는가: 파사드와 제공자(`ServiceLoader` 로 찾기 · 제공자가 없을 때의 NOP · 둘일 때의 경고) · 로거의 이름과 나무(같은 이름이면 같은 객체 · 점으로 정해지는 조상) · 유효 레벨과 고르는 규칙 · `{}` 메시지(수가 안 맞을 때 · 글자가 되는 때 · 인자 자리의 호출) · 예외를 마지막 인자로 넘기기 · 설정 파일을 찾는 차례와 기본 설정 · 틀린 설정과 상태 메시지 · 어펜더의 쌓임과 `additivity` · 패턴의 변환 낱말과 저절로 붙는 스택 트레이스.
+- 작업 목록의 범위는 「로깅 파사드(SLF4J)와 Logback 의 기초」 한 줄이다. 로그의 운영(구조화 · MDC 의 전파 · 비동기 어펜더 · 레벨 정책)이 `cs/` 에 이미 있어, API 와 설정 파일을 읽는 규칙으로 좁혔다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(431줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 영역 목록(`languages/java/syntax/README.md`)에 64번 줄 · 주제 수 · 분류의 설명 · 겹침 표 한 줄 · 「더한 주제」에 한 마디를 더했다.
+
+### 꼴에서 정한 것
+
+- 절의 골격 · 문항 수(10) · 질문의 꼴은 앞의 세 편(61 ~ 63번)을 따랐다. 분류는 `도구`(JDK 밖의 라이브러리 — 61 · 62번과 같은 까닭), 우선은 분석의 등급대로 B 다.
+- 선행은 25(예외)로 적었다. 작업 목록은 짝인 63번과 함께 26 을 적었지만, 이 글이 기대는 것은 `catch` 와 스택 트레이스이고 `try` 의 자원 닫기는 쓰지 않는다.
+- 「구현 세부사항 대 언어 보장」의 층은 「Java 언어와 JDK / SLF4J 가 약속한 것 / Logback 이 약속한 것 / 문서가 정해지지 않았다고 적은 것 / 이 판의 관찰」로 두었다.
+- 낱말: facade 는 「파사드」, provider 는 「제공자」, appender 는 「어펜더」(`cs/reliability/15` 는 appender 로 적는다), effective level 은 「유효 레벨」, additivity 는 절 이름에서 「어펜더는 쌓인다」로 풀고 속성 이름은 그대로, conversion word 는 「변환 낱말」, fluent API 는 「흐름식 API」, status message 는 「상태 메시지」로 적었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `languages/` · `cs/` · `playground/` · `history/` 에서 `slf4j` · `logback` · `MDC` 를 찾았다. SLF4J 의 API 와 Logback 의 설정 파일 자체를 맡은 글은 없었다.
+- `cs/reliability/15-logging` 이 구조화 로그(JSON 인코더) · MDC 와 스레드풀 경계 · 레벨의 비용(`isDebugEnabled` · 람다 인자를 한 줄로) · 비동기 어펜더의 유실과 멈춤 · 샘플링을 실험으로 다룬다. 이 글은 MDC 를 패턴의 `%X` 한 줄, 키와 값을 `%kvp` 한 줄, 비동기 어펜더를 「더 들어가면」 한 줄로만 두고 가리켰다. `{}` 가 글자가 되는 때는 거기서 한 줄이라 이 글이 호출 수를 세는 실험으로 다뤘다.
+- `cs/software-design/17-error-messages-and-log-level-policy` 가 어느 일을 어느 레벨로 적는가와 잡아서 찍고 다시 던지기를 다룬다. 레벨의 뜻은 다시 쓰지 않고 가리켰다.
+- `cs/security/26-security-logging-and-audit`(로그 주입 · 남기면 안 되는 것) · `cs/data-structure/25-ring-buffer`(`AsyncAppender` 의 큐) · `cs/engineering-practice/16-operational-standards`(로그 필드의 표준)는 본문에서 다루지 않았다. 앞의 것만 「관련 자료」에 두었다.
+- `cs/software-design/36-extension-points-and-plugins` 가 `ServiceLoader` 의 등록 파일을 다룬다. 방식은 다시 설명하지 않고 가리켰다.
+- `languages/java/syntax/25-exceptions` 의 정답이 `log.error("… id={}", id, e)` 를 「실무 형태」로 한 줄 보인다. 이 글이 그 규칙(마지막 인자)을 맡았다. `62` 의 의존성 구성(`runtimeOnly`)과 `63` 의 드라이버 찾기는 한 줄씩 가리켰다.
+
+### 연 출처
+
+모두 원문을 받아 읽었다(요약 도구를 쓰지 않았다).
+
+- SLF4J — 매뉴얼(제공자 없는 실행의 경고 · 제공자의 목록 · 2.0 의 `ServiceLoader` · 「Basic rule」 · 흐름식 API 의 예) <https://www.slf4j.org/manual.html> · FAQ(2.0 에서 바뀐 것 · `{}` 와 막기 · 예외가 마지막 인자일 때와 아닐 때 · 꺼진 줄의 비용) <https://www.slf4j.org/faq.html> · 경고 문서(제공자 없음 · 여럿 · 1.7 의 바인딩만 있을 때) <https://www.slf4j.org/codes.html> · `Logger` · `LoggerFactory` · `MessageFormatter` · `LoggingEventBuilder` 의 API 문서 · legacy 쪽(다른 API 를 SLF4J 로 돌리는 jar) · 소식 쪽(판의 날짜).
+- Logback 매뉴얼 — Architecture(이름의 나무 · 유효 레벨 · 고르는 규칙 · 같은 이름이면 같은 객체 · 어펜더의 쌓임 · `{}`) <https://logback.qos.ch/manual/architecture.html> · Configuration(찾는 차례 · `BasicConfigurator` 와 기본 패턴 · `logback-test.xml` 의 쓰임 · 상태 메시지와 `debug="true"` · `scan`) · XML syntax(`<configuration>` 의 뼈대 · `<logger>` · `<root>` · `<appender>` 의 속성 · 태그의 대소문자 · 겹쳐 찍히는 예) <https://logback.qos.ch/manual/configuration-xml.html> · Layouts(변환 낱말 · 이름 줄이기 · 저절로 붙는 스택 트레이스 · `%nopex`) · Appenders 와 Console and File(`target` · `append`) · 소식 쪽(1.6.x 가 쓰는 SLF4J 와 JDK).
+- 버전의 확인 — Maven Central 의 `maven-metadata.xml`: `logback-classic` · `logback-core` 최신 1.6.10, `slf4j-api` 최신 2.1.0-alpha1 과 안정판 2.0.20. `logback-parent` 1.6.10 의 POM(`slf4j.version` 2.0.19 · `jdk.version` 11). jar 넷의 SHA-1 을 같은 곳의 `.sha1` 과 맞춰 봤다. `logback-classic` jar 안의 `META-INF/services/org.slf4j.spi.SLF4JServiceProvider` 를 꺼내 읽었다.
+- 받았지만 글이 나오지 않은 것 — Spring Boot 의 로깅 문서(스크립트로 그리는 쪽이라 받은 파일에 본문이 없었다). 그래서 Spring Boot 에 대해서는 「다루지 않았다」 한 줄만 두었다.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: Temurin JDK 21.0.5 · SLF4J 2.0.20 · Logback 1.6.10 · (제공자 둘의 실험에만) `slf4j-simple` 2.0.20 · 리눅스 x86-64 · `java -cp "jar들:설정 폴더" 파일.java`.
+- 돌린 것: 제공자 없음 · 하나 · 둘(차례를 바꿔서도)(`E1`) · 로거의 이름과 같은 객체(`E2`) · 레벨 셋이 적힌 설정에서 로거 여섯의 준 레벨과 유효 레벨(`E3`) · `{}` 의 열두 가지와 예외 넷(`E4`) · 설정 파일 없음 · 하나 · 둘 · 시스템 속성 · 없는 파일을 가리킨 시스템 속성 · 없는 어펜더를 가리킨 설정 · 닫는 태그가 빠진 설정 · `debug="true"`(`E5`) · 겹친 어펜더 · `additivity="false"` · 파일 어펜더와 두 번 실행(`E6`) · 패턴 다섯과 MDC · 흐름식 API 의 키와 값(`E7`) · 질문 글의 소스와 설정 그대로(`q1` ~ `q10` — 질문 글은 이 파일들을 끼워 넣어 만들었다) · 정답 10의 고친 소스와 설정 · 단계 학습의 「바꾼 질문」(`alt` 와 질문 폴더의 `v` 들).
+- 출력에서 뺀 것: 상태 메시지의 시각과 대부분의 줄 · 소스를 곧바로 실행하는 런처의 스택 프레임 · 긴 스택 트레이스의 뒤쪽. 여러 실행을 옆으로 나란히 놓거나 표로 옮긴 곳이 있다.
+- 돌리지 않은 것: `RollingFileAppender` · `AsyncAppender` · JSON 인코더 · 필터와 마커 · 설정의 변수와 조건 · `scan` · 다른 제공자(Log4j 2 · `slf4j-jdk14`) · SLF4J 1.7 과 2.0 을 섞은 클래스패스 · Gradle 로 묶은 실행 · Spring Boot · JDK 17 · 25 에서의 실행. 꺼진 줄에서 `{}` 가 이어 붙임보다 30배 넘게 빠르다는 매뉴얼의 수는 재지 않았다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/java/syntax/25-exceptions/3-answer.md` 에서 `log.error("회원 조회 실패 id={}", id, e)` 를 보이는 「실무 형태」 줄 곁, 또는 같은 폴더 `2-summary.md` 의 「관련 자료」 — "마지막 인자의 예외가 스택 트레이스가 되는 규칙과 그것이 사라지는 꼴: `../64-slf4j-and-logback-basics/` (5)".
+- `cs/reliability/15-logging/2-summary.md` 의 「1. 로그 한 줄이 가는 길」 끝이나 「관련 주제·근거」 — "로거의 이름 · 유효 레벨 · 어펜더의 쌓임 · `logback.xml` 을 찾는 차례: `languages/java/syntax/64-slf4j-and-logback-basics` (2) · (3) · (6) · (7)".
+- `cs/reliability/15-logging/2-summary.md` 의 「5. 레벨」에서 `{}` 와 인자의 실행을 말하는 줄 곁 — "호출 수로 본 실험: `languages/java/syntax/64-slf4j-and-logback-basics` (4)".
+- `cs/software-design/17-error-messages-and-log-level-policy/2-summary.md` 의 「관련 주제·근거」 — "레벨이 로거마다 어떻게 정해지고 걸러지는가: `languages/java/syntax/64-slf4j-and-logback-basics` (3)".
+- `cs/software-design/36-extension-points-and-plugins/2-summary.md` 의 「2. Java `ServiceLoader`」 곁 — "등록 파일로 구현을 찾는 실제 예(SLF4J 의 제공자): `languages/java/syntax/64-slf4j-and-logback-basics` (1)".
+- `languages/java/syntax/62-gradle-build-and-dependency-resolution/2-summary.md` 의 (6) 의존성 구성 곁 — "`implementation` 의 API 와 `runtimeOnly` 의 구현이 갈리는 예: `../64-slf4j-and-logback-basics/` (1)".
+
+### 확인하지 못한 것
+
+- 실험의 제공자가 Logback 하나(와 제공자 둘의 실험에 쓴 `slf4j-simple`)다. 글이 「이 판의 관찰」로 적은 것 — 제공자 둘 가운데 클래스패스의 앞의 것이 뽑힌 것, 틀린 설정 파일이 기본 설정으로 넘어가지 않은 것, 시스템 속성이 가리킨 파일이 없자 경고 없이 다음 차례로 넘어간 것, 자리가 남아도 마지막 인자의 예외가 빠진 것, `%ex{short}` 가 두 줄인 것, 상태 메시지와 경고의 글자 — 이 다른 판이나 다른 제공자에서 어떤지는 돌리지 않았다.
+- 「인자 자리의 식은 메서드를 부르기 전에 계산된다」는 Java 언어 명세를 열지 않고 실험(호출 수)으로만 보였다.
+- 「Spring Boot 는 자기 설정 위에 Logback 을 얹어 쓴다」는 `cs/reliability/15` 의 글에 기댄 한 줄이다. Spring Boot 의 문서를 읽지 못했다.
+- `ServiceLoader` 로 찾는다는 것은 SLF4J 의 문서와 jar 안의 등록 파일로 확인했다. SLF4J 의 소스는 열지 않았다.
+- Logback 1.6.10 의 POM 은 SLF4J 2.0.19 를 적는다. 글의 실험은 2.0.20 과 함께 돌렸다(소식 쪽은 1.6.x 가 2.0.x 를 쓴다고 적는다).
+- `languages/` 는 `check_notes.py --all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 절 이름 여덟이 정리 글의 제목과 같은 것 · 힌트 · 정답의 요소 · 바꾼 질문이 Q1 ~ Q10 의 차례인 것 · 상대 링크의 실재 · 울타리의 짝 · 영문 인용 스물여덟이 받은 원문에 글자 그대로 있는 것은 따로 대조했다. `check_question_form.py` 는 이 폴더와 `--all` 에서 PASS 다.
