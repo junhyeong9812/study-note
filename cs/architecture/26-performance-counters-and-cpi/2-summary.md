@@ -127,7 +127,8 @@ branch-misses          event=0xc5
 ```
 
 - 관찰 1: CPUID가 알려 주는 범용 카운터는 6개, 고정 카운터는 3개이고 폭은 48비트다. 동시에 셀 수 있는 사건의 수에 상한이 있다(5절).
-- 관찰 2: 일곱 가지 기본 이벤트가 모두 있다. sysfs의 값은 커널 소스의 표와 맞는다(나머지 셋은 `cpu-cycles`가 `event=0x3c`, `ref-cycles`가 `event=0x3c,umask=0x01`, `cache-references`가 `event=0x2e,umask=0x4f`였다). `intel_perfmon_event_map`(`arch/x86/events/intel/core.c`)은 사이클을 `0x003c`, 명령어를 `0x00c0`, 캐시 참조를 `0x4f2e`, 캐시 미스를 `0x412e`, 분기를 `0x00c4`, 틀린 분기를 `0x00c5`로 적는다. 아래 바이트가 event, 위 바이트가 umask다(sysfs `format/event`는 `config:0-7`, `format/umask`는 `config:8-15`).
+  - 이 수는 두 종류의 코어에 공통인 몫이다. 커널이 부팅 때 남긴 로그(`journalctl -k`)에서는 `cpu_core`가 범용 8 · 고정 4, `cpu_atom`이 범용 6 · 고정 3이었다. 커널 소스는 하이브리드 CPU의 P 코어에 CPUID가 알려 준 수보다 범용 둘과 고정 하나를 더 잡는다(`arch/x86/events/intel/core.c`).
+- 관찰 2: 일곱 가지 기본 이벤트가 모두 있다. `ref-cycles`를 뺀 여섯의 sysfs 값은 커널 소스의 표와 맞는다(나머지 셋은 `cpu-cycles`가 `event=0x3c`, `ref-cycles`가 `event=0x3c,umask=0x01`, `cache-references`가 `event=0x2e,umask=0x4f`였다). `intel_perfmon_event_map`(`arch/x86/events/intel/core.c`)은 사이클을 `0x003c`, 명령어를 `0x00c0`, 캐시 참조를 `0x4f2e`, 캐시 미스를 `0x412e`, 분기를 `0x00c4`, 틀린 분기를 `0x00c5`로 적는다. `ref-cycles`는 표에서 `0x0300`이고 가짜 값(pseudo-encoding)이라는 주석이 붙어 있다. 아래 바이트가 event, 위 바이트가 umask다(sysfs `format/event`는 `config:0-7`, `format/umask`는 `config:8-15`).
 - 관찰 3: 이 PC에는 CPU의 PMU가 둘이다. `cpu_core`는 CPU 0–15(P 코어), `cpu_atom`은 CPU 16–23(E 코어)를 맡는다. 커널 문서 `intel-hybrid.txt`는 하이브리드 플랫폼에서 코어 종류마다 이벤트 목록이 따로 있고, 커널이 PMU 둘을 sysfs에 내놓는다고 적는다. `cpu_core`에는 `slots`와 `topdown-mem-bound` 같은 이벤트가 더 있었다(7절).
 
 ### 4. 일곱 가지 기본 이벤트가 세는 것
@@ -164,7 +165,8 @@ branch-misses          event=0xc5
 - perf 위키: 이벤트가 카운터보다 많으면 커널이 시간을 나눠 이벤트를 번갈아 카운터에 올린다(다중화). 끝에 도구가 `final_count = raw_count * time_enabled/time_running`으로 값을 늘려 적는다.
 - 같은 글은 이 값이 "실제로 센 수가 아니라 어림"이라고 강조한다. 세지 않던 구간에 무슨 일이 있었는지는 모른다. 일의 모양이 시간에 따라 바뀌는 프로그램에서는 오차가 생긴다.
 - 출력의 줄 끝에 붙는 괄호의 퍼센트가 그 표시다. perf-stat(1)은 이 값을 이벤트가 실제로 돈 시간 ÷ 켜 둔 시간이라고 적는다. Gregg의 출력에서 `instructions` 줄의 `(75.01%)`가 이것이다.
-- 다중화를 피하려면 이벤트 수를 줄인다(perf 위키). 실험 1의 PC라면 범용 6개와 고정 3개가 상한이다. 다른 도구가 같은 스레드를 함께 재고 있으면 그 이벤트도 같은 차례 목록에 든다.
+  - P 코어와 E 코어가 섞인 CPU에서는 퍼센트가 낮은 까닭이 하나 더 있다. 한 종류의 PMU는 프로그램이 그 종류의 코어에서 도는 동안에만 센다. perf-stat(1)의 예에서 E 코어에 고정한 프로그램의 `cycles`는 `cpu_core` 줄이 0.43%, `cpu_atom` 줄이 99.57%였다. 다른 종류의 코어에서 돈 몫은 이벤트 수를 줄여도 되찾지 못한다.
+- 다중화를 피하려면 이벤트 수를 줄인다(perf 위키). 실험 1의 PC라면 P 코어는 범용 8개와 고정 4개, E 코어는 범용 6개와 고정 3개가 상한이다. 커널의 NMI 감시(watchdog)가 카운터 하나를 늘 쓰고 있어(같은 부팅 로그) 실제로는 더 적다. 다른 도구가 같은 스레드를 함께 재고 있으면 그 이벤트도 같은 차례 목록에 든다.
 - 줄에 수 대신 글이 찍히는 경우가 둘 있다. `<not supported>`(Gregg의 출력에서 `stalled-cycles-frontend` 줄)와 `<not counted>`(perf 위키의 `sleep 1` 예에서 `cycles` · `instructions` 줄)다. 둘 다 그 줄의 수를 얻지 못했다는 표시이므로, 그 이벤트로 낸 비율은 읽지 않는다.
 
 ### 6. 같은 명령어 수, 다른 시간 — CPI가 움직이는 것을 본다
@@ -226,7 +228,8 @@ br-random  n=16777216     78.31 ms    4.67 ns/iter   10.75 tsc/iter  sum=1606720
 - 관찰 1: `seq-small`과 `rand-big`은 명령어 수가 같은데 시간은 약 19–24배 다르다(직접 계산). 첫 항(명령어 수)이 같으니 달라진 것은 `CPI × 사이클 시간`이다.
 - 관찰 2: `br-sorted`와 `br-random`도 명령어 수와 합이 같은데 시간은 약 12–17배 다르다. 18편의 실험과 같은 모양이고, 여기서는 명령어 수가 같다는 것을 세어 확인했다.
 - 관찰 3: `rand-big`에서 접근 하나에 더 든 시간은 약 10 ns다. [11편](../11-memory-hierarchy-and-locality/2-summary.md)의 실험에서는 256 MB를 포인터로 따라갈 때 접근 하나가 220–233 ns였다. 11편의 접근은 앞 접근이 끝나야 다음 주소를 안다. 이 실험의 접근은 주소를 미리 알아 서로 독립이다. 독립인 미스는 겹쳐서 기다린다는 것(2절)과 맞는 방향이다(다른 날, 다른 클록 상태에서 잰 값이라 배수는 어림이다).
-- 관찰 4: `seq-big`은 배열이 캐시보다 훨씬 큰데도 `seq-small`의 약 1.5배에 그친다. 차례대로 읽으면 프리페처가 미리 가져온다(11편).
+- 관찰 4: `seq-big`은 읽는 자리가 캐시보다 훨씬 큰데도(n이 원소 수의 절반이라 앞의 128 MiB를 읽는다) `seq-small`의 약 1.5배에 그친다. 차례대로 읽으면 프리페처가 미리 가져온다(11편).
+- 배수는 잴 때마다 다르다. 같은 날 다시 3회 돌리니 `seq-small`이 0.36–0.38 ns로 더 빨라, `rand-big`은 그 약 28–30배, `seq-big`은 약 1.8–2.3배였다. 차이의 방향은 같았다.
 - 이 실험의 한계: 카운터로 센 것이 아니다. `rand-big`이 느린 까닭이 캐시 미스인지 TLB 미스인지, `br-random`의 예측 실패율이 얼마인지는 이 실험이 말하지 못한다. 256 MiB를 4 KiB 페이지로 무작위 접근하면 TLB 미스도 함께 난다([os/10](../../os/10-paging-and-tlb/2-summary.md)). 카운터가 있으면 `cache-misses` · `dTLB-load-misses` · `branch-misses`를 세어 바로 가른다.
 
 ### 7. 네 갈래로 가르기 — Top-down
@@ -255,14 +258,14 @@ br-random  n=16777216     78.31 ms    4.67 ns/iter   10.75 tsc/iter  sum=1606720
   - *Frontend Bound*: 프런트엔드(가져오기 · 해독)가 백엔드에 μop을 덜 대 준 슬롯. 백엔드는 받을 수 있었다. 명령어 캐시 미스가 예다.
   - *Backend Bound*: 백엔드에 받을 자원이 없어 μop을 넘기지 못한 슬롯. 데이터 캐시 미스로 기다리는 것과 나눗셈기가 밀린 것이 둘 다 여기에 든다.
 - perf-stat(1)은 조건을 단다. 이 갈래는 일이 실제로 CPU에 묶여 있을 때에만 진짜 병목이다. I/O를 기다리는 프로그램에서는 이 비율이 병목을 말하지 않는다.
-- CPI와의 관계: Retiring이 클수록 IPC가 높다. CPI가 높은 까닭을 나머지 세 갈래가 나눠 설명한다. 2절의 식이 사건마다 벌점을 더하는 쪽이라면, 이쪽은 잃은 자리를 위에서부터 나누는 쪽이다. 겹쳐 기다리는 미스를 두 번 세지 않는다(해석).
+- CPI와의 관계: Retiring을 키우면 대체로 IPC가 오른다(`adl-metrics.json`의 설명). CPI가 높은 까닭을 나머지 세 갈래가 나눠 설명한다. 2절의 식이 사건마다 벌점을 더하는 쪽이라면, 이쪽은 잃은 자리를 위에서부터 나누는 쪽이다. 겹쳐 기다리는 미스를 두 번 세지 않는다(해석).
 
 ## 쓰이는 자료구조·알고리즘
 
 - **카운터 레지스터와 넘침 인터럽트** — 사건마다 1 오르는 레지스터. 넘칠 때 인터럽트를 내는 것으로 표본 추출을 만든다. [08-sequential-logic-clock](../08-sequential-logic-clock/2-summary.md) · [15-io-devices-interrupts-dma](../15-io-devices-interrupts-dma/2-summary.md)
 - **가중 평균** — CPI = 기본 값 + Σ(빈도 × 벌점). AMAT와 같은 식이다. [13-latency-numbers](../13-latency-numbers/2-summary.md)
 - **라운드 로빈과 어림** — 카운터보다 많은 이벤트를 번갈아 올리고, 센 시간의 비율로 값을 늘린다. 시간을 나눠 쓰는 스케줄링과 같은 생각이다. [os/08-cpu-scheduling](../../os/08-cpu-scheduling/2-summary.md)
-- **누적 카운터의 차분** — `perf stat`은 시작과 끝의 값을 빼서 그 구간의 수를 낸다. `/proc`의 카운터를 읽는 도구들과 같은 방식이다. [os/31-os-observability-tools](../../os/31-os-observability-tools/2-summary.md)
+- **누적 카운터의 차분** — `perf stat -I <밀리초>`는 간격마다 누적된 수의 차이를 찍는다(perf-stat(1)). `/proc`의 카운터를 읽는 도구들과 같은 방식이다. [os/31-os-observability-tools](../../os/31-os-observability-tools/2-summary.md)
 - **결정 트리** — Top-down은 가장 큰 갈래를 골라 그 아래만 다시 나눈다. 모든 이벤트를 다 세지 않고 내려갈 가지를 고른다.
 
 ## 적용 — 풀어나가는 법
@@ -295,7 +298,7 @@ perf 위키 튜토리얼이 싣는 출력이다. P 코어와 E 코어가 섞인 
 읽는 차례는 위에서 아래가 아니라 이렇다.
 
 1. **`task-clock`과 `CPUs utilized`** — 이 프로그램이 CPU 위에 있던 시간이다. 경과 시간(2.17초)보다 훨씬 작으면 기다린 것이고 CPI를 볼 일이 아니다.
-2. **괄호의 퍼센트** — 100%에서 멀면 어림이다(동작·원리 5절). 이 출력에서 `cpu_atom` 줄은 약 7%다. 값을 크게 늘려 적은 것이니 조심해서 읽는다.
+2. **괄호의 퍼센트** — 100%에서 멀면 어림이다(동작·원리 5절). 이 출력에서 `cpu_atom` 줄은 약 7%다. 값을 크게 늘려 적은 것이니 조심해서 읽는다. `cpu_core` 줄이 86.46%이니 `dd`가 거의 P 코어에서 돌았다고 읽는다(해석). 두 종류의 줄은 저마다 실행 전체로 늘려 적은 값이라 더하지 않는다.
 3. **`instructions`와 `cycles`** — IPC가 나온다. 앞뒤 두 실행을 견준다면 명령어 수가 달라졌는지부터 본다.
 4. **`branch-misses`와 미스 이벤트** — 비율과 명령어당 수로 바꿔 본다.
 5. **Top-down** — 가장 큰 갈래가 내려갈 곳이다. 이 출력의 `cpu_core`에서는 frontend bound가 36.9%로 가장 크다.
@@ -333,7 +336,7 @@ Gregg 2017, -a     IPC 0.78  CPI 1.28  branch-miss 3.12%  MPKI 6.97  insn/branch
 
 - 도구가 찍은 값(1.2 · 2.2 · 0.78, 0.3% · 3.12%)과 맞는다.
 - 세 출력 모두 분기는 명령어 네다섯 개에 하나다. Gregg의 출력은 분기 미스율이 약 10배 높고, 명령어 1,000개당 틀린 분기가 약 7개다.
-- 같은 명령의 `cpu_core` 줄과 `cpu_atom` 줄은 IPC가 다르다(1.19와 2.16). 코어 종류가 다르면 같은 프로그램의 CPI가 달라진다. `cpu_atom` 쪽은 어림의 폭이 크다는 것도 함께 읽는다.
+- 같은 명령의 `cpu_core` 줄과 `cpu_atom` 줄은 IPC가 다르다(1.19와 2.16). 코어의 구조가 다르면 CPI가 달라질 수 있다. 다만 두 줄은 `dd`의 서로 다른 구간을 센 것이고, `cpu_atom` 쪽은 약 7%만 세고 늘린 값이다.
 
 ### 2. 병목을 가르는 차례
 
@@ -435,14 +438,14 @@ perf stat -a -- sleep 10                                  # 돌고 있는 시스
   - reliability [36-profiling](../../reliability/36-profiling/2-summary.md) — 표본 추출로 함수를 찾는다 · [19-performance-measurement](../../reliability/19-performance-measurement/2-summary.md) — 측정과 비교의 방법 · [20-performance-method-and-amdahl](../../reliability/20-performance-method-and-amdahl/2-summary.md)
 - 문서·소스(2027-01-02에 열어 확인)
   - perf_event_open(2) — `PERF_COUNT_HW_*` 이벤트의 뜻(`CPU_CYCLES` · `INSTRUCTIONS` · `CACHE_REFERENCES` · `CACHE_MISSES` · `BRANCH_INSTRUCTIONS` · `BRANCH_MISSES` · `REF_CPU_CYCLES`), `perf_event_paranoid`의 값 <https://man7.org/linux/man-pages/man2/perf_event_open.2.html>
-  - perf-stat(1) — `-e` · `-d` · `-r` · `-p` · `-M` · `--topdown`의 설명(네 갈래의 뜻, CPU에 묶인 일에만 맞다는 조건), 하이브리드 절(괄호의 퍼센트 = 돈 시간 ÷ 켜 둔 시간) <https://man7.org/linux/man-pages/man1/perf-stat.1.html>
+  - perf-stat(1) — `-e` · `-d` · `-r` · `-p` · `-M` · `--topdown`의 설명(네 갈래의 뜻, CPU에 묶인 일에만 맞다는 조건), `-I`, 하이브리드 절(괄호의 퍼센트 = 돈 시간 ÷ 켜 둔 시간, `triad_loop`의 예) <https://man7.org/linux/man-pages/man1/perf-stat.1.html>
   - perf 위키 튜토리얼 — 세기와 표본 추출, `perf stat`의 출력 예(`dd`), 사용자 · 커널 수정자, 다중화와 `final_count = raw_count * time_enabled/time_running`, `<not counted>`의 예, `cycles`가 쉬는 동안 세지 않는다는 것 <https://perfwiki.github.io/main/tutorial/>
   - perf 위키 "Top-down analysis" — 1단계 네 갈래, `perf stat -M TopdownL1`, `_group`으로 내려가기 <https://perfwiki.github.io/main/top-down-analysis/>
-  - Linux 커널 소스(master) — `tools/perf/Documentation/topdown.txt`(1 · 2단계의 갈래, 슬롯, Ice Lake의 고정 카운터) <https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/topdown.txt> · `tools/perf/Documentation/intel-hybrid.txt`(PMU 둘) <https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/intel-hybrid.txt> · `arch/x86/include/asm/perf_event.h`(`cpuid10_eax` · `cpuid10_ebx` · `cpuid10_edx`) <https://github.com/torvalds/linux/blob/master/arch/x86/include/asm/perf_event.h> · `arch/x86/events/intel/core.c`(`intel_perfmon_event_map`) <https://github.com/torvalds/linux/blob/master/arch/x86/events/intel/core.c> · `tools/perf/pmu-events/arch/x86/alderlake/adl-metrics.json`(`tma_retiring` · `tma_bad_speculation` · `tma_frontend_bound` · `tma_backend_bound` · `tma_memory_bound` · `tma_core_bound` · `tma_l1_bound`의 설명) <https://github.com/torvalds/linux/blob/master/tools/perf/pmu-events/arch/x86/alderlake/adl-metrics.json> · `Documentation/ABI/testing/sysfs-bus-event_source-devices-events` <https://github.com/torvalds/linux/blob/master/Documentation/ABI/testing/sysfs-bus-event_source-devices-events>
+  - Linux 커널 소스(master) — `tools/perf/Documentation/topdown.txt`(1 · 2단계의 갈래, 슬롯, Ice Lake의 고정 카운터) <https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/topdown.txt> · `tools/perf/Documentation/intel-hybrid.txt`(PMU 둘) <https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/intel-hybrid.txt> · `arch/x86/include/asm/perf_event.h`(`cpuid10_eax` · `cpuid10_ebx` · `cpuid10_edx`) <https://github.com/torvalds/linux/blob/master/arch/x86/include/asm/perf_event.h> · `arch/x86/events/intel/core.c`(`intel_perfmon_event_map`, 하이브리드 P 코어의 카운터 수) <https://github.com/torvalds/linux/blob/master/arch/x86/events/intel/core.c> · `tools/perf/pmu-events/arch/x86/alderlake/adl-metrics.json`(`tma_retiring` · `tma_bad_speculation` · `tma_frontend_bound` · `tma_backend_bound` · `tma_memory_bound` · `tma_core_bound` · `tma_l1_bound`의 설명) <https://github.com/torvalds/linux/blob/master/tools/perf/pmu-events/arch/x86/alderlake/adl-metrics.json> · `Documentation/ABI/testing/sysfs-bus-event_source-devices-events` <https://github.com/torvalds/linux/blob/master/Documentation/ABI/testing/sysfs-bus-event_source-devices-events>
   - Gregg, "CPU Utilization is Wrong", 2017-05-09 — 사용률의 뜻, `perf stat -a`의 출력 예, IPC 0.78과 4-wide, IPC 1.0의 어림과 그 유래, 가상 환경 <https://www.brendangregg.com/blog/2017-05-09/cpu-utilization-is-wrong.html>
   - Patterson · Hennessy, 『Computer Organization and Design』 1장 — CPU 시간의 식 [?] — 책을 열어 확인하지 못했다. 식 자체는 단위의 항등식이다
 - 실험 목록(i7-13700HX · Linux 7.0.0-44 · gcc 13.3 · Node 18.19.1, 2027-01-02, load average 3.3–3.8)
-  - 1. `pmuinfo.c` — CPUID 0AH 잎을 CPU 0과 CPU 16에서 읽음. `/sys/bus/event_source/devices/cpu_core` · `cpu_atom`의 `cpus` · `type` · `events/*` · `format/*` 읽기
+  - 1. `pmuinfo.c` — CPUID 0AH 잎을 CPU 0과 CPU 16에서 읽음. `/sys/bus/event_source/devices/cpu_core` · `cpu_atom`의 `cpus` · `type` · `events/*` · `format/*` 읽기. 부팅 로그(`journalctl -k`)에서 PMU마다의 카운터 수와 NMI 감시 줄을 읽음
   - 2. `icount.c` — `ptrace` 한 걸음 실행으로 `gather`(두 데이터)와 `cond`(두 데이터)의 명령어 수를 셈, n = 1,000,000
   - 3. `work.c` — 여섯 가지 일을 n = 16,777,216으로 세 번씩, 3회. `taskset -c 4`
   - 4. `perfstat_calc.js` — 인용한 출력의 수로 비율 계산, 결정적 계산
