@@ -68,7 +68,7 @@ fromString("활성"): ACTIVE
 
 - `Operation` 에는 `public abstract double apply(...)` 가 있다.
 - 본문 없는 `MODULO` 는 `apply` 를 구현하지 않으므로 컴파일 오류가 난다.
-- 덧붙여 `toString` 의 `switch (this)` 에도 `MODULO` 의 `case` 가 없어 빠진 경우가 생긴다. (원본에 근거 없음 — 추론)
+- 덧붙여 `MODULO` 에 본문을 채워도, `default` 없는 `toString` 의 `switch (this)` 식에 `MODULO` 의 `case` 가 없어 빠진 경우가 생기므로 거기서 다시 컴파일 오류가 난다. (원본에 근거 없음 — 추론)
 
 근거: 2-summary 「동작 방식 (1)」, 「문법 — 형태와 규칙」.
 

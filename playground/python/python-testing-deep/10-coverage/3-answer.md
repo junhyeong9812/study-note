@@ -7,7 +7,7 @@
 
 ### 1. `None` 을 돌려주고, 테스트는 실패한다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pytest 9.2.0 으로 돌려 확인했다 — 실패 줄은 `assert None == []` 다)
 
 `process([])` 는 `None` 을 돌려준다.
 `assert None == []` 은 거짓이므로 `test_process_empty` 는 실패한다.
@@ -22,7 +22,7 @@
 
 ### 2. `raise ZeroDivisionError(...)` 줄 하나
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pytest-cov 7.1.0 · coverage 7.18.1 로 돌려 확인했다)
 
 `raise ZeroDivisionError("0으로 나눌 수 없습니다")` 줄이 미커버로 남는다.
 `if b == 0:` 줄과 `return a / b` 줄은 실행된다.
@@ -37,7 +37,7 @@
 
 ### 3. 라인 100% — 「조건이 거짓인 갈래」가 미커버
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (돌려 확인했다 — 브랜치를 켠 리포트의 `Missing` 칸에 `if` 줄에서 `return` 줄로 가는 이동이 `2->4` 로 찍힌다)
 
 `clamp(-5)` 는 `if`, `x = 0`, `return x` 세 줄을 모두 지나가므로 라인 커버리지는 100% 다.
 브랜치 커버리지에는 `if x < 0` 이 거짓이 되어 곧바로 `return x` 로 가는 갈래가 미커버로 남는다.
@@ -50,7 +50,7 @@
 
 ### 4. 커버되지 않는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (돌려 확인했다 — `Missing` 칸에 `continue` 줄의 번호가 나온다)
 
 `continue` 줄은 실행되지 않아 미커버로 남는다.
 
@@ -88,7 +88,7 @@
 
 패턴이 줄의 일부만 맞아도 걸리면 `password = ...` · `bypass(...)` 처럼 글자 `pass` 를 품은 줄도 제외된다.
 그 줄이 블록을 여는 줄이라면 블록 전체가 빠진다.
-그래서 짧은 패턴일수록 뜻하지 않은 코드가 측정에서 사라질 위험이 크다(확인 필요).
+그래서 짧은 패턴일수록 뜻하지 않은 코드가 측정에서 사라질 위험이 크다 — 매개변수 이름에 `password` 가 든 `def` 줄이 걸려 함수가 통째로 빠지는 것을 돌려 확인했다(2-summary 「어디서 틀리나 3」).
 근거: 2-summary 「동작 방식 (5)」 · 「어디서 틀리나 3」.
 
 ### 9. 비율이 기준 아래면 테스트 통과와 별개로 실패한다
@@ -304,9 +304,9 @@ if __name__ == '__main__':
 - `divide` 는 정상 경로와 예외 경로를 따로 테스트해야 `raise` 줄과 두 갈래가 모두 채워진다.
 - `grade` 의 다섯 갈래는 `parametrize` 한 함수로 덮는다.
 - `test_process_mixed` 의 `None` 이 `else` → `continue` 갈래를 지나가게 하는 값이다.
-- 정답 코드의 `test_process_empty` 는 `process([])` 가 `None` 을 돌려주는 구현과 기대값 `[]` 이 어긋나 실패할 것으로 읽힌다 — 커버리지는 채워도 검증은 틀릴 수 있다는 예다(원본에 근거 없음 — 추론).
+- 정답 코드의 `test_process_empty` 는 `process([])` 가 `None` 을 돌려주는 구현과 기대값 `[]` 이 어긋나 실패한다 — 커버리지는 채워도 검증은 틀릴 수 있다는 예다. 정답 코드를 `test_calculator.py` 로 저장해 `pytest --cov=. --cov-branch --cov-report=term-missing` 으로 돌리면 `1 failed, 10 passed` 이고, 비율은 61% 다 — `Missing` 에 남는 것은 메인 가드 안의 줄들(`print` 와 `cmds` 목록)이다(pytest 9.2.0 · pytest-cov 7.1.0 · coverage 7.18.1).
 - 안내문은 메인 가드 안에만 두어 `pytest` 가 파일을 불러올 때는 찍히지 않게 하고, 설정의 `"if __name__"` 패턴으로 측정에서도 뺄 수 있다.
-- 파일 이름을 `coverage.py` 로 두면 측정 라이브러리 이름과 겹쳐 불러오기가 꼬일 수 있으니 `test_calculator.py` 같은 이름이 안전하다(확인 필요).
+- 파일 이름을 `coverage.py` 로 두면 측정 라이브러리 이름과 겹치니 `test_calculator.py` 같은 이름이 안전하다 — 그 이름으로 저장해 `pytest --cov=. coverage.py` 로 돌리면 `ModuleNotFoundError: No module named 'coverage.data'; 'coverage' is not a package` 로 멈춘다(`--cov` 없이 돌리거나 `python coverage.py` 로 돌리면 문제없이 돈다 — 돌려 확인했다).
 
 ## 실행 검증
 
