@@ -324,3 +324,59 @@
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 120개쯤(수치 · 인용 · 코드 예 · 실험 출력 · 다른 주제를 가리킨 줄)을 출처를 새로 받아 대조했다(2026-12-31). AWS 의 여섯 쪽과 SRE 책 두 장에서 옮긴 수치는 모두 같았다. 실험 다섯과 `orTimeout` 확인을 다시 돌려 출력이 글자까지 같았다. 고친 것은 열둘이다. ① 폴백 실험의 5.30배 · 0.30배는 DB **한도**에 견준 값인데 평소보다 5.30배로 는 것처럼 적은 곳(장애 2 · 핵심 문장 · 정답 6)을 바로잡았다(평소 550건에 견주면 약 9.6배). ② 적용 5절의 첫 PromQL 은 두 쪽의 라벨이 달라 결과가 비므로 `ignoring (dependency) group_left` 를 넣었다(Prometheus 문서로 확인, 돌리지는 않았다). ③ 함께 죽는 집합은 의존 그래프의 변을 거꾸로 따라가야 나온다. ④ 10 의 인용이 원문과 글자가 달라 고쳤다. ⑤ 10 의 "폴백"(대신 주는 값까지 모두)과 이 글의 좁은 뜻이 다름을 5절에 밝혔다. ⑥ 폴백의 문제는 글의 목록이 다섯이라, 넷은 묶은 것임을 적었다. ⑦ 두 모드 동작의 보기는 둘이 아니라 셋이다(새 인스턴스를 띄우는 것이 첫 보기). ⑧ 가용성의 곱에 부르는 쪽 자신의 값이 들고 독립을 가정함을 적었다. ⑨ 타임아웃의 부등식에 아래쪽 한계(의존의 평소 지연)를 더했다. ⑩ 사다리의 보기 가운데 문서에 없는 것이 있음을, 무응답 모형은 호출자가 포기하면 스레드가 풀린다고 가정함을 밝혔다. ⑪ Java 예의 상품 호출에는 상한이 없음을 밝혔다. ⑫ 근거 없는 "가장" 둘을 지우고, 원문에 없는 말을 따옴표로 묶은 곳을 풀었다. 질문 6 에는 계산에 필요한 가정(넘는 몫은 고르게 실패)을 넣고, 같은 질문의 힌트가 답을 모두 말하던 것을 줄였다. 이미 있는 글 가운데 데이터 플레인과 제어 플레인을 다룬 `reliability/46` · `reliability/50` 을 관련 주제에 더했다(정의는 서로 맞는다). 남은 약한 곳: 실험 넷은 정한 값의 모형이고(앞의 "셋"은 의존 넷인 쪽의 난수 모형을 뺀 수다), AWS 의 네 쪽은 갱신이 멈춘 백서이며, 적용 5절의 질의와 명령은 돌려 보지 않았다.
+
+## 58-toil-and-automation — 토일과 자동화
+
+### 범위
+
+- 토일의 정의(성질 여섯)와 오버헤드 · 엔지니어링 일의 구분, 상한 50%와 온콜이 만드는 바닥(6명 33% · 8명 25%), 분기 설문의 평균과 이상치.
+- 토일을 재는 법(알아보기 · 단위 · 앞뒤로 재기)과 간접 이득, 줄이는 순서(원인을 없애기 · 거절하기 · SLO · 사람이 뒤에 있는 인터페이스 · 셀프서비스 · 대응의 자동화).
+- 자동화의 값 다섯과 다섯 단계, 바깥에서 돌보는 자동화가 썩는 까닭, 광고 DB(MySQL on Borg · Decider) 사례, 자동화와 자율의 차이, 멱등한 고침.
+- 자동화가 만든 사고의 다섯 꼴(Bigtable 의 암묵적 안전 신호 · Diskerase · DynamoDB DNS 의 낡은 검사 · S3 · NLB 헬스 체크)과 Workbook 의 권고 넷 · 수리 자동화의 둘째 검사, 자동화의 아이러니(Bainbridge 1983).
+- 장애 여섯: 조용히 쌓이는 토일 · 증상을 가리는 스크립트 · 드물게 도는 자동화의 실패 · 한 번에 전부를 건드림 · 자동화가 못 고치는 상태와 서툰 손 · 자동화가 만든 새 토일.
+- 파일: 정리 글 · 질문 10 · 정답 10 · 단계 학습(절 9 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 44(런북과 운영 준비도) 뒤, 45 앞. 폴더 번호는 58 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 11.5 절의 44 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다). 분석의 등급은 B 이고 커리큘럼의 등급 칸은 `권장`으로 적었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 토일의 정의와 50% 상한은 `cs/engineering/development-standards/operational-standards` 3.3절에 열 줄쯤 있다(성질의 나열 · 토일인 것과 아닌 것의 표). 깊지 않아 다시 쓰되, 그 글을 선행으로 걸고 재는 법 · 줄이는 순서 · 자동화의 실패에 무게를 뒀다. `engineering-practice/16` 은 낱말만 든다.
+- Governor(자동화의 속도 상한)와 Diskerase 사례의 경과는 `reliability/49` 5절 · 적용 4절이 코드와 실험까지 다룬다. S3 2017-02-28 의 경과와 용량 제거 도구 앞의 검사(최소 용량 하한 · 창마다 상한)는 `reliability/53` 사건 1 과 "실행 확인"에 있다 — 두 사례는 표의 한 줄로만 적고 가리켰다. 처음에 짰던 "서버를 빼는 도구의 실행 전 검사" 실험은 이 둘과 겹쳐 뺐다.
+- DynamoDB 2025-10 사건은 `api-design/26` 이 순서 뒤바뀜의 보기로 두 줄 든다 — 여기서는 자동화의 관점(시작할 때 한 번 본 검사 · 자동화가 스스로 못 고침 · 자동화를 끔)으로 쓰고 그 글을 걸었다. Facebook 2021-10-04 는 `network/53` 이 다뤄 쓰지 않았다.
+- 런북을 스크립트로 옮기는 기준은 `reliability/44` 적용 3절(두 줄), 행동 없는 호출 경보는 `reliability/43`, 멱등은 `reliability/13`, 조정 루프는 `reliability/54`, 게임 데이는 `reliability/45`, Wheel of Misfortune 은 `reliability/26`, 오탐 페일오버는 `reliability/25` · `33` — 한 줄로 가리켰다.
+- 낱말 검색(토일 · toil · 자동화 · automation · Governor · 자동 복구 · Bainbridge · ironies): `cs/` 에서 걸린 글은 위에 든 것과 `foundations/three-virtues`(게으름의 미덕 — 다른 갈래라 걸지 않았다)였다. `languages/` · `playground/` · `history/` 에서는 걸린 것이 없었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-31)
+
+- Google SRE 책 5장 "Eliminating Toil" — 정의와 성질 여섯 · 오버헤드 · 50% · 온콜의 바닥(2/6 · 2/8) · 분기 설문(평균 약 33% · 0% 와 80%) · 토일의 원천 차례 · 엔지니어링의 갈래 · 토일이 많을 때의 해 · 각주 21(판단이 필요한 경보 대응). <https://sre.google/sre-book/eliminating-toil/>
+- Google SRE 책 7장 "The Evolution of Automation at Google" — 첫 문단(force multiplier) · 자동화의 값 다섯 · 다섯 단계 · bit rot 과 드물게 도는 자동화 · MySQL on Borg 와 Decider 의 수치 · Prodtest 와 멱등한 고침 · 돌보는 팀이 바뀐 뒤의 품질 · Bigtable 사례 · Borg 와 자율 · "Reliability Is the Fundamental Feature" · Diskerase. <https://sre.google/sre-book/automation-at-google/>
+- Google SRE Workbook 6장 "Eliminating Toil" — 성질마다의 보기 · Looney 의 회고 · 재는 법 세 걸음과 간접 이득 · 토일의 갈래(ticket toil) · 전략(Reject the Toil · Human-Backed Interfaces · Self-Service · Increase Uniformity · Assess Risk Within Automation · Automate Toil Response) · 사례 1 의 교훈 · 맺음 · 각주 1 · 4. <https://sre.google/workbook/eliminating-toil/>
+- Lisanne Bainbridge, "Ironies of Automation", Automatica 19(6), 775–779, 1983 — 1절(남는 일 · 손 기술 · 작업 기억 · 감시와 경계 연구) · 2절(고장을 가리는 자동 제어 · "fail obviously" · 마지막 모순). 학술지의 쪽이 아니라 공개된 사본(PDF)을 받아 글자를 뽑아 읽었다. <https://ckrybus.com/static/papers/Bainbridge_1983_Automatica.pdf>
+- AWS, "Summary of the Amazon DynamoDB Service Disruption in the Northern Virginia (US-EAST-1) Region" — DNS Planner 와 Enactor 의 짜임 · 경쟁 조건의 경과 · 시각(11:48 PM · 12:38 AM · 2:25 AM · 2:40 AM PDT) · NLB 헬스 체크와 9:36 AM 의 조치 · 사후 조치. <https://aws.amazon.com/message/101925/>
+- AWS, "Summary of the Amazon S3 Service Disruption in the Northern Virginia (US-EAST-1) Region"(2017) — 잘못 넣은 입력과 도구의 조치 대목만. <https://aws.amazon.com/message/41926/>
+- 받았지만 글에 쓰지 않은 것: 두 책의 차례 쪽.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 토일 장부(6명 × 4주 · 일감 아홉 · Python 3.12.3 · Linux 7.0). 난수가 없는 계산이고 두 번 돌려 출력이 같았다. 건수 · 분 · "성질 넷 이상이면 토일"이라는 기준은 이 글이 정한 예시 값이고 글에 그렇게 밝혔다.
+- 돌렸다 — 줄이는 길마다 아끼는 시간과 본전(같은 스크립트의 뒷부분). 줄어드는 비율 · 만드는 시간 · 돌보는 시간도 예시 값이다.
+- 돌렸다 — 덧붙이는 고침과 맞추는 고침(Node 18.19.1). 임시 폴더의 실제 파일에 고침 둘을 세 번씩, 그리고 첫 실행이 끊긴 뒤 다시 돌렸다. 세 번 돌려 출력이 글자까지 같았다. 정리 글의 코드는 돌린 소스의 두 함수 그대로다. 질문 7 의 코드는 같은 함수에서 이름과 주석만 바꾼 것이다.
+- 단계 학습의 바꾼 질문의 답(재시작이 60분이면 381.8시간 · 39.8%, 본전 8주, 순이익 0)은 손으로 셈했다.
+- 돌리지 않았다 — Google 과 AWS 의 시스템 자체. 경과와 수치는 문서에서 옮겼다. 적용 4절의 검사 목록은 코드로 돌리지 않았다(같은 검사의 코드는 49 · 53 에 있다).
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/reliability/44-runbooks-and-operational-readiness/2-summary.md` 적용 "3. 자동화로 옮기는 기준"의 끝이나 "관련 주제·근거"의 후속에 한 줄: 무엇을 줄일 일로 보고 어떤 순서로 자동화하나는 `[58-toil-and-automation](../58-toil-and-automation/2-summary.md)`.
+- `cs/reliability/43-alerting-and-on-call/2-summary.md` 동작·원리 1절의 "기계적인 대응만 필요하면 page가 아니다(자동화 대상)" 줄 — 토일의 정의와 재는 법.
+- `cs/reliability/49-steady-state-fail-fast-and-supervision/2-summary.md` 동작·원리 5절 Governor 의 사례 줄 끝 — 자동화가 틀리는 다른 꼴(암묵적 안전 신호 · 낡은 검사)과 사람에게 남는 일은 58 의 6 · 7절.
+- `cs/reliability/53-reliability-incidents/2-summary.md` 장애 시나리오 1("사람 실수"로 닫는다)의 대처 줄 — 도구의 실행 전 검사 목록은 58 적용 4절.
+- `cs/engineering/development-standards/operational-standards/2-summary.md` 3.3절 끝과 `cs/engineering-practice/16-operational-standards/2-summary.md` "관련 주제·근거" — 토일을 재고 줄이는 법.
+- `cs/reliability/54-container-orchestration-and-reconciliation/2-summary.md` 동작·원리 2절 — 조정 루프가 자동화의 다섯 단계 가운데 어디인가.
+
+### 확인하지 못한 것
+
+- Bainbridge 의 논문은 학술지(Automatica)의 쪽을 열지 않고 공개된 사본을 받았다. 권 · 호 · 쪽(19(6), 775–779)은 그 사본의 머리글에서 옮겼다. 글자를 뽑는 과정에서 낱말이 깨진 곳이 있어(`h u m a n` 등) 인용은 깨지지 않은 짧은 구절 하나만 영문으로 실었다.
+- SRE 책 5장의 설문 수치(평균 약 33% · 0% 와 80%)와 7장의 광고 DB 수치는 책이 쓰인 때(2016년 출간)의 것이다. 지금의 값은 알 수 없다.
+- 동작·원리 4절의 "줄이는 순서" 그림은 Workbook 의 전략을 이 글이 순서로 놓은 것이다. Workbook 은 "원천에서 없애는 것이 최선", "거절이 가장 먼저 따져 볼 선택", "사람이 뒤에 있는 인터페이스 다음에 셀프서비스"까지는 적지만 여섯을 한 줄로 세우지는 않는다(글에 풀이라고 적었다). 6절의 표(틀린 꼴 다섯)와 적용 4절의 검사 목록도 이 글이 묶은 것이다.
+- AWS 의 DynamoDB 요약에서 NLB 대목의 시각(9:36 AM)은 날짜가 10월 20일이라는 것을 글의 앞뒤로 읽었다. 요약은 그 줄에 날짜를 따로 적지 않는다.
+- 실험 셋은 모두 이 글이 만든 작은 모형과 파일이다. 실제 팀의 측정이나 실제 설정 관리 도구의 동작이 아니다.
+- 7장이 각주로 드는 xkcd 1205 와 Workbook 의 그림 6-1(xkcd 1319)은 열지 않았고 글에 쓰지 않았다.
