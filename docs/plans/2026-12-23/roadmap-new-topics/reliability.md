@@ -384,3 +384,65 @@
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 110개쯤(수치 · 인용 · 시각 · 실험 출력 · 다른 주제를 가리킨 줄)을 출처 여섯을 새로 받아 대조했다(2026-12-31). SRE 책 두 장 · Workbook 6장 · Bainbridge 의 논문 · AWS 의 요약 둘에서 옮긴 수치와 시각은 모두 같았다. 실험 셋을 다시 돌려 출력이 글자까지 같았고, 질문 7 의 코드도 따로 돌려 정답과 같음을 확인했다. 정리 글에서 고친 것은 열일곱 곳이다. ① 광고 DB 를 "4단계에서 5단계로 넘어간 보기"라 한 것은 7장에 없어 지웠고, 2008년 말의 것은 시험 삼아 올린 것이며 "주에 한두 번"은 잦을 때의 값임을 적었다. ② Diskerase 가 지우기로 보낸 것은 "거의 모든 콜로"가 아니라 모든 콜로에 둔 기계 거의 전부다. ③ NLB 는 오가는 검사 결과가 헬스 체크 시스템의 부하를 늘려 늦어진 끝에 자동 페일오버가 걸린 것이라, 빠진 가운데 걸음을 넣었다(표와 본문). ④ "작게 시작해 넓힌다"는 급한 것 몇 개를 먼저 하라는 말이고, 본전이 빠른 차례는 이 글의 풀이임을 밝혔다(정답 5 도). ⑤ 논문의 단정을 원문의 세기로 낮췄다(숙련자가 비숙련자가 "돼 있을 수 있다" · 자동 제어가 고장을 가릴 "수 있다" · 이상 때 더 숙련된 운영자를 부르는 길도 있다 — 정답 10 도). ⑥ AWS 의 요약은 운영자의 손이 서툴렀다고 적지 않으므로 그 대목이 이 글의 풀이임을 세 곳(7절 · 장애 5 · 정답 8)에 밝혔다. ⑦ 적용 4절의 검사 목록이 어디서 왔는지를 바로 적었다. ⑧ 나머지는 뜻이 둘로 읽히던 문장(도구를 쓰는 사람이 만든다 · 절의 교훈을 장의 맺음이라 한 곳)과 처음 나온 약어의 풀이다. 질문 5 의 표가 질문 3 의 답(일감마다의 시간)을 미리 보여 주어 건수와 건당 분으로 바꿨고, "토일 넷"은 셋이라 고쳤다. 단계 학습에는 빠져 있던 "토일을 재는 법" 절을 더하고 질문 3 의 힌트를 줄였다. 남은 약한 곳: 장부와 본전의 수는 모두 정한 예시 값이고, 줄이는 여섯 길의 차례와 사고의 다섯 꼴은 이 글이 묶은 것이며, 적용 4절의 검사는 돌려 보지 않았다.
+
+## 59-continuous-profiling — 연속 프로파일링
+
+### 범위
+
+- 필요할 때 뜨는 프로파일이 답하지 못하는 물음 셋(지나간 시각 · 배포 앞뒤 · 서버 전체)과 연속 프로파일링의 구성(수집 · 심볼화 · 저장 · 질의, push와 pull).
+- 비용의 구조: 사건 수 × 사건 하나의 값. 타이머가 만드는 사건(빈도가 상한)과 일이 만드는 사건(건너뛰며 적기). 문서마다 적힌 오버헤드 수치와 그 조건.
+- 두 방향의 샘플링(한 대의 빈도, 켜 두는 시간과 대수), 소수 빈도(19Hz), 커널의 `perf_cpu_time_max_percent`, 표본 수와 오차(√N).
+- 스택을 얻는 두 자리(런타임 안 · eBPF 에이전트)의 맞바꿈, 프레임 포인터와 `.eh_frame`, 나중에 하는 심볼화.
+- pprof `profile.proto`의 꼴과 더하기 · 빼기, 레이블, OpenTelemetry의 프로파일 신호(Alpha)와 다른 신호에 잇는 두 축.
+- 장애 여섯: 전부 적는 설정 · 잘린 스택과 주소뿐인 프로파일 · 과부하 시각의 빈 구간 · 구간 비교의 오독 · 열린 프로파일 엔드포인트 · 레이블 카디널리티.
+- 파일: 정리 글(430줄) · 질문 10 · 정답 10 · 단계 학습(절 10 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 36(profiling) 뒤. 폴더 번호는 59 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 11.3 절의 36 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 프로파일의 종류(CPU · wall · lock · alloc), 플레임 그래프 읽기, 세이프포인트 편향, 컨테이너의 `perf_event_open` 차단은 `reliability/36` — 다시 정의하지 않았다. 36 은 이 주제를 장애 시나리오 4 의 한 줄("지속 프로파일링")로만 남긴다. 같은 것을 이 글은 "연속 프로파일링"이라 부르고 첫머리에서 두 이름이 같음을 밝혔다.
+- eBPF 의 장치(적재 · 검증 · 훅 · 맵 · 권한)는 `os/42-ebpf-and-dynamic-tracing` 의 몫이라 뺐다. 이 작업 브랜치에는 그 폴더가 아직 없어(다른 브랜치에서 main 에 들어갔다) 링크가 아니라 코드 글자로 가리켰다.
+- `perf` 와 스택 표본은 `os/31`, 프레임 포인터의 정의는 `architecture/10`, 카디널리티는 `reliability/16` · `55`, 트레이스는 `reliability/17`, 표본 오차의 배경은 `data-analysis/07`, `go tool pprof -top` 읽기는 `languages/go/syntax/50` — 모두 한 줄로 가리켰다.
+- 힙 누수를 시간에 따라 보는 법은 `reliability/37` 의 몫이라 다루지 않았다.
+- 낱말 검색(연속 · 지속 · 상시 프로파일링 · continuous profiling · Pyroscope · Parca · Google-Wide Profiling · pprof): `cs/` 에서 이 범위에 걸린 글은 `reliability/36`(한 줄)과 `reliability/52`(증상 색인의 한 줄)뿐이었고, `languages/go` 의 글들은 `pprof` 로 프로파일 하나를 읽는 법만 다룬다. `playground/` 에는 없었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-31)
+
+- Ren 외, "Google-Wide Profiling: A Continuous Profiling Infrastructure for Data Centers", IEEE Micro 2010년 7·8월호(PDF 를 받아 글자로 바꿔 읽었다) — 두 방향의 샘플링, 0.01% 미만과 그 세 조건, 수집기의 무작위 선택, 심볼화, 차원과 키, √N 추세선. <https://research.google.com/pubs/archive/36575.pdf>
+- Go 1.27.1(이 PC 에 깔린 것) — `runtime/pprof/pprof.go` 의 100Hz 주석, `go doc` 의 `MemProfileRate` · `SetBlockProfileRate` · `SetMutexProfileFraction` · `SetCPUProfileRate` · `pprof.Do` · `pprof.Profile`, `net/http/pprof` 패키지 문서. Go 문서 "Diagnostics"(운영에서의 프로파일링). <https://go.dev/doc/diagnostics>
+- pprof 저장소 `proto/README.md` · `profile.proto` — 형식의 다섯 요소, 같은 스택의 합치기, string_table. <https://github.com/google/pprof/tree/main/proto>
+- JEP 328(Success Metrics 의 1%) · JEP 509(JDK 25 · 실험 · `throttle` 기본 500/s · 연속 프로파일링 문단) · JDK 21 `java` 매뉴얼(`-XX:StartFlightRecording` 의 `maxage` · `settings`, `default.jfc` 와 `profile.jfc`). <https://openjdk.org/jeps/328> · <https://openjdk.org/jeps/509>
+- async-profiler v4.6(2026-10-19 — 릴리스 API 로 확인) `docs/ProfilerOptions.md` 의 `--loop`. <https://github.com/async-profiler/async-profiler/blob/v4.6/docs/ProfilerOptions.md>
+- OpenTelemetry "Profiles"(상태 Alpha · 네 번째 신호 · 두 축 · 수집 방식), 명세 상태 페이지(Profiles 의 Protocol: development), 블로그 2024-03-19 "OpenTelemetry announces support for profiling" · 2024-06-07 "Elastic Contributes its Continuous Profiling Agent to OpenTelemetry". `opentelemetry-ebpf-profiler` 의 README(1% · 250MB · `.eh_frame` · 커널 5.10 이상)와 `cmd/otelcol-ebpf-profiler/local.example.yaml`(권한 · `samples_per_second: 20`). <https://opentelemetry.io/docs/concepts/signals/profiles/>
+- Parca "Overview" · "Parca Agent Design"(19Hz 와 그 까닭 · 10초마다 읽기 · 맵 둘 · 심볼화). <https://www.parca.dev/docs/parca-agent-design/>
+- Grafana Pyroscope "What is continuous profiling?"(정의 · 약 2\~5%). <https://grafana.com/docs/pyroscope/latest/introduction/continuous-profiling/>
+- Google Cloud Profiler "Cloud Profiler overview"(5% · 0.5% · 30일) · "Profiling concepts"(1분에 하나 · 10초). <https://cloud.google.com/profiler/docs/about-profiler>
+- Brendan Gregg "The Return of the Frame Pointers"(2024-03-17) · Fedora "Changes/fno-omit-frame-pointer" · Ubuntu 블로그(24.04 LTS 의 프레임 포인터). <https://www.brendangregg.com/blog/2024-03-17/the-return-of-the-frame-pointers.html>
+- Linux 커널 문서 `admin-guide/sysctl/kernel.rst` 의 `perf_cpu_time_max_percent`(master 가지의 원문).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — CPU 프로파일의 표본 빈도와 비용(Go 1.27.1 · Linux 7.0 · `GOMAXPROCS=4`): 깊이 16 · 256 × 끔/100/1000/10000Hz × 7번 반복을 두 번씩. 글의 출력은 첫 번째 것이고 범위는 두 번의 값이다. 깊이 256 의 두 번째는 다른 실행과 겹쳐 돈 것을 버리고 다시 돌렸다.
+- 돌렸다 — 사건마다 적는 프로파일의 비용(`MemProfileRate` · `SetBlockProfileRate` 각 네 값 × 7번 반복을 두 번씩).
+- 돌렸다 — 표본 수와 오차의 모형(Python 3.12.3 · 씨앗 고정 · 한 번).
+- 돌렸다 — 구간 넷을 남기는 수집기와 `go tool pprof -tags` · `-diff_base`(CPU 둘에 고정 · 세 번). 처음 짠 꼴(2ms 간격으로 두 끝점을 번갈아 부르는 부하 · 1\~2초 구간)은 구간마다 값이 크게 달라 버렸고, 도착 간격과 끝점을 무작위로 바꾸고 구간을 4초로 늘린 것을 글에 실었다. 버린 꼴의 출력은 남기지 않았다.
+- 돌리지 않았다 — eBPF 에이전트(root 권한이 필요하다), JFR 의 연속 기록과 async-profiler `--loop`, 프로파일 저장소(Parca · Pyroscope). 적용 2절의 명령 넷도 돌려 보지 않았고 글에 그렇게 밝혔다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/reliability/36-profiling/2-summary.md` — 장애 시나리오 4 의 대처("지속 프로파일링…") 끝이나 "관련 주제·근거"의 후속에 한 줄: `[59-continuous-profiling](../59-continuous-profiling/2-summary.md)` — 늘 켜 두는 프로파일의 비용과 저장.
+- `cs/reliability/52-reliability-symptom-index/2-summary.md` — "장애 때 느렸는데 다음 날 프로파일은 깨끗" 줄의 가리킴에 59 를 더한다.
+- `cs/reliability/55-telemetry-pipeline-and-log-storage/2-summary.md` "관련 주제·근거" — 네 번째 신호(프로파일).
+- `cs/reliability/37-memory-leak-and-heap-analysis/2-summary.md` "관련 주제·근거"의 선행 — 힙 프로파일을 시간에 따라 남기기.
+- `cs/os/42-ebpf-and-dynamic-tracing/2-summary.md`(main 에 있다) — 들머리의 "운영에서 늘 켜 두는 프로파일링의 설계는 범위 밖이다" 문장 옆이나 "관련 주제·근거"에 59 로 가는 링크. 이 글 쪽에서도 두 브랜치가 합쳐진 뒤 `os/42` 를 가리키는 코드 글자 두 곳(들머리 · 관련 주제의 선행)을 링크로 바꾸면 좋다.
+- `cs/os/31-os-observability-tools/2-summary.md` "관련 주제·근거"의 후속.
+
+### 확인하지 못한 것
+
+- 10000Hz 를 청해도 표본이 스레드마다 초당 약 1,000개에서 멈춘 까닭(글에 `[?]` 로 적었다).
+- 구간 실험에서 부하가 오른 뒤 같은 일이 더 빨리 끝난 까닭. CPU 주파수 조절(`intel_pstate` · `powersave`)로 짐작하고 글에 `[?]` 로 적었다. 주파수를 재지 않았다.
+- 문서마다의 오버헤드 수치(JEP 328 의 1% · eBPF profiler 의 1% · Cloud Profiler 의 5%와 0.5% · Pyroscope 의 2\~5%)는 그 문서가 적은 값을 옮긴 것이다. 이 PC 에서 재지 않았다.
+- Parca · Pyroscope · Cloud Profiler · OpenTelemetry 의 문서는 버전이 붙지 않은 지금의 문서를 받았다. OpenTelemetry 프로파일 신호의 상태(Alpha)는 2026-12-31 의 문서 표기다.
+- Fedora 의 프레임 포인터 변경이 38 뒤의 버전에서도 유지되는지, Ubuntu 가 예고한 상세 벤치마크는 열지 않았다.
+- IEEE Micro 의 권 · 호 번호와 끝 쪽수는 받은 PDF 에서 확인하지 못해 적지 않았다(2010년 7·8월호 · 65쪽에서 시작함만 확인).
+- `kernel.perf_cpu_time_max_percent` 의 기본값을 문서에서 확인하지 않았다(이 PC 에서 읽은 값 25 만 적었다).

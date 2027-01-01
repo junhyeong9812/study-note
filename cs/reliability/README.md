@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §11에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 59 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 60 · 검수 완료 0
 
 > "여러 대가 돌 때 어떻게 버티고, 어떻게 보고, 어떻게 바꾸나". 기존 ops-patterns(복원력 패턴)·server-design(컬렉션)·failure 노트가 주력이다. 신규는 **성능 측정·관측성·사고 대응**.
 > 뼈대: Google 『Site Reliability Engineering』(이하 SRE — 장 번호 3·4·6·21·22 외 `[?]`), Nygard 『Release It!』 [?], Gregg 『Systems Performance』 [?], Dean–Barroso 2013.
@@ -63,6 +63,7 @@
 | 40 | `batching-and-round-trips` | 왕복(RTT) 줄이기: 요청 배칭, 파이프라이닝, bulk insert·`COPY`, DataLoader식 모으기. 배치 크기 ↔ 지연 트레이드오프, 배치의 부분 실패 | 권장 | 초안(Claude) | [40-batching-and-round-trips](40-batching-and-round-trips/) |
 | 41 | `autoscaling` | 지표 기반 확장·반응 지연·쿨다운 | 권장 | 초안(Claude) | [41-autoscaling](41-autoscaling/) |
 | 42 | `cold-start-and-scale-from-zero` | 서버리스 Init 단계, 컨테이너 이미지 pull, 런타임 시작 + JIT 워밍업, readiness 설계, provisioned concurrency·스냅숏 복원(SnapStart) | 권장 | 초안(Claude) | [42-cold-start-and-scale-from-zero](42-cold-start-and-scale-from-zero/) |
+| 59 | `continuous-profiling` | 연속 프로파일링(읽는 자리: 36 뒤). 필요할 때 뜨는 프로파일이 답하지 못하는 물음(지나간 시각·배포 앞뒤·서버 전체), 비용 = 사건 수 × 사건 하나의 값(타이머가 만드는 사건과 일이 만드는 사건), 두 방향의 샘플링(빈도, 시간과 대수), 표본 수와 오차(√N), 스택을 얻는 두 자리(런타임 안·eBPF 에이전트)와 프레임 포인터·심볼화, pprof 형식과 레이블, 구간을 빼서 읽기 | 권장 | 초안(Claude) | [59-continuous-profiling](59-continuous-profiling/) |
 
 ## 11.4 관측성
 
