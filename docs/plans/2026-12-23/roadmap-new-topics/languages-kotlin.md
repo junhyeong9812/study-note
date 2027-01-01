@@ -72,7 +72,7 @@ kotlin-test 의 소스(태그 `v2.4.20`) · JUnit User Guide 6.1.3 · Kotlin 문
 
 - 빌드 파일을 Kotlin 코드로 읽는 법: `build.gradle.kts` 가 컴파일된다는 것과 Groovy DSL 과의 차이(오타가 드러나는 때) · `plugins { }` 와 타입 안전 접근자(언제 생기고 언제 없나) · 접근자가 없을 때의 꼴(문자열 이름 · `configure<T>` · `named<T>`) · `=` 로 넣는 `Property` 와 그것을 가능하게 하는 assignment 컴파일러 플러그인 · 폐기 예정인 위임 프로퍼티(`by registering` 등) · Kotlin Gradle 플러그인의 `jvmToolchain` 과 `compilerOptions`.
 - 빌드 파일이 컴파일 결과를 바꾸는 두 장치: 컴파일러 플러그인이 컴파일러에게 전해지는 꼴(`-Xplugin` · `-P`) · all-open 이 클래스 파일에서 바꾸는 것(메타 애너테이션 · 상위 클래스 · 직접 적은 `final` · `spring` 프리셋 · 메서드에만 붙인 표시) · KSP 의 자리(새 파일만 만든다 · 만든 파일의 위치 · 확장 함수로 컴파일되는 꼴) · 라운드와 증분 처리(`Dependencies` · 같은 이름의 파일을 두 번 만드는 실패 · 소스를 덜 등록한 aggregating 출력의 조용한 오답).
-- 파일: `1-question.md`(10문항) · `2-summary.md`(414줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합) · `metadata.md`. 영역 목록(`languages/kotlin/syntax/README.md`)에 60번 줄 · 주제 수 · 분류 설명 · 겹침 표 한 줄을 더했고, 「뺀 것」 표의 두 줄(컴파일러 플러그인 · Gradle Kotlin DSL)에 「60 으로 넣었다」를 덧붙였다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(415줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합) · `metadata.md`. 영역 목록(`languages/kotlin/syntax/README.md`)에 60번 줄 · 주제 수 · 분류 설명 · 겹침 표 한 줄을 더했고, 「뺀 것」 표의 두 줄(컴파일러 플러그인 · Gradle Kotlin DSL)에 「60 으로 넣었다」를 덧붙였다.
 
 ### 꼴에서 정한 것
 
@@ -121,9 +121,12 @@ kotlin-test 의 소스(태그 `v2.4.20`) · JUnit User Guide 6.1.3 · Kotlin 문
 
 - **KGP 가 목표 판을 적지 않았을 때 넘기는 기본값.** Kotlin 문서의 한 대목은 `jvmTarget` 의 기본값이 1.8 로 옮겨진다고 적는데, 이 실행(KGP 2.4.20 · Gradle 9.9.4 · JDK 21)에서는 `-jvm-target 21` 이 넘어가 클래스 파일이 65 였다. 글에는 관찰로 적고 문서와 다르다고 밝혔다. 어느 판부터 이렇게 됐는지와 문서의 그 대목이 낡은 것인지는 확인하지 않았다.
 - **Gradle 9.9.4 와 KGP 2.4.20 의 조합.** Kotlin 문서의 표는 KGP 2.4.20 ~ 2.4.21 이 완전히 지원하는 Gradle 을 9.7.0 까지로 적는다. 9.9.4 에서 경고 없이 돌았다는 것까지만 봤다. KSP 2.3.16 의 지원 범위는 문서가 2.3.15 에 대해 적은 것(KGP 2.3.20 ~ 2.4.x)을 옮겼고 2.3.16 의 표는 따로 확인하지 않았다.
-- **Gradle 플러그인이 어느 저장소에서 왔는지.** 「실행 환경」에 Maven Central 과 Gradle 의 플러그인 저장소라고 적었다. 빌드 파일에 플러그인 저장소를 따로 적지 않았을 때의 기본값으로 읽은 것이고 내려받은 주소를 로그로 확인하지 않았다.
 - jar 나 옵션이 빠진 all-open 이 조용히 지나가는 것 · `@Component` 를 붙인 `data class` 가 열리고 `copy` 는 `final` 로 남는 것 · `kspKotlin` 이 처리기 없이도 지나가는 것 · `summaryCount` 가 1 이 되는 것은 이 판의 실행 결과다. 문서에 그 문장이 있는지는 보지 않았다(마지막 것은 증분 처리 문서의 aggregating 규칙에 붙인 설명이다).
 - `languageVersion` 이 `val` 이라는 것은 Gradle 의 Java API(게터만 있는 `Property`)에서 읽은 것이다. assignment 플러그인이 없을 때 나올 오류를 따로 돌려 보지는 않았다.
 - 스크립트의 맨 위 이름이 `Project` 의 것이라는 설명은 문서의 「object backing the script」와 실행 결과(`name` · `version`)에 기댔다. 스크립트 클래스가 `Project` 에 위임하는 구조(`KotlinBuildScript` 는 소스에서 폐기 예정으로 표시돼 있다)는 글에 적지 않았다.
 - 단계 학습의 바꾼 질문 가운데 Q6 의 첫째(`final fun pay`) · Q7 의 첫째(클래스에도 `@Transactional`) · Q5 의 첫째(`compilerOptions` 블록 없이 `jvmToolchain(17)` 만)는 같은 규칙을 보인 다른 실행(`audit` · `LoanService` · `e5t`)에서 옮긴 답이고 그 꼴 그대로는 돌리지 않았다. Q8 의 둘째는 KSP 문서의 문장이다.
 - `languages/` 는 검사기의 `--all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 절 이름 아홉이 정리 글의 제목과 같은 것(정리 글에서 기계로 옮겼다) · 상대 링크의 실재 · 울타리의 짝 · 정답 글로 가는 링크가 없는 것은 따로 대조했다. `check_notes.py` 를 이 폴더에 직접 걸면 `cs/` 전용 규칙(7절 골격 · 제목의 경로)에서만 걸린다 — 59번과 같다. `check_question_form.py` 는 이 폴더에서 PASS 다.
+
+### 출처 대조
+
+Gradle 9.9.4 의 Kotlin DSL Primer 와 업그레이드 안내서 · Gradle 소스(태그 `v9.9.4`) · Kotlin 문서(KGP 설정 · 컴파일러 옵션 · 플러그인 목록 · all-open · kotlin-spring · kotlin-jpa · no-arg · kapt · KSP 다섯 쪽) · Kotlin 소스(태그 `v2.4.20`) · 릴리스 목록을 새로 받아 정리 글의 사실 문장 약 110개를 대조했고, 질문 글의 소스 전부(1 ~ 10번)와 단계 학습의 바꾼 질문 대부분을 다른 자리에서 새 Gradle 사용자 폴더로 다시 돌렸다. 인용 · 판 번호 · 오류의 글자 · `javap` 결과 · 라운드의 줄은 맞았다. 고친 것은 정리 글의 여덟 가지, 정답 글의 두 가지, 단계 학습의 힌트 셋이다 — 「오타는 어느 줄도 돌기 전에 걸린다」를 본문에 대한 말로 좁힌 것(`plugins { }` 안의 `println` 은 본문의 오류보다 먼저 찍혔다. 정리 글 (1)의 제목과 단계 학습의 절 이름을 함께 바꿨다) · `version` 의 숫자가 컴파일러의 판이라는 것은 `compilerVersion` 을 따로 정하지 않았을 때라는 것 · `jvmTarget` 기본값의 출처를 없는 대목 이름으로 가리킨 것 · `kotlin-jpa` 가 no-arg 뿐 아니라 all-open 도 감싼다는 것 · `object` 와 중첩 클래스는 열리지 않는다는 관찰 · `data class` 의 `component1` 도 `final` 로 남는다는 것 · 출처가 말하지 않은 「옛 방식인 kapt」 · 16번 주제의 「접근자」(게터 · 세터)와 다른 말이라는 것 · 답을 미리 말하던 Q4 · Q9 · Q10 의 셋째 힌트. Gradle 플러그인은 `plugins.gradle.org` 에서, all-open 의 컴파일러 플러그인 jar 는 Maven Central 에서 온 것을 `--debug` 로그로 확인해 「확인하지 못한 것」에서 뺐다. 남은 약한 곳 — 기본 `-jvm-target 21` 이 문서의 1.8 과 다른 까닭은 그대로 모르고, `compilerVersion` · kapt · `kotlin-jpa` 는 문서로만 적었고, Java 갈래의 62번 주제는 그 브랜치가 병합되기 전까지 열리지 않는다.

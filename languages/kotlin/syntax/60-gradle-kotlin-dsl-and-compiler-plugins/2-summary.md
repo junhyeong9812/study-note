@@ -6,7 +6,7 @@
 
 **`build.gradle.kts` 는 Gradle 이 컴파일해서 돌리는 Kotlin 코드이고, 그 안의 플러그인 몇 줄이 「소스에 적힌 대로」가 아닌 클래스 파일을 만든다.** 컴파일러 플러그인(compiler plugin)은 컴파일러에 끼워 컴파일 도중에 코드를 살피거나 바꾸는 jar 이고, KSP(Kotlin Symbol Processing — Kotlin 기호 처리)는 소스의 선언을 읽어 새 소스 파일을 만드는 도구다.
 
-- **빌드 파일도 컴파일된다.** → 이름의 오타는 빌드 파일의 어느 줄도 돌기 전에 한꺼번에 걸린다
+- **빌드 파일도 컴파일된다.** → 본문에 적은 이름의 오타는 본문의 어느 줄도 돌기 전에 한꺼번에 걸린다
 - **`implementation(…)` 같은 이름은 `plugins { }` 가 적용한 플러그인에서 만들어진다.** → 플러그인을 다른 길로 적용하면 같은 이름이 「없는 이름」이 된다
 - **all-open 은 정해 둔 애너테이션이 붙은 클래스에서 `final` 을 뗀다.** → 소스에 `open` 이 없는데 상속이 된다. 애너테이션 이름이 어긋나면 아무 말 없이 `final` 로 남는다
 - **KSP 는 새 파일만 만든다.** → 있는 클래스는 한 글자도 바뀌지 않고, 만든 코드는 `build/generated/ksp/` 에 있다
@@ -32,7 +32,7 @@
 
 ## 동작 방식
 
-### (1) `build.gradle.kts` 는 Gradle 이 컴파일하는 Kotlin 코드다 — 오타는 어느 줄도 돌기 전에 걸린다
+### (1) `build.gradle.kts` 는 Gradle 이 컴파일하는 Kotlin 코드다 — 오타는 본문이 돌기 전에 걸린다
 
 Gradle 의 Kotlin DSL(빌드 파일을 Kotlin 으로 적는 방식) 문서는 「Everything in a Kotlin DSL script is Kotlin code, compiled and executed by Gradle」라고 적고, 스크립트가 빌드의 구성 단계에 컴파일된다고 적는다. 파일 이름이 `.gradle.kts` 로 끝나면 Kotlin DSL 이고 `.gradle` 이면 Groovy DSL 이다. 같은 내용의 빌드 파일을 두 방식으로 쓰고 오타를 둘씩 넣었다(`implementaton` · `maxParalelForks`).
 
@@ -74,7 +74,7 @@ Build file 'build.gradle' line: 7
 (exit 1)
 ```
 
-- **Kotlin DSL 은 오타 둘을 한 번에 알렸고 `println` 은 돌지 않았다.** 컴파일이 실패하면 스크립트의 어느 줄도 실행되지 않는다.
+- **Kotlin DSL 은 오타 둘을 한 번에 알렸고 `println` 은 돌지 않았다.** 본문의 컴파일이 실패하면 본문의 어느 줄도 실행되지 않는다. 다만 `plugins { }` 블록은 본문보다 먼저 따로 컴파일되고 실행되므로((2)) 이미 돈 뒤다 — 그 블록 안에 둔 `println` 은 본문의 오류가 나오기 전에 찍혔다.
 - **Groovy DSL 은 그 줄에 닿아야 안다.** 첫 오타 앞의 `println` 은 돌았고, 둘째 오타는 `gradle help` 에서는 드러나지 않다가 `test` 작업이 구성되는 `gradle test` 에서야 드러났다. 이름을 실행할 때 찾기 때문이다.
 - **스크립트의 맨 위에서 쓰는 이름은 `Project` 의 것이다.** `build.gradle.kts` 에 `version = "1.0"` 과 `println("name=$name")` 을 적으면 그 프로젝트의 `version` 과 `name` 이 쓰인다(돌려서 `name=shop` 을 봤다). 문서는 스크립트 뒤에 선 객체가 빌드 파일은 `Project`, 설정 파일은 `Settings` 라고 적는다. `dependencies { … }` 나 `tasks.named("test") { … }` 의 `{ … }` 는 [37번 주제](../37-lambdas-with-receiver-and-type-safe-builders/)의 리시버 지정 람다다.
 - **Gradle 은 자기 안에 든 Kotlin 으로 스크립트를 컴파일한다.** 이 글의 Gradle 9.9.4 는 `gradle --version` 에 `Kotlin: 2.4.21` 을 찍는다. 프로젝트의 소스를 컴파일하는 Kotlin 의 판((5))과는 따로다.
@@ -168,7 +168,7 @@ e: build.gradle.kts:7:25: No applicable 'assign' function found for '=' overload
 
 ### (5) Kotlin Gradle 플러그인 — `kotlin { }` 의 `jvmToolchain` 과 `compilerOptions`
 
-`kotlin("jvm") version "2.4.20"` 한 줄이 Kotlin Gradle 플러그인(KGP)을 적용한다. Kotlin 문서는 「The Kotlin Gradle plugin (KGP) and Kotlin share the same version numbering」이라고 적는다 — 이 줄의 숫자가 소스를 컴파일하는 Kotlin 의 판이다. 플러그인은 `compileKotlin` 작업과 `kotlin { }` 확장을 만든다. 같은 `Greeter.kt` 하나를 세 가지로 컴파일해 클래스 파일의 판 번호를 `javap -v` 로 봤다(Gradle 은 JDK 21 위에서 돌렸다). 아래는 (다)의 빌드 파일이고, (나)는 여기서 `kotlin { }` 블록을 뺀 것이다.
+`kotlin("jvm") version "2.4.20"` 한 줄이 Kotlin Gradle 플러그인(KGP)을 적용한다. Kotlin 문서는 「The Kotlin Gradle plugin (KGP) and Kotlin share the same version numbering」이라고 적는다 — 따로 정하지 않으면 이 줄의 숫자가 소스를 컴파일하는 Kotlin 의 판이다(문서는 실험 기능인 `compilerVersion` 으로 다른 판을 고르는 길도 적는다. 이 글은 돌리지 않았다). 플러그인은 `compileKotlin` 작업과 `kotlin { }` 확장을 만든다. 같은 `Greeter.kt` 하나를 세 가지로 컴파일해 클래스 파일의 판 번호를 `javap -v` 로 봤다(Gradle 은 JDK 21 위에서 돌렸다). 아래는 (다)의 빌드 파일이고, (나)는 여기서 `kotlin { }` 블록을 뺀 것이다.
 
 ```kotlin
 plugins {
@@ -191,7 +191,7 @@ kotlin {
 (다) gradle compileKotlin  (jvmToolchain(17))             major version: 61      -jvm-target 17  -jdk-home …/17.0.13-tem
 ```
 
-- **같은 소스가 어디서 컴파일하느냐에 따라 다른 클래스 파일이 된다.** `kotlinc` 를 손으로 부르면 기본 `-jvm-target` 이 1.8 이라 52 이고(이 목록의 「실행 환경」이 적은 그대로다), Gradle 로는 아무것도 적지 않아도 65 였다. 오른쪽의 옵션은 `--debug` 로그의 `Kotlin compiler args:` 줄에서 옮긴 것이다(Kotlin 문서가 이 문자열을 찾으라고 적는다). 문서의 「JVM target」 대목은 기본값을 1.8 이라고 적는데 이 실행은 21 을 넘겼다 — 관찰로 적는다.
+- **같은 소스가 어디서 컴파일하느냐에 따라 다른 클래스 파일이 된다.** `kotlinc` 를 손으로 부르면 기본 `-jvm-target` 이 1.8 이라 52 이고(이 목록의 「실행 환경」이 적은 그대로다), Gradle 로는 아무것도 적지 않아도 65 였다. 오른쪽의 옵션은 `--debug` 로그의 `Kotlin compiler args:` 줄에서 옮긴 것이다(Kotlin 문서가 이 문자열을 찾으라고 적는다). 문서는 `jvmTarget` 을 적지 않으면 컴파일러가 기본값 1.8 로 읽는다고 적는데 이 실행은 21 을 넘겼다 — 관찰로 적는다.
 - **`jvmToolchain(17)` 은 컴파일에 쓸 JDK 와 목표 판을 함께 정한다.** 문서는 툴체인이 `-jdk-home` 을 정하고, `jvmTarget` 을 따로 적지 않았으면 툴체인의 판으로 맞추고, Java 컴파일 · 테스트 작업의 툴체인도 함께 정한다고 적는다. (다)의 61 이 그것이다.
 - **`jvmTarget` 만 17 로 적으면 빌드가 실패했다.** `kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }` 만 두면 `Inconsistent JVM-target compatibility detected for tasks 'compileJava' (21) and 'compileKotlin' (17).` 이 나왔다. 문서는 이 검사가 Gradle 8.0 이상에서 기본으로 빌드를 실패시킨다고 적는다. 그래서 판은 툴체인으로 맞춘다.
 - **컴파일러 옵션은 `compilerOptions { }` 에 타입을 가진 값으로 적는다.** `allWarningsAsErrors = true` 를 두고 `@Deprecated` 함수를 부르는 줄을 넣으면 `e: warnings found and -Werror specified` 로 실패했고, `false` 로 바꾸면 같은 줄이 `w:` 로 찍히고 통과했다. 이름이 없는 옵션은 `freeCompilerArgs.add("…")` 로 넘긴다. 문서는 이 블록을 확장 · 타깃 · 작업의 세 층에 둘 수 있고 아래 층이 위 층을 덮는다고 적는다.
@@ -260,7 +260,8 @@ public final class shop.Derived extends shop.Base public class shop.Derived exte
 - **메타 애너테이션과 상위 클래스로도 열린다.** `@Service` 는 `@Proxied` 가 붙은 애너테이션이라 `PayService` 가 열렸고, `Derived` 는 자신에게는 표시가 없지만 상위 클래스 `Base` 에 있어서 열렸다. 문서가 「If a class or any of its superclasses is annotated」와 메타 애너테이션을 둘 다 적는다. 표시가 없는 `PlainService` 는 그대로다.
 - **`kotlin-spring` 은 all-open 에 Spring 의 애너테이션 목록을 미리 넣은 것이다.** 문서의 말로 「a preconfigured wrapper around the all-open plugin」이고, 적용하는 줄은 `kotlin("plugin.spring")` 이다. 목록은 소스(`AllOpenPluginNames.kt`, `v2.4.20`)의 `spring` 프리셋에 여섯 개로 적혀 있다 — `@Component` · `@Transactional` · `@Async` · `@Cacheable` · `@SpringBootTest` · `@Validated`(문서의 목록에는 앞의 다섯만 있다). `@Service` · `@Repository` · `@Controller` · `@Configuration` 은 Spring 이 `@Component` 를 붙여 둔 메타 애너테이션이라 함께 열린다고 문서가 적는다.
 - **플러그인은 애너테이션의 이름만 본다.** Spring 없이 `org.springframework.stereotype.Component` 와 `org.springframework.transaction.annotation.Transactional` 이라는 이름의 빈 애너테이션을 직접 선언하고 `-P plugin:org.jetbrains.kotlin.allopen:preset=spring` 으로 컴파일했더니 그 표시가 붙은 클래스가 열렸다.
-- **표시를 메서드에만 붙인 클래스는 열리지 않았다.** 같은 실행에서 클래스에는 아무것도 없고 함수 하나에만 `@Transactional` 을 붙인 `ReportService` 는 `public final class` 로 남았고 그 함수도 `final` 이었다. 문서의 규칙은 「클래스에 그 애너테이션이 있을 때」다. `@Component` 를 붙인 `data class` 도 열렸다(`copy` 는 `final` 로 남았다).
+- **표시를 메서드에만 붙인 클래스는 열리지 않았다.** 같은 실행에서 클래스에는 아무것도 없고 함수 하나에만 `@Transactional` 을 붙인 `ReportService` 는 `public final class` 로 남았고 그 함수도 `final` 이었다. 문서의 규칙은 「클래스에 그 애너테이션이 있을 때」다. `@Component` 를 붙인 `data class` 도 열렸다(만들어 준 `copy` 와 `component1` 은 `final` 로 남았다).
+- **`object` 는 표시를 붙여도 `final` 로 남았다.** 표시한 클래스 안에 둔 중첩 클래스와 `companion object` 도 열리지 않았다 — 문서에는 이 경우의 설명이 없어 이 판의 관찰로 적는다.
 
 ### (8) KSP — 소스를 읽어 새 파일을 만들고, 있는 코드는 고치지 못한다
 
@@ -300,7 +301,7 @@ public final class shop.OrderSummaryKt {
 
 - **`Main.kt` 가 부르는 `summary()` 는 손으로 쓴 소스 어디에도 없다.** `kspKotlin` 이 `compileKotlin` 보다 먼저 돌아 `build/generated/ksp/main/kotlin/` 에 파일을 만들고, 컴파일러가 원래 소스와 그 파일을 함께 컴파일한다. 문서가 적는 차례 그대로다 — 처리기를 돌린다 → 새 파일을 만든다 → 원래 소스와 만든 코드를 함께 컴파일한다.
 - **`Order` 의 클래스 파일은 바뀌지 않았다.** `summary` 는 `Order` 의 메서드가 아니라 만든 파일(`OrderSummaryKt`)의 정적 메서드, 곧 확장 함수([13번 주제](../13-extension-functions-and-properties/))다. 처리기가 있는 클래스에 멤버를 더할 길이 없어서 이런 꼴이 된다. 확장 함수라서 `Order` 를 상속한 클래스의 객체에 불러도 `Order` 용으로 만든 그 함수가 돈다 — 하위 클래스가 더한 프로퍼티는 찍히지 않았다(all-open 으로 `Order` 를 열고 하위 클래스를 둔 모듈에서 돌려 봤다). (7)의 all-open 이 `Order` 자신의 클래스 파일을 바꾼 것과 반대다.
-- **처리기는 Kotlin 의 타입을 그대로 본다.** 만든 목록에 `memo: String?` 의 `?` 가 남아 있다. 옛 방식인 kapt 는 Kotlin 소스를 Java 의 빈 껍데기(stub)로 옮긴 뒤 Java 애너테이션 처리기를 돌린다. 문서는 그 과정이 「expensive, significantly increases build time, and loses some Kotlin-specific features in translation」이라고 적고 KSP 로 옮기는 길잡이를 둔다. 이 글은 kapt 를 돌리지 않았다.
+- **처리기는 Kotlin 의 타입을 그대로 본다.** 만든 목록에 `memo: String?` 의 `?` 가 남아 있다. Java 애너테이션 처리기를 쓰게 해 주는 kapt 는 Kotlin 소스를 Java 의 빈 껍데기(stub)로 옮긴 뒤 그 처리기를 돌린다. 문서는 그 과정이 「expensive, significantly increases build time, and loses some Kotlin-specific features in translation」이라고 적고 KSP 로 옮기는 길잡이를 둔다. 이 글은 kapt 를 돌리지 않았다.
 - **`ksp(…)` 는 의존성 구성의 이름이다.** KSP 의 Gradle 플러그인이 만든 접근자라 (2)의 규칙을 따른다. 이 줄을 지우고 돌리면 `kspKotlin` 은 그대로 지나가고 `compileKotlin` 이 `Unresolved reference 'summary' on receiver of type 'Order'.` 로 실패했다. IDE 에서 만든 코드가 빨갛게 보이는 것도 같은 까닭이다 — 문서가 빌드하기 전에는 「unresolved reference」로 보이는 것이 정상이라고 적는다.
 - 처리기 쪽의 꼴은 이렇다 — `SymbolProcessorProvider` 를 구현한 클래스의 이름을 `META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider` 에 적어 두면 KSP 가 찾아 `create` 를 부르고, 돌려받은 `SymbolProcessor` 의 `process(resolver)` 를 부른다. 이 글의 처리기는 `resolver.getSymbolsWithAnnotation("shop.Summary")` 로 클래스를 찾아 `codeGenerator.createNewFile(…)` 로 파일을 만든다(60줄쯤이고 여기에는 싣지 않았다).
 
@@ -361,7 +362,7 @@ public final class shop.OrderSummaryKt {
 | KGP 와 Kotlin 의 판 번호가 같다 · 툴체인이 하는 일 · `compilerOptions` 의 세 층 · 목표 판 검사 | Kotlin 문서 | (5) |
 | all-open 이 여는 대상(클래스 · 상위 클래스 · 메타 애너테이션) · `kotlin-spring` 의 목록 | Kotlin 문서와 소스(`v2.4.20`) | (7) |
 | KSP 는 새 파일만 만든다 · 식과 문장을 보지 못한다 · 라운드가 끝나는 조건 · 증분 처리의 규칙 | KSP 문서 | (8) · (9) |
-| 오류와 경고의 글자 · Gradle 에서 기본으로 넘어간 `-jvm-target 21` · jar 나 옵션이 빠져도 조용한 것 · `data class` 가 열린 것 · `summaryCount` 가 1 이 된 것 | 이 판의 관찰 | (1) \~ (9) |
+| 오류와 경고의 글자 · Gradle 에서 기본으로 넘어간 `-jvm-target 21` · jar 나 옵션이 빠져도 조용한 것 · `data class` 가 열리고 `object` 는 열리지 않은 것 · `summaryCount` 가 1 이 된 것 | 이 판의 관찰 | (1) \~ (9) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -376,7 +377,7 @@ public final class shop.OrderSummaryKt {
 
 ## 핵심 문장
 
-1. **`build.gradle.kts` 는 Gradle 이 컴파일하는 Kotlin 코드다** — 이름의 오타는 어느 줄도 돌기 전에 한꺼번에 걸린다.
+1. **`build.gradle.kts` 는 Gradle 이 컴파일하는 Kotlin 코드다** — 본문에 적은 이름의 오타는 본문의 어느 줄도 돌기 전에 한꺼번에 걸린다.
 2. **`implementation` 같은 이름은 `plugins { }` 가 적용한 플러그인에서 만들어진 접근자다** — 다른 길로 적용했으면 문자열 이름과 타입을 직접 적는다.
 3. **Gradle 플러그인은 컴파일러에게 `-Xplugin`(jar)과 `-P`(옵션)를 넘길 뿐이고, 클래스 파일을 바꾸는 것은 컴파일러 플러그인이다.**
 4. **all-open 은 등록한 애너테이션이 붙은 클래스와 멤버에서 `final` 을 뗀다** — 이름이 어긋나거나 표시가 메서드에만 있으면 조용히 `final` 로 남는다.
@@ -387,13 +388,13 @@ public final class shop.OrderSummaryKt {
 - [59번 주제](../59-kotlin-test-and-junit/) — 선행. 클래스패스의 jar 를 손으로 맞추던 자리. [19번](../19-inheritance-open-final-override/) — `final` 이 기본인 까닭. all-open 이 되돌리는 규칙이다.
 - [37번](../37-lambdas-with-receiver-and-type-safe-builders/) · [17번](../17-delegated-properties/) · [13번](../13-extension-functions-and-properties/) · [35번](../35-annotations-and-use-site-targets/) — 빌드 파일의 `{ … }` · `by` · 만든 확장 함수 · 애너테이션 선언이 쓰는 문법.
 - [`cs/engineering-practice/07`](../../../../cs/engineering-practice/07-build-systems-and-reproducibility/) · [`cs/language/19`](../../../../cs/language/19-modules-and-dependency-resolution/) — 빌드 시스템과 의존성 해소의 원리. [`../../언어-특성/README.md`](../../언어-특성/README.md) — Kotlin 을 고를 때의 빌드 비용(kapt 와 KSP).
-- 출처 — [Gradle Kotlin DSL Primer 9.9.4](https://docs.gradle.org/9.9.4/userguide/kotlin_dsl.html) · [Upgrading within Gradle 9](https://docs.gradle.org/9.9.4/userguide/upgrading_version_9.html) · [Configure a Gradle project](https://kotlinlang.org/docs/gradle-configure-project.html) · [Compiler options in the Kotlin Gradle plugin](https://kotlinlang.org/docs/gradle-compiler-options.html) · [Compiler plugins](https://kotlinlang.org/docs/compiler-plugins-overview.html) · [All-open](https://kotlinlang.org/docs/all-open-plugin.html) · [Kotlin-spring](https://kotlinlang.org/docs/kotlin-spring-plugin.html) · [KSP 개요](https://kotlinlang.org/docs/ksp-overview.html) · [Getting started with KSP](https://kotlinlang.org/docs/ksp-quickstart.html) · [Multiple-round processing](https://kotlinlang.org/docs/ksp-multi-round.html) · [Incremental processing](https://kotlinlang.org/docs/ksp-incremental.html) · [Migrate from kapt to KSP](https://kotlinlang.org/docs/ksp-kapt-migration.html).
+- 출처 — [Gradle Kotlin DSL Primer 9.9.4](https://docs.gradle.org/9.9.4/userguide/kotlin_dsl.html) · [Upgrading within Gradle 9](https://docs.gradle.org/9.9.4/userguide/upgrading_version_9.html) · [Configure a Gradle project](https://kotlinlang.org/docs/gradle-configure-project.html) · [Compiler options in the Kotlin Gradle plugin](https://kotlinlang.org/docs/gradle-compiler-options.html) · [Compiler plugins](https://kotlinlang.org/docs/compiler-plugins-overview.html) · [All-open](https://kotlinlang.org/docs/all-open-plugin.html) · [Kotlin-spring](https://kotlinlang.org/docs/kotlin-spring-plugin.html) · [Kotlin-jpa](https://kotlinlang.org/docs/kotlin-jpa-plugin.html) · [Build tools API](https://kotlinlang.org/docs/build-tools-api.html) · [KSP 개요](https://kotlinlang.org/docs/ksp-overview.html) · [Getting started with KSP](https://kotlinlang.org/docs/ksp-quickstart.html) · [Multiple-round processing](https://kotlinlang.org/docs/ksp-multi-round.html) · [Incremental processing](https://kotlinlang.org/docs/ksp-incremental.html) · [Migrate from kapt to KSP](https://kotlinlang.org/docs/ksp-kapt-migration.html).
 
 ## 용어 풀이
 
 > **Kotlin DSL** — Gradle 의 빌드 파일을 Kotlin 으로 적는 방식. 파일 이름이 `.gradle.kts` 로 끝난다.
 
-> **접근자(type-safe model accessor)** — 플러그인이 보탠 구성 · 확장 · 작업을 Kotlin 의 이름으로 쓰게 Gradle 이 만들어 주는 코드.
+> **접근자(type-safe model accessor)** — 플러그인이 보탠 구성 · 확장 · 작업을 Kotlin 의 이름으로 쓰게 Gradle 이 만들어 주는 코드. [16번 주제](../16-properties-backing-field-lateinit-const/)의 접근자(프로퍼티의 게터 · 세터)와는 다른 말이다.
 
 > **툴체인(toolchain)** — 컴파일과 테스트에 쓸 JDK 를 빌드 파일에 판 번호로 적어 두는 장치. Gradle 을 돌리는 JDK 와 따로다.
 
@@ -401,7 +402,7 @@ public final class shop.OrderSummaryKt {
 
 ## 더 들어가면
 
-- **no-arg 와 `kotlin-jpa`** — no-arg 는 표시한 클래스에 인자 없는 생성자를 만들고, `kotlin-jpa` 는 JPA 의 애너테이션으로 미리 맞춘 것이라고 문서가 적는다. 이 글은 돌리지 않았다.
+- **no-arg 와 `kotlin-jpa`** — no-arg 는 표시한 클래스에 인자 없는 생성자를 만들고, `kotlin-jpa` 는 no-arg 와 all-open 둘을 JPA 의 애너테이션(`@Entity` · `@Embeddable` · `@MappedSuperclass`)으로 미리 맞춘 것이라고 문서가 적는다. 이 글은 돌리지 않았다.
 - **SAM-with-receiver** — Gradle 이 스크립트에 거는 또 하나의 컴파일러 플러그인이다. Java 로 쓴 `Action<T>` 를 받는 자리에서 `{ … }` 의 `it` 이 리시버가 되게 한다((4)의 소스가 `org.gradle.api.HasImplicitReceiver` 와 함께 등록한다).
 - **버전 카탈로그와 `buildSrc`** — 플러그인과 라이브러리의 판을 한곳에 모으는 길. 이 글은 다루지 않았다.
 
