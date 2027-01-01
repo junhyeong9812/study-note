@@ -682,3 +682,68 @@ JDK 21.0.5 temurin · Linux x86_64 · 단일 파일 `FairnessLab.java`(표준 �
 ### 출처 대조
 
 다른 모델이 2026-12-31 기준으로 원문을 새로 받아 대조했다 — AI Act 원문과 통합본(2026-07-27 기준), 규정 (EU) 2026/1744, 집행위원회 안내 페이지, 인공지능기본법 현행 본문, NIST AI 100-1 · SP 2400-101 초안과 안내 페이지 · SP 1270 · NISTIR 8312, 논문 여섯의 본문과 하나의 초록, 29 CFR 1607.4. 정리 글의 사실 문장(어림으로 120개쯤)과 질문 · 정답 · 단계 학습을 보았다. 날짜 · 조문 번호 · 과징금 · 논문의 수치는 원문과 같았고, 실험 셋은 같은 소스를 JDK 21.0.5로 다시 돌려 출력이 글과 같았다. 고치거나 단서를 더한 내용은 열다섯이다. (1) 점수가 보정돼 있으면 예측 동등에 가깝게 된다는 말은 일반으로 성립하지 않아(보정된 점수에 같은 임계값을 써도 PPV가 0.9와 0.5로 갈리는 예가 있다) 다른 조건이라고 고치고 정답 6도 맞춤. (2) PPV가 같으면 FPR과 FNR이 함께 같을 수 없다는 말에 PPV가 0과 1 사이라는 조건을 더함(질문 7 · 정답 7 포함). (3) 제6조 3항의 예외는 셋이 아니라 넷이고 유의미한 위험이 없을 것이 바탕임을 더함. (4) 제6조 1항에 제품 자체인 경우를 더함. (5) 제공자의 뜻에 자기가 쓰려고 쓰기 시작하는 경우를 더함(단계 학습의 바꾼 질문 2가 여기에 기댄다). (6) 네 층이 겹칠 수 있다는 것(제50조 6항)을 더함. (7) 챗봇 고지에 분명한 경우의 예외를 더함. (8) 적용 범위를 쓰이는 곳만으로 정한다던 말에 EU 안의 배포자(제2조 1항 b호)를 더함. (9) NIST의 위험의 뜻이 EU 법보다 넓다는 것을 적음. (10) 고영향 인공지능의 정의에서 빠진 "위험을 초래할 우려"를 넣음. (11) 근거 없던 배포자의 한국어 번역 이야기를 지우고 한국 법의 "이용자"와의 차이로 바꿈. (12) 의무가 거의 없는 예에서 근거 없는 "추천"을 뺌. (13) 실험 B의 옛 결정에 흔들림이 든 것과, 참 자격과의 일치도 편향을 배운 모델이 조금 높다는 것(0.854 대 0.842)을 밝힘. (14) 감독은 실제로 뒤집을 때에만 감독이라던 단정을 낮추고 정답 10에 비율만으로는 판단하지 못한다는 것을 더함. (15) 평가 편향에서 전체 평균만 보는 것은 원인이 아니라 더 심하게 하는 것으로 고침. 답을 그대로 말하던 힌트 둘(질문 4 · 7)도 고쳤다. 위의 "확인하지 못한 것" 가운데 둘은 풀렸다 — 통합본으로 보니 제26 · 86조는 바뀌지 않았고 제50조는 7항만 바뀌었으며, SP 1270의 세 범주는 2.1.2절에 있다. 남은 약한 곳: 인공지능기본법의 시행령과 고시를 보지 않아 과태료의 실제 부과나 고영향의 판단 기준은 알 수 없다. 실험 셋은 모두 손으로 만든 모형이다.
+
+## 35-reasoning-models-and-thinking-budget — 추론 모델과 생각 예산 (2026-12-31)
+
+### 범위
+
+- 답 앞에 생각 토큰을 쓰는 모델을 부르는 쪽에서 달라지는 것 넷: 생각 토큰이 출력 상한 · 문맥 창 · 요금에 세지는 법, 얼마나 생각할지를 정하는 손잡이(고정 예산 · 노력 수준 · 적응형 · 끄기)와 함께 바뀌는 요청 칸, 첫 토큰과 첫 답 글자가 갈리는 시간과 타임아웃, 생각 블록의 스트림 · 돌려보내기 · 이어 쓰기.
+- 읽는 자리는 07 뒤다. 폴더 번호는 35라 커리큘럼에 새 소절 "22.16 추론 모델과 생각 예산"을 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 등급 칸은 같은 묶음의 새 주제들과 같이 "권장"으로 두었다(분석의 등급은 B).
+- 파일: `1-question.md`(10문항 — 자료를 쓰는 질문 여덟은 자료를 질문의 몸 안에 넣음) · `2-summary.md`(414줄) · `3-answer.md` · `4-study.md`(절 11개 + 통합, 새 질문 없음) · `metadata.md`.
+- 작업이 한 번 끊겼다. 조사 · 실험 · 정리 글까지 된 상태에서 이어 받아, 정리 글의 사실 문장을 받아 둔 원문과 다시 맞춰 본 뒤(고친 것 하나 — 아래 "확인하지 못한 것"의 첫 줄) 질문 · 정답 · 단계 학습 · 목록 · 이 기록을 썼다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 생각 토큰 · 추론 토큰 · 추론 모델 · 생각 예산 · thinking · reasoning · `budget_tokens` · `<think>` · chain of thought를 찾았다. 걸린 것은 `ai-engineering/11`의 한 줄("도구 호출 · extended thinking 블록은 부분 복구가 안 된다")뿐이고, 나머지는 다른 뜻의 낱말(베이즈적 사고 · 연구소 이름 · 논문 제목)이었다. 깊게 다뤄진 글이 없어 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: 토큰을 하나씩 뽑는 고리와 샘플링 파라미터(`ai-engineering/07`) · TTFT와 TPOT(`ai-engineering/10`) · 중단 사유 · 타임아웃 층위 · 끊긴 스트림의 다시 하기(`ai-engineering/11`) · 접두 일치 캐시(`ai-engineering/12`) · 모델 라우팅(`ai-engineering/13`) · 도구 고리(`ai-engineering/20`) · 토큰 종류별 집계(`ai-engineering/23`) · 채팅 템플릿(`ai-engineering/28`) · 평가의 표본과 함정(`ai-engineering/19`) · 재시도(`reliability/06`) · 타임아웃의 층(`reliability/07`).
+- 쓰지 않은 것: 생각을 잘 끌어내는 프롬프트 쓰는 법(`ai-engineering/42`의 몫), 추론 모델의 학습 방법, 생각 글을 감시에 쓰는 연구, 제공자별 요금표와 모델별 노력 수준의 전체 목록, 사이사이 생각(interleaved thinking)의 세부.
+
+### 연 출처
+
+모두 2026-12-31에 원문을 받아 읽었다.
+
+- Anthropic 문서(마크다운 원문) — "Thinking" · "Adaptive thinking" · "Thinking pricing" · "Thinking configuration" · "Thinking blocks" · "Thinking with tool use" · "Thinking context and caching" · "Thinking troubleshooting" · FAQ · "Extended thinking"과 그 참조 · 이전 안내 · 문제 해결 · "Effort" · "Streaming" · "Resumable Messages". 모델별 표, 예산 1,024와 폐기 예정, 노력 수준, 0–6 · 90–163토큰의 시험, 셈 예(2,000 · 3,000 · 500토큰), 64 · 505 · 583의 예, 돌려보내기의 표, 빈 이벤트와 LiteLLM, 21,333과 32,000. <https://platform.claude.com/docs/en/build-with-claude/thinking>
+- OpenAI "Reasoning models" — 생각 토큰의 정의, `reasoning.effort`, `max_output_tokens`와 `incomplete`, 25,000토큰 권고, 머리말 권고, `reasoning.context`, 추론 항목이 빠지는 까닭(`prefix_mismatch` · `input_transformations`), 요약과 `encrypted_content`. <https://developers.openai.com/api/docs/guides/reasoning>
+- Google "Gemini thinking" — `thinking_level`, `max_output_tokens`가 생각 토큰을 포함한다는 것과 상한에 닿았을 때, 서명, `total_thought_tokens`. <https://ai.google.dev/gemini-api/docs/thinking>
+- vLLM `docs/features/reasoning_outputs.md`(`main` `3a5cc38a`) — `reasoning` 칸과 이름 바뀜의 경고, 모델별 기본, `thinking_token_budget`. <https://docs.vllm.ai/en/latest/features/reasoning_outputs/>
+- llama.cpp `tools/server/README.md`(master `6ea86e84`) — `--reasoning-format` · `--reasoning-budget` · `--reasoning-budget-message` · `reasoning_content`. <https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md>
+- Ollama "Thinking" — `think` · `message.thinking` · 끌 수 없는 모델. <https://docs.ollama.com/capabilities/thinking>
+- OpenTelemetry GenAI 규약(`semantic-conventions-genai` `main` `753c589d`) — 지표 `gen_ai.client.inference.usage.reasoning.output_tokens`(Development, 출력 토큰의 부분). <https://github.com/open-telemetry/semantic-conventions-genai>
+- arXiv 초록 셋(본문은 열지 않았다) — 2201.11903(Wei 외) · 2501.12948(DeepSeek-R1) · 2505.05410(Chen 외).
+
+### 돌린 실험과 돌리지 못한 것
+
+llama.cpp b13876(`6ea86e841`) 배포 바이너리 · CPU(`-ngl 0 --threads 8`) · Qwen3 0.6B `Q4_K_M`(공개 저장소 `unsloth/Qwen3-0.6B-GGUF` 커밋 `50968a44`) · Python 3.12.3 표준 라이브러리 · Linux x86_64 · 2026-12-31. 스크립트는 `think_lab.py` 하나다.
+
+- A. 출력 상한 64 – 2,048에서 중단 사유 · 생각 토큰 · 답 토큰(`temperature 0`, 세 번 돌려 출력 파일 셋이 글자까지 같음).
+- B. 손잡이 다섯(기본 · 예산 128 · 예산 128 + 알림 문구 · 예산 0 · 템플릿으로 끔)의 토큰 수와 스트림의 시각(토큰 수는 세 번 같고 시간은 세 번의 범위).
+- C. `reasoning_format: "none"`의 원문과 기본 설정의 두 칸, 생각을 끈 프롬프트의 끝.
+- D. 생각을 넣은 기록과 뺀 기록의 프롬프트 토큰 수(`/apply-template` · `/tokenize` — 생성 없음).
+- E. 두 걸음 셈 문제 20개(시드 35)를 설정 셋으로(한 번 돌림).
+- F. 응답을 가르는 Java 코드(JDK 21.0.5 temurin).
+- 이어 받은 쪽은 실험을 다시 돌리지 않았다. 남아 있는 출력 파일 여섯(A는 셋)을 정리 글의 출력 블록과 글자로 맞춰 보았다.
+- 돌리지 못한 것: Anthropic · OpenAI · Gemini API의 호출(생각 블록의 스트림 · 서명 · 400 오류 · 캐시 무효 · Resumable Messages), vLLM · Ollama의 실행. 문서를 인용했고 글의 실험 목록에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/07-decoding-and-nondeterminism/2-summary.md` — "관련 주제·근거"의 후속 목록에 `[35-reasoning-models-and-thinking-budget](../35-reasoning-models-and-thinking-budget/2-summary.md) — 답 앞에 나오는 생각 토큰: 출력 상한 · 지연 · 비용`. 장애 4(샘플링 파라미터를 받지 않는 모델)도 이 주제의 3절과 닿는다.
+- `cs/ai-engineering/10-inference-latency-metrics/2-summary.md` — TTFT의 정의 대목이나 "관련 주제·근거"에 `[35편] — 첫 토큰과 첫 답 글자가 갈리는 경우`.
+- `cs/ai-engineering/11-llm-api-client-contract/2-summary.md` — 3절(중단 사유)과 6절의 "도구 호출 · extended thinking 블록은 부분 복구가 안 된다" 줄 끝에 `[35편] 5 · 6절`, "관련 주제·근거"의 후속 목록에도 한 줄.
+- `cs/ai-engineering/12-prompt-and-semantic-caching/2-summary.md` — "관련 주제·근거"에 `[35편] — 생각 · 노력 설정을 바꾸면 캐시가 빗나간다`.
+- `cs/ai-engineering/20-agent-loop-and-tool-safety/2-summary.md` — "관련 주제·근거"에 `[35편] — 도구 결과를 돌려줄 때 생각 블록을 그대로 보낸다`.
+- `cs/ai-engineering/23-llm-observability-and-cost/2-summary.md` — 토큰 종류별 집계 대목이나 "관련 주제·근거"에 `[35편] — 생각 토큰의 사용량 칸`.
+- `cs/ai-engineering/28-local-model-serving-operations/2-summary.md` — 7절(채팅 템플릿)의 "관련" 자리에 `[35편] — 생각을 가르는 파서와 템플릿으로 끄기`.
+
+### 확인하지 못한 것
+
+- 정리 글의 초안은 고정 예산을 "모자라게도 넘게도 쓴다"고 적었다. 받아 둔 "Extended thinking" 원문은 "a target and not a cap"과 "한참 못 미쳐 멈출 수 있다 · `max_tokens`만이 딱딱한 한도"까지만 적고 넘게 쓴다는 문장은 없어, 원문이 적은 데까지로 고쳤다.
+- 호스팅 API 셋은 부르지 않았다. 400이 나는 조건 · 빈 이벤트 · 캐시 무효 · 모델별 표는 문서의 문장이다. 문서에 나오는 모델 이름과 API 판(`2026-10-21`)은 받은 날의 것이고 바뀔 수 있다.
+- 질문 8의 두 증상(일부가 빠지면 400 · 전부 빠지면 오류 없이 잃음)을 `redacted_thinking`에 맞춰 나눈 것은 문서의 표 두 줄을 이은 풀이다. 문서는 "`thinking`만 남기고 `redacted_thinking`을 빼면 400이 날 수 있다"까지만 적는다.
+- OpenAI 문서의 `prefix_mismatch`는 특정 모델 판 이후의 동작이라고 적혀 있다. 글은 "API가 뺀다고 적는다"로만 옮겼다.
+- Gemini의 사용량 칸에서 생각 토큰이 출력 합계에 들어 있는지는 문서의 요금 문장으로만 옮겼고 응답으로 확인하지 않았다.
+- 논문 셋은 초록만 열었다. Chen 외의 "1% 이상 · 자주 20% 아래"는 초록의 문장이다.
+- 실험은 0.6B 모델 하나의 관찰이다. E는 한 번만 돌렸고 20문항이라 13 대 12의 차이는 뜻이 없다고 글에 적었다. B의 시간은 이 PC의 CPU 값이다.
+- 질문 10의 로그 숫자(262 · 71 · 300 · 248 · 31자)와 질문 5의 요청은 설명을 위해 만든 예시다.
+- OpenTelemetry의 지표는 Development 단계라 이름이 바뀔 수 있다.
