@@ -896,3 +896,73 @@ Python 3.12.3 · JDK 21.0.5 temurin · Linux x86_64 · 실험 날짜는 2026-12-
 ### 출처 대조
 
 출처 스무 곳을 새로 받아 사실 문장 약 125개(어림으로 센 수 — 바깥 출처에 기댄 것 80여 개와 실험의 출력 · 풀이 40여 개)를 대조하고, 실험 여섯을 모두 다시 돌렸다. 외부 수치와 인용은 모두 원문과 맞았다. 고친 것은 열둘이다. 가장 큰 것은 실험 E로, 시작 토큰이 두 번 들어간 프롬프트로 잰 점수였다. 바로잡아 다시 재자 영어 정상 글 하나가 0.5를 넘었고 거절한 답은 0.5 아래로 내려가, 정리 글의 표와 풀이 · 질문 3 · 정답 3 · 단계 학습을 모두 새 수로 바꿨다. 나머지는 출처나 실험보다 더 말한 문장이다: 층을 쌓으면 오탐이 반드시 더해진다(같은 글에만 울리면 그대로다), 지원하지 않는 언어에서 점수가 늘 달라진다, 검사 값이 수십 배 다르다, 관리형 API의 범주가 고정이다, 막힌 사용자는 대개 떠난다, 유해 요청은 드물다. 빠진 조건 넷을 더했다: Azure "Annotate only"의 승인, 겹침으로 잡아도 앞 덩어리의 앞부분은 이미 나간다는 것, 거절된 차례를 뺄 때 사용자 글도 빼는 것, 금지어 실험에서 놓친 여섯째 글. 남은 약한 곳은 실험 E가 글 24개와 1B 모델 하나의 관찰이라는 것, 호스팅 API의 동작을 문서로만 확인했다는 것이다.
+
+## 38-online-evaluation-and-feedback-loops — 온라인 평가와 피드백 루프 (2026-12-31)
+
+### 범위
+
+- 배포한 뒤 실제 요청으로 품질을 재는 길을 넷으로 썼다: 사용자 피드백(명시 · 암묵 신호, 누른 사람만 세는 치우침, 응답과 잇는 식별자), LLM 기능의 A/B(일반 A/B에 더해지는 것 — 판의 정의 · 배정 단위 · 드문 신호와 흔한 신호 · 비용과 지연의 가드레일 지표), 그림자 비교(비결정적 출력의 바닥 · 판정자의 오차 · 사용자의 반응이 없음), 드리프트(입력 · 모델 · 맞는 답의 셋, 두 표본 검정과 PSI, 바닥과 크기). 1절에 다섯 길이 무엇을 못 보는지의 표를, 6절에 피드백을 평가셋으로 되돌리는 고리와 그 고리가 만드는 왜곡을 더했다.
+- 읽는 자리는 23 뒤다. 폴더 번호는 38이라 커리큘럼에 새 소절 "22.19 온라인 평가와 피드백 루프"를 더해 그 아래에 줄을 두고 요지 칸에 읽는 자리를 적었다. 선행 칸은 작업 목록대로 19 · 23 · `data-analysis/14`다. 등급 칸은 같은 묶음의 새 주제들과 같이 "권장"으로 두었다(분석의 등급은 B).
+- 파일: `1-question.md`(10문항 — 아홉 문항은 자료를 질문의 몸 안에 넣음) · `2-summary.md`(421줄) · `3-answer.md` · `4-study.md`(절 11개 + 통합, 새 질문 없음) · `metadata.md`.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/`에서 드리프트 · drift · 그림자 · shadow · 섀도 · 피드백 루프 · PSI · 엿보기 · SRM · 인터리빙 · 밴딧을 찾았다. "드리프트"는 `data-analysis/18`의 스키마 드리프트와 `distributed/`의 시계 드리프트뿐이었다(다른 뜻). 입력 분포 · 모델 동작의 드리프트와 사용자 피드백을 다룬 글은 없어 주제 전체를 썼다.
+- 다시 정의하지 않고 가리킨 것: 무작위 배정 · 해시 배정 · 배정 단위 · 표본 크기 식(`data-analysis/14`) · SRM과 엿보기 · 간섭(`data-analysis/15`) · 가드레일 지표와 굿하트(`data-analysis/16`) · 검정력(`data-analysis/10`) · 다중 비교(`data-analysis/11`) · 신뢰구간(`data-analysis/08`) · 카이제곱 검정(`data-analysis/20`) · 표준오차 · 짝지은 차이 · 판정자의 편향 · 평가셋 과적합(`ai-engineering/19`) · 스팬과 판의 태그 · 원문 기록(`ai-engineering/23`) · 기록 읽기와 회귀 묶음(`ai-engineering/30`) · 색인의 신선도(`ai-engineering/18`) · 비결정적 출력(`ai-engineering/07`) · 섀도 트래픽의 장치와 부수 효과(`testing/19`) · 멱등 키(`reliability/13`).
+- 짧게만 쓴 것: 섀도 트래픽의 복제 장치와 카나리는 `testing/19`가 실험으로 다뤘으므로 LLM 기능에서 더 따질 것 넷만 썼다. A/B의 설계는 선수 주제를 가리키고 더해지는 것 여섯만 썼다.
+- 쓰지 않은 것: 인터리빙 · 밴딧, 순차 검정, 분산 줄이기(CUPED), 임베딩 드리프트의 실험, 도메인 분류기의 구현, 변화점 탐지, 피드백으로 하는 미세 조정과 강화 학습, 사람 평가 조직의 운영, 특정 관측 도구의 설정법.
+- `data-analysis/18`의 "스키마 드리프트"와 낱말이 겹친다. 정리 글의 용어 풀이에 다른 뜻임을 한 줄 적었다.
+
+### 연 출처
+
+모두 원문을 받아 읽었다(확인일 2026-12-31로 적음).
+
+- Anthropic "Demystifying evals for AI agents" — 방법의 장단점 표(자동 평가 · 운영 감시 · A/B · 사용자 피드백 · 기록 읽기 · 사람 평가), 방법마다 쓰는 때, 어느 한 층도 다 잡지 못한다는 문단. HTML을 받아 글만 뽑아 읽었다. <https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents>
+- Anthropic "Model IDs and versioning"(마크다운 원문) — ID마다 고정 · 앞 세대의 별칭 · 가중치와 서빙 인프라. <https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions>
+- OpenTelemetry GenAI 규약 — 옛 저장소(`semantic-conventions`)의 `docs/gen-ai/gen-ai-events.md`는 "옮겨 갔다"는 안내뿐이었다. 새 저장소 `semantic-conventions-genai`(main `753c589d`)의 `docs/gen-ai/evaluation.md`와 `docs/gen-ai/registry/events/gen_ai.evaluation.result.md`에서 이벤트 이름 · 속성 · 요구 수준 · Development 상태를 읽었다. <https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai>
+- Langfuse "User Feedback"(명시 · 암묵의 장단점 표 · 암묵 신호의 예 · 트레이스에 붙는 점수 · 서버 쪽 피드백) · "Scores via API/SDK"(점수의 `id`를 멱등 키로). 마크다운 원문. <https://langfuse.com/docs/observability/features/user-feedback>
+- OpenAI "Evaluation best practices"(마크다운 원문) — 머리의 권장과 안티패턴 목록에서 세 줄. <https://developers.openai.com/api/docs/guides/evaluation-best-practices>
+- Amazon SageMaker "Shadow tests" — 요청의 사본 · 운영 쪽 응답만 돌려줌 · 그림자 응답을 버리거나 기록 · 쓰임의 예. <https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html>
+- Evidently "Data drift"(기본 검정의 규칙 · 글의 도메인 분류기 · 서술값) · "Customize Data Drift"(방법 표에서 PSI · KS의 기본 임계값). HTML을 받아 글만 뽑아 읽었다. <https://docs.evidentlyai.com/metrics/explainer_drift>
+- arXiv 2205.06537(Ziegler 외) — PDF 본문: 초록, 4절의 상관 0.24, 5절의 시간대별 수락률, 6절의 한계, 8절.
+- arXiv 2307.09009 v3(Chen · Zaharia · Zou) — 초록과 2절의 설정(3월 · 6월 스냅샷 · temperature 0.1), 5절의 권고. 과제별 결과 표는 읽지 않았다.
+- arXiv 1810.11953 v4(Rabanser 외) — 초록, 2절의 두 가정, 3.2절의 KS · 본페로니 · 카이제곱, 3.4절. 실험 결과는 초록과 5절의 요약 문장까지만.
+- Sculley 외(NeurIPS 2015) — 4절 Feedback Loops.
+- arXiv 2607.12407(Karasan · Hekimoğlu) — 식 2의 PSI, PSI의 카이제곱 근사를 Yurdakul · Naranjo(2020)의 결과로 적은 문장, 3.2절의 조건(칸마다 기대 건수 5 · 작은 표본 400 · 빈 칸).
+
+### 돌린 실험과 돌리지 못한 것
+
+Python 3.12.3 · JDK 21.0.5 temurin · Linux x86_64 · 실험 날짜는 2026-12-31로 적음. 다섯 모두 넣은 값으로 돌린 모의실험이고 모델 호출은 없다.
+
+- A. `a_feedback.py` — 응답 200,000건, 도움 여부와 누를 확률을 넣어 좋아요 비율 · 누른 비율 · 다시 생성 비율을 네 상황으로(시드 111). 표 수와 윌슨 구간의 너비.
+- B. `b_power.py` — 실제 도움 80% · 83%에서 신호 셋의 비율과 그룹당 필요한 응답 수(정규 근사식), 세 크기에서 2,000번 되풀이한 검정력, 차이가 없을 때의 거짓 양성률, 단추를 옮긴 경우의 셈.
+- C. `c_shadow.py` — 요청 2,000건에 통과 확률(베타 4 · 1)을 정해 같은 판 두 번 · 옛 판과 새 판을 돌려 달라진 요청 · 짝지은 표준오차와 따로 잰 표준오차, 500번 되풀이, 판정자의 TPR · TNR 네 쌍. 글의 낱말을 고치면서 출력의 열 이름 둘을 바꿔 다시 돌렸다(수는 같다).
+- D. `d_drift.py` — 로그 정규 분포의 입력 길이로 PSI의 바닥(1,000번), 크기와 유의성(KS의 p값은 점근식), 빈 칸을 채우는 값에 따른 PSI, 입력 PSI와 표본 판정 통과율의 네 상황.
+- E. `DriftCheck.java` — 칸별 건수의 PSI · 바닥 · 새 칸 알림. 출력 네 줄 전부를 실었다.
+- 돌리지 못한 것: 실제 모델 호출과 실제 사용자 피드백, Langfuse · Evidently · SageMaker · OpenTelemetry SDK, 임베딩 드리프트와 도메인 분류기. 문서와 논문을 인용했고 글의 실험 목록에 그렇게 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래 자리에 이 주제로 가는 링크 한 줄을 넣으면 좋다.
+
+- `cs/ai-engineering/23-llm-observability-and-cost/2-summary.md` — 5절(품질 신호)의 끝이나 "관련 주제·근거"의 후속 목록에 `[38-online-evaluation-and-feedback-loops](../38-online-evaluation-and-feedback-loops/2-summary.md) — 사용자 피드백 · A/B · 그림자 비교 · 드리프트`.
+- `cs/ai-engineering/19-llm-evaluation/2-summary.md` — 적용 2절의 "운영 트래픽에서 나중에 확인하는 방법" 줄 끝이나 "관련 주제·근거"에 `[38편] — 배포한 뒤의 평가와 운영 사례를 평가셋으로 되돌리기`.
+- `cs/ai-engineering/30-agent-evaluation/2-summary.md` — 7절의 "자동 평가는 여러 층 가운데 하나다" 줄 끝에 `[38편] 1절 — 운영 쪽 층이 각각 못 보는 것`.
+- `cs/data-analysis/14-ab-testing-design/2-summary.md` — "관련 주제·근거"에 `[ai-engineering/38](../../ai-engineering/38-online-evaluation-and-feedback-loops/2-summary.md) 3절 — LLM 기능의 A/B에 더해지는 것`.
+- `cs/testing/19-testing-in-production/2-summary.md` — 4절(섀도 비교)이나 "관련 주제·근거"에 `[ai-engineering/38] 4절 — 출력이 비결정적일 때의 그림자 비교`.
+- `cs/ai-engineering/18-index-freshness-and-reembedding/2-summary.md` — "관련 주제·근거"에 `[38편] 5절 — 맞는 답이 바뀌는 드리프트`.
+- `cs/ai-engineering/13-model-routing-and-fallback/2-summary.md` — "관련 주제·근거"에 `[38편] 5절 — 모델을 별칭으로 부를 때의 드리프트`.
+
+### 확인하지 못한 것
+
+- 실험은 모두 넣은 값의 모의실험이다. 누를 확률(1% · 5%) · 다시 생성 비율(5% · 40%) · 통과 확률의 분포 · 판정자의 정확도는 설명을 위해 정한 값이고 어느 제품의 실측이 아니다. 글에 "넣은 값"으로 적었다. 실제 제품에서 명시 피드백을 누르는 비율이 얼마인지는 근거를 찾지 않았고 글에 적지 않았다.
+- PSI의 관례 임계값(0.1 · 0.25로 흔히 알려진 것)은 1차 출처를 열지 못했다. Yurdakul의 학위 논문은 받을 수 없었고(403), 글에는 Evidently 문서의 기본값 0.1만 적었다. PSI의 카이제곱 근사는 Karasan · Hekimoğlu가 Yurdakul · Naranjo(2020)의 결과로 옮겨 적은 문장에 기댔고 원 논문은 열지 못했다. 평균 `(칸 수 − 1)(1/n + 1/m)`은 실험 D [1]에서 네 크기로 맞는 것을 보았다.
+- Karasan · Hekimoğlu의 표 2는 n = m = 500 · 10칸에서 PSI의 이론 평균을 0.0180으로 적는데, 같은 논문의 근사식대로 셈하면 0.036이다(실험 D의 식으로는 n = m = 1,000일 때 0.018). 어느 쪽이 맞는지 가리지 못해 표의 수는 글에 쓰지 않고 근사식과 3.2절의 조건만 썼다.
+- Ziegler 외의 수(2,631건 · 0.24 · 21.2% · 23% · 23.5%)는 2022년의 코드 자동 완성 제품 하나의 값이다. 챗봇의 암묵 신호에 그대로 옮길 수 없다고 글에 적지는 않았고, "제품마다 뜻을 확인해야 한다"는 문장으로 두었다.
+- Chen 외의 84% → 51%는 초록의 수다. 이 결과의 풀이를 두고 나온 뒤의 논의는 찾지 않았다.
+- Anthropic 문서의 ID 고정 약속은 그 제공자의 것이다. 다른 제공자의 별칭 · 스냅샷 정책은 열지 않았다.
+- OpenTelemetry의 평가 이벤트는 Development 상태다. 이름과 속성은 확인일의 main 것이고 언어별 SDK가 이것을 내는지는 확인하지 않았다.
+- 1절 표의 그림자 비교 줄, 3절의 "판을 하나만 바꾼다" · "요청마다 배정하면 한 대화에 두 판이 섞인다", 4절의 "값이 두 배" · "도구는 실행하지 않는다"는 출처의 문장이 아니라 선수 주제와 이 글의 실험에서 끌어낸 것이다.
+- 판정자의 오차가 차이를 줄이는 식은 이 글에서 셈해 실험 C [3]으로 확인한 것이다. 출처를 달지 않았다. 두 판에서 판정자의 정확도가 같다고 둔 식이다.
+- 실험 B는 응답을 독립으로 두었다. 사용자 단위의 묶임은 넣지 않았고 글에 그 한계를 적었다. 실험 C의 새 판은 통과 확률이 1에서 잘려 평균 오름폭이 4.45%p다.
+- 질문 9의 표는 실험 D [4]의 출력을 주 이름으로 바꿔 옮긴 것이다. 질문 6의 네 칸 가운데 "둘 다 통과" · "둘 다 실패"는 실험 C의 출력(통과율과 두 칸의 수)에서 셈한 값이다. 질문 5의 실험 계획은 설명을 위해 만든 예시다.
