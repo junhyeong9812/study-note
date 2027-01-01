@@ -200,6 +200,7 @@ GitHub 저장소의 원문은 `raw.githubusercontent.com` 에서 받았다. 받�
 | `trinodb/trino`(master) `docs/src/main/sphinx/overview/concepts.md` | 코디네이터 · 워커 · 커넥터 · 스플릿의 정의 |
 | AWS 문서 "Best practices design patterns: optimizing Amazon S3 performance"(HTML) | 작은 객체의 지연 대략 100–200밀리초 |
 | Raasveldt · Mühleisen, "DuckDB: an Embeddable Analytical Database", SIGMOD 2019 demo(PDF) | 초록과 1절 — 프로세스 안에서 도는 분석용 시스템의 빈자리 |
+| `duckdb/duckdb-web`(main) `_posts/2025-03-07-parquet-bloom-filters-in-duckdb.md` | 블룸 필터는 딕셔너리 인코딩을 고른 열 조각에 쓴다 |
 | PyPI JSON(duckdb) | 2.0.1의 올라온 날(2026-11-20) |
 
 받아 두었지만 글에 쓰지 않은 것: Raasveldt · Mühleisen CIDR 2020 논문 · "Presto: SQL on Everything" 논문 · Trino의 Hive 커넥터와 동적 필터 문서 · DuckDB의 `environment.md` · `limits.md` · `multiple_files/overview.md`.
@@ -239,5 +240,9 @@ GitHub 저장소의 원문은 `raw.githubusercontent.com` 에서 받았다. 받�
 - 43,200개 배치에서 `Data Read` 가 합계 크기와 비슷한 까닭("파일이 작아 메타데이터를 읽으면 거의 다 읽는다")은 해석이다. 글에도 해석으로 적었다.
 - 파티션 열을 함수로 감싼 조건(`strftime(day, …)`)이 걸러지는 것은 DuckDB 2.0.1에서 본 것이다. 다른 엔진은 확인하지 않았다.
 - 페이지 인덱스가 실제로 페이지를 건너뛰는지는 실험으로 보지 못했다(`EXPLAIN ANALYZE` 가 행 그룹 수까지만 보여 준다). 문서의 문장으로 적었다.
-- `4-study.md` 의 바꾼 질문 가운데 Q2(`status` 순 파일)와 Q5(`client_id` 의 블룸 필터)의 답은 돌려 보지 않고 실험의 분포에서 이끈 것이다.
+- `4-study.md` 의 바꾼 질문 Q5의 답에서 블룸 필터 쪽은 `client_id` 에 필터가 있다고 가정한 것이다. DuckDB 2.0.1은 이 열에 필터를 쓰지 않았다.
 - Trino는 개념 문서의 정의만 옮겼다. 분산 엔진과 한 대 엔진의 성능을 견주지 않았다.
+
+### 출처 대조
+
+정리 글의 사실 문장 약 150개를 Parquet 형식 저장소 · DuckDB 2.0 문서 · Iceberg 문서와 명세 · Delta Lake · Trino · AWS 문서 · SIGMOD 2019 논문 · PyPI의 원문과 견주었다(논문은 받아 둔 사본으로, 나머지는 새로 받은 원문이나 그것과 같음을 확인한 사본으로 보았다). 실험 1 ~ 4는 새로 받은 DuckDB 2.0.1 휠로 다시 돌렸다. 파일 수와 행 그룹 수는 모두 같았고, 43,200개 배치의 시간은 글의 범위보다 몇 % 길게 나온 것이 있다(전체 집계 3.5 ~ 3.7초, 파티션 조건 2.6 ~ 2.7초). 고친 것: DuckDB가 블룸 필터를 딕셔너리 인코딩한 열 조각에만 쓴다는 단서가 빠져 있던 것(`client_id` 에는 필터가 없었다) · 통계가 상관있을 때"만" 거른다는 단정(섞인 파일도 범위 가장자리의 조건은 5 / 25로 걸렀다) · 형식이 섞인 파티션 이름이 늘 조용히 지나간다는 서술(날짜 타입으로 견주면 변환 오류가 났다) · Iceberg 문서의 형식 예를 거꾸로 옮긴 것 · 전체 집계 시간의 배수(350 ~ 415배) · 걸러내기가 정해진 순서로 일어난다는 말 · DuckDB를 저장하지 않는 엔진의 예로 든 것 · 바꾼 질문 Q2의 조건(`ts` 순 파일을 `status` 로 정렬하면 `ts` 질의가 11 / 25로 걸러져 답과 어긋났다)과 Q8의 크기 근거. 남은 약한 곳: 원격 저장소와 Trino · Iceberg · Delta 쪽은 문서의 인용이고, 43,200개 배치에서 나열 밖의 시간이 어디에 드는지는 가르지 않았다.

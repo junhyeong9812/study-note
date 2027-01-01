@@ -17,7 +17,7 @@
   → 한 달 로그 300만 행 가운데 1,026행. 나머지 299만 행을 읽지 않으려면 무엇이 있어야 하나?
 ```
 
-- *질의 엔진(query engine)*: 데이터를 자기가 저장하지 않고, 남이 저장한 파일이나 테이블을 읽어 SQL을 계산하는 프로그램. Trino, DuckDB가 예다.
+- *질의 엔진(query engine)*: 데이터를 자기가 저장하지 않고, 남이 저장한 파일이나 테이블을 읽어 SQL을 계산하는 프로그램. Trino가 예다. DuckDB는 자체 저장 형식도 있지만, 이 글에서는 파일을 바로 읽는 질의 엔진으로 쓴다.
 - *프루닝(pruning)*: 조건에 맞는 행이 있을 수 없는 조각(파티션·파일·행 그룹·페이지)을 열지 않고 건너뛰는 일. [database/33](../../database/33-partitioning-and-sharding/2-summary.md)의 "파티션 가지치기"와 같은 말이다. 이 글의 제목은 이것을 "걸러내기"라고 적었다.
   - 흔한 오해: 프루닝은 맞는 행을 찾아 주지 않는다. 볼 필요가 없는 조각을 빼 줄 뿐이고, 남은 조각은 끝까지 읽어야 한다.
 
@@ -46,14 +46,14 @@
   ① 이름 나열(LIST)            ──────────▶   logs/day=2026-11-17/data_0.parquet ...
   ② 파일 끝의 메타데이터 읽기    ──Range──▶   [ 열 조각들 ............ | 파일 메타데이터 | 길이 4바이트 | "PAR1" ]
   ③ 필요한 열 조각만 읽기        ──Range──▶   [ ...... bytes 열의 조각 ...... ]
-  ④ 읽은 값을 풀어 계산한다(벡터화)           저장소는 바이트만 준다. 조건을 대신 계산해 주지 않는다
+  ④ 읽은 값을 풀어 계산한다(벡터화)           범위 요청의 응답은 바이트뿐이다. 조건은 엔진이 계산한다
 ```
 
 - Parquet 파일은 데이터 뒤에 파일 메타데이터를 쓴다. 한 번에 이어서 쓸 수 있게 하려는 것이다. 읽는 쪽은 먼저 파일 메타데이터를 읽어 관심 있는 열 조각(column chunk)의 자리를 찾고, 그 조각들을 읽는다(parquet-format README "File format").
 - 원격 파일이면 이 "자리부터 몇 바이트"가 HTTP 범위 요청(Range)이다. DuckDB 문서는 Parquet 메타데이터와 범위 요청을 합쳐 질의에 실제로 필요한 부분만 내려받는다고 적고, 이것을 *부분 읽기(partial reading)* 라 부른다(httpfs "Partial Reading"). 범위 요청 자체는 [network/41](../../network/41-range-requests-and-resume/2-summary.md)에 있다.
 - 파일 이름의 나열도 요청이다. DuckDB는 S3의 글로브를 ListObjectsV2 호출로 구현한다(httpfs "S3 API").
 - 요청 하나하나에 왕복 시간이 든다. AWS 문서는 작은 객체의 지연(큰 객체는 첫 바이트까지의 지연)을 대략 100–200밀리초로 적는다(S3 "Best practices design patterns: optimizing Amazon S3 performance"). 그래서 파일 위의 질의는 **받는 바이트와 보내는 요청의 수**를 줄이는 일이 된다.
-- 엔진의 모양은 둘로 나뉜다. 여러 대가 나눠 읽는 분산 엔진과 한 프로세스 안에서 도는 엔진이다(6절). 걸러내기의 단계는 둘이 같다.
+- 엔진의 모양은 둘로 나뉜다. 여러 대가 나눠 읽는 분산 엔진과 한 프로세스 안에서 도는 엔진이다(6절). 이 글의 걸러내기는 어느 한쪽에만 있는 방법이 아니다.
 
 ### 2. 걸러내기의 단계 — 열 · 파티션 · 통계 · 블룸 필터
 
@@ -130,9 +130,9 @@
   4242 를 담을 수 있는 행 그룹(client_id):   sorted 25 / 25    byclient 1 / 25    hive_client 43 / 150
 ```
 
-- 통계는 값과 **물리적 자리가 상관있을 때만** 거른다. 섞인 파일은 행 그룹마다 범위가 한 달 전체라서 어떤 날짜 조건도 걸러 내지 못한다. DuckDB 문서도 자주 거르는 열로 정렬해 쓰면 행 그룹의 범위가 좁고 겹치지 않게 된다고 적는다("Sorting Rows to Improve Row Group Pruning").
+- 통계는 값과 **물리적 자리가 상관있을 때** 잘 거른다. 섞인 파일은 행 그룹마다 범위가 거의 한 달 전체라서 하루를 묻는 조건이 행 그룹을 하나도 빼지 못한다. 예외는 전체 범위의 가장자리다. 같은 파일에 `ts < '2026-11-01 00:00:05'`를 물으면 5 / 25만 읽었다. DuckDB 문서도 자주 거르는 열로 정렬해 쓰면 행 그룹의 범위가 좁고 겹치지 않게 된다고 적는다("Sorting Rows to Improve Row Group Pruning").
 - 정렬은 하나뿐이다. `ts`로 정렬한 파일은 `client_id` 조건에 25 / 25를 읽고(실험 1 (나)), `client_id`로 정렬한 파일은 거꾸로다. 한 배치가 잘 받는 질의는 그 배치의 정렬 열에 조건을 건 질의다.
-- 두 열을 함께 받는 방법은 셋이다.
+- 두 열을 함께 받는 방법 셋을 본다.
   - **파티션 + 파티션 안의 정렬**: 실험의 `hive_client`. 날짜는 폴더로, 클라이언트는 정렬로 거른다. (다)에서 163.4 kB로 가장 적게 읽었다. 대신 날짜 조건 없이 클라이언트만 물으면 30개 파일을 모두 열고 43 / 150을 읽는다.
   - **여러 열을 섞은 순서로 모으기**: Delta Lake의 `OPTIMIZE … ZORDER BY (열, …)`는 관련된 정보를 같은 파일 묶음에 모으고, 그 모임을 데이터 건너뛰기가 자동으로 쓴다. 열을 더할수록 모임의 효과는 떨어진다(Delta 문서 "Z-Ordering"). Iceberg의 `rewrite_data_files`는 `sort_order`에 `zorder(c1,c2)`와 `hilbert(c1,c2)`를 받는다(Spark Procedures).
   - **군집 열을 선언해 두기**: Delta Lake 3.1 이상의 liquid clustering은 `CLUSTER BY`로 군집 열을 정하고 `OPTIMIZE`가 점진적으로 모은다. 파티셔닝이나 `ZORDER`와 함께 쓸 수 없다(Delta 문서 "Use liquid clustering for Delta tables").
@@ -153,7 +153,7 @@
 - 실험 1 (가)의 `hive · ts 범위만`이 이 경우다. DuckDB는 30개 파일을 모두 열었다. 다만 파일마다의 `ts` 통계 덕분에 행 그룹은 1 / 30만 읽었고 결과는 같았다. 로컬에서는 차이가 작지만, 원격이면 파일을 여는 것마다 요청이 든다.
 - 파티션 열을 함수로 감싼 `strftime(day, '%Y%m%d') = '20261117'`은 DuckDB 2.0.1에서 1 / 30으로 걸러졌다. 파티션 값은 파일마다 하나라서 식을 파일마다 계산해 볼 수 있다. 다른 엔진이 같은 식을 거르는지는 확인하지 않았다.
 - *숨은 파티션(hidden partitioning)*: Iceberg는 열의 값에 변환(`year`·`month`·`day`·`hour`·`bucket[N]`·`truncate[W]` 등)을 적용해 파티션 값을 스스로 만든다. 읽는 쪽 조건은 *포함 투영(inclusive projection)* 으로 파티션 조건이 된다. `ts > X`는 `ts_day >= day(X)`가 된다(Spec "Partition Transforms", "Scan Planning").
-- Hive 방식의 더 큰 위험은 느림이 아니라 **틀린 결과**다. 파티션 값의 형식을 잘못 쓰거나(`2018-12-01` 대신 `20181201`) 다른 열·다른 시간대로 만들면 "silently incorrect results, not query failures"가 된다(Iceberg "Partitioning").
+- Hive 방식의 더 큰 위험은 느림이 아니라 **틀린 결과**다. 파티션 값의 형식을 잘못 쓰면(문서의 예: `20181201`이어야 하는데 `2018-12-01`) "silently incorrect results, not query failures"가 된다. 다른 열이나 다른 시간대로 만들어도 실패가 아니라 틀린 결과가 나온다(Iceberg "Partitioning").
 
 ### 5. 작은 파일 — 걸러낼 것이 없어도 느리다
 
@@ -170,7 +170,7 @@
   파일 이름 나열만(glob):  1개 0.9 ms · 30개 1.8 ms · 720개 16.8 ms · 43,200개 950.3 ms
 ```
 
-- 같은 300만 행인데 파일이 43,200개가 되자 저장 크기는 약 2.8배, 전체 집계 시간은 약 360 ~ 400배가 됐다. 파일마다 매직 넘버와 파일 메타데이터가 붙고(1절의 그림), 파일마다 열기와 읽기 호출이 든다.
+- 같은 300만 행인데 파일이 43,200개가 되자 저장 크기는 약 2.8배, 전체 집계 시간은 약 350 ~ 415배가 됐다. 파일마다 매직 넘버와 파일 메타데이터가 붙고(1절의 그림), 파일마다 열기와 읽기 호출이 든다.
 - 파티션 조건으로 60개 파일만 읽은 질의도 약 2.4초가 걸렸다. 43,200개의 이름을 나열하는 데만 약 0.95초가 들었다. **프루닝은 읽는 양을 줄이지만 나열하고 고르는 비용은 남는다.**
 - 43,200개 배치에 하루치를 물으면 이렇다. `ts` 범위만 걸면 43,200개를 모두 열어 134.4 MB를 읽고 약 3.8초, `day` 조건을 걸면 1,440개를 열어 4.5 MB를 읽고 약 2.5초였다(한 번 돌림). 134.4 MB는 합계 크기와 비슷하다. 파일이 수 kB라서 메타데이터를 읽는 것만으로 파일을 거의 다 읽게 된다(해석). 파일 30개 배치에서는 `ts` 범위만 건 한 시간 질의가 8.6 ~ 9.9밀리초였다.
 - 파티션을 잘게 나누는 것과 작은 파일은 같은 문제다. 파티션 열의 값 종류가 곧 폴더 수이고, 폴더마다 적어도 파일 하나가 생긴다.
@@ -250,7 +250,7 @@ WHERE day = DATE '2026-11-17' AND client_id = 4242;
 
 - `PARTITION_BY`에는 식을 쓸 수 없어서 `SELECT`에서 열을 만들어 준다(DuckDB "Hive Partitioning"). 이것이 4절의 "쓰는 쪽이 파티션 값을 만든다"다.
 - 2.0부터는 `COPY`의 `ORDER_BY` 옵션으로 파티션 안의 정렬을 적을 수 있다("Partitioned Writes" — 실험에서는 `SELECT … ORDER BY`를 썼다).
-- Parquet 쓰기는 블룸 필터를 기본으로 쓴다(`WRITE_BLOOM_FILTER` 기본 `true`, 목표 거짓 양성 비율 0.01 — "COPY").
+- Parquet 쓰기는 블룸 필터를 기본으로 쓴다(`WRITE_BLOOM_FILTER` 기본 `true`, 목표 거짓 양성 비율 0.01 — "COPY"). 다만 딕셔너리 인코딩을 고른 열 조각에만 쓴다(DuckDB 블로그 "Parquet Bloom Filters in DuckDB"). 실험의 `sorted` 파일에서는 `path`·`status`·`user_agent`에만 있고, 행 그룹마다 값이 3만 종을 넘는 `client_id`에는 없었다. 딕셔너리 크기의 상한은 `DICTIONARY_SIZE_LIMIT`(기본 행 그룹 행 수의 1/5)다.
 
 ### 3. 확인하는 명령
 
@@ -304,13 +304,13 @@ SELECT * FROM parquet_bloom_probe('sorted/all.parquet', 'path', '/health/deep');
 - **현상**: 조건에 맞는 행은 수십 개인데 파일 전체를 읽는 만큼 걸린다.
 - **보이는 형태**: `Row Groups Scanned: 25 / 25`(실험 1 (나)). `parquet_metadata()`의 그 열 통계가 행 그룹마다 거의 같은 넓은 범위다.
 - **원인**: 그 열의 값이 파일 안에 고르게 흩어져 있다. 최솟값·최댓값이 행 그룹마다 전 범위라 "여기에는 없다"를 말해 주지 못한다.
-- **대처**: 자주 거르는 열로 정렬해 다시 쓴다. 이미 다른 열로 정렬돼 있으면 파티션 + 정렬이나 여러 열의 군집(3절)을 쓴다. `=` 조건뿐이면 블룸 필터가 있는지 본다.
+- **대처**: 자주 거르는 열로 정렬해 다시 쓴다. 이미 다른 열로 정렬돼 있으면 파티션 + 정렬이나 여러 열의 군집(3절)을 쓴다. `=` 조건뿐이면 그 열에 블룸 필터가 있는지 본다(`parquet_metadata()`의 `bloom_filter_length`. 비어 있으면 없다).
 
-### 4. 파티션 값의 형식이 다르다 → 오류 없이 행이 빠진다
+### 4. 파티션 값의 형식이 다르다 → 오류 없이 행이 빠질 수 있다
 
 - **현상**: 특정 날짜의 집계가 0이거나 작다. 원본에는 데이터가 있다.
-- **보이는 형태**: 질의는 성공한다. 폴더를 보면 `day=20261117`과 `day=2026-11-17`이 섞여 있거나, 날짜가 UTC가 아닌 지역 시간으로 잘려 있다.
-- **원인**: Hive 방식은 쓰는 쪽이 파티션 값을 만든다. 형식·원본 열·시간대가 틀려도 검증할 방법이 없다(Iceberg "Partitioning"의 지적).
+- **보이는 형태**: 질의는 성공한다. 폴더를 보면 `day=20261117`과 `day=2026-11-17`이 섞여 있거나, 날짜가 UTC가 아닌 지역 시간으로 잘려 있다. 두 이름이 섞인 폴더를 DuckDB 2.0.1로 읽으면 `day`가 문자열 열이 됐다. `day = '2026-11-17'`은 그 이름의 폴더만 세고 조용히 끝났고, `day = DATE '2026-11-17'`은 변환 오류로 드러났다.
+- **원인**: Hive 방식은 쓰는 쪽이 파티션 값을 만든다. 형식·원본 열·시간대가 틀려도 Hive는 검증하지 못한다(Iceberg "Partitioning"의 지적).
 - **대처**: 파티션 값을 만드는 식을 한 곳(적재 코드)에 두고 날짜 타입으로 만든다. 행 수를 원본과 견주는 검사를 둔다([10번](../10-data-quality-and-data-observability/2-summary.md)). 숨은 파티션을 쓰면 이 값을 사람이 만들지 않는다.
 
 ### 5. 한 대의 엔진이 메모리 부족으로 죽는다
@@ -322,9 +322,9 @@ SELECT * FROM parquet_bloom_probe('sorted/all.parquet', 'path', '/health/deep');
 
 ## 핵심 문장
 
-- 파일 위의 질의에는 인덱스가 없다. 엔진은 파티션(경로) → 통계(최솟값·최댓값) → 블룸 필터 → 열 고르기의 순서로 **읽지 않을 것**을 정하고, 남은 것은 끝까지 읽는다.
-- 통계는 값과 물리적 자리가 상관있을 때만 거른다. 정렬은 하나뿐이어서, 한 배치는 그 정렬 열에 조건을 건 질의만 잘 받는다. 나머지는 파티션과의 조합이나 여러 열의 군집으로 받는다.
-- Hive 방식은 파티션 값을 쓰는 쪽이 만들고 읽는 쪽이 그 열에 조건을 걸어야 한다. 빠뜨리면 느려지고, 값을 잘못 만들면 오류 없이 틀린다. 숨은 파티션은 그 관계를 테이블이 갖는다.
+- 파일 위의 질의에는 인덱스가 없다. 엔진은 파티션(경로)·통계(최솟값·최댓값)·블룸 필터·열 고르기로 **읽지 않을 것**을 정하고, 남은 것은 끝까지 읽는다.
+- 통계는 값과 물리적 자리가 상관있을 때 잘 거른다. 정렬은 하나뿐이어서, 한 배치는 그 정렬 열에 조건을 건 질의만 잘 받는다. 나머지는 파티션과의 조합이나 여러 열의 군집으로 받는다.
+- Hive 방식은 파티션 값을 쓰는 쪽이 만들고 읽는 쪽이 그 열에 조건을 걸어야 한다. 빠뜨리면 느려지고, 값을 잘못 만들면 오류 없이 틀릴 수 있다. 숨은 파티션은 그 관계를 테이블이 갖는다.
 - 파일마다 고정 비용이 있다. 파티션을 잘게 나눌수록 프루닝은 날카로워지지만 파일 수가 늘고, 어느 선을 넘으면 나열과 열기의 비용이 읽기의 이득을 넘는다.
 - 걸러내기와 벡터화 실행, 디스크로 넘기기 덕분에 한 대의 프로세스 안 엔진으로 할 수 있는 분석의 범위가 넓다. 동시 질의가 많거나 한 대의 디스크와 시간을 넘으면 분산 엔진의 자리다.
 
@@ -339,7 +339,7 @@ SELECT * FROM parquet_bloom_probe('sorted/all.parquet', 'path', '/health/deep');
   - [network/41-range-requests-and-resume](../../network/41-range-requests-and-resume/2-summary.md) · [data-structure/11-bloom-filter](../../data-structure/11-bloom-filter/2-summary.md) · [algorithm/06-binary-search](../../algorithm/06-binary-search/2-summary.md) · [data-structure/24-lsm-tree](../../data-structure/24-lsm-tree/2-summary.md)
 - 문서(원문을 받아 읽었다, 2027-01-01)
   - Apache Parquet 형식 저장소 <https://github.com/apache/parquet-format>(master) — `README.md`(Glossary, File format), `PageIndex.md`, `BloomFilter.md`, `src/main/thrift/parquet.thrift`의 `Statistics`
-  - DuckDB 2.0 문서(저장소 `duckdb/duckdb-web`의 `docs/2.0/`, 공개 자리 <https://duckdb.org/docs/>) — "Hive Partitioning" · "Partitioned Writes" · "Reading and Writing Parquet Files"(Partial Reading) · "Parquet Tips" · "Querying Parquet Metadata"(Bloom Filters) · 성능 안내의 "File Formats" · "Tuning Workloads" · "COPY" · "Concurrency" · httpfs 확장의 "HTTP(S) Support" · "S3 API Support" · "Why DuckDB"
+  - DuckDB 2.0 문서(저장소 `duckdb/duckdb-web`의 `docs/2.0/`, 공개 자리 <https://duckdb.org/docs/>) — "Hive Partitioning" · "Partitioned Writes" · "Reading and Writing Parquet Files"(Partial Reading) · "Parquet Tips" · "Querying Parquet Metadata"(Bloom Filters) · 성능 안내의 "File Formats" · "Tuning Workloads" · "COPY" · "Concurrency" · httpfs 확장의 "HTTP(S) Support" · "S3 API Support" · "Why DuckDB" · 블로그 "Parquet Bloom Filters in DuckDB"(2025-03-07)
   - Apache Iceberg 문서(저장소 `apache/iceberg`의 main) — "Partitioning" · "Performance" · "Spark Procedures"(`rewrite_data_files`) · 명세 `format/spec.md`의 Partition Transforms · Sorting · Scan Planning <https://iceberg.apache.org/spec/>
   - Delta Lake 문서(저장소 `delta-io/delta`의 master) — "Optimizations"(Compaction · Data skipping · Z-Ordering) · "Use liquid clustering for Delta tables" <https://docs.delta.io/>
   - Trino 문서 "Trino concepts"(저장소 `trinodb/trino`의 master) <https://trino.io/docs/current/overview/concepts.html>
@@ -351,4 +351,5 @@ SELECT * FROM parquet_bloom_probe('sorted/all.parquet', 'path', '/health/deep');
   - 2 `exp2.py` + `exp2b.py` — 파일 1 · 30 · 720 · 43,200개 배치의 전체 집계와 한 시간 질의, 나열 시간. 질의는 두 번, 나열은 한 번 돌렸다(43,200개를 쓰는 데 약 112초)
   - 3 `exp3.py` — 메모리 한도 100 MB에서 `group by`와 `string_agg`, 임시 자리 유무. 두 번 돌렸다
   - `exp4.py` — `path` 열의 행 그룹 통계, 43,200개 배치에 하루치 질의(`ts` 범위만 · `day` 조건). 한 번 돌렸다
+  - 5 확인 질의 — 열마다 블룸 필터가 있는지, 섞인 파일에 범위 가장자리의 조건, 이름 형식이 섞인 파티션 폴더. 한 번 돌렸다
 - 돌리지 않은 것: 객체 저장소(S3 등) 위의 원격 질의와 요청 수, Trino · Spark, Iceberg의 숨은 파티션과 `rewrite_data_files`, Delta Lake의 `ZORDER BY`와 liquid clustering, DuckDB의 Quack · DuckLake. 이 부분은 문서의 인용이다.
