@@ -1,6 +1,6 @@
 # java/syntax/63 — JDBC 문장과 트랜잭션: 연결·`PreparedStatement`·`ResultSet`·자동 커밋과 `rollback` — 정리 (힌트)
 
-이 주제는 [26번](../26-try-with-resources/)이 「`Connection` → `Statement` → `ResultSet` 은 연 차례의 거꾸로 닫는다」고 예로만 든 그 세 타입을 정면으로 다룬다. `cs/` 의 여러 글이 JDBC(Java Database Connectivity — Java 에서 데이터베이스에 SQL 을 보내는 표준 API)를 **예로** 쓴다. 트랜잭션의 원자성은 [`cs/database/13`](../../../../cs/database/13-transactions-acid/)이, 연결 풀은 [`cs/database/21`](../../../../cs/database/21-connection-pooling/)이, `@Transactional` 이 여는 경계는 [`cs/database/24`](../../../../cs/database/24-transaction-boundaries-in-app-code/)가, 값을 자리표로 보내야 하는 까닭은 [`cs/security/18`](../../../../cs/security/18-injection/)이 정본이다. 그런데 그 글들이 기대는 `setAutoCommit(false)` · `executeUpdate` · `getInt` 가 **무엇을 돌려주고 언제 던지는가**를 인출하는 주제는 이 목록에 없었다. 여기는 그 API 의 계약까지다. 이 글을 읽고 나면 프레임워크가 감싸 둔 JDBC 코드의 예외와 반쪽 커밋을 API 의 줄까지 내려가 읽을 수 있다.
+이 주제는 [26번](../26-try-with-resources/)이 「`Connection` -> `Statement` -> `ResultSet` 순으로 열었으면 반대로 닫아야 한다」고 예로만 든 그 세 타입을 정면으로 다룬다. `cs/` 의 여러 글이 JDBC(Java Database Connectivity — Java 에서 데이터베이스에 SQL 을 보내는 표준 API)를 **예로** 쓴다. 트랜잭션의 원자성은 [`cs/database/13`](../../../../cs/database/13-transactions-acid/)이, 연결 풀은 [`cs/database/21`](../../../../cs/database/21-connection-pooling/)이, `@Transactional` 이 여는 경계는 [`cs/database/24`](../../../../cs/database/24-transaction-boundaries-in-app-code/)가, 값을 자리표로 보내야 하는 까닭은 [`cs/security/18`](../../../../cs/security/18-injection/)이 정본이다. 그런데 그 글들이 기대는 `setAutoCommit(false)` · `executeUpdate` · `getInt` 가 **무엇을 돌려주고 언제 던지는가**를 인출하는 주제는 이 목록에 없었다. 여기는 그 API 의 계약까지다. 이 글을 읽고 나면 프레임워크가 감싸 둔 JDBC 코드의 예외와 반쪽 커밋을 API 의 줄까지 내려가 읽을 수 있다.
 
 ## 한눈에 — 쉽게 말하면
 
@@ -257,7 +257,7 @@ try (Connection con = DriverManager.getConnection(URL)) {
 
 - ★ **`rollback` 은 연결이 아직 보이는 안쪽 `try` 의 `catch` 에 적는다.** 연결을 연 `try` 에 `catch` 를 붙여 거기서 `con.rollback()` 을 부르면 컴파일되지 않는다 — `try` 의 머리에 선언한 변수는 그 `catch` 에서 보이지 않고, 보인다 해도 (5)에서 본 대로 `catch` 가 돌 때는 이미 닫혀 있다.
 - ★ **DB 가 던지지 않는 실패는 코드가 던진다.** 없는 계좌 `Z` 로의 입금은 예외 없이 0행이었다. 바뀐 행 수를 보고 직접 던져야 `catch` 의 `rollback` 이 앞의 출금을 되돌린다((2)).
-- ★ **예외를 잡고 넘어가면 그 뒤의 `commit` 이 반쪽을 확정한다.** [3]에서 H2 는 실패한 둘째 문장만 버리고 트랜잭션을 열어 뒀다. 이어진 `commit()` 이 첫 문장만 커밋했다. 실패한 트랜잭션에서 뒤의 문장을 거부하는 DB(PostgreSQL)도 있고 그렇지 않은 DB(MySQL)도 있다 — [`cs/database/13`](../../../../cs/database/13-transactions-acid/) 2절. 되돌릴지는 DB 가 아니라 코드가 정한다고 보고 쓴다.
+- ★ **예외를 잡고 넘어가면 그 뒤의 `commit` 이 반쪽을 확정한다.** [3]에서 H2 는 실패한 둘째 문장만 버리고 트랜잭션을 열어 뒀다. 이어진 `commit()` 이 첫 문장만 커밋했다. 실패한 트랜잭션에서 뒤의 문장을 거부하는 DB(PostgreSQL)도 있고 그렇지 않은 DB(MySQL)도 있다. 뒤의 문장을 거부하는 PostgreSQL 에서는 `COMMIT` 도 되돌림으로 끝난다 — [`cs/database/13`](../../../../cs/database/13-transactions-acid/) 2절. 되돌릴지는 DB 가 아니라 코드가 정한다고 보고 쓴다.
 - **끝내지 않고 닫은 트랜잭션의 운명은 정해져 있지 않다.** `close()` 의 문서 — 「If the `close` method is called and there is an active transaction, the results are implementation-defined」. H2 는 되돌렸다([2]). 문서는 닫기 전에 커밋하거나 롤백하라고 「strongly recommended」로 적는다.
 - ★ **`rollback` 을 빠뜨린 연결을 이어 쓰면 다음 일이 앞의 반쪽을 커밋한다.** 실패한 이체를 잡기만 한 연결로 다른 `UPDATE` 를 하고 `commit()` 하자 앞의 출금(A=700)이 함께 커밋됐다. 연결 풀에서는 「다음 일」이 다른 요청이다. H2 의 풀은 돌려받을 때 되돌리고 자동 커밋을 켜 놓았지만(이 풀의 관찰), 그것에 기대지 않는다.
 - **세이브포인트는 트랜잭션 안의 되돌림 지점이다.** `Savepoint sp = con.setSavepoint()` 로 찍고 `con.rollback(sp)` 로 그 뒤의 변경만 되돌린다 — 문서의 말로 「Undoes all changes made after the given `Savepoint` object was set」. 트랜잭션은 열린 채라 이어서 일하고 `commit()` 한다. 커밋한 뒤 그 세이브포인트로 되돌리려 하자 `SQLException` 이었다.
@@ -288,8 +288,9 @@ try {
 | `setQueryTimeout(1)` 을 넘긴 조회 | `57014` | `SQLTimeoutException` < `SQLTransientException` |
 
 - **`SQLException` 은 검사 예외다.** JDBC 의 거의 모든 메서드가 `throws SQLException` 이다([25번](../25-exceptions/)).
-- ★ **담긴 것은 넷이다.** 문서가 꼽는다 — 메시지(`getMessage`), 「a "SQLstate" string」(`getSQLState`), 「an integer error code that is specific to each vendor」(`getErrorCode`), 그리고 다음 예외로 가는 사슬(`getNextException`)과 원인(`getCause`).
-- ★ **드라이버를 넘어 같은 것은 `SQLState` 의 앞 두 글자와 하위 클래스다.** 명세 8.5 의 표가 앞 두 글자(class)에 던질 클래스를 짝짓는다 — `08` 연결 · `22` `SQLDataException` · `23` `SQLIntegrityConstraintViolationException` · `42` `SQLSyntaxErrorException` · `40` `SQLTransactionRollbackException`. 뒤 세 글자와 오류 코드 · 메시지의 글자는 DB 마다 다르다. 위 표의 `23505` 같은 값은 H2 의 것이다. 메시지의 글자를 `contains` 로 찾는 코드는 드라이버를 바꾸면 깨진다.
+- ★ **담긴 것은 다섯이다.** 문서가 꼽는다 — 메시지(`getMessage`), 「a "SQLstate" string」(`getSQLState`), 「an integer error code that is specific to each vendor」(`getErrorCode`), 그리고 다음 예외로 가는 사슬(`getNextException`)과 원인(`getCause`).
+- ★ **드라이버를 넘어 기댈 것은 `SQLState` 의 앞 두 글자다.** 명세 8.5 의 표가 앞 두 글자(class)에 던질 클래스를 짝짓는다 — `08` 연결 · `22` `SQLDataException` · `23` `SQLIntegrityConstraintViolationException` · `42` `SQLSyntaxErrorException` · `40` `SQLTransactionRollbackException`. 뒤 세 글자와 오류 코드 · 메시지의 글자는 DB 마다 다르다. 위 표의 `23505` 같은 값은 H2 의 것이다. 메시지의 글자를 `contains` 로 찾는 코드는 드라이버를 바꾸면 깨진다.
+- ★ **하위 클래스는 드라이버가 던져 줄 때만 쓸 수 있다.** 명세는 표의 클래스를 「must be thrown」으로 적지만 지키지 않는 드라이버가 있다. PostgreSQL 의 pgjdbc 42.7.15 는 DB 가 보낸 오류를 `SQLException` 을 곧바로 잇는 `PSQLException` 으로 던지고, 소스에 `SQLIntegrityConstraintViolationException` 이 나오지 않는다(소스로 본 것이고 돌리지 않았다). 그 드라이버에서는 위의 첫 `catch` 를 지나쳐 `catch (SQLException e)` 로 가므로 거기서 `SQLState` 의 앞 두 글자를 본다.
 - ★ **하위 클래스의 두 갈래가 「다시 해 볼 것인가」를 말한다.** `SQLNonTransientException` 은 문서의 말로 「a retry of the same operation would fail unless the cause of the `SQLException` is corrected」이고, `SQLTransientException` 은 다시 하면 될 수도 있는 것이다. 중복 키와 문법 오류는 앞쪽이라 같은 문장을 다시 보내도 같은 예외다. 교착으로 되돌려진 트랜잭션(`40`)과 시간 초과는 뒤쪽이다.
 - **시간 제한은 문장에 건다.** `setQueryTimeout(초)` 의 문서는 기본이 제한 없음이고 넘기면 `SQLTimeoutException` 을 던진다고 적는다. 1초로 걸자 1.0초 뒤에 던져졌다. DB 쪽의 시간 제한과 어느 것을 쓸지는 [`cs/database/22`](../../../../cs/database/22-database-side-timeouts/)가 다룬다.
 - **사슬은 `for` 문으로 돈다.** `SQLException` 은 `Iterable<Throwable>` 이다. `for (Throwable t : e)` 는 예외 하나마다 그 원인들을 지난 뒤 다음 예외로 갔다. `e.getCause()` 만 따라가면 `setNextException` 으로 이은 쪽은 보이지 않는다.
@@ -316,7 +317,7 @@ try (PreparedStatement ps = con.prepareStatement(
     updateCounts=[1, -3, 1]                                            → rollback 뒤 하나도 남지 않았다
 ```
 
-- ★ **생성된 키는 달라고 해야 온다.** `prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)` 로 만든 문장을 실행한 뒤 `getGeneratedKeys()` 가 키가 든 `ResultSet` 을 준다. 옵션 없이 만든 문장에서는 빈 결과였다 — 문서의 말로 키를 만들지 않았으면 「an empty `ResultSet` object is returned」다. 넣은 뒤 `SELECT max(id)` 로 찾는 코드는 다른 연결이 끼어들면 남의 id 를 집는다.
+- ★ **생성된 키는 달라고 해야 온다.** `prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)` 로 만든 문장을 실행한 뒤 `getGeneratedKeys()` 가 키가 든 `ResultSet` 을 준다. 옵션 없이 만든 문장에서 H2 는 빈 결과를 줬다 — 문서의 말로 키를 만들지 않았으면 「an empty `ResultSet` object is returned」다. MySQL 의 Connector/J 26.10.0 은 소스에서 이 경우에 `SQLException` 을 던진다(돌리지 않았다). 넣은 뒤 `SELECT max(id)` 로 찾는 코드는 다른 연결이 끼어들면 남의 id 를 집는다.
 - **키 번호는 건너뛸 수 있다.** 중복으로 실패한 삽입 다음에 받은 키는 3 이 아니라 4 였다(이 DB 의 관찰).
 - **`addBatch()` 는 보내지 않고 쌓는다.** 셋을 쌓은 뒤에도 행 수는 그대로였고 `executeBatch()` 가 한꺼번에 보냈다. 반환은 쌓은 차례대로의 바뀐 행 수 배열이다. 실행하고 나면 묶음은 비어, 다시 부르자 빈 배열이었다.
 - ★ **묶음의 가운데가 실패하면 `BatchUpdateException` 이고, 나머지를 계속할지는 드라이버에 달렸다.** 문서 — 「a JDBC driver may or may not continue to process the remaining commands in the batch」. 계속하는 드라이버는 `getUpdateCounts()` 에 명령 수만큼의 칸을 채우고 실패한 칸에 `Statement.EXECUTE_FAILED`(-3)를 넣는다. H2 는 계속했고, 자동 커밋이라 성공한 셋이 남았다([3]).
@@ -378,9 +379,9 @@ try (PreparedStatement ps = con.prepareStatement(
 | 층 | 이 주제에서 | 근거 |
 |---|---|---|
 | **Java 언어** | `try` 의 머리에 적은 자원은 거꾸로 닫히고 `catch` 는 그 뒤에 돈다 · 그 변수는 `catch` 에서 보이지 않는다 · `SQLException` 은 검사 예외다 | [26번](../26-try-with-resources/) · [25번](../25-exceptions/) |
-| ★ **JDBC 의 문서와 명세가 약속한 것** | 새 연결은 자동 커밋 · 모드를 바꾸면 커밋 · 커서는 첫 행의 앞 · 번호는 1 부터 · `getInt` 는 `NULL` 에 0 · 문장을 닫거나 다시 실행하면 결과가 닫힌다 · 연결을 닫으면 문장이 닫힌다 · `SQLState` 의 앞 두 글자와 하위 클래스의 짝 · 키를 만들지 않았으면 빈 결과 | Java SE 21 API 문서 · JDBC 4.3 명세 |
+| ★ **JDBC 의 문서와 명세가 약속한 것** | 새 연결은 자동 커밋 · 모드를 바꾸면 커밋 · 커서는 첫 행의 앞 · 번호는 1 부터 · `getInt` 는 `NULL` 에 0 · 문장을 닫거나 다시 실행하면 결과가 닫힌다 · 연결을 닫으면 문장이 닫힌다 · `SQLState` 의 앞 두 글자와 하위 클래스의 짝(지키지 않는 드라이버가 있다 — (8)) · 키를 만들지 않았으면 빈 결과 | Java SE 21 API 문서 · JDBC 4.3 명세 |
 | ★ **문서가 「구현이 정한다」고 적은 것** | 끝내지 않은 트랜잭션을 둔 `close()` · 묶음이 실패한 뒤 나머지를 계속하는가 · 트랜잭션 도중의 `setTransactionIsolation` | `Connection` · `Statement` 의 문서 |
-| **이 드라이버와 DB 의 관찰** | 자동 커밋에서 `rollback()` 이 던지지 않은 것 · 실패한 문장 뒤에도 트랜잭션이 열려 있던 것 · `executeQuery` 에 준 `UPDATE` 가 적용되지 않은 것 · `AS` 를 붙인 열을 원래 이름으로 읽은 것 · 닫힌 연결의 문장이 `isClosed()` 에 `false` 를 답한 것 · `SQLState` 의 뒤 세 글자와 `90xxx` 코드 · 메시지의 글자 · 키 번호의 건너뜀 | H2 2.6.260 |
+| **이 드라이버와 DB 의 관찰** | 자동 커밋에서 `rollback()` 이 던지지 않은 것 · 실패한 문장 뒤에도 트랜잭션이 열려 있던 것 · `executeQuery` 에 준 `UPDATE` 가 적용되지 않은 것 · `AS` 를 붙인 열을 원래 이름으로 읽은 것 · 닫힌 연결의 문장이 `isClosed()` 에 `false` 를 답한 것 · 키를 달라고 하지 않은 문장의 `getGeneratedKeys()` 가 빈 결과인 것 · `SQLState` 의 뒤 세 글자와 `90xxx` 코드 · 메시지의 글자 · 키 번호의 건너뜀 | H2 2.6.260 |
 
 문서가 오류라고 적은 것(자동 커밋에서의 `commit()` · `rollback()`)을 H2 는 던지지 않았다. 「이 드라이버에서 예외가 안 났다」는 다른 드라이버에서의 동작을 말해 주지 않는다.
 
@@ -395,7 +396,7 @@ try (PreparedStatement ps = con.prepareStatement(
 | `NULL` 이 올 수 있는 숫자 열 | `getObject(열, Integer.class)` · `wasNull()` | `getInt` 만 |
 | 넣은 행의 id | `RETURN_GENERATED_KEYS` | 넣은 뒤 `max(id)` 조회 |
 | 같은 문장을 많이 | `addBatch` / `executeBatch` + 트랜잭션 | 한 건씩 자동 커밋 |
-| 오류의 종류를 가른다 | 하위 클래스 · `SQLState` 의 앞 두 글자 | 메시지의 글자 |
+| 오류의 종류를 가른다 | `SQLState` 의 앞 두 글자 · 드라이버가 던져 주면 하위 클래스 | 메시지의 글자 |
 | 조회 결과를 메서드 밖으로 | `List` 에 옮겨 담아 반환 | `ResultSet` 반환 |
 | 서비스 코드의 트랜잭션 경계 | 프레임워크의 선언(`@Transactional`) | 메서드마다 손으로 쓴 `commit` / `rollback` |
 
@@ -408,7 +409,7 @@ try (PreparedStatement ps = con.prepareStatement(
 5. **문장을 닫거나 다시 실행하면 그 결과가 닫히고, 연결을 닫으면 그 문장들이 닫힌다.**
 6. ★ **새 연결은 자동 커밋이다. `setAutoCommit(false)` 가 없으면 `rollback()` 이 되돌릴 것이 없다.**
 7. ★ **`rollback()` 은 예외를 잡은 안쪽 `catch` 에서 부른다. 잡고 넘어가면 뒤의 `commit()` 이 반쪽을 확정한다.**
-8. **`SQLException` 은 `SQLState` 의 앞 두 글자와 하위 클래스로 가르고, 메시지의 글자에는 기대지 않는다.**
+8. **`SQLException` 은 `SQLState` 의 앞 두 글자로(드라이버가 던져 주면 하위 클래스로도) 가르고, 메시지의 글자에는 기대지 않는다.**
 9. **묶어 보내기는 왕복을 줄일 뿐이다. 함께 성공하거나 함께 실패하게 하는 것은 트랜잭션이다.**
 
 ## 관련 자료
@@ -442,8 +443,8 @@ try (PreparedStatement ps = con.prepareStatement(
 
 ## 실행 환경
 
-**기준 소스** — [Java SE 21 API 문서](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/package-summary.html)의 [`DriverManager`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/DriverManager.html) · [`Connection`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html) · [`Statement`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Statement.html) · [`PreparedStatement`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html) · [`ResultSet`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/ResultSet.html) · [`SQLException`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/SQLException.html)과 그 하위 클래스 · [`BatchUpdateException`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/BatchUpdateException.html) · [`javax.sql.DataSource`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html), [JDBC 4.3 명세](https://download.oracle.com/otn-pub/jcp/jdbc-4_3-mrel3-spec/jdbc4.3-fr-spec.pdf)(2017-07) 8.5절 · 9장 · 10장 · 13.1.4절 · 15.2.5절, [H2 의 Features](https://www.h2database.com/html/features.html)(메모리 DB · `DB_CLOSE_DELAY`)를 받아 읽었다.
-**실행 검증** — 이 글의 출력은 Temurin **JDK 21.0.5** · **H2 2.6.260**(Maven Central 의 `com.h2database:h2` jar 하나 · 메모리 DB) · 리눅스 x86-64 에서 `java -cp h2-2.6.260.jar 파일.java` 로 실제로 돌려 받은 것이다. 출력에서는 긴 메시지의 뒤쪽(`SQL statement:` 다음과 `[코드-260]`)과 (4)의 행마다 찍은 값 가운데 하나를 줄였고, (4) · (5) · (6) · (9)는 여러 줄의 출력을 옆으로 나란히 놓거나 한 줄로 모았고, (8)의 표는 아홉 실행의 출력을 옮긴 것이다.
+**기준 소스** — [Java SE 21 API 문서](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/package-summary.html)의 [`DriverManager`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/DriverManager.html) · [`Connection`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html) · [`Statement`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Statement.html) · [`PreparedStatement`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html) · [`ResultSet`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/ResultSet.html) · [`SQLException`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/SQLException.html)과 그 하위 클래스 · [`BatchUpdateException`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/BatchUpdateException.html) · [`javax.sql.DataSource`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html), [JDBC 4.3 명세](https://download.oracle.com/otn-pub/jcp/jdbc-4_3-mrel3-spec/jdbc4.3-fr-spec.pdf)(2017-07) 8.5절 · 9장 · 10장 · 13.1.4절 · 15.2.5절, [H2 의 Features](https://www.h2database.com/html/features.html)(메모리 DB · `DB_CLOSE_DELAY`)를 받아 읽었다. (8)과 (9)에서 다른 드라이버를 말한 두 문장은 [pgjdbc `REL42.7.15`](https://github.com/pgjdbc/pgjdbc/blob/REL42.7.15/pgjdbc/src/main/java/org/postgresql/util/PSQLException.java)와 [Connector/J `26.10.0`](https://github.com/mysql/mysql-connector-j/blob/26.10.0/src/main/user-impl/java/com/mysql/cj/jdbc/StatementImpl.java)의 소스를 읽은 것이다.
+**실행 검증** — 이 글의 출력은 Temurin **JDK 21.0.5** · **H2 2.6.260**(Maven Central 의 `com.h2database:h2` jar 하나 · 메모리 DB) · 리눅스 x86-64 에서 `java -cp h2-2.6.260.jar 파일.java` 로 실제로 돌려 받은 것이다. 출력에서는 긴 메시지의 뒤쪽(`SQL statement:` 다음과 `[코드-260]`)과 (4)의 행마다 찍은 값 가운데 하나를 줄였고, (1) · (2) · (5) · (6) · (7) · (9)는 찍힌 줄과 열의 일부만 실었고, (4) · (5) · (6) · (9)는 여러 줄의 출력을 옆으로 나란히 놓거나 한 줄로 모았고, (8)의 표는 아홉 실행의 출력을 옮긴 것이다.
 **버전** — 2026-12-31 에 Maven Central 의 `maven-metadata.xml` 로 확인한 H2 의 최신 버전이 2.6.260(2026-12-18)이다. 드라이버가 알린 JDBC 버전은 4.3 이다.
 **경계** — 원자성과 격리 수준의 원리 · 연결 풀 · `@Transactional` · 인젝션의 방어 · 묶음의 성능은 위 「관련 자료」의 글들이 정본이다. 여기는 **`java.sql` 의 타입과 메서드가 무엇을 돌려주고 언제 던지는가**만 다룬다. 실험의 DB 가 H2 하나라서 PostgreSQL · MySQL 의 드라이버에서 달라지는 것은 「이 드라이버의 관찰」로 갈라 적었고 돌려 보지 않았다.
 선행 — [26번](../26-try-with-resources/).

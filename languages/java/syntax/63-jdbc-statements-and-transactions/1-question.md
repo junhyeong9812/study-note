@@ -29,7 +29,7 @@ public class Main {
 (ㄴ) java Main.java
 ```
 
-조건 — `h2-2.6.260.jar` 는 H2 데이터베이스와 그 JDBC 드라이버가 든 jar 다. 이 jar 안에는 `META-INF/services/java.sql.Driver` 라는 파일이 있고 내용은 `org.h2.Driver` 한 줄이다. `jdbc:h2:mem:shop` 은 H2 가 받는 URL 이고, `jdbc:acme:` 로 시작하는 URL 을 받는 드라이버는 어느 쪽 클래스패스에도 없다.
+조건 — `h2-2.6.260.jar` 는 H2 데이터베이스와 그 JDBC 드라이버가 든 jar 다. `jdbc:h2:mem:shop` 은 H2 가 받는 URL 이고, `jdbc:acme:` 로 시작하는 URL 을 받는 드라이버는 어느 쪽 클래스패스에도 없다.
 
 - (ㄱ)에서 두 URL 은 각각 어떤 줄을 찍는가? `autoCommit=` 뒤에는 무엇이 오는가?
 - 이 소스에는 `org.h2.Driver` 라는 이름도 `Class.forName` 도 없다. (ㄱ)에서 `DriverManager` 는 H2 의 드라이버를 어떻게 찾았는가?

@@ -125,7 +125,7 @@
 
 - `java.sql` 의 타입과 메서드가 무엇을 돌려주고 언제 던지는가: 연결 얻기(`DriverManager` 가 드라이버를 찾는 법 · `No suitable driver` · `DataSource`) · 실행 메서드 셋의 반환값 · `PreparedStatement` 의 자리표(1 부터 · 값의 자리에만 · 남는 값) · `ResultSet` 의 커서와 `NULL`(`getInt` 의 0 · `wasNull` · `getObject`) · 닫히는 차례(문장을 닫거나 다시 실행하면 결과가 닫힌다) · 자동 커밋과 `setAutoCommit(false)` · `commit` / `rollback` 의 관용구와 세이브포인트 · `SQLException` 의 `SQLState` 와 하위 클래스 · 생성된 키와 묶어 보내기.
 - API 의 계약까지만 맡았다. 원자성과 격리 수준 · 연결 풀 · `@Transactional` · 인젝션의 방어 · 묶음의 성능은 `cs/` 의 글을 가리켰다.
-- 파일: `1-question.md`(10문항) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합) · `metadata.md`. 영역 목록(`languages/java/syntax/README.md`)에 63번 줄 · 주제 수 · 겹침 표 한 줄 · 「더한 주제」에 한 마디를 더했다.
+- 파일: `1-question.md`(10문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합) · `metadata.md`. 영역 목록(`languages/java/syntax/README.md`)에 63번 줄 · 주제 수 · 겹침 표 한 줄 · 「더한 주제」에 한 마디를 더했다.
 
 ### 꼴에서 정한 것
 
@@ -149,6 +149,7 @@
 - Java SE 21 API 문서 — `java.sql` 의 `DriverManager`(드라이버를 올리는 두 길 · `DataSource` 가 권하는 길이라는 말 · URL 의 꼴) · `Driver` · `Connection`(자동 커밋이 기본 · `setAutoCommit` 이 커밋하는 때 · `commit` / `rollback` 의 `Throws` · `close` 와 끝내지 않은 트랜잭션 · `setSavepoint` · `rollback(Savepoint)` · `setTransactionIsolation`) · `Statement`(열린 결과는 하나 · 실행 메서드 셋의 반환과 `Throws` · `close` 가 결과를 닫는다 · `setQueryTimeout` · `getGeneratedKeys` · `executeBatch`) · `PreparedStatement`(정의 · 자리의 번호 · `clearParameters`) · `ResultSet`(커서의 처음 자리 · 앞으로만 · 열 번호와 이름 · `getInt` 의 `NULL` · `wasNull` · 저절로 닫히는 때) · `SQLException` 과 하위 클래스 여섯 · `BatchUpdateException` · `Savepoint` · `javax.sql.DataSource`. <https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/package-summary.html> 아래의 쪽들.
 - JDBC 4.3 명세(2017-07 · 유지 보수 판) — 8.5절(`SQLState` 의 앞 두 글자와 하위 클래스의 표 둘) · 9.4절(`Class.forName` 으로 올리던 코드는 그대로 돈다) · 9.6절(`DataSource`) · 9.6.4.1절(연결을 닫으면 문장이 닫힌다) · 10.1절(트랜잭션을 여는 API 는 없다 · 자동 커밋이 커밋하는 때) · 13.1.4절 · 15.2.5절(결과가 닫히는 때). <https://download.oracle.com/otn-pub/jcp/jdbc-4_3-mrel3-spec/jdbc4.3-fr-spec.pdf>
 - H2 — Features(메모리 DB 는 마지막 연결이 닫히면 사라진다 · `DB_CLOSE_DELAY=-1`) · Tutorial(들어 있는 연결 풀) · 첫 쪽(버전과 날짜). <https://www.h2database.com/html/features.html>
+- 다른 드라이버의 소스(출처 대조에서 더함) — pgjdbc `REL42.7.15` 의 `PSQLException.java` · `QueryExecutorImpl.java`, Connector/J `26.10.0` 의 `StatementImpl.java`.
 - 버전의 확인 — Maven Central 의 `com/h2database/h2/maven-metadata.xml`: 최신 2.6.260. jar 의 SHA-1 을 같은 곳의 `.sha1` 과 맞춰 봤다.
 
 ### 돌린 실험과 돌리지 못한 것
@@ -171,9 +172,12 @@
 
 ### 확인하지 못한 것
 
-- 실험의 DB 가 H2 하나다. 글이 「이 드라이버의 관찰」로 적은 것 — 자동 커밋에서 `commit()` · `rollback()` 이 던지지 않은 것, 실패한 문장 뒤에도 트랜잭션이 열려 있던 것, 끝내지 않고 닫은 트랜잭션이 되돌려진 것, `executeQuery` 에 준 `UPDATE` 가 적용되지 않은 것, 묶음이 실패 뒤에도 계속된 것, 닫힌 연결의 문장이 `isClosed()` 에 `false` 를 답한 것, `AS` 를 붙인 열을 원래 이름으로 읽은 것, 풀이 돌려받으며 되돌린 것 — 이 PostgreSQL · MySQL 의 드라이버에서 어떤지는 돌리지 않았다. PostgreSQL 과 MySQL 이 실패한 트랜잭션을 달리 다룬다는 것은 `cs/database/13` 의 실험에 기댔다.
+- 실험의 DB 가 H2 하나다. 글이 「이 드라이버의 관찰」로 적은 것 — 자동 커밋에서 `commit()` · `rollback()` 이 던지지 않은 것, 실패한 문장 뒤에도 트랜잭션이 열려 있던 것, 끝내지 않고 닫은 트랜잭션이 되돌려진 것, `executeQuery` 에 준 `UPDATE` 가 적용되지 않은 것, 묶음이 실패 뒤에도 계속된 것, 닫힌 연결의 문장이 `isClosed()` 에 `false` 를 답한 것, `AS` 를 붙인 열을 원래 이름으로 읽은 것, 풀이 돌려받으며 되돌린 것 — 이 PostgreSQL · MySQL 의 드라이버에서 어떤지는 돌리지 않았다. pgjdbc 가 하위 클래스를 던지지 않는 것과 Connector/J 가 키를 달라고 하지 않은 문장의 `getGeneratedKeys()` 에서 던지는 것은 소스로만 봤다. PostgreSQL 과 MySQL 이 실패한 트랜잭션을 달리 다룬다는 것은 `cs/database/13` 의 실험에 기댔다.
 - `SQLState` 가 다섯 글자이고 앞 두 글자가 갈래라는 것은 명세 8.5절의 표(「SQL State Class」)와 실행에서 본 값까지다. SQL 표준의 본문은 열지 않았다.
-- `for (Throwable t : e)` 가 도는 차례(예외 하나마다 원인을 지난 뒤 다음 예외)는 돌려서 본 것이다. `SQLException.iterator` 의 문서 문장과 대조하지 않았다.
 - `setString(자리, null)` 이 `NULL` 을 넣는 것과 H2 가 자리표 문장의 문법을 `prepareStatement` 에서 확인하는 것은 이 드라이버의 실행 결과다.
 - 질문 7의 (가)는 다른 메서드와 한 클래스에 두면 그 클래스 전체가 컴파일되지 않으므로 (가)만 든 파일로 컴파일 오류를 확인했다. 질문 글에는 다섯 메서드를 한 클래스의 꼴로 실었다.
 - `languages/` 는 `check_notes.py --all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 절 이름 아홉이 정리 글의 제목과 같은 것 · 상대 링크의 실재 · 울타리의 짝은 따로 대조했다. `check_question_form.py` 는 이 폴더에서 PASS 다.
+
+### 출처 대조
+
+정리 글의 문장과 표 줄 약 300개(기계로 센 수 — 안내 문장도 들어 있다)를 읽으며 사실을 적은 것을 Java SE 21 API 문서 · JDBC 4.3 명세 · H2 의 문서와 Maven Central 을 새로 받아 대조했다. 출처의 영문 인용은 받은 쪽과 글자가 모두 같았다. 정리 글의 실험 열 묶음, 질문 열 개의 소스, 정답 10의 고친 메서드, 단계 학습의 바꾼 질문을 JDK 21.0.5 · H2 2.6.260 으로 다시 돌렸고 글에 실린 출력과 같았다. 정리 글에서 바로잡은 것 — 26번의 글자와 다른 인용 · `SQLException` 에 담긴 것의 수(넷이라 적고 다섯을 꼽았다) · 하위 클래스가 드라이버를 넘어 같다고 한 것(명세는 그렇게 요구하지만 pgjdbc 42.7.15 의 소스는 `PSQLException` 하나로 던진다 — 불릿을 더하고 표 둘과 핵심 문장을 맞췄다) · 키를 달라고 하지 않은 `getGeneratedKeys()` 의 빈 결과를 드라이버의 관찰로 옮긴 것(Connector/J 는 던진다) · 출력의 일부만 실은 절을 실행 환경에 다 적지 않은 것. 질문 7의 답이 기대는 사실(PostgreSQL 은 실패한 트랜잭션의 `COMMIT` 을 되돌림으로 끝낸다)을 (7)에 더했다. 질문 1의 조건에서 답을 먼저 말하던 문장을 뺐다. 정답은 8 · 9를 위의 것에 맞추고, 10의 고친 메서드가 커밋하기 전에 「주문 완료」를 찍던 차례를 바꿨다. 단계 학습은 답을 흘리던 힌트 넷, 그대로는 컴파일되지 않던 바꾼 질문 하나(Q1 의 `Class.forName`), 위의 것에 맞춘 둘을 고쳤다. 예외의 사슬이 도는 차례는 `SQLException.iterator` 의 문서에서 해당 문장을 찾아 「확인하지 못한 것」에서 뺐다. 남은 약한 곳은 실험의 DB 가 H2 하나라는 것과, 다른 두 드라이버의 동작을 소스로만 본 것이다.

@@ -176,7 +176,7 @@ A.java:14: error: cannot find symbol
 
 **왜 그런가**
 
-- ★ **(1)과 (2)는 같은 `catch` 로 들어간다.** `UNIQUE` 중복과 `NOT NULL` 위반은 둘 다 무결성 제약 위반(앞 두 글자 `23`)이고 `SQLIntegrityConstraintViolationException` 이다. 둘을 가르려면 `SQLState` 의 다섯 글자나 오류 코드를 봐야 하는데, 뒤 세 글자와 오류 코드는 DB 마다 달라 드라이버를 바꾸면 그대로가 아니다.
+- ★ **(1)과 (2)는 같은 `catch` 로 들어간다.** `UNIQUE` 중복과 `NOT NULL` 위반은 둘 다 무결성 제약 위반(앞 두 글자 `23`)이고 `SQLIntegrityConstraintViolationException` 이다. 둘을 가르려면 `SQLState` 의 다섯 글자나 오류 코드를 봐야 하는데, 뒤 세 글자와 오류 코드는 DB 마다 달라 드라이버를 바꾸면 그대로가 아니다. 하위 클래스를 던지지 않는 드라이버(PostgreSQL 의 pgjdbc)라면 둘 다 `W` 로 들어간다 — 그때도 앞 두 글자 `23` 은 볼 수 있다.
 - **(3)은 없는 테이블이라 `42`(문법 오류 또는 접근 규칙 위반) — `SQLSyntaxErrorException` 이다.**
 - **(4)는 `W` 다.** 열보다 긴 값은 데이터 예외(`22`) — `SQLDataException` 이고, 이 클래스를 받는 `catch` 가 없어 맨 아래의 `SQLException` 이 받았다.
 - **(5)는 성공이다.** 맞는 행이 없는 `UPDATE` 는 예외가 아니다(반환값 0).
@@ -200,7 +200,7 @@ A.java:14: error: cannot find symbol
 
 **왜 그런가**
 
-- ★ **(가)와 (나)의 차이는 `Statement.RETURN_GENERATED_KEYS` 다.** 이 옵션을 줘서 만든 문장만 `getGeneratedKeys()` 에 키를 담는다. 옵션이 없으면 빈 결과라 `next()` 가 `false` 다. 행은 둘 다 들어갔다.
+- ★ **(가)와 (나)의 차이는 `Statement.RETURN_GENERATED_KEYS` 다.** (가)는 키를 달라고 해서 만든 문장이라 `getGeneratedKeys()` 에 키가 담긴다. (나)는 달라고 하지 않아 이 드라이버에서는 빈 결과라 `next()` 가 `false` 다. 행은 둘 다 들어갔다.
 - **`addBatch()` 는 쌓기만 한다.** 그래서 「addBatch 뒤」 줄에 `cap` 이 없다. `executeBatch()` 가 보낸다.
 - ★ **(다)는 「실패」 줄이다.** 가운데의 `pen` 이 중복이라 `BatchUpdateException` 이 났다. 배열은 쌓은 차례대로의 결과 — 첫째 1행, 둘째 실패(-3), 셋째 1행이다. 이 드라이버는 실패한 뒤에도 계속 실행했고, 자동 커밋이라 `cap` 과 `nib` 이 남았다.
 - ★ **(라)는 배열이 같아도 남은 것이 없다.** `box` 와 `bag` 은 실행됐지만 자동 커밋을 꺼 둬서 커밋 전이었고, `con.rollback()` 이 둘을 되돌렸다.
@@ -240,6 +240,7 @@ placeOrder(nib, 1)
 ```java
 static void placeOrder(Connection con, String item, int qty) throws SQLException {
     boolean before = con.getAutoCommit();
+    long orderId;
     con.setAutoCommit(false);
     try (PreparedStatement find = con.prepareStatement("SELECT stock FROM item WHERE name = ?");
          PreparedStatement take = con.prepareStatement("UPDATE item SET stock = stock - ? WHERE name = ? AND stock >= ?");
@@ -256,9 +257,10 @@ static void placeOrder(Connection con, String item, int qty) throws SQLException
         add.executeUpdate();
         try (ResultSet keys = add.getGeneratedKeys()) {
             keys.next();
-            System.out.println("  주문 완료: 주문 번호 " + keys.getLong(1));
+            orderId = keys.getLong(1);
         }
         con.commit();
+        System.out.println("  주문 완료: 주문 번호 " + orderId);        // 커밋한 뒤에 알린다
     } catch (SQLException | RuntimeException e) {
         con.rollback();
         throw e;
@@ -285,4 +287,4 @@ placeOrder(nib, 1)          주문 실패: 02000 없는 상품: nib
 이 파일의 출력은 모두 Temurin **JDK 21.0.5** · **H2 2.6.260**(메모리 DB)으로 질문 글의 소스를 그대로 돌려 받은 것이다(`java -cp h2-2.6.260.jar Main.java`).
 7번의 컴파일 오류는 (가)의 메서드만 든 파일을 `javac` 로 컴파일한 것이고 오류의 끝 두 줄(`location` · 오류 수)을 뺐다. 10번의 고친 메서드는 같은 `main` 으로 돌렸고, 그 출력은 호출마다의 세 줄을 한 줄로 모으면서 같은 상태 줄과 긴 메시지의 뒤쪽을 줄였다.
 4번과 5번의 「고치자 이렇게 나왔다」는 고친 소스를 따로 돌려 본 것이다.
-`SQLState` 의 뒤 세 글자 · 메시지의 글자 · 2번의 `g` · 6번에서 `rollback()` 이 던지지 않은 것 · 7번의 (나) · 9번에서 묶음이 실패 뒤에도 계속된 것은 **이 드라이버의 관찰**이다.
+`SQLState` 의 뒤 세 글자 · 메시지의 글자 · 2번의 `g` · 6번에서 `rollback()` 이 던지지 않은 것 · 7번의 (나) · 8번에서 하위 클래스로 던져진 것 · 9번의 (나) · 9번에서 묶음이 실패 뒤에도 계속된 것은 **이 드라이버의 관찰**이다.
