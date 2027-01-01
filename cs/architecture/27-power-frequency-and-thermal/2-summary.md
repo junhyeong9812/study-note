@@ -6,10 +6,11 @@
 
 ```text
   같은 코드 · 같은 입력 · 같은 코어를 세 번 쟀다
-    쉬다가 바로 잰 첫 구간        명령어당 시간이 서너 배
+    쉬다가 바로 잰 첫 구간        되풀이당 시간이 많게는 서너 배
     계속 돌리며 잰 구간           기준
     다른 코어 일곱이 함께 돌 때    약 1.3배
-  명령어 수도 CPI도 그대로다. 달라진 것은 사이클 시간이다
+  레지스터만 쓰는 일이라 명령어 수도 CPI도 그대로라고 본다
+  (카운터로 세지는 않았다). 달라진 것은 사이클 시간이다
 ```
 
 - 클록 주파수는 제품 상자에 적힌 값 하나가 아니다. 프로세서와 운영체제가 부하 · 전력 · 온도를 보고 실행 중에 계속 바꾼다.
@@ -31,7 +32,7 @@
 
 ## 동작·원리
 
-이 절의 실험은 모두 한 PC에서 돌렸다. 노트북이고 CPU는 i7-13700HX(P 코어 8개 · E 코어 8개, 하드웨어 스레드 24개), Linux 7.0.0-44, gcc 13.3, 2027-01-02, 전원 어댑터 연결. 다른 작업이 함께 돌고 있었다(load average 3–7). 권한 없이 읽을 수 있는 sysfs만 썼다.
+이 절의 실험은 모두 한 PC에서 돌렸다. 노트북이고 CPU는 i7-13700HX(P 코어 8개 · E 코어 8개, 하드웨어 스레드 24개), Linux 7.0.0-44, gcc 13.3, 2027-01-02, 전원 어댑터 연결. 다른 작업이 함께 돌고 있었다(load average 3–7. 실험 2의 둘째 · 셋째 회는 실험 5에 이어 돌려 시작할 때 24 · 11이었다). 권한 없이 읽을 수 있는 sysfs만 썼다.
 
 ### 1. 전력은 어디로 나가나 — 동적 전력과 정적 전력
 
@@ -99,8 +100,8 @@ base_frequency                                2100000
 energy_performance_preference                 balance_performance
 ```
 
-- 관찰 1: 드라이버가 `intel_pstate`이고 고를 수 있는 것은 `performance`와 `powersave` 둘뿐이다. `/sys/devices/system/cpu/intel_pstate/status`는 `active`였다. 위 문서가 말한 능동 모드다. EPP는 `balance_performance`이고 고를 수 있는 값은 `default` · `performance` · `balance_performance` · `balance_power` · `power`였다.
-- 관찰 2: 범위는 0.8–4.8 GHz로 여섯 배다. `base_frequency`는 2.1 GHz다. 문서는 이 값보다 높은 주파수가 터보 범위라고 적는다(3절). CPU 16은 0.8–3.7 GHz, `base_frequency` 1.5 GHz였다.
+- 관찰 1: 드라이버가 `intel_pstate`이고 고를 수 있는 것은 `performance`와 `powersave` 둘뿐이다. `/sys/devices/system/cpu/intel_pstate/status`는 `active`였다. 위 문서가 말한 능동 모드다. `base_frequency` 파일은 HWP가 켜져 있을 때만 있으므로(같은 문서) HWP도 켜져 있다. EPP는 `balance_performance`이고 고를 수 있는 값은 `default` · `performance` · `balance_performance` · `balance_power` · `power`였다.
+- 관찰 2: 범위는 0.8–4.8 GHz로 여섯 배다. `base_frequency`는 2.1 GHz다. 문서는 이 값보다 높은 주파수가 터보 범위라고 적는다(3절). CPU 16은 0.8–3.7 GHz, `base_frequency` 1.5 GHz였다. P 코어 여덟 가운데 둘(CPU 8 · 9와 12 · 13)은 `cpuinfo_max_freq`가 5.0 GHz다.
 
 ### 3. 잠깐 더 빠르게 — 터보
 
@@ -115,7 +116,7 @@ energy_performance_preference                 balance_performance
 ```
 
 - 커널 문서 "intel_pstate"의 "Turbo P-states Support" 절이 적는 성질은 셋이다.
-  - P-state의 범위는 터보 문턱을 경계로 둘로 나뉜다. 위쪽이 터보 P-state다. 전력이 충분하고 패키지의 열 한도를 넘지 않을 때 프로세서가 코어 한둘의 P-state를 기회가 되는 대로 올린다.
+  - P-state의 범위는 터보 문턱을 경계로 둘로 나뉜다. 위쪽이 터보 P-state다. 전력이 충분하고 패키지의 열 한도를 넘지 않을 때 프로세서가 하나 이상의 코어의 P-state를 기회가 되는 대로 올린다.
   - 터보 P-state는 **버틸 수 있는 상태가 아니다**. 어느 CPU도 그 상태에 무한정 머문다는 보장이 없다. 패키지 안의 전력 분배가 바뀌거나 너무 오래 쓰면 열 한도를 넘을 수 있기 때문이다. 문턱 아래의 P-state는 대체로 버틸 수 있다.
   - 쓸 수 있는 최고 터보 P-state는 **함께 도는 코어 수**에 달려 있다. 세 코어가 함께 쓸 수 있는 최고는 보통 두 코어의 것보다 낮고, 그것은 한 코어의 것보다 낮다.
 - x86에서 터보를 쓸지는 하드웨어가 정한다(커널 문서 "CPU Performance Scaling"의 "Frequency Boost Support"). 소프트웨어는 허락만 한다. `intel_pstate`에서는 `/sys/devices/system/cpu/intel_pstate/no_turbo`에 1을 쓰면 터보 P-state를 쓰지 못한다.
@@ -144,10 +145,10 @@ threads 24  first cpu4    1912 units/s (2.615 ns/iter)  last cpu23    1541 units
 | 8 (P 코어마다 하나) | 2.425–2.429 ns | 약 1.32 |
 | 16 (P 8 + E 8) | 2.629–2.648 ns | 약 1.44 |
 
-- 관찰 1: 코드와 코어가 같은데 이웃 코어가 일하기 시작하면 내 스레드가 느려진다. 캐시도 메모리도 나눠 쓰지 않는 일이다. 달라진 것은 사이클 시간이다.
+- 관찰 1: 코드와 코어가 같은데 이웃 코어가 일하기 시작하면 내 스레드가 느려진다. 캐시도 메모리도 나눠 쓰지 않는 일이다. 달라진 것은 사이클 시간이다(명령어 수와 CPI는 카운터를 읽을 권한이 없어 세지 않았다. 일의 모양에서 끌어낸 해석이다).
 - 관찰 2: 여덟 스레드의 합계는 하나일 때의 약 6.1배다(16,481–16,525 대 2,719–2,727). 코어를 여덟 배 써도 여덟 배가 되지 않는다. [reliability/20](../../reliability/20-performance-method-and-amdahl/2-summary.md)의 Amdahl 식이 보지 않는 손실이다. 직렬 구간이 없어도 생긴다.
 - 관찰 3: 끝에 읽은 `scaling_cur_freq`는 스레드 하나일 때 3,063 MHz, 여덟일 때 2,072–2,208 MHz였다(첫 회). `cpuinfo_max_freq`의 4.8 GHz에는 하나일 때도 가지 않았다. 까닭은 가르지 못했다. 다른 작업이 이미 코어 몇 개를 쓰고 있었고, 전력 상한(6절)을 읽을 권한이 없었다.
-- 24 스레드 줄은 SMT 형제까지 채운 것이다. 이 일은 형제와 나눠 쓸 자원이 적어 스레드당 속도가 16일 때와 비슷했다. 캐시나 실행 포트를 다투는 일이면 다르다([20편](../20-multicore-and-numa/2-summary.md) 2절).
+- 24 스레드 줄은 SMT 형제까지 채운 것이다. 이 일은 형제와 나눠 쓸 자원이 적어 스레드당 속도가 대체로 16일 때와 비슷했다. 다만 셋째 회에서는 CPU 4의 되풀이당 시간이 3.238 ns로 튀었다. 캐시나 실행 포트를 다투는 일이면 다르다([20편](../20-multicore-and-numa/2-summary.md) 2절).
 
 ### 4. 할 일이 없을 때 — 유휴 상태(C-state)
 
@@ -214,8 +215,8 @@ run  9  ns/iter: unit1 1.648  unit10 1.661  unit100 2.060  unit1000 1.937   freq
 run 10  ns/iter: unit1 6.627  unit10 4.795  unit100 1.621  unit1000 1.686   freq before/after 821958 / 3581061 kHz
 ```
 
-- 관찰 1: 열 번 가운데 여섯 번은 첫 단위가 4.6–6.8 ns로, 다 올라온 뒤(1.6–2.0 ns)의 서너 배였다. 그 여섯 번은 100번째 단위에서 1.6–2.1 ns가 돼 있었다. 단위마다 찍은 따로의 실행 둘에서는 시작 뒤 9 ms 지점의 단위가 4.9–5.2 ns, 16 ms 지점의 단위가 2.2–2.3 ns였다.
-- 관찰 2: 나머지 네 번은 처음부터 빨랐다. 어느 쪽이 될지는 실행 전에 그 코어가 무엇을 하고 있었느냐에 달려 있다(해석). 짧은 벤치마크를 한 번 재면 이 둘 가운데 하나를 뽑는 셈이다.
+- 관찰 1: 열 번 가운데 여섯 번은 첫 단위가 4.6–6.8 ns로, 다 올라온 뒤(1.6–2.0 ns)의 2.3–3.9배, 대개 서너 배였다. 그 여섯 번은 100번째 단위에서 1.6–2.1 ns가 돼 있었다. 단위마다 찍은 따로의 실행 셋 가운데 느리게 시작한 둘에서는 시작 뒤 9 ms 지점의 단위가 4.9–5.2 ns, 16 ms 지점의 단위가 2.2–2.3 ns였다.
+- 관찰 2: 나머지 네 번은 처음부터 빨랐다. 어느 쪽이 될지는 실행 전에 그 코어가 무엇을 하고 있었느냐에 달려 있다(해석). 몇 번이 느리게 시작할지도 일정하지 않다. 같은 날 다시 돌린 열 번에서는 세 번만 그랬다. 짧은 벤치마크를 한 번 재면 이 둘 가운데 하나를 뽑는 셈이다.
 
 `burst.c`는 같은 단위 200개를 사이에 쉬는 시간을 두고 돌렸다. 쉬는 시간만 바꿨다.
 
@@ -229,7 +230,7 @@ gap   10000 us  unit time  p10   358.0  median   668.6  p90  1354.9 us   (median
 gap  100000 us  unit time  p10   352.8  median   913.5  p90  1361.3 us   (median 4.568 ns/iter)
 ```
 
-- 관찰 3: 일의 양은 같다. 3회의 중앙값은 쉬지 않을 때 332.5–355.7 µs, 1 ms씩 쉴 때 481.7–542.9 µs, 10 ms씩 쉴 때 668.6–989.4 µs, 100 ms씩 쉴 때 913.5–1,015.2 µs였다. 사이에 100 ms씩 쉬면 단위 하나가 약 2.6–3.1배 오래 걸린다. 쉰 시간은 잰 구간에 들어 있지 않다. 깨어난 뒤에 잰 것이다.
+- 관찰 3: 일의 양은 같다. 3회의 중앙값은 쉬지 않을 때 332.5–355.7 µs, 1 ms씩 쉴 때 481.7–542.9 µs, 10 ms씩 쉴 때 668.6–989.4 µs, 100 ms씩 쉴 때 913.5–1,015.2 µs였다. 사이에 100 ms씩 쉬면 단위 하나가 약 2.6–3.1배 오래 걸린다(같은 날 다시 돌린 한 회는 약 2.5배). 쉰 시간은 잰 구간에 들어 있지 않다. 깨어난 뒤에 잰 것이다.
 - 관찰 4: 100 µs 쉬는 것은 차이가 없고 1 ms부터 느려진다. 쉬는 시간이 길수록 퍼짐도 커진다. 10 ms · 100 ms 줄에서 p10은 350 µs 안팎 그대로인데 p90은 1,350–1,380 µs다(3회 범위).
 - 이것이 "부하가 낮을 때 요청 하나는 오히려 느린" 까닭의 하나다. 요청이 드문드문 오는 서버는 이 실험의 아래쪽 줄에 산다. 부하 시험은 위쪽 줄에서 잰다.
 
@@ -241,17 +242,18 @@ gap  100000 us  unit time  p10   352.8  median   913.5  p90  1361.3 us   (median
             └──────────────┘                        │  팬을 돌린다(active)        │
                                                     │  프로세서를 늦춘다(passive) │
   프로세서 자신도 따로 지킨다                         └───────────────────────────┘
-    온도 한계 → 스스로 클록을 조인다(커널 로그: cpu clock is throttled)
+    온도 한계 → 스스로 클록을 조인다(커널이 횟수를 센다: package_throttle_count)
     전력 한계 → 창(window) 동안의 평균 전력을 상한 아래로(RAPL)
 ```
 
 - 리눅스의 열 관리는 두 가지 객체로 이루어진다(커널 문서 "Generic Thermal Sysfs driver How To"). 온도를 알려 주는 thermal zone과, 식히는 수단인 cooling device(팬 · 프로세서 등)다. `/sys/class/thermal/thermal_zone<N>/temp`는 밀리도(섭씨)다.
   - *trip point*: 넘으면 조치를 하는 온도. ACPI thermal zone의 종류는 `critical` · `hot` · `passive` · `active`다(커널 ABI 문서 `sysfs-class-thermal`).
   - `critical`을 넘으면 커널은 하드웨어를 지키려고 전원을 끄거나 다시 시작한다(같은 How To의 "Critical Events").
-- 프로세서는 운영체제와 별개로 스스로 지킨다. 커널의 `drivers/thermal/intel/therm_throt.c`는 프로세서가 보낸 열 인터럽트를 받아 로그를 남기고 횟수를 센다. 로그의 글은 `temperature is above threshold, cpu clock is throttled`다.
+- 프로세서는 운영체제와 별개로 스스로 지킨다. 커널의 `drivers/thermal/intel/therm_throt.c`는 프로세서가 보낸 열 인터럽트를 받아 횟수를 센다. 뜨거운 상태가 이어지면 로그도 남긴다. 로그의 글은 `temperature is above threshold, cpu clock is throttled`다.
+  - 로그는 일어날 때마다 남지 않는다. 같은 소스는 1초 간격으로 상태를 다시 확인해, 식었으면 그만두고 평균 온도가 더 올랐을 때만 그 글을 찍는다. 한 번 찍으면 300초 동안은 다시 찍지 않는다. 짧은 스로틀링은 횟수에만 남는다(실험 5의 관찰 3).
   - *열 스로틀링(thermal throttling)*: 온도가 한계에 닿아 프로세서가 클록을 조여 전력을 줄이는 것. 터보가 꺼지는 정도가 아니라 문턱 아래로도 내려갈 수 있다. "intel_pstate" 문서는 문턱 아래의 P-state도 열 압박이나 전력 한도 위반 때는 프로세서가 더 낮출 수 있다고 적는다.
   - 센 값은 `/sys/devices/system/cpu/cpu<N>/thermal_throttle/`에 있다. `package_throttle_count`(횟수) · `package_throttle_total_time_ms`(조여진 누적 시간) · `package_throttle_max_time_ms`(한 번에 가장 길었던 시간)와, 코어 단위의 같은 셋이다(같은 소스의 주석).
-- 전력 쪽의 상한은 RAPL이다. 커널 문서 "Power Capping Framework"에 따르면 Intel RAPL(Running Average Power Limit)은 전력 구역마다 제약을 하나 이상 건다. 제약은 이름(`long_term` · `short_term` · `peak_power`) · 전력 상한 · 시간 창으로 이루어진다. 상한은 그 창 동안에 적용된다.
+- 전력 쪽의 상한은 RAPL이다. 커널 문서 "Power Capping Framework"에 따르면 Intel RAPL(Running Average Power Limit)은 전력 구역마다 제약을 하나 이상 건다. 제약은 이름(`long_term` · `short_term` · `peak_power`) · 전력 상한 · 시간 창으로 이루어진다. 상한은 그 창 동안에 적용된다. `peak_power`에는 시간 창이 없다.
   - 창이 긴 낮은 상한과 창이 짧은 높은 상한이 함께 있으면, 잠깐은 높은 전력으로 돌고 오래 돌면 낮은 상한으로 내려온다(해석). 3절의 "터보는 버틸 수 있는 상태가 아니다"의 전력 쪽 얼굴이다.
 - 식히는 수단에는 주파수를 깎는 것 말고 유휴를 끼워 넣는 것도 있다. 커널 문서 "CPU Idle Cooling"은 제어 주기마다 정해진 시간만큼 CPU를 강제로 유휴에 넣어(idle injection) 전력과 열을 줄이는 방법을 적고, 그 대가로 깊은 유휴에서 깨어나는 지연이 더해진다고 적는다.
 
@@ -269,8 +271,8 @@ threads 24  first cpu4    1782 units/s (2.806 ns/iter)  last cpu23    1471 units
 ```
 
 - 관찰 1: 100초 동안 P 코어(CPU 4)는 1,957–2,782 MHz, E 코어(CPU 23)는 1,716–2,185 MHz 사이였다. `cpuinfo_max_freq`(4.8 · 3.7 GHz)의 절반 안팎이다. 온도는 66 °C에서 74 °C까지 올랐다.
-- 관찰 2: 이 실행에서 열 스로틀링은 일어나지 않았다. `package_throttle_count`가 그대로였고, 온도도 이 PC의 trip point(`acpitz` zone의 `critical` 105 °C)에서 멀었다. 주파수를 붙잡은 것은 온도가 아니라 전력 쪽 상한으로 보인다(해석). 패키지 전력을 읽을 수 없어 확인하지 못했다.
-- 관찰 3: 이 PC가 열 스로틀링을 겪지 않는 것은 아니다. 부팅 뒤 9일 16시간 동안 쌓인 값은 `package_throttle_count` 61,080번, `package_throttle_total_time_ms` 286,466 ms(약 4.8분), `package_throttle_max_time_ms` 298 ms였다. `core_throttle_count`는 0이었다.
+- 관찰 2: 이 실행에서 열 스로틀링은 일어나지 않았다. `package_throttle_count`가 그대로였고, 온도도 이 PC의 trip point(`acpitz` zone의 `critical` 105 °C, `TCPU` zone의 `passive` 110 °C)에서 멀었다. 주파수를 붙잡은 것은 온도가 아니라 전력 쪽 상한으로 보인다(해석). 패키지 전력을 읽을 수 없어 확인하지 못했다.
+- 관찰 3: 이 PC가 열 스로틀링을 겪지 않는 것은 아니다. 부팅 뒤 9일 16시간 동안 쌓인 값은 `package_throttle_count` 61,080번, `package_throttle_total_time_ms` 286,466 ms(약 4.8분), `package_throttle_max_time_ms` 298 ms였다. `core_throttle_count`는 0이었다. 그런데 같은 부팅의 커널 로그에는 스로틀의 글이 한 줄도 없었다. 한 번에 길어야 0.3초라 로그의 조건에 닿지 않은 것으로 보인다(해석).
 - RAPL의 제약은 읽을 수 있었다. `/sys/class/powercap/intel-rapl-mmio:0/`(이름 `package-0`)에서 `long_term`은 55 W에 창 약 32초(31,981,568 µs), `short_term`은 130 W에 창 2,440 µs였다. 같은 패키지의 `intel-rapl:0/`은 `long_term`이 200 W로 달랐다. 어느 쪽이 실제로 걸리는지는 확인하지 못했다. 쓴 에너지(`energy_uj`)는 이 PC에서 root만 읽을 수 있었다(`허가 거부`). 커널 소스 `drivers/powercap/powercap_sys.c`가 이 파일의 읽기 권한을 소유자에게만 준다(`S_IRUSR`).
 
 ### 7. 천천히 하기와 빨리 끝내고 쉬기 — 에너지의 셈
@@ -280,7 +282,7 @@ threads 24  first cpu4    1782 units/s (2.806 ns/iter)  last cpu23    1471 units
 - Le Sueur · Heiser(2010)는 2003 · 2006 · 2009년의 AMD Opteron 세 세대에서 메모리에 묶인 벤치마크(`181.mcf`)로 이것을 쟀다.
   - 옛 두 플랫폼에서는 DVFS로 에너지를 줄일 수 있었다(경우에 따라 34%까지).
   - 가장 새 플랫폼(2009)에서는 DVFS를 쓰면 세 경우 모두 에너지가 **늘었다**.
-  - 까닭으로 든 것: 트랜지스터가 작아지며 정적 전력이 커지고 전압을 낮출 수 있는 폭이 좁아졌다. 메모리가 빨라져 CPU가 기다리는 시간이 줄었다. 유휴 상태가 좋아졌다. 유휴 전력이 낮을수록 DVFS의 이득이 줄고, 높은 주파수로 돌고 더 오래 쉬는 쪽이 에너지를 덜 쓴다. 다만 끝난 뒤 기계가 꺼지지 않고 유휴로 남으므로, 쉬는 동안의 전력을 셈에 넣으면 결론이 달라질 수 있다고도 적는다.
+  - 까닭으로 든 것: 트랜지스터가 작아지며 정적 전력이 커지고 전압을 낮출 수 있는 폭이 좁아졌다. 메모리가 빨라져 CPU가 기다리는 시간이 줄었다. 유휴 상태가 좋아졌다. 유휴 전력이 낮을수록 DVFS의 이득이 줄고, 높은 주파수로 돌고 더 오래 쉬는 쪽이 에너지를 덜 쓴다. 다만 끝난 뒤 기계가 꺼지지 않고 유휴로 남으므로, 쉬는 동안의 전력을 셈에 넣어야 한다고도 적는다. 가장 느린 실행의 길이에 맞춰 유휴 에너지를 더하자 2009년 플랫폼에서도 가장 낮은 주파수가 에너지를 가장 적게 썼다. 앞의 결론이 뒤집힌 것이다. 시스템의 유휴 전력이 133 W로 컸다(표 1).
 - 같은 논문은 Intel의 터보를 이렇게 읽는다. 다른 코어가 쉴 때 한 코어의 주파수를 올려 일을 더 짧은 시간에 끝내고 저전력 유휴로 들어간다.
 
 #### 실험 6: 논문의 동작점으로 식을 계산 (`dvfs_energy.js`)
@@ -351,7 +353,7 @@ taskset -c 4 ./bench                                           # 코어를 고�
 |---|---|---|
 | 쉬다가 시작해 낮은 동작점에서 출발 | 재기 전에 같은 일을 미리 돌린다. 짧은 일은 여러 번 되풀이한다 | 실험 4 |
 | 거버너가 주파수를 바꾼다 | 거버너를 `performance`로(root) | LLVM "Benchmarking tips" · Google Benchmark "Reducing Variance" |
-| 터보가 이웃 코어의 부하에 따라 달라진다 | `no_turbo`에 1(root). 다른 프로그램을 닫는다 | 커널 문서의 boost 절 · LLVM 문서 |
+| 터보가 이웃 코어의 부하에 따라 달라진다 | `no_turbo`에 1(root). 다른 프로그램을 닫는다 | 커널 문서의 boost 절 · LLVM 문서 · Google Benchmark 문서 |
 | 코어마다 속도가 다르다(P · E 코어) | `taskset`으로 고정 | Google Benchmark 문서 · [20편](../20-multicore-and-numa/2-summary.md) |
 | 오래 돌려 전력 · 열 상한에 닿는다 | 회 사이에 쉰다. 온도와 스로틀 횟수를 앞뒤로 적는다 | 실험 5 |
 
@@ -366,7 +368,7 @@ taskset -c 4 ./bench                                           # 코어를 고�
 |---|---|---|
 | 첫 회만 느리다 | 쉬다가 시작했나 | 5절 |
 | 스레드를 늘리니 스레드 하나가 느려졌다 | 메모리를 나눠 쓰지 않는 일에서도 그런가 | 3절 · 실험 2 |
-| 한참 돌리면 느려진다 | `thermal_throttle`의 횟수, 커널 로그, 온도 | 6절 |
+| 한참 돌리면 느려진다 | `thermal_throttle`의 횟수, 온도 | 6절 |
 | 한가할 때 요청 하나가 느리다 | 요청 사이의 간격, 유휴 상태의 exit latency | 4절 · 5절 |
 | 명령어 수와 IPC는 같은데 시간이 다르다 | 두 실행의 주파수 | [26편](../26-performance-counters-and-cpi/2-summary.md) 적용 2절의 표 |
 
@@ -395,7 +397,7 @@ taskset -c 4 ./bench                                           # 코어를 고�
 - **현상**: 초당 수천 요청의 부하 시험에서는 p99가 목표 안이었다. 운영에서 요청이 초당 몇 개일 때 요청 하나의 처리 시간이 오히려 길다.
 - **보이는 형태**: 부하가 낮은 시간대에 지연의 중앙값과 꼬리가 함께 오른다. CPU 사용률은 낮다.
 - **원인**: 요청 사이에 코어가 유휴에 들고 동작점이 내려간다. 다음 요청은 깨어나는 지연을 치르고 낮은 클록에서 출발한다(실험 4에서 100 ms 간격이면 같은 일이 약 2.6–3.1배).
-- **대처**: 부하 시험에 낮은 부하 구간을 넣는다. 지연 목표가 빡빡하면 EPP를 성능 쪽으로 두거나 유휴 지연 상한을 건다. 둘 다 쉬는 전력을 올린다. 목표가 느슨하면 그대로 둔다.
+- **대처**: 부하 시험에 낮은 부하 구간을 넣는다. 지연 목표가 빡빡하면 EPP를 성능 쪽으로 두거나 유휴 지연 상한을 건다. 둘 다 전력을 더 쓰는 쪽이다. 목표가 느슨하면 그대로 둔다.
 
 ### 3. 스레드를 코어 수만큼 늘렸는데 처리량이 그만큼 오르지 않는다
 
@@ -407,7 +409,7 @@ taskset -c 4 ./bench                                           # 코어를 고�
 ### 4. 한참 돌리면 느려진다
 
 - **현상**: 긴 빌드 · 인코딩 · 배치가 처음 몇십 초는 빠르고 그 뒤로 느려진다. 팬 소리가 커진다. 통풍이 나쁜 자리의 장비에서 더 심하다.
-- **보이는 형태**: 커널 로그의 `temperature is above threshold, cpu clock is throttled`. `package_throttle_count`가 실행 앞뒤로 늘어난다. 온도가 trip point 근처에 붙어 있다.
+- **보이는 형태**: `package_throttle_count`가 실행 앞뒤로 늘어난다. 오래 이어지면 커널 로그에 `temperature is above threshold, cpu clock is throttled`가 찍힌다. 온도가 trip point 근처에 붙어 있다.
 - **원인**: 터보 P-state는 버틸 수 있는 상태가 아니다. 전력 상한의 창이 지나거나 온도가 한계에 닿으면 프로세서가 클록을 내린다.
 - **대처**: 먼저 횟수와 온도로 확인한다. 열이면 먼지 · 통풍 · 팬을 본다. 소프트웨어 쪽에서는 스레드 수나 주파수 상한을 낮춰 버틸 수 있는 전력 안에 둔다. 조여졌다 풀렸다 하는 것보다 낮은 값으로 고르게 도는 쪽이 예측하기 쉽다. 벤치마크라면 회 사이에 식힌다.
 
@@ -423,7 +425,7 @@ taskset -c 4 ./bench                                           # 코어를 고�
 - 동적 전력은 C · f · V²다. 주파수를 낮추면 전압도 낮출 수 있어 전력은 주파수보다 가파르게 준다. 정적 전력은 켜져 있는 시간만큼 나간다.
 - 주파수는 고정이 아니다. 거버너나 프로세서 자신(HWP)이 부하를 보고 P-state를 고르고, 문턱 위의 터보는 전력 · 온도에 여유가 있을 때만 쓰이며 함께 도는 코어가 많을수록 낮다.
 - 쉬는 코어는 유휴 상태에 든다. 깊을수록 전력은 적고, 깨어나는 지연과 본전을 뽑는 체류 시간은 길다.
-- 그래서 같은 일의 시간이 조건에 따라 달라진다. 실험에서 쉬다가 시작한 첫 구간은 서너 배, 100 ms 간격으로 오는 일은 약 2.6–3.1배, 이웃 코어 일곱이 함께 돌 때는 약 1.3배였다.
+- 그래서 같은 일의 시간이 조건에 따라 달라진다. 실험에서 쉬다가 시작한 첫 구간은 많게는 서너 배, 100 ms 간격으로 오는 일은 약 2.6–3.1배, 이웃 코어 일곱이 함께 돌 때는 약 1.3배였다.
 - 벤치마크는 조건(거버너 · 터보 · 코어 · 온도 · 함께 돌던 부하)을 고정하거나 적는다. 전력(W)을 줄이는 것과 일 하나의 에너지(J)를 줄이는 것은 다른 문제다.
 
 ## 관련 주제·근거
@@ -443,13 +445,13 @@ taskset -c 4 ./bench                                           # 코어를 고�
   - Linux 커널 문서 "intel_idle CPU Idle Time Management Driver" — `MWAIT` 힌트, C-state라는 이름 <https://github.com/torvalds/linux/blob/master/Documentation/admin-guide/pm/intel_idle.rst>
   - Linux 커널 문서 "Generic Thermal Sysfs driver How To" — thermal zone과 cooling device, trip point의 예, "Critical Events" <https://github.com/torvalds/linux/blob/master/Documentation/driver-api/thermal/sysfs-api.rst> · ABI 문서 `sysfs-class-thermal`(`temp`의 단위, trip point의 종류) <https://github.com/torvalds/linux/blob/master/Documentation/ABI/testing/sysfs-class-thermal>
   - Linux 커널 문서 "CPU Idle Cooling" — 전력의 식, 정적 누설, idle injection과 그 대가 <https://github.com/torvalds/linux/blob/master/Documentation/driver-api/thermal/cpu-idle-cooling.rst>
-  - Linux 커널 소스 `drivers/thermal/intel/therm_throt.c` — 스로틀 로그의 글, `count` · `max_time_ms` · `total_time_ms`의 뜻, 코어 · 패키지 단위 <https://github.com/torvalds/linux/blob/master/drivers/thermal/intel/therm_throt.c>
+  - Linux 커널 소스 `drivers/thermal/intel/therm_throt.c` — 스로틀 로그의 글, `count` · `max_time_ms` · `total_time_ms`의 뜻, 코어 · 패키지 단위, 로그를 찍는 조건 <https://github.com/torvalds/linux/blob/master/drivers/thermal/intel/therm_throt.c>
   - Linux 커널 문서 "Power Capping Framework" — RAPL, 전력 구역, 제약의 이름 · 상한 · 시간 창 <https://github.com/torvalds/linux/blob/master/Documentation/power/powercap/powercap.rst> · `drivers/powercap/powercap_sys.c`(`energy_uj`의 권한) <https://github.com/torvalds/linux/blob/master/drivers/powercap/powercap_sys.c>
   - turbostat(8) 매뉴얼(커널 소스 `tools/power/x86/turbostat/turbostat.8`) — `Avg_MHz` · `Busy%` · `Bzy_MHz` · `PkgTmp` · `PkgWatt`의 뜻 <https://github.com/torvalds/linux/blob/master/tools/power/x86/turbostat/turbostat.8>
   - Le Sueur · Heiser, "Dynamic Voltage and Frequency Scaling: The Laws of Diminishing Returns", HotPower 2010 — 식 (1), 표 1(세 세대의 주파수 · 전압 범위), 4절의 결과, 5절의 분석, 6절의 터보 <https://www.usenix.org/legacy/event/hotpower10/tech/full_papers/LeSueur.pdf>
   - LLVM 문서 "Benchmarking tips" — 주파수 조절과 Turbo Boost 끄기, 거버너 `performance`, `no_turbo` <https://llvm.org/docs/Benchmarking.html>
   - Google Benchmark 문서 "Reducing Variance" — `CPU scaling is enabled` 경고, 흔들림의 원인 목록, `taskset` <https://github.com/google/benchmark/blob/main/docs/reducing_variance.md>
-- 실험 목록(i7-13700HX 노트북 · Linux 7.0.0-44 · gcc 13.3 · Node 18.19.1, 2027-01-02, 전원 연결, load average 3–7 — 실험 5 직후에는 더 높았다)
+- 실험 목록(i7-13700HX 노트북 · Linux 7.0.0-44 · gcc 13.3 · Node 18.19.1, 2027-01-02, 전원 연결, load average 3–7 — 실험 5에 이어 돌린 실험 2의 둘째 · 셋째 회는 시작할 때 24 · 11)
   - 1. sysfs 읽기 — `cpufreq/*`(CPU 0 · 16), `intel_pstate/*`, `cpuidle/state*/{name,latency,residency}`, thermal zone의 종류와 trip point
   - 2. `cores.c` — 스레드 1 · 2 · 4 · 8 · 16 · 24개를 CPU에 고정해 10초씩, 3회
   - 3. `idle.sh` — CPU 14의 유휴 상태 시간과 횟수를 5초 간격으로, 그냥 둘 때와 일할 때, 3회. 부팅 뒤 쌓인 `usage` · `above` 읽기
