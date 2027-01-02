@@ -46,7 +46,7 @@ JWT 는 밴드 방식으로, 서버는 서명만 다시 계산해 맞춰 본다.
 
 **언제 쓰나** — 브라우저로 쓰는 일반 웹 페이지에서, 서버가 로그인 상태를 기억해 주면 될 때 쓴다.
 
-세션 기반 인증은 로그인 상태를 서버 쪽에 두고, 브라우저는 쿠키로 자신을 알린다.
+세션 기반 인증에서 브라우저는 쿠키로 자신을 알리고, 서버는 그 쿠키에 담긴 id 로 사용자를 다시 찾는다.
 > **세션** — 서버가 요청과 요청 사이에 사용자에 관한 상태를 기억해 두는 방식.\
 > 예: 로그인 후 쿠키만 보내면 서버가 「아까 그 사람」으로 알아본다.
 
@@ -67,15 +67,19 @@ user_loader(user_id) ──▶ User.query.get(int(user_id)) ──▶ current_us
 ```
 
 - `app.secret_key` 를 정하고 `LoginManager()` 를 만들어 `init_app(app)` 으로 앱에 붙인다.
-- `login_manager.login_view = 'auth.login'` 은 로그인하지 않은 사용자가 보호된 주소에 오면 보낼 곳이다.
+- `login_manager.login_view = 'auth.login'` 은 로그인하지 않은 사용자가 보호된 주소에 오면 보낼 곳이다 — `auth` 라는 Blueprint 의 `login` 뷰를 가리킨다. `login_view` 를 정하지 않으면 리다이렉트 대신 401 이 나간다.
 - `User` 는 `UserMixin` 을 함께 상속해 `is_authenticated` · `get_id` 같은 기본 구현을 얻는다.
-- `@login_manager.user_loader` 가 붙은 `load_user` 는 쿠키에서 꺼낸 id 로 사용자 객체를 다시 찾는다.
+- `@login_manager.user_loader` 가 붙은 `load_user` 는 쿠키에서 꺼낸 id 로 사용자 객체를 다시 찾는다 — id 는 문자열로 오므로 `int(user_id)` 로 바꾼다.
 - 로그인 라우트는 사용자를 찾고 비밀번호를 확인한 뒤 `login_user(user, remember=True)` 를 부르고, 실패하면 `'Invalid credentials', 401` 을 돌려준다.
 - `@login_required` 가 붙은 라우트 안에서는 `current_user` 로 지금 사용자를 쓴다.
 - 요청마다 id 로 사용자를 찾아야 하므로 서버 쪽 상태(사용자 저장소)가 필요하다.
+- Flask 의 기본 세션 자체는 서버에 저장되지 않는다 — 세션 내용(Flask-Login 이 넣는 `_user_id` 등)을 쿠키에 담고 `secret_key` 로 서명만 한다. 그래서 세션 쿠키도 JWT payload 처럼 키 없이 읽을 수는 있고, 고칠 수는 없다.
+- `remember=True` 는 세션 쿠키와 따로 `remember_token` 쿠키를 심어, 브라우저를 닫아 세션이 끝나도 다시 로그인된 상태로 돌아오게 한다.
 
 이 부분은 예제에서 문자열로 출력만 하는 「패턴」이다.
 `db` 같은 이름이 정의되어 있지 않으므로 그대로 실행되는 코드가 아니다.
+`db` 와 `check_password` 를 채워 Flask-Login 0.6.3 에 옮겨 돌려도 한 곳이 걸린다 — 로그인 라우트는 `@app.route('/login')` 으로 앱에 바로 달려 이름이 `login` 인데 `login_view` 는 `'auth.login'` 이라, 로그인하지 않고 `/dashboard` 에 가면 리다이렉트 대신 500(`BuildError`)이 난다.
+`login_view = 'login'` 으로 고치면 `/login?next=%2Fdashboard` 로 302 가 나간다.
 
 ### (2) JWT 만들기 — `encode`
 
@@ -137,7 +141,7 @@ payload 반환
 - 받은 header 와 payload 로 서명을 다시 계산한다.
 - 토큰에 붙어 온 서명을 디코딩해, 다시 계산한 값과 `hmac.compare_digest` 로 비교한다.
 - 서명이 맞아야 비로소 payload 를 JSON 으로 푼다.
-- `exp` 가 지금보다 이전이면 만료로 보고 `None` 을 돌려준다.
+- `exp` 가 지금보다 이전이면 만료로 보고 `None` 을 돌려준다 — `exp` 가 아예 없는 토큰도 `payload.get('exp', 0)` 이 0 이 되어 만료로 본다.
 - `try` 로 감싸 어떤 예외가 나도 `None` 을 돌려준다(오류 내용을 밖에 드러내지 않는다).
 
 payload 를 한 글자라도 고치면 다시 계산한 서명이 달라진다.
@@ -239,6 +243,9 @@ POST /refresh    @jwt_required(refresh=True) → 새 access 토큰 발급
 - `get_jwt_identity()` 는 발급 때 넣은 `identity` 를, `get_jwt()` 는 클레임 전체를 꺼낸다.
 - access 토큰은 짧게 살려 도난 피해를 줄이고, 만료되면 긴 수명의 refresh 토큰으로 새 access 토큰을 받는다.
 - 그래서 보안(짧은 access 수명)과 사용 편의(자주 다시 로그인하지 않음)를 함께 얻는다.
+- 수명을 따로 적지 않으면 access 토큰은 15분, refresh 토큰은 30일이다.
+- 토큰의 종류가 맞지 않으면 422 다 — `/protected` 에 refresh 토큰을 내면 `Only non-refresh tokens are allowed`, `/refresh` 에 access 토큰을 내면 `Only refresh tokens are allowed` 가 온다. 헤더가 아예 없으면 401 이다.
+- 원본 패턴을 Flask-JWT-Extended 4.7.4 에 옮기면 두 곳이 걸린다. `identity=user.id` 처럼 정수를 넘기면 발급은 되지만 그 토큰을 내는 요청이 모두 422(`Subject must be a string`)로 거절된다 — `identity=str(user.id)` 로 넘긴다. 그리고 `/refresh` 가 `additional_claims` 없이 새 토큰을 만들어, 새 access 토큰에는 `role` 이 없다.
 
 > **TTL** — 값이 유효하게 살아 있는 시간.\
 > 예: access 토큰 TTL 1시간.
@@ -308,11 +315,13 @@ payload 는 base64url 로 인코딩만 되어 있다.
 
 ### 7. 헤더의 `alg` 를 확인하지 않는다
 `decode` 는 헤더를 읽지 않고 늘 HMAC-SHA256 으로 검증한다.
-학습용 구현이라 헤더 검사를 건너뛴 것이다 (원본에 근거 없음 — 추론).
+그래서 헤더의 `alg` 를 `none` 으로 바꾸고 서명을 비운 토큰은 거절하지만, `alg` 에 무엇이 적혀 있든 HMAC 서명만 맞으면 받아들인다.
+JWT 구현 지침(RFC 8725)은 헤더의 `alg` 가 실제로 쓴 알고리즘과 같은지 확인하라고 적는다 — PyJWT 는 `decode` 에 허용할 `algorithms` 를 넘기지 않으면 오류를 낸다.
 
 ### 8. 패딩 복원 식의 끝자리
 `padding = 4 - len(data) % 4` 는 길이가 4의 배수일 때 `=` 를 4개 붙인다.
-남는 패딩을 디코더가 받아 주는지는 구현에 달려 있다 (확인 필요).
+CPython 3.12.3 의 `base64.urlsafe_b64decode` 는 남는 `=` 를 받아 준다 — `'QUJD===='` 를 `b'ABC'` 로 푼다. 그래서 payload 길이가 4의 배수인 토큰도 이 구현에서 풀린다.
+남는 패딩을 붙이지 않는 식은 `'=' * (-len(data) % 4)` 다.
 
 ### 9. 세션과 JWT 의 성격을 섞는다
 원본 팁: 세션 인증(Flask-Login)은 서버 상태가 필요하고, JWT 는 무상태다.
@@ -325,8 +334,8 @@ JWT 는 access token(짧은 TTL)과 refresh token(긴 TTL)을 나누는 것이 �
 |---|---|
 | 데코레이터는 아래부터 적용되고 위가 바깥 껍질이 된다 | 파이썬 언어 |
 | `@wraps` 가 이름 · 독스트링을 옮긴다 | 표준 라이브러리 `functools` |
-| `compare_digest` 가 비교 시간 차이를 줄인다 | 표준 라이브러리 `hmac` 문서 (얼마나 줄이는지의 정도는 확인 필요) |
-| 남는 `=` 패딩을 디코더가 받아 준다 | `base64` / `binascii` 구현 (확인 필요) |
+| `compare_digest` 가 비교 시간 차이를 줄인다 | 표준 라이브러리 `hmac` 문서 — 내용이 다른 자리에서 일찍 멈추지 않도록 만들었다고 적는다. 두 값의 길이가 다르면 길이와 타입은 드러날 수 있고 값은 드러나지 않는다고 덧붙인다 |
+| 남는 `=` 패딩을 디코더가 받아 준다 | `base64` / `binascii` 구현 — 문서는 남는 패딩을 엄격 모드(`binascii.a2b_base64` 의 `strict_mode=True`)가 거절하는 것으로 적고, 기본은 엄격 모드가 아니다 |
 | `login_view` 로 리다이렉트, `user_loader` 로 사용자 복원 | Flask-Login 라이브러리 |
 | `jwt_required(refresh=True)` 가 refresh 토큰을 요구한다 | Flask-JWT-Extended 라이브러리 |
 | `HS256` = HMAC-SHA256, `exp` · `iat` 의 뜻 | JWT 표준 명세 (이 구현은 그 일부만 흉내 낸다) |
@@ -393,9 +402,9 @@ JWT 는 access token(짧은 TTL)과 refresh token(긴 TTL)을 나누는 것이 �
 
 ## 더 들어가면
 
-- JWT 를 만료 전에 무효로 만들려면(로그아웃 · 탈취 대응) 차단 목록 같은 서버 쪽 상태가 다시 필요하다 (확인 필요).
-- refresh 토큰을 쓸 때마다 새것으로 바꿔 주는 「회전」 방식이 있다 (확인 필요).
-- 헤더의 `alg` 를 믿고 검증 방식을 고르는 구현은 `alg: none` 같은 조작에 당할 수 있어, 허용 알고리즘을 고정하는 것이 보통이다 (확인 필요).
-- 브라우저에 토큰을 둘 때 저장 위치(HttpOnly 쿠키 등)에 따라 노출 위험이 달라진다 (확인 필요).
-- pbkdf2 반복 횟수의 권장값은 시간이 지나며 올라간다 (확인 필요).
-- `werkzeug.security` 의 `generate_password_hash` · `check_password_hash` 가 솔트와 반복을 대신 처리한다 (확인 필요).
+- JWT 를 만료 전에 무효로 만들려면(로그아웃 · 탈취 대응) 차단 목록 같은 서버 쪽 상태가 다시 필요하다 — Flask-JWT-Extended 는 `token_in_blocklist_loader` 콜백을 보호된 라우트에 유효한 토큰이 올 때마다 불러 무효인지 묻고, 문서는 그 목록을 DB 나 Redis 에 두라고 적는다.
+- refresh 토큰을 쓸 때마다 새것으로 바꿔 주는 「회전(refresh token rotation)」 방식이 있다 — OAuth 2.0 의 보안 지침(RFC 9700)이 브라우저 앱 같은 공개 클라이언트의 refresh 토큰에 요구하는 두 방법 가운데 하나다.
+- 헤더의 `alg` 를 믿고 검증 방식을 고르는 구현은 `alg: none` 같은 조작에 당할 수 있어, 허용 알고리즘을 고정한다 — RFC 8725 가 이 공격을 첫 번째 위협으로 들고, 라이브러리는 부르는 쪽이 허용할 알고리즘을 정할 수 있게 해야 한다고 적는다.
+- 브라우저에 토큰을 둘 때 저장 위치에 따라 노출 위험이 달라진다 — HttpOnly 쿠키에 두면 페이지의 자바스크립트가 읽지 못해 XSS 로 훔쳐 가지 못하지만, 쿠키는 요청에 저절로 실리므로 CSRF 방어가 따로 필요하다.
+- pbkdf2 반복 횟수의 권장값은 시간이 지나며 올라간다 — 예제의 100,000회는 지금 권장값보다 낮다. OWASP 의 비밀번호 저장 안내서는 PBKDF2-HMAC-SHA256 에 600,000회를 권하고, Werkzeug 는 3.1 에서 pbkdf2 기본 반복을 1,000,000회로 올렸다.
+- `werkzeug.security` 의 `generate_password_hash` · `check_password_hash` 가 솔트와 반복을 대신 처리한다 — 3.0 부터 기본 방법은 pbkdf2 가 아니라 scrypt 이고, 저장값은 `scrypt:32768:8:1$솔트$해시` 꼴이다. `check_password_hash` 는 `hmac.compare_digest` 로 비교한다.

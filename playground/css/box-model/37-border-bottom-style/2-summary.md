@@ -87,7 +87,7 @@ CSS 상자의 아래쪽 테두리도 똑같은 구조다.
 ```text
 입력 코드                              무엇이 일어나나                       결과
 .box { border-bottom-style: dashed;    dashed 와 solid 사이에는              중간 모양 없이
-       transition: all 1s; }    ──▶    「중간 값」이 없다              ──▶    어느 순간 한 번에 바뀐다
+       transition: all 1s; }    ──▶    「중간 값」이 없다              ──▶    올리자마자 한 번에 바뀐다
 .box:hover { border-bottom-style: solid; }
 ```
 
@@ -188,8 +188,8 @@ td.cut {
 |---|---|
 | 기본값 `none`, 상속 안 됨, discrete | CSS 명세가 정한 속성 정의 (원본 재료 기준) |
 | `none` · `solid` 등 10개 키워드의 뜻 | CSS 명세가 정한 키워드 (원본 재료 기준) |
-| `groove` · `ridge` · `inset` · `outset` 의 정확한 명암 색 | 명세는 효과의 성격만 정하고 실제 명암 계산은 브라우저가 정한다 (확인 필요) |
-| `dashed` · `dotted` 의 선분 · 점 간격 | 브라우저 렌더링 방식에 달렸다 (확인 필요) |
+| `groove` · `ridge` · `inset` · `outset` 의 정확한 명암 색 | 명세는 효과의 성격만 정하고 실제 명암 계산은 브라우저가 정한다 |
+| `dashed` · `dotted` 의 선분 · 점 간격 | 브라우저 렌더링 방식에 달렸다 — 명세는 간격과 선분의 길이를 조절할 방법이 없다고 적는다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -215,6 +215,7 @@ td.cut {
 - `border-bottom` — 같은 사이트의 관련 항목(이 폴더에 없어 링크를 걸지 않았다)
 - [border-bottom-width](../33-border-bottom-width/2-summary.md)
 - 원본: study-site 항목 데이터 `data/css/box-model.json` 의 `border-bottom-style`
+
 ## 용어 풀이
 
 - **테두리(border)** — 요소의 padding 바깥을 두르는 선.
@@ -228,8 +229,8 @@ td.cut {
 
 ## 더 들어가면
 
-- 스타일이 `none` 이나 `hidden` 이면 `border-bottom-width` 의 계산된 값이 0 이 되어 상자 높이에도 선 두께가 더해지지 않는다고 알려져 있다 (확인 필요).
+- 스타일이 `none` 이나 `hidden` 이면 `border-bottom-width` 가 0 이 되어 상자 높이에도 선 두께가 더해지지 않는다. 명세의 2024-03 후보 권고 초안은 이를 「계산된 값이 0」이라 적었고, 그 뒤의 편집자 초안은 「실제로 쓰이는 값(used value)이 0」이라고 고쳤다 — 어느 쪽이든 자리는 0 이다(2026-12 확인).
 - discrete 속성은 `transition-behavior` 가 기본값 `normal` 이면 전환이 시작되지 않아 값이 즉시 바뀐다. `transition-behavior: allow-discrete` 를 주면 전환이 시작되고, 값은 진행의 50% 지점에서 한 번에 바뀐다(CSS Transitions Level 2 · MDN `transition-behavior`).
-- `double` 은 선 두 줄과 사이 틈이 들어갈 만큼 굵어야(대략 3px 이상) 이중선으로 보인다 (확인 필요).
-- `border-bottom: 3px solid #3b82f6;` 처럼 단축 속성 `border-bottom` 으로 굵기 · 모양 · 색을 한 번에 쓸 수 있다 (확인 필요).
-- `groove` · `ridge` · `inset` · `outset` 의 명암은 `border-bottom-color` 를 바탕으로 밝고 어둡게 계산된다 (확인 필요).
+- `double` 은 두 줄과 그 사이 틈의 합이 테두리 굵기와 같도록 그린다. 그래서 선 두 줄과 사이 틈이 들어갈 만큼 굵어야(대략 3px 이상) 이중선으로 보인다 (3px 이라는 문턱은 확인 필요).
+- `border-bottom: 3px solid #3b82f6;` 처럼 단축 속성 `border-bottom` 으로 굵기 · 모양 · 색을 한 번에 쓸 수 있다.
+- `groove` · `ridge` · `inset` · `outset` 의 명암은 보통 `border-bottom-color` 보다 조금 밝은 색과 조금 어두운 색으로 만든다.
