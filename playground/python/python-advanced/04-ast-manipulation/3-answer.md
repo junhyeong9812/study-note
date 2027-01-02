@@ -48,7 +48,7 @@ add(3, 4) = 7
 
 - `return node` 가 없으면 메서드는 `None` 을 돌려준다.
 - `NodeTransformer` 는 `visit_X` 의 반환값을 그 자리에 넣고, `None` 이면 그 노드를 지운다.
-- 그래서 `def add` · `def multiply` 가 빠지고, 실행 뒤 `add(3, 4)` 는 이름을 찾지 못한다(원본에 근거 없음 — 추론).
+- 그래서 `def add` · `def multiply` 가 빠지고, 실행 뒤 `add(3, 4)` 는 이름을 찾지 못한다(변환된 나무의 `body` 가 비는 것은 Python 3.12.3 에서 돌려 확인).
 - 근거: 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 2」.
 
 ### 5. `compile()` 은 위치 정보가 빠진 노드를 받지 못하기 때문이다
@@ -67,7 +67,7 @@ add(3, 4) = 7
   원본은 이를 `except (ValueError, SyntaxError)` 로 잡아 `악성 코드 차단: <예외 이름>` 을 찍는다.
 
 **왜 그런가**
-- `literal_eval` 은 숫자 · 문자열 · 튜플 · 리스트 · 딕셔너리 · 집합 · 불 · `None` 리터럴만 받는다.
+- `literal_eval` 은 숫자 · 문자열 · 바이트열 · 튜플 · 리스트 · 딕셔너리 · 집합 · 불 · `None` · `...`(Ellipsis) 리터럴만 받는다.
 - `__import__(...)` 는 함수 호출이라 받아들일 수 없는 노드다.
 - `eval` 이었다면 실제로 `os.system('ls')` 가 실행된다.
 - 근거: 2-summary 「동작 방식 (5)」.
@@ -76,7 +76,7 @@ add(3, 4) = 7
 
 - `str` 필드가 없으면 `for` 안의 `if field_type == 'str'` 이 한 번도 참이 아니다.
 - 그래서 소스는 `    def __post_init__(self):` 로 끝나고 그 아래 본문 줄이 없다.
-- Python 은 본문 없는 `def` 를 허용하지 않으므로 `exec(generated)` 에서 들여쓰기 오류(`SyntaxError` 계열)가 난다(원본에 근거 없음 — 추론).
+- Python 은 본문 없는 `def` 를 허용하지 않으므로 `exec(generated)` 에서 들여쓰기 오류 `IndentationError`(`SyntaxError` 의 하위 클래스)가 난다(Python 3.12.3 에서 돌려 확인).
 - 문자열 조립 방식은 문법 검사를 `exec` 시점까지 미루기 때문에 생기는 일이다.
 - 근거: 2-summary 「동작 방식 (4)」 · 「어디서 틀리나 7」.
 

@@ -213,7 +213,7 @@ writing-mode: horizontal-tb (기본)    writing-mode: vertical-rl
 | 가로 쓰기에서 `padding-block` 은 위 · 아래에 매핑된다 | CSS 명세(논리적 속성) |
 | 퍼센트는 포함 블록 인라인 크기 기준이다 | CSS 명세 |
 | 음수는 허용되지 않는다 | CSS 명세 |
-| 각 브라우저가 이 속성을 지원하는 버전 | 브라우저 구현 — 원본에 정보 없음 (확인 필요) |
+| 각 브라우저가 이 속성을 지원하는 버전 | 브라우저 구현 — 원본에 정보 없음. MDN 호환 자료(2026-12 확인)로는 Chrome 87 · Firefox 66 · Safari 14.1 부터다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -255,7 +255,7 @@ writing-mode: horizontal-tb (기본)    writing-mode: vertical-rl
 
 ## 더 들어가면
 
-- `padding-block` 은 `padding-block-start` 와 `padding-block-end` 두 개의 롱핸드를 묶은 단축 속성이다 (확인 필요).
-- 같은 요소에 `padding-top` 과 `padding-block` 을 함께 쓰면, 둘은 같은 변을 가리키므로 캐스케이드에서 나중에 오는(또는 우선순위가 높은) 선언이 이긴다 (확인 필요).
-- `direction: rtl` 은 인라인 방향을 뒤집지만 가로 쓰기의 블록 방향(위 → 아래)은 바꾸지 않는다 — 그래서 `padding-block` 은 영향을 받지 않는다 (확인 필요).
-- `margin-block` · `border-block` · `inset-block` 처럼 같은 꼴의 논리적 속성 가족이 있다 (확인 필요).
+- `padding-block` 은 `padding-block-start` 와 `padding-block-end` 두 개의 롱핸드(단축 속성이 묶는 낱낱의 속성)를 묶은 단축 속성이다.
+- 같은 요소에 `padding-top` 과 `padding-block` 을 함께 쓰면, 가로 쓰기에서 `padding-top` 과 `padding-block-start` 는 같은 변을 가리키므로 캐스케이드에서 우선순위가 높은 선언이, 우선순위가 같으면 나중에 적은 선언이 이긴다.
+- `direction: rtl` 은 인라인 방향을 뒤집지만 가로 쓰기의 블록 방향(위 → 아래)은 바꾸지 않는다 — 그래서 `padding-block` 은 영향을 받지 않는다.
+- `margin-block` · `border-block` · `inset-block` 처럼 같은 꼴의 논리적 속성 가족이 있다.

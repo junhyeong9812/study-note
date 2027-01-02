@@ -64,6 +64,7 @@ INSERT 에 넣을 값 (id 없음)          ──►  CreateUserDto { name, emai
 
 - 테이블의 열 하나가 구조체의 필드 하나에 대응한다.
 - 실제 sqlx 에서는 `#[derive(FromRow)]` 를 붙여 행 → 구조체 변환을 자동으로 만든다(원본 주석).
+  이 변환을 쓰는 것은 함수 `sqlx::query_as` 다. 매크로 `query_as!` 는 `FromRow` 를 쓰지 않고, 열 이름과 필드 이름을 맞춰 구조체를 직접 만든다(sqlx 문서).
 - 예제는 sqlx 가 없으니 `#[derive(Debug, Clone)]` 만 붙인다.
 - `CreateUserDto` 에는 `id` 가 없다 — `id` 는 DB 가 할당하는 값이기 때문이다.
 
@@ -215,6 +216,9 @@ sqlx  = { version = "0.7", features = ["runtime-tokio-native-tls", "postgres"] }
 tokio = { version = "1", features = ["full"] }
 ```
 
+`0.7` 은 원본이 적은 버전이다. 이 글을 확인한 2026-12 의 최신은 0.9.1 이고, 0.9.0 에서 런타임과 TLS 를 한 이름으로 묶은 feature(`runtime-tokio-native-tls` 등)가 지워졌다.
+0.9 에서는 `runtime-tokio` 와 `tls-native-tls` 를 따로 적는다(0.7 · 0.8 에서는 묶은 이름도 된다).
+
 실제 sqlx 의 꼴을 최소 예제로 모으면 이렇다(원본이 문자열로 보여 준 패턴을 함수로 묶은 것이다).
 
 ```rust
@@ -283,8 +287,8 @@ async fn add_after_lookup(pool: &sqlx::PgPool, user_id: i64, name: &str) -> Resu
 
 - 원본 주석은 `Database` 를 「PgPool/Connection 역할」이라 한다 → 실제 풀은 여러 연결을 동시에 빌려주지만 이 구조체는 `&mut` 하나로만 고칠 수 있어 동시 접근이 없다. 비유로만 받아들인다.
 - `in_transaction` 은 세우고 내리기만 하고 읽는 곳이 없다 → 「트랜잭션 상태」를 관리한다는 주석과 달리 동작에 영향이 없다. `commit` 은 `begin` 없이 불러도 막지 않는다.
-- `use std::collections::HashMap;` 은 원본 주석대로 「미사용이나 유지」다 → 쓰이지 않는 import 라 컴파일러 경고 대상이다(원본에 근거 없음 — 추론).
-- `next_order_id` · `status` 필드와 `find_by_id` · `deactivate` 메서드도 `main` 에서 쓰이지 않는다.
+- `use std::collections::HashMap;` 은 원본 주석대로 「미사용이나 유지」다 → 쓰이지 않는 import 라 컴파일러가 `unused import` 경고를 낸다(rustc 1.92 로 확인).
+- `next_order_id` 필드, `User` 의 `email`, `Order` 의 `id` · `status` 필드는 읽히지 않고, `find_user_by_id` 와 Repository 의 `find_by_id` · `deactivate` 메서드는 불리지 않는다 — 각각 dead_code 경고가 난다(경고는 모두 여섯 개, 실행에는 지장이 없다).
 
 ### 8. 집계에서 주문 없는 유저가 빠진다고 생각한다
 
@@ -296,7 +300,7 @@ async fn add_after_lookup(pool: &sqlx::PgPool, user_id: i64, name: &str) -> Resu
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `query!` · `query_as!` 가 컴파일 타임에 SQL 과 타입을 검증한다 | sqlx 라이브러리(매크로)의 동작 — Rust 언어가 SQL 을 아는 것은 아니다 |
-| 인자가 `$1`, `$2` 자리에 들어간다 | PostgreSQL 의 자리표시자 문법 — DB 마다 다를 수 있다 (확인 필요) |
+| 인자가 `$1`, `$2` 자리에 들어간다 | PostgreSQL 의 자리표시자 문법 — DB 마다 다르다. sqlx 의 README 는 MySQL/MariaDB 에서는 `$1` 대신 물음표 `?` 를 쓰라고 적는다 |
 | 풀을 한 번 만들고 공유한다 | 원본 팁의 권장 설계 — 언어가 강제하지 않는다 |
 | `retain` 이 조건에 맞는 원소만 남긴다 · `iter().find` 가 첫 일치를 돌려준다 | Rust 표준 라이브러리 |
 | `repo` 가 살아 있는 동안 `db` 를 직접 못 쓴다 | Rust 언어(빌림 검사기) |
@@ -306,7 +310,7 @@ async fn add_after_lookup(pool: &sqlx::PgPool, user_id: i64, name: &str) -> Resu
 
 | 상황 | 쓸 것 | 쓰지 말 것 |
 |---|---|---|
-| 쿼리 결과를 구조체로 받기 | `query_as!(User, …)` + `FromRow` | 열을 인덱스로 하나씩 꺼내기 |
+| 쿼리 결과를 구조체로 받기 | `query_as!(User, …)`(트레이트가 필요 없다) 또는 함수 `query_as::<_, User>(…)` + `FromRow` | 열을 인덱스로 하나씩 꺼내기 |
 | SQL 오타를 빌드 때 잡고 싶다 | `query!` · `query_as!` 매크로 | 문자열을 그대로 실행하고 실행 때 알기 |
 | 여러 요청이 DB 를 쓴다 | 시작 때 만든 `PgPool` 공유 | 요청마다 풀 · 연결 새로 만들기 |
 | 여러 쿼리가 함께 성공해야 한다 | `pool.begin()` → … → `tx.commit()` | 쿼리를 따로따로 실행하고 실패 시 손으로 되돌리기 |
@@ -351,9 +355,9 @@ async fn add_after_lookup(pool: &sqlx::PgPool, user_id: i64, name: &str) -> Resu
 
 ## 더 들어가면
 
-- `query!` 류 매크로가 컴파일 타임에 검증하려면 빌드할 때 DB 에 접속할 수 있어야 한다(`DATABASE_URL` 환경 변수). DB 없이 빌드하려면 `cargo sqlx prepare` 로 쿼리 메타데이터를 미리 저장해 두는 오프라인 모드를 쓴다 (확인 필요).
-- 실제 sqlx 의 `Transaction` 은 `commit` 없이 버려지면(drop) 롤백된다 (확인 필요).
-- PostgreSQL 의 시퀀스(auto-increment) 값은 트랜잭션을 롤백해도 되돌아가지 않는다고 알려져 있다 — 예제에서 `next_user_id` 가 롤백되지 않는 것과 우연히 닮았다 (확인 필요).
-- 빈 이터레이터의 `f64` 합(`sum`)의 부호가 Rust 버전에 따라 `0.0` 이 아니라 `-0.0` 일 수 있고, 그러면 `{:.0}` 이 `-0` 을 찍는다 (확인 필요).
-- 실제 DB 트랜잭션은 다른 연결과의 격리(isolation)까지 다룬다. 예제의 통째 복제 스냅샷은 그 부분을 흉내 내지 않는다 (확인 필요).
-- `sqlx::query_as::<_, User>("…")` 같은 매크로 아닌 함수형 API 는 실행 때 검사한다 (확인 필요).
+- `query!` 류 매크로가 컴파일 타임에 검증하려면 빌드할 때 DB 에 접속할 수 있어야 한다(`DATABASE_URL` 환경 변수). DB 없이 빌드하려면 `cargo sqlx prepare` 로 쿼리 메타데이터를 `.sqlx` 폴더에 미리 저장해 두는 오프라인 모드를 쓴다. `DATABASE_URL` 이 있으면 그쪽이 먼저라, 저장해 둔 것으로만 빌드하게 하려면 `SQLX_OFFLINE=true` 를 준다(sqlx-cli README).
+- 실제 sqlx 의 `Transaction` 은 `commit` 도 `rollback` 도 부르지 않은 채 버려지면(drop) 롤백된다(sqlx 문서) — 「어디서 틀리나 3」에서 `commit` 을 빠뜨린 변경이 남지 않는 까닭이다.
+- PostgreSQL 의 시퀀스(auto-increment) 값은 트랜잭션을 롤백해도 되돌아가지 않는다 — `nextval` 로 받은 값은 그 트랜잭션이 중단되어도 다시 쓰이지 않아 번호에 빈 자리가 생긴다(PostgreSQL 문서). 예제에서 `next_user_id` 가 롤백되지 않는 것과 우연히 닮았다.
+- 빈 이터레이터의 `f64` 합(`sum`)은 Rust 1.82 부터 `0.0` 이 아니라 `-0.0` 이다(표준 라이브러리가 합의 시작값을 `-0.0` 으로 바꿨다). 그래서 `{:.0}` 이 `-0` 을 찍는다 — rustc 1.92 로 돌리면 주문 없는 유저의 줄이 `Charlie: 0건, -0원` 으로 나온다. `0원` 으로 찍으려면 `fold(0.0, |a, b| a + b)` 처럼 시작값을 직접 준다.
+- 실제 DB 트랜잭션은 다른 연결과의 격리(isolation)까지 다룬다. 예제의 통째 복제 스냅샷은 그 부분을 흉내 내지 않는다(PostgreSQL 의 기본 격리 수준은 Read Committed 다).
+- `sqlx::query_as::<_, User>("…")` 같은 매크로 아닌 함수형 API 는 실행 때 검사한다 — `FromRow` 구현이 열마다 타입이 맞는지 보고, 맞지 않으면 오류를 돌려준다(sqlx 문서).
