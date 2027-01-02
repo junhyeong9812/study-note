@@ -163,7 +163,7 @@
 - `\h+` 를 `a hh`(뒤에 탭과 `b`)에 대면 `grep -E` · PCRE2 · 파이썬 · Go 는 각각 어떻게 하는가? — 답: `grep -E` 는 글자 `hh` 를, PCRE2 는 빈칸 하나를 찾고(PCRE2 에서 `\h` 는 가로 빈칸이다), 파이썬과 Go 는 패턴을 거절한다(`bad escape \h` · `invalid escape sequence`).
 
 ### Q3
-- `[[:alpha:]]+` 를 `café_1` 에 대면 `grep -E`(`C.UTF-8`)와 Go 는 각각 무엇을 찾는가? — 답: `grep -E` 는 `café`, Go 는 `caf` 다. POSIX 의 글자 묶음은 로캘을 따르고 RE2 의 것은 ASCII 다.
+- `[[:alpha:]]+` 를 `café_1` 에 대면 `grep -E`(`C.UTF-8`)와 Go 는 각각 무엇을 찾는가? — 답: `grep -E` 는 `café`, Go 는 `caf` 다. POSIX 의 `[[:alpha:]]` 는 로캘을 따르고 RE2 의 것은 ASCII 다.
 
 ### Q4
 - (가)를 `warning|warn` 으로 바꿔 적으면 다섯 독자는 `warning: disk` 에서 무엇을 꺼내는가? — 답: 다섯이 모두 `warning` 이다(같은 꼴의 `https|http` 로 확인했다). 긴 쪽이 먼저 적히면 두 규칙이 같은 것을 고른다.
