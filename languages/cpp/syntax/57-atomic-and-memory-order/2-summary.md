@@ -68,9 +68,9 @@ FORM 2 : 보고 없음 · got 4000000 · exit 0
 FORM 3 : 보고 없음 · got 1178175 · exit 0
 ```
 
-- ★ **`FORM 2` — 원자 타입의 `++` 는 연산 하나다.** 표준은 `operator++()` 의 효과를 「Equivalent to: return fetch_add(1) + 1;」로 적고(N4849 31.8.5), `fetch_add` 를 「atomic read-modify-write operations」 라고 부른다(31.8.2). 기계어로는 `lock` 이 붙은 덧셈 하나였다. `FORM 1` 의 `-O2` 가 낸 4000000 은 56번 (3)절의 착시(반복문이 덧셈 하나로 줄어 겹칠 틈이 좁아진 것)이고, `FORM 2` 의 4000000 은 보장이다.
+- ★ **`FORM 2` — 원자 타입의 `++` 는 연산 하나다.** 표준은 `operator++()` 의 효과를 「Equivalent to: return fetch_add(1) + 1;」로 적고(N4849 31.8.5), `fetch_add` 를 「atomic read-modify-write operations」 라고 부른다(31.8.2). 기계어로는 `lock` 이 붙은 덧셈 하나였다. `FORM 1` 의 `-O2` 가 낸 4000000 은 56번 (3)절의 착시(반복문이 덧셈 하나로 줄어 겹칠 틈이 좁아진 것)이라 많이 돌리면 백만 단위로 잃은 값이 섞여 나오고, `FORM 2` 의 4000000 은 보장이다.
 - ★ **`FORM 3` — 같은 변수에 쓴 대입문은 연산 둘이다.** 오른쪽의 `counter` 는 `load()` 로 바뀌고(「operator T() … Equivalent to: return load();」) 대입은 `store()` 다(「Equivalent to store(desired)」 — 31.8.1). 읽기 하나와 쓰기 하나가 저마다 원자적일 뿐 그 사이는 열려 있다. 기계어에도 명령 셋이 그대로 보인다.
-- ★ **`FORM 3` 에는 데이터 레이스가 없다 — 그래서 TSan 이 조용했다.** 데이터 레이스의 정의는 충돌하는 두 접근 가운데 「at least one of which is not atomic」 일 때만 성립한다(6.9.2.1). 모든 접근이 원자적이므로 UB 가 아니고, 값은 절반 넘게 사라졌다. 56번 (7)절의 「두 잠금 구간」과 같은 병이다.
+- ★ **`FORM 3` 에는 데이터 레이스가 없다 — 그래서 TSan 이 조용했다.** 데이터 레이스의 정의는 충돌하는 두 접근 가운데 「at least one of which is not atomic」 일 때만 성립한다(6.9.2.1). 모든 접근이 원자적이므로 UB 가 아니고, 그 TSan 실행에서 값은 절반 넘게 사라졌다. 56번 (7)절의 「두 잠금 구간」과 같은 병이다.
 - **`FORM 1` 과 달리 `FORM 3` 은 `-O2` 에서도 매번 틀렸다.** 컴파일러는 원자 연산 백만 번을 하나로 합치지 않았다. 「최적화하면 맞아 보이는」 착시조차 없다.
 - **`FORM 4` — 카운터는 `relaxed` 로도 정확하다.** 어떤 순서 인자를 줘도 연산 하나가 쪼개지지 않는다는 것은 그대로다(31.4 의 주석 — 「any given atomic access to a particular atomic object be indivisible」). 기계어도 `FORM 2` 와 같았다. 달라지는 것은 (4) \~ (6)절이 본다.
 - **이 실행에서 `FORM 2` 는 0.05 \~ 0.07초, `FORM 5`(뮤텍스)는 0.32초였다**(g++ `-O2` · 세 번씩). 스레드 넷이 한 변수만 두드리는 실행의 수이고 다른 부하에서의 비는 재지 않았다.
@@ -103,9 +103,9 @@ atomic<int> copy 0  move 0   string trivially copyable 0
 ```
 
 - ★ **`T` 는 trivially copyable 이어야 한다.** 표준은 `is_trivially_copyable_v<T>` 등 다섯 가운데 하나라도 거짓이면 프로그램이 ill-formed 라고 정한다(31.8). `std::string` 은 그렇지 않아 `static_assert` 에 걸렸다. 바이트를 통째로 옮기고 견줄 수 있는 타입만 들어간다는 뜻이다.
-- ★ **「원자적」과 「락이 없다」는 다른 말이다.** `atomic<Wide>` 와 `atomic<Block>` 은 만들어지고 연산도 원자적이지만 `is_lock_free()` 가 0 이었다. 표준은 락 없이 되지 않는 원자 연산을 「potentially block」 하는 것으로 본다(31.5). 표준이 늘 락이 없다고 보장하는 것은 `std::atomic_flag` 와(31.10) 부호 있는 정수 특수화 가운데 적어도 하나(와 그 짝인 부호 없는 쪽)뿐이다(31.5). 나머지는 구현이 정하고, 위 표는 이 환경의 답이다.
+- ★ **「원자적」과 「락이 없다」는 다른 말이다.** `atomic<Wide>` 와 `atomic<Block>` 은 만들어지고 연산도 원자적이지만 `is_lock_free()` 가 0 이었다. 표준은 락 없이 되지 않는 원자 연산을 「potentially block」 하는 것으로 본다(31.5). 이 환경의 libatomic 은 24바이트 `Block` 의 연산마다 안에서 뮤텍스를 잡았다. 16바이트 `Wide` 에서는 한 번도 잡지 않았다 — 16바이트를 다루는 CPU 명령을 쓰면서도, 읽기를 비교-교환으로 만드는 경우가 있어 빠르지 않다는 까닭으로 `is_lock_free()` 에는 0 이라고 답한다(libatomic 의 `glfree.c` · `config/x86/host-config.h` 의 주석). 0 은 「락이 없다고 기대지 마라」이지 「반드시 잠근다」가 아니다. 표준이 늘 락이 없다고 보장하는 것은 `std::atomic_flag` 와(31.10) 부호 있는 정수 특수화 가운데 적어도 하나(와 그 짝인 부호 없는 쪽)뿐이다(31.5). 나머지는 구현이 정하고, 위 표는 이 환경의 답이다.
 - **락이 없는지는 컴파일할 때 물을 수 있다.** `std::atomic<T>::is_always_lock_free`(C++17)는 상수라 `static_assert` 에 쓸 수 있다.
-- **링크에 `-latomic` 이 필요했다.** 이 빌드에서 락 없이 되지 않는 크기의 연산과 `is_lock_free()` 의 물음은 libatomic 의 함수 호출로 남았다. GCC 문서는 내장 함수가 락 없이 된다고 알려져 있지 않으면 런타임 루틴을 부른다고 적는다. (7)절의 `atomic<Pair>` 는 `is_lock_free` 가 1 인데도 clang++ 18 의 `-O2` 빌드가 `__atomic_compare_exchange` 호출을 남겨 `-latomic` 이 필요했다(g++ 13 은 `lock cmpxchgq` 를 그 자리에 냈다).
+- **링크에 `-latomic` 이 필요했다.** 이 빌드에서 락 없이 되지 않는 크기의 연산과 `is_lock_free()` 의 물음은 libatomic 의 함수 호출로 남았다. GCC 문서는 락 없는 명령을 낼 방법이 없으면 「a call is made to an external routine with the same parameters to be resolved at run time」 이라고 적는다. (7)절의 `atomic<Pair>` 는 `is_lock_free` 가 1 인데도 clang++ 18 의 `-O2` 빌드가 `__atomic_compare_exchange` 호출을 남겨 `-latomic` 이 필요했다(g++ 13 은 `lock cmpxchgq` 를 그 자리에 냈다).
 - ★ **`std::atomic` 은 복사도 이동도 안 된다.** 복사 생성자와 복사 대입이 지워져 있다(31.8). 그래서 원자 변수를 멤버로 가진 클래스는 복사 · 이동이 암묵적으로 지워지고([18번](../18-rule-of-zero-three-five-default-delete/)), `std::vector<std::atomic<int>>` 는 크기를 정해 만들 수는 있어도 늘릴 수 없다. 값을 옮기려면 `load()` 한 값으로 새로 만든다.
 
 ### (3) 읽고 나서 쓰기 — `compare_exchange` 의 반복문
@@ -145,7 +145,7 @@ C  weak failures with no other thread : 0 of 10000000
 
 - ★ **`FORM 1` 은 원자 연산만 썼는데 재고가 음수가 됐다.** 확인(`load`)과 차감(`fetch_sub`)이 따로라 그 사이에 다른 스레드가 마지막 하나를 가져간다. 200번 가운데 194번이 1000개보다 많이 팔았고 TSan 은 조용했다 — (1)절의 `FORM 3` 과 같은 까닭이다.
 - ★ **`compare_exchange` 는 「내가 본 값 그대로면 바꾼다」를 한 연산으로 한다.** 표준의 말로는 `expected` 와 원자 객체의 값을 견줘 같으면 `desired` 로 바꾸고, 다르면 「the value in expected is replaced by the value pointed to by this」 다(31.8.1). `atm08` 의 `B` 가 그것이다 — 실패했고 `expected` 가 5 에서 6 으로 바뀌었다. 그래서 반복문이 `load()` 를 다시 부르지 않아도 된다.
-- ★ **`FORM 2` — 실패하면 새로 본 값으로 조건부터 다시 본다.** 표준이 「The expected use」 로 싣는 꼴이 이 `do … while (!compare_exchange_weak(…))` 반복문이다. 재고는 한 번도 음수가 되지 않았고, 대신 한 번의 실행에서 스레드들이 모두 합쳐 평균 900번쯤 헛돌았다. 락이 없다는 것은 기다리지 않는다는 뜻이지 일을 덜 한다는 뜻이 아니다.
+- ★ **`FORM 2` — 실패하면 새로 본 값으로 조건부터 다시 본다.** 표준이 「The expected use」 로 싣는 꼴이 이 `do … while (!compare_exchange_weak(…))` 반복문이다. 재고는 한 번도 음수가 되지 않았고, 대신 한 번의 실행에서 스레드들이 모두 합쳐 평균 900번쯤 헛돌았다(이 수는 돌릴 때마다 · 컴파일러마다 다르다). 락이 없다는 것은 기다리지 않는다는 뜻이지 일을 덜 한다는 뜻이 아니다.
 - ★ **`FORM 3` — 한 번만 해 보고 그만두면 반대쪽으로 틀린다.** 시도가 재고와 같은 1000번일 때 200번 모두 다 팔지 못했다(가장 나쁜 실행은 369개). 재고가 남아 있는데도 「다른 스레드가 먼저 바꿨다」를 「품절」로 돌려준 것이다. 실패의 뜻은 「다시 해 보라」다.
 - **`weak` 은 값이 같아도 실패할 수 있다.** 표준은 「A weak compare-and-exchange operation may fail spuriously」 라 적고, 그 까닭으로 load-locked/store-conditional 꼴의 기계를 들며, 반복문 안이면 약한 쪽이 어떤 플랫폼에서 더 빠르다고 적는다(31.8.1). 이 x86-64 에서는 혼자 천만 번 돌려 까닭 없는 실패가 0번이었다 — 그런 실패가 나는 기계에서 돌려 보지는 못했다. 반복문이 필요 없는 자리라면 `strong` 을 쓴다.
 - **같은 값으로 되돌아온 것은 가려내지 못한다**(ABA). 값이 5 → 7 → 5 로 바뀌어도 성공한다. 포인터를 이렇게 바꾸는 자료구조의 문제는 [`cs/data-structure/29`](../../../../cs/data-structure/29-concurrent-data-structures/) 5절에 있다.
@@ -157,11 +157,11 @@ C  weak failures with no other thread : 0 of 10000000
 | 값 | 쓸 수 있는 연산 | 표준이 적는 뜻 (31.4) |
 |---|---|---|
 | `relaxed` | 모두 | 「no operation orders memory」 — 원자성만 |
-| `release` | 쓰기 | 쓰기가 release 연산을 한다 |
-| `acquire` | 읽기 | 읽기가 acquire 연산을 한다 |
+| `release` | 쓰기 · 읽고 쓰기 | 쓰기가 release 연산을 한다 |
+| `acquire` | 읽기 · 읽고 쓰기 | 읽기가 acquire 연산을 한다 |
 | `acq_rel` | 읽고 쓰기(`fetch_add` · `exchange` · `compare_exchange`) | 둘 다 |
 | ★ `seq_cst` | 모두 · **기본값** | 위의 둘 다 + 모든 `seq_cst` 연산이 하나의 전체 순서 S 에 놓인다 |
-| `consume` | 읽기 | 표준의 주석이 「Prefer memory_order::acquire」 라고 적는다 — 쓰지 않는다 |
+| `consume` | 읽기 · 읽고 쓰기 | 표준의 주석이 「Prefer memory_order::acquire」 라고 적는다 — 쓰지 않는다 |
 
 ```text
 ===== atm04.cpp — g++ -O2 -S · x86-64 (clang++ 도 같은 명령) =====
@@ -175,10 +175,10 @@ store(seq_cst) · store(release) : stlr x0, [x8]        store(relaxed) : str x0,
 load(seq_cst) · load(acquire)   : ldar x0, [x8]        load(relaxed)  : ldr x0, [x8, :lo12:value]
 ```
 
-- ★ **인자를 적지 않으면 `seq_cst` 다.** 모든 연산의 선언이 `memory_order order = memory_order::seq_cst` 다(31.8.1). `store()` 와 `store(seq_cst)` 의 기계어가 같았다.
+- ★ **인자를 적지 않으면 `seq_cst` 다.** 순서를 하나 받는 연산들의 선언이 `memory_order order = memory_order::seq_cst` 꼴이다(31.8.1). `store()` 와 `store(seq_cst)` 의 기계어가 같았다.
 - **연산마다 쓸 수 없는 값이 있다.** `store` 에 `acquire` · `acq_rel` · `consume` 을, `load` 에 `release` · `acq_rel` 을 주는 것은 사전 조건 위반이다(31.8.1).
 - ★ **x86-64 에서 기계어가 달라진 것은 `seq_cst` 쓰기 하나뿐이다.** 그것만 `xchg` 이고 나머지 쓰기는 `mov` 다. 읽기는 셋이 같고 `fetch_add` 는 둘이 같다. cppreference 는 x86 같은 강한 순서의 기계에서 release-acquire 순서가 대부분의 연산에서 「automatic」 이고 추가 명령이 나오지 않는다고 적는다. `xchg` 가 무엇을 막는지는 [C 갈래 32번](../../../c/syntax/32-what-volatile-actually-guarantees/)과 [`cs/architecture/14`](../../../../cs/architecture/14-cache-coherence-and-memory-ordering/) 3절에 있다.
-- ★ **AArch64 로 컴파일하면 `relaxed` 만 다른 명령이 된다.** `release` · `acquire` · `seq_cst` 는 `stlr` · `ldar` 이고 `relaxed` 는 평범한 `str` · `ldr` 이다. 이 기계어는 돌려 보지 않았다 — 같은 연산을 컴파일러 내장 함수(`__atomic_store_n` · `__atomic_load_n`)로 쓴 파일을 교차 컴파일한 것이고, libstdc++ 13 의 `std::atomic` 은 그 내장 함수를 부른다(`bits/atomic_base.h`).
+- ★ **AArch64 로 컴파일하면 `relaxed` 만 다른 명령이 된다.** `release` · `acquire` · `seq_cst` 는 `stlr` · `ldar` 이고 `relaxed` 는 평범한 `str` · `ldr` 이다. 이것은 clang++ 의 기본 타깃(armv8-a)의 답이다 — `-march=armv8.3-a` 를 주면 `acquire` 읽기가 `ldapr` 이 되어 `seq_cst` 읽기(`ldar`)와도 갈린다. 이 기계어는 돌려 보지 않았다 — 같은 연산을 컴파일러 내장 함수(`__atomic_store_n` · `__atomic_load_n`)로 쓴 파일을 교차 컴파일한 것이고, libstdc++ 13 의 `std::atomic` 은 그 내장 함수를 부른다(`bits/atomic_base.h`).
 - **그래서 x86 에서의 실행은 약한 순서가 맞는지를 거의 말해 주지 않는다.** 틀린 `relaxed` 와 맞는 `acquire` 가 이 PC 에서는 같은 명령이다. 다만 컴파일러가 코드를 옮길 수 있는 범위는 달라진다.
 
 ### (5) `seq_cst` 가 막는 것 — 두 스레드의 「쓰고 나서 상대 것을 읽기」
@@ -202,7 +202,7 @@ FORM 3 relaxed · relaxed  | 5330 ~ 69636        | 4502 ~ 61742
 ```
 
 - ★ **`seq_cst` 에서는 「둘 다 0」 이 나올 수 없다.** 표준은 모든 `seq_cst` 연산에 하나의 전체 순서 S 가 있다고 정한다(31.4). 네 연산을 한 줄로 세우면 맨 앞은 어느 한쪽의 쓰기이고, 그러면 상대의 읽기는 그 쓰기 뒤라 1 을 본다.
-- ★ **`release` · `acquire` 로 바꾸면 수천 판에서 둘 다 0 을 읽었다 — 틀린 실행이 아니다.** release 와 acquire 가 맺는 약속은 「같은 원자 객체에 쓴 값을 읽은 쪽」 사이의 것이다(31.4). 이 꼴에서 각 스레드는 **상대의** 변수를 읽으므로 그 약속이 닿지 않는다. 표준이 허락한 결과다.
+- ★ **`release` · `acquire` 로 바꾸면 수천 \~ 수만 판에서 둘 다 0 을 읽었다 — 틀린 실행이 아니다.** release 와 acquire 가 맺는 약속은 「같은 원자 객체에 쓴 값을 읽은 쪽」 사이의 것이다(31.4). 이 꼴에서 0 을 읽은 읽기는 상대가 쓴 1 을 읽은 것이 **아니므로** 약속이 생기지 않고, 내 쓰기와 그 뒤의 상대 변수 읽기 사이에는 아무 약속도 없다. 표준이 허락한 결과다.
 - **왜 x86 에서 이것이 실제로 나오는지** — 쓰기가 저장 버퍼에 머무는 동안 다음 읽기가 먼저 나간다 — 는 [`cs/architecture/14`](../../../../cs/architecture/14-cache-coherence-and-memory-ordering/) 2절이 정본이다. (4)절에서 `seq_cst` 쓰기만 `xchg` 였던 것이 이 차이를 만든다. 같은 실험의 C 판은 [C 갈래 32번](../../../c/syntax/32-what-volatile-actually-guarantees/), Rust 판은 [Rust 갈래 53번](../../../rust/syntax/53-atomics-oncelock-and-lazylock/) (2)절에 있다.
 - **`seq_cst` 가 막는 것은 이 「차례」이지 (1) · (3)절의 「틈」이 아니다.** (1)의 `FORM 3` 과 (3)의 `FORM 1` 은 전부 기본값 — `seq_cst` — 이었다.
 
@@ -257,8 +257,8 @@ FORM 3 mutex            | 0                   | 0
 clang++ -fsanitize=thread FORM 1 : ThreadSanitizer 경고 0건 · total != 2000 : 45907 · exit 0
 ```
 
-- ★ **`FORM 1` 은 합이 틀린 순간을 수만 번 읽었다.** 옮기는 쪽의 두 연산 사이, 그리고 읽는 쪽의 두 `load` 사이가 모두 열려 있다. 연산 넷은 하나하나 원자적이고 모두 `seq_cst` 다. 끝난 뒤의 합은 늘 2000 이었다 — 잃은 것은 없고 **중간 상태가 보인 것**이다.
-- ★ **묶어야 하는 것은 값 하나로 만든다.** `FORM 2` 는 두 수를 구조체 하나에 넣어 그 구조체를 원자적으로 통째로 바꾼다. (2)절의 조건 — trivially copyable — 을 채우고 이 환경에서는 8바이트라 락이 없다. 커지면 `is_lock_free` 가 0 이 되고 그때는 라이브러리가 안에서 잠근다.
+- ★ **`FORM 1` 은 합이 틀린 순간을 수만 \~ 수십만 번 읽었다.** 옮기는 쪽의 두 연산 사이, 그리고 읽는 쪽의 두 `load` 사이가 모두 열려 있다. 연산 넷은 하나하나 원자적이고 모두 `seq_cst` 다. 끝난 뒤의 합은 늘 2000 이었다 — 잃은 것은 없고 **중간 상태가 보인 것**이다.
+- ★ **묶어야 하는 것은 값 하나로 만든다.** `FORM 2` 는 두 수를 구조체 하나에 넣어 그 구조체를 원자적으로 통째로 바꾼다. (2)절의 조건 — trivially copyable — 을 채우고 이 환경에서는 8바이트라 락이 없다. 커지면 `is_lock_free` 가 0 이 되고, 24바이트에서 본 것처럼 라이브러리가 안에서 잠그게 된다((2)).
 - **그보다 크거나 조건이 붙으면 뮤텍스다**(`FORM 3`). [56번](../56-thread-mutex-and-lock-guard/) (7)절의 문장이 그대로다 — 지켜야 하는 것은 변수가 아니라 「한 덩어리여야 하는 연산」이다.
 
 ## 문법 — 형태와 규칙
@@ -299,7 +299,7 @@ static_assert(std::atomic<long>::is_always_lock_free);  // C++17
 | `compare_exchange` 를 한 번만 하고 실패를 「안 됨」으로 | 남았는데 못 팖 | 정의된 동작 · 논리 오류 | (3) |
 | 데이터를 넘기는 깃발을 `relaxed` 로 | 맞는 값 · TSan 1건 | UB(데이터 레이스) | (6) |
 | 평범한 `bool` 깃발을 반복문으로 기다림 | `-O2` 에서 기다리지 않음 | UB(데이터 레이스) | (6) |
-| 원자 변수 둘의 합을 차례로 읽음 | 틀린 합을 수만 번 읽음 · TSan 0건 | 정의된 동작 · 논리 오류 | (7) |
+| 원자 변수 둘의 합을 차례로 읽음 | 틀린 합을 수만 \~ 수십만 번 읽음 · TSan 0건 | 정의된 동작 · 논리 오류 | (7) |
 
 ## 어디서 틀리나
 
@@ -333,7 +333,7 @@ static_assert(std::atomic<long>::is_always_lock_free);  // C++17
 |---|---|---|---|
 | ★ **표준** | 어느 구현에서도 같다 | 원자 연산 하나는 쪼개지지 않는다 · `++` 는 `fetch_add` · 변환은 `load` · 대입은 `store` · 기본 순서는 `seq_cst` · `seq_cst` 연산들의 전체 순서 · release 쓰기와 acquire 읽기의 「synchronizes with」 · 실패한 `compare_exchange` 가 `expected` 를 고친다 · `weak` 은 까닭 없이 실패할 수 있다 · `T` 는 trivially copyable · 복사 불가 · `atomic_flag` 는 락이 없다 | N4849 31.4 · 31.5 · 31.8 · 31.10 · 6.9.2 |
 | **조건부 표준** | 특정 버전부터 | `std::atomic` · `memory_order` 는 C++11 · `is_always_lock_free` 는 C++17 · `memory_order` 가 범위 있는 열거형이 된 것 · `wait` / `notify_one` 은 C++20 · `consume` 은 C++26 에서 deprecated | cppreference 의 각 쪽 |
-| **구현이 정하는 것** | 이 환경의 답 | 어느 타입이 락이 없는가(8바이트까지 1 · 16바이트부터 0) · `sizeof` 와 `alignof` | (2) |
+| **구현이 정하는 것** | 이 환경의 답 | 어느 타입이 락이 없는가(1 · 2 · 4 · 8바이트는 1 · 16바이트부터 0. 3 · 5 · 6 · 7바이트 구조체도 0 이었다) · `sizeof` 와 `alignof` | (2) |
 | **라이브러리 · 컴파일러 · 도구** | 이 버전이 한 것 | `static_assert` 의 문구 · `-latomic` 이 필요했던 빌드 · 원자 연산을 합치지 않은 것 · 빈 반복문을 지운 것 · TSan 의 보고 | (1) · (2) · (6) |
 | **CPU** | 이 기계가 한 것 | x86-64 에서 `seq_cst` 쓰기만 `xchg` · `release` · `acquire` 로는 둘 다 0 을 실제로 읽은 것 · 까닭 없는 실패가 0번이었던 것 | (3) · (4) · (5) |
 | ★ **UB** | 아무 일이나 | `relaxed` 깃발 뒤에 읽은 `config` 의 「맞는 값」 · 평범한 `bool` 깃발의 `port 0` | (6) |
@@ -352,13 +352,13 @@ static_assert(std::atomic<long>::is_always_lock_free);  // C++17
 
 ## 핵심 문장
 
-1. ★ **원자적인 것은 연산 하나다. `++counter` 는 `lock` 이 붙은 명령 하나였고 `counter = counter + 1` 은 읽기와 쓰기 둘이라 값의 절반이 사라졌다 — 데이터 레이스는 없고 TSan 도 조용했다.**
+1. ★ **원자적인 것은 연산 하나다. `++counter` 는 `lock` 이 붙은 명령 하나였고 `counter = counter + 1` 은 읽기와 쓰기 둘이라 많은 증가가 사라졌다 — 데이터 레이스는 없고 TSan 도 조용했다.**
 2. **`T` 는 trivially copyable 이어야 하고, 원자적이라고 락이 없는 것은 아니다 — 이 환경에서 16바이트 구조체는 `is_lock_free` 가 0 이었다. `std::atomic` 은 복사도 이동도 안 된다.**
 3. ★ **「확인하고 나서 고치기」는 `compare_exchange` 의 반복문으로 쓴다. 실패하면 `expected` 가 지금 값으로 바뀌고, 그 값으로 조건부터 다시 본다. 한 번만 하고 그만두면 남은 재고를 못 판다.**
 4. ★ **`memory_order` 의 기본값은 `seq_cst` 다. x86-64 에서 기계어가 달라진 것은 `seq_cst` 쓰기(`xchg`)뿐이고, AArch64 로 컴파일하면 `relaxed` 만 다른 명령이 됐다.**
-5. **두 스레드가 각자 쓰고 상대 것을 읽는 꼴에서 `seq_cst` 는 「둘 다 0」 을 0번, `release` / `acquire` 는 수천 번 냈다 — 뒤의 것도 표준이 허락한 결과다.**
+5. **두 스레드가 각자 쓰고 상대 것을 읽는 꼴에서 `seq_cst` 는 「둘 다 0」 을 0번, `release` / `acquire` 는 수천 \~ 수만 번 냈다 — 뒤의 것도 표준이 허락한 결과다.**
 6. ★ **깃발로 평범한 데이터를 넘길 때는 `release` 로 쓰고 `acquire` 로 읽는다. `relaxed` 는 이 PC 에서 값이 맞았지만 데이터 레이스였고, 평범한 `bool` 은 `-O2` 에서 기다리지 않고 `port 0` 을 찍었다.**
-7. ★ **원자 변수 둘은 한 덩어리가 아니다 — 합이 틀린 순간을 백만 번 가운데 수만 번 읽었다. 함께 맞아야 하는 것은 값 하나로 묶거나 잠근다.**
+7. ★ **원자 변수 둘은 한 덩어리가 아니다 — 합이 틀린 순간을 백만 번 가운데 수만 \~ 수십만 번 읽었다. 함께 맞아야 하는 것은 값 하나로 묶거나 잠근다.**
 
 ## 관련 자료
 
@@ -378,7 +378,7 @@ static_assert(std::atomic<long>::is_always_lock_free);  // C++17
 > 예: (3)의 `FORM 2`.
 
 > **락이 없다(lock-free)** — 원자 연산을 하려고 안에서 잠그지 않는다는 것. `is_lock_free()` 로 묻는다.\
-> 예: (2)의 `atomic<Wide>` 는 0.
+> 예: (2)의 `atomic<Block>` 은 0 이고 안에서 뮤텍스를 잡았다.
 
 > **`seq_cst`(sequentially consistent)** — 모든 `seq_cst` 연산을 한 줄로 세울 수 있다는 약속. 기본값이다.\
 > 예: (5)의 `FORM 1`.
@@ -401,8 +401,8 @@ static_assert(std::atomic<long>::is_always_lock_free);  // C++17
 
 **기준 소스** — C++20 대응 공개 초안 [**N4849**](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/n4849.pdf)에서 다음을 본문에서 직접 찾아 읽었다 — 31.4 의 「memory_order::relaxed: no operation orders memory.」 · 「memory_order::release, memory_order::acq_rel, and memory_order::seq_cst: a store operation performs a release operation on the affected memory location.」 · consume 의 주석(「Prefer memory_order::acquire, which provides stronger guarantees than memory_order::consume.」) · 「Implementations must still guarantee that any given atomic access to a particular atomic object be indivisible with respect to all other atomic accesses to that object.」 · 2문단(「An atomic operation A that performs a release operation on an atomic object M synchronizes with an atomic operation B that performs an acquire operation on M and takes its value from any side effect in the release sequence headed by A.」) · 4문단(「There is a single total order S on all memory_order::seq_cst operations, including fences …」) · 6문단의 「surprising results」 · 31.5 의 2문단과 4문단(「Atomic operations that are not lock-free are considered to potentially block」) · 31.8 의 1문단(ill-formed 가 되는 다섯 조건)과 지워진 복사 · 31.8.1 의 `store` · `load` 의 Preconditions · 「Effects: Equivalent to store(desired).」 · 「Effects: Equivalent to: return load();」 · `compare_exchange` 의 Effects 와 「The expected use of the compare-and-exchange operations is as follows.」 · 「A weak compare-and-exchange operation may fail spuriously.」 와 그 주석 · 31.8.2 의 `fetch_` 연산(「These operations are atomic read-modify-write operations」) · 31.8.5 의 「Effects: Equivalent to: return fetch_add(1) + 1;」 · 31.10 의 「Operations on an object of type atomic_flag shall be lock-free.」 · 6.9.2.1 의 데이터 레이스의 정의 · 6.9.2.2 의 「The implementation may assume that any thread will eventually do one of the following: …」 와 주석(「removal of empty loops」).
 [cppreference — `std::atomic`](https://en.cppreference.com/w/cpp/atomic/atomic)(「std::atomic is neither copyable nor movable.」 · 「On GCC and Clang, some of the functionality described here requires linking against -latomic.」) · [`std::memory_order`](https://en.cppreference.com/w/cpp/atomic/memory_order)(C++20 의 범위 있는 열거형 · 「memory_order_consume(deprecated in C++26)」 · 「On strongly-ordered systems — x86, SPARC TSO, IBM mainframe, etc. — release-acquire ordering is automatic for the majority of operations.」 · 「once the atomic load is completed, thread B is guaranteed to see everything thread A wrote to memory」) · [`compare_exchange`](https://en.cppreference.com/w/cpp/atomic/atomic/compare_exchange) · [`is_always_lock_free`](https://en.cppreference.com/w/cpp/atomic/atomic/is_always_lock_free) · [`is_lock_free`](https://en.cppreference.com/w/cpp/atomic/atomic/is_lock_free) · [`fetch_add`](https://en.cppreference.com/w/cpp/atomic/atomic/fetch_add) · [`std::atomic_flag`](https://en.cppreference.com/w/cpp/atomic/atomic_flag) — 도입된 버전 표기는 이 쪽들에서 읽었다.
-[libstdc++ 13.3 `bits/atomic_base.h`](https://github.com/gcc-mirror/gcc/blob/releases/gcc-13.3.0/libstdc%2B%2B-v3/include/bits/atomic_base.h)(`store` · `load` 가 `__atomic_store_n` · `__atomic_load_n` 을 부른다) · [`std/atomic`](https://github.com/gcc-mirror/gcc/blob/releases/gcc-13.3.0/libstdc%2B%2B-v3/include/std/atomic)(`static_assert` 의 문구) · [GCC 13.3 — `__atomic` Builtins](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/_005f_005fatomic-Builtins.html)(「If the built-in function is not known to be lock-free, a call is made to a runtime routine named __atomic_is_lock_free.」).
-**실행 검증** — 이 문서의 출력 · 종료 코드 · 경고의 수는 **g++ (Ubuntu 13.3.0-6ubuntu2\~24.04.2) 13.3.0** · **Ubuntu clang version 18.1.3 (1ubuntu1)** · libstdc++ 13(clang++ 도 같은 라이브러리) · glibc 2.39 · x86-64 Linux 7.0 · 논리 CPU 24개에서 2026-12-31 에 실제로 돌려 받은 것이다. 셸은 `LC_ALL=C` 다. 기본 명령은 `-std=c++20 -Wall -Wextra -pedantic` 이고 TSan 빌드는 `-std=c++20 -O1 -g -fsanitize=thread` 다. 표는 스크립트가 칸마다 빌드하고 돌려 모은 요약이다(값은 그대로 옮겼다). 기계어는 `-O2 -S` 의 출력에서 해당 명령만 옮겼다. **AArch64 의 기계어는 만들기만 하고 돌리지 않았다.**
+[libstdc++ 13.3 `bits/atomic_base.h`](https://github.com/gcc-mirror/gcc/blob/releases/gcc-13.3.0/libstdc%2B%2B-v3/include/bits/atomic_base.h)(`store` · `load` 가 `__atomic_store_n` · `__atomic_load_n` 을 부른다) · [`std/atomic`](https://github.com/gcc-mirror/gcc/blob/releases/gcc-13.3.0/libstdc%2B%2B-v3/include/std/atomic)(`static_assert` 의 문구) · [GCC 13.3 — `__atomic` Builtins](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/_005f_005fatomic-Builtins.html)(「If there is no pattern or mechanism to provide a lock-free instruction sequence, a call is made to an external routine with the same parameters to be resolved at run time.」 · 「If the built-in function is not known to be lock-free, a call is made to a runtime routine named __atomic_is_lock_free.」) · libatomic 14.2 의 [`glfree.c`](https://github.com/gcc-mirror/gcc/blob/releases/gcc-14.2.0/libatomic/glfree.c)와 [`config/x86/host-config.h`](https://github.com/gcc-mirror/gcc/blob/releases/gcc-14.2.0/libatomic/config/x86/host-config.h)(「Since load and store are implemented with CAS, they are not fast.」 — 이 PC 에 깔린 libatomic1 이 14.2 다).
+**실행 검증** — 이 문서의 출력 · 종료 코드 · 경고의 수는 **g++ (Ubuntu 13.3.0-6ubuntu2\~24.04.2) 13.3.0** · **Ubuntu clang version 18.1.3 (1ubuntu1)** · libstdc++ 13(clang++ 도 같은 라이브러리) · glibc 2.39 · x86-64 Linux 7.0 · 논리 CPU 24개에서 2026-12-31 에 실제로 돌려 받은 것이다. 셸은 `LC_ALL=C` 다. 기본 명령은 `-std=c++20 -Wall -Wextra -pedantic` 이고 TSan 빌드는 `-std=c++20 -O1 -g -fsanitize=thread` 다. 표는 스크립트가 칸마다 빌드하고 돌려 모은 요약이다(값은 그대로 옮겼다). 기계어는 `-O2 -S` 의 출력에서 해당 명령만 옮겼다. (2)절의 「안에서 뮤텍스를 잡았나」는 `pthread_mutex_lock` 을 가로채 연산 천 번 동안 불린 수를 센 것이다(24바이트 1000번 · 16바이트 0번). **AArch64 의 기계어는 만들기만 하고 돌리지 않았다.**
 **실행마다 달라지는 것 / 달라지지 않은 것** — 달라지는 것은 틀린 꼴의 값 전부((1)의 `got` · (3)의 `sold` 와 재시도 수 · (5)의 판 수 · (7)의 읽기 수)와 걸린 시간이다. 달라지지 않은 것은 맞는 꼴의 4000000 · `sold 1000` · 0, (2)의 표, (4)의 기계어, (6)의 표, 「TSan 이 보고했나」의 여부다.
 **버전** — 표준의 문장과 절 번호는 C++20 초안(N4849) 기준이다. cppreference 쪽들은 2026-12-31 에 받은 것이다.
 **경계** — 원자 명령과 CAS 는 [`cs/os/16`](../../../../cs/os/16-locks-and-spinlocks/), 저장 버퍼와 배리어는 [`cs/architecture/14`](../../../../cs/architecture/14-cache-coherence-and-memory-ordering/), happens-before 는 [`cs/language/13`](../../../../cs/language/13-language-memory-model/), lock-free 자료구조와 ABA 는 [`cs/data-structure/29`](../../../../cs/data-structure/29-concurrent-data-structures/), 뮤텍스는 [56번](../56-thread-mutex-and-lock-guard/)이 정본이다. 여기는 **`std::atomic` 으로 쓴 코드의 꼴과 `memory_order` 인자가 바꾸는 것**만 본다.
