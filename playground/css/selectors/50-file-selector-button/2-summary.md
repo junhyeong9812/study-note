@@ -72,6 +72,7 @@
 - 입력 요소 규칙은 파일 이름 글자처럼 버튼이 아닌 부분의 모양을 정한다.
 - 버튼 규칙은 버튼 안의 글자를 정한다.
 - 두 값을 같게 두면 한 줄의 글자 높이가 맞는다.
+- 다만 데스크톱 브라우저에서는 버튼이 입력 요소의 글자 크기를 물려받는다 — 버튼 규칙 없이 입력 요소에만 `font-size: 24px` 를 줘도 버튼 글자가 `24px` 이 된다(Chrome 159 · Firefox 162 에서 확인). 그래서 여기서는 버튼 쪽의 `font-size` 가 없어도 두 글자의 크기가 같다. 그러나 iPhone · iPad 의 Safari 는 기본 스타일시트가 이 버튼에 `font: 11px system-ui` 를 직접 준다(WebKit 의 소스에서 읽은 것 — 재지 않음). 원본 예제처럼 버튼 쪽에도 같은 값을 적어 두면 이런 브라우저에서도 크기가 맞는다.
 - 버튼의 `margin-right` 는 버튼 오른쪽 바깥에 빈자리를 만들어 파일 이름 글자를 버튼에서 떼어 놓는다.
 
 ### (3) 마우스를 올렸을 때 — 의사 요소 뒤의 `:hover`
@@ -105,7 +106,7 @@
 </style>
 ```
 
-> **보이는 것** — 둥근 모서리의 파란 버튼과 그 오른쪽에 조금 떨어진 파일 이름 글자, 버튼에 마우스를 올리면 버튼만 진한 파랑으로 서서히 바뀜 (코드에서 읽은 것 — 렌더 실측 아님)
+> **보이는 것** — 둥근 모서리의 파란 버튼과 그 오른쪽에 조금 떨어진 파일 이름 글자, 버튼에 마우스를 올리면 버튼만 진한 파랑으로 서서히 바뀜 (Chrome 159 · Firefox 162 에서 확인 — 버튼의 배경 `rgb(59, 130, 246)` · 모서리 `8px` · 오른쪽 여백 `12px`, 마우스를 올리면 `rgb(29, 78, 216)`)
 
 ## 문법 — 형태와 규칙
 
@@ -170,7 +171,7 @@ input[type="file"]::file-selector-button:hover {
 |---|---|
 | 기본 파일 선택 버튼의 모양 | 브라우저마다 다르다 — 구현 세부사항(원본 팁) |
 | `::file-selector-button` 이 파일 입력의 버튼 부분을 가리킨다 | CSS 명세 |
-| 버튼 옆에 나오는 파일 이름 문구(「선택된 파일 없음」 등)의 글귀 | 브라우저 · 언어 설정에 따른다 — 구현 세부사항 (확인 필요) |
+| 버튼과 그 옆에 나오는 문구(「파일 선택」 · 「선택된 파일 없음」 등)의 글귀 | 브라우저 · 언어 설정에 따른다 — 구현 세부사항(한국어로 띄운 Chrome 159 는 「파일 선택」 · 「선택된 파일 없음」, 영어로 띄운 Firefox 162 는 「Browse…」 · 「No file selected.」) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -205,7 +206,7 @@ input[type="file"]::file-selector-button:hover {
 
 ## 더 들어가면
 
-- 예전 WebKit 계열 브라우저는 같은 부분을 `::-webkit-file-upload-button` 이라는 접두사 이름으로 불렀다 (확인 필요).
-- `::before` 같은 오래된 의사 요소는 콜론 하나로도 통하지만, `::file-selector-button` 은 콜론 둘로만 쓰는 것이 안전하다 (확인 필요).
-- 의사 요소 뒤에 붙일 수 있는 의사 클래스는 `:hover` 같은 사용자 동작 계열로 한정된다 (확인 필요).
-- 버튼을 아예 숨기고 `<label>` 을 버튼처럼 꾸며 파일 입력과 연결하는 방법도 널리 쓰인다 (확인 필요).
+- 표준 이름 `::file-selector-button` 은 Firefox 82 · Chrome 89 · Safari 14.1 부터다(MDN 호환 자료). 그 앞의 Chrome 과 Safari 는 같은 부분을 `::-webkit-file-upload-button` 이라는 접두사 이름으로 불렀고, Chrome 159 는 지금도 이 이름을 받는다. Firefox 162 는 받지 않는다.
+- `::before` 같은 오래된 의사 요소는 콜론 하나로도 통하지만, `::file-selector-button` 은 콜론 둘로만 쓸 수 있다 — Selectors Level 4 초안은 콜론 하나짜리 표기를 `::before` · `::after` · `::first-line` · `::first-letter` 넷에만 허용한다. 콜론 하나로 쓴 `:file-selector-button` 규칙은 Chrome 159 · Firefox 162 에서 통째로 버려진다.
+- 의사 요소 뒤에 붙일 수 있는 의사 클래스는 한정된다 — Selectors Level 4 초안이 모든 의사 요소에 허용하는 것은 `:hover` · `:focus` 같은 사용자 동작 계열과 `:is()` · `:not()` 같은 논리 조합 계열이다. Chrome 159 · Firefox 162 에서 `::file-selector-button:hover` · `::file-selector-button:focus` 는 받아들여지고, `::file-selector-button:disabled` · `::file-selector-button:first-child` 는 규칙이 통째로 버려진다. CSS Pseudo-Elements Level 4 초안은 이 버튼 같은 「요소 기반 의사 요소」 뒤에는 모든 의사 클래스를 문법으로 허용한다고 적지만(`:first-child` 같은 구조 의사 클래스는 써도 맞지 않는다), 두 브라우저는 아직 그렇게 하지 않는다.
+- 파일 입력을 아예 보이지 않게 하고 `<label>` 을 버튼처럼 꾸며 파일 입력과 연결하는 방법도 쓰인다 — MDN 의 `<input type="file">` 문서가 이 방법을 예제로 싣는다. 이때 `display: none` 이나 `visibility: hidden` 이 아니라 `opacity: 0` 으로 숨긴다(앞의 둘은 보조 기술이 「조작할 수 없는 입력」으로 읽기 때문이다).

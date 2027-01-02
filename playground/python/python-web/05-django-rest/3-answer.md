@@ -7,7 +7,7 @@
 
 ### 1. 250자 본문은 203자, 200자 본문은 `...` 없이 그대로
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Django REST framework 3.18.3 · Django 6.1.4 · SQLite 에서 돌렸다)
 
 - 250자 본문 → 앞 200자 + `'...'` = 203자.
 - 딱 200자 본문 → `len(...) > 200` 이 거짓이라 본문 그대로 나가고 `...` 는 붙지 않는다.
@@ -21,11 +21,11 @@
 
 ### 2. 공개글만, 한 페이지 20개, POST 는 거절
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Django REST framework 3.18.3 · Django 6.1.4 · SQLite 에서 돌렸다)
 
 - 목록에는 `status='PB'` 인 글만 들어간다.
 - 한 페이지에는 최대 20개가 담긴다.
-- `POST` 는 권한 검사에서 거절된다.
+- `POST` 는 권한 검사에서 거절된다(403 — `Authentication credentials were not provided.`).
 
 **왜 그런가**
 
@@ -36,7 +36,7 @@
 
 ### 3. `POST /api/posts/{pk}/publish/` 와 `GET /api/posts/popular/` — GET 으로 publish 는 안 된다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Django REST framework 3.18.3 · Django 6.1.4 · SQLite 에서 돌렸다)
 
 - `publish` → `POST /api/posts/{pk}/publish/`.
 - `popular` → `GET /api/posts/popular/`.
@@ -63,6 +63,7 @@ URL 끝 조각은 메서드 이름이고, 앞은 `api/` + 등록 접두어 `post
 본문에서 받으면 클라이언트가 아무 작성자 id 나 넣을 수 있다.
 `perform_create` 는 저장 직전에 불리므로 `serializer.save(author=self.request.user.author_profile)` 로 서버가 아는 사용자를 끼워 넣는다.
 이것이 `request.user` 를 주입하는 흔한 패턴이다.
+정답 코드는 여기서 반만 간다 — `author` 가 `Meta.fields` 에 쓰기 가능한 채로 남아 있어, 생성에서는 보낸 값이 덮어써지지만 수정에서는 그대로 받아들여진다(2-summary 「동작 방식 (3)」).
 근거: 2-summary 「동작 방식 (3)」.
 
 ### 6. 두 필드를 함께 봐야 하는 규칙이라서 — PATCH 에서는 헛걸린다
@@ -76,7 +77,7 @@ PATCH 로 `status` 만 보내면 통과하지 못한다.
 
 ### 7. 지금은 막히지 않는다 — 붙여도 목록에서는 불리지 않는다
 
-현재 권한은 `IsAuthenticatedOrReadOnly` 하나뿐이라 로그인만 했으면 PUT 이 통과한다.
+현재 권한은 `IsAuthenticatedOrReadOnly` 하나뿐이라 로그인만 했으면 PUT 이 통과한다 — 돌려 보면 B 가 A 의 글을 고치고(200) 지운다(204). `IsAuthorOrReadOnly` 를 붙이면 같은 요청이 403 이다.
 `IsAuthorOrReadOnly` 는 정의만 되어 있고 뷰에 붙어 있지 않다.
 
 붙인 뒤에도 `has_object_permission` 은 `get_object()` 안에서 불리므로, `get_object()` 를 부르지 않는 `list` 에서는 불리지 않는다.
@@ -132,7 +133,7 @@ PATCH 로 `status` 만 보내면 통과하지 못한다.
 | 17. 전역 설정 | `REST_FRAMEWORK` 의 네 묶음 키 |
 | 18. 커스텀 페이지네이션 | `CustomPagination` 의 세 속성 + `get_paginated_response()` |
 | 19. 작성자만 수정 | `IsAuthorOrReadOnly.has_object_permission()` |
-| 20. 정리 출력 | 파일 끝 `print(...)` 일곱 줄 |
+| 20. 정리 출력 | 파일 끝 `print(...)` 여덟 줄 |
 
 **정답 코드** — study-practice 의 줄 단위 주석판이다(코드 동작은 원본 예제와 같다).
 

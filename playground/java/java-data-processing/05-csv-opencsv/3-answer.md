@@ -17,7 +17,7 @@
 
 **왜 그런가**
 루프 전 `readNext()` 가 헤더 줄을 가져가 버린다.
-남은 데이터 5줄이 한 바퀴에 한 줄씩 `String[]` 로 오고, 여섯 번째 호출에서 `null` 이 와서 끝난다.
+남은 데이터 5줄이 한 바퀴에 한 줄씩 `String[]` 로 오고, 루프 조건의 여섯 번째 호출(헤더까지 세면 일곱 번째 `readNext()`)에서 `null` 이 와서 끝난다.
 근거: 2-summary 「동작 방식 (1)」.
 
 ### 2. 헤더가 데이터처럼 찍힌다
@@ -64,7 +64,7 @@ OpenCSV 는 `Employee.class` 를 받아 리플렉션으로 인자 없는 생성�
 `parse()` 는 전체 행을 `List` 로 한 번에 만든다.
 행이 많으면 그만큼 객체가 메모리에 쌓여 감당하지 못할 수 있다.
 대신 `CSVReader` 로 한 줄씩 읽어 처리하거나, `CsvToBean` 의 `iterator()` 로 한 행씩 받는다.
-근거: 2-summary 「동작 방식 (2)」 · 「어어디서 틀리나 2」 · 「언제 쓰고 언제 안 쓰나」.
+근거: 2-summary 「동작 방식 (2)」 · 「어디서 틀리나 2」 · 「언제 쓰고 언제 안 쓰나」.
 
 ### 7. 믿으면 안 된다
 
@@ -444,6 +444,7 @@ public class CsvOpenCsvDemo {
 - 읽기는 두 층이다 — `CSVReader` 는 `String[]`, `CsvToBean` 은 그 위에서 어노테이션으로 객체를 만든다.
 - `CSVReader` 는 헤더를 모르므로 루프 전 `readNext()` 한 번으로 헤더를 떼어 낸다.
 - Bean 에는 기본 생성자가 있어야 하고, 숫자 필드는 OpenCSV 가 문자열에서 변환한다.
+- 위 정답 코드는 원본대로 `Employee` 를 `public` 없이 선언해, opencsv 5.9 · JDK 21 로 그대로 돌리면 `parse()` 가 `RuntimeException`(원인은 `CsvBeanIntrospectionException`)을 던지며 멈춘다 — `Employee` 를 `public class` 로 바꿔 `Employee.java` 에 따로 두면 끝까지 돈다(2-summary 「어디서 틀리나 3」).
 - 쓰기도 두 층이다 — `CSVWriter` 는 헤더까지 손으로, `StatefulBeanToCsv` 는 어노테이션에서 헤더를 뽑는다.
 - `parse()` 는 전부를 메모리에 올리므로 큰 파일에는 한 줄씩 처리하는 길을 고른다.
 - 부서별 평균 줄의 차례는 약속되지 않으니 차례에 기대는 검사를 하지 않는다.

@@ -334,7 +334,7 @@ DELETE 응답(204)의 바디는 빈 문자열이다.
 |---|---|
 | `reqwest::Client` 는 내부에 커넥션 풀을 가진다 | reqwest 라이브러리의 설계 — 언어가 보장하지 않는다 |
 | `.json()` 으로 serde 직렬화 · 역직렬화가 자동이다 | reqwest 의 `json` feature 와 serde — 언어가 아니다 |
-| reqwest 0.12 · tokio 1 | 원본 `Cargo.toml` 주석에 적힌 버전 — 다른 버전의 API 는 확인 필요 |
+| reqwest 0.12 · tokio 1 | 원본 `Cargo.toml` 주석에 적힌 버전이다. reqwest 는 2025-12 에 0.13 이 나왔다(이 글을 확인한 2026-12 의 최신은 0.13.5). 「동작 방식 (5)」 꼴의 코드는 0.13.5 에서도 `json` feature 만 켜면 그대로 컴파일되고 돈다. 0.13 에서 달라진 것은 기본 TLS 구현이 rustls 로 바뀐 것과 `query` · `form` 이 따로 켜는 feature 가 된 것 등이다 |
 | 시뮬레이션 `send` 는 404 에도 `Ok` 다 | 이 예제 코드의 설계 |
 | `HashMap::insert` 는 같은 키의 값을 덮어쓴다 | Rust 표준 라이브러리 |
 | `{{` · `}}` 가 `{` · `}` 로 찍힌다 | Rust 의 포맷 매크로 규칙(언어 · 표준 라이브러리) |
@@ -396,11 +396,11 @@ DELETE 응답(204)의 바디는 빈 문자열이다.
 
 ## 더 들어가면
 
-- HTTP 헤더 이름은 대소문자를 가리지 않는다; 시뮬레이션의 `HashMap<String, String>` 은 `content-type` 과 `Content-Type` 을 다른 키로 본다; reqwest 는 전용 `HeaderMap` 을 쓴다 (확인 필요).
-- 실제 reqwest 의 `send()` 도 4xx/5xx 응답을 `Err` 로 바꾸지 않는 것으로 안다; 상태를 에러로 바꾸려면 `Response::error_for_status()` 를 쓴다 (확인 필요).
-- 실제 타임아웃은 `reqwest::Client::builder().timeout(Duration::from_secs(5)).build()?` 꼴로 정한다 (확인 필요).
-- `reqwest::Client` 는 내부를 `Arc` 로 감싸 `clone()` 이 가볍다고 알려져 있다 — 여러 태스크에 나눠 줄 때 복제해 쓴다 (확인 필요).
-- 비동기가 필요 없으면 `blocking` feature 의 `reqwest::blocking::Client` 가 있다 (확인 필요).
-- `Vec<User>` 로 받으려면 `User` 에 `#[derive(serde::Deserialize)]` 가 있어야 한다 (확인 필요).
-- 이 예제는 `Put` 변형 · `timeout_ms` · `Request.headers` · `Response.headers` 를 읽지 않으므로 컴파일 때 dead_code 경고가 날 수 있다 (확인 필요).
-- `thiserror` 를 쓰면 `#[error("네트워크 에러: {0}")]` 같은 속성으로 `Display` 구현을, `#[from]` 으로 `From` 변환을 만들어 `map_err` 를 줄일 수 있다 (확인 필요).
+- HTTP 헤더 이름은 대소문자를 가리지 않는다; 시뮬레이션의 `HashMap<String, String>` 은 `content-type` 과 `Content-Type` 을 다른 키로 본다; reqwest 는 이름을 소문자로 맞춰 담는 전용 `HeaderMap` 을 쓴다. 또 실제 `RequestBuilder::header` 는 같은 이름을 두 번 부르면 덮어쓰지 않고 값을 하나 더 붙인다 — 이 시뮬레이션의 `header` 처럼 「나중 값이 이긴다」가 아니다. 덮어쓰려면 `HeaderMap` 을 통째로 받는 `headers(..)` 를 쓴다.
+- 실제 reqwest 의 `send()` 도 4xx/5xx 응답을 `Err` 로 바꾸지 않는다(404 를 주는 서버에 보내면 `Ok` 다); 상태를 에러로 바꾸려면 `Response::error_for_status()` 를 쓴다.
+- 실제 타임아웃은 `reqwest::Client::builder().timeout(Duration::from_secs(5)).build()?` 꼴로 정한다.
+- `reqwest::Client` 는 내부에서 이미 `Arc` 를 쓴다 — 문서는 재사용하려고 `Rc` 나 `Arc` 로 다시 감쌀 필요가 없다고 적는다. 여러 태스크에 나눠 줄 때는 `clone()` 해 쓴다.
+- 비동기가 필요 없으면 `blocking` feature 의 `reqwest::blocking::Client` 가 있다.
+- `Vec<User>` 로 받으려면 `User` 에 `#[derive(serde::Deserialize)]` 가 있어야 한다 — 실제 `json<T>` 는 `T: DeserializeOwned` 를 요구한다.
+- 이 예제는 `Put` 변형 · `Client::put` · `Client` 의 `timeout_ms` · `Request.headers` · `Response.headers` 를 쓰지 않으므로 컴파일 때 dead_code 경고가 다섯 개 난다(rustc 1.92 — 실행에는 지장이 없다).
+- `thiserror` 를 쓰면 `#[error("네트워크 에러: {0}")]` 같은 속성으로 `Display` 구현을, `#[from]` 으로 `From` 변환을 만들어 `map_err` 를 줄일 수 있다.

@@ -188,7 +188,7 @@ schema = strawberry.Schema(query=Query, mutation=Mutation)
 ```
 
 - `strawberry.Schema` 가 Query · Mutation 루트를 묶어 스키마를 완성한다.
-- `GraphQLRouter` 는 FastAPI 라우터다. 원본 주석은 엔드포인트와 Playground 를 제공한다고 적는다.
+- `GraphQLRouter` 는 FastAPI 라우터다. 원본 주석은 엔드포인트와 Playground 를 제공한다고 적는다 — 지금의 Strawberry 가 브라우저에 띄우는 화면은 GraphiQL 이다(「어디서 틀리나 9」).
 - `include_router(..., prefix='/graphql')` 로 `/graphql` 아래에 붙는다.
 - FastAPI 는 ASGI 기반 비동기 프레임워크다.
 - `execute_sync` 는 HTTP 없이 쿼리 문자열을 바로 실행하고, 결과 객체의 `.data` 에 응답 데이터가 dict 로 들어 있다.
@@ -242,7 +242,9 @@ schema = strawberry.Schema(query=Query)
 
 `Post.author` 의 반환 타입은 `Author` 이지 `Optional[Author]` 가 아니다.
 그런데 저자를 못 찾으면 `return None` 이다.
-null 을 허용하지 않는 필드가 null 을 내면 응답에 오류가 실린다 — null 이 위쪽 nullable 필드(여기서는 `Optional[Post]` 인 `post`)까지 번질 수 있다(전파 세부는 확인 필요).
+null 을 허용하지 않는 필드가 null 을 내면 응답에 오류가 실린다 — 그리고 null 이 위쪽으로 번져, null 이 될 수 있는 가장 가까운 필드에서 멈춘다(GraphQL 명세의 규칙이다).
+저자가 없는 글 하나를 `post(id: …) { title author { name } }` 로 물으면 `author` 만 비는 것이 아니라 `Optional[Post]` 인 `post` 가 통째로 null 이 되고 `title` 도 함께 사라진다 — 오류는 `Cannot return null for non-nullable field Post.author.` 다.
+목록에서는 더 크게 번진다. `posts { items { author { name } } }` 에 그런 글이 하나만 섞여도 `items`(`[Post!]!`) · `posts`(`PostConnection!`)가 모두 non-null 이라 멈출 자리가 없어, 응답의 `data` 전체가 null 이 된다.
 원본의 주장(관계 리졸버가 없으면 None) → 선언한 타입과 맞지 않는다. `Optional[Author]` 로 선언해야 일관된다.
 
 ### 2. 참거짓 검사로 필터를 건다
@@ -288,18 +290,18 @@ enum 은 값(`'published'`)이 아니라 이름(`PUBLISHED`)으로 쓴다.
 ### 9. 원본 코드의 작은 흠
 
 - `from dataclasses import dataclass` 는 쓰이지 않는다.
-- 원본 주석은 `GraphQLRouter` 가 「Playground」를 준다고 적는다 → 제공하는 개발 도구의 이름 · 종류는 판에 따라 다를 수 있다(확인 필요).
-- `uvicorn main:fastapi_app` 은 파일 이름이 `main.py` 일 때의 명령이다. `graphql-python.py` 처럼 `-` 가 든 이름은 모듈로 불러올 수 없다.
+- 원본 주석은 `GraphQLRouter` 가 「Playground」를 준다고 적는다 → Strawberry 0.350 에서 브라우저로 `/graphql` 을 열면 뜨는 것은 GraphiQL 이다. `GraphQLRouter(schema, graphql_ide=...)` 로 `graphiql`(기본) · `apollo-sandbox` · `pathfinder` 가운데 고르거나 `None` 으로 끈다.
+- `uvicorn main:fastapi_app` 은 파일 이름이 `main.py` 일 때의 명령이다. 파일이 `graphql-python.py` 면 `uvicorn graphql-python:fastapi_app` 으로 띄운다 — `-` 가 든 이름은 `import` 문으로는 못 불러오지만, uvicorn 은 이름을 문자열로 받아 불러오므로 그대로 뜬다.
 
 ## 구현 세부사항 대 언어 보장
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | 타입 힌트로 스키마가 생긴다 | Strawberry 라이브러리 |
-| `post_count` → `postCount` 이름 바꾸기 | Strawberry 의 기본 동작 (바꿀 설정이 있는지 확인 필요) |
-| non-null 필드가 null 을 내면 오류 | GraphQL 명세 (전파 세부는 확인 필요) |
+| `post_count` → `postCount` 이름 바꾸기 | Strawberry 의 기본 동작 — `strawberry.Schema(..., config=StrawberryConfig(auto_camel_case=False))` 로 끄면 쿼리에서도 `post_count` 로 쓴다 |
+| non-null 필드가 null 을 내면 오류 | GraphQL 명세 — 오류는 부모로 번지고, null 이 될 수 있는 부모에서 멈춘다. 뿌리까지 모두 non-null 이면 `data` 가 null 이다 |
 | enum 을 멤버 이름으로 쓴다 | GraphQL 명세(enum 은 이름) + Strawberry 의 매핑 |
-| `GraphQLRouter` 가 개발 도구 화면을 준다 | Strawberry 판에 따라 다름 (확인 필요) |
+| `GraphQLRouter` 가 개발 도구 화면을 준다 | Strawberry — 0.350 의 기본은 GraphiQL(`graphql_ide='graphiql'`) |
 | enum 멤버는 참이다 | Python 언어 (`Enum` 이 `__bool__` 을 따로 정하지 않을 때) |
 | 이름을 다시 묶으려면 `global` | Python 언어 |
 | 「Strawberry 가 Graphene 보다 현대적」 | 원본의 평가 — 보장 아님 |
@@ -351,8 +353,9 @@ enum 은 값(`'published'`)이 아니라 이름(`PUBLISHED`)으로 쓴다.
 
 ## 더 들어가면
 
-- GraphQL 명세는 Mutation 루트의 필드를 위에서부터 차례로 실행하고, Query 의 필드는 병렬로 실행해도 된다고 적는다(확인 필요).
-- 한 문서 안에 이름 없는 operation 이 둘 이상이면 실행할 수 없다 — 원본 `queries` 문자열을 통째로 보내면 오류가 날 것이다(확인 필요).
-- Strawberry 는 `async def` 리졸버를 지원하고, DataLoader 도 비동기로 쓰는 것이 일반적이다(확인 필요).
-- 목록 페이지네이션에는 offset 대신 커서 기반(Relay Connection) 방식도 널리 쓰인다 — 예제의 `PostConnection` 은 이름만 빌린 단순형이다(확인 필요).
-- Graphene 은 `graphene.ObjectType` 을 상속하고 필드를 `graphene.String()` 같은 객체로 선언하는 방식이다(확인 필요).
+- GraphQL 명세는 Mutation 의 맨 위 필드들을 적힌 차례대로 하나씩 실행하게 하고(부작용이 서로 엇갈리지 않게), 그 밖의 필드는 실행기가 고른 차례로 — 보통 병렬로 — 실행해도 된다고 적는다. 한 mutation 에 `a: deletePost(id: 3)` 와 `b: deletePost(id: 3)` 를 나란히 적으면 `a` 는 `삭제 완료`, `b` 는 `게시글을 찾을 수 없습니다.` 가 된다.
+- 이름 없는 operation 은 문서에 그것 하나뿐일 때만 쓸 수 있다 — 원본 `queries` 문자열을 통째로 보내면 실행되지 않고 `This anonymous operation must be the only defined operation.` 오류가 operation 수만큼 돌아온다. 한 문서에 여럿을 담으려면 `query A { … }` 처럼 이름을 붙이고 실행할 이름을 함께 보낸다.
+- Strawberry 는 `async def` 리졸버를 지원하고, DataLoader 는 비동기로만 쓴다(`strawberry.dataloader.DataLoader` — 문서가 「async 문맥에서만 동작한다」고 적는다). `author` 리졸버를 `await loader.load(self.author_id)` 로 바꿔 글 셋을 물으면 저자 조회는 키 `[1, 2]` 로 한 번만 나간다. 비동기 리졸버가 든 스키마는 `execute_sync` 가 아니라 `await schema.execute(...)` 로 실행한다.
+- 목록 페이지네이션에는 offset 대신 커서 기반(Relay Connection) 방식도 널리 쓰인다 — 그 규약의 Connection 타입은 `edges` 와 `pageInfo` 필드를 가져야 한다. 예제의 `PostConnection` 은 `items` · `total_count` · `has_next_page` 뿐이라 이름만 빌린 단순형이다.
+- Graphene 은 `graphene.ObjectType` 을 상속하고 필드를 `graphene.String()` 같은 객체로 선언하며, 리졸버는 `resolve_필드이름` 메서드로 쓴다. 이름을 camelCase 로 바꿔 내놓는 것은 Graphene 도 같다.
+- HTTP 로 띄운 `/graphql` 은 없는 필드를 물은 쿼리에도 상태 코드 200 을 돌려주고, 오류는 본문의 `errors` 에 담는다. mutation 을 GET 으로 보내면 400 `mutations are not allowed when using GET` 이다.
