@@ -85,7 +85,7 @@ js-yaml CORE_SCHEMA : {"api":{"<<":{"restart":"always","user":"app"},"user":"roo
 - `api` 는 `{restart: always, user: root}`, `worker` 는 `{restart: never, nice: 5, user: app}` 이다.
 - `api` 의 `user` 가 `root` 인 것은 이미 있는 키를 병합이 건드리지 않기 때문이다. 유형 문서: "each of its key/value pairs is inserted into the current mapping, unless the key already exists in it."
 - `worker` 의 `restart` 가 `never` 인 것은 목록에서 앞의 매핑이 우선하기 때문이다. "Keys in mapping nodes earlier in the sequence override keys specified in later mapping nodes." `*fast` 가 `*common` 보다 앞이다.
-- `<<` 는 YAML 1.2.2 명세에 없다. YAML 1.1 때의 유형 문서(Merge Key Language-Independent Type, 2005년의 작업 초안)에 있는 태그 `!!merge` 다. 그 목록은 "The use of these tags is not mandatory." 라고 적는다 — 의무가 아니다.
+- `<<` 는 YAML 1.2.2 명세에 없다. YAML 1.1 때의 유형 문서(Merge Key Language-Independent Type, 2005년의 작업 초안)에 있는 태그 `!!merge` 다. 그 목록은 "The use of these tags is not mandatory." 라고 적는다 — 의무가 아니다(바로 뒤에서 쓰기를 강하게 권하기는 한다).
 - js-yaml 에 `CORE_SCHEMA` 를 주면 오류 없이 읽히고, `api` 는 `{"<<": {restart: always, user: app}, "user": "root"}` 가 된다. `<<` 가 그런 이름의 보통 키가 된 것이다. js-yaml 은 병합을 기본 스키마(`DEFAULT_SCHEMA`)에만 넣었다.
 - `"<<": *common` 처럼 따옴표로 적으면 병합이 아니다. 따옴표로 적은 스칼라는 문자열이라 `<<` 라는 키가 생긴다.
 - `common` 과 `fast` 는 읽은 값에 그대로 남는다. 앵커를 다는 것은 값을 숨기지 않는다. 모르는 키를 거절하는 도구에서는 이 키들이 오류가 된다. Compose 명세는 `x-` 로 시작하는 키를 그런 자리로 두었다: "Compose ignores any fields that start with `x-`, this is the sole exception where Compose silently ignores unrecognized fields."
@@ -113,7 +113,7 @@ k8s YAMLToJSON   : {"base":{"args":["--verbose"],"limits":{"cpu":1,"mem":512},"o
 - `yaml.v3` 는 `<<` 를 기억해 두었다가 다른 쌍을 다 넣은 뒤에 합치고, PyYAML 은 병합으로 온 쌍을 맨 앞으로 옮긴다. 그래서 적은 자리와 상관없이 직접 적은 키가 남는다. 유형 문서에는 자리에 대한 말이 없다.
 - 규칙: **`<<` 는 매핑의 맨 위에 한 번만 적고, 안쪽 매핑이나 목록을 조금만 바꾸려 할 때는 병합에 기대지 않는다.**
 
-### 5. `---` 만 있는 자리는 null 문서다 — 첫 칸의 `---` 는 블록 안에서도 문서를 끊는다
+### 5. `---` 만 있는 자리는 null 문서다 — 첫 칸의 `---` 줄은 블록 안에서도 문서를 끊는다
 
 **출력**
 
@@ -132,9 +132,9 @@ all three (safe_load_all, loadAll, Decoder): [{"script":"echo a\n"}, "echo b"]
 - (가)는 문서가 **넷**이다 — `{name: a}`, null, `{name: b}`, null.
 - 첫 줄의 주석은 문서가 아니다. 문서 앞의 머리말이다.
 - 둘째 문서는 `---` 다음에 곧바로 `---` 가 와서 비어 있고, 넷째는 `...` 뒤의 `---` 다음에 아무것도 없어 비어 있다. 9.1.4절: "Since the existence of the document is indicated by this marker, the document itself may be completely empty." 표시 줄이 문서의 존재를 알리므로 내용이 없어도 문서다.
-- 이런 문서는 파일들을 `---` 로 이어 붙일 때, 또는 파일 끝에 `---` 를 남길 때 생긴다. 읽는 프로그램은 null 인 문서를 건너뛰어야 한다. 건너뛰지 않으면 null 을 매핑처럼 쓰는 자리에서 오류가 난다.
+- 이런 문서는 파일들을 `---` 로 이어 붙이면서 표시 줄이 겹칠 때, 또는 파일 끝에 `---` 를 남길 때 생긴다. 읽는 프로그램은 null 인 문서를 건너뛰어야 한다. 건너뛰지 않으면 null 을 매핑처럼 쓰는 자리에서 오류가 난다.
 - (나)는 문서가 하나이고 `script` 의 값은 `"echo a\n---\necho b\n"` 이다. 들여 쓴 `---` 는 블록 스칼라의 글자다.
-- (다)는 문서가 **둘**이다 — `{script: "echo a\n"}` 과 스칼라 `"echo b"`. 오류는 없다. 줄의 첫 칸에서 시작하는 `---` 는 내용이 될 수 없다(9.1.2절: "the actual content lines are therefore forbidden to begin with either of these markers"). 들여쓰기를 잃은 한 줄이 스크립트를 반으로 자르고 나머지를 다른 문서로 만들었다.
+- (다)는 문서가 **둘**이다 — `{script: "echo a\n"}` 과 스칼라 `"echo b"`. 오류는 없다. 줄의 첫 칸에서 시작하고 뒤에 빈칸이나 줄 끝이 오는 `---` 는 내용이 될 수 없다(9.1.2절: "the actual content lines are therefore forbidden to begin with either of these markers"). 들여쓰기를 잃은 한 줄이 스크립트를 반으로 자르고 나머지를 다른 문서로 만들었다.
 
 ### 6. 하나만 읽는 함수는 오류를 내거나 첫 문서만 준다 — 말없이 첫 문서만 주는 쪽이 더 위험하다
 
@@ -165,7 +165,7 @@ yaml.v3 Decoder loop: [{"first":{"k":1}}, {"second":{"k":1}}]
 - 더 위험한 것은 오류를 내지 않는 쪽이다. 둘째 문서에 적은 설정이 읽히지 않았다는 것을 아무도 알리지 않는다. `yaml.go` 의 주석이 그 동작을 적어 두었다: "Unmarshal decodes the first document found within the in byte slice".
 - (나)는 문서가 **하나**다. 표시 줄이 없으니 네 줄이 한 매핑이고, `name` 과 `size` 가 두 번씩 나온 중복 키다. PyYAML 과 `sigs.k8s.io/yaml` 은 뒤의 값(`b` · 2)만 남기고 오류가 없다. js-yaml 과 `yaml.v3` 는 거절한다.
 - (다): `safe_load_all` 과 `loadAll` 은 둘째 문서의 `*f` 를 거절한다. `yaml.v3` 의 `Decoder` 는 받아서 `{"second":{"k":1}}` 을 낸다.
-- 명세대로라면 거절이 맞다. 문서는 서로 남남이고("Each document is completely independent from the rest."), 별칭은 **그 문서 안에서** 앞에 나온 앵커만 가리킬 수 있다. `yaml.v3` 의 동작은 이 PC의 관찰이고, 거기에 기대어 쓴 파일은 다른 파서에서 읽히지 않는다.
+- 명세대로라면 거절이 맞다. 문서는 서로 남남이고("Each document is completely independent from the rest."), 별칭은 **그 문서 안에서** 앞에 나온 앵커만 가리킬 수 있다. `yaml.v3` 는 앵커의 표를 문서마다 비우지 않아서 받는다(`decode.go`). 거기에 기대어 쓴 파일은 PyYAML 과 js-yaml 에서 읽히지 않는다.
 - `safe_load_all` 은 문서를 하나씩 건넨다. 셋째 문서가 깨진 글이면 앞의 둘을 건넨 뒤에 오류가 난다. 받는 대로 적용하는 프로그램은 둘만 적용하고 멈춘다 — 반만 적용된 상태가 남는다. 먼저 끝까지 읽어 목록으로 만든 뒤에 적용하면 피할 수 있다.
 
 ### 7. 층마다 열 배다 — 읽을 때가 아니라 풀어 쓸 때 부풀고, Go 쪽은 읽다가 멈춘다
@@ -202,8 +202,8 @@ the 10 items of l6 are one object = True | distinct list objects in the whole va
 - 세 층은 `x` 가 1000 개다. JSON 으로 풀어 쓰면 4702바이트로, 파일(130바이트)의 서른여섯 배쯤이다.
 - 여섯 층은 `x` 가 백만 개이고 약 4.7MB 다. 파일은 280바이트다. 층 하나에 50바이트를 더 쓸 때마다 값이 열 배가 된다.
 - PyYAML 은 읽다가 부풀지 않는다. 별칭이 같은 객체를 가리키므로 여섯 층을 읽은 뒤 목록 객체는 여섯 개뿐이다. js-yaml 도 같다.
-- 부푸는 때는 값을 **풀어 쓸 때**다 — JSON 으로 쓰기, 깊은 복사, 모든 항목을 도는 검사.
-- go-yaml v3 와 `sigs.k8s.io/yaml` 은 세 층은 받고 네 층과 여섯 층은 거절했다(`document contains excessive aliasing`). 별칭을 풀며 한 해석이 전체 해석에서 차지하는 몫을 센다 — 작은 문서에서는 99% 까지, 해석이 400만 번을 넘으면 10% 까지만 받는다.
+- 부푸는 때는 값을 **풀어 쓸 때**다 — JSON 으로 쓰기, 같은 객체를 기억하지 않고 모든 항목을 도는 복사나 검사. `copy.deepcopy` 처럼 같은 객체를 기억하는 복사는 부풀지 않는다.
+- go-yaml v3 와 `sigs.k8s.io/yaml` 은 세 층은 받고 네 층과 여섯 층은 거절했다(`document contains excessive aliasing`). 별칭을 풀며 한 해석이 전체 해석에서 차지하는 몫을 센다 — 해석이 40만 번 이하면 99% 까지, 400만 번 이상이면 10% 까지만 받고 그 사이는 차츰 줄인다.
 - 파일 크기의 상한은 모자라다. 280바이트가 4.7MB 가 되고 층을 셋 더 쌓으면 기가바이트다. 상한은 풀린 뒤의 크기나 별칭의 양에 걸어야 한다. XML 의 엔티티 폭탄과 같은 꼴이다.
 
 ### 8. 생성기는 같은 객체에 앵커를 붙인다 — 읽었다 쓰면 병합 키는 사라진다

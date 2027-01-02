@@ -87,7 +87,7 @@ yaml.v3: base.tag after the change = 1.0
 - `&b` 는 그 자리의 노드에 이름을 붙이고 `*b` 는 그 노드를 다시 가리킨다. YAML 1.2.2 6.9.2절: "An anchor is denoted by the “&” indicator. It marks a node for future reference." 7.1절: "An alias node is denoted by the “*” indicator."
 - ★ **별칭은 글자를 복사해 붙이는 것이 아니다.** 같은 노드가 한 번 더 나오는 것이다. 3.2.2.2절: "In the representation graph, a node may appear in more than one collection."
 - **앵커의 이름은 값에 들어가지 않는다.** "anchor names are a serialization detail and are discarded once composing is completed." 네 파서가 낸 값 어디에도 `b` 와 `p` 가 없다.
-- 스칼라에도 붙는다(`&p 8080`). 별칭이 받는 것은 **이미 타입이 정해진 값**이다 — `a: &x 010` 과 `b: *x` 는 PyYAML 에서 둘 다 8, js-yaml 에서 둘 다 10 이었다(`v-more.sh`). 02번의 짐작은 앵커가 붙은 자리에서 한 번 일어난다.
+- 스칼라에도 붙는다(`&p 8080`). PyYAML 과 js-yaml 에서 별칭이 받는 것은 **이미 타입이 정해진 값**이다 — `a: &x 010` 과 `b: *x` 는 PyYAML 에서 둘 다 8, js-yaml 에서 둘 다 10 이었다(`v-more.sh`). 02번의 짐작이 앵커가 붙은 자리에서 한 번 일어난 것이다. `yaml.v3` 는 별칭마다 다시 풀어서, `b` 를 받는 구조체의 칸이 `string` 이면 `b` 만 `"010"` 이었다.
 - ★ **PyYAML 과 js-yaml 에서 별칭은 같은 객체다.** `web` 의 `tag` 를 바꾸니 `base` 의 `tag` 도 바뀌었다. PyYAML 의 문서가 앵커의 쓸모를 그렇게 적는다: "If you want to refer to the same object from different parts of a document, you need to use anchors and aliases." 읽은 설정을 프로그램이 고쳐 쓰면 별칭으로 이어진 자리가 함께 바뀐다.
 - `yaml.v3` 에서는 따로였다(`1.0` 그대로). 별칭을 만날 때마다 가리킨 노드를 다시 풀어 값을 새로 만든다(`decode.go` 의 `alias` — `d.unmarshal(n.Alias, out)`). JSON 에는 가리키는 꼴이 없어서 `sigs.k8s.io/yaml` 이 낸 JSON 도 같은 값을 세 번 풀어 적은 것이다.
 
@@ -129,7 +129,7 @@ k8s YAMLToJSON   : ERR yaml: did not find expected alphabetic or numeric charact
 - **같은 이름을 다시 붙이는 것을 명세는 허락한다.** "The alias refers to the most recent preceding node having the same anchor."(7.1절) "anchors need not be unique within a serialization."(3.2.2.2절) js-yaml 과 Go 쪽 둘은 가장 가까운 앞의 것(`2`)을 골랐다. **PyYAML 은 거절했다** — `found duplicate anchor`(`composer.py`). 명세가 허락한 글을 구현이 받지 않는 자리다.
 - ★ **별칭은 통째로만 들어간다.** 목록 안에 `*x` 를 두면 목록이 펼쳐지지 않고 **목록 속의 목록**이 된다(`[[1,2],3]`). 목록을 이어 붙이는 문법은 YAML 에 없다.
 - ★ **별칭에 무엇을 더할 수 없다.** "an alias node must not specify any properties or content"(7.1절). `b: *x` 아래에 키를 하나 더 적은 글을 네 파서가 거절했고, 태그를 붙인 `!!str *x` 도 거절됐다(`v-more.sh`). "같되 조금 다르게"를 하려고 나온 것이 (3)절의 병합 키다.
-- **이름에 쓸 수 있는 글자가 파서마다 다르다.** 1.2.2 는 빈칸이 아닌 글자에서 `[` `]` `{` `}` `,` 만 뺀다(6.9.2절 — `ns-char - c-flow-indicator`). 그래서 글자대로면 쌍점도 이름의 글자다. js-yaml 은 `*k:` 를 `k:` 라는 이름으로 읽어 거절했고 PyYAML 과 Go 쪽은 `k` 로 읽었다. 점이 든 이름 `x.1` 은 js-yaml 만 받았다.
+- **이름에 쓸 수 있는 글자가 파서마다 다르다.** 1.2.2 는 빈칸이 아닌 글자에서 `[` `]` `{` `}` `,` 만 뺀다(6.9.2절 — `ns-char - c-flow-indicator`). 그래서 글자대로면 쌍점도 이름의 글자다. js-yaml 은 `*k:` 를 `k:` 라는 이름으로 읽어 거절했고 PyYAML 과 Go 쪽은 `k` 로 읽었다. 점이 든 이름 `x.1` 은 js-yaml 만 받았다 — PyYAML 과 Go 쪽의 스캐너는 이름을 영문자 · 숫자 · `-` · `_` 로 좁혔다(`scanner.py` · `yamlprivateh.go` 의 `is_alpha`).
 - 그러니 이름은 영문자 · 숫자 · `-` · `_` 로만 짓고, 별칭을 키로 쓸 때는 쌍점 앞에 빈칸을 둔다(`*k : v` 는 넷이 같았다 — `v-more.sh`). 02번의 `v: *.example.com` 이 거절된 까닭도 여기 있다 — 값이 `*` 로 시작하면 별칭이다.
 
 ### (3) ★ 병합 키 `<<` — 명세가 아니라 유형 문서의 약속
@@ -162,7 +162,7 @@ k8s YAMLToJSON   : {"a":{"p":1},"c":{"\u003c\u003c":{"p":1}}}
 
 - 매핑 안에 `<<` 라는 키를 적고 값으로 매핑(흔히 별칭)을 주면, 그 매핑의 쌍들이 이 매핑에 들어온다. 유형 문서: "all the keys of one or more specified maps should be inserted into the current map."
 - **이미 있는 키는 넣지 않는다.** "each of its key/value pairs is inserted into the current mapping, unless the key already exists in it." `web` 이 직접 적은 `replicas: 3` 이 남았다.
-- ★ **이것은 YAML 1.2 의 문법이 아니다.** 1.2.2 의 본문에는 merge 라는 낱말이 없다. `<<` 는 YAML 1.1 때의 유형 문서(2005년의 작업 초안)에 있는 태그 `!!merge` 이고, 그 목록은 스스로 이렇게 적는다: "The use of these tags is not mandatory."
+- ★ **이것은 YAML 1.2 의 문법이 아니다.** 1.2.2 의 본문에는 merge 라는 낱말이 없다. `<<` 는 YAML 1.1 때의 유형 문서(2005년의 작업 초안)에 있는 태그 `!!merge` 이고, 그 목록은 스스로 이렇게 적는다: "The use of these tags is not mandatory." 의무는 아니고, 바로 뒤에서 쓰기를 강하게 권한다.
 - 그래서 **되는가가 스키마에 달렸다.** js-yaml 은 기본 스키마에 병합을 넣었고(`schema/default.js` — `require('../type/merge')`) `CORE_SCHEMA` 로 읽으면 `<<` 는 **그런 이름의 보통 키**가 된다. PyYAML 의 `BaseLoader` 도 같았다. 오류는 없고 값의 꼴이 달라진다.
 - 값이 매핑의 목록이면 차례로 합치되 **앞의 것이 우선한다.** "Keys in mapping nodes earlier in the sequence override keys specified in later mapping nodes." `[*a, *b]` 에서 `q` 는 1, `[*b, *a]` 에서는 2 였다.
 - 따옴표로 적은 `"<<"` 는 병합이 아니다. 02번의 규칙 그대로 따옴표로 적은 스칼라는 문자열이다(`\u003c` 는 JSON 에서 `<` 를 적는 다른 꼴이다).
@@ -243,8 +243,8 @@ yaml.v3 Decoder loop: ERR yaml: line 2: did not find expected <document start>
 - 글 하나(스트림)에 문서가 여럿 들어갈 수 있다. 9.1절: "A YAML character stream may contain several documents. Each document is completely independent from the rest."
 - `---` 는 문서의 시작을, `...` 는 문서의 끝을 알리는 줄이다. 9.2절: "If a document is not terminated by a document end marker line, then the following document must begin with a directives end marker line." 첫 문서 앞의 `---` 는 없어도 되고(`d1.yaml`), 문서 앞의 주석 줄은 문서가 아니다(9.1.1절).
 - 쿠버네티스의 문서가 이 꼴을 쓴다: "combine related resources in one (YAML) manifest, separated by ---."
-- ★ **`---` 만 있고 내용이 없으면 빈 문서이고 값은 null 이다.** "Since the existence of the document is indicated by this marker, the document itself may be completely empty."(9.1.4절) `d2.yaml` 은 문서가 넷이다 — 둘이 null 이다. 파일 끝의 `---` 한 줄도 문서 하나를 더 만든다. 파일들을 `---` 로 이어 붙이는 스크립트가 흔히 이런 문서를 만들고, 읽는 쪽은 null 을 걸러야 한다.
-- ★ **줄의 첫 칸에서 시작하는 `---` 는 어디서든 문서를 끊는다.** "the actual content lines are therefore forbidden to begin with either of these markers."(9.1.2절) `|` 블록 안에서 들여 쓴 `---` 는 글자였지만, 들여쓰기를 잃은 `---` 는 오류 없이 문서를 둘로 갈랐다 — 뒷부분은 `"two"` 라는 스칼라 문서가 됐다.
+- ★ **`---` 만 있고 내용이 없으면 빈 문서이고 값은 null 이다.** "Since the existence of the document is indicated by this marker, the document itself may be completely empty."(9.1.4절) `d2.yaml` 은 문서가 넷이다 — 둘이 null 이다. 파일 끝의 `---` 한 줄도 문서 하나를 더 만든다. 파일들을 `---` 로 이어 붙이다 보면 이런 문서가 생길 수 있고, 읽는 쪽은 null 을 걸러야 한다.
+- ★ **줄의 첫 칸에서 시작하고 뒤에 빈칸 · 탭 · 줄 끝이 오는 `---` 는 값의 글자가 될 수 없다.** "the actual content lines are therefore forbidden to begin with either of these markers."(9.1.2절) `|` 블록 안에서 들여 쓴 `---` 는 글자였지만, 들여쓰기를 잃은 `---` 는 오류 없이 문서를 둘로 갈랐다 — 뒷부분은 `"two"` 라는 스칼라 문서가 됐다. 따옴표나 `[` 를 닫기 전에 이런 줄이 오면 세 파서가 오류를 냈다.
 - `...` 뒤에는 `---` 없이 다음 문서가 올 수 있다(9.2절의 문장 · 명세의 예 9.3). js-yaml 은 그렇게 읽었고 PyYAML 과 `yaml.v3` 는 거절했다. 문서를 나눌 때는 `---` 를 쓴다.
 
 ### (6) ★ 문서가 여럿인 글을 하나만 읽는 함수에 주면
@@ -275,7 +275,7 @@ yaml.v3 Decoder loop: [{"base":{"p":1}}, {"use":{"p":1}}]
 - 끝까지 읽는 함수는 따로 있다 — PyYAML `safe_load_all`("If a string or a file contains several documents, you may load them all with the yaml.load_all function."), js-yaml `loadAll`, `yaml.v3` 의 `Decoder` 를 `io.EOF` 까지 돌리기.
 - `safe_load_all` 은 문서를 하나씩 건넨다. 셋째 문서가 깨진 글에서 앞의 둘을 건넨 **뒤에** 오류가 났다(`v-more.sh`). 건네받는 대로 적용하는 프로그램은 반만 적용하고 멈춘다. js-yaml 의 `loadAll` 은 하나도 건네지 않고 오류를 냈다.
 - **표시 줄 없이 두 파일을 이어 붙이면 문서 하나다.** 같은 키가 두 번 나온 매핑이 되어 PyYAML 과 `sigs.k8s.io/yaml` 은 뒤의 값만 남겼고 js-yaml 과 `yaml.v3` 는 거절했다([`01`](../01-json-grammar-numbers-and-duplicates/2-summary.md) 의 중복 키).
-- **앵커는 문서를 넘지 못한다.** (2)절의 문장이 "in the document" 이고 문서는 서로 남남이다. PyYAML 과 js-yaml 은 둘째 문서의 `*b` 를 거절했다. `yaml.v3` 의 `Decoder` 는 **받았다** — 앞 문서의 앵커를 풀어 넣었다(이 PC의 관찰). 이것에 기대어 쓴 파일은 다른 파서에서 읽히지 않는다.
+- **앵커는 문서를 넘지 못한다.** (2)절의 문장이 "in the document" 이고 문서는 서로 남남이다. PyYAML 과 js-yaml 은 둘째 문서의 `*b` 를 거절했다. `yaml.v3` 의 `Decoder` 는 **받았다** — 앵커의 표를 스트림에 한 번만 만들고 문서마다 비우지 않는다(`decode.go` 의 `init`. PyYAML 은 문서가 끝날 때 비운다 — `composer.py`). 이것에 기대어 쓴 파일은 PyYAML 과 js-yaml 에서 읽히지 않는다.
 
 ### (7) 별칭을 겹겹이 쌓은 글 — 작은 파일이 큰 값이 된다
 
@@ -305,8 +305,8 @@ the 10 items of l6 are one object = True | distinct list objects in the whole va
 ```
 
 - 목록 하나에 앵커를 달고, 그것을 열 번 가리키는 목록에 다시 앵커를 다는 일을 되풀이하면 층마다 값이 열 배가 된다. 130바이트가 4702바이트로, 280바이트가 약 4.7MB 로 풀렸다. 층을 셋 더 쌓으면 기가바이트다.
-- **PyYAML 과 js-yaml 은 읽을 때 부풀지 않는다.** 별칭이 같은 객체를 가리키기 때문이다((1)절) — 여섯 층을 읽은 뒤 목록 객체는 여섯 개뿐이었다. 부푸는 것은 **풀어 쓸 때**다: JSON 으로 쓰기, 깊은 복사, 끝까지 도는 검사.
-- **Go 쪽 둘은 읽다가 멈췄다** — `document contains excessive aliasing`. 별칭을 풀며 한 해석이 전체 해석에서 차지하는 몫을 센다(`decode.go` — 작은 문서에서는 99% 까지, 해석이 400만 번을 넘으면 10% 까지). 세 층은 받았고 네 층부터 거절했다.
+- **PyYAML 과 js-yaml 은 읽을 때 부풀지 않는다.** 별칭이 같은 객체를 가리키기 때문이다((1)절) — 여섯 층을 읽은 뒤 목록 객체는 여섯 개뿐이었다. 부푸는 것은 **풀어 쓸 때**다: JSON 으로 쓰기, 같은 객체를 기억하지 않고 끝까지 도는 복사나 검사. 파이썬의 `copy.deepcopy` 와 Node 의 `structuredClone` 은 같은 객체를 같은 객체로 옮겨서 부풀지 않았다.
+- **Go 쪽 둘은 읽다가 멈췄다** — `document contains excessive aliasing`. 별칭을 풀며 한 해석이 전체 해석에서 차지하는 몫을 센다(`decode.go` — 해석이 40만 번 이하면 99% 까지, 400만 번 이상이면 10% 까지, 그 사이는 차츰 줄인다). 세 층은 받았고 네 층부터 거절했다.
 - 꼴은 XML 의 엔티티 폭탄과 같다([`cs/security/23`](../../../cs/security/23-deserialization-and-parser-attacks/2-summary.md)). 남이 준 YAML 을 받는 자리에서는 파일 크기의 상한만으로 막지 못한다.
 
 ### (8) 쓰는 쪽 — 생성기는 별칭을 만들고 병합을 잃는다
@@ -384,19 +384,19 @@ svc:
 |---|---|---|
 | 별칭은 앞의 가장 가까운 같은 이름의 노드를 가리키고, 없으면 오류다 · 별칭에 태그나 내용을 더하지 못한다 | **표준 보장** | YAML 1.2.2 7.1절 |
 | 앵커의 이름은 값에 남지 않는다 · 같은 이름을 다시 써도 된다 | **표준 보장** | 3.2.2.2 · 6.9.2절 |
-| 문서는 서로 남남이다 · `---` 만 있는 문서는 비어 있다 · 0열의 `---` 는 내용이 될 수 없다 | **표준 보장** | 9.1 · 9.1.2 · 9.1.4절 |
+| 문서는 서로 남남이다 · `---` 만 있는 문서는 비어 있다 · 0열의 `---`(뒤에 빈칸이나 줄 끝)는 내용이 될 수 없다 | **표준 보장** | 9.1 · 9.1.2 · 9.1.4절 |
 | `<<` 가 다른 매핑의 쌍을 넣고, 이미 있는 키는 두며, 목록에서는 앞의 것이 우선한다 | **옛 판의 유형 문서**(쓰는 것은 의무가 아니다) | Merge Key 유형 문서 · 유형 목록 |
-| 같은 이름의 앵커를 거절한다 · 병합으로 온 쌍을 맨 앞에 둔다 · 같은 객체를 쓸 때 앵커를 만든다 | **구현(PyYAML 6.0.1)** | `composer.py` · `constructor.py` · `representer.py` |
+| 같은 이름의 앵커를 거절한다 · 이름의 글자를 영문자 · 숫자 · `-` · `_` 로 좁힌다 · 병합으로 온 쌍을 맨 앞에 둔다 · 같은 객체를 쓸 때 앵커를 만든다 | **구현(PyYAML 6.0.1)** | `composer.py` · `scanner.py` · `constructor.py` · `representer.py` |
 | 병합은 기본 스키마에만 있다 · `load` 는 여러 문서를 거절한다 | **구현(js-yaml 4.1.0)** | `schema/default.js` · README |
-| `Unmarshal` 은 첫 문서만 읽는다 · 별칭이 지나치면 거절한다 | **구현(go-yaml v3.0.1)** | `yaml.go` 의 주석 · `decode.go` |
+| `Unmarshal` 은 첫 문서만 읽는다 · 별칭이 지나치면 거절한다 · 별칭마다 값을 다시 푼다 · `Decoder` 가 앞 문서의 앵커를 뒤 문서에서 푼다 | **구현(go-yaml v3.0.1)** | `yaml.go` 의 주석 · `decode.go` |
 | `<<` 를 만난 자리에서 합쳐, 앞에 적은 키를 덮는다 | **구현(go-yaml v2.4.2 — `sigs.k8s.io/yaml` 1.6.0 이 쓴다)** | `decode.go` · (4)절 |
-| `yaml.v3` 의 `Decoder` 가 앞 문서의 앵커를 뒤 문서에서 푼다 · `yaml.v3` 가 별칭마다 값을 새로 만든다 · js-yaml 만 점이 든 이름을 받는다 | **이 PC의 관찰** | (1) · (2) · (6)절 |
+| PyYAML 과 `yaml.v3` 가 `...` 뒤의 `---` 없는 문서를 거절한다 · `yaml.v3` 의 `Marshal` 이 같은 맵을 두 번 풀어 쓴다 | **이 PC의 관찰** | (5) · (8)절 |
 
 ## 언제 쓰고 언제 안 쓰나
 
 | 상황 | 고를 것 | 이유 |
 |---|---|---|
-| 같은 덩이를 그대로 여러 번 쓴다 | 앵커와 별칭 | 명세의 문법이라 파서를 가리지 않는다 |
+| 같은 덩이를 그대로 여러 번 쓴다 | 앵커와 별칭 | 명세의 문법이다. 이름을 겹치지 않고 영문자 · 숫자로 지으면 네 파서가 같은 값을 읽었다 |
 | 같은 덩이에서 맨 위의 키 몇 개만 바꾼다 | `<<` 를 맨 위에 한 번 | 읽을 파서가 병합을 아는지 먼저 확인한다 |
 | 안쪽 매핑의 키 하나 · 목록의 항목 하나만 바꾼다 | 풀어 적는다(또는 도구의 덮어쓰기 기능) | 병합은 얕고 목록을 합치지 못한다 |
 | 읽는 파서를 모른다 · 프로그램이 읽었다가 다시 쓴다 | 별칭도 병합도 쓰지 않는다 | 다시 쓰면 구조가 사라지고 이름이 바뀐다 |
@@ -422,8 +422,8 @@ svc:
 - [`cs/security/23-deserialization-and-parser-attacks`](../../../cs/security/23-deserialization-and-parser-attacks/2-summary.md) — XML 의 엔티티 폭탄. 작은 글이 큰 값으로 풀리는 같은 꼴
 - [`cs/reliability/56-configuration-change-safety`](../../../cs/reliability/56-configuration-change-safety/2-summary.md) — 설정을 바꿀 때의 검사와 단계 적용
 - [YAML 1.2.2](https://yaml.org/spec/1.2.2/)(3.2.2.2 · 3.3.1 · 6.9.2 · 7.1 · 9.1 · 9.2절) · [Merge Key 유형 문서](https://yaml.org/type/merge.html) · [유형 목록](https://yaml.org/type/)
-- [PyYAML Documentation](https://pyyaml.org/wiki/PyYAMLDocumentation) · 소스 [`composer.py`](https://github.com/yaml/pyyaml/blob/6.0.1/lib/yaml/composer.py) · [`constructor.py`](https://github.com/yaml/pyyaml/blob/6.0.1/lib/yaml/constructor.py) · [`representer.py`](https://github.com/yaml/pyyaml/blob/6.0.1/lib/yaml/representer.py)(6.0.1)
-- [js-yaml 4.1.0 README](https://github.com/nodeca/js-yaml/blob/4.1.0/README.md) · [`schema/default.js`](https://github.com/nodeca/js-yaml/blob/4.1.0/lib/schema/default.js) · go-yaml [`v3.0.1 decode.go`](https://github.com/go-yaml/yaml/blob/v3.0.1/decode.go) · [`yaml.go`](https://github.com/go-yaml/yaml/blob/v3.0.1/yaml.go) · [`v2.4.2 decode.go`](https://github.com/yaml/go-yaml/blob/v2.4.2/decode.go)
+- [PyYAML Documentation](https://pyyaml.org/wiki/PyYAMLDocumentation) · 소스 [`composer.py`](https://github.com/yaml/pyyaml/blob/6.0.1/lib/yaml/composer.py) · [`scanner.py`](https://github.com/yaml/pyyaml/blob/6.0.1/lib/yaml/scanner.py) · [`constructor.py`](https://github.com/yaml/pyyaml/blob/6.0.1/lib/yaml/constructor.py) · [`representer.py`](https://github.com/yaml/pyyaml/blob/6.0.1/lib/yaml/representer.py)(6.0.1)
+- [js-yaml 4.1.0 README](https://github.com/nodeca/js-yaml/blob/4.1.0/README.md) · [`schema/default.js`](https://github.com/nodeca/js-yaml/blob/4.1.0/lib/schema/default.js) · go-yaml [`v3.0.1 decode.go`](https://github.com/go-yaml/yaml/blob/v3.0.1/decode.go) · [`yaml.go`](https://github.com/go-yaml/yaml/blob/v3.0.1/yaml.go) · [`yamlprivateh.go`](https://github.com/go-yaml/yaml/blob/v3.0.1/yamlprivateh.go) · [`v2.4.2 decode.go`](https://github.com/yaml/go-yaml/blob/v2.4.2/decode.go)
 - Compose 명세 [Fragments](https://github.com/compose-spec/compose-spec/blob/main/10-fragments.md) · [Extension](https://github.com/compose-spec/compose-spec/blob/main/11-extension.md) · 쿠버네티스 문서 [Managing Workloads](https://kubernetes.io/docs/concepts/workloads/management/) · [yamllint 의 규칙](https://yamllint.readthedocs.io/en/stable/rules.html)(`anchors` · `key-duplicates`)
 
 ## 용어 풀이
@@ -443,6 +443,6 @@ svc:
 
 ## 실행 환경
 
-**기준 소스** — YAML 1.2.2 · YAML 1.1 의 Merge Key 유형 문서와 유형 목록. 구현은 PyYAML 의 문서와 6.0.1 의 `composer.py` · `constructor.py` · `representer.py`, js-yaml 4.1.0 의 README 와 `schema/default.js`, go-yaml v3.0.1 의 `decode.go` · `yaml.go`, go-yaml v2.4.2 의 `decode.go`. 쓰는 쪽의 글은 Compose 명세(Fragments · Extension) · 쿠버네티스 문서 · GitHub 문서 · yamllint 문서.\
-**실행 검증** — 출력은 전부 「이 판」의 도구로 2027-01-02 에 실제로 돌려 받은 것이고 고친 글자가 없다. 스크립트 이름만 적은 확인(`v-more.sh`)도 같은 날 돌렸다. 환경 변수를 비우고(`env -i`) `PATH` · `HOME` · `LC_ALL=C.UTF-8` · `TZ=UTC` 만 주었다.\
+**기준 소스** — YAML 1.2.2 · YAML 1.1 의 Merge Key 유형 문서와 유형 목록. 구현은 PyYAML 의 문서와 6.0.1 의 `composer.py` · `scanner.py` · `constructor.py` · `representer.py`, js-yaml 4.1.0 의 README 와 `schema/default.js`, go-yaml v3.0.1 의 `decode.go` · `yaml.go` · `yamlprivateh.go`, go-yaml v2.4.2 의 `decode.go`. 쓰는 쪽의 글은 Compose 명세(Fragments · Extension) · 쿠버네티스 문서 · GitHub 문서 · yamllint 문서.\
+**실행 검증** — 출력은 전부 「이 판」의 도구로 2027-01-02 에 실제로 돌려 받은 것이고 고친 글자가 없다. 출력을 싣지 않은 확인(`v-more.sh` 와, 구조체의 칸 · 깊은 복사 · 따옴표 안의 `---`)도 같은 날 돌렸다. 환경 변수를 비우고(`env -i`) `PATH` · `HOME` · `LC_ALL=C.UTF-8` · `TZ=UTC` 만 주었다.\
 **판** — 루비의 Psych, 자바의 SnakeYAML, libyaml 을 쓰는 PyYAML 의 C 로더, ruamel.yaml, npm 의 `yaml`, go-yaml v4, `kubectl` · `docker compose` · GitHub Actions · yamllint 는 돌리지 않았다. "받는다 · 거절한다"는 여기 적은 판과 기본 옵션의 것이다. `sigs.k8s.io/yaml` 의 결과는 그 라이브러리의 것이고, 쿠버네티스의 도구가 매니페스트를 읽는 전체 경로를 돌려 본 것이 아니다.
