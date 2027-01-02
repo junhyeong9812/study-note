@@ -92,7 +92,7 @@
 ### 이미 있어 뺀 것과 가리킨 글
 
 - 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `issue/` 에서 노르웨이 · Norway · 암묵적 타입 · implicit typing · Core Schema · `safe_load` · YAML 1.1 을 찾았다. 판정은 (나)에 가깝다 — YAML 의 문법을 다룬 글은 없고, 닿는 글이 둘 있어 가리켰다.
-- `cs/security/23-deserialization-and-parser-attacks` 가 태그로 임의의 객체를 만드는 로더의 위험(`yaml.load` · SnakeYAML)을 다룬다. 여기서는 다시 쓰지 않고 「더 들어가면」에서 한 줄로 가리켰다.
+- `cs/security/23-deserialization-and-parser-attacks` 가 태그로 임의의 객체를 만드는 로더의 위험(SnakeYAML · `pickle` · Jackson — PyYAML 의 `yaml.load` 는 없다)을 다룬다. 여기서는 다시 쓰지 않고 「더 들어가면」에서 한 줄로 가리켰다.
 - `01-json-grammar-numbers-and-duplicates` 가 숫자의 정밀도 · 중복 키 · "파서가 읽었으니 맞다"를 다룬다. 20자리 정수와 `.inf` 는 한 줄로 두고 가리켰다.
 - `cs/language/03-parsing-grammars-ast`(두 파서의 불일치) · `cs/reliability/56-configuration-change-safety`(설정 변경의 검사)는 「관련 자료」에서 가리켰다.
 
@@ -101,7 +101,7 @@
 원문을 받아 읽었다(받은 날의 시계는 2027-01-02).
 
 - YAML 1.2.2 — 1.2절(YAML History) · 3.3.2 Resolved Tags · 5.3 · 5.7 Escaped Characters · 6.1 · 6.5 Line Folding · 6.8.1 · 6.8.2.1 · 7.3.1 ~ 7.3.3 · 8.1.1.2 · 8.1.2 · 8.1.3 · 10장(세 스키마와 정규식의 표). <https://yaml.org/spec/1.2.2/>
-- YAML 1.1 의 유형 문서(Language-Independent Types, 2005-01-18) — 목록과 bool · int · float · null · timestamp 의 정규식. <https://yaml.org/type/>
+- YAML 1.1 의 유형 문서(Language-Independent Types, 2005-01-18 · int 만 2005-02-11) — 목록과 bool · int · float · null · timestamp 의 정규식. <https://yaml.org/type/>
 - YAML 1.1 명세 — 받아 두었고 인용하지는 않았다. <https://yaml.org/spec/1.1/>
 - PyYAML 의 첫 쪽("a complete YAML 1.1 parser")과 문서(태그와 파이썬 타입의 표 · `yaml.load` 의 경고). <https://pyyaml.org/wiki/PyYAML> · <https://pyyaml.org/wiki/PyYAMLDocumentation>
 - PyYAML 6.0.1 의 `lib/yaml/resolver.py`(참거짓 · 실수 · 정수 · null · 날짜의 정규식) · `constructor.py`. 공식 저장소의 태그에서 받았다.
@@ -123,7 +123,7 @@
 
 기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
 
-- `cs/security/23-deserialization-and-parser-attacks/2-summary.md` 의 SnakeYAML · `yaml.load` 를 다룬 표 아래 또는 관련 자료 — "안전한 로더 안에서도 따옴표 없는 글자의 타입이 파서마다 달라지는 자리는 `languages/config-formats/02-yaml-scalars-and-implicit-typing`".
+- `cs/security/23-deserialization-and-parser-attacks/2-summary.md` 의 SnakeYAML 줄이 든 표 아래 또는 관련 자료 — "안전한 로더 안에서도 따옴표 없는 글자의 타입이 파서마다 달라지는 자리는 `languages/config-formats/02-yaml-scalars-and-implicit-typing`".
 - `cs/reliability/56-configuration-change-safety/2-summary.md` 의 관련 자료 — 설정 파일의 검사에 "문자열은 따옴표로 · 참거짓은 `true` / `false` 만"을 두는 근거로 같은 주제.
 - `cs/reliability/54-container-orchestration-and-reconciliation/2-summary.md` 의 관련 자료 — 매니페스트의 YAML 에서 값이 바뀌는 자리로 같은 주제.
 - `languages/config-formats/01-json-grammar-numbers-and-duplicates/2-summary.md` 의 들머리("뒤로는 YAML 로 넘어간다")에 02번으로 가는 링크.
@@ -137,3 +137,9 @@
 - PyYAML 은 순수 파이썬 로더만 돌렸다. libyaml 을 쓰는 `CSafeLoader` 가 같은 값을 내는지는 보지 않았다.
 - `languages/` 는 검사기의 `check_notes.py --all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 영문 인용과 받은 원문의 글자 대조(서른 남짓)는 따로 했다. 질문 글의 꼴 검사(`check_question_form.py`)는 이 폴더를 본다.
 - 초안 날짜는 작업의 기준일(2026-12-31)로 적었고, 실험을 돌리고 출처를 받은 날의 시계는 2027-01-02 였다.
+
+### 출처 대조
+
+- 쓴 쪽과 따로 원문 스물하나를 새로 받아(명세 1.2.2 · 유형 문서 다섯과 목록 · 네 구현의 문서와 소스 · 쿠버네티스 · Compose · yamllint) 정리 글의 사실 문장 약 120개와 정답 글의 인용을 대조했다. 영문 인용은 글자가 모두 같았다. 파서 넷을 새로 받아 아홉 실험과 `q-checks.sh` · `v-more.sh` · `versions.sh` 를 다시 돌렸고, 글에 실은 출력 블록이 모두 글자까지 같았다.
+- 고친 곳: 정리 글 14 · 정답 글 5 · 단계 학습의 힌트 2 · 이 절 3. 큰 것은 넷이다 — 페일세이프 스키마가 "스칼라를 다 문자열로" 둔다고 적은 것(명세는 `?` 를 풀지 않은 채 둔다 — 문자열로 내주는 것은 구현이다), 플레인과 따옴표 꼴을 "한 줄에 적는 꼴"이라 한 것(여러 줄에 걸칠 수 있고 줄바꿈이 접힌다), `1.2.3` 이 어느 규칙으로도 숫자의 꼴이 아니라고 읽히던 것(1.1 유형 문서의 정규식에는 맞는다), `cs/security/23` 이 `yaml.load` 를 다룬다고 가리킨 것(그 글에는 SnakeYAML 만 있다). "따옴표를 붙이면 어디서나 문자열"에는 태그를 따로 적은 경우와 `yaml.v3` 의 `bool` 칸이라는 예외를 적었다. 힌트 둘은 답을 미리 말하고 있었다.
+- 남은 약한 곳: 「이 PC의 관찰」로 적은 동작(지시문의 거절 · `{{ name }}` · `0888` · `1_000` · `2001-13-45`)은 여전히 실행 결과뿐이다. 네 파서의 결과는 적어 둔 판과 기본 옵션의 것이다.

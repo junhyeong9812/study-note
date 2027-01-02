@@ -11,7 +11,7 @@ YAML 은 따옴표를 빼도 되게 했다. 그래서 물음이 하나 더 생�
 
 | 층 | 뜻 | 근거로 쓰는 것 |
 |---|---|---|
-| **표준 보장** | YAML 1.2.2(2021-10)가 정한 것. 옛 판의 규칙은 YAML 1.1(2005)과 그 유형 문서(Language-Independent Types, 2005-01-18 의 작업 초안)의 것이다 | 명세 원문 인용 |
+| **표준 보장** | YAML 1.2.2(2021-10)가 정한 것. 옛 판의 규칙은 YAML 1.1(2005)과 그 유형 문서(Language-Independent Types, 2005년 1 ~ 2월의 작업 초안)의 것이다 | 명세 원문 인용 |
 | **구현(파서)** | PyYAML · js-yaml · go-yaml(`yaml.v3`) · `sigs.k8s.io/yaml` 이 그렇게 하는 것 | 그 구현의 문서와 소스 + 실행 출력 |
 | **이 PC의 관찰** | 이 판에서 이번에 본 것. 문서에서 근거를 찾지 못한 동작 | 실행 출력 |
 
@@ -57,7 +57,7 @@ head4() { printf "$F" 'input' 'PyYAML safe_load' 'js-yaml load' 'go yaml.v3 (any
 
 ## 한눈에 — 쉽게 말하면
 
-**YAML 에서 따옴표 없이 적은 글자는 "문자열"이 아니라 "파서가 타입을 짐작할 글자"다. 짐작의 규칙은 YAML 의 판과 파서마다 다르다. 그래서 같은 `NO` 가 한 프로그램에서는 거짓이고 다른 프로그램에서는 나라 이름이다. 따옴표를 붙이면 어디서나 문자열이다.**
+**YAML 에서 따옴표 없이 적은 글자는 "문자열"이 아니라 "파서가 타입을 짐작할 글자"다. 짐작의 규칙은 YAML 의 판과 파서마다 다르다. 그래서 같은 `NO` 가 한 프로그램에서는 거짓이고 다른 프로그램에서는 나라 이름이다. 따옴표를 붙이면(태그를 따로 적지 않는 한) 어디서나 문자열이다.**
 
 | 비유 | 실체 |
 |---|---|
@@ -117,11 +117,11 @@ js-yaml, yaml.v3: same values
 (exit 0)
 ```
 
-- 스칼라를 적는 꼴은 다섯이다. 한 줄에 적는 셋(플레인 · 작은따옴표 · 큰따옴표)과 여러 줄을 들여 써 적는 블록 꼴 둘(`|` 리터럴 · `>` 접힘)이다.
+- 스칼라를 적는 꼴은 다섯이다. 흐름(flow) 꼴 셋(플레인 · 작은따옴표 · 큰따옴표)과 머리 글자 아래에 들여 써 적는 블록 꼴 둘(`|` 리터럴 · `>` 접힘)이다. 흐름 꼴도 여러 줄에 걸칠 수 있지만 줄바꿈은 늘 접힌다(2.3절: "All flow scalars can span multiple lines; line breaks are always folded.").
 - **이스케이프가 되는 것은 큰따옴표뿐이다.** YAML 1.2.2 7.3.1절: "This is the only style capable of expressing arbitrary strings, by using “\” escape sequences." 5.7절: "escape sequences are only interpreted in double-quoted scalars." 그래서 `s1.yaml` 의 `\n` 은 플레인과 작은따옴표에서 글자 둘(`\` 와 `n`)로 남았고 큰따옴표에서만 줄바꿈이 됐다.
 - 작은따옴표 안에서 바꿔 적는 것은 작은따옴표 하나뿐이다(`''`). "the “\” and “"” characters may be freely used"(7.3.2절) — 윈도우 경로나 정규식처럼 백슬래시가 많은 글에 맞는다.
 - 큰따옴표의 이스케이프는 JSON 보다 많다. `"\x41"` 은 `A` 가 됐다(`v-more.sh`) — JSON 에는 없는 꼴이다.
-- `|` 는 줄바꿈을 그대로 둔다. `>` 는 줄바꿈을 빈칸 하나로 잇고, 빈 줄을 만나면 줄바꿈 하나를 남긴다(6.5절: "the line break is converted to a single space"). `s2.yaml` 의 같은 다섯 줄이 `"one\ntwo\n\nthree\n"` 과 `"one two\nthree\n"` 이 됐다.
+- `|` 는 줄바꿈을 그대로 둔다. `>` 는 줄바꿈을 빈칸 하나로 잇고, 빈 줄을 만나면 줄바꿈 하나를 남긴다(6.5절: "the line break is converted to a single space"). 더 깊이 들여 쓴 줄의 줄바꿈은 잇지 않는다. `s2.yaml` 의 같은 다섯 줄이 `"one\ntwo\n\nthree\n"` 과 `"one two\nthree\n"` 이 됐다.
 - ★ **끝의 줄바꿈은 머리 글자 뒤의 표시가 정한다**(8.1.1.2절). 표시가 없으면 마지막 줄바꿈 하나만 남기고(clip), `-` 는 다 떼고(strip), `+` 는 뒤의 빈 줄까지 다 남긴다(keep). `s3.yaml` 의 `text` 가 `"text\n"` · `"text"` · `"text\n\n"` 이 됐다. 비밀번호나 토큰을 `|` 로 적으면 끝에 줄바꿈이 붙는다 — 떼려면 `|-` 다.
 - 블록 꼴 안에서는 `#` 도 `: ` 도 그냥 글자다(`v-more.sh`). 스크립트나 인증서처럼 여러 줄인 값을 JSON 보다 편하게 담는 까닭이다.
 
@@ -183,7 +183,7 @@ v: !!float 1  | float 1.0         | number 1        | float64 1         | 1
 
 - 파서는 태그를 적지 않은 값에 임시 표시를 붙인다. 3.3.2절: "nodes lacking an explicit tag are given a non-specific tag: “!” for non-plain scalars and “?” for all other nodes." **따옴표나 블록 꼴로 적은 스칼라는 `!` — 문자열이다. 플레인 스칼라는 `?` — 규칙에 대어 보고 정한다.** 목록의 마지막 두 칸(`true` 와 `"true"`)이 이 차이다.
 - `?` 를 푸는 규칙의 묶음이 **스키마**다. 10장: "A YAML schema is a combination of a set of tags and a mechanism for resolving non-specific tags." 명세는 셋을 권한다.
-  - **페일세이프** — 스칼라는 다 문자열이다. PyYAML 의 `BaseLoader` 와 js-yaml 의 `FAILSAFE_SCHEMA` 에서 여덟 칸이 다 문자열로 나왔다(`~` 와 `true` 까지).
+  - **페일세이프** — 타입을 짐작하는 규칙이 없다. 명세의 글로는 `!` 만 문자열로 정하고 `?` 는 풀지 않은 채 둔다("All nodes with the “?” non-specific tag are left unresolved." — 10.1.2절). 구현은 그것을 문자열로 내준다 — PyYAML 의 `BaseLoader` 와 js-yaml 의 `FAILSAFE_SCHEMA` 에서 여덟 칸이 다 문자열로 나왔다(`~` 와 `true` 까지).
   - **JSON** — `null` · `true` · `false` 와 JSON 꼴의 숫자만 알아본다.
   - **코어** — JSON 스키마에 사람이 쓰기 좋은 꼴을 더한 것. "This is the recommended default schema that YAML processor should use unless instructed otherwise."(10.3절) 맞는 정규식이 없으면 문자열이다.
 - 코어 스키마의 정규식은 10.3.2절의 표에 있다 — null 은 `null | Null | NULL | ~` 와 빈 값, 참거짓은 `true | True | TRUE | false | False | FALSE`, 정수는 `[-+]? [0-9]+` · `0o [0-7]+` · `0x [0-9a-fA-F]+`, 실수는 소수점이나 지수가 붙은 꼴과 `.inf` · `.nan` 이다.
@@ -253,7 +253,7 @@ v: 1e400                | str "1e400"               | number Infinity           
 - go-yaml v3 는 둘 다 8 로 읽었다. README: "Octals encode and decode as _0777_ per YAML 1.1, rather than _0o777_ as specified in YAML 1.2, because most parsers still use the old format. Octals in the _0o777_ format are supported though".
 - ★ **8 이나 9 가 들면 또 달라진다.** `0888` 은 8진 꼴이 아니라서 PyYAML 에서 **문자열**이 됐다(1.1 의 10진 꼴은 `0|[1-9][0-9_]*` 라 앞의 0 을 받지 않는다). 같은 까닭으로 `07` 은 정수 7, `08` 과 `09` 는 문자열이었다(`v-more.sh`). 달이나 우편번호를 따옴표 없이 적으면 값에 따라 타입이 바뀐다.
 - **지수 꼴도 갈린다.** PyYAML 은 `1e3` 을 문자열로 읽었다. 그 정규식이 소수점과 지수의 부호를 요구하기 때문이다(`[-+]?(?:[0-9][0-9_]*)\.[0-9_]*(?:[eE][-+][0-9]+)?`) — `1.5e+3` 은 실수가 됐다. 코어 스키마의 실수 꼴은 둘 다 요구하지 않는다.
-- ★ **버전 번호는 실수가 된다.** `3.10` 은 네 파서에서 다 `3.1` 이었다. 이것은 판의 차이가 아니다 — 1.1 과 1.2 어느 규칙으로도 실수의 꼴이다. `[3.9, 3.10, 3.11]` 은 `3.9, 3.1, 3.11` 이 됐다(`v-more.sh`). 점이 둘인 `1.2.3` 은 숫자의 꼴이 아니라 문자열이다.
+- ★ **버전 번호는 실수가 된다.** `3.10` 은 네 파서에서 다 `3.1` 이었다. 이것은 판의 차이가 아니다 — 1.1 과 1.2 어느 규칙으로도 실수의 꼴이다. `[3.9, 3.10, 3.11]` 은 `3.9, 3.1, 3.11` 이 됐다(`v-more.sh`). 점이 둘인 `1.2.3` 은 네 파서에서 문자열이었다 — 코어 스키마와 PyYAML 의 실수 꼴은 점을 하나만 받는다(1.1 유형 문서의 정규식은 `\.[0-9.]*` 라 글자대로면 `1.2.3` 도 맞는다).
 - **`22:22` 는 1.1 에서 60진수다.** 유형 문서: "Using “:” allows expressing integers in base 60". PyYAML 은 `22:22` 를 1342(22 × 60 + 22)로, `190:20:30.15` 를 `685230.15` 로 읽었다. 1.2 에는 없다 — go-yaml 의 README 는 "Does not support base-60 floats. These are gone from YAML 1.2" 라 적는다.
 - Compose 명세가 포트를 따옴표로 묶으라고 하는 까닭이 이것이다: "`HOST:CONTAINER` should always be specified as a (quoted) string, to avoid conflicts with yaml base-60 float." 쌍점 뒤가 60 이상이면 꼴에 맞지 않아 `80:80` 과 `8080:80` 은 PyYAML 에서도 문자열이었다(`v-more.sh`) — **값에 따라 걸리기도 하고 안 걸리기도 한다.**
 - 숫자가 된 뒤의 일은 01번과 같다. 20자리 정수는 js-yaml 에서 끝자리가 바뀌었고(배정밀도), `.inf` 는 JSON 에 적을 꼴이 없어 `sigs.k8s.io/yaml` 이 거절했다([`01`](../01-json-grammar-numbers-and-duplicates/2-summary.md) (4) · (5)절).
@@ -316,7 +316,7 @@ k8s YAMLToJSON -> json : {"version":"1.10"}  "{Enabled:false Name: Version:1.10 
 - `string` 칸에 받은 `version: 1.10` 은 `yaml.v3` 에서 글자 그대로 `"1.10"` 이었다(이 PC의 관찰).
 - ★ **`sigs.k8s.io/yaml` 의 `Unmarshal` 은 오류 없이 바뀐 값을 넣었다.** `name: NO` 가 `"false"` 로, `version: 1.10` 이 `"1.1"` 로 들어갔다. 이 라이브러리는 YAML 을 먼저 값으로 읽고(거기서 `NO` 는 이미 거짓이고 `1.10` 은 이미 1.1 이다) JSON 으로 바꾼 뒤 구조체에 넣는다. README: "this library first converts YAML to JSON using go-yaml and then uses `json.Marshal` and `json.Unmarshal`". 그릇이 `string` 이면 참거짓과 숫자를 글자로 바꿔 넣는다(`yaml.go` 의 주석: "If yamlObj is a number or a boolean, check if jsonTarget is a string - if so, coerce").
 - 같은 라이브러리의 `YAMLToJSON` 으로 JSON 글자만 만들어 `encoding/json` 에 주면 **오류가 난다** — `cannot unmarshal bool into Go struct field Conf.name of type string`. JSON 에서는 `false` 와 `"false"` 가 글자로 갈리기 때문이다. 같은 YAML 이 받는 길에 따라 "바뀐 값" 또는 "타입 오류"가 된다.
-- 어느 길이든 **따옴표를 붙인 줄은 같았다**(마지막 묶음). 문자열이어야 하는 값은 쓰는 쪽에서 따옴표로 정한다.
+- **`string` 칸에서는 어느 길이든 따옴표를 붙인 줄이 같았다**(마지막 묶음). 문자열이어야 하는 값은 쓰는 쪽에서 따옴표로 정한다. 거꾸로 `bool` 칸에 `enabled: "yes"` 를 주면 `yaml.v3` 는 따옴표가 있어도 참으로 받았고 나머지 두 길은 오류를 냈다(`v-more.sh` — 이 PC의 관찰).
 
 ### (8) ★ 쓰는 쪽 — 생성기는 어느 파서의 규칙으로 따옴표를 붙이는가
 
@@ -355,8 +355,8 @@ out-go.yaml: parsers that read a non-string value = 0 of 4
 | 형태 | 뜻 | 층 |
 |---|---|---|
 | `글자` (플레인) | 이스케이프 없음. `: ` 와 ` #` 을 담지 못하고 지시 글자로 시작하지 못한다. **타입을 짐작한다** | 표준(7.3.3 · 3.3.2절) |
-| `'글자'` | 바꿔 적는 것은 `''` 뿐. 늘 문자열 | 표준(7.3.2절) |
-| `"글자"` | `\n` · `\t` · `\x41` · `\u00e9` 같은 이스케이프. 늘 문자열 | 표준(7.3.1 · 5.7절) |
+| `'글자'` | 바꿔 적는 것은 `''` 뿐. 태그를 따로 적지 않으면 문자열 | 표준(7.3.2절) |
+| `"글자"` | `\n` · `\t` · `\x41` · `\u00e9` 같은 이스케이프. 태그를 따로 적지 않으면 문자열 | 표준(7.3.1 · 5.7절) |
 | `\|` · `\|-` · `\|+` | 리터럴 블록. 줄바꿈 그대로. 끝 줄바꿈은 하나 · 없음 · 다 | 표준(8.1.2 · 8.1.1.2절) |
 | `>` · `>-` · `>+` | 접힘 블록. 줄바꿈을 빈칸으로 잇는다 | 표준(8.1.3 · 6.5절) |
 | `!!str` · `!!int` · `!!float` · `!!bool` · `!!null` | 태그를 직접 적는다. 짐작을 하지 않는다 | 표준(6.8.2.1절의 `!!` · 10장) |
@@ -408,7 +408,7 @@ out-go.yaml: parsers that read a non-string value = 0 of 4
 
 ## 핵심 문장
 
-- 따옴표 없는 스칼라는 문자열이 아니라 **타입을 짐작할 글자**다. 따옴표를 붙이면 어디서나 문자열이다.
+- 따옴표 없는 스칼라는 문자열이 아니라 **타입을 짐작할 글자**다. 따옴표를 붙이면(태그를 따로 적지 않는 한) 어디서나 문자열이다.
 - 짐작의 규칙(스키마)은 파서가 고른다. 명세는 코어 스키마를 권할 뿐이고, 흔한 파서들의 기본은 서로 다르다.
 - YAML 1.1 의 규칙에는 `yes` · `no` · `on` · `off`, 앞의 0 으로 적는 8진, 쌍점으로 적는 60진, 날짜가 있다. 1.2 의 코어 스키마에는 없다.
 - `3.10` 은 어느 규칙으로도 `3.1` 이다.
@@ -420,10 +420,10 @@ out-go.yaml: parsers that read a non-string value = 0 of 4
 
 - [`../README.md`](../README.md) — 설정 형식 주제 목록(이 주제는 02번)
 - [`01-json-grammar-numbers-and-duplicates`](../01-json-grammar-numbers-and-duplicates/2-summary.md) — 숫자의 정밀도 · 중복 키 · "파서가 읽었으니 맞다"
-- [`cs/security/23-deserialization-and-parser-attacks`](../../../cs/security/23-deserialization-and-parser-attacks/2-summary.md) — 태그로 임의의 객체를 만드는 로더의 위험(`yaml.load` · SnakeYAML). 이 주제는 `safe_load` 의 범위만 본다
+- [`cs/security/23-deserialization-and-parser-attacks`](../../../cs/security/23-deserialization-and-parser-attacks/2-summary.md) — 태그로 임의의 객체를 만드는 로더의 위험(SnakeYAML 의 `Constructor()`). 이 주제는 `safe_load` 의 범위만 본다
 - [`cs/language/03-parsing-grammars-ast`](../../../cs/language/03-parsing-grammars-ast/2-summary.md) — 두 파서가 같은 글을 다르게 읽을 때
 - [`cs/reliability/56-configuration-change-safety`](../../../cs/reliability/56-configuration-change-safety/2-summary.md) — 설정을 바꿀 때의 검사와 단계 적용
-- [YAML 1.2.2](https://yaml.org/spec/1.2.2/)(1.2 · 3.3.2 · 5.7 · 6.5 · 6.8 · 7.3 · 8.1 · 10장) · [YAML 1.1 의 유형 문서](https://yaml.org/type/)([bool](https://yaml.org/type/bool.html) · [int](https://yaml.org/type/int.html) · [float](https://yaml.org/type/float.html) · [null](https://yaml.org/type/null.html) · [timestamp](https://yaml.org/type/timestamp.html))
+- [YAML 1.2.2](https://yaml.org/spec/1.2.2/)(1.2 · 2.3 · 3.3.2 · 5.3 · 5.7 · 6.1 · 6.5 · 6.8 · 7.3 · 8.1 · 10장) · [YAML 1.1 의 유형 문서](https://yaml.org/type/)([bool](https://yaml.org/type/bool.html) · [int](https://yaml.org/type/int.html) · [float](https://yaml.org/type/float.html) · [null](https://yaml.org/type/null.html) · [timestamp](https://yaml.org/type/timestamp.html))
 - [PyYAML](https://pyyaml.org/wiki/PyYAML) · [PyYAML Documentation](https://pyyaml.org/wiki/PyYAMLDocumentation) · 소스 [`resolver.py`](https://github.com/yaml/pyyaml/blob/6.0.1/lib/yaml/resolver.py)(6.0.1)
 - [js-yaml 4.1.0 README](https://github.com/nodeca/js-yaml/blob/4.1.0/README.md) · [go-yaml v3.0.1 README](https://github.com/go-yaml/yaml/blob/v3.0.1/README.md) · [`sigs.k8s.io/yaml` README](https://github.com/kubernetes-sigs/yaml/blob/master/README.md)
 - 쿠버네티스 문서 [Configuration Best Practices](https://kubernetes.io/docs/concepts/configuration/overview/) · [Compose 명세](https://github.com/compose-spec/compose-spec/blob/main/spec.md)(ports) · [yamllint 의 규칙](https://yamllint.readthedocs.io/en/stable/rules.html)(`truthy` · `octal-values`)
@@ -438,9 +438,9 @@ out-go.yaml: parsers that read a non-string value = 0 of 4
 
 ## 더 들어가면
 
-- **검사 도구로 막는다.** yamllint 에는 이 주제의 두 자리를 잡는 규칙이 있다. `truthy` 는 "to forbid non-explicitly typed truthy values other than allowed ones (by default: true and false)", `octal-values` 는 앞의 0 으로 시작하는 수를 막는다 — 문서의 예가 "010 is the city code of Beijing, and should not be converted to 8" 이다(돌리지 않음 — 문서의 문장만 인용했다).
+- **검사 도구로 막는다.** yamllint 에는 이 주제의 두 자리를 잡는 규칙이 있다. `truthy` 는 "to forbid non-explicitly typed truthy values other than allowed ones (by default: true and false)", `octal-values` 는 `0` 이나 `0o` 로 시작하는 8진수를 막는다 — 문서의 예가 "010 is the city code of Beijing, and should not be converted to 8" 이다(돌리지 않음 — 문서의 문장만 인용했다).
 - **들여쓰기에 탭을 쓰지 못한다.** "tab characters must not be used in indentation"(6.1절). 세 파서가 거절했다(`v-more.sh`).
-- 태그로 언어의 객체를 만드는 로더(`yaml.load` 의 옛 기본)는 신뢰할 수 없는 입력에서 위험하다. PyYAML 의 문서: "It is not safe to call yaml.load with any data received from an untrusted source!" — [`cs/security/23`](../../../cs/security/23-deserialization-and-parser-attacks/2-summary.md) 에 있다.
+- 태그로 언어의 객체를 만드는 로더(`yaml.load` 의 옛 기본)는 신뢰할 수 없는 입력에서 위험하다. PyYAML 의 문서: "It is not safe to call yaml.load with any data received from an untrusted source!" 같은 위험을 SnakeYAML · `pickle` · Jackson 에서 본 글은 [`cs/security/23`](../../../cs/security/23-deserialization-and-parser-attacks/2-summary.md) 이다.
 
 ## 실행 환경
 
