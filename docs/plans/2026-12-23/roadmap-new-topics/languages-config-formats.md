@@ -217,3 +217,68 @@
 - 쓴 쪽과 따로 원문 스물다섯을 새로 받아(명세 1.2.2 · 병합 키의 유형 문서와 목록 · 네 구현의 문서와 소스 · Compose · 쿠버네티스 · GitHub · yamllint) 정리 글의 사실 문장 약 110개와 정답 글의 인용을 대조했다. 영문 인용은 글자가 모두 같았다. 파서를 새로 받아 아홉 실험과 `q-checks.sh` · `v-more.sh` · `versions.sh` 를 다시 돌렸고, 글에 실은 출력 블록이 모두 글자까지 같았다.
 - 고친 곳: 정리 글 14 · 정답 글 7 · 질문 3 · 단계 학습 2 · 이 절 2. 큰 것은 넷이다 — 겹친 별칭이 "깊은 복사"에서 부푼다고 적은 것(`copy.deepcopy` 와 `structuredClone` 은 같은 객체를 기억해 여섯 층에서도 부풀지 않았다), 첫 칸의 `---` 가 "어디서든 문서를 끊는다"고 적은 것(뒤에 빈칸이나 줄 끝이 와야 표시 줄이고, 따옴표나 `[` 안에서는 오류다), 별칭이 늘 이미 타입이 정해진 값을 받는다고 읽히던 것(`yaml.v3` 는 받는 칸에 맞춰 다시 푼다 — `string` 칸에서 `"010"`), 앵커와 별칭이 "파서를 가리지 않는다"고 적은 것(같은 이름 · 이름의 글자에서 갈린다). 관찰로만 적혀 있던 `Decoder` 의 앵커와 이름의 글자는 소스(`decode.go` · `scanner.py` · `yamlprivateh.go`)에서 근거를 찾아 구현의 층으로 옮겼다. 질문 셋과 힌트 하나는 답을 미리 말하고 있어 말을 바꿨다.
 - 남은 약한 곳: `...` 뒤의 `---` 없는 문서를 PyYAML 과 `yaml.v3` 가 거절하는 것과 `yaml.v3` 의 `Marshal` 이 같은 맵을 풀어 쓰는 것은 여전히 실행 결과뿐이다. 네 파서의 결과는 적어 둔 판과 기본 옵션의 것이다.
+
+## 04-toml-tables-and-datetimes — TOML 의 표와 날짜 시각 (2026-12-31)
+
+### 범위
+
+- 표 머리(다음 머리까지의 키 · 뿌리 표 · 들여쓰기 · 윗 표의 생략), 한 번만 정의하는 규칙(같은 키 · 같은 표 · 나중에 정의해도 되는 윗 표), 점 찍은 키(만드는 표 · 숫자 키 · 머리로 다시 열 수 없음 · 아랫 표는 됨), 인라인 표(닫힌 표 · 1.0.0 과 1.1.0 의 차이), 표의 배열(요소 더하기 · 가장 최근 요소 · 차례와 종류의 오류), 날짜 시각의 네 타입(글자 꼴 · 따옴표 · 초 없는 꼴 · 자릿수), 오프셋 없는 값이 순간이 되는 자리(컴퓨터의 시간대 · 없는 날짜 · 윤초), 쓰는 쪽(주석과 꼴 · 다시 쓸 때 옮겨지는 시각).
+- 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 01 ~ 03번과 같고 파서는 넷이다 — 파이썬의 `tomllib` · `smol-toml` · `BurntSushi/toml` · `pelletier/go-toml/v2`.
+- 문자열의 네 꼴과 이스케이프, 정수 · 실수의 꼴(밑줄 · 진법 · `inf` · `nan` · 64비트 범위), 배열의 문법, 주석의 글자 규칙은 뺐다(표와 날짜 시각이 주제다).
+- 파일: `1-question.md`(9문항) · `2-summary.md`(446줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`README.md`)에 04번 줄을 더했다.
+
+### 꼴에서 정한 것
+
+- 절 골격 · 세 층의 이름 · 질문 글의 꼴은 01 ~ 03번을 그대로 따랐다.
+- 출력의 줄은 파서가 받은 값을 JSON 꼴로(키는 글자 차례로) 찍은 것이다. 날짜 시각은 그 파서가 돌려준 타입의 이름과 글자 꼴을 `<…>` 안에 찍었다(타입이 요점이라서다). 네 줄이 글자까지 같으면 `all four` 한 줄로 줄여 찍는다.
+- 정리 글과 정답 글의 출력 블록은 틀에 실행 결과 파일을 끼워 넣어 만들었다(손으로 옮긴 글자가 없다). `e8` 의 다시 쓴 글에서는 분량 때문에 빈 줄만 뺐다(스크립트가 뺀다).
+- 질문의 입력은 정리 글의 것과 글자가 다르다. 그 입력을 그대로 돌린 출력(`q-checks.sh`)을 정답 글에 실었다. 질문 3 · 4 · 5 · 7 은 입력이 둘 ~ 셋이라 질문의 몸 안에 코드 블록을 따로 두었다.
+- 낱말: table 은 「표」, header 는 「표 머리」, dotted key 는 「점 찍은 키」, inline table 은 「인라인 표」, array of tables 는 「표의 배열」, root table 은 「뿌리 표」, super-table 은 「윗 표」로 적었다. local date-time 은 "그 곳의 시각"으로 읽히지 않게 「오프셋 없는 날짜 시각」으로 적고 처음에 영어를 붙였다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `issue/` 에서 TOML · `tomllib` · 인라인 표 · 표의 배열 · dotted key · offset date-time 을 찾았다. 판정은 (나)에 가깝다 — TOML 의 문법을 다룬 글은 없다. `Cargo.toml` 을 쓰는 글은 많고(Rust 갈래 · playground) 모두 표에 무엇을 적는가를 다룬다.
+- `languages/rust/syntax/46-crates-cargo-toml-features-and-workspaces` 를 관련 자료에서 가리켰다(무엇을 적는가는 거기, 글자의 문법은 여기).
+- `01-json-grammar-numbers-and-duplicates` 의 중복 키, `02-yaml-scalars-and-implicit-typing` 의 따옴표 없는 날짜, `03-yaml-anchors-merge-and-multi-document` 의 "다시 쓰면 구조가 사라진다"를 다시 설명하지 않고 견주는 자리에서 가리켰다.
+- `history/python/03-현대-Python` 에 `tomllib` 이 표준에 들어왔다는 한 줄이 있다. 설명은 없어 겹치지 않는다.
+
+### 연 출처
+
+원문을 받아 읽었다(받은 날의 시계는 2027-01-02).
+
+- TOML 1.0.0 과 1.1.0 의 명세(`toml.md` — 공식 저장소의 태그 `1.0.0` · `1.1.0`) — Keys · Offset Date-Time · Local Date-Time · Local Date · Local Time · Table · Inline Table · Array of Tables. 두 판의 날짜 시각 절과 인라인 표 절을 나란히 견주었다. <https://toml.io/en/v1.0.0> · <https://toml.io/en/v1.1.0>
+- 두 판의 ABNF(`toml.abnf`) — `time-second` 의 주석, `partial-time` 의 초, `inline-table` 의 줄바꿈.
+- 변경 기록(`CHANGELOG.md`) — 1.1.0(2025-12-18)의 줄들과 아직 나오지 않은 판의 줄. 공식 저장소의 릴리스 목록에서 1.0.0(2021-01-12)과 1.1.0(2025-12-24 게시)을 보았다.
+- RFC 3339 — 4.3절(`-00:00`) · 5.6절(날짜 시각의 꼴 · `T` 대신 빈칸 · 소문자). <https://www.rfc-editor.org/rfc/rfc3339>
+- 파이썬 3.12.3 의 `tomllib` 문서(`Doc/library/tomllib.rst` — 쓰지 않는다 · 변환 표 · TOML Kit)와 소스 `Lib/tomllib/_re.py`(시각의 정규식 · 자릿수) · `_parser.py`(오류 문구). 개발 갈래의 같은 문서(3.11 에 1.0.0 지원으로 추가 · 3.15 에서 1.1.0 지원)와 PEP 680.
+- `BurntSushi/toml` v1.6.0 의 README(1.1.0 호환) · `decode.go`(주석 "Local datetimes are parsed in the local timezone.") · `internal/tz.go` · `parse.go`(`dtTypes` · `addImplicitContext` · `setValue`) · `encode.go`(`time.Time` 을 쓰는 자리). Go 의 모듈 캐시에 받은 그 판의 파일이다.
+- `pelletier/go-toml/v2` v2.4.3 의 README(1.1.0 지원 · Local date and time support) · `unmarshaler.go`(`Unmarshal` 의 주석) · `localtime.go`(`AsTime`).
+- `smol-toml` 1.9.1 의 README(1.1.0 · 없는 날짜를 받는다는 각주와 NOTE · `TomlDate` · Temporal).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: Python 3.12.3(`tomllib`) · Node v18.19.1 · Go 1.27.1 · `smol-toml` 1.9.1 · `BurntSushi/toml` v1.6.0 · `pelletier/go-toml/v2` v2.4.3 · Ubuntu 24.04.5 LTS. `env -i` 에 `PATH` · `HOME` · `LC_ALL=C.UTF-8` · `TZ`(적은 자리만 `Asia/Seoul` · `America/New_York`, 나머지 `UTC`).
+- 돌린 것: 표 머리(`e1`) · 한 번만 정의(`e2`) · 점 찍은 키(`e3`) · 인라인 표(`e4`) · 표의 배열(`e5`) · 날짜 시각의 네 타입(`e6`) · 오프셋 없는 값과 없는 날짜(`e7` — 시간대 둘) · 다시 쓰기(`e8`) · 질문의 입력(`q-checks`) · 작은 확인 마흔여덟 가지(`v-more` — 정리 글이 출력 없이 적은 사실과 단계 학습의 바꾼 질문에 적은 답).
+- 출력은 고친 글자가 없다.
+- 돌리지 않은 것: Rust 의 `toml` 크레이트(Cargo), 파이썬의 `tomli` · `tomlkit` · 3.15 의 `tomllib`, npm 의 `@iarna/toml`, 자바 · 루비의 파서, `smol-toml` 의 Temporal 모드(Node 18 에 `Temporal` 이 없다). Docker 는 쓰지 않았다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/config-formats/03-yaml-anchors-merge-and-multi-document/2-summary.md` 의 들머리("뒤로는 같은 갈래의 04번(TOML 의 표와 날짜 시각)으로 넘어간다") — 04번으로 가는 링크.
+- `languages/rust/syntax/46-crates-cargo-toml-features-and-workspaces/2-summary.md` 의 관련 자료 — "`Cargo.toml` 의 글자 문법(표 머리 · 점 찍은 키 · 인라인 표 · 표의 배열)은 `languages/config-formats/04-toml-tables-and-datetimes`".
+- `languages/rust/syntax/01-cargo-crates-and-modules/2-summary.md` 의 관련 자료 — 같은 줄.
+- `languages/config-formats/02-yaml-scalars-and-implicit-typing/2-summary.md` 의 날짜를 짐작하는 절 — "날짜 시각을 문법의 타입으로 둔 형식과의 견줌은 04번".
+- `cs/reliability/56-configuration-change-safety/2-summary.md` 의 관련 자료 — 같은 설정 파일이 파서와 컴퓨터의 시간대에 따라 다른 값이 되는 자리로 같은 주제.
+
+### 확인하지 못한 것
+
+- `BurntSushi/toml` 이 점 찍은 키 **하나**로 만든 표의 머리는 받고 **둘**이면 거절하는 것은 실행 결과뿐이다. 이 파서가 점 찍은 키의 앞 조각을 머리 없는 윗 표와 같은 목록(`implicits`)에 적는다는 것까지는 `parse.go` 에서 보았고, 키가 둘일 때 거절로 바뀌는 경로는 따라가지 못해 글에 「이 PC의 관찰」로 적었다. 인라인 표 바깥의 키를 받는 것도 같다.
+- `BurntSushi/toml` 이 오프셋 없는 날짜 시각을 다시 쓸 때 UTC 로 바꿔 찍는 것은 `encode.go` 의 그 줄과 실행 결과(서울 시간대에서 9시간 앞당겨짐)로 적었다. 이것이 의도한 동작인지 결함인지는 그 저장소의 이슈에서 확인하지 않았고 글에도 어느 쪽이라고 적지 않았다. v1.6.0 의 것이다.
+- 네 파서가 윤초(`23:59:60`)를 거절하는 것은 실행 결과다. `tomllib` 은 정규식이 초를 59 까지만 받는 것을 `_re.py` 에서 보았고, 나머지 셋의 근거는 소스에서 찾지 않았다.
+- `smol-toml` 의 `TomlDate` 가 오프셋 없는 값을 컴퓨터의 시간대와 상관없이 UTC 처럼 세는 것(`getTime()`)은 실행 결과뿐이다.
+- `tomllib` 3.12 가 TOML 1.0.0 을 읽는다는 것은 개발 갈래 문서의 문장("The module was added with support for TOML 1.0.0." · 3.15 에서 1.1.0)과 PEP 680, 그리고 1.1.0 의 꼴 셋을 거절한 실행 결과로 적었다. 3.12 의 문서 자체에는 판 번호가 없다. 파이썬 3.15 는 돌리지 않았다.
+- 인용 가운데 줄이 나뉜 것은 이어 붙여 적었다(명세의 문단 · Go 소스의 `//` 주석 · README 의 `>` 인용). `smol-toml` 의 README 인용은 안쪽의 큰따옴표를 그대로 두었다. 1.1.0 의 "seconds may be omitted, in which case `:00` will be assumed" 는 문장의 앞부분("One exception to RFC 3339 is permitted:")을 빼고 적었다.
+- `languages/` 는 검사기의 `check_notes.py --all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 바깥 링크 열여덟 개의 응답(200) · 영문 인용 예순 개와 받은 원문의 글자 대조는 따로 했다. 질문 글의 꼴 검사(`check_question_form.py`)는 이 폴더를 본다.
+- 초안 날짜는 작업의 기준일(2026-12-31)로 적었고, 실험을 돌리고 출처를 받은 날의 시계는 2027-01-02 였다. 글의 「실행 환경」에는 시계의 날짜를 적었다. "뉴욕 시간대에서 1월에 돌리니 7월의 시각에도 `-05:00`" 은 이 날짜에 돌린 결과다.
