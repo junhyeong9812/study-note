@@ -636,7 +636,7 @@ public record Money(long amount, Currency currency) { ... }
 - **Tell, Don't Ask** — 데이터를 꺼내 밖에서 판단하지 말고(Ask), 객체에게 시켜라(Tell)는 원칙.
 - **시간적 결합(Temporal Coupling)** — 상대가 지금 살아 있어야만 내가 동작하는 결합. 예: 동기 호출 상대가 죽으면 나도 멈춘다.
 - **결과적 일관성(Eventual Consistency)** — 지금은 달라도 시간이 지나면 결국 같아지는 상태.
-- **DRY(Don't Repeat Yourself)** — 모든 지식은 시스템 내에서 단일하고 권위 있는 표현을 가져야 한다.
+- **DRY(Don't Repeat Yourself)** — 모든 지식은 시스템 내에서 단일하고 모호하지 않은, 권위 있는 표현을 가져야 한다.
 - **CQRS** — 명령(쓰기)과 조회(읽기) 모델을 분리하는 설계. 조회 측은 빈약한 모델이 자연스럽다.
 - **ADR(Architecture Decision Record)** — "왜 이렇게 결정했는가"를 남기는 짧은 문서.
 
@@ -646,8 +646,8 @@ public record Money(long amount, Currency currency) { ... }
 
 > 아래는 원고에 없던 배경 지식이다. 복습 시 본문(원고)과 섞어 인출하지 않는다.
 
-- **응집도·결합도 7등급의 출처.** 위 사다리(우연적\~기능적, 내용\~데이터)는 래리 콘스탄틴(Larry Constantine)과 에드워드 요던(Edward Yourdon)의 *Structured Design*(1970년대)에서 정립된 분류다. CLEAN이 새로 만든 것이 아니라, 오래된 구조적 설계 이론을 다섯 속성 중 둘로 흡수한 것이다.
-- **CLEAN이라는 두문자어.** C·L·E·A·N 다섯 속성을 이 이름으로 묶은 것은 비교적 근래의 정리다(제프 랭어(Jeff Langr)의 클린 코드 관련 저술에서 쓰인 것으로 알려져 있으나, 두문자어의 원 창안자 표기는 자료마다 달라진다 — *(확인 필요)*). 중요한 건 이름이 아니라, SOLID(수단)와 짝을 이루는 "결과물의 성질"이라는 관점이다.
+- **응집도·결합도 등급의 출처.** 위 사다리(우연적\~기능적, 내용\~데이터)는 래리 콘스탄틴(Larry Constantine)과 에드워드 요던(Edward Yourdon)의 *Structured Design*(1970년대)에서 정립된 분류다. CLEAN이 새로 만든 것이 아니라, 오래된 구조적 설계 이론을 다섯 속성 중 둘로 흡수한 것이다.
+- **CLEAN이라는 두문자어.** C·L·E·A·N 다섯 속성을 이 이름으로 묶은 것은 비교적 근래의 정리다. 책으로 확인되는 것은 데이비드 스콧 번스타인(David Scott Bernstein)의 *Beyond Legacy Code*(Pragmatic Bookshelf, 2015)다 — 아홉 실천 가운데 다섯째가 "Create CLEAN Code"이고, 그 장의 절이 Cohesive · Loosely Coupled · Encapsulated · Assertive · Non-Redundant 다섯이다(출판사의 차례에서 확인). 이 책보다 앞서 누가 처음 이 두문자어를 만들었는지는 확인하지 못했다. 중요한 건 이름이 아니라, SOLID(수단)와 짝을 이루는 "결과물의 성질"이라는 관점이다.
 - **Law of Demeter(최소 지식 원칙).** L(느슨한 결합)을 코드 레벨에서 실천하는 구체 규칙이다. "낯선 사람에게 말 걸지 마라" — `a.getB().getC().doD()`처럼 점(.)을 타고 남의 내부로 들어가지 말라는 것. 스탬프 결합·내용 결합이 이 규칙을 어긴 형태다.
 - **왜 setter만 콕 집어 위험하다고 하나.** getter는 "읽기"라 불변식을 깨지 않지만(가변 객체를 반환하지 않는 한), setter는 "쓰기"라 객체가 검증할 틈 없이 상태를 갈아끼운다. 그래서 불변 객체(`record`, `final`)로 만들면 setter 문제 자체가 사라진다 — E와 A를 한 번에 밀어 올리는 방법이다.
 

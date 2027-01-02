@@ -114,6 +114,7 @@ AppConfig(name=..., debug=..., ..., database=DatabaseConfig(...))
 - `database` 의 기본값은 `field(default_factory=DatabaseConfig)` 로 준다.
 - `default_factory` 는 인스턴스를 만들 때마다 그 함수를 새로 불러 기본값을 만든다.
 - 기본값으로 객체 하나를 직접 두면 모든 인스턴스가 그 한 객체를 함께 쓰게 되므로, 가변 기본값은 이렇게 따로 만든다.
+- Python 3.11 부터는 `database: DatabaseConfig = DatabaseConfig()` 로 적으면 클래스를 정의할 때 `ValueError` 가 난다(「어디서 틀리나 5」).
 - `from_env` 는 `@classmethod` 라서 `cls(...)` 로 자기 클래스의 인스턴스를 만들어 돌려준다.
 - 이렇게 「`__init__` 말고 다른 경로로 객체를 만드는 클래스 메서드」를 대안 생성자 패턴이라 한다.
 - `from_env` 안의 변환(`int` · `.lower()=="true"`)은 (1)과 같다.
@@ -317,8 +318,12 @@ class Cfg:
 
 ### 5. 중첩 기본값을 `default_factory` 없이 주기
 
-`database: DatabaseConfig = DatabaseConfig()` 처럼 객체 하나를 기본값으로 두면, 기본값을 쓰는 모든 `AppConfig` 가 그 한 객체를 같이 쓴다.
+`database: DatabaseConfig = DatabaseConfig()` 처럼 객체 하나를 기본값으로 두면, 기본값을 쓰는 모든 `AppConfig` 가 그 한 객체를 같이 쓰게 된다.
 하나를 고치면 다른 인스턴스에서도 바뀐 것처럼 보인다.
+Python 3.11 부터는 `dataclass` 가 이 실수를 정의할 때 막는다 — 해시할 수 없는 기본값이면 `ValueError` 를 낸다.
+기본 설정의 `dataclass` 인스턴스는 해시할 수 없으므로, 위 줄은 3.12.3 에서 `ValueError: mutable default <class '__main__.DatabaseConfig'> for field database is not allowed: use default_factory` 로 끝난다.
+3.10 까지는 `list` · `dict` · `set` 기본값만 막아서, 위 줄이 오류 없이 지나가고 한 객체를 같이 썼다.
+지금도 `dataclass` 가 아닌 보통 클래스의 인스턴스(해시할 수 있다)를 기본값으로 두면 막히지 않고 같이 쓰인다 — 돌려 보면 한 인스턴스에서 고친 값이 다른 인스턴스에서 보인다.
 원본 주석대로 가변 기본값은 `default_factory` 로 인스턴스마다 새로 만든다.
 
 ### 6. 클래스 속성은 정의할 때 한 번만 읽힌다
@@ -354,7 +359,8 @@ class Cfg:
 ### 11. 원본 `pydantic-settings` 예제의 꼴
 
 원본의 주장: `class Settings(BaseSettings)` 안에 `class Config:` 를 두고 `env_file` · `env_prefix` 등을 적는다.
-왜 의심스러운가: 이 꼴은 pydantic 의 예전 방식이고, 최근 `pydantic-settings` 는 `model_config = SettingsConfigDict(...)` 꼴을 쓴다고 알려져 있다 (확인 필요).
+왜 의심스러운가: 이 꼴은 pydantic 1 의 방식이고, pydantic 2 와 `pydantic-settings` 의 문서는 `model_config = SettingsConfigDict(...)` 꼴로 적는다.
+원본 그대로 돌리면 아직 동작은 하지만(`pydantic-settings` 2.16.4 · pydantic 2.14.4) 클래스를 정의할 때 ``PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead`` 경고가 나온다 — 경고문은 이 꼴이 pydantic 3.0 에서 없어진다고 적는다.
 또 원본은 `DatabaseSettings` 를 「중첩 설정」이라 부르지만, 예제 안에서 `Settings` 의 필드로 들어가 있지 않다 — 접두사를 따로 쓰는 별도 설정 클래스다.
 
 ### 12. `dataclass` 는 타입을 지켜 주지 않는다
@@ -370,8 +376,8 @@ class Cfg:
 | `os.environ` 의 값은 문자열이고 `.get()` 은 없을 때 기본값을 돌려준다 | Python 표준 라이브러리 `os` 의 동작 |
 | 클래스 본문의 대입은 클래스 정의 때 한 번 실행된다 | Python 언어 규칙 |
 | `dataclass` 는 타입 힌트를 실행 중에 검사하지 않는다 · `default_factory` 는 인스턴스마다 불린다 | 표준 라이브러리 `dataclasses` 의 동작 |
-| `load_dotenv()` 기본은 덮어쓰지 않고 `override=True` 면 덮어쓴다 | 서드파티 `python-dotenv` 의 동작 (버전별 차이는 확인 필요) |
-| `BaseSettings` 의 자동 로드 · 타입 검증 · `Config` 옵션 이름 | 서드파티 `pydantic-settings` 의 동작 — 설정 꼴은 버전에 따라 다르다 (확인 필요) |
+| `load_dotenv()` 기본은 덮어쓰지 않고 `override=True` 면 덮어쓴다 | 서드파티 `python-dotenv` 의 동작 — README 가 기본값을 `override=False` 로 적고, 1.2.5 로 돌려 확인했다 |
+| `BaseSettings` 의 자동 로드 · 타입 검증 · `Config` 옵션 이름 | 서드파티 `pydantic-settings` 의 동작 — `class Config` 는 pydantic 1 의 꼴이고 pydantic 2 에서는 경고와 함께 받는다(「어디서 틀리나 11」) |
 | `"true"` 만 참으로 보는 불린 변환 · 모르는 `APP_ENV` 면 개발 설정 | 이 예제 코드의 설계 선택 |
 | 12-Factor 원칙 · `.env` 는 개발용 · `.env.example` 커밋 | 언어 보장이 아니라 업계 관례 · 방법론 |
 
@@ -427,11 +433,18 @@ class Cfg:
 
 ## 더 들어가면
 
-- 최근 `pydantic-settings` 는 `class Config` 대신 `model_config = SettingsConfigDict(env_file=".env", env_prefix="DB_")` 꼴을 쓴다고 알려져 있다 (확인 필요).
-- `pydantic-settings` 의 불린 변환은 `"1"` · `"yes"` · `"on"` 같은 값도 참으로 받는다고 알려져 있다 — 손으로 쓴 `.lower() == "true"` 보다 넓다 (확인 필요).
-- `list[str]` 같은 복합 타입 필드는 환경변수 값을 JSON 으로 해석한다고 알려져 있다(`ALLOWED_HOSTS='["a","b"]'`) (확인 필요).
-- 진짜 중첩(설정 안의 설정)을 환경변수로 채울 때는 `env_nested_delimiter="__"` 같은 옵션을 쓴다고 알려져 있다 (확인 필요).
-- 비밀 값 필드를 `SecretStr` 로 선언하면 `repr` 에 값이 가려진다고 알려져 있다 — `dataclass` 의 `repr` 은 `secret_key` 를 그대로 찍는다 (확인 필요).
-- 검증 실패 때 나는 예외는 pydantic 의 `ValidationError` 다 (확인 필요).
-- `dataclass` 는 Python 3.11 이후 해시할 수 없는 기본값(기본 설정의 dataclass 인스턴스 포함)을 정의 시점에 `ValueError` 로 막는다고 알려져 있다 — 이전 버전은 `list` · `dict` · `set` 만 막았다 (확인 필요).
-- `os.environ` 을 고치면 현재 프로세스와 그 뒤에 만든 자식 프로세스에만 보이고, 부모 셸에는 영향이 없다 (확인 필요).
+- `pydantic-settings` 의 문서는 `class Config` 대신 `model_config = SettingsConfigDict(env_file=".env", env_prefix="DB_")` 꼴로 적는다 — `class Config` 는 pydantic 2.0 에서 물러난 꼴이라 정의할 때 경고가 나온다(「어디서 틀리나 11」).
+- `pydantic-settings` 의 불린 변환은 손으로 쓴 `.lower() == "true"` 보다 넓다 — pydantic 문서는 소문자로 바꾼 문자열이 `1` · `on` · `t` · `true` · `y` · `yes` 면 참, `0` · `off` · `f` · `false` · `n` · `no` 면 거짓으로 받는다고 적는다.
+- 그 밖의 문자열은 거짓이 되는 것이 아니라 오류다 — `DEBUG=2` 나 `DEBUG=enabled` 로 돌리면 `ValidationError`(오류 종류 `bool_parsing`)가 난다.
+- `list[str]` 같은 복합 타입 필드는 환경변수 값을 JSON 으로 해석한다 — `ALLOWED_HOSTS='["a","b"]'` 는 `['a', 'b']` 가 되고, JSON 이 아닌 `ALLOWED_HOSTS=a,b` 는 `SettingsError` 로 끝난다(문서에 적혀 있고 돌려 확인했다).
+- 진짜 중첩(설정 안의 설정)을 환경변수로 채울 때는 `env_nested_delimiter="__"` 옵션을 쓴다 — `env_prefix="DB_"` 와 함께 주고 `DB_SUB__A=3` 을 넣으면 `sub.a` 가 `3` 이 된다(돌려 확인했다).
+- 비밀 값 필드를 `SecretStr` 로 선언하면 `repr` 과 `str` 에 값 대신 `**********` 가 찍힌다 — 실제 값은 `.get_secret_value()` 로 꺼낸다.
+- `dataclass` 의 `repr` 은 `secret_key` 를 그대로 찍는다 — 3-answer 「실행 결과」의 `Config:` 줄에 `secret_key='change-me'` 가 보인다.
+- 검증 실패 때 나는 예외는 pydantic 의 `ValidationError` 이고, 이 예외는 `ValueError` 의 하위 클래스다.
+- 원본의 `Settings` 를 환경변수 없이 만들면 `database_url` 과 `secret_key` 두 필드가 `missing` 으로 한꺼번에 보고되고, `PORT=abc` 면 `int_parsing`, 16자보다 짧은 `SECRET_KEY` 면 `string_too_short` 가 나온다(돌려 확인했다).
+- `dataclass` 는 Python 3.11 부터 해시할 수 없는 기본값(기본 설정의 dataclass 인스턴스 포함)을 정의 시점에 `ValueError` 로 막는다 — 3.10 까지는 `list` · `dict` · `set` 만 막았다(`dataclasses` 문서의 3.11 변경 기록 · 「어디서 틀리나 5」).
+- 문서는 이것을 「일부만 막는 해법」이라 적는다 — 보통 클래스의 인스턴스처럼 해시할 수 있으면서 내용이 바뀌는 객체는 막지 못한다.
+- `os.environ` 을 고치면 현재 프로세스와 그 뒤에 만든 자식 프로세스에 보인다 — `os.environ["K"] = "1"` 뒤에 `subprocess` 로 띄운 셸의 `echo $K` 가 `1` 을 찍는다.
+- 부모 셸에는 영향이 없다 — 환경은 프로세스마다 따로 가진 복사본이라, 스크립트가 끝난 뒤 그 셸에서 `echo $K` 를 해도 값이 없다.
+- 12-Factor 의 원문은 설정을 `development` · `production` 같은 이름 붙은 묶음(「환경」)으로 모으지 말고 환경변수 하나하나를 배포마다 따로 다루라고 적는다 — (5)의 환경별 설정 클래스와 원본의 「원칙 4」는 그 원문의 말이 아니라 원본 예제가 고른 방식이다.
+- `.env` 와 `.env.example` 도 12-Factor 의 원문에는 나오지 않는다 — 원문은 저장소에 넣지 않는 설정 파일을 코드 속 상수보다는 훨씬 낫지만 실수로 커밋되기 쉬운 방식으로 적고, 설정을 환경변수에 두라고 한다.

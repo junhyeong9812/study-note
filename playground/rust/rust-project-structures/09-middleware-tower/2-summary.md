@@ -272,7 +272,7 @@ Rust 문자열 슬라이스는 경계가 UTF-8 문자 한가운데에 떨어지�
 ### 6. 헤더 이름과 접두사를 글자 그대로 비교한다
 `get_header` 는 `k == key` 로 비교하므로 `"authorization"` 처럼 대소문자가 다르면 찾지 못한다.
 `starts_with("Bearer ")` 도 대소문자와 뒤의 빈칸까지 맞아야 한다.
-실제 HTTP 에서 헤더 이름은 대소문자를 가리지 않으므로, 이 단순화는 실무 코드와 다르다.
+실제 HTTP 에서 헤더 이름은 대소문자를 가리지 않으므로(RFC 9110 5.1절), 이 단순화는 실무 코드와 다르다.
 
 ### 7. 이 `Service` 를 실제 Tower 의 것으로 착각한다
 원본 팁대로 Tower 는 **비동기** 추상화이고, 이 예제의 `call` 은 동기 함수다.
@@ -293,7 +293,7 @@ Rust 문자열 슬라이스는 경계가 UTF-8 문자 한가운데에 떨어지�
 | 이 예제의 `Service` 는 `call(&self, Request) -> Response` 하나뿐이다 | 이 예제 코드만의 단순화 — 실제 Tower 의 트레이트와 다르다 |
 | `ServiceBuilder` 는 위에 쓴 층이 바깥이 된다 | `tower` 크레이트의 API 약속(원본 팁) — 언어가 아니다 |
 | `TraceLayer` · `CorsLayer` · `CompressionLayer` 는 `tower-http` 에 있다 | `tower-http` 크레이트(원본 팁) |
-| `Instant::now()` 와 `elapsed()` 의 정밀도 | 운영체제와 표준 라이브러리 구현에 달렸다(확인 필요) |
+| `Instant::now()` 와 `elapsed()` 의 정밀도 | 운영체제와 표준 라이브러리 구현에 달렸다 — 표준 문서는 `now()` 가 플랫폼마다 부르는 시스템 호출(UNIX 는 `clock_gettime` 의 `CLOCK_MONOTONIC`)을 표로 적고 「이 시스템 호출은 바뀔 수 있다」고 덧붙인다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -344,10 +344,10 @@ Rust 문자열 슬라이스는 경계가 UTF-8 문자 한가운데에 떨어지�
 
 ## 더 들어가면
 
-- 실제 Tower 의 `Service` 트레이트는 연관 타입 `Response` · `Error` · `Future` 와, 호출 전에 받을 준비가 되었는지 묻는 `poll_ready`, 그리고 `Future` 를 돌려주는 `call(&mut self, req)` 로 이루어진다(확인 필요).
-- 실제 `Layer` 트레이트는 `fn layer(&self, inner: S) -> Self::Service` 꼴로, 이 예제의 `Middleware::new(inner)` 에 해당한다(확인 필요).
+- 실제 Tower 의 `Service<Request>` 트레이트는 요청 타입을 제네릭으로 받고, 연관 타입 `Response` · `Error` · `Future` 와, 호출 전에 받을 준비가 되었는지 묻는 `poll_ready(&mut self, cx)`, 그리고 `Future` 를 돌려주는 `call(&mut self, req)` 로 이루어진다(`tower-service` 소스로 확인).
+- 실제 `Layer<S>` 트레이트는 `fn layer(&self, inner: S) -> Self::Service` 꼴로, 이 예제의 `Middleware::new(inner)` 에 해당한다(`tower-layer` 소스로 확인).
 - 타임아웃은 안쪽 작업이 끝나기를 기다리는 동안 시간을 재다 먼저 포기해야 하는 일이라, 동기 `call` 로는 바깥에서 끊기 어렵고 비동기 `Future` 위에서 자연스럽다(확인 필요).
-- 제네릭으로 감싸면 최종 타입이 `CorsMiddleware<AuthMiddleware<LoggingMiddleware<AppHandler>>>` 처럼 길어지지만, 정적 디스패치라 호출마다 동적 조회가 없다. 대신 층을 런타임에 바꾸려면 `Box<dyn Service>` 같은 방식이 필요하다(확인 필요).
-- axum 에서는 `Router::layer(...)` 로 Tower `Layer` 를 붙일 수 있고, 라우트별로 붙이는 방법도 있다(확인 필요).
-- `tower-http` 의 각 미들웨어는 크레이트 기능 플래그(features)를 켜야 쓸 수 있는 경우가 있다(확인 필요).
-- 컴파일러는 읽지 않는 필드(`body`)에 대해 dead code 경고를 낼 수 있다(확인 필요).
+- 제네릭으로 감싸면 최종 타입이 `CorsMiddleware<AuthMiddleware<LoggingMiddleware<AppHandler>>>` 처럼 길어지지만, 정적 디스패치라 호출마다 동적 조회가 없다. 대신 층을 런타임에 바꾸려면 `Box<dyn Service>` 같은 방식이 필요하다(rustc 1.92 로 확인 — `std::any::type_name` 이 그렇게 겹친 타입 이름을 내고, `impl Service for Box<dyn Service>` 를 더하면 `Box<dyn Service>` 를 다시 `LoggingMiddleware` 로 감쌀 수 있다).
+- axum 에서는 `Router::layer(...)` 로 Tower `Layer` 를 붙일 수 있고, 라우트별로 붙이는 방법(`MethodRouter::layer` · `route_layer`)도 있다. 차례에 조심한다 — axum 문서는 `Router::layer` 를 여러 번 이어 부르면 미들웨어가 대체로 **아래에서 위로** 실행된다고 적는다(나중에 붙인 것이 바깥). `ServiceBuilder` 에 모아 한 번에 붙이면 위에서 아래로 돈다.
+- `tower-http` 의 미들웨어는 모두 기본으로 꺼져 있어 크레이트 기능 플래그(features — `trace` · `cors` · `timeout` 등)를 켜야 쓸 수 있다(문서 「All middleware are disabled by default」). 또 원본 예시의 `TimeoutLayer::new(..)` 는 `tower-http` 의 것이라면 0.6.7 부터 deprecated 다 — 시간이 넘었을 때 돌려줄 상태 코드를 함께 주는 `TimeoutLayer::with_status_code(..)` 를 쓰라고 한다(`tower` 크레이트에도 `tower::timeout::TimeoutLayer::new` 가 따로 있다 — 원본은 어느 쪽인지 적지 않는다).
+- 컴파일러는 읽지 않는 필드(`body`)에 대해 dead code 경고(`field body is never read`)를 낸다 — derive 한 `Clone` · `Debug` 가 그 필드를 읽는 것은 일부러 세지 않는다(rustc 1.92 로 확인).

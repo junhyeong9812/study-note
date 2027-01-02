@@ -198,7 +198,7 @@ CSS Motion Path 도 똑같은 구조다.
 | 경로 명령 | 꼴 | 뜻 |
 |---|---|---|
 | `M` | `M x,y` | 펜을 그 점으로 옮긴다 |
-| `C` | `C x1,y1 x2,y2 x,y` | 제어점 둘을 지나는 쪽으로 휜 3차 베지어로 끝점까지 |
+| `C` | `C x1,y1 x2,y2 x,y` | 제어점 둘 쪽으로 끌려 휜 3차 베지어로 끝점까지 |
 
 - `path()` 안의 문자열은 따옴표로 감싼다.
 - 가이드를 그린다면 SVG `d` 와 `path()` 문자열을 똑같이 쓴다.
@@ -220,7 +220,8 @@ SVG 가이드는 viewBox 에 따라 무대 크기만큼 늘어나지만, `path()
 ### 3. `top` · `left` 를 경로 좌표에 맞추려 한다
 
 위치는 `offset-path` 가 정하므로 원본은 `top: 0; left: 0` 으로 둔다.
-여기에 다른 값을 주면 경로 원점이 어디로 잡히는지가 달라질 수 있다 (확인 필요).
+2026-12-31 에 headless Chrome 159 로 재 보니, `top: 50px; left: 20px` 를 주면 0% 지점이 (30,100) 이 아니라 (50,150) 이었다.
+궤적 전체가 `left` · `top` 만큼 옮겨져 점선 가이드와 어긋난 것이다(이 브라우저 하나의 관찰이다).
 경로 좌표의 원점을 무대 왼쪽 위에 맞추려면 0 으로 두는 것이 원본의 방식이다.
 
 ### 4. 열린 경로에 `infinite` 를 건다
@@ -244,8 +245,8 @@ SVG 가이드는 viewBox 에 따라 무대 크기만큼 늘어나지만, `path()
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| `offset-distance` 의 % 는 경로 전체 길이 기준이다 | CSS Motion Path 명세 (확인 필요) |
-| `path()` 좌표는 px 이고 viewBox 처럼 늘지 않는다 | CSS Motion Path 명세 (확인 필요) |
+| `offset-distance` 의 % 는 경로 전체 길이 기준이다 | [CSS Motion Path 명세](https://drafts.csswg.org/motion-1/#offset-distance-property) |
+| `path()` 좌표는 px 이고 viewBox 처럼 늘지 않는다 | [MDN `path()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/basic-shape/path) — 경로 안의 길이는 px 로 읽는다 |
 | viewBox 가 SVG 내용을 SVG 크기에 맞춰 늘린다 | SVG 명세 |
 | 🚀 이모지가 원래 향하는 방향 | 글꼴(플랫폼)마다 다름 — 보장 없음 |
 | 브라우저별 지원 범위 | 이 문서에서 다루지 않음 (확인 필요) |
@@ -285,12 +286,12 @@ SVG 가이드는 viewBox 에 따라 무대 크기만큼 늘어나지만, `path()
 - **접선 방향** — 곡선의 한 점에서 곡선이 나아가는 방향.
 - **viewBox** — SVG 내부 좌표계의 범위. SVG 크기에 맞춰 늘거나 준다.
 - **timing function** — 애니메이션 진행 비율을 시간에 따라 바꾸는 함수.
-- **`stroke-dasharray`** — SVG 선을 점선으로 그리는 속성. `4 4` 는 4 그리고 4 쉬기.
+- **`stroke-dasharray`** — SVG 선을 점선으로 그리는 속성. `4 4` 는 4 만큼 긋고 4 만큼 쉰다는 뜻이다.
 
 ## 더 들어가면
 
-- `offset-rotate` 의 초기값이 `auto` 라서, 원본의 `offset-rotate: auto` 선언은 뜻을 드러내는 구실이 크다 (확인 필요).
-- `offset-rotate` 에는 `auto 45deg` 처럼 각도를 더하거나 `0deg` 처럼 고정 각도를 줄 수도 있다 — 기울어진 이모지를 보정할 때 쓸 수 있다 (확인 필요).
-- 요소의 어느 점이 경로 위에 놓이는지는 `offset-anchor` 가 정하며, 기본은 요소의 가운데 쪽이다 (확인 필요).
-- `offset-path` 에는 `path()` 말고 `circle()` · `ray()` 같은 다른 꼴도 있다 (확인 필요).
-- `offset-*` 이동은 `transform` 과 함께 적용되어, 따로 준 `scale` 등과 겹쳐 쓸 수 있다 (확인 필요).
+- `offset-rotate` 의 초기값이 `auto` 라서, 원본의 `offset-rotate: auto` 선언은 뜻을 드러내는 구실이 크다([CSS Motion Path 명세](https://drafts.csswg.org/motion-1/#offset-rotate-property)).
+- `offset-rotate` 에는 `auto 45deg` 처럼 각도를 더하거나 `0deg` 처럼 고정 각도를 줄 수도 있다 — 기울어진 이모지를 보정할 때 쓸 수 있다(같은 명세의 `offset-rotate` 절).
+- 요소의 어느 점이 경로 위에 놓이는지는 `offset-anchor` 가 정한다. 초기값 `auto` 는 `transform-origin` 의 점을 쓰므로, `transform-origin` 을 바꾸지 않았으면 요소의 한가운데다([CSS Motion Path 명세](https://drafts.csswg.org/motion-1/#offset-anchor-property)).
+- `offset-path` 에는 `path()` 말고 `circle()` · `ray()` 같은 다른 꼴도 있다([CSS Motion Path 명세](https://drafts.csswg.org/motion-1/#offset-path-property)).
+- `offset-*` 이 만드는 이동과 회전은 `transform` 과 따로 계산해 겹쳐 적용하므로, `transform: scale(…)` 등과 함께 쓸 수 있다(같은 명세의 1.1절).

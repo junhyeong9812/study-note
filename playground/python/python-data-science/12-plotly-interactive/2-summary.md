@@ -93,7 +93,7 @@ px.scatter    ─ 애니메이션   animation_frame='year', animation_group='cou
 - 히트맵은 `tips.select_dtypes(include='number').corr()` 로 숫자 열끼리의 상관계수 표를 먼저 만들고 그 표를 `px.imshow` 에 넘긴다.
 - 애니메이션은 `animation_frame='year'` 로 연도마다 한 장면을 만들고, `animation_group='country'` 로 장면 사이에서 같은 나라를 같은 점으로 잇는다.
 - 같은 호출의 `log_x=True` 는 가로축을 로그 눈금으로, `size_max=60` 은 가장 큰 점의 크기 상한을, `range_y=[25, 90]` 은 세로축 범위를 정한다.
-- 세로축 범위를 고정하면 장면이 바뀌어도 축이 흔들리지 않는다 (원본에 근거 없음 — 추론).
+- 세로축 범위를 고정하면 장면이 바뀌어도 축이 흔들리지 않는다. Plotly 문서(애니메이션 안내)는 Plotly Express 가 모든 장면의 범위를 합쳐 주지 않으니 장면 사이에 눈금이 튀지 않게 범위를 직접 정하라고 적는다.
 
 원본 이 블록에서 `fig` 는 일곱 번 다시 대입되고, `fig.show()` 는 맨 끝에 한 번만 있다.
 그래서 이 코드를 그대로 돌리면 화면에 뜨는 것은 마지막에 대입된 애니메이션 차트뿐이다 — 앞의 Figure 들은 만들어지기만 하고 이름 `fig` 에서 밀려난다.
@@ -153,7 +153,7 @@ make_subplots(rows=2, cols=2, subplot_titles=[...],
 - `rows` · `cols` 로 칸 수를, `subplot_titles` 로 칸마다 제목을 정한다.
 - `specs` 는 칸마다 종류를 적는 2차원 목록이다.
 - `'xy'` 칸은 x축 · y축이 있는 칸이고, 선 · 막대 · 산점도가 들어간다.
-- 파이는 축이 없어 `'domain'` 칸에 넣는다 — 원본 주석은 「Pie는 domain」이라고만 적었고, 「축이 없어서」는 풀이다 (원본에 근거 없음 — 추론).
+- 파이는 축이 없어 `'domain'` 칸에 넣는다 — 원본 주석은 「Pie는 domain」이라고만 적었다. `make_subplots` 의 설명글은 `'xy'` 를 「산점도 · 막대 같은 2차원 직교 좌표 칸」, `'domain'` 을 「파이처럼 하나하나 따로 자리를 잡는 트레이스의 칸」이라고 적는다. 「축이 없어서」는 이것을 쉽게 옮긴 풀이다.
 - 트레이스는 `add_trace(트레이스, row=, col=)` 로 칸을 골라 넣는다.
 - 마지막 `update_layout(height=600, showlegend=False, title=...)` 은 전체 그림에 한 번 적용된다.
 - (2,1) 칸의 점은 `np.random.randn(100)` 이라 돌릴 때마다 위치가 달라진다.
@@ -280,7 +280,7 @@ DataFrame 이 있고 열을 축 · 색 · 크기에 꽂기만 하면 되는 경�
 ### 5. 서브플롯의 파이 칸을 `'xy'` 로 둔다
 
 파이를 넣을 칸은 `specs` 에서 `{'type': 'domain'}` 으로 적어야 한다 — 원본 주석 「Pie는 domain」.
-그대로 `'xy'` 로 두면 파이를 넣을 수 없다 (어떤 오류가 나는지는 확인 필요).
+그대로 `'xy'` 로 두면 파이를 넣을 수 없다 — `add_trace` 에서 `ValueError: Trace type 'pie' is not compatible with subplot type 'xy'` 가 난다(plotly 7.2.0 에서 실행으로 확인).
 
 ### 6. Dash 의 id 와 콜백의 id 가 어긋난다
 
@@ -304,7 +304,7 @@ DataFrame 이 있고 열을 축 · 색 · 크기에 꽂기만 하면 되는 경�
 | 세 따옴표 문자열 안의 줄바꿈 · `#` 가 글자 그대로 출력된다 | Python 언어 (문자열 리터럴 규칙) |
 | `print()` 가 끝에 줄바꿈 하나를 붙인다 | Python 언어 (`print` 의 기본 `end`) |
 | `@callback(...)` 을 함수 위에 붙이는 문법 | 데코레이터 문법은 Python 언어, 입력 → 함수 호출 연결은 Dash 라이브러리 |
-| `fig.show()` 가 브라우저에서 차트를 연다 | Plotly 라이브러리 + 실행 환경 (노트북 등에서는 다르게 뜰 수 있음 — 확인 필요) |
+| `fig.show()` 가 브라우저에서 차트를 연다 | Plotly 라이브러리 + 실행 환경 — `show()` 는 기본 렌더러(차트를 띄우는 방식)로 그리고, Plotly 는 시작할 때 환경을 살펴 알맞은 렌더러를 고른다. 그래서 노트북 같은 환경에서는 브라우저 새 탭이 아닌 다른 렌더러로 뜰 수 있다(문서로 확인) |
 | Dash 앱 주소가 `http://127.0.0.1:8050` 이다 | Dash 의 기본 설정 (원본 주석) — 언어와 무관 |
 | `px.data.iris()` 등 내장 데이터셋 | Plotly 패키지 |
 | `np.random.randn(100)` 이 돌릴 때마다 다르다 | NumPy (시드를 고정하지 않았으므로) |
@@ -366,9 +366,9 @@ DataFrame 이 있고 열을 축 · 색 · 크기에 꽂기만 하면 되는 경�
 
 ## 더 들어가면
 
-- `px.*` 함수도 결국 `go.Figure` 를 돌려준다고 알려져 있다 — 그래서 Express 로 만든 `fig` 에 `update_layout` · `add_trace` 를 이어 붙일 수 있다 (확인 필요).
-- 트레이스 전체에 같은 설정을 한 번에 주는 `fig.update_traces(...)` 도 있다 (확인 필요).
-- `write_html` 에는 plotly.js 를 파일에 넣을지 정하는 옵션(`include_plotlyjs`)이 있어 파일 크기가 달라진다 (확인 필요).
-- PNG 같은 정적 이미지로 내보내는 `fig.write_image` 는 별도 패키지(kaleido)가 필요하다 (확인 필요).
-- 예전 Dash 버전에서는 `app.run_server(...)` 를 썼고, 새 버전에서 `app.run(...)` 으로 바뀌었다 (버전 경계는 확인 필요).
-- `@callback` 을 앱 객체 없이 쓰는 방식과 `@app.callback` 방식이 둘 다 있다 (확인 필요).
+- `px.*` 함수도 결국 `go.Figure` 를 돌려준다 — 그래서 Express 로 만든 `fig` 에 `update_layout` · `add_trace` 를 이어 붙일 수 있다(실행으로 확인 — `isinstance(px.scatter(...), go.Figure)` 가 `True`).
+- 트레이스 전체에(또는 조건에 맞는 트레이스에만) 같은 설정을 한 번에 주는 `fig.update_traces(...)` 도 있다(설명글과 실행으로 확인).
+- `write_html` 에는 plotly.js 를 파일에 넣을지 정하는 옵션(`include_plotlyjs`)이 있어 파일 크기가 달라진다. 기본값 `True` 는 plotly.js 를 통째로 넣어 인터넷 없이도 열리고, `'cdn'` 은 주소만 적어 파일이 작지만 열 때 인터넷이 필요하다. 같은 산점도를 두 방식으로 저장하니 약 4.8MB 와 약 13KB 였다(plotly 7.2.0).
+- PNG 같은 정적 이미지로 내보내는 `fig.write_image` 는 별도 패키지(kaleido)가 필요하다. kaleido 없이 부르니 `RuntimeError`(「Image export requires the Kaleido package, v1.0.0 or greater」)가 났다(plotly 7.2.0).
+- 예전 Dash 버전에서는 `app.run_server(...)` 를 썼고, 새 버전에서 `app.run(...)` 으로 바뀌었다. Dash 의 변경 기록으로는 2.4.0 에서 `app.run` 이라는 이름이 생겼고(`run_server` 도 그대로 남김), 3.0.0 에서 `run_server` 가 없어졌다.
+- `@callback` 을 앱 객체 없이 쓰는 방식과 `@app.callback` 방식이 둘 다 있다. Dash 의 설명글은 `@dash.callback` 이 Dash 2.0 에서 들어온 `@app.callback` 의 다른 꼴이고, 인자가 같아 어디서나 바꿔 쓸 수 있다고 적는다.

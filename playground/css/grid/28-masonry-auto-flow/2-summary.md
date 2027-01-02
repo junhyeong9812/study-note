@@ -12,6 +12,8 @@
 열(트랙)이 계산대 줄이고, 높이가 제각각인 아이템이 손님이다.
 아이템이 하나씩 들어올 때마다 어느 열 밑에 붙일지를 이 속성이 정한다.
 
+> **지금은** — 이 속성은 2024년 7월 CSS Grid 3 초안에서 빠졌고, 지금 이 속성을 받는 브라우저는 찾지 못했다. 이 글은 빠지기 전 초안의 동작을 설명한다 — 지금의 꼴은 「어디서 틀리나 1」에 적었다.
+
 | 비유 | 실체 |
 |---|---|
 | 계산대 줄 | 메이슨리 축의 트랙(열) |
@@ -117,7 +119,7 @@ ordered        : A → B(열3) → C 를 DOM 순서대로 하나씩 놓는다
 
 ### (5) 지원하지 않는 브라우저에서
 
-**언제 쓰나** — 실험적 기능이라 대부분의 환경에서 이 경로를 탄다고 보고 대비해야 한다.
+**언제 쓰나** — 초안에서 빠진 속성이라 지금의 브라우저는 이 경로를 탄다고 보고 대비해야 한다.
 
 ```text
 grid-template-rows: masonry;   →   값을 모르는 브라우저는 선언 전체를 버린다   →   평범한 그리드
@@ -137,7 +139,7 @@ masonry-auto-flow: next;       →   모르는 속성도 버린다              
 </div>
 ```
 
-> **보이는 것** — 지원 환경이면 4번이 2번(가장 짧은 열) 밑에 붙고, 미지원 환경이면 4번이 둘째 행 첫 칸에 놓이며 2·3번 밑이 비어 보인다. (코드에서 읽은 것 — 렌더 실측 아님)
+> **보이는 것** — 지원 환경이면 4번이 2번(가장 짧은 열) 밑에 붙고, 미지원 환경이면 4번이 둘째 행 첫 칸에 놓이며 2·3번 밑이 비어 보인다. (Chrome 159 는 미지원 쪽이다 — 잰 값: 첫 행 높이 100px, 4번은 둘째 행 첫 칸. 지원 환경 쪽은 옛 초안에서 읽은 것이고 실측이 아니다)
 
 ## 문법 — 형태와 규칙
 
@@ -156,7 +158,7 @@ masonry-auto-flow: next;       →   모르는 속성도 버린다              
 - `||` 는 「둘 중 하나 또는 둘 다, 순서 무관」이라는 뜻이다.
 - 기본값은 `pack` 이다.
 - 상속되지 않는다(`inherit` 를 쓰지 않는 한 부모 값이 내려오지 않는다).
-- 애니메이션할 수 없다 — `transition` 을 걸어도 중간 단계 없이 바뀐다.
+- 서서히 바뀌지 않는다 — `transition` 을 걸어도 중간 단계 없이 바뀐다(빠지기 전 초안의 표기는 「불연속」).
 
 | 값 | 뜻 |
 |---|---|
@@ -172,9 +174,12 @@ masonry-auto-flow: next;       →   모르는 속성도 버린다              
 ### 1. 실험적 기능이다
 
 - 원본 팁: 아직 실험적 기능이다.
-- Firefox 에서 `layout.css.grid-template-masonry-value.enabled` 플래그를 켜야 쓸 수 있다.
+- 원본 팁: Firefox 에서 `layout.css.grid-template-masonry-value.enabled` 플래그를 켜야 쓸 수 있다.
 - 플래그는 사용자가 직접 켜는 것이라 일반 방문자 화면에서는 꺼져 있다고 봐야 한다.
 - 그래서 원본은 프로덕션에서 JavaScript 라이브러리 사용을 권장한다.
+- 지금(2026-12)은 사정이 더 나아갔다 — CSS 작업 그룹이 2024년 7월 `masonry-auto-flow` 를 초안에서 빼기로 정했고(`definite-first` 값은 한 달 앞선 6월에, `next` 값은 같은 날 빼기로 했다), 2024년 9월부터 나온 공개 작업 초안에는 이 속성이 한 번도 실리지 않았다.
+- 지금의 Firefox 소스에는 위 플래그가 없고 `layout.css.display-grid-lanes.enabled`(기본값 꺼짐)가 있다. Chrome 159 는 `grid-template-rows: masonry` 도 `masonry-auto-flow` 도 받지 않는다.
+- 지금의 초안은 메이슨리를 `display: grid-lanes` 로 만든다(`grid-template-rows: masonry` 가 아니다). 자동 배치는 `pack` 처럼 가장 짧은 트랙을 고르는 것이 기본이고, 「거의 같은 길이는 같다고 본다」의 폭을 `fit-tolerance` 로 정한다 — `fit-tolerance: infinite` 면 옛 `next` 처럼 길이를 보지 않고 차례대로 놓는다. `display: grid-lanes` 는 Safari 26.4 부터 듣고, Firefox 는 시험판에서만, Chrome 은 아직 지원하지 않는다(MDN 호환 자료).
 
 ### 2. `grid-template-rows: masonry` 없이 쓰면 아무 일도 없다
 
@@ -190,7 +195,7 @@ masonry-auto-flow: next;       →   모르는 속성도 버린다              
 ### 4. 기본값 두 개의 표기
 
 - 원본의 「기본값」 줄은 `pack` 하나만 적지만, 값 목록은 `definite-first` 도 기본값이라 적는다.
-- 두 갈래가 따로 있으니 각 갈래의 기본이 `pack` 과 `definite-first` 라는 뜻으로 읽힌다(원본에 근거 없음 — 추론).
+- 두 갈래가 따로 있으니 각 갈래의 기본이 `pack` 과 `definite-first` 라는 뜻으로 읽힌다. 빠지기 전 초안도 그렇다 — 초기값 줄은 `pack` 하나였고, 본문은 위치가 정해진 아이템을 먼저 놓는 것을 기본으로 두고 `ordered` 로 그것을 끌 수 있다고 적었다.
 
 ### 5. 화면 순서와 DOM 순서가 어긋난다
 
@@ -203,15 +208,15 @@ masonry-auto-flow: next;       →   모르는 속성도 버린다              
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | 모르는 속성 · 잘못된 값의 선언은 무시된다 | CSS 문법 규칙(언어 보장) |
-| `grid-template-rows: masonry` · `masonry-auto-flow` 의 동작 | 실험 단계의 초안 명세 — 바뀔 수 있다 (확인 필요) |
-| Firefox 플래그 `layout.css.grid-template-masonry-value.enabled` | Firefox 구현 · 버전에 따름 (원본 팁) |
-| 같은 길이의 열이 여럿일 때 앞 열을 고른다 | 초안 명세의 세부 — 원본에 근거 없음 (확인 필요) |
+| `grid-template-rows: masonry` · `masonry-auto-flow` 의 동작 | 2024년 7월 이전의 CSS Grid 3 편집자 초안 — 그 뒤 초안에서 빠져 지금은 보장하는 곳이 없다 |
+| Firefox 플래그 `layout.css.grid-template-masonry-value.enabled` | 원본 팁 — 지금의 Firefox 소스에는 이 플래그가 없다 |
+| 같은 길이의 열이 여럿일 때 앞 열을 고른다 | 빠지기 전 초안은 첫 열부터 차례로 훑어 가장 짧은 자리를 고른다고만 적었다. 지금의 초안은 길이가 같은(차이가 `fit-tolerance` 안인) 트랙들은 차례대로 채운다고 적는다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
 | 상황 | 쓸 것 | 쓰지 말 것 |
 |---|---|---|
-| 실험 · 학습, 플래그를 켠 Firefox | `grid-template-rows: masonry` + `masonry-auto-flow` | — |
+| 실험 · 학습 | 지금의 초안인 `display: grid-lanes`(Safari 26.4 부터) | `grid-template-rows: masonry` + `masonry-auto-flow`(초안에서 빠졌다) |
 | 일반 사용자에게 내보내는 사이트 | JavaScript 메이슨리 라이브러리 | 이 속성에만 기대기 |
 | 아래 끝을 고르게 | `pack` | `next` |
 | 열을 돌아가며 순서 유지 | `next` (`ordered` 함께) | `pack` |
@@ -223,7 +228,7 @@ masonry-auto-flow: next;       →   모르는 속성도 버린다              
 2. **`pack` 은 가장 짧은 열, `next` 는 직전 열의 다음 열을 고른다.**
 3. **`definite-first` 는 위치 지정 아이템을 먼저, `ordered` 는 모두를 DOM 순서대로 놓는다.**
 4. **`grid-template-rows: masonry` 가 있어야 의미가 있고, 미지원 환경에서는 선언이 버려져 평범한 그리드가 된다.**
-5. **실험적 기능이라 프로덕션에서는 JavaScript 라이브러리를 쓴다.**
+5. **초안에서 빠진 속성이다** — 지금의 메이슨리는 `display: grid-lanes` 이고, 모든 브라우저에 같은 배치를 보이려면 아직 JavaScript 라이브러리가 필요하다.
 
 ## 관련 자료
 
@@ -245,7 +250,7 @@ masonry-auto-flow: next;       →   모르는 속성도 버린다              
 
 ## 더 들어가면
 
-- 메이슨리 명세는 CSS Grid Layout Level 3 초안에서 다뤄졌고, 문법을 둘러싼 논의가 길게 이어졌다 (확인 필요).
-- 논의 과정에서 `masonry-auto-flow` 를 대신하는 새 속성 이름이나 별도 `display` 값이 제안되었다는 이야기가 있다 (확인 필요).
-- `pack` 이 「가장 짧은 열」을 고를 때 아주 작은 차이는 같다고 보는 허용 오차 개념이 초안에 있었다 (확인 필요).
-- Safari 의 시험판 브라우저에서도 메이슨리 구현을 시험했다는 소식이 있다 (확인 필요).
+- 메이슨리 명세는 CSS Grid Layout Level 3 초안에서 다뤄지고, 문법을 둘러싼 논의가 길게 이어졌다 — 공개 작업 초안이 2024년 9월부터 2026년 1월까지 일곱 번 나왔다.
+- 그 사이 이름이 여러 번 바뀌었다. 첫 작업 초안(2024-09)은 `masonry-direction` · `masonry-fill` 과 별도 `display` 값을 함께 실었고, 2025년 2월 판은 flex · 그리드 · 메이슨리를 한데 묶는 `item-flow` 계열을 제안했다가 뒤에 접었다. 2025년 12월 판부터 `display: grid-lanes` 로 정해졌다.
+- 「가장 짧은 열」을 고를 때 아주 작은 차이는 같다고 보는 허용 오차는 지금 초안의 `fit-tolerance` 다(기본으로 `1em`). 이름은 `masonry-slack` → `item-slack` → `item-tolerance` → `flow-tolerance` → `fit-tolerance` 로 바뀌어 왔다.
+- Safari 의 시험판(Safari Technology Preview 163, 2023년 2월)이 메이슨리 레이아웃을 기본으로 켰고, 지금은 Safari 26.4 가 `display: grid-lanes` 를 지원한다.

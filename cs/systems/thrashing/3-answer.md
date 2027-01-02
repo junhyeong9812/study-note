@@ -32,4 +32,4 @@ size = 16 → 아직 안 줄임(1/2). size = 12 → 아직 안 줄임. size = 8 
 <!-- 보충: 노트 본문 요약·참조 (legacy-format-conversion-2) -->
 *(Claude 보충 — 노트 본문 요약)*
 
-두 배씩 키우면 n번 append 하는 동안 복사 총량이 1 + 2 + 4 + … + n ≈ 2n이라 append 한 번당 평균 O(1)이다. 이 계산은 "확장 사이에 최소 n번의 append가 끼어 있다"는 가정에 기대는데, thrashing은 경계에서 1~2번의 연산마다 O(n) 복사를 일으켜 이 가정을 깬다. C/4 축소 직후 size = C'/2이므로 다음 resize까지 최소 C'/2번의 연산이 보장되어 amortized O(1)이 유지된다 — 2-summary 「관련 주제·근거」의 [Claude 추가] A.
+두 배씩 키우면 n번 append 하는 동안 복사 총량이 1 + 2 + 4 + … + n ≈ 2n이라 append 한 번당 평균 O(1)이다. 이 계산은 "확장 사이에 최소 n번의 append가 끼어 있다"는 가정에 기대는데, thrashing은 경계에서 1~2번의 연산마다 O(n) 복사를 일으켜 이 가정을 깬다. C/4 축소 직후 size = C'/2이므로 다음 확장까지 C'/2번의 추가, 다음 축소까지 C'/4번의 삭제가 있어야 해서 다음 resize까지 최소 C'/4번의 연산이 보장되고, amortized O(1)이 유지된다 — 2-summary 「관련 주제·근거」의 [Claude 추가] A.

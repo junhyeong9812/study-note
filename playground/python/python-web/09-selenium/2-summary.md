@@ -199,7 +199,7 @@ driver.execute_script('JS 코드', 인자0, 인자1, ...)
 
 **언제 쓰나** — 헤드리스로 돌려 화면을 볼 수 없을 때, 무엇이 그려졌는지 확인하는 디버깅.
 
-- `driver.save_screenshot('full_page.png')` 는 브라우저 화면을 파일로 저장한다(원본 주석은 「전체 페이지」).
+- `driver.save_screenshot('full_page.png')` 는 지금 창에 보이는 영역(뷰포트)을 파일로 저장한다 — 원본 주석은 「전체 페이지」라 적지만 스크롤해야 보이는 아래쪽은 담기지 않는다(「더 들어가면」).
 - `element.screenshot('element_only.png')` 는 그 요소 영역만 저장한다.
 
 ### (8) 문맥 전환 — iframe · 탭 · 알림창
@@ -298,13 +298,16 @@ pip install selenium webdriver-manager
 
 원본 팁은 「`WebDriverWait`(명시적 대기)를 `implicitly_wait`(암시적 대기)보다 선호한다」이다.
 그런데 원본 예제는 `implicitly_wait(10)` 을 건 드라이버에 `WebDriverWait(driver, 10)` 도 함께 쓴다.
-원본의 주장(두 방식 병용) → 의심스러운 까닭: 명시적 대기의 조건 함수 안에서 `find_element` 가 다시 암시적 대기로 최대 10초를 묶일 수 있어, 전체 대기 시간을 읽기 어려워진다(정확한 합산 방식은 확인 필요).
+원본의 주장(두 방식 병용) → 틀리기 쉬운 까닭: 명시적 대기가 조건 함수를 부를 때마다 그 안의 `find_element` 가 암시적 대기만큼 붙잡혀 있어, 전체 대기 시간이 적어 준 상한과 달라진다.
+Selenium 문서도 둘을 섞지 말라고 경고하며 「암시적 10초에 명시적 15초를 걸면 20초 뒤에 시간 초과가 날 수 있다」는 예를 든다.
+없는 요소로 재 보면 암시적 3초를 건 드라이버에서 명시적 2초는 3.0초, 5초는 6.5초, 7초는 10.1초 뒤에야 `TimeoutException` 이 났다(Selenium 4.55 · Chrome 159) — 조건을 한 번 부르는 데 3초가 들고 그 사이에 0.5초씩 쉬기 때문이다.
 암시적 대기는 「모든 찾기」에 일괄로 걸리고, 명시적 대기는 「이 요소의 이 상태」만 겨냥한다 — 그래서 명시적 대기가 동적 페이지에 더 맞다.
 
 ### 2. 헤드리스에서 창 크기를 안 정한다
 
 원본 팁: 헤드리스 모드에서는 `window-size` 를 명시적으로 설정해야 한다.
 창 크기를 정하지 않으면 기본 크기로 그려져 반응형 사이트가 모바일 배치를 보여 줄 수 있고, 데스크톱에서 보던 요소가 숨겨지거나 위치가 달라진다.
+이 글을 확인한 환경(리눅스의 Chrome 159)에서는 크기를 주지 않은 헤드리스 창이 780×580 이었고 페이지가 그려지는 안쪽은 780×437 이었다 — `--window-size=1920,1080` 을 주면 안쪽이 1920×937 이 된다. 기본 크기는 브라우저 판과 운영체제에 따라 다를 수 있다.
 
 ### 3. `presence` 로 기다리고 바로 클릭한다
 
@@ -326,7 +329,9 @@ pip install selenium webdriver-manager
 ### 6. 커스텀 조건의 `get_attribute('class')`
 
 원본 코드: `class_name in element.get_attribute('class')`.
-의심스러운 까닭: `class` 속성이 아예 없으면 `get_attribute` 가 `None` 을 줄 수 있고, `'done' in None` 은 `TypeError` 다(확인 필요).
+`class` 속성이 아예 없는 요소라면 `None` 이 와서 `'done' in None` 이 `TypeError` 가 될 것처럼 보이지만, 돌려 보면 그렇지 않다.
+`get_attribute` 는 같은 이름의 프로퍼티를 먼저 보는데, `class` 는 DOM 의 `className` 으로 읽혀 속성이 없어도 빈 문자열 `''` 이 온다 — 그래서 `'done' in ''` 은 `False` 이고 대기는 `TimeoutException` 으로 끝난다.
+`None` 이 오는 것은 프로퍼티도 속성도 없는 이름(`get_attribute('nope')`)이나, 속성만 그대로 읽는 `get_dom_attribute('class')` 쪽이다 — 이런 값에 `in` 을 쓰면 `TypeError` 가 나고, `WebDriverWait` 는 이 예외를 무시하지 않아 대기가 그 자리에서 멈춘다.
 
 ### 7. `--no-sandbox` · User-Agent 를 습관처럼 넣는다
 
@@ -335,9 +340,9 @@ pip install selenium webdriver-manager
 
 ### 8. 그 밖의 주장
 
-- 원본은 `CSS_SELECTOR` 를 「가장 빠름」이라 적는다 → 속도는 브라우저와 페이지 구조에 달려 언제나 그렇다고 말할 수 없다(확인 필요).
+- 원본은 `CSS_SELECTOR` 를 「가장 빠름」이라 적는다 → 속도는 브라우저와 페이지 구조에 달려 언제나 그렇다고 말할 수 없다. Python 의 Selenium 은 `By.ID` · `By.NAME` · `By.CLASS_NAME` 을 스스로 CSS 선택자(`[id="값"]` · `[name="값"]` · `.값`)로 바꿔 보내므로, 이 셋과 `By.CSS_SELECTOR` 사이에는 가를 속도 차이가 없다.
 - `element.screenshot` 은 마지막으로 `element` 에 담긴 요소를 찍는다 — 변수를 여러 번 덮어쓰는 예제에서는 어느 요소인지 놓치기 쉽다.
-- 원본 예제는 `https://example.com` 에 `username` · `country` 같은 요소가 있다고 가정한다 — 실제 그 페이지에는 그런 폼이 없어, 요소 찾기 단계부터 예외가 난다. 예제는 「쓰는 법을 차례로 보인 것」이지 그대로 돌아가는 스크립트가 아니다.
+- 원본 예제는 `https://example.com` 에 `username` · `country` 같은 요소가 있다고 가정한다 — 실제 그 페이지에는 그런 폼이 없어, 요소 찾기 단계부터 예외가 난다. 그대로 돌리면 URL 과 제목 두 줄을 찍고 10초(암시적 대기) 뒤 `find_element(By.ID, 'username')` 에서 `NoSuchElementException` 으로 멈춘다. 예제는 「쓰는 법을 차례로 보인 것」이지 그대로 돌아가는 스크립트가 아니다.
 
 ## 구현 세부사항 대 언어 보장
 
@@ -345,7 +350,7 @@ pip install selenium webdriver-manager
 |---|---|
 | `find_element` 는 없으면 예외, `find_elements` 는 빈 리스트 | Selenium 라이브러리의 API 규약 |
 | `wait.until` 이 조건을 되풀이하고 시간 초과 시 `TimeoutException` | Selenium 라이브러리 |
-| `--headless` · `--no-sandbox` · `--window-size` 의 효과 | Chrome 브라우저의 명령줄 옵션 — 브라우저 버전에 따라 다를 수 있다(확인 필요) |
+| `--headless` · `--no-sandbox` · `--window-size` 의 효과 | Chrome 브라우저의 명령줄 옵션 — 브라우저 버전에 따라 다르다(`--headless` 가 켜는 헤드리스 모드가 Chrome 132 에서 바뀌었다 — 「더 들어가면」) |
 | User-Agent 를 바꾸면 봇 차단을 피한다 | 아무도 보장하지 않는다 — 사이트마다 다르다 |
 | `CSS_SELECTOR` 가 가장 빠르다 | 보장 없음 — 브라우저 구현에 달렸다 |
 | `time.sleep(2)` 이면 로딩이 끝난다 | 보장 없음 — 네트워크와 사이트에 달렸다 |
@@ -405,10 +410,11 @@ pip install selenium webdriver-manager
 
 ## 더 들어가면
 
-- Selenium 4.6 무렵부터 `Selenium Manager` 가 들어 있어, `webdriver-manager` 없이 `webdriver.Chrome()` 만으로 드라이버를 찾아 준다고 알려져 있다(확인 필요).
-- 최근 Chrome 은 `--headless=new` 라는 새 헤드리스 모드를 두고, 예전 `--headless` 와 동작이 다르다고 한다(확인 필요).
-- `WebDriverWait` 는 기본으로 `NoSuchElementException` 을 무시하고 다시 시도하므로, 커스텀 조건 안의 `find_element` 가 실패해도 곧바로 터지지 않는다(확인 필요).
-- 암시적 대기는 `find_elements` 에도 적용되어, 하나도 없을 때 빈 리스트를 돌려주기 전에 대기 시간만큼 기다린다고 알려져 있다(확인 필요).
-- `StaleElementReferenceException` 은 찾아 둔 요소가 페이지 갱신으로 DOM 에서 사라졌을 때 난다 — 원본은 import 만 하고 쓰지 않는다(확인 필요).
-- `driver.save_screenshot` 은 보통 현재 보이는 영역(뷰포트)만 찍고, 스크롤 전체를 한 장에 담지는 않는다는 설명이 많다 — 원본 주석의 「전체 페이지」와 다를 수 있다(확인 필요).
+- Selenium 4.6 부터 `Selenium Manager` 가 함께 들어 있어, `webdriver-manager` 없이 `webdriver.Chrome()` 만으로 드라이버를 찾아 준다. 드라이버를 따로 주지 않았을 때만 나서는 장치라, 원본처럼 `Service(경로)` 를 넘기면 그 경로의 드라이버를 쓴다. 「문법」 절의 예가 `Service` 없이 도는 것이 이 덕분이다.
+- Chrome 에는 헤드리스 모드가 둘 있었다 — 브라우저와 따로 구현된 옛 모드와, 창만 띄우지 않을 뿐 보통의 Chrome 과 같은 코드로 도는 새 모드다. 새 모드는 Chrome 109 부터 `--headless=new` 로 골라 켰다. Chrome 132 부터는 옛 모드가 `chrome-headless-shell` 이라는 별도 프로그램으로 떨어져 나가, Chrome 에서 `--headless` 만 써도 새 모드가 켜진다.
+- `WebDriverWait` 는 기본으로 `NoSuchElementException` 하나만 무시하고 0.5초마다 다시 시도한다. 그래서 커스텀 조건 안의 `find_element` 가 실패해도 곧바로 터지지 않고, 상한을 넘기면 `TimeoutException` 으로 끝난다. 다른 예외(`TypeError` · `StaleElementReferenceException`)는 그대로 밖으로 나온다 — 더 무시하려면 `WebDriverWait(driver, 10, ignored_exceptions=[...])` 로 적어 준다.
+- 암시적 대기는 `find_elements` 에도 적용되어, 하나도 없을 때 빈 리스트를 돌려주기 전에 대기 시간만큼 기다린다 — 암시적 3초를 걸고 없는 id 를 복수로 찾으면 3.0초 뒤에 `[]` 가 왔다. 「있는지 없는지만」 보는 복수형 찾기도 암시적 대기가 걸려 있으면 없을 때마다 그만큼 느려진다.
+- `StaleElementReferenceException` 은 찾아 둔 요소가 더는 DOM 에 붙어 있지 않을 때 난다 — 요소를 찾아 둔 뒤 `driver.refresh()` 를 하고 그 요소의 `.text` 를 읽으면 이 예외다. 원본은 `TimeoutException` · `NoSuchElementException` 과 함께 import 만 하고 셋 다 쓰지 않는다.
+- `driver.save_screenshot` 은 현재 보이는 영역(뷰포트)만 찍고, 스크롤 전체를 한 장에 담지 않는다 — WebDriver 표준이 이 명령을 「뷰포트를 찍는 것」으로 정한다. 높이 1898픽셀인 페이지를 1920×1080 창에서 찍은 파일은 1920×937 이었다. 원본 주석의 「전체 페이지」는 맞지 않는다.
+- 알림창이 떠 있는 채로 다른 명령(`find_element` 등)을 보내면 `UnexpectedAlertPresentException` 이 나고, 기본 설정에서는 그때 드라이버가 알림창을 스스로 닫는다(표준의 기본값 `dismiss and notify`). 알림창이 없을 때 `switch_to.alert` 를 쓰면 `NoAlertPresentException` 이다.
 - 사이트의 이용 약관 · `robots.txt` 를 지키는 것은 크롤링의 기본 예의다.

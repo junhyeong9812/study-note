@@ -66,13 +66,13 @@ class Category(models.Model):              테이블 blog_category
 - 클래스가 `models.Model` 을 상속하면 Django 는 그것을 테이블 하나로 본다.
 - 클래스 속성으로 적은 필드 하나가 칸 하나가 된다.
 - 필드 클래스의 종류(`CharField` · `IntegerField` …)가 칸에 담을 값의 종류를 정한다.
-- 기본 키 칸 `id` 는 적지 않아도 Django 가 붙인다 (원본에 근거 없음 — 추론).
+- 기본 키 칸 `id` 는 적지 않아도 Django 가 붙인다 — Django 6.0 부터는 따로 정하지 않으면 `BigAutoField`(64비트 자동 증가 정수)다.
 
 원본에 나온 필드 종류는 다음과 같다.
 
 | 필드 | 담는 것 | 원본의 설명 |
 |---|---|---|
-| `CharField` | 짧은 문자열 | `max_length` 가 필수다 |
+| `CharField` | 짧은 문자열 | `max_length` 가 필수다 — 지금은 DB 에 따라 다르다. PostgreSQL(4.2 부터)과 SQLite(5.2 부터)에서는 빼도 된다 |
 | `SlugField` | URL 에 쓰는 짧은 문자열 | a-z, 0-9, `-`, `_` |
 | `TextField` | 긴 텍스트 | 길이 제한이 없다 |
 | `BooleanField` | `True` / `False` | |
@@ -158,7 +158,7 @@ status = CharField(max_length=2,
 - `ManyToManyField` 는 다대다다 — 글 하나에 태그 여럿, 태그 하나에 글 여럿. 이 연결은 Django 가 자동으로 만든 중간 테이블에 저장된다.
 - 관계 필드를 적은 쪽에서는 속성으로 상대를 바로 읽는다(`post.author`).
 - 반대쪽에서 거꾸로 찾는 것을 역참조라 한다. `related_name` 이 그 이름이다.
-- `related_name` 을 적지 않으면 역참조 이름은 `post_set` 꼴(소문자 모델 이름 + `_set`)이 된다 (원본에 근거 없음 — 추론). 적어 두면 `author.posts.all()` 처럼 읽기 쉽다 — 원본 팁의 「역참조가 직관적이다」가 이 뜻이다.
+- `related_name` 을 적지 않으면 역참조 이름은 `post_set` 꼴(소문자 모델 이름 + `_set`)이 된다. 적어 두면 `author.posts.all()` 처럼 읽기 쉽다 — 원본 팁의 「역참조가 직관적이다」가 이 뜻이다.
 - `'auth.User'` 처럼 상대 모델을 「앱 이름.모델 이름」 문자열로 적을 수도 있다. 다른 앱의 모델을 import 하지 않고 가리킬 때 쓴다.
 
 > **역참조** — 관계 필드가 없는 쪽에서 자기를 가리키는 줄들을 찾는 것.\
@@ -210,9 +210,9 @@ class Meta:                          (Post)
 
 - `ordering` 은 조회할 때 따로 정렬을 주지 않으면 쓰이는 기본 정렬이다. 앞 칸부터 비교하고, 같으면 다음 칸으로 넘어간다.
 - 칸 이름 앞의 `-` 는 내림차순이다.
-- `db_table` 은 테이블 이름을 정한다.
+- `db_table` 은 테이블 이름을 정한다. 적지 않으면 「앱 이름_모델 이름」이 된다 — `blog` 앱의 `Category` 는 적지 않아도 `blog_category` 라, 원본의 이 줄은 기본값을 다시 적은 것이다.
 - `verbose_name` · `verbose_name_plural` 은 사람에게 보일 단수 · 복수 이름이다.
-- `indexes` 는 DB 인덱스를 명시해 만든다 — 원본은 「조회 성능 향상」이라 적는다.
+- `indexes` 는 DB 인덱스를 명시해 만든다 — 원본은 「조회 성능 향상」이라 적는다. 다만 `SlugField` 는 그것만으로 인덱스가 붙는 칸이라, 원본의 `Index(fields=['slug'])` 는 같은 칸에 인덱스를 하나 더 만든다(`sqlmigrate` 로 보면 `slug` 인덱스가 둘이다).
 - `constraints` 는 DB 단계 제약이다. `UniqueConstraint` 는 적힌 칸들의 값 조합이 겹치지 못하게 한다.
 
 > **인덱스** — 특정 칸으로 빨리 찾도록 DB 가 따로 만들어 두는 찾아보기.\
@@ -285,7 +285,7 @@ class Note(models.Model):
 - 모델은 `models.Model` 을 상속한 클래스다.
 - 필드는 `이름 = models.필드종류(옵션...)` 꼴의 클래스 속성이다.
 - `CharField` · `SlugField` 에는 `max_length` 를 준다.
-- `DecimalField` 에는 `max_digits` 와 `decimal_places` 를 준다.
+- `DecimalField` 에는 `max_digits` 와 `decimal_places` 를 준다(Django 6.1 부터 Oracle · PostgreSQL · SQLite 에서는 둘 다 빼도 되지만, 하나만 줄 수는 없다).
 - `ForeignKey` · `OneToOneField` 의 첫 인자는 상대 모델(클래스 또는 `'앱.모델'` 문자열), `on_delete` 는 필수다.
 - `ManyToManyField` 에는 `on_delete` 가 없다.
 - 선택지는 모델 안에 `TextChoices` 를 상속한 클래스로 적고, 필드에 `choices=…choices` 로 넘긴다.
@@ -313,19 +313,20 @@ class Note(models.Model):
 `on_delete` 는 필수 인자이고 `CASCADE` 가 가장 흔하다.
 `SET_NULL` 은 칸에 NULL 을 적는 동작이라 `null=True` 없이는 쓸 수 없다.
 `SET_DEFAULT` 도 같은 까닭으로 `default` 가 있어야 한다.
+셋 다 실행 전에 걸린다 — `on_delete` 를 빼면 클래스를 읽는 순간 `TypeError` 이고, 나머지 둘은 시스템 검사(`manage.py check`)가 `fields.E320` · `fields.E321` 로 알린다.
 `CASCADE` 는 연쇄로 번진다 — 사용자 하나를 지우면 프로필과 그 글까지 사라진다.
 
 ### 3. `null` 과 `blank` 를 같은 것으로 본다
 
 `null=True` 는 DB 단계, `blank=True` 는 폼 단계 규칙이다.
-`excerpt = CharField(..., blank=True)` 는 폼에서 비워도 되지만 DB 칸은 NULL 을 받지 않는다 — 빈 값은 빈 문자열로 들어간다 (원본에 근거 없음 — 추론).
+`excerpt = CharField(..., blank=True)` 는 폼에서 비워도 되지만 DB 칸은 NULL 을 받지 않는다 — 빈 값은 빈 문자열로 들어간다. `excerpt=None` 을 넣어 저장하면 `IntegrityError: NOT NULL constraint failed` 다. Django 문서도 글자 칸의 「값 없음」은 NULL 이 아니라 빈 문자열로 두라고 적는다.
 `category` 처럼 「폼에서도 비우고 DB 에도 NULL 을 넣는」 칸은 둘 다 준다.
 
 ### 4. `related_name` 을 안 적고 역참조 이름을 헤맨다
 
 `related_name` 을 명시하면 역참조가 직관적이다.
 `Post` 는 `author` · `category` · `tags` 셋 다 `related_name='posts'` 를 쓰지만 상대 모델이 서로 달라(`Author` · `Category` · `Tag`) 겹치지 않는다.
-한 모델이 같은 상대를 두 번 가리키면 역참조 이름이 겹치므로 그때는 서로 다른 `related_name` 이 꼭 필요하다 (원본에 근거 없음 — 추론).
+한 모델이 같은 상대를 두 번 가리키면 역참조 이름이 겹치므로 그때는 서로 다른 `related_name` 이 꼭 필요하다 — 적지 않으면 시스템 검사가 `fields.E304`(`Reverse accessor ... clashes`)로 멈춘다.
 
 ### 5. `TextChoices` 의 저장값과 이름을 헷갈린다
 
@@ -336,10 +337,10 @@ DB 에 들어가는 것은 앞 값(`'DF'`)이고, `'초안'` 은 보일 이름(`
 ### 6. `unique_for_date` 와 `unique_slug_per_date` 의 이름을 그대로 믿는다
 
 **원본의 주장** — 「`unique_for_date`: `published_at` 날짜 기준 slug 유일성 보장」, 그리고 이름이 `unique_slug_per_date` 인 `UniqueConstraint(fields=['slug', 'published_at'])`.
-**왜 의심스러운가**
-- `unique_for_date` 는 모델 검증(폼 · `full_clean()`) 단계에서 검사하는 규칙이라 그냥 `save()` 하면 검사되지 않는 것으로 안다 (확인 필요).
-- `UniqueConstraint` 는 `published_at` 칸의 값, 곧 **날짜와 시각 전체**를 비교한다. 같은 날 다른 시각이면 (slug, published_at) 조합이 달라 DB 는 막지 않는다. 이름은 「날짜마다 하나」지만 실제로는 「시각마다 하나」다 (원본에 근거 없음 — 추론).
-- `published_at` 은 `null=True` 라 초안끼리는 둘 다 NULL 이다. 여러 DB 가 NULL 끼리는 같다고 보지 않아 같은 슬러그의 초안 여럿이 통과할 수 있다 (확인 필요).
+**왜 틀렸나**
+- `unique_for_date` 는 모델 검증(폼 · `full_clean()`) 단계에서 검사하는 규칙이라 그냥 `save()` 하면 검사되지 않는다 — 문서의 말로 「모델 검증 때 지켜지고 DB 단계에서는 지켜지지 않는다」. 같은 날 같은 슬러그의 둘째 글은 `full_clean()` 에서 `Slug must be unique for Published at date.` 로 걸리지만 `save()` 만 부르면 그대로 저장된다.
+- `UniqueConstraint` 는 `published_at` 칸의 값, 곧 **날짜와 시각 전체**를 비교한다. 같은 날 다른 시각이면 (slug, published_at) 조합이 달라 DB 는 막지 않는다. 이름은 「날짜마다 하나」지만 실제로는 「시각마다 하나」다 — 같은 날 9시와 15시의 두 글은 저장되고, 시각까지 같은 셋째 글만 `UNIQUE constraint failed: blog_post.slug, blog_post.published_at` 으로 막힌다.
+- `published_at` 은 `null=True` 라 초안끼리는 둘 다 NULL 이다. SQLite 와 PostgreSQL 은 유일 제약에서 NULL 끼리를 같다고 보지 않아 같은 슬러그의 초안 여럿이 통과한다(SQLite 에서 돌려 확인). `unique_for_date` 의 검증도 날짜가 비어 있으면 건너뛴다. NULL 끼리도 겹침으로 보게 하는 `UniqueConstraint(nulls_distinct=False)` 는 PostgreSQL 에서만 듣는다.
 
 ### 7. 클래스만 고치고 DB 에 반영하지 않는다
 
@@ -349,8 +350,9 @@ DB 에 들어가는 것은 앞 값(`'DF'`)이고, `'초안'` 은 보일 이름(`
 ### 8. `DecimalField` 의 자릿수를 잘못 읽는다
 
 `max_digits=3, decimal_places=2` 는 총 세 자리 중 두 자리가 소수점 아래라는 뜻이다 — 정수부는 한 자리뿐이라 담을 수 있는 가장 큰 값은 9.99 다.
+이 자릿수도 모델 검증 단계의 규칙이다 — `rating=Decimal('10.00')` 은 `full_clean()` 에서 `Ensure that there are no more than 3 digits in total.` 로 걸리지만, SQLite 에서는 `save()` 만 부르면 그대로 들어가고 그 줄을 다시 읽을 때 `decimal.InvalidOperation` 으로 터진다.
 **원본의 주장** — `default=0.00`.
-**왜 의심스러운가** — `0.00` 은 파이썬 `float` 다. `DecimalField` 에는 `Decimal('0.00')` 을 주는 편이 정확한 소수라는 필드의 뜻과 맞는다 (확인 필요).
+**왜 어긋나나** — `0.00` 은 파이썬 `float` 다. 돌아가기는 하지만 방금 만든 객체의 `rating` 은 `float` `0.0` 이고, DB 에서 다시 읽어야 `Decimal('0.00')` 이 된다 — 같은 칸의 타입이 읽은 길에 따라 달라진다. `Decimal('0.00')` 을 주면 처음부터 `Decimal` 이다.
 
 ### 9. `ImageField` 의 준비물을 잊는다
 
@@ -360,12 +362,14 @@ DB 에 들어가는 것은 앞 값(`'DF'`)이고, `'초안'` 은 보일 이름(`
 ### 10. `__str__` 이 빈 글자를 낼 수 있다
 
 `Author.__str__` 은 `self.user.get_full_name()` 을 돌려준다.
-사용자의 이름 칸이 비어 있으면 빈 문자열이 되어 관리자 화면에서 무엇인지 알아보기 어렵다 (원본에 근거 없음 — 추론).
+사용자의 이름 칸이 비어 있으면 빈 문자열이 되어 관리자 화면에서 무엇인지 알아보기 어렵다 — `username` 만 준 사용자의 프로필은 `str(author)` 가 `''` 다.
 
 ### 11. `RESTRICT` 와 `PROTECT`
 
 원본은 `RESTRICT` 를 「Django 3.1+, `PROTECT` 와 유사하지만 `CASCADE` 와 함께 가능」이라 적는다.
-「함께 가능」이 정확히 어떤 경우인지는 원본에 설명이 없다 (확인 필요).
+「함께 가능」이 정확히 어떤 경우인지는 원본에 설명이 없다.
+Django 문서의 설명은 이렇다 — `RESTRICT` 로 가리키는 대상만 지우려 하면 `RestrictedError` 로 막지만, 그 대상과 자기가 함께 `CASCADE` 로 지워지는 삭제라면 허용한다.
+문서의 예대로 `Song` 이 `Artist` 를 `CASCADE` 로, `Album` 을 `RESTRICT` 로 가리킬 때: 앨범만 지우면 막히고, 아티스트를 지우면 앨범과 곡이 함께 지워진다. 같은 자리가 `PROTECT` 면 아티스트를 지우는 것도 `ProtectedError` 로 막힌다.
 
 ## 구현 세부사항 대 언어 보장
 
@@ -374,14 +378,14 @@ DB 에 들어가는 것은 앞 값(`'DF'`)이고, `'초안'` 은 보일 이름(`
 | `blank=True` 면 폼에서 빈 값을 받는다 | Django 의 폼 · 모델 검증 |
 | `null=True` 면 칸에 NULL 을 넣을 수 있다 | Django 가 만든 DB 칸 정의 → DB 가 지킨다 |
 | `unique=True` · `UniqueConstraint` 가 겹침을 막는다 | 마이그레이션이 만든 DB 제약 → DB 가 지킨다 |
-| `unique_for_date` 가 날짜별 유일성을 지킨다 | Django 모델 검증뿐 (확인 필요) — DB 는 모른다 |
+| `unique_for_date` 가 날짜별 유일성을 지킨다 | Django 모델 검증뿐 — DB 는 모른다 |
 | `auto_now_add` · `auto_now` 가 시각을 채운다 | Django 의 `save()` — DB 기능이 아니다 |
-| `on_delete=CASCADE` 가 함께 지운다 | Django 가 지울 대상을 모아 지운다 (확인 필요) |
+| `on_delete=CASCADE` 가 함께 지운다 | Django 가 지울 대상을 모아 지운다 — 문서의 말로 SQL 의 `ON DELETE CASCADE` 를 「흉내 낸다」. 만들어진 테이블의 외래 키에는 `ON DELETE` 절이 없다 |
 | `DO_NOTHING` 이면 DB 에러가 날 수 있다 | DB 의 외래 키 제약 |
-| `ordering` 의 NULL 위치(초안 글이 앞이냐 뒤냐) | DB 마다 다르다 (확인 필요) |
-| `TextChoices` · `RESTRICT` 가 쓰이는 버전 | 원본의 주장(3.0+ · 3.1+) — Django 버전이 정한다 |
+| `ordering` 의 NULL 위치(초안 글이 앞이냐 뒤냐) | DB 마다 다르다 — SQLite 는 NULL 을 가장 작은 값으로 보아 `-published_at` 에서 초안이 맨 뒤에 오고, PostgreSQL 은 가장 큰 값으로 보아 맨 앞에 온다 |
+| `TextChoices` · `RESTRICT` 가 쓰이는 버전 | 원본의 주장(3.0+ · 3.1+)이 맞다 — 두 판의 릴리스 노트에 새 기능으로 적혀 있다 |
 | `ImageField` 의 이미지 처리 | Pillow 라이브러리 |
-| `TextChoices` 멤버가 `'DF'` 와 같은 문자열로 쓰인다 | Django 가 파이썬 `enum` 위에 만든 클래스 (확인 필요) |
+| `TextChoices` 멤버가 `'DF'` 와 같은 문자열로 쓰인다 | Django 가 파이썬 `enum` 위에 만든 클래스 — 멤버는 `str` 이기도 해서 `Post.Status.DRAFT == 'DF'` 가 참이다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -443,10 +447,11 @@ DB 에 들어가는 것은 앞 값(`'DF'`)이고, `'초안'` 은 보일 이름(`
 
 ## 더 들어가면
 
-- `QuerySet.update()` 는 `save()` 를 거치지 않아 `auto_now` 칸이 갱신되지 않는다고 알려져 있다 (확인 필요).
-- 조회수를 늘릴 때는 `F('view_count') + 1` 로 DB 안에서 더하면 동시에 여러 요청이 와도 값이 덜 꼬인다 (확인 필요).
-- `'auth.User'` 를 직접 적기보다 `settings.AUTH_USER_MODEL` 을 쓰면 사용자 모델을 바꿔 끼운 프로젝트에서도 동작한다 (확인 필요).
-- 다대다 연결에 「태그 단 시각」 같은 칸을 더하려면 `ManyToManyField(through=…)` 로 중간 테이블을 직접 모델로 적는다 (확인 필요).
-- 여러 모델이 `created_at` · `updated_at` 을 똑같이 가지면 `Meta: abstract = True` 인 부모 모델에 모아 상속할 수 있다 (확인 필요).
-- 글 목록에서 `post.author` 를 매번 읽으면 질의가 여러 번 나가므로 `select_related` · `prefetch_related` 로 한꺼번에 가져온다 (확인 필요).
-- 새 Django 버전에는 `on_delete` 를 DB 의 외래 키 동작으로 맡기는 선택지가 생겼다는 이야기가 있다 (확인 필요).
+- `QuerySet.update()` 는 `save()` 를 거치지 않아 `auto_now` 칸이 갱신되지 않는다 — 문서가 그렇게 적고, `Post.objects.filter(...).update(title=...)` 뒤에도 `updated_at` 은 그대로였다.
+- 조회수를 늘릴 때는 `F('view_count') + 1` 로 DB 안에서 더하면 동시에 여러 요청이 와도 값이 꼬이지 않는다 — 파이썬으로 읽어 더해 저장하면 두 요청이 같은 옛 값에서 출발해 하나가 사라질 수 있다.
+- `'auth.User'` 를 직접 적기보다 `settings.AUTH_USER_MODEL` 을 쓰면 사용자 모델을 바꿔 끼운 프로젝트에서도 동작한다 — Django 문서가 관계 필드에는 이 설정을 쓰라고 적는다.
+- 다대다 연결에 「태그 단 시각」 같은 칸을 더하려면 `ManyToManyField(through=…)` 로 중간 테이블을 직접 모델로 적는다.
+- 여러 모델이 `created_at` · `updated_at` 을 똑같이 가지면 `Meta: abstract = True` 인 부모 모델에 모아 상속할 수 있다 — 그 부모는 테이블이 되지 않고 칸만 자식에게 넘겨준다.
+- 글 목록에서 `post.author` 를 매번 읽으면 질의가 여러 번 나가므로 `select_related` · `prefetch_related` 로 한꺼번에 가져온다.
+- Django 6.1 부터 `on_delete` 를 DB 의 외래 키 동작으로 맡기는 선택지 `DB_CASCADE` · `DB_SET_NULL` · `DB_SET_DEFAULT` 가 있다 — 삭제를 SQL 의 `ON DELETE` 절로 DB 가 처리하므로 Django 가 지울 객체를 먼저 불러오지 않고, 그래서 `DB_CASCADE` 로 지워지는 줄에는 `pre_delete` · `post_delete` 시그널이 가지 않는다.
+- 원본 파일 끝의 `print` 여덟 줄은 `models.py` 가 읽힐 때마다 돈다 — 실제 프로젝트에 그대로 두면 `manage.py` 명령을 부를 때마다 「핵심 정리」가 찍힌다.
