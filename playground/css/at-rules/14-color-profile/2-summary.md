@@ -163,6 +163,7 @@ color(display-p3 0.2 0.5 1)  ─┘
 ICC 프로파일을 직접 로드하는 대신 CSS 의 내장 색 공간(`display-p3`, `srgb`, `rec2020` 등)과 `color()` 함수를 쓰는 것이 더 실용적이다.
 내장 색 공간은 파일을 내려받을 필요도, 경로가 맞는지 신경 쓸 필요도 없다.
 원본 예제도 이 팁대로 `@color-profile` 은 주석으로 남기고 내장 `display-p3` 을 쓴다.
+게다가 MDN 은 `@color-profile` 을 지원하는 브라우저가 아직 없다고 적는다(2026-12 확인) — 지금은 문법과 구조를 익혀 두는 규칙이다.
 
 ### 4. 예시 주소를 그대로 둔다
 
@@ -181,8 +182,8 @@ ICC 프로파일을 직접 로드하는 대신 CSS 의 내장 색 공간(`displa
 | `color()` 의 첫 자리 이름으로 색 공간이 정해진다 | CSS 명세 |
 | `@color-profile` 로 정의한 이름은 `--` 로 시작한다 | CSS 명세 (원본 문법) |
 | P3 색이 화면에서 더 선명하게 보인다 | 화면 하드웨어와 브라우저 — 넓은 영역을 못 내는 화면에서는 차이가 없을 수 있다 |
-| `color(display-p3 0.2 0.5 1)` 은 sRGB 영역을 넘는 파랑이다 (원본 주석) | 원본의 주장 → P3 의 파랑 기준점은 sRGB 와 거의 같아서, 이 색이 sRGB 밖으로 얼마나 나가는지는 계산해 봐야 한다 (확인 필요) |
-| `@color-profile` 을 브라우저가 실제로 처리한다 | 브라우저 구현 — 지원 범위는 (확인 필요) |
+| `color(display-p3 0.2 0.5 1)` 은 sRGB 영역을 넘는 파랑이다 (원본 주석) | 원본의 주장 → CSS Color 4 명세의 변환 행렬로 계산하면 sRGB 값이 약 (-0.083, 0.508, 1.035)다 — 빨강이 0 아래, 파랑이 1 위라 sRGB 영역 밖이 맞다(조금 벗어난다) |
+| `@color-profile` 을 브라우저가 실제로 처리한다 | 브라우저 구현 — MDN 은 이 규칙을 지원하는 브라우저가 아직 없다고 적는다(2026-12 확인) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -217,7 +218,7 @@ ICC 프로파일을 직접 로드하는 대신 CSS 의 내장 색 공간(`displa
 
 ## 더 들어가면
 
-- `rendering-intent` 에는 `perceptual` · `relative-colorimetric` 말고도 `saturation` · `absolute-colorimetric` 이 있다 (확인 필요).
+- `rendering-intent` 에는 `perceptual` · `relative-colorimetric` 말고도 `saturation` · `absolute-colorimetric` 이 있다. 적지 않으면 `relative-colorimetric` 이다.
 - 목표 화면이 담지 못하는 색은 브라우저가 담을 수 있는 가까운 색으로 맞춘다(gamut mapping) — 방식은 브라우저마다 다를 수 있다 (확인 필요).
-- 이름 자리에 `--` 이름 말고 `device-cmyk` 를 쓰는 형태도 명세에 있다 (확인 필요).
-- 미디어 쿼리 `@media (color-gamut: p3)` 로 넓은 영역 화면에서만 P3 색을 쓰게 나눌 수 있다 (확인 필요).
+- 이름 자리에 `--` 이름 말고 `device-cmyk` 를 쓰는 형태도 명세에 있다.
+- 미디어 쿼리 `@media (color-gamut: p3)` 로 넓은 영역 화면에서만 P3 색을 쓰게 나눌 수 있다(값은 `srgb` · `p3` · `rec2020`).

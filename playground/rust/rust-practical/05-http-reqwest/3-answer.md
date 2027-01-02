@@ -133,7 +133,7 @@ GET 요청이라 바디가 `None` 이므로 `Body:` 줄은 없다.
 | 12. 응답 매칭 | `send` 안의 `match (&request.method, request.url.as_str())` 네 팔 |
 | 13. 상태 줄 · `Ok` | `send` — `println!("  <- {} {}", ..)` · `Ok(response)` |
 | 14. 에러 갈래 · 문장 | `enum ApiError` · `impl std::fmt::Display for ApiError` |
-| 15. 감싼 호출 | `fetch_users` — `map_err(ApiError::Network)?` · `ApiError::Status` · `map_err(ApiError::Parse)` |
+| 15. 감싼 호출 | `fetch_users` — `map_err(\|e\| ApiError::Network(e))?` · `ApiError::Status` · `map_err(\|e\| ApiError::Parse(e))` |
 | 16. 클라이언트 한 번 만들기 | `main` 의 `HttpClient::new().base_url(..).default_header(..).timeout(5000).build()` |
 | 17. GET · POST · DELETE 시연 | `main` 의 `--- GET 요청 ---` · `--- POST 요청 ---` · `--- DELETE 요청 ---` 구간 |
 | 18. 에러 처리 시연 | `main` 의 `match fetch_users(&client)` |

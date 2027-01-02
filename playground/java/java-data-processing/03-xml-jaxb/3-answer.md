@@ -70,7 +70,7 @@ JAXB 는 XML 을 읽을 때 생성자 인자에 무엇을 넣을지 모른다.
 ### 5. 기본값 `PUBLIC_MEMBER` 는 public getter/setter 도 매핑해 같은 값이 두 번 잡힐 수 있다
 
 기본 접근 방식 `PUBLIC_MEMBER` 는 public getter/setter 쌍도 매핑 대상으로 본다.
-필드에 `@XmlElement` 를 붙이고 같은 값의 public getter 도 두면 같은 값이 두 경로로 매핑되는 문제가 생길 수 있다.
+필드에 `@XmlElement` 를 붙이고 같은 값의 public getter/setter 쌍도 두면 같은 값이 두 경로로 매핑 대상이 된다 — 예제의 `Bookstore` 에서 `FIELD` 설정을 빼면 컨텍스트를 만들 때 「같은 이름의 속성이 둘」이라는 예외로 멈춘다(getter 만 있으면 쌍이 아니라 겹치지 않는다).
 `FIELD` 로 두면 필드만 보므로 겹침이 없고, `JaxbBook` 처럼 setter 가 없거나 getter 가 없어도 매핑된다.
 근거: 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 3」.
 
@@ -84,7 +84,7 @@ JAXB 는 XML 을 읽을 때 생성자 인자에 무엇을 넣을지 모른다.
 ### 7. 의존성이 없으면 패키지를 못 찾고, 구현이 없으면 실제 변환을 할 주체가 없다
 
 JAXB 는 Java 11 부터 JDK 에서 제거되었으므로 의존성 없이는 `jakarta.xml.bind` 패키지를 찾지 못한다.
-API(`jakarta.xml.bind-api`)만 넣으면 인터페이스는 있어 코드는 맞춰지지만, 실제로 변환하는 런타임 구현(`jaxb-runtime`)이 없어 실행 단계에서 막힌다.
+API(`jakarta.xml.bind-api`)만 넣으면 인터페이스는 있어 컴파일은 되지만, 실제로 변환하는 런타임 구현(`jaxb-runtime`)이 없어 실행 단계에서 막힌다.
 원본 주석이 API 를 `implementation`, 구현을 `runtimeOnly` 로 둔 것이 이 구분이다.
 근거: 2-summary 「문법 — 형태와 규칙」 · 「어디서 틀리나 1」.
 
