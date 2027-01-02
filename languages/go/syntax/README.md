@@ -69,6 +69,7 @@ GC 설계·기동 시간·단일 바이너리·"작은 언어"의 찬반은 **�
 | 50 | 벤치마크·`testing.B`·프로파일 읽기 | 표준 API | 벤치마크가 최적화로 지워지지 않게 쓰고, 할당 수치(`-benchmem`)를 근거로 개선 여부를 판단할 수 있다 | 49 | — | C |
 | 51 | `os/signal`과 정상 종료 | 관용구 | 신호를 받아 `context`를 취소하고 진행 중 요청을 마무리하는 종료 경로를 코드로 세울 수 있다 | 34 | [`../../../cs/ops-patterns/19-graceful-shutdown/`](../../../cs/ops-patterns/19-graceful-shutdown/) — 종료 패턴은 거기, 여기는 Go에서의 배선으로 좁힘 | B |
 | 52 | 도구: `gofmt`·`go vet`·빌드 태그·`go:embed`·탈출 분석 읽기 | 관용구 | 포맷 논쟁이 왜 없는지 설명하고, `-gcflags=-m` 출력으로 값이 힙으로 갔는지 판단할 수 있다 | 41 | [`../../../cs/foundations/memory-management/`](../../../cs/foundations/memory-management/) — 스택·힙 일반은 거기 | C |
+| 53 | [`database/sql`: 연결 풀·트랜잭션·`context`](53-database-sql-pool-tx-and-context/) | 표준 API | `sql.DB` 가 연결을 언제 열고 언제 돌려받는지 설명하고, 닫지 않은 `Rows`·끝내지 않은 `Tx`·`tx` 안의 `db` 호출처럼 연결을 풀로 돌려주지 않는 코드를 고칠 수 있다 | 34 | [`../../../cs/database/21-connection-pooling/`](../../../cs/database/21-connection-pooling/) · [`24-transaction-boundaries-in-app-code`](../../../cs/database/24-transaction-boundaries-in-app-code/) — 풀의 크기·트랜잭션 경계의 설계는 거기, 여기는 `database/sql` 의 API 와 자원 반납으로 좁힘 | B |
 
 ★ 표시는 **조용히 틀리는 자리** — 컴파일도 되고 테스트도 통과하는데 값이 어긋나는 주제다. 다른 것을 줄이더라도 이 여섯(7·8·19·21·31·47)은 먼저 쓴다.
 
