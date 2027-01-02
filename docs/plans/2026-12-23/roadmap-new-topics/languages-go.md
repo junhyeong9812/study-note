@@ -136,3 +136,71 @@
 ### 출처 대조
 
 정리 글의 사실 문장과 표의 줄 약 200개를 `go doc`(1.27.1) · 같은 판의 소스 · 툴체인의 `api/go1.N.txt` · `go tool vet help slog` · 새로 받은 릴리스 노트 일곱 · 릴리스 기록 · 블로그 · 핸들러 안내서로 대조했고, 영문 인용은 글자가 같았다. 1.27.1 과 1.27.5 의 `log/slog` 소스 열 파일도 새로 받아 견주니 같았다. 프로그램 아홉과 질문 꼴의 셋 · 시험 패키지를 다시 돌려 출력 블록이 같았고(그 가운데 여덟과 `t54q` 는 스물다섯 번씩), 반례를 찾는 프로그램 셋을 더 썼다. 사실을 바로잡은 것은 셋이다 — ① `TextHandler` 가 구조체를 `fmt.Sprint` 의 글자로 적는다는 것(문서의 말은 그렇지만 이 판의 소스는 `%+v` 이고, 글의 출력도 칸 이름이 붙은 `%+v` 의 꼴이다. 정리 글 두 곳 · 정답 1 · 8) ② `LogValue` 가 줄을 적을 때만 불린다는 것(`With` 에 넘기면 내장 핸들러 셋 모두 그 자리에서 부른다. 정리 글 · 정답 4 · 단계 학습 Q4) ③ `ReplaceAttr` 가 줄마다 속성 수만큼 불린다는 것(`With` 로 붙인 속성은 `With` 때 한 번만 거친다). 그 밖에 질문 4 의 이끄는 문장이 (가)가 찍히지 않음을 미리 말하던 것, 단계 학습 Q5 의 힌트가 다른 질문을 가리키던 것, Q6 의 힌트가 답을 말하던 것을 고쳤고, 정답 10 에 `http.ListenAndServe` 의 에러를 버리는 것을 더했다(포트가 찬 자리에서 돌려 종료 코드 0 을 봤다). 남은 약한 곳은 질문 10 의 고친 꼴 전체를 돌리지 않은 것, 줄바꿈 · 겹친 키 · 다리의 동작이 문서의 약속이 아니라 이 판의 관찰이라는 것이다.
+
+## 55-fuzzing-and-coverage — 퍼징과 커버리지 (2026-12-31)
+
+### 범위
+
+- 퍼즈 테스트의 꼴과 규칙(`FuzzXxx` · `f.Add` · `f.Fuzz` · 인자의 타입 · 규칙을 어겼을 때 누가 알리나), `-fuzz` 없는 `go test` 가 돌리는 것(시드만 · 하위 테스트의 이름), `-fuzz` 를 켠 실행(패키지 하나의 퍼즈 테스트 하나 · `-fuzztime` 과 `-timeout` · 로그 줄), 실패 입력과 두 말뭉치(`testdata/fuzz` 의 파일 꼴 · 빌드 캐시의 `fuzz` 폴더 · `go clean -fuzzcache`), 워커가 프로세스라는 것에서 나오는 것(준비 코드의 횟수 · 다시 나오지 않는 실패 · `t.Skip`), `go test -cover` 가 세는 것(문장 · 프로파일의 줄 · 모드 셋 · 조건식 안의 갈림 · 1.27.1 의 문장 수 결함), 패키지의 경계(`./...` 의 줄 · `-coverpkg` · `go build -cover` 와 `GOCOVERDIR` · 퍼징이 닿은 곳을 보는 법).
+- 파일: `1-question.md`(10문항 — 소스는 질문마다 그 몸 안에) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 7개 + 통합 · 새 질문 없음) · `metadata.md`.
+
+### 꼴에서 정한 것
+
+- 절의 골격 · 제목의 꼴 · 질문 수 · 별표의 쓰임은 같은 브랜치의 53 · 54번을 따랐다. 「세 층」 표는 셋으로 두고 둘째 줄의 이름을 「표준 라이브러리와 `go` 명령의 계약」으로 넓혔다(이 주제의 규칙 절반이 `go help testflag` 에 있다).
+- 낱말은 `cs/testing/22` 를 따랐다 — 퍼징 · 말뭉치 · 시드 · 타깃 · 오라클. 「테스트」는 그 글과 영역 목록의 표기를 따랐다(54번은 「시험」이라고 썼다).
+- 영역 목록(`languages/go/syntax/README.md`)에 55번 줄을 더했다. 분류는 「관용구」(52번 도구와 같은 자리), 선행 칸은 작업 목록대로 34 · 49 다 — 이 편이 실제로 기대는 것은 49(하위 테스트 · `-run`)이고 34 는 이 묶음(53 ~ 55)을 읽는 자리를 나타낸다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `languages/` · `cs/` · `playground/` 에서 `퍼징` · `fuzz` · `coverprofile` · `GOCOVERDIR` 을 찾았다. Go 의 퍼징 · 커버리지 명령을 주제로 다룬 글은 `languages/` 에 없었다(49번 맨 끝의 「퍼징은 이 묶음 밖」 한 줄뿐).
+- `cs/testing/22-fuzzing-and-sanitizers`(이 작업의 다른 브랜치에서 쓰여 `origin/main` 에 있다)가 커버리지 유도 · 말뭉치 · 오라클 · 타깃이 갖출 것을 다루고, Go 퍼징으로 「같은 엔진, 오라클만 바꾸기」 실험(패닉만 보는 타깃과 왕복 성질을 건 타깃 · 실패 입력이 회귀 테스트로 도는 것)과 멈춘 타깃이 60초에야 실패로 나오는 것을 이미 돌렸다. 그래서 이 편은 **범위를 좁혔다** — 오라클과 타깃을 짜는 법은 쓰지 않고 가리켰고, 멈춘 타깃의 시한도 그 글의 결과를 가리키는 한 문장만 두었다. 이 편이 새로 돌린 것은 Go 도구의 규칙 쪽이다(시드의 타입 · 시드 없는 테스트 · `-fuzz` 가 맞아야 하는 수 · 말뭉치 파일의 꼴과 두 자리 · 워커 프로세스).
+- `cs/testing/16-coverage-and-its-limits` 가 라인 · 분기 · 조건 커버리지의 뜻과 한계를 JaCoCo 로 다룬다. 수치의 뜻과 목표 수치의 논의는 쓰지 않고 가리켰다. 이 편은 Go 가 문장을 센다는 것과 그 결과(`||` · `&&` 안의 갈림이 보이지 않음)만 돌렸다. 조건을 바꿔도 통과하는 것은 한 번 보이고 `cs/testing/15`(변이 테스트)를 가리켰다.
+- `cs/testing/14`(속성 기반 테스트)는 타깃에 넣을 성질의 정본으로 가리켰다. `cs/testing/23`(CI 에서 무엇을 언제 돌리나)은 경계에서 가리켰다.
+- `languages/go/syntax/49`(하위 테스트 · `-run`) · `50`(`-benchtime` 의 `Nx`) · `52`(`go vet`) · `10`(UTF-8)이 정의한 낱말은 다시 정의하지 않고 가리켰다.
+
+### 연 출처
+
+기준일 2026-12-31 에 받은 것이다.
+
+- `go doc -all testing`(1.27.1) — 「Fuzzing」 절 · 「Skipping」 절의 `t.Skip` 예 · `F` · `F.Add` · `F.Fuzz` 의 문서(허용 타입 · 타깃 안에서 쓸 수 있는 메서드 · 인자를 고치지 말 것).
+- `go help testflag` · `go help test` · `go help cache` · `go help clean` · `go help build` — `-fuzz` · `-fuzztime` · `-fuzzminimizetime` · `-parallel` · `-cover` · `-covermode` · `-coverpkg` · `-coverprofile` · `-timeout` · `-list` 의 설명, 퍼즈 캐시와 `-fuzzcache`.
+- `go tool cover -help` · `go tool covdata`(하위 명령의 목록).
+- 공식 문서 "Go Fuzzing" — 규칙 · 두 실행 방식 · 로그 줄의 뜻 · 실패 입력 · 말뭉치 파일의 꼴 · 용어. <https://go.dev/doc/security/fuzz/> · 튜토리얼 <https://go.dev/doc/tutorial/fuzz>(받아서 명령의 꼴만 견줬다)
+- 공식 문서 "Coverage profiling support for integration tests" — `go build -cover` · `GOCOVERDIR` · `covdata` · 패닉이면 데이터를 잃는다는 FAQ. <https://go.dev/doc/build-cover>
+- Go 블로그 "The cover story"(2013-12-02) — 소스를 고쳐 계측한다는 것 · 모드 셋 · `f() && g()` 를 따로 계측하지 않는다는 것. <https://go.dev/blog/cover> · "Code coverage for Go integration tests"(2023-03-08) <https://go.dev/blog/integration-test-coverage>
+- 릴리스 노트 1.2(커버리지) · 1.18(퍼징 · 캐시에 크기 제한이 없다는 것) · 1.20(`go build -cover` · `runtime/coverage`) · 1.22(테스트 없는 패키지의 0.0%) · 1.24(`tests` 분석기와 `go test` 의 `vet`) · 1.27(`cover` 절에는 응답 파일 한 줄뿐). 1.19 · 1.21 · 1.23 · 1.25 · 1.26 은 받아서 퍼징 · 커버리지의 변경이 적혀 있지 않음을 확인했다.
+- 릴리스 기록 — 최신 판 `go1.27.5`(`go.dev/VERSION`)와 1.27.2 의 「the cover tool」 버그 수정. <https://go.dev/doc/devel/release> · "Go Toolchains" <https://go.dev/doc/toolchain>(`go` · `toolchain` 줄과 `GOTOOLCHAIN`)
+- 같은 판의 소스 — `src/testing/fuzz.go`(`seed#N` 이름 · 타깃 안에서 `*F` 메서드를 부를 때의 패닉 문구) · `src/internal/fuzz/encoding.go`(`go test fuzz v1`) · `src/cmd/go/internal/test/test.go`(`-fuzz` 와 함께 못 쓰는 플래그 · 퍼징에 시한을 걸지 않는다는 주석 · 계측에서 빼는 패키지) · `src/cmd/cover/cover.go`(`codeRanges` · `mergeRangesWithinStatements`).
+- `golang/go` 저장소(`gh api`) — `go1.27.0` · `go1.27.2` · `go1.27.5` 태그의 `src/cmd/cover/cover.go` 의 블롭 해시(1.27.0 = 1.27.1, 1.27.2 = 1.27.5), `go1.27.5` 태그의 `src/internal/fuzz` · `src/testing` · `src/cmd/covdata` · `src/internal/coverage/cfile` 의 해시를 이 툴체인과 견줌(`cmd/cover/cover.go` · `testing/testing.go` 와 그 테스트 파일만 다름), 커밋 `cba008453e`(2026-02-13, 주석 줄을 덩이에서 빼기)와 `ce0ff94df1`(2026-10-01, 나눈 덩이의 문장 수)의 메시지, `go1.26.0` 의 `cover.go`(`codeRanges` 없음).
+- 툴체인의 Go 명세(`doc/go_spec.html`) 「Logical operators」.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: `go1.27.1 linux/amd64`, 논리 코어 24. 빌드 캐시는 실험용 폴더로 따로 두었다. 새 의존성은 없다. (6)절의 둘째 판과 재확인에는 `GOTOOLCHAIN=go1.27.5` 로 받은 툴체인을 썼고 끝난 뒤 지웠다.
+- 돌린 것: `t55clip`(시드만 도는 실행 · 퍼징으로 찾은 두 결함과 그 사이의 `go test` · 다시 켠 퍼징 · 고친 뒤의 하위 테스트 넷 · 캐시의 파일과 `go clean -fuzzcache` · `-fuzztime` 의 횟수 꼴 · `-parallel=1` · `-timeout` 과 함께 · `-run='FuzzClip/seed#1'`) · `t55rules`(틀린 시드 타입 · 받지 못하는 타입 · 시드 없는 테스트 · `-fuzz` 가 둘에 맞을 때 · 패키지 여럿 · `-coverprofile` 과 `-cpuprofile` · `-cover` 와 함께) · `t55setup`(준비 코드의 횟수와 PID · 손으로 쓴 말뭉치 파일 넷 · `t.Skip`) · `t55state`(패키지 변수에 기댄 타깃) · `t55cover`(두 경우의 테스트와 프로파일 · 모드 셋 · 100% 와 잘못 고친 조건 · `./...` · `-coverpkg` · `go build -cover` 의 실행 넷과 `covdata percent` · `textfmt` · 시드만의 커버리지와 캐시의 입력을 옮긴 뒤) · `t55gap`(빈 줄과 주석으로 갈린 덩이 — 두 판) · `t55q10`(질문 10번의 스크립트).
+- 되풀이: 결함 둘을 캐시를 비우고 다섯 번씩 퍼징했다(열 번 모두 실패를 찾음 · 남긴 입력은 매번 다름). `-fuzz` 에 `-cover` 를 붙인 실행은 다섯 번 모두 87.5% 였다. 커버리지와 오류 문구는 1.27.5 로 다시 돌려 같았다.
+- 출력에서 바꾼 것: 스택 추적과 임시 경로 · 빈 줄을 뺐고, `covcounters` 파일 이름의 해시와 PID 는 글에 싣지 않았다. 절마다 필요한 줄만 골랐다.
+- 돌리지 않은 것: 20초를 넘는 퍼징 · 끝나지 않는 실행(질문 3번의 (라) · 10번의 ③) · `-fuzzminimizetime` 의 값 바꾸기 · `file2fuzz` · `runtime/coverage` · `covdata merge` · `go test -list` · 타깃 안에서 `*F` 메서드 부르기 · `-race` 와 함께 하는 퍼징 · `amd64` 밖의 플랫폼 · 1.27.0 · 정리 글 「문법 — 형태」의 조각.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/go/syntax/49-testing-table-driven-t-run-cleanup-and-parallel/2-summary.md` 맨 끝의 「퍼징(`FuzzXxx`·`f.Add`)은 같은 `testing` 패키지지만 이 묶음 밖이다」 줄 — "→ `../55-fuzzing-and-coverage/`".
+- `languages/go/syntax/50-benchmarks-testing-b-and-reading-profiles/2-summary.md` 「관련 자료」 — "`-fuzztime` 의 `Nx` 와 커버리지 프로파일은 55번".
+- `languages/go/syntax/52-tools-gofmt-vet-build-tags-embed-and-escape-analysis/2-summary.md` 의 `go vet` 절이나 「관련 자료」 — "`go test` 가 돌리는 `vet` 이 퍼즈 테스트의 시드 타입을 잡는 예는 55번 (1)절".
+- `languages/go/syntax/54-log-slog-structured-logging/2-summary.md` 맨 끝의 선행 줄 위 — "다음 편 55번(퍼징과 커버리지)".
+- `cs/testing/22-fuzzing-and-sanitizers/2-summary.md` 의 「실험: 같은 엔진, 오라클만 바꾸기 — Go 퍼징」 아래나 「관련 주제·근거」 — "Go 에서 퍼징을 켜는 규칙(시드만 도는 평소의 `go test` · 패키지 하나의 타깃 하나 · 두 말뭉치의 자리)은 `languages/go/syntax/55-fuzzing-and-coverage`".
+- `cs/testing/16-coverage-and-its-limits/2-summary.md` 의 「도구·필터 차이로 수치가 흔들림」 장애 시나리오나 「관련 주제·근거」 — "Go 의 `-cover` 는 문장을 세고, 같은 소스가 툴체인의 판(1.27.1 과 1.27.5)에 따라 다른 수치를 낸 예가 `languages/go/syntax/55-fuzzing-and-coverage` (6)절".
+- `languages/go/syntax/README.md` 「뺀 것과 이유」 표에는 퍼징이 없다 — 고칠 것 없음.
+
+### 확인하지 못한 것
+
+- **이 브랜치에는 `cs/testing/22` 와 `cs/testing/23` 폴더가 없다**(브랜치가 그 글들이 병합되기 전의 `main` 에서 갈라졌다). 이 편과 영역 목록의 줄이 그 두 폴더로 가는 링크는 `origin/main` 에는 있는 자리이고, 이 브랜치 안에서는 닿지 않는다. `main` 과 합쳐지면 닿는다. 그 밖의 상대 링크는 모두 실재한다.
+- `-fuzz` 에 `-cover` 를 붙였을 때 찍히는 `coverage: 87.5%` 가 어느 프로세스의 무엇을 센 것인지는 문서에서 찾지 못했다. 글에는 본 수와 「찾지 못했다」를 함께 적었다.
+- 워커가 프로세스라는 것은 `-parallel` 의 설명(「subprocesses」)과 PID 다섯 개의 관찰이다. 지휘하는 프로세스가 준비 코드를 돈다는 것은 줄 수(워커 넷 + 하나)로 미루어 적었다.
+- 타깃 한 번의 시한(문서의 1초와 이 판의 60초)은 이 편에서 돌리지 않았고 `cs/testing/22` 의 결과를 가리켰다.
+- `-timeout` 이 퍼징을 끊지 않는다는 것은 `-fuzztime=4s -timeout=1s` 와 `-fuzztime=3s -timeout=1s` 두 실행과 소스의 주석이다. 문서의 문장으로는 찾지 못했다.
+- 1.27.1 의 문장 수 결함은 1.27.1 과 1.27.5 두 판으로만 돌렸다. 1.27.0 은 `cover.go` 의 해시가 1.27.1 과 같다는 것까지만 확인했고 돌리지 않았다. 1.27.2 ~ 1.27.4 도 해시(1.27.2 = 1.27.5)로만 확인했다.
+- 캐시의 `fuzz` 폴더를 CI 에서 보존하는 방법은 어느 CI 로도 돌려 보지 않았다.
+- `languages/` 는 검사기 `check_notes.py --all` 이 보지 않는다(PASS 수는 901 그대로). 번호 일치(질문 10 = 정답 10) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0 — 절 이름이 정리 글의 제목과 같은지도 이 함수가 본다) · 언어 이름 없는 울타리 0 · 상대 링크(위의 둘 말고 실재) · 정답 글로 가는 링크 0 · 영문 인용의 글자(받은 원문에서 찾음)는 따로 대조했다. `check_question_form.py --all` 은 이 폴더를 본다(PASS).
