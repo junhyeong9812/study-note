@@ -125,7 +125,7 @@
 - (가) `INSERT` 는 기한 안에 끝났다. 그 뒤 1.5초를 기다려 기한을 넘겼지만 **실행할 SQL 이 더 없다**. 검사할 자리가 없어 그대로 커밋됐다.
 - (나) 1.5초를 먼저 쓰고 `INSERT` 를 하려 했다. 문장을 만들 때 남은 시간이 없어 `TransactionTimedOutException` 이 났고 롤백됐다. (가)와 다른 것은 기다린 시간이 아니라 **기한 뒤에 SQL 이 있는가**다.
 - (다) `settleC` 에는 `timeout` 이 없다. `report.summarize()` 는 `REQUIRED` 로 그 트랜잭션에 **참여**한다. 참여하는 쪽의 `timeout` 은 조용히 무시된다. 기한이 없으니 1.5초 뒤의 `INSERT` 도 통과하고 둘 다 커밋됐다.
-- (라) 같은 `summarize()` 를 트랜잭션 없이 불렀다. 이번에는 **새 트랜잭션을 여는 쪽**이라 `timeout = 1` 이 걸리고, (나)와 같은 꼴로 실패한다. `timeout` · `readOnly` · `isolation` 은 트랜잭션을 새로 열 때만 뜻이 있다.
+- (라) 같은 `summarize()` 를 트랜잭션 없이 불렀다. 이번에는 **새 트랜잭션을 여는 쪽**이라 `timeout = 1` 이 걸리고, (나)와 같은 꼴로 실패한다. 이미 있는 트랜잭션에 참여하면 `timeout` · `readOnly` · `isolation` 은 모두 무시된다.
 - 외부 호출을 기다리는 시간은 이 속성으로 막히지 않는다. 호출을 트랜잭션 밖으로 빼고 그쪽에 제한 시간을 건다.
 
 ### 6. (가) `IllegalStateException` · `[d1, d2]` (나) `IllegalStateException` · `[]` (다) 정상 반환 · `[]` — 템플릿에는 프록시가 없다
@@ -216,7 +216,7 @@ C2
 
 - ① **문서의 보장** — 참조 문서 「Using @Transactional」과 `@Transactional` 의 Javadoc 이 기본 규칙(`RuntimeException` 과 `Error` 만 롤백)을 적는다.
 - ② **구현(이 판)** — 문서는 매니저 빈이 있어야 한다고 적을 뿐 없을 때 언제 실패하는지는 적지 않는다. 이 판의 `TransactionAspectSupport` 가 매니저를 호출 때 찾기 때문에 그렇게 된다.
-- ③ **구현(이 판)** — 기한을 어디서 검사하는가는 문서의 문장이 아니라 `JdbcTemplate` 과 `DataSourceUtils` 의 소스에서 온다. 다른 데이터 접근 기술이나 다른 매니저에서는 다시 본다.
+- ③ **구현(이 판)** — `TransactionTimedOutException` 의 Javadoc 은 연산을 하려 할 때 기한을 본다고만 적는다. 연산이 더 없으면 커밋된다는 말은 없다. 그것은 `JdbcTemplate` 과 `DataSourceUtils` 만 기한을 보고 커밋하는 길은 보지 않는 소스에서 온다. 다른 데이터 접근 기술이나 다른 매니저에서는 다시 본다.
 - ④ **문서와 관찰이 다르다** — `@TransactionalEventListener` 와 `TransactionSynchronization` 의 Javadoc 은 그렇게 적는다. 그런데 이 판의 `DataSourceTransactionManager` 와 H2 에서는 그 행이 **남았다**. 매니저가 정리하며 연결의 자동 커밋을 되돌릴 때 JDBC 가 진행 중인 것을 커밋하기 때문이다.
 - ⑤ **문서의 보장** — `@Transactional.readOnly` 의 Javadoc 이 힌트일 뿐이라고 적는다. H2 에서 쓰기가 성공한 것은 그 문장 안의 일이다.
 - 달랐던 것은 ④ 다. 이런 자리에서는 **어느 쪽에도 기대지 않는 코드**를 적는다 — 커밋 뒤에 DB 에 쓸 일이면 리스너에 `@Transactional(propagation = Propagation.REQUIRES_NEW)` 를 달아 제 트랜잭션에서 쓴다. 그러면 문서의 말대로인 구성에서도, 이 PC 같은 구성에서도 결과가 같다.

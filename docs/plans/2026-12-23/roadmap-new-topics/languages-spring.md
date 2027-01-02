@@ -310,9 +310,22 @@
 ### 확인하지 못한 것
 
 - **문서와 이 PC의 관찰이 어긋난 곳**: `@TransactionalEventListener` 와 `TransactionSynchronization` 의 Javadoc 은 커밋 뒤의 콜백에서 한 데이터 접근이 커밋되지 않는다고 적는다. 7.1.1 의 `DataSourceTransactionManager` 와 H2 2.6.260 에서는 `AFTER_COMMIT` 리스너가 `JdbcTemplate` 으로 쓴 행이 남았다. 매니저가 정리하며 부르는 `setAutoCommit(true)` 가 진행 중인 트랜잭션을 커밋한다(JDBC 의 문장)는 것으로 풀이했다. 글에는 둘을 나란히 적고 기대지 말라고 적었다. 다른 매니저(JPA) · 다른 드라이버 · 커넥션 풀에서 어떤지는 보지 않았다.
-- `timeout` 이 다음 SQL 을 만들 때만 검사되고 기한 뒤에 SQL 이 없으면 커밋된다는 것은 소스(`DataSourceUtils.applyTimeout`)와 실행으로 본 것이다. 문서의 문장은 찾지 못해 구현 층에 넣었다. 커밋하는 길에 기한 검사가 없다는 것은 실행 결과로만 보았다.
+- `timeout` 이 다음 SQL 을 만들 때만 검사되고 기한 뒤에 SQL 이 없으면 커밋된다는 것은 소스(`DataSourceUtils.applyTimeout`)와 실행으로 본 것이다. `TransactionTimedOutException` 의 Javadoc 은 연산을 하려 할 때 기한을 본다고만 적고, 연산이 더 없을 때 커밋된다는 문장은 찾지 못해 그 부분을 구현 층에 넣었다.
 - `private` 메서드에만 `@Transactional` 을 단 빈이 프록시가 되는 것은 까닭을 따지지 않고 관찰 층에 넣었다.
 - Javadoc 쪽들은 머리에 "Spring Framework 7.1.0 API" 라고 적혀 있었다(참조 문서는 7.1.1). 내용의 차이는 보지 못했다.
 - Spring Boot 의 자동 설정은 소스만 읽었다. Boot 에서 띄운 결과는 없다.
 - 정리 글이 462줄로, 정한 길이(300 ~ 450줄)를 조금 넘는다. 출력 여섯을 부분만 싣는 데까지 줄였다.
 - 작업 지시의 오늘(2026-12-31)과 이 PC의 시계(2027-01-02)가 다르다. 초안 날짜는 지시대로 2026-12-31 로 적었다.
+
+### 출처 대조
+
+사실 문장 약 130개를 새로 받은 원문(참조 문서 일곱 쪽 · Javadoc 열두 쪽 · 태그 `v7.1.1` 의 소스 열여덟 · Spring Boot `v4.2.1` 의 소스 둘 · Maven Central 의 메타데이터)과 견주고, 정리 글과 정답의 실험을 새로 받은 jar 로 모두 다시 돌렸다(스무 프로그램). 영문 인용과 실은 출력은 글자까지 같았다. 정리 글 여덟 곳을 고치고 그에 맞춰 정답 둘(5 · 9번), 단계 학습(4번의 힌트 · 9번의 요소 · 3 · 9번의 바꾼 질문), 갈래 목록의 05번 줄을 고쳤다.
+
+- 예외로 끝난 `Future` 를 돌려주면 늘 롤백된다는 말에 반례가 나왔다 — `IOException` 으로 끝난 것은 기본 규칙에서 커밋됐다. 그 예외에도 롤백 규칙을 댄다(소스 · 돌려 확인).
+- `readOnly` · `timeout` · `isolation` 셋 다 새로 여는 전파에서만 뜻이 있다는 말을 `timeout` 과 `isolation` 으로 줄였다(`TransactionDefinition.isReadOnly` 의 Javadoc 은 `SUPPORTS` 에서도 쓰인다고 적는다). 바깥이 없는 `NESTED` 도 새로 여는 쪽이라 `timeout` 이 걸렸다(돌려 확인).
+- `final` 메서드에 걸리지 않는 것은 하위 클래스 프록시의 일이다. JDK 프록시에서는 걸렸다(돌려 확인).
+- 클래스에 단 것은 하위 클래스가 선언한 메서드에도 기본값이 된다(Javadoc · 돌려 확인).
+- 층을 옮긴 것 둘: "가장 센 규칙"이 상속 단계가 가까운 것이라는 뜻과, 커밋 뒤 리스너의 `@Transactional` 제약은 Javadoc 에 문장이 있어 문서의 보장이다. `timeout` 은 문서가 적는 부분과 소스에만 있는 부분을 나눴다.
+- `cs/database/24` 는 커밋 뒤 훅(`afterCommit`)의 예외가 호출한 쪽에 전파된다고 적고 이 글은 리스너의 예외가 가지 않는다고 적어 어긋나 보였다. 콜백이 달라서다(`afterCommit` 대 `afterCompletion`). 그 한 문장을 더했다(돌려 확인).
+
+남은 약한 곳: Spring Boot 의 자동 설정은 소스만 읽고 띄우지 않았다. 커밋 뒤 리스너가 쓴 행이 남는 것은 `DataSourceTransactionManager` 와 H2 에서만 보았다(풀 · JPA 는 보지 않음). `globalRollbackOnParticipationFailure` 를 끈 경우는 Javadoc 의 문장에만 기댄다.
