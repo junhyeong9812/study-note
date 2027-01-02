@@ -84,7 +84,7 @@ first  stop
 
 - `second` 의 초기화 콜백이 예외를 던지자 컨텍스트 만들기가 거기서 멈췄다. `third` 는 만들어지지 않았다(`third  start` 가 없다).
 - 컨텍스트를 만든 쪽은 `BeanCreationException` 을 받는다. 뿌리는 내가 던진 `IllegalStateException` 이다. 반쯤 뜬 컨텍스트는 남지 않는다.
-- 이미 만들어진 `first` 는 소멸 콜백을 받았다. 이 판의 `refresh()` 가 실패하면 만들어 둔 싱글턴을 치우기 때문이다(구현 층). `second` 는 초기화를 마치지 못했으므로 `second stop` 은 없다.
+- 이미 만들어진 `first` 는 소멸 콜백을 받았다. `refresh()` 는 실패하면 이미 만든 싱글턴을 치우기로 되어 있다(`ConfigurableApplicationContext.refresh` 의 Javadoc — 문서의 보장). `second` 는 초기화를 마치지 못했으므로 `second stop` 은 없다.
 - 기본값이 주는 것 — 설정이 틀렸으면 **기동이 실패한다**. 문서의 말로 오류가 "discovered immediately, as opposed to hours or even days later" 다. 배포 직후에 알 수 있다.
 - 모든 빈에 `@Lazy` 를 붙이면 이 검사가 그 빈을 처음 쓰는 요청까지 미뤄진다. 기동은 빨라지지만 틀린 설정이 사용자의 요청에서 드러난다.
 
@@ -110,7 +110,7 @@ first  stop
 - `close()` 를 부르지 않고 `main` 이 끝나면 "소멸" 줄은 하나도 찍히지 않는다. 소멸 콜백은 컨텍스트가 닫힐 때 도는 것이지 JVM 이 끝날 때 저절로 도는 것이 아니다.
 - 고치는 길 — `context.registerShutdownHook()` 으로 JVM 이 끝날 때 닫히게 걸거나, try-with-resources 로 컨텍스트를 연다. Spring Boot 는 셧다운 훅을 스스로 건다.
 
-### 6. `first` 와 `scannedCloseable` — 앞은 문서의 약속, 뒤는 이 판의 구현
+### 6. `first` 와 `scannedCloseable` — 앞은 `@Bean` 이 찾은 메서드 이름, 뒤는 `AutoCloseable` 이라는 타입
 
 **출력**
 
@@ -127,7 +127,7 @@ close: scannedCloseable
 - `first` — `@Bean` 메서드가 돌려준 객체에 `public` 인 `close()` 나 `shutdown()` 이 있으면 소멸 콜백으로 자동 등록된다. `AutoCloseable` 이 아니어도 된다. **문서의 보장**이다(「Using the @Bean Annotation」).
 - `second` — `@Bean(destroyMethod = "")` 이 그 추론을 껐다. 불리지 않는다. 이것도 문서가 적은 길이다.
 - `scannedClient` — `@Component` 로 등록한 빈은 `close()` 라는 이름만으로는 불리지 않았다.
-- `scannedCloseable` — `AutoCloseable` 을 구현했더니 불렸다. 이 판의 `DisposableBeanAdapter` 가 소멸 메서드 이름이 정해지지 않은 빈에서는 `AutoCloseable` 인 것만 찾기 때문이다. 참조 문서의 문장이 아니라 소스에서 본 것이므로 **구현(이 판)** 이다. 내 클래스라면 `@PreDestroy` 를 달아 약속에 기댄다.
+- `scannedCloseable` — `AutoCloseable` 을 구현했더니 불렸다. 이 판의 `DisposableBeanAdapter` 는 소멸 메서드 이름이 정해지지 않은 빈에서 메서드 이름이 아니라 타입을 본다. 참조 문서도 소멸 메서드 추론이 `AutoCloseable` 구현을 알아서 맞춘다고 적지만 `@Component` 를 집어 말하지는 않는다. 내 클래스라면 `@PreDestroy` 를 달아 뚜렷한 약속에 기댄다.
 - 밖에서 수명을 관리하는 자원(JNDI 로 얻은 `DataSource` 따위)은 `@Bean(destroyMethod = "")` 으로 적는다. 적지 않으면 컨텍스트가 닫힐 때 남의 자원을 닫는다.
 
 ### 7. `1, 1` · `2, 3` · `4, 5` — 닫을 때 찍히는 것은 `closed audit` 하나다
@@ -170,15 +170,15 @@ order() 한 번에 만들어진 Cart: 3
 - 요청 범위는 다르다. 한 요청이 이어지는 동안 그 범위에는 객체가 하나 있고, 프록시는 호출마다 **같은 객체**를 찾는다. 그래서 `add()` 두 번 뒤의 `show()` 가 2 를 본다. 다른 요청에서는 그 요청의 객체를 찾는다.
 - 상태를 쌓는 프로토타입을 싱글턴이 써야 하면 프록시가 아니라 `ObjectProvider` 로 한 번 꺼내 지역 변수에 두고 쓴다.
 
-### 9. ① ③ ⑤ 는 문서의 보장, ② 는 구현(이 판), ④ 는 이 PC의 관찰
+### 9. ① ② ③ 은 문서의 보장, ④ ⑤ 는 구현(이 판)
 
 - ① **문서의 보장** — 참조 문서 「Combining Lifecycle Mechanisms」가 초기화 콜백의 차례를 적었다.
-- ② **구현(이 판)** — 7.1.1 의 `AbstractApplicationContext.refresh()` 가 실패했을 때 `destroyBeans()` 를 부르는 것을 소스와 출력에서 보았다. 참조 문서의 문장으로 확인한 것이 아니다.
+- ② **문서의 보장** — `ConfigurableApplicationContext.refresh()` 의 Javadoc 이 "it should destroy already created singletons if it fails" 라고 적었다. 정리 글 (4)절의 출력은 그 약속대로 된 것이다.
 - ③ **문서의 보장** — 「The Prototype Scope」가 프로토타입의 소멸 콜백은 불리지 않는다고 적었다.
-- ④ **이 PC의 관찰** — `@PostConstruct` 를 부르는 것도 후처리기이고, 후처리기끼리의 차례에 따라 달라진다. 코드가 기대면 안 된다.
-- ⑤ **문서의 보장** — 「Lazy-initialized Beans」가 `ApplicationContext` 의 기본값으로 적었다.
+- ④ **구현(이 판)** — `@PostConstruct` 를 부르는 것도 후처리기이고, 이 판의 소스가 그것을 맨 뒤쪽에 다시 등록해서 내 것이 먼저 불린다. 후처리기가 무엇을 구현하는가에 따라 뒤집히므로 코드가 기대면 안 된다.
+- ⑤ **구현(이 판)** — `DefaultSingletonBeanRegistry.destroySingletons` 가 거꾸로 도는 것을 소스와 출력에서 보았다. 문서가 적은 것은 기대는 쪽이 먼저 치워진다는 것까지다. 차례가 중요하면 `@DependsOn` 으로 적는다.
 
-나누는 기준은 하나다. 참조 문서나 Javadoc 의 문장을 댈 수 있으면 보장, 소스의 자리만 댈 수 있으면 구현, 출력만 댈 수 있으면 관찰이다.
+나누는 기준은 하나다. 참조 문서나 Javadoc 의 문장을 댈 수 있으면 보장, 소스의 자리만 댈 수 있으면 구현이다. 출력은 어느 쪽인지 가려 주지 않는다 — ② 와 ⑤ 는 둘 다 출력에서 보이지만 층이 다르다.
 
 ## 실행 검증
 

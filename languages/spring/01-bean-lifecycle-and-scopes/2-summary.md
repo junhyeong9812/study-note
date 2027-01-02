@@ -13,6 +13,8 @@ Spring 은 참조 문서와 소스가 따로 있다. 그래서 이 갈래의 사
 | **구현(이 판)** | 문서에는 없고 이 판의 소스가 그렇게 하는 것 | 소스의 자리 + 실행 출력 |
 | **이 PC의 관찰** | 이 JDK · 이 설정에서 이번에 본 것 | 실행 출력 |
 
+이 글에는 관찰로만 남은 사실이 없다. 실험에서 본 것은 모두 문서의 문장이나 소스의 자리를 함께 댈 수 있었다.
+
 ## 이 판
 
 ```text
@@ -161,7 +163,7 @@ getBean 이 준 것의 greet()   : [감쌈] hello
 ```
 
 - 싱글턴은 아무도 달라고 하지 않아도 컨텍스트가 뜰 때 만들어진다. 문서는 까닭을 적는다 — "errors in the configuration or surrounding environment are discovered immediately, as opposed to hours or even days later"(「Lazy-initialized Beans」). 잘못된 설정을 기동 때 잡으려는 것이다.
-- `@Lazy` 는 처음 달라고 할 때까지 미룬다. 하지만 `@Lazy` 가 아닌 싱글턴이 그것을 받으면 **기동 때 만들어진다**(`needed`). 받는 쪽을 만들려면 있어야 하기 때문이다.
+- `@Lazy` 는 처음 달라고 할 때까지 미룬다. 하지만 `@Lazy` 가 아닌 싱글턴이 그것을 받으면 **기동 때 만들어진다**(`needed`). 받는 쪽을 만들려면 있어야 하기 때문이다. 받는 자리(생성자 인자 · 필드)에도 `@Lazy` 를 붙이면 진짜 객체 대신 처음 쓸 때 찾는 프록시가 들어가 미뤄진다(`@Lazy` 의 Javadoc).
 - 프로토타입은 기동 때 만들지 않고, 달라고 할 때마다 새로 만든다.
 
 ### (4) 초기화가 실패하면 컨텍스트가 뜨지 않는다
@@ -176,7 +178,7 @@ getBean 이 준 것의 greet()   : [감쌈] hello
 ```
 
 - 빈 셋(`first` · `second` · `third`) 가운데 둘째의 `@PostConstruct` 가 예외를 던졌다. 컨텍스트의 생성자가 `BeanCreationException` 을 던지고, `third` 는 만들어지지 않았다.
-- 이미 만들어진 `first` 는 **소멸 콜백을 받았다**. 이 판의 `AbstractApplicationContext.refresh()` 는 실패하면 `destroyBeans()` 를 부른다(주석 "Destroy already created singletons to avoid dangling resources") — 구현 층이다.
+- 이미 만들어진 `first` 는 **소멸 콜백을 받았다**. 문서의 약속이다 — `ConfigurableApplicationContext.refresh()` 의 Javadoc 이 "it should destroy already created singletons if it fails, to avoid dangling resources" 라고 적는다. 이 판의 `AbstractApplicationContext.refresh()` 는 실패하면 `destroyBeans()` 를 불러 그렇게 한다. 초기화를 마치지 못한 `second` 의 소멸 콜백은 불리지 않았다.
 - 그래서 초기화 콜백은 **설정을 검사해 일찍 실패하는 자리**로 쓰기 좋다. 문서도 이 메서드의 쓰임을 "validating the configuration state and possibly preparing some data structures" 로 좁힌다.
 
 ### (5) ★ 소멸 콜백 — 쓰는 쪽부터 치우고, `close` 가 불려야 돈다
@@ -212,7 +214,7 @@ getBean 이 준 것의 greet()   : [감쌈] hello
 
 - 만드는 차례는 적은 차례가 아니라 **기대는 차례**다. `service` 를 만들려면 `repository` 가, 그것을 만들려면 `pool` 이 먼저 있어야 한다.
 - 치우는 차례는 그 거꾸로다 — 쓰는 쪽(`service`)이 먼저, 쓰이는 쪽(`pool`)이 나중이다. `service` 의 `@PreDestroy` 안에서 `repository` 를 아직 쓸 수 있다는 뜻이다.
-- 주입으로 이어지지 않은 둘의 차례를 정해야 하면 `@DependsOn` 을 쓴다. 문서: "Dependent beans that define a depends-on relationship with a given bean are destroyed first"(「Using depends-on」). 이 판의 소스는 소멸 콜백이 있는 싱글턴을 등록한 차례의 거꾸로 돈다(`DefaultSingletonBeanRegistry.destroySingletons`) — 서로 기대지 않는 빈의 차례는 구현 층이다.
+- 주입으로 이어지지 않은 둘의 차례를 정해야 하면 `@DependsOn` 을 쓴다. 문서: "Dependent beans that define a depends-on relationship with a given bean are destroyed first"(「Using depends-on」). 이 판의 소스는 소멸 콜백이 있는 싱글턴을 만들어진 차례의 거꾸로 돈다(`DefaultSingletonBeanRegistry.destroySingletons`). 서로 기대지 않는 빈 셋을 `a` · `b` · `c` 차례로 만들게 하고 닫자 `c` · `b` · `a` 로 치워졌다. 이 차례는 문서에 없는 구현 층이다.
 
 ```text
 ===== 명령: java E7Hook 2>/dev/null =====
@@ -249,8 +251,8 @@ static class PlainClient {                      // AutoCloseable 이 아니다
 ```
 
 - `@Bean` 메서드가 돌려준 객체에 `public` 인 `close()` 나 `shutdown()` 이 있으면 **아무것도 적지 않아도** 소멸 때 불린다. 문서: "beans defined with Java configuration that have a public close or shutdown method are automatically enlisted with a destruction callback"(「Using the @Bean Annotation」). 커넥션 풀 같은 남의 클래스가 알아서 닫히는 까닭이다.
-- 끄려면 `@Bean(destroyMethod = "")` 이다. 문서는 JNDI 로 얻은 `DataSource` 처럼 **수명을 밖에서 관리하는 자원**에는 꼭 끄라고 적는다.
-- `@Component` 로 등록한 클래스는 다르다. `close()` 라는 이름만으로는 불리지 않았고(`ScannedClient`), `AutoCloseable` 을 구현하면 불렸다. 이 판의 `DisposableBeanAdapter` 가 소멸 메서드 이름이 없을 때는 `AutoCloseable` 인 것만 찾기 때문이다 — 구현 층이다.
+- 끄려면 `@Bean(destroyMethod = "")` 이다. 문서는 JNDI 로 얻은 자원처럼 **수명을 밖에서 관리하는 것**에 끄기를 권하고, `DataSource` 라면 꼭 끄라고 적는다.
+- `@Component` 로 등록한 클래스는 다르다. `close()` 라는 이름만으로는 불리지 않았고(`ScannedClient`), `AutoCloseable` 을 구현하면 불렸다. 이 판의 `DisposableBeanAdapter` 는 소멸 메서드 이름이 적혀 있지 않으면 메서드 이름이 아니라 타입(`AutoCloseable` · `ExecutorService`)을 본다. 문서에도 소멸 메서드 추론이 "automatically matches java.lang.AutoCloseable or java.io.Closeable implementations" 라는 문장이 있다(「Customizing the Nature of a Bean」). 다만 `@Component` 를 집어 말하지는 않아서, `@Component` 에서의 동작은 구현 층에 넣는다.
 
 ### (7) 범위 — 정의 하나에서 객체가 몇 개 나오나
 
@@ -322,7 +324,7 @@ LookupShop 의 실제 클래스: E4Prototype$LookupShop$$SpringCGLIB$$0
 
 - `@Scope` 의 `proxyMode` 로 켠다. 기본값(`DEFAULT`)은 보통 프록시를 만들지 않는다. `@RequestScope` · `@SessionScope` 는 기본값이 `ScopedProxyMode.TARGET_CLASS` 라 **적기만 하면 프록시가 주입된다**(`@RequestScope` 의 Javadoc).
 - 스레드 범위로 요청을 흉내 내 프록시가 있을 때와 없을 때를 견준 실험은 [`cs/software-design/25`](../../../cs/software-design/25-dependency-injection-and-composition-root/2-summary.md) 의 실험 B 에 있다. 여기서는 다시 돌리지 않는다.
-- 프록시는 클래스를 상속해 만든다(CGLIB). 문서: "CGLIB proxies do not intercept private methods".
+- `TARGET_CLASS` 의 프록시는 클래스를 상속해 만든다(CGLIB). `INTERFACES` 를 고르면 인터페이스로 만드는 JDK 프록시다. CGLIB 쪽의 제약으로 문서는 이것을 적는다: "CGLIB proxies do not intercept private methods".
 
 같은 프록시를 **프로토타입**에 걸면 뜻이 달라진다.
 
@@ -350,7 +352,7 @@ LookupShop 의 실제 클래스: E4Prototype$LookupShop$$SpringCGLIB$$0
 | 초기화 뒤에 할 일 | `@PostConstruct void init()` | 의존을 다 받은 뒤 · 프록시를 입히기 전에 불린다 |
 | 닫힐 때 할 일 | `@PreDestroy void stop()` | 컨텍스트가 닫힐 때 · 프로토타입에는 불리지 않는다 |
 | 남의 클래스의 콜백 | `@Bean(initMethod = "…", destroyMethod = "…")` | `destroyMethod` 를 적지 않으면 `close` · `shutdown` 을 찾는다. 끄려면 `destroyMethod = ""` |
-| 처음 쓸 때 만들기 | `@Lazy` | `@Lazy` 가 아닌 싱글턴이 받으면 기동 때 만들어진다 |
+| 처음 쓸 때 만들기 | `@Lazy` | `@Lazy` 가 아닌 싱글턴이 받으면 기동 때 만들어진다(받는 자리에도 `@Lazy` 를 붙이면 미뤄진다) |
 | 범위 정하기 | `@Scope("prototype")` · `@RequestScope` · `@SessionScope` | 웹 범위는 웹 컨텍스트에서만 |
 | 부를 때마다 새 빈 | `ObjectProvider<T>.getObject()` · `@Lookup` | 객체가 아니라 꺼내는 수단을 받는다 |
 | 생성 · 소멸 차례 강제 | `@DependsOn("이름")` | 먼저 만들어지고 나중에 치워진다 |
@@ -396,8 +398,9 @@ LookupShop 의 실제 클래스: E4Prototype$LookupShop$$SpringCGLIB$$0
 | 싱글턴은 기동 때 만들어진다 · 프로토타입에는 소멸 콜백이 없다 | 문서의 보장 | 「Lazy-initialized Beans」 · 「The Prototype Scope」 |
 | `@Bean` 의 `close` · `shutdown` 추론 | 문서의 보장 | 「Using the @Bean Annotation」 |
 | `@Component` 는 `AutoCloseable` 일 때만 `close()` 가 불린다 | 구현(이 판) | `DisposableBeanAdapter.inferDestroyMethodsIfNecessary` + (6)절의 출력 |
-| 기동이 실패하면 이미 만든 싱글턴을 치운다 | 구현(이 판) | `AbstractApplicationContext.refresh` 의 `destroyBeans()` + (4)절의 출력 |
-| 내가 등록한 후처리기의 before 가 `@PostConstruct` 보다 먼저 찍혔다((1)절의 4 · 5) | 이 PC의 관찰 | 후처리기끼리의 차례에 달렸다. 기대지 않는다 |
+| 기동이 실패하면 이미 만든 싱글턴을 치운다 | 문서의 보장 | `ConfigurableApplicationContext.refresh` 의 Javadoc + (4)절의 출력 |
+| 서로 기대지 않는 싱글턴은 만들어진 차례의 거꾸로 치워진다 | 구현(이 판) | `DefaultSingletonBeanRegistry.destroySingletons` + (5)절 |
+| 내가 등록한 후처리기의 before 가 `@PostConstruct` 보다 먼저 불린다((1)절의 4 · 5) | 구현(이 판) | `@PostConstruct` 를 부르는 것도 후처리기다. `PostProcessorRegistrationDelegate` 가 `MergedBeanDefinitionPostProcessor` 인 것들(이것도 그렇다)을 맨 뒤로 다시 등록한다. 내 후처리기도 그 인터페이스를 구현하게 하자 차례가 뒤집혔다. 기대지 않는다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -424,8 +427,8 @@ LookupShop 의 실제 클래스: E4Prototype$LookupShop$$SpringCGLIB$$0
 - [`opensource/spring-framework` 의 빈 생성](../../../opensource/spring-framework/architecture/bean-creation/README.md) · [컨테이너 refresh](../../../opensource/spring-framework/architecture/container-refresh/README.md) — 같은 차례를 소스로 따라간 글
 - [`history/spring`](../../../history/spring/README.md) — 이 기능들이 언제 들어왔나
 - Spring Framework 참조 문서(7.1.1) — [Customizing the Nature of a Bean](https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html) · [Bean Scopes](https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html) · [Container Extension Points](https://docs.spring.io/spring-framework/reference/core/beans/factory-extension.html) · [Lazy-initialized Beans](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-lazy-init.html) · [Using depends-on](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-dependson.html) · [Method Injection](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-method-injection.html) · [Using the @Bean Annotation](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html)
-- Javadoc [`BeanFactory`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/beans/factory/BeanFactory.html) — 초기화 · 소멸 메서드의 전체 차례
-- 소스(태그 `v7.1.1`) — [`DisposableBeanAdapter`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-beans/src/main/java/org/springframework/beans/factory/support/DisposableBeanAdapter.java) · [`DefaultSingletonBeanRegistry`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-beans/src/main/java/org/springframework/beans/factory/support/DefaultSingletonBeanRegistry.java) · [`AbstractApplicationContext`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-context/src/main/java/org/springframework/context/support/AbstractApplicationContext.java)
+- Javadoc [`BeanFactory`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/beans/factory/BeanFactory.html) — 초기화 · 소멸 메서드의 전체 차례 · [`ConfigurableApplicationContext`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/ConfigurableApplicationContext.html) — `refresh` 가 실패했을 때의 약속 · [`@Lazy`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/Lazy.html) — 받는 자리에 붙였을 때
+- 소스(태그 `v7.1.1`) — [`DisposableBeanAdapter`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-beans/src/main/java/org/springframework/beans/factory/support/DisposableBeanAdapter.java) · [`DefaultSingletonBeanRegistry`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-beans/src/main/java/org/springframework/beans/factory/support/DefaultSingletonBeanRegistry.java) · [`AbstractApplicationContext`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-context/src/main/java/org/springframework/context/support/AbstractApplicationContext.java) · [`PostProcessorRegistrationDelegate`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-context/src/main/java/org/springframework/context/support/PostProcessorRegistrationDelegate.java)
 
 ## 용어 풀이
 
@@ -441,10 +444,10 @@ LookupShop 의 실제 클래스: E4Prototype$LookupShop$$SpringCGLIB$$0
 
 - `Lifecycle` · `SmartLifecycle` 은 콜백과 다른 층이다 — 백그라운드 작업을 가진 빈이 컨텍스트의 시작 · 정지에 맞춰 `start()` · `stop()` 을 받는다. 정상 종료에서는 정지 알림이 소멸 콜백보다 먼저 오고, 단계(`getPhase()`)마다 기다리는 시간의 기본값은 30초다(「Startup and Shutdown Callbacks」. 돌리지 않음).
 - `BeanFactory` 의 Javadoc 은 `setBeanName` 에서 `setApplicationContext` 까지 Aware 인터페이스의 차례도 적는다. 이 판의 소스에서는 `AbstractAutowireCapableBeanFactory.initializeBean` 한 메서드가 Aware → before → 초기화 메서드 → after 를 차례로 부른다.
-- 후처리기와 그것이 직접 참조하는 빈은 다른 빈보다 먼저 만들어져 **후처리를 받지 못한다**. 그때 찍히는 로그가 "not eligible for getting processed by all BeanPostProcessors" 다(「Container Extension Points」). 실험의 후처리기를 `static @Bean` 으로 둔 까닭이다.
+- 후처리기와 그것이 직접 참조하는 빈은 다른 빈보다 먼저 만들어져 **모든 후처리기를 다 거치지는 못한다**(자동 프록시가 빠진다). 그때 찍히는 로그가 "not eligible for getting processed by all BeanPostProcessors" 다(「Container Extension Points」). 실험의 후처리기를 `static @Bean` 으로 둔 까닭이다.
 
 ## 실행 환경
 
-**기준 소스** — Spring Framework 참조 문서 7.1.1(쪽의 `version` 이 7.1.1 인 것을 확인했다)의 Core Technologies 가운데 위 「관련 자료」의 일곱 쪽, `BeanFactory` Javadoc, 태그 `v7.1.1` 의 소스 파일 다섯(`DisposableBeanAdapter` · `DefaultSingletonBeanRegistry` · `AbstractAutowireCapableBeanFactory` · `AbstractApplicationContext` · `RequestScope`), Spring Boot 태그 `v4.2.1` 의 참조 문서 원본 `spring-application.adoc`, JDK 21 의 `Runtime` Javadoc.\
+**기준 소스** — Spring Framework 참조 문서 7.1.1(쪽의 `version` 이 7.1.1 인 것을 확인했다)의 Core Technologies 가운데 위 「관련 자료」의 일곱 쪽, `BeanFactory` · `ConfigurableApplicationContext` · `@Lazy` 의 Javadoc, 태그 `v7.1.1` 의 소스 파일 여섯(`DisposableBeanAdapter` · `DefaultSingletonBeanRegistry` · `AbstractAutowireCapableBeanFactory` · `AbstractApplicationContext` · `PostProcessorRegistrationDelegate` · `RequestScope`), Spring Boot 태그 `v4.2.1` 의 참조 문서 원본 `spring-application.adoc`, JDK 21 의 `Runtime` Javadoc.\
 **실행 검증** — 출력은 전부 「이 판」에서 실제로 돌려 받은 것이다. 출력의 글자는 고치지 않았고, 긴 출력은 절에 맞춰 앞 · 뒤로 나눠 실었다. 소스는 그 절이 쓰는 줄만 옮기고 나머지는 주석 한 줄로 줄였다. "돌리지 않음"이라 적은 것(Spring Boot 의 셧다운 훅 · `SmartLifecycle` · 웹 범위 넷)은 문서의 문장만 옮겼다.\
-**판** — 구현 층에 넣은 둘((4) · (6)절)은 7.1.1 에서 본 것이다. 다른 판에서는 다시 확인한다.
+**판** — 구현 층에 넣은 것(「구현 세부사항 대 언어 보장」의 표)은 7.1.1 에서 본 것이다. 다른 판에서는 다시 확인한다.

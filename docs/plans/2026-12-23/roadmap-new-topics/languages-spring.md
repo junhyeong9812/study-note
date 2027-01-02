@@ -9,7 +9,7 @@
 - 빈 하나가 쓸 수 있게 되기까지의 차례(생성자 · 주입 · Aware · 초기화 콜백 셋 · 후처리기), 초기화 콜백이 프록시를 입히기 전의 객체에서 도는 것, 싱글턴의 기동 때 생성과 `@Lazy`, 초기화 실패 때의 기동 중단, 소멸 콜백의 차례와 `close` · 셧다운 훅, `@Bean` 의 소멸 메서드 추론, 범위 여섯과 프로토타입의 수명, 싱글턴이 프로토타입을 쓰는 세 길(`ObjectProvider` · `@Lookup` · 범위 프록시).
 - 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 "컨테이너가 내 객체에 언제 무엇을 하는가"이고, Spring Boot 없이 `AnnotationConfigApplicationContext` 로만 보였다.
 - 갈래의 첫 주제라 `languages/spring/README.md` 를 함께 만들었다(주제 목록에는 쓰인 01번 줄만 — 뒤 주제는 쓰는 워커가 줄을 더한다). 뿌리 이름은 작업 목록의 `area_path` 대로 `languages/spring` 으로 두었고, `languages/config-formats` 처럼 `syntax/` 단 없이 주제 폴더를 바로 둔다.
-- 파일: `1-question.md`(9문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합 · 새 질문 하나) · `metadata.md`.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(453줄) · `3-answer.md` · `4-study.md`(절 9개 + 통합 · 새 질문 하나) · `metadata.md`.
 
 ### 꼴에서 정한 것
 
@@ -22,7 +22,7 @@
 - 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `opensource/` · `issue/` 에서 `PostConstruct` · `BeanPostProcessor` · `@Scope` · `ObjectProvider` · `DisposableBean` · prototype 을 찾았다. 판정은 (나) — 일부가 다뤄져 있어 그 부분은 짧게 쓰고 가리켰다.
 - `cs/software-design/25-dependency-injection-and-composition-root` 4절과 실험 B 가 Captive Dependency 의 원리와 "싱글턴이 스레드 범위 빈을 붙잡는" 실험(직접 주입 · `ObjectProvider` · 범위 프록시)을 다룬다. 여기서는 그 원리와 스레드 범위 실험을 다시 쓰지 않고 가리켰다. 대신 거기에 없는 것 — 프로토타입을 싱글턴에 주입한 경우 · `@Lookup` · 프로토타입에 건 범위 프록시 · 프로토타입의 소멸 콜백 — 을 돌렸다.
 - `cs/software-design/32-inversion-of-control-and-framework-flow` 가 `@PostConstruct` 를 후처리기가 부르는 호출 스택을 싣는다. 스택은 다시 싣지 않고 가리켰다.
-- `opensource/spring-framework/architecture/bean-creation` · `container-refresh` 가 같은 차례를 소스로 따라간다. 소스의 길은 가리키기만 하고, 구현 층의 근거로 쓴 세 자리만 이름을 적었다.
+- `opensource/spring-framework/architecture/bean-creation` · `container-refresh` 가 같은 차례를 소스로 따라간다. 소스의 길은 가리키기만 하고, 근거로 쓴 자리만 이름을 적었다.
 - `issue/java/spring/framework-default-contracts` 의 "`@PostConstruct` 는 바깥 시스템의 준비를 보장하지 않는다"는 사례는 한 문장으로 가리켰다.
 - 순환 참조 · 생성자 주입과 필드 주입의 비교는 `cs/software-design/25` 가 다루므로 쓰지 않았다. 빈을 등록하는 법과 조건부 빈은 02번, 프록시가 만들어지는 법과 자기 호출은 03번의 몫이라 한 줄씩만 두었다.
 
@@ -56,7 +56,18 @@
 
 ### 확인하지 못한 것
 
-- `@Component` 로 등록한 빈의 `close()` 가 `AutoCloseable` 일 때만 불린다는 것은 7.1.1 의 소스와 출력에서 본 것이다. 참조 문서에서 같은 문장을 찾지 못해 구현 층에 넣었다.
-- 기동이 실패했을 때 이미 만든 싱글턴을 치우는 것도 같다(소스의 주석과 출력).
+- `@Component` 로 등록한 빈의 `close()` 가 `AutoCloseable` 일 때만 불린다는 것은 7.1.1 의 소스와 출력에서 본 것이다. 참조 문서에는 소멸 메서드 추론이 `AutoCloseable` 구현을 알아서 맞춘다는 문장까지만 있고 `@Component` 를 집어 말하지 않아 구현 층에 넣었다.
 - "잡을 수 없는 시그널로 죽으면 셧다운 훅이 돌지 않는다"는 JDK 문서에서 그 문장을 찾지 못해 글에 쓰지 않았다. `halt` 가 종료 절차를 거치지 않는다는 데까지만 적고 시그널은 `cs/os/06-signals` 를 가리켰다.
 - 작업 지시의 오늘(2026-12-31)과 이 PC의 시계(2027-01-02)가 다르다. 초안 날짜는 지시대로 2026-12-31 로 적었고, 글에는 실험을 돌린 날짜를 적지 않았다.
+
+### 출처 대조
+
+사실 문장 약 130개를 새로 받은 원문(참조 문서 아홉 쪽 · Javadoc 셋 · 태그 `v7.1.1` 의 소스 · Spring Boot `v4.2.1` 의 문서 원본 · JDK 21 `Runtime`)과 견주고, 실험 열일곱을 새로 받은 jar 로 다시 돌렸다. 영문 인용과 출력은 글자까지 같았다. 정리 글 여덟 곳을 고치고 그에 맞춰 질문 둘(6 · 9번)과 정답 셋(4 · 6 · 9번) · 단계 학습의 6 · 9번을 고쳤다.
+
+- 기동이 실패하면 이미 만든 싱글턴을 치우는 것은 구현이 아니라 문서의 보장이었다(`ConfigurableApplicationContext.refresh` 의 Javadoc). 9번의 답이 달라져 ⑤ 를 "서로 기대지 않는 싱글턴의 소멸 차례"로 바꿨다.
+- 후처리기의 before 가 `@PostConstruct` 보다 먼저인 것은 관찰이 아니라 구현이다(`PostProcessorRegistrationDelegate`). 내 후처리기가 `MergedBeanDefinitionPostProcessor` 를 구현하면 뒤집히는 것을 돌려 보았다.
+- `AutoCloseable` 을 맞추는 추론은 참조 문서에도 한 문장이 있었다. 6번이 층을 나누게 하던 것을 "무엇을 보고 부르는가"로 바꿨다.
+- 더 말한 것을 줄였다 — `@Lazy` 가 통하지 않는 경우의 예외(받는 자리에도 붙이면 미뤄진다. 돌려 확인) · 범위 프록시가 늘 CGLIB 인 것처럼 적은 것 · 일찍 만들어진 빈이 후처리를 전혀 받지 못한다는 것 · JNDI 자원을 꼭 끄라는 것(문서의 "always" 는 `DataSource` 에 붙어 있다).
+- 더 돌린 것: 기대지 않는 세 빈의 소멸 차례(`c` · `b` · `a`) · `@Bean` 으로 만든 빈의 `@Lookup` 이 채워지지 않는 것.
+
+남은 약한 곳: 웹 범위 넷과 Spring Boot 의 셧다운 훅은 돌리지 않아 문서의 문장에만 기댄다. `@Component` 인 `AutoCloseable` 의 층은 문서의 한 문장을 어떻게 읽는가에 달렸다.
