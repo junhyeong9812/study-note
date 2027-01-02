@@ -19,7 +19,7 @@ level=INFO msg=v took=1.5s u="{Name:kim Age:3}"
 **왜 그런가**
 
 - ★ **`Logger` 의 출력 메서드는 `Record` 를 만들어 `Handler` 에 넘길 뿐이다.** 글자로 바꾸는 일은 핸들러가 한다. 그래서 (가)의 같은 호출이 기본 핸들러에서는 `INFO hello count=3`(앞의 시각은 `log` 패키지가 붙인다), `TextHandler` 에서는 `key=value`, `JSONHandler` 에서는 JSON 객체 한 줄이 됐다.
-- ★ **값을 적는 규칙도 핸들러의 것이다.** `time.Duration` 은 `TextHandler` 에서 `1.5s`, `JSONHandler` 에서 나노초 정수 `1500000000` 이다. 구조체는 `TextHandler` 가 `fmt.Sprint` 의 글자로, `JSONHandler` 가 `encoding/json` 의 객체로 적는다. 핸들러를 바꾸면 같은 키의 값이 다른 꼴이 된다.
+- ★ **값을 적는 규칙도 핸들러의 것이다.** `time.Duration` 은 `TextHandler` 에서 `1.5s`, `JSONHandler` 에서 나노초 정수 `1500000000` 이다. 구조체는 `TextHandler` 가 `fmt` 의 `%+v` 글자(칸 이름이 붙은 꼴)로, `JSONHandler` 가 `encoding/json` 의 객체로 적는다. 핸들러를 바꾸면 같은 키의 값이 다른 꼴이 된다.
 - **바꿀 곳은 핸들러를 고르는 한 곳이다.** `main` 에서 환경에 따라 `NewJSONHandler` 나 `NewTextHandler` 를 골라 `slog.SetDefault` 로 세우거나 그 로거를 넘기면, `Info` 를 부르는 코드는 고칠 것이 없다.
 
 ### 2. 두 줄이 되는 것은 기본 핸들러에 메시지로 이어 붙인 (가) 하나뿐이다 — 바깥에서 온 글자는 속성의 값으로 넘긴다
@@ -86,7 +86,7 @@ LogValuer · 켜진 Info 뒤 calls = 2
 **왜 그런가**
 
 - ★ **(가)에서 `expensive()` 는 `Debug` 가 불리기 전에 이미 계산됐다.** Go 는 함수를 부르기 전에 인자를 모두 계산한다. `Debug` 가 「이 레벨은 꺼져 있다」를 아는 것은 그 뒤다. 문서도 인자가 언제나 계산된다고 적는다. 찍는 비용만 없고 값을 만드는 비용은 그대로다.
-- **(나)의 인자는 `lazy{}` 라는 빈 값이다.** `LogValue` 는 핸들러가 그 속성을 실제로 적을 때 불린다. 꺼진 줄은 핸들러의 `Handle` 까지 가지 않으므로 불리지 않았다.
+- **(나)의 인자는 `lazy{}` 라는 빈 값이다.** 줄의 인자로 넘긴 값의 `LogValue` 는 핸들러가 그 속성을 실제로 적을 때 불린다. 꺼진 줄은 핸들러의 `Handle` 까지 가지 않으므로 불리지 않았다.
 - **(다)는 `Enabled` 가 거짓이라 `if` 안으로 들어가지 않았다.** `LevelVar` 의 처음 값은 `Info` 다.
 - **(라)는 켜진 줄이라 `LogValue` 가 한 번 불려 `calls` 가 2 가 됐다.**
 - **`lv.Set(slog.LevelDebug)` 뒤에는 같은 로거의 (가)가 찍힌다.** 핸들러가 레코드마다 `Level` 칸의 값을 다시 읽으므로 로거도 핸들러도 새로 만들 필요가 없다. `Level` 칸에 `LevelVar` 가 아니라 고정된 `slog.LevelInfo` 를 주었다면 바꿀 길이 없다.
@@ -175,7 +175,7 @@ level=INFO msg=f tokens=[s3cr3t]
 **왜 그런가**
 
 - **(나)와 (다)는 `slog` 에 닿기 전에 이미 글자가 됐다.** 문자열 이어 붙이기와 `fmt.Sprintf` 는 `LogValue` 를 모른다. 메시지는 그냥 문자열이다.
-- ★ **(라)와 (바)는 속성의 값이 `Token` 이 아니라 `Login` 과 `[]Token` 이다.** 핸들러는 속성의 값에만 `LogValue` 가 있는지 보고, 없으면 값을 통째로 `fmt.Sprint`(`JSONHandler` 는 `encoding/json`)에 넘긴다. 그 안쪽 칸의 `LogValue` 는 아무도 부르지 않는다.
+- ★ **(라)와 (바)는 속성의 값이 `Token` 이 아니라 `Login` 과 `[]Token` 이다.** 핸들러는 속성의 값에만 `LogValue` 가 있는지 보고, 없으면 값을 통째로 `fmt`(`JSONHandler` 는 `encoding/json`)에 넘긴다. 그 안쪽 칸의 `LogValue` 는 아무도 부르지 않는다.
 - **(마)는 `Safe` 자신이 `LogValue` 를 갖고 있다.** 그것이 그룹을 돌려주고, 그룹 안의 속성은 다시 「속성의 값」이므로 `Token` 의 `LogValue` 가 불렸다.
 - **키 이름으로 가리는 `ReplaceAttr` 는 (나) · (다) · (라) · (바)를 막지 못한다.** 그 옵션을 더해 다시 돌리니 (가)와 (마)만 `***` 로 바뀌고 넷은 그대로였다. (나)와 (다)는 키가 `msg` 이고, (라)와 (바)는 키가 `login` 과 `tokens` 다. `ReplaceAttr` 는 그룹 안의 속성까지는 보지만 구조체 안의 칸은 보지 못한다.
 
@@ -220,7 +220,7 @@ dumpCart 를 부른 수 = 1
 - ★ **④ 카드 번호 — `LogValue` 는 `CardNumber` 에 있는데 넘긴 값은 `Card` 다.** 구조체째 넘기면 안쪽 칸의 `LogValue` 는 불리지 않는다. `Card` 에도 `LogValue` 를 두어 그룹을 돌려주게 한다.
 - ★ **⑤ `trace_id` 가 없는 까닭은 셋이다.** 패키지 변수의 로거는 애초에 `traceHandler` 를 쓰지 않는다. 로거를 고쳐도 `l.Info` · `l.Error` 는 context 를 넘기지 않는다 — `InfoContext(r.Context(), …)` 로 바꾼다. 그래도 `traceHandler` 가 `Handle` 만 다시 쓴 꼴이라 `With("user", user)` 를 거친 로거에서는 벗겨진다 — 네 메서드를 다 쓴다.
 - **⑥ `dumpCart` — 인자는 꺼진 줄에서도 계산된다.** `LogValuer` 타입으로 감싸거나 `Enabled` 로 호출을 감싼다.
-- **증상에 없던 것.** `"order start user=" + user` 는 바깥에서 온 글자를 메시지에 잇는다 — 줄인 꼴에 줄바꿈이 든 이름을 넣으니 JSON 핸들러가 `\n` 으로 적어 줄이 갈라지지는 않았지만, 메시지가 요청마다 달라져 같은 사건을 세기 어렵다(기본 핸들러를 그대로 쓰는 프로그램이었다면 줄이 갈라진다). `user` 는 `With` 로 이미 붙였는데 `l.Error` 에서 다시 넘겨 키가 겹친다.
+- **증상에 없던 것.** `"order start user=" + user` 는 바깥에서 온 글자를 메시지에 잇는다 — 줄인 꼴에 줄바꿈이 든 이름을 넣으니 JSON 핸들러가 `\n` 으로 적어 줄이 갈라지지는 않았지만, 메시지가 요청마다 달라져 같은 사건을 세기 어렵다(기본 핸들러를 그대로 쓰는 프로그램이었다면 줄이 갈라진다). `user` 는 `With` 로 이미 붙였는데 `l.Error` 에서 다시 넘겨 키가 겹친다. 로그 밖에서는 `http.ListenAndServe` 가 돌려주는 에러를 버린다 — 포트를 이미 쓰고 있으면 아무 줄도 남기지 않고 종료 코드 0 으로 끝난다.
 - **남는 것.** 어느 사건을 어느 레벨로 남길지, 무엇을 로그에 남기면 안 되는지는 패키지가 정해 주지 않는다. 겹친 키나 나노초 정수를 수집기가 어떻게 읽는지도 그쪽의 일이다. 그리고 `Logger` 는 핸들러의 `Handle` 이 돌려준 에러를 버리므로, 로그를 쓰지 못한 것을 이 코드가 알 길은 없다.
 
 **안 돌려 본 것** — 10번의 조각 그대로(HTTP 서버 · `traceID` · `pay`)와 고친 꼴 전체. 줄인 꼴에서 로거를 요청 안에서 꺼내고 `…Context` 메서드로 바꾼 데까지는 돌렸다 — `level` 은 바로 잡혔고 `trace_id` 는 여전히 없었다(래퍼가 `With` 에서 벗겨졌다).

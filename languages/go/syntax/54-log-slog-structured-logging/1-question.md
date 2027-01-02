@@ -55,7 +55,7 @@ l.Info("e", slog.Int("user", userID), "ms", ms)
 l.Info("f", "user", slog.Int("ms", ms))
 ```
 
-4. (예측) 아래 프로그램에서 `expensive` 는 불릴 때마다 `calls` 를 1 올린다. `lazy` 타입은 `LogValue` 메서드에서 `expensive` 를 부른다. 핸들러의 `Level` 칸에는 `*slog.LevelVar` 를 주었고 처음 값 그대로 두었다. (가) \~ (라)의 각 줄이 끝난 뒤 `calls` 는 몇이겠는가? 네 줄 가운데 실제로 로그가 찍히는 줄은 어느 것인가? (가)에서 아무것도 찍히지 않는데도 `calls` 가 그렇게 되는 까닭을 Go 가 함수를 부르는 차례로 설명하라. 그 뒤에 `lv.Set(slog.LevelDebug)` 를 부르고 (가)를 다시 실행하면 무엇이 달라지겠는가 — 로거나 핸들러를 새로 만들어야 하는가?
+4. (예측) 아래 프로그램에서 `expensive` 는 불릴 때마다 `calls` 를 1 올린다. `lazy` 타입은 `LogValue` 메서드에서 `expensive` 를 부른다. 핸들러의 `Level` 칸에는 `*slog.LevelVar` 를 주었고 처음 값 그대로 두었다. (가) \~ (라)의 각 줄이 끝난 뒤 `calls` 는 몇이겠는가? 네 줄 가운데 실제로 로그가 찍히는 줄은 어느 것인가? (가) 뒤의 `calls` 가 그 수가 되는 까닭을 Go 가 함수를 부르는 차례로 설명하라. 그 뒤에 `lv.Set(slog.LevelDebug)` 를 부르고 (가)를 다시 실행하면 무엇이 달라지겠는가 — 로거나 핸들러를 새로 만들어야 하는가?
 
 ```go
 var calls int

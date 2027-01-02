@@ -84,7 +84,7 @@ level=INFO msg=v s="two words" d=1.5s err="disk full" u="{Name:kim Age:3}" p="&{
 {"level":"INFO","msg":"v","s":"two words","d":1500000000,"err":"disk full","u":{"Name":"kim","Age":3},"p":{"Name":"lee","Age":4},"nil":null,"bytes":"YWI="}
 ```
 
-- ★ **`time.Duration` 은 `TextHandler` 에서 `1.5s`, `JSONHandler` 에서 나노초 정수 `1500000000` 이다.** 핸들러를 바꾸면 같은 키의 값이 단위 없는 수가 된다. 구조체는 `TextHandler` 가 `fmt.Sprint` 의 글자로, `JSONHandler` 가 `encoding/json` 의 객체로 적는다(`[]byte` 가 `"YWI="` 로 나온 것도 `encoding/json` 이 바이트 슬라이스를 base64 로 적어서다).
+- ★ **`time.Duration` 은 `TextHandler` 에서 `1.5s`, `JSONHandler` 에서 나노초 정수 `1500000000` 이다.** 핸들러를 바꾸면 같은 키의 값이 단위 없는 수가 된다. 구조체는 `TextHandler` 가 `fmt` 의 `%+v` 글자로(칸 이름이 붙는다 — 문서는 「the result of fmt.Sprint is written」이라고 적지만 이 판의 소스 `text_handler.go` 는 `fmt.Sprintf("%+v", …)` 를 부른다), `JSONHandler` 가 `encoding/json` 의 객체로 적는다(`[]byte` 가 `"YWI="` 로 나온 것도 `encoding/json` 이 바이트 슬라이스를 base64 로 적어서다).
 - **`error` 값은 `JSONHandler` 가 따로 다룬다.** 문서는 값이 `error` 인 속성을 「formatted as a string, by calling its Error method」라고 적는다. 구조체 안에 든 `error` 에는 이 규칙이 미치지 않는다. `TextHandler` 는 공백 · `=` · 따옴표가 든 키와 값을 따옴표로 감싼다(문서: 「quoted with strconv.Quote」).
 
 줄바꿈이 든 메시지를 셋에 넣었다.
@@ -165,7 +165,7 @@ LogValuer · 켜진 Info 뒤 calls = 2
 ```
 
 - ★ **꺼진 레벨의 줄에서도 인자는 계산된다.** `l.Debug("x", "dump", expensive())` 는 아무것도 찍지 않았는데 `expensive` 가 한 번 불렸다. Go 는 함수를 부르기 전에 인자를 계산하고, `Debug` 가 레벨을 보는 것은 그 뒤다. 문서도 「The arguments to a log call are always evaluated, even if the log event is discarded」라고 적는다.
-- **미루는 길은 둘이다.** 값의 타입에 `LogValue() slog.Value` 메서드를 두면(`LogValuer` 인터페이스) 핸들러가 그 줄을 실제로 적을 때만 불린다 — 꺼진 `Debug` 에서는 불리지 않았고 켜진 `Info` 에서 한 번 불렸다. 또는 `if l.Enabled(ctx, slog.LevelDebug) { … }` 로 호출을 감싼다.
+- **미루는 길은 둘이다.** 값의 타입에 `LogValue() slog.Value` 메서드를 두면(`LogValuer` 인터페이스) 줄의 인자로 넘긴 값은 핸들러가 그 줄을 실제로 적을 때만 메서드가 불린다 — 꺼진 `Debug` 에서는 불리지 않았고 켜진 `Info` 에서 한 번 불렸다. 또는 `if l.Enabled(ctx, slog.LevelDebug) { … }` 로 호출을 감싼다. 다만 `With` 에 넘긴 값은 미뤄지지 않는다 — 내장 핸들러 셋 모두 `With` 를 부른 자리에서 `LogValue` 를 불렀고(줄을 하나도 찍기 전에 한 번), 그 뒤의 줄에서는 다시 부르지 않았다((4)절).
 
 ### (4) `With` 와 `WithGroup` — 공통 속성 · 그룹 · 겹친 키
 
@@ -244,7 +244,7 @@ level=INFO msg=g login.name=kim login.token=REDACTED
 ```
 
 - **속성의 값으로 곧바로 넘기면 가려진다**(a). 핸들러가 값을 적기 전에 `LogValue` 를 부른다.
-- ★ **가려지는 것은 「속성의 값」이 그 타입일 때뿐이다.** 메시지에 이어 붙이거나 `fmt.Sprintf` 에 넣으면(b · c) `slog` 가 볼 틈이 없다. 그 타입을 칸으로 가진 구조체(d)나 그 타입의 슬라이스(f)를 넘기면 핸들러는 `fmt.Sprint` 로(`JSONHandler` 는 `encoding/json` 으로 — `"Token":"s3cr3t"`) 통째로 적고, 안쪽 칸의 `LogValue` 는 불리지 않았다. 비밀이 그대로 나왔다.
+- ★ **가려지는 것은 「속성의 값」이 그 타입일 때뿐이다.** 메시지에 이어 붙이거나 `fmt.Sprintf` 에 넣으면(b · c) `slog` 가 볼 틈이 없다. 그 타입을 칸으로 가진 구조체(d)나 그 타입의 슬라이스(f)를 넘기면 핸들러는 `fmt` 로(`JSONHandler` 는 `encoding/json` 으로 — `"Token":"s3cr3t"`) 통째로 적고, 안쪽 칸의 `LogValue` 는 불리지 않았다. 비밀이 그대로 나왔다.
 - **구조체째 넘기려면 구조체에도 `LogValue` 를 둔다.** g 는 `Safe` 타입이 `slog.GroupValue(…)` 를 돌려주게 한 것이다 — 그룹 안의 속성은 다시 「속성의 값」이므로 `Token` 의 `LogValue` 가 불린다. 그 자리에서 `slog.Group("login", "name", …, "token", tok)` 으로 묶어도 같은 줄이 나왔다.
 
 `ReplaceAttr` 는 핸들러가 속성 하나를 적기 직전마다 부르는 함수다.
@@ -261,7 +261,7 @@ ReplaceAttr 를 부른 수 = 6
 
 - **내장 칸(`time` · `level` · `msg`)도 이 함수를 거친다.** 빈 `Attr` 을 돌려주면 그 칸이 빠지고(이 글이 시각을 뺀 방법), 키를 바꿔 돌려주면 이름이 바뀐다(`level` → `severity`). 그룹 자체로는 불리지 않고 그 안의 속성마다 불리며, 첫 인자 `groups` 가 열린 그룹의 이름들이다.
 - **키 이름으로 가리는 것은 그 이름을 쓴 줄만 막는다.** `password` 는 두 자리 모두 가려졌지만 다른 키(`pw` · `secret`)로 넘긴 값은 그대로 나간다. 타입에 거는 `LogValuer` 와 키에 거는 `ReplaceAttr` 는 막는 범위가 다르다.
-- ★ **적히는 줄마다 속성 수만큼 불린다.** 한 줄에 여섯 번 불렸다(블록은 그 가운데 넷만 실었다. 꺼진 줄에서는 0 번). 로그가 많은 서비스에서는 이 함수의 비용이 줄 수 × 속성 수로 든다.
+- ★ **적히는 줄마다 내장 칸과 그 줄의 속성마다 불린다.** 한 줄에 여섯 번 불렸다(블록은 그 가운데 넷만 실었다. 꺼진 줄에서는 0 번). `With` 로 붙인 속성은 줄마다가 아니라 `With` 를 부를 때 한 번 거친다 — 속성 둘을 붙이니 그때 두 번, 그 뒤 인자가 하나인 줄에서는 네 번(`time` · `level` · `msg` · 그 인자)이었다. 로그가 많은 서비스에서는 이 함수의 비용이 줄 수 × 줄마다 새로 적는 칸의 수로 든다.
 
 `AddSource: true` 는 로그를 부른 자리를 `source` 칸에 적는다. 세 호출을 차례로 108 · 109 · 110 번 줄에 두었다.
 
@@ -444,7 +444,7 @@ level.Set(slog.LevelDebug) // 실행 중에
 ## 실행 환경
 
 **기준 소스** — 이 툴체인의 `go doc log/slog` 와 `go doc testing/slogtest`(1.27.1), 같은 판의 `src/log/slog/` 의 `doc.go` · `logger.go` · `handler.go` · `record.go` · `level.go` · `value.go` · `json_handler.go` · `text_handler.go`, `go tool vet help slog`, Go 블로그 [Structured Logging with slog](https://go.dev/blog/slog)(2023-08-22), 공식 [핸들러 안내서](https://github.com/golang/example/blob/master/slog-handler-guide/README.md), 릴리스 노트 [1.21](https://go.dev/doc/go1.21) · [1.22](https://go.dev/doc/go1.22) · [1.24](https://go.dev/doc/go1.24) · [1.25](https://go.dev/doc/go1.25) · [1.26](https://go.dev/doc/go1.26), 그리고 [릴리스 기록](https://go.dev/doc/devel/release). 들어온 판은 툴체인의 `api/go1.N.txt` 에서 확인했다. 웹 문서는 2026-12-31 기준일에 받은 판이다.
-**실행 검증** — 출력 블록은 모두 `go1.27.1 linux/amd64` 에서 프로그램 아홉(`t54path` · `t54args` · `t54level` · `t54with` · `t54dup` · `t54ctx` · `t54redact` · `t54bridge` · `t54early`)과 시험 패키지 하나(`t54test`)를 실제로 돌려 받은 것이다. 출력은 그 절에 필요한 줄만 골라 실었고, (4)절의 겹친 키 블록은 두 프로그램의 줄을 모은 것이며, (6)절의 `LogValuer` 블록은 JSON 줄 셋 · 포인터 줄 · `slog.Group` 줄을 뺐다. 「문법 — 형태」의 조각은 돌리지 않았다.
+**실행 검증** — 출력 블록은 모두 `go1.27.1 linux/amd64` 에서 프로그램 아홉(`t54path` · `t54args` · `t54level` · `t54with` · `t54dup` · `t54ctx` · `t54redact` · `t54bridge` · `t54early`)과 시험 패키지 하나(`t54test`)를 실제로 돌려 받은 것이다. 출력은 그 절에 필요한 줄만 골라 실었고, (4)절의 겹친 키 블록은 두 프로그램의 줄을 모은 것이며, (6)절의 `LogValuer` 블록은 JSON 줄 셋 · 포인터 줄 · `slog.Group` 줄을 뺐다. `With` 에 넘긴 `LogValuer`((3)절)와 `With` 로 붙인 속성의 `ReplaceAttr` 횟수((6)절)는 따로 쓴 프로그램 하나로 재고 문장으로만 적었다. 「문법 — 형태」의 조각은 돌리지 않았다.
 **돌리지 않은 것** — 여러 고루틴이 함께 쓰는 로거의 줄 섞임 · 할당 수와 속도 · `MultiHandler` · `GroupAttrs` · 남이 쓴 핸들러(zap · zerolog 의 다리 따위) · 로그 수집기가 겹친 키를 읽는 법 · 최신 판 1.27.5.
 **경계** — 구조 로그를 쓰는 까닭과 상관 ID · 샘플링은 [`cs/reliability/15`](../../../../cs/reliability/15-logging/), 레벨의 정책과 로그 주입은 [`cs/software-design/17`](../../../../cs/software-design/17-error-messages-and-log-level-policy/), 로그를 모으고 쌓는 쪽은 [`cs/reliability/55`](../../../../cs/reliability/55-telemetry-pipeline-and-log-storage/)가 정본이다.
 선행 — [34번](../34-context-cancellation-deadlines-and-values/) · [49번](../49-testing-table-driven-t-run-cleanup-and-parallel/).
