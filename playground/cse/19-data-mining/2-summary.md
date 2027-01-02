@@ -1,7 +1,7 @@
 # cse/19-data-mining — Ch.19 — 데이터 마이닝 (Data Mining) — 정리 (힌트)
 
 > 출처 — study-site 항목 `cse/cse-data-mining`(항목 데이터 `data/cse/applications.json`) · 장 원본 `cse-fundamentals/19-data-mining/README.md`\
-> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다).
+> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다). 그 뒤 2026-12-24 에 사실이 틀리거나 가리킴이 어긋난 줄만 고쳤다 — 고친 줄은 `docs/plans/2026-12-23/note-verification-fable/playground-cse.md` 에 있다.
 
 ---
 
@@ -227,6 +227,8 @@
 🔴 Boosting:
   이전 모델이 틀린 데이터에 가중치를 높여 다음 모델을 학습.
   대표: AdaBoost, Gradient Boosting (XGBoost, LightGBM, CatBoost).
+    (가중치를 높이는 것은 AdaBoost의 방식이다. Gradient Boosting은 가중치 대신
+     앞 모델까지의 손실 기울기(잔차)를 다음 모델이 맞추게 한다 — 앞의 오류를 보완하는 점은 같다)
   효과: 편향(bias) 감소 → 더 정확한 모델.
 
   왜 Bagging과 Boosting이 다른 문제를 해결하는가:

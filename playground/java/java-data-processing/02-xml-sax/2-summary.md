@@ -258,8 +258,9 @@ class NameHandler extends DefaultHandler {
 
 ### 4. 책 바깥의 이벤트를 막지 않기
 
-`</bookstore>` 같은 바깥 종료 태그에서 `currentBook` 을 건드리면 `NullPointerException` 이 난다.
-예제는 `endElement` 첫 줄에서 `currentBook == null` 이면 곧바로 돌아간다.
+책 바깥의 종료 태그에서 `currentBook` 을 건드리면 `NullPointerException` 이 난다.
+이 예제의 `</bookstore>` 는 `switch` 의 어느 갈래에도 걸리지 않아 검사가 없어도 예외가 나지 않는다 — 터지는 것은 책 바깥에 `<title>` · `<author>` 처럼 `switch` 가 다루는 이름의 요소가 있을 때다.
+예제는 `endElement` 첫 줄에서 `currentBook == null` 이면 곧바로 돌아가, XML 의 모양이 어떻든 이 일을 막는다.
 
 ### 5. 숫자 파싱
 
@@ -334,7 +335,7 @@ SAX 는 앞에서부터 한 번만 읽는다.
 - **핸들러** — 파서의 이벤트를 받아 처리하는 객체.
 - **ContentHandler** — 시작 태그 · 글자 · 종료 태그 같은 내용 이벤트를 받는 SAX 인터페이스.
 - **DefaultHandler** — SAX 핸들러 인터페이스들을 빈 메서드로 구현해 둔 편의 클래스.
-- **qName** — 정규화된 태그 이름. 예제에서는 `"book"` 같은 태그 이름 그대로.
+- **qName** — 한정 이름(qualified name). 네임스페이스 접두사가 있으면 `p:book` 처럼 접두사까지 붙은 태그 이름이다(원본 주석은 「정규화된 태그 이름」이라 옮겼다). 예제에는 접두사가 없어 `"book"` 같은 태그 이름 그대로다.
 - **Attributes** — 시작 태그의 속성 묶음. `getValue(이름)` · `getLength()` 로 읽는다.
 - **DOM** — 문서 전체를 트리로 메모리에 올려 다루는 방식.
 - **StAX** — 내 코드가 다음 이벤트를 당겨 오는 Pull 방식 XML API. `XMLStreamReader` 로 읽는다.

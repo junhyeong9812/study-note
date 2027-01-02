@@ -189,7 +189,7 @@ User 클래스가 이름공간에 생김 → User(name='  Alice  ', ...) 의 nam
                                    ──eval────────▶ 실제로 셸 명령이 실행된다(위험)
 ```
 
-- `literal_eval` 은 숫자 · 문자열 · 튜플 · 리스트 · 딕셔너리 · 집합 · 불 · `None` **리터럴**만 받아들인다.
+- `literal_eval` 은 숫자 · 문자열 · 바이트열 · 튜플 · 리스트 · 딕셔너리 · 집합 · 불 · `None` · `...`(Ellipsis) **리터럴**만 받아들인다.
 - 함수 호출 · 이름 참조 · 속성 접근처럼 **무언가를 실행해야 하는 것**이 섞이면 거부한다.
 - 원본은 거부를 `except (ValueError, SyntaxError)` 로 잡는다.
   문법이 맞지만 리터럴이 아니면 `ValueError` 쪽, 문법부터 틀리면 `SyntaxError` 쪽이다.
@@ -287,7 +287,7 @@ src = ast.unparse(new)                      # 상수가 두 배가 된 소스
 ### 4. `literal_eval` 은 `eval` 의 안전한 대안이지만, 리터럴만 된다
 
 원본 팁 그대로다.
-`"1 + 2"` 처럼 계산식이나 `"x"` 같은 이름은 기대한 대로 되지 않을 수 있다 — 리터럴 바깥이라 거부 대상이다(확인 필요).
+`"1 + 2"` 같은 계산식이나 `"x"` 같은 이름은 리터럴 바깥이라 `ValueError` 로 거부된다(Python 3.12.3 에서 돌려 확인).
 값을 계산해야 하면 `literal_eval` 로 해결할 일이 아니다.
 
 ### 5. `ast.unparse()` 는 Python 3.9+ 에서만 있다
@@ -323,13 +323,13 @@ src = ast.unparse(new)                      # 상수가 두 배가 된 소스
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| `ast` 모듈의 노드 종류 · 필드 이름 | CPython 표준 라이브러리. 버전 사이에 바뀔 수 있다(확인 필요) |
+| `ast` 모듈의 노드 종류 · 필드 이름 | CPython 표준 라이브러리. 버전 사이에 바뀐다 — 예: 3.8 부터 모든 상수가 `Constant` 한 종류로 합쳐졌다 |
 | `ast.unparse()` 는 3.9 이상 | 원본 팁의 주장. CPython 표준 라이브러리의 버전 조건 |
 | `unparse` 결과의 띄어쓰기 · 괄호 모양 | 구현 세부사항. 뜻은 같지만 글자 모양은 정해져 있지 않다 |
-| `ast.dump()` 의 문자열 모양 | 구현 세부사항. 버전마다 다를 수 있다(확인 필요) |
-| `literal_eval` 이 호출을 거부한다 | `ast` 모듈 문서의 약속(확인 필요) |
+| `ast.dump()` 의 문자열 모양 | 구현 세부사항. 버전마다 다르다 — 3.13 부터는 `show_empty` 인자가 생겨, 기본으로는 빈 리스트 필드(`posonlyargs=[]` 같은 것)를 찍지 않는다 |
+| `literal_eval` 이 호출을 거부한다 | `ast` 모듈 문서의 약속 — 리터럴 구조만 받고, 이름 조회나 호출은 하지 않는다고 적혀 있다 |
 | 「`fix_missing_locations` 가 없으면 compile 에러」 | 원본 주석의 주장. 위치가 **없는** 노드가 있을 때만 맞다 — `ast.parse` 로 얻은 노드만 끼웠다면 위치가 이미 있다(원본에 근거 없음 — 추론) |
-| 모듈 맨 위 `exec` 로 정의한 이름이 바로 보인다 | 인자 없는 `exec` 가 현재 전역 이름공간을 쓰는 동작. 함수 안에서는 다르게 동작한다(확인 필요) |
+| 모듈 맨 위 `exec` 로 정의한 이름이 바로 보인다 | 인자 없는 `exec` 가 현재 전역 이름공간을 쓰는 동작. 함수 안에서는 다르다 — `exec("zz = 1")` 뒤에 `zz` 를 읽으면 `NameError` 다(Python 3.12.3 에서 돌려 확인) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -348,7 +348,7 @@ src = ast.unparse(new)                      # 상수가 두 배가 된 소스
 2. **`NodeVisitor` 는 읽기, `NodeTransformer` 는 고쳐 쓰기다** — 변환기의 `visit_X` 가 돌려준 노드가 그 자리를 차지한다.
 3. **`visit_X` 를 정의했으면 `generic_visit` 을 불러야 아래로 내려간다.**
 4. **변환한 나무는 `fix_missing_locations` → `compile` → `exec` 로 실행하고, `unparse` 로 소스로 되돌린다.**
-5. **믿을 수 없는 문자열은 `eval` 이 아니라 리터럴만 받는 `literal_eval` 로 바꾼다.**
+5. **바깥에서 온 문자열을 값으로 바꿀 때는 `eval` 이 아니라 리터럴만 받는 `literal_eval` 을 쓴다** — 코드는 실행되지 않지만, 믿을 수 없는 입력이 메모리나 C 스택을 바닥내는 것까지 막지는 못한다(「더 들어가면」).
 
 ## 관련 자료
 
@@ -378,12 +378,12 @@ src = ast.unparse(new)                      # 상수가 두 배가 된 소스
 
 ## 더 들어가면
 
-- `ast.dump` 의 `indent` 인자는 3.9 에서 들어왔다(확인 필요).
-- `ast.parse` 에 `type_comments=True` · `feature_version` 같은 선택 인자가 있다(확인 필요).
-- `ast.walk(tree)` 는 순서를 따지지 않고 모든 노드를 한 번씩 내놓는 생성기라, 단순 집계에는 클래스 없이도 쓸 수 있다(확인 필요).
-- `ast.copy_location(new, old)` 는 옛 노드의 위치를 새 노드에 옮겨 줘서, 변환 뒤 오류 줄 번호를 원래 코드에 맞추는 데 쓴다(확인 필요).
-- `async def` 는 `FunctionDef` 가 아니라 `AsyncFunctionDef` 노드라, 원본의 `visit_FunctionDef` 만으로는 비동기 함수를 놓친다(확인 필요).
-- 위치 인자 이름만 `node.args.args` 에 있고, `*args` · 키워드 전용 인자 · 위치 전용 인자는 다른 필드(`vararg` · `kwonlyargs` · `posonlyargs`)에 있다(확인 필요).
-- `literal_eval` 도 아주 깊게 중첩된 입력에서는 인터프리터를 멈추게 할 수 있다는 경고가 문서에 있다 — 완전한 샌드박스는 아니다(확인 필요).
-- `literal_eval` 은 bytes 리터럴과 `...`(Ellipsis)도 받는다고 알려져 있다(확인 필요).
+- `ast.dump` 의 `indent` 인자는 3.9 에서 들어왔다.
+- `ast.parse` 에 `type_comments=True` · `feature_version` 같은 선택 인자가 있다.
+- `ast.walk(tree)` 는 순서를 따지지 않고 모든 노드를 한 번씩 내놓는 생성기라, 단순 집계에는 클래스 없이도 쓸 수 있다.
+- `ast.copy_location(new, old)` 는 옛 노드의 위치를 새 노드에 옮겨 줘서, 변환 뒤 오류 줄 번호를 원래 코드에 맞추는 데 쓴다.
+- `async def` 는 `FunctionDef` 가 아니라 `AsyncFunctionDef` 노드라, 원본의 `visit_FunctionDef` 만으로는 비동기 함수를 놓친다(Python 3.12.3 에서 돌려 확인).
+- 위치 인자 이름만 `node.args.args` 에 있고, `*args` · 키워드 전용 인자 · 위치 전용 인자는 다른 필드(`vararg` · `kwonlyargs` · `posonlyargs`)에 있다.
+- `literal_eval` 은 코드를 실행하지 않을 뿐 공격에서 자유롭지는 않다. 공식 문서는 비교적 작은 입력으로도 메모리나 C 스택을 바닥내 프로세스를 죽일 수 있다고 경고하고, 그래서 믿을 수 없는 데이터에 쓰는 것을 권하지 않는다고 적는다 — `eval` 보다 안전하지만 완전한 샌드박스는 아니다.
+- `literal_eval` 은 bytes 리터럴과 `...`(Ellipsis)도 받는다. `1+2j` 같은 복소수 표기도 숫자 리터럴로 받는다(Python 3.12.3 에서 돌려 확인).
 - 주석 · 서식까지 보존하며 고쳐 쓰려면 표준 `ast` 대신 구체 구문 트리(CST)를 다루는 외부 도구를 쓰기도 한다(확인 필요).
