@@ -371,3 +371,81 @@
 - 쓴 쪽과 따로 원문 스물셋을 새로 받아(POSIX 두 장 · PCRE2 10.42 의 문서 · RE2 의 문법 글과 머리말 · Go 1.27.1 의 소스 · Cox 의 글 둘 · 파이썬 3.12.3 의 `re` 문서 · GNU grep 3.11 의 배포 묶음과 설명서 · Prometheus v3.17.0 · nginx · YAML · RFC 8259 · TOML) 정리 글의 사실 문장 약 120개와 정답 글의 인용을 대조했다. 영문 인용은 글자가 모두 같았다. 여덟 실험과 `q-checks` · `v-more` 를 다시 돌려 글에 실은 출력 블록이 글자까지 같은 것을 보았고, 반례를 찾는 패턴 열다섯 가지를 더 돌렸다.
 - 고친 곳: 정리 글 17 · 질문 글 1 · 정답 글 2 · 단계 학습 1 · 이 절 2. 큰 것은 넷이다 — `[[:digit:]]` 이 로캘을 따른다고 적은 것(표준은 어느 로캘에서나 `0` ~ `9` 만 넣는다), `[0-9]` 를 직접 적으면 어느 엔진에서나 같다고 적은 것(POSIX 는 `C` 로캘 밖에서 범위의 뜻을 정하지 않는다), nginx 가 감싸지 않은 `{` 를 블록의 시작으로 읽는다고 적은 것(문서에는 뜨지 못하고 내는 오류 문구만 있다), 모르는 영문자를 거절하는 쪽에서 PCRE2 를 빠뜨린 것.
 - 남은 약한 곳: 묶음의 값(GNU sed)과 GNU `grep -E` 가 `a++b` · `(?=b)` 를 읽는 법은 실행 결과뿐이고, nginx 와 Prometheus 는 문서와 소스의 문장만으로 적었다.
+
+## 06-env-files-and-interpolation — .env 파일과 치환 (2026-12-31)
+
+### 범위
+
+- `.env` 에 표준이 없고 문법을 읽는 프로그램이 정한다는 것(독자 여섯), 따옴표를 벗기는 독자와 값에 넣는 독자, 값 안의 `#` · `=` 둘레의 빈칸 · `export`, 큰따옴표 안의 백슬래시와 여러 줄짜리 값, `$` 를 치환하는 독자와 받는 꼴, 셸의 `${…}` 꼴 가운데 다른 독자가 받는 것과 모르는 꼴을 다루는 법(거절 · 글자 그대로 · 다른 이름), 같은 이름이 환경에 이미 있을 때 남는 쪽과 `=` 없는 키, Compose 가 env 파일을 읽는 두 자리(`.env` 와 `env_file`).
+- 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 01 ~ 05번과 같고 독자는 여섯이다 — bash 의 `set -a; . 파일`, compose-go(Docker Compose 가 쓰는 라이브러리), docker/cli 의 `pkg/kvfile`(`docker run --env-file`), systemd 의 `EnvironmentFile=`, python-dotenv, dotenv(npm).
+- 범위를 좁혔다(아래 "이미 있어 뺀 것"). 셸의 기본값 네 꼴의 뜻, 인용과 확장의 차례, 환경이 자식에게 건네지는 법, 설정을 환경 변수로 넣는 까닭과 비밀값을 이미지에 넣지 않는 법, `load_dotenv` 를 쓰는 법은 이미 있는 글을 가리키고 다시 설명하지 않았다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(443줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`README.md`)에 06번 줄을 더했다.
+
+### 꼴에서 정한 것
+
+- 절 골격 · 세 층의 이름 · 질문 글의 꼴은 01 ~ 05번을 그대로 따랐다. 「표준 보장」은 POSIX 의 환경 변수와 셸뿐이다 — `.env` 형식에는 표준이 없어 Compose 명세 · 각 프로그램의 문서와 소스의 문장을 「구현(읽는 프로그램)」 층에 두었다.
+- 출력의 줄은 같은 파일을 여러 독자에게 주고 저마다 그 키가 어떤 값이 됐는지를 파이썬의 `repr` 로 찍은 것이다. 키가 없으면 `(not set)`, 거절은 `ERR`, 경고와 표준 오류의 첫 줄은 괄호 안에 적었다. 읽은 파일의 경로는 `FILE` 로, bash 가 읽은 `$$`(프로세스 번호)는 `<PID>` 로 바꿔 찍었다.
+- Compose 와 `docker run --env-file` 은 그 프로그램이 쓰는 라이브러리(compose-go 의 `dotenv` · `cli`, docker/cli 의 `pkg/kvfile`)를 작은 Go 프로그램에서 직접 불렀다. `docker` 명령은 돌리지 않았고 글에 그렇게 적었다. compose-go 의 판은 받은 날의 최신 Docker Compose(v5.8.1)가 `go.mod` 에 고정한 v2.17.0 이다.
+- 정리 글과 정답 글의 출력 블록은 틀에 실행 결과 파일을 끼워 넣어 만들었다(손으로 옮긴 글자가 없다).
+- 질문의 입력은 정리 글의 것과 글자가 다르다. 그 입력을 그대로 돌린 출력(`q-checks.py`)을 정답 글에 실었다.
+- 낱말: interpolation · variable expansion 은 「치환」, 읽는 프로그램은 05번을 따라 「독자」, export 는 「내보내기」로 적었다. 제품 이름과 옵션(`env_file` · `--env-file` · `EnvironmentFile=`)은 원문 그대로다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `issue/` 에서 dotenv · `.env` · `env_file` · `--env-file` · `EnvironmentFile` 을 찾았다. 판정은 (나)다 — `.env` 를 쓰는 글은 여럿 있고, 독자마다 문법이 다른 것을 축으로 삼은 글은 없다.
+- `languages/shell/syntax/05-variables-arrays-and-parameter-expansion` (3)절 — 기본값 네 꼴과 콜론의 뜻. (6)절은 그것을 다시 설명하지 않고 Compose · python-dotenv 가 그 가운데 어디까지 받는가만 보였다.
+- `languages/shell/syntax/02-quoting-and-expansion-order` — 인용과 확장의 차례. 셸이 `.env` 의 줄을 명령으로 읽는 까닭은 가리키기만 했다.
+- `issue/shell/quoting-expansion-layers` — dotenv 를 `source` 해서 난 사고의 카드. 가리켰다.
+- `cs/os/41-shell-pipes-and-process-environment` — 환경 변수가 `execve` 로 건네지는 사본이라는 것. 가리켰다.
+- `cs/software-design/48-configuration-and-12factor` — 설정을 환경으로 넣는 까닭, 비밀이 이미지 레이어에 남는 것. 비밀값을 어디에 두는가는 쓰지 않았다.
+- `cs/engineering-practice/08-container-image-optimization` — `.dockerignore` 없이 `.env` 가 이미지에 드는 것. 겹치지 않아 가리키지 않았다.
+- `playground/python/python-patterns/11-config-management` — `load_dotenv()` 가 기본으로 덮지 않는 것(8번 함정)과 `.env.example`. (7)절은 그 위에 다른 독자와의 견줌과 치환이 보는 차례만 얹었다. 그 글은 `override` 의 동작을 "버전별 차이는 확인 필요"로 남겼다 — 여기서 1.2.5 로 돌렸다.
+- `playground/rust/rust-practical/11-config` — `dotenv` 크레이트를 한 줄로 말한다. 러스트의 독자는 돌리지 않았다.
+
+### 연 출처
+
+원문을 받아 읽었다(받은 날의 시계는 2027-01-02).
+
+- POSIX.1-2024 XCU 2장 Shell Command Language — 2.2.2 · 2.2.3(인용) · 2.6.2(매개변수 확장) · `dot`(파일을 명령으로 읽어 지금의 환경에서 실행) · `set` 의 `-a`. <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html> · XBD 8장 Environment Variables(이름의 글자 · 같은 이름이 둘일 때) <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html>
+- Compose 명세(공식 저장소 `compose-spec/compose-spec` 의 `main`, 2026-12-14 의 커밋) — `12-interpolation.md`(받는 꼴 · `$$` · 없는 변수의 경고)와 `container_spec.md` 의 `env_file`(형식의 규칙 · `format: raw` · `environment` 와의 차례).
+- Docker 의 Compose 문서(공식 저장소 `docker/docs` 의 `main`) — `variable-interpolation.md`(`.env` 의 문법 · 치환의 차례) · `envvars-precedence.md`(컨테이너 환경의 차례와 표) · `set-environment-variables.md` · `best-practices.md` · `envvars.md`.
+- compose-go v2.17.0 — `dotenv/parser.go`(키 · 따옴표 · 주석 · 이스케이프) · `dotenv/godotenv.go` · `dotenv/env.go`(치환이 지금의 환경을 먼저 보는 것) · `dotenv/format.go` · `template/template.go` · `cli/options.go`(`WithEnvFiles` · `WithDotEnv`).
+- Docker Compose v5.8.1 — `go.mod`(compose-go 와 docker/cli 의 판) · `cmd/compose/compose.go`(`raw` 꼴을 등록하는 자리의 주석 · 옵션을 거는 차례).
+- docker/cli v29.10.1 — `pkg/kvfile/kvfile.go`(문서 주석과 파서) · `docs/reference/commandline/container_run.md`(`--env-file`).
+- systemd 255 — `man/systemd.exec.xml` 의 `Environment=` · `EnvironmentFile=`.
+- python-dotenv 1.2.5(받은 날의 최신 릴리스) — `README.md`(File format · Variable expansion) · `src/dotenv/parser.py` · `main.py`(`resolve_variables`) · `variables.py`.
+- dotenv(npm) 18.0.10(받은 날의 최신) — `README.md`(파싱 규칙 · 주석 · `override`) · `lib/main.js`.
+- Node.js 의 문서(공식 저장소의 `main`) — `doc/api/environment_variables.md`(자체 명세라는 문장 · 문법) · `doc/api/cli.md` 의 `--env-file`.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: bash 5.2.21 · compose-go v2.17.0 · docker/cli v29.10.1 의 `pkg/kvfile` · systemd 255(`systemd-run --user` 의 `EnvironmentFile=`) · python-dotenv 1.2.5 / Python 3.12.3 · dotenv(npm) 18.0.10 / Node 18.19.1 · Go 1.27.1 · Ubuntu 24.04.5 LTS. `env -i` 에 `PATH` · `HOME` · `XDG_RUNTIME_DIR` · `LC_ALL=C.UTF-8` · `TZ=UTC`.
+- 돌린 것: 여섯 독자의 격자(`e1`) · 따옴표(`e2`) · `#` 와 `export`(`e3`) · 백슬래시와 여러 줄(`e4`) · `$`(`e5`) · `${…}` 의 꼴(`e6`) · 환경과 파일의 차례(`e7`) · Compose 의 두 자리(`e8` — compose-go 로 프로젝트를 읽어 서비스의 이미지 · 명령 · 환경을 찍었다) · 질문의 입력(`q-checks`) · 작은 확인(`v-more` — 정리 글이 출력 없이 적은 사실과 단계 학습의 바꾼 질문에 적은 답). systemd 가 `export` 줄에 남기는 저널의 한 줄은 따로 한 번 보았다.
+- 출력은 `FILE` · `<PID>` 로 바꿔 찍은 것 말고는 고친 글자가 없다.
+- 돌리지 않은 것: `docker` 와 `docker compose` 명령(Docker 는 쓰지 않았다), Compose 의 `format: raw`(compose-go 만으로는 그 꼴이 등록되지 않아 오류가 난다 — 명세와 소스 주석의 문장으로만 적었다), Node.js 의 `--env-file`(이 PC 의 Node 18 에 없다 — 문서의 문장으로만 적었다), dotenv-expand · dotenvx, Go 의 godotenv, 루비의 dotenv, 러스트의 dotenvy, Spring Boot, `dash` 같은 다른 셸, 우분투 패키지의 python-dotenv 1.0.1.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/config-formats/05-regex-dialects-pcre-re2-posix/2-summary.md` 의 들머리("뒤로는 같은 갈래의 06번(`.env` 파일과 치환)으로 넘어간다") — 06번으로 가는 링크.
+- `languages/shell/syntax/05-variables-arrays-and-parameter-expansion/2-summary.md` 의 (3)절 끝이나 관련 자료 — "같은 `${x:-w}` 꼴을 Compose 와 python-dotenv 가 어디까지 받는가는 `languages/config-formats/06-env-files-and-interpolation` (6)절".
+- `languages/shell/syntax/02-quoting-and-expansion-order/2-summary.md` 의 관련 자료(`issue/shell/quoting-expansion-layers` 를 가리키는 줄 옆) — "`.env` 를 `source` 하면 줄이 명령으로 읽히는 것과 다른 독자와의 차이는 config-formats/06".
+- `cs/software-design/48-configuration-and-12factor/2-summary.md` 의 관련 주제 — "env 파일의 글자가 독자마다 다른 값이 되는 자리는 config-formats/06".
+- `cs/os/41-shell-pipes-and-process-environment/2-summary.md` 의 장애 3("셸에서는 되는데 서비스로 띄우면 환경 변수가 없다") — "systemd 의 `EnvironmentFile=` 이 셸과 다르게 읽는 줄(`export` · `\n` · 줄 가운데의 `#`)은 config-formats/06".
+- `playground/python/python-patterns/11-config-management/2-summary.md` 의 8번 함정이나 관련 자료 — "`load_dotenv` 의 치환이 받는 꼴과 다른 독자와의 차이는 config-formats/06 (5) ~ (7)절".
+- `languages/config-formats/README.md` 에는 줄을 이미 더했다.
+
+### 확인하지 못한 것
+
+- `docker` 명령을 돌리지 않았다. Compose 와 `docker run --env-file` 에 대해 적은 것은 문서 · 명세의 문장과, 그 프로그램이 쓰는 라이브러리를 직접 부른 결과다. `docker compose` 가 compose-go 를 부르기 전후에 더 하는 일(옵션을 두 번 거는 것 · `COMPOSE_*` 변수)이 값을 바꾸는 자리가 있는지는 확인하지 않았다. `docker run` 이 `-e` 와 `--env-file` 이 겹칠 때 무엇을 남기는가는 확인하지 않았고 글에도 적지 않았다(표의 그 칸은 「해당 없음」).
+- (8)절의 서비스 환경은 compose-go 의 `WithServicesEnvironmentResolved(true)` 로 풀어 찍은 것이다. Docker Compose 가 컨테이너를 만들 때 쓰는 길과 같은 함수인지는 소스에서 따라가 보지 않았다. `environment` 에 이름만 적은 변수의 차례(셸 → `.env`)는 문서의 표 10 · 11줄과 이 실험이 같았다.
+- python-dotenv 가 작은따옴표 안의 `${…}` 를 치환하는 것, `:-` 가 빈 값을 기본값으로 바꾸지 않는 것, `${X-d}` 를 이름 `X-d` 로 읽는 것은 1.2.5 의 실행 결과이고 `variables.py` · `main.py` 의 코드와 맞는다. README 에는 이 자리의 문장이 없어 「이 PC의 관찰」로 적었다. 다른 판(우분투 패키지의 1.0.1)은 돌리지 않았다.
+- 닫는 따옴표 뒤에 글자가 남은 줄(`A="x" y`)을 여섯이 다섯 가지로 읽은 것은 실행 결과뿐이다.
+- systemd 는 `systemd-run --user` 의 임시 유닛으로 돌렸다. 유닛 파일에 적은 `EnvironmentFile=` 과 다르게 읽는 자리가 있는지는 확인하지 않았다(같은 설정이다). 환경에 미리 넣는 값은 유닛의 `Environment=` 로 주었다 — (7)절의 "환경에 이미 있는 값"이 systemd 에서는 그것이다.
+- dotenv(npm)의 주석 규칙이 v15 에서 바뀌었다는 것은 README 의 문장이고 옛 판을 돌려 보지 않았다. dotenv 18 에는 파서가 둘 있다(`parseRegex` · `parseFast`) — `parse()` 가 어느 쪽을 쓰는지는 가르지 않고 `parse()` 의 결과만 적었다.
+- Node.js 의 문서는 `main` 의 것이다. `--env-file` 이 20.6 에 들어왔다는 것은 그 문서의 이력 칸(`added: v20.6.0`)이다.
+- Compose 의 env 파일이 `:` 를 구분 글자로 받는다는 문장은 Docker 문서에 있고 명세의 `env_file` 절에는 없다. compose-go 는 받았다.
+- 인용 가운데 줄이 나뉜 것은 이어 붙여 적었다(Go 소스의 `//` 주석 · 문서의 문단). systemd 설명서는 XML 원본의 표시를 떼고 적었다. 영문 인용 마흔네 개는 받은 원문과 글자를 대조했다(`quote-check.py` — 못 찾은 것 0).
+- `languages/` 는 검사기의 `check_notes.py --all` 이 보지 않는다(PASS 수가 늘지 않는다). 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 바깥 링크 열일곱 개의 응답(200)은 따로 했다. 질문 글의 꼴 검사(`check_question_form.py`)는 이 폴더를 본다.
+- 초안 날짜는 작업의 기준일(2026-12-31)로 적었고, 실험을 돌리고 출처를 받은 날의 시계는 2027-01-02 였다. 글의 「실행 환경」에는 시계의 날짜를 적었다.
