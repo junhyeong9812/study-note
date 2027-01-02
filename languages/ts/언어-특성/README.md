@@ -68,7 +68,7 @@ TypeScript는 **공사 전에 도면을 살피고 도장을 찍어 주는 사람
 
 ## 1. 출발점 — 규모가 커진 JavaScript
 
-TypeScript는 새 실행 환경을 만들려는 언어가 아니라 **JavaScript로 큰 프로그램을 짜는 불편**에서 나왔다. 2012년 10월 1일의 공개 글은 첫 문장에서 풀려는 문제를 하나로 적는다 — "JavaScript 개발을 규모에 맞게 키우는 것." 까닭도 적었다. JavaScript는 웹 페이지의 스크립트 언어로 설계돼서 큰 응용 프로그램을 쓰고 유지하는 데 필요한 기능, 특히 "컴포넌트 사이와 개발자 사이에 뚜렷한 계약을 만드는" 기능이 빠져 있다는 것이다([TypeScript: JavaScript Development at Application Scale](https://learn.microsoft.com/en-us/archive/blogs/somasegar/typescript-javascript-development-at-application-scale)).
+TypeScript는 새 실행 환경을 만들려는 언어가 아니라 **JavaScript로 큰 프로그램을 짜는 불편**에서 나왔다. 2012년 10월 1일의 공개 글은 이 언어를 소개하는 첫 문장에서 풀려는 문제를 하나로 적는다 — "JavaScript 개발을 규모에 맞게 키우는 것." 까닭도 적었다. JavaScript는 웹 페이지의 스크립트 언어로 설계돼서 큰 응용 프로그램을 쓰고 유지하는 데 필요한 기능, 특히 "컴포넌트 사이와 개발자 사이에 뚜렷한 계약을 만드는" 기능이 빠져 있다는 것이다([TypeScript: JavaScript Development at Application Scale](https://learn.microsoft.com/en-us/archive/blogs/somasegar/typescript-javascript-development-at-application-scale)).
 
 같은 글에서 뒤의 절들을 묶는 조건이 둘 나온다.
 
@@ -85,7 +85,7 @@ Strada라는 사내 프로젝트에서 0.8 공개와 1.0까지의 이야기, 그
 
 핸드북은 이 성질을 한 문장으로 적는다 — "타입 표기는 프로그램의 실행 중 동작을 절대 바꾸지 않는다." 타입 표기는 JavaScript의 일부가 아니어서 TypeScript를 그대로 돌릴 수 있는 브라우저나 실행기가 없고, 그래서 컴파일러가 TypeScript에만 있는 코드를 벗겨 내거나 바꿔야 한다([Handbook — The Basics, Erased Types](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#erased-types)).
 
-얻는 것은 분명하다. 결과물이 그냥 JavaScript이므로 JavaScript가 도는 모든 곳에서 돌고, 타입을 적었다고 느려지지 않는다(§1의 목표 "실행 중 부담을 지우지 않는다"). 타입을 위한 런타임 라이브러리도 없다.
+얻는 것은 분명하다. 결과물이 그냥 JavaScript이므로 (`target` 으로 고른 문법을 아는 실행기라면) 어디서나 돌고, 타입을 적었다고 느려지지 않는다(§1의 목표 "실행 중 부담을 지우지 않는다"). 타입을 위한 런타임 라이브러리도 없다.
 
 내는 것은 **경계**다. 컴파일러가 본 적 없는 값 — 네트워크 응답, 파일, 사용자 입력 — 에는 적어 둔 타입이 약속일 뿐이고, 실행 중에 그 약속을 확인할 것이 남아 있지 않다.
 
@@ -181,7 +181,7 @@ e2b-index.ts(2,7): error TS2322: Type 'number | undefined' is not assignable to 
 exit=1
 ```
 
-`[측정]` 빈 배열의 0번을 읽은 값의 타입이 `number` 로 나온다. 아래 세 줄이 보여 주듯 이것을 막는 설정(`noUncheckedIndexedAccess`)이 따로 있는데 기본으로는 꺼져 있다 — 켜면 배열을 읽는 자리마다 `undefined` 를 처리해야 하기 때문이다. "옳음과 생산성의 균형"이 무슨 뜻인지를 설정 하나가 보여 준다. 이 설정이 잡는 것과 부르는 비용은 [syntax 41](../syntax/41-index-and-optional-property-strict-flags/2-summary.md)에 있다.
+`[측정]` 빈 배열의 0번을 읽은 값의 타입이 `number` 로 나온다. 아래 세 줄이 보여 주듯 이것을 막는 설정(`noUncheckedIndexedAccess`)이 따로 있는데 기본으로는 꺼져 있다. 켜면 `rates[0]` 처럼 번호로 읽는 자리마다 `undefined` 를 처리해야 한다 — "옳음과 생산성의 균형"이 무슨 뜻인지를 설정 하나가 보여 준다. 이 설정이 잡는 것과 부르는 비용은 [syntax 41](../syntax/41-index-and-optional-property-strict-flags/2-summary.md)에 있다.
 
 여기에 개발자가 직접 여는 문이 더해진다. `any` 는 그 값에 대한 검사를 모두 끄고, 단언(`as`)과 `!` 는 컴파일러의 판단을 개발자의 말로 덮는다([syntax 30](../syntax/30-type-assertions-and-non-null/2-summary.md)). 그래서 TypeScript에서 "컴파일을 통과했다"가 뜻하는 것은 "타입 오류가 없다"가 아니라 **"검사기가 보는 범위에서, 개발자가 덮지 않은 자리에는 어긋남이 없다"**다. [Rust](../../rust/언어-특성/README.md)가 컴파일 통과에 거는 보증과는 무게가 다르다.
 
@@ -191,7 +191,7 @@ exit=1
 
 TypeScript에서 두 타입이 맞는지는 선언한 이름이 아니라 **멤버의 모양**으로 정한다. 핸드북은 까닭을 JavaScript에서 찾는다 — 구조적 타입 시스템은 "JavaScript 코드가 보통 쓰이는 방식에 바탕을 두고" 설계했고, JavaScript는 함수 식과 객체 리터럴 같은 이름 없는 객체를 널리 쓰므로 이름으로 맞추는 쪽보다 구조로 맞추는 쪽이 훨씬 자연스럽다는 것이다([Handbook — Type Compatibility](https://www.typescriptlang.org/docs/handbook/type-compatibility.html)). §1의 조건("기존 JavaScript를 그대로")이 타입을 맞추는 규칙까지 정한 셈이다.
 
-얻는 것은 **이미 있는 코드에 타입을 씌울 수 있다**는 점이다. 클래스를 상속하거나 `implements` 를 적지 않은 객체 리터럴도 모양만 맞으면 그 타입이다. 고치지 않은 라이브러리에 바깥에서 타입을 붙이는 일(§5의 선언 파일)이 이 규칙 위에서 된다.
+얻는 것은 **이미 있는 코드에 타입을 씌울 수 있다**는 점이다. 클래스를 상속하거나 `implements` 를 적지 않은 객체 리터럴도 모양만 맞으면 그 타입이다. 고치지 않은 라이브러리에 바깥에서 타입을 붙이는 일(§5의 선언 파일)과도 잘 맞는다 — 핸드북도 JavaScript 라이브러리에 있는 관계를 나타내기에 구조로 맞추는 쪽이 자연스럽다고 적는다.
 
 내는 것은 **뜻이 다른데 모양이 같은 값**이 섞이는 것이다.
 
@@ -220,7 +220,7 @@ $ node out/e3-structural.js
 { amount: 15003 }
 ```
 
-`[측정]` 원과 달러를 더했는데 컴파일러는 막지 않았다. `Won` 과 `Dollar` 가 이름만 다르고 모양이 같아서 같은 타입으로 통한다. 핸드북은 이름으로 맞추는 C#이나 Java 같은 언어에서는 이런 코드가 오류라고 적는다(위 문서). TypeScript에서 이 구분을 세우려면 모양에 표식을 하나 더 넣는 관용구(브랜드 타입)를 **개발자가 직접** 써야 한다 — 언어가 주는 것이 아니라 규칙의 틈을 쓰는 것이다. 구조적 타입의 규칙과 브랜드 타입은 [syntax 05](../syntax/05-structural-typing/2-summary.md)가 실험과 함께 다룬다.
+`[측정]` 원과 달러를 더했는데 컴파일러는 막지 않았다. `Won` 과 `Dollar` 가 이름만 다르고 모양이 같아서 같은 타입으로 통한다. C#이나 Java처럼 이름으로 맞추는 언어에서는 모양이 같아도 관계를 선언하지 않은 타입은 대입할 수 없다(위 문서가 `Pet` 과 `Dog` 의 예로 든다). TypeScript에서 이 구분을 세우려면 모양에 표식을 하나 더 넣는 관용구(브랜드 타입)를 **개발자가 직접** 써야 한다 — 언어가 주는 것이 아니라 규칙의 틈을 쓰는 것이다. 구조적 타입의 규칙과 브랜드 타입은 [syntax 05](../syntax/05-structural-typing/2-summary.md)가 실험과 함께 다룬다.
 
 ---
 
@@ -271,7 +271,7 @@ TypeError: Cannot read properties of null (reading 'length')
 
 ## 6. 검사와 실행의 분업 — 돌리는 쪽은 검사하지 않는다
 
-타입이 실행에 영향을 주지 않으므로(§2) **검사하는 일과 JavaScript로 바꾸는 일이 서로 기대지 않는다.** 컴파일러부터 그렇다. 핸드북의 「Emitting with Errors」는 타입 오류가 있어도 `tsc` 가 결과 파일을 내놓는다고 적고 이것을 TypeScript의 핵심 가치 하나로 설명한다 — "대개는 당신이 TypeScript보다 더 잘 안다." 돌아가던 JavaScript를 옮겨 오는 동안 타입 오류 때문에 실행을 막을 까닭이 없다는 것이다. 막고 싶으면 `noEmitOnError` 를 켠다([Handbook — The Basics, Emitting with Errors](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#emitting-with-errors)).
+타입이 실행에 영향을 주지 않으므로(§2) **검사하는 일과 JavaScript로 바꾸는 일이 거의 서로 기대지 않는다**(다른 파일의 `const enum` 값을 끼워 넣는 것처럼 타입 정보가 있어야 하는 변환이 예외다). 컴파일러부터 그렇다. 핸드북의 「Emitting with Errors」는 타입 오류가 있어도 `tsc` 가 결과 파일을 내놓는다고 적고 이것을 TypeScript의 핵심 가치 하나로 설명한다 — "대개는 당신이 TypeScript보다 더 잘 안다." 돌아가던 JavaScript를 옮겨 오는 동안 타입 오류 때문에 실행을 막을 까닭이 없다는 것이다. 막고 싶으면 `noEmitOnError` 를 켠다([Handbook — The Basics, Emitting with Errors](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#emitting-with-errors)).
 
 이 분리가 실행기 쪽으로 넓어졌다. Node.js는 지울 수 있는 TypeScript 문법만 든 파일을 그대로 실행한다. Node.js 문서가 적는 방식은 "TypeScript 문법을 공백으로 바꾸고, 타입 검사는 하지 않는다"이다. 이 기능(type stripping)은 22.6.0에 들어와 23.6.0과 22.18.0에서 기본으로 켜졌고 25.2.0과 24.12.0에서 안정 단계가 됐다([Node.js — Modules: TypeScript](https://nodejs.org/api/typescript.html)). 이 PC의 Node.js는 18이라 이 기능은 **돌리지 않았다**.
 
@@ -294,8 +294,8 @@ TypeError: Cannot read properties of null (reading 'length')
 
 ```text
 [측정] tsc 7.0.2 · 파일 600개 · 182,398줄(만들어 낸 단순한 코드) · --noEmit · 세 번씩
-기본(검사기 4개)           1.80 ~ 1.83 s   CPU 시간 9.0 ~ 10.0 s   최대 메모리 1.0 ~ 1.1 GB
---singleThreaded         5.20 ~ 5.38 s   CPU 시간 6.4 ~ 6.7 s    최대 메모리 1.1 GB
+기본(검사기 4개)           1.80 ~ 1.83 s   사용자 CPU 9.0 ~ 10.0 s   최대 메모리 1.0 ~ 1.1 GB
+--singleThreaded         5.20 ~ 5.38 s   사용자 CPU 6.4 ~ 6.7 s    최대 메모리 1.1 GB
 
 한 줄짜리 파일
 tsc --noEmit hello.ts    0.42 ~ 0.43 s
@@ -310,7 +310,7 @@ node hello.js            0.08 ~ 0.10 s
 
 ## 8. 호환성과 판 — 판 번호가 약속하지 않는 것
 
-TypeScript의 판 번호는 **시맨틱 버저닝(semantic versioning, 호환을 깨면 맨 앞 번호를 올리는 규칙)을 따르지 않는다.** 공식 저장소의 「TypeScript는 시맨틱 버저닝을 따라야 한다」는 이슈(2017년)에 저장소 쪽이 답한 말이 그대로다 — TypeScript는 깨는 변경이 주 판을 뜻한다는 의미의 시맨틱 버저닝을 따른다고 한 적이 없고, 약속하는 것은 안정판이 나온 뒤의 패치 판(2.1.5와 2.1.6 사이)에서 깨지 않는다는 것이다. 그래서 의존성은 `^2` 가 아니라 `^2.1` 처럼 **둘째 자리까지** 고정하라고 권한다. TypeScript 팀의 다른 사람은 까닭을 이렇게 댔다 — 규칙을 글자대로 따르면 "말 그대로 모든 릴리스가 주 판이 된다." 틀린 타입을 내던 것이나 오류를 내지 못하던 것을 고치는 일이 모두 깨는 변경이고, 그런 수정을 판마다 수십 개씩 하기 때문이다([microsoft/TypeScript#14116](https://github.com/microsoft/TypeScript/issues/14116)).
+TypeScript의 판 번호는 **시맨틱 버저닝(semantic versioning, 호환을 깨면 맨 앞 번호를 올리는 규칙)을 따르지 않는다.** 공식 저장소의 「TypeScript는 시맨틱 버저닝을 따라야 한다」는 이슈(2017년)에 저장소 쪽이 답한 말이 그대로다 — TypeScript는 깨는 변경이 주 판을 뜻한다는 의미의 시맨틱 버저닝을 따른다고 한 적이 없고, 약속하는 것은 안정판이 나온 뒤의 패치 판(2.1.5와 2.1.6 사이)에서 깨지 않는다는 것이다. 그래서 의존성은 첫 자리만이 아니라 **둘째 자리까지** 고정하라고 권한다. 다만 그 답이 예로 든 `^2.1` 은 npm의 규칙으로는 2.9도 받아들인다 — 둘째 자리에서 멈추려면 `~2.1` 로 적어야 하고, 같은 이슈의 뒤 댓글도 그렇게 짚는다. TypeScript 팀의 다른 사람은 까닭을 이렇게 댔다 — 규칙을 글자대로 따르면 "말 그대로 모든 릴리스가 주 판이 된다." 틀린 타입을 내던 것이나 오류를 내지 못하던 것을 고치는 일이 모두 깨는 변경이고, 그런 수정을 판마다 수십 개씩 하기 때문이다([microsoft/TypeScript#14116](https://github.com/microsoft/TypeScript/issues/14116)).
 
 이것은 타입 검사기라는 물건의 성질이다. 검사기가 나아진다는 것은 **어제 통과하던 코드가 오늘 오류가 된다**는 뜻이다. 설정 문서도 `strict` 항목에 같은 말을 적어 둔다 — 앞으로의 판이 이 플래그 아래에 더 엄격한 검사를 넣을 수 있으므로 TypeScript를 올리면 프로그램에 새 타입 오류가 생길 수 있다([TSConfig — strict](https://www.typescriptlang.org/tsconfig/#strict)). 설계 목표의 약속은 "1.0 으로부터 **큰** 깨는 변경을 일으키지 않는다"까지다([TypeScript Design Goals](https://github.com/microsoft/TypeScript/wiki/TypeScript-Design-Goals)).
 
@@ -318,15 +318,15 @@ TypeScript의 판 번호는 **시맨틱 버저닝(semantic versioning, 호환을
 
 | 판 | 공개 | 무엇이 바뀌었나 |
 |---|---|---|
-| 6.0 | 2026-03-23 | JavaScript로 짠 코드베이스의 마지막 판이자 5.9와 7.0 사이의 다리. `strict` 가 기본으로 켜지고 `target: es5` · `baseUrl` · `moduleResolution node10` 등이 폐기 예고됐다 |
+| 6.0 | 2026-03-23 | JavaScript로 짠 코드베이스의 마지막 판으로 예고된, 5.9와 7.0 사이의 다리. `strict` 가 기본으로 켜지고 `target: es5` · `baseUrl` · `moduleResolution node10` 등이 폐기 예고됐다 |
 | 7.0 | 2026-07-08 | Go로 옮긴 컴파일러. 6.0의 새 기본값을 그대로 받고, 6.0이 폐기 예고한 것을 오류로 만들었다. 프로그램에서 부르는 API 없이 나왔다 |
-| 7.1 | 2026-12-17 | 새 API가 실렸다(6.0까지의 것과 다르다) |
+| 7.1 | 2026-12-17 | 새 API가 실렸다(6.0까지의 것과 다르다). `.vue` 같은 파일을 읽게 하는 연결 지점(content mapper)이 생겼다 |
 
 (출처: [Announcing TypeScript 6.0](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/) · [7.0](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) · [7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/))
 
-7.0의 공지는 6.0에서 깨끗이 컴파일되는 코드가 (정한 조건 아래에서) 7.0에서도 똑같이 컴파일돼야 한다고 적는다. 깨진 쪽은 언어가 아니라 **도구**다. 컴파일러를 자기 안에 끼워 쓰는 도구는 7.0에 API가 없어 6.0에 머물러야 했고, 공지는 Vue · MDX · Astro · Svelte 등을 쓰는 프로젝트가 당분간 6.0을 계속 써야 한다고 적었다. TypeScript를 고른다는 것은 언어만이 아니라 **컴파일러에 붙어 사는 도구의 묶음**을 고르는 일이고, 그 묶음의 판이 함께 맞아야 한다.
+7.0의 공지는 6.0에서 깨끗이 컴파일되는 TypeScript 코드라면 거의 모두 (정한 조건 아래에서) 7.0에서도 똑같이 컴파일돼야 한다고 적는다. 다만 JavaScript 파일의 검사는 JSDoc의 몇 가지 꼴을 더 받지 않게 바뀌었다. 더 크게 걸린 쪽은 **도구**다. 컴파일러를 자기 안에 끼워 쓰는 도구는 7.0에 API가 없어 6.0에 머물러야 했고, 공지는 Vue · MDX · Astro · Svelte 등을 쓰는 프로젝트가 당분간 6.0을 계속 써야 한다고 적었다. 다섯 달 뒤의 7.1이 이 자리를 메우기 시작했다 — 공지는 이 넷의 content mapper가 이미 시제품이나 구현으로 나와 있고 일부는 정식 판 전이라고 적는다. TypeScript를 고른다는 것은 언어만이 아니라 **컴파일러에 붙어 사는 도구의 묶음**을 고르는 일이고, 그 묶음의 판이 함께 맞아야 한다.
 
-타입 선언의 생태계에도 창이 있다. 라이브러리의 타입을 모아 둔 DefinitelyTyped는 나온 지 두 해가 안 된 TypeScript 판에서만 패키지를 시험한다([DefinitelyTyped — Support Window](https://github.com/DefinitelyTyped/DefinitelyTyped#support-window)). 컴파일러를 오래 묵히면 새로 받은 선언 파일이 읽히지 않을 수 있다.
+타입 선언의 생태계에도 창이 있다. 라이브러리의 타입을 모아 둔 DefinitelyTyped는 나온 지 두 해가 안 된 TypeScript 판에서만 패키지를 시험한다([DefinitelyTyped — Support Window](https://github.com/DefinitelyTyped/DefinitelyTyped#support-window)). 컴파일러를 오래 묵히면 새로 받은 선언 파일이 읽히지 않을 수 있고, 그때는 TypeScript 판마다 붙은 태그로 예전 패키지를 받아야 한다(같은 문서).
 
 운영에서의 뜻은 둘이다 — **컴파일러의 판을 둘째 자리까지 고정하고, 올리는 일을 새 오류를 고치는 작업으로 잡는다.** 그리고 올리지 않고 버틸 수 있는 기간에도 끝이 있다. 판마다 들어온 기능은 [syntax 목록의 「버전 기준」](../syntax/README.md)에 표로 있다.
 
@@ -357,7 +357,7 @@ TypeScript의 판 번호는 **시맨틱 버저닝(semantic versioning, 호환을
 
 - **들어오는 값까지 언어가 막아야 하는 코어.** 타입은 실행 전의 약속이고 실행 중에는 없다. 돈이 오가는 요청의 모양을 실행기가 확인해 주기를 바란다면 클래스가 실행 중에 남는 [Java · JVM](../../java/언어-특성/README.md) · [Kotlin](../../kotlin/언어-특성/README.md) 쪽이 기본값으로 더 막아 준다.
 - **"컴파일되면 그 종류의 오류는 없다"는 보증이 필요한 층.** 건전성이 목표가 아니다(§3). 그 보증을 사람의 시간으로 사는 것이 [Rust](../../rust/언어-특성/README.md)다.
-- **CPU를 여러 코어에 태우거나 작게 떠서 상주하는 프로그램.** 이것은 TypeScript가 아니라 그 아래 JavaScript 실행기의 성질이다 — 타입을 더해도 실행 모형은 바뀌지 않는다(§1의 비목표 "실행 성능을 공격적으로 최적화하지 않는다"). 이 자리는 [Go](../../go/언어-특성/README.md)가 선다.
+- **CPU를 여러 코어에 태우거나 작게 떠서 상주하는 프로그램.** 이것은 TypeScript가 아니라 그 아래 JavaScript 실행기의 성질이다 — 타입을 더해도 실행 모형은 바뀌지 않는다(§1의 목표 "모든 JavaScript 코드의 실행 중 동작을 보존한다"). 이 자리는 [Go](../../go/언어-특성/README.md)가 선다.
 
 결론은 "TypeScript의 타입은 믿을 수 없다"가 아니다. **타입이 막아 주는 범위가 어디까지인지를 아는 것**이다 — 컴파일러가 본 코드 안에서, 개발자가 덮지 않은 자리에서, 켜 둔 설정의 세기만큼. 물을 것은 그 층의 값이 **어디에서 들어오는가**(컴파일러가 본 코드인가 바깥인가), 그리고 틀렸을 때 **실행 전에 아는 것으로 충분한가 실행 중에도 막아야 하는가**다.
 
@@ -382,18 +382,18 @@ TypeScript의 판 번호는 **시맨틱 버저닝(semantic versioning, 호환을
 - 원리: [cs/language 05 — 타입 시스템](../../../cs/language/05-type-systems/2-summary.md) · [21 — 언어 고르기](../../../cs/language/21-language-choice-tradeoffs/2-summary.md).
 - 언제 그렇게 됐나: [TypeScript 변천사](../../../history/typescript/README.md).
 - 통독 권장: [TypeScript Design Goals](https://github.com/microsoft/TypeScript/wiki/TypeScript-Design-Goals)(한 쪽짜리 — 목표와 비목표) → [Handbook — Type Compatibility](https://www.typescriptlang.org/docs/handbook/type-compatibility.html)(구멍을 어디에 왜 남겼나) → [A 10x Faster TypeScript](https://devblogs.microsoft.com/typescript/typescript-native-port/)(검사의 값) → [Node.js — Modules: TypeScript](https://nodejs.org/api/typescript.html)(지우기만 하는 실행기).
-- 실습: §2의 `JSON.parse` 예에서 `const transfer: Transfer` 를 `const transfer: unknown` 으로 바꿔 컴파일해 본다 — 컴파일러가 막는 줄이 어디로 옮겨 가는지를 보면 경계의 방어선을 어디에 세워야 하는지가 오 분 만에 잡힌다.
+- 실습: §2의 `JSON.parse` 예에서 `const transfer: Transfer` 를 `const transfer: unknown` 으로 바꿔 컴파일해 본다 — 오류 없던 코드에서 컴파일러가 이제 어느 줄을 막는지를 보면 경계의 방어선을 어디에 세워야 하는지가 오 분 만에 잡힌다.
 
 ---
 
 ## 용어 풀이
 
-- **상위 집합(Superset)** — 모든 JavaScript 프로그램이 그대로 TypeScript 프로그램이라는 관계.
+- **상위 집합(Superset)** — JavaScript 프로그램의 문법을 TypeScript가 그대로 받는다는 관계. 타입 오류까지 없다는 뜻은 아니다(`let x = 1; x = "a"` 는 오류가 나지만 방출되고 실행된다).
 - **타입 지우기(Type Erasure)** — 컴파일러가 타입 표기를 없애고 JavaScript만 내놓는 것. 실행 중에는 타입 정보가 없다.
 - **방출(Emit)** — 컴파일러가 결과 파일(`.js` · `.d.ts`)을 쓰는 일. 타입 검사와 따로 돈다.
 - **건전성(Soundness)** — 검사를 통과한 프로그램이 실행 중에 타입이 어긋나지 않는다는 성질. TypeScript의 목표가 아니다.
 - **구조적 타입(Structural Typing)** — 두 타입이 맞는지를 이름이 아니라 멤버의 모양으로 정하는 방식. 이름으로 정하는 쪽은 명목적 타입(Nominal Typing).
-- **`any`** — 그 값에 대한 타입 검사를 끄는 타입. 어느 타입에든 들어가고 어느 타입이든 받는다.
+- **`any`** — 그 값에 대한 타입 검사를 끄는 타입. `never` 를 뺀 어느 타입에든 들어가고 어느 타입이든 받는다.
 - **선언 파일(`.d.ts`)** — 구현 없이 타입만 적은 파일. JavaScript 라이브러리에 바깥에서 타입을 붙인다.
 - **`strict`** — 엄격한 검사 플래그 여럿을 한꺼번에 켜는 설정. 6.0부터 기본으로 켜진다.
 - **타입 스트리핑(Type Stripping)** — 실행기가 타입 문법을 공백으로 바꿔 지우고 바로 실행하는 것. 검사는 하지 않는다.
