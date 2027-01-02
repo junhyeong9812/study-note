@@ -71,3 +71,54 @@
 - 더 돌린 것: 기대지 않는 세 빈의 소멸 차례(`c` · `b` · `a`) · `@Bean` 으로 만든 빈의 `@Lookup` 이 채워지지 않는 것.
 
 남은 약한 곳: 웹 범위 넷과 Spring Boot 의 셧다운 훅은 돌리지 않아 문서의 문장에만 기댄다. `@Component` 인 `AutoCloseable` 의 층은 문서의 한 문장을 어떻게 읽는가에 달렸다.
+
+## 02-configuration-and-conditional-beans — 설정과 조건부 빈 (2026-12-31)
+
+### 범위
+
+- 빈 정의가 들어오는 세 길(스캔 · `@Bean` · `@Import`)과 이름 규칙, `@Configuration` 의 프록시와 라이트 모드(`proxyBeanMethods = false`), 같은 이름의 덮어쓰기, 같은 타입에서 고르기(`@Primary` · `@Qualifier` · `@Fallback`), `Environment` 의 프로퍼티 소스와 `@PropertySource` · `@Value`(기본값 · 풀리지 않는 플레이스홀더), `@Profile` 과 `default` 프로필, `@Conditional` 과 `Condition` 이 평가되는 때, Spring Boot 의 `@ConditionalOnMissingBean` 이 읽히는 차례를 타는 것과 자동 설정이 나중에 읽히는 것.
+- 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 "빈 정의가 등록되느냐를 무엇이 언제 정하는가"다. 01번이 정의가 있다고 치고 객체의 수명을 봤으므로 그 앞 단을 맡았다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(451줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`languages/spring/README.md`)에 02번 줄을 더했다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `opensource/` · `issue/` 에서 `@Conditional` · `ConditionalOnMissingBean` · `proxyBeanMethods` · `@Profile` · `ConfigurationProperties` · `@PropertySource` · `@Primary` · `AutoConfiguration.imports` · `ImportSelector` 를 찾았다. 판정은 (나) — 일부가 다뤄져 있어 그 부분은 짧게 쓰고 가리켰다.
+- `cs/software-design/36-extension-points-and-plugins` 3절과 실험 B 가 Spring Boot 자동 설정의 조건(`@ConditionalOnMissingBean` 이 물러나는 경우 · 반환 타입을 좁게 적었을 때 · 같은 이름의 충돌 · `--debug` 보고서)을 `SpringApplication` 으로 돌려 다룬다. 여기서는 그것들을 다시 돌리지 않고 가리켰다. 대신 거기에 없는 것 — Framework 의 `@Conditional` 자체, 조건이 평가되는 때, 보통의 설정 클래스에서 등록 차례에 따라 결과가 갈리는 것, 자동 설정이 차례와 무관한 것 — 을 `SpringApplication` 없이 돌렸다.
+- `cs/software-design/48-configuration-and-12factor` 가 Spring Boot 의 소스 우선순위 · 환경 변수의 이름 규칙 · `@ConfigurationProperties` 와 기동 때 검증을 다룬다. 여기서는 Framework 의 기본 소스 둘과 `@PropertySource` 의 자리, 느슨한 해석기만 쓰고 나머지는 가리켰다.
+- `opensource/spring-framework/architecture/container-refresh` · `resource-environment` 가 설정 클래스를 읽는 길과 `Environment` 를 소스로 따라간다. 소스의 길은 가리키기만 하고 근거로 쓴 자리만 이름을 적었다.
+- `issue/java/spring/framework-default-contracts` 의 "같은 타입의 빈을 더했다가 깨진" 사례는 관련 자료에서 가리켰다. `history/spring` 의 3.x · 4.x 편이 `@Profile` · `@Conditional` 이 들어온 때를 다루므로 연혁은 쓰지 않았다.
+- XML 설정 · `ImportSelector` 를 직접 쓰는 법 · `@ConfigurationProperties` 의 바인딩 규칙 · AOT 에서의 조건 평가는 쓰지 않았다. `@Configuration` 을 감싸는 프록시가 만들어지는 법은 03번의 몫이라 결과만 적었다.
+
+### 연 출처
+
+원문을 받아 읽었다(받은 날의 시계는 2027-01-02).
+
+- Spring Framework 참조 문서(쪽의 `version` 이 7.1.1) — Basic Concepts: @Bean and @Configuration(라이트 모드) · Using the @Configuration annotation(CGLIB 하위 클래스 · `final` 제약) · Using the @Bean Annotation(이름) · Composing Java-based Configurations(`@Import` · `@Conditional` · `static @Bean`) · Classpath Scanning(이름 규칙) · Bean Overview(Overriding Beans) · Environment Abstraction(프로필 · 프로퍼티 소스) · @Primary or @Fallback · Qualifiers(이름 맞추기와 `-parameters`) · Using @Value(느슨한 해석기). <https://docs.spring.io/spring-framework/reference/core/beans/java/basic-concepts.html> 과 같은 자리의 쪽들.
+- Javadoc(7.1.1) — `@Conditional` · `Condition` · `ConfigurationCondition` · `@Configuration` · `@Profile` · `@PropertySource` · `@Fallback` · `@ComponentScan` · `@Import` · `@Bean` · `DeferredImportSelector`. <https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/Conditional.html> 과 같은 패키지.
+- 소스(`spring-projects/spring-framework` 태그 `v7.1.1`) — `ConditionEvaluator.shouldSkip`(단계와 두 번 평가) · `ConfigurationClassPostProcessor`(`IMPORT_BEAN_NAME_GENERATOR`) · `ConfigurationClassBeanDefinitionReader`(`isOverriddenByExistingDefinition`) · `ConfigurationClassUtils`(full · lite) · `DefaultListableBeanFactory.logBeanDefinitionOverriding` · `PropertySourceProcessor.addPropertySource` · `ProfileCondition`.
+- Spring Boot(`spring-projects/spring-boot` 태그 `v4.2.1`) — 참조 문서 원본 `developing-auto-configuration.adoc`(Condition Annotations · 스캔 대상이 아니어야 한다는 문장) · `using/auto-configuration.adoc` · 소스 `SpringApplication` · `ApplicationProperties`(덮어쓰기의 기본값) · `AutoConfiguration`(`proxyBeanMethods = false`) · `AutoConfigurationImportSelector`(`DeferredImportSelector`) · `OnBeanCondition`(`REGISTER_BEAN`).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: Spring Framework 7.1.1 · Spring Boot 4.2.1(`spring-boot` · `spring-boot-autoconfigure` — 조건 애너테이션과 자동 설정 실험에서만) · Temurin 21.0.5 · Ubuntu 24.04.5 LTS. `javac -parameters` 로 엮고 `java -cp` 로 돌렸다(빌드 도구 없음 · `SpringApplication` 을 띄우지 않았다).
+- 돌린 것: 세 길과 이름(`E1Register`) · 프록시와 라이트 모드(`E2Proxy`) · `final` 설정 클래스(`E2Final`) · 덮어쓰기와 로그(`E3Override`) · 후보 고르기(`E4Candidates`) · 프로퍼티와 플레이스홀더(`E5Environment`) · 프로필(`E6Profile`) · 클래스에 붙은 조건(`E7Conditional`) · 정의를 보는 조건의 차례(`E7Order`) · Boot 의 조건(`E8Boot`) · 자동 설정(`E9Auto`) · 질문의 소스 여덟(`Q1` ~ `Q8`) · 글에 "돌려 확인"이라 적은 것과 단계 학습의 바꾼 질문의 답(`VMore` · `VScan` · `VNoStore` · `VFallback`).
+- 출력은 표준 출력만 실었다. 정리 글 (6)절은 다섯 번의 실행을 한 줄씩으로 줄여 모았다(그렇게 적었다).
+- 돌리지 않은 것: `SpringApplication` 으로 띄운 Boot(덮어쓰기가 꺼져 있는 것 · 플레이스홀더 설정기가 기본으로 등록되는 것 · `--debug` 보고서) · 안쪽 설정 클래스가 따로 스캔될 때의 조건 · 겹친 `@Bean` 메서드의 프로필 · XML. 문서나 소스의 문장만 옮기고 글에 "돌리지 않음"을 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `cs/software-design/36-extension-points-and-plugins/2-summary.md` 의 「3. Spring Boot 자동 설정 — 조건부 빈」 끝 — "조건이 평가되는 때와 Framework 의 `@Conditional` · `@Profile` 을 쓰는 법은 `languages/spring/02-configuration-and-conditional-beans`".
+- `cs/software-design/48-configuration-and-12factor/2-summary.md` 의 「3. Spring Boot의 우선순위」 끝 — "Boot 없이 Framework 만 쓸 때의 소스 차례와 풀리지 않는 `${…}` 의 동작은 `languages/spring/02-…`".
+- `languages/spring/01-bean-lifecycle-and-scopes/2-summary.md` 의 들머리("빈을 무엇으로 등록하고 조건에 따라 고르는가는 02번 주제로")의 "02번 주제" 글자에 이 주제로 가는 링크.
+- `opensource/spring-framework/architecture/container-refresh/README.md` 의 「다루지 않는 것」 또는 관련 자료 — "쓰는 쪽에서 본 설정 클래스와 조건은 `languages/spring/02-…`".
+- `issue/java/spring/framework-default-contracts/2-summary.md` 의 관련 자료 — 같은 주제(`@Primary` · `@Fallback` · `@ConditionalOnMissingBean` 의 차례).
+
+### 확인하지 못한 것
+
+- **문서와 이 판이 어긋난 곳**: 참조 문서 「Overriding Beans」는 덮어쓰기를 기본값에서 INFO 로 적고 플래그를 `true` 로 두면 그 로그가 꺼진다고 적는다. 7.1.1 에서는 기본 상태에서 표준 오류에 아무것도 찍히지 않았고 `setAllowBeanDefinitionOverriding(true)` 를 준 실행에서 INFO 가 찍혔다(`logBeanDefinitionOverriding` 이 플래그를 뚜렷이 준 경우에만 INFO). 글에는 둘을 나란히 적고 구현 층에 넣었다. 다른 판에서 어떤지는 보지 않았다.
+- 같은 이름일 때 "나중에 읽힌 설정 클래스의 것이 남는다"는 출력에서 본 것이다. 문서에는 덮어쓰기가 된다는 데까지만 있어 구현 층에 넣었다.
+- Spring Boot 가 덮어쓰기를 꺼 두는 것과 플레이스홀더 설정기를 기본으로 등록하는 것은 돌리지 않았다. 앞은 Boot 4.2.1 의 소스, 뒤는 Framework 참조 문서의 문장에 기댄다.
+- 받는 자리의 이름으로 고르는 것에 `-parameters` 가 있어야 한다는 것은 문서의 문장만 옮겼다. 이 옵션 없이 엮은 실행은 하지 않았다.
+- 작업 지시의 오늘(2026-12-31)과 이 PC의 시계(2027-01-02)가 다르다. 초안 날짜는 지시대로 2026-12-31 로 적었다.
