@@ -8,7 +8,7 @@
 
 ### 2. (경계)
 
-일반: Disk →(DMA) Page Cache →(copy_to_user, CPU) JVM Buffer →(write, copy_from_user, CPU) Socket Buffer →(DMA) NIC. 복사 4회(DMA 2 + CPU 2), 컨텍스트 스위치 4회. Kafka: Page Cache →(sendfile, 소켓엔 page descriptor만) Network Stack →(scatter/gather DMA) NIC. CPU 복사 0회, DMA 2회, 스위치 2회 — JVM은 경로에서 빠진다. 다른 서버가 못 빼는 이유는 데이터를 객체로 만들기 때문이다(역직렬화 → 비즈니스 로직 → 직렬화). 바이트를 해석하는 순간 사용자 공간을 지나야 한다. Kafka 브로커는 메시지를 해석하지 않고(압축도 프로듀서가 배치 단위로, 브로커는 안 풂) 받은 바이트를 그대로 저장·전달하므로 가능하다.
+일반: Disk →(DMA) Page Cache →(copy_to_user, CPU) JVM Buffer →(write, copy_from_user, CPU) Socket Buffer →(DMA) NIC. 복사 4회(DMA 2 + CPU 2), 컨텍스트 스위치 4회. Kafka: Page Cache →(sendfile, 소켓엔 page descriptor만) Network Stack →(scatter/gather DMA) NIC. CPU 복사 0회, DMA 2회, 스위치 2회 — JVM은 경로에서 빠진다. 다른 서버가 못 빼는 이유는 데이터를 객체로 만들기 때문이다(역직렬화 → 비즈니스 로직 → 직렬화). 바이트를 해석하는 순간 사용자 공간을 지나야 한다. Kafka 브로커는 메시지를 해석하지 않고(압축도 프로듀서가 배치 단위로 하고, 브로커는 받을 때 검증하려고 풀어 볼 뿐 압축된 그대로 저장·전달한다) 받은 바이트를 그대로 저장·전달하므로 가능하다.
 
 ### 3. (예측)
 

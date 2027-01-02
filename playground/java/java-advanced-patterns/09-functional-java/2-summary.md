@@ -178,7 +178,7 @@ Validation<String> v = Validation.combine("form",
 
 - 실패를 돌려주는 메서드는 반환 타입을 `Either<에러타입, 성공타입>` 으로 쓴다.
 - 다음 단계가 평범한 값을 돌려주면 `map`, 같은 상자 타입을 돌려주면 `flatMap` 으로 잇는다.
-- 예외를 던지는 식은 `Try.of(() -> 식)` 처럼 람다로 감싸야 한다 — 감싸지 않으면 `of` 에 들어가기 전에 이미 예외가 난다.
+- 예외를 던지는 식은 `Try.of(() -> 식)` 처럼 람다로 감싸야 한다 — `of` 는 `Supplier` 만 받으므로 `Try.of(Integer.parseInt("7"))` 처럼 값을 내는 식을 그대로 넘기면 컴파일되지 않고, 식을 `of` 밖에서 먼저 계산해 두면 `of` 에 들어가기 전에 이미 예외가 난다.
 - 값을 꺼낼 때는 `getOrElse` · `getOrElseGet` 로 실패의 대체값을 정한다.
 - 여러 검증을 모을 때는 `Validation.combine(결과값, 검증들...)` 를 쓴다(가변 인자 `Validation<?>...`).
 - 생성자는 `private`, 만들기는 정적 팩토리(`left` · `right` · `of` · `success` · `failure` · `valid` · `invalid`)로만 한다.

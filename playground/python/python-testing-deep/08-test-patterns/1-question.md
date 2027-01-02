@@ -209,7 +209,7 @@ if __name__ == '__main__':
     print("5. 실패 시 원인을 즉시 파악 가능")
 ```
 
-**확인 방법** — 파일 이름을 `test_patterns.py` 로 두고 `pytest test_patterns.py -v` 로 돌려 테스트 13개가 모두 통과하는지 본다.
+**확인 방법** — 파일 이름을 `test_patterns.py` 로 두고 `pytest test_patterns.py -v` 로 돌려 테스트 12개가 모두 통과하는지 본다.
 `python test_patterns.py` 로 돌리면 요약표만 찍히는지도 본다.
 
 ## 복습 기록
