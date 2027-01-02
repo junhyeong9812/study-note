@@ -211,11 +211,11 @@ input                            | python json                 | node JSON.parse
 
 - **문법에는 정수와 실수의 구분이 없고 자릿수의 한계도 없다.** ECMA-404: "JSON is agnostic about the semantics of numbers." 사람이 쓰는 꼴인 "a sequence of digits" 만 주고 안의 표현은 언어에 맡겼다. RFC 8259 6절도 같다: "This specification allows implementations to set limits on the range and precision of numbers accepted."
 - 그래서 같은 글자가 파서마다 다른 값이 된다.
-  - **Python** 은 글자의 꼴로 가른다 — 소수점도 지수도 없으면 `int`(자릿수 제한 없음), 있으면 `float`. 문서의 표가 `number (int)` → `int`, `number (real)` → `float` 다. `1.0` 이 `float`, `-0` 이 정수 `0`, `-0.0` 이 음의 0 인 것이 다 이 규칙이다.
+  - **Python** 은 글자의 꼴로 가른다 — 소수점도 지수도 없으면 `int`(크기의 한도는 없지만 3.11 부터 글자를 정수로 바꾸는 자릿수에 상한이 있다 — 기본 4300자리이고, 4301자리 정수에는 `ValueError` 가 났다), 있으면 `float`. 문서의 표가 `number (int)` → `int`, `number (real)` → `float` 다. `1.0` 이 `float`, `-0` 이 정수 `0`, `-0.0` 이 음의 0 인 것이 다 이 규칙이다.
   - **node** 는 전부 배정밀도(IEEE 754 binary64) 하나로 읽는다. `1.0` 은 `1` 이 되고 `9007199254740993` 은 끝자리가 바뀐다.
-  - **Go** 는 받는 그릇이 정한다. `any` 에는 "float64, for JSON numbers" 라서 node 와 같고, `int64` 에 받으면 큰 정수가 그대로이며 `1.0` 은 거절한다. `UseNumber` 는 글자를 그대로 든다.
-  - **jq** 1.7 은 글자를 간직했다가 손대지 않은 값은 그대로 내보낸다. 설명서: "when parsing a literal jq will store the original literal string. If no mutation is applied to this value then it will make to the output in its original form". `. + 0` 만 해도 배정밀도로 바뀐다(아래 두 줄).
-- ★ **오류 없이 값이 바뀐다.** `9007199254740993` 을 node 와 Go(`any`)는 `…992` 로 읽고 아무 말도 하지 않는다. 가수가 53비트라 2^53 위의 정수는 하나 건너 하나만 표현된다([`cs/architecture/03`](../../../cs/architecture/03-floating-point-ieee754/2-summary.md)).
+  - **Go** 는 받는 그릇이 정한다. `any` 에는 "float64, for JSON numbers" 라서 node 와 같고, `int64` 에 받으면 그 범위 안의 큰 정수가 그대로이며 범위 밖의 정수와 `1.0` 은 거절한다. `UseNumber` 는 글자를 그대로 든다.
+  - **jq** 1.7 은 글자를 간직했다가 손대지 않은 값은 그대로 내보낸다. 설명서: "when parsing a literal jq will store the original literal string. If no mutation is applied to this value then it will make to the output in its original form". `. + 0` 만 해도 배정밀도로 바뀐다(아래 두 줄). 간직되는 것은 십진 자릿수이고 지수의 꼴까지 늘 같지는 않다 — `1e2` 는 `1E+2` 로 나온다. 지수가 너무 크면(설명서의 예 `1E1234567890`) 자릿수도 잃는다.
+- ★ **오류 없이 값이 바뀐다.** `9007199254740993` 을 node 와 Go(`any`)는 `…992` 로 읽고 아무 말도 하지 않는다. 가수가 53비트라 2^53 과 2^54 사이의 정수는 하나 건너 하나만 표현되고, 그 위로는 간격이 더 벌어진다. 표현되는 정수(`9007199254740994`)는 바뀌지 않으니 시험 값 하나로는 놓칠 수 있다([`cs/architecture/03`](../../../cs/architecture/03-floating-point-ieee754/2-summary.md)).
 - 표준이 안전하다고 적은 범위는 `[-(2**53)+1, (2**53)-1]` 이다 — 배정밀도를 쓰는 구현끼리 "will agree exactly on their numeric values". 2^53 자체가 빠진 것은 2^53 과 2^53 + 1 이 같은 값으로 읽히기 때문이다(`v-more.sh`: 두 글자의 `===` 가 `true`).
 - 그 밖의 숫자는 **문자열로 보낸다.** I-JSON(RFC 7493) 2.2절: "it is RECOMMENDED to encode them in JSON string values". 64비트 ID 가 2^53 을 넘어 클라이언트가 깨진 사례와 서버 쪽 대처는 [`cs/api-design/08`](../../../cs/api-design/08-schema-and-serialization/2-summary.md) 과 [`29`](../../../cs/api-design/29-api-incidents/2-summary.md) 가 다룬다 — 여기서 다시 쓰지 않는다.
 - 크기도 같다. `1E400` 은 Python 과 node 에서 무한대가 됐고 Go 는 거절했다. RFC 는 이 숫자와 `3.141592653589793238462643383279` 를 "may indicate potential interoperability problems" 의 예로 든다.
@@ -271,7 +271,7 @@ node on w-latin1.json, code point of the value: fffd
 - **바이트 순서 표시(BOM — 파일 맨 앞의 U+FEFF, UTF-8 로는 바이트 `EF BB BF`)를 붙이지 않는다.** "Implementations MUST NOT add a byte order mark (U+FEFF) to the beginning of a networked-transmitted JSON text." 받는 쪽은 넘어가도 된다("MAY ignore").
 - "MAY" 라서 파서마다 결과가 달랐다(`w-bom.json`). node 와 Go 는 거절했고 jq 는 받았다. Python 은 **바이트로 주면 받고 글로 주면 거절했다** — 문서는 "This module’s deserializer raises a ValueError when an initial BOM is present" 라고만 적는다(바이트 쪽은 이 PC의 관찰). 윈도우의 편집기로 저장한 설정 파일이 "첫 글자가 이상하다"는 오류를 내면 이 세 바이트부터 본다. node 에서도 `require("./w-bom.json")` 은 받았다(`v-more.sh`) — 같은 파일이 읽는 길에 따라 갈린다.
 - **UTF-8 이 아닌 바이트는 더 조용하다**(`w-latin1.json`). Python 은 거절했고, Go 와 jq 는 깨진 바이트를 U+FFFD 로 바꿔 읽고 성공했다. node 쪽은 파일을 글로 읽는 단계(`readFileSync(…, "utf8")`)에서 이미 바뀐다. 값이 바뀌었다는 신호가 없다. Go 의 v2 는 이것도 거절한다.
-- UTF-16 파일은 Python 만 바이트로 줄 때 받았다(문서: "The input encoding should be UTF-8, UTF-16 or UTF-32"). RFC 8259 는 앞선 명세가 UTF-8 을 요구하지 않았다고 적는다("Previous specifications of JSON have not required the use of UTF-8") — 그때의 흔적이다.
+- UTF-16 파일은 Python 만 바이트로 줄 때 받았다(문서: "The input encoding should be UTF-8, UTF-16 or UTF-32"). RFC 8259 는 앞선 명세가 UTF-8 을 요구하지 않았다고 적는다("Previous specifications of JSON have not required the use of UTF-8"). RFC 4627 은 유니코드이면 되고 기본이 UTF-8 이라고만 적었다(3절).
 
 ## 문법 — 형태와 규칙
 
@@ -296,12 +296,12 @@ node on w-latin1.json, code point of the value: fffd
 
 ### 2. ★ 큰 정수와 금액을 숫자로 적는다
 
-- 2^53 을 넘는 ID 는 읽는 쪽이 배정밀도면 끝자리가 바뀌고 오류가 없다((5)절). 소수 금액은 이진 근삿값이 된다.
+- 2^53 을 넘는 ID 는 읽는 쪽이 배정밀도면 끝자리가 바뀔 수 있고 오류가 없다((5)절). 소수 금액은 이진 근삿값이 된다.
 - ID 는 문자열로 적는다. 금액은 가장 작은 단위의 정수(범위 안)나 문자열로 적고, 읽는 쪽의 타입을 약속한다.
 
 ### 3. ★ 손으로 고친 설정에 같은 키가 두 번 있다
 
-- 대부분의 파서가 앞의 값을 버리고 말이 없다((6)절). "분명히 고쳤는데 적용이 안 된다"의 한 꼴이다 — 아래쪽에 같은 키가 또 있다.
+- 여기서 돌린 네 파서는 앞의 값을 버리고 말이 없다((6)절). "분명히 고쳤는데 적용이 안 된다"의 한 꼴이다 — 아래쪽에 같은 키가 또 있다.
 - 병합 전 검사에 중복 키를 거절하는 파서를 하나 둔다.
 
 ## 구현 세부사항 대 언어 보장
@@ -322,7 +322,7 @@ node on w-latin1.json, code point of the value: fffd
 
 | 상황 | 고를 것 | 이유 |
 |---|---|---|
-| 프로그램이 쓰고 프로그램이 읽는다(응답 본문 · 상태 파일) | JSON | 문법이 작아 어느 언어에나 파서가 있다 |
+| 프로그램이 쓰고 프로그램이 읽는다(응답 본문 · 상태 파일) | JSON | 문법이 작고, 여러 언어의 표준 라이브러리에 파서가 들어 있다(Python · 자바스크립트 · Go) |
 | 사람이 손으로 고치고 까닭을 적어야 한다 | 주석이 있는 형식(YAML · TOML — 이 갈래의 뒤 주제) | JSON 에는 주석과 끝 쉼표가 없다 |
 | 2^53 을 넘는 정수 · 소수 금액 | 문자열 필드 | 숫자의 정밀도는 읽는 쪽이 정한다 |
 | 서명하거나 검사한 뒤 다른 프로그램이 다시 읽는다 | 중복 키를 거절하는 파서 · I-JSON | 두 파서가 다른 값을 고를 수 있다 |
@@ -331,7 +331,7 @@ node on w-latin1.json, code point of the value: fffd
 
 - 표준은 **글자의 꼴**만 정한다. 그 글자가 어떤 값이 되는가는 파서가 정한다.
 - 주석 · 끝 쉼표 · 작은따옴표 · 앞의 0 · `NaN` 은 JSON 에 없다. 받는 파서는 확장을 한 것이고, 표준은 그것을 막지 않는다.
-- 숫자에는 정수와 실수의 구분도 자릿수의 한계도 없다. 읽는 쪽이 배정밀도면 2^53 위의 정수는 **오류 없이** 바뀐다.
+- 숫자에는 정수와 실수의 구분도 자릿수의 한계도 없다. 읽는 쪽이 배정밀도면 2^53 위의 정수는 **오류 없이** 바뀔 수 있다.
 - 중복 키는 문법에 맞는다. 표준은 "고유해야 한다(SHOULD)"와 "예측할 수 없다"까지만 적었고, 흔한 파서는 마지막 값을 조용히 고른다.
 - 문자열 안의 탭과 줄바꿈은 꼭 이스케이프한다. 짝 없는 서로게이트는 문법이 받고 파서가 갈린다.
 - 인코딩은 UTF-8 이고 BOM 을 붙이지 않는다.
@@ -357,7 +357,7 @@ node on w-latin1.json, code point of the value: fffd
 ## 더 들어가면
 
 - **키의 차례에 기대지 않는다.** RFC 8259 1절은 객체를 "an unordered collection" 으로 적는다. `{"b":1,"a":2,"10":3,"2":4}` 를 읽어 다시 쓰면 Python 과 jq 는 적힌 차례, node 는 `2` · `10` · `b` · `a`, Go(`map`)는 `10` · `2` · `a` · `b` 였다(`v-more.sh`). 설정 파일을 도구로 다시 쓰면 차이(diff)가 뒤섞이는 까닭이다.
-- 두 표준의 말이 다른 자리가 하나 있다. RFC 8259 는 파서가 확장을 받아도 된다고 적고, ECMA-404 는 "A conforming processor of JSON texts should not accept any inputs that are not conforming JSON texts" 라고 적는다. 문법 자체는 같다(RFC 8259 1.2절).
+- 두 표준은 파서의 확장을 두고 말이 다르다. RFC 8259 는 파서가 확장을 받아도 된다고 적고, ECMA-404 는 "A conforming processor of JSON texts should not accept any inputs that are not conforming JSON texts" 라고 적는다. 문법 자체는 같다(RFC 8259 1.2절).
 - 파서는 크기 · 중첩 깊이 · 문자열 길이에 상한을 둘 수 있다(RFC 8259 9절). 신뢰할 수 없는 입력에서의 상한은 [`cs/language/03`](../../../cs/language/03-parsing-grammars-ast/2-summary.md) 에 있다.
 
 ## 실행 환경
