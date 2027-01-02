@@ -37,7 +37,7 @@ Ubuntu 24.04.5 LTS / LC_ALL=C.UTF-8
 | 같은 독자 · 같은 판이 같은 파일에서 읽은 값 | 달라지지 않음 | 파일과 환경이 같으면 같다 |
 | 치환이 넣는 값 | **읽기 전의 환경에 따라 다르다** | (6) · (7)절 — 이 글은 환경을 비우고 적은 것만 넣었다 |
 | bash 가 읽은 `$$` | 달라진다 | 셸의 프로세스 번호다. 출력에는 `<PID>` 로 적었다 |
-| 독자의 판 | **판에 따라 다르다** | 표준이 없어 라이브러리가 판마다 문법을 바꾼다((3)절) |
+| 독자의 판 | **판에 따라 다르다** | 표준이 없어 라이브러리가 판을 올리며 문법을 바꿀 수 있다((3)절) |
 
 출력의 줄은 같은 파일을 여러 독자에게 주고, 저마다 **그 키가 어떤 값이 됐는지**를 파이썬의 `repr` 로 찍은 것이다(`'a\nb'` 의 `\n` 은 줄바꿈 한 글자, `'a\\nb'` 는 백슬래시와 `n` 두 글자다). 키가 생기지 않았으면 `(not set)`, 파일을 거절하면 `ERR` 와 오류의 첫 줄, 경고나 표준 오류의 첫 줄은 괄호 안에 적었다. `FILE` 은 읽은 파일의 경로다.
 
@@ -116,11 +116,11 @@ line: A="x" y
 (exit 0)
 ```
 
-- ★ **`docker run --env-file` 은 따옴표를 벗기지 않는다.** 소스의 문서 주석: "no interpolation, substitution or escaping is supported, and quotes are considered part of the key or value." `A='x y'` 의 값이 따옴표까지 일곱 글자(`'x y'`)다. 나머지 다섯은 양 끝의 따옴표를 벗겼다.
+- ★ **`docker run --env-file` 은 따옴표를 벗기지 않는다.** 소스의 문서 주석: "no interpolation, substitution or escaping is supported, and quotes are considered part of the key or value." `A='x y'` 의 값이 따옴표까지 다섯 글자(`'x y'`)다. 나머지 다섯은 양 끝의 따옴표를 벗겼다.
 - 그래서 **Compose 의 `env_file` 에서 잘 돌던 파일을 `docker run --env-file` 에 주면** 비밀번호와 주소에 따옴표가 붙은 채 컨테이너에 들어간다. 오류는 없고 접속이 실패한 뒤에야 안다.
-- **값 가운데의 따옴표**(`B=a"b"c`)는 bash 만 벗겼다(`abc`). 셸에서 따옴표는 값의 어디에 있든 인용이다. 나머지는 값의 **맨 앞**에 있을 때만 따옴표로 본다(systemd 설명서: "quotes after the first non-whitespace character are preserved").
+- **값 가운데의 따옴표**(`B=a"b"c`)는 bash 만 벗겼다(`abc`). 셸에서 따옴표는 값의 어디에 있든 인용이다. docker/cli 는 어디에 있든 글자이고, 나머지 넷은 값의 **맨 앞**에 있을 때만 따옴표로 본다(systemd 설명서: "quotes after the first non-whitespace character are preserved").
 - 그래서 따옴표 없이 적은 JSON(`C={"k":1}`)이 bash 에서 `{k:1}` 이 된다. 다섯 독자는 글자 그대로 두었다.
-- **닫는 따옴표 뒤에 글자가 남으면**(`A="x" y`) 여섯이 다섯 가지로 갈렸다 — compose-go 는 `x`, systemd 는 `xy`, docker/cli 와 dotenv 는 따옴표까지 `"x" y`, python-dotenv 는 그 줄을 읽지 못한다며 경고하고 건너뛰었고, bash 는 `y` 를 실행하려 했다. 이런 줄에는 근거로 삼을 문서가 없다.
+- **닫는 따옴표 뒤에 글자가 남으면**(`A="x" y`) 여섯이 다섯 가지로 갈렸다 — compose-go 는 `x`, systemd 는 `xy`, docker/cli 와 dotenv 는 따옴표까지 `"x" y`, python-dotenv 는 그 줄을 읽지 못한다며 경고하고 건너뛰었고, bash 는 `y` 를 실행하려 했다. docker/cli 와 bash 의 결과는 앞의 규칙 그대로이고, 나머지 넷의 문서에서는 이런 줄을 어떻게 읽는지 적은 문장을 찾지 못했다.
 
 ### (3) ★ `#` · 빈칸 · `export` — 어디까지가 값인가
 
@@ -147,6 +147,7 @@ line: export A=1
 ```
 
 - ★ **값 안의 `#` 가 주석이 되는 조건이 독자마다 다르다.** dotenv(npm)는 따옴표 밖의 `#` 부터 버린다(README: "`#` marks the beginning of a comment (unless when the value is wrapped in quotes)") — `abc#def` 가 `abc` 가 됐다. compose-go · python-dotenv · bash 는 **빈칸 뒤의** `#` 만 주석으로 본다(Compose 문서: "Inline comments for unquoted values must be preceded with a space."). docker/cli 와 systemd 는 줄 가운데의 `#` 를 주석으로 보지 않는다 — `abc #def` 가 통째로 값이다.
+- compose-go 의 "빈칸 뒤"는 스페이스 한 글자에 바로 이어진 `#` 다. 탭 뒤의 `#` 는 값에 남았고, 값 없이 메모만 적은 `A= #def` 는 `#def` 라는 값이 됐다. bash · python-dotenv · dotenv 는 두 줄에서 모두 `#` 부터 버렸다.
 - **비밀번호에 `#` 가 들면** 독자에 따라 뒤가 잘린다. 오류가 없다. 따옴표로 감싸면 여섯 가운데 다섯이 같은 값을 읽고(`C`), docker/cli 에서는 따옴표가 값에 든다((2)절) — 여섯이 모두 같게 읽는 꼴은 `#` 를 값에 넣지 않는 것뿐이다.
 - dotenv 의 이 규칙은 **판에 따라 다르다.** README 는 "This is a breaking change from `>= v15.0.0` and on"이라 적는다. 표준이 없으니 라이브러리의 판을 올리면 같은 파일의 값이 바뀔 수 있다.
 - **줄 앞의 `export`** 는 셸로도 읽을 수 있게 하는 관례다. python-dotenv("Lines can start with the `export` directive, which does not affect their interpretation") · compose-go · dotenv 는 그 낱말을 건너뛴다. docker/cli 는 `export A` 를 키로 보아 **파일을 거절했고**, systemd 는 `A` 를 만들지 않은 채 유닛을 띄웠다(저널에 `Ignoring invalid environment assignment` 한 줄이 남는다).
@@ -182,10 +183,10 @@ file:
 
 - ★ **큰따옴표 안의 `\n` 을 줄바꿈으로 바꾸는 독자는 compose-go · python-dotenv · dotenv 다.** bash 와 systemd 는 백슬래시와 `n` 두 글자로 둔다 — 셸의 큰따옴표 안에서 백슬래시는 `$` · `` ` `` · `"` · `\` · 줄바꿈 앞에서만 뜻이 있다(XCU 2.2.3). systemd 설명서도 같게 적는다("A backslash followed by any other character is ignored; both the backslash and the following character are preserved verbatim").
 - 그래서 **여러 줄짜리 값(인증서 · 키)을 `"…\n…"` 로 적으면** Compose 와 파이썬에서는 줄바꿈이고, systemd 와 셸에서는 글자 `\n` 이다.
-- ★ **바꾸는 독자끼리도 폭이 다르다.** 윈도 경로 `"C:\temp\new"` 에서 compose-go 와 python-dotenv 는 `\t` 를 탭으로, `\n` 을 줄바꿈으로 바꿨다. dotenv 는 `\n` 과 `\r` 만 바꾼다("double quoted values expand new lines") — `\t` 는 남았다. 경로가 오류 없이 깨진다.
+- ★ **바꾸는 독자끼리도 폭이 다르다.** 윈도 경로 `"C:\temp\new"` 에서 compose-go 와 python-dotenv 는 `\t` 를 탭으로, `\n` 을 줄바꿈으로 바꿨다(`\r` 도 바꾼다). dotenv 는 `\n` 과 `\r` 만 바꾼다("double quoted values expand new lines") — `\t` 는 남았다. 경로가 오류 없이 깨진다.
 - **작은따옴표 안의 `\n` 은 여섯 모두 글자로 두었다**(`B`). 백슬래시가 든 값은 작은따옴표로 적는다. 다만 작은따옴표 안에서도 `\\` 와 `\'` 는 푸는 독자가 있다(python-dotenv 의 README: "in single-quoted values: `\\`, `\'`").
 - **따옴표 없는 값의 백슬래시**(`C=a\nb`)는 bash 와 systemd 가 백슬래시를 지우고 `anb` 로, 나머지 넷이 글자 그대로 읽었다.
-- ★ **따옴표 안의 진짜 줄바꿈**은 다섯 독자가 한 값으로 읽었다. docker/cli 는 줄 단위다("neither key, nor value, can contain newlines") — `A` 는 따옴표 하나가 붙은 첫 줄(`"l1`)이 됐고, 둘째 줄 `l2"` 은 `=` 없는 키로 읽혀 **오류 없이 사라졌다.**
+- ★ **따옴표 안의 진짜 줄바꿈**은 다섯 독자가 한 값으로 읽었다. docker/cli 는 줄 단위다("neither key, nor value, can contain newlines") — `A` 는 따옴표 하나가 붙은 첫 줄(`"l1`)이 됐고, 둘째 줄 `l2"` 은 `=` 없는 키로 읽혀 **오류 없이 사라졌다.** 뒤의 줄에 빈칸이 있으면(`-----END CERTIFICATE-----`) 키에 빈칸이 있는 것이 되어 파일을 거절한다.
 
 ### (5) ★ `$` — 누가 치환하는가
 
@@ -220,6 +221,7 @@ file:
 - ★ **셋이 받는 꼴이 다르다.** 중괄호 없는 `$BASE` 를 bash 와 compose-go 는 바꿨고 python-dotenv 는 글자로 두었다 — python-dotenv 는 `${…}` 만 본다(소스: "Split a value into literals and `${name}` or `${name:-default}` variables").
 - ★ **작은따옴표가 치환을 막는가도 다르다.** bash 와 compose-go 는 막는다(Compose 문서: "Single-quoted (`'`) values are used literally."). **python-dotenv 는 작은따옴표 안의 `${BASE}` 도 바꿨다**(`C`). README 는 이 자리를 적지 않는다 — 이 PC의 관찰이다.
 - ★★ **비밀번호의 `$` 가 말없이 사라진다.** `P2=a$b` 는 bash 와 compose-go 에서 `a` 가 됐다 — `b` 라는 변수가 없어 빈 글이 들어갔다. compose-go 는 경고를 남겼고 bash 는 아무 말이 없다. `P1=pa$$word` 의 `$$` 는 bash 에서 셸의 프로세스 번호, compose-go 에서 `$` 한 글자다(Compose 명세: "You can use a `$$` (double-dollar sign) when your configuration needs a literal dollar sign").
+- **`$` 뒤가 숫자일 때도 갈린다.** bash 는 `$1` 을 첫째 위치 매개변수로 읽는다 — 숫자 한 글자만 이름이고(`$12` 는 `$1` 뒤에 글자 `2`) 인자가 없으면 빈 글이다. `p@ss$1x` 가 `p@ssx` 가 됐다. compose-go 는 변수 이름이 숫자로 시작할 수 없어(Compose 명세: `[_a-z][_a-z0-9]*`) 글자로 둔다.
 - ★★ **bash 는 명령도 실행한다.** `P4=$(echo ran)` 이 bash 에서 `ran` 이 됐다 — 파일에 적힌 명령이 읽는 사람의 권한으로 돈다. 나머지 다섯은 글자 그대로 두었다. 남이 준 `.env` 를 `source` 하는 것은 남이 준 스크립트를 실행하는 것이다.
 - **`$` 가 든 값은 작은따옴표로 적는다**(`P3` 는 다섯 독자에서 `a$b` 다). docker/cli 에는 따옴표 없이 적는다 — 그 독자는 치환도 하지 않고 따옴표도 벗기지 않는다. **여섯이 모두 같게 읽는 한 가지 꼴은 없다.**
 
@@ -359,7 +361,7 @@ service web
 ### 1. ★ 한 독자에서 돌던 `.env` 를 다른 독자에게 준다
 
 - Compose 의 `env_file` 에서 돌던 `DB_URL="…"` 을 `docker run --env-file` 에 주면 따옴표가 값에 든다((2)절). systemd 의 `EnvironmentFile=` 에 주면 `\n` 이 글자로 남고 `export` 줄이 사라진다((3) · (4)절). 어느 쪽도 오류가 없다.
-- 옮기기 전에 읽을 프로그램의 문서에서 따옴표 · 주석 · 치환을 찾고, 그 프로그램으로 읽은 값을 찍어 본다(`docker compose config` · `systemctl show -p Environment` · `dotenv_values()`).
+- 옮기기 전에 읽을 프로그램의 문서에서 따옴표 · 주석 · 치환을 찾고, 그 프로그램으로 읽은 값을 찍어 본다(`docker compose config` · `systemd-run --user --pipe -p EnvironmentFile=파일 env` · `dotenv_values()`). `systemctl show -p Environment` 는 `Environment=` 의 값만 보이고 파일에서 읽은 값은 보이지 않는다.
 
 ### 2. ★★ 비밀번호를 따옴표 없이 적는다 · `.env` 를 `source` 한다
 
@@ -380,7 +382,7 @@ service web
 | 표준의 유틸리티가 쓰는 환경 변수 이름은 대문자 · 숫자 · 밑줄이다 | **표준 보장(POSIX)** | XBD 8.1 |
 | `.env` 형식의 표준은 없다 | **구현(문서가 그렇게 적는다)** | python-dotenv README · Node.js 문서 |
 | 따옴표 없는 값과 큰따옴표 값을 치환한다 · 작은따옴표는 글자 그대로 · 빈칸 뒤의 `#` 가 주석 · `$$` 는 `$` · 셸의 다른 꼴은 없다 | **구현(Compose 명세 · compose-go v2.17.0)** | 명세의 `env_file` · Interpolation 절 |
-| 치환의 차례는 셸의 환경 → `--env-file` → `.env` · `environment` 가 `env_file` 을 이긴다 | **구현(Docker Compose)** | Compose 문서 · 명세 |
+| 치환의 차례는 셸의 환경 → `--env-file` 의 파일(주지 않았을 때만 `.env`) · `environment` 가 `env_file` 을 이긴다 | **구현(Docker Compose)** | Compose 문서 · 명세 |
 | 따옴표를 벗기지 않는다 · 치환과 이스케이프가 없다 · 값의 빈칸을 둔다 · 값은 한 줄이다 | **구현(docker/cli v29.10.1)** | `pkg/kvfile/kvfile.go` 의 문서 주석 |
 | `;` · `#` 로 시작하는 줄과 `=` 없는 줄은 무시 · 파일이 `Environment=` 를 이긴다 · 큰따옴표 안의 백슬래시는 셸의 규칙 | **구현(systemd 255)** | `systemd.exec` 의 `EnvironmentFile=` |
 | `${이름}` 과 `${이름:-기본값}` 만 치환한다 · 기본은 환경을 덮지 않는다 | **구현(python-dotenv 1.2.5)** | README · `variables.py` |
@@ -392,7 +394,7 @@ service web
 
 | 상황 | 고를 것 | 이유 |
 |---|---|---|
-| 한 파일을 여러 독자가 읽는다 | 값에 빈칸 · `#` · `$` · 백슬래시 · 따옴표가 없는 줄만 적는다(`KEY=value`, `export` 없이) | 그 줄만 여섯이 같게 읽는다 |
+| 한 파일을 여러 독자가 읽는다 | 값에 빈칸 · `#` · `$` · 백슬래시 · 따옴표와 셸이 기호로 읽는 글자(`&` · `;` · `<` · `>` · `(` · `)` · 세로줄 · 백틱 · 맨 앞이나 `:` 뒤의 `~`)가 없는 줄만 적는다(`KEY=value`, `export` 없이) | 그 밖의 글자는 갈리는 독자가 있다. 주소의 `?a=1&b=2` 도 셸에서는 `&` 에서 끊긴다 |
 | 값에 `#` · `$` · 백슬래시 · 빈칸이 든다 | 작은따옴표. `docker run --env-file` 에는 따옴표 없이 | 작은따옴표는 그 독자만 벗기지 않고, python-dotenv 는 그 안의 `${…}` 를 치환한다 |
 | 여러 줄짜리 값(인증서) | 작은따옴표 안에 진짜 줄바꿈, 또는 파일로 건넨다 | `\n` 은 독자마다 다르고 docker/cli 는 한 줄만 읽는다 |
 | 꼭 있어야 하는 값 | Compose · 셸에서는 `${X:?…}` | 읽기가 오류로 멈춘다 |
@@ -415,7 +417,7 @@ service web
 - [`05-regex-dialects-pcre-re2-posix`](../05-regex-dialects-pcre-re2-posix/2-summary.md) — 없는 꼴을 거절하는 독자와 다른 뜻으로 읽는 독자 · [`02-yaml-scalars-and-implicit-typing`](../02-yaml-scalars-and-implicit-typing/2-summary.md) — `compose.yaml` 의 따옴표
 - [`shell/syntax/05-variables-arrays-and-parameter-expansion`](../../shell/syntax/05-variables-arrays-and-parameter-expansion/2-summary.md) — 기본값 네 꼴과 콜론 · [`shell/syntax/02-quoting-and-expansion-order`](../../shell/syntax/02-quoting-and-expansion-order/2-summary.md) — 인용과 확장의 차례
 - [`cs/os/41-shell-pipes-and-process-environment`](../../../cs/os/41-shell-pipes-and-process-environment/2-summary.md) — 환경은 자식에게 건네는 사본 · [`cs/software-design/48-configuration-and-12factor`](../../../cs/software-design/48-configuration-and-12factor/2-summary.md) — 설정을 환경으로 넣는 까닭과 비밀값
-- [`playground/python/python-patterns/11-config-management`](../../../playground/python/python-patterns/11-config-management/2-summary.md) — `load_dotenv` 를 쓰는 법 · [`issue/shell/quoting-expansion-layers`](../../../issue/shell/quoting-expansion-layers/2-summary.md) — dotenv 를 `source` 해서 난 사고
+- [`playground/python/python-patterns/11-config-management`](../../../playground/python/python-patterns/11-config-management/2-summary.md) — `load_dotenv` 를 쓰는 법 · [`issue/shell/quoting-expansion-layers`](../../../issue/shell/quoting-expansion-layers/2-summary.md) — dotenv 를 `source` 해서 난 사고 · [`issue/cross-cutting/infra/compose-variable-resolution-timing`](../../../issue/cross-cutting/infra/compose-variable-resolution-timing/2-summary.md) — `env_file` 의 값으로 `compose.yaml` 을 채우려다 난 사고((8)절)
 - POSIX.1-2024 [XCU 2장](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)(인용 · 매개변수 확장 · `dot` · `set`) · [XBD 8장](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html)(환경 변수)
 - Compose 명세 [`env_file`](https://github.com/compose-spec/compose-spec/blob/main/container_spec.md#env_file) · [Interpolation](https://github.com/compose-spec/compose-spec/blob/main/12-interpolation.md) · Compose 문서 [Interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/) · [Environment variables precedence](https://docs.docker.com/compose/how-tos/environment-variables/envvars-precedence/) · compose-go v2.17.0 [`dotenv/parser.go`](https://github.com/compose-spec/compose-go/blob/v2.17.0/dotenv/parser.go)
 - docker/cli v29.10.1 [`pkg/kvfile/kvfile.go`](https://github.com/docker/cli/blob/v29.10.1/pkg/kvfile/kvfile.go) · [`docker container run`](https://github.com/docker/cli/blob/v29.10.1/docs/reference/commandline/container_run.md) · Docker Compose v5.8.1 [`cmd/compose/compose.go`](https://github.com/docker/compose/blob/v5.8.1/cmd/compose/compose.go)
@@ -431,7 +433,7 @@ service web
 
 ## 더 들어가면
 
-- **줄 끝이 CRLF 인 파일.** 윈도에서 저장한 파일을 bash 로 읽으면 값의 끝에 `\r` 이 붙는다(`A='abc\r'`). 나머지 다섯은 떼고 읽었다(`v-more.py`).
+- **줄 끝이 CRLF 인 파일.** 윈도에서 저장한 파일을 bash 로 읽으면 값의 끝에 `\r` 이 붙는다(`A='abc\r'`). 나머지 다섯은 줄 끝의 것을 떼고 읽었다(`v-more.py`). 작은따옴표 안에 진짜 줄바꿈이 든 값에서는 bash 와 함께 compose-go 와 systemd 도 가운데의 `\r` 을 값에 남겼다.
 - **BOM 과 `;`.** 파일 맨 앞에 BOM 이 있으면 bash 와 systemd 에서 첫 키가 생기지 않았고 나머지 넷은 읽었다. `;` 로 시작하는 줄은 systemd 에서 주석이고 compose-go 와 docker/cli 는 파일을 거절했다(`v-more.py`).
 - **같은 키를 두 번 적으면** 여섯 모두 뒤의 값이 남았다(`v-more.py`). 환경 자체는 같은 이름이 둘이면 "the consequences are undefined"다(XBD 8.1).
 - **Compose 의 env 파일은 `:` 도 구분 글자로 받는다**(문서: "Delimiter separating key and value can be either `=` or `:`"). `A: yaml` 을 compose-go 와 dotenv 는 읽었고 docker/cli 는 파일을 거절했다(`v-more.py`).
@@ -439,5 +441,5 @@ service web
 ## 실행 환경
 
 **기준 소스** — POSIX.1-2024 XCU 2장(2.2 · 2.6.2 · `dot` · `set`)과 XBD 8장. Compose 명세의 `env_file` · Interpolation 절과 Docker 의 Compose 문서(Interpolation · Environment variables precedence), compose-go v2.17.0 의 `dotenv/parser.go` · `dotenv/env.go` · `cli/options.go`, Docker Compose v5.8.1 의 `cmd/compose/compose.go`. docker/cli v29.10.1 의 `pkg/kvfile/kvfile.go` 와 `container_run.md`. systemd 255 의 `systemd.exec`. python-dotenv 1.2.5 의 README · `main.py` · `variables.py`. dotenv 18.0.10 의 README · `lib/main.js`. Node.js 의 Environment Variables 문서와 `--env-file`.\
-**실행 검증** — 출력은 전부 「이 판」의 도구로 2027-01-02 에 실제로 돌려 받은 것이고, bash 의 `$$` 를 `<PID>` 로 적은 것 말고는 고친 글자가 없다. 출력을 싣지 않은 확인(`v-more.py`)도 같은 날 돌렸다. 환경 변수를 비우고(`env -i`) `PATH` · `HOME` · `XDG_RUNTIME_DIR` · `LC_ALL=C.UTF-8` · `TZ=UTC` 와 실험이 적은 이름만 주었다. systemd 에는 같은 이름을 유닛의 `Environment=` 로 주었다.\
+**실행 검증** — 출력은 전부 「이 판」의 도구로 2027-01-02 에 실제로 돌려 받은 것이고, bash 의 `$$` 를 `<PID>` 로 적은 것 말고는 고친 글자가 없다. 출력을 싣지 않은 확인(`v-more.py` 와 출처 대조 때 더한 입력)도 같은 날 돌렸다. 환경 변수를 비우고(`env -i`) `PATH` · `HOME` · `XDG_RUNTIME_DIR` · `LC_ALL=C.UTF-8` · `TZ=UTC` 와 실험이 적은 이름만 주었다. systemd 에는 같은 이름을 유닛의 `Environment=` 로 주었다.\
 **판** — `docker` 와 `docker compose` 명령, Node.js 의 `--env-file`(20.6 부터), Compose 의 `format: raw`, dotenv-expand · dotenvx, Go 의 godotenv, 루비의 dotenv, Spring Boot, `dash` 같은 다른 셸은 돌리지 않았다. Compose 에 대해 적은 것은 그 문서의 문장과, Compose 가 쓰는 라이브러리(compose-go)를 직접 부른 결과다. "받는다 · 거절한다 · 바꾼다"는 여기 적은 판의 것이다.

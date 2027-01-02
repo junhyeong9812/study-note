@@ -379,7 +379,7 @@
 - `.env` 에 표준이 없고 문법을 읽는 프로그램이 정한다는 것(독자 여섯), 따옴표를 벗기는 독자와 값에 넣는 독자, 값 안의 `#` · `=` 둘레의 빈칸 · `export`, 큰따옴표 안의 백슬래시와 여러 줄짜리 값, `$` 를 치환하는 독자와 받는 꼴, 셸의 `${…}` 꼴 가운데 다른 독자가 받는 것과 모르는 꼴을 다루는 법(거절 · 글자 그대로 · 다른 이름), 같은 이름이 환경에 이미 있을 때 남는 쪽과 `=` 없는 키, Compose 가 env 파일을 읽는 두 자리(`.env` 와 `env_file`).
 - 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 01 ~ 05번과 같고 독자는 여섯이다 — bash 의 `set -a; . 파일`, compose-go(Docker Compose 가 쓰는 라이브러리), docker/cli 의 `pkg/kvfile`(`docker run --env-file`), systemd 의 `EnvironmentFile=`, python-dotenv, dotenv(npm).
 - 범위를 좁혔다(아래 "이미 있어 뺀 것"). 셸의 기본값 네 꼴의 뜻, 인용과 확장의 차례, 환경이 자식에게 건네지는 법, 설정을 환경 변수로 넣는 까닭과 비밀값을 이미지에 넣지 않는 법, `load_dotenv` 를 쓰는 법은 이미 있는 글을 가리키고 다시 설명하지 않았다.
-- 파일: `1-question.md`(9문항) · `2-summary.md`(443줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`README.md`)에 06번 줄을 더했다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(445줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`README.md`)에 06번 줄을 더했다.
 
 ### 꼴에서 정한 것
 
@@ -396,6 +396,7 @@
 - `languages/shell/syntax/05-variables-arrays-and-parameter-expansion` (3)절 — 기본값 네 꼴과 콜론의 뜻. (6)절은 그것을 다시 설명하지 않고 Compose · python-dotenv 가 그 가운데 어디까지 받는가만 보였다.
 - `languages/shell/syntax/02-quoting-and-expansion-order` — 인용과 확장의 차례. 셸이 `.env` 의 줄을 명령으로 읽는 까닭은 가리키기만 했다.
 - `issue/shell/quoting-expansion-layers` — dotenv 를 `source` 해서 난 사고의 카드. 가리켰다.
+- `issue/cross-cutting/infra/compose-variable-resolution-timing` — `env_file` 이 `compose.yaml` 의 치환에 쓰이지 않는 것을 겪은 사고의 카드. (8)절과 결론이 같다. 그 카드에는 값의 문법 · 차례의 견줌이 없어 (8)절을 남기고 관련 자료에서 가리켰다.
 - `cs/os/41-shell-pipes-and-process-environment` — 환경 변수가 `execve` 로 건네지는 사본이라는 것. 가리켰다.
 - `cs/software-design/48-configuration-and-12factor` — 설정을 환경으로 넣는 까닭, 비밀이 이미지 레이어에 남는 것. 비밀값을 어디에 두는가는 쓰지 않았다.
 - `cs/engineering-practice/08-container-image-optimization` — `.dockerignore` 없이 `.env` 가 이미지에 드는 것. 겹치지 않아 가리키지 않았다.
@@ -439,9 +440,9 @@
 ### 확인하지 못한 것
 
 - `docker` 명령을 돌리지 않았다. Compose 와 `docker run --env-file` 에 대해 적은 것은 문서 · 명세의 문장과, 그 프로그램이 쓰는 라이브러리를 직접 부른 결과다. `docker compose` 가 compose-go 를 부르기 전후에 더 하는 일(옵션을 두 번 거는 것 · `COMPOSE_*` 변수)이 값을 바꾸는 자리가 있는지는 확인하지 않았다. `docker run` 이 `-e` 와 `--env-file` 이 겹칠 때 무엇을 남기는가는 확인하지 않았고 글에도 적지 않았다(표의 그 칸은 「해당 없음」).
-- (8)절의 서비스 환경은 compose-go 의 `WithServicesEnvironmentResolved(true)` 로 풀어 찍은 것이다. Docker Compose 가 컨테이너를 만들 때 쓰는 길과 같은 함수인지는 소스에서 따라가 보지 않았다. `environment` 에 이름만 적은 변수의 차례(셸 → `.env`)는 문서의 표 10 · 11줄과 이 실험이 같았다.
+- (8)절의 서비스 환경은 compose-go 의 `WithServicesEnvironmentResolved(true)` 로 풀어 찍은 것이다. Docker Compose v5.8.1 도 `cmd/compose/compose.go` 의 `WithServices` 에서 같은 함수를 같은 인자로 부른다. 그 뒤 컨테이너를 만드는 길은 따라가 보지 않았다. `environment` 에 이름만 적은 변수의 차례(셸 → `.env`)는 문서의 표 10 · 11줄과 이 실험이 같았다.
 - python-dotenv 가 작은따옴표 안의 `${…}` 를 치환하는 것, `:-` 가 빈 값을 기본값으로 바꾸지 않는 것, `${X-d}` 를 이름 `X-d` 로 읽는 것은 1.2.5 의 실행 결과이고 `variables.py` · `main.py` 의 코드와 맞는다. README 에는 이 자리의 문장이 없어 「이 PC의 관찰」로 적었다. 다른 판(우분투 패키지의 1.0.1)은 돌리지 않았다.
-- 닫는 따옴표 뒤에 글자가 남은 줄(`A="x" y`)을 여섯이 다섯 가지로 읽은 것은 실행 결과뿐이다.
+- 닫는 따옴표 뒤에 글자가 남은 줄(`A="x" y`)을 compose-go · systemd · python-dotenv · dotenv 가 읽은 법은 실행 결과뿐이다(문서에서 문장을 찾지 못했다).
 - systemd 는 `systemd-run --user` 의 임시 유닛으로 돌렸다. 유닛 파일에 적은 `EnvironmentFile=` 과 다르게 읽는 자리가 있는지는 확인하지 않았다(같은 설정이다). 환경에 미리 넣는 값은 유닛의 `Environment=` 로 주었다 — (7)절의 "환경에 이미 있는 값"이 systemd 에서는 그것이다.
 - dotenv(npm)의 주석 규칙이 v15 에서 바뀌었다는 것은 README 의 문장이고 옛 판을 돌려 보지 않았다. dotenv 18 에는 파서가 둘 있다(`parseRegex` · `parseFast`) — `parse()` 가 어느 쪽을 쓰는지는 가르지 않고 `parse()` 의 결과만 적었다.
 - Node.js 의 문서는 `main` 의 것이다. `--env-file` 이 20.6 에 들어왔다는 것은 그 문서의 이력 칸(`added: v20.6.0`)이다.
@@ -449,3 +450,9 @@
 - 인용 가운데 줄이 나뉜 것은 이어 붙여 적었다(Go 소스의 `//` 주석 · 문서의 문단). systemd 설명서는 XML 원본의 표시를 떼고 적었다. 영문 인용 마흔네 개는 받은 원문과 글자를 대조했다(`quote-check.py` — 못 찾은 것 0).
 - `languages/` 는 검사기의 `check_notes.py --all` 이 보지 않는다(PASS 수가 늘지 않는다). 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 바깥 링크 열일곱 개의 응답(200)은 따로 했다. 질문 글의 꼴 검사(`check_question_form.py`)는 이 폴더를 본다.
 - 초안 날짜는 작업의 기준일(2026-12-31)로 적었고, 실험을 돌리고 출처를 받은 날의 시계는 2027-01-02 였다. 글의 「실행 환경」에는 시계의 날짜를 적었다.
+
+### 출처 대조
+
+- 쓴 쪽과 따로 원문 스물일곱을 새로 받아(POSIX 두 장 · Compose 명세와 Docker 문서 · compose-go v2.17.0 · Docker Compose v5.8.1 · docker/cli v29.10.1 · systemd 255 의 설명서와 `env-file.c` · python-dotenv 1.2.5 · dotenv 18.0.10 · Node.js 문서) 정리 글의 사실 문장 약 110개와 정답 글의 인용을 대조했다. 영문 인용 마흔네 개는 글자가 모두 같았다. 여덟 실험과 `q-checks` · `v-more` 를 다시 돌려 출력이 글자까지 같은 것을 보았고, 반례를 찾는 입력 스물여섯 가지를 더 돌렸다.
+- 고친 곳: 정리 글 14 · 정답 글 3 · 단계 학습 4 · 이 절 4. 큰 것은 넷이다 — 파일에서 읽은 값을 `systemctl show -p Environment` 로 본다고 적은 것(`Environment=` 의 값만 보인다), 여섯이 같게 읽는 줄의 조건에서 셸의 기호(`&` · `;` · `(` 따위)를 빠뜨린 것, CRLF 파일을 compose-go 와 systemd 가 떼고 읽는다고만 적은 것(여러 줄짜리 값의 가운데 `\r` 은 남는다), docker/cli 도 맨 앞의 따옴표는 따옴표로 본다고 읽히게 적은 것. 질문 5가 묻는 `$` 뒤의 숫자는 정리 글에 없어 (5)절에 더했다.
+- 남은 약한 곳: Compose 와 `docker run --env-file` 은 라이브러리를 직접 부른 결과이고 `docker` 명령으로 본 것이 아니다. `format: raw` 와 Node.js 의 `--env-file` 은 문서의 문장뿐이다. 닫는 따옴표 뒤에 글자가 남은 줄과 python-dotenv 의 작은따옴표 안 치환은 실행 결과와 소스로만 적었다.

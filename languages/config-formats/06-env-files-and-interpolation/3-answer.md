@@ -57,7 +57,7 @@ file:
 - docker/cli 의 소스는 이렇게 적는다 — "no interpolation, substitution or escaping is supported, and quotes are considered part of the key or value." 이 독자에게 줄 파일에는 따옴표를 적지 않는다.
 - Compose 의 `env_file` 에서는 compose-go 가 양 끝의 따옴표를 벗겨서 잘 돌았다. 두 프로그램은 이름이 비슷한 옵션을 서로 다른 파서로 읽는다.
 - bash 에서 `JSON` 은 `{a:b}` 가 된다. 셸에서 따옴표는 값의 **어디에 있든** 인용이라 가운데의 큰따옴표 넷이 벗겨진다.
-- 나머지 다섯은 `{"a":"b"}` 그대로다. 이들은 값의 **맨 앞**에 있는 따옴표만 따옴표로 본다(systemd 설명서: "quotes after the first non-whitespace character are preserved"). `{` 로 시작하는 값에서 뒤의 따옴표는 글자다.
+- 나머지 다섯은 `{"a":"b"}` 그대로다. docker/cli 는 따옴표가 어디에 있든 글자로 두고, 다른 넷은 값의 **맨 앞**에 있는 따옴표만 따옴표로 본다(systemd 설명서: "quotes after the first non-whitespace character are preserved"). `{` 로 시작하는 값에서 뒤의 따옴표는 글자다.
 
 ### 3. `#` 가 주석이 되는 조건이 셋이다 — 어디서나 · 빈칸 뒤에서만 · 줄 가운데서는 아님
 
@@ -83,7 +83,7 @@ file:
 
 - **따옴표 밖이면 어디서나 주석** — dotenv(npm). `PASSWORD` 가 `s3cret` 으로 잘리고 `COLOR` 가 빈 값이 된다. README: "`#` marks the beginning of a comment (unless when the value is wrapped in quotes)".
 - **빈칸 뒤의 `#` 만 주석** — bash · compose-go · python-dotenv. `PASSWORD` 와 `COLOR` 는 그대로이고 `NOTE` 가 `on` 이 된다. Compose 문서: "Inline comments for unquoted values must be preceded with a space."
-- **줄 가운데의 `#` 는 주석이 아니다** — docker/cli · systemd. `NOTE` 가 `on # off` 다. 이 둘에서 주석은 `#` 로 시작하는 줄뿐이다.
+- **줄 가운데의 `#` 는 주석이 아니다** — docker/cli · systemd. `NOTE` 가 `on # off` 다. 이 둘에서 `#` 는 줄의 맨 앞에 있을 때만 주석이다.
 - 비밀번호에 가장 위험한 것은 dotenv(npm)다. `s3cret#1` 이 `s3cret` 이 되는데 오류도 경고도 없다. "비밀번호가 틀렸다"로만 드러난다.
 - `KEY` 는 다섯 독자에서 `a # b` 이고 docker/cli 에서는 따옴표까지 `"a # b"` 다. 큰따옴표로 감싸도 여섯이 같게 읽지는 않는다. 여섯이 같게 읽으려면 값에 `#` 를 넣지 않아야 한다.
 - README 는 이 규칙을 두고 "This is a breaking change from `>= v15.0.0` and on"이라 적는다. 표준이 없으니 라이브러리가 판을 올리며 문법을 바꿀 수 있고, 같은 파일의 값이 판에 따라 달라진다.
@@ -125,7 +125,7 @@ file:
 - `WIN` 은 바꾸는 독자끼리도 다르다. compose-go 와 python-dotenv 는 `\t` 를 탭으로, `\r` 을 캐리지 리턴으로 바꾼다. dotenv(npm)는 `\n` 과 `\r` 만 바꿔서 `\t` 는 글자로 남고 `\r` 만 바뀐다. 어느 쪽에서도 경로가 오류 없이 깨진다.
 - `MSG` 는 갈리지 않는다. 작은따옴표 안의 `\t` 는 여섯 모두 글자로 둔다(docker/cli 는 따옴표가 값에 들 뿐이다). 백슬래시가 든 값은 작은따옴표로 적는다.
 - (나)는 다섯 독자가 세 줄짜리 값으로 같게 읽는다. 다르게 읽는 것은 docker/cli 다 — 줄 단위로 읽는 형식이라("neither key, nor value, can contain newlines") `PEM` 이 작은따옴표 하나가 붙은 첫 줄 `'-----BEGIN-----` 이 된다.
-- 둘째 줄 `abc` 와 셋째 줄 `-----END-----'` 은 `=` 없는 키로 읽힌다. 그런 이름이 환경에 없어서 만들어지지 않는다. 오류가 없다 — 값의 뒤 두 줄이 말없이 사라진다.
+- 둘째 줄 `abc` 와 셋째 줄 `-----END-----'` 은 `=` 없는 키로 읽힌다. 그런 이름이 환경에 없어서 만들어지지 않는다. 오류가 없다 — 값의 뒤 두 줄이 말없이 사라진다. 진짜 인증서처럼 마지막 줄에 빈칸이 있으면(`-----END CERTIFICATE-----`) 키에 빈칸이 있다며 파일을 거절한다.
 
 ### 5. 따옴표 없는 `$` 는 셸과 Compose 에서 치환된다 — 없는 변수는 빈 글이다
 
