@@ -141,7 +141,7 @@ class CardDeclinedException extends PaymentException { }
 // GET /card/declined · GET /wallet/declined · GET /wallet/failed · GET /card/locked · GET /card/bug
 ```
 
-6. (경계) 아래 애플리케이션의 어드바이스는 `Exception` 을 통째로 받아 418 로 답한다. `TokenFilter` 는 서블릿 필터로, `AdminInterceptor` 는 인터셉터로 등록했다. 다섯 요청 가운데 응답이 418 인 것과 아닌 것을 가르고, 아닌 것은 상태 코드가 무엇이며 본문을 누가 만드는지 말하라. 418 인 것마다 예외가 난 자리(컨트롤러 메서드 · 핸들러 찾기 · 인터셉터 · 반환값 쓰기)를 짝지어라. 어드바이스가 받지 못한 요청을 같은 꼴의 응답으로 만들려면 어디를 고쳐야 하는가?
+6. (경계) 아래 애플리케이션을 Spring Boot 없이 `@EnableWebMvc` 로 내장 Tomcat 에 띄웠다. 어드바이스는 `Exception` 을 통째로 받아 418 로 답한다. `TokenFilter` 는 서블릿 필터로, `AdminInterceptor` 는 인터셉터로 등록했다. 다섯 요청 가운데 응답이 418 인 것과 아닌 것을 가르고, 아닌 것은 상태 코드가 무엇이며 본문을 누가 만드는지 말하라. 418 인 것마다 예외가 난 자리(컨트롤러 메서드 · 핸들러 찾기 · 인터셉터 · 반환값 쓰기)를 짝지어라. 어드바이스가 받지 못한 요청을 같은 꼴의 응답으로 만들려면 어디를 고쳐야 하는가?
 
 ```java
 class Profile { public String getName() { throw new IllegalStateException("lazy"); } }
@@ -218,7 +218,7 @@ class TimingInterceptor implements HandlerInterceptor {
 }
 ```
 
-9. (경계) 다음 다섯을 「문서의 보장」(참조 문서나 Javadoc 의 문장이 있다)과 그렇지 않은 것(「구현(이 판)」이거나 「이 PC의 관찰」 — 소스가 그렇게 할 뿐이거나, 돌려서 본 것이거나, 문서와 다르다)으로 나눠라 — ① 컨트롤러 안의 `@ExceptionHandler` 메서드가 `@ControllerAdvice` 의 것보다 먼저 쓰인다 ② `@ResponseBody` 메서드에서는 `postHandle` 이 불릴 때 응답이 이미 나가 있어 헤더를 더할 수 없다 ③ `afterCompletion` 이 받는 예외 인자에는 예외 해석기가 푼 예외가 들어오지 않는다 ④ Spring Boot 없이 띄우면 `String` 을 돌려주는 메서드의 한글이 `?` 로 나간다 ⑤ 서블릿 필터에서 던진 예외는 `@ExceptionHandler` 메서드에 닿지 않는다. 문서의 보장이 아닌 것마다 어느 층인지와 그렇게 본 까닭을 말하라.
+9. (경계) 다음 다섯을 「문서의 보장」(참조 문서나 Javadoc 의 문장이 있다)과 그렇지 않은 것(「구현(이 판)」이거나 「이 PC의 관찰」 — 소스가 그렇게 할 뿐이거나, 돌려서 본 것이거나, 문서와 다르다)으로 나눠라 — ① 컨트롤러 안의 `@ExceptionHandler` 메서드가 `@ControllerAdvice` 의 것보다 먼저 쓰인다 ② `@ResponseBody` 메서드에서는 `postHandle` 이 불릴 때 응답이 이미 나가 있어 헤더를 더할 수 없다 ③ `afterCompletion` 이 받는 예외 인자에는 예외 해석기가 푼 예외가 들어오지 않는다 ④ Framework 의 글자 변환기(`StringHttpMessageConverter`)는 문자 집합을 정해 주지 않으면 ISO-8859-1 을 쓴다 ⑤ 서블릿 필터에서 던진 예외는 `@ExceptionHandler` 메서드에 닿지 않는다. 문서의 보장이 아닌 것마다 어느 층인지와 그렇게 본 까닭을 말하라.
 
 ## 실행 환경
 

@@ -45,7 +45,7 @@ Spring Boot 없이 `main` 에서 내장 Tomcat 을 띄우고 `DispatcherServlet`
 
 ```text
  요청 ─▶ [필터] ─▶ DispatcherServlet
-                      ├ ① 핸들러 찾기 ─────────── 못 찾으면 404 · 405 · 415 · 406
+                      ├ ① 핸들러 찾기 ─────────── 못 찾으면 404 · 405 · 415 · 406 · 400
                       ├ ② 인터셉터 preHandle
                       ├ ③ 인자 풀기 ──────────── 못 풀면 400 · 415
                       ├ ④ 내 컨트롤러 메서드
@@ -141,8 +141,8 @@ Spring Boot 없이 `main` 에서 내장 Tomcat 을 띄우고 `DispatcherServlet`
   OPTIONS /items/42                            → 200 · Allow: GET,HEAD,PUT,OPTIONS · (본문 없음)
 ```
 
-- 매핑의 조건은 여섯이다 — 경로 · HTTP 메서드 · 요청 파라미터(`params`) · 헤더(`headers`) · 받는 본문의 타입(`consumes`) · 내놓는 본문의 타입(`produces`). 문서: "to match by URL, HTTP method, request parameters, headers, and media types"(「Mapping Requests」).
-- **어느 조건에서 떨어졌는가가 상태 코드를 가른다.** 경로가 맞는 메서드가 없으면 404, 경로는 맞는데 HTTP 메서드가 다르면 405(쓸 수 있는 것을 `Allow` 에 싣는다), `consumes` 가 요청의 `Content-Type` 과 다르면 415, `produces` 가 `Accept` 와 다르면 406, `params` 가 맞지 않으면 400 이었다. 내 메서드는 하나도 불리지 않았다.
+- 이 글이 보는 매핑의 조건은 여섯이다 — 경로 · HTTP 메서드 · 요청 파라미터(`params`) · 헤더(`headers`) · 받는 본문의 타입(`consumes`) · 내놓는 본문의 타입(`produces`). 문서: "to match by URL, HTTP method, request parameters, headers, and media types"(「Mapping Requests」). 7.0 부터는 API 의 판(`version`)도 조건이 된다 — 여기서는 쓰지 않는다.
+- **어느 조건에서 떨어졌는가가 상태 코드를 가른다.** 경로가 맞는 메서드가 없으면 404, 경로는 맞는데 HTTP 메서드가 다르면 405(쓸 수 있는 것을 `Allow` 에 싣는다), `consumes` 가 요청의 `Content-Type` 과 다르면 415, `produces` 가 `Accept` 와 다르면 406, `params` 가 맞지 않으면 400 이었다. `headers` 가 맞지 않으면 따로 가리지 않고 404 다(`RequestMappingInfoHandlerMapping.handleNoMatch` 의 소스 · 돌려 확인). 내 메서드는 하나도 불리지 않았다.
 - 경로 둘이 함께 맞으면 **더 구체적인 것**이 이긴다. `/items/new` 는 `/{id}` 에도 맞지만 `blank()` 가 불렸다. 문서: "A pattern is more specific if it has a lower count of URI variables (counted as 1), single wildcards (counted as 1), and double wildcards (counted as 2)"(「Pattern Comparison」). 적은 차례와는 상관없다.
 - 끝의 `/` 는 다른 경로다. 문서: "Historically Spring MVC supported trailing slash matching of URL paths. This capability was deprecated in 6.0 for security reasons and removed in 7.0"(「Filters」). 대소문자도 가린다(`/ITEMS/42` 는 404 — 같은 실행 · 이 PC의 관찰).
 - `@GetMapping` 은 HEAD 도 받는다 — "support HTTP HEAD transparently for request mapping". OPTIONS 는 기본으로 `Allow` 헤더만 채워 답한다(같은 문서 「HTTP HEAD, OPTIONS」).
@@ -219,7 +219,7 @@ Spring Boot 없이 `main` 에서 내장 Tomcat 을 띄우고 `DispatcherServlet`
 - `@ResponseBody` 가 붙은 메서드의 반환값은 뷰 이름이 아니라 **본문**이다. 문서: "to have the return serialized to the response body through an HttpMessageConverter". `@RestController` 는 "nothing more than a meta-annotation marked with @Controller and @ResponseBody" 다. `ResponseEntity` 는 본문에 상태 코드와 헤더를 함께 싣는다.
 - 변환기는 **목록**이고, 반환값의 타입과 `Accept` 를 보고 쓸 수 있는 변환기가 골라진다. 이 실행에 등록된 것은 일곱이었다(`ByteArray…` · `String…` · `Form…` · `Resource…` · `ResourceRegion…` · `Multipart…` · `JacksonJson…` — 같은 실행의 앞부분). `String` 은 글자 변환기가, 그 밖의 객체는 JSON 변환기가 맡았다.
 - **`String` 을 돌려주면 JSON 이 아니다.** `Accept: application/json` 으로 불러도 본문은 따옴표 없는 `펜 1200` 이고 `Content-Type` 만 `application/json` 이 됐다 — JSON 으로 읽으면 깨진다. 글자를 JSON 으로 내보내려면 객체(record · `Map`)에 담는다.
-- **Framework 의 글자 변환기는 기본 문자 집합이 ISO-8859-1 이다**(`StringHttpMessageConverter.DEFAULT_CHARSET` — 7.1.1 의 소스). 한글이 `?` 가 된다. `produces = "text/plain;charset=UTF-8"` 로 적으면 맞게 나간다. Spring Boot 는 이 기본값을 바꾼다 — Boot 문서: "By default, strings are encoded in `UTF-8`". Boot 4.2.1 로 띄우자 같은 메서드가 `text/plain;charset=UTF-8 · 펜 1200` 이었다.
+- **Framework 의 글자 변환기는 기본 문자 집합이 ISO-8859-1 이다**(`StringHttpMessageConverter` 의 Javadoc). 한글이 `?` 가 된다. `produces = "text/plain;charset=UTF-8"` 로 적으면 맞게 나간다. Spring Boot 는 이 기본값을 바꾼다 — Boot 문서: "By default, strings are encoded in `UTF-8`". Boot 4.2.1 로 띄우자 같은 메서드가 `text/plain;charset=UTF-8 · 펜 1200` 이었다.
 - 클라이언트가 받겠다는 타입으로 쓸 변환기가 없으면 **406** 이다. 이때 내 메서드는 **이미 돌았다** — 핸들러 찾기의 406((2)절의 `produces`)과 달리 이쪽은 반환값을 쓰다가 난다.
 - **JSON 변환기는 클래스패스에 Jackson 이 있을 때만 등록된다.** 문서: "adapts to dependencies available on the classpath (for example, payload converters for JSON, XML, and others)"(「Enable MVC Configuration」). Jackson 의 jar 를 빼고 같은 클래스를 돌리자 변환기가 여섯이었고 `/record` 는 406 이었다(돌려 확인). 기동은 성공한다.
 - 쓰는 도중의 예외(`/broken`)는 `HttpMessageNotWritableException` 으로 500 이다. `null` 을 돌려주면 본문 없는 200 이다.
@@ -259,7 +259,7 @@ class StockException extends RuntimeException { … }    class SoldOutException 
       afterCompletion(ex=UnsupportedOperationException) | filter: caught ServletException(UnsupportedOperationException)
 ```
 
-- 예외는 `DispatcherServlet` 이 잡아 **예외 해석기의 줄**에 차례로 넘긴다. 문서: "the DispatcherServlet delegates to a chain of HandlerExceptionResolver beans to resolve the exception and provide alternative handling, which is typically an error response". `@EnableWebMvc` 가 셋을 이 차례로 둔다 — `@ExceptionHandler` 를 찾는 것 · `@ResponseStatus` 를 읽는 것 · Spring MVC 자신의 예외를 상태 코드로 바꾸는 것(`WebMvcConfigurationSupport.addDefaultHandlerExceptionResolvers` 의 소스).
+- 예외는 `DispatcherServlet` 이 잡아 **예외 해석기의 줄**에 차례로 넘긴다. 문서: "the DispatcherServlet delegates to a chain of HandlerExceptionResolver beans to resolve the exception and provide alternative handling, which is typically an error response". `@EnableWebMvc` 가 셋을 이 차례로 둔다 — `@ExceptionHandler` 를 찾는 것 · `@ResponseStatus` 를 읽는 것 · Spring MVC 자신의 예외를 상태 코드로 바꾸는 것(`WebMvcConfigurationSupport` 의 Javadoc 이 적은 "this chain of exception resolvers" 의 차례. 소스도 그 차례로 더한다).
 - **컨트롤러 안의 것이 어드바이스보다 먼저다.** `/shop/sold-out` 의 예외는 `SoldOutException` 이고 어드바이스에 꼭 맞는 메서드가 있는데도, 그 컨트롤러 안의 상위 타입(`StockException`) 메서드가 골라졌다. 문서: "Global @ExceptionHandler methods, from an @ControllerAdvice, are applied after local ones, from the @Controller". "더 꼭 맞는 타입"은 **한 클래스 안에서만** 견준다. 예외 처리 메서드가 없는 `OtherController` 에서는 어드바이스 안에서 가까운 타입이 골라졌다(409 와 400).
 - **감싸인 예외도 맞는다.** `/shop/wrapped` 는 `IllegalStateException` 안에 `SoldOutException` 을 넣어 던진 것인데 `StockException` 메서드가 불렸고, 인자로는 안쪽의 예외가 들어왔다. 문서: "As of 5.3, this can match at arbitrary cause levels".
 - `@ExceptionHandler` 가 없으면 다음 해석기로 간다. 예외 클래스에 단 `@ResponseStatus` 와 `ResponseStatusException` 은 그 상태 코드가 된다(410 · 418). 본문은 Spring 이 만들지 않았다 — Tomcat 의 HTML 이다.
@@ -285,8 +285,8 @@ class StockException extends RuntimeException { … }    class SoldOutException 
   GET /filter-fails          → 500 · (Tomcat 의 HTML 오류 쪽: HTTP Status 500 – Internal Server Error)
 ```
 
-- `@ExceptionHandler` 는 **`DispatcherServlet` 안에서 난 예외면** 컨트롤러 메서드 밖의 것도 받는다. 핸들러를 찾지 못한 404 · 405, 인터셉터의 `preHandle` 이 던진 예외, 인자를 풀다 난 예외, 반환값을 쓰다 난 예외가 모두 같은 해석기의 줄로 간다. 문서: "If an exception occurs during request mapping or is thrown from a request handler". 어드바이스는 "any @Controller or any other handler" 의 예외를 받는다(5.3부터).
-- 404 가 예외로 오는 것은 6.1 부터의 기본값이다. 문서: "As of 6.1, this property is set to true and deprecated"(`throwExceptionIfNoHandlerFound`). 이때는 핸들러가 없으므로 **인터셉터가 한 줄도 돌지 않았다**(첫 두 요청의 둘째 줄에 `afterCompletion` 이 없다). 인터셉터에 둔 기록이나 인증은 404 에 걸리지 않는다.
+- `@ExceptionHandler` 는 **`DispatcherServlet` 안에서 난 예외면** 컨트롤러 메서드 밖의 것도 받는다. 핸들러를 찾지 못한 404 · 405, 인터셉터의 `preHandle` 이 던진 예외, 인자를 풀다 난 예외, 반환값을 쓰다 난 예외가 모두 같은 해석기의 줄로 간다. `afterCompletion` 이 던진 예외만은 줄로 가지 않고 로그로 남고 끝난다(`HandlerExecutionChain.triggerAfterCompletion` 의 소스). 문서: "If an exception occurs during request mapping or is thrown from a request handler". 어드바이스는 "any @Controller or any other handler" 의 예외를 받는다(5.3부터).
+- 404 가 예외로 오는 것은 6.1 부터의 기본값이다. 문서: "As of 6.1, this property is set to true and deprecated"(`throwExceptionIfNoHandlerFound`). 이때는 핸들러가 없으므로 **인터셉터가 한 줄도 돌지 않았다**(첫 두 요청의 둘째 줄에 `afterCompletion` 이 없다). 인터셉터에 둔 기록이나 인증은 이런 404 에 걸리지 않는다. **Spring Boot 의 기본값에서는 다르다** — 정적 파일을 찾는 핸들러가 나머지 경로를 모두 맡으므로(`ResourceHttpRequestHandler`), 없는 경로의 요청에도 인터셉터가 돌고 404 는 그 핸들러 안에서 났다(Boot 4.2.1 로 돌려 확인. `spring.web.resources.add-mappings=false` 를 주자 돌지 않았다).
 - `preHandle` 이 예외를 던진 인터셉터의 `afterCompletion` 은 불리지 않는다. Javadoc: "Will only be called if this interceptor's preHandle method has successfully completed and returned true".
 - `/shop/broken` 은 JSON 을 쓰다 난 예외다. 이 어드바이스에는 맞는 메서드가 없어 셋째 해석기가 500 으로 바꿨다. 해석기가 풀었으므로 `afterCompletion` 의 인자는 `null` 이다. `Exception` 을 받는 메서드를 두면 이것도 어드바이스가 받는다(질문 6번의 소스).
 - **필터에서 난 예외는 `@ExceptionHandler` 가 보지 못한다**(`/filter-fails`). 필터는 `DispatcherServlet` 보다 바깥이다. 필터에서 인증 · 토큰을 검사하다 던진 예외는 어드바이스의 응답 꼴을 따르지 않는다. 필터 안에서 직접 응답을 쓰거나, 필터가 잡아 해석기에 넘기게 한다.
@@ -332,7 +332,7 @@ class StockException extends RuntimeException { … }    class SoldOutException 
 - 문서는 `postHandle` 이 늘 늦다고 적는다: "For @ResponseBody and ResponseEntity controller methods, the response is written and committed within the HandlerAdapter, before postHandle is called. That means it is too late to change the response, such as to add an extra header"(「Interception」).
 - **문서와 이 판이 어긋난 곳** — 본문이 작은 `/small` 에서는 `postHandle` 때 응답이 아직 나가지 않았고, 거기서 단 헤더가 클라이언트에 닿았다. 이 판의 `ServletServerHttpResponse` 가 변환기의 `flush()` 를 기본으로 무시하기 때문이다 — "By default, flushing the output stream has no effect"(`getBody` 의 Javadoc. 7.0.6 에 들어온 `spring.http.response.flush.enabled` 를 켜야 옛 동작이다). 본문은 컨테이너의 버퍼에 남고, 버퍼를 넘는 본문(`/large`)만 쓰는 도중에 나간다.
 - 그래서 `postHandle` 의 헤더는 **작은 응답에서만 붙는다**. 테스트의 작은 응답에서는 보이고 운영의 큰 응답에서는 사라진다. 어느 쪽에도 기대지 않는다. 본문과 함께 나갈 것은 문서가 권하는 대로 `ResponseBodyAdvice` 에서 단다 — `X-Advice` 는 두 크기 모두에 붙었다. 본문과 상관없는 헤더는 `preHandle` 에서 단다.
-- `ResponseBodyAdvice` 는 본문을 쓸 때만 불린다. 예외로 끝난 `/fail` 에는 `X-Advice` 가 없다. `modelAndView` 는 `@ResponseBody` 메서드에서 늘 `null` 이다 — `postHandle` 로 뷰의 모델을 손보는 쓰임은 JSON API 에 없다.
+- `ResponseBodyAdvice` 는 변환기가 골라져 반환값을 쓰기 직전에 불린다. 쓸 반환값 없이 예외로 끝난 `/fail` 에는 `X-Advice` 가 없다(예외 처리 메서드가 본문을 돌려주면 그때도 불린다 — 돌려 확인). `modelAndView` 는 `@ResponseBody` 메서드에서 늘 `null` 이다 — `postHandle` 로 뷰의 모델을 손보는 쓰임은 JSON API 에 없다.
 - `/fail` 의 `afterCompletion` 이 본 상태는 **200** 인데 클라이언트는 500 을 받았다. 풀리지 않은 예외의 500 은 서블릿 밖에서 컨테이너가 정한다. 이 경우에는 예외 인자가 `null` 이 아니므로 그것으로 가린다((5)절과 합치면: 상태 코드와 예외 인자를 둘 다 본다).
 - 인터셉터가 여럿일 때의 차례(`preHandle` 은 등록한 차례, 나머지 둘은 거꾸로)와 인터셉터를 보안 단으로 쓰지 말라는 문서의 경고("Interceptors are not ideally suited as a security layer")는 [`cs/software-design/34`](../../../cs/software-design/34-middleware-filter-interceptor-chains/2-summary.md) 의 실험 A 와 장애 4 에 있다.
 
@@ -375,7 +375,7 @@ class StockException extends RuntimeException { … }    class SoldOutException 
 
 ### 1. ★ 필터에서 던진 예외가 `@ExceptionHandler` 로 갈 줄 안다
 
-- 필터는 `DispatcherServlet` 밖이다((6)절). 인증 필터의 예외가 어드바이스의 JSON 이 아니라 컨테이너의 500 쪽으로 나간다. 필터 안에서 응답을 직접 쓴다.
+- 필터는 `DispatcherServlet` 밖이다((6)절). 인증 필터의 예외가 어드바이스의 JSON 이 아니라 컨테이너의 500 쪽으로 나간다(Boot 에서는 `/error` 의 JSON — 돌려 확인). 필터 안에서 응답을 직접 쓴다.
 
 ### 2. ★ `afterCompletion` 의 예외 인자가 `null` 이면 성공이라고 센다
 
@@ -397,9 +397,9 @@ class StockException extends RuntimeException { … }    class SoldOutException 
 | 더 구체적인 경로가 이긴다 · 끝의 `/` 맞추기는 7.0 에서 없어졌다 · `@GetMapping` 은 HEAD 를 받는다 | 문서의 보장 | 「Mapping Requests」 · 「Filters」 |
 | 경로가 같고 다른 조건이 맞지 않을 때의 405 · 415 · 406 · 400 | 이 PC의 관찰 | (2)절. 예외마다의 상태 코드는 `DefaultHandlerExceptionResolver` 의 Javadoc 표에 있다 |
 | 애너테이션 없는 단순 타입 인자는 `@RequestParam` 으로 다뤄진다(필수가 아니고 기본형이면 500 인 것은 이 PC의 관찰) | 문서의 보장 | 「@RequestParam」 · 「Method Arguments」 |
-| 글자 변환기의 기본 문자 집합은 ISO-8859-1 이다 | 구현(이 판) | `StringHttpMessageConverter.DEFAULT_CHARSET` |
+| 글자 변환기(`StringHttpMessageConverter`)의 기본 문자 집합은 ISO-8859-1 이다 | 문서의 보장 | 인자 없는 생성자의 Javadoc — "A default constructor that uses "ISO-8859-1" as the default charset" |
 | 컨트롤러 안의 `@ExceptionHandler` 가 어드바이스보다 먼저다 · 감싸인 예외도 맞는다 · 풀리지 않은 예외는 컨테이너로 나간다 | 문서의 보장 | 「Controller Advice」 · 「Exceptions」 |
-| 해석기의 차례는 `@ExceptionHandler` › `@ResponseStatus` › Spring MVC 의 예외다 | 구현(이 판) | `WebMvcConfigurationSupport.addDefaultHandlerExceptionResolvers` |
+| 해석기의 차례는 `@ExceptionHandler` › `@ResponseStatus` › Spring MVC 의 예외다(`@EnableWebMvc`) | 문서의 보장 | `WebMvcConfigurationSupport` 의 Javadoc — "this chain of exception resolvers" |
 | `afterCompletion` 의 예외 인자는 해석기가 푼 예외를 담지 않는다 | 문서의 보장 | `HandlerInterceptor.afterCompletion` 의 Javadoc |
 | 필터의 예외는 `@ExceptionHandler` 에 닿지 않는다 | 이 PC의 관찰 | (6)절. 문서는 해석기가 요청 매핑과 핸들러의 예외를 맡는다고 적는다 |
 | `postHandle` 때 응답이 이미 나갔다 | **문서와 구현이 다르다** | 문서는 "written and committed". 이 판은 변환기의 `flush` 를 무시해 작은 본문은 나가지 않는다(`ServletServerHttpResponse`) |
@@ -409,7 +409,7 @@ class StockException extends RuntimeException { … }    class SoldOutException 
 
 | 상황 | 쓴다 | 쓰지 않는다 |
 |---|---|---|
-| 모든 요청에 걸리는 일(인증 · 요청 기록 · 본문 압축) — 404 에도 | 서블릿 필터 | 인터셉터 — 핸들러가 없으면 돌지 않는다 |
+| 모든 요청에 걸리는 일(인증 · 요청 기록 · 본문 압축) — 404 에도 | 서블릿 필터 | 인터셉터 — 핸들러가 없으면 돌지 않는다(404 에 도는가가 설정에 달렸다) |
 | "어느 컨트롤러 메서드인가"를 알아야 하는 일(메서드의 애너테이션 보기) | 인터셉터 | 필터 — 핸들러를 모른다 |
 | 컨트롤러가 던진 업무 예외를 응답으로 | `@RestControllerAdvice` 의 `@ExceptionHandler` | 컨트롤러마다 `try` – `catch` |
 | 응답 본문에 공통 헤더 · 감싸기 | `ResponseBodyAdvice` | `postHandle` |
@@ -428,7 +428,7 @@ class StockException extends RuntimeException { … }    class SoldOutException 
 - [`cs/software-design/34`](../../../cs/software-design/34-middleware-filter-interceptor-chains/2-summary.md) — 필터와 인터셉터 여럿의 차례 · [`cs/software-design/15`](../../../cs/software-design/15-error-handling-design/2-summary.md) — 예외를 경계에서 응답으로 바꾸는 설계 · [`cs/network/33`](../../../cs/network/33-http-semantics/2-summary.md) — 상태 코드와 헤더의 뜻
 - [`opensource/spring-framework` 의 MVC 요청 처리](../../../opensource/spring-framework/architecture/webmvc-request-processing/README.md) — 같은 길을 소스로 · [`playground/java/java-project-structures/12`](../../../playground/java/java-project-structures/12-error-handling-global/2-summary.md) — 글로벌 예외 처리를 Spring 없이 손으로 · [`java/syntax/16`](../../java/syntax/16-annotations/2-summary.md) — 애너테이션
 - Spring Framework 참조 문서(7.1.1) — [DispatcherServlet](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html) · [Special Bean Types](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/special-bean-types.html) · [Processing](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/sequence.html) · [Interception](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html) · [Exceptions](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/exceptionhandlers.html) · [Mapping Requests](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html) · [Method Arguments](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/arguments.html) · [@RequestParam](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html) · [@RequestBody](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html) · [@ResponseBody](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responsebody.html) · [Exceptions(@ExceptionHandler)](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html) · [Controller Advice](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html) · [Error Responses](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html) · [Enable MVC Configuration](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/enable.html) · [Filters](https://docs.spring.io/spring-framework/reference/web/webmvc/filters.html)
-- 소스(태그 `v7.1.1`) — [`DispatcherServlet`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/DispatcherServlet.java) · [`HandlerInterceptor`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/HandlerInterceptor.java)(Javadoc) · [`WebMvcConfigurationSupport`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/config/annotation/WebMvcConfigurationSupport.java) · [`DefaultHandlerExceptionResolver`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/mvc/support/DefaultHandlerExceptionResolver.java) · [`StringHttpMessageConverter`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-web/src/main/java/org/springframework/http/converter/StringHttpMessageConverter.java) · [`ServletServerHttpResponse`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-web/src/main/java/org/springframework/http/server/ServletServerHttpResponse.java) · [`AbstractHandlerMethodMapping`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/handler/AbstractHandlerMethodMapping.java)
+- 소스(태그 `v7.1.1`) — [`DispatcherServlet`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/DispatcherServlet.java) · [`HandlerInterceptor`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/HandlerInterceptor.java)(Javadoc) · [`HandlerExecutionChain`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/HandlerExecutionChain.java) · [`RequestMappingInfoHandlerMapping`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/mvc/method/RequestMappingInfoHandlerMapping.java) · [`WebMvcConfigurationSupport`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/config/annotation/WebMvcConfigurationSupport.java) · [`DefaultHandlerExceptionResolver`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/mvc/support/DefaultHandlerExceptionResolver.java) · [`StringHttpMessageConverter`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-web/src/main/java/org/springframework/http/converter/StringHttpMessageConverter.java) · [`ServletServerHttpResponse`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-web/src/main/java/org/springframework/http/server/ServletServerHttpResponse.java) · [`AbstractHandlerMethodMapping`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-webmvc/src/main/java/org/springframework/web/servlet/handler/AbstractHandlerMethodMapping.java)
 - Spring Boot(태그 `v4.2.1`) — 참조 문서 원본 [`servlet.adoc`](https://github.com/spring-projects/spring-boot/blob/v4.2.1/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/servlet.adoc)(Spring MVC Auto-configuration · HttpMessageConverters · Error Handling)
 
 ## 용어 풀이
@@ -441,10 +441,10 @@ class StockException extends RuntimeException { … }    class SoldOutException 
 ## 더 들어가면
 
 - **검증** — `@RequestBody` 인자에 `@Valid` 를 달면 본문을 객체로 바꾼 뒤 · 내 메서드를 부르기 전에 검증이 돈다. 문서: "By default, validation errors cause a MethodArgumentNotValidException, which is turned into a 400 (BAD_REQUEST) response". 검증 구현체의 jar 가 더 있어야 해서 여기서는 돌리지 않았다(돌리지 않음).
-- 오류로 끝난 요청은 컨테이너가 오류 쪽 경로로 **한 번 더** `DispatcherServlet` 에 넣는다(문서: "the Servlet container makes an ERROR dispatch within the container to the configured URL"). Boot 의 `/error` 가 이 길이다. 이 둘째 요청에서 필터와 인터셉터가 다시 도는가는 돌려 보지 않았다(돌리지 않음).
+- 오류로 끝난 요청은 컨테이너가 오류 쪽 경로로 **한 번 더** `DispatcherServlet` 에 넣는다(문서: "the Servlet container makes an ERROR dispatch within the container to the configured URL"). Boot 의 `/error` 가 이 길이다. Boot 4.2.1 로 돌리자 이 둘째 요청(`/error`)에서 인터셉터는 **다시 돌았고**, 빈으로 등록한 평범한 `Filter` 는 첫 요청에서만 돌았다(돌려 확인). 요청 수를 세는 인터셉터는 오류 하나를 두 번 센다.
 
 ## 실행 환경
 
-**기준 소스** — Spring Framework 참조 문서 7.1.1(쪽의 `version` 이 7.1.1 인 것을 확인했다)의 위 「관련 자료」 열다섯 쪽, 태그 `v7.1.1` 의 소스 파일 일곱(`DispatcherServlet` · `HandlerInterceptor` · `WebMvcConfigurationSupport` · `DefaultHandlerExceptionResolver` · `StringHttpMessageConverter` · `ServletServerHttpResponse` · `AbstractHandlerMethodMapping`), Spring Boot 태그 `v4.2.1` 의 참조 문서 원본 `servlet.adoc`. 같은 날 Maven Central 의 최신 판은 `spring-webmvc` 7.1.1 · `tomcat-embed-core` 11.0.30 · `jackson-databind` 3.3.1 · `spring-boot` 4.2.1 이었다.\
-**실행 검증** — 출력은 전부 「이 판」에서 실제로 돌려 받은 것이다. 출력의 글자는 고치지 않았다. 다만 한 실행의 일부만 실은 곳이 있고 명령 줄에 그렇게 적었다 — (2)절은 석 줄(`/items/42/label` · `/ITEMS/42` · JSON 으로 보낸 `POST`)을, (3)절은 여섯 줄(`/filter` 의 둘 · `page=` · `size=` · `/plain?keyword=a&limit=3` · `"pages":"many"`)을, (4)절은 변환기 목록과 `/map` · `/void` 줄을 뺐고, (5)절과 (6)절은 한 실행을 묶음으로 나눠 실었으며(넷째 묶음은 글로 적었다), (6)절의 Boot 출력은 첫 실행에서 `/record` · `/string` 줄을 빼고 `timestamp` 의 값을 `…` 로 가렸다. 소스는 그 절이 쓰는 줄만 옮겼다(`…` 는 줄인 자리다). "돌려 확인"이라 적은 것은 출력을 싣지 않고 결과만 적은 실행이다. Boot 의 실행에는 Boot 4.2.1 이 고른 판(Jackson 3.1.9)이 쓰였다. "돌리지 않음"이라 적은 것(검증 · 오류 쪽으로의 둘째 요청)은 문서나 소스의 문장만 옮겼다.\
+**기준 소스** — Spring Framework 참조 문서 7.1.1(쪽의 `version` 이 7.1.1 인 것을 확인했다)의 위 「관련 자료」 열다섯 쪽, 태그 `v7.1.1` 의 소스 파일 아홉(`DispatcherServlet` · `HandlerExecutionChain` · `RequestMappingInfoHandlerMapping` · `HandlerInterceptor` · `WebMvcConfigurationSupport` · `DefaultHandlerExceptionResolver` · `StringHttpMessageConverter` · `ServletServerHttpResponse` · `AbstractHandlerMethodMapping`), Spring Boot 태그 `v4.2.1` 의 참조 문서 원본 `servlet.adoc`. 같은 날 Maven Central 의 최신 판은 `spring-webmvc` 7.1.1 · `tomcat-embed-core` 11.0.30 · `jackson-databind` 3.3.1 · `spring-boot` 4.2.1 이었다.\
+**실행 검증** — 출력은 전부 「이 판」에서 실제로 돌려 받은 것이다. 출력의 글자는 고치지 않았다. 다만 한 실행의 일부만 실은 곳이 있고 명령 줄에 그렇게 적었다 — (2)절은 석 줄(`/items/42/label` · `/ITEMS/42` · JSON 으로 보낸 `POST`)을, (3)절은 여섯 줄(`/filter` 의 둘 · `page=` · `size=` · `/plain?keyword=a&limit=3` · `"pages":"many"`)을, (4)절은 변환기 목록과 `/map` · `/void` 줄을 뺐고, (5)절과 (6)절은 한 실행을 묶음으로 나눠 실었으며(넷째 묶음은 글로 적었다), (6)절의 Boot 출력은 첫 실행에서 `/record` · `/string` 줄을 빼고 `timestamp` 의 값을 `…` 로 가렸다. 소스는 그 절이 쓰는 줄만 옮겼다(`…` 는 줄인 자리다). "돌려 확인"이라 적은 것은 출력을 싣지 않고 결과만 적은 실행이다. Boot 의 실행에는 Boot 4.2.1 이 고른 판(Jackson 3.1.9)이 쓰였다. "돌리지 않음"이라 적은 것(검증)은 문서나 소스의 문장만 옮겼다.\
 **판** — 구현 층과 관찰 층에 넣은 것(「구현 세부사항 대 언어 보장」의 표)은 7.1.1 에서 본 것이다. 다른 판에서는 다시 확인한다.

@@ -211,7 +211,7 @@
 - `opensource/spring-framework/architecture/webmvc-request-processing` 이 `doDispatch` 부터 반환값 쓰기까지를 소스로 따라간다. 소스의 길은 가리키기만 하고 근거로 쓴 자리만 이름을 적었다.
 - `playground/java/java-project-structures/02` · `12` 가 컨트롤러 · 서비스의 계층과 글로벌 예외 처리를 Spring 없이 손으로 만든다(Spring 은 한 절의 소개). 겹치지 않아 관련 자료로만 가리켰다. 상태 코드의 뜻은 `cs/network/33-http-semantics` 를 가리켰다.
 - 여기에만 있는 것: 단마다 떨어질 때의 상태 코드와 내 메서드가 불리는가, 겹치는 매핑이 기동 때와 요청 때 터지는 차이, 애너테이션 없는 기본형 인자의 500, 글자 변환기의 ISO-8859-1 과 따옴표 없는 JSON, Jackson 이 없을 때의 406, 필터의 예외가 어드바이스에 닿지 않는 것, `afterCompletion` 의 예외 인자가 `null` 인 경우, `postHandle` 의 헤더가 본문 크기에 따라 갈리는 것, Framework 와 Boot 의 오류 본문.
-- 뷰(템플릿)로 그리는 길 · 멀티파트 · 비동기 요청 · 함수형 엔드포인트 · API 판 매핑(7.0) · 검증(`@Valid`) · XML 설정은 쓰지 않았다(검증과 비동기는 「더 들어가면」에 한 줄씩).
+- 뷰(템플릿)로 그리는 길 · 멀티파트 · 비동기 요청 · 함수형 엔드포인트 · API 판 매핑(7.0) · 검증(`@Valid`) · XML 설정은 쓰지 않았다(검증은 「더 들어가면」에 한 줄).
 
 ### 연 출처
 
@@ -228,7 +228,7 @@
 - Spring Boot 의 실행은 Boot 4.2.1 의 `spring-boot-starter-webmvc` 가 끌어오는 jar 로 따로 돌렸다(Maven 으로 받았다 — Jackson 3.1.9 · Tomcat 11.0.30).
 - 돌린 것: 요청이 지나는 단(`E1Trace`) · 핸들러 찾기의 열다섯 요청(`E2Mapping`) · 겹치는 매핑 둘(`E2Ambiguous`) · 인자 풀기(`E3Arguments` — `-parameters` 없이 엮은 것도) · 변환기(`E4Converters` — Jackson 의 jar 를 뺀 것도) · 예외가 가는 길(`E5Exceptions`) · 인터셉터와 나간 응답(`E6PostHandle`) · 싱글턴 컨트롤러와 요청 스레드(`E7Singleton`) · Boot 의 기본값과 `spring.mvc.problemdetails.enabled`(`E8Boot`) · 질문의 소스 여덟(`Q1` ~ `Q8` — `Q4` 는 Jackson 을 뺀 것도).
 - 출력은 표준 출력만 실었다. Tomcat 의 HTML 오류 쪽은 `<h1>` 의 글자만 남겨 찍게 했다. 정리 글은 한 실행의 일부만 실은 곳이 다섯이고(명령 줄과 「실행 환경」에 적었다), 싣지 않은 부분의 결과는 글로 적었다. Boot 출력의 `timestamp` 값은 `…` 로 가려 찍게 했다. `E7Singleton` 은 스레드 이름의 끝(`exec-N`)만 찍게 했다.
-- 돌리지 않은 것: 검증(`@Valid` — 검증 구현체의 jar 가 더 든다) · 오류 쪽으로 가는 둘째 요청에서 필터와 인터셉터가 다시 도는가 · 비동기 요청 · 뷰로 그리는 길 · 필터가 던진 예외의 Boot 쪽 본문. 글에 "돌리지 않음"을 적거나 쓰지 않았다.
+- 돌리지 않은 것: 검증(`@Valid` — 검증 구현체의 jar 가 더 든다) · 비동기 요청 · 뷰로 그리는 길. 글에 "돌리지 않음"을 적거나 쓰지 않았다.
 
 ### 넣을 링크
 
@@ -248,3 +248,16 @@
 - Boot 문서는 `/error` 의 JSON 에 "the exception message" 가 든다고 적는데, 4.2.1 의 기본값으로 받은 본문에는 `timestamp` · `status` · `error` · `path` 뿐이었다. 글에는 받은 본문만 실었다.
 - `GET /books?page=`(빈 값)이 `MissingServletRequestParameterException` 이 아니라 `MethodArgumentTypeMismatchException` 으로 400 이 된 까닭은 따지지 않았다(글에 싣지 않았다).
 - 작업 지시의 오늘(2026-12-31)과 이 PC의 시계(2027-01-02)가 다르다. 초안 날짜는 지시대로 2026-12-31 로 적었다.
+
+### 출처 대조
+
+사실 문장 약 120개를 새로 받은 원문(참조 문서 열아홉 쪽 · 태그 `v7.1.1` 의 소스와 Javadoc · Spring Boot `v4.2.1` 의 문서 원본 · Maven Central 의 메타데이터)과 견주고, 정리 글과 정답의 실험을 새로 받은 jar 로 모두 다시 돌렸다(Jackson 을 뺀 것 · `-parameters` 없이 엮은 것 · Boot 포함). 영문 인용과 실은 출력은 글자까지 같았다. 정리 글 열한 곳을 고치고 그에 맞춰 질문 둘(6 · 9번)과 정답 둘(6 · 9번), 단계 학습(9번의 힌트와 요소 · 1번의 바꾼 질문)을 고쳤다.
+
+- "인터셉터는 404 에 걸리지 않는다"는 Boot 의 기본값에서 반례가 나왔다 — 정적 파일을 찾는 핸들러가 없는 경로를 맡아 인터셉터가 돈다(`spring.web.resources.add-mappings=false` 면 돌지 않는다. 둘 다 돌려 확인).
+- 글자 변환기의 기본 문자 집합(ISO-8859-1)과 예외 해석기의 차례는 구현이 아니라 문서의 보장이었다(`StringHttpMessageConverter` · `WebMvcConfigurationSupport` 의 Javadoc). 9번의 ④ 를 다시 쓰고 답을 바꿨다.
+- 매핑의 조건을 여섯이라고 단정한 것을 줄였다(7.0 부터 `version` 이 있다). `headers` 가 맞지 않으면 404 라는 것을 더했다(소스 · 돌려 확인).
+- `DispatcherServlet` 안의 예외가 모두 해석기로 간다는 말에 `afterCompletion` 의 예외를 뺐다(소스). `ResponseBodyAdvice` 가 "본문을 쓸 때만" 불린다는 말을 고쳤다(`null` 을 돌려줘도, 예외 처리 메서드의 반환값에도 불렸다).
+- 6번은 어떻게 띄웠는지가 질문 안에 없어 (마)의 본문을 누가 만드는지 정해지지 않았다. Boot 없이 띄운다고 적었다.
+- 더 돌린 것: Boot 의 `/error` 둘째 요청에서 인터셉터는 다시 돌고 평범한 `Filter` 빈은 돌지 않는 것 · 필터가 던진 예외가 Boot 에서 `/error` 의 JSON 이 되는 것.
+
+남은 약한 곳: `afterCompletion` 이 던진 예외는 소스만 읽고 돌리지 않았다. `postHandle` 의 헤더가 본문 크기에 따라 갈리는 것은 Tomcat 11.0.30 의 기본 버퍼에서만 보았다. 검증(`@Valid`)은 문서의 문장에만 기댄다.
