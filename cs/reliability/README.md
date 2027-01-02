@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §11에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 57 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 60 · 검수 완료 0
 
 > "여러 대가 돌 때 어떻게 버티고, 어떻게 보고, 어떻게 바꾸나". 기존 ops-patterns(복원력 패턴)·server-design(컬렉션)·failure 노트가 주력이다. 신규는 **성능 측정·관측성·사고 대응**.
 > 뼈대: Google 『Site Reliability Engineering』(이하 SRE — 장 번호 3·4·6·21·22 외 `[?]`), Nygard 『Release It!』 [?], Gregg 『Systems Performance』 [?], Dean–Barroso 2013.
@@ -36,6 +36,7 @@
 | 48 | `performance-and-stability-antipatterns-in-code` | 코드 수준 안티패턴 — Chatty I/O·Extraneous Fetching·Improper Instantiation(요청마다 HTTP 클라이언트·커넥션 생성)·Synchronous I/O·Busy Database·Busy Front End·Monolithic Persistence, Nygard의 Integration Points·Blocked Threads·Unbounded Result Sets·Self-Denial·Dogpile | 필수 | 초안(Claude) | [48-performance-and-stability-antipatterns-in-code](48-performance-and-stability-antipatterns-in-code/) |
 | 49 | `steady-state-fail-fast-and-supervision` | Steady State(무한 증가 자원 정리 — 로그·세션·캐시·테이블), Fail Fast(입구 검증), Let It Crash + 감독 트리, Handshaking, Governor(자동화 속도 제한), Test Harness | 권장 | 초안(Claude) | [49-steady-state-fail-fast-and-supervision](49-steady-state-fail-fast-and-supervision/) |
 | 50 | `sidecar-ambassador-and-service-mesh` | Sidecar·Ambassador, 서비스 메시(데이터·컨트롤 플레인, mTLS·재시도·관측 위임), Microservice Chassis(라이브러리) vs 메시, 서비스 디스커버리(클라이언트·서버 측, 레지스트리, 자기·제3자 등록) | 권장 | 초안(Claude) | [50-sidecar-ambassador-and-service-mesh](50-sidecar-ambassador-and-service-mesh/) |
+| 57 | `dependencies-and-graceful-degradation` | 의존과 단계적 저하(읽는 자리: 12 뒤, 13 앞). 꼭 필요한 의존과 없어도 되는 의존(가르는 것은 부르는 코드), 가용성의 곱에서 항을 빼기, 느린 의존과 기다리는 상한, 단계적 저하(줄일 것·방아쇠·두는 층), 폴백의 함정(다른 장치로 같은 결과 — 장애 때 일을 늘린다), 정적 안정성(제어 플레인·데이터 플레인, 두 모드 동작, 미리 둔 용량) | 권장 | 초안(Claude) | [57-dependencies-and-graceful-degradation](57-dependencies-and-graceful-degradation/) |
 
 ## 11.2b 시간 예산 설계 (2026-09-28 추가)
 
@@ -62,6 +63,7 @@
 | 40 | `batching-and-round-trips` | 왕복(RTT) 줄이기: 요청 배칭, 파이프라이닝, bulk insert·`COPY`, DataLoader식 모으기. 배치 크기 ↔ 지연 트레이드오프, 배치의 부분 실패 | 권장 | 초안(Claude) | [40-batching-and-round-trips](40-batching-and-round-trips/) |
 | 41 | `autoscaling` | 지표 기반 확장·반응 지연·쿨다운 | 권장 | 초안(Claude) | [41-autoscaling](41-autoscaling/) |
 | 42 | `cold-start-and-scale-from-zero` | 서버리스 Init 단계, 컨테이너 이미지 pull, 런타임 시작 + JIT 워밍업, readiness 설계, provisioned concurrency·스냅숏 복원(SnapStart) | 권장 | 초안(Claude) | [42-cold-start-and-scale-from-zero](42-cold-start-and-scale-from-zero/) |
+| 59 | `continuous-profiling` | 연속 프로파일링(읽는 자리: 36 뒤). 필요할 때 뜨는 프로파일이 답하지 못하는 물음(지나간 시각·배포 앞뒤·서버 전체), 비용 = 사건 수 × 사건 하나의 값(타이머가 만드는 사건과 일이 만드는 사건), 두 방향의 샘플링(빈도, 시간과 대수), 표본 수와 오차(√N), 스택을 얻는 두 자리(런타임 안·eBPF 에이전트)와 프레임 포인터·심볼화, pprof 형식과 레이블, 구간을 빼서 읽기 | 권장 | 초안(Claude) | [59-continuous-profiling](59-continuous-profiling/) |
 
 ## 11.4 관측성
 
@@ -90,6 +92,7 @@
 | 51 | `cells-stamps-and-blast-radius` | Deployment Stamps·셀 기반 아키텍처·Geode·셔플 샤딩 — 장애 반경을 구조로 제한 | 권장 | 초안(Claude) | [51-cells-stamps-and-blast-radius](51-cells-stamps-and-blast-radius/) |
 | 54 | `container-orchestration-and-reconciliation` | 컨테이너 오케스트레이션과 조정 루프 — 앞 편: 조정 모델(읽는 자리: 21 뒤, 23 앞). 원하는 상태(spec)와 실제 상태(status), 조정 루프, 레벨 방식과 엣지 방식, 컨트롤 플레인(API 서버·etcd·컨트롤러·스케줄러·kubelet), watch와 resourceVersion, 컨트롤러의 사슬, 레이블·소유자 참조·finalizer, 리더 선출과 컨트롤 플레인 장애 | 권장 | 초안(Claude) | [54-container-orchestration-and-reconciliation](54-container-orchestration-and-reconciliation/) |
 | 56 | `configuration-change-safety` | 설정 변경의 안전(읽는 자리: 24 뒤, 25 앞). 설정 변경도 배포다 — 안전한 반영의 세 성질(단계적·되돌리기·조종 유지), 게이트 넷(정적 검증·리뷰와 판 기록·단계적 반영·받는 쪽 검사), 결함의 세 종류, 직전 정상본, 재시작이 있어야 하는 설정과 실행 중 바뀌는 설정, 긴급 경로 | 권장 | 초안(Claude) | [56-configuration-change-safety](56-configuration-change-safety/) |
+| 58 | `toil-and-automation` | 토일과 자동화(읽는 자리: 44 뒤, 45 앞). 토일의 여섯 성질(싫은 일이 아니라 성질로 가른다)과 오버헤드, 상한 50%와 온콜이 만드는 바닥, 재는 법(단위·앞뒤), 줄이는 순서(원인을 없애기·거절하기·꼴 맞추기·셀프서비스·자동화), 자동화의 다섯 단계와 자율 시스템, 멱등한 고침, 자동화가 만든 사고(암묵적 안전 신호·낡은 검사·상한 없는 조작), 자동화의 아이러니 | 권장 | 초안(Claude) | [58-toil-and-automation](58-toil-and-automation/) |
 | 60 | `container-workloads-probes-and-resources` | 워크로드·probe·자원 — 오케스트레이션 뒤 편(읽는 자리: 54 바로 뒤 — 21 뒤, 23 앞). 파드(함께 놓이는 단위·재시작·phase), 워크로드 종류(Deployment·StatefulSet·DaemonSet·Job), Service와 EndpointSlice, probe 셋과 실패의 결과, 자원 요청과 한도·QoS 클래스, 스케줄러의 거르기와 점수, 노드 자원 부족 때의 축출과 OOM, 롤링 교체의 두 식, 자발적 중단과 PodDisruptionBudget | 권장 | 초안(Claude) | [60-container-workloads-probes-and-resources](60-container-workloads-probes-and-resources/) |
 
 ## 11.6 영역 마감

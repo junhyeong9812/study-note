@@ -264,3 +264,189 @@
 ### 출처 대조
 
 정리 글 · 정답 · 단계 학습의 사실 문장 130개쯤(수치 · 기본값 · 판 번호 · 인용 · 코드 예 · 실험 출력)을 출처를 새로 받아 대조했다(2026-12-23 — Kubernetes 문서는 main, 소스는 v1.38.0 태그). 기본값과 문서에서 옮긴 수치는 모두 같았고, 롤링 교체의 실험은 다시 돌려 출력이 글자까지 같았다. 고친 것은 열이다. ① 스케줄러 모형이 틀렸다. "요청이 0이면 점수도 전부 같아 무작위로 6 · 6 · 2 로 몰린다"고 했으나, 스케줄러는 점수를 셈할 때 요청이 없는 컨테이너를 CPU 100m · 메모리 200Mi 로 친다(`pkg/scheduler/util/pod_resources.go`). 모형을 고쳐 다시 돌렸고(5 · 5 · 4 · 메모리 122%), 6절 · 적용 2절의 코드와 출력 · 정답 6 · 힌트 · 핵심 문장을 바로잡았다. "요청이 0이면 거르기가 막지 못한다"는 결론은 그대로다. ② 메모리 한도를 넘으면 프로세스 하나가 죽는다고 했으나, cgroup v2 노드의 기본은 컨테이너의 프로세스를 모두 함께 죽이는 것이다(`memory.oom.group`). ③ shares 의 128분의 1이 cgroup v2 의 `cpu.weight` 에서는 그대로 남지 않음을 적었다. ④ 9절의 제목 "유일한 판정"은 컨테이너가 뜨지 못하는 판이 반례라 고쳤다(단계 학습의 절 이름도). ⑤ 8절에 옛 파드 가운데 가용하지 않은 것을 먼저 치우는 걸음을 더했다. ⑥ 새 파드는 "이름이 다르다"고 했으나 StatefulSet 이면 이름이 같다 — 다른 것은 UID 다. ⑦ StatefulSet 의 차례와 PVC 가 남는 것은 기본 설정일 때임을 밝혔다. ⑧ EndpointSlice 조건의 예외 둘(`publishNotReadyAddresses` · 모두 `terminating` 일 때)을 더했다. ⑨ 파드 수준 자원이 QoS 클래스를 정하는 경우와, 축출의 차례 셋이 메모리가 모자랄 때의 것임을 적었다. ⑩ 선점의 대상을 우선순위 큐로 고른다는 말은 근거가 없어 지웠다. 남은 약한 곳: 실험 둘은 정한 값의 모형이고, 장애 5 의 사슬은 두 출처를 이은 추론이며, 매니페스트와 `kubectl` 명령은 클러스터에서 돌려 보지 않았다.
+
+## 57-dependencies-and-graceful-degradation — 의존과 단계적 저하
+
+### 범위
+
+- 의존의 두 종류(꼭 필요한 의존 · 없어도 되는 의존)와 가르는 물음, 가용성의 곱에서 항을 빼는 산수.
+- 느린 의존이 없어도 되는 의존을 다시 필수로 만드는 길과 기다리는 상한을 정하는 부등식.
+- 단계적 저하(저하된 응답의 보기 · 셰딩과의 차이 · 정할 것 셋 · 평소에 쓰이지 않는 경로의 위험), 폴백의 함정(전략 넷 · 문제 넷 · Amazon 의 2001년쯤 사례 · 폴백과 저하의 차이), 정적 안정성(제어 플레인과 데이터 플레인 · 미리 둔 용량 · 두 모드 동작 · 값 둘).
+- 장애 여섯: 느린 의존 하나로 전체가 멈춤 · 폴백이 장애를 키움 · 저하 경로가 장애 때 처음 돎 · 조용한 저하 · 갱신 실패에 비우기와 낡은 값 · 회복 조작이 같은 장애에 걸림.
+- 파일: 정리 글 · 질문 10 · 정답 10 · 단계 학습(절 10 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 12(역압과 셰딩) 뒤, 13 앞. 폴더 번호는 57 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 11.2 절의 12 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다). 분석의 등급은 B 이고 커리큘럼의 등급 칸은 `권장`으로 적었다(칸의 값이 필수 · 권장 · 심화 셋뿐이다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 서킷 브레이커의 상태 기계 · 열렸을 때의 폴백 · `FORCED_OPEN` 은 `reliability/10`, 셰딩과 요청의 중요도 네 단계는 `reliability/12` — 다시 정의하지 않고 절 번호로 가리켰다. 폴백이라는 낱말의 정의도 10 의 것을 쓰고, 여기서는 AWS 글의 좁은 정의(다른 장치로 같은 결과)만 더했다.
+- 직렬 · 병렬의 가용성 계산(신뢰도 블록 다이어그램)은 `reliability/01` — 곱의 까닭은 가리키고 "항을 빼는 법"만 썼다.
+- 정적 안정성은 `reliability/51`(셀 라우터) 5절에 석 줄로 나온다 — 그 글은 셀 라우터의 보기만 들므로 겹치지 않는다. 여기서 정의 · 제어 플레인과 데이터 플레인 · 두 모드 동작 · 미리 둔 용량을 다뤘다.
+- 타임아웃의 층과 전파는 `reliability/05`, 폴백에 쓸 시간의 예약은 `reliability/08`, 취소는 `reliability/09`, 벌크헤드는 `reliability/28`, 지연 캐시와 용량 캐시 · N + 2 는 `reliability/22`, 이중화 모델과 (N−1)/N 은 `reliability/25`, 직전 정상본과 참조의 통째 교체는 `reliability/56`, `stale-if-error` 는 `network/34`, fail-closed 는 `security/01` — 한 줄로 가리켰다.
+- LLM 제공자 · 모델의 폴백은 `ai-engineering/13` 이 깊게 다룬다 — 연결로만 걸었다.
+- 낱말 검색(단계적 저하 · graceful degradation · 정적 안정성 · static stability · 폴백 · hard/soft dependency · bimodal · constant work): `cs/` 에서 걸린 글은 위에 든 것뿐이었다. `languages/` · `playground/` 에서 걸린 것은 CSS 의 fallback 값 · 언어 문법의 기본값 같은 다른 뜻이었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-31)
+
+- AWS Well-Architected 신뢰성 기둥 "Availability" — 꼭 필요한 의존과 없어도 되는 의존의 정의, 99.99% 셋의 곱 99.97%, 목표가 높을수록 고를 의존이 준다는 대목. <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html>
+- 같은 기둥 REL05-BP01 — 바라는 결과 · 안티패턴 다섯 · 사업 논의라는 대목 · 보기(쇼핑몰 첫 화면 · 설정 저장소의 기본값 · 감시 의존) · "significantly simpler than the primary pathway" · 폴백을 피하라는 줄. <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_graceful_degradation.html>
+- 같은 기둥 REL11-BP05(두 모드 동작 · 일정한 주기의 갱신과 캐시한 값 · 캐시를 건너뛰는 보기 · 영역을 늘리면 여분이 준다) · REL11-BP04(회복 때 제어 플레인 조작을 줄이기 · Route 53 의 두 플레인 · 남은 용량에 한도 걸기). <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html> · <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_avoid_control_plane.html>
+- AWS Builders' Library, Jacob Gabrielson, "Avoiding fallback in distributed systems"(쪽의 표기: Published Dec 5, 2019) — 전략 넷의 정의 · 폴백의 문제 · 2001년쯤의 배송 속도 사례 · 대안 · IAM 역할 자격 증명 · 폴백을 계속 돌리면 페일오버라는 대목. <https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/>
+- AWS Builders' Library, "Static stability using Availability Zones"(Published Dec 5, 2019) — 정의 · 제어 플레인과 데이터 플레인 · EC2 의 보기 · 나누는 까닭 셋 · 50% 와 66% · 새 인스턴스의 의존. <https://aws.amazon.com/builders-library/static-stability-using-availability-zones/>
+- Google SRE 책 21장 "Handling Overload"(저하된 응답의 정의와 보기 둘) · 22장 "Addressing Cascading Failures"(Load Shedding and Graceful Degradation · 나가는 데드라인의 상한 · Test Noncritical Backends · 부하 시험의 물음 · Enter Degraded Modes · 예시 서비스의 사진과 지도). <https://sre.google/sre-book/handling-overload/> · <https://sre.google/sre-book/addressing-cascading-failures/>
+- 받았지만 글에 쓰지 않은 것: Builders' Library "Dependency isolation", SRE Workbook 12장(비추상 대규모 시스템 설계).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 의존 넷인 쪽(요청 200만 건 · 난수 씨앗 셋 · Python 3.12.3 · Linux 7.0). 출력은 씨앗이 정해져 있어 다시 돌려도 같다.
+- 돌렸다 — 응답하지 않는 추천 서비스(스레드 20개 · 가상 시간). 세 번 돌려 출력이 글자까지 같았다. 단계 학습의 바꾼 질문(스레드 40개)의 답도 값을 바꿔 돌려 확인했다(실패 2763건).
+- 돌렸다 — 캐시가 죽으면 DB 로 가는 폴백 · 존 하나를 잃었을 때. 둘 다 난수가 없는 계산이다. 수치(서버 50대 · 적중률 95% · 한도 초당 1000건 · 준비 180초)는 이 글이 정한 값이고 글에 그렇게 밝혔다.
+- 돌렸다 — 쪽 그리기(Java, JDK 21.0.5 temurin · 가상 스레드). 세 번 돌려 출력이 같았다(걸린 시간은 구간으로만 찍는다). 정리 글의 코드는 돌린 소스에서 보조 함수와 `main` 을 뺀 것이다. `orTimeout` 뒤에도 작업이 끝까지 도는 것을 따로 돌려 확인했다.
+- 돌리지 않았다 — 적용 5절의 지표 질의와 `jcmd`, AWS 의 서비스 자체(Docker 를 쓰지 않는다). 동작과 수치는 문서에서 옮겼다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/reliability/10-circuit-breaker/2-summary.md` — 적용 1절의 5번 "열림 시 무엇을 줄지(폴백)" 줄 끝이나 장애 2 의 대처 줄, 또는 "관련 주제·근거"의 후속에 한 줄: 대신 줄 값을 고르는 법과 폴백의 함정은 `[57-dependencies-and-graceful-degradation](../57-dependencies-and-graceful-degradation/2-summary.md)`.
+- `cs/reliability/12-backpressure-and-load-shedding/2-summary.md` "관련 주제·근거"의 후속 — 버리는 대신 할 일을 줄이는 단계적 저하.
+- `cs/reliability/51-cells-stamps-and-blast-radius/2-summary.md` 동작·원리 5절의 "정적 안정성(static stability)" 줄 — 정의와 값은 57 의 6절.
+- `cs/reliability/28-bulkhead/2-summary.md` · `cs/reliability/08-time-budget-allocation/2-summary.md` 장애 5 의 대처 줄 — 폴백으로 무엇을 줄지.
+- `cs/reliability/25-high-availability-topology/2-summary.md` 장애 5 "대기 노드·여분 용량이 실제로는 없다"의 대처 줄 — 미리 둔 용량과 제어 플레인에 기대지 않는 회복.
+- `cs/reliability/22-capacity-and-load-testing/2-summary.md` 의 용량 캐시 풀이 줄 — 용량 캐시가 죽었을 때 DB 로 가는 폴백의 실험.
+
+### 확인하지 못한 것
+
+- Treynor 외 "The Calculus of Service Availability"(ACM Queue, 2017)는 열지 못했다(받으려던 주소가 403 · 404 를 돌려줬다). 글에 쓰지 않았다. 꼭 필요한 의존의 가용성 계산은 AWS 문서의 것만 썼다.
+- AWS Well-Architected 의 네 쪽은 신뢰성 기둥 백서의 주소에서 받았다. 쪽마다 "이 백서는 참고용으로만 남아 있고 갱신되는 안내는 Well-Architected Framework 백서에 있다"는 알림이 붙어 있다. Framework 쪽의 같은 이름 주소는 404 였고, 지금의 Framework 글과 글자가 같은지는 대조하지 못했다(정리 글에 알림을 적었다).
+- Builders' Library 의 두 글은 2019년의 것이다. 50% · 66% 와 IAM 자격 증명의 "여러 시간"은 그때 글의 표기이고 지금의 값은 알 수 없다. "Static stability" 글의 글쓴이는 지금 쪽에 "Furr, Mike"로 적혀 있어 그대로 적었다. 처음 실린 2019년 쪽의 글쓴이 표기와 같은지는 확인하지 못했다.
+- 동작·원리 4절의 사다리와 5절의 "폴백과 단계적 저하" 표는 두 문서를 이은 이 글의 풀이다(글에 그렇게 적었다). 문서에 그 표는 없다. 존이 넷이면 약 33% 라는 값도 같은 셈법으로 계산한 것이다.
+- 실험 넷 가운데 셋은 모형이다. 실제 서버 · DB · 클라우드의 수치가 아니다.
+- 적용 5절의 지표 이름(`app_degraded_responses_total` 등)은 예시다.
+
+### 출처 대조
+
+정리 글 · 정답 · 단계 학습의 사실 문장 120개쯤(수치 · 인용 · 코드 예 · 실험 출력 · 다른 주제를 가리킨 줄)을 출처를 새로 받아 대조했다(2026-12-31). AWS 의 여섯 쪽과 SRE 책 두 장에서 옮긴 수치는 모두 같았다. 실험 다섯과 `orTimeout` 확인을 다시 돌려 출력이 글자까지 같았다. 고친 것은 열둘이다. ① 폴백 실험의 5.30배 · 0.30배는 DB **한도**에 견준 값인데 평소보다 5.30배로 는 것처럼 적은 곳(장애 2 · 핵심 문장 · 정답 6)을 바로잡았다(평소 550건에 견주면 약 9.6배). ② 적용 5절의 첫 PromQL 은 두 쪽의 라벨이 달라 결과가 비므로 `ignoring (dependency) group_left` 를 넣었다(Prometheus 문서로 확인, 돌리지는 않았다). ③ 함께 죽는 집합은 의존 그래프의 변을 거꾸로 따라가야 나온다. ④ 10 의 인용이 원문과 글자가 달라 고쳤다. ⑤ 10 의 "폴백"(대신 주는 값까지 모두)과 이 글의 좁은 뜻이 다름을 5절에 밝혔다. ⑥ 폴백의 문제는 글의 목록이 다섯이라, 넷은 묶은 것임을 적었다. ⑦ 두 모드 동작의 보기는 둘이 아니라 셋이다(새 인스턴스를 띄우는 것이 첫 보기). ⑧ 가용성의 곱에 부르는 쪽 자신의 값이 들고 독립을 가정함을 적었다. ⑨ 타임아웃의 부등식에 아래쪽 한계(의존의 평소 지연)를 더했다. ⑩ 사다리의 보기 가운데 문서에 없는 것이 있음을, 무응답 모형은 호출자가 포기하면 스레드가 풀린다고 가정함을 밝혔다. ⑪ Java 예의 상품 호출에는 상한이 없음을 밝혔다. ⑫ 근거 없는 "가장" 둘을 지우고, 원문에 없는 말을 따옴표로 묶은 곳을 풀었다. 질문 6 에는 계산에 필요한 가정(넘는 몫은 고르게 실패)을 넣고, 같은 질문의 힌트가 답을 모두 말하던 것을 줄였다. 이미 있는 글 가운데 데이터 플레인과 제어 플레인을 다룬 `reliability/46` · `reliability/50` 을 관련 주제에 더했다(정의는 서로 맞는다). 남은 약한 곳: 실험 넷은 정한 값의 모형이고(앞의 "셋"은 의존 넷인 쪽의 난수 모형을 뺀 수다), AWS 의 네 쪽은 갱신이 멈춘 백서이며, 적용 5절의 질의와 명령은 돌려 보지 않았다.
+
+## 58-toil-and-automation — 토일과 자동화
+
+### 범위
+
+- 토일의 정의(성질 여섯)와 오버헤드 · 엔지니어링 일의 구분, 상한 50%와 온콜이 만드는 바닥(6명 33% · 8명 25%), 분기 설문의 평균과 이상치.
+- 토일을 재는 법(알아보기 · 단위 · 앞뒤로 재기)과 간접 이득, 줄이는 순서(원인을 없애기 · 거절하기 · SLO · 사람이 뒤에 있는 인터페이스 · 셀프서비스 · 대응의 자동화).
+- 자동화의 값 다섯과 다섯 단계, 바깥에서 돌보는 자동화가 썩는 까닭, 광고 DB(MySQL on Borg · Decider) 사례, 자동화와 자율의 차이, 멱등한 고침.
+- 자동화가 만든 사고의 다섯 꼴(Bigtable 의 암묵적 안전 신호 · Diskerase · DynamoDB DNS 의 낡은 검사 · S3 · NLB 헬스 체크)과 Workbook 의 권고 넷 · 수리 자동화의 둘째 검사, 자동화의 아이러니(Bainbridge 1983).
+- 장애 여섯: 조용히 쌓이는 토일 · 증상을 가리는 스크립트 · 드물게 도는 자동화의 실패 · 한 번에 전부를 건드림 · 자동화가 못 고치는 상태와 서툰 손 · 자동화가 만든 새 토일.
+- 파일: 정리 글 · 질문 10 · 정답 10 · 단계 학습(절 10 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 44(런북과 운영 준비도) 뒤, 45 앞. 폴더 번호는 58 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 11.5 절의 44 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다). 분석의 등급은 B 이고 커리큘럼의 등급 칸은 `권장`으로 적었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 토일의 정의와 50% 상한은 `cs/engineering/development-standards/operational-standards` 3.3절에 열 줄쯤 있다(성질의 나열 · 토일인 것과 아닌 것의 표). 깊지 않아 다시 쓰되, 그 글을 선행으로 걸고 재는 법 · 줄이는 순서 · 자동화의 실패에 무게를 뒀다. `engineering-practice/16` 은 낱말만 든다.
+- Governor(자동화의 속도 상한)와 Diskerase 사례의 경과는 `reliability/49` 5절 · 적용 4절이 코드와 실험까지 다룬다. S3 2017-02-28 의 경과와 용량 제거 도구 앞의 검사(최소 용량 하한 · 창마다 상한)는 `reliability/53` 사건 1 과 "실행 확인"에 있다 — 두 사례는 표의 한 줄로만 적고 가리켰다. 처음에 짰던 "서버를 빼는 도구의 실행 전 검사" 실험은 이 둘과 겹쳐 뺐다.
+- DynamoDB 2025-10 사건은 `api-design/26` 이 순서 뒤바뀜의 보기로 두 줄 든다 — 여기서는 자동화의 관점(시작할 때 한 번 본 검사 · 자동화가 스스로 못 고침 · 자동화를 끔)으로 쓰고 그 글을 걸었다. Facebook 2021-10-04 는 `network/53` 이 다뤄 쓰지 않았다.
+- 런북을 스크립트로 옮기는 기준은 `reliability/44` 적용 3절(두 줄), 행동 없는 호출 경보는 `reliability/43`, 멱등은 `reliability/13`, 조정 루프는 `reliability/54`, 게임 데이는 `reliability/45`, Wheel of Misfortune 은 `reliability/26`, 오탐 페일오버는 `reliability/25` · `33` — 한 줄로 가리켰다.
+- 낱말 검색(토일 · toil · 자동화 · automation · Governor · 자동 복구 · Bainbridge · ironies): `cs/` 에서 걸린 글은 위에 든 것과 `foundations/three-virtues`(게으름의 미덕 — 다른 갈래라 걸지 않았다)였다. `languages/` · `playground/` · `history/` 에서는 걸린 것이 없었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-31)
+
+- Google SRE 책 5장 "Eliminating Toil" — 정의와 성질 여섯 · 오버헤드 · 50% · 온콜의 바닥(2/6 · 2/8) · 분기 설문(평균 약 33% · 0% 와 80%) · 토일의 원천 차례 · 엔지니어링의 갈래 · 토일이 많을 때의 해 · 각주 21(판단이 필요한 경보 대응). <https://sre.google/sre-book/eliminating-toil/>
+- Google SRE 책 7장 "The Evolution of Automation at Google" — 첫 문단(force multiplier) · 자동화의 값 다섯 · 다섯 단계 · bit rot 과 드물게 도는 자동화 · MySQL on Borg 와 Decider 의 수치 · Prodtest 와 멱등한 고침 · 돌보는 팀이 바뀐 뒤의 품질 · Bigtable 사례 · Borg 와 자율 · "Reliability Is the Fundamental Feature" · Diskerase. <https://sre.google/sre-book/automation-at-google/>
+- Google SRE Workbook 6장 "Eliminating Toil" — 성질마다의 보기 · Looney 의 회고 · 재는 법 세 걸음과 간접 이득 · 토일의 갈래(ticket toil) · 전략(Reject the Toil · Human-Backed Interfaces · Self-Service · Increase Uniformity · Assess Risk Within Automation · Automate Toil Response) · 사례 1 의 교훈 · 맺음 · 각주 1 · 4. <https://sre.google/workbook/eliminating-toil/>
+- Lisanne Bainbridge, "Ironies of Automation", Automatica 19(6), 775–779, 1983 — 1절(남는 일 · 손 기술 · 작업 기억 · 감시와 경계 연구) · 2절(고장을 가리는 자동 제어 · "fail obviously" · 마지막 모순). 학술지의 쪽이 아니라 공개된 사본(PDF)을 받아 글자를 뽑아 읽었다. <https://ckrybus.com/static/papers/Bainbridge_1983_Automatica.pdf>
+- AWS, "Summary of the Amazon DynamoDB Service Disruption in the Northern Virginia (US-EAST-1) Region" — DNS Planner 와 Enactor 의 짜임 · 경쟁 조건의 경과 · 시각(11:48 PM · 12:38 AM · 2:25 AM · 2:40 AM PDT) · NLB 헬스 체크와 9:36 AM 의 조치 · 사후 조치. <https://aws.amazon.com/message/101925/>
+- AWS, "Summary of the Amazon S3 Service Disruption in the Northern Virginia (US-EAST-1) Region"(2017) — 잘못 넣은 입력과 도구의 조치 대목만. <https://aws.amazon.com/message/41926/>
+- 받았지만 글에 쓰지 않은 것: 두 책의 차례 쪽.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — 토일 장부(6명 × 4주 · 일감 아홉 · Python 3.12.3 · Linux 7.0). 난수가 없는 계산이고 두 번 돌려 출력이 같았다. 건수 · 분 · "성질 넷 이상이면 토일"이라는 기준은 이 글이 정한 예시 값이고 글에 그렇게 밝혔다.
+- 돌렸다 — 줄이는 길마다 아끼는 시간과 본전(같은 스크립트의 뒷부분). 줄어드는 비율 · 만드는 시간 · 돌보는 시간도 예시 값이다.
+- 돌렸다 — 덧붙이는 고침과 맞추는 고침(Node 18.19.1). 임시 폴더의 실제 파일에 고침 둘을 세 번씩, 그리고 첫 실행이 끊긴 뒤 다시 돌렸다. 세 번 돌려 출력이 글자까지 같았다. 정리 글의 코드는 돌린 소스의 두 함수 그대로다. 질문 7 의 코드는 같은 함수에서 이름과 주석만 바꾼 것이다.
+- 단계 학습의 바꾼 질문의 답(재시작이 60분이면 381.8시간 · 39.8%, 본전 8주, 순이익 0)은 손으로 셈했다.
+- 돌리지 않았다 — Google 과 AWS 의 시스템 자체. 경과와 수치는 문서에서 옮겼다. 적용 4절의 검사 목록은 코드로 돌리지 않았다(같은 검사의 코드는 49 · 53 에 있다).
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/reliability/44-runbooks-and-operational-readiness/2-summary.md` 적용 "3. 자동화로 옮기는 기준"의 끝이나 "관련 주제·근거"의 후속에 한 줄: 무엇을 줄일 일로 보고 어떤 순서로 자동화하나는 `[58-toil-and-automation](../58-toil-and-automation/2-summary.md)`.
+- `cs/reliability/43-alerting-and-on-call/2-summary.md` 동작·원리 1절의 "기계적인 대응만 필요하면 page가 아니다(자동화 대상)" 줄 — 토일의 정의와 재는 법.
+- `cs/reliability/49-steady-state-fail-fast-and-supervision/2-summary.md` 동작·원리 5절 Governor 의 사례 줄 끝 — 자동화가 틀리는 다른 꼴(암묵적 안전 신호 · 낡은 검사)과 사람에게 남는 일은 58 의 6 · 7절.
+- `cs/reliability/53-reliability-incidents/2-summary.md` 장애 시나리오 1("사람 실수"로 닫는다)의 대처 줄 — 도구의 실행 전 검사 목록은 58 적용 4절.
+- `cs/engineering/development-standards/operational-standards/2-summary.md` 3.3절 끝과 `cs/engineering-practice/16-operational-standards/2-summary.md` "관련 주제·근거" — 토일을 재고 줄이는 법.
+- `cs/reliability/54-container-orchestration-and-reconciliation/2-summary.md` 동작·원리 2절 — 조정 루프가 자동화의 다섯 단계 가운데 어디인가.
+
+### 확인하지 못한 것
+
+- Bainbridge 의 논문은 학술지(Automatica)의 쪽을 열지 않고 공개된 사본을 받았다. 권 · 호 · 쪽(19(6), 775–779)은 그 사본의 머리글에서 옮겼다. 글자를 뽑는 과정에서 낱말이 깨진 곳이 있어(`h u m a n` 등) 인용은 깨지지 않은 짧은 구절 하나만 영문으로 실었다.
+- SRE 책 5장의 설문 수치(평균 약 33% · 0% 와 80%)와 7장의 광고 DB 수치는 책이 쓰인 때(2016년 출간)의 것이다. 지금의 값은 알 수 없다.
+- 동작·원리 4절의 "줄이는 순서" 그림은 Workbook 의 전략을 이 글이 순서로 놓은 것이다. Workbook 은 "원천에서 없애는 것이 최선", "거절이 가장 먼저 따져 볼 선택", "사람이 뒤에 있는 인터페이스 다음에 셀프서비스"까지는 적지만 여섯을 한 줄로 세우지는 않는다(글에 풀이라고 적었다). 6절의 표(틀린 꼴 다섯)와 적용 4절의 검사 목록도 이 글이 묶은 것이다.
+- AWS 의 DynamoDB 요약에서 NLB 대목의 시각(9:36 AM)은 날짜가 10월 20일이라는 것을 글의 앞뒤로 읽었다. 요약은 그 줄에 날짜를 따로 적지 않는다.
+- 실험 셋은 모두 이 글이 만든 작은 모형과 파일이다. 실제 팀의 측정이나 실제 설정 관리 도구의 동작이 아니다.
+- 7장이 각주로 드는 xkcd 1205 와 Workbook 의 그림 6-1(xkcd 1319)은 열지 않았고 글에 쓰지 않았다.
+
+### 출처 대조
+
+정리 글 · 정답 · 단계 학습의 사실 문장 110개쯤(수치 · 인용 · 시각 · 실험 출력 · 다른 주제를 가리킨 줄)을 출처 여섯을 새로 받아 대조했다(2026-12-31). SRE 책 두 장 · Workbook 6장 · Bainbridge 의 논문 · AWS 의 요약 둘에서 옮긴 수치와 시각은 모두 같았다. 실험 셋을 다시 돌려 출력이 글자까지 같았고, 질문 7 의 코드도 따로 돌려 정답과 같음을 확인했다. 정리 글에서 고친 것은 열일곱 곳이다. ① 광고 DB 를 "4단계에서 5단계로 넘어간 보기"라 한 것은 7장에 없어 지웠고, 2008년 말의 것은 시험 삼아 올린 것이며 "주에 한두 번"은 잦을 때의 값임을 적었다. ② Diskerase 가 지우기로 보낸 것은 "거의 모든 콜로"가 아니라 모든 콜로에 둔 기계 거의 전부다. ③ NLB 는 오가는 검사 결과가 헬스 체크 시스템의 부하를 늘려 늦어진 끝에 자동 페일오버가 걸린 것이라, 빠진 가운데 걸음을 넣었다(표와 본문). ④ "작게 시작해 넓힌다"는 급한 것 몇 개를 먼저 하라는 말이고, 본전이 빠른 차례는 이 글의 풀이임을 밝혔다(정답 5 도). ⑤ 논문의 단정을 원문의 세기로 낮췄다(숙련자가 비숙련자가 "돼 있을 수 있다" · 자동 제어가 고장을 가릴 "수 있다" · 이상 때 더 숙련된 운영자를 부르는 길도 있다 — 정답 10 도). ⑥ AWS 의 요약은 운영자의 손이 서툴렀다고 적지 않으므로 그 대목이 이 글의 풀이임을 세 곳(7절 · 장애 5 · 정답 8)에 밝혔다. ⑦ 적용 4절의 검사 목록이 어디서 왔는지를 바로 적었다. ⑧ 나머지는 뜻이 둘로 읽히던 문장(도구를 쓰는 사람이 만든다 · 절의 교훈을 장의 맺음이라 한 곳)과 처음 나온 약어의 풀이다. 질문 5 의 표가 질문 3 의 답(일감마다의 시간)을 미리 보여 주어 건수와 건당 분으로 바꿨고, "토일 넷"은 셋이라 고쳤다. 단계 학습에는 빠져 있던 "토일을 재는 법" 절을 더하고 질문 3 의 힌트를 줄였다. 남은 약한 곳: 장부와 본전의 수는 모두 정한 예시 값이고, 줄이는 여섯 길의 차례와 사고의 다섯 꼴은 이 글이 묶은 것이며, 적용 4절의 검사는 돌려 보지 않았다.
+
+## 59-continuous-profiling — 연속 프로파일링
+
+### 범위
+
+- 필요할 때 뜨는 프로파일이 답하지 못하는 물음 셋(지나간 시각 · 배포 앞뒤 · 서버 전체)과 연속 프로파일링의 구성(수집 · 심볼화 · 저장 · 질의, push와 pull).
+- 비용의 구조: 사건 수 × 사건 하나의 값. 타이머가 만드는 사건(빈도가 상한)과 일이 만드는 사건(건너뛰며 적기). 문서마다 적힌 오버헤드 수치와 그 조건.
+- 두 방향의 샘플링(한 대의 빈도, 켜 두는 시간과 대수), 소수 빈도(19Hz), 커널의 `perf_cpu_time_max_percent`, 표본 수와 오차(√N).
+- 스택을 얻는 두 자리(런타임 안 · eBPF 에이전트)의 맞바꿈, 프레임 포인터와 `.eh_frame`, 나중에 하는 심볼화.
+- pprof `profile.proto`의 꼴과 더하기 · 빼기, 레이블, OpenTelemetry의 프로파일 신호(Alpha)와 다른 신호에 잇는 두 축.
+- 장애 여섯: 전부 적는 설정 · 잘린 스택과 주소뿐인 프로파일 · 과부하 시각의 빈 구간 · 구간 비교의 오독 · 열린 프로파일 엔드포인트 · 레이블 카디널리티.
+- 파일: 정리 글(432줄) · 질문 10 · 정답 10 · 단계 학습(절 10 · 새 질문 없음 · 통합 1) · `metadata.md`.
+- 읽는 자리: 36(profiling) 뒤. 폴더 번호는 59 이고 영역 목록의 줄에 읽는 자리를 적었다(커리큘럼 정본 11.3 절의 36 줄 아래에 줄을 더하고 README 는 생성기로 다시 만들었다).
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 프로파일의 종류(CPU · wall · lock · alloc), 플레임 그래프 읽기, 세이프포인트 편향, 컨테이너의 `perf_event_open` 차단은 `reliability/36` — 다시 정의하지 않았다. 36 은 이 주제를 장애 시나리오 4 의 한 줄("지속 프로파일링")로만 남긴다. 같은 것을 이 글은 "연속 프로파일링"이라 부르고 첫머리에서 두 이름이 같음을 밝혔다.
+- eBPF 의 장치(적재 · 검증 · 훅 · 맵 · 권한)는 `os/42-ebpf-and-dynamic-tracing` 의 몫이라 뺐다. 이 작업 브랜치에는 그 폴더가 아직 없어(다른 브랜치에서 main 에 들어갔다) 링크가 아니라 코드 글자로 가리켰다.
+- `perf` 와 스택 표본은 `os/31`, 프레임 포인터의 정의는 `architecture/10`, 카디널리티는 `reliability/16` · `55`, 트레이스는 `reliability/17`, 표본 오차의 배경은 `data-analysis/07`, `go tool pprof -top` 읽기는 `languages/go/syntax/50` — 모두 한 줄로 가리켰다.
+- 힙 누수를 시간에 따라 보는 법은 `reliability/37` 의 몫이라 다루지 않았다.
+- 낱말 검색(연속 · 지속 · 상시 프로파일링 · continuous profiling · Pyroscope · Parca · Google-Wide Profiling · pprof): `cs/` 에서 이 범위에 걸린 글은 `reliability/36`(한 줄)과 `reliability/52`(증상 색인의 한 줄)뿐이었고, `languages/go` 의 글들은 `pprof` 로 프로파일 하나를 읽는 법만 다룬다. `playground/` 에는 없었다.
+
+### 연 출처(원문을 받아 대조한 것 — 모두 2026-12-31)
+
+- Ren 외, "Google-Wide Profiling: A Continuous Profiling Infrastructure for Data Centers", IEEE Micro 2010년 7·8월호(PDF 를 받아 글자로 바꿔 읽었다) — 두 방향의 샘플링, 0.01% 미만과 그 세 조건, 수집기의 무작위 선택, 심볼화, 차원과 키, √N 추세선. <https://research.google.com/pubs/archive/36575.pdf>
+- Go 1.27.1(이 PC 에 깔린 것) — `runtime/pprof/pprof.go` 의 100Hz 주석, `go doc` 의 `MemProfileRate` · `SetBlockProfileRate` · `SetMutexProfileFraction` · `SetCPUProfileRate` · `pprof.Do` · `pprof.Profile`, `net/http/pprof` 패키지 문서. Go 문서 "Diagnostics"(운영에서의 프로파일링). <https://go.dev/doc/diagnostics>
+- pprof 저장소 `proto/README.md` · `profile.proto` — 형식의 다섯 요소, 같은 스택의 합치기, string_table. <https://github.com/google/pprof/tree/main/proto>
+- JEP 328(Success Metrics 의 1%) · JEP 509(JDK 25 · 실험 · `throttle` 기본 500/s · 연속 프로파일링 문단) · JDK 21 `java` 매뉴얼(`-XX:StartFlightRecording` 의 `maxage` · `settings`, `default.jfc` 와 `profile.jfc`). <https://openjdk.org/jeps/328> · <https://openjdk.org/jeps/509>
+- async-profiler v4.6(2026-10-19 — 릴리스 API 로 확인) `docs/ProfilerOptions.md` 의 `--loop`. <https://github.com/async-profiler/async-profiler/blob/v4.6/docs/ProfilerOptions.md>
+- OpenTelemetry "Profiles"(상태 Alpha · 네 번째 신호 · 두 축 · 수집 방식), 명세 상태 페이지(Profiles 의 Protocol: development), 블로그 2024-03-19 "OpenTelemetry announces support for profiling" · 2024-06-07 "Elastic Contributes its Continuous Profiling Agent to OpenTelemetry". `opentelemetry-ebpf-profiler` 의 README(1% · 250MB · `.eh_frame` · 커널 5.10 이상)와 `cmd/otelcol-ebpf-profiler/local.example.yaml`(권한 · `samples_per_second: 20`). <https://opentelemetry.io/docs/concepts/signals/profiles/>
+- Parca "Overview" · "Parca Agent Design"(19Hz 와 그 까닭 · 10초마다 읽기 · 맵 둘 · 심볼화). <https://www.parca.dev/docs/parca-agent-design/>
+- Grafana Pyroscope "What is continuous profiling?"(정의 · 약 2\~5%). <https://grafana.com/docs/pyroscope/latest/introduction/continuous-profiling/>
+- Google Cloud Profiler "Cloud Profiler overview"(5% · 0.5% · 30일) · "Profiling concepts"(1분에 하나 · 10초). <https://cloud.google.com/profiler/docs/about-profiler>
+- Brendan Gregg "The Return of the Frame Pointers"(2024-03-17) · Fedora "Changes/fno-omit-frame-pointer" · Ubuntu 블로그(24.04 LTS 의 프레임 포인터). <https://www.brendangregg.com/blog/2024-03-17/the-return-of-the-frame-pointers.html>
+- Linux 커널 문서 `admin-guide/sysctl/kernel.rst` 의 `perf_cpu_time_max_percent`(master 가지의 원문).
+
+### 돌린 실험과 돌리지 못한 것
+
+- 돌렸다 — CPU 프로파일의 표본 빈도와 비용(Go 1.27.1 · Linux 7.0 · `GOMAXPROCS=4`): 깊이 16 · 256 × 끔/100/1000/10000Hz × 7번 반복을 두 번씩. 글의 출력은 첫 번째 것이고 범위는 두 번의 값이다. 깊이 256 의 두 번째는 다른 실행과 겹쳐 돈 것을 버리고 다시 돌렸다.
+- 돌렸다 — 사건마다 적는 프로파일의 비용(`MemProfileRate` · `SetBlockProfileRate` 각 네 값 × 7번 반복을 두 번씩).
+- 돌렸다 — 표본 수와 오차의 모형(Python 3.12.3 · 씨앗 고정 · 한 번).
+- 돌렸다 — 구간 넷을 남기는 수집기와 `go tool pprof -tags` · `-diff_base`(CPU 둘에 고정 · 세 번). 처음 짠 꼴(2ms 간격으로 두 끝점을 번갈아 부르는 부하 · 1\~2초 구간)은 구간마다 값이 크게 달라 버렸고, 도착 간격과 끝점을 무작위로 바꾸고 구간을 4초로 늘린 것을 글에 실었다. 버린 꼴의 출력은 남기지 않았다.
+- 돌리지 않았다 — eBPF 에이전트(root 권한이 필요하다), JFR 의 연속 기록과 async-profiler `--loop`, 프로파일 저장소(Parca · Pyroscope). 적용 2절의 명령 넷도 돌려 보지 않았고 글에 그렇게 밝혔다.
+
+### 넣을 링크(기존 글은 고치지 않았다)
+
+- `cs/reliability/36-profiling/2-summary.md` — 장애 시나리오 4 의 대처("지속 프로파일링…") 끝이나 "관련 주제·근거"의 후속에 한 줄: `[59-continuous-profiling](../59-continuous-profiling/2-summary.md)` — 늘 켜 두는 프로파일의 비용과 저장.
+- `cs/reliability/52-reliability-symptom-index/2-summary.md` — "장애 때 느렸는데 다음 날 프로파일은 깨끗" 줄의 가리킴에 59 를 더한다.
+- `cs/reliability/55-telemetry-pipeline-and-log-storage/2-summary.md` "관련 주제·근거" — 네 번째 신호(프로파일).
+- `cs/reliability/37-memory-leak-and-heap-analysis/2-summary.md` "관련 주제·근거"의 선행 — 힙 프로파일을 시간에 따라 남기기.
+- `cs/os/42-ebpf-and-dynamic-tracing/2-summary.md`(main 에 있다) — 들머리의 "운영에서 늘 켜 두는 프로파일링의 설계는 범위 밖이다" 문장 옆이나 "관련 주제·근거"에 59 로 가는 링크. 이 글 쪽에서도 두 브랜치가 합쳐진 뒤 `os/42` 를 가리키는 코드 글자 두 곳(들머리 · 관련 주제의 선행)을 링크로 바꾸면 좋다.
+- `cs/os/31-os-observability-tools/2-summary.md` "관련 주제·근거"의 후속.
+
+### 확인하지 못한 것
+
+- 10000Hz 를 청해도 표본이 스레드마다 초당 약 1,000개에서 멈춘 까닭(글에 `[?]` 로 적었다).
+- 구간 실험에서 부하가 오른 뒤 같은 일이 더 빨리 끝난 까닭. CPU 주파수 조절(`intel_pstate` · `powersave`)로 짐작하고 글에 `[?]` 로 적었다. 주파수를 재지 않았다.
+- 문서마다의 오버헤드 수치(JEP 328 의 1% · eBPF profiler 의 1% · Cloud Profiler 의 5%와 0.5% · Pyroscope 의 2\~5%)는 그 문서가 적은 값을 옮긴 것이다. 이 PC 에서 재지 않았다.
+- Parca · Pyroscope · Cloud Profiler · OpenTelemetry 의 문서는 버전이 붙지 않은 지금의 문서를 받았다. OpenTelemetry 프로파일 신호의 상태(Alpha)는 2026-12-31 의 문서 표기다.
+- Fedora 의 프레임 포인터 변경이 38 뒤의 버전에서도 유지되는지, Ubuntu 가 예고한 상세 벤치마크는 열지 않았다.
+- IEEE Micro 의 권 · 호 번호와 끝 쪽수는 받은 PDF 에서 확인하지 못해 적지 않았다(2010년 7·8월호 · 65쪽에서 시작함만 확인).
+- `kernel.perf_cpu_time_max_percent` 의 기본값을 문서에서 확인하지 않았다(이 PC 에서 읽은 값 25 만 적었다).
+
+### 출처 대조
+
+출처 21개(논문 · 문서 · 소스)를 새로 받아 정리 글의 사실 문장 약 95개를 대조했다. 영문 인용과 수치 · 날짜 · 버전은 출처와 같았다. 정리 글에서 고친 것은 여섯이다. ① wall 프로파일의 표본 수를 "빈도 × 실행 중인 스레드 수"로 적은 그림(wall 은 잠든 스레드까지 찍는다 — async-profiler 문서와 36) ② JEP 509 의 "충분히 낮은 `throttle`"(원문은 오버헤드가 충분히 낮은 설정이다) ③ 구간 실험의 도착 간격(2ms 는 워커마다의 값이고 합치면 1ms 에 하나다) ④ 바뀌지 않은 두 구간의 차이 ±0.12s(여섯 번 더 돌리니 ±0.27s, `encode` 의 증가는 +0.33\~+0.91s) ⑤ 장애 시나리오 4 의 같은 값 ⑥ `SetBlockProfileRate(1000000)` 이 "끈 것과 편차 안에서 같다"는 말(네 번 더 돌리니 중앙값이 2\~12% 길었다). 질문 9 의 도착 간격과, 정답 2 · 4 · 9 · 10(프로파일 안에 명령줄이 들어 있다는 말 포함), 단계 학습 Q4 의 두 줄도 맞췄다. 네 실험을 모두 다시 돌렸다. 모형은 출력이 글자까지 같았고, 표본 빈도와 할당의 비용은 거의 같게 나왔다. 남은 약한 곳: 4초 구간의 표본이 적어 차이 실험의 값은 돌릴 때마다 크게 달라진다. 10000Hz 에서 표본이 멈춘 까닭과 클럭의 영향은 여전히 `[?]` 다. eBPF 에이전트 · JFR · async-profiler `--loop` · 프로파일 저장소는 돌려 보지 않고 문서로만 대조했다.
