@@ -262,6 +262,8 @@ public class PaymentSagaOrchestrator {
 | 보상 순서 제어가 명시적 | 흐름이 늘면 조율자가 **God Service**로 비대해짐 |
 | 디버깅·테스트가 상대적으로 쉽다 | 참여자 추가 시 조율자를 수정 (OCP 위반 경향) |
 
+God Service로 커지는 것을 막는 원칙 한 줄: **조율자는 순서(조율)만 알고, 업무 규칙은 각 참여자에 둔다.** *(Claude 보강 — 원고에는 비대화의 지적만 있고 이 문구는 없다)*
+
 ---
 
 ### 코레오그래피 (Choreography)
@@ -336,6 +338,8 @@ public void on(BalanceHoldFailedEvent event) {
 | 단일 장애점 없음 | **순환 의존** 위험 (A→B→C→A) |
 | 확장성이 좋다 | "지금 어디까지 갔나"를 알기 어렵다 |
 | | 보상 로직이 여러 서비스에 흩어짐 |
+
+발행자는 다음에 누가 듣는지 모르므로, **이벤트를 발행했는데 아무도 듣지 않는 상황**(구독 누락·소비자 부재)은 코드로는 드러나지 않는다. 운영 지표로 잡는다 — 구독하는 그룹이 있는데 처리가 밀리거나 실패하면 소비 지연(consumer lag)과 데드레터 알림에 드러난다. 구독하는 그룹이 아예 없으면 지연도 데드레터도 생기지 않으므로, 토픽마다 있어야 할 소비자 그룹이 실제로 있는지와 발행량 대비 소비량을 따로 확인한다. *(Claude 보강 — 원고에는 흐름 추적이 어렵다는 지적만 있다)*
 
 ---
 
@@ -480,6 +484,8 @@ public void publishOutbox() {
 }
 ```
 
+위 코드는 뼈대만 보인 것이다. `kafkaTemplate.send()`는 비동기라 결과를 `CompletableFuture`로 돌려준다. 메타데이터를 얻지 못하는 것처럼 보내기 전에 바로 실패하면 그 자리에서 예외가 나지만, 보낸 뒤 브로커가 받지 못한 실패는 나중에 이 future로만 온다. 실제 코드에서는 이 future가 성공으로 끝난 것을 확인한 뒤에 `markPublished()`를 불러야 "실패하면 다음 주기에 재시도"가 성립한다. *(Claude 보강)*
+
 **대가(비용)**: 발행이 **최소 한 번(at-least-once)** 보장이므로 **중복 발행이 가능하다.**\
 따라서 **소비 측이 반드시 멱등해야 한다.**
 
@@ -562,7 +568,7 @@ public AuthorizationResult authorize(AuthorizeCommand command) {
 ### 관련 자료
 
 - 원본 학습 노트: `jun-bank/docs/study/06-orchestration-vs-choreography/README.md` — 특정 시스템 적용 검토 표(§8)는 이관 시 「현장에서 만나는 상황」으로 일반화했다.
-- 형제 주제 후보: 결과적 일관성·이벤트 기반 아키텍처·CQRS (`systems/` 내에서 이어질 주제들). *(Claude 보강 — 실존 경로 아님, 추출 후보)*
+- 형제 주제 후보: 결과적 일관성·이벤트 기반 아키텍처·CQRS (`systems/` 내에서 이어질 주제들). *(Claude 보강 — 실존 경로 아님, 추출 후보)* 그 뒤 같은 폴더에 [event-sourcing](../event-sourcing/)(이벤트 소싱·CQRS)과 [outbox-vs-dispatch-log](../outbox-vs-dispatch-log/)(Outbox)가 생겼다.
 
 ---
 
@@ -591,7 +597,7 @@ public AuthorizationResult authorize(AuthorizeCommand command) {
 
 > 아래는 원고에 없던 배경 지식이다. 복습 시 본문(원고)과 섞어 인출하지 않는다.
 
-- **Saga라는 이름의 출처.** Hector Garcia-Molina와 Kenneth Salem의 1987년 논문 "Sagas"에서 나왔다. 원래는 단일 DB에서 오래 걸리는 트랜잭션이 락을 오래 잡는 문제를 풀려던 개념이고, 마이크로서비스가 이를 분산 환경으로 가져와 재해석했다. *(확인 필요 — 논문 연도)*
+- **Saga라는 이름의 출처.** Hector Garcia-Molina와 Kenneth Salem의 1987년 논문 "Sagas"에서 나왔다. 원래는 단일 DB에서 오래 걸리는 트랜잭션이 락을 오래 잡는 문제를 풀려던 개념이고, 마이크로서비스가 이를 분산 환경으로 가져와 재해석했다(논문의 저작권 줄이 "1987 ACM"이다).
 - **프로세스 매니저 (Process Manager).** 코레오그래피에서 "지금 어디까지 갔나"를 알기 어려운 문제의 실무 대응이다. 흩어진 이벤트를 한 곳에서 구독해 진행 상태를 모으는 별도 컴포넌트로, 순수 코레오그래피와 오케스트레이션의 중간 형태다.
 - **CDC 기반 Outbox.** 위 코드는 스케줄러가 Outbox 테이블을 폴링하는 방식이지만, 실무에서는 DB의 변경 로그(binlog 등)를 읽는 CDC(Change Data Capture, 예: Debezium)로 Outbox를 발행하는 방식도 널리 쓴다. 폴링 지연 없이 트랜잭션 로그에서 바로 이벤트를 뽑는다.
 - **왜 exactly-once가 "환상"에 가까운가.** 발신자·네트워크·수신자 어느 하나가 언제든 죽을 수 있으므로, "전달"과 "처리 확정"을 하나의 원자 단위로 묶는 것이 근본적으로 불가능에 가깝다. 그래서 실무는 전달을 at-least-once로 두고, 소비 측 멱등성으로 "결과적 exactly-once(effectively-once)"를 만든다. 결과는 같아 보여도 메커니즘이 다르다.

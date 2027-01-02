@@ -126,11 +126,12 @@ validateNotEmpty("hello") ──┐
                             ├──► checkNotNull (인터페이스 안에서만 보임)
 validateLength("hello",3,10)┘
 
-바깥: validator.checkNotNull(..)  → 컴파일 오류 (보이지 않는다)
+다른 최상위 클래스에서: validator.checkNotNull(..)  → 컴파일 오류 (보이지 않는다)
 ```
 
 - 두 `default` 메서드가 같은 `null` 검사를 `checkNotNull` 하나로 나눠 쓴다.
 - `checkNotNull` 은 `private` 이라 인터페이스 바깥(구현 클래스 · 호출자)에서 부를 수 없다.
+- 다만 원본처럼 `Validator` 를 `Main` 안에 중첩해 두면, 같은 `Main` 안의 코드(`main` 등)에서는 `validator.checkNotNull(..)` 이 컴파일된다 — Java 의 `private` 은 가장 바깥 클래스의 본문 안에서는 서로 열려 있다. 그때도 구현 클래스에 물려지지는 않아, 구현 클래스 타입의 변수로 부르면 컴파일 오류다. 위 그림의 오류는 `Validator` 가 따로 떨어진 최상위 인터페이스일 때다.
 - `private static` 메서드(원본의 `sanitize`)는 객체 없이 쓰는 도우미다. 원본에서는 선언만 있고 어디서도 부르지 않는다.
 - `private` 메서드는 본문이 반드시 있어야 하며 추상 메서드 셈에 들지 않는다. 그래서 `Validator` 는 여전히 람다로 만들 수 있다.
 
@@ -271,13 +272,13 @@ final class Cat implements Animal { }
 - 명단의 타입은 `final`(또는 `record`) · `sealed` · `non-sealed` 가운데 하나여야 한다.
 - 충돌 해결: `인터페이스이름.super.메서드(…)`.
 
-버전 흐름(원본의 타임라인을 옮기되, 의심스러운 줄은 「어디서 틀리나 6」에서 다룬다):
+버전 흐름(원본의 타임라인을 옮기되, 틀린 줄은 「어디서 틀리나 6」에서 다룬다):
 
 | 판 | 인터페이스에 생긴 것 |
 |---|---|
 | Java 8 | `default` · `static` 메서드 |
 | Java 9 | `private` · `private static` 메서드 |
-| (프리뷰 단계) | `sealed` — 원본은 Java 14 로 적었다 |
+| Java 15 · 16 (프리뷰) | `sealed` — 원본은 Java 14 로 적었다 |
 | Java 17 | `sealed interface` 정식 도입 |
 | Java 21+ | (원본 주석) sealed 와 `switch` 패턴 매칭의 조합 |
 
@@ -300,7 +301,7 @@ final class Cat implements Animal { }
 
 원본 팁: private 메서드는 default 메서드 간 코드 중복을 제거한다.
 「인터페이스를 구현했으니 private 도 쓸 수 있겠지」는 틀린 생각이다.
-`checkNotNull` 은 `Validator` 안의 메서드만 부를 수 있다.
+`checkNotNull` 은 `Validator` 안의 메서드만 부를 수 있다(중첩 인터페이스라면 같은 최상위 클래스 안의 코드도 `Validator` 타입의 변수로는 부를 수 있다 — 「동작 방식 (3)」).
 공개하고 싶으면 `default` 로 둬야 하고, 그러면 계약의 일부가 된다.
 
 ### 4. 인터페이스의 `static` 메서드는 물려지지 않는다
@@ -318,9 +319,9 @@ final class Cat implements Animal { }
 ### 6. 원본 타임라인의 「Java 14: @Preview sealed interface」
 
 원본의 주장 → `main` 마지막 부분은 「Java 14: @Preview sealed interface」를 찍는다.
-왜 의심스러운가 → sealed 는 Java 15 에서 처음 프리뷰로 나왔다고 알려져 있다 (확인 필요).
-또 `@Preview` 는 코드에 붙이는 애너테이션처럼 보이지만, 프리뷰 기능은 보통 컴파일 · 실행 옵션으로 켠다 (확인 필요).
-타임라인을 외울 때는 「Java 17 정식」만 확실히 잡고 프리뷰 판은 따로 확인한다.
+왜 틀렸나 → sealed 는 Java 15 에서 처음 프리뷰로 나왔고(JEP 360), Java 16 에서 두 번째 프리뷰(JEP 397)를 거쳐 Java 17 에서 정식이 되었다(JEP 409). Java 14 에는 없었다.
+또 `@Preview` 는 코드에 붙이는 애너테이션처럼 보이지만, 프리뷰 기능은 컴파일 · 실행 옵션 `--enable-preview` 로 켠다.
+타임라인은 「Java 15 · 16 프리뷰 → Java 17 정식」으로 잡는다.
 
 ### 7. 예제의 `validate` 는 한 번도 불리지 않는다
 
@@ -337,7 +338,7 @@ final class Cat implements Animal { }
 | `sealed` · `permits` · `non-sealed` 의 규칙, `record` 가 암묵적 `final` | 언어 명세 (Java 17) |
 | sealed 타입에 대한 `switch` 가 `default` 없이 exhaustive 로 인정됨 | 언어 명세 (원본은 Java 21+ 로 표시) |
 | `default` 충돌 시 오버라이드 필수, `X.super.m()` | 언어 명세 |
-| sealed 의 프리뷰가 Java 14 에서 시작 | 원본의 주장 — 의심스럽다 (확인 필요) |
+| sealed 의 프리뷰가 Java 14 에서 시작 | 원본의 주장 — 틀렸다. 첫 프리뷰는 Java 15(JEP 360)다 |
 | `printf("%.2f")` 가 소수점을 `.` 으로 찍음 | 기본 로캘에 따라 다를 수 있다 (확인 필요) |
 
 ## 언제 쓰고 언제 안 쓰나

@@ -179,7 +179,7 @@ nums = [3,1,4,1,5]
 | `reverse` | 뒤집기(목록으로 보려면 `\| list`) |
 | `unique` | 중복 제거(목록으로 보려면 `\| list`) |
 | `sum` | 합계 |
-| `truncate(20)` | 길이에 맞춰 자르기 |
+| `truncate(20)` | 길이에 맞춰 자르기 — 20자를 5자 안쪽으로만 넘는 문자열은 자르지 않는다(「더 들어가면」) |
 | `replace(a, b)` | 문자열 바꾸기 |
 | `urlencode` | URL 인코딩 |
 | `default(v)` | 값이 없으면 `v` |
@@ -258,6 +258,7 @@ Markup('<b>안전한 HTML</b>')  → 「이미 안전하다」고 표시된 문�
 - `| e` 는 이스케이프를 손으로 거는 필터다.
 - `Markup` 으로 감싼 문자열은 이미 안전하다고 표시된 것이라 이스케이프되지 않는다.
 - `Template(...)` 을 그냥 만들면 자동 이스케이프가 꺼진 채다 — 원본은 (8) 에서만 `autoescape=True` 를 넘긴다.
+- 따옴표는 `"` 가 `&#34;`, `'` 가 `&#39;` 로 바뀐다 — 이름 붙은 엔티티(`&quot;`)가 아니라 숫자 꼴이다.
 
 > **이스케이프** — 특수한 뜻을 가진 글자를, 그 뜻 없이 글자로만 보이는 표기로 바꾸는 일이다.\
 > 예: `<` → `&lt;`.
@@ -335,6 +336,7 @@ print(tpl.render(names=['kim', 'lee']))
 원본은 `env.filters` 에 `currency` · `timeago` 를 등록한다.
 하지만 원본의 예제 템플릿들은 `Template(...)` 으로 따로 만든 것이라 `env` 의 필터를 쓰지 않는다.
 필터는 등록한 `Environment` 에 딸린 것이므로, 쓰려면 그 `env` 로 템플릿을 만들어야 한다(`env.from_string(...)` · `env.get_template(...)`).
+단독 `Template('{{ price | currency }}')` 는 렌더까지 가지도 못한다 — 템플릿을 만드는 줄에서 `TemplateAssertionError: No filter named 'currency'.` 가 난다.
 
 ### 8. `reverse` · `unique` 결과를 바로 찍는다
 
@@ -344,7 +346,7 @@ print(tpl.render(names=['kim', 'lee']))
 ### 9. 문자열 템플릿에서 `extends` 를 쓴다
 
 `{% extends "base.html" %}` 는 이름으로 부모를 찾는다.
-로더가 없는 단독 `Template` 에서는 찾을 곳이 없다.
+로더가 없는 단독 `Template` 에서는 찾을 곳이 없다 — 템플릿을 만들 때는 조용하다가 `render()` 에서 `TypeError: no loader for this environment specified` 가 난다.
 원본도 상속 예제는 문자열만 두고 렌더하지 않는다 — 실제로는 `templates/` 폴더에 파일로 두고 `env` 로 불러온다.
 
 ### 10. `timeago` 의 `diff.seconds` 를 전체 초로 읽는다
@@ -352,6 +354,7 @@ print(tpl.render(names=['kim', 'lee']))
 `timedelta.seconds` 는 날 수를 뺀 나머지 초(0 이상 하루 미만)다.
 원본은 `diff.days > 0` 을 먼저 걸러서 이 문제를 피한다.
 순서를 바꾸면 이틀 전도 「몇 시간 전」으로 나올 수 있다.
+같은 까닭으로 미래 시각은 걸러지지 않는다 — 1분 뒤의 시각을 넣으면 차이가 `days=-1, seconds=86340` 이 되어 `diff.days > 0` 을 지나치고 「23시간 전」이 나온다. 1분이 안 된 시각은 「0분 전」이다.
 
 ## 구현 세부사항 대 언어 보장
 
@@ -359,9 +362,9 @@ print(tpl.render(names=['kim', 'lee']))
 |---|---|
 | `{{ }}` · `{% %}` · `{# #}` 문법, `loop.index` 가 1 부터 | Jinja2 의 템플릿 언어 정의(라이브러리 문서) |
 | 딕셔너리에도 `user.name` 점 접근이 된다 | Jinja2 의 값 꺼내기 규칙 — 파이썬 언어가 아니다 |
-| `Template(...)` 의 자동 이스케이프 기본값이 꺼짐 | Jinja2 API 의 기본값 — 버전마다 확인 필요 |
+| `Template(...)` 의 자동 이스케이프 기본값이 꺼짐 | Jinja2 API 의 기본값(3.1.6 에서도 꺼짐) — 문서는 「앞으로의 판에서는 기본으로 켤 수도 있으니 기본값에 기대지 말고 명시하라」고 적는다 |
 | `Markup` 을 `jinja2` 에서 가져올 수 있다 | Jinja2 3.0 까지만 된다 — 3.1.0 부터는 `markupsafe` 에서 가져온다 |
-| 따옴표가 어떤 엔티티로 바뀌나(`&#34;` 등) | `markupsafe` 의 구현 — 확인 필요 |
+| 따옴표가 어떤 엔티티로 바뀌나(`&#34;` 등) | `markupsafe` 의 구현 — `&` → `&amp;`, `>` → `&gt;`, `<` → `&lt;`, `'` → `&#39;`, `"` → `&#34;` 다섯 글자를 바꾼다 |
 | `f"{value:,.0f}"` 가 천 단위 쉼표를 넣는다 | 파이썬 언어(서식 지정 미니 언어) |
 | `timedelta.seconds` 가 날을 뺀 나머지 초 | 파이썬 표준 라이브러리 `datetime` |
 
@@ -413,8 +416,9 @@ print(tpl.render(names=['kim', 'lee']))
 
 ## 더 들어가면
 
-- `truncate` 에는 길이 외에 여유 폭(leeway)이 있어서, 지정 길이를 조금만 넘는 문자열은 자르지 않고 그대로 둘 수 있다(확인 필요). 원본의 `long_text` 는 25자 정도라 `truncate(20)` 이 실제로 자르는지 버전에 따라 다를 수 있다(확인 필요).
-- 컨텍스트에 없는 이름은 기본적으로 빈 문자열로 찍히는데, `Environment(undefined=StrictUndefined)` 로 바꾸면 오류를 내게 할 수 있다(확인 필요).
-- `Environment` 로 문자열 템플릿을 만들려면 `env.from_string('...')` 를, 파일은 `env.get_template('page.html')` 을 쓴다(확인 필요).
-- Flask 의 `render_template` 은 내부에서 Jinja2 환경을 쓰고, `.html` 템플릿에 자동 이스케이프를 켠다고 알려져 있다(확인 필요).
-- 매크로를 다른 파일에 모아 두고 `{% import 'forms.html' as forms %}` 로 가져다 쓸 수 있다(확인 필요).
+- `truncate` 에는 길이 외에 여유 폭(leeway — 기본 5)이 있어서, 지정 길이를 그 폭 안에서만 넘는 문자열은 자르지 않고 그대로 둔다. 원본의 `long_text` 는 딱 25자라 `truncate(20)` 은 자르지 않는다 — 원본 출력의 「자르기」 줄에는 「잘려야 합니다.」까지 통째로 나온다. `truncate(19)` 면 `이것은 매우 긴...` 로 잘리고(기본은 낱말 단위로 끊는다), `truncate(20, leeway=0)` 이면 `이것은 매우 긴 텍스트입니다....` 가 된다.
+- 컨텍스트에 없는 이름은 기본적으로 빈 문자열로 찍히는데, `Environment(undefined=StrictUndefined)` 로 바꾸면 `UndefinedError: 'missing' is undefined` 를 낸다. 기본 설정에서도 없는 이름의 속성을 꺼내면(`{{ missing.x }}`) 같은 오류다.
+- `Environment` 로 문자열 템플릿을 만들려면 `env.from_string('...')` 를, 파일은 `env.get_template('page.html')` 을 쓴다. `select_autoescape(['html'])` 를 건 환경에서는 `from_string` 으로 만든 문자열 템플릿에도 자동 이스케이프가 켜지고(`default_for_string=True` 가 기본), 확장자가 `.txt` 인 파일에는 꺼진다.
+- Flask 의 `render_template` 은 내부에서 Jinja2 환경을 쓰고, 이름이 `.html` · `.htm` · `.xml` · `.xhtml` · `.svg` 로 끝나는 템플릿에 자동 이스케이프를 켠다. `render_template_string` 으로 넘긴 문자열에도 켠다.
+- 매크로를 다른 파일에 모아 두고 `{% import 'forms.html' as forms %}` 로 가져와 `{{ forms.input_field(...) }}` 처럼 쓸 수 있다. 가져온 템플릿은 기본으로 지금 템플릿의 컨텍스트 변수를 보지 못한다.
+- `format_currency` 의 `:,.0f` 는 소수점 아래를 버리지 않고 반올림한다 — `1234.5` 는 `₩1,234`, `1.5` 와 `2.5` 는 둘 다 `₩2` 다(파이썬 서식의 반올림은 정확히 반일 때 짝수 쪽으로 간다). 숫자가 아닌 문자열 `'1200'` 을 넘기면 `ValueError` 다.
